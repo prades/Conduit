@@ -3274,6 +3274,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('THE ROBOTS\' CARDS (js/circuitcards.js; docs/FACILITY-CIRCUIT.md §4, stage RI; the owner, 2026-12-12: "Create Robot cards battles with all instincts and class cards just no class users now")');
+    run('CIRCUIT_DECK88.on = false;');   // (the robots' OWN decks and plans here; till the tournament they play DOUBLE EIGHT's three: tests/deck88.js)
     run(`globalThis.__rob = (id, forms) => { const r = __deck(3); CARD_BATTLE.speedRound = true; const f = followers[0], a = r.a; a.health = 0; a.dead = true; const def = CIRCUIT.robots.find(d => d.id === id); const L = [];
             (forms || def.forms).forEach((fm, i) => { const R = circuitRival(fm, def.level, [f.x, f.y]); R.health = R.maxHealth = 1e6; R.circuitRobot = id; R.canAct = false; _cb.foes.push(R); __put(R, __hexWhere(c => _cbHexDist(followers[i] || f, __at(c)) === 1)); L.push(R); });
             for (const u of followers) { u.health = u.maxHealth = 1e6; } circuitCardsBegin(); _cb.en.hand = ['none', 'none'];   /* (your bank two NEUTRAL, as the opening hand's two energy cards were when these were written: a Mage of yours pays for its basic hit; ENERGY FROM INSTINCT, 2026-12-20, a battle's bank starts empty) */ return { f, R: L[0], S: L[1], L, rob: _cb.rob }; };

@@ -61,6 +61,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(B.undo, 'undone'); same(JSON.stringify([B.afterUndo, B.hand]), JSON.stringify([[1, 0, 1], 'hunker,jab,jab,steady']), 'one order again, whole damage, the card back in the hand');
     });
     check('HUNKER on a block: it blocks, the first hit on it does 25% less (100 is 75), the next the whole (the block\'s own half comes after, as ever)', () => { same(B.hunker, true, 'placed'); same(JSON.stringify(B.blk), '[true,0.75]', 'blocking, softened'); same(JSON.stringify([B.g1, B.g2, B.soft]), '[75,100,0]', 'the first hit, the second, spent'); });
+    const HB = J(`(function(){ const o = {}; const blow = (g, a) => { for (const k of ['burning', 'slowed', 'soaked', 'glitched', 'toxicWeakened', 'defenseShredded']) g[k] = 0; const h = g.health; applyDamage(g, 1000, a, null, false, false, DMG_HIT_MAIN); return h - g.health; };
+        const { f, a } = __one(['hunker'], []); f._cbBlock = true; f._cbSoften = 0; o.plain = [blow(f, a), blow(f, a)]; f._cbBlock = false; cardBattlePlay(f, 'chance', 'hunker', true); o.hunker = [blow(f, a), blow(f, a)]; f._cbBlock = false; f._cbSoften = 0.75; o.open = blow(f, a); f._cbSoften = 0; o.whole = blow(f, a); return o; })()`);
+    check('HUNKER in a real blow (the damage itself, not the card\'s sum: till 2026-12-26 it did nothing there): the first hit on the block does less than on a plain block, the second the same; nothing without a block', () => {
+        ok(HB.hunker[0] < HB.plain[0] * 0.95, 'the first: ' + HB.hunker[0] + ' of ' + HB.plain[0]); same(Math.round(HB.hunker[1]), Math.round(HB.plain[1]), 'the second'); same(Math.round(HB.open), Math.round(HB.whole), 'no block, nothing');
+    });
     check('STEADY: its next attack cannot miss (nothing rolled); the card is its turn; UNDO takes it back', () => { same(B.steady, true, 'played'); same(B.st, true, 'steady'); same(B.rolls, null, 'no roll: it cannot miss'); same(B.spentIs, true, 'its turn'); ok(B.undoS, 'undone'); same(B.stBack, false, 'no longer steady'); });
 
     group('THE STARTER PACK');

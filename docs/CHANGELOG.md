@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17xr` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17xp`; not on main yet) · THE ROBOTS PLAY DOUBLE EIGHT UNTIL THE TOURNAMENT; HUNKER PUT RIGHT
+- **The owner:** "Robots are too good. Make them use weaker cards."; "It's called 88 [...] So I want the robots to use them"; "until you get to the tournament arc, and you beat all of the followers in the arena, three times."
+- **Every robot's deck** is now 3 JAB, 3 HUNKER, 3 STEADY and 4 energy of its own element, until the arena's four robots have each been beaten three times. Then each robot's own deck comes back. Levels, forms, pay and prizes are unchanged. The counts are the agent's, provisional.
+- **They play the three by your rules:** JAB two hits at half, HUNKER on a hurt creature's block, STEADY when a hit would likely miss. The log says so, and the creature shows it once played.
+- **How much weaker** (measured, a small sample): about a fifth less damage over all nine. Fire, Electric and Flux a third to a half less; Brak, Ice, Toxic, SUDS and GRAVEL about the same, since plain hits do most of their damage.
+- **HUNKER did nothing in a real fight**, for you too. Now the first hit on the block does 25% less, as the card says.
+- `js/circuitcards.js` (`CIRCUIT_DECK88`, `_ccPlain`, `circuitCardsAgain`, `circuitCardsBlock`), `js/cardbattle.js`, `js/helpers.js`, `js/effectmarks.js`; `tests/deck88.js` (new). `tests/startercards.js` and `tests/passives.js` were never in the runner's list: they are now. `tests/arenabots.js` no longer fails now and then: it counted a QUAKE that a win's booster pack can deal.
+- **Verified:** `tests/deck88.js` (twelve runs in a row) and the 22 suites that fight a robot; a robot's JAB played in the real game in a browser. The full run on this build is under way. **Not verified:** on an iPad; how hard the robots feel to a player.
+
 ### Build `2026-11-17xp` · branch `claude/zen-cerf-3m8mq5` (stamped `xk`, `xm` and `xo` on the branch only; over main's `2026-11-17xo`; on main, the owner, 2026-12-26: "Push it once the tests pass", "Push it") · ELECTRIC CARDS REDONE: DRAW AND MULTIPACK
 - **The owner:** "build Electric", of the agent's draft (`CARD-REDESIGN.md` §6.4).
 - **DRAW:** the top card of your deck, energy or tactic, into your hand; what the hand has no room for stays in the deck. KINDLE draws 1, CAPACITOR 3 (1 energy, was 3; it gave 2 energy); both at once, so not taken back. ATTUNE draws 1 when it hits; LIVE FEED (new) 1 for each enemy hit, 3 at most.

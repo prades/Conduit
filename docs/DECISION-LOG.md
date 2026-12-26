@@ -16,7 +16,8 @@ This is the index for significant approved design and technical decisions. Detai
 - **Context** (the owner): "Robots are too good. Make them use weaker cards."
 - **Decision** (the owner): "the brand is like a cheap knockoff brand. It's called 88. And all the cards in it are like kind of mid. So I want the robots to use them.", then "have the robots use these cards until you get to the tournament arc, and you beat all of the followers in the arena, three times."
 - **The agent's reading, to confirm:** every robot, the Circuit's and the arena's, plays 88 until the arena's four robots have each been beaten three times, which is as the arena reaches its stage 4; then the decks they have now.
-- **Status:** Designed, not built: the cards are being made in another session (the Main Game's). **Canonical:** `FACILITY-CIRCUIT.md` §2.13, The robots play 88.
+- **The agent's, provisional:** the deck (3 JAB, 3 HUNKER, 3 STEADY, 4 energy) and when a robot plays each. Only 4 energy, since with the usual ten the free cards left all of it for second attacks and Ultimates and the robots hit harder than before.
+- **Status:** Implemented (build `2026-11-17xr`); verified by `tests/deck88.js`. **Canonical:** `FACILITY-CIRCUIT.md` §2.13, The robots play DOUBLE EIGHT.
 
 ### 2026-12-26 — A dragged card is a spark ball, and a MOVE picks up the creature itself
 - **Decision** (the owner): a dragged card "should not be a card because it ends up being two big and covers up a lot [...] a kind of translucent digital ball"; of four drafts of its words, D, wrapped round its side. Passed over: curved over the top, a ring round the middle, a tag beside it.
