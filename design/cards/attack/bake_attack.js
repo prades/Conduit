@@ -409,6 +409,41 @@ const SAMPLES = {
     tone: { sky: '#010a09', hz: ['rgba(4,38,31,0)', 'rgba(6,60,50,0.85)', '#04261f'], hot: '215,255,246', halo: 'rgba(0,8,6,1)', chip: ['#3a6a60', '#14302a', '#020a08', 'rgba(25,230,193,0.35)'], vig: 'rgba(1,10,9,0.65)', foot: ['rgba(1,10,9,0)', 'rgba(1,10,9,0.7)'], dim: 0.55, glow: 0.2, edge: [2, 1.0, '#e0fff8'] },   // (the reactor dimmed hard, a white edge: its see-through glass and jelly on the teal reactor)
     rough: { scuffs: 10, scrapes: 2, singles: 10, longs: 1, grain: 6, specks: 0.0015, edgeSpecks: 0.008, dust: 25, chips: 14 },
   },
+  // ---------- FOLLOWERS, ROUND 11: THE WATER LINE (the owner, 2026-12-26: "draw the rest of the creatures"), each in its role's approved style, drafts to approve; their water is fx_water.js ----------
+  // HYDRA STONE (No. 949) with WHIRLPOOL (the 18 hexes round it, each enemy hit and pulled 1 hex in): it in the eye of its whirlpool, the sea wound into a funnel round it (P.whirl), leaned toward the lens
+  // as its body is (P.rear), its big crystal coming up through the glass, which breaks there.
+  hydrastone_whirlpool: {
+    style: 'brawler', form: 949, color: '#2f8cff', rim: '#8ccaff', fx: '#2f8cff', world: 'water', seed: 949,
+    pose: { t: 0.9, act: 0 }, yaw: 0.3, rear: -0.36, hit: [0.455, 0.27], glass: 'slabs', pieces: 'clear', powder: 0, through: 64, clear: [[205, 235, 125]],
+    blue: [0.36, 0.68, 1.02, 1.15],
+    whirl: { rim: 3.0, h: [0.12, 1.7], twist: 1.15, slant: 0.36, streaks: 110, foam: 46, spray: 260,
+      drops: [[0.93, 0.13, 9, -0.6, 1.4], [0.08, 0.27, 8, 2.6, 1.3], [0.82, 0.47, 7, 0.5, 1.4]], near: [[0.95, 0.4, 20, 0.2, 1.2], [0.05, 0.5, 17, 2.8, 1.2]] },
+    lights: { hemi: [0x5a8ad0, 0x03102a, 0.18], key: [0xcfe4ff, 0.36], rim: 1.7, back: 0.7, low: [0x2f8cff, 0.4, 0, 1.2, 1.6] },
+    cam: { pos: [0.1, 1.95, 6.3], look: [0.1, -0.62, 0], fov: 44, roll: -0.22 },
+    tone: { sky: '#030b1c', hz: ['rgba(6,32,74,0)', 'rgba(10,52,110,0.8)', '#06204a'], hot: '225,243,255', halo: 'rgba(1,6,18,1)', chip: ['#eaf7ff', '#7cc0ff', '#1d5fd0', 'rgba(8,40,120,0.45)'], vig: 'rgba(1,5,16,0.65)', foot: ['rgba(2,8,22,0)', 'rgba(2,8,22,0.7)'], glow: 0.35, edge: [2.5, 1, '#e4f4ff'] },
+    rough: { scuffs: 10, scrapes: 2, singles: 10, longs: 1, grain: 6, specks: 0.0015, edgeSpecks: 0.008, dust: 25, chips: 14 },
+  },
+  // TIDESTRIDER (No. 950) with BOLT BARRAGE (three shots of water in a fan, each pushing 1 hex back): charged with water, reared back off its front blades as it fires, its three bolts bursting from its
+  // diamond at the lens (P.bolts: fx_water.js), the nearest the front of the card.
+  tidestrider_boltbarrage: {
+    style: 'water', form: 950, color: '#2f8cff', rim: '#8ccaff', fx: '#2f8cff', world: 'water', seed: 950,
+    pose: { t: 0.5, act: 0.6 }, yaw: -0.1, rear: 0.3, lift: 0.22, blue: [0.6, 0.85, 1.05],
+    bolts: { len: 5.2, list: [[0.17, 0.43, 5.7, 0.21, 0.4], [0.52, 0.475, 4.9, 0.225, 1.6], [0.88, 0.41, 5.7, 0.2, 2.7]], leaps: 30, inner: 0.22,
+      drops: [[0.9, 0.12, 7, -0.5, 1.4]], near: [[0.04, 0.5, 18, 2.6, 1.2], [0.97, 0.5, 15, 0.4, 1.2]] },
+    lights: { hemi: [0x5a8ad0, 0x03102a, 0.3], key: [0xdcecff, 0.6], rim: 1.5, back: 1.0, low: [0x4fa4ff, 0.8, 0, 0.8, 1.8] },
+    cam: { pos: [0.4, 1.75, 7.0], look: [-0.3, -0.5, 0], fov: 38, roll: -0.27 },
+  },
+  // DIVEPOD (No. 962, the turtle) with MURK (its 7 hexes clouded for 2 turns; no ranged attack passes through): inside the whole ring of 12 crystals, its paddles raised (P.oars), its murk boiling up round it
+  // (P.murk: fx_water.js), piled up behind like a wall and low in front.
+  divepod_murk: {
+    style: 'tech', form: 962, color: '#2f8cff', rim: '#8ccaff', fx: '#2f8cff', world: 'water', seed: 962, whole: true,
+    pose: { t: 1.2, act: 0 }, yaw: 0.35, rear: 0.06, lift: 0.14, oars: [[0.5, 0.1, 0.8], [0.35, 0.1, 0.7]],
+    ring: { n: 12, r: 1.8, h: [0.3, 1.9], w: 0.125, dim: [0.3, 0.3] },
+    murk: { n: 130, r: 1.4, hi: 1.1, lo: 0.12, size: 1.15, op: 0.6, cols: [[7, 18, 42], [26, 68, 118], [112, 182, 226]], bubbles: 34 },
+    tone: { sky: '#030b1c', hz: ['rgba(6,32,74,0)', 'rgba(10,52,110,0.8)', '#06204a'], halo: 'rgba(1,6,18,1)', white: '230,245,255', ringWhite: '#d8efff', star: '235,247,255', vig: 'rgba(1,5,16,0.6)', foot: ['rgba(2,8,22,0)', 'rgba(2,8,22,0.65)'], worldK: 0.7, edge: [2, 0.9, '#cfeaff'], ringGlow: [0.45, 0.2] },
+    lights: { hemi: [0x5a8ad0, 0x03102a, 0.35], key: [0xe6f2ff, 0.7], rim: 1.6, back: 1.1, low: [0x4fa4ff, 0.6, 0, 0.6, 2.2] },
+    cam: { pos: [0.95, 3.05, 8.6], look: [-0.34, -0.06, 0], fov: 38, roll: -0.18 },
+  },
   // ---------- FOLLOWERS, ROUND 9: THE ROCK LINE (the owner, 2026-12-26: "Draw the attack cards for all three and show me first"), each in its role's approved style, drafts to approve ----------
   // GRINDSTONE (No. 959) with BREATHE IN: the camera is what it is dragging in: its mouth gapes at the lens, the air, dust and stones streaming into it (P.breath), and the glass breaks at its teeth.
   grindstone_breathein: {
@@ -436,6 +471,36 @@ const SAMPLES = {
     tone: { sky: '#0a0d12', hz: ['rgba(26,32,40,0)', 'rgba(44,42,40,0.85)', '#1a1f26'], halo: 'rgba(4,5,8,1)', white: '255,240,210', ringWhite: '#ffd890', star: '255,244,220', vig: 'rgba(4,5,8,0.6)', foot: ['rgba(5,7,10,0)', 'rgba(5,7,10,0.65)'], worldK: 0.8, ringGlow: [0.4, 0.15] },
     lights: { hemi: [0x8fa4bd, 0x0a0c10, 0.4], key: [0xdfe8ff, 0.62], rim: 0.9, back: 0.7, low: [0xff9a2a, 0.9, 0.9, 0.9, 2.2] },
     cam: { pos: [0.8, 2.2, 8.6], look: [0.13, 0.12, 0], fov: 38, roll: -0.18 },
+  },
+  // ---------- FOLLOWERS, ROUND 12: THE GROUND LINE (Nos. 952 to 954: forms44.js; docs/GROUND-LINE.md §5.4 to §5.6), each in its role's approved style, its world the dry cracked plain (the drawing: fx_ground.js) ----------
+  // DUSTJAW (No. 952) with FROM UNDER: it comes up out of the floor under its enemies: the card's viewer is the enemy, its mouth coming up at the lens and through the glass, the floor thrown open round it.
+  dustjaw_fromunder: {
+    style: 'brawler', form: 952, color: '#b9925e', rim: '#ffe0ae', fx: '#b9925e', world: 'ground', seed: 952,
+    pose: { t: 0.5, act: 1 }, yaw: 0.1, hit: [0.52, 0.37], glass: 'slabs', pieces: 'clear', powder: 0, clear: [[255, 190, 140], [212, 318, 62]], dirtK: 0.62,
+    burst: { lean: 0.52, sink: 0.12, skinK: 0.8, out: [[259, 180, 134], [205, 150, 106]], plates: { r: [0.98, 1.75, 2.6, 3.5], n: [9, 11, 13], tilt: [1.0, 0.5, 0.2], lift: [0.25, 0.08, 0], th: 0.18 }, split: [11, 1.2, 5, 0.05], litter: [60, 1, 3.6, 0.1], thrown: [60, 1.4, 3.0, 2.2, 0.11], near: [[0.88, 0.5, 1.5, 0.07], [-0.92, 0.36, 1.6, 0.075]], rays: 60, dust: 70, dustA: 0.3, grit: 130 },
+    lights: { hemi: [0xd8c4a0, 0x2a1a0c, 0.2], key: [0xfff0d6, 0.5], rim: 1.1, back: 0.9, low: [0xffd9a0, 0.15, 0.6, 0.5, 2.0] },
+    cam: { pos: [-0.26, 3.52, 1.8], look: [-0.2, 2.21, 1.0], fov: 65, roll: -0.22 },
+    tone: { sky: '#1a1109', hz: ['rgba(122,88,51,0)', 'rgba(122,88,51,0.5)', '#7a5833'], hot: '255,232,186', halo: 'rgba(10,6,3,1)', chip: ['#c9a878', '#7d6040', '#33230f', 'rgba(40,24,10,0.45)'], vig: 'rgba(8,5,2,0.62)', foot: ['rgba(10,6,3,0)', 'rgba(10,6,3,0.7)'], glow: 0.25 },
+    rough: { scuffs: 12, scrapes: 3, singles: 12, longs: 1, grain: 6, specks: 0.0006, edgeSpecks: 0.005, dust: 20, chips: 14 },
+  },
+  // ADOBE (No. 953) with BOULDER: a great boulder down on a hex in front of it, the ground quaking round it; ADOBE charged behind, its core's light between its bricks. An Earthquake attack: rock, dust, cracks, no flames.
+  adobe_boulder: {
+    style: 'quake', form: 953, color: '#b9925e', rim: '#ffd9a0', fx: '#b9925e', world: 'ground', seed: 953,
+    pose: { t: 0.5, act: 1 }, yaw: 0.35, dirtK: 0.62, keepOff: [[137, 228, 122], [330, 238, 108]],
+    quake: { at: [1.95, 1.4], r: 1.12, y: 0.7, turn: [-0.55, 0.9, 0.1], plates: { r: [0.95, 1.5, 2.15, 3.0], n: [9, 12, 15], tilt: [-0.25, 0.75, 0.3], lift: [-0.05, 0.1, 0.02], th: 0.2 }, split: [15, 1.6, 7, 0.07], litter: [70, 1.1, 3.8, 0.09], thrown: [56, 1.3, 3.0, 1.7, 0.1], near: [[0.93, 0.02, 3.0, 0.1], [0.1, -0.22, 3.0, 0.1], [-0.95, 0.1, 3.2, 0.1]], dust: [34, 26], grit: 110, shaken: 40 },
+    lights: { hemi: [0xd8c4a0, 0x2a1a0c, 0.32], key: [0xfff0d6, 0.75], rim: 1.6, back: 1.1, low: [0xffb860, 0, 0.6, 0.8, 1.8] },
+    cam: { pos: [1.63, 2.59, 9.24], look: [0.62, -0.24, 0.25], fov: 42, roll: -0.27 },
+  },
+  // DUST FEELER (No. 954) with TUNNEL: the whole ring of 12 crystals round it, its two feelers raised; one mouth of the tunnel open at its mounds, the other on another hex, the churned earth of the way
+  // between them running out under the ring (its crystals whole). The insect itself is never shown (the owner).
+  dustfeeler_tunnel: {
+    style: 'tech', form: 954, color: '#b9925e', rim: '#ffd9a0', fx: '#d9ab6a', world: 'ground', seed: 954, whole: true,
+    pose: { t: 0.5, act: -0.4 }, yaw: 0.5,
+    ring: { n: 12, r: 1.75, h: [0.3, 1.0], w: 0.13, dim: [0.5, 0.28] }, dirtK: 0.7,
+    tunnel: { near: [0.88, 0.81, 0.38], far: [2.05, 2.1, 0.56], way: [0.4, 0.3, 0.1], litter: [50, 0.6, 5, 0.09], light: 0.4, shaft: [0, 130], dust: 10 },
+    tone: { sky: '#1a1109', hz: ['rgba(122,88,51,0)', 'rgba(122,88,51,0.5)', '#7a5833'], halo: 'rgba(10,6,3,1)', white: '255,240,210', ringWhite: '#ffe6b8', star: '255,244,220', vig: 'rgba(8,5,2,0.6)', foot: ['rgba(10,6,3,0)', 'rgba(10,6,3,0.7)'], worldK: 0.8, ringGlow: [0.32, 0.12], edge: [2, 0.7, '#ffe2b0'] },
+    lights: { hemi: [0xd8c4a0, 0x2a1a0c, 0.32], key: [0xfff0d6, 0.7], rim: 1.8, back: 1.2, low: [0xffd9a0, 0, 0.9, 0.9, 2.2] },
+    cam: { pos: [1.84, 6.53, 10.43], look: [0.32, -0.74, 0.82], fov: 38, roll: -0.18 },
   },
   // ---------- FOLLOWERS, ROUND 6 (the owner, 2026-11-18: "We want spikes roll"; asked, of three choices, "Draw a new rolling picture": a new one for BLADE ROLL "showing him rolling with his
   // spikes out"; his approved ring picture, hammerslug_ring_r3, stays where it is, on SHELL GUARD) ----------
@@ -498,11 +563,13 @@ function BRAWLER(o) {
   for (let i = 0; i < 26; i++) { const a = R() * TAU, d = 20 + R() * 120; blob(g, HIT[0] + Math.cos(a) * d, HIT[1] + Math.sin(a) * d * 0.8, 18 + R() * 40, [[0, 'rgba(230,245,255,' + 0.16 * PW + ')'], [1, 'rgba(200,235,255,0)']]); }   // (the powder)
   g.restore();
   if (P.flame) FLAME_DASH({ g, W, H, R, cv, model, HIT, up, P, PI, TAU });
+  if (P.whirl) WHIRL_FX({ g, W, H, R, cv, model, HIT, up, P, pr: o.pr });   // (followers round 11, WHIRLPOOL: fx_water.js)
   if (P.breath) BREATH_IN({ g, W, H, R, cv, model, HIT, up, P, PI, TAU });
   if (P.goo) GOO_SPLASH({ g, W, H, R, cv, model, HIT, up, P, PI, TAU });
   if (P.glitch) RIFT_GLITCH({ g, W, H, R, cv, model, HIT, up, P, PI, TAU, pr: o.pr });   // (followers round 3, RIFT IMPALE: it glitches back into being, a rift under it, the strike's flash)
   if (P.sting) STING_BURST({ g, W, H, R, cv, model, HIT, up, P, PI, TAU });   // (followers round 4, the Sundew: the flash, sparks, nectar and petals where its blade-leaf strikes)
   if (P.zig) ZIG_DASH({ g, W, H, R, cv, model, HIT, up, P, PI, TAU, pr: o.pr });   // (followers round 3, ZIGZAG DASH: its way behind it a zigzag of lightning, arcs off it, the strike's bolts at the lens)   // (followers round 2, TOXIC STOMP: goo flung out of its caldera, a splash of it where the foot lands)   // (followers round 1, EMBER SLASH: its dash's streak of fire behind it, its quills burning, flames bursting at the strike)
+  if (P.burst) FROM_UNDER(o, g, HIT);   // (followers round 11, DUSTJAW: the dust and clods thrown up round it)
   const chip = (G, x, y, r, ang, alpha) => {   // a faceted chip of ice: a lit face and a shaded one, a white edge
     const n = 4 + Math.floor(R() * 3), pts = []; for (let i = 0; i < n; i++) { const a = ang + i / n * TAU + (R() - 0.5) * 0.6, rr = r * (0.55 + R() * 0.6) * (i % 2 ? 1 : 1.6); pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.75]); }
     G.save(); G.globalAlpha = alpha; G.beginPath(); pts.forEach(([px, py], i) => i ? G.lineTo(px, py) : G.moveTo(px, py)); G.closePath();
@@ -588,6 +655,7 @@ function BRAWLER(o) {
   g.restore();
   info.shards = shards.length; info.holes = holes.length;
   }
+  if (P.burst) UP_THROUGH(o, g);   // (followers round 11, DUSTJAW: its head and neck up through the broken glass)
   if (P.through) { g.save(); g.beginPath(); g.arc(HIT[0], HIT[1], P.through, 0, TAU); g.clip(); g.drawImage(model, 0, 0); g.restore(); }   // (followers round 2: its foot punched through the glass: in the hole where the glass came out, the follower itself, unbroken)
 
   // ---------- 7. ROUGHED UP: scratches, scuffs, grit, dust, chipped edges ----------
@@ -778,6 +846,7 @@ function TECH(o) {
   { const pool = circ(P.ring.r); g.save(); g.globalCompositeOperation = 'lighter'; g.filter = 'blur(14px)'; g.fillStyle = fxa(0.16); g.beginPath(); pool.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); g.restore();
     line(pool, 14, fxa(0.25), 8); line(pool, 3, fxa(0.7), 1); line(pool, 1, 'rgba(' + TN.white + ',0.8)');
     const inner = circ(P.ring.r * 0.72); g.save(); g.setLineDash([10, 9]); line(inner, 1.5, fxa(0.45)); g.restore(); }   // (an inner dashed ring, as the reactor's own)
+  if (P.tunnel) TUNNEL_FX(o, g, 0);   // (followers round 11, DUST FEELER: its tunnel's two mouths, under it)
   if (P.field) FIELD_FX(o, g, fxa, TN, 0);   // (PHASE FIELD: its seven hexes on the floor, under him)
   if (o.roll) ROLL_FX(o, g, mask, 0);   // (followers round 6, BLADE ROLL: his shadow and his way on the floor, under him)
   // 3. THE FOLLOWER AND ITS RING: a dark halo behind them so they stand off the floor, the follower's teal glow, the 3-D render (the ring in it, whole), the ring's glow
@@ -789,6 +858,8 @@ function TECH(o) {
     const ig = cv(), ic = ig.getContext('2d'); ic.drawImage(mask(bodyCv, 10, '#6fffe6'), 0, 0); ic.globalCompositeOperation = 'destination-in'; ic.drawImage(mask(bodyCv, 0, '#000'), 0, 0);
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.28; g.drawImage(ig, 0, 0); g.restore(); }
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = TN.ringGlow[0]; g.drawImage(mask(ringCv, 12, P.fx), 0, 0); g.globalAlpha = TN.ringGlow[1]; g.drawImage(mask(ringCv, 3, TN.ringWhite), 0, 0); g.restore();
+  if (P.murk) MURK_FX(o, g);   // (followers round 11, MURK: its cloud over it and its ring, fx_water.js)
+  if (P.tunnel) TUNNEL_FX(o, g, 1);
   if (P.field) FIELD_FX(o, g, fxa, TN, 1);   // (its strands and the little ones' light, over it)
   if (o.roll) ROLL_FX(o, g, mask, 1);   // (followers round 6, BLADE ROLL: where he has just been, his spikes' sweep, the sparks, over him)
   // light rising off each crystal's point (the world's up), and a bright star at the tallest points
@@ -1618,7 +1689,9 @@ ${ZIG_DASH.toString()}
 ${RIFT_GLITCH.toString()}
 ${CORE_MAGE.toString()}
 ${BLOOM_MAGE.toString()}
+${require('./fx_water.js').source}
 ${ROCK_MAGE.toString()}
+${fs.readFileSync(path.join(__dirname, 'fx_ground.js'), 'utf8')}
 ${BREATH_IN.toString()}
 ${TOXIC_MAGE.toString()}
 ${STING_BURST.toString()}
@@ -1914,10 +1987,13 @@ window.__card = async function (P, W, H, modelOnly) {
     for (let i = 0; i < Q.n; i++) { const a = (i + 0.35 * R()) / Q.n * 2 * PI, m = mk(Q.size * (0.7 + 0.75 * R())), rr = Q.r * (0.95 + 0.1 * R()); m.position.set(Math.sin(a) * rr, Q.y + (R() - 0.5) * 0.28, Math.cos(a) * rr); stoneG.add(m); stoneAt.push([m.position.x, m.position.y, m.position.z, a]); }
     (Q.near || []).forEach(([nx, ny, d, sz]) => { const m = mk(sz); m.position.copy(cam.position).addScaledVector(new T.Vector3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize(), d); stoneNearG.add(m); });
     stoneG.visible = stoneNearG.visible = false; scene.add(stoneG); scene.add(stoneNearG); }
+  const WX = P.world === 'water' ? WATER_SCENE({ T, renderer, scene, P, R, B, ringG, cam, cv, floor, glowUnder, W, H }) : null;   // (followers round 11, the water line: its light, its sea bed and what its attacks are made of, fx_water.js)
   const grab = () => { renderer.render(scene, cam); const c = cv(); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(renderer.domElement, 0, 0, W, H); return c; };
+  const EARTH = P.world === 'ground' ? GROUND_SCENE({ T, P, R, cv, W, H, B, scene, cam, renderer, floor, glowUnder, grab }) : null;   // (followers round 11, the GROUND line: the dry cracked plain and what each attack does to it, fx_ground.js)
   B.g.visible = false; ringG.visible = false; blackG.visible = false; const floorCv = grab();
   B.g.visible = true; ringG.visible = true; glowUnder.visible = false;
   if (P.style === 'brawler' || P.style === 'tech') { floor.material.colorWrite = false; floor.renderOrder = -1; } else floor.visible = false;   // (a Brawler sits ON the floor, sunk into it: the floor hides what is under it (its cave's lower half) but is not drawn)
+  if (EARTH) EARTH.under();   // (its broken ground hides what is behind it, but is drawn with the floor)
   let glowCv = null; if (P.decoy) {   // (the follower without its own black shell shard, for its glows: no green haze round black shell)
     const hid = []; B.g.traverse(m => { if (m.isMesh && m.material === M.black && m.parent && m.parent.visible) { hid.push(m.parent); } }); hid.forEach(q => { q.visible = false; }); blackParts.forEach(sp => { sp.visible = false; }); glowCv = grab(); hid.forEach(q => { q.visible = true; }); }
   blackParts.forEach(sp => { sp.visible = false; }); const model = grab(); blackParts.forEach(sp => { sp.visible = true; }); blackG.visible = true;   // (the follower alone: its black pieces are drawn in a layer of their own)
@@ -1946,6 +2022,7 @@ window.__card = async function (P, W, H, modelOnly) {
   const hzAt = x => hA[1] + (x - hA[0]) * Math.tan(slope);   // the horizon's height at x
   const up = [Math.sin(slope), -Math.cos(slope)];   // the world's up, on the picture (square to the horizon)
   const info = { heart: heart.map(Math.round), foot: foot.map(Math.round), horizonDeg: +(slope * 180 / PI).toFixed(1), horizonMid: Math.round(hzAt(W / 2)) };
+  if (WX) P.wx = WX.layers(grab, pr);
   if (modelOnly) { const c = cv(), g = c.getContext('2d'); g.fillStyle = '#5a5f68'; g.fillRect(0, 0, W, H); g.drawImage(floorCv, 0, 0); g.drawImage(model, 0, 0); if (blackCv) g.drawImage(blackCv, 0, 0); return { png: c.toDataURL('image/png'), info }; }
   // BLADE ROLL'S MOTION (followers round 6, the Hammer Slug rolling: P.curl), for ROLL_FX: he rolls without slipping, so a way back along his line he was turned back by that way over his
   // middle's height. From that: where he has just been (P.curl.ghosts, [how far back, how strong]: he is drawn there alone, the ring's crystals hiding what they cover), his way on the floor
@@ -1969,15 +2046,17 @@ window.__card = async function (P, W, H, modelOnly) {
     const ghosts = Q.ghosts.map(([d, a]) => { B.g.position.copy(p0).addScaledVector(dir, -d); wheel.rotation.x = s0 - d / hubY; return [grab(), a]; });
     B.g.position.copy(p0); wheel.rotation.x = s0; rm.forEach(x => { x.colorWrite = true; });
     rollFx = { ghosts, trails, marks, way, bite, shadow, hub: at(0, 0) }; info.roll = { hub: rollFx.hub.map(Math.round), tips: tips.map(([r, th]) => [+r.toFixed(2), Math.round(th * 180 / PI)]), bite: bite && bite.map(Math.round) }; }
-  if (P.style === 'tech') return TECH({ W, H, R, cv, model, ringCv, bodyCv, floorCv, pr, hzAt, slope, up, info, P, B, heart, ringTips: ringTips.map(pr), roll: rollFx });
+  if (P.style === 'water') return WATER_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart });   // (followers round 11: fx_water.js)
+  if (P.style === 'tech') return TECH({ W, H, R, cv, model, ringCv, bodyCv, floorCv, EARTH: EARTH && EARTH.layers(info), pr, hzAt, slope, up, info, P, B, heart, ringTips: ringTips.map(pr), roll: rollFx });
   if (P.style === 'ice') { const k0 = Math.max(...iceAxes.map(q => q[2])); return ICE_MAGE({ W, H, R, cv, model, floorCv, iceCv, iceNearCv, pr, hzAt, slope, up, info, P, B, heart, iceTips: iceAxes.map(([a, b, sc]) => [pr([a.x, a.y, a.z]), pr([b.x, b.y, b.z]), sc / k0]) }); }
   if (P.style === 'void') return VOID_MAGE({ W, H, R, cv, model, floorCv, swirlCv, nearCv, pr, hzAt, slope, up, info, P, B, heart, swirlC: [swirlC.x, swirlC.y, swirlC.z] });
   if (P.style === 'core') return CORE_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart, ahead: v => new T.Vector3(...v).project(cam).z < 1 });
   if (P.style === 'bloom') return BLOOM_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart, ahead: v => new T.Vector3(...v).project(cam).z < 1 });
   if (P.style === 'toxic') return TOXIC_MAGE({ W, H, R, cv, model, glowCv, blackCv, floorCv, pr, hzAt, slope, up, info, P, B, heart });
+  if (P.style === 'quake') return QUAKE_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart, EARTH: EARTH.layers(info) });   // (followers round 11, ADOBE's BOULDER)
   if (P.style === 'rock') { B.g.updateMatrixWorld(true); const gp = B.gem.getWorldPosition(new T.Vector3()); return ROCK_MAGE({ W, H, R, cv, model, floorCv, stoneBack, stoneFront, stoneNear, pr, hzAt, slope, up, info, P, B, heart, gemAt: pr([gp.x, gp.y, gp.z]) }); }
   if (P.style === 'storm') return STORM_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart });
-  if (P.style === 'brawler') return BRAWLER({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, mouthAt: P.impact ? pr(P.impact) : heart });
+  if (P.style === 'brawler') return BRAWLER({ W, H, R, cv, model, floorCv, EARTH: EARTH && EARTH.layers(info), pr, hzAt, slope, up, info, P, B, mouthAt: P.impact ? pr(P.impact) : heart });
 
   // ---------- THE PICTURE, back to front ----------
   const out = cv(), g = out.getContext('2d');
