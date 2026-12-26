@@ -8,7 +8,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-11-14, the balance targets** (build `2026-11-14t`; the owner: "Freeze the targets"): fixed at Brawler 79, Mage 44, Technician 35. Still open: SUNDEW at 69% of its target after its sting's buff, the Hornshell at 69%, the Rimestar and the Frost Maw at 74%, the Goo Proxy at 75% (the last three within a point or two of their bands). As it stood: **the balance targets move** (build `2026-11-14q`): a role's target is the middle score of its forms, so lifting some forms raises the target and others fall out of the band without changing (the Rimestar). The owner has not set fixed targets; until then a pass can chase its own tail. SUNDEW is at 55% of the Brawler target with its heal measured (about 8 a second): what lifts it is not decided.
 
-**Fault to look into, 2026-12-26** (builds `2026-11-17xc` and `xd`): `tests/uniform.js`, AFTER A ROUND nothing opens by itself ("the next round, yours: expected 1,true, got 1,false") and, more rarely, WHAT IS ON IT, IN ITS CARD ("no tiles"), fail now and then when the machine is busy: once in a full run, 3 of 16 runs four at a time on `xd`, 2 of 16 on main's `xc`; alone, 3 of 3 pass on both. A real browser's page not far enough along when it is read; their cause not looked into.
+**Fault to look into, 2026-12-26** (builds `2026-11-17xc` and `xd`): `tests/uniform.js`, AFTER A ROUND nothing opens by itself ("the next round, yours: expected 1,true, got 1,false") and, more rarely, WHAT IS ON IT, IN ITS CARD ("no tiles"), fail now and then when the machine is busy: once in a full run, 3 of 16 runs four at a time on `xd`, 2 of 16 on main's `xc`; alone, 3 of 3 pass on both. A real browser's page not far enough along when it is read; their cause not looked into. **Found and settled in `2026-11-17xp`:** not the machine and not a fault of the game. One of yours was SOAKED, which has a 1 in 4 chance to lose its turn; that moment is shown before the turn is yours again. The test now turns that chance off; twelve runs, four at a time, all passing.
 
 **Fault to look into, 2026-12-26** (build `2026-11-17wh`): `tests/cardbattle.js`, THE ROBOTS ROLL THEIR OWN INTELLIGENCE ("its prey walked out of its reach before its slot, a roll of 0.6: its bite made from where it stands and missed"), failed once in a full run (the robot's form walked, no bite made), then passed 8 of 8 on that build and 8 of 8 on main's `2026-11-17wf`: a now-and-then failure; its cause not looked into.
 
@@ -200,6 +200,17 @@ The look and the species are **answered** and built. **Open:**
 2. **How often:** new advice after every loss, or once a rival? What do they say to a player who has not lost again?
 3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
 4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
+
+## ICE's cards, ON ICE and REFUND (2026-12-26, a draft; `CARD-REDESIGN.md` §6.5)
+1. **The list** (COLD CASE and DEEP FREEZE new; MARK, FINISH and BACKLASH changed; nothing cut): build it, or change what?
+2. **A card that comes back from the ice costs 1 less, once** (the agent's addition): right?
+3. **REFUND** on KELVIN+CROSS cards now, once an attack: right?
+
+## ELECTRIC's cards, DRAW and MULTIPACK (2026-12-26, build `2026-11-17xp`; `CARD-REDESIGN.md` §6.4)
+~~The list; MULTIPACK on Electric cards now.~~ **Answered 2026-12-26: "build Electric".** To see in play:
+1. **The deck runs dry** about two rounds sooner (around round 6 or 7): the right price for drawing, or too soon?
+2. **CHAIN REACTION** at +20% a card lands at about +40%: worth its 2 energy?
+3. **JOLT** at 3 energy: still worth a turn against one or two enemies?
 
 ## WATER's cards and RECYCLE (2026-12-26, build `2026-11-17xf`; `CARD-REDESIGN.md` §6.3)
 ~~The list; WASH AWAY once a battle.~~ **Answered 2026-12-26: "Build water."** To see in play:
