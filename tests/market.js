@@ -236,8 +236,8 @@ function measure(w, h, query) {
         if (H && !H.err) {
             await check('on ?hexfloor the counter (the kiosk the Stocker stands behind) is a station; walking up and pressing E opens THE CARD SHOP: PACKS (each pack and its box, ◆500 and ◆750), SINGLES and SELL (BROWSE merged into SINGLES, 2026-12-21)', () => {
                 same(H.hex, true, 'the hexagon floor'); sameJ(H.station, { kind: 'card_shop', prop: 'hx_pay_kiosk_1' }, 'the station'); same(H.near, 'st_card_shop', 'the station in reach'); same(H.can.ok, true, 'it can be used: ' + JSON.stringify(H.can));
-                same(H.opened.shop, true, 'the shop opened'); same(H.opened.title, 'THE CARD SHOP', 'its title'); same(H.opened.tabs, 'PACKS|SINGLES|SELL', 'its tabs'); sameJ(H.opened.secs, ['BOOSTER PACK', 'BOOSTER PACK · SERIES 2'], 'PACKS');
-                sameJ(H.opened.packBtns, ['OPEN A PACK ◆100', 'OPEN A BOX ◆500', 'OPEN A PACK ◆150', 'OPEN A BOX ◆750'], 'the packs\' and boxes\' buttons'); same(H.opened.redeem, false, 'REDEEM A CODE in the shop');
+                same(H.opened.shop, true, 'the shop opened'); same(H.opened.title, 'THE CARD SHOP', 'its title'); same(H.opened.tabs, 'PACKS|SINGLES|SELL', 'its tabs'); sameJ(H.opened.secs, ['BOOSTER PACK', 'BOOSTER PACK · SERIES 2', 'BOOSTER PACK · DOUBLE EIGHT'], 'PACKS');
+                sameJ(H.opened.packBtns, ['OPEN A PACK ◆100', 'OPEN A BOX ◆500', 'OPEN A PACK ◆150', 'OPEN A BOX ◆750', 'OPEN A PACK ◆40', 'OPEN A BOX ◆200'], 'the packs\' and boxes\' buttons'); same(H.opened.redeem, false, 'REDEEM A CODE in the shop');
             });
             await check('SINGLES: filtered by kind (EQUIP, TACTIC, ENERGY with their counts), every equip card shown with its price; BUY then a second tap pays its value and the card is yours; an energy card the same', () => {
                 same(H.singles.kinds.length, 3, 'the kinds: ' + H.singles.kinds); ok(/^EQUIP \d+$/.test(H.singles.kinds[0]), 'EQUIP: ' + H.singles.kinds[0]); same(H.singles.cards, H.singles.keys, 'the equip cards shown');

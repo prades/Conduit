@@ -1593,7 +1593,14 @@ const EQUIP_PACK2 = {
                                                                // first boss encounter resolved, calm or defeated, so killing the queen before the water was clean unlocked it)
     keep: "run", unlockNeedsFind: true,
 };
-const EQUIP_PACKS = [EQUIP_PACK, EQUIP_PACK2];
+// DOUBLE EIGHT'S PACK (the owner, 2026-12-26, asked where players get the budget cards: "A cheap pack in the card shop"; docs/CARD-MAKERS.md 2b): the bargain bin, always on sale. Two different
+// cards of DOUBLE EIGHT's eleven (the starter pack's three among them), TWO OF EACH (its 2-PACK: `copies`), no energy. Its cards are in no other pack and are not sold one by one (js/decks.js
+// tacticD8). ITS PRICE, ITS TWO-OF-EACH AND THE STARTER THREE BEING IN IT: THE AGENT'S, PROVISIONAL (the owner said cheap; ◆40 is two fifths of Pack 1)
+const EQUIP_PACK3 = {
+    id: "double8", name: "DOUBLE EIGHT", price: 40, size: 2, energy: 0, tactics: true, pool: "d8", copies: 2,
+    kinds: [], rarities: { unrefined: 100 }, guaranteed: { rarity: "unrefined", count: 1 }, keep: "run", unlockNeedsFind: true,
+};
+const EQUIP_PACKS = [EQUIP_PACK, EQUIP_PACK2, EQUIP_PACK3];
 function equipPackById(id) { return EQUIP_PACKS.find(p => p.id === id) || null; }
 function equipPackOf(c) { return c && c.pack ? equipPackById(c.pack) : null; }   // the pack a card is dealt by, or null (the Crystalline six)
 function equipPackOnSale(pack) { return !!pack && Number.isFinite(pack.price) && pack.price >= 0 && !!pack.rarities && !!pack.guaranteed && pack.size > 0; }
@@ -1631,7 +1638,7 @@ function equipPackPool(pack) { return []; }
 // THE TACTIC CARDS A PACK DEALS (step 5 of the Instinct battles, build 2026-11-17fw; js/decks.js): every tactic card whose rarity (by its cost) the pack's odds allow, as cards of the deck's keys ("tactic:<id>"), rolled
 // with the equip cards as one pool (the owner: "the 4 others mix tactic cards and the older equip cards by the pack's odds"); sold as singles by the card shop (shopSinglesKeys)
 // dice-effect cards (TEMPER, dice:true) are the second pack's only (owner 2026-12-24); the dice pack proper is not built yet
-function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function") return []; return tacticIds().filter(id => (typeof tacticBanned !== "function" || !tacticBanned(id)) && !(typeof tacticD8 === "function" && tacticD8(id)) && !(tacticDef(id) && tacticDef(id).dice && pack.id !== "series2")).map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
+function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function") return []; return tacticIds().filter(id => (typeof tacticBanned !== "function" || !tacticBanned(id)) && (typeof tacticD8 === "function" && tacticD8(id)) === (pack.pool === "d8") && !(tacticDef(id) && tacticDef(id).dice && pack.id !== "series2"))   /* (DOUBLE EIGHT's cards in its own pack alone, and nothing else in it) */.map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
 function equipPackDeals(pack) { return equipPackPool(pack).concat(equipPackTactics(pack)); }   // (everything a pack can deal: its tactic cards for your decks; no equipment cards since 2026-12-23, equipPackPool)
 function equipPackCard(id) { return equipCard(id) || (typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic" && typeof tacticCardOf === "function" ? tacticCardOf(deckKeyId(id)) : null); }   // (a dealt id as a card: an equip card, or a tactic card by its deck key)
 function equipPackIsTactic(id) { return typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic"; }
@@ -1667,7 +1674,7 @@ function equipPackOpen(seed, pack, free, quiet) {
     if (!free) shardCount -= pack.price;   // (free: a pack found in a chest, js/chests.js, costs nothing)
     const fresh = [], dupes = [], tactics = []; let paid = 0, forGood = pack.keep === "forever" || equipAllForGood();   // (the new game: every card dealt is yours for good)
     for (const id of ids) {
-        if (equipPackIsTactic(id)) { if (typeof tacticAdd === "function") tacticAdd(deckKeyId(id), 1); tactics.push(id); fresh.push(id); continue; }   // (a TACTIC CARD, step 5: one more owned for the run, never a duplicate: js/decks.js)
+        if (equipPackIsTactic(id)) { if (typeof tacticAdd === "function") tacticAdd(deckKeyId(id), pack.copies > 1 ? pack.copies : 1);   /* (DOUBLE EIGHT's pack: two of each) */ tactics.push(id); fresh.push(id); continue; }   // (a TACTIC CARD, step 5: one more owned for the run, never a duplicate: js/decks.js)
         if (equipDuplicate(id)) { dupes.push(id); paid += equipSellPrice(equipCard(id)); continue; }   // a card you already have (the collection holds one of each) pays its sale value in shards instead of being found again (docs/CARD-SHOP.md, stage 2; it paid ◇ credits before)
         if (forGood) equipOwnedSet().add(id); else equipFound.push(id);
         fresh.push(id);

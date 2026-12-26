@@ -205,8 +205,8 @@ function _cdOwnedCards() { return Object.values(equipCards()).filter(c => equipO
 
 // ── a booster pack (Pack 1; Series 2 when it is on sale: js/cards.js EQUIP_PACKS): its button (two taps, as an unlock is) and what the last pack of it dealt ──
 function _cdPackKinds(pack) { return "CARDS FOR YOUR DECKS"; }   // (no equipment cards in packs since 2026-12-23, js/cards.js equipPackPool: a pack's cards are its deck tactic cards, with its energy)
-function _cdPackGuarantee(pack) { return "ONE " + equipRarityLabel({ rarity: pack.guaranteed.rarity }) + (pack.guaranteed.orHigher ? " OR BETTER" : ""); }   // (Pack 2's guarantee is "Precision or higher": js/cards.js)
-function _cdPackCards(pack) { return pack.size + (pack.energy || 0); }   // (its cards: its own and its ENERGY CARDS, js/energy.js)
+function _cdPackGuarantee(pack) { if (pack.copies > 1) return "TWO OF EACH";   /* (DOUBLE EIGHT's pack: its 2-PACK) */ return "ONE " + equipRarityLabel({ rarity: pack.guaranteed.rarity }) + (pack.guaranteed.orHigher ? " OR BETTER" : ""); }   // (Pack 2's guarantee is "Precision or higher": js/cards.js)
+function _cdPackCards(pack) { return pack.size * (pack.copies > 1 ? pack.copies : 1) + (pack.energy || 0); }   // (its cards: its own and its ENERGY CARDS, js/energy.js)
 function _cdPackSub(pack) { return "◆" + pack.price + " · " + (pack.energy ? pack.energy + " ENERGY CHIPS AND " : "") + pack.size + " " + _cdPackKinds(pack) + ", ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? " · YOURS FOR GOOD · A BOX: " : " · THEY ARE FOUND FOR THIS RUN · ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD · A BOX: ") + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); }
 function _cdArmed(key) { return !!_cdArm && _cdArm.id === key && _cdNow() < _cdArm.until; }
 function _cdTwoTaps(key, fn) { return () => { if (_cdArmed(key)) { _cdArm = null; fn(); } else _cdArm = { id: key, until: _cdNow() + CARDS_ARM_MS }; }; }   // (the first tap arms, the second does it: every price on the sheet)
@@ -530,7 +530,7 @@ function _cdGsPacks(body) {
     for (const pack of equipPacksOnSale()) { const last = _cdGsPane("gs-last cd-pack"); _cdPackLast(pack, last); if (last.childNodes.length) body.appendChild(last); }
 }
 function _cdGsPackTile(pack) {
-    const col = pack === EQUIP_PACK ? ["#20d8c8", "#0a6b78"] : ["#b06bff", "#4a1d8a"], t = _cdGsPane("gs-pack", col[0]); t.style.setProperty("--k2", col[1]); t.setAttribute("data-pack", pack.id);
+    const col = pack === EQUIP_PACK ? ["#20d8c8", "#0a6b78"] : pack.pool === "d8" ? ["#ffd21a", "#c8101a"] : ["#b06bff", "#4a1d8a"], t = _cdGsPane("gs-pack", col[0]); t.style.setProperty("--k2", col[1]); t.setAttribute("data-pack", pack.id);
     const art = _cdEl("div", "gs-packart"); for (let i = 0; i < 2; i++) { const f = _cdEl("div", "gs-foil"); f.appendChild(_cdEl("b", null, "CONDUIT")); f.appendChild(_cdEl("b", null, pack.name)); art.appendChild(f); } t.appendChild(art);
     const info = _cdEl("div", "gs-packinfo");
     info.appendChild(_cdEl("div", "gs-kicker", "BOOSTER PACK")); info.appendChild(_cdEl("div", "gs-packname", pack.name));
@@ -802,7 +802,7 @@ function _cdRevealBox(rv) {
     const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const top = Math.max.apply(null, cards.map(equipRarityBars).concat([0])), end = still ? 0 : CD_REVEAL.first + Math.max(0, n - 1) * CD_REVEAL.gap + CD_REVEAL.rise;
     const ov = _cdEl("div", "cr-overlay"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "A PACK OPENED");
-    ov.style.setProperty("--n", String(n)); ov.style.setProperty("--end", end + "s"); ov.style.setProperty("--pc", pack === EQUIP_PACK ? "#ffe733" : "#b57bff");
+    ov.style.setProperty("--n", String(n)); ov.style.setProperty("--end", end + "s"); ov.style.setProperty("--pc", pack === EQUIP_PACK ? "#ffe733" : pack.pool === "d8" ? "#ff5a3a" : "#b57bff");
     ov.appendChild(_cdEl("div", "cr-title", (rv.box ? "BOOSTER BOX · " + pack.name + " · PACK " + rv.box.i + " OF " + rv.box.n : pack === EQUIP_PACK ? "BOOSTER PACK" : "BOOSTER PACK · " + pack.name) + " · " + n + " CARDS"));
     const stage = _cdEl("div", "cr-stage"), row = _cdEl("div", "cr-row");
     cards.forEach((c, k) => {

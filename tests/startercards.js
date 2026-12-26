@@ -96,5 +96,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify([P.saved, P.back]), '[true,"true|2,2,2|false"]', 'saved and loaded'); same(JSON.stringify([P.byCards, P.fresh]), '[true,false]', 'by its cards; a game without');
     });
 
+    group("DOUBLE EIGHT'S PACK (the owner, 2026-12-26: \"A cheap pack in the card shop\")");
+    const K = J(`(function(){ if (cardBattleActive()) cardBattleReset(); const P = EQUIP_PACKS.find(p => p.id === 'double8'), idOf = c => String(c.id || '').replace(/^tactic:/, ''), ids = equipPackTactics(P).map(idOf);
+        const o = { on: equipPackOnSale(P) && !equipPackLocked(P), price: P.price, pool: ids.slice().sort().join(), all: ids.every(tacticD8), others: [EQUIP_PACK, EQUIP_PACK2].map(Q => equipPackTactics(Q).filter(c => tacticD8(idOf(c))).length).join(), cards: _cdPackCards(P), says: _cdPackGuarantee(P) };
+        shardCount = 100; const own0 = {}; for (const id of ids) own0[id] = tacticOwned(id); const got = equipPackOpen(7, P); o.got = got ? got.length : null; o.diff = !!got && new Set(got).size === got.length; o.paid = 100 - shardCount;
+        o.gain = got ? got.map(k => tacticOwned(deckKeyId(k)) - own0[deckKeyId(k)]).join() : ''; o.energy = equipPackLast && equipPackLast.energy ? equipPackLast.energy.length : -1; shardCount = 10; o.poor = equipPackWhyNot(P); return o; })()`);
+    check('on sale from the start at 40 shards; it holds DOUBLE EIGHT\'s eleven cards and nothing else, and no other pack holds one of them; opened: two different cards, two of each yours, no energy, 40 shards paid; without the shards it says how many more', () => {
+        same(JSON.stringify([K.on, K.price, K.all, K.others]), '[true,40,true,"0,0"]', 'on sale, its price, its cards its own'); same(K.pool, 'bulk_buy,huddle,hunker,jab,lucky_swing,poke,rain_check,shove,snack,spare_change,steady', 'its eleven');
+        same(JSON.stringify([K.got, K.diff, K.paid, K.gain, K.energy]), '[2,true,40,"2,2",0]', 'opened'); same(JSON.stringify([K.cards, K.says, K.poor]), '[4,"TWO OF EACH","NEED \u25c630 MORE"]', 'the sheet\'s words; too few shards');
+    });
+
     console.log(failures ? '\n' + failures + ' FAILING' : '\nall passing'); failLoudExit(failures);
 })().catch(failLoudCatch);

@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17xs` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17xp`; not on main) · DOUBLE EIGHT'S EIGHT BUDGET CARDS AND ITS PACK
+- **The owner:** "Push, make more budget options"; of the agent's eight drafts, all eight; where to get them: "A cheap pack in the card shop".
+- **Eight cards, free for any class:** POKE (+10% on an attack), SHOVE (a PUSH of 1, the attack a quarter less), LUCKY SWING (a coin flip: +30% or 10% less), BULK BUY (+5% for each DOUBLE EIGHT card played this battle, up to +25%), SNACK (heals itself 10%), HUDDLE (a TEAM card: each follower's next hit a quarter less), SPARE CHANGE (1 NEUTRAL energy onto it), RAIN CHECK (draws 1 card). `CARD-MAKERS.md` §2b.
+- **DOUBLE EIGHT's pack** in the shop: ◆40, two different cards of its eleven, two of each (the agent's numbers, PROVISIONAL).
+- **The robots' side** (`FACILITY-CIRCUIT.md` §4 RI): no robot's deck holds one yet (another session is to put them there, the owner's word to it). POKE, SHOVE, LUCKY SWING and BULK BUY are attack MODIFY cards a robot's forms can play as they are, and BULK BUY counts a robot's own cards; SNACK, SPARE CHANGE, RAIN CHECK, HUDDLE, and the starter three, need their robot side written.
+- **Verified:** `startercards` (12 checks: each card, the pack), and the suites the cards and the pack touch (`cardbattle`, `cardface`, `cardinfo`, `cardmakers`, `effectmarks`, `market`, `cards`, `packs`, `series2`, `bloomcards`, `energycards`, `circuit`, `circuittutorial`), all passing. **Not verified:** on an iPad; by a person.
+
 ### Build `2026-11-17xp` · branch `claude/zen-cerf-3m8mq5` (stamped `xk`, `xm` and `xo` on the branch only; over main's `2026-11-17xo`; on main, the owner, 2026-12-26: "Push it once the tests pass", "Push it") · ELECTRIC CARDS REDONE: DRAW AND MULTIPACK
 - **The owner:** "build Electric", of the agent's draft (`CARD-REDESIGN.md` §6.4).
 - **DRAW:** the top card of your deck, energy or tactic, into your hand; what the hand has no room for stays in the deck. KINDLE draws 1, CAPACITOR 3 (1 energy, was 3; it gave 2 energy); both at once, so not taken back. ATTUNE draws 1 when it hits; LIVE FEED (new) 1 for each enemy hit, 3 at most.
