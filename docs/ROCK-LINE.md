@@ -40,3 +40,13 @@
 ## 4. The lightning tongue, the ROCK Technician
 - **The sketch:** `../design/evolutions/rock/owner-sketch-2026-12-26-b-lightning-tongue.jpg`: a cracked, faceted boulder, a long tongue out from under its front, forked at the end; the owner's words on it: "SNAKE TOUNGE", "LIGHTNI[NG]", "ELECTRIC / ROCK".
 - **"ELECTRIC / ROCK": "only the look"**: it is plain ROCK in every way; the lightning tongue is how it looks. (Passed over: a ROCK body with an electric tongue; both elements; a conversion of an electric creature.)
+- **What it is:** the owner, typed: **"Like an electric snake tongue that comes out of it used for tax"**. *The agent's reading, said back to the owner and not corrected:* "used for attacks"; the boulder is the body, the tongue comes out of it. (Offered: a hidden snake under the boulder; the rock is the body; a shell with a head that peeks out.)
+- **The tongue: "solid lightning"**, **"amber"** (as CAPSTONE's crystal): crackling light, jagged and bright, always flickering.
+- **How it moves: "slithers"**: the boulder glides in a snaking path, as if something under it is moving.
+- **At rest: "always out"**: the tongue is always showing, as sketched, except when it hides (below).
+- **Everyday attack: "tongue whip"**: the tongue lashes across an enemy close by; **Slashing**.
+- **Second attack: "grabs and pulls"**: the tongue wraps a friend or an enemy a few hexes away and pulls them to its side; **"enemies are hurt"**, a friend is moved safely. Reach, damage, cost and name open.
+- **Ability: "just a rock"**, with **"pulls it in to hide"**: after a turn without moving or attacking the tongue slips inside, so you can see it is hidden, and enemies take it for a real rock and do not target it. *To settle at the build:* attacks on an area or a path still reaching it; the Circuit's robots and the player bound by it alike.
+- **Ultimate: "giant sweep"**: one huge tongue sweeps across the field, hitting enemies and pushing them back. Shape, cost and name open. (Passed over: a tongue storm; a chain tongue; a rock garden.)
+- **Name: open.** Of FORKSTONE, BOLTSTONE, LICKSTONE and VIPERSTONE: **"Too many stone names find something else"**.
+- **Open:** its name, species, map utility, every number.
