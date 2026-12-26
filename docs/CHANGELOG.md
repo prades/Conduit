@@ -4,6 +4,23 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17wi` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wh` · UNDO ON THE BATTLE SCREEN
+- **The owner:** "Whenever you want to undo an action, I don't see that option available. Undo the energy that went onto a follower, that type of thing."
+- **An UNDO button** beside FORFEIT and END TURN takes back the last thing you did, one press at a time, back to the start of your round: energy put on a follower (back to your hand, or to the bank if it came from there), an order with what paid for it, a tactic card waiting on a follower, energy stored in the bank or taken out, energy slid along its row, a card marked for the discard. A card that did its work the moment it was played (a TEAM card, one of the cube's options, PACE TRADE) stays: said once, and the next press goes on to what came before it.
+- **What hung on it comes back too** (the owner: "you undo the first ordered follower, it undoes all of them. That interacted with that follower or moved in their spot"): whoever moved into its spot, whoever moved into theirs, an order aimed at it, one paid with energy it lent. The rest of your plan stays.
+- **END TURN is yours to press** (the owner, asked: "Wait for END TURN"): the round no longer plays out by itself on the last order, so the last one can be taken back too. The banner says PRESS END TURN.
+- **A finished creature goes grey** (its health and energy stay in colour) **and says SLIDE TO UNDO**: on its tile, run a finger across it; on its open card, draw the slide at its foot to the left. The tile itself stays where it is: a digital flicker follows your finger over it, and the colours come back through it as you go.
+- **Fixed with it:** undoing or resetting a follower sends energy that came from the bank back to the bank (it went to the hand).
+- Only the uniform battle screen (the players') has any of it; the screen before it plays as it did. No save changed.
+- `js/cardbattle.js`, `js/battleui.js`, `js/cardfan.js`, `js/cubeoptions.js`, `game.html`; `tests/cardbattle.js`, `tests/uniform.js`; `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md`, `DECK-ECONOMY.md` §5b.
+
+### Build `2026-11-17wh` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wf`; on main, the owner, 2026-12-26: "Push it") · THE TUTORIAL'S REDESIGN, BATTLE 1
+- **The owner:** "we're gonna need to redesign the tutorial so and make sure it incorporates some new features that card battles have evolved into"; of the agent's draft of sixteen lessons: "Looks good"; the undo button: "Called undo".
+- **Built:** in the Circuit's tutorial's first battle the Crystal first asks you to tap your follower, speaks of its card, then MOVE, {its basic attack}, the energy card, its second attack, and lets you finish; the line that said energy goes on by itself is gone. `FACILITY-CIRCUIT.md` §0.T.
+- **Not built:** lesson 7, UNDO (it waits on the undo button, another agent's); battle 2's lessons 9 to 16.
+- **To approve:** the Crystal's line after the energy card for a follower not evolved (its second attack is free, so the approved line about the 2ND mark would be untrue of it).
+- **Verified:** `circuittutorial` (44 checks, three runs), and the first battle opened on the uniform screen in a real browser: the strip, the pick, the lines in order, no error. **Not verified:** on an iPad; by a person.
+
 ### Build `2026-11-17wg` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wc` and `wf` (first stamped `we` over `wc`, never on main) · A CREATURE'S CARD STANDS IN ITS ROSTER'S PLACE, ON BOTH SIDES, WITH WHAT IS ON IT INSIDE
 - **The owner:** "What I would like is for it, this little simplified effects tabs to be inside of this new player or creature roster card, and then this roster card is a pop-out that covers up the roster or hides the roster while it's out, and it does the same for the enemy or the opposing creatures. When you click on the creature, it pulls out the info page and hides the other creatures." A look and its taps only: no rule, number or save changed.
 - **The effect tiles are in the card:** its die's face, each card on it and an enemy's statuses, a tile each with its symbols and its words in full, in the DIE panel. The separate pane is gone from this screen. Two show whole. The card is a little taller and never changes size.
@@ -25,6 +42,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner:** "No, the tutorial should not take the follower for you. You get to pick it."
 - **Removed:** in the Circuit's tutorial's lessons the first of your followers was picked for you each round (`wc`, the agent's addition with the uniform screen). You pick it yourself.
 - **Open:** a lesson says "DRAG MOVE ONTO A LIT HEX" while the MOVE card shows only once you have picked your follower; no line was added to say so (`OPEN-QUESTIONS.md`).
+- **Verified:** before the push `bundle`, `globals`, `uniform`, `foundation`, `circuittutorial`, `effectmarks`, `engineplan`, `cardfan`, `glass`, all passing, and the tutorial's first battle opened on the screen in a real browser with nothing picked; after it the full run (commit `0d48c57e`, 149 suites): 148 passing; `healbay` failed one check once ("a follower at 30% beside you: it walks to its hex, stands there till whole, then comes back to you": it stayed on the bay), then failed 1 of 12 more runs on this build and 0 of 12 on main as it was before (`d3f75af3`): a now-and-then failure in a suite this change does not touch (a 2D real-time check; noted in `OPEN-QUESTIONS.md`).
 
 ### Build `2026-11-17wc` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wb` (first stamped `wa` over main's `vy`, then `wb` over `vz`: not main's `wb`, THE EFFECT MARKS) · THE UNIFORM BATTLE SCREEN IS THE GAME'S BATTLE SCREEN
 - **The owner:** "Make the new battle screen the default for everyone".

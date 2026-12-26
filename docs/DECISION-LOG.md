@@ -12,6 +12,16 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: what elements, brands and species do with the deck; sponsors (2026-12-26, designed, not built)
+- **Context:** the owner is redesigning the cards around the deck economy; an interview by question boxes, part by part.
+- **Decision (the owner):** each element, each brand and each species has one habit with the deck and the discard pile; REDRAW rare; BURN for the battle; DUMP on both decks; any element may rarely burn the opponent's deck; one sponsor a deck, with a minimum of its cards, effects on the cards for playing several of a company's in one battle, and, apart from them, challenges that raise your reputation with a company and pay shards; OFFBRAND dropped.
+- **Canonical:** `CARD-REDESIGN.md` §1b. The effects and the challenges themselves (§5) are the agent's draft.
+
+### 2026-12-26 — UNDO on the battle screen, and END TURN waited for
+- **Context:** a step in planning could be taken back only by RESET, a tiny mark on a follower's card; the last order given played the round out at once.
+- **Decision (the owner's):** an undo for every step ("Undo the energy that went onto a follower, that type of thing"); the round waits for END TURN ("Wait for END TURN", picked by question box); undoing a follower takes back whoever "interacted with that follower or moved in their spot"; a finished creature's tile and card greyed, each with a slide to undo; the tile stays still under the finger with "a digital flicker effect".
+- **Status:** Implemented in build `2026-11-17wi`, on the uniform battle screen. Supersedes "END TURN comes on its own" there. What hangs on what, one press a step, the distances and the flicker's look are the agent's, provisional. Source: `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md` (the uniform battle screen).
+
 ### 2026-12-26 — A creature's card stands in its roster's place, on both sides, with what is on it inside
 - **Context:** the uniform battle screen's pane of effects stood beside the roster, and an enemy's card on a pin beside its column.
 - **Decision (the owner's):** "this little simplified effects tabs to be inside of this new player or creature roster card, and then this roster card is a pop-out that covers up the roster or hides the roster while it's out, and it does the same for the enemy or the opposing creatures. When you click on the creature, it pulls out the info page and hides the other creatures." Then, shown it: "whenever the amount of information on the card gets too long, you can simplify it. Each of those tabs can be simplified into their simplified jargon."

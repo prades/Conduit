@@ -45,7 +45,7 @@ Then, of the draft: "I say cook. Don't make the cards that were removed. I'm pre
 1. Names and slogans, and any card that sits with the wrong maker or has the wrong product.
 2. The 18 Player cards: no maker until the cube's cards are redesigned.
 3. Energy cards and the packs themselves: as they were. Packs sold by a maker would be a natural next step; not proposed as a rule.
-4. Whether a maker ever means anything in the rules (say, several cards of one maker in a deck). Not proposed.
+4. Whether a maker ever means anything in the rules: **answered 2026-12-26, yes** (a trait each, sponsors, OFFBRAND dropped; designed, not built): `CARD-REDESIGN.md` §1b.
 5. Rarity: the same six pips as before; the material does not get better with it.
 
 ## 5. Checked
