@@ -10,6 +10,9 @@
 //   YOUR TILE (the owner's pick of four drafts, "C", then rounded and cleared): the bank a clear strip along its whole top edge (js/cardfan.js #cbBank, docked there), your picture a large
 //   soft hexagon, YOU with your health as bars beside it, two fitted chips HAND and DECK, and INSTINCT a meter along the whole bottom edge, a cell a level, each a hotter colour.
 //   THE LEAN goes the other way (the owner's marked picture: "The other way"): the battle screen's glass leans +9 degrees, each lower block a step to the right (game.html body.uni).
+// STEP 3 (the owner, 2026-12-26: "go on to step 3"): BATTLE LOG ONE BLOCK (js/cardbattle.js _cbPeekDom: its name and its latest line; "One BATTLE LOG block"): a tap pops its last six lines out under
+//   it, FULL LOG at their foot (the whole log, as the old button opened; that button is gone); the turn's bar and the camera's four buttons blocks of the same module (game.html).
+//   A POP-OUT (uniPop): one open at a time, all one size, on a pin from its block; a tap on its block again, or anywhere else, puts it away. Step 5's are made the same way.
 const UNIFORM = { lean: 9, hot: ["#6fd3ff", "#5fe3c0", "#ffd84a", "#ffa53d", "#ff6a3d", "#ff3d5a"], meter: ["#7fa6d9", "#ffd84a", "#ff8a3d"], words: ["LOW", "MEDIUM", "HIGH"] };   // (hot, meter: the agent's colours, provisional)
 let _uniOn = null;
 function uniformOn() { if (_uniOn === null) _uniOn = typeof location !== "undefined" && /[?&]uniform(&|=|$)/.test(location.search || "") && typeof glassOn === "function" && glassOn(); return _uniOn; }
@@ -102,12 +105,34 @@ function uniHeadBar(V, a) {
     ctx.save(); ctx.globalAlpha = 1; ctx.lineJoin = "round"; bar(x0, w); ctx.fillStyle = "rgba(4,9,22,0.72)"; ctx.fill(); if (c > f) { bar(x0, w * c); ctx.fillStyle = "#ffe6dc"; ctx.fill(); } if (f > 0) { bar(x0, w * f); ctx.fillStyle = "#ff5a48"; ctx.fill(); }
     bar(x0, w); ctx.lineWidth = 1.5 * k; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.stroke(); ctx.restore();
 }
+// A POP-OUT: one at a time. { kind, el, key, fill }
+let _uniPop = null;
+function uniPopOpen() { return _uniPop ? _uniPop.kind : ""; }   // (the tests read it)
+function uniPopClose() { if (_uniPop && _uniPop.el && _uniPop.el.isConnected) _uniPop.el.remove(); _uniPop = null; if (typeof document !== "undefined" && document.removeEventListener) document.removeEventListener("pointerdown", _uniPopAway, true); }
+function _uniPopAway(ev) { const t = ev && ev.target; if (_uniPop && t && t.closest && (t.closest(".un-pop") || (_uniPop.from && _uniPop.from.contains(t)))) return; uniPopClose(); }   // (a press anywhere else: away; on its block: the block's own tap decides)
+function uniPop(kind, from, fill) {
+    const E = typeof _cbEls !== "undefined" ? _cbEls : null; if (!E || !E.scr) return null; const again = _uniPop && _uniPop.kind === kind; uniPopClose(); if (again) return null;
+    const el = document.createElement("div"); el.className = "un-pop un-pop-" + kind; el.innerHTML = '<i class="un-pin" aria-hidden="true"></i><div class="un-popin"></div>'; E.scr.appendChild(el);
+    _uniPop = { kind, el, from, key: null, fill }; fill(el.querySelector(".un-popin"), true); document.addEventListener("pointerdown", _uniPopAway, true); return el;
+}
+// THE LOG'S POP-OUT: its last six lines, FULL LOG at their foot
+function _uniLogFill(box) {
+    const L = (typeof _cb !== "undefined" && _cb.log ? _cb.log : []).slice(-6), key = L.map(e => e.kind + ":" + (e.bad ? 1 : 0) + ":" + e.text).join("\n"); if (_uniPop && _uniPop.key === key) return; if (_uniPop) _uniPop.key = key;
+    box.textContent = ""; const W = document.createElement("div"); W.className = "un-poplines";
+    for (const e of L) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = e.text; W.appendChild(d); }
+    if (!L.length) { const d = document.createElement("div"); d.className = "cb-ll none"; d.textContent = "Nothing has happened yet."; W.appendChild(d); }
+    const b = document.createElement("button"); b.type = "button"; b.className = "un-popbtn"; b.textContent = "FULL LOG"; b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); uniPopClose(); if (typeof cardBattleLogShow === "function") cardBattleLogShow("full"); });
+    box.appendChild(W); box.appendChild(b);
+}
+function uniLogToggle(ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } if (!uniformOn()) return; const E = typeof _cbEls !== "undefined" ? _cbEls : null; uniPop("log", E && E.peek, _uniLogFill); }
 // each frame the fan is synced (js/cardfan.js cardFanSync): the page's class, the soft hexagons' outlines (once), and your tile's counts and Instinct's meter when they change
 function uniSync() {
     if (typeof document === "undefined" || !document.body || !document.body.classList) return; const B = document.body, on = uniformOn();
     if (B.classList.contains("uni") !== on) { B.classList.toggle("uni", on); if (on && B.style && typeof B.style.setProperty === "function") { B.style.setProperty("--un-hx", uniSoftHex(54, 50, 7)); B.style.setProperty("--un-hxi", uniSoftHex(50, 46, 6)); B.style.setProperty("--un-hxb", uniSoftHex(78, 70, 9)); B.style.setProperty("--un-hxbi", uniSoftHex(74, 66, 8)); B.style.setProperty("--un-cell", uniSoftHex(24, 22, 3)); } }
     if (!on || typeof _cf === "undefined" || !_cf || !_cf.el || typeof _cf.el.querySelector !== "function") return;
     try { uniFoes(); } catch (e) { /* the enemy's side: never the battle's fall */ }
+    { const E = typeof _cbEls !== "undefined" ? _cbEls : null, P = E && E.peek; if (P && !P._uni && typeof P.addEventListener === "function") { P._uni = true; P.addEventListener("click", uniLogToggle); P.setAttribute("role", "button"); P.setAttribute("aria-label", "Battle log"); }   // (BATTLE LOG's block takes a tap)
+      if (_uniPop && _uniPop.el.isConnected) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniPopClose(); else _uniPop.fill(_uniPop.el.querySelector(".un-popin"), false); } }
     const you = _cf.el.querySelector(".cf-chip.un-you"); if (!you) return;
     const D = typeof cardBattleDeckState === "function" ? cardBattleDeckState() : null, I = typeof _cb !== "undefined" && _cb.inst && typeof instinctOn === "function" && instinctOn() ? _cb.inst : null, S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
     const key = (D ? D.handN + "/" + D.left : "") + "|" + (I ? I.level + ":" + Math.floor(I.ticks) : "") + "|" + (S ? S.left : ""); if (you._unKey === key) return; you._unKey = key;

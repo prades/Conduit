@@ -743,9 +743,10 @@ function _cbSweep(E, T) {
 // THE LOG'S PEEK (the glass look, docs/UI-STYLE.md "The glass look"; the owner, 2026-12-20, of the log: "Last few lines"; its place "Log top left"): at the top left under the camera's
 // buttons, LOG and its last CB_LOG.peek lines, the older ones fading (game.html .cb-peek); away while the whole log is open, and without the glass look (?glass=off)
 function _cbPeekDom(E, L, full) {
-    const P = E.peek; if (!P) return; const on = typeof glassOn === "function" && glassOn() && !full && L.length > 0, last = on ? L.slice(-CB_LOG.peek) : [];
-    const sig = on ? last.map(e => e.kind + ":" + (e.bad ? 1 : 0) + ":" + e.text).join("\n") : ""; if (E.peekSig === sig) return; E.peekSig = sig; P.textContent = ""; if (!on) return;
-    const k = document.createElement("i"); k.className = "cb-peekh"; k.textContent = "LOG"; P.appendChild(k);
+    const uni = typeof uniformOn === "function" && uniformOn();   // (THE UNIFORM BATTLE SCREEN, step 3: one BATTLE LOG block, there from the start, its latest line; a tap pops the rest out, js/battleui.js)
+    const P = E.peek; if (!P) return; const on = typeof glassOn === "function" && glassOn() && !full && (L.length > 0 || uni), last = on ? L.slice(-CB_LOG.peek) : [];
+    const sig = on ? (uni ? "uni\n" : "") + last.map(e => e.kind + ":" + (e.bad ? 1 : 0) + ":" + e.text).join("\n") : ""; if (E.peekSig === sig) return; E.peekSig = sig; P.textContent = ""; if (!on) return;
+    const k = document.createElement("i"); k.className = "cb-peekh"; k.textContent = uni ? "BATTLE LOG" : "LOG"; P.appendChild(k);
     for (const e of last) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = e.text; P.appendChild(d); }
 }
 

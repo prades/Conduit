@@ -2,6 +2,7 @@
 // building it"). Built in steps behind ?uniform. STEP 1, in a real browser (no Chromium: it says so and passes): with ?uniform your followers' blocks are all one size, each lower one a step to the
 // right, each with its energy meter (LOW / MEDIUM / HIGH by its own prices, no number), your tile holds the bank along its top edge and INSTINCT's meter along its bottom, DECK named once; every die
 // face has a shorthand; without ?uniform nothing of it is on the page. STEP 2: the enemy's side top right in the same blocks, a small health bar over each enemy and no pins.
+// STEP 3: BATTLE LOG one block with a pop-out of its last six lines, the turn's bar and the camera's buttons of the same module.
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -38,13 +39,13 @@ const HEAD = `window.__errs = []; window.addEventListener('error', function (e) 
   var ready = typeof STARTUP !== 'undefined' && (STARTUP.state === 'done' || STARTUP.state === 'failed') && typeof VIEW3D !== 'undefined' && (VIEW3D.state === 'ready' || VIEW3D.state === 'failed'); if (!ready && n < 1200) return setTimeout(function () { wait(n + 1); }, 100);
   var o = {}, Q = function (s) { return document.querySelector(s); }, QA = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }, until = function (f, then, k) { k = k || 0; if (f() || k > 3000) return then(); setTimeout(function () { until(f, then, k + 1); }, 50); };
   var box = function (e) { var r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
-  var V = VIEW3D.view, step = function (k) { for (var i = 0; i < k; i++) { if (V && V.dry) V.dry(true); _simStep(false); } }, show = function () { _cf.key = ''; step(2); cardBattleScreen(); };   /* (a step with no picture, tests/view3ddry.js; the screen then made as a frame makes it) */
+  var V = VIEW3D.view, step = function (k) { for (var i = 0; i < k; i++) { if (V && V.dry) V.dry(true); _simStep(false); } }, show = function () { _cf.key = ''; if (typeof _cbRefresh === 'function') _cbRefresh(); step(2); cardBattleScreen(); };   /* (a step with no picture, tests/view3ddry.js; the screen then made as a frame makes it) */
   var done = function () { o.errs = window.__errs; var p = document.createElement('pre'); p.id = '__un'; p.textContent = JSON.stringify(o); document.body.appendChild(p); };
   try { `;
 const TAIL = ` } catch (e) { o.threw = String(e && e.stack || e); done(); }
 })(0);`;
 const BATTLE = `if (typeof dialogueClear === 'function') dialogueClear(); gameState.running = true; ['fire', 'ice', 'core'].forEach(function (e) { energyAdd(e, 3); }); followers.slice(0, 3).forEach(function (f, i) { energyEvolve(f, ['fire', 'ice', 'core'][i]); });
-    var calm = document.createElement('style'); calm.textContent = '#cbScreen #cbFan, #cbScreen #cbBank, #cbScreen #cbFan .cf-chip { transition: none !important; }'; document.head.appendChild(calm);   /* (where a thing stands, not where it is easing to) */
+    var calm = document.createElement('style'); calm.textContent = '#cbScreen #cbFan, #cbScreen #cbBank, #cbScreen #cbFan .cf-chip { transition: none !important; } #cbScreen .un-pop { animation: none !important; }'; document.head.appendChild(calm);   /* (where a thing stands, not where it is easing to) */
     CARD_BATTLE.diceShow = false; CARD_BATTLE.speedFast = Infinity; circuitChallenge(circuitRobots()[3].id, true); for (var i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) step(1);
     for (var j = 0; j < 900 && !(cardBattleActive() && _cb.turn && _cb.turn.who === 'you'); j++) { dialogueClear(); step(1); } o.started = cardBattleActive() && !!_cb.turn && _cb.turn.who === 'you'; dialogueClear(); show();
     (function () {`;
@@ -69,6 +70,13 @@ const U = realPage('dev&engine=3d&battles=cards&instinct&tutorial=skip&uniform',
           parts: FB.map(function (c) { return ['.un-hex canvas', '.un-nm', '.un-hp.foe u', '.un-em', '.un-g'].map(function (q) { return c.querySelector(q) ? 1 : 0; }).join(''); }), cap: rob && rob.querySelector('.un-cap') ? rob.querySelector('.un-cap').textContent : '', left: I.left };
         var F0 = _cb.foes.filter(_cbFoeOk)[0], fc = _cfCubs(F0, 0), lvOf = function () { show(); var e = Q('#cbFan .un-col > .un-foe .un-em'); return e ? e.getAttribute('data-lv') + ':' + e.querySelector('span').textContent : ''; }; o.foe.lv = [lvOf()]; for (var q = 0; q < fc.sec; q++) circuitEnergyGive(F0, F0.element, 1); o.foe.lv.push(lvOf()); o.foe.sec = fc.sec;
         F0.health = Math.round(F0.maxHealth / 2); show(); o.foe.hp = Q('#cbFan .un-col > .un-foe .un-hp u').style.width; if (V && V.dry) V.dry(false); _simStep(true); o.foe.drawn = true;   /* (a frame drawn: the small bars over their heads, js/battleui.js uniHeadBar) */
+        _cb.log.push({ kind: 'you', text: 'ONE' }, { kind: 'foe', text: 'TWO' }, { kind: 'tactic', text: 'THREE' }, { kind: 'you', text: 'FOUR' }, { kind: 'foe', text: 'FIVE' }, { kind: 'you', text: 'SIX' }, { kind: 'hit', text: 'SEVEN' }); show();
+        var P = Q('#cbScreen .cb-peek'), cam = QA('#cbScreen .cb-cam button'), T = Q('#cbScreen .cb-turn'), vis = function (e) { return !!e && getComputedStyle(e).display !== 'none'; };
+        o.top = { log: box(P), head: P.querySelector('.cb-peekh').textContent, shown: QA('#cbScreen .cb-peek .cb-ll').filter(vis).map(function (e) { return e.textContent; }).join(), cam: cam.map(function (b) { return box(b).join('/'); }), turn: box(T).slice(2).join('x'), tab: vis(Q('#cbScreen .cb-logtab')) };
+        P.click(); var pop = Q('#cbScreen .un-pop'); o.top.open = uniPopOpen(); o.top.pop = pop ? box(pop).slice(2).join('x') + '|' + box(pop)[1] : ''; o.top.lines = QA('#cbScreen .un-pop .cb-ll').map(function (e) { return e.textContent; }).join();
+        _cb.log.push({ kind: 'you', text: 'EIGHT' }); show(); o.top.follows = QA('#cbScreen .un-pop .cb-ll').map(function (e) { return e.textContent; }).join();
+        P.click(); o.top.shut = uniPopOpen() + '|' + QA('#cbScreen .un-pop').length; P.click(); document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); o.top.away = uniPopOpen() + '|' + QA('#cbScreen .un-pop').length;
+        P.click(); Q('#cbScreen .un-pop .un-popbtn').click(); o.top.full = _cbLogFull + '|' + uniPopOpen(); cardBattleLogShow('close'); show();
         o.noShort = Object.keys(DICE_FACES).filter(function (k) { return !UNI_SHORT[k]; }).join(); o.hex = uniSoftHex(54, 50, 7).split(',').length; done(); })(); })();` + TAIL);
 check('the page is the uniform one, and every plate of the shelf is made the new way; nothing threw', () => { ok(U && !U.none, 'no page'); same(U.threw, undefined, 'threw'); same((U.errs || []).join(' | '), '', 'errors'); same(U.started, true, 'the battle'); same(U.uni, true, 'body.uni'); same(U.all, true, 'every plate .un'); same(U.old, 0, 'the old plate\'s gems, cubbies or words on a block'); });
 check('ONE SIZE (the owner: "It needs to be the same size"): every follower\'s block 228 by 44; each lower block a step to the right ("The other way"), 52 apart', () => {
@@ -92,8 +100,18 @@ check('the robot\'s tile says what its card said: its name, its forms standing a
 check('an enemy creature\'s block follows it: its energy\'s meter MEDIUM at its second attack\'s price, its health bar at half; no pins and no labels over the fight, and a frame draws', () => {
     const E = U.foe; same(E.lv[0], '0:LOW ENERGY', 'with none'); ok(E.sec >= 1, 'its price: ' + E.sec); same(E.lv[1], '1:MEDIUM ENERGY', 'at its second attack\'s price'); same(E.hp, '50%', 'its health bar'); same(E.pins, null, 'pins'); same(E.pinN, 0, 'pins kept'); same(E.drawn, true, 'a drawn frame'); });
 
+group('STEP 3: BATTLE LOG one block and its pop-out, the turn\'s bar, the camera\'s buttons');
+check('BATTLE LOG is one block of the module, 228 by 44, named and showing its latest line only; the old button is gone (the owner: "One BATTLE LOG block"); the turn\'s bar the same size', () => {
+    const T = U.top; ok(T, 'none'); same(T.log.slice(2).join('x'), '228x44', 'the log\'s block'); same(T.head, 'BATTLE LOG', 'its name'); same(T.shown, 'SEVEN', 'the lines it shows'); same(T.tab, false, 'the BATTLE LOG button'); same(T.turn, '228x44', 'the turn\'s bar'); });
+check('the camera\'s four buttons: a quarter block each, all one size, in a row under the log, the row as wide as a block', () => {
+    const C = U.top.cam.map(c => c.split('/').map(Number)); same(C.length, 4, 'buttons'); ok(C.every(c => c[2] === C[0][2] && c[3] === 44 && c[1] === C[0][1]), 'sizes: ' + U.top.cam); ok(C[0][1] >= U.top.log[1] + 44 + 6, 'under the log: ' + [C[0][1], U.top.log[1]]);
+    const w = C[3][0] + C[3][2] - C[0][0]; ok(Math.abs(w - 228) <= 2, 'the row\'s width: ' + w); });
+check('a tap on the block pops the log out under it (the owner: "they click it and automatically shows up pops out"): one size, its last six lines, following the log; a tap on the block again, or anywhere else, puts it away; FULL LOG opens the whole log', () => {
+    const T = U.top; same(T.open, 'log', 'open'); same(T.pop.split('|')[0], '262x158', 'its size'); ok(+T.pop.split('|')[1] > T.log[1] + 44, 'under its block: ' + T.pop); same(T.lines, 'TWO,THREE,FOUR,FIVE,SIX,SEVEN', 'its lines'); same(T.follows, 'THREE,FOUR,FIVE,SIX,SEVEN,EIGHT', 'after one more');
+    same(T.shut, '|0', 'a tap on the block again'); same(T.away, '|0', 'a press elsewhere'); same(T.full, 'true|', 'FULL LOG'); });
+
 group('WITHOUT ?uniform: nothing of it');
-const N = realPage('dev&engine=3d&battles=cards&instinct&tutorial=skip', HEAD + BATTLE + ` (function () { o.uni = document.body.classList.contains('uni'); o.un = QA('#cbFan .un').length; o.cap = getComputedStyle(Q('#cbBank .cbk-cap') || document.body).display; o.on = uniformOn(); o.orbs = QA('#cbFan .cf-squad .cf-cub').length; o.rob = QA('#cbFan .cf-rob').length; o.col = QA('#cbFan .un-col').length; done(); })(); })();` + TAIL);
-check('the players\' game as it was: no uniform class, no new plate, the shelf\'s cubbies there', () => { ok(N && !N.none, 'no page'); same(N.threw, undefined, 'threw'); same(N.on, false, 'uniformOn'); same(N.uni, false, 'body.uni'); same(N.un, 0, 'new plates'); ok(N.orbs > 0, 'the old cubbies: ' + N.orbs); same(N.rob, 1, 'the robot\'s card'); same(N.col, 0, 'the new column'); });
+const N = realPage('dev&engine=3d&battles=cards&instinct&tutorial=skip', HEAD + BATTLE + ` (function () { o.uni = document.body.classList.contains('uni'); o.un = QA('#cbFan .un').length; o.cap = getComputedStyle(Q('#cbBank .cbk-cap') || document.body).display; o.on = uniformOn(); o.orbs = QA('#cbFan .cf-squad .cf-cub').length; o.rob = QA('#cbFan .cf-rob').length; o.col = QA('#cbFan .un-col').length; o.head = (Q('#cbScreen .cb-peekh') || {}).textContent || ''; o.tab = getComputedStyle(Q('#cbScreen .cb-logtab')).display !== 'none'; done(); })(); })();` + TAIL);
+check('the players\' game as it was: no uniform class, no new plate, the shelf\'s cubbies there', () => { ok(N && !N.none, 'no page'); same(N.threw, undefined, 'threw'); same(N.on, false, 'uniformOn'); same(N.uni, false, 'body.uni'); same(N.un, 0, 'new plates'); ok(N.orbs > 0, 'the old cubbies: ' + N.orbs); same(N.rob, 1, 'the robot\'s card'); same(N.col, 0, 'the new column'); ok(N.head === 'LOG' || N.head === '', 'the log\'s peek: ' + N.head); same(N.tab, true, 'the BATTLE LOG button'); });
 
 console.log('\n' + (failures ? failures + ' failing' : 'all passing')); failLoudExit(failures ? 1 : 0);

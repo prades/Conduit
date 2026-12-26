@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vb` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ux`) · THE UNIFORM BATTLE SCREEN, STEP 3 (behind `?uniform`)
+- **The owner:** "go on to step 3".
+- **Built, behind `?uniform` only:** BATTLE LOG as one block with a pop-out of its last six lines (FULL LOG at their foot), the camera's four buttons under it, the turn's bar, all of the same module. `UI-STYLE.md`. The players' game is as it was.
+- **Not verified:** on an iPad. Steps 4 to 6 not built.
+
 ### Build `2026-11-17va` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ux`) · THE UNIFORM BATTLE SCREEN, STEP 2 (behind `?uniform`)
 - **The owner of step 1:** "Step one looks so good dude".
 - **Built, behind `?uniform` only:** the enemy's side top right in the same blocks as yours (the robot's tile, a block a creature), and a small health bar over each enemy in the fight in place of the pins and their labels. `UI-STYLE.md`. The players' game is as it was.
