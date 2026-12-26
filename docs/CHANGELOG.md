@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vs` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE PORTFOLIO CARD AS A PLAYER CARD (behind `?uniform`)
+- **The owner:** "This is the all the relevant data that I would like to have in a card. Now, please hyper freaking make it look like a NFL roster card sort of vibe with the glass look. It needs to have a real freaking player card in the middle of a battle feel."
+- **Built, behind `?uniform` only:** the same data as a sports player card of the game's own: a hero band in its element's colour, its level a jersey numeral, its picture die-cut and breaking out of the top, a nameplate, a strip of stat cells, its die as the headline, a sheen once as it opens. `UI-STYLE.md`. A look only.
+- **Not verified:** on an iPad (the card is 352 points tall; the sheen and the four drop-shadows on the picture on an old iPad).
+
 ### Build `2026-11-17vr` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE PORTFOLIO CARD: ONE ENERGY BAR WITH MARKS; WEAK AND RESISTS (behind `?uniform`)
 - **The owner:** "we don't need information about the whole bottom bar [...] It should have one bar that has marks at what point it gets [...] to use the move, and [...] for how much energy they have"; "should have [...] on this window about its weaknesses and resistances, and the certain marks on the energy level bar should show what type of attack it is".
 - **Built, behind `?uniform` only:** the three attack boxes removed; one energy bar of cells with a mark at each attack's price, each mark its attack's type as an icon; a WEAK and RESISTS row of icons. `UI-STYLE.md`. A look only.
