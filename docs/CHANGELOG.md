@@ -11,6 +11,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Not built:** lesson 7, UNDO.
 - **Verified:** `circuittutorial` (46 checks, four runs); battle 2 played through in a real browser on the uniform screen, a real tap on a bracket and on a follower's tile, the dice roll's show closed: every lesson in order, the finish in round 4, no error. **Not verified:** on an iPad; by a person.
 
+### Build `2026-11-17wj` · branch `claude/element-chart` (over main's `2026-11-17wh`) · SUDS A SUBMARINE, DIVEPOD A TURTLE
+- **The ask** (the owner, 2026-12-26): "suds is the scariest thing I've ever seen in my life [...] he needs to look like something from Magic School Bus, like a cool submarine"; "fix Dive Pod. Dive Pod needs a new, cuter look".
+- **SUDS** (of three drafts, "Like the first direction"): a yellow submarine with no face: a bubble windscreen with a cockpit behind it, headlamps, round windows, a periscope, a propeller, a grabber (`view3d/robot.js` `view3dSuds`); the same in the talking box and on the VS page (`img/hud/robot-suds.png`): `FACILITY-CIRCUIT.md` §2.14. **Fixed:** his words showed a dash as `\u2014`.
+- **DIVEPOD** (of ten drafts, "I like that turtle. Let's go with it"): a sleek turtle, black glass on an aluminium rim, four paddles, the blue crystal on its dome (`design/evolutions/forms47.js`); its map, Bible and Ultimate pictures retaken: `WATER-LINE.md` §2b.
+- **DIVEPOD's jets go forward** ("I think he should tilt his body and launch that attack forward"): it tips its shell at the enemy and fires from its crystal, straight at the enemy ("Needs to shoot more directly"), where it turned its back and the stream ran over its own body. Its words say so.
+- **Unchanged:** every rule and number.
+- **Checked:** a full run of all 149 suites passing (15 minutes); the turtle seen in Chromium in the 3D view, on the catalog's stage in WATER JET, MURK and BUBBLE FLOOD, SUDS on the map, in the talking box and on the VS page. PRESSURE JET, which MURK stands in for in card battles, was not looked at. Not seen on an iPad. On main on the owner's "Push it once the tests pass".
+
 ### Build `2026-11-17wh` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wf`; on main, the owner, 2026-12-26: "Push it") · THE TUTORIAL'S REDESIGN, BATTLE 1
 - **The owner:** "we're gonna need to redesign the tutorial so and make sure it incorporates some new features that card battles have evolved into"; of the agent's draft of sixteen lessons: "Looks good"; the undo button: "Called undo".
 - **Built:** in the Circuit's tutorial's first battle the Crystal first asks you to tap your follower, speaks of its card, then MOVE, {its basic attack}, the energy card, its second attack, and lets you finish; the line that said energy goes on by itself is gone. `FACILITY-CIRCUIT.md` §0.T.
