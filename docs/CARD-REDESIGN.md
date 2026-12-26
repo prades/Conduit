@@ -44,7 +44,8 @@
 - **One sponsor a deck.** The deck must hold **a minimum of its cards**, or its rewards are off.
 - **The repeat bonus:** "It could get a little stronger it could have an extra effect go wild with it".
 - **The target counts what the company cares about** (damage dealt, damage blocked, and so on), within a battle.
-- The deals themselves: §5, a draft.
+- **Two separate things** (the owner, the same day, after the questions): "inside the cards, they have effects if you play multiple cards in a row. Not in a row, but in the same game. And also there's like basically quests or little like challenges you can do to like upgrade your reputation with the companies and get shards that way." So **(1) on the cards:** an effect for playing several of a company's cards in one battle; **(2) outside the cards:** challenges that raise your **reputation** with a company and pay **shards**. *The agent's reading: the target that counts what the company cares about is the challenges', not a payout in the battle.*
+- Both drafted in §5.
 
 **The species** (habits of the creature, never on a card)
 | Species | Decided |
@@ -117,20 +118,37 @@ METAL and LIGHT have no followers yet: left out.
 - Which maker makes which card was chosen by what the card does (`CARD-MAKERS.md` §2); a trait may move some.
 
 ## 4. The order
-The sponsor deals (§5) first, the owner's pick; then the cards, one element at a time, each approved by the owner before it is built.
+The companies' effects and challenges (§5) first, the owner's pick; then the cards, one element at a time, each approved by the owner before it is built.
 
-## 5. The sponsor deals: the agent's DRAFT, for the owner to pick from (nothing decided)
-**The same for all six:** at least **8** of its cards in the deck (the three starter decks hold 9 to 12 of one company already: SPARK of GRUDGE HEAVY, SHELL of MOTHERWALL, SHIFT of ELSEWHERE). From the second of its cards played in a battle on, each is a little stronger (10% to try first); the second also does its extra. The target pays once a battle; how much it asks is to be measured, aiming at round 4 or 5.
+## 5. The agent's DRAFT of both parts, for the owner to pick from (nothing decided)
+### 5.1 On the cards: several of one company's cards in the same battle
+From the second on, each is a little stronger (10% to try first). The **2nd** also does an extra; the **4th** does the big one, once a battle.
 
-| Company | The second card's extra | It counts | It pays |
-|---|---|---|---|
-| GRUDGE HEAVY | the hit throws the enemy back 1 hex, and it hurts again if it lands against something | damage dealt | your next attack also hits every enemy beside its target |
-| MOTHERWALL | the guard covers one ally beside it too | damage blocked | you place a wall three hexes long; it stands 2 rounds |
-| MOREWATT! | the card works on a second follower too, free | energy spent | every card and attack costs 1 less for one round |
-| KELVIN+CROSS | the attack cannot miss or be blocked | attacks landed | for one round, an enemy your hit leaves under a fifth of its health is knocked out |
-| HONEYBANE | a poison card heals your most hurt follower too; a heal poisons the nearest enemy too | poison damage and healing | all the poison left on every enemy lands at once, and your squad heals by as much |
-| ELSEWHERE | a copy of the follower is left where it stood; the first attack on it hits the copy | hexes moved, yours and theirs | your whole squad moves to any free hexes, free |
+| Company | The 2nd card | The 4th card |
+|---|---|---|
+| GRUDGE HEAVY | the hit throws the enemy back 1 hex, and it hurts again if it lands against something | the attack also hits every enemy beside its target |
+| MOTHERWALL | the guard covers one ally beside it too | you place a wall three hexes long; it stands 2 rounds |
+| MOREWATT! | the card works on a second follower too, free | everything costs 1 less next round |
+| KELVIN+CROSS | the attack cannot miss or be blocked | an enemy that hit leaves under a fifth of its health is knocked out |
+| HONEYBANE | a poison card heals your most hurt follower too; a heal poisons the nearest enemy too | all the poison left on every enemy lands at once, and your squad heals by as much |
+| ELSEWHERE | a copy of the follower is left where it stood; the first attack on it hits the copy | your whole squad moves to any free hexes, free |
 
+### 5.2 Outside the cards: challenges, reputation, shards
+A company posts small challenges about what it cares about; one done pays shards and raises your reputation with it. Examples, every number open:
+
+| Company | Cares about | For example |
+|---|---|---|
+| GRUDGE HEAVY | damage | knock out 2 enemies in one round |
+| MOTHERWALL | blocking | win with nobody knocked out |
+| MOREWATT! | energy | use an Ultimate by round 4 |
+| KELVIN+CROSS | aim | win without missing |
+| HONEYBANE | poison and healing | have 3 enemies poisoned at once |
+| ELSEWHERE | moving | push an enemy into another |
+
+**The sponsor's part, proposed:** a deck's sponsor is the company whose challenges it works on, with at least **8** of its cards in the deck (the starters hold 9 to 12 of one company already: SPARK of GRUDGE HEAVY, SHELL of MOTHERWALL, SHIFT of ELSEWHERE). The effects on the cards (§5.1) work for any company, sponsored or not.
+**Open:** what a higher reputation gives besides shards (a company's own cards for sale, a discount, its look on your cube); how many levels; whether a rival's reputation falls.
+
+### 5.3 The rest
 **OFFBRAND's four cards, proposed:** SURE THING to KELVIN+CROSS; ALL-NIGHTER and CASH OUT to MOREWATT!; HOUSE RULES to MOTHERWALL. They stay the casino's banned cards. Its five gear cards: to sort.
-**The robots** get sponsors by the same rule (AGENTS.md): each its own company, named before the fight.
-**To watch:** four things now bring energy back (CORE, GROUND, KELVIN+CROSS, ELEMENTAL); a card may carry an element's effect, a brand's trait and a sponsor's extra at once, so only the first two are printed on it.
+**The robots** play the effects on the cards by the same rule (AGENTS.md).
+**To watch:** four things now bring energy back (CORE, GROUND, KELVIN+CROSS, ELEMENTAL); a card may carry an element's effect, a brand's trait and its company's 2nd and 4th effects: the last are better read on a tap than printed on every card.

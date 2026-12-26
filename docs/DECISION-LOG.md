@@ -14,8 +14,8 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## DECISION: what elements, brands and species do with the deck; sponsors (2026-12-26, designed, not built)
 - **Context:** the owner is redesigning the cards around the deck economy; an interview by question boxes, part by part.
-- **Decision (the owner):** each element, each brand and each species has one habit with the deck and the discard pile; REDRAW rare; BURN for the battle; DUMP on both decks; any element may rarely burn the opponent's deck; one sponsor a deck, with a minimum of its cards, a repeat bonus and a target; OFFBRAND dropped.
-- **Canonical:** `CARD-REDESIGN.md` §1b. The sponsor deals (§5) are the agent's draft.
+- **Decision (the owner):** each element, each brand and each species has one habit with the deck and the discard pile; REDRAW rare; BURN for the battle; DUMP on both decks; any element may rarely burn the opponent's deck; one sponsor a deck, with a minimum of its cards, effects on the cards for playing several of a company's in one battle, and, apart from them, challenges that raise your reputation with a company and pay shards; OFFBRAND dropped.
+- **Canonical:** `CARD-REDESIGN.md` §1b. The effects and the challenges themselves (§5) are the agent's draft.
 
 ### 2026-12-26 — Effect marks: one symbol language for what dice and cards do, the enemy's too
 - **Context:** an interview on readability; the owner: the hardest to read is "The symbol language of the upgrades from dice and cards in player cards and battle log", because "I don't know the symbols".
