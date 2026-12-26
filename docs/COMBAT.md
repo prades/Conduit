@@ -706,7 +706,7 @@ A moved object keeps its kind and its traits. It gives cover, and is seen over, 
 - **Tests:** `tests/cardbattle.js`, "SEEKING HEALING IN REAL TIME". **Not playtested; not seen on an iPad.**
 - From build `2026-11-17jo` to `2026-11-17vv` THE HEALING BAY on the hexagon floor was one of the spots too (§10b); removed 2026-12-26.
 
-### 10b. The healing bay (the owner, 2026-12-11; built in `2026-11-17jo`; **Removed 2026-12-26**, build `2026-11-17wk`)
+### 10b. The healing bay (the owner, 2026-12-11; built in `2026-11-17jo`; **Removed 2026-12-26**, build `2026-11-17wl`)
 - **Removed** (the owner, 2026-12-26: **"HEALING BAY: take it out"**): every battle ends with a full heal (`INSTINCT-BATTLES.md` rule 31), so it had nothing left to heal. `FACILITY.md` says what is there now (open floor). What follows is its history.
 - **The ask:** the hexagon map's charging station "should be a healing bay"; asked: **"Stand it to heal, remove the gun or recharge aspect"**, **"Your squad"**, **"Healing only"**; the look **"Mend halo"** on seven floor hexes (`FACILITY.md`, "The hexagon ground floor"). **Moved 2026-12-12** from the charging station's place in the Main Hallway to the Experiment Lab's bay (the owner: "Move the healing pad to the experiment lab"; the spot the agent's, provisional); its rules unchanged.
 - **Standing on it:** every second (`HEAL_BAY.every`, 60 frames), each follower of yours (a clone of yours too) standing on any of its seven hexes heals **a tenth of its max health** (`HEAL_BAY.share`), with a green "+n" (`healUnit`), never past its max. **You, the cube, do not** ("Your squad"). An enemy on it does not. **Not while a card battle is on** (its healing is the battle's cards').

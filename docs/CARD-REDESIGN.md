@@ -74,7 +74,7 @@
 
 **A guard against endless loops:** a card that recycles or redraws is burned once used.
 
-**A second way to BURN, for FIRE cards, the owner's idea** (2026-12-26, said "Maybe", so not decided): "Another way to make [a fire] card would be like pay less energy to use it, and then it's gone forever." (The owner corrected the dictation the same day: "Fire card".) The agent's thoughts: it is the mirror of HONEYBANE's REFILL (pay 1 more, it comes back); it would stand beside FIRE's other habit, burning a card of the hand for a harder hit (§2.2), with GRUDGE HEAVY's OVERLOAD the other way to burn (same price, stronger). To watch: in a short fight the deck never empties, so losing the card costs nothing and the discount is free; 1 less at most, and a card that costs nothing gains nothing. **Open:** gone for the battle, or out of the collection for good.
+**A second way to BURN, for FIRE cards, the owner's idea** (2026-12-26, said "Maybe"; **decided and built the same day**, "build Fire", §6.1: gone for the battle): "Another way to make [a fire] card would be like pay less energy to use it, and then it's gone forever." (The owner corrected the dictation the same day: "Fire card".) The agent's thoughts: it is the mirror of HONEYBANE's REFILL (pay 1 more, it comes back); it would stand beside FIRE's other habit, burning a card of the hand for a harder hit (§2.2), with GRUDGE HEAVY's OVERLOAD the other way to burn (same price, stronger). To watch: in a short fight the deck never empties, so losing the card costs nothing and the discount is free; 1 less at most, and a card that costs nothing gains nothing.
 
 ### 2.2 Elements
 | Element (archetype) | Habit | With your cards |
@@ -159,10 +159,11 @@ A company posts small challenges about what it cares about; one done pays shards
 **To watch:** four things now bring energy back (CORE, GROUND, KELVIN+CROSS, ELEMENTAL); a card may carry an element's effect, a brand's trait and its company's 2nd and 4th effects: the last are better read on a tap than printed on every card.
 
 ## 6. The cards, element by element
-### 6.1 FIRE: the agent's DRAFT, card by card for the owner (nothing decided; every number open)
-Most fire cards are GRUDGE HEAVY's, so FIRE's habit (1 less, BURNED) and OVERLOAD (stronger, BURNED) meet on one card. **Proposed:** a card is played one of three ways, one at a time: as it is; CHEAP (1 less, BURNED); OVERLOADED (stronger, BURNED). Never both.
+### 6.1 FIRE: approved and implemented (the owner, 2026-12-26: "build Fire"; build `2026-11-17wk`)
+The owner was shown the three ways and the list below and asked to say "build Fire" if both were good, the robots by the same rules, Fire alone first "so you can play it and see if burning cards is fun before we redo the other nine elements". Every number stays provisional.
+Most fire cards are GRUDGE HEAVY's, so FIRE's habit (1 less, BURNED) and OVERLOAD (stronger, BURNED) meet on one card. **A Fire card is played one of three ways, one at a time, never both:** NORMAL (full price, to the discard pile); CHEAP (1 energy less, BURNED); OVERLOADED (full price, stronger, BURNED).
 
-| Card | Cost | Proposed | What it does |
+| Card | Cost | Decided | What it does |
 |---|---|---|---|
 | CHARGE | 1 | keep | +50% damage if it moved this round or last; CHEAP makes it free |
 | HAIR TRIGGER | 1 | keep | acts first; its attack does 25% less, ACCURACY 10 less |
@@ -174,3 +175,15 @@ Most fire cards are GRUDGE HEAVY's, so FIRE's habit (1 less, BURNED) and OVERLOA
 | ADRENALINE | 3 | cut | 2 orders this round: QUICK STEP says the same |
 | FEED THE FIRE | 2 | new | BURN another card of your hand: this attack does +60%, +100% if that card was fire; no CHEAP way |
 | NOTHING LEFT TO LOSE | 2 | new | this attack does +10% for each card you have BURNED this battle, +60% at most |
+
+**As built** (`js/cardburn.js`; `tests/burn.js`):
+- **BURNED** cards are out of the battle: not in the discard pile, nothing returns them; the next battle's deck has them again. They are counted by a small number on your tile's DISC and listed under the discard pile when you tap it. ASH LEDGER's cards count too. Until END TURN a card taken back (RESET, a tap on it) is unburned, and FEED THE FIRE brings back the card it burned.
+- **How a way is picked:** tap a Fire card; three buttons stand at the top of its pop-out, NORMAL, CHEAP, OVERLOAD, each with its price. The card then shows its new price or words and a band with the way's name; dragging it plays it that way. Every card starts NORMAL. A card you can only afford CHEAP is shown in a follower's cards too.
+- **What OVERLOADED does, the agent's, PROVISIONAL:** CHARGE +75% · HAIR TRIGGER acts first and loses nothing · ON A ROLL +40% a knockout · BREAKTHROUGH pushes 2 hexes · INFERNO LASH burns 3 turns · EMBER FORGE +50% · FLASHPOINT 3 turns · FEED THE FIRE +90%, or +130% · NOTHING LEFT TO LOSE +15% each, +90% at most.
+- **FEED THE FIRE:** dropped on an attack, it waits; every other card of the hand shows BURN; a tap burns that card and plays it. Its own chip, PUT AWAY, stops it. *The agent's readings:* a "Fire card" is any card with the fire symbol, so a FIRE energy card, HEAVY BLOW and GUARD BREAK count.
+- **FLASHPOINT** burns once an attack, after its fire has spread. Cards burned off your deck by an enemy's are not cards you burned (NOTHING LEFT TO LOSE).
+- **CHEAP** never takes more than 1 off, and is no button on a card already free.
+- **The robots** by the same rules (`FACILITY-CIRCUIT.md` §2.11's table, §4): the Fire Carrier has the new cards from its second stage.
+- **ADRENALINE** is out of the game; a save's copies are paid back in shards, as the cards cut before it were.
+- **Known, to weigh with the owner:** no card brings anything back from the discard pile yet, and few fights empty a deck, so today a burned card costs little and OVERLOADED is nearly always the better choice at the same price. The choice gets its weight with the cards that recycle.
+- **Not part of this build:** the other nine elements, the brands' traits and 2nd and 4th cards (GRUDGE HEAVY's OVERLOAD on cards that are not Fire's among them), challenges, reputation, sponsors, the species' habits.

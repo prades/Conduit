@@ -63,7 +63,8 @@ const TACTIC_COSTS = { guard_break: 1, quick_step: 1, heavy_blow: 2, tag_team: 2
 // EVERY CREATURE BLOCKS (the owner, 2026-12-11, docs/INSTINCT-BATTLES.md §9.33: "removing regular block cards for modified block cards"): BLOCK is no longer a card a run owns (every follower
 // has its own, js/cardbattle.js _cbDeckCards), so a save's BLOCK cards are paid back as the cut cards are; the agent's, provisional
 // DEAD MAN'S SWITCH (the owner, 2026-12-20: "Becomes trick only"): a trick card now, the cube's (js/cubeoptions.js), so a save's deck copies are paid back as the cut cards are; the agent's, provisional
-const TACTIC_CUT = { redraw: "unrefined", drench: "unrefined", backwash: "refined", block: "unrefined", dead_mans_switch: "unrefined" };
+// ADRENALINE (the owner, 2026-12-26, "build Fire": cut, it said the same as QUICK STEP; docs/CARD-REDESIGN.md §6.1): paid back the same way
+const TACTIC_CUT = { redraw: "unrefined", drench: "unrefined", backwash: "refined", block: "unrefined", dead_mans_switch: "unrefined", adrenaline: "prototype" };
 let deckCutOwed = null;   // { id: how many } read from a save, until deckCutRefund pays them
 const TACTIC_OWN_AT = 3;   // a cost this high asks one card of the card's own element among it (§2.6: "only a really powerful card asks for its own element, and then only 1")
 const TACTIC_BLOCK = { name: "BLOCK", tag: "BLOCK", self: true, block: true, tgt: "Itself", shape: "self", face: "<<Until its next turn:>> every hit on it does {{half}} its physical damage." };

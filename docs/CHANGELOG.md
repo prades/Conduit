@@ -4,13 +4,22 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17wk` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17wj`; stamped `vw` and `vz` on the branch first) · THE HEALING BAY TAKEN OUT
+### Build `2026-11-17wl` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17wk`; stamped `vw`, `vz` and `wk` on the branch first) · THE HEALING BAY TAKEN OUT
 - **The owner:** "Interview me about the healing bay", then in question boxes **"HEALING BAY: take it out"** and **"BAY'S SPOT: open floor"**. Every battle ends with a full heal (build `2026-11-17vb`), so the bay had nothing left to heal.
 - **Removed:** the Mend Halo in the Experiment Lab's bay, its heal, the hurt followers walking to it, and the robots' rule to keep off it (a robot asks for a battle there as anywhere now). Its seven hexes are open floor now; nothing else of the floor moved. The other places that heal (serum pools, SEEDFALL, REEF, a BLOOM follower) are as they were.
 - **Old saves** load as before: one saved standing on the bay starts there, on the floor.
 - **Code:** `js/npc.js`, `js/circuit.js`, `js/formation.js`, `js/facility.js` and `js/facilityplay.js` (a prop walked on: made only for the bay), `js/propsprites.js`, `design/maps/hex-ground-floor/furnishing.py`; its model and sheet deleted, its three drafts kept.
 - **HIT and STAND,** The Underground's two healers (designed, not built), are redesigned on paper: their door opens after your first loss down there, and they argue over how you win the rematch (`FACILITY-CIRCUIT.md` §0).
 - **Tests:** `tests/hexfloor.js` (the bay gone, its hexes floor with nothing on them, an old save on its spot); `tests/healbay.js` retired; `tests/cover.js`' count one fewer. Not seen on an iPad.
+
+### Build `2026-11-17wk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17wj`) · FIRE CARDS, REDONE: BURN, AND THREE WAYS TO PLAY ONE
+- **The owner:** "build Fire", of the agent's list (`CARD-REDESIGN.md` §6.1).
+- **Three ways to play a Fire card**, picked on three buttons beside the card you tap: NORMAL (to the discard pile), CHEAP (1 energy less, burned), OVERLOADED (full price, stronger, burned). A burned card is gone until the next battle; the number of them stands on DISC, and a tap there lists them.
+- **FLASHPOINT** also burns a card off the top of the enemy's deck for each enemy on fire. **New:** FEED THE FIRE (burn a card of your hand for a harder hit) and NOTHING LEFT TO LOSE (harder for each card you have burned), both GRUDGE HEAVY's with pictures of their own, in the shop and the packs. **Out:** ADRENALINE, its copies paid back in shards.
+- **The robots** play by the same rules; the Fire Carrier has the new cards from its second stage.
+- **The agent's, PROVISIONAL:** how much stronger OVERLOADED is on each card, the buttons' look and words, which way a robot picks, the Fire Carrier's decks.
+- **Known:** nothing brings cards back from the discard pile yet, so burning costs little today.
+- **Verified:** the full run (150 suites, 18.6 min): 149 passing, one failing (`cardface`: FLASHPOINT's words a line too long for its face); the words shortened and the suites they touch run again, all passing. The buttons, FEED THE FIRE and the burned cards seen in Chromium at 1180 x 820 and 820 x 1180. **Not verified:** on an iPad; a whole battle played by a person.
 
 ### Build `2026-11-17wj` · branch `claude/element-chart` (over main's `2026-11-17wh`) · SUDS A SUBMARINE, DIVEPOD A TURTLE
 - **The ask** (the owner, 2026-12-26): "suds is the scariest thing I've ever seen in my life [...] he needs to look like something from Magic School Bus, like a cool submarine"; "fix Dive Pod. Dive Pod needs a new, cuter look".

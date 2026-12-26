@@ -8,7 +8,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-11-14, the balance targets** (build `2026-11-14t`; the owner: "Freeze the targets"): fixed at Brawler 79, Mage 44, Technician 35. Still open: SUNDEW at 69% of its target after its sting's buff, the Hornshell at 69%, the Rimestar and the Frost Maw at 74%, the Goo Proxy at 75% (the last three within a point or two of their bands). As it stood: **the balance targets move** (build `2026-11-14q`): a role's target is the middle score of its forms, so lifting some forms raises the target and others fall out of the band without changing (the Rimestar). The owner has not set fixed targets; until then a pass can chase its own tail. SUNDEW is at 55% of the Brawler target with its heal measured (about 8 a second): what lifts it is not decided.
 
-*(Closed 2026-12-26: the healing bay and its suite are gone, build `2026-11-17wk`.)* **Fault to look into, 2026-12-26** (build `2026-11-17wf`): `tests/healbay.js`, "a follower at 30% beside you: it walks to its hex, stands there till whole, then comes back to you", failed once in a full run and once in 12 runs after it ("it stayed on the bay"), and passed 12 of 12 on main's `2026-11-17wc`: a now-and-then failure; its cause not looked into.
+*(Closed 2026-12-26: the healing bay and its suite are gone, build `2026-11-17wl`.)* **Fault to look into, 2026-12-26** (build `2026-11-17wf`): `tests/healbay.js`, "a follower at 30% beside you: it walks to its hex, stands there till whole, then comes back to you", failed once in a full run and once in 12 runs after it ("it stayed on the bay"), and passed 12 of 12 on main's `2026-11-17wc`: a now-and-then failure; its cause not looked into.
 
 **Open 2026-12-26, the tutorial on the uniform battle screen** (build `2026-11-17wf`): its first battle's lesson says "DRAG MOVE ONTO A LIT HEX", and on this screen the MOVE card is in sight only once you have tapped your follower (you pick it yourself: the owner, "You get to pick it"). Should the lesson first say to tap your follower, and in what words?
 
@@ -164,8 +164,14 @@ The first version of this file listed fifteen choices I had made that the briefs
 3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
 4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
 
+## FIRE's cards and BURN (2026-12-26, build `2026-11-17wk`; `CARD-REDESIGN.md` §6.1)
+1. **Is burning worth weighing?** Nothing brings a card back from the discard pile yet, so OVERLOADED is nearly always better than NORMAL at the same price. It gets its weight with the cards that recycle, or by a price of its own. To see in play.
+2. **OVERLOADED's strengths** (the agent's, one a card).
+3. **What counts as a Fire card for FEED THE FIRE:** today any card with the fire symbol, FIRE energy, HEAVY BLOW and GUARD BREAK among them.
+4. **FLASHPOINT burning your deck** when a robot plays it: too harsh, or right?
+
 ## THE HEALING BAY, now that every battle ends with a full heal (2026-12-26, build `2026-11-17vb`; `COMBAT.md` §10b, `INSTINCT-BATTLES.md` rule 31)
-1. ~~**What is the bay for?**~~ **Answered 2026-12-26** (by interview): **"HEALING BAY: take it out"**, **"BAY'S SPOT: open floor"**. Removed in build `2026-11-17wk` (`FACILITY.md`).
+1. ~~**What is the bay for?**~~ **Answered 2026-12-26** (by interview): **"HEALING BAY: take it out"**, **"BAY'S SPOT: open floor"**. Removed in build `2026-11-17wl` (`FACILITY.md`).
 
 ## QUILLSTONE a GOLEM: GOLEM's own rules (2026-12-25, build `2026-11-17ur`; `QUILLSTONE-GOLEM.md`; **Answered 2026-12-25** by interview: below)
 **The answers** (the owner, 2026-12-25: "interview me about the changes that need to be made regarding golems"; question boxes, each naming GOLEM):

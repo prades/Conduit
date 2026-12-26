@@ -174,7 +174,7 @@
     <h1>Conduit</h1>
     <div class="subtitle">The game bible</div>
     <p class="lede">The Crystal runs a tournament in its facility. Gather three followers, build a deck, and challenge its robots to card battles on a floor of hexagons.</p>
-    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">101</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">111</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">10</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">30</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">9</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
+    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">102</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">111</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">10</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">30</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">9</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
     <div class="meta">Rewritten 18 December 2026 for the card game · a number or word with a dotted underline is read from the code (hover or long-press it for where) and checked by <code>tests/bible.js</code></div>
   </div>
 </header>
@@ -350,7 +350,7 @@
       </ol>
       <div class="callout"><b>There are no action points.</b> The owner removed them on 2026-12-06 (“Let's get rid of the action points”; “One thing only”). Speed gives more hexes instead: a FAST follower
         walks <span class="n" data-k="CARD_BATTLE.tilesNoPoints[0][1]">3</span> hexes on a MOVE, a NORMAL one <span class="n" data-k="CARD_BATTLE.tilesNoPoints[1][1]">2</span>, a SLOW one
-        <span class="n" data-k="CARD_BATTLE.tilesNoPoints[2][1]">1</span> (provisional). Only three cards let a follower act twice in a round: QUICK STEP, ADRENALINE and DOUBLE TIME. The older rule,
+        <span class="n" data-k="CARD_BATTLE.tilesNoPoints[2][1]">1</span> (provisional). Only two cards let a follower act twice in a round: QUICK STEP and DOUBLE TIME. The older rule,
         with points, is still in the code behind a switch for its tests.</div>
       <div class="tw"><table>
         <tr><th>What</th><th class="num">Value</th><th>Code</th></tr>
@@ -381,6 +381,8 @@
           The hand holds <span class="n" data-k="DECK_RULE.oneMax">7</span> at most, energy and tactic cards together; a card that does not fit stays on the deck. The first hand has at least <span class="n" data-k="DECK_RULE.openEnergy">2</span> energy cards (the agent's, provisional).
           UPLINK, SLEIGHT and LUCKY DRAW each <b>raise the hand and the draw by 1</b>: UPLINK for the rest of the battle once played, SLEIGHT while worn, LUCKY DRAW on the battle’s first turn.</li>
         <li><b>The discard pile.</b> Every card used goes there: a tactic card once played, an energy card once spent. Tap the pile to look through it.</li>
+        <li><b>BURNED cards and Fire cards</b> (the owner, 2026-12-26: “build Fire”). A burned card is gone for the rest of the battle: not in the discard pile, nothing brings it back; the next battle has it again. Tap a Fire card for the three ways to play it:
+          <b>NORMAL</b>, its full price, then to the discard pile; <b>CHEAP</b>, 1 energy less, burned; <b>OVERLOADED</b>, its full price, stronger, burned. One way at a time. FLASHPOINT and FEED THE FIRE have no CHEAP way. The number on DISC counts the cards burned; tap it to see them. The robots play by the same rules.</li>
         <li><b>An empty deck</b> gives nothing (“You just draw nothing”). It is no defeat: your followers move, block and use what is left. <b>There is no SHUFFLE card</b>; cards and creatures that bring cards back are to come.</li>
         <li><b>The alert.</b> Your deck and discard pile stand by Instinct's gauge with their counts and one short line. The deck glows amber when it cannot fill your next draw (RUNNING LOW · NEXT DRAW: 2 OF 4) and red when it is empty.</li>
         <li><b>Put energy on your followers.</b> Drag an energy card onto a follower's plate or onto it in the fight. Energy of the follower's own element stays on it for the battle; energy of another
@@ -591,13 +593,13 @@
       </ul>
 
       <h3 id="cards-tactic">Tactic cards</h3>
-      <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">101</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
+      <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">102</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
         the costs and most numbers are the agent's, provisional.</p>
       <ul>
-        <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">43</span>): it goes on one attack of a follower,
+        <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">45</span>): it goes on one attack of a follower,
           you pick which, or on its block. It is not the follower's turn. MODIFY cards stack. A card not struck with is gone with the round.</li>
         <li><b>ACTION</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;action&quot;; }).length">34</span>): it is the follower's one thing that round.</li>
-        <li><b>ACT TWICE</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;twice&quot;; }).length">4</span>): the follower gets a second turn that round. The rare ones.
+        <li><b>ACT TWICE</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;twice&quot;; }).length">3</span>): the follower gets a second turn that round. The rare ones.
           <b>It shows as two roster tiles</b>, 1ST and 2ND, an order on each (the owner, 2026-12-19: “a second roster tile for that follower”); RESET on the 2ND takes back the second order alone.</li>
         <li><b>TEAM</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;team&quot;; }).length">10</span>) and <b>RESONANCE</b>
           (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;resonance&quot;; }).length">10</span>): below.</li>
@@ -608,7 +610,7 @@
       <p><b>Seven cards reworked</b> (the owner, 2026-12-19, card by card: “Fun but confusing”, “Too fiddly”, “Not worth a turn”...). <b>Implemented</b>; the robots play them by the same rules.</p>
       <div class="tw"><table>
         <tr><th>Card</th><th>What it does now (the card's own words)</th><th>What changed</th></tr>
-        <tr><td><span class="n" data-k="CARD_CHANCE.quick_step.name">QUICK STEP</span></td><td><span class="n" data-k="CARD_CHANCE.quick_step.fx">Give it 2 orders this round, not 1.</span></td><td>Two roster tiles for the round (ADRENALINE and DOUBLE TIME too), in place of a second order on the same tile.</td></tr>
+        <tr><td><span class="n" data-k="CARD_CHANCE.quick_step.name">QUICK STEP</span></td><td><span class="n" data-k="CARD_CHANCE.quick_step.fx">Give it 2 orders this round, not 1.</span></td><td>Two roster tiles for the round (DOUBLE TIME too), in place of a second order on the same tile.</td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.tag_team.name">TAG TEAM</span></td><td><span class="n" data-k="CARD_CHANCE.tag_team.fx">This attack: tags each enemy hit. This round: your next attack on one does +50%.</span></td><td>The enemy is marked (“Mark the enemy instead”): an orange aura and TAGGED on its pin. The mark is gone once used, or with the round.</td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.focus.name">FOCUS</span></td><td><span class="n" data-k="CARD_CHANCE.focus.fx">Next attack: double damage and it cannot miss.</span></td><td>That attack cannot miss: neither roll (ACCURACY, nor INTELLIGENCE for a target that moved or passes by), nor when it is BLINDED.</td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.overcharge.name">OVERCHARGE</span></td><td><span class="n" data-k="CARD_CHANCE.overcharge.fx">This attack: double damage. But: it gets no order next round.</span></td><td>It rests next round (its tile says OVERCHARGED · NO ORDER); the draw is no longer a card short.</td></tr>
@@ -637,7 +639,9 @@
         <tr><td><span class="n" data-k="CARD_CHANCE.charge.name">CHARGE</span></td><td><span class="n" data-k="tacticFaceModel(&quot;charge&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;charge&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.charge.fx">This attack: +50% damage if it moved this round or last round.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.breakthrough.name">BREAKTHROUGH</span></td><td><span class="n" data-k="tacticFaceModel(&quot;breakthrough&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;breakthrough&quot;)">2</span></td><td><span class="n" data-k="CARD_CHANCE.breakthrough.fx">This attack: PUSH the enemy 1 hex. It steps into the hex they left.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.inferno_lash.name">INFERNO LASH</span></td><td><span class="n" data-k="tacticFaceModel(&quot;inferno_lash&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;inferno_lash&quot;)">2</span></td><td><span class="n" data-k="CARD_CHANCE.inferno_lash.fx">This attack: all fire damage. Each enemy hit is BURNING for 2 turns.</span></td></tr>
-        <tr><td><span class="n" data-k="CARD_CHANCE.flashpoint.name">FLASHPOINT</span></td><td><span class="n" data-k="tacticFaceModel(&quot;flashpoint&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;flashpoint&quot;)">3</span></td><td><span class="n" data-k="CARD_CHANCE.flashpoint.fx">On a BURNING enemy: SHREDDED for 2 turns. BURNING spreads beside them.</span></td></tr>
+        <tr><td><span class="n" data-k="CARD_CHANCE.flashpoint.name">FLASHPOINT</span></td><td><span class="n" data-k="tacticFaceModel(&quot;flashpoint&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;flashpoint&quot;)">3</span></td><td><span class="n" data-k="CARD_CHANCE.flashpoint.fx">On a BURNING enemy: SHREDDED 2 turns, fire spreads. Each burns 1 deck card.</span></td></tr>
+        <tr><td><span class="n" data-k="CARD_CHANCE.feed_the_fire.name">FEED THE FIRE</span></td><td><span class="n" data-k="tacticFaceModel(&quot;feed_the_fire&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;feed_the_fire&quot;)">2</span></td><td><span class="n" data-k="CARD_CHANCE.feed_the_fire.fx">This attack: burn a card in your hand for +60% damage, +100% if it was a FIRE card.</span></td></tr>
+        <tr><td><span class="n" data-k="CARD_CHANCE.nothing_left_to_lose.name">NOTHING LEFT TO LOSE</span></td><td><span class="n" data-k="tacticFaceModel(&quot;nothing_left_to_lose&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;nothing_left_to_lose&quot;)">2</span></td><td><span class="n" data-k="CARD_CHANCE.nothing_left_to_lose.fx">This attack: +10% damage for each card you have burned this battle, up to +60%.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.attune.name">ATTUNE</span></td><td><span class="n" data-k="tacticFaceModel(&quot;attune&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;attune&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.attune.fx">This attack: mostly its own element, so it is harder to BLOCK.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.discharge.name">DISCHARGE</span></td><td><span class="n" data-k="tacticFaceModel(&quot;discharge&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;discharge&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.discharge.fx">This attack: each energy on it adds half the hit, in that energy's element. Then spends half its energy.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.backlash.name">BACKLASH</span></td><td><span class="n" data-k="tacticFaceModel(&quot;backlash&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;backlash&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.backlash.fx">This attack: double damage if an enemy hit it this round or last round.</span></td></tr>
@@ -690,7 +694,6 @@
       <details class="dec" open><summary>The ACT TWICE cards</summary><div><div class="tw"><table>
         <tr><th>Card</th><th>Who</th><th class="num">Cost</th><th>The game's words</th></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.quick_step.name">QUICK STEP</span></td><td><span class="n" data-k="tacticFaceModel(&quot;quick_step&quot;).who">BRAWLER class card</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;quick_step&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.quick_step.fx">Give it 2 orders this round, not 1.</span></td></tr>
-        <tr><td><span class="n" data-k="CARD_CHANCE.adrenaline.name">ADRENALINE</span></td><td><span class="n" data-k="tacticFaceModel(&quot;adrenaline&quot;).who">BRAWLERs only</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;adrenaline&quot;)">3</span></td><td><span class="n" data-k="CARD_CHANCE.adrenaline.fx">Give it 2 orders this round, not 1.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.double_time.name">DOUBLE TIME</span></td><td><span class="n" data-k="tacticFaceModel(&quot;double_time&quot;).who">MAGEs only</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;double_time&quot;)">3</span></td><td><span class="n" data-k="CARD_CHANCE.double_time.fx">Give it 2 orders this round, not 1. The 2nd costs no energy.</span></td></tr>
       </table></div></div></details>
       <p class="muted">Cut by the owner on 2026-12-06 and paid back in shards to a save that held them: REDRAW, DRENCH, BACKWASH; and the plain BLOCK card on 2026-12-11 (<code>docs/TACTIC-VETTING.md</code>).
@@ -1342,7 +1345,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17wk</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17wl</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1465,7 +1468,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-11-17wk (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-11-17wl (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded
