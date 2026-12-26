@@ -50,7 +50,7 @@ const CARD_INFO_TACTIC = {
     overcharge:    ["It doubles the energy bonus too, so load an Ultimate with energy first.", "The hit ends the fight", "You need that follower next round"],
     cover:         ["The ally takes nothing at all, element damage included. The hit lands on this follower.", "A healthy follower stands by a hurt one", "It is hurt too"],
     // toxic
-    seep:          () => ["A follower's own status lands only " + _ciOdds() + " of the time. A card's status always lands. DUMP sends the top card of their deck to their discard pile: 1 an attack, however many it hits.", "On their hardest hitter, before it attacks", "It is POISONED already"],
+    seep:          () => ["A follower's own status lands only " + _ciOdds() + " of the time. A card's always lands. DUMP: their top card is discarded, 1 an attack.", "On their hardest hitter, before it attacks", "It is POISONED already"],
     fester:        ["Any harmful status counts, and it can come from another card on the same round.", "An ally puts a status on it first", "The enemy has no status: no bonus"],
     linger:        ["It is the follower's whole turn. Three statuses on one enemy: each lasts longer, and 3 of their cards are gone.", "It carries two or more statuses", "It carries no status"],
     contagion:     ["The poison needs a start: hit one enemy with SEEP, then spread it.", "Enemies stand side by side", "They stand apart"],
