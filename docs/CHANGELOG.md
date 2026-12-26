@@ -4,12 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17xg` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xf`; not on main) · NO HIDDEN DODGE, AND THE ENEMY'S DISCARD PILE COUNTED
+### Build `2026-11-17xg` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xf`; on main, the owner, 2026-12-26: "Push it once the tests pass") · NO HIDDEN DODGE, AND THE ENEMY'S DISCARD PILE COUNTED
 - **The owner:** "Yeah, I shouldn't have a secret dodge. Yeah, take it out. Yeah, you could show how many are in the enemy discard pile."
 - **The dodge:** for 45 frames after its own basic attack, a Toxic Brawler or Technician (SEEPER, BLIGHT SPIDER), on either side, made 75% of the hits on it miss, and nothing said so. Gone, in every kind of fight; it still turns see-through for a moment, a look only. So both are easier to hurt than they were.
 - **The enemy's tile** has DISC beside HAND and DECK, in your tile's own chips: how many cards are in its discard pile, which is what EXPIRATION DATE counts. The count only, no list to open.
 - `js/elements.js`, `js/helpers.js`, `js/battleui.js`, `game.html`; `tests/dump.js`, `tests/uniform.js`.
-- **Verified:** the new check fails on the old code (15 of 60 blows landed) and passes now (60 of 60); the tile looked at in a browser at 1180×820 and 820×1180; the full run is recorded here when done. **Not verified:** on a real iPad.
+- **Verified:** the new check fails on the old code (15 of 60 blows landed) and passes now (60 of 60); the tile looked at in a browser at 1180×820 and 820×1180; the full run on this build: 151 suites, 16.0 min, all passing. **Not verified:** on a real iPad.
 
 ### Build `2026-11-17xf` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xe`; on main, the owner, 2026-12-26: "Push") · WATER CARDS REDONE: RECYCLE
 - **The owner:** "Any element next just get the word" (WATER the agent's pick), then "Build water.", of the agent's draft (`CARD-REDESIGN.md` §6.3).
