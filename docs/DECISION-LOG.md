@@ -17,6 +17,11 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decision (the owner's):** the border is the species' and its colours and light the element's: GOLEM cracked stone, MOLLUSK dead volcanic rock ("A", of three; the pearl shell superseded), SPINE-LEG black armour with jointed legs, ELEMENTAL the element itself, JELLY dripping gel, DRONE machined metal ("The other five borders are good"). The SPINE-LEGS block in a defensive stance; ROTSHARD behind his own jagged crystals ("2").
 - **Status:** Designed, not built; the four other species' BLOCK pictures and the rest are open (`OPEN-QUESTIONS.md`). Source: `CARD-MAKERS.md` §4c, `../design/cards/species/`.
 
+### 2026-12-26 — One price a card, and SELECT ANOTHER out of a creature's card
+- **Decision** (the owner): the energy tab over each card and the row of crosses go ("the energy requirement on the cards at the top is cluttered, and the X on the card doesn't look like it belongs to the card"); a creature's card has a labelled way out in the corner left of its foot, which the owner circled ("it should be like view another creature or select another or return something easy to understand"), putting away the card "and all the selected cards" with it. Then: "Yes, put it live after Rotshard".
+- **Superseded by it:** the cost tab and the cross emblems of `2026-11-17vq`; the ROSTER emblem in the card's corner.
+- **Canonical:** `UI-STYLE.md` (A card's top is its price's alone; SELECT ANOTHER); `CHANGELOG.md` build `2026-11-17wz`. The look, the wording and VIEW ANOTHER on an enemy's card are the agent's, provisional (`OPEN-QUESTIONS.md`).
+
 ### 2026-12-26 — GOO PROXY the lens, and a DRONE
 - **Decision** (the owner): of nine drafts, "GOO PROXY: 1, the Lens"; its species, "GOO PROXY: DRONE" (it was a JELLY); the lens "refracting a crystal that can't be seen. It's like another dimension", no fans; of four characters, THE LITTLE ONES: "That one looks super cool."
 - **Why a DRONE:** the species with the fewest forms (the owner: "Check to see what types of species we need").

@@ -24,4 +24,4 @@ It is a hard ring now, so it no longer squashes. At rest it hovers and looks abo
 - Its lean stays 0. A robot's GOO PROXY (the FLUX CARRIER's, the Underground's) reads the same tables, so it changes too.
 
 ## 5. Open
-Its speed on a real iPad (its attack card's new picture: build `2026-11-17wt`, `ATTACK-CARD-ART.md`) (`OPEN-QUESTIONS.md`).
+Its speed on a real iPad (its attack cards' new pictures: PHASE SWAP's in build `2026-11-17wt`, PHASE FIELD's in `2026-11-17wx`, `ATTACK-CARD-ART.md`) (`OPEN-QUESTIONS.md`).

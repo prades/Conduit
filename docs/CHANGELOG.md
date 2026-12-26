@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### After build `2026-11-17wu`, not stamped · branch `claude/friendly-thompson-w581x0` · CARDS EASIER TO READ, AND SELECT ANOTHER (the battle screen)
+### Build `2026-11-17wz` · branch `claude/friendly-thompson-w581x0`, over `2026-11-17wy` · CARDS EASIER TO READ, AND SELECT ANOTHER (the battle screen)
 - **The owner:** "I don't like how the energy requirement on the cards at the top is cluttered, and the X on the card doesn't look like it belongs to the card"; "I'm talking about the roster card pop-up. It needs a way to back out of that and all the selected cards. Or viewed cards within that creature's filter"; "Like right here, it should be like view another creature or select another or return something easy to understand" (the corner left of the card's foot circled).
 - **One price a card,** in its gem: the floating `2 ENERGY · 1 FROM HAND` tab is gone; the gem is dark with a red rim when the follower picked cannot pay, and the card risen says NEEDS 2 MORE.
 - **Fixed with it:** a class's card shows what the follower picked would pay (HEAVY BLOW read FREE with a Mage picked, though it cost 3). No rule changed.
@@ -12,12 +12,23 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **SELECT ANOTHER** in the corner left of a creature's card: one tap puts the card, its attacks and its cards away and brings your roster and whole hand back; VIEW ANOTHER on an enemy's. The small list emblem that did it is gone.
 - Only the uniform battle screen (the players'). `js/battleui.js` (`uniCardPrice`, `uniBack`), `js/cardfan.js`, `game.html`; `tests/uniform.js`, `tests/burn.js`; `UI-STYLE.md`. The look, both wordings and VIEW ANOTHER are the agent's, PROVISIONAL.
 
-### After build `2026-11-17wu`, not stamped · branch `claude/friendly-thompson-w581x0` · ROTSHARD'S DIRT LIES FLAT
+### Build `2026-11-17wy` · branch `claude/friendly-thompson-w581x0` over main's `2026-11-17wx` · ROTSHARD'S DIRT LIES FLAT
 - **The owner:** "I really don't like how Rotshard looks like he's tilted. He's supposed to be tilted, but the little thing on the ground, which is like the dirt around him, should be flat."
 - **The dirt round his foot lies flat on the floor** and only his crystal leans; it hung on the crystal's own lean before. The crystal is set a little deeper (0.12 of a unit; the agent's), so its foot stays in the dirt however far it tips. His ROTTEN DECOY, the same model in black, has it too.
 - `design/evolutions/forms5.js` (No. 945's `flat`; the older numbers bake as they were); made again from it: `dist/view3d.js`, `img/evo/rotshard.png`, `js/evopack.js`, his catalog picture and his Ultimate's. Before and after: `design/evolutions/rotshard-flat-dirt.jpg`.
-- **A draft, waiting for the owner's yes:** his ROTTEN DECOY card's picture with the same correction (`ATTACK-CARD-ART.md` §4).
-- **Verified:** twelve poses rendered from the model, his body in the running game's 3D view from three sides; `evolution`, `images`, `perf`, `catalog`, `bundle`, `evolveroom` all passing. **Not verified:** the 3D view's own suites on this change; an iPad. The 2D fallback's black decoy (`img/fx/rotdecoy.png`) is as it was.
+- **His ROTTEN DECOY card's picture has the same correction**, approved by the owner (2026-12-26, by question box: "ROTSHARD: yes, body and card"; `ATTACK-CARD-ART.md` §4). A look only: no rule changed.
+
+### Build `2026-11-17wx` · branch `claude/element-chart` (over main's `2026-11-17ww`) · PHASE FIELD'S OWN CARD PICTURE
+- **The ask** (the owner): "Draw the PHASE FIELD card and show me first"; shown it by itself and in the frame: "Push it good".
+- **Changed:** GOO PROXY's PHASE FIELD card has its own picture (`img/cards/attack/gooproxy_phase_field.png`, `js/cardbattle.js` `CARD_BATTLE_ART`; `ATTACK-CARD-ART.md`): the seven hexes of its field lit on the floor in the ring of crystals, two of its little ones pouring light on them. It borrowed PHASE SWAP's, which keeps its own. A look only.
+- **Tests changed:** `cardbattle` (the pictures' count, and which card shows which).
+- **Verified:** seen on the battle's small card and in the big frame; the suites it touches: images, bundle, catalog, balance, bible, cardbattle, cardart, techsecond, uniform, engineplan, startup: passing, but for `uniform`'s check of UNDO on a creature given only energy ("energy alone: the button"), which fails now and then: 1 of 4 runs here, 1 of 3 on main's `wu` without this change; the full run after the push (the owner's quick pushes, 2026-11-29).
+
+### Build `2026-11-17ww` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wu`; on main, the owner, 2026-12-26: "Yes push") · THE TUTORIAL'S LESSON 7: UNDO
+- **The owner** (2026-12-26): "Maybe you can write a tutorial about how you fudged up and you need to undo a move"; the lines approved with the draft ("Looks good"); the button "Called undo".
+- **Built:** in round 4 of the tutorial's first battle the Crystal asks for a MOVE back, changes its mind once it is ordered and asks for UNDO (END TURN and any order refused till it is taken back), then for a hit; the finish comes in round 5 with "and a clean save". On the uniform screen. `FACILITY-CIRCUIT.md` §0.T.
+- **Found, not changed:** the dice roll in round 3 of battle 1, before the Crystal's dice lesson (battle 2).
+- **Verified:** `circuittutorial` (48 checks); in a real browser, battle 1 played to round 5 with a real tap on UNDO: the lines in order, MOVE UNDONE, no error. **Not verified:** on an iPad; by a person.
 
 ### Build `2026-11-17wu` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wt` (first stamped `wi` over `wh`, `wl` over `wj`, `wn` over `wk` and `wq` over `wp`, none of them on main) · UNDO ON THE BATTLE SCREEN
 - **The owner:** "Whenever you want to undo an action, I don't see that option available. Undo the energy that went onto a follower, that type of thing."
@@ -29,18 +40,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **With `wk`'s Fire cards:** a card played CHEAP or OVERLOADED, or burned by FEED THE FIRE, comes back out of the burn pile when you UNDO; pressed while FEED THE FIRE or ASH LEDGER waits for a card to burn, UNDO puts it away (`tests/burn.js`).
 - Only the uniform battle screen (the players') has any of it; the screen before it plays as it did. No save changed.
 - `js/cardbattle.js`, `js/battleui.js`, `js/cardfan.js`, `js/cubeoptions.js`, `game.html`; `tests/cardbattle.js`, `tests/uniform.js`; `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md`, `DECK-ECONOMY.md` §5b.
-- **Verified:** on main, the owner: "Yes, put it live" (once the full run passes). The full run over main's `wk` (150 suites, 19.4 min) and again over `wp` (149 suites, 19.2 min), all passing; then merged with main's `ws` and `wt` (the Carriers quiet in the tutorial, a card picture) and the 17 suites the merge touches, all passing; the full run on `wu` itself after the push (recorded below when done). **Not verified:** on a real iPad; by a person playing a whole battle with it.
+- **Verified:** on main, the owner: "Yes, put it live" (once the full run passes). The full run over main's `wk` (150 suites, 19.4 min) and again over `wp` (149 suites, 19.2 min), all passing; then merged with main's `ws` and `wt` (the Carriers quiet in the tutorial, a card picture) and the 17 suites the merge touches, all passing; the full run on `wu` itself after the push (149 suites, 26.7 min on a busy machine), all passing. **Not verified:** on a real iPad; by a person playing a whole battle with it.
 
 ### Build `2026-11-17wt` · branch `claude/element-chart` (over main's `2026-11-17ws`) · GOO PROXY'S CARD, THE LENS
 - **The ask** (the owner): "Draw his new attack card and show me first"; shown it by itself and in the frame: "Yes, push the new PHASE SWAP card".
 - **Changed:** the picture on GOO PROXY's PHASE SWAP card, and on PHASE FIELD's, which borrows it (`img/cards/attack/gooproxy_phase_swap.png`; `ATTACK-CARD-ART.md`): the lens in its whole ring of crystals, its three little ones raised over it. A look only.
-- **Verified:** seen on the battle's small card and in the big frame; the suites it touches (images, bundle, catalog, balance, bible, cardbattle, engineplan, cardart, techsecond, uniform, startup): all passing; the full run after the push (the owner's quick pushes, 2026-11-29).
+- **Verified:** seen on the battle's small card and in the big frame; the suites it touches (images, bundle, catalog, balance, bible, cardbattle, engineplan, cardart, techsecond, uniform, startup): all passing; the full run after the push (the owner's quick pushes, 2026-11-29): 149 suites, all passing.
 
 ### Build `2026-11-17ws` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wp` (first stamped `wr` over main's `wo`; on main, the owner, 2026-12-26: "Push") · THE CARRIERS ARE QUIET IN THE TUTORIAL
 - **The owner:** "Keep the robots quiet in the tutorial".
 - **Built:** while the Circuit's tutorial is on, Toasty and the ice Carrier say none of their own lines; walked up to, each shows the readout READY over TAP TO FIGHT · OR WALK AWAY, so its match can still be begun. After the tutorial they talk as any robot. `FACILITY-CIRCUIT.md` §0.T.
 - **Not changed, the owner's to say:** the Carriers' lines as they give their eggs (approved word for word 2026-12-12; the choice of class is in their box).
-- **Verified:** `circuittutorial` (47 checks), `circuit`, `arenabots`, passing; in a real browser, walked up to in the tutorial, Toasty's box says READY. Merged with main's `2026-11-17wp` and stamped `ws`: the suites the two touch run before the push, the full run on `ws` after it (recorded below when done). **Not verified:** on an iPad; by a person.
+- **Verified:** `circuittutorial` (47 checks), `circuit`, `arenabots`, passing; in a real browser, walked up to in the tutorial, Toasty's box says READY. Merged with main's `2026-11-17wp` and stamped `ws`: the suites the two touch run before the push (11 suites: all passing but `arenabots`' now-and-then check, which then passed 4 of 4), and **the full run on `ws` after it (commit `3fc4a4af`, 149 suites, 12.4 min): all passing**. **Not verified:** on an iPad; by a person.
 
 ### Build `2026-11-17wp` · branch `claude/element-chart` (over main's `2026-11-17wo`; stamped `wm` on the branch first) · GOO PROXY, THE LENS, AND A DRONE
 - **The ask** (the owner): "Take a stab at the Goo proxy."; "Check to see what types of species we need."; "I want to look like it's refracting a crystal that can't be seen. It's like another dimension."; "he needs to have a little bit more to him. To his character"; by question box "GOO PROXY: 1, the Lens" and "GOO PROXY: DRONE"; of four characters, "4": "That one looks super cool."

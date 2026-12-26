@@ -164,9 +164,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 1. The end of the owner's sentence, cut off: "So you can have energies in your deck of all different types, and you can't".
 2. The look of the followers' own cards (`../design/cards/species/`): all six species' borders are approved (2026-12-26, `5-six-species.jpg`). Open: the SPINE-LEGS' BLOCK in a defensive stance (draft 3; ROTSHARD's own BLOCK is picked: his jagged crystals, 2 of draft 4); the other four species' BLOCK, the creature itself with no guard in front: EMBER HOOD and RIMESTAR (draft 5, `6-block-four-draft5.jpg`), VOIDSTAR 1 or 2 and JELLY RAM 1 or 2 (draft 6, `7-voidstar-jellyram-draft6.jpg`), the end of the owner's sentence "His argument is"; whether the basic attack and the Ultimate wear it; what an unevolved follower's cards wear.
 3. How often the shop's company packs rotate and how many stand at once; whether an energy card counts as its company's card.
-4. The Rotshard's ROTTEN DECOY card picture with its dirt flat (`ATTACK-CARD-ART.md` §4, 2026-12-26): a draft, waits for the owner's yes.
 
-## Card tops, DISCARD and SELECT ANOTHER on the battle screen (2026-12-26, after build `2026-11-17wu`; `UI-STYLE.md`)
+## Card tops, DISCARD and SELECT ANOTHER on the battle screen (2026-12-26, build `2026-11-17wz`; `UI-STYLE.md`)
 The agent's, PROVISIONAL, for the owner to keep or change: DISCARD shown only on the card you tapped, as its foot; the dark gem with a red rim for a price that cannot be paid, and NEEDS 2 MORE; the wording SELECT ANOTHER (the owner offered "view another creature or select another or return"); VIEW ANOTHER on an enemy's card, right of its top.
 
 ## UNDO on the battle screen (2026-12-26, build `2026-11-17wu`; `INSTINCT-BATTLES.md` §9.19b)
@@ -178,7 +177,7 @@ The agent's, PROVISIONAL, for the owner to keep or change: DISCARD shown only on
 ## GOO PROXY, the lens and a DRONE (2026-12-26; `GOO-PROXY-LENS.md`)
 
 The look and the species are **answered** and built. **Open:**
-1. *(Answered 2026-12-26: its attack card's new picture, "Yes, push the new PHASE SWAP card"; build `2026-11-17wt`.)*
+1. *(Answered 2026-12-26: its attack card's new picture, "Yes, push the new PHASE SWAP card"; build `2026-11-17wt`.)* *(PHASE FIELD's own picture: approved 2026-12-26, "Push it good"; build `2026-11-17wx`.)*
 2. **Its speed on an iPad:** its windows are worked out light ray by light ray; not measured on a real one.
 3. **Its motions** (tilts and spins in place of the frog's squash), its sizes and its shades: the agent's, provisional.
 

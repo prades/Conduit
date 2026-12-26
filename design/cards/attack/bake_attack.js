@@ -304,6 +304,19 @@ const SAMPLES = {
     lights: { hemi: [0x9a88c0, 0x0a0418, 0.5], key: [0xf4ecff, 1.0], rim: 2.6, back: 1.4, low: [0xb070ff, 1.2, 0, 0.6, 2.4] },
     cam: { pos: [1.0, 1.9, 7.6], look: [-0.12, 0.42, 0], fov: 38, roll: -0.18 },
   },
+  // PHASE FIELD, his new Secondary's own picture (the owner, 2026-12-26: "Draw the PHASE FIELD card and show me first"; docs/TECHNICIAN-SECONDARIES.md: 7 hexes, everyone in it moves only 1 hex a MOVE):
+  // the same body, style, ring and void, seen from higher up, so the field shows: the 7 hexes on the floor in the ring, its ripples and its wavering strands (P.field, in TECH: the look the game
+  // gives it, docs/EFFECTS.md), his three little ones raised over it, each pouring its light down on a hex.
+  gooproxy_phasefield: {
+    style: 'tech', form: 963, color: '#9933ff', rim: '#b366ff', fx: '#9933ff', world: 'flux', seed: 9631, whole: true,
+    pose: { t: 0.0, act: 0 }, yaw: 0.04, rear: 0.16, lift: -0.12,
+    kin: [[-0.47, 0.24, 0.1, 0.35, 0.12], [0.03, 0.435, -0.1, 0.29, 0], [0.47, 0.27, 0.1, 0.35, -0.12]],
+    ring: { n: 12, r: 1.95, h: [0.3, 0.85], w: 0.13, dim: [0.36, 0.18], turn: 0.26 },
+    field: { s: 0.62, lit: [0.2, 0.13, 0.17, 0.1, 0.2, 0.11, 0.16], ripples: [0.4], strands: 14, beams: [[-1.07, 0.0], [0, -1.07], [1.07, 0.0]] },   // (s: a hex's size, middle to corner; lit: each hex's light; beams: where each little one's light lands, [x, z])
+    tone: { sky: '#0e0524', hz: ['rgba(40,12,80,0)', 'rgba(46,14,90,0.8)', '#14062a'], halo: 'rgba(4,1,10,1)', white: '235,220,255', ringWhite: '#ecdcff', star: '241,227,255', vig: 'rgba(6,2,14,0.6)', foot: ['rgba(6,2,14,0)', 'rgba(6,2,14,0.65)'], worldK: 0.6, edge: [3, 0.9, '#c79aff'], ringGlow: [0.45, 0.2] },
+    lights: { hemi: [0x9a88c0, 0x0a0418, 0.5], key: [0xf4ecff, 1.0], rim: 2.6, back: 1.4, low: [0xb070ff, 1.6, 0, 0.5, 2.2] },
+    cam: { pos: [0.9, 4.1, 8.3], look: [-0.06, -0.09, 0], fov: 38, roll: -0.18 },
+  },
   // THE THORNWHIP (bloom Mage, evolved form 'shrub', design No. 921: design/evolutions/bake.js JOBS, forms39.js _bloomShrub) with BRIAR SWEEP (docs/COMBAT.md: it sweeps its whip in a circle, every enemy
   // within 2 tiles, leaves, petals and thorns shaken off), in the Mage style as the Ember Hood's: BRIAR SWEEP over SEEDFALL, as SEEDFALL is a heal (it hurts no enemy) while the sweep throws its
   // petals, leaves and thorns out at the lens. Its pose: its action with its vines whipped out along the floor (pr 0.56, just after the crack); charged with bloom (BLOOM_MAGE, below). The bloom
@@ -765,6 +778,7 @@ function TECH(o) {
   { const pool = circ(P.ring.r); g.save(); g.globalCompositeOperation = 'lighter'; g.filter = 'blur(14px)'; g.fillStyle = fxa(0.16); g.beginPath(); pool.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); g.restore();
     line(pool, 14, fxa(0.25), 8); line(pool, 3, fxa(0.7), 1); line(pool, 1, 'rgba(' + TN.white + ',0.8)');
     const inner = circ(P.ring.r * 0.72); g.save(); g.setLineDash([10, 9]); line(inner, 1.5, fxa(0.45)); g.restore(); }   // (an inner dashed ring, as the reactor's own)
+  if (P.field) FIELD_FX(o, g, fxa, TN, 0);   // (PHASE FIELD: its seven hexes on the floor, under him)
   if (o.roll) ROLL_FX(o, g, mask, 0);   // (followers round 6, BLADE ROLL: his shadow and his way on the floor, under him)
   // 3. THE FOLLOWER AND ITS RING: a dark halo behind them so they stand off the floor, the follower's teal glow, the 3-D render (the ring in it, whole), the ring's glow
   g.save(); g.globalAlpha = 0.75; g.drawImage(mask(bodyCv, 12, TN.halo), 0, 5); g.restore();
@@ -775,6 +789,7 @@ function TECH(o) {
     const ig = cv(), ic = ig.getContext('2d'); ic.drawImage(mask(bodyCv, 10, '#6fffe6'), 0, 0); ic.globalCompositeOperation = 'destination-in'; ic.drawImage(mask(bodyCv, 0, '#000'), 0, 0);
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.28; g.drawImage(ig, 0, 0); g.restore(); }
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = TN.ringGlow[0]; g.drawImage(mask(ringCv, 12, P.fx), 0, 0); g.globalAlpha = TN.ringGlow[1]; g.drawImage(mask(ringCv, 3, TN.ringWhite), 0, 0); g.restore();
+  if (P.field) FIELD_FX(o, g, fxa, TN, 1);   // (its strands and the little ones' light, over it)
   if (o.roll) ROLL_FX(o, g, mask, 1);   // (followers round 6, BLADE ROLL: where he has just been, his spikes' sweep, the sparks, over him)
   // light rising off each crystal's point (the world's up), and a bright star at the tallest points
   g.save(); g.globalCompositeOperation = 'lighter';
@@ -787,6 +802,33 @@ function TECH(o) {
   g.save(); g.fillStyle = rad(g, W * 0.5, H * 0.42, H * 0.78, [[0.5, 'rgba(0,0,0,0)'], [1, TN.vig]]); g.fillRect(0, 0, W, H);
   lg = g.createLinearGradient(0, H * 0.62, 0, H); lg.addColorStop(0, TN.foot[0]); lg.addColorStop(1, TN.foot[1]); g.fillStyle = lg; g.fillRect(0, H * 0.62, W, H * 0.38); g.restore();
   return { png: out.toDataURL('image/png'), info };
+}
+
+// ---------- PHASE FIELD (the Goo Proxy): called by TECH twice, only for a picture with P.field. Under him (front 0): the seven hexes on the floor, each a violet of its own strength, their edges
+// lit, ripples running out from the middle, strands of light wavering up at the back; over him (front 1): the strands at the front and each little one's light down onto its hex.
+function FIELD_FX(o, g, fxa, TN, front) {
+  const { pr, P, B, R } = o, F = P.field, PI = Math.PI, TAU = 2 * PI, s = F.s, white = a => 'rgba(' + TN.white + ',' + a + ')';
+  const mids = [[0, 0]]; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; mids.push([Math.cos(a) * s * Math.sqrt(3), Math.sin(a) * s * Math.sqrt(3)]); }
+  const hex = (c, k) => { const q = []; for (let i = 0; i < 6; i++) { const a = PI / 6 + i / 6 * TAU; q.push(pr([c[0] + Math.cos(a) * s * k, 0.012, c[1] + Math.sin(a) * s * k])); } return q; };
+  const path = (q, shut) => { g.beginPath(); q.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); if (shut) g.closePath(); };
+  const strand = (x, z, h, k) => { const q = []; for (let i = 0; i <= 24; i++) { const v = i / 24, w = 0.035 * Math.sin(v * 7 + k) * (0.3 + v); q.push(pr([x + w, 0.02 + h * v, z + 0.05 * Math.cos(v * 6 + k)])); }
+    const gr = g.createLinearGradient(q[0][0], q[0][1], q[24][0], q[24][1]); gr.addColorStop(0, white(0.75)); gr.addColorStop(0.35, fxa(0.6)); gr.addColorStop(1, fxa(0)); g.strokeStyle = gr; g.lineCap = 'round';
+    g.filter = 'blur(3px)'; g.lineWidth = 5; g.globalAlpha = 0.6; path(q); g.stroke(); g.filter = 'none'; g.lineWidth = 1.3; g.globalAlpha = 1; path(q); g.stroke(); };
+  g.save(); g.globalCompositeOperation = 'lighter';
+  if (!front) {
+    mids.forEach((c, i) => { const a = F.lit[i]; g.fillStyle = fxa(a); path(hex(c, 0.95), true); g.fill(); g.filter = 'blur(6px)'; g.fillStyle = fxa(a * 0.9); path(hex(c, 0.6), true); g.fill(); g.filter = 'none'; });
+    for (const [w, c, bl] of [[6, fxa(0.45), 5], [2, 'rgba(150,80,255,0.7)', 0], [0.8, white(0.6), 0]]) { g.filter = bl ? 'blur(' + bl + 'px)' : 'none'; g.lineWidth = w; g.strokeStyle = c; g.lineJoin = 'round'; mids.forEach(m => { path(hex(m, 0.95), true); g.stroke(); }); }
+    g.filter = 'none';
+    F.ripples.forEach((r, i) => { const q = []; for (let k = 0; k <= 96; k++) { const a = k / 96 * TAU, rr = r * (1 + 0.025 * Math.sin(a * 9 + i)); q.push(pr([Math.cos(a) * rr, 0.014, Math.sin(a) * rr])); }
+      g.filter = 'blur(2px)'; g.lineWidth = 5; g.strokeStyle = fxa(0.5 - i * 0.1); path(q, true); g.stroke(); g.filter = 'none'; g.lineWidth = 1.2; g.strokeStyle = white(0.7 - i * 0.15); path(q, true); g.stroke(); });
+  }
+  const n = F.strands, r0 = s * 2.6; for (let i = 0; i < n; i++) { const a = (i + 0.3 + 0.4 * R()) / n * TAU, z = Math.sin(a) * r0, h = 0.5 + 0.7 * R(), k = R() * 6; if ((z > 0.15) === !!front) strand(Math.cos(a) * r0, z, front ? h * 0.6 : h, k); }
+  if (front && B.kin) B.kin.forEach((kin, i) => { const L = F.beams[i]; if (!L) return; const w = kin.getWorldPosition(new THREE.Vector3()), S = kin.getWorldScale(new THREE.Vector3()).x * 0.3, y0 = w.y - S * 0.95, behind = L[1] < -0.5;
+    const top = pr([w.x, y0, w.z]), q = []; for (let k = 0; k <= 32; k++) { const a = k / 32 * TAU; q.push(pr([L[0] + Math.cos(a) * s * 0.62, 0.015, L[1] + Math.sin(a) * s * 0.62])); }
+    const xs = q.map(p => p[0]), lo = q[xs.indexOf(Math.min(...xs))], hi = q[xs.indexOf(Math.max(...xs))], mid = pr([L[0], 0.015, L[1]]); if (behind) return;   // (the one behind him: hidden by him)
+    const gr = g.createLinearGradient(top[0], top[1], mid[0], mid[1]); gr.addColorStop(0, white(0.75)); gr.addColorStop(0.3, fxa(0.65)); gr.addColorStop(1, fxa(0.3)); g.filter = 'blur(2px)'; g.fillStyle = gr;
+    g.beginPath(); g.moveTo(top[0] - 7, top[1]); g.lineTo(lo[0], lo[1]); g.lineTo(hi[0], hi[1]); g.lineTo(top[0] + 7, top[1]); g.closePath(); g.fill(); g.fillStyle = white(0.22); path(q, true); g.fill(); g.filter = 'none'; g.lineWidth = 1.2; g.strokeStyle = white(0.8); path(q, true); g.stroke(); });
+  g.restore();
 }
 
 // ---------- BLADE ROLL'S MOTION (followers round 6, the Hammer Slug rolling; the owner, 2026-11-18: "showing him rolling with his spikes out"): what a Technician's picture gains when it shows
@@ -1565,6 +1607,7 @@ ${worldSrc}
 ${BRAWLER.toString()}
 ${SHATTER_SLABS.toString()}
 ${TECH.toString()}
+${FIELD_FX.toString()}
 ${ROLL_FX.toString()}
 ${STORM_MAGE.toString()}
 ${FLAME_DASH.toString()}
@@ -1759,7 +1802,8 @@ window.__card = async function (P, W, H, modelOnly) {
     if (sp) { sp.traverse(k => { if (k.isMesh) k.material = k.material.clone(); }); blackParts.push(sp); } }   // (its own copy of the shell's black: the follower can be drawn depth-only while it is drawn)
   // THE RING OF CRYSTALS (a Technician card, the owner, 2026-11-17: "surrounded by a very intact ring of crystals"): the game's own crystal (hexCrystal: a six-sided prism with
   // pointed ends, the element's colour, its edges white) set all round the follower on the floor, every one whole; tall at the back and sides, short at the front so the follower shows over them.
-  const ringG = new T.Group(), ringTips = []; if (P.ring) { const Q = P.ring, cdir = Math.atan2(P.cam.pos[0], P.cam.pos[2]);
+  const ringG = new T.Group(), ringTips = []; if (P.ring) { const Q = P.ring, cdir = Math.atan2(P.cam.pos[0], P.cam.pos[2]) + (Q.turn || 0);   // (turn: the whole ring turned, PHASE FIELD's)
+   
     for (let i = 0; i < Q.n; i++) { const a = (i + 0.5) / Q.n * 2 * PI + cdir, f = 0.5 + 0.5 * Math.cos(a - cdir), cr = Q.r * (0.97 + 0.06 * R());   // (f: 1 in front, toward the camera, 0 behind)
       const put = (h, r, da, lean, dr) => { const c = hexCrystal(r, h, r * 1.8); const aa = a + da, x = Math.sin(aa) * (cr + dr), z = Math.cos(aa) * (cr + dr); c.position.set(x, h * 0.42, z);
         c.rotation.order = 'YXZ'; c.rotation.y = aa; c.rotation.x = lean; c.rotation.z = (R() - 0.5) * 0.12; ringG.add(c); ringTips.push([x + Math.sin(aa) * Math.sin(lean) * (h * 0.5 + r * 1.8), h * 0.42 + Math.cos(lean) * (h * 0.5 + r * 1.8), z + Math.cos(aa) * Math.sin(lean) * (h * 0.5 + r * 1.8)]); };

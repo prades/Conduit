@@ -329,6 +329,25 @@ function toPick(G, rnd) {
         same(JSON.stringify([lu2.r4.slice(0, 4), lu2.released, lu2.said4.indexOf(LX.lines.finish) >= 0]), JSON.stringify([[4, 'finish', null, LX.hints.finish], true, true]), 'round 4: the finish');
         same(JSON.stringify([lu2.sig, lu2.own]), JSON.stringify([true, true]), 'your decks and your count of the four cards as they were before the match (the win\'s prize aside)');
     });
+    // LESSON 7, UNDO (the owner's idea, 2026-12-26; UNDO on main since build 2026-11-17wu): battle 1 on the uniform screen, round 4
+    const LV = await boot('?hexfloor&engine=3d&battles=cards&instinct&uniform');
+    toPick(LV, [0.3, 0.5, 0.1, 0.9]);
+    LV.run(`globalThis.__you = function () { for (let i = 0; i < 6000 && cardBattleActive() && !(_cb.turn && (_cb.turn.who === 'you' && !_cb.playing)); i++) _simStep(false); };`);
+    const l7 = LV.J(`(function(){ const o = {}; __challenge('carrier_fire'); __you(); for (let i = 0; i < 40; i++) { frame++; facilityTutorialTick(); } const f = circuitTutorialPicked(), e = () => _cb.foes.find(_cbFoeOk), said = () => dialogueLines().filter(l => /^ctut:lesson/.test(l.group || '')).map(l => l.text), LS = () => { const L = circuitTutorialLesson(); return [_cb.round, L.step, circuitTutorialLessonHint(), L.done.join()]; };
+        const near = () => { const sq = cardBattleWalkSquares(f), g = e(); sq.sort((a, b) => Math.hypot(a[0] - g.x, a[1] - g.y) - Math.hypot(b[0] - g.x, b[1] - g.y)); return { x: sq[0][0], y: sq[0][1], tile: true }; }, end = () => { dialogueClear(); const r = cardBattleEndTurn(); __you(); return r; };
+        circuitTutorialLessonPicked(f); _cbOrder(f, 'walk', null, near()); end(); _cbOrder(f, 'basic', null, e()); end(); cardBattleAttach(cardBattleEnergyHand()[0], f); _cbOrder(f, 'move', (cardBattleCards(f).find(c => c.kind === 'move') || {}).id, e()); end();
+        o.r4 = LS(); o.said4 = said(); o.atk = [_cbOrder(f, 'basic', null, e()), _cb.say && _cb.say.text]; const sq = cardBattleWalkSquares(f); o.walk = _cbOrder(f, 'walk', null, { x: sq[0][0], y: sq[0][1], tile: true });
+        o.take = LS(); o.saidTake = said(); o.end = [cardBattleEndTurn(), _cb.say && _cb.say.text]; o.blk = [_cbOrder(f, 'block'), _cb.say && _cb.say.text]; o.undo = cardBattleUndo(); o.orders = _cb.orders.length;
+        o.back = LS(); o.saidBack = said(); o.blk2 = [_cbOrder(f, 'block'), _cb.say && _cb.say.text]; o.hit = _cbOrder(f, 'basic', null, e()) || _cbOrder(f, 'move', (cardBattleCards(f).find(c => c.kind === 'move') || {}).id, e()); o.after = LS(); o.end2 = end();
+        o.r5 = LS(); o.said5 = said(); o.released = circuitTutorialLesson().released; return o; })()`);
+    group('THE REDESIGN · BATTLE 1, LESSON 7: UNDO (the uniform battle screen; the owner\'s idea: "you fudged up and you need to undo a move")');
+    check('round 4 · the Crystal asks for a MOVE back (an attack refused); the MOVE ordered, the Crystal takes it back in words and asks for UNDO (END TURN and any order refused); UNDO pressed, the MOVE is gone, "Good as new", and a hit is asked for (a block refused); the hit ordered, END TURN; round 5 · the finish, with its clean save', () => {
+        same(JSON.stringify([l7.r4, l7.said4]), JSON.stringify([[4, 'undo', LX.hints.undoMove, 'pick,move,attack,energy'], [LX.lines.undoMove]]), 'round 4'); same(JSON.stringify(l7.atk), JSON.stringify([false, LX.refuse + LX.hints.undoMove]), 'an attack refused'); same(l7.walk, true, 'the MOVE ordered');
+        same(JSON.stringify([l7.take.slice(1, 3), l7.saidTake.indexOf(LX.lines.undoTake) >= 0]), JSON.stringify([['undo', LX.hints.undo], true]), 'UNDO asked for'); same(JSON.stringify([l7.end, l7.blk]), JSON.stringify([[false, LX.refuse + LX.hints.undo], [false, LX.refuse + LX.hints.undo]]), 'END TURN and an order refused');
+        same(JSON.stringify([l7.undo, l7.orders, l7.back.slice(1), l7.saidBack.indexOf(LX.lines.undoDone) >= 0]), JSON.stringify([true, 0, ['undo', LX.hints.attack.replace('{BASIC}', 'BASIC ATTACK'), 'pick,move,attack,energy,undo'], true]), 'UNDO: the MOVE gone, the line, a hit asked for');
+        same(JSON.stringify([l7.blk2[0], l7.hit, l7.after[2], l7.end2]), JSON.stringify([false, true, '', true]), 'a block refused, the hit ordered, END TURN'); same(JSON.stringify([l7.r5.slice(0, 3), l7.said5, l7.released]), JSON.stringify([[5, 'free', ''], [LX.lines.free], true]), 'round 5: the finish with its clean save');
+    });
+
     // THE CARRIERS ARE QUIET IN THE TUTORIAL (the owner, 2026-12-26: "Keep the robots quiet in the tutorial")
     group('THE CARRIERS ARE QUIET IN THE TUTORIAL: NONE OF THEIR OWN LINES, A READOUT OVER TAP TO FIGHT WHEN YOU WALK UP');
     const qt = LB.J(`(function(){ const R = id => circuitRobots().find(x => x.id === id), fire = R('carrier_fire'), other = circuitRobots().find(x => !/^carrier_(fire|ice)$/.test(x.id)); dialogueClear();
