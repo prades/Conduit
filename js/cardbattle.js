@@ -21,6 +21,7 @@
 const CARD_BATTLE = {
     on: typeof ENGINE_PLAN !== "undefined" && ENGINE_PLAN.cards === true,   // (js/config.js enginePlan: the players' game over the web; else ?cards or ?battles=cards with the 3D view)
     force3d: false,             // (the tests: as if the 3D view were drawing the room)
+    store: "uniform",           // THE ENERGY BANK AS STORAGE (the owner, 2026-12-26; cardBattleStoreOn): energy of the hand put by in a bank that holds your Instinct level, out of the hand's count. "uniform": only with the uniform battle screen (?uniform, js/battleui.js), which alone shows the bank, until that screen is the game's; true: everywhere; false: off
     oneHand: true,              // ONE HAND, A DISCARD PILE, NO SHUFFLE (the owner, 2026-12-25, docs/DECK-ECONOMY.md; cardBattleOneHand): energy and tactic cards drawn from one deck into one hand; false: the bank before it
     supply: true,               // ENERGY FROM THE DECK (the owner, 2026-12-25; _cbSupplySet): the deck's energy is the battle's, and spent it is gone; false: the followers' elements without end
     diceShow: true,             // THE DICE, THROWN (js/diceroll.js); false: only the words over the followers
@@ -3895,10 +3896,35 @@ function cardBattleEnergyHand() { return cardBattleEnergyOn() ? _cb.en.hand.slic
 function cardBattleEnergyInfo() { const E = _cb.en || _cbEnFresh(), on = cardBattleEnergyOn(); return { on, hand: on ? E.hand.slice() : [], pool: E.pool.length, used: E.used.length, placed: E.placed, draw: cardBattleDeckOn() ? cardBattleDrawN() : ENERGY_HAND.draw + E.draw }; }
 function _cbEnCount(f) { const g = typeof cubeGridCount === "function" && f && _cbAlive(f) ? cubeGridCount(f) : -1; return g >= 0 ? g : cardBattleEnergyOf(f).length; }   // (GRID LINK, js/cubeoptions.js: this round the squad's energy is one)
 function _cbEnMatching(f) { return f ? cardBattleEnergyOf(f).filter(el => el === f.element).length : 0; }
-function cardBattleAttach(el, f) {   // an energy card of the hand placed on one of yours: no action point
+// THE ENERGY BANK AS STORAGE (the owner, 2026-12-26: "the energy bank is for storing your energy. That way you can draw more cards if there's no space in your hand."; by question box: drawn
+// energy lands "In your hand, takes a slot"; stored by "Drag card onto the bank, any time on your turn", and back out to the hand if there is a free slot; given to a follower from "Both"; the
+// bank's limit "Keep: your Instinct level"). On top of ONE HAND: the hand's energy cards (E.hand) count among the hand's seven; the bank (E.bank) does not. A card's cost is still paid from the
+// hand and the follower's own (the bank pays none: the agent's reading, an open question). The robots by the same rule (_cbStoreMake, _cbStoreBack; js/circuitcards.js _ccDraw).
+function cardBattleStoreOn() { return cardBattleOneHand() && (CARD_BATTLE.store === true || (CARD_BATTLE.store === "uniform" && typeof uniformOn === "function" && uniformOn())); }
+function _cbStoreOf(H) { const E = H && H.en; if (!E) return []; if (!Array.isArray(E.bank)) E.bank = []; return E.bank; }
+function _cbStoreCap(H) { return Math.max(1, (H === _cb ? _cbInstLevel() : ((H && H.inst && H.inst.level) || 1)) | 0); }   // (its holder's Instinct level)
+function cardBattleStore() { const on = cardBattleStoreOn() && !!_cb.en; return { on, energy: on ? _cbStoreOf(_cb).slice() : [], cap: on ? _cbStoreCap(_cb) : 0, room: on ? Math.max(0, _cbStoreCap(_cb) - _cbStoreOf(_cb).length) : 0 }; }   // (the bank as the screen draws it; the tests)
+function _cbStoreMine() { return cardBattleStoreOn() && !!_cb.en && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }   // (any time on your turn)
+function cardBattleStoreIn(el) {   // an energy card of your hand into the bank: false and a line when it cannot
+    if (!_cbStoreMine()) return false; const E = _cb.en, B = _cbStoreOf(_cb), i = E.hand.indexOf(el), cap = _cbStoreCap(_cb), lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(); if (i < 0) return false;
+    if (B.length >= cap) { _cb.say = { text: "THE BANK IS FULL \u00b7 IT HOLDS " + cap + " (YOUR INSTINCT LEVEL)", until: _cbF() + 150 }; return false; }
+    E.hand.splice(i, 1); B.push(el); _cb.say = { text: lab + " ENERGY STORED \u00b7 BANK " + B.length + "/" + cap, until: _cbF() + 120 }; _cbLogAdd("YOU STORE " + lab + " ENERGY \u00b7 BANK " + B.length + "/" + cap, "you"); _cbRefresh(); return true;
+}
+function cardBattleStoreOut(el) {   // an energy of the bank back into your hand, when the hand has a free slot
+    if (!_cbStoreMine()) return false; const E = _cb.en, B = _cbStoreOf(_cb), i = B.indexOf(el), lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(); if (i < 0) return false;
+    if (_cbHandRoom(_cb) < 1) { _cb.say = { text: "YOUR HAND IS FULL \u00b7 NO ROOM TO TAKE IT BACK", until: _cbF() + 150 }; return false; }
+    B.splice(i, 1); E.hand.push(el); _cb.say = { text: lab + " ENERGY BACK IN YOUR HAND", until: _cbF() + 120 }; _cbLogAdd("YOU TAKE " + lab + " ENERGY OUT OF YOUR BANK", "you"); _cbRefresh(); return true;
+}
+function _cbStoreMake(H, need) {   // A ROBOT'S, before its draw: energy of its hand into its bank until the hand has room for `need` cards, or the bank is full; how many it stored
+    if (!cardBattleStoreOn() || !H || !H.en) return 0; const B = _cbStoreOf(H), cap = _cbStoreCap(H); let n = 0; while (_cbHandRoom(H) < need && H.en.hand.length && B.length < cap) { B.push(H.en.hand.pop()); n++; } return n;
+}
+function _cbStoreBack(H) {   // A ROBOT'S, after its draw: its bank's energy back into its hand while the hand has room; how many came back
+    if (!cardBattleStoreOn() || !H || !H.en) return 0; const B = _cbStoreOf(H); let n = 0; while (B.length && _cbHandRoom(H) > 0) { H.en.hand.push(B.pop()); n++; } return n;
+}
+function cardBattleAttach(el, f, from) {   // an energy card of the hand (or, from === "bank", of THE ENERGY BANK) placed on one of yours: no action point
     if (!cardBattleEnergyOn() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !f || !_cbConduitOk(f)) return false;
-    const E = _cb.en, i = E.hand.indexOf(el); if (i < 0) return false;
-    E.hand.splice(i, 1); let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } const fr = _cbEnNwOf(f); a.push(el); fr.push(true); _cbEnNwSet(f, fr); E.placed = true; if (typeof diceKitEnergy === "function") diceKitEnergy(f, el);   // (THIS ROUND'S ENERGY: RESET gives it back)
+    const E = _cb.en, SB = cardBattleStoreOn() ? _cbStoreOf(_cb) : null; let src = E.hand, i = from === "bank" && SB ? -1 : E.hand.indexOf(el); if (i < 0 && SB) { src = SB; i = SB.indexOf(el); } if (i < 0) return false;   // (THE ENERGY BANK AS STORAGE: given from the hand or from the bank)
+    src.splice(i, 1); let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } const fr = _cbEnNwOf(f); a.push(el); fr.push(true); _cbEnNwSet(f, fr); E.placed = true; if (typeof diceKitEnergy === "function") diceKitEnergy(f, el);   // (THIS ROUND'S ENERGY: RESET gives it back)
     const kept = el === f.element, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
     _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · +" + lab + " ENERGY · " + (kept ? "KEPT" : "THIS ROUND ONLY"), until: _cbF() + 120 };
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "+" + lab, color: typeof energyColor === "function" ? energyColor(el) : "#fff", size: 12, life: 50, vy: -0.03 });
@@ -5161,7 +5187,7 @@ function _cbDragStart(ev) {
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(shrink); else setTimeout(shrink, 0);   // (it is seen shrinking from the card to a tile)
     (_cbEls.scr || document.body).appendChild(g); card.classList.add("lifted");   // (in the battle screen, so it keeps the card's look)
     _cbDrag = { f, kind: card.dataset.kind, id: card.dataset.id || null, g, card, dx: w / 2, dy: h / 2, up: h / 2 + CARD_BATTLE.dragUp, foe: null, aim: null, col: (card.style.getPropertyValue ? card.style.getPropertyValue("--k") : "") || "#19e6c1" };
-    _cbDrag.pid = ev.pointerId; if (typeof cardFanDragged === "function") cardFanDragged();   // (A CARD DRAGGED: the hand slides down out of the fight, js/cardfan.js)
+    _cbDrag.pid = ev.pointerId; _cbDrag.bank = !!(card.getAttribute && card.getAttribute("data-from") === "bank");   /* (a gem of THE ENERGY BANK AS STORAGE) */ if (typeof cardFanDragged === "function") cardFanDragged();   // (A CARD DRAGGED: the hand slides down out of the fight, js/cardfan.js)
     if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("pointermove", _cbDragMove, true); window.addEventListener("pointerup", _cbDragEnd, true); window.addEventListener("pointercancel", _cbDragCancel, true); }
 }
 // DRAG THE ROSTER PLATE TO MOVE (the owner, 2026-12-05: "whenever you want to move your creature, it's all you have to do is drag the roster card to the tile that you want it to go, and it will
@@ -5411,6 +5437,7 @@ function _cbOntoMark(f, ok) {
     if (!f) return; const i = (_cb.squad || []).indexOf(f); if (i < 0) return;
     for (const el of document.querySelectorAll('.cf-chip[data-i="' + i + '"], .cb-chip[data-i="' + i + '"]')) el.classList.add(ok ? "cb-onto" : "cb-onto-no");
 }
+function _cbOverStore(ev) { const b = typeof document !== "undefined" && document.getElementById ? document.getElementById("cbBank") : null, r = b && !b.hidden && b.getBoundingClientRect ? b.getBoundingClientRect() : null; return !!r && r.width > 0 && ev.clientX >= r.left - 10 && ev.clientX <= r.right + 10 && ev.clientY >= r.top - 12 && ev.clientY <= r.bottom + 10; }   // (the finger over THE ENERGY BANK)
 function cardBattleOnto() { const D = _cbDrag; return D && D.onto ? { f: D.onto, ok: !D.ontoWhy, why: D.ontoWhy || null } : null; }   // (js/cardshapes.js draws its hex; the tests read it)
 function _cbDragMove(ev) {
     const D = _cbDrag; if (!D || (D.pid !== undefined && ev.pointerId !== D.pid)) return; ev.preventDefault(); ev.stopPropagation();
@@ -5423,8 +5450,10 @@ function _cbDragMove(ev) {
 function _cbDragEnd(ev) {
     const D = _cbDrag; if (!D || (D.pid !== undefined && ev.pointerId !== D.pid)) return; ev.preventDefault(); ev.stopPropagation();
     const aim = _cbDragAim(D, ev), off = !_cbOverBand(ev), mk = _cbModAt(D, ev);   // (read before the hand comes back up: a MODIFY card's raised attack cards go with it, js/cardfan.js cardFanTargets)
+    const st = D.kind === "energy" && cardBattleStoreOn() ? _cbOverStore(ev) : null;   // (THE ENERGY BANK AS STORAGE: let go on the bank, or a gem of it let go over the hand)
     _cbDragCancel();
-    if (D.kind === "energy") { if (aim && aim !== true) cardBattleAttach(D.id, aim); return; }   // (ENERGY IN THE HAND: placed on the one it was let go on; elsewhere, nothing)
+    if (D.kind === "energy" && st !== null) { if (!D.bank && st) { cardBattleStoreIn(D.id); return; } if (D.bank && !st && !(aim && aim !== true) && !off) { cardBattleStoreOut(D.id); return; } if (D.bank && st) return; }
+    if (D.kind === "energy") { if (aim && aim !== true) cardBattleAttach(D.id, aim, D.bank ? "bank" : null); return; }   // (ENERGY IN THE HAND: placed on the one it was let go on; elsewhere, nothing)
     if (D.kind === "option") { if (off && typeof player !== "undefined") cardBattlePlay(player, "option", D.id, aim === true ? null : aim); return; }   // (THE CUBE'S OPTIONS: the cube plays it, on the enemy or the one of yours it was let go on, or anywhere)
     if (D.kind === "shuffle" && cardBattleDeckOn()) { if (off) cardBattleShuffle(); return; }   // (SHUFFLE, nobody's card: let go anywhere over the fight)
     if (D.kind === "team" && cardBattleDeckOn()) { if (off) cardBattleTeam(D.id, aim && aim !== true ? aim : null); return; }   // (CASH OUT: on the one it was let go on)   // (A TEAM CARD: the cube plays it, let go anywhere over the fight)

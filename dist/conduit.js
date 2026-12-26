@@ -30332,6 +30332,7 @@ catch (err) { }
 const CARD_BATTLE = {
     on: typeof ENGINE_PLAN !== "undefined" && ENGINE_PLAN.cards === true,
     force3d: false,
+    store: "uniform",
     oneHand: true,
     supply: true,
     diceShow: true,
@@ -38139,13 +38140,81 @@ function cardBattleEnergyHand() { return cardBattleEnergyOn() ? _cb.en.hand.slic
 function cardBattleEnergyInfo() { const E = _cb.en || _cbEnFresh(), on = cardBattleEnergyOn(); return { on, hand: on ? E.hand.slice() : [], pool: E.pool.length, used: E.used.length, placed: E.placed, draw: cardBattleDeckOn() ? cardBattleDrawN() : ENERGY_HAND.draw + E.draw }; }
 function _cbEnCount(f) { const g = typeof cubeGridCount === "function" && f && _cbAlive(f) ? cubeGridCount(f) : -1; return g >= 0 ? g : cardBattleEnergyOf(f).length; }
 function _cbEnMatching(f) { return f ? cardBattleEnergyOf(f).filter(el => el === f.element).length : 0; }
-function cardBattleAttach(el, f) {
-    if (!cardBattleEnergyOn() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !f || !_cbConduitOk(f))
+function cardBattleStoreOn() { return cardBattleOneHand() && (CARD_BATTLE.store === true || (CARD_BATTLE.store === "uniform" && typeof uniformOn === "function" && uniformOn())); }
+function _cbStoreOf(H) { const E = H && H.en; if (!E)
+    return []; if (!Array.isArray(E.bank))
+    E.bank = []; return E.bank; }
+function _cbStoreCap(H) { return Math.max(1, (H === _cb ? _cbInstLevel() : ((H && H.inst && H.inst.level) || 1)) | 0); }
+function cardBattleStore() { const on = cardBattleStoreOn() && !!_cb.en; return { on, energy: on ? _cbStoreOf(_cb).slice() : [], cap: on ? _cbStoreCap(_cb) : 0, room: on ? Math.max(0, _cbStoreCap(_cb) - _cbStoreOf(_cb).length) : 0 }; }
+function _cbStoreMine() { return cardBattleStoreOn() && !!_cb.en && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }
+function cardBattleStoreIn(el) {
+    if (!_cbStoreMine())
         return false;
-    const E = _cb.en, i = E.hand.indexOf(el);
+    const E = _cb.en, B = _cbStoreOf(_cb), i = E.hand.indexOf(el), cap = _cbStoreCap(_cb), lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
     if (i < 0)
         return false;
+    if (B.length >= cap) {
+        _cb.say = { text: "THE BANK IS FULL \u00b7 IT HOLDS " + cap + " (YOUR INSTINCT LEVEL)", until: _cbF() + 150 };
+        return false;
+    }
     E.hand.splice(i, 1);
+    B.push(el);
+    _cb.say = { text: lab + " ENERGY STORED \u00b7 BANK " + B.length + "/" + cap, until: _cbF() + 120 };
+    _cbLogAdd("YOU STORE " + lab + " ENERGY \u00b7 BANK " + B.length + "/" + cap, "you");
+    _cbRefresh();
+    return true;
+}
+function cardBattleStoreOut(el) {
+    if (!_cbStoreMine())
+        return false;
+    const E = _cb.en, B = _cbStoreOf(_cb), i = B.indexOf(el), lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
+    if (i < 0)
+        return false;
+    if (_cbHandRoom(_cb) < 1) {
+        _cb.say = { text: "YOUR HAND IS FULL \u00b7 NO ROOM TO TAKE IT BACK", until: _cbF() + 150 };
+        return false;
+    }
+    B.splice(i, 1);
+    E.hand.push(el);
+    _cb.say = { text: lab + " ENERGY BACK IN YOUR HAND", until: _cbF() + 120 };
+    _cbLogAdd("YOU TAKE " + lab + " ENERGY OUT OF YOUR BANK", "you");
+    _cbRefresh();
+    return true;
+}
+function _cbStoreMake(H, need) {
+    if (!cardBattleStoreOn() || !H || !H.en)
+        return 0;
+    const B = _cbStoreOf(H), cap = _cbStoreCap(H);
+    let n = 0;
+    while (_cbHandRoom(H) < need && H.en.hand.length && B.length < cap) {
+        B.push(H.en.hand.pop());
+        n++;
+    }
+    return n;
+}
+function _cbStoreBack(H) {
+    if (!cardBattleStoreOn() || !H || !H.en)
+        return 0;
+    const B = _cbStoreOf(H);
+    let n = 0;
+    while (B.length && _cbHandRoom(H) > 0) {
+        H.en.hand.push(B.pop());
+        n++;
+    }
+    return n;
+}
+function cardBattleAttach(el, f, from) {
+    if (!cardBattleEnergyOn() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !f || !_cbConduitOk(f))
+        return false;
+    const E = _cb.en, SB = cardBattleStoreOn() ? _cbStoreOf(_cb) : null;
+    let src = E.hand, i = from === "bank" && SB ? -1 : E.hand.indexOf(el);
+    if (i < 0 && SB) {
+        src = SB;
+        i = SB.indexOf(el);
+    }
+    if (i < 0)
+        return false;
+    src.splice(i, 1);
     let a = E.on.get(f);
     if (!a) {
         a = [];
@@ -41087,6 +41156,7 @@ function _cbDragStart(ev) {
     card.classList.add("lifted");
     _cbDrag = { f, kind: card.dataset.kind, id: card.dataset.id || null, g, card, dx: w / 2, dy: h / 2, up: h / 2 + CARD_BATTLE.dragUp, foe: null, aim: null, col: (card.style.getPropertyValue ? card.style.getPropertyValue("--k") : "") || "#19e6c1" };
     _cbDrag.pid = ev.pointerId;
+    _cbDrag.bank = !!(card.getAttribute && card.getAttribute("data-from") === "bank");
     if (typeof cardFanDragged === "function")
         cardFanDragged();
     if (typeof window !== "undefined" && window.addEventListener) {
@@ -41677,6 +41747,7 @@ function _cbOntoMark(f, ok) {
     for (const el of document.querySelectorAll('.cf-chip[data-i="' + i + '"], .cb-chip[data-i="' + i + '"]'))
         el.classList.add(ok ? "cb-onto" : "cb-onto-no");
 }
+function _cbOverStore(ev) { const b = typeof document !== "undefined" && document.getElementById ? document.getElementById("cbBank") : null, r = b && !b.hidden && b.getBoundingClientRect ? b.getBoundingClientRect() : null; return !!r && r.width > 0 && ev.clientX >= r.left - 10 && ev.clientX <= r.right + 10 && ev.clientY >= r.top - 12 && ev.clientY <= r.bottom + 10; }
 function cardBattleOnto() { const D = _cbDrag; return D && D.onto ? { f: D.onto, ok: !D.ontoWhy, why: D.ontoWhy || null } : null; }
 function _cbDragMove(ev) {
     const D = _cbDrag;
@@ -41705,10 +41776,23 @@ function _cbDragEnd(ev) {
     ev.preventDefault();
     ev.stopPropagation();
     const aim = _cbDragAim(D, ev), off = !_cbOverBand(ev), mk = _cbModAt(D, ev);
+    const st = D.kind === "energy" && cardBattleStoreOn() ? _cbOverStore(ev) : null;
     _cbDragCancel();
+    if (D.kind === "energy" && st !== null) {
+        if (!D.bank && st) {
+            cardBattleStoreIn(D.id);
+            return;
+        }
+        if (D.bank && !st && !(aim && aim !== true) && !off) {
+            cardBattleStoreOut(D.id);
+            return;
+        }
+        if (D.bank && st)
+            return;
+    }
     if (D.kind === "energy") {
         if (aim && aim !== true)
-            cardBattleAttach(D.id, aim);
+            cardBattleAttach(D.id, aim, D.bank ? "bank" : null);
         return;
     }
     if (D.kind === "option") {
@@ -47192,7 +47276,7 @@ function _cfBankDown(ev) {
             return;
         }
     }
-    if (_cfOneHand())
+    if (_cfOneHand() && !(typeof cardBattleStoreOn === "function" && cardBattleStoreOn()))
         return;
     if (typeof _cbDragStart !== "function")
         return;
@@ -48219,7 +48303,7 @@ function uniPlate(c, ch, f) {
         h += '<i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm">' + _cfEsc(name) + '</b><i class="un-segs" title="' + hp + " / " + mx + '">';
         for (let i = 0; i < mx; i++)
             h += i < hp ? '<b class="on"></b>' : "<b></b>";
-        h += '</i><i class="un-opt" aria-hidden="true"><b>\u22ef</b></i><i class="un-chipx" data-u="hand"><span><small>HAND</small><b></b></span></i><i class="un-chipx" data-u="deck"><span><small>DECK</small><b></b></span></i><i class="un-inst"></i>';
+        h += '</i><i class="un-opt" aria-hidden="true"><b>\u22ef</b></i><i class="un-chipx" data-u="hand"><span><small>HAND</small><b></b></span></i><i class="un-chipx" data-u="deck"><span><small>DECK</small><b></b></span></i><i class="un-chipx" data-u="disc" role="button" aria-label="Your discard pile"><span><small>DISC</small><b></b></span></i><i class="un-inst"></i>';
         c.innerHTML = h;
         const pic = c.querySelector(".un-pic");
         if (pic)
@@ -48293,7 +48377,8 @@ function uniFoes() {
     catch (e) {
         return [];
     } };
-    const key = _cfRobKey() + "|" + _cb.rob.en.hand.join("") + "|" + L.map(a => [_cbLogName(a), Math.round(a.health || 0), Math.round(a.maxHealth || 0), en(a).length, live(a), wait(a).map(t => t.tag).join("+")].join(":")).join("|") + "|" + (typeof innerWidth === "number" ? innerWidth : 0);
+    const RS = typeof cardBattleStoreOn === "function" && cardBattleStoreOn() ? { en: _cbStoreOf(_cb.rob), cap: _cbStoreCap(_cb.rob) } : null;
+    const key = _cfRobKey() + "|" + _cb.rob.en.hand.join("") + "|" + (RS ? RS.en.join("") + "/" + RS.cap : "") + "|" + L.map(a => [_cbLogName(a), Math.round(a.health || 0), Math.round(a.maxHealth || 0), en(a).length, live(a), wait(a).map(t => t.tag).join("+")].join(":")).join("|") + "|" + (typeof innerWidth === "number" ? innerWidth : 0);
     if (_uniFoes && _uniFoes.el.isConnected && _uniFoes.key === key)
         return;
     if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected)
@@ -48304,13 +48389,13 @@ function uniFoes() {
     const r = document.createElement("div");
     r.className = "un un-rob";
     r.style.setProperty("--k", I.col);
-    const total = Math.max(I.forms, (_cb.foes || []).filter(a => !a.showcaseDummy).length), cap = Math.min(5, Math.max(I.cap || 0, _cb.rob.en.hand.length));
+    const total = Math.max(I.forms, (_cb.foes || []).filter(a => !a.showcaseDummy).length), cap = RS ? Math.min(6, RS.cap) : Math.min(5, Math.max(I.cap || 0, _cb.rob.en.hand.length));
     let h = '<i class="un-g"></i><i class="un-rbank">';
     for (let i = 0; i < cap; i++) {
-        const e = _cb.rob.en.hand[i];
+        const e = (RS ? RS.en : _cb.rob.en.hand)[i];
         h += e ? '<i class="on" style="--e:' + _cfBankCol(e) + '">' + _cfBankIcon(e, 13) + "</i>" : "<i></i>";
     }
-    h += '<b class="un-cap"><b>' + (I.left === null || I.left === undefined ? "\u221e" : I.left) + '</b><small>LEFT</small></b></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm">' + _cfEsc(I.name) + '</b><i class="un-segs foe" title="' + I.forms + ' forms standing">';
+    h += '<b class="un-cap"><b>' + (RS ? RS.en.length + "/" + RS.cap : I.left === null || I.left === undefined ? "\u221e" : I.left) + "</b><small>" + (RS ? "BANK" : "LEFT") + '</small></b></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm">' + _cfEsc(I.name) + '</b><i class="un-segs foe" title="' + I.forms + ' forms standing">';
     for (let i = 0; i < total; i++)
         h += i < I.forms ? '<b class="on"></b>' : "<b></b>";
     h += '</i><i class="un-chipx" data-u="hand"><span><small>HAND</small><b>' + I.hand + '</b></span></i><i class="un-chipx" data-u="deck"><span><small>DECK</small><b>' + I.deck + '</b></span></i><i class="un-inst"></i>' + (I.dull ? '<i class="un-tab">DISCARDS ' + _cfEsc(I.dull) + "</i>" : "");
@@ -48855,6 +48940,38 @@ function uniHandBrackets(el, cs, cw, top, x0, low) {
         if (!used.has(k))
             b.remove();
 }
+function _uniStore() {
+    const B = typeof cardFanBank === "function" ? cardFanBank() : null;
+    if (!B || !B.classList)
+        return;
+    const S = typeof cardBattleStore === "function" ? cardBattleStore() : null, on = !!S && S.on;
+    B.classList.toggle("un-st", on);
+    let box = B.querySelector(":scope > .un-store");
+    if (!on) {
+        if (box)
+            box.remove();
+        return;
+    }
+    if (B.hidden)
+        B.hidden = false;
+    if (!box) {
+        box = document.createElement("div");
+        box.className = "un-store";
+        B.appendChild(box);
+        box._k = "";
+    }
+    const yours = typeof _cb !== "undefined" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, drag = typeof _cbDrag !== "undefined" && !!_cbDrag && _cbDrag.kind === "energy" && !_cbDrag.bank;
+    B.classList.toggle("un-drop", drag && S.room > 0);
+    B.classList.toggle("un-full", drag && S.room < 1);
+    B.classList.toggle("yours", yours && S.energy.length > 0);
+    const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0);
+    if (box._k === key)
+        return;
+    box._k = key;
+    box.innerHTML = '<div class="cbk-orbit">' + S.energy.map(el => '<i class="cbk-orb' + (yours ? " ready" : "") + '" data-kind="energy" data-from="bank" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY, stored: drag it onto a follower, or back to your hand") + '">' + _cfBankIcon(el, 13) + "</i>").join("")
+        + '<i class="cbk-slot" aria-hidden="true"></i>'.repeat(Math.max(0, S.cap - S.energy.length)) + '</div><b class="cbk-cap"><b>' + S.energy.length + "/" + S.cap + "</b><small>BANK</small></b>";
+    B.setAttribute("aria-label", "Energy bank: " + S.energy.length + " of " + S.cap + " stored");
+}
 function _uniHandLay() { if (typeof _cfLayout === "function" && typeof _cf !== "undefined" && _cf && _cf.el) {
     try {
         _cfLayout();
@@ -49140,20 +49257,45 @@ function uniSync() {
     if (!you)
         return;
     const D = typeof cardBattleDeckState === "function" ? cardBattleDeckState() : null, I = typeof _cb !== "undefined" && _cb.inst && typeof instinctOn === "function" && instinctOn() ? _cb.inst : null, S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
-    const key = (D ? D.handN + "/" + D.left : "") + "|" + (I ? I.level + ":" + Math.floor(I.ticks) : "") + "|" + (S ? S.left : "");
+    try {
+        _uniStore();
+    }
+    catch (e) { }
+    const PL = typeof cardBattlePiles === "function" ? cardBattlePiles() : null;
+    {
+        const dc = you.querySelector('.un-chipx[data-u="disc"]');
+        if (dc && !dc._unBound) {
+            dc._unBound = true;
+            dc.addEventListener("pointerdown", ev => ev.stopPropagation());
+            dc.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (typeof cardFanPileOpen === "function" && cardFanPileOpen())
+                _cfPileClose();
+            else if (typeof _cfPileOpen === "function")
+                _cfPileOpen(); });
+        }
+    }
+    const key = (D ? D.handN + "/" + D.left : "") + "|" + (I ? I.level + ":" + Math.floor(I.ticks) : "") + "|" + (S ? S.left : "") + "|" + (PL ? [PL.deck, PL.discard, PL.state, PL.hand, PL.max].join() : "");
     if (you._unKey === key)
         return;
     you._unKey = key;
     const set = (u, v) => { const e = you.querySelector('.un-chipx[data-u="' + u + '"] b'); if (e)
         e.textContent = v; };
-    set("hand", D ? D.handN : 0);
-    set("deck", D ? D.left : 0);
+    set("hand", PL ? PL.hand + "/" + PL.max : D ? D.handN : 0);
+    set("deck", PL ? PL.deck : D ? D.left : 0);
+    set("disc", PL ? PL.discard : 0);
+    you.classList.toggle("un-piles", !!PL);
+    {
+        const dk = you.querySelector('.un-chipx[data-u="deck"]');
+        if (dk) {
+            dk.classList.toggle("low", !!PL && PL.state === "low");
+            dk.classList.toggle("empty", !!PL && PL.state === "empty");
+        }
+    }
     const M = you.querySelector(".un-inst");
     if (M)
         uniInst(M, I ? I.level : 0, I ? I.ticks : 0, !!I);
     const bank = typeof cardFanBank === "function" ? cardFanBank() : null;
-    if (bank && typeof bank.querySelector === "function") {
-        let cap = bank.querySelector(".cbk-cap");
+    if (bank && typeof bank.querySelector === "function" && !(typeof cardBattleStoreOn === "function" && cardBattleStoreOn())) {
+        let cap = bank.querySelector(":scope > .cbk-cap");
         if (!cap) {
             cap = document.createElement("b");
             cap.className = "cbk-cap";
@@ -65031,7 +65173,14 @@ function _ccDraw() {
         const n = R.tc.dull.length + R.en.dull.length;
         if (R.opened && n)
             _cbLogAdd(R.name + " · " + n + (n === 1 ? " CARD" : " CARDS") + " DISCARDED AND REPLACED", "foe");
+        {
+            const st = typeof _cbStoreMake === "function" ? _cbStoreMake(R, R.opened ? Math.max(1, R.inst.level) : 0) : 0;
+            if (st)
+                _cbLogAdd(R.name + " \u00b7 STORES " + st + " ENERGY IN ITS BANK", "foe");
+        }
         _cbOneDraw(R, R, Math.max(1, R.inst.level));
+        if (typeof _cbStoreBack === "function")
+            _cbStoreBack(R);
         return;
     }
     const rep = R.opened ? _cbDullFlush(R, true) : 0;

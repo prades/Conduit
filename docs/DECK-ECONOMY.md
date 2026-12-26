@@ -42,6 +42,19 @@ Twelve battles against the Fire Carrier, both sides too tough to fall, a simple 
 - **Which cards:** "Both": reworking existing ones that fit (SALVAGE, ASH LEDGER) and about 4 to 6 new ones; the owner approves the list card by card first.
 - **Which creatures:** "we'll do a whole interview about this later. It's not just technicians that do this."
 
+## 5b. The energy bank as storage (the owner, 2026-12-26; **Implemented, only with the uniform battle screen**, `?uniform`; build `2026-11-17vn`, branch `claude/start-game-project-HSh7Z`, not on main)
+The owner, shown the hand's energy and a bank holding the same energy: "Hold on, I think you got it backwards. So the energy bank is for storing your energy. That way you can draw more cards if there's no space in your hand." By question box:
+- **Where drawn energy lands:** "In your hand, takes a slot" (ONE HAND's rule, §1, kept).
+- **Storing:** "Drag card onto the bank, any time on your turn": an energy card of your hand let go on the bank is stored; a stored one can be dragged back out to your hand if there is a free slot.
+- **Spending:** "Both": an energy card of your hand or a gem of the bank dragged onto a follower is given to it.
+- **The bank's limit:** "Keep: your Instinct level".
+
+**As built** (`js/cardbattle.js` `cardBattleStoreOn`, `cardBattleStore`, `cardBattleStoreIn`, `cardBattleStoreOut`, `cardBattleAttach`'s third argument, `_cbDragEnd`): the bank (`en.bank`) is apart from the hand (`en.hand`) and not counted among the hand's seven, so a stored energy frees a slot for the next draw. A full bank takes no more and says so; a full hand takes none back and says so. The log names each store and each take.
+- **The robots, by the same rule** (`_cbStoreMake`, `_cbStoreBack`; `js/circuitcards.js` `_ccDraw`): before its draw a robot stores energy of its hand until the hand has room for the draw or its bank is full (its Instinct level); after the draw its bank's energy comes back while its hand has room. The log says how many it stored. The policy is the agent's, PROVISIONAL.
+- **Only with the uniform battle screen** (`CARD_BATTLE.store: "uniform"`): that screen alone shows the bank (your tile's top strip, `UI-STYLE.md`), so the rule is on only there, for you and the robot alike, until the owner makes that screen the game's; `true` turns it on everywhere.
+- **The agent's reading, an open question:** a card's cost is still paid from the hand and the follower's own energy; the bank pays none (a stored energy is given to a follower, or taken back, first).
+- **Not built:** a DISCARD of a stored energy; a card that speaks of the bank.
+
 ## 6. What it replaces
 Superseded on 2026-12-25, kept in the code behind `CARD_BATTLE.oneHand: false` for the older tests and the tutorial's battles: the energy bank fed by Instinct at END TURN (`INSTINCT-BATTLES.md` §9.44), the bank and the hand capped at the Instinct level (§9.46), the bank opening with 1 (§9.47), energy pulled from the deck by the followers in slot order and gone for the battle (`DICE-SPECIES-KITS.md` "Energy from the deck", the same day), and the SHUFFLE card.
 

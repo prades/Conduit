@@ -315,7 +315,7 @@ function _cfSquadLean() {
     for (const c of sq.querySelectorAll(".cf-chip, .cf-deck")) if (c.style && typeof c.style.setProperty === "function") c.style.setProperty("--lean", (t && c.offsetHeight ? (c.offsetTop + c.offsetHeight / 2 - mid) * t : 0).toFixed(1) + "px");
 }
 function _cfBankDown(ev) {
-    { const p = ev.target && ev.target.closest ? ev.target.closest(".cbk-pile.disc") : null; if (p) { ev.stopPropagation(); if (cardFanPileOpen()) _cfPileClose(); else _cfPileOpen(); return; } } if (_cfOneHand()) return;
+    { const p = ev.target && ev.target.closest ? ev.target.closest(".cbk-pile.disc") : null; if (p) { ev.stopPropagation(); if (cardFanPileOpen()) _cfPileClose(); else _cfPileOpen(); return; } } if (_cfOneHand() && !(typeof cardBattleStoreOn === "function" && cardBattleStoreOn())) return;   // (THE ENERGY BANK AS STORAGE, js/cardbattle.js: its gems are dragged as the old bank's were)
     if (typeof _cbDragStart !== "function") return; const hit = ev.target && ev.target.closest ? ev.target.closest(".cbk-orb.ready") : null; if (hit) { _cbDragStart(ev); return; }
     const B = _cf && _cf.bank; if (!B || !B.classList || !B.classList.contains("yours")) return; let o = null, bd = Infinity;
     for (const q of B.querySelectorAll(".cbk-orb.ready")) { const r = q.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - ev.clientX, r.top + r.height / 2 - ev.clientY); if (d < bd) { bd = d; o = q; } }

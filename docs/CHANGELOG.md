@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vn` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17vc`, ONE DECK, ONE HAND) · THE ENERGY BANK AS STORAGE (only with `?uniform`)
+- **The owner:** "Hold on, I think you got it backwards. So the energy bank is for storing your energy. That way you can draw more cards if there's no space in your hand."; by question box: "In your hand, takes a slot", "Drag card onto the bank, any time on your turn", "Both", "Keep: your Instinct level".
+- **Merged:** main's one deck, one hand and discard pile (its `vc`; this branch's own `vc` to `vm` are the uniform screen's steps, not main's builds).
+- **Built, only with the uniform battle screen:** an energy card of your hand dragged onto the bank on your tile is stored, out of the hand's seven; a stored one is given to a follower from the bank, or dragged back to the hand when it has a free slot; the bank holds your Instinct level. The robots store to make room for their draw, by the same rule. Your tile's chips: HAND n/7, DECK, DISC (tapped: your discard pile). `DECK-ECONOMY.md` §5b, `UI-STYLE.md`. Without `?uniform` the game is main's, as it was.
+- **Open:** a card's cost is not paid from the bank (the agent's reading).
+- **Not verified:** on an iPad; by a person playing.
+
 ### Build `2026-11-17vm` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · AN ENERGY SET IN THE HAND (behind `?uniform`)
 - **The owner:** "Yes, add an energy bracket".
 - **Built, behind `?uniform` only:** a card in the hand for each energy in the bank, under an ENERGY bracket at the hand's end, dragged onto a follower as the bank's gems are; the bank stays. A look only: no rule changed. `UI-STYLE.md`. The players' game is as it was.
