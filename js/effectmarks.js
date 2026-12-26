@@ -149,7 +149,7 @@ function fxMarksOf(u) {   // (asked by the labels many times a frame: worked out
     let L = []; try { L = fxMerge(fxEntries(u), u); } catch (e) { L = []; } if (u) _fxKept.set(u, { at: f, r: _cb.round, L }); return L;
 }
 function fxSig(u) { try { return fxMerge(fxEntries(u), u).map(m => m.k + m.w + m.n).join(","); } catch (e) { return ""; } }   // (the fan is made anew when it changes: js/cardfan.js cardFanSync)
-function fxOn() { return typeof glassOn === "function" && glassOn(); }
+function fxOn() { return typeof glassOn === "function" && glassOn() && !(typeof uniformOn === "function" && uniformOn()); }   // (THE UNIFORM BATTLE SCREEN, js/battleui.js, has its own blocks and its own log: nothing of this there)
 
 // ── ON A PLATE: a row at its foot, always there so the plate keeps its height; as many words as there is room for, the rest their symbols alone ──
 function _fxFit(L, room, gem, gap, char, count) {   // how many of L's words fit in `room` (all the gems first)
@@ -290,5 +290,6 @@ function fxLogRow(e, whole) {   // a line of the log as its pieces; null: its wo
     const d = document.createElement("div"); d.className = "cb-ll fxl " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.setAttribute("aria-label", e.text); const add = (tag, cls, h) => { const x = document.createElement(tag); x.className = cls; x.innerHTML = h; d.appendChild(x); return x; };
     for (const p of P) { if (p.u) d.appendChild(_fxFace(p.u)); else if (p.m) add("span", "fx-m" + (p.bad ? " bad" : "") + (p.opt ? " opt" : ""), fxGem(p.m, P[0].u, 19) + (p.w ? "<span>" + _fxHtml(p.w) + "</span>" : "")); else if (p.to) add("i", "fx-to", "\u2192"); else if (p.n) add("em", "fx-n", p.n);
         else if (p.s) add("span", "fx-m", symbolSVG(p.s[0], p.s[1], 19) + "<span>" + _fxHtml(p.t) + "</span>"); else add("span", "fx-t" + (p.h ? " head" : "") + (p.down ? " down" : "") + (p.opt ? " opt" : ""), _fxHtml(p.t)); }
+    if (whole && e.kind === "hit" && typeof _ulMult === "function") { const W = [["el", e.el], ["phys", e.phys]].filter(q => q[1]).map(q => _ulMult(q[0], q[1])[1]); if (W.length) add("small", "fx-src", _fxHtml(W.join(", "))); }   // (a part that met a weakness or a resistance: js/battleui.js _ulMult's words)
     if (whole && (e.fxs || e.fx)) add("small", "fx-src", (e.fxs ? _fxHtml(e.fxs) : "") + (e.fx ? (e.fxs ? " \u2014 " : "") + _fxHtml(e.fx) : "")); return d;
 }

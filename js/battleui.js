@@ -1,0 +1,485 @@
+// THE UNIFORM BATTLE SCREEN (docs/UI-STYLE.md "The uniform battle screen"; the owner, 2026-12-25: "I like to have all of these different elements of the display to be in fitted little blocks [...]
+// It needs to be the same size", then drafts A to C by interview and "Start building it"). Built in steps behind ?uniform until every step is approved; without it nothing here runs.
+// STEP 1: your tile and your followers' blocks, in the squad's shelf (js/cardfan.js _cfPlate hands each plate here).
+// STEP 2 (the owner of step 1, 2026-12-26: "Step one looks so good dude"): THE ENEMY'S SIDE, top right, the same blocks ("Mirror my side"): the robot's tile (its energy along its top edge, its
+//   forms still standing as bars beside its name, HAND and DECK, its Instinct's meter) and a block for each of its creatures, in place of its one large card (js/cardfan.js _cfRobPlate); and
+//   OVER AN ENEMY IN THE FIGHT "A small health bar only" (uniHeadBar, in place of the pins and their labels, js/cardbattle.js).
+//   A FOLLOWER'S BLOCK, 44 px tall, every one the same: its picture in a soft hexagon breaking out of the top left corner; its name; its die's face by name with a shorthand of symbols;
+//   a health bar; AN ENERGY METER on the bottom edge (five bars from none to its Ultimate's price; LOW ENERGY under its second attack's price, MEDIUM from there, HIGH at its Ultimate's,
+//   written faintly in the bar, no number: the owner's); what waits on it as a tab on the top edge. Its energy's gems, its class and its level are the pop-out's (step 5).
+//   YOUR TILE (the owner's pick of four drafts, "C", then rounded and cleared): the bank a clear strip along its whole top edge (js/cardfan.js #cbBank, docked there), your picture a large
+//   soft hexagon, YOU with your health as bars beside it, two fitted chips HAND and DECK, and INSTINCT a meter along the whole bottom edge, a cell a level, each a hotter colour.
+//   THE LEAN goes the other way (the owner's marked picture: "The other way"): the battle screen's glass leans +9 degrees, each lower block a step to the right (game.html body.uni).
+// STEP 3 (the owner, 2026-12-26: "go on to step 3"): BATTLE LOG ONE BLOCK (js/cardbattle.js _cbPeekDom: its name and its latest line; "One BATTLE LOG block"): a tap pops its last six lines out under
+//   it, FULL LOG at their foot (the whole log, as the old button opened; that button is gone); the turn's bar a block of the same module (game.html). THE CAMERA'S BUTTONS ARE GONE from the
+//   screen (the owner, 2026-12-26: "get rid of that those arrows on the screen"): a swipe turns and a pinch zooms as before, and on a computer the arrow keys do (js/view3d.js).
+//   A POP-OUT (uniPop): one open at a time, all one size, on a pin from its block; a tap on its block again, or anywhere else, puts it away. Step 5's are made the same way.
+const UNIFORM = { lean: 9, hot: ["#6fd3ff", "#5fe3c0", "#ffd84a", "#ffa53d", "#ff6a3d", "#ff3d5a"], meter: ["#7fa6d9", "#ffd84a", "#ff8a3d"], words: ["LOW", "MEDIUM", "HIGH"] };   // (hot, meter: the agent's colours, provisional)
+let _uniOn = null;
+function uniformOn() { if (_uniOn === null) _uniOn = typeof location !== "undefined" && /[?&]uniform(&|=|$)/.test(location.search || "") && typeof glassOn === "function" && glassOn(); return _uniOn; }
+// a flat-topped hexagon w by h with its six corners rounded r, as a polygon() in px (the owner: "Hexagons with soft corners")
+function uniSoftHex(w, h, r) {
+    const V = [[0.25 * w, 0], [0.75 * w, 0], [w, 0.5 * h], [0.75 * w, h], [0.25 * w, h], [0, 0.5 * h]], out = [];
+    V.forEach((v, i) => { const a = V[(i + 5) % 6], b = V[(i + 1) % 6], ua = Math.hypot(a[0] - v[0], a[1] - v[1]), ub = Math.hypot(b[0] - v[0], b[1] - v[1]), p = [v[0] + (a[0] - v[0]) * r / ua, v[1] + (a[1] - v[1]) * r / ua], q = [v[0] + (b[0] - v[0]) * r / ub, v[1] + (b[1] - v[1]) * r / ub];
+        for (let k = 0; k <= 5; k++) { const t = k / 5, m = 1 - t; out.push((m * m * p[0] + 2 * m * t * v[0] + t * t * q[0]).toFixed(1) + "px " + (m * m * p[1] + 2 * m * t * v[1] + t * t * q[1]).toFixed(1) + "px"); } });
+    return "polygon(" + out.join(",") + ")";
+}
+// THE SHORTHAND (the owner: "a simplified little symbol language that could shorthand the effects on the main screen"; the agent's draft, PROVISIONAL, to go through with the owner): a face's
+// effect as one or two symbols, each with a number or a word; the third entry marks a cost (drawn red). The symbols: atk its attack, def what it takes, move its MOVE, heal health, en energy,
+// push a push, hold holding still or holding an enemy, free cannot be done to it, card a card's price, el its element, star its class's payoff
+const UNI_SYM = { atk: '<path d="M2 10L9 3M6.5 2.5H9.5V5.5M2.5 7.5L4.5 9.5"/>', def: '<path d="M6 1.2L10.3 3V6.3C10.3 8.8 8.4 10.2 6 11C3.6 10.2 1.7 8.8 1.7 6.3V3Z"/>', move: '<path d="M1.8 3L5.2 6L1.8 9M6.3 3L9.7 6L6.3 9"/>', heal: '<path d="M6 2V10M2 6H10"/>', en: '<path d="M6 1.3L10.7 6L6 10.7L1.3 6Z"/>', push: '<path d="M1.5 6H8M5.6 3.6L8 6L5.6 8.4M10.4 2.5V9.5"/>', hold: '<path d="M6 1.8V9M2.4 9.6H9.6M3.5 4.2H8.5"/>', free: '<circle cx="6" cy="6" r="4.3"/><path d="M3 9L9 3"/>', card: '<path d="M3.2 1.6H8.8V10.4H3.2Z"/>', el: '<circle cx="6" cy="6" r="4.3"/><path d="M6 1.7A4.3 4.3 0 0 1 6 10.3Z" fill="currentColor"/>', star: '<path d="M6 1.2L7.4 4.5L10.9 4.8L8.2 7.1L9 10.6L6 8.7L3 10.6L3.8 7.1L1.1 4.8L4.6 4.5Z"/>' };
+const UNI_SHORT = { double: [["atk", "\u00d72"]], power: [["atk", "+"]], fumble: [["atk", "\u00d7\u00be", 1], ["heal", "\u221210%", 1]], coil: [["star", "CLASS"]], loosebrick: [["atk", "+40%"], ["def", "\u221225%", 1]], halfburied: [["def", "+20%"], ["move", "0", 1]], groundswell: [["move", ""], ["push", "1"]], newcourse: [["def", "+15%\u219145"]], standing: [["free", "STOPPED"]], carvedin: [["card", "\u22121"]], bitestep: [["atk", ""], ["move", "+1"]], kickleg: [["def", "1ST 0"], ["heal", "\u22128%", 1]], threeleg: [["move", "+1"], ["free", "SLOW"]], spinecage: [["def", "+25%"], ["atk", "BACK"]], clawcarapace: [["atk", ""], ["def", "BLOCK"]], regrow: [["heal", "+10%"]], jumpsgap: [["atk", "+1 30%"]], thinsout: [["def", "1ST 0"], ["atk", "\u221225%", 1]], landsahead: [["move", "ANY"]], banksfire: [["en", "+1 +1"]], visitor: [["atk", ""], ["el", "LAST"]], calm: [["hold", ""], ["en", "ULT \u22122"]], shutson: [["hold", "CATCH"]], roomdeeper: [["def", "MAX \u2155"], ["atk", "\u00d7\u00bd", 1]], draghouse: [["move", "1"], ["def", "BLOCK"]], shutlid: [["def", "+40%"], ["free", "STATUS"]], roomfortwo: [["def", "ALLY +40%"]], closedearly: [["card", "BLOCK 0"]], dentback: [["atk", "+\u00bc TAKEN"]], dentslide: [["def", "+25%"], ["push", "1"]], pours: [["move", "THROUGH"]], ripples: [["def", "\u2153 ON"]], ondisplay: [["atk", ""], ["el", "BEST"]], passeson: [["card", "\u22121 +ALLY"]], onetrack: [["atk", "+30% SAME"]], altitude: [["def", "NEAR 0"]], docks: [["move", "ALLY 5"]], reroute: [["def", "+10% /"], ["en", ""]], seenbefore: [["def", "\u00d7\u00bd AGAIN"]], nothingwasted: [["en", "BACK"]] };
+function uniShort(id) { return (UNI_SHORT[id] || []).map(t => '<span class="un-tok' + (t[2] ? " bad" : "") + '"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + UNI_SYM[t[0]] + "</svg>" + _cfEsc(t[1]) + "</span>").join(""); }
+// A FOLLOWER'S ENERGY, as the meter reads it: { n (it holds), sec, ult (its prices, its equip cards' cuts counted: js/cardfan.js _cfCubs), bars (of five), lv (0 LOW, 1 MEDIUM, 2 HIGH) }
+function uniEnergy(f, foe) {
+    const n = !f ? 0 : foe ? (typeof circuitEnergyOf === "function" ? circuitEnergyOf(f).length : 0) : typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0, K = typeof _cfCubs === "function" ? _cfCubs(f, n) : { sec: 0, ult: 0 }, ult = Math.max(1, K.ult || 0);
+    return { n, sec: K.sec, ult: K.ult, bars: Math.max(0, Math.min(5, Math.round(5 * n / ult))), lv: K.ult >= 1 && n >= K.ult ? 2 : (K.sec >= 1 ? n >= K.sec : n >= 1) ? 1 : 0 };
+}
+function uniMeterHTML(f, foe) { const E = uniEnergy(f, foe); let h = '<i class="un-em" data-lv="' + E.lv + '" style="--m:' + UNIFORM.meter[E.lv] + '">'; for (let i = 0; i < 5; i++) h += i < E.bars ? '<b class="on"></b>' : "<b></b>"; return h + "<span>" + UNIFORM.words[E.lv] + " ENERGY</span></i>"; }
+// a unit's picture for its block: whole, in the middle and as large as the others (js/diceroll.js _drPicture), drawn once and moved into each new plate
+const _uniPics = new Map();
+function _uniPic(f, tile) { const key = (f.id || f.name || "") + "|" + (f.evolved || "") + "|" + (f.element || "") + "|" + (tile || 0); let cv = _uniPics.get(key); if (!cv) { cv = typeof _drPicture === "function" ? _drPicture(f) : document.createElement("canvas"); cv.className = ""; _uniPics.set(key, cv); if (_uniPics.size > 24) _uniPics.delete(_uniPics.keys().next().value); } return cv; }
+// A PLATE OF THE SQUAD'S SHELF, made the uniform way (called by js/cardfan.js _cfPlate in its place): c the plate in the fan, ch the pop-up's chip it stands for, f its unit
+function uniPlate(c, ch, f) {
+    const you = ch.hasAttribute("data-you"), name = c.textContent, col = _cfChipCol(ch, f); c.textContent = ""; c.classList.add("un"); if (you) c.classList.add("un-you");
+    let h = '<i class="un-g"></i>';
+    if (you) {
+        let hp, mx; if (typeof cubeOptionsOn === "function" && cubeOptionsOn()) { mx = CUBE_POWER; hp = cubePower(); } else { mx = typeof PLAYER_HITS === "number" ? PLAYER_HITS : 3; hp = Math.max(0, Math.min(mx, typeof health === "number" ? health : mx)); }
+        h += '<i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm">' + _cfEsc(name) + '</b><i class="un-segs" title="' + hp + " / " + mx + '">'; for (let i = 0; i < mx; i++) h += i < hp ? '<b class="on"></b>' : "<b></b>";
+        h += '</i><i class="un-opt" aria-hidden="true"><b>\u22ef</b></i><i class="un-chipx" data-u="hand"><span><small>HAND</small><b></b></span></i><i class="un-chipx" data-u="deck"><span><small>DECK</small><b></b></span></i><i class="un-chipx" data-u="disc" role="button" aria-label="Your discard pile"><span><small>DISC</small><b></b></span></i><i class="un-inst"></i>';
+        c.innerHTML = h; const pic = c.querySelector(".un-pic"); if (pic) pic.appendChild(_cfThumb(f || {}, true, col, 0)); c._unKey = ""; return;
+    }
+    if (!f) { c.innerHTML = h + '<b class="un-nm">' + _cfEsc(name) + "</b>"; return; }
+    let tags = typeof cardBattleCharged === "function" ? cardBattleCharged(f) : [];   // (WHAT WAITS ON IT, as js/cardfan.js _cfPlate: its tile's order first, then the first two)
+    if (ch.hasAttribute("data-ord")) tags = [{ tag: ch.getAttribute("data-ord"), line: null, ord: true }].concat(tags);
+    uniBlock(c, f, name, false, tags, ch.getAttribute("data-n") === "2" ? 2 : 0);
+}
+// A BLOCK'S BODY, the same for one of yours and for an enemy creature: its glass, its stripe, its picture, its name, its die, its health, its energy's meter, what waits on it
+function uniBlock(c, f, name, foe, tags, tile) {
+    const hp = typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1)), k = Math.max(0, Math.min(1, hp / mx)), tone = foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";
+    let h = '<i class="un-g"></i><i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%"></u></i>' + uniMeterHTML(f, foe);
+    if (tags && tags.length) h += '<i class="un-tab' + (tags[0].line ? " charged" : "") + (tags[0].ord ? " ord" : "") + '">' + _cfEsc(tags.slice(0, tags[0].ord ? 1 : 2).map(t => t.tag).join(" \u00b7 ")) + "</i>";
+    c.innerHTML = h;
+    const pic = c.querySelector(".un-pic"); if (pic) pic.appendChild(_uniPic(f, tile || 0));
+    if (foe) { c.classList.add("un-tap"); c.addEventListener("click", ev => { if (ev.target && ev.target.closest && ev.target.closest(".dice-chip")) return; ev.preventDefault(); ev.stopPropagation(); uniUnitPop(f, true); }); }   // (an enemy creature's card: a tap anywhere on its block)
+    else c.addEventListener("click", ev => { if (ev.target && ev.target.closest && ev.target.closest(".dice-chip, .cf-reset")) return; const was = _uniPicked; setTimeout(() => { if (was === f) uniPortfolioTap(f); }, 0); });   // (one of yours: its tile's tap picks it, the game's, and its card opens with the pick, _uniPortfolio; picked already, the tap opens or shuts its card)
+    const d = c.querySelector(".un-die"); if (d) {   // its die: the button the plate had (a tap inspects it, js/dicecore.js), its live face by name, the shorthand
+        const chip = typeof diceChipButton === "function" ? diceChipButton(f, "cf-dice") : null; if (chip) { chip.classList.add("un-dice"); d.appendChild(chip); }
+        const live = typeof diceLiveFaces === "function" ? diceLiveFaces(f)[0] : null;
+        if (live) { const fam = typeof diceCoreOf === "function" ? diceCoreOf(f).family : "", lab = String(typeof diceFaceLabel === "function" ? diceFaceLabel(live.face) : live.face).replace(" \u00b7 CLASS PAYOFF", "");
+            d.insertAdjacentHTML("beforeend", '<span class="un-fn" style="--c:' + (typeof diceFaceColor === "function" ? diceFaceColor(live.face, fam) : "#ffd97a") + '">' + _cfEsc(lab) + '</span><span class="un-sh">' + uniShort(live.face) + "</span>"); }
+    }
+}
+// INSTINCT'S METER, yours or the robot's: a cell a level (INSTINCT.top), the next part-filled by its ticks, each cell a hotter colour; the word spelled across it
+function uniInst(M, level, ticks, on) {
+    const top = INSTINCT.top, lv = on ? Math.max(1, Math.min(top, level)) : 0, part = on && lv < top ? Math.max(0, Math.min(1, Math.floor(ticks) / INSTINCT.perLevel)) : 0, hot = i => "linear-gradient(90deg," + UNIFORM.hot[Math.max(0, i - 1)] + "," + UNIFORM.hot[Math.min(UNIFORM.hot.length - 1, i)] + ")";
+    let h = ""; for (let i = 0; i < top; i++) h += "<b>" + (i < lv ? '<u style="right:0;background:' + hot(i) + '"></u>' : i === lv && part > 0 ? '<u class="part" style="width:' + Math.round(part * 100) + "%;background:" + hot(i) + '"></u>' : "") + "</b>";
+    M.innerHTML = h + "<span>INSTINCT</span>"; M.setAttribute("data-lv", String(lv)); M.title = on ? "Instinct " + lv + (lv < top ? ", " + Math.floor(ticks) + " of " + INSTINCT.perLevel + " to the next" : ", the top") : "";
+}
+// THE ENEMY'S SIDE (step 2): made again only when what it shows changes (the robot's counts, each creature's health, energy, die and what waits on it)
+let _uniFoes = null;   // { el, key }
+function _uniFoeList() { return typeof _cb !== "undefined" && _cb && _cb.foes && typeof _cbFoeOk === "function" ? _cb.foes.filter(a => _cbFoeOk(a) && !a.showcase && !a.showcaseDummy) : []; }
+function uniFoes() {
+    const I = typeof _cfRobInfo === "function" ? _cfRobInfo() : null, fan = _cf.el;
+    if (!I) { if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected) _uniFoes.el.remove(); _uniFoes = null; return; }
+    const L = _uniFoeList(), en = a => typeof circuitEnergyOf === "function" ? circuitEnergyOf(a) : [], live = a => { const f = typeof diceLiveFaces === "function" ? diceLiveFaces(a)[0] : null; return f ? f.face : ""; }, wait = a => { try { return typeof cardBattleCharged === "function" ? cardBattleCharged(a) : []; } catch (e) { return []; } };
+    const RS = typeof cardBattleStoreOn === "function" && cardBattleStoreOn() ? { en: _cbStoreOf(_cb.rob), cap: _cbStoreCap(_cb.rob) } : null;   // (THE ENERGY BANK AS STORAGE: the robot's strip is its bank, as yours)
+    const key = _cfRobKey() + "|" + _cb.rob.en.hand.join("") + "|" + (RS ? RS.en.join("") + "/" + RS.cap : "") + "|" + L.map(a => [_cbLogName(a), Math.round(a.health || 0), Math.round(a.maxHealth || 0), en(a).length, live(a), wait(a).map(t => t.tag).join("+")].join(":")).join("|") + "|" + (typeof innerWidth === "number" ? innerWidth : 0);
+    if (_uniFoes && _uniFoes.el.isConnected && _uniFoes.key === key) return;
+    if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected) _uniFoes.el.remove();
+    const col = document.createElement("div"); col.className = "un-col"; _uniFoes = { el: col, key };
+    // the robot's tile: as yours
+    const r = document.createElement("div"); r.className = "un un-rob"; r.style.setProperty("--k", I.col); const total = Math.max(I.forms, (_cb.foes || []).filter(a => !a.showcaseDummy).length), cap = RS ? Math.min(6, RS.cap) : Math.min(5, Math.max(I.cap || 0, _cb.rob.en.hand.length));
+    let h = '<i class="un-g"></i><i class="un-rbank">'; for (let i = 0; i < cap; i++) { const e = (RS ? RS.en : _cb.rob.en.hand)[i]; h += e ? '<i class="on" style="--e:' + _cfBankCol(e) + '">' + _cfBankIcon(e, 13) + "</i>" : "<i></i>"; }
+    h += '<b class="un-cap"><b>' + (RS ? RS.en.length + "/" + RS.cap : I.left === null || I.left === undefined ? "\u221e" : I.left) + "</b><small>" + (RS ? "BANK" : "LEFT") + '</small></b></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm">' + _cfEsc(I.name) + '</b><i class="un-segs foe" title="' + I.forms + ' forms standing">';
+    for (let i = 0; i < total; i++) h += i < I.forms ? '<b class="on"></b>' : "<b></b>";
+    h += '</i><i class="un-chipx" data-u="hand"><span><small>HAND</small><b>' + I.hand + '</b></span></i><i class="un-chipx" data-u="deck"><span><small>DECK</small><b>' + I.deck + '</b></span></i><i class="un-inst"></i>' + (I.dull ? '<i class="un-tab">DISCARDS ' + _cfEsc(I.dull) + "</i>" : "");
+    r.innerHTML = h; uniInst(r.querySelector(".un-inst"), I.level, I.ticks, true);
+    { const src = typeof _dlgRobotPic === "function" ? _dlgRobotPic(I.col, I.id) : null, pic = r.querySelector(".un-pic"); if (src && pic) { if (src.getContext) { const cv = document.createElement("canvas"); cv.width = src.width; cv.height = src.height; try { cv.getContext("2d").drawImage(src, 0, 0); } catch (e) {} pic.appendChild(cv); } else { const im = document.createElement("img"); im.alt = ""; im.src = src.src || String(src); pic.appendChild(im); } } }
+    col.appendChild(r);
+    for (const a of L) { const b = document.createElement("div"); b.className = "un un-foe"; b.style.setProperty("--k", a.element && a.element !== "none" && typeof energyColor === "function" ? energyColor(a.element) : "#ff8d7f"); uniBlock(b, a, _cbLogName(a), true, wait(a), 0); col.appendChild(b); }
+    fan.appendChild(col);
+    const t = Math.tan(UNIFORM.lean * Math.PI / 180), H = col.offsetHeight || 0; for (const c of col.children) c.style.setProperty("--lean", (H ? (c.offsetTop + c.offsetHeight / 2 - H) * t : 0).toFixed(1) + "px");   // (each lower block a step to the right, the last flush with the column's right)
+}
+// OVER AN ENEMY IN THE FIGHT: a small health bar only (the owner), leaning as the blocks do; the piece just lost pale for a moment (js/cardbattle.js _cbShown, asked once a frame)
+function uniHeadBar(V, a) {
+    const top = typeof V.top === "function" ? V.top(a) : 22, q = V.screenNow(a.x, a.y, cardBattleLift(a.x, a.y) + top); if (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1])) return;
+    const k = typeof innerWidth === "number" && innerWidth ? canvas.width / innerWidth : 1, w = 46 * k, hh = 6 * k, s = hh * Math.tan(UNIFORM.lean * Math.PI / 180), x0 = q[0] - w / 2, y0 = q[1] - 14 * k, mx = a.maxHealth || 1, sh = typeof _cbShown === "function" ? _cbShown(a) : { v: a.health, chip: a.health }, f = Math.max(0, Math.min(1, sh.v / mx)), c = Math.max(f, Math.min(1, sh.chip / mx));
+    const bar = (x, ww) => { ctx.beginPath(); ctx.moveTo(x - s / 2, y0); ctx.lineTo(x + ww - s / 2, y0); ctx.lineTo(x + ww + s / 2, y0 + hh); ctx.lineTo(x + s / 2, y0 + hh); ctx.closePath(); };
+    ctx.save(); ctx.globalAlpha = 1; ctx.lineJoin = "round"; bar(x0, w); ctx.fillStyle = "rgba(4,9,22,0.72)"; ctx.fill(); if (c > f) { bar(x0, w * c); ctx.fillStyle = "#ffe6dc"; ctx.fill(); } if (f > 0) { bar(x0, w * f); ctx.fillStyle = "#ff5a48"; ctx.fill(); }
+    bar(x0, w); ctx.lineWidth = 1.5 * k; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.stroke(); ctx.restore();
+}
+const UNI_LOG = { pop: 4 };   // (the pop-out's entries: the agent's; about two turns show, the rest by a scroll)
+// A POP-OUT: one at a time. { kind, el, key, fill }
+let _uniPop = null;
+function uniPopOpen() { return _uniPop ? _uniPop.kind : ""; }   // (the tests read it)
+function uniPopClose() { const was = _uniPop; if (_uniPop && _uniPop.el && _uniPop.el.isConnected) _uniPop.el.remove(); _uniPop = null; if (was && /^unit:m/.test(was.kind)) _uniHandLay(); if (typeof document !== "undefined" && document.querySelectorAll) for (const e of document.querySelectorAll("#cbFan .un-sel")) e.classList.remove("un-sel"); if (typeof document !== "undefined" && document.removeEventListener) document.removeEventListener("pointerdown", _uniPopAway, true); }
+function _uniPopAway(ev) { const t = ev && ev.target; if (_uniPop && /^unit:m/.test(_uniPop.kind)) return;   // (one of yours' portfolio stays while you play its cards: its pick puts it away)
+    if (_uniPop && t && t.closest && (t.closest(".un-pop") || (_uniPop.from && _uniPop.from.contains(t)) || t.closest(".un-tap"))) return; uniPopClose(); }   // (a press anywhere else: away; on its block: the block's own tap decides)
+function uniPop(kind, from, fill) {
+    const E = typeof _cbEls !== "undefined" ? _cbEls : null; if (!E || !E.scr) return null; const again = _uniPop && _uniPop.kind === kind; uniPopClose(); if (again) return null;
+    const el = document.createElement("div"); el.className = "un-pop un-pop-" + kind; el.innerHTML = '<i class="un-pin" aria-hidden="true"></i><div class="un-popin"></div>'; E.scr.appendChild(el);
+    _uniPop = { kind, el, from, key: null, fill }; fill(el.querySelector(".un-popin"), true); document.addEventListener("pointerdown", _uniPopAway, true); return el;
+}
+// THE LOG, EASIER TO READ (the owner, 2026-12-26: "we need to really update the battle log though. I need to make that a lot easier to read"; of three drafts "C and a", of their two blends
+// "1", ROW ON TOP; docs/UI-STYLE.md): what the log holds (js/cardbattle.js _cb.log, a line a thing in capitals) is told as ENTRIES in plain upper and lower case: a round a ruled heading; A ROW A
+// TURN (its unit's picture, its name in its side's colour, what it did and to whom, the result at the right: damage dealt gold, damage taken red, MISS and BLOCKED grey), and under it a line a
+// thing with a symbol: a part of the hit RESISTED or WEAK ("Doesn't the Hydra stone resist [...] I don't see anything about that"), its chance, a status put on, the card's words; the game's own
+// notes (the order by speed, the dice, a discard, Instinct) small and centred. The joining and the words are the agent's, PROVISIONAL. The log itself is not changed: only how it is shown.
+function _ulTitle(t) { return String(t).toLowerCase().replace(/(^|[\s\-(\u00b7+\u2192,])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\bLv\b/g, "LV"); }
+function _ulUnits() { const M = new Map(); if (typeof _cb === "undefined") return M; for (const u of (typeof _cbSquad === "function" ? _cbSquad() : [])) if (u) M.set(_cbLogName(u), { u, mine: true }); for (const u of _cb.foes || []) if (u && !M.has(_cbLogName(u))) M.set(_cbLogName(u), { u, mine: false }); if (typeof player !== "undefined") M.set("YOU", { u: player, mine: true }); return M; }
+function _ulText(t, M) { let s = String(t).toLowerCase(); s = s.charAt(0).toUpperCase() + s.slice(1); if (M) for (const n of M.keys()) { const low = n.toLowerCase(); if (low.length > 2 && s.toLowerCase().indexOf(low) >= 0) s = s.replace(new RegExp("\\b" + low.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi"), _ulTitle(n)); } return s; }   // (a sentence, its units' names kept as names)
+function uniLogLine(e) { return _ulTitle(e && e.text ? e.text : ""); }
+// THE BLOCK'S ONE LINE: the last action, never one of the game's notes (the owner, 2026-12-26, by question box: "Keep notes out of the BATTLE LOG line"): { mine (null: none yet), text }
+function uniLogHead(L) {
+    const items = uniLogItems((L || []).slice(-30));
+    for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.t !== "row") continue; const one = it.hits.length === 1 ? it.hits[0] : null, res = one ? (one.miss ? "MISS" : one.blocked ? "BLOCKED" : one.dmg ? "\u2212" + one.dmg : "") : it.hits.length ? it.hits.length + " hit" : "";
+        return { mine: it.mine, text: it.name + (it.act ? " \u00b7 " + it.act : "") + (one ? " on " + one.name : "") + (res ? " \u00b7 " + res : "") }; }
+    return { mine: null, text: "" };
+}
+function _ulMult(kind, o, many, who) { const n = _ulTitle(o.name) + (kind === "el" ? " part" : ""), to = many && who ? " (" + who + ")" : "", x = +(+o.m).toFixed(2);   // (its multiplier as the game worked it out: the element chart, and its form's own row where it is weak or resistant to elemental damage, js/damage.js)
+    return o.m > 1 ? ["weak", "WEAK! " + n + " \u00b7 \u00d7" + x + to] : o.m <= 0 ? ["res", n + ": no effect" + to] : ["res", n + " resisted \u00b7 \u00d7" + x + to]; }
+// the log's lines as entries: { t: "round", n } | { t: "sys", txt, sub } | { t: "dice", list: [[name, face, mine]] } | { t: "row", u, name, mine, act, hits: [{ name, dmg, bad, miss, blocked, pct, down, el, phys }], notes: [[kind, text]] }
+function uniLogItems(L) {
+    const M = _ulUnits(), out = []; let cur = null; const row = (who, act) => { const k = M.get(who) || null; cur = { t: "row", u: k ? k.u : null, name: _ulTitle(who), raw: who, mine: k ? k.mine : false, act: act || "", hits: [], notes: [] }; out.push(cur); return cur; };
+    for (const e of L || []) {
+        if (!e) continue; const text = String(e.text || "");
+        if (e.kind === "round") { const m = /^ROUND (\d+)$/.exec(text); if (m) { out.push({ t: "round", n: +m[1] }); cur = null; } else { const p = text.split(" \u00b7 "); out.push({ t: "sys", txt: _ulText(p[0]), sub: p.slice(1).map(x => _ulTitle(x)).join(" \u00b7 ") }); } continue; }
+        if (e.kind === "hit") { const sn = e.src ? _cbLogName(e.src) : "BLAST", tn = _cbLogName(e.tgt); if (!cur || cur.raw !== sn) { row(sn, e.src ? "Attack" : ""); if (!e.src) cur.name = "Blast"; }
+            cur.hits.push({ name: _ulTitle(tn), dmg: Math.max(1, Math.round(e.dmg || 0)), bad: !!e.bad, down: / \u00b7 DOWN$/.test(text), el: e.el || null, phys: e.phys || null }); continue; }
+        const p = text.split(" \u00b7 "), ar = p[0].split(" \u2192 ");
+        if (ar.length === 2) { const rest = p.slice(1), miss = rest.length && /^MISSES/.test(rest[0]), pm = /\((\d+%)\)/.exec(rest.join(" ")), ex = /\((IT [A-Z]+)/.exec(rest.join(" "));
+            if (!cur || cur.raw !== ar[0]) row(ar[0], miss ? "Attack" : _ulText(rest[0] ? rest[0].replace(/\s*\([^)]*\)/, "") : "", M));
+            cur.hits.push({ name: _ulTitle(ar[1]), miss: !!miss, pass: !miss, pct: pm ? pm[1] : "", why: ex ? _ulText(ex[1]) : "" }); for (const x of rest.slice(1)) cur.notes.push(["note", _ulText(x, M)]); continue; }
+        if (e.kind === "stfoe" || e.kind === "stmine") { const who = _ulTitle(p[0]), st = _ulTitle(p[1] || ""); if (cur && cur.hits.some(h => h.name === who)) cur.notes.push(["st", (cur.hits.length > 1 ? who + ": " : "") + st]); else out.push({ t: "sys", txt: who, sub: st.toLowerCase() }); continue; }
+        if (p[1] && /^DICE /.test(p[1])) { const last = out[out.length - 1], it = [_ulTitle(p[0]), _ulTitle(p[1].replace(/^DICE (BONUS )?/, "").replace(/\s*\(\+1 energy\)/i, "")), M.has(p[0]) ? M.get(p[0]).mine : false]; if (last && last.t === "dice") last.list.push(it); else out.push({ t: "dice", list: [it] }); continue; }
+        if (p[1] && /^BLOCKED BY /.test(p[1])) { row(p[0], "Attack blocked"); cur.hits.push({ name: _ulTitle(p[1].replace(/^BLOCKED BY /, "")), blocked: true }); for (const x of p.slice(2)) cur.notes.push(["note", _ulText(x, M)]); continue; }
+        if (M.has(p[0])) { row(p[0], _ulTitle(p[1] || "")); for (const x of p.slice(2)) cur.notes.push(["note", _ulText(x, M)]); if (e.fx) cur.notes.push(["card", String(e.fx)]); continue; }
+        out.push({ t: "sys", txt: _ulTitle(p[0]), sub: p.slice(1).map((x, i) => i ? _ulText(x, M).replace(/^./, c => c.toLowerCase()) : /^[+\u2212\d]/.test(x) ? _ulText(x, M).replace(/^./, c => c.toLowerCase()) : _ulTitle(x)).join(" \u00b7 ") });   // (what it did as a name, the rest as words)
+    }
+    return out;
+}
+// a unit's small picture for a row: whole and in the middle (js/diceroll.js _drFit), drawn once a unit and copied into each row
+const _ulPics = new Map();
+function _ulPic(u) {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 48; cv.className = "ul-pic"; if (!u) return cv;
+    const you = typeof player !== "undefined" && u === player, key = you ? "you" : (u.id || u.name || "") + "|" + (u.evolved || "") + "|" + (u.element || ""), now = Date.now(); let S = _ulPics.get(key);
+    if (!S || (!S.ok && now - S.t > 400)) { const c = document.createElement("canvas"); c.width = c.height = 96; let ok = false;
+        try { if (you) { ok = !!(typeof _cfYouModel === "function" && _cfYouModel(c)); if (!ok && typeof _cbYouThumb === "function") { _cbYouThumb(c, "#8aa0c8"); ok = true; } }
+            else if (typeof _ccThumb === "function" && typeof _drFit === "function") { const src = document.createElement("canvas"); src.width = src.height = 288; src._ccWhole = true; _ccThumb(src, u); _drFit(src, c); const d = c.getContext("2d").getImageData(0, 0, 96, 96).data; for (let i = 3; i < d.length && !ok; i += 164) ok = d[i] > 40; } } catch (e) {}
+        S = { cv: c, ok, t: now }; _ulPics.set(key, S); if (_ulPics.size > 24) _ulPics.delete(_ulPics.keys().next().value); }
+    try { cv.getContext("2d").drawImage(S.cv, 0, 0, 48, 48); } catch (e) {} return cv;
+}
+const UL_SYM = { note: "card", card: "card", st: "heal", pct: "free", res: "def", weak: "atk", down: "push", hit: "atk" };
+function uniLogRender(box, L, last) {
+    let items = uniLogItems(L); if (last && items.length > last) items = items.slice(-last);
+    const el = (cls, html) => { const d = document.createElement("div"); d.className = cls; if (html !== undefined) d.innerHTML = html; return d; }, ic = k => '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + UNI_SYM[UL_SYM[k] || "card"] + "</svg>";
+    const chip = h => h.miss ? '<span class="ul-chip miss">MISS</span>' : h.blocked ? '<span class="ul-chip miss">BLOCKED</span>' : h.dmg ? '<span class="ul-chip ' + (h.bad ? "hurt" : "dmg") + '">\u2212' + h.dmg + "</span>" : "";
+    for (const it of items) {
+        if (it.t === "round") { box.appendChild(el("ul-rd", "ROUND " + it.n)); continue; }
+        if (it.t === "sys") { box.appendChild(el("ul-sy", "<b>" + _cfEsc(it.txt) + "</b>" + (it.sub ? " \u00b7 " + _cfEsc(it.sub) : ""))); continue; }
+        if (it.t === "dice") { box.appendChild(el("ul-sy ul-dice", "<b>Dice</b> \u00b7 " + it.list.map(d => '<span class="' + (d[2] ? "me" : "fo") + '">' + _cfEsc(d[0]) + "</span> " + _cfEsc(d[1])).join(" \u00b7 "))); continue; }
+        const r = el("ul-row " + (it.mine ? "me" : "fo")), one = it.hits.length === 1 ? it.hits[0] : null, top = el("ul-top"); top.appendChild(_ulPic(it.u));
+        top.appendChild(el("ul-w", '<div class="ul-nm">' + _cfEsc(it.name) + '</div><div class="ul-ac">' + _cfEsc(it.act) + (one ? (it.act ? " <i>on</i> " : "") + _cfEsc(one.name) : "") + "</div>")); if (one) top.insertAdjacentHTML("beforeend", chip(one)); r.appendChild(top);
+        const li = (k, t, extra) => r.appendChild(el("ul-li " + k, ic(k) + "<span>" + _cfEsc(t) + "</span>" + (extra || "")));
+        if (!one) for (const h of it.hits) li("hit", h.name, chip(h));
+        for (const h of it.hits) { if (h.el) { const m = _ulMult("el", h.el, !one, h.name); li(m[0], m[1]); } if (h.phys) { const m = _ulMult("phys", h.phys, !one, h.name); li(m[0], m[1]); } if (h.miss && (h.pct || h.why)) li("pct", (h.pct ? h.pct + " to hit" : h.why) + (!one ? " (" + h.name + ")" : "")); if (h.down) li("down", h.name + " is down"); }
+        for (const n of it.notes) li(n[0], n[1]);
+        box.appendChild(r);
+    }
+    if (!items.length) box.appendChild(el("ul-sy", "Nothing has happened yet."));
+}
+// THE LOG'S POP-OUT: its last entries in the same telling, scrolled to the latest; FULL LOG at their foot
+function _uniLogFill(box) {
+    const L = typeof _cb !== "undefined" && _cb.log ? _cb.log : [], lastE = L[L.length - 1], key = L.length + "|" + (lastE ? lastE.text + "|" + (lastE.el ? lastE.el.m : "") + (lastE.phys ? lastE.phys.m : "") : ""); if (_uniPop && _uniPop.key === key) return; if (_uniPop) _uniPop.key = key;
+    box.textContent = ""; const W = document.createElement("div"); W.className = "un-poplines"; uniLogRender(W, L.slice(-40), UNI_LOG.pop);
+    const b = document.createElement("button"); b.type = "button"; b.className = "un-popbtn"; b.textContent = "FULL LOG"; b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); uniPopClose(); if (typeof cardBattleLogShow === "function") cardBattleLogShow("full"); });
+    box.appendChild(W); box.appendChild(b); W.scrollTop = 1e9;
+}
+// BATTLE LOG'S BLOCK IS THE HEADLINER OF ITS WINDOW (the owner, 2026-12-26, of the whole log as a panel of its own: "it kind of looks out of place with just different, like, layout. Make the
+// battle log like a headliner of that whole card window"): the block stays on top, and the log hangs from under it as one piece, its small window or the whole log; a tap on the block opens the
+// small one, FULL LOG lengthens it, and a tap on the block again closes whichever is open
+function uniLogToggle(ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); } if (!uniformOn()) return; const E = typeof _cbEls !== "undefined" ? _cbEls : null;
+    if (typeof cardBattleLogFull === "function" && cardBattleLogFull()) { uniPopClose(); cardBattleLogShow("close"); return; }
+    uniPop("log", E && E.peek, _uniLogFill);
+}
+// STEP 5 (the owner, 2026-12-26: "Step 5"): A FOLLOWER'S AND AN ENEMY CREATURE'S POP-OUT. What its block leaves out is here: its class and level, its health in numbers, ITS ENERGY'S GEMS (the
+// interview: "In the pop-out"; an enemy's "Its exact gems too") with its second attack's and its Ultimate's prices, its die's face with its full words, INFO and ITS DIE. It opens by a tap on
+// ITS PICTURE for one of yours (by question box: "Tap its picture"; the rest of its block picks it for orders as before) and by a tap anywhere on an enemy creature's block. One of yours' gems are
+// held and slid along their row in your planning to change which pays first, as on the old plate (js/cardbattle.js cardBattleEnergyMove: the first in the row pays first; a number under each);
+// one put on this round is ringed in gold (RESET gives it back). The pop-out stands beside its block and level with it on a straight pin; the hand moves aside for one of yours' (the owner: "push your cards to the side so that it has room").
+// ITS PORTFOLIO CARD (the owner's interview, 2026-12-26, docs/UI-STYLE.md "A follower's window as its portfolio card": "I just don't like the look of that window anymore"; it needs "The creature
+// itself", "Fitted blocks", "Its attacks"; its shape "Like a card"; the biggest thing on it "Its dice effect"; its buttons "Small emblems"): an upright card, its picture on top with its name on a
+// banner and two emblems in the corner (INFO, ITS DIE), its die's face the largest block, then fitted blocks: its health, its energy's gems, and its three attacks with their prices, lit when it
+// can pay. IT OPENS WHEN THE FOLLOWER IS PICKED, by a tap anywhere on its tile or on it in the fight ("Tap anywhere on its tile", "Same as tapping its tile"), and stays while you play its cards;
+// its tile again, or picking another, puts it away. An enemy creature's opens by a tap on its block, as before.
+// THE CARD LEANS AS THE ROSTER BESIDE IT, AND ITS INSIDE IS MODULAR CHIPS WITH ICONS (the owner, 2026-12-26, of the upright card of fitted blocks: "No, I don't like that too much either. I think
+// it should be slanted to match the direction of the slant on the roster to the left of it, or vice versa on the opposing side. And I don't like the look of the inside of it too much. It needs
+// icons, it needs less uniformity and more like modular chip design."): the pane leans with the game's glass; its rows follow the lean; each thing is a chip of its own shape with an icon: its
+// picture a hexagon out of the corner, its class, level and element as small chips, its die a large chip with its shorthand as chips, its health a meter, its energy cells, its attacks three
+// chips with an icon each and their price in diamonds, lit as it can pay. The chips' shapes and icons are the agent's, PROVISIONAL.
+const UNI_UNIT = { w: 236, h: 398, gap: 30 };   // (h: 372 till the owner's "Make that box taller so the text can be bigger", 2026-12-26: the panel under the tabs has the 26 points)
+function _uniUnitEl(u, foe) {   // its block on the page now (the shelf is made anew as the battle goes)
+    if (typeof _cf === "undefined" || !_cf || !_cf.el) return null;
+    if (foe) { const L = _uniFoeList(), i = L.indexOf(u), col = _uniFoes && _uniFoes.el && _uniFoes.el.isConnected ? _uniFoes.el : null; return col && i >= 0 ? col.querySelectorAll(".un-foe")[i] || null : null; }
+    const i = typeof _cb !== "undefined" && _cb.squad ? _cb.squad.indexOf(u) : -1; return i >= 0 ? _cf.el.querySelector('.cf-chip.un[data-i="' + i + '"]') : null;
+}
+function uniUnitPop(u, foe) {
+    if (!uniformOn() || !u) return null; const kind = "unit:" + (foe ? "f" : "m") + (foe ? _uniFoeList().indexOf(u) : (_cb.squad || []).indexOf(u)), from = _uniUnitEl(u, foe);
+    const el = uniPop(kind, from, (box, first) => _uniUnitFill(box, first, u, foe)); if (el) { el.classList.add("un-pop-unit"); if (foe) el.classList.add("foe"); el.style.setProperty("--k", foe ? "#ff9c8f" : "#7ff0dc"); _uniUnitPlace(el, u, foe); _uniHandLay(); } return el;
+}
+// its place: right beside its block, level with it, on a straight pin (the owner, 2026-12-26, of the pop-out held up over the hand on a pin that turned: "they're not popping out like that. I don't
+// like that [...] just like push your cards to the side so that it has room. I don't like how it's like all the way up above it"): one of yours' at its block's right, the hand moved aside for it
+// (uniHandBounds); an enemy creature's at its block's left
+function _uniUnitPlace(el, u, foe) {
+    const blk = _uniUnitEl(u, foe); if (!blk || typeof blk.getBoundingClientRect !== "function") return; const r = blk.getBoundingClientRect(), H = innerHeight, U = UNI_UNIT;
+    if (!foe) {   // ONE OF YOURS: THE ROSTER GOES AND ITS CARD STANDS IN ITS PLACE (the owner, 2026-12-26: "I wanted to hide the roster whenever you open up the card. So actually keep the HP there"): at the
+        // bottom left where your followers' blocks were, no pin; your tile and the bank are lifted to stand over it (_uniPortLift). A gem or a card let go on it is let go on that follower (data-i)
+        const sq = _cf.el.querySelector(".cf-squad"), sr = sq ? sq.getBoundingClientRect() : r; el.style.left = Math.round(sr.left - 12 + Math.round(U.h / 2 * Math.tan(UNIFORM.lean * Math.PI / 180))) + "px"; el.style.top = Math.round(H - 18 - U.h) + "px";
+        el.setAttribute("data-i", String((_cb.squad || []).indexOf(u))); const sv0 = el.querySelector(".un-pinsvg"); if (sv0) sv0.remove(); el._unAt = "port"; return; }
+    const mid = r.top + r.height / 2, x = r.left - U.gap - U.w, y = Math.max(10, Math.min(H - 10 - U.h, mid - U.h / 2));
+    el.style.left = Math.round(x) + "px"; el.style.top = Math.round(y) + "px";
+    const lean = (mid - y - U.h / 2) * Math.tan(UNIFORM.lean * Math.PI / 180), a = [r.left - 2 - x, mid - y], b = [U.w + lean, mid - y], dia = q => '<rect x="' + (q[0] - 4.5) + '" y="' + (q[1] - 4.5) + '" width="9" height="9" transform="rotate(45 ' + q[0] + " " + q[1] + ')"/>';   // (an enemy creature's: at its block's left, level with it, its pin to the pane's leaning edge)
+    let sv = el.querySelector(".un-pinsvg"); if (!sv) { sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "un-pinsvg"); sv.setAttribute("aria-hidden", "true"); el.appendChild(sv); }
+    sv.innerHTML = '<path d="M' + a[0] + " " + a[1] + " L" + b[0] + " " + b[1] + '"/>' + dia(a) + dia(b); el._unAt = Math.round(r.left) + "," + Math.round(r.top);
+}
+// while one of yours' card is open: your followers' blocks are away (game.html body.uni-port) and your tile, with the bank on it, is lifted to stand just over the card; back when it is put away
+function _uniPortOn() { return !!_uniPop && /^unit:m/.test(_uniPop.kind) && !!_uniPop.el && !!_uniPop.el.isConnected; }
+function _uniPortLift() {
+    if (typeof document === "undefined" || !document.body || typeof _cf === "undefined" || !_cf || !_cf.el) return; const B = document.body, on = _uniPortOn(), sq = _cf.el.querySelector(".cf-squad");
+    const key = on ? "1|" + (sq ? sq.children.length : 0) + "|" + innerHeight : "0"; if (B._uniPortKey === key) return; B._uniPortKey = key; B.classList.toggle("uni-port", on);
+    { const cur = parseFloat(B.style.getPropertyValue("--un-lift")) || 0, you = sq ? sq.querySelector(".cf-chip.un-you") : null, yb = you ? you.getBoundingClientRect().bottom + cur : 0, want = innerHeight - 18 - UNI_UNIT.h - 30;   // (clear of the card's tab of emblems; on the body: the roster's element is made anew with the fan)
+      if (on && you && yb > want) B.style.setProperty("--un-lift", Math.round(yb - want) + "px"); else B.style.removeProperty("--un-lift"); }
+    if (typeof _cfBankDock === "function") _cfBankDock(); _uniHandLay();
+}
+function uniPortHolds(ev) { if (!_uniPortOn() || !ev) return false; const r = _uniPop.el.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right + 24 && ev.clientY >= r.top && ev.clientY <= r.bottom; }   // (a card dragged over it: let go on its follower, not in the fight, js/cardfan.js cardFanHolds)
+// STEP 6, THE HAND (the owner, 2026-12-26: "The hands are going to get pretty big now, up to 7 cards, maybe 8. So make sure you're smashing the cards in. And the little surrender and pass turn
+// thing, that might need to move up, because I'm going to want to have the entirety of the hand stretch from the left side roster window all the way to the right side of the screen"; the
+// interview: "Slight fan"): js/cardfan.js _cfLayout asks here for the hand's room: from your column (and RESET beside it) to the screen's right edge, every card one size, side by side with a
+// small gap while there is room and pressed together evenly when the hand is long, the outermost card turned a few degrees and a little lower. AND THE HAND MOVES ASIDE for one of yours' pop-out
+// ("push your cards to the side so that it has room"): while it is open the hand's room starts at the pop-out's right edge, so the cards press closer and clear it; back when it is put away.
+const UNI_HAND = { left: 344, right: 16, gap: 8, tilt: 3.5, drop: 8 };   // (left: js/cardfan.js CARD_FAN.left, your column and RESET; tilt, drop: the agent's)
+function uniHandBounds() {
+    const P = _uniPop, mine = !!P && /^unit:m/.test(P.kind) && P.el && P.el.isConnected && P.el.style, pr = mine ? (parseFloat(P.el.style.left) || 0) + UNI_UNIT.w + 20 + Math.round(UNI_UNIT.h / 2 * Math.tan(UNIFORM.lean * Math.PI / 180)) : 0;   /* (and room for the first card's turn and the pane's lean at its foot) */
+    return { left: Math.max(UNI_HAND.left, pr), right: UNI_HAND.right, gap: UNI_HAND.gap, tilt: UNI_HAND.tilt, drop: UNI_HAND.drop };
+}
+// THE HAND IN SETS (the owner, 2026-12-26: "I think it'd be cool to have your hand divvied up into sections like attacks, modify, energy, and whatever else. And it only shows the categories that
+// you have, and it's just a little faint little bracket above the cards in your hand, and they're still smushed together, and whenever you click the bracket it expands to have just the cards
+// within that set."): the hand's cards stand together by kind, a faint bracket with the kind's name over each run of them, only for the kinds in the hand. A bracket tapped: the hand is only
+// that set's cards, with the room to stand apart; the other sets are small names over it, a tap on one opens it instead; the open bracket tapped again: the whole hand. The kinds are the game's
+// own: a follower's ATTACKS (its basic, second and Ultimate), its MOVE and BLOCK, the cube's CLASS cards, and a tactic card's type (MODIFY, ACTION, ACT TWICE, TEAM, RESONANCE: js/decks.js
+// tacticType). AND ENERGY (the owner, 2026-12-26, asked whether to show the bank's energy as cards in the hand again: "Yes, add an energy bracket"): a card for each energy in the bank, the
+// game's own energy cards (js/cardbattle.js, hidden from the fan since 2026-12-20), dragged onto a follower as the bank's are; the bank on your tile stays. The sets' order and the names
+// MOVE · BLOCK and CLASS are the agent's, PROVISIONAL.
+const UNI_SETS = ["attack", "order", "option", "modify", "action", "twice", "team", "resonance", "energy", "other"];
+let _uniHandCat = null, _uniHandWho = null;
+function uniHandCatOf(c) {
+    const k = c.dataset ? c.dataset.kind || "" : ""; if (c.classList.contains("cf-own")) return k === "basic" || k === "move" || k === "ult" ? "attack" : k === "option" ? "option" : "order";
+    if (k === "energy") return "energy"; const t = k === "chance" && typeof tacticType === "function" ? tacticType(c.dataset.id) : k === "team" ? "team" : k === "block" ? "modify" : null; return t && UNI_SETS.indexOf(t) >= 0 ? t : "other";
+}
+function _uniSetName(key, cards) {
+    if (key === "attack") return "ATTACKS"; if (key === "option") return "CLASS"; if (key === "other") return "OTHER"; if (key === "energy") return "ENERGY";
+    if (key === "order") { const ks = cards.map(c => c.dataset.kind), mv = ks.indexOf("walk") >= 0, bl = ks.some(x => x !== "walk"); return mv && bl ? "MOVE \u00b7 BLOCK" : mv ? "MOVE" : "BLOCK"; }
+    return typeof TACTIC_TYPE_WORDS !== "undefined" && TACTIC_TYPE_WORDS[key] ? TACTIC_TYPE_WORDS[key] : key.toUpperCase();
+}
+function uniHandSort(el, who) {   // (js/cardfan.js _cfBuild, the fan made anew: the cards put in their sets' order; a set open, the others taken out)
+    if (who !== _uniHandWho) { _uniHandWho = who; _uniHandCat = null; }   // (another's cards: the whole hand)
+    const cards = [...el.children].filter(c => c.classList && c.classList.contains("cf-card") && !c.classList.contains("cf-mt") && !c.classList.contains("cf-flip")), by = new Map();
+    for (const c of cards) { c._unCat = uniHandCatOf(c); if (!by.has(c._unCat)) by.set(c._unCat, []); by.get(c._unCat).push(c); }
+    const keys = UNI_SETS.filter(k => by.has(k)); el._unSets = keys.map(k => ({ key: k, name: _uniSetName(k, by.get(k)), n: by.get(k).length }));
+    if (_uniHandCat && !by.has(_uniHandCat)) _uniHandCat = null; if (keys.length < 2) _uniHandCat = null;   // (one set: nothing to open)
+    for (const k of keys) for (const c of by.get(k)) { if (_uniHandCat && k !== _uniHandCat) c.remove(); else el.appendChild(c); }
+}
+function uniHandSet(key) { _uniHandCat = key && key !== _uniHandCat ? key : null; if (typeof _cf !== "undefined" && _cf) { _cf.key = ""; _cf.up = null; } if (typeof _cbRefresh === "function") _cbRefresh(); return _uniHandCat; }
+function uniHandBrackets(el, cs, cw, top, x0, low) {   // (js/cardfan.js _cfLayout: the cards placed; a bracket over each run of a set, kept by its set's name, not made anew each time)
+    const sets = el._unSets || [], have = new Map(); for (const b of el.querySelectorAll(".un-brk")) have.set(b.getAttribute("data-set"), b);
+    const runs = []; for (const c of cs) { if (!c._unCat) continue; const r = runs[runs.length - 1]; if (r && r.key === c._unCat) r.cards.push(c); else runs.push({ key: c._unCat, cards: [c] }); }
+    const show = !low && sets.length >= 2, used = new Set(), y = Math.round(top - 52);   // (over the cards' DISCARD emblems and tabs, game.html)
+    const mk = key => { let b = have.get(key); if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "un-brk"; b.setAttribute("data-set", key); b.innerHTML = "<b></b><i></i>";
+            b.addEventListener("pointerdown", ev => ev.stopPropagation()); b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); uniHandSet(key); }); el.appendChild(b); have.set(key, b); } used.add(key); return b; };
+    if (show) { runs.forEach((r, i) => { const S = sets.find(s => s.key === r.key); if (!S) return; const b = mk(r.key), nx = runs[i + 1], l = r.cards[0]._unMx - cw / 2 + 4, rt = nx ? nx.cards[0]._unMx - cw / 2 - 5 : r.cards[r.cards.length - 1]._unMx + cw / 2 - 4;
+            b.className = "un-brk" + (_uniHandCat === r.key ? " open" : ""); b.style.left = Math.round(l) + "px"; b.style.width = Math.max(30, Math.round(rt - l)) + "px"; b.style.top = y + "px"; b.firstChild.textContent = S.name; b.lastChild.textContent = _uniHandCat === r.key ? "\u2715" : String(S.n);
+            b.setAttribute("aria-label", _uniHandCat === r.key ? "Show the whole hand" : "Show only " + S.name.toLowerCase()); });
+        if (_uniHandCat) { let x = Math.round(x0 + 4); for (const S of sets) { if (S.key === _uniHandCat) continue; const b = mk(S.key); b.className = "un-brk stub"; b.style.left = x + "px"; b.style.width = ""; b.style.top = (y - 22) + "px"; b.firstChild.textContent = S.name; b.lastChild.textContent = String(S.n);
+                b.setAttribute("aria-label", "Show only " + S.name.toLowerCase()); x += Math.round(S.name.length * 7.2 + 40); } } }   // (the other sets: small names over it, a tap opens one instead)
+    for (const [k, b] of have) if (!used.has(k)) b.remove();
+}
+// THE ENERGY BANK AS STORAGE, on your tile's strip (the owner, 2026-12-26: "the energy bank is for storing your energy. That way you can draw more cards if there's no space in your hand";
+// js/cardbattle.js cardBattleStore): the strip along your tile's top edge is the bank: a gem for each energy stored, an empty cell for each place left, its count and its most (your Instinct
+// level) at its end. An energy card of your hand let go on it is stored; a gem of it dragged onto a follower is given, and let go over the hand it comes back (js/cardbattle.js _cbDragEnd).
+// It is lit while an energy card of the hand is held. The piles main shows in this piece (2026-11-17vc) are your tile's DECK and DISC chips here.
+function _uniStore() {
+    const B = typeof cardFanBank === "function" ? cardFanBank() : null; if (!B || !B.classList) return; const S = typeof cardBattleStore === "function" ? cardBattleStore() : null, on = !!S && S.on; B.classList.toggle("un-st", on);
+    let box = B.querySelector(":scope > .un-store"); if (!on) { if (box) box.remove(); return; } if (B.hidden) B.hidden = false;
+    if (!box) { box = document.createElement("div"); box.className = "un-store"; B.appendChild(box); box._k = ""; }
+    const yours = typeof _cb !== "undefined" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, drag = typeof _cbDrag !== "undefined" && !!_cbDrag && _cbDrag.kind === "energy" && !_cbDrag.bank;
+    B.classList.toggle("un-drop", drag && S.room > 0); B.classList.toggle("un-full", drag && S.room < 1); B.classList.toggle("yours", yours && S.energy.length > 0);
+    const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0); if (box._k === key) return; box._k = key;
+    box.innerHTML = '<div class="cbk-orbit">' + S.energy.map(el => '<i class="cbk-orb' + (yours ? " ready" : "") + '" data-kind="energy" data-from="bank" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY, stored: drag it onto a follower, or back to your hand") + '">' + _cfBankIcon(el, 13) + "</i>").join("")
+        + '<i class="cbk-slot" aria-hidden="true"></i>'.repeat(Math.max(0, S.cap - S.energy.length)) + '</div><b class="cbk-cap"><b>' + S.energy.length + "/" + S.cap + "</b><small>BANK</small></b>";
+    B.setAttribute("aria-label", "Energy bank: " + S.energy.length + " of " + S.cap + " stored");
+}
+function _uniHandLay() { if (typeof _cfLayout === "function" && typeof _cf !== "undefined" && _cf && _cf.el) { try { _cfLayout(); } catch (e) {} } }   // (the hand laid out again: a pop-out came or went)
+function _uniUnitFill(box, first, u, foe) {
+    const dead = !u || u.dead || !(u.health > 0) || !_uniUnitEl(u, foe); if (dead) { uniPopClose(); return; }
+    const en = foe ? (typeof circuitEnergyOf === "function" ? circuitEnergyOf(u) : []) : typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(u) : [], fresh = !foe && typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(u) : [], K = typeof _cfCubs === "function" ? _cfCubs(u, en.length) : { sec: 0, ult: 0 };
+    const live = typeof diceLiveFaces === "function" ? diceLiveFaces(u)[0] : null, hp = typeof _cbHpShown === "function" && !foe ? _cbHpShown(u.health) : Math.max(0, Math.round(u.health || 0)), mx = Math.max(1, Math.round(u.maxHealth || 1)), may = !foe && typeof _cfOrbMay === "function" && _cfOrbMay(u);
+    let own = []; if (!foe) { try { own = (typeof cardBattleCards === "function" ? cardBattleCards(u) : []).filter(c => c && !c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")); } catch (e) { own = []; } }
+    const key = [hp, mx, en.join(""), fresh.join(""), K.sec, K.ult, live ? live.face : "", may ? 1 : 0, own.map(c => c.kind + (c.ready ? 1 : 0)).join(""), !foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? 1 : 0, _uniPop && _uniPop.tab ? _uniPop.tab : ""].join("|"), blk = _uniUnitEl(u, foe), at = !foe ? "port" : blk ? (b => Math.round(b.left) + "," + Math.round(b.top))(blk.getBoundingClientRect()) : "";
+    if (_uniPop && _uniPop.el && _uniPop.el._unAt !== undefined && _uniPop.el._unAt !== at) _uniUnitPlace(_uniPop.el, u, foe);   // (its block moved: the card and its pin with it)
+    if (blk && blk.classList && !blk.classList.contains("un-sel")) blk.classList.add("un-sel");
+    if (!first && _uniPop && _uniPop.key === key) { const d0 = box.querySelector(".pc-die"); if (d0 && box._unFitH !== d0.offsetHeight) _uniPcFit(box); return; }   // (nothing new to show; its words set again if its panel's size has changed since they were: it is first filled before it has its place)
+    if (_uniPop) _uniPop.key = key; if (_uniGem) return;   // (a gem held: nothing made anew under the finger)
+    const role = u.isFollower || foe ? (u.role === "sniper" || u.role === "camper" ? u.role : "brawler") : null, fam = typeof diceCoreOf === "function" ? diceCoreOf(u).family : "", k = Math.max(0, Math.min(1, hp / mx)), col = u.element && u.element !== "none" && typeof energyColor === "function" ? energyColor(u.element) : "#8fb4ff";
+    if (_uniPop && _uniPop.el && _uniPop.el.style) _uniPop.el.style.setProperty("--el", col);
+    const svg = (d, w) => '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="' + (w || 1.5) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>", gi = (map, k, c, px) => typeof iconSVG === "function" && map && map[k] ? iconSVG(map[k], c, px) : "";
+    const HEART = '<path d="M6 10.2C2.6 7.8 1.4 6.2 1.4 4.4A2.4 2.4 0 0 1 6 3.4A2.4 2.4 0 0 1 10.6 4.4C10.6 6.2 9.4 7.8 6 10.2Z" fill="currentColor"/>', elLab = u.element && u.element !== "none" && typeof energyLabel === "function" ? energyLabel(u.element) : "";
+    // A PLAYER CARD (the owner, 2026-12-26, of the card of joined chips: "this is the all the relevant data that I would like to have in a card. Now, please hyper freaking make it look like a NFL
+    // roster card sort of vibe with the glass look. It needs to have a real freaking player card in the middle of a battle feel."): the same data, laid out as a sports player card of the game's
+    // own (no league's marks): a hero band in its element's colour with speed stripes, its level a big jersey numeral, its picture large and die-cut, breaking out of the card's top; a nameplate
+    // across the band's foot with its class and element; a strip of stat cells (HEALTH, ENERGY, 2ND, ULT) in big numerals; its die as the card's headline; WEAK and RESISTS; the energy bar
+    // with its marks; a sheen that runs across the glass once as it opens. The layout, the stat cells' choice and the sheen are the agent's, PROVISIONAL.
+    // THE PANEL'S WORDS FILL ITS BOX (the owner, 2026-12-26, with the die's words circled: "The way this text fills this box is wrong awkward mostly"): they stand in a layer that leans as the box
+    // does, so every line's edge follows the box's edge (the letters upright: two wedges the lines flow between, set to the box's lean once it is laid out, below); their size is by their length, so short words are large and long ones still fit; the lines are evened; the block is centred in the room under
+    // the panel's heading. `before`: a line over them (an attack's reach); `html`: the words as HTML, when they are already (an attack's)
+    const pcText = (t, before, html) => { const n = String(t || "").length + (before ? 26 : 0), fs = n <= 46 ? [16.5, 20] : n <= 78 ? [15, 18] : n <= 112 ? [13.5, 16.5] : [12.5, 15];   /* (bigger, with the taller panel; brought down below only if they do not fit) */ return '<div class="pc-dp"><i class="pc-wdl"></i><i class="pc-wdr"></i><i class="pc-sp"></i><div class="pc-dtxw">' + (before || "") + (t ? '<p class="pc-dtx" data-fs="' + fs[0] + '" style="font-size:' + fs[0] + "px;line-height:" + fs[1] + 'px">' + (html || _cfEsc(String(t))) + "</p>" : "") + "</div></div>"; };
+    const tab0 = _uniPop && _uniPop.tab ? _uniPop.tab : "die"; let AT = null; if (tab0 !== "die") { try { AT = typeof _erAtks === "function" ? _erAtks(u) : null; } catch (e) { AT = null; } }
+    const atk = AT ? (tab0 === "sec" ? AT.second : AT.ult) : null, tab = atk ? tab0 : "die";   // (THE TABS, the owner, 2026-12-26: DIE, 2ND, ULT; an attack it has not: its die)
+    const nmLen = String(_cbLogName(u)).length;   // (a long name in a smaller face, on one line: the card's height is fixed)
+    let h = (first ? '<i class="pc-sheen" aria-hidden="true"></i>' : "") + '<div class="pc-hero"><i class="pc-band" aria-hidden="true"></i><span class="pc-lv"><small>LV</small><b>' + (u.level || 1) + '</b></span><span class="pc-port"><b></b></span>';
+    h += '<span class="pc-emb">' + '<button type="button" class="un-pc-eb" data-un="info" aria-label="Its sheet">' + svg('<path d="M6 5.4V8.6M6 3.3V3.4"/><circle cx="6" cy="6" r="4.6"/>', 1.4) + '</button><button type="button" class="un-pc-eb" data-un="die" aria-label="Its die"></button>' + (!foe ? (typeof _cfMayReset === "function" && _cfMayReset(u) ? '<button type="button" class="un-pc-eb" data-un="reset" aria-label="Reset its orders">' + svg('<path d="M9.6 6a3.6 3.6 0 1 1-1.05-2.55M9.6 2.2V4.2H7.6"/>', 1.4) + "</button>" : "") + '<button type="button" class="un-pc-eb" data-un="roster" aria-label="Back to your roster">' + svg('<path d="M2.5 3.2H9.5M2.5 6H9.5M2.5 8.8H9.5"/>', 1.5) + "</button>" : "") + "</span>";
+    h += '</div><div class="pc-plate"><b class="pc-nm" style="font-size:' + (nmLen <= 11 ? 20 : nmLen <= 14 ? 17 : nmLen <= 18 ? 14.5 : 12.5) + 'px">' + _cfEsc(_cbLogName(u)) + '</b><span class="pc-chips">' + (role ? '<i class="pc-chip cls">' + gi(typeof CLASS_ICON !== "undefined" ? CLASS_ICON : null, role, "#ffffff", 11) + "<em>" + _cfEsc(typeof roleLabel === "function" ? roleLabel(role) : role) + "</em></i>" : "") + (elLab ? '<i class="pc-chip el">' + gi(typeof ELEMENT_ICON !== "undefined" ? ELEMENT_ICON : null, u.element, "#ffffff", 11) + "<em>" + _cfEsc(elLab) + "</em></i>" : "") + "</span></div>";
+    h += '<div class="pc-stats"><span class="pc-st hp' + (foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low") + '"><small><i class="pc-ic">' + svg(HEART) + '</i>HEALTH</small><b>' + hp + "</b><i>/" + mx + '</i><u class="pc-bar"><u style="width:' + Math.round(k * 100) + '%"></u></u></span><button type="button" class="pc-st pc-tab' + (tab === "die" ? " sel" : "") + '" data-tab="die" aria-label="Its die"><small>DIE</small><b class="pc-tdie"></b></button><button type="button" class="pc-st pc-tab' + (tab === "sec" ? " sel" : "") + (K.sec > 0 && en.length >= K.sec ? " on" : "") + '" data-tab="sec" aria-label="Its second attack"><small>2ND</small><b>' + (K.sec > 0 ? K.sec : "\u2013") + '</b></button><button type="button" class="pc-st pc-tab' + (tab === "ult" ? " sel" : "") + (K.ult > 0 && en.length >= K.ult ? " on" : "") + '" data-tab="ult" aria-label="Its Ultimate"><small>ULT</small><b>' + (K.ult > 0 ? K.ult : "\u2013") + "</b></button></div>";
+    if (!atk) {
+        h += '<div class="pc-die"><span class="un-dslot"></span><div class="pc-dw"><b class="pc-dn"' + (live ? ' style="color:' + (typeof diceFaceColor === "function" ? diceFaceColor(live.face, fam) : "#ffd97a") + '"' : "") + ">" + (live ? _cfEsc(String(typeof diceFaceLabel === "function" ? diceFaceLabel(live.face) : live.face).replace(" \u00b7 CLASS PAYOFF", "")) : "NO ROLL YET") + '</b><span class="pc-toks">' + (live ? uniShort(live.face) : "") + "</span></div>" + pcText(live ? (live.face === "coil" && typeof _diceCoilNote === "function" ? _diceCoilNote(u) : (typeof DICE_FACES !== "undefined" && DICE_FACES[live.face] ? DICE_FACES[live.face].note : "")) : "Its die rolls with everyone's from round 3.", "") + "</div>";
+    } else {   // AN ATTACK'S TAB: how it works and what it does, in the game's own words (js/evolveroom.js _erAtks: its name, its kind of damage, whom it reaches with its shape's icon, what it does), over its picture where it has one
+        const tI = t => t && typeof cardIconSvg === "function" ? cardIconSvg("type:" + t) : "", tN = t => typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : String(t).toUpperCase(), tys = tab === "ult" ? (atk.ultTypes || []) : atk.type ? [atk.type] : [];
+        const pic = tab === "ult" ? (u.evolved && typeof _erUltPic === "function" ? _erUltPic(u.evolved) : null) : (typeof CARD_BATTLE_ART !== "undefined" && u.evolved && atk.id && CARD_BATTLE_ART[u.evolved + ":" + atk.id] ? (typeof imgSrc === "function" ? imgSrc(CARD_BATTLE_ART[u.evolved + ":" + atk.id]) : CARD_BATTLE_ART[u.evolved + ":" + atk.id]) : null);
+        h += '<div class="pc-die pc-atkp">' + (pic ? '<i class="pc-apic" style="background-image:url(&quot;' + _cfEsc(pic) + '&quot;)"></i>' : "") + '<div class="pc-dw"><b class="pc-dn">' + _cfEsc(String(atk.name || "")) + '</b><span class="pc-toks">' + (tys.length ? tys.map(t => '<i class="un-tok">' + tI(t) + _cfEsc(tN(t)) + "</i>").join("") : tab === "ult" && atk.ultTypes ? '<i class="un-tok">NO DAMAGE</i>' : "") + "</span></div>"
+            + pcText(String(atk.fx || ""), atk.target ? '<p class="pc-tg">' + (typeof _erShapeIcon === "function" ? _erShapeIcon(atk.shape) : "") + "<span>" + _cfEsc(typeof _erTargetSays === "function" ? _erTargetSays(atk.target) : atk.target) + "</span></p>" : "", atk.fx ? (typeof _erFx === "function" ? _erFx(atk.fx) : _cfEsc(atk.fx)) : "") + "</div>";
+    }
+    h += '<div class="pc-vit">';
+    // ITS WEAKNESSES AND RESISTANCES (the owner, 2026-12-26: "should have in this area somewhere on this window about its weaknesses and resistances"): a floor between its health and its energy:
+    // WEAK and RESISTS, each the kinds of hit of its species' row (js/damage.js dmgRow) and the elements of the chart (js/elements.js: weak to those that beat its element, resisting those it
+    // beats), as icons; an element not in the game yet is left out. Icons alone: the agent's, PROVISIONAL (their names are on its INFO sheet)
+    { const row = typeof dmgRow === "function" ? dmgRow(u) : null, EI = typeof ELEMENT_ICON !== "undefined" ? ELEMENT_ICON : {}, el = u.element && u.element !== "none" ? u.element : null, has = e => !!EI[e] && e !== "none";
+      const wkE = el && typeof ELEMENT_BEATEN_BY !== "undefined" ? (ELEMENT_BEATEN_BY[el] || []).filter(has) : [], rsE = el && typeof ELEMENT_BEATS !== "undefined" ? (ELEMENT_BEATS[el] || []).filter(has) : [];
+      const ty = L => (L || []).map(t => '<i class="pc-wi ty" data-w="' + t + '" title="' + _cfEsc(tyNm0(t)) + '">' + (typeof cardIconSvg === "function" ? cardIconSvg("type:" + t) : "") + "</i>").join(""), tyNm0 = t => typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : String(t).toUpperCase();
+      const es = L => L.map(e => '<i class="pc-wi el" data-w="' + e + '" title="' + _cfEsc(typeof energyLabel === "function" ? energyLabel(e) : e) + '">' + (typeof iconSVG === "function" ? iconSVG(EI[e], typeof energyColor === "function" ? energyColor(e) : "#fff", 12) : "") + "</i>").join("");
+      const wk = ty(row && row.weak) + es(wkE), rs = ty(row && (row.resist || []).concat(row.immune || [])) + es(rsE);
+      h += '<div class="pc-wr"><span class="pc-wk"><em>WEAK</em>' + (wk || "<small>\u2013</small>") + '</span><span class="pc-rs"><em>RESISTS</em>' + (rs || "<small>\u2013</small>") + "</span></div>"; }
+    // ONE ENERGY BAR (the owner, 2026-12-26, of the bar of three attack boxes at the card's foot: "we don't need information about the whole bottom bar. I don't like that. It should have one bar
+    // that has marks at what point it gets the gets to use the move, and it should also, this bar should also be for how much energy they have."): a track of cells as long as its Ultimate's
+    // price (longer when it holds more); a cell an energy it holds, its own gem (yours held and slid to change which pays first), or an empty place; a mark under the track at each attack's
+    // price (a Mage's basic hit's too), gold once it holds that much
+    // EACH MARK SHOWS WHAT TYPE OF ATTACK IT IS (the owner, 2026-12-26: "the certain marks on the energy level bar should show what type of attack it is"): its damage type's icon (js/damage.js
+    // dmgFormType, dmgUltTypes; js/cardicons.js), its first attack's too, at the bar's start (or at a Mage's price)
+    const tyOf = w => { try { if (w === "ult") { const L = typeof dmgUltTypes === "function" ? dmgUltTypes(u && u.evolved) : null; return L && L.length ? L[0] : null; } return typeof dmgFormType === "function" ? dmgFormType(u, w === "basic" ? "main" : "alt") : null; } catch (e) { return null; } };
+    const tyIc = t => t && typeof cardIconSvg === "function" ? cardIconSvg("type:" + t) : "", tyNm = t => t ? (typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : String(t).toUpperCase()) : "";
+    const costs = [["1ST", typeof cardBattleCost === "function" && !foe ? cardBattleCost(u, "basic") : 0, tyOf("basic")], ["2ND", K.sec, tyOf("move")], ["ULT", K.ult, tyOf("ult")]].filter((c, i) => i === 0 || c[1] > 0), n = Math.max(en.length, K.ult || 0, 1), cw = n > 7 ? 17 : 20;
+    // (each marker's pill centred on its tick, kept inside the bar and off its neighbours: its place worked out here, its tick drawn at the attack's true price. The first attack's, free, is its type's icon alone at the bar's start)
+    const TW = UNI_UNIT.w - 52, pw = c => c[1] <= 0 ? 20 : 26 + c[0].length * 6, mx0 = costs.map(c => Math.max(0, Math.min(TW - pw(c), c[1] / n * TW - pw(c) / 2)));
+    for (let q = 1; q < mx0.length; q++) mx0[q] = Math.max(mx0[q], mx0[q - 1] + pw(costs[q - 1]) + 2); for (let q = mx0.length - 1; q >= 0; q--) { mx0[q] = Math.min(mx0[q], (q === mx0.length - 1 ? TW : mx0[q + 1] - 2) - pw(costs[q])); }
+    h += '<div class="pc-en"><div class="pc-trk" style="--n:' + n + '"><span class="pc-marks">' + costs.map((c, q) => '<i class="pc-mk' + (en.length >= c[1] ? " on" : "") + (c[1] <= 0 ? " start" : "") + '" data-k="' + c[1] + '" data-t="' + (c[2] || "") + '" style="left:' + Math.round(mx0[q]) + "px;width:" + pw(c) + "px;--tx:" + Math.round(Math.max(1, Math.min(TW - 1, c[1] / n * TW)) - mx0[q]) + 'px" title="' + _cfEsc(c[0] + (c[2] ? ": " + tyNm(c[2]) : "")) + '"><u>' + tyIc(c[2]) + "</u><b>" + c[0] + "</b></i>").join("") + '</span><span class="un-gems' + (may ? " may" : "") + '">';
+    for (let k = 0; k < n; k++) h += k < en.length ? '<i class="un-gemw' + (fresh.indexOf(k) >= 0 ? " new" : "") + '" data-n="' + k + '" style="--e:' + _cfBankCol(en[k]) + '"><i class="un-gem">' + _cfBankIcon(en[k], 15) + "</i></i>" : '<i class="pc-cell"></i>';
+    h += "</span></div></div></div>";
+    box.innerHTML = h;
+    { const sl = box.querySelector(".un-dslot"), cv = document.createElement("canvas"); cv.width = cv.height = 96; try { if (typeof _diceIcon === "function") _diceIcon(cv.getContext("2d"), u, live ? live.face : diceCoreOf(u).fam.signature); } catch (e) {} if (sl) sl.appendChild(cv);
+      const db = box.querySelector('.un-pc-eb[data-un="die"]'), c2 = document.createElement("canvas"); c2.width = c2.height = 96   /* (the die's picture is drawn 96 across: a smaller canvas cut it off) */; try { if (typeof _diceIcon === "function") _diceIcon(c2.getContext("2d"), u, diceCoreOf(u).fam.signature); } catch (e) {} if (db) db.appendChild(c2);
+      const pic = box.querySelector(".pc-port b"); if (pic) { const pc = typeof _drPicture === "function" ? _drPicture(u) : document.createElement("canvas"); pc.className = ""; pic.appendChild(pc); } }
+    _uniPcFit(box);
+    { const td = box.querySelector(".pc-tdie"), c3 = document.createElement("canvas"); c3.width = c3.height = 96; try { if (typeof _diceIcon === "function") _diceIcon(c3.getContext("2d"), u, live ? live.face : diceCoreOf(u).fam.signature); } catch (e) {} if (td) td.appendChild(c3); }
+    for (const t of box.querySelectorAll(".pc-tab")) t.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (!_uniPop) return; _uniPop.tab = t.getAttribute("data-tab"); _uniPop.key = null; _uniUnitFill(box, false, u, foe); });   // (a tab tapped: its panel)
+    for (const b of box.querySelectorAll(".un-pc-eb")) b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); const w = b.getAttribute("data-un"); if (w === "info" && typeof unitInfoOpen === "function") unitInfoOpen(u); else if (w === "die" && typeof diceOpenPanel === "function") diceOpenPanel(u);
+        else if (w === "reset" && typeof cardBattleResetUnit === "function") { cardBattleResetUnit(u); if (_uniPop) _uniPop.key = null; }
+        else if (w === "roster") { if (typeof _cb !== "undefined" && typeof player !== "undefined") _cb.popPick = player; uniPopClose(); if (typeof _cbRefresh === "function") _cbRefresh(); } });   // (back to your roster: the cube picked, its hand)
+    if (may) for (const g of box.querySelectorAll(".un-gemw")) g.addEventListener("pointerdown", ev => _uniGemHold(ev, g, u));
+}
+// THE FOLLOWER PICKED HAS ITS PORTFOLIO OPEN (each frame, uniSync): picked by its tile or in the fight (js/cardbattle.js: the one whose cards are shown, _cbEls.popF), its card opens; another
+// picked, it changes; none, or the cube, it is put away. Its tile tapped while it is picked and its card away (put away by hand): the card again (uniPortfolioTap)
+let _uniPicked = null;
+function _uniPortfolio() {
+    const E = typeof _cbEls !== "undefined" ? _cbEls : null, you = typeof player !== "undefined" ? player : null, pf = E && E.popF && E.popF !== you && typeof _cbSquad === "function" && _cbSquad().indexOf(E.popF) >= 0 && E.end && E.end._on ? E.popF : null;
+    if (pf === _uniPicked) return; _uniPicked = pf;
+    if (!pf) { if (_uniPop && /^unit:m/.test(_uniPop.kind)) uniPopClose(); return; }
+    const kind = "unit:m" + (_cb.squad || []).indexOf(pf); if (!_uniPop || _uniPop.kind !== kind) uniUnitPop(pf, false);
+}
+// THE PANEL'S WORDS, FITTED (docs/UI-STYLE.md; called when the card is filled, and again when its panel's height is not what it was fitted to): the two wedges set to the box's leaning edges at
+// the heights the words' room spans, the words' size brought down from their own (data-fs) half a point at a time until they fit, and the block centred in the room
+function _uniPcFit(box) {
+    const dp = box.querySelector(".pc-dp"), die = box.querySelector(".pc-die"), wl = dp && dp.querySelector(".pc-wdl"), wr = dp && dp.querySelector(".pc-wdr"), sp = dp && dp.querySelector(".pc-sp"), tw = dp && dp.querySelector(".pc-dtxw");
+    if (!dp || !die || !wl || !wr) return; const H = die.offsetHeight; box._unFitH = H; if (!H || dp.offsetHeight < 20) return;   // (not laid out yet, or too small to be its real place)
+    const t = Math.tan(UNIFORM.lean * Math.PI / 180), y0 = dp.offsetTop, y1 = y0 + dp.offsetHeight, P = 15, xl = yy => Math.max(0, P + (yy - H / 2) * t), xr = yy => Math.max(0, P - (yy - H / 2) * t), px = v => v.toFixed(1) + "px";
+    const wL = Math.max(xl(y0), xl(y1)), wR = Math.max(xr(y0), xr(y1)); wl.style.width = px(wL); wl.style.shapeOutside = "polygon(0 0, " + px(xl(y0)) + " 0, " + px(xl(y1)) + " 100%, 0 100%)"; wr.style.width = px(wR); wr.style.shapeOutside = "polygon(" + px(wR - xr(y0)) + " 0, 100% 0, 100% 100%, " + px(wR - xr(y1)) + " 100%)";
+    if (!sp || !tw) return; const tx = tw.querySelector(".pc-dtx"); sp.style.height = "0px";
+    if (tx) { let fz = parseFloat(tx.getAttribute("data-fs")) || 12; const set = () => { tx.style.fontSize = fz + "px"; tx.style.lineHeight = Math.round(fz * 1.21) + "px"; }; set(); while (tw.offsetHeight > dp.offsetHeight && fz > 9.5) { fz -= 0.5; set(); } }
+    sp.style.height = Math.max(0, Math.floor((dp.offsetHeight - tw.offsetHeight) / 2)) + "px";
+}
+function uniPortfolioTap(f) { if (!uniformOn() || !f || f !== _uniPicked) return; const kind = "unit:m" + (_cb.squad || []).indexOf(f); if (!_uniPop || _uniPop.kind !== kind) uniUnitPop(f, false); else uniPopClose(); }
+// A GEM HELD AND SLID ALONG ITS ROW (one of yours, in your planning): the others make room, and it is put where it is let go: the order they pay in
+let _uniGem = null;
+function _uniGemHold(ev, g, f) {
+    const row = g.parentNode, all = [...row.querySelectorAll(".un-gemw")], n = all.length, from = +g.getAttribute("data-n"), x0 = ev.clientX, pid = ev.pointerId, step = n > 1 ? all[1].getBoundingClientRect().left - all[0].getBoundingClientRect().left : 26; let to = from, moved = false;
+    ev.preventDefault(); ev.stopPropagation(); _uniGem = { f, from };
+    const off = () => { window.removeEventListener("pointermove", mv, true); window.removeEventListener("pointerup", up, true); window.removeEventListener("pointercancel", up, true); _uniGem = null; if (_uniPop) _uniPop.key = null; };
+    const mv = e => { if (pid !== undefined && e.pointerId !== pid) return; const dx = e.clientX - x0; if (!moved && Math.abs(dx) < 6) return; moved = true; g.classList.add("held"); if (e.preventDefault) e.preventDefault();
+        to = Math.max(0, Math.min(n - 1, Math.round(from + dx / step))); g.style.transform = "translateX(" + Math.max(-from * step, Math.min((n - 1 - from) * step, dx)) + "px)";
+        for (const o of all) { if (o === g) continue; const i = +o.getAttribute("data-n"); o.style.transform = from < to && i > from && i <= to ? "translateX(" + (-step) + "px)" : to < from && i >= to && i < from ? "translateX(" + step + "px)" : ""; } };
+    const up = e => { if (pid !== undefined && e.pointerId !== pid) return; off(); if (moved && to !== from && typeof cardBattleEnergyMove === "function") cardBattleEnergyMove(f, from, to); if (typeof _cf !== "undefined" && _cf) _cf.key = ""; };
+    window.addEventListener("pointermove", mv, true); window.addEventListener("pointerup", up, true); window.addEventListener("pointercancel", up, true);
+}
+// STEP 4 (the owner, 2026-12-26: "I can move onto a step"): FORFEIT AND END TURN AS EMBLEMS (the interview: "condense those [...] to emblems and then whenever you click it a small pop out appears
+// asking you if you want to are you sure and tell him what you're doing"; of END TURN: "If all the moves have been conducted, then the [END TURN] button should expand"). The game's own two
+// buttons (js/cardbattle.js #cbRun, #cbEnd), shown as a flag and a play-to-the-bar; a tap opens a small pop-out that says what happens and asks; its yes presses the button as before. END TURN
+// with every follower's move made is the whole gold button, and goes straight through. The emblems' drawings and the pop-outs' words are the agent's, PROVISIONAL.
+const UNI_EMB = { cbRun: '<path d="M6 21V4M6 5H18L15 9.5L18 14H6" fill="rgba(255,255,255,0.25)"/>', cbEnd: '<path d="M5 5L13 12L5 19Z" fill="rgba(255,255,255,0.25)"/><path d="M18 5V19"/>' };
+function uniMovesLeft() { return typeof _cbSquad === "function" && typeof _cbSpent === "function" ? _cbSquad().filter(f => f && !f.dead && f.health > 0 && !_cbSpent(f)) : []; }   // (your followers that still have a move to make)
+function _uniActsClick(ev) {
+    if (!uniformOn()) return; const t = ev.target && ev.target.closest ? ev.target.closest("#cbRun, #cbEnd") : null; if (!t) return;
+    if (t._uniGo) { t._uniGo = false; return; }   // (its pop-out's yes: through, as the button always went)
+    if (t.id === "cbEnd" && !uniMovesLeft().length) return;   // (every move made: END TURN goes straight through)
+    ev.preventDefault(); ev.stopPropagation(); uniAsk(t);
+}
+function uniAsk(btn) {
+    const run = btn.id === "cbRun", el = uniPop(run ? "askrun" : "askend", btn, (box, first) => {
+        if (!first) return; const I = typeof cardFanRobot === "function" ? cardFanRobot() : null, left = uniMovesLeft().map(f => _ulTitle(_cbLogName(f)));
+        const names = left.length > 1 ? left.slice(0, -1).join(", ") + " and " + left[left.length - 1] : left[0] || "";
+        const h = document.createElement("div"); h.className = "un-askh"; h.textContent = run ? "FORFEIT THIS BATTLE?" : "END YOUR TURN?";
+        const p = document.createElement("div"); p.className = "un-askp"; p.textContent = run ? "The battle ends at once" + (I ? " and " + _ulTitle(I.name) + " wins by forfeit." : ".") : names + (left.length > 1 ? " still have" : " still has") + " a move to make.";
+        const row = document.createElement("div"); row.className = "un-askrow"; const yes = document.createElement("button"), no = document.createElement("button"); yes.type = no.type = "button"; yes.className = "un-popbtn yes" + (run ? " bad" : ""); no.className = "un-popbtn"; yes.textContent = run ? "FORFEIT" : "END TURN"; no.textContent = run ? "KEEP FIGHTING" : "KEEP PLAYING";
+        yes.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); uniPopClose(); btn._uniGo = true; btn.click(); }); no.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); uniPopClose(); });
+        row.appendChild(yes); row.appendChild(no); box.appendChild(h); box.appendChild(p); box.appendChild(row); });
+    if (el && typeof btn.getBoundingClientRect === "function") { const b = btn.getBoundingClientRect(), r = el.getBoundingClientRect(); el.style.setProperty("--px", Math.round(b.left + b.width / 2 - r.left) + "px"); }   // (its pin: down to the emblem it asks for)
+}
+function _uniActs() {
+    const E = typeof _cbEls !== "undefined" ? _cbEls : null; if (!E || !E.acts) return;
+    if (!E.acts._uni && typeof E.acts.addEventListener === "function") { E.acts._uni = true; E.acts.addEventListener("click", _uniActsClick, true);
+        for (const b of [E.run, E.end]) if (b && UNI_EMB[b.id] && typeof b.insertAdjacentHTML === "function") b.insertAdjacentHTML("afterbegin", '<svg class="un-emb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UNI_EMB[b.id] + "</svg>"); }
+    if (E.end && E.end.classList) { const wide = !!E.end._on && !uniMovesLeft().length; if (E.end._uniWide !== wide) { E.end._uniWide = wide; E.end.classList.toggle("un-wide", wide); } }
+    if (_uniPop && (_uniPop.kind === "askend" || _uniPop.kind === "askrun") && E.end && !E.end._on && _uniPop.kind === "askend") uniPopClose();   // (the turn went on without it)
+}
+// each frame the fan is synced (js/cardfan.js cardFanSync): the page's class, the soft hexagons' outlines (once), and your tile's counts and Instinct's meter when they change
+function uniSync() {
+    if (typeof document === "undefined" || !document.body || !document.body.classList) return; const B = document.body, on = uniformOn();
+    if (B.classList.contains("uni") !== on) { B.classList.toggle("uni", on); if (on && B.style && typeof B.style.setProperty === "function") { B.style.setProperty("--un-hx", uniSoftHex(54, 50, 7)); B.style.setProperty("--un-hxi", uniSoftHex(50, 46, 6)); B.style.setProperty("--un-hxb", uniSoftHex(78, 70, 9)); B.style.setProperty("--un-hxbi", uniSoftHex(74, 66, 8)); B.style.setProperty("--un-cell", uniSoftHex(24, 22, 3)); B.style.setProperty("--un-hxp", uniSoftHex(60, 54, 7)); B.style.setProperty("--un-hxpi", uniSoftHex(56, 50, 6)); } }
+    if (!on || typeof _cf === "undefined" || !_cf || !_cf.el || typeof _cf.el.querySelector !== "function") return;
+    try { uniFoes(); } catch (e) { /* the enemy's side: never the battle's fall */ }
+    try { _uniActs(); } catch (e) { /* the two emblems */ }
+    try { _uniPortfolio(); } catch (e) { /* the picked follower's portfolio */ }
+    try { _uniPortLift(); } catch (e) { /* the roster away for it */ }
+    { const E = typeof _cbEls !== "undefined" ? _cbEls : null, P = E && E.peek; if (P && !P._uni && typeof P.addEventListener === "function") { P._uni = true; P.addEventListener("click", uniLogToggle); P.setAttribute("role", "button"); P.setAttribute("aria-label", "Battle log"); }   // (BATTLE LOG's block takes a tap)
+      if (P && P.classList) P.classList.toggle("open", (!!_uniPop && _uniPop.kind === "log") || (typeof cardBattleLogFull === "function" && cardBattleLogFull()));   // (its arrow turns while its window is open)
+      if (_uniPop && _uniPop.el.isConnected) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniPopClose(); else _uniPop.fill(_uniPop.el.querySelector(".un-popin"), false); } }
+    const you = _cf.el.querySelector(".cf-chip.un-you"); if (!you) return;
+    const D = typeof cardBattleDeckState === "function" ? cardBattleDeckState() : null, I = typeof _cb !== "undefined" && _cb.inst && typeof instinctOn === "function" && instinctOn() ? _cb.inst : null, S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
+    try { _uniStore(); } catch (e) { /* the bank as storage */ }
+    const PL = typeof cardBattlePiles === "function" ? cardBattlePiles() : null;   // (ONE HAND, main's 2026-11-17vc: your deck and discard pile; their counts on your tile's chips, the discard's chip tapped to look through it)
+    { const dc = you.querySelector('.un-chipx[data-u="disc"]'); if (dc && !dc._unBound) { dc._unBound = true; dc.addEventListener("pointerdown", ev => ev.stopPropagation()); dc.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (typeof cardFanPileOpen === "function" && cardFanPileOpen()) _cfPileClose(); else if (typeof _cfPileOpen === "function") _cfPileOpen(); }); } }
+    const key = (D ? D.handN + "/" + D.left : "") + "|" + (I ? I.level + ":" + Math.floor(I.ticks) : "") + "|" + (S ? S.left : "") + "|" + (PL ? [PL.deck, PL.discard, PL.state, PL.hand, PL.max].join() : ""); if (you._unKey === key) return; you._unKey = key;
+    const set = (u, v) => { const e = you.querySelector('.un-chipx[data-u="' + u + '"] b'); if (e) e.textContent = v; }; set("hand", PL ? PL.hand + "/" + PL.max : D ? D.handN : 0); set("deck", PL ? PL.deck : D ? D.left : 0); set("disc", PL ? PL.discard : 0);
+    you.classList.toggle("un-piles", !!PL); { const dk = you.querySelector('.un-chipx[data-u="deck"]'); if (dk) { dk.classList.toggle("low", !!PL && PL.state === "low"); dk.classList.toggle("empty", !!PL && PL.state === "empty"); } }
+    const M = you.querySelector(".un-inst"); if (M) uniInst(M, I ? I.level : 0, I ? I.ticks : 0, !!I);
+    const bank = typeof cardFanBank === "function" ? cardFanBank() : null;   // the bank's end cap: what the deck still holds (the deck is named once, on your tile's chip: the owner, "deck's written twice")
+    if (bank && typeof bank.querySelector === "function" && !(typeof cardBattleStoreOn === "function" && cardBattleStoreOn())) { let cap = bank.querySelector(":scope > .cbk-cap"); if (!cap) { cap = document.createElement("b"); cap.className = "cbk-cap"; bank.appendChild(cap); } cap.innerHTML = "<b>" + (S && S.left !== null && S.left !== undefined ? S.left : "\u221e") + "</b><small>LEFT</small>"; }
+}

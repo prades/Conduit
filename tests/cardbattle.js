@@ -3884,7 +3884,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const cb = rd('js/cardbattle.js'), core = rd('js/corehud.js'), fan = rd('js/cardfan.js'), html = rd('game.html');
         ok(/!\(typeof hudSlim === "function" && hudSlim\(\)\)\) ours\.push\(player\)/.test(cb), 'no enemy of a battle goes for the cube when slim');
         ok(/classList\.toggle\("core-slim", slim\)/.test(core) && /body\.core-slim #coreHud > :not\(\.core-slab\) \{ display: none !important; \}/.test(html), 'THE CORE keeps only its slab');
-        ok(/cubeOpenSet\(shown \? !cubeIsOpen\(\) : false\)/.test(fan) && /if \(you\) _cf\.view = open \? "own" : "hand";/.test(fan) && /if \(_cf\.view === "hand"\) for \(const s of C\.querySelectorAll\("\.cb-enh \.cb-card"\)\)/.test(fan), 'YOU\'s plate opens the four in place of the hand');
+        ok(/cubeOpenSet\(shown \? !cubeIsOpen\(\) : false\)/.test(fan) && /if \(you\) _cf\.view = open \? "own" : "hand";/.test(fan) && /else if \(_cf\.view === "hand"\) doHand\(\); else doOwn\(\);/.test(fan), 'YOU\'s plate opens the four in place of the hand');
     });
 
     check('THE FOLLOWER A CARD GOES ONTO, LIT (the owner, 2026-12-18: "you move the card over to the creature tile or the creature roster menu tab, and that creature tab or tile lights up"; "Plate and hex together", "Light up red"): an energy card over one of yours, gold; a tactic card over one that cannot play it, red with why; over the shown one on the floor, that one; a MODIFY card over an attack card, its follower; let go on the shown one\'s own plate, it plays it (over the rest of the hand, nothing); the plate\'s mark and the hex drawn', () => {
@@ -3936,7 +3936,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const T0 = _cb.turn; _cb.turn = { who: 'foe' }; o.notYours = cardBattleDragUnit({ clientX: 0, clientY: 0 }, f, null); _cb.turn = T0; o.squares = cardBattleWalkSquares(f).length; cardBattleReset(); return o; })()`);
         same(r.cube, false, 'the cube\'s plate is not lifted'); same(r.spent, false, 'one with its order'); same(r.notYours, false, 'out of your round'); ok(r.squares > 0, 'tiles to light: ' + r.squares);
         const fan = rd('js/cardfan.js'), cb = rd('js/cardbattle.js'), cs = rd('js/cardshapes.js');
-        ok(/s\.dataset\.kind !== "walk"\);/.test(fan), 'no MOVE card in the fan'); ok(/closest\("\.cf-chip\[data-i\]"\)/.test(fan) && /cardBattleDragUnit\(e, f, ch\)/.test(fan), 'a plate pressed and moved is lifted; a tap stays a tap');
+        ok(/\(s\.dataset\.kind !== "walk" \|\| uniOn\)\);/.test(fan), 'no MOVE card in the fan'); ok(/closest\("\.cf-chip\[data-i\]"\)/.test(fan) && /cardBattleDragUnit\(e, f, ch\)/.test(fan), 'a plate pressed and moved is lifted; a tap stays a tap');
         ok(/_cbDrag = \{ f, kind: "walk", id: null,[^}]*plate: true \}/.test(cb), 'the lifted plate is the MOVE drag (its tiles lit, js/cardshapes.js _csDrawWalk; let go, a MOVE order)'); ok(/ctx\.globalAlpha = 0\.38 \* br/.test(cs), 'the tiles lit plainly');
     });
 
@@ -4646,7 +4646,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/class="cbk-orb/.test(fan) && /data-kind="energy"/.test(fan) && /closest\("\.cb-card, \.cbk-orb"\)/.test(cb), 'its orbs lifted as energy');
         ok(/function _cfLink\(L\)/.test(fan) && /querySelector\("\.cb-inst"\)/.test(fan) && /cbk-beam/.test(fan) && /cbk-fly/.test(fan) && /cbk-float/.test(fan) && /cbk-pulse/.test(fan), 'the link: from the strip, a beam, the flying orbs, the float, the pulse');
         ok(/#cbScreen #cbBank \{/.test(css) && /@keyframes cbkSpin/.test(css) && /@keyframes cbkFlyX/.test(css) && /@keyframes cbkBeam/.test(css) && !/#cbBank[^\n]*shadowBlur/.test(css), 'by CSS');
-        ok(/if \(s\.dataset\.kind === "energy" && \(its \|\| !_cfOneHand\(\)\)\) continue;/.test(fan), 'no energy card in the fan while there is a bank (one hand: tests/onehand.js)');
+        ok(/if \(enr && \(!_cfOneHand\(\) \|\| \(its && \(!uniOn \|\| /.test(fan), 'no energy card in the fan while there is a bank (one hand: tests/onehand.js)');
         ok(/function _cfBankDock\(\)/.test(fan) && /function _cfInstGauge\(I\)/.test(fan) && /class="cbk-inst"/.test(fan) && /class="cbk-slot"/.test(fan) && /body:not\(\.noglass\) #cbScreen #cbBank \.cbk-tube \{/.test(css) && /body:not\(\.noglass\) #cbScreen \.cb-inst \{ display: none; \}/.test(css), 'THE ENERGY CONDUIT (2026-12-21): docked on the shelf, its Instinct gauge, its empty slots, its tube in the glass look only, the strip under the banner away there');
     });
     group('THE PROS/CONS SET (the owner, 2026-12-22: vetted 19 kept, 5 cut, then "Just write them"; docs/PROS-CONS-CARDS.md)');
