@@ -25,7 +25,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-26 — UNDO on the battle screen, and END TURN waited for
 - **Context:** a step in planning could be taken back only by RESET, a tiny mark on a follower's card; the last order given played the round out at once.
 - **Decision (the owner's):** an undo for every step ("Undo the energy that went onto a follower, that type of thing"); the round waits for END TURN ("Wait for END TURN", picked by question box); undoing a follower takes back whoever "interacted with that follower or moved in their spot"; a finished creature's tile and card greyed, each with a slide to undo; the tile stays still under the finger with "a digital flicker effect".
-- **Status:** Implemented in build `2026-11-17wn`, on the uniform battle screen. Supersedes "END TURN comes on its own" there. What hangs on what, one press a step, the distances and the flicker's look are the agent's, provisional. Source: `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md` (the uniform battle screen).
+- **Status:** Implemented in build `2026-11-17wq`, on the uniform battle screen. Supersedes "END TURN comes on its own" there. What hangs on what, one press a step, the distances and the flicker's look are the agent's, provisional. Source: `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md` (the uniform battle screen).
 
 ### 2026-12-26 — A creature's card stands in its roster's place, on both sides, with what is on it inside
 - **Context:** the uniform battle screen's pane of effects stood beside the roster, and an enemy's card on a pin beside its column.
@@ -52,6 +52,14 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decision:** GRINDSTONE the Brawler (Elemental), CAPSTONE the Mage (Golem), AMBERLASH the Technician (Mollusk): their looks, attacks, abilities and Ultimates in words; ROCK's everyday hits put on no status; AMBERLASH plain ROCK, its lightning tongue only its look.
 - **Their looks:** approved the same day as 3D drafts, in blue-grey slate (the interview's warm brown superseded).
 - **Status:** Designed in part; the three and their everyday attacks in the test chamber the same day (above). Source: `ROCK-LINE.md`.
+
+## DECISION: the healing bay removed; HIT and STAND give advice instead of healing (2026-12-26, build `2026-11-17wl`, branch `claude/sharp-meitner-whvn59`)
+- **Context:** since every battle ends with a full heal, nothing was left for the Experiment Lab's healing bay to heal, nor for HIT and STAND, The Underground's healers (designed 2026-12-19, not built). The owner: "Interview me about the healing bay".
+- **Decision** (question boxes, two rounds): **"HEALING BAY: take it out"**, **"BAY'S SPOT: open floor"**. **"HIT AND STAND: after a loss"**, **"rival advice"**, **"you hear them"**, **"the rigged fight"**: their door opens after your first loss in The Underground (JACKPOT's rigged fight counts), you hear them shouting, HIT tells you how to hit harder against whoever beat you and STAND how to survive them.
+- **Alternatives passed over:** the bay a boost pad, a bonding spot or scenery, or run by a nurse robot or by HIT and STAND; HIT and STAND the only healers, fixers before a fight, or dropped; for the spot, the Cold Storage's stairs, a conversion machine, a breeding nest.
+- **Status:** the removal Implemented and Verified (`tests/hexfloor.js`); HIT and STAND Designed in part, nothing built.
+- **Supersedes** the healing bay of 2026-12-11 and 12, and HIT and STAND's healing and their door for a hurt follower of 2026-12-19.
+- **Canonical:** `FACILITY.md`, `COMBAT.md` §10b, `FACILITY-CIRCUIT.md` §0.
 
 ## DECISION: followers are back at full health after every battle (2026-12-26, build `2026-11-17vb`, branch `claude/sharp-meitner-whvn59`)
 - **Context:** a follower knocked out came back at full health at the battle's end (2026-12-06), but one still standing kept its wounds, so surviving hurt was worse than falling.

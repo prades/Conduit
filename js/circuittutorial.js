@@ -90,15 +90,28 @@ const CIRCUIT_TUTORIAL = {
             undoDone: "Good as new. Everything you order can be taken back until you END TURN. Now hit it!",
             free: "Move, attack, energy, and a clean save. That's a match! Finish it!",
             freeNoUndo: "Move, attack, energy. That's a match! Finish it!",   // (till lesson 7 is built: no "clean save" to speak of; the agent's cut of the approved line)
-            plan: "Two followers, two orders. Give each one a card, then END TURN: they play out in the order you gave them.",
+            // THE REDESIGN, BATTLE 2 (the owner, 2026-12-26: "Looks good"; FACILITY-CIRCUIT.md 0.T, lessons 9 to 16): a goal each time, nothing refused
+            plan: "Two followers, two orders. Pick one, give it a card; pick the other, give it a card. Then END TURN and watch them go.",
+            lent: "A gift for the show: a few cards from my own sleeve. See MODIFY in your hand? Drop one on an attack and it hits like it means it.",
+            sets: "Crowded hand? Tap a name above your cards, ATTACKS, MODIFY, ENERGY, and it shows only those. Tap again for all of them.",
+            bank: "Full hand, nowhere to draw? Drag an energy card onto the bank on your tile. It waits there, it still pays, and your hand has room again.",
+            dice: "Round three! Every creature rolls its die. Open your follower's card and tap DIE: that's what the roll gives it, until the next one.",
+            instinct: "Feel that? Press forward and your Instinct climbs. Higher Instinct: more cards each turn, and a bigger bank.",
             finish: "Now finish the match! Give my crowd a knockout!",
         },
         hints: { pick: "TAP YOUR FOLLOWER", move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undo: "TAKE IT BACK: TAP UNDO", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
             plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH",
-            finish: "KNOCK OUT TOASTY'S EGGS" },
+            lent: "DROP A MODIFY CARD ON AN ATTACK", sets: "TAP A NAME ABOVE YOUR HAND", bank: "DRAG ENERGY ONTO YOUR BANK", dice: "OPEN ITS CARD · TAP DIE",
+            finish: "KNOCK OUT THE EGGS" },   // (finish: it said TOASTY'S EGGS in the ice Carrier's match too)
         beeps: { start: "READY · CHALLENGER DETECTED", evolve: "◆ ENERGY · EVOLVE", lost: "0:00 · I'M DONE" },   // (WHIRR · FULL POWER, BEEP? and ...BEEP? went with the freeze and the coaching, 2026-12-12)
         refuse: "\u25c6 FIRST: ",   // (an order the lesson does not want this turn: the banner says so, with the step's hint)
-        finishBy: 4,                    // battle 2: the round the finish comes at the latest, if the Carrier's egg has not evolved by then (the agent's, PROVISIONAL)
+        finishBy: 7,                    // battle 2: the round the finish comes at the latest, whatever is still untaught (the agent's, PROVISIONAL; 4 till the redesign: its goals each get a round)
+        // BATTLE 2'S GOALS, in order (lessons 10, 11, 12 and 14): each is the lesson of a round of yours till it is met, then the next comes at once; one not met in its round is passed, and one
+        // that cannot be met now (no MODIFY card for an attack in the hand, no set to tap, no bank) is passed over. THE DICE's is round 3's, when every die rolls (the agent's, PROVISIONAL)
+        goals: ["lent", "sets", "bank", "dice"],
+        // THE LENT TEACHING DECK (the owner, 2026-12-26: "Lend a small teaching deck"; the four cards approved with the draft): battle 2 alone is dealt from it, by the game's own rule (the opening
+        // five, then your Instinct level a turn); none of it is yours, so nothing is given back. How many of each, and of energy: THE AGENT'S, PROVISIONAL
+        lend: { name: "THE CRYSTAL'S", tactics: { heavy_blow: 2, guard_break: 2, perfect_block: 2, focus: 2 }, energy: 10 },
     },
     hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE TOASTY IN THE SERVER ROOM", next: "CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB", back: "GO BACK TO THE CRYSTAL" },
     types: ["brawler", "sniper", "camper"],   // the three: one of each class, in a random order
@@ -589,34 +602,79 @@ function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, uid: (_ct.p
 //   1 health until battle 1's round 4 and battle 2's finish, so every lesson comes (battle 2's: its egg evolving).
 // A STEP'S CARD ONLY (the agent's, PROVISIONAL): while a step names a card, an order of another is refused with the step's hint; a step whose card cannot be played now is passed. The robot's side in a
 //   lesson match: battle 1's Carrier plays no tactic card till round 4 (its egg's plain hit: VANGUARD's); battle 2's plays its deck by its style. NOT HERE: your cube's part (no class on the hexagon
-//   floor: nothing of the cube's to teach), tactic cards of your own deck (no step names one), the Ultimate (its own pop-up, not built).
+//   floor: nothing of the cube's to teach), the Ultimate (its own pop-up, not built).
+// THE REDESIGN (the owner, 2026-12-26; FACILITY-CIRCUIT.md 0.T): battle 1 locked, one action at a time, opening on PICK (the uniform screen); battle 2 a goal each time on the Crystal's lent deck:
+//   two orders, then THE LENT CARDS, THE SETS, THE BANK (each the next at once when one is met), THE DICE in round 3 with the Instinct line, then the finish. Nothing is refused in battle 2.
 function _ctLX() { return CIRCUIT_TUTORIAL.lessons; }
-function circuitTutorialLesson() { const L = _ct.lesson; return L ? { match: L.match, step: L.step, round: L.round, evolved: L.evolved || 0, done: L.done.slice(), released: !!L.released, hint: L.hint, beeps: L.beeps.slice() } : null; }
+function circuitTutorialLesson() { const L = _ct.lesson; return L ? { match: L.match, step: L.step, round: L.round, evolved: L.evolved || 0, done: L.done.slice(), released: !!L.released, hint: L.hint, beeps: L.beeps.slice(), goal: L.cur || null, passed: (L.passed || []).slice() } : null; }
 function circuitTutorialLessonHint() { return _ct.lesson ? _ct.lesson.hint : ""; }
 function _ctLName(f) { return typeof unitTypeLabel === "function" && f ? String(unitTypeLabel(f)) : "FOLLOWER"; }
 function _ctLFill(t, f) { const sq = _ctLSquad(), g = f || sq[0], own = k => g && typeof cardBattleCards === "function" ? (cardBattleCards(g).find(c => c.kind === k) || {}).name : null, sec = own("move"), bas = own("basic"); return String(t).replace(/\{NAME\}/g, _ctLName(g)).replace(/\{SECOND\}/g, sec || "ITS SECOND ATTACK").replace(/\{BASIC\}/g, bas || "ITS BASIC ATTACK"); }
 function _ctLSquad() { return typeof _cbSquad === "function" ? _cbSquad().filter(f => f && f.isFollower && !f.dead && f.health > 0) : []; }
 function _ctLRobot() { const L = _ct.lesson; return L ? _ctRobot(L.robot) : null; }
 function _ctBeep(k) { const r = _ctLRobot(), t = _ctLX().beeps[k]; if (_ct.lesson && t) _ct.lesson.beeps.push(t); if (!r || !t || typeof floatingTexts === "undefined") return; floatingTexts.push({ world: true, x: r.x, y: r.y, text: t, color: r.col || "#ffe733", size: 13, life: 110, vy: -0.03 }); }
-function _ctLSay(k, f, now) { const t = _ctLFill(_ctLX().lines[k], f); if (typeof dialogueSay === "function") dialogueSay("crystal", t, { key: "ctut:lesson:" + k + ":" + (_ct.lesson ? _ct.lesson.round : 0), group: "ctut:lesson", now: !!now }); return t; }
+function _ctLSay(k, f, now, group) { const t = _ctLFill(_ctLX().lines[k], f); if (typeof dialogueSay === "function") dialogueSay("crystal", t, { key: "ctut:lesson:" + k + ":" + (_ct.lesson ? _ct.lesson.round : 0), group: group || "ctut:lesson", now: !!now }); return t; }
 function _ctLHint(k, f) { const L = _ct.lesson; if (!L) return; L.hint = k ? _ctLFill(_ctLX().hints[k], f) : ""; }
 // a Carrier's match begins with its cards (js/circuitcards.js circuitCardsBegin, a tutorial line-up): the lesson of that match
 function circuitTutorialLessonBegin(robotId) {
     const M = _ctMatch(_ct.beat); if (!M || M.robot !== robotId) { _ct.lesson = null; return null; }
-    _ct.lesson = { match: _ct.beat, robot: robotId, step: null, round: 0, i: -1, evolved: 0, done: [], beeps: [], released: false, hint: "", want: null, attached: false };
+    _ct.lesson = { match: _ct.beat, robot: robotId, step: null, round: 0, i: -1, evolved: 0, done: [], beeps: [], released: false, hint: "", want: null, attached: false, cur: null, curAt: 0, chained: false, passed: [], inst0: typeof _cbInstLevel === "function" ? _cbInstLevel() : 1, pickAt: -1e9, pickF: null };
     _ctBeep("start"); return _ct.lesson;
 }
 function circuitTutorialLessonEnd() {
     const L = _ct.lesson; if (!L) return; _ct.lesson = null;
-    if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:lesson");
+    if (typeof dialogueDismiss === "function") { dialogueDismiss("ctut:lesson"); dialogueDismiss("ctut:lesson:instinct"); }
 }
 // THE STEPS, in order: battle 1's by its rounds; battle 2's by what has happened
 function _ctLNext(L) {
     if (L.match === "carrier") { const order = ["move", "attack", "energy", "free"]; const k = order.indexOf(L.step); if (L.step && L.step !== "free" && L.done.indexOf(L.step) < 0) return L.step; return order[Math.min(order.length - 1, k + 1)]; }
     if (L.step === "finish") return "finish";
     if (!L.step) return "plan";
-    if (L.evolved && L.evolved < L.round || L.round >= _ctLX().finishBy) return "finish";   // (the round after its egg evolved; by finishBy all the same)
+    if (L.round >= _ctLX().finishBy) return "finish";   // (by finishBy, whatever is untaught)
+    const g = _ctLGoal(L); if (g) return g;   // (a goal of the redesign: this round's lesson)
+    if (!_ctLGoalComing(L) && L.evolved && L.evolved < L.round) return "finish";   // (every goal met or passed, and the round after its egg evolved)
     return "wait";
+}
+// BATTLE 2'S GOALS (the redesign): the one to teach now, the ones that cannot be met now passed over; whether one is still to come (THE DICE's, before its round)
+function _ctLGoalCan(k) {
+    try {
+        if (k === "lent") return typeof cardBattleCards === "function" && _ctLSquad().some(f => cardBattleCards(f).some(c => c.kind === "chance" && c.ready && typeof tacticDef === "function" && (tacticDef(c.id) || {}).attack));
+        if (k === "sets") return typeof uniformOn === "function" && uniformOn() && typeof _cb !== "undefined" && !!_cb.tc && !!_cb.en && (function () { const S = {}; for (const id of _cb.tc.hand) if (id !== "shuffle") S[typeof tacticType === "function" ? tacticType(id) : "other"] = 1; if (_cb.en.hand.length || _ctLEnergyCan()) S.energy = 1; return Object.keys(S).length > 1; })();   /* (the uniform screen, and two sets in the hand at least, one alone having no name over it: its energy counted when the deck can give one, _ctLGoalSet) */
+        if (k === "bank") { const S = typeof cardBattleStore === "function" ? cardBattleStore() : null; return !!S && S.on && S.room > 0 && (cardBattleEnergyHand().length > 0 || _ctLEnergyCan()); }   /* (the bank with room, and an energy card in the hand or one the deck can give: _ctLGoalSet) */
+        if (k === "dice") return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.dice !== false && typeof DICE_BATTLE !== "undefined" && typeof _cb !== "undefined" && _cb.round === DICE_BATTLE.firstRollRound && typeof diceStateOf === "function" && _ctLSquad().some(f => { const D = diceStateOf(f); return !!D && D.faces && D.faces.length > 0; });
+    } catch (e) {}
+    return false;
+}
+function _ctLEnergyCan() { try { return typeof _cbPileDraw === "function" && typeof _cbHandRoom === "function" && _cbHandRoom(_cb) > 0 && _cb.en.pool.length > 0; } catch (e) { return false; } }   // (the deck can give your hand an energy card now)
+function _ctLGoalOpen(L, k) { return L.done.indexOf(k) < 0 && L.passed.indexOf(k) < 0; }
+function _ctLDiceAhead() { return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.dice !== false && typeof DICE_BATTLE !== "undefined" && typeof _cb !== "undefined" && _cb.round < DICE_BATTLE.firstRollRound; }
+function _ctLGoalComing(L) { return _ctLGoalOpen(L, "dice") && _ctLDiceAhead(); }
+function _ctLGoal(L) {
+    if (_ctLGoalOpen(L, "dice") && _ctLGoalCan("dice")) return "dice";   // (round 3 is THE DICE's, whatever else waits)
+    for (const k of _ctLX().goals) { if (!_ctLGoalOpen(L, k)) continue; if (k === "dice") { if (_ctLDiceAhead()) continue; L.passed.push(k); continue; } if (_ctLGoalCan(k)) return k; L.passed.push(k); }
+    return null;
+}
+function _ctLGoalSet(L, k, chained) { L.step = k; L.cur = k; L.curAt = L.round; L.chained = !!chained; _ctLSay(k, null, !!chained); _ctLHint(k);   /* (one that comes as the last is met is said at once; a round's first waits its turn in the box) */
+    if (k === "bank" || k === "sets") try { if (!cardBattleEnergyHand().length && _ctLEnergyCan()) { _cbPileDraw(_cb, 1, "energy", true); if (typeof _cbRefresh === "function") _cbRefresh(); } } catch (e) {}   // (THE SETS' and THE BANK's lessons with no energy card left in your hand: the deck's next one is drawn, a second set to name and a card to store; the agent's, PROVISIONAL)
+}
+// A GOAL MET (the hooks below): done, and the next one that can be met now comes at once
+function _ctLGoalDone(k) {
+    const L = _ct.lesson; if (!L || L.match !== "next" || L.cur !== k || L.released) return false;
+    _ctLDone(k); L.cur = null; const g = _ctLGoal(L); if (g) { if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:lesson");   /* (the line of the goal met goes: the next one's comes) */ _ctLGoalSet(L, g, true); } else _ctLHint(""); return true;
+}
+function circuitTutorialLessonTactic(id, f) { if (typeof tacticType === "function" && tacticType(id) === "modify") _ctLGoalDone("lent"); }   // a tactic card placed (js/cardbattle.js _cbTcPlace): lesson 10
+function circuitTutorialLessonSet(key) { if (key) _ctLGoalDone("sets"); }   // a set of the hand opened (js/battleui.js uniHandSet): lesson 11
+function circuitTutorialLessonStored(el) { _ctLGoalDone("bank"); }   // an energy card stored (js/cardbattle.js cardBattleStoreIn): lesson 12
+function circuitTutorialLessonDie() { _ctLGoalDone("dice"); }   // its card opened anew, or DIE tapped on it: lesson 14
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("pointerup", ev => { try { if (_ct.lesson && _ct.lesson.cur === "dice" && ev.target && ev.target.closest && ev.target.closest('.pc-tab[data-tab="die"]')) circuitTutorialLessonDie(); } catch (e) {} }, true);
+// THE LENT TEACHING DECK (js/circuitcards.js circuitCardsBegin, as battle 2's lesson begins): { energy, tactics, deck } as js/decks.js deckBattleCards gives a deck, or null. Its energy: the
+// elements the deck you have would give (before the starter's pick: NEUTRAL), so many
+function circuitTutorialLessonDeck() {
+    const L = _ct.lesson; if (!L || L.match !== "next") return null;
+    const D = _ctLX().lend, tactics = [], energy = []; for (const id in D.tactics) if (typeof tacticDef !== "function" || tacticDef(id)) for (let i = 0; i < D.tactics[id]; i++) tactics.push(id);
+    const own = typeof deckBattleCards === "function" ? deckBattleCards().energy : [], els = []; for (const el of own) if (els.indexOf(el) < 0) els.push(el); if (!els.length) els.push("neutral");
+    for (let i = 0; i < D.energy; i++) energy.push(els[i % els.length]);
+    return { energy, tactics, deck: D.name };
 }
 function _ctLDone(k) { const L = _ct.lesson; if (L && L.done.indexOf(k) < 0) L.done.push(k); }
 // the Carrier's egg evolved (circuitTutorialRobotEvolved): battle 2's finish comes the round after
@@ -625,6 +683,9 @@ function _ctLEvolved() { const L = _ct.lesson; if (L && L.match === "next" && !L
 function circuitTutorialLessonRound() {
     const L = _ct.lesson; if (!L || typeof _cb === "undefined") return;
     L.round = _cb.round; L.attached = false; L.want = null;
+    const was = L.step;
+    if (L.match === "next" && L.cur && L.done.indexOf(L.cur) < 0) { if (L.chained) L.chained = false; else { L.passed.push(L.cur); L.cur = null; } }   // (a goal not met in its round is passed; one that came mid-round has this round)
+    if (L.match === "next" && L.step && !L.released && _ctLGoalOpen(L, "lent")) _ctLLentPay();
     const step = _ctLNext(L); L.step = step;
     if (L.match === "carrier") {
         if (step === "free") { if (!L.released) { L.released = true; _ctLSay(L.done.indexOf("undo") >= 0 ? "free" : "freeNoUndo"); } _ctLHint(""); }
@@ -632,18 +693,33 @@ function circuitTutorialLessonRound() {
         else { if (L.saidAt !== step) { L.saidAt = step; _ctLSay(step); } _ctLHint(step); L.want = step === "move" ? "walk" : step === "attack" ? "basic" : "attach";
             if (!_ctLCan(L.want)) { _ctLDone(step); L.want = null; _ctLHint(""); } }   // (its card cannot be played now: the step is passed)
     } else {
-        if (step === "plan") { _ctLSay("plan"); _ctLHint("plan"); _ctLDone("plan"); }
-        else if (step === "wait") _ctLHint("wait");
-        else if (step === "finish") { if (!L.released) _ctLFinish(L); else _ctLHint("finish"); }
+        if (step === "plan") { _ctLSay("plan"); _ctLHint("plan"); _ctLDone("plan"); _ctLLentSure(); }
+        else if (step === "wait") { L.cur = null; _ctLHint("wait"); }
+        else if (step === "finish") { L.cur = null; if (!L.released) _ctLFinish(L); else _ctLHint("finish"); }
+        else if (step === was && L.cur === step) _ctLHint(step);   // (a goal that came at once in the last round: this round is its own, nothing said twice)
+        else _ctLGoalSet(L, step, false);
+        if (L.round > 1 && !L.released && L.done.indexOf("instinct") < 0 && ((typeof _cbInstLevel === "function" ? _cbInstLevel() : 1) > L.inst0 || L.round >= 3)) { _ctLDone("instinct"); _ctLSay("instinct", null, false, "ctut:lesson:instinct"); }   // (lesson 15: no goal; said when your Instinct has gone up, or in round 3)
     }
 }
 // LESSON 1, PICK, and 2, ITS CARD (the redesign; the uniform battle screen only: there a follower's cards are in sight once you have picked it, and the tutorial does not pick it for you)
 function _ctLPickFirst(L) { return !L.picked && typeof uniformOn === "function" && uniformOn() && !(typeof _cbEls !== "undefined" && _cbEls && _cbEls.popF && typeof player !== "undefined" && _cbEls.popF !== player); }
 function circuitTutorialLessonPicked(f) {   // one of yours picked (js/battleui.js _uniPortfolio): its card's line, then MOVE's
-    const L = _ct.lesson; if (!L || L.want !== "pick") return; L.picked = true; _ctLDone("pick"); if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:lesson");   /* (the asking line goes: it is done) */ _ctLSay("card", f, true); L.saidAt = "move"; _ctLSay("move", f); _ctLHint("move", f); L.want = "walk";
+    const L = _ct.lesson; if (!L) return;
+    { const now = _ctF(), fresh = f !== L.pickF || now - L.pickAt > 3; L.pickAt = now; L.pickF = f; if (fresh && L.cur === "dice") circuitTutorialLessonDie(); }   // (lesson 14: its card opened anew)
+    if (L.want !== "pick") return; L.picked = true; _ctLDone("pick"); if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:lesson");   /* (the asking line goes: it is done) */ _ctLSay("card", f, true); L.saidAt = "move"; _ctLSay("move", f); _ctLHint("move", f); L.want = "walk";
     if (!_ctLCan("walk")) { _ctLDone("move"); L.want = null; _ctLHint(""); }
 }
 function _ctLFinish(L) { L.released = true; _ctLSay("finish"); _ctLHint("finish"); }
+// lesson 10 needs one of them to be paid for: if no attack's MODIFY card of your hand can be played as its round begins (a Mage's basic hit took the energy, say), the deck's next energy
+// cards are drawn till one can, three at most, within the hand (the agent's, PROVISIONAL: a lesson's hand holds what the lesson names, as battle 1's does)
+function _ctLLentPay() {
+    try { _ctLLentSure(); for (let n = 0; n < 3 && !_ctLGoalCan("lent") && _cb.en.pool.length && _cbHandRoom(_cb) > 0; n++) _cbPileDraw(_cb, 1, "energy", true); if (typeof _cbRefresh === "function") _cbRefresh(); } catch (e) {}
+}
+// lesson 10 needs a MODIFY card for an attack in your opening hand: if the deal brought none, one of the deck's is changed for another card of the hand (the agent's, PROVISIONAL)
+function _ctLLentSure() {
+    try { const T = _cb.tc, atk = id => typeof tacticDef === "function" && !!(tacticDef(id) || {}).attack; if (!T || !T.hand || T.hand.some(atk)) return;
+        const j = T.pool.findIndex(atk), i = T.hand.findIndex(id => id !== "shuffle" && !atk(id)); if (j < 0 || i < 0) return; const a = T.hand[i]; T.hand[i] = T.pool[j]; T.pool[j] = a; if (typeof _cbRefresh === "function") _cbRefresh(); } catch (e) {}
+}
 function _ctLCan(want) {   // can the step's card be played by one of yours now?
     const sq = _ctLSquad(); if (!sq.length) return false;
     if (want === "attach") return typeof cardBattleEnergyHand === "function" && cardBattleEnergyHand().length > 0;

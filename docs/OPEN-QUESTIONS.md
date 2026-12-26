@@ -8,7 +8,9 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-11-14, the balance targets** (build `2026-11-14t`; the owner: "Freeze the targets"): fixed at Brawler 79, Mage 44, Technician 35. Still open: SUNDEW at 69% of its target after its sting's buff, the Hornshell at 69%, the Rimestar and the Frost Maw at 74%, the Goo Proxy at 75% (the last three within a point or two of their bands). As it stood: **the balance targets move** (build `2026-11-14q`): a role's target is the middle score of its forms, so lifting some forms raises the target and others fall out of the band without changing (the Rimestar). The owner has not set fixed targets; until then a pass can chase its own tail. SUNDEW is at 55% of the Brawler target with its heal measured (about 8 a second): what lifts it is not decided.
 
-**Fault to look into, 2026-12-26** (build `2026-11-17wf`): `tests/healbay.js`, "a follower at 30% beside you: it walks to its hex, stands there till whole, then comes back to you", failed once in a full run and once in 12 runs after it ("it stayed on the bay"), and passed 12 of 12 on main's `2026-11-17wc`: a now-and-then failure; its cause not looked into.
+**Fault to look into, 2026-12-26** (build `2026-11-17wh`): `tests/cardbattle.js`, THE ROBOTS ROLL THEIR OWN INTELLIGENCE ("its prey walked out of its reach before its slot, a roll of 0.6: its bite made from where it stands and missed"), failed once in a full run (the robot's form walked, no bite made), then passed 8 of 8 on that build and 8 of 8 on main's `2026-11-17wf`: a now-and-then failure; its cause not looked into.
+
+*(Closed 2026-12-26: the healing bay and its suite are gone, build `2026-11-17wl`.)* **Fault to look into, 2026-12-26** (build `2026-11-17wf`): `tests/healbay.js`, "a follower at 30% beside you: it walks to its hex, stands there till whole, then comes back to you", failed once in a full run and once in 12 runs after it ("it stayed on the bay"), and passed 12 of 12 on main's `2026-11-17wc`: a now-and-then failure; its cause not looked into.
 
 **Open 2026-12-26, the tutorial on the uniform battle screen** (build `2026-11-17wf`): its first battle's lesson says "DRAG MOVE ONTO A LIT HEX", and on this screen the MOVE card is in sight only once you have tapped your follower (you pick it yourself: the owner, "You get to pick it"). Should the lesson first say to tap your follower, and in what words?
 
@@ -158,10 +160,16 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## UNDO on the battle screen (2026-12-26, build `2026-11-17wn`; `INSTINCT-BATTLES.md` §9.19b)
+## UNDO on the battle screen (2026-12-26, build `2026-11-17wq`; `INSTINCT-BATTLES.md` §9.19b)
 1. A card that does its work the moment it is played (a TEAM card, PACE TRADE, ASH LEDGER, a cube option) stays when you UNDO: the agent's, provisional. Should any of them be undoable?
 2. What comes back with an undone order (one aimed at it or its hex, a MOVE onto or through a hex it stays on, energy it lent, its FIELD RIG's price): the agent's reading of "interacted with that follower or moved in their spot", provisional.
 3. The Circuit tutorial's lesson 7, UNDO (`FACILITY-CIRCUIT.md` §0.T), waited on this button, named UNDO as its approved lines say: it can be built now.
+
+## HIT and STAND's advice (2026-12-26; `FACILITY-CIRCUIT.md` §0, "HIT AND STAND WITHOUT THE HEALING")
+1. **Where the tips come from:** read from the fight you lost (the element that hurt you most, who struck first, what your deck lacked), a set of lines for each rival, or both?
+2. **How often:** new advice after every loss, or once a rival? What do they say to a player who has not lost again?
+3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
+4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
 
 ## FIRE's cards and BURN (2026-12-26, build `2026-11-17wk`; `CARD-REDESIGN.md` §6.1)
 1. **Is burning worth weighing?** Nothing brings a card back from the discard pile yet, so OVERLOADED is nearly always better than NORMAL at the same price. It gets its weight with the cards that recycle, or by a price of its own. To see in play.
@@ -170,7 +178,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 4. **FLASHPOINT burning your deck** when a robot plays it: too harsh, or right?
 
 ## THE HEALING BAY, now that every battle ends with a full heal (2026-12-26, build `2026-11-17vb`; `COMBAT.md` §10b, `INSTINCT-BATTLES.md` rule 31)
-1. **What is the bay for?** Followers are whole after every battle, and in the players' game nothing found hurts one outside a battle (only a fight in real time, the fallback where the 3D view fails). Its rules are unchanged. Keep it as it is, give it another job, or take it out: the owner's.
+1. ~~**What is the bay for?**~~ **Answered 2026-12-26** (by interview): **"HEALING BAY: take it out"**, **"BAY'S SPOT: open floor"**. Removed in build `2026-11-17wl` (`FACILITY.md`).
 
 ## QUILLSTONE a GOLEM: GOLEM's own rules (2026-12-25, build `2026-11-17ur`; `QUILLSTONE-GOLEM.md`; **Answered 2026-12-25** by interview: below)
 **The answers** (the owner, 2026-12-25: "interview me about the changes that need to be made regarding golems"; question boxes, each naming GOLEM):
@@ -539,7 +547,7 @@ Every creature, the Ant Nest, the queens, the raids and the clone system are rem
 - **A saved game with no follower** (all lost, or saved before any) starts the Circuit's tutorial again, as a new game does (`circuitTutorialWanted`). **Answered: "Yes, restart it"** (the owner, 2026-12-12).
 - **`?hexfloor=off`** (the way back, *the agent's*): keep it, or remove the old floor with the old tutorial's code later?
 
-## The healing bay (2026-12-11, build `2026-11-17jo`; `COMBAT.md` §10b, `FACILITY.md`)
+## The healing bay (2026-12-11, build `2026-11-17jo`; `COMBAT.md` §10b, `FACILITY.md`) — *closed 2026-12-26: the bay is removed*
 - **How fast it heals:** a tenth of a follower's max a second (empty to whole in ten seconds) is the agent's stand-in.
 - **Its spot in the Experiment Lab's bay** (moved 2026-12-12, the owner: "Move the healing pad to the experiment lab"): the bay's west middle, where the stairwell down to the Cold Storage was, is the agent's; keep it, or another spot in the lab?
 - **When followers go to it on their own:** today, out of a fight, any of yours below its max while you and it are within 10 tiles of the bay; it stays till whole. Should it wait for you to step onto the bay, or only go when badly hurt?
