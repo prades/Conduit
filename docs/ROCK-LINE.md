@@ -1,6 +1,6 @@
 # Rock: the rock line of followers
 
-- **Status:** Designed in part, by interview (question boxes, 2026-12-26). **Nothing drawn or built.** Every number is open.
+- **Status:** Designed in part, by interview (question boxes, 2026-12-26). First look drafts drawn (§6), **not approved; nothing in the game.** Every number is open.
 - **The ask** (the owner, 2026-12-26, with three pencil sketches): "Guess what we have here"; asked whether it is the ROCK line: **"Yes it's the rock line, interview me"**.
 - **The pattern:** `GROUND-LINE.md` (the line before it), its build stages in `GROUND-LINE.md` §5. ROCK's place on the element chart (beats ICE, LIGHT, FIRE; weak to WATER, FLUX, BLOOM, METAL): `COMBAT.md` §11.
 
@@ -55,7 +55,16 @@
 - **Open:** its map utility, every number.
 
 ## 5. Open (the owner's)
-- **The looks:** no draft drawn yet; each is approved by the owner from pictures before anything is built (`GROUND-LINE.md` §3.4 is how).
+- **The looks:** round 1 drawn (§6), waiting for the owner; each is approved from pictures before anything is built.
 - Each creature's use on the map, AMBERLASH's above all (every Technician has one: `FOLLOWER-UTILITIES.md`).
 - The names of the second attacks and Ultimates; every reach, cost, damage and length in turns.
 - How ROCK is found: its robot in the Underground, its egg, its energy card and ward.
+
+## 6. The look drafts (design files; pictures only, nothing in the game)
+- **The ask** (the owner, 2026-12-26): "Draw all three now".
+- **What they are:** 3D models in `../design/evolutions/rock/rock-drafts.js`; `preview.js` draws one in a plain studio in seconds, `render.js` puts them into a served copy of the game's 3D view (no file of the game touched) and photographs them there.
+- **Round 1** (`../design/evolutions/rock/rounds/`: `round1-grindstone.jpg`, `round1-capstone.jpg`, `round1-amberlash.jpg`, `round1-together.jpg`, `round1-at-rest.gif`):
+  - **GRINDSTONE:** the sketch's own outline (its two crags, the steps down its left, the lump at its right), a wide low mouth, a dark red throat in steps with three rows of pale stone teeth, each row turning the other way; gravel falls out as it grinds; it gapes and tips up to bite.
+  - **CAPSTONE:** three-sided, as the sketch draws it; the amber crystal in a rim of broken stone in its front; a spiral and twelve signs on its top (the agent's own strokes, no real alphabet's) lit amber; two trunk legs in front, one behind; at rest the stone tilts side to side while its feet stay put; the beam as it attacks.
+  - **AMBERLASH:** a low cracked boulder of big plates; the forked amber lightning tongue out of a hole low in its front, jagged and flickering; the whip; the tongue drawn in, leaving a dark hole, when it hides.
+  - *The agent's, to approve or change:* every size, the exact browns, the legs' darker grey-brown, AMBERLASH's stone being the same brown as the other two.
