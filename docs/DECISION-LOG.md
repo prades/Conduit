@@ -28,7 +28,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Their looks:** approved the same day as 3D drafts, in blue-grey slate (the interview's warm brown superseded).
 - **Status:** Designed in part; the three and their everyday attacks in the test chamber the same day (above). Source: `ROCK-LINE.md`.
 
-## DECISION: the healing bay removed; HIT and STAND give advice instead of healing (2026-12-26, build `2026-11-17vw`, branch `claude/sharp-meitner-whvn59`)
+## DECISION: the healing bay removed; HIT and STAND give advice instead of healing (2026-12-26, build `2026-11-17vz`, branch `claude/sharp-meitner-whvn59`)
 - **Context:** since every battle ends with a full heal, nothing was left for the Experiment Lab's healing bay to heal, nor for HIT and STAND, The Underground's healers (designed 2026-12-19, not built). The owner: "Interview me about the healing bay".
 - **Decision** (question boxes, two rounds): **"HEALING BAY: take it out"**, **"BAY'S SPOT: open floor"**. **"HIT AND STAND: after a loss"**, **"rival advice"**, **"you hear them"**, **"the rigged fight"**: their door opens after your first loss in The Underground (JACKPOT's rigged fight counts), you hear them shouting, HIT tells you how to hit harder against whoever beat you and STAND how to survive them.
 - **Alternatives passed over:** the bay a boost pad, a bonding spot or scenery, or run by a nurse robot or by HIT and STAND; HIT and STAND the only healers, fixers before a fight, or dropped; for the spot, the Cold Storage's stairs, a conversion machine, a breeding nest.

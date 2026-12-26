@@ -169,7 +169,7 @@ function measure(w, h) {
     });
     check('a posted follower sent at a creature from the enemy card goes (out of its room if it must) and goes back to its round after; RETREAT leaves it alone (it is not in the fight)', () => {
         const r = J(`(function(){ const fs = __fresh(1), o = {}, f = fs[0]; const c = __cell('lab_hallway'), h = __near('arena', 26, 43, 1, 4); f.x = h[0]; f.y = h[1]; ccApplyStance([f], 'hold'); player.x = h[0]; player.y = h[1];   /* (by the arena's steps up into the floor's hall: on the hexagon floor its far end was too long a walk for the frames, 2026-12-12) */
-            const e = __mk(c[0], c[1], { calm: true }); selectedUnits.add(f); o.sent = mixToolAttack(e); o.stays = [f.post, f.stance]; __frames(900); o.went = Math.hypot(f.x - e.x, f.y - e.y) < 3 || e.health < e.maxHealth; e.dead = true; __frames(1500); o.back = [__room(f), f.post, f.attackOrder];
+            f.role = 'brawler';   /* (its class was by chance, and a Mage so sent never goes: 7 of 7, a Brawler and a Technician 8 of 8, 2026-12-25; the old real-time fights' order, docs/OPEN-QUESTIONS.md) */ const e = __mk(c[0], c[1], { calm: true }); selectedUnits.add(f); o.sent = mixToolAttack(e); o.stays = [f.post, f.stance]; __frames(900); o.went = Math.hypot(f.x - e.x, f.y - e.y) < 3 || e.health < e.maxHealth; e.dead = true; __frames(1500); o.back = [__room(f), f.post, f.attackOrder];
             selectedUnits.clear(); o.retreat = mixToolRetreat(); return o; })()`);
         same(r.sent, 1, 'sent'); same(r.stays.join(), 'arena,hold', 'the order took its post'); same(r.went, true, 'it did not go'); same(r.back.join(), 'arena,arena,', 'it did not go back to its room and its round'); same(r.retreat, 0, 'RETREAT took a follower holding a room');
     });

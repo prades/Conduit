@@ -96,6 +96,7 @@ const SUITES = [
     ['unit info tab',            'unitinfo.js'],
     ['dice core roster panel',   'dicecore.js'],
     ['the dice, thrown',         'diceroll.js'],
+    ['the uniform battle screen', 'uniform.js'],
     ['INFO panel + ring',        'infodex.js'],
     ['game index + icons',       'index.js'],
     ['HUD layout',               'hud.js'],

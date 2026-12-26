@@ -4,13 +4,132 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17vw` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17vv`) · THE HEALING BAY TAKEN OUT
+### Build `2026-11-17vz` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17vy`; stamped `vw` on the branch first) · THE HEALING BAY TAKEN OUT
 - **The owner:** "Interview me about the healing bay", then in question boxes **"HEALING BAY: take it out"** and **"BAY'S SPOT: open floor"**. Every battle ends with a full heal (build `2026-11-17vb`), so the bay had nothing left to heal.
 - **Removed:** the Mend Halo in the Experiment Lab's bay, its heal, the hurt followers walking to it, and the robots' rule to keep off it. Its seven hexes are open floor now; nothing else of the floor moved. The other places that heal (serum pools, SEEDFALL, REEF, a BLOOM follower) are as they were.
 - **Old saves** load as before: one saved standing on the bay starts there, on the floor.
 - **Code:** `js/npc.js`, `js/circuit.js`, `js/formation.js`, `js/facility.js` and `js/facilityplay.js` (a prop walked on: made only for the bay), `js/propsprites.js`, `design/maps/hex-ground-floor/furnishing.py`; its model and sheet deleted, its three drafts kept.
 - **HIT and STAND,** The Underground's two healers (designed, not built), are redesigned on paper: their door opens after your first loss down there, and they argue over how you win the rematch (`FACILITY-CIRCUIT.md` §0).
-- **Tests:** `tests/hexfloor.js` (the bay gone, its hexes floor with nothing on them, an old save on its spot); `tests/healbay.js` retired. Not seen on an iPad.
+- **Tests:** `tests/hexfloor.js` (the bay gone, its hexes floor with nothing on them, an old save on its spot); `tests/healbay.js` retired; `tests/cover.js`' count one fewer. Not seen on an iPad.
+
+### Build `2026-11-17vy` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17vv` (first stamped `vx` over main's `vt`) · THE UNIFORM BATTLE SCREEN AND THE ENERGY BANK AS STORAGE, BEHIND `?uniform`; THE DICE'S PICTURES; THE CAMERA BY THE ARROW KEYS
+- **The owner:** "Push" (2026-12-26). This build brings the branch's work to main; each piece's own entry is below under "This branch's `2026-11-17v…`".
+- **For everyone:** the dice's pictures redrawn from their true shapes (`DICE-CORE.md`); on a computer the arrow keys turn and zoom the battle's camera, and its on-screen buttons are gone only on the new screen; a hit's weak or resisted part is kept in the battle log's entries.
+- **Only with `?uniform` in the address** (the plain game is main's, as it was): the uniform battle screen (`UI-STYLE.md`: your tile and your followers' blocks, the enemy's side, the BATTLE LOG, FORFEIT and END TURN as emblems, the hand from your column to the screen's edge in sets under faint brackets, a follower's player card in the roster's place with DIE, 2ND and ULT tabs, its weaknesses and its energy bar), and the energy bank as storage with the bank paying for cards, the robots by the same rule (`DECK-ECONOMY.md` §5b).
+- **Verified:** the full run on this build (commit `80ffe0fc`), 148 suites, 13.4 min: 147 passing; `balance` failed because `balance.html` was stale (made before main's `js/rockmoves.js` was put back among the page's scripts, a slip of this merge found by the run's `foundation` suite and fixed first); `balance.html` remade, and `balance`, `catalog`, `bundle`, `images`, `bible` and `uniform` passing after. Then main's `2026-11-17vv` (new icons for the Ultimates and the dice's five kinds of face, a look only, with its own full run) was merged in and the build stamped `vy`; the suites it and this branch touch were run on `vy` before the push (`foundation`, `bundle`, `globals`, `index`, `balance`, `catalog`, `images`, `uniform`, `dicecore`, `diceroll`, `cardfan`, `onehand`, `party`, `glass`, `circuit`, `cards`, `cardbattle`: all passing), and the full run on `vy` followed the push (commit `1f9d89c8`, 148 suites, 12.4 min): 147 passing; `arenabots` failed one check once ("the first win over a robot at stage 3 gives its tactic card [...] once each": two QUAKE counted for one), then passed four runs of four on this build and four of four on main as it was before the push (`de24d62a`): a now-and-then failure, not this build's, its cause not looked into (noted in `OPEN-QUESTIONS.md`). **Not verified:** on an iPad; by a person playing a whole battle on the new screen.
+
+### This branch's `2026-11-17vw` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`; this branch's `vq` to `vv` are not main's builds of those letters) · THE PLAYER CARD'S PANEL TALLER, ITS WORDS BIGGER (behind `?uniform`)
+- **The owner:** "Make that box taller so the text can be bigger".
+- **Built, behind `?uniform` only:** the card 26 points taller, all of it the panel's under the tabs; its words larger. **Fixed:** the words had been fitted before the card had its size, so they came out at 9.5 points and off centre (the "about 10 points" reported for `vv` was this fault, not the box's size). `UI-STYLE.md`. A look only.
+- **Not verified:** on an iPad (the card is 398 points tall: on a 768-point screen it and your tile over it take the left side from the top's log down).
+
+### This branch's `2026-11-17vv` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE PLAYER CARD'S WORDS FILL THEIR BOX (behind `?uniform`)
+- **The owner:** "The way this text fills this box is wrong awkward mostly".
+- **Built, behind `?uniform` only:** the words under a panel's heading follow the box's leaning edges line by line, are sized to fit and centred in their room. `UI-STYLE.md`. A look only.
+- **Not verified:** on an iPad (the wedges use CSS shapes; Safari has had them since 10.1).
+
+### This branch's `2026-11-17vu` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE DICE'S PICTURES REDRAWN FROM THEIR TRUE SHAPES
+- **The owner:** "that dice picture looks fucked up, and just redo the dice logos because they all look messed up. They need to represent the shape of dice that they come from."
+- **Built (everywhere a die's picture is drawn, not only behind `?uniform`):** each die's picture is its real solid, a cube, an octahedron, a ten-sided or a twelve-sided, turned to show a face with its mark cut in; no badge over it. Two pictures on the player card that were cut off are whole. `DICE-CORE.md`. A look only.
+- **Not verified:** on an iPad.
+
+### This branch's `2026-11-17vt` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE PLAYER CARD: DIE, 2ND AND ULT AS TABS; THE ENERGY BAR REWORKED (behind `?uniform`)
+- **The owner:** "Still needs a bit of work on the energy at the bottom"; "we don't need the energy part. Let's make it to where this is where the dice core part is and then [...] the second and the ultimate you can click over to that tab and it'll show like a little display of how that attack works and what it does."
+- **Built, behind `?uniform` only:** the strip is HEALTH and three tabs; the panel under it shows the die, or the second attack, or the Ultimate, in the game's own words over its picture; the energy bar full width with a marker pill at each attack's price. `UI-STYLE.md`. A look only.
+- **Not verified:** on an iPad.
+
+### This branch's `2026-11-17vs` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE PORTFOLIO CARD AS A PLAYER CARD (behind `?uniform`)
+- **The owner:** "This is the all the relevant data that I would like to have in a card. Now, please hyper freaking make it look like a NFL roster card sort of vibe with the glass look. It needs to have a real freaking player card in the middle of a battle feel."
+- **Built, behind `?uniform` only:** the same data as a sports player card of the game's own: a hero band in its element's colour, its level a jersey numeral, its picture die-cut and breaking out of the top, a nameplate, a strip of stat cells, its die as the headline, a sheen once as it opens. `UI-STYLE.md`. A look only.
+- **Not verified:** on an iPad (the card is 352 points tall; the sheen and the four drop-shadows on the picture on an old iPad).
+
+### This branch's `2026-11-17vr` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE PORTFOLIO CARD: ONE ENERGY BAR WITH MARKS; WEAK AND RESISTS (behind `?uniform`)
+- **The owner:** "we don't need information about the whole bottom bar [...] It should have one bar that has marks at what point it gets [...] to use the move, and [...] for how much energy they have"; "should have [...] on this window about its weaknesses and resistances, and the certain marks on the energy level bar should show what type of attack it is".
+- **Built, behind `?uniform` only:** the three attack boxes removed; one energy bar of cells with a mark at each attack's price, each mark its attack's type as an icon; a WEAK and RESISTS row of icons. `UI-STYLE.md`. A look only.
+- **Not verified:** on an iPad.
+
+### This branch's `2026-11-17vq` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE HAND'S CHIPS IN THE SCREEN'S LOOK (behind `?uniform`)
+- **The owner:** "Go back to the screen's look".
+- **Built, behind `?uniform` only** (the agent's picks, to approve): DISCARD a small cross emblem on each card's corner, spelled out on the risen card; a card's cost tab a dark glass tab, hidden in a pressed hand unless the card is risen or ordered; long names on a follower's portfolio card on two lines. `UI-STYLE.md`. A look only.
+- **Not verified:** on an iPad (the emblem is 32 by 24 points before the card's scale: a small target for a finger).
+
+### This branch's `2026-11-17vp` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE ROBOTS PAY FROM THEIR BANK TOO (only with `?uniform`)
+- **The owner:** "Close the robot gap next".
+- **Built, only with the uniform battle screen:** a robot's attacks, tactic cards and TEAM cards are paid from its hand's energy, then its bank's, then the form's own, as yours; what it saves for and what it puts on a form count its bank. The gap written for `vo` is closed. `DECK-ECONOMY.md` §5b, `FACILITY-CIRCUIT.md`.
+- **Verified:** `uniform` (a robot pays from its bank; with neither it cannot; its hand's first), `circuit`, `arenabots`, `circuittutorial`, `onehand`, `globals`.
+- **The full run:** on build `2026-11-17vo` (commit `809286ef`, the build before this one: the merge with main's `vc`, the bank as storage and the bank paying), 147 suites, 14.9 min, **all passing**. This build's own change (the robots' payment) was checked by the suites named above, not by a full run.
+- **Not verified:** a whole battle against a robot that stores and spends, by a person; on an iPad.
+
+### This branch's `2026-11-17vo` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE BANK PAYS FOR CARDS TOO (only with `?uniform`)
+- **The owner:** "Stored energy should be able to pay for cards too".
+- **Built, only with the uniform battle screen:** a card's cost is paid from your hand's energy, then your bank's, then the follower's own; an order taken back returns the bank's energy to the bank. `DECK-ECONOMY.md` §5b.
+- **Gap (robots):** a robot does not pay from its bank; it takes its stored energy back into its hand when there is room. `FACILITY-CIRCUIT.md`.
+- **An idea recorded, not built:** cards that ask for certain types of energy (`DECK-ECONOMY.md` §5b).
+- **Not verified:** on an iPad; by a person playing.
+
+### This branch's `2026-11-17vn` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17vc`, ONE DECK, ONE HAND) · THE ENERGY BANK AS STORAGE (only with `?uniform`)
+- **The owner:** "Hold on, I think you got it backwards. So the energy bank is for storing your energy. That way you can draw more cards if there's no space in your hand."; by question box: "In your hand, takes a slot", "Drag card onto the bank, any time on your turn", "Both", "Keep: your Instinct level".
+- **Merged:** main's one deck, one hand and discard pile (its `vc`; this branch's own `vc` to `vm` are the uniform screen's steps, not main's builds).
+- **Built, only with the uniform battle screen:** an energy card of your hand dragged onto the bank on your tile is stored, out of the hand's seven; a stored one is given to a follower from the bank, or dragged back to the hand when it has a free slot; the bank holds your Instinct level. The robots store to make room for their draw, by the same rule. Your tile's chips: HAND n/7, DECK, DISC (tapped: your discard pile). `DECK-ECONOMY.md` §5b, `UI-STYLE.md`. Without `?uniform` the game is main's, as it was.
+- **Open:** a card's cost is not paid from the bank (the agent's reading).
+- **Not verified:** on an iPad; by a person playing.
+
+### This branch's `2026-11-17vm` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · AN ENERGY SET IN THE HAND (behind `?uniform`)
+- **The owner:** "Yes, add an energy bracket".
+- **Built, behind `?uniform` only:** a card in the hand for each energy in the bank, under an ENERGY bracket at the hand's end, dragged onto a follower as the bank's gems are; the bank stays. A look only: no rule changed. `UI-STYLE.md`. The players' game is as it was.
+- **Not verified:** on an iPad; a full bank (the hand then holds many cards).
+
+### This branch's `2026-11-17vl` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE ROSTER AWAY FOR A FOLLOWER'S CARD; THE HAND IN SETS (behind `?uniform`)
+- **The owner:** "I wanted to hide the roster whenever you open up the card. So actually keep the HP there"; "you still need to have more fitted together elements within it"; "have your hand divvied up into sections like attacks, modify, energy, and whatever else [...] a little faint little bracket above the cards in your hand [...] whenever you click the bracket it expands to have just the cards within that set".
+- **Built, behind `?uniform` only:** a picked follower's card stands in the roster's place, your tile lifted over it, its pieces joined into strips and bars; the hand's cards together by kind under faint brackets, a bracket tapped showing only its set. `UI-STYLE.md`. The players' game is as it was.
+- **Not verified:** on an iPad; a gem dragged from the bank onto the card by a finger (the check asks the game which follower is under a point on the card). No ENERGY set in the hand: the energy is the bank's.
+
+### This branch's `2026-11-17vk` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · A FOLLOWER'S PORTFOLIO CARD (behind `?uniform`; first stamped `vj`)
+- **The owner:** "I just don't like the look of that window anymore. Let's do an interview about it"; by question box: "The creature itself", "Fitted blocks", "Its attacks", "Like a card", "Its dice effect", "Small emblems", "Tap anywhere on its tile", "Show only the ones that work", "A MOVE card beside its attacks", "Same as tapping its tile"; and the idea of a tile that "expands to that creatures portfolio".
+- **Built, behind `?uniform` only:** a picked follower's portfolio card beside its tile, and with it its attack cards, a MOVE card and the hand's cards it can use, together. `UI-STYLE.md`. The players' game is as it was.
+- **Then** (the owner: "slanted to match the direction of the slant on the roster [...] It needs icons, it needs less uniformity and more like modular chip design"): the card leans as the roster beside it, and its inside is chips of different shapes with icons.
+- **Not verified:** on an iPad; the MOVE card dragged by a finger; a hand of twelve cards together (six attacks and MOVE and block, six of the hand) is tight.
+
+### This branch's `2026-11-17vi` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 6, THE HAND (behind `?uniform`)
+- **The owner:** "up to 7 cards, maybe 8. So make sure you're smashing the cards in [...] stretch from the left side roster window all the way to the right side of the screen"; of the two emblems, "that might need to move up".
+- **Built, behind `?uniform` only:** the hand from your column to the screen's right edge, every card one size, side by side while there is room and pressed together when long, a slight fan; FORFEIT and END TURN over its right end; the hand presses closer to clear one of yours' pop-out. `UI-STYLE.md`. Every step of the build is in. The players' game is as it was.
+- **Not verified:** on an iPad; with a hand of eight in a real battle (the checks deal eight by hand).
+
+### This branch's `2026-11-17vh` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 5 (behind `?uniform`; first stamped `vg`)
+- **The owner:** "Step 5"; by question box: "Tap its picture", "Its exact gems too".
+- **Built, behind `?uniform` only:** a follower's pop-out by a tap on its picture and an enemy creature's by a tap on its block: class, level, health in numbers, its energy's gems (yours slid to change which pays first), its prices, its die's words, INFO and ITS DIE. `UI-STYLE.md`. The players' game is as it was.
+- **Then** (the owner: "push your cards to the side so that it has room. I don't like how it's like all the way up above it"): one of yours' pop-out stands level with its block and the hand moves aside for it.
+- **Not verified:** on an iPad (the slide of a gem by a finger above all). Step 6, the hand, not built.
+
+### This branch's `2026-11-17vf` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 4 AND THE LOG'S WINDOW (behind `?uniform`)
+- **The owner:** of the log: "I don't like that darker glass border background", "Make the battle log like a headliner of that whole card window", "Keep notes out of the BATTLE LOG line"; then "I can move onto a step".
+- **Built, behind `?uniform` only:** the log's window in clear glass, hung from under its block, the block's line the last action; FORFEIT and END TURN as two emblems that ask in a small pop-out, END TURN the whole gold button once every move is made. `UI-STYLE.md`. The players' game is as it was.
+- **Not verified:** on an iPad. Steps 5 and 6 not built.
+
+### This branch's `2026-11-17ve` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE BATTLE LOG, EASIER TO READ (behind `?uniform`)
+- **The ask** (the owner): "we need to really update the battle log though. I need to make that a lot easier to read"; of three drafts "C and a", of their two blends "1"; "Doesn't the Hydra stone resist [...] I don't see anything about that"; "build the log now".
+- **Built, behind `?uniform`:** the log told as entries in plain upper and lower case, a row a turn with its result at the right and a line a thing under it, in its pop-out and whole, the whole log opening on the left. **At every address:** a hit's line of the log now keeps whether its elemental or physical part was weak or resisted (two fields; nothing else of the log changes).
+- **Not verified:** on an iPad; in a long real battle (the checks use a written round and two real hits).
+
+### This branch's `2026-11-17vd` (not main's build of that letter; on main with `2026-11-17vy`) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE CAMERA BY THE ARROW KEYS
+- **The ask** (the owner): "allow players who play on the PC, let them move the camera and zoom in and out with the arrow keys, and then get rid of that those arrows on the screen".
+- **Built:** on a computer the arrow keys turn (left, right) and zoom (up in, down out) the 3D view, at every address (`js/view3d.js`); under `?uniform` the battle screen has no camera button. The players' battle screen keeps its camera bar until the uniform screen goes out.
+- **Not verified:** on an iPad, where the camera is by swipe and pinch as before.
+
+### Build `2026-11-17vc` of this branch (not main's `vc`, ONE DECK) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 3 (behind `?uniform`; called `vb` on the branch before main took the letter)
+- **The owner:** "go on to step 3".
+- **Built, behind `?uniform` only:** BATTLE LOG as one block with a pop-out of its last six lines (FULL LOG at their foot), the camera's four buttons under it, the turn's bar, all of the same module. `UI-STYLE.md`. The players' game is as it was.
+- **Not verified:** on an iPad. Steps 4 to 6 not built.
+
+### Build `2026-11-17vc` of this branch (not main's `vc`, ONE DECK) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 2 (behind `?uniform`; called `va` on the branch before main took the letter)
+- **The owner of step 1:** "Step one looks so good dude".
+- **Built, behind `?uniform` only:** the enemy's side top right in the same blocks as yours (the robot's tile, a block a creature), and a small health bar over each enemy in the fight in place of the pins and their labels. `UI-STYLE.md`. The players' game is as it was.
+- **Not verified:** on an iPad. Steps 3 to 6 not built.
+
+### Build `2026-11-17vc` of this branch (not main's `vc`, ONE DECK) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 1 (behind `?uniform`; called `uy` on the branch before main took the letter)
+- **The ask** (the owner, 2026-12-25): "I like to have all of these different elements of the display to be in fitted little blocks [...] It needs to be the same size"; drafts A to C by interview, the one tile picked of four ("C"), then "Start building it".
+- **Built, behind `?uniform` only** (`js/battleui.js`): your tile (the bank along its top edge, INSTINCT's meter along its bottom) and your followers' blocks, all one size, the lean the other way. `UI-STYLE.md` "The uniform battle screen: the build". The players' game is as it was.
+- **Not verified:** on an iPad. Steps 2 to 6 not built.
 
 ### Build `2026-11-17vv` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17vt`) · NEW ICONS FOR THE ULTIMATES AND THE DICE'S FIVE KINDS OF FACE
 - **The ask** (the owner, of a numbered sheet of all 411 icons in the game): "I don't like the dice colors section. I don't like any of those [...] We need to redo the ultimates icons to the new look"; "it uses the same sort of free library that those were from" (the cards' symbols).
