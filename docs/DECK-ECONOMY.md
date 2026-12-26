@@ -2,7 +2,7 @@
 
 > The owner, 2026-12-25: "we should have energies in the deck, and have it to where we have a graveyard or a discard pile, and every single time energy card is used [...] or tactic card is used, it goes into the discard pile, and we have alerts. It'll tell you like when you're running low, like whenever your next hand size won't be enough [...] no shuffle cards. What you can do is you can play cards that can recycle things, or you have creatures that can recycle cards, and that's the economy."
 
-**Status:** the base (§1 to §4) **Implemented**, build `2026-11-17uy`, branch `claude/zen-cerf-3m8mq5`; not on main until the owner says so. Recycling (§5) **is not designed yet**: an interview with the owner comes first.
+**Status:** the base (§1 to §4) **Implemented**, build `2026-11-17vc`, branch `claude/zen-cerf-3m8mq5`; not on main until the owner says so. Recycling (§5) **is not designed yet**: an interview with the owner comes first.
 
 ## 1. The rules (the owner's answers, 2026-12-25, by question boxes)
 - **One deck.** Your energy cards and tactic cards are shuffled together ("Draw it in your hand"). Some turns may bring no energy.

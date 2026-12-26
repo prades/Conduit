@@ -46,9 +46,10 @@ const CARD_ART = {
     gem: { ry: 32, rx: -14 }, cube: { ry: 38, rx: -26 },   // how the crystal and the cube are turned (degrees), as the canvas's CSS
     objScale: 0.75,                    // the crystal and the cube are drawn at the card's size against the canvas's (a 225 px card for its 300)
     // THE SPECIES (approved 2026-11-06): each one's colour (CHITIN AMBER, NACRE, PRISM WHITE, GUNMETAL, GEL ORCHID), and how its texture lies on a follower
-    species: { spinelegged: "#e7ad78", mollusk: "#e3d6ff", elemental: "#f2f7ff", drone: "#b6c4d6", jelly: "#e39cff", golem: "#c9b18c" },   // golem STONE (owner 2026-12-24 species; colour/texture/emblem the agent's, provisional)
+    species: { spinelegged: "#e7ad78", mollusk: "#e3d6ff", elemental: "#f2f7ff", drone: "#b6c4d6", jelly: "#e39cff", golem: "#aaa39b" },   // golem BASALT (the owner, 2026-12-25, of three drafts: "GOLEM: B, basalt"; design/cards/golem/; it was a sandstone #c9b18c, the agent's placeholder of 2026-12-24)
     speciesAlpha: 0.38,                      // a follower's species layer, at this opacity over its element's and its class's
     speciesHalf: { spinelegged: "cuAll" },    // laid at half its size: this drawing (its id) twice across the band
+    speciesUnder: { golem: 0.5 },            // laid UNDER the follower's element and class, at this opacity (the stone is a solid picture: over them, it would grey them out)
     speciesInElement: { elemental: true },   // laid in the follower's element's colour, not the species' own
 };
 const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water", "ground"];   // (ground: docs/GROUND-LINE.md §5.8, its stage 4, its texture and emblem the agent's, PROVISIONAL)   // (water: docs/WATER-LINE.md stage 4, its texture and emblem the agent's, PROVISIONAL)   // (blossom: BLOOM, js/config.js; its texture and emblem since build 2026-11-08i, approved 2026-11-08)
@@ -390,27 +391,13 @@ const _CA_TEX = {
             + '<g fill="url(#jeG)" stroke="currentColor" stroke-opacity=".22" stroke-width="1.1">' + body + "</g>"
             + '<g fill="currentColor" fill-opacity=".16">' + nuclei + "</g></g>";
     },
-    // GOLEM: cut stone blocks. Big ashlar blocks in offset courses, chisel seams, cracks and grit (agent's, provisional).
+    // GOLEM: ancient fitted stonework, as at Machu Picchu: giant blocks notched into each other with no mortar, chipped, weathered, lichen on them and moss in the joints, a few worn carvings. The one
+    // texture that is a picture, not a drawing: a relief baked and lit by design/cards/golem/bake_stone.js (js/golemstone.js). The owner, 2026-12-25: "make it look like ancient brick, like big giant
+    // bricks put together irregularly, like Machu Picchu"; then, of a drawn one: "give it more real texture. Dude, it looks like a cartoon". (Turned down before it: basalt columns, "dragon scales"; a
+    // plain brick wall, "a Chicago alleyway".)
     golem() {
-        _caSeed = 97;
-        let blocks = "", seams = "", cracks = "", grit = "";
-        for (let row = 0, y = -20; y < 440; row++, y += 62) {
-            let x = row % 2 ? -70 : -10;
-            while (x < 320) { const w = 86 + _caRnd() * 70;
-                blocks += '<rect x="' + Math.round(x + 2) + '" y="' + (y + 2) + '" width="' + Math.round(w - 4) + '" height="58" rx="5"/>';
-                seams += "M" + Math.round(x) + " " + y + "V" + (y + 62);
-                x += w; }
-            seams += "M0 " + y + "H300";
-        }
-        for (let k = 0; k < 14; k++) { let x = _caRnd() * 300, y = _caRnd() * 420, d = "M" + Math.round(x) + " " + Math.round(y);
-            for (let i = 0; i < 4; i++) { x += (_caRnd() - .5) * 46; y += 12 + _caRnd() * 22; d += "L" + Math.round(x) + " " + Math.round(y); } cracks += '<path d="' + d + '"/>'; }
-        for (let k = 0; k < 240; k++) grit += '<circle cx="' + Math.round(_caRnd() * 300) + '" cy="' + Math.round(_caRnd() * 420) + '" r="' + (0.7 + _caRnd() * 1.6).toFixed(1) + '"/>';
-        return '<g id="goAll"><rect width="300" height="420" fill="currentColor" fill-opacity=".05"/>'
-            + '<g fill="currentColor" fill-opacity=".1">' + blocks + "</g>"
-            + '<path fill="none" stroke="#000" stroke-opacity=".34" stroke-width="2.4" d="' + seams + '"/>'
-            + '<path fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1" d="' + seams + '" transform="translate(0 2.4)"/>'
-            + '<g fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.3" stroke-linecap="round">' + cracks + "</g>"
-            + '<g fill="currentColor" fill-opacity=".22">' + grit + "</g></g>";
+        return '<g id="goAll"><rect width="300" height="420" fill="currentColor" fill-opacity=".12"/>'
+            + (typeof GOLEM_STONE === "string" ? '<image width="300" height="420" preserveAspectRatio="none" href="' + GOLEM_STONE + '" xlink:href="' + GOLEM_STONE + '"/>' : "") + "</g>";
     },
 };
 const _caTexMemo = {};
@@ -427,13 +414,13 @@ function cardArtFaceSvg(key) {
 function cardArtMixSvg(el, cls, sp) {
     if (!_CA_TEX[el] || !_CA_TEX[cls]) return "";
     const W = CARD_ART.w, H = CARD_ART.bandH, band = (k, extra) => '<svg x="0" y="0" width="' + W + '" height="' + H + '" viewBox="0 ' + (CARD_ART.band[k] || 0) + " " + W + " " + H + '" preserveAspectRatio="xMidYMid slice"' + (extra || "") + ">" + cardArtTexture(k) + "</svg>";
-    let third = "";
+    let third = ""; const under = CARD_ART.speciesUnder[sp] || 0;
     if (sp && _CA_TEX[sp] && CARD_ART.species[sp]) {
-        const a = ' color="' + (CARD_ART.speciesInElement[sp] ? cardArtElementColour(el) : CARD_ART.species[sp]) + '" opacity="' + CARD_ART.speciesAlpha + '"', id = CARD_ART.speciesHalf[sp];
+        const a = ' color="' + (CARD_ART.speciesInElement[sp] ? cardArtElementColour(el) : CARD_ART.species[sp]) + '" opacity="' + (under || CARD_ART.speciesAlpha) + '"', id = CARD_ART.speciesHalf[sp];
         third = id ? '<svg x="0" y="0" width="' + W + '" height="' + H + '" viewBox="0 ' + (CARD_ART.band[sp] || 0) + " " + 2 * W + " " + 2 * H + '" preserveAspectRatio="xMidYMid slice"' + a + ">" + cardArtTexture(sp) + '<use href="#' + id + '" xlink:href="#' + id + '" x="' + W + '"/></svg>'
                    : band(sp, a);
     }
-    return _caDoc(W, H, band(el) + band(cls, ' color="' + cardArtMix(cardArtElementColour(el), "#ffffff", CARD_ART.tint) + '" opacity="' + CARD_ART.tintAlpha + '"') + third);
+    return _caDoc(W, H, (under ? third : "") + band(el) + band(cls, ' color="' + cardArtMix(cardArtElementColour(el), "#ffffff", CARD_ART.tint) + '" opacity="' + CARD_ART.tintAlpha + '"') + (under ? "" : third));
 }
 
 // ── THE CRYSTAL AND THE CUBE: turned as the canvas's CSS turns them (rotateY, then rotateX), drawn flat, only the faces that look at you ──
@@ -519,9 +506,11 @@ const CARD_ART_EMBLEMS = {
         for (let a = 252; a >= 200; a -= 4) band.push([16 + 8 * Math.cos(a * Math.PI / 180), 16.5 + 8 * Math.sin(a * Math.PI / 180)]);
         return d + _caPoly(band, false);
     } },
-    golem: { col: "#c9b18c", d() {   // a stone block figure: square head with an eye slit, broad block shoulders, seam cuts
-        return _caPoly([[10,2],[22,2],[22,12],[10,12]], true) + _caPoly([[4,15],[28,15],[30,30],[2,30]], true)
-            + "M12.5 7L19.5 7L19.5 9.2L12.5 9.2Z" + "M16 15L16 30L13.8 30L13.8 15Z" + "M4 22.5L28 22.5L28 24.5L4 24.5Z";
+    golem: { col: "#aaa39b", d() {   // a CRACKED BOULDER (the owner, 2026-12-25: "GOLEM: B, basalt", of three drafts; it was a stone block figure): a lumpy boulder, a crack from its crown with one branch, a chip at its foot
+        const crack = (pts, w0, w1) => { const L = [], R = []; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)], dx = q[0] - o[0], dy = q[1] - o[1], l = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * i / (pts.length - 1)) / 2; L.push([p[0] - dy / l * w, p[1] + dx / l * w]); R.push([p[0] + dy / l * w, p[1] - dx / l * w]); } return _caPoly(L.concat(R.reverse()), false); };
+        return _caPoly([[4.6, 28.4], [2.6, 23.6], [3.2, 17.4], [5.4, 12.6], [9.2, 8.2], [14.2, 5.6], [19.4, 5], [24.2, 7.4], [27.6, 11.8], [29.4, 17.6], [28.6, 23.4], [26.4, 28.4]], true)
+            + _caPoly([[27.6, 31], [28.4, 28.9], [30.6, 28.4], [31.4, 30.4], [30.4, 31.4]], true)
+            + crack([[17.2, 5.4], [15.4, 9.4], [17.6, 12.6], [14.8, 17.2], [16.4, 21.4]], 1.9, 0.5) + crack([[16.6, 12.9], [20.6, 15.4], [22.2, 19.4]], 1.3, 0.4);
     } },
     // THE ELEMENTS, each in its colour (drawn and approved; where they show is not chosen yet: docs/OPEN-QUESTIONS.md)
     fire: { col: "#ff3d14", d() {   // a flame, its heart cut out

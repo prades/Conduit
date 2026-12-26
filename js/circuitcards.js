@@ -394,6 +394,7 @@ function _ccCanCard(R, a, id) { return R.tc.hand.indexOf(id) >= 0 && _ccCan(a, _
 function _ccSpeed(a) { return typeof cardBattleSpeedOf === "function" ? cardBattleSpeedOf(a) : 0; }
 // VOID PULL's pull, foreseen: does pulling t `n` hexes toward a leave it no nearer its friends? (straight toward a, stopping a hex short)
 function _ccPullGain(a, t, yours, n) {
+    if (typeof equipSubclassOf === "function" && equipSubclassOf(t) === "golem") { n = Math.max(1, Math.ceil(n - 1e-6)) - 1; if (!(n > 0)) return false; }   // (a GOLEM is pulled 1 hex less, SETTLED WEIGHT: js/cardbattle.js _cbSettled)
     const q = _cbSq(t), s = _cbSq(a), d = Math.hypot(s[0] - q[0], s[1] - q[1]); if (!(d > 1.05)) return false; const k = Math.min(n, d - 1) / d, p = [q[0] + (s[0] - q[0]) * k, q[1] + (s[1] - q[1]) * k];
     let g0 = Infinity, g1 = Infinity; for (const u of yours) if (u !== t) { const w = _cbSq(u); g0 = Math.min(g0, Math.hypot(w[0] - q[0], w[1] - q[1])); g1 = Math.min(g1, Math.hypot(w[0] - p[0], w[1] - p[1])); }
     return g1 >= g0 - 1e-6;

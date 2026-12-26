@@ -1381,15 +1381,30 @@ function cardBattlePush(t, dx, dy, tiles, to, own) {   // (own: a step of its ow
     if (!own && typeof groundAnchored === "function" && groundAnchored(t)) { t.kbVX = 0; t.kbVY = 0; return true; }   // (ANCHORED, DUSTJAW: nothing pushes or pulls it; true: the battle has dealt with it, so no knock of the game's own follows, js/groundmoves.js)
     if (own && typeof diceKitHeld === "function" && diceKitHeld(t)) return false;   // (SHUTS ON IT holds it: no step of its own, js/dicekits.js)
     if (!own && typeof diceKitStand === "function" && diceKitStand(t)) { t.kbVX = 0; t.kbVY = 0; return true; }   // (a golem's STANDING ORDER: nothing pushes it)
-    if (!t.isBoss && !(t.bodyR > 0) && (to || dx || dy)) { const T0 = _cb.turn; (_cb.pushQ || (_cb.pushQ = [])).push({ t, dx, dy, n: Math.max(1, Math.ceil((typeof passivesPushTiles === "function" ? passivesPushTiles(_cb.turn && (_cb.turn.f || _cb.turn.a), tiles, to) : tiles) - 1e-6)), to: to ? cardHex(to[0], to[1]) : null, k: 0, by: own || !T0 ? null : T0.who === "act" ? T0.f : T0.who === "foe" ? T0.a : null });   /* (by: who pushes, for CRASHING WAVE) */ if (!own && (!to || t._cbPullAt !== _cb.turn)) { if (to) t._cbPullAt = _cb.turn; if (!_cbPushOwnSide(t)) instinctStatus(t, "knockback"); instinctJellyPushed(t); } }   /* (a step of its own is no knockback: no Instinct for anyone, 2026-12-20; it gave the other side a tick till then) */   // (a drag, a field's pull each frame of its turn, counts once a turn for Instinct: R4)
+    const less = !own && !t.isBoss && !(t.bodyR > 0) && (to || dx || dy) ? _cbSettled(t, tiles, to) : 0; if (less < 0) { t.kbVX = 0; t.kbVY = 0; return true; }   // (SETTLED WEIGHT: a GOLEM moved 1 hex less; nothing left, it holds, and no knockback for Instinct)
+    if (!t.isBoss && !(t.bodyR > 0) && (to || dx || dy)) { const T0 = _cb.turn; (_cb.pushQ || (_cb.pushQ = [])).push({ t, dx, dy, less, n: Math.max(1, Math.ceil((typeof passivesPushTiles === "function" ? passivesPushTiles(_cb.turn && (_cb.turn.f || _cb.turn.a), tiles, to) : tiles) - 1e-6)), to: to ? cardHex(to[0], to[1]) : null, k: 0, by: own || !T0 ? null : T0.who === "act" ? T0.f : T0.who === "foe" ? T0.a : null });   /* (by: who pushes, for CRASHING WAVE) */ if (!own && (!to || t._cbPullAt !== _cb.turn)) { if (to) t._cbPullAt = _cb.turn; if (!_cbPushOwnSide(t)) instinctStatus(t, "knockback"); instinctJellyPushed(t); } }   /* (a step of its own is no knockback: no Instinct for anyone, 2026-12-20; it gave the other side a tick till then) */   // (a drag, a field's pull each frame of its turn, counts once a turn for Instinct: R4)
     t.kbVX = 0; t.kbVY = 0; return true;
 }
 function cardBattlePull(t, x, y, tiles, own) { return cardBattlePush(t, 0, 0, tiles, [x, y], own); }
+// SETTLED WEIGHT (the owner, 2026-12-25, GOLEM's battle trait, of four the agent offered: "Pushes and pulls move a GOLEM 1 hex less, so a 1-hex push does nothing to it"; the 1 the
+// agent's, PROVISIONAL): a push or a pull on a GOLEM (yours or a robot's form; js/cards.js EQUIP_FORM_SUBCLASS) moves it 1 hex less. 1: moved, a hex less (_cbPushes takes it off after a pull is
+// held to its point); -1: nothing left of it, it holds its hex (no knockback, so no Instinct for it, as STANDING ORDER); 0: not a GOLEM. Its own steps are not pushes (cardBattlePush's own).
+function _cbSettled(t, tiles, to) {
+    if (!t || typeof equipSubclassOf !== "function" || equipSubclassOf(t) !== "golem") return 0;
+    let n = Math.max(1, Math.ceil((typeof passivesPushTiles === "function" ? passivesPushTiles(_cb.turn && (_cb.turn.f || _cb.turn.a), tiles, to) : tiles) - 1e-6));
+    if (to) { const s = _cb.slots.get(t), c0 = s ? cardHex(s.x, s.y) : null, c1 = cardHex(to[0], to[1]); if (c0) n = Math.min(n, Math.round(Math.hypot(c1[0] - c0[0], c1[1] - c0[1]))); }
+    if (t._cbSettledAt !== (_cb.turn || _cb.round)) {   // (said once a turn: a field's pull asks each frame of its turn)
+        t._cbSettledAt = _cb.turn || _cb.round; _cbLogAdd(_cbLogName(t) + " · SETTLED WEIGHT · " + (n <= 1 ? "NOT MOVED" : "MOVED 1 HEX LESS"), _cbSquad().indexOf(t) >= 0 ? "you" : "foe");
+        if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: t.x, y: t.y, text: "SETTLED WEIGHT", color: (typeof cardArtSpeciesColour === "function" && cardArtSpeciesColour("golem")) || "#aaa39b", size: 12, life: 55, vy: -0.04 });
+    }
+    return n <= 1 ? -1 : 1;
+}
 function _cbPushes() {
     const Q = _cb.pushQ; if (!Q || !Q.length) return; _cb.pushQ = [];
     for (const q of Q) {   // (each one's line, from its square)
         const s = _cb.slots.get(q.t); if (!s) { q.n = 0; continue; } const c0 = cardHex(s.x, s.y); q.x0 = c0[0]; q.y0 = c0[1]; q.x = q.x0; q.y = q.y0;
         if (q.to) { q.dx = q.to[0] - q.x0; q.dy = q.to[1] - q.y0; q.n = Math.min(q.n, Math.round(Math.hypot(q.dx, q.dy))); }
+        if (q.less) q.n = Math.max(0, q.n - q.less);   // (SETTLED WEIGHT, after a pull is held to its point: _cbSettled)
         const L = Math.hypot(q.dx, q.dy); if (!(L > 1e-6) || !(q.n > 0)) { q.n = 0; continue; } q.sx = q.dx / L; q.sy = q.dy / L;
     }
     for (let moved = true, pass = 0; moved && pass < 16; pass++) {
