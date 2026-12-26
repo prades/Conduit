@@ -9,7 +9,7 @@ const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 't
 const SHOTS = [['front', 0.5, 0, 2.5, 0.2, 1.52, 0.42], ['right', 0.5, 0, 2.5, 0.22, 0.85, 0.42], ['left', 0.5, 0, 2.5, 0.22, 2.3, 0.42], ['above', 0.5, 0, 2.7, 0.75, 1.3, 0.3], ['act', 0.5, 1, 2.7, 0.2, 0.4, 0.42]];
 const EXTRA = { capstone: [['tiltl', 2.95, 0, 2.6, 0.24, 1.0, 0.42], ['tiltr', 0.98, 0, 2.6, 0.24, 1.0, 0.42]], amberlash: [['hide', 0.5, 0, 2.5, 0.22, 0.85, 0.42, 0, { hide: 1 }]] };
 const MARK = '/* view3d/gameview.js */', PUT = () => fs.readFileSync(path.join(HERE, 'rock-drafts.js'), 'utf8') + `
-;[['grindstone', 9951, 2.0], ['capstone', 9952, 1.95], ['amberlash', 9953, 1.75]].forEach(([id, no, S]) => { f2(no, 'ROCK draft', () => ROCKS[id]({ S })); VIEW3D_JOBS[id] = { id, form: no, color: '#c98f4a', idleAct: 0, action: [0.5, 1.0], glowNormal: true, poses: id === 'amberlash' ? [[0.5, 0, { hide: 1 }]] : undefined }; });
+;ROCKS.palette('${process.env.PAL || 'sand'}');[['grindstone', 9951, 2.0], ['capstone', 9952, 1.95], ['amberlash', 9953, 1.75]].forEach(([id, no, S]) => { f2(no, 'ROCK draft', () => ROCKS[id]({ S })); VIEW3D_JOBS[id] = { id, form: no, color: '#c98f4a', idleAct: 0, action: [0.5, 1.0], glowNormal: true, poses: id === 'amberlash' ? [[0.5, 0, { hide: 1 }]] : undefined }; });
 `;
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? 'game.html' : u);
@@ -79,7 +79,7 @@ const srv = http.createServer((q, r) => {
     await p.screenshot({ path: path.join(OUT, id + '-battle.png') });
     await p.evaluate(() => { __hideHud(); __hold(); render(); });
     await cv.screenshot({ path: path.join(OUT, id + '-battlecam.png') });   // the battle camera's own frame, nothing over it
-    for (const [name, t, act, dist, elev, az, cy, cx, P] of SHOTS.concat(EXTRA[id] || [])) {
+    if (!process.env.GROUP) for (const [name, t, act, dist, elev, az, cy, cx, P] of SHOTS.concat(EXTRA[id] || [])) {
       const ok = await p.evaluate(a => __shot(1, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]), [t, act, dist, elev, az, cy, cx || 0, P]);
       if (ok) await cv.screenshot({ path: path.join(OUT, id + '-' + name + '.png') });
     }
@@ -91,8 +91,8 @@ const srv = http.createServer((q, r) => {
       const X = __sq[1].x, Y = __sq[1].y, put = () => __sq.forEach((f, i) => { f.evolved = D[i]; f.dirX = 1; f.dirY = 0; f.x = X + [1.3, 0, -1.25][i]; f.y = Y; f.health = f.maxHealth; f.currentWill = 999; f.state = 'idle'; f.attackAnim = 0; });
       VIEW3D.view.dry(true); for (let i = 0; i < 10; i++) { put(); render(); } VIEW3D.view.dry(false); put(); render(); __hideHud(); const H = __sq.map(__holderOf); if (H.some(h => !h)) return 'missing ' + H.map(h => !!h); __solo(H);
       const PX = H[1].position.x + 0.5, PZ = H[1].position.z + 0.9; window.__group = (t, dist, el, az) => { H.forEach((h, i) => { h.position.x = PX + [-1.15, 0.02, 1.12][i]; h.position.z = PZ + [0, -0.15, -0.1][i]; h.rotation.y = [0.3, -0.12, -0.5][i]; h.updateMatrixWorld(true); h.userData.form.B.update(t, 0); }); __look(H[1].position.x + 0.1, H[1].position.y + 0.3, H[1].position.z, dist, el, az); }; return 'ok'; }, DRAFTS); console.log('group', ok);
-    if (ok === 'ok') { await p.evaluate(() => __group(0.5, 4.95, 0.34, 1.52)); await cv.screenshot({ path: path.join(OUT, 'group.png') });
-      for (let i = 0; i < 24; i++) { await p.evaluate(t => __group(t, 4.95, 0.34, 1.52), i / 24 * 2 * Math.PI / 1.6); await cv.screenshot({ path: path.join(OUT, 'loop-' + String(i).padStart(2, '0') + '.png') }); } } }
+    if (ok === 'ok') { await p.evaluate(() => __group(0.5, 5.4, 0.34, 1.52)); await cv.screenshot({ path: path.join(OUT, 'group.png') });
+      for (let i = 0; i < (process.env.GROUP ? 0 : 24); i++) { await p.evaluate(t => __group(t, 5.4, 0.34, 1.52), i / 24 * 2 * Math.PI / 1.6); await cv.screenshot({ path: path.join(OUT, 'loop-' + String(i).padStart(2, '0') + '.png') }); } } }
   console.log('errors', JSON.stringify(errs.filter(e => !/GPU stall/.test(e)).slice(0, 8)));
   await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

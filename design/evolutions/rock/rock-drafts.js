@@ -6,7 +6,11 @@ const ROCKS = (function () {
   const lin = c => new T.Color(c).convertSRGBToLinear(), V3 = (x, y, z) => new T.Vector3(x, y, z), D = Math.PI / 180, TA = 2 * Math.PI;
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const cl = (x, a, b) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { const u = cl((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }, mix = (a, b, u) => a + (b - a) * u;
-  const BROWN = '#946b46', PALE = '#c09468', DEEP = '#5c3e2a';   // the line's warm brown stone
+  // the line's stone, in the colour sets of round 2 (the owner, of round 1's warm brown: "I don't like the overall color"): the stone, where light falls on it, where it is in shade, the
+  // cracks, CAPSTONE's legs, GRINDSTONE's teeth, the lip of its throat
+  const PALS = { sand: ['#c9a566', '#ecd49a', '#7f6238', '#3a2a17', '#7d6a58', '#f3ead2', '#5a3a2a'], slate: ['#66727f', '#97a6b3', '#3a434e', '#161b22', '#4b4a58', '#e6e2d4', '#33303c'],
+    canyon: ['#b0573a', '#db8a61', '#6b2f22', '#2c120c', '#6a4a4a', '#f2dfc4', '#4a211b'], coal: ['#3f3b43', '#6a6470', '#232027', '#0b0a0d', '#57505c', '#d9d2c4', '#241d26'], brown: ['#946b46', '#c09468', '#5c3e2a', '#2c1c12', '#6f5a4e', '#cdbd9c', '#6e1f1a'] };
+  let BROWN, PALE, DEEP, CRACK, LEG, TOOTH, LIPC; const palette = n => { [BROWN, PALE, DEEP, CRACK, LEG, TOOTH, LIPC] = PALS[n]; }; palette('sand');
   const std = (o) => { const m = new T.MeshStandardMaterial(Object.assign({ roughness: 0.9, metalness: 0 }, o)); m.envMapIntensity = 0.4; return m; };
   const stoneM = () => std({ vertexColors: true, flatShading: true });
   // a mesh of loose triangles, each its own shade of the stone: lighter where it faces up, a little different face by face
@@ -42,6 +46,8 @@ const ROCKS = (function () {
       g.attributes.position.needsUpdate = true; g.computeVertexNormals(); }; return m; }
 
   // ── GRINDSTONE, the ROCK Brawler: "a cave opening", "rows of teeth", "warm brown stone", "chews its way along", at rest its "teeth keep turning" ──
+  // ROUND 2 (the owner, of round 1: "the brawler is a little too scary, and he needs to be more like inside of the ground"): it lies low, sunk in the floor, its mouth tipped up like a hole in the
+  // ground, slabs of the broken floor pushed up round it; its teeth are blunt grinding stones, fewer of them, its throat a dusky dark. (Round 1, a standing mound with spikes: this file's history.)
   // The outline is the sketch's, read off it: the two crags on top, the steps down its left, the lump at its right; the wide mouth low in it.
   function grindstone(o) { o = o || {}; const g = new T.Group(), b = new T.Group(); g.add(b); b.scale.setScalar(o.S || 1);
     const px = (x, y) => [(x - 420) * 0.00237, Math.max(0, (742 - y) * 0.00237)], OUT = [[300, 745], [200, 745], [110, 728], [62, 668], [138, 606], [125, 542], [200, 490], [200, 437], [265, 398], [310, 428], [400, 421], [495, 418], [540, 382], [615, 367], [712, 405], [680, 490], [722, 535], [775, 575], [755, 610], [778, 650], [760, 700], [690, 745], [600, 745], [490, 745], [400, 745]].map(q => px(q[0], q[1]));
@@ -49,37 +55,44 @@ const ROCKS = (function () {
     // round the mouth: each corner of the outline, and one point between each two; the rings from the lip out over the brow and on round the back
     const N = OUT.length * 2, OL = [], AN = []; for (let i = 0; i < N; i++) { const p = OUT[i >> 1], q = OUT[((i >> 1) + 1) % OUT.length], u = i % 2 ? 0.5 : 0; OL.push([mix(p[0], q[0], u), mix(p[1], q[1], u)]); } for (const p of OL) AN.push(Math.atan2((p[1] - C[1]) / RY, (p[0] - C[0]) / RX));
     const Z = [[0, 0.4], [0.16, 0.5], [0.5, 0.47], [0.82, 0.3], [1, 0.1]], BK = [[1.0, -0.16], [0.95, -0.36], [0.8, -0.56], [0.5, -0.7], [0.2, -0.74]], RG = []; seed = 41;
-    for (const [u, z] of Z) RG.push(OL.map((p, i) => { const l = lip(AN[i]), j = u && u < 1 ? 0.05 : 0; return V3(mix(l[0], p[0], u) + j * (rnd() - 0.5), Math.max(0, mix(l[1], p[1], u) + j * (rnd() - 0.5)), z + (u ? 0.09 : 0.02) * (rnd() - 0.5)); }));
-    for (const [s, z] of BK) RG.push(OL.map((p, i) => { const lump = 1 + 0.11 * Math.sin(i * 0.9 + z * 9) * Math.sin(z * 11 + i * 0.35); return V3(p[0] * s * lump + 0.09 * (rnd() - 0.5), Math.max(0, p[1] * (s > 0.8 ? s : s * 0.95 + 0.05) * lump + (p[1] > 0.05 ? 0.1 * (rnd() - 0.5) : 0)), z + 0.12 * (rnd() - 0.5)); }));
+    for (const [u, z] of Z) RG.push(OL.map((p, i) => { const l = lip(AN[i]), j = u && u < 1 ? 0.03 : 0; return V3(mix(l[0], p[0], u) + j * (rnd() - 0.5), Math.max(0, mix(l[1], p[1], u) + j * (rnd() - 0.5)), z + (u ? 0.05 : 0.01) * (rnd() - 0.5)); }));
+    for (const [s, z] of BK) RG.push(OL.map((p, i) => { const lump = 1 + 0.06 * Math.sin(i * 0.9 + z * 9) * Math.sin(z * 11 + i * 0.35); return V3(p[0] * s * lump + 0.09 * (rnd() - 0.5), Math.max(0, p[1] * (s > 0.8 ? s : s * 0.95 + 0.05) * lump + (p[1] > 0.05 ? 0.1 * (rnd() - 0.5) : 0)), z + 0.12 * (rnd() - 0.5)); }));
     const tr = []; for (let r = 0; r < RG.length - 1; r++) for (let i = 0; i < N; i++) { const j = (i + 1) % N, a = RG[r][i], c = RG[r][j], d = RG[r + 1][i], e = RG[r + 1][j], k = 0.93 + 0.14 * rnd(), kk = r === 0 ? 0.8 * k : k; if ((i + r) % 2) tr.push([a, d, c, kk], [c, d, e, kk * (0.96 + 0.08 * rnd())]); else tr.push([a, d, e, kk], [a, e, c, kk * (0.96 + 0.08 * rnd())]); }
     { const m = V3(0, 0.12, -0.78), L = RG[RG.length - 1]; for (let i = 0; i < N; i++) tr.push([L[i], m, L[(i + 1) % N]]); }
     // (the outline runs clockwise on the page, so turn each triangle to face out)
     for (const q of tr) { const x = q[1]; q[1] = q[2]; q[2] = x; }
     { const a = tr[0], n = V3().copy(a[1]).sub(a[0]).cross(V3().copy(a[2]).sub(a[0])); }
+    // (sunk: everything pressed lower, and leaned back the more the higher it is, so its front lies open to the sky)
+    const LOW = 0.54, LEAN = 1.25, sink = v => { v.z -= LEAN * v.y * LOW * sm(-0.75, 0.15, v.z); v.y *= LOW; return v; }, done = new Set(); for (const q of tr) for (let i = 0; i < 3; i++) if (!done.has(q[i])) { done.add(q[i]); sink(q[i]); }
     const bodyG = chunk(tr), body = new T.Mesh(bodyG, stoneM()); body.material.side = T.DoubleSide; b.add(body);
     // the throat: a dark red tunnel in steps, a ledge for each row of teeth, to black
     const TN = 44, ST = [[1.0, 0.4, 0], [0.93, 0.3, 0.1], [0.8, 0.22, 0.3], [0.7, 0.2, 0.22], [0.66, 0.06, 0.45], [0.53, 0, 0.6], [0.45, -0.02, 0.55], [0.4, -0.14, 0.8], [0.27, -0.2, 0.92], [0.2, -0.32, 1], [0.0, -0.34, 1]];
     const MC = s => [mix(C[0] - 0.03, C[0], s), mix(C[1] + 0.02, C[1], s)], ov = (a, s) => { const l = lip(a), m = MC(s); return [m[0] + (l[0] - C[0]) * s, m[1] + (l[1] - C[1]) * s * mix(1.15, 1, s)]; };
-    const tp = [], tc = [], ti = [], r0 = lin('#6e1f1a'), r1 = lin('#0d0403'), cc = new T.Color(); for (const [s, z, k] of ST) for (let i = 0; i < TN; i++) { const p = ov(i / TN * TA, s); tp.push(p[0], p[1], z); cc.copy(r0).lerp(r1, k); tc.push(cc.r, cc.g, cc.b); }
+    const tp = [], tc = [], ti = [], r0 = lin(LIPC), r1 = lin('#0b0606'), cc = new T.Color(); for (const [s, z, k] of ST) for (let i = 0; i < TN; i++) { const p = ov(i / TN * TA, s); { const v = sink(V3(p[0], p[1], z)); tp.push(v.x, Math.max(0.012, v.y), v.z); } cc.copy(r0).lerp(r1, k); tc.push(cc.r, cc.g, cc.b); }
     for (let r = 0; r < ST.length - 1; r++) for (let i = 0; i < TN; i++) { const a = r * TN + i, c = r * TN + (i + 1) % TN; ti.push(a, a + TN, c, c, a + TN, c + TN); }
     const throatG = new T.BufferGeometry(); throatG.setAttribute('position', new T.Float32BufferAttribute(tp, 3)); throatG.setAttribute('color', new T.Float32BufferAttribute(tc, 3)); throatG.setIndex(ti); throatG.computeVertexNormals(); b.add(new T.Mesh(throatG, std({ vertexColors: true, roughness: 0.55, side: T.DoubleSide })));
     // the rows of teeth: broad pale stone wedges, three rows, each row turning the other way
-    const toothG = (() => { const g = new T.ConeGeometry(0.5, 1, 4, 1); g.rotateY(Math.PI / 4); g.translate(0, 0.42, 0); g.scale(1, 1, 0.62); return g; })(), TM = [lin('#cdbd9c'), lin('#b8a482'), lin('#957c5f')].map(c => std({ color: c, roughness: 0.6, flatShading: true }));
-    const ROWS = [[0.95, 0.33, 13, 0.125, 0.17, 1], [0.69, 0.13, 10, 0.1, 0.13, -1], [0.43, -0.06, 7, 0.075, 0.095, 1]], teeth = []; seed = 9;
-    ROWS.forEach(([s, z, n, w, h, dir], r) => { for (let i = 0; i < n; i++) { const m = new T.Mesh(toothG, TM[r]), q = 0.85 + 0.3 * rnd(); m.scale.set(w * q, h * (0.85 + 0.35 * rnd()), w); b.add(m); teeth.push({ m, s, z, a: i / n * TA, dir, lean: 0.25 * (rnd() - 0.5) }); } });
+    // blunt grinding stones: a squat block, narrower and rounded off at its end
+    const toothG = (() => { const g = new T.CylinderGeometry(0.3, 0.52, 1, 6, 3), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const y = q.getY(i) + 0.5, k = y > 0.95 ? 0.72 : 1; q.setXYZ(i, q.getX(i) * k, y > 0.95 && Math.hypot(q.getX(i), q.getZ(i)) < 0.01 ? 0.95 : y > 0.95 ? 0.9 : y, q.getZ(i) * k * 0.85); } g.translate(0, -0.08, 0); return g; })(), TM = [1, 0.84, 0.6].map(k => std({ color: lin(TOOTH).multiplyScalar(k), roughness: 0.7, flatShading: true }));
+    const ROWS = [[0.95, 0.33, 11, 0.15, 0.115, 1], [0.69, 0.13, 8, 0.12, 0.09, -1], [0.43, -0.06, 6, 0.09, 0.07, 1]], teeth = []; seed = 9;
+    ROWS.forEach(([s, z, n, w, h, dir], r) => { for (let i = 0; i < n; i++) { const m = new T.Mesh(toothG, TM[r]), q = 0.88 + 0.24 * rnd(); m.scale.set(w * q, h * (0.9 + 0.25 * rnd()), w); b.add(m); teeth.push({ m, s, z, n, a: i / n * TA, dir, lean: 0.14 * (rnd() - 0.5) }); } });
+    // the broken floor round it: slabs tipped up and out where it pushed through, smaller pieces between them
+    seed = 57; const slabs = []; for (let i = 0; i < 15; i++) { const a = (i + 0.4 * (rnd() - 0.5)) / 15 * TA, front = Math.sin(a) > 0.3, R = front ? 1 : 0.98, w = 0.13 + 0.09 * rnd(), h = 0.035 + 0.02 * rnd(), d = 0.1 + 0.05 * rnd(), up = front ? 0.2 + 0.15 * rnd() : 0.45 + 0.3 * rnd(), c = V3(Math.cos(a) * 0.93 * R, 0.035 + 0.05 * up, Math.sin(a) * 0.66 * R - 0.13), planes = [[0, 1, 0, h], [0, -1, 0, h], [1, 0, 0.3 * (rnd() - 0.5), w], [-1, 0, 0.5 * (rnd() - 0.5), w], [0.4 * (rnd() - 0.5), 0, 1, d], [0.4 * (rnd() - 0.5), 0, -1, d], [0.7, 0.2, 0.7, (w + d) * 0.52], [-0.7, 0.3, 0.6, (w + d) * 0.56]].map(q => ({ n: V3(q[0], q[1], q[2]).normalize(), h: q[3], k: 0.8 + 0.25 * rnd() }));
+      const m4 = new T.Matrix4().compose(c, new T.Quaternion().setFromEuler(new T.Euler(0, Math.PI / 2 - a, 0)).multiply(new T.Quaternion().setFromEuler(new T.Euler(up * 1.0, 0, 0.2 * (rnd() - 0.5)))), V3(1, 1, 1)); for (const t of solid(cut(planes, V3()))) slabs.push([0, 1, 2].map(e => { const v = t[e].clone().applyMatrix4(m4); v.y = Math.max(0.004, v.y); return v; }).concat(planes[0].k * (0.95 + 0.1 * rnd()))); }
+    b.add(new T.Mesh(chunk(slabs), stoneM()));
     // even steps round the oval: the share of its way round to its angle
     const LUT = [0]; { let p = ov(0, 1); for (let i = 1; i <= 240; i++) { const q = ov(i / 240 * TA, 1); LUT.push(LUT[i - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])); p = q; } } const ang = f => { f = ((f % 1) + 1) % 1 * LUT[240]; let i = 0, j = 240; while (j - i > 1) { const k = (i + j) >> 1; if (LUT[k] <= f) i = k; else j = k; } return (i + (f - LUT[i]) / (LUT[j] - LUT[i])) / 240 * TA; };
     // bits of gravel, falling out of its mouth as it grinds
     const bits = []; seed = 23; for (let i = 0; i < 6; i++) { const m = new T.Mesh(new T.IcosahedronGeometry(0.018 + 0.016 * rnd(), 0), std({ color: lin(i % 2 ? PALE : BROWN), flatShading: true })); b.add(m); bits.push({ m, ph: i / 6, x: C[0] + 0.7 * (rnd() - 0.5), r: rnd() }); }
-    for (let i = 0; i < 9; i++) { const m = new T.Mesh(new T.IcosahedronGeometry(0.022 + 0.03 * rnd(), 0), std({ color: lin(i % 2 ? PALE : BROWN), flatShading: true })); m.position.set(C[0] + 1.1 * (rnd() - 0.5), 0.015, 0.56 + 0.2 * rnd()); m.rotation.set(rnd() * 3, rnd() * 3, 0); b.add(m); }
+    for (let i = 0; i < 9; i++) { const m = new T.Mesh(new T.IcosahedronGeometry(0.022 + 0.03 * rnd(), 0), std({ color: lin(i % 2 ? PALE : BROWN), flatShading: true })); m.position.set(C[0] + 1.5 * (rnd() - 0.5), 0.015, 0.6 + 0.2 * rnd()); m.rotation.set(rnd() * 3, rnd() * 3, 0); b.add(m); }
     const B0 = bodyG.attributes.position.array.slice(), T0 = throatG.attributes.position.array.slice(), dir = V3(), UP = V3(0, 1, 0), X = V3(), Q = V3(), M4 = new T.Matrix4();
     function update(t, act, P) { const ac = act || 0, ph = 1.6 * t, turn = P && P.turn !== undefined ? P.turn : ph / TA, op = 0.05 * Math.sin(ph * 2) + 0.42 * ac;   // (the mouth works a little as it grinds; it gapes to bite)
-      const jaw = y => y + op * 0.3 * sm(0.12, 0.62, y);
+      const jaw = y => y + op * 0.24 * sm(0.06, 0.36, y);
       for (const [G, A] of [[bodyG, B0], [throatG, T0]]) { const p = G.attributes.position.array; for (let i = 1; i < p.length; i += 3) p[i] = jaw(A[i]); G.attributes.position.needsUpdate = true; G.computeVertexNormals(); }
-      for (const q of teeth) { const n = q.s > 0.9 ? 13 : q.s > 0.6 ? 10 : 7, a = ang(q.a / TA + q.dir * turn / n * (1 + 3 * ac)), p = ov(a, q.s), c = MC(q.s); dir.set(c[0] - p[0], (c[1] - p[1]) * 1.9, 0.1).normalize();   // (one loop turns each row on by one tooth, so the loop closes)
-        X.crossVectors(dir, V3(0, 0, 1)).normalize(); Q.crossVectors(X, dir); M4.makeBasis(X, dir, Q); q.m.quaternion.setFromRotationMatrix(M4); q.m.rotateZ(q.lean); q.m.position.set(p[0], jaw(p[1]), q.z); }
-      for (const q of bits) { const u = (turn * 1 + q.ph) % 1, y = u < 0.55 ? mix(0.2, 0.015, (u / 0.55) ** 2) : 0.015; q.m.position.set(q.x, y, 0.4 + 0.22 * Math.min(1, u / 0.55)); q.m.rotation.set(5 * u, 4 * u + q.r, 0); q.m.scale.setScalar(1 - sm(0.85, 1, u)); }
-      b.rotation.x = -0.16 * ac; b.position.z = 0.1 * ac; }
+      for (const q of teeth) { const n = q.n, a = ang(q.a / TA + q.dir * turn / n * (1 + 3 * ac)), p = ov(a, q.s), c = MC(q.s); dir.set(c[0] - p[0], (c[1] - p[1]) * 1.9 * LOW, 0.1); dir.z -= dir.y * LEAN * 0.8; dir.normalize();   // (one loop turns each row on by one tooth, so the loop closes)
+        X.crossVectors(dir, V3(0, 0.65, 0.76)).normalize(); Q.crossVectors(X, dir); M4.makeBasis(X, dir, Q); q.m.quaternion.setFromRotationMatrix(M4); q.m.rotateZ(q.lean); { const v = sink(V3(p[0], p[1], q.z)); q.m.position.set(v.x, Math.max(0.02, jaw(v.y)), v.z); } }
+      for (const q of bits) { const u = (turn * 1 + q.ph) % 1, y = 0.015 + 0.13 * Math.max(0, Math.sin(Math.min(1, u / 0.5) * Math.PI)); q.m.position.set(q.x, y, 0.3 + 0.34 * Math.min(1, u / 0.5)); q.m.rotation.set(5 * u, 4 * u + q.r, 0); q.m.scale.setScalar(1 - sm(0.85, 1, u)); }
+      b.position.z = 0.06 * ac; }
     update(0.5, 0); return { g, core: 0.3, ts: undefined, update }; }
 
   // ── CAPSTONE, the ROCK Mage: an upside-down pyramid, three-sided as the sketch draws it, "Runic etchings" on its flat top, an amber crystal "its power source" in its front face,
@@ -112,7 +125,7 @@ const ROCKS = (function () {
     // the beam it fires (seen only as it attacks)
     const beamM = [new T.MeshBasicMaterial({ color: lin('#fff0c4'), transparent: true, toneMapped: false }), new T.MeshBasicMaterial({ color: lin('#ff9a1f'), transparent: true, opacity: 0.4, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })], beam = new T.Group(); for (const [r, m] of [[0.03, 0], [0.085, 1]]) { const q = new T.Mesh(new T.CylinderGeometry(r, r * 0.8, 1, 12, 1, true), beamM[m]); q.rotation.x = Math.PI / 2; q.position.z = 0.5; q.userData.noInk = true; beam.add(q); } beam.position.copy(at).addScaledVector(fN, 0.1); b.add(beam);
     // the legs: soft, thick at the stone and narrowing to a rounded foot, faint folds along them; [the way it comes out, height, foot's way, foot's reach]
-    const NL = 40, legM = std({ color: lin('#6f5a4e'), roughness: 0.85 }), LEGS = [[78, 0.68, 66, 0.74], [-78, 0.68, -66, 0.74], [180, 0.72, 180, 0.78]].map(([a, h, fa, fr]) => { const s = Math.sin(a * D), z = Math.cos(a * D), m = tube(NL, 14, legM); b.add(m); const toe = new T.Mesh(new T.SphereGeometry(1, 14, 8), legM); b.add(toe); const r = (h - LOW) / (TOP - LOW) * RC * (a === 180 ? 0.62 : 0.42); return { m, toe, root: V3(s * (r - 0.2), h + 0.04, z * (r - 0.2)), out: V3(s, 0, z), foot: V3(Math.sin(fa * D) * fr, 0.07, Math.cos(fa * D) * fr), P: Array.from({ length: NL + 1 }, V3) }; });
+    const NL = 40, legM = std({ color: lin(LEG), roughness: 0.85 }), LEGS = [[78, 0.68, 66, 0.74], [-78, 0.68, -66, 0.74], [180, 0.72, 180, 0.78]].map(([a, h, fa, fr]) => { const s = Math.sin(a * D), z = Math.cos(a * D), m = tube(NL, 14, legM); b.add(m); const toe = new T.Mesh(new T.SphereGeometry(1, 14, 8), legM); b.add(toe); const r = (h - LOW) / (TOP - LOW) * RC * (a === 180 ? 0.62 : 0.42); return { m, toe, root: V3(s * (r - 0.2), h + 0.04, z * (r - 0.2)), out: V3(s, 0, z), foot: V3(Math.sin(fa * D) * fr, 0.07, Math.cos(fa * D) * fr), P: Array.from({ length: NL + 1 }, V3) }; });
     const r0 = V3(), r1 = V3(), r2 = V3(), r3 = V3(), piv = V3(0, 0.4, 0);
     const rad = u => (0.185 - 0.115 * Math.pow(u, 0.7)) * (1 + 0.05 * Math.pow(Math.abs(Math.sin(u * 30)), 0.6) * (1 - 0.6 * u));
     function update(t, act, P) { const ac = act || 0, ph = 1.6 * t, k = 0.17 * Math.sin(ph) * (1 - ac);   // (at rest it tilts side to side; its feet stay where they are and its legs give)
@@ -128,10 +141,10 @@ const ROCKS = (function () {
     const c = V3(0, 0.36, 0), F = [[10, 62, 1.0], [170, 66, 1.06], [160, 24, 1.02], [122, 40, 0.97], [-70, 48, 1.02], [-24, 36, 0.92], [40, 30, 1.0], [84, 34, 1.07], [4, 14, 0.9], [58, 4, 0.94], [-38, 8, 0.99], [-84, 14, 0.93], [-128, 40, 1.03], [-142, 6, 0.95], [178, -2, 1.04], [104, 2, 0.98]];
     seed = 17; const planes = F.map(([a, e, h]) => { const n = V3(Math.sin(a * D) * Math.cos(e * D), Math.sin(e * D), Math.cos(a * D) * Math.cos(e * D)); return { n, h: Math.hypot(n.x * 0.76, n.y * 0.6, n.z * 0.74) * h * 0.97, k: 0.86 + 0.26 * rnd() }; }); planes.push({ n: V3(0, -1, 0), h: 0.36, k: 0.7 });
     const faces = cut(planes, c), rock = new T.Group(); b.add(rock); rock.add(new T.Mesh(chunk(rough(plates(faces, 0.013, 0.03), 1, 0.03, 0.16, 71)), stoneM()));
-    { const inn = cut(planes.map(p => ({ n: p.n, h: p.h - 0.035 })), c); rock.add(new T.Mesh(chunk(solid(inn)), std({ color: lin('#2c1c12'), roughness: 1, flatShading: true }))); }
+    { const inn = cut(planes.map(p => ({ n: p.n, h: p.h - 0.035 })), c); rock.add(new T.Mesh(chunk(solid(inn)), std({ color: lin(CRACK), roughness: 1, flatShading: true }))); }
     // the hole its tongue comes out of, low in front: a ring of broken stone, amber light inside it
     const HY = 0.19, HZ = 0.7, hole = new T.Group(); hole.position.set(0, HY, HZ); rock.add(hole); seed = 29;
-    for (let i = 0; i < 8; i++) { const a = i / 8 * TA, m = new T.Mesh(new T.IcosahedronGeometry(0.075 + 0.02 * rnd(), 0), std({ color: lin(i % 2 ? '#6d4c33' : '#7d583a'), flatShading: true })); m.position.set(Math.cos(a) * 0.145, Math.sin(a) * 0.12, -0.01); m.scale.set(1.1, 1, 0.8); m.rotation.set(rnd() * 3, rnd() * 3, 0); hole.add(m); }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TA, m = new T.Mesh(new T.IcosahedronGeometry(0.075 + 0.02 * rnd(), 0), std({ color: lin(DEEP).lerp(lin(BROWN), i % 2 ? 0.25 : 0.55), flatShading: true })); m.position.set(Math.cos(a) * 0.145, Math.sin(a) * 0.12, -0.01); m.scale.set(1.1, 1, 0.8); m.rotation.set(rnd() * 3, rnd() * 3, 0); hole.add(m); }
     const inM = new T.MeshBasicMaterial({ color: lin('#ffb74a'), toneMapped: false }), inn = new T.Mesh(new T.CircleGeometry(0.13, 20), inM); inn.position.z = 0.012; hole.add(inn);
     // THE TONGUE: one stalk and two tips, jagged as lightning: a pale burning middle, an amber skin round it, a haze round that, and thin sparks off it
     const NS = 12, NT = 7, core = () => new T.MeshBasicMaterial({ color: lin('#ffcb62'), toneMapped: false }), skin = () => new T.MeshBasicMaterial({ color: lin('#f27400'), toneMapped: false, side: T.BackSide }), haze = () => new T.MeshBasicMaterial({ color: lin('#ff8a12'), transparent: true, opacity: 0.2, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false });
@@ -146,5 +159,5 @@ const ROCKS = (function () {
       arcs.forEach((a, k) => { const u = 0.1 + 0.85 * ((k + 0.5 + jag(k, 3)) / 7), s = mid(cl(u, 0.05, 0.95), V3()), w = 0.1 + 0.09 * jag(k, 9), an = TA * (jag(k, 11) + 0.5); for (let i = 0; i < 6; i++) { const f = i / 5; a.P[i].copy(s).addScaledVector(sd, Math.cos(an) * w * Math.sin(f * 3.14) + 0.05 * jag(i, k)); a.P[i].z += (f - 0.5) * 0.24; a.P[i].y = Math.max(0.02, a.P[i].y + Math.sin(an) * w * Math.sin(f * 3.14) + 0.05 * jag(i + 9, k)); } a.q.visible = on && k % 7 !== fl % 7; if (a.q.visible) a.q.lay(a.P, u => 0.007 * Math.sin(0.4 + u * 2.4), 1); });
       inn.scale.setScalar(0.001 + sm(0, 0.4, 1 - hide)); inM.color.copy(lin('#ffb74a')).multiplyScalar(1 - hide); rock.position.x = 0; rock.rotation.y = 0.035 * Math.sin(ph); rock.rotation.z = 0.012 * Math.sin(ph + 1); rock.position.z = -0.05 * ac; }
     update(0.5, 0); return { g, core: 0.4, ts: undefined, update }; }
-  return { grindstone, capstone, amberlash };
+  return { grindstone, capstone, amberlash, palette, PALS };
 })();
