@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vt` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE PLAYER CARD: DIE, 2ND AND ULT AS TABS; THE ENERGY BAR REWORKED (behind `?uniform`)
+- **The owner:** "Still needs a bit of work on the energy at the bottom"; "we don't need the energy part. Let's make it to where this is where the dice core part is and then [...] the second and the ultimate you can click over to that tab and it'll show like a little display of how that attack works and what it does."
+- **Built, behind `?uniform` only:** the strip is HEALTH and three tabs; the panel under it shows the die, or the second attack, or the Ultimate, in the game's own words over its picture; the energy bar full width with a marker pill at each attack's price. `UI-STYLE.md`. A look only.
+- **Not verified:** on an iPad.
+
 ### Build `2026-11-17vs` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE PORTFOLIO CARD AS A PLAYER CARD (behind `?uniform`)
 - **The owner:** "This is the all the relevant data that I would like to have in a card. Now, please hyper freaking make it look like a NFL roster card sort of vibe with the glass look. It needs to have a real freaking player card in the middle of a battle feel."
 - **Built, behind `?uniform` only:** the same data as a sports player card of the game's own: a hero band in its element's colour, its level a jersey numeral, its picture die-cut and breaking out of the top, a nameplate, a strip of stat cells, its die as the headline, a sheen once as it opens. `UI-STYLE.md`. A look only.
