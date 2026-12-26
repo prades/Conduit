@@ -370,6 +370,8 @@ The owner, told that the first lesson names a card that is not in sight on the u
 - **The robots' side:** no rule of the battles changed; the ice Carrier plays its deck by its style as before (§4 RI: nothing owed).
 - **Not built:** lesson 7, UNDO (the undo button is another agent's).
 
+**THE CARRIERS ARE QUIET IN THE TUTORIAL** (the owner, 2026-12-26, asked whether Toasty and the ice Carrier should stay quiet now that the robots talk first, main's `2026-11-17vz`: "Keep the robots quiet in the tutorial"; build `2026-11-17wr`, branch `claude/start-game-project-HSh7Z`, **not on main**; `js/circuittutorial.js` `circuitTutorialQuiet`, `js/circuit.js` `_ciTalk`, `_ciAskTick`): while the tutorial is on, its two Carriers say none of their own lines (walked up to, challenged, beaten, winning, the energy card's). Walked up to, each still asks, so the match can be begun: its readout **READY** (the agent's, PROVISIONAL; the Crystal says Toasty is "flashing READY on his screen") over TAP TO FIGHT · OR WALK AWAY. **Not silenced:** the Carriers' egg lines ("A deal's a deal. One of my eggs is yours...", approved word for word 2026-12-12; they hold the choice of class): the owner's to say. The tutorial passed, they talk as any robot.
+
 **Superseded:** the lessons' lines of 2026-12-12 (`js/circuittutorial.js` `lessons.lines`: move, attack, energy, energyThen, free, plan), of which "energy" says a thing no longer true.
 
 ## 1. Intent

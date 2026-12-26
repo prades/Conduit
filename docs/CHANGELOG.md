@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17wr` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wo`; not on main) · THE CARRIERS ARE QUIET IN THE TUTORIAL
+- **The owner:** "Keep the robots quiet in the tutorial".
+- **Built:** while the Circuit's tutorial is on, Toasty and the ice Carrier say none of their own lines; walked up to, each shows the readout READY over TAP TO FIGHT · OR WALK AWAY, so its match can still be begun. After the tutorial they talk as any robot. `FACILITY-CIRCUIT.md` §0.T.
+- **Not changed, the owner's to say:** the Carriers' lines as they give their eggs (approved word for word 2026-12-12; the choice of class is in their box).
+- **Verified:** `circuittutorial` (47 checks), `circuit`, `arenabots`, passing; in a real browser, walked up to in the tutorial, Toasty's box says READY. **Not verified:** on an iPad; by a person.
+
 ### Build `2026-11-17wo` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wl` (first stamped `wk` over main's `wj`, then `wn` over main's `wk`: not main's `wk`, the FIRE cards redone; on main, the owner, 2026-12-26: "Push") · THE TUTORIAL'S REDESIGN, BATTLE 2
 - **The owner** (of the draft of sixteen lessons): "Looks good"; "Lend a small teaching deck"; "Locked in battle 1, freer after".
 - **Built:** the Circuit's tutorial's second battle is dealt from the Crystal's lent deck (HEAVY BLOW, GUARD BREAK, PERFECT BLOCK, FOCUS and energy) and teaches by goals: two orders; a MODIFY card on an attack; a name over the hand tapped; an energy card stored in the bank; in round 3 the dice, with the Instinct line; then the finish. Each goal's line goes when it is met and the next comes at once; nothing is refused. `FACILITY-CIRCUIT.md` §0.T.
