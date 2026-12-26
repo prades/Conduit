@@ -38,6 +38,7 @@ A tap on the discard pile shows its cards, each once with how many; a tap shuts 
 Twelve battles against the Fire Carrier, both sides too tough to fall, a simple player who plays what it can: a deck of 25 is empty as round **8 to 12** begins (10 most often midway); the Carrier's deck of 20 at round 5 to 11. From then on neither side draws. So a fight that ends in six or seven rounds never meets the empty deck; a long one does. This was not measured with a person playing.
 
 ## 5. Recycling (owed; nothing built)
+*(Being explored with the brands, elements and species since 2026-12-26: `CARD-REDESIGN.md`.)*
 - **What returns** (the owner): "You pick, into the deck": the discard pile opens, you tap the cards, they are shuffled back into the deck.
 - **Which cards:** "Both": reworking existing ones that fit (SALVAGE, ASH LEDGER) and about 4 to 6 new ones; the owner approves the list card by card first.
 - **Which creatures:** "we'll do a whole interview about this later. It's not just technicians that do this."
