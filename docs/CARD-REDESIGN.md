@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`) and ELECTRIC with MULTIPACK (§6.4, `2026-11-17xo`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`) and ICE with REFUND (§6.5, `2026-11-17xq`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -261,7 +261,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **Measured** (5 battles each of 12 scripted rounds against SUDS's first stage, a 26-card deck, everyone too hardy to fall; a small sample). Your deck as rounds 1, 5, 8, 10 and 12 began: about 21, 12, 5, 2, 0 cards with no recycling; 21, 13, 10, 7, 5 with two SPRING TIDE and a WASH AWAY. HIGH WATER, the same rounds: +60, +37, +16, +5, +0% against +60, +40, +30, +22, +14%. So in a fight of six or seven rounds RECYCLE changes little; it tells from round 8. SUDS's own 20-card deck is out by round 6 or 7; he played SPRING TIDE in 8 battles of 10, in round 5 or 6.
 - **Not part of this build:** the other seven elements, ELSEWHERE's trait, 2nd and 4th cards, the species' habits; TIDAL SURGE is not in SUDS's deck (a robot cannot play it, as before).
 
-### 6.4 ELECTRIC (the owner, 2026-12-26: "Start on the Electric cards", then "build Electric", of the agent's draft below, the cut of AFFINITY included; **Implemented**, build `2026-11-17xo`)
+### 6.4 ELECTRIC (the owner, 2026-12-26: "Start on the Electric cards", then "build Electric", of the agent's draft below, the cut of AFFINITY included; **Implemented**, build `2026-11-17xp`)
 **The habit, decided** (§1b): it draws extra cards; its deck runs out sooner. **DRAW** takes the top card of your deck, energy or tactic, into your hand; what does not fit in the hand's seven stays on the deck.
 **MULTIPACK** (MOREWATT!'s decided trait: the second of its cards in a round costs 1 less). MOREWATT! makes every Electric card but SIGHTLINE, so the trait meets the element here, as OVERLOAD met FIRE and REFILL met TOXIC. It works on its own, no button: more cards drawn, more played, the second one cheaper.
 
@@ -304,7 +304,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **Measured** (8 scripted battles each of 10 rounds against the Electric Carrier's first stage, a 29-card deck, everyone too hardy to fall; a small sample). MULTIPACK saved 0.5 to 0.9 energy a round, about 4 a battle, and never let the hand run away: about 2 tactic cards played a round with it or without it. **The deck:** as rounds 1, 4, 6 and 8 began, 24, 10, 2, 0 cards, against 24, 18, 11, 2 for a deck as big with no drawing cards: dry about two rounds sooner. CHAIN REACTION landed with 2 other cards (+40%) on average.
 - **Not part of this build:** the other six elements, the other companies' traits still to come, 2nd and 4th cards, the species' habits; JOLT is still in no robot's deck (a GLITCH takes on none of your followers, so it would only burn).
 
-### 6.5 ICE: approved as listed and built (the owner, 2026-12-26: "Start on the Ice cards", then "build Ice"; build `2026-11-17xp`, `js/cardburn.js`, `tests/ice.js`)
+### 6.5 ICE: approved as listed and built (the owner, 2026-12-26: "Start on the Ice cards", then "build Ice"; build `2026-11-17xq`, `js/cardburn.js`, `tests/ice.js`)
 **The habit, decided** (§1b): it sets one card aside, frozen, outside the hand's seven, to take back on a later turn. *The word, the agent's:* **ON ICE** (FROZEN is already what happens to a creature).
 - **One card at a time**, energy or tactic. It is out of the hand, so it frees a place to draw into.
 - **It comes back by a tap**, free, from the next round on, when the hand has room.

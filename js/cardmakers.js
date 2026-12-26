@@ -38,6 +38,13 @@ const CARD_MAKERS = {   // name: as it signs its cards; does: what its cards do;
         deck: "sure_thing all_nighter house_rules cash_out",
         gear: "gambler lucky_draw sleight stacked_deck prototype_x",
         W: [370,261,266,579,609,687,322,650,562,582,580,501,576,537,529,702,687,611,589,627,575,789,695,516,669,776,633,974,685,744,640,744,646,576,607,695,584,994,623,493,664] },
+    // DOUBLE EIGHT (the owner, 2026-12-26, asked which company makes the starter cards: "Cheap brand, newer Chinese"; its name "DOUBLE EIGHT", chosen once the first pick, "LUCKY 88", was found
+    // to be a slot machine game's title; a slot is called "Double 88", near it, found the same day and told to the owner; its look: "Loud bargain packaging", the draft approved, "Yes, this look";
+    // its trait in the card redesign: "No trait for now"): THE STARTER PACK's maker (js/decks.js STARTER_PACK): its three cards, no gear. Its line and its "does" the agent's, with the name
+    double8: { name: "DOUBLE EIGHT", does: "COSTS NOTHING", say: "Buy two, lucky you.", size: 22, room: 192, ls: 0, light: true, k: "#c8101a", col: "#e3141c",
+        deck: "jab hunker steady",
+        gear: "",
+        W: [154,308,254,612,299,585,558,578,583,581,583,585,567,580,585,687,675,681,679,626,569,726,715,330,589,714,581,873,717,730,635,730,679,629,631,711,672,900,676,669,631] },
 };
 const CARD_MAKER_CHARS = " !'+-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 const CARD_MAKER_LOGO = {   // each maker's mark, 48 x 48, in a colour (c)
@@ -48,11 +55,12 @@ const CARD_MAKER_LOGO = {   // each maker's mark, 48 x 48, in a colour (c)
     honeybane: c => '<path d="M24 1L44 12.5V35.5L24 47L4 35.5V12.5Z" fill="none" stroke="' + c + '" stroke-width="3.5"/><path d="M24 10C30 19 34 23 34 28.5A10 10 0 0 1 14 28.5C14 23 18 19 24 10Z" fill="' + c + '"/><path d="M14 28.5A10 10 0 0 0 34 28.5Z" fill="#5fb80f"/>',
     elsewhere: c => '<path d="M2 5H32V22L2 25Z" fill="' + c + '"/><path d="M16 27L46 24V43H16Z" fill="' + c + '" opacity="0.62"/>',
     offbrand: c => '<circle cx="24" cy="24" r="19" fill="none" stroke="' + c + '" stroke-width="4"/><path d="M18 35V14H26A6 6 0 0 1 26 26H18M25 26L31 35" fill="none" stroke="' + c + '" stroke-width="4"/><path d="M3 41L45 8" stroke="' + c + '" stroke-width="6"/>',
+    double8: c => '<path d="M24 1L28.6 8.6L36.6 4.6L37.6 13.4L46.4 14.4L42.4 22.4L47 24L42.4 25.6L46.4 33.6L37.6 34.6L36.6 43.4L28.6 39.4L24 47L19.4 39.4L11.4 43.4L10.4 34.6L1.6 33.6L5.6 25.6L1 24L5.6 22.4L1.6 14.4L10.4 13.4L11.4 4.6L19.4 8.6Z" fill="' + c + '"/><g fill="none" stroke="#ffe11f" stroke-width="3"><circle cx="17.5" cy="19.5" r="4"/><circle cx="17.5" cy="29" r="5"/><circle cx="30.5" cy="19.5" r="4"/><circle cx="30.5" cy="29" r="5"/></g>',
 };
 let _cmOf = null;
 // whose a card is: its maker's id by the card's (a deck card's or a piece of gear's), or null
 function cardMakerOf(id) {
-    if (!_cmOf) { _cmOf = {}; for (const m in CARD_MAKERS) (CARD_MAKERS[m].deck + " " + CARD_MAKERS[m].gear).split(" ").forEach(c => { _cmOf[c] = m; }); }
+    if (!_cmOf) { _cmOf = {}; for (const m in CARD_MAKERS) (CARD_MAKERS[m].deck + " " + CARD_MAKERS[m].gear).split(" ").filter(Boolean).forEach(c => { _cmOf[c] = m; });   /* (DOUBLE EIGHT makes no gear: no card with no name) */ }
     return typeof id === "string" && Object.prototype.hasOwnProperty.call(_cmOf, id) ? _cmOf[id] : null;
 }
 function goodsSrc(n) { const v = typeof IMG_GOODS !== "undefined" ? IMG_GOODS[n] : null; return "img/goods/" + n + ".webp?v=" + (v || (typeof BUILD_VERSION !== "undefined" ? BUILD_VERSION : "")); }
