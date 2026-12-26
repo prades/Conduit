@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Not stamped · branch `claude/element-chart` (over main's `2026-11-17xf`) · NEVER TWO ON ONE HEX
+- **The owner:** "you need to fix the thing where they land on the same hex rarely."
+- **What it was:** a robot's form that may pass over the others (POURS THROUGH, HOVER) had its walk cut short, at BULWARK's line (the CORE Carrier's forms keep within a hex of where they began) or before a boulder's shadow. Cut there, it could stop on a hex it was only passing over, where another already stood.
+- **Now:** a walk cut short loses its last hexes until it ends on a free one; none free, the form holds its place as it does when its line leaves it no step. A walk that is not cut is as it was. Your own followers' walks were never cut this way.
+- `js/cardbattle.js` `_cbWalkCut`; `tests/cardbattle.js` NEVER TWO ON ONE HEX.
+- **Verified:** the nine suites nearest it, all passing; and 14 sets of random battles against the CORE Carrier with POURS THROUGH dealt often, before and after: two on one hex 9 times before, none after. **Not verified:** on a real iPad.
+
 ### Build `2026-11-17xf` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xe`; on main, the owner, 2026-12-26: "Push") · WATER CARDS REDONE: RECYCLE
 - **The owner:** "Any element next just get the word" (WATER the agent's pick), then "Build water.", of the agent's draft (`CARD-REDESIGN.md` §6.3).
 - **RECYCLE:** random cards of your own discard pile, energy and tactic, go back into your deck, shuffled; the log names them. A burned card never comes back, and a card that recycles is BURNED once used. What you could still take back this round is not picked.

@@ -3587,6 +3587,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.near, '-1,1,1:HURT · BLOCKS', 'one of yours beside it: the hurt one blocks, said; the others strike'); same(r.lost, true, 'played out: its slot a moment, HURT · BLOCKS');
         same(r.line, true, 'every form within 1 hex of where it began'); same(r.side, true, 'side by side (each within 2 hexes of another)');
     });
+    check('NEVER TWO ON ONE HEX (the owner, 2026-12-26: "you need to fix the thing where they land on the same hex rarely"): a BULWARK form with POURS THROUGH, its walk over one of yours cut at its line on that one\'s own hex, stops on a free hex before it or holds; a walk that ends free is not touched', () => {
+        const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_core'); const J1 = L[0], [f, g, h] = followers; __clean(); CARD_BATTLE.dice = true; _cbDiceBegin(); diceBattleRound(_cb.round);
+            __place(J1, c => c[0] > __X() - 1.6); for (const u of [L[1], L[2]]) __place(u, c => _cbHexDist(J1, __at(c)) >= 5);
+            const ring = cardHexNb(..._cbSq(J1)); __place(h, c => _cbHexDist(J1, __at(c)) >= 6); __place(g, c => _cbHexDist(J1, __at(c)) === 4);   /* (g far: whom it walks to; f in its way) */
+            const pours = on => { diceStateOf(J1).faces = on ? [{ face: 'pours', until: _cb.round + 9, bonus: false }] : []; }; pours(true); rob.home.set(J1, _cbSq(J1).slice()); if (!rob.plan) __robPlan([], [], []);
+            let w = null, cut = null; for (const c of ring) { if (_cbGrid(f).taken.has(cardHexKey(c[0], c[1])) || !cardHexRoom().keys.has(cardHexKey(c[0], c[1]))) continue; __put(f, c); w = _cbWalkPath(J1, g, 'basic'); cut = w && circuitWalkTrim(J1, w); if (cut && cut.length < w.length && cardHexKey(...cut[cut.length - 1]) === cardHexKey(..._cbSq(f))) break; cut = null; }
+            o.set = !!cut; if (cut) { const e = _cbWalkCut(J1, cut); o.end = e === null || !_cbGrid(J1).taken.has(cardHexKey(...e[e.length - 1])); o.whole = _cbWalkCut(J1, w).length === w.length; }
+            CARD_BATTLE.dice = false; cardBattleReset(); return o; })()`);
+        same(r.set, true, 'the case: its walk cut on the hex of the one it passes over'); same(r.end, true, 'a free hex, or it holds'); same(r.whole, true, 'its whole walk ends free: as it was');
+    });
     check('BLIGHT (the Toxic Carrier): one status per one of yours a round across its forms (each form, in its order, on one no form before it took), one status card a hit (never SEEP and CORRODE together); all of yours with a status: all on the one with least health, FESTER on it', () => {
         const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_toxic'); const [f, g, h] = followers; __clean();
             __robPlan(['seep', 'seep', 'corrode', 'corrode'], Array(8).fill('toxic'), []); const hit = L.filter(a => _cbCanHit(a, _cb.foePlan.get(a).prey, 'basic')), preys = hit.map(a => _cb.foePlan.get(a).prey);
