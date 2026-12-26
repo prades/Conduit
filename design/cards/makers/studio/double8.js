@@ -1,7 +1,7 @@
-// LUCKY 88: the bargain bin, in twos. "Buy two, lucky you." (the owner, 2026-12-26: "Cheap brand, newer Chinese"; "LUCKY 88"; "Loud bargain packaging"). THE STARTER PACK's three cards
-MK.lucky88 = { env: { rim: '#ffd84a', left: '#ffffff', right: '#ffe9c8' }, key: '#fff4dc', rim: '#ffcf3a', kk: 1.7, ex: 1.04, sat: 1.3 };
+// DOUBLE EIGHT: the bargain bin, in twos. "Buy two, lucky you." (the owner, 2026-12-26: "Cheap brand, newer Chinese"; "DOUBLE EIGHT"; "Loud bargain packaging"). THE STARTER PACK's three cards
+MK.double8 = { env: { rim: '#ffd84a', left: '#ffffff', right: '#ffe9c8' }, key: '#fff4dc', rim: '#ffcf3a', kk: 1.7, ex: 1.04, sat: 1.3 };
 { const F = '$px dela', red = () => S('#e3141c', 0.1, 0.32, { clearcoat: 1, clearcoatRoughness: 0.12 }), yel = () => S('#ffd21a', 0.1, 0.3, { clearcoat: 1, clearcoatRoughness: 0.1 }), wht = () => S('#f7f4ec', 0, 0.4, { clearcoat: 0.6 }), blk = () => S('#1b1b20', 0.3, 0.5), chr = () => S('#e9edf2', 1, 0.16);
-const A = (id, r, f, o) => GOODS[id] = Object.assign({ m: 'lucky88', r, f }, o || {}), st = (cx, cy0, r, a, b) => ({ d2: x => burst(x, cx, cy0, r, a, b, '#ffe11f', '#d3101a') });
+const A = (id, r, f, o) => GOODS[id] = Object.assign({ m: 'double8', r, f }, o || {}), st = (cx, cy0, r, a, b) => ({ d2: x => burst(x, cx, cy0, r, a, b, '#ffe11f', '#d3101a') });
 A('jab', [0.1, -0.5, 0.06], () => {   // a boxing glove, one size fits nobody
     Q(1.2, red(), [0.5, 0.1, 0], [1.2, 1.0, 0.95]); Q(0.56, red(), [0.02, -0.52, 0.72], [1.25, 0.8, 0.8]);
     C(0.84, 0.94, 1.2, yel(), [-1.3, 0.05, 0], [0, 0, hp]); O(0.87, 0.08, wht(), [-0.74, 0.05, 0], [0, hp, 0]); O(0.95, 0.08, wht(), [-1.88, 0.05, 0], [0, hp, 0]);

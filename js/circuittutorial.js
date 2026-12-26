@@ -118,7 +118,7 @@ const CIRCUIT_TUTORIAL = {
         goals: ["lent", "sets", "bank", "dice"],
         // THE LENT TEACHING DECK (the owner, 2026-12-26: "Lend a small teaching deck": HEAVY BLOW, GUARD BREAK, PERFECT BLOCK and FOCUS, lent for battle 2) is SUPERSEDED the same day by THE STARTER
         // PACK (the owner: "the beginning decks have [weak] cards that the tutorial can use to teach you everything and you keep those cards"; "The Crystal's gift before battle 2"): as battle 2
-        // opens the Crystal gives you LUCKY 88's JAB, HUNKER and STEADY, two of each (js/decks.js starterPackGive), into your deck, and battle 2 is dealt from that deck of yours by the game's own
+        // opens the Crystal gives you DOUBLE EIGHT's JAB, HUNKER and STEADY, two of each (js/decks.js starterPackGive), into your deck, and battle 2 is dealt from that deck of yours by the game's own
         // rule (the opening five, then your Instinct level a turn). They cost nothing, so no lesson's card is ever out of reach.
     },
     hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE TOASTY IN THE SERVER ROOM", next: "CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB", back: "GO BACK TO THE CRYSTAL" },

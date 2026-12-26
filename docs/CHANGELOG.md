@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17xi` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17xg`; not on main) · THE STARTER CARDS, THEIR COMPANY DOUBLE EIGHT, AND THE TUTORIAL'S LINES
+- **The owner** (2026-12-26, by question boxes): "the beginning decks have [weak] cards that the tutorial can use to teach you everything and you keep those cards you have to upgrade to upgrade your decks"; "Three plain cards"; "Cheap brand, newer Chinese"; "DOUBLE EIGHT"; "Loud bargain packaging"; "Yes, this look"; "The Crystal's gift before battle 2"; "Keep it for now" (the pick of SPARK, SHELL or SHIFT); lesson 6: "why haven't you evolved this already? He says act like it's evolved"; the egg lines: "The Crystal says it".
+- **Three new cards, free for every class:** JAB (+10% on an attack), HUNKER (a block's first hit 25% less), STEADY (its next attack cannot miss). A new company makes them, **DOUBLE EIGHT** ("Buy two, lucky you."), in a loud bargain look. Never in a pack or the shop.
+- **The starter pack:** two of each, the Crystal's gift as the tutorial's second battle opens, yours to keep; battle 2 is dealt from your own deck. The lent teaching deck is gone.
+- **The tutorial's lines:** lesson 6 for a follower not evolved: "Energy's on! ...Wait. Why haven't you evolved this already?! Never mind. Act like it's evolved: drag {SECOND} onto the egg!"; the Crystal says the egg lines; a Carrier says nothing at all in the tutorial.
+- **Sponsors and deck progression in the tutorial:** not begun: "We'll finish writing all the cards first."
+- `FACILITY-CIRCUIT.md` §0.T, `CARD-MAKERS.md`.
+
 ### Build `2026-11-17xg` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xf`; on main, the owner, 2026-12-26: "Push it once the tests pass") · NO HIDDEN DODGE, AND THE ENEMY'S DISCARD PILE COUNTED
 - **The owner:** "Yeah, I shouldn't have a secret dodge. Yeah, take it out. Yeah, you could show how many are in the enemy discard pile."
 - **The dodge:** for 45 frames after its own basic attack, a Toxic Brawler or Technician (SEEPER, BLIGHT SPIDER), on either side, made 75% of the hits on it miss, and nothing said so. Gone, in every kind of fight; it still turns see-through for a moment, a look only. So both are easier to hurt than they were.

@@ -92,9 +92,9 @@ function tacticIs(id) { return typeof CARD_CHANCE !== "undefined" && !!CARD_CHAN
 function tacticBanned(id) { const d = tacticDef(id); return !!d && !!d.banned; }
 // THE STARTER CARDS (js/cardbattle.js CARD_CHANCE `starter`: JAB, HUNKER, STEADY; the owner, 2026-12-26): never in a pack or on the card shop's shelf (the agent's, PROVISIONAL)
 function tacticStarter(id) { const d = tacticDef(id); return !!d && !!d.starter; }
-// THE STARTER PACK (the owner, 2026-12-26: "the beginning decks have [weak] cards [...] you keep those cards"; "The Crystal's gift before battle 2"): LUCKY 88's three cards, two of each
+// THE STARTER PACK (the owner, 2026-12-26: "the beginning decks have [weak] cards [...] you keep those cards"; "The Crystal's gift before battle 2"): DOUBLE EIGHT's three cards, two of each
 // (the owner: "Two of each"), given once a game by the Circuit's tutorial as its second battle opens (js/circuittutorial.js circuitTutorialLessonDeck) into the deck in use, and yours to keep
-const STARTER_PACK = { name: "LUCKY 88 STARTER PACK", cards: { jab: 2, hunker: 2, steady: 2 } };
+const STARTER_PACK = { name: "DOUBLE EIGHT STARTER PACK", cards: { jab: 2, hunker: 2, steady: 2 } };
 let deckPackHad = false;   // the run's: the starter pack given
 function starterPackHad() { return deckPackHad; }
 function starterPackGive() {

@@ -1,5 +1,5 @@
 // THE STARTER CARDS AND THE STARTER PACK (the owner, 2026-12-26: "the beginning decks have [weak] cards that the tutorial can use to teach you everything and you keep those cards you have to upgrade
-// to upgrade your decks"; "Three plain cards"; "Cheap brand, newer Chinese": LUCKY 88; docs/FACILITY-CIRCUIT.md 0.T; js/cardbattle.js CARD_CHANCE jab, hunker, steady; js/decks.js starterPackGive).
+// to upgrade your decks"; "Three plain cards"; "Cheap brand, newer Chinese": DOUBLE EIGHT; docs/FACILITY-CIRCUIT.md 0.T; js/cardbattle.js CARD_CHANCE jab, hunker, steady; js/decks.js starterPackGive).
 // Checked: the three cards as cards (their type, free for every class, never in a pack or the shop), what each does in a battle (JAB +10%, HUNKER the first hit 25% less, STEADY the next attack
 // cannot miss), each taken back by UNDO, and the pack: two of each into the deck in use, once, kept in the save.
 const fs = require('fs'), vm = require('vm'), path = require('path'), os = require('os');

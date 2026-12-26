@@ -24,10 +24,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     const deck = J('tacticIds()'), gear = J(`Object.values(equipCards()).filter(c => c.kind !== 'player' && !/^test/i.test(c.id) && !/^TEST /.test(c.name)).map(c => c.id)`), alive = deck.concat(gear);
 
     group('WHO MAKES WHAT');
-    check('eight makers (LUCKY 88, the starter pack\'s, 2026-12-26: its three cards and no gear), each with a name, a line, letters and a logo; each of the seven makes cards of the deck and gear', () => {
-        same(MAKERS.join(), 'grudge,motherwall,morewatt,kelvin,honeybane,elsewhere,offbrand,lucky88', 'the makers');
+    check('eight makers (DOUBLE EIGHT, the starter pack\'s, 2026-12-26: its three cards and no gear), each with a name, a line, letters and a logo; each of the seven makes cards of the deck and gear', () => {
+        same(MAKERS.join(), 'grudge,motherwall,morewatt,kelvin,honeybane,elsewhere,offbrand,double8', 'the makers');
         for (const [m, n, say, deckN, gearN, w, logo] of J('Object.keys(CARD_MAKERS).map(m => { const M = CARD_MAKERS[m]; return [m, M.name, M.say, M.deck.trim().split(/\\s+/).length, M.gear.trim().split(/\\s+/).length, M.W.length, cardMakerLogo(m)]; })')) {
-            ok(n && say, m + ' has no name or line'); ok(m === 'lucky88' ? deckN === 3 && run('CARD_MAKERS.lucky88.gear') === '' : deckN >= 4 && gearN >= 5, m + ' makes ' + deckN + ' and ' + gearN); ok(w >= run(`CARD_MAKERS[${JSON.stringify(m)}].lower ? CARD_MAKER_CHARS.length : CARD_MAKER_CHARS.indexOf('a')`), m + '\'s letters\' widths: ' + w);   // (small letters only for a maker that writes them) ok(/^<svg/.test(logo), m + '\'s logo');
+            ok(n && say, m + ' has no name or line'); ok(m === 'double8' ? deckN === 3 && run('CARD_MAKERS.double8.gear') === '' : deckN >= 4 && gearN >= 5, m + ' makes ' + deckN + ' and ' + gearN); ok(w >= run(`CARD_MAKERS[${JSON.stringify(m)}].lower ? CARD_MAKER_CHARS.length : CARD_MAKER_CHARS.indexOf('a')`), m + '\'s letters\' widths: ' + w);   // (small letters only for a maker that writes them) ok(/^<svg/.test(logo), m + '\'s logo');
         }
     });
     check('every card in the game (109 of the deck, 93 of gear) has exactly one maker, and no maker makes a card that is not in the game', () => {
