@@ -14,6 +14,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **With `wk`'s Fire cards:** a card played CHEAP or OVERLOADED, or burned by FEED THE FIRE, comes back out of the burn pile when you UNDO; pressed while FEED THE FIRE or ASH LEDGER waits for a card to burn, UNDO puts it away (`tests/burn.js`).
 - Only the uniform battle screen (the players') has any of it; the screen before it plays as it did. No save changed.
 - `js/cardbattle.js`, `js/battleui.js`, `js/cardfan.js`, `js/cubeoptions.js`, `game.html`; `tests/cardbattle.js`, `tests/uniform.js`; `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md`, `DECK-ECONOMY.md` §5b.
+- **Verified:** on main, the owner: "Yes, put it live" (once the full run passes). The full run over main's `wk` (150 suites, 19.4 min) and again over `wp` (149 suites, 19.2 min), all passing; then merged with main's `ws` and `wt` (the Carriers quiet in the tutorial, a card picture) and the 17 suites the merge touches, all passing; the full run on `wu` itself after the push (recorded below when done). **Not verified:** on a real iPad; by a person playing a whole battle with it.
 
 ### Build `2026-11-17wt` · branch `claude/element-chart` (over main's `2026-11-17ws`) · GOO PROXY'S CARD, THE LENS
 - **The ask** (the owner): "Draw his new attack card and show me first"; shown it by itself and in the frame: "Yes, push the new PHASE SWAP card".
