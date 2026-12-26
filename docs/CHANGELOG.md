@@ -9,7 +9,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Changed, its look** (`design/evolutions/forms48.js` No. 963, in place of the frog, No. 853; `GOO-PROXY-LENS.md`): a black ring that is a window on another place, its ball of goo and diamond eye inside a crystal never drawn, seen only by what it bends; three little windows float with it, the same eye in each. Its 2D sheet, its goo copy's sheet, its Bible, Ultimate and catalog pictures made again.
 - **Changed, its motions** (`view3d/attacks_flux.js`; the agent's, provisional): it tilts and spins, no longer squashes; PROXY SWARM's copies are its lens in violet goo without the little ones.
 - **Changed, its species** (`js/cards.js`, `js/dicecore.js`): a DRONE, not a JELLY: the twelve-sided die; weak to Crushing and Elemental (not Slashing and Elemental), resisting Piercing and Projectile (not Crushing and Projectile); no Instinct tick for being pushed; DRONE's species cards, not JELLY's. The robots' GOO PROXIES too.
-- **Tests changed:** `cards`, `fx3d`, `damage` (words), `series2` (they used it as a jelly, or as the frog).
+- **Tests changed:** `cards`, `dicecore` (the species' counts), `fx3d`, `damage` (words), `series2` (they used it as a jelly, or as the frog).
 - **Verified:** CHECKS
 - **Open:** its attack card picture still shows the frog; its speed on a real iPad (`OPEN-QUESTIONS.md`).
 
