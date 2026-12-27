@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`) and FLUX with NEVER HERE (§6.7, `2026-11-17yr`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`) FLUX with NEVER HERE (§6.7, `2026-11-17yr`) and BLOSSOM (§6.8, `2026-11-17yw`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -436,3 +436,48 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **You meet this deck late:** until the arena's four are each beaten three times every robot plays DOUBLE EIGHT's cards.
 - **Measured** (small samples, scripted play, 24 fights a stage): the robot ended ahead in 12, 12 and 18 of 24 at stages 2, 3 and 4 (the deck before: 6, 9 and 21), so about as strong or a little stronger. At stage 1 it loses nearly every fight with either deck (4 and 1 of 24). NEVER HERE alone, SUDS with the same deck: ahead in 8 of 32 with it, 6 of 32 without. No sign that it needs the 1 energy more. In your hands it was not measured.
 - **Not part of this build:** BLOSSOM, GROUND and ROCK, the other companies' traits still to come, 2nd and 4th cards, the species' habits.
+
+### 6.8 BLOSSOM: approved as listed and built (the owner, 2026-12-27, asked which is next: "Blossom", then "build Blossom"; build `2026-11-17yw`, `js/cardburn.js`, `tests/blossom.js`)
+(BLOSSOM is the element's id and the owner's word; the game writes it **BLOOM**.)
+
+**The habit, decided** (§1b): it recycles a few, **picked**. WATER's RECYCLE brings back many at random; BLOSSOM's brings back few, and you choose them. *The agent's:* no new word, the card says "RECYCLE 3 **you pick**".
+- You tap cards of your discard pile, energy or tactic; they go back into your deck, shuffled. Not one used this round.
+- **Decided too** (§1b, no loops): a card that RECYCLEs is BURNED once used. So it is on two cards only, not on every heal.
+
+**REFILL** (HONEYBANE's decided trait: 1 energy more and the card goes back into your deck, built for TOXIC in §6.2). HONEYBANE makes eight of BLOSSOM's nine cards, so the trait meets the element here too. STAND FIRM is MOTHERWALL's and already has WARRANTY.
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| SECOND SPRING | 1 | new | its turn: RECYCLE 3 cards you pick. BURNED |
+| PERENNIAL | 2 | new | its turn: your whole squad heals 3% health for each card that went back into your deck this battle, up to 30%. May be REFILLed |
+| EARLY BLOOM | 1 | change | this Ultimate costs 2 less energy and does 25% less damage, **and as you play it RECYCLE 2 cards you pick. BURNED** |
+| HANDOFF | 1 | change | this attack: the nearest ally beside the enemy adds a free basic hit; **if one does, BURN the top card of their deck**. May be REFILLed |
+| MEND | 1 | keep, with REFILL | its turn: your most hurt follower within 3 hexes heals 25% |
+| CLEANSE | 1 | keep, with REFILL | its turn: your follower within 3 hexes with the most harmful statuses loses them all |
+| BLOOM BURST | 2 | keep, with REFILL | this attack: every ally beside each enemy hit heals 10% |
+| LATE BLOOM | 0 | keep, with REFILL | this round its attack does +50% damage, but it acts last |
+| RESTORE | 2 | keep, **no REFILL** | its turn: your squad heals 10%, each gains 1 energy of its own element |
+| STAND FIRM | 2 | keep (WARRANTY) | until its next turn your most hurt follower cannot drop below 1 health |
+| GREENHOUSE | 2 | keep, no REFILL | RESONANCE, both sides: every heal is 35% bigger |
+
+- **How they play together:** the heals keep coming back and your deck never runs out, so BLOSSOM outlasts the other side. Every card that goes back makes PERENNIAL's heal bigger. Its weakness stays (`INSTINCT-BATTLES.md`): almost no damage, outpaced by a fast attacker.
+- **PERENNIAL is a STACKER**, the first that heals. It counts every card that went back into your deck, however it did: RECYCLE, REFILL, and CORE's SAVE, MOTHERWALL's WARRANTY and KELVIN+CROSS's REFUND too. So it helps those decks as well.
+- **HANDOFF** is BLOSSOM's card that burns the opponent's deck (§1b): two followers together do it.
+- **EARLY BLOOM BURNED** costs little, most battles see an Ultimate once; right after the big spend it puts two cards back.
+- **No REFILL on RESTORE:** it gives up to 3 energy; coming back for 3 it would pay for itself for ever, as REAP THE ROT would. None on GREENHOUSE, which stays all battle.
+- **RALLY** (HONEYBANE's, a Technicians' class card of no element) gets REFILL with them: its 2 nearest allies heal 15% and lose every harmful status. WASH AWAY is BURNED as it is played: none.
+- **On screen:** NORMAL and REFILL as on a TOXIC card. For a pick: the discard pile opens as FLUX's trade does, a tap marks a card and a tap on DONE puts them back; fewer than 3 may be picked. They wait beside the deck until the round plays out, so UNDO brings them back.
+- **The robots: none plays BLOSSOM.** No robot of the Circuit has a BLOSSOM card in its deck or a WARDEN's plan (`FACILITY-CIRCUIT.md` §2.8), so nothing changes on their side. A BLOOM robot is a character of its own, to be interviewed first; the rule that robots play as you do would then teach it these cards. Written as a gap in stage RI when built.
+- **To watch:** MEND coming back every round for 2 energy could make a fight drag, more so with GREENHOUSE (34% a heal); if so, REFILL off MEND first. PERENNIAL at 30% for 2 is three times RESTORE's heal, but needs ten cards gone back. All to be measured when built.
+
+**As built (2026-12-27), what the list left open, THE AGENT'S, PROVISIONAL:**
+- **"This round's" cards:** what may be picked is what lay in the discard pile as your round began, as with FLUX's TRADE.
+- **SECOND SPRING** is refused when there is nothing to pick, so it is never wasted. EARLY BLOOM is still played: its Ultimate is cheaper all the same.
+- **On the screen:** the pile opens by itself as the card is played. PUT BACK under each card that can go; a tap marks it (pink, GOES BACK), and a card you have two of can be tapped twice. The button says DONE, PUT 2 BACK, or PUT NOTHING BACK. A tap beside the cards shuts the pile and keeps the marks; a strip over your tile, PUT BACK UP TO 3, opens it again. END TURN takes whatever is marked.
+- **PERENNIAL** counts the cards waiting to go back this round too (a REFILL, a pick), but not itself played as REFILL. Refused while no card has gone back. It is played and heals at once, as MEND does, so it cannot be undone.
+- **HANDOFF** says "an ally beside the enemy", shorter than "the nearest ally", to fit its card; the rule still takes the nearest.
+- **RECYCLE's explanation** beside a card no longer says "random": SPRING TIDE's own words do.
+- **Two 3D pictures:** a flower growing up through a wound gold spring; a pot of flowers of every size, "It comes back. So do we."
+- **Measured** (small samples, scripted play against the Flux Carrier): **no clear answer on whether REFILLed heals make a fight drag.** At stage 2 a fight lasted 14.8 rounds with REFILL, 11.3 without, 9.9 with no heals (20 fights each), but 9.6 with REFILL and GREENHOUSE together (18 fights); at stage 4, 7.2 with REFILL, 6.2 without, 12.4 with no heals. The length swings too widely from fight to fight. You ended ahead in 11 and 5 of 20 with REFILL, 11 and 2 without: no sign it is too strong. MEND was played 1 to 2 times a fight, PERENNIAL seldom and at about 13%. In your hands it was not measured.
+- **The robots:** none plays BLOSSOM; the gap is written in `FACILITY-CIRCUIT.md` §4.
+- **Not part of this build:** GROUND and ROCK, a BLOOM robot, the other companies' traits still to come, 2nd and 4th cards, the species' habits.

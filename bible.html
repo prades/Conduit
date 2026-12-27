@@ -174,7 +174,7 @@
     <h1>Conduit</h1>
     <div class="subtitle">The game bible</div>
     <p class="lede">The Crystal runs a tournament in its facility. Gather three followers, build a deck, and challenge its robots to card battles on a floor of hexagons.</p>
-    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">125</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">111</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">10</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">30</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">9</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
+    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">127</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">111</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">10</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">30</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">9</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
     <div class="meta">Rewritten 18 December 2026 for the card game · a number or word with a dotted underline is read from the code (hover or long-press it for where) and checked by <code>tests/bible.js</code></div>
   </div>
 </header>
@@ -603,12 +603,12 @@
       </ul>
 
       <h3 id="cards-tactic">Tactic cards</h3>
-      <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">125</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
+      <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">127</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
         the costs and most numbers are the agent's, provisional.</p>
       <ul>
         <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">59</span>): it goes on one attack of a follower,
           you pick which, or on its block. It is not the follower's turn. MODIFY cards stack. A card not struck with is gone with the round.</li>
-        <li><b>ACTION</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;action&quot;; }).length">40</span>): it is the follower's one thing that round.</li>
+        <li><b>ACTION</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;action&quot;; }).length">42</span>): it is the follower's one thing that round.</li>
         <li><b>ACT TWICE</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;twice&quot;; }).length">4</span>): the follower gets a second turn that round. The rare ones.
           <b>It shows as two roster tiles</b>, 1ST and 2ND, an order on each (the owner, 2026-12-19: “a second roster tile for that follower”); RESET on the 2ND takes back the second order alone.</li>
         <li><b>TEAM</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;team&quot;; }).length">11</span>) and <b>RESONANCE</b>
@@ -674,7 +674,7 @@
         <tr><td><span class="n" data-k="CARD_CHANCE.raw_power.name">RAW POWER</span></td><td><span class="n" data-k="tacticFaceModel(&quot;raw_power&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;raw_power&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.raw_power.fx">This attack: +50% damage. But: it causes no status.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.honed_edge.name">HONED EDGE</span></td><td><span class="n" data-k="tacticFaceModel(&quot;honed_edge&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;honed_edge&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.honed_edge.fx">This attack: +50% damage if the attack is Slashing.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.amped.name">AMPED</span></td><td><span class="n" data-k="tacticFaceModel(&quot;amped&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;amped&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.amped.fx">This attack: +25% damage. So do its next 2 basic hits.</span></td></tr>
-        <tr><td><span class="n" data-k="CARD_CHANCE.handoff.name">HANDOFF</span></td><td><span class="n" data-k="tacticFaceModel(&quot;handoff&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;handoff&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.handoff.fx">This attack: the nearest ally beside the enemy adds a free basic hit.</span></td></tr>
+        <tr><td><span class="n" data-k="CARD_CHANCE.handoff.name">HANDOFF</span></td><td><span class="n" data-k="tacticFaceModel(&quot;handoff&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;handoff&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.handoff.fx">This attack: an ally beside the enemy adds a free basic hit, then BURN 1 card of their deck.</span></td></tr>
       </table></div></div></details>
       <details class="dec"><summary>Every ACTION card</summary><div><div class="tw"><table>
         <tr><th>Card</th><th>Who</th><th class="num">Cost</th><th>The game's words</th></tr>
@@ -708,6 +708,8 @@
         <tr><td><span class="n" data-k="CARD_CHANCE.mend.name">MEND</span></td><td><span class="n" data-k="tacticFaceModel(&quot;mend&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;mend&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.mend.fx">Your most hurt follower within 3 hexes heals 25% health.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.cleanse.name">CLEANSE</span></td><td><span class="n" data-k="tacticFaceModel(&quot;cleanse&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;cleanse&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.cleanse.fx">Your follower within 3 hexes with the most harmful statuses loses them all.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.restore.name">RESTORE</span></td><td><span class="n" data-k="tacticFaceModel(&quot;restore&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;restore&quot;)">2</span></td><td><span class="n" data-k="CARD_CHANCE.restore.fx">Your whole squad heals 10% health. Each gains 1 energy of its element.</span></td></tr>
+        <tr><td><span class="n" data-k="CARD_CHANCE.second_spring.name">SECOND SPRING</span></td><td><span class="n" data-k="tacticFaceModel(&quot;second_spring&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;second_spring&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.second_spring.fx">RECYCLE 3: 3 cards of your discard pile that you pick go back into your deck. BURNED once used.</span></td></tr>
+        <tr><td><span class="n" data-k="CARD_CHANCE.perennial.name">PERENNIAL</span></td><td><span class="n" data-k="tacticFaceModel(&quot;perennial&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;perennial&quot;)">2</span></td><td><span class="n" data-k="CARD_CHANCE.perennial.fx">Your whole squad heals 3% for each card that went back into your deck this battle, up to 30%.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.stand_firm.name">STAND FIRM</span></td><td><span class="n" data-k="tacticFaceModel(&quot;stand_firm&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;stand_firm&quot;)">2</span></td><td><span class="n" data-k="CARD_CHANCE.stand_firm.fx">Until its next turn: your most hurt follower cannot drop below 1 health.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.on_a_roll.name">ON A ROLL</span></td><td><span class="n" data-k="tacticFaceModel(&quot;on_a_roll&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;on_a_roll&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.on_a_roll.fx">All battle: each knockout it makes gives its attacks +25% damage.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.refresh.name">REFRESH</span></td><td><span class="n" data-k="tacticFaceModel(&quot;refresh&quot;).who">MAGEs only</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;refresh&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.refresh.fx">Every ally beside it can use its Secondary again now.</span></td></tr>
@@ -1369,7 +1371,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17yv</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17yy</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1492,7 +1494,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-11-17yv (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-11-17yy (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded

@@ -219,7 +219,7 @@ function _ubText(v) {   // a row's words: tiles as hexes, seconds as turns, what
 }
 // a follower's SPEED in a battle: its tier and the hexes a MOVE walks (js/cardbattle.js cardBattleSpeedTier, _cbTiles0)
 function unitBattleSpeed(f) {
-    const t = typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(f) : "", n = typeof _cbTiles0 === "function" ? _cbTiles0(f) : 0;
+    const t = typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(f) : "", n = (typeof _cbTiles0 === "function" ? _cbTiles0(f) : 0) + (typeof passivesCurrent === "function" ? passivesCurrent(f) : 0);   // (RUNNING CURRENT: the hexes its energy adds now)
     return (t || "NORMAL") + (n > 0 ? " \u00b7 " + n + (n === 1 ? " HEX" : " HEXES") + " A MOVE" : "");
 }
 // what a card of f's costs in energy where energy pays for attacks ("basic", "move" with its id, "ult"); 0 for none
