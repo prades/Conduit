@@ -116,16 +116,16 @@ function fxEntries(u) {
     for (const C of u._cbModsOn || []) { const id = C ? idOf(C) : null; if (id) card(id, null, null, "ON THIS ATTACK"); }
     if (u._cbTeamShield) card(u._cbTeamShield === "all" ? "house_rules" : "hold_the_line");
     if (u._cbTeamSoft > 0) card("huddle");   // (HUDDLE, DOUBLE EIGHT's)
-    if (u._cbBlock) { const L = mine ? [u._cbBastN > 0 && "bastion", u._cbPerfect && (u._cbBrand ? "elem_block" : "perfect_block"), u._cbCounter && "counter", u._cbOpenStance && "open_stance", u._cbCatchwire && "catchwire", u._cbBraceUntil > 0 && u._cbBraceUntil >= R && "brace", u._cbSoften > 0 && u._cbSoften < 1 && "hunker"].filter(Boolean) : [];
+    if (u._cbBlock) { const L = mine ? [u._cbBastN > 0 && "bastion", u._cbPerfect && (u._cbBrand ? "elem_block" : "perfect_block"), u._cbCounter && "counter", u._cbOpenStance && "open_stance", u._cbCatchwire && "catchwire", u._cbBraceUntil > 0 && u._cbBraceUntil >= R && "brace", u._cbSoften > 0 && u._cbSoften < 1 && "hunker"].filter(Boolean) : u._cbSoften > 0 && u._cbSoften < 1 ? ["hunker"] : [];   // (a robot's form: its HUNKER, seen as its block goes up)
         if (!L.length || !(u._cbOpenStance || u._cbCatchwire)) card("block"); for (const id of L) card(id, id === "counter" ? "back" : id === "elem_block" ? "less=NEXT HIT DOES 0" : id === "brace" ? "less" : null); }
     if (u._cbTag && typeof cardBattleTagged === "function" && cardBattleTagged(u)) card("tag_team", "more!=TAGGED \u00d7" + u._cbTag.mult, "Tagged: the next attack on it this round does \u00d7" + u._cbTag.mult + ".");
     if (u._cbVirulent > 0) card("virulence", null, "Each enemy it hits is POISONED. " + u._cbVirulent + (u._cbVirulent === 1 ? " turn left." : " turns left."));
     if (u._cbRoll > 0) { const n = u._cbRollN || 0; card("on_a_roll", n > 0 ? "hard" : null, n > 0 ? "Its attacks do +" + Math.round(u._cbRoll * n * 100) + "%, for " + n + (n === 1 ? " knockout." : " knockouts.") : null); }
+    if (u._cbSteady) card("steady", null, "Its next attack cannot miss.");   // (STEADY and JAB, the starter pack's: on a robot's form too, once it has played them)
+    if (u._cbJabR > 0 && u._cbJabR === R) card("jab", null, "Two orders this round; its attacks do half damage.");
     if (!mine) return out;
     // what else a card of yours left on it (js/cardbattle.js cardBattleCharged and _cbStateWords)
     if (u._cbFocus > 1) card(u._cbFocus >= 3 ? "sure_thing" : "focus", null, "Its next attack does \u00d7" + u._cbFocus + ", and it cannot miss."); if (u._cbSureNext) card("sure_thing");
-    if (u._cbSteady) card("steady", null, "Its next attack cannot miss.");
-    if (u._cbJabR > 0 && u._cbJabR === R) card("jab", null, "Two orders this round; its attacks do half damage.");   // (JAB, the starter pack's)   // (STEADY, the starter pack's)
     if (typeof _cbStalkOn === "function" && _cbStalkOn(u)) card("stalk", "hard", "Its next basic hit on the one it stalks does +" + Math.round((u._cbStalk.bonus - 1) * 100) + "%.");
     if (u._cbAmp > 0) card("amped", "hard", "Its next " + (u._cbAmp === 1 ? "basic hit does" : u._cbAmp + " basic hits do") + " +25%.");
     if (u._cbCap > 0) card("capacitor", "energy=COSTS LESS", "Its next Secondary costs 1 energy less.");
