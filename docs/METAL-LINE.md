@@ -25,8 +25,21 @@
 - **Name: DEADWEIGHT** (also offered: GRAPNEL, MORNINGSTAR, RATTLECHAIN).
 - **Open:** its map utility, every number.
 
-## 3. DIAMOND, the METAL Mage
+## 3. SILVERHOOD, the METAL Mage (the DIAMOND)
 - **The sketch:** `../design/evolutions/metal/owner-sketch-2026-12-27-b-diamond.jpg`: a thick upright diamond plate, a second edge behind it, two small upright eyes; a wide cloak behind and below it; a pointed diamond piece with a short square handle floating at each side: its knives.
+- **Its body: "a hood of plates"**: several diamond plates layered like armour, the face deep inside. (Passed over: one thick metal plate; a mask; a giant blade.)
+- **Its cloak: "a cloth cloak"**, dark, swaying, hiding everything under it. (Passed over: chainmail; a cloak of knives.)
+- **Its knives: "they float"**: no hands; they hover at its sides as drawn. (Passed over: hidden hands; the knives are its hands.)
+- **Its metal: "polished steel"**, bright and clean, apart from DEADWEIGHT's dark iron. (Passed over: dark iron too; dark with bright edges; patterned steel.)
+- **Its eyes**, typed by the owner: **"It's eyes should be too reflective plates of steel or the color that we decide on for metal and they kind of like go in a syncopated pattern back-and-forth"**. *The agent's reading:* two small upright reflective plates that slide back and forth, off the beat from each other. (Offered: two glowing eyes; eyes that change; slots without a glow.)
+- **How it moves: "glides silently"**, its cloak trailing. **At rest** its knives slowly circle it. (Passed over: vanishes and reappears; sweeps and spins.)
+- **Everyday attack: "both, one after two"**: both knives at one enemy, one right after the other, then back to its sides; **Piercing**. (Passed over: one straight shot; a curving throw.)
+- **Second attack: "there and back"**: its knives fly through everyone in a line and hit them again on the way back. Reach, damage, cost and name open. (Passed over: fan of knives; bouncing knife; knives in the floor.)
+- **Ability: "opens wounds"**: its knives do more damage to an enemy already bleeding. How much: open. (Passed over: collects knives; deflects shots; quick hands.)
+- **Ultimate: "one for everyone"**: it opens its cloak and throws one big knife at every enemy on the field at once. Damage, cost and name open. (Passed over: rain of knives; ring of knives; storm around it.)
+- **Species: Elemental.** (Passed over: Golem, the agent's pick; Drone; Mollusk.)
+- **Name: SILVERHOOD** (also offered: CUTPURSE, STILETTO, KNIFEPOINT).
+- **Open:** its map utility, every number.
 
 ## 4. BUG, the METAL Technician
 - **The sketch:** `../design/evolutions/metal/owner-sketch-2026-12-27-c-accelerator-bug.jpg`: four rounded, faceted segments in a row, the front one the largest, a half-round disc set in the top between each two; two long spikes at the back. The owner's words on it: "ACCELERATOR BUG".
