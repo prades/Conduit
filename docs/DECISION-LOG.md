@@ -12,9 +12,18 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — The robots play the knock-off brand 88 until the tournament
+- **Context** (the owner): "Robots are too good. Make them use weaker cards."
+- **Decision** (the owner): "the brand is like a cheap knockoff brand. It's called 88. And all the cards in it are like kind of mid. So I want the robots to use them.", then "have the robots use these cards until you get to the tournament arc, and you beat all of the followers in the arena, three times."
+- **The agent's reading, to confirm:** every robot, the Circuit's and the arena's, plays 88 until the arena's four robots have each been beaten three times, which is as the arena reaches its stage 4; then the decks they have now.
+- **Decision** (the owner, 2026-12-27): "Make all the robots weaker Suds and Gravel and brak are a lil harder": every robot's creatures lower in level until then too, those three staying a little above the rest.
+- **The agent's, provisional:** the deck (3 JAB, 3 HUNKER, 3 STEADY, 4 energy), the 4 levels, and when a robot plays each card. Only 4 energy, since with the usual ten the free cards left all of it for second attacks and Ultimates and the robots hit harder than before.
+- **Status:** Implemented (build `2026-11-17xv`); verified by `tests/deck88.js`. **Canonical:** `FACILITY-CIRCUIT.md` §2.13, The robots play DOUBLE EIGHT.
+
 ### 2026-12-26 — A dragged card is a spark ball, and a MOVE picks up the creature itself
 - **Decision** (the owner): a dragged card "should not be a card because it ends up being two big and covers up a lot [...] a kind of translucent digital ball"; of four drafts of its words, D, wrapped round its side. Passed over: curved over the top, a ring round the middle, a tag beside it.
 - **Decision** (the owner): "for the movement, you actually pick up the character model either from your hand cards or the movement card, or by picking up the creature and dragging him."
+- **Decision** (the owner, 2026-12-27, of a creature let go of gliding home and leaving its glass copy on the hex chosen): "It should work that way for now".
 - **Supersedes:** the small copy of the card under the finger; the plate's flat picture under the finger over the fight (`2026-11-17gq`). **Canonical:** `UI-STYLE.md`, What you drag in a battle; `CHANGELOG.md`.
 
 ### 2026-12-26 — AMBERLASH slithers as a snake does; the Technicians' Secondary cards show the attack they do

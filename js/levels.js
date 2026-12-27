@@ -149,7 +149,7 @@ function gainXp(u, n) {
 // What a dead creature is worth.
 function killXp(p) {
     const y = XP_YIELD[p.className] !== undefined ? XP_YIELD[p.className] : XP_YIELD.scout;
-    return Math.round(y * (p.level || LEVEL_START) / LEVEL_START);
+    return Math.round(y * (p.xpLevel || p.level || LEVEL_START) / LEVEL_START);   // (`xpLevel`: a robot's creature brought lower until the tournament pays what its own level would: js/circuit.js circuitLineup)
 }
 // Who a dead creature's XP goes to: the unit that landed the kill (`killer`, or null for your gun or an effect) and the `near` that share (the squad of three
 // on a squad kill, wherever they stand; anyone of yours within XP_SHARE_RANGE). Read by awardKillXp, and by killXpShows before or after it.

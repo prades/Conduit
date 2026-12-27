@@ -166,8 +166,14 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The robots and DOUBLE EIGHT, the brand 88 (2026-12-26; `FACILITY-CIRCUIT.md` §2.13; built in `2026-11-17xv`)
+1. *(Answered 2026-12-27: "Make all the robots weaker Suds and Gravel and brak are a lil harder": every robot, and their creatures 4 levels lower until the tournament.)* "Beat all of the followers in the arena, three times": the arena's four robots, three times each (the agent's reading, built so).
+2. For the owner on the iPad: weak enough, or too weak now; the deck's counts, the 4 levels and when a robot plays each card (the agent's).
+3. At the arena's stage 4 the robots get their own decks and levels back at once (the arena's four from level 4 to level 10): too steep a step?
+4. DOUBLE EIGHT's eight budget cards (POKE, SHOVE, LUCKY SWING, BULK BUY, SNACK, HUDDLE, SPARE CHANGE, RAIN CHECK; in the game since `2026-11-17xt`): should the robots play those too, in place of some of the nine? More kinds of card, and a little stronger (POKE, LUCKY SWING and BULK BUY add damage).
+
 ## What you drag in a battle (build `2026-11-17xn`; `UI-STYLE.md`, What you drag in a battle)
-For the owner on the iPad: does the tile that lights now feel right; is the creature high enough over the finger to be seen; after it is let go, should it glide home and leave its glass copy on the hex chosen (built so, the agent's), or stay standing where it was put until the round plays?
+For the owner on the iPad: does the tile that lights now feel right; is the creature high enough over the finger to be seen; *(answered 2026-12-27: "It should work that way for now": after it is let go it glides home and leaves its glass copy on the hex chosen, as built)*.
 
 ## Energy cards by company, and each follower's own cards by species and element (2026-12-26; `CARD-MAKERS.md` §4b, §4c; the followers' own cards built in `2026-11-17xn`, the energy cards not)
 1. The end of the owner's sentence, cut off: "So you can have energies in your deck of all different types, and you can't".
