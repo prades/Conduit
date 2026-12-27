@@ -66,7 +66,8 @@ const ONE = `
     out.shelf = QA('#cardsRoot .gs-pack').map(t => { const im = Array.from(t.querySelectorAll('.gs-packart img')); return [t.dataset.pack, im.length, im.every(i => i.getAttribute('src').indexOf('img/packs/' + t.dataset.pack + '.webp?v=' + IMG_PACKS[t.dataset.pack]) === 0 && i.naturalWidth === 564)]; });
     const s0 = await buy('pack1'); out.spent = s0 - shardCount; const L = equipPackLast, sold = shardCount, stock = JSON.stringify(tacticStock); await wait(500);
     out.up = [cardsRevealOpen(), packOpenUp(), QA('.cr-overlay').length, Q('#cardsRoot').classList.contains('po-up')];
-    await until(() => _po.drag, 'the pack to be torn'); out.hint = T(_po.hint); out.under = getComputedStyle(Q('#cardsRoot .cd-body')).visibility; const ov = Q('.cr-overlay'); cardsRender(); cardsRender();
+    await until(() => _po.drag, 'the pack to be torn'); out.hint = T(_po.hint); for (const a of document.getAnimations()) if (/^po(Under|Clear)$/.test(a.animationName)) a.finish();   /* (the room's fade, 0.4 s of a clock this browser may not have turned yet) */
+    out.under = getComputedStyle(Q('#cardsRoot .cd-body')).visibility; const ov = Q('.cr-overlay'); cardsRender(); cardsRender();
     out.rests = (() => { const was = VIEW3D.showing; VIEW3D.showing = true; let d = 0; for (let i = 0; i < 24; i++) if (!menuRests()) d++; VIEW3D.showing = was; return d; })();
     await tear(1.02, 0.9, 3); const s1 = strip(); ptr('pointerup', s1.l + s1.w * 0.9, s1.y); await wait(60); out.bit = [_po.pack.dir, _po.pack.t > 0.05 && _po.pack.t < 0.2, !!_po.drag, _po.pack.open];
     await tear(0.88, 0.1, 10); const s2 = strip(); ptr('pointerup', s2.l + s2.w * 0.1, s2.y); await until(() => _po.pack.open, 'the strip off'); out.torn = [_po.pack.dir, QA('.po-strip .po-seg').length]; out.kept = Q('.cr-overlay') === ov;
