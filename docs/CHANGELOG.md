@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17zi` · branch `claude/element-chart` (over main's `zh`) · METAL'S OWN CARDS: THEIR SPECIES' BORDERS, MOVE AND BLOCK
+- **The owner:** "Yes, draw all three and show me first"; then "Yes, all three are approved, build them in".
+- **DEADWEIGHT's, SILVERHOOD's and the ACCELERATOR BUG's cards in a battle** wear their species' border (SPINE-LEG, ELEMENTAL, DRONE) in METAL's steel blue, and their MOVE and BLOCK have their pictures. The three are still had only in the test chamber.
+- **Under a card's name:** FAST LANE, which does no damage, says NO DAMAGE, not PIERCING; LAUNCH THE TEAM says EACH FRIEND'S OWN HIT. No rule changed.
+- **`tests/core.js`** fights its four stages again when chance never dealt the CORE robot the cards looked for (it failed about one run in ten).
+- `img/formcards/`, `js/formcards.js`, `design/cards/species/`; `CARD-MAKERS.md` §4c.
+- **Verified:** the suites `formcards` (every card of the thirty-three forms measured in a browser: 170), `cardbattle`, `uniform`, `cardfan`, `cardface`, `core`, `techsecond`, `battlestage`, `testchamber`, `bundle`, `images`, `index`, `bible`, `catalog`, all passing; the three hands looked at in a card battle in a browser at 1180 by 820. The full run follows. Not seen on an iPad.
+
 ### Build `2026-11-17zh` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zf`; on main on the owner's "Push", 2026-12-27) · THE HAND SHUFFLED IN FOR REAL; EACH CARD POPS IN FROM THE RIGHT
 - **The owner, from a game:** "I noticed that my hand isn't refreshing every single round. It needs to shuffle in all the cards in your hand and draw to your instinct level every turn."; "let's make it to where each card pops in from the right side every round."
 - **A fault of `2026-11-17yt` to `zc`, on main:** the hand was refreshed each round, but the cards put back sat on top of the deck, so the next draw gave the same ones back. Whole battles played out showed the same two cards round after round. **Fixed:** the cards are shuffled into the deck (`js/cardbattle.js` `_cbHandBack`), yours and a robot's.
