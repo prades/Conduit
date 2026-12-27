@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17yl` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17yj`; not on main) · A MOVE WHOSE HEX WAS TAKEN WALKS AS FAR AS IT CAN
+- **The owner, from a game:** "I selected to go to a tile, and then the enemy, I guess, chose to go to that same tile. He got there first, but my whole movement path was denied because he moved to that one spot when I had moved up 3 other spaces."
+- **The fault:** a MOVE whose hex was taken when its turn came was lost whole: the follower held where it stood (a rule written for a teammate that never left the hex; an enemy on it got the same).
+- **Now** it walks the path it planned as far as it can: the farthest free hex before its destination, said in the log (ITS HEX WAS TAKEN · STOPS SHORT). It holds only when its hex was one step off. `INSTINCT-BATTLES.md` (the move preview's entry).
+- **Verified:** `cardbattle` (400 checks; the new one plays it out both ways a round is played, by speed and in the order given: the follower ends on the last free hex of its path, never on the enemy's; two hexes taken, the one before them; one step off, it holds). **Not verified:** on an iPad; by a person.
+
 ### Build `2026-11-17yj` · branch `claude/sharp-meitner-whvn59` (first stamped `yh`; over main's `2026-11-17yi`; on main on the owner's "Push", 2026-12-27) · LOSE IN THE UNDERGROUND AND YOU WAKE IN THE CLINIC
 - **The owner:** "whenever you lose your followers, lose a fight in Underground, you teleport to the clinic."
 - **Your whole squad down to a robot of The Underground**, you wake before the table in HIT and STAND's clinic, your followers beside you at full health. The rival has its last word, then HIT and STAND start on you. Upstairs a loss is still the Crystal; walking out of a fight still moves nobody.

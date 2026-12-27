@@ -3605,6 +3605,7 @@ function _cbNextOrder() {
                 if (!target) { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + (o.target && live.indexOf(o.target) >= 0 ? " \u00b7 ITS TARGET MOVED OUT OF REACH" : " \u00b7 ITS TARGET IS GONE"), until: _cbF() + 90 }; _cb.acted.add(f); _cbEnRefund(f, o.paid); continue; }   // (lost: its energy back, §2.15; still there but pushed off, by a knockback before its turn: said so)
             }
         }
+        if (o.kind === "walk" && target && target.tile && _cb.lay && !_cbStepPath(f, target.x, target.y)) { const short = _cbWalkShort(f, o); if (short) { target = short; _cbLogAdd((typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ITS HEX WAS TAKEN \u00b7 STOPS SHORT", "you"); } }   // (ITS HEX TAKEN, or its way shut, since it was ordered: as far along its path as it can, as BY SPEED: _cbSpeedOrder; the owner, 2026-12-27)
         _cb.playPaid = o.paid || []; _cb.playFor = f;   // (its cost was paid as the order was given: the card reads as paid for)
         const ok = cardBattlePlay(f, o.kind, o.id, target);   // (_cb.playing: it plays now)
         _cb.playPaid = null; _cb.playFor = null;
@@ -3875,6 +3876,14 @@ function _cbSpeedNext() {   // the slots, one after another, until one's turn is
     } finally { _cb.playLoop = false; }
     if (_cb.playing) _cbSpeedEnd();
 }
+// A MOVE CUT SHORT (2026-12-27): of the path a MOVE planned (`walkPath`: its steps, its destination last), the farthest hex before its destination that no one stands on and that it can still
+// walk to from where it is now; null: none. A hop's or a tunnel's middle is no place to stop.
+function _cbWalkShort(f, o) {
+    const P = (o && o.walkPath) || []; if (P.length < 2 || !_cb.lay) return null; const taken = new Set();
+    for (const a of _cbFighters()) if (a && a !== f && !a.dead && !_cb.out.has(a)) { const q = _cbSq(a); taken.add(cardHexKey(q[0], q[1])); }
+    for (let i = P.length - 2; i >= 0; i--) { const c = P[i]; if (!c || c.hop || c.tunnel || taken.has(cardHexKey(c[0], c[1]))) continue; if (_cbStepPath(f, c[0], c[1])) return { x: c[0], y: c[1], tile: true }; }
+    return null;
+}
 function _cbSpeedOrder(o) {   // one of f's orders at its slot: "act" when its turn is on, else "next"
     const f = o.f; _cbMissSay(); _cb.miss = null; _cb.chain = null; _cb.pass = null;
     if (!_cbAlive(f) || _cb.out.has(f)) { _cbEnRefundOnce(f, o.paid); return "next"; }
@@ -3909,7 +3918,11 @@ function _cbSpeedOrder(o) {   // one of f's orders at its slot: "act" when its t
         if (occ) { const pending = (_cb.orders || []).some(x => x.f === occ && x.kind === "walk") || (_cb.sq || []).some(S => S.u === occ && S.side === "you") || (_cb.slot && _cb.slot.u === occ && !_cb.slot.done);
             if (pending && !o._waited) { o._waited = true; (_cb.moveWait = _cb.moveWait || []).push(o); const S = _cb.slot; if (S && S.u === f && S.left && S.left.length) { for (const x of S.left.splice(0)) _cb.moveWait.push(x); }   // its later orders wait with it (an attack planned from the destination must not fire from the origin)
                 _cbLogAdd(lab + " \u00b7 WAITS FOR " + _cbLogName(occ) + " TO CLEAR ITS HEX", "you"); _cb.acted.add(f); return "next"; }
-            _cbLogAdd(lab + " \u00b7 ITS HEX STAYED TAKEN \u00b7 HOLDS", "you"); return lost("ITS HEX STAYED TAKEN"); } }
+            // ITS HEX TAKEN: IT WALKS AS FAR AS IT CAN (the owner, 2026-12-27, of an enemy that got to its hex first: "my whole movement path was denied because he moved to that one spot when I had moved up
+            // 3 other spaces"): the farthest free hex of the path it planned, one it can still walk to; none (its hex was one step off, or its way is shut): it holds, as before
+            const short = _cbWalkShort(f, o); if (short) { target = short; _cbLogAdd(lab + " \u00b7 ITS HEX WAS TAKEN \u00b7 STOPS SHORT", "you"); }
+            else { _cbLogAdd(lab + " \u00b7 ITS HEX STAYED TAKEN \u00b7 HOLDS", "you"); return lost("ITS HEX STAYED TAKEN"); } }
+        else if (_cb.lay && !_cbStepPath(f, o.target.x, o.target.y)) { const short = _cbWalkShort(f, o); if (short) { target = short; _cbLogAdd(lab + " \u00b7 ITS WAY IS SHUT \u00b7 STOPS SHORT", "you"); } } }   // (its hex free but out of its reach now, someone standing in its way: as far along its path as it can)
     _cb.playPaid = o.paid || []; _cb.playFor = f;
     const ok = cardBattlePlay(f, o.kind, o.id, target), why = _cb.say ? String(_cb.say.text || "") : "";
     if (_cb.pass && _cb.pass.cast) { if (ok && !_cbWhiffs(f)) _cbLogAdd(_cbLogName(f) + " \u2192 " + _cbLogName(_cb.pass.t) + " \u00b7 STRIKES AS IT PASSES (" + _cbPct(_cb.pass.p) + ")", "you"); _cb.pass = null; }   // (its cast went off from where it stands; nothing of it waits)
