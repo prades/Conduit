@@ -163,6 +163,8 @@ const CARD_ICON_BORROW = { current_rider: "quick_step", crashing_wave: "repulsor
     capacitor: "capacitor_bank", live_feed: "arc_capacitor", chain_reaction: "elem_surge", discharge: "storm_heart", mark: "hunter_optics", finish: "finisher", pierce: "pressure_spur", stalk: "flanker", shatter_tc: "shatter", permafrost: "permafrost_shell", snowball: "heavy_blow", flash_freeze: "quick_step", long_winter: "stacked_deck", cold_storage: "amorphous_body", cold_case: "permafrost_shell", deep_freeze: "rime_snare", swap: "tag_team", smoke_step: "hit_and_run",
     bait: "nectar_heart", void_pull: "vortex_core", phase_swap_tc: "flux_cell", lost_and_found: "hit_and_run", deja_vu: "encore", shield_wall: "bulwark", intercept: "frontliner", quake: "type:earthquake", pushback: "repulsor_pulse", nest_egg: "core_reinforcement", brace: "bedrock_matrix", bastion: "core_reinforcement",
     mend: "sap_vein", cleanse: "gel_membrane", restore: "second_wind", second_spring: "encore", perennial: "regrowth_sac", stand_firm: "last_stand", bloom_burst: "regrowth_sac",
+    // GROUND (docs/CARD-REDESIGN.md §6.9, 2026-12-27): borrowed as the others are; the agent's picks
+    pay_dirt: "stacked_deck", dirty_work: "faultline_talon", gold_rush: "raw_shard", cave_in: "type:earthquake", upheaval: "rupture_fang", tremor_step: "speed_trial", res_loose_earth: "keystone_sigil",
     // THE TEAM CARDS (docs/TEAM-CARDS.md, built 2026-12-07): borrowed as the others are; the agent's picks
     hold_the_line: "perfect_block", power_share: "double_cell",
     // THE CASINO'S BANNED CARDS (2026-12-19): the cards each is a stronger one of; the agent's picks

@@ -1,4 +1,4 @@
-// THE WAYS TO PLAY A CARD, AND WHAT THEY DO TO A DECK: FIRE's BURN, TOXIC's DUMP and REFILL (its part below, "DUMP AND REFILL"), WATER's RECYCLE ("RECYCLE"), ELECTRIC's DRAW and MOREWATT!'s MULTIPACK ("DRAW, MULTIPACK"), ICE's ON ICE and KELVIN+CROSS's REFUND ("ON ICE AND REFUND"), FLUX's TRADE and ELSEWHERE's NEVER HERE ("TRADE AND NEVER HERE"), BLOSSOM's RECYCLE you pick ("A RECYCLE YOU PICK").
+// THE WAYS TO PLAY A CARD, AND WHAT THEY DO TO A DECK: FIRE's BURN, TOXIC's DUMP and REFILL (its part below, "DUMP AND REFILL"), WATER's RECYCLE ("RECYCLE"), ELECTRIC's DRAW and MOREWATT!'s MULTIPACK ("DRAW, MULTIPACK"), ICE's ON ICE and KELVIN+CROSS's REFUND ("ON ICE AND REFUND"), FLUX's TRADE and ELSEWHERE's NEVER HERE ("TRADE AND NEVER HERE"), BLOSSOM's RECYCLE you pick ("A RECYCLE YOU PICK"), GROUND's DIG ("DIG").
 // BURN, AND THE THREE WAYS TO PLAY A FIRE CARD (the owner, 2026-12-26: "Another way to make [a fire] card would be like pay less energy to use it, and then it's gone forever"; "build Fire", of the
 // agent's list, docs/CARD-REDESIGN.md §6.1). A card BURNED is gone for the rest of the battle: never in the discard pile, nothing brings it back; the next battle's deck has it again.
 //   NORMAL      its full price; it goes to the discard pile
@@ -24,6 +24,9 @@ const CARD_WAYS = {
     quake: { over: { tide: 0.5 }, say: "its whole basic hit", face: "Hit every enemy in {{2 hexes}}: its {{whole}} basic hit, Crushing. [[PUSH]] each {{1 hex}}." },   // (CORE's two, GRUDGE HEAVY's: no CHEAP)
     nest_egg: { over: { egg: 0.4, eggMax: 1.5 }, say: "+40% each, up to +150%", face: "<<This attack:>> {{+40%}} damage for each energy [[SAVED]] this battle, up to {{+150%}}." },
     backlash: { over: { mult: 2.5 }, say: "2.5 times the damage", face: "<<This attack:>> {{2.5 times}} the damage if an enemy hit it this round or last round." },   // (ICE's, GRUDGE HEAVY's: no CHEAP)
+    planted_feet: { over: { planted: 2 }, say: "range +2 hexes", face: "<<This attack:>> range {{+2 hexes}}. <<But:>> its next MOVE is {{0}} hexes." },   // (GROUND's three, GRUDGE HEAVY's: no CHEAP; docs/CARD-REDESIGN.md §6.9)
+    upheaval: { over: { turns: 3 }, say: "POISONED for 3 turns", face: "<<This attack:>> all ground damage. Each enemy hit is [[POISONED]] for {{3 turns}}." },
+    cave_in: { over: { tide: 0.75 }, say: "half as much damage again", face: "Each [[SLOWED]] enemy within {{3 hexes}} takes {{1.5}} basic hits. [[BURN]] {{1}} of their cards for each." },
     nothing_left_to_lose: { cheap: true, over: { pyre: 0.15, pyreMax: 0.9 }, say: "+15% each, up to +90%", face: "<<This attack:>> {{+15%}} damage for each card you have burned this battle, up to {{+90%}}." },
     // TOXIC: NORMAL or REFILL. None on REAP THE ROT (it would pay for itself and come back), BAD BATCH (one deck could empty the other by itself) or MIASMA (it stays all battle)
     seep: { refill: true }, fester: { refill: true }, linger: { refill: true }, contagion: { refill: true }, corrode: { refill: true }, virulence: { refill: true }, noxious_cloud: { refill: true }, expiration_date: { refill: true },
@@ -351,6 +354,36 @@ function cardPickFlush() {   // your round plays out: what is marked taken, and 
     for (const m of L) cardDeckIn(_cb, m[0] === "energy" ? "e" : "t", m[1]); _cbLogAdd(_cwCards(L.length) + " YOU PICKED BACK INTO YOUR DECK \u00b7 " + L.map(m => _cbDullName(m[0], m[1])).join(", "), "you"); return L.length;
 }
 function cardTradeRefund(r) { const P = _cb.ashPick; if (P && P.trade && P.keep === r) _cb.ashPick = null; if (r.traded) { _cwTradeBack(r.traded); r.traded = null; } }   // (LOST AND FOUND taken back: js/cardbattle.js cardBattleTcRefund, which refuses first when it cannot be)
+
+// ── DIG (GROUND; the owner, 2026-12-27: "build Ground", of the agent's draft, docs/CARD-REDESIGN.md §6.9) ──
+//   DIG n      the last n ENERGY cards its side spent come back from its discard pile to its HAND; never a tactic card, nothing to pick. Only energy there before this round (`tc.old`, above), so none it paid
+//              this round. A card that digs is BURNED once used (`burns`), so no energy goes round and round
+//   WHERE      PAY DIRT, played while you plan: in your hand at once, as far as it has room. Dug as the round plays out (DIRTY WORK; every robot's DIG): it waits in `tc.digs` and is in its side's next
+//              hand, over the cards its Instinct level gives (cardDugIn, js/cardbattle.js _cbOneDraw)
+//   GOLD RUSH  counts every energy its side DUG this battle (`tc.dug`)
+// THE AGENT'S, PROVISIONAL: a hand with no room leaves the rest in the pile; the ones dug are named in the log for both sides
+function cardDigList(H, n) {   // where in `en.used` the last n old energy cards stand, the newest first
+    const E = H && H.en, O = H && H.tc && H.tc.old; if (!O || !E || E.gives || !cardWaysOn() || !(n > 0)) return []; const real = _cwTally(_cbDiscardOf(H).energy), all = _cwTally(E.used), left = {}, skip = {}, out = [];
+    for (const el in O.energy) { left[el] = Math.min(real[el] | 0, O.energy[el] | 0); skip[el] = (all[el] | 0) - left[el]; }   // (skip: this round's, the newest of its element)
+    for (let i = E.used.length - 1; i >= 0 && out.length < n; i--) { const el = E.used[i]; if (!(left[el] > 0)) continue; if (skip[el] > 0) { skip[el]--; continue; } left[el]--; out.push(i); } return out;
+}
+function cardDig(source, n, name) {   // one of a side's digs for its side: said in the log, and over it; how many came
+    const H = _cbHolderOf(_cbFrom(source)), mine = H === _cb, now = mine && _cwPlanning(), at = cardDigList(H, now ? Math.min(n, _cbHandRoom(H)) : n), L = []; if (!at.length) return 0;
+    for (const i of at) { const el = H.en.used[i]; L.push(el); H.tc.old.energy[el]--; } for (const i of at) H.en.used.splice(i, 1);   // (the newest first: the places of the rest stand)
+    for (const el of L) if (now) H.en.hand.push(el); else (H.tc.digs = H.tc.digs || []).push(el); H.tc.dug = (H.tc.dug | 0) + L.length;
+    _cbLogAdd((mine ? "" : H.name + " \u00b7 ") + name + " \u00b7 " + L.length + " ENERGY DUG \u00b7 " + L.map(el => _cbDullName("energy", el)).join(", ") + (now ? " BACK IN YOUR HAND" : " IN " + (mine ? "YOUR" : "ITS") + " NEXT HAND"), mine ? "you" : "foe");
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: "DUG +" + L.length, color: "#e0b070", size: 14, life: 80, vy: -0.04 });
+    return L.length;
+}
+function cardDugIn(H) { const L = H && H.tc && H.tc.digs; if (!L || !L.length) return 0; H.tc.digs = []; for (const el of L) H.en.hand.push(el); return L.length; }   // (its next hand dealt: what it dug is in it too)
+function cardDugN(H) { return H && H.tc ? H.tc.dug | 0 : 0; }
+function cardDigWhy(H) { return cardDigList(H, 1).length ? "" : H && H.en && _cbDiscardOf(H).energy.length ? "ONLY THIS ROUND'S ENERGY IS IN YOUR DISCARD PILE" : "NO ENERGY IN YOUR DISCARD PILE"; }   // (PAY DIRT with nothing to dig: refused, never wasted)
+function cardDigHit(source, L) {   // DIRTY WORK: once an attack, on a SLOWED enemy (js/cardbattle.js _cbModHit; the slow it had before the blow: `cond`)
+    const S = L.filter(C => C && !C.off && C.digHit > 0), T = _cb.turn; if (!S.length || !source || (_cb.digAt && _cb.digAt.T === T && _cb.digAt.u === source)) return 0;
+    _cb.digAt = { T, u: source }; return cardDig(source, S.reduce((n, C) => n + C.digHit, 0), S[0].name);
+}
+// GOLD RUSH: what its hit is multiplied by (js/cardbattle.js _cbModsMerge)
+function cardGoldMult(C, source) { return C.gold > 0 ? 1 + Math.min(C.goldMax, C.gold * cardDugN(_cbHolderOf(_cbFrom(source)))) : 1; }
 
 // ── SAVE AND WARRANTY (CORE and motherwall; the owner, 2026-12-26: "build Core", of the agent's draft, docs/CARD-REDESIGN.md §6.6) ──
 //   SAVE       CORE's habit: once a round, the first CORE tactic card a side plays that cost energy puts 1 of the energy paid for it back into its deck. It asks nothing else. As the round plays out
