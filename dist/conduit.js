@@ -318,6 +318,7 @@ const IMG_PACKS = { "back": "bf319f1e", "double8": "32dfcd1f", "pack1": "e2dc6c3
 const IMG_MAP = {
     "img/cards/amorphous_body.png": "img/cards/amorphous_body.webp?v=32b78058",
     "img/cards/arc_capacitor.png": "img/cards/arc_capacitor.webp?v=e03a6d7e",
+    "img/cards/attack/acceleratorbug_fast_lane.png": "img/cards/attack/acceleratorbug_fast_lane.webp?v=8f1ba54b",
     "img/cards/attack/adobe_boulder.png": "img/cards/attack/adobe_boulder.webp?v=d38554a3",
     "img/cards/attack/amberlash_tongue_grab.png": "img/cards/attack/amberlash_tongue_grab.webp?v=87dd93be",
     "img/cards/attack/basic_crushing_core.png": "img/cards/attack/basic_crushing_core.webp?v=d4af8dcf",
@@ -335,6 +336,7 @@ const IMG_MAP = {
     "img/cards/attack/capstone_stone_ring.png": "img/cards/attack/capstone_stone_ring.webp?v=69affec1",
     "img/cards/attack/coralcrab_stake_ring.png": "img/cards/attack/coralcrab_stake_ring.webp?v=12c88293",
     "img/cards/attack/coralcrab_taproot.png": "img/cards/attack/coralcrab_taproot.webp?v=7a28d89f",
+    "img/cards/attack/deadweight_chain_hook.png": "img/cards/attack/deadweight_chain_hook.webp?v=8b5a8487",
     "img/cards/attack/divepod_murk.png": "img/cards/attack/divepod_murk.webp?v=b7f01a8e",
     "img/cards/attack/dustfeeler_tunnel.png": "img/cards/attack/dustfeeler_tunnel.webp?v=6a90b5da",
     "img/cards/attack/dustjaw_from_under.png": "img/cards/attack/dustjaw_from_under.webp?v=99dabedd",
@@ -360,6 +362,7 @@ const IMG_MAP = {
     "img/cards/attack/rotshard_rotten_decoy.png": "img/cards/attack/rotshard_rotten_decoy.webp?v=9181f2a8",
     "img/cards/attack/seeper_toxic_stomp.png": "img/cards/attack/seeper_toxic_stomp.webp?v=9472b158",
     "img/cards/attack/shrub_briar_sweep.png": "img/cards/attack/shrub_briar_sweep.webp?v=8d6feb4b",
+    "img/cards/attack/silverhood_there_and_back.png": "img/cards/attack/silverhood_there_and_back.webp?v=4d8ea8e2",
     "img/cards/attack/staticorb_static_rush.png": "img/cards/attack/staticorb_static_rush.webp?v=53a203f1",
     "img/cards/attack/sundew_sweet_scent.png": "img/cards/attack/sundew_sweet_scent.webp?v=d3f381db",
     "img/cards/attack/thermite_magma_vent.png": "img/cards/attack/thermite_magma_vent.webp?v=90b308a0",
@@ -13332,6 +13335,8 @@ function cardFaceFx(t, shade) {
 }
 function cardFacePlain(t) { return String(t == null ? "" : t).replace(/\[\[([^\]]+)\]\]/g, "$1").replace(/\{\{([^}]+)\}\}/g, "$1").replace(/<<(.+?)>>/g, "$1"); }
 function _cfFoot(t) { return _cfaceEsc(t).replace(/&lt;(\/?)b&gt;/g, "<$1b>"); }
+const CARD_FACE_PIC_Y = { deadweight: 54, silverhood: 24 };
+function _cfacePicY(pic) { const m = /cards\/attack\/([a-z]+)_/.exec(pic), y = m && CARD_FACE_PIC_Y[m[1]]; return y ? ";background-position:center " + y + "%" : ""; }
 function cardFaceHTML(o) {
     o = o || {};
     if (o.form && typeof formCardFaceHTML === "function")
@@ -13347,7 +13352,7 @@ function cardFaceHTML(o) {
     const rar = o.rarity ? '<div class="fc-rar" role="img" aria-label="RARITY · ' + (o.rarityName ? _cfaceEsc(o.rarityName) + " · " : "") + o.rarity + ' OF 6">' + [1, 2, 3, 4, 5, 6].map(i => '<i class="' + (i <= o.rarity ? "on" : "") + '"></i>').join("") + "</div>" : "";
     const sym = id => typeof cardIconSvg === "function" ? cardIconSvg(id) : "";
     const badge = o.typ ? '<span class="fc-typ">' + sym("type:" + o.typ) + "</span>" : "";
-    const art = o.pic ? '<div class="fc-art pic" style="background-image:url(\'' + _cfaceEsc(o.pic) + '\')">' + badge + "</div>"
+    const art = o.pic ? '<div class="fc-art pic" style="background-image:url(\'' + _cfaceEsc(o.pic) + '\')' + _cfacePicY(o.pic) + '">' + badge + "</div>"
         : '<div class="fc-art"><svg class="fc-plate" viewBox="0 0 100 100"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#070b16" stroke="' + c + '" stroke-width="4"/></svg><span class="fc-sym">'
             + (o.sym ? sym(o.sym) : o.elsym && typeof iconSVG === "function" ? iconSVG(o.elsym, "#fff", 74) : "") + "</span>" + badge + "</div>";
     const tag = o.tag ? '<span class="fc-tag"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M0 9h4.5v5H0zM5.8 6h4.5v8H5.8zM11.6 3h4.5v11h-4.5zM17.4 0h4.5v14h-4.5z"/></svg>' + _cfaceEsc(o.tag) + "</span>" : "";
@@ -37942,7 +37947,8 @@ for (const k of ["embercowl:hexfire", "maw:chomp", "hammerslug:shell_guard", "th
     "shrub:briar_sweep", "sundew:sweet_scent", "rotshard:rotten_decoy", "jellyram:wobble_slam", "blightspider:venom_bite", "hovershell:shock_zap",
     "grindstone:breathe_in", "capstone:stone_ring", "amberlash:tongue_grab",
     "hydrastone:whirlpool", "tidestrider:bolt_barrage", "dustjaw:from_under", "adobe:boulder", "dustfeeler:tunnel",
-    "blightspider:toxic_thread", "thermite:thermal_vent", "hovershell:ion_orb", "igloo:glacier_wall", "hammerslug:goo_roll", "coralcrab:taproot", "divepod:murk"])
+    "blightspider:toxic_thread", "thermite:thermal_vent", "hovershell:ion_orb", "igloo:glacier_wall", "hammerslug:goo_roll", "coralcrab:taproot", "divepod:murk",
+    "deadweight:chain_hook", "silverhood:there_and_back", "acceleratorbug:fast_lane"])
     CARD_BATTLE_ART[k] = "img/cards/attack/" + k.replace(":", "_") + ".png";
 function _cbArt(f, id) { const p = f && id ? CARD_BATTLE_ART[f.evolved + ":" + id] || (typeof techSecondOld === "function" && techSecondOld(id) ? CARD_BATTLE_ART[f.evolved + ":" + techSecondOld(id)] : null) : null; return p ? (typeof imgSrc === "function" ? imgSrc(p) : p) : null; }
 const CARD_BATTLE_BASIC = { types: ["slashing", "piercing", "crushing", "projectile", "elemental"], w: 450, h: 630, tilt: -0.19, dim: 0.35, motes: 0.7, made: {}, wait: {} };
