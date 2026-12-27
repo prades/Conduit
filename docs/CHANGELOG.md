@@ -9,6 +9,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - While energy is dragged, the hand goes down to its edge and your followers' tiles grow; the one under your finger is bigger still and gold. A follower's open card goes gold when the energy is over it.
 - **Fixed on the way:** what you hold went behind a follower's open card; it is in front now. A tactic card held over a tile lights it gold too (red when it cannot take it).
 - `UI-STYLE.md` (ENERGY HELD); `js/battleui.js`, `js/cardfan.js`, `js/cardbattle.js`, `game.html`; `tests/uniform.js` (two checks more).
+- **Verified:** the full run on this build as pushed (commit `f3d5c6a0`, 160 suites): all passing; dragged with a pointer in a browser at three iPad sizes. Not tried on a real iPad.
 
 ### Build `2026-11-17yo` · branch `claude/friendly-thompson-w581x0` (first stamped `yn`; over main's `2026-11-17yl`; on main on the owner's "Run it", 2026-12-27) · TEAR A PACK OPEN, AND FOIL PACKS IN THE SHOP
 - **The owner:** "Need to polish the card opening experience, card pack, booster packs"; of three ways, tried on a page: "Tear and flip, and put the foil packs in the shop".
