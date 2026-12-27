@@ -1,7 +1,7 @@
 // THE INFO PANEL (js/infodex.js): the long-press ring's INFO, an index of everything in the facility with a description of each, in the layout style.
 // ASKED: "make the info tab work again with the new menu. Make it an actual index of everything and give it a description. And get rid of the long hold press options that don't make sense, like switch."
 // The panel opens on the READOUT of what was pressed (a follower, a clone or a creature: its live numbers, then a way into its entry), its INDEX has four tabs (ALLIES, ENEMIES, ELEMENTS, RULES), and
-// every entry's numbers are read off the game's own constants. The ring offers only what means something: POSITION, INFO and CALL BACK on the ground, INFO, ROSTER CARD, RE-ROLL and CALL BACK on a follower, INFO on a
+// every entry's numbers are read off the game's own constants. The ring offers only what means something: POSITION, INFO and CALL BACK on the ground, INFO, ROSTER CARD and CALL BACK on a follower, INFO on a
 // creature, with ATTACK (or STOW) above it only while a weapon is in hand: the Gunslinger's machine gun, the one personal weapon since build 2026-11-17at (the entry is THE LOCK & THE GUN).
 // (The strip game's pages — pylons, power, nests, the work crew, the pylon codex — and its ring options went with it.)
 const fs = require('fs');
@@ -193,9 +193,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         run(`commandTarget = { x: 1, y: 1 }; commandFollowerTarget = null; commandEnemyTarget = null;`);
         same(run('[ringPick(0, 60), ringPick(60, 0), ringPick(0, -60), ringPick(-60, 0)].join()'), 'position,info,,', 'the floor\'s'); run('commandTarget = null');
     });
-    check('your follower: INFO on the right, ROSTER CARD above, which opens the roster on its card; RE-ROLL on the left; nothing below while it follows you', () => {
+    check('your follower: INFO on the right, ROSTER CARD above, which opens the roster on its card; nothing on the left (RE-ROLL went on 2026-12-27: the owner, "get rid of that re-roll option"), nothing below while it follows you', () => {
         run(`ccOpen = function () { globalThis.__ccOpened = (globalThis.__ccOpened || 0) + 1; }; ccClose = function () {}; commandTarget = null; commandEnemyTarget = null; commandFollowerTarget = followers[0]; __ccOpened = 0; ccClearSelection();`);
-        same(ringPick(60, 0), 'info', 'right'); same(ringPick(0, -60), 'roster_card', 'up'); same(ringPick(-60, 0), 'reroll_follower', 'left'); same(ringPick(0, 60), null, 'down');
+        same(ringPick(60, 0), 'info', 'right'); same(ringPick(0, -60), 'roster_card', 'up'); same(ringPick(-60, 0), null, 'left'); ok(!/reroll|RE-ROLL"/.test(rd('js/draw.js') + rd('js/commands.js') + rd('js/input.js')), 'RE-ROLL is still wired to the ring'); same(ringPick(0, 60), null, 'down');
         run(`commandMode = true; selectedRadialAction = 'roster_card'; executeCommand();`);
         same(run('__ccOpened'), 1, 'the roster did not open'); same(run('ccSelectionList().length'), 1, 'not picked'); same(run(`ccSelectionList()[0] === followers[0]`), true, 'wrong unit picked');
         same(run(`ccFocusUnit() === followers[0]`), true, 'the carousel is not on its card'); run('ccClose(); ccClearSelection(); commandFollowerTarget = null;');

@@ -2,8 +2,8 @@
 //  THE LONG-PRESS RING'S ORDERS, AND THE INFO PANEL
 // ─────────────────────────────────────────────────────────
 // A press and hold opens a ring (js/input.js handleLongHold; js/draw.js drawRadialMenu draws it and sets selectedRadialAction as the finger crosses a button), and executeCommand does the thing when the press
-// ends. On YOUR FOLLOWER: INFO (its info page, js/unitinfo.js), ROSTER CARD (the Command Center with its card in view, js/commandcenter.js ccShowUnit), RE-ROLL (made again at the Crystal, js/helpers.js startFollowerReroll) and,
-// while it holds a place, CALL BACK; on a CREATURE: ATTACK / STOW (the gun, js/gunfire.js) and INFO, the same page; on the ground: POSITION (the command pool holds that tile), CALL BACK while any does, and INFO
+// ends. On YOUR FOLLOWER: INFO (its info page, js/unitinfo.js), ROSTER CARD (the Command Center with its card in view, js/commandcenter.js ccShowUnit) and,
+// while it holds a place, CALL BACK (RE-ROLL went on 2026-12-27: the owner, "get rid of that re-roll option"); on a CREATURE: ATTACK / STOW (the gun, js/gunfire.js) and INFO, the same page; on the ground: POSITION (the command pool holds that tile), CALL BACK while any does, and INFO
 // (the INDEX, js/infodex.js). In a card battle: INFO on a creature, and no orders. What each offers: js/draw.js ringOptions.
 
 // POSITION: the command pool (js/helpers.js getCommandPool) holds the tile
@@ -58,7 +58,7 @@ function executeCommand() {
     if (!selectedRadialAction) return;
     if (selectedRadialAction==="noop") { selectedRadialAction=null; return; }
     // a unit's order needs no tile under the press: a follower or a creature can be pressed where there is none
-    const isUnitCmd = selectedRadialAction==="roster_card" || selectedRadialAction==="reroll_follower" || selectedRadialAction==="attack_mode" || selectedRadialAction==="stow_weapon" || selectedRadialAction==="call_back"
+    const isUnitCmd = selectedRadialAction==="roster_card" || selectedRadialAction==="attack_mode" || selectedRadialAction==="stow_weapon" || selectedRadialAction==="call_back"
                       || (selectedRadialAction==="info" && (commandEnemyTarget||commandFollowerTarget)) || /_tech$/.test(selectedRadialAction);   // (rubble's orders need no tile; a fallen body's did, till the Specimens went, 2026-12-11)
     if (!commandTarget && !isUnitCmd) { commandMode=false; selectedRadialAction=null; return; }
 
@@ -93,10 +93,6 @@ function executeCommand() {
         }
         case "stow_weapon": {
             setPlayerAttackMode(false);
-            break;
-        }
-        case "reroll_follower": {
-            if (commandFollowerTarget) startFollowerReroll(commandFollowerTarget);
             break;
         }
         default: {

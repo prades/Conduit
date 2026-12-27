@@ -2,7 +2,7 @@
 //  INPUT
 // ─────────────────────────────────────────────────────────
 // A tap on the floor walks the player there (js/facilityplay.js facilityWalkTo); a tap on a creature while armed fires at it (js/gunfire.js takes a press on an enemy first); a press and hold opens the
-// LONG-PRESS RING (js/draw.js drawRadialMenu, js/commands.js executeCommand): on a follower INFO, its ROSTER CARD, RE-ROLL and CALL BACK, on a creature ATTACK / STOW and INFO, on the ground POSITION, CALL BACK and INFO (js/draw.js ringOptions). The
+// LONG-PRESS RING (js/draw.js drawRadialMenu, js/commands.js executeCommand): on a follower INFO, its ROSTER CARD and CALL BACK, on a creature ATTACK / STOW and INFO, on the ground POSITION, CALL BACK and INFO (js/draw.js ringOptions). The
 // panels drawn on the canvas (the pack, the class picker, the Armory's terminal, the INFO panel, SETTINGS: js/settings.js handleOverlayPanelTap) take their taps first.
 
 // Convert a pointer event's clientX/clientY to canvas pixel coordinates.

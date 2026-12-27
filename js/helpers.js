@@ -613,7 +613,7 @@ function spawnFollowerAtCrystal(element, type, rival) {   // (rival: a robot's f
     return npc;   // (the WATER code's egg is told it: js/redeem.js)
 }
 
-// RE-ROLL: send a follower back to the Crystal to be made again (the roster's RE-ROLL, js/commandcenter.js; the long-press ring). It keeps what it IS, its type and its element ("they have their class already"); what is made
+// RE-ROLL: send a follower back to the Crystal to be made again (the old phone roster's RE-ROLL, js/commandcenter.js; on an iPad or a computer nothing offers it since 2026-12-27: off the roster on 2026-12-12, off the long-press ring that day, the owner's both). It keeps what it IS, its type and its element ("they have their class already"); what is made
 // again is its personality (within the type), its stats, its traits and its perk. A ghost-phage is summoned, not recruited, so it has nothing to re-roll.
 function canRerollFollower(actor) {
     return !!actor && !actor.dead && actor.team === 'green' && actor.isFollower && !actor.ghostphageLife && !actor.returningToCrystal;

@@ -674,11 +674,12 @@ The owner, 2026-12-27: "I'm able to position my followers, but whenever they're 
 | What is pressed | Out of a battle | In a card battle |
 |---|---|---|
 | The floor | POSITION (down), INFO, the INDEX (right), CALL BACK (up) while any of the squad holds a place: all of them | nothing |
-| Your follower | INFO (right), ROSTER CARD (up), RE-ROLL (left), CALL BACK (down) while it holds a place | INFO, beside the hexes it can walk to (`INSTINCT-BATTLES.md` §9.35) |
+| Your follower | INFO (right), ROSTER CARD (up), CALL BACK (down) while it holds a place | INFO, beside the hexes it can walk to (`INSTINCT-BATTLES.md` §9.35) |
 | A robot's creature | INFO (right), ATTACK / STOW (up) with a weapon in hand | INFO |
 | Rubble | what a fire technician can do to it | nothing |
 
 - **CALL BACK** (`js/commands.js` `followersCallBack`): the follower drops the place it holds and follows you again, however far off. It is also a button on that follower's squad tile while it holds: across the tile, or beside its map utility's chip. The tile's level then says the level alone (its "· HOLDING" lay over the name on narrower screens; the button says it), and the utility goes by its short name.
+- **No RE-ROLL** (the owner, 2026-12-27: "get rid of that re-roll option"): off the ring, as it was off the roster since 2026-12-12, so nothing an iPad or a computer shows makes a follower again. Its code stays for the old phone roster.
 - **No POSITION in a battle:** the ring does not offer it, and the order itself is refused (POSITION's and the squad card's MOVE TO).
 - **INFO's page** for a robot's creature is said as the enemy's, without what is only yours: evolving it, its XP, the switch of its attack, its stance.
 - **One list** (`js/draw.js` `ringOptions`) says what the ring offers, for the drawing and for the tap (they were two copies).

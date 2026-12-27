@@ -43,7 +43,6 @@ function radialMargins() { const k = _radialK(); return { x: 118 * k + 100 * k, 
 function _radialColour(label) {
     if (/^(INFO)/.test(label)) return "#8fe3ff";
     if (/^(ATTACK|STOW)/.test(label)) return "#ff4a1c";
-    if (/^(RE-ROLL)/.test(label)) return "#a64dff";
     // (SALVAGE DNA's and PRESERVE's colours went with the clones and the Specimens, 2026-12-11)
     return "#19e6c1";
 }
@@ -69,7 +68,7 @@ function _radialCaption(text, col) { const k = _radialK(), y = commandY + 78 * k
 // WHAT THE RING OFFERS, one list for the drawing and for a tap (js/input.js): { opts: [{ at: "up" | "right" | "down" | "left", act, label }], cap, col } (cap: the caption under it).
 //   A CREATURE of a robot's   ATTACK / STOW with a weapon in hand, INFO
 //   RUBBLE                    what a fire technician can do to it
-//   YOUR FOLLOWER             INFO, ROSTER CARD, RE-ROLL, and CALL BACK while it holds a place (the owner, 2026-12-27: "whenever a follower is positioned, you can call them back")
+//   YOUR FOLLOWER             INFO, ROSTER CARD, and CALL BACK while it holds a place (the owner, 2026-12-27: "whenever a follower is positioned, you can call them back")
 //   THE FLOOR                 POSITION, INFO, and CALL BACK (all of them) while any of your squad holds a place
 //   IN A CARD BATTLE          INFO on a creature, yours or the robot's, and nothing on the floor (the owner, the same day: "I shouldn't be able to position my creatures inside of a creature battle")
 function ringOptions() {
@@ -83,7 +82,6 @@ function ringOptions() {
     if (commandTechTarget && typeof techRingFor === "function") { const r = techRingFor(commandTechTarget); if (r && r.up) add("up", r.up.act + "_tech", r.up.label); out.cap = r ? r.caption : ""; out.col = "#ffb070"; return out; }   // (js/techabilities.js)
     if (f) {
         add("right", "info", "INFO"); add("up", "roster_card", "ROSTER CARD");
-        if (typeof canRerollFollower === "function" && canRerollFollower(f)) add("left", "reroll_follower", "RE-ROLL");
         if (typeof followerPlaced === "function" && followerPlaced(f)) add("down", "call_back", "CALL BACK");
         out.cap = (typeof elementWord === "function" ? elementWord(f.element) : String(f.element || "").toUpperCase()) || "NO ELEMENT"; return out; }
     add("down", "position", "POSITION"); add("right", "info", "INFO");

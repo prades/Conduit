@@ -7619,7 +7619,7 @@ function executeCommand() {
         selectedRadialAction = null;
         return;
     }
-    const isUnitCmd = selectedRadialAction === "roster_card" || selectedRadialAction === "reroll_follower" || selectedRadialAction === "attack_mode" || selectedRadialAction === "stow_weapon" || selectedRadialAction === "call_back"
+    const isUnitCmd = selectedRadialAction === "roster_card" || selectedRadialAction === "attack_mode" || selectedRadialAction === "stow_weapon" || selectedRadialAction === "call_back"
         || (selectedRadialAction === "info" && (commandEnemyTarget || commandFollowerTarget)) || /_tech$/.test(selectedRadialAction);
     if (!commandTarget && !isUnitCmd) {
         commandMode = false;
@@ -7663,11 +7663,6 @@ function executeCommand() {
         }
         case "stow_weapon": {
             setPlayerAttackMode(false);
-            break;
-        }
-        case "reroll_follower": {
-            if (commandFollowerTarget)
-                startFollowerReroll(commandFollowerTarget);
             break;
         }
         default: {
@@ -8706,8 +8701,6 @@ function _radialColour(label) {
         return "#8fe3ff";
     if (/^(ATTACK|STOW)/.test(label))
         return "#ff4a1c";
-    if (/^(RE-ROLL)/.test(label))
-        return "#a64dff";
     return "#19e6c1";
 }
 function drawRadialButton(x, y, label, active) {
@@ -8773,8 +8766,6 @@ function ringOptions() {
     if (f) {
         add("right", "info", "INFO");
         add("up", "roster_card", "ROSTER CARD");
-        if (typeof canRerollFollower === "function" && canRerollFollower(f))
-            add("left", "reroll_follower", "RE-ROLL");
         if (typeof followerPlaced === "function" && followerPlaced(f))
             add("down", "call_back", "CALL BACK");
         out.cap = (typeof elementWord === "function" ? elementWord(f.element) : String(f.element || "").toUpperCase()) || "NO ELEMENT";
