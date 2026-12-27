@@ -9,7 +9,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **On the card:** "STACKER +25% EACH", the card's own number. **Beside it:** WHY IT IS A STACKER, what it counts and its bonus climbing in bars; in a battle the steps you have reached are lit, with the bonus you would get now. `CARD-WORDS.md` §4b.
 - **Fixed:** on CHAIN REACTION the STACKER label sat on top of MODIFY (MOREWATT!'s frame puts it lower).
 - Words only: no rule, cost or number is changed. `js/decks.js`, `js/cardinfo.js`, `js/cardburn.js`, `game.html`; `tests/cardinfo.js`, `draw`, `dump`, `recycle` (the "now" line has moved into the box).
-- **Verified:** looked at in a browser at an iPad's sizes, in the collection and in a battle. The nearest suites were still running at this commit.
+- **Verified:** looked at in a browser at an iPad's sizes, in the collection and in a battle. The 33 nearest suites, `view3d` among them: 32 passing; `uniform` failed on a check that failed now and then since `yd`: a robot had played HUDDLE and its mark was rightly there, which the test had not cleared. Put right in the test: 4 of 18 runs failing before, 20 of 20 passing after. **Not verified:** the full run; on a real iPad.
 
 ### Build `2026-11-17yf` · branch `claude/sharp-meitner-whvn59` (first stamped `xy`, then `ye`, a letter main took too; over main's `2026-11-17ye`; on main, the owner, 2026-12-27: "Push it") · HIT AND STAND'S CLINIC, IN THE UNDERGROUND
 - **The owner:** "Interview me about HIT and STAND" (four rounds and the look, 2026-12-26), then "Yes, build HIT and STAND's clinic".
