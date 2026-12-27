@@ -4,13 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17zh` · branch `claude/start-game-project-HSh7Z` (over its `2026-11-17zf`; not on main) · THE HAND SHUFFLED IN FOR REAL; EACH CARD POPS IN FROM THE RIGHT
+### Build `2026-11-17zh` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zf`; on main on the owner's "Push", 2026-12-27) · THE HAND SHUFFLED IN FOR REAL; EACH CARD POPS IN FROM THE RIGHT
 - **The owner, from a game:** "I noticed that my hand isn't refreshing every single round. It needs to shuffle in all the cards in your hand and draw to your instinct level every turn."; "let's make it to where each card pops in from the right side every round."
 - **A fault of `2026-11-17yt` to `zc`, on main:** the hand was refreshed each round, but the cards put back sat on top of the deck, so the next draw gave the same ones back. Whole battles played out showed the same two cards round after round. **Fixed:** the cards are shuffled into the deck (`js/cardbattle.js` `_cbHandBack`), yours and a robot's.
 - **Each card of a new round's hand pops in from the right,** the leftmost first, one after another.
 - **Verified:** `freshhand` (21 checks; the new one fails on the code as it was: the card back on top 40 times of 40); two battles of seven rounds played out, the hand its Instinct level's each round and different each round; `cardfan`, `uniform`, `glass`, `cardbattle`, `onehand`, `ice`, `core`, `burn`, `deck88`, `arenabots`, `draw`, `flux`, `bundle`, `globals`, all passing. In a real browser: a new round's four cards each with the pop-in, their delays in the order they stand; no error. **Not verified:** the pop-in at its real speed by eye; on an iPad; by a person.
 
-### Build `2026-11-17zh`, its first part (stamped `zf` on the branch, a letter main took too for another build; not on main) · branch `claude/start-game-project-HSh7Z` · WILDFIRE, EMBER HOOD'S ABILITY, IN PLACE OF EMBER PICKUP
+### Build `2026-11-17zh`, its first part (stamped `zf` on the branch, a letter main took too for another build; on main inside `zh`) · branch `claude/start-game-project-HSh7Z` · WILDFIRE, EMBER HOOD'S ABILITY, IN PLACE OF EMBER PICKUP
 - **The owner,** asking what the lit tiles on the battle floor were (the cyan ones: the hexes a card in your hand can be used on; the orange one: EMBER HOOD's fire-energy pickup), then of the pickup: "Maybe make a fire icon, or [...] a little physical energy ball, and only make it for secondary and ultimates"; "Wait, it doesn't make sense though, because you can't plan it and it only lasts one's turn."; "Now we just need to rework it I think". By question box: "Stronger burning"; "No ball"; "Every attack that lands"; "It spreads"; its name: "WILDFIRE".
 - **WILDFIRE:** every attack of EMBER HOOD's that lands on an enemy already BURNING sets every enemy beside that one BURNING too. Yours and a robot's. `PASSIVES.md`.
 - **EMBER PICKUP is removed:** no pickup, no lit tile, no fire energy from walking onto it.
