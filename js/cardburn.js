@@ -265,7 +265,7 @@ function cardWaysLookWire(el, id, face) {
     const plain = face.innerHTML, wire = () => el.querySelector(".cw-row").addEventListener("click", ev => {
         const b = ev.target && ev.target.closest ? ev.target.closest(".cw-b") : null; if (!b || b.disabled) return; const w = b.getAttribute("data-way");
         face.innerHTML = plain; ["cheap", "over", "refill"].forEach(k => face.classList.remove("cf-way-" + k)); if (w) cardWayFace(face, id, w, _cwLookCost(id));
-        const h = document.createElement("div"); h.innerHTML = cardWaysLookHTML(id, w); el.replaceChild(h.querySelector(".cw-row"), el.querySelector(".cw-row")); wire();
+        const h = document.createElement("div"); h.innerHTML = cardWaysLookHTML(id, w); el.replaceChild(h.querySelector(".cw-row"), el.querySelector(".cw-row")); { const k = el.querySelector(".ci-stack"); if (k && typeof cardStackHTML === "function") { h.innerHTML = cardStackHTML(id, w); el.contains(k) && k.replaceWith(h.firstChild); } } wire();
     }); wire();
 }
 function cardWayFace(d, id, as, cost) {   // a card of the hand drawn as it will be played: its price, its words, a mark on it (`as`, `cost`: a way to look at and the price it starts from, out of a battle)

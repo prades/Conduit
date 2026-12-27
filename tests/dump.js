@@ -113,7 +113,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         const r = J(`(function(){ __one([], []); cardDumpTop(_cb.rob, 3); const I = _cfRobInfo(); return [I.one, I.used, cardDiscardN(_cb.rob)]; })()`); ok(r[0] && r[1] >= 3, 'counted: ' + r); same(r[1], r[2], 'the same count');
     });
     check('EXPIRATION DATE\'s pop-out says what it is worth now', () => {
-        const r = J(`(function(){ __one([], []); const R = _cb.rob; R.en.used = []; R.tc.used = Array(4).fill('seep'); return CARD_INFO_TACTIC.expiration_date()[0]; })()`); ok(/^Now 4 cards there: \+20%\. /.test(r), r);
+        const r = J(`(function(){ __one([], []); const R = _cb.rob; R.en.used = []; R.tc.used = Array(4).fill('seep'); return cardStackHTML('expiration_date', ''); })()`); ok(/>Now 4 cards: \+20%</.test(r), r);
     });
 
     group('THE ROBOTS, BY THE SAME RULES');
