@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17zl` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zk`; not on main) · DIG REACHES BOTH DISCARD PILES
+- **Why:** the owner, 2026-12-27: "ground being able to dig for energy that has been discarded on either side of the field"; of a pile to pick: "can't you just, like, go to both piles?"; then "Go ahead".
+- **DIG** (PAY DIRT, DIRTY WORK) takes the last energy spent before this round from your discard pile and the enemy's as one: 3 is 3 in all, the newest first by the round it was spent, a tie to your own. Nothing to pick. The enemy's is yours from then on: it goes to your pile once spent. PAY DIRT is refused only when neither pile has any. Before, only its own side's pile.
+- **Brak** digs yours by the same rules.
+- **Words:** the two cards' faces, DIG and DUG in the pop-out (how many can be dug now, how many of them theirs), the log and the floating word say which came from the other pile.
+- **Open:** whether GOLD RUSH counts the enemy's energy too; it does until the owner settles it, as written.
+- **Measured** (6 scripted battles): from about round 5 a PAY DIRT is 3 energy, about 2 of them the enemy's.
+- **Files:** `js/cardburn.js`, `js/cardbattle.js` and `js/cardinfo.js` (words), `tests/dig.js`; `docs/CARD-REDESIGN.md` §6.9.
+- **Verified:** @@V@@
+
 ### Build `2026-11-17zk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zj`; on main on the owner's "Go ahead", 2026-12-27) · ROCK'S CARDS: WHAT YOU THREW AWAY IS WEIGHT
 - **The owner:** "build Rock", of the agent's draft as listed, Gravel's deck and the OVERLOADs on GRUDGE HEAVY's older cards included (`CARD-REDESIGN.md` §6.10).
 - **New, the last element's eight:** HEAVY LOAD (2, a STACKER: +6% damage for each card in your discard pile, up to +90%), DUMP TRUCK (1: 4 cards of your own deck to your discard pile, enemies within 2 hexes pushed 1), HURL (free: discard another card of your hand for +25% damage), WRECKING BALL (2: double damage, the 6 oldest cards of your discard pile BURNED), ROCK BOTTOM (1: +25% damage, double if your deck is empty), LANDSLIDE (2: every enemy within 3 hexes takes 8% of a basic hit for each card in your discard pile, and a card of their deck is BURNED for each), GABION (1, on a block: 5% less from each hit for each card in your discard pile, up to 60%), QUARRY (2, RESONANCE: both sides' attacks +2% for each card in their own discard pile, up to +30%).

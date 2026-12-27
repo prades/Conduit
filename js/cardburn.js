@@ -366,28 +366,37 @@ function cardPickFlush() {   // your round plays out: what is marked taken, and 
 function cardTradeRefund(r) { const P = _cb.ashPick; if (P && P.trade && P.keep === r) _cb.ashPick = null; if (r.traded) { _cwTradeBack(r.traded); r.traded = null; } }   // (LOST AND FOUND taken back: js/cardbattle.js cardBattleTcRefund, which refuses first when it cannot be)
 
 // ── DIG (GROUND; the owner, 2026-12-27: "build Ground", of the agent's draft, docs/CARD-REDESIGN.md §6.9) ──
-//   DIG n      the last n ENERGY cards its side spent come back from its discard pile to its HAND; never a tactic card, nothing to pick. Only energy there before this round (`tc.old`, above), so none it paid
-//              this round. A card that digs is BURNED once used (`burns`), so no energy goes round and round
+//   DIG n      the last n ENERGY cards spent come back from the discard piles, YOURS AND THE ENEMY'S AS ONE, to the hand of the one that digs (the owner, 2026-12-27: "ground being able to dig for energy that
+//              has been discarded on either side of the field"; "can't you just, like, go to both piles?"); never a tactic card, nothing to pick. Only energy there before this round (`tc.old`, above), so none
+//              paid this round. The newest first by the round it went in (`tc.ages`), whichever pile; of the same round, its own side's first. A card that digs is BURNED once used (`burns`)
+//   AN ENEMY'S leaves its side's battle: it is a card of the one that dug it from then on, and goes to ITS discard pile when spent (`en.total`, the count of a side's own cards, moves with it)
 //   WHERE      PAY DIRT, played while you plan: in your hand at once, as far as it has room. Dug as the round plays out (DIRTY WORK; every robot's DIG): it waits in `tc.digs` and is in its side's next
 //              hand, over the cards its Instinct level gives (cardDugIn, js/cardbattle.js _cbOneDraw)
-//   GOLD RUSH  counts every energy its side DUG this battle (`tc.dug`)
-// THE AGENT'S, PROVISIONAL: a hand with no room leaves the rest in the pile; the ones dug are named in the log for both sides
-function cardDigList(H, n) {   // where in `en.used` the last n old energy cards stand, the newest first
-    const E = H && H.en, O = H && H.tc && H.tc.old; if (!O || !E || E.gives || !cardWaysOn() || !(n > 0)) return []; const real = _cwTally(_cbDiscardOf(H).energy), all = _cwTally(E.used), left = {}, skip = {}, out = [];
-    for (const el in O.energy) { left[el] = Math.min(real[el] | 0, O.energy[el] | 0); skip[el] = (all[el] | 0) - left[el]; }   // (skip: this round's, the newest of its element)
-    for (let i = E.used.length - 1; i >= 0 && out.length < n; i--) { const el = E.used[i]; if (!(left[el] > 0)) continue; if (skip[el] > 0) { skip[el]--; continue; } left[el]--; out.push(i); } return out;
+//   GOLD RUSH  counts every energy its side DUG this battle (`tc.dug`), from either pile (open: the owner, 2026-12-27, "Both piles for the gold rush. I don't know, I'm thinking.")
+// THE AGENT'S, PROVISIONAL: a tie to its own side; a hand with no room leaves the rest in the piles; the ones dug are named in the log for both sides
+function _cwDigSide(H) {   // one side's old energy, the newest first: { H, el, r }
+    const E = H && H.en, T = H && H.tc; if (!T || !T.old || !E || E.gives) return []; const left = {}, out = []; for (const el in T.old.energy) left[el] = cardPileOldN(H, "energy", el);
+    for (let i = (T.ages || []).length - 1; i >= 0; i--) { const c = T.ages[i]; if (c[0] === "energy" && left[c[1]] > 0) { left[c[1]]--; out.push({ H, el: c[1], r: c[2] | 0 }); } } return out;
+}
+function cardDigList(H, n) {   // the last n old energy cards of both piles, as H would dig them, the newest first
+    if (!H || !H.en || H.en.gives || !cardWaysOn() || !(n > 0)) return []; const O = H === _cb ? _cb.rob : _cb, A = _cwDigSide(H), B = O ? _cwDigSide(O) : [], out = [];
+    while (out.length < n && (A.length || B.length)) out.push(!B.length || (A.length && A[0].r >= B[0].r) ? A.shift() : B.shift()); return out;
+}
+function _cwDigOut(H, c) {   // one leaves the pile it is in for H's: the newest of its element that is not this round's
+    const F = c.H, U = F.en.used, T = F.tc; let skip = _cwTally(U)[c.el] - cardPileOldN(F, "energy", c.el); for (let i = U.length - 1; i >= 0; i--) if (U[i] === c.el && skip-- <= 0) { U.splice(i, 1); break; }
+    T.old.energy[c.el]--; for (let i = T.ages.length - 1; i >= 0; i--) if (T.ages[i][0] === "energy" && T.ages[i][1] === c.el) { T.ages.splice(i, 1); break; }
+    if (F !== H) { for (const [G, k] of [[F, -1], [H, 1]]) if (G.en.total) G.en.total[c.el] = Math.max(0, (G.en.total[c.el] | 0) + k); }
 }
 function cardDig(source, n, name) {   // one of a side's digs for its side: said in the log, and over it; how many came
-    const H = _cbHolderOf(_cbFrom(source)), mine = H === _cb, now = mine && _cwPlanning(), at = cardDigList(H, now ? Math.min(n, _cbHandRoom(H)) : n), L = []; if (!at.length) return 0;
-    for (const i of at) { const el = H.en.used[i]; L.push(el); H.tc.old.energy[el]--; } for (const i of at) H.en.used.splice(i, 1);   // (the newest first: the places of the rest stand)
-    for (const el of L) if (now) H.en.hand.push(el); else (H.tc.digs = H.tc.digs || []).push(el); H.tc.dug = (H.tc.dug | 0) + L.length;
-    _cbLogAdd((mine ? "" : H.name + " \u00b7 ") + name + " \u00b7 " + L.length + " ENERGY DUG \u00b7 " + L.map(el => _cbDullName("energy", el)).join(", ") + (now ? " BACK IN YOUR HAND" : " IN " + (mine ? "YOUR" : "ITS") + " NEXT HAND"), mine ? "you" : "foe");
-    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: "DUG +" + L.length, color: "#e0b070", size: 14, life: 80, vy: -0.04 });
+    const H = _cbHolderOf(_cbFrom(source)), mine = H === _cb, now = mine && _cwPlanning(), L = cardDigList(H, now ? Math.min(n, _cbHandRoom(H)) : n), theirs = L.filter(c => c.H !== H).length; if (!L.length) return 0;
+    for (const c of L) { _cwDigOut(H, c); if (now) H.en.hand.push(c.el); else (H.tc.digs = H.tc.digs || []).push(c.el); } H.tc.dug = (H.tc.dug | 0) + L.length;
+    _cbLogAdd((mine ? "" : H.name + " \u00b7 ") + name + " \u00b7 " + L.length + " ENERGY DUG \u00b7 " + L.map(c => _cbDullName("energy", c.el)).join(", ") + (theirs ? " \u00b7 " + theirs + " FROM " + (mine ? _cb.rob.name + "'S" : "YOUR") + " PILE" : "") + (now ? " \u00b7 IN YOUR HAND" : " \u00b7 IN " + (mine ? "YOUR" : "ITS") + " NEXT HAND"), mine ? "you" : "foe");
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: "DUG +" + L.length + (theirs ? " \u00b7 " + theirs + (mine ? " OF THEIRS" : " OF YOURS") : ""), color: "#e0b070", size: 14, life: 80, vy: -0.04 });
     return L.length;
 }
 function cardDugIn(H) { const L = H && H.tc && H.tc.digs; if (!L || !L.length) return 0; H.tc.digs = []; for (const el of L) H.en.hand.push(el); return L.length; }   // (its next hand dealt: what it dug is in it too)
 function cardDugN(H) { return H && H.tc ? H.tc.dug | 0 : 0; }
-function cardDigWhy(H) { return cardDigList(H, 1).length ? "" : H && H.en && _cbDiscardOf(H).energy.length ? "ONLY THIS ROUND'S ENERGY IS IN YOUR DISCARD PILE" : "NO ENERGY IN YOUR DISCARD PILE"; }   // (PAY DIRT with nothing to dig: refused, never wasted)
+function cardDigWhy(H) { const O = H === _cb ? _cb.rob : _cb; return cardDigList(H, 1).length ? "" : [H, O].some(G => G && G.en && _cbDiscardOf(G).energy.length) ? "ONLY THIS ROUND'S ENERGY IS IN THE DISCARD PILES" : "NO ENERGY IN EITHER DISCARD PILE"; }   // (PAY DIRT with nothing to dig: refused, never wasted)
 function cardDigHit(source, L) {   // DIRTY WORK: once an attack, on a SLOWED enemy (js/cardbattle.js _cbModHit; the slow it had before the blow: `cond`)
     const S = L.filter(C => C && !C.off && C.digHit > 0), T = _cb.turn; if (!S.length || !source || (_cb.digAt && _cb.digAt.T === T && _cb.digAt.u === source)) return 0;
     _cb.digAt = { T, u: source }; return cardDig(source, S.reduce((n, C) => n + C.digHit, 0), S[0].name);
@@ -408,9 +417,9 @@ function cardGoldMult(C, source) { return C.gold > 0 ? 1 + Math.min(C.goldMax, C
 //   QUARRY         on the field: each side's blows +`resEach` for each card in its own pile, to `resMax`
 //   THE AGE of a card in the pile is the round it went there (`tc.ages`, made at each round's start; within a round energy before tactics)
 // THE AGENT'S, PROVISIONAL: every number, "only from before this round", and the order within a round
-function _cwAges(T, D) {   // the pile at a round's start, the oldest first: those still there in the order they had, then the new ones
-    const n = { energy: _cwTally(D.energy), tactic: _cwTally(D.tactic) }, out = [], take = (k, id) => { if (n[k][id] > 0) { n[k][id]--; out.push([k, id]); } };
-    for (const c of T.ages || []) take(c[0], c[1]); for (const id of D.energy) take("energy", id); for (const id of D.tactic) take("tactic", id); T.ages = out;
+function _cwAges(T, D) {   // the pile at a round's start, the oldest first, each with the round it was first there at ([kind, id, round]): those still there in the order they had, then the new ones
+    const n = { energy: _cwTally(D.energy), tactic: _cwTally(D.tactic) }, out = [], take = (k, id, r) => { if (n[k][id] > 0) { n[k][id]--; out.push([k, id, r]); } };
+    for (const c of T.ages || []) take(c[0], c[1], c[2]); for (const id of D.energy) take("energy", id, _cb.round | 0); for (const id of D.tactic) take("tactic", id, _cb.round | 0); T.ages = out;
 }
 function cardOwnPileN(source) { const s = _cbFrom(source), H = s ? _cbHolderOf(s) : null; return !H || (H === _cb && _cb.foes && _cb.foes.indexOf(s) >= 0) ? 0 : cardDiscardN(H); }   // (a wild enemy has no pile)
 function cardDeckEmpty(H) { return !!H && !!H.en && !H.en.gives && _cbPileLeft(H) + cardBackN(H) === 0; }

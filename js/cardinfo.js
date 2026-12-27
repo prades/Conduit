@@ -26,8 +26,8 @@ const CARD_WORDS = {
     "ON ICE": "one card out of your hand, taken back from the next round on. A tactic card then costs 1 less, once.",
     SAVED: "each round, the first CORE card you pay for puts 1 of that energy back into your deck.",
     RECYCLE: "puts cards from your discard pile back into your deck. BURNED cards never come back.",
-    DIG: "brings back the last energy cards you spent before this round, from your discard pile to your hand.",
-    DUG: "energy that a DIG card brought back from your discard pile.",
+    DIG: "takes the last energy cards spent before this round, from both sides' discard piles, to your hand. What was theirs is yours from then on.",
+    DUG: "energy that a DIG card brought to your hand, from either side's discard pile.",
     TRADE: "swaps a card of your hand for any card in your discard pile that was there before this round.",
     BURN: "takes the card out of the battle. It is not in the discard pile, and nothing brings it back.",
     BURNED: "out of this battle once used. The next battle's deck has it again.",
@@ -39,7 +39,7 @@ const CARD_WORDS = {
 function _ciEl(el) { return typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(); }
 function _ciTide() { if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof cardRecyclable !== "function" || !cardWaysOn()) return ""; const n = cardRecyclable(_cb).length; return "Now " + n + (n === 1 ? " card" : " cards") + " can come back. "; }   // (SPRING TIDE, in a battle: what it would find)
 function _ciPile() { if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof cardDiscardN !== "function" || !_cb.tc || !cardWaysOn()) return ""; return "Now " + cardDiscardN(_cb) + " in your discard pile. "; }   // (ROCK's cards, in a battle)
-function _ciDig() { if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof cardDigList !== "function" || !_cb.tc || !cardWaysOn()) return ""; const n = cardDigList(_cb, 99).length; return "Now " + n + " energy can come back. "; }   // (PAY DIRT, DIRTY WORK, in a battle)
+function _ciDig() { if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof cardDigList !== "function" || !_cb.tc || !cardWaysOn()) return ""; const L = cardDigList(_cb, 99), k = L.filter(c => c.H !== _cb).length; return "Now " + L.length + " to dig, " + k + " of them theirs. The newest come first. "; }   // (PAY DIRT, DIRTY WORK, in a battle)
 function _ciIced() { return typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || typeof cardIce !== "function" || !cardBattleDeckOn() || cardIce(_cb) ? "" : "Nothing is on ice now. "; }   // (DEEP FREEZE, in a battle)
 // REFUND (js/cardburn.js): the line of a KELVIN+CROSS card's pane that goes on an attack and costs something
 function _ciRefund(c) { return c.k === "tactic" && typeof cardIsRefund === "function" && cardBattleOneHand() && cardIsRefund(c.id) && tacticCost(c.id) > 0 ? "if the attack lands, 1 energy you paid goes back into your deck, once an attack." : ""; }
@@ -185,7 +185,7 @@ const CARD_INFO_TACTIC = {
     perennial:     ["RECYCLE and REFILL count, and energy that comes back. It heals before the enemies act.", "Five or more have gone back", "Early in the battle"],
     late_bloom:    ["With BACKLASH on the same attack the two make triple damage.", "Everyone else will have set the enemy up", "It could fall before its turn"],
     // ground
-    pay_dirt:      () => [_ciDig() + "Energy you paid this round stays there.", "You need the energy now", "You have spent little so far"],
+    pay_dirt:      () => [_ciDig() + "Energy paid this round stays where it is.", "You need the energy now, or they do", "Little has been spent so far"],
     dirty_work:    () => [_ciDig() + "The enemy must be SLOWED before the hit lands. Once an attack.", "Your target is SLOWED", "It is not: the card is BURNED for nothing"],
     gold_rush:     ["One PAY DIRT and one DIRTY WORK are 5 energy DUG: +75%.", "You have DUG three or more", "You have DUG nothing yet"],
     cave_in:       ["The enemies stay SLOWED after it, so the next card still counts them.", "Two or more SLOWED enemies are close", "Only one is SLOWED"],

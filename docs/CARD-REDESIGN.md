@@ -26,7 +26,7 @@
 | TOXIC | dumps the enemy's top cards, and its attacks grow with the enemy's discard pile |
 | WATER | recycles many, at random |
 | BLOSSOM | recycles a few, picked |
-| GROUND | **digs for energy only**: a spent energy card back from the discard pile (passed over: the last card used) |
+| GROUND | **digs for energy only**: a spent energy card back from the discard pile, from either side's since 2026-12-27 (passed over: the last card used) |
 | ROCK | its attacks grow with its own discard pile; recycling shrinks it |
 
 **The brands**
@@ -521,7 +521,10 @@ The owner, asked which element next: "Any element next just get the word". *The 
 **To watch:** energy that comes back is the strongest thing here (§3). PAY DIRT is 2 energy ahead the turn it is played, which can bring an Ultimate a round sooner; if too much, DIG 2. LOOSE EARTH takes a hex from the ELECTRO SKINK's RUNNING CURRENT and makes a SLOW follower's MOVE no shorter (it is 1 already). All to be measured when built. Every number is provisional.
 
 **As built** (build `2026-11-17zf`; `js/cardburn.js` DIG, `js/cardbattle.js`, `js/circuitcards.js`; checked by `tests/dig.js`):
-- **DIG** takes the newest energy first, only what was in the pile before this round (the same count FLUX's TRADE goes by). Your hand full, the rest stays in the pile. With nothing to dig PAY DIRT is refused, and nothing is spent: NO ENERGY IN YOUR DISCARD PILE, or ONLY THIS ROUND'S ENERGY IS IN YOUR DISCARD PILE. The log names what was dug. A battle whose energy the tutorial gives has no DIG.
+- **DIG takes from both discard piles, yours and the enemy's as one** (the owner, 2026-12-27: "ground being able to dig for energy that has been discarded on either side of the field"; "can't you just, like, go to both piles? Why do you hit the choose pile?"; then "Go ahead"; **Implemented** build `2026-11-17zl`; it took from its own side's pile alone in `zf`, **Superseded**). Nothing to pick. DIG 3 is 3 energy in all. The newest first, by the round it went into its pile; of the same round, your own first (*the tie: the agent's*). What was the enemy's is a card of yours from then on: it goes to your discard pile when spent, and their deck is that much smaller, which makes GRAVEL's ROCK cards and your EXPIRATION DATE weaker too. Brak digs yours by the same rules. The log says how many came from the other pile.
+- **GOLD RUSH** counts all energy DUG, from either pile, as it is written. **Open question:** the owner is still thinking (first "only work on your energy", then "Both piles for the gold rush. I don't know, I'm thinking.").
+- **Measured** (6 scripted battles, ten rounds, against Brak, GRAVEL and a flux Carrier; what PAY DIRT would dig at the start of each round): 1 or 2 energy in rounds 2 and 3; the whole 3 from round 5, about 2 of them the enemy's. So it now gives you 3 and takes 2 from the enemy for 1 energy, once a battle. If too strong: DIG 2.
+- **DIG** takes only what was in a pile before this round (the same count FLUX's TRADE goes by). Your hand full, the rest stays in the pile. With nothing to dig in either pile PAY DIRT is refused, and nothing is spent: NO ENERGY IN EITHER DISCARD PILE, or ONLY THIS ROUND'S ENERGY IS IN THE DISCARD PILES. The log names what was dug. A battle whose energy the tutorial gives has no DIG.
 - **PAY DIRT, once played, is final:** it is an ACTION that works at once, as the others are, so UNDO does not take it back.
 - **DIRTY WORK** digs once an attack, however many it hits. The enemy must be SLOWED before the blow. Blocked, or on an enemy not SLOWED, the card is burned for nothing.
 - **TREMOR STEP's hex** waits until its follower walks, however many rounds that is, and is spent by that walk. Its place shows it: NEXT MOVE +1.
