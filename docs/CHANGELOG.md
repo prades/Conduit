@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17ze` · branch `claude/element-chart` (over main's `zd`) · METAL'S THREE ATTACK CARD PICTURES
+- **The owner:** "Yes" to drawing them; of the first drafts, "the mage, his knives aren't facing the camera. They should. And the accelerator bug has icicles around him, and that's not metal. It doesn't need to have any rings around it, and he doesn't need to be bouncing."; of the second, "Sure".
+- **DEADWEIGHT's CHAIN HOOK, SILVERHOOD's THERE AND BACK and the ACCELERATOR BUG's FAST LANE** have their approved pictures on their cards. The three are still had only in the test chamber. No rule changed.
+- `img/cards/attack/`, `js/cardbattle.js` (`CARD_BATTLE_ART`), `design/cards/attack/` (`bake_attack.js`, `fx_metal.js`); `ATTACK-CARD-ART.md` §4.
+- **Verified:** @@
+
 ### Build `2026-11-17zd` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-11-17zb` over main's `yy`, then `2026-11-17zd` over main's `zc`; on main on the owner's "Push", 2026-12-27) · THE ENEMY'S SPEED NOTCHES
 - **The owner:** "Add the speed notches to the enemy tiles too".
 - **In a battle** each enemy creature's tile has SPEED and its notches, as yours: one SLOW (orange), two NORMAL (yellow), three FAST (green). Their tiles keep their places: where an enemy comes in the round is still not told while you plan. No rule changed.
