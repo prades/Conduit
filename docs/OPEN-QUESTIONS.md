@@ -198,11 +198,18 @@ The look and the species are **answered** and built. **Open:**
 2. **Its speed on an iPad:** its windows are worked out light ray by light ray; not measured on a real one.
 3. **Its motions** (tilts and spins in place of the frog's squash), its sizes and its shades: the agent's, provisional.
 
-## HIT and STAND's advice (2026-12-26; `FACILITY-CIRCUIT.md` §0, "HIT AND STAND WITHOUT THE HEALING")
-1. **Where the tips come from:** read from the fight you lost (the element that hurt you most, who struck first, what your deck lacked), a set of lines for each rival, or both?
-2. **How often:** new advice after every loss, or once a rival? What do they say to a player who has not lost again?
-3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
-4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
+## HIT and STAND's advice (2026-12-26; `FACILITY-CIRCUIT.md` §0, "HIT AND STAND, THE CHARACTER INTERVIEW")
+1. ~~**Where the tips come from**~~ **Answered 2026-12-26:** both, the fight you lost and the rival who beat you.
+2. ~~**How often**~~ **Answered 2026-12-26:** something new after every loss down there; with none, they bicker and gossip.
+3. ~~**Beside WIRETAP**~~ **Answered 2026-12-26:** they speak only of a rival who has already beaten you.
+4. ~~**Their lines**~~ **Answered 2026-12-27:** all 91, shown as a numbered sheet, approved as they are ("Push it"; `js/clinic.js` `CLINIC_LINES`). With them the holders have small habits: SNARE says thank you, never looks up and keeps a second place ribbon under its tarp; SURGE asks if anybody clapped and counts the lights; GRAFT brought a plant and offers to improve HIT.
+5. ~~**Their look**~~ **Answered 2026-12-26:** pair A, HIT the toolbox on boots and STAND the drip stand (`../design/robots/hitstand-drafts.png`).
+6. **WIRETAP's job at the clinic:** its pay in shards, and what taking the listener out again gives.
+7. **When you learn they are best friends**, and how.
+
+## GRAVEL behind the rubble (found 2026-12-27, build `2026-11-17xv`; `ROCK-LINE.md` §9)
+- **What the code does:** GRAVEL stands in the East Rubble, and the only way in is shut by `sd_rubble_east` (kind `rubble_heap`), which nothing in the game opens. No path leads to him and he never asks for a fight. The nearest floor you can walk to, the High Ledge Room, is 4.7 tiles from him over a wall; a tap on him counts from 6 tiles, so that may be the only way to fight him, by accident. ROCK is won only from him.
+- **Answered 2026-12-27:** GRAVEL stays (the owner: "Gravel is fine where he is"; passed over: moving him somewhere open). *Still open:* whether something is to clear the rubble one day, and what.
 
 ## ICE's cards, ON ICE and REFUND (2026-12-26, build `2026-11-17xq`; `CARD-REDESIGN.md` §6.5)
 ~~The list; a card back from the ice 1 less, once; REFUND now, once an attack.~~ **Answered 2026-12-26: "build Ice", approved as listed.** To see in play:

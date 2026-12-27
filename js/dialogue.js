@@ -40,7 +40,7 @@ const _dlgBox = { x: 0, y: 0, w: 0, h: 0 };   // where the box is drawn this fra
 function _dlgFrame() { return typeof frame !== "undefined" ? frame : 0; }
 // the speaker's name and colour now (a class picked, a follower's element)
 function dialogueSpeaker(who) {
-    if (who && typeof who === "object" && who.isRobot) return { id: "robot", name: who.name || "ROBOT", col: who.col || "#ffe733", sub: (who.style ? String(who.style).toUpperCase() + " \u00b7 " : "") + "CHALLENGER" };   // a Circuit robot (js/circuit.js circuitSpeaker)
+    if (who && typeof who === "object" && who.isRobot) return { id: "robot", name: who.name || "ROBOT", col: who.col || "#ffe733", sub: who.sub ? who.sub : (who.style ? String(who.style).toUpperCase() + " \u00b7 " : "") + "CHALLENGER" };   // a Circuit robot (js/circuit.js circuitSpeaker)
     if (who && typeof who === "object") { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === who.element) : null; return { id: "unit", name: typeof unitTypeLabel === "function" ? unitTypeLabel(who) : "FOLLOWER", col: e ? e.color : "#8aa0c8", sub: (e && !e.none ? e.label + " \u00b7 " : "") + (typeof roleLabel === "function" ? roleLabel(who.role === "sniper" || who.role === "camper" ? who.role : "brawler") : "") }; }
     const sp = DLG_SPEAKERS[who] || DLG_SPEAKERS.player; return { id: DLG_SPEAKERS[who] ? who : "player", name: sp.name(), col: sp.col() };
 }
@@ -214,11 +214,18 @@ function _dlgGravelPic() {
     if (_dlgGravel) return _dlgGravel; if (typeof document === "undefined" || !document.createElement) return null; const im = _dlgImg("img/hud/robot-gravel.png"); if (!im) return null;
     const cv = document.createElement("canvas"); cv.width = cv.height = 320; const g = cv.getContext && cv.getContext("2d"); if (!g) return null; g.drawImage(im, 0, 0, 320, 320); _dlgSoft(cv); return (_dlgGravel = cv);
 }
+// a robot's picture taken from its 3D body, made ready for the box once (HIT and STAND: view3d/clinicbots.js, node design/robots/render-hitstand.js img/hud 4 portrait)
+const _dlgBodies = {};
+function _dlgBodyPic(p) {
+    if (_dlgBodies[p]) return _dlgBodies[p]; if (typeof document === "undefined" || !document.createElement) return null; const im = _dlgImg(p); if (!im) return null;
+    const cv = document.createElement("canvas"); cv.width = cv.height = 320; const g = cv.getContext && cv.getContext("2d"); if (!g) return null; g.drawImage(im, 0, 0, 320, 320); _dlgSoft(cv); return (_dlgBodies[p] = cv);
+}
 const _dlgRobots = {};
 function _dlgRobotPic(col, id) {
     if (id === "carrier_fire") return _dlgToastyPic();   // TOASTY (2026-12-23): his own picture, drawn below; the other robots keep the Carrier's
     if (id === "suds") return _dlgSudsPic();   // SUDS (2026-12-23; the submarine 2026-12-26): his own picture, taken from his 3D body
     if (id === "gravel") return _dlgGravelPic();   // GRAVEL (2026-12-26): his own, taken from his 3D body
+    if (id === "clinic_hit" || id === "clinic_stand") return _dlgBodyPic(id === "clinic_hit" ? "img/hud/robot-hit.png" : "img/hud/robot-stand.png");   // HIT AND STAND: their own, taken from their 3D bodies (js/clinic.js)
     if (_dlgRobots[col]) return _dlgRobots[col]; if (typeof document === "undefined" || !document.createElement) return null;
     const im = _dlgImg("img/hud/robot-carrier.png"), ac = _dlgImg("img/hud/robot-carrier-accent.png"); if (!im || !ac) return null;
     const cv = document.createElement("canvas"), t = document.createElement("canvas"); cv.width = cv.height = t.width = t.height = 160; const g = cv.getContext("2d"), h = t.getContext("2d"); if (!g || !h) return null;

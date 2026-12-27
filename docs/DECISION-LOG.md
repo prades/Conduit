@@ -106,11 +106,20 @@ This is the index for significant approved design and technical decisions. Detai
 - **Their looks:** approved the same day as 3D drafts, in blue-grey slate (the interview's warm brown superseded).
 - **Status:** Designed in part; the three and their everyday attacks in the test chamber the same day (above). Source: `ROCK-LINE.md`.
 
+## DECISION: HIT and STAND's clinic built (2026-12-26, build `2026-11-17yf`, branch `claude/sharp-meitner-whvn59`)
+- **Context:** the character interview and the look (pair A) answered the same day; the owner: "Yes, build HIT and STAND's clinic".
+- **Decision:** built as the interview has it (`FACILITY-CIRCUIT.md` §0, BUILT): the door after your first loss in The Underground, the shouting down the hall, one tip from the fight you lost and one on the rival, something new at each loss, gossip and bickering otherwise, both taking the credit, the last word. The agent's choices, provisional: a battle you walk out of is no loss; the way in from the High Ledge Room opens with the door; the room is named The Clinic.
+- **The lines** (91; the first scene the owner's pick, the rest the agent's): shown to the owner as a numbered sheet and approved as they are, 2026-12-27 ("Push it").
+- **GRAVEL**, found walled off by rubble while testing, stays where he is (the owner, 2026-12-27: "Gravel is fine where he is").
+- **Status:** Implemented and Verified (`tests/clinic.js`); on main 2026-12-27. Not built: JACKPOT's rigged fight, WIRETAP's job.
+- **Canonical:** `FACILITY-CIRCUIT.md` §0.
+
 ## DECISION: the healing bay removed; HIT and STAND give advice instead of healing (2026-12-26, build `2026-11-17wl`, branch `claude/sharp-meitner-whvn59`)
 - **Context:** since every battle ends with a full heal, nothing was left for the Experiment Lab's healing bay to heal, nor for HIT and STAND, The Underground's healers (designed 2026-12-19, not built). The owner: "Interview me about the healing bay".
 - **Decision** (question boxes, two rounds): **"HEALING BAY: take it out"**, **"BAY'S SPOT: open floor"**. **"HIT AND STAND: after a loss"**, **"rival advice"**, **"you hear them"**, **"the rigged fight"**: their door opens after your first loss in The Underground (JACKPOT's rigged fight counts), you hear them shouting, HIT tells you how to hit harder against whoever beat you and STAND how to survive them.
 - **Alternatives passed over:** the bay a boost pad, a bonding spot or scenery, or run by a nurse robot or by HIT and STAND; HIT and STAND the only healers, fixers before a fight, or dropped; for the spot, the Cold Storage's stairs, a conversion machine, a breeding nest.
 - **Status:** the removal Implemented and Verified (`tests/hexfloor.js`); HIT and STAND Designed in part, nothing built.
+- **The character interview, the same day** (4 rounds, `FACILITY-CIRCUIT.md` §0): HIT a loud garage boss, short and wide; STAND a tired night doctor, tall and stooped; best friends who each call the other a fraud; tips from the fight you lost and the rival who beat you, new after every loss, never about a rival you have not fought; the clinic split by a strip of tape. Drawn first: pair A approved (HIT the toolbox itself on boots, STAND a ward's drip stand with an old monitor for a head). Not built.
 - **Supersedes** the healing bay of 2026-12-11 and 12, and HIT and STAND's healing and their door for a hurt follower of 2026-12-19.
 - **Canonical:** `FACILITY.md`, `COMBAT.md` §10b, `FACILITY-CIRCUIT.md` §0.
 
