@@ -69,6 +69,7 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 
 ## 6. Open (for the owner)
 
+- **STACKER's look on the card** (the owner, 2026-12-27, of the label built in `2026-11-17yg`: "I don't like how the stacker's just plopped onto the card. You gotta make it look nicer than that"): not to go live as it is. Three drafts, `../design/cards/collection/stacker-draft-*.jpg`: A, a strip in the maker's own material and letters where the picture meets the name; B, the bonus's rising bars behind the product; C, one ribbon with the type.
 - Any card's words or tip to change.
 - The pane's size and how see-through it is, on your iPad.
 
