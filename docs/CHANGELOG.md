@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17yn` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17yk`; not on main) · TEAR A PACK OPEN, AND FOIL PACKS IN THE SHOP
+### Build `2026-11-17yo` · branch `claude/friendly-thompson-w581x0` (first stamped `yn`; over main's `2026-11-17yl`; to go to main on the owner's "Run it", 2026-12-27, once the full run passes) · TEAR A PACK OPEN, AND FOIL PACKS IN THE SHOP
 - **The owner:** "Need to polish the card opening experience, card pack, booster packs"; of three ways, tried on a page: "Tear and flip, and put the foil packs in the shop".
 - **The shop's shelf** shows each pack as a real foil pack with its own art. Buy one and that pack flies up into a dark room.
 - **Swipe across its top** and the strip peels back behind your finger, light leaking out in the colour of the best card inside. The energy comes out first and is counted. Then a tap a card: each flips over big enough to read, the rarest last, waiting in the dark as LAST CARD.
@@ -12,6 +12,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - A chest's pack, a robot's prize and Side Quest's gift open the same way. **A look only:** prices, odds and what is dealt are unchanged. `?glass=off` keeps the old row of cards.
 - `js/packopen.js` (new), `js/cardsui.js`, `js/game.js` (the world rests under it), `game.html`, `tools/images.js` (`IMG_PACKS`), `img/packs/` (four pictures, 170 KB), `design/shop/packs/`; `tests/packopen.js` (new).
 - **Verified:** `tests/packopen.js` (a pack bought, torn from either side, flipped, skipped, another bought, a box, DOUBLE EIGHT, a chest's pack, shut in the middle, the screen turned); played with touch events in the real game in a browser at 1180 × 820 and 820 × 1180, no errors. **Not verified:** on a real iPad.
+
+### Build `2026-11-17yl` · branch `claude/start-game-project-HSh7Z` (built over main's `2026-11-17yj`, merged with main's `2026-11-17yk`; on main on the owner's "Push", 2026-12-27) · A MOVE WHOSE HEX WAS TAKEN WALKS AS FAR AS IT CAN
+- **The owner, from a game:** "I selected to go to a tile, and then the enemy, I guess, chose to go to that same tile. He got there first, but my whole movement path was denied because he moved to that one spot when I had moved up 3 other spaces."
+- **The fault:** a MOVE whose hex was taken when its turn came was lost whole: the follower held where it stood (a rule written for a teammate that never left the hex; an enemy on it got the same).
+- **Now** it walks the path it planned as far as it can: the farthest free hex before its destination, said in the log (ITS HEX WAS TAKEN · STOPS SHORT). It holds only when its hex was one step off. `INSTINCT-BATTLES.md` (the move preview's entry).
+- **Verified:** `cardbattle` (400 checks; the new one plays it out both ways a round is played, by speed and in the order given: the follower ends on the last free hex of its path, never on the enemy's; two hexes taken, the one before them; one step off, it holds), run four times over, steady; 16 more suites; **the full run on `yl`** (commit `1284fb5b`, 158 suites, 12.9 min): all passing. **Not verified:** on an iPad; by a person.
 
 ### Build `2026-11-17yk` · branch `claude/zen-cerf-3m8mq5` (first stamped `xy`, then `yb`; over main's `2026-11-17yj`; on main on the owner's "Push", 2026-12-27) · CORE'S CARDS: SAVE AND WARRANTY
 - **The owner:** "build Core", of the agent's draft as listed (`CARD-REDESIGN.md` §6.6).
