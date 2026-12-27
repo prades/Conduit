@@ -85,7 +85,7 @@ const MENU = body => `window.__errs = []; window.addEventListener('error', funct
         same(ks.filter(k => ALL[k].know.length > 150 || ALL[k].good.length > 60 || ALL[k].bad.length > 60).map(k => k + ' ' + ALL[k].know.length + '/' + ALL[k].good.length + '/' + ALL[k].bad.length).join(), '', 'too long');
         same(ks.filter(k => /undefined|NaN|null|\[\[|\{\{|<</.test(ALL[k].html)).join(), '', 'a hole or markup left in');
         same(ks.filter(k => /\b[Aa] (ICE|ELECTRIC)\b/.test(ALL[k].html.replace(/<[^>]+>/g, ''))).join(), '', 'a for an');
-        same(ks.filter(k => ALL[k].words.filter(w => !/^(STACKER|MULTIPACK|REFUND)$/.test(w[0])).length > 2 || ALL[k].words.length > 3).join(), '', 'more than two words explained, or three with what kind of card it is');
+        same(ks.filter(k => ALL[k].words.filter(w => !/^(MULTIPACK|REFUND)$/.test(w[0])).length > 2 || ALL[k].words.length > 3).join(), '', 'more than two words explained, or three with what kind of card it is');
     });
     check('no tip is left over for a card the game has not', () => {
         same(J('Object.keys(CARD_INFO_TACTIC).filter(id => !tacticDef(id))').join(), '', 'tactic cards'); same(J('Object.keys(CARD_INFO_OPTION).filter(id => !CUBE_OPTIONS[id])').join(), '', 'class cards');
@@ -100,10 +100,17 @@ const MENU = body => `window.__errs = []; window.addEventListener('error', funct
     });
 
     group('STACKER, and the cards out of a battle (the owner, 2026-12-27)');
-    check('STACKER is on the seven cards whose bonus grows, their faces and their panes, and on no other', () => {
-        same(J(`tacticIds().filter(tacticStacker).sort()`).join(), 'bulk_buy,chain_reaction,deep_freeze,expiration_date,for_the_fallen,high_water,nothing_left_to_lose', 'which');
-        same(J(`tacticIds().filter(id => tacticCardOf(id) && (/fc-tag">STACKER</.test(cardFaceHTML(tacticFaceModel(id))) !== tacticStacker(id) || cardInfo({ k: 'tactic', id }).words.some(w => w[0] === 'STACKER') !== tacticStacker(id)))`).join(), '', 'marked wrong');
-        same(J(`tacticIds().filter(id => tacticStacker(id) && !/ (for each|per) /.test(tacticDef(id).face))`).join(), '', 'its words count nothing');
+    check('STACKER is on the eight cards whose bonus grows, their faces with what each one adds, and on no other', () => {
+        same(J(`tacticIds().filter(tacticStacker).sort()`).join(), 'bulk_buy,chain_reaction,deep_freeze,expiration_date,for_the_fallen,high_water,nothing_left_to_lose,on_a_roll', 'which');
+        same(J(`tacticIds().filter(id => tacticCardOf(id) && (/fc-tag">STACKER \\+\\d+% EACH</.test(cardFaceHTML(tacticFaceModel(id))) !== tacticStacker(id) || !!cardInfo({ k: 'tactic', id }).stack !== tacticStacker(id)))`).join(), '', 'marked wrong');
+        same(J(`tacticIds().filter(id => tacticStacker(id) && !/ (for each|per|each knockout) /.test(tacticDef(id).face))`).join(), '', 'its words count nothing');
+    });
+    check('why it is one: what it counts, and steps that are the rule\'s own numbers and the face\'s, OVERLOADED too', () => {
+        const all = J(`Object.keys(TACTIC_STACKERS).map(id => { const C = CARD_CHANCE[id], S = tacticStack(id, ''), M = TACTIC_STACKERS[id]; return { id, face: C.face, S, by: C[M.by], most: M.most ? C[M.most] : 0, html: cardStackHTML(id, '') }; })`);
+        for (const r of all) { const last = r.S.steps[r.S.steps.length - 1];
+            ok(r.face.indexOf('+' + r.S.add + '%') >= 0 && r.html.indexOf('Each ' + r.S.each) >= 0, r.id + ': ' + r.html); ok(r.S.steps.length >= 2 && r.S.steps.length <= 6, r.id + ' steps ' + JSON.stringify(r.S.steps));
+            ok(r.S.steps.every(s => s[1] === Math.round(s[0] * r.by * 100)), r.id + ': a step is not the rule\'s ' + JSON.stringify(r.S.steps)); if (r.most) { same(last[1], Math.round(r.most * 100), r.id + '\'s last step is its most'); ok(r.face.indexOf('+' + last[1] + '%') >= 0, r.face); } }
+        same(J(`[tacticStackTag('on_a_roll', 'over'), tacticStack('nothing_left_to_lose', 'over').steps.pop().join()]`).join('|'), 'STACKER +40% EACH|6,90', 'overloaded');
     });
     const c = realPage('?dev&engine=3d&battles=cards&instinct&uniform&tutorial=skip', MENU(`
     var click = function (q) { var e = Q(q); if (!e) throw new Error('no ' + q); e.click(); }, T = function (q) { var e = Q(q); return e ? e.textContent : ''; };
@@ -127,7 +134,7 @@ const MENU = body => `window.__errs = []; window.addEventListener('error', funct
             same(c.kinds.join(), 'CARDS*,EQUIP', 'the two buttons'); same(c.owned.length, c.have, 'the cards owned'); ok(c.owned.every(id => /^tactic:/.test(id)), c.owned.join()); same([c.look0, c.equip, c.side].join(), 'false,0,true', 'nothing up front, EQUIP\'s own, its side'); same(c.eqTac.join(), 'true,true,true', 'an EQUIP card of the tactic kind that is yours is yours, and opens at the side');
         });
         check('a tap brings a card up with what a battle says beside it, whole on the screen; each way to play it is shown on its face; ◀ ▶ step, a tap away or ✕ closes; the deck builder\'s cards too; nothing owned or built is changed', () => {
-            ok(/YOU OWN 2/.test(c.open.text) && /GOOD TO KNOW/.test(c.open.text) && /INSTINCT/.test(c.open.text) && /STACKER:/.test(c.open.text), c.open.text); same(c.open.ways.join(), 'NORMAL,CHEAP,OVERLOAD', 'the ways'); ok(c.open.box[0] >= 0 && c.open.box[1] >= 0 && c.open.box[2] <= c.open.win[0] && c.open.box[3] <= c.open.win[1], 'off the screen: ' + c.open.box.join());
+            ok(/YOU OWN 2/.test(c.open.text) && /GOOD TO KNOW/.test(c.open.text) && /INSTINCT/.test(c.open.text) && /WHY IT IS A STACKEREach card you have burned/.test(c.open.text), c.open.text); same(c.open.ways.join(), 'NORMAL,CHEAP,OVERLOAD', 'the ways'); ok(c.open.box[0] >= 0 && c.open.box[1] >= 0 && c.open.box[2] <= c.open.win[0] && c.open.box[3] <= c.open.win[1], 'off the screen: ' + c.open.box.join());
             ok(/\+15%.*\+90%/.test(c.over[0]), c.over[0]); same(c.over.slice(1).join(), 'OVERLOADED,2', 'overloaded'); same(c.cheap.join('|'), c.open.fx + '|CHEAP|1', 'cheap'); same(c.normal.join('|'), c.open.fx + '||2', 'normal again');
             same(c.next.join(), 'true,1', 'the next card'); same([c.away, c.x, c.same].join(), 'true,true,true', 'away, the cross, nothing changed'); same(c.builder.join('|').toUpperCase(), 'SEEP|NORMAL,REFILL', 'the builder');
         });

@@ -14,7 +14,8 @@ This is the index for significant approved design and technical decisions. Detai
 
 ### 2026-12-27 — A card whose bonus grows is a STACKER; the collection shows a card as a battle does
 - **Decision** (the owner): of SNOWBALL, COMPOUND, STACKER and RAMP UP, "STACKER", on "The ones that grow", seven cards, not the ones that double or triple a hit. A name only. The collection holds the decks' cards, and a tap on one shows what a battle shows.
-- **The agent's, provisional:** the layout, and STACKER's line of words. **Canonical:** `CARD-WORDS.md` §4b.
+- **Then** (the owner, the same day): ON A ROLL is one too ("I was thinking so. Why not"), eight cards; "Make the reason a stacker card is a stacker card obvious by explaining its effect": what each one adds is on the face, and the pane says what it counts, step by step.
+- **The agent's, provisional:** the layout, the box and its words. **Canonical:** `CARD-WORDS.md` §4b.
 
 ### 2026-12-27 — The player is a tall old computer with a bulging monitor, floating on three wires
 - **Decision** (the owner, 2026-12-26 and 27): "a longer rectangle style body, that's more vertical"; the screen "2/3 of it"; not "the Play-Doh look", in "the real game"; "three wires [...] broken up frequencies that don't match", plain, shorter, a smaller wave; "Make the screen bulge out like an old CRT monitor", a prompt's cursor, "cool and cute faces that are super Dos"; dark grey; every outfit refitted; "Yes, push him live once the tests pass". Passed over: a body nearly twice the cube's height, beige, light running down the wires.
