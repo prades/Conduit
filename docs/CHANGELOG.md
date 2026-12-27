@@ -4,17 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17xw` · branch `claude/start-game-project-HSh7Z`, with `claude/friendly-thompson-w581x0` (builds `xr` to `xv`, the robots on DOUBLE EIGHT's deck and 4 levels lower) merged in; over main's `2026-11-17xt`; not on main · THE ROBOTS PLAY THE EIGHT BUDGET CARDS
+### Build `2026-11-17xx` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17xv`, the robots on DOUBLE EIGHT's deck; not on main) · THE ROBOTS PLAY THE EIGHT BUDGET CARDS
 - **The owner:** "Yes, robots should play the eight budget cards too".
 - **Every robot's DOUBLE EIGHT deck** (until the tournament) now holds one of each of the eight beside its 3 JAB, 3 HUNKER, 3 STEADY and 4 energy (one of each: the agent's, PROVISIONAL).
 - **By your rules, and when (the agent's, PROVISIONAL):** POKE, LUCKY SWING or BULK BUY on a hit, one of them a hit; SHOVE only by a hurt creature on one of yours beside it; SNACK, SPARE CHANGE or RAIN CHECK as the turn of a creature that could only walk; HUDDLE when yours can come at its creatures. `FACILITY-CIRCUIT.md` §4 RI.
 - **Not measured:** whether the robots are stronger again with them (three of the eight add damage); no whole fights were played out with the new deck.
-- **This branch now carries the other session's robot builds** (`xr` to `xv`), which were not on main: pushing this to main pushes those too.
 - **Verified:** `deck88` (11 checks: the deck, and each of the eight played from a robot's hand in a battle).
 
 ## 2026-12-26
 
-### Build `2026-11-17xv` · branch `claude/friendly-thompson-w581x0` (first stamped `xr`, then `xu`; over main's `2026-11-17xt`; not on main yet) · THE ROBOTS WEAKER UNTIL THE TOURNAMENT: DOUBLE EIGHT'S CARDS, FOUR LEVELS LOWER
+### Build `2026-11-17xv` · branch `claude/friendly-thompson-w581x0` (first stamped `xr`, then `xu`; over main's `2026-11-17xt`; on main, the owner, 2026-12-27: "Yes, put it live") · THE ROBOTS WEAKER UNTIL THE TOURNAMENT: DOUBLE EIGHT'S CARDS, FOUR LEVELS LOWER
 - **The owner:** "Robots are too good. Make them use weaker cards."; "It's called 88 [...] So I want the robots to use them"; "until you get to the tournament arc, and you beat all of the followers in the arena, three times."; then, 2026-12-27: "Make all the robots weaker Suds and Gravel and brak are a lil harder".
 - **Every robot's deck** is now 3 JAB, 3 HUNKER, 3 STEADY and 4 energy of its own element, until the arena's four robots have each been beaten three times. Then each robot's own deck comes back. Forms, pay, XP and prizes are unchanged. The counts are the agent's, provisional.
 - **Every robot's creatures are 4 levels lower** until then too, never under 1 (`lower`, the agent's number, provisional). SUDS, GRAVEL and Brak, with three creatures from the start, stay a little harder than the rest. The tutorial's two eggs still match your follower.
