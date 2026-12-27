@@ -71311,9 +71311,11 @@ function clinicWake() {
         _cl.open = true;
         _clDoors();
     }
-    for (const [dx, dy] of CLINIC.wake)
-        if (facilityWalkable(_clv.at[0] + dx, _clv.at[1] + dy, _fp.F))
-            return [_clv.at[0] + dx, _clv.at[1] + dy];
+    for (const [dx, dy] of CLINIC.wake) {
+        const x = Math.round(_clv.at[0] + dx), y = Math.round(_clv.at[1] + dy);
+        if (facilityStandOk(x, y))
+            return [x, y];
+    }
     return null;
 }
 function clinicLost(r) {
@@ -71564,7 +71566,7 @@ function _clOutside() {
     const s = _fp.F.solids.find(q => q.id === CLINIC.door);
     if (!s)
         return;
-    const X = s.bb[0] - 3, Y = (s.bb[1] + s.bb[3]) / 2;
+    const X = Math.round(s.bb[0] - 3), Y = Math.round((s.bb[1] + s.bb[3]) / 2);
     let n = 0;
     for (const u of [player].concat(typeof followers !== "undefined" ? followers : [])) {
         if (!u || u.dead)
@@ -71573,8 +71575,8 @@ function _clOutside() {
         if (!r || (r.id !== CLINIC.room && r.id !== "sd_ne_crack"))
             continue;
         let x = X, y = Y;
-        for (const [dx, dy] of [[0, 0], [0, 1.5], [0, -1.5], [-1, 0.7], [-1, -0.7], [0, 3], [0, -3]].slice(n))
-            if (facilityWalkable(X + dx, Y + dy, _fp.F)) {
+        for (const [dx, dy] of [[0, 0], [0, 1], [0, -1], [-1, 1], [-1, -1], [0, 2], [0, -2]].slice(n))
+            if (facilityStandOk(X + dx, Y + dy)) {
                 x = X + dx;
                 y = Y + dy;
                 break;

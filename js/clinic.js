@@ -145,7 +145,7 @@ function clinicReport(id) {
 function clinicWake() {
     const R = _clv.fight, r = R && typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === R.id) : null; if (!r || !r.def || !/^sd_/.test(r.def.room || "") || !clinicHere()) return null;
     if (!_cl.open) { _cl.open = true; _clDoors(); }
-    for (const [dx, dy] of CLINIC.wake) if (facilityWalkable(_clv.at[0] + dx, _clv.at[1] + dy, _fp.F)) return [_clv.at[0] + dx, _clv.at[1] + dy];
+    for (const [dx, dy] of CLINIC.wake) { const x = Math.round(_clv.at[0] + dx), y = Math.round(_clv.at[1] + dy); if (facilityStandOk(x, y)) return [x, y]; }   // (on the tile itself: the spot asked about is the spot you stand on)
     return null;
 }
 // (js/circuit.js circuitTick) a robot has beaten you, or you a robot
@@ -253,9 +253,9 @@ function _clLastTick() { const W = _clv.lastWord; if (!W) return; const f = _ciF
 
 // A game saved before the clinic could be saved inside the old office, now shut: whoever stands in there is set down outside its door (once, as a game begins)
 function _clOutside() {
-    const s = _fp.F.solids.find(q => q.id === CLINIC.door); if (!s) return; const X = s.bb[0] - 3, Y = (s.bb[1] + s.bb[3]) / 2; let n = 0;
+    const s = _fp.F.solids.find(q => q.id === CLINIC.door); if (!s) return; const X = Math.round(s.bb[0] - 3), Y = Math.round((s.bb[1] + s.bb[3]) / 2); let n = 0;
     for (const u of [player].concat(typeof followers !== "undefined" ? followers : [])) { if (!u || u.dead) continue; const r = facilityRoomAt(u.x, u.y, _fp.F); if (!r || (r.id !== CLINIC.room && r.id !== "sd_ne_crack")) continue;
-        let x = X, y = Y; for (const [dx, dy] of [[0, 0], [0, 1.5], [0, -1.5], [-1, 0.7], [-1, -0.7], [0, 3], [0, -3]].slice(n)) if (facilityWalkable(X + dx, Y + dy, _fp.F)) { x = X + dx; y = Y + dy; break; }
+        let x = X, y = Y; for (const [dx, dy] of [[0, 0], [0, 1], [0, -1], [-1, 1], [-1, -1], [0, 2], [0, -2]].slice(n)) if (facilityStandOk(X + dx, Y + dy)) { x = X + dx; y = Y + dy; break; }
         n = (n + 1) % 7; u.x = u.targetX = u.visualX = x; u.y = u.targetY = u.visualY = y; u.path = null; u.fpPath = null; }
 }
 
