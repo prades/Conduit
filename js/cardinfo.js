@@ -25,6 +25,8 @@ const CARD_WORDS = {
     "ON ICE": "one card out of your hand, taken back from the next round on. A tactic card then costs 1 less, once.",
     SAVED: "each round, the first CORE card you pay for puts 1 of that energy back into your deck.",
     RECYCLE: "puts cards from your discard pile back into your deck. BURNED cards never come back.",
+    DIG: "brings back the last energy cards you spent before this round, from your discard pile to your hand.",
+    DUG: "energy that a DIG card brought back from your discard pile.",
     TRADE: "swaps a card of your hand for any card in your discard pile that was there before this round.",
     BURN: "takes the card out of the battle. It is not in the discard pile, and nothing brings it back.",
     BURNED: "out of this battle once used. The next battle's deck has it again.",
@@ -35,6 +37,7 @@ const CARD_WORDS = {
 };
 function _ciEl(el) { return typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(); }
 function _ciTide() { if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof cardRecyclable !== "function" || !cardWaysOn()) return ""; const n = cardRecyclable(_cb).length; return "Now " + n + (n === 1 ? " card" : " cards") + " can come back. "; }   // (SPRING TIDE, in a battle: what it would find)
+function _ciDig() { if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof cardDigList !== "function" || !_cb.tc || !cardWaysOn()) return ""; const n = cardDigList(_cb, 99).length; return "Now " + n + " energy can come back. "; }   // (PAY DIRT, DIRTY WORK, in a battle)
 function _ciIced() { return typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || typeof cardIce !== "function" || !cardBattleDeckOn() || cardIce(_cb) ? "" : "Nothing is on ice now. "; }   // (DEEP FREEZE, in a battle)
 // REFUND (js/cardburn.js): the line of a KELVIN+CROSS card's pane that goes on an attack and costs something
 function _ciRefund(c) { return c.k === "tactic" && typeof cardIsRefund === "function" && cardBattleOneHand() && cardIsRefund(c.id) && tacticCost(c.id) > 0 ? "if the attack lands, 1 energy you paid goes back into your deck, once an attack." : ""; }
@@ -174,6 +177,13 @@ const CARD_INFO_TACTIC = {
     second_spring: ["Energy or tactic, none used this round. Each one makes PERENNIAL heal more.", "The card you need is used up", "Your deck is still full"],
     perennial:     ["RECYCLE and REFILL count, and energy that comes back. It heals before the enemies act.", "Five or more have gone back", "Early in the battle"],
     late_bloom:    ["With BACKLASH on the same attack the two make triple damage.", "Everyone else will have set the enemy up", "It could fall before its turn"],
+    // ground
+    pay_dirt:      () => [_ciDig() + "Energy you paid this round stays there.", "You need the energy now", "You have spent little so far"],
+    dirty_work:    () => [_ciDig() + "The enemy must be SLOWED before the hit lands. Once an attack.", "Your target is SLOWED", "It is not: the card is BURNED for nothing"],
+    gold_rush:     ["One PAY DIRT and one DIRTY WORK are 5 energy DUG: +75%.", "You have DUG three or more", "You have DUG nothing yet"],
+    cave_in:       ["The enemies stay SLOWED after it, so the next card still counts them.", "Two or more SLOWED enemies are close", "Only one is SLOWED"],
+    upheaval:      () => ["All ground damage, so no BLOCK stops any of it. POISONED enemies hit 40% weaker.", "Against " + _ciList(_ciStrong("ground")), "Against " + _ciList(_ciWeak("ground"))],
+    tremor_step:   ["It never misses and nothing blocks it. The extra hex waits until your follower moves.", "You will hit the SLOWED one next", "It could attack now"],
     // no element
     raw_power:     ["It also switches off other cards' statuses on this attack, like SEEP's.", "You only want damage", "Its status is what you need"],
     temper:        ["The first dice roll is in round 3. Before that it gives POWER instead: +25% damage this round.", "The face it shows is a good one", "It is about to roll again"],
@@ -202,6 +212,7 @@ const CARD_INFO_TACTIC = {
     res_miasma:         ["The 1 energy toxic cards become free: SEEP, FESTER, LINGER.", "Your deck is mostly toxic", "Theirs is"],
     res_greenhouse:     ["MEND goes from 25% to about 34% health.", "You bring MEND, RALLY or RESTORE", "They heal more than you"],
     res_riptide_current:["Every PUSH and PULL on an enemy is +1 Instinct, now for less energy.", "You push and pull often", "Your deck has few of them"],
+    res_loose_earth:    ["A MOVE of 1 hex stays 1 hex, so SLOWED ones lose nothing more.", "Your followers are ground, or fight from afar", "Your Brawlers must walk far"],
     res_crosscurrent:   ["Energy of its own element left on a follower counts twice.", "You save up on one follower", "You keep a full hand"],
     res_thin_air:       ["Only attacks on 1 enemy can miss. Spread attacks never roll.", "You use spread attacks", "Yours are single shots"],
     res_open_circuit:   ["The first you spend goes into your deck as the round ends, so both decks last longer.", "Your deck is running low", "Their deck is nearly empty"]
@@ -367,14 +378,14 @@ function cardInfo(c) {
     else if (c.k === "equip" && c.c) { t = _ciWorn(c.c); face = typeof equipFaceText === "function" ? equipFaceText(c.c) : ""; name = c.c.name; }
     if (typeof t === "function") t = t(); t = t || ["", "", ""];
     const words = []; for (const m of face.matchAll(/\[\[([^\]]+)\]\]/g)) { const w = m[1]; if (CARD_WORDS[w] && !words.some(x => x[0] === w) && t[0].indexOf(w + " ") < 0) words.push([w, CARD_WORDS[w]]); }   // (one its tip has explained is not said twice)
-    words.sort((a, b) => /^(BURN|DUMP|RECYCLE|DRAW|ON ICE|SAVED|TRADE)$/.test(b[0]) - /^(BURN|DUMP|RECYCLE|DRAW|ON ICE|SAVED|TRADE)$/.test(a[0]));   // (what is done to a deck first: the newest words, and nothing else on the screen says them)
+    words.sort((a, b) => /^(BURN|DUMP|RECYCLE|DRAW|ON ICE|SAVED|TRADE|DIG|DUG)$/.test(b[0]) - /^(BURN|DUMP|RECYCLE|DRAW|ON ICE|SAVED|TRADE|DIG|DUG)$/.test(a[0]));   // (what is done to a deck first: the newest words, and nothing else on the screen says them)
     return { name, how: _ciHow(c), know: t[0] || "", good: t[1] || "", bad: t[2] || "", inst: _ciInstinct(c, face), stack: c.k === "tactic" ? cardStackHTML(c.id, typeof cardWay === "function" ? cardWay(c.id) : "") : "", words: words.slice(0, c.k === "attack" || t[0].length > 95 || (_ciSave(c) && _ciWarranty(c)) ? 1 : 2).concat(_ciPack(c) ? [["MULTIPACK", _ciPack(c)]] : []).concat(_ciRefund(c) ? [["REFUND", _ciRefund(c)]] : []).concat(_ciSave(c) ? [["SAVE", _ciSave(c)]] : []).concat(_ciWarranty(c) ? [["WARRANTY", _ciWarranty(c)]] : []).concat(_ciHere(c) ? [["NEVER HERE", _ciHere(c)]] : []) };
 }
 // WHY IT IS A STACKER (the owner, 2026-12-27: "Make the reason a stacker card is a stacker card obvious by explaining its effect"): what it counts, and its bonus climbing step by step (js/decks.js
 // tacticStack, the card's own numbers); in a battle the steps it has reached by now are lit
 function _ciStackNow(id) {   // how many it would count now, in your battle; -1: not known
     if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || !cardBattleDeckOn()) return -1;
-    return id === "chain_reaction" ? cardRound(_cb).length : id === "nothing_left_to_lose" ? cardBurned(_cb) : id === "deep_freeze" ? cardIceWaited(_cb) : id === "high_water" ? cardFullN(_cb) : id === "expiration_date" ? (_cb.rob ? cardDiscardN(_cb.rob) : -1) : id === "nest_egg" ? cardSavedN(_cb) : id === "perennial" ? cardHomeN(_cb) : id === "bulk_buy" ? cardD8N(_cb) + 1 : id === "for_the_fallen" ? _cbFallenN() : -1;
+    return id === "chain_reaction" ? cardRound(_cb).length : id === "nothing_left_to_lose" ? cardBurned(_cb) : id === "deep_freeze" ? cardIceWaited(_cb) : id === "high_water" ? cardFullN(_cb) : id === "expiration_date" ? (_cb.rob ? cardDiscardN(_cb.rob) : -1) : id === "nest_egg" ? cardSavedN(_cb) : id === "perennial" ? cardHomeN(_cb) : id === "gold_rush" ? cardDugN(_cb) : id === "bulk_buy" ? cardD8N(_cb) + 1 : id === "for_the_fallen" ? _cbFallenN() : -1;
 }
 function cardStackHTML(id, way) {
     const S = typeof tacticStack === "function" ? tacticStack(id, way) : null; if (!S) return ""; const now = _ciStackNow(id), top = S.steps.length, pc = now * S.add, pl = S.heal ? "" : "+";
@@ -383,7 +394,7 @@ function cardStackHTML(id, way) {
 }
 // the pane's insides. `pairs`: the battle's own line
 function _ciEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|DUMP|RECYCLE|DRAW|ON ICE|REFUND|MULTIPACK|STACKER|SAVED|SAVE|WARRANTY|TRADES|TRADE|BURNED|BURN|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
+function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|DUMP|RECYCLE|DRAW|ON ICE|REFUND|MULTIPACK|STACKER|SAVED|SAVE|WARRANTY|TRADES|TRADE|DIGS|DIG|DUG|BURNED|BURN|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
 function cardInfoHTML(I, pairs) {
     if (!I) return ""; const row = (cls, k, v) => v ? '<div class="ci-r ' + cls + '"><i>' + k + "</i><p>" + v + "</p></div>" : "";
     return (I.how ? '<div class="ci-how">' + _ciHi(I.how) + "</div>" : "") + (I.stack || "") + row("know", "GOOD TO KNOW", _ciHi(I.know)) + row("inst", "INSTINCT", I.inst ? _ciHi(I.inst) + (pairs ? "<em>" + _ciHi(pairs) + "</em>" : "") : "")

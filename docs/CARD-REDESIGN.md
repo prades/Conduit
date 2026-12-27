@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`) FLUX with NEVER HERE (§6.7, `2026-11-17yr`) and BLOSSOM (§6.8, `2026-11-17yw`); nothing else. GROUND (§6.9) is a draft awaiting the owner. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`) FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) and GROUND (§6.9, `2026-11-17yz`); nothing else. ROCK is the last element. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -482,7 +482,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **The robots:** none plays BLOSSOM; the gap is written in `FACILITY-CIRCUIT.md` §4.
 - **Not part of this build:** GROUND and ROCK, a BLOOM robot, the other companies' traits still to come, 2nd and 4th cards, the species' habits.
 
-### 6.9 GROUND: the agent's draft, for the owner's approval (the owner, 2026-12-27: "Start on the Ground cards"; **Proposed**, nothing built)
+### 6.9 GROUND: approved as listed and built (the owner, 2026-12-27: "Start on the Ground cards", then "build Ground"; **Implemented**, build `2026-11-17yz`, branch `claude/zen-cerf-3m8mq5`)
 **Where it stands:** one GROUND card exists, PLANTED FEET. Two more were approved 2026-12-11 and waited for the element (`CARD-SET-3-VETTING.md` §8): UPHEAVAL and TREMOR STEP. Its followers' everyday hits may SLOW; Brak plays QUAKE, "slows all of your followers first, then sinkholes them while they're bunched up".
 
 **The habit, decided** (§1b): it **digs for energy only**, a spent energy card back from the discard pile. *The agent's:*
@@ -510,6 +510,19 @@ The owner, asked which element next: "Any element next just get the word". *The 
 **The makers, proposed:** GRUDGE HEAVY: PLANTED FEET (its already), UPHEAVAL, CAVE-IN, DIRTY WORK. MOREWATT!: PAY DIRT, GOLD RUSH (so MULTIPACK makes the second one played in a round 1 cheaper). ELSEWHERE: TREMOR STEP (NEVER HERE: once from the discard pile). MOTHERWALL: LOOSE EARTH.
 **GRUDGE HEAVY's OVERLOAD** (same price, stronger, BURNED; built for FIRE) on three of them: PLANTED FEET range +2 · UPHEAVAL POISONED 3 turns · CAVE-IN half as much damage again. Not DIRTY WORK, burned anyway. GRUDGE HEAVY's other cards that are not FIRE's wait for ROCK, the last element.
 
-**The robots:** Brak plays GROUND, so he is taught DIG and these cards in the same work. *The owner said "Brak: keep the deck" (2026-12-13), so this is a change to approve:* from his second stage TREMOR STEP takes the place of one PIERCE and PAY DIRT of ELEMENTAL SURGE; at his last two, CAVE-IN of one FINISH. His first stage stays as it is.
+**The robots:** Brak plays GROUND, so he is taught DIG and these cards in the same work. *The owner had said "Brak: keep the deck" (2026-12-13); asked with the list, Brak's changes included, the owner: "build Ground":* from his second stage TREMOR STEP takes the place of one PIERCE and PAY DIRT of ELEMENTAL SURGE; at his last two, CAVE-IN of one FINISH. His first stage stays as it is.
 
 **To watch:** energy that comes back is the strongest thing here (§3). PAY DIRT is 2 energy ahead the turn it is played, which can bring an Ultimate a round sooner; if too much, DIG 2. LOOSE EARTH takes a hex from the ELECTRO SKINK's RUNNING CURRENT and makes a SLOW follower's MOVE no shorter (it is 1 already). All to be measured when built. Every number is provisional.
+
+**As built** (build `2026-11-17yz`; `js/cardburn.js` DIG, `js/cardbattle.js`, `js/circuitcards.js`; checked by `tests/dig.js`):
+- **DIG** takes the newest energy first, only what was in the pile before this round (the same count FLUX's TRADE goes by). Your hand full, the rest stays in the pile. With nothing to dig PAY DIRT is refused, and nothing is spent: NO ENERGY IN YOUR DISCARD PILE, or ONLY THIS ROUND'S ENERGY IS IN YOUR DISCARD PILE. The log names what was dug. A battle whose energy the tutorial gives has no DIG.
+- **PAY DIRT, once played, is final:** it is an ACTION that works at once, as the others are, so UNDO does not take it back.
+- **DIRTY WORK** digs once an attack, however many it hits. The enemy must be SLOWED before the blow. Blocked, or on an enemy not SLOWED, the card is burned for nothing.
+- **TREMOR STEP's hex** waits until its follower walks, however many rounds that is, and is spent by that walk. Its place shows it: NEXT MOVE +1.
+- **LOOSE EARTH** shortens a MOVE of 2 hexes or more by 1. A MOVE of 0 stays 0.
+- **CAVE-IN and UPHEAVAL** cannot be stopped by any BLOCK (Earthquake; all of it elemental).
+- **CAVE-IN costs 3, so one of the three must be GROUND energy** (the rule for every card of 3 and up). GROUND energy is found by beating Brak, so before that the card can be owned and not played.
+- **Found on the way and mended:** INFERNO LASH says "all fire damage", but since a card's effects are added up on one attack (2026-12-06) a follower of another element struck with its own element instead. Now it is fire, as its words say (`js/damage.js`), and UPHEAVAL is ground, whoever strikes.
+- **Brak** plays TREMOR STEP and PAY DIRT with a form that has nothing better to do, and with his DUST FEELER when none of yours is SLOWED, or a whole three can be dug; CAVE-IN with two of yours SLOWED within 3 hexes. **Measured** (30 scripted battles at his last stage, your side attacking plainly): PAY DIRT in about one battle in three, TREMOR STEP in about one in three, CAVE-IN hardly ever, because he seldom holds 3 energy: most of his is saved for SINKHOLE. In a battle set up for it he plays it. Which and when are the agent's.
+- **Not measured:** PAY DIRT in your hands over whole battles; it needs a person's play. By the rules it is 2 energy ahead for one follower's turn, once a battle.
+- The seven products' pictures, the cards' words, their icons (borrowed) and marks are the agent's, provisional.
