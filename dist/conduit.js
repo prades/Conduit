@@ -71538,7 +71538,7 @@ function _ccDull() {
             return 1;
         }
     }
-    const room = (cardBattleOneHand() ? _cbPileHandN(R) : R.tc.hand.length) < _cbHandMax(R), waits = id => (room && CARD_CHANCE[id].recycle > 0 && !!CARD_CHANCE[id].now) || CARD_CHANCE[id].cave > 0 || CARD_CHANCE[id].slide > 0;
+    const room = (cardBattleOneHand() ? _cbPileHandN(R) : R.tc.hand.length) < _cbHandMax(R), waits = id => (room && CARD_CHANCE[id].recycle > 0 && !!CARD_CHANCE[id].now) || CARD_CHANCE[id].cave > 0 || CARD_CHANCE[id].slide > 0 || CARD_CHANCE[id].haul > 0 || (CARD_CHANCE[id].truck > 0 && _cbPileLeft(R) > CARD_CHANCE[id].dumpOwn * 2);
     for (const id of R.tc.hand)
         if (!waits(id) && !_ccPayable(id, forms)) {
             const n = _ccPrice(id, forms);
@@ -71561,7 +71561,7 @@ function _ccDull() {
 function _ccStuck(R) {
     if (!R.tc.hand.length || (cardBattleOneHand() ? _cbPileHandN(R) : R.tc.hand.length) < _cbHandMax(R) || !R.plan || R.plan.saving || circuitCardsCommitted().length)
         return null;
-    return R.tc.hand[0];
+    return R.tc.hand.find(id => !CARD_CHANCE[id].haul && !CARD_CHANCE[id].slide) || null;
 }
 const CIRCUIT_PLAN = { modP: 0.6, hurt: 0.5, saveMax: 3, refillAt: 10, tideAt: 4, eggAt: 1.5 };
 function _ccSlow(t) { return !!t && t.slowed > 0 && !(t.slowFactor >= 1); }
