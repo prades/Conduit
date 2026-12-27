@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`) FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) and GROUND (§6.9, `2026-11-17zf`); nothing else. ROCK is the last element. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`) FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) and GROUND (§6.9, `2026-11-17zf`); nothing else. ROCK (§6.10), the last element, is a draft awaiting the owner. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -532,3 +532,39 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **Brak** plays TREMOR STEP and PAY DIRT with a form that has nothing better to do, and with his DUST FEELER when none of yours is SLOWED, or a whole three can be dug; CAVE-IN with two of yours SLOWED within 3 hexes. **Measured** (30 scripted battles at his last stage, your side attacking plainly): PAY DIRT in about one battle in three, TREMOR STEP in about one in three, CAVE-IN hardly ever, because he seldom holds 3 energy: most of his is saved for SINKHOLE. In a battle set up for it he plays it. Which and when are the agent's.
 - **Not measured:** PAY DIRT in your hands over whole battles; it needs a person's play. By the rules it is 2 energy ahead for one follower's turn, once a battle.
 - The seven products' pictures, the cards' words, their icons (borrowed) and marks are the agent's, provisional.
+
+### 6.10 ROCK: the agent's draft, for the owner's approval (the owner, 2026-12-27: "Start on the Rock cards"; **Proposed**, nothing built)
+**Where it stands:** no ROCK tactic card exists. Its followers' everyday hits do no status ("ROCK does no status"). GRAVEL plays GRIND, "charges and chews".
+
+**The habit, decided** (§1b): its attacks grow with **its own discard pile**; recycling shrinks it. *The agent's:*
+- **No new word.** It uses DUMP, on its own deck (decided: "DUMP: both decks", the enemy's and your own), and BURN.
+- **The price is built in:** what you DUMP of your own is gone for the battle, energy too, and your deck runs out sooner. An empty deck is no defeat.
+- **How full a pile gets, measured** (16 scripted battles of GRAVEL and Brak on today's fresh hand, 19 to 25 cards each, everyone too hardy to fall): about 2 cards as round 3 begins, 4 at round 4, 8 at round 6, 12 at round 8, about 15 once the deck is empty, near round 10.
+
+| Card | Cost | Kind | What it does |
+|---|---|---|---|
+| HEAVY LOAD | 2 | MODIFY, STACKER | this attack: +6% damage for each card in your discard pile, up to +90% |
+| DUMP TRUCK | 1 | ACTION | DUMP 4 of **your own** deck. PUSH every enemy within 2 hexes 1 hex |
+| HURL | 0 | MODIFY | this attack: discard another card of your hand for +25% damage |
+| WRECKING BALL | 2 | MODIFY | this attack: double damage. But: as you play it, BURN 6 cards of your discard pile (it needs 6) |
+| ROCK BOTTOM | 1 | MODIFY | this attack: +25% damage; **double** damage if your deck is empty |
+| LANDSLIDE | 2 | ACTION | every enemy within 3 hexes takes 8% of its basic hit for each card in your discard pile, up to a whole one, Crushing. BURN 1 card of their deck for each enemy hit |
+| GABION | 1 | MODIFY, on a block | this block: each hit it blocks does a further 5% less for each card in your discard pile, up to 60% less |
+| QUARRY | 2 | RESONANCE, both sides | each side's attacks do +2% damage for each card in its own discard pile, up to +30% |
+
+- **How they play together:** DUMP TRUCK and HURL fill the pile, HEAVY LOAD, LANDSLIDE and GABION grow with it. Then a choice: keep it, or cash it in with WRECKING BALL. ROCK BOTTOM is for the end, when the deck is gone.
+- **WRECKING BALL burns as it is played, not as it lands**, so a HEAVY LOAD on the same attack counts 6 fewer. The 6 are the oldest. FIRE's NOTHING LEFT TO LOSE counts them as burned.
+- **LANDSLIDE** is ROCK's card that burns the opponent's deck (§1b).
+- **GABION** (a cage of stones, as GRAVEL's body is) works on what a BLOCK blocks; an elemental or Earthquake attack still goes through.
+- **None costs 3, on purpose.** A card of 3 needs one energy of its own element, and ROCK energy is won only from GRAVEL, who stands behind rubble nothing opens (`OPEN-QUESTIONS.md`, "Gravel is fine where he is"). At 2 or less any energy pays.
+- **What stands against it:** its own recycling (WATER's, BLOSSOM's, REFILL, REFUND), and TOXIC's EXPIRATION DATE, which grows with the same pile. An enemy's DUMP helps ROCK. FLUX's TRADE and GROUND's DIG pick from a fuller pile, and take from it.
+
+**The makers, proposed:** GRUDGE HEAVY: HEAVY LOAD, DUMP TRUCK, WRECKING BALL, LANDSLIDE. KELVIN+CROSS: ROCK BOTTOM (REFUND). ELSEWHERE: HURL (NEVER HERE: once more from the discard pile). MOTHERWALL: GABION (WARRANTY). MOREWATT!: QUARRY.
+
+**GRUDGE HEAVY's OVERLOAD** (same price, stronger, BURNED):
+- On its ROCK cards: HEAVY LOAD +8% each, up to +120% · DUMP TRUCK pushes 2 hexes · WRECKING BALL 2.5 times the damage · LANDSLIDE 12% each, up to one and a half basic hits. An overloaded card is burned, so it does not join the pile.
+- On its cards that waited for this element: RAW POWER +75% · TAG TEAM +75% · FOR THE FALLEN +40% each · SHOULDER TO SHOULDER +40% (its price as it is) · TEMPER +0.5. **Not QUICK STEP:** a second order has nothing stronger to become but a third.
+
+**The robots:** GRAVEL is taught these in the same work, his decks as many cards as before: from his second stage HEAVY LOAD takes the place of one HEAVY BLOW; at his last two, DUMP TRUCK of one CHARGE; at his last, LANDSLIDE of one FINISH. His first stage stays as it is.
+
+**To watch:** MODIFY cards multiply. HEAVY LOAD at its most, HURL and an empty-deck ROCK BOTTOM on one attack are 4.75 times the damage for 3 energy, once the deck is gone. TOXIC's EXPIRATION DATE was priced when piles filled faster: with a fresh hand every round it is nearer +40% at round 6 than the +60% measured on 2026-12-26. Every number is provisional.

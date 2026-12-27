@@ -1841,3 +1841,8 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - To see in play: does PAY DIRT bring an Ultimate too soon (if so, DIG 2)? Is GOLD RUSH reached often enough to be worth its place? Does LOOSE EARTH make battles slower without making them better?
 - Brak hardly ever plays CAVE-IN: most of his energy is saved for SINKHOLE. Give it a better chance (more energy in his deck, or CAVE-IN before SINKHOLE), or leave it a rare surprise?
 - Should CAVE-IN come in packs before a player has any GROUND energy (Brak beaten)? Today it can, and cannot be played until then.
+
+## ROCK's cards (2026-12-27, a draft; `CARD-REDESIGN.md` §6.10)
+- The list as a whole; WRECKING BALL burning 6 of your own pile; DUMP TRUCK throwing your own cards away; the OVERLOADs on GRUDGE HEAVY's older cards; GRAVEL's deck from his second stage.
+- ROCK energy cannot be won in ordinary play while the rubble keeps GRAVEL shut in, so no card of the draft needs it. If the rubble is to be cleared one day, LANDSLIDE could cost 3 and hit harder.
+- EXPIRATION DATE (TOXIC) grows more slowly since the fresh hand every round. Raise it from 5% a card, or leave it?
