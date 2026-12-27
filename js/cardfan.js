@@ -214,7 +214,7 @@ function cardFanSync(E, html, away) {
     _cfBank(E);   // (THE ENERGY BANK at the top left, and the link that feeds it: below)
     if (_cf.orb) return;   // (an orb held on its plate, REARRANGING: nothing made anew under the finger)
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).join("") : "") + "/" + (typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f).join("") : "") + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
-    const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "") + "|" + _cfRobKey() + "|" + (typeof cardBurnPicking === "function" ? cardBurnPicking() + JSON.stringify(_cb.tc && [_cb.tc.way, _cb.tc.here] || 0) : "");   // (a Fire card's way, and FEED THE FIRE waiting: js/cardburn.js)
+    const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "") + "|" + _cfRobKey() + "|" + (typeof cardBurnPicking === "function" ? cardBurnPicking() + JSON.stringify(_cb.tc && [_cb.tc.way, _cb.tc.here] || 0) : "") + "|" + (typeof uniSpeedSig === "function" ? uniSpeedSig() : "");   // (a Fire card's way, and FEED THE FIRE waiting: js/cardburn.js)
     if (typeof uniSync === "function") uniSync();   // (THE UNIFORM BATTLE SCREEN, js/battleui.js: the page's class before the shelf is made and measured)
     if (_cf.key !== key && !(typeof uniSlideHeld === "function" && uniSlideHeld())) { _cf.key = key; _cf.html = html; _cfBuild(html); _cfHeldAgain(); if (typeof _cbDrag !== "undefined" && _cbDrag && _cbDrag.onto && typeof _cbOntoMark === "function") _cbOntoMark(_cbDrag.onto, !_cbDrag.ontoWhy); _cf.costK = null; _cfSquadLean(); _cfBankDock(); if (typeof cardCondSync === "function") cardCondSync(true); }   // (THE ENERGY CONDUIT over the shelf made anew)
     _cfCostLight(); if (typeof cardCondSync === "function") cardCondSync();   // (a card with a condition lit while it is met: js/formcards.js)
@@ -397,7 +397,7 @@ function _cfRobPlate() {
 }
 function _cfBuild(html) {
     const el = _cf.el, t = document.createElement("template"); t.innerHTML = html || ""; const C = t.content; if (!C || typeof C.querySelectorAll !== "function") return;   // (no page to draw on: a test's stand-in document)
-    el.textContent = "";
+    const spWas = typeof uniSpeedWas === "function" ? uniSpeedWas(el.querySelector(".cf-squad")) : null; el.textContent = "";
     // THE SQUAD, stacked at the left: the pop-up's chips (their state, their data-i), each with its words
     const sq = document.createElement("div"); sq.className = "cf-squad";
     const deck = [...C.querySelectorAll(".cb-enh .cb-left")].map(e => (String(e.textContent).match(/^\d+/) || ["0"])[0]);
@@ -407,7 +407,7 @@ function _cfBuild(html) {
             w.innerHTML = (oneP ? "" : '<b title="Cards in the deck">' + iconSVG("deck", "#8fb4ff", 16) + deck[deck.length - 1] + '</b>') + (dr && !oneP ? '<b title="Cards drawn a round">' + iconSVG("draw", "#4dffa6", 15) + "+" + dr + '</b>' : "") + (nx ? '<em>NEXT ' + _cfEsc(nx) + '</em>' : ""); d.appendChild(w); }
         sq.appendChild(d); }
     const rb = _cfRobPlate();   // (THE ROBOT'S CARD, top right since 2026-12-23: appended to the fan itself below, not the squad's shelf)
-    for (const ch of C.querySelectorAll(".cb-chip")) {
+    for (const ch of typeof uniSpeedSort === "function" ? uniSpeedSort([...C.querySelectorAll(".cb-chip")], _cfChipUnit) : C.querySelectorAll(".cb-chip")) {   // (THE SPEED ORDER, js/battleui.js: who acts first at the top)
         const f = _cfChipUnit(ch), c = ch.cloneNode(true); c.classList.add("cf-chip"); c.style.setProperty("--k", _cfChipCol(ch, f));
         _cfPlate(c, ch, f);
         const tn = +(ch.getAttribute("data-n") || 0);   // (one of its two tiles: RESET on the 2ND takes its second order back alone, and shows only once that order is given)
@@ -417,7 +417,7 @@ function _cfBuild(html) {
             if (un) r.className += " un-undo"; r.innerHTML = un ? uniUndoFace() : CF_RESET_ICON; r.setAttribute("aria-label", un ? "Undo all of " + _ulTitle(_cbLogName(f)) + "'s turn" : "Reset " + String(ch.textContent || "its").trim() + "'s orders"); r.title = un ? "UNDO" : "RESET"; c.appendChild(r); c.classList.add("cf-resettable"); }
         sq.appendChild(c);
     }
-    el.appendChild(sq); if (rb) el.appendChild(rb);
+    el.appendChild(sq); if (rb) el.appendChild(rb); if (typeof uniSpeedGlide === "function") uniSpeedGlide(spWas, sq);
     // THE CARDS: the hand's (its energy cards, then its tactic cards) or the shown one's own, then the switch. Each keeps the pop-up card's class, data and colour, so it is lifted and played as that is
     const who = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF || null : null, you = typeof player !== "undefined" && !!who && who === player;
     // THE CUBE'S FOUR (the owner, 2026-12-05: "Tap the cube's head", "The four replace the hand"): on your own column the four options show only once YOU's plate is tapped, and then in place of the hand

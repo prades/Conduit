@@ -36,6 +36,29 @@ function uniMeterHTML(f, foe) { const E = uniEnergy(f, foe); let h = '<i class="
 // a unit's picture for its block: whole, in the middle and as large as the others (js/diceroll.js _drPicture), drawn once and moved into each new plate
 const _uniPics = new Map();
 function _uniPic(f, tile) { const key = (f.id || f.name || "") + "|" + (f.evolved || "") + "|" + (f.element || "") + "|" + (tile || 0); let cv = _uniPics.get(key); if (!cv) { cv = typeof _drPicture === "function" ? _drPicture(f) : document.createElement("canvas"); cv.className = ""; _uniPics.set(key, cv); if (_uniPics.size > 24) _uniPics.delete(_uniPics.keys().next().value); } return cv; }
+// THE SPEED ORDER (the owner, 2026-12-27: "a speed tier list. [...] whoever is supposed to go first in your squad, he'll be marked number 1, and then they'll also be placed in the right order, descending
+// order, who goes first, and maybe like a speed marks, like little notches on the right side of the card or the tile"): your followers' tiles stand in the order they act in, fastest at the top, each with
+// its number at its left (two in a tie have the same one, marked TIE: the coin is tossed as the round plays out) and NOTCHES on its right edge, one SLOW, two NORMAL, three FAST; one a speed card gives is
+// gold. All of it is the battle's own order (js/cardbattle.js cardBattleSquadOrder); a card that changes the order moves the tiles. The look is the agent's, PROVISIONAL.
+let _uniSpd = null;   // the order the shelf was last made in: { L, sig }
+function uniSpeedSig() { if (!uniformOn() || typeof cardBattleSquadOrder !== "function") return ""; return cardBattleSquadOrder().map(s => (_cb.squad || []).indexOf(s.u) + ":" + s.n + (s.same ? "t" : "") + s.tier + "." + s.up).join(); }   // (js/cardfan.js cardFanSync: the shelf made anew when it changes)
+function uniSpeedSort(chips, unit) {   // the shelf's chips in that order: yourself first as ever, then the squad by speed, one that is down last; a follower's two tiles stay together
+    _uniSpd = null; if (!uniformOn() || typeof cardBattleSquadOrder !== "function") return chips; const L = cardBattleSquadOrder(); if (!L.length) return chips; _uniSpd = L;
+    const at = ch => { if (ch.hasAttribute("data-you")) return -1; const f = unit(ch), i = L.findIndex(s => s.u === f); return i < 0 ? L.length : i; };
+    return chips.map((ch, i) => [ch, at(ch), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]);
+}
+const UNI_TIER = ["SLOW", "NORMAL", "FAST"];
+function uniSpeedHTML(f, tile) {
+    const s = _uniSpd ? _uniSpd.find(q => q.u === f) : null; if (!s) return ""; const t = Math.max(0, Math.min(2, s.tier)), own = Math.max(0, Math.min(2, s.tier - s.up));
+    let h = tile === 2 ? "" : '<i class="un-no' + (s.n === 1 ? " first" : "") + (s.same ? " tie" : "") + '" aria-label="' + (s.same ? "Tied for number " + s.n + " to act: a coin flip" : "Number " + s.n + " of your squad to act") + '"><b>' + s.n + "</b>" + (s.same ? "<small>TIE</small>" : "") + "</i>";
+    h += '<i class="un-spd" role="img" aria-label="Speed: ' + UNI_TIER[t] + '" title="' + UNI_TIER[t] + '">'; for (let i = 2; i >= 0; i--) h += "<b" + (i <= t ? ' class="on' + (i > own ? " up" : "") + '"' : "") + "></b>"; return h + "</i>";
+}
+// the tiles move to their new places when the order changes (the shelf is made anew each time, so each is eased from where its follower's tile stood)
+function uniSpeedWas(sq) { if (!uniformOn() || !sq || !sq.querySelectorAll) return null; const M = new Map(), L = [...sq.querySelectorAll(".cf-chip.un[data-i]")]; L.forEach((c, i) => M.set(c.getAttribute("data-i") + "|" + (c.getAttribute("data-n") || ""), [i, c.offsetLeft, c.offsetTop])); return M; }
+function uniSpeedGlide(was, sq) {
+    if (!was || !was.size || !sq || _uniFlyCalm()) return; const L = [...sq.querySelectorAll(".cf-chip.un[data-i]")], key = c => c.getAttribute("data-i") + "|" + (c.getAttribute("data-n") || ""), old = L.map(c => was.get(key(c))).filter(Boolean).map(w => w[0]); if (!old.some((w, i) => i && w < old[i - 1])) return;   // (none has passed another)
+    for (const c of L) { const w = was.get(key(c)); if (!w || typeof c.animate !== "function") continue; const x = w[1] - c.offsetLeft, y = w[2] - c.offsetTop; if (y) try { c.animate([{ translate: x + "px " + y + "px" }, { translate: "0px 0px" }], { duration: 320, easing: "cubic-bezier(.2,.8,.3,1)" }); } catch (e) { /* (an old browser: they are simply there) */ } }
+}
 // A PLATE OF THE SQUAD'S SHELF, made the uniform way (called by js/cardfan.js _cfPlate in its place): c the plate in the fan, ch the pop-up's chip it stands for, f its unit
 function uniPlate(c, ch, f) {
     const you = ch.hasAttribute("data-you"), name = c.textContent, col = _cfChipCol(ch, f); c.textContent = ""; c.classList.add("un"); if (you) c.classList.add("un-you");
@@ -59,6 +82,7 @@ function uniBlock(c, f, name, foe, tags, tile) {
     // above (of an enemy, what is seen alone). Where each comes from is on its card, a tap on its block away
     const wait = typeof fxUniMarks === "function" && tile !== 2 ? fxUniMarks(f, false).slice(0, 5) : [], ord = tags && tags.length && tags[0].ord ? tags[0] : null;
     if (ord) h += '<i class="un-tab ord">' + _cfEsc(ord.tag) + "</i>";
+    if (!foe) h += uniSpeedHTML(f, tile);
     if (wait.length) h += '<i class="un-fx" aria-label="' + _cfEsc("On it: " + wait.map(m => m.w).join(", ")) + '">' + fxUniHTML(wait, f, 92, 13, 5) + "</i>";
     c.innerHTML = h;
     const pic = c.querySelector(".un-pic"); if (pic) pic.appendChild(_uniPic(f, tile || 0));
@@ -68,7 +92,7 @@ function uniBlock(c, f, name, foe, tags, tile) {
         const chip = typeof diceChipButton === "function" ? diceChipButton(f, "cf-dice") : null; if (chip) { chip.classList.add("un-dice"); d.appendChild(chip); }
         const live = typeof diceLiveFaces === "function" ? diceLiveFaces(f)[0] : null;
         if (live) { const fam = typeof diceCoreOf === "function" ? diceCoreOf(f).family : "", lab = String(typeof diceFaceLabel === "function" ? diceFaceLabel(live.face) : live.face).replace(" \u00b7 CLASS PAYOFF", "");
-            d.insertAdjacentHTML("beforeend", '<span class="un-fn" style="--c:' + (typeof diceFaceColor === "function" ? diceFaceColor(live.face, fam) : "#ffd97a") + '">' + _cfEsc(lab) + '</span><span class="un-sh">' + (typeof fxUniMarks === "function" ? fxUniHTML(fxUniMarks(f, true), f, 148 - lab.length * 6.6, 13, 5.7) : "") + "</span>"); }
+            d.insertAdjacentHTML("beforeend", '<span class="un-fn" style="--c:' + (typeof diceFaceColor === "function" ? diceFaceColor(live.face, fam) : "#ffd97a") + '">' + _cfEsc(lab) + '</span><span class="un-sh">' + (typeof fxUniMarks === "function" ? fxUniHTML(fxUniMarks(f, true), f, (foe ? 148 : 144) - lab.length * 6.6, 13, 5.7) : "") + "</span>"); }
     }
 }
 // INSTINCT'S METER, yours or the robot's: a cell a level (INSTINCT.top), the next part-filled by its ticks, each cell a hotter colour; the word spelled across it

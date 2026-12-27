@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17yv` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17yu`; not on main) · WHO GOES FIRST: YOUR FOLLOWERS' TILES IN SPEED ORDER
+- **The owner:** "I want there to be a speed tier list. [...] whoever is supposed to go first in your squad, he'll be marked number 1, and then they'll also be placed in the right order, descending order, who goes first, and maybe like a speed marks, like little notches on the right side of the card or the tile."
+- **In a battle** your followers' tiles stand in the order they act in, the fastest at the top, numbered 1 (gold), 2, 3; notches on the right edge say the speed: one SLOW, two NORMAL, three FAST, one from a speed card in gold. HAIR TRIGGER, LATE BLOOM, PACE TRADE and the speed cards move the tiles as they are placed. Two in a tie have the same number, marked TIE (the coin is tossed as the round plays out). The enemies' places are not shown.
+- **No rule changed:** the round's order is read from one function now, by the round and by the tiles (`js/cardbattle.js` `cardBattleSquadOrder`, `_cbSpeedKey`, `_cbSpeedCmp`). `UI-STYLE.md`, The speed order on your followers' tiles.
+- **Verified:** @VERIFIED@
+
 ### Build `2026-11-17yu` · branch `claude/start-game-project-HSh7Z` (over its `2026-11-17yt`; on main, with `yt`, on the owner's "Push", 2026-12-27) · THE ENERGY CLICKS INTO YOUR BANK; DIRECT CARDS
 - **The owner, shown `yt`:** "cards that you play yourself should have their own category, like tag [...] on the top of the card, and it should not be yourself or you or own" (its name: "DIRECT"; "TEAM stays TEAM"); "just keep the tutorial having 5 card hands, that's fine"; "make it to where the energy goes to the bank and a player tile, not nothing. It needs to visibly show, like clicking into the energy bank."
 - **DIRECT,** a card category of its own: a card played directly, no follower's turn, that is not a TEAM card. COLD STORAGE is the first. Its own tag and band on the card (pink, a straight arrow: the agent's), its own set in your hand, its own words.

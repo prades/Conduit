@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-27 — Your followers' battle tiles stand in the order they act in, numbered, with speed notches
+- **Decision** (the owner): "whoever is supposed to go first in your squad, he'll be marked number 1, and then they'll also be placed in the right order, descending order, who goes first, and maybe like a speed marks, like little notches on the right side of the card or the tile". A look only: the round's order is as it was.
+- **The agent's, provisional:** a tie shown as the same number twice with TIE (the coin is tossed as the round plays out); three notches, SLOW, NORMAL and FAST; your squad's order only, the enemies' places untold. **Canonical:** `UI-STYLE.md` "The speed order on your followers' tiles"; build `2026-11-17yv`.
+
 ### 2026-12-27 — Energy held: the hand ducks, the followers' tiles grow, the open card lights
 - **Decision** (the owner): while energy is dragged from the hand to a follower "the hand needs to minimize, and the cards for the creatures should get a little bigger"; the tile under the finger "should grow bigger, indicating that you're putting the energy on it"; over a follower's open card, "it should get highlighted".
 - A look only. The sizes and the gold are the agent's, provisional. `UI-STYLE.md` (ENERGY HELD); build `2026-11-17yq`.
