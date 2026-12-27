@@ -69,6 +69,9 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         globalThis.__cnt = () => JSON.stringify([_cb.tc.hand.slice().sort().join(), _cb.en.hand.slice().sort().join(), _cb.tc.used.slice().sort().join(), _cb.en.used.slice().sort().join(), (_cb.tc.gone || []).join()]);
         globalThis.__strike = (f, a, C) => { _cb.turn = { who: 'act', f, kind: 'basic' }; f._cbMods = [{ C, on: 'basic' }]; const o = _cbModsMerge([C], a, f); return o ? o.mult : 1; };`);
 
+    // (EACH CARD ON ICE NEEDS ITS OWN ICE ENERGY IN THE BANK, the owner, 2026-12-27: tests/freshhand.js checks that rule and the limit by ICE creatures. The check of the ice here is of a card out of the pile, so
+    //  the bank asks nothing of it in this suite.)
+    run('cardIceBank = () => Infinity');
     group('NEVER HERE');
     check('whose: ELSEWHERE\'s fifteen that are not BURNED as they are played', () => same(J(`tacticIds().filter(cardIsHere).sort()`).join(), 'bait,catchwire,crushing_tide,deja_vu,high_water,phase_swap_tc,res_riptide_current,res_thin_air,res_warp_field,riptide,smoke_step,splash,tidal_surge,undertow,void_pull', 'the cards'));
     check('from the round after it went there; out of the pile it stands with the hand, outside its seven; its chip or UNDO puts it back; another tapped changes places with it', () => {

@@ -3135,6 +3135,12 @@ const CARD_CHANCE = {
     // it yourself, as a TEAM card is played: no follower's turn, no attack. One other card of your hand goes ON ICE, out of the hand, so the round's refresh leaves it; back later for 1 less, one card
     // on ice at a time, as COLD CASE's. ITS NAME, ITS COST (free) AND ITS WORDS: THE AGENT'S, PROVISIONAL.
     cold_storage:  { name: "COLD STORAGE", tc: 5, el: "ice", team: true, role: null, cost: 0, direct: true, teamIce: true, tgt: "A card of your hand", shape: "all", face: "Freeze another card of your hand: put it [[ON ICE]]. It stays through the refresh and comes back for {{1}} less." },
+    // FOUR MORE ICE CARDS THAT USE THE FREEZE (the owner, 2026-12-27: "Make more Ice cards that use the freeze"; of the agent's eight drafts: "PERMAFROST, SNOWBALL" and "FLASH FREEZE, LONG WINTER";
+    // docs/CARD-REDESIGN.md 6.5). Their names, costs and numbers: THE AGENT'S, PROVISIONAL.
+    permafrost:    { name: "PERMAFROST", tc: 5, el: "ice", role: null, cost: 1, self: true, guard: true, perfect: true, iceNeed: true, tgt: "Its block", shape: "self", face: "<<This block:>> with a card of yours [[ON ICE]], the first hit does {{no}} damage." },
+    snowball:      { name: "SNOWBALL", tc: 5, el: "ice", role: null, cost: 0, attack: true, mult: 1, snow: 0.15, snowMax: 0.6, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+15%}} damage for each card you have put [[ON ICE]] this battle, up to {{+60%}}." },
+    flash_freeze:  { name: "FLASH FREEZE", tc: 5, el: "ice", team: true, role: null, cost: 0, direct: true, teamIce: true, iceDraw: 1, tgt: "A card of your hand", shape: "all", face: "Put a card of your hand [[ON ICE]], then draw {{1}} card in its place." },
+    long_winter:   { name: "LONG WINTER", tc: 5, el: "ice", team: true, role: null, cost: 1, direct: true, teamWinter: 3, tgt: "Your cards on ice", shape: "all", face: "<<This battle:>> a card back from the ice costs {{1}} less for each round it waited, up to {{3}}." },
     deep_freeze:   { name: "DEEP FREEZE", tc: 5, el: "ice", role: null, cost: 2, attack: true, mult: 1, iced: 0.25, icedMax: 0.75, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+25%}} damage for each round your card has been [[ON ICE]], up to {{+75%}}." },
     shatter_tc:    { name: "SHATTER", tc: 5, el: "ice", role: null, cost: 3, own: true, attack: true, mult: 2, cond: "slowed", shatter: true, status: "shred", turns: 2, tgt: "One of its attacks", shape: "attack", face: "<<On a [[SLOWED]] enemy:>> {{double}} damage, [[SHREDDED]] for {{2 turns}}. <<But:>> the slow ends." },
     swap:          { name: "SWAP", tc: 5, el: "flux", role: null, cost: 1, self: true, now: true, swap: 3, tgt: "Ally in 3 hexes", shape: "one", trade: true, burns: true, foot: "<b>BURNED</b> once used", face: "Trade places with its nearest ally within {{3 hexes}}. Then [[TRADE]] a card." },
@@ -3409,7 +3415,7 @@ function cardBattleShuffle() {
 const CARD_BATTLE_TEAM = { col: "#5cf2a6" };
 function _cbTeamWho(C) {   // the followers a TEAM card would act on
     if (!C) return []; const sq = _cbSquad().filter(_cbAlive);
-    if (C.teamIce) return [];   // (COLD STORAGE: no follower; a card of your hand)
+    if (C.direct) return [];   // (a DIRECT card, COLD STORAGE and the like: no follower)
     if (C.teamSoft) return sq.filter(g => !(g._cbTeamSoft > 0));   // (HUDDLE: those not huddled yet)
     if (C.teamShield) return sq.filter(g => C.teamAll ? g._cbTeamShield !== "all" : !g._cbTeamShield);   // (HOUSE RULES: "all", every hit till your next round)
     if (C.teamEnergy) return sq.filter(g => !!g.element && typeof energyCardOk === "function" && energyCardOk(g.element));   // (a follower with no element: its own is NEUTRAL, §9.31)
@@ -3419,14 +3425,15 @@ function _cbTeamWhy(id, on) {   // why a TEAM card cannot be played now ("" when
     const C = CARD_CHANCE[id]; if (!C || !C.team) return "NOT A TEAM CARD"; const n = cardTeamCost(_cb, id), have = _cb.en ? _cbPool().length : 0;
     if (n > have) return "NEEDS " + n + " ENERGY IN YOUR " + _cbEnWhere() + " \u00b7 HAS " + have;
     if (C.teamEl && n > 0 && _cbPool().indexOf(C.teamEl) < 0) return "NEEDS 1 " + (typeof energyLabel === "function" ? energyLabel(C.teamEl) : String(C.teamEl).toUpperCase()) + " IN YOUR " + _cbEnWhere();   // (OVERCLOCK: one of its cost electric)
-    if (C.teamIce) { const w = typeof cardIceWhy === "function" ? cardIceWhy(id) : "NO CARD TO PUT ON ICE"; if (w) return w; }   // (COLD STORAGE: refused, never wasted)
+    if (C.teamIce) { const w = typeof cardIceWhy === "function" ? cardIceWhy(id) : "NO CARD TO PUT ON ICE"; if (w) return w; }
+    if (C.teamWinter && (_cb.tc.winter | 0) > 0) return "LONG WINTER IS ON ALREADY";   // (COLD STORAGE: refused, never wasted)
     if (C.teamFallen && !_cbFallenN()) return "NONE OF YOURS HAS FALLEN";
     if (C.teamBlast && _cb.blast === _cb.round) return "BLAST SHIELD IS UP THIS ROUND";
     if (C.teamOverdraft && (_cb.debt || 0) >= 2) return "ALREADY IN DEBT";   // (OVERDRAFT, 2026-12-22: debt at most 2)
     if (C.teamShoulder && _cb.shoulder === _cb.round) return "SHOULDER TO SHOULDER IS UP THIS ROUND";
     if (C.teamPace && _cbSquad().filter(g => g && _cbAlive(g) && _cb.orders.some(o => o.f === g && o.kind !== "block")).length < 2) return "NEEDS TWO OF YOURS WITH ORDERS";   // (PACE TRADE: a BLOCK order resolves cards-first and holds no slot to trade)
     if (C.teamOne && on !== undefined) { if (!on || _cbTeamWho(C).indexOf(on) < 0) return on ? "IT HAS NO ELEMENT" : "LET IT GO ON ONE OF YOURS"; }   // (CASH OUT: one follower)
-    if (!C.teamIce && !_cbTeamWho(C).length) return C.teamSoft ? "EVERY FOLLOWER IS HUDDLED" : C.teamShield ? "EVERY FOLLOWER IS SHIELDED" : C.teamEnergy ? "NO FOLLOWER HAS AN ELEMENT" : "NO FOLLOWER STANDS";
+    if (!C.direct && !_cbTeamWho(C).length) return C.teamSoft ? "EVERY FOLLOWER IS HUDDLED" : C.teamShield ? "EVERY FOLLOWER IS SHIELDED" : C.teamEnergy ? "NO FOLLOWER HAS AN ELEMENT" : "NO FOLLOWER STANDS";
     return "";
 }
 function _cbTeamCard(id, col) {   // a TEAM card of the hand as a column shows it: ready in your round when the hand pays for it and it would do something
@@ -3461,7 +3468,8 @@ function cardBattleTeam(id, on) {   // the cube plays a TEAM card of the hand: t
         _cbRefresh(); return true;
     }
     const who = C.teamOne ? [one] : _cbTeamWho(C), n = cardTeamCost(_cb, id); _cbTcSpend(id, "", tacticCost(id) - n); cardRoundPlayed(_cb, cardRound(_cb).slice(-1)[0], null, C, _cbTeamPay(n, n ? C.teamEl || null : null)); _cbUndoNote("final", { name: C.name }); let what = "";
-    if (C.teamIce) { what = "FREEZE A CARD" + cardIceOffer(null, cardRound(_cb).slice(-1)[0]); }   // (COLD STORAGE: the ICE chips are up on the hand's cards, js/cardburn.js)
+    if (C.teamIce) { what = "FREEZE A CARD" + cardIceOffer(null, cardRound(_cb).slice(-1)[0], C.iceDraw); }
+    else if (C.teamWinter) { _cb.tc.winter = C.teamWinter; what = "A CARD BACK FROM THE ICE: 1 LESS FOR EACH ROUND IT WAITED, UP TO " + C.teamWinter; }   // (LONG WINTER: js/cardburn.js cardIceCheap)   // (COLD STORAGE: the ICE chips are up on the hand's cards, js/cardburn.js)
     else if (C.teamSoft) { for (const g of who) g._cbTeamSoft = C.teamSoft; what = who.length + (who.length === 1 ? " FOLLOWER" : " FOLLOWERS") + " HUDDLED"; }   // (HUDDLE, DOUBLE EIGHT's: js/cardbudget.js cardBattleTeamSoft)
     else if (C.teamShield) { for (const g of who) g._cbTeamShield = C.teamAll ? "all" : true; what = who.length + (who.length === 1 ? " FOLLOWER" : " FOLLOWERS") + " SHIELDED"; }
     else if (C.teamEnergy) { let k = 0; for (const g of who) for (let i = 0; i < C.teamEnergy; i++) if (_cbEnMake(g, g.element)) k++; what = k + " ENERGY GAINED"; }
@@ -3479,7 +3487,7 @@ function cardBattleTeam(id, on) {   // the cube plays a TEAM card of the hand: t
 function cardBattleTeamTell(id, on) {   // what letting a TEAM card go over the fight would do (cardBattlePreview; `on`: the one under it, CASH OUT's)
     const C = CARD_CHANCE[id]; if (!C || !C.team) return null; const one = C.teamOne ? (on && on !== true && _cbSquad().indexOf(on) >= 0 ? on : null) : undefined, why = _cbTeamWhy(id, one);
     if (!why && C.teamOne) return { text: C.name + " \u00b7 " + (typeof unitTypeLabel === "function" ? unitTypeLabel(one) : "IT") + " +" + C.teamEnergy + " ENERGY", ok: "now" };
-    return why ? { text: why, ok: "no" } : { text: C.name + " \u00b7 " + (C.teamIce ? "PUT A CARD OF YOUR HAND ON ICE" : C.teamShield && C.teamAll ? "EVERY HIT ON THEM NOTHING TILL YOUR NEXT ROUND" : C.teamShield ? "EVERY FOLLOWER SHIELDED" : C.teamEnergy ? "EVERY FOLLOWER +" + C.teamEnergy + " ENERGY" : C.teamFast ? "EVERY FOLLOWER WALKS " + C.teamFast + " HEX FARTHER" : C.teamBlast ? "NO SPREAD HIT ON THEM THIS ROUND" : C.teamOverdraft ? "+2 ENERGY NOW, OVER THE CAP \u00b7 DEBT " + Math.min(2, (_cb.debt || 0) + 2) : C.teamPace ? "LET GO ON ONE OF YOURS, THEN THE OTHER" : C.teamShoulder ? "BESIDE AN ALLY +25% \u00b7 SPREAD +25% TO YOURS" : "THEIR ATTACKS +" + Math.round(C.teamFallen * _cbFallenN() * 100) + "% THIS ROUND"), ok: "now" };
+    return why ? { text: why, ok: "no" } : { text: C.name + " \u00b7 " + (C.teamWinter ? "CARDS BACK FROM THE ICE COST LESS, ALL BATTLE" : C.teamIce ? "PUT A CARD OF YOUR HAND ON ICE" + (C.iceDraw ? ", DRAW " + C.iceDraw : "") : C.teamShield && C.teamAll ? "EVERY HIT ON THEM NOTHING TILL YOUR NEXT ROUND" : C.teamShield ? "EVERY FOLLOWER SHIELDED" : C.teamEnergy ? "EVERY FOLLOWER +" + C.teamEnergy + " ENERGY" : C.teamFast ? "EVERY FOLLOWER WALKS " + C.teamFast + " HEX FARTHER" : C.teamBlast ? "NO SPREAD HIT ON THEM THIS ROUND" : C.teamOverdraft ? "+2 ENERGY NOW, OVER THE CAP \u00b7 DEBT " + Math.min(2, (_cb.debt || 0) + 2) : C.teamPace ? "LET GO ON ONE OF YOURS, THEN THE OTHER" : C.teamShoulder ? "BESIDE AN ALLY +25% \u00b7 SPREAD +25% TO YOURS" : "THEIR ATTACKS +" + Math.round(C.teamFallen * _cbFallenN() * 100) + "% THIS ROUND"), ok: "now" };
 }
 // HOLD THE LINE on a blow (js/helpers.js applyDamage): a hit on one of yours that holds its shield, from anything not of your side, does nothing, and the shield is gone. True when it was stopped
 function cardBattleTeamShield(target, source, amount) {
@@ -4014,7 +4022,7 @@ function _cbEnMatching(f) { return f ? cardBattleEnergyOf(f).filter(el => el ===
 // THE BANK PAYS TOO (the owner, 2026-12-26: "Stored energy should be able to pay for cards too"): what pays a card's cost from outside the follower is the hand's energy and then the bank's
 // (_cbPool: the hand's first, by place); an energy paid from the bank and given back goes back to the bank.
 function _cbPool() { const E = _cb.en; return cardBattleStoreOn() ? E.hand.concat(_cbStoreOf(_cb)) : E.hand; }   // (read only: with no bank it is the hand's own list)
-function _cbPoolCut(i) { const E = _cb.en, h = E.hand.length; return i < h ? E.hand.splice(i, 1)[0] : _cbStoreOf(_cb).splice(i - h, 1)[0]; }   // (the pool's i-th taken out, of the hand or of the bank)
+function _cbPoolCut(i) { const E = _cb.en, h = E.hand.length; if (i < h) return E.hand.splice(i, 1)[0]; const el = _cbStoreOf(_cb).splice(i - h, 1)[0]; if (typeof cardIceSettle === "function") cardIceSettle(_cb);   /* (a card ON ICE whose ICE energy has left the bank thaws: js/cardburn.js) */ return el; }   // (the pool's i-th taken out, of the hand or of the bank)
 function cardBattleStoreOn() { return cardBattleOneHand() && (CARD_BATTLE.store === true || (CARD_BATTLE.store === "uniform" && typeof uniformOn === "function" && uniformOn())); }
 function _cbStoreOf(H) { const E = H && H.en; if (!E) return []; if (!Array.isArray(E.bank)) E.bank = []; return E.bank; }
 function _cbStoreCap(H) { return Math.max(1, (H === _cb ? _cbInstLevel() : ((H && H.inst && H.inst.level) || 1)) | 0); }   // (its holder's Instinct level)
@@ -4025,10 +4033,21 @@ function cardBattleStoreIn(el) {   // an energy card of your hand into the bank:
     if (B.length >= cap) { _cb.say = { text: "THE BANK IS FULL \u00b7 IT HOLDS " + cap + " (YOUR INSTINCT LEVEL)", until: _cbF() + 150 }; return false; }
     E.hand.splice(i, 1); B.push(el); _cbUndoNote("in", { el }); _cb.say = { text: lab + " ENERGY STORED \u00b7 BANK " + B.length + "/" + cap, until: _cbF() + 120 }; _cbLogAdd("YOU STORE " + lab + " ENERGY \u00b7 BANK " + B.length + "/" + cap, "you"); if (typeof circuitTutorialLessonStored === "function") circuitTutorialLessonStored(el);   /* (THE CIRCUIT'S TUTORIAL: battle 2's lesson of the bank) */ _cbRefresh(); return true;
 }
+// A FOLLOWER'S ENERGY INTO YOUR BANK (the owner, 2026-12-27: "you can take any energy from your followers and put it into your bank"; asked whether a card or a rule: "A rule for everyone"; how
+// much: "As much as the bank has room for"): any time on your turn, an energy on one of yours, any element, goes into your bank while the bank has room (your Instinct level); UNDO puts it back
+// where it was. The screen: a gem of a follower's card dragged onto the bank's strip (js/battleui.js _uniGemHold). A robot does it to back a card it puts on ice (js/circuitcards.js _ccIceBank).
+function cardBattleEnergyBank(f, at) {
+    if (!_cbStoreMine() || !f || !_cbAlive(f)) return false; const E = _cb.en, a = E.on.get(f); at = at | 0; if (!a || at < 0 || at >= a.length) return false;
+    const B = _cbStoreOf(_cb), cap = _cbStoreCap(_cb), el = a[at], lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), who = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT";
+    if (B.length >= cap) { _cb.say = { text: "THE BANK IS FULL \u00b7 IT HOLDS " + cap + " (YOUR INSTINCT LEVEL)", until: _cbF() + 150 }; _cbRefresh(); return false; }
+    const fr = _cbEnNwOf(f), nw = !!fr[at]; a.splice(at, 1); fr.splice(at, 1); if (!a.length) E.on.delete(f); _cbEnNwSet(f, fr); B.push(el); _cbUndoNote("bk", { f, el, at, nw });
+    if (typeof diceKitEnergy === "function") diceKitEnergy(f, a.length ? a[a.length - 1] : null);
+    _cb.say = { text: who + " \u00b7 " + lab + " ENERGY TO YOUR BANK \u00b7 BANK " + B.length + "/" + cap, until: _cbF() + 120 }; _cbLogAdd("YOU TAKE " + lab + " ENERGY OFF " + who + " \u00b7 INTO YOUR BANK " + B.length + "/" + cap, "you"); _cbRefresh(); return true;
+}
 function cardBattleStoreOut(el) {   // an energy of the bank back into your hand, when the hand has a free slot
     if (!_cbStoreMine()) return false; const E = _cb.en, B = _cbStoreOf(_cb), i = B.indexOf(el), lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(); if (i < 0) return false;
     if (_cbHandRoom(_cb) < 1) { _cb.say = { text: "YOUR HAND IS FULL \u00b7 NO ROOM TO TAKE IT BACK", until: _cbF() + 150 }; return false; }
-    B.splice(i, 1); E.hand.push(el); _cbUndoNote("out", { el }); _cb.say = { text: lab + " ENERGY BACK IN YOUR HAND", until: _cbF() + 120 }; _cbLogAdd("YOU TAKE " + lab + " ENERGY OUT OF YOUR BANK", "you"); _cbRefresh(); return true;
+    B.splice(i, 1); E.hand.push(el); _cbUndoNote("out", { el }); if (typeof cardIceSettle === "function") cardIceSettle(_cb); _cb.say = { text: lab + " ENERGY BACK IN YOUR HAND", until: _cbF() + 120 }; _cbLogAdd("YOU TAKE " + lab + " ENERGY OUT OF YOUR BANK", "you"); _cbRefresh(); return true;
 }
 function _cbStoreMake(H, need) {   // A ROBOT'S, before its draw: energy of its hand into its bank until the hand has room for `need` cards, or the bank is full; how many it stored
     if (!cardBattleStoreOn() || !H || !H.en) return 0; const B = _cbStoreOf(H), cap = _cbStoreCap(H); let n = 0; while (_cbHandRoom(H) < need && H.en.hand.length && B.length < cap) { B.push(H.en.hand.pop()); n++; } return n;
@@ -4039,7 +4058,7 @@ function _cbStoreBack(H) {   // A ROBOT'S, after its draw: its bank's energy bac
 function cardBattleAttach(el, f, from) {   // an energy card of the hand (or, from === "bank", of THE ENERGY BANK) placed on one of yours: no action point
     if (!cardBattleEnergyOn() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !f || !_cbConduitOk(f)) return false;
     const E = _cb.en, SB = cardBattleStoreOn() ? _cbStoreOf(_cb) : null; let src = E.hand, i = from === "bank" && SB ? -1 : E.hand.indexOf(el); if (i < 0 && SB) { src = SB; i = SB.indexOf(el); } if (i < 0) return false;   // (THE ENERGY BANK AS STORAGE: given from the hand or from the bank)
-    src.splice(i, 1); let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } const fr = _cbEnNwOf(f); a.push(el); fr.push(true); _cbEnNwSet(f, fr); E.placed = true; _cbUndoNote("en", { f, el, bank: src === SB }); if (typeof diceKitEnergy === "function") diceKitEnergy(f, el);   // (THIS ROUND'S ENERGY: RESET gives it back, and UNDO)
+    src.splice(i, 1); let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } const fr = _cbEnNwOf(f); a.push(el); fr.push(true); _cbEnNwSet(f, fr); E.placed = true; _cbUndoNote("en", { f, el, bank: src === SB }); if (src === SB && typeof cardIceSettle === "function") cardIceSettle(_cb); if (typeof diceKitEnergy === "function") diceKitEnergy(f, el);   // (THIS ROUND'S ENERGY: RESET gives it back, and UNDO)
     const kept = el === f.element, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
     _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · +" + lab + " ENERGY · " + (kept ? "KEPT" : "THIS ROUND ONLY"), until: _cbF() + 120 };
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "+" + lab, color: typeof energyColor === "function" ? energyColor(el) : "#fff", size: 12, life: 50, vy: -0.03 });
@@ -4670,7 +4689,7 @@ function _cbUndoEnAt(f, el) { const r = _cb.en && f ? _cbEnNw(f) : null, a = r ?
 function _cbUndoLive(u) {   // can this note still be taken back?
     const E = _cb.en, L = u.kind === "energy" ? E : _cb.tc; if (!E) return false;
     if (u.k === "en") return _cbAlive(u.f) && _cbUndoEnAt(u.f, u.el) >= 0; if (u.k === "in") return _cbStoreOf(_cb).indexOf(u.el) >= 0; if (u.k === "out") return E.hand.indexOf(u.el) >= 0 && _cbStoreOf(_cb).length < _cbStoreCap(_cb);
-    if (u.k === "mv") return _cbAlive(u.f) && (E.on.get(u.f) || [])[u.to] === u.el; if (u.k === "dull") return cardBattleDullOk() && !!L.dull && L.dull.indexOf(u.id) >= 0; if (u.k === "keep") return cardBattleDullOk() && L.hand.indexOf(u.id) >= 0; if (u.k === "iced" || u.k === "thaw") return cardIceUndoLive(u); if (u.k === "here" || u.k === "trade") return cardFluxUndoLive(u); return u.k === "final";
+    if (u.k === "bk") return _cbAlive(u.f) && _cbStoreOf(_cb).indexOf(u.el) >= 0; if (u.k === "mv") return _cbAlive(u.f) && (E.on.get(u.f) || [])[u.to] === u.el; if (u.k === "dull") return cardBattleDullOk() && !!L.dull && L.dull.indexOf(u.id) >= 0; if (u.k === "keep") return cardBattleDullOk() && L.hand.indexOf(u.id) >= 0; if (u.k === "iced" || u.k === "thaw") return cardIceUndoLive(u); if (u.k === "here" || u.k === "trade") return cardFluxUndoLive(u); return u.k === "final";
 }
 function cardBattleUndoLast() {   // what UNDO would take back now ({ k, at, f, ... }), or null
     const T = _cb.turn; if (!planOn() || _cb.phase !== "on" || _cb.playing || !T || T.who !== "you") return null; let b = null;
@@ -4699,6 +4718,7 @@ function cardBattleUndo() {   // the last thing taken back: true when something 
         else if (u.k === "en") { const i = _cbUndoEnAt(u.f, u.el), a = E.on.get(u.f), fr = _cbEnNwOf(u.f); a.splice(i, 1); fr.splice(i, 1); if (!a.length) E.on.delete(u.f); _cbEnNwSet(u.f, fr); said = _cbUndoSaid(u, _cbEnHome(u.el, u.bank));
             if (typeof diceKitEnergy === "function") diceKitEnergy(u.f, a.length ? a[a.length - 1] : null); E.placed = Array.from(E.nw.keys()).some(g => !!_cbEnNw(g)); }
         else if (u.k === "in") ok = cardBattleStoreOut(u.el); else if (u.k === "out") ok = cardBattleStoreIn(u.el); else if (u.k === "mv") ok = cardBattleEnergyMove(u.f, u.to, u.from);
+        else if (u.k === "bk") { const B = _cbStoreOf(_cb); B.splice(B.lastIndexOf(u.el), 1); let a = E.on.get(u.f); if (!a) { a = []; E.on.set(u.f, a); } const fr = _cbEnNwOf(u.f), i = Math.min(u.at, a.length); a.splice(i, 0, u.el); fr.splice(i, 0, u.nw); _cbEnNwSet(u.f, fr); if (typeof diceKitEnergy === "function") diceKitEnergy(u.f, a[a.length - 1]); }   // (a follower's energy out of the bank, back where it was)
         else if (u.k === "dull") ok = cardBattleUndull(u.kind, u.id); else if (u.k === "keep") ok = cardBattleDull(u.kind, u.id); else if (u.k === "iced" || u.k === "thaw") ok = cardIceUndo(u); else if (u.k === "here" || u.k === "trade") ok = cardFluxUndo(u); else ok = false;
     } finally { _cb.undoing = false; }
     if (ok && (u.k === "order" || u.k === "card")) { _cb.popPick = u.f; if (typeof cubeOpenSet === "function") cubeOpenSet(false); }   // (the one whose order or card it was is shown, to be ordered anew, as after RESET)
@@ -4801,7 +4821,7 @@ function _cbModsMerge(L, target, source, hit) {   // the MODIFY cards on one att
     const o = { attack: true, typed: true, mult: 1, push: 0, breaks: false, pierce: false, w: undefined, names: [], list: [] };
     for (const m of L) { let on = true; if (m.cond === "status") on = _cbHasStatus(target); else if (m.cond && _CB_COND[m.cond]) on = !!_CB_COND[m.cond](source, target, hit);   // (FESTER; CHARGE, FLASHPOINT, FINISH, SHATTER: only on such an enemy)
         o.names.push(m.name); o.list.push(on ? m : Object.assign({}, m, { mult: 1, off: true }));
-        if (m.mult > 0 && on) o.mult *= m.mult; if (m.luck && on && typeof cardLuckMult === "function") o.mult *= cardLuckMult(m, source); if (m.bulk && on && typeof cardBulkMult === "function") o.mult *= cardBulkMult(m, source);   /* (LUCKY SWING, BULK BUY: js/cardbudget.js) */ if (m.pyre && on) o.mult *= cardPyreMult(m, source); if (m.expire && on) o.mult *= cardExpireMult(m, source); if (m.full && on) o.mult *= cardFullMult(m, source); if (m.chain && on) o.mult *= cardChainMult(m, source); if (m.iced && on) o.mult *= cardIcedMult(m, source); if (m.egg && on) o.mult *= cardEggMult(m, source); if (m.cond === "status" && on && m.mult > 1) o.cond = "status"; if (m.w !== undefined) o.w = m.w; if (m.breaks) o.breaks = true; if (m.pierce) o.pierce = true; if (m.push) o.push += m.push; }
+        if (m.mult > 0 && on) o.mult *= m.mult; if (m.luck && on && typeof cardLuckMult === "function") o.mult *= cardLuckMult(m, source); if (m.bulk && on && typeof cardBulkMult === "function") o.mult *= cardBulkMult(m, source);   /* (LUCKY SWING, BULK BUY: js/cardbudget.js) */ if (m.pyre && on) o.mult *= cardPyreMult(m, source); if (m.expire && on) o.mult *= cardExpireMult(m, source); if (m.full && on) o.mult *= cardFullMult(m, source); if (m.chain && on) o.mult *= cardChainMult(m, source); if (m.iced && on) o.mult *= cardIcedMult(m, source); if (m.snow && on && typeof cardSnowMult === "function") o.mult *= cardSnowMult(m, source);   /* (SNOWBALL) */ if (m.egg && on) o.mult *= cardEggMult(m, source); if (m.cond === "status" && on && m.mult > 1) o.cond = "status"; if (m.w !== undefined) o.w = m.w; if (m.breaks) o.breaks = true; if (m.pierce) o.pierce = true; if (m.push) o.push += m.push; }
     return o;
 }
 function cardBattleModify(f, id, on) { return _cbTcPlace(f, id, null, on); }   // (CARD TYPES: a MODIFY card dropped on one of f's attack cards)
@@ -4878,6 +4898,7 @@ function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed o
     if (C.fieldRig && !_cbSquad().some(g => g && g !== f && _cbAlive(g) && _cbHexDist(f, g) <= 1)) return say("NO ALLY BESIDE IT");
     if (C.reap && pick && !_cbHarmN(pick)) return say("NOTHING TO REAP");
     if (C.dump && C.self && cardDumpWhy(f)) return say(cardDumpWhy(f));   // (BAD BATCH)
+    if (C.iceNeed && !cardIce(_cb)) return say("NOTHING ON ICE");   // (PERMAFROST: with a card ON ICE)
     if (C.ice && C.attack && cardIceWhy(id)) return say(cardIceWhy(id));   // (COLD CASE)
     if (C.trade && C.attack && cardTradeWhy(_cb, id)) return say(cardTradeWhy(_cb, id));   // (LOST AND FOUND)
     if (C.iced && !cardIceWaited(_cb)) return say(cardIce(_cb) ? "YOUR CARD WENT ON ICE THIS ROUND" : "NOTHING ON ICE");   // (DEEP FREEZE)

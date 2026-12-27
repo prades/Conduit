@@ -127,6 +127,11 @@ const CARD_INFO_TACTIC = {
     pierce:        ["A blocked attack loses every card on it. With PIERCE they all still work.", "The enemy is BLOCKING", "It resists the attack anyway"],
     stalk:         ["The bonus waits for its next basic hit on that enemy, this round or the next.", "It is 2 hexes short of its target", "It can hit something now: this is its turn"],
     cold_case:     ["Taking COLD CASE back brings that card back too. Only one card can be on ice.", "A card you cannot use yet fills your hand", "A card is on ice already"],
+    // FOUR MORE THAT USE THE FREEZE (2026-12-27): the words the agent's, PROVISIONAL
+    permafrost:    ["Only with a card of yours on ice. It goes on its BLOCK, which is its turn; the block's later hits are halved as usual.", "A big hit is coming and a card is on ice", "Nothing is on ice"],
+    snowball:      ["It counts every card you have put on ice this battle, taken back or not. It costs nothing.", "You have frozen two cards or more", "You have frozen none yet: it adds nothing"],
+    flash_freeze:  ["Played directly: no follower loses its turn. The card drawn cannot be taken back. A card on ice needs its own ICE energy in your bank.", "A card you want next round is in your hand", "Your ice is full, or no ICE energy is in your bank"],
+    long_winter:   ["Played directly, once a battle. Leave a card on ice three rounds and it comes back 3 cheaper.", "You mean to keep a dear card on ice for a while", "You take your cards back the round after"],
     cold_storage:  ["You play it yourself: no follower loses its turn. Your hand is new every round; a card on ice stays. Only one card can be on ice.", "A card you want next round is in your hand", "A card is on ice already"],   // (the agent's, PROVISIONAL)
     deep_freeze:   () => [_ciIced() + "It reads the ice as it lands: leave the card there until then.", "Your card has waited two rounds or more", "It went on ice this round: no bonus"],
     shatter_tc:    () => ["Slow it first: PIERCE does it for certain, an ice follower's hit " + _ciOdds() + " of the time.", "An ally slowed it earlier", "It is not SLOWED: nothing happens"],

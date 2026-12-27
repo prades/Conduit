@@ -311,7 +311,7 @@ function minimizeControlsMenu() {
 }
 ;
 /* js/imgmap.js */
-const IMG_GOODS = { "all_nighter": "c6bf0e39", "amorphous_body": "47315506", "amped": "7452f3a5", "arc_capacitor": "a2557cc9", "ash_ledger": "01510ca2", "attune": "17c86dad", "attuned_core": "a32a6e8f", "backlash": "9d7f7b03", "bad_batch": "4777ac62", "bait": "4caf9d4d", "barnacle_bracer": "5f081c10", "bastion": "ff1e7b05", "bedrock_matrix": "f7fc4bfb", "berserk": "aa70918c", "blast_shield": "544c5056", "bloom_burst": "5f7fb524", "brace": "8fb8087d", "braced": "716f98ab", "breakthrough": "04d549bd", "bulk_buy": "6893b1a4", "bulwark": "c97c9e15", "capacitor": "c112d77e", "capacitor_bank": "c8616665", "cash_out": "f0886708", "catchwire": "309166aa", "chain_reaction": "0e21e7e1", "charge": "3bacb30d", "charged_wiring": "f079d09c", "chitin_scale": "83ba2550", "cinderbrand": "6ae0fd63", "cleanse": "4ef4f0c2", "cold_case": "85c15ffd", "cold_storage": "3fc83e0b", "conduit_tc": "69599e92", "contagion": "d2e3b7cc", "corrode": "b54b62f6", "corrosive_reservoir": "cbc9a03c", "counter": "06b20280", "cover": "2ecb2322", "crashing_wave": "5c5b58a8", "crushing_tide": "3b50449d", "crystal_spike_trio": "eb4a21c7", "current_rider": "03d2240b", "dead_reckoning": "67a7ef52", "deep_freeze": "291206e6", "deja_vu": "f39e8666", "dewburst": "169103b5", "discharge": "af96bd80", "double_cell": "a32cc1c7", "double_time": "39b2fa5b", "dynamo": "7afd246d", "early_bloom": "47453d96", "elem_block": "bc132ab9", "elem_surge": "d0f7701f", "ember_plating": "60a5fe65", "encore": "981dff44", "expiration_date": "b083c441", "faultline_talon": "39647388", "feed_the_fire": "9d9b8143", "fester": "ae392aea", "field_multitool": "37e22bb9", "field_rig": "48a9c260", "finish": "fa13c33d", "finisher": "94486bf5", "flanker": "81e8d25f", "flashpoint": "1c9bca36", "flux_cell": "30a1da1b", "focus": "d8f1cb2a", "focusing_prism": "25e2e52b", "follow_up": "cf5df7b1", "for_the_fallen": "f4643b73", "frame-double8": "46bf25bd", "frame-elsewhere": "f80cf052", "frame-grudge": "665fbf30", "frame-honeybane": "f4c96af2", "frame-kelvin": "5b27d78e", "frame-morewatt": "5aa9da98", "frame-motherwall": "65e7c1ee", "frame-offbrand": "8fc4c2c4", "frontliner": "b335f409", "frost_lining": "97fa5883", "full_tank": "1f85405b", "furnace_heart": "458dc3af", "gambler": "bc70c524", "gel_membrane": "3c49fb8f", "glass_cannon": "f82e2952", "guard_break": "c592a44a", "gyro_stabilizer": "602797d5", "hair_trigger": "87d22e3a", "handoff": "042a57f3", "heavy_blow": "b97aea9a", "high_water": "e8f904dd", "hit_and_run": "a35cf983", "hold_the_line": "ce839f25", "honed_edge": "33c14f71", "house_rules": "53608333", "huddle": "c1b6bdbc", "hunker": "b1845242", "hunter_optics": "eb4cfc6b", "impact_studs": "9450d668", "inferno_lash": "32d31852", "intercept": "5339dfc6", "jab": "976d899d", "kindle": "c7cb3c36", "last_stand": "3b8651fa", "late_bloom": "27e56fee", "ley_line": "7b507f90", "linger": "848918cb", "live_feed": "4f6774ef", "lost_and_found": "b100b8f9", "lucky_draw": "ed30c6dd", "lucky_swing": "5b34b74b", "mantle_gel": "81153f20", "mark": "baab6ce4", "mend": "a62091bd", "mireblight": "86e43289", "miswire": "bbfa213c", "nacre_pearl": "79d617b1", "nectar_heart": "e5a400f1", "nematocyst": "c7daed76", "nest_egg": "83bc69d1", "nothing_left_to_lose": "2c9ee9f4", "noxious_cloud": "ea58f730", "on_a_roll": "f5b052ab", "open_stance": "1b94f899", "overcharge": "74842ca1", "overclock": "6e0c3750", "overclock_chip": "ff473eda", "overdraft": "b44a5e80", "pace_trade": "cf81ebfa", "perfect_block": "0ba8269f", "permafrost_shell": "92909614", "phase_swap_tc": "097c2b9d", "pierce": "f6b04842", "pincer_clamp": "25243108", "planted_feet": "935a0c6a", "poke": "006ccb80", "power_share": "7cafcc8b", "pressure_spur": "4a276d1a", "prototype_x": "65b48837", "pushback": "528c849c", "quake": "7b223471", "quick_step": "93a3a1f4", "rain_check": "3ea2b152", "rally": "965bf891", "raw_power": "34a3e181", "raw_shard": "fd830ae1", "reap_the_rot": "42798196", "refresh": "ca9c9869", "regrowth_sac": "a22d7a6c", "repulsor_pulse": "57bbf7c5", "res_crosscurrent": "de896795", "res_ember_forge": "887ab73f", "res_frosted_ground": "0a3a6d1f", "res_greenhouse": "b307fa98", "res_miasma": "4ac1bf74", "res_open_circuit": "3061e271", "res_riptide_current": "1a7952a2", "res_static_field": "b4bfbb2f", "res_thin_air": "55af9c0a", "res_warp_field": "84afca3c", "restore": "b219dcc3", "rime_snare": "6809a0c2", "riposte": "fa663463", "riptide": "ca234b96", "rupture_fang": "ee39fae5", "sap_vein": "6439fd14", "sapper": "79ec1342", "seared_charge": "0c1f9fa4", "second_wind": "8d0a6ab7", "seep": "6e34e46b", "servo_oil": "2a268185", "shatter": "4f48d73f", "shatter_tc": "7c9816d5", "shield_bash": "da95d33c", "shield_wall": "27e045f2", "short_fuse": "06fb40f8", "shoulder_to_shoulder": "63ac8832", "shove": "1e11cc85", "showstopper": "b7070658", "sightline": "27a8b9d5", "siphon_field": "fcb96961", "siphon_slime": "2116e799", "sleight": "c3a6dd83", "smoke_step": "be3e07c1", "snack": "fea9cda0", "spare_change": "f82d36f5", "spare_parts_kit": "037cae50", "speed_trial": "9b44ee87", "spiked_plating": "5e36a090", "splash": "1caad143", "split_bolt": "c8394ab5", "spring_tide": "e0e13ea2", "stacked_deck": "2cb83a54", "stalk": "c0108505", "stand_firm": "6d532f2d", "static_field": "6ccdcf00", "static_lock": "46178bab", "steady": "3da4b9ca", "stinger_tendril": "aa4d9394", "storm_heart": "52a16b98", "sure_thing": "59429472", "swap": "b956d478", "tag_team": "05d517de", "temper": "0795fb50", "thorns": "bb2ed30a", "tidal_surge": "661c4b4b", "tide_shell": "65f9e074", "undertow": "98780930", "venom_gland": "028c33fe", "virulence": "6b9b7ea8", "void_pull": "2cea0f04", "voltage_field": "e1998d57", "vortex_core": "aa86e7f3", "ward_blossom": "e769f3c5", "ward_core": "78f8d5be", "ward_electric": "08653e05", "ward_fire": "f01d1377", "ward_flux": "a50a04d2", "ward_ground": "3d045ed6", "ward_ice": "fb24b8a6", "ward_rock": "8c15eb5d", "ward_toxic": "48ddf0c1", "ward_water": "85875cfc", "wash_away": "5fff8a4a", "wraithfire": "2e355b4f" };
+const IMG_GOODS = { "all_nighter": "c6bf0e39", "amorphous_body": "47315506", "amped": "7452f3a5", "arc_capacitor": "a2557cc9", "ash_ledger": "01510ca2", "attune": "17c86dad", "attuned_core": "a32a6e8f", "backlash": "9d7f7b03", "bad_batch": "4777ac62", "bait": "4caf9d4d", "barnacle_bracer": "5f081c10", "bastion": "ff1e7b05", "bedrock_matrix": "f7fc4bfb", "berserk": "aa70918c", "blast_shield": "544c5056", "bloom_burst": "5f7fb524", "brace": "8fb8087d", "braced": "716f98ab", "breakthrough": "04d549bd", "bulk_buy": "6893b1a4", "bulwark": "c97c9e15", "capacitor": "c112d77e", "capacitor_bank": "c8616665", "cash_out": "f0886708", "catchwire": "309166aa", "chain_reaction": "0e21e7e1", "charge": "3bacb30d", "charged_wiring": "f079d09c", "chitin_scale": "83ba2550", "cinderbrand": "6ae0fd63", "cleanse": "4ef4f0c2", "cold_case": "85c15ffd", "cold_storage": "3fc83e0b", "conduit_tc": "69599e92", "contagion": "d2e3b7cc", "corrode": "b54b62f6", "corrosive_reservoir": "cbc9a03c", "counter": "06b20280", "cover": "2ecb2322", "crashing_wave": "5c5b58a8", "crushing_tide": "3b50449d", "crystal_spike_trio": "eb4a21c7", "current_rider": "03d2240b", "dead_reckoning": "67a7ef52", "deep_freeze": "291206e6", "deja_vu": "f39e8666", "dewburst": "169103b5", "discharge": "af96bd80", "double_cell": "a32cc1c7", "double_time": "39b2fa5b", "dynamo": "7afd246d", "early_bloom": "47453d96", "elem_block": "bc132ab9", "elem_surge": "d0f7701f", "ember_plating": "60a5fe65", "encore": "981dff44", "expiration_date": "b083c441", "faultline_talon": "39647388", "feed_the_fire": "9d9b8143", "fester": "ae392aea", "field_multitool": "37e22bb9", "field_rig": "48a9c260", "finish": "fa13c33d", "finisher": "94486bf5", "flanker": "81e8d25f", "flash_freeze": "ba88160d", "flashpoint": "1c9bca36", "flux_cell": "30a1da1b", "focus": "d8f1cb2a", "focusing_prism": "25e2e52b", "follow_up": "cf5df7b1", "for_the_fallen": "f4643b73", "frame-double8": "46bf25bd", "frame-elsewhere": "f80cf052", "frame-grudge": "665fbf30", "frame-honeybane": "f4c96af2", "frame-kelvin": "5b27d78e", "frame-morewatt": "5aa9da98", "frame-motherwall": "65e7c1ee", "frame-offbrand": "8fc4c2c4", "frontliner": "b335f409", "frost_lining": "97fa5883", "full_tank": "1f85405b", "furnace_heart": "458dc3af", "gambler": "bc70c524", "gel_membrane": "3c49fb8f", "glass_cannon": "f82e2952", "guard_break": "c592a44a", "gyro_stabilizer": "602797d5", "hair_trigger": "87d22e3a", "handoff": "042a57f3", "heavy_blow": "b97aea9a", "high_water": "e8f904dd", "hit_and_run": "a35cf983", "hold_the_line": "ce839f25", "honed_edge": "33c14f71", "house_rules": "53608333", "huddle": "c1b6bdbc", "hunker": "b1845242", "hunter_optics": "eb4cfc6b", "impact_studs": "9450d668", "inferno_lash": "32d31852", "intercept": "5339dfc6", "jab": "976d899d", "kindle": "c7cb3c36", "last_stand": "3b8651fa", "late_bloom": "27e56fee", "ley_line": "7b507f90", "linger": "848918cb", "live_feed": "4f6774ef", "long_winter": "c163dc2b", "lost_and_found": "b100b8f9", "lucky_draw": "ed30c6dd", "lucky_swing": "5b34b74b", "mantle_gel": "81153f20", "mark": "baab6ce4", "mend": "a62091bd", "mireblight": "86e43289", "miswire": "bbfa213c", "nacre_pearl": "79d617b1", "nectar_heart": "e5a400f1", "nematocyst": "c7daed76", "nest_egg": "83bc69d1", "nothing_left_to_lose": "2c9ee9f4", "noxious_cloud": "ea58f730", "on_a_roll": "f5b052ab", "open_stance": "1b94f899", "overcharge": "74842ca1", "overclock": "6e0c3750", "overclock_chip": "ff473eda", "overdraft": "b44a5e80", "pace_trade": "cf81ebfa", "perfect_block": "0ba8269f", "permafrost": "28aa2aed", "permafrost_shell": "92909614", "phase_swap_tc": "097c2b9d", "pierce": "f6b04842", "pincer_clamp": "25243108", "planted_feet": "935a0c6a", "poke": "006ccb80", "power_share": "7cafcc8b", "pressure_spur": "4a276d1a", "prototype_x": "65b48837", "pushback": "528c849c", "quake": "7b223471", "quick_step": "93a3a1f4", "rain_check": "3ea2b152", "rally": "965bf891", "raw_power": "34a3e181", "raw_shard": "fd830ae1", "reap_the_rot": "42798196", "refresh": "ca9c9869", "regrowth_sac": "a22d7a6c", "repulsor_pulse": "57bbf7c5", "res_crosscurrent": "de896795", "res_ember_forge": "887ab73f", "res_frosted_ground": "0a3a6d1f", "res_greenhouse": "b307fa98", "res_miasma": "4ac1bf74", "res_open_circuit": "3061e271", "res_riptide_current": "1a7952a2", "res_static_field": "b4bfbb2f", "res_thin_air": "55af9c0a", "res_warp_field": "84afca3c", "restore": "b219dcc3", "rime_snare": "6809a0c2", "riposte": "fa663463", "riptide": "ca234b96", "rupture_fang": "ee39fae5", "sap_vein": "6439fd14", "sapper": "79ec1342", "seared_charge": "0c1f9fa4", "second_wind": "8d0a6ab7", "seep": "6e34e46b", "servo_oil": "2a268185", "shatter": "4f48d73f", "shatter_tc": "7c9816d5", "shield_bash": "da95d33c", "shield_wall": "27e045f2", "short_fuse": "06fb40f8", "shoulder_to_shoulder": "63ac8832", "shove": "1e11cc85", "showstopper": "b7070658", "sightline": "27a8b9d5", "siphon_field": "fcb96961", "siphon_slime": "2116e799", "sleight": "c3a6dd83", "smoke_step": "be3e07c1", "snack": "fea9cda0", "snowball": "523032ef", "spare_change": "f82d36f5", "spare_parts_kit": "037cae50", "speed_trial": "9b44ee87", "spiked_plating": "5e36a090", "splash": "1caad143", "split_bolt": "c8394ab5", "spring_tide": "e0e13ea2", "stacked_deck": "2cb83a54", "stalk": "c0108505", "stand_firm": "6d532f2d", "static_field": "6ccdcf00", "static_lock": "46178bab", "steady": "3da4b9ca", "stinger_tendril": "aa4d9394", "storm_heart": "52a16b98", "sure_thing": "59429472", "swap": "b956d478", "tag_team": "05d517de", "temper": "0795fb50", "thorns": "bb2ed30a", "tidal_surge": "661c4b4b", "tide_shell": "65f9e074", "undertow": "98780930", "venom_gland": "028c33fe", "virulence": "6b9b7ea8", "void_pull": "2cea0f04", "voltage_field": "e1998d57", "vortex_core": "aa86e7f3", "ward_blossom": "e769f3c5", "ward_core": "78f8d5be", "ward_electric": "08653e05", "ward_fire": "f01d1377", "ward_flux": "a50a04d2", "ward_ground": "3d045ed6", "ward_ice": "fb24b8a6", "ward_rock": "8c15eb5d", "ward_toxic": "48ddf0c1", "ward_water": "85875cfc", "wash_away": "5fff8a4a", "wraithfire": "2e355b4f" };
 const IMG_FORMCARDS = { "adobe-block": "65b1c685", "adobe-move": "a52eb984", "amberlash-block": "3e0736d4", "amberlash-move": "c5dcc49e", "blightspider-block": "dffdaf60", "blightspider-move": "ffff5fda", "capstone-block": "30f16b9b", "capstone-move": "05da015d", "coralcrab-block": "8b6c2a3f", "coralcrab-move": "0b73d655", "divepod-block": "dfb89e20", "divepod-move": "42ff8a10", "dustfeeler-block": "04a17309", "dustfeeler-move": "c788cd9e", "dustjaw-block": "4be8bc02", "dustjaw-move": "c86f3334", "electroskink-block": "37485fd0", "electroskink-move": "4b3bc0b1", "embercowl-block": "43254efa", "embercowl-move": "c1472dd0", "frame-drone-fire": "b9f58ad4", "frame-drone-flux": "6f962691", "frame-drone-ice": "f7d1d395", "frame-drone-water": "987ce359", "frame-elemental-blossom-plain": "c915c23f", "frame-elemental-blossom": "864021d4", "frame-elemental-electric-plain": "024d2655", "frame-elemental-electric": "cd85bb6a", "frame-elemental-fire-plain": "bcebb807", "frame-elemental-fire": "376af47f", "frame-elemental-ice-plain": "9cbad673", "frame-elemental-ice": "0fdd4ebf", "frame-elemental-rock-plain": "6de8ba3b", "frame-elemental-rock": "9f7ab65c", "frame-golem-blossom": "740273f3", "frame-golem-fire": "0e91eb92", "frame-golem-ground": "e9e4f81e", "frame-golem-ice": "3e82f77b", "frame-golem-rock": "5340a19f", "frame-golem-toxic": "83d39aa4", "frame-golem-water": "66290401", "frame-jelly-core": "6a1d3a94", "frame-jelly-electric": "6c170d5f", "frame-jelly-flux": "60a4b69f", "frame-mollusk-blossom": "1acfe103", "frame-mollusk-core": "827de873", "frame-mollusk-flux": "201c47a8", "frame-mollusk-ground": "fd7545d7", "frame-mollusk-rock": "de7ebb29", "frame-spineleg-electric": "02db943a", "frame-spineleg-ground": "8ae2fc92", "frame-spineleg-toxic": "48757891", "frame-spineleg-water": "dae57c1a", "fx-blossom": "b171d195", "fx-core": "999e77b3", "fx-electric": "88fd4dab", "fx-fire": "a98081c1", "fx-flux": "7f791089", "fx-ground": "6b19bacc", "fx-grudge-fire": "12b383da", "fx-grudge-ice": "6917efb3", "fx-ice": "f0f48ae3", "fx-kelvin-ice": "db1894a5", "fx-kelvin-plain": "eb7b0a6b", "fx-rock": "31f2085a", "fx-toxic": "af1b9b74", "fx-water": "f9d79146", "gooproxy-block": "57d50f45", "gooproxy-move": "34c7593c", "grindstone-block": "3715ea17", "grindstone-move": "f60fccb7", "hammerslug-block": "3661c658", "hammerslug-move": "a5d43d94", "hornshell-block": "493393ca", "hornshell-move": "0c2fe268", "hovershell-block": "a615ffcb", "hovershell-move": "e3666ace", "hydrastone-block": "40327c9d", "hydrastone-move": "136a48ae", "igloo-block": "91cc7a4b", "igloo-move": "253f1059", "jellyram-block": "38334aaa", "jellyram-move": "dfb74ba0", "maw-block": "de33f064", "maw-move": "91cc3edb", "mimic-block": "7e8af84d", "mimic-move": "195f2a6d", "quillstone-block": "1cfa6eac", "quillstone-move": "4f801130", "rimestar-block": "e664ad65", "rimestar-move": "32b74000", "rotshard-block": "19f79c60", "rotshard-move": "004ab669", "seeper-block": "e96840f5", "seeper-move": "8264cedd", "shrub-block": "99067ba1", "shrub-move": "8a4b8f22", "sundew-block": "f7ace02f", "sundew-move": "63cf2e4d", "thermite-block": "73e1c689", "thermite-move": "b281be72", "thunderhead-block": "08aa8bf8", "thunderhead-move": "f5c955ed", "tidestrider-block": "ee7df890", "tidestrider-move": "40a95b11", "voidstar-block": "3a9bf23c", "voidstar-move": "4e705146" };
 const IMG_PACKS = { "back": "bf319f1e", "double8": "32dfcd1f", "pack1": "e2dc6c30", "series2": "f22f8636" };
 const IMG_MAP = {
@@ -13071,7 +13071,7 @@ const CARD_ICON_BORROW = { current_rider: "quick_step", crashing_wave: "repulsor
     crushing_tide: "type:crushing", seep: "venom_gland", fester: "mireblight", linger: "speed_trial", expiration_date: "speed_trial", bad_batch: "corrosive_reservoir", contagion: "siphon_slime", corrode: "corrosive_reservoir", virulence: "amorphous_body", noxious_cloud: "siphon_field",
     splash: "dewburst", undertow: "vortex_core", wash_away: "second_wind", spring_tide: "encore", high_water: "dewburst", riptide: "repulsor_pulse", elem_block: "perfect_block", tidal_surge: "siphon_field", double_time: "encore",
     charge: "quick_step", breakthrough: "repulsor_pulse", inferno_lash: "cinderbrand", flashpoint: "furnace_heart", feed_the_fire: "cinderbrand", nothing_left_to_lose: "seared_charge", kindle: "power_surge", conduit_tc: "charged_wiring", attune: "attuned_core", static_field: "voltage_field",
-    capacitor: "capacitor_bank", live_feed: "arc_capacitor", chain_reaction: "elem_surge", discharge: "storm_heart", mark: "hunter_optics", finish: "finisher", pierce: "pressure_spur", stalk: "flanker", shatter_tc: "shatter", cold_storage: "amorphous_body", cold_case: "permafrost_shell", deep_freeze: "rime_snare", swap: "tag_team", smoke_step: "hit_and_run",
+    capacitor: "capacitor_bank", live_feed: "arc_capacitor", chain_reaction: "elem_surge", discharge: "storm_heart", mark: "hunter_optics", finish: "finisher", pierce: "pressure_spur", stalk: "flanker", shatter_tc: "shatter", permafrost: "permafrost_shell", snowball: "heavy_blow", flash_freeze: "quick_step", long_winter: "stacked_deck", cold_storage: "amorphous_body", cold_case: "permafrost_shell", deep_freeze: "rime_snare", swap: "tag_team", smoke_step: "hit_and_run",
     bait: "nectar_heart", void_pull: "vortex_core", phase_swap_tc: "flux_cell", lost_and_found: "hit_and_run", deja_vu: "encore", shield_wall: "bulwark", intercept: "frontliner", quake: "type:earthquake", pushback: "repulsor_pulse", nest_egg: "core_reinforcement", brace: "bedrock_matrix", bastion: "core_reinforcement",
     mend: "sap_vein", cleanse: "gel_membrane", restore: "second_wind", stand_firm: "last_stand", bloom_burst: "regrowth_sac",
     hold_the_line: "perfect_block", power_share: "double_cell",
@@ -13276,7 +13276,7 @@ const CARD_MAKERS = {
         gear: "charged_wiring arc_capacitor static_lock spare_parts_kit capacitor_bank field_multitool double_cell dynamo ley_line encore showstopper full_tank storm_heart voltage_field overclock_chip speed_trial",
         W: [200, 309, 294, 572, 490, 917, 588, 835, 881, 924, 884, 856, 777, 876, 856, 943, 894, 943, 893, 867, 860, 919, 918, 661, 884, 916, 804, 1093, 919, 971, 889, 971, 883, 924, 939, 920, 903, 1096, 880, 943, 865] },
     kelvin: { name: "KELVIN+CROSS", does: "AIMS", say: "One shot. Billed accordingly.", size: 17.5, room: 194, ls: 0.1, k: "#8fdcff", col: "#dfeaf2",
-        deck: "mark focus finish pierce stalk shatter_tc cold_case cold_storage deep_freeze dead_reckoning sightline honed_edge pace_trade ash_ledger",
+        deck: "mark focus finish pierce stalk shatter_tc cold_case cold_storage permafrost snowball flash_freeze long_winter deep_freeze dead_reckoning sightline honed_edge pace_trade ash_ledger",
         gear: "rime_snare pincer_clamp raw_shard focusing_prism gyro_stabilizer hunter_optics split_bolt flanker follow_up finisher",
         W: [284, 277, 219, 684, 500, 951, 951, 951, 951, 1000, 951, 951, 969, 951, 969, 1062, 1031, 1047, 1078, 875, 844, 1063, 1066, 281, 837, 984, 812, 1371, 1133, 1047, 972, 1047, 1019, 1046, 936, 1035, 1000, 1625, 1062, 1062, 999] },
     honeybane: { name: "Honeybane", does: "POISONS AND HEALS", say: "The cure is sold separately.", size: 23, room: 190, ls: -0.01, light: true, lower: true, k: "#3f8f0a", col: "#d98a0c",
@@ -37898,6 +37898,10 @@ const CARD_CHANCE = {
     stalk: { name: "STALK", tc: 5, el: "ice", role: null, cost: 1, target: true, stalk: 2, bonus: 1.25, tgt: "1 enemy", shape: "walk", face: "Move up to {{2 hexes}} closer. <<By next round:>> its basic hit on that enemy does {{+25%}}." },
     cold_case: { name: "COLD CASE", tc: 5, el: "ice", role: null, cost: 0, attack: true, mult: 1, ice: true, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> as you play it, put a card of your hand [[ON ICE]]. It comes back later for {{1}} less." },
     cold_storage: { name: "COLD STORAGE", tc: 5, el: "ice", team: true, role: null, cost: 0, direct: true, teamIce: true, tgt: "A card of your hand", shape: "all", face: "Freeze another card of your hand: put it [[ON ICE]]. It stays through the refresh and comes back for {{1}} less." },
+    permafrost: { name: "PERMAFROST", tc: 5, el: "ice", role: null, cost: 1, self: true, guard: true, perfect: true, iceNeed: true, tgt: "Its block", shape: "self", face: "<<With a card ON ICE, this block:>> the first hit does {{no}} damage." },
+    snowball: { name: "SNOWBALL", tc: 5, el: "ice", role: null, cost: 0, attack: true, mult: 1, snow: 0.15, snowMax: 0.6, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+15%}} damage for each card you have put [[ON ICE]] this battle, up to {{+60%}}." },
+    flash_freeze: { name: "FLASH FREEZE", tc: 5, el: "ice", team: true, role: null, cost: 0, direct: true, teamIce: true, iceDraw: 1, tgt: "A card of your hand", shape: "all", face: "Put a card of your hand [[ON ICE]], then draw {{1}} card in its place." },
+    long_winter: { name: "LONG WINTER", tc: 5, el: "ice", team: true, role: null, cost: 1, direct: true, teamWinter: 3, tgt: "Your cards on ice", shape: "all", face: "<<This battle:>> a card back from the ice costs {{1}} less for each round it waited, up to {{3}}." },
     deep_freeze: { name: "DEEP FREEZE", tc: 5, el: "ice", role: null, cost: 2, attack: true, mult: 1, iced: 0.25, icedMax: 0.75, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+25%}} damage for each round your card has been [[ON ICE]], up to {{+75%}}." },
     shatter_tc: { name: "SHATTER", tc: 5, el: "ice", role: null, cost: 3, own: true, attack: true, mult: 2, cond: "slowed", shatter: true, status: "shred", turns: 2, tgt: "One of its attacks", shape: "attack", face: "<<On a [[SLOWED]] enemy:>> {{double}} damage, [[SHREDDED]] for {{2 turns}}. <<But:>> the slow ends." },
     swap: { name: "SWAP", tc: 5, el: "flux", role: null, cost: 1, self: true, now: true, swap: 3, tgt: "Ally in 3 hexes", shape: "one", trade: true, burns: true, foot: "<b>BURNED</b> once used", face: "Trade places with its nearest ally within {{3 hexes}}. Then [[TRADE]] a card." },
@@ -38231,7 +38235,7 @@ function _cbTeamWho(C) {
     if (!C)
         return [];
     const sq = _cbSquad().filter(_cbAlive);
-    if (C.teamIce)
+    if (C.direct)
         return [];
     if (C.teamSoft)
         return sq.filter(g => !(g._cbTeamSoft > 0));
@@ -38255,6 +38259,8 @@ function _cbTeamWhy(id, on) {
         if (w)
             return w;
     }
+    if (C.teamWinter && (_cb.tc.winter | 0) > 0)
+        return "LONG WINTER IS ON ALREADY";
     if (C.teamFallen && !_cbFallenN())
         return "NONE OF YOURS HAS FALLEN";
     if (C.teamBlast && _cb.blast === _cb.round)
@@ -38269,7 +38275,7 @@ function _cbTeamWhy(id, on) {
         if (!on || _cbTeamWho(C).indexOf(on) < 0)
             return on ? "IT HAS NO ELEMENT" : "LET IT GO ON ONE OF YOURS";
     }
-    if (!C.teamIce && !_cbTeamWho(C).length)
+    if (!C.direct && !_cbTeamWho(C).length)
         return C.teamSoft ? "EVERY FOLLOWER IS HUDDLED" : C.teamShield ? "EVERY FOLLOWER IS SHIELDED" : C.teamEnergy ? "NO FOLLOWER HAS AN ELEMENT" : "NO FOLLOWER STANDS";
     return "";
 }
@@ -38340,7 +38346,11 @@ function cardBattleTeam(id, on) {
     _cbUndoNote("final", { name: C.name });
     let what = "";
     if (C.teamIce) {
-        what = "FREEZE A CARD" + cardIceOffer(null, cardRound(_cb).slice(-1)[0]);
+        what = "FREEZE A CARD" + cardIceOffer(null, cardRound(_cb).slice(-1)[0], C.iceDraw);
+    }
+    else if (C.teamWinter) {
+        _cb.tc.winter = C.teamWinter;
+        what = "A CARD BACK FROM THE ICE: 1 LESS FOR EACH ROUND IT WAITED, UP TO " + C.teamWinter;
     }
     else if (C.teamSoft) {
         for (const g of who)
@@ -38403,7 +38413,7 @@ function cardBattleTeamTell(id, on) {
     const one = C.teamOne ? (on && on !== true && _cbSquad().indexOf(on) >= 0 ? on : null) : undefined, why = _cbTeamWhy(id, one);
     if (!why && C.teamOne)
         return { text: C.name + " \u00b7 " + (typeof unitTypeLabel === "function" ? unitTypeLabel(one) : "IT") + " +" + C.teamEnergy + " ENERGY", ok: "now" };
-    return why ? { text: why, ok: "no" } : { text: C.name + " \u00b7 " + (C.teamIce ? "PUT A CARD OF YOUR HAND ON ICE" : C.teamShield && C.teamAll ? "EVERY HIT ON THEM NOTHING TILL YOUR NEXT ROUND" : C.teamShield ? "EVERY FOLLOWER SHIELDED" : C.teamEnergy ? "EVERY FOLLOWER +" + C.teamEnergy + " ENERGY" : C.teamFast ? "EVERY FOLLOWER WALKS " + C.teamFast + " HEX FARTHER" : C.teamBlast ? "NO SPREAD HIT ON THEM THIS ROUND" : C.teamOverdraft ? "+2 ENERGY NOW, OVER THE CAP \u00b7 DEBT " + Math.min(2, (_cb.debt || 0) + 2) : C.teamPace ? "LET GO ON ONE OF YOURS, THEN THE OTHER" : C.teamShoulder ? "BESIDE AN ALLY +25% \u00b7 SPREAD +25% TO YOURS" : "THEIR ATTACKS +" + Math.round(C.teamFallen * _cbFallenN() * 100) + "% THIS ROUND"), ok: "now" };
+    return why ? { text: why, ok: "no" } : { text: C.name + " \u00b7 " + (C.teamWinter ? "CARDS BACK FROM THE ICE COST LESS, ALL BATTLE" : C.teamIce ? "PUT A CARD OF YOUR HAND ON ICE" + (C.iceDraw ? ", DRAW " + C.iceDraw : "") : C.teamShield && C.teamAll ? "EVERY HIT ON THEM NOTHING TILL YOUR NEXT ROUND" : C.teamShield ? "EVERY FOLLOWER SHIELDED" : C.teamEnergy ? "EVERY FOLLOWER +" + C.teamEnergy + " ENERGY" : C.teamFast ? "EVERY FOLLOWER WALKS " + C.teamFast + " HEX FARTHER" : C.teamBlast ? "NO SPREAD HIT ON THEM THIS ROUND" : C.teamOverdraft ? "+2 ENERGY NOW, OVER THE CAP \u00b7 DEBT " + Math.min(2, (_cb.debt || 0) + 2) : C.teamPace ? "LET GO ON ONE OF YOURS, THEN THE OTHER" : C.teamShoulder ? "BESIDE AN ALLY +25% \u00b7 SPREAD +25% TO YOURS" : "THEIR ATTACKS +" + Math.round(C.teamFallen * _cbFallenN() * 100) + "% THIS ROUND"), ok: "now" };
 }
 function cardBattleTeamShield(target, source, amount) {
     if (!target || !target._cbTeamShield || !(amount > 0) || !source || source === target || (_cbMine(source) && !(_cb.rob && _cb.foes.indexOf(target) >= 0)))
@@ -39583,7 +39593,9 @@ function cardBattleEnergyInfo() { const E = _cb.en || _cbEnFresh(), on = cardBat
 function _cbEnCount(f) { const g = typeof cubeGridCount === "function" && f && _cbAlive(f) ? cubeGridCount(f) : -1; return g >= 0 ? g : cardBattleEnergyOf(f).length; }
 function _cbEnMatching(f) { return f ? cardBattleEnergyOf(f).filter(el => el === f.element).length : 0; }
 function _cbPool() { const E = _cb.en; return cardBattleStoreOn() ? E.hand.concat(_cbStoreOf(_cb)) : E.hand; }
-function _cbPoolCut(i) { const E = _cb.en, h = E.hand.length; return i < h ? E.hand.splice(i, 1)[0] : _cbStoreOf(_cb).splice(i - h, 1)[0]; }
+function _cbPoolCut(i) { const E = _cb.en, h = E.hand.length; if (i < h)
+    return E.hand.splice(i, 1)[0]; const el = _cbStoreOf(_cb).splice(i - h, 1)[0]; if (typeof cardIceSettle === "function")
+    cardIceSettle(_cb); return el; }
 function cardBattleStoreOn() { return cardBattleOneHand() && (CARD_BATTLE.store === true || (CARD_BATTLE.store === "uniform" && typeof uniformOn === "function" && uniformOn())); }
 function _cbStoreOf(H) { const E = H && H.en; if (!E)
     return []; if (!Array.isArray(E.bank))
@@ -39611,6 +39623,34 @@ function cardBattleStoreIn(el) {
     _cbRefresh();
     return true;
 }
+function cardBattleEnergyBank(f, at) {
+    if (!_cbStoreMine() || !f || !_cbAlive(f))
+        return false;
+    const E = _cb.en, a = E.on.get(f);
+    at = at | 0;
+    if (!a || at < 0 || at >= a.length)
+        return false;
+    const B = _cbStoreOf(_cb), cap = _cbStoreCap(_cb), el = a[at], lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), who = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT";
+    if (B.length >= cap) {
+        _cb.say = { text: "THE BANK IS FULL \u00b7 IT HOLDS " + cap + " (YOUR INSTINCT LEVEL)", until: _cbF() + 150 };
+        _cbRefresh();
+        return false;
+    }
+    const fr = _cbEnNwOf(f), nw = !!fr[at];
+    a.splice(at, 1);
+    fr.splice(at, 1);
+    if (!a.length)
+        E.on.delete(f);
+    _cbEnNwSet(f, fr);
+    B.push(el);
+    _cbUndoNote("bk", { f, el, at, nw });
+    if (typeof diceKitEnergy === "function")
+        diceKitEnergy(f, a.length ? a[a.length - 1] : null);
+    _cb.say = { text: who + " \u00b7 " + lab + " ENERGY TO YOUR BANK \u00b7 BANK " + B.length + "/" + cap, until: _cbF() + 120 };
+    _cbLogAdd("YOU TAKE " + lab + " ENERGY OFF " + who + " \u00b7 INTO YOUR BANK " + B.length + "/" + cap, "you");
+    _cbRefresh();
+    return true;
+}
 function cardBattleStoreOut(el) {
     if (!_cbStoreMine())
         return false;
@@ -39624,6 +39664,8 @@ function cardBattleStoreOut(el) {
     B.splice(i, 1);
     E.hand.push(el);
     _cbUndoNote("out", { el });
+    if (typeof cardIceSettle === "function")
+        cardIceSettle(_cb);
     _cb.say = { text: lab + " ENERGY BACK IN YOUR HAND", until: _cbF() + 120 };
     _cbLogAdd("YOU TAKE " + lab + " ENERGY OUT OF YOUR BANK", "you");
     _cbRefresh();
@@ -39674,6 +39716,8 @@ function cardBattleAttach(el, f, from) {
     _cbEnNwSet(f, fr);
     E.placed = true;
     _cbUndoNote("en", { f, el, bank: src === SB });
+    if (src === SB && typeof cardIceSettle === "function")
+        cardIceSettle(_cb);
     if (typeof diceKitEnergy === "function")
         diceKitEnergy(f, el);
     const kept = el === f.element, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
@@ -41064,6 +41108,8 @@ function _cbUndoLive(u) {
         return _cbStoreOf(_cb).indexOf(u.el) >= 0;
     if (u.k === "out")
         return E.hand.indexOf(u.el) >= 0 && _cbStoreOf(_cb).length < _cbStoreCap(_cb);
+    if (u.k === "bk")
+        return _cbAlive(u.f) && _cbStoreOf(_cb).indexOf(u.el) >= 0;
     if (u.k === "mv")
         return _cbAlive(u.f) && (E.on.get(u.f) || [])[u.to] === u.el;
     if (u.k === "dull")
@@ -41157,6 +41203,21 @@ function cardBattleUndo() {
             ok = cardBattleStoreIn(u.el);
         else if (u.k === "mv")
             ok = cardBattleEnergyMove(u.f, u.to, u.from);
+        else if (u.k === "bk") {
+            const B = _cbStoreOf(_cb);
+            B.splice(B.lastIndexOf(u.el), 1);
+            let a = E.on.get(u.f);
+            if (!a) {
+                a = [];
+                E.on.set(u.f, a);
+            }
+            const fr = _cbEnNwOf(u.f), i = Math.min(u.at, a.length);
+            a.splice(i, 0, u.el);
+            fr.splice(i, 0, u.nw);
+            _cbEnNwSet(u.f, fr);
+            if (typeof diceKitEnergy === "function")
+                diceKitEnergy(u.f, a[a.length - 1]);
+        }
         else if (u.k === "dull")
             ok = cardBattleUndull(u.kind, u.id);
         else if (u.k === "keep")
@@ -41413,6 +41474,8 @@ function _cbModsMerge(L, target, source, hit) {
             o.mult *= cardChainMult(m, source);
         if (m.iced && on)
             o.mult *= cardIcedMult(m, source);
+        if (m.snow && on && typeof cardSnowMult === "function")
+            o.mult *= cardSnowMult(m, source);
         if (m.egg && on)
             o.mult *= cardEggMult(m, source);
         if (m.cond === "status" && on && m.mult > 1)
@@ -41571,6 +41634,8 @@ function _cbTcPlace(f, id, target, on) {
         return say("NOTHING TO REAP");
     if (C.dump && C.self && cardDumpWhy(f))
         return say(cardDumpWhy(f));
+    if (C.iceNeed && !cardIce(_cb))
+        return say("NOTHING ON ICE");
     if (C.ice && C.attack && cardIceWhy(id))
         return say(cardIceWhy(id));
     if (C.trade && C.attack && cardTradeWhy(_cb, id))
@@ -45672,39 +45737,92 @@ function cardDrawHit(source, L, target) {
 }
 function cardChainMult(C, source) { return C.chain > 0 ? 1 + Math.min(C.chainMax, C.chain * Math.max(0, cardRound(_cbHolderOf(_cbFrom(source))).length - 1)) : 1; }
 function cardIce(H) { return (H && H.tc && H.tc.ice) || null; }
-function cardIceWaited(H) { const c = cardIce(H); return c ? Math.max(0, (_cb.round | 0) - c.r) : 0; }
+function cardIceList(H) { const T = H && H.tc; return T ? (T.ice ? [T.ice] : []).concat(T.ice ? T.iceMore || [] : []) : []; }
+function cardIceN(H) { return cardIceList(H).length; }
+function _cwIceAdd(H, c) { const T = H.tc; if (!T.ice) {
+    T.ice = c;
+    T.iceMore = [];
+}
+else
+    (T.iceMore = T.iceMore || []).push(c); return c; }
+function _cwIceDel(H, c) { const T = H.tc; if (T.ice === c) {
+    T.ice = (T.iceMore && T.iceMore.shift()) || null;
+    return true;
+} const i = (T.iceMore || []).indexOf(c); if (i < 0)
+    return false; T.iceMore.splice(i, 1); return true; }
+function cardIceCap(H) { const L = H === _cb ? _cbSquad().filter(u => u && u.isFollower && _cbAlive(u)) : (_cb.foes || []).filter(a => a && !a.dead && a.health > 0); return Math.max(1, L.filter(u => u.element === "ice").length); }
+function cardIceBank(H) { return typeof cardBattleStoreOn === "function" && cardBattleStoreOn() && !!H && !!H.en ? _cbStoreOf(H).filter(el => el === "ice").length : Infinity; }
+function cardIceRoom(H) { return Math.max(0, Math.min(cardIceCap(H), cardIceBank(H)) - cardIceN(H)); }
+function cardIceWaitedOf(c) { return c ? Math.max(0, (_cb.round | 0) - c.r) : 0; }
+function cardIceWaited(H) { return cardIceWaitedOf(cardIce(H)); }
 function _cwHandOf(H, kind) { return kind === "energy" ? H.en.hand : H.tc.hand; }
 function cardThaw(H, id) { const T = H && H.tc; return !!(T && T.thaw && T.thaw[id] > 0 && T.hand.indexOf(id) >= 0); }
-function cardThawCut(H, id, n) { return n > 0 && cardThaw(H, id) ? n - 1 : n; }
-function _cwThawAdd(H, id, k) { const T = H.tc, W = T.thaw || (T.thaw = {}); W[id] = (W[id] | 0) + k; if (!(W[id] > 0))
-    delete W[id]; }
+function cardThawCut(H, id, n) { return n > 0 && cardThaw(H, id) ? Math.max(0, n - Math.max(1, (H.tc.thawBy && H.tc.thawBy[id]) | 0)) : n; }
+function _cwThawAdd(H, id, k, by) { const T = H.tc, W = T.thaw || (T.thaw = {}); W[id] = (W[id] | 0) + k; if (!(W[id] > 0)) {
+    delete W[id];
+    if (T.thawBy)
+        delete T.thawBy[id];
+}
+else if (by > 1)
+    (T.thawBy = T.thawBy || {})[id] = Math.max((T.thawBy[id] | 0), by | 0); }
 function cardThawTrim(H) { const T = H && H.tc; if (T && T.thaw)
     for (const id in T.thaw) {
         const n = T.hand.filter(x => x === id).length;
         if (n)
             T.thaw[id] = Math.min(T.thaw[id], n);
-        else
+        else {
             delete T.thaw[id];
+            if (T.thawBy)
+                delete T.thawBy[id];
+        }
     } }
 function cardIcePut(H, kind, id) {
     const L = _cwHandOf(H, kind), i = L.indexOf(id);
-    if (i < 0 || id === "shuffle" || cardIce(H))
+    if (i < 0 || id === "shuffle" || cardIceRoom(H) < 1)
         return null;
     L.splice(i, 1);
     const thaw = kind !== "energy" && !!H.tc.thaw && H.tc.thaw[id] > L.filter(x => x === id).length;
     if (thaw)
         _cwThawAdd(H, id, -1);
-    return H.tc.ice = { kind, id, r: _cb.round | 0, thaw };
+    H.tc.iced = (H.tc.iced | 0) + 1;
+    return _cwIceAdd(H, { kind, id, r: _cb.round | 0, thaw });
 }
-function cardIceBack(H) { const c = cardIce(H); if (!c)
-    return false; H.tc.ice = null; _cwHandOf(H, c.kind).push(c.id); if (c.thaw)
-    _cwThawAdd(H, c.id, 1); return true; }
-function cardIceOff(H) { const c = cardIce(H); if (!c)
-    return null; H.tc.ice = null; _cwHandOf(H, c.kind).push(c.id); if (c.kind !== "energy")
-    _cwThawAdd(H, c.id, 1); return c; }
-function cardIceWhy(id) { return cardIce(_cb) ? "A CARD IS ON ICE ALREADY" : _cb.en.hand.length || cardFreeHand(_cb, id).length ? "" : "NO OTHER CARD TO PUT ON ICE"; }
-function cardIceOffer(f, keep) { if (!cardWaysOn() || cardIceWhy(null))
-    return ""; _cb.ashPick = { f, round: _cb.round, id: "on_ice", ice: true, keep: keep || null }; return " \u00b7 TAP ICE ON A CARD"; }
+function cardIceBack(H, c) { c = c || cardIceList(H).slice(-1)[0]; if (!c || !_cwIceDel(H, c))
+    return false; _cwHandOf(H, c.kind).push(c.id); if (c.thaw)
+    _cwThawAdd(H, c.id, 1); H.tc.iced = Math.max(0, (H.tc.iced | 0) - 1); return true; }
+function cardIceCheap(H, c) { const w = (H.tc.winter | 0); return w > 0 ? Math.max(1, Math.min(w, cardIceWaitedOf(c))) : 1; }
+function cardIceOff(H, c) { c = c || cardIce(H); if (!c || !_cwIceDel(H, c))
+    return null; _cwHandOf(H, c.kind).push(c.id); if (c.kind !== "energy")
+    _cwThawAdd(H, c.id, 1, cardIceCheap(H, c)); return c; }
+function cardIceSettle(H) {
+    if (!H || !H.tc || !cardWaysOn() || cardIceBank(H) === Infinity)
+        return 0;
+    let n = 0;
+    while (cardIceN(H) > cardIceBank(H)) {
+        const c = cardIceList(H).slice(-1)[0];
+        if (!_cwIceDel(H, c))
+            break;
+        _cwHandOf(H, c.kind).push(c.id);
+        if (c.kind !== "energy" && cardIceWaitedOf(c) >= 1)
+            _cwThawAdd(H, c.id, 1, cardIceCheap(H, c));
+        n++;
+        const mine = H === _cb, nm = mine ? _cbDullName(c.kind, c.id) : "A CARD";
+        _cbLogAdd((mine ? "YOUR " : H.name + " \u00b7 ") + nm + " THAWS \u00b7 NO ICE ENERGY IN " + (mine ? "YOUR" : "ITS") + " BANK FOR IT", mine ? "you" : "foe");
+        if (mine)
+            _cb.say = { text: nm + " THAWS \u00b7 ITS ICE ENERGY LEFT YOUR BANK", until: _cbF() + 150 };
+    }
+    return n;
+}
+function cardIceWhy(id) {
+    const n = cardIceN(_cb), cap = cardIceCap(_cb);
+    if (n >= cap)
+        return cap > 1 ? "THE ICE IS FULL \u00b7 " + n + " OF " + cap : "A CARD IS ON ICE ALREADY";
+    if (cardIceBank(_cb) <= n)
+        return "NEEDS " + (n ? "ANOTHER " : "") + "ICE ENERGY IN YOUR BANK";
+    return _cb.en.hand.length || cardFreeHand(_cb, id).length ? "" : "NO OTHER CARD TO PUT ON ICE";
+}
+function cardIceOffer(f, keep, draw) { if (!cardWaysOn() || cardIceWhy(null))
+    return ""; _cb.ashPick = { f, round: _cb.round, id: "on_ice", ice: true, keep: keep || null, draw: draw | 0 }; return " \u00b7 TAP ICE ON A CARD"; }
 function cardIcePicking() { const P = _cb.ashPick; return !!P && !!P.ice && P.round === _cb.round && _cwPlanning(); }
 function cardIceNone() { if (!cardIcePicking())
     return false; _cb.ashPick = null; _cb.say = { text: "NO CARD PUT ON ICE", until: _cbF() + 90 }; _cbRefresh(); return true; }
@@ -45720,36 +45838,45 @@ function cardIcePick(kind, id) {
     c.keep = P.keep;
     _cb.ashPick = null;
     _cbShuffleCheck();
-    _cbUndoNote("iced", { rec: c, P });
-    _cb.say = { text: _cbDullName(kind, id) + " \u00b7 ON ICE \u00b7 BACK FROM NEXT ROUND", until: _cbF() + 120 };
-    _cbLogAdd("YOU PUT " + _cbDullName(kind, id) + " ON ICE", "you");
+    const nm = _cbDullName(kind, id);
+    let drew = "";
+    if (P.draw > 0) {
+        const by = _cbSquad().find(u => u && _cbAlive(u)) || null, k = by && typeof cardDraw === "function" ? cardDraw(by, P.draw, "FLASH FREEZE") : 0;
+        drew = " \u00b7 " + (k ? k + " DRAWN" : "NOTHING TO DRAW");
+        _cbUndoNote("final", { name: "FLASH FREEZE" });
+    }
+    else
+        _cbUndoNote("iced", { rec: c, P });
+    _cb.say = { text: nm + " \u00b7 ON ICE \u00b7 BACK FROM NEXT ROUND" + drew, until: _cbF() + 120 };
+    _cbLogAdd("YOU PUT " + nm + " ON ICE" + drew, "you");
     _cbRefresh();
     return true;
 }
-function cardIceTakeWhy() { const c = cardIce(_cb); return !c ? "NOTHING ON ICE" : !_cwPlanning() ? "ONLY WHILE YOU PLAN" : cardIceWaited(_cb) < 1 ? "BACK FROM NEXT ROUND" : _cbHandRoom(_cb) < 1 ? "YOUR HAND IS FULL" : ""; }
-function cardIceTake() {
-    const w = cardIceTakeWhy(), c = cardIce(_cb);
+function cardIceTakeWhy(c) { c = c || cardIce(_cb); return !c ? "NOTHING ON ICE" : !_cwPlanning() ? "ONLY WHILE YOU PLAN" : cardIceWaitedOf(c) < 1 ? "BACK FROM NEXT ROUND" : _cbHandRoom(_cb) < 1 ? "YOUR HAND IS FULL" : ""; }
+function cardIceTake(at) {
+    const c = cardIceList(_cb)[at | 0] || null, w = cardIceTakeWhy(c);
     if (w) {
         _cb.say = { text: (c ? _cbDullName(c.kind, c.id) + " \u00b7 " : "") + w, until: _cbF() + 120 };
         _cbRefresh();
         return false;
     }
-    cardIceOff(_cb);
+    const less = cardIceCheap(_cb, c);
+    cardIceOff(_cb, c);
     _cbShuffleCheck();
     _cbUndoNote("thaw", { rec: c });
     const nm = _cbDullName(c.kind, c.id);
-    _cb.say = { text: nm + " \u00b7 BACK IN YOUR HAND" + (c.kind !== "energy" && tacticCost(c.id) > 0 ? " \u00b7 1 LESS" : ""), until: _cbF() + 120 };
+    _cb.say = { text: nm + " \u00b7 BACK IN YOUR HAND" + (c.kind !== "energy" && tacticCost(c.id) > 0 ? " \u00b7 " + less + " LESS" : ""), until: _cbF() + 120 };
     _cbLogAdd("YOU TAKE " + nm + " OFF THE ICE", "you");
     _cbRefresh();
     return true;
 }
-function cardIceUndoLive(u) { const T = _cb.tc, c = u.rec; return u.k === "iced" ? T.ice === c : !T.ice && _cwHandOf(_cb, c.kind).indexOf(c.id) >= 0 && (c.kind === "energy" || cardThaw(_cb, c.id)); }
+function cardIceUndoLive(u) { const c = u.rec, on = cardIceList(_cb).indexOf(c) >= 0; return u.k === "iced" ? on : !on && cardIceN(_cb) < cardIceCap(_cb) && _cwHandOf(_cb, c.kind).indexOf(c.id) >= 0 && (c.kind === "energy" || cardThaw(_cb, c.id)); }
 function cardIceUndo(u) {
     if (!cardIceUndoLive(u))
         return false;
     const c = u.rec;
     if (u.k === "iced") {
-        cardIceBack(_cb);
+        cardIceBack(_cb, c);
         _cb.ashPick = u.P;
         return true;
     }
@@ -45757,15 +45884,16 @@ function cardIceUndo(u) {
     L.splice(L.lastIndexOf(c.id), 1);
     if (c.kind !== "energy")
         _cwThawAdd(_cb, c.id, -1);
-    _cb.tc.ice = c;
+    _cwIceAdd(_cb, c);
     return true;
 }
-function cardIceRefund(r) { const c = cardIce(_cb), P = _cb.ashPick; if (P && P.ice && P.keep === r)
-    _cb.ashPick = null; if (c && c.keep === r) {
-    cardIceBack(_cb);
+function cardIceRefund(r) { const P = _cb.ashPick, c = cardIceList(_cb).find(x => x.keep === r); if (P && P.ice && P.keep === r)
+    _cb.ashPick = null; if (c) {
+    cardIceBack(_cb, c);
     return true;
 } return false; }
 function cardIcedMult(C, source) { return C.iced > 0 ? 1 + Math.min(C.icedMax, C.iced * cardIceWaited(_cbHolderOf(_cbFrom(source)))) : 1; }
+function cardSnowMult(C, source) { const H = _cbHolderOf(_cbFrom(source)); return C.snow > 0 && H && H.tc ? 1 + Math.min(C.snowMax, C.snow * (H.tc.iced | 0)) : 1; }
 function cardIsRefund(id) { const C = CARD_CHANCE[id]; return !!C && !!C.attack && typeof cardMakerOf === "function" && cardMakerOf(id) === "kelvin"; }
 function cardRefundCard(C, id, paid) { return C && paid && paid.length && cardWaysOn() && cardIsRefund(id) ? Object.assign({ base: C }, C, { refund: paid }) : C; }
 function cardRefundHit(source, L) {
@@ -52435,11 +52563,12 @@ function _uniIce(you) {
             cardBattleScreen(); });
         you.appendChild(b);
     }
-    const n = cardIceWaited(_cb), why = c ? cardIceTakeWhy() : "", key = [pick, trade, c && c.id, n, why].join("|");
+    const more = typeof cardIceN === "function" ? Math.max(0, cardIceN(_cb) - 1) : 0;
+    const n = cardIceWaited(_cb), why = c ? cardIceTakeWhy() : "", key = [pick, trade, c && c.id, n, why, more].join("|");
     if (b._k === key)
         return;
     b._k = key;
-    const nm = c ? _cbDullName(c.kind, c.id) : "";
+    const nm = c ? _cbDullName(c.kind, c.id) + (more ? " +" + more : "") : "";
     b.classList.toggle("pick", pick);
     b.classList.toggle("ready", !pick && !why);
     const say = pick ? "TAP HERE FOR NONE" : !why ? "TAP TO TAKE IT BACK" : why === "ONLY WHILE YOU PLAN" ? "ON ICE" : why;
@@ -52782,16 +52911,36 @@ function _uniGemHold(ev, g, f) {
     _uniGem = { f, from };
     const off = () => { window.removeEventListener("pointermove", mv, true); window.removeEventListener("pointerup", up, true); window.removeEventListener("pointercancel", up, true); _uniGem = null; if (_uniPop)
         _uniPop.key = null; };
+    const y0 = ev.clientY, bank = () => typeof cardFanBank === "function" ? cardFanBank() : null, over = e => { const B = bank(), r = B && typeof B.getBoundingClientRect === "function" ? B.getBoundingClientRect() : null; return !!r && e.clientX >= r.left - 14 && e.clientX <= r.right + 14 && e.clientY >= r.top - 18 && e.clientY <= r.bottom + 18; };
+    let lifted = false;
+    const lit = on => { const B = bank(); if (B && B.classList) {
+        const S = typeof cardBattleStore === "function" ? cardBattleStore() : null;
+        B.classList.toggle("un-drop", !!on && !!S && S.room > 0);
+        B.classList.toggle("un-full", !!on && !!S && S.room < 1);
+    } };
     const mv = e => {
         if (pid !== undefined && e.pointerId !== pid)
             return;
-        const dx = e.clientX - x0;
-        if (!moved && Math.abs(dx) < 6)
+        const dx = e.clientX - x0, dy = e.clientY - y0;
+        if (!moved && Math.abs(dx) < 6 && Math.abs(dy) < 6)
             return;
         moved = true;
         g.classList.add("held");
         if (e.preventDefault)
             e.preventDefault();
+        if (!lifted && Math.abs(dy) > 18 && typeof cardBattleStoreOn === "function" && cardBattleStoreOn()) {
+            lifted = true;
+            for (const o of all)
+                if (o !== g)
+                    o.style.transform = "";
+            lit(true);
+        }
+        if (lifted) {
+            g.style.transform = "translate(" + dx + "px," + dy + "px) scale(1.25)";
+            g.style.zIndex = "50";
+            to = from;
+            return;
+        }
         to = Math.max(0, Math.min(n - 1, Math.round(from + dx / step)));
         g.style.transform = "translateX(" + Math.max(-from * step, Math.min((n - 1 - from) * step, dx)) + "px)";
         for (const o of all) {
@@ -52801,10 +52950,23 @@ function _uniGemHold(ev, g, f) {
             o.style.transform = from < to && i > from && i <= to ? "translateX(" + (-step) + "px)" : to < from && i >= to && i < from ? "translateX(" + step + "px)" : "";
         }
     };
-    const up = e => { if (pid !== undefined && e.pointerId !== pid)
-        return; off(); if (moved && to !== from && typeof cardBattleEnergyMove === "function")
-        cardBattleEnergyMove(f, from, to); if (typeof _cf !== "undefined" && _cf)
-        _cf.key = ""; };
+    const up = e => {
+        if (pid !== undefined && e.pointerId !== pid)
+            return;
+        off();
+        if (lifted) {
+            lit(false);
+            g.style.transform = "";
+            g.style.zIndex = "";
+            g.classList.remove("held");
+            if (e.type === "pointerup" && over(e) && typeof cardBattleEnergyBank === "function")
+                cardBattleEnergyBank(f, from);
+        }
+        else if (moved && to !== from && typeof cardBattleEnergyMove === "function")
+            cardBattleEnergyMove(f, from, to);
+        if (typeof _cf !== "undefined" && _cf)
+            _cf.key = "";
+    };
     window.addEventListener("pointermove", mv, true);
     window.addEventListener("pointerup", up, true);
     window.addEventListener("pointercancel", up, true);
@@ -53293,6 +53455,10 @@ const CARD_INFO_TACTIC = {
     pierce: ["A blocked attack loses every card on it. With PIERCE they all still work.", "The enemy is BLOCKING", "It resists the attack anyway"],
     stalk: ["The bonus waits for its next basic hit on that enemy, this round or the next.", "It is 2 hexes short of its target", "It can hit something now: this is its turn"],
     cold_case: ["Taking COLD CASE back brings that card back too. Only one card can be on ice.", "A card you cannot use yet fills your hand", "A card is on ice already"],
+    permafrost: ["Only with a card of yours on ice. It goes on its BLOCK, which is its turn; the block's later hits are halved as usual.", "A big hit is coming and a card is on ice", "Nothing is on ice"],
+    snowball: ["It counts every card you have put on ice this battle, taken back or not. It costs nothing.", "You have frozen two cards or more", "You have frozen none yet: it adds nothing"],
+    flash_freeze: ["Played directly: no follower loses its turn. The card drawn cannot be taken back. A card on ice needs its own ICE energy in your bank.", "A card you want next round is in your hand", "Your ice is full, or no ICE energy is in your bank"],
+    long_winter: ["Played directly, once a battle. Leave a card on ice three rounds and it comes back 3 cheaper.", "You mean to keep a dear card on ice for a while", "You take your cards back the round after"],
     cold_storage: ["You play it yourself: no follower loses its turn. Your hand is new every round; a card on ice stays. Only one card can be on ice.", "A card you want next round is in your hand", "A card is on ice already"],
     deep_freeze: () => [_ciIced() + "It reads the ice as it lands: leave the card there until then.", "Your card has waited two rounds or more", "It went on ice this round: no bonus"],
     shatter_tc: () => ["Slow it first: PIERCE does it for certain, an ice follower's hit " + _ciOdds() + " of the time.", "An ally slowed it earlier", "It is not SLOWED: nothing happens"],
@@ -53756,7 +53922,7 @@ const FX_CARD = {
     seep: "st_poisoned|push=DUMPS 1 CARD", fester: "hard?", linger: "st_poisoned=LASTS LONGER|push=DUMPS CARDS", expiration_date: "hard?", bad_batch: "push=DUMPS 3 CARDS", contagion: "st_poisoned", corrode: "st_shredded", virulence: "st_poisoned", noxious_cloud: "st_poisoned", splash: "st_soaked", undertow: "push=PULLS",
     wash_away: "heal=CLEARS STATUSES", riptide: "push|st_soaked", elem_block: "less=NEXT HIT DOES 0|back", tidal_surge: "push|st_soaked", double_time: "again=2 ORDERS", charge: "hard?", breakthrough: "push|move",
     inferno_lash: "st_burning|el_fire", flashpoint: "st_shredded?|st_burning?", feed_the_fire: "hard", nothing_left_to_lose: "hard?", kindle: "energy=+1 ENERGY|again=DRAWS 1", conduit_tc: "energy=MOVES ENERGY", attune: "el_own|again=DRAWS 1", static_field: "st_glitched|push=BURNS CARDS", capacitor: "again=DRAWS 3|energy=COSTS LESS", live_feed: "again=DRAWS CARDS", chain_reaction: "hard?", discharge: "hard", mark: "st_shredded",
-    backlash: "hard?", finish: "hard?", pierce: "sure=THROUGH A BLOCK|st_slowed", stalk: "move|hard?", shatter_tc: "hard?|st_shredded?", cold_case: "again=CARD ON ICE", cold_storage: "again=CARD ON ICE", deep_freeze: "hard?", swap: "move=TRADES PLACES|again=TRADES A CARD", lost_and_found: "again=TRADES A CARD", deja_vu: "hard", smoke_step: "miss=HIDDEN|move", bait: "push=LURES IT", void_pull: "push=PULLS|st_blinded",
+    backlash: "hard?", finish: "hard?", pierce: "sure=THROUGH A BLOCK|st_slowed", stalk: "move|hard?", shatter_tc: "hard?|st_shredded?", cold_case: "again=CARD ON ICE", cold_storage: "again=CARD ON ICE", permafrost: "less=FIRST HIT DOES 0", snowball: "hard=MORE PER FREEZE", flash_freeze: "again=CARD ON ICE", long_winter: "again=THAWS CHEAPER", deep_freeze: "hard?", swap: "move=TRADES PLACES|again=TRADES A CARD", lost_and_found: "again=TRADES A CARD", deja_vu: "hard", smoke_step: "miss=HIDDEN|move", bait: "push=LURES IT", void_pull: "push=PULLS|st_blinded",
     phase_swap_tc: "push=SWAPS TWO|st_shredded", shield_wall: "less", intercept: "less=GUARDS AN ALLY", quake: "multi|push", pushback: "less|push", nest_egg: "hard?", brace: "less", jab: "again=2 ORDERS, HALF", hunker: "less=NEXT HIT -25%", steady: "sure=CANNOT MISS", poke: "hard=+10%", shove: "push|soft", lucky_swing: "hard?=COIN FLIP", bulk_buy: "hard=MORE PER CARD", snack: "heal", huddle: "less=NEXT HIT -25%", spare_change: "energy=+1 ENERGY", rain_check: "again=DRAWS 1", bastion: "less=2 HITS DO 0|st_shredded", mend: "heal", cleanse: "heal=CLEARS STATUSES", restore: "heal|energy=+1 ENERGY",
     stand_firm: "firm=CAN'T FALL", bloom_burst: "heal", raw_power: "hard", temper: "hard=STRONGER DIE", honed_edge: "hard?", amped: "hard", handoff: "multi=ALLY HITS TOO", on_a_roll: "hard?", refresh: "again=2ND READY",
     hold_the_line: "less=NEXT HIT DOES 0", power_share: "energy=+1 ENERGY", overclock: "move=+1 HEX", blast_shield: "less=NO SPREAD HITS", for_the_fallen: "hard", overdraft: "energy=+2 ENERGY", pace_trade: "again=SWAPS THE ORDER", shoulder_to_shoulder: "hard?|more?",
@@ -69764,7 +69930,9 @@ function circuitCardsEnd() { if (typeof circuitTutorialLessonEnd === "function")
     } _cb.rob = null; }
 function circuitEnergyOf(a) { const R = _ccRob(); const L = R && R.en.on.get(a); return L && !a.dead ? L.slice() : []; }
 function _ccPoolOf(R) { return typeof cardBattleStoreOn === "function" && cardBattleStoreOn() ? R.en.hand.concat(_cbStoreOf(R)) : R.en.hand; }
-function _ccPoolCut(R, i) { const h = R.en.hand.length; return i < h ? R.en.hand.splice(i, 1)[0] : _cbStoreOf(R).splice(i - h, 1)[0]; }
+function _ccPoolCut(R, i) { const h = R.en.hand.length; if (i < h)
+    return R.en.hand.splice(i, 1)[0]; const el = _cbStoreOf(R).splice(i - h, 1)[0]; if (typeof cardIceSettle === "function")
+    cardIceSettle(R); return el; }
 function _ccCan(a, n, el) { const R = _ccRob(); if (!R)
     return false; if (!(n > 0))
     return true; const on = R.en.on.get(a) || [], all = on.concat(_ccPoolOf(R)); return all.length >= n && (!el || all.indexOf(el) >= 0); }
@@ -70060,7 +70228,7 @@ function _ccFeedPick(R, id, n, keep, forms) {
         return { kind: "energy", id: "fire", fire: true };
     return dead.length ? { kind: "chance", id: dead[0], fire: false } : null;
 }
-function _ccMult(R, C) { return C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.expire ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(_cb)) : C.full ? 1 + Math.min(C.fullMax, C.full * cardFullN(R)) : C.chain ? 1 + Math.min(C.chainMax, C.chain * cardRound(R).length) : C.iced ? 1 + Math.min(C.icedMax, C.iced * cardIceWaited(R)) : C.egg ? 1 + Math.min(C.eggMax, C.egg * _ccEggN(R)) : C.bulk ? 1 + Math.min(C.bulkMax, C.bulk * (cardD8N(R) + 1)) : C.luck ? (C.luck[0] + C.luck[1]) / 2 : C.here && R.tc.here && R.tc.here.some(id => CARD_CHANCE[id] === C) ? C.here.mult : C.mult || 1; }
+function _ccMult(R, C) { return C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.expire ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(_cb)) : C.full ? 1 + Math.min(C.fullMax, C.full * cardFullN(R)) : C.chain ? 1 + Math.min(C.chainMax, C.chain * cardRound(R).length) : C.iced ? 1 + Math.min(C.icedMax, C.iced * cardIceWaited(R)) : C.snow ? 1 + Math.min(C.snowMax, C.snow * (R.tc.iced | 0)) : C.egg ? 1 + Math.min(C.eggMax, C.egg * _ccEggN(R)) : C.bulk ? 1 + Math.min(C.bulkMax, C.bulk * (cardD8N(R) + 1)) : C.luck ? (C.luck[0] + C.luck[1]) / 2 : C.here && R.tc.here && R.tc.here.some(id => CARD_CHANCE[id] === C) ? C.here.mult : C.mult || 1; }
 function _ccEggN(R) { return (R.tc.saved | 0) + (R.tc.saveAt === _cwRoundKey() ? 0 : 1); }
 function _ccUse(id, way, a, paid) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0)
     return false; if (way !== "here" && cardHereOnly(R, id))
@@ -70425,12 +70593,23 @@ function _ccTeam(R, N, forms, yours) {
         const n = cardTeamCost(R, id);
         if (_ccPoolOf(R).length < n || (C.teamEl && _ccPoolOf(R).indexOf(C.teamEl) < 0))
             continue;
+        if (C.teamWinter) {
+            if ((R.tc.winter | 0) > 0 || !(cardIce(R) || R.tc.hand.some(x => CARD_CHANCE[x] && (CARD_CHANCE[x].ice || CARD_CHANCE[x].teamIce))) || _ccPoolOf(R).length < n)
+                continue;
+            _ccUse(id);
+            for (let k = 0; k < n; k++)
+                R.en.used.push(_ccPoolCut(R, 0));
+            R.tc.winter = C.teamWinter;
+            _ccTell(null, id, "ITS CARDS BACK FROM THE ICE COST LESS");
+            continue;
+        }
         if (C.teamIce) {
-            const pick = n > 0 || cardIce(R) || !cardWaysOn() ? null : _ccIcePick(R, forms, yours, id);
+            const pick = n > 0 || !cardWaysOn() || !_ccIceRoom(R, forms) ? null : _ccIcePick(R, forms, yours, id);
             if (!pick || !cardIcePut(R, "tactic", pick))
                 continue;
             _ccUse(id);
-            _ccTell(null, id, "PUTS A CARD ON ICE");
+            const drew = C.iceDraw ? cardDraw(forms[0], C.iceDraw, C.name) : 0;
+            _ccTell(null, id, "PUTS A CARD ON ICE" + (C.iceDraw ? " \u00b7 DRAWS " + drew : ""));
             continue;
         }
         if (C.teamSoft) {
@@ -70681,7 +70860,7 @@ function _ccPlan() {
     }
 }
 function _ccGuardPick(R, a, yours) {
-    const mine = R.tc.hand.filter((id, i) => { const C = CARD_CHANCE[id]; return C && C.guard && !C.openStance && !C.catchwire && !C.counter && R.tc.hand.indexOf(id) === i && _ccCanCard(R, a, id); }), cost = id => _ccCost(a, id);
+    const mine = R.tc.hand.filter((id, i) => { const C = CARD_CHANCE[id]; return C && C.guard && !C.openStance && !C.catchwire && !C.counter && !(C.iceNeed && !cardIce(R)) && R.tc.hand.indexOf(id) === i && _ccCanCard(R, a, id); }), cost = id => _ccCost(a, id);
     const can = yours.some(t => _ccThreat(a, [t]) && (typeof dmgFormType !== "function" || !/^(elemental|earthquake)$/.test(dmgFormType(t, "main") || "")));
     const paid = can ? mine.filter(id => cost(id) > 0).sort((p, q) => cost(q) - cost(p))[0] : null;
     return (paid ? [paid] : []).concat(mine.filter(id => !(cost(id) > 0)));
@@ -70855,8 +71034,27 @@ function _ccIcePick(R, forms, yours, not) {
     return L.filter(x => _ccIceTime(x, yours) === false).sort(dear)[0] || L.filter(x => _ccIceTime(x, yours) === null && !_ccPayable(x, forms)).sort(dear)[0]
         || (typeof cardBattleRefresh === "function" && cardBattleRefresh(R) ? L.filter(x => (CARD_CHANCE[x].cost | 0) > 0).sort(dear)[0] || null : null);
 }
+function _ccIceRoom(R, forms) {
+    if (cardIceN(R) >= cardIceCap(R))
+        return false;
+    if (cardIceRoom(R) > 0)
+        return true;
+    if (typeof cardBattleStoreOn !== "function" || !cardBattleStoreOn())
+        return false;
+    const B = _cbStoreOf(R);
+    if (B.length >= _cbStoreCap(R))
+        return false;
+    const from = (forms || _ccForms()).filter(a => (R.en.on.get(a) || []).indexOf("ice") >= 0).sort((p, q) => R.en.on.get(q).length - R.en.on.get(p).length)[0];
+    if (!from)
+        return false;
+    const L = R.en.on.get(from);
+    L.splice(L.indexOf("ice"), 1);
+    B.push("ice");
+    _cbLogAdd(R.name + " \u00b7 TAKES ICE ENERGY OFF " + _cbLogName(from) + " \u00b7 INTO ITS BANK", "foe");
+    return cardIceRoom(R) > 0;
+}
 function _ccIcePut(R, forms, yours) {
-    if (cardIce(R) || !cardWaysOn())
+    if (!cardWaysOn() || !_ccIceRoom(R, forms))
         return false;
     const id = _ccIcePick(R, forms, yours, null);
     if (!id || !cardIcePut(R, "tactic", id))
@@ -70881,9 +71079,11 @@ function _ccModOk(a, t, C, N) {
         return false;
     if (C.cond === "slash" && typeof dmgFormType === "function" && dmgFormType(a, "main") !== "slashing")
         return false;
-    if (C.ice && (cardIce(_ccRob()) || !_ccIcePick(_ccRob(), _ccForms(), _ccYours(), null)))
+    if (C.ice && (!_ccIceRoom(_ccRob(), _ccForms()) || !_ccIcePick(_ccRob(), _ccForms(), _ccYours(), null)))
         return false;
     if (C.iced && !cardIceWaited(_ccRob()))
+        return false;
+    if (C.snow && !((_ccRob().tc.iced | 0) > 0))
         return false;
     if (C.breaks && !_ccBlocks(t))
         return false;
