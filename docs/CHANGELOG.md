@@ -4,12 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17yi` · branch `claude/element-chart` (first stamped `yg`, then `yh`, a letter another branch took too; over main's `2026-11-17yf`; not on main) · WHY A STACKER IS A STACKER; ON A ROLL IS ONE
+### Build `2026-11-17yi` · branch `claude/element-chart` (first stamped `yg`, then `yh`, a letter another branch took too; over main's `2026-11-17yf`; on main on the owner's "Yes, push the STACKER update live once the tests pass", 2026-12-27) · WHY A STACKER IS A STACKER; ON A ROLL IS ONE
 - **The owner:** (ON A ROLL a STACKER too?) "I was thinking so. Why not. Make the reason a stacker card is a stacker card obvious by explaining its effect".
 - **On the card** (of the label over the picture: "I don't like how the stacker's just plopped onto the card"; of three drafts, "C, one ribbon"): STACKER is the second half of the MODIFY, ACTION or TEAM ribbon. **Beside it:** WHY IT IS A STACKER, what it counts and its bonus climbing in bars; in a battle the steps you have reached are lit, with the bonus you would get now. `CARD-WORDS.md` §4b.
 - **Gone with it:** on CHAIN REACTION the label sat on top of MODIFY (MOREWATT!'s frame puts it lower).
 - Words only: no rule, cost or number is changed. `js/decks.js`, `js/cardinfo.js`, `js/cardburn.js`, `game.html`; `tests/cardinfo.js`, `draw`, `dump`, `recycle` (the "now" line has moved into the box).
-- **Verified:** looked at in a browser at an iPad's sizes, in the collection and in a battle. On `yg`: the 33 nearest suites, `view3d` among them: 32 passing; `uniform` failed on a check that failed now and then since `yd`: a robot had played HUDDLE and its mark was rightly there, which the test had not cleared. Put right in the test: 4 of 18 runs failing before, 20 of 20 passing after. **Not verified:** the full run; on a real iPad.
+- **Verified:** looked at in a browser at an iPad's sizes, in the collection and in a battle. On `yg`: the 33 nearest suites, `view3d` among them: 32 passing; `uniform` failed on a check that failed now and then since `yd`: a robot had played HUDDLE and its mark was rightly there, which the test had not cleared. Put right in the test: 4 of 18 runs failing before, 20 of 20 passing after. The full run on `yi`: 158 suites, all passing. **Not verified:** on a real iPad.
 
 ### Build `2026-11-17yf` · branch `claude/sharp-meitner-whvn59` (first stamped `xy`, then `ye`, a letter main took too; over main's `2026-11-17ye`; on main, the owner, 2026-12-27: "Push it") · HIT AND STAND'S CLINIC, IN THE UNDERGROUND
 - **The owner:** "Interview me about HIT and STAND" (four rounds and the look, 2026-12-26), then "Yes, build HIT and STAND's clinic".
