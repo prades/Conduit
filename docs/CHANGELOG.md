@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17xv` · branch `claude/friendly-thompson-w581x0` (first stamped `xr`, then `xu`; over main's `2026-11-17xt`; not on main yet) · THE ROBOTS WEAKER UNTIL THE TOURNAMENT: DOUBLE EIGHT'S CARDS, FOUR LEVELS LOWER
+### Build `2026-11-17xv` · branch `claude/friendly-thompson-w581x0` (first stamped `xr`, then `xu`; over main's `2026-11-17xt`; on main, the owner, 2026-12-27: "Yes, put it live") · THE ROBOTS WEAKER UNTIL THE TOURNAMENT: DOUBLE EIGHT'S CARDS, FOUR LEVELS LOWER
 - **The owner:** "Robots are too good. Make them use weaker cards."; "It's called 88 [...] So I want the robots to use them"; "until you get to the tournament arc, and you beat all of the followers in the arena, three times."; then, 2026-12-27: "Make all the robots weaker Suds and Gravel and brak are a lil harder".
 - **Every robot's deck** is now 3 JAB, 3 HUNKER, 3 STEADY and 4 energy of its own element, until the arena's four robots have each been beaten three times. Then each robot's own deck comes back. Forms, pay, XP and prizes are unchanged. The counts are the agent's, provisional.
 - **Every robot's creatures are 4 levels lower** until then too, never under 1 (`lower`, the agent's number, provisional). SUDS, GRAVEL and Brak, with three creatures from the start, stay a little harder than the rest. The tutorial's two eggs still match your follower.
