@@ -2,6 +2,17 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-27
+
+### Build `2026-11-17xy` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17xv`; not on main yet) · THE ROBOTS PLAY DOUBLE EIGHT'S EIGHT NEW CARDS; YOUR SPARE CHANGE WORKS
+- **The owner:** "Yes, they should play the new cards that we've been working on."
+- **Every robot's deck until the tournament** is now 2 JAB, 2 HUNKER, 2 STEADY, one each of POKE, SHOVE, LUCKY SWING, BULK BUY, SNACK, HUDDLE, SPARE CHANGE and RAIN CHECK, and 4 energy: 18 cards (it was 13, three kinds). The tutorial's two battles keep the first three cards. The counts, and when a robot plays each card, are the agent's, provisional (`FACILITY-CIRCUIT.md` §2.13).
+- **By your rules:** a robot's POKE, SHOVE, LUCKY SWING and BULK BUY go on its attack; SNACK, SPARE CHANGE and RAIN CHECK are a creature's whole turn; HUDDLE is played by the robot itself and lasts till its next round. Each is said in the log and shown on its creature.
+- **SPARE CHANGE did nothing for you, fixed:** its energy was gone as the round ended, and the card is its follower's whole turn, so it could never pay for anything. It now stays through the end of the next round, on both sides. Its card's notes say so.
+- **About as hard as before** (measured, whole fights, basic attacks only, against `2026-11-17xv`): stage 1, 85% of your health left against six of the robots (was 86%) and 74% against SUDS, GRAVEL and Brak (was 72%); stage 3, 75% (was 75%). Corrected: GRAVEL at stage 3 beats that plain squad about one time in five on `xv`, and one in ten now; the first, small sample had shown none lost.
+- `js/circuitcards.js` (`CIRCUIT_DECK88`, `_ccSmall`, `_ccShoveTime`, `_ccPressed`, `_ccTeam`, `_ccMods`), `js/cardbudget.js` (`cardSpareOn`, `cardSpareSplit`), `js/cardbattle.js` (`_cbEnLapse`), `js/cardinfo.js`; `tests/deck88.js`, `startercards.js`, `onehand.js`, `arenabots.js`.
+- **Verified:** VERIFY **Not verified:** on a real iPad.
+
 ## 2026-12-26
 
 ### Build `2026-11-17xv` · branch `claude/friendly-thompson-w581x0` (first stamped `xr`, then `xu`; over main's `2026-11-17xt`; on main, the owner, 2026-12-27: "Yes, put it live") · THE ROBOTS WEAKER UNTIL THE TOURNAMENT: DOUBLE EIGHT'S CARDS, FOUR LEVELS LOWER

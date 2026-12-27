@@ -40,7 +40,7 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
 | BULK BUY | MODIFY, on an attack | +5% damage for every DOUBLE EIGHT card you have played this battle, up to +25% |
 | SNACK | ACTION | the follower heals 10% of its health; its whole turn |
 | HUDDLE | TEAM | the next hit on each of your followers does 25% less damage |
-| SPARE CHANGE | ACTION | 1 neutral energy onto this follower; its whole turn |
+| SPARE CHANGE | ACTION | 1 neutral energy onto this follower; its whole turn. The energy stays through the end of the next round (since `2026-11-17xy`; until then it lapsed the round it was played in, so it could pay for nothing) |
 | RAIN CHECK | ACTION | draw 1 card; its whole turn |
 
 **Built as offered,** but BULK BUY's words shortened to fit its card ("+5% damage per DOUBLE EIGHT card played this battle, up to +25%"; itself counted) and the details the offer left open, **the agent's, PROVISIONAL:** LUCKY SWING flips once an attack, as it is made (no flip while you plan); HUDDLE lasts till your next round; RAIN CHECK draws nothing into a full hand or from an empty deck; each ACTION card is its follower's whole turn. Their products: a foam finger, a push broom, a plastic bat and a die, three boxes, a cup of noodles, an umbrella, loose coins, a coupon (`design/cards/makers/studio/double8.js`). Their rules: `js/cardbudget.js`; `tests/startercards.js`.
