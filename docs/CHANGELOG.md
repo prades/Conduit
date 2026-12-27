@@ -4,11 +4,20 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17yq` · branch `claude/element-chart` (first stamped `yk`, then `ym`; over main's `2026-11-17yl`; on main on the owner's "Push", 2026-12-27) · ENERGY IN YOUR HAND: THE TILES GROW, THE HAND DUCKS
+### Build `2026-11-17yq` · branch `claude/element-chart` (first stamped `yk`, then `ym`; over main's `2026-11-17yo`; on main on the owner's "Push", 2026-12-27) · ENERGY IN YOUR HAND: THE TILES GROW, THE HAND DUCKS
 - **The owner:** "the hand needs to minimize, and the cards for the creatures should get a little bigger [...] whenever you're hovering over one of the tiles, the roster tiles, it should grow bigger, indicating that you're putting the energy on it [...] you pull it over to the giant player creature card, it should get highlighted."
 - While energy is dragged, the hand goes down to its edge and your followers' tiles grow; the one under your finger is bigger still and gold. A follower's open card goes gold when the energy is over it.
 - **Fixed on the way:** what you hold went behind a follower's open card; it is in front now. A tactic card held over a tile lights it gold too (red when it cannot take it).
 - `UI-STYLE.md` (ENERGY HELD); `js/battleui.js`, `js/cardfan.js`, `js/cardbattle.js`, `game.html`; `tests/uniform.js` (two checks more).
+
+### Build `2026-11-17yo` · branch `claude/friendly-thompson-w581x0` (first stamped `yn`; over main's `2026-11-17yl`; on main on the owner's "Run it", 2026-12-27) · TEAR A PACK OPEN, AND FOIL PACKS IN THE SHOP
+- **The owner:** "Need to polish the card opening experience, card pack, booster packs"; of three ways, tried on a page: "Tear and flip, and put the foil packs in the shop".
+- **The shop's shelf** shows each pack as a real foil pack with its own art. Buy one and that pack flies up into a dark room.
+- **Swipe across its top** and the strip peels back behind your finger, light leaking out in the colour of the best card inside. The energy comes out first and is counted. Then a tap a card: each flips over big enough to read, the rarest last, waiting in the dark as LAST CARD.
+- **At the end** all of them side by side with their rarity and NEW or YOU HAVE n; tap one to read it; OPEN ANOTHER or DONE. SKIP at any time. A box: OPEN THE REST shows all six packs at once.
+- A chest's pack, a robot's prize and Side Quest's gift open the same way. **A look only:** prices, odds and what is dealt are unchanged. `?glass=off` keeps the old row of cards.
+- `js/packopen.js` (new), `js/cardsui.js`, `js/game.js` (the world rests under it), `game.html`, `tools/images.js` (`IMG_PACKS`), `img/packs/` (four pictures, 170 KB), `design/shop/packs/`; `tests/packopen.js` (new).
+- **Verified:** `tests/packopen.js` (a pack bought, torn from either side, flipped, skipped, another bought, a box, DOUBLE EIGHT, a chest's pack, shut in the middle, the screen turned); played with touch events in the real game in a browser at 1180 × 820, and with a mouse at 820 × 1180, no errors. The full run on this build (commit `d0ad7863`, 160 suites, 17.8 min): all passing; the one before it, on `yn`, failed two checks of the tests' own (which scripts may read a card's maker; a fade looked at before it had ended), both put right. **Not verified:** on a real iPad.
 
 ### Build `2026-11-17yl` · branch `claude/start-game-project-HSh7Z` (built over main's `2026-11-17yj`, merged with main's `2026-11-17yk`; on main on the owner's "Push", 2026-12-27) · A MOVE WHOSE HEX WAS TAKEN WALKS AS FAR AS IT CAN
 - **The owner, from a game:** "I selected to go to a tile, and then the enemy, I guess, chose to go to that same tile. He got there first, but my whole movement path was denied because he moved to that one spot when I had moved up 3 other spaces."

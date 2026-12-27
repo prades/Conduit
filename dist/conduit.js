@@ -313,6 +313,7 @@ function minimizeControlsMenu() {
 /* js/imgmap.js */
 const IMG_GOODS = { "all_nighter": "c6bf0e39", "amorphous_body": "47315506", "amped": "7452f3a5", "arc_capacitor": "a2557cc9", "ash_ledger": "01510ca2", "attune": "17c86dad", "attuned_core": "a32a6e8f", "backlash": "9d7f7b03", "bad_batch": "4777ac62", "bait": "4caf9d4d", "barnacle_bracer": "5f081c10", "bastion": "ff1e7b05", "bedrock_matrix": "f7fc4bfb", "berserk": "aa70918c", "blast_shield": "544c5056", "bloom_burst": "5f7fb524", "brace": "8fb8087d", "braced": "716f98ab", "breakthrough": "04d549bd", "bulk_buy": "6893b1a4", "bulwark": "c97c9e15", "capacitor": "c112d77e", "capacitor_bank": "c8616665", "cash_out": "f0886708", "catchwire": "309166aa", "chain_reaction": "0e21e7e1", "charge": "3bacb30d", "charged_wiring": "f079d09c", "chitin_scale": "83ba2550", "cinderbrand": "6ae0fd63", "cleanse": "4ef4f0c2", "cold_case": "85c15ffd", "conduit_tc": "69599e92", "contagion": "d2e3b7cc", "corrode": "b54b62f6", "corrosive_reservoir": "cbc9a03c", "counter": "06b20280", "cover": "2ecb2322", "crashing_wave": "5c5b58a8", "crushing_tide": "3b50449d", "crystal_spike_trio": "eb4a21c7", "current_rider": "03d2240b", "dead_reckoning": "67a7ef52", "deep_freeze": "291206e6", "dewburst": "169103b5", "discharge": "af96bd80", "double_cell": "a32cc1c7", "double_time": "39b2fa5b", "dynamo": "7afd246d", "early_bloom": "47453d96", "elem_block": "bc132ab9", "elem_surge": "d0f7701f", "ember_plating": "60a5fe65", "encore": "981dff44", "expiration_date": "b083c441", "faultline_talon": "39647388", "feed_the_fire": "9d9b8143", "fester": "ae392aea", "field_multitool": "37e22bb9", "field_rig": "48a9c260", "finish": "fa13c33d", "finisher": "94486bf5", "flanker": "81e8d25f", "flashpoint": "1c9bca36", "flux_cell": "30a1da1b", "focus": "d8f1cb2a", "focusing_prism": "25e2e52b", "follow_up": "cf5df7b1", "for_the_fallen": "f4643b73", "frame-double8": "46bf25bd", "frame-elsewhere": "f80cf052", "frame-grudge": "665fbf30", "frame-honeybane": "f4c96af2", "frame-kelvin": "5b27d78e", "frame-morewatt": "5aa9da98", "frame-motherwall": "65e7c1ee", "frame-offbrand": "8fc4c2c4", "frontliner": "b335f409", "frost_lining": "97fa5883", "full_tank": "1f85405b", "furnace_heart": "458dc3af", "gambler": "bc70c524", "gel_membrane": "3c49fb8f", "glass_cannon": "f82e2952", "guard_break": "c592a44a", "gyro_stabilizer": "602797d5", "hair_trigger": "87d22e3a", "handoff": "042a57f3", "heavy_blow": "b97aea9a", "high_water": "e8f904dd", "hit_and_run": "a35cf983", "hold_the_line": "ce839f25", "honed_edge": "33c14f71", "house_rules": "53608333", "huddle": "c1b6bdbc", "hunker": "b1845242", "hunter_optics": "eb4cfc6b", "impact_studs": "9450d668", "inferno_lash": "32d31852", "intercept": "5339dfc6", "jab": "976d899d", "kindle": "c7cb3c36", "last_stand": "3b8651fa", "late_bloom": "27e56fee", "ley_line": "7b507f90", "linger": "848918cb", "live_feed": "4f6774ef", "lucky_draw": "ed30c6dd", "lucky_swing": "5b34b74b", "mantle_gel": "81153f20", "mark": "baab6ce4", "mend": "a62091bd", "mireblight": "86e43289", "miswire": "bbfa213c", "nacre_pearl": "79d617b1", "nectar_heart": "e5a400f1", "nematocyst": "c7daed76", "nest_egg": "83bc69d1", "nothing_left_to_lose": "2c9ee9f4", "noxious_cloud": "ea58f730", "on_a_roll": "f5b052ab", "open_stance": "1b94f899", "overcharge": "74842ca1", "overclock": "6e0c3750", "overclock_chip": "ff473eda", "overdraft": "b44a5e80", "pace_trade": "cf81ebfa", "perfect_block": "0ba8269f", "permafrost_shell": "92909614", "phase_swap_tc": "097c2b9d", "pierce": "f6b04842", "pincer_clamp": "25243108", "planted_feet": "935a0c6a", "poke": "006ccb80", "power_share": "7cafcc8b", "pressure_spur": "4a276d1a", "prototype_x": "65b48837", "pushback": "528c849c", "quake": "7b223471", "quick_step": "93a3a1f4", "rain_check": "3ea2b152", "rally": "965bf891", "raw_power": "34a3e181", "raw_shard": "fd830ae1", "reap_the_rot": "42798196", "refresh": "ca9c9869", "regrowth_sac": "a22d7a6c", "repulsor_pulse": "57bbf7c5", "res_crosscurrent": "de896795", "res_ember_forge": "887ab73f", "res_frosted_ground": "0a3a6d1f", "res_greenhouse": "b307fa98", "res_miasma": "4ac1bf74", "res_open_circuit": "3061e271", "res_riptide_current": "1a7952a2", "res_static_field": "b4bfbb2f", "res_thin_air": "55af9c0a", "res_warp_field": "84afca3c", "restore": "b219dcc3", "rime_snare": "6809a0c2", "riposte": "fa663463", "riptide": "ca234b96", "rupture_fang": "ee39fae5", "sap_vein": "6439fd14", "sapper": "79ec1342", "seared_charge": "0c1f9fa4", "second_wind": "8d0a6ab7", "seep": "6e34e46b", "servo_oil": "2a268185", "shatter": "4f48d73f", "shatter_tc": "7c9816d5", "shield_bash": "da95d33c", "shield_wall": "27e045f2", "short_fuse": "06fb40f8", "shoulder_to_shoulder": "63ac8832", "shove": "1e11cc85", "showstopper": "b7070658", "sightline": "27a8b9d5", "siphon_field": "fcb96961", "siphon_slime": "2116e799", "sleight": "c3a6dd83", "smoke_step": "be3e07c1", "snack": "fea9cda0", "spare_change": "f82d36f5", "spare_parts_kit": "037cae50", "speed_trial": "9b44ee87", "spiked_plating": "5e36a090", "splash": "1caad143", "split_bolt": "c8394ab5", "spring_tide": "e0e13ea2", "stacked_deck": "2cb83a54", "stalk": "c0108505", "stand_firm": "6d532f2d", "static_field": "6ccdcf00", "static_lock": "46178bab", "steady": "3da4b9ca", "stinger_tendril": "aa4d9394", "storm_heart": "52a16b98", "sure_thing": "59429472", "swap": "b956d478", "tag_team": "05d517de", "temper": "0795fb50", "thorns": "bb2ed30a", "tidal_surge": "661c4b4b", "tide_shell": "65f9e074", "undertow": "98780930", "venom_gland": "028c33fe", "virulence": "6b9b7ea8", "void_pull": "2cea0f04", "voltage_field": "e1998d57", "vortex_core": "aa86e7f3", "ward_blossom": "e769f3c5", "ward_core": "78f8d5be", "ward_electric": "08653e05", "ward_fire": "f01d1377", "ward_flux": "a50a04d2", "ward_ground": "3d045ed6", "ward_ice": "fb24b8a6", "ward_rock": "8c15eb5d", "ward_toxic": "48ddf0c1", "ward_water": "85875cfc", "wash_away": "5fff8a4a", "wraithfire": "2e355b4f" };
 const IMG_FORMCARDS = { "adobe-block": "65b1c685", "adobe-move": "a52eb984", "amberlash-block": "3e0736d4", "amberlash-move": "c5dcc49e", "blightspider-block": "dffdaf60", "blightspider-move": "ffff5fda", "capstone-block": "30f16b9b", "capstone-move": "05da015d", "coralcrab-block": "8b6c2a3f", "coralcrab-move": "0b73d655", "divepod-block": "dfb89e20", "divepod-move": "42ff8a10", "dustfeeler-block": "04a17309", "dustfeeler-move": "c788cd9e", "dustjaw-block": "4be8bc02", "dustjaw-move": "c86f3334", "electroskink-block": "37485fd0", "electroskink-move": "4b3bc0b1", "embercowl-block": "43254efa", "embercowl-move": "c1472dd0", "frame-drone-fire": "b9f58ad4", "frame-drone-flux": "6f962691", "frame-drone-ice": "f7d1d395", "frame-drone-water": "987ce359", "frame-elemental-blossom-plain": "c915c23f", "frame-elemental-blossom": "864021d4", "frame-elemental-electric-plain": "024d2655", "frame-elemental-electric": "cd85bb6a", "frame-elemental-fire-plain": "bcebb807", "frame-elemental-fire": "376af47f", "frame-elemental-ice-plain": "9cbad673", "frame-elemental-ice": "0fdd4ebf", "frame-elemental-rock-plain": "6de8ba3b", "frame-elemental-rock": "9f7ab65c", "frame-golem-blossom": "740273f3", "frame-golem-fire": "0e91eb92", "frame-golem-ground": "e9e4f81e", "frame-golem-ice": "3e82f77b", "frame-golem-rock": "5340a19f", "frame-golem-toxic": "83d39aa4", "frame-golem-water": "66290401", "frame-jelly-core": "6a1d3a94", "frame-jelly-electric": "6c170d5f", "frame-jelly-flux": "60a4b69f", "frame-mollusk-blossom": "1acfe103", "frame-mollusk-core": "827de873", "frame-mollusk-flux": "201c47a8", "frame-mollusk-ground": "fd7545d7", "frame-mollusk-rock": "de7ebb29", "frame-spineleg-electric": "02db943a", "frame-spineleg-ground": "8ae2fc92", "frame-spineleg-toxic": "48757891", "frame-spineleg-water": "dae57c1a", "fx-blossom": "b171d195", "fx-core": "999e77b3", "fx-electric": "88fd4dab", "fx-fire": "a98081c1", "fx-flux": "7f791089", "fx-ground": "6b19bacc", "fx-grudge-fire": "12b383da", "fx-grudge-ice": "6917efb3", "fx-ice": "f0f48ae3", "fx-kelvin-ice": "db1894a5", "fx-kelvin-plain": "eb7b0a6b", "fx-rock": "31f2085a", "fx-toxic": "af1b9b74", "fx-water": "f9d79146", "gooproxy-block": "57d50f45", "gooproxy-move": "34c7593c", "grindstone-block": "3715ea17", "grindstone-move": "f60fccb7", "hammerslug-block": "3661c658", "hammerslug-move": "a5d43d94", "hornshell-block": "493393ca", "hornshell-move": "0c2fe268", "hovershell-block": "a615ffcb", "hovershell-move": "e3666ace", "hydrastone-block": "40327c9d", "hydrastone-move": "136a48ae", "igloo-block": "91cc7a4b", "igloo-move": "253f1059", "jellyram-block": "38334aaa", "jellyram-move": "dfb74ba0", "maw-block": "de33f064", "maw-move": "91cc3edb", "mimic-block": "7e8af84d", "mimic-move": "195f2a6d", "quillstone-block": "1cfa6eac", "quillstone-move": "4f801130", "rimestar-block": "e664ad65", "rimestar-move": "32b74000", "rotshard-block": "19f79c60", "rotshard-move": "004ab669", "seeper-block": "e96840f5", "seeper-move": "8264cedd", "shrub-block": "99067ba1", "shrub-move": "8a4b8f22", "sundew-block": "f7ace02f", "sundew-move": "63cf2e4d", "thermite-block": "73e1c689", "thermite-move": "b281be72", "thunderhead-block": "08aa8bf8", "thunderhead-move": "f5c955ed", "tidestrider-block": "ee7df890", "tidestrider-move": "40a95b11", "voidstar-block": "3a9bf23c", "voidstar-move": "4e705146" };
+const IMG_PACKS = { "back": "bf319f1e", "double8": "32dfcd1f", "pack1": "e2dc6c30", "series2": "f22f8636" };
 const IMG_MAP = {
     "img/cards/amorphous_body.png": "img/cards/amorphous_body.webp?v=32b78058",
     "img/cards/arc_capacitor.png": "img/cards/arc_capacitor.webp?v=e03a6d7e",
@@ -21403,6 +21404,603 @@ function energyGemInit(container, el) {
     container.appendChild(img);
 }
 ;
+/* js/packopen.js */
+const PACK_OPEN = {
+    light: { pack1: "#2ff0dc", series2: "#b06bff", double8: "#ffcf1a" },
+    rarity: ["#c3d2ee", "#c3d2ee", "#4fd2ff", "#ffd23a", "#ff5ad6", "#a98bff", "#8ffcff"],
+    hot: 3,
+    W: 340, H: 476,
+    cut: 0.094,
+    segs: 14, sparks: 220, many: 8,
+    arm: 4000
+};
+function packSrc(n) { const v = typeof IMG_PACKS !== "undefined" ? IMG_PACKS[n] : null; return "img/packs/" + n + ".webp" + (v ? "?v=" + v : ""); }
+function packHasArt(id) { return typeof IMG_PACKS !== "undefined" && !!IMG_PACKS[id]; }
+let _po = null, _poWarm = {};
+function packOpenUp() { return !!_po; }
+function packOpenWarm() { if (typeof Image === "undefined" || typeof IMG_PACKS === "undefined")
+    return; for (const n in IMG_PACKS)
+    if (!_poWarm[n]) {
+        const i = _poWarm[n] = new Image();
+        i.src = packSrc(n);
+    } }
+function packOpenCan(rv) {
+    if (typeof glassOn !== "function" || !glassOn() || typeof Element === "undefined" || !Element.prototype || typeof Element.prototype.animate !== "function" || typeof Animation === "undefined" || !("finished" in Animation.prototype) || typeof Promise === "undefined")
+        return false;
+    if (!packHasArt(rv.pack) || !rv.ids.length)
+        return false;
+    return rv.ids.every(id => typeof equipPackIsTactic === "function" && equipPackIsTactic(id)) && (!(rv.energy || []).length || (typeof energySacrificeOn === "function" && energySacrificeOn()));
+}
+const _PO_STOP = {};
+const _poClamp = (v, a, b) => Math.max(a, Math.min(b, v)), _poRnd = (a, b) => a + Math.random() * (b - a);
+function _poEl(cls, html, into) { const e = document.createElement("div"); e.className = cls; if (html)
+    e.innerHTML = html; if (into)
+    into.appendChild(e); return e; }
+const _poPose = p => "translate3d(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px,0) scale(" + p.s.toFixed(4) + ") rotate(" + p.r.toFixed(2) + "deg)";
+function _poPut(e, p) { e._p = Object.assign({ x: 0, y: 0, s: 1, r: 0, o: 1 }, e._p, p); e.style.transform = _poPose(e._p); e.style.opacity = e._p.o; return e; }
+function _poPlay(P, e, frames, ms, o) {
+    return new Promise((ok, no) => {
+        if (P.over)
+            return no(_PO_STOP);
+        const a = e.animate(frames, Object.assign({ duration: P.calm ? Math.min(ms, 140) : ms, easing: "cubic-bezier(.2,.8,.25,1)", fill: "both" }, o, P.calm ? { delay: 0 } : null));
+        P.live.add(a);
+        a.finished.then(() => { P.live.delete(a); if (P.over)
+            no(_PO_STOP);
+        else
+            ok(a); }, () => { P.live.delete(a); no(_PO_STOP); });
+    });
+}
+async function _poGo(P, e, to, ms, o) { const from = e._p, p = Object.assign({}, from, to); e._p = p; const a = await _poPlay(P, e, [{ transform: _poPose(from), opacity: from.o }, { transform: _poPose(p), opacity: p.o }], ms, o); _poPut(e, {}); a.cancel(); }
+const _poWait = (P, ms) => _poPlay(P, P.clock, [{ opacity: 0 }, { opacity: 0 }], ms);
+function _poHurry(P) { for (const a of Array.from(P.live))
+    a.finish(); }
+const _poTap = P => new Promise((ok, no) => { P.tap = { ok: () => { P.tap = null; ok(); }, no: () => no(_PO_STOP) }; });
+const _poLet = p => p.catch(e => { if (e !== _PO_STOP)
+    throw e; });
+function _poDot(P, c) {
+    if (P.dots[c])
+        return P.dots[c];
+    const k = document.createElement("canvas");
+    k.width = k.height = 48;
+    const x = k.getContext("2d"), g = x.createRadialGradient(24, 24, 0, 24, 24, 24);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.22, c);
+    g.addColorStop(1, c + "00");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 48, 48);
+    return P.dots[c] = k;
+}
+function _poSpark(P, x, y, n, cs, o) {
+    if (!P.cx || P.calm)
+        return;
+    o = o || {};
+    for (let i = 0; i < n && P.sparks.length < PACK_OPEN.sparks; i++) {
+        const a = o.a === undefined ? Math.random() * 6.283 : o.a + _poRnd(-(o.w || 0.5), o.w || 0.5), v = _poRnd(0.25, 1) * (o.v || 420);
+        P.sparks.push({ x: x + _poRnd(-1, 1) * (o.sx || 0), y: y + _poRnd(-1, 1) * (o.sy || 0), vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, l: _poRnd(0.4, 1) * (o.l || 1), z: _poRnd(8, 26) * (o.z || 1), c: cs[i % cs.length] });
+    }
+    if (!P.raf) {
+        P.last = _cdNow();
+        P.raf = requestAnimationFrame(() => _poTick(P));
+    }
+}
+function _poTick(P) {
+    P.raf = 0;
+    if (P.over)
+        return;
+    const now = _cdNow(), d = Math.min(0.04, Math.max(0.001, (now - P.last) / 1000)), x = P.cx, h = 1 - 1.6 * d;
+    P.last = now;
+    x.setTransform(P.K, 0, 0, P.K, 0, 0);
+    x.clearRect(0, 0, P.w, P.h);
+    x.globalCompositeOperation = "lighter";
+    let n = 0;
+    for (const p of P.sparks) {
+        p.t += d;
+        if (p.t > p.l)
+            continue;
+        p.vx *= h;
+        p.vy = p.vy * h + 520 * d;
+        p.x += p.vx * d;
+        p.y += p.vy * d;
+        const k = 1 - p.t / p.l, z = p.z * (0.35 + 0.65 * k);
+        x.globalAlpha = k;
+        x.drawImage(_poDot(P, p.c), p.x - z / 2, p.y - z / 2, z, z);
+        P.sparks[n++] = p;
+    }
+    P.sparks.length = n;
+    x.globalAlpha = 1;
+    if (n)
+        P.raf = requestAnimationFrame(() => _poTick(P));
+    else
+        x.clearRect(0, 0, P.w, P.h);
+}
+function _poWave(P, x, y, c, ms, k) { if (P.calm)
+    return; const e = _poEl("po-wave", "", P.stage), at = "translate(" + x + "px," + y + "px) scale("; e.style.borderColor = c; e.animate([{ transform: at + ".2)", opacity: 1 }, { transform: at + (k || 6) + ")", opacity: 0 }], { duration: ms || 700, easing: "ease-out", fill: "both" }).onfinish = () => e.remove(); }
+const _poTid = id => typeof deckKeyId === "function" ? deckKeyId(id) : String(id).replace(/^tactic:/, "");
+function _poCards(rv, later) {
+    const pack = equipPackById(rv.pack) || EQUIP_PACK, k = pack.copies > 1 ? pack.copies : 1, by = new Map();
+    for (const id of rv.ids)
+        by.set(id, (by.get(id) || 0) + k);
+    return Array.from(by).map(([id, n]) => { let have = typeof tacticOwned === "function" ? tacticOwned(_poTid(id)) : n; for (const q of later || [])
+        have -= q.ids.filter(x => x === id).length * k; const c = equipPackCard(id); return { id, c, n, have: Math.max(n, have), bars: equipRarityBars(c) }; }).filter(x => x.c).sort((a, b) => a.bars - b.bars);
+}
+function _poEnergy(list) { const n = {}; for (const el of list)
+    n[el] = (n[el] || 0) + 1; return Object.entries(n).sort((a, b) => b[1] - a[1]); }
+const _poCol = bars => PACK_OPEN.rarity[_poClamp(bars, 0, 6)];
+function _poCard(P, it, lite) {
+    const e = _poEl("po-it po-card" + (lite ? " lite" : "")), aura = lite ? null : _poEl("po-aura", "", e), shake = _poEl("po-shake", "", e), flip = _poEl("po-flip", "", shake);
+    if (aura)
+        aura.setAttribute("aria-hidden", "true");
+    if (!lite)
+        _poEl("po-b", "", flip).style.backgroundImage = 'url("' + packSrc("back") + '")';
+    const f = _poEl("po-f", "", flip);
+    if (it.n > 1)
+        f.appendChild(_poFace(it.c, "two"));
+    f.appendChild(_poFace(it.c, ""));
+    if (!lite && it.bars >= 2) {
+        const m = typeof cardMakerOf === "function" ? cardMakerOf(_poTid(it.id)) : null, h = _poEl("po-holo", "<i></i>", f);
+        if (m && typeof goodsSrc === "function")
+            h.style.webkitMaskImage = h.style.maskImage = 'url("' + goodsSrc("frame-" + m) + '")';
+        e._holo = h;
+    }
+    if (it.n > 1)
+        _poEl("po-x", "×" + it.n, f);
+    const t = _poEl("po-tag", "", e);
+    e._low = it.n > 1 ? 36 : 14;
+    t.style.marginTop = e._low + "px";
+    t.appendChild(_cdEl("span", "po-rar", equipRarityLabel(it.c)));
+    t.appendChild(it.have > it.n ? _cdEl("span", "po-have", "YOU HAVE " + it.have) : _cdEl("span", "po-new", "NEW"));
+    e.style.setProperty("--rc", _poCol(it.bars));
+    e.setAttribute("data-id", it.id);
+    e._it = it;
+    e._tag = t;
+    e._flip = flip;
+    if (lite)
+        e._up = true;
+    P.stage.appendChild(e);
+    P.items.push(e);
+    return _poPut(e, {});
+}
+function _poFace(c, cls) { const s = _cdCard(c, ""); s.classList.add("po-face"); if (cls) {
+    s.classList.add(cls);
+    s.setAttribute("aria-hidden", "true");
+} for (const i of Array.from(s.querySelectorAll("img")))
+    i.loading = "eager"; return s; }
+function _poChip(P, el, n) {
+    const c = energyCardOf(el), src = "img/cards/energy_" + el + ".png", e = _poEl("po-it po-chip", '<img alt="" draggable="false"><b></b><span></span>', P.stage);
+    e.firstChild.src = typeof imgSrc === "function" ? imgSrc(src) : src;
+    e.children[1].textContent = "×" + n;
+    e.children[2].textContent = energyLabel(el);
+    e._c = _cdKindCol(c);
+    e.style.setProperty("--c", e._c);
+    e.setAttribute("data-el", el);
+    P.items.push(e);
+    return _poPut(e, { o: 0 });
+}
+function _poTagOn(P, c, k) { c._tag.style.setProperty("--ts", (k || 1).toFixed(3)); if (c._tagged)
+    return; c._tagged = true; const a = c._tag.animate([{ opacity: 0, marginTop: c._low + 16 + "px" }, { opacity: 1, marginTop: c._low + "px" }], { duration: P.calm ? 1 : 260, easing: "ease-out" }); c._tag.style.opacity = 1; return a; }
+function _poShine(P, c) { const h = c._holo; if (!h || P.calm)
+    return; const twice = c._it.bars >= PACK_OPEN.hot; h.style.opacity = 1; h.firstChild.animate([{ transform: "translateX(-42%)" }, { transform: "translateX(42%)" }], { duration: 1100, easing: "ease-in-out", iterations: twice ? 2 : 1 }).onfinish = () => { h.style.opacity = 0; }; }
+function _poFlip(P, c, ms, over) { c._up = true; return _poPlay(P, c._flip, [{ transform: "rotateY(0deg)" }, { transform: "rotateY(" + over + "deg)", offset: 0.72 }, { transform: "rotateY(180deg)" }], ms, { easing: "cubic-bezier(.45,0,.2,1)" }).then(a => { c._flip.style.transform = "rotateY(180deg)"; a.cancel(); }); }
+function _poFaceUp(c) { if (!c._up) {
+    c._up = true;
+    c._flip.style.transform = "rotateY(180deg)";
+} }
+function _poPack(P, id, light) {
+    const O = PACK_OPEN, h = Math.min(P.h * 0.7, 620, P.w * 0.95), w = h * 564 / 800, u = 'url("' + packSrc(id) + '")', e = _poEl("po-it po-packbox", "", P.stage);
+    e.style.cssText += ";width:" + w + "px;height:" + h + "px;margin:" + -h / 2 + "px 0 0 " + -w / 2 + "px";
+    e.style.setProperty("--rc", light);
+    const p = _poEl("po-pack", "", e), cutY = h * O.cut, zig = [];
+    for (let i = 0; i <= 40; i++)
+        zig.push((i / 40 * 100).toFixed(1) + "% " + (O.cut * 100 + (i % 2 ? 0.55 : -0.2) + _poRnd(-0.12, 0.12)).toFixed(2) + "%");
+    const body = _poEl("po-body", "", p);
+    body.style.backgroundImage = u;
+    body.style.webkitClipPath = body.style.clipPath = "polygon(" + zig.join(",") + ",100% 100%,0 100%)";
+    const slit = _poEl("po-slit", "", p), segs = [];
+    slit.style.top = cutY - 2 + "px";
+    for (let i = 0; i < O.segs; i++) {
+        const s = _poEl("po-seg", "", p);
+        s.style.cssText = "left:" + i * w / O.segs + "px;width:" + (w / O.segs + 0.8) + "px;height:" + (cutY + 1.5) + "px;background-image:" + u + ";background-size:" + w + "px " + h + "px;background-position:" + -i * w / O.segs + "px 0";
+        segs.push(s);
+    }
+    const shine = _poEl("po-shine", "<i></i>", p);
+    shine.style.webkitMaskImage = shine.style.maskImage = u;
+    P.pack = { e, p, segs, slit, shine, w, h, cutY, t: 0, dir: 1, light, open: false };
+    return _poPut(e, { x: P.w / 2, y: P.h * 0.47 });
+}
+function _poTear(K, t, dir) {
+    const N = PACK_OPEN.segs, sw = K.w / N, tip = t * K.w, k = Math.min(N, Math.floor(tip / sw));
+    K.t = t;
+    K.dir = dir;
+    let x = tip, y = K.cutY, a = 0;
+    for (let j = 0; j < k; j++) {
+        const i = dir > 0 ? k - 1 - j : N - k + j, s = K.segs[i].style;
+        a = Math.min(1.25, a + 0.085 + 0.02 * j);
+        x -= Math.cos(a) * sw;
+        y -= Math.sin(a) * sw * 0.9;
+        s.transformOrigin = dir > 0 ? "0 100%" : "100% 100%";
+        s.transform = "translate(" + ((dir > 0 ? x : K.w - x - sw) - i * sw).toFixed(1) + "px," + (y - K.cutY).toFixed(1) + "px) rotate(" + (dir > 0 ? a : -a).toFixed(3) + "rad)";
+        s.filter = "brightness(" + (1 + 0.5 * Math.sin(a * 2.2)).toFixed(2) + ")";
+    }
+    for (let i = 0; i < N; i++)
+        if (dir > 0 ? i >= k : i < N - k) {
+            K.segs[i].style.transform = K.segs[i].style.filter = "";
+        }
+    K.slit.style.opacity = t > 0.02 ? 1 : 0;
+    K.slit.style.width = tip + "px";
+    K.slit.style.left = dir > 0 ? "0" : K.w - tip + "px";
+}
+function _poByHand(P) {
+    const K = P.pack, guide = _poEl("po-guide", "", K.p), hand = _poEl("po-hand", "", K.p);
+    guide.style.top = K.cutY - 1 + "px";
+    hand.style.top = K.cutY + "px";
+    let gone = false;
+    const away = () => { if (!gone) {
+        gone = true;
+        guide.remove();
+        hand.remove();
+        P.hint.classList.add("off");
+    } };
+    return new Promise((ok, no) => {
+        let on = null;
+        const at = e => e.clientX - P.stage.getBoundingClientRect().left - (K.e._p.x - K.w / 2), done = () => { P.drag = null; away(); ok(); };
+        P.drag = { stop: () => no(_PO_STOP), done,
+            down: e => { on = { x: at(e), dir: 0 }; },
+            move: e => {
+                if (!on)
+                    return;
+                const x = at(e);
+                if (!on.dir) {
+                    if (Math.abs(x - on.x) < 9)
+                        return;
+                    on.dir = K.t > 0.02 ? K.dir : Math.sign(x - on.x);
+                    away();
+                }
+                const t = _poClamp(on.dir > 0 ? x / K.w : 1 - x / K.w, 0, 1);
+                if (t > K.t) {
+                    _poTear(K, t, on.dir);
+                    _poSpark(P, K.e._p.x - K.w / 2 + _poClamp(x, 0, K.w), K.e._p.y - K.h / 2 + K.cutY, 2, [K.light, "#ffffff"], { a: -1.57, w: 1.1, v: 260, l: 0.6, z: 0.7 });
+                }
+                if (K.t > 0.82)
+                    done();
+            },
+            up: tap => { const w = on; on = null; if ((w && !w.dir && tap) || K.t > 0.45)
+                done(); } };
+    });
+}
+async function _poTorn(P) {
+    const K = P.pack, from = K.t, t0 = _cdNow(), ms = P.calm ? 40 : 260 * (1 - from) + 60;
+    await new Promise((ok, no) => { const f = () => { if (P.over)
+        return no(_PO_STOP); const q = _poClamp((_cdNow() - t0) / ms, 0, 1); _poTear(K, from + (1 - from) * q, K.dir); if (q < 1)
+        requestAnimationFrame(f);
+    else
+        ok(); }; f(); });
+    const strip = _poEl("po-strip", "", K.e);
+    strip.style.height = K.cutY + "px";
+    for (const s of K.segs)
+        strip.appendChild(s);
+    K.slit.style.opacity = 0;
+    K.open = true;
+    strip.animate([{ transform: "none", opacity: 1 }, { transform: "translate(" + K.dir * K.w * 0.7 + "px," + -K.h * 0.5 + "px) rotate(" + K.dir * 70 + "deg)", opacity: 0 }], { duration: P.calm ? 1 : 620, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" });
+    _poSpark(P, K.e._p.x, K.e._p.y - K.h / 2 + K.cutY, 46, [K.light, "#ffffff", P.a], { a: -1.57, w: 1, v: 640, sx: K.w * 0.45, l: 1.1 });
+}
+const _poWide = P => P.w > P.h * 1.05;
+function _poGrid(P, n, y0, y1, two) {
+    const O = PACK_OPEN, gap = Math.max(14, P.w * 0.02) + (two ? 26 : 0), tag = n > O.many ? 36 : two ? 74 : 50;
+    let b = null;
+    for (let c = 1; c <= n; c++) {
+        const r = Math.ceil(n / c), s = Math.min((P.w - 32 - gap * (c - 1)) / c / O.W, ((y1 - y0) / r - tag) / O.H, 0.98);
+        if (!b || s > b.s + 0.004)
+            b = { s, c, r };
+    }
+    const out = [], rh = b.s * O.H + tag, y = (y0 + y1) / 2 - rh * b.r / 2;
+    for (let i = 0; i < n; i++) {
+        const row = Math.floor(i / b.c), inRow = Math.min(b.c, n - row * b.c);
+        out.push({ x: P.w / 2 + (i % b.c - (inRow - 1) / 2) * (b.s * O.W + gap), y: y + row * rh + b.s * O.H / 2, s: b.s, r: 0, o: 1 });
+    }
+    return out;
+}
+function _poChipRow(P, chips, y, k) {
+    const gap = 10, ws = chips.map(c => c.offsetWidth * k), sum = ws.reduce((a, b) => a + b, 0) + gap * Math.max(0, ws.length - 1);
+    if (sum > P.w - 24 && k > 0.5)
+        return _poChipRow(P, chips, y, k * Math.min(0.97, (P.w - 24) / sum));
+    let x = (P.w - sum) / 2;
+    return chips.map((c, i) => { const w = c.offsetWidth, at = { x: x - w * (1 - k) / 2, y, s: k, r: 0, o: 1 }; x += ws[i] + gap; return at; });
+}
+function _poSay(P, big, small, y) { const h = P.hint; h.textContent = ""; if (big)
+    h.appendChild(document.createTextNode(big)); if (small)
+    h.appendChild(_cdEl("small", null, small)); h.classList.toggle("off", !big && !small); if (y !== undefined)
+    h.style.top = y + "px"; }
+async function _poRun(P) {
+    const O = PACK_OPEN, K = P.pack, to = Object.assign({}, K.e._p), from = P.rv.from;
+    _poPut(K.e, from ? { x: from.x - P.ox, y: from.y - P.oy, s: from.w / K.w, r: 4 } : { y: -K.h, r: -8, s: 0.9 });
+    K.e.style.visibility = "hidden";
+    await P.ready;
+    if (P.over)
+        throw _PO_STOP;
+    K.e.style.visibility = "";
+    await _poGo(P, K.e, to, 620, { easing: "cubic-bezier(.2,1.3,.4,1)" });
+    _poPut(K.e, { r: 0 });
+    K.shine.firstChild.animate([{ transform: "translateX(-45%)" }, { transform: "translateX(45%)" }], { duration: 900, easing: "ease-in-out" });
+    P.at = "pack";
+    _poSay(P, "SWIPE ACROSS THE TOP", "TO TEAR IT OPEN", K.e._p.y + K.h / 2 + 14);
+    await _poByHand(P);
+    _poSay(P);
+    await _poTorn(P);
+    P.at = "out";
+    const wide = _poWide(P), foot = wide ? 150 : 210, mid = { x: P.w / 2, y: (P.h - foot) / 2 - 8 }, big = _poClamp((P.h - foot - 86) / O.H, 0.5, 1.2), top = K.e._p.y - K.h / 2, cards = P.cards, chips = P.chips, n = cards.length, out = [];
+    const stack = j => ({ x: mid.x - j * 10, y: mid.y - j * 7, s: big * 0.94, r: j * -1.6, o: 1 });
+    cards.forEach((c, i) => { c.style.visibility = ""; c.style.zIndex = 5; _poPut(c, { x: P.w / 2 + (i - n / 2) * 2, y: K.e._p.y + 10, s: K.w * 0.84 / O.W, o: 1 }); });
+    const row = _poChipRow(P, chips, P.h - (wide ? 46 : 56), wide ? 0.9 : 0.85);
+    chips.forEach((c, i) => {
+        _poPut(c, { x: P.w / 2 - c.offsetWidth / 2, y: top + 20, s: 0.4, o: 0 });
+        c.style.zIndex = 8;
+        out.push(_poGo(P, c, { x: P.w / 2 + (i - (chips.length - 1) / 2) * 120 - c.offsetWidth / 2, y: Math.max(40, top - 60 - 20 * (i % 2)), s: 1, o: 1 }, 340, { delay: i * 90 }).then(() => _poGo(P, c, row[i], 420, { easing: "cubic-bezier(.5,0,.2,1)" })).then(() => _poSpark(P, row[i].x + 40, row[i].y, 6, [c._c, "#ffffff"], { v: 200, l: 0.5 })));
+    });
+    cards.forEach((c, i) => out.push(_poGo(P, c, { y: K.e._p.y - K.h * 0.24 }, 460, { delay: 120 }).then(() => _poGo(P, c, stack(i), 420))));
+    out.push(_poWait(P, 420).then(() => _poGo(P, K.e, { y: P.h + K.h, r: 5 }, 480, { easing: "cubic-bezier(.6,0,.9,.4)" })));
+    await Promise.all(out);
+    K.e.remove();
+    const side = (P.w - O.W * big) / 2, ts = wide ? _poClamp((side - 60) / 2 / O.W, 0.18, 0.46) : 0.24, left = Math.ceil((n - 1) / 2), tray = i => wide ? { x: i < left ? side / 2 + (i - (left - 1) / 2) * (O.W * ts + 18) : P.w - side / 2 + (i - left - (n - 2 - left) / 2) * (O.W * ts + 18), y: mid.y, s: ts, r: 0 } : { x: P.w / 2 + (i - (n - 1) / 2) * O.W * ts * 1.16, y: P.h - 160, s: ts, r: 0 };
+    for (let i = 0; i < n; i++) {
+        const c = cards[i], it = c._it, hot = i === n - 1 && it.bars >= O.hot, col = _poCol(it.bars), y = mid.y + big * O.H / 2;
+        P.at = "card" + i;
+        if (hot) {
+            P.ov.classList.add("tense");
+            c.classList.add("hot");
+            _poSay(P, "LAST CARD", "TAP TO FLIP IT", y + 12);
+        }
+        else if (!i)
+            _poSay(P, "TAP TO FLIP", "", y + 12);
+        if (!i || hot)
+            await _poTap(P);
+        _poSay(P);
+        c.style.zIndex = 12;
+        if (hot) {
+            await _poGo(P, c, { x: mid.x, y: mid.y + 8, s: big * 0.86, r: 0 }, 240);
+            c.classList.remove("hot");
+            P.ov.classList.remove("tense");
+        }
+        const f = _poFlip(P, c, hot ? 620 : 380, hot ? 204 : 192), g = _poGo(P, c, { x: mid.x, y: mid.y, s: big, r: 0 }, hot ? 560 : 340, { easing: "cubic-bezier(.2,1.5,.4,1)" });
+        await _poWait(P, hot ? 300 : 170);
+        _poSpark(P, mid.x, mid.y, 6 + (it.bars - 1) * 34, [col, "#ffffff"], { v: 120 + it.bars * 240, sx: O.W * big * 0.4, sy: O.H * big * 0.4, l: 0.6 + it.bars * 0.2 });
+        if (it.bars >= O.hot) {
+            _poWave(P, mid.x, mid.y, col);
+            _poWave(P, mid.x, mid.y, "#ffffff", 900, 8);
+        }
+        await Promise.all([f, g]);
+        _poTagOn(P, c, 1 / big);
+        _poShine(P, c);
+        for (let j = i + 1; j < n; j++)
+            _poLet(_poGo(P, cards[j], stack(j - i - 1), 260));
+        if (!i && n > 1)
+            _poSay(P, "", "TAP FOR THE NEXT CARD", y + 48 + c._low * big);
+        await _poTap(P);
+        _poSay(P);
+        if (i < n - 1) {
+            c._tag.style.opacity = 0;
+            c._tagged = false;
+            c.style.zIndex = 6;
+            _poLet(_poGo(P, c, tray(i), 330, { easing: "cubic-bezier(.4,0,.2,1)" }));
+            await _poWait(P, 90);
+        }
+    }
+    await _poSpread(P);
+}
+async function _poSpread(P, ms) {
+    P.at = "spread";
+    P.ov.classList.remove("tense");
+    P.skip.classList.add("off");
+    _poSay(P);
+    const O = PACK_OPEN, cards = P.cards, chips = P.chips, row = chips.length ? 78 : 0, g = _poGrid(P, cards.length, 8, P.h - 88 - row, cards.some(c => c._it.n > 1)), at = _poChipRow(P, chips, P.h - 88 - row / 2 + 2, 1), done = [];
+    P.ov.classList.toggle("many", cards.length > O.many);
+    cards.forEach((c, i) => { c.style.visibility = ""; c.style.zIndex = 5; c.classList.remove("hot"); _poFaceUp(c); _poTagOn(P, c, _poClamp(0.74 / g[i].s, 0.8, 2.2)); done.push(_poGo(P, c, g[i], ms || 520, { delay: i * 40 })); });
+    chips.forEach((c, i) => done.push(_poGo(P, c, at[i], ms || 480, { delay: i * 40 })));
+    await Promise.all(done);
+    cards.forEach(c => _poShine(P, c));
+    P.at = "end";
+    P.done = true;
+    _poEnd(P);
+}
+function _poEnd(P) {
+    const rv = P.rv, pack = P.of, box = rv.box, more = _cdRevealQueue.length, B = (t, fn, main) => { const b = _cdEl("button", "po-act" + (main ? " main" : ""), t); b.type = "button"; _cdClick(b, () => fn(b)); P.acts.appendChild(b); if (typeof shardMarks === "function")
+        shardMarks(b); return b; };
+    const buy = (label, why, fn) => { let armed = 0; if (why)
+        return; B(label, b => { if (_cdNow() < armed) {
+        fn();
+        return;
+    } armed = _cdNow() + PACK_OPEN.arm; b.textContent = "TAP AGAIN · " + label.replace(/^.*(◆\d+)$/, "$1"); if (typeof shardMarks === "function")
+        shardMarks(b); b.classList.add("armed"); }, true); };
+    P.acts.textContent = "";
+    if (more) {
+        B("NEXT PACK · " + (box ? box.i + 1 + " OF " + box.n : more + " MORE"), () => _cdRevealClose(), true);
+        if (box && box.all)
+            B("OPEN THE REST", () => _poRest(P));
+    }
+    else if (box && box.all && !rv.whole) {
+        B("SEE ALL " + box.n + " PACKS", () => _poRest(P), true);
+        B("DONE", () => _cdRevealClose());
+    }
+    else {
+        if (rv.shop) {
+            if (rv.whole)
+                buy("OPEN ANOTHER BOX · ◆" + shopBoxPrice(pack), shopBoxWhyNot(pack), () => { _cdBuyBox(pack); cardsRender(true); });
+            else
+                buy("OPEN ANOTHER · ◆" + pack.price, equipPackWhyNot(pack), () => { _cdBuyPack(pack); cardsRender(true); });
+        }
+        B("DONE", () => _cdRevealClose(), !P.acts.firstChild);
+    }
+    P.acts.classList.remove("off");
+}
+function _poRest(P) { const b = P.rv.box; _cdRevealQueue = []; _cdReveal = { pack: P.rv.pack, ids: [].concat.apply([], b.all.map(r => r.ids)), energy: [].concat.apply([], b.all.map(r => r.energy)), fresh: [], dupes: [], box: b, whole: true, shop: P.rv.shop }; cardsRender(true); }
+async function _poZoom(P, c) {
+    if (P.up) {
+        const z = P.up;
+        P.up = null;
+        P.scrim.classList.remove("on");
+        P.acts.classList.remove("off");
+        P.ov.classList.toggle("many", P.cards.length > PACK_OPEN.many);
+        await _poGo(P, z, z._home, 220);
+        z.style.zIndex = 5;
+        return;
+    }
+    if (!c)
+        return;
+    P.up = c;
+    c._home = Object.assign({}, c._p);
+    c.style.zIndex = 26;
+    P.scrim.classList.add("on");
+    P.acts.classList.add("off");
+    P.ov.classList.remove("many");
+    await _poGo(P, c, { x: P.w / 2, y: P.h / 2 - 16, s: Math.min(1.25, (P.h - 110) / PACK_OPEN.H, (P.w - 40) / PACK_OPEN.W), r: 0 }, 260);
+}
+function _poSkip(P) {
+    if (P.over || P.done || P.at === "spread")
+        return;
+    const Q = _poStart(P.ov, P.rv, true);
+    return Q;
+}
+function _poStart(ov, rv, skip) {
+    packOpenStop();
+    const pack = equipPackById(rv.pack) || EQUIP_PACK, calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches, a = PACK_OPEN.light[pack.id] || "#7fd8ff";
+    ov.textContent = "";
+    ov.className = "cr-overlay po";
+    ov.style.setProperty("--a", a);
+    _poEl("po-room", '<div class="po-beam"></div><div class="po-floor"></div><div class="po-dark"></div>', ov).setAttribute("aria-hidden", "true");
+    const stage = _poEl("po-stage", "", ov), P = { ov, stage, rv, of: pack, a, calm, live: new Set(), items: [], sparks: [], dots: {}, raf: 0, over: false, tap: null, drag: null, up: null, done: false, at: "in", w: 0, h: 0, ox: 0, oy: 0 };
+    _po = P;
+    P.clock = _poEl("po-clock", "", stage);
+    P.hint = _poEl("po-hint off", "", stage);
+    P.scrim = _poEl("po-scrim", "", stage);
+    P.acts = _poEl("po-acts off", "", stage);
+    const cv = document.createElement("canvas");
+    cv.className = "po-fx";
+    stage.appendChild(cv);
+    P.cx = cv.getContext && cv.getContext("2d");
+    if (rv.box && !rv.whole)
+        stage.appendChild(_cdEl("div", "po-left", pack.name + " · " + rv.box.i + " OF " + rv.box.n));
+    P.skip = _cdEl("button", "po-act po-skip", "SKIP");
+    P.skip.type = "button";
+    _cdClick(P.skip, () => _poSkip(P));
+    stage.appendChild(P.skip);
+    const its = _poCards(rv, rv.whole ? [] : _cdRevealQueue);
+    if (rv.whole)
+        its.sort((x, y) => y.bars - x.bars);
+    const light = _poCol(Math.max.apply(null, its.map(i => i.bars)));
+    const begin = () => {
+        const r = stage.getBoundingClientRect();
+        P.w = Math.round(r.width) || (typeof innerWidth === "number" ? innerWidth : 1180);
+        P.h = Math.round(r.height) || (typeof innerHeight === "number" ? innerHeight : 820);
+        P.ox = r.left;
+        P.oy = r.top;
+        P.K = Math.min(1.5, (typeof devicePixelRatio === "number" && devicePixelRatio) || 1);
+        cv.width = P.w * P.K;
+        cv.height = P.h * P.K;
+        P.cards = its.map(it => _poCard(P, it, rv.whole));
+        P.cards.slice().reverse().forEach(c => stage.insertBefore(c, P.hint));
+        P.chips = _poEnergy(rv.energy || []).map(([el, n]) => _poChip(P, el, n));
+        P.ready = Promise.race([Promise.all(Array.from(ov.querySelectorAll("img")).filter(i => !i.complete).map(i => new Promise(ok => { i.onload = i.onerror = ok; })).concat([pack.id, "back"].map(n => { packOpenWarm(); const i = _poWarm[n]; return !i || i.complete ? 0 : new Promise(ok => { i.addEventListener("load", ok); i.addEventListener("error", ok); }); }))), new Promise(ok => setTimeout(ok, 2500))]);
+        P.cards.forEach(c => { _poPut(c, { x: P.w / 2, y: P.h * 0.42, s: 0.4, o: 0 }); c.style.visibility = "hidden"; });
+        P.chips.forEach(c => _poPut(c, { x: P.w / 2, y: P.h * 0.7, o: 0 }));
+        const end = skip || rv.whole;
+        if (!end)
+            _poPack(P, pack.id, light);
+        else
+            P.skip.classList.add("off");
+        (end ? P.ready.then(() => { if (P.over)
+            throw _PO_STOP; return _poSpread(P, 280); }) : _poRun(P)).catch(e => { if (e === _PO_STOP || P.over)
+            return; console.error("the pack's opening stopped", e); if (!end)
+            _poStart(ov, rv, true); });
+    };
+    P.begin = begin;
+    if (ov.isConnected)
+        begin();
+    else
+        Promise.resolve().then(() => { if (!P.over)
+            begin(); });
+    if (typeof ResizeObserver !== "undefined") {
+        P.ro = new ResizeObserver(() => {
+            if (P.over || !P.w)
+                return;
+            const r = stage.getBoundingClientRect();
+            if (Math.abs(r.width - P.w) < P.w * 0.1 && Math.abs(r.height - P.h) < P.h * 0.15)
+                return;
+            _poStart(ov, rv, P.at !== "in" && P.at !== "pack");
+        });
+        P.ro.observe(stage);
+    }
+    return P;
+}
+function packOpenStop() {
+    const P = _po;
+    if (!P)
+        return;
+    _po = null;
+    P.over = true;
+    if (P.ro)
+        P.ro.disconnect();
+    if (P.raf)
+        cancelAnimationFrame(P.raf);
+    if (P.tap)
+        P.tap.no();
+    if (P.drag)
+        P.drag.stop();
+    for (const a of Array.from(P.live))
+        a.cancel();
+    P.live.clear();
+}
+function packOpenBox(rv) {
+    const ov = _cdEl("div", "cr-overlay po");
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-label", "A PACK OPENED");
+    let press = null;
+    const at = e => { const P = _po; return P && P.ov === ov ? P : null; }, button = e => e.target && e.target.closest && e.target.closest("button");
+    ov.addEventListener("pointerdown", e => { const P = at(); if (!P || button(e))
+        return; press = { x: e.clientX, y: e.clientY }; if (P.drag) {
+        try {
+            ov.setPointerCapture(e.pointerId);
+        }
+        catch (x) { }
+        P.drag.down(e);
+    } });
+    ov.addEventListener("pointermove", e => { const P = at(); if (!P)
+        return; if (P.drag)
+        P.drag.move(e); _poTilt(P, e); });
+    ov.addEventListener("pointercancel", () => { press = null; const P = at(); if (P && P.drag)
+        P.drag.up(false); });
+    ov.addEventListener("pointerup", e => { const P = at(); if (!P || !press)
+        return; press = null; packOpenTap(e.clientX, e.clientY); });
+    ov.addEventListener("click", e => e.stopPropagation());
+    _poStart(ov, rv, false);
+    return ov;
+}
+function _poTilt(P, e) { const K = P.pack; if (!K || P.calm || K.open)
+    return; const x = _poClamp((e.clientX - P.ox) / P.w * 2 - 1, -1, 1), y = _poClamp((e.clientY - P.oy) / P.h * 2 - 1, -1, 1); K.p.style.transform = "rotateY(" + (x * 13).toFixed(1) + "deg) rotateX(" + (-y * 9).toFixed(1) + "deg)"; K.shine.firstChild.style.transform = "translateX(" + (x * 38).toFixed(1) + "%)"; }
+function packOpenTap(x, y) {
+    const P = _po;
+    if (!P)
+        return false;
+    if (P.drag) {
+        P.drag.up(true);
+        return true;
+    }
+    if (P.done) {
+        if (P.live.size)
+            return false;
+        const hit = P.up || P.cards.filter(c => Math.abs(x - P.ox - c._p.x) < PACK_OPEN.W * c._p.s / 2 && Math.abs(y - P.oy - c._p.y) < PACK_OPEN.H * c._p.s / 2).pop();
+        if (hit)
+            _poLet(_poZoom(P, hit));
+        return !!hit;
+    }
+    if (P.tap) {
+        P.tap.ok();
+        return true;
+    }
+    if (P.at !== "in" && P.at !== "pack")
+        _poHurry(P);
+    return true;
+}
+;
 /* js/cardsui.js */
 let cardsPanelOpen = false, _cdOpts = {}, _cdSig = "", _cdTimer = 0, _cdArm = null;
 const CARDS_ARM_MS = 3000;
@@ -21476,6 +22074,8 @@ function cardsClose() {
     if (_cdMkVisit && typeof marketShopSeen === "function")
         marketShopSeen(marketPricedKeys());
     _cdMkVisit = false;
+    if (typeof packOpenStop === "function")
+        packOpenStop();
     cardsPanelOpen = false;
     _cdOpts = {};
     _cdArm = null;
@@ -21487,7 +22087,7 @@ function cardsClose() {
     _cdTimer = 0;
     const root = document.getElementById("cardsRoot");
     if (root) {
-        root.classList.remove("open");
+        root.classList.remove("open", "po-up");
         root.textContent = "";
     }
     if (document.body)
@@ -21699,27 +22299,22 @@ function _cdTwoTaps(key, fn) { return () => { if (_cdArmed(key)) {
 }
 else
     _cdArm = { id: key, until: _cdNow() + CARDS_ARM_MS }; }; }
-function _cdRv(L, box) { return { pack: L.pack, ids: L.ids.slice(), fresh: L.fresh.slice(), energy: (L.energy || []).slice(), dupes: (L.dupes || []).slice(), box: box || null }; }
+function _cdRv(L, box) { return { pack: L.pack, ids: L.ids.slice(), fresh: L.fresh.slice(), energy: (L.energy || []).slice(), dupes: (L.dupes || []).slice(), box: box || null, shop: true }; }
+function _cdPackFrom(pack) { const el = typeof document !== "undefined" && document.querySelector ? document.querySelector('#cardsRoot .gs-pack[data-pack="' + pack.id + '"] .gs-foilpic:last-child') : null, r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null; return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: el.offsetWidth || r.width } : null; }
+function _cdBuyPack(pack) { const from = _cdPackFrom(pack); if (equipPackOpen(undefined, pack) && equipPackLast)
+    _cdReveal = Object.assign(_cdRv(equipPackLast), { from }); }
+function _cdBuyBox(pack) { const from = _cdPackFrom(pack), got = shopBoxOpen(pack); if (!got)
+    return; const rv = got.map((L, i) => _cdRv(L, { i: i + 1, n: got.length, all: got })); rv[0].from = from; _cdReveal = rv.shift(); _cdRevealQueue = rv; }
 function _cdForGood() { return typeof equipAllForGood === "function" && equipAllForGood(); }
 function _cdNewTag() { return _cdForGood() ? "NEW · YOURS FOR GOOD" : "NEW · FOUND FOR THIS RUN"; }
 function _cdDupTag(c) { return "DUPLICATE · +◆" + equipSellPrice(c) + " SHARDS (YOU HAVE IT)"; }
 function _cdPackOpenBtn(pack, short) {
     const why = equipPackWhyNot(pack), key = pack === EQUIP_PACK ? "pack" : "pack:" + pack.id, armed = _cdArmed(key);
-    return _cdBtn(armed ? "TAP AGAIN TO OPEN" : (short ? "OPEN ◆" : "OPEN A PACK ◆") + pack.price, why || (armed ? "◆" + pack.price + " OF YOUR SHARDS · " + _cdPackCards(pack) + " CARDS" : _cdPackCards(pack) + " CARDS · " + (pack.energy ? pack.energy + " ENERGY · " : "") + _cdPackGuarantee(pack) + " AT LEAST"), "#ffe733", _cdTwoTaps(key, () => {
-        if (equipPackOpen(undefined, pack) && equipPackLast)
-            _cdReveal = _cdRv(equipPackLast);
-    }), !!why);
+    return _cdBtn(armed ? "TAP AGAIN TO OPEN" : (short ? "OPEN ◆" : "OPEN A PACK ◆") + pack.price, why || (armed ? "◆" + pack.price + " OF YOUR SHARDS · " + _cdPackCards(pack) + " CARDS" : _cdPackCards(pack) + " CARDS · " + (pack.energy ? pack.energy + " ENERGY · " : "") + _cdPackGuarantee(pack) + " AT LEAST"), "#ffe733", _cdTwoTaps(key, () => _cdBuyPack(pack)), !!why);
 }
 function _cdPackBoxBtn(pack, short) {
     const bkey = "box:" + pack.id, bwhy = shopBoxWhyNot(pack), bp = shopBoxPrice(pack), barmed = _cdArmed(bkey), n = EQUIP_MARKET.box.packs;
-    const bb = _cdBtn(barmed ? "TAP AGAIN TO OPEN THE BOX" : short ? "BOX · " + n + " FOR " + EQUIP_MARKET.box.pays + " · ◆" + bp : "OPEN A BOX ◆" + bp, bwhy || (barmed ? "◆" + bp + " OF YOUR SHARDS · " + n + " PACKS, ONE AFTER ANOTHER" : n + " PACKS FOR THE PRICE OF " + EQUIP_MARKET.box.pays + " · ONE AFTER ANOTHER"), "#ffb347", _cdTwoTaps(bkey, () => {
-        const got = shopBoxOpen(pack);
-        if (!got)
-            return;
-        const rv = got.map((L, i) => _cdRv(L, { i: i + 1, n: got.length }));
-        _cdReveal = rv.shift();
-        _cdRevealQueue = rv;
-    }), !!bwhy);
+    const bb = _cdBtn(barmed ? "TAP AGAIN TO OPEN THE BOX" : short ? "BOX · " + n + " FOR " + EQUIP_MARKET.box.pays + " · ◆" + bp : "OPEN A BOX ◆" + bp, bwhy || (barmed ? "◆" + bp + " OF YOUR SHARDS · " + n + " PACKS, ONE AFTER ANOTHER" : n + " PACKS FOR THE PRICE OF " + EQUIP_MARKET.box.pays + " · ONE AFTER ANOTHER"), "#ffb347", _cdTwoTaps(bkey, () => _cdBuyBox(pack)), !!bwhy);
     bb.classList.add("cd-boxbtn");
     return bb;
 }
@@ -22279,12 +22874,14 @@ function _cdGsPackTile(pack) {
     t.setAttribute("data-pack", pack.id);
     const art = _cdEl("div", "gs-packart");
     for (let i = 0; i < 2; i++) {
-        const f = _cdEl("div", "gs-foil");
-        f.appendChild(_cdEl("b", null, "CONDUIT"));
-        f.appendChild(_cdEl("b", null, pack.name));
+        const f = _cdEl("img", "gs-foilpic");
+        f.alt = "";
+        f.draggable = false;
+        f.src = packSrc(pack.id);
         art.appendChild(f);
     }
     t.appendChild(art);
+    packOpenWarm();
     const info = _cdEl("div", "gs-packinfo");
     info.appendChild(_cdEl("div", "gs-kicker", "BOOSTER PACK"));
     info.appendChild(_cdEl("div", "gs-packname", pack.name));
@@ -22776,6 +23373,8 @@ function _cdSqFace(open) {
 }
 const CD_REVEAL = { first: 0.85, gap: 0.5, rise: 0.75, slot: 250, space: 24 };
 function _cdRevealBox(rv) {
+    if (typeof packOpenCan === "function" && packOpenCan(rv))
+        return packOpenBox(rv);
     const pack = equipPackById(rv.pack) || EQUIP_PACK, cards = rv.ids.map(typeof equipPackCard === "function" ? equipPackCard : equipCard).filter(Boolean).concat((rv.energy || []).map(el => typeof energyCardOf === "function" ? energyCardOf(el) : null).filter(Boolean)), n = cards.length, step = CD_REVEAL.slot + CD_REVEAL.space;
     const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const top = Math.max.apply(null, cards.map(equipRarityBars).concat([0])), end = still ? 0 : CD_REVEAL.first + Math.max(0, n - 1) * CD_REVEAL.gap + CD_REVEAL.rise;
@@ -22855,7 +23454,8 @@ function _cdRevealBox(rv) {
     return ov;
 }
 function _cdRevealClose() { if (!_cdReveal)
-    return; _cdReveal = null; if (_cdRevealQueue.length) {
+    return; _cdReveal = null; if (typeof packOpenStop === "function")
+    packOpenStop(); if (_cdRevealQueue.length) {
     _cdReveal = _cdRevealQueue.shift();
     cardsRender(true);
     return;
@@ -22999,6 +23599,7 @@ function cardsRender(force) {
         shardMarks(root);
     if (_cdReveal)
         root.appendChild(_cdRevealBox(_cdReveal));
+    root.classList.toggle("po-up", !!_cdReveal && packOpenUp());
 }
 let _cdOptSay = "";
 function _cdOptionsBody(body, sec) {
@@ -89133,7 +89734,7 @@ function gameLoop() {
 const MENU_REST = 6;
 let _menuRest = 0;
 function menuRests() {
-    const over = (typeof ccOpenTab !== "undefined" && !!ccOpenTab) || (typeof cardPickIsOpen === "function" && cardPickIsOpen());
+    const over = (typeof ccOpenTab !== "undefined" && !!ccOpenTab) || (typeof cardPickIsOpen === "function" && cardPickIsOpen()) || (typeof packOpenUp === "function" && packOpenUp());
     if (!over || typeof VIEW3D === "undefined" || !VIEW3D.showing) {
         _menuRest = 0;
         return false;

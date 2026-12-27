@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pack opening: three ways to try</title>
+<meta name="claude:search" content="A playable draft of opening foil card packs in a game. Pick one of three ways to open (tear, spread, hold to crack), pick a pack or a box of six, and open it by touch: swipe, tap or press and hold. Dark glass room, foil packs, card flips.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><link rel="stylesheet" href="style.css"></head><body>
+<div id="room"><div class="beam"></div><div class="floor"></div><div class="dark"></div></div>
+<div id="app">
+ <div id="bar"><div class="grp" id="ways"><button class="tab" data-w="A"><b>A</b>Tear and flip</button><button class="tab" data-w="B"><b>B</b>Spread on the table</button><button class="tab" data-w="C"><b>C</b>Hold to crack</button></div>
+ <div class="grp" id="packs"><button class="tab p" data-p="pack1">Pack 1</button><button class="tab p" data-p="series2">Series 2</button><button class="tab p" data-p="double8">Double Eight</button><button class="tab p" id="box" aria-pressed="false">Box of six</button></div></div>
+ <div id="stage"><div id="left"></div><button class="tab off" id="skip">Skip</button><div id="hint"></div><div id="scrim"></div><canvas id="fx"></canvas><div id="acts" class="off"></div></div>
+</div>
+<script src="data.js"></script><script src="app.js"></script></body></html>
