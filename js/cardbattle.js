@@ -3296,7 +3296,7 @@ _cb.inst = _cbInstFresh();
 function instinctOn() { return CARD_BATTLE.instinct === true && _cb.phase === "on"; }
 function cardBattleInstinct() { const I = _cb.inst || _cbInstFresh(); return { on: instinctOn(), ticks: I.ticks, level: I.level, pending: I.pending, hand: I.hand, el: Object.assign({}, I.el), picks: I.picks.slice(), toNext: INSTINCT.perLevel }; }
 function instinctTick(n, at) {
-    if (!instinctOn() || !(n > 0)) return; if (typeof passivesWakeBlocks === "function" && passivesWakeBlocks(at)) return; const I = _cb.inst; I.ticks += n;
+    if (!instinctOn() || !(n > 0)) return; const I = _cb.inst; I.ticks += n;
     while (I.level < INSTINCT.top && I.ticks >= INSTINCT.perLevel - 1e-9) { I.ticks -= INSTINCT.perLevel; I.level++; }   // (a level earned: one more card a round, nothing to choose, 2026-12-19)
     if (I.level >= INSTINCT.top) I.ticks = 0;   // (THE TOP LEVEL, 6 since 2026-12-19 (5 from build 2026-11-17gw, DEALT-CARDS.md §6.4.35): nothing earned past it)
     if (at && typeof floatingTexts !== "undefined" && !cardBattleBigHides()) floatingTexts.push({ world: true, x: at.x, y: at.y, text: "+" + n + " INSTINCT", color: "#ffe733", size: 11, life: 50, vy: -0.04, inst: true });   // (no words in a zoom, THE WORDS IN A ZOOM; whole ticks only since 2026-12-20)
@@ -3515,7 +3515,7 @@ function _cbOrder(f, kind, id, target) {   // a card dropped in your round: held
     let tc = null; if (cardBattleDeckOn() && (kind === "chance" || kind === "shuffle")) { tc = kind === "chance" ? id : kind;   // (BLOCK is the follower's own since 2026-12-11, §9.33: no card of the hand)
         if (!_cbTcSpend(tc)) { _cbEnRefund(f, paid); return say("NOT IN THE HAND"); } }   // (THE DECK: the hand's card leaves the hand as it is held; taken back, it comes back)
     const lock = _cbSpeedOn() && aimK === "tile" && foe && !fl ? (() => { const q = _cbSq(foe), h = cardHex(q[0], q[1]); return { x: h[0], y: h[1], tile: true }; })() : null;   // (BY SPEED, HITS WHO'S THERE: a blast dropped on an enemy keeps the hex it stands on now)
-    _cb.orders.push({ f, kind, walkPath, walkFrom, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (lock || fl || foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc, free2, grab, at: ++_cbSeq });
+    _cb.orders.push({ f, kind, current: kind === "walk" && typeof passivesCurrent === "function" ? passivesCurrent(f) : 0, walkPath, walkFrom, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (lock || fl || foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc, free2, grab, at: ++_cbSeq });
     if (free2) f._cbFree2--;   // (DOUBLE TIME's free order: spent by this one)
     const second = _cb.acted.has(f); if (second) { if (kind === "walk" && f._cbRide > 0) f._cbRide--; _cbSecondUse(f); } _cb.acted.add(f); _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ORDER " + _cb.orders.length + " \u00b7 " + card.name, until: _cbF() + 90 };
     if (kind === "walk" && !second && f._cbRideF !== (_cb.fights || 0) && typeof equipBattle === "function" && equipBattle(f, "ride")) {   // CURRENT RIDER: once a battle, its MOVE given, another MOVE ("its tile lights up again", the owner, 2026-12-05)
@@ -3621,7 +3621,7 @@ function _cbNextOrder() {
                 if (!target) { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + (o.target && live.indexOf(o.target) >= 0 ? " \u00b7 ITS TARGET MOVED OUT OF REACH" : " \u00b7 ITS TARGET IS GONE"), until: _cbF() + 90 }; _cb.acted.add(f); _cbEnRefund(f, o.paid); continue; }   // (lost: its energy back, §2.15; still there but pushed off, by a knockback before its turn: said so)
             }
         }
-        if (o.kind === "walk" && target && target.tile && _cb.lay && !_cbStepPath(f, target.x, target.y)) { const short = _cbWalkShort(f, o); if (short) { target = short; _cbLogAdd((typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ITS HEX WAS TAKEN \u00b7 STOPS SHORT", "you"); } }   // (ITS HEX TAKEN, or its way shut, since it was ordered: as far along its path as it can, as BY SPEED: _cbSpeedOrder; the owner, 2026-12-27)
+        if (o.kind === "walk" && target && target.tile && _cb.lay && !_cbStepPath(f, target.x, target.y)) { const short = _cbWalkShort(f, o); if (short) { target = short; _cbLogAdd((typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + _cbShortWhy(f, o) + " \u00b7 STOPS SHORT", "you"); } }   // (ITS HEX TAKEN, or its way shut, since it was ordered: as far along its path as it can, as BY SPEED: _cbSpeedOrder; the owner, 2026-12-27)
         _cb.playPaid = o.paid || []; _cb.playFor = f;   // (its cost was paid as the order was given: the card reads as paid for)
         const ok = cardBattlePlay(f, o.kind, o.id, target);   // (_cb.playing: it plays now)
         _cb.playPaid = null; _cb.playFor = null;
@@ -3781,7 +3781,7 @@ function _cbPassTick(T, u, f0) {
 }
 function _cbSpeedOn() { return !!CARD_BATTLE.speedRound && planOn(); }
 function cardBattleSpeedRound() { return _cbSpeedOn(); }
-function cardBattleSpeedOf(u) { if (!u) return 0; const fd = u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null; return (u.baseMoveSpeed || u.moveSpeed || 0) * (u.paceMult > 0 ? u.paceMult : 1) * _cbFormPace(fd); }   // (its lasting pace: cardBattleSpeedTier's)
+function cardBattleSpeedOf(u) { if (!u) return 0; const fd = u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null; return (u.baseMoveSpeed || u.moveSpeed || 0) * (u.paceMult > 0 ? u.paceMult : 1) * _cbFormPace(fd) * (typeof passivesPace === "function" ? passivesPace(u) : 1); }   // (its lasting pace: cardBattleSpeedTier's; and RUNNING CURRENT, js/passives.js)
 // THE SPEED CARDS (the card audit of 2026-12-21, the owner: "Act earlier in the round"): the order's tier (SLOW 0, NORMAL 1, FAST 2, by its lasting pace, cardBattleSpeedTier's lines) and what its cards
 // add (js/cards.js equipSpeedEdge: a big one a tier up, a small one a tie won; VOLTAGE FIELD's ties): the round is ordered by the tier, then the pace, then a tie won, then the coin. With no card it is the
 // order as before (the tier follows the pace). A robot's form is read the same, should it wear one. Only the order: its hexes stay its pace's.
@@ -3840,7 +3840,7 @@ function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
     for (const s of L) { s.sp = Math.round(cardBattleSpeedOf(s.u) * 1e6) / 1e6; const E = cardBattleSpeedEdge(s.u); s.tier = _cbTierN(s.u) + E.tier; s.tie = E.tie ? 1 : 0; s.flip = _cbRnd();   // (THE SPEED CARDS, 2026-12-21: a tier up, a tie won)
         s.ord = s.side === "you" && s.u._cbHairR === _cb.round ? -1 : s.side === "you" && s.u._cbLateR === _cb.round ? 1 : 0;   // (HAIR TRIGGER first, LATE BLOOM last, 2026-12-22: ahead of / behind speed; BLOCKs already resolved cards-first above)
         if (s.ord) s.word = s.ord < 0 ? "HAIR TRIGGER" : "LATE BLOOM"; }
-    L.sort((p, q) => p.ord - q.ord || q.tier - p.tier || q.sp - p.sp || q.tie - p.tie || ((p.u.evolved === "electroskink") !== (q.u.evolved === "electroskink") ? (p.u.evolved === "electroskink" ? -1 : 1) : p.flip - q.flip));   // (STATIC WAKE: the Electro Skink wins pace ties)
+    L.sort((p, q) => p.ord - q.ord || q.tier - p.tier || q.sp - p.sp || q.tie - p.tie || p.flip - q.flip);
     for (const [a, b] of (_cb.pace || [])) {   // (PACE TRADE: the two slots trade whole, act-twice orders together, in play order)
         const i = L.findIndex(s => s.u === a), j = L.findIndex(s => s.u === b); if (i < 0 || j < 0 || i === j) continue;
         const tmp = L[i]; L[i] = L[j]; L[j] = tmp; L[i].pace = true; L[j].pace = true;
@@ -3895,6 +3895,10 @@ function _cbSpeedNext() {   // the slots, one after another, until one's turn is
 }
 // A MOVE CUT SHORT (2026-12-27): of the path a MOVE planned (`walkPath`: its steps, its destination last), the farthest hex before its destination that no one stands on and that it can still
 // walk to from where it is now; null: none. A hop's or a tunnel's middle is no place to stop.
+function _cbShortWhy(f, o) {   // why a MOVE stops short: someone on its hex or its way shut, or (RUNNING CURRENT) energy it had as it was ordered gone since
+    const k = cardHexKey(o.target.x, o.target.y); if (typeof passivesCurrent === "function" && f.evolved === "electroskink" && o.current > passivesCurrent(f) && !_cbFighters().some(a => a && a !== f && !a.dead && !_cb.out.has(a) && cardHexKey(..._cbSq(a)) === k)) return "LESS ENERGY NOW";
+    return "ITS HEX WAS TAKEN";
+}
 function _cbWalkShort(f, o) {
     const P = (o && o.walkPath) || []; if (P.length < 2 || !_cb.lay) return null; const taken = new Set();
     for (const a of _cbFighters()) if (a && a !== f && !a.dead && !_cb.out.has(a)) { const q = _cbSq(a); taken.add(cardHexKey(q[0], q[1])); }
@@ -3937,7 +3941,7 @@ function _cbSpeedOrder(o) {   // one of f's orders at its slot: "act" when its t
                 _cbLogAdd(lab + " \u00b7 WAITS FOR " + _cbLogName(occ) + " TO CLEAR ITS HEX", "you"); _cb.acted.add(f); return "next"; }
             // ITS HEX TAKEN: IT WALKS AS FAR AS IT CAN (the owner, 2026-12-27, of an enemy that got to its hex first: "my whole movement path was denied because he moved to that one spot when I had moved up
             // 3 other spaces"): the farthest free hex of the path it planned, one it can still walk to; none (its hex was one step off, or its way is shut): it holds, as before
-            const short = _cbWalkShort(f, o); if (short) { target = short; _cbLogAdd(lab + " \u00b7 ITS HEX WAS TAKEN \u00b7 STOPS SHORT", "you"); }
+            const short = _cbWalkShort(f, o); if (short) { target = short; _cbLogAdd(lab + " \u00b7 " + _cbShortWhy(f, o) + " \u00b7 STOPS SHORT", "you"); }
             else { _cbLogAdd(lab + " \u00b7 ITS HEX STAYED TAKEN \u00b7 HOLDS", "you"); return lost("ITS HEX STAYED TAKEN"); } }
         else if (_cb.lay && !_cbStepPath(f, o.target.x, o.target.y)) { const short = _cbWalkShort(f, o); if (short) { target = short; _cbLogAdd(lab + " \u00b7 ITS WAY IS SHUT \u00b7 STOPS SHORT", "you"); } } }   // (its hex free but out of its reach now, someone standing in its way: as far along its path as it can)
     _cb.playPaid = o.paid || []; _cb.playFor = f;

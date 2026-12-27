@@ -4,7 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17ys` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17yr`; not on main) · BLOSSOM'S CARDS: A RECYCLE YOU PICK
+### Build `2026-11-17yw` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17yu`; not on main) · THE ELECTRO SKINK RUNS FASTER THE MORE ENERGY IT HAS
+- **The owner:** "There should be a creature that gets faster the more energy it has. You should figure out which one that is, and that should be its new passive."
+- **RUNNING CURRENT,** the ELECTRO SKINK's new passive, in STATIC WAKE's place: each energy on it, up to 3, lets its MOVE go 1 hex farther (3 hexes with none, 6 with three) and has it act earlier. Only energy on the Skink counts, and spending it slows it again. A robot's Skink the same. The numbers and the name are provisional. `PASSIVES.md` §1a.
+- `js/passives.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/unitinfo.js`, `js/effectmarks.js`; `tests/passives.js`.
+- **Verified:** @@V@@
+
+### Build `2026-11-17yw` · branch `claude/zen-cerf-3m8mq5` (first stamped `2026-11-17ys` over main's `yr`, then `2026-11-17yw` over main's `yu`; not on main) · BLOSSOM'S CARDS: A RECYCLE YOU PICK
 - **The owner:** "build Blossom", of the agent's draft as listed (`CARD-REDESIGN.md` §6.8). (The game writes the element BLOOM.)
 - **A RECYCLE you pick:** your discard pile opens, you tap the cards you want, energy or tactic, and DONE puts them back into your deck. Only cards that were there before this round. UNDO brings them back; END TURN takes what is marked.
 - **New:** SECOND SPRING (1: RECYCLE 3 cards you pick, BURNED), PERENNIAL (2: your squad heals 3% for each card that went back into your deck this battle, up to 30%).
