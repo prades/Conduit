@@ -4,6 +4,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17yp` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17yl`; not on main) · FLUX'S CARDS: TRADE AND NEVER HERE
+- **The owner:** "Build", of the agent's draft as listed (`CARD-REDESIGN.md` §6.7).
+- **TRADE:** give up a card of your hand for any card, energy or tactic, that was in your discard pile before this round. A card that trades is BURNED once used.
+- **NEVER HERE:** a card made by ELSEWHERE can be played once more straight from your discard pile, one card a round, at its full price; then it is BURNED. A violet dot on DISC says when; tap it, tap a lit card, and it stands with your hand. UNDO or PUT BACK returns it.
+- **New:** LOST AND FOUND (0: this attack, TRADE a card), DEJA VU (2: +25% damage, +100% from your discard pile).
+- **Changed:** SWAP also trades a card and is BURNED; PHASE SWAP also burns the top 2 cards of their deck.
+- **The robots:** the Flux Carrier has FLUX's own cards and plays them by your rules; SUDS plays its ELSEWHERE cards from its pile. The log says when a card came from there.
+- Every number is provisional.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/cardfan.js`, `js/battleui.js`, `js/cardinfo.js`, `js/effectmarks.js`, `js/cardmakers.js`, `js/cardicons.js`, `game.html`; `tests/flux.js` (new).
+- **Verified:** `tests/flux.js`; the whole way by real taps in a real battle in a browser at an iPad's size (the pile opened, a card out of it and back, a trade); the Flux Carrier and SUDS measured (`CARD-REDESIGN.md` §6.7). **Not verified:** on a real iPad; by a person.
+
 ### Build `2026-11-17yl` · branch `claude/start-game-project-HSh7Z` (built over main's `2026-11-17yj`, merged with main's `2026-11-17yk`; on main on the owner's "Push", 2026-12-27) · A MOVE WHOSE HEX WAS TAKEN WALKS AS FAR AS IT CAN
 - **The owner, from a game:** "I selected to go to a tile, and then the enemy, I guess, chose to go to that same tile. He got there first, but my whole movement path was denied because he moved to that one spot when I had moved up 3 other spaces."
 - **The fault:** a MOVE whose hex was taken when its turn came was lost whole: the follower held where it stood (a rule written for a teammate that never left the hex; an enemy on it got the same).
