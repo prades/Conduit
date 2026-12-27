@@ -51,3 +51,8 @@
 - **At rest: "prongs twitch"**: the prongs tap and rub together, making little sparks. (Passed over: plates open and close; revs like an engine.)
 - **Everyday attack: "prong jab"**: it whips round and stabs with its two tail prongs; **Piercing**. (Passed over: snips; metal slugs; rams.)
 - **Second attack**, typed by the owner: **"It should be a forward facing attack that grants extra movement spaces for 2 turns it's 2 hex wide and 3 in one direction"**. How many extra spaces, cost and name open. (Offered: speeds up one friend; launches a friend; a fast lane; one more hit.)
+  - **Enemies in the zone: "friends only"**: they feel nothing, so it does no damage. (Passed over: enemies hurt too; enemies slowed.)
+- **Ability: "friends nearby are fast"**: a friend that starts its turn next to it can move a little farther. How much: open. (Passed over: speed makes damage; hit and run; hard to hit.)
+- **Ultimate: "launches the team"**: it shoots each friend straight at an enemy, and they hit as they land. Damage, who goes where, cost and name open. (Passed over: whole team speeds up; everyone strikes again; top-speed dash.)
+- **Species: Drone.** (Passed over: Spine-legged; Mollusk; Golem.)
+- **Open:** its map utility (every Technician has one: `FOLLOWER-UTILITIES.md`), every number.
