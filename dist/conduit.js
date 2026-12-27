@@ -51266,7 +51266,7 @@ function uniEnergyHeld() { const D = typeof _cbDrag !== "undefined" ? _cbDrag : 
 function uniEnergySync() { if (typeof document !== "undefined" && document.body && document.body.classList)
     document.body.classList.toggle("uni-en", uniEnergyHeld()); }
 function uniEnergyRoom(sq) {
-    if (!uniformOn() || !sq || typeof document === "undefined" || !document.body || !document.body.style)
+    if (!uniformOn() || !sq || typeof document === "undefined" || !document.body || !document.body.style || typeof document.body.style.setProperty !== "function")
         return;
     const L = [...sq.querySelectorAll(".cf-chip.un:not(.un-you)")];
     L.forEach((c, i) => c.style.setProperty("--j", String(L.length - 1 - i)));
