@@ -3800,6 +3800,30 @@ function cardBattleSpeedOf(u) { if (!u) return 0; const fd = u.evolved && typeof
 function _cbTierN(u) { const t = cardBattleSpeedTier(u); return t === "FAST" ? 2 : t === "NORMAL" ? 1 : 0; }
 function cardBattleSpeedEdge(u) { return typeof equipSpeedEdge === "function" ? equipSpeedEdge(u) : { tie: false, tier: 0 }; }
 function cardBattleSpeedOrder() { return _cb.sqAll.map(s => ({ n: s.n, u: s.u, side: s.side, now: s === _cb.slot, done: !!s.done, word: s.word || null, pace: !!s.pace })); }   // (pace: PACE TRADE, 2026-12-22, marked on the strip)   // (the round's order, shown only while it plays out)
+// WHERE ONE STANDS IN THE ROUND'S ORDER, and two of them compared (under 0: p goes before q; 0: a tie, the coin's). One rule for the round itself (_cbSpeedStart) and for the squad's own order on its
+// tiles (cardBattleSquadOrder): THE SPEED CARDS (2026-12-21) a tier up, a tie won; HAIR TRIGGER first, LATE BLOOM last (2026-12-22: ahead of / behind speed). RUNNING CURRENT, the Electro Skink's pace by its energy, is in cardBattleSpeedOf
+function _cbSpeedKey(s) {
+    s.sp = Math.round(cardBattleSpeedOf(s.u) * 1e6) / 1e6; const E = cardBattleSpeedEdge(s.u); s.tier = _cbTierN(s.u) + E.tier; s.tie = E.tie ? 1 : 0; s.up = E.tier;
+    s.ord = s.side === "you" && s.u._cbHairR === _cb.round ? -1 : s.side === "you" && s.u._cbLateR === _cb.round ? 1 : 0; return s;
+}
+function _cbSpeedCmp(p, q) { return p.ord - q.ord || q.tier - p.tier || q.sp - p.sp || q.tie - p.tie; }
+// YOUR SQUAD'S ORDER (the owner, 2026-12-27: "a speed tier list [...] they'll also be placed in the right order"): your
+// followers still up, first to act first: { u, n (its number; two in a tie have the same one), same (it is in a tie: the coin is tossed as the round plays out), tier (0 SLOW, 1 NORMAL, 2 FAST, as its cards
+// make it for the order), up (the tiers its cards add) }. Yours alone: where the enemies come between is not told while you plan (docs/INSTINCT-BATTLES.md §9.29). As the round plays out, in the places the
+// round gave them (the coin's, ECHO STEP's). Not told where the order is not by speed (?instinct=off). It only reads: no dice of the battle's are rolled for it
+function cardBattleSquadOrder() {
+    if (!_cbSpeedOn() || !_cb || !_cb.squad) return [];
+    const L = _cbSquad().filter(f => _cbAlive(f)).map(u => _cbSpeedKey({ u, side: "you" })); L.sort(_cbSpeedCmp);
+    const at = u => L.findIndex(s => s.u === u), acts = u => _cb.orders.some(o => o.f === u && o.kind !== "block");
+    for (const s of L) s.k = 0; for (let i = 1; i < L.length; i++) L[i].k = _cbSpeedCmp(L[i - 1], L[i]) ? i : L[i - 1].k;
+    L.forEach((s, i) => { s.n = s.k + 1; s.same = L.some((q, j) => j !== i && q.k === s.k); });
+    const swap = (i, j) => { const a = L[i], b = L[j], n = a.n, m = a.same; a.n = b.n; a.same = b.same; b.n = n; b.same = m; L[i] = b; L[j] = a; };
+    if (_cb.playing && _cb.sqAll.length) {   // (the round's own places)
+        const done = []; for (const s of _cb.sqAll) if (s.side === "you" && done.indexOf(s.u) < 0 && at(s.u) >= 0) done.push(s.u);
+        const seats = L.map((s, i) => i).filter(i => done.indexOf(L[i].u) >= 0), who = done.map(u => L[at(u)]); seats.forEach((i, k) => { L[i] = who[k]; }); L.forEach((s, i) => { s.n = i + 1; s.same = false; });
+    } else for (const [a, b] of (_cb.pace || [])) { const i = at(a), j = at(b); if (i >= 0 && j >= 0 && i !== j && acts(a) && acts(b)) swap(i, j); }   // (PACE TRADE, placed: the two trade places)
+    return L.map(s => ({ u: s.u, n: s.n, same: s.same, tier: s.tier, up: s.up }));
+}
 function _cbSpeedClear() { _cb.moveWait = []; _cb.foePlan = new Map(); _cb.sq = []; _cb.sqAll = []; _cb.slot = null; _cb.sq0 = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.trail = null; _cb.pass = null; }
 function _cbFoePreyOk(a, t) { return !!t && !t.dead && !(t.health <= 0) && !t._swallowedBy && !t.untargetable && !(typeof rockHid === "function" && rockHid(t)) && (typeof circuitFoePrey !== "function" || circuitFoePrey(a, t)) && _cbSmokeOk(a, t); }
 // NONE HELD (2026-12-21; the owner: in a fight with the ICE CARRIER "it'll like freeze up [...] the turns are skipping"): one of yours held inside a robot's form (its FROST MAW's ABSOLUTE ZERO, a
@@ -3849,10 +3873,9 @@ function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
     _cb.sq0 = new Map(); _cb.trail = new Map(); _cb.pass = null; for (const u of _cbFighters()) { const q = _cbSq(u); _cb.sq0.set(u, cardHexKey(q[0], q[1])); _cb.trail.set(u, [[q[0], q[1]]]); }   // (where everyone stands as the play-out begins: A MOVED TARGET)
     const L = []; for (const f of _cbSquad()) if (f && _cb.orders.some(o => o.f === f)) L.push({ u: f, side: "you" });   // BY SPEED: your followers with an order, and every enemy
     for (const a of _cb.foes) if (_cbFoeOk(a) && !a.showcaseDummy) L.push({ u: a, side: "foe", word: _cb.foePlan.get(a) && _cb.foePlan.get(a).block ? "BLOCKS" : null });
-    for (const s of L) { s.sp = Math.round(cardBattleSpeedOf(s.u) * 1e6) / 1e6; const E = cardBattleSpeedEdge(s.u); s.tier = _cbTierN(s.u) + E.tier; s.tie = E.tie ? 1 : 0; s.flip = _cbRnd();   // (THE SPEED CARDS, 2026-12-21: a tier up, a tie won)
-        s.ord = s.side === "you" && s.u._cbHairR === _cb.round ? -1 : s.side === "you" && s.u._cbLateR === _cb.round ? 1 : 0;   // (HAIR TRIGGER first, LATE BLOOM last, 2026-12-22: ahead of / behind speed; BLOCKs already resolved cards-first above)
+    for (const s of L) { _cbSpeedKey(s); s.flip = _cbRnd();
         if (s.ord) s.word = s.ord < 0 ? "HAIR TRIGGER" : "LATE BLOOM"; }
-    L.sort((p, q) => p.ord - q.ord || q.tier - p.tier || q.sp - p.sp || q.tie - p.tie || p.flip - q.flip);
+    L.sort((p, q) => _cbSpeedCmp(p, q) || p.flip - q.flip);
     for (const [a, b] of (_cb.pace || [])) {   // (PACE TRADE: the two slots trade whole, act-twice orders together, in play order)
         const i = L.findIndex(s => s.u === a), j = L.findIndex(s => s.u === b); if (i < 0 || j < 0 || i === j) continue;
         const tmp = L[i]; L[i] = L[j]; L[j] = tmp; L[i].pace = true; L[j].pace = true;
