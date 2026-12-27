@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17yk` · branch `claude/element-chart` (over main's `2026-11-17yj`; not on main) · ENERGY IN YOUR HAND: THE TILES GROW, THE HAND DUCKS
+- **The owner:** "the hand needs to minimize, and the cards for the creatures should get a little bigger [...] whenever you're hovering over one of the tiles, the roster tiles, it should grow bigger, indicating that you're putting the energy on it [...] you pull it over to the giant player creature card, it should get highlighted."
+- While energy is dragged, the hand goes down to its edge and your followers' tiles grow; the one under your finger is bigger still and gold. A follower's open card goes gold when the energy is over it.
+- **Fixed on the way:** what you hold went behind a follower's open card; it is in front now. A tactic card held over a tile lights it gold too (red when it cannot take it).
+- `UI-STYLE.md` (ENERGY HELD); `js/battleui.js`, `js/cardfan.js`, `js/cardbattle.js`, `game.html`; `tests/uniform.js` (two checks more).
+
 ### Build `2026-11-17yj` · branch `claude/sharp-meitner-whvn59` (first stamped `yh`; over main's `2026-11-17yi`; on main on the owner's "Push", 2026-12-27) · LOSE IN THE UNDERGROUND AND YOU WAKE IN THE CLINIC
 - **The owner:** "whenever you lose your followers, lose a fight in Underground, you teleport to the clinic."
 - **Your whole squad down to a robot of The Underground**, you wake before the table in HIT and STAND's clinic, your followers beside you at full health. The rival has its last word, then HIT and STAND start on you. Upstairs a loss is still the Crystal; walking out of a fight still moves nobody.

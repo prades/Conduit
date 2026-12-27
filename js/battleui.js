@@ -284,6 +284,17 @@ function _uniPortLift() {
       if (on && you && yb > want) B.style.setProperty("--un-lift", Math.round(yb - want) + "px"); else B.style.removeProperty("--un-lift"); }
     if (typeof _cfBankDock === "function") _cfBankDock(); _uniHandLay();
 }
+// ENERGY IN YOUR HAND, HELD (the owner, 2026-12-27: "whenever I'm in a battle and I'm moving energy from my hand to a follower, the hand needs to minimize, and the cards for the creatures should get
+// a little bigger. And [...] whenever you're hovering over one of the tiles, the roster tiles, it should grow bigger, indicating that you're putting the energy on it. And also, whenever you have the
+// creature selected and [...] you pull it over to the giant player creature card, it should get highlighted"): while an energy card of the hand, or a gem of the bank, is dragged, your followers'
+// tiles are bigger, your tile and the bank stepping up to make room (game.html body.uni-en); the hand is down to its edge (UNI_EN.peek; a gem of the bank leaves it up: it may go back there). The
+// tile under the finger is bigger still and gold, and so is a follower's open card (js/cardbattle.js _cbOntoMark), for every card that goes onto a follower. The sizes the agent's, provisional
+const UNI_EN = { peek: 14 };   // (of each card's top left in sight, points; js/cardfan.js CARD_FAN.peek for any other card)
+function uniEnergyHeld() { const D = typeof _cbDrag !== "undefined" ? _cbDrag : null; return !!D && D.kind === "energy" && uniformOn(); }
+function uniEnergySync() { if (typeof document !== "undefined" && document.body && document.body.classList) document.body.classList.toggle("uni-en", uniEnergyHeld()); }   // (js/cardfan.js cardFanDragged: a drag begun, ended, or the hand made anew under it)
+function uniEnergyRoom(sq) {   // (the squad's tiles made: each one's place from the foot, and how many your own tile stands over, for game.html's steps)
+    if (!uniformOn() || !sq || typeof document === "undefined" || !document.body || !document.body.style) return; const L = [...sq.querySelectorAll(".cf-chip.un:not(.un-you)")]; L.forEach((c, i) => c.style.setProperty("--j", String(L.length - 1 - i))); document.body.style.setProperty("--en-n", String(L.length));
+}
 function uniPortHolds(ev) { if (!_uniPortOn() || !ev) return false; const r = _uniPop.el.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right + 24 && ev.clientY >= r.top && ev.clientY <= r.bottom; }   // (a card dragged over it: let go on its follower, not in the fight, js/cardfan.js cardFanHolds)
 // STEP 6, THE HAND (the owner, 2026-12-26: "The hands are going to get pretty big now, up to 7 cards, maybe 8. So make sure you're smashing the cards in. And the little surrender and pass turn
 // thing, that might need to move up, because I'm going to want to have the entirety of the hand stretch from the left side roster window all the way to the right side of the screen"; the

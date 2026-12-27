@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-27 — Energy held: the hand ducks, the followers' tiles grow, the open card lights
+- **Decision** (the owner): while energy is dragged from the hand to a follower "the hand needs to minimize, and the cards for the creatures should get a little bigger"; the tile under the finger "should grow bigger, indicating that you're putting the energy on it"; over a follower's open card, "it should get highlighted".
+- A look only. The sizes and the gold are the agent's, provisional. `UI-STYLE.md` (ENERGY HELD); build `2026-11-17yk`.
+
 ### 2026-12-27 — A card whose bonus grows is a STACKER; the collection shows a card as a battle does
 - **Decision** (the owner): of SNOWBALL, COMPOUND, STACKER and RAMP UP, "STACKER", on "The ones that grow", seven cards, not the ones that double or triple a hit. A name only. The collection holds the decks' cards, and a tap on one shows what a battle shows.
 - **Then** (the owner, the same day): ON A ROLL is one too ("I was thinking so. Why not"), eight cards; "Make the reason a stacker card is a stacker card obvious by explaining its effect": the pane says what it counts, step by step. Its label over the picture was refused ("just plopped onto the card"); of a brand strip, a chart behind the product and one ribbon: "C, one ribbon".
