@@ -205,6 +205,7 @@ function _cfFace(d, f) {
 function _cfDeckIds() { const D = typeof deckActive === "function" ? deckActive() : null; return D && D.cards && typeof deckKeyKind === "function" ? Object.keys(D.cards).filter(k => deckKeyKind(k) === "tactic").map(deckKeyId) : []; }
 function cardFanSync(E, html, away) {
     if (!E || !E.scr || typeof document === "undefined" || !document.createElement) return;
+    if (away && typeof uniBankFlyHold === "function" && uniBankFlyHold()) away = false;   // (THE HAND'S ENERGY ON ITS WAY TO YOUR BANK, js/battleui.js, the owner, 2026-12-27: your tile stays up till the last one has clicked in)
     const on = cardFanOn(); if (E.scr.classList) E.scr.classList.toggle("cf-on", on);
     if (!on) { if (typeof cardInfoHide === "function") cardInfoHide(); if (_cf && _cf.el && _cf.el.remove) _cf.el.remove(); if (_cf && _cf.bank && _cf.bank.remove) _cf.bank.remove(); _cfPileClose(); _cf = null; return; }
     if (!_cf) { _cf = { el: null, key: "", up: null, html: "", view: "hand", who: undefined, popAt: -1e9 }; if (typeof cardMakersWarm === "function") cardMakersWarm(_cfDeckIds()); if (typeof formCardsWarm === "function") formCardsWarm(typeof _cb !== "undefined" ? _cb.squad : [], _cfDeckIds()); }   // (the deck's products fetched as the battle begins)

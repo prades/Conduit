@@ -766,6 +766,7 @@ function equipKindLabel(c) {
     if (c.kind === "class") return "CLASS · " + (c.aura ? _equipElementLabel(c.aura.el) + " " : "") + _equipRoleLabel(c.match);
     if (c.kind === "subclass") return "SUBCLASS · " + equipSubclassLabel(c.match);
     if (c.kind === "player") return "PLAYER" + (c.match ? " · " + _equipClassLabel(c.match) : "") + (c.kit && c.kit.el ? " · " + _equipElementLabel(c.kit.el) : "") + (!c.test && !equipPlayerLive() ? " · INACTIVE" : "");   // (REMOVED FOR NOW, 2026-12-21: the tag)
+    if (c.kind === "tactic" && c.ctype === "direct") return "DIRECT · NO FOLLOWER'S TURN";   // (a DIRECT card, 2026-12-27: js/decks.js)
     if (c.kind === "tactic" && c.ctype === "team") return "TEAM · PLAYED BY YOU";   // (a TEAM card: the cube's, never a follower's, docs/TEAM-CARDS.md)
     if (c.kind === "tactic") return "TACTIC · " + (c.deck && c.role && c.classCard ? (typeof roleLabel === "function" ? roleLabel(c.role) : String(c.role).toUpperCase()) + " CLASS · ANY FOLLOWER" : c.deck && c.role ? (typeof roleLabel === "function" ? roleLabel(c.role) : String(c.role).toUpperCase()) + "S" : c.deck && c.elOnly ? _equipElementLabel(c.elOnly) + " FOLLOWERS" : "ANY FOLLOWER");   // (a deck's tactic card with a class, or of one element: step 5)
     if (c.kind === "form") return "SPECIAL ATTACK · " + _equipFormName(c.match);

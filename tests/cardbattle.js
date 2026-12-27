@@ -4101,7 +4101,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.shop = ids.every(id => shopSinglesKeys().indexOf('tactic:' + id) >= 0); o.oldDeal = ['brawler', 'sniper', 'camper'].some(r => _cbChanceIds({ role: r }).some(id => CARD_CHANCE[id].team)); o.icon = ids.every(id => cardIconHas(id) && cardIconHas('tactic:' + id));
             return o; })()`);
         same(r.t, 'team:TEAM:3:::precision:true:true:false team:TEAM:2:::refined:true:true:false', 'type, word, cost, no own element, no element, rarity, ownable, TEAM, no class card');
-        same(r.others, 'cold_storage,huddle,hold_the_line,power_share,overclock,blast_shield,for_the_fallen,overdraft,pace_trade,shoulder_to_shoulder,house_rules,cash_out', 'the TEAM cards (the pros/cons set\'s three, 2026-12-22; the Dec 9-10 set\'s three, 2026-12-11; the casino\'s two banned ones, 2026-12-19)'); same(r.ctype, 'team', 'its slab\'s type');
+        same(r.others, 'huddle,hold_the_line,power_share,overclock,blast_shield,for_the_fallen,overdraft,pace_trade,shoulder_to_shoulder,house_rules,cash_out', 'the TEAM cards (the pros/cons set\'s three, 2026-12-22; the Dec 9-10 set\'s three, 2026-12-11; the casino\'s two banned ones, 2026-12-19)'); same(r.ctype, 'team', 'its slab\'s type');
         same(r.slab, 'PLAYED BY YOU · COST 3 FROM YOUR HAND, ANY ENERGY · Until your next round: the next hit on each follower does no damage.', 'its slab');
         same(r.face, 'team|3|Played by you|Any energy <b>in your hand</b>|Every follower|all|', 'its face'); same(r.fx, 'Every follower gains 1 energy of its element.', 'POWER SHARE\'s words');
         same(r.shop, true, 'on the shop\'s shelf'); same(r.oldDeal, false, 'never in the old deal'); same(r.icon, true, 'its symbol');

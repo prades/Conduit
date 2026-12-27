@@ -85,13 +85,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
     group('COLD STORAGE');
     const K = J(`(function(){ const o = {}, roles = ['brawler', 'sniper', 'camper'], C = CARD_CHANCE.cold_storage; o.def = [C.name, tacticType('cold_storage'), C.el, roles.map(r => tacticCostFor('cold_storage', r)).join(''), cardMakerOf('cold_storage'), typeof tacticD8 === 'function' && tacticD8('cold_storage')];
-        o.pack = equipPackTactics(EQUIP_PACK).some(c => String(c.id || c).replace(/^tactic:/, '') === 'cold_storage');
+        o.direct = [TACTIC_TYPE_WORDS.direct, CARD_FACE_TYPES.direct[0], tacticCardOf('cold_storage').ctype, tacticFaceModel('cold_storage').who, tacticType('hold_the_line'), CARD_FACE_TYPES[tacticType('hold_the_line')][0], UNI_SETS.indexOf('direct') > UNI_SETS.indexOf('team')]; o.pack = equipPackTactics(EQUIP_PACK).some(c => String(c.id || c).replace(/^tactic:/, '') === 'cold_storage');
         __go('carrier_fire', { 'tactic:cold_storage': 3, 'tactic:pierce': 9, 'energy:ice': 12 }); _cb.inst.level = 2; __deal(['cold_storage'], []); o.alone = [cardBattleTeam('cold_storage'), _cb.tc.hand.join(), String((_cb.say && _cb.say.text) || '')];
         __deal(['cold_storage', 'pierce'], []); const acted = _cb.orders.length; o.play = cardBattleTeam('cold_storage'); o.picking = cardIcePicking(); o.pick = cardIcePick('tactic', 'pierce'); o.after = [cardIce(_cb) && cardIce(_cb).id, _cb.tc.hand.join(), _cb.tc.used.join(), _cb.orders.length === acted, __log(/COLD STORAGE/).length > 0];
         __end(); o.next = [cardIce(_cb) && cardIce(_cb).id, __hand(_cb)]; __deal(['cold_storage', 'pierce'], []); o.second = [cardBattleTeam('cold_storage'), String((_cb.say && _cb.say.text) || '')];
         const tell = cardBattleTeamTell('cold_storage'); o.tell = tell && tell.ok; o.marks = typeof fxMarksOf === 'function' ? 1 : 0; return o; })()`);
-    check('the card: COLD STORAGE, a card you play yourself (a TEAM card\'s way), ICE, free for every class, KELVIN+CROSS\'s; in Pack 1, not one of DOUBLE EIGHT\'s', () => {
-        same(JSON.stringify(K.def), '["COLD STORAGE","team","ice","000","kelvin",false]', 'the card'); same(K.pack, true, 'in Pack 1');
+    check('the card: COLD STORAGE, a DIRECT card (the owner, 2026-12-27: cards played directly "should have their own category"; its name, "DIRECT"; "TEAM stays TEAM"), ICE, free for every class, KELVIN+CROSS\'s; in Pack 1, not one of DOUBLE EIGHT\'s; its tag, its band and its words say DIRECT, a TEAM card\'s still TEAM', () => {
+        same(JSON.stringify(K.def), '["COLD STORAGE","direct","ice","000","kelvin",false]', 'the card'); same(K.pack, true, 'in Pack 1'); same(JSON.stringify(K.direct), '["DIRECT","DIRECT","direct","No follower\'s turn","team","TEAM",true]', 'DIRECT on it; HOLD THE LINE a TEAM card');
     });
     check('played with another card in your hand: you pick the card, it goes ON ICE, COLD STORAGE to the discard pile, no follower\'s order used, said in the log; the card is still on ice next round', () => {
         same(JSON.stringify([K.play, K.picking, K.pick]), '[true,true,true]', 'played, the pick open, picked'); same(JSON.stringify(K.after), '["pierce","","cold_storage",true,true]', 'on ice'); same(JSON.stringify(K.next), '["pierce",2]', 'next round');

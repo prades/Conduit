@@ -17,7 +17,7 @@
 **It replaces §1's hand** (five at first, then a draw of your Instinct level into a hand you keep). The owner: "Let's make the adjustments and go to where the hand is refreshed every single round. You start off with 1 matching your instinct, and it gets refreshed every single turn round. This makes it to where freeze cards, or for the ice cards, have more playability with their freeze effect. And you should make a card that says freeze another card." By question box:
 - **How many cards a round:** "Exactly your Instinct level". The first round too: no opening five. At Instinct level 1 that is a hand of one card. The hand's seven is still the most.
 - **The cards you did not play:** "Back into the deck", which is shuffled. What you played is in the discard pile, as before.
-- **Energy left in your hand:** "Whenever you end your turn with energy in your hand, make a little animation where the energy is sent up to your bank". As you END TURN it goes to your bank; a spark of its colour flies from where its card stood to the bank's strip, and the bank's new gems pop when your tile is back (`js/battleui.js` `_uniBankFly`).
+- **Energy left in your hand:** "Whenever you end your turn with energy in your hand, make a little animation where the energy is sent up to your bank". Shown sparks that flew to where the bank had stood (your tile was put away as you END TURN): "make it to where the energy goes to the bank and a player tile, not nothing. It needs to visibly show, like clicking into the energy bank." **So:** as you END TURN your tile and its bank stay up; a spark of each energy's colour flies from where its card stood to its own place in the bank, and its gem clicks in there as it lands, one after another; then your tile is put away as the round plays out (`js/battleui.js` `uniBankFlyNote`, `uniBankFlyHold`, `_uniBankFly`, `_uniStore`; `js/cardfan.js` `cardFanSync`). About a second in all; a player who asked for less motion gets no spark and no wait.
 - **A card ON ICE** is out of the hand, so the refresh leaves it: the point of the change (`CARD-REDESIGN.md` §6.5, and COLD STORAGE there).
 - **The Circuit's robots** play by the same rule (`js/circuitcards.js` `_ccDraw`): a robot's energy to its bank and the rest of its hand back into its deck as its round begins, its Instinct level drawn. A robot now puts on ice the dearest card it holds when none is waiting for its time (it was: only a card whose time had not come, or that it could not pay for).
 
@@ -25,8 +25,11 @@
 - Energy the bank has no room for (it holds your Instinct level) goes back into the deck with the hand.
 - A card thrown away with DISCARD is in the discard pile, and no card comes in its place: the hand is the level's, exactly.
 - UPLINK, SLEIGHT and LUCKY DRAW still add 1 to the hand; OVERDRAFT's debt still takes 1 from the next two.
-- **The Circuit tutorial's two battles keep the hand as it was** (their lessons ask for cards the hand must hold, JAB among them): the tutorial does not teach the new hand yet. Open.
-- The sparks' look and timing. Your tile is put away the moment you END TURN, so the sparks land where the bank's strip stood.
+- The sparks' look and timing (`UNI_FLY`).
+
+**The tutorial, decided** (the owner, 2026-12-27, told its two battles still play by the old hand): "just keep the tutorial having 5 card hands, that's fine, or whatever it was." The Circuit tutorial's two battles keep the hand as it was (`cardBattleRefresh`).
+
+**Still the agent's:**
 - `DECK_RULE.refresh` false is the way back: the hand kept, as §1 (the tests of the piles run so: `tests/onehand.js`).
 
 **What follows from it, for the owner to judge:** at Instinct level 1 a hand is one card, so a card that needs another card of the hand (COLD CASE, COLD STORAGE, a trade) cannot be played until level 2; with energy in the deck, a one-card hand is often one energy card. Pictures: `../design/cards/freshhand/`.
