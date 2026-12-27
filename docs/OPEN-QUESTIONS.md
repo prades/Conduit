@@ -1822,3 +1822,6 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 ## RUNNING CURRENT, the Electro Skink's passive (2026-12-27, build `2026-11-17yw`; `PASSIVES.md` §1a)
 - To see in play: is 6 hexes with three energy too far, or not worth holding the energy for? Is the name right?
 - Should STATIC WAKE (enemies it runs past earn no Instinct that round) come back beside it? It was taken out because the owner asked for a new passive.
+
+## GROUND's cards and DIG (2026-12-27, a draft; `CARD-REDESIGN.md` §6.9)
+For the owner: the list; DIG taking the last energy spent, to the hand, with nothing to pick; TREMOR STEP at 1 energy for anyone, not a class card; Brak's deck changed from his second stage ("Brak: keep the deck", 2026-12-13).
