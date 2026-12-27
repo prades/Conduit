@@ -314,11 +314,11 @@ function uniHandBounds() {
 // tacticType). AND ENERGY (the owner, 2026-12-26, asked whether to show the bank's energy as cards in the hand again: "Yes, add an energy bracket"): a card for each energy in the bank, the
 // game's own energy cards (js/cardbattle.js, hidden from the fan since 2026-12-20), dragged onto a follower as the bank's are; the bank on your tile stays. The sets' order and the names
 // MOVE · BLOCK and CLASS are the agent's, PROVISIONAL.
-const UNI_SETS = ["attack", "order", "option", "modify", "action", "twice", "team", "resonance", "energy", "other"];
+const UNI_SETS = ["attack", "order", "option", "modify", "action", "twice", "team", "direct", "resonance", "energy", "other"];   /* (direct: DIRECT cards, 2026-12-27, js/decks.js) */
 let _uniHandCat = null, _uniHandWho = null;
 function uniHandCatOf(c) {
     const k = c.dataset ? c.dataset.kind || "" : ""; if (c.classList.contains("cf-own")) return k === "basic" || k === "move" || k === "ult" ? "attack" : k === "option" ? "option" : "order";
-    if (k === "energy") return "energy"; const t = k === "chance" && typeof tacticType === "function" ? tacticType(c.dataset.id) : k === "team" ? "team" : k === "block" ? "modify" : null; return t && UNI_SETS.indexOf(t) >= 0 ? t : "other";
+    if (k === "energy") return "energy"; const t = k === "chance" && typeof tacticType === "function" ? tacticType(c.dataset.id) : k === "team" ? (typeof tacticType === "function" && tacticType(c.dataset.id) === "direct" ? "direct" : "team") : k === "block" ? "modify" : null; return t && UNI_SETS.indexOf(t) >= 0 ? t : "other";
 }
 function _uniSetName(key, cards) {
     if (key === "attack") return "ATTACKS"; if (key === "option") return "CLASS"; if (key === "other") return "OTHER"; if (key === "energy") return "ENERGY";
@@ -351,14 +351,42 @@ function uniHandBrackets(el, cs, cw, top, x0, low) {   // (js/cardfan.js _cfLayo
 // js/cardbattle.js cardBattleStore): the strip along your tile's top edge is the bank: a gem for each energy stored, an empty cell for each place left, its count and its most (your Instinct
 // level) at its end. An energy card of your hand let go on it is stored; a gem of it dragged onto a follower is given, and let go over the hand it comes back (js/cardbattle.js _cbDragEnd).
 // It is lit while an energy card of the hand is held. The piles main shows in this piece (2026-11-17vc) are your tile's DECK and DISC chips here.
+// THE HAND'S ENERGY FLIES UP TO YOUR BANK AND CLICKS IN (the owner, 2026-12-27: "Whenever you end your turn with energy in your hand, make a little animation where the energy is sent up to your
+// bank"; then, shown sparks that flew to where the bank had stood: "make it to where the energy goes to the bank and a player tile, not nothing. It needs to visibly show, like clicking into the
+// energy bank"; js/cardbattle.js _cbEndStore, `_cb.bankFly`). As you END TURN your tile and its bank STAY UP (js/cardfan.js cardFanSync asks uniBankFlyHold) till the last energy is in: a spark of
+// each energy's colour leaves where its card stood in your hand, lands on its own place in the bank, and its gem clicks in there as it lands, one after another; then your tile is put away as
+// the round plays out. Where the cards stood is read once, as END TURN is taken (uniBankFlyNote). A player who asked for less motion (prefers-reduced-motion) gets no spark and no wait: the gems
+// are simply there. The look and the timing (UNI_FLY): THE AGENT'S, PROVISIONAL.
+const UNI_FLY = { fly: 620, gap: 130, click: 400, rest: 260 };   // ms: a spark's flight; between two sparks; a gem's click; the tile's rest after the last one
+let _uniFlyFrom = [], _uniFlyRec = null, _uniFlyUntil = 0;
+function _uniNow() { return typeof performance !== "undefined" && performance && typeof performance.now === "function" ? performance.now() : Date.now(); }
+function _uniFlyCalm() { return typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+function uniBankFlyNote() {
+    _uniFlyFrom = []; _uniFlyUntil = 0; try { if (typeof uniformOn !== "function" || !uniformOn() || typeof _cf === "undefined" || !_cf || !_cf.el || _uniFlyCalm()) return;
+        for (const e of _cf.el.querySelectorAll('[data-kind="energy"]:not([data-from="bank"])')) { const r = e.getBoundingClientRect(); if (r.width > 0) _uniFlyFrom.push([r.left + r.width / 2, r.top + r.height / 2]); }
+        if (_uniFlyFrom.length) _uniFlyUntil = _uniNow() + UNI_FLY.fly + UNI_FLY.gap * _uniFlyFrom.length + UNI_FLY.click + UNI_FLY.rest; } catch (e) { _uniFlyFrom = []; _uniFlyUntil = 0; }
+}
+function uniBankFlyHold() { return _uniFlyUntil > 0 && _uniNow() < _uniFlyUntil; }   // your tile stays up while the energy is on its way (js/cardfan.js cardFanSync)
+function _uniBankFly() {
+    const F = typeof _cb !== "undefined" && _cb ? _cb.bankFly : null; if (!F || F === _uniFlyRec) return; _uniFlyRec = F;
+    if (!uniBankFlyHold() || !_uniFlyFrom.length || typeof document === "undefined" || !document.body) return;
+    const B = typeof cardFanBank === "function" ? cardFanBank() : null, gems = B && typeof B.querySelectorAll === "function" ? [...B.querySelectorAll(".cbk-orb.un-new")] : [], br = B && typeof B.getBoundingClientRect === "function" ? B.getBoundingClientRect() : null; if (!br) return;
+    F.els.forEach((el, i) => { const from = _uniFlyFrom[i]; if (!from) return; const tr = gems[i] && gems[i].getBoundingClientRect(), to = tr && tr.width > 0 ? [tr.left + tr.width / 2, tr.top + tr.height / 2] : [br.left + 18 + i * 26, br.top + br.height / 2];
+        const g = document.createElement("i"); g.className = "un-fly"; g.style.setProperty("--k", _cfBankCol(el)); g.style.left = from[0] + "px"; g.style.top = from[1] + "px"; document.body.appendChild(g);
+        const dx = to[0] - from[0], dy = to[1] - from[1], gone = () => { if (g.parentNode) g.parentNode.removeChild(g); };
+        if (typeof g.animate !== "function") { setTimeout(gone, 60); return; }
+        const a = g.animate([{ transform: "translate(-50%,-50%) scale(1.3)", opacity: 1 }, { transform: "translate(calc(-50% + " + dx * 0.45 + "px), calc(-50% + " + (dy * 0.55 - 34) + "px)) scale(1.15)", opacity: 1, offset: 0.5 }, { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(0.6)", opacity: 1 }], { duration: UNI_FLY.fly, delay: i * UNI_FLY.gap, easing: "cubic-bezier(.35,.1,.3,1)", fill: "both" });
+        a.onfinish = gone; setTimeout(gone, UNI_FLY.fly + i * UNI_FLY.gap + 900); });
+}
 function _uniStore() {
     const B = typeof cardFanBank === "function" ? cardFanBank() : null; if (!B || !B.classList) return; const S = typeof cardBattleStore === "function" ? cardBattleStore() : null, on = !!S && S.on; B.classList.toggle("un-st", on);
     let box = B.querySelector(":scope > .un-store"); if (!on) { if (box) box.remove(); return; } if (B.hidden) B.hidden = false;
     if (!box) { box = document.createElement("div"); box.className = "un-store"; B.appendChild(box); box._k = ""; }
     const yours = typeof _cb !== "undefined" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, drag = typeof _cbDrag !== "undefined" && !!_cbDrag && _cbDrag.kind === "energy" && !_cbDrag.bank;
     B.classList.toggle("un-drop", drag && S.room > 0); B.classList.toggle("un-full", drag && S.room < 1); B.classList.toggle("yours", yours && S.energy.length > 0);
-    const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0); if (box._k === key) return; box._k = key;
-    box.innerHTML = '<div class="cbk-orbit">' + S.energy.map(el => '<i class="cbk-orb' + (yours ? " ready" : "") + '" data-kind="energy" data-from="bank" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY, stored: drag it onto a follower, or back to your hand") + '">' + _cfBankIcon(el, 13) + "</i>").join("")
+    const F = typeof _cb !== "undefined" && _cb ? _cb.bankFly : null, pop = F && uniBankFlyHold() ? Math.min(F.els.length, S.energy.length) : 0;   // (the energy your END TURN is sending up: each gem clicks in as its spark lands, _uniBankFly)
+    const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0) + "|" + (pop ? "f" + F.id : ""); if (box._k === key) return; box._k = key;
+    box.innerHTML = '<div class="cbk-orbit">' + S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= S.energy.length - pop ? " un-new" : "") + '" data-kind="energy" data-from="bank" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + (i >= S.energy.length - pop ? ";animation-delay:" + (UNI_FLY.fly + (i - (S.energy.length - pop)) * UNI_FLY.gap - 30) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY, stored: drag it onto a follower, or back to your hand") + '">' + _cfBankIcon(el, 13) + "</i>").join("")
         + '<i class="cbk-slot" aria-hidden="true"></i>'.repeat(Math.max(0, S.cap - S.energy.length)) + '</div><b class="cbk-cap"><b>' + S.energy.length + "/" + S.cap + "</b><small>BANK</small></b>";
     B.setAttribute("aria-label", "Energy bank: " + S.energy.length + " of " + S.cap + " stored");
 }
@@ -631,6 +659,7 @@ function uniSync() {
     const you = _cf.el.querySelector(".cf-chip.un-you"); if (!you) return;
     const D = typeof cardBattleDeckState === "function" ? cardBattleDeckState() : null, I = typeof _cb !== "undefined" && _cb.inst && typeof instinctOn === "function" && instinctOn() ? _cb.inst : null, S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
     try { _uniStore(); } catch (e) { /* the bank as storage */ }
+    try { _uniBankFly(); } catch (e) { /* the hand's energy flying to the bank */ }
     try { _uniIce(you); } catch (e) { /* the card on ice */ }
     const PL = typeof cardBattlePiles === "function" ? cardBattlePiles() : null;   // (ONE HAND, main's 2026-11-17vc: your deck and discard pile; their counts on your tile's chips, the discard's chip tapped to look through it)
     { const dc = you.querySelector('.un-chipx[data-u="disc"]'); if (dc && !dc._unBound) { dc._unBound = true; dc.addEventListener("pointerdown", ev => ev.stopPropagation()); dc.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (typeof cardFanPileOpen === "function" && cardFanPileOpen()) _cfPileClose(); else if (typeof _cfPileOpen === "function") _cfPileOpen(); }); } }

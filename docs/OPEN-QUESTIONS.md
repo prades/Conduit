@@ -168,6 +168,14 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+**A fresh hand every round (2026-12-27, build `2026-11-17yt`, `DECK-ECONOMY.md` §1b): for the owner.**
+1. *(Answered 2026-12-27: "just keep the tutorial having 5 card hands, that's fine, or whatever it was.")* The tutorial's two battles still play by the old hand.
+2. At Instinct level 1 a hand is one card: COLD CASE, COLD STORAGE and a trade need a second card, so they wait for level 2. As wanted?
+3. Energy the bank has no room for goes back into the deck; a DISCARD brings no card in its place. The agent's.
+4. *(Answered 2026-12-27: its own category, "DIRECT"; "TEAM stays TEAM". Built.)* COLD STORAGE's label.
+5. *(Answered 2026-12-27: "make it to where the energy goes to the bank and a player tile, not nothing. It needs to visibly show, like clicking into the energy bank." Built: your tile stays up, each gem clicks in as its spark lands.)* Where the sparks land.
+6. No whole fights were measured under the new hand: how it changes a battle's length and the robots' strength is not known.
+
 ## The robots and DOUBLE EIGHT, the brand 88 (2026-12-26; `FACILITY-CIRCUIT.md` §2.13; built in `2026-11-17xv`)
 1. *(Answered 2026-12-27: "Make all the robots weaker Suds and Gravel and brak are a lil harder": every robot, and their creatures 4 levels lower until the tournament.)* "Beat all of the followers in the arena, three times": the arena's four robots, three times each (the agent's reading, built so).
 2. For the owner on the iPad: weak enough, or too weak now; the deck's counts, the 4 levels and when a robot plays each card (the agent's).
