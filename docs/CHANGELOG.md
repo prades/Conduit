@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### No build · branch `claude/element-chart` · METAL IN THE TEST CHAMBER
+### Build `2026-11-17yz` · branch `claude/element-chart` (over main's `2026-11-17yy`; not on main) · METAL IN THE TEST CHAMBER
 - **The owner:** "METAL: build everything", once the three looks were approved.
 - **In the test chamber only** (`METAL-LINE.md` §6): DEADWEIGHT, SILVERHOOD and the ACCELERATOR BUG, evolved, on either side, with their everyday attacks, second attacks, abilities and Ultimates, METAL ENERGY and the ward CHAINMAIL LINER. BLEEDING is a new status. Players get none of it.
 - **The numbers, the names, the attacks' looks and the two cards' pictures are the agent's, PROVISIONAL.**
@@ -13,6 +13,30 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ### No build · branch `claude/element-chart` · METAL's three creatures written down, and draft looks of all three
 - **The ask** (the owner, 2026-12-27): three pencil sketches, two marked METAL; then question boxes, one creature at a time; then "draw all three".
 - **What is in:** `docs/METAL-LINE.md`: DEADWEIGHT the Brawler (a spiked iron ball, its chain its tail), SILVERHOOD the Mage (a hood of steel plates, a cloak, knives that float), the ACCELERATOR BUG the Technician; METAL's everyday hits make an enemy bleed (new to the game). Draft 3D models and pictures in `design/evolutions/metal/`. **Nothing in the game.** STATIC ORB is no longer METAL's Brawler to be.
+
+### Build `2026-11-17yy` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-11-17yv` over main's `yu`, then `2026-11-17yy` over main's `yw`; on main on the owner's "Push", 2026-12-27) · WHO GOES FIRST: YOUR FOLLOWERS' TILES IN SPEED ORDER
+- **The owner:** "I want there to be a speed tier list. [...] whoever is supposed to go first in your squad, he'll be marked number 1, and then they'll also be placed in the right order, descending order, who goes first, and maybe like a speed marks, like little notches on the right side of the card or the tile."
+- **In a battle** your followers' tiles stand in the order they act in, the fastest at the top; notches on the right edge say the speed: one SLOW (orange), two NORMAL (yellow), three FAST (green), SPEED written beside them ("you should have it say speed on there as well"), as the owner asked of the first look: "red, yellow, and green", "Or green yellow and orange". HAIR TRIGGER, LATE BLOOM, PACE TRADE and the speed cards move the tiles as they are placed. The tiles were numbered 1, 2, 3 at first; the owner, before it was on main: "remove the 123 on the left side of the roster and push it back to the wall corner". The enemies' places are not shown.
+- **The roster's place** (the owner: "I want the left side bottom roster to have the player commander tile a little bit pushed towards the middle, and then that whole bracket pushed back into the corner more"): your tile 24 px further in, over your followers' pictures; the whole roster against the wall, in the corner.
+- **No rule changed:** the round's order is read from one function now, by the round and by the tiles (`js/cardbattle.js` `cardBattleSquadOrder`, `_cbSpeedKey`, `_cbSpeedCmp`). `UI-STYLE.md`, The speed order on your followers' tiles.
+- **Verified:** `tests/uniform.js` and `tests/cardbattle.js` (twelve rounds of drawn speeds and cards: the told order is the round's), and in a browser at 1180 by 820 and 1024 by 768; the full run, 163 suites, all passing (commit `ae549d00`). Not tried on an iPad.
+
+### Build `2026-11-17yw` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17yu`; on main on the owner's "Push it all", 2026-12-27) · THE ELECTRO SKINK RUNS FASTER THE MORE ENERGY IT HAS
+- **The owner:** "There should be a creature that gets faster the more energy it has. You should figure out which one that is, and that should be its new passive."
+- **RUNNING CURRENT,** the ELECTRO SKINK's new passive, in STATIC WAKE's place: each energy on it, up to 3, lets its MOVE go 1 hex farther (3 hexes with none, 6 with three) and has it act earlier. Only energy on the Skink counts, and spending it slows it again. A robot's Skink the same. The numbers and the name are provisional. `PASSIVES.md` §1a.
+- `js/passives.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/unitinfo.js`, `js/effectmarks.js`; `tests/passives.js`.
+- **Verified:** the full run, 163 suites, all passing (commit `ac68b242`); a 6-hex MOVE ordered and played out in a real browser. Not verified: a real iPad, a person's play.
+
+### Build `2026-11-17yw` · branch `claude/zen-cerf-3m8mq5` (first stamped `2026-11-17ys` over main's `yr`, then `2026-11-17yw` over main's `yu`; on main on the owner's "Push it all", 2026-12-27) · BLOSSOM'S CARDS: A RECYCLE YOU PICK
+- **The owner:** "build Blossom", of the agent's draft as listed (`CARD-REDESIGN.md` §6.8). (The game writes the element BLOOM.)
+- **A RECYCLE you pick:** your discard pile opens, you tap the cards you want, energy or tactic, and DONE puts them back into your deck. Only cards that were there before this round. UNDO brings them back; END TURN takes what is marked.
+- **New:** SECOND SPRING (1: RECYCLE 3 cards you pick, BURNED), PERENNIAL (2: your squad heals 3% for each card that went back into your deck this battle, up to 30%).
+- **Changed:** EARLY BLOOM also puts back 2 cards you pick, and is BURNED; HANDOFF also burns the top card of their deck when an ally joins.
+- **REFILL** (1 energy more, back into your deck) on MEND, CLEANSE, BLOOM BURST, LATE BLOOM, HANDOFF, PERENNIAL and RALLY.
+- **The robots:** none plays BLOSSOM, so nothing changes on their side; the gap is written in `FACILITY-CIRCUIT.md` §4.
+- Every number is provisional.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/cardfan.js`, `js/battleui.js`, `js/cardinfo.js`, `js/decks.js`, `js/effectmarks.js`, `js/cardmakers.js`, `js/cardicons.js`, `game.html`; `tests/blossom.js` (new).
+- **Verified:** the full run, 162 suites, all passing (commit `a1371cfa`); the pick tapped through in a real browser at 1180 x 820 and 1024 x 768. Not verified: a real iPad, a person's play.
 
 ### Build `2026-11-17yu` · branch `claude/start-game-project-HSh7Z` (over its `2026-11-17yt`; on main, with `yt`, on the owner's "Push", 2026-12-27) · THE ENERGY CLICKS INTO YOUR BANK; DIRECT CARDS
 - **The owner, shown `yt`:** "cards that you play yourself should have their own category, like tag [...] on the top of the card, and it should not be yourself or you or own" (its name: "DIRECT"; "TEAM stays TEAM"); "just keep the tutorial having 5 card hands, that's fine"; "make it to where the energy goes to the bank and a player tile, not nothing. It needs to visibly show, like clicking into the energy bank."

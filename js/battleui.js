@@ -36,6 +36,29 @@ function uniMeterHTML(f, foe) { const E = uniEnergy(f, foe); let h = '<i class="
 // a unit's picture for its block: whole, in the middle and as large as the others (js/diceroll.js _drPicture), drawn once and moved into each new plate
 const _uniPics = new Map();
 function _uniPic(f, tile) { const key = (f.id || f.name || "") + "|" + (f.evolved || "") + "|" + (f.element || "") + "|" + (tile || 0); let cv = _uniPics.get(key); if (!cv) { cv = typeof _drPicture === "function" ? _drPicture(f) : document.createElement("canvas"); cv.className = ""; _uniPics.set(key, cv); if (_uniPics.size > 24) _uniPics.delete(_uniPics.keys().next().value); } return cv; }
+// THE SPEED ORDER (the owner, 2026-12-27: "a speed tier list. [...] they'll also be placed in the right order, descending order, who goes first, and maybe like a speed marks, like little notches on the
+// right side of the card or the tile"): your followers' tiles stand in the order they act in, the fastest at the top, with NOTCHES on the right edge, one SLOW in orange, two NORMAL in yellow, three FAST in
+// green (the owner: "make those little tabs or meters red, yellow, and green", "Or green yellow and orange"), SPEED written beside them in their colour ("you should have it say speed on there as well");
+// one a speed card gives has a white heart. No number: each tile had its place, 1, 2, 3, at its left until the owner, the same day: "remove the 123 on the left side of the roster". All of it is the
+// battle's own order (js/cardbattle.js cardBattleSquadOrder); a card that changes the order moves the tiles. The look is the agent's, PROVISIONAL.
+let _uniSpd = null;   // the order the shelf was last made in: { L, sig }
+function uniSpeedSig() { if (!uniformOn() || typeof cardBattleSquadOrder !== "function") return ""; return cardBattleSquadOrder().map(s => (_cb.squad || []).indexOf(s.u) + ":" + s.tier + "." + s.up).join(); }   // (js/cardfan.js cardFanSync: the shelf made anew when it changes)
+function uniSpeedSort(chips, unit) {   // the shelf's chips in that order: yourself first as ever, then the squad by speed, one that is down last; a follower's two tiles stay together
+    _uniSpd = null; if (!uniformOn() || typeof cardBattleSquadOrder !== "function") return chips; const L = cardBattleSquadOrder(); if (!L.length) return chips; _uniSpd = L;
+    const at = ch => { if (ch.hasAttribute("data-you")) return -1; const f = unit(ch), i = L.findIndex(s => s.u === f); return i < 0 ? L.length : i; };
+    return chips.map((ch, i) => [ch, at(ch), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]);
+}
+const UNI_TIER = ["SLOW", "NORMAL", "FAST"];
+function uniSpeedHTML(f) {
+    const s = _uniSpd ? _uniSpd.find(q => q.u === f) : null; if (!s) return ""; const t = Math.max(0, Math.min(2, s.tier)), own = Math.max(0, Math.min(2, s.tier - s.up));
+    let h = '<i class="un-spd" data-t="' + t + '" role="img" aria-label="Speed: ' + UNI_TIER[t] + '" title="' + UNI_TIER[t] + '"><em>SPEED</em>'; for (let i = 2; i >= 0; i--) h += "<b" + (i <= t ? ' class="on' + (i > own ? " up" : "") + '"' : "") + "></b>"; return h + "</i>";
+}
+// the tiles move to their new places when the order changes (the shelf is made anew each time, so each is eased from where its follower's tile stood)
+function uniSpeedWas(sq) { if (!uniformOn() || !sq || !sq.querySelectorAll) return null; const M = new Map(), L = [...sq.querySelectorAll(".cf-chip.un[data-i]")]; L.forEach((c, i) => M.set(c.getAttribute("data-i") + "|" + (c.getAttribute("data-n") || ""), [i, c.offsetLeft, c.offsetTop])); return M; }
+function uniSpeedGlide(was, sq) {
+    if (!was || !was.size || !sq || _uniFlyCalm()) return; const L = [...sq.querySelectorAll(".cf-chip.un[data-i]")], key = c => c.getAttribute("data-i") + "|" + (c.getAttribute("data-n") || ""), old = L.map(c => was.get(key(c))).filter(Boolean).map(w => w[0]); if (!old.some((w, i) => i && w < old[i - 1])) return;   // (none has passed another)
+    for (const c of L) { const w = was.get(key(c)); if (!w || typeof c.animate !== "function") continue; const x = w[1] - c.offsetLeft, y = w[2] - c.offsetTop; if (y) try { c.animate([{ translate: x + "px " + y + "px" }, { translate: "0px 0px" }], { duration: 320, easing: "cubic-bezier(.2,.8,.3,1)" }); } catch (e) { /* (an old browser: they are simply there) */ } }
+}
 // A PLATE OF THE SQUAD'S SHELF, made the uniform way (called by js/cardfan.js _cfPlate in its place): c the plate in the fan, ch the pop-up's chip it stands for, f its unit
 function uniPlate(c, ch, f) {
     const you = ch.hasAttribute("data-you"), name = c.textContent, col = _cfChipCol(ch, f); c.textContent = ""; c.classList.add("un"); if (you) c.classList.add("un-you");
@@ -54,11 +77,12 @@ function uniPlate(c, ch, f) {
 // A BLOCK'S BODY, the same for one of yours and for an enemy creature: its glass, its stripe, its picture, its name, its die, its health, its energy's meter, what waits on it
 function uniBlock(c, f, name, foe, tags, tile) {
     const hp = typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1)), k = Math.max(0, Math.min(1, hp / mx)), tone = foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";
-    let h = '<i class="un-g"></i><i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%"></u></i>' + uniMeterHTML(f, foe);
+    let h = '<i class="un-g"></i><i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm' + (!foe && String(name).length > 14 ? " long" : "") + '">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%"></u></i>' + uniMeterHTML(f, foe);
     // its tile's order on the tab at its top's right, as before; WHAT WAITS ON IT by its marks (js/effectmarks.js) on a tab of their own over its name, clear of the energy meter that hangs from the block
     // above (of an enemy, what is seen alone). Where each comes from is on its card, a tap on its block away
     const wait = typeof fxUniMarks === "function" && tile !== 2 ? fxUniMarks(f, false).slice(0, 5) : [], ord = tags && tags.length && tags[0].ord ? tags[0] : null;
     if (ord) h += '<i class="un-tab ord">' + _cfEsc(ord.tag) + "</i>";
+    if (!foe) h += uniSpeedHTML(f);
     if (wait.length) h += '<i class="un-fx" aria-label="' + _cfEsc("On it: " + wait.map(m => m.w).join(", ")) + '">' + fxUniHTML(wait, f, 92, 13, 5) + "</i>";
     c.innerHTML = h;
     const pic = c.querySelector(".un-pic"); if (pic) pic.appendChild(_uniPic(f, tile || 0));
@@ -68,7 +92,7 @@ function uniBlock(c, f, name, foe, tags, tile) {
         const chip = typeof diceChipButton === "function" ? diceChipButton(f, "cf-dice") : null; if (chip) { chip.classList.add("un-dice"); d.appendChild(chip); }
         const live = typeof diceLiveFaces === "function" ? diceLiveFaces(f)[0] : null;
         if (live) { const fam = typeof diceCoreOf === "function" ? diceCoreOf(f).family : "", lab = String(typeof diceFaceLabel === "function" ? diceFaceLabel(live.face) : live.face).replace(" \u00b7 CLASS PAYOFF", "");
-            d.insertAdjacentHTML("beforeend", '<span class="un-fn" style="--c:' + (typeof diceFaceColor === "function" ? diceFaceColor(live.face, fam) : "#ffd97a") + '">' + _cfEsc(lab) + '</span><span class="un-sh">' + (typeof fxUniMarks === "function" ? fxUniHTML(fxUniMarks(f, true), f, 148 - lab.length * 6.6, 13, 5.7) : "") + "</span>"); }
+            d.insertAdjacentHTML("beforeend", '<span class="un-fn" style="--c:' + (typeof diceFaceColor === "function" ? diceFaceColor(live.face, fam) : "#ffd97a") + '">' + _cfEsc(lab) + '</span><span class="un-sh">' + (typeof fxUniMarks === "function" ? fxUniHTML(fxUniMarks(f, true), f, (foe ? 148 : 144) - lab.length * 6.6, 13, 5.7) : "") + "</span>"); }
     }
 }
 // INSTINCT'S METER, yours or the robot's: a cell a level (INSTINCT.top), the next part-filled by its ticks, each cell a hotter colour; the word spelled across it
@@ -228,6 +252,7 @@ function uniLogToggle(ev) {
 // icons, it needs less uniformity and more like modular chip design."): the pane leans with the game's glass; its rows follow the lean; each thing is a chip of its own shape with an icon: its
 // picture a hexagon out of the corner, its class, level and element as small chips, its die a large chip with its shorthand as chips, its health a meter, its energy cells, its attacks three
 // chips with an icon each and their price in diamonds, lit as it can pay. The chips' shapes and icons are the agent's, PROVISIONAL.
+const UNI_FOOT = 6;   // (your roster's foot over the screen's, and its open card's: game.html .cf-squad; 18 until 2026-12-27, the owner: "that whole bracket pushed back into the corner more")
 const UNI_UNIT = { w: 236, h: 440, top: 12, hand: 16, least: 340 };   // (h: 372, then 398 for the owner's "Make that box taller so the text can be bigger", 2026-12-26; 440 since the effects' tiles stand in it. An enemy's: top, under the robot's tile; hand, over the hand's cards; least, its least height)
 function _uniUnitEl(u, foe) {   // its block on the page now (the shelf is made anew as the battle goes)
     if (typeof _cf === "undefined" || !_cf || !_cf.el) return null;
@@ -244,7 +269,7 @@ function uniUnitPop(u, foe) {
 function _uniUnitPlace(el, u) {   // ONE OF YOURS: THE ROSTER GOES AND ITS CARD STANDS IN ITS PLACE (the owner, 2026-12-26: "I wanted to hide the roster whenever you open up the card. So actually keep the HP there"): at the
     // bottom left where your followers' blocks were, no pin; your tile and the bank are lifted to stand over it (_uniPortLift). A gem or a card let go on it is let go on that follower (data-i)
     const blk = _uniUnitEl(u, false); if (!blk || typeof blk.getBoundingClientRect !== "function") return; const U = UNI_UNIT, sq = _cf.el.querySelector(".cf-squad"), sr = (sq || blk).getBoundingClientRect();
-    el.style.left = Math.round(sr.left - 12 + Math.round(U.h / 2 * Math.tan(UNIFORM.lean * Math.PI / 180))) + "px"; el.style.top = Math.round(innerHeight - 18 - U.h) + "px"; el.setAttribute("data-i", String((_cb.squad || []).indexOf(u))); el._unAt = "port";
+    el.style.left = Math.round(sr.left + 24 + Math.round(U.h / 2 * Math.tan(UNIFORM.lean * Math.PI / 180))) + "px"; el.style.top = Math.round(innerHeight - UNI_FOOT - U.h) + "px"; el.setAttribute("data-i", String((_cb.squad || []).indexOf(u))); el._unAt = "port";
 }
 // AN ENEMY CREATURE'S CARD, AS YOURS (the owner, 2026-12-26: "this roster card is a pop-out that covers up the roster or hides the roster while it's out, and it does the same for the enemy or the
 // opposing creatures. When you click on the creature, it pulls out the info page and hides the other creatures"): a tap on its block, or on it in the fight, and its card stands in its column's
@@ -280,7 +305,7 @@ function _uniPortOn() { return !!_uniPop && /^unit:m/.test(_uniPop.kind) && !!_u
 function _uniPortLift() {
     if (typeof document === "undefined" || !document.body || typeof _cf === "undefined" || !_cf || !_cf.el) return; const B = document.body, on = _uniPortOn(), sq = _cf.el.querySelector(".cf-squad");
     const key = on ? "1|" + (sq ? sq.children.length : 0) + "|" + innerHeight : "0"; if (B._uniPortKey === key) return; B._uniPortKey = key; B.classList.toggle("uni-port", on);
-    { const cur = parseFloat(B.style.getPropertyValue("--un-lift")) || 0, you = sq ? sq.querySelector(".cf-chip.un-you") : null, yb = you ? you.getBoundingClientRect().bottom + cur : 0, want = innerHeight - 18 - UNI_UNIT.h - 30;   // (clear of the card's tab of emblems; on the body: the roster's element is made anew with the fan)
+    { const cur = parseFloat(B.style.getPropertyValue("--un-lift")) || 0, you = sq ? sq.querySelector(".cf-chip.un-you") : null, yb = you ? you.getBoundingClientRect().bottom + cur : 0, want = innerHeight - UNI_FOOT - UNI_UNIT.h - 30;   // (clear of the card's tab of emblems; on the body: the roster's element is made anew with the fan)
       if (on && you && yb > want) B.style.setProperty("--un-lift", Math.round(yb - want) + "px"); else B.style.removeProperty("--un-lift"); }
     if (typeof _cfBankDock === "function") _cfBankDock(); _uniHandLay();
 }
@@ -393,13 +418,13 @@ function _uniStore() {
 // ON ICE (the owner, 2026-12-26: "build Ice"; js/cardburn.js): the card you set aside, a frosted strip over your bank's, the bank's size: its name, the rounds it has waited, and what a tap does (from the next round on
 // it comes back to your hand). While a card is being picked for it, the strip asks for it, and a tap on it means none. Nothing on ice: no strip. The look the agent's, PROVISIONAL
 function _uniIce(you) {
-    const c = typeof cardIce === "function" ? cardIce(_cb) : null, trade = typeof cardTradePicking === "function" && !!cardTradePicking(), pick = trade || (typeof cardIcePicking === "function" && cardIcePicking()); let b = you.querySelector(":scope > .un-ice");
+    const c = typeof cardIce === "function" ? cardIce(_cb) : null, trade = typeof cardTradePicking === "function" && !!cardTradePicking(), back = !trade && typeof cardPicking === "function" ? cardPicking() : null, pick = trade || !!back || (typeof cardIcePicking === "function" && cardIcePicking()); let b = you.querySelector(":scope > .un-ice");
     if (!c && !pick) { if (b) b.remove(); return; } if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "un-ice"; b._k = ""; b.addEventListener("pointerdown", ev => ev.stopPropagation());
-        b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (cardTradePicking()) cardTradeNone(); else if (cardIcePicking()) cardIceNone(); else cardIceTake(); if (typeof _cf !== "undefined" && _cf) { _cf.key = ""; _cf.up = null; } if (typeof cardBattleScreen === "function") cardBattleScreen(); }); you.appendChild(b); }
-    const n = cardIceWaited(_cb), why = c ? cardIceTakeWhy() : "", key = [pick, trade, c && c.id, n, why].join("|"); if (b._k === key) return; b._k = key; const nm = c ? _cbDullName(c.kind, c.id) : "";
-    b.classList.toggle("pick", pick); b.classList.toggle("ready", !pick && !why); const say = pick ? "TAP HERE FOR NONE" : !why ? "TAP TO TAKE IT BACK" : why === "ONLY WHILE YOU PLAN" ? "ON ICE" : why;
-    b.innerHTML = '<i class="un-icei">' + (typeof iconSVG === "function" ? iconSVG(trade ? "draw" : "ice", "#e8faff", 15) : "") + '</i><span><b>' + _cfEsc(trade ? "TRADE: GIVE ONE" : pick ? "PUT A CARD ON ICE" : nm) + "</b><small>" + say + "</small></span>" + (pick || !n ? "" : '<em title="Rounds on ice">' + n + "</em>");
-    b.setAttribute("aria-label", trade ? "Pick a card to give up for one of your discard pile. Tap here for none" : pick ? "Pick a card to put on ice. Tap here for none" : nm + ", on ice for " + n + (n === 1 ? " round. " : " rounds. ") + (why || "Tap to take it back"));
+        b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (cardTradePicking()) cardTradeNone(); else if (cardPicking()) { if (cardFanPileOpen()) _cfPileClose(); else _cfPileOpen(); return; } else if (cardIcePicking()) cardIceNone(); else cardIceTake(); if (typeof _cf !== "undefined" && _cf) { _cf.key = ""; _cf.up = null; } if (typeof cardBattleScreen === "function") cardBattleScreen(); }); you.appendChild(b); }
+    const n = cardIceWaited(_cb), why = c ? cardIceTakeWhy() : "", key = [pick, trade, c && c.id, n, why, back ? back.name + back.n + ":" + back.marks.length : ""].join("|"); if (back && back.fresh && typeof _cfPileOpen === "function" && !cardFanPileOpen()) _cfPileOpen();   /* (A RECYCLE YOU PICK: the pile opens by itself, once) */ if (b._k === key) return; b._k = key; const nm = c ? _cbDullName(c.kind, c.id) : "";
+    b.classList.toggle("pick", pick); b.classList.toggle("ready", !pick && !why); const say = back ? (back.marks.length ? back.marks.length + " MARKED \u00b7 " : "") + "TAP TO OPEN" : pick ? "TAP HERE FOR NONE" : !why ? "TAP TO TAKE IT BACK" : why === "ONLY WHILE YOU PLAN" ? "ON ICE" : why;
+    b.innerHTML = '<i class="un-icei">' + (typeof iconSVG === "function" ? iconSVG(trade || back ? "draw" : "ice", "#e8faff", 15) : "") + '</i><span><b>' + _cfEsc(trade ? "TRADE: GIVE ONE" : back ? "PUT BACK UP TO " + back.n : pick ? "PUT A CARD ON ICE" : nm) + "</b><small>" + say + "</small></span>" + (pick || !n ? "" : '<em title="Rounds on ice">' + n + "</em>");
+    b.setAttribute("aria-label", trade ? "Pick a card to give up for one of your discard pile. Tap here for none" : back ? "Pick up to " + back.n + " cards of your discard pile to put back into your deck. Tap to open it" : pick ? "Pick a card to put on ice. Tap here for none" : nm + ", on ice for " + n + (n === 1 ? " round. " : " rounds. ") + (why || "Tap to take it back"));
 }
 function _uniHandLay() { if (typeof _cfLayout === "function" && typeof _cf !== "undefined" && _cf && _cf.el) { try { _cfLayout(); } catch (e) {} } }   // (the hand laid out again: a pop-out came or went)
 function _uniUnitFill(box, first, u, foe) {
