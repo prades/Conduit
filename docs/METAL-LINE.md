@@ -81,3 +81,5 @@
 - **Round 4** (`round4-silverhood.jpg`, `round4-acceleratorbug.jpg`, `round4-together.jpg`, `round4-at-rest.gif`). Waiting for the owner.
   - **SILVERHOOD:** a stiff cone standing on a diamond, one corner to the front, cut once, straight and slanting, so the cut is itself a diamond with its corners on the cone's four edges and its top corner the peak. A sharp corners, B rounded corners, C the cut a flat of steel.
   - **ACCELERATOR BUG:** the same segments, each side one clean sweep with no crease, the ends rounded over, the half rounds with a thin bright edge, the lip and the prongs round and smooth.
+  - **The owner's answers of round 4** (2026-12-27): **"SILVERHOOD: A, sharp corners"**: his look is **approved** (the cut dark). **ACCELERATOR BUG:** "Get rid of that like rim at the bottom".
+- **Round 5** (`round5-acceleratorbug.jpg`, `round5-together.jpg`, `round5-at-rest.gif`): the **ACCELERATOR BUG** without the rim, each segment's body running straight down to the floor; nothing else changed. Waiting for the owner.
