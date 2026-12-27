@@ -24,14 +24,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     const deck = J('tacticIds()'), gear = J(`Object.values(equipCards()).filter(c => c.kind !== 'player' && !/^test/i.test(c.id) && !/^TEST /.test(c.name)).map(c => c.id)`), alive = deck.concat(gear);
 
     group('WHO MAKES WHAT');
-    check('seven makers, each with a name, a line, letters and a logo; each makes cards of the deck and gear', () => {
-        same(MAKERS.join(), 'grudge,motherwall,morewatt,kelvin,honeybane,elsewhere,offbrand', 'the makers');
+    check('eight makers (DOUBLE EIGHT, 2026-12-26: its eleven cards, the starter pack\'s three and eight more, and no gear), each with a name, a line, letters and a logo; each of the seven makes cards of the deck and gear', () => {
+        same(MAKERS.join(), 'grudge,motherwall,morewatt,kelvin,honeybane,elsewhere,offbrand,double8', 'the makers');
         for (const [m, n, say, deckN, gearN, w, logo] of J('Object.keys(CARD_MAKERS).map(m => { const M = CARD_MAKERS[m]; return [m, M.name, M.say, M.deck.trim().split(/\\s+/).length, M.gear.trim().split(/\\s+/).length, M.W.length, cardMakerLogo(m)]; })')) {
-            ok(n && say, m + ' has no name or line'); ok(deckN >= 4 && gearN >= 5, m + ' makes ' + deckN + ' and ' + gearN); ok(w >= run(`CARD_MAKERS[${JSON.stringify(m)}].lower ? CARD_MAKER_CHARS.length : CARD_MAKER_CHARS.indexOf('a')`), m + '\'s letters\' widths: ' + w);   // (small letters only for a maker that writes them) ok(/^<svg/.test(logo), m + '\'s logo');
+            ok(n && say, m + ' has no name or line'); ok(m === 'double8' ? deckN === 11 && run('CARD_MAKERS.double8.gear') === '' : deckN >= 4 && gearN >= 5, m + ' makes ' + deckN + ' and ' + gearN); ok(w >= run(`CARD_MAKERS[${JSON.stringify(m)}].lower ? CARD_MAKER_CHARS.length : CARD_MAKER_CHARS.indexOf('a')`), m + '\'s letters\' widths: ' + w);   // (small letters only for a maker that writes them) ok(/^<svg/.test(logo), m + '\'s logo');
         }
     });
-    check('every card in the game (106 of the deck, 93 of gear) has exactly one maker, and no maker makes a card that is not in the game', () => {
-        same(deck.length + ' + ' + gear.length, '106 + 93', 'the cards (SPRING TIDE and HIGH WATER in, 2026-12-26; EXPIRATION DATE and BAD BATCH in, 2026-12-26; FEED THE FIRE and NOTHING LEFT TO LOSE in, ADRENALINE out, 2026-12-26; ROCK\'s ward, 2026-12-26)'); same(alive.filter(id => !made[id]).join(), '', 'cards with no maker'); same(Object.keys(made).filter(id => made[id].length !== 1).join(), '', 'cards of two makers');
+    check('every card in the game (120 of the deck, 93 of gear) has exactly one maker, and no maker makes a card that is not in the game', () => {
+        same(deck.length + ' + ' + gear.length, '120 + 93', 'the cards (DOUBLE EIGHT\'s eight budget cards, 2026-12-26; COLD CASE and DEEP FREEZE in, 2026-12-26; LIVE FEED and CHAIN REACTION in, AFFINITY out, 2026-12-26; JAB, HUNKER and STEADY, the starter pack\'s, 2026-12-26; SPRING TIDE and HIGH WATER in, 2026-12-26; EXPIRATION DATE and BAD BATCH in, 2026-12-26; FEED THE FIRE and NOTHING LEFT TO LOSE in, ADRENALINE out, 2026-12-26; ROCK\'s ward, 2026-12-26)'); same(alive.filter(id => !made[id]).join(), '', 'cards with no maker'); same(Object.keys(made).filter(id => made[id].length !== 1).join(), '', 'cards of two makers');
         same(Object.keys(made).filter(id => alive.indexOf(id) < 0).join(), '', 'makers\' cards not in the game'); same(alive.filter(id => run(`cardMakerOf(${JSON.stringify(id)})`) !== made[id][0]).join(), '', 'cardMakerOf');
     });
     check('the removed cards (EQUIP_RETIRED) and the eighteen Player cards, out for now, have none', () => {
@@ -61,8 +61,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(bad.join(' / '), '', 'cards'); ok(!/ mk /.test(run(`cardFaceHTML({ name: 'X', type: 'action' })`)), 'a sample has a maker');
         const pl = J(`EQUIP_PLAYER_CARDS.slice(0, 1).map(r => cardFaceHTML(_cdFaceModel(equipCard(r[0]), '')))`)[0]; ok(!/fc-card mk/.test(pl), 'a Player card has a maker');
     });
-    check('a look only: nothing outside the drawing reads a maker (no rule, price, pack or robot)', () => {
-        const use = scriptOrder().filter(f => fs.existsSync(path.join(ROOT, f)) && /cardMaker|CARD_MAKER|IMG_GOODS/.test(rd(f))).sort(); same(use.join(), 'js/cardface.js,js/cardfan.js,js/cardmakers.js,js/cardsui.js,js/imgmap.js', 'who reads it');
+    check('nothing outside the drawing reads a maker but MULTIPACK, MOREWATT!\'s trait (js/cardburn.js; the owner, 2026-12-26: a company\'s cards do something together, docs/CARD-REDESIGN.md §4; a look only till then): no price, pack or robot\'s pick', () => {
+        const use = scriptOrder().filter(f => fs.existsSync(path.join(ROOT, f)) && /cardMaker|CARD_MAKER|IMG_GOODS/.test(rd(f))).sort(); same(use.join(), 'js/cardburn.js,js/cardface.js,js/cardfan.js,js/cardmakers.js,js/cardorb.js,js/cardsui.js,js/formcards.js,js/imgmap.js', 'who reads it');
     });
     check('no name runs out of its line: every card\'s name at its maker\'s size fits the room by its letters\' own widths, and is never under 11 px', () => {
         const bad = []; for (const id of alive) { const n = run(`(typeof tacticDef === 'function' && tacticDef(${JSON.stringify(id)}) || equipCard(${JSON.stringify(id)})).name`), s = run(`cardMakerNameSize(${JSON.stringify(made[id][0])}, ${JSON.stringify(n)})`); if (!(s >= 11)) bad.push(id + ' ' + s); } same(bad.join(), '', 'small names');

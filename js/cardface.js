@@ -7,8 +7,8 @@
 //   5. the NAME;  6. WHO plays it, said once;  7. the TARGET with a shape icon;  8. the EFFECT, three lines at most;  9. the FOOT, the one exception (another class's price, a recharge).
 // The model: { type, typeNote, cost (a number, 0 or "FREE", null for none), own (an element: one of the cost must be it), kind, el (its colour's element), col (a colour, over el), gem (the gem's colour),
 //   rarity (1 to 6), rarityName (its tier's name, read out with it: "PRECISION"), name, who, role ("brawler" | "sniper" | "camper": the dot before WHO), target, shape (CARD_FACE_SHAPES), fx (the effect, markup below), footL, footR (may hold <b>), sym (a symbol id,
-//   js/cardicons.js), card (its id, for its maker: js/cardmakers.js, docs/CARD-MAKERS.md), elsym (an element's icon, js/icons.js), pic (the art's address), typ (a damage type's badge: "slashing", "projectile"...) }.
-// The effect's markup (CARD-READABILITY.md §4.3): [[WORD]] a keyword (a status in its own colour, an element in its colour, PUSH, PULL, BLOCK, DUMP, RECYCLE, BURN white), {{n}} a number, <<lead:>> when it happens.
+//   js/cardicons.js), form (a follower's own card, js/formcards.js formCardOf: drawn there), card (its id, for its maker: js/cardmakers.js, docs/CARD-MAKERS.md), elsym (an element's icon, js/icons.js), pic (the art's address), typ (a damage type's badge: "slashing", "projectile"...) }.
+// The effect's markup (CARD-READABILITY.md §4.3): [[WORD]] a keyword (a status in its own colour, an element in its colour, PUSH, PULL, BLOCK, DUMP, RECYCLE, DRAW, BURN, ON ICE white), {{n}} a number, <<lead:>> when it happens.
 // Colours are worked out here, not with CSS color-mix, which old iPads' Safari lacks. The look is the mock's (design/cards/readability/mock.html), made the game's: its CSS is game.html's ".fc-".
 const CARD_FACE = { w: 225, h: 315, longName: 14 };
 const CARD_FACE_TYPES = {   // the band's word, its glyph and its class (game.html .fc-band.<cls>)
@@ -62,6 +62,7 @@ function cardFacePlain(t) { return String(t == null ? "" : t).replace(/\[\[([^\]
 function _cfFoot(t) { return _cfaceEsc(t).replace(/&lt;(\/?)b&gt;/g, "<$1b>"); }
 function cardFaceHTML(o) {
     o = o || {};
+    if (o.form && typeof formCardFaceHTML === "function") return formCardFaceHTML(o);   // (A FOLLOWER'S OWN CARD, 2026-12-26: its species' border, its element's colour, js/formcards.js)
     const c = o.col || _cfElCol(o.el) || "#8fe3ff", T = CARD_FACE_TYPES[o.type] || null;
     const vars = "--c:" + c + ";--c-bg:" + _cfMix(c, "#121b3c", 0.16) + ";--c-tgt:" + _cfMix(c, "#0a0f20", 0.14) + ";--c-who:" + _cfMix(c, "#ffffff", 0.7) + ";--c-glow:" + c + "59;--c-name:" + c + "b3";
     let cost = "";

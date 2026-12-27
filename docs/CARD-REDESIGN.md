@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`) and WATER (§6.3, `2026-11-17xf`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`) and ICE with REFUND (§6.5, `2026-11-17xq`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -260,3 +260,88 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **The robots, the agent's, PROVISIONAL:** SUDS has HIGH WATER and SPRING TIDE from his first stage, WASH AWAY from his second and CRUSHING TIDE from his third, each stage as many cards as before (SPLASH, UNDERTOW, RIPTIDE and ELEMENTAL SURGE the fewer). SPRING TIDE: six cards to bring back and 10 or fewer in his deck (4 or fewer for a creature that could strike instead); he keeps it while he cannot pay for it, if his hand has room. HIGH WATER at +20% or better. WASH AWAY for two statuses or more. CRUSHING TIDE with two of yours standing and one SOAKED (two, for a creature that could strike).
 - **Measured** (5 battles each of 12 scripted rounds against SUDS's first stage, a 26-card deck, everyone too hardy to fall; a small sample). Your deck as rounds 1, 5, 8, 10 and 12 began: about 21, 12, 5, 2, 0 cards with no recycling; 21, 13, 10, 7, 5 with two SPRING TIDE and a WASH AWAY. HIGH WATER, the same rounds: +60, +37, +16, +5, +0% against +60, +40, +30, +22, +14%. So in a fight of six or seven rounds RECYCLE changes little; it tells from round 8. SUDS's own 20-card deck is out by round 6 or 7; he played SPRING TIDE in 8 battles of 10, in round 5 or 6.
 - **Not part of this build:** the other seven elements, ELSEWHERE's trait, 2nd and 4th cards, the species' habits; TIDAL SURGE is not in SUDS's deck (a robot cannot play it, as before).
+
+### 6.4 ELECTRIC (the owner, 2026-12-26: "Start on the Electric cards", then "build Electric", of the agent's draft below, the cut of AFFINITY included; **Implemented**, build `2026-11-17xp`)
+**The habit, decided** (§1b): it draws extra cards; its deck runs out sooner. **DRAW** takes the top card of your deck, energy or tactic, into your hand; what does not fit in the hand's seven stays on the deck.
+**MULTIPACK** (MOREWATT!'s decided trait: the second of its cards in a round costs 1 less). MOREWATT! makes every Electric card but SIGHTLINE, so the trait meets the element here, as OVERLOAD met FIRE and REFILL met TOXIC. It works on its own, no button: more cards drawn, more played, the second one cheaper.
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| KINDLE | 0 | change | its turn: 1 energy of its own element, **and DRAW 1** |
+| CAPACITOR | 1 (was 3) | change | its turn: **DRAW 3** (was: gain 2 energy); its next Secondary this battle costs 1 less |
+| ATTUNE | 1 | change | this attack is mostly its own element, harder to BLOCK, **and DRAW 1 when it hits** |
+| JOLT | 3 (was 2) | change | its turn: every enemy within 2 hexes is GLITCHED for 1 turn, **and BURN the top card of their deck for each one caught** |
+| LIVE FEED | 1 | new | this attack: DRAW 1 for each enemy it hits, 3 at most |
+| CHAIN REACTION | 2 | new | this attack does +20% for each other tactic card you play this round, +80% at most |
+| AFFINITY | 1 | cut | each energy of its element adds 20%, not 10%: CROSSCURRENT does the same all battle, and DISCHARGE and MISWIRE pay better for energy held |
+| SHORT FUSE | 0 | keep | this Secondary costs 1 less; its recharge is a round longer, or its next costs 1 more |
+| SIGHTLINE | 0 | keep | Mages' class card: basic hit range +1 hex, only movers can dodge; its next MOVE is 0 (KELVIN+CROSS's: no MULTIPACK) |
+| AMPED | 1 | keep | +25% damage, and on its next 2 basic hits |
+| CONDUIT | 1 | keep | moves up to 2 of its energy to the ally with the least |
+| DISCHARGE | 1 | keep | each energy on it adds half the hit; then half its energy is spent (the owner's own card) |
+| MISWIRE | 1 | keep | all energy on it counts as its element, then all of it is lost |
+| REFRESH | 1 | keep | Mages' class card: allies beside it can use their Secondary again (the owner's own card) |
+| STATIC FIELD | 2 | keep | RESONANCE: every Secondary costs 1 less, both sides |
+| CROSSCURRENT | 2 | keep | RESONANCE: matching energy adds 20%, both sides; both hands hold 1 less |
+| DOUBLE TIME | 3 | keep | Mages': 2 orders this round, the second free |
+
+- **Why the drawing cards are cheap:** energy is cards now, so a card that costs 3 takes 4 cards out of the hand. A draw must give back more than it takes: KINDLE and CAPACITOR leave you 1 card up, for a follower's turn.
+- **When it draws:** KINDLE and CAPACITOR at once, so the cards can be played this round, and they are not taken back. ATTUNE and LIVE FEED as the attack lands: the cards are there for the next round, and a miss draws nothing.
+- **CHAIN REACTION** counts the whole round's cards as the round plays out, before or after it in your plan.
+- **JOLT** is ELECTRIC's card that burns the opponent's deck (§1b), as FLASHPOINT and CRUSHING TIDE are FIRE's and WATER's, at their price.
+- **The robots** by the same rules: the Electric Carrier saves for two rounds and surges on the third, many cards at once, which suits MULTIPACK and CHAIN REACTION.
+- **To watch:** MULTIPACK makes a second 1-energy card free every round; a full hand (seven) wastes no card but stops the drawing.
+
+**As built** (`js/cardburn.js` DRAW, MULTIPACK; `js/cardbattle.js`, `js/circuitcards.js`; `tests/draw.js`). *The agent's, where the list did not say:*
+- **MULTIPACK** counts every MOREWATT! card, a TEAM card too (POWER SHARE, OVERCLOCK, OVERDRAFT), whichever follower plays it. The second only, not the third; a FREE card counts as a card played, and a free second one uses it up. While it is on, the cards in your hand show the lower price and MULTIPACK −1; it is the first of the companies' traits to change a rule.
+- **The first one taken back:** the other is no longer the second, so the 1 energy it was spared is paid then, and the game says so; with nothing to pay it, the first stays and says why.
+- **DRAW:** the log names your cards; for a robot it says only how many, as its hand is hidden.
+- **CHAIN REACTION** counts TEAM cards too; its pop-out says what it is worth now. **ATTUNE** draws once an attack, however many it hits; **LIVE FEED** once for each enemy, not for each blow.
+- **JOLT** at 3 energy asks 1 ELECTRIC among them and is a PRECISION card, as every card of 3; CAPACITOR at 1 is UNREFINED (rarity goes by cost).
+- **AFFINITY** is out: a save's copies are paid back in shards, as ADRENALINE's were.
+- **MOREWATT!** makes the two new cards, each with a 3D picture: a television dealing cards from its slot, batteries falling like dominoes.
+- **The robots, the agent's, PROVISIONAL:** the Electric Carrier has CAPACITOR and CHAIN REACTION from its first stage, KINDLE from its third, LIVE FEED at its fourth, each stage as many cards as before (AMPED, ELEMENTAL SURGE, OVERCHARGE and HEAVY BLOW the fewer). While it saves, a creature that would only hold or walk plays CAPACITOR or KINDLE instead. CHAIN REACTION goes on last, never as its only card; LIVE FEED only on an attack that takes in two of yours.
+- **Measured** (8 scripted battles each of 10 rounds against the Electric Carrier's first stage, a 29-card deck, everyone too hardy to fall; a small sample). MULTIPACK saved 0.5 to 0.9 energy a round, about 4 a battle, and never let the hand run away: about 2 tactic cards played a round with it or without it. **The deck:** as rounds 1, 4, 6 and 8 began, 24, 10, 2, 0 cards, against 24, 18, 11, 2 for a deck as big with no drawing cards: dry about two rounds sooner. CHAIN REACTION landed with 2 other cards (+40%) on average.
+- **Not part of this build:** the other six elements, the other companies' traits still to come, 2nd and 4th cards, the species' habits; JOLT is still in no robot's deck (a GLITCH takes on none of your followers, so it would only burn).
+
+### 6.5 ICE: approved as listed and built (the owner, 2026-12-26: "Start on the Ice cards", then "build Ice"; build `2026-11-17xq`, `js/cardburn.js`, `tests/ice.js`)
+**The habit, decided** (§1b): it sets one card aside, frozen, outside the hand's seven, to take back on a later turn. *The word, the agent's:* **ON ICE** (FROZEN is already what happens to a creature).
+- **One card at a time**, energy or tactic. It is out of the hand, so it frees a place to draw into.
+- **It comes back by a tap**, free, from the next round on, when the hand has room.
+- **To give waiting a point** (the agent's addition, approved with the list): a tactic card that comes back costs 1 less, once.
+
+**REFUND** (KELVIN+CROSS's decided trait: if the attack lands, 1 energy spent goes back into the deck). KELVIN+CROSS makes every ICE card but BACKLASH and FROSTED GROUND, so the trait meets the element here, as MULTIPACK met ELECTRIC. *The limit, the agent's, approved with the list:* once an attack, however many of its cards are on it; nothing on a miss, a full block or a card that was free. It works on its own, no button.
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| COLD CASE | 0 | new | this attack: put a card of your hand ON ICE |
+| DEEP FREEZE | 2 | new | this attack does +25% for each round your card has been ON ICE, +75% at most; the card stays there |
+| MARK | 1 | change | its turn: the enemy is SHREDDED for 2 turns, **and put a card of your hand ON ICE** |
+| FINISH | 2 | change | double damage to an enemy under a third of its health; **if it falls, BURN the top 3 cards of their deck** |
+| BACKLASH | 1 | change | double damage if an enemy hit it this round or last (GRUDGE HEAVY's: **may be played OVERLOADED**, 2.5 times, then BURNED) |
+| PIERCE | 1 | keep, with REFUND | full damage through a BLOCK; each enemy hit is SLOWED for 1 turn |
+| SHATTER | 3 | keep, with REFUND | double damage to a SLOWED enemy, SHREDDED for 2 turns; the slow ends |
+| STALK | 1 | keep | its turn: up to 2 hexes closer; its next basic hit on that enemy +25% (no attack, so no REFUND) |
+| FROSTED GROUND | 2 | keep | RESONANCE: PERFECT BLOCK, COUNTER and ELEMENTAL BLOCK cost 1 less, both sides |
+
+- **How they play together:** MARK or COLD CASE puts SHATTER or FINISH away; the squad slows and wears the enemy down; the card comes back 1 cheaper for the kill, and an energy goes back into the deck. Or leave it there and let DEEP FREEZE grow.
+- **FINISH** is ICE's card that burns the opponent's deck (§1b), as JOLT is ELECTRIC's: it pays only on a knockout.
+- **REFUND on KELVIN+CROSS's other cards** (FOCUS, HONED EDGE, DEAD RECKONING...) comes with it, as MULTIPACK did for MOREWATT!'s.
+- **Taking back:** a card put ON ICE while you plan can be undone until the round plays out.
+- **On screen:** one frosted place beside your hand, showing the card and how many rounds it has waited. The enemy's shows only that there is one.
+- **The robots** by the same rules: the Ice Carrier now throws away cards it cannot use yet; it would put SHATTER or FINISH ON ICE until one of yours is slowed or weak.
+- **To watch:** energy that comes back is the strongest thing in these rules (§3): REFUND may return up to 3 a round (measured below). The MOLLUSK's PEARL and the energy bank also store energy: an energy card ON ICE may prove pointless beside them.
+
+**As built (2026-12-26), what the list left open, THE AGENT'S, PROVISIONAL:**
+- **Picking the card:** COLD CASE or MARK is played first; every card of your hand then wears an ICE chip and the strip over your tile says PUT A CARD ON ICE. A tap on a chip puts that card there; a tap on the strip means none. With a card on ice already COLD CASE is refused before anything is spent, and MARK is a plain MARK; COLD CASE is refused too with no other card in the hand.
+- **The strip** sits over your energy bank, the bank's size: the card's name, the rounds it has waited, and TAP TO TAKE IT BACK once it may come. A card back from the ice wears ICE −1 and its lower price. The enemy's HAND count wears a small ice mark while it has a card there.
+- **The 1 less** is spent as the card is played, comes home if you take the card back, and is gone if you discard the card. It adds to MULTIPACK's; a card never costs under 0.
+- **UNDO** takes back the pick, and the taking back. COLD CASE taken back brings its card home with it. MARK acts at once and stays played, as before.
+- **DEEP FREEZE** reads the ice as the attack lands; it is refused with nothing on ice, or with a card that went there this round.
+- **REFUND:** the first energy paid that lies in your discard pile goes back, into the deck at random; energy a die or a card made is no card of the deck and does not. A card with REFUND says so in its pop-out.
+- **FINISH's** three burned cards come with any knockout by that attack, the double damage or not, once for each enemy.
+- **BACKLASH** has two ways, NORMAL and OVERLOADED (2.5 times, then BURNED).
+- **KELVIN+CROSS** makes the two new cards, each with a 3D picture: an evidence case with a card frozen in its window, a cryogenic flask with its gauge at the lowest.
+- **The Ice Carrier:** COLD CASE and DEEP FREEZE from its first stage, one each, each stage as many cards as before (a FINISH and ELEMENTAL SURGE the fewer). It freezes SHATTER while none of yours is SLOWED or FINISH while none is under a third, the dearer first, else the dearest card it cannot pay for; it takes it back once its time has come (or it can pay), or after three rounds. Every robot has the REFUND.
+- **Measured** (6 scripted battles each of 9 rounds against the Ice Carrier's first stage, a 28-card deck, everyone too hardy to fall; a small sample): REFUND gave back about 4 energy a battle to you and 1 to the robot; as rounds 4, 6 and 8 began your deck held 17, 11 and 5 cards, against 15, 8 and 2 without it: about a round longer. The limit of 1 a round was not needed.
+- **Not part of this build:** the other five elements, the other companies' traits still to come, 2nd and 4th cards, the species' habits.

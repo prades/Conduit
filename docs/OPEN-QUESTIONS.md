@@ -8,7 +8,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-11-14, the balance targets** (build `2026-11-14t`; the owner: "Freeze the targets"): fixed at Brawler 79, Mage 44, Technician 35. Still open: SUNDEW at 69% of its target after its sting's buff, the Hornshell at 69%, the Rimestar and the Frost Maw at 74%, the Goo Proxy at 75% (the last three within a point or two of their bands). As it stood: **the balance targets move** (build `2026-11-14q`): a role's target is the middle score of its forms, so lifting some forms raises the target and others fall out of the band without changing (the Rimestar). The owner has not set fixed targets; until then a pass can chase its own tail. SUNDEW is at 55% of the Brawler target with its heal measured (about 8 a second): what lifts it is not decided.
 
-**Fault to look into, 2026-12-26** (builds `2026-11-17xc` and `xd`): `tests/uniform.js`, AFTER A ROUND nothing opens by itself ("the next round, yours: expected 1,true, got 1,false") and, more rarely, WHAT IS ON IT, IN ITS CARD ("no tiles"), fail now and then when the machine is busy: once in a full run, 3 of 16 runs four at a time on `xd`, 2 of 16 on main's `xc`; alone, 3 of 3 pass on both. A real browser's page not far enough along when it is read; their cause not looked into.
+**Fault to look into, 2026-12-26** (builds `2026-11-17xc` and `xd`): `tests/uniform.js`, AFTER A ROUND nothing opens by itself ("the next round, yours: expected 1,true, got 1,false") and, more rarely, WHAT IS ON IT, IN ITS CARD ("no tiles"), fail now and then when the machine is busy: once in a full run, 3 of 16 runs four at a time on `xd`, 2 of 16 on main's `xc`; alone, 3 of 3 pass on both. A real browser's page not far enough along when it is read; their cause not looked into. **Found and settled in `2026-11-17xp`:** not the machine and not a fault of the game. One of yours was SOAKED, which has a 1 in 4 chance to lose its turn; that moment is shown before the turn is yours again. The test now turns that chance off; twelve runs, four at a time, all passing.
 
 **Fault to look into, 2026-12-26** (build `2026-11-17wh`): `tests/cardbattle.js`, THE ROBOTS ROLL THEIR OWN INTELLIGENCE ("its prey walked out of its reach before its slot, a roll of 0.6: its bite made from where it stands and missed"), failed once in a full run (the robot's form walked, no bite made), then passed 8 of 8 on that build and 8 of 8 on main's `2026-11-17wf`: a now-and-then failure; its cause not looked into.
 
@@ -166,6 +166,15 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## What you drag in a battle (build `2026-11-17xn`; `UI-STYLE.md`, What you drag in a battle)
+For the owner on the iPad: does the tile that lights now feel right; is the creature high enough over the finger to be seen; after it is let go, should it glide home and leave its glass copy on the hex chosen (built so, the agent's), or stay standing where it was put until the round plays?
+
+## Energy cards by company, and each follower's own cards by species and element (2026-12-26; `CARD-MAKERS.md` §4b, §4c; the followers' own cards built in `2026-11-17xn`, the energy cards not)
+1. The end of the owner's sentence, cut off: "So you can have energies in your deck of all different types, and you can't".
+2. *(Built 2026-12-26, build `2026-11-17xn`, for all thirty.)* Open now: second attacks with no picture of their own (QUILL BURST, ERUPTION, GRAVITY SLAM, SEEDFALL); whether cards that grow by degrees (EXPIRATION DATE, FEED THE FIRE, NOTHING LEFT TO LOSE) light up too; what an unevolved follower's cards look like. Before it was built: the look of the followers' own cards (`../design/cards/species/`): all six species' borders are approved (2026-12-26, `5-six-species.jpg`). The full set of one creature a species is approved too (`8-full-set-a.jpg`, `8-full-set-b.jpg`; "Yes to both, draw the rest of the creatures"). Open: the yes to the rest of the creatures (`11-line-<element>.jpg`: their BLOCK stances, and the six new attack pictures of WATER and GROUND); the end of the owner's sentence "His argument is"; whether the basic attack and the Ultimate wear it; what an unevolved follower's cards wear.
+3. How often the shop's company packs rotate and how many stand at once; whether an energy card counts as its company's card.
+4. The element effects on the cards (`9-element-effects.jpg`, `10-condition-met.jpg`; `CARD-MAKERS.md` §4c): the look is approved as drawn (2026-12-26, "Yes to both"): an Elemental attack wears it, a physical one stays plain (ICICLE VOLLEY and THERMAL VENT with them; the owner may name any that should glow), a condition card lights only while its condition is met. Open: the cards that grow by degrees; the yes to WATER's, GROUND's and ROCK's (`12-effects-ground-rock-water.jpg`).
+
 ## Card tops, DISCARD and SELECT ANOTHER on the battle screen (2026-12-26, build `2026-11-17xb`; `UI-STYLE.md`)
 The agent's, PROVISIONAL, for the owner to keep or change: DISCARD shown only on the card you tapped, as its foot; the dark gem with a red rim for a price that cannot be paid, and NEEDS 2 MORE; the wording SELECT ANOTHER (the owner offered "view another creature or select another or return"); VIEW ANOTHER on an enemy's card, right of its top.
 
@@ -187,6 +196,18 @@ The look and the species are **answered** and built. **Open:**
 2. **How often:** new advice after every loss, or once a rival? What do they say to a player who has not lost again?
 3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
 4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
+
+## ICE's cards, ON ICE and REFUND (2026-12-26, build `2026-11-17xq`; `CARD-REDESIGN.md` §6.5)
+~~The list; a card back from the ice 1 less, once; REFUND now, once an attack.~~ **Answered 2026-12-26: "build Ice", approved as listed.** To see in play:
+1. **Waiting:** is 1 less enough to hold a card back for a round or two?
+2. **DEEP FREEZE** needs three rounds for its +75%: too slow for most fights?
+3. **REFUND** happens on its own and shows as REFUND +1 over the attacker: is it noticed?
+
+## ELECTRIC's cards, DRAW and MULTIPACK (2026-12-26, build `2026-11-17xp`; `CARD-REDESIGN.md` §6.4)
+~~The list; MULTIPACK on Electric cards now.~~ **Answered 2026-12-26: "build Electric".** To see in play:
+1. **The deck runs dry** about two rounds sooner (around round 6 or 7): the right price for drawing, or too soon?
+2. **CHAIN REACTION** at +20% a card lands at about +40%: worth its 2 energy?
+3. **JOLT** at 3 energy: still worth a turn against one or two enemies?
 
 ## WATER's cards and RECYCLE (2026-12-26, build `2026-11-17xf`; `CARD-REDESIGN.md` §6.3)
 ~~The list; WASH AWAY once a battle.~~ **Answered 2026-12-26: "Build water."** To see in play:

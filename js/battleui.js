@@ -94,7 +94,7 @@ function uniFoes() {
     let h = '<i class="un-g"></i><i class="un-rbank">'; for (let i = 0; i < cap; i++) { const e = (RS ? RS.en : _cb.rob.en.hand)[i]; h += e ? '<i class="on" style="--e:' + _cfBankCol(e) + '">' + _cfBankIcon(e, 13) + "</i>" : "<i></i>"; }
     h += '<b class="un-cap"><b>' + (RS ? RS.en.length + "/" + RS.cap : I.left === null || I.left === undefined ? "\u221e" : I.left) + "</b><small>" + (RS ? "BANK" : "LEFT") + '</small></b></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm">' + _cfEsc(I.name) + '</b><i class="un-segs foe" title="' + I.forms + ' forms standing">';
     for (let i = 0; i < total; i++) h += i < I.forms ? '<b class="on"></b>' : "<b></b>";
-    h += '</i><i class="un-chipx" data-u="hand"><span><small>HAND</small><b>' + I.hand + '</b></span></i><i class="un-chipx" data-u="deck"><span><small>DECK</small><b>' + I.deck + '</b></span></i><i class="un-chipx" data-u="disc" aria-label="Its discard pile"><span><small>DISC</small><b>' + I.used + '</b></span></i><i class="un-inst"></i>' + (I.dull ? '<i class="un-tab">DISCARDS ' + _cfEsc(I.dull) + "</i>" : "");
+    h += '</i><i class="un-chipx" data-u="hand"><span><small>HAND</small><b>' + I.hand + '</b></span>' + (I.ice ? '<em class="un-burn ice" title="A card on ice">' + (typeof iconSVG === "function" ? iconSVG("ice", "#04324a", 11) : "1") + "</em>" : "") + '</i><i class="un-chipx" data-u="deck"><span><small>DECK</small><b>' + I.deck + '</b></span></i><i class="un-chipx" data-u="disc" aria-label="Its discard pile"><span><small>DISC</small><b>' + I.used + '</b></span></i><i class="un-inst"></i>' + (I.dull ? '<i class="un-tab">DISCARDS ' + _cfEsc(I.dull) + "</i>" : "");
     r.innerHTML = h; r.style.setProperty("--sg", String(Math.max(1, total))); uniInst(r.querySelector(".un-inst"), I.level, I.ticks, true);
     { const src = typeof _dlgRobotPic === "function" ? _dlgRobotPic(I.col, I.id) : null, pic = r.querySelector(".un-pic"); if (src && pic) { if (src.getContext) { const cv = document.createElement("canvas"); cv.width = src.width; cv.height = src.height; try { cv.getContext("2d").drawImage(src, 0, 0); } catch (e) {} pic.appendChild(cv); } else { const im = document.createElement("img"); im.alt = ""; im.src = src.src || String(src); pic.appendChild(im); } } }
     col.appendChild(r);
@@ -350,6 +350,17 @@ function _uniStore() {
     box.innerHTML = '<div class="cbk-orbit">' + S.energy.map(el => '<i class="cbk-orb' + (yours ? " ready" : "") + '" data-kind="energy" data-from="bank" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY, stored: drag it onto a follower, or back to your hand") + '">' + _cfBankIcon(el, 13) + "</i>").join("")
         + '<i class="cbk-slot" aria-hidden="true"></i>'.repeat(Math.max(0, S.cap - S.energy.length)) + '</div><b class="cbk-cap"><b>' + S.energy.length + "/" + S.cap + "</b><small>BANK</small></b>";
     B.setAttribute("aria-label", "Energy bank: " + S.energy.length + " of " + S.cap + " stored");
+}
+// ON ICE (the owner, 2026-12-26: "build Ice"; js/cardburn.js): the card you set aside, a frosted strip over your bank's, the bank's size: its name, the rounds it has waited, and what a tap does (from the next round on
+// it comes back to your hand). While a card is being picked for it, the strip asks for it, and a tap on it means none. Nothing on ice: no strip. The look the agent's, PROVISIONAL
+function _uniIce(you) {
+    const c = typeof cardIce === "function" ? cardIce(_cb) : null, pick = typeof cardIcePicking === "function" && cardIcePicking(); let b = you.querySelector(":scope > .un-ice");
+    if (!c && !pick) { if (b) b.remove(); return; } if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "un-ice"; b._k = ""; b.addEventListener("pointerdown", ev => ev.stopPropagation());
+        b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (cardIcePicking()) cardIceNone(); else cardIceTake(); if (typeof _cf !== "undefined" && _cf) { _cf.key = ""; _cf.up = null; } if (typeof cardBattleScreen === "function") cardBattleScreen(); }); you.appendChild(b); }
+    const n = cardIceWaited(_cb), why = c ? cardIceTakeWhy() : "", key = [pick, c && c.id, n, why].join("|"); if (b._k === key) return; b._k = key; const nm = c ? _cbDullName(c.kind, c.id) : "";
+    b.classList.toggle("pick", pick); b.classList.toggle("ready", !pick && !why); const say = pick ? "TAP HERE FOR NONE" : !why ? "TAP TO TAKE IT BACK" : why === "ONLY WHILE YOU PLAN" ? "ON ICE" : why;
+    b.innerHTML = '<i class="un-icei">' + (typeof iconSVG === "function" ? iconSVG("ice", "#e8faff", 15) : "") + '</i><span><b>' + _cfEsc(pick ? "PUT A CARD ON ICE" : nm) + "</b><small>" + say + "</small></span>" + (pick || !n ? "" : '<em title="Rounds on ice">' + n + "</em>");
+    b.setAttribute("aria-label", pick ? "Pick a card to put on ice. Tap here for none" : nm + ", on ice for " + n + (n === 1 ? " round. " : " rounds. ") + (why || "Tap to take it back"));
 }
 function _uniHandLay() { if (typeof _cfLayout === "function" && typeof _cf !== "undefined" && _cf && _cf.el) { try { _cfLayout(); } catch (e) {} } }   // (the hand laid out again: a pop-out came or went)
 function _uniUnitFill(box, first, u, foe) {
@@ -609,6 +620,7 @@ function uniSync() {
     const you = _cf.el.querySelector(".cf-chip.un-you"); if (!you) return;
     const D = typeof cardBattleDeckState === "function" ? cardBattleDeckState() : null, I = typeof _cb !== "undefined" && _cb.inst && typeof instinctOn === "function" && instinctOn() ? _cb.inst : null, S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
     try { _uniStore(); } catch (e) { /* the bank as storage */ }
+    try { _uniIce(you); } catch (e) { /* the card on ice */ }
     const PL = typeof cardBattlePiles === "function" ? cardBattlePiles() : null;   // (ONE HAND, main's 2026-11-17vc: your deck and discard pile; their counts on your tile's chips, the discard's chip tapped to look through it)
     { const dc = you.querySelector('.un-chipx[data-u="disc"]'); if (dc && !dc._unBound) { dc._unBound = true; dc.addEventListener("pointerdown", ev => ev.stopPropagation()); dc.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (typeof cardFanPileOpen === "function" && cardFanPileOpen()) _cfPileClose(); else if (typeof _cfPileOpen === "function") _cfPileOpen(); }); } }
     const key = (D ? D.handN + "/" + D.left : "") + "|" + (I ? I.level + ":" + Math.floor(I.ticks) : "") + "|" + (S ? S.left : "") + "|" + (PL ? [PL.deck, PL.discard, PL.burnedN, PL.state, PL.hand, PL.max].join() : ""); if (you._unKey === key) return; you._unKey = key;

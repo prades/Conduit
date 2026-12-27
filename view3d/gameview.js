@@ -498,7 +498,7 @@ const GAMEVIEW = (function () {
       if (!(e >= 0) || e >= 1) { h.rotation.z = 0; h.scale.setScalar(F.sc); give(F.b); faints.splice(i, 1); continue; }
       const tip = Math.min(1, e / 0.42), tt = tip * tip * (3 - 2 * tip), down = Math.max(0, (e - 0.62) / 0.38);
       h.rotation.z = tt * Math.PI / 2 * 0.94; h.position.y = F.y - down * down * 0.35; h.scale.setScalar(F.sc * (1 - 0.85 * down * down)); h.visible = true; } }
-  function give(b) { LOOKS.release(b); b.holder.visible = false; let l = free.get(b.key); if (!l) free.set(b.key, l = []); l.push(b); }
+  function give(b) { LOOKS.release(b); b.holder.visible = false; b.holder.rotation.x = b.holder.rotation.z = 0; let l = free.get(b.key); if (!l) free.set(b.key, l = []); l.push(b); }
   const turn = (b, tgt, dt) => { if (b.ang === null || !dt) { b.ang = tgt; return; } let d = tgt - b.ang; d -= TAU * Math.round(d / TAU); b.ang += d * Math.min(1, dt * 14); };
   const faceOf = row => Math.PI / 2 - row * Math.PI / 4;   // (a sheet's row, as the bakers turn the model for it)
   const hdRowOf = (dx, dy) => ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8;   // (js/hdsprites.js hdRow)
@@ -515,6 +515,16 @@ const GAMEVIEW = (function () {
   // squad turned the 3D view off for good, 2026-11-17, the owner: "it only switches back when I have a certain follower, and it doesn't switch back to 3D now that I have the follower")
   // hp: where it is drawn while it is pulled in (ABSOLUTE ZERO, CONSUME: view3d/attacks.js held): a robot's form, as the dummy is (the owner, 2026-12-11: "ABSOLUTE ZERO and CONSUME draw a
   // robot's form as it is pulled in"), shrinking and spinning into the mouth
+  // THE CREATURE PICKED UP (the owner, 2026-12-26: "you actually pick up the character model"): one of yours being dragged to its MOVE (GM.heldMove) is drawn over the point of the floor under the finger,
+  // lifted, leaning the way it is pulled; let go, it glides back to where it stands. Only its body: where it is, its bar and its marks are the game's. The numbers are the agent's, provisional.
+  const HOLD = { up: 0.55, grab: 26, back: 11, lean: 0.5, most: 0.38, near: 6 }, inHand = new Map(), HV = new T.Vector3();   // (near: tiles brought toward the camera, so no palm or lamp hides what you hold: the camera has no perspective, so it is drawn at the same place and size; its shadow, which would fall elsewhere, is off meanwhile; up: tiles off the floor; grab, back: how fast it keeps to the finger and goes home; lean: radians for each tile it lags, most at most)
+  let heldNow = null;   // (asked once a frame, in draw)
+  function heldDrop(f, b) { const S = inHand.get(f); inHand.delete(f); if (S) for (const o of S.sh) o.castShadow = true; if (b) b.holder.rotation.x = b.holder.rotation.z = 0; }
+  function heldPose(b, S) { const h = b.holder; h.rotation.x = S.lx; h.rotation.z = S.lz; if (S.near > 0.01) h.position.addScaledVector(cam.getWorldDirection(HV), -S.near); }
+  function heldAt(f, b, dt) { const on = heldNow && heldNow.u === f; let S = inHand.get(f); if (!on && !S) return null; if (!S) { inHand.set(f, S = { x: f.x, y: f.y, up: 0, near: 0, sh: [] }); b.holder.traverse(o => { if (o.castShadow) { S.sh.push(o); o.castShadow = false; } }); }
+    const tx = on ? heldNow.x : f.x, ty = on ? heldNow.y : f.y, tu = on ? HOLD.up * UPX : 0, k = dt ? 1 - Math.exp(-dt * (on ? HOLD.grab : HOLD.back)) : 1, dx = tx - S.x, dy = ty - S.y; S.x += dx * k; S.y += dy * k; S.up += (tu - S.up) * k; S.near += ((on && !LOW ? HOLD.near : 0) - S.near) * k;
+    if (!on && Math.hypot(f.x - S.x, f.y - S.y) < 0.02 && S.up < 1) { heldDrop(f, b); return null; }
+    const lag = Math.min(HOLD.most, Math.hypot(dx, dy) * HOLD.lean) * (on ? 1 : 0.4), a = Math.atan2(dy, dx); S.lx = lag * Math.sin(a); S.lz = -lag * Math.cos(a); return S; }
   function follower(f, f0, dt, hp) { try { return followerIn(f, f0, dt, hp); } catch (e) {
       const d = f.evolved ? GM.evolvedDef(f) : null, key = d ? d.id : GM.eggSheet(f), b = live.get(f); if (key) bad.add(key); if (b) { b.holder.visible = false; live.delete(f); }
       if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws ' + key + ' in 2D: ' + ((e && e.message) || e)); return false; } }
@@ -525,12 +535,12 @@ const GAMEVIEW = (function () {
       const fr = GM.evoFrame(f, d, f0), b = bodyFor(f, d.id, () => formBody(d.id)); if (!b) return false;
       turn(b, faceOf(fr.row), dt); pose(b, fr.col, fr.col < 8 && fr.col === Math.floor(f0 / 7) % 8 ? (f0 / 7) % 8 : undefined);
       if (hp) { b.ang = faceOf(fr.row) + hp.spin; stand(b, hp.x, hp.y, hp.up, SC_EVO * hp.k); return true; }   // (pulled in: no attack of its own, not counted shown)
-      stand(b, f.x, f.y, GM.flightLift(f), SC_EVO * (0.6 + 0.4 * fr.rise)); ATT.body(f, d.id, b, f0); shown.add(f); return true; }   // (ATT.body: its attack's own motion, view3d/attacks.js)
+      const H = heldAt(f, b, dt); stand(b, H ? H.x : f.x, H ? H.y : f.y, GM.flightLift(f) + (H ? H.up : 0), SC_EVO * (0.6 + 0.4 * fr.rise)); if (H) heldPose(b, H); ATT.body(f, d.id, b, f0); shown.add(f); return true; }   // (ATT.body: its attack's own motion, view3d/attacks.js)
     const key = GM.eggSheet(f); if (!key || !JOBS[key] || bad.has(key)) return false;
     const wc = f.walkCycle || 0; if (f._hdWc !== undefined && Math.abs(wc - f._hdWc) > 1e-4) f._hdMoveAt = f0; f._hdWc = wc;   // (the drawing's own memory, as drawHdEgg keeps it: walking while its walk cycle moved in the last 6 frames)
     const walking = f._hdMoveAt !== undefined && f0 - f._hdMoveAt < 6, row = f.dirX || f.dirY ? hdRowOf(f.dirX || 0, f.dirY || 0) : 1, t0 = f0 + ((f.x || 0) * 13 | 0), b = bodyFor(f, key, () => formBody(key)); if (!b) return false;
     turn(b, faceOf(row), dt); pose(b, walking ? 8 + (t0 / 4) % 8 : 0, (t0 / 7) % 8); if (hp) { b.ang = faceOf(row) + hp.spin; stand(b, hp.x, hp.y, hp.up, SC_EGG * hp.k); return true; }
-    stand(b, f.x, f.y, GM.flightLift(f), SC_EGG); shown.add(f); return true; }
+    { const H = heldAt(f, b, dt); stand(b, H ? H.x : f.x, H ? H.y : f.y, GM.flightLift(f) + (H ? H.up : 0), SC_EGG); if (H) heldPose(b, H); } shown.add(f); return true; }
   // (AN ANT, the wild ants' bodies and your ant clone's, went with the creatures on 2026-12-11: the owner, "Bugs and clones are gone in this new game". A robot's form is a follower.)
   // THE CATALOG'S PRACTICE DUMMY (js/showcase.js; its model view3d/dummy.js): drawn in place of the unit the stage made it of (a plain follower), facing whom it faces, and
   // rocking back on its foot when it is hit (a spring's swing, dying away: the agent's, provisional). hp: where it is drawn while it is pulled in (ABSOLUTE ZERO)
@@ -690,7 +700,8 @@ const GAMEVIEW = (function () {
   function moveGhosts(list, f0) {
     const seen = new Set();
     if (list) for (const m of list) { const u = m.u; if (!u || !m.to || !m.path || !m.path.length) continue;
-      const b = live.get(u), hasBody = !!(b && b.holder && shown.has(u)); seen.add(u);
+      const b = live.get(u), hasBody = !!(b && b.holder && shown.has(u)) && !(m.drag && inHand.has(u)); seen.add(u);   // (the creature itself in hand: no glass copy under it)
+     
       const col = new T.Color(m.col || "#19e6c1"); col.offsetHSL(0, 0.3, -0.16);   // deepened: element colours are pale, and a hologram at low opacity must still read as its element
       const bandKey = m.from.map(v => v.toFixed(2)).join(",") + ">" + m.path.map(q => q.map(v => v.toFixed(2)).join(",")).join(";") + "|" + (m.col || "");
       const ghostKey = hasBody ? b.key + "@" + m.to[0].toFixed(2) + "," + m.to[1].toFixed(2) : "";
@@ -713,7 +724,7 @@ const GAMEVIEW = (function () {
   function draw(floorMarks) { const t0 = performance.now(), f0 = GM.frame, dt = snap || lastF === null ? 0 : Math.min(0.1, Math.max(0, (f0 - lastF) / 60)); lastF = f0; stamp++; rubbleTick();   // (dt: of the game's own clock, its steps of a sixtieth, as its animations go)
     try { fluxSync(); } catch (e) {} try { hazardSync(); } catch (e) {} stageTick(); fit(f0); place(dt); holdemTick(f0); seeThrough(f0); lights(); doors(); crystal(f0); if (world.sewer && world.sewer.tick) world.sewer.tick(f0, SEWER_GM);   // (the sewers' water and falls: their colours and their current)
     const pr = GM.roomAt(GM.player.visualX, GM.player.visualY, GM.fp.F), room = pr && world.rooms[pr.id] ? pr.id : roomWas; if (LOW) LOW.room(room); if (room) { CORE.openRoom(world, room, dt, (((GM.viewTurn || 0) + Math.round(twist() / (Math.PI / 2))) % 4 + 4) % 4, LOW ? lowSinks(f0, room) : undefined); roomWas = room; }   // (twisted: the walls in front from the quarter turn it is nearest)
-    ATT.begin(f0); shown.clear(); if (!GM.hidePlayer) cube(f0, dt);   // (the catalog's stage hides the cube: js/showcase.js)
+    heldNow = battling() ? GM.heldMove : null; if (inHand.size && !battling()) for (const u of [...inHand.keys()]) heldDrop(u, live.get(u)); ATT.begin(f0); shown.clear(); if (!GM.hidePlayer) cube(f0, dt);   // (the catalog's stage hides the cube: js/showcase.js)
     for (const a of GM.actors) { if (a._swallowedBy) { const hp = ATT.held(a); if (hp) { if (GM.dummy(a)) dummy(a, f0, hp); else follower(a, f0, dt, hp); } continue; }   // (swallowed: drawn only while it is pulled in, a robot's form too, since 2026-12-11)
       if (!GM.visible(a.x, a.y) || !onWorld(a.x, a.y) || !GM.shows(a)) continue; if (GM.dummy(a)) dummy(a, f0); else follower(a, f0, dt); }
     { const RB = GM.robots; if (RB) for (const r of RB) if (onWorld(r.x, r.y)) robot(r); }   // THE CIRCUIT's robots (js/circuit.js)
@@ -845,11 +856,13 @@ const GAMEVIEW = (function () {
         const lines = rm.rec.walls.filter(w => w.kind === 'rock' && Math.abs(w.a[0] - w.b[0]) > 1e-6 && Math.abs(w.a[1] - w.b[1]) > 1e-6); out.built.wall.pieces = lines.reduce((t, w) => t + Math.max(1, Math.round(Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]))), 0); out.built.wall.rock = (world.curved || []).length; out.built.wall.off = +(world.curved || []).reduce((m, q) => Math.max(m, q), 0).toFixed(4); }
       return out; },
     stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, rim: !!(STAGE.rim && STAGE.rim.visible), rimTop: STAGE.rim ? STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1] : 0, rings: STAGE.rim ? STAGE_RIM.steps.map(q => [q[0], q[1]]) : [], floorMap: F && F.field.material.map ? F.field.material.map.image && F.field.material.map.image.width : 0, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.filter(h => h.userData.stagePiece).length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.filter(h => h.userData.stagePiece).map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2), +h.position.y.toFixed(3)]) : [], centre: GM.stage ? GM.stage.centre : null, rimY: GM.stage && GM.stage.centre && STAGE.rim ? +(GM.liftPx(GM.stage.centre[0], GM.stage.centre[1]) / UPX + STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1]).toFixed(3) : null }; },   // (THE BATTLE STAGE's look: for the tests)
+    heldInfo(u) { const S = inHand.get(u), b = live.get(u); return b ? { held: !!S, x: b.holder.position.x, y: b.holder.position.y, z: b.holder.position.z, tilt: Math.abs(b.holder.rotation.x) + Math.abs(b.holder.rotation.z), shadows: (() => { let n = 0; b.holder.traverse(o => { if (o.castShadow) n++; }); return n; })() } : null; },   // (THE CREATURE PICKED UP: for the tests)
     fainting() { return faints.length; },   // (how many bodies are fainting now: for the tests)
     holdemInfo() { holdemTick(GM.frame); const S = GM.holdem; return { on: !!S, k: S ? +S.k.toFixed(3) : 0, broke: HE3.broke,
       balls: HE3.balls.filter(b => b && b.bot.visible).length, cards: [...HE3.cards.values()].filter(e => e.m.visible).length,
       at: HE3.g ? [+HE3.g.position.x.toFixed(2), +HE3.g.position.z.toFixed(2)] : null, cam: [+cam.position.x.toFixed(2), +cam.position.y.toFixed(2), +cam.position.z.toFixed(2)] }; },   // (THE HOLD'EM TABLE in the world: for the tests)
     seeDebug() { return { same: seeSame, broke: seeBroke, faded: faded.size, cut: cut.size, list: seeList ? seeList.length : 0, boxes: seeBoxes ? seeBoxes.length : 0, sets: seeSets ? seeSets.map(S => S.boxes.length) : [] }; },   // (for the tests)
+    holds(u) { const b = live.get(u); return !!(b && b.holder && b.holder.visible && shown.has(u)); },   // (THE CREATURE PICKED UP: whether its body is this view's to lift, js/cardbattle.js _cbHoldSet)
     screenOf(x, y, hPx) { place(); if (LOW) return LOW.toScreen(cam, x, (hPx || 0) / UPX, y, game.width, game.height).slice(0, 2); const v = new T.Vector3(x, (hPx || 0) / UPX, y).project(cam); return [(v.x + 1) / 2 * game.width, (1 - v.y) / 2 * game.height]; },
     // the same by the camera as the last frame drew it, not placed again (a card battle's reticles ask it every frame, js/cardbattle.js: placing it would cut a turn's swing short)
     screenNow(x, y, hPx) { const v = SCR.set(x, (hPx || 0) / UPX, y); if (LOW) return LOW.toScreen(cam, x, v.y, y, game.width, game.height).slice(0, 2); v.project(cam); return [(v.x + 1) / 2 * game.width, (1 - v.y) / 2 * game.height]; },
