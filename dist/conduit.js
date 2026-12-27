@@ -51624,7 +51624,7 @@ function uniSpeedHTML(f, tile) {
         return "";
     const t = Math.max(0, Math.min(2, s.tier)), own = Math.max(0, Math.min(2, s.tier - s.up));
     let h = tile === 2 ? "" : '<i class="un-no' + (s.n === 1 ? " first" : "") + (s.same ? " tie" : "") + '" aria-label="' + (s.same ? "Tied for number " + s.n + " to act: a coin flip" : "Number " + s.n + " of your squad to act") + '"><b>' + s.n + "</b>" + (s.same ? "<small>TIE</small>" : "") + "</i>";
-    h += '<i class="un-spd" role="img" aria-label="Speed: ' + UNI_TIER[t] + '" title="' + UNI_TIER[t] + '">';
+    h += '<i class="un-spd" data-t="' + t + '" role="img" aria-label="Speed: ' + UNI_TIER[t] + '" title="' + UNI_TIER[t] + '">';
     for (let i = 2; i >= 0; i--)
         h += "<b" + (i <= t ? ' class="on' + (i > own ? " up" : "") + '"' : "") + "></b>";
     return h + "</i>";
@@ -52136,6 +52136,7 @@ function uniLogToggle(ev) {
     }
     uniPop("log", E && E.peek, _uniLogFill);
 }
+const UNI_FOOT = 10;
 const UNI_UNIT = { w: 236, h: 440, top: 12, hand: 16, least: 340 };
 function _uniUnitEl(u, foe) {
     if (typeof _cf === "undefined" || !_cf || !_cf.el)
@@ -52168,7 +52169,7 @@ function _uniUnitPlace(el, u) {
         return;
     const U = UNI_UNIT, sq = _cf.el.querySelector(".cf-squad"), sr = (sq || blk).getBoundingClientRect();
     el.style.left = Math.round(sr.left - 12 + Math.round(U.h / 2 * Math.tan(UNIFORM.lean * Math.PI / 180))) + "px";
-    el.style.top = Math.round(innerHeight - 18 - U.h) + "px";
+    el.style.top = Math.round(innerHeight - UNI_FOOT - U.h) + "px";
     el.setAttribute("data-i", String((_cb.squad || []).indexOf(u)));
     el._unAt = "port";
 }
@@ -52252,7 +52253,7 @@ function _uniPortLift() {
     B._uniPortKey = key;
     B.classList.toggle("uni-port", on);
     {
-        const cur = parseFloat(B.style.getPropertyValue("--un-lift")) || 0, you = sq ? sq.querySelector(".cf-chip.un-you") : null, yb = you ? you.getBoundingClientRect().bottom + cur : 0, want = innerHeight - 18 - UNI_UNIT.h - 30;
+        const cur = parseFloat(B.style.getPropertyValue("--un-lift")) || 0, you = sq ? sq.querySelector(".cf-chip.un-you") : null, yb = you ? you.getBoundingClientRect().bottom + cur : 0, want = innerHeight - UNI_FOOT - UNI_UNIT.h - 30;
         if (on && you && yb > want)
             B.style.setProperty("--un-lift", Math.round(yb - want) + "px");
         else
