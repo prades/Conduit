@@ -30,7 +30,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; CARD_BATTLE.force3d = true; CARD_BATTLE.dice = false; CARD_BATTLE.diceShow = false;
+    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; CARD_BATTLE.force3d = true; CIRCUIT_DECK88.on = false; /* (the robots on their own decks, whose cards this suite checks; what they play until the tournament: tests/deck88.js) */ CARD_BATTLE.dice = false; CARD_BATTLE.diceShow = false;
         globalThis.__steps = (n, till) => { for (let i = 0; i < n; i++) { if (till()) return true; _simStep(false); } return till(); };
         globalThis.__mine = () => cardBattleActive() && !!_cb.turn && _cb.turn.who === 'you' && !_cb.playing;
         /* a battle of cards with the TOXIC CARRIER (or the robot __who names), yours a Brawler, a Mage and a Technician, everyone hard to fell; on your first round */
@@ -78,7 +78,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         same(r.n, '1,1,0,2,3,1,4', 'the counts'); same(r.hit, 1, 'as a blow lands');
     });
     check('played on an attack for real: ATTUNE\'s card comes in the play-out, not while you plan, and can be taken back till then', () => {
-        const r = J(`(function(){ const o = {}, { f, a } = __el(['attune'], ['electric', 'none']); const n = _cbPileLeft(_cb); o.plan = [cardBattlePlay(f, 'chance', 'attune', a), n - _cbPileLeft(_cb), cardBattleTcRefund(f, 'attune'), _cb.tc.hand.join(), _cb.en.hand.length].join('|'); cardBattlePlay(f, 'chance', 'attune', a); if (!_cb.orders.some(x => x.f === f)) cardBattlePlay(f, 'basic', null, a); __end(); o.drawn = __log(/^ATTUNE \u00b7 1 CARD DRAWN/).length; return o; })()`);
+        const r = J(`(function(){ const o = {}, { f, a } = __el(['attune'], ['electric', 'none']); const n = _cbPileLeft(_cb); o.plan = [cardBattlePlay(f, 'chance', 'attune', a), n - _cbPileLeft(_cb), cardBattleTcRefund(f, 'attune'), _cb.tc.hand.join(), _cb.en.hand.length].join('|'); f._cbSteady = true; /* (it draws if it hits: the hit made sure) */ cardBattlePlay(f, 'chance', 'attune', a); if (!_cb.orders.some(x => x.f === f)) cardBattlePlay(f, 'basic', null, a); __end(); o.drawn = __log(/^ATTUNE \u00b7 1 CARD DRAWN/).length; return o; })()`);
         same(r.plan, 'true|0|true|attune|2', 'planned and back'); same(r.drawn, 1, 'as it lands');
     });
 

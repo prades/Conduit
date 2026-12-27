@@ -28,7 +28,8 @@ async function boot(search, store, seed) {   // (seed: its dice fixed from the f
     if (seed) run(`{ let z = ${seed}; Math.random = () => { z = (z + 0x6D2B79F5) >>> 0; let t = z; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }`);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
-    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); canvas.width = 1280; canvas.height = 860; innerWidth = 1100; CARD_BATTLE.on = true; CARD_BATTLE.force3d = true;
+    run(`CIRCUIT_DECK88.on = false;   /* (their OWN decks here; till the tournament they play DOUBLE EIGHT's: tests/deck88.js, and the stages' row below) */
+        gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); canvas.width = 1280; canvas.height = 860; innerWidth = 1100; CARD_BATTLE.on = true; CARD_BATTLE.force3d = true;
         globalThis.__tick = function (n) { for (let i = 0; i < n; i++) { frame++; facilityTutorialTick(); } };
         globalThis.__at = function (s) { player.x = player.targetX = player.visualX = s[0]; player.y = player.targetY = player.visualY = s[1]; player.fpPath = null; };
         globalThis.__bot = function (id) { return circuitRobots().find(q => q.id === id); };
@@ -124,7 +125,8 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         same(duel.again, '10,1,1', 'the rematch: 10 shards, still one pack, still stage 1'); ok(/STAGE 1 OF 4 \u00b7 BEATEN</.test(duel.card2), 'its challenge after: ' + duel.card2);
     });
     const stages = A.J(`(function(){ const o = { rows: [] }, ids = '${IDS}'.split(',');
-        const row = () => ({ stage: circuitArenaStage(), pay: circuitArenaShards(), bots: ids.map(id => { const U = circuitLineup(__bot(id)), D = circuitDeckOf(id); return { n: U.forms.length, lv: U.level, forms: U.forms.join('+'), full: __bot(id).full, en: D.energy.length, tc: D.tactics.length, cards: D.tactics.slice().sort().join() }; }) });
+        const plain = () => { CIRCUIT_DECK88.on = true; const L = CIRCUIT.robots.map(r => circuitDeckOf(r.id).tactics.every(tacticStarter)); CIRCUIT_DECK88.on = false; return L.every(Boolean) ? 'all' : L.some(Boolean) ? 'some' : 'none'; };   /* (DOUBLE EIGHT till each of the four is beaten three times) */
+        const row = () => ({ plain: plain(), stage: circuitArenaStage(), pay: circuitArenaShards(), bots: ids.map(id => { const U = circuitLineup(__bot(id)), D = circuitDeckOf(id); return { n: U.forms.length, lv: U.level, forms: U.forms.join('+'), full: __bot(id).full, en: D.energy.length, tc: D.tactics.length, cards: D.tactics.slice().sort().join() }; }) });
         o.rows.push(row()); o.three = []; __beat('carrier_toxic'); __beat('carrier_electric'); o.three = [circuitArenaStage(), ids.map(circuitArenaBeat).join()];
         __pays.length = 0; __beat('carrier_flux'); cardsPanelOpen = false; __tick(2); o.up = [circuitArenaStage(), ids.map(circuitArenaBeat).join(), __pays.join(), floatingTexts.some(t => /THE ARENA \\u00b7 STAGE 2 OF 4/.test(t.text))]; o.rows.push(row());
         const q = __challenge('carrier_toxic'); o.s2 = q.forms.map(f => f.evolved + ':' + f.level).join(); o.s2deck = _cb.rob.tc.pool.length + _cb.rob.tc.hand.length; __win(q);
@@ -139,7 +141,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         same(stages.s2 + ' / ' + stages.s2deck, 'seeper:6,rotshard:6 / 11', 'the Toxic Carrier at stage 2: two forms at level 6, 11 tactic cards (2026-12-20; it was 6)');
     });
     check('each stage sends more forms at a higher level with a larger deck, and pays more: 1 form at level 4 for ◆10; 2 at 6 for ◆20; 2 at 8 for ◆30; 3 at 10 for ◆40; its deck about half energy and half tactic cards at every stage, the tactic cards growing (rebuilt like the starters, the owner, 2026-12-20: 10 + 10, 10 + 11, 11 + 12, 12 + 13; it was 10 energy under 4, 6, 8 and 10), its energy its own element and at most 30% NEUTRAL; every card one the game has, at most 3 of it, and one the robots\' side can play', () => {
-        same(stages.rows.map(r => r.stage + ':' + r.pay).join(), '1:10,2:20,3:30,4:40', 'the stages and their shards');
+        same(stages.rows.map(r => r.stage + ':' + r.pay).join(), '1:10,2:20,3:30,4:40', 'the stages and their shards'); same(stages.rows.map(r => r.plain).join(), 'all,all,all,none', 'DOUBLE EIGHT\'s cards for every robot till the four are each beaten three times, then none');
         stages.rows.forEach((r, i) => { for (const b of r.bots) same([b.n, b.lv, b.en, b.tc, b.full].join(), [[1, 2, 2, 3][i], [4, 6, 8, 10][i], [10, 10, 11, 12][i], [10, 11, 12, 13][i], [1, 2, 2, 3][i]].join(), 'stage ' + r.stage + ': forms, level, energy, tactic cards, capsules lit (' + b.forms + ')'); });
         same(stages.rows[3].bots.map(b => b.forms).join(), 'jellyram+hornshell+hammerslug,seeper+rotshard+blightspider,electroskink+thunderhead+hovershell,mimic+voidstar+gooproxy', 'stage 4\'s forms');
         same(stages.s4, 'mimic:10,voidstar:10,gooproxy:10', 'the Flux Carrier\'s three out at stage 4'); same(stages.playable, true, 'a deck with a card the robots cannot play, more than 3 of one, or another element\'s energy'); same(stages.half, Array(9).fill('10/10 10/11 11/12 12/13').join(' | '), 'every robot\'s deck, stage 1 to 4, energy/tactic: about half and half, the tactic cards growing (2026-12-20)');
@@ -187,12 +189,13 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
     Z.run(`${HOOK}
         globalThis.__solo = function (id) { if (typeof dialogueClear === 'function') dialogueClear(); const r = __bot(id); __at([r.x + 1.2, r.y]); __tick(2); circuitChallenge(id, true); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1);
             const o = { forms: r.forms.map(f => f.evolved + ':' + f.level).join(), deck: _cb.rob ? _cb.rob.tc.pool.length + _cb.rob.tc.hand.length : null }; __outs.length = 0; __win(r); cardsPanelOpen = false; __tick(3); o.out = __outs[0] || null; return o; };`);
-    const rew = Z.J(`(function(){ const o = {}, t0 = tacticOwned('quake'), n0 = followers.length; followers.slice(1).forEach(f => { f.dead = true; f.deathProcessed = true; }); followers = followers.slice(0, 1);   /* (one follower: the old rule would have given an egg) */
+    const rew = Z.J(`(function(){ const o = {}, n0 = followers.length; followers.slice(1).forEach(f => { f.dead = true; f.deathProcessed = true; }); followers = followers.slice(0, 1);   /* (one follower: the old rule would have given an egg) */
         dialogueClear(); const a = __solo('carrier_core'); o.first = a.out; o.en = __given.core; o.line = [_dlgCur].concat(_dlgQueue).filter(Boolean).map(l => l.text || (l.pages && l.pages[0])).filter(t => /Try my element sometime/.test(t || '')).length;
         o.said = floatingTexts.some(t => /\\+1 CORE ENERGY CARD/.test(t.text)); o.egg = [circuitEggPending(), followers.length, [_dlgCur].concat(_dlgQueue).some(l => l && /^circuit:egg/.test(l.key || ''))];
         const b = __solo('carrier_core'); o.again = b.out; o.en2 = __given.core;
         o.types = Object.keys(CIRCUIT.prizes).map(id => id.replace('carrier_', '') + ':' + [3, 4].map(S => { const c = CIRCUIT.prizes[id][S]; return c + '/' + tacticType(c) + '/' + tacticElement(c); }).join(',')).join(' | ');
-        _ci.rec.stage = 3; const c3 = __solo('carrier_core'); o.s3 = c3.out; o.q3 = tacticOwned('quake') - t0; const c3b = __solo('carrier_core'); o.s3b = c3b.out && c3b.out.card; o.q3b = tacticOwned('quake') - t0;
+        const t3 = tacticOwned('quake');   /* (counted from here: a first win's booster pack can deal a QUAKE of its own, 2 in 40 of them, 2026-12-26) */
+        _ci.rec.stage = 3; const c3 = __solo('carrier_core'); o.s3 = c3.out; o.q3 = tacticOwned('quake') - t3; const c3b = __solo('carrier_core'); o.s3b = c3b.out && c3b.out.card; o.q3b = tacticOwned('quake') - t3;
         circuitPrompt(__bot('carrier_toxic')); o.card3 = String(_ci.el.innerHTML); circuitPrompt(null);
         _ci.rec.stage = 4; const e0 = tacticOwned('elem_block'); const c4 = __solo('carrier_core'); o.s4 = c4.out; o.e4 = tacticOwned('elem_block') - e0; const c4b = __solo('carrier_core'); o.s4b = c4b.out && c4b.out.card;
         o.save = facilitySaveCollect().crob.prize.join(); return o; })()`);
