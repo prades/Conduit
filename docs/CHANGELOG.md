@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17zk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zi`; not on main) · ROCK'S CARDS: WHAT YOU THREW AWAY IS WEIGHT
+- **The owner:** "build Rock", of the agent's draft as listed, Gravel's deck and the OVERLOADs on GRUDGE HEAVY's older cards included (`CARD-REDESIGN.md` §6.10).
+- **New, the last element's eight:** HEAVY LOAD (2, a STACKER: +6% damage for each card in your discard pile, up to +90%), DUMP TRUCK (1: 4 cards of your own deck to your discard pile, enemies within 2 hexes pushed 1), HURL (free: discard another card of your hand for +25% damage), WRECKING BALL (2: double damage, the 6 oldest cards of your discard pile BURNED), ROCK BOTTOM (1: +25% damage, double if your deck is empty), LANDSLIDE (2: every enemy within 3 hexes takes 8% of a basic hit for each card in your discard pile, and a card of their deck is BURNED for each), GABION (1, on a block: 5% less from each hit for each card in your discard pile, up to 60%), QUARRY (2, RESONANCE: both sides' attacks +2% for each card in their own discard pile, up to +30%).
+- **OVERLOAD** on HEAVY LOAD, DUMP TRUCK, WRECKING BALL, LANDSLIDE, RAW POWER, TAG TEAM, TEMPER, and on two TEAM cards, FOR THE FALLEN and SHOULDER TO SHOULDER.
+- **Gravel** plays them: HEAVY LOAD from his second stage, DUMP TRUCK at his last two, LANDSLIDE at his last.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/dicecore.js`, `js/helpers.js`, `js/cardfan.js`, `js/cardinfo.js`, `js/cardmakers.js`, `js/decks.js`, `js/effectmarks.js`; eight pictures in `img/goods/`; `tests/rock.js` (new).
+- **Verified:** @@V@@
+
 ### Build `2026-11-17zi` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-11-17zg`, then `2026-11-17zi` over main's `zh`; on main on the owner's "Yes, put it live", 2026-12-27) · CALL BACK; A LONG PRESS OPENS THE CREATURE'S INFO PAGE; NO POSITIONING IN A BATTLE
 - **The owner:** "I'm able to position my followers, but whenever they're positioned, I can't recall them. So, can you make it to where whenever a follower is positioned, you can call them back? And then also, whenever you long press on a creature, it says info. Make sure that brings up a proper info page about the creature."; "And also, I shouldn't be able to position my creatures inside of a creature battle."
 - **CALL BACK**, while a follower holds the place it was sent to: a button on its squad tile, on its long-press ring, and on the floor's ring for all of them at once. It follows you again, however far off.

@@ -1842,7 +1842,8 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - Brak hardly ever plays CAVE-IN: most of his energy is saved for SINKHOLE. Give it a better chance (more energy in his deck, or CAVE-IN before SINKHOLE), or leave it a rare surprise?
 - Should CAVE-IN come in packs before a player has any GROUND energy (Brak beaten)? Today it can, and cannot be played until then.
 
-## ROCK's cards (2026-12-27, a draft; `CARD-REDESIGN.md` §6.10)
-- The list as a whole; WRECKING BALL burning 6 of your own pile; DUMP TRUCK throwing your own cards away; the OVERLOADs on GRUDGE HEAVY's older cards; GRAVEL's deck from his second stage.
+## ROCK's cards (2026-12-27, build `2026-11-17zk`; `CARD-REDESIGN.md` §6.10)
+~~The list; WRECKING BALL burning 6 of your own pile; DUMP TRUCK throwing your own cards away; the OVERLOADs on GRUDGE HEAVY's older cards; GRAVEL's deck~~ (answered 2026-12-27: "build Rock").
+- To see in play: is HEAVY LOAD too much late in a battle, above all with HURL and ROCK BOTTOM on one attack (4.75 times)? Does anyone play DUMP TRUCK for the pile, or only for its push? Is six cards from before this round too many for WRECKING BALL (it can be played from about round 5 or 6)?
 - ROCK energy cannot be won in ordinary play while the rubble keeps GRAVEL shut in, so no card of the draft needs it. If the rubble is to be cleared one day, LANDSLIDE could cost 3 and hit harder.
 - EXPIRATION DATE (TOXIC) grows more slowly since the fresh hand every round. Raise it from 5% a card, or leave it?

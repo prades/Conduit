@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`) FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) and GROUND (§6.9, `2026-11-17zf`); nothing else. ROCK (§6.10), the last element, is a draft awaiting the owner. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`), FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) GROUND (§6.9, `2026-11-17zf`) and ROCK, the last element (§6.10, `2026-11-17zk`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -514,7 +514,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **Not close to ICE's:** SHATTER doubles one attack on one slowed enemy and ends the slow; CAVE-IN hits all of them and leaves it.
 
 **The makers, proposed:** GRUDGE HEAVY: PLANTED FEET (its already), UPHEAVAL, CAVE-IN, DIRTY WORK. MOREWATT!: PAY DIRT, GOLD RUSH (so MULTIPACK makes the second one played in a round 1 cheaper). ELSEWHERE: TREMOR STEP (NEVER HERE: once from the discard pile). MOTHERWALL: LOOSE EARTH.
-**GRUDGE HEAVY's OVERLOAD** (same price, stronger, BURNED; built for FIRE) on three of them: PLANTED FEET range +2 · UPHEAVAL POISONED 3 turns · CAVE-IN half as much damage again. Not DIRTY WORK, burned anyway. GRUDGE HEAVY's other cards that are not FIRE's wait for ROCK, the last element.
+**GRUDGE HEAVY's OVERLOAD** (same price, stronger, BURNED; built for FIRE) on three of them: PLANTED FEET range +2 · UPHEAVAL POISONED 3 turns · CAVE-IN half as much damage again. Not DIRTY WORK, burned anyway. GRUDGE HEAVY's other cards that are not FIRE's waited for ROCK, the last element.
 
 **The robots:** Brak plays GROUND, so he is taught DIG and these cards in the same work. *The owner had said "Brak: keep the deck" (2026-12-13); asked with the list, Brak's changes included, the owner: "build Ground":* from his second stage TREMOR STEP takes the place of one PIERCE and PAY DIRT of ELEMENTAL SURGE; at his last two, CAVE-IN of one FINISH. His first stage stays as it is.
 
@@ -533,8 +533,8 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **Not measured:** PAY DIRT in your hands over whole battles; it needs a person's play. By the rules it is 2 energy ahead for one follower's turn, once a battle.
 - The seven products' pictures, the cards' words, their icons (borrowed) and marks are the agent's, provisional.
 
-### 6.10 ROCK: the agent's draft, for the owner's approval (the owner, 2026-12-27: "Start on the Rock cards"; **Proposed**, nothing built)
-**Where it stands:** no ROCK tactic card exists. Its followers' everyday hits do no status ("ROCK does no status"). GRAVEL plays GRIND, "charges and chews".
+### 6.10 ROCK (the owner, 2026-12-27: "Start on the Rock cards", then "build Rock", of the agent's draft as listed; **Implemented**, build `2026-11-17zk`)
+**Where it stood:** no ROCK tactic card existed. Its followers' everyday hits do no status ("ROCK does no status"). GRAVEL plays GRIND, "charges and chews".
 
 **The habit, decided** (§1b): its attacks grow with **its own discard pile**; recycling shrinks it. *The agent's:*
 - **No new word.** It uses DUMP, on its own deck (decided: "DUMP: both decks", the enemy's and your own), and BURN.
@@ -559,12 +559,21 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **None costs 3, on purpose.** A card of 3 needs one energy of its own element, and ROCK energy is won only from GRAVEL, who stands behind rubble nothing opens (`OPEN-QUESTIONS.md`, "Gravel is fine where he is"). At 2 or less any energy pays.
 - **What stands against it:** its own recycling (WATER's, BLOSSOM's, REFILL, REFUND), and TOXIC's EXPIRATION DATE, which grows with the same pile. An enemy's DUMP helps ROCK. FLUX's TRADE and GROUND's DIG pick from a fuller pile, and take from it.
 
-**The makers, proposed:** GRUDGE HEAVY: HEAVY LOAD, DUMP TRUCK, WRECKING BALL, LANDSLIDE. KELVIN+CROSS: ROCK BOTTOM (REFUND). ELSEWHERE: HURL (NEVER HERE: once more from the discard pile). MOTHERWALL: GABION (WARRANTY). MOREWATT!: QUARRY.
+**The makers:** GRUDGE HEAVY: HEAVY LOAD, DUMP TRUCK, WRECKING BALL, LANDSLIDE. KELVIN+CROSS: ROCK BOTTOM (REFUND). ELSEWHERE: HURL (NEVER HERE: once more from the discard pile). MOTHERWALL: GABION (WARRANTY). MOREWATT!: QUARRY.
 
 **GRUDGE HEAVY's OVERLOAD** (same price, stronger, BURNED):
 - On its ROCK cards: HEAVY LOAD +8% each, up to +120% · DUMP TRUCK pushes 2 hexes · WRECKING BALL 2.5 times the damage · LANDSLIDE 12% each, up to one and a half basic hits. An overloaded card is burned, so it does not join the pile.
 - On its cards that waited for this element: RAW POWER +75% · TAG TEAM +75% · FOR THE FALLEN +40% each · SHOULDER TO SHOULDER +40% (its price as it is) · TEMPER +0.5. **Not QUICK STEP:** a second order has nothing stronger to become but a third.
 
 **The robots:** GRAVEL is taught these in the same work, his decks as many cards as before: from his second stage HEAVY LOAD takes the place of one HEAVY BLOW; at his last two, DUMP TRUCK of one CHARGE; at his last, LANDSLIDE of one FINISH. His first stage stays as it is.
+
+**As built** (`js/cardburn.js` "ROCK", `js/cardbattle.js`, `js/circuitcards.js` `_ccRock`; `tests/rock.js`). The agent's, where the draft said nothing; each provisional:
+- **WRECKING BALL takes only cards that were in your pile before this round,** as DIG and TRADE do; the oldest first, by the round they went in (within a round, energy before tactic cards). With fewer than 6 it is refused, and says how many there are. Taken back, the 6 are back in their place.
+- **HEAVY LOAD, LANDSLIDE and GABION count as the blow lands**, so the energy just paid and the card itself are in the pile. Each side counts its own.
+- **DUMP TRUCK** with an empty deck still pushes; with fewer than 4 cards it dumps what there is. A follower blocking, rooted or otherwise held is not pushed, as with any push.
+- **ROCK BOTTOM:** a card waiting to be shuffled back in counts as in the deck. Its REFUND is KELVIN+CROSS's.
+- **TEMPER OVERLOADED** with no face showing: the POWER face it gives is one step stronger. **SHOULDER TO SHOULDER OVERLOADED:** spread hits on yours still +25%.
+- **LANDSLIDE's cap** is in its GOOD TO KNOW, not on its face (there was no room), and on its OVERLOAD button.
+- **Gravel** puts HEAVY LOAD on a hit from four cards in his pile, plays LANDSLIDE once it is half a basic hit on two of yours (or on one, by a form that cannot strike), and DUMP TRUCK by a form that cannot strike while his deck has more than eight cards. A robot would judge WRECKING BALL, HURL and ROCK BOTTOM too; none has them.
 
 **To watch:** MODIFY cards multiply. HEAVY LOAD at its most, HURL and an empty-deck ROCK BOTTOM on one attack are 4.75 times the damage for 3 energy, once the deck is gone. TOXIC's EXPIRATION DATE was priced when piles filled faster: with a fresh hand every round it is nearer +40% at round 6 than the +60% measured on 2026-12-26. Every number is provisional.
