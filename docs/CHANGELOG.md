@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17ye` · branch `claude/sharp-meitner-whvn59` (first stamped `xy`; over main's `2026-11-17yd`; on main, the owner, 2026-12-27: "Push it") · HIT AND STAND'S CLINIC, IN THE UNDERGROUND
+### Build `2026-11-17yf` · branch `claude/sharp-meitner-whvn59` (first stamped `xy`, then `ye`, a letter main took too; over main's `2026-11-17ye`; on main, the owner, 2026-12-27: "Push it") · HIT AND STAND'S CLINIC, IN THE UNDERGROUND
 - **The owner:** "Interview me about HIT and STAND" (four rounds and the look, 2026-12-26), then "Yes, build HIT and STAND's clinic".
 - **Lose to a robot in The Underground and a new door opens**, in the old Northeast Offices, now The Clinic. You hear two robots shouting down the hall until you come.
 - **HIT**, the mechanic: a red toolbox on boots who tells you how to hit harder. **STAND**, the medic: a drip stand with a heart monitor for a face, who tells you how to last. A strip of tape splits the room: his half a greasy garage, the other a clean ward, the one table on the line.
@@ -12,6 +12,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The lines:** the first scene is the owner's pick; the other 86 are the agent's, shown to the owner as a numbered sheet and approved as they are (the owner, 2026-12-27: "Push it") (`FACILITY-CIRCUIT.md` §0, BUILT; `OPEN-QUESTIONS.md`). Not built: JACKPOT's rigged fight, WIRETAP's job there.
 - `js/clinic.js` (new), `view3d/clinicbots.js` (new), `design/props/models/clinic.js` (new), `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js`, `js/cardbattle.js` (`cardBattleEnd` reads the lost fight), `js/circuit.js`, `js/dialogue.js`, `js/propsprites.js`, `js/facilitysave.js` (one field, `clinic`), `js/targeting.js`, `view3d/gameview.js`, `view3d/sewerdress.js` (no pipes behind the furniture).
 - **Verified:** `tests/clinic.js` (new: a real battle lost to each of the three; the tips held to the element chart); the shouting, the shut and open door and the first scene seen in the real game in a browser, no errors; the full run on build `2026-11-17xy`: 156 of 158 suites passed; `tests/crystalline.js` still counted 43 fields in a save (44 now; it passes), and `tests/view3d.js` read the LOW graphics' shadow time over half a millisecond on a busy machine (run again on its own, unchanged: it passes). **Not verified:** on an iPad.
+
+### Build `2026-11-17ye` · branch `claude/element-chart` (first stamped `ya`; over main's `2026-11-17yd`; on main on the owner's "Yes, push the card update live", 2026-12-27) · YOUR DECKS' CARDS IN THE COLLECTION, SEEN AS IN A BATTLE; STACKER
+- **The owner:** "whenever I go look at my collection, I could tap a card and it pulls up the information like it would in a battle, about, like how you can upgrade the card"; a name for the cards whose bonus grows: "STACKER".
+- **The collection** now holds your decks' cards (CARDS, first) beside the EQUIP cards. It had only the EQUIP cards.
+- **A tap on one** brings it up large with the battle's pane beside it, and the ways to play it: a tap on NORMAL, CHEAP, OVERLOAD or REFILL shows the card's price and words that way. The deck builder's cards do the same; before, a tap there only said to drag.
+- **STACKER** on seven cards' faces and panes. A name only: no rule, cost or number is changed. `CARD-WORDS.md` §4b.
+- `js/cardsui.js`, `js/cardinfo.js`, `js/cardburn.js`, `js/cardface.js`, `js/decks.js`, `game.html`; `tests/cardinfo.js`.
+- **Verified:** the suites it touches (named in the commit); looked at in a browser at an iPad's size both ways round. The full run: 154 of 157 suites passed; the three that did not (`cards`: 23 EQUIP cards of the tactic kind shown as not yours, a fault of this build; `catalog`: its page a build behind; `forgood`: the header's new words) were put right and pass, with the 21 other suites nearest run again. Not verified: a real iPad.
 
 ### Build `2026-11-17yd` · branch `claude/start-game-project-HSh7Z` (over `claude/friendly-thompson-w581x0`'s `2026-11-17yc`, which it carries; **on main, with `yc`, on the owner's "Push both", 2026-12-27**) · A ROBOT PLAYS ONE OF DOUBLE EIGHT'S FOUR ATTACK CARDS A HIT
 - **Two sessions each built the robots' side of the eight budget cards** on the same answer of the owner's (here: "Yes, robots should play the eight budget cards too"; this branch's was build `2026-11-17xx`, never on main; a letter main took too). **The owner, asked which goes live: "Theirs + my one-per-hit limit".** So this branch took the other's (`yc`) whole in place of its own, and adds one rule to it.

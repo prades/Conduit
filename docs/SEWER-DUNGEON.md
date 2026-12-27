@@ -24,7 +24,7 @@ About 90 × 60 tiles, wider than tall as the picture is drawn (the owner's choic
 | Southwest Storage | Crates / supplies; possible key / stash (TBD); samples / spare parts (TBD) |
 | Channel-bed key | Underwater in the West Channel: lower the water to drain, use REEF (Stonepetal) to descend and retrieve; opens the Subway Exit |
 | Subway Exit | South-west; opened by the channel-bed key |
-| Northeast Offices | Locked door; cracked wall / alternate entry; office area (TBD). **HIT and STAND's clinic since build `2026-11-17ye`** (named The Clinic; both ways in open at your first loss down there: `FACILITY-CIRCUIT.md` §0) |
+| Northeast Offices | Locked door; cracked wall / alternate entry; office area (TBD). **HIT and STAND's clinic since build `2026-11-17yf`** (named The Clinic; both ways in open at your first loss down there: `FACILITY-CIRCUIT.md` §0) |
 | High Ledge Room | Reached by Kinetic Launcher; upper floor (up to 2 stories); loot / side objective (TBD) |
 | East Rubble | Rubble blockage; chest (TBD); multiple bypass options (clear, reroute, etc.) |
 | Low Drain Tunnel | Normally underwater; exposed when the water is lowered; exploration / loot (TBD) |

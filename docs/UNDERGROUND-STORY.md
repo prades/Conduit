@@ -42,7 +42,7 @@ Each is **a robot**, **banned from the Crystal's Circuit for the very trick it s
 | **Banned for** | rigging the arena floor | overloading the arena floor | splicing a follower mid-match |
 | **Dirty trick** | **TRIPWIRE:** a hidden trap on a hex that roots the first of your followers to step on it | **Hidden mines** (§4; it replaced LIVE WIRE, 2026-12-07) | **SPLICE:** an upgrade taken off one of your followers onto one of its own |
 
-### HIT and STAND, the mechanic and the medic *(in the game since build `2026-11-17ye`)*
+### HIT and STAND, the mechanic and the medic *(in the game since build `2026-11-17yf`)*
 Two robots who argue over every patient in their clinic, the old Northeast Offices, split down the middle by a strip of tape. **HIT**, a red toolbox on boots, short, wide and loud, always says hit harder. **STAND**, a drip stand with a heart monitor for a face, tall, stooped and tired, always says stay standing. Their door opens after your **first loss** down there; you hear them shouting down the hall. They tell you true things about the fight you lost and the rival who beat you, never about one you have not fought, and take the credit when you win. They work for nothing, by a vow. Each says in private that the other is a fraud; the truth is that they are **best friends** (*when you learn it is open*). WIRETAP will pay you to bug the place (*not built*).
 
 ### The crowd
