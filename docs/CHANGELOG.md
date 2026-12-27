@@ -4,6 +4,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### No build · branch `claude/element-chart` · METAL's three creatures written down, and draft looks of all three
+- **The ask** (the owner, 2026-12-27): three pencil sketches, two marked METAL; then question boxes, one creature at a time; then "draw all three".
+- **What is in:** `docs/METAL-LINE.md`: DEADWEIGHT the Brawler (a spiked iron ball, its chain its tail), SILVERHOOD the Mage (a hood of steel plates, a cloak, knives that float), the ACCELERATOR BUG the Technician; METAL's everyday hits make an enemy bleed (new to the game). Draft 3D models and pictures in `design/evolutions/metal/`. **Nothing in the game.** STATIC ORB is no longer METAL's Brawler to be.
+
 ### Build `2026-11-17yr` · branch `claude/zen-cerf-3m8mq5` (first stamped `yp`; over main's `2026-11-17yq`; on main on the owner's "Push it once the tests pass", 2026-12-27) · FLUX'S CARDS: TRADE AND NEVER HERE
 - **The owner:** "Build", of the agent's draft as listed (`CARD-REDESIGN.md` §6.7).
 - **TRADE:** give up a card of your hand for any card, energy or tactic, that was in your discard pile before this round. A card that trades is BURNED once used.

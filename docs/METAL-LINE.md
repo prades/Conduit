@@ -1,6 +1,6 @@
 # Metal: the metal line of followers
 
-- **Status:** Being designed, by interview (question boxes, begun 2026-12-27). Nothing drawn, nothing built.
+- **Status:** Designed in part, by interview (question boxes, 2026-12-27). Looks being drafted (§5); nothing built. Every number is open.
 - **The ask** (the owner, 2026-12-27): three pencil sketches, two of them with METAL written on them, one of those also NEW.
 - **The pattern:** `ROCK-LINE.md` (the line before it). METAL's place on the element chart (beats ICE, ROCK, BLOOM; weak to FIRE, ELECTRIC, GROUND): `COMBAT.md` §11.
 - The capitals below (BALL, DIAMOND, BUG) are working names until each creature is named.
@@ -9,6 +9,7 @@
 - **The three** (each sketch's own question): the spiked ball on a chain **the Brawler**; the diamond figure **the Mage**, typed by the owner: **"Metal knife throwing mage"**; the ACCELERATOR BUG, **"yes, it's METAL"**, so **the Technician**, the class left.
 - **STATIC ORB: "replaced by the new ones".** It stays set aside; a follower that is one keeps it. **Superseded:** 2026-12-11, STATIC ORB as METAL's Brawler (`CONVERSION.md` §14).
 - **Everyday status: "bleeding, a new effect"**: a cut that keeps hurting for a few turns. New to the game; how much, how long and whether it stacks: open. (Passed over: shreds armor, the agent's pick; nothing extra.)
+  - **Hit again while bleeding: "the timer restarts"**: it stays the same strength and its turns start over. (Passed over: it stacks, the agent's pick; worse when they move.)
 
 ## 2. DEADWEIGHT, the METAL Brawler (the BALL)
 - **The sketch:** `../design/evolutions/metal/owner-sketch-2026-12-27-a-spiked-ball.jpg`: a round ball with cone spikes all round its edge and more on its front, a round stud in the middle, a chain of five thick links hanging from its underside; METAL written beside it, NEW in a burst.
@@ -41,7 +42,7 @@
 - **Name: SILVERHOOD** (also offered: CUTPURSE, STILETTO, KNIFEPOINT).
 - **Open:** its map utility, every number.
 
-## 4. BUG, the METAL Technician
+## 4. ACCELERATOR BUG, the METAL Technician (the BUG)
 - **The sketch:** `../design/evolutions/metal/owner-sketch-2026-12-27-c-accelerator-bug.jpg`: four rounded, faceted segments in a row, the front one the largest, a half-round disc set in the top between each two; two long spikes at the back. The owner's words on it: "ACCELERATOR BUG".
 - **"Accelerator": "speeds up teammates"**: friends move farther and act sooner. (Passed over: a launcher; both; it speeds itself up.)
 - **The half-round discs**, typed by the owner: **"It's almost like a design choice. It kind of like accentuates the long plate plates of the bag."** *The agent's reading:* decoration that brings out the bug's long plates; they do nothing. (Offered: spinning wheels; glowing coils; saw blades; just the joints.)
@@ -54,5 +55,16 @@
   - **Enemies in the zone: "friends only"**: they feel nothing, so it does no damage. (Passed over: enemies hurt too; enemies slowed.)
 - **Ability: "friends nearby are fast"**: a friend that starts its turn next to it can move a little farther. How much: open. (Passed over: speed makes damage; hit and run; hard to hit.)
 - **Ultimate: "launches the team"**: it shoots each friend straight at an enemy, and they hit as they land. Damage, who goes where, cost and name open. (Passed over: whole team speeds up; everyone strikes again; top-speed dash.)
+- **"No face, as drawn"**: a smooth, faceted iron plate in front. (Passed over: eyes under the plate; two feelers.)
+- **Name: ACCELERATOR BUG**, the sketch's own (also offered: SPARKWIG, SLINGWIG, OVERDRIVE).
 - **Species: Drone.** (Passed over: Spine-legged; Mollusk; Golem.)
 - **Open:** its map utility (every Technician has one: `FOLLOWER-UTILITIES.md`), every number.
+
+## 5. The look drafts (design files; pictures only, nothing in the game)
+- **The ask** (the owner, 2026-12-27): "draw all three".
+- **What they are:** 3D models in `../design/evolutions/metal/metal-drafts.js`; `preview.js` draws one in a plain studio in seconds, `render.js` puts them into a served copy of the game's 3D view (no file of the game touched) and photographs them there.
+- **Round 1** (`../design/evolutions/metal/rounds/`: `round1-deadweight.jpg`, `round1-silverhood.jpg`, `round1-acceleratorbug.jpg`, each beside its sketch; `round1-together.jpg`; `round1-at-rest.gif`). Waiting for the owner.
+  - **DEADWEIGHT:** a hammered ball of dark iron, eight spikes round its edge, four on its front and four behind, the round stud in the middle; six thick links of chain lying out behind it to one side; at rest it rocks and the chain stirs; the whip.
+  - **SILVERHOOD:** three diamond plates of polished steel one behind the other, a dark hollow in the front one, in it two small upright mirror plates at the sketch's uneven heights sliding off the beat; a dark folded cloak; two wide diamond knives on stub handles that circle it; thrown one after the other.
+  - **ACCELERATOR BUG:** four long plates, the largest in front, a paler half round in the top of the first three, two straight prongs that tap together and spark blue; it whips round to stab.
+  - *The agent's, to approve or change:* every size; the exact greys; the cloak's near-black blue; the half rounds' paler iron; the sparks' blue; SILVERHOOD's steel having its reflections painted on (the game's view gives metal nothing to reflect).
