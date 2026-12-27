@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17zd` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17zc`; not on main) · WILDFIRE, EMBER HOOD'S ABILITY, IN PLACE OF EMBER PICKUP
+- **The owner,** asking what the lit tiles on the battle floor were (the cyan ones: the hexes a card in your hand can be used on; the orange one: EMBER HOOD's fire-energy pickup), then of the pickup: "Maybe make a fire icon, or [...] a little physical energy ball, and only make it for secondary and ultimates"; "Wait, it doesn't make sense though, because you can't plan it and it only lasts one's turn."; "Now we just need to rework it I think". By question box: "Stronger burning"; "No ball"; "Every attack that lands"; "It spreads"; its name: "WILDFIRE".
+- **WILDFIRE:** every attack of EMBER HOOD's that lands on an enemy already BURNING sets every enemy beside that one BURNING too. Yours and a robot's. `PASSIVES.md`.
+- **EMBER PICKUP is removed:** no pickup, no lit tile, no fire energy from walking onto it.
+- **The agent's, PROVISIONAL:** the burn it spreads lasts 2 turns; it does not jump on from those it reaches in the same blow.
+- **Verified:** `passives` (10 checks; WILDFIRE on real blows: a burning enemy spreads to the one beside it and not farther, a Secondary's blow too, said once a round, nothing from an enemy not burning or from another creature's blow, no pickup left). **Not verified:** a robot's EMBER HOOD in a whole fight; on an iPad; by a person.
+
 ### Build `2026-11-17zc` · branch `claude/start-game-project-HSh7Z` (built as `2026-11-17yx` over main's `yu`, merged with main's `2026-11-17yz`; on main on the owner's "Push", 2026-12-27) · FOUR MORE ICE CARDS; THE ICE BY ICE CREATURES AND THE BANK; A FOLLOWER'S ENERGY INTO THE BANK
 - **The owner:** "Make more Ice cards that use the freeze"; picked "PERMAFROST, SNOWBALL" and "FLASH FREEZE, LONG WINTER"; how many cards on ice: "Equal to how many ice type creatures you have", "you can have one if you have no followers"; "You have to have ice in the bank": "One ICE energy per frozen card"; "you can take any energy from your followers and put it into your bank": "A rule for everyone", "As much as the bank has room for".
 - **Four ICE cards:** PERMAFROST (on a block, with a card on ice: the first hit does nothing), SNOWBALL (an attack +15% for each card you have frozen this battle, up to +60%), FLASH FREEZE (DIRECT: freeze a card, draw one), LONG WINTER (DIRECT: a card back from the ice 1 less for each round it waited, up to 3). `CARD-REDESIGN.md` §6.5.

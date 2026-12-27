@@ -35,7 +35,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             const B = __ps('quillstone', [[2,0]]); o.infoNone = followerInfo(B.f).attacks.filter(s => s.h.indexOf('PASSIVE') === 0).map(s => s.h).join(',');
             return o; })()`);
         same(r.quillstone, 'NONE', 'Quillstone none'); same(r.igloo, 'NONE', 'Igloo none');
-        ok(r.maw.includes('COLD SNAP') && r.embercowl.includes('EMBER') && r.rotshard.includes('DECOY BOMB') && r.blightspider.includes('THREAD TRIP'), 'named: ' + JSON.stringify(r));
+        ok(r.maw.includes('COLD SNAP') && r.embercowl.includes('WILDFIRE') && r.rotshard.includes('DECOY BOMB') && r.blightspider.includes('THREAD TRIP'), 'named: ' + JSON.stringify(r));
         same(r.info, 'PASSIVE · COLD SNAP', 'INFO'); same(r.infoNone, 'PASSIVE · NONE', 'INFO none');
     });
 
@@ -61,17 +61,24 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
     });
 
     group('FIRE AND ELECTRIC');
-    check('EMBER PICKUP left at slot end on/near target hex, ally stepping on it gains fire; DEEP BURROW blocks free by vent, Thermite block 65%', () => {
-        const r = J(`(function(){ const A = __ps('embercowl', [[2,0]]); CARD_BATTLE.energy = true;
-            passivesAttackNote(A.f, A.foes[0]); passivesSlotEnd(A.f);
-            const Z = _ts.zones.find(z => z.k === 'ember'); const hex = Z && Z.hexes[0];
-            if (hex) passivesStep(A.f, hex);
-            const fire = (_cb.en.on.get(A.f) || []).filter(e => e === 'fire').length; CARD_BATTLE.energy = false;
-            const B = __ps('thermite', [[3,0]], [[1,0]]); const at = __hex(B.P, [1,0]);
+    check('WILDFIRE, EMBER HOOD\'s (the owner, 2026-12-27, in place of EMBER PICKUP: "Stronger burning", "Every attack that lands", "It spreads"): a real blow of its on an enemy ALREADY BURNING sets the enemy beside that one BURNING too, not one farther off, said in the log once; a blow on an enemy not burning spreads nothing; no pickup is left on the floor any more', () => {
+        const r = J(`(function(){ const A = __ps('embercowl', [[2,0],[3,0],[6,0]]); const [t, near, far] = A.foes, o = { d: [_cbHexDist(t, near), _cbHexDist(t, far) > 1] }; for (const e of A.foes) e.burning = 0; const rnd = Math.random; Math.random = () => 0.999;   /* (its own burn's roll fails: only WILDFIRE can burn here) */
+            const logs = () => (_cb.log || []).map(l => l.t || l.text || '').filter(x => /WILDFIRE/.test(x)).length, l0 = logs();
+            try { applyDamage(t, 20, A.f, null, false, false, DMG_HIT_MAIN); o.cold = [near.burning > 0, far.burning > 0, logs() - l0];
+                t.burning = 100; applyDamage(t, 20, A.f, null, false, false, DMG_HIT_MAIN); o.hot = [near.burning > 0, far.burning > 0, logs() - l0];
+                near.burning = 0; applyDamage(t, 20, A.f, null, false, false, { which: 'alt' }); o.second = [near.burning > 0, logs() - l0];   /* (its Secondary's blow too; said once a round for that enemy) */
+                near.burning = 0; applyDamage(t, 20, A.foes[2], null, false, false, DMG_HIT_MAIN); o.other = near.burning > 0;   /* (a blow that is not EMBER HOOD's) */
+            } finally { Math.random = rnd; }
+            passivesAttackNote(A.f, t); passivesSlotEnd(A.f); o.zone = _ts.zones.some(z => z.k === 'ember'); o.name = FORM_PASSIVES.embercowl[0].name; return o; })()`);
+        same(JSON.stringify(r.d), '[1,true]', 'one beside it, one far'); same(JSON.stringify(r.cold), '[false,false,0]', 'not burning: nothing spreads'); same(JSON.stringify(r.hot), '[true,false,1]', 'burning: the one beside it burns, the far one not, said');
+        same(JSON.stringify(r.second), '[true,1]', 'its Secondary too, said once a round'); same(r.other, false, 'another creature\'s blow'); same(r.zone, false, 'no pickup on the floor'); same(r.name, 'WILDFIRE', 'its name');
+    });
+    check('DEEP BURROW blocks free by vent, Thermite block 65%', () => {
+        const r = J(`(function(){ const B = __ps('thermite', [[3,0]], [[1,0]]); const at = __hex(B.P, [1,0]);
             const S = cardShapeFor(B.f, 'move', 'thermal_vent', { x: at[0], y: at[1], tile: true }); techSecondFire(B.f, 'thermal_vent', S);
             const burrow = !!B.f._cbBlock; const cut = followerBlockCut(B.f, 100);
-            return { zone: !!Z, fire, burrow, cut }; })()`);
-        ok(r.zone, 'pickup zone'); same(r.fire, 1, 'fire gained'); ok(r.burrow, 'deep burrow blocking'); same(r.cut, 35, '65% block');
+            return { burrow, cut }; })()`);
+        ok(r.burrow, 'deep burrow blocking'); same(r.cut, 35, '65% block');
     });
     check('RUNNING CURRENT: each energy on the Electro Skink, up to 3, is a hex more and an earlier place; spent, it is slower again; a robot\'s alike; no other form; said once a round', () => {
         const r = J(`(function(){ const A = __ps('electroskink', [[4,0]]), n = [], sp = [], far = []; CARD_BATTLE.energy = true;
