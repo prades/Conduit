@@ -117,11 +117,14 @@ const METALS = (function () {
       const bar = (r0, r1, y0, y1, mat) => { const A = [], P = (i, r, y) => V3(Math.sin(i * TA / 4) * r, y, Math.cos(i * TA / 4) * r * 0.8); for (let i = 0; i < 4; i++) for (const v of [P(i, r0, y0), P(i + 1, r0, y0), P(i + 1, r1, y1), P(i, r0, y0), P(i + 1, r1, y1), P(i, r1, y1)]) A.push(v.x, v.y, v.z); add(A, mat); };
       bar(0.029, 0.021, BOT - 0.115, BOT + 0.04, std({ color: lin('#2a2e3a'), flatShading: true })); bar(0.0005, 0.042, BOT - 0.18, BOT - 0.13, st2); bar(0.042, 0.0005, BOT - 0.13, BOT - 0.08, st2); b.add(k); return k; }, K = [knife(), knife()];
     const hop = (ph, at) => { const x = ((ph / TA) % 1 + 1) % 1 * 4; let s = 1; for (const a of at) s *= 1 - 2 * sm(a, a + 0.22, x); return s; };   // (one loop is four beats; it crosses to the other side at each of these)
-    const q0 = new T.Quaternion(), q1 = new T.Quaternion(), e0 = new T.Euler(), fl = V3();
+    const q0 = new T.Quaternion(), q1 = new T.Quaternion(), e0 = new T.Euler(), fl = V3(), xv = V3(), yv = V3(), zv = V3(), mx = new T.Matrix4(), EYE_Y = 0.63;   // (between his two eyes, 0.7 and 0.5, a little up)
     function update(t, act) { const ac = act || 0, ph = 1.6 * t; cone.position.y = 0.012 + 0.012 * Math.sin(ph) * (1 - ac); E1.position.x = 0.045 * hop(ph, [0.4, 2.4]); E2.position.x = 0.052 * hop(ph, [1.15, 1.9, 3.15, 3.65]); b.rotation.x = 0.1 * ac;
-      // the knives: once round is two loops (they are alike, so half way round looks the same); thrown, one after the other, long point first
-      K.forEach((k, i) => { const a = ph / 2 - 0.4 + i * Math.PI, u = ac; k.position.set(Math.cos(a) * 0.6, 0.74 + 0.11 * Math.cos(a) * -1 + 0.02 * Math.sin(ph * 2 + i), 0.02 + Math.sin(a) * 0.52); q0.setFromEuler(e0.set(0, -a * 1 - Math.PI / 2 + (i ? 1 : 1) * Math.PI / 2, 0.08 * Math.sin(ph + i * 2)));
-        fl.set(i ? 0.16 : -0.1, i ? 0.62 : 0.56, i ? 0.82 : 1.4); q1.setFromEuler(e0.set(Math.PI / 2, 0, 0.35, 'YXZ')); k.position.lerp(fl, u); k.quaternion.copy(q0).slerp(q1, u); }); }
+      // the knives. ROUND 13 (the owner: "they need to be horizontal and they need to be like orienting around his head, but not going under his body or towards the ground they're staying level to his eyes"):
+      // lying level, circling his head at the height of his eyes, never above or below; once round is two loops (they are alike, so half way round looks the same). They point the way he faces, wherever on the
+      // circle they are; kind 'chase': the way they go, one after the other. Thrown, one after the other, point first
+      K.forEach((k, i) => { const a = ph / 2 - 0.4 + i * Math.PI, u = ac, c = Math.cos(a), q = Math.sin(a), R = 0.56; k.position.set(c * R, EYE_Y, 0.06 + q * R); if (kind === 'chase') yv.set(-q, 0, c); else yv.set(0, 0, 1);
+        zv.set(0, 1, 0); if (kind === 'chase') zv.set(c, 1.1, q).normalize(); else zv.set(c * 0.8, 1, 0).normalize(); xv.crossVectors(yv, zv).normalize(); zv.crossVectors(xv, yv); q0.setFromRotationMatrix(mx.makeBasis(xv, yv, zv));   // (its flat turned up and a little outward, so the diamond is seen)
+        fl.set(i ? 0.16 : -0.1, EYE_Y, i ? 0.82 : 1.4); q1.setFromEuler(e0.set(Math.PI / 2, 0, 0.35, 'YXZ')); k.position.lerp(fl, u); k.quaternion.copy(q0).slerp(q1, u); }); }
     update(0.5, 0); return { g, core: 0.55, ts: undefined, update }; }
 
   // ── The ACCELERATOR BUG, the METAL Technician: four long plates of "dark iron" one behind the other, a half round set in the top of each, "tail prongs"; "no face, as drawn"; "zips and stops" ──

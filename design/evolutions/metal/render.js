@@ -7,9 +7,9 @@ const DRAFTS = (process.argv[3] || 'deadweight,silverhood,acceleratorbug').split
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 // name, time, action (0 idle, 1 its attack pose), distance, elevation, azimuth (0: from the front), the height looked at (and, if given, how far ahead of its middle)
 const SHOTS = [['front', 0.5, 0, 2.5, 0.2, 1.52, 0.42], ['right', 0.5, 0, 2.5, 0.22, 0.85, 0.42], ['left', 0.5, 0, 2.5, 0.22, 2.3, 0.42], ['above', 0.5, 0, 2.7, 0.75, 1.3, 0.3], ['act', 0.5, 1, 2.7, 0.2, 0.4, 0.42]];
-const EXTRA = { deadweight: [['back', 0.5, 0, 2.7, 0.3, 4.4, 0.3]], silverhood: [['back', 0.5, 0, 2.7, 0.25, 4.4, 0.42], ['eyes', 1.6, 0, 1.3, 0.12, 1.4, 0.6]], acceleratorbug: [['back', 0.5, 0, 2.5, 0.4, 4.2, 0.25], ['tap', 2.04, 0, 2.5, 0.45, 3.9, 0.25], ['sketch', 0.5, 0, 2.5, 0.42, 1.0, 0.25]] };
+const EXTRA = { deadweight: [['back', 0.5, 0, 2.7, 0.3, 4.4, 0.3]], silverhood: [['round', 1.6, 0, 2.5, 0.3, 1.52, 0.42], ['back', 0.5, 0, 2.7, 0.25, 4.4, 0.42], ['eyes', 1.6, 0, 1.3, 0.12, 1.4, 0.6]], acceleratorbug: [['back', 0.5, 0, 2.5, 0.4, 4.2, 0.25], ['tap', 2.04, 0, 2.5, 0.45, 3.9, 0.25], ['sketch', 0.5, 0, 2.5, 0.42, 1.0, 0.25]] };
 const MARK = '/* view3d/gameview.js */', PUT = () => fs.readFileSync(path.join(HERE, 'metal-drafts.js'), 'utf8') + `
-;[['deadweight', 9961, 1.8], ['silverhood', 9962, 1.95], ['acceleratorbug', 9963, 1.75], ['silverhood_gem', 9964, 1.95], ['acceleratorbug_light', 9965, 1.75]].forEach(([id, no, S]) => { f2(no, 'METAL draft', () => METALS[id.split('_')[0]]({ S, kind: id.split('_')[1] })); VIEW3D_JOBS[id] = { id, form: no, color: '#aab6c6', idleAct: 0, action: [0.5, 1.0], glowNormal: true }; });
+;[['deadweight', 9961, 1.8], ['silverhood', 9962, 1.95], ['acceleratorbug', 9963, 1.75], ['silverhood_chase', 9964, 1.95], ['acceleratorbug_light', 9965, 1.75]].forEach(([id, no, S]) => { f2(no, 'METAL draft', () => METALS[id.split('_')[0]]({ S, kind: id.split('_')[1] })); VIEW3D_JOBS[id] = { id, form: no, color: '#aab6c6', idleAct: 0, action: [0.5, 1.0], glowNormal: true }; });
 `;
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? 'game.html' : u);
@@ -83,6 +83,7 @@ const srv = http.createServer((q, r) => {
       const ok = await p.evaluate(a => __shot(1, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]), [t, act, dist, elev, az, cy, cx || 0, P]);
       if (ok) await cv.screenshot({ path: path.join(OUT, id + '-' + name + '.png') });
     }
+    if (process.env.ORBIT) for (let i = 0; i < 24; i++) { await p.evaluate(t => __shot(1, t, 0, 2.5, 0.42, 1.25, 0.42), i / 24 * 2 * Math.PI / 1.6); await cv.screenshot({ path: path.join(OUT, id + '-orbit-' + String(i).padStart(2, '0') + '.png') }); }   // (one loop of it alone at rest, from a little above)
     if (!ref) { const [, t, act, dist, elev, az, cy] = SHOTS[0]; if (await p.evaluate(a => __shot(0, a[0], a[1], a[2], a[3], a[4], a[5]), [t, act, dist, elev, az, cy])) { await cv.screenshot({ path: path.join(OUT, 'sundew-front.png') }); ref = true; } }
     await p.evaluate(() => { __solo(null); __showHud(); });
   }
