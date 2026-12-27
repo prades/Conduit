@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17yt` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17yr`; not on main) · A FRESH HAND EVERY ROUND; COLD STORAGE
+- **The owner:** "go to where the hand is refreshed every single round. You start off with 1 matching your instinct, and it gets refreshed every single turn round. This makes it to where freeze cards, or for the ice cards, have more playability with their freeze effect. And you should make a card that says freeze another card." By question box: "Exactly your Instinct level"; "Back into the deck"; "Whenever you end your turn with energy in your hand, make a little animation where the energy is sent up to your bank"; "Free play: ice one of your cards".
+- **Your hand is new every round:** your Instinct level in cards, the first round too (it was five, then a draw into a hand you kept). What you did not play goes back into your deck, shuffled. `DECK-ECONOMY.md` §1b.
+- **Energy left in your hand as you END TURN goes to your bank,** with a spark of its colour flying there; the bank's new gems pop when your tile is back. A full bank takes no more: the rest goes back into the deck (the agent's).
+- **A card ON ICE stays through the refresh.**
+- **COLD STORAGE,** a new ICE card, free: you play it yourself, no follower's turn, and put another card of your hand ON ICE. KELVIN+CROSS's, in Pack 1. Its name, cost and words the agent's, PROVISIONAL.
+- **The robots** by the same rule, and they play COLD STORAGE (`FACILITY-CIRCUIT.md` §4 RI).
+- **Not changed:** the Circuit tutorial's two battles keep the old hand (a gap, `OPEN-QUESTIONS.md`).
+- **Verified:** `freshhand` (new, 12 checks: the hand each round, the deck, the bank, the ice, DISCARD, the robots, the tutorial and the switch, COLD STORAGE yours and a robot's). In a real browser: COLD STORAGE played and a card picked for the ice, END TURN with two energy in the hand, the two sparks seen in flight, no error. `onehand` now checks the piles under the hand kept (`DECK_RULE.refresh` false). **Not verified:** whole fights under the new hand; on an iPad; by a person.
+
 ### Build `2026-11-17yr` · branch `claude/zen-cerf-3m8mq5` (first stamped `yp`; over main's `2026-11-17yq`; on main on the owner's "Push it once the tests pass", 2026-12-27) · FLUX'S CARDS: TRADE AND NEVER HERE
 - **The owner:** "Build", of the agent's draft as listed (`CARD-REDESIGN.md` §6.7).
 - **TRADE:** give up a card of your hand for any card, energy or tactic, that was in your discard pile before this round. A card that trades is BURNED once used.

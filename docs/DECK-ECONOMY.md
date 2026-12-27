@@ -6,12 +6,30 @@
 
 ## 1. The rules (the owner's answers, 2026-12-25, by question boxes)
 - **One deck.** Your energy cards and tactic cards are shuffled together ("Draw it in your hand"). Some turns may bring no energy.
-- **The hand:** "you draw five at first, and then you draw equal to your instinct level and also you have an energy max hand size is 7". Five cards as the battle begins; each later turn as many as your Instinct level; seven at most, energy and tactic cards together. A card that does not fit stays on the deck.
+- **The hand (Superseded 2026-12-27 by §1b, a fresh hand every round; kept as history and as the tutorial's):** "you draw five at first, and then you draw equal to your instinct level and also you have an energy max hand size is 7". Five cards as the battle begins; each later turn as many as your Instinct level; seven at most, energy and tactic cards together. A card that does not fit stays on the deck.
 - **The discard pile:** every card used goes there: a tactic card once it is played, an energy card once it is spent (while it sits on a follower it is not in the pile; energy of another element that lapses at the round's end is), and a card thrown away with DISCARD.
 - **An empty deck:** "You just draw nothing". It is not a defeat: your followers move, block and use what is left.
 - **No SHUFFLE card.** Nothing brings the pile back on its own.
 - **The alert:** "Glowing deck + short line" (§2).
 - **The Circuit's robots** play by the same rule (AGENTS.md).
+
+## 1b. A fresh hand every round (the owner, 2026-12-27; **Implemented**, build `2026-11-17yt`, branch `claude/start-game-project-HSh7Z`, not on main; `js/cardbattle.js` `cardBattleRefresh`, `_cbOneDraw`, `_cbHandBack`, `_cbEndStore`; `tests/freshhand.js`)
+**It replaces §1's hand** (five at first, then a draw of your Instinct level into a hand you keep). The owner: "Let's make the adjustments and go to where the hand is refreshed every single round. You start off with 1 matching your instinct, and it gets refreshed every single turn round. This makes it to where freeze cards, or for the ice cards, have more playability with their freeze effect. And you should make a card that says freeze another card." By question box:
+- **How many cards a round:** "Exactly your Instinct level". The first round too: no opening five. At Instinct level 1 that is a hand of one card. The hand's seven is still the most.
+- **The cards you did not play:** "Back into the deck", which is shuffled. What you played is in the discard pile, as before.
+- **Energy left in your hand:** "Whenever you end your turn with energy in your hand, make a little animation where the energy is sent up to your bank". As you END TURN it goes to your bank; a spark of its colour flies from where its card stood to the bank's strip, and the bank's new gems pop when your tile is back (`js/battleui.js` `_uniBankFly`).
+- **A card ON ICE** is out of the hand, so the refresh leaves it: the point of the change (`CARD-REDESIGN.md` §6.5, and COLD STORAGE there).
+- **The Circuit's robots** play by the same rule (`js/circuitcards.js` `_ccDraw`): a robot's energy to its bank and the rest of its hand back into its deck as its round begins, its Instinct level drawn. A robot now puts on ice the dearest card it holds when none is waiting for its time (it was: only a card whose time had not come, or that it could not pay for).
+
+**The agent's, PROVISIONAL (to approve or change):**
+- Energy the bank has no room for (it holds your Instinct level) goes back into the deck with the hand.
+- A card thrown away with DISCARD is in the discard pile, and no card comes in its place: the hand is the level's, exactly.
+- UPLINK, SLEIGHT and LUCKY DRAW still add 1 to the hand; OVERDRAFT's debt still takes 1 from the next two.
+- **The Circuit tutorial's two battles keep the hand as it was** (their lessons ask for cards the hand must hold, JAB among them): the tutorial does not teach the new hand yet. Open.
+- The sparks' look and timing. Your tile is put away the moment you END TURN, so the sparks land where the bank's strip stood.
+- `DECK_RULE.refresh` false is the way back: the hand kept, as §1 (the tests of the piles run so: `tests/onehand.js`).
+
+**What follows from it, for the owner to judge:** at Instinct level 1 a hand is one card, so a card that needs another card of the hand (COLD CASE, COLD STORAGE, a trade) cannot be played until level 2; with energy in the deck, a one-card hand is often one energy card. Pictures: `../design/cards/freshhand/`.
 
 ## 2. On screen
 By Instinct's round gauge, over your squad: YOUR DECK and YOUR DISCARD PILE with their counts, and one line above them.

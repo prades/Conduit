@@ -355,21 +355,23 @@ function uniHandBrackets(el, cs, cw, top, x0, low) {   // (js/cardfan.js _cfLayo
 // js/cardbattle.js _cbEndStore, `_cb.bankFly`): as you END TURN a spark of each energy's colour leaves where its card stood in your hand and lands on the bank's strip, one after another.
 // Where the cards stood is read once, as END TURN is taken (uniBankFlyNote), before the hand is drawn without them. No motion for a player who asked for less (prefers-reduced-motion).
 // The look and the timing: THE AGENT'S, PROVISIONAL.
-let _uniFlyFrom = [], _uniFlyRec = null;
+let _uniFlyFrom = [], _uniFlyTo = null, _uniFlyRec = null, _uniFlyNew = 0;   // (where the cards stood; where the bank's strip stood; the record shown; how many gems of the bank are new, for their pop)
 function uniBankFlyNote() {
-    _uniFlyFrom = []; try { if (typeof uniformOn !== "function" || !uniformOn() || typeof _cf === "undefined" || !_cf || !_cf.el) return;
+    _uniFlyFrom = []; _uniFlyTo = null; try { if (typeof uniformOn !== "function" || !uniformOn() || typeof _cf === "undefined" || !_cf || !_cf.el) return;
+        { const B = typeof cardFanBank === "function" ? cardFanBank() : null, r = B && typeof B.getBoundingClientRect === "function" ? B.getBoundingClientRect() : null; if (r && r.width > 0) _uniFlyTo = [r.left, r.top, r.height]; }   // (the bank's strip, while it is on the screen: your tile is put away as the round plays out)
         for (const e of _cf.el.querySelectorAll('[data-kind="energy"]:not([data-from="bank"])')) { const r = e.getBoundingClientRect(); if (r.width > 0) _uniFlyFrom.push([r.left + r.width / 2, r.top + r.height / 2]); } } catch (e) { _uniFlyFrom = []; }
 }
 function _uniBankFly() {
     const F = typeof _cb !== "undefined" && _cb ? _cb.bankFly : null; if (!F || F === _uniFlyRec) return; _uniFlyRec = F;
-    const B = typeof cardFanBank === "function" ? cardFanBank() : null; if (!B || typeof B.getBoundingClientRect !== "function" || typeof document === "undefined" || !document.body) return;
+    _uniFlyNew = F.els.length;   // (the bank's newest gems pop when your tile is back: _uniStore)
+    if (!_uniFlyTo || !_uniFlyFrom.length || typeof document === "undefined" || !document.body) return;
     if (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const to = B.getBoundingClientRect(), W = (typeof window !== "undefined" && window.innerWidth) || 1024, H = (typeof window !== "undefined" && window.innerHeight) || 768;
+    const to = { left: _uniFlyTo[0], top: _uniFlyTo[1], height: _uniFlyTo[2] }, W = (typeof window !== "undefined" && window.innerWidth) || 1024, H = (typeof window !== "undefined" && window.innerHeight) || 768;
     F.els.forEach((el, i) => { const from = _uniFlyFrom[i] || [W / 2, H - 70], g = document.createElement("i"); g.className = "un-fly"; g.style.setProperty("--k", _cfBankCol(el)); g.style.left = from[0] + "px"; g.style.top = from[1] + "px"; document.body.appendChild(g);
         const dx = to.left + 18 + i * 26 - from[0], dy = to.top + to.height / 2 - from[1], gone = () => { if (g.parentNode) g.parentNode.removeChild(g); };
         if (typeof g.animate !== "function") { setTimeout(gone, 60); return; }
-        const a = g.animate([{ transform: "translate(-50%,-50%) scale(1.3)", opacity: 1 }, { transform: "translate(calc(-50% + " + dx * 0.45 + "px), calc(-50% + " + (dy * 0.6 - 30) + "px)) scale(1.1)", opacity: 1, offset: 0.55 }, { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(0.65)", opacity: 0.25 }], { duration: 540, delay: i * 90, easing: "cubic-bezier(.3,.7,.3,1)", fill: "both" });
-        a.onfinish = gone; setTimeout(gone, 1400 + i * 90); });
+        const a = g.animate([{ transform: "translate(-50%,-50%) scale(1.3)", opacity: 1 }, { transform: "translate(calc(-50% + " + dx * 0.45 + "px), calc(-50% + " + (dy * 0.6 - 30) + "px)) scale(1.1)", opacity: 1, offset: 0.55 }, { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(0.7)", opacity: 0.85 }], { duration: 700, delay: i * 110, easing: "cubic-bezier(.3,.7,.3,1)", fill: "both" });
+        a.onfinish = gone; setTimeout(gone, 1700 + i * 110); });
 }
 function _uniStore() {
     const B = typeof cardFanBank === "function" ? cardFanBank() : null; if (!B || !B.classList) return; const S = typeof cardBattleStore === "function" ? cardBattleStore() : null, on = !!S && S.on; B.classList.toggle("un-st", on);
@@ -377,8 +379,8 @@ function _uniStore() {
     if (!box) { box = document.createElement("div"); box.className = "un-store"; B.appendChild(box); box._k = ""; }
     const yours = typeof _cb !== "undefined" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, drag = typeof _cbDrag !== "undefined" && !!_cbDrag && _cbDrag.kind === "energy" && !_cbDrag.bank;
     B.classList.toggle("un-drop", drag && S.room > 0); B.classList.toggle("un-full", drag && S.room < 1); B.classList.toggle("yours", yours && S.energy.length > 0);
-    const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0); if (box._k === key) return; box._k = key;
-    box.innerHTML = '<div class="cbk-orbit">' + S.energy.map(el => '<i class="cbk-orb' + (yours ? " ready" : "") + '" data-kind="energy" data-from="bank" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY, stored: drag it onto a follower, or back to your hand") + '">' + _cfBankIcon(el, 13) + "</i>").join("")
+    const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0); if (box._k === key) return; box._k = key; const pop = yours ? _uniFlyNew : 0; if (yours) _uniFlyNew = 0;   // (the energy your last END TURN sent up: those gems pop once, as your tile comes back)
+    box.innerHTML = '<div class="cbk-orbit">' + S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= S.energy.length - pop ? " un-new" : "") + '" data-kind="energy" data-from="bank" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY, stored: drag it onto a follower, or back to your hand") + '">' + _cfBankIcon(el, 13) + "</i>").join("")
         + '<i class="cbk-slot" aria-hidden="true"></i>'.repeat(Math.max(0, S.cap - S.energy.length)) + '</div><b class="cbk-cap"><b>' + S.energy.length + "/" + S.cap + "</b><small>BANK</small></b>";
     B.setAttribute("aria-label", "Energy bank: " + S.energy.length + " of " + S.cap + " stored");
 }
