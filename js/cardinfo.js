@@ -23,6 +23,7 @@ const CARD_WORDS = {
     BLOCK: "halves physical damage. Element damage gets through.",
     DUMP: "moves the top card of the enemy's deck to their discard pile. They lose it unplayed.",
     "ON ICE": "one card out of your hand, taken back from the next round on. A tactic card then costs 1 less, once.",
+    SAVED: "each round, the first CORE card you pay for puts 1 of that energy back into your deck.",
     RECYCLE: "puts random cards from your discard pile back into your deck. BURNED cards never come back.",
     BURN: "takes the card out of the battle. It is not in the discard pile, and nothing brings it back.",
     BURNED: "out of this battle once used. The next battle's deck has it again.",
@@ -38,6 +39,14 @@ function _ciChain() { if (typeof _cb === "undefined" || _cb.phase !== "on" || !_
 function _ciIced() { if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || typeof cardIce !== "function" || !cardBattleDeckOn()) return ""; const n = cardIceWaited(_cb), C = CARD_CHANCE.deep_freeze; return !cardIce(_cb) ? "Nothing is on ice now. " : "Now " + n + (n === 1 ? " round" : " rounds") + ": +" + Math.round(Math.min(C.icedMax, C.iced * n) * 100) + "%. "; }   // (DEEP FREEZE, in a battle)
 // REFUND (js/cardburn.js): the line of a KELVIN+CROSS card's pane that goes on an attack and costs something
 function _ciRefund(c) { return c.k === "tactic" && typeof cardIsRefund === "function" && cardWaysOn() && cardIsRefund(c.id) && tacticCost(c.id) > 0 ? "if the attack lands, 1 energy you paid goes back into your deck, once an attack." : ""; }
+// SAVE and WARRANTY (js/cardburn.js): the lines of a CORE card's pane that costs something, and of a motherwall guard card's; in your round, whether SAVE is still to come
+function _ciSave(c) {
+    if (c.k !== "tactic" || typeof cardIsCore !== "function" || !cardIsCore(c.id) || !cardWaysOn() || !(tacticCost(c.id) > 0) || c.id === "nest_egg") return ""; const N = _cb.phase === "on" && _cb.tc ? cardSaveNext(_cb) : null;
+    return N ? CARD_CHANCE[N.id].name + " saves this round's energy." : "the first CORE card you pay for in a round puts 1 of that energy back into your deck.";
+}
+function _ciWarranty(c) { if (c.k !== "tactic" || typeof cardIsWarranty !== "function" || !cardIsWarranty(c.id) || !cardWaysOn()) return ""; const C = CARD_CHANCE[c.id];
+    return "back into your deck if " + (C.team ? "none of yours takes damage" : C.intercept || C.cover ? "the ally it guards takes no damage" : C.wall ? "nobody it guards takes damage" : C.firm ? "that follower takes no damage" : "it takes no damage") + (C.brace ? " till then." : " this round."); }
+function _ciEgg() { if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || typeof cardSavedN !== "function" || !cardBattleDeckOn()) return ""; const n = cardSavedN(_cb), C = CARD_CHANCE.nest_egg; return "Now " + n + " saved: +" + Math.round(Math.min(C.eggMax, C.egg * n) * 100) + "%. "; }   // (NEST EGG, in a battle)
 // MULTIPACK (js/cardburn.js): the line of a MOREWATT! card's pane; in your round, whether it is on now
 function _ciPack(c) {
     if (!(c.k === "tactic") || typeof cardIsPack !== "function" || !cardIsPack(c.id) || !cardWaysOn()) return ""; const rule = "the 2nd MOREWATT! card you play in a round costs 1 less.", L = _cb.phase === "on" && _cb.tc ? cardRound(_cb).filter(x => x.pack) : [];
@@ -129,7 +138,9 @@ const CARD_INFO_TACTIC = {
     elem_block:    () => ["The attacker gets this follower's own status for certain, not " + _ciOdds() + ".", "Its own status is one you want on them", "The attack is Elemental: the block cannot stop it"],
     shield_wall:   ["Unlike a BLOCK, this halves element damage too.", "Mages are about to attack a tight squad", "Those beside it are BLOCKING: the two do not add up"],
     intercept:     ["The ally does not have to stand beside it: 2 hexes is enough.", "A hurt ally stands behind it", "It is hurt too"],
-    quake:         ["It counts from where the follower stands. Walk in one round, play it the next.", "Two or more enemies are close", "One enemy is near: a basic hit does more"],
+    quake:         ["It counts from where the follower stands. Walk in one round, play it the next.", "Two or more enemies are close", "One enemy is near: a basic hit does as much"],
+    pushback:      ["The hit still lands, halved. It pushes them off before anyone else can reach you.", "Brawlers are about to reach it", "They hit from far away, or with Elemental attacks"],
+    nest_egg:      () => [_ciEgg() + "It counts as it lands. Paying for it can save one more.", "You have saved three or more", "Early in the battle"],
     brace:         ["The only way to BLOCK two rounds in a row.", "It holds the front", "Enemies hit with Elemental attacks"],
     // THE STARTER PACK (the owner, 2026-12-26: weak cards "that the tutorial can use to teach you everything"): the words the agent's, PROVISIONAL
     jab:           ["Two half hits add up to one whole hit: use the second order to move, or to hit someone else.", "It needs to move and attack in one round", "One big attack would do: its hits are halved all round"],
@@ -144,7 +155,7 @@ const CARD_INFO_TACTIC = {
     huddle:        ["You play it yourself: no follower loses its turn. Each follower's next hit only.", "Hits are coming at several of yours", "One big hit is coming at one of yours: a block does more"],
     spare_change:  ["NEUTRAL energy pays any cost but an element's own. It is its follower's whole turn.", "It is one energy short for next round", "It could attack now"],
     rain_check:    ["It trades its follower's turn for one card. Nothing comes if the hand is full or the deck is empty.", "Your hand is thin", "Your hand is full"],
-    bastion:       ["SHREDDED attackers take +25% from your whole squad. Hit them next.", "Several enemies will attack it", "They hit with Elemental attacks"],
+    bastion:       ["Attacking it costs them cards for good. SHREDDED ones take +25% from your whole squad.", "Several enemies will attack it", "They hit with Elemental attacks"],
     open_stance:   ["The energy is its own element, so its Secondary and Ultimate hit harder.", "Many weak hits are coming", "One big hit is coming"],
     field_rig:     ["It helps the nearest ally beside it, and it can still take its own turn.", "That ally is 1 energy short", "Its own Secondary is next"],
     // blossom
@@ -186,7 +197,7 @@ const CARD_INFO_TACTIC = {
     res_riptide_current:["Every PUSH and PULL on an enemy is +1 Instinct, now for less energy.", "You push and pull often", "Your deck has few of them"],
     res_crosscurrent:   ["Energy of its own element left on a follower counts twice.", "You save up on one follower", "You keep a full hand"],
     res_thin_air:       ["Only attacks on 1 enemy can miss. Spread attacks never roll.", "You use spread attacks", "Yours are single shots"],
-    res_open_circuit:   ["Both decks run out sooner.", "Your deck is bigger than theirs", "Your deck is running low"]
+    res_open_circuit:   ["It comes back as the round ends, so both decks last longer.", "Your deck is running low", "Their deck is nearly empty"]
 };
 // the cube's class cards (js/cubeoptions.js)
 const CARD_INFO_OPTION = {
@@ -349,12 +360,12 @@ function cardInfo(c) {
     else if (c.k === "equip" && c.c) { t = _ciWorn(c.c); face = typeof equipFaceText === "function" ? equipFaceText(c.c) : ""; name = c.c.name; }
     if (typeof t === "function") t = t(); t = t || ["", "", ""];
     const words = []; for (const m of face.matchAll(/\[\[([^\]]+)\]\]/g)) { const w = m[1]; if (CARD_WORDS[w] && !words.some(x => x[0] === w) && t[0].indexOf(w + " ") < 0) words.push([w, CARD_WORDS[w]]); }   // (one its tip has explained is not said twice)
-    words.sort((a, b) => /^(BURN|DUMP|RECYCLE|DRAW|ON ICE)$/.test(b[0]) - /^(BURN|DUMP|RECYCLE|DRAW|ON ICE)$/.test(a[0]));   // (what is done to a deck first: the newest words, and nothing else on the screen says them)
-    return { name, how: _ciHow(c), know: t[0] || "", good: t[1] || "", bad: t[2] || "", inst: _ciInstinct(c, face), words: words.slice(0, c.k === "attack" || t[0].length > 95 ? 1 : 2).concat(_ciPack(c) ? [["MULTIPACK", _ciPack(c)]] : []).concat(_ciRefund(c) ? [["REFUND", _ciRefund(c)]] : []) };
+    words.sort((a, b) => /^(BURN|DUMP|RECYCLE|DRAW|ON ICE|SAVED)$/.test(b[0]) - /^(BURN|DUMP|RECYCLE|DRAW|ON ICE|SAVED)$/.test(a[0]));   // (what is done to a deck first: the newest words, and nothing else on the screen says them)
+    return { name, how: _ciHow(c), know: t[0] || "", good: t[1] || "", bad: t[2] || "", inst: _ciInstinct(c, face), words: words.slice(0, c.k === "attack" || t[0].length > 95 || (_ciSave(c) && _ciWarranty(c)) ? 1 : 2).concat(_ciPack(c) ? [["MULTIPACK", _ciPack(c)]] : []).concat(_ciRefund(c) ? [["REFUND", _ciRefund(c)]] : []).concat(_ciSave(c) ? [["SAVE", _ciSave(c)]] : []).concat(_ciWarranty(c) ? [["WARRANTY", _ciWarranty(c)]] : []) };
 }
 // the pane's insides. `pairs`: the battle's own line
 function _ciEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|DUMP|RECYCLE|DRAW|ON ICE|REFUND|MULTIPACK|BURNED|BURN|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
+function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|DUMP|RECYCLE|DRAW|ON ICE|REFUND|MULTIPACK|SAVED|SAVE|WARRANTY|BURNED|BURN|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
 function cardInfoHTML(I, pairs) {
     if (!I) return ""; const row = (cls, k, v) => v ? '<div class="ci-r ' + cls + '"><i>' + k + "</i><p>" + v + "</p></div>" : "";
     return (I.how ? '<div class="ci-how">' + _ciHi(I.how) + "</div>" : "") + row("know", "GOOD TO KNOW", _ciHi(I.know)) + row("inst", "INSTINCT", I.inst ? _ciHi(I.inst) + (pairs ? "<em>" + _ciHi(pairs) + "</em>" : "") : "")

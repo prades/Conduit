@@ -11,11 +11,11 @@
 // The companies' names, their lines and which company makes which card are the agent's, provisional (the owner approved the direction).
 const CARD_MAKERS = {   // name: as it signs its cards; does: what its cards do; say: its line (on a card with room for it); size and room: its name's biggest letters and the width they have (px, of 225); ls: their spacing (em); light: dark words on a light panel; k: its own colour for a key word; W: its letters' widths (thousandths of their size, in CARD_MAKER_CHARS' order)
     grudge: { name: "GRUDGE HEAVY", does: "HITS HARD", say: "Built angry.", size: 23, room: 197, ls: 0, k: "#ff9a5c", col: "#ff4a12",
-        deck: "breakthrough heavy_blow guard_break quick_step tag_team charge inferno_lash flashpoint feed_the_fire nothing_left_to_lose raw_power on_a_roll quake planted_feet hair_trigger for_the_fallen shoulder_to_shoulder backlash temper res_ember_forge",
+        deck: "breakthrough heavy_blow guard_break quick_step tag_team charge inferno_lash flashpoint feed_the_fire nothing_left_to_lose raw_power on_a_roll quake planted_feet hair_trigger nest_egg for_the_fallen shoulder_to_shoulder backlash temper res_ember_forge",
         gear: "ember_plating furnace_heart cinderbrand impact_studs bedrock_matrix repulsor_pulse stinger_tendril seared_charge pressure_spur faultline_talon rupture_fang berserk shatter sapper glass_cannon",
         W: [260,363,300,540,379,660,402,614,610,654,628,662,576,676,662,687,670,568,680,616,576,660,716,330,425,683,541,885,716,698,645,698,674,612,581,690,663,996,678,633,618] },
     motherwall: { name: "motherwall", does: "GUARDS", say: "Stay behind us.", size: 16.5, room: 187, ls: -0.04, light: true, k: "#0a7f8a", col: "#12a5a8",
-        deck: "shield_wall perfect_block counter cover intercept brace bastion elem_block hold_the_line blast_shield open_stance stand_firm res_frosted_ground",
+        deck: "shield_wall perfect_block counter cover intercept brace pushback bastion elem_block hold_the_line blast_shield open_stance stand_firm res_frosted_ground",
         gear: "frost_lining permafrost_shell ward_fire ward_electric ward_ice ward_flux ward_core ward_toxic ward_blossom ward_water ward_ground ward_rock chitin_scale barnacle_bracer tide_shell mantle_gel nacre_pearl gel_membrane amorphous_body riposte thorns braced bulwark frontliner last_stand spiked_plating shield_bash second_wind",
         W: [242,338,291,620,377,935,536,850,850,880,817,867,769,905,867,977,895,942,936,803,781,970,947,362,815,882,772,1255,983,970,825,971,863,857,829,884,951,1375,896,940,819] },
     morewatt: { name: "MOREWATT!", does: "POWERS UP", say: "You will never need this much.", size: 21, room: 194, ls: 0, k: "#5ff6ff", col: "#ff2fae",

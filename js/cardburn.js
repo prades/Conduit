@@ -21,6 +21,8 @@ const CARD_WAYS = {
     res_ember_forge: { cheap: true, over: { resHit: 1.5, line: "EVERY FIRE CREATURE'S ATTACKS +50% (NOT A BRAWLER'S)" }, say: "+50% damage", face: "<<Both sides:>> fire followers' attacks do {{+50%}} damage, except Brawlers'." },
     flashpoint: { cheap: false, over: { turns: 3 }, say: "both statuses for 3 turns", face: "<<On a [[BURNING]] enemy:>> [[SHREDDED]] {{3 turns}}, fire spreads. Each burns {{1}} deck card." },
     feed_the_fire: { cheap: false, over: { feed: [0.9, 1.3] }, say: "+90%, or +130%", face: "<<This attack:>> burn a card in your hand for {{+90%}} damage, {{+130%}} if it was a FIRE card." },
+    quake: { over: { tide: 0.5 }, say: "its whole basic hit", face: "Hit every enemy in {{2 hexes}}: its {{whole}} basic hit, Crushing. [[PUSH]] each {{1 hex}}." },   // (CORE's two, GRUDGE HEAVY's: no CHEAP)
+    nest_egg: { over: { egg: 0.4, eggMax: 1.5 }, say: "+40% each, up to +150%", face: "<<This attack:>> {{+40%}} damage for each energy [[SAVED]] this battle, up to {{+150%}}." },
     backlash: { over: { mult: 2.5 }, say: "2.5 times the damage", face: "<<This attack:>> {{2.5 times}} the damage if an enemy hit it this round or last round." },   // (ICE's, GRUDGE HEAVY's: no CHEAP)
     nothing_left_to_lose: { cheap: true, over: { pyre: 0.15, pyreMax: 0.9 }, say: "+15% each, up to +90%", face: "<<This attack:>> {{+15%}} damage for each card you have burned this battle, up to {{+90%}}." },
     // TOXIC: NORMAL or REFILL. None on REAP THE ROT (it would pay for itself and come back), BAD BATCH (one deck could empty the other by itself) or MIASMA (it stays all battle)
@@ -139,7 +141,7 @@ let _cwNoPack = false;
 function cardPackCut(H, id, n) { return n > 0 && !_cwNoPack && cardPackIs(H, id) ? n - 1 : n; }
 function cardPackOff(f, id) { const n = cardBattleCost(f, "chance", id); _cwNoPack = true; try { return cardBattleCost(f, "chance", id) - n; } finally { _cwNoPack = false; } }   // (what MULTIPACK takes off it on this follower)
 function cardTeamCost(H, id) { return cardPackCut(H, id, cardThawCut(H, id, tacticCost(id))); }   // (a TEAM card's cost, yours or a robot's)
-function cardRoundAdd(H, id, off) { const L = cardRound(H), c = { id, pack: cardIsPack(id), second: cardPackIs(H, id), off: off | 0 }; if (H.tc.thaw && H.tc.thaw[id] > 0) { c.thaw = true; _cwThawAdd(H, id, -1); } L.push(c); if (typeof cardD8Add === "function") cardD8Add(H, id, 1);   /* (BULK BUY counts DOUBLE EIGHT's cards played this battle: js/cardbudget.js) */ return c; }   // (thaw: back from the ice, its 1 less spent with it)
+function cardRoundAdd(H, id, off) { const L = cardRound(H), c = { id, r: _cb.round | 0, pack: cardIsPack(id), second: cardPackIs(H, id), off: off | 0 }; if (H.tc.thaw && H.tc.thaw[id] > 0) { c.thaw = true; _cwThawAdd(H, id, -1); } L.push(c); if (typeof cardD8Add === "function") cardD8Add(H, id, 1);   /* (BULK BUY counts DOUBLE EIGHT's cards played this battle: js/cardbudget.js) */ return c; }   // (thaw: back from the ice, its 1 less spent with it)
 function cardRoundBack(H, id, c) { const L = cardRound(H); let i = c ? L.indexOf(c) : -1; if (!c) for (let k = L.length - 1; k >= 0 && i < 0; k--) if (L[k].id === id) i = k; if (i >= 0) { if (L[i].thaw) _cwThawAdd(H, id, 1); L.splice(i, 1); if (typeof cardD8Add === "function") cardD8Add(H, id, -1); } }
 function cardPackOwes(c) { if (!c || !c.pack || c.second) return null; const L = cardRound(_cb).filter(x => x.pack && x !== c); return L.length === 1 && L[0].second ? L[0] : null; }   // (the card that would no longer be the second, this one taken back)
 function cardPackSettle(d) {   // it is no longer the second: its 1 energy paid now, given back with it if it is taken back too; what to say
@@ -209,11 +211,10 @@ function cardIceRefund(r) { const c = cardIce(_cb), P = _cb.ashPick; if (P && P.
 // DEEP FREEZE: what its hit is multiplied by, for the rounds its side's card has been ON ICE as it lands
 function cardIcedMult(C, source) { return C.iced > 0 ? 1 + Math.min(C.icedMax, C.iced * cardIceWaited(_cbHolderOf(_cbFrom(source)))) : 1; }
 function cardIsRefund(id) { const C = CARD_CHANCE[id]; return !!C && !!C.attack && typeof cardMakerOf === "function" && cardMakerOf(id) === "kelvin"; }
-function cardRefundCard(C, id, paid) { return C && paid && paid.length && cardWaysOn() && cardIsRefund(id) ? Object.assign({ base: C }, C, { refund: paid.slice() }) : C; }
+function cardRefundCard(C, id, paid) { return C && paid && paid.length && cardWaysOn() && cardIsRefund(id) ? Object.assign({ base: C }, C, { refund: paid }) : C; }   // (the list itself: what SAVE or OPEN CIRCUIT took of it is gone from it)
 function cardRefundHit(source, L) {   // (js/cardbattle.js _cbModHit, as the attack's first blow lands)
     const S = L.filter(C => C && C.refund), T = _cb.turn; if (!S.length || !source || (_cb.refundAt && _cb.refundAt.T === T && _cb.refundAt.u === source)) return 0; _cb.refundAt = { T, u: source };
-    const H = _cbHolderOf(source); if (!H || !H.en || H.en.gives) return 0; const D = _cbDiscardOf(H).energy;
-    for (const C of S) for (const el of C.refund) { if (D.indexOf(el) < 0) continue; const i = H.en.used.lastIndexOf(el); if (i < 0) continue; H.en.used.splice(i, 1); cardDeckIn(H, "e", el);
+    const H = _cbHolderOf(source); if (!H || !H.en || H.en.gives) return 0; for (const C of S) { const el = cardPaidBack(H, C.refund); if (!el) continue;
         _cbLogAdd(C.name + " \u00b7 REFUND \u00b7 1 " + _cbDullName("energy", el) + " BACK INTO " + (H === _cb ? "YOUR" : H.name + "'S") + " DECK", H === _cb ? "you" : "foe");
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: "REFUND +1", color: "#8fdcff", size: 13, life: 70, vy: -0.04 }); return 1; }
     return 0;
@@ -222,6 +223,53 @@ function cardFellHit(source, L, target) {   // FINISH: an enemy its attack knock
     const n = L.reduce((k, C) => k + ((C && C.fellBurn) || 0), 0), T = _cb.turn; if (!n || !source || !target || !(target.dead || !(target.health > 0))) return 0;
     let F = _cb.fellAt; if (!F || F.T !== T || F.u !== source) F = _cb.fellAt = { T, u: source, hit: new Set() }; if (F.hit.has(target)) return 0; F.hit.add(target); return cardFoeBurn(source, n, L.find(C => C && C.fellBurn).name);
 }
+
+// ── SAVE AND WARRANTY (CORE and motherwall; the owner, 2026-12-26: "build Core", of the agent's draft, docs/CARD-REDESIGN.md §6.6) ──
+//   SAVE       CORE's habit: once a round, the first CORE tactic card a side plays that cost energy puts 1 of the energy paid for it back into its deck. It asks nothing else. As the round plays out
+//              (END TURN), so nothing is brought back that UNDO could take back; a card that was free saves nothing. `tc.saved`: how many this battle (NEST EGG counts them)
+//   WARRANTY   motherwall's: a guard card goes back into the deck when whoever it guarded took no damage while it guarded. Looked at as your next round begins (BRACE: the one after). Damage is a hit
+//              that landed (js/helpers.js applyDamage, `_cbHurtK`): not poison or burning. A creature nobody attacked took none. INTERCEPT, COVER: the ally it took the hit for; TEAM cards: every follower
+//   OPEN CIRCUIT  both sides: the first energy a side spent in the round (`en.spent`: each price paid, in order; one taken back or given back is out) goes back into its deck as the round ends
+// One energy card never comes back twice: whoever takes it (SAVE, REFUND, OPEN CIRCUIT) takes it off the list it was paid in (cardPaidBack), and only a card of the deck (js/cardbattle.js _cbDiscardOf).
+// THE AGENT'S, PROVISIONAL: which energy of a price it is (the first paid that is in the discard pile); a robot's are said without the card's name
+function cardPaidNote(H, paid) { const E = H && H.en; if (!E || !paid || !paid.length) return paid; if (!E.spent || E.spent.r !== _cwRoundKey()) E.spent = { r: _cwRoundKey(), L: [] }; if (E.spent.L.indexOf(paid) < 0) E.spent.L.push(paid); return paid; }
+function cardPaidBack(H, paid) {   // 1 energy of a price paid, from the discard pile into its side's deck: its element, or null
+    if (!paid || paid._un || !H || !H.en || H.en.gives || !cardWaysOn()) return null; const D = _cbDiscardOf(H).energy;
+    for (let j = 0; j < paid.length; j++) { const el = paid[j], i = D.indexOf(el) < 0 ? -1 : H.en.used.lastIndexOf(el); if (i < 0) continue; H.en.used.splice(i, 1); paid.splice(j, 1); cardDeckIn(H, "e", el); return el; }
+    return null;
+}
+function _cwHomeSay(H, what, el, at, w) {   // an energy come home: in the log, and over the one it is about
+    _cbLogAdd((H === _cb ? "" : H.name + " \u00b7 ") + what + " \u00b7 1 " + _cbDullName("energy", el) + " BACK INTO " + (H === _cb ? "YOUR" : "ITS") + " DECK", H === _cb ? "you" : "foe");
+    if (at && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: at.x, y: at.y, text: w, color: "#ffd66b", size: 13, life: 70, vy: -0.04 });
+}
+function cardIsCore(id) { return typeof tacticElement === "function" && tacticElement(id) === "core"; }
+function cardSaveNext(H) { return cardWaysOn() && !!H && !!H.en && !H.en.gives && (!H.tc.saveAt || H.tc.saveAt !== _cwRoundKey()) ? cardRound(H).find(c => cardIsCore(c.id) && c.paid && c.paid.length && !c.paid._un) || null : null; }   // (the card that will save this round, or null)
+function cardSave(H) {   // END TURN (js/cardbattle.js _cbSpeedStart): the element saved, or null
+    const c = cardSaveNext(H); if (!c) return null; H.tc.saveAt = _cwRoundKey(); const el = cardPaidBack(H, c.paid); if (!el) return null;
+    H.tc.saved = (H.tc.saved | 0) + 1; _cwHomeSay(H, H === _cb ? CARD_CHANCE[c.id].name + " \u00b7 SAVE" : "SAVES", el, H === _cb ? c.f : null, "SAVE +1"); return el;
+}
+function cardSavedN(H) { return H && H.tc ? (H.tc.saved | 0) + (_cwPlanning() && cardSaveNext(H) ? 1 : 0) : 0; }   // (while you plan, the one this round's card will save is counted: it is there as the attack lands)
+// NEST EGG: what its hit is multiplied by (js/cardbattle.js _cbModsMerge)
+function cardEggMult(C, source) { return C.egg > 0 ? 1 + Math.min(C.eggMax, C.egg * cardSavedN(_cbHolderOf(_cbFrom(source)))) : 1; }
+function cardOpenBack(H) {   // OPEN CIRCUIT, the round over: the first energy spent
+    const S = H && H.en && H.en.spent; if (_cbResKey() !== "open_circuit" || !S || S.r !== _cwRoundKey()) return null;
+    for (const paid of S.L) { const el = cardPaidBack(H, paid); if (el) { _cwHomeSay(H, "OPEN CIRCUIT", el, null, ""); return el; } } return null;
+}
+function cardIsWarranty(id) { const C = CARD_CHANCE[id]; return !!C && typeof cardMakerOf === "function" && cardMakerOf(id) === "motherwall" && !!(C.guard || C.wall || C.intercept || C.cover || C.firm || C.teamShield || C.teamBlast); }   // (FROSTED GROUND guards nobody)
+function cardGuarded(f, C) {   // whom a guard card guards, as it is played
+    const S = _cbHolderOf(f) === _cb ? _cbSquad().filter(_cbAlive) : _cb.foes.filter(_cbFoeOk);
+    return C.wall ? S.filter(g => g === f || _cbHexDist(f, g) <= 1) : C.firm ? S.filter(g => g._cbFirm) : C.guard ? [f] : C.team ? S : [];   // (INTERCEPT, COVER: the one it takes a hit for, once it does: cardStepped)
+}
+function cardRoundPlayed(H, c, f, C, paid) { if (!c) return; c.f = f; c.paid = cardPaidNote(H, paid); if (cardIsWarranty(c.id)) { c.who = cardGuarded(f, C); c.until = (_cb.round | 0) + (C.brace ? 1 : 0); c.k = _cwRoundKey(); } }
+function cardStepped(g, t, key) { for (const H of [_cb, _cb.rob]) if (H && H.tc) for (const c of cardRound(H)) if (c.f === g && c.who && CARD_CHANCE[c.id][key]) c.who.push(t); }   // (js/cardbattle.js cardBattleCover: g took the hit for t)
+function cardHurt(t) { if (_cb.phase === "on" && t) t._cbHurtK = _cwRoundKey(); }   // (a hit landed on it: js/helpers.js applyDamage)
+function cardWarrantyBack(H) {   // your round begins (js/cardbattle.js _cbYourTurn), `_cb.round` still the one just played: the guard cards whose guard is over
+    if (!H || !H.tc || !H.en || H.en.gives || !cardWaysOn()) return 0; const T = H.tc, L = (T.warr || []).concat(cardRound(H).filter(c => c.who && !c.warr)), out = []; T.warr = [];
+    for (const c of L) { c.warr = true; if (c.until > _cb.round) { T.warr.push(c); continue; } if (c.who.some(u => !u || u.dead || !(u.health > 0) || u._cbHurtK >= c.k)) continue; const i = T.used.lastIndexOf(c.id); if (i < 0) continue; T.used.splice(i, 1); cardDeckIn(H, "t", c.id); out.push(c); }
+    if (!out.length) return 0; _cbLogAdd((H === _cb ? "" : H.name + " \u00b7 ") + "WARRANTY \u00b7 " + out.map(c => CARD_CHANCE[c.id].name).join(", ") + " BACK INTO " + (H === _cb ? "YOUR" : "ITS") + " DECK", H === _cb ? "you" : "foe");
+    for (const c of out) if (c.f && !c.f.dead && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: c.f.x, y: c.f.y, text: "WARRANTY", color: "#5fe0d8", size: 13, life: 80, vy: -0.04 }); return out.length;
+}
+function cardRoundOver() { if (!(_cb.round > 0)) return; for (const H of [_cb, _cb.rob]) if (H) { cardOpenBack(H); cardWarrantyBack(H); } }   // (both sides)
 
 // ── FEED THE FIRE: the card to burn, picked ── (as ASH LEDGER's: let go on one of its follower's attacks it waits, every other card of the hand shows BURN; a tap on one burns it and the card is played.
 // Its own chip, or letting it go there again, puts it away; so does END TURN)
