@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17zb` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17yy`; not on main) · THE ENEMY'S SPEED NOTCHES
+- **The owner:** "Add the speed notches to the enemy tiles too".
+- **In a battle** each enemy creature's tile has SPEED and its notches, as yours: one SLOW (orange), two NORMAL (yellow), three FAST (green). Their tiles keep their places: where an enemy comes in the round is still not told while you plan. No rule changed.
+- `js/battleui.js` (`uniFoeSpeed`, `uniSpeedHTML`), `game.html`; `UI-STYLE.md`, The speed order on your followers' tiles.
+- **Verified:** `tests/uniform.js`; in a browser at 1180 by 820 and 1024 by 768. Not tried on an iPad.
+
 ### Build `2026-11-17yy` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-11-17yv` over main's `yu`, then `2026-11-17yy` over main's `yw`; on main on the owner's "Push", 2026-12-27) · WHO GOES FIRST: YOUR FOLLOWERS' TILES IN SPEED ORDER
 - **The owner:** "I want there to be a speed tier list. [...] whoever is supposed to go first in your squad, he'll be marked number 1, and then they'll also be placed in the right order, descending order, who goes first, and maybe like a speed marks, like little notches on the right side of the card or the tile."
 - **In a battle** your followers' tiles stand in the order they act in, the fastest at the top; notches on the right edge say the speed: one SLOW (orange), two NORMAL (yellow), three FAST (green), SPEED written beside them ("you should have it say speed on there as well"), as the owner asked of the first look: "red, yellow, and green", "Or green yellow and orange". HAIR TRIGGER, LATE BLOOM, PACE TRADE and the speed cards move the tiles as they are placed. The tiles were numbered 1, 2, 3 at first; the owner, before it was on main: "remove the 123 on the left side of the roster and push it back to the wall corner". The enemies' places are not shown.
