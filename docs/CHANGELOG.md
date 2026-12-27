@@ -2,6 +2,18 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-27
+
+### Build `2026-11-17xy` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xv`; not on main yet) · CORE'S CARDS: SAVE AND WARRANTY
+- **The owner:** "build Core", of the agent's draft as listed (`CARD-REDESIGN.md` §6.6).
+- **SAVE:** once a round, the first CORE card you play that cost energy puts 1 of that energy back into your deck.
+- **WARRANTY:** motherwall's guard cards go back into your deck when whoever they guarded took no damage from a hit.
+- **New:** PUSHBACK (1: the first enemy to hit this block is pushed 2 hexes away), NEST EGG (2: +25% for each energy SAVED this battle, up to +100%; OVERLOADED +40%, up to +150%).
+- **Changed:** BASTION burns the top card of their deck for each attacker; QUAKE may be OVERLOADED (its whole basic hit); OPEN CIRCUIT gives both sides back the first energy spent each round, in place of drawing 1 more.
+- **The Core Carrier** plays them by your rules, its guard cards on its blocks, where their marks show once the block is up. About as strong as before (measured, small samples). You meet this deck only after the DOUBLE EIGHT stage.
+- Every number is provisional.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/helpers.js`, `js/circuitcards.js`, `js/cardinfo.js`, `js/effectmarks.js`, `js/cardmakers.js`, `js/cardicons.js`; `tests/core.js` (new).
+
 ## 2026-12-26
 
 ### Build `2026-11-17xv` · branch `claude/friendly-thompson-w581x0` (first stamped `xr`, then `xu`; over main's `2026-11-17xt`; on main, the owner, 2026-12-27: "Yes, put it live") · THE ROBOTS WEAKER UNTIL THE TOURNAMENT: DOUBLE EIGHT'S CARDS, FOUR LEVELS LOWER

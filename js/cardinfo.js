@@ -155,7 +155,7 @@ const CARD_INFO_TACTIC = {
     huddle:        ["You play it yourself: no follower loses its turn. Each follower's next hit only.", "Hits are coming at several of yours", "One big hit is coming at one of yours: a block does more"],
     spare_change:  ["NEUTRAL energy pays any cost but an element's own. It is its follower's whole turn.", "It is one energy short for next round", "It could attack now"],
     rain_check:    ["It trades its follower's turn for one card. Nothing comes if the hand is full or the deck is empty.", "Your hand is thin", "Your hand is full"],
-    bastion:       ["Attacking it costs them cards for good. SHREDDED ones take +25% from your whole squad.", "Several enemies will attack it", "They hit with Elemental attacks"],
+    bastion:       ["Each attacker burns the top card of their deck. SHREDDED: +25% from your whole squad, 1 turn.", "Several enemies will attack it", "They hit with Elemental attacks"],
     open_stance:   ["The energy is its own element, so its Secondary and Ultimate hit harder.", "Many weak hits are coming", "One big hit is coming"],
     field_rig:     ["It helps the nearest ally beside it, and it can still take its own turn.", "That ally is 1 energy short", "Its own Secondary is next"],
     // blossom
@@ -197,7 +197,7 @@ const CARD_INFO_TACTIC = {
     res_riptide_current:["Every PUSH and PULL on an enemy is +1 Instinct, now for less energy.", "You push and pull often", "Your deck has few of them"],
     res_crosscurrent:   ["Energy of its own element left on a follower counts twice.", "You save up on one follower", "You keep a full hand"],
     res_thin_air:       ["Only attacks on 1 enemy can miss. Spread attacks never roll.", "You use spread attacks", "Yours are single shots"],
-    res_open_circuit:   ["It comes back as the round ends, so both decks last longer.", "Your deck is running low", "Their deck is nearly empty"]
+    res_open_circuit:   ["The first you spend goes into your deck as the round ends, so both decks last longer.", "Your deck is running low", "Their deck is nearly empty"]
 };
 // the cube's class cards (js/cubeoptions.js)
 const CARD_INFO_OPTION = {

@@ -92,7 +92,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         same(r, 'true,false,false', 'hit, poison, shielded');
     });
     check('a real round nobody hits it in: PUSHBACK home again, the card and the energy both', () => {
-        const r = J(`(function(){ const { f, a } = __el(['pushback'], ${E(2)}); for (const e of _cb.en.hand) _cb.en.total[e] = (_cb.en.total[e] || 0) + 1; const ad = applyDamage; cardBattlePlay(f, 'chance', 'pushback', a); applyDamage = () => {}; try { __end(); } finally { applyDamage = ad; } return [__log(/WARRANTY . PUSHBACK/).length, __log(/PUSHBACK . SAVE/).length].join(); })()`);
+        const r = J(`(function(){ const { f, a } = __el(['pushback'], ${E(2)}); for (const e of _cb.en.hand) _cb.en.total[e] = (_cb.en.total[e] || 0) + 1; const ad = applyDamage; cardBattlePlay(f, 'chance', 'pushback', a); applyDamage = () => {}; try { __end(); } finally { applyDamage = ad; } return [__log(/^WARRANTY . PUSHBACK/).length, __log(/^PUSHBACK . SAVE/).length].join(); })()`);
         same(r, '1,1', 'both');
     });
 

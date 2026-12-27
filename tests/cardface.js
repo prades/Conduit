@@ -113,8 +113,8 @@ const SAMPLES = {
         same(bad.join(), '', 'cards missing a part of the face');
         same(J(`tacticIds().filter(id => !run_has(id))`.replace('run_has(id)', 'cardIconHas(id)')).join(), '', 'each has its symbol');
     });
-    check('the words: every [[KEYWORD]] one the face colours (a status, an element, PUSH, PULL, BLOCK, DUMP, RECYCLE, DRAW, BURN, ON ICE), the markup closed; a MODIFY card leads with the attack it is on (or the enemy it pays off on), a block card with the block (2026-12-11); the plain words (`fx`) the same without the markup (and a foot of its own after them)', () => {
-        const known = J('Object.keys(CARD_FACE_STATUS)').concat(['PUSH', 'PULL', 'BLOCK', 'DUMP', 'RECYCLE', 'DRAW', 'BURN', 'BURNED', 'ON ICE']).concat(J('ELEMENTS.map(e => e.id.toUpperCase())')), bad = [];
+    check('the words: every [[KEYWORD]] one the face colours (a status, an element, PUSH, PULL, BLOCK, DUMP, RECYCLE, DRAW, BURN, ON ICE, SAVED), the markup closed; a MODIFY card leads with the attack it is on (or the enemy it pays off on), a block card with the block (2026-12-11); the plain words (`fx`) the same without the markup (and a foot of its own after them)', () => {
+        const known = J('Object.keys(CARD_FACE_STATUS)').concat(['PUSH', 'PULL', 'BLOCK', 'DUMP', 'RECYCLE', 'DRAW', 'BURN', 'BURNED', 'ON ICE', 'SAVED']).concat(J('ELEMENTS.map(e => e.id.toUpperCase())')), bad = [];
         for (const k in REAL) { const t = REAL[k].fx; for (const w of (t.match(/\[\[([^\]]+)\]\]/g) || [])) if (known.indexOf(w.slice(2, -2)) < 0) bad.push(k + ' ' + w);
             const left = t.replace(/\[\[[^\]]+\]\]/g, '').replace(/\{\{[^}]+\}\}/g, '').replace(/<<.+?>>/g, ''); if (/[\[\]{}<>]/.test(left)) bad.push(k + ' unclosed'); }
         same(bad.join(' / '), '', 'words the face would not colour, or markup left open');
