@@ -382,7 +382,7 @@ function _uniStore() {
     const B = typeof cardFanBank === "function" ? cardFanBank() : null; if (!B || !B.classList) return; const S = typeof cardBattleStore === "function" ? cardBattleStore() : null, on = !!S && S.on; B.classList.toggle("un-st", on);
     let box = B.querySelector(":scope > .un-store"); if (!on) { if (box) box.remove(); return; } if (B.hidden) B.hidden = false;
     if (!box) { box = document.createElement("div"); box.className = "un-store"; B.appendChild(box); box._k = ""; }
-    const yours = typeof _cb !== "undefined" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, drag = typeof _cbDrag !== "undefined" && !!_cbDrag && _cbDrag.kind === "energy" && !_cbDrag.bank;
+    const yours = typeof _cb !== "undefined" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, drag = (typeof _cbDrag !== "undefined" && !!_cbDrag && _cbDrag.kind === "energy" && !_cbDrag.bank) || (!!_uniGem && !!_uniGem.lifted);   /* (a follower's gem lifted off its row, on its way here too) */
     B.classList.toggle("un-drop", drag && S.room > 0); B.classList.toggle("un-full", drag && S.room < 1); B.classList.toggle("yours", yours && S.energy.length > 0);
     const F = typeof _cb !== "undefined" && _cb ? _cb.bankFly : null, pop = F && uniBankFlyHold() ? Math.min(F.els.length, S.energy.length) : 0;   // (the energy your END TURN is sending up: each gem clicks in as its spark lands, _uniBankFly)
     const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0) + "|" + (pop ? "f" + F.id : ""); if (box._k === key) return; box._k = key;
@@ -555,7 +555,7 @@ function _uniGemHold(ev, g, f) {
     const y0 = ev.clientY, bank = () => typeof cardFanBank === "function" ? cardFanBank() : null, over = e => { const B = bank(), r = B && typeof B.getBoundingClientRect === "function" ? B.getBoundingClientRect() : null; return !!r && e.clientX >= r.left - 14 && e.clientX <= r.right + 14 && e.clientY >= r.top - 18 && e.clientY <= r.bottom + 18; };
     let lifted = false; const lit = on => { const B = bank(); if (B && B.classList) { const S = typeof cardBattleStore === "function" ? cardBattleStore() : null; B.classList.toggle("un-drop", !!on && !!S && S.room > 0); B.classList.toggle("un-full", !!on && !!S && S.room < 1); } };
     const mv = e => { if (pid !== undefined && e.pointerId !== pid) return; const dx = e.clientX - x0, dy = e.clientY - y0; if (!moved && Math.abs(dx) < 6 && Math.abs(dy) < 6) return; moved = true; g.classList.add("held"); if (e.preventDefault) e.preventDefault();
-        if (!lifted && Math.abs(dy) > 18 && typeof cardBattleStoreOn === "function" && cardBattleStoreOn()) { lifted = true; for (const o of all) if (o !== g) o.style.transform = ""; lit(true); }
+        if (!lifted && Math.abs(dy) > 18 && typeof cardBattleStoreOn === "function" && cardBattleStoreOn()) { lifted = true; if (_uniGem) _uniGem.lifted = true; for (const o of all) if (o !== g) o.style.transform = ""; lit(true); }
         if (lifted) { g.style.transform = "translate(" + dx + "px," + dy + "px) scale(1.25)"; g.style.zIndex = "50"; to = from; return; }
         to = Math.max(0, Math.min(n - 1, Math.round(from + dx / step))); g.style.transform = "translateX(" + Math.max(-from * step, Math.min((n - 1 - from) * step, dx)) + "px)";
         for (const o of all) { if (o === g) continue; const i = +o.getAttribute("data-n"); o.style.transform = from < to && i > from && i <= to ? "translateX(" + (-step) + "px)" : to < from && i >= to && i < from ? "translateX(" + step + "px)" : ""; } };

@@ -306,7 +306,8 @@ The owner, asked which element next: "Any element next just get the word". *The 
 
 ### 6.5 ICE: approved as listed and built (the owner, 2026-12-26: "Start on the Ice cards", then "build Ice"; build `2026-11-17xq`, `js/cardburn.js`, `tests/ice.js`)
 **The habit, decided** (§1b): it sets one card aside, frozen, outside the hand's seven, to take back on a later turn. *The word, the agent's:* **ON ICE** (FROZEN is already what happens to a creature).
-- **One card at a time**, energy or tactic. It is out of the hand, so it frees a place to draw into.
+- **One card at a time** (Superseded 2026-12-27 by HOW MANY, below; the rest of the line stands), energy or tactic. It is out of the hand, so it frees a place to draw into.
+- **HOW MANY, AND THE BANK'S ICE** (the owner, 2026-12-27; build `2026-11-17yx`; `js/cardburn.js` `cardIceCap`, `cardIceBank`, `cardIceSettle`; `tests/freshhand.js`). Asked how many cards may be on ice: "Equal to how many ice type creatures you have", then "Oh no, you can have one. You can have one if you have no followers." **One card on ice, or as many as you have ICE creatures standing if that is more.** Then: "Oh, I've got a cool mechanic. You have to have ice in the bank."; asked how: "One ICE energy per frozen card". **Each card on ice needs its own ICE energy in your bank:** with none to spare no card goes on (NEEDS ICE ENERGY IN YOUR BANK); when that energy is spent, given to a follower or taken out, the newest card on ice thaws straight back into your hand. *The agent's, PROVISIONAL:* a creature that falls takes no card off the ice (no more go on); a card thawed by the bank is 1 less only if it waited a round, and may pass the hand's seven; with more than one on ice your tile's strip names the oldest and counts the rest ("+1"), and a tap takes the oldest; DEEP FREEZE counts the oldest's rounds. On the screen before the uniform one there is no bank, so it asks nothing.
 - **It comes back by a tap**, free, from the next round on, when the hand has room.
 - **To give waiting a point** (the agent's addition, approved with the list): a tactic card that comes back costs 1 less, once.
 
@@ -316,6 +317,10 @@ The owner, asked which element next: "Any element next just get the word". *The 
 |---|---|---|---|
 | COLD CASE | 0 | new | this attack: put a card of your hand ON ICE |
 | COLD STORAGE | 0 | new, 2026-12-27 | you play it yourself, no follower's turn: put another card of your hand ON ICE (the owner, with a fresh hand every round: "you should make a card that says freeze another card"; asked what it does: "Free play: ice one of your cards"; build `2026-11-17yt`; its name, its cost and its words the agent's, PROVISIONAL). **Its category is DIRECT** (the owner, shown it with TEAM on its face: "cards that you play yourself should have their own category, like tag [...] on the top of the card, and it should not be yourself or you or own"; asked its name: "DIRECT"; asked of the TEAM cards: "TEAM stays TEAM"): a card played directly, no follower's turn, that is not a TEAM card; its own tag, band and set in the hand (`js/decks.js` `tacticType`; pink, a straight arrow: the agent's) |
+| PERMAFROST | 1 | new, 2026-12-27 | on a block, with a card of yours ON ICE: the first hit does no damage |
+| SNOWBALL | 0 | new, 2026-12-27 | this attack: +15% for each card you have put ON ICE this battle, +60% at most |
+| FLASH FREEZE | 0 | new, 2026-12-27, DIRECT | put a card of your hand ON ICE, then draw 1 card in its place |
+| LONG WINTER | 1 | new, 2026-12-27, DIRECT | this battle: a card back from the ice costs 1 less for each round it waited, up to 3 |
 | DEEP FREEZE | 2 | new | this attack does +25% for each round your card has been ON ICE, +75% at most; the card stays there |
 | MARK | 1 | change | its turn: the enemy is SHREDDED for 2 turns, **and put a card of your hand ON ICE** |
 | FINISH | 2 | change | double damage to an enemy under a third of its health; **if it falls, BURN the top 3 cards of their deck** |
@@ -325,6 +330,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 | STALK | 1 | keep | its turn: up to 2 hexes closer; its next basic hit on that enemy +25% (no attack, so no REFUND) |
 | FROSTED GROUND | 2 | keep | RESONANCE: PERFECT BLOCK, COUNTER and ELEMENTAL BLOCK cost 1 less, both sides |
 
+- **The four of 2026-12-27** (the owner: "Make more Ice cards that use the freeze"; of the agent's eight drafts, by question box: "PERMAFROST, SNOWBALL" and "FLASH FREEZE, LONG WINTER"; of ICE CHEST, a second place on the ice: "Shouldn't be how many cards you can freeze", which became HOW MANY above; ICEBREAKER, COLD SNAP and FREEZE OUT not picked; build `2026-11-17yx`). Their names, costs and numbers the agent's, PROVISIONAL. The robots play all four (`FACILITY-CIRCUIT.md` §4 RI). Pictures: `../design/cards/freshhand/four-more-ice-cards.png`.
 - **How they play together:** MARK or COLD CASE puts SHATTER or FINISH away; the squad slows and wears the enemy down; the card comes back 1 cheaper for the kill, and an energy goes back into the deck. Or leave it there and let DEEP FREEZE grow.
 - **FINISH** is ICE's card that burns the opponent's deck (§1b), as JOLT is ELECTRIC's: it pays only on a knockout.
 - **REFUND on KELVIN+CROSS's other cards** (FOCUS, HONED EDGE, DEAD RECKONING...) comes with it, as MULTIPACK did for MOREWATT!'s.

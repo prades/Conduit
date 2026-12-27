@@ -176,6 +176,13 @@ The first version of this file listed fifteen choices I had made that the briefs
 5. *(Answered 2026-12-27: "make it to where the energy goes to the bank and a player tile, not nothing. It needs to visibly show, like clicking into the energy bank." Built: your tile stays up, each gem clicks in as its spark lands.)* Where the sparks land.
 6. No whole fights were measured under the new hand: how it changes a battle's length and the robots' strength is not known.
 
+**More Ice cards, the ice's limit and the bank's ice (2026-12-27, build `2026-11-17yx`, `CARD-REDESIGN.md` §6.5): for the owner.**
+1. The four cards' names, costs and numbers are the agent's (PERMAFROST 1, SNOWBALL free and +15% a card up to +60%, FLASH FREEZE free, LONG WINTER 1 and up to 3 less).
+2. No robot's own deck holds COLD STORAGE or the four: should the Ice Carrier's deck take some, and in place of which cards?
+3. A creature that falls takes no card off the ice. A card thawed because its ICE energy left the bank is 1 less only if it waited a round. As wanted?
+4. With two or three cards on ice your tile names the oldest and counts the rest; a tap takes the oldest. A strip for each?
+5. Your bank holds your Instinct level, so at level 1 it holds one energy: one card on ice then fills it.
+
 ## The robots and DOUBLE EIGHT, the brand 88 (2026-12-26; `FACILITY-CIRCUIT.md` §2.13; built in `2026-11-17xv`)
 1. *(Answered 2026-12-27: "Make all the robots weaker Suds and Gravel and brak are a lil harder": every robot, and their creatures 4 levels lower until the tournament.)* "Beat all of the followers in the arena, three times": the arena's four robots, three times each (the agent's reading, built so).
 2. For the owner on the iPad: weak enough, or too weak now; the deck's counts, the 4 levels and when a robot plays each card (the agent's).

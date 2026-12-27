@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17yx` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17yu`; not on main) · FOUR MORE ICE CARDS; THE ICE BY ICE CREATURES AND THE BANK; A FOLLOWER'S ENERGY INTO THE BANK
+- **The owner:** "Make more Ice cards that use the freeze"; picked "PERMAFROST, SNOWBALL" and "FLASH FREEZE, LONG WINTER"; how many cards on ice: "Equal to how many ice type creatures you have", "you can have one if you have no followers"; "You have to have ice in the bank": "One ICE energy per frozen card"; "you can take any energy from your followers and put it into your bank": "A rule for everyone", "As much as the bank has room for".
+- **Four ICE cards:** PERMAFROST (on a block, with a card on ice: the first hit does nothing), SNOWBALL (an attack +15% for each card you have frozen this battle, up to +60%), FLASH FREEZE (DIRECT: freeze a card, draw one), LONG WINTER (DIRECT: a card back from the ice 1 less for each round it waited, up to 3). `CARD-REDESIGN.md` §6.5.
+- **How many on ice:** one, or as many as your ICE creatures. **Each needs its own ICE energy in your bank;** when that energy leaves, the newest thaws back into your hand.
+- **A rule for everyone:** on your turn, drag an energy off a follower's card onto your bank. `DECK-ECONOMY.md` §5b.
+- **The robots** by the same rules; none of their own decks holds the new cards yet (`FACILITY-CIRCUIT.md` §4 RI).
+- **Verified:** `freshhand` (20 checks: the limit, the bank's ice, thawing, a follower's energy into the bank with UNDO, the four cards on real blows and plays, the robots). `ice` and `flux` now check the ice with the bank and the limit set aside (those are `freshhand`'s). In a real browser: the four cards' faces; a FIRE energy dragged with the pointer from a follower's card onto the bank, the bank lit, the energy in it; no error. **Not verified:** on an iPad; by a person.
+
 ### Build `2026-11-17yu` · branch `claude/start-game-project-HSh7Z` (over its `2026-11-17yt`; on main, with `yt`, on the owner's "Push", 2026-12-27) · THE ENERGY CLICKS INTO YOUR BANK; DIRECT CARDS
 - **The owner, shown `yt`:** "cards that you play yourself should have their own category, like tag [...] on the top of the card, and it should not be yourself or you or own" (its name: "DIRECT"; "TEAM stays TEAM"); "just keep the tutorial having 5 card hands, that's fine"; "make it to where the energy goes to the bank and a player tile, not nothing. It needs to visibly show, like clicking into the energy bank."
 - **DIRECT,** a card category of its own: a card played directly, no follower's turn, that is not a TEAM card. COLD STORAGE is the first. Its own tag and band on the card (pink, a straight arrow: the agent's), its own set in your hand, its own words.
