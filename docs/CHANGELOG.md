@@ -4,13 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17zk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zj`; not on main) · ROCK'S CARDS: WHAT YOU THREW AWAY IS WEIGHT
+### Build `2026-11-17zk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zj`; on main on the owner's "Go ahead", 2026-12-27) · ROCK'S CARDS: WHAT YOU THREW AWAY IS WEIGHT
 - **The owner:** "build Rock", of the agent's draft as listed, Gravel's deck and the OVERLOADs on GRUDGE HEAVY's older cards included (`CARD-REDESIGN.md` §6.10).
 - **New, the last element's eight:** HEAVY LOAD (2, a STACKER: +6% damage for each card in your discard pile, up to +90%), DUMP TRUCK (1: 4 cards of your own deck to your discard pile, enemies within 2 hexes pushed 1), HURL (free: discard another card of your hand for +25% damage), WRECKING BALL (2: double damage, the 6 oldest cards of your discard pile BURNED), ROCK BOTTOM (1: +25% damage, double if your deck is empty), LANDSLIDE (2: every enemy within 3 hexes takes 8% of a basic hit for each card in your discard pile, and a card of their deck is BURNED for each), GABION (1, on a block: 5% less from each hit for each card in your discard pile, up to 60%), QUARRY (2, RESONANCE: both sides' attacks +2% for each card in their own discard pile, up to +30%).
 - **OVERLOAD** on HEAVY LOAD, DUMP TRUCK, WRECKING BALL, LANDSLIDE, RAW POWER, TAG TEAM, TEMPER, and on two TEAM cards, FOR THE FALLEN and SHOULDER TO SHOULDER.
 - **Gravel** plays them: HEAVY LOAD from his second stage, DUMP TRUCK at his last two, LANDSLIDE at his last.
 - `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/dicecore.js`, `js/helpers.js`, `js/cardfan.js`, `js/cardinfo.js`, `js/cardmakers.js`, `js/decks.js`, `js/effectmarks.js`; eight pictures in `img/goods/`; `tests/rock.js` (new).
-- **Verified:** @@V@@
+- **Verified:** the full run, all 167 suites passing on the combined build; `tests/rock.js` (new, 15 checks). 15 scripted battles against Gravel: HEAVY LOAD played in 9, LANDSLIDE in 2 of 5 at his last stage, DUMP TRUCK never. The cards looked at in a real browser at both iPad sizes. Not on a real iPad.
 
 ### Build `2026-11-17zj` · branch `claude/element-chart` (first stamped `2026-11-17zi` over main's `zh`; over main's `zi`) · METAL'S OWN CARDS: THEIR SPECIES' BORDERS, MOVE AND BLOCK
 - **The owner:** "Yes, draw all three and show me first"; then "Yes, all three are approved, build them in".
