@@ -102,54 +102,87 @@ f2(811, "THE PLAYER · the runner: the black cube in chamfered armour with lit s
 f2(812, "THE PLAYER · the hover cube: the same armoured cube floating on a thruster disc with a glowing ring, side fins with jets, a halo on the floor.", () => _player({ kind: 'hover' }));
 f2(813, "THE PLAYER · the mech: the cube as a torso on two legs, with stub arms swinging as it walks.", () => _player({ kind: 'mech' }));
 
-// ── THE PLAYER, HIGH DEFINITION · Nos. 814 (calm) and 815 (angry: red eyes) ──────────────────
-// No rework of the design the game draws today (a black cube, a raked screen with two green dashes for eyes, four black cables hanging to the floor, a vent on its right
-// flank that puffs smoke): the same thing, modelled. Chamfered armour, panel lines, bolts, a bezel round the screen, a grille on the vent, cables that sway as it floats.
-// The cube is large (about 1.5 units) because the player is the biggest thing on the lane: the 2D one is 52 px wide.
+// ── THE PLAYER · Nos. 814 (calm) and 815 (angry: red eyes) ──────────────────────────────────
+// The taller body (the owner, 2026-12-26: "I want to polish up the player character. [...] It should have a longer rectangle style body, that's more vertical", the screen "2/3 of it", not "the Play-Doh look",
+// "I want to make that into the real game"; the draft picked: the first one's body, dark grey): one tall upright piece, the monitor framed on the top two thirds of its front, a disk slot under it on the
+// right, the vent on its right flank, floating on three wires. Until then it was a cube 1.5 by 1.22 with four cables (docs/CLAY-STYLE.md §10). Every size here is the agent's, provisional.
+// _PL: the body's measures, for what is worn on it (forms30.js): W, H, D; y0 its underside, TOP its top, my the monitor's middle, mh its height, F the front face.
+const _PL = (() => { const W = 1.5, H = 1.9, D = 1.24, y0 = 1.3, mh = H * 2 / 3 - 0.06, my = y0 + H - 0.09 - mh / 2; return { W, H, D, y0, TOP: y0 + H, cy: y0 + H / 2, mh, my, F: D / 2 }; })();
+const _plMat = (c, r, m) => { const q = new T.MeshStandardMaterial({ color: new T.Color(c).convertSRGBToLinear(), roughness: r, metalness: m }); q.envMapIntensity = 0.5; return q; };
+const _plBody = _plMat('#23262d', 0.5, 0.35), _plFrame = _plMat('#3b404b', 0.42, 0.45), _plDark = _plMat('#15171c', 0.6, 0.3), _plLine = _plMat('#0a0b0e', 0.8, 0), _plWire = _plMat('#101217', 0.6, 0.2), _plGlass = _plMat('#07130d', 0.16, 0.5);
+// a box with rounded corners (r) and rounded edges (e)
+function _plBox(w, h, d, r, e, m) {
+  const x = w / 2 - e, y = h / 2 - e, q = Math.max(0.002, r - e), P = [];
+  for (const [cx, cz, a0] of [[x - q, -y + q, -0.5], [x - q, y - q, 0], [-x + q, y - q, 0.5], [-x + q, -y + q, 1]]) for (let k = 0; k <= 6; k++) { const a = (a0 + k / 12) * PI; P.push(new T.Vector2(cx + Math.cos(a) * q, cz + Math.sin(a) * q)); }
+  const geo = new T.ExtrudeGeometry(new T.Shape(P), { depth: d - 2 * e, bevelEnabled: true, bevelThickness: e, bevelSize: e, bevelSegments: 4, curveSegments: 6 }); geo.translate(0, 0, -(d / 2 - e)); return new T.Mesh(geo, m);
+}
+// THE WIRES (the owner: "they're tentacles, and he floats in the air [...] a pulsing square wave pattern [...] that goes down the wires"; "three wires and they don't go down at the same time they have
+// broken up frequencies that don't match"): each a signal of its own running down it. seq: its beats, [how long (units of wire), which side (-1, 1, or 0: a flat gap)], over and over; v: how fast it runs.
+const _PL_WIRES = [
+  { x: -0.42, z: 0.26, v: 0.3, seq: [[0.15, 1], [0.1, -1], [0.24, 1], [0.3, 0], [0.11, -1], [0.17, 1], [0.13, -1], [0.22, 0]] },
+  { x: 0.42, z: 0.26, v: 0.47, seq: [[0.26, -1], [0.22, 1], [0.12, -1], [0.38, 0], [0.12, 1], [0.12, -1], [0.3, 1], [0.16, 0]] },
+  { x: 0.03, z: -0.32, v: 0.21, seq: [[0.1, 1], [0.1, -1], [0.1, 1], [0.2, 0], [0.2, -1], [0.28, 1], [0.26, 0]] }];
+for (const w of _PL_WIRES) { let s = 0; w.at = w.seq.map(q => (s += q[0]) - q[0]); w.len = s; }
+// where the signal stands u along it: -1 to 1, its edges a little sloped (0.02)
+function _plSignal(w, u) { u = ((u % w.len) + w.len) % w.len; let i = w.at.length - 1; while (u < w.at[i]) i--; const a = w.seq[i][1], b = w.seq[(i + w.seq.length - 1) % w.seq.length][1], k = Math.min(1, (u - w.at[i]) / 0.02); return b + (a - b) * k; }
+// HIS SCREEN (the owner: "Make the screen bulge out like an old CRT monitor and give him like a command [cursor] at the top left of his screen like he's waiting for a prompt naturally, but give him some cool
+// and cute faces that are super Dos"): a picture of 64 by 64 fat dots with scanlines, on glass that swells out. Top left C:\> and a blinking block; under it his two dashes, which blink, and now and then
+// a face in DOS letters for a moment. Which faces, and how often, are the agent's, provisional. Drawn again only when what it shows changes.
+const _PL_FONT = { C: '0e11101010110e', ':': '00040400040400', '\\': '00100804020100', '>': '08040201020408' };   // (5 by 7, a row a byte)
+const _PL_GLYPH = {   // (8 by 8, a row a byte; drawn at double size)
+  dash: '000000ffffff0000', shut: '000000000000ff00', up: '00183c66c3810000', o: '003c66c3c3663c00', x_l: 'c06030180c3060c0', x_r: '03060c1830180c06', cool: '00ffffffff7e3c00', heart: '0066ffffff7e3c18', slant_l: 'c0f07c1f07010000', slant_r: '030f3ef8e0800000', big: '3c7effe7e7ff7e3c', mouth: '000000000000ffff', smile: '00000081c37e3c00', small: '0000003c3c000000' };
+const _PL_FACES = [['up', 'mouth', 'up'], ['o', 'small', 'o'], ['cool', 'mouth', 'cool'], ['up', 'smile', 'up'], ['x_l', 'mouth', 'x_r'], ['heart', 'smile', 'heart'], ['big', 'smile', 'shut'], ['shut', 'small', 'shut']];
+function _plScreen(angry) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), tex = new T.CanvasTexture(c); tex.encoding = T.sRGBEncoding; tex.anisotropy = 4;
+  const ink = angry ? '#ff3a3a' : '#19ff9a', dots = (hex, w, px, py, k) => { x.fillStyle = ink; for (let j = 0; j < hex.length / 2; j++) { const row = parseInt(hex.substr(j * 2, 2), 16); for (let i = 0; i < w; i++) if (row >> (w - 1 - i) & 1) x.fillRect((px + i * k) * 2, (py + j * k) * 2, k * 2, k * 2); } };
+  let was = ''; return { tex, draw(face, cur) { const key = face.join() + cur; if (key === was) return; was = key;
+    const g = x.createRadialGradient(64, 60, 8, 64, 64, 88); g.addColorStop(0, angry ? '#3a1010' : '#14472f'); g.addColorStop(0.65, angry ? '#160606' : '#061a11'); g.addColorStop(1, '#010503'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    'C:\\>'.split('').forEach((q, i) => dots(_PL_FONT[q], 5, 6 + i * 6, 7, 1)); if (cur) { x.fillStyle = ink; x.fillRect(62, 14, 10, 14); }
+    dots(_PL_GLYPH[face[0]], 8, 7, 27, 2); if (face[1]) dots(_PL_GLYPH[face[1]], 8, 24, 36, 2); dots(_PL_GLYPH[face[2]], 8, 41, 27, 2);
+    x.fillStyle = 'rgba(0,8,4,0.3)'; x.strokeStyle = x.fillStyle; x.lineWidth = 1.4; for (let y = -6; y < 136; y += 4) { x.beginPath(); x.moveTo(-4, y); x.quadraticCurveTo(64, y + (y - 64) * 0.32, 132, y); x.stroke(); }   // (the scanlines, bowed as the glass is)
+    x.strokeStyle = 'rgba(214,255,236,0.32)'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.arc(64, 74, 66, -1.05, -0.5); x.stroke(); tex.needsUpdate = true; } };   // (a window's light on the glass, curved as it is)
+}
+// what it shows at t seconds: the block blinks twice in 2 seconds; he blinks; every 5 seconds or so, a face for 1.7
+function _plShow(S, t, plain, rest) { const n = Math.floor(t / 5), u = t - n * 5, f = _PL_FACES[(n * 5 + 3) % _PL_FACES.length]; S.draw(rest !== 'angry' && !plain && u > 2.6 && u < 4.3 ? f : rest === 'angry' ? ['slant_l', '', 'slant_r'] : u > 1.5 && u < 1.62 ? ['shut', '', 'shut'] : ['dash', '', 'dash'], t % 1 < 0.55); }
+// the glass: a sheet w by h whose middle swells out by z, its corners drawn in
+function _plCrt(w, h, z, m) { const g = new T.PlaneGeometry(w, h, 18, 16), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const u = a.getX(i) / w * 2, v = a.getY(i) / h * 2, c = 1 - 0.07 * Math.pow(u * v, 4); a.setXYZ(i, a.getX(i) * c * (1 - 0.025 * v * v), a.getY(i) * c * (1 - 0.025 * u * u), z * (1 - Math.pow(Math.abs(u), 2.4)) * (1 - Math.pow(Math.abs(v), 2.4))); } g.computeVertexNormals(); return new T.Mesh(g, m); }
+// opts.faces false: his dashes and the prompt only (the Gambler, whose sunglasses and cigar are over it). opts.wires false: none (the spider mech); opts.hang: how far they hang (0.5; first 0.8, the owner: "three wire and shorter"); opts.wireScale: their thickness (1); opts.y0: the body's underside (1.3: it floats)
 function _playerHD(angry, opts) {
-  opts = opts || {};   // opts.skipCables: the cables (0..3) that are not hung (the class gear uses them as tentacles: forms30.js); opts.hang: how far they hang (0.5); opts.cableScale: their thickness (1)
-  const g = G(), b = G(); g.add(b);
-  const W = 1.5, H = 1.22, D = 1.3, cy = 1.75, HANG = opts.hang || 0.5, CK = opts.cableScale || 1;   // it FLOATS: the cube is well off the floor and the cables hang short, never touching it
-  const eyeMat = new T.MeshBasicMaterial({ color: angry ? 0xff2222 : 0x00ff88, toneMapped: false });
-  const body = cbox(W, H, D, 0.09, _pBlack); body.position.y = cy; b.add(body);
-  // the top plate (the lighter face the 2D one shows), slightly proud, with two raised ribs
-  const top = cbox(W * 0.94, 0.04, D * 0.92, 0.015, _pPanel); top.position.y = cy + H / 2 + 0.005; b.add(top);
-  for (const x of [-1, 1]) { const rib = cbox(0.05, 0.035, D * 0.7, 0.01, _pBlack); rib.position.set(x * W * 0.22, cy + H / 2 + 0.03, -0.02); b.add(rib); }
-  // the front: a bezel, the dark screen, two dash eyes
-  const bez = cbox(W * 0.9, H * 0.82, 0.07, 0.025, _pPanel); bez.position.set(0, cy - 0.01, D / 2 + 0.02); b.add(bez);
-  const scr = cbox(W * 0.78, H * 0.68, 0.05, 0.02, new T.MeshStandardMaterial({ color: 0x010501, metalness: 0.85, roughness: 0.12 })); scr.position.set(0, cy - 0.01, D / 2 + 0.07); b.add(scr);
-  for (const s of [-1, 1]) { const e = cbox(W * 0.2, 0.1, 0.04, 0.045, eyeMat); e.position.set(s * W * 0.19 + (s > 0 ? 0.04 : -0.04), cy - 0.02 + (angry && s < 0 ? 0.05 : 0) - (angry && s > 0 ? 0.0 : 0), D / 2 + 0.11); e.rotation.z = angry ? s * -0.35 : 0; b.add(e); }
-  // bolts in the bezel corners
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const bo = cyl(0.03, 0.03, 0.04, _pPeg, 8); bo.rotation.x = PI / 2; bo.position.set(sx * W * 0.42, cy + sy * H * 0.37, D / 2 + 0.07); b.add(bo); }
-  // panel lines on both flanks and the back, and a lit seam round the lower edge
-  for (const s of [-1, 1]) {
-    const fl = cbox(0.04, H * 0.72, D * 0.74, 0.012, _pPanel); fl.position.set(s * (W / 2 + 0.005), cy, -0.04); b.add(fl);
-    for (const z of [-0.18, 0.2]) { const ln = cbox(0.012, H * 0.6, 0.02, 0.004, _pBlack); ln.position.set(s * (W / 2 + 0.03), cy, z); b.add(ln); }
-  }
-  const back = cbox(W * 0.8, H * 0.7, 0.05, 0.015, _pPanel); back.position.set(0, cy, -D / 2 - 0.005); b.add(back);
-  const seam = cbox(W * 0.96, 0.02, 0.02, 0.006, M.glow); seam.position.set(0, cy - H / 2 + 0.05, D / 2 + 0.03); b.add(seam);
-  // the vent on its right flank (+x): a grille with four slots and a short nozzle, where the smoke comes out
-  const vent = cbox(0.08, H * 0.34, D * 0.4, 0.02, _pPanel); vent.position.set(W / 2 + 0.05, cy - 0.04, D * 0.12); b.add(vent);
-  for (let i = 0; i < 4; i++) { const sl = cbox(0.03, 0.025, D * 0.32, 0.006, M.glow); sl.position.set(W / 2 + 0.1, cy - 0.17 + i * 0.1, D * 0.12); b.add(sl); }
-  const noz = cyl(0.06, 0.08, 0.1, _pPeg, 8); noz.rotation.z = PI / 2; noz.position.set(W / 2 + 0.12, cy + 0.2, D * 0.12); b.add(noz);
-  // four cables hanging from sockets under the cube, swaying
-  const cables = [];
-  for (let t = 0; t < 4; t++) {
-    const x = (t % 2 ? 1 : -1) * W * 0.22, z = (t < 2 ? -1 : 1) * D * 0.2, ring = cyl(0.075, 0.075, 0.05, _pPanel, 8); ring.position.set(x, cy - H / 2 - 0.01, z); b.add(ring);
-    if ((opts.skipCables || []).includes(t)) continue;
-    const segs = []; for (let i = 0; i < 4; i++) { const s = _limb(b, (0.055 - i * 0.004) * CK, _pPeg, 6); segs.push(s); } cables.push({ x, z, segs, t });
-  }
-  const sway = (t, walk, ph) => { for (const c of cables) { let p = V(c.x, cy - H / 2, c.z); const n = c.segs.length, step = HANG / n;
-      for (let i = 0; i < n; i++) { const k = (i + 1) / n, a = Math.sin(t * 1.6 + c.t * 1.3 + i * 0.7) * 0.09 * k + (walk ? Math.sin(ph + c.t + i * 0.5) * 0.05 * k : 0), q = V(c.x + a, p.y - step * (walk ? 0.93 : 1), c.z + (walk ? -0.16 * k + Math.sin(ph + c.t) * 0.04 * k : 0)); c.segs[i].set(p, q); p = q; } } };
-  sway(0, false, 0);
-  return { g, b, core: cy, update(t, act) { const walk = _isWalk(act), ph = _walkPh(act);
-    // a hover, not a step: it rises and sinks slowly (a little quicker when it moves) and LEANS into the move, with no bounce at the feet
+  opts = opts || {}; const { W, H, D, F, mh } = _PL, y0 = opts.y0 === undefined ? _PL.y0 : opts.y0, dy = y0 - _PL.y0, cy = _PL.cy + dy, my = _PL.my + dy, HANG = opts.hang || 0.5, CK = opts.wireScale || 1;
+  const g = G(), b = G(); g.add(b); const add = (m, x, y, z) => { m.position.set(x, y, z); b.add(m); return m; };
+  add(_plBox(W, H, D, 0.17, 0.09, _plBody), 0, cy, 0);
+  // the monitor: a frame proud of the body, the glass set in it
+  const mw = W * 0.88, gw = mw - 0.24, gh = mh - 0.24, S = _plScreen(angry), rest = angry ? 'angry' : '';
+  add(_plBox(mw, mh, 0.12, 0.1, 0.035, _plFrame), 0, my, F + 0.03); add(_plBox(gw + 0.07, gh + 0.07, 0.05, 0.08, 0.015, _plLine), 0, my, F + 0.076); add(_plBox(gw, gh, 0.07, 0.07, 0.03, _plGlass), 0, my, F + 0.085);
+  const crt = add(_plCrt(gw, gh, 0.2, new T.MeshBasicMaterial({ map: S.tex, toneMapped: false })), 0, my, F + 0.122); crt.userData.dynamic = true; _plShow(S, 0, true, rest);   // (dynamic: a picture of its own, never merged)
+  // the disk slot, right under the monitor, its right edge the frame's; the rest of the base is plain
+  const sy = my - mh / 2 - 0.135, sx = mw / 2 - 0.25; add(_plBox(0.5, 0.13, 0.06, 0.035, 0.018, _plFrame), sx, sy, F + 0.012); add(_plBox(0.37, 0.03, 0.03, 0.012, 0.005, _plLine), sx, sy, F + 0.035);
+  // the vent on its right flank: a plate, four lit slots, the nozzle its smoke comes out of
+  const vy = my - 0.02; add(_plBox(0.07, 0.62, 0.52, 0.03, 0.014, _plDark), W / 2 + 0.02, vy, 0.04); for (let i = 0; i < 4; i++) add(_plBox(0.03, 0.04, 0.4, 0.012, 0.006, M.glow), W / 2 + 0.062, vy - 0.2 + i * 0.12, 0.04);
+  add(cyl(0.06, 0.08, 0.1, _plLine, 12), W / 2 + 0.08, vy + 0.235, 0.04).rotation.z = PI / 2;
+  // the wires, one shape rewritten each frame: N rings of K points down each
+  const N = 48, K = 7, wires = opts.wires === false ? [] : _PL_WIRES; let wire = null, walk = false, ph = 0, own = false;
+  for (const w of wires) add(cyl(0.11 * CK, 0.12 * CK, 0.07, _plDark, 16), w.x, y0 - 0.015, w.z);
+  if (wires.length) { const n = wires.length * (N + 1) * K, I = [], geo = new T.BufferGeometry(); for (const a of ['position', 'normal']) geo.setAttribute(a, new T.BufferAttribute(new Float32Array(n * 3), 3));
+    for (let c = 0; c < wires.length; c++) for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const o = (c * (N + 1) + i) * K, j2 = (j + 1) % K; I.push(o + j, o + j2, o + K + j, o + j2, o + K + j2, o + K + j); }
+    geo.setIndex(I); wire = new T.Mesh(geo, _plWire); wire.frustumCulled = false; b.add(wire); }
+  const X = new Float32Array(N + 1), COS = [], SIN = []; for (let j = 0; j < K; j++) { COS.push(Math.cos(j / K * 2 * PI)); SIN.push(Math.sin(j / K * 2 * PI)); }
+  const lay = t => { if (!wire) return; const A = wire.geometry.attributes, P = A.position.array, Q = A.normal.array, step = HANG / N; let n = 0;
+    wires.forEach((w, c) => {
+      for (let i = 0; i <= N; i++) { const d = i * step; X[i] = w.x + 0.06 * CK * Math.min(1, d / 0.12) * _plSignal(w, t * w.v - d + c * 0.37) + Math.sin(t * (0.9 + c * 0.23) + c * 1.3 + i / N * 2) * 0.04 * i / N; }
+      for (let i = 0; i <= N; i++) { const k = i / N, tx = X[Math.min(N, i + 1)] - X[Math.max(0, i - 1)], L = Math.hypot(tx, 2 * step), nx = 2 * step / L, ny = tx / L, R = (0.052 - 0.012 * k) * CK * (i === N ? 0.3 : 1), z = w.z - (walk ? 0.24 * k * k + Math.sin(ph + c) * 0.03 * k : 0);
+        for (let j = 0; j < K; j++, n += 3) { Q[n] = nx * COS[j]; Q[n + 1] = ny * COS[j]; Q[n + 2] = SIN[j]; P[n] = X[i] + Q[n] * R; P[n + 1] = y0 - k * HANG + Q[n + 1] * R; P[n + 2] = z + SIN[j] * R; } } });
+    A.position.needsUpdate = A.normal.needsUpdate = true; };
+  lay(0);
+  // tick: the game's own clock (seconds), so the signals run on without a jump; until it is first given (a sheet, a picture) they run on the pose's time
+  return { g, b, core: cy, tick(t) { own = true; lay(t); _plShow(S, t, opts.faces === false || walk, rest); }, update(t, act) { walk = _isWalk(act); ph = _walkPh(act);
+    // a hover, not a step: it rises and sinks slowly and LEANS into the move
     b.position.y = bob(t, 0, 0.07) + (walk ? Math.sin(ph) * 0.015 : 0);
     const lean = walk ? 0.11 : 0.0; b.rotation.x = lean; b.position.z = -Math.sin(lean) * cy;
-    sway(t, walk, ph); } };
+    if (!own) lay(t); } };
 }
-f2(814, "THE PLAYER · high definition: the same black cube with its raked screen and green dash eyes, modelled: chamfered armour, bezel, bolts, a grille on the vent, four cables swaying to the floor.", () => _playerHD(false));
-f2(815, "THE PLAYER · high definition, angry: the same, with red eyes.", () => _playerHD(true));
+f2(814, "THE PLAYER · a tall upright dark grey body in one piece, its framed monitor with two green dash eyes on the top two thirds, a disk slot under it, a vent on its right flank, floating on three wires with a square wave of its own running down each.", () => _playerHD(false));
+f2(815, "THE PLAYER · angry: the same, with red eyes.", () => _playerHD(true));
 
 // ── THE EGG, WITH A CLEAR GLASS BODY · Nos. 821–826 ────────────────────────────────────
 // The shell egg (No. 802) liked, its body asked back as clear glass with the crystal showing inside. Same legs (three jointed pins with glowing feet), collar and lit lip; only the body changes.

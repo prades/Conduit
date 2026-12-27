@@ -203,7 +203,7 @@ The look and the species are **answered** and built. **Open:**
 3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
 4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
 
-## CORE's cards, SAVE and WARRANTY (2026-12-27, build `2026-11-17xy`; `CARD-REDESIGN.md` §6.6)
+## CORE's cards, SAVE and WARRANTY (2026-12-27, build `2026-11-17yb`; `CARD-REDESIGN.md` §6.6)
 ~~The list; SAVE 1 a round; WARRANTY on every guard card.~~ **Answered 2026-12-26: "build Core", approved as listed.** To see in play:
 - Does a guard card coming back when nobody attacked that creature feel earned, or free?
 - Is NEST EGG worth waiting for? It takes four saves to reach +100%.
@@ -1764,6 +1764,7 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - ~~**The rest of the set, before it can be built:** FINAL DRAIN's energy; TRANSPOSE's pick; WARP STEP's class; SEED MINE's class rule.~~ **Answered 2026-12-12** (`CARD-SET-3-VETTING.md` §10): FINAL DRAIN drains a robot's side's energy once the robots have their card battles (the owner's direction); TRANSPOSE dropped on one, a tap on the other; WARP STEP and SEED MINE Technicians' class cards.
 
 ## The clay style (2026-12-18; `CLAY-STYLE.md` §7)
+- **The player's faces (2026-12-27, `CLAY-STYLE.md` §10):** while he stands, one of eight DOS faces comes every 5 seconds (which, and how often, the agent's, provisional). Whether his face answers what happens (a win, a hit, a low follower) was not asked for.
 - The player's other CRT faces (happy, alert/glitch, sleep): the brief asks for four or more; only the calm two green dashes are approved.
 - Which real accessory (glass, plastic crystal, water) each follower wears: in each follower's own interview.
 - Whether and when the followers become clay in the game (the player is a design sheet only for now). **In part (2026-12-18):** the four approved followers and the cube are drawn in clay behind `?clay` ("Clay: behind a switch"; `CLAY-STYLE.md` §9). Still open: whether it becomes the game, and how they move in clay (they stand still for now: "Clay moves: still for now").
