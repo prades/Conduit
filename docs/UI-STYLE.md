@@ -666,9 +666,9 @@ Five layouts of the roster and the squad viewer were drawn on the same parts (do
 The long-press ring's INFO opens a slab panel: the **readout** of what was pressed (a follower, a clone or a creature: its live numbers), a button to read about its kind,
 and an **index** of everything in four tabs (ALLIES, ENEMIES, ELEMENTS, RULES), one entry per slab with a description and numbers read from the game's own constants.
 A page taller than the panel is split into pages (the middle button), never scrolled. Adding a thing to the game: add one `add(...)` line to `infoEntries()`.
-**Since build `2026-11-17zg`** INFO on a creature opens its glass info page instead (js/unitinfo.js, the page every card's INFO opens); this panel is the bare floor's INFO, opened on its INDEX.
+**Since build `2026-11-17zi`** INFO on a creature opens its glass info page instead (js/unitinfo.js, the page every card's INFO opens); this panel is the bare floor's INFO, opened on its INDEX.
 
-### The long-press ring (build `2026-11-17zg`)
+### The long-press ring (build `2026-11-17zi`)
 The owner, 2026-12-27: "I'm able to position my followers, but whenever they're positioned, I can't recall them. So, can you make it to where whenever a follower is positioned, you can call them back? And then also, whenever you long press on a creature, it says info. Make sure that brings up a proper info page about the creature."; "And also, I shouldn't be able to position my creatures inside of a creature battle."
 
 | What is pressed | Out of a battle | In a card battle |

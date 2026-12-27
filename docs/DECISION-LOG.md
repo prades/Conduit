@@ -17,7 +17,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Then, RE-ROLL off the ring** (the owner, the same day): "get rid of that re-roll option. The other ones are cool, I guess." It was off the roster since 2026-12-12: nothing offers it on an iPad now.
 - **Superseded by it:** a follower's ring without INFO (ROSTER CARD on the right), and INFO opening the old slab panel's readout of a creature.
 - **Kept:** in a battle a long press on your own follower still lights where it can walk (2026-12-18); its INFO is beside that.
-- **The agent's, provisional:** where each option sits on the ring, CALL BACK on the squad's tile. **Canonical:** `UI-STYLE.md`, The long-press ring; build `2026-11-17zg`.
+- **The agent's, provisional:** where each option sits on the ring, CALL BACK on the squad's tile. **Canonical:** `UI-STYLE.md`, The long-press ring; build `2026-11-17zi`.
 
 ### 2026-12-27 — METAL: the three looks, and the whole line built in the test chamber
 - **Decision** (the owner, by interview and picture rounds): DEADWEIGHT, SILVERHOOD and the ACCELERATOR BUG, their looks, attacks, abilities and Ultimates; METAL's everyday status is BLEEDING, whose time restarts when hit again; "METAL: build everything", to be asked again before anything goes live.

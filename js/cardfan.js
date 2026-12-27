@@ -427,10 +427,13 @@ function _cfBuild(html) {
     const uniOn = typeof uniformOn === "function" && uniformOn();   // (THE UNIFORM BATTLE SCREEN, a follower's portfolio, js/battleui.js: its attack cards, a MOVE card beside them and the hand's cards it can use, together; no switch)
     const own = [...C.querySelectorAll(".cb-card")].filter(s => !s.closest(".cb-enh") && !(youShown && !open && s.dataset.kind === "option") && (s.dataset.kind !== "walk" || uniOn));   // (no MOVE card: the plate is dragged to move, js/cardbattle.js cardBattleDragUnit; the owner, 2026-12-05: "Remove the card")
     const now = typeof performance !== "undefined" ? performance.now() : 0, whoKey = you ? (open ? "you-open" : "you") : who;
-    if (whoKey !== _cf.who) { _cf.who = whoKey; _cf.view = you ? (open ? "own" : "hand") : who && own.length ? "own" : "hand"; _cf.popAt = now; }   // (a follower picked: its ATTACK MOVES; YOU: your hand, or the four once its plate is tapped)
+    if (whoKey !== _cf.who) { _cf.who = whoKey; _cf.view = you ? (open ? "own" : "hand") : who && own.length ? "own" : "hand"; _cf.popAt = now; _cf.deal = false; }   // (a follower picked: its ATTACK MOVES; YOU: your hand, or the four once its plate is tapped)
     if (you) _cf.view = open ? "own" : "hand"; if (!own.length) _cf.view = "hand";
+    // A NEW ROUND'S HAND POPS IN FROM THE RIGHT (the owner, 2026-12-27, with a fresh hand every round: "let's make it to where each card pops in from the right side every round"): as each of your
+    // rounds begins, every card in sight comes in from the right, one after another (game.html cfDeal; the same pace as the rise from below, which stays for a follower's cards shown anew)
+    { const rk = typeof _cb !== "undefined" && _cb && _cb.turn && _cb.turn.who === "you" && !_cb.playing ? (_cb.fights | 0) * 1e4 + (_cb.round | 0) + 1 : 0; if (rk && rk !== _cf.dealKey) { _cf.dealKey = rk; _cf.popAt = now; _cf.deal = true; } }
     const since = now - _cf.popAt; let i = 0, n = 0;
-    const rise = d => { const left = n++ * CARD_FAN.pop + 340 - since; if (left > 0) { d.classList.add("cf-pop"); d.style.setProperty("--d", Math.round(left - 340) + "ms"); } };   // (a rebuild while they rise keeps them rising from where the time has got to)
+    const rise = d => { const left = n++ * CARD_FAN.pop + 340 - since; if (left > 0) { d.classList.add(_cf.deal ? "cf-deal" : "cf-pop"); d.style.setProperty("--d", Math.round(left - 340) + "ms"); } };   // (a rebuild while they rise keeps them rising from where the time has got to)
     const its = who && !you && typeof _cbAlive === "function" && _cbAlive(who) ? who : null, mine = its && typeof cardBattleCards === "function" ? cardBattleCards(its) : null, live = its ? (_cb.foes || []).filter(_cbFoeOk) : null;   // (a follower's TACTIC CARDS: the hand's it can play now; never an energy card, the owner: "they don't have energy cards in their hand")
     let none = false;
     const burning = typeof cardBurnPicking === "function" ? cardBurnPicking() : "";   // (FEED THE FIRE or ASH LEDGER waits: every card of the hand in sight, its chip BURN)
@@ -516,6 +519,7 @@ function cardFanHolds(ev) {
 // each card's place: fanned along the bottom, the middle one highest, each turned a little from the middle; the one touched straight, bigger and risen; down, its top in sight, while a card is dragged
 function _cfLayout() {
     const el = _cf && _cf.el; if (!el) return; const all = [...el.children].filter(c => c.classList && c.classList.contains("cf-card")), cs = all.filter(c => !c.classList.contains("cf-mt")), mt = all.filter(c => c.classList.contains("cf-mt")), n = cs.length; if (!n && !mt.length) return;
+    if (_cf.deal) { const since = (typeof performance !== "undefined" ? performance.now() : 0) - _cf.popAt; cs.forEach((c, j) => { if (!c.classList.contains("cf-deal")) return; const left = j * CARD_FAN.pop + 360 - since; if (left > 0) c.style.setProperty("--d", Math.round(left - 360) + "ms"); else c.classList.remove("cf-deal"); }); }   // (A NEW ROUND'S HAND: in from the right in the order they stand, the leftmost first, whatever order they were made in)
     const F = CARD_FAN, W = typeof innerWidth === "number" ? innerWidth : 1024, H = typeof innerHeight === "number" ? innerHeight : 768;
     const UL = typeof uniformOn === "function" && uniformOn() ? uniHandBounds() : null;   // (THE UNIFORM BATTLE SCREEN, step 6, js/battleui.js: the hand from your column to the screen's right edge, side by side while there is room and pressed together when it is long, a slight fan)
     const sc = Math.max(F.min, Math.min(F.max, H * F.scale / F.h)), cw = F.w * sc, x0 = UL ? UL.left : F.left, x1 = W - (UL ? UL.right : F.right), avail = Math.max(cw, x1 - x0);
