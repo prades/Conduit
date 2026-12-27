@@ -489,17 +489,18 @@ const SAMPLES = {
     pose: { t: 0.5, act: 0.5 }, yaw: 0.25, eyes: [[0.1, 1.36, 0.0], [0.12, 0.98, 0.2]],
     lights: { hemi: [0x9fb4d8, 0x0a0d14, 0.6], key: [0xe8f0ff, 1.0], rim: 2.0, back: 1.4, low: [0x9fc0ff, 1.4, 0.4, 1.0, 2.4] },
     cam: { pos: [1.2, 1.4, 7.6], look: [0.0, 0.16, 0], fov: 36, roll: -0.27 },
-    knives: [{ at: [0.7, 0.7, 7.0], to: [0.2, 0.5, 7.4], s: 1.7, roll: 0.3, behind: true, w: 11, trail: [[1.5, -0.35, 5.2], [1.35, 0.2, 5.8], [1.08, 0.58, 6.6]] },
-      { at: [-0.52, -0.04, 2.9], to: [-0.95, -0.3, 2.2], s: 1.6, roll: 0.35, w: 40, star: [-0.74, -0.19], trail: [[0.6, 0.56, 8.4], [0.46, 0.27, 6.6], [0.02, 0.17, 4.6]] }],
+    knives: [{ at: [0.62, 0.5, 1.7], face: 0.37, off: [-0.1, -0.26, 0], s: 0.95, w: 26, trail: [[0.12, 0.42, 8.0], [0.3, 0.62, 6.0], [0.5, 0.66, 3.4]] },   // (round 2, the owner, 2026-12-27: "his knives aren't facing the camera. They should": both points at the lens. face, off: the flat turned up a little, so the blade shows)
+      { at: [-0.54, 0.08, 1.35], face: -0.37, off: [0.1, -0.26, 0], s: 1.12, w: 44, trail: [[0.02, 0.32, 7.2], [-0.14, 0.36, 4.6], [-0.38, 0.26, 2.6]] }],
   },
-  // The ACCELERATOR BUG (No. 966) with FAST LANE: a whole ring of steel-blue crystals round it, its two prongs raised (it has no claws: P.tail, this render only), its lane lit on the floor, 2 hexes by 3.
+  // The ACCELERATOR BUG (No. 966) with FAST LANE. Round 2 (the owner, 2026-12-27: "the accelerator bug has icicles around him, and that's not metal. It doesn't need to have any rings around it, and he
+  // doesn't need to be bouncing"): no crystals, no ring, flat on the floor; its lane lit under it and ahead, 2 hexes by 3.
   acceleratorbug_fastlane: {
     style: 'tech', form: 966, color: '#6f9cf0', rim: '#cfe0ff', fx: '#7fa8ff', world: 'metal', seed: 966, whole: true,
-    pose: { t: 0.5, act: 0 }, yaw: -0.75, tail: 0.72,
-    ring: { n: 12, r: 1.95, h: [0.28, 1.2], w: 0.13, dim: [0.45, 0.25] }, lane: { at: [-0.15, 1.1], dir: -0.12, s: 0.7, a: [0.75, 1, 0.8] },
-    tone: { sky: '#080b11', hz: ['rgba(20,28,42,0)', 'rgba(48,62,88,0.8)', '#182030'], halo: 'rgba(3,5,9,1)', white: '232,242,255', ringWhite: '#dbe8ff', star: '235,244,255', vig: 'rgba(3,5,9,0.6)', foot: ['rgba(5,7,12,0)', 'rgba(5,7,12,0.65)'], worldK: 0.8, ringGlow: [0.45, 0.2] },
+    pose: { t: 0.5, act: 0 }, yaw: -0.62,
+    ring: { n: 0, r: 1.95, h: [0.28, 1.2], w: 0.13, dim: [0.45, 0.25] }, lane: { at: [0.3, 0.25], dir: -0.45, s: 0.86, a: [0.8, 1, 0.8] },
+    tone: { sky: '#080b11', hz: ['rgba(20,28,42,0)', 'rgba(48,62,88,0.8)', '#182030'], halo: 'rgba(3,5,9,1)', white: '232,242,255', ringWhite: '#dbe8ff', star: '235,244,255', vig: 'rgba(3,5,9,0.6)', foot: ['rgba(5,7,12,0)', 'rgba(5,7,12,0.65)'], worldK: 0.8, edge: [2, 0.8, '#dbe8ff'], ringGlow: [0.45, 0.2] },
     lights: { hemi: [0x9fb4d8, 0x0a0d14, 0.5], key: [0xe8f0ff, 0.9], rim: 1.3, back: 1.0, low: [0x6f9cff, 0.9, 0.9, 0.9, 2.2] },
-    cam: { pos: [0.8, 2.4, 8.6], look: [0.0, 0.2, 0], fov: 38, roll: -0.18 },
+    cam: { pos: [0.9, 3.0, 6.6], look: [-0.15, -0.1, 0.35], fov: 40, roll: -0.18 },
   },
   // ---------- FOLLOWERS, ROUND 12: THE GROUND LINE (Nos. 952 to 954: forms44.js; docs/GROUND-LINE.md §5.4 to §5.6), each in its role's approved style, its world the dry cracked plain (the drawing: fx_ground.js) ----------
   // DUSTJAW (No. 952) with FROM UNDER: it comes up out of the floor under its enemies: the card's viewer is the enemy, its mouth coming up at the lens and through the glass, the floor thrown open round it.
@@ -974,7 +975,7 @@ function TECH(o) {
   g.restore();
   const circ = (r, y) => { const pts = []; for (let i = 0; i <= 96; i++) { const a = i / 96 * TAU; pts.push(pr([Math.sin(a) * r, y || 0.01, Math.cos(a) * r])); } return pts; };
   const line = (pts, w, col, blur) => { g.save(); g.globalCompositeOperation = 'lighter'; if (blur) g.filter = 'blur(' + blur + 'px)'; g.strokeStyle = col; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.restore(); };
-  { const pool = circ(P.ring.r); g.save(); g.globalCompositeOperation = 'lighter'; g.filter = 'blur(14px)'; g.fillStyle = fxa(0.16); g.beginPath(); pool.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); g.restore();
+  if (P.ring.n) { const pool = circ(P.ring.r); g.save(); g.globalCompositeOperation = 'lighter'; g.filter = 'blur(14px)'; g.fillStyle = fxa(0.16); g.beginPath(); pool.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); g.restore();
     line(pool, 14, fxa(0.25), 8); line(pool, 3, fxa(0.7), 1); line(pool, 1, 'rgba(' + TN.white + ',0.8)');
     const inner = circ(P.ring.r * 0.72); g.save(); g.setLineDash([10, 9]); line(inner, 1.5, fxa(0.45)); g.restore(); }   // (an inner dashed ring, as the reactor's own)
   if (P.lane) LANE_FX(o, g);   // (followers round 13, FAST LANE: its six hexes, under him)
