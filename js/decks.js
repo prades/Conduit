@@ -161,6 +161,7 @@ const TACTIC_STACKERS = {
     bulk_buy: { by: "bulk", most: "bulkMax", each: "DOUBLE EIGHT card you play this battle, this one too,", unit: "cards" },
     nest_egg: { by: "egg", most: "eggMax", each: "energy you have saved this battle", unit: "saved" },   // (2026-12-27: its bonus is so much for each energy SAVED, so a STACKER by the owner's word for them)
     perennial: { by: "spring", most: "springMax", each: "card that has gone back into your deck this battle", unit: "cards", heal: true },   // (2026-12-27: the first that heals: `heal`, its steps are health, not damage)
+    gold_rush: { by: "gold", most: "goldMax", each: "energy you have dug this battle", unit: "dug" },   // (2026-12-27, GROUND's)
     for_the_fallen: { by: "teamFallen", each: "follower you have lost", unit: "lost", steps: 2 },
     on_a_roll: { by: "roll", each: "enemy it knocks out", unit: "knockouts", steps: 4 },
 };

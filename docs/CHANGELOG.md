@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17zg` · branch `claude/friendly-thompson-w581x0` (over main's `ze`), not on main · CALL BACK; A LONG PRESS OPENS THE CREATURE'S INFO PAGE; NO POSITIONING IN A BATTLE
+### Build `2026-11-17zg` · branch `claude/friendly-thompson-w581x0` (first over main's `ze`, then merged with main's `zf`), not on main · CALL BACK; A LONG PRESS OPENS THE CREATURE'S INFO PAGE; NO POSITIONING IN A BATTLE
 - **The owner:** "I'm able to position my followers, but whenever they're positioned, I can't recall them. So, can you make it to where whenever a follower is positioned, you can call them back? And then also, whenever you long press on a creature, it says info. Make sure that brings up a proper info page about the creature."; "And also, I shouldn't be able to position my creatures inside of a creature battle."
 - **CALL BACK**, while a follower holds the place it was sent to: a button on its squad tile, on its long-press ring, and on the floor's ring for all of them at once. It follows you again, however far off.
 - **INFO on a long press** opens the glass info page of the creature pressed, your follower or a robot's, out of a battle and in one. Your follower's ring has INFO now (ROSTER CARD moved to the top). An enemy's page says ENEMY and leaves out what is only yours. The bare floor's INFO is the index.
@@ -13,6 +13,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **On the squad's tiles:** a map utility's chip is whole again (its corners were cut by the older look's shape).
 - `js/draw.js` (`ringOptions`), `js/input.js` (`unitBodyDistance`, `unitUnderFinger`), `js/commands.js` (`followersCallBack`), `js/cardbattle.js`, `js/party.js`, `js/squadfly.js`, `js/unitinfo.js`, `js/game.js`, `js/infodex.js`, `game.html`; `UI-STYLE.md`, The long-press ring.
 - **Verified:** the new suite `ring` (the players' game in a real browser with real pointer events: the three CALL BACKs, INFO's page for yours and a robot's, a battle's floor offering nothing, an enemy found under the battle's camera) and 20 suites it touches, all passing; followers called back from 16 tiles away; seen at 1180 by 820, 1366 by 1024 and 1024 by 768. The full run follows. Not tried on an iPad.
+
+### Build `2026-11-17zf` · branch `claude/zen-cerf-3m8mq5` (first stamped `2026-11-17za` over main's `yy`, then `2026-11-17zf` over main's `ze`; on main on the owner's "Push", 2026-12-27) · GROUND'S CARDS: DIG
+- **The owner:** "build Ground", of the agent's draft as listed, Brak's deck included (`CARD-REDESIGN.md` §6.9).
+- **DIG**, a new word: the last energy cards you spent before this round come back from your discard pile to your hand. Nothing to pick. A card that digs is BURNED once used.
+- **New:** PAY DIRT (1: DIG 3, BURNED), DIRTY WORK (1: on a SLOWED enemy, DIG 2, in your next hand, BURNED), GOLD RUSH (2, a STACKER: +15% damage for each energy DUG this battle, up to +90%), CAVE-IN (3: every SLOWED enemy within 3 hexes takes its basic hit as Earthquake damage, and a card of their deck is BURNED for each), LOOSE EARTH (2, RESONANCE: every MOVE 1 hex less, both sides, but a GROUND follower's), UPHEAVAL (2: all ground damage, POISONED 2 turns), TREMOR STEP (1: an enemy within 2 hexes SLOWED 2 turns, its own next MOVE 1 hex farther).
+- **OVERLOAD** on PLANTED FEET, UPHEAVAL and CAVE-IN.
+- **Brak** digs too: TREMOR STEP and PAY DIRT in his deck from his second stage, CAVE-IN at his last two.
+- **Mended:** INFERNO LASH on a follower that is not fire did that follower's own element's damage, not fire.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/damage.js`, `js/cardinfo.js`, `js/cardmakers.js`, `js/decks.js`, `js/effectmarks.js`; seven pictures in `img/goods/`; `tests/dig.js` (new).
+- **Verified:** the full run on this build as merged (commit `323523fe`): 165 suites, all passing. The cards and PAY DIRT looked at in a real browser at iPad size. Not verified: a real iPad, a person's play.
 
 ### Build `2026-11-17ze` · branch `claude/element-chart` (over main's `zd`) · METAL'S THREE ATTACK CARD PICTURES
 - **The owner:** "Yes" to drawing them; of the first drafts, "the mage, his knives aren't facing the camera. They should. And the accelerator bug has icicles around him, and that's not metal. It doesn't need to have any rings around it, and he doesn't need to be bouncing."; of the second, "Sure".

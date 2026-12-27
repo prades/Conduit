@@ -42,12 +42,13 @@ const CIRCUIT_DECKS = {
         { energy: { ice: 8, none: 3 }, tactics: { mark: 2, pierce: 3, finish: 1, shatter_tc: 2, cold_case: 1, deep_freeze: 1, backlash: 1, hold_the_line: 1 } },
         { energy: { ice: 9, none: 3 }, tactics: { mark: 2, pierce: 3, finish: 2, shatter_tc: 2, cold_case: 1, deep_freeze: 1, backlash: 1, hold_the_line: 1 } } ] },
     // Brak (QUAKE; DUSTJAW a Brawler, ADOBE a Mage, DUST FEELER a Technician; GROUND's stage 5): PIERCE to slow (first on one not slowed), a few hits, ELEMENTAL SURGE free on ADOBE, HOLD THE LINE its
-    // TEAM card; its GROUND energy saved up on DUSTJAW for its SINKHOLE, so no NEUTRAL card (no GROUND tactic card exists yet)
+    // TEAM card; its GROUND energy saved up on DUSTJAW for its SINKHOLE, so no NEUTRAL card. Since 2026-12-27 ("build Ground", docs/CARD-REDESIGN.md §6.9; the owner's "keep the deck" of 2026-12-13 changed with
+    // it) GROUND's own cards from his second stage: TREMOR STEP in one PIERCE's place, PAY DIRT in ELEMENTAL SURGE's; at his last two CAVE-IN in one FINISH's: each stage's deck the size it was
     brak: { stages: [
         { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 1, finish: 1, elem_surge: 1, hold_the_line: 1 } },
-        { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 1, elem_surge: 1, hold_the_line: 1 } },
-        { energy: { ground: 11 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 2, elem_surge: 1, hold_the_line: 1 } },
-        { energy: { ground: 12 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 2, backlash: 2, finish: 2, elem_surge: 1, hold_the_line: 1 } } ] },
+        { energy: { ground: 10 }, tactics: { pierce: 2, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 1, tremor_step: 1, pay_dirt: 1, hold_the_line: 1 } },
+        { energy: { ground: 11 }, tactics: { pierce: 2, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 1, tremor_step: 1, pay_dirt: 1, cave_in: 1, hold_the_line: 1 } },
+        { energy: { ground: 12 }, tactics: { pierce: 2, heavy_blow: 2, guard_break: 2, backlash: 2, finish: 1, tremor_step: 1, pay_dirt: 1, cave_in: 1, hold_the_line: 1 } } ] },
     // SUDS (TIDE; HYDRA STONE a Brawler, TIDESTRIDER a Mage, DIVEPOD a Technician; the owner, 2026-12-23): SPLASH to soak the ones beside his target, UNDERTOW to pull one of
     // yours into the current, RIPTIDE on his Brawler to push and soak, ELEMENTAL SURGE free on his Mage so its soak lands for sure, HOLD THE LINE late. Since 2026-12-26 ("Build water.",
     // docs/CARD-REDESIGN.md §6.3) WATER's deck cards: HIGH WATER while his deck is full, SPRING TIDE as it runs low, WASH AWAY off his own, CRUSHING TIDE over your SOAKED ones in his last two stages; two
@@ -373,7 +374,7 @@ function _ccFeedPick(R, id, n, keep, forms) {   // the card FEED THE FIRE burns:
     if (f) return { kind: "chance", id: f, fire: true }; if (R.en.hand.filter(el => el === "fire").length >= n + keep + 1) return { kind: "energy", id: "fire", fire: true };
     return dead.length ? { kind: "chance", id: dead[0], fire: false } : null;
 }
-function _ccMult(R, C) { return C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.expire ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(_cb)) : C.full ? 1 + Math.min(C.fullMax, C.full * cardFullN(R)) : C.chain ? 1 + Math.min(C.chainMax, C.chain * cardRound(R).length) : C.iced ? 1 + Math.min(C.icedMax, C.iced * cardIceWaited(R)) : C.snow ? 1 + Math.min(C.snowMax, C.snow * (R.tc.iced | 0)) : C.egg ? 1 + Math.min(C.eggMax, C.egg * _ccEggN(R)) : C.bulk ? 1 + Math.min(C.bulkMax, C.bulk * (cardD8N(R) + 1)) : C.luck ? (C.luck[0] + C.luck[1]) / 2 : C.here && R.tc.here && R.tc.here.some(id => CARD_CHANCE[id] === C) ? C.here.mult : C.mult || 1; }   // (what a MODIFY card's hit is worth, to put the best first)
+function _ccMult(R, C) { return C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.expire ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(_cb)) : C.full ? 1 + Math.min(C.fullMax, C.full * cardFullN(R)) : C.chain ? 1 + Math.min(C.chainMax, C.chain * cardRound(R).length) : C.iced ? 1 + Math.min(C.icedMax, C.iced * cardIceWaited(R)) : C.snow ? 1 + Math.min(C.snowMax, C.snow * (R.tc.iced | 0)) : C.egg ? 1 + Math.min(C.eggMax, C.egg * _ccEggN(R)) : C.gold ? 1 + Math.min(C.goldMax, C.gold * cardDugN(R)) : C.bulk ? 1 + Math.min(C.bulkMax, C.bulk * (cardD8N(R) + 1)) : C.luck ? (C.luck[0] + C.luck[1]) / 2 : C.here && R.tc.here && R.tc.here.some(id => CARD_CHANCE[id] === C) ? C.here.mult : C.mult || 1; }   // (what a MODIFY card's hit is worth, to put the best first)
 function _ccEggN(R) { return (R.tc.saved | 0) + (R.tc.saveAt === _cwRoundKey() ? 0 : 1); }   // (NEST EGG: what it will have saved as it lands: the egg itself is paid for, so this round saves one)
 function _ccUse(id, way, a, paid) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0) return false; if (way !== "here" && cardHereOnly(R, id)) way = "here"; R.tc.hand.splice(i, 1); if (way === "here") cardHereSpent(R, id); cardRoundPlayed(R, cardRoundAdd(R, id, 0), a || null, CARD_CHANCE[id], paid);   /* (SAVE, WARRANTY: who played it and what it cost) */ if (cardPlayBurns(id, way)) cardBurnAdd(R, id); else if (way === "refill") cardRefillIn(R, id); else R.tc.used.push(id); if (typeof _cbMarketUse === "function" && typeof marketTacticKey === "function") { try { _cbMarketUse(marketTacticKey(id), 1); } catch (e) {} } return true; }
 function _ccTell(a, id, what) { const R = _ccRob(), C = CARD_CHANCE[id]; R.played.push({ round: _cb.round, id, form: a ? _cbLogName(a) : null }); _cbLogAdd(R.name + " · " + C.name + (a ? " · " + _cbLogName(a) : "") + (what ? " · " + what : ""), "foe"); if (typeof cardBattleTacticPop === "function" && a) cardBattleTacticPop(a, id, true); }
@@ -421,7 +422,7 @@ function _ccDull() {   // its plan made: at most one tactic card dulled to go at
     { const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null; if (S && S.calm) return 0; }   // (battle 1's Carrier, calm while the Crystal teaches: it touches no card)
     const forms = _ccForms(); if (!forms.length) return 0; let pick = null, best = -1;
     { const d = R.tc.hand.find(id => CARD_CHANCE[id].here && cardIsHere(id)); if (d && !cardHereList(R).some(id => CARD_CHANCE[id].here)) { R.tc.hand.splice(R.tc.hand.indexOf(d), 1); R.tc.dull.push(d); _cbLogAdd(R.name + " \u00b7 DISCARDS " + CARD_CHANCE[d].name + " \u00b7 IT WILL BE BACK", "foe"); R.dullAt = { at: _cbF(), name: CARD_CHANCE[d].name }; return 1; } }   // (DEJA VU, on purpose: _ccHereUp)
-    const room = (cardBattleOneHand() ? _cbPileHandN(R) : R.tc.hand.length) < _cbHandMax(R), waits = id => room && CARD_CHANCE[id].recycle > 0 && !!CARD_CHANCE[id].now;   // (SPRING TIDE waits for its energy and its time, while the hand has room for the next draw)
+    const room = (cardBattleOneHand() ? _cbPileHandN(R) : R.tc.hand.length) < _cbHandMax(R), waits = id => (room && CARD_CHANCE[id].recycle > 0 && !!CARD_CHANCE[id].now) || CARD_CHANCE[id].cave > 0;   // (CAVE-IN is never dulled: back into its deck for a round with more energy. SPRING TIDE waits for its energy and its time, while the hand has room for the next draw)
     for (const id of R.tc.hand) if (!waits(id) && !_ccPayable(id, forms)) { const n = _ccPrice(id, forms); if (n > best) { best = n; pick = id; } }
     const stuck = pick === null; if (stuck) pick = _ccStuck(R); if (pick === null) return 0;
     /* (THE DECK HELPER's REFRESH HAND, its, when two or more cards were too dear, REMOVED 2026-12-20 with yours: the one too-dear card dulled, as before it) */
@@ -586,7 +587,7 @@ function _ccPlan() {
         if (N.retreat.has(a)) { if (!_ccSwapOut(R, a, play, forms)) play.retreat = true; continue; }   // (TRICKSTER: its walk away is made at its slot, from where everyone then stands)
         if (N.hold.has(a)) { if (!_ccGather(R, a, play)) play.hold = play.why; continue; }   // (CHANNELER: its saved energy kept)
         const reach = typeof _cbCanHit === "function" && _cbCanHit(a, prey, "basic"), keep = a.role === "sniper" ? (typeof MAGE_BASIC_COST !== "undefined" ? MAGE_BASIC_COST : 1) : 0;
-        const afford = (id, way) => { const n = cardWayCost(way, _ccCost(a, id)), el = _ccOwn(id); return _ccCan(a, n + (reach && !play.cast ? keep : 0), el) ? n : -1; };   // (a cast is its turn: no basic hit's energy kept for it)
+        const afford = (id, way) => { const n = cardWayCost(way, _ccCost(a, id)), el = _ccOwn(id); return _ccCan(a, n + (reach && !play.cast ? keep : 0) + (id !== "pay_dirt" && _ccDirtDue(R, a, forms) ? 1 : 0), el) ? n : -1; };   // (a cast is its turn: no basic hit's energy kept for it)
         const noCast = N.noCast.has(a);
         if (N.herd && N.herd.by === a && _ccCastAt(R, a, play, "move", "boulder", N.herd.aim)) continue;   // (QUAKE's HERDING: its ADOBE's BOULDER on the one of yours farthest out; no card on it)
         const must = N.setter && N.setter !== a && N.before(N.setter, a) ? (N.slowOn || N.pulled) : null;   // (a striker after its setter: at the one set up)
@@ -598,6 +599,7 @@ function _ccPlan() {
         if (!reach && _ccGather(R, a, play)) continue;
         // THE ARENA'S STYLES' ACTION CARDS (2026-12-18), each its form's turn as MARK is: CONTAGION on a poisoned one of yours with another, not poisoned, beside it; NOXIOUS CLOUD (or any card of its shape) with two
         // of yours in its hexes (one, when one is all you have standing) and one of them without its status; VOID PULL by its plan's puller on the straggler out of its reach, within the card's range
+        if (_ccGround(R, N, a, play, reach, keep, forms, yours, afford)) continue;   // (GROUND's CAVE-IN, TREMOR STEP and PAY DIRT)
         if (R.P.stand && _ccStand(R, N, a, play, reach, forms, yours, afford)) continue;   // (BULWARK's QUAKE, SHIELD WALL and INTERCEPT)
         if (R.P.area || R.P.pull || R.P.tidePull) { let done = false;
             for (const id of R.tc.hand.slice()) { const C = CARD_CHANCE[id]; if (!C || C.attack || C.team || (C.elOnly && C.elOnly !== a.element) || afford(id) < 0) continue; let tgt = null;
@@ -644,6 +646,20 @@ function _ccStand(R, N, a, play, reach, forms, yours, afford) {
         const way = C.quake ? _ccWay(id, 1, afford) : "", paid = way === null ? null : _ccWayPay(a, id, way); if (!paid) continue; _ccUse(id, way, a, paid); play.act = id; play.way = way; play.paid = paid; play.why = null; if (!C.quake) play.now = id; return true; }
     return false;
 }
+// GROUND'S THREE THAT ARE A TURN, ITS AS YOURS (2026-12-27, "build Ground"; docs/CARD-REDESIGN.md §6.9; WHICH AND WHEN THE AGENT'S, PROVISIONAL), never by a form saving its energy for SINKHOLE: CAVE-IN with two
+// of yours SLOWED within its hexes, or one for a form that cannot strike; by a form that cannot strike, or a Mage with no energy for its basic hit: TREMOR STEP on one of yours not SLOWED, the nearest; PAY DIRT
+// with two old energy cards or more in its discard pile (what it digs is in its next hand). By its Technician that could strike too: TREMOR STEP while none of yours is SLOWED, PAY DIRT for a whole three
+function _ccDirtDue(R, a, forms) { return R.tc.hand.indexOf("pay_dirt") >= 0 && cardDigList(R, CARD_CHANCE.pay_dirt.dig).length >= CARD_CHANCE.pay_dirt.dig && forms.some(b => b !== a && b.role === "camper" && !R.plays.has(b)); }   // (one energy kept for its Technician's PAY DIRT, still to plan)
+function _ccGround(R, N, a, play, reach, keep, forms, yours, afford) {
+    if (N.freeOnly.has(a)) return false; const idle = !reach || (keep > 0 && !_ccCan(a, keep, null)), tech = a.role === "camper";
+    for (const id of ["cave_in", "tremor_step", "pay_dirt"]) { if (R.tc.hand.indexOf(id) < 0) continue; const C = CARD_CHANCE[id], way = _ccWay(id, 1, afford); if (way === null) continue; let tgt = null;
+        if (C.cave) { if (yours.filter(t => _cbCaved(a, t, C)).length < (reach ? 2 : 1)) continue; }
+        else if (!idle && !(tech && (C.stride ? !yours.some(_ccSlow) : cardDigList(R, C.dig).length >= C.dig))) continue;
+        else if (C.stride) { tgt = yours.filter(t => !_ccSlow(t) && _cbHexDist(a, t) <= C.range).sort((p, q) => _cbHexDist(a, p) - _cbHexDist(a, q))[0] || null; if (!tgt) continue; }
+        else if (cardDigList(R, C.dig).length < 2) continue;
+        const paid = _ccWayPay(a, id, way); if (!paid) continue; _ccUse(id, way, a, paid); play.act = id; play.way = way; play.tgt = tgt; play.paid = paid; play.why = null; return true; }
+    return false;
+}
 // CHANNELER's GATHERING (2026-12-26, "build Electric"; the agent's, PROVISIONAL): CAPACITOR, then KINDLE, as the turn of a form that only holds or could only walk: while its hand has room for two cards or more
 // (one, KINDLE) and its deck has one. It draws as its slot comes, for the next round
 // DOUBLE EIGHT'S THREE, ITS AS YOURS (2026-12-26): HUNKER on a form's block (_ccPlan, circuitCardsBlock); STEADY as the turn of a form in reach that would likely miss (under CIRCUIT_PLAN.modP) or, a Mage,
@@ -687,6 +703,8 @@ function _ccMods(R, N, a, mt, play, afford, forms) {
         if (_ccCost(a, id) >= 2 && hp < CIRCUIT_PLAN.modP) return false;   // (a dear card on a likely miss)
         if (C.expire && _ccMult(R, C) < 1.2) return false;   // (EXPIRATION DATE: with little in your discard pile it is not worth its energy)
         if (C.feedDraw && (_ccHits(a, mt, play, _ccYours()) < 2 || _cbPileLeft(R) < 2)) return false;   // (LIVE FEED: on an attack that takes in two of yours, while its deck has cards)
+        if (C.gold && _ccMult(R, C) < 1.3) return false;   // (GOLD RUSH: once it has dug two)
+        if (C.digHit && !cardDigList(R, 1).length) return false;   // (DIRTY WORK: with energy to dig)
         if (C.egg && _ccMult(R, C) < CIRCUIT_PLAN.eggAt) return false;   // (NEST EGG: once it has saved enough to be worth its energy)
         if (C.push && C.mult < 1 && !_ccShoveTime(mt, forms)) return false;   // (SHOVE)
         if (C.here && !cardHereOut(R, id)) return false;   // (DEJA VU: only out of its discard pile)
@@ -784,6 +802,9 @@ function circuitCardsSlot(a, prey, glitch) {
         else if (C.kindle) { circuitEnergyGive(a, a.element, 1); const k = cardDraw(a, C.cards, C.name); what = "+1 ENERGY" + (k ? " · DRAWS " + k : ""); }   // (KINDLE, as yours)
         else if (C.cap) { const k = cardDraw(a, C.cards, C.name); a._cbCap = (a._cbCap || 0) + C.cap; what = "DRAWS " + k + " · ITS NEXT SECONDARY 1 LESS"; }   // (CAPACITOR, as yours)
         else if (C.quake) { let n = 0; for (const u of _ccWithin(a, C.quake)) { n++; applyDamage(u, Math.max(1, (a.power || 1) * C.tide), a, null, false, false, typeof DMG_HIT_SMASH !== "undefined" ? DMG_HIT_SMASH : null); if (!u.dead && u.health > 0) cardBattlePush(u, u.x - a.x, u.y - a.y, 1); } what = n + " OF YOURS HIT AND PUSHED"; }   // (QUAKE, as yours)
+        else if (C.cave) { const L = _ccYours().filter(u => _cbCaved(a, u, C)); for (const u of L) applyDamage(u, Math.max(1, (a.power || 1) * C.tide), a, null, false, false, CARD_HIT_CAVE); const k = cardFoeBurn(a, C.caveBurn * L.length, C.name); what = L.length + " OF YOURS HIT" + (k ? " · " + k + (k === 1 ? " CARD" : " CARDS") + " OF YOUR DECK BURNED" : ""); }   // (CAVE-IN, as yours: those SLOWED and near it now)
+        else if (C.dig) { const k = cardDig(a, C.dig, C.name); what = k + " ENERGY DUG"; }   // (PAY DIRT, as yours; in its next hand)
+        else if (C.stride) { const t = play.tgt; a._cbStride = (a._cbStride || 0) + C.stride; if (t && !t.dead && t.health > 0 && _cbHexDist(a, t) <= C.range) { _cbTcStatus(t, C.status, C.turns, a); what = _cbLogName(t) + " SLOWED · "; } what += "ITS NEXT MOVE +" + C.stride + " HEX"; }   // (TREMOR STEP, as yours)
         else if (C.phase) { const t = play.tgt, L = _ccYours(), b = t && !t.dead && t.health > 0 && _cbHexDist(a, t) <= C.range ? _cbPhaseMate(a, t, L) : null, p = b && _cb.slots.get(t), q = b && _cb.slots.get(b);   // (PHASE SWAP, as yours)
             if (p && q) { _cb.slots.set(t, { x: q.x, y: q.y }); _cb.slots.set(b, { x: p.x, y: p.y }); _cbTcStatus(t, C.status, C.turns, a); _cbTcStatus(b, C.status, C.turns, a); const k = cardFoeBurn(a, C.deckBurn, C.name); what = _cbLogName(t) + " AND " + _cbLogName(b) + " TRADE PLACES" + (k ? " · " + k + (k === 1 ? " CARD" : " CARDS") + " OF YOUR DECK BURNED" : ""); } else what = "NOBODY TO SWAP"; }
         else if (C.swap) { const b = _ccSwapWith(a, _ccForms(), C.swap), p = b && _cb.slots.get(a), q = b && _cb.slots.get(b); if (p && q) { _cb.slots.set(a, { x: q.x, y: q.y }); _cb.slots.set(b, { x: p.x, y: p.y }); what = "TRADES PLACES WITH " + _cbLogName(b); } else what = "NOBODY TO TRADE WITH"; }   // (SWAP, as yours)
