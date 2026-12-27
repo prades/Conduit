@@ -204,6 +204,10 @@ const ON = realPage('dev&engine=3d&oldsewers', RUN(SETUP + `var V = VIEW3D.view,
   var seen2 = []; var keepDraw = drawNPC; drawNPC = function (a, px, py) { if (a === ant || a === followers[0]) seen2.push([a === ant ? 'ant' : 'egg', Math.round(py - ((a.x - player.visualX + (a.y - player.visualY)) * TILE_H + canvas.height / 2))]); return keepDraw.apply(this, arguments); };
   step(2); drawNPC = keepDraw;
 actors = actors.filter(function (a) { return a !== foeS; });
+  // the player's own body (docs/CLAY-STYLE.md §10): taller than wide, floating, its wires' waves moving and its screen redrawn as the seconds pass
+  { var yb = V.bodyOf(player), ybx = new THREE.Box3().setFromObject(yb), ys = ybx.getSize(new THREE.Vector3()), yB = yb.userData.form.B, wire = null, crt = null; yb.traverse(function (o) { if (!o.isMesh || !o.visible) return; if (o.material.map) crt = o; else if (o.geometry.index && o.geometry.attributes.position.count === 3 * 49 * 7) wire = o; });
+    var sum = function () { var a = wire.geometry.attributes.position.array, q = 0; for (var i = 0; i < a.length; i += 3) q += a[i] * (1 + i % 11); return q; }, tv = function (t) { yB.tick(t); return crt.material.map.version; };
+    out.you = { wide: Math.min(ys.x, ys.z), h: ys.y, wire: !!wire, crt: !!crt, tick: typeof yB.tick }; if (wire && crt) { yB.tick(1.1); var w0 = sum(), v0 = crt.material.map.version; yB.tick(1.3); out.you.waves = Math.abs(sum() - w0) > 1e-3; out.you.same = crt.material.map.version === v0; tv(1.7); out.you.cursor = crt.material.map.version > v0; var v1 = crt.material.map.version; tv(3); out.you.face = crt.material.map.version > v1; } }
   out.has = { cube: V.has(player), egg: V.has(followers[0]), evolved: evo ? V.has(evo) : null, ant: V.has(ant), beetle: V.has(bee) }; out.antTop = V.top(ant); out.drawnAt = seen2.slice(0, 2); out.feet = view3dFeet(); out.bodies = V.stats.bodies;
   // the doors, the light, the floor's marks, the items kept
   var door = V.world.doors.filter(function (q) { return q.id === 'door_crystal_hallway'; })[0], st = _fp.items.filter(function (i) { return i.fp === 'door' && i.id === 'door_crystal_hallway'; })[0].st;
@@ -254,6 +258,10 @@ else {
     });
     check('it is made behind the start screen with no error: three.js r128, the view ready, the game started', () => {
         ok(!ON.none, 'the page left no result'); same(ON.start, 'done', 'the start'); same(ON.on, true, 'the switch'); same(ON.state, 'ready', 'the view (' + ON.error + ')'); same(ON.errs.join(' | '), '', 'errors'); ok(!ON.threw, ON.threw); same(ON.three, '128', 'three.js');
+    });
+    check('THE PLAYER (the owner, 2026-12-26 and 27; docs/CLAY-STYLE.md §10): taller than wide, three wires whose waves run on, the prompt\'s cursor blinking and a face now and then on a screen redrawn only when it changes', () => {
+        const Y = ON.you; ok(Y, 'no player'); same([Y.wire, Y.crt, Y.tick].join(), 'true,true,function', 'its three wires, its screen, its clock'); ok(Y.h > Y.wide * 1.1, 'no taller than wide: ' + Y.h + ' by ' + Y.wide);
+        same([Y.waves, Y.same, Y.cursor, Y.face].join(), 'true,true,true,true', 'the waves run, the screen kept while nothing changes, the cursor blinks, a face comes');
     });
     check('in the Crystal Chamber it shows: its canvas under the game\'s, the game\'s clear where the world is, the picture not blank, cheap to draw', () => {
         same(ON.showing, true, 'showing'); ok(ON.shown >= 3, 'frames drawn: ' + ON.shown); same(ON.display, 'block', 'its canvas'); same(ON.alpha, true, 'the game\'s canvas see-through'); same(ON.clear, 0, 'the game\'s canvas where the world is');

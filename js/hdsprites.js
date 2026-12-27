@@ -3,17 +3,17 @@
 // ─────────────────────────────────────────────────────────
 // The player (the black cube with the green visor) and the follower egg (before it evolves) were drawn flat, with canvas paths, while the evolved crew are baked 3D
 // sprites. These two now are too: the same sheets (8 facings x 16 frames: 8 idle, 8 walk, 144 px cells, seen from the game's iso angle, drawn by js/evolution.js's rules).
-//   THE PLAYER   the same cube, modelled (img/hd/player.png, and player_angry.png with red eyes). It turns to the way it moves, walks while it moves, and the smoke still
+//   THE PLAYER   its body, modelled (img/hd/player.png, and player_angry.png with red eyes; since 2026-12-27 the tall one with the old monitor, baked in 212 px cells over 5.015 units: the same pixels per unit). It turns to the way it moves, walks while it moves, and the smoke still
 //                comes out of its vent.
 //   THE EGG      a clear glass egg with the element crystal turning inside it, on three dark metal scythe legs, one sheet per element (img/hd/egg_<element>.png; design/evolutions/forms29.js Nos. 821 and 835).
 // Until a sheet has arrived (or if it never does) the old flat drawing is used, so nothing is ever missing.
 // The sheets are CROPPED to the part of a cell the figure ever covers (img/hd: tools in design/evolutions/bake.js baked 144 px cells, mostly empty): a cell is HD_BOX[family].cw x .ch, cut from
 // the original cell at (ox, oy). Decoded they were ten times the memory; this is a fifth to a quarter of it.
 const HD_CELL = 144, HD_ANCHOR = [72, 114.18], HD_PX_PER_UNIT = 144 / 3.4;
-const HD_BOX = { player: { ox: 26, oy: 1, cw: 92, ch: 105 }, egg: { ox: 41, oy: 43, cw: 62, ch: 85 },
-    // the player with its class gear (design/evolutions/forms30.js): baked in 186 px cells over 4.4 units (the same pixels per unit), so each has its own anchor (ax, ay) in the original cell
-    player_gun: { ox: 20, oy: 16, cw: 146, ch: 110, ax: 93, ay: 135.1 }, player_gun_aim: { ox: 20, oy: 16, cw: 146, ch: 110, ax: 93, ay: 135.1 },   // (THE GAMBLER since build 2026-11-17ia: forms30.js No. 840, no gun)
-    player_mech: { ox: 16, oy: 27, cw: 154, ch: 139, ax: 93, ay: 135.1 }, player_coat: { ox: 36, oy: 20, cw: 114, ch: 129, ax: 93, ay: 135.1 } };
+const HD_BOX = { player: { ox: 62, oy: 9, cw: 88, ch: 125, ax: 106, ay: 148.1 }, egg: { ox: 41, oy: 43, cw: 62, ch: 85 },
+    // the player with its class gear (design/evolutions/forms30.js): baked in 212 px cells over 5.015 units (the same pixels per unit), so each has its own anchor (ax, ay) in the original cell
+    player_gun: { ox: 29, oy: 1, cw: 154, ch: 133, ax: 106, ay: 148.1 }, player_gun_aim: { ox: 29, oy: 1, cw: 154, ch: 133, ax: 106, ay: 148.1 },   // (THE GAMBLER since build 2026-11-17ia: forms30.js No. 840, no gun)
+    player_mech: { ox: 29, oy: 18, cw: 154, ch: 161, ax: 106, ay: 148.1 }, player_coat: { ox: 49, oy: 3, cw: 114, ch: 139, ax: 106, ay: 148.1 } };
 // Draw one frame (col, row) of a sheet with the figure's anchor at (ax, ay) on screen, at scale s.
 function _hdBlit(g, img, box, col, row, ax, ay, s) {
     const an = box.ax === undefined ? HD_ANCHOR : [box.ax, box.ay];
@@ -69,9 +69,9 @@ function hdPlayerState() {
 }
 // Where the vent's smoke leaves the cube, in screen pixels from the player's feet: the vent is on its right flank, a little forward, up the side.
 function hdVentOffset(row, s) {
-    const phi = row * Math.PI / 4, lx = 0.8, lz = 0.16, wx = lx * Math.cos(phi) + lz * Math.sin(phi), wz = -lx * Math.sin(phi) + lz * Math.cos(phi);
+    const phi = row * Math.PI / 4, lx = 0.88, lz = 0.04, wx = lx * Math.cos(phi) + lz * Math.sin(phi), wz = -lx * Math.sin(phi) + lz * Math.cos(phi);
     const k = HD_PX_PER_UNIT * Math.SQRT1_2 * s;
-    return { x: (wx - wz) * k, y: (wx + wz) * 0.5 * k - 1.95 * HD_PX_PER_UNIT * 0.866 * s };
+    return { x: (wx - wz) * k, y: (wx + wz) * 0.5 * k - 2.72 * HD_PX_PER_UNIT * 0.866 * s };
 }
 // Draws the player; false if the sheet is not there yet (the caller draws the flat one).
 function drawHdPlayer(p) {
