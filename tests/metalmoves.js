@@ -97,7 +97,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         ok(r, 'no room'); same(r.h.join(), '3.5+3.5,3.5+3.5,', 'each way'); same(r.type, 'piercing', 'its kind');
     });
     check('OPENS WOUNDS: 30% more to a bleeding enemy on every hit of its own, nothing extra to one that is not; another follower\'s hit is not changed', () => {
-        const r = J(`(function(){ const A = __rk('silverhood', [[2, 0]]), a = A.foes[0], d = (f, h) => { a.health = 9999; applyDamage(a, 10, f, 'metal', false, false, h); return 9999 - a.health; }, g = Object.assign({}, A.f, { evolved: 'capstone' }), H = [DMG_HIT_SHOT, DMG_HIT_ALT, DMG_HIT_BIGKNIFE], m0 = H.map(h => d(A.f, h)), g0 = d(g, DMG_HIT_ALT); a.bleeding = 300; a.bleedDamage = 1; return H.map((h, i) => +(d(A.f, h) / m0[i]).toFixed(2)).concat([+(d(g, DMG_HIT_ALT) / g0).toFixed(2)]); })()`);
+        const r = J(`(function(){ let bl = 0; const A = __rk('silverhood', [[2, 0]]), a = A.foes[0], d = (f, h) => { a.health = 9999; a.bleeding = bl; a.bleedDamage = 1; applyDamage(a, 10, f, 'metal', false, false, h); return 9999 - a.health; }, g = Object.assign({}, A.f, { evolved: 'capstone' }), H = [DMG_HIT_SHOT, DMG_HIT_ALT, DMG_HIT_BIGKNIFE], m0 = H.map(h => d(A.f, h)), g0 = d(g, DMG_HIT_ALT); bl = 300; /* (put on for each hit: the first hits' own chance to make it bleed is not in what they are measured against) */ return H.map((h, i) => +(d(A.f, h) / m0[i]).toFixed(2)).concat([+(d(g, DMG_HIT_ALT) / g0).toFixed(2)]); })()`);
         same(r.join(), '1.3,1.3,1.3,1', 'more');
     });
     check('ONE FOR EVERYONE: a big knife at every enemy of the battle, Piercing, 1.2 times its power each', () => {
