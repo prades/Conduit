@@ -19,7 +19,7 @@
 const METAL_MOVES = {
     moves: { chain_hook: true, there_and_back: true, fast_lane: true },
     hook: { reach: 4, spikes: 0.4 },                 // hexes; the spikes' extra, x its basic hit (60% + 40%: a whole one)
-    line: { len: 5, each: 0.35 },                    // hexes; each way's share of its basic hit
+    line: { len: 4, each: 0.35 },                    // hexes; each way's share of its basic hit
     lane: { wide: 2, long: 3, more: 2, turns: 2 },   // (the owner's 2 by 3, 2 turns); hexes a friend walks farther
     near: { more: 1 },                               // hexes
     speed: { each: 0.1, most: 0.5 },                 // a hex rolled; at most

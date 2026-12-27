@@ -9,6 +9,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **In the test chamber only** (`METAL-LINE.md` §6): DEADWEIGHT, SILVERHOOD and the ACCELERATOR BUG, evolved, on either side, with their everyday attacks, second attacks, abilities and Ultimates, METAL ENERGY and the ward CHAINMAIL LINER. BLEEDING is a new status. Players get none of it.
 - **The numbers, the names, the attacks' looks and the two cards' pictures are the agent's, PROVISIONAL.**
 - **Verified:** `metalmoves` (new, both sides) and METAL's part of `view3d` pass; each move filmed in a card battle in a real browser, no error. **Not verified:** on an iPad; by a person.
+- **Checked (2026-12-27):** the full run at `f14b0a7f`, 164 suites: 160 passed, four failed (`cardbattle`, `formcards`, `packs`, `statuslooks`). One was a fault: SILVERHOOD's THERE AND BACK reached 5 hexes, over the owner's 4 for a Mage's second attack (2026-12-25); it is 4 now. The rest were counts and lists without METAL, brought up to date; all four pass. METAL's three have no border, MOVE or BLOCK picture of their own yet (`CARD-MAKERS.md` §4c): they keep the one card face, and `tests/formcards.js` says so.
 
 ### No build · branch `claude/element-chart` · METAL's three creatures written down, and draft looks of all three
 - **The ask** (the owner, 2026-12-27): three pencil sketches, two marked METAL; then question boxes, one creature at a time; then "draw all three".

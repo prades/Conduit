@@ -119,7 +119,7 @@
 |---|---|---|---|
 | Species | Spine-legged | Elemental | Drone |
 | Everyday | CHAIN WHIP, 0.55 × its attack, Slashing | TWIN KNIVES, a Mage's shot, Piercing | PRONG JAB, 0.45 × its attack, Piercing |
-| Second, 2 energy | CHAIN HOOK: one enemy within 4 hexes, 60% of its basic hit, dragged to its side, 40% more on its spikes (none if it cannot be moved) | THERE AND BACK: a line 5 hexes long, 35% going out and 35% coming back | FAST LANE: 2 hexes wide, 3 long, in one of six directions; friends in it walk 2 hexes farther in their next 2 turns; nobody hurt; not without a friend in it |
+| Second, 2 energy | CHAIN HOOK: one enemy within 4 hexes, 60% of its basic hit, dragged to its side, 40% more on its spikes (none if it cannot be moved) | THERE AND BACK: a line 4 hexes long (a Mage's second attack reaches 4 hexes: the owner's rule, 2026-12-25), 35% going out and 35% coming back | FAST LANE: 2 hexes wide, 3 long, in one of six directions; friends in it walk 2 hexes farther in their next 2 turns; nobody hurt; not without a friend in it |
 | Ability | BUILDS UP SPEED: +10% on its next attack for each hex it rolled itself that turn, 50% at most | OPENS WOUNDS: 30% more damage to a bleeding enemy | FRIENDS NEARBY ARE FAST: a friend next to it as the round begins walks 1 hex farther |
 | Ultimate, 5 energy | SKY DROP: a hex within 5 and the 6 round it, 2 × its power, Crushing; it lands there | ONE FOR EVERYONE: every enemy, 1.2 × its power, Piercing | LAUNCH THE TEAM: each friend lands beside the enemy nearest it, 1.5 × that friend's own power, in its own element |
 
