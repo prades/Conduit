@@ -85,7 +85,7 @@ const MENU = body => `window.__errs = []; window.addEventListener('error', funct
         same(ks.filter(k => ALL[k].know.length > 150 || ALL[k].good.length > 60 || ALL[k].bad.length > 60).map(k => k + ' ' + ALL[k].know.length + '/' + ALL[k].good.length + '/' + ALL[k].bad.length).join(), '', 'too long');
         same(ks.filter(k => /undefined|NaN|null|\[\[|\{\{|<</.test(ALL[k].html)).join(), '', 'a hole or markup left in');
         same(ks.filter(k => /\b[Aa] (ICE|ELECTRIC)\b/.test(ALL[k].html.replace(/<[^>]+>/g, ''))).join(), '', 'a for an');
-        same(ks.filter(k => ALL[k].words.filter(w => !/^(MULTIPACK|REFUND|SAVE|WARRANTY)$/.test(w[0])).length > 2 || ALL[k].words.length > 3).join(), '', 'more than two words explained, or three with what kind of card it is');
+        same(ks.filter(k => ALL[k].words.filter(w => !/^(MULTIPACK|REFUND|SAVE|WARRANTY|NEVER HERE)$/.test(w[0])).length > 2 || ALL[k].words.length > 3).join(), '', 'more than two words explained, or three with what kind of card it is');
     });
     check('no tip is left over for a card the game has not', () => {
         same(J('Object.keys(CARD_INFO_TACTIC).filter(id => !tacticDef(id))').join(), '', 'tactic cards'); same(J('Object.keys(CARD_INFO_OPTION).filter(id => !CUBE_OPTIONS[id])').join(), '', 'class cards');

@@ -4,6 +4,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17yr` · branch `claude/zen-cerf-3m8mq5` (first stamped `yp`; over main's `2026-11-17yq`; on main on the owner's "Push it once the tests pass", 2026-12-27) · FLUX'S CARDS: TRADE AND NEVER HERE
+- **The owner:** "Build", of the agent's draft as listed (`CARD-REDESIGN.md` §6.7).
+- **TRADE:** give up a card of your hand for any card, energy or tactic, that was in your discard pile before this round. A card that trades is BURNED once used.
+- **NEVER HERE:** a card made by ELSEWHERE can be played once more straight from your discard pile, one card a round, at its full price; then it is BURNED. A violet dot on DISC says when; tap it, tap a lit card, and it stands with your hand. UNDO or PUT BACK returns it.
+- **New:** LOST AND FOUND (0: this attack, TRADE a card), DEJA VU (2: +25% damage, +100% from your discard pile).
+- **Changed:** SWAP also trades a card and is BURNED; PHASE SWAP also burns the top 2 cards of their deck.
+- **The robots:** the Flux Carrier has FLUX's own cards and plays them by your rules; SUDS plays its ELSEWHERE cards from its pile. The log says when a card came from there.
+- Every number is provisional.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/cardfan.js`, `js/battleui.js`, `js/cardinfo.js`, `js/effectmarks.js`, `js/cardmakers.js`, `js/cardicons.js`, `game.html`; `tests/flux.js` (new).
+- **Verified:** `tests/flux.js`; the whole way by real taps in a real battle in a browser at an iPad's size (the pile opened, a card out of it and back, a trade); the Flux Carrier and SUDS measured (`CARD-REDESIGN.md` §6.7); the full run on this build, merged (commit `62a00c20`, 161 suites, 14.3 min): all passing. **Not verified:** on a real iPad; by a person.
+
 ### Build `2026-11-17yq` · branch `claude/element-chart` (first stamped `yk`, then `ym`; over main's `2026-11-17yo`; on main on the owner's "Push", 2026-12-27) · ENERGY IN YOUR HAND: THE TILES GROW, THE HAND DUCKS
 - **The owner:** "the hand needs to minimize, and the cards for the creatures should get a little bigger [...] whenever you're hovering over one of the tiles, the roster tiles, it should grow bigger, indicating that you're putting the energy on it [...] you pull it over to the giant player creature card, it should get highlighted."
 - While energy is dragged, the hand goes down to its edge and your followers' tiles grow; the one under your finger is bigger still and gold. A follower's open card goes gold when the energy is over it.

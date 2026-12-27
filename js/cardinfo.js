@@ -25,6 +25,7 @@ const CARD_WORDS = {
     "ON ICE": "one card out of your hand, taken back from the next round on. A tactic card then costs 1 less, once.",
     SAVED: "each round, the first CORE card you pay for puts 1 of that energy back into your deck.",
     RECYCLE: "puts random cards from your discard pile back into your deck. BURNED cards never come back.",
+    TRADE: "swaps a card of your hand for any card in your discard pile that was there before this round.",
     BURN: "takes the card out of the battle. It is not in the discard pile, and nothing brings it back.",
     BURNED: "out of this battle once used. The next battle's deck has it again.",
     DRAW: "takes the top card of your deck, energy or tactic. What your hand has no room for stays in the deck.",
@@ -44,6 +45,11 @@ function _ciSave(c) {
 }
 function _ciWarranty(c) { if (c.k !== "tactic" || typeof cardIsWarranty !== "function" || !cardIsWarranty(c.id) || !cardBattleOneHand()) return ""; const C = CARD_CHANCE[c.id];
     return "back into your deck if " + (C.team ? "none of yours takes damage" : C.intercept || C.cover ? "the ally it guards takes no damage" : C.wall ? "nobody it guards takes damage" : C.firm ? "that follower takes no damage" : "it takes no damage") + (C.brace ? " till then." : " this round."); }
+// NEVER HERE (js/cardburn.js): the line of an ELSEWHERE card's pane; in your round, how it stands with this one
+function _ciHere(c) {
+    if (c.k !== "tactic" || typeof cardIsHere !== "function" || !cardIsHere(c.id) || !cardBattleOneHand()) return ""; if (_cb.phase === "on" && _cb.tc) { if (cardHereOut(_cb, c.id)) return "out of your discard pile. It is BURNED once played."; if (cardHereUsed(_cb)) return "used this round. Again next round."; }
+    return "play it once more straight from your discard pile, then it is BURNED. One card a round.";
+}
 // MULTIPACK (js/cardburn.js): the line of a MOREWATT! card's pane; in your round, whether it is on now
 function _ciPack(c) {
     if (!(c.k === "tactic") || typeof cardIsPack !== "function" || !cardIsPack(c.id) || !cardBattleOneHand()) return ""; const rule = "the 2nd MOREWATT! card you play in a round costs 1 less.", L = _cb.phase === "on" && _cb.tc ? cardRound(_cb).filter(x => x.pack) : [];
@@ -128,6 +134,8 @@ const CARD_INFO_TACTIC = {
     smoke_step:    ["Mages cannot aim at it from afar while the smoke holds.", "It is hurt and Mages are near", "It could finish an enemy"],
     bait:          ["The enemy's turn goes to this follower, so your hurt ones are left alone.", "A healthy follower can take the hit", "It is hurt: this is its turn, so no BLOCK"],
     void_pull:     ["BLINDED enemies miss half their attacks, and it works before they act.", "On their hardest hitter", "It would land beside a hurt follower"],
+    lost_and_found: ["The card you give goes to your discard pile. Give one you want to play from there.", "The card you need is already used", "Your discard pile is empty"],
+    deja_vu:       ["Discard it on purpose, then play it from your discard pile next round.", "It is in your discard pile", "It is in your hand and you can wait"],
     phase_swap_tc: ["Your whole squad does +25% to both, and it works before anyone attacks.", "Your squad can strike both this round", "Nobody can reach them"],
     catchwire:     ["The hit is free. It catches enemies that walk past to reach someone else.", "It stands in the only way through", "Enemies are beside it already"],
     // core
@@ -356,8 +364,8 @@ function cardInfo(c) {
     else if (c.k === "equip" && c.c) { t = _ciWorn(c.c); face = typeof equipFaceText === "function" ? equipFaceText(c.c) : ""; name = c.c.name; }
     if (typeof t === "function") t = t(); t = t || ["", "", ""];
     const words = []; for (const m of face.matchAll(/\[\[([^\]]+)\]\]/g)) { const w = m[1]; if (CARD_WORDS[w] && !words.some(x => x[0] === w) && t[0].indexOf(w + " ") < 0) words.push([w, CARD_WORDS[w]]); }   // (one its tip has explained is not said twice)
-    words.sort((a, b) => /^(BURN|DUMP|RECYCLE|DRAW|ON ICE|SAVED)$/.test(b[0]) - /^(BURN|DUMP|RECYCLE|DRAW|ON ICE|SAVED)$/.test(a[0]));   // (what is done to a deck first: the newest words, and nothing else on the screen says them)
-    return { name, how: _ciHow(c), know: t[0] || "", good: t[1] || "", bad: t[2] || "", inst: _ciInstinct(c, face), stack: c.k === "tactic" ? cardStackHTML(c.id, typeof cardWay === "function" ? cardWay(c.id) : "") : "", words: words.slice(0, c.k === "attack" || t[0].length > 95 || (_ciSave(c) && _ciWarranty(c)) ? 1 : 2).concat(_ciPack(c) ? [["MULTIPACK", _ciPack(c)]] : []).concat(_ciRefund(c) ? [["REFUND", _ciRefund(c)]] : []).concat(_ciSave(c) ? [["SAVE", _ciSave(c)]] : []).concat(_ciWarranty(c) ? [["WARRANTY", _ciWarranty(c)]] : []) };
+    words.sort((a, b) => /^(BURN|DUMP|RECYCLE|DRAW|ON ICE|SAVED|TRADE)$/.test(b[0]) - /^(BURN|DUMP|RECYCLE|DRAW|ON ICE|SAVED|TRADE)$/.test(a[0]));   // (what is done to a deck first: the newest words, and nothing else on the screen says them)
+    return { name, how: _ciHow(c), know: t[0] || "", good: t[1] || "", bad: t[2] || "", inst: _ciInstinct(c, face), stack: c.k === "tactic" ? cardStackHTML(c.id, typeof cardWay === "function" ? cardWay(c.id) : "") : "", words: words.slice(0, c.k === "attack" || t[0].length > 95 || (_ciSave(c) && _ciWarranty(c)) ? 1 : 2).concat(_ciPack(c) ? [["MULTIPACK", _ciPack(c)]] : []).concat(_ciRefund(c) ? [["REFUND", _ciRefund(c)]] : []).concat(_ciSave(c) ? [["SAVE", _ciSave(c)]] : []).concat(_ciWarranty(c) ? [["WARRANTY", _ciWarranty(c)]] : []).concat(_ciHere(c) ? [["NEVER HERE", _ciHere(c)]] : []) };
 }
 // WHY IT IS A STACKER (the owner, 2026-12-27: "Make the reason a stacker card is a stacker card obvious by explaining its effect"): what it counts, and its bonus climbing step by step (js/decks.js
 // tacticStack, the card's own numbers); in a battle the steps it has reached by now are lit
@@ -372,7 +380,7 @@ function cardStackHTML(id, way) {
 }
 // the pane's insides. `pairs`: the battle's own line
 function _ciEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|DUMP|RECYCLE|DRAW|ON ICE|REFUND|MULTIPACK|STACKER|SAVED|SAVE|WARRANTY|BURNED|BURN|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
+function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|DUMP|RECYCLE|DRAW|ON ICE|REFUND|MULTIPACK|STACKER|SAVED|SAVE|WARRANTY|TRADES|TRADE|BURNED|BURN|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
 function cardInfoHTML(I, pairs) {
     if (!I) return ""; const row = (cls, k, v) => v ? '<div class="ci-r ' + cls + '"><i>' + k + "</i><p>" + v + "</p></div>" : "";
     return (I.how ? '<div class="ci-how">' + _ciHi(I.how) + "</div>" : "") + (I.stack || "") + row("know", "GOOD TO KNOW", _ciHi(I.know)) + row("inst", "INSTINCT", I.inst ? _ciHi(I.inst) + (pairs ? "<em>" + _ciHi(pairs) + "</em>" : "") : "")
