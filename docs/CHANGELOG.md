@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17yn` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17yk`; not on main) · TEAR A PACK OPEN, AND FOIL PACKS IN THE SHOP
+- **The owner:** "Need to polish the card opening experience, card pack, booster packs"; of three ways, tried on a page: "Tear and flip, and put the foil packs in the shop".
+- **The shop's shelf** shows each pack as a real foil pack with its own art. Buy one and that pack flies up into a dark room.
+- **Swipe across its top** and the strip peels back behind your finger, light leaking out in the colour of the best card inside. The energy comes out first and is counted. Then a tap a card: each flips over big enough to read, the rarest last, waiting in the dark as LAST CARD.
+- **At the end** all of them side by side with their rarity and NEW or YOU HAVE n; tap one to read it; OPEN ANOTHER or DONE. SKIP at any time. A box: OPEN THE REST shows all six packs at once.
+- A chest's pack, a robot's prize and Side Quest's gift open the same way. **A look only:** prices, odds and what is dealt are unchanged. `?glass=off` keeps the old row of cards.
+- `js/packopen.js` (new), `js/cardsui.js`, `js/game.js` (the world rests under it), `game.html`, `tools/images.js` (`IMG_PACKS`), `img/packs/` (four pictures, 170 KB), `design/shop/packs/`; `tests/packopen.js` (new).
+- **Verified:** @VERIFIED@ **Not verified:** on a real iPad.
+
 ### Build `2026-11-17yj` · branch `claude/sharp-meitner-whvn59` (first stamped `yh`; over main's `2026-11-17yi`; on main on the owner's "Push", 2026-12-27) · LOSE IN THE UNDERGROUND AND YOU WAKE IN THE CLINIC
 - **The owner:** "whenever you lose your followers, lose a fight in Underground, you teleport to the clinic."
 - **Your whole squad down to a robot of The Underground**, you wake before the table in HIT and STAND's clinic, your followers beside you at full health. The rival has its last word, then HIT and STAND start on you. Upstairs a loss is still the Crystal; walking out of a fight still moves nobody.

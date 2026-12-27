@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-27 — A pack is torn open by hand and its cards flipped one at a time; the shop shows the foil packs
+- **Decision** (the owner): "Need to polish the card opening experience, card pack, booster packs". Of three ways to open, tried on a page (tear and flip, spread on the table, hold to crack): "Tear and flip, and put the foil packs in the shop". A look only: prices, odds and contents are as they were.
+- **Supersedes:** the cards rising out of the pack in a row (2026-11-01), which stays for `?glass=off`.
+- **The agent's, provisional:** the packs' art, the card's back, the rarest last, each rarity's light, OPEN ANOTHER, OPEN THE REST. **Canonical:** `UI-STYLE.md` "A pack opened", `CARD-SHOP.md` §5a.
+
 ### 2026-12-27 — A card whose bonus grows is a STACKER; the collection shows a card as a battle does
 - **Decision** (the owner): of SNOWBALL, COMPOUND, STACKER and RAMP UP, "STACKER", on "The ones that grow", seven cards, not the ones that double or triple a hit. A name only. The collection holds the decks' cards, and a tap on one shows what a battle shows.
 - **Then** (the owner, the same day): ON A ROLL is one too ("I was thinking so. Why not"), eight cards; "Make the reason a stacker card is a stacker card obvious by explaining its effect": the pane says what it counts, step by step. Its label over the picture was refused ("just plopped onto the card"); of a brand strip, a chart behind the product and one ribbon: "C, one ribbon".

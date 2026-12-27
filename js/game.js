@@ -739,12 +739,12 @@ function gameLoop() {
     _simStepsCount++;
     if (now - _simStepsAt >= 1000) { _simStepsShown = Math.round(_simStepsCount * 1000 / Math.max(1, now - _simStepsAt)); _simStepsCount = 0; _simStepsAt = now; }
 }
-// UNDER A MENU THAT COVERS THE SCREEN (the roster, the equip library: js/commandcenter.js, js/cardsui.js) the world goes on, and its picture, blurred behind the glass, is drawn one step in MENU_REST:
+// UNDER A MENU THAT COVERS THE SCREEN (the roster, the equip library, a pack being opened: js/commandcenter.js, js/cardsui.js, js/packopen.js) the world goes on, and its picture, blurred behind the glass, is drawn one step in MENU_REST:
 // the blur is made again each time the world is drawn, and with the 3D view under it that was the most an iPad's graphics had to do (the owner's crash, 2026-12-25). The number is the agent's, PROVISIONAL.
 const MENU_REST = 6;
 let _menuRest = 0;
 function menuRests() {
-    const over = (typeof ccOpenTab !== "undefined" && !!ccOpenTab) || (typeof cardPickIsOpen === "function" && cardPickIsOpen());
+    const over = (typeof ccOpenTab !== "undefined" && !!ccOpenTab) || (typeof cardPickIsOpen === "function" && cardPickIsOpen()) || (typeof packOpenUp === "function" && packOpenUp());
     if (!over || typeof VIEW3D === "undefined" || !VIEW3D.showing) { _menuRest = 0; return false; }
     return ++_menuRest % MENU_REST !== 1;   // (its first step is drawn)
 }

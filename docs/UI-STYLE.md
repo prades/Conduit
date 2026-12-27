@@ -533,7 +533,18 @@ The owner: "make it to where the items in the shop are in a new menu on the card
 - **The Mutator's roles' words in the world** (since build `2026-11-02j`; js/playercards.js, js/mutator.js): SPLICER's clone shows SPLICED: TOXIC over itself, in the element's colour, when its bites take a new element. With CRYO GENETICIST, the clone's fall reads "YOUR ANT SCOUT CLONE HAS FALLEN — PRESERVED AT ONCE, ITS 2 UPGRADES KEPT" in ice blue, over "CRYO GENETICIST: WALK OVER ITS CAPSULE, THEN TAKE IT TO THE RESURRECTION ZONE (THE CRYSTAL)". The statuses' own words (BURN, POISON, GLITCH) float as for every card.
 - The bar at the foot says YOU LEAD THE SQUAD: ONLY FOLLOWERS JOIN IT. ◂ ▸ walk the creatures: from the player they go to the first or the last of the strip.
 
-**A pack opened** (`_cdRevealBox`): an overlay over the sheet, which shows through it, blurred.
+**A pack opened: TEAR AND FLIP** (the owner, 2026-12-27: "Need to polish the card opening experience, card pack, booster packs"; of three ways to open, tried on a page, "Tear and flip, and put the foil packs in the shop"; built in `2026-11-17yn`, `js/packopen.js`). Every pack of the players' game opens this way: the shop's, a chest's, a robot's prize, Side Quest's gift.
+- **The pack** you bought, in foil, flies up from the shop's shelf into a dark room lit in its colour. SWIPE ACROSS THE TOP: the strip peels back behind the finger, from either side, light coming out of the cut in the colour of the best card inside. A tap tears it too.
+- **Its energy** comes out first and is counted along the foot: ×2 ICE, ×1 CORE.
+- **Its cards** rise out face down. A tap flips the top one, big enough to read; the next tap sets it aside. The rarest is last; PRECISION or better, the room darkens and it waits as LAST CARD with its light behind it. Under each: its rarity, and NEW or YOU HAVE n.
+- **The end:** every card in a row, as big as fits, the energy under them; a tap lifts a card up to read. DONE, and in the shop OPEN ANOTHER with its price (two taps, as every price; not shown when you cannot pay). DOUBLE EIGHT's two of each are one card marked ×2.
+- **A box:** PACK 1 · 1 OF 6, NEXT PACK, or OPEN THE REST: all six packs' cards in one view.
+- **SKIP** is there from the start: straight to the end. A tap while things move finishes what is moving. Escape closes it.
+- **For the iPad:** the world behind rests (drawn one step in six) and the sheet under it is hidden; one small canvas for the sparks, drawn only while any fly; no blur or shadow is drawn anew. Turned on its side, a pack still shut starts again, one torn shows its cards. With reduced motion the same steps, short, without sparks.
+- **A look only:** what is dealt, its odds and its price are `js/cards.js`'s, done before it opens.
+- *The agent's, provisional:* the packs' art, the card's back, the room, each rarity's light (white, blue, gold, pink), the words, the times.
+
+**A pack opened, before that** (`_cdRevealBox`; still what `?glass=off` shows, and a pack that holds a card to EQUIP NOW, which no pack sold does since 2026-12-23): an overlay over the sheet, which shows through it, blurred.
 - The pack drops in and shakes, and its tear line lights, all in its first second; it falls away once the last card has left it.
 - Its cards rise out of it one by one (from 0.85 s, half a second apart, 0.75 s each) into a straight row, each card starting over the pack (`--fx`) and overshooting a little.
 - The row is scaled to fill the screen: four cards at 1180 × 820, never past 1.25×.
