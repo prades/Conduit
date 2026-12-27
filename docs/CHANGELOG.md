@@ -12,12 +12,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - `js/cardsui.js`, `js/cardinfo.js`, `js/cardburn.js`, `js/cardface.js`, `js/decks.js`, `game.html`; `tests/cardinfo.js`.
 - **Verified:** the suites it touches (named in the commit); looked at in a browser at an iPad's size both ways round. The full run: CARDS_VERIFIED_HERE. Not verified: a real iPad.
 
-### Build `2026-11-17xx` · branch `claude/element-chart` (first stamped `xw`; over main's `2026-11-17xv`; the owner, 2026-12-27: "Yes, push him live once the tests pass") · THE PLAYER, TALLER, WITH AN OLD MONITOR
+### Build `2026-11-17xx` · branch `claude/element-chart` (first stamped `xw`; over main's `2026-11-17xv`; on main 2026-12-27; the owner, 2026-12-27: "Yes, push him live once the tests pass") · THE PLAYER, TALLER, WITH AN OLD MONITOR
 - **The owner:** "a longer rectangle style body, that's more vertical"; "three wires [...] broken up frequencies that don't match"; "Make the screen bulge out like an old CRT monitor [...] some cool and cute faces that are super Dos". The whole of it, word by word: `CLAY-STYLE.md` §10.
 - **The player** is one tall dark grey body, half again as tall as the cube was, floating on three short wires with a square wave of its own running down each. His screen, the top two thirds, swells out like an old monitor's: a `C:\>` prompt with a blinking cursor, his two green dashes, and every 5 seconds while he stands one of eight DOS faces. Angry, the screen is red and his eyes slant in.
 - **Refitted to it:** the Gambler's shirt, sunglasses and cigar, the Technomancer's spider mech, the Mutator's lab coat; and his flat pictures (the command center, the dialogue, the battle's YOU). The clay cube (`?clay`) is unchanged.
 - `design/evolutions/forms29.js`, `forms30.js`, `js/hdsprites.js`, `js/commandcenter.js`, `js/dialogue.js`, `img/hd/player*.png`; `tests/view3d.js` (THE PLAYER, new), `tests/hdsprites.js`.
-- **Verified:** VERIFIED_HERE
+- **Verified:** the full run on build `2026-11-17xx`: 157 suites, all passing. Not verified: a real iPad.
 
 ## 2026-12-26
 
