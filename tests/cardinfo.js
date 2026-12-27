@@ -56,6 +56,15 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
   out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__tc'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
 })(0);`;
 
+// the players' game out of a battle, started and still; then `body`
+const MENU = body => `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
+(function wait(n) {
+  var ready = typeof STARTUP !== 'undefined' && (STARTUP.state === 'done' || STARTUP.state === 'failed') && typeof VIEW3D !== 'undefined' && (VIEW3D.state === 'ready' || VIEW3D.state === 'failed');
+  if (!ready && n < 1200) return setTimeout(function () { wait(n + 1); }, 100);
+  var out = {}, Q = function (s) { return document.querySelector(s); }, QA = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  try { ${body} } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
+  out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__tc'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
+})(0);`;
 
 (async () => {
     group('THE WORDS');
@@ -76,7 +85,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         same(ks.filter(k => ALL[k].know.length > 150 || ALL[k].good.length > 60 || ALL[k].bad.length > 60).map(k => k + ' ' + ALL[k].know.length + '/' + ALL[k].good.length + '/' + ALL[k].bad.length).join(), '', 'too long');
         same(ks.filter(k => /undefined|NaN|null|\[\[|\{\{|<</.test(ALL[k].html)).join(), '', 'a hole or markup left in');
         same(ks.filter(k => /\b[Aa] (ICE|ELECTRIC)\b/.test(ALL[k].html.replace(/<[^>]+>/g, ''))).join(), '', 'a for an');
-        same(ks.filter(k => ALL[k].words.length > 2).join(), '', 'more than two words explained');
+        same(ks.filter(k => ALL[k].words.filter(w => !/^(STACKER|MULTIPACK|REFUND)$/.test(w[0])).length > 2 || ALL[k].words.length > 3).join(), '', 'more than two words explained, or three with what kind of card it is');
     });
     check('no tip is left over for a card the game has not', () => {
         same(J('Object.keys(CARD_INFO_TACTIC).filter(id => !tacticDef(id))').join(), '', 'tactic cards'); same(J('Object.keys(CARD_INFO_OPTION).filter(id => !CUBE_OPTIONS[id])').join(), '', 'class cards');
@@ -90,6 +99,37 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         const I = ALL['t-attune']; ok(/Brawlers hit half physical, half element/.test(I.know) && /three quarters/.test(I.know) && /no BLOCK/.test(I.know), I.know); same(run('DMG_PHYSICAL_W') + '|' + run('DMG_ELEMENTAL_W'), '0.5|0.75', 'the rule it tells');
     });
 
+    group('STACKER, and the cards out of a battle (the owner, 2026-12-27)');
+    check('STACKER is on the seven cards whose bonus grows, their faces and their panes, and on no other', () => {
+        same(J(`tacticIds().filter(tacticStacker).sort()`).join(), 'bulk_buy,chain_reaction,deep_freeze,expiration_date,for_the_fallen,high_water,nothing_left_to_lose', 'which');
+        same(J(`tacticIds().filter(id => tacticCardOf(id) && (/fc-tag">STACKER</.test(cardFaceHTML(tacticFaceModel(id))) !== tacticStacker(id) || cardInfo({ k: 'tactic', id }).words.some(w => w[0] === 'STACKER') !== tacticStacker(id)))`).join(), '', 'marked wrong');
+        same(J(`tacticIds().filter(id => tacticStacker(id) && !/ (for each|per) /.test(tacticDef(id).face))`).join(), '', 'its words count nothing');
+    });
+    const c = realPage('?dev&engine=3d&battles=cards&instinct&uniform&tutorial=skip', MENU(`
+    var click = function (q) { var e = Q(q); if (!e) throw new Error('no ' + q); e.click(); }, T = function (q) { var e = Q(q); return e ? e.textContent : ''; };
+    dialogueClear(); gameState.running = true; ['nothing_left_to_lose', 'chain_reaction', 'seep'].forEach(function (id) { tacticStock[id] = 2; });
+    var stock = JSON.stringify(tacticStock), deck = JSON.stringify(deckList()); cardsOpen(); cardsRender(true);
+    var tiles = function () { return QA('#cardsRoot .cd-tile').map(function (t) { return t.getAttribute('data-id'); }); };
+    out.kinds = QA('#cardsRoot .cd-kindb').map(function (b) { return b.textContent + (b.classList.contains('on') ? '*' : ''); }); out.owned = tiles(); out.have = tacticIds().filter(function (id) { return tacticOwned(id) > 0; }).length; out.look0 = !!Q('.cd-look');
+    click('#cardsRoot .cd-tile[data-id="tactic:nothing_left_to_lose"]'); var fx = function () { return T('.cd-look .fc-fx'); }, r = Q('.cd-lookin').getBoundingClientRect();
+    out.open = { text: T('.cd-lookpane'), fx: fx(), cost: T('.cd-look .fc-cost b'), ways: QA('.cd-look .cw-b b').map(function (b) { return b.textContent; }), box: [r.left, r.top, r.right, r.bottom], win: [innerWidth, innerHeight] };
+    click('.cd-look .cw-b.over'); out.over = [fx(), T('.cd-look .cf-way'), T('.cd-look .fc-cost b')]; click('.cd-look .cw-b.cheap'); out.cheap = [fx(), T('.cd-look .cf-way'), T('.cd-look .fc-cost b')]; click('.cd-look .cw-b.normal'); out.normal = [fx(), T('.cd-look .cf-way'), T('.cd-look .fc-cost b')];
+    var n0 = T('.cd-look .fc-name'); click('.cd-look [aria-label="THE NEXT CARD"]'); out.next = [n0 !== T('.cd-look .fc-name'), QA('.cd-look').length]; click('.cd-look'); out.away = !Q('.cd-look');
+    click('#cardsRoot .cd-kindb[data-kind="equip"]'); out.equip = tiles().filter(function (id) { return id.indexOf('tactic:') === 0; }).length; click('#cardsRoot .cd-tile'); out.side = !!Q('.cd-sidedetail .ci-pane') && !Q('.cd-look');
+    _cdTab = 'decks'; _cdDeckEdit = 0; cardsRender(true); click('#cardsRoot .gd-cell[data-key="tactic:seep"]'); out.builder = [T('.cd-look .fc-name'), QA('.cd-look .cw-b b').map(function (b) { return b.textContent; }).join()]; click('.cd-look .cd-sidex'); out.x = !Q('.cd-look');
+    out.same = stock === JSON.stringify(tacticStock) && deck === JSON.stringify(deckList());`), '1180,820');
+    if (!c) console.log('  (no Chromium: the collection is not checked)');
+    else {
+        check('the collection opens on your decks\' cards, each one you own; EQUIP has the others, at the side as before', () => {
+            ok(!c.none, 'no result'); same(c.threw || '', '', 'threw'); same((c.errs || []).join(' | '), '', 'errors');
+            same(c.kinds.join(), 'CARDS*,EQUIP', 'the two buttons'); same(c.owned.length, c.have, 'the cards owned'); ok(c.owned.every(id => /^tactic:/.test(id)), c.owned.join()); same([c.look0, c.equip, c.side].join(), 'false,0,true', 'nothing up front, EQUIP\'s own, its side');
+        });
+        check('a tap brings a card up with what a battle says beside it, whole on the screen; each way to play it is shown on its face; ◀ ▶ step, a tap away or ✕ closes; the deck builder\'s cards too; nothing owned or built is changed', () => {
+            ok(/YOU OWN 2/.test(c.open.text) && /GOOD TO KNOW/.test(c.open.text) && /INSTINCT/.test(c.open.text) && /STACKER:/.test(c.open.text), c.open.text); same(c.open.ways.join(), 'NORMAL,CHEAP,OVERLOAD', 'the ways'); ok(c.open.box[0] >= 0 && c.open.box[1] >= 0 && c.open.box[2] <= c.open.win[0] && c.open.box[3] <= c.open.win[1], 'off the screen: ' + c.open.box.join());
+            ok(/\+15%.*\+90%/.test(c.over[0]), c.over[0]); same(c.over.slice(1).join(), 'OVERLOADED,2', 'overloaded'); same(c.cheap.join('|'), c.open.fx + '|CHEAP|1', 'cheap'); same(c.normal.join('|'), c.open.fx + '||2', 'normal again');
+            same(c.next.join(), 'true,1', 'the next card'); same([c.away, c.x, c.same].join(), 'true,true,true', 'away, the cross, nothing changed'); same(c.builder.join('|').toUpperCase(), 'SEEP|NORMAL,REFILL', 'the builder');
+        });
+    }
     group('IN A BATTLE (real browser)');
     const r = realPage('?dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
     var I = function () { return document.getElementById('cbInfo'); }, tap = function (id) { var c = card(id), at = mid(c); ptr('pointerdown', at, c); ptr('pointerup', at, document.body); };

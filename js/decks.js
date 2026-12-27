@@ -143,8 +143,12 @@ function tacticFaceModel(id) {
     const who = d.banned ? "Underground only" : d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";   // (a TEAM card: the cube's)
     const footL = d.foot ? d.foot : d.team && !(c > 0) ? "" : d.team ? "Any energy <b>in your hand</b>" :   /* (a TEAM card that costs nothing, HUDDLE: nothing to pay, no note) */ cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : d.res ? "Mages pay <b>" + c + "</b>, others <b>" + (c + RESONANCE_COST.other) + "</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
     return { card: id, type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : "") + (d.banned ? " \u00b7 BANNED" : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
-        role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id };
+        role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id, tag: tacticStacker(id) ? "STACKER" : "" };
 }
+// STACKER (the owner, 2026-12-27: "it'd be cool to have a name for the cards that have the multiplicative effects"; of four names "STACKER", for "The ones that grow"): a card whose bonus is so much
+// for each of something, up to a most. A NAME ONLY: no rule reads it. Its word is on the card's face (js/cardface.js) and explained beside it (js/cardinfo.js). Which seven: the owner's list
+const TACTIC_STACKERS = ["chain_reaction", "nothing_left_to_lose", "deep_freeze", "high_water", "expiration_date", "bulk_buy", "for_the_fallen"];
+function tacticStacker(id) { return TACTIC_STACKERS.indexOf(id) >= 0; }
 function tacticRoleLabel(id) { const d = tacticDef(id); return d && d.role ? (typeof roleLabel === "function" ? roleLabel(d.role) : String(d.role).toUpperCase()) : "ANY"; }
 // the keys a deck counts: "energy:<element>" (js/energy.js energyCardOf's ids) and "tactic:<id>"
 function deckKeyEnergy(el) { return "energy:" + el; }

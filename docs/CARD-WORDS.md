@@ -45,6 +45,17 @@ Each tip was read against the code; numbers come from the rules' own tables wher
 
 First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs.jpg`; as built, `built-attune.jpg`, `built-seep-tall.jpg`.
 
+## 4b. The same out of a battle, and STACKER (2026-12-27)
+
+**Status: Implemented** in build `2026-11-17ya`. The owner: "whenever I go look at my collection, I could tap a card and it pulls up the information like it would in a battle, about, like how you can upgrade the card and stuff. And I think it'd be cool to have a name for the cards that have the multiplicative effects."
+
+- **What was wrong:** the collection held only the EQUIP cards. The cards of your decks were on the DECKS page alone, where a tap only said to drag.
+- **The collection** (CARDS, in glass) has two buttons in the shop's words: **CARDS**, your decks' cards, first, and **EQUIP**, as it was, with its panel at the side. SHOW, SORT BY and the search work on both. The Underground's banned cards are not in it.
+- **A tap on a deck card** brings it up large with the battle's pane beside it: how many you own and how many are in the deck in use, **the ways to play it** (NORMAL, CHEAP, OVERLOAD, REFILL, where the card has them), and all of §4. A tap on a way plays nothing: the card shows its price and words that way. ◀ ▶ step; a tap away or ✕ closes. The deck builder's cards and tiles do the same; dragging is as it was.
+- **STACKER** (the owner's pick of four names, for "The ones that grow"): a card whose bonus is so much for each of something. A name only, no rule reads it. On the face, and explained in the pane, in a battle too: CHAIN REACTION, NOTHING LEFT TO LOSE, DEEP FREEZE, HIGH WATER, EXPIRATION DATE, BULK BUY, FOR THE FALLEN (`js/decks.js` `TACTIC_STACKERS`). A search for "stacker" finds them.
+- `js/cardsui.js` (`_cdCollTactics`, `_cdLook`), `js/cardinfo.js` (`cardInfoEl2`), `js/cardburn.js` (`cardWaysLookHTML`), `js/cardface.js` (`fc-tag`); `tests/cardinfo.js`. Pictures: `../design/cards/collection/`.
+- The layout, sizes, colours and STACKER's line of words are the agent's, provisional.
+
 ## 5. Checked, and not
 
 - TEMPER's tip follows the dice's new start (round 3, build `2026-11-17ut`).
@@ -57,6 +68,7 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 
 ## 6. Open (for the owner)
 
+- Whether ON A ROLL is a STACKER too: it gains +25% for each knockout, all battle. It was not on the list of seven the owner picked.
 - Any card's words or tip to change.
 - The pane's size and how see-through it is, on your iPad.
 

@@ -29,6 +29,7 @@ const CARD_WORDS = {
     DRAW: "takes the top card of your deck, energy or tactic. What your hand has no room for stays in the deck.",
     PUSH: "moves an enemy away. Bosses do not move.",
     PULL: "moves an enemy closer. Bosses do not move.",
+    STACKER: "the more it counts, the bigger its bonus.",
     DEFEATED: "out of the battle, whatever its health."
 };
 function _ciEl(el) { return typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(); }
@@ -37,10 +38,10 @@ function _ciHigh() { if (typeof _cb === "undefined" || _cb.phase !== "on" || !_c
 function _ciChain() { if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || typeof cardRound !== "function" || !cardBattleDeckOn()) return ""; const n = cardRound(_cb).length, C = CARD_CHANCE.chain_reaction; return "Now " + n + (n === 1 ? " card" : " cards") + " played: +" + Math.round(Math.min(C.chainMax, C.chain * n) * 100) + "%. "; }
 function _ciIced() { if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || typeof cardIce !== "function" || !cardBattleDeckOn()) return ""; const n = cardIceWaited(_cb), C = CARD_CHANCE.deep_freeze; return !cardIce(_cb) ? "Nothing is on ice now. " : "Now " + n + (n === 1 ? " round" : " rounds") + ": +" + Math.round(Math.min(C.icedMax, C.iced * n) * 100) + "%. "; }   // (DEEP FREEZE, in a battle)
 // REFUND (js/cardburn.js): the line of a KELVIN+CROSS card's pane that goes on an attack and costs something
-function _ciRefund(c) { return c.k === "tactic" && typeof cardIsRefund === "function" && cardWaysOn() && cardIsRefund(c.id) && tacticCost(c.id) > 0 ? "if the attack lands, 1 energy you paid goes back into your deck, once an attack." : ""; }
+function _ciRefund(c) { return c.k === "tactic" && typeof cardIsRefund === "function" && cardBattleOneHand() && cardIsRefund(c.id) && tacticCost(c.id) > 0 ? "if the attack lands, 1 energy you paid goes back into your deck, once an attack." : ""; }
 // MULTIPACK (js/cardburn.js): the line of a MOREWATT! card's pane; in your round, whether it is on now
 function _ciPack(c) {
-    if (!(c.k === "tactic") || typeof cardIsPack !== "function" || !cardIsPack(c.id) || !cardWaysOn()) return ""; const rule = "the 2nd MOREWATT! card you play in a round costs 1 less.", L = _cb.phase === "on" && _cb.tc ? cardRound(_cb).filter(x => x.pack) : [];
+    if (!(c.k === "tactic") || typeof cardIsPack !== "function" || !cardIsPack(c.id) || !cardBattleOneHand()) return ""; const rule = "the 2nd MOREWATT! card you play in a round costs 1 less.", L = _cb.phase === "on" && _cb.tc ? cardRound(_cb).filter(x => x.pack) : [];
     return !L.length ? rule : L.some(x => x.second) ? "used this round. Again next round." : "this one is your 2nd this round: 1 less.";
 }
 function _ciExpire() { if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.rob || typeof cardDiscardN !== "function") return ""; const n = cardDiscardN(_cb.rob), C = CARD_CHANCE.expiration_date; return "Now " + n + (n === 1 ? " card" : " cards") + " there: +" + Math.round(Math.min(C.expireMax, C.expire * n) * 100) + "%. "; }   // (EXPIRATION DATE in a battle: the enemy's discard pile as it is now)
@@ -350,11 +351,11 @@ function cardInfo(c) {
     if (typeof t === "function") t = t(); t = t || ["", "", ""];
     const words = []; for (const m of face.matchAll(/\[\[([^\]]+)\]\]/g)) { const w = m[1]; if (CARD_WORDS[w] && !words.some(x => x[0] === w) && t[0].indexOf(w + " ") < 0) words.push([w, CARD_WORDS[w]]); }   // (one its tip has explained is not said twice)
     words.sort((a, b) => /^(BURN|DUMP|RECYCLE|DRAW|ON ICE)$/.test(b[0]) - /^(BURN|DUMP|RECYCLE|DRAW|ON ICE)$/.test(a[0]));   // (what is done to a deck first: the newest words, and nothing else on the screen says them)
-    return { name, how: _ciHow(c), know: t[0] || "", good: t[1] || "", bad: t[2] || "", inst: _ciInstinct(c, face), words: words.slice(0, c.k === "attack" || t[0].length > 95 ? 1 : 2).concat(_ciPack(c) ? [["MULTIPACK", _ciPack(c)]] : []).concat(_ciRefund(c) ? [["REFUND", _ciRefund(c)]] : []) };
+    return { name, how: _ciHow(c), know: t[0] || "", good: t[1] || "", bad: t[2] || "", inst: _ciInstinct(c, face), words: (c.k === "tactic" && typeof tacticStacker === "function" && tacticStacker(c.id) ? [["STACKER", CARD_WORDS.STACKER]] : []).concat(words.slice(0, c.k === "attack" || t[0].length > 95 ? 1 : 2)).concat(_ciPack(c) ? [["MULTIPACK", _ciPack(c)]] : []).concat(_ciRefund(c) ? [["REFUND", _ciRefund(c)]] : []) };
 }
 // the pane's insides. `pairs`: the battle's own line
 function _ciEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|DUMP|RECYCLE|DRAW|ON ICE|REFUND|MULTIPACK|BURNED|BURN|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
+function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|DUMP|RECYCLE|DRAW|ON ICE|REFUND|MULTIPACK|STACKER|BURNED|BURN|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
 function cardInfoHTML(I, pairs) {
     if (!I) return ""; const row = (cls, k, v) => v ? '<div class="ci-r ' + cls + '"><i>' + k + "</i><p>" + v + "</p></div>" : "";
     return (I.how ? '<div class="ci-how">' + _ciHi(I.how) + "</div>" : "") + row("know", "GOOD TO KNOW", _ciHi(I.know)) + row("inst", "INSTINCT", I.inst ? _ciHi(I.inst) + (pairs ? "<em>" + _ciHi(pairs) + "</em>" : "") : "")
@@ -363,8 +364,9 @@ function cardInfoHTML(I, pairs) {
 }
 // a card of the collection, the shop or a pack (js/cards.js, js/decks.js tacticCardOf, js/energy.js energyCardOf) as cardInfo reads it
 function cardInfoOf(c) { return !c ? null : c.kind === "tactic" && c.tacticId ? { k: "tactic", id: c.tacticId } : c.kind === "energy" ? { k: "energy", el: c.el } : { k: "equip", c }; }
-function cardInfoEl2(c) {   // that card's pane as a page element, or null
-    const I = cardInfo(cardInfoOf(c)); if (!I || typeof document === "undefined") return null; const d = document.createElement("div"); d.className = "ci-pane ci-in"; d.innerHTML = cardInfoHTML(I, ""); return d;
+function cardInfoEl2(c, face) {   // that card's pane as a page element, or null. `face`: its face on the page (the collection, the deck builder): the ways to play it are shown over its words as in a battle, and a tap on one shows the card played that way
+    const I = cardInfo(cardInfoOf(c)); if (!I || typeof document === "undefined") return null; const d = document.createElement("div"), id = face && c.kind === "tactic" ? c.tacticId : null, ways = id && typeof cardWaysLookHTML === "function" ? cardWaysLookHTML(id, "") : "";
+    d.className = "ci-pane ci-in" + (c.kind === "tactic" ? " tac" : ""); d.innerHTML = ways + cardInfoHTML(I, ""); if (ways) cardWaysLookWire(d, id, face); return d;
 }
 
 // ── IN THE BATTLE: beside the card risen in the fan ──

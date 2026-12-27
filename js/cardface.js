@@ -78,11 +78,12 @@ function cardFaceHTML(o) {
         : '<div class="fc-art"><svg class="fc-plate" viewBox="0 0 100 100"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#070b16" stroke="' + c + '" stroke-width="4"/></svg><span class="fc-sym">'
             + (o.sym ? sym(o.sym) : o.elsym && typeof iconSVG === "function" ? iconSVG(o.elsym, "#fff", 74) : "") + "</span>" + badge + "</div>";
     const band = T ? '<div class="fc-band ' + T[1] + '">' + (_CF_GLYPH[T[1]] || "") + T[0] + (o.typeNote ? "<small>" + _cfaceEsc(o.typeNote) + "</small>" : "") + "</div>" : "";
-    const mk = o.card && typeof cardMakerOf === "function" ? cardMakerOf(o.card) : null; if (mk) return cardMakerFaceHTML(o, mk, { vars, col: c, rar, band, cost });   // (THE CARD MAKERS, 2026-12-25: a card of theirs in its maker's own frame, js/cardmakers.js)
+    const tag = o.tag ? '<div class="fc-tag">' + _cfaceEsc(o.tag) + "</div>" : "";   // (what kind of card it is, in one word: STACKER, js/decks.js)
+    const mk = o.card && typeof cardMakerOf === "function" ? cardMakerOf(o.card) : null; if (mk) return cardMakerFaceHTML(o, mk, { vars, col: c, rar, band: band + tag, cost });   // (THE CARD MAKERS, 2026-12-25: a card of theirs in its maker's own frame, js/cardmakers.js)
     const shape = (CARD_FACE_SHAPES[o.shape] || CARD_FACE_SHAPES.one)(c);
     const name = String(o.name || "");
     return '<div class="fc-card' + (o.cost === null || o.cost === undefined ? " no-cost" : "") + '" style="' + vars + '"><div class="fc-face"></div>' + art + rar
-        + '<div class="fc-kind">' + _cfaceEsc(o.kind) + "</div>" + band + cost
+        + '<div class="fc-kind">' + _cfaceEsc(o.kind) + "</div>" + band + tag + cost
         + '<div class="fc-name' + (name.length > CARD_FACE.longName ? " long" : "") + '">' + _cfaceEsc(name) + "</div>"
         + '<div class="fc-who">' + (o.role ? '<svg class="fc-ri" viewBox="0 0 16 16"><polygon points="' + _CF_HEX + '" fill="' + (CARD_FACE_ROLE[o.role] || c) + '"/></svg>' : "") + _cfaceEsc(o.who) + "</div>"
         + (o.target ? '<div class="fc-tgt">' + shape + _cfaceEsc(o.target) + "</div>" : "")

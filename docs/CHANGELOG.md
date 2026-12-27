@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17ya` · branch `claude/element-chart` (over `2026-11-17xx`) · YOUR DECKS' CARDS IN THE COLLECTION, SEEN AS IN A BATTLE; STACKER
+- **The owner:** "whenever I go look at my collection, I could tap a card and it pulls up the information like it would in a battle, about, like how you can upgrade the card"; a name for the cards whose bonus grows: "STACKER".
+- **The collection** now holds your decks' cards (CARDS, first) beside the EQUIP cards. It had only the EQUIP cards.
+- **A tap on one** brings it up large with the battle's pane beside it, and the ways to play it: a tap on NORMAL, CHEAP, OVERLOAD or REFILL shows the card's price and words that way. The deck builder's cards do the same; before, a tap there only said to drag.
+- **STACKER** on seven cards' faces and panes. A name only: no rule, cost or number is changed. `CARD-WORDS.md` §4b.
+- `js/cardsui.js`, `js/cardinfo.js`, `js/cardburn.js`, `js/cardface.js`, `js/decks.js`, `game.html`; `tests/cardinfo.js`.
+- **Verified:** the suites it touches (named in the commit); looked at in a browser at an iPad's size both ways round. The full run: CARDS_VERIFIED_HERE. Not verified: a real iPad.
+
 ### Build `2026-11-17xx` · branch `claude/element-chart` (first stamped `xw`; over main's `2026-11-17xv`; the owner, 2026-12-27: "Yes, push him live once the tests pass") · THE PLAYER, TALLER, WITH AN OLD MONITOR
 - **The owner:** "a longer rectangle style body, that's more vertical"; "three wires [...] broken up frequencies that don't match"; "Make the screen bulge out like an old CRT monitor [...] some cool and cute faces that are super Dos". The whole of it, word by word: `CLAY-STYLE.md` §10.
 - **The player** is one tall dark grey body, half again as tall as the cube was, floating on three short wires with a square wave of its own running down each. His screen, the top two thirds, swells out like an old monitor's: a `C:\>` prompt with a blinking cursor, his two green dashes, and every 5 seconds while he stands one of eight DOS faces. Angry, the screen is red and his eyes slant in.
