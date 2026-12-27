@@ -4,12 +4,24 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17zd` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17zc`; not on main) · WILDFIRE, EMBER HOOD'S ABILITY, IN PLACE OF EMBER PICKUP
+### Build `2026-11-17zf` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ze`; not on main) · WILDFIRE, EMBER HOOD'S ABILITY, IN PLACE OF EMBER PICKUP
 - **The owner,** asking what the lit tiles on the battle floor were (the cyan ones: the hexes a card in your hand can be used on; the orange one: EMBER HOOD's fire-energy pickup), then of the pickup: "Maybe make a fire icon, or [...] a little physical energy ball, and only make it for secondary and ultimates"; "Wait, it doesn't make sense though, because you can't plan it and it only lasts one's turn."; "Now we just need to rework it I think". By question box: "Stronger burning"; "No ball"; "Every attack that lands"; "It spreads"; its name: "WILDFIRE".
 - **WILDFIRE:** every attack of EMBER HOOD's that lands on an enemy already BURNING sets every enemy beside that one BURNING too. Yours and a robot's. `PASSIVES.md`.
 - **EMBER PICKUP is removed:** no pickup, no lit tile, no fire energy from walking onto it.
 - **The agent's, PROVISIONAL:** the burn it spreads lasts 2 turns; it does not jump on from those it reaches in the same blow.
 - **Verified:** `passives` (10 checks; WILDFIRE on real blows: a burning enemy spreads to the one beside it and not farther, a Secondary's blow too, said once a round, nothing from an enemy not burning or from another creature's blow, no pickup left). **Not verified:** a robot's EMBER HOOD in a whole fight; on an iPad; by a person.
+
+### Build `2026-11-17ze` · branch `claude/element-chart` (over main's `zd`) · METAL'S THREE ATTACK CARD PICTURES
+- **The owner:** "Yes" to drawing them; of the first drafts, "the mage, his knives aren't facing the camera. They should. And the accelerator bug has icicles around him, and that's not metal. It doesn't need to have any rings around it, and he doesn't need to be bouncing."; of the second, "Sure".
+- **DEADWEIGHT's CHAIN HOOK, SILVERHOOD's THERE AND BACK and the ACCELERATOR BUG's FAST LANE** have their approved pictures on their cards. The three are still had only in the test chamber. No rule changed.
+- `img/cards/attack/`, `js/cardbattle.js` (`CARD_BATTLE_ART`), `js/cardface.js` (`CARD_FACE_PIC_Y`: which strip of the picture DEADWEIGHT's and SILVERHOOD's cards show), `design/cards/attack/` (`bake_attack.js`, `fx_metal.js`); `ATTACK-CARD-ART.md` §4.
+- the suites `cardbattle`, `formcards`, `images`, `bundle`, `index`, `bible`, `catalog`, `testchamber`, `uniform`, `cardfan`, `cardface`, all passing; the three cards looked at in a card battle in a browser at 1180 by 820. The full run follows. Not seen on an iPad.
+
+### Build `2026-11-17zd` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-11-17zb` over main's `yy`, then `2026-11-17zd` over main's `zc`; on main on the owner's "Push", 2026-12-27) · THE ENEMY'S SPEED NOTCHES
+- **The owner:** "Add the speed notches to the enemy tiles too".
+- **In a battle** each enemy creature's tile has SPEED and its notches, as yours: one SLOW (orange), two NORMAL (yellow), three FAST (green). Their tiles keep their places: where an enemy comes in the round is still not told while you plan. No rule changed.
+- `js/battleui.js` (`uniFoeSpeed`, `uniSpeedHTML`), `game.html`; `UI-STYLE.md`, The speed order on your followers' tiles.
+- **Verified:** the full run on `2026-11-17zb`, 163 suites, all passing (commit `cdbb2211`); after main's `zc` was merged in, the suites it touches on `zd`, the full run following; in a browser at 1180 by 820 and 1024 by 768. Not tried on an iPad.
 
 ### Build `2026-11-17zc` · branch `claude/start-game-project-HSh7Z` (built as `2026-11-17yx` over main's `yu`, merged with main's `2026-11-17yz`; on main on the owner's "Push", 2026-12-27) · FOUR MORE ICE CARDS; THE ICE BY ICE CREATURES AND THE BANK; A FOLLOWER'S ENERGY INTO THE BANK
 - **The owner:** "Make more Ice cards that use the freeze"; picked "PERMAFROST, SNOWBALL" and "FLASH FREEZE, LONG WINTER"; how many cards on ice: "Equal to how many ice type creatures you have", "you can have one if you have no followers"; "You have to have ice in the bank": "One ICE energy per frozen card"; "you can take any energy from your followers and put it into your bank": "A rule for everyone", "As much as the bank has room for".

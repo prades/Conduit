@@ -123,7 +123,7 @@
 | Ability | BUILDS UP SPEED: +10% on its next attack for each hex it rolled itself that turn, 50% at most | OPENS WOUNDS: 30% more damage to a bleeding enemy | FRIENDS NEARBY ARE FAST: a friend next to it as the round begins walks 1 hex farther |
 | Ultimate, 5 energy | SKY DROP: a hex within 5 and the 6 round it, 2 × its power, Crushing; it lands there | ONE FOR EVERYONE: every enemy, 1.2 × its power, Piercing | LAUNCH THE TEAM: each friend lands beside the enemy nearest it, 1.5 × that friend's own power, in its own element |
 
-- **Its cards:** METAL ENERGY (a cut steel diamond) and its ward CHAINMAIL LINER (`WARD-CARDS.md`), quick drafts to approve. The attack cards have **no picture of their own yet**.
+- **Its cards:** METAL ENERGY (a cut steel diamond) and its ward CHAINMAIL LINER (`WARD-CARDS.md`), quick drafts to approve. The three second attacks' cards have their pictures, approved 2026-12-27, since build `2026-11-17ze` (`ATTACK-CARD-ART.md` §4).
 - **The robots:** one with METAL's three casts all six moves and has the abilities, by the same rules. It opens its FAST LANE only when it can strike nobody from where it stands.
 - **In a fight in real time** (the fallback): plain stand-ins; LAUNCH THE TEAM moves nobody there.
 - **Pictures from the game:** `../design/evolutions/metal/rounds/in-game-attacks.jpg`.

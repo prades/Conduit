@@ -22,7 +22,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-26, GRAVEL and the robots that ask** (`ROCK-LINE.md` §9, `FACILITY-CIRCUIT.md` §2.15), all the agent's to approve or change: GRAVEL's lines, his decks and how GRIND plays, that he stands in the East Rubble; every robot's new question words; asking from 4 tiles and falling quiet past 6.
 
-**Open 2026-12-27, the METAL line** (`METAL-LINE.md` §6, built in the test chamber): every number and name there; the energy card's and the ward's pictures; the attack cards' pictures (none drawn); a robot who sends them, and how a player finds METAL; their map uses. And the MANTA RAY: the owner said on 2026-12-18 that it is METAL's Technician; the ACCELERATOR BUG is that now, and the MANTA RAY is electric in the code: does it stay electric?
+**Open 2026-12-27, the METAL line** (`METAL-LINE.md` §6, built in the test chamber): every number and name there; the energy card's and the ward's pictures; (the attack cards' pictures: approved 2026-12-27); a robot who sends them, and how a player finds METAL; their map uses. And the MANTA RAY: the owner said on 2026-12-18 that it is METAL's Technician; the ACCELERATOR BUG is that now, and the MANTA RAY is electric in the code: does it stay electric?
 
 **Found 2026-12-27, the attack pose held in a card battle:** once a turn is over the game stops counting an attack's motion (`js/npc.js`, `attackAnim` stays at 2.0), so a follower's body stays in its attack pose until it acts again (read in the engine for JELLY RAM too). METAL's three ease back to rest in the 3D view (`view3d/attacks_metal.js` `swing`); the others not changed. Settle all of them?
 
@@ -1305,7 +1305,7 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 11. **The enemies' plan:** whom they go for and whether they block, picked as the round begins (before your cards); a lure or BAIT you place outranks it, SMOKE STEP hides from it; HOUSE EDGE, played while you plan, still lowers their block odds (the roll is read against the odds at END TURN). Keep?
 12. **The strip** along the bottom while the round plays out (yours teal, theirs red, the one acting lit, `· BLOCKS` on a blocker) and the log's lines (`BY SPEED · ...`, `A TIE · A COIN FLIP · MAGE FIRST`, `... MISSES (IT MOVED)`): words and look the agent's ("Will make it pretty later").
 
-13. **The squad's order on its tiles** (2026-12-27, build `2026-11-17yy`, `UI-STYLE.md`): should the enemies' tiles have their speed notches too? (Whether a tie should be settled as the round begins, so the numbers were always 1, 2, 3, went with the numbers, removed the same day.)
+13. *(Answered 2026-12-27: "Add the speed notches to the enemy tiles too", build `2026-11-17zd`.)* **The squad's order on its tiles** (`UI-STYLE.md`): should the enemies' tiles have their speed notches too? (Whether a tie should be settled as the round begins went with the numbers, removed the same day.)
 
 ### 2-intel. INTELLIGENCE and FROST MAW (2026-12-19; `COMBAT.md` §12, `INSTINCT-BATTLES.md` §9; implemented, not stamped): what is the agent's
 1. **The tiers' values** (lowest 55%, low 65%, average 75%, high 85%, highest 95%) and the tier read from each of the owner's vibes. One table to retune: `js/evolution.js` `INTELLIGENCE`.

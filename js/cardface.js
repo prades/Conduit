@@ -61,6 +61,10 @@ function cardFaceFx(t, shade) {
 function cardFacePlain(t) { return String(t == null ? "" : t).replace(/\[\[([^\]]+)\]\]/g, "$1").replace(/\{\{([^}]+)\}\}/g, "$1").replace(/<<(.+?)>>/g, "$1"); }
 // the foot may carry <b> and nothing else
 function _cfFoot(t) { return _cfaceEsc(t).replace(/&lt;(\/?)b&gt;/g, "<$1b>"); }
+// Which strip of an attack's picture this face's short window shows: 35% down (game.html .fc-art.pic), but these forms' (METAL's, 2026-12-27: DEADWEIGHT's hook hangs low, SILVERHOOD's hood stands high;
+// only until METAL has its species borders, whose window is their own, js/formcards.js).
+const CARD_FACE_PIC_Y = { deadweight: 54, silverhood: 24 };
+function _cfacePicY(pic) { const m = /cards\/attack\/([a-z]+)_/.exec(pic), y = m && CARD_FACE_PIC_Y[m[1]]; return y ? ";background-position:center " + y + "%" : ""; }
 function cardFaceHTML(o) {
     o = o || {};
     if (o.form && typeof formCardFaceHTML === "function") return formCardFaceHTML(o);   // (A FOLLOWER'S OWN CARD, 2026-12-26: its species' border, its element's colour, js/formcards.js)
@@ -75,7 +79,7 @@ function cardFaceHTML(o) {
     const rar = o.rarity ? '<div class="fc-rar" role="img" aria-label="RARITY · ' + (o.rarityName ? _cfaceEsc(o.rarityName) + " · " : "") + o.rarity + ' OF 6">' + [1, 2, 3, 4, 5, 6].map(i => '<i class="' + (i <= o.rarity ? "on" : "") + '"></i>').join("") + "</div>" : "";
     const sym = id => typeof cardIconSvg === "function" ? cardIconSvg(id) : "";
     const badge = o.typ ? '<span class="fc-typ">' + sym("type:" + o.typ) + "</span>" : "";
-    const art = o.pic ? '<div class="fc-art pic" style="background-image:url(\'' + _cfaceEsc(o.pic) + '\')">' + badge + "</div>"
+    const art = o.pic ? '<div class="fc-art pic" style="background-image:url(\'' + _cfaceEsc(o.pic) + '\')' + _cfacePicY(o.pic) + '">' + badge + "</div>"
         : '<div class="fc-art"><svg class="fc-plate" viewBox="0 0 100 100"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#070b16" stroke="' + c + '" stroke-width="4"/></svg><span class="fc-sym">'
             + (o.sym ? sym(o.sym) : o.elsym && typeof iconSVG === "function" ? iconSVG(o.elsym, "#fff", 74) : "") + "</span>" + badge + "</div>";
     // (o.tag: what kind of card it is, in one word, STACKER, js/decks.js: THE SECOND HALF OF THE ONE RIBBON, after its type; the owner, 2026-12-27, of three drafts: "C, one ribbon")
