@@ -644,12 +644,14 @@ function _ccMods(R, N, a, mt, play, afford, forms) {
         if (C.pyre && C.pyre * (cardBurned(R) + 1) < 0.2) return false;   // (NOTHING LEFT TO LOSE: with little burned it is not worth its energy)
         return true; })
         .sort((p, q) => ((q === first) - (p === first)) || (!!CARD_CHANCE[p].chain - !!CARD_CHANCE[q].chain) || (lacks(CARD_CHANCE[q]) - lacks(CARD_CHANCE[p])) || _ccMult(R, CARD_CHANCE[q]) - _ccMult(R, CARD_CHANCE[p]));
+    const d8 = x => !!(CARD_CHANCE[x] && CARD_CHANCE[x].budget && CARD_CHANCE[x].attack), shoveNow = cands.indexOf("shove") >= 0;
     for (const id of cands) { if (R.tc.hand.indexOf(id) < 0) continue; const way = _ccWay(id, hp, afford); if (way === null) continue; let C = cardWayCard(id, way), fed = null;   // (one it burned for FEED THE FIRE is gone)
         const stat = m => !!(m.C.status || m.C.sure || m.C.flash);
         if (C.raw && play.mods.some(stat)) continue;   // (RAW POWER: never with a status card on the same hit; it would cancel it)
         if ((C.status || C.sure || C.flash) && play.mods.some(m => m.C.raw)) continue;
         if (R.P.fresh && C.status && play.mods.some(m => m.C.status)) continue;   // (BLIGHT: one status card a hit)
         if (C.chain && !cardRound(R).length) continue;   // (CHAIN REACTION: last, and never as the only card of its round so far)
+        if (d8(id) && ((shoveNow && id !== "shove") || play.mods.some(m => d8(m.id)))) continue;   // (ONE OF DOUBLE EIGHT'S FOUR A HIT, POKE, SHOVE, LUCKY SWING, BULK BUY: the owner, 2026-12-27, of the two robots' sides built, "Theirs + my one-per-hit limit": a robot never stacks its free cards; SHOVE, when it is its time, is the one)
         if (C.feed) { fed = _ccFeedPick(R, id, _ccCost(a, id), a.role === "sniper" ? 1 : 0, forms); if (!fed) continue; }
         const paid = _ccWayPay(a, id, way); if (!paid) continue; _ccUse(id, way); if (typeof diceKitPaid === "function") diceKitPaid(a, "chance", id, []);
         if (fed) { const L = fed.kind === "energy" ? R.en.hand : R.tc.hand, i = L.indexOf(fed.id); if (i >= 0) { L.splice(i, 1); cardBurnAdd(R, fed.id); C = cardFeedCard(C, fed); } }   // (FEED THE FIRE: its card burned)
