@@ -63,6 +63,41 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('HUNKER on a block: it blocks, the first hit on it does 25% less (100 is 75), the next the whole (the block\'s own half comes after, as ever)', () => { same(B.hunker, true, 'placed'); same(JSON.stringify(B.blk), '[true,0.75]', 'blocking, softened'); same(JSON.stringify([B.g1, B.g2, B.soft]), '[75,100,0]', 'the first hit, the second, spent'); });
     check('STEADY: its next attack cannot miss (nothing rolled); the card is its turn; UNDO takes it back', () => { same(B.steady, true, 'played'); same(B.st, true, 'steady'); same(B.rolls, null, 'no roll: it cannot miss'); same(B.spentIs, true, 'its turn'); ok(B.undoS, 'undone'); same(B.stBack, false, 'no longer steady'); });
 
+    group('THE EIGHT BUDGET CARDS (the owner, 2026-12-26: "Push, make more budget options", all eight of the agent\'s drafts)');
+    const D = J(`(function(){ const ids = ['poke', 'shove', 'lucky_swing', 'bulk_buy', 'snack', 'huddle', 'spare_change', 'rain_check'], roles = ['brawler', 'sniper', 'camper'], o = {};
+        o.defs = ids.map(id => [tacticDef(id).name, tacticType(id), tacticBudget(id), tacticStarter(id), roles.map(r => tacticCostFor(id, r)).join(''), tacticRarity(id)].join('|'));
+        o.pack = [EQUIP_PACK, EQUIP_PACK2].map(P => equipPackTactics(P).filter(c => c && ids.indexOf(String(c.id || '').replace(/^tactic:/, '')) >= 0).length).join(); o.maker = ids.map(cardMakerOf).filter(m => m === 'double8').length;
+        const { f, a } = __one(['poke', 'shove', 'lucky_swing', 'bulk_buy', 'snack', 'spare_change', 'rain_check', 'huddle'], []), sq = _cbSquad().filter(u => u.isFollower), g = sq.find(u => u !== f), h = sq.find(u => u !== f && u !== g);
+        f._cbModsOn = [CARD_CHANCE.poke]; o.poke = cardBattleMod(f, a).mult; f._cbModsOn = [CARD_CHANCE.shove]; const sh = cardBattleMod(f, a); o.shove = [sh.mult, sh.push];
+        _cb.tc.d8 = 0; f._cbModsOn = [CARD_CHANCE.bulk_buy]; o.bulk = [cardBattleMod(f, a).mult]; f._cbModsOn = null; o.play = cardBattlePlay(f, 'chance', 'bulk_buy', a); o.d8 = cardD8N(_cb); f._cbModsOn = [CARD_CHANCE.bulk_buy]; o.bulk.push(cardBattleMod(f, a).mult); _cb.tc.d8 = 9; o.bulk.push(cardBattleMod(f, a).mult); _cb.tc.d8 = 1; f._cbModsOn = null; cardBattleUndo(); cardBattleUndo(); o.d8back = cardD8N(_cb);
+        const rnd0 = CARD_BATTLE.deal.rnd, T0 = _cb.turn; f._cbLuck = null; f._cbModsOn = [CARD_CHANCE.lucky_swing]; o.luck = [cardBattleMod(f, a).mult]; _cb.playing = true; CARD_BATTLE.deal.rnd = () => 0.2; o.luck.push(cardBattleMod(f, a).mult); CARD_BATTLE.deal.rnd = () => 0.9; o.luck.push(cardBattleMod(f, a).mult); _cb.turn = Object.assign({}, T0); o.luck.push(cardBattleMod(f, a).mult); _cb.playing = false; _cb.turn = T0; CARD_BATTLE.deal.rnd = rnd0; f._cbModsOn = null; f._cbLuck = null;
+        f.health = Math.round(f.maxHealth * 0.5); const h0 = f.health; o.snack = cardBattlePlay(f, 'chance', 'snack', true); o.healed = Math.round((f.health - h0) / f.maxHealth * 100); o.spent = _cbSpent(f);
+        const e0 = cardBattleEnergyOf(g).length; o.spare = cardBattlePlay(g, 'chance', 'spare_change', true); o.en = cardBattleEnergyOf(g).slice(e0).join();
+        _cb.tc.pool = ['hunker']; _cb.pile = []; _cbPileSync(_cb); const left0 = _cbPileLeft(_cb), n0 = _cb.tc.hand.length + _cb.en.hand.length; o.rain = cardBattlePlay(h, 'chance', 'rain_check', true); o.drew = [left0 - _cbPileLeft(_cb), _cb.tc.hand.length + _cb.en.hand.length - n0, _cb.tc.hand.indexOf('rain_check') < 0];   /* (one off the deck; the hand one card fewer for RAIN CHECK and one more for the card drawn) */
+        o.huddle = cardBattleTeam('huddle'); o.soft = sq.map(u => u._cbTeamSoft).join(); o.hit = [cardBattleTeamSoft(g, a, 100), cardBattleTeamSoft(g, a, 100), cardBattleTeamSoft(h, f, 100), h._cbTeamSoft]; o.again = cardBattleTeam('huddle'); return o; })()`);
+    check('eight cards, each free for any class and of the lowest rarity: four MODIFY cards for an attack, three ACTION cards and a TEAM card; all DOUBLE EIGHT\'s; none in Pack 1 or Series 2', () => {
+        same(D.defs.join(' / '), 'POKE|modify|true|false|000|unrefined / SHOVE|modify|true|false|000|unrefined / LUCKY SWING|modify|true|false|000|unrefined / BULK BUY|modify|true|false|000|unrefined / SNACK|action|true|false|000|unrefined / HUDDLE|team|true|false|000|unrefined / SPARE CHANGE|action|true|false|000|unrefined / RAIN CHECK|action|true|false|000|unrefined', 'the eight'); same(JSON.stringify([D.pack, D.maker]), '["0,0",8]', 'in no other pack; their maker');
+    });
+    check('POKE +10%; SHOVE a quarter less and a PUSH of 1; BULK BUY +5% for each DOUBLE EIGHT card played this battle, itself too (none: nothing; one: +5%; nine: +25% at most), a card taken back no longer counted; LUCKY SWING no flip while you plan, one flip an attack (+30% lucky, the same on its next blow, 10% less unlucky on the next attack)', () => {
+        same(JSON.stringify([D.poke, D.shove]), '[1.1,[0.75,1]]', 'POKE, SHOVE'); same(JSON.stringify([D.play, D.d8, D.bulk, D.d8back]), '[true,1,[1,1.05,1.25],0]', 'BULK BUY'); same(JSON.stringify(D.luck), '[1,1.3,1.3,0.9]', 'LUCKY SWING');
+    });
+    check('SNACK heals its follower a tenth and is its turn; SPARE CHANGE puts 1 NEUTRAL energy on its follower; RAIN CHECK draws the next card; HUDDLE (yours to play, no follower\'s turn): each follower\'s next enemy hit a quarter less, once, and not one of your own blows', () => {
+        same(JSON.stringify([D.snack, D.healed, D.spent]), '[true,10,true]', 'SNACK'); same(JSON.stringify([D.spare, D.en]), '[true,"none"]', 'SPARE CHANGE'); same(JSON.stringify([D.rain, D.drew]), '[true,[1,0,true]]', 'RAIN CHECK');
+        same(JSON.stringify([D.huddle, D.soft, D.hit, D.again]), '[true,"0.75,0.75,0.75",[0.75,1,1,0.75],false]', 'HUDDLE');
+    });
+
+    group('IN A REAL BLOW (js/helpers.js applyDamage): the cards whose effect is on damage taken or dealt, struck for real');
+    const X = J(`(function(){ const o = {}; const { f, a } = __one(['hunker', 'hunker', 'huddle', 'poke'], []), sq = _cbSquad().filter(u => u.isFollower), g = sq.find(u => u !== f), h = sq.find(u => u !== f && u !== g);
+        const blow = (t, by, n) => { t.health = t.maxHealth = 100000; const h0 = t.health; applyDamage(t, n || 400, by); return h0 - t.health; };
+        const blocked = blow(g, a);   /* (a blow on it with no block, to compare) */
+        o.hunker = cardBattlePlay(g, 'chance', 'hunker', true); const first = blow(g, a), second = blow(g, a); o.h = [g._cbBlock === true, Math.round(first / second * 100) / 100, Math.round(second / blocked * 100) / 100];
+        const bare = blow(h, a); o.huddle = cardBattleTeam('huddle'); const hud1 = blow(h, a), hud2 = blow(h, a); o.t = [Math.round(hud1 / bare * 100) / 100, Math.round(hud2 / bare * 100) / 100];
+        const plain = blow(a, f); f._cbModsOn = [CARD_CHANCE.poke]; const poked = blow(a, f); f._cbModsOn = null; o.p = Math.round(poked / plain * 100) / 100; o.raw = [blocked, first, bare, hud1, plain, poked].every(n => n > 0); return o; })()`);
+    check('HUNKER on a block: the first real blow on it a quarter less than the next (it did nothing in a real blow till this fix: js/helpers.js asked the guard only for PERFECT BLOCK, COUNTER and BASTION), the second a block\'s half; HUDDLE: a follower\'s next real blow a quarter less, the one after whole; POKE: a real blow of its follower +10%', () => {
+        same(X.raw, true, 'every blow landed'); same(X.hunker, true, 'HUNKER played'); same(JSON.stringify(X.h), '[true,0.75,0.5]', 'blocking; its first blow three quarters of its second; its second a block\'s half of a bare blow');
+        same(JSON.stringify([X.huddle, X.t]), '[true,[0.75,1]]', 'HUDDLE'); same(X.p, 1.1, 'POKE');
+    });
+
     group('THE STARTER PACK');
     const P = J(`(function(){ if (cardBattleActive()) cardBattleReset(); deckReset(); const o = { had0: starterPackHad(), own0: ['jab', 'hunker', 'steady'].map(tacticOwned).join() }; deckEnsure(); deckActive().cards = { 'energy:none': 10 };   /* (the tutorial's deck: ten NEUTRAL energy, no card) */ const d0 = deckCount(deckActive(), 'tactic');
         o.give = starterPackGive(); o.again = starterPackGive(); o.own = ['jab', 'hunker', 'steady'].map(tacticOwned).join(); const d = deckActive(); o.deck = ['jab', 'hunker', 'steady'].map(id => deckHas(d, deckKeyTactic(id))).join(); o.added = deckCount(d, 'tactic') - d0; o.had = starterPackHad();
@@ -71,6 +106,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('given once: two of each of the three, yours, into the deck in use; a second giving gives nothing; kept in the save and back from it; a save holding its cards counts as given, one without them not', () => {
         same(JSON.stringify([P.had0, P.own0]), '[false,"0,0,0"]', 'before'); same(JSON.stringify([P.give, P.again, P.own, P.deck, P.added, P.had]), '[true,false,"2,2,2","2,2,2",6,true]', 'given');
         same(JSON.stringify([P.saved, P.back]), '[true,"true|2,2,2|false"]', 'saved and loaded'); same(JSON.stringify([P.byCards, P.fresh]), '[true,false]', 'by its cards; a game without');
+    });
+
+    group("DOUBLE EIGHT'S PACK (the owner, 2026-12-26: \"A cheap pack in the card shop\")");
+    const K = J(`(function(){ if (cardBattleActive()) cardBattleReset(); const P = EQUIP_PACKS.find(p => p.id === 'double8'), idOf = c => String(c.id || '').replace(/^tactic:/, ''), ids = equipPackTactics(P).map(idOf);
+        const o = { on: equipPackOnSale(P) && !equipPackLocked(P), price: P.price, pool: ids.slice().sort().join(), all: ids.every(tacticD8), others: [EQUIP_PACK, EQUIP_PACK2].map(Q => equipPackTactics(Q).filter(c => tacticD8(idOf(c))).length).join(), cards: _cdPackCards(P), says: _cdPackGuarantee(P) };
+        shardCount = 100; const own0 = {}; for (const id of ids) own0[id] = tacticOwned(id); const got = equipPackOpen(7, P); o.got = got ? got.length : null; o.diff = !!got && new Set(got).size === got.length; o.paid = 100 - shardCount;
+        o.gain = got ? got.map(k => tacticOwned(deckKeyId(k)) - own0[deckKeyId(k)]).join() : ''; o.energy = equipPackLast && equipPackLast.energy ? equipPackLast.energy.length : -1; shardCount = 10; o.poor = equipPackWhyNot(P); return o; })()`);
+    check('on sale from the start at 40 shards; it holds DOUBLE EIGHT\'s eleven cards and nothing else, and no other pack holds one of them; opened: two different cards, two of each yours, no energy, 40 shards paid; without the shards it says how many more', () => {
+        same(JSON.stringify([K.on, K.price, K.all, K.others]), '[true,40,true,"0,0"]', 'on sale, its price, its cards its own'); same(K.pool, 'bulk_buy,huddle,hunker,jab,lucky_swing,poke,rain_check,shove,snack,spare_change,steady', 'its eleven');
+        same(JSON.stringify([K.got, K.diff, K.paid, K.gain, K.energy]), '[2,true,40,"2,2",0]', 'opened'); same(JSON.stringify([K.cards, K.says, K.poor]), '[4,"TWO OF EACH","NEED \u25c630 MORE"]', 'the sheet\'s words; too few shards');
     });
 
     console.log(failures ? '\n' + failures + ' FAILING' : '\nall passing'); failLoudExit(failures);

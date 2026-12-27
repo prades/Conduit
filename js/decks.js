@@ -92,6 +92,9 @@ function tacticIs(id) { return typeof CARD_CHANCE !== "undefined" && !!CARD_CHAN
 function tacticBanned(id) { const d = tacticDef(id); return !!d && !!d.banned; }
 // THE STARTER CARDS (js/cardbattle.js CARD_CHANCE `starter`: JAB, HUNKER, STEADY; the owner, 2026-12-26): never in a pack or on the card shop's shelf (the agent's, PROVISIONAL)
 function tacticStarter(id) { const d = tacticDef(id); return !!d && !!d.starter; }
+// DOUBLE EIGHT's budget cards (js/cardbattle.js `budget`; the owner, 2026-12-26: "A cheap pack in the card shop"): only in its own pack (js/cards.js EQUIP_PACK3), never in the others or sold one by one
+function tacticBudget(id) { const d = tacticDef(id); return !!d && !!d.budget; }
+function tacticD8(id) { return tacticStarter(id) || tacticBudget(id); }   // any of DOUBLE EIGHT's
 // THE STARTER PACK (the owner, 2026-12-26: "the beginning decks have [weak] cards [...] you keep those cards"; "The Crystal's gift before battle 2"): DOUBLE EIGHT's three cards, two of each
 // (the owner: "Two of each"), given once a game by the Circuit's tutorial as its second battle opens (js/circuittutorial.js circuitTutorialLessonDeck) into the deck in use, and yours to keep
 const STARTER_PACK = { name: "DOUBLE EIGHT STARTER PACK", cards: { jab: 2, hunker: 2, steady: 2 } };
@@ -138,7 +141,7 @@ function tacticFaceModel(id) {
     const d = tacticDef(id); if (!d || id === "shuffle") return null; const el = tacticElement(id), own = tacticNeedsOwn(id), c = tacticCost(id), cls = tacticClassCard(id);
     const lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase(), role = d.role ? tacticRoleLabel(id) : "";
     const who = d.banned ? "Underground only" : d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";   // (a TEAM card: the cube's)
-    const footL = d.foot ? d.foot : d.team ? "Any energy <b>in your hand</b>" : cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : d.res ? "Mages pay <b>" + c + "</b>, others <b>" + (c + RESONANCE_COST.other) + "</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
+    const footL = d.foot ? d.foot : d.team && !(c > 0) ? "" : d.team ? "Any energy <b>in your hand</b>" :   /* (a TEAM card that costs nothing, HUDDLE: nothing to pay, no note) */ cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : d.res ? "Mages pay <b>" + c + "</b>, others <b>" + (c + RESONANCE_COST.other) + "</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
     return { card: id, type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : "") + (d.banned ? " \u00b7 BANNED" : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
         role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id };
 }

@@ -42,7 +42,7 @@ const CARD_MAKERS = {   // name: as it signs its cards; does: what its cards do;
     // to be a slot machine game's title; a slot is called "Double 88", near it, found the same day and told to the owner; its look: "Loud bargain packaging", the draft approved, "Yes, this look";
     // its trait in the card redesign: "No trait for now"): THE STARTER PACK's maker (js/decks.js STARTER_PACK): its three cards, no gear. Its line and its "does" the agent's, with the name
     double8: { name: "DOUBLE EIGHT", does: "COSTS NOTHING", say: "Buy two, lucky you.", size: 22, room: 192, ls: 0, light: true, k: "#c8101a", col: "#e3141c",
-        deck: "jab hunker steady",
+        deck: "jab hunker steady poke shove lucky_swing bulk_buy snack huddle spare_change rain_check",
         gear: "",
         W: [154,308,254,612,299,585,558,578,583,581,583,585,567,580,585,687,675,681,679,626,569,726,715,330,589,714,581,873,717,730,635,730,679,629,631,711,672,900,676,669,631] },
 };
