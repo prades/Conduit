@@ -84,9 +84,9 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         same(r.over, 'true,8,2,0', 'OVERDRAFT: played, eight in hand, debt 2, no card next turn at Instinct 1'); same(r.debt, '2,1', 'Instinct 3: two drawn'); same(r.debt2, '2,3,0', 'then two, then three');
         same(r.ash, 'true,true,2,0,fire', 'ASH LEDGER: two drawn, the burned card in no pile');
     });
-    check('CROSSCURRENT and OPEN CIRCUIT: both take one from both hands\' seven; OPEN CIRCUIT draws one more a turn', () => {
+    check('CROSSCURRENT and OPEN CIRCUIT: both take one from both hands\' seven; OPEN CIRCUIT draws no more a turn since CORE\'s cards (its energy comes back: tests/core.js)', () => {
         const r = J(`(function(){ const o = {}; __go(); const k = _cbResKey; try { for (const id of ['crosscurrent', 'open_circuit']) { _cbResKey = () => id; o[id] = [_cbHandMax(_cb), _cbHandMax(_cb.rob), cardBattlePiles().want].join(); } } finally { _cbResKey = k; } return o; })()`);
-        same(r.crosscurrent, '6,6,1', 'CROSSCURRENT'); same(r.open_circuit, '6,6,2', 'OPEN CIRCUIT');
+        same(r.crosscurrent, '6,6,1', 'CROSSCURRENT'); same(r.open_circuit, '6,6,1', 'OPEN CIRCUIT');
     });
 
     group('THE CIRCUIT\'S ROBOTS, BY THE SAME RULE');

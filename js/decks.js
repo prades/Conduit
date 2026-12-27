@@ -156,6 +156,7 @@ const TACTIC_STACKERS = {
     high_water: { by: "full", most: "fullMax", each: "card left in your deck", unit: "cards" },
     expiration_date: { by: "expire", most: "expireMax", each: "card in the enemy's discard pile", unit: "cards" },
     bulk_buy: { by: "bulk", most: "bulkMax", each: "DOUBLE EIGHT card you play this battle, this one too,", unit: "cards" },
+    nest_egg: { by: "egg", most: "eggMax", each: "energy you have saved this battle", unit: "saved" },   // (2026-12-27: its bonus is so much for each energy SAVED, so a STACKER by the owner's word for them)
     for_the_fallen: { by: "teamFallen", each: "follower you have lost", unit: "lost", steps: 2 },
     on_a_roll: { by: "roll", each: "enemy it knocks out", unit: "knockouts", steps: 4 },
 };
@@ -164,7 +165,7 @@ function tacticStacker(id) { return Object.prototype.hasOwnProperty.call(TACTIC_
 function tacticStack(id, way) {
     const S = tacticStacker(id) ? TACTIC_STACKERS[id] : null, C = S ? (typeof cardWayCard === "function" ? cardWayCard(id, way || "") : tacticDef(id)) : null; if (!C || !(C[S.by] > 0)) return null;
     const pc = v => Math.round(v * 100), most = S.most ? C[S.most] : 0, n = most ? Math.round(most / C[S.by]) : S.steps, k = most && n > 6 ? n / 4 : 1, steps = [];
-    for (let i = k; i <= n + 1e-6; i += k) steps.push([Math.round(i), pc(Math.round(i) * C[S.by])]);
+    for (let i = k; i <= n + 1e-6; i += k) steps.push([Math.round(i), pc(most ? Math.min(most, Math.round(i) * C[S.by]) : Math.round(i) * C[S.by])]);   // (the last step never over the card's most: NEST EGG OVERLOADED, 4 at 40% and +150%)
     return { each: S.each, unit: S.unit, add: pc(C[S.by]), most: pc(most), steps };
 }
 function tacticRoleLabel(id) { const d = tacticDef(id); return d && d.role ? (typeof roleLabel === "function" ? roleLabel(d.role) : String(d.role).toUpperCase()) : "ANY"; }

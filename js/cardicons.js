@@ -161,7 +161,7 @@ const CARD_ICON_BORROW = { current_rider: "quick_step", crashing_wave: "repulsor
     // THE NEXT SET (docs/TACTIC-SET-2-DRAFT.md, built 2026-12-06): the nearest in meaning, borrowed as the step 5 cards' are (CONDUIT's and CAPACITOR's from equip cards listed to be cut: they stay while those are in the game)
     charge: "quick_step", breakthrough: "repulsor_pulse", inferno_lash: "cinderbrand", flashpoint: "furnace_heart", feed_the_fire: "cinderbrand", nothing_left_to_lose: "seared_charge", kindle: "power_surge", conduit_tc: "charged_wiring", attune: "attuned_core", static_field: "voltage_field",
     capacitor: "capacitor_bank", live_feed: "arc_capacitor", chain_reaction: "elem_surge", discharge: "storm_heart", mark: "hunter_optics", finish: "finisher", pierce: "pressure_spur", stalk: "flanker", shatter_tc: "shatter", cold_case: "permafrost_shell", deep_freeze: "rime_snare", swap: "tag_team", smoke_step: "hit_and_run",
-    bait: "nectar_heart", void_pull: "vortex_core", phase_swap_tc: "flux_cell", shield_wall: "bulwark", intercept: "frontliner", quake: "type:earthquake", brace: "bedrock_matrix", bastion: "core_reinforcement",
+    bait: "nectar_heart", void_pull: "vortex_core", phase_swap_tc: "flux_cell", shield_wall: "bulwark", intercept: "frontliner", quake: "type:earthquake", pushback: "repulsor_pulse", nest_egg: "core_reinforcement", brace: "bedrock_matrix", bastion: "core_reinforcement",
     mend: "sap_vein", cleanse: "gel_membrane", restore: "second_wind", stand_firm: "last_stand", bloom_burst: "regrowth_sac",
     // THE TEAM CARDS (docs/TEAM-CARDS.md, built 2026-12-07): borrowed as the others are; the agent's picks
     hold_the_line: "perfect_block", power_share: "double_cell",

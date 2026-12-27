@@ -11,7 +11,19 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **At the end** all of them side by side with their rarity and NEW or YOU HAVE n; tap one to read it; OPEN ANOTHER or DONE. SKIP at any time. A box: OPEN THE REST shows all six packs at once.
 - A chest's pack, a robot's prize and Side Quest's gift open the same way. **A look only:** prices, odds and what is dealt are unchanged. `?glass=off` keeps the old row of cards.
 - `js/packopen.js` (new), `js/cardsui.js`, `js/game.js` (the world rests under it), `game.html`, `tools/images.js` (`IMG_PACKS`), `img/packs/` (four pictures, 170 KB), `design/shop/packs/`; `tests/packopen.js` (new).
-- **Verified:** @VERIFIED@ **Not verified:** on a real iPad.
+- **Verified:** `tests/packopen.js` (a pack bought, torn from either side, flipped, skipped, another bought, a box, DOUBLE EIGHT, a chest's pack, shut in the middle, the screen turned); played with touch events in the real game in a browser at 1180 × 820 and 820 × 1180, no errors. **Not verified:** on a real iPad.
+
+### Build `2026-11-17yk` · branch `claude/zen-cerf-3m8mq5` (first stamped `xy`, then `yb`; over main's `2026-11-17yj`; on main on the owner's "Push", 2026-12-27) · CORE'S CARDS: SAVE AND WARRANTY
+- **The owner:** "build Core", of the agent's draft as listed (`CARD-REDESIGN.md` §6.6).
+- **SAVE:** once a round, the first CORE card you play that cost energy puts 1 of that energy back into your deck.
+- **WARRANTY:** motherwall's guard cards go back into your deck when whoever they guarded took no damage from a hit.
+- **New:** PUSHBACK (1: the first enemy to hit this block is pushed 2 hexes away), NEST EGG (2: +25% for each energy SAVED this battle, up to +100%; OVERLOADED +40%, up to +150%).
+- **Changed:** BASTION burns the top card of their deck for each attacker; QUAKE may be OVERLOADED (its whole basic hit); OPEN CIRCUIT gives both sides back the first energy spent each round, in place of drawing 1 more.
+- **The Core Carrier** plays them by your rules, its guard cards on its blocks, where their marks show once the block is up. About as strong as before (measured, small samples). You meet this deck only after the DOUBLE EIGHT stage.
+- **NEST EGG is a STACKER**, by the owner's word for cards whose bonus grows: the ribbon and the climbing bars (added as this build met main's STACKER cards).
+- Every number is provisional.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/helpers.js`, `js/circuitcards.js`, `js/cardinfo.js`, `js/effectmarks.js`, `js/cardmakers.js`, `js/cardicons.js`; `tests/core.js` (new).
+- **Verified:** the full run on this build, merged (commit `163b8e5b`, 159 suites, 13.3 min): all passing; the cards and their panes looked at in a real battle in a browser at an iPad's sizes. **Not verified:** on a real iPad; OPEN CIRCUIT and SAVE together (2 energy back a round), not measured.
 
 ### Build `2026-11-17yj` · branch `claude/sharp-meitner-whvn59` (first stamped `yh`; over main's `2026-11-17yi`; on main on the owner's "Push", 2026-12-27) · LOSE IN THE UNDERGROUND AND YOU WAKE IN THE CLINIC
 - **The owner:** "whenever you lose your followers, lose a fight in Underground, you teleport to the clinic."
