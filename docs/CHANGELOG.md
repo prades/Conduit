@@ -14,6 +14,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **NEST EGG is a STACKER**, by the owner's word for cards whose bonus grows: the ribbon and the climbing bars (added as this build met main's STACKER cards).
 - Every number is provisional.
 - `js/cardburn.js`, `js/cardbattle.js`, `js/helpers.js`, `js/circuitcards.js`, `js/cardinfo.js`, `js/effectmarks.js`, `js/cardmakers.js`, `js/cardicons.js`; `tests/core.js` (new).
+- **Verified:** the full run on this build, merged (commit `163b8e5b`, 159 suites, 13.3 min): all passing; the cards and their panes looked at in a real battle in a browser at an iPad's sizes. **Not verified:** on a real iPad; OPEN CIRCUIT and SAVE together (2 energy back a round), not measured.
 
 ### Build `2026-11-17yj` · branch `claude/sharp-meitner-whvn59` (first stamped `yh`; over main's `2026-11-17yi`; on main on the owner's "Push", 2026-12-27) · LOSE IN THE UNDERGROUND AND YOU WAKE IN THE CLINIC
 - **The owner:** "whenever you lose your followers, lose a fight in Underground, you teleport to the clinic."
