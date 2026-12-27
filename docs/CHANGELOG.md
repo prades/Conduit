@@ -4,11 +4,23 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17yl` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17yj`; not on main) · A MOVE WHOSE HEX WAS TAKEN WALKS AS FAR AS IT CAN
+### Build `2026-11-17yl` · branch `claude/start-game-project-HSh7Z` (built over main's `2026-11-17yj`, merged with main's `2026-11-17yk`; on main on the owner's "Push", 2026-12-27) · A MOVE WHOSE HEX WAS TAKEN WALKS AS FAR AS IT CAN
 - **The owner, from a game:** "I selected to go to a tile, and then the enemy, I guess, chose to go to that same tile. He got there first, but my whole movement path was denied because he moved to that one spot when I had moved up 3 other spaces."
 - **The fault:** a MOVE whose hex was taken when its turn came was lost whole: the follower held where it stood (a rule written for a teammate that never left the hex; an enemy on it got the same).
 - **Now** it walks the path it planned as far as it can: the farthest free hex before its destination, said in the log (ITS HEX WAS TAKEN · STOPS SHORT). It holds only when its hex was one step off. `INSTINCT-BATTLES.md` (the move preview's entry).
 - **Verified:** `cardbattle` (400 checks; the new one plays it out both ways a round is played, by speed and in the order given: the follower ends on the last free hex of its path, never on the enemy's; two hexes taken, the one before them; one step off, it holds), run four times over, steady; 16 more suites; **the full run on `yl`** (commit `1284fb5b`, 158 suites, 12.9 min): all passing. **Not verified:** on an iPad; by a person.
+
+### Build `2026-11-17yk` · branch `claude/zen-cerf-3m8mq5` (first stamped `xy`, then `yb`; over main's `2026-11-17yj`; on main on the owner's "Push", 2026-12-27) · CORE'S CARDS: SAVE AND WARRANTY
+- **The owner:** "build Core", of the agent's draft as listed (`CARD-REDESIGN.md` §6.6).
+- **SAVE:** once a round, the first CORE card you play that cost energy puts 1 of that energy back into your deck.
+- **WARRANTY:** motherwall's guard cards go back into your deck when whoever they guarded took no damage from a hit.
+- **New:** PUSHBACK (1: the first enemy to hit this block is pushed 2 hexes away), NEST EGG (2: +25% for each energy SAVED this battle, up to +100%; OVERLOADED +40%, up to +150%).
+- **Changed:** BASTION burns the top card of their deck for each attacker; QUAKE may be OVERLOADED (its whole basic hit); OPEN CIRCUIT gives both sides back the first energy spent each round, in place of drawing 1 more.
+- **The Core Carrier** plays them by your rules, its guard cards on its blocks, where their marks show once the block is up. About as strong as before (measured, small samples). You meet this deck only after the DOUBLE EIGHT stage.
+- **NEST EGG is a STACKER**, by the owner's word for cards whose bonus grows: the ribbon and the climbing bars (added as this build met main's STACKER cards).
+- Every number is provisional.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/helpers.js`, `js/circuitcards.js`, `js/cardinfo.js`, `js/effectmarks.js`, `js/cardmakers.js`, `js/cardicons.js`; `tests/core.js` (new).
+- **Verified:** the full run on this build, merged (commit `163b8e5b`, 159 suites, 13.3 min): all passing; the cards and their panes looked at in a real battle in a browser at an iPad's sizes. **Not verified:** on a real iPad; OPEN CIRCUIT and SAVE together (2 energy back a round), not measured.
 
 ### Build `2026-11-17yj` · branch `claude/sharp-meitner-whvn59` (first stamped `yh`; over main's `2026-11-17yi`; on main on the owner's "Push", 2026-12-27) · LOSE IN THE UNDERGROUND AND YOU WAKE IN THE CLINIC
 - **The owner:** "whenever you lose your followers, lose a fight in Underground, you teleport to the clinic."

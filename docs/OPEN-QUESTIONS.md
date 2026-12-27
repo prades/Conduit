@@ -211,6 +211,13 @@ The look and the species are **answered** and built. **Open:**
 - **What the code does:** GRAVEL stands in the East Rubble, and the only way in is shut by `sd_rubble_east` (kind `rubble_heap`), which nothing in the game opens. No path leads to him and he never asks for a fight. The nearest floor you can walk to, the High Ledge Room, is 4.7 tiles from him over a wall; a tap on him counts from 6 tiles, so that may be the only way to fight him, by accident. ROCK is won only from him.
 - **Answered 2026-12-27:** GRAVEL stays (the owner: "Gravel is fine where he is"; passed over: moving him somewhere open). *Still open:* whether something is to clear the rubble one day, and what.
 
+## CORE's cards, SAVE and WARRANTY (2026-12-27, build `2026-11-17yk`; `CARD-REDESIGN.md` §6.6)
+~~The list; SAVE 1 a round; WARRANTY on every guard card.~~ **Answered 2026-12-26: "build Core", approved as listed.** To see in play:
+- Does a guard card coming back when nobody attacked that creature feel earned, or free?
+- Is NEST EGG worth waiting for? It takes four saves to reach +100%.
+- SAVE and OPEN CIRCUIT together give back 2 energy a round: too much? (Not measured.)
+- Should you see a robot's guard cards while you plan, or only once its block goes up, as now?
+
 ## ICE's cards, ON ICE and REFUND (2026-12-26, build `2026-11-17xq`; `CARD-REDESIGN.md` §6.5)
 ~~The list; a card back from the ice 1 less, once; REFUND now, once an attack.~~ **Answered 2026-12-26: "build Ice", approved as listed.** To see in play:
 1. **Waiting:** is 1 less enough to hold a card back for a round or two?
