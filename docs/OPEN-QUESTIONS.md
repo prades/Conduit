@@ -215,7 +215,7 @@ The look and the species are **answered** and built. **Open:**
 
 ## BLOSSOM's cards, a RECYCLE you pick, and REFILL (2026-12-27, build `2026-11-17ys`; `CARD-REDESIGN.md` §6.8)
 ~~The list; REFILL on HONEYBANE's cards; the pick; PERENNIAL.~~ **Answered 2026-12-27: "build Blossom", approved as listed.** To see in play:
-- Does MEND coming back round after round make a fight drag? (Measured, REFILL made fights longer at stage 2.) If so, REFILL comes off MEND first.
+- Does MEND coming back round after round make a fight drag? (Measured by script: no clear answer.) If so, REFILL comes off MEND first.
 - Does PERENNIAL come up late enough to be worth its 2 energy, and too much at 30%?
 - Is it clear that the pile waits for your taps, and that DONE ends it?
 - A BLOOM robot: a character of its own, to be interviewed first.
