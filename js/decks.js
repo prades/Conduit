@@ -143,11 +143,11 @@ function tacticFaceModel(id) {
     const who = d.banned ? "Underground only" : d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";   // (a TEAM card: the cube's)
     const footL = d.foot ? d.foot : d.team && !(c > 0) ? "" : d.team ? "Any energy <b>in your hand</b>" :   /* (a TEAM card that costs nothing, HUDDLE: nothing to pay, no note) */ cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : d.res ? "Mages pay <b>" + c + "</b>, others <b>" + (c + RESONANCE_COST.other) + "</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
     return { card: id, type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : "") + (d.banned ? " \u00b7 BANNED" : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
-        role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id, tag: tacticStackTag(id, "") };
+        role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id, tag: tacticStacker(id) ? "STACKER" : "" };
 }
 // STACKER (the owner, 2026-12-27: "it'd be cool to have a name for the cards that have the multiplicative effects"; of four names "STACKER", for "The ones that grow"; ON A ROLL too, "Why not"; then
-// "Make the reason a stacker card is a stacker card obvious by explaining its effect"): a card whose bonus is so much for each of something. A NAME ONLY: no rule reads it. Its word and what each one
-// adds are on its face (js/cardface.js); beside it, what it counts and its bonus step by step (js/cardinfo.js cardStackHTML). THE NUMBERS ARE THE CARD'S OWN ROW'S (js/cardbattle.js CARD_CHANCE):
+// "Make the reason a stacker card is a stacker card obvious by explaining its effect"): a card whose bonus is so much for each of something. A NAME ONLY: no rule reads it. Its word is
+// the second half of its type's ribbon (js/cardface.js); beside it, what it counts and its bonus step by step (js/cardinfo.js cardStackHTML). THE NUMBERS ARE THE CARD'S OWN ROW'S (js/cardbattle.js CARD_CHANCE):
 // by: the field that says how much each adds; most: the field of its most (none: no most); each: what it counts, after "Each"; unit: the same, short, under the steps; steps: how many to show where there is no most
 const TACTIC_STACKERS = {
     chain_reaction: { by: "chain", most: "chainMax", each: "other tactic card you play this round", unit: "cards" },
@@ -167,7 +167,6 @@ function tacticStack(id, way) {
     for (let i = k; i <= n + 1e-6; i += k) steps.push([Math.round(i), pc(Math.round(i) * C[S.by])]);
     return { each: S.each, unit: S.unit, add: pc(C[S.by]), most: pc(most), steps };
 }
-function tacticStackTag(id, way) { const S = tacticStack(id, way); return S ? "STACKER +" + S.add + "% EACH" : ""; }
 function tacticRoleLabel(id) { const d = tacticDef(id); return d && d.role ? (typeof roleLabel === "function" ? roleLabel(d.role) : String(d.role).toUpperCase()) : "ANY"; }
 // the keys a deck counts: "energy:<element>" (js/energy.js energyCardOf's ids) and "tactic:<id>"
 function deckKeyEnergy(el) { return "energy:" + el; }

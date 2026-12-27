@@ -272,7 +272,6 @@ function cardWayFace(d, id, as, cost) {   // a card of the hand drawn as it will
     const w = as || cardWay(id); if (!w || !d.querySelector) return; d.classList.add("cf-way-" + w);
     const g = d.querySelector(".fc-cost b"); if (g && w !== "over") { const n = cardWayCost(w, cost === undefined ? tacticCost(id) : cost); g.textContent = n ? String(n) : "FREE"; if (g.parentNode.classList) g.parentNode.classList.toggle("free", !n); }
     const x = d.querySelector(".fc-fx"), fc = CARD_WAYS[id].face; if (x && w === "over") x.innerHTML = typeof _cfFaceWords === "function" ? _cfFaceWords(id, fc) : cardFaceFx(fc);
-    { const g2 = d.querySelector(".fc-tag"), tg = g2 && typeof tacticStackTag === "function" ? tacticStackTag(id, w) : ""; if (tg) g2.textContent = tg; }   // (a STACKER's "+15% EACH")
     const t = document.createElement("i"); t.className = "cf-way"; t.textContent = CARD_WAY_WORD[w]; d.appendChild(t);
 }
 function cardPackFace(d, id, f) {   // the card of the hand that MULTIPACK makes cheaper now: its price, and the mark that says why (f: the follower whose cards are shown, or none)

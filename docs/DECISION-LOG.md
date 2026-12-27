@@ -14,7 +14,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ### 2026-12-27 — A card whose bonus grows is a STACKER; the collection shows a card as a battle does
 - **Decision** (the owner): of SNOWBALL, COMPOUND, STACKER and RAMP UP, "STACKER", on "The ones that grow", seven cards, not the ones that double or triple a hit. A name only. The collection holds the decks' cards, and a tap on one shows what a battle shows.
-- **Then** (the owner, the same day): ON A ROLL is one too ("I was thinking so. Why not"), eight cards; "Make the reason a stacker card is a stacker card obvious by explaining its effect": what each one adds is on the face, and the pane says what it counts, step by step.
+- **Then** (the owner, the same day): ON A ROLL is one too ("I was thinking so. Why not"), eight cards; "Make the reason a stacker card is a stacker card obvious by explaining its effect": the pane says what it counts, step by step. Its label over the picture was refused ("just plopped onto the card"); of a brand strip, a chart behind the product and one ribbon: "C, one ribbon".
 - **The agent's, provisional:** the layout, the box and its words. **Canonical:** `CARD-WORDS.md` §4b.
 
 ### 2026-12-27 — The player is a tall old computer with a bulging monitor, floating on three wires
