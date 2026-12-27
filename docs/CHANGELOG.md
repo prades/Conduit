@@ -12,7 +12,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Open:** whether GOLD RUSH counts the enemy's energy too; it does until the owner settles it, as written.
 - **Measured** (6 scripted battles): from about round 5 a PAY DIRT is 3 energy, about 2 of them the enemy's.
 - **Files:** `js/cardburn.js`, `js/cardbattle.js` and `js/cardinfo.js` (words), `tests/dig.js`; `docs/CARD-REDESIGN.md` §6.9.
-- **Verified:** @@V@@
+- **Verified:** the full run, all 167 suites passing; `tests/dig.js` with a new check of both piles (the order, a tie, this round's energy left, the enemy's gone from its deck and spent into yours, a robot digging yours). Six scripted battles measured, above. Not on a real iPad.
 
 ### Build `2026-11-17zk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zj`; on main on the owner's "Go ahead", 2026-12-27) · ROCK'S CARDS: WHAT YOU THREW AWAY IS WEIGHT
 - **The owner:** "build Rock", of the agent's draft as listed, Gravel's deck and the OVERLOADs on GRUDGE HEAVY's older cards included (`CARD-REDESIGN.md` §6.10).
