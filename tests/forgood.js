@@ -55,7 +55,7 @@ async function boot(search, store) {
         same(r.good, true, 'the new game\'s words are not on'); same(r.tag, 'NEW \u00b7 YOURS FOR GOOD', 'a new card\'s tag');
         ok(!/FOR THIS RUN|KEEPS ONE/.test(r.sub) && /YOURS FOR GOOD/.test(r.sub), 'a pack\'s line: ' + r.sub);
         const src = rd('js/cardsui.js');
-        ok(/_cdForGood\(\) \? owned \+ " OF " \+ all\.length \+ " CARDS YOURS"/.test(src), 'the header still counts a hand');
+        ok(/_cdForGood\(\) \? \(owned \+ tacMine\.length\) \+ " OF " \+ \(all\.length \+ tac\.length\) \+ " CARDS YOURS"/.test(src), 'the header still counts a hand');
         ok(/_cdForGood\(\) \? "YOUR SHARDS" : "YOUR SHARDS \u00b7 A CARD COSTS/.test(src), 'the header still names a card\'s cost');
     });
     check('a pack\'s cards are tactic cards for your decks, yours for good at once, and no equipment card is in it (the owner, 2026-12-23: "remove equipment cards from the packs"); none found for the run only, no hand', () => {

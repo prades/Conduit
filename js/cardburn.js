@@ -294,6 +294,9 @@ function cardBurnPicking() { const P = _cb.ashPick; return P && P.round === _cb.
 function cardWaysHTML(id, f) {
     const W = cardWays(id); if (!W || !_cwPlanning() || _cb.tc.hand.indexOf(id) < 0) return ""; const now = cardWay(id), T = _cb.tc; let n;
     if (f) { const w = T.way && T.way[id]; if (T.way) delete T.way[id]; n = cardBattleCost(f, "chance", id); if (w) T.way[id] = w; } else n = tacticCost(id);
+    return _cwRow(W, now, n);
+}
+function _cwRow(W, now, n) {   // (n: its price as it is)
     const b = (way, name, what, c, off) => '<button type="button" class="cw-b ' + (way || "normal") + (now === way ? " on" : "") + '" data-way="' + way + '" aria-pressed="' + (now === way) + '"' + (off ? " disabled" : "") + "><b>" + name + '</b><i>' + (c ? c : "FREE") + "</i><span>" + what + "</span></button>";
     return '<div class="cw-row" role="group" aria-label="How to play it">' + b("", "NORMAL", "then to your discard pile", n) + (W.refill ? b("refill", "REFILL", "1 energy more, back into your deck", cardWayCost("refill", n)) : "") + (W.cheap ? b("cheap", "CHEAP", n > 0 ? "1 energy less, <u>card burned</u>" : "it is free already", cardWayCost("cheap", n), !(n > 0)) : "")
         + (W.over ? b("over", "OVERLOAD", W.say + ", <u>card burned</u>", n) : "") + "</div>";
@@ -302,9 +305,20 @@ function cardWaysWire(el, id) {
     const R = el && el.querySelector ? el.querySelector(".cw-row") : null; if (!R) return;
     R.addEventListener("click", ev => { const b = ev.target && ev.target.closest ? ev.target.closest(".cw-b") : null; if (!b || b.disabled) return; if (cardWaySet(id, b.getAttribute("data-way")) && typeof _cf !== "undefined" && _cf) { _cf.key = ""; cardBattleScreen(); } });
 }
-function cardWayFace(d, id) {   // a card of the hand drawn as it will be played: its price, its words, a mark on it
-    const w = cardWay(id); if (!w || !d.querySelector) return; d.classList.add("cf-way-" + w);
-    const g = d.querySelector(".fc-cost b"); if (g && w !== "over") { const n = cardWayCost(w, tacticCost(id)); g.textContent = n ? String(n) : "FREE"; if (g.parentNode.classList) g.parentNode.classList.toggle("free", !n); }
+// OUT OF A BATTLE (the owner, 2026-12-27: "whenever I go look at my collection, I could tap a card and it pulls up the information like it would in a battle, about, like how you can upgrade the card"):
+// the same buttons to look at (js/cardinfo.js cardInfoEl2): a tap plays nothing, it draws the card's face as that way plays it. The price is the card's own (a class card's, its class's)
+function _cwLookCost(id) { const m = typeof tacticFaceModel === "function" ? tacticFaceModel(id) : null; return m && typeof m.cost === "number" ? m.cost : tacticCost(id); }
+function cardWaysLookHTML(id, way) { const W = cardBattleOneHand() && Object.prototype.hasOwnProperty.call(CARD_WAYS, id) ? CARD_WAYS[id] : null;   /* (cardWays is a battle's) */ return W ? '<div class="cw-h">WAYS TO PLAY IT \u00b7 TAP ONE TO SEE IT</div>' + _cwRow(W, way, _cwLookCost(id)) : ""; }
+function cardWaysLookWire(el, id, face) {
+    const plain = face.innerHTML, wire = () => el.querySelector(".cw-row").addEventListener("click", ev => {
+        const b = ev.target && ev.target.closest ? ev.target.closest(".cw-b") : null; if (!b || b.disabled) return; const w = b.getAttribute("data-way");
+        face.innerHTML = plain; ["cheap", "over", "refill"].forEach(k => face.classList.remove("cf-way-" + k)); if (w) cardWayFace(face, id, w, _cwLookCost(id));
+        const h = document.createElement("div"); h.innerHTML = cardWaysLookHTML(id, w); el.replaceChild(h.querySelector(".cw-row"), el.querySelector(".cw-row")); { const k = el.querySelector(".ci-stack"); if (k && typeof cardStackHTML === "function") { h.innerHTML = cardStackHTML(id, w); el.contains(k) && k.replaceWith(h.firstChild); } } wire();
+    }); wire();
+}
+function cardWayFace(d, id, as, cost) {   // a card of the hand drawn as it will be played: its price, its words, a mark on it (`as`, `cost`: a way to look at and the price it starts from, out of a battle)
+    const w = as || cardWay(id); if (!w || !d.querySelector) return; d.classList.add("cf-way-" + w);
+    const g = d.querySelector(".fc-cost b"); if (g && w !== "over") { const n = cardWayCost(w, cost === undefined ? tacticCost(id) : cost); g.textContent = n ? String(n) : "FREE"; if (g.parentNode.classList) g.parentNode.classList.toggle("free", !n); }
     const x = d.querySelector(".fc-fx"), fc = CARD_WAYS[id].face; if (x && w === "over") x.innerHTML = typeof _cfFaceWords === "function" ? _cfFaceWords(id, fc) : cardFaceFx(fc);
     const t = document.createElement("i"); t.className = "cf-way"; t.textContent = CARD_WAY_WORD[w]; d.appendChild(t);
 }

@@ -406,12 +406,12 @@ function circuitTick() {
         const prizeEgg = circuitEggPrize(r); if (first) circuitReward(r);   // (a robot's own prize egg first, while one is owed: a GROUND egg makes GROUND's ward one a robot can give, js/config.js elementCardsFound)
         const tut = typeof circuitTutorialRobotLost === "function" && circuitTutorialRobotLost(r, A.lineup || null);   // (THE CIRCUIT'S TUTORIAL: a Carrier beaten in its match gives you one of its eggs, js/circuittutorial.js)
         if (!tut && !prizeEgg) circuitEggWon(r, A.lineup || null);   // (outside it: one of its eggs while you have fewer than three followers, the owner, 2026-12-13; not on a win that gave its prize egg)
-        _ci.rec.beaten[r.id] = 1; circuitWon(r, A.lineup || null);   // (a win's shards, energy card and stage: THE ARENA's four together, the others each on its own)
+        _ci.rec.beaten[r.id] = 1; circuitWon(r, A.lineup || null); if (typeof clinicWon === "function") clinicWon(r);   // (a win's shards, energy card and stage: THE ARENA's four together, the others each on its own)
         if (typeof facilitySaveWrite === "function") facilitySaveWrite();   // (kept at once: a first win's pack and ward are not paid again after a reload)
         return;
     }
     if (!on && f0 - A.started > 30) { const beat = typeof partyMembers === "function" && !partyMembers().some(f => f && !f.dead && f.health > 0) || (typeof player !== "undefined" && player && player.dead);   // (your squad all down: it won; else you ran)
-        _ciRecall(r); _ci.active = null; r.goal = null; _ciSay(r, "ITS FORMS GO BACK IN"); if (beat) { r.losses = (r.losses || 0) + 1; _ciTalk(r, "win"); } }   // LOST or RUN: nothing lost
+        _ciRecall(r); _ci.active = null; r.goal = null; _ciSay(r, "ITS FORMS GO BACK IN"); if (beat) { r.losses = (r.losses || 0) + 1; r.greeted = false;   /* (you are set down far from it: its last words are not the greeting that goes as you walk away, SUDS's) */ _ciTalk(r, "win"); if (typeof clinicLost === "function") clinicLost(r);   /* (HIT AND STAND: down in The Underground, their door opens and they have heard it: js/clinic.js) */ } }   // LOST or RUN: nothing lost
 }
 // THE BATTLE STAGE (js/battlestage.js battleStageLeave): each robot put on the stage for its battle back where it stood (it walks home from there as after any battle)
 function circuitStageBack() { for (const r of _ci.robots) if (r._stageBack) { r.x = r._stageBack.x; r.y = r._stageBack.y; r.dir = r._stageBack.dir; r._stageBack = null; if (r.goal && typeof battleStageIn === "function" && battleStageIn(r.goal.x, r.goal.y)) r.goal = null; } }

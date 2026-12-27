@@ -77,7 +77,9 @@ function cardFaceHTML(o) {
     const art = o.pic ? '<div class="fc-art pic" style="background-image:url(\'' + _cfaceEsc(o.pic) + '\')">' + badge + "</div>"
         : '<div class="fc-art"><svg class="fc-plate" viewBox="0 0 100 100"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#070b16" stroke="' + c + '" stroke-width="4"/></svg><span class="fc-sym">'
             + (o.sym ? sym(o.sym) : o.elsym && typeof iconSVG === "function" ? iconSVG(o.elsym, "#fff", 74) : "") + "</span>" + badge + "</div>";
-    const band = T ? '<div class="fc-band ' + T[1] + '">' + (_CF_GLYPH[T[1]] || "") + T[0] + (o.typeNote ? "<small>" + _cfaceEsc(o.typeNote) + "</small>" : "") + "</div>" : "";
+    // (o.tag: what kind of card it is, in one word, STACKER, js/decks.js: THE SECOND HALF OF THE ONE RIBBON, after its type; the owner, 2026-12-27, of three drafts: "C, one ribbon")
+    const tag = o.tag ? '<span class="fc-tag"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M0 9h4.5v5H0zM5.8 6h4.5v8H5.8zM11.6 3h4.5v11h-4.5zM17.4 0h4.5v14h-4.5z"/></svg>' + _cfaceEsc(o.tag) + "</span>" : "";
+    const band = T ? '<div class="fc-band ' + T[1] + (tag ? " two" : "") + '">' + (_CF_GLYPH[T[1]] || "") + T[0] + (o.typeNote ? "<small>" + _cfaceEsc(o.typeNote) + "</small>" : "") + tag + "</div>" : "";
     const mk = o.card && typeof cardMakerOf === "function" ? cardMakerOf(o.card) : null; if (mk) return cardMakerFaceHTML(o, mk, { vars, col: c, rar, band, cost });   // (THE CARD MAKERS, 2026-12-25: a card of theirs in its maker's own frame, js/cardmakers.js)
     const shape = (CARD_FACE_SHAPES[o.shape] || CARD_FACE_SHAPES.one)(c);
     const name = String(o.name || "");

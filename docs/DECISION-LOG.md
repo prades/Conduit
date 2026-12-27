@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-27 — A card whose bonus grows is a STACKER; the collection shows a card as a battle does
+- **Decision** (the owner): of SNOWBALL, COMPOUND, STACKER and RAMP UP, "STACKER", on "The ones that grow", seven cards, not the ones that double or triple a hit. A name only. The collection holds the decks' cards, and a tap on one shows what a battle shows.
+- **Then** (the owner, the same day): ON A ROLL is one too ("I was thinking so. Why not"), eight cards; "Make the reason a stacker card is a stacker card obvious by explaining its effect": the pane says what it counts, step by step. Its label over the picture was refused ("just plopped onto the card"); of a brand strip, a chart behind the product and one ribbon: "C, one ribbon".
+- **The agent's, provisional:** the layout, the box and its words. **Canonical:** `CARD-WORDS.md` §4b.
+
 ### 2026-12-27 — The player is a tall old computer with a bulging monitor, floating on three wires
 - **Decision** (the owner, 2026-12-26 and 27): "a longer rectangle style body, that's more vertical"; the screen "2/3 of it"; not "the Play-Doh look", in "the real game"; "three wires [...] broken up frequencies that don't match", plain, shorter, a smaller wave; "Make the screen bulge out like an old CRT monitor", a prompt's cursor, "cool and cute faces that are super Dos"; dark grey; every outfit refitted; "Yes, push him live once the tests pass". Passed over: a body nearly twice the cube's height, beige, light running down the wires.
 - **Supersedes:** the black cube with four cables, in the game; the clay look for the player there (the clay sheet and `?clay` stay as they were). **Canonical:** `CLAY-STYLE.md` §10; `CHANGELOG.md`.
@@ -22,7 +27,8 @@ This is the index for significant approved design and technical decisions. Detai
 - **The agent's reading, to confirm:** every robot, the Circuit's and the arena's, plays 88 until the arena's four robots have each been beaten three times, which is as the arena reaches its stage 4; then the decks they have now.
 - **Decision** (the owner, 2026-12-27): "Make all the robots weaker Suds and Gravel and brak are a lil harder": every robot's creatures lower in level until then too, those three staying a little above the rest.
 - **The agent's, provisional:** the deck (3 JAB, 3 HUNKER, 3 STEADY, 4 energy), the 4 levels, and when a robot plays each card. Only 4 energy, since with the usual ten the free cards left all of it for second attacks and Ultimates and the robots hit harder than before.
-- **Status:** Implemented (build `2026-11-17xv`); verified by `tests/deck88.js`. **Canonical:** `FACILITY-CIRCUIT.md` §2.13, The robots play DOUBLE EIGHT.
+- **Decision** (the owner, 2026-12-27, of DOUBLE EIGHT's eight budget cards): "Yes, they should play the new cards that we've been working on": one of each in every robot's deck until then (build `2026-11-17yc`); the tutorial's two battles keep the first three (the agent's).
+- **Status:** Implemented (builds `2026-11-17xv` and `yc`); verified by `tests/deck88.js`. **Canonical:** `FACILITY-CIRCUIT.md` §2.13, The robots play DOUBLE EIGHT.
 
 ### 2026-12-26 — A dragged card is a spark ball, and a MOVE picks up the creature itself
 - **Decision** (the owner): a dragged card "should not be a card because it ends up being two big and covers up a lot [...] a kind of translucent digital ball"; of four drafts of its words, D, wrapped round its side. Passed over: curved over the top, a ring round the middle, a tag beside it.
@@ -101,11 +107,28 @@ This is the index for significant approved design and technical decisions. Detai
 - **Their looks:** approved the same day as 3D drafts, in blue-grey slate (the interview's warm brown superseded).
 - **Status:** Designed in part; the three and their everyday attacks in the test chamber the same day (above). Source: `ROCK-LINE.md`.
 
+## DECISION: a fight lost in The Underground sets you down in the clinic (2026-12-27, build `2026-11-17yj`, branch `claude/sharp-meitner-whvn59`)
+- **Context:** the clinic went live the same day (`2026-11-17yf`); a loss still sent you to the Crystal upstairs, and you had to go back down and follow the shouting. The owner: "whenever you lose your followers, lose a fight in Underground, you teleport to the clinic".
+- **Decision:** the whole squad down to a robot of The Underground: you wake in HIT and STAND's clinic, your squad beside you at full health, and they start on you. Upstairs, the Crystal as before; a battle you walk out of moves nobody.
+- **The agent's, provisional:** the spot (before the table), the words over it.
+- **Status:** Implemented and Verified (`tests/clinic.js`; a real loss in a browser).
+- **Supersedes,** in The Underground only, "Back to the Crystal with you" (2026-12-04, `INSTINCT-BATTLES.md` §9.16), and in part "HIT AND STAND: you hear them" (2026-12-26).
+- **Canonical:** `FACILITY-CIRCUIT.md` §0.
+
+## DECISION: HIT and STAND's clinic built (2026-12-26, build `2026-11-17yf`, branch `claude/sharp-meitner-whvn59`)
+- **Context:** the character interview and the look (pair A) answered the same day; the owner: "Yes, build HIT and STAND's clinic".
+- **Decision:** built as the interview has it (`FACILITY-CIRCUIT.md` §0, BUILT): the door after your first loss in The Underground, the shouting down the hall, one tip from the fight you lost and one on the rival, something new at each loss, gossip and bickering otherwise, both taking the credit, the last word. The agent's choices, provisional: a battle you walk out of is no loss; the way in from the High Ledge Room opens with the door; the room is named The Clinic.
+- **The lines** (91; the first scene the owner's pick, the rest the agent's): shown to the owner as a numbered sheet and approved as they are, 2026-12-27 ("Push it").
+- **GRAVEL**, found walled off by rubble while testing, stays where he is (the owner, 2026-12-27: "Gravel is fine where he is").
+- **Status:** Implemented and Verified (`tests/clinic.js`); on main 2026-12-27. Not built: JACKPOT's rigged fight, WIRETAP's job.
+- **Canonical:** `FACILITY-CIRCUIT.md` §0.
+
 ## DECISION: the healing bay removed; HIT and STAND give advice instead of healing (2026-12-26, build `2026-11-17wl`, branch `claude/sharp-meitner-whvn59`)
 - **Context:** since every battle ends with a full heal, nothing was left for the Experiment Lab's healing bay to heal, nor for HIT and STAND, The Underground's healers (designed 2026-12-19, not built). The owner: "Interview me about the healing bay".
 - **Decision** (question boxes, two rounds): **"HEALING BAY: take it out"**, **"BAY'S SPOT: open floor"**. **"HIT AND STAND: after a loss"**, **"rival advice"**, **"you hear them"**, **"the rigged fight"**: their door opens after your first loss in The Underground (JACKPOT's rigged fight counts), you hear them shouting, HIT tells you how to hit harder against whoever beat you and STAND how to survive them.
 - **Alternatives passed over:** the bay a boost pad, a bonding spot or scenery, or run by a nurse robot or by HIT and STAND; HIT and STAND the only healers, fixers before a fight, or dropped; for the spot, the Cold Storage's stairs, a conversion machine, a breeding nest.
 - **Status:** the removal Implemented and Verified (`tests/hexfloor.js`); HIT and STAND Designed in part, nothing built.
+- **The character interview, the same day** (4 rounds, `FACILITY-CIRCUIT.md` §0): HIT a loud garage boss, short and wide; STAND a tired night doctor, tall and stooped; best friends who each call the other a fraud; tips from the fight you lost and the rival who beat you, new after every loss, never about a rival you have not fought; the clinic split by a strip of tape. Drawn first: pair A approved (HIT the toolbox itself on boots, STAND a ward's drip stand with an old monitor for a head). Not built.
 - **Supersedes** the healing bay of 2026-12-11 and 12, and HIT and STAND's healing and their door for a hurt follower of 2026-12-19.
 - **Canonical:** `FACILITY.md`, `COMBAT.md` §10b, `FACILITY-CIRCUIT.md` §0.
 
@@ -5482,4 +5505,4 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - **2026-12-26, no hidden dodge; the enemy's discard pile counted** (build `2026-11-17xg`, branch `claude/zen-cerf-3m8mq5`): the owner: "Yeah, I shouldn't have a secret dodge. Yeah, take it out. Yeah, you could show how many are in the enemy discard pile." A Toxic Brawler's or Technician's basic attack no longer makes 75% of the hits on it miss for a moment; its see-through look stays. The enemy's tile has DISC beside HAND and DECK.
 - **2026-12-26, ELECTRIC's cards, DRAW and MULTIPACK** (build `2026-11-17xp`, branch `claude/zen-cerf-3m8mq5`): the owner: "build Electric", of the agent's draft. DRAW takes the top card of your deck into your hand (KINDLE, CAPACITOR, ATTUNE, LIVE FEED); MULTIPACK makes the second MOREWATT! card of a round cost 1 less; JOLT costs 3 and burns the enemy's deck; CHAIN REACTION does +20% for each other tactic card of the round; AFFINITY cut. The Electric Carrier by the same rules. Numbers provisional. `CARD-REDESIGN.md` §6.4.
 - **2026-12-26, ICE's cards, ON ICE and REFUND** (build `2026-11-17xq`, branch `claude/zen-cerf-3m8mq5`): the owner: "build Ice", of the agent's draft as listed. One card of your hand is set aside ON ICE (COLD CASE, MARK) and comes back from the next round on, a tactic card for 1 less, once; DEEP FREEZE does +25% for each round it has waited; KELVIN+CROSS's attack cards put 1 energy back into the deck when they land, once an attack; FINISH burns 3 cards of the enemy's deck for a knockout; BACKLASH may be OVERLOADED. Nothing cut. The Ice Carrier by the same rules. Numbers provisional. `CARD-REDESIGN.md` §6.5.
-- **2026-12-26, CORE's cards, SAVE and WARRANTY** (build `2026-11-17yb`, branch `claude/zen-cerf-3m8mq5`): the owner: "build Core", of the agent's draft as listed. Once a round the first CORE card you pay for puts 1 of that energy back into your deck; MOTHERWALL's guard cards go back into the deck when whoever they guarded took no damage; PUSHBACK and NEST EGG new; BASTION burns a card of the enemy's deck for each attacker; QUAKE may be OVERLOADED; OPEN CIRCUIT gives back the first energy spent each round. Nothing cut. The Core Carrier plays block cards by the same rules. Numbers provisional. `CARD-REDESIGN.md` §6.6.
+- **2026-12-26, CORE's cards, SAVE and WARRANTY** (build `2026-11-17yk`, branch `claude/zen-cerf-3m8mq5`): the owner: "build Core", of the agent's draft as listed. Once a round the first CORE card you pay for puts 1 of that energy back into your deck; MOTHERWALL's guard cards go back into the deck when whoever they guarded took no damage; PUSHBACK and NEST EGG new; BASTION burns a card of the enemy's deck for each attacker; QUAKE may be OVERLOADED; OPEN CIRCUIT gives back the first energy spent each round. Nothing cut. The Core Carrier plays block cards by the same rules. Numbers provisional. `CARD-REDESIGN.md` §6.6.

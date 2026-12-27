@@ -8,7 +8,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-11-14, the balance targets** (build `2026-11-14t`; the owner: "Freeze the targets"): fixed at Brawler 79, Mage 44, Technician 35. Still open: SUNDEW at 69% of its target after its sting's buff, the Hornshell at 69%, the Rimestar and the Frost Maw at 74%, the Goo Proxy at 75% (the last three within a point or two of their bands). As it stood: **the balance targets move** (build `2026-11-14q`): a role's target is the middle score of its forms, so lifting some forms raises the target and others fall out of the band without changing (the Rimestar). The owner has not set fixed targets; until then a pass can chase its own tail. SUNDEW is at 55% of the Brawler target with its heal measured (about 8 a second): what lifts it is not decided.
 
-**Fault to look into, 2026-12-26** (builds `2026-11-17xc` and `xd`): `tests/uniform.js`, AFTER A ROUND nothing opens by itself ("the next round, yours: expected 1,true, got 1,false") and, more rarely, WHAT IS ON IT, IN ITS CARD ("no tiles"), fail now and then when the machine is busy: once in a full run, 3 of 16 runs four at a time on `xd`, 2 of 16 on main's `xc`; alone, 3 of 3 pass on both. A real browser's page not far enough along when it is read; their cause not looked into. **Found and settled in `2026-11-17xp`:** not the machine and not a fault of the game. One of yours was SOAKED, which has a 1 in 4 chance to lose its turn; that moment is shown before the turn is yours again. The test now turns that chance off; twelve runs, four at a time, all passing.
+**Seen too, 2026-12-27** (build `2026-11-17yd`): the same suite's check of the effect marks' tabs on a block ("tabs with nothing on them: expected 0, got 2") failed 2 runs in 10, alone and under load, and none in 9 on `yc` and main. **Closed the same day** (build `2026-11-17yi`): robots play HUDDLE since `yc`, and its mark was rightly on their blocks; the test had not cleared it. 4 of 18 runs failed before, none of 20 after. **Fault to look into, 2026-12-26** (builds `2026-11-17xc` and `xd`): `tests/uniform.js`, AFTER A ROUND nothing opens by itself ("the next round, yours: expected 1,true, got 1,false") and, more rarely, WHAT IS ON IT, IN ITS CARD ("no tiles"), fail now and then when the machine is busy: once in a full run, 3 of 16 runs four at a time on `xd`, 2 of 16 on main's `xc`; alone, 3 of 3 pass on both. A real browser's page not far enough along when it is read; their cause not looked into. **Found and settled in `2026-11-17xp`:** not the machine and not a fault of the game. One of yours was SOAKED, which has a 1 in 4 chance to lose its turn; that moment is shown before the turn is yours again. The test now turns that chance off; twelve runs, four at a time, all passing.
 
 **Fault to look into, 2026-12-26** (build `2026-11-17wh`): `tests/cardbattle.js`, THE ROBOTS ROLL THEIR OWN INTELLIGENCE ("its prey walked out of its reach before its slot, a roll of 0.6: its bite made from where it stands and missed"), failed once in a full run (the robot's form walked, no bite made), then passed 8 of 8 on that build and 8 of 8 on main's `2026-11-17wf`: a now-and-then failure; its cause not looked into.
 
@@ -170,7 +170,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 1. *(Answered 2026-12-27: "Make all the robots weaker Suds and Gravel and brak are a lil harder": every robot, and their creatures 4 levels lower until the tournament.)* "Beat all of the followers in the arena, three times": the arena's four robots, three times each (the agent's reading, built so).
 2. For the owner on the iPad: weak enough, or too weak now; the deck's counts, the 4 levels and when a robot plays each card (the agent's).
 3. At the arena's stage 4 the robots get their own decks and levels back at once (the arena's four from level 4 to level 10): too steep a step?
-4. DOUBLE EIGHT's eight budget cards (POKE, SHOVE, LUCKY SWING, BULK BUY, SNACK, HUDDLE, SPARE CHANGE, RAIN CHECK; in the game since `2026-11-17xt`): should the robots play those too, in place of some of the nine? More kinds of card, and a little stronger (POKE, LUCKY SWING and BULK BUY add damage).
+4. *(Answered 2026-12-27: "Yes, they should play the new cards that we've been working on"; built in `2026-11-17yc`, one of each in every robot's deck, the tutorial's two battles apart.)* DOUBLE EIGHT's eight budget cards (POKE, SHOVE, LUCKY SWING, BULK BUY, SNACK, HUDDLE, SPARE CHANGE, RAIN CHECK; in the game since `2026-11-17xt`): should the robots play those too, in place of some of the nine? More kinds of card, and a little stronger (POKE, LUCKY SWING and BULK BUY add damage).
+5. GRAVEL at stage 3 still beats a plain squad that only uses basic attacks about one time in five to ten: a lil harder, or too hard?
 
 ## What you drag in a battle (build `2026-11-17xn`; `UI-STYLE.md`, What you drag in a battle)
 For the owner on the iPad: does the tile that lights now feel right; is the creature high enough over the finger to be seen; *(answered 2026-12-27: "It should work that way for now": after it is let go it glides home and leaves its glass copy on the hex chosen, as built)*.
@@ -197,13 +198,20 @@ The look and the species are **answered** and built. **Open:**
 2. **Its speed on an iPad:** its windows are worked out light ray by light ray; not measured on a real one.
 3. **Its motions** (tilts and spins in place of the frog's squash), its sizes and its shades: the agent's, provisional.
 
-## HIT and STAND's advice (2026-12-26; `FACILITY-CIRCUIT.md` §0, "HIT AND STAND WITHOUT THE HEALING")
-1. **Where the tips come from:** read from the fight you lost (the element that hurt you most, who struck first, what your deck lacked), a set of lines for each rival, or both?
-2. **How often:** new advice after every loss, or once a rival? What do they say to a player who has not lost again?
-3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
-4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
+## HIT and STAND's advice (2026-12-26; `FACILITY-CIRCUIT.md` §0, "HIT AND STAND, THE CHARACTER INTERVIEW")
+1. ~~**Where the tips come from**~~ **Answered 2026-12-26:** both, the fight you lost and the rival who beat you.
+2. ~~**How often**~~ **Answered 2026-12-26:** something new after every loss down there; with none, they bicker and gossip.
+3. ~~**Beside WIRETAP**~~ **Answered 2026-12-26:** they speak only of a rival who has already beaten you.
+4. ~~**Their lines**~~ **Answered 2026-12-27:** all 91, shown as a numbered sheet, approved as they are ("Push it"; `js/clinic.js` `CLINIC_LINES`). With them the holders have small habits: SNARE says thank you, never looks up and keeps a second place ribbon under its tarp; SURGE asks if anybody clapped and counts the lights; GRAFT brought a plant and offers to improve HIT.
+5. ~~**Their look**~~ **Answered 2026-12-26:** pair A, HIT the toolbox on boots and STAND the drip stand (`../design/robots/hitstand-drafts.png`).
+6. **WIRETAP's job at the clinic:** its pay in shards, and what taking the listener out again gives.
+7. **When you learn they are best friends**, and how.
 
-## CORE's cards, SAVE and WARRANTY (2026-12-27, build `2026-11-17yb`; `CARD-REDESIGN.md` §6.6)
+## GRAVEL behind the rubble (found 2026-12-27, build `2026-11-17xv`; `ROCK-LINE.md` §9)
+- **What the code does:** GRAVEL stands in the East Rubble, and the only way in is shut by `sd_rubble_east` (kind `rubble_heap`), which nothing in the game opens. No path leads to him and he never asks for a fight. The nearest floor you can walk to, the High Ledge Room, is 4.7 tiles from him over a wall; a tap on him counts from 6 tiles, so that may be the only way to fight him, by accident. ROCK is won only from him.
+- **Answered 2026-12-27:** GRAVEL stays (the owner: "Gravel is fine where he is"; passed over: moving him somewhere open). *Still open:* whether something is to clear the rubble one day, and what.
+
+## CORE's cards, SAVE and WARRANTY (2026-12-27, build `2026-11-17yk`; `CARD-REDESIGN.md` §6.6)
 ~~The list; SAVE 1 a round; WARRANTY on every guard card.~~ **Answered 2026-12-26: "build Core", approved as listed.** To see in play:
 - Does a guard card coming back when nobody attacked that creature feel earned, or free?
 - Is NEST EGG worth waiting for? It takes four saves to reach +100%.

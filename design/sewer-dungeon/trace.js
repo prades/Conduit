@@ -176,6 +176,16 @@ const VALVES = [   // (THE KIT'S PIECES, placed: the owner, 2026-11-22, of the f
   { id: 'casino_slot_3', room: 'nw_gallery', kind: 'slot_machine', r: [11.5, 4.5, 12.5, 5.5], note: 'a slot machine on the north wall (scenery)' },
   { id: 'casino_slot_4', room: 'nw_gallery', kind: 'slot_machine', r: [12.5, 4.5, 13.5, 5.5], note: 'a slot machine on the north wall (scenery)' },
   { id: 'casino_slot_5', room: 'nw_gallery', kind: 'slot_machine', r: [13.5, 4.5, 14.5, 5.5], note: 'a slot machine on the north wall (scenery)' },
+  // HIT AND STAND'S CLINIC (the owner, 2026-12-26: "line down the middle": a strip of tape splits the old office, HIT's half a greasy garage, STAND's a spotless ward, the one table right on the line;
+  // their door opens after your first loss in The Underground: js/clinic.js). Its models: design/props/models/clinic.js (the tape is the table's own). The way in from the High Ledge Room is shut the
+  // kit's own way, a secret door that reads as the wall, and opens with the door. What stands where is the agent's, provisional.
+  { id: 'clinic_door', room: 'ne_door', kind: 'clinic_door', r: [51.5, 6.5, 52.5, 9.5], note: 'the clinic\'s door, shut until you lose down here' },
+  { id: 'clinic_crack', room: 'ne_crack', kind: 'secret_door', r: [60.5, 12.5, 62.5, 13.5], note: 'the way into the clinic from the High Ledge Room, shut until its door opens' },
+  { id: 'clinic_table', room: 'ne_offices', kind: 'clinic_table', r: [57.5, 5.5, 59.5, 6.5], note: 'the one table, right on the line of tape' },
+  { id: 'clinic_bench', room: 'ne_offices', kind: 'garage_bench', r: [54.5, 2.5, 57.5, 3.5], note: 'HIT\'s workbench and its tools on the wall' },
+  { id: 'clinic_drums', room: 'ne_offices', kind: 'garage_drums', r: [52.5, 4.5, 53.5, 5.5], note: 'HIT\'s oil drums and tyres' },
+  { id: 'clinic_cabinet', room: 'ne_offices', kind: 'ward_cabinet', r: [59.5, 2.5, 61.5, 3.5], note: 'STAND\'s medicine cabinet' },
+  { id: 'clinic_bed', room: 'ne_offices', kind: 'ward_bed', r: [62.5, 2.5, 64.5, 3.5], note: 'STAND\'s bed, made' },
 ];
 module.exports = { VALVES, snap, STAIRS, SHAPES, W: 80, H: 72, C, RO, RI };
 if (require.main === module) {

@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`) ICE with REFUND (§6.5, `2026-11-17xq`) and CORE with WARRANTY (§6.6, `2026-11-17yb`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`) ICE with REFUND (§6.5, `2026-11-17xq`) and CORE with WARRANTY (§6.6, `2026-11-17yk`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -346,7 +346,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **Measured** (6 scripted battles each of 9 rounds against the Ice Carrier's first stage, a 28-card deck, everyone too hardy to fall; a small sample): REFUND gave back about 4 energy a battle to you and 1 to the robot; as rounds 4, 6 and 8 began your deck held 17, 11 and 5 cards, against 15, 8 and 2 without it: about a round longer. The limit of 1 a round was not needed.
 - **Not part of this build:** the other five elements, the other companies' traits still to come, 2nd and 4th cards, the species' habits.
 
-### 6.6 CORE: approved as listed and built (the owner, 2026-12-26: "Start core draft", then "build Core"; build `2026-11-17yb`, `js/cardburn.js`, `js/circuitcards.js`, `tests/core.js`)
+### 6.6 CORE: approved as listed and built (the owner, 2026-12-26: "Start core draft", then "build Core"; build `2026-11-17yk`, `js/cardburn.js`, `js/circuitcards.js`, `tests/core.js`)
 **The habit, decided** (§1b): some spent energy goes back into the deck, the limit to test first 1 a round. *The word, the agent's:* **SAVE.**
 - **Once a round**, the first CORE card you play that cost energy puts 1 of the energy paid for it back into your deck.
 - It needs nothing else: no hit, no block. That is the difference from KELVIN+CROSS's REFUND, which needs the attack to land. A free card saves nothing.
