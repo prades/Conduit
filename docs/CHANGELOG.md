@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17yz` · branch `claude/element-chart` (over main's `2026-11-17yy`; not on main) · METAL IN THE TEST CHAMBER
+### Build `2026-11-17yz` · branch `claude/element-chart` (over main's `2026-11-17yy`), on main since 2026-12-27 (the owner: "Yes") · METAL IN THE TEST CHAMBER
 - **The owner:** "METAL: build everything", once the three looks were approved.
 - **In the test chamber only** (`METAL-LINE.md` §6): DEADWEIGHT, SILVERHOOD and the ACCELERATOR BUG, evolved, on either side, with their everyday attacks, second attacks, abilities and Ultimates, METAL ENERGY and the ward CHAINMAIL LINER. BLEEDING is a new status. Players get none of it.
 - **The numbers, the names, the attacks' looks and the two cards' pictures are the agent's, PROVISIONAL.**
