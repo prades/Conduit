@@ -4,11 +4,23 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17yk` · branch `claude/element-chart` (over main's `2026-11-17yj`; not on main) · ENERGY IN YOUR HAND: THE TILES GROW, THE HAND DUCKS
+### Build `2026-11-17ym` · branch `claude/element-chart` (first stamped `yk`; over main's `2026-11-17yk`; not on main) · ENERGY IN YOUR HAND: THE TILES GROW, THE HAND DUCKS
 - **The owner:** "the hand needs to minimize, and the cards for the creatures should get a little bigger [...] whenever you're hovering over one of the tiles, the roster tiles, it should grow bigger, indicating that you're putting the energy on it [...] you pull it over to the giant player creature card, it should get highlighted."
 - While energy is dragged, the hand goes down to its edge and your followers' tiles grow; the one under your finger is bigger still and gold. A follower's open card goes gold when the energy is over it.
 - **Fixed on the way:** what you hold went behind a follower's open card; it is in front now. A tactic card held over a tile lights it gold too (red when it cannot take it).
 - `UI-STYLE.md` (ENERGY HELD); `js/battleui.js`, `js/cardfan.js`, `js/cardbattle.js`, `game.html`; `tests/uniform.js` (two checks more).
+
+### Build `2026-11-17yk` · branch `claude/zen-cerf-3m8mq5` (first stamped `xy`, then `yb`; over main's `2026-11-17yj`; on main on the owner's "Push", 2026-12-27) · CORE'S CARDS: SAVE AND WARRANTY
+- **The owner:** "build Core", of the agent's draft as listed (`CARD-REDESIGN.md` §6.6).
+- **SAVE:** once a round, the first CORE card you play that cost energy puts 1 of that energy back into your deck.
+- **WARRANTY:** motherwall's guard cards go back into your deck when whoever they guarded took no damage from a hit.
+- **New:** PUSHBACK (1: the first enemy to hit this block is pushed 2 hexes away), NEST EGG (2: +25% for each energy SAVED this battle, up to +100%; OVERLOADED +40%, up to +150%).
+- **Changed:** BASTION burns the top card of their deck for each attacker; QUAKE may be OVERLOADED (its whole basic hit); OPEN CIRCUIT gives both sides back the first energy spent each round, in place of drawing 1 more.
+- **The Core Carrier** plays them by your rules, its guard cards on its blocks, where their marks show once the block is up. About as strong as before (measured, small samples). You meet this deck only after the DOUBLE EIGHT stage.
+- **NEST EGG is a STACKER**, by the owner's word for cards whose bonus grows: the ribbon and the climbing bars (added as this build met main's STACKER cards).
+- Every number is provisional.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/helpers.js`, `js/circuitcards.js`, `js/cardinfo.js`, `js/effectmarks.js`, `js/cardmakers.js`, `js/cardicons.js`; `tests/core.js` (new).
+- **Verified:** the full run on this build, merged (commit `163b8e5b`, 159 suites, 13.3 min): all passing; the cards and their panes looked at in a real battle in a browser at an iPad's sizes. **Not verified:** on a real iPad; OPEN CIRCUIT and SAVE together (2 energy back a round), not measured.
 
 ### Build `2026-11-17yj` · branch `claude/sharp-meitner-whvn59` (first stamped `yh`; over main's `2026-11-17yi`; on main on the owner's "Push", 2026-12-27) · LOSE IN THE UNDERGROUND AND YOU WAKE IN THE CLINIC
 - **The owner:** "whenever you lose your followers, lose a fight in Underground, you teleport to the clinic."
