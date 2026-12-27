@@ -22,7 +22,8 @@ This is the index for significant approved design and technical decisions. Detai
 - **The agent's reading, to confirm:** every robot, the Circuit's and the arena's, plays 88 until the arena's four robots have each been beaten three times, which is as the arena reaches its stage 4; then the decks they have now.
 - **Decision** (the owner, 2026-12-27): "Make all the robots weaker Suds and Gravel and brak are a lil harder": every robot's creatures lower in level until then too, those three staying a little above the rest.
 - **The agent's, provisional:** the deck (3 JAB, 3 HUNKER, 3 STEADY, 4 energy), the 4 levels, and when a robot plays each card. Only 4 energy, since with the usual ten the free cards left all of it for second attacks and Ultimates and the robots hit harder than before.
-- **Status:** Implemented (build `2026-11-17xv`); verified by `tests/deck88.js`. **Canonical:** `FACILITY-CIRCUIT.md` §2.13, The robots play DOUBLE EIGHT.
+- **Decision** (the owner, 2026-12-27, of DOUBLE EIGHT's eight budget cards): "Yes, they should play the new cards that we've been working on": one of each in every robot's deck until then (build `2026-11-17yc`); the tutorial's two battles keep the first three (the agent's).
+- **Status:** Implemented (builds `2026-11-17xv` and `yc`); verified by `tests/deck88.js`. **Canonical:** `FACILITY-CIRCUIT.md` §2.13, The robots play DOUBLE EIGHT.
 
 ### 2026-12-26 — A dragged card is a spark ball, and a MOVE picks up the creature itself
 - **Decision** (the owner): a dragged card "should not be a card because it ends up being two big and covers up a lot [...] a kind of translucent digital ball"; of four drafts of its words, D, wrapped round its side. Passed over: curved over the top, a ring round the middle, a tag beside it.
@@ -101,10 +102,12 @@ This is the index for significant approved design and technical decisions. Detai
 - **Their looks:** approved the same day as 3D drafts, in blue-grey slate (the interview's warm brown superseded).
 - **Status:** Designed in part; the three and their everyday attacks in the test chamber the same day (above). Source: `ROCK-LINE.md`.
 
-## DECISION: HIT and STAND's clinic built (2026-12-26, build `2026-11-17xy`, branch `claude/sharp-meitner-whvn59`)
+## DECISION: HIT and STAND's clinic built (2026-12-26, build `2026-11-17ye`, branch `claude/sharp-meitner-whvn59`)
 - **Context:** the character interview and the look (pair A) answered the same day; the owner: "Yes, build HIT and STAND's clinic".
-- **Decision:** built as the interview has it (`FACILITY-CIRCUIT.md` §0, BUILT): the door after your first loss in The Underground, the shouting down the hall, one tip from the fight you lost and one on the rival, something new at each loss, gossip and bickering otherwise, both taking the credit, the last word. The agent's choices, provisional: a battle you walk out of is no loss; the way in from the High Ledge Room opens with the door; the room is named The Clinic; every line but the first scene.
-- **Status:** Implemented and Verified (`tests/clinic.js`); the lines wait for the owner. Not built: JACKPOT's rigged fight, WIRETAP's job.
+- **Decision:** built as the interview has it (`FACILITY-CIRCUIT.md` §0, BUILT): the door after your first loss in The Underground, the shouting down the hall, one tip from the fight you lost and one on the rival, something new at each loss, gossip and bickering otherwise, both taking the credit, the last word. The agent's choices, provisional: a battle you walk out of is no loss; the way in from the High Ledge Room opens with the door; the room is named The Clinic.
+- **The lines** (91; the first scene the owner's pick, the rest the agent's): shown to the owner as a numbered sheet and approved as they are, 2026-12-27 ("Push it").
+- **GRAVEL**, found walled off by rubble while testing, stays where he is (the owner, 2026-12-27: "Gravel is fine where he is").
+- **Status:** Implemented and Verified (`tests/clinic.js`); on main 2026-12-27. Not built: JACKPOT's rigged fight, WIRETAP's job.
 - **Canonical:** `FACILITY-CIRCUIT.md` §0.
 
 ## DECISION: the healing bay removed; HIT and STAND give advice instead of healing (2026-12-26, build `2026-11-17wl`, branch `claude/sharp-meitner-whvn59`)

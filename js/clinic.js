@@ -9,7 +9,7 @@
 // beaten you. Nothing is written down for you: come back to hear it again. After you beat that rival, both take the credit. Each tells you in private that the other is a fraud. A visit ends in a fight
 // for the last word, still heard down the hall. They take no pay: a vow. They heal nobody (every battle ends with a full heal).
 // NOT BUILT: JACKPOT's rigged fight (it would count as the loss that opens the door), WIRETAP's job (a listener in HIT's drawers), the truth that they are best friends.
-// THE AGENT'S, PROVISIONAL (docs/OPEN-QUESTIONS.md, "HIT and STAND's advice"): every line but the first scene's, where each stands, the distances and the times; a forfeit is not a loss; the way in from the
+// THE LINES: the first scene's are the owner's pick, the rest the agent's, approved as they are (the owner, 2026-12-27). THE AGENT'S, PROVISIONAL (docs/OPEN-QUESTIONS.md, "HIT and STAND's advice"): where each stands, the distances and the times; a forfeit is not a loss; the way in from the
 // High Ledge Room is shut with the door and opens with it.
 const CLINIC = {
     room: "sd_ne_offices", table: "sd_clinic_table", door: "sd_clinic_door", crack: "sd_clinic_crack",

@@ -17,6 +17,12 @@ function cardLuckMult(m, source) {
     }
     return source._cbLuck.k;
 }
+// SPARE CHANGE's energy (the card is its follower's whole turn, so its 1 NEUTRAL energy is for the next): it stays on the follower through the end of the next round, then lapses as any energy not of its
+// element does (2026-12-27: until then it lapsed as the round it was played in ended, before it could pay for anything). Either side's: js/cardbattle.js _cbEnLapse, js/circuitcards.js circuitCardsRoundEnd
+function cardSpareOn(f, n) { if (f && n > 0) f._cbSpare = { r: _cb.round, n: (f._cbSpare && f._cbSpare.r === _cb.round ? f._cbSpare.n : 0) + n }; }
+function cardSpareSplit(f, L) {   // the energy on f as its round ends: [what stays, what lapses]
+    let n = f._cbSpare && f._cbSpare.r === _cb.round ? f._cbSpare.n : 0; const keep = [], gone = []; for (const el of L) (el === f.element || (el === ENERGY_NONE && n-- > 0) ? keep : gone).push(el); return [keep, gone];
+}
 // HUDDLE on a blow (js/helpers.js applyDamage): a hit on one of yours that is huddled, from anything not of your side: what it is multiplied by; the huddle is spent
 function cardBattleTeamSoft(target, source, amount) {
     if (!target || !(target._cbTeamSoft > 0) || !(amount > 0) || !source || source === target || (_cbMine(source) && !(_cb.rob && _cb.foes.indexOf(target) >= 0))) return 1;
