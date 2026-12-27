@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-27 — The player is a tall old computer with a bulging monitor, floating on three wires
+- **Decision** (the owner, 2026-12-26 and 27): "a longer rectangle style body, that's more vertical"; the screen "2/3 of it"; not "the Play-Doh look", in "the real game"; "three wires [...] broken up frequencies that don't match", plain, shorter, a smaller wave; "Make the screen bulge out like an old CRT monitor", a prompt's cursor, "cool and cute faces that are super Dos"; dark grey; every outfit refitted; "Yes, push him live once the tests pass". Passed over: a body nearly twice the cube's height, beige, light running down the wires.
+- **Supersedes:** the black cube with four cables, in the game; the clay look for the player there (the clay sheet and `?clay` stay as they were). **Canonical:** `CLAY-STYLE.md` §10; `CHANGELOG.md`.
+
 ### 2026-12-26 — The robots play the knock-off brand 88 until the tournament
 - **Context** (the owner): "Robots are too good. Make them use weaker cards."
 - **Decision** (the owner): "the brand is like a cheap knockoff brand. It's called 88. And all the cards in it are like kind of mid. So I want the robots to use them.", then "have the robots use these cards until you get to the tournament arc, and you beat all of the followers in the arena, three times."
@@ -97,7 +101,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Their looks:** approved the same day as 3D drafts, in blue-grey slate (the interview's warm brown superseded).
 - **Status:** Designed in part; the three and their everyday attacks in the test chamber the same day (above). Source: `ROCK-LINE.md`.
 
-## DECISION: HIT and STAND's clinic built (2026-12-26, build `2026-11-17xw`, branch `claude/sharp-meitner-whvn59`)
+## DECISION: HIT and STAND's clinic built (2026-12-26, build `2026-11-17xy`, branch `claude/sharp-meitner-whvn59`)
 - **Context:** the character interview and the look (pair A) answered the same day; the owner: "Yes, build HIT and STAND's clinic".
 - **Decision:** built as the interview has it (`FACILITY-CIRCUIT.md` §0, BUILT): the door after your first loss in The Underground, the shouting down the hall, one tip from the fight you lost and one on the rival, something new at each loss, gossip and bickering otherwise, both taking the credit, the last word. The agent's choices, provisional: a battle you walk out of is no loss; the way in from the High Ledge Room opens with the door; the room is named The Clinic; every line but the first scene.
 - **Status:** Implemented and Verified (`tests/clinic.js`); the lines wait for the owner. Not built: JACKPOT's rigged fight, WIRETAP's job.

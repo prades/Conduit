@@ -4,14 +4,21 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17xw` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17xv`; not on main) · HIT AND STAND'S CLINIC, IN THE UNDERGROUND
+### Build `2026-11-17xy` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17xx`; not on main) · HIT AND STAND'S CLINIC, IN THE UNDERGROUND
 - **The owner:** "Interview me about HIT and STAND" (four rounds and the look, 2026-12-26), then "Yes, build HIT and STAND's clinic".
 - **Lose to a robot in The Underground and a new door opens**, in the old Northeast Offices, now The Clinic. You hear two robots shouting down the hall until you come.
 - **HIT**, the mechanic: a red toolbox on boots who tells you how to hit harder. **STAND**, the medic: a drip stand with a heart monitor for a face, who tells you how to last. A strip of tape splits the room: his half a greasy garage, the other a clean ward, the one table on the line.
 - **Their tips are true and new each loss:** one from HIT and one from STAND about the fight you just lost (who fell first, energy you never used, who hurt you most), and one each about BRAK, SUDS or GRAVEL, whoever beat you. No new loss: they bicker, gossip about SNARE, SURGE and GRAFT, and say the old tips again if you ask. Beat the rival and both take the credit. Walk off and they fight for the last word. Tap one and it tells you the other is a fraud.
 - **Every line but the first scene is the agent's, provisional, for the owner to approve** (`FACILITY-CIRCUIT.md` §0, BUILT; `OPEN-QUESTIONS.md`). Not built: JACKPOT's rigged fight, WIRETAP's job there.
 - `js/clinic.js` (new), `view3d/clinicbots.js` (new), `design/props/models/clinic.js` (new), `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js`, `js/cardbattle.js` (`cardBattleEnd` reads the lost fight), `js/circuit.js`, `js/dialogue.js`, `js/propsprites.js`, `js/facilitysave.js` (one field, `clinic`), `js/targeting.js`, `view3d/gameview.js`, `view3d/sewerdress.js` (no pipes behind the furniture).
-- **Verified:** `tests/clinic.js` (new: a real battle lost to each of the three; the tips held to the element chart); VERIFIED_HERE. **Not verified:** on an iPad.
+- **Verified:** `tests/clinic.js` (new: a real battle lost to each of the three; the tips held to the element chart); the shouting, the shut and open door and the first scene seen in the real game in a browser, no errors; the full run on this build still to finish. **Not verified:** on an iPad.
+
+### Build `2026-11-17xx` · branch `claude/element-chart` (first stamped `xw`; over main's `2026-11-17xv`; on main 2026-12-27; the owner, 2026-12-27: "Yes, push him live once the tests pass") · THE PLAYER, TALLER, WITH AN OLD MONITOR
+- **The owner:** "a longer rectangle style body, that's more vertical"; "three wires [...] broken up frequencies that don't match"; "Make the screen bulge out like an old CRT monitor [...] some cool and cute faces that are super Dos". The whole of it, word by word: `CLAY-STYLE.md` §10.
+- **The player** is one tall dark grey body, half again as tall as the cube was, floating on three short wires with a square wave of its own running down each. His screen, the top two thirds, swells out like an old monitor's: a `C:\>` prompt with a blinking cursor, his two green dashes, and every 5 seconds while he stands one of eight DOS faces. Angry, the screen is red and his eyes slant in.
+- **Refitted to it:** the Gambler's shirt, sunglasses and cigar, the Technomancer's spider mech, the Mutator's lab coat; and his flat pictures (the command center, the dialogue, the battle's YOU). The clay cube (`?clay`) is unchanged.
+- `design/evolutions/forms29.js`, `forms30.js`, `js/hdsprites.js`, `js/commandcenter.js`, `js/dialogue.js`, `img/hd/player*.png`; `tests/view3d.js` (THE PLAYER, new), `tests/hdsprites.js`.
+- **Verified:** the full run on build `2026-11-17xx`: 157 suites, all passing. Not verified: a real iPad.
 
 ## 2026-12-26
 
