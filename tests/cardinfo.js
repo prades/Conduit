@@ -116,13 +116,15 @@ const MENU = body => `window.__errs = []; window.addEventListener('error', funct
     click('.cd-look .cw-b.over'); out.over = [fx(), T('.cd-look .cf-way'), T('.cd-look .fc-cost b')]; click('.cd-look .cw-b.cheap'); out.cheap = [fx(), T('.cd-look .cf-way'), T('.cd-look .fc-cost b')]; click('.cd-look .cw-b.normal'); out.normal = [fx(), T('.cd-look .cf-way'), T('.cd-look .fc-cost b')];
     var n0 = T('.cd-look .fc-name'); click('.cd-look [aria-label="THE NEXT CARD"]'); out.next = [n0 !== T('.cd-look .fc-name'), QA('.cd-look').length]; click('.cd-look'); out.away = !Q('.cd-look');
     click('#cardsRoot .cd-kindb[data-kind="equip"]'); out.equip = tiles().filter(function (id) { return id.indexOf('tactic:') === 0; }).length; click('#cardsRoot .cd-tile'); out.side = !!Q('.cd-sidedetail .ci-pane') && !Q('.cd-look');
+    var tk = Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === 'tactic'; }).map(function (c) { return c.id; }); tk.forEach(function (id) { if (equipFound.indexOf(id) < 0) equipFound.push(id); }); cardsRender(true);
+    out.eqTac = [tk.length > 0, tk.every(function (id) { return _cdStateOf(equipCard(id)) !== 'locked'; })]; click('#cardsRoot .cd-tile[data-id="' + tk[0] + '"]'); out.eqTac.push(!!Q('.cd-sidedetail .ci-pane') && !Q('.cd-look')); equipFound.length = 0;
     _cdTab = 'decks'; _cdDeckEdit = 0; cardsRender(true); click('#cardsRoot .gd-cell[data-key="tactic:seep"]'); out.builder = [T('.cd-look .fc-name'), QA('.cd-look .cw-b b').map(function (b) { return b.textContent; }).join()]; click('.cd-look .cd-sidex'); out.x = !Q('.cd-look');
     out.same = stock === JSON.stringify(tacticStock) && deck === JSON.stringify(deckList());`), '1180,820');
     if (!c) console.log('  (no Chromium: the collection is not checked)');
     else {
         check('the collection opens on your decks\' cards, each one you own; EQUIP has the others, at the side as before', () => {
             ok(!c.none, 'no result'); same(c.threw || '', '', 'threw'); same((c.errs || []).join(' | '), '', 'errors');
-            same(c.kinds.join(), 'CARDS*,EQUIP', 'the two buttons'); same(c.owned.length, c.have, 'the cards owned'); ok(c.owned.every(id => /^tactic:/.test(id)), c.owned.join()); same([c.look0, c.equip, c.side].join(), 'false,0,true', 'nothing up front, EQUIP\'s own, its side');
+            same(c.kinds.join(), 'CARDS*,EQUIP', 'the two buttons'); same(c.owned.length, c.have, 'the cards owned'); ok(c.owned.every(id => /^tactic:/.test(id)), c.owned.join()); same([c.look0, c.equip, c.side].join(), 'false,0,true', 'nothing up front, EQUIP\'s own, its side'); same(c.eqTac.join(), 'true,true,true', 'an EQUIP card of the tactic kind that is yours is yours, and opens at the side');
         });
         check('a tap brings a card up with what a battle says beside it, whole on the screen; each way to play it is shown on its face; ◀ ▶ step, a tap away or ✕ closes; the deck builder\'s cards too; nothing owned or built is changed', () => {
             ok(/YOU OWN 2/.test(c.open.text) && /GOOD TO KNOW/.test(c.open.text) && /INSTINCT/.test(c.open.text) && /STACKER:/.test(c.open.text), c.open.text); same(c.open.ways.join(), 'NORMAL,CHEAP,OVERLOAD', 'the ways'); ok(c.open.box[0] >= 0 && c.open.box[1] >= 0 && c.open.box[2] <= c.open.win[0] && c.open.box[3] <= c.open.win[1], 'off the screen: ' + c.open.box.join());

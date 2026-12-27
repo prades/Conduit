@@ -365,8 +365,8 @@ function cardInfoHTML(I, pairs) {
 // a card of the collection, the shop or a pack (js/cards.js, js/decks.js tacticCardOf, js/energy.js energyCardOf) as cardInfo reads it
 function cardInfoOf(c) { return !c ? null : c.kind === "tactic" && c.tacticId ? { k: "tactic", id: c.tacticId } : c.kind === "energy" ? { k: "energy", el: c.el } : { k: "equip", c }; }
 function cardInfoEl2(c, face) {   // that card's pane as a page element, or null. `face`: its face on the page (the collection, the deck builder): the ways to play it are shown over its words as in a battle, and a tap on one shows the card played that way
-    const I = cardInfo(cardInfoOf(c)); if (!I || typeof document === "undefined") return null; const d = document.createElement("div"), id = face && c.kind === "tactic" ? c.tacticId : null, ways = id && typeof cardWaysLookHTML === "function" ? cardWaysLookHTML(id, "") : "";
-    d.className = "ci-pane ci-in" + (c.kind === "tactic" ? " tac" : ""); d.innerHTML = ways + cardInfoHTML(I, ""); if (ways) cardWaysLookWire(d, id, face); return d;
+    const I = cardInfo(cardInfoOf(c)); if (!I || typeof document === "undefined") return null; const d = document.createElement("div"), id = face && c.tacticId ? c.tacticId : null, ways = id && typeof cardWaysLookHTML === "function" ? cardWaysLookHTML(id, "") : "";
+    d.className = "ci-pane ci-in" + (c.tacticId ? " tac" : ""); d.innerHTML = ways + cardInfoHTML(I, ""); if (ways) cardWaysLookWire(d, id, face); return d;
 }
 
 // ── IN THE BATTLE: beside the card risen in the fan ──

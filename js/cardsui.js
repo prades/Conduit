@@ -199,7 +199,7 @@ function _cdEquipNowBtn(c) {
     const sub = why || (c.kind === "energy" ? "" : equipUsable(c.id) ? (worn ? "WORN BY " + _cdWornBy(c.id, worn) + (equipOneEach() ? " · MOVE IT TO ANOTHER" : " · PUT IT ON ANOTHER") : "PICK WHO WEARS IT") : "PICK WHO WEARS IT · IT GOES INTO YOUR HAND");   // (an energy card: EQUIP NOW alone, as under it in a pack's reveal; it goes into no hand)
     return _cdBtn("EQUIP NOW", sub, "#19e6c1", () => equipNowOpen(c.id), !!why);
 }
-function _cdStateOf(c) { return c.kind === "tactic" ? (tacticOwned(c.tacticId) > 0 ? "" : "locked") : equipOwns(c.id) ? (equipInHand(c.id) ? "hand" : "") : equipIsFound(c.id) ? "found" : "locked"; }
+function _cdStateOf(c) { return c.tacticId ? (tacticOwned(c.tacticId) > 0 ? "" : "locked") : equipOwns(c.id) ? (equipInHand(c.id) ? "hand" : "") : equipIsFound(c.id) ? "found" : "locked"; }
 // the player's own cards (THE COLLECTION's OWNED view): those kept for good and those found this run; the hand is among them
 function _cdOwnedCards() { return Object.values(equipCards()).filter(c => equipOwns(c.id) || equipIsFound(c.id)); }
 // YOUR DECKS' CARDS IN THE COLLECTION (the owner, 2026-12-27: "whenever I go look at my collection, I could tap a card and it pulls up the information like it would in a battle"): the collection held
@@ -584,7 +584,7 @@ const CD_RAIL = { settle: 110, wheel: 60 };
 const _CD_EL_ORDER = ["fire", "toxic", "electric", "ice", "flux", "core", "blossom", "water", "ground", "rock"], _CD_ROLE_ORDER = ["brawler", "sniper", "camper"];   // (BLOOM, the seventh, last: its cards since build 2026-11-09a)
 const _CD_INFO_STATE = { hand: "IN YOUR HAND", found: "FOUND THIS RUN", locked: "LOCKED", "": "YOURS FOR GOOD" };
 function _cdRarityIdx(c) { return EQUIP_RARITIES.findIndex(r => r.id === c.rarity); }
-function _cdGroupIdx(c) { return c.kind === "element" ? _CD_EL_ORDER.indexOf(c.match) : c.kind === "class" ? 10 + _CD_ROLE_ORDER.indexOf(c.match) + (c.aura ? (1 + _CD_EL_ORDER.indexOf(c.aura.el)) / 10 : 0) : c.kind === "subclass" ? 20 + EQUIP_SUBCLASSES.findIndex(s => s.id === c.match) : c.kind === "ward" ? 8 + Math.max(0, _CD_EL_ORDER.indexOf(c.match)) / 10 : c.kind === "form" ? 30 : c.kind === "tactic" ? (c.el ? _CD_EL_ORDER.indexOf(c.el) : 35) : 40; }   // (a Mage's auras after its other cards, by their element; the Player cards last)
+function _cdGroupIdx(c) { return c.kind === "element" ? _CD_EL_ORDER.indexOf(c.match) : c.kind === "class" ? 10 + _CD_ROLE_ORDER.indexOf(c.match) + (c.aura ? (1 + _CD_EL_ORDER.indexOf(c.aura.el)) / 10 : 0) : c.kind === "subclass" ? 20 + EQUIP_SUBCLASSES.findIndex(s => s.id === c.match) : c.kind === "ward" ? 8 + Math.max(0, _CD_EL_ORDER.indexOf(c.match)) / 10 : c.kind === "form" ? 30 : c.tacticId ? (c.el ? _CD_EL_ORDER.indexOf(c.el) : 35) : c.kind === "tactic" ? 35 : 40; }   // (a Mage's auras after its other cards, by their element; the Player cards last)
 // the collection in the rail's order ("rarity" or "element")
 function equipCollectionOrder(cards, by) {
     return cards.slice().sort((a, b) => by === "element" ? (_cdGroupIdx(a) - _cdGroupIdx(b) || _cdRarityIdx(a) - _cdRarityIdx(b) || a.name.localeCompare(b.name))
@@ -731,10 +731,10 @@ function _cdCollGrid(box, order, pos, kinds) {
         t.type = "button"; t._id = c.id; t.setAttribute("data-id", c.id); t.setAttribute("role", "option"); t.style.setProperty("--c", _cdKindCol(c));
         t.setAttribute("aria-label", c.name + " · " + equipKindLabel(c) + " · " + equipRarityLabel(c) + " · " + _CD_INFO_STATE[st]);
         t.appendChild(_cdCard(c, st));
-        const ft = _cdEl("span", "cd-tilefoot"), ig = st === "locked" ? _cdGem("lock", "#b9c8e8", 12) : st === "found" ? _cdGem("star", "#ffd84a", 12) : "", fs = _cdEl("span", null, st === "hand" ? "IN HAND ✓" : st === "found" ? "FOUND" : c.kind === "tactic" ? (st === "locked" ? "NOT YOURS" : "\u00d7" + tacticOwned(c.tacticId)) : st === "locked" ? "◆" + EQUIP.unlockCost : worn ? "WORN BY " + worn : "YOURS");
+        const ft = _cdEl("span", "cd-tilefoot"), ig = st === "locked" ? _cdGem("lock", "#b9c8e8", 12) : st === "found" ? _cdGem("star", "#ffd84a", 12) : "", fs = _cdEl("span", null, st === "hand" ? "IN HAND ✓" : st === "found" ? "FOUND" : c.tacticId ? (st === "locked" ? "NOT YOURS" : "\u00d7" + tacticOwned(c.tacticId)) : st === "locked" ? "◆" + EQUIP.unlockCost : worn ? "WORN BY " + worn : "YOURS");
         if (ig) fs.insertAdjacentHTML("afterbegin", ig); ft.appendChild(_cdEl("b", null, equipRarityLabel(c))); ft.appendChild(fs); t.appendChild(ft);   // (its rarity at the left, its state at the right with a lock: one line of both was cut)
         t._words = (c.name + " " + equipKindLabel(c) + " " + equipRarityLabel(c) + " " + (c.text || "") + (c.face && c.face.tag ? " " + c.face.tag : "")).toLowerCase();
-        _cdClick(t, () => { if (c.kind === "tactic") _cdLook(c.id, tiles.filter(x => x.style.display !== "none").map(x => x._id)); else pick(c.id); }); grid.appendChild(t); tiles.push(t);
+        _cdClick(t, () => { if (c.tacticId) _cdLook(c.id, tiles.filter(x => x.style.display !== "none").map(x => x._id)); else pick(c.id); }); grid.appendChild(t); tiles.push(t);
     });
     grid.addEventListener("keydown", ev => {   // the arrow keys walk the grid (the tiles are buttons: Enter or Space taps the one focused)
         const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 0, ArrowUp: 0 }[ev.key]; if (d === undefined) return;
@@ -1094,7 +1094,7 @@ function _cdGdBuilder(body, i, d) {
 // A CARD LOOKED AT, IN THE COLLECTION AND THE BUILDER (the owner, 2026-12-27: "it pulls up the information like it would in a battle"): a tap on a deck card brings it up large over the sheet, what a
 // battle's pop-out says beside it. ◀ ▶ step through `keys`, the cards it was tapped among; a tap away, or ✕, puts it down. Gone with a redraw. (An EQUIP card keeps the panel at the side: its buttons)
 function _cdLook(key, keys) {
-    const root = document.getElementById("cardsRoot"), c = _cdCollCard(key); if (!root || !c || c.kind !== "tactic") return false; _cdLookOff();
+    const root = document.getElementById("cardsRoot"), c = _cdCollCard(key); if (!root || !c || !c.tacticId) return false; _cdLookOff();
     const ov = _cdEl("div", "cd-look"), box = _cdEl("div", "cd-lookin"), fw = _cdEl("div", "cd-lookface"), pane = _cdEl("div", "cd-lookpane"), card = _cdCard(c, ""), x = _cdEl("button", "cd-sidex", "\u2715"); x.type = "button"; x.setAttribute("aria-label", "CLOSE THE CARD");
     ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", c.name); card.classList.add("feat"); fw.appendChild(card); const top = _cdEl("div", "cd-looktop"); const at = keys ? keys.indexOf(key) : -1, nav = (d, t, say) => { const b = _cdEl("button", "cd-sidenav", t); b.type = "button"; b.setAttribute("aria-label", say); if (!keys[at + d]) b.disabled = true; else _cdClick(b, () => _cdLook(keys[at + d], keys)); return b; };
     if (at >= 0 && keys.length > 1) { top.appendChild(nav(-1, "\u25c0", "THE CARD BEFORE")); top.appendChild(_cdEl("span", "cd-siden", (at + 1) + " / " + keys.length)); top.appendChild(nav(1, "\u25b6", "THE NEXT CARD")); } top.appendChild(x); pane.appendChild(top); pane.appendChild(_cdEl("div", "cd-have", _cdTacticHave(c)));
