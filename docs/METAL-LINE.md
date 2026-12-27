@@ -126,5 +126,6 @@
 - **Its cards:** METAL ENERGY (a cut steel diamond) and its ward CHAINMAIL LINER (`WARD-CARDS.md`), quick drafts to approve. The attack cards have **no picture of their own yet**.
 - **The robots:** one with METAL's three casts all six moves and has the abilities, by the same rules. It opens its FAST LANE only when it can strike nobody from where it stands.
 - **In a fight in real time** (the fallback): plain stand-ins; LAUNCH THE TEAM moves nobody there.
+- **Pictures from the game:** `../design/evolutions/metal/rounds/in-game-attacks.jpg`.
 - **Files:** `js/metalmoves.js`, `view3d/attacks_metal.js`, `design/evolutions/forms49.js` (Nos. 964 to 966).
 - **Not built:** their map uses, a robot who sends them, how a player finds METAL.
