@@ -13,7 +13,7 @@
 - **The alert:** "Glowing deck + short line" (§2).
 - **The Circuit's robots** play by the same rule (AGENTS.md).
 
-## 1b. A fresh hand every round (the owner, 2026-12-27; **Implemented**, build `2026-11-17yt`, branch `claude/start-game-project-HSh7Z`, not on main; `js/cardbattle.js` `cardBattleRefresh`, `_cbOneDraw`, `_cbHandBack`, `_cbEndStore`; `tests/freshhand.js`)
+## 1b. A fresh hand every round (the owner, 2026-12-27; **Implemented**, builds `2026-11-17yt` and `yu`, on main since the owner's "Push", 2026-12-27; `js/cardbattle.js` `cardBattleRefresh`, `_cbOneDraw`, `_cbHandBack`, `_cbEndStore`; `tests/freshhand.js`)
 **It replaces §1's hand** (five at first, then a draw of your Instinct level into a hand you keep). The owner: "Let's make the adjustments and go to where the hand is refreshed every single round. You start off with 1 matching your instinct, and it gets refreshed every single turn round. This makes it to where freeze cards, or for the ice cards, have more playability with their freeze effect. And you should make a card that says freeze another card." By question box:
 - **How many cards a round:** "Exactly your Instinct level". The first round too: no opening five. At Instinct level 1 that is a hand of one card. The hand's seven is still the most.
 - **The cards you did not play:** "Back into the deck", which is shuffled. What you played is in the discard pile, as before.

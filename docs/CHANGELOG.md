@@ -4,14 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17yu` · branch `claude/start-game-project-HSh7Z` (over its `2026-11-17yt`; not on main) · THE ENERGY CLICKS INTO YOUR BANK; DIRECT CARDS
+### Build `2026-11-17yu` · branch `claude/start-game-project-HSh7Z` (over its `2026-11-17yt`; on main, with `yt`, on the owner's "Push", 2026-12-27) · THE ENERGY CLICKS INTO YOUR BANK; DIRECT CARDS
 - **The owner, shown `yt`:** "cards that you play yourself should have their own category, like tag [...] on the top of the card, and it should not be yourself or you or own" (its name: "DIRECT"; "TEAM stays TEAM"); "just keep the tutorial having 5 card hands, that's fine"; "make it to where the energy goes to the bank and a player tile, not nothing. It needs to visibly show, like clicking into the energy bank."
 - **DIRECT,** a card category of its own: a card played directly, no follower's turn, that is not a TEAM card. COLD STORAGE is the first. Its own tag and band on the card (pink, a straight arrow: the agent's), its own set in your hand, its own words.
 - **The energy clicks into your bank:** as you END TURN your tile stays up; each spark flies to its own place in the bank and its gem clicks in as it lands; then your tile is put away. About a second.
 - **The tutorial's two battles keep their hand:** decided.
 - **Verified:** `freshhand` (12 checks; DIRECT on the card, a TEAM card still TEAM), `cardbattle`, `cardface`, `cardinfo`, `cardmakers`, `uniform`, `cards`, `packs`, `market`, `circuittutorial`, `ice`, `effectmarks`, `globals`, all passing. In a real browser, slowed down for the camera: your tile up, two sparks in flight, then landing on the bank's first two places; the gems' click seen at four moments; no error. **The full run on `yu`** (commit `4d2af206`, 162 suites, 13.6 min): all passing. **Not verified:** at its real speed by eye; on an iPad; by a person.
 
-### Build `2026-11-17yt` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17yr`; not on main) · A FRESH HAND EVERY ROUND; COLD STORAGE
+### Build `2026-11-17yt` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17yr`; on main inside `2026-11-17yu`) · A FRESH HAND EVERY ROUND; COLD STORAGE
 - **The owner:** "go to where the hand is refreshed every single round. You start off with 1 matching your instinct, and it gets refreshed every single turn round. This makes it to where freeze cards, or for the ice cards, have more playability with their freeze effect. And you should make a card that says freeze another card." By question box: "Exactly your Instinct level"; "Back into the deck"; "Whenever you end your turn with energy in your hand, make a little animation where the energy is sent up to your bank"; "Free play: ice one of your cards".
 - **Your hand is new every round:** your Instinct level in cards, the first round too (it was five, then a draw into a hand you kept). What you did not play goes back into your deck, shuffled. `DECK-ECONOMY.md` §1b.
 - **Energy left in your hand as you END TURN goes to your bank,** with a spark of its colour flying there; the bank's new gems pop when your tile is back. A full bank takes no more: the rest goes back into the deck (the agent's).
