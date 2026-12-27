@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`) FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) and GROUND (§6.9, `2026-11-17yz`); nothing else. ROCK is the last element. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`) FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) and GROUND (§6.9, `2026-11-17za`); nothing else. ROCK is the last element. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -482,7 +482,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **The robots:** none plays BLOSSOM; the gap is written in `FACILITY-CIRCUIT.md` §4.
 - **Not part of this build:** GROUND and ROCK, a BLOOM robot, the other companies' traits still to come, 2nd and 4th cards, the species' habits.
 
-### 6.9 GROUND: approved as listed and built (the owner, 2026-12-27: "Start on the Ground cards", then "build Ground"; **Implemented**, build `2026-11-17yz`, branch `claude/zen-cerf-3m8mq5`)
+### 6.9 GROUND: approved as listed and built (the owner, 2026-12-27: "Start on the Ground cards", then "build Ground"; **Implemented**, build `2026-11-17za`, branch `claude/zen-cerf-3m8mq5`)
 **Where it stands:** one GROUND card exists, PLANTED FEET. Two more were approved 2026-12-11 and waited for the element (`CARD-SET-3-VETTING.md` §8): UPHEAVAL and TREMOR STEP. Its followers' everyday hits may SLOW; Brak plays QUAKE, "slows all of your followers first, then sinkholes them while they're bunched up".
 
 **The habit, decided** (§1b): it **digs for energy only**, a spent energy card back from the discard pile. *The agent's:*
@@ -514,7 +514,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 
 **To watch:** energy that comes back is the strongest thing here (§3). PAY DIRT is 2 energy ahead the turn it is played, which can bring an Ultimate a round sooner; if too much, DIG 2. LOOSE EARTH takes a hex from the ELECTRO SKINK's RUNNING CURRENT and makes a SLOW follower's MOVE no shorter (it is 1 already). All to be measured when built. Every number is provisional.
 
-**As built** (build `2026-11-17yz`; `js/cardburn.js` DIG, `js/cardbattle.js`, `js/circuitcards.js`; checked by `tests/dig.js`):
+**As built** (build `2026-11-17za`; `js/cardburn.js` DIG, `js/cardbattle.js`, `js/circuitcards.js`; checked by `tests/dig.js`):
 - **DIG** takes the newest energy first, only what was in the pile before this round (the same count FLUX's TRADE goes by). Your hand full, the rest stays in the pile. With nothing to dig PAY DIRT is refused, and nothing is spent: NO ENERGY IN YOUR DISCARD PILE, or ONLY THIS ROUND'S ENERGY IS IN YOUR DISCARD PILE. The log names what was dug. A battle whose energy the tutorial gives has no DIG.
 - **PAY DIRT, once played, is final:** it is an ACTION that works at once, as the others are, so UNDO does not take it back.
 - **DIRTY WORK** digs once an attack, however many it hits. The enemy must be SLOWED before the blow. Blocked, or on an enemy not SLOWED, the card is burned for nothing.

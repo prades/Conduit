@@ -1825,7 +1825,7 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - To see in play: is 6 hexes with three energy too far, or not worth holding the energy for? Is the name right?
 - Should STATIC WAKE (enemies it runs past earn no Instinct that round) come back beside it? It was taken out because the owner asked for a new passive.
 
-## GROUND's cards and DIG (2026-12-27, build `2026-11-17yz`; `CARD-REDESIGN.md` §6.9)
+## GROUND's cards and DIG (2026-12-27, build `2026-11-17za`; `CARD-REDESIGN.md` §6.9)
 ~~The list; DIG taking the last energy spent, to the hand; TREMOR STEP at 1 for anyone; Brak's deck~~ (answered 2026-12-27: "build Ground").
 - To see in play: does PAY DIRT bring an Ultimate too soon (if so, DIG 2)? Is GOLD RUSH reached often enough to be worth its place? Does LOOSE EARTH make battles slower without making them better?
 - Brak hardly ever plays CAVE-IN: most of his energy is saved for SINKHOLE. Give it a better chance (more energy in his deck, or CAVE-IN before SINKHOLE), or leave it a rare surprise?

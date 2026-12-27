@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17yz` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17yy`; not on main) · GROUND'S CARDS: DIG
+### Build `2026-11-17za` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17yy`; not on main) · GROUND'S CARDS: DIG
 - **The owner:** "build Ground", of the agent's draft as listed, Brak's deck included (`CARD-REDESIGN.md` §6.9).
 - **DIG**, a new word: the last energy cards you spent before this round come back from your discard pile to your hand. Nothing to pick. A card that digs is BURNED once used.
 - **New:** PAY DIRT (1: DIG 3, BURNED), DIRTY WORK (1: on a SLOWED enemy, DIG 2, in your next hand, BURNED), GOLD RUSH (2, a STACKER: +15% damage for each energy DUG this battle, up to +90%), CAVE-IN (3: every SLOWED enemy within 3 hexes takes its basic hit as Earthquake damage, and a card of their deck is BURNED for each), LOOSE EARTH (2, RESONANCE: every MOVE 1 hex less, both sides, but a GROUND follower's), UPHEAVAL (2: all ground damage, POISONED 2 turns), TREMOR STEP (1: an enemy within 2 hexes SLOWED 2 turns, its own next MOVE 1 hex farther).
