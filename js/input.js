@@ -2,7 +2,7 @@
 //  INPUT
 // ─────────────────────────────────────────────────────────
 // A tap on the floor walks the player there (js/facilityplay.js facilityWalkTo); a tap on a creature while armed fires at it (js/gunfire.js takes a press on an enemy first); a press and hold opens the
-// LONG-PRESS RING (js/draw.js drawRadialMenu, js/commands.js executeCommand): on a follower its ROSTER CARD and RE-ROLL, on a creature ATTACK / STOW and INFO, on the ground POSITION and INFO. The
+// LONG-PRESS RING (js/draw.js drawRadialMenu, js/commands.js executeCommand): on a follower INFO, its ROSTER CARD and CALL BACK, on a creature ATTACK / STOW and INFO, on the ground POSITION, CALL BACK and INFO (js/draw.js ringOptions). The
 // panels drawn on the canvas (the pack, the class picker, the Armory's terminal, the INFO panel, SETTINGS: js/settings.js handleOverlayPanelTap) take their taps first.
 
 // Convert a pointer event's clientX/clientY to canvas pixel coordinates.
@@ -37,15 +37,29 @@ function followerPickPoint(f) {
     return { x: q[0], y: q[1] };
 }
 
+// ITS BODY AS THE 3D VIEW DRAWS IT (the owner, 2026-12-27: "whenever you long press on a creature, it says info. Make sure that brings up a proper info page about the creature"): how far a point of the screen
+// is from the line from its feet to its top, by the camera as the last frame drew it, a card battle's too; null where the view does not draw (then the 2D's point, above). The 2D's point is 55 px over its
+// feet, where a 2D sheet had its middle: over a 3D body's head, by its name, so a press on the body itself was the floor's.
+function unitBodyDistance(a, ex, ey) {
+    const V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.screenNow === "function" ? VIEW3D.view : null; if (!V) return null;
+    const L = facilityLiftPx(a.x, a.y), p = V.screenNow(a.x, a.y, L), q = V.screenNow(a.x, a.y, L + (typeof V.top === "function" ? V.top(a) : 22)); if (!p || !q || ![p[0], p[1], q[0], q[1]].every(Number.isFinite)) return null;
+    const vx = q[0] - p[0], vy = q[1] - p[1], n = vx * vx + vy * vy, t = n > 0 ? Math.max(0, Math.min(1, ((ex - p[0]) * vx + (ey - p[1]) * vy) / n)) : 0;
+    return Math.hypot(ex - p[0] - vx * t, ey - p[1] - vy * t);
+}
+function _foePickD(a, ex, ey) {
+    const b = unitBodyDistance(a, ex, ey); if (b !== null) return Math.max(0, b - (a.bodyR || 0) * TILE_W);
+    const apx = isoSX(a.x, a.y) + canvas.width/2, apy = isoSY(a.x, a.y) + canvas.height/2 + TILE_H - facilityLiftRel(a.x, a.y);
+    const q = (typeof view3dPick === "function" && view3dPick(a.x, a.y, 55)) || (typeof bvZoomPt === "function" ? bvZoomPt(apx, apy - 55) : [apx, apy - 55]);   // (the battle view's zoom: js/battleview.js; a huge body counts from its rim)
+    return Math.max(0, Math.hypot(ex - q[0], ey - q[1]) - (a.bodyR || 0) * TILE_W);
+}
+function _followerPickD(f, ex, ey) { const b = unitBodyDistance(f, ex, ey); if (b !== null) return b; const p = followerPickPoint(f); return Math.hypot(ex - p.x, ey - p.y); }
 // Each finder returns the CLOSEST match rather than the first one it walks
 // past, so the two can be compared fairly — see handleLongHold.
 function findEnemyAtScreen(ex, ey) {
     let best = null, bestD = PICK_RADIUS;
     for (const a of actors) {
         if (!(typeof isRivalFollower === "function" && isRivalFollower(a)) || a.dead || a.team === "green" || (typeof facilityShowsActor === "function" && !facilityShowsActor(a))) continue;   // (a robot's form: js/circuit.js)   // (one in another room is not shown: js/facilityplay.js facilityShowsActor)
-        const apx = isoSX(a.x, a.y) + canvas.width/2;
-        const apy = isoSY(a.x, a.y) + canvas.height/2 + TILE_H - facilityLiftRel(a.x, a.y);
-        const _q = (typeof view3dPick === "function" && view3dPick(a.x, a.y, 55)) || (typeof bvZoomPt === "function" ? bvZoomPt(apx, apy - 55) : [apx, apy - 55]), d = Math.max(0, Math.hypot(ex - _q[0], ey - _q[1]) - (a.bodyR || 0) * TILE_W);   // (the battle view's zoom: js/battleview.js; a huge body, a boss's bodyR, is tapped anywhere on it: js/bosses.js)
+        const d = _foePickD(a, ex, ey);
         if (d < bestD) { bestD = d; best = a; }
     }
     return best;
@@ -54,9 +68,7 @@ function enemyPickDistance(ex, ey) {
     let bestD = Infinity;
     for (const a of actors) {
         if (!(typeof isRivalFollower === "function" && isRivalFollower(a)) || a.dead || a.team === "green") continue;
-        const apx = isoSX(a.x, a.y) + canvas.width/2;
-        const apy = isoSY(a.x, a.y) + canvas.height/2 + TILE_H - facilityLiftRel(a.x, a.y);
-        const _q = (typeof view3dPick === "function" && view3dPick(a.x, a.y, 55)) || (typeof bvZoomPt === "function" ? bvZoomPt(apx, apy - 55) : [apx, apy - 55]), d = Math.max(0, Math.hypot(ex - _q[0], ey - _q[1]) - (a.bodyR || 0) * TILE_W);   // (the battle view's zoom: js/battleview.js; a huge body, a boss's bodyR, is tapped anywhere on it: js/bosses.js)
+        const d = _foePickD(a, ex, ey);
         if (d < bestD) bestD = d;
     }
     return bestD;
@@ -70,8 +82,7 @@ function findFollowerAtScreen(ex, ey) {
     let best = null, bestD = PICK_RADIUS;
     for (const f of _pickableAllies()) {
         if (!f || f.dead) continue;
-        const p = followerPickPoint(f);
-        const d = Math.hypot(ex - p.x, ey - p.y);
+        const d = _followerPickD(f, ex, ey);
         if (d < bestD) { bestD = d; best = f; }
     }
     return best;
@@ -80,8 +91,7 @@ function followerPickDistance(ex, ey) {
     let bestD = Infinity;
     for (const f of _pickableAllies()) {
         if (!f || f.dead) continue;
-        const p = followerPickPoint(f);
-        const d = Math.hypot(ex - p.x, ey - p.y);
+        const d = _followerPickD(f, ex, ey);
         if (d < bestD) bestD = d;
     }
     return bestD;
@@ -188,10 +198,18 @@ function ringHintTick() {
     if (_ringUsed || frame <= 0 || frame % RING_HINT_FRAMES !== 0) return;
     if (typeof showcaseOn === "function" && showcaseOn()) return;   // (not on the catalog's stage: there is no ring there, js/showcase.js)
     floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 60,
-        text: "TIP: PRESS AND HOLD A FOLLOWER OR A CREATURE FOR ITS CARD", color: "#0df", life: 220, vy: -0.05, size: 12 });
+        text: "TIP: PRESS AND HOLD A FOLLOWER OR A CREATURE FOR ITS INFO", color: "#0df", life: 220, vy: -0.05, size: 12 });
 }
 
-function handleLongHold(ex,ey) {
+// WHAT IS UNDER A FINGER: { f: your follower } or { foe: a robot's creature }, whichever is closer (a creature pressed right up against a follower would otherwise take every press meant for the follower);
+// neither: the floor. Read as the finger comes DOWN and kept for the long press (_pressHit): in a battle the touch itself brings the camera back from its close-up, and the creature is no longer under the finger
+// by the time the press counts as long.
+let _pressHit = null;
+function unitUnderFinger(ex, ey) {
+    const e = enemyPickDistance(ex, ey), f = followerPickDistance(ex, ey);
+    return f <= e ? { f: findFollowerAtScreen(ex, ey), foe: null, d: f } : { f: null, foe: findEnemyAtScreen(ex, ey), d: e };
+}
+function handleLongHold(ex,ey,hit) {   // (hit: unitUnderFinger's answer as the finger came down; none: read now)
     commandMode=true; commandX=ex; commandY=ey;
     // KEEP THE RING ON SCREEN. A creature by an edge, or under the top HUD, had the ring's buttons off the screen. The ring is drawn
     // clear of the HUD and the edges; a drag is still measured from the press point, so releasing in place can never pick a button.
@@ -208,23 +226,15 @@ function handleLongHold(ex,ey) {
     const gy=Math.round(_lw ? _lw.y : _bk[1]+player.visualY);
     const t=getTile(gx,gy);
     commandTarget=(t&&!t.type.includes("wall"))?t:null;
-    // Whichever is CLOSER to the finger wins, rather than the enemy always
-    // taking it: a creature pressed right up against a follower would otherwise
-    // take every press meant for the follower.
-    const _eD = enemyPickDistance(ex, ey);
-    const _fD = followerPickDistance(ex, ey);
+    const _hit = hit && (hit.f || hit.foe) ? hit : unitUnderFinger(ex, ey);
     // (A FALLEN BODY's ring went with the Specimens, 2026-12-11.) RUBBLE a fire technician can drill (js/techabilities.js), when it is nearer the finger than any unit: its own ring (THERMITE DRILL)
     const _rp = typeof techRubbleAtScreen === "function" ? techRubbleAtScreen(ex, ey) : null;
-    commandTechTarget = _rp && _rp.d < _eD && _rp.d < _fD ? _rp.r : null;
-    if (commandTechTarget) { commandFollowerTarget = null; commandEnemyTarget = null; }
-    else if (_fD <= _eD) {
-        commandFollowerTarget = findFollowerAtScreen(ex, ey);
-        commandEnemyTarget    = null;
-    } else {
-        commandEnemyTarget    = findEnemyAtScreen(ex, ey);
-        commandFollowerTarget = null;
-    }
+    commandTechTarget = _rp && _rp.d < _hit.d ? _rp.r : null;
+    commandFollowerTarget = commandTechTarget ? null : _hit.f; commandEnemyTarget = commandTechTarget ? null : _hit.foe;
     dragDX=0; dragDY=0;
+    // IN A CARD BATTLE (the owner, 2026-12-27: "I shouldn't be able to position my creatures inside of a creature battle"): a creature's INFO, and nothing on the floor. The press is the ring's, though it also
+    // marked the creature (js/targeting.js)
+    if (typeof cardBattleActive === "function" && cardBattleActive()) { commandTarget = null; commandTechTarget = null; if (!commandEnemyTarget && !commandFollowerTarget) { ringClose(); return; } _targetPressed = false; }
 }
 
 let _gunPressed = false;   // the press began on an enemy while armed: it is the gun's (js/gunfire.js)
@@ -239,7 +249,7 @@ canvas.addEventListener('pointerdown', e=>{
     _aimIgnored.delete(e.pointerId);   // a press with an id still set aside is a new one: the old finger's lift never reached the canvas (a mouse let go off it), so the id is let go here
     e.preventDefault(); canvas.setPointerCapture(e.pointerId);
     isPressing=true; longHoldFired=false; touchMoved=false;
-    [pressX,pressY]=toCanvas(e.clientX,e.clientY); pressStartTime=performance.now();
+    [pressX,pressY]=toCanvas(e.clientX,e.clientY); pressStartTime=performance.now(); _pressHit=unitUnderFinger(pressX,pressY);
 
     // Canvas overlay panels — absorb pointerdown so no game action triggers
     if (infoPanelOpen || settingsPanelOpen || (typeof questBoxOpen !== "undefined" && questBoxOpen)
@@ -369,29 +379,9 @@ canvas.addEventListener('pointerup', e=>{
             const _rox = commandPendingTap ? 0 : commandShiftX, _roy = commandPendingTap ? 0 : commandShiftY;
             const relX = upX - (commandX - _rox), relY = upY - (commandY - _roy);
             const relDist = Math.hypot(relX, relY);
-            const relAngle = Math.atan2(relY, relX);
             const _ringReach = 250 * (typeof _radialK === "function" ? _radialK() : 1);   // the slabs reach about 220 px from the middle (js/draw.js radialMargins): a tap further out is on none of them, so the ring closes and nothing is done (a tap anywhere left of an open follower ring used to RE-ROLL it)
             if (relDist > 18 && relDist <= _ringReach) {
-                // Rubble (mirrors its branch in drawRadialMenu): UP is THERMITE DRILL (js/techabilities.js techRingFor)
-                if (commandTechTarget) {
-                    const _ring = typeof techRingFor === "function" ? techRingFor(commandTechTarget) : null;
-                    if (relAngle < -Math.PI/4 && relAngle > -3*Math.PI/4 && _ring && _ring.up) selectedRadialAction = _ring.up.act + "_tech";
-                    commandPendingTap = false; executeCommand(); commandTarget = null; isPressing = false; return;
-                }
-                // Own follower ring (mirrors its branch in drawRadialMenu).
-                if (commandFollowerTarget && !commandFollowerTarget.dead) {
-                    const _f = commandFollowerTarget;
-                    if (relAngle > -Math.PI/4 && relAngle < Math.PI/4) selectedRadialAction = "roster_card";
-                    else if (Math.abs(relAngle) > Math.PI*3/4 && canRerollFollower(_f)) selectedRadialAction = "reroll_follower";
-                    commandPendingTap = false;
-                    executeCommand(); commandTarget=null;
-                    isPressing=false;
-                    return;
-                }
-                // The ground's ring (mirrors drawRadialMenu): POSITION below, INFO on the right; the top and the left draw nothing.
-                if      (relAngle >  Math.PI/4 && relAngle <  3*Math.PI/4) selectedRadialAction = "position";
-                else if (relAngle > -Math.PI/4 && relAngle <  Math.PI/4) selectedRadialAction = "info";
-                else                   selectedRadialAction = null;
+                selectedRadialAction = ringPick(relX, relY);   // (what the ring has on that side, from the list it is drawn from: js/draw.js ringOptions; a side with nothing closes it)
             } else if (longHoldFired && !commandPendingTap) {
                 // User released right on the long-hold spot — menu just appeared.
                 // Keep it open so they can tap a button next.

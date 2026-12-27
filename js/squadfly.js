@@ -119,7 +119,7 @@ function partyFlyEvolve(f) {
 // a tap on the floor while MOVE TO waits: the member walks to that tile and holds it. True when the tap was taken.
 function partyFlyMoveTap(tile) {
     const f = _sfMoveTo; if (!f) return false; _sfMoveTo = null;
-    if (f.dead || !tile) { partyFlyRender(true); return !!tile; }
+    if (f.dead || !tile || (typeof cardBattleActive === "function" && cardBattleActive())) { partyFlyRender(true); return !!tile; }   // (never in a battle: the owner, 2026-12-27)
     f.job = { type: "move", target: tile, hex: true }; f.stance = "hold"; f._fpPath = null;   // (hex: in the 3D game, a hex's middle there, js/npc.js, §2.85)
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "HOLDING THERE", color: "#8fe3ff", size: 12, life: 50, vy: -0.03 });
     partyFlyRender(true); return true;
