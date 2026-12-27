@@ -375,6 +375,22 @@ const ELEMENT_ATTACKS = {
         }
     },
 
+    // ── METAL (docs/METAL-LINE.md §6; the owner, 2026-12-27) ─────
+    // The evolved Brawler's and Technician's everyday hit: DEADWEIGHT's CHAIN WHIP (`whip` x its attack, Slashing) and the ACCELERATOR BUG's PRONG JAB (`jab` x its attack, Piercing: js/damage.js
+    // DMG_FORM). One enemy each; both may leave it BLEEDING (js/combat.js PRIMARY_STATUS). Their looks: a "chainwhip" and a "prongjab" effect (below in 2D, view3d/attacks_metal.js in 3D).
+    // SILVERHOOD's everyday attack is the Mages' shot (js/npc.js, its kind `knives`: two knives drawn, one after the other; one hit). THE NUMBERS ARE THE AGENT'S, PROVISIONAL: the other
+    // Brawlers' 0.55 and Technicians' 0.45. THE NAMES ARE PLACE-HOLDERS, from the owner's words.
+    metal: {
+        whip: 0.55, jab: 0.45,
+        physical(actor, target) {
+            if (!target) return { hit: false };
+            const jab = actor.evolved === "acceleratorbug";
+            applyElementalDamage(target, (actor.stats?.attack||10) * (jab ? ELEMENT_ATTACKS.metal.jab : ELEMENT_ATTACKS.metal.whip), actor, "metal", DMG_HIT_MAIN);
+            spawnElementEffect({ type: jab ? "prongjab" : "chainwhip", x:target.x, y:target.y, fx:actor.x, fy:actor.y, by:actor, color: jab ? "#dfe8f6" : "#8a97ab", radius:0.8, life:22, maxLife:22, element:"metal" });
+            return { hit: true };
+        }
+    },
+
     // ── ROCK (docs/ROCK-LINE.md §7; the owner, 2026-12-26) ─────
     // The evolved Brawler's and Technician's everyday hit: GRINDSTONE's GRINDING CHEW (`chew` x its attack, Crushing) and AMBERLASH's TONGUE WHIP (`whip` x its attack, Slashing: js/damage.js
     // DMG_FORM). One enemy each, no status ("ROCK does no status"). Their looks: a "rockchew" and a "tonguewhip" effect (drawn below in 2D, view3d/attacks_rock.js in 3D). CAPSTONE's everyday attack
@@ -914,6 +930,10 @@ const FORM_ULTIMATES = {
     // any hex, 3 turns"; the name a place-holder). In a fight in real time: networkFire (js/groundmoves.js). In a card battle it is the card's (groundUltFire), so this does nothing there.
     dustfeeler: { name: "Tunnel Network", desc: "For a few turns your whole squad travels under the ground through its tunnels and comes up where it wants, under walls too", execute(actor) { if (typeof networkFire === "function") networkFire(actor); } },
     // THE ROCK LINE'S (js/rockmoves.js; docs/ROCK-LINE.md §8; the names place-holders from the owner's words)
+    // THE METAL LINE's (docs/METAL-LINE.md §6; js/metalmoves.js; the names place-holders)
+    deadweight: { name: "Sky Drop", desc: "It flings itself high and crashes down on a spot you pick, hitting every enemy there", execute(actor) { metalUltRt(actor); } },
+    silverhood: { name: "One for Everyone", desc: "It opens its robe and throws one big knife at every enemy on the field at once", execute(actor) { metalUltRt(actor); } },
+    acceleratorbug: { name: "Launch the Team", desc: "It shoots each friend straight at an enemy, and they hit as they land", execute(actor) { metalUltRt(actor); } },
     grindstone: { name: "Feeding Frenzy", desc: "It chews its way straight across the field, grinding every enemy in its path, and ends up on the far side", execute(actor) { rockUltRt(actor); } },
     capstone: { name: "Great Beam", desc: "One huge beam from its crystal, straight across the whole field, through every enemy in the way", execute(actor) { rockUltRt(actor); } },
     amberlash: { name: "Giant Sweep", desc: "One huge tongue sweeps a half circle in front of it, hitting every enemy there and pushing them back", execute(actor) { rockUltRt(actor); } },
@@ -1559,6 +1579,18 @@ function drawElementEffects() {
             // THE GROUND LINE's everyday attacks (ELEMENT_ATTACKS.ground, js/evolution.js gravelBurst; the looks the agent's, provisional, for the owner to see). BITE (DUSTJAW's): dust shaken up
             // where it clamps on, clods of dirt thrown off. RUBBLE BLAST (DUST FEELER's): chunks of rubble thrown in a low arc from its mounds to the enemy, dust at both ends. GRAVEL (ADOBE's shot
             // where it lands): a crack ring on the floor, its light from below for a moment, grey gravel bursting up under the enemy. Flat shapes only (the effects plan, docs/EFFECTS.md).
+            // THE METAL LINE's everyday attacks (ELEMENT_ATTACKS.metal; js/evolution.js knifehit; the looks the agent's, provisional). CHAIN WHIP: a curve of links across the enemy, sparks. PRONG JAB:
+            // two straight thrusts. SILVERHOOD's knives where they land: two thin flashes.
+            case "chainwhip": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 22)), cy = py - 4, k = Math.min(1, ep / 0.45), f = ep < 0.45 ? 1 : 1 - (ep - 0.45) / 0.55; if (f <= 0) break; ctx.save(); ctx.globalAlpha = alpha * f;
+                for (let i = 0; i <= 9 * k; i++) { const u = i / 9, x = px - 28 + 56 * u, y = cy + 8 - 18 * Math.sin(Math.PI * u); ctx.strokeStyle = i % 2 ? "#c3cede" : "#5d6879"; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.ellipse(x, y, 4.6, i % 2 ? 1.6 : 3.2, 0.5 - u, 0, Math.PI * 2); ctx.stroke(); }
+                ctx.restore(); break;
+            }
+            case "prongjab": case "knifehit": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 22)), cy = py - 6, f = 1 - ep; ctx.save(); ctx.globalAlpha = alpha * f; ctx.strokeStyle = "#f2f7ff"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+                for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(px - 18 + 8 * ep, cy + s * 5); ctx.lineTo(px + 4 + 14 * ep, cy + s * 4); ctx.stroke(); } ctx.fillStyle = "#c3cede"; for (let i = 0; i < 6; i++) { const an = i * 1.05, d = 5 + 18 * ep; ctx.fillRect(px + Math.cos(an) * d - 1.5, cy + Math.sin(an) * d * 0.7 - 1.5, 3, 3); }
+                ctx.restore(); break;
+            }
             // THE ROCK LINE's everyday attacks (ELEMENT_ATTACKS.rock; js/evolution.js amberburst; the looks the agent's, provisional). GRINDING CHEW: grey chips and grit ground off. TONGUE WHIP: an amber
             // lash across the enemy. CRYSTAL BEAM where it lands: a flash of amber and splinters of it.
             case "rockchew": {

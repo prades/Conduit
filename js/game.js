@@ -364,6 +364,11 @@ function _drawFollowerProjectile(ctx, p, sx, sy) {
         ctx.globalAlpha = 1; ctx.fillStyle = '#2f8cff'; ctx.beginPath(); ctx.ellipse(sx, sy, r * 1.35 * wob, r * 1.35 / wob, Math.atan2(uy, ux), 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#eaf6ff'; ctx.beginPath(); ctx.arc(sx - r * 0.45, sy - r * 0.45, r * 0.45, 0, Math.PI * 2); ctx.fill();
 
+    } else if (el === 'metal') {
+        // SILVERHOOD's knives (its everyday shot, docs/METAL-LINE.md §6; the look the agent's, provisional): two diamond blades, one after the other, point first (in 3D: view3d/attacks_metal.js)
+        const dx = isoDX(p.vx, p.vy), dy = isoDY(p.vx, p.vy), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+        for (const b of [0, r * 5]) { const x = sx - ux * b, y = sy - uy * b; ctx.fillStyle = '#e6eefb'; ctx.beginPath(); ctx.moveTo(x + ux * r * 2.6, y + uy * r * 2.6); ctx.lineTo(x - uy * r * 0.8, y + ux * r * 0.8); ctx.lineTo(x - ux * r * 1.6, y - uy * r * 1.6); ctx.lineTo(x + uy * r * 0.8, y - ux * r * 0.8); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#3a4659'; ctx.lineWidth = 1; ctx.stroke(); }
+
     } else if (el === 'rock') {
         // CRYSTAL BEAM (CAPSTONE's everyday shot, docs/ROCK-LINE.md §7; the look the agent's, provisional): a bar of amber light along its flight, a pale middle (in 3D a beam from its crystal: view3d/attacks_rock.js)
         const dx = isoDX(p.vx, p.vy), dy = isoDY(p.vx, p.vy), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L; ctx.lineCap = 'round';

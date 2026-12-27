@@ -102,7 +102,7 @@ Nothing is built. When any of these is built, the robots' side follows the owner
 ## 8. The owner's answers, the second interview (2026-12-11)
 The owner: "Interview me"; then, question by question in question boxes (each card by its new name, §4; the page's name in brackets):
 - **BACKLASH** (AVALANCHE): **"This round or the last"** (kept as built, §7).
-- **UPHEAVAL** (EARTH POWER; **built in `2026-11-17za`**, `CARD-REDESIGN.md` §6.9): the target's weaker next hit is **POISONED** (the game's word for a weakened enemy: its hits 40% weaker, `CARD-READABILITY.md`), not a word of its own. 2 turns.
+- **UPHEAVAL** (EARTH POWER; **built in `2026-11-17zf`**, `CARD-REDESIGN.md` §6.9): the target's weaker next hit is **POISONED** (the game's word for a weakened enemy: its hits 40% weaker, `CARD-READABILITY.md`), not a word of its own. 2 turns.
 - **The class cards** (TREMOR STEP, SEED MINE, WARP STEP): **the class-card rule** (free for its class, +1 energy for another; `TACTIC-VETTING.md`).
 - *(**Superseded** 2026-12-20, build `2026-11-17ma`: DEAD MAN'S SWITCH is a **trick card**, the cube's, any class's, no longer a deck card; the owner: "Becomes trick only", `PLAYER-CLASSES.md`, the first trick card. As written:)* **DEAD MAN'S SWITCH** (DESTINY BOND): the owner first answered "Trick card"; asked whether that meant a real trick card (got at a junction, played by the cube) or a card of the deck paid as a trick is, **"Deck card, paid like a trick"**: a card of the deck any follower plays, **0 energy and 3 Instinct** ("3, the most"). It and **FINAL DRAIN** (GRUDGE) stay armed **until the follower's next turn**. Bosses: **"No bosses planned currently, all apply"**: it fells any enemy, no exception.
 - **HANDOFF** (HELPING HAND): the owner, of the two-step card (played now, paying off on another follower's later attack): **"I don't like extra steps"**; then **"One step: on an attack"**: a MODIFY card, cost 1. That attack lands, and at once **the nearest of your followers beside the target adds its own basic hit, free** (it costs that ally nothing and it keeps its own turn); with no ally beside the target, no extra hit.
@@ -112,7 +112,7 @@ The owner: "Interview me"; then, question by question in question boxes (each ca
 - **ON A ROLL** (MOXIE): **+25% per knockout**, for the rest of the battle.
 - **FOR THE FALLEN** (SUPREME OVERLORD): **+25% per fallen follower** of yours, this round.
 - **SWELL** (SURF): **its basic hit to each** enemy on the 6 hexes round it. Still waits for WATER.
-- **TREMOR STEP** (SEISMIC SHARD): **an enemy within 2 hexes SLOWED 2 turns; this follower FAST 1 turn**. **Built in `2026-11-17za`** fitted to today's rules: 1 hex farther on its next MOVE for FAST, 1 energy for anyone, not a class card (`CARD-REDESIGN.md` §6.9).
+- **TREMOR STEP** (SEISMIC SHARD): **an enemy within 2 hexes SLOWED 2 turns; this follower FAST 1 turn**. **Built in `2026-11-17zf`** fitted to today's rules: 1 hex farther on its next MOVE for FAST, 1 energy for anyone, not a class card (`CARD-REDESIGN.md` §6.9).
 - **SEED MINE** (TRIGGERSEED): the shield as HOLD THE LINE's (the next enemy hit on it does nothing, until your next turn); when it breaks, **every enemy beside the shielded follower takes the card player's basic hit**.
 - **SPIKED PLATING** (ROUGH SKIN): **25% of every close (melee) hit** on the wearer goes back to the attacker, blocked or not (THORNS: 50%, only a blocked hit).
 - **OVERCLOCK** (TAILWIND): **1 electric**: its one energy must be an electric card; if its cost rises later, only one of them must be.

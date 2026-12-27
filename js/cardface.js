@@ -16,7 +16,7 @@ const CARD_FACE_TYPES = {   // the band's word, its glyph and its class (game.ht
     resonance: ["RESONANCE", "resonance"],   // (the RESONANCE cards' own type, cyan as their tag in the battle, js/decks.js tacticType; given its band in build 2026-11-17ja: it had none)
 };
 // the statuses' colours: js/combat.js PRIMARY_STATUS_FX's where it has one (the 3D view's look, docs/EFFECTS.md §3b); SHREDDED and ASLEEP the readability agent's
-const CARD_FACE_STATUS = { BURNING: "#ff8844", POISONED: "#8cff5a", SOAKED: "#5fb4ff", SHREDDED: "#ff6a5a", SLOWED: "#aeeaff", STUNNED: "#ffee55", GLITCHED: "#fff27a", BLINDED: "#cfd8e3", ASLEEP: "#c9b6ff" };
+const CARD_FACE_STATUS = { BURNING: "#ff8844", BLEEDING: "#ff5c80", POISONED: "#8cff5a", SOAKED: "#5fb4ff", SHREDDED: "#ff6a5a", SLOWED: "#aeeaff", STUNNED: "#ffee55", GLITCHED: "#fff27a", BLINDED: "#cfd8e3", ASLEEP: "#c9b6ff" };
 const CARD_FACE_ROLE = { brawler: "#ff7a4a", sniper: "#c58bff", camper: "#5ff0ff" };
 // the glyphs (the readability agent's drawings): the band's, and the target's shapes (in a dark disc, the mark in its band's own colour: it was the band's dark words' colour, dark on dark, until 2026-12-25)
 const _CF_GLYPH = {

@@ -9,6 +9,7 @@
 //   ASLEEP     Z's rising from its head and drifting off; its body darkened
 //   GLITCHED   yellow bars and specks jumping round it in steps; its body flashing magenta and cyan
 //   SHREDDED   a red shield over its head split in two, shards falling off it; its body pulsing red
+//   BLEEDING   two red cuts of light on its body, red drops falling (METAL's, 2026-12-27)
 //   BLINDED    grey puffs circling its head and white swirls round it; its body greyed
 // FROZEN and DISORIENTED have none (the agent's, provisional). The shapes, sizes, speeds and colours are the drafts' brought into 3D, the agent's, provisional. Drawing only: nothing here
 // changes a status, and the 2D game is as it was.
@@ -111,12 +112,18 @@ function statusLooksMake(scene, liftAt, wrap) {
     shatter(e, col) { burst(P.shard, 16, e, K.ice, 0.16, true, true); burst(P.shard, 8, e * 0.9, K.frostW, 0.12, true, true); },
     festers(e, col) { const { x, z, fy, hl, hw, s } = F, r = Math.max(hl, hw) * (0.8 + e * 1.4); put(P.ringN, x, fy + 0.05 + F.H * 0.5, z, QFLAT, r, r, r, col, 1); },   // (a red pulse round its middle)
     contagion(e, col) { burst(P.bubble, 8, e, col, 0.08, false, false); } };
+  // BLEEDING (js/combat.js applyBleed; docs/METAL-LINE.md §6; the look the agent's, provisional): two thin red cuts of light across its body, red drops falling from them and fading on the floor
+  LOOK.bleeding = () => { const { y, fy, H, s, t, sd } = F, C = fcol('#ff2f5f'), Cd = fcol('#b3122f');
+    for (let i = 0; i < 2; i++) { const p = at(0.15 - 0.4 * i, (i ? -0.95 : 0.95)), k = 0.8 + 0.2 * Math.sin(t * 3 + i * 2); Q.copy(QCAM).multiply(QZ.setFromAxisAngle(Z, i ? -0.7 : 0.6)); put(P.quad, p.x, y + H * (0.72 - 0.2 * i), p.z, Q, 0.44 * s * k, 0.045 * s, 1, C, 1); }
+    for (let i = 0; i < 8; i++) { const life = (t / 1.3 + hash(i, sd)) % 1, p = at(hash(i + 3, sd) * 1.4 - 0.7, (i % 2 ? -1 : 1) * (0.7 + 0.35 * hash(i + 13, sd))), top = y + H * 0.6;
+      if (life < 0.7) { const f = life / 0.7; put(P.drop, p.x, top + (fy - top) * f * f, p.z, QI, 0.034 * s, 0.062 * s, 0.034 * s, C, 1); }
+      else { const e = (life - 0.7) / 0.3, q = (0.05 + 0.05 * e) * s; put(P.ring, p.x, fy + 0.03, p.z, QFLAT, q, q, q, Cd, 1 - e); } } };
   const FL = new Map(), FT = new T.Color();
-  const NAMES = ['burning', 'poisoned', 'soaked', 'stunned', 'slowed', 'asleep', 'glitched', 'shredded', 'blinded'];   // (js/combat.js STATUS_LOOKS: a bit each, in this order)
+  const NAMES = ['burning', 'poisoned', 'soaked', 'stunned', 'slowed', 'asleep', 'glitched', 'shredded', 'blinded', 'bleeding'];   // (js/combat.js STATUS_LOOKS: a bit each, in this order)
   const FN = NAMES.map(n => LOOK[n]);
   // ── THE TINT on its body ──
   const TINT = new Map(), TE = new T.Color();
-  const TCOL = { burning: lin('#ff5a10'), poisoned: lin('#5cff2a'), soaked: lin('#3a8fff'), stunned: lin('#ffd84a'), slowed: lin('#8fdcff'), shredded: lin('#ff3a1a'), fog: lin('#c9ced6'), glM: lin('#ff2bd6'), glC: lin('#2bf0ff') };
+  const TCOL = { burning: lin('#ff5a10'), poisoned: lin('#5cff2a'), soaked: lin('#3a8fff'), bleeding: lin('#ff2f5f'), stunned: lin('#ffd84a'), slowed: lin('#8fdcff'), shredded: lin('#ff3a1a'), fog: lin('#c9ced6'), glM: lin('#ff2bd6'), glC: lin('#2bf0ff') };
   function own(b) {   // an ant's body given materials of its own (its kind's are shared); false: it could not be, and it is not tinted
     if (!b.poses || b._stOwn) return true;
     try { const made = new Map(); b.holder.traverse(o => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; let c = made.get(o.material); if (!c) { c = o.material.clone(); made.set(o.material, c); } o.material = c; });
@@ -131,6 +138,7 @@ function statusLooksMake(scene, liftAt, wrap) {
     if (mask & 16) add(TCOL.slowed, 0.22);
     if (mask & 64) { const st = Math.floor(t * 9), on = hash(st, 7) > 0.2; if (on) add(st % 2 ? TCOL.glM : TCOL.glC, 0.42); else em++; }
     if (mask & 128) add(TCOL.shredded, 0.16 + 0.12 * Math.sin(t * 3));
+    if (mask & 512) add(TCOL.bleeding, 0.1 + 0.07 * Math.max(0, Math.sin(t * 4)));
     if (mask & 256) add(TCOL.fog, 0.24);   // (BLINDED: faded, as in a fog: its colours dimmed, a grey haze over them; a body's colours are mostly its paint, which no tint of one colour can make grey)
     const dark = (mask & 32 ? 0.55 + 0.05 * Math.sin(t * 1.6) : 1) * (mask & 256 ? 0.7 : 1);
     let L = TINT.get(b);

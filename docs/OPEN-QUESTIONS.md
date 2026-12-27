@@ -22,6 +22,10 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-26, GRAVEL and the robots that ask** (`ROCK-LINE.md` §9, `FACILITY-CIRCUIT.md` §2.15), all the agent's to approve or change: GRAVEL's lines, his decks and how GRIND plays, that he stands in the East Rubble; every robot's new question words; asking from 4 tiles and falling quiet past 6.
 
+**Open 2026-12-27, the METAL line** (`METAL-LINE.md` §6, built in the test chamber): every number and name there; the energy card's and the ward's pictures; the attack cards' pictures (none drawn); a robot who sends them, and how a player finds METAL; their map uses. And the MANTA RAY: the owner said on 2026-12-18 that it is METAL's Technician; the ACCELERATOR BUG is that now, and the MANTA RAY is electric in the code: does it stay electric?
+
+**Found 2026-12-27, the attack pose held in a card battle:** once a turn is over the game stops counting an attack's motion (`js/npc.js`, `attackAnim` stays at 2.0), so a follower's body stays in its attack pose until it acts again (read in the engine for JELLY RAM too). METAL's three ease back to rest in the 3D view (`view3d/attacks_metal.js` `swing`); the others not changed. Settle all of them?
+
 **Open 2026-12-26, the ROCK line** (`ROCK-LINE.md` §5): GRINDSTONE's, CAPSTONE's and AMBERLASH's map uses; the names, costs and numbers of their second attacks, abilities and Ultimates (built 2026-12-26 with the agent's, the table in §8), and whether the last AMBERLASH of a side may hide (it cannot now); how ROCK is found. **In the test chamber since 2026-12-26 (§7), the agent's to approve:** the everyday attacks' names (GRINDING CHEW, CRYSTAL BEAM, TONGUE WHIP) and damage, the ward's name ROCKFALL NET, ROCK's amber colour, emblem, card texture and gem; and what ATTUNED CORE should do for ROCK, which has no status.
 
 **Fixed 2026-12-26, build `2026-11-17xh`: two on one hex** (found on main's `2026-11-17vc`: in a battle with the CORE Carrier two bodies could end a round on one hex). A robot's form that passes over the others (POURS THROUGH, HOVER) had its walk cut short at BULWARK's line, on a hex it was only passing over. Its walk now loses its last hexes until it ends on a free one (`js/cardbattle.js` `_cbWalkCut`).
@@ -175,6 +179,13 @@ The first version of this file listed fifteen choices I had made that the briefs
 4. *(Answered 2026-12-27: its own category, "DIRECT"; "TEAM stays TEAM". Built.)* COLD STORAGE's label.
 5. *(Answered 2026-12-27: "make it to where the energy goes to the bank and a player tile, not nothing. It needs to visibly show, like clicking into the energy bank." Built: your tile stays up, each gem clicks in as its spark lands.)* Where the sparks land.
 6. No whole fights were measured under the new hand: how it changes a battle's length and the robots' strength is not known.
+
+**More Ice cards, the ice's limit and the bank's ice (2026-12-27, build `2026-11-17yx`, `CARD-REDESIGN.md` §6.5): for the owner.**
+1. The four cards' names, costs and numbers are the agent's (PERMAFROST 1, SNOWBALL free and +15% a card up to +60%, FLASH FREEZE free, LONG WINTER 1 and up to 3 less).
+2. No robot's own deck holds COLD STORAGE or the four: should the Ice Carrier's deck take some, and in place of which cards?
+3. A creature that falls takes no card off the ice. A card thawed because its ICE energy left the bank is 1 less only if it waited a round. As wanted?
+4. With two or three cards on ice your tile names the oldest and counts the rest; a tap takes the oldest. A strip for each?
+5. Your bank holds your Instinct level, so at level 1 it holds one energy: one card on ice then fills it.
 
 ## The robots and DOUBLE EIGHT, the brand 88 (2026-12-26; `FACILITY-CIRCUIT.md` §2.13; built in `2026-11-17xv`)
 1. *(Answered 2026-12-27: "Make all the robots weaker Suds and Gravel and brak are a lil harder": every robot, and their creatures 4 levels lower until the tournament.)* "Beat all of the followers in the arena, three times": the arena's four robots, three times each (the agent's reading, built so).
@@ -1294,7 +1305,7 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 11. **The enemies' plan:** whom they go for and whether they block, picked as the round begins (before your cards); a lure or BAIT you place outranks it, SMOKE STEP hides from it; HOUSE EDGE, played while you plan, still lowers their block odds (the roll is read against the odds at END TURN). Keep?
 12. **The strip** along the bottom while the round plays out (yours teal, theirs red, the one acting lit, `· BLOCKS` on a blocker) and the log's lines (`BY SPEED · ...`, `A TIE · A COIN FLIP · MAGE FIRST`, `... MISSES (IT MOVED)`): words and look the agent's ("Will make it pretty later").
 
-13. **The squad's order on its tiles** (2026-12-27, build `2026-11-17yy`, `UI-STYLE.md`): should the enemies' tiles have their speed notches too? (Whether a tie should be settled as the round begins, so the numbers were always 1, 2, 3, went with the numbers, removed the same day.)
+13. *(Answered 2026-12-27: "Add the speed notches to the enemy tiles too", build `2026-11-17zd`.)* **The squad's order on its tiles** (`UI-STYLE.md`): should the enemies' tiles have their speed notches too? (Whether a tie should be settled as the round begins went with the numbers, removed the same day.)
 
 ### 2-intel. INTELLIGENCE and FROST MAW (2026-12-19; `COMBAT.md` §12, `INSTINCT-BATTLES.md` §9; implemented, not stamped): what is the agent's
 1. **The tiers' values** (lowest 55%, low 65%, average 75%, high 85%, highest 95%) and the tier read from each of the owner's vibes. One table to retune: `js/evolution.js` `INTELLIGENCE`.
@@ -1825,7 +1836,7 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - To see in play: is 6 hexes with three energy too far, or not worth holding the energy for? Is the name right?
 - Should STATIC WAKE (enemies it runs past earn no Instinct that round) come back beside it? It was taken out because the owner asked for a new passive.
 
-## GROUND's cards and DIG (2026-12-27, build `2026-11-17za`; `CARD-REDESIGN.md` §6.9)
+## GROUND's cards and DIG (2026-12-27, build `2026-11-17zf`; `CARD-REDESIGN.md` §6.9)
 ~~The list; DIG taking the last energy spent, to the hand; TREMOR STEP at 1 for anyone; Brak's deck~~ (answered 2026-12-27: "build Ground").
 - To see in play: does PAY DIRT bring an Ultimate too soon (if so, DIG 2)? Is GOLD RUSH reached often enough to be worth its place? Does LOOSE EARTH make battles slower without making them better?
 - Brak hardly ever plays CAVE-IN: most of his energy is saved for SINKHOLE. Give it a better chance (more energy in his deck, or CAVE-IN before SINKHOLE), or leave it a rare surprise?

@@ -62,6 +62,9 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
     const E = n => "['ice', 'ice', 'ice', 'ice', 'ice', 'ice'].slice(0, " + n + ')';
     run(`globalThis.__ice = () => { const c = cardIce(_cb); return c ? c.kind + ':' + c.id : '-'; };`);
 
+    // (EACH CARD ON ICE NEEDS ITS OWN ICE ENERGY IN THE BANK, the owner, 2026-12-27: tests/freshhand.js checks that rule and the limit by ICE creatures. The checks here are of the ice itself, so
+    //  the bank asks nothing of it in this suite.)
+    run('cardIceBank = () => Infinity; cardIceCap = () => 1');   // (and one card on ice at a time, as it was: the limit by ICE creatures is tests/freshhand.js's too)
     group('ON ICE');
     check('COLD CASE: free, on an attack; a card of the hand then picked goes ON ICE, out of the hand, counted nowhere else; the pick is for the ice, not to burn', () => {
         const r = J(`(function(){ const { f, a } = __el(['cold_case', 'shatter_tc', 'focus'], ${E(2)}), c = cardBattleCost(f, 'chance', 'cold_case'), did = cardBattlePlay(f, 'chance', 'cold_case', a), P = cardBurnPicking(), say = _cb.say.text; const n = _cbPileHandN(_cb), k = cardFeedPick('tactic', 'shatter_tc'); return { a: [did, c, P, k, __ice(), n - _cbPileHandN(_cb), _cb.tc.hand.join(), cardBurnPicking(), (_cb.tc.gone || []).length, _cb.tc.used.length].join('|'), say }; })()`);
@@ -135,7 +138,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
     });
 
     group('ON SCREEN (real browser)');
-    const post = `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
+    const post = `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); }); cardIceBank = function () { return Infinity; }; cardIceCap = function () { return 1; };   /* (the bank asks nothing of the ice in this suite, and one card at a time: above) */
 (function wait(n) { var ready = STARTUP.state === 'done' && VIEW3D.state === 'ready'; if (!ready && n < 1200) return setTimeout(function () { wait(n + 1); }, 100); var out = {};
   try { gameState.running = true; if (typeof dialogueClear === 'function') dialogueClear(); CARD_BATTLE.deck = true; var V = VIEW3D.view, step = function (k) { for (var i = 0; i < k; i++) { V.dry(true); _simStep(false); } };
     var tcc = partyRoomCells('test_chamber'), m = tcc[Math.floor(tcc.length * 0.8)], a = __foe(m[0], m[1], { level: 1 }); player.x = player.targetX = a.x - 2.5; player.y = player.targetY = a.y; cardBattleChoose(a); for (var i = 0; i < 900 && !(cardBattleActive() && _cb.turn && _cb.turn.who === 'you'); i++) step(1);

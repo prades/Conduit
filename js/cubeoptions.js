@@ -63,7 +63,7 @@ const CUBE_OPTION_ICON = { insurance: "second_wind", hot_streak: "finisher", all
     sample: "ash_surgeon", ground: "static_lock", regrow: "regrowth_sac", adapt: "chitin_scale", catalyst: "mireblight", evolve: "attuned_core", dead_mans_switch: "dead_mans_switch" };   // (DEAD MAN'S SWITCH: the symbol it had as a deck card)
 if (typeof CARD_ICONS !== "undefined") for (const id in CUBE_OPTION_ICON) { const from = CUBE_OPTION_ICON[id]; if (CARD_ICONS[from]) { CARD_ICONS["option:" + id] = CARD_ICONS[from]; if (typeof CARD_ICON_SOURCE !== "undefined") CARD_ICON_SOURCE["option:" + id] = CARD_ICON_SOURCE[from]; } }
 var CUBE_LOADOUT = {};   // class -> the option ids chosen (unset: the four of the lowest levels). A `var`: in the players' one script (dist/conduit.js) js/decks.js's deckReset runs at its load, before this line, and reaches cubeLoadoutReset, which must find a name it can read
-const _CUBE_HARM = ["burning", "poisoned", "stunned", "glitched", "asleep", "slowed", "soaked", "toxicWeakened", "defenseShredded", "blinded", "disoriented"];
+const _CUBE_HARM = ["burning", "bleeding", "poisoned", "stunned", "glitched", "asleep", "slowed", "soaked", "toxicWeakened", "defenseShredded", "blinded", "disoriented"];
 // THE TRICK CLASS (above): its name and colour (not a class a player picks: js/classes.js CLASSES holds those); the agent's, provisional
 const CUBE_TRICK = { cls: "trick", name: "TRICK", colour: "#ff5fd2" };
 function cubeClsColour(cls) { return cls === CUBE_TRICK.cls ? CUBE_TRICK.colour : typeof classColour === "function" ? classColour(cls) : "#ffb347"; }

@@ -211,6 +211,14 @@ GEMS.rock = { halo: '#e89a2c', az: 0.32, el: 0.34, exposure: 1.0, build() {
     for (const [x, y, z, r] of [[0.56, -0.3, 0.2, 0.085], [-0.52, -0.36, 0.14, 0.06]]) { const q = new T.IcosahedronGeometry(r, 0).toNonIndexed().attributes.position, t = []; for (let i = 0; i < q.count; i += 3) t.push([0, 1, 2].map(k => V(q.getX(i + k), q.getY(i + k), q.getZ(i + k)))); g.add(at(mesh(t), x, y, z)); }
     g.rotation.set(0.04, 0, -0.07); return g;
 } };
+// METAL (docs/METAL-LINE.md §6; the agent's, PROVISIONAL): a plain cut diamond of steel, point down, a smaller one either side, a thick iron link round it
+GEMS.metal = { halo: '#7d93b8', az: 0.36, el: 0.2, exposure: 1.1, build() {
+    const g = G(), steel = new T.MeshStandardMaterial({ color: col('#b8c8e2'), metalness: 0.92, roughness: 0.2, flatShading: true }), iron = new T.MeshStandardMaterial({ color: col('#4a5872'), metalness: 0.9, roughness: 0.38 }); steel.envMapIntensity = 3.4; iron.envMapIntensity = 2.6;
+    const blade = (s, x, y, z, rz) => { const b = new T.Mesh(new T.LatheGeometry([[0, -0.62], [0.3, 0.1], [0, 0.46]].map(p => new T.Vector2(p[0], p[1])), 4).toNonIndexed(), steel); b.geometry.computeVertexNormals(); b.scale.set(s, s, s * 0.52); const q = G(); q.add(b); q.position.set(x, y, z); q.rotation.z = rz; g.add(q); };
+    blade(1, 0, 0, 0, 0); blade(0.58, -0.4, -0.02, -0.12, -0.34); blade(0.5, 0.39, 0.06, -0.12, 0.36);
+    const ring = new T.Mesh(new T.TorusGeometry(0.36, 0.07, 14, 40), iron); ring.rotation.x = PI / 2 - 0.2; ring.rotation.y = 0.12; ring.position.y = 0.06; g.add(ring);
+    g.add(at(innerGlow('#cfe0ff', 0.6, 0.25), 0, 0.1, 0.3)); g.rotation.set(0.04, 0, -0.08); return g;
+} };
 GEMS.none = { halo: '#cfd8e3', az: 0.0, el: 0.42, exposure: 1.0, build() {
     const g = G(), mat = new T.MeshPhysicalMaterial({ color: col('#9aa6b8'), metalness: 0.3, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.8, emissive: col('#3a4454'), emissiveIntensity: 0.6, flatShading: true, side: T.DoubleSide }); mat.envMapIntensity = 2.2;
     const geo = new T.CylinderGeometry(0.56, 0.6, 0.42, 6, 1, false), tile = new T.Mesh(geo, mat); tile.rotation.y = PI / 6;

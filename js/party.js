@@ -388,7 +388,10 @@ const ULT_ICONS = {
     dustfeeler:   '<path d="M2 19q3-6 6 0zM16 19q3-6 6 0zM9 10q3-6 6 0z" fill="currentColor"/><path d="M6.5 16.5L10 12M17.5 16.5L14 12M8 19h8" stroke-dasharray="2 2"/>',   // TUNNEL NETWORK: three mounds of dirt, tunnels between them
     grindstone:   '<path d="M2 12h20" /><path d="M5 12l2-5 2 5 2-5 2 5 2-5 2 5" fill="currentColor"/><path d="M6 12l1.5 4 2-4 2 4 2-4 2 4 2-4"/><path d="M18 18l4-6-4-6"/>',   // FEEDING FRENZY: a row of teeth going forward
     capstone:     '<path d="M4 5h10l-5 9z" fill="currentColor"/><path d="M9 8l13 9M9 11l11 10"/><path d="M5 20l3-6M12 20l-2-6"/>',   // GREAT BEAM: the pyramid on its point, a beam from it
-    amberlash:    '<path d="M3 20a9 9 0 0 1 18 0"/><path d="M12 20C12 12 17 9 19 5"/><path d="M19 5l-1-3M19 5l3-1"/><circle cx="12" cy="20" r="2.5" fill="currentColor"/>'   // GIANT SWEEP: a forked tongue across a half circle
+    amberlash:    '<path d="M3 20a9 9 0 0 1 18 0"/><path d="M12 20C12 12 17 9 19 5"/><path d="M19 5l-1-3M19 5l3-1"/><circle cx="12" cy="20" r="2.5" fill="currentColor"/>',   // GIANT SWEEP: a forked tongue across a half circle
+    deadweight:     '<circle cx="12" cy="9" r="5" fill="currentColor"/><path d="M12 1.5V4M4.5 9H7M17 9h2.5M6.7 3.7l1.8 1.8M17.3 3.7l-1.8 1.8"/><path d="M12 15.5v3M4 21h16M5 17l2 2M19 17l-2 2"/>',   // SKY DROP: the spiked ball coming down
+    silverhood:     '<path d="M12 2l2.4 5L12 12 9.6 7zM4.5 9l2 4.6L4 18l-1.8-4.6zM19.5 9l2.3 4.4L20 18l-2.5-4.4z" fill="currentColor"/><path d="M12 14v7"/>',   // ONE FOR EVERYONE: a knife each
+    acceleratorbug: '<path d="M3 19c3-9 8-12 14-12"/><path d="M13 3l5 4-5 4" fill="currentColor"/><path d="M3 21h10M8 13l2 3"/>'   // LAUNCHES THE TEAM: a friend shot through the air
 };
 // In the glass look each Ultimate has a symbol from the cards' library instead (js/cardicons.js ULT_ICON_SOURCE; the owner, 2026-12-26): in ink on the tab, and as a glass gem in its element's colour where the
 // Ultimate is named: the INFO page (js/unitinfo.js) and the evolve room (js/evolveroom.js). The line drawings above stay for ?glass=off.

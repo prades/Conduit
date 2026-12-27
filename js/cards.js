@@ -46,6 +46,7 @@ const EQUIP_FORM_SUBCLASS = {
     embercowl: "elemental", thunderhead: "elemental", voidstar: "mollusk", hornshell: "mollusk", rotshard: "golem", rimestar: "drone", shrub: "elemental",   // the mages (the THORNWHIP, BLOOM's: the lotus lantern's Elemental, kept)
     dustjaw: "mollusk", adobe: "golem", dustfeeler: "spinelegged",   // THE GROUND LINE (the owner, 2026-12-12, a question box naming each creature: "DUSTJAW: Mollusk", "ADOBE: Elemental", "DUST FEELER: Spine-legged"; docs/GROUND-LINE.md §5.3)
     grindstone: "elemental", capstone: "golem", amberlash: "mollusk",   // THE ROCK LINE (the owner, 2026-12-26, a question box naming each creature; docs/ROCK-LINE.md §2 to §4)
+    deadweight: "spinelegged", silverhood: "elemental", acceleratorbug: "drone",   // THE METAL LINE (the owner, 2026-12-27, a question box naming each creature; docs/METAL-LINE.md §2 to §4)
     hydrastone: "golem", tidestrider: "spinelegged", divepod: "drone",   // THE WATER LINE (the owner, 2026-11-29, a question box: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; docs/WATER-LINE.md)
     thermite: "drone", hovershell: "jelly", gooproxy: "drone", hammerslug: "mollusk", blightspider: "spinelegged", igloo: "golem", coralcrab: "golem",   // the technicians (the GOO PROXY a Drone since 2026-12-26, the owner, a question box: "GOO PROXY: DRONE"; it was a Jelly; docs/GOO-PROXY-LENS.md) (the CORAL CRAB, BLOOM's: Spine-legged, it was Crustacean, docs/CONVERSION.md §2; the MANTA RAY, id hovershell, a Jelly: the owner, 2026-12-24, "the manta ray should be a jelly" (it was a Mollusk since 2026-11-23, a Drone before that))
 };
@@ -235,6 +236,7 @@ const EQUIP_WARDS = [
     ["ward_blossom",  "WEED BARRIER",    "blossom"],
     ["ward_water",    "SEALANT COAT",    "water"],
     ["ward_ground",   "RUBBLE GUARD",    "ground"],   // (GROUND, its stage 4, docs/GROUND-LINE.md §5.8: the owner, 2026-12-12, "GROUND: yes, a ward"; its name the agent's, PROVISIONAL)
+    ["ward_metal",    "CHAINMAIL LINER", "metal"],   // (METAL, docs/METAL-LINE.md §6: the owner, 2026-12-27, "METAL's own cards"; its name the agent's, PROVISIONAL)
     ["ward_rock",     "ROCKFALL NET",    "rock"],   // (ROCK, docs/ROCK-LINE.md §7: the owner, 2026-12-26, "Just put all the cards in there"; its name the agent's, PROVISIONAL)
 ];
 const EQUIP_WARD = { rarity: "refined" };

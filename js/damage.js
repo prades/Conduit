@@ -85,6 +85,11 @@ const DMG_FORM = {
     grindstone: { main: "crushing" },
     capstone:   { main: "elemental", alt: "crushing" },   // (RING OF STONES: stones, Crushing; THE AGENT'S, PROVISIONAL)
     amberlash:  { main: "slashing" },
+    // THE METAL LINE (docs/METAL-LINE.md; the owner, 2026-12-27): DEADWEIGHT's chain whip Slashing, SILVERHOOD's knives and the ACCELERATOR BUG's prong jab Piercing. DEADWEIGHT's chain hook drags its
+    // enemy onto its spikes: Piercing, THE AGENT'S, PROVISIONAL.
+    deadweight:     { main: "slashing", alt: "piercing" },
+    silverhood:     { main: "piercing" },
+    acceleratorbug: { main: "piercing" },
 };
 // THE ULTIMATES' TYPES (the owner, 2026-12-20, of the evolve room: "Mention what type of damage the ultimate does"): the kinds of hit each form's Ultimate lands on enemies in a card battle,
 // as its own code has it (each Ultimate passes its hit to applyDamage itself: js/elements.js, js/cardults.js, js/groundmoves.js; DMG_HIT_SPECIAL is Elemental); [] for one that does no damage
@@ -96,6 +101,7 @@ const DMG_ULT = {
     gooproxy: ["elemental"], hornshell: ["elemental"], seeper: ["elemental"], rotshard: ["elemental"], blightspider: ["elemental"], shrub: ["elemental"], sundew: ["elemental"], coralcrab: [],
     hydrastone: ["elemental"], tidestrider: [], divepod: [], dustjaw: ["earthquake"], adobe: [], dustfeeler: [],
     grindstone: ["crushing"], capstone: ["elemental"], amberlash: ["slashing"],
+    deadweight: ["crushing"], silverhood: ["piercing"], acceleratorbug: [],   // (LAUNCHES THE TEAM: its friends' own hits, each of its own kind)
 };
 // a form's Ultimate's kinds of hit (a copy), or null for a form not in the table
 function dmgUltTypes(id) { id = id && DMG_RETIRED[id] || id; return id && DMG_ULT[id] ? DMG_ULT[id].slice() : null; }

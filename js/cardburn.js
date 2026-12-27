@@ -182,40 +182,70 @@ function cardChainMult(C, source) { return C.chain > 0 ? 1 + Math.min(C.chainMax
 //              are on it; nothing on a miss or a blow stopped whole (the blow never lands, js/helpers.js), for a free card, or for energy that is no card of the deck
 //   FINISH     the hit that knocks an enemy out burns the top 3 cards of the other side's deck
 // THE AGENT'S, PROVISIONAL: a free take-back once a round is not limited; the numbers; which energy of the price goes back (the first paid that is in the discard pile)
-function cardIce(H) { return (H && H.tc && H.tc.ice) || null; }
-function cardIceWaited(H) { const c = cardIce(H); return c ? Math.max(0, (_cb.round | 0) - c.r) : 0; }
+// HOW MANY, AND THE BANK'S ICE (the owner, 2026-12-27, asked how many cards may be on ice: "Equal to how many ice type creatures you have", then "you can have one if you have no followers";
+// "I've got a cool mechanic. You have to have ice in the bank", asked how: "One ICE energy per frozen card"): a side keeps on ice ONE card, or as many as it has ICE creatures standing if that is
+// more (cardIceCap); and each card on ice needs its own ICE energy in its bank (cardIceBank): none to spare, no card goes on; the energy spent or taken out, the newest card thaws straight back
+// into the hand (cardIceSettle). `tc.ice` is the oldest card on ice, `tc.iceMore` the rest in the order they went. Where there is no bank (the screen before the uniform one) the bank asks nothing.
+// THE AGENT'S, PROVISIONAL: a creature that falls takes no card off the ice (no more go on); a card thawed by the bank is 1 less only if it waited a round; it may pass the hand's seven.
+function cardIce(H) { return (H && H.tc && H.tc.ice) || null; }   // (the oldest on ice)
+function cardIceList(H) { const T = H && H.tc; return T ? (T.ice ? [T.ice] : []).concat(T.ice ? T.iceMore || [] : []) : []; }
+function cardIceN(H) { return cardIceList(H).length; }
+function _cwIceAdd(H, c) { const T = H.tc; if (!T.ice) { T.ice = c; T.iceMore = []; } else (T.iceMore = T.iceMore || []).push(c); return c; }
+function _cwIceDel(H, c) { const T = H.tc; if (T.ice === c) { T.ice = (T.iceMore && T.iceMore.shift()) || null; return true; } const i = (T.iceMore || []).indexOf(c); if (i < 0) return false; T.iceMore.splice(i, 1); return true; }
+function cardIceCap(H) { const L = H === _cb ? _cbSquad().filter(u => u && u.isFollower && _cbAlive(u)) : (_cb.foes || []).filter(a => a && !a.dead && a.health > 0); return Math.max(1, L.filter(u => u.element === "ice").length); }
+function cardIceBank(H) { return typeof cardBattleStoreOn === "function" && cardBattleStoreOn() && !!H && !!H.en ? _cbStoreOf(H).filter(el => el === "ice").length : Infinity; }   // (its bank's ICE energy)
+function cardIceRoom(H) { return Math.max(0, Math.min(cardIceCap(H), cardIceBank(H)) - cardIceN(H)); }   // (how many more may go on)
+function cardIceWaitedOf(c) { return c ? Math.max(0, (_cb.round | 0) - c.r) : 0; }
+function cardIceWaited(H) { return cardIceWaitedOf(cardIce(H)); }   // (the rounds its oldest has waited: DEEP FREEZE)
 function _cwHandOf(H, kind) { return kind === "energy" ? H.en.hand : H.tc.hand; }
 function cardThaw(H, id) { const T = H && H.tc; return !!(T && T.thaw && T.thaw[id] > 0 && T.hand.indexOf(id) >= 0); }
-function cardThawCut(H, id, n) { return n > 0 && cardThaw(H, id) ? n - 1 : n; }
-function _cwThawAdd(H, id, k) { const T = H.tc, W = T.thaw || (T.thaw = {}); W[id] = (W[id] | 0) + k; if (!(W[id] > 0)) delete W[id]; }
-function cardThawTrim(H) { const T = H && H.tc; if (T && T.thaw) for (const id in T.thaw) { const n = T.hand.filter(x => x === id).length; if (n) T.thaw[id] = Math.min(T.thaw[id], n); else delete T.thaw[id]; } }   // (a card that left the hand unplayed takes its mark with it: js/cardbattle.js _cbDullFlush)
+function cardThawCut(H, id, n) { return n > 0 && cardThaw(H, id) ? Math.max(0, n - Math.max(1, (H.tc.thawBy && H.tc.thawBy[id]) | 0)) : n; }   // (1 less; LONG WINTER: as many as it waited, `thawBy`)
+function _cwThawAdd(H, id, k, by) { const T = H.tc, W = T.thaw || (T.thaw = {}); W[id] = (W[id] | 0) + k; if (!(W[id] > 0)) { delete W[id]; if (T.thawBy) delete T.thawBy[id]; } else if (by > 1) (T.thawBy = T.thawBy || {})[id] = Math.max((T.thawBy[id] | 0), by | 0); }
+function cardThawTrim(H) { const T = H && H.tc; if (T && T.thaw) for (const id in T.thaw) { const n = T.hand.filter(x => x === id).length; if (n) T.thaw[id] = Math.min(T.thaw[id], n); else { delete T.thaw[id]; if (T.thawBy) delete T.thawBy[id]; } } }   // (a card that left the hand unplayed takes its mark with it: js/cardbattle.js _cbDullFlush)
 function cardIcePut(H, kind, id) {   // a card of the hand ON ICE; its record, or null
-    const L = _cwHandOf(H, kind), i = L.indexOf(id); if (i < 0 || id === "shuffle" || cardIce(H)) return null; L.splice(i, 1);
-    const thaw = kind !== "energy" && !!H.tc.thaw && H.tc.thaw[id] > L.filter(x => x === id).length; if (thaw) _cwThawAdd(H, id, -1); return H.tc.ice = { kind, id, r: _cb.round | 0, thaw };
+    const L = _cwHandOf(H, kind), i = L.indexOf(id); if (i < 0 || id === "shuffle" || cardIceRoom(H) < 1) return null; L.splice(i, 1);
+    const thaw = kind !== "energy" && !!H.tc.thaw && H.tc.thaw[id] > L.filter(x => x === id).length; if (thaw) _cwThawAdd(H, id, -1); H.tc.iced = (H.tc.iced | 0) + 1;   /* (iced: how many it has put on ice this battle, SNOWBALL) */ return _cwIceAdd(H, { kind, id, r: _cb.round | 0, thaw });
 }
-function cardIceBack(H) { const c = cardIce(H); if (!c) return false; H.tc.ice = null; _cwHandOf(H, c.kind).push(c.id); if (c.thaw) _cwThawAdd(H, c.id, 1); return true; }   // (undone: as if it never went)
-function cardIceOff(H) { const c = cardIce(H); if (!c) return null; H.tc.ice = null; _cwHandOf(H, c.kind).push(c.id); if (c.kind !== "energy") _cwThawAdd(H, c.id, 1); return c; }   // (taken back: 1 less, once)
-function cardIceWhy(id) { return cardIce(_cb) ? "A CARD IS ON ICE ALREADY" : _cb.en.hand.length || cardFreeHand(_cb, id).length ? "" : "NO OTHER CARD TO PUT ON ICE"; }   // (COLD CASE with nothing to do: refused, never wasted)
-function cardIceOffer(f, keep) { if (!cardWaysOn() || cardIceWhy(null)) return ""; _cb.ashPick = { f, round: _cb.round, id: "on_ice", ice: true, keep: keep || null }; return " \u00b7 TAP ICE ON A CARD"; }
+function cardIceBack(H, c) { c = c || cardIceList(H).slice(-1)[0]; if (!c || !_cwIceDel(H, c)) return false; _cwHandOf(H, c.kind).push(c.id); if (c.thaw) _cwThawAdd(H, c.id, 1); H.tc.iced = Math.max(0, (H.tc.iced | 0) - 1); return true; }   // (undone: as if it never went; the newest, or the one named)
+// LONG WINTER (js/cardbattle.js `teamWinter`): what a card back from the ice is cheaper by: 1, or with LONG WINTER on its side 1 for each round it waited, up to its most
+function cardIceCheap(H, c) { const w = (H.tc.winter | 0); return w > 0 ? Math.max(1, Math.min(w, cardIceWaitedOf(c))) : 1; }
+function cardIceOff(H, c) { c = c || cardIce(H); if (!c || !_cwIceDel(H, c)) return null; _cwHandOf(H, c.kind).push(c.id); if (c.kind !== "energy") _cwThawAdd(H, c.id, 1, cardIceCheap(H, c)); return c; }   // (taken back: cheaper, once; the oldest, or the one named)
+// THE BANK'S ICE GONE: while a side has more cards on ice than ICE energy in its bank, its newest thaws straight back into its hand (cheaper only if it waited a round); how many thawed
+function cardIceSettle(H) {
+    if (!H || !H.tc || !cardWaysOn() || cardIceBank(H) === Infinity) return 0; let n = 0;
+    while (cardIceN(H) > cardIceBank(H)) { const c = cardIceList(H).slice(-1)[0]; if (!_cwIceDel(H, c)) break; _cwHandOf(H, c.kind).push(c.id); if (c.kind !== "energy" && cardIceWaitedOf(c) >= 1) _cwThawAdd(H, c.id, 1, cardIceCheap(H, c)); n++;
+        const mine = H === _cb, nm = mine ? _cbDullName(c.kind, c.id) : "A CARD"; _cbLogAdd((mine ? "YOUR " : H.name + " \u00b7 ") + nm + " THAWS \u00b7 NO ICE ENERGY IN " + (mine ? "YOUR" : "ITS") + " BANK FOR IT", mine ? "you" : "foe"); if (mine) _cb.say = { text: nm + " THAWS \u00b7 ITS ICE ENERGY LEFT YOUR BANK", until: _cbF() + 150 }; }
+    return n;
+}
+function cardIceWhy(id) {   // why no card of yours can go on ice now ("" when one can): COLD CASE and COLD STORAGE with nothing to do are refused, never wasted
+    const n = cardIceN(_cb), cap = cardIceCap(_cb); if (n >= cap) return cap > 1 ? "THE ICE IS FULL \u00b7 " + n + " OF " + cap : "A CARD IS ON ICE ALREADY";
+    if (cardIceBank(_cb) <= n) return "NEEDS " + (n ? "ANOTHER " : "") + "ICE ENERGY IN YOUR BANK"; return _cb.en.hand.length || cardFreeHand(_cb, id).length ? "" : "NO OTHER CARD TO PUT ON ICE";
+}
+function cardIceOffer(f, keep, draw) { if (!cardWaysOn() || cardIceWhy(null)) return ""; _cb.ashPick = { f, round: _cb.round, id: "on_ice", ice: true, keep: keep || null, draw: draw | 0 }; return " \u00b7 TAP ICE ON A CARD"; }   // (draw: FLASH FREEZE's card in its place)
 function cardIcePicking() { const P = _cb.ashPick; return !!P && !!P.ice && P.round === _cb.round && _cwPlanning(); }
 function cardIceNone() { if (!cardIcePicking()) return false; _cb.ashPick = null; _cb.say = { text: "NO CARD PUT ON ICE", until: _cbF() + 90 }; _cbRefresh(); return true; }
 function cardIcePick(kind, id) {   // an ICE chip tapped
     const P = _cb.ashPick; if (!cardIcePicking()) { _cb.ashPick = null; return false; } const c = cardIcePut(_cb, kind === "energy" ? "energy" : "tactic", id); if (!c) return false;
-    c.keep = P.keep; _cb.ashPick = null; _cbShuffleCheck(); _cbUndoNote("iced", { rec: c, P }); _cb.say = { text: _cbDullName(kind, id) + " \u00b7 ON ICE \u00b7 BACK FROM NEXT ROUND", until: _cbF() + 120 }; _cbLogAdd("YOU PUT " + _cbDullName(kind, id) + " ON ICE", "you"); _cbRefresh(); return true;
+    c.keep = P.keep; _cb.ashPick = null; _cbShuffleCheck(); const nm = _cbDullName(kind, id); let drew = "";
+    if (P.draw > 0) { const by = _cbSquad().find(u => u && _cbAlive(u)) || null, k = by && typeof cardDraw === "function" ? cardDraw(by, P.draw, "FLASH FREEZE") : 0; drew = " \u00b7 " + (k ? k + " DRAWN" : "NOTHING TO DRAW"); _cbUndoNote("final", { name: "FLASH FREEZE" }); }   // (FLASH FREEZE: a card in its place; a card drawn is not taken back)
+    else _cbUndoNote("iced", { rec: c, P });
+    _cb.say = { text: nm + " \u00b7 ON ICE \u00b7 BACK FROM NEXT ROUND" + drew, until: _cbF() + 120 }; _cbLogAdd("YOU PUT " + nm + " ON ICE" + drew, "you"); _cbRefresh(); return true;
 }
-function cardIceTakeWhy() { const c = cardIce(_cb); return !c ? "NOTHING ON ICE" : !_cwPlanning() ? "ONLY WHILE YOU PLAN" : cardIceWaited(_cb) < 1 ? "BACK FROM NEXT ROUND" : _cbHandRoom(_cb) < 1 ? "YOUR HAND IS FULL" : ""; }
-function cardIceTake() {   // yours, tapped: back in the hand
-    const w = cardIceTakeWhy(), c = cardIce(_cb); if (w) { _cb.say = { text: (c ? _cbDullName(c.kind, c.id) + " \u00b7 " : "") + w, until: _cbF() + 120 }; _cbRefresh(); return false; }
-    cardIceOff(_cb); _cbShuffleCheck(); _cbUndoNote("thaw", { rec: c }); const nm = _cbDullName(c.kind, c.id); _cb.say = { text: nm + " \u00b7 BACK IN YOUR HAND" + (c.kind !== "energy" && tacticCost(c.id) > 0 ? " \u00b7 1 LESS" : ""), until: _cbF() + 120 }; _cbLogAdd("YOU TAKE " + nm + " OFF THE ICE", "you"); _cbRefresh(); return true;
+function cardIceTakeWhy(c) { c = c || cardIce(_cb); return !c ? "NOTHING ON ICE" : !_cwPlanning() ? "ONLY WHILE YOU PLAN" : cardIceWaitedOf(c) < 1 ? "BACK FROM NEXT ROUND" : _cbHandRoom(_cb) < 1 ? "YOUR HAND IS FULL" : ""; }
+function cardIceTake(at) {   // yours, tapped: back in the hand (at: which of the cards on ice, the oldest when not said)
+    const c = cardIceList(_cb)[at | 0] || null, w = cardIceTakeWhy(c); if (w) { _cb.say = { text: (c ? _cbDullName(c.kind, c.id) + " \u00b7 " : "") + w, until: _cbF() + 120 }; _cbRefresh(); return false; }
+    const less = cardIceCheap(_cb, c); cardIceOff(_cb, c); _cbShuffleCheck(); _cbUndoNote("thaw", { rec: c }); const nm = _cbDullName(c.kind, c.id); _cb.say = { text: nm + " \u00b7 BACK IN YOUR HAND" + (c.kind !== "energy" && tacticCost(c.id) > 0 ? " \u00b7 " + less + " LESS" : ""), until: _cbF() + 120 }; _cbLogAdd("YOU TAKE " + nm + " OFF THE ICE", "you"); _cbRefresh(); return true;
 }
-function cardIceUndoLive(u) { const T = _cb.tc, c = u.rec; return u.k === "iced" ? T.ice === c : !T.ice && _cwHandOf(_cb, c.kind).indexOf(c.id) >= 0 && (c.kind === "energy" || cardThaw(_cb, c.id)); }
+function cardIceUndoLive(u) { const c = u.rec, on = cardIceList(_cb).indexOf(c) >= 0; return u.k === "iced" ? on : !on && cardIceN(_cb) < cardIceCap(_cb) && _cwHandOf(_cb, c.kind).indexOf(c.id) >= 0 && (c.kind === "energy" || cardThaw(_cb, c.id)); }
 function cardIceUndo(u) {
-    if (!cardIceUndoLive(u)) return false; const c = u.rec; if (u.k === "iced") { cardIceBack(_cb); _cb.ashPick = u.P; return true; }   // (the offer stands again: another may be picked)
-    const L = _cwHandOf(_cb, c.kind); L.splice(L.lastIndexOf(c.id), 1); if (c.kind !== "energy") _cwThawAdd(_cb, c.id, -1); _cb.tc.ice = c; return true;
+    if (!cardIceUndoLive(u)) return false; const c = u.rec; if (u.k === "iced") { cardIceBack(_cb, c); _cb.ashPick = u.P; return true; }   // (the offer stands again: another may be picked)
+    const L = _cwHandOf(_cb, c.kind); L.splice(L.lastIndexOf(c.id), 1); if (c.kind !== "energy") _cwThawAdd(_cb, c.id, -1); _cwIceAdd(_cb, c); return true;
 }
-function cardIceRefund(r) { const c = cardIce(_cb), P = _cb.ashPick; if (P && P.ice && P.keep === r) _cb.ashPick = null; if (c && c.keep === r) { cardIceBack(_cb); return true; } return false; }   // (COLD CASE taken back: js/cardbattle.js cardBattleTcRefund)
-// DEEP FREEZE: what its hit is multiplied by, for the rounds its side's card has been ON ICE as it lands
+function cardIceRefund(r) { const P = _cb.ashPick, c = cardIceList(_cb).find(x => x.keep === r); if (P && P.ice && P.keep === r) _cb.ashPick = null; if (c) { cardIceBack(_cb, c); return true; } return false; }   // (COLD CASE taken back: js/cardbattle.js cardBattleTcRefund)
+// DEEP FREEZE: what its hit is multiplied by, for the rounds its side's card has been ON ICE as it lands (its oldest)
 function cardIcedMult(C, source) { return C.iced > 0 ? 1 + Math.min(C.icedMax, C.iced * cardIceWaited(_cbHolderOf(_cbFrom(source)))) : 1; }
+// SNOWBALL: +15% for every card its side has put on ice this battle, up to its most
+function cardSnowMult(C, source) { const H = _cbHolderOf(_cbFrom(source)); return C.snow > 0 && H && H.tc ? 1 + Math.min(C.snowMax, C.snow * (H.tc.iced | 0)) : 1; }
 function cardIsRefund(id) { const C = CARD_CHANCE[id]; return !!C && !!C.attack && typeof cardMakerOf === "function" && cardMakerOf(id) === "kelvin"; }
 function cardRefundCard(C, id, paid) { return C && paid && paid.length && cardWaysOn() && cardIsRefund(id) ? Object.assign({ base: C }, C, { refund: paid }) : C; }   // (the list itself: what SAVE or OPEN CIRCUIT took of it is gone from it)
 function cardRefundHit(source, L) {   // (js/cardbattle.js _cbModHit, as the attack's first blow lands)
