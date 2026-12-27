@@ -174,6 +174,8 @@ if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.giftshop) for (const n of Ob
 // THE UNDERGROUND'S CASINO (design/props/models/casino.js; docs/FACILITY-CIRCUIT.md §0, The Underground, THE CASINO and JACKPOT; build after 2026-11-17kx): its slot machines on the wall,
 // the roulette table, JACKPOT bolted behind his counter, and the counter: scenery for now
 if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.casino) for (const n of Object.keys(PROP_ATLAS.casino.cells)) PS_FAMILY[n.split(".")[0]] = "casino";
+// HIT AND STAND'S CLINIC (design/props/models/clinic.js; js/clinic.js): its door, the one table on the taped line, the garage and the ward
+if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.clinic) for (const n of Object.keys(PROP_ATLAS.clinic.cells)) PS_FAMILY[n.split(".")[0]] = "clinic";
 const _psIndex = {};
 function _psNames(fam) {   // the variants of a sheet, parsed: { kind: [{ name, dims, state, style }] }
     if (_psIndex[fam]) return _psIndex[fam];
@@ -206,8 +208,9 @@ function _psHash(str) { let h = 7; for (let i = 0; i < str.length; i++) h = (h *
 //   facilityPropState(id)         the one it was given, or null (as it is found)
 //   facilityPropStateSet(id, st)  give it one (null: as it is found again); false, and nothing changed, for a prop that is not there or a state its kind has not
 function _psStates(fam, kind, dims) { const out = []; for (const e of _psNames(fam)[kind] || []) if (e.state !== null && (e.dims === null || !dims || e.dims === dims) && out.indexOf(e.state) < 0) out.push(e.state); return out; }
-function _psStateSolid(id) { const s = typeof _fp !== "undefined" && _fp && _fp.F ? _fp.F.solids.find(q => q.id === id) : null; return s && PS_FAMILY[s.kind] === "sewer" ? s : null; }
-function facilityPropStates(id) { const s = _psStateSolid(id), S = s ? _psSolid(id) : null; return s ? _psStates("sewer", s.kind, S ? S.dims : null) : []; }
+const PS_STATED = { sewer: 1, clinic: 1 };   // (the sheets whose props have states: the sewer kit's, and THE CLINIC's door)
+function _psStateSolid(id) { const s = typeof _fp !== "undefined" && _fp && _fp.F ? _fp.F.solids.find(q => q.id === id) : null; return s && PS_STATED[PS_FAMILY[s.kind]] ? s : null; }
+function facilityPropStates(id) { const s = _psStateSolid(id), S = s ? _psSolid(id) : null; return s ? _psStates(PS_FAMILY[s.kind], s.kind, S ? S.dims : null) : []; }
 function facilityPropState(id) { const m = typeof _fp !== "undefined" && _fp ? _fp.propState : null; return (m && m[id]) || null; }
 function facilityPropStateSet(id, state) {
     const all = facilityPropStates(id); if (!_psStateSolid(id) || (state != null && all.indexOf(state) < 0)) return false;

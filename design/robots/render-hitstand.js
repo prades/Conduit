@@ -1,8 +1,9 @@
 // HIT AND STAND'S DRAFTS (design/robots/hitstand-drafts.js), a review sheet: each pair on two hex tiles, from the front and from behind, with the ink line the game draws. Made from design/robots/render-subs.js.
 //   node design/robots/render-hitstand.js <out-dir> [K]
+//   node design/robots/render-hitstand.js img/hud 4 portrait   (their pictures in the talking box, img/hud/robot-hit.png and robot-stand.png, from the game's own bodies, view3d/clinicbots.js)
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/node22/lib/node_modules/playwright'); } })();
 const fs = require('fs'), path = require('path');
-const [OUTDIR, KARG] = process.argv.slice(2), K = +KARG || 4, REPO = path.join(__dirname, '..', '..');
+const [OUTDIR, KARG, MODE] = process.argv.slice(2), K = +KARG || 4, REPO = path.join(__dirname, '..', '..');
 const rd = f => fs.readFileSync(path.join(REPO, f), 'utf8');
 const PX = 60 / Math.sin(Math.PI / 4), UH = PX * Math.cos(Math.asin(0.5));
 const SHEET = { file: 'hitstand-drafts.png', title: 'HIT the mechanic and STAND the medic: three pairs to pick from', shots: [['faithful', 'PAIR A \u00b7 THE OLD FAITHFULS'], ['ward', 'PAIR B \u00b7 GARAGE AND WARD'], ['hands', 'PAIR C \u00b7 THE OLD HANDS']] };
@@ -17,6 +18,7 @@ window.__render = async function (SHEETS, PX0, UH0, K) {
   ${rd('design/props/models/_style.js')}
   ${rd('design/robots/sub-drafts.js')}
   ${rd('design/robots/hitstand-drafts.js')}
+  ${rd('view3d/clinicbots.js')}
   const elev = Math.asin(0.5), D = 40, CW = 236 * K, CH = 176 * K, S = PX * K;
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false });
   renderer.setPixelRatio(1); renderer.setSize(CW, CH, false); renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.6; renderer.setClearColor(0x000000, 0);
@@ -55,6 +57,11 @@ window.__render = async function (SHEETS, PX0, UH0, K) {
     cam.position.set(D * Math.cos(elev) * Math.SQRT1_2, D * Math.sin(elev) + cy, D * Math.cos(elev) * Math.SQRT1_2); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix();
     renderer.render(scene, cam); const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; cv.getContext('2d').drawImage(renderer.domElement, 0, 0); return cv;
   }
+  if (SHEETS === 'portrait') { const N = 320, res = {}; for (const [name, make, h, y] of [['robot-hit.png', view3dHit, 0.74, 0.6], ['robot-stand.png', view3dStand, 0.5, 0.94]]) {
+      const B0 = make(T), scene = new T.Scene(), R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false }); R.setSize(N * 2, N * 2, false); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.62; R.setClearColor(0, 0);
+      scene.environment = new T.PMREMGenerator(R).fromScene(es, 0.03).texture; scene.add(new T.HemisphereLight(0x8f9eb3, 0x101010, 0.6)); const key = new T.DirectionalLight(0xfff1e2, 2.4); key.position.set(2, 5, 6); scene.add(key); const rim = new T.DirectionalLight(0x6c8cff, 1.2); rim.position.set(-5, 1.5, 1); scene.add(rim);
+      INK.uniforms.uW.value = 0.006; inkOn(B0.holder); for (let f = 0; f < 133; f++) B0.tick(f, 0, name === 'robot-hit.png'); B0.holder.rotation.y = name === 'robot-hit.png' ? 0.3 : -0.12; scene.add(B0.holder); const cam = new T.OrthographicCamera(-h, h, h, -h, 0.1, 50); cam.position.set(0, y + 2.6, 9); cam.lookAt(0, y, 0); R.render(scene, cam);
+      const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(R.domElement, 0, 0, N, N); res[name] = cv.toDataURL('image/png'); } return res; }
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; const out = {}, sh = SHEETS, PAD = 24, TOP = 76, LAB = 44, W = PAD * 3 + CW * 2, H = TOP + sh.shots.length * (CH + LAB + PAD), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
   g.fillStyle = '#10151d'; g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff'; g.font = 'bold 38px DejaVu Sans, sans-serif'; g.fillText(sh.title, PAD, 52);
   sh.shots.forEach((p, r) => { for (let i = 0; i < 2; i++) { const x = PAD + i * (CW + PAD), y = TOP + r * (CH + LAB + PAD); g.fillStyle = '#161d28'; g.fillRect(x, y, CW, CH + LAB); g.strokeStyle = '#2a3546'; g.lineWidth = 2; g.strokeRect(x, y, CW, CH + LAB); g.drawImage(shot(p[0], i ? 0.62 + PI : 0.62), x, y); g.font = 'bold 28px DejaVu Sans, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffe37a'; g.fillText(p[1] + (i ? ' \u00b7 back' : ' \u00b7 front'), x + CW / 2, y + CH + 26); g.textAlign = 'left'; } });
@@ -68,7 +75,7 @@ window.__render = async function (SHEETS, PX0, UH0, K) {
   await p.route('**/three.min.js', r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(path.join(REPO, 'vendor/three.min.js'), 'utf8') }));
   await p.route('**/page.html', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: page }));
   await p.goto('http://hexrender.local/page.html');
-  let out; try { out = await p.evaluate(([s, a, c, k]) => window.__render(s, a, c, k), [SHEET, PX, UH, K]); } catch (e) { console.error('ERRORS', errs, e.message); process.exit(1); }
+  let out; try { out = await p.evaluate(([s, a, c, k]) => window.__render(s, a, c, k), [MODE === 'portrait' ? 'portrait' : SHEET, PX, UH, K]); } catch (e) { console.error('ERRORS', errs, e.message); process.exit(1); }
   fs.mkdirSync(OUTDIR, { recursive: true });
   for (const [f, url] of Object.entries(out)) { fs.writeFileSync(path.join(OUTDIR, f), Buffer.from(url.split(',')[1], 'base64')); console.log(path.join(OUTDIR, f)); }
   await b.close();

@@ -201,9 +201,14 @@ The look and the species are **answered** and built. **Open:**
 1. ~~**Where the tips come from**~~ **Answered 2026-12-26:** both, the fight you lost and the rival who beat you.
 2. ~~**How often**~~ **Answered 2026-12-26:** something new after every loss down there; with none, they bicker and gossip.
 3. ~~**Beside WIRETAP**~~ **Answered 2026-12-26:** they speak only of a rival who has already beaten you.
-4. **Their lines:** the ways of talking and the first scene are answered; still to write and approve: the tips for each rival, the lines after a win, the gossip on SNARE, SURGE and GRAFT, the last-word fights.
+4. **Their lines:** the ways of talking and the first scene are answered. The rest are written and in the build on the branch (`js/clinic.js` `CLINIC_LINES`, 2026-12-27), the agent's, provisional: **the owner to approve each** (the tips on BRAK, SUDS and GRAVEL, the tips from the fight, the gossip on SNARE, SURGE and GRAFT, the bickering, the credit, the fraud, the shouting, the last word). The gossip gives the holders small habits the owner has not decided (SNARE's second place ribbon, SURGE counting the arena's lights, GRAFT's plant).
 5. ~~**Their look**~~ **Answered 2026-12-26:** pair A, HIT the toolbox on boots and STAND the drip stand (`../design/robots/hitstand-drafts.png`).
 6. **WIRETAP's job at the clinic:** its pay in shards, and what taking the listener out again gives.
+7. **When you learn they are best friends**, and how.
+
+## GRAVEL behind the rubble (found 2026-12-27, build `2026-11-17xv`; `ROCK-LINE.md` §9)
+- **What the code does:** GRAVEL stands in the East Rubble, and the only way in is shut by `sd_rubble_east` (kind `rubble_heap`), which nothing in the game opens. No path leads to him and he never asks for a fight. The nearest floor you can walk to, the High Ledge Room, is 4.7 tiles from him over a wall; a tap on him counts from 6 tiles, so that may be the only way to fight him, by accident. ROCK is won only from him.
+- **For the owner:** what clears the rubble (a follower's utility, as upstairs' rock falls; a way round), or GRAVEL stands somewhere open.
 
 ## ICE's cards, ON ICE and REFUND (2026-12-26, build `2026-11-17xq`; `CARD-REDESIGN.md` §6.5)
 ~~The list; a card back from the ice 1 less, once; REFUND now, once an attack.~~ **Answered 2026-12-26: "build Ice", approved as listed.** To see in play:

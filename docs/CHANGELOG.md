@@ -2,6 +2,17 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-27
+
+### Build `2026-11-17xw` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17xv`; not on main) · HIT AND STAND'S CLINIC, IN THE UNDERGROUND
+- **The owner:** "Interview me about HIT and STAND" (four rounds and the look, 2026-12-26), then "Yes, build HIT and STAND's clinic".
+- **Lose to a robot in The Underground and a new door opens**, in the old Northeast Offices, now The Clinic. You hear two robots shouting down the hall until you come.
+- **HIT**, the mechanic: a red toolbox on boots who tells you how to hit harder. **STAND**, the medic: a drip stand with a heart monitor for a face, who tells you how to last. A strip of tape splits the room: his half a greasy garage, the other a clean ward, the one table on the line.
+- **Their tips are true and new each loss:** one from HIT and one from STAND about the fight you just lost (who fell first, energy you never used, who hurt you most), and one each about BRAK, SUDS or GRAVEL, whoever beat you. No new loss: they bicker, gossip about SNARE, SURGE and GRAFT, and say the old tips again if you ask. Beat the rival and both take the credit. Walk off and they fight for the last word. Tap one and it tells you the other is a fraud.
+- **Every line but the first scene is the agent's, provisional, for the owner to approve** (`FACILITY-CIRCUIT.md` §0, BUILT; `OPEN-QUESTIONS.md`). Not built: JACKPOT's rigged fight, WIRETAP's job there.
+- `js/clinic.js` (new), `view3d/clinicbots.js` (new), `design/props/models/clinic.js` (new), `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js`, `js/cardbattle.js` (`cardBattleEnd` reads the lost fight), `js/circuit.js`, `js/dialogue.js`, `js/propsprites.js`, `js/facilitysave.js` (one field, `clinic`), `js/targeting.js`, `view3d/gameview.js`, `view3d/sewerdress.js` (no pipes behind the furniture).
+- **Verified:** `tests/clinic.js` (new: a real battle lost to each of the three; the tips held to the element chart); VERIFIED_HERE. **Not verified:** on an iPad.
+
 ## 2026-12-26
 
 ### Build `2026-11-17xv` · branch `claude/friendly-thompson-w581x0` (first stamped `xr`, then `xu`; over main's `2026-11-17xt`; on main, the owner, 2026-12-27: "Yes, put it live") · THE ROBOTS WEAKER UNTIL THE TOURNAMENT: DOUBLE EIGHT'S CARDS, FOUR LEVELS LOWER
