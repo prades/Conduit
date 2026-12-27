@@ -3131,6 +3131,10 @@ const CARD_CHANCE = {
     pierce:        { name: "PIERCE", tc: 5, el: "ice", role: null, cost: 1, attack: true, mult: 1, pierce: true, status: "slow", turns: 1, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> full damage through a [[BLOCK]]. Each enemy hit is [[SLOWED]] for {{1 turn}}." },
     stalk:         { name: "STALK", tc: 5, el: "ice", role: null, cost: 1, target: true, stalk: 2, bonus: 1.25, tgt: "1 enemy", shape: "walk", face: "Move up to {{2 hexes}} closer. <<By next round:>> its basic hit on that enemy does {{+25%}}." },
     cold_case:     { name: "COLD CASE", tc: 5, el: "ice", role: null, cost: 0, attack: true, mult: 1, ice: true, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> as you play it, put a card of your hand [[ON ICE]]. It comes back later for {{1}} less." },
+    // COLD STORAGE (the owner, 2026-12-27, with A FRESH HAND EVERY ROUND: "you should make a card that says freeze another card"; asked what it does: "Free play: ice one of your cards"): you play
+    // it yourself, as a TEAM card is played: no follower's turn, no attack. One other card of your hand goes ON ICE, out of the hand, so the round's refresh leaves it; back later for 1 less, one card
+    // on ice at a time, as COLD CASE's. ITS NAME, ITS COST (free) AND ITS WORDS: THE AGENT'S, PROVISIONAL.
+    cold_storage:  { name: "COLD STORAGE", tc: 5, el: "ice", team: true, role: null, cost: 0, teamIce: true, tgt: "A card of your hand", shape: "all", face: "Freeze another card of your hand: put it [[ON ICE]]. It stays through the refresh and comes back for {{1}} less." },
     deep_freeze:   { name: "DEEP FREEZE", tc: 5, el: "ice", role: null, cost: 2, attack: true, mult: 1, iced: 0.25, icedMax: 0.75, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+25%}} damage for each round your card has been [[ON ICE]], up to {{+75%}}." },
     shatter_tc:    { name: "SHATTER", tc: 5, el: "ice", role: null, cost: 3, own: true, attack: true, mult: 2, cond: "slowed", shatter: true, status: "shred", turns: 2, tgt: "One of its attacks", shape: "attack", face: "<<On a [[SLOWED]] enemy:>> {{double}} damage, [[SHREDDED]] for {{2 turns}}. <<But:>> the slow ends." },
     swap:          { name: "SWAP", tc: 5, el: "flux", role: null, cost: 1, self: true, now: true, swap: 3, tgt: "Ally in 3 hexes", shape: "one", trade: true, burns: true, foot: "<b>BURNED</b> once used", face: "Trade places with its nearest ally within {{3 hexes}}. Then [[TRADE]] a card." },
@@ -3405,6 +3409,7 @@ function cardBattleShuffle() {
 const CARD_BATTLE_TEAM = { col: "#5cf2a6" };
 function _cbTeamWho(C) {   // the followers a TEAM card would act on
     if (!C) return []; const sq = _cbSquad().filter(_cbAlive);
+    if (C.teamIce) return [];   // (COLD STORAGE: no follower; a card of your hand)
     if (C.teamSoft) return sq.filter(g => !(g._cbTeamSoft > 0));   // (HUDDLE: those not huddled yet)
     if (C.teamShield) return sq.filter(g => C.teamAll ? g._cbTeamShield !== "all" : !g._cbTeamShield);   // (HOUSE RULES: "all", every hit till your next round)
     if (C.teamEnergy) return sq.filter(g => !!g.element && typeof energyCardOk === "function" && energyCardOk(g.element));   // (a follower with no element: its own is NEUTRAL, §9.31)
@@ -3414,6 +3419,7 @@ function _cbTeamWhy(id, on) {   // why a TEAM card cannot be played now ("" when
     const C = CARD_CHANCE[id]; if (!C || !C.team) return "NOT A TEAM CARD"; const n = cardTeamCost(_cb, id), have = _cb.en ? _cbPool().length : 0;
     if (n > have) return "NEEDS " + n + " ENERGY IN YOUR " + _cbEnWhere() + " \u00b7 HAS " + have;
     if (C.teamEl && n > 0 && _cbPool().indexOf(C.teamEl) < 0) return "NEEDS 1 " + (typeof energyLabel === "function" ? energyLabel(C.teamEl) : String(C.teamEl).toUpperCase()) + " IN YOUR " + _cbEnWhere();   // (OVERCLOCK: one of its cost electric)
+    if (C.teamIce) { const w = typeof cardIceWhy === "function" ? cardIceWhy(id) : "NO CARD TO PUT ON ICE"; if (w) return w; }   // (COLD STORAGE: refused, never wasted)
     if (C.teamFallen && !_cbFallenN()) return "NONE OF YOURS HAS FALLEN";
     if (C.teamBlast && _cb.blast === _cb.round) return "BLAST SHIELD IS UP THIS ROUND";
     if (C.teamOverdraft && (_cb.debt || 0) >= 2) return "ALREADY IN DEBT";   // (OVERDRAFT, 2026-12-22: debt at most 2)
@@ -3455,7 +3461,8 @@ function cardBattleTeam(id, on) {   // the cube plays a TEAM card of the hand: t
         _cbRefresh(); return true;
     }
     const who = C.teamOne ? [one] : _cbTeamWho(C), n = cardTeamCost(_cb, id); _cbTcSpend(id, "", tacticCost(id) - n); cardRoundPlayed(_cb, cardRound(_cb).slice(-1)[0], null, C, _cbTeamPay(n, n ? C.teamEl || null : null)); _cbUndoNote("final", { name: C.name }); let what = "";
-    if (C.teamSoft) { for (const g of who) g._cbTeamSoft = C.teamSoft; what = who.length + (who.length === 1 ? " FOLLOWER" : " FOLLOWERS") + " HUDDLED"; }   // (HUDDLE, DOUBLE EIGHT's: js/cardbudget.js cardBattleTeamSoft)
+    if (C.teamIce) { what = "FREEZE A CARD" + cardIceOffer(null, cardRound(_cb).slice(-1)[0]); }   // (COLD STORAGE: the ICE chips are up on the hand's cards, js/cardburn.js)
+    else if (C.teamSoft) { for (const g of who) g._cbTeamSoft = C.teamSoft; what = who.length + (who.length === 1 ? " FOLLOWER" : " FOLLOWERS") + " HUDDLED"; }   // (HUDDLE, DOUBLE EIGHT's: js/cardbudget.js cardBattleTeamSoft)
     else if (C.teamShield) { for (const g of who) g._cbTeamShield = C.teamAll ? "all" : true; what = who.length + (who.length === 1 ? " FOLLOWER" : " FOLLOWERS") + " SHIELDED"; }
     else if (C.teamEnergy) { let k = 0; for (const g of who) for (let i = 0; i < C.teamEnergy; i++) if (_cbEnMake(g, g.element)) k++; what = k + " ENERGY GAINED"; }
     else if (C.teamFast) { for (const g of who) g._cbOverUntil = _cb.round + (C.turns || 1) - 1; what = "EACH WALKS " + C.teamFast + " HEX FARTHER FOR " + (C.turns || 1) + " TURNS"; }   // (OVERCLOCK: this round and the next, _cbTiles)
@@ -3472,7 +3479,7 @@ function cardBattleTeam(id, on) {   // the cube plays a TEAM card of the hand: t
 function cardBattleTeamTell(id, on) {   // what letting a TEAM card go over the fight would do (cardBattlePreview; `on`: the one under it, CASH OUT's)
     const C = CARD_CHANCE[id]; if (!C || !C.team) return null; const one = C.teamOne ? (on && on !== true && _cbSquad().indexOf(on) >= 0 ? on : null) : undefined, why = _cbTeamWhy(id, one);
     if (!why && C.teamOne) return { text: C.name + " \u00b7 " + (typeof unitTypeLabel === "function" ? unitTypeLabel(one) : "IT") + " +" + C.teamEnergy + " ENERGY", ok: "now" };
-    return why ? { text: why, ok: "no" } : { text: C.name + " \u00b7 " + (C.teamShield && C.teamAll ? "EVERY HIT ON THEM NOTHING TILL YOUR NEXT ROUND" : C.teamShield ? "EVERY FOLLOWER SHIELDED" : C.teamEnergy ? "EVERY FOLLOWER +" + C.teamEnergy + " ENERGY" : C.teamFast ? "EVERY FOLLOWER WALKS " + C.teamFast + " HEX FARTHER" : C.teamBlast ? "NO SPREAD HIT ON THEM THIS ROUND" : C.teamOverdraft ? "+2 ENERGY NOW, OVER THE CAP \u00b7 DEBT " + Math.min(2, (_cb.debt || 0) + 2) : C.teamPace ? "LET GO ON ONE OF YOURS, THEN THE OTHER" : C.teamShoulder ? "BESIDE AN ALLY +25% \u00b7 SPREAD +25% TO YOURS" : "THEIR ATTACKS +" + Math.round(C.teamFallen * _cbFallenN() * 100) + "% THIS ROUND"), ok: "now" };
+    return why ? { text: why, ok: "no" } : { text: C.name + " \u00b7 " + (C.teamIce ? "PUT A CARD OF YOUR HAND ON ICE" : C.teamShield && C.teamAll ? "EVERY HIT ON THEM NOTHING TILL YOUR NEXT ROUND" : C.teamShield ? "EVERY FOLLOWER SHIELDED" : C.teamEnergy ? "EVERY FOLLOWER +" + C.teamEnergy + " ENERGY" : C.teamFast ? "EVERY FOLLOWER WALKS " + C.teamFast + " HEX FARTHER" : C.teamBlast ? "NO SPREAD HIT ON THEM THIS ROUND" : C.teamOverdraft ? "+2 ENERGY NOW, OVER THE CAP \u00b7 DEBT " + Math.min(2, (_cb.debt || 0) + 2) : C.teamPace ? "LET GO ON ONE OF YOURS, THEN THE OTHER" : C.teamShoulder ? "BESIDE AN ALLY +25% \u00b7 SPREAD +25% TO YOURS" : "THEIR ATTACKS +" + Math.round(C.teamFallen * _cbFallenN() * 100) + "% THIS ROUND"), ok: "now" };
 }
 // HOLD THE LINE on a blow (js/helpers.js applyDamage): a hit on one of yours that holds its shield, from anything not of your side, does nothing, and the shield is gone. True when it was stopped
 function cardBattleTeamShield(target, source, amount) {
@@ -3591,7 +3598,7 @@ function cardBattleEndTurn() {   // END TURN: the orders play out, in the order 
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled && !_cbSquad().some(cardBattleBlockTired) && _cbSquad().some(f => cardBattleCards(f).some(c => c.ready && !c.hand)))) return false;   /* (nothing left that any of yours could do, all held inside a FROST MAW, or one that cannot block again: the turn can end all the same, 2026-12-25) */   // (nothing ordered: nothing to play out; a turn is not skipped)
     { const g = typeof circuitTutorialLessonEndGate === "function" ? circuitTutorialLessonEndGate() : null; if (g) { _cb.say = { text: g, until: _cbF() + 150 }; _cbRefresh(); return false; } }   // (THE CIRCUIT'S TUTORIAL: battle 1's lesson of UNDO asks for the MOVE back first)
     if (_cbSpeedOn()) return _cbSpeedStart();   // (BOTH SIDES PLAN: cards first, then both sides by speed)
-    _cbBankEnd(); _cbTcPlacedClear();   // (ENERGY FROM INSTINCT: your level's energy into the bank, the link shown; without THE DECK, ENERGY IN THE HAND's card to the one with the least, §2.9; a placed tactic card can no longer be taken back)
+    _cbBankEnd(); _cbEndStore(); _cbTcPlacedClear();   // (ENERGY FROM INSTINCT: your level's energy into the bank, the link shown; without THE DECK, ENERGY IN THE HAND's card to the one with the least, §2.9; a placed tactic card can no longer be taken back)
     _cb.playing = true; for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cbNextOrder(); return true;
 }
 function _cbNextOrder() {
@@ -3807,7 +3814,7 @@ function _cbMissSay() {
 function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you") return false;
     _cbReadReset(); _cbRead.recap = null; _cbReadFaceCollect();   // face-down tokens emerge from each icon as combat initiates
-    _cbBankEnd(); _cbTcPlacedClear(); cardSave(_cb); if (_cb.rob) cardSave(_cb.rob);   // (SAVE: js/cardburn.js)   // (as END TURN before: ENERGY FROM INSTINCT into the bank, the link shown; a placed tactic card can no longer be taken back)
+    _cbBankEnd(); _cbEndStore(); _cbTcPlacedClear(); cardSave(_cb); if (_cb.rob) cardSave(_cb.rob);   // (SAVE: js/cardburn.js; A FRESH HAND EVERY ROUND: your hand's energy to your bank)   // (as END TURN before: ENERGY FROM INSTINCT into the bank, the link shown; a placed tactic card can no longer be taken back)
     if (typeof diceKitPlan === "function") diceKitPlan();   // (each one's kind of order this round: STANDING ORDER, SHUT LID, CALM FIRST)
     _cb.moveWait = []; _cb.playing = true; _cbReadPhase("CARDS"); _cbReadFacePlanning(); for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.playLoop = true;
     for (const o of _cb.orders.slice()) {   // CARDS FIRST: every BLOCK ordered (a guard card of the old deal too) is up now
@@ -4315,7 +4322,7 @@ function _cbTcDraw(n) { return _cbPileDraw(_cb, n, "tactic", true); }   // (ONE 
 //                Instinct draw, within the hand's cap (_cbDullFlush).
 // THE DECK HELPER (the drone, SEARCH ENERGY, REFRESH HAND; 2026-12-20, §9.43) is REMOVED (the owner, 2026-12-20: "I'm sorry I had you make this whole little deck bot thing, but I think the real
 // solution here is [...]"; "Remove it"): with energy never drawn, no draw can miss it.
-const DECK_RULE = { max: 6, open: 5, openEnergy: 2, openOther: 2, oneMax: 7 };   // (ONE HAND, the owner, 2026-12-25: "you draw five at first, and then you draw equal to your instinct level and also you have an energy max hand size is 7"; the first five holding 2 energy and 2 others at least, as the opening hand of 2026-12-19 did: THE AGENT'S, PROVISIONAL)
+const DECK_RULE = { max: 6, open: 5, openEnergy: 2, openOther: 2, oneMax: 7, refresh: true };   /* (refresh: A FRESH HAND EVERY ROUND, the owner, 2026-12-27, below; false: the hand kept from round to round, the opening five, as it was) */   // (ONE HAND, the owner, 2026-12-25: "you draw five at first, and then you draw equal to your instinct level and also you have an energy max hand size is 7"; the first five holding 2 energy and 2 others at least, as the opening hand of 2026-12-19 did: THE AGENT'S, PROVISIONAL)
 //   // (the hand's most at the top of Instinct, its cap your level below it since 2026-12-20, _cbHandMax; `open`, `openEnergy` and `openOther`, the opening hand of six, REMOVED 2026-12-20)
 function _cbPileSync(H) {   // the marks agree with the two lists (a list set from outside: marks remade, shuffled)
     const E = H.en, T = H.tc; let P = H.pile; if (!Array.isArray(P)) P = H.pile = []; let e = 0; for (let i = 0; i < P.length; i++) if (P[i] === "e") e++;
@@ -4388,7 +4395,28 @@ function _cbRoundDraw() {
 function cardBattleOneHand() { return CARD_BATTLE.oneHand === true && CARD_BATTLE.deck === true && CARD_BATTLE.energy === true; }
 function _cbEnWhere() { return cardBattleOneHand() ? "HAND" : "BANK"; }   // (where the energy not on a follower is, in the words)
 function _cbHandRoom(H) { return Math.max(0, _cbHandMax(H) - _cbPileHandN(H)); }
+// A FRESH HAND EVERY ROUND (the owner, 2026-12-27: "go to where the hand is refreshed every single round. You start off with 1 matching your instinct, and it gets refreshed every single turn round.
+// This makes it to where [...] the ice cards have more playability with their freeze effect"; by question box: how many, "Exactly your Instinct level"; the cards not played, "Back into the deck";
+// the energy, "Whenever you end your turn with energy in your hand, make a little animation where the energy is sent up to your bank"; docs/DECK-ECONOMY.md 1b). Each round a holder's hand is its
+// Instinct level in cards, the first round too (no opening five). What it did not play goes back into its deck, which is shuffled; what it played is in its discard pile, as before. Its energy left
+// in the hand goes to its bank while the bank has room (yours as you END TURN, _cbEndStore; a robot's as its round begins), the rest back into the deck. A card ON ICE is out of the hand, so it stays.
+// Not the Circuit tutorial's battles (`gives`: their lessons deal their own hands). THE AGENT'S, PROVISIONAL: energy the bank has no room for goes back into the deck; a card thrown away with DISCARD
+// is in the discard pile and no card comes in its place (the hand is the level's, exactly).
+function cardBattleRefresh(H) { return cardBattleOneHand() && DECK_RULE.refresh === true && !!H && !!H.en && !H.en.gives && !(typeof circuitTutorialLesson === "function" && circuitTutorialLesson()); }   // (not the Circuit tutorial's two battles, either side: their lessons ask for cards the hand must hold; THE AGENT'S, PROVISIONAL, till the tutorial is taught the new hand)
+function _cbHandStore(H) {   // its hand's energy into its bank while the bank has room: the elements stored
+    const out = []; if (!cardBattleRefresh(H) || !cardBattleStoreOn()) return out; const B = _cbStoreOf(H), cap = _cbStoreCap(H);
+    while (H.en.hand.length && B.length < cap) { const el = H.en.hand.shift(); B.push(el); out.push(el); } return out;
+}
+function _cbHandBack(H) {   // last round's hand back into the deck, shuffled: how many cards went back
+    const E = H.en, T = H.tc; if (typeof cardHereBack === "function") cardHereBack(H); E.storedNow = _cbHandStore(H).length; let n = 0;   /* (storedNow: how many it stored, for its log) */
+    for (const el of E.hand.splice(0)) { E.pool.push(el); n++; } for (const id of T.hand.splice(0)) { if (id === "shuffle") continue; T.pool.push(id); n++; }
+    if (typeof cardThawTrim === "function") cardThawTrim(H);   // (a card back from the ice that was not played: its 1 less goes with it)
+    if (n) { H.pile = null; _cbPileSync(H); } return n;   // (the pile made again: shuffled)
+}
+// YOURS AS YOU END TURN: the energy left in your hand flies up to your bank (the animation: js/battleui.js, read from `_cb.bankFly`)
+function _cbEndStore() { if (!cardBattleRefresh(_cb) || !_cb.en.hand.length) return; if (typeof uniBankFlyNote === "function") uniBankFlyNote();   /* (where the energy cards stand, before they go) */ const L = _cbHandStore(_cb); if (!L.length) return; _cb.bankFly = { id: ((_cb.bankFly && _cb.bankFly.id) | 0) + 1, els: L, at: _cbF() }; const B = _cbStoreOf(_cb); _cbLogAdd("YOUR HAND'S ENERGY TO YOUR BANK \u00b7 +" + L.length + " \u00b7 BANK " + B.length + "/" + _cbStoreCap(_cb), "you"); }
 function _cbOneDraw(H, T, level, less) {   // a turn's draw; T holds `opened` and `first` (yours: _cb.tc; a robot's: itself)
+    if (cardBattleRefresh(H)) { const key = (_cb.fights || 0) * 1e4 + (_cb.round | 0) + 1; if (T.freshAt === key) return 0; T.freshAt = key;   /* (once a round: a plan made again in the same round keeps the hand it has) */ const first = !T.opened; if (!first) _cbDullFlush(H, true); T.first = first; T.opened = true; _cbHandBack(H); return _cbPileDraw(H, Math.max(0, level + _cbHandRaise(H) - (less || 0))); }   // (A FRESH HAND EVERY ROUND: its Instinct level, exactly)
     const first = !T.opened, rep = first ? 0 : _cbDullFlush(H, true); T.first = first; T.opened = true; const raise = _cbHandRaise(H);
     if (first && !H.en.gives) { const n = DECK_RULE.open + raise, e = _cbPileDraw(H, Math.min(n, DECK_RULE.openEnergy), "energy", true), t = _cbPileDraw(H, Math.min(n - e, DECK_RULE.openOther), "tactic", true); return e + t + _cbPileDraw(H, n - e - t); }
     return _cbPileDraw(H, rep + Math.max(0, level + raise - (less || 0)));

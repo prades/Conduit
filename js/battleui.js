@@ -351,6 +351,26 @@ function uniHandBrackets(el, cs, cw, top, x0, low) {   // (js/cardfan.js _cfLayo
 // js/cardbattle.js cardBattleStore): the strip along your tile's top edge is the bank: a gem for each energy stored, an empty cell for each place left, its count and its most (your Instinct
 // level) at its end. An energy card of your hand let go on it is stored; a gem of it dragged onto a follower is given, and let go over the hand it comes back (js/cardbattle.js _cbDragEnd).
 // It is lit while an energy card of the hand is held. The piles main shows in this piece (2026-11-17vc) are your tile's DECK and DISC chips here.
+// THE HAND'S ENERGY FLIES UP TO YOUR BANK (the owner, 2026-12-27: "Whenever you end your turn with energy in your hand, make a little animation where the energy is sent up to your bank";
+// js/cardbattle.js _cbEndStore, `_cb.bankFly`): as you END TURN a spark of each energy's colour leaves where its card stood in your hand and lands on the bank's strip, one after another.
+// Where the cards stood is read once, as END TURN is taken (uniBankFlyNote), before the hand is drawn without them. No motion for a player who asked for less (prefers-reduced-motion).
+// The look and the timing: THE AGENT'S, PROVISIONAL.
+let _uniFlyFrom = [], _uniFlyRec = null;
+function uniBankFlyNote() {
+    _uniFlyFrom = []; try { if (typeof uniformOn !== "function" || !uniformOn() || typeof _cf === "undefined" || !_cf || !_cf.el) return;
+        for (const e of _cf.el.querySelectorAll('[data-kind="energy"]:not([data-from="bank"])')) { const r = e.getBoundingClientRect(); if (r.width > 0) _uniFlyFrom.push([r.left + r.width / 2, r.top + r.height / 2]); } } catch (e) { _uniFlyFrom = []; }
+}
+function _uniBankFly() {
+    const F = typeof _cb !== "undefined" && _cb ? _cb.bankFly : null; if (!F || F === _uniFlyRec) return; _uniFlyRec = F;
+    const B = typeof cardFanBank === "function" ? cardFanBank() : null; if (!B || typeof B.getBoundingClientRect !== "function" || typeof document === "undefined" || !document.body) return;
+    if (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = B.getBoundingClientRect(), W = (typeof window !== "undefined" && window.innerWidth) || 1024, H = (typeof window !== "undefined" && window.innerHeight) || 768;
+    F.els.forEach((el, i) => { const from = _uniFlyFrom[i] || [W / 2, H - 70], g = document.createElement("i"); g.className = "un-fly"; g.style.setProperty("--k", _cfBankCol(el)); g.style.left = from[0] + "px"; g.style.top = from[1] + "px"; document.body.appendChild(g);
+        const dx = to.left + 18 + i * 26 - from[0], dy = to.top + to.height / 2 - from[1], gone = () => { if (g.parentNode) g.parentNode.removeChild(g); };
+        if (typeof g.animate !== "function") { setTimeout(gone, 60); return; }
+        const a = g.animate([{ transform: "translate(-50%,-50%) scale(1.3)", opacity: 1 }, { transform: "translate(calc(-50% + " + dx * 0.45 + "px), calc(-50% + " + (dy * 0.6 - 30) + "px)) scale(1.1)", opacity: 1, offset: 0.55 }, { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(0.65)", opacity: 0.25 }], { duration: 540, delay: i * 90, easing: "cubic-bezier(.3,.7,.3,1)", fill: "both" });
+        a.onfinish = gone; setTimeout(gone, 1400 + i * 90); });
+}
 function _uniStore() {
     const B = typeof cardFanBank === "function" ? cardFanBank() : null; if (!B || !B.classList) return; const S = typeof cardBattleStore === "function" ? cardBattleStore() : null, on = !!S && S.on; B.classList.toggle("un-st", on);
     let box = B.querySelector(":scope > .un-store"); if (!on) { if (box) box.remove(); return; } if (B.hidden) B.hidden = false;
@@ -631,6 +651,7 @@ function uniSync() {
     const you = _cf.el.querySelector(".cf-chip.un-you"); if (!you) return;
     const D = typeof cardBattleDeckState === "function" ? cardBattleDeckState() : null, I = typeof _cb !== "undefined" && _cb.inst && typeof instinctOn === "function" && instinctOn() ? _cb.inst : null, S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
     try { _uniStore(); } catch (e) { /* the bank as storage */ }
+    try { _uniBankFly(); } catch (e) { /* the hand's energy flying to the bank */ }
     try { _uniIce(you); } catch (e) { /* the card on ice */ }
     const PL = typeof cardBattlePiles === "function" ? cardBattlePiles() : null;   // (ONE HAND, main's 2026-11-17vc: your deck and discard pile; their counts on your tile's chips, the discard's chip tapped to look through it)
     { const dc = you.querySelector('.un-chipx[data-u="disc"]'); if (dc && !dc._unBound) { dc._unBound = true; dc.addEventListener("pointerdown", ev => ev.stopPropagation()); dc.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (typeof cardFanPileOpen === "function" && cardFanPileOpen()) _cfPileClose(); else if (typeof _cfPileOpen === "function") _cfPileOpen(); }); } }

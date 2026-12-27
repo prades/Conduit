@@ -127,6 +127,7 @@ const CARD_INFO_TACTIC = {
     pierce:        ["A blocked attack loses every card on it. With PIERCE they all still work.", "The enemy is BLOCKING", "It resists the attack anyway"],
     stalk:         ["The bonus waits for its next basic hit on that enemy, this round or the next.", "It is 2 hexes short of its target", "It can hit something now: this is its turn"],
     cold_case:     ["Taking COLD CASE back brings that card back too. Only one card can be on ice.", "A card you cannot use yet fills your hand", "A card is on ice already"],
+    cold_storage:  ["You play it yourself: no follower loses its turn. Your hand is new every round; a card on ice stays. Only one card can be on ice.", "A card you want next round is in your hand", "A card is on ice already"],   // (the agent's, PROVISIONAL)
     deep_freeze:   () => [_ciIced() + "It reads the ice as it lands: leave the card there until then.", "Your card has waited two rounds or more", "It went on ice this round: no bonus"],
     shatter_tc:    () => ["Slow it first: PIERCE does it for certain, an ice follower's hit " + _ciOdds() + " of the time.", "An ally slowed it earlier", "It is not SLOWED: nothing happens"],
     // flux
