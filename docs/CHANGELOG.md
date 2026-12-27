@@ -2,6 +2,16 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-27
+
+### Build `2026-11-17xw` · branch `claude/start-game-project-HSh7Z`, with `claude/friendly-thompson-w581x0` (builds `xr` to `xv`, the robots on DOUBLE EIGHT's deck and 4 levels lower) merged in; over main's `2026-11-17xt`; not on main · THE ROBOTS PLAY THE EIGHT BUDGET CARDS
+- **The owner:** "Yes, robots should play the eight budget cards too".
+- **Every robot's DOUBLE EIGHT deck** (until the tournament) now holds one of each of the eight beside its 3 JAB, 3 HUNKER, 3 STEADY and 4 energy (one of each: the agent's, PROVISIONAL).
+- **By your rules, and when (the agent's, PROVISIONAL):** POKE, LUCKY SWING or BULK BUY on a hit, one of them a hit; SHOVE only by a hurt creature on one of yours beside it; SNACK, SPARE CHANGE or RAIN CHECK as the turn of a creature that could only walk; HUDDLE when yours can come at its creatures. `FACILITY-CIRCUIT.md` §4 RI.
+- **Not measured:** whether the robots are stronger again with them (three of the eight add damage); no whole fights were played out with the new deck.
+- **This branch now carries the other session's robot builds** (`xr` to `xv`), which were not on main: pushing this to main pushes those too.
+- **Verified:** `deck88` (11 checks: the deck, and each of the eight played from a robot's hand in a battle).
+
 ## 2026-12-26
 
 ### Build `2026-11-17xv` · branch `claude/friendly-thompson-w581x0` (first stamped `xr`, then `xu`; over main's `2026-11-17xt`; not on main yet) · THE ROBOTS WEAKER UNTIL THE TOURNAMENT: DOUBLE EIGHT'S CARDS, FOUR LEVELS LOWER
