@@ -213,8 +213,12 @@ The look and the species are **answered** and built. **Open:**
 - **What the code does:** GRAVEL stands in the East Rubble, and the only way in is shut by `sd_rubble_east` (kind `rubble_heap`), which nothing in the game opens. No path leads to him and he never asks for a fight. The nearest floor you can walk to, the High Ledge Room, is 4.7 tiles from him over a wall; a tap on him counts from 6 tiles, so that may be the only way to fight him, by accident. ROCK is won only from him.
 - **Answered 2026-12-27:** GRAVEL stays (the owner: "Gravel is fine where he is"; passed over: moving him somewhere open). *Still open:* whether something is to clear the rubble one day, and what.
 
-## BLOSSOM's cards, a RECYCLE you pick, and REFILL (2026-12-27, a draft; `CARD-REDESIGN.md` §6.8)
-For the owner: the list; the picking on two cards only (they are BURNED); REFILL on the heals, not on RESTORE; whether BLOOM should have a robot of its own.
+## BLOSSOM's cards, a RECYCLE you pick, and REFILL (2026-12-27, build `2026-11-17ys`; `CARD-REDESIGN.md` §6.8)
+~~The list; REFILL on HONEYBANE's cards; the pick; PERENNIAL.~~ **Answered 2026-12-27: "build Blossom", approved as listed.** To see in play:
+- Does MEND coming back round after round make a fight drag? (Measured, REFILL made fights longer at stage 2.) If so, REFILL comes off MEND first.
+- Does PERENNIAL come up late enough to be worth its 2 energy, and too much at 30%?
+- Is it clear that the pile waits for your taps, and that DONE ends it?
+- A BLOOM robot: a character of its own, to be interviewed first.
 
 ## FLUX's cards, TRADE and NEVER HERE (2026-12-27, build `2026-11-17yr`; `CARD-REDESIGN.md` §6.7)
 ~~The list; TRADE's cards BURNED; one card from the discard pile a round, at its full price; NEVER HERE on ELSEWHERE's WATER cards too.~~ **Answered 2026-12-27: "Build", approved as listed.** To see in play:

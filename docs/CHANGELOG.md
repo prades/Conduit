@@ -4,6 +4,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17ys` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17yr`; not on main) · BLOSSOM'S CARDS: A RECYCLE YOU PICK
+- **The owner:** "build Blossom", of the agent's draft as listed (`CARD-REDESIGN.md` §6.8). (The game writes the element BLOOM.)
+- **A RECYCLE you pick:** your discard pile opens, you tap the cards you want, energy or tactic, and DONE puts them back into your deck. Only cards that were there before this round. UNDO brings them back; END TURN takes what is marked.
+- **New:** SECOND SPRING (1: RECYCLE 3 cards you pick, BURNED), PERENNIAL (2: your squad heals 3% for each card that went back into your deck this battle, up to 30%).
+- **Changed:** EARLY BLOOM also puts back 2 cards you pick, and is BURNED; HANDOFF also burns the top card of their deck when an ally joins.
+- **REFILL** (1 energy more, back into your deck) on MEND, CLEANSE, BLOOM BURST, LATE BLOOM, HANDOFF, PERENNIAL and RALLY.
+- **The robots:** none plays BLOSSOM, so nothing changes on their side; the gap is written in `FACILITY-CIRCUIT.md` §4.
+- Every number is provisional.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/cardfan.js`, `js/battleui.js`, `js/cardinfo.js`, `js/decks.js`, `js/effectmarks.js`, `js/cardmakers.js`, `js/cardicons.js`, `game.html`; `tests/blossom.js` (new).
+- **Verified:** @@V@@
+
 ### Build `2026-11-17yr` · branch `claude/zen-cerf-3m8mq5` (first stamped `yp`; over main's `2026-11-17yq`; on main on the owner's "Push it once the tests pass", 2026-12-27) · FLUX'S CARDS: TRADE AND NEVER HERE
 - **The owner:** "Build", of the agent's draft as listed (`CARD-REDESIGN.md` §6.7).
 - **TRADE:** give up a card of your hand for any card, energy or tactic, that was in your discard pile before this round. A card that trades is BURNED once used.

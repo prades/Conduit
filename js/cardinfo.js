@@ -24,7 +24,7 @@ const CARD_WORDS = {
     DUMP: "moves the top card of the enemy's deck to their discard pile. They lose it unplayed.",
     "ON ICE": "one card out of your hand, taken back from the next round on. A tactic card then costs 1 less, once.",
     SAVED: "each round, the first CORE card you pay for puts 1 of that energy back into your deck.",
-    RECYCLE: "puts random cards from your discard pile back into your deck. BURNED cards never come back.",
+    RECYCLE: "puts cards from your discard pile back into your deck. BURNED cards never come back.",
     TRADE: "swaps a card of your hand for any card in your discard pile that was there before this round.",
     BURN: "takes the card out of the battle. It is not in the discard pile, and nothing brings it back.",
     BURNED: "out of this battle once used. The next battle's deck has it again.",
@@ -168,8 +168,10 @@ const CARD_INFO_TACTIC = {
     restore:       ["The energy is each one's own element, so each one's Secondary and Ultimate hit harder.", "All three still stand", "Only one is left"],
     stand_firm:    ["It protects the most hurt one, not always the follower that plays it.", "One of yours would fall this round", "Nobody is in danger"],
     bloom_burst:   ["Allies beside the enemy are healed, not allies beside this follower.", "Your squad crowds round one enemy", "It attacks from afar, alone"],
-    handoff:       ["The ally keeps its own turn, and it pays nothing for the extra hit.", "A Brawler stands beside the enemy", "No ally is beside it: no extra hit"],
-    early_bloom:   ["An Ultimate never costs less than 3 energy, whatever makes it cheaper.", "You are 1 or 2 energy short", "You have enough already"],
+    handoff:       ["The ally keeps its own turn, and pays nothing. No ally there: no extra hit, no BURN.", "A Brawler stands beside the enemy", "None of yours is beside it"],
+    early_bloom:   ["An Ultimate never costs less than 3 energy. You pick from the cards used before this round.", "You are 1 or 2 energy short", "Your discard pile is empty"],
+    second_spring: ["Energy or tactic, none used this round. Each one makes PERENNIAL heal more.", "The card you need is used up", "Your deck is still full"],
+    perennial:     ["RECYCLE and REFILL count, and energy that comes back. It heals before the enemies act.", "Five or more have gone back", "Early in the battle"],
     late_bloom:    ["With BACKLASH on the same attack the two make triple damage.", "Everyone else will have set the enemy up", "It could fall before its turn"],
     // no element
     raw_power:     ["It also switches off other cards' statuses on this attack, like SEEP's.", "You only want damage", "Its status is what you need"],
@@ -371,12 +373,12 @@ function cardInfo(c) {
 // tacticStack, the card's own numbers); in a battle the steps it has reached by now are lit
 function _ciStackNow(id) {   // how many it would count now, in your battle; -1: not known
     if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || !cardBattleDeckOn()) return -1;
-    return id === "chain_reaction" ? cardRound(_cb).length : id === "nothing_left_to_lose" ? cardBurned(_cb) : id === "deep_freeze" ? cardIceWaited(_cb) : id === "high_water" ? cardFullN(_cb) : id === "expiration_date" ? (_cb.rob ? cardDiscardN(_cb.rob) : -1) : id === "nest_egg" ? cardSavedN(_cb) : id === "bulk_buy" ? cardD8N(_cb) + 1 : id === "for_the_fallen" ? _cbFallenN() : -1;
+    return id === "chain_reaction" ? cardRound(_cb).length : id === "nothing_left_to_lose" ? cardBurned(_cb) : id === "deep_freeze" ? cardIceWaited(_cb) : id === "high_water" ? cardFullN(_cb) : id === "expiration_date" ? (_cb.rob ? cardDiscardN(_cb.rob) : -1) : id === "nest_egg" ? cardSavedN(_cb) : id === "perennial" ? cardHomeN(_cb) : id === "bulk_buy" ? cardD8N(_cb) + 1 : id === "for_the_fallen" ? _cbFallenN() : -1;
 }
 function cardStackHTML(id, way) {
-    const S = typeof tacticStack === "function" ? tacticStack(id, way) : null; if (!S) return ""; const now = _ciStackNow(id), top = S.steps.length, pc = now * S.add;
-    return '<div class="ci-stack"><i>WHY IT IS A STACKER</i><p>Each ' + _ciEsc(S.each) + " adds <b>+" + S.add + "%</b> damage." + (S.most ? " The most is <b>+" + S.most + "%</b>." : id === "on_a_roll" ? " There is no limit." : "") + "</p>"
-        + '<div class="ci-steps" role="img" aria-label="' + S.steps.map(s => s[0] + " " + S.unit + ": +" + s[1] + "%").join(", ") + '">' + S.steps.map((s, i) => '<span class="' + (now >= s[0] ? "on" : "") + '"><b>+' + s[1] + '%</b><em style="height:' + Math.round(7 + 17 * (i + 1) / top) + 'px"></em><u>' + s[0] + (!S.most && id === "on_a_roll" && i === top - 1 ? "\u2026" : "") + "</u></span>").join("") + "</div><small>" + (now >= 0 ? "Now " + now + " " + _ciEsc(now === 1 ? S.unit.replace(/s$/, "") : S.unit) + ": +" + (S.most ? Math.min(S.most, pc) : pc) + "%" : _ciEsc(S.unit)) + "</small></div>";
+    const S = typeof tacticStack === "function" ? tacticStack(id, way) : null; if (!S) return ""; const now = _ciStackNow(id), top = S.steps.length, pc = now * S.add, pl = S.heal ? "" : "+";
+    return '<div class="ci-stack"><i>WHY IT IS A STACKER</i><p>Each ' + _ciEsc(S.each) + " " + (S.heal ? "heals <b>" + S.add + "%</b> more." : "adds <b>+" + S.add + "%</b> damage.") + (S.most ? " The most is <b>" + (S.heal ? "" : "+") + S.most + "%</b>." : id === "on_a_roll" ? " There is no limit." : "") + "</p>"
+        + '<div class="ci-steps" role="img" aria-label="' + S.steps.map(s => s[0] + " " + S.unit + ": " + pl + s[1] + "%").join(", ") + '">' + S.steps.map((s, i) => '<span class="' + (now >= s[0] ? "on" : "") + '"><b>' + pl + s[1] + '%</b><em style="height:' + Math.round(7 + 17 * (i + 1) / top) + 'px"></em><u>' + s[0] + (!S.most && id === "on_a_roll" && i === top - 1 ? "\u2026" : "") + "</u></span>").join("") + "</div><small>" + (now >= 0 ? "Now " + now + " " + _ciEsc(now === 1 ? S.unit.replace(/s$/, "") : S.unit) + ": " + pl + (S.most ? Math.min(S.most, pc) : pc) + "%" : _ciEsc(S.unit)) + "</small></div>";
 }
 // the pane's insides. `pairs`: the battle's own line
 function _ciEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
