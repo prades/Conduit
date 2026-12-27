@@ -26,7 +26,8 @@ This is the index for significant approved design and technical decisions. Detai
 - **The agent's reading, to confirm:** every robot, the Circuit's and the arena's, plays 88 until the arena's four robots have each been beaten three times, which is as the arena reaches its stage 4; then the decks they have now.
 - **Decision** (the owner, 2026-12-27): "Make all the robots weaker Suds and Gravel and brak are a lil harder": every robot's creatures lower in level until then too, those three staying a little above the rest.
 - **The agent's, provisional:** the deck (3 JAB, 3 HUNKER, 3 STEADY, 4 energy), the 4 levels, and when a robot plays each card. Only 4 energy, since with the usual ten the free cards left all of it for second attacks and Ultimates and the robots hit harder than before.
-- **Status:** Implemented (build `2026-11-17xv`); verified by `tests/deck88.js`. **Canonical:** `FACILITY-CIRCUIT.md` §2.13, The robots play DOUBLE EIGHT.
+- **Decision** (the owner, 2026-12-27, of DOUBLE EIGHT's eight budget cards): "Yes, they should play the new cards that we've been working on": one of each in every robot's deck until then (build `2026-11-17yc`); the tutorial's two battles keep the first three (the agent's).
+- **Status:** Implemented (builds `2026-11-17xv` and `yc`); verified by `tests/deck88.js`. **Canonical:** `FACILITY-CIRCUIT.md` §2.13, The robots play DOUBLE EIGHT.
 
 ### 2026-12-26 — A dragged card is a spark ball, and a MOVE picks up the creature itself
 - **Decision** (the owner): a dragged card "should not be a card because it ends up being two big and covers up a lot [...] a kind of translucent digital ball"; of four drafts of its words, D, wrapped round its side. Passed over: curved over the top, a ring round the middle, a tag beside it.

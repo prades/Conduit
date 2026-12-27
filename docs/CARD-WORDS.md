@@ -47,7 +47,7 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 
 ## 4b. The same out of a battle, and STACKER (2026-12-27)
 
-**Status: Implemented** in build `2026-11-17ya`. The owner: "whenever I go look at my collection, I could tap a card and it pulls up the information like it would in a battle, about, like how you can upgrade the card and stuff. And I think it'd be cool to have a name for the cards that have the multiplicative effects."
+**Status: Implemented** in build `2026-11-17ye`. The owner: "whenever I go look at my collection, I could tap a card and it pulls up the information like it would in a battle, about, like how you can upgrade the card and stuff. And I think it'd be cool to have a name for the cards that have the multiplicative effects."
 
 - **What was wrong:** the collection held only the EQUIP cards. The cards of your decks were on the DECKS page alone, where a tap only said to drag.
 - **The collection** (CARDS, in glass) has two buttons in the shop's words: **CARDS**, your decks' cards, first, and **EQUIP**, as it was, with its panel at the side. SHOW, SORT BY and the search work on both. The Underground's banned cards are not in it.

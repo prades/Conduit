@@ -19,7 +19,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; CARD_BATTLE.force3d = true; CARD_BATTLE.dice = false; CARD_BATTLE.diceShow = false;
+    run(`CIRCUIT_DECK88.tactics = CIRCUIT_DECK88.tut;   /* (the robot fought here without its HUDDLE: your blows on its form are measured) */ gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; CARD_BATTLE.force3d = true; CARD_BATTLE.dice = false; CARD_BATTLE.diceShow = false;
         globalThis.__steps = (n, till) => { for (let i = 0; i < n; i++) { if (till()) return true; _simStep(false); } return till(); };
         globalThis.__mine = () => cardBattleActive() && !!_cb.turn && _cb.turn.who === 'you' && !_cb.playing;
         /* a battle of cards with the FIRE CARRIER, yours a Brawler, a Mage and a Technician, everyone hard to fell; on your first round */
@@ -84,6 +84,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('SNACK heals its follower a tenth and is its turn; SPARE CHANGE puts 1 NEUTRAL energy on its follower; RAIN CHECK draws the next card; HUDDLE (yours to play, no follower\'s turn): each follower\'s next enemy hit a quarter less, once, and not one of your own blows', () => {
         same(JSON.stringify([D.snack, D.healed, D.spent]), '[true,10,true]', 'SNACK'); same(JSON.stringify([D.spare, D.en]), '[true,"none"]', 'SPARE CHANGE'); same(JSON.stringify([D.rain, D.drew]), '[true,[1,0,true]]', 'RAIN CHECK');
         same(JSON.stringify([D.huddle, D.soft, D.hit, D.again]), '[true,"0.75,0.75,0.75",[0.75,1,1,0.75],false]', 'HUDDLE');
+    });
+
+    const Y = J(`(function(){ const o = {}; const { f } = __one(['spare_change'], []), en = () => cardBattleEnergyOf(f).filter(e => e === 'none').length, turn = () => { _cbEnLapse(); const n = en(); _cb.round++; return n; }, r0 = _cb.round; o.el = f.element; o.play = cardBattlePlay(f, 'chance', 'spare_change', true); o.on = en(); cardBattleAttach && _cbEnMake(f, 'none');   /* (and one more NEUTRAL, not the card's: that lapses as ever) */
+        o.two = en(); o.kept = turn(); o.next = turn(); _cb.round = r0; f._cbSpare = null; return o; })()`);
+    check('SPARE CHANGE\'s energy stays on its follower through the end of the next round, then lapses (the card is its whole turn: it lapsed the round it was played in, before it could pay for anything, till 2026-12-27); any other NEUTRAL energy on it lapses as ever', () => {
+        ok(Y.el !== 'none', 'a follower with an element: ' + Y.el); same(JSON.stringify([Y.play, Y.on, Y.two, Y.kept, Y.next]), '[true,1,2,1,0]', 'played, with another, its round over, the next over');
     });
 
     group('IN A REAL BLOW (js/helpers.js applyDamage): the cards whose effect is on damage taken or dealt, struck for real');

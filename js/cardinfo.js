@@ -143,7 +143,7 @@ const CARD_INFO_TACTIC = {
     bulk_buy:      ["It counts every DOUBLE EIGHT card you played this battle, itself too. Late in a battle it is +25%.", "You have played four or more of them", "It is the first one you play: only +5%"],
     snack:         ["It is its follower's whole turn, for a tenth of its health.", "It is safe this round and a little hurt", "It could attack or block"],
     huddle:        ["You play it yourself: no follower loses its turn. Each follower's next hit only.", "Hits are coming at several of yours", "One big hit is coming at one of yours: a block does more"],
-    spare_change:  ["NEUTRAL energy pays any cost but an element's own. It is its follower's whole turn.", "It is one energy short for next round", "It could attack now"],
+    spare_change:  ["NEUTRAL energy pays any cost but an element's own. It stays through your next round.", "It is one energy short for next round", "It could attack now"],
     rain_check:    ["It trades its follower's turn for one card. Nothing comes if the hand is full or the deck is empty.", "Your hand is thin", "Your hand is full"],
     bastion:       ["SHREDDED attackers take +25% from your whole squad. Hit them next.", "Several enemies will attack it", "They hit with Elemental attacks"],
     open_stance:   ["The energy is its own element, so its Secondary and Ultimate hit harder.", "Many weak hits are coming", "One big hit is coming"],
