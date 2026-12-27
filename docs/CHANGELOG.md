@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17zf` · branch `claude/zen-cerf-3m8mq5` (first stamped `2026-11-17za` over main's `yy`, then `2026-11-17zf` over main's `ze`; not on main) · GROUND'S CARDS: DIG
+### Build `2026-11-17zf` · branch `claude/zen-cerf-3m8mq5` (first stamped `2026-11-17za` over main's `yy`, then `2026-11-17zf` over main's `ze`; on main on the owner's "Push", 2026-12-27) · GROUND'S CARDS: DIG
 - **The owner:** "build Ground", of the agent's draft as listed, Brak's deck included (`CARD-REDESIGN.md` §6.9).
 - **DIG**, a new word: the last energy cards you spent before this round come back from your discard pile to your hand. Nothing to pick. A card that digs is BURNED once used.
 - **New:** PAY DIRT (1: DIG 3, BURNED), DIRTY WORK (1: on a SLOWED enemy, DIG 2, in your next hand, BURNED), GOLD RUSH (2, a STACKER: +15% damage for each energy DUG this battle, up to +90%), CAVE-IN (3: every SLOWED enemy within 3 hexes takes its basic hit as Earthquake damage, and a card of their deck is BURNED for each), LOOSE EARTH (2, RESONANCE: every MOVE 1 hex less, both sides, but a GROUND follower's), UPHEAVAL (2: all ground damage, POISONED 2 turns), TREMOR STEP (1: an enemy within 2 hexes SLOWED 2 turns, its own next MOVE 1 hex farther).
@@ -12,7 +12,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Brak** digs too: TREMOR STEP and PAY DIRT in his deck from his second stage, CAVE-IN at his last two.
 - **Mended:** INFERNO LASH on a follower that is not fire did that follower's own element's damage, not fire.
 - `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/damage.js`, `js/cardinfo.js`, `js/cardmakers.js`, `js/decks.js`, `js/effectmarks.js`; seven pictures in `img/goods/`; `tests/dig.js` (new).
-- **Verified:** the full run at commit `f6511d48`: 163 of 164 suites passing; the one failing, `tests/dig.js`, was the new test's own mistake (it read two log lines as one), mended, then passing eight runs of eight. No game code changed after the full run. The cards and PAY DIRT looked at in a real browser at iPad size. Not verified: a real iPad, a person's play.
+- **Verified:** the full run on this build as merged (commit `323523fe`): 165 suites, all passing. The cards and PAY DIRT looked at in a real browser at iPad size. Not verified: a real iPad, a person's play.
 
 ### Build `2026-11-17ze` · branch `claude/element-chart` (over main's `zd`) · METAL'S THREE ATTACK CARD PICTURES
 - **The owner:** "Yes" to drawing them; of the first drafts, "the mage, his knives aren't facing the camera. They should. And the accelerator bug has icicles around him, and that's not metal. It doesn't need to have any rings around it, and he doesn't need to be bouncing."; of the second, "Sure".
