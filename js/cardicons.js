@@ -160,7 +160,7 @@ const CARD_ICON_BORROW = { current_rider: "quick_step", crashing_wave: "repulsor
     splash: "dewburst", undertow: "vortex_core", wash_away: "second_wind", spring_tide: "encore", high_water: "dewburst", riptide: "repulsor_pulse", elem_block: "perfect_block", tidal_surge: "siphon_field", double_time: "encore",
     // THE NEXT SET (docs/TACTIC-SET-2-DRAFT.md, built 2026-12-06): the nearest in meaning, borrowed as the step 5 cards' are (CONDUIT's and CAPACITOR's from equip cards listed to be cut: they stay while those are in the game)
     charge: "quick_step", breakthrough: "repulsor_pulse", inferno_lash: "cinderbrand", flashpoint: "furnace_heart", feed_the_fire: "cinderbrand", nothing_left_to_lose: "seared_charge", kindle: "power_surge", conduit_tc: "charged_wiring", attune: "attuned_core", static_field: "voltage_field",
-    capacitor: "capacitor_bank", discharge: "storm_heart", mark: "hunter_optics", finish: "finisher", pierce: "pressure_spur", stalk: "flanker", shatter_tc: "shatter", swap: "tag_team", smoke_step: "hit_and_run",
+    capacitor: "capacitor_bank", live_feed: "arc_capacitor", chain_reaction: "elem_surge", discharge: "storm_heart", mark: "hunter_optics", finish: "finisher", pierce: "pressure_spur", stalk: "flanker", shatter_tc: "shatter", cold_case: "permafrost_shell", deep_freeze: "rime_snare", swap: "tag_team", smoke_step: "hit_and_run",
     bait: "nectar_heart", void_pull: "vortex_core", phase_swap_tc: "flux_cell", shield_wall: "bulwark", intercept: "frontliner", quake: "type:earthquake", brace: "bedrock_matrix", bastion: "core_reinforcement",
     mend: "sap_vein", cleanse: "gel_membrane", restore: "second_wind", stand_firm: "last_stand", bloom_burst: "regrowth_sac",
     // THE TEAM CARDS (docs/TEAM-CARDS.md, built 2026-12-07): borrowed as the others are; the agent's picks
@@ -170,7 +170,7 @@ const CARD_ICON_BORROW = { current_rider: "quick_step", crashing_wave: "repulsor
     // THE DEC 9-10 SET (docs/CARD-SET-3-VETTING.md): BACKLASH borrows COUNTER's (a shield sending the blow back; the agent's pick)
     backlash: "counter",
     // the rest of its first part (built 2026-12-11): the nearest in meaning, the agent's picks
-    raw_power: "impact_studs", temper: "furnace_heart", honed_edge: "type:slashing", affinity: "attuned_core", amped: "overclock_chip", handoff: "tag_team", on_a_roll: "berserk", dead_mans_switch: "seared_charge", refresh: "capacitor_bank",
+    raw_power: "impact_studs", temper: "furnace_heart", honed_edge: "type:slashing", amped: "overclock_chip", handoff: "tag_team", on_a_roll: "berserk", dead_mans_switch: "seared_charge", refresh: "capacitor_bank",
     overclock: "speed_trial", blast_shield: "bulwark", for_the_fallen: "last_stand", spiked_plating: "thorn_band",
     // THE WARDS (docs/WARD-CARDS.md, build 2026-11-17ju): COVER's ringed shield, one symbol for all eight, coloured by the element each resists (the agent's pick)
     ward_fire: "cover", ward_electric: "cover", ward_ice: "cover", ward_flux: "cover", ward_core: "cover", ward_toxic: "cover", ward_blossom: "cover", ward_water: "cover", ward_ground: "cover", ward_rock: "cover",
@@ -179,6 +179,9 @@ const CARD_ICON_BORROW = { current_rider: "quick_step", crashing_wave: "repulsor
     overdraft: "double_cell", pace_trade: "swap", shoulder_to_shoulder: "tag_team", dead_reckoning: "hunter_optics", short_fuse: "overclock_chip",
     open_stance: "cover", planted_feet: "bedrock_matrix", early_bloom: "regrowth_sac", miswire: "charged_wiring", reap_the_rot: "mireblight",
     ash_ledger: "stacked_deck", field_rig: "field_multitool", sightline: "hunter_optics", catchwire: "flux_cell", late_bloom: "sap_vein", hair_trigger: "quick_step",
+    // THE STARTER PACK (2026-12-26): borrowed as the others are; the agent's picks
+    jab: "quick_step", hunker: "perfect_block", steady: "focus",
+    poke: "heavy_blow", shove: "swap", lucky_swing: "stacked_deck", bulk_buy: "double_cell", snack: "regrowth_sac", huddle: "cover", spare_change: "charged_wiring", rain_check: "stacked_deck",
     res_crosscurrent: "voltaic_sigil", res_thin_air: "warp_sigil", res_open_circuit: "keystone_sigil",
     res_ember_forge: "hearth_sigil", res_static_field: "voltaic_sigil", res_frosted_ground: "glacial_sigil", res_warp_field: "warp_sigil", res_miasma: "miasma_sigil", res_greenhouse: "petal_sigil", res_riptide_current: "keystone_sigil" };
 for (const id in CARD_ICON_BORROW) { const from = CARD_ICON_BORROW[id]; if (CARD_ICONS[from]) { CARD_ICONS[id] = CARD_ICONS[from]; CARD_ICON_SOURCE[id] = CARD_ICON_SOURCE[from]; } }

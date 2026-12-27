@@ -192,7 +192,7 @@ async function boot(search, store) {
             o.others = Object.values(equipCards()).filter(c => !c.test && !equipIsBloom(c) && c.match !== 'water' && c.match !== 'ground' && c.match !== 'rock').every(c => equipBloomReady(c));   /* (WATER's ward waits for water, and GROUND's for GROUND since its stage 4, ROCK's for ROCK: tests/wards.js) */
             Q.installedAt = keep[0]; Q.purifiedAt = keep[1]; return o; })()`);
         same(r.bloom.join(), 'dewburst,everbloom_crown,grove_engineer,herbalist,nectar_heart,petal_sigil,sap_vein,seed_gunner,thorn_band,ward_blossom', 'the BLOOM cards (and BLOOM\'s ward, WEED BARRIER, since build 2026-11-17ju)');
-        same(JSON.stringify(r.before), JSON.stringify([['', ''], 0]), 'before the module'); same(JSON.stringify(r.running), JSON.stringify([['', ''], 0]), 'installed, still running');
+        same(JSON.stringify(r.before), JSON.stringify([['', '', ''], 0]), 'before the module'); same(JSON.stringify(r.running), JSON.stringify([['', '', ''], 0]), 'installed, still running');
         same(r.after[0][0], '', 'Pack 1 after: no equipment card in a pack (2026-12-23)'); same(r.after[0][1], '', 'Series 2 after: none either'); same(r.after[1], 10, 'ready after');
         same(r.others, true, 'every other card dealt as before');
     });

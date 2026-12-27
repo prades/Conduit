@@ -221,7 +221,8 @@ function circuitRivalEvolve(f, formId) {
 }
 // WHAT IT SENDS OUT THIS TIME: its own forms, or what the Circuit's tutorial asks of it (js/circuittutorial.js circuitTutorialLineup: eggs, so many, at your first follower's level, one to evolve
 // mid-fight). { forms, eggs, level, evolve } — evolve: { round, at } or null
-function circuitLineup(r) {
+function circuitLineup(r) { const U = _ciLineup(r); if (U && !U.tut && typeof circuitDeck88 === "function" && circuitDeck88()) { U.xp = U.level; U.level = Math.max(1, U.level - CIRCUIT_DECK88.lower); } return U; }   // (UNTIL THE TOURNAMENT its creatures a few levels lower, their XP as it was: js/circuitcards.js CIRCUIT_DECK88)
+function _ciLineup(r) {
     const T = r && typeof circuitTutorialLineup === "function" ? circuitTutorialLineup(r) : null;
     if (T && T.forms && T.forms.length) return { forms: T.forms.slice(), eggs: !!T.eggs, level: T.level || r.def.level, evolve: T.evolve || null, tut: true };
     if (r && r.def && !circuitArenaIs(r)) { const S = circuitStageOf(r), D = r.def, all = D.forms.concat(D.more || []), n = D.grow ? D.grow[S - 1] || D.forms.length : D.forms.length; return { forms: all.slice(0, Math.max(1, n)), eggs: false, level: D.level + CIRCUIT.solo.level * (S - 1), evolve: null, tut: false, stage: S }; }   // (EVERY ROBOT'S STAGES: at stage 1 exactly what it was)
@@ -362,7 +363,7 @@ function _ciTalk(r, moment) { const L = CIRCUIT.lines && CIRCUIT.lines[r.id]; if
     dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":" + moment + ":" + (r.wins || 0) + ":" + (r.losses || 0), group: "circuit:" + r.id, now: true, life: moment === "challenge" ? CIRCUIT.talkLife : 0 }); return true; }
 function _ciSay(r, text) { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text, color: r.col, size: 14, life: 90, vy: -0.03 }); }
 function _ciPop(A) {
-    const r = A.r, i = A.made, U = A.lineup || circuitLineup(r), f = (U.eggs ? circuitRivalEgg : circuitRival)(U.forms[i], U.level, A.spots[i]); A.made++;
+    const r = A.r, i = A.made, U = A.lineup || circuitLineup(r), f = (U.eggs ? circuitRivalEgg : circuitRival)(U.forms[i], U.level, A.spots[i]); A.made++; if (f && U.xp) f.xpLevel = U.xp;
     if (!f) return null;
     f.circuitRobot = r.id; f.provoked = true; f.dirX = Math.cos(r.dir); f.dirY = Math.sin(r.dir); r.forms.push(f); r.full = Math.max(0, A.n - A.made);
     if (typeof elementEffects !== "undefined") { elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 0.9, color: r.col, life: 26 }); elementEffects.push({ type: "impact", x: f.x, y: f.y, color: r.col, radius: 0.7, life: 18 }); }

@@ -62,7 +62,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     group('PACKS (the owner, 2026-11-09: "Make the pack 50% less, but make 2 of the cards guaranteed energy cards, and 1 card guaranteed 3 rarity")');
     check('Pack 1 ◆100 and Series 2 ◆150 (step 5 of the Instinct battles, build 2026-11-17fw; ◆50 and ◆75 for 2 + 2 from build 2026-11-09s): 8 cards each, 4 of them energy cards and 4 their own, one of those the guaranteed Precision (the third rarity; Series 2\'s or better)', () => {
         const r = J(`EQUIP_PACKS.map(p => [p.id, p.price, p.size, p.energy, p.guaranteed.rarity, p.guaranteed.count, EQUIP_RARITIES.findIndex(x => x.id === p.guaranteed.rarity) + 1].join(':'))`);
-        same(r.join(' '), 'pack1:100:4:4:precision:1:3 series2:150:4:4:precision:1:3', 'the packs');
+        same(r.join(' '), 'pack1:100:4:4:precision:1:3 series2:150:4:4:precision:1:3 double8:40:2:0:unrefined:1:1', 'the packs');
     });
     check('opening a pack deals its 2 energy cards into your stock, of elements found, and its 2 own cards; over many rolls every element found comes up; BLOOM\'s only once the purification module is installed and has run (build 2026-11-09vv; the owner, 2026-11-10: "Need to add Bloom energy cards ASAP"), then as likely as any other, and a real pack deals them into your stock', () => {
         const r = J(`(function(){ __clear(); const Q = questState('purify'), q0 = [Q.installedAt, Q.purifiedAt]; Q.installedAt = 0; Q.purifiedAt = 0;

@@ -22,9 +22,11 @@ const CARD_WORDS = {
     SHIELDED: "the shield is used up before its health.",
     BLOCK: "halves physical damage. Element damage gets through.",
     DUMP: "moves the top card of the enemy's deck to their discard pile. They lose it unplayed.",
+    "ON ICE": "one card out of your hand, taken back from the next round on. A tactic card then costs 1 less, once.",
     RECYCLE: "puts random cards from your discard pile back into your deck. BURNED cards never come back.",
     BURN: "takes the card out of the battle. It is not in the discard pile, and nothing brings it back.",
     BURNED: "out of this battle once used. The next battle's deck has it again.",
+    DRAW: "takes the top card of your deck, energy or tactic. What your hand has no room for stays in the deck.",
     PUSH: "moves an enemy away. Bosses do not move.",
     PULL: "moves an enemy closer. Bosses do not move.",
     DEFEATED: "out of the battle, whatever its health."
@@ -32,6 +34,15 @@ const CARD_WORDS = {
 function _ciEl(el) { return typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(); }
 function _ciTide() { if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof cardRecyclable !== "function" || !cardWaysOn()) return ""; const n = cardRecyclable(_cb).length; return "Now " + n + (n === 1 ? " card" : " cards") + " can come back. "; }   // (SPRING TIDE, in a battle: what it would find)
 function _ciHigh() { if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || typeof cardFullN !== "function" || !cardBattleDeckOn()) return ""; const n = cardFullN(_cb), C = CARD_CHANCE.high_water; return "Now " + n + (n === 1 ? " card" : " cards") + " there: +" + Math.round(Math.min(C.fullMax, C.full * n) * 100) + "%. "; }
+function _ciChain() { if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || typeof cardRound !== "function" || !cardBattleDeckOn()) return ""; const n = cardRound(_cb).length, C = CARD_CHANCE.chain_reaction; return "Now " + n + (n === 1 ? " card" : " cards") + " played: +" + Math.round(Math.min(C.chainMax, C.chain * n) * 100) + "%. "; }
+function _ciIced() { if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || typeof cardIce !== "function" || !cardBattleDeckOn()) return ""; const n = cardIceWaited(_cb), C = CARD_CHANCE.deep_freeze; return !cardIce(_cb) ? "Nothing is on ice now. " : "Now " + n + (n === 1 ? " round" : " rounds") + ": +" + Math.round(Math.min(C.icedMax, C.iced * n) * 100) + "%. "; }   // (DEEP FREEZE, in a battle)
+// REFUND (js/cardburn.js): the line of a KELVIN+CROSS card's pane that goes on an attack and costs something
+function _ciRefund(c) { return c.k === "tactic" && typeof cardIsRefund === "function" && cardWaysOn() && cardIsRefund(c.id) && tacticCost(c.id) > 0 ? "if the attack lands, 1 energy you paid goes back into your deck, once an attack." : ""; }
+// MULTIPACK (js/cardburn.js): the line of a MOREWATT! card's pane; in your round, whether it is on now
+function _ciPack(c) {
+    if (!(c.k === "tactic") || typeof cardIsPack !== "function" || !cardIsPack(c.id) || !cardWaysOn()) return ""; const rule = "the 2nd MOREWATT! card you play in a round costs 1 less.", L = _cb.phase === "on" && _cb.tc ? cardRound(_cb).filter(x => x.pack) : [];
+    return !L.length ? rule : L.some(x => x.second) ? "used this round. Again next round." : "this one is your 2nd this round: 1 less.";
+}
 function _ciExpire() { if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.rob || typeof cardDiscardN !== "function") return ""; const n = cardDiscardN(_cb.rob), C = CARD_CHANCE.expiration_date; return "Now " + n + (n === 1 ? " card" : " cards") + " there: +" + Math.round(Math.min(C.expireMax, C.expire * n) * 100) + "%. "; }   // (EXPIRATION DATE in a battle: the enemy's discard pile as it is now)
 function _ciList(a, w) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " " + (w || "and") + " " + a[a.length - 1]; }
 function _ciOdds() { return Math.round((typeof CARD_BATTLE !== "undefined" && typeof primaryStatusOdds === "function" ? primaryStatusOdds({ evolved: "quillstone" }, true) : 0.15) * 100) + "%"; }   // (a follower's own status, a hit, in a card battle)
@@ -85,24 +96,27 @@ const CARD_INFO_TACTIC = {
     hair_trigger:  ["Every follower and enemy waits for it, even a SLOW one gets to hit first.", "It can finish an enemy before it acts", "It is the fastest already"],
     // electric
     double_time:   ["The free order is the 2nd. Give the cheap attack first, the expensive one second.", "Its Ultimate can go second", "It has nothing dear to spend on"],
-    kindle:        ["Each energy of its element left on it adds 10% to its Secondary and Ultimate.", "It is 1 short of its Ultimate", "It could attack instead: this is its turn"],
+    kindle:        ["The card is yours to play this round. Each energy of its element left on it adds 10% to its Secondary and Ultimate.", "It is 1 short of its Ultimate", "It could attack instead: this is its turn"],
     conduit_tc:    ["Energy keeps its element when it moves. It only makes a follower of that element hit harder.", "The ally needs 1 or 2 more for an attack", "Its own Ultimate is close"],
-    attune:        ["Brawlers hit half physical, half element. This brings out the element: three quarters of the hit, and no BLOCK stops that part.", "The enemy is weak to its element", "Its attack is Elemental already: no change"],
-    static_field:  ["It works before they act, so it is this round's attack that they lose.", "Several enemies stand close", "Only one is close enough"],
-    capacitor:     ["Your hand holds 7 cards. Energy that does not fit is lost.", "Its Secondary is dear and your hand has room", "Your hand is nearly full"],
+    attune:        ["Brawlers hit half physical, half element. This brings out the element: three quarters of the hit, and no BLOCK stops that part. A miss draws nothing.", "The enemy is weak to its element", "Its attack is Elemental already: no change"],
+    static_field:  ["It works before they act, so they lose this round's attack. The cards it burns are gone for the whole battle.", "Several enemies stand close", "Only one is close enough"],
+    capacitor:     ["The cards are yours to play this round, by your other followers. Your hand holds 7: play some first.", "Nobody is in its reach yet", "Your hand is nearly full"],
     discharge:     ["Each part hits in that energy's own element, so mixed energy can find a weakness.", "It holds three or more energy", "It is saving for its Ultimate"],
-    affinity:      ["Energy adds nothing to a basic hit. It is for a Secondary or an Ultimate.", "It holds two or more of its element", "It holds none"],
+    live_feed:     ["It counts enemies, not hits. The cards come as the attack lands, for your next round.", "Its attack hits several enemies", "Its attack hits only one: ATTUNE does more"],
+    chain_reaction: () => [_ciChain() + "Cards played before it and after it count, by any follower, TEAM cards too.", "You play three cards or more this round", "It is your only card this round"],
     amped:         ["The two basic hits after it keep the bonus in later rounds too.", "Early in a fight", "The battle is nearly over"],
     refresh:       ["A Mage's Secondary never needs to recharge. This is for Brawlers and Technicians.", "A Secondary beside it is recharging", "Its allies are Mages"],
     short_fuse:    ["A Mage's Secondary does not recharge, so it pays 1 more next time instead.", "You are 1 energy short", "You need the Secondary again next round"],
     miswire:       ["Matching energy adds 10% each. This makes every energy on it match, for this one attack.", "It carries other elements' energy", "It is saving energy"],
     sightline:     ["An enemy that walked may dodge a shot. One that stood still cannot, this round.", "An enemy is 1 hex out of reach", "It must walk next round"],
     // ice
-    mark:          ["It works before anyone attacks, so your whole squad's hits get the +25% this round.", "The others all attack that enemy", "It would do more by attacking"],
+    mark:          ["It works before anyone attacks: your whole squad's hits on it do +25% this round.", "The others all attack that enemy", "It would do more by attacking"],
     backlash:      ["A hit it blocked counts too. BLOCK one round, BACKLASH the next.", "It was just attacked", "Nobody has hit it: no bonus"],
-    finish:        ["The enemy's health is checked before the hit lands.", "An ally has just hurt it", "It is over a third: no bonus"],
+    finish:        ["Its health is checked before the hit lands. A knockout burns their cards even without the double damage.", "An ally has just hurt it", "It is over a third: no bonus"],
     pierce:        ["A blocked attack loses every card on it. With PIERCE they all still work.", "The enemy is BLOCKING", "It resists the attack anyway"],
     stalk:         ["The bonus waits for its next basic hit on that enemy, this round or the next.", "It is 2 hexes short of its target", "It can hit something now: this is its turn"],
+    cold_case:     ["Taking COLD CASE back brings that card back too. Only one card can be on ice.", "A card you cannot use yet fills your hand", "A card is on ice already"],
+    deep_freeze:   () => [_ciIced() + "It reads the ice as it lands: leave the card there until then.", "Your card has waited two rounds or more", "It went on ice this round: no bonus"],
     shatter_tc:    () => ["Slow it first: PIERCE does it for certain, an ice follower's hit " + _ciOdds() + " of the time.", "An ally slowed it earlier", "It is not SLOWED: nothing happens"],
     // flux
     swap:          ["The ally keeps its own turn, so it can still attack from its new place.", "A hurt ally is at the front", "Both stand safely"],
@@ -117,6 +131,19 @@ const CARD_INFO_TACTIC = {
     intercept:     ["The ally does not have to stand beside it: 2 hexes is enough.", "A hurt ally stands behind it", "It is hurt too"],
     quake:         ["It counts from where the follower stands. Walk in one round, play it the next.", "Two or more enemies are close", "One enemy is near: a basic hit does more"],
     brace:         ["The only way to BLOCK two rounds in a row.", "It holds the front", "Enemies hit with Elemental attacks"],
+    // THE STARTER PACK (the owner, 2026-12-26: weak cards "that the tutorial can use to teach you everything"): the words the agent's, PROVISIONAL
+    jab:           ["Two half hits add up to one whole hit: use the second order to move, or to hit someone else.", "It needs to move and attack in one round", "One big attack would do: its hits are halved all round"],
+    hunker:        ["It softens one hit, before the block takes its half of the physical part.", "One hard hit is coming", "Many small hits are coming: only the first is softened"],
+    steady:        ["It is its follower's whole turn: the sure attack comes next round.", "Its next attack is a big one", "It could attack now"],
+    // MORE BUDGET CARDS (DOUBLE EIGHT's, 2026-12-26): the words the agent's, PROVISIONAL
+    poke:          ["It costs nothing and goes on any attack. Two on one attack add up.", "You have nothing better for this attack", "A stronger MODIFY card is in your hand"],
+    shove:         ["The push matters more than the damage: it moves an enemy off your follower or into a wall.", "An enemy stands where you do not want it", "You need the damage: it hits a quarter softer"],
+    lucky_swing:   ["One flip for the whole attack, made as it lands. On average it adds 10%.", "A little more could finish an enemy", "You cannot afford the unlucky side"],
+    bulk_buy:      ["It counts every DOUBLE EIGHT card you played this battle, itself too. Late in a battle it is +25%.", "You have played four or more of them", "It is the first one you play: only +5%"],
+    snack:         ["It is its follower's whole turn, for a tenth of its health.", "It is safe this round and a little hurt", "It could attack or block"],
+    huddle:        ["You play it yourself: no follower loses its turn. Each follower's next hit only.", "Hits are coming at several of yours", "One big hit is coming at one of yours: a block does more"],
+    spare_change:  ["NEUTRAL energy pays any cost but an element's own. It is its follower's whole turn.", "It is one energy short for next round", "It could attack now"],
+    rain_check:    ["It trades its follower's turn for one card. Nothing comes if the hand is full or the deck is empty.", "Your hand is thin", "Your hand is full"],
     bastion:       ["SHREDDED attackers take +25% from your whole squad. Hit them next.", "Several enemies will attack it", "They hit with Elemental attacks"],
     open_stance:   ["The energy is its own element, so its Secondary and Ultimate hit harder.", "Many weak hits are coming", "One big hit is coming"],
     field_rig:     ["It helps the nearest ally beside it, and it can still take its own turn.", "That ally is 1 energy short", "Its own Secondary is next"],
@@ -322,12 +349,12 @@ function cardInfo(c) {
     else if (c.k === "equip" && c.c) { t = _ciWorn(c.c); face = typeof equipFaceText === "function" ? equipFaceText(c.c) : ""; name = c.c.name; }
     if (typeof t === "function") t = t(); t = t || ["", "", ""];
     const words = []; for (const m of face.matchAll(/\[\[([^\]]+)\]\]/g)) { const w = m[1]; if (CARD_WORDS[w] && !words.some(x => x[0] === w) && t[0].indexOf(w + " ") < 0) words.push([w, CARD_WORDS[w]]); }   // (one its tip has explained is not said twice)
-    words.sort((a, b) => /^(BURN|DUMP|RECYCLE)$/.test(b[0]) - /^(BURN|DUMP|RECYCLE)$/.test(a[0]));   // (what is done to a deck first: the newest words, and nothing else on the screen says them)
-    return { name, how: _ciHow(c), know: t[0] || "", good: t[1] || "", bad: t[2] || "", inst: _ciInstinct(c, face), words: words.slice(0, c.k === "attack" || t[0].length > 95 ? 1 : 2) };
+    words.sort((a, b) => /^(BURN|DUMP|RECYCLE|DRAW|ON ICE)$/.test(b[0]) - /^(BURN|DUMP|RECYCLE|DRAW|ON ICE)$/.test(a[0]));   // (what is done to a deck first: the newest words, and nothing else on the screen says them)
+    return { name, how: _ciHow(c), know: t[0] || "", good: t[1] || "", bad: t[2] || "", inst: _ciInstinct(c, face), words: words.slice(0, c.k === "attack" || t[0].length > 95 ? 1 : 2).concat(_ciPack(c) ? [["MULTIPACK", _ciPack(c)]] : []).concat(_ciRefund(c) ? [["REFUND", _ciRefund(c)]] : []) };
 }
 // the pane's insides. `pairs`: the battle's own line
 function _ciEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|DUMP|RECYCLE|BURNED|BURN|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
+function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|DUMP|RECYCLE|DRAW|ON ICE|REFUND|MULTIPACK|BURNED|BURN|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
 function cardInfoHTML(I, pairs) {
     if (!I) return ""; const row = (cls, k, v) => v ? '<div class="ci-r ' + cls + '"><i>' + k + "</i><p>" + v + "</p></div>" : "";
     return (I.how ? '<div class="ci-how">' + _ciHi(I.how) + "</div>" : "") + row("know", "GOOD TO KNOW", _ciHi(I.know)) + row("inst", "INSTINCT", I.inst ? _ciHi(I.inst) + (pairs ? "<em>" + _ciHi(pairs) + "</em>" : "") : "")

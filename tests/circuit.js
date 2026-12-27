@@ -128,7 +128,7 @@ function onePage(query, post) {
         same(r.pool1 + ':' + r.shop1 + ':' + r.ward1, 'true:true:true', 'after: water energy in packs and the shop, SEALANT COAT ready');
         same(r.win1, 'water:1', 'a win gives a water energy card'); same(r.win2, 'water:2', 'a rematch win gives another, no duplicate-unlock breakage');
         ok(/water/.test(r.save), 'the save keeps WATER had: ' + r.save); same(r.pool2, false, 'a save without it: none dealt');
-        same(r.packEquip, '0/0,0/0', 'no equipment cards in either pack pool'); same(r.packRoll, '0,0', '300 rolls of each pack deal none'); same(r.shopEquip, true, 'the shop singles still sell equipment cards');
+        same(r.packEquip, '0/0,0/0,0/0', 'no equipment cards in any pack pool (DOUBLE EIGHT\'s pack the third, 2026-12-26)'); same(r.packRoll, '0,0,0', '300 rolls of each pack deal none'); same(r.shopEquip, true, 'the shop singles still sell equipment cards');
         same(r.offer, true, 'he offers the quest in talk'); same((r.offerChoices || []).join(), 'HELP SUDS,NOT NOW', 'the offer choices'); same(r.start, true, 'the quest taken');
         ok(r.placed.split(',').length === 6 && /filter_moth@sd_purification/.test(r.placed), 'six insect kinds placed in the wet rooms: ' + r.placed);
         ok(/0\/6/.test(r.objective), 'the tracker counts: ' + r.objective); same(r.caught, '6:true', 'every kind caught by walking up'); same(r.left, 0, 'none left in the world');
