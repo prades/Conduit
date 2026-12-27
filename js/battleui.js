@@ -39,7 +39,7 @@ function _uniPic(f, tile) { const key = (f.id || f.name || "") + "|" + (f.evolve
 // THE SPEED ORDER (the owner, 2026-12-27: "a speed tier list. [...] whoever is supposed to go first in your squad, he'll be marked number 1, and then they'll also be placed in the right order, descending
 // order, who goes first, and maybe like a speed marks, like little notches on the right side of the card or the tile"): your followers' tiles stand in the order they act in, fastest at the top, each with
 // its number at its left (two in a tie have the same one, marked TIE: the coin is tossed as the round plays out) and NOTCHES on its right edge, one SLOW in orange, two NORMAL in yellow, three FAST in
-// green (the owner, the same day: "make those little tabs or meters red, yellow, and green", "Or green yellow and orange"); one a speed card gives has a white heart. All of it is the battle's own order (js/cardbattle.js cardBattleSquadOrder); a card that changes the order moves the tiles. The look is the agent's, PROVISIONAL.
+// green (the owner, the same day: "make those little tabs or meters red, yellow, and green", "Or green yellow and orange"); one a speed card gives has a white heart. SPEED is written beside them in their colour (the owner: "you should have it say speed on there as well"). All of it is the battle's own order (js/cardbattle.js cardBattleSquadOrder); a card that changes the order moves the tiles. The look is the agent's, PROVISIONAL.
 let _uniSpd = null;   // the order the shelf was last made in: { L, sig }
 function uniSpeedSig() { if (!uniformOn() || typeof cardBattleSquadOrder !== "function") return ""; return cardBattleSquadOrder().map(s => (_cb.squad || []).indexOf(s.u) + ":" + s.n + (s.same ? "t" : "") + s.tier + "." + s.up).join(); }   // (js/cardfan.js cardFanSync: the shelf made anew when it changes)
 function uniSpeedSort(chips, unit) {   // the shelf's chips in that order: yourself first as ever, then the squad by speed, one that is down last; a follower's two tiles stay together
@@ -51,7 +51,7 @@ const UNI_TIER = ["SLOW", "NORMAL", "FAST"];
 function uniSpeedHTML(f, tile) {
     const s = _uniSpd ? _uniSpd.find(q => q.u === f) : null; if (!s) return ""; const t = Math.max(0, Math.min(2, s.tier)), own = Math.max(0, Math.min(2, s.tier - s.up));
     let h = tile === 2 ? "" : '<i class="un-no' + (s.n === 1 ? " first" : "") + (s.same ? " tie" : "") + '" aria-label="' + (s.same ? "Tied for number " + s.n + " to act: a coin flip" : "Number " + s.n + " of your squad to act") + '"><b>' + s.n + "</b>" + (s.same ? "<small>TIE</small>" : "") + "</i>";
-    h += '<i class="un-spd" data-t="' + t + '" role="img" aria-label="Speed: ' + UNI_TIER[t] + '" title="' + UNI_TIER[t] + '">'; for (let i = 2; i >= 0; i--) h += "<b" + (i <= t ? ' class="on' + (i > own ? " up" : "") + '"' : "") + "></b>"; return h + "</i>";
+    h += '<i class="un-spd" data-t="' + t + '" role="img" aria-label="Speed: ' + UNI_TIER[t] + '" title="' + UNI_TIER[t] + '"><em>SPEED</em>'; for (let i = 2; i >= 0; i--) h += "<b" + (i <= t ? ' class="on' + (i > own ? " up" : "") + '"' : "") + "></b>"; return h + "</i>";
 }
 // the tiles move to their new places when the order changes (the shelf is made anew each time, so each is eased from where its follower's tile stood)
 function uniSpeedWas(sq) { if (!uniformOn() || !sq || !sq.querySelectorAll) return null; const M = new Map(), L = [...sq.querySelectorAll(".cf-chip.un[data-i]")]; L.forEach((c, i) => M.set(c.getAttribute("data-i") + "|" + (c.getAttribute("data-n") || ""), [i, c.offsetLeft, c.offsetTop])); return M; }
@@ -77,7 +77,7 @@ function uniPlate(c, ch, f) {
 // A BLOCK'S BODY, the same for one of yours and for an enemy creature: its glass, its stripe, its picture, its name, its die, its health, its energy's meter, what waits on it
 function uniBlock(c, f, name, foe, tags, tile) {
     const hp = typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1)), k = Math.max(0, Math.min(1, hp / mx)), tone = foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";
-    let h = '<i class="un-g"></i><i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%"></u></i>' + uniMeterHTML(f, foe);
+    let h = '<i class="un-g"></i><i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm' + (!foe && String(name).length > 14 ? " long" : "") + '">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%"></u></i>' + uniMeterHTML(f, foe);
     // its tile's order on the tab at its top's right, as before; WHAT WAITS ON IT by its marks (js/effectmarks.js) on a tab of their own over its name, clear of the energy meter that hangs from the block
     // above (of an enemy, what is seen alone). Where each comes from is on its card, a tap on its block away
     const wait = typeof fxUniMarks === "function" && tile !== 2 ? fxUniMarks(f, false).slice(0, 5) : [], ord = tags && tags.length && tags[0].ord ? tags[0] : null;
