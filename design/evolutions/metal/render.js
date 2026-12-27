@@ -9,7 +9,7 @@ const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 't
 const SHOTS = [['front', 0.5, 0, 2.5, 0.2, 1.52, 0.42], ['right', 0.5, 0, 2.5, 0.22, 0.85, 0.42], ['left', 0.5, 0, 2.5, 0.22, 2.3, 0.42], ['above', 0.5, 0, 2.7, 0.75, 1.3, 0.3], ['act', 0.5, 1, 2.7, 0.2, 0.4, 0.42]];
 const EXTRA = { deadweight: [['back', 0.5, 0, 2.7, 0.3, 4.4, 0.3]], silverhood: [['back', 0.5, 0, 2.7, 0.25, 4.4, 0.42], ['eyes', 1.6, 0, 1.3, 0.12, 1.4, 0.6]], acceleratorbug: [['back', 0.5, 0, 2.5, 0.4, 4.2, 0.25], ['tap', 2.04, 0, 2.5, 0.45, 3.9, 0.25], ['sketch', 0.5, 0, 2.5, 0.42, 1.0, 0.25]] };
 const MARK = '/* view3d/gameview.js */', PUT = () => fs.readFileSync(path.join(HERE, 'metal-drafts.js'), 'utf8') + `
-;[['deadweight', 9961, 1.8], ['silverhood', 9962, 1.95], ['acceleratorbug', 9963, 1.75], ['silverhood_steel', 9964, 1.95], ['silverhood_cone', 9965, 1.95], ['silverhood_soft', 9966, 1.95]].forEach(([id, no, S]) => { f2(no, 'METAL draft', () => METALS[id.split('_')[0]]({ S, kind: id.split('_')[1], soft: /soft/.test(id) ? 0.34 : 0 })); VIEW3D_JOBS[id] = { id, form: no, color: '#aab6c6', idleAct: 0, action: [0.5, 1.0], glowNormal: true }; });
+;[['deadweight', 9961, 1.8], ['silverhood', 9962, 1.95], ['acceleratorbug', 9963, 1.75], ['silverhood_steel', 9964, 1.95], ['silverhood_cone', 9965, 1.95], ['silverhood_soft', 9966, 1.95], ['acceleratorbug_pincer', 9967, 1.75]].forEach(([id, no, S]) => { f2(no, 'METAL draft', () => METALS[id.split('_')[0]]({ S, kind: id.split('_')[1], soft: /soft/.test(id) ? 0.34 : 0 })); VIEW3D_JOBS[id] = { id, form: no, color: '#aab6c6', idleAct: 0, action: [0.5, 1.0], glowNormal: true }; });
 `;
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? 'game.html' : u);
@@ -79,7 +79,7 @@ const srv = http.createServer((q, r) => {
     await p.screenshot({ path: path.join(OUT, id + '-battle.png') });
     await p.evaluate(() => { __hideHud(); __hold(); render(); });
     await cv.screenshot({ path: path.join(OUT, id + '-battlecam.png') });   // the battle camera's own frame, nothing over it
-    if (!process.env.GROUP) for (const [name, t, act, dist, elev, az, cy, cx, P] of SHOTS.concat(EXTRA[id] || [])) {
+    if (!process.env.GROUP) for (const [name, t, act, dist, elev, az, cy, cx, P] of SHOTS.concat(EXTRA[id.split('_')[0]] || [])) {
       const ok = await p.evaluate(a => __shot(1, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]), [t, act, dist, elev, az, cy, cx || 0, P]);
       if (ok) await cv.screenshot({ path: path.join(OUT, id + '-' + name + '.png') });
     }
