@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-27 — A positioned follower can be called back; no positioning in a battle; a long press's INFO is the creature's info page
+- **Decision** (the owner): "whenever a follower is positioned, you can call them back"; "whenever you long press on a creature, it says info. Make sure that brings up a proper info page about the creature"; "I shouldn't be able to position my creatures inside of a creature battle".
+- **Superseded by it:** a follower's ring without INFO (ROSTER CARD on the right), and INFO opening the old slab panel's readout of a creature.
+- **Kept:** in a battle a long press on your own follower still lights where it can walk (2026-12-18); its INFO is beside that.
+- **The agent's, provisional:** where each option sits on the ring, CALL BACK on the squad's tile. **Canonical:** `UI-STYLE.md`, The long-press ring; build `2026-11-17zg`.
+
 ### 2026-12-27 — METAL: the three looks, and the whole line built in the test chamber
 - **Decision** (the owner, by interview and picture rounds): DEADWEIGHT, SILVERHOOD and the ACCELERATOR BUG, their looks, attacks, abilities and Ultimates; METAL's everyday status is BLEEDING, whose time restarts when hit again; "METAL: build everything", to be asked again before anything goes live.
 - **Superseded by it:** the STATIC ORB as METAL's Brawler (2026-12-11). The MANTA RAY as METAL's Technician (2026-12-18): an open question.

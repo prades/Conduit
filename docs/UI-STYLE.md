@@ -666,7 +666,25 @@ Five layouts of the roster and the squad viewer were drawn on the same parts (do
 The long-press ring's INFO opens a slab panel: the **readout** of what was pressed (a follower, a clone or a creature: its live numbers), a button to read about its kind,
 and an **index** of everything in four tabs (ALLIES, ENEMIES, ELEMENTS, RULES), one entry per slab with a description and numbers read from the game's own constants.
 A page taller than the panel is split into pages (the middle button), never scrolled. Adding a thing to the game: add one `add(...)` line to `infoEntries()`.
-The ring itself (js/commands.js) only draws an option that does something: ROSTER CARD and RE-ROLL on a follower or a clone, ATTACK / STOW and INFO on a creature, POSITION and INFO on the ground.
+**Since build `2026-11-17zg`** INFO on a creature opens its glass info page instead (js/unitinfo.js, the page every card's INFO opens); this panel is the bare floor's INFO, opened on its INDEX.
+
+### The long-press ring (build `2026-11-17zg`)
+The owner, 2026-12-27: "I'm able to position my followers, but whenever they're positioned, I can't recall them. So, can you make it to where whenever a follower is positioned, you can call them back? And then also, whenever you long press on a creature, it says info. Make sure that brings up a proper info page about the creature."; "And also, I shouldn't be able to position my creatures inside of a creature battle."
+
+| What is pressed | Out of a battle | In a card battle |
+|---|---|---|
+| The floor | POSITION (down), INFO, the INDEX (right), CALL BACK (up) while any of the squad holds a place: all of them | nothing |
+| Your follower | INFO (right), ROSTER CARD (up), RE-ROLL (left), CALL BACK (down) while it holds a place | INFO, beside the hexes it can walk to (`INSTINCT-BATTLES.md` §9.35) |
+| A robot's creature | INFO (right), ATTACK / STOW (up) with a weapon in hand | INFO |
+| Rubble | what a fire technician can do to it | nothing |
+
+- **CALL BACK** (`js/commands.js` `followersCallBack`): the follower drops the place it holds and follows you again, however far off. It is also a button on that follower's squad tile while it holds: across the tile, or beside its map utility's chip. The tile's level then says the level alone (its "· HOLDING" lay over the name on narrower screens; the button says it), and the utility goes by its short name.
+- **No POSITION in a battle:** the ring does not offer it, and the order itself is refused (POSITION's and the squad card's MOVE TO).
+- **INFO's page** for a robot's creature is said as the enemy's, without what is only yours: evolving it, its XP, the switch of its attack, its stance.
+- **One list** (`js/draw.js` `ringOptions`) says what the ring offers, for the drawing and for the tap (they were two copies).
+- **The press finds the body the 3D view draws** (`js/input.js` `unitBodyDistance`: the line from its feet to its top), in a battle's camera too; before, it looked 55 px over the feet, over a 3D body's head. What was under the finger as it came down is what counts: in a battle the touch itself moves the camera back from its close-up.
+- **The agent's, provisional:** where each option sits on the ring (ROSTER CARD moved from the right to the top for INFO), the words, the tile's button, INFO on the left in a battle where the battle's buttons are on the right.
+- **Tests:** `tests/ring.js` (the players' game, real pointer events), `tests/infodex.js` "THE RING".
 
 ## The squad member's card: its ENERGY panel (build `2026-11-10e`)
 The owner, 2026-11-10: "more drafts of the flyout roster ... more emphasis on the new energy system. Highlight it, make little energy symbols, and have it to where there's 3 empty slots, like tokens at the top somewhere that you can interact with." Of three drafts (A, round tokens at the top of the card; B, a bright panel under the name; C, tokens set in the card's top edge), the owner picked **B**: "B looks great and explains progression. Nice touch."

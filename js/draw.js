@@ -66,10 +66,40 @@ function drawRadialButton(x, y, label, active) {
 
 // A caption under the ring (what it is for), in the layout style's caption type.
 function _radialCaption(text, col) { const k = _radialK(), y = commandY + 78 * k + 58 * k; if (typeof uiCaptionFit === "function") uiCaptionFit(text, commandX, y, col, "center", Math.round(16 * k), canvas.width * 0.8); else { ctx.fillStyle = col; ctx.font = "10px monospace"; ctx.textAlign = "center"; ctx.fillText(text, commandX, commandY + RADIAL_RADIUS + 18); } }
+// WHAT THE RING OFFERS, one list for the drawing and for a tap (js/input.js): { opts: [{ at: "up" | "right" | "down" | "left", act, label }], cap, col } (cap: the caption under it).
+//   A CREATURE of a robot's   ATTACK / STOW with a weapon in hand, INFO
+//   RUBBLE                    what a fire technician can do to it
+//   YOUR FOLLOWER             INFO, ROSTER CARD, RE-ROLL, and CALL BACK while it holds a place (the owner, 2026-12-27: "whenever a follower is positioned, you can call them back")
+//   THE FLOOR                 POSITION, INFO, and CALL BACK (all of them) while any of your squad holds a place
+//   IN A CARD BATTLE          INFO on a creature, yours or the robot's, and nothing on the floor (the owner, the same day: "I shouldn't be able to position my creatures inside of a creature battle")
+function ringOptions() {
+    const out = { opts: [], cap: "", col: "#7dffb5" }, add = (at, act, label) => out.opts.push({ at, act, label });
+    const foe = commandEnemyTarget && !commandEnemyTarget.dead ? commandEnemyTarget : null, f = commandFollowerTarget && !commandFollowerTarget.dead ? commandFollowerTarget : null;
+    if (typeof cardBattleActive === "function" && cardBattleActive()) { if (foe || f) add(commandX > canvas.width * 0.6 ? "left" : "right", "info", "INFO"); return out; }   // (on the left where the battle's buttons are on the right)
+    if (foe) {   // (ATTACK is the only way to arm the weapon, so an ordinary tap never fires; the rounds under the ring)
+        if (typeof weaponInHand !== "function" || weaponInHand()) add("up", playerAttackMode ? "stow_weapon" : "attack_mode", playerAttackMode ? "STOW" : "ATTACK");
+        add("right", "info", "INFO"); const h = typeof weaponHud === "function" ? weaponHud() : null; if (h) { out.cap = h.short; out.col = h.dry ? "#ff7766" : "#ffb070"; } return out; }
+    // (A FALLEN FOLLOWER'S BODY's ring, the Ice Mage's PRESERVE, went with the Specimens on 2026-12-11: the owner, "Remove all of these")
+    if (commandTechTarget && typeof techRingFor === "function") { const r = techRingFor(commandTechTarget); if (r && r.up) add("up", r.up.act + "_tech", r.up.label); out.cap = r ? r.caption : ""; out.col = "#ffb070"; return out; }   // (js/techabilities.js)
+    if (f) {
+        add("right", "info", "INFO"); add("up", "roster_card", "ROSTER CARD");
+        if (typeof canRerollFollower === "function" && canRerollFollower(f)) add("left", "reroll_follower", "RE-ROLL");
+        if (typeof followerPlaced === "function" && followerPlaced(f)) add("down", "call_back", "CALL BACK");
+        out.cap = (typeof elementWord === "function" ? elementWord(f.element) : String(f.element || "").toUpperCase()) || "NO ELEMENT"; return out; }
+    add("down", "position", "POSITION"); add("right", "info", "INFO");
+    if (typeof followersPlaced === "function" && followersPlaced().length) add("up", "call_back", "CALL BACK");
+    return out;
+}
+const RING_AT = { up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] };
+function ringSide(dx, dy) { return Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? "right" : "left") : dy > 0 ? "down" : "up"; }   // (which side of the press point a drag or a tap is on)
+function ringPick(dx, dy) { const s = ringSide(dx, dy), o = ringOptions().opts.find(q => q.at === s); return o ? o.act : null; }
+function ringOver(x, y, pad) { const k = _radialK(); return ringOptions().opts.some(o => Math.abs(x - (commandX + RING_AT[o.at][0] * 118 * k)) <= 66 * k + (pad || 0) && Math.abs(y - (commandY + RING_AT[o.at][1] * 78 * k)) <= 26 * k + (pad || 0)); }   // (is a point on one of its slabs?)
+function ringClose() { commandMode = false; commandPendingTap = false; commandTarget = null; selectedRadialAction = null; commandEnemyTarget = null; commandFollowerTarget = null; commandTechTarget = null; }
 function drawRadialMenu() {
     if (!commandMode) return;
     selectedRadialAction=null;
-    const dist=Math.hypot(dragDX,dragDY), angle=Math.atan2(dragDY,dragDX);
+    const R = ringOptions(); if (!R.opts.length && !R.cap) { ringClose(); return; }   // (nothing to offer: a ring still open as a battle begins)
+    const dist=Math.hypot(dragDX,dragDY), side = dist > RADIAL_RADIUS*0.25 ? ringSide(dragDX, dragDY) : "";
     ctx.save(); ctx.setTransform(1,0,0,1,0,0);
     if (typeof uiFont === "function") {
         // the press point: a soft teal ring and a dot, where the finger is; the choices are the slabs round it
@@ -81,67 +111,8 @@ function drawRadialMenu() {
     ctx.beginPath(); ctx.arc(commandX,commandY,RADIAL_RADIUS,0,Math.PI*2); ctx.stroke();
     }
 
-    // ── ENEMY TARGET — combat menu instead of the position one ──
-    // This is the only way to arm the weapon, so firing can never be triggered
-    // by an ordinary tap.
-    if (commandEnemyTarget && !commandEnemyTarget.dead) {
-        const eUp = dist>RADIAL_RADIUS*0.25&&angle<-Math.PI/4&&angle>-3*Math.PI/4;
-        const armable = typeof weaponInHand !== "function" || weaponInHand();   // (no weapon in hand: no ATTACK on the ring, INFO only: js/weapons.js)
-        if (armable) drawRadialButton(commandX, commandY-RADIAL_RADIUS,
-                         playerAttackMode ? "STOW" : "ATTACK", eUp);
-        if (armable && eUp) selectedRadialAction = playerAttackMode ? "stow_weapon" : "attack_mode";
-        const eRight = dist>RADIAL_RADIUS*0.25&&angle>-Math.PI/4&&angle<Math.PI/4;
-        drawRadialButton(commandX+RADIAL_RADIUS, commandY, "INFO", eRight);
-        if (eRight) selectedRadialAction = "info";
-        // Ammo readout under the ring, so the cost of arming is visible here.
-        { const _h = typeof weaponHud === "function" ? weaponHud() : null; if (_h) _radialCaption(_h.short, _h.dry ? "#ff7766" : "#ffb070"); }
-        ctx.restore();
-        return;
-    }
-
-    // (A FALLEN FOLLOWER'S BODY's ring, the Ice Mage's PRESERVE, went with the Specimens on 2026-12-11: the owner, "Remove all of these")
-
-    // ── RUBBLE a fire technician can drill (js/techabilities.js): UP = THERMITE DRILL ──
-    if (commandTechTarget && typeof techRingFor === "function") {
-        const ring = techRingFor(commandTechTarget);
-        if (ring && ring.up) { const tUp = dist>RADIAL_RADIUS*0.25&&angle<-Math.PI/4&&angle>-3*Math.PI/4; drawRadialButton(commandX, commandY-RADIAL_RADIUS, ring.up.label, tUp); if (tUp) selectedRadialAction = ring.up.act + "_tech"; }
-        _radialCaption(ring ? ring.caption : "", "#ffb070");
-        ctx.restore();
-        return;
-    }
-
-    // ── YOUR FOLLOWER OR CLONE — its card in the roster (its INFO tab is on the card) ──
-    // A follower can also be RE-ROLLED; a clone is summoned, not recruited, so
-    // canRerollFollower refuses it and the left slot stays empty.
-    if (commandFollowerTarget && !commandFollowerTarget.dead) {
-        const f = commandFollowerTarget;
-        const fRight = dist>RADIAL_RADIUS*0.25&&angle>-Math.PI/4&&angle<Math.PI/4;
-        drawRadialButton(commandX+RADIAL_RADIUS, commandY, "ROSTER CARD", fRight);
-        if (fRight) selectedRadialAction = "roster_card";
-        if (typeof canRerollFollower === "function" && canRerollFollower(f)) {
-            const fLeft = dist>RADIAL_RADIUS*0.25&&Math.abs(angle)>Math.PI*3/4;
-            drawRadialButton(commandX-RADIAL_RADIUS, commandY, "RE-ROLL", fLeft);
-            if (fLeft) selectedRadialAction = "reroll_follower";
-        }
-        _radialCaption(((typeof elementWord === "function" ? elementWord(f.element) : String(f.element || "").toUpperCase()) || "NO ELEMENT"), "#7dffb5");
-        ctx.restore();
-        return;
-    }
-
-    // ── THE GROUND: DOWN = POSITION, RIGHT = INFO ──
-    // (The hit test in input.js mirrors these two.) Nothing is drawn at the
-    // top or on the left, so nothing is picked there.
-    {
-        const dHov=dist>RADIAL_RADIUS*0.25&&angle>Math.PI/4&&angle<3*Math.PI/4;
-        drawRadialButton(commandX, commandY+RADIAL_RADIUS, "POSITION", dHov);
-        if (dHov) selectedRadialAction="position";
-    }
-    {
-        const rHov=dist>RADIAL_RADIUS*0.25&&angle>-Math.PI/4&&angle<Math.PI/4;
-        drawRadialButton(commandX+RADIAL_RADIUS, commandY, "INFO", rHov);
-        if (rHov) selectedRadialAction="info";
-    }
-
+    for (const o of R.opts) { const on = o.at === side, d = RING_AT[o.at]; drawRadialButton(commandX + d[0] * RADIAL_RADIUS, commandY + d[1] * RADIAL_RADIUS, o.label, on); if (on) selectedRadialAction = o.act; }
+    if (R.cap) _radialCaption(R.cap, R.col);
     ctx.restore();
 }
 

@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17zg` · branch `claude/friendly-thompson-w581x0` (over main's `ze`), not on main · CALL BACK; A LONG PRESS OPENS THE CREATURE'S INFO PAGE; NO POSITIONING IN A BATTLE
+- **The owner:** "I'm able to position my followers, but whenever they're positioned, I can't recall them. So, can you make it to where whenever a follower is positioned, you can call them back? And then also, whenever you long press on a creature, it says info. Make sure that brings up a proper info page about the creature."; "And also, I shouldn't be able to position my creatures inside of a creature battle."
+- **CALL BACK**, while a follower holds the place it was sent to: a button on its squad tile, on its long-press ring, and on the floor's ring for all of them at once. It follows you again, however far off.
+- **INFO on a long press** opens the glass info page of the creature pressed, your follower or a robot's, out of a battle and in one. Your follower's ring has INFO now (ROSTER CARD moved to the top). An enemy's page says ENEMY and leaves out what is only yours. The bare floor's INFO is the index.
+- **In a battle** a long press on the floor offers nothing, and neither POSITION nor MOVE TO can be given. A long press on your own still lights where it can walk.
+- **Fixed with it:** a long press looks for the body where the 3D view draws it, not over its head, in the battle's camera too, and keeps what was under the finger as it came down.
+- **On the squad's tiles:** a map utility's chip is whole again (its corners were cut by the older look's shape).
+- `js/draw.js` (`ringOptions`), `js/input.js` (`unitBodyDistance`, `unitUnderFinger`), `js/commands.js` (`followersCallBack`), `js/cardbattle.js`, `js/party.js`, `js/squadfly.js`, `js/unitinfo.js`, `js/game.js`, `js/infodex.js`, `game.html`; `UI-STYLE.md`, The long-press ring.
+- **Verified:** the new suite `ring` (the players' game in a real browser with real pointer events: the three CALL BACKs, INFO's page for yours and a robot's, a battle's floor offering nothing, an enemy found under the battle's camera) and 20 suites it touches, all passing; followers called back from 16 tiles away; seen at 1180 by 820, 1366 by 1024 and 1024 by 768. The full run follows. Not tried on an iPad.
+
 ### Build `2026-11-17ze` · branch `claude/element-chart` (over main's `zd`) · METAL'S THREE ATTACK CARD PICTURES
 - **The owner:** "Yes" to drawing them; of the first drafts, "the mage, his knives aren't facing the camera. They should. And the accelerator bug has icicles around him, and that's not metal. It doesn't need to have any rings around it, and he doesn't need to be bouncing."; of the second, "Sure".
 - **DEADWEIGHT's CHAIN HOOK, SILVERHOOD's THERE AND BACK and the ACCELERATOR BUG's FAST LANE** have their approved pictures on their cards. The three are still had only in the test chamber. No rule changed.
