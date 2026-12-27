@@ -77,3 +77,7 @@
 - **Round 3** (`round3-silverhood.jpg`, `round3-acceleratorbug.jpg`, `round3-together.jpg`, `round3-at-rest.gif`). Waiting for the owner.
   - **SILVERHOOD:** the cone stiff and smooth, its sides straight from peak to hem, a thick cut edge at the hem; it never ripples, moving or still (**superseded:** the interview's swaying cloth cloak). A the cut dark, B the cut a flat of steel.
   - **ACCELERATOR BUG:** each segment a vacuum cleaner's head: long from side to side, flat on the floor on a thin lip, tall at its back and rounding down to the front, so its side is the rounded triangle; each tucked in behind the one before.
+  - **The owner's answers of round 3** (2026-12-27): **SILVERHOOD:** "The cone looks like a diamond shape on the base". *The agent's reading:* its base is to be a diamond, not a circle. **ACCELERATOR BUG:** "Yeah, polish that shape up a lot more but yeah that's that's Is This? the shape": the vacuum-head shape is right, to be polished.
+- **Round 4** (`round4-silverhood.jpg`, `round4-acceleratorbug.jpg`, `round4-together.jpg`, `round4-at-rest.gif`). Waiting for the owner.
+  - **SILVERHOOD:** a stiff cone standing on a diamond, one corner to the front, cut once, straight and slanting, so the cut is itself a diamond with its corners on the cone's four edges and its top corner the peak. A sharp corners, B rounded corners, C the cut a flat of steel.
+  - **ACCELERATOR BUG:** the same segments, each side one clean sweep with no crease, the ends rounded over, the half rounds with a thin bright edge, the lip and the prongs round and smooth.
