@@ -162,7 +162,7 @@ function _dlgPortrait(L, cx, cy, s, f) {
     if (who === "crystal" && typeof _fpCrystal === "function") { _fpCrystal(cx, cy + s * 0.36, s * 0.72, s * 0.27, L.col, f, 3); return; }
     if (who === "player" && typeof _hdImg === "function" && typeof _hdBlit === "function" && typeof HD_BOX !== "undefined") {
         const img = _hdImg("player");
-        if (img) { ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.37, s * 0.24, s * 0.09, 0, 0, Math.PI * 2); ctx.fill(); _hdBlit(ctx, img, HD_BOX.player, typeof hdCol === "function" ? hdCol(false, f) : 0, typeof hdRow === "function" ? hdRow(1, 1) : 0, cx, cy + s * 0.37, s * 0.0075); return; }
+        if (img) { ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.37, s * 0.24, s * 0.09, 0, 0, Math.PI * 2); ctx.fill(); _hdBlit(ctx, img, HD_BOX.player, typeof hdCol === "function" ? hdCol(false, f) : 0, typeof hdRow === "function" ? hdRow(1, 1) : 0, cx, cy + s * 0.37, s * 0.0061); return; }
     }
     if (who === "sidequest" && typeof sqPortrait === "function") { sqPortrait(cx, cy, s, f); return; }
     if (who && typeof who === "object" && who.isRobot) { const cv = _dlgRobotPic(L.col, who.id); if (cv) { ctx.drawImage(cv, cx - s * 0.46, cy - s * 0.5, s * 0.92, s * 0.92); return; } }

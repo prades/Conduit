@@ -715,8 +715,8 @@ function _ccYouTile(grid) {
 function _ccYouThumb(cv) {
     const g = cv && cv.getContext && cv.getContext("2d"); if (!g) return false; g.clearRect(0, 0, cv.width, cv.height);
     const img = typeof _hdImg === "function" ? _hdImg("player") : null;
-    if (img && typeof _hdBlit === "function" && typeof HD_BOX !== "undefined") {   // (its cell is 105 tall above its anchor at 114.18, js/hdsprites.js: scaled to 86% of the canvas, its top 5% down)
-        try { const W = cv.width, H = cv.height, s = H * 0.86 / 105, ay = H * 0.05 + 113.18 * s; g.fillStyle = "rgba(0,0,0,0.35)"; g.beginPath(); g.ellipse(W / 2, ay - 12 * s, W * 0.24, H * 0.06, 0, 0, Math.PI * 2); g.fill(); _hdBlit(g, img, HD_BOX.player, 0, typeof hdRow === "function" ? hdRow(1, 1) : 1, W / 2, ay, s); return true; } catch (e) { /* the disc below */ }
+    if (img && typeof _hdBlit === "function" && typeof HD_BOX !== "undefined") {   // (its cell, HD_BOX.player in js/hdsprites.js, scaled to 86% of the canvas, its top 5% down)
+        try { const W = cv.width, H = cv.height, B = HD_BOX.player, s = H * 0.86 / B.ch, ay = H * 0.05 + (B.ay - B.oy) * s; g.fillStyle = "rgba(0,0,0,0.35)"; g.beginPath(); g.ellipse(W / 2, ay - 12 * s, W * 0.24, H * 0.06, 0, 0, Math.PI * 2); g.fill(); _hdBlit(g, img, HD_BOX.player, 0, typeof hdRow === "function" ? hdRow(1, 1) : 1, W / 2, ay, s); return true; } catch (e) { /* the disc below */ }
     }
     const k = cv.width / 72, gr = typeof g.createRadialGradient === "function" ? g.createRadialGradient(30 * k, 30 * k, 1, 36 * k, 38 * k, 26 * k) : null;
     if (gr) { gr.addColorStop(0, "rgba(255,255,255,0.85)"); gr.addColorStop(0.4, "#ffe733"); gr.addColorStop(1, "rgba(0,0,0,0.55)"); g.fillStyle = gr; } else g.fillStyle = "#ffe733";
