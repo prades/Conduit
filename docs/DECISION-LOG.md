@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-27 — The player is a tall old computer with a bulging monitor, floating on three wires
+- **Decision** (the owner, 2026-12-26 and 27): "a longer rectangle style body, that's more vertical"; the screen "2/3 of it"; not "the Play-Doh look", in "the real game"; "three wires [...] broken up frequencies that don't match", plain, shorter, a smaller wave; "Make the screen bulge out like an old CRT monitor", a prompt's cursor, "cool and cute faces that are super Dos"; dark grey; every outfit refitted; "Yes, push him live once the tests pass". Passed over: a body nearly twice the cube's height, beige, light running down the wires.
+- **Supersedes:** the black cube with four cables, in the game; the clay look for the player there (the clay sheet and `?clay` stay as they were). **Canonical:** `CLAY-STYLE.md` §10; `CHANGELOG.md`.
+
 ### 2026-12-26 — A dragged card is a spark ball, and a MOVE picks up the creature itself
 - **Decision** (the owner): a dragged card "should not be a card because it ends up being two big and covers up a lot [...] a kind of translucent digital ball"; of four drafts of its words, D, wrapped round its side. Passed over: curved over the top, a ring round the middle, a tag beside it.
 - **Decision** (the owner): "for the movement, you actually pick up the character model either from your hand cards or the movement card, or by picking up the creature and dragging him."

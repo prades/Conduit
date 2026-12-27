@@ -2,6 +2,15 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-27
+
+### Build `2026-11-17xw` · branch `claude/element-chart` (over main's `2026-11-17xt`; the owner, 2026-12-27: "Yes, push him live once the tests pass") · THE PLAYER, TALLER, WITH AN OLD MONITOR
+- **The owner:** "a longer rectangle style body, that's more vertical"; "three wires [...] broken up frequencies that don't match"; "Make the screen bulge out like an old CRT monitor [...] some cool and cute faces that are super Dos". The whole of it, word by word: `CLAY-STYLE.md` §10.
+- **The player** is one tall dark grey body, half again as tall as the cube was, floating on three short wires with a square wave of its own running down each. His screen, the top two thirds, swells out like an old monitor's: a `C:\>` prompt with a blinking cursor, his two green dashes, and every 5 seconds while he stands one of eight DOS faces. Angry, the screen is red and his eyes slant in.
+- **Refitted to it:** the Gambler's shirt, sunglasses and cigar, the Technomancer's spider mech, the Mutator's lab coat; and his flat pictures (the command center, the dialogue, the battle's YOU). The clay cube (`?clay`) is unchanged.
+- `design/evolutions/forms29.js`, `forms30.js`, `js/hdsprites.js`, `js/commandcenter.js`, `js/dialogue.js`, `img/hd/player*.png`; `tests/view3d.js` (THE PLAYER, new), `tests/hdsprites.js`.
+- **Verified:** VERIFIED_HERE
+
 ## 2026-12-26
 
 ### Build `2026-11-17xt` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17xq` (first stamped `xs` over main's `xp`; on main, the owner, 2026-12-26: "Merge") · DOUBLE EIGHT'S EIGHT BUDGET CARDS AND ITS PACK; HUNKER FIXED
