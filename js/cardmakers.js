@@ -31,7 +31,7 @@ const CARD_MAKERS = {   // name: as it signs its cards; does: what its cards do;
         gear: "venom_gland corrosive_reservoir mireblight siphon_field sap_vein nectar_heart dewburst siphon_slime regrowth_sac nematocyst crystal_spike_trio attuned_core",
         W: [250,378,260,530,359,660,494,600,570,640,534,610,540,600,610,800,710,725,770,644,619,769,806,430,545,780,632,914,782,774,686,774,756,605,699,740,801,1120,808,749,626,580,638,528,638,533,412,640,628,326,335,648,364,892,628,567,638,638,495,452,369,629,570,827,585,601,486] },   // (its names in small letters after the first, as on a label: game.html .mk-honeybane .fc-name; so its small letters' widths follow)
     elsewhere: { name: "ELSEWHERE", does: "MOVES THINGS", say: "You were never here.", size: 19, room: 188, ls: -0.05, light: true, k: "#6b2bff", col: "#7a3cff",
-        deck: "swap smoke_step bait void_pull phase_swap_tc splash undertow riptide tidal_surge crushing_tide spring_tide high_water catchwire res_warp_field res_riptide_current res_thin_air",
+        deck: "swap smoke_step bait void_pull phase_swap_tc lost_and_found deja_vu splash undertow riptide tidal_surge crushing_tide spring_tide high_water catchwire res_warp_field res_riptide_current res_thin_air",
         gear: "flux_cell vortex_core current_rider crashing_wave servo_oil hit_and_run wraithfire",
         W: [376,375,221,675,540,907,480,806,794,814,815,855,720,854,855,914,930,908,987,861,796,982,1033,391,691,931,816,1243,1040,1033,904,1033,924,845,781,997,902,1312,881,871,837] },
     offbrand: { name: "OFFBRAND", does: "CHEATS", say: "No receipt. No refunds.", size: 24, room: 194, ls: 0, light: true, k: "#b30f0f", col: "#b30f0f",

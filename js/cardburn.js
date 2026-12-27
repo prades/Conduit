@@ -1,4 +1,4 @@
-// THE WAYS TO PLAY A CARD, AND WHAT THEY DO TO A DECK: FIRE's BURN, TOXIC's DUMP and REFILL (its part below, "DUMP AND REFILL"), WATER's RECYCLE ("RECYCLE"), ELECTRIC's DRAW and MOREWATT!'s MULTIPACK ("DRAW, MULTIPACK"), ICE's ON ICE and KELVIN+CROSS's REFUND ("ON ICE AND REFUND").
+// THE WAYS TO PLAY A CARD, AND WHAT THEY DO TO A DECK: FIRE's BURN, TOXIC's DUMP and REFILL (its part below, "DUMP AND REFILL"), WATER's RECYCLE ("RECYCLE"), ELECTRIC's DRAW and MOREWATT!'s MULTIPACK ("DRAW, MULTIPACK"), ICE's ON ICE and KELVIN+CROSS's REFUND ("ON ICE AND REFUND"), FLUX's TRADE and ELSEWHERE's NEVER HERE ("TRADE AND NEVER HERE").
 // BURN, AND THE THREE WAYS TO PLAY A FIRE CARD (the owner, 2026-12-26: "Another way to make [a fire] card would be like pay less energy to use it, and then it's gone forever"; "build Fire", of the
 // agent's list, docs/CARD-REDESIGN.md §6.1). A card BURNED is gone for the rest of the battle: never in the discard pile, nothing brings it back; the next battle's deck has it again.
 //   NORMAL      its full price; it goes to the discard pile
@@ -28,12 +28,12 @@ const CARD_WAYS = {
     // TOXIC: NORMAL or REFILL. None on REAP THE ROT (it would pay for itself and come back), BAD BATCH (one deck could empty the other by itself) or MIASMA (it stays all battle)
     seep: { refill: true }, fester: { refill: true }, linger: { refill: true }, contagion: { refill: true }, corrode: { refill: true }, virulence: { refill: true }, noxious_cloud: { refill: true }, expiration_date: { refill: true },
 };
-const CARD_WAY_WORD = { cheap: "CHEAP", over: "OVERLOADED", refill: "REFILL" };
-function cardWayBurns(way) { return way === "cheap" || way === "over"; }   // (REFILL does not: its card goes back into the deck)
+const CARD_WAY_WORD = { cheap: "CHEAP", over: "OVERLOADED", refill: "REFILL", here: "FROM THE DISCARD PILE" };   // (here: NEVER HERE, below; never picked with a button)
+function cardWayBurns(way) { return way === "cheap" || way === "over" || way === "here"; }   // (REFILL does not: its card goes back into the deck)
 function cardPlayBurns(id, way) { return cardWayBurns(way) || !!(cardWaysOn() && CARD_CHANCE[id] && CARD_CHANCE[id].burns); }   // (a card BURNED once used, however it is played: one that RECYCLES)
 function cardWaysOn() { return typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && cardBattleOneHand(); }
 function cardWays(id) { return cardWaysOn() && Object.prototype.hasOwnProperty.call(CARD_WAYS, id) ? CARD_WAYS[id] : null; }
-function cardWay(id) { const W = cardWays(id), T = _cb.tc, w = W && T && T.way ? T.way[id] : null; return w && W[w] ? w : ""; }   // (yours: "", "cheap", "over" or "refill")
+function cardWay(id) { if (cardHereOut(_cb, id)) return "here"; const W = cardWays(id), T = _cb.tc, w = W && T && T.way ? T.way[id] : null; return w && W[w] ? w : ""; }   // (yours: "", "cheap", "over" or "refill"; "here": the one out of your discard pile, played before any other of it)
 function _cwPlanning() { return _cb.phase === "on" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }
 function cardWaySet(id, way) {   // the way picked for a card of your hand; true when it changed
     const W = cardWays(id), T = _cb.tc; if (!W || !_cwPlanning() || T.hand.indexOf(id) < 0 || (way && !W[way]) || cardWay(id) === way) return false;
@@ -42,7 +42,7 @@ function cardWaySet(id, way) {   // the way picked for a card of your hand; true
 function _cwReset(id) { if (_cb.tc && _cb.tc.way) delete _cb.tc.way[id]; }
 function cardWayCost(way, n) { return way === "cheap" ? Math.max(0, n - 1) : way === "refill" ? n + 1 : n; }
 // a card as it is played that way: its own table's row, with the way's numbers over it (`base`: the row it is, js/cardbattle.js _cbChanceId)
-function cardWayCard(id, way) { const C = CARD_CHANCE[id], W = C && way && Object.prototype.hasOwnProperty.call(CARD_WAYS, id) ? CARD_WAYS[id] : null; return !W ? C : Object.assign({}, C, way === "over" ? W.over : null, { base: C, way }, way === "over" ? { fx: cardFacePlain(W.face) } : null); }
+function cardWayCard(id, way) { if (way === "here" && CARD_CHANCE[id]) return Object.assign({}, CARD_CHANCE[id], CARD_CHANCE[id].here || null, { base: CARD_CHANCE[id], way }, CARD_CHANCE[id].hereFace ? { fx: cardFacePlain(CARD_CHANCE[id].hereFace) } : null); const C = CARD_CHANCE[id], W = C && way && Object.prototype.hasOwnProperty.call(CARD_WAYS, id) ? CARD_WAYS[id] : null; return !W ? C : Object.assign({}, C, way === "over" ? W.over : null, { base: C, way }, way === "over" ? { fx: cardFacePlain(W.face) } : null); }
 function cardWaySay(C) { return C && C.way ? " \u00b7 " + CARD_WAY_WORD[C.way] + (cardWayBurns(C.way) ? ", BURNED" : ", BACK INTO THE DECK") : ""; }   // (after its name in the banner and the log)
 
 // ── BURNING ──
@@ -189,7 +189,7 @@ function cardIcePut(H, kind, id) {   // a card of the hand ON ICE; its record, o
 }
 function cardIceBack(H) { const c = cardIce(H); if (!c) return false; H.tc.ice = null; _cwHandOf(H, c.kind).push(c.id); if (c.thaw) _cwThawAdd(H, c.id, 1); return true; }   // (undone: as if it never went)
 function cardIceOff(H) { const c = cardIce(H); if (!c) return null; H.tc.ice = null; _cwHandOf(H, c.kind).push(c.id); if (c.kind !== "energy") _cwThawAdd(H, c.id, 1); return c; }   // (taken back: 1 less, once)
-function cardIceWhy(id) { return cardIce(_cb) ? "A CARD IS ON ICE ALREADY" : _cb.en.hand.length || _cb.tc.hand.some((x, i) => x !== "shuffle" && i !== _cb.tc.hand.indexOf(id)) ? "" : "NO OTHER CARD TO PUT ON ICE"; }   // (COLD CASE with nothing to do: refused, never wasted)
+function cardIceWhy(id) { return cardIce(_cb) ? "A CARD IS ON ICE ALREADY" : _cb.en.hand.length || cardFreeHand(_cb, id).length ? "" : "NO OTHER CARD TO PUT ON ICE"; }   // (COLD CASE with nothing to do: refused, never wasted)
 function cardIceOffer(f, keep) { if (!cardWaysOn() || cardIceWhy(null)) return ""; _cb.ashPick = { f, round: _cb.round, id: "on_ice", ice: true, keep: keep || null }; return " \u00b7 TAP ICE ON A CARD"; }
 function cardIcePicking() { const P = _cb.ashPick; return !!P && !!P.ice && P.round === _cb.round && _cwPlanning(); }
 function cardIceNone() { if (!cardIcePicking()) return false; _cb.ashPick = null; _cb.say = { text: "NO CARD PUT ON ICE", until: _cbF() + 90 }; _cbRefresh(); return true; }
@@ -223,6 +223,66 @@ function cardFellHit(source, L, target) {   // FINISH: an enemy its attack knock
     const n = L.reduce((k, C) => k + ((C && C.fellBurn) || 0), 0), T = _cb.turn; if (!n || !source || !target || !(target.dead || !(target.health > 0))) return 0;
     let F = _cb.fellAt; if (!F || F.T !== T || F.u !== source) F = _cb.fellAt = { T, u: source, hit: new Set() }; if (F.hit.has(target)) return 0; F.hit.add(target); return cardFoeBurn(source, n, L.find(C => C && C.fellBurn).name);
 }
+
+// ── TRADE AND NEVER HERE (FLUX and ELSEWHERE; the owner, 2026-12-27: "Build", of the agent's draft, docs/CARD-REDESIGN.md §6.7) ──
+//   THE PILE'S OLD CARDS  `tc.old` ({ energy, tactic }: how many of each were in the discard pile as the round began, its draw done): only those may be picked or played, never one that went there this round
+//   TRADE      a card of the hand for any old card of its own side's discard pile, energy or tactic: the one given goes to the pile, the one picked to the hand, ready this round. LOST AND FOUND and SWAP
+//              offer it once they are played (_cb.ashPick with `trade`): GIVE on every card of the hand, then the pile opens and a tap takes one. A card that trades is BURNED (`burns`)
+//   NEVER HERE ELSEWHERE's cards (js/cardmakers.js; not one that is BURNED once used) may be played straight from the pile: one a round, at the full price, then BURNED. Yours is tapped in the pile and
+//              stands with the hand (`tc.here`: the ids out of the pile), outside its seven, till END TURN, when it goes back unplayed; played, its way is "here" (cardWay). `tc.hereAt`: the round's one is used
+//   DEJA VU    `here`: what its numbers are when it is played from the pile
+//   UNDO       takes back both, while you plan (notes "here" and "trade"); LOST AND FOUND taken back trades back too, unless the card it brought is in use
+//   a robot    has every such card of its pile to choose from as it plans (js/circuitcards.js), and one a round all the same
+// THE AGENT'S, PROVISIONAL: one a round; the full price; from the round after; which of a robot's cards it gives and takes
+function _cwTally(L) { const n = {}; for (const x of L) n[x] = (n[x] | 0) + 1; return n; }
+function cardPileMark(H) { const T = H && H.tc; if (!T || !cardWaysOn()) return; const D = _cbDiscardOf(H); T.old = { energy: _cwTally(D.energy), tactic: _cwTally(D.tactic) }; }   // (its round's draw done: js/cardbattle.js _cbYourTurn; js/circuitcards.js _ccDraw)
+function cardPileOldN(H, kind, id) { const T = H && H.tc, O = T && T.old; if (!O || !H.en || H.en.gives || !cardWaysOn()) return 0; let n = 0; for (const x of _cbDiscardOf(H)[kind]) if (x === id) n++; return Math.min(n, O[kind][id] | 0); }
+function cardPileOld(H) { const out = []; if (!H || !H.en || !H.tc || !H.tc.old) return out; for (const kind of ["energy", "tactic"]) for (const id in H.tc.old[kind]) if (cardPileOldN(H, kind, id) > 0) out.push([kind, id]); return out; }   // (each once)
+function _cwPileOut(H, kind, id) { if (cardPileOldN(H, kind, id) < 1) return false; const L = kind === "energy" ? H.en.used : H.tc.used; L.splice(L.indexOf(id), 1); H.tc.old[kind][id]--; return true; }
+function _cwPileIn(H, kind, id, old) { (kind === "energy" ? H.en.used : H.tc.used).push(id); if (old && H.tc.old) H.tc.old[kind][id] = (H.tc.old[kind][id] | 0) + 1; }   // (old: put back, as if it never left)
+
+function cardIsHere(id) { const C = CARD_CHANCE[id]; return !!C && !C.burns && typeof cardMakerOf === "function" && cardMakerOf(id) === "elsewhere" && !!tacticIs(id); }
+function cardHereOut(H, id) { const L = H && H.tc && H.tc.here; return !!L && L.indexOf(id) >= 0 && H.tc.hand.indexOf(id) >= 0; }
+function cardHereN(H) { const L = H && H.tc && H.tc.here; return L ? L.length : 0; }   // (out of the pile, not of the hand's seven: js/cardbattle.js _cbPileHandN)
+function cardHereOnly(H, id) { return cardHereOut(H, id) && H.tc.hand.indexOf(id) === H.tc.hand.lastIndexOf(id); }   // (the hand holds no other of it)
+function cardHereUsed(H) { return !!H && !!H.tc && H.tc.hereAt === _cwRoundKey(); }
+function cardHereList(H) { return !H || cardHereUsed(H) ? [] : cardPileOld(H).filter(c => c[0] === "tactic" && cardIsHere(c[1])).map(c => c[1]); }   // (what could be played from it now)
+function cardHereUp(H, id) { if (!_cwPileOut(H, "tactic", id)) return false; H.tc.hand.push(id); (H.tc.here = H.tc.here || []).push(id); return true; }
+function cardHereBack(H) { const T = H && H.tc, L = T && T.here; if (!L || !L.length) return 0; T.here = null; for (const id of L) { const i = T.hand.lastIndexOf(id); if (i < 0) continue; T.hand.splice(i, 1); _cwPileIn(H, "tactic", id, true); } return L.length; }   // (unplayed: back in the pile)
+function cardHereSpent(H, id) { const T = H.tc; T.hereAt = _cwRoundKey(); T.here = (T.here || []).filter(x => x !== id); cardHereBack(H); }   // (the round's one, played; a robot's others go back)
+function cardHereUnspent(H, id) { H.tc.hereAt = 0; H.tc.here = [id]; }   // (yours taken back: it stands with the hand again)
+function cardFreeHand(H, not) { const L = H.tc.hand.filter(x => x !== "shuffle"); for (const id of (H.tc.here || []).concat(not ? [not] : [])) { const i = L.lastIndexOf(id); if (i >= 0) L.splice(i, 1); } return L; }   // (the tactic cards of the hand itself, one of `not` aside: what may be given, burned or frozen)
+function cardHereWhy(id) { return !_cwPlanning() ? "ONLY WHILE YOU PLAN" : cardHereUsed(_cb) ? "ONE CARD A ROUND FROM THE DISCARD PILE" : !cardIsHere(id) ? "ONLY ELSEWHERE'S CARDS PLAY FROM THE PILE" : cardPileOldN(_cb, "tactic", id) < 1 ? "FROM NEXT ROUND" : ""; }
+function cardHereTake(id) {   // yours, tapped in the pile: it stands with the hand, to be played (another one out already goes back)
+    const say = w => { _cb.say = { text: _cbDullName("tactic", id) + " \u00b7 " + w, until: _cbF() + 120 }; _cbRefresh(); }; const w = cardHereWhy(id); if (w) { say(w); return false; }
+    cardHereBack(_cb); if (!cardHereUp(_cb, id)) return false; _cb.ashPick = null; _cbUndoNote("here", { id }); say("PLAY IT FROM YOUR DISCARD PILE, THEN IT IS BURNED"); return true;
+}
+function cardHerePut() { const id = (_cb.tc.here || [])[0]; if (!id || !_cwPlanning() || !cardHereBack(_cb)) return false; _cb.say = { text: _cbDullName("tactic", id) + " \u00b7 BACK IN YOUR DISCARD PILE", until: _cbF() + 90 }; _cbRefresh(); return true; }
+
+function cardTradeWhy(H, not) { return !cardFreeHand(H, not).length && !H.en.hand.length ? "NO OTHER CARD TO TRADE" : cardPileOld(H).length ? "" : cardDiscardN(H) ? "ONLY THIS ROUND'S CARDS ARE IN YOUR DISCARD PILE" : "YOUR DISCARD PILE IS EMPTY"; }   // (LOST AND FOUND with nothing to do: refused, never wasted)
+function cardTradeOffer(f, keep) { if (!cardWaysOn() || cardTradeWhy(_cb, null)) return ""; _cb.ashPick = { f, round: _cb.round, id: "trade", trade: true, keep: keep || null, give: null }; return " \u00b7 TAP GIVE ON A CARD TO TRADE"; }
+function cardTradePicking() { const P = _cb.ashPick; return !P || !P.trade || P.round !== _cb.round || !_cwPlanning() ? "" : P.give ? "take" : "give"; }   // (which half of it is waited for)
+function cardTradeNone() { if (!cardTradePicking()) return false; _cb.ashPick = null; _cb.say = { text: "NOTHING TRADED", until: _cbF() + 90 }; _cbRefresh(); return true; }
+function cardTradeGive(kind, id) {   // GIVE tapped: the card to give up; the pile opens to pick from (js/cardfan.js)
+    if (!cardTradePicking()) { _cb.ashPick = null; return false; } kind = kind === "energy" ? "energy" : "tactic"; if ((kind === "energy" ? _cb.en.hand : cardFreeHand(_cb)).indexOf(id) < 0) return false;
+    _cb.ashPick.give = { kind, id }; _cb.say = { text: _cbDullName(kind, id) + " \u00b7 TAP THE CARD YOU WANT FOR IT", until: _cbF() + 150 }; _cbRefresh(); return true;
+}
+function cardTradeDo(H, give, got) {   // the two cards change places; true when they did
+    const L = _cwHandOf(H, give.kind), i = L.indexOf(give.id); if (i < 0 || !_cwPileOut(H, got.kind, got.id)) return false; L.splice(i, 1); _cwPileIn(H, give.kind, give.id); _cwHandOf(H, got.kind).push(got.id); cardThawTrim(H); return true;
+}
+function cardTradeTake(kind, id) {   // a card of the pile tapped: the trade made
+    const P = _cb.ashPick; if (cardTradePicking() !== "take") return false; const rec = { give: P.give, got: { kind: kind === "energy" ? "energy" : "tactic", id } };
+    if (!cardTradeDo(_cb, rec.give, rec.got)) { _cb.say = { text: _cbDullName(kind, id) + " \u00b7 IT WENT THERE THIS ROUND", until: _cbF() + 120 }; _cbRefresh(); return false; }
+    _cb.ashPick = null; if (P.keep) P.keep.traded = rec; _cbShuffleCheck(); _cbUndoNote("trade", { rec, P }); const a = _cbDullName(rec.give.kind, rec.give.id), b = _cbDullName(rec.got.kind, rec.got.id);
+    _cb.say = { text: a + " TRADED FOR " + b, until: _cbF() + 120 }; _cbLogAdd("YOU TRADE " + a + " FOR " + b, "you"); _cbRefresh(); return true;
+}
+function cardTradeLive(rec) { return _cwHandOf(_cb, rec.got.kind).indexOf(rec.got.id) >= 0 && (rec.give.kind === "energy" ? _cb.en.used : _cb.tc.used).indexOf(rec.give.id) >= 0; }   // (both still where the trade put them)
+function _cwTradeBack(rec) { const L = _cwHandOf(_cb, rec.got.kind), U = rec.give.kind === "energy" ? _cb.en.used : _cb.tc.used; L.splice(L.lastIndexOf(rec.got.id), 1); U.splice(U.lastIndexOf(rec.give.id), 1); _cwPileIn(_cb, rec.got.kind, rec.got.id, true); _cwHandOf(_cb, rec.give.kind).push(rec.give.id); }
+function cardFluxUndoLive(u) { return u.k === "here" ? cardHereOut(_cb, u.id) : cardTradeLive(u.rec); }
+function cardFluxUndo(u) {   // (a trade undone: the offer stands again)
+    if (!cardFluxUndoLive(u)) return false; if (u.k === "here") { cardHereBack(_cb); return true; } _cwTradeBack(u.rec); if (u.P.keep) u.P.keep.traded = null; _cb.ashPick = Object.assign({}, u.P, { give: null }); return true;
+}
+function cardTradeRefund(r) { const P = _cb.ashPick; if (P && P.trade && P.keep === r) _cb.ashPick = null; if (r.traded) { _cwTradeBack(r.traded); r.traded = null; } }   // (LOST AND FOUND taken back: js/cardbattle.js cardBattleTcRefund, which refuses first when it cannot be)
 
 // ── SAVE AND WARRANTY (CORE and motherwall; the owner, 2026-12-26: "build Core", of the agent's draft, docs/CARD-REDESIGN.md §6.6) ──
 //   SAVE       CORE's habit: once a round, the first CORE tactic card a side plays that cost energy puts 1 of the energy paid for it back into its deck. It asks nothing else. As the round plays out
@@ -275,11 +335,11 @@ function cardRoundOver() { if (!(_cb.round > 0)) return; for (const H of [_cb, _
 // Its own chip, or letting it go there again, puts it away; so does END TURN)
 function cardFeedArm(f, id, foe, on, say) {   // (js/cardbattle.js _cbTcPlace, once everything else about the card is in order)
     const P = _cb.ashPick; if (P && P.id === id && P.f === f && P.on === on && P.round === _cb.round) { _cb.ashPick = null; return say(CARD_CHANCE[id].name + " PUT AWAY"); }
-    if (!_cb.tc.hand.some(x => x !== id && x !== "shuffle") && !_cb.en.hand.length) return say("NO OTHER CARD TO BURN");
+    if (!cardFreeHand(_cb).some(x => x !== id) && !_cb.en.hand.length) return say("NO OTHER CARD TO BURN");
     _cb.ashPick = { f, round: _cb.round, id, foe, on }; say("TAP BURN ON A CARD"); return true;
 }
 function cardFeedPick(kind, id) {   // a BURN chip tapped while FEED THE FIRE waits
-    const P = _cb.ashPick; if (!P || !P.id) return false; if (P.ice) return cardIcePick(kind, id); if (P.round !== _cb.round || !_cwPlanning()) { _cb.ashPick = null; return false; }
+    const P = _cb.ashPick; if (!P || !P.id) return false; if (P.ice) return cardIcePick(kind, id); if (P.trade) return cardTradeGive(kind, id); if (P.round !== _cb.round || !_cwPlanning()) { _cb.ashPick = null; return false; }
     if (id === P.id) { _cb.ashPick = null; _cbRefresh(); return true; }   // (its own chip: put away)
     const L = kind === "energy" ? _cb.en.hand : _cb.tc.hand, i = L.indexOf(id); if (i < 0 || id === "shuffle") return false;
     L.splice(i, 1); cardBurnAdd(_cb, id); _cb.ashPick = null; _cb.feeding = { kind, id, fire: cardIsFire(kind, id) }; let done = false;
@@ -317,10 +377,10 @@ function cardWaysLookWire(el, id, face) {
     }); wire();
 }
 function cardWayFace(d, id, as, cost) {   // a card of the hand drawn as it will be played: its price, its words, a mark on it (`as`, `cost`: a way to look at and the price it starts from, out of a battle)
-    const w = as || cardWay(id); if (!w || !d.querySelector) return; d.classList.add("cf-way-" + w);
+    const w = as || cardWay(id); if (!w || !d.querySelector) return; const H = w === "here"; d.classList.add("cf-way-" + w);
     const g = d.querySelector(".fc-cost b"); if (g && w !== "over") { const n = cardWayCost(w, cost === undefined ? tacticCost(id) : cost); g.textContent = n ? String(n) : "FREE"; if (g.parentNode.classList) g.parentNode.classList.toggle("free", !n); }
-    const x = d.querySelector(".fc-fx"), fc = CARD_WAYS[id].face; if (x && w === "over") x.innerHTML = typeof _cfFaceWords === "function" ? _cfFaceWords(id, fc) : cardFaceFx(fc);
-    const t = document.createElement("i"); t.className = "cf-way"; t.textContent = CARD_WAY_WORD[w]; d.appendChild(t);
+    const x = d.querySelector(".fc-fx"), fc = H ? CARD_CHANCE[id].hereFace : CARD_WAYS[id].face; if (x && (w === "over" || (H && fc))) x.innerHTML = typeof _cfFaceWords === "function" ? _cfFaceWords(id, fc) : cardFaceFx(fc);
+    const t = document.createElement("i"); t.className = "cf-way"; t.textContent = H ? "NEVER HERE" : CARD_WAY_WORD[w]; d.appendChild(t);
 }
 function cardPackFace(d, id, f) {   // the card of the hand that MULTIPACK makes cheaper now: its price, and the mark that says why (f: the follower whose cards are shown, or none)
     if (!d.querySelector || !cardPackIs(_cb, id)) return; const C = CARD_CHANCE[id], n = f && !C.team ? cardBattleCost(f, "chance", id) : cardPackCut(_cb, id, cardThawCut(_cb, id, tacticClassCard(id) ? 0 : tacticCost(id))); if (f && !C.team ? !cardPackOff(f, id) : tacticClassCard(id) || !tacticCost(id)) return;
