@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-27 — METAL: the three looks, and the whole line built in the test chamber
+- **Decision** (the owner, by interview and picture rounds): DEADWEIGHT, SILVERHOOD and the ACCELERATOR BUG, their looks, attacks, abilities and Ultimates; METAL's everyday status is BLEEDING, whose time restarts when hit again; "METAL: build everything", to be asked again before anything goes live.
+- **Superseded by it:** the STATIC ORB as METAL's Brawler (2026-12-11). The MANTA RAY as METAL's Technician (2026-12-18): an open question.
+- **Where:** `METAL-LINE.md`; the numbers and names of §6 are the agent's, provisional.
+
 ### 2026-12-27 — Energy held: the hand ducks, the followers' tiles grow, the open card lights
 - **Decision** (the owner): while energy is dragged from the hand to a follower "the hand needs to minimize, and the cards for the creatures should get a little bigger"; the tile under the finger "should grow bigger, indicating that you're putting the energy on it"; over a follower's open card, "it should get highlighted".
 - A look only. The sizes and the gold are the agent's, provisional. `UI-STYLE.md` (ENERGY HELD); build `2026-11-17yq`.

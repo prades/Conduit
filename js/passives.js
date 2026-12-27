@@ -35,6 +35,10 @@ const FORM_PASSIVES = {
     sundew: [{ name: "NECTAR DRIP", rule: "An ally ending a MOVE next to it heals 1 (once per ally a round)." }],
     shrub: [{ name: "BRAMBLE LINE", rule: "An enemy crossing a hex next to it during a MOVE loses 1 hex of that move (once per enemy)." }],
     coralcrab: [{ name: "ROOTED GROUND", rule: "Allies next to it cannot be pushed." }],
+    // THE METAL LINE (js/metalmoves.js; docs/METAL-LINE.md §6): the names place-holders from the owner's words
+    deadweight: [{ name: "BUILDS UP SPEED", rule: "Each hex it rolls itself makes its next attack 10% stronger, 50% at most. Counted fresh each turn it rolls; an attack uses it up." }],
+    silverhood: [{ name: "OPENS WOUNDS", rule: "Every hit of its own does 30% more damage to an enemy that is BLEEDING." }],
+    acceleratorbug: [{ name: "FRIENDS NEARBY ARE FAST", rule: "A friend that starts the round next to it moves 1 hex farther that round." }],
     // THE ROCK LINE (js/rockmoves.js; docs/ROCK-LINE.md §8): the names place-holders from the owner's words
     grindstone: [{ name: "CHEWS ITS ARMOR BACK", rule: "Each time it chews an enemy (its Basic, its teeth in BREATHE IN, its Ultimate) it heals 6% of its health." }],
     capstone: [{ name: "CRYSTAL CHARGES", rule: "A round without attacking stores a charge, 2 at most. Its next beam (Basic or Ultimate) is 50% stronger for each and uses them all." }],
@@ -63,6 +67,7 @@ function passivesRoundStart() {
     for (const side of [_psSquad(), _psFoes()]) for (const u of side) if (u.evolved === "maw") for (const e of _psEnemies(u)) if (_psAdj(u, e)) { _ps.cold.add(e); _psLog(e, "COLD SNAP · MOVE −1"); }
     const due = _ps.shadow.filter(r => r.round === _cb.round - 1); _ps.shadow = _ps.shadow.filter(r => r.round >= _cb.round);
     for (const r of due) if (r.u && !r.u.dead && r.u.health > 0 && typeof _cbTcStatus === "function") { _cbTcStatus(r.u, "glitch", 1, r.by); _psLog(r.u, "EVENT SHADOW · GLITCHED"); _psWord(r.u, "GLITCHED", "#bb66ff"); }
+    if (typeof metalRoundStart === "function") metalRoundStart();   // (FRIENDS NEARBY ARE FAST: js/metalmoves.js)
     passivesBurrowSync();
     if (typeof _ts !== "undefined") for (const Z of _ts.zones.slice()) if (Z.k === "ember" && Z.left > 0) for (const g of _psAllies(Z.by)) if (cardHexKey(_cbSq(g)[0], _cbSq(g)[1]) === [...Z.keys][0]) { passivesEmberTake(Z, g); break; }
 }
@@ -71,6 +76,7 @@ function passivesTiles(u, n) {
     if (!_psOn() || !u || !(n > 0)) return n;
     if (u.evolved === "mimic") n = Math.max(n, 3);
     if (_ps.cold.has(u) && !(u.slowed > 0)) n = Math.max(1, n - 1);
+    if (typeof metalTiles === "function") n = metalTiles(u, n);   // (FRIENDS NEARBY ARE FAST, FAST LANE: js/metalmoves.js)
     return n;
 }
 // BRAMBLE LINE: entering a hex next to an enemy Thornwhip costs an extra hex of the move, once per enemy
@@ -124,6 +130,7 @@ function passivesWakeBlocks(at) { return !!at && at._psWakeR === _cb.round && _p
 // EMBER PICKUP: noted as the attack is ordered/cast, left as its slot ends
 function passivesAttackNote(u, target) { if (u && u.evolved === "embercowl") _ps.emberPend = { u, target: target || null, round: _cb.round }; }
 function passivesSlotEnd(u) {
+    if (typeof metalSlotEnd === "function") metalSlotEnd(u);   // (the hook's spikes, the knives' way back, the speed used up: js/metalmoves.js)
     if (typeof rockSlotEnd === "function") rockSlotEnd(u);   // (the teeth of BREATHE IN, the charges a beam used: js/rockmoves.js)
     const P = _ps.emberPend; if (!P || P.u !== u) return; _ps.emberPend = null;
     if (!_psOn() || u.dead || typeof _tsZone !== "function") return;
@@ -139,7 +146,7 @@ function passivesEmberTake(Z, g) {
     _psLog(g, "EMBER PICKUP · +" + (n || 1) + " FIRE"); _psWord(g, "+1 FIRE", PASSIVES.emberCol);
 }
 // PRESSURE VALVE (js/cardbattle.js _cbTcStatus, js/status.js primaryStatusOnHit): true when the status vented
-const _PS_STATUS = { poison: t => t.poisoned > 0 || t.toxicWeakened > 0, slow: t => t.slowed > 0, glitch: t => t.glitched > 0, blind: t => t.blinded > 0, burn: t => t.burning > 0, soak: t => t.soaked > 0, stun: t => t.stunned > 0, shred: t => t.defenseShredded > 0 };
+const _PS_STATUS = { poison: t => t.poisoned > 0 || t.toxicWeakened > 0, slow: t => t.slowed > 0, glitch: t => t.glitched > 0, blind: t => t.blinded > 0, burn: t => t.burning > 0, bleed: t => t.bleeding > 0, soak: t => t.soaked > 0, stun: t => t.stunned > 0, shred: t => t.defenseShredded > 0 };
 function passivesValve(t, kind, src) {
     if (!_psOn() || _ps.venting || !t || t.evolved !== "seeper" || !_PS_STATUS[kind] || !_PS_STATUS[kind](t)) return false;
     _ps.venting = true;
@@ -156,7 +163,7 @@ function passivesPushRefuse(t, own) {
 }
 function passivesPushTiles(src, tiles, to) { return src && src.evolved === "hydrastone" && !to ? tiles + 1 : tiles; }   // UNDERCURRENT (pushes only, not pulls)
 // outgoing damage (js/helpers.js applyDamage): JELLY BODY's round of +25%
-function passivesOutMult(src, hit) { if (src && src.evolved === "capstone" && typeof rockOutMult === "function") return rockOutMult(src, hit); return src && src.evolved === "jellyram" && src._psJellyUntil >= _cb.round && _psOn() ? PASSIVES.jellyMult : 1; }
+function passivesOutMult(src, hit) { if (src && src.evolved === "deadweight" && typeof metalOutMult === "function") return metalOutMult(src, hit); if (src && src.evolved === "capstone" && typeof rockOutMult === "function") return rockOutMult(src, hit); return src && src.evolved === "jellyram" && src._psJellyUntil >= _cb.round && _psOn() ? PASSIVES.jellyMult : 1; }
 // ADOBE HIGH GROUND / DUSTJAW AMBUSH read the round's movement
 function passivesNoMove(u) { return !!u && !_psMoved(u); }
 // CONDUCTIVE SKIN (js/cardbattle.js cardBattleEnergyBoost): electric counts as matching next to a Manta Ray

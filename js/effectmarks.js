@@ -17,7 +17,7 @@ const FX_MARKS = {
     heal:   { word: "HEALS",         col: "#ff8fc8" }, hurt:  { word: "HURTS ITSELF", col: "#ff6b7d", bad: true },
 };
 // a status keeps the icon it has on the enemies' labels (js/cardbattle.js CB_PIN_COND): what putting it on is called
-const FX_STATUS_DOES = { burning: "BURNS", poisoned: "POISONS", soaked: "SOAKS", stunned: "STUNS", slowed: "SLOWS", asleep: "PUTS TO SLEEP", glitched: "GLITCHES", shredded: "SHREDS", blinded: "BLINDS" };
+const FX_STATUS_DOES = { burning: "BURNS", bleeding: "MAKES IT BLEED", poisoned: "POISONS", soaked: "SOAKS", stunned: "STUNS", slowed: "SLOWS", asleep: "PUTS TO SLEEP", glitched: "GLITCHES", shredded: "SHREDS", blinded: "BLINDS" };
 // WHAT EACH DIE FACE AND CARD SHOWS. A mark is its key; =WORD, its own word here; ? only sometimes (its words say when); ! against it. st_: a status's icon; el_: an element's (el_own: its own; el_last:
 // the one it borrows). Several are split by |
 const FX_FACE = {
@@ -217,7 +217,7 @@ function _fxLast(t) { return t.replace(/ (\S{1,16})$/, "\u00a0$1"); }   // (a se
 // Each tile has its SHORT FORM beside the full one, its symbols each with their short words (the owner, 2026-12-26: "whenever the amount of information on the card gets too long, you can simplify it.
 // Each of those tabs can be simplified into their simplified jargon"): the card shows one or the other, never both. A status's own, from its words (js/cardinfo.js CARD_WORDS): a mark where one
 // says it, else plain words; the choice is the agent's, PROVISIONAL
-const FX_COND = { poisoned: "soft", soaked: "more", shredded: "more", burning: "=LOSES HEALTH", slowed: "=MOVES LESS", stunned: "=LOSES ITS TURN", glitched: "=LOSES AN ATTACK", blinded: "=MISSES MORE" };
+const FX_COND = { poisoned: "soft", soaked: "more", shredded: "more", burning: "=LOSES HEALTH", bleeding: "=LOSES HEALTH", slowed: "=MOVES LESS", stunned: "=LOSES ITS TURN", glitched: "=LOSES AN ATTACK", blinded: "=MISSES MORE" };
 function fxRows(u, shorts) {   // (shorts: for the creature's card alone; the screen before it has no short form)
     const gems = L => L.map(m => '<i class="' + (m.bad ? "bad" : "") + '">' + fxGem(m.k, u, 17) + "</i>").join("");
     const brief = L => L.map(m => _fxTok(m, u, true, 14)).join(""), row = (pic, name, on, marks, t, but, c, short) => '<div class="fx-r" style="--c:' + c + '"><i class="fx-p"' + pic + '</i><div class="fx-w"><b>' + _fxHtml(name) + "</b>" + (marks ? '<span class="fx-ms">' + marks + "</span>" : "") + (on ? "<small>" + _fxHtml(on) + "</small>" : "") + "</div>" + (t || but ? "<p>" + _fxLast(t || "") + (but ? ' <span class="fx-but">But: ' + _fxLast(but) + "</span>" : "") + "</p>" : "") + (shorts && short ? '<div class="fx-js">' + short + "</div>" : "") + "</div>";

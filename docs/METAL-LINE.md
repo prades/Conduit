@@ -1,6 +1,6 @@
 # Metal: the metal line of followers
 
-- **Status:** Designed in part, by interview (question boxes, 2026-12-27). Looks being drafted (§5); nothing built. Every number is open.
+- **Status:** Designed in part, by interview (question boxes, 2026-12-27). The three looks approved the same day (§5). **Implemented in the test chamber only** (2026-12-27, §6): everything but the map uses. No player can meet or get METAL. Every number and name in §6 is the agent's, PROVISIONAL.
 - **The ask** (the owner, 2026-12-27): three pencil sketches, two of them with METAL written on them, one of those also NEW.
 - **The pattern:** `ROCK-LINE.md` (the line before it). METAL's place on the element chart (beats ICE, ROCK, BLOOM; weak to FIRE, ELECTRIC, GROUND): `COMBAT.md` §11.
 - The capitals below (BALL, DIAMOND, BUG) are working names until each creature is named.
@@ -107,3 +107,24 @@
 - **Round 12** (`round12-silverhood.jpg`, `round12-together.jpg`, `round12-at-rest.gif`): **SILVERHOOD's** hood rounded at its peak; his kunai plain cut facets, a long diamond blade, a four-sided grip, a small diamond at its end, no binding and no ring. A one ridge across the blade, as sketched; B a flat diamond table cut into it, as a gem's. Waiting for the owner.
   - **The owner's answer of round 12** (2026-12-27): "This looks good, except the Kuai need to be always facing towards the there need to be horizontal and they need to be like orienting around his head, but not going under his body or towards the ground they're staying level to his eyes". *The agent's reading:* the hood's top and the geometric kunai (one ridge, A's) are right; only how they float changes.
 - **Round 13** (`round13-circling.gif`, `round13-silverhood.jpg`): **SILVERHOOD's** kunai lie level and circle his head at the height of his eyes, never higher or lower. Which way they point was cut off in the owner's words, so both: A always the way he faces; B the way they go round. Waiting for the owner.
+  - **The owner's answer of round 13** (2026-12-27): "SILVERHOOD: A, always ahead". **SILVERHOOD's look is approved** with it, his kunai always pointing the way he faces.
+
+## 6. As built, in the test chamber (2026-12-27, branch `claude/element-chart`)
+**What the owner picked:** "METAL: build everything". Implemented and verified by `tests/metalmoves.js` (the rules, both sides) and `tests/view3d.js` (each look drawn). **All numbers and names below are the agent's, PROVISIONAL**, but the lane's 2 by 3 and its 2 turns, the owner's.
+
+- **METAL** is an element of the game, `unfound` (`js/config.js`): no egg, pack, shop, robot or recruit is METAL. Its colour `#7d93b8`.
+- **BLEEDING** (`js/combat.js` `applyBleed`): three turns, 0.72 of the attacker's power in all; the same chance as every everyday status (25%, 15% in a card battle). An everyday METAL hit on one already bleeding **always** starts its time over, at the same strength (*the agent's reading of "the timer restarts"*). Red drops on the body, its own mark, its own words.
+
+| | DEADWEIGHT, Brawler | SILVERHOOD, Mage | ACCELERATOR BUG, Technician |
+|---|---|---|---|
+| Species | Spine-legged | Elemental | Drone |
+| Everyday | CHAIN WHIP, 0.55 × its attack, Slashing | TWIN KNIVES, a Mage's shot, Piercing | PRONG JAB, 0.45 × its attack, Piercing |
+| Second, 2 energy | CHAIN HOOK: one enemy within 4 hexes, 60% of its basic hit, dragged to its side, 40% more on its spikes (none if it cannot be moved) | THERE AND BACK: a line 5 hexes long, 35% going out and 35% coming back | FAST LANE: 2 hexes wide, 3 long, in one of six directions; friends in it walk 2 hexes farther in their next 2 turns; nobody hurt; not without a friend in it |
+| Ability | BUILDS UP SPEED: +10% on its next attack for each hex it rolled itself that turn, 50% at most | OPENS WOUNDS: 30% more damage to a bleeding enemy | FRIENDS NEARBY ARE FAST: a friend next to it as the round begins walks 1 hex farther |
+| Ultimate, 5 energy | SKY DROP: a hex within 5 and the 6 round it, 2 × its power, Crushing; it lands there | ONE FOR EVERYONE: every enemy, 1.2 × its power, Piercing | LAUNCH THE TEAM: each friend lands beside the enemy nearest it, 1.5 × that friend's own power, in its own element |
+
+- **Its cards:** METAL ENERGY (a cut steel diamond) and its ward CHAINMAIL LINER (`WARD-CARDS.md`), quick drafts to approve. The attack cards have **no picture of their own yet**.
+- **The robots:** one with METAL's three casts all six moves and has the abilities, by the same rules. It opens its FAST LANE only when it can strike nobody from where it stands.
+- **In a fight in real time** (the fallback): plain stand-ins; LAUNCH THE TEAM moves nobody there.
+- **Files:** `js/metalmoves.js`, `view3d/attacks_metal.js`, `design/evolutions/forms49.js` (Nos. 964 to 966).
+- **Not built:** their map uses, a robot who sends them, how a player finds METAL.

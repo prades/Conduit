@@ -13,6 +13,7 @@ const CARD_WORDS = {
     POISONED: "it hits 40% weaker, but loses no health.",
     SOAKED: "electric, ice and toxic hits on it do +25%. It may lose a turn.",
     BURNING: "it loses health each turn. Slashing, Piercing and Crushing hits on it do +25%.",
+    BLEEDING: "it loses health each turn. Hit again, the turns start over.",
     SHREDDED: "every hit on it does +25% damage.",
     SLOWED: "it walks fewer hexes.",
     STUNNED: "it loses its turn.",
@@ -300,7 +301,7 @@ function _ciAttack(f, kind, id) {
     return [split + boost, strong.length && t !== "none" ? "Against " + _ciList(strong) : kind === "ult" ? "Most enemies are in its reach" : "", weak.length && t !== "none" ? "Against " + _ciList(weak) : ""];
 }
 // ── INSTINCT: from the rule itself (js/cardbattle.js _cbInstEl: the element a card counts for; the second and each further one of an element in your round +1) ──
-const _CI_HARM = /\[\[(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|PUSH|PULL)\]\]/;
+const _CI_HARM = /\[\[(POISONED|SOAKED|BURNING|BLEEDING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|PUSH|PULL)\]\]/;
 function cardInfoEl(c) {   // the element a card counts for, or null
     if (c.k === "tactic") { const d = typeof tacticDef === "function" ? tacticDef(c.id) : null; if (!d || d.team) return null; if (d.attune) return "own"; return typeof _cbInstEl === "function" ? _cbInstEl(c.f || {}, "chance", c.id) : null; }
     if (c.k === "attack") return /^(basic|move|ult)$/.test(c.kind) && c.f && c.f.element && c.f.element !== "none" ? c.f.element : null;
@@ -381,7 +382,7 @@ function cardStackHTML(id, way) {
 }
 // the pane's insides. `pairs`: the battle's own line
 function _ciEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|DUMP|RECYCLE|DRAW|ON ICE|REFUND|MULTIPACK|STACKER|SAVED|SAVE|WARRANTY|TRADES|TRADE|BURNED|BURN|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
+function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|BLEEDING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|DUMP|RECYCLE|DRAW|ON ICE|REFUND|MULTIPACK|STACKER|SAVED|SAVE|WARRANTY|TRADES|TRADE|BURNED|BURN|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
 function cardInfoHTML(I, pairs) {
     if (!I) return ""; const row = (cls, k, v) => v ? '<div class="ci-r ' + cls + '"><i>' + k + "</i><p>" + v + "</p></div>" : "";
     return (I.how ? '<div class="ci-how">' + _ciHi(I.how) + "</div>" : "") + (I.stack || "") + row("know", "GOOD TO KNOW", _ciHi(I.know)) + row("inst", "INSTINCT", I.inst ? _ciHi(I.inst) + (pairs ? "<em>" + _ciHi(pairs) + "</em>" : "") : "")
