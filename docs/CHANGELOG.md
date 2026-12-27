@@ -4,12 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17yy` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-11-17yv` over main's `yu`, then `2026-11-17yy` over main's `yw`; not on main) · WHO GOES FIRST: YOUR FOLLOWERS' TILES IN SPEED ORDER
+### Build `2026-11-17yy` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-11-17yv` over main's `yu`, then `2026-11-17yy` over main's `yw`; on main on the owner's "Push", 2026-12-27) · WHO GOES FIRST: YOUR FOLLOWERS' TILES IN SPEED ORDER
 - **The owner:** "I want there to be a speed tier list. [...] whoever is supposed to go first in your squad, he'll be marked number 1, and then they'll also be placed in the right order, descending order, who goes first, and maybe like a speed marks, like little notches on the right side of the card or the tile."
 - **In a battle** your followers' tiles stand in the order they act in, the fastest at the top; notches on the right edge say the speed: one SLOW (orange), two NORMAL (yellow), three FAST (green), SPEED written beside them ("you should have it say speed on there as well"), as the owner asked of the first look: "red, yellow, and green", "Or green yellow and orange". HAIR TRIGGER, LATE BLOOM, PACE TRADE and the speed cards move the tiles as they are placed. The tiles were numbered 1, 2, 3 at first; the owner, before it was on main: "remove the 123 on the left side of the roster and push it back to the wall corner". The enemies' places are not shown.
 - **The roster's place** (the owner: "I want the left side bottom roster to have the player commander tile a little bit pushed towards the middle, and then that whole bracket pushed back into the corner more"): your tile 24 px further in, over your followers' pictures; the whole roster against the wall, in the corner.
 - **No rule changed:** the round's order is read from one function now, by the round and by the tiles (`js/cardbattle.js` `cardBattleSquadOrder`, `_cbSpeedKey`, `_cbSpeedCmp`). `UI-STYLE.md`, The speed order on your followers' tiles.
-- **Verified:** `tests/uniform.js` and `tests/cardbattle.js` (twelve rounds of drawn speeds and cards: the told order is the round's), and in a browser at 1180 by 820 and 1024 by 768. Not tried on an iPad.
+- **Verified:** `tests/uniform.js` and `tests/cardbattle.js` (twelve rounds of drawn speeds and cards: the told order is the round's), and in a browser at 1180 by 820 and 1024 by 768; the full run, 163 suites, all passing (commit `ae549d00`). Not tried on an iPad.
 
 ### Build `2026-11-17yw` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17yu`; on main on the owner's "Push it all", 2026-12-27) · THE ELECTRO SKINK RUNS FASTER THE MORE ENERGY IT HAS
 - **The owner:** "There should be a creature that gets faster the more energy it has. You should figure out which one that is, and that should be its new passive."
