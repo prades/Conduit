@@ -1,4 +1,4 @@
-// THE WAYS TO PLAY A CARD, AND WHAT THEY DO TO A DECK: FIRE's BURN, TOXIC's DUMP and REFILL (its part below, "DUMP AND REFILL"), WATER's RECYCLE ("RECYCLE"), ELECTRIC's DRAW and MOREWATT!'s MULTIPACK ("DRAW, MULTIPACK"), ICE's ON ICE and KELVIN+CROSS's REFUND ("ON ICE AND REFUND"), FLUX's TRADE and ELSEWHERE's NEVER HERE ("TRADE AND NEVER HERE").
+// THE WAYS TO PLAY A CARD, AND WHAT THEY DO TO A DECK: FIRE's BURN, TOXIC's DUMP and REFILL (its part below, "DUMP AND REFILL"), WATER's RECYCLE ("RECYCLE"), ELECTRIC's DRAW and MOREWATT!'s MULTIPACK ("DRAW, MULTIPACK"), ICE's ON ICE and KELVIN+CROSS's REFUND ("ON ICE AND REFUND"), FLUX's TRADE and ELSEWHERE's NEVER HERE ("TRADE AND NEVER HERE"), BLOSSOM's RECYCLE you pick ("A RECYCLE YOU PICK").
 // BURN, AND THE THREE WAYS TO PLAY A FIRE CARD (the owner, 2026-12-26: "Another way to make [a fire] card would be like pay less energy to use it, and then it's gone forever"; "build Fire", of the
 // agent's list, docs/CARD-REDESIGN.md §6.1). A card BURNED is gone for the rest of the battle: never in the discard pile, nothing brings it back; the next battle's deck has it again.
 //   NORMAL      its full price; it goes to the discard pile
@@ -27,6 +27,8 @@ const CARD_WAYS = {
     nothing_left_to_lose: { cheap: true, over: { pyre: 0.15, pyreMax: 0.9 }, say: "+15% each, up to +90%", face: "<<This attack:>> {{+15%}} damage for each card you have burned this battle, up to {{+90%}}." },
     // TOXIC: NORMAL or REFILL. None on REAP THE ROT (it would pay for itself and come back), BAD BATCH (one deck could empty the other by itself) or MIASMA (it stays all battle)
     seep: { refill: true }, fester: { refill: true }, linger: { refill: true }, contagion: { refill: true }, corrode: { refill: true }, virulence: { refill: true }, noxious_cloud: { refill: true }, expiration_date: { refill: true },
+    // HONEYBANE's other cards (BLOSSOM, 2026-12-27; docs/CARD-REDESIGN.md §6.8), RALLY among them. None on RESTORE (up to 3 energy: it would pay for itself for ever), EARLY BLOOM, SECOND SPRING and WASH AWAY (BURNED) or GREENHOUSE (it stays all battle)
+    mend: { refill: true }, cleanse: { refill: true }, bloom_burst: { refill: true }, late_bloom: { refill: true }, handoff: { refill: true }, perennial: { refill: true }, rally: { refill: true },
 };
 const CARD_WAY_WORD = { cheap: "CHEAP", over: "OVERLOADED", refill: "REFILL", here: "FROM THE DISCARD PILE" };   // (here: NEVER HERE, below; never picked with a button)
 function cardWayBurns(way) { return way === "cheap" || way === "over" || way === "here"; }   // (REFILL does not: its card goes back into the deck)
@@ -75,7 +77,7 @@ function cardPyreMult(C, source) { return C.pyre > 0 ? 1 + Math.min(C.pyreMax, C
 //   DUMP n     the top n cards of the OTHER side's deck go to its discard pile, energy or tactic, named in the log for both to see. An empty deck: nothing to dump, and no defeat
 //   REFILL     yours waits in `tc.back` while you still plan (so RESET and UNDO give it back: no card you draw meanwhile can be it) and is shuffled in as your round plays out; a robot's goes in at once
 function cardDeckIn(H, kind, id) {   // a card ("e" energy, "t" tactic) into a deck, at a place of chance: the deck's order and its two lists kept in step
-    const P = _cbPileSync(H), k = Math.floor(_cbRnd() * (P.length + 1)); let n = 0; for (let i = 0; i < k; i++) if (P[i] === kind) n++;
+    const P = _cbPileSync(H), k = Math.floor(_cbRnd() * (P.length + 1)); let n = 0; H.tc.home = (H.tc.home | 0) + 1;   /* (every card that goes back in passes here: PERENNIAL counts them, cardHomeN) */ for (let i = 0; i < k; i++) if (P[i] === kind) n++;
     P.splice(k, 0, kind); (kind === "e" ? H.en.pool : H.tc.pool).splice(n, 0, id);
 }
 function cardRefillIn(H, id) { cardDeckIn(H, "t", id); }
@@ -124,7 +126,8 @@ function cardRecycle(source, n, name) {   // one of a side's recycles its own si
 }
 function cardRecycleWhy(f) { return cardRecyclable(_cbHolderOf(f)).length ? "" : !cardWaysOn() || !cardDiscardN(_cbHolderOf(f)) ? "YOUR DISCARD PILE IS EMPTY" : "ONLY THIS ROUND'S CARDS ARE IN YOUR DISCARD PILE"; }   // (SPRING TIDE with nothing to bring back: refused, never wasted)
 // HIGH WATER: what its hit is multiplied by, for the cards in its own side's deck as it lands (js/cardbattle.js _cbModsMerge); a card played as REFILL this round is in the deck by then
-function cardFullN(H) { return H ? _cbPileLeft(H) + ((H.tc && H.tc.back) || []).length : 0; }
+function cardBackN(H) { const T = H && H.tc; return T ? (T.back || []).length + (T.rec || []).length : 0; }   // (yours, waiting beside the deck till the round plays out: REFILLs, and a RECYCLE you picked)
+function cardFullN(H) { return H ? _cbPileLeft(H) + cardBackN(H) : 0; }
 function cardFullMult(C, source) { return C.full > 0 ? 1 + Math.min(C.fullMax, C.full * cardFullN(_cbHolderOf(_cbFrom(source)))) : 1; }
 
 // ── DRAW, MULTIPACK AND THE ROUND'S CARDS (ELECTRIC; the owner, 2026-12-26: "build Electric", of the agent's draft, docs/CARD-REDESIGN.md §6.4) ──
@@ -311,6 +314,41 @@ function _cwTradeBack(rec) { const L = _cwHandOf(_cb, rec.got.kind), U = rec.giv
 function cardFluxUndoLive(u) { return u.k === "here" ? cardHereOut(_cb, u.id) : cardTradeLive(u.rec); }
 function cardFluxUndo(u) {   // (a trade undone: the offer stands again)
     if (!cardFluxUndoLive(u)) return false; if (u.k === "here") { cardHereBack(_cb); return true; } _cwTradeBack(u.rec); if (u.P.keep) u.P.keep.traded = null; _cb.ashPick = Object.assign({}, u.P, { give: null }); return true;
+}
+
+// ── A RECYCLE YOU PICK, AND PERENNIAL (BLOSSOM; the owner, 2026-12-27: "build Blossom", of the agent's draft, docs/CARD-REDESIGN.md §6.8) ──
+//   `pick: n`  (SECOND SPRING, EARLY BLOOM; each BURNED once used) up to n cards of your discard pile, energy or tactic, that YOU pick go back into your deck. Only those there before this round (`tc.old`, above).
+//              Played, the pile opens (_cb.picks: the offers waiting, the first is asked for): a tap marks a card, a tap on DONE takes them out of the pile. They wait in `tc.rec` ([kind, id]) and are shuffled
+//              in as your round plays out (cardPickFlush), so UNDO and RESET give them back. The pile shut, the strip over your tile opens it again; END TURN takes what is marked
+//   PERENNIAL  `spring`: every follower of the squad heals so much for each card that has gone back into its side's deck this battle, however it did (cardDeckIn: RECYCLE, REFILL, SAVE, WARRANTY, REFUND,
+//              OPEN CIRCUIT), those waiting to go back this round too, itself not
+// No robot plays them (docs/FACILITY-CIRCUIT.md §4)
+function cardHomeN(H, own) { return H && H.tc ? Math.max(0, (H.tc.home | 0) + cardBackN(H) - (own ? 1 : 0)) : 0; }   // (own: PERENNIAL itself, played as REFILL)
+function cardSpringShare(C, H) { return Math.min(C.springMax, C.spring * cardHomeN(H, C.way === "refill")); }
+function cardPickOffer(f, keep, C) { if (!cardWaysOn() || !cardPileOld(_cb).length) return ""; (_cb.picks = _cb.picks || []).push({ f, round: _cb.round, n: C.pick, name: C.name, keep: keep || null, marks: [], fresh: true }); return " \u00b7 PICK UP TO " + C.pick; }
+function cardPicking() { const P = (_cb.picks || [])[0]; return P && P.round === _cb.round && _cwPlanning() ? P : null; }   // (the offer that waits for its cards)
+function cardPickN(P, kind, id) { return P.marks.filter(m => m[0] === kind && m[1] === id).length; }
+function cardPickTap(kind, id) {   // a card of the pile tapped: marked, once more if there are more of it, else its marks off
+    const P = cardPicking(); kind = kind === "energy" ? "energy" : "tactic"; if (!P) return false; const n = cardPickN(P, kind, id), all = cardPileOldN(_cb, kind, id); if (all < 1) return false;
+    if (n < all && P.marks.length < P.n) { P.marks.push([kind, id]); return true; } if (!n) { _cb.say = { text: P.n + " AT MOST \u00b7 TAP A MARKED ONE TO LEAVE IT", until: _cbF() + 90 }; _cbRefresh(); return false; }
+    P.marks = P.marks.filter(m => m[0] !== kind || m[1] !== id); return true;
+}
+function _cwPickTake(P) {   // what is marked, out of the pile and beside the deck
+    const T = _cb.tc, L = P.marks.filter(m => _cwPileOut(_cb, m[0], m[1])); _cb.picks = (_cb.picks || []).filter(x => x !== P); if (!L.length) return L;
+    for (const m of L) (T.rec = T.rec || []).push(m); P.marks = L; if (P.keep) P.keep.picked = L; return L;
+}
+function _cwCards(n) { return n + (n === 1 ? " CARD" : " CARDS"); }
+function cardPickDone() {   // DONE
+    const P = cardPicking(); if (!P) return false; const L = _cwPickTake(P); if (L.length) { _cbUndoNote("repick", { P, rec: L }); _cbShuffleCheck(); }
+    _cb.say = { text: P.name + " \u00b7 " + (L.length ? _cwCards(L.length) + " BACK INTO YOUR DECK" : "NOTHING PUT BACK"), until: _cbF() + 120 }; _cbRefresh(); return true;
+}
+function _cwPickBack(L) { const T = _cb.tc; T.rec = (T.rec || []).filter(m => L.indexOf(m) < 0); for (const m of L) _cwPileIn(_cb, m[0], m[1], true); }   // (into the pile again, as if they never left)
+function cardPickUndoLive(u) { const R = _cb.tc.rec || []; return u.rec.length > 0 && u.rec.every(m => R.indexOf(m) >= 0); }
+function cardPickUndo(u) { if (!cardPickUndoLive(u)) return false; _cwPickBack(u.rec); if (u.P.keep) u.P.keep.picked = null; u.P.fresh = true; (_cb.picks = _cb.picks || []).unshift(u.P); return true; }   // (the offer stands again, its marks as they were)
+function cardPickRefund(r) { _cb.picks = (_cb.picks || []).filter(P => P.keep !== r); if (r.picked && r.picked.length) _cwPickBack(r.picked); r.picked = null; }   // (its card taken back: js/cardbattle.js cardBattleTcRefund)
+function cardPickFlush() {   // your round plays out: what is marked taken, and all of it into the deck, said in the log
+    const T = _cb.tc; for (const P of (_cb.picks || []).slice()) if (P.round === _cb.round && T) _cwPickTake(P); _cb.picks = []; const L = T && T.rec; if (!L || !L.length) return 0; T.rec = [];
+    for (const m of L) cardDeckIn(_cb, m[0] === "energy" ? "e" : "t", m[1]); _cbLogAdd(_cwCards(L.length) + " YOU PICKED BACK INTO YOUR DECK \u00b7 " + L.map(m => _cbDullName(m[0], m[1])).join(", "), "you"); return L.length;
 }
 function cardTradeRefund(r) { const P = _cb.ashPick; if (P && P.trade && P.keep === r) _cb.ashPick = null; if (r.traded) { _cwTradeBack(r.traded); r.traded = null; } }   // (LOST AND FOUND taken back: js/cardbattle.js cardBattleTcRefund, which refuses first when it cannot be)
 

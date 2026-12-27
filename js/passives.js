@@ -17,7 +17,7 @@ const FORM_PASSIVES = {
     gooproxy: [{ name: "SPLIT ATTENTION", rule: "The first attack each round on an ally next to it rolls INTELLIGENCE, even if that ally did not move." }],
     embercowl: [{ name: "EMBER PICKUP", rule: "Every attack it makes (Basic, Secondary, Ultimate) leaves a fire-energy pickup on the target's hex. It or an ally moving onto or through it gains 1 fire energy. Gone at the end of the next round." }],
     thermite: [{ name: "DEEP BURROW", rule: "Next to its own THERMAL VENT it counts as BLOCKING for free. Its BLOCK stops 65% of blockable damage instead of half." }],
-    electroskink: [{ name: "STATIC WAKE", rule: "Enemies it passes next to during a MOVE gain no Instinct ticks that round. It wins pace ties in the order." }],
+    electroskink: [{ name: "RUNNING CURRENT", rule: "The more energy it has, the faster it is: each energy on it, up to 3, lets its MOVE go 1 hex farther and has it act earlier." }],
     thunderhead: [{ name: "GROUNDING ROD", rule: "The first electric energy that would lapse on any ally each round moves to it instead (once a round)." }],
     hovershell: [{ name: "CONDUCTIVE SKIN", rule: "Allies next to it treat electric energy as matching for the +10% Secondary/Ultimate bonus, whatever their element (total bonus still capped at +30%)." }],
     jellyram: [{ name: "JELLY BODY", rule: "Knockback and pushes do not move it. A push that tries makes its attacks 25% stronger for one round." }],
@@ -35,6 +35,10 @@ const FORM_PASSIVES = {
     sundew: [{ name: "NECTAR DRIP", rule: "An ally ending a MOVE next to it heals 1 (once per ally a round)." }],
     shrub: [{ name: "BRAMBLE LINE", rule: "An enemy crossing a hex next to it during a MOVE loses 1 hex of that move (once per enemy)." }],
     coralcrab: [{ name: "ROOTED GROUND", rule: "Allies next to it cannot be pushed." }],
+    // THE METAL LINE (js/metalmoves.js; docs/METAL-LINE.md §6): the names place-holders from the owner's words
+    deadweight: [{ name: "BUILDS UP SPEED", rule: "Each hex it rolls itself makes its next attack 10% stronger, 50% at most. Counted fresh each turn it rolls; an attack uses it up." }],
+    silverhood: [{ name: "OPENS WOUNDS", rule: "Every hit of its own does 30% more damage to an enemy that is BLEEDING." }],
+    acceleratorbug: [{ name: "FRIENDS NEARBY ARE FAST", rule: "A friend that starts the round next to it moves 1 hex farther that round." }],
     // THE ROCK LINE (js/rockmoves.js; docs/ROCK-LINE.md §8): the names place-holders from the owner's words
     grindstone: [{ name: "CHEWS ITS ARMOR BACK", rule: "Each time it chews an enemy (its Basic, its teeth in BREATHE IN, its Ultimate) it heals 6% of its health." }],
     capstone: [{ name: "CRYSTAL CHARGES", rule: "A round without attacking stores a charge, 2 at most. Its next beam (Basic or Ultimate) is 50% stronger for each and uses them all." }],
@@ -43,8 +47,8 @@ const FORM_PASSIVES = {
 function passiveOf(u) { const id = typeof u === "string" ? u : u && u.evolved; return (id && FORM_PASSIVES[id]) || null; }
 function passiveText(u) { const P = passiveOf(u); return P ? P.map(p => p.name + ": " + p.rule).join(" ") : "PASSIVE · NONE"; }
 
-const PASSIVES = { jellyMult: 1.25, bombMult: 2, bombRounds: 3, bombR: 2, threadTurns: 2, emberCol: "#ff7a2a", threadCol: "#8dff4a", bombCol: "#ff4a1c" };
-const _ps = { cold: new Set(), shadow: [], splitUsed: new Set(), wake: new Set(), nectar: new Set(), tremor: new Set(), bramble: new Set(), emberPend: null, venting: false };
+const PASSIVES = { jellyMult: 1.25, bombMult: 2, bombRounds: 3, bombR: 2, threadTurns: 2, emberCol: "#ff7a2a", threadCol: "#8dff4a", bombCol: "#ff4a1c", currentMax: 3, currentPace: 0.1 };   // (current: RUNNING CURRENT, the energies that count and what each adds to its pace in the order; provisional)
+const _ps = { cold: new Set(), shadow: [], splitUsed: new Set(), nectar: new Set(), tremor: new Set(), bramble: new Set(), emberPend: null, venting: false };
 function _psOn() { return typeof _cb !== "undefined" && _cb.phase === "on"; }
 function _psSquad() { return typeof _cbSquad === "function" ? _cbSquad().filter(a => a && !a.dead && a.health > 0) : []; }
 function _psFoes() { return (_cb.foes || []).filter(a => a && !a.dead && a.health > 0 && !_cb.out.has(a)); }
@@ -59,18 +63,29 @@ function _psMoved(u) { const s0 = _cb.sq0 && _cb.sq0.get(u); if (!s0) return fal
 // SHADOW lands, per-round marks clear, DEEP BURROW re-read, ember pickups under a standing ally collected
 function passivesRoundStart() {
     if (!_psOn()) return;
-    _ps.cold = new Set(); _ps.splitUsed.clear(); _ps.wake.clear(); _ps.nectar.clear(); _ps.tremor.clear(); _ps.bramble.clear(); _ps.emberPend = null;
+    _ps.cold = new Set(); _ps.splitUsed.clear(); _ps.nectar.clear(); _ps.tremor.clear(); _ps.bramble.clear(); _ps.emberPend = null;
     for (const side of [_psSquad(), _psFoes()]) for (const u of side) if (u.evolved === "maw") for (const e of _psEnemies(u)) if (_psAdj(u, e)) { _ps.cold.add(e); _psLog(e, "COLD SNAP · MOVE −1"); }
     const due = _ps.shadow.filter(r => r.round === _cb.round - 1); _ps.shadow = _ps.shadow.filter(r => r.round >= _cb.round);
     for (const r of due) if (r.u && !r.u.dead && r.u.health > 0 && typeof _cbTcStatus === "function") { _cbTcStatus(r.u, "glitch", 1, r.by); _psLog(r.u, "EVENT SHADOW · GLITCHED"); _psWord(r.u, "GLITCHED", "#bb66ff"); }
+    if (typeof metalRoundStart === "function") metalRoundStart();   // (FRIENDS NEARBY ARE FAST: js/metalmoves.js)
     passivesBurrowSync();
     if (typeof _ts !== "undefined") for (const Z of _ts.zones.slice()) if (Z.k === "ember" && Z.left > 0) for (const g of _psAllies(Z.by)) if (cardHexKey(_cbSq(g)[0], _cbSq(g)[1]) === [...Z.keys][0]) { passivesEmberTake(Z, g); break; }
 }
-// MOVE hexes (js/cardbattle.js _cbTiles): Rift Mimic 3, COLD SNAP −1 (worse-of with SLOWED)
+// RUNNING CURRENT (the owner, 2026-12-27: "There should be a creature that gets faster the more energy it has. You should figure out which one that is, and that should be its new passive"; the ELECTRO SKINK, in
+// STATIC WAKE's place; docs/PASSIVES.md §1a): the energies on it now, of any element, at most currentMax; yours and a robot's form alike. Read live: energy spent or gone, it is slower again
+function passivesCurrent(u) {
+    if (!u || u.evolved !== "electroskink" || !_psOn()) return 0;
+    const E = _cb.en && _cb.en.on ? _cb.en.on.get(u) : null, L = E && E.length ? E : typeof circuitEnergyOf === "function" ? circuitEnergyOf(u) : [];
+    return Math.min(PASSIVES.currentMax, L.length);
+}
+function passivesPace(u) { return 1 + PASSIVES.currentPace * passivesCurrent(u); }   // (its place in the round's order: js/cardbattle.js cardBattleSpeedOf)
+// MOVE hexes (js/cardbattle.js _cbTiles): Rift Mimic 3, RUNNING CURRENT +1 an energy, COLD SNAP −1 (worse-of with SLOWED)
 function passivesTiles(u, n) {
     if (!_psOn() || !u || !(n > 0)) return n;
     if (u.evolved === "mimic") n = Math.max(n, 3);
+    n += passivesCurrent(u);
     if (_ps.cold.has(u) && !(u.slowed > 0)) n = Math.max(1, n - 1);
+    if (typeof metalTiles === "function") n = metalTiles(u, n);   // (FRIENDS NEARBY ARE FAST, FAST LANE: js/metalmoves.js)
     return n;
 }
 // BRAMBLE LINE: entering a hex next to an enemy Thornwhip costs an extra hex of the move, once per enemy
@@ -79,12 +94,12 @@ function passivesStepCost(u, x, y, used) {
     for (const e of _psEnemies(u)) if (e.evolved === "shrub") { const q = _cbSq(e); if (Math.hypot(q[0] - x, q[1] - y) < 1.2) return 2; }
     return 1;
 }
-// a hex entered on a walk (js/cardbattle.js _cbWalkTick): STATIC WAKE, THREAD TRIP laying + crossing,
+// a hex entered on a walk (js/cardbattle.js _cbWalkTick): RUNNING CURRENT said, THREAD TRIP laying + crossing,
 // ember pickup, BRAMBLE LINE said once
 function passivesStep(u, c) {
     if (!_psOn() || !u || !c) return;
     if (typeof rockStep === "function") rockStep(u, c);   // (RING OF STONES: js/rockmoves.js)
-    if (u.evolved === "electroskink") for (const e of _psEnemies(u)) { const q = _cbSq(e); if (Math.hypot(q[0] - c[0], q[1] - c[1]) < 1.2 && e._psWakeR !== _cb.round) { e._psWakeR = _cb.round; _psLog(e, "STATIC WAKE · NO INSTINCT THIS ROUND"); _psWord(e, "STATIC WAKE", "#ffe733"); } }
+    { const v = passivesCurrent(u); if (v && u._psCurR !== _cb.round) { u._psCurR = _cb.round; _psLog(u, "RUNNING CURRENT · +" + v + (v === 1 ? " HEX" : " HEXES")); _psWord(u, "RUNNING CURRENT", "#ffe733"); } }
     if (u.evolved === "blightspider" && typeof _tsZone === "function") { const k = cardHexKey(c[0], c[1]); const has = _ts.zones.some(Z => Z.k === "webthread" && Z.by === u && Z.left > 0 && Z.keys.has(k)); if (!has) _tsZone("webthread", [[c[0], c[1]]], u, PASSIVES.threadTurns); }
     if (typeof _ts !== "undefined") { const k = cardHexKey(c[0], c[1]);
         for (const Z of _ts.zones) { if (!(Z.left > 0) || !Z.keys.has(k)) continue;
@@ -119,11 +134,10 @@ function passivesRolls(u, t, moved) {
 }
 function passivesMissed(u, t) { if (t && t.evolved === "voidstar" && u && _psEnemies(t).indexOf(u) >= 0) _ps.shadow.push({ u, by: t, round: _cb.round }); }
 function passivesBlocked(u, t) { passivesMissed(u, t); }   // EVENT SHADOW: blocked counts as missed (js/cardbattle.js cardBattleBlockedAttack)
-// STATIC WAKE: a marked unit's ticks do not land (js/cardbattle.js instinctTick, js/circuitcards.js circuitInstTick)
-function passivesWakeBlocks(at) { return !!at && at._psWakeR === _cb.round && _psOn(); }
 // EMBER PICKUP: noted as the attack is ordered/cast, left as its slot ends
 function passivesAttackNote(u, target) { if (u && u.evolved === "embercowl") _ps.emberPend = { u, target: target || null, round: _cb.round }; }
 function passivesSlotEnd(u) {
+    if (typeof metalSlotEnd === "function") metalSlotEnd(u);   // (the hook's spikes, the knives' way back, the speed used up: js/metalmoves.js)
     if (typeof rockSlotEnd === "function") rockSlotEnd(u);   // (the teeth of BREATHE IN, the charges a beam used: js/rockmoves.js)
     const P = _ps.emberPend; if (!P || P.u !== u) return; _ps.emberPend = null;
     if (!_psOn() || u.dead || typeof _tsZone !== "function") return;
@@ -139,7 +153,7 @@ function passivesEmberTake(Z, g) {
     _psLog(g, "EMBER PICKUP · +" + (n || 1) + " FIRE"); _psWord(g, "+1 FIRE", PASSIVES.emberCol);
 }
 // PRESSURE VALVE (js/cardbattle.js _cbTcStatus, js/status.js primaryStatusOnHit): true when the status vented
-const _PS_STATUS = { poison: t => t.poisoned > 0 || t.toxicWeakened > 0, slow: t => t.slowed > 0, glitch: t => t.glitched > 0, blind: t => t.blinded > 0, burn: t => t.burning > 0, soak: t => t.soaked > 0, stun: t => t.stunned > 0, shred: t => t.defenseShredded > 0 };
+const _PS_STATUS = { poison: t => t.poisoned > 0 || t.toxicWeakened > 0, slow: t => t.slowed > 0, glitch: t => t.glitched > 0, blind: t => t.blinded > 0, burn: t => t.burning > 0, bleed: t => t.bleeding > 0, soak: t => t.soaked > 0, stun: t => t.stunned > 0, shred: t => t.defenseShredded > 0 };
 function passivesValve(t, kind, src) {
     if (!_psOn() || _ps.venting || !t || t.evolved !== "seeper" || !_PS_STATUS[kind] || !_PS_STATUS[kind](t)) return false;
     _ps.venting = true;
@@ -156,7 +170,7 @@ function passivesPushRefuse(t, own) {
 }
 function passivesPushTiles(src, tiles, to) { return src && src.evolved === "hydrastone" && !to ? tiles + 1 : tiles; }   // UNDERCURRENT (pushes only, not pulls)
 // outgoing damage (js/helpers.js applyDamage): JELLY BODY's round of +25%
-function passivesOutMult(src, hit) { if (src && src.evolved === "capstone" && typeof rockOutMult === "function") return rockOutMult(src, hit); return src && src.evolved === "jellyram" && src._psJellyUntil >= _cb.round && _psOn() ? PASSIVES.jellyMult : 1; }
+function passivesOutMult(src, hit) { if (src && src.evolved === "deadweight" && typeof metalOutMult === "function") return metalOutMult(src, hit); if (src && src.evolved === "capstone" && typeof rockOutMult === "function") return rockOutMult(src, hit); return src && src.evolved === "jellyram" && src._psJellyUntil >= _cb.round && _psOn() ? PASSIVES.jellyMult : 1; }
 // ADOBE HIGH GROUND / DUSTJAW AMBUSH read the round's movement
 function passivesNoMove(u) { return !!u && !_psMoved(u); }
 // CONDUCTIVE SKIN (js/cardbattle.js cardBattleEnergyBoost): electric counts as matching next to a Manta Ray
@@ -216,4 +230,4 @@ function passivesMurkBlocks(f, e) {
         for (let s = 0.25; s < L; s += 0.25) { const k = cardHexKey(a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L); if (k !== k0 && k !== k1 && Z.keys.has(k)) return true; } }
     return false;
 }
-function passivesClear() { _ps.cold.clear(); _ps.shadow = []; _ps.splitUsed.clear(); _ps.wake.clear(); _ps.nectar.clear(); _ps.tremor.clear(); _ps.bramble.clear(); _ps.emberPend = null; }
+function passivesClear() { _ps.cold.clear(); _ps.shadow = []; _ps.splitUsed.clear(); _ps.nectar.clear(); _ps.tremor.clear(); _ps.bramble.clear(); _ps.emberPend = null; }

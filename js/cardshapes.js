@@ -98,7 +98,7 @@ function cardShapeDef(f, kind, id) {
     return (typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.spread && CARD_SPREAD_SHAPES[id] && typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(f, id) ? CARD_SPREAD_SHAPES[id] : null) || CARD_SHAPES[id] || CARD_SHAPES._basic;
 }
 // where it is let go: "foe" (on an enemy), "tile" (on a floor square), "any" (anywhere)
-function cardShapeAim(def) { return !def ? "foe" : def.tech || ((def.ground || def.rock) && def.aim) ? def.aim : def.kind === "blast" || def.kind === "decoy" ? "tile" : def.kind === "ring" || def.self || def.all ? "any" : def.ult && !_CS_KINDS[def.kind] && typeof cardUltAim === "function" ? cardUltAim(def) : "foe"; }
+function cardShapeAim(def) { return !def ? "foe" : def.tech || ((def.ground || def.rock || def.metal) && def.aim) ? def.aim : def.kind === "blast" || def.kind === "decoy" ? "tile" : def.kind === "ring" || def.self || def.all ? "any" : def.ult && !_CS_KINDS[def.kind] && typeof cardUltAim === "function" ? cardUltAim(def) : "foe"; }
 const _CS_KINDS = { one: 1, chain: 1, line: 1, zigzag: 1, fan: 1, swap: 1, blast: 1, decoy: 1, ring: 1 };   // (the kinds laid here; an Ultimate's own are laid by js/cardults.js)
 // THE SHAPE of `f`'s card aimed at `aim` (an enemy of the battle; a floor square { x, y }; nothing): its squares (`hit`, lit; `eff`, effect only), the enemies it takes in (`mask`), the one it is
 // aimed at (`main`), what the move's own first look finds (`aim`: its target, the square of a blast as a point, or for a ring the enemies in it), a fan's shots (`rays`), a blast's square (`tile`).
@@ -180,7 +180,7 @@ function cardShapeFor(f, kind, id, aim) {
         S.mask = heal ? [] : _csOn(foes, tiles); S.aim = heal ? foes.slice() : S.mask.slice();
         if (!heal && !S.mask.length) return bad("NO ENEMY IN ITS HEXES");
         break; }
-    default: return def.rock && !def.ult && typeof rockMoveShape === "function" ? rockMoveShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.ground && def.aim && typeof groundMoveShape === "function" ? groundMoveShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.tech && typeof techSecondShape === "function" ? techSecondShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.ult && typeof cardUltShape === "function" ? cardUltShape(def, S, { f, A, foes, E, T, q, V, bad }) : null;   // (a Technician's new Secondary: js/techsecond.js)
+    default: { const m = def.metal && typeof metalMoveShape === "function" ? metalMoveShape(def, S, { f, A, foes, E, T, q, V, bad }) : null; if (m) return m; } return def.rock && !def.ult && typeof rockMoveShape === "function" ? rockMoveShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.ground && def.aim && typeof groundMoveShape === "function" ? groundMoveShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.tech && typeof techSecondShape === "function" ? techSecondShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.ult && typeof cardUltShape === "function" ? cardUltShape(def, S, { f, A, foes, E, T, q, V, bad }) : null;   // (a Technician's new Secondary: js/techsecond.js)
     }
     S.maskSet = new Set(S.mask);
     return S;
@@ -261,7 +261,7 @@ function cardShapeFace(f, kind, id) {
     case "decoy": target = "A hex in reach"; break;
     case "tunnel": target = "A hex in " + (typeof GROUND_MOVES !== "undefined" ? GROUND_MOVES.tunnel.reach : 6) + ", walls too"; break;   // (DUST FEELER's TUNNEL: js/groundmoves.js)
     case "ring": { const o = def.alt ? def.alt(f) : null, r = o ? _csV(o.r, f) : V(def.r), n = _csSquares(r, true); target = n > 24 ? "Within " + r + " hexes of it" : "The " + n + " hexes round it"; break; }
-    default: if (def.rock) target = rockMoveTarget(def.kind); if (def.tech) target = def.target || "";   // (a Technician's new Secondary: js/techsecond.js)
+    default: if (def.metal) target = metalMoveTarget(def.kind); if (def.rock) target = rockMoveTarget(def.kind); if (def.tech) target = def.target || "";   // (a Technician's new Secondary: js/techsecond.js)
     }
     const key = kind === "basic" ? (def === CARD_SHAPES._corrodeShot ? "_corrodeShot" : null) : id, sp = kind === "move" && CARD_BATTLE.spread && typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(f, id);
     let fx = sp ? _csSpreadSays(f, id) : key && CARD_SAYS[key] ? CARD_SAYS[key](f) : kind === "basic" ? _csEveryday(f) : "";
@@ -290,7 +290,7 @@ function _csSpreadSays(f, id, short) {   // (short: without the follower's own m
 function _csEveryday(f) {
     const k = typeof primaryStatusOf === "function" ? primaryStatusOf(f) : null, fx = k && typeof PRIMARY_STATUS_FX !== "undefined" ? PRIMARY_STATUS_FX[k] : null; if (!fx) return "";
     const odds = typeof primaryStatusOdds === "function" ? primaryStatusOdds(f, true) : 0.15;   // (a card battle's chance, the same for every form: js/combat.js)
-    const word = { stun: "STUNNED", slow: "SLOWED", poison: "POISONED", blind: "BLINDED", glitch: "GLITCHED", burn: "BURNING", soak: "SOAKED" }[k] || String(k).toUpperCase();
+    const word = { stun: "STUNNED", slow: "SLOWED", poison: "POISONED", blind: "BLINDED", glitch: "GLITCHED", burn: "BURNING", bleed: "BLEEDING", soak: "SOAKED" }[k] || String(k).toUpperCase();
     return "<<Each hit:>> " + (odds >= 1 ? "" : _csN(Math.round(odds * 100) + "%") + " chance the enemy is ") + _csKw(word) + " for " + _csT(fx.frames) + ".";   // (said as a chance, build 2026-11-17fl: "1 hit in 4" read as every fourth hit, which it never was; the owner, 2026-12-04)
 }
 
@@ -339,6 +339,7 @@ function cardShapeShot(p, actor) {
 function cardShapeFire(f, id, S) {
     if (typeof techSecondIs === "function" && techSecondIs(id)) return techSecondFire(f, id, S);   // (a Technician's new Secondary: its own, js/techsecond.js)
     if (typeof groundMoveIs === "function" && groundMoveIs(id)) return groundMoveFire(f, id, S);   // (a GROUND form's second attack: its own, js/groundmoves.js)
+    if (typeof metalMoveIs === "function" && metalMoveIs(id)) return metalMoveFire(f, id, S);   // (a METAL form's: js/metalmoves.js)
     if (typeof rockMoveIs === "function" && rockMoveIs(id)) return rockMoveFire(f, id, S);   // (a ROCK form's: js/rockmoves.js)
     if (typeof equipCardAtkIs === "function" && equipCardAtkIs(id)) return equipCardAtkFire(f, id, S);   // (A CARD ATTACK, its third attack: js/cards.js, 2026-12-21)
     const mv = typeof MOVES !== "undefined" ? MOVES[id] : null; if (!mv || typeof _altFire !== "function" || !S) return false;
@@ -468,6 +469,7 @@ function _csStayBite(e) { const by = e.by || (e.on && e.on.by) || e._cbBy; retur
 function cardShapeStays(at) {
     if (typeof _cb === "undefined") return;
     if (typeof techSecondTurn === "function") techSecondTurn(at);   // (the Technicians' zones on the battle's clock: js/techsecond.js)
+    if (typeof metalTurn === "function") metalTurn(at);   // (what the METAL line's battle leaves on a fighter: js/metalmoves.js)
     if (typeof rockTurn === "function") rockTurn(at);   // (CAPSTONE's RING OF STONES: js/rockmoves.js)
     if (typeof groundTurn === "function") groundTurn(at);   // (ADOBE's BOULDER: it lands as the round after next begins: js/groundmoves.js)
     const f0 = _cbF();

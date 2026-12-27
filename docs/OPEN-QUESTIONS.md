@@ -22,6 +22,10 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-26, GRAVEL and the robots that ask** (`ROCK-LINE.md` §9, `FACILITY-CIRCUIT.md` §2.15), all the agent's to approve or change: GRAVEL's lines, his decks and how GRIND plays, that he stands in the East Rubble; every robot's new question words; asking from 4 tiles and falling quiet past 6.
 
+**Open 2026-12-27, the METAL line** (`METAL-LINE.md` §6, built in the test chamber): every number and name there; the energy card's and the ward's pictures; the attack cards' pictures (none drawn); a robot who sends them, and how a player finds METAL; their map uses. And the MANTA RAY: the owner said on 2026-12-18 that it is METAL's Technician; the ACCELERATOR BUG is that now, and the MANTA RAY is electric in the code: does it stay electric?
+
+**Found 2026-12-27, the attack pose held in a card battle:** once a turn is over the game stops counting an attack's motion (`js/npc.js`, `attackAnim` stays at 2.0), so a follower's body stays in its attack pose until it acts again (read in the engine for JELLY RAM too). METAL's three ease back to rest in the 3D view (`view3d/attacks_metal.js` `swing`); the others not changed. Settle all of them?
+
 **Open 2026-12-26, the ROCK line** (`ROCK-LINE.md` §5): GRINDSTONE's, CAPSTONE's and AMBERLASH's map uses; the names, costs and numbers of their second attacks, abilities and Ultimates (built 2026-12-26 with the agent's, the table in §8), and whether the last AMBERLASH of a side may hide (it cannot now); how ROCK is found. **In the test chamber since 2026-12-26 (§7), the agent's to approve:** the everyday attacks' names (GRINDING CHEW, CRYSTAL BEAM, TONGUE WHIP) and damage, the ward's name ROCKFALL NET, ROCK's amber colour, emblem, card texture and gem; and what ATTUNED CORE should do for ROCK, which has no status.
 
 **Fixed 2026-12-26, build `2026-11-17xh`: two on one hex** (found on main's `2026-11-17vc`: in a battle with the CORE Carrier two bodies could end a round on one hex). A robot's form that passes over the others (POURS THROUGH, HOVER) had its walk cut short at BULWARK's line, on a hex it was only passing over. Its walk now loses its last hexes until it ends on a free one (`js/cardbattle.js` `_cbWalkCut`).
@@ -227,6 +231,13 @@ The look and the species are **answered** and built. **Open:**
 ## GRAVEL behind the rubble (found 2026-12-27, build `2026-11-17xv`; `ROCK-LINE.md` §9)
 - **What the code does:** GRAVEL stands in the East Rubble, and the only way in is shut by `sd_rubble_east` (kind `rubble_heap`), which nothing in the game opens. No path leads to him and he never asks for a fight. The nearest floor you can walk to, the High Ledge Room, is 4.7 tiles from him over a wall; a tap on him counts from 6 tiles, so that may be the only way to fight him, by accident. ROCK is won only from him.
 - **Answered 2026-12-27:** GRAVEL stays (the owner: "Gravel is fine where he is"; passed over: moving him somewhere open). *Still open:* whether something is to clear the rubble one day, and what.
+
+## BLOSSOM's cards, a RECYCLE you pick, and REFILL (2026-12-27, build `2026-11-17yw`; `CARD-REDESIGN.md` §6.8)
+~~The list; REFILL on HONEYBANE's cards; the pick; PERENNIAL.~~ **Answered 2026-12-27: "build Blossom", approved as listed.** To see in play:
+- Does MEND coming back round after round make a fight drag? (Measured by script: no clear answer.) If so, REFILL comes off MEND first.
+- Does PERENNIAL come up late enough to be worth its 2 energy, and too much at 30%?
+- Is it clear that the pile waits for your taps, and that DONE ends it?
+- A BLOOM robot: a character of its own, to be interviewed first.
 
 ## FLUX's cards, TRADE and NEVER HERE (2026-12-27, build `2026-11-17yr`; `CARD-REDESIGN.md` §6.7)
 ~~The list; TRADE's cards BURNED; one card from the discard pile a round, at its full price; NEVER HERE on ELSEWHERE's WATER cards too.~~ **Answered 2026-12-27: "Build", approved as listed.** To see in play:
@@ -1294,6 +1305,8 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 11. **The enemies' plan:** whom they go for and whether they block, picked as the round begins (before your cards); a lure or BAIT you place outranks it, SMOKE STEP hides from it; HOUSE EDGE, played while you plan, still lowers their block odds (the roll is read against the odds at END TURN). Keep?
 12. **The strip** along the bottom while the round plays out (yours teal, theirs red, the one acting lit, `· BLOCKS` on a blocker) and the log's lines (`BY SPEED · ...`, `A TIE · A COIN FLIP · MAGE FIRST`, `... MISSES (IT MOVED)`): words and look the agent's ("Will make it pretty later").
 
+13. **The squad's order on its tiles** (2026-12-27, build `2026-11-17yy`, `UI-STYLE.md`): should the enemies' tiles have their speed notches too? (Whether a tie should be settled as the round begins, so the numbers were always 1, 2, 3, went with the numbers, removed the same day.)
+
 ### 2-intel. INTELLIGENCE and FROST MAW (2026-12-19; `COMBAT.md` §12, `INSTINCT-BATTLES.md` §9; implemented, not stamped): what is the agent's
 1. **The tiers' values** (lowest 55%, low 65%, average 75%, high 85%, highest 95%) and the tier read from each of the owner's vibes. One table to retune: `js/evolution.js` `INTELLIGENCE`.
 2. **An egg's** (a follower with no form): average, 75%. A legacy form's: average.
@@ -1819,3 +1832,6 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - **A posted Mage sent at a far creature does not go** (found 2026-12-25, `tests/party.js`: a Mage stops 11 to 16 tiles short, 7 of 7; a Brawler and a Technician arrive, 8 of 8). The order is the old real-time fights' (`js/mixtool.js` `mixToolAttack`), which the card battles replaced, so it was left as it is: fix it, or retire the order?
 - **Should a Brawler's attacks carry an element at all?** (the owner, 2026-12-26: "I thought the brawlers don't pass an element with their attacks"). Today, by the rule of 2026-11-02, every follower's attack is part physical and part elemental (`js/damage.js`), a Brawler's elemental part the smaller. Nothing changed; the owner's to decide.
 
+## RUNNING CURRENT, the Electro Skink's passive (2026-12-27, build `2026-11-17yw`; `PASSIVES.md` §1a)
+- To see in play: is 6 hexes with three energy too far, or not worth holding the energy for? Is the name right?
+- Should STATIC WAKE (enemies it runs past earn no Instinct that round) come back beside it? It was taken out because the owner asked for a new passive.

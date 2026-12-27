@@ -101,15 +101,15 @@ const MENU = body => `window.__errs = []; window.addEventListener('error', funct
 
     group('STACKER, and the cards out of a battle (the owner, 2026-12-27)');
     check('STACKER is on the nine cards whose bonus grows, in the ribbon of their type, and on no other', () => {
-        same(J(`tacticIds().filter(tacticStacker).sort()`).join(), 'bulk_buy,chain_reaction,deep_freeze,expiration_date,for_the_fallen,high_water,nest_egg,nothing_left_to_lose,on_a_roll', 'which');
+        same(J(`tacticIds().filter(tacticStacker).sort()`).join(), 'bulk_buy,chain_reaction,deep_freeze,expiration_date,for_the_fallen,high_water,nest_egg,nothing_left_to_lose,on_a_roll,perennial', 'which');
         same(J(`tacticIds().filter(id => tacticCardOf(id) && (/fc-band [a-z]+ two">.*fc-tag"><svg.*<\\/svg>STACKER<\\/span><\\/div>/.test(cardFaceHTML(tacticFaceModel(id))) !== tacticStacker(id) || !!cardInfo({ k: 'tactic', id }).stack !== tacticStacker(id)))`).join(), '', 'marked wrong');
         same(J(`tacticIds().filter(id => tacticStacker(id) && !/ (for each|per|each knockout) /.test(tacticDef(id).face))`).join(), '', 'its words count nothing');
     });
     check('why it is one: what it counts, and steps that are the rule\'s own numbers and the face\'s, OVERLOADED too', () => {
         const all = J(`Object.keys(TACTIC_STACKERS).map(id => { const C = CARD_CHANCE[id], S = tacticStack(id, ''), M = TACTIC_STACKERS[id]; return { id, face: C.face, S, by: C[M.by], most: M.most ? C[M.most] : 0, html: cardStackHTML(id, '') }; })`);
         for (const r of all) { const last = r.S.steps[r.S.steps.length - 1];
-            ok(r.face.indexOf('+' + r.S.add + '%') >= 0 && r.html.indexOf('Each ' + r.S.each) >= 0, r.id + ': ' + r.html); ok(r.S.steps.length >= 2 && r.S.steps.length <= 6, r.id + ' steps ' + JSON.stringify(r.S.steps));
-            ok(r.S.steps.every(s => s[1] === Math.round(s[0] * r.by * 100)), r.id + ': a step is not the rule\'s ' + JSON.stringify(r.S.steps)); if (r.most) { same(last[1], Math.round(r.most * 100), r.id + '\'s last step is its most'); ok(r.face.indexOf('+' + last[1] + '%') >= 0, r.face); } }
+            const pl = r.S.heal ? '' : '+'; ok(r.face.indexOf(pl + r.S.add + '%') >= 0 && r.html.indexOf('Each ' + r.S.each) >= 0, r.id + ': ' + r.html); ok(r.S.steps.length >= 2 && r.S.steps.length <= 6, r.id + ' steps ' + JSON.stringify(r.S.steps));
+            ok(r.S.steps.every(s => s[1] === Math.round(s[0] * r.by * 100)), r.id + ': a step is not the rule\'s ' + JSON.stringify(r.S.steps)); if (r.most) { same(last[1], Math.round(r.most * 100), r.id + '\'s last step is its most'); ok(r.face.indexOf(pl + last[1] + '%') >= 0, r.face); } }
         same(J(`[tacticStack('on_a_roll', 'over').add, tacticStack('nothing_left_to_lose', 'over').steps.pop().join(), tacticStack('nest_egg', 'over').steps.pop().join()]`).join('|'), '40|6,90|4,150', 'overloaded');
     });
     const c = realPage('?dev&engine=3d&battles=cards&instinct&uniform&tutorial=skip', MENU(`

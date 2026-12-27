@@ -261,7 +261,7 @@ function circuitEnergyGive(a, el, n) { const R = _ccRob(); if (!R || !a || a.dea
 // takes in 2 of yours (a spread Secondary: 60% of a basic hit to each, so one alone is less than its basic hit) or 1 (one that is no spread: a Technician's, a GROUND form's), aimed where it takes in
 // the most (its prey first on a tie). It casts nothing while its robot saves (CHANNELER off its surge; QUAKE's DUSTJAW short of SINKHOLE's cost). Never cast by a robot: TUNNEL and TUNNEL NETWORK
 // (only your followers go through a tunnel: a gap), DUSTJAW's SINKHOLE by this path (QUAKE's own, above).
-const CIRCUIT_CAST = { ultMin: 2, moveMin: 2, oneMin: 1, near: 3, never: { tunnel: 1 }, neverUlt: { dustjaw: 1, dustfeeler: 1 }, empty: { self: 1, copies: 1, fort: 1, decoy: 1, wall: 1, area: 1, spot: 1, stones: 1 } };   // (stones: CAPSTONE's RING OF STONES)
+const CIRCUIT_CAST = { ultMin: 2, moveMin: 2, oneMin: 1, near: 3, never: { tunnel: 1 }, neverUlt: { dustjaw: 1, dustfeeler: 1 }, empty: { self: 1, copies: 1, fort: 1, decoy: 1, wall: 1, area: 1, spot: 1, stones: 1, lane: 1 } };   // (lane: the ACCELERATOR BUG's FAST LANE, friends only)   // (stones: CAPSTONE's RING OF STONES)
 function _ccShape(a, kind, id, aim) { if (typeof sideAct !== "function" || typeof cardShapeFor !== "function") return null; try { return sideAct("red", () => cardShapeFor(a, kind, id, aim)); } catch (e) { return null; } }
 function _ccTile(c) { const h = cardHex(c[0], c[1]); return { x: h[0], y: h[1], tile: true }; }
 // its best aim for that attack from where it stands: { aim, n (yours in its shape), S }; null when it cannot be cast at all
@@ -273,7 +273,7 @@ function _ccAim(a, kind, id, prey, yours) {
     for (const aim of list) {
         if (kind === "move" && aimK !== "any" && !(typeof _cbCanHit === "function" && _cbCanHit(a, aim, kind, id))) continue;
         const S = _ccShape(a, kind, id, aim); if (!S || !S.ok) continue;
-        const n = S.mask.filter(u => yours.indexOf(u) >= 0).length;
+        const n = def.kind === "lane" ? (S.friends || []).length : S.mask.filter(u => yours.indexOf(u) >= 0).length;   // (FAST LANE: the way with the most of its friends in it)
         if (!best || n > best.n) best = { aim, n, S, def };
     }
     return best;
@@ -311,7 +311,7 @@ function circuitCastOff(a, prey, glitch) {
 
 // ── ITS INSTINCT (as yours: js/cardbattle.js instinctTick; its levels taken at once, by its style) ──
 function circuitInstTick(n, at) {
-    const R = _ccRob(); if (!R || !(n > 0) || typeof instinctOn !== "function" || !instinctOn()) return; if (typeof passivesWakeBlocks === "function" && passivesWakeBlocks(at)) return; const I = R.inst; I.ticks += n;
+    const R = _ccRob(); if (!R || !(n > 0) || typeof instinctOn !== "function" || !instinctOn()) return; const I = R.inst; I.ticks += n;
     while (I.level < INSTINCT.top && I.ticks >= INSTINCT.perLevel - 1e-9) { I.ticks -= INSTINCT.perLevel; I.level++;   /* (2026-12-19: a level is one more card a round, off the top, as yours; no kind picked) */
         _cbLogAdd(R.name + " · INSTINCT " + I.level + " · DRAWS " + I.level + " A ROUND", "foe"); }
     if (I.level >= INSTINCT.top) I.ticks = 0;
@@ -347,7 +347,7 @@ function _ccQuake(a, yours) {   // QUAKE's prey for its form a: one of yours not
 function _ccOk(a, yours) { return yours.filter(t => typeof _cbFoePreyOk !== "function" || _cbFoePreyOk(a, t)); }
 function _ccNear(a, L) { const near = t => typeof _cbHexDist === "function" ? _cbHexDist(a, t) : Math.hypot(t.x - a.x, t.y - a.y), can = L.filter(t => typeof _cbCanHit === "function" && _cbCanHit(a, t, "basic")); return (can.length ? can : L).slice().sort((p, q) => (near(p) - near(q)) || (p.health - q.health))[0] || null; }
 function _ccPoisoned(t) { return !!t && (t.toxicWeakened > 0 || t.poisoned > 0); }
-function _ccHas(t, st) { return st === "poison" ? _ccPoisoned(t) : st === "shred" ? t.defenseShredded > 0 : st === "glitch" ? t.glitched > 0 : st === "slow" ? t.slowed > 0 : st === "burn" ? t.burning > 0 : st === "blind" ? t.blinded > 0 : st === "soak" ? t.soaked > 0 : false; }
+function _ccHas(t, st) { return st === "poison" ? _ccPoisoned(t) : st === "shred" ? t.defenseShredded > 0 : st === "glitch" ? t.glitched > 0 : st === "slow" ? t.slowed > 0 : st === "burn" ? t.burning > 0 : st === "bleed" ? t.bleeding > 0 : st === "blind" ? t.blinded > 0 : st === "soak" ? t.soaked > 0 : false; }
 function _ccAvenge(a, yours) { const t = a._cbHitBy; return t && _ccOk(a, yours).indexOf(t) >= 0 ? t : null; }   // BULWARK: the one that struck it last
 function _ccSpread(a, yours) { const L = _ccOk(a, yours).filter(t => !(typeof _cbHasStatus === "function" && _cbHasStatus(t))); return L.length ? _ccNear(a, L) : null; }   // BLIGHT: one with no harmful status
 function _ccStrong(a, yours) { const L = _ccOk(a, yours), fresh = L.filter(t => !(t.stunned > 0)); return (fresh.length ? fresh : L).slice().sort((p, q) => ((q.level || 1) - (p.level || 1)) || (q.maxHealth - p.maxHealth))[0] || null; }   // CHANNELER: the strongest not stunned
