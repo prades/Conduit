@@ -208,7 +208,15 @@ function _uiBirthRows(a) {
     const n = v => String(Math.round(v * 10) / 10);   // (a bred follower's base is kept to three places: the screen says one)
     return [["ORIGIN", a.bred ? "BRED · GEN " + a.bred.gen : "RECRUITED"], ["HP STAT", n(a.base.hp)]];
 }
-function unitInfo(a) { return followerInfo(a); }
+function unitInfo(a) { return typeof isRivalFollower === "function" && isRivalFollower(a) ? _uiFoeInfo(followerInfo(a)) : followerInfo(a); }
+// A ROBOT'S CREATURE (the owner, 2026-12-27: a long press on a creature "brings up a proper info page about the creature"): the same page, said as the enemy's, without what is only yours to do or
+// know: its attack's switch, evolving it, its XP, following you
+function _uiFoeInfo(out) {
+    out.sub += " \u00b7 ENEMY"; out.jobs = [];
+    out.attacks = out.attacks.filter(s => !/^(ATTACK|EVOLVING|NO ELEMENT)$/.test(s.h)); for (const s of out.attacks) delete s.choices;
+    for (const s of out.stats) if (s.rows) s.rows = s.rows.filter(r => !/^(XP|EVOLVES|ORIGIN|HP STAT)$/.test(r[0]));
+    return out;
+}
 
 // ── STATS IN A CARD BATTLE'S UNITS (the card audit of 2026-12-21, docs/CARD-AUDIT-2026-12-21.md §0 and #19): the INFO card, the catalog (tools/catalog.js) and the balance page (tools/balance.js) spoke
 // the real time's units (tiles a second, seconds, wind-ups, attack speed, AIM and WILL), which nothing in a card battle reads. Where the card battles are the game (or `UNIT_BATTLE_UNITS.on`, the pages

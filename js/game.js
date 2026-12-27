@@ -796,9 +796,9 @@ function render() {
     frame++;
 
     // ── LONG HOLD DETECT ──
-    if (isPressing&&!longHoldFired&&!touchMoved&&!_gunPressed&&!_targetPressed&&!commandPendingTap) {   // (a ring that is open and waiting for its tap: a slow tap on it is still that tap, not a new long press that closed it with nothing done)
+    if (isPressing&&!longHoldFired&&!touchMoved&&!_gunPressed&&(!_targetPressed||(typeof cardBattleActive==="function"&&cardBattleActive()))&&!commandPendingTap) {   // (a ring that is open and waiting for its tap: a slow tap on it is still that tap, not a new long press that closed it with nothing done)
         if (performance.now()-pressStartTime>LONG_HOLD_MS) {
-            longHoldFired=true; handleLongHold(pressX,pressY);
+            longHoldFired=true; handleLongHold(pressX,pressY,_pressHit);
         }
     }
 
