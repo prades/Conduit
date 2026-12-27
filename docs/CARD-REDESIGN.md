@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`) ICE with REFUND (§6.5, `2026-11-17xq`) and CORE with WARRANTY (§6.6, `2026-11-17yk`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`) ICE with REFUND (§6.5, `2026-11-17xq`) and CORE with WARRANTY (§6.6, `2026-11-17yk`); nothing else. FLUX (§6.7) is a draft awaiting the owner. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -389,3 +389,36 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **You meet this deck late:** until the arena's four are each beaten three times every robot plays DOUBLE EIGHT's cards (`2026-11-17xv`).
 - **Measured** (small samples, scripted play): 14 fights at each stage, the new decks and the old: the robot ended ahead in 1, 4, 5 and 6 of 14 (before: 0, 4, 4 and 6), so about as strong. Two CORE decks for 14 rounds, nobody able to fall, 6 fights: SAVE gave back 2 to 3 energy a side and WARRANTY 1 or 2 cards; the Carrier's deck ran dry about a round later. No sign that it needs a lower limit; OPEN CIRCUIT was not measured.
 - **Not part of this build:** the other four elements, the other companies' traits still to come, 2nd and 4th cards, the species' habits.
+
+### 6.7 FLUX: the agent's draft, for the owner's approval (the owner, 2026-12-27: "Start on the Flux cards"; **Proposed**, nothing built)
+**The habit, decided** (§1b): it trades a card of the hand for any card of its own discard pile. *The word, the agent's:* **TRADE.**
+- You give up a card of your hand and pick any card of your discard pile, energy or tactic. The one given goes to the pile, the one picked comes to your hand, ready this round.
+- **Decided too** (§1b, no loops): a card that TRADEs is BURNED once used. A BURNED card can never be picked, nor one you used this round.
+- One for one, so your deck neither grows nor runs out sooner.
+
+**NEVER HERE** (ELSEWHERE's decided trait: playable once from the discard pile, then BURNED). ELSEWHERE makes all eight of FLUX's cards, so the trait meets the element here, as WARRANTY met CORE.
+- You play the card straight out of your discard pile, at its full price; it takes no place in your hand.
+- *The limits, the agent's:* **one card from the pile a round**, and only from the round after it got there.
+- However the card got there: played, thrown away with DISCARD, or DUMPED by an enemy.
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| LOST AND FOUND | 0 | new | this attack: TRADE a card. BURNED |
+| DEJA VU | 2 | new | this attack does +25% damage; played from your discard pile, +100% instead |
+| SWAP | 1 | change | its turn: trades places with its nearest ally within 3 hexes, **and TRADE a card. BURNED** (so no NEVER HERE) |
+| PHASE SWAP | 3 | change | its turn: that enemy and the one nearest it trade places, both SHREDDED for 1 turn, **and BURN the top 2 cards of their deck** |
+| VOID PULL | 2 | keep, with NEVER HERE | its turn: pulls the enemy 2 hexes closer, BLINDED for 1 turn |
+| SMOKE STEP | 1 | keep, with NEVER HERE | its turn: 2 hexes away; until its next turn only enemies beside it can target it |
+| BAIT | 1 | keep, with NEVER HERE | its turn: on its next turn the enemy must go for this follower |
+| CATCHWIRE | 1 | keep, with NEVER HERE | this block: it hits the first enemy to pass beside it; it halves nothing |
+| WARP FIELD | 2 | keep, with NEVER HERE | RESONANCE, both sides: every ACTION card costs 1 less |
+| THIN AIR | 2 | keep, with NEVER HERE | RESONANCE, both sides: attacks +15%, single-target ACCURACY 10 less |
+
+- **How they play together:** the discard pile becomes a second hand. Throw DEJA VU away on purpose, play it a round later for double damage; use VOID PULL twice in one battle; LOST AND FOUND fetches the one card the moment needs.
+- **A hole it fills:** FLUX has no card today that strengthens an attack; LOST AND FOUND and DEJA VU are its first two (MODIFY).
+- **PHASE SWAP** is FLUX's card that burns the opponent's deck (§1b).
+- **Against TOXIC:** DUMPing your deck hands FLUX more to play; but a full pile feeds its EXPIRATION DATE.
+- **NEVER HERE on ELSEWHERE's WATER cards** comes with it, as REFUND did for KELVIN+CROSS's: SPLASH, UNDERTOW, RIPTIDE, TIDAL SURGE, HIGH WATER, CRUSHING TIDE, RIPTIDE CURRENT. Not SPRING TIDE, which is BURNED as it is played. RECYCLE takes such cards back into the deck, so WATER must choose between the two.
+- **On screen:** your DISC count shows a small mark while a card in the pile can be played. A tap opens the pile, as now; the cards you can play are lit, and a tap brings one up beside your hand to drag as any other. UNDO puts it back. For TRADE: after the card is played a chip shows on each card of the hand (give one), then the pile opens (pick one); putting it away trades nothing.
+- **The robots** by the same rules: the Flux Carrier gets LOST AND FOUND, DEJA VU and the changed cards in place of cards that are not FLUX's (TAG TEAM, CHARGE, ELEMENTAL SURGE), as many cards as before; SUDS plays its ELSEWHERE cards from the pile too. The log says when a card came from the pile.
+- **To watch:** NEVER HERE is a free second use of most ELSEWHERE cards: only the energy and the one a round hold it back. If it is too strong: 1 energy more from the pile. DEJA VU at +100% for 2 is as strong as any hit in the game, paid for with a round's wait. All to be measured when built.
