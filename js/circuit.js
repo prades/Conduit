@@ -411,7 +411,7 @@ function circuitTick() {
         return;
     }
     if (!on && f0 - A.started > 30) { const beat = typeof partyMembers === "function" && !partyMembers().some(f => f && !f.dead && f.health > 0) || (typeof player !== "undefined" && player && player.dead);   // (your squad all down: it won; else you ran)
-        _ciRecall(r); _ci.active = null; r.goal = null; _ciSay(r, "ITS FORMS GO BACK IN"); if (beat) { r.losses = (r.losses || 0) + 1; _ciTalk(r, "win"); if (typeof clinicLost === "function") clinicLost(r);   /* (HIT AND STAND: down in The Underground, their door opens and they have heard it: js/clinic.js) */ } }   // LOST or RUN: nothing lost
+        _ciRecall(r); _ci.active = null; r.goal = null; _ciSay(r, "ITS FORMS GO BACK IN"); if (beat) { r.losses = (r.losses || 0) + 1; r.greeted = false;   /* (you are set down far from it: its last words are not the greeting that goes as you walk away, SUDS's) */ _ciTalk(r, "win"); if (typeof clinicLost === "function") clinicLost(r);   /* (HIT AND STAND: down in The Underground, their door opens and they have heard it: js/clinic.js) */ } }   // LOST or RUN: nothing lost
 }
 // THE BATTLE STAGE (js/battlestage.js battleStageLeave): each robot put on the stage for its battle back where it stood (it walks home from there as after any battle)
 function circuitStageBack() { for (const r of _ci.robots) if (r._stageBack) { r.x = r._stageBack.x; r.y = r._stageBack.y; r.dir = r._stageBack.dir; r._stageBack = null; if (r.goal && typeof battleStageIn === "function" && battleStageIn(r.goal.x, r.goal.y)) r.goal = null; } }

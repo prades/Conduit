@@ -3,7 +3,8 @@
 //  design/props/models/clinic.js; the pair's bodies: view3d/clinicbots.js)
 // ─────────────────────────────────────────────────────────
 // THE OWNER'S RULES (2026-12-19 and 26, question boxes): HIT, a loud garage boss built from a red toolbox, and STAND, a tired night doctor whose face is a heart monitor. Their door opens the first
-// time you lose a battle in The Underground and stays open; you hear them shouting down the hall and follow it; no hint of it in the quest box, no one tells you. You walk in on them arguing over
+// time you lose a battle in The Underground and stays open; every fight you lose down there, you wake in the clinic (the owner, 2026-12-27; till then the Crystal, and you followed their shouting down the hall: it is
+// still heard when you walk out before they have told you about your loss); no hint of it in the quest box, no one tells you. You find them arguing over
 // your fight ("the replay", its words the owner's pick). HIT tells you how to hit harder, STAND how to survive: one tip each read from the fight you just lost, one each about the rival who beat you;
 // the tips are true; every loss down there brings something new; with no new loss they bicker and gossip (SNARE, SURGE and GRAFT, never how to beat them). They speak only of a rival who has already
 // beaten you. Nothing is written down for you: come back to hear it again. After you beat that rival, both take the credit. Each tells you in private that the other is a fraud. A visit ends in a fight
@@ -15,6 +16,7 @@ const CLINIC = {
     room: "sd_ne_offices", table: "sd_clinic_table", door: "sd_clinic_door", crack: "sd_clinic_crack",
     hitAt: [-2.3, 0.6], standAt: [2.3, 0.2],   // where each stands, from the table's middle (tiles): HIT in its garage, STAND in its ward
     near: 4.4, leave: 6.4,                     // how near the table they talk to you, and how far you walk off to end it (tiles)
+    wake: [[0, 2], [0, 2.5], [0, 1.5], [1, 2], [-1, 2]],   // where you wake after a loss, from the table's middle: before it, between the two of them (the first of these that is free floor)
     tap: 3,                                    // how near one of them a tap has a word with it alone (tiles)
     shout: { every: 260, ahead: 5, first: Infinity, later: 10, life: 150 },   // THE SHOUTING: frames between shouts, how far along your way to the door each is heard (tiles), how many a loss brings (the first: until you come)
     last: { every: 75, life: 120 },            // THE LAST WORD: frames between one and the next
@@ -109,7 +111,7 @@ function _clNum(n) { return _CL_NUM[n] || String(n); }
 // h, s: the fight tips' kinds last said, k: how many of its tips each has given }; last: the rival of the last loss; credit: rivals beaten since their tips; g, b, f, w: which gossip, bickering, fraud and last word come next
 function clinicFresh() { return { open: false, met: false, n: 0, heard: 0, last: null, rec: {}, credit: [], c: 0, g: 0, b: 0, f: 0, w: 0 }; }
 let _cl = clinicFresh();
-const _clv = { talk: null, visit: false, spoke: false, said: null, saidAt: -1e9, view: null, F: null, at: null, shoutAt: -1e9, shouts: 0, shoutN: 0, lastWord: null, fight: null };   // (this moment's: nothing of it is saved)
+const _clv = { talk: null, visit: false, spoke: false, said: null, saidAt: -1e9, view: null, F: null, at: null, shoutAt: -1e9, shouts: 0, shoutN: 0, lastWord: null, fight: null, look: false };   // (this moment's: nothing of it is saved)
 function clinicState() { return _cl; }
 function clinicRivals() { return Object.keys(CLINIC_LINES.rival); }
 
@@ -137,11 +139,20 @@ function clinicReport(id) {
         f: up.length ? { name: nm(up[0]), k: Math.round(up[0].health / up[0].maxHealth * 100) / 100 } : null, hurt: hurt.size, downed: _cb.foes.filter(f => f && (f.dead || !(f.health > 0))).length,
         best: best ? nm(best[0]) : null, foe: foe && all > 0 ? { name: nm(foe[0]), k: Math.round(foe[1] / all * 100) / 100 } : null, first, weak: w ? { name: nm(w[0]), el: w[0].element, by: foe && foe[0].element } : null, blocked };
 }
+// YOU WAKE IN THE CLINIC (the owner, 2026-12-27: "whenever you lose your followers, lose a fight in Underground, you teleport to the clinic"; it was the Crystal, upstairs): your whole squad down to a robot
+// of The Underground, you are set down by the clinic's table (js/cardbattle.js cardBattleSquadDownHome) and your followers come back beside you there (js/game.js, the respawn queue's cbBack). Where, or null:
+// a battle lost upstairs, or no clinic. The door is opened with it, whoever beat you, so nobody is ever shut in.
+function clinicWake() {
+    const R = _clv.fight, r = R && typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === R.id) : null; if (!r || !r.def || !/^sd_/.test(r.def.room || "") || !clinicHere()) return null;
+    if (!_cl.open) { _cl.open = true; _clDoors(); }
+    for (const [dx, dy] of CLINIC.wake) if (facilityWalkable(_clv.at[0] + dx, _clv.at[1] + dy, _fp.F)) return [_clv.at[0] + dx, _clv.at[1] + dy];
+    return null;
+}
 // (js/circuit.js circuitTick) a robot has beaten you, or you a robot
 function clinicLost(r) {
     const R = _clv.fight; _clv.fight = null; if (!r || !r.def || !/^sd_/.test(r.def.room || "") || !CLINIC_LINES.rival[r.id] || !clinicHere()) return false;
     const q = _cl.rec[r.id] || (_cl.rec[r.id] = { n: 0, k: 0, h: null, s: null, won: false, r: null }); q.n++; q.r = R && R.id === r.id ? R : { id: r.id, t: 1, blocked: true };
-    _cl.n++; _cl.last = r.id; _cl.credit = _cl.credit.filter(id => id !== r.id); _clv.shouts = 0; _clv.shoutN = 0; if (!_cl.open) { _cl.open = true; _clDoors(); }
+    _clv.talk = null; _clv.visit = false;   /* (what they had not finished saying about the fight before goes: this one is new) */ _cl.n++; _cl.last = r.id; _cl.credit = _cl.credit.filter(id => id !== r.id); _clv.shouts = 0; _clv.shoutN = 0; if (!_cl.open) { _cl.open = true; _clDoors(); }
     return true;
 }
 function clinicWon(r) { const q = r && _cl.rec[r.id]; if (!q || !q.k || _cl.credit.indexOf(r.id) >= 0) return false; if (q.won) return false; q.won = true; _cl.credit.push(r.id); return true; }   // (once for the advice given: they take it again only after another loss and more of it)
@@ -240,8 +251,17 @@ function _clHall() {   // (a loss they have not talked over with you: their shou
 }
 function _clLastTick() { const W = _clv.lastWord; if (!W) return; const f = _ciF(); if (f < W.t0) { _clv.lastWord = null; return; } if (f - W.t0 < W.i * CLINIC.last.every) return; const q = W.lines[W.i++]; _clVoice(q[0], q[1], CLINIC.last.life); if (W.i >= W.lines.length) _clv.lastWord = null; }
 
+// A game saved before the clinic could be saved inside the old office, now shut: whoever stands in there is set down outside its door (once, as a game begins)
+function _clOutside() {
+    const s = _fp.F.solids.find(q => q.id === CLINIC.door); if (!s) return; const X = s.bb[0] - 3, Y = (s.bb[1] + s.bb[3]) / 2; let n = 0;
+    for (const u of [player].concat(typeof followers !== "undefined" ? followers : [])) { if (!u || u.dead) continue; const r = facilityRoomAt(u.x, u.y, _fp.F); if (!r || (r.id !== CLINIC.room && r.id !== "sd_ne_crack")) continue;
+        let x = X, y = Y; for (const [dx, dy] of [[0, 0], [0, 1.5], [0, -1.5], [-1, 0.7], [-1, -0.7], [0, 3], [0, -3]].slice(n)) if (facilityWalkable(X + dx, Y + dy, _fp.F)) { x = X + dx; y = Y + dy; break; }
+        n = (n + 1) % 7; u.x = u.targetX = u.visualX = x; u.y = u.targetY = u.visualY = y; u.path = null; u.fpPath = null; }
+}
+
 // ── EACH FRAME (js/facilitytutorial.js facilityTutorialTick) ──
 function clinicTick() {
+    if (_clv.look && typeof player !== "undefined" && player && clinicHere()) { _clv.look = false; if (!_cl.open) _clOutside(); }
     if (!_cl.open || typeof player === "undefined" || !player || !clinicHere() || typeof dialogueSay !== "function") return;
     if (_clBusy()) { if (_clv.visit) { _clv.visit = false; _clv.talk = null; _clv.spoke = false; dialogueDismiss(_CL_GROUP); } return; }
     const room = _clRoom(); if (!/^sd_/.test(room)) { if (_clv.visit) _clLeave(); _clv.lastWord = null; return; }
@@ -268,7 +288,7 @@ function _clLeave() {   // you walk off: the box goes; tips not all heard are sa
 }
 
 // ── THE SAVE (js/facilitysave.js) ──
-function clinicSave() { const S = _cl; return S.n ? { o: 1, m: S.met ? 1 : 0, n: S.n, h: S.heard, l: S.last, rec: S.rec, cr: S.credit.slice(), i: [S.c, S.g, S.b, S.f, S.w] } : undefined; }
+function clinicSave() { const S = _cl; return S.n || S.open ? { o: 1, m: S.met ? 1 : 0, n: S.n, h: S.heard, l: S.last, rec: S.rec, cr: S.credit.slice(), i: [S.c, S.g, S.b, S.f, S.w] } : undefined; }
 function _clNameOk(s) { return typeof s === "string" && s ? s.slice(0, 24) : null; }
 function _clReportOk(id, r) {   // (a report as saved, each part of it checked: a part that is not right is left out)
     r = r && typeof r === "object" ? r : {}; const num = (v, m) => Number.isFinite(v) ? Math.max(0, Math.min(m, v)) : 0, el = e => typeof e === "string" && typeof ELEMENTS !== "undefined" && ELEMENTS.some(x => x.id === e) ? e : null;
@@ -277,8 +297,8 @@ function _clReportOk(id, r) {   // (a report as saved, each part of it checked: 
         weak: w && _clNameOk(w.name) && el(w.el) && el(w.by) ? { name: _clNameOk(w.name), el: w.el, by: w.by } : null, blocked: !!r.blocked };
 }
 function clinicApply(d) {   // (a new game, or a game saved before the clinic: the door shut, nothing heard)
-    _cl = clinicFresh(); Object.assign(_clv, { talk: null, visit: false, spoke: false, said: null, shoutAt: -1e9, shouts: 0, shoutN: 0, lastWord: null, fight: null, F: null, view: null });
-    if (!d || typeof d !== "object" || !(d.n > 0)) return;
+    _cl = clinicFresh(); Object.assign(_clv, { talk: null, visit: false, spoke: false, said: null, shoutAt: -1e9, shouts: 0, shoutN: 0, lastWord: null, fight: null, F: null, view: null, look: true });
+    if (!d || typeof d !== "object" || !(d.n > 0 || d.o)) return;
     const S = _cl, int = v => Number.isFinite(v) ? Math.max(0, Math.min(1e6, v | 0)) : 0, ids = clinicRivals(), I = Array.isArray(d.i) ? d.i : [], rec = d.rec && typeof d.rec === "object" ? d.rec : {};
     S.open = true; S.n = int(d.n); S.heard = Math.min(S.n, int(d.h)); S.met = !!d.m; [S.c, S.g, S.b, S.f, S.w] = [0, 1, 2, 3, 4].map(k => int(I[k]));
     for (const id of ids) { const q = rec[id]; if (!q || typeof q !== "object" || !(q.n > 0)) continue; S.rec[id] = { n: int(q.n), k: int(q.k), h: CLINIC_LINES.fightHit[q.h] ? q.h : null, s: CLINIC_LINES.fightStand[q.s] ? q.s : null, won: !!q.won, r: _clReportOk(id, q.r) }; }

@@ -422,13 +422,14 @@ function _cbKillText() {
 }
 // THE WHOLE SQUAD DOWN, BACK TO THE CRYSTAL WITH YOU (build 2026-11-17gw; the owner, 2026-12-04, docs/DEALT-CARDS.md §6.4.72: "Back to the Crystal with you"; passed over: as today, a cost;
 // *changes* CARD-BATTLES.md §2.23): in the Instinct game (nothing hurts the cube, hudSlim) the cube is set down by the Crystal as a knock-back puts it there (js/game.js), with nothing paid from the
-// Crystal; the fallen rejoin there at once (js/party.js partyFallenTick). Elsewhere the game's own fall as before.
+// Crystal; the fallen rejoin there at once (js/party.js partyFallenTick). Elsewhere the game's own fall as before. A fight lost in The Underground: the clinic, not the Crystal (2026-12-27).
 function cardBattleSquadDownHome() {
     if (!(typeof hudSlim === "function" && hudSlim()) || typeof player === "undefined" || !player || typeof crystal === "undefined" || !crystal) return false;
-    player.x = player.targetX = player.visualX = crystal.x + 2; player.y = player.targetY = player.visualY = crystal.y; player.fpPath = null;
+    const C = typeof clinicWake === "function" ? clinicWake() : null;   // (lost in The Underground: HIT AND STAND'S CLINIC instead, the owner, 2026-12-27; js/clinic.js)
+    player.x = player.targetX = player.visualX = C ? C[0] : crystal.x + 2; player.y = player.targetY = player.visualY = C ? C[1] : crystal.y; player.fpPath = null;
     if (typeof PLAYER_RESPAWN_GRACE !== "undefined") player.invuln = PLAYER_RESPAWN_GRACE;
     if (typeof battleViewDrop === "function") battleViewDrop();
-    if (typeof floatingTexts !== "undefined") floatingTexts.push({ x: typeof canvas !== "undefined" ? canvas.width / 2 : 0, y: typeof canvas !== "undefined" ? canvas.height / 2 - 60 : 0, text: "\u25c8 YOUR SQUAD IS DOWN \u00b7 BACK TO THE CRYSTAL", color: "#ffaa33", life: 110, vy: -0.25, size: 14 });
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ x: typeof canvas !== "undefined" ? canvas.width / 2 : 0, y: typeof canvas !== "undefined" ? canvas.height / 2 - 60 : 0, text: "\u25c8 YOUR SQUAD IS DOWN \u00b7 " + (C ? "YOU WAKE IN THE CLINIC" : "BACK TO THE CRYSTAL"), color: "#ffaa33", life: 110, vy: -0.25, size: 14 });
     return true;
 }
 function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") return false; if (typeof clinicFightEnd === "function") clinicFightEnd();   /* (HIT AND STAND read a fight you lost in The Underground, before anything of it is let go: js/clinic.js) */ if (typeof diceShowEnd === "function") diceShowEnd(); _cbMarketEnd(); if (typeof circuitCardsEnd === "function") circuitCardsEnd(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.intro = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear();   // (_cb.fights: the battles over, for SOAKED's roll, _cbSoakLoses)

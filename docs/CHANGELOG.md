@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17yh` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17yf`; not on main) · LOSE IN THE UNDERGROUND AND YOU WAKE IN THE CLINIC
+- **The owner:** "whenever you lose your followers, lose a fight in Underground, you teleport to the clinic."
+- **Your whole squad down to a robot of The Underground**, you wake before the table in HIT and STAND's clinic, your followers beside you at full health. The rival has its last word, then HIT and STAND start on you. Upstairs a loss is still the Crystal; walking out of a fight still moves nobody.
+- **A fault of build `2026-11-17yf`, fixed: a player could be shut in.** A game saved standing in the old Northeast Offices, before the clinic was there, loaded with both ways out shut. It now sets you and your squad down outside the door. The fix was written with the clinic and by mistake never put in, though the document said it was.
+- **SUDS's last words** after beating you were wiped as you were moved away from him: they are said now. A clinic visit left half heard no longer comes up again in place of your new loss.
+- `js/clinic.js` (`clinicWake`, `_clOutside`), `js/cardbattle.js` (`cardBattleSquadDownHome`), `js/circuit.js`; `tests/clinic.js` (three checks more).
+- **Verified:** `tests/clinic.js`; a real loss to BRAK in the real game in a browser, no errors; the full run on this build still to finish. **Not verified:** on an iPad.
+
 ### Build `2026-11-17yf` · branch `claude/sharp-meitner-whvn59` (first stamped `xy`, then `ye`, a letter main took too; over main's `2026-11-17ye`; on main, the owner, 2026-12-27: "Push it") · HIT AND STAND'S CLINIC, IN THE UNDERGROUND
 - **The owner:** "Interview me about HIT and STAND" (four rounds and the look, 2026-12-26), then "Yes, build HIT and STAND's clinic".
 - **Lose to a robot in The Underground and a new door opens**, in the old Northeast Offices, now The Clinic. You hear two robots shouting down the hall until you come.

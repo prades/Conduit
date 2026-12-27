@@ -106,6 +106,14 @@ This is the index for significant approved design and technical decisions. Detai
 - **Their looks:** approved the same day as 3D drafts, in blue-grey slate (the interview's warm brown superseded).
 - **Status:** Designed in part; the three and their everyday attacks in the test chamber the same day (above). Source: `ROCK-LINE.md`.
 
+## DECISION: a fight lost in The Underground sets you down in the clinic (2026-12-27, build `2026-11-17yh`, branch `claude/sharp-meitner-whvn59`)
+- **Context:** the clinic went live the same day (`2026-11-17yf`); a loss still sent you to the Crystal upstairs, and you had to go back down and follow the shouting. The owner: "whenever you lose your followers, lose a fight in Underground, you teleport to the clinic".
+- **Decision:** the whole squad down to a robot of The Underground: you wake in HIT and STAND's clinic, your squad beside you at full health, and they start on you. Upstairs, the Crystal as before; a battle you walk out of moves nobody.
+- **The agent's, provisional:** the spot (before the table), the words over it.
+- **Status:** Implemented and Verified (`tests/clinic.js`; a real loss in a browser).
+- **Supersedes,** in The Underground only, "Back to the Crystal with you" (2026-12-04, `INSTINCT-BATTLES.md` §9.16), and in part "HIT AND STAND: you hear them" (2026-12-26).
+- **Canonical:** `FACILITY-CIRCUIT.md` §0.
+
 ## DECISION: HIT and STAND's clinic built (2026-12-26, build `2026-11-17yf`, branch `claude/sharp-meitner-whvn59`)
 - **Context:** the character interview and the look (pair A) answered the same day; the owner: "Yes, build HIT and STAND's clinic".
 - **Decision:** built as the interview has it (`FACILITY-CIRCUIT.md` §0, BUILT): the door after your first loss in The Underground, the shouting down the hall, one tip from the fight you lost and one on the rival, something new at each loss, gossip and bickering otherwise, both taking the credit, the last word. The agent's choices, provisional: a battle you walk out of is no loss; the way in from the High Ledge Room opens with the door; the room is named The Clinic.
