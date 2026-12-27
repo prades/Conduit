@@ -36,22 +36,22 @@ function uniMeterHTML(f, foe) { const E = uniEnergy(f, foe); let h = '<i class="
 // a unit's picture for its block: whole, in the middle and as large as the others (js/diceroll.js _drPicture), drawn once and moved into each new plate
 const _uniPics = new Map();
 function _uniPic(f, tile) { const key = (f.id || f.name || "") + "|" + (f.evolved || "") + "|" + (f.element || "") + "|" + (tile || 0); let cv = _uniPics.get(key); if (!cv) { cv = typeof _drPicture === "function" ? _drPicture(f) : document.createElement("canvas"); cv.className = ""; _uniPics.set(key, cv); if (_uniPics.size > 24) _uniPics.delete(_uniPics.keys().next().value); } return cv; }
-// THE SPEED ORDER (the owner, 2026-12-27: "a speed tier list. [...] whoever is supposed to go first in your squad, he'll be marked number 1, and then they'll also be placed in the right order, descending
-// order, who goes first, and maybe like a speed marks, like little notches on the right side of the card or the tile"): your followers' tiles stand in the order they act in, fastest at the top, each with
-// its number at its left (two in a tie have the same one, marked TIE: the coin is tossed as the round plays out) and NOTCHES on its right edge, one SLOW in orange, two NORMAL in yellow, three FAST in
-// green (the owner, the same day: "make those little tabs or meters red, yellow, and green", "Or green yellow and orange"); one a speed card gives has a white heart. SPEED is written beside them in their colour (the owner: "you should have it say speed on there as well"). All of it is the battle's own order (js/cardbattle.js cardBattleSquadOrder); a card that changes the order moves the tiles. The look is the agent's, PROVISIONAL.
+// THE SPEED ORDER (the owner, 2026-12-27: "a speed tier list. [...] they'll also be placed in the right order, descending order, who goes first, and maybe like a speed marks, like little notches on the
+// right side of the card or the tile"): your followers' tiles stand in the order they act in, the fastest at the top, with NOTCHES on the right edge, one SLOW in orange, two NORMAL in yellow, three FAST in
+// green (the owner: "make those little tabs or meters red, yellow, and green", "Or green yellow and orange"), SPEED written beside them in their colour ("you should have it say speed on there as well");
+// one a speed card gives has a white heart. No number: each tile had its place, 1, 2, 3, at its left until the owner, the same day: "remove the 123 on the left side of the roster". All of it is the
+// battle's own order (js/cardbattle.js cardBattleSquadOrder); a card that changes the order moves the tiles. The look is the agent's, PROVISIONAL.
 let _uniSpd = null;   // the order the shelf was last made in: { L, sig }
-function uniSpeedSig() { if (!uniformOn() || typeof cardBattleSquadOrder !== "function") return ""; return cardBattleSquadOrder().map(s => (_cb.squad || []).indexOf(s.u) + ":" + s.n + (s.same ? "t" : "") + s.tier + "." + s.up).join(); }   // (js/cardfan.js cardFanSync: the shelf made anew when it changes)
+function uniSpeedSig() { if (!uniformOn() || typeof cardBattleSquadOrder !== "function") return ""; return cardBattleSquadOrder().map(s => (_cb.squad || []).indexOf(s.u) + ":" + s.tier + "." + s.up).join(); }   // (js/cardfan.js cardFanSync: the shelf made anew when it changes)
 function uniSpeedSort(chips, unit) {   // the shelf's chips in that order: yourself first as ever, then the squad by speed, one that is down last; a follower's two tiles stay together
     _uniSpd = null; if (!uniformOn() || typeof cardBattleSquadOrder !== "function") return chips; const L = cardBattleSquadOrder(); if (!L.length) return chips; _uniSpd = L;
     const at = ch => { if (ch.hasAttribute("data-you")) return -1; const f = unit(ch), i = L.findIndex(s => s.u === f); return i < 0 ? L.length : i; };
     return chips.map((ch, i) => [ch, at(ch), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]);
 }
 const UNI_TIER = ["SLOW", "NORMAL", "FAST"];
-function uniSpeedHTML(f, tile) {
+function uniSpeedHTML(f) {
     const s = _uniSpd ? _uniSpd.find(q => q.u === f) : null; if (!s) return ""; const t = Math.max(0, Math.min(2, s.tier)), own = Math.max(0, Math.min(2, s.tier - s.up));
-    let h = tile === 2 ? "" : '<i class="un-no' + (s.n === 1 ? " first" : "") + (s.same ? " tie" : "") + '" aria-label="' + (s.same ? "Tied for number " + s.n + " to act: a coin flip" : "Number " + s.n + " of your squad to act") + '"><b>' + s.n + "</b>" + (s.same ? "<small>TIE</small>" : "") + "</i>";
-    h += '<i class="un-spd" data-t="' + t + '" role="img" aria-label="Speed: ' + UNI_TIER[t] + '" title="' + UNI_TIER[t] + '"><em>SPEED</em>'; for (let i = 2; i >= 0; i--) h += "<b" + (i <= t ? ' class="on' + (i > own ? " up" : "") + '"' : "") + "></b>"; return h + "</i>";
+    let h = '<i class="un-spd" data-t="' + t + '" role="img" aria-label="Speed: ' + UNI_TIER[t] + '" title="' + UNI_TIER[t] + '"><em>SPEED</em>'; for (let i = 2; i >= 0; i--) h += "<b" + (i <= t ? ' class="on' + (i > own ? " up" : "") + '"' : "") + "></b>"; return h + "</i>";
 }
 // the tiles move to their new places when the order changes (the shelf is made anew each time, so each is eased from where its follower's tile stood)
 function uniSpeedWas(sq) { if (!uniformOn() || !sq || !sq.querySelectorAll) return null; const M = new Map(), L = [...sq.querySelectorAll(".cf-chip.un[data-i]")]; L.forEach((c, i) => M.set(c.getAttribute("data-i") + "|" + (c.getAttribute("data-n") || ""), [i, c.offsetLeft, c.offsetTop])); return M; }
@@ -82,7 +82,7 @@ function uniBlock(c, f, name, foe, tags, tile) {
     // above (of an enemy, what is seen alone). Where each comes from is on its card, a tap on its block away
     const wait = typeof fxUniMarks === "function" && tile !== 2 ? fxUniMarks(f, false).slice(0, 5) : [], ord = tags && tags.length && tags[0].ord ? tags[0] : null;
     if (ord) h += '<i class="un-tab ord">' + _cfEsc(ord.tag) + "</i>";
-    if (!foe) h += uniSpeedHTML(f, tile);
+    if (!foe) h += uniSpeedHTML(f);
     if (wait.length) h += '<i class="un-fx" aria-label="' + _cfEsc("On it: " + wait.map(m => m.w).join(", ")) + '">' + fxUniHTML(wait, f, 92, 13, 5) + "</i>";
     c.innerHTML = h;
     const pic = c.querySelector(".un-pic"); if (pic) pic.appendChild(_uniPic(f, tile || 0));
@@ -252,7 +252,7 @@ function uniLogToggle(ev) {
 // icons, it needs less uniformity and more like modular chip design."): the pane leans with the game's glass; its rows follow the lean; each thing is a chip of its own shape with an icon: its
 // picture a hexagon out of the corner, its class, level and element as small chips, its die a large chip with its shorthand as chips, its health a meter, its energy cells, its attacks three
 // chips with an icon each and their price in diamonds, lit as it can pay. The chips' shapes and icons are the agent's, PROVISIONAL.
-const UNI_FOOT = 10;   // (your roster's foot over the screen's, and its open card's: game.html .cf-squad; 18 until 2026-12-27, the owner: "that whole bracket pushed back into the corner more")
+const UNI_FOOT = 6;   // (your roster's foot over the screen's, and its open card's: game.html .cf-squad; 18 until 2026-12-27, the owner: "that whole bracket pushed back into the corner more")
 const UNI_UNIT = { w: 236, h: 440, top: 12, hand: 16, least: 340 };   // (h: 372, then 398 for the owner's "Make that box taller so the text can be bigger", 2026-12-26; 440 since the effects' tiles stand in it. An enemy's: top, under the robot's tile; hand, over the hand's cards; least, its least height)
 function _uniUnitEl(u, foe) {   // its block on the page now (the shelf is made anew as the battle goes)
     if (typeof _cf === "undefined" || !_cf || !_cf.el) return null;
@@ -269,7 +269,7 @@ function uniUnitPop(u, foe) {
 function _uniUnitPlace(el, u) {   // ONE OF YOURS: THE ROSTER GOES AND ITS CARD STANDS IN ITS PLACE (the owner, 2026-12-26: "I wanted to hide the roster whenever you open up the card. So actually keep the HP there"): at the
     // bottom left where your followers' blocks were, no pin; your tile and the bank are lifted to stand over it (_uniPortLift). A gem or a card let go on it is let go on that follower (data-i)
     const blk = _uniUnitEl(u, false); if (!blk || typeof blk.getBoundingClientRect !== "function") return; const U = UNI_UNIT, sq = _cf.el.querySelector(".cf-squad"), sr = (sq || blk).getBoundingClientRect();
-    el.style.left = Math.round(sr.left - 12 + Math.round(U.h / 2 * Math.tan(UNIFORM.lean * Math.PI / 180))) + "px"; el.style.top = Math.round(innerHeight - UNI_FOOT - U.h) + "px"; el.setAttribute("data-i", String((_cb.squad || []).indexOf(u))); el._unAt = "port";
+    el.style.left = Math.round(sr.left + 24 + Math.round(U.h / 2 * Math.tan(UNIFORM.lean * Math.PI / 180))) + "px"; el.style.top = Math.round(innerHeight - UNI_FOOT - U.h) + "px"; el.setAttribute("data-i", String((_cb.squad || []).indexOf(u))); el._unAt = "port";
 }
 // AN ENEMY CREATURE'S CARD, AS YOURS (the owner, 2026-12-26: "this roster card is a pop-out that covers up the roster or hides the roster while it's out, and it does the same for the enemy or the
 // opposing creatures. When you click on the creature, it pulls out the info page and hides the other creatures"): a tap on its block, or on it in the fight, and its card stands in its column's

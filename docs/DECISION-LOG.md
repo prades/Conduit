@@ -12,9 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-### 2026-12-27 — Your followers' battle tiles stand in the order they act in, numbered, with speed notches
+### 2026-12-27 — Your followers' battle tiles stand in the order they act in, with speed notches
 - **Decision** (the owner): "whoever is supposed to go first in your squad, he'll be marked number 1, and then they'll also be placed in the right order, descending order, who goes first, and maybe like a speed marks, like little notches on the right side of the card or the tile". A look only: the round's order is as it was. The notches' colours: "red, yellow, and green", "Or green yellow and orange"; built green, yellow and orange. And the roster's place: "the player commander tile a little bit pushed towards the middle, and then that whole bracket pushed back into the corner more". And the word: "you should have it say speed on there as well".
-- **The agent's, provisional:** a tie shown as the same number twice with TIE (the coin is tossed as the round plays out); three notches, SLOW, NORMAL and FAST; your squad's order only, the enemies' places untold. **Canonical:** `UI-STYLE.md` "The speed order on your followers' tiles"; build `2026-11-17yv`.
+- **Then, the numbers removed** (the owner, the same day, before any of it was on main): "remove the 123 on the left side of the roster and push it back to the wall corner". The order is told by where a tile stands; TIE went with the numbers.
+- **The agent's, provisional:** three notches, SLOW, NORMAL and FAST; your squad's order only, the enemies' places untold. **Canonical:** `UI-STYLE.md` "The speed order on your followers' tiles"; build `2026-11-17yv`.
 
 ### 2026-12-27 — Energy held: the hand ducks, the followers' tiles grow, the open card lights
 - **Decision** (the owner): while energy is dragged from the hand to a follower "the hand needs to minimize, and the cards for the creatures should get a little bigger"; the tile under the finger "should grow bigger, indicating that you're putting the energy on it"; over a follower's open card, "it should get highlighted".

@@ -50511,7 +50511,7 @@ function _cfSquadLean() {
     }
     if (typeof uniEnergyRoom === "function")
         uniEnergyRoom(sq);
-    const mid = (sq.offsetHeight || 0) / 2;
+    const you = typeof uniformOn === "function" && uniformOn() ? sq.querySelector(".un-you") : null, mid = you ? you.offsetTop + you.offsetHeight / 2 : (sq.offsetHeight || 0) / 2;
     for (const c of sq.querySelectorAll(".cf-chip, .cf-deck"))
         if (c.style && typeof c.style.setProperty === "function")
             c.style.setProperty("--lean", (t && c.offsetHeight ? (c.offsetTop + c.offsetHeight / 2 - mid) * t : 0).toFixed(1) + "px");
@@ -51604,7 +51604,7 @@ function _uniPic(f, tile) { const key = (f.id || f.name || "") + "|" + (f.evolve
 } return cv; }
 let _uniSpd = null;
 function uniSpeedSig() { if (!uniformOn() || typeof cardBattleSquadOrder !== "function")
-    return ""; return cardBattleSquadOrder().map(s => (_cb.squad || []).indexOf(s.u) + ":" + s.n + (s.same ? "t" : "") + s.tier + "." + s.up).join(); }
+    return ""; return cardBattleSquadOrder().map(s => (_cb.squad || []).indexOf(s.u) + ":" + s.tier + "." + s.up).join(); }
 function uniSpeedSort(chips, unit) {
     _uniSpd = null;
     if (!uniformOn() || typeof cardBattleSquadOrder !== "function")
@@ -51618,13 +51618,12 @@ function uniSpeedSort(chips, unit) {
     return chips.map((ch, i) => [ch, at(ch), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]);
 }
 const UNI_TIER = ["SLOW", "NORMAL", "FAST"];
-function uniSpeedHTML(f, tile) {
+function uniSpeedHTML(f) {
     const s = _uniSpd ? _uniSpd.find(q => q.u === f) : null;
     if (!s)
         return "";
     const t = Math.max(0, Math.min(2, s.tier)), own = Math.max(0, Math.min(2, s.tier - s.up));
-    let h = tile === 2 ? "" : '<i class="un-no' + (s.n === 1 ? " first" : "") + (s.same ? " tie" : "") + '" aria-label="' + (s.same ? "Tied for number " + s.n + " to act: a coin flip" : "Number " + s.n + " of your squad to act") + '"><b>' + s.n + "</b>" + (s.same ? "<small>TIE</small>" : "") + "</i>";
-    h += '<i class="un-spd" data-t="' + t + '" role="img" aria-label="Speed: ' + UNI_TIER[t] + '" title="' + UNI_TIER[t] + '"><em>SPEED</em>';
+    let h = '<i class="un-spd" data-t="' + t + '" role="img" aria-label="Speed: ' + UNI_TIER[t] + '" title="' + UNI_TIER[t] + '"><em>SPEED</em>';
     for (let i = 2; i >= 0; i--)
         h += "<b" + (i <= t ? ' class="on' + (i > own ? " up" : "") + '"' : "") + "></b>";
     return h + "</i>";
@@ -51693,7 +51692,7 @@ function uniBlock(c, f, name, foe, tags, tile) {
     if (ord)
         h += '<i class="un-tab ord">' + _cfEsc(ord.tag) + "</i>";
     if (!foe)
-        h += uniSpeedHTML(f, tile);
+        h += uniSpeedHTML(f);
     if (wait.length)
         h += '<i class="un-fx" aria-label="' + _cfEsc("On it: " + wait.map(m => m.w).join(", ")) + '">' + fxUniHTML(wait, f, 92, 13, 5) + "</i>";
     c.innerHTML = h;
@@ -52136,7 +52135,7 @@ function uniLogToggle(ev) {
     }
     uniPop("log", E && E.peek, _uniLogFill);
 }
-const UNI_FOOT = 10;
+const UNI_FOOT = 6;
 const UNI_UNIT = { w: 236, h: 440, top: 12, hand: 16, least: 340 };
 function _uniUnitEl(u, foe) {
     if (typeof _cf === "undefined" || !_cf || !_cf.el)
@@ -52168,7 +52167,7 @@ function _uniUnitPlace(el, u) {
     if (!blk || typeof blk.getBoundingClientRect !== "function")
         return;
     const U = UNI_UNIT, sq = _cf.el.querySelector(".cf-squad"), sr = (sq || blk).getBoundingClientRect();
-    el.style.left = Math.round(sr.left - 12 + Math.round(U.h / 2 * Math.tan(UNIFORM.lean * Math.PI / 180))) + "px";
+    el.style.left = Math.round(sr.left + 24 + Math.round(U.h / 2 * Math.tan(UNIFORM.lean * Math.PI / 180))) + "px";
     el.style.top = Math.round(innerHeight - UNI_FOOT - U.h) + "px";
     el.setAttribute("data-i", String((_cb.squad || []).indexOf(u)));
     el._unAt = "port";

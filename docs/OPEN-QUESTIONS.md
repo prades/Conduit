@@ -1287,7 +1287,7 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 11. **The enemies' plan:** whom they go for and whether they block, picked as the round begins (before your cards); a lure or BAIT you place outranks it, SMOKE STEP hides from it; HOUSE EDGE, played while you plan, still lowers their block odds (the roll is read against the odds at END TURN). Keep?
 12. **The strip** along the bottom while the round plays out (yours teal, theirs red, the one acting lit, `· BLOCKS` on a blocker) and the log's lines (`BY SPEED · ...`, `A TIE · A COIN FLIP · MAGE FIRST`, `... MISSES (IT MOVED)`): words and look the agent's ("Will make it pretty later").
 
-13. **The squad's order on its tiles** (2026-12-27, build `2026-11-17yv`, `UI-STYLE.md`): (a) a tie shows the same number twice, TIE; or should the coin be tossed as the round begins, so the numbers are always 1, 2, 3? (b) should the enemies' tiles have their speed notches too?
+13. **The squad's order on its tiles** (2026-12-27, build `2026-11-17yv`, `UI-STYLE.md`): should the enemies' tiles have their speed notches too? (Whether a tie should be settled as the round begins, so the numbers were always 1, 2, 3, went with the numbers, removed the same day.)
 
 ### 2-intel. INTELLIGENCE and FROST MAW (2026-12-19; `COMBAT.md` §12, `INSTINCT-BATTLES.md` §9; implemented, not stamped): what is the agent's
 1. **The tiers' values** (lowest 55%, low 65%, average 75%, high 85%, highest 95%) and the tier read from each of the owner's vibes. One table to retune: `js/evolution.js` `INTELLIGENCE`.

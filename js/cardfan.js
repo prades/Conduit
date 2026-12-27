@@ -320,7 +320,7 @@ function _cfSquadLean() {
     const B = typeof document !== "undefined" ? document.body : null; let t = 0;
     if (B && B.classList && !B.classList.contains("noglass") && typeof getComputedStyle === "function") { const cs = getComputedStyle(typeof uniformOn === "function" && uniformOn() ? sq : B), a = cs && typeof cs.getPropertyValue === "function" ? parseFloat(cs.getPropertyValue("--gl-sk")) : NaN; if (isFinite(a)) t = Math.tan(a * Math.PI / 180); }   // (a test's stand-in page: no lean)
     if (typeof uniEnergyRoom === "function") uniEnergyRoom(sq);   // (energy held: the tiles bigger, js/battleui.js)
-    const mid = (sq.offsetHeight || 0) / 2;
+    const you = typeof uniformOn === "function" && uniformOn() ? sq.querySelector(".un-you") : null, mid = you ? you.offsetTop + you.offsetHeight / 2 : (sq.offsetHeight || 0) / 2;   // (THE UNIFORM BATTLE SCREEN: your tile keeps its place by the wall however many stand under it)
     for (const c of sq.querySelectorAll(".cf-chip, .cf-deck")) if (c.style && typeof c.style.setProperty === "function") c.style.setProperty("--lean", (t && c.offsetHeight ? (c.offsetTop + c.offsetHeight / 2 - mid) * t : 0).toFixed(1) + "px");
 }
 function _cfBankDown(ev) {
