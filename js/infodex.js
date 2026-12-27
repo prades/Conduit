@@ -118,6 +118,15 @@ function infoEntries() {
                 wheelRows(el.id).concat([["SLOWED", chance + " of hits · ×" + S.factor + " speed · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
             return;
         }
+        if (el.id === "metal") {   // METAL (docs/METAL-LINE.md §6): on the chart (js/elements.js); its status BLEEDING (js/combat.js); nothing makes it yet but the test chamber
+            const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id), S = typeof PRIMARY_STATUS_FX !== "undefined" && PRIMARY_STATUS_FX.bleed ? PRIMARY_STATUS_FX.bleed : { frames: 360 }, chance = typeof PRIMARY_STATUS_CHANCE === "number" ? Math.round(PRIMARY_STATUS_CHANCE * 100) + "%" : "25%";
+            add("el_" + el.id, "elements", L, el.color, "Beats " + elNames(b).toLowerCase() + ", weak to " + elNames(w).toLowerCase(),
+                ["A " + L + " follower hits " + elNames(b) + " for ×" + mult(el.id, b[0]) + " and " + elNames(w) + " for ×" + mult(el.id, w[0]) + "; " + elNames(b) + " hit it for ×" + mult(b[0], el.id) + ", and " + elNames(w) + " for ×" + mult(w[0], el.id) + ".",
+                 "Its status is BLEEDING: the everyday hits of its forms cut the target on " + chance + " of hits, and it loses health for " + sec(S.frames) + ". Another everyday METAL hit starts the time over; the cut stays the same strength.",
+                 "No follower, egg or energy card is " + L + " yet: its forms are not in the game."],
+                wheelRows(el.id).concat([["BLEEDING", chance + " of hits · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
+            return;
+        }
         if (el.id === "rock") {   // ROCK (docs/ROCK-LINE.md §7): on the chart (js/elements.js); no status of its own; nothing makes it yet but the test chamber
             const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id);
             add("el_" + el.id, "elements", L, el.color, "Beats " + elNames(b).toLowerCase() + ", weak to " + elNames(w).toLowerCase(),

@@ -71,6 +71,10 @@ const MOVES = {
     // place-holder and its 2.5 s the agent's, provisional (the commonest Brawler's). In a card battle its card plays by its own rules (groundMoveFire), not by this row's `fn`.
     from_under:        { id: "from_under",        name: "FROM UNDER",        windup: 2.5, fn: f => fromUnder(f) },       // DUSTJAW's (ground, Earthquake)
     tunnel:            { id: "tunnel",            name: "TUNNEL",            windup: 2.5, fn: f => tunnelDig(f) },       // DUST FEELER's (ground; docs/GROUND-LINE.md §5.6: the name a place-holder, its 2.5 s the Technicians' commonest, the agent's, provisional; it does no damage)
+    // THE METAL LINE's (js/metalmoves.js; docs/METAL-LINE.md §6): made for the card battles; in real time a plain stand-in. Names place-holders, wind-ups the commonest, provisional
+    chain_hook:        { id: "chain_hook",        name: "CHAIN HOOK",        windup: 2.5, fn: f => metalHookRt(f) },    // DEADWEIGHT's
+    there_and_back:    { id: "there_and_back",    name: "THERE AND BACK",    windup: 2.5, fn: f => metalLineRt(f) },    // SILVERHOOD's
+    fast_lane:         { id: "fast_lane",         name: "FAST LANE",         windup: 2.5, fn: f => metalLaneRt(f) },    // the ACCELERATOR BUG's
     // THE ROCK LINE's (js/rockmoves.js; docs/ROCK-LINE.md §8): made for the card battles; in real time a plain stand-in. Names place-holders, wind-ups the commonest, provisional
     breathe_in:        { id: "breathe_in",        name: "BREATHE IN",        windup: 2.5, fn: f => rockBreathRt(f) },    // GRINDSTONE's
     stone_ring:        { id: "stone_ring",        name: "RING OF STONES",    windup: 2.5, fn: f => rockRingRt(f) },    // CAPSTONE's
@@ -172,5 +176,6 @@ const MOVE_REACH = { petal_blaze: () => BLOOM_RADIUS, quill_burst: () => QUILL_R
     shell_guard: () => GUARD_LURE, phase_swap: () => SWAP_RANGE, venom_bite: () => VENOM_RANGE, shock_zap: () => ZAP_RANGE, skate_charge: () => SKATE_RANGE, sweet_scent: () => SCENT_RADIUS, capacitor_discharge: () => CAP_REACH,
     ember_slash: () => EMBER_RANGE, rift_impale: () => RIFT_RANGE, blade_roll: () => ROLL_RANGE, briar_sweep: () => BRIAR_RADIUS, toxic_stomp: () => STOMP_RADIUS,
     whirlpool: () => WHIRL.radius, bolt_barrage: () => BARRAGE.range, pressure_jet: () => PJET.range, from_under: () => GROUND_MOVES.under.len, boulder: () => GROUND_MOVES.boulder.reach, tunnel: () => GROUND_MOVES.tunnel.rt.reach,
-    breathe_in: () => ROCK_MOVES.breath.len, stone_ring: () => 1.6, tongue_grab: () => ROCK_MOVES.grab.reach };
+    breathe_in: () => ROCK_MOVES.breath.len, stone_ring: () => 1.6, tongue_grab: () => ROCK_MOVES.grab.reach,
+    chain_hook: () => METAL_MOVES.hook.reach, there_and_back: () => METAL_MOVES.line.len, fast_lane: () => METAL_MOVES.lane.long + 0.7 };
 function moveReach(id) { try { const r = MOVE_REACH[id] ? MOVE_REACH[id]() : 0; return r > 0 ? r : 5; } catch (e) { return 5; } }

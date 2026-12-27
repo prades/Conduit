@@ -4,11 +4,30 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17zb` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17yy`; not on main) · THE ENEMY'S SPEED NOTCHES
+### Build `2026-11-17zd` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-11-17zb` over main's `yy`, then `2026-11-17zd` over main's `zc`; on main on the owner's "Push", 2026-12-27) · THE ENEMY'S SPEED NOTCHES
 - **The owner:** "Add the speed notches to the enemy tiles too".
 - **In a battle** each enemy creature's tile has SPEED and its notches, as yours: one SLOW (orange), two NORMAL (yellow), three FAST (green). Their tiles keep their places: where an enemy comes in the round is still not told while you plan. No rule changed.
 - `js/battleui.js` (`uniFoeSpeed`, `uniSpeedHTML`), `game.html`; `UI-STYLE.md`, The speed order on your followers' tiles.
-- **Verified:** `tests/uniform.js`; in a browser at 1180 by 820 and 1024 by 768. Not tried on an iPad.
+- **Verified:** the full run on `2026-11-17zb`, 163 suites, all passing (commit `cdbb2211`); after main's `zc` was merged in, the suites it touches on `zd`, the full run following; in a browser at 1180 by 820 and 1024 by 768. Not tried on an iPad.
+
+### Build `2026-11-17zc` · branch `claude/start-game-project-HSh7Z` (built as `2026-11-17yx` over main's `yu`, merged with main's `2026-11-17yz`; on main on the owner's "Push", 2026-12-27) · FOUR MORE ICE CARDS; THE ICE BY ICE CREATURES AND THE BANK; A FOLLOWER'S ENERGY INTO THE BANK
+- **The owner:** "Make more Ice cards that use the freeze"; picked "PERMAFROST, SNOWBALL" and "FLASH FREEZE, LONG WINTER"; how many cards on ice: "Equal to how many ice type creatures you have", "you can have one if you have no followers"; "You have to have ice in the bank": "One ICE energy per frozen card"; "you can take any energy from your followers and put it into your bank": "A rule for everyone", "As much as the bank has room for".
+- **Four ICE cards:** PERMAFROST (on a block, with a card on ice: the first hit does nothing), SNOWBALL (an attack +15% for each card you have frozen this battle, up to +60%), FLASH FREEZE (DIRECT: freeze a card, draw one), LONG WINTER (DIRECT: a card back from the ice 1 less for each round it waited, up to 3). `CARD-REDESIGN.md` §6.5.
+- **How many on ice:** one, or as many as your ICE creatures. **Each needs its own ICE energy in your bank;** when that energy leaves, the newest thaws back into your hand.
+- **A rule for everyone:** on your turn, drag an energy off a follower's card onto your bank. `DECK-ECONOMY.md` §5b.
+- **The robots** by the same rules; none of their own decks holds the new cards yet (`FACILITY-CIRCUIT.md` §4 RI).
+- **Verified:** `freshhand` (20 checks: the limit, the bank's ice, thawing, a follower's energy into the bank with UNDO, the four cards on real blows and plays, the robots). `ice` and `flux` now check the ice with the bank and the limit set aside (those are `freshhand`'s). In a real browser: the four cards' faces; a FIRE energy dragged with the pointer from a follower's card onto the bank, the bank lit, the energy in it; no error. **The full run on `yx`** (commit `5e7abc25`, 162 suites, 19.0 min): all passing. **Not verified:** on an iPad; by a person.
+
+### Build `2026-11-17yz` · branch `claude/element-chart` (over main's `2026-11-17yy`), on main since 2026-12-27 (the owner: "Yes") · METAL IN THE TEST CHAMBER
+- **The owner:** "METAL: build everything", once the three looks were approved.
+- **In the test chamber only** (`METAL-LINE.md` §6): DEADWEIGHT, SILVERHOOD and the ACCELERATOR BUG, evolved, on either side, with their everyday attacks, second attacks, abilities and Ultimates, METAL ENERGY and the ward CHAINMAIL LINER. BLEEDING is a new status. Players get none of it.
+- **The numbers, the names, the attacks' looks and the two cards' pictures are the agent's, PROVISIONAL.**
+- **Verified:** `metalmoves` (new, both sides) and METAL's part of `view3d` pass; each move filmed in a card battle in a real browser, no error. **Not verified:** on an iPad; by a person.
+- **Checked (2026-12-27):** the full run at `f14b0a7f`, 164 suites: 160 passed, four failed (`cardbattle`, `formcards`, `packs`, `statuslooks`). One was a fault: SILVERHOOD's THERE AND BACK reached 5 hexes, over the owner's 4 for a Mage's second attack (2026-12-25); it is 4 now. The rest were counts and lists without METAL, brought up to date; all four pass. METAL's three have no border, MOVE or BLOCK picture of their own yet (`CARD-MAKERS.md` §4c): they keep the one card face, and `tests/formcards.js` says so.
+
+### No build · branch `claude/element-chart` · METAL's three creatures written down, and draft looks of all three
+- **The ask** (the owner, 2026-12-27): three pencil sketches, two marked METAL; then question boxes, one creature at a time; then "draw all three".
+- **What is in:** `docs/METAL-LINE.md`: DEADWEIGHT the Brawler (a spiked iron ball, its chain its tail), SILVERHOOD the Mage (a hood of steel plates, a cloak, knives that float), the ACCELERATOR BUG the Technician; METAL's everyday hits make an enemy bleed (new to the game). Draft 3D models and pictures in `design/evolutions/metal/`. **Nothing in the game.** STATIC ORB is no longer METAL's Brawler to be.
 
 ### Build `2026-11-17yy` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-11-17yv` over main's `yu`, then `2026-11-17yy` over main's `yw`; on main on the owner's "Push", 2026-12-27) · WHO GOES FIRST: YOUR FOLLOWERS' TILES IN SPEED ORDER
 - **The owner:** "I want there to be a speed tier list. [...] whoever is supposed to go first in your squad, he'll be marked number 1, and then they'll also be placed in the right order, descending order, who goes first, and maybe like a speed marks, like little notches on the right side of the card or the tile."
@@ -67,6 +86,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - While energy is dragged, the hand goes down to its edge and your followers' tiles grow; the one under your finger is bigger still and gold. A follower's open card goes gold when the energy is over it.
 - **Fixed on the way:** what you hold went behind a follower's open card; it is in front now. A tactic card held over a tile lights it gold too (red when it cannot take it).
 - `UI-STYLE.md` (ENERGY HELD); `js/battleui.js`, `js/cardfan.js`, `js/cardbattle.js`, `game.html`; `tests/uniform.js` (two checks more).
+- **Verified:** the full run on this build as pushed (commit `f3d5c6a0`, 160 suites): all passing; dragged with a pointer in a browser at three iPad sizes. Not tried on a real iPad.
 
 ### Build `2026-11-17yo` · branch `claude/friendly-thompson-w581x0` (first stamped `yn`; over main's `2026-11-17yl`; on main on the owner's "Run it", 2026-12-27) · TEAR A PACK OPEN, AND FOIL PACKS IN THE SHOP
 - **The owner:** "Need to polish the card opening experience, card pack, booster packs"; of three ways, tried on a page: "Tear and flip, and put the foil packs in the shop".

@@ -12,6 +12,7 @@ const ENERGY_WORLD = {   // dir: which way its motes drift; secs: one tile's dri
     core: { dir: "up", secs: 18 }, toxic: { dir: "up", secs: 14 }, blossom: { dir: "down", secs: 20 },
     water: { dir: "up", secs: 18 },
     ground: { dir: "down", secs: 26 },   // (GROUND, docs/GROUND-LINE.md §5.8: a dry cracked plain under a dusty haze, grit falling; the agent's, PROVISIONAL)   // (WATER, docs/WATER-LINE.md stage 4: the deep under light from above, bubbles rising; the agent's, PROVISIONAL)
+    metal: { dir: "up", secs: 20 },   // (METAL, docs/METAL-LINE.md §6: a dark foundry, plates and chains, sparks rising; the agent's, PROVISIONAL)
     rock: { dir: "down", secs: 24 },   // (ROCK, docs/ROCK-LINE.md §7: a slate cavern, veins of amber in its walls, grit falling; the agent's, PROVISIONAL)
     none: { dir: "up", secs: 26 },   // (NEUTRAL, 2026-12-07, docs/INSTINCT-BATTLES.md §9.31: a quiet grey hall of hexagons, small hexagons rising; the agent's, PROVISIONAL)
 };
@@ -106,6 +107,15 @@ const _EW_PAINT = {
         for (const [y, a] of [[0.12, 0.22], [0.2, 0.14]]) { S.save(); S.strokeStyle = _ewA("#8fd0ff", a); S.lineWidth = 2; S.beginPath(); for (let x = 0; x <= W; x += 6) S.lineTo(x, H * y + Math.sin(x / 22 + y * 9) * 5); S.stroke(); S.restore(); }   // the surface's ripples
         S.fillStyle = _ewRad(S, W * 0.5, H * 0.3, 0, W * 0.5, [[0, "rgba(47,140,255,0.3)"], [1, "rgba(47,140,255,0)"]]); S.fillRect(0, 0, W, H);
         for (let k = 0; k < 30; k++) { const x = R() * W, y = R() * H, r = 2 + R() * 8; _ewWrap(H, y, r + 4, yy => { M.save(); M.strokeStyle = _ewA("#9fd8ff", 0.55); M.lineWidth = 1.2; M.beginPath(); M.arc(x, yy, r, 0, _EW_TAU); M.stroke(); _ewDot(M, x - r * 0.35, yy - r * 0.35, r * 0.25, "rgba(230,245,255,0.8)", 2); M.restore(); }); }
+    },
+    metal(S, M, B, W, H, R) {   // (METAL, docs/METAL-LINE.md §6, the agent's, PROVISIONAL: a dark foundry: tall plates of steel either side, chains hanging, a cold light between them, sparks rising)
+        S.fillStyle = _ewLin(S, 0, 0, 0, H, [[0, "#080b11"], [0.5, "#1b2331"], [1, "#0a0d13"]]); S.fillRect(0, 0, W, H);
+        S.fillStyle = _ewRad(S, W * 0.5, H * 0.46, 0, W * 0.66, [[0, "rgba(150,185,235,0.36)"], [1, "rgba(150,185,235,0)"]]); S.fillRect(0, 0, W, H);
+        for (let k = 0; k < 4; k++) for (const side of [0, 1]) { const w = W * (0.3 - k * 0.062), h = H * (0.62 + 0.12 * k + 0.06 * R()), x = side ? W - w : 0, y = (H - h) / 2 + H * 0.02 * (k - 1), c = ["#3a475c", "#2d384a", "#212a39", "#171d28"][k];   // the plates, nearer and darker outward
+            S.fillStyle = _ewLin(S, x, 0, x + w, 0, side ? [[0, "#6d7f9d"], [0.05, c], [1, "#0b0e14"]] : [[0, "#0b0e14"], [0.95, c], [1, "#6d7f9d"]]); S.beginPath(); S.moveTo(side ? x + w : x, y); S.lineTo(side ? x + 20 : x + w - 20, y); S.lineTo(side ? x : x + w, y + 24); S.lineTo(side ? x : x + w, y + h - 24); S.lineTo(side ? x + 20 : x + w - 20, y + h); S.lineTo(side ? x + w : x, y + h); S.closePath(); S.fill();
+            for (const q of [0.12, 0.88]) _ewDot(S, side ? x + 16 : x + w - 16, y + h * q, 3.4, "#9fb2d2", 0); }
+        for (const [cx, len, s] of [[0.2, 0.34, 1], [0.82, 0.46, 0.85], [0.7, 0.2, 0.7]]) for (let y = -6, i = 0; y < H * len; y += 21 * s, i++) { S.strokeStyle = i % 2 ? "#5f7090" : "#8ea2c4"; S.lineWidth = 4.4 * s; S.beginPath(); S.ellipse(W * cx, y, (i % 2 ? 3 : 7.5) * s, 13 * s, 0, 0, _EW_TAU); S.stroke(); }   // the chains
+        for (let k = 0; k < 30; k++) { const x = R() * W, y = R() * H, r = 0.8 + R() * 1.7, hot = R() < 0.3; _ewWrap(H, y, r + 5, yy => _ewDot(M, x, yy, r, _ewA(hot ? "#ffe2b0" : "#c4d6f2", 0.45 + R() * 0.4), hot ? 5 : 2)); }
     },
     rock(S, M, B, W, H, R) {   // (ROCK, docs/ROCK-LINE.md §7, the agent's, PROVISIONAL: a cavern of slate, amber veins glowing in its walls, grit falling)
         S.fillStyle = _ewLin(S, 0, 0, 0, H, [[0, "#0c1015"], [0.5, "#27303a"], [1, "#10151b"]]); S.fillRect(0, 0, W, H);

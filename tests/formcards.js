@@ -57,7 +57,7 @@ const BATTLE = els => `if (typeof dialogueClear === 'function') dialogueClear();
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    const FORMS = J('Object.keys(EVOLUTIONS).filter(k => EVOLUTIONS[k].element && DMG_ULT[k] && k !== "staticorb").map(k => [k, EVOLUTIONS[k].element, DICE_FORM_FAMILY[k]])'), CONDS = J('Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].cond).map(k => [k, CARD_CHANCE[k].cond, CARD_CHANCE[k].el || "plain"])'), have = fs.readdirSync(path.join(ROOT, 'img/formcards')).filter(f => f[0] !== '.').sort(), map = J('IMG_FORMCARDS');
+    const FORMS = J('Object.keys(EVOLUTIONS).filter(k => EVOLUTIONS[k].element && DMG_ULT[k] && k !== "staticorb" && EVOLUTIONS[k].element !== "metal").map(k => [k, EVOLUTIONS[k].element, DICE_FORM_FAMILY[k]])'), CONDS = J('Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].cond).map(k => [k, CARD_CHANCE[k].cond, CARD_CHANCE[k].el || "plain"])'), have = fs.readdirSync(path.join(ROOT, 'img/formcards')).filter(f => f[0] !== '.').sort(), map = J('IMG_FORMCARDS');
 
     group('THE PICTURES (design/cards/species/src/bake.js; js/imgmap.js IMG_FORMCARDS)');
     check('the thirty forms: a border of its species in its element, its MOVE and its BLOCK; an ELEMENTAL\'s border without its glow too; an effect for each element; no picture of anything else', () => {
@@ -70,6 +70,7 @@ const BATTLE = els => `if (typeof dialogueClear === 'function') dialogueClear();
         ok(sum < 5 * 1024 * 1024, 'all: ' + sum); same(new Set(Object.values(map)).size, have.length, 'two of one picture');
     });
     check('the pictures can be baked again: the drawings and their baker are in design/cards/species/src', () => { for (const f of ['bake.js', 'frames.js', 'sheets.js', 'elfx.js', 'card.css', 'poses.js']) ok(fs.existsSync(path.join(ROOT, 'design/cards/species/src', f)), f); });
+    check('METAL\'s three, in the test chamber only, keep the one card face: no border, MOVE or BLOCK picture drawn or approved yet (docs/METAL-LINE.md §6)', () => same(have.filter(f => /metal|deadweight|silverhood|acceleratorbug/.test(f)).join(), '', 'a picture'));
     check('off the uniform screen nothing of it: no card is its species\', no card is a ball', () => { same(run(`String(uniformOn()) + formCardOf({ evolved: 'embercowl', element: 'fire' }, 'basic') + cardOrbGhost({}, {}, 'walk', null, null, 70)`), 'falsenullfalse', 'off'); });
     check('a look only: a rule, a price or a robot reads neither', () => { const use = scriptOrder().filter(f => fs.existsSync(path.join(ROOT, f)) && /formCard|cardCondSync|cardOrb/.test(rd(f))).sort().join(); same(use, 'js/cardbattle.js,js/cardface.js,js/cardfan.js,js/cardorb.js,js/formcards.js,js/imgmap.js', 'who reads them'); same((rd('js/cardbattle.js').match(/formCard|cardCond|cardOrb\w+\(/g) || []).join(), 'cardOrbGhost(', 'in the battle\'s rules: the dragged card\'s picture alone'); });
 

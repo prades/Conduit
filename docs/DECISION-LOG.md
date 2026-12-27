@@ -12,10 +12,15 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-27 — METAL: the three looks, and the whole line built in the test chamber
+- **Decision** (the owner, by interview and picture rounds): DEADWEIGHT, SILVERHOOD and the ACCELERATOR BUG, their looks, attacks, abilities and Ultimates; METAL's everyday status is BLEEDING, whose time restarts when hit again; "METAL: build everything", to be asked again before anything goes live.
+- **Superseded by it:** the STATIC ORB as METAL's Brawler (2026-12-11). The MANTA RAY as METAL's Technician (2026-12-18): an open question.
+- **Where:** `METAL-LINE.md`; the numbers and names of §6 are the agent's, provisional.
+
 ### 2026-12-27 — Your followers' battle tiles stand in the order they act in, with speed notches
 - **Decision** (the owner): "whoever is supposed to go first in your squad, he'll be marked number 1, and then they'll also be placed in the right order, descending order, who goes first, and maybe like a speed marks, like little notches on the right side of the card or the tile". A look only: the round's order is as it was. The notches' colours: "red, yellow, and green", "Or green yellow and orange"; built green, yellow and orange. And the roster's place: "the player commander tile a little bit pushed towards the middle, and then that whole bracket pushed back into the corner more". And the word: "you should have it say speed on there as well".
 - **Then, the numbers removed** (the owner, the same day, before any of it was on main): "remove the 123 on the left side of the roster and push it back to the wall corner". The order is told by where a tile stands; TIE went with the numbers.
-- **Then, the enemy's creatures too** (the owner, the same day): "Add the speed notches to the enemy tiles too". Their notches only: their tiles are not put in the order (build `2026-11-17zb`).
+- **Then, the enemy's creatures too** (the owner, the same day): "Add the speed notches to the enemy tiles too". Their notches only: their tiles are not put in the order (build `2026-11-17zd`).
 - **The agent's, provisional:** three notches, SLOW, NORMAL and FAST; your squad's order only, the enemies' places untold. **Canonical:** `UI-STYLE.md` "The speed order on your followers' tiles"; build `2026-11-17yy`.
 
 ### 2026-12-27 — Energy held: the hand ducks, the followers' tiles grow, the open card lights

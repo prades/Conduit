@@ -40,22 +40,22 @@ function onePage(query, post) {
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`gameState.running = true; facilityBlackoutSet(false);
-        globalThis.__clear = u => { for (const k of ['burning', 'poisoned', 'toxicWeakened', 'soaked', 'stunned', 'slowed', 'asleep', 'glitched', 'defenseShredded', 'blinded', 'frozen', 'disoriented']) u[k] = 0; u.slowFactor = 1; u.poisonUntil = 0; return u; };
+        globalThis.__clear = u => { for (const k of ['burning', 'poisoned', 'toxicWeakened', 'soaked', 'stunned', 'slowed', 'asleep', 'glitched', 'defenseShredded', 'blinded', 'bleeding', 'frozen', 'disoriented']) u[k] = 0; u.slowFactor = 1; u.poisonUntil = 0; return u; };
         globalThis.__ant = () => { const e = __foe(crystal.x, crystal.y, { exact: true }); e.x = 34; e.y = 50; e.moveSpeed = 0; e.health = e.maxHealth = 1e6; e.spawnProtection = 0; e.invulnerable = 0; e.shielded = false; return __clear(e); };
         globalThis.__src = () => { spawnFollowerAtCrystal('electric'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = 33; f.y = 50; return f; };
         globalThis.__words = id => floatingTexts.filter(t => t._combo === id).map(t => t.text + ' / ' + t.sub);
         globalThis.__reset = () => { floatingTexts.length = 0; statusComboFlashes.length = 0; };`);
 
     group('THE GAME\'S SIDE: WHICH STATUSES A UNIT SHOWS');
-    check('a bit for each of the nine looks, in js/combat.js STATUS_LOOKS\'s order: BURNING, POISONED, SOAKED, STUNNED, SLOWED, ASLEEP, GLITCHED, SHREDDED, BLINDED', () => {
-        same(J('STATUS_LOOKS').join(), 'burning,poisoned,soaked,stunned,slowed,asleep,glitched,shredded,blinded', 'the looks');
-        const r = J(`(function(){ const a = __ant(), o = { none: statusLookMask(a) }, set = { burning: 'burning', poisoned: 'poisoned', weak: 'toxicWeakened', soaked: 'soaked', stunned: 'stunned', asleep: 'asleep', glitched: 'glitched', shredded: 'defenseShredded', blinded: 'blinded' };
+    check('a bit for each of the ten looks, in js/combat.js STATUS_LOOKS\'s order: BURNING, POISONED, SOAKED, STUNNED, SLOWED, ASLEEP, GLITCHED, SHREDDED, BLINDED, BLEEDING', () => {
+        same(J('STATUS_LOOKS').join(), 'burning,poisoned,soaked,stunned,slowed,asleep,glitched,shredded,blinded,bleeding', 'the looks');
+        const r = J(`(function(){ const a = __ant(), o = { none: statusLookMask(a) }, set = { burning: 'burning', poisoned: 'poisoned', weak: 'toxicWeakened', soaked: 'soaked', stunned: 'stunned', asleep: 'asleep', glitched: 'glitched', shredded: 'defenseShredded', blinded: 'blinded', bleeding: 'bleeding' };
             for (const k in set) { __clear(a); a[set[k]] = 30; o[k] = statusLookMask(a); }
             __clear(a); a.slowed = 30; a.slowFactor = 0.6; o.slowed = statusLookMask(a); a.slowFactor = 1; o.slowedNoSlow = statusLookMask(a);
             __clear(a); a.frozen = true; a.disoriented = 30; o.frozenDis = statusLookMask(a);
             __clear(a); a.burning = 30; a.soaked = 30; o.two = statusLookMask(a); a.dead = true; o.dead = statusLookMask(a); a.dead = false;
             __clear(player); player.poisonUntil = frame + 60; o.cube = statusLookMask(player); __clear(player); o.cubeOff = statusLookMask(player); o.nobody = statusLookMask(null); return o; })()`);
-        same(JSON.stringify(r), JSON.stringify({ none: 0, burning: 1, poisoned: 2, weak: 2, soaked: 4, stunned: 8, asleep: 32, glitched: 64, shredded: 128, blinded: 256, slowed: 16, slowedNoSlow: 0, frozenDis: 0, two: 5, dead: 0, cube: 2, cubeOff: 0, nobody: 0 }), 'the bits');
+        same(JSON.stringify(r), JSON.stringify({ none: 0, burning: 1, poisoned: 2, weak: 2, soaked: 4, stunned: 8, asleep: 32, glitched: 64, shredded: 128, blinded: 256, bleeding: 512, slowed: 16, slowedNoSlow: 0, frozenDis: 0, two: 5, dead: 0, cube: 2, cubeOff: 0, nobody: 0 }), 'the bits');
     });
     check('the 3D view reads it through its bridge (view3d/gamemap.js statusMask) and draws it on every body it draws, in a battle or out of one (view3d/gameview.js, after the faints)', () => {
         ok(/statusMask\(u\) \{ return typeof statusLookMask === "function" \? statusLookMask\(u\) : 0; \}/.test(rd('view3d/gamemap.js')), 'the bridge');
@@ -125,12 +125,12 @@ function onePage(query, post) {
     var A = ants[0], B = ants[1], hold = function () { f.x = player.x + 0.4; f.y = player.y + 0.4; };
     var step = function (n) { for (var i = 0; i < n; i++) { frame++; hold(); V.dry(i < n - 1); view3dDraw(); } V.dry(false); };
     var em = function (u) { var h = V.bodyOf(u), s = 0, mats = []; if (!h) return null; h.traverse(function (o) { if (!o.isMesh) return; [].concat(o.material).forEach(function (m) { if (m && m.emissive && mats.indexOf(m) < 0) { mats.push(m); s += m.emissive.r + m.emissive.g + m.emissive.b; } }); }); return { e: Math.round(s * 1000) / 1000, mats: mats }; };
-    var clear = function (u) { ['burning', 'poisoned', 'toxicWeakened', 'soaked', 'stunned', 'slowed', 'asleep', 'glitched', 'defenseShredded', 'blinded'].forEach(function (k) { u[k] = 0; }); u.slowFactor = 1; };
+    var clear = function (u) { ['burning', 'poisoned', 'toxicWeakened', 'soaked', 'stunned', 'slowed', 'asleep', 'glitched', 'defenseShredded', 'blinded', 'bleeding'].forEach(function (k) { u[k] = 0; }); u.slowFactor = 1; };
     step(4); out.bodies = [!!V.bodyOf(A), !!V.bodyOf(B), !!V.bodyOf(f)]; out.zero = { units: L.stats.units, tinted: L.stats.tinted, pools: JSON.stringify(L.pools()) };
     var a0 = em(A), b0 = em(B); out.shared0 = a0 && b0 ? a0.mats.some(function (m) { return b0.mats.indexOf(m) >= 0; }) : null;
     A.burning = 1e6; A.burnDamage = 0; f.soaked = 1e6; step(3);
     var a1 = em(A), b1 = em(B); out.on = { units: L.stats.units, tinted: L.stats.tinted, looks: JSON.parse(JSON.stringify(L.stats.looks)), pools: L.pools(), aUp: a1.e > a0.e, bSame: b1.e === b0.e, shared: a1.mats.some(function (m) { return b1.mats.indexOf(m) >= 0; }), size: L.stats.size, tintedA: L.tinted(A), statuses: V.stats.statuses };
-    var each = {}; ['burning', 'poisoned', 'soaked', 'stunned', 'slowed', 'asleep', 'glitched', 'shredded', 'blinded'].forEach(function (n) { clear(A); clear(f); ({ burning: function () { A.burning = 1e6; }, poisoned: function () { A.toxicWeakened = 1e6; }, soaked: function () { A.soaked = 1e6; }, stunned: function () { A.stunned = 1e6; }, slowed: function () { A.slowed = 1e6; A.slowFactor = 0.6; }, asleep: function () { A.asleep = 1e6; }, glitched: function () { A.glitched = 1e6; }, shredded: function () { A.defenseShredded = 1e6; }, blinded: function () { A.blinded = 1e6; } })[n](); step(2);
+    var each = {}; ['burning', 'poisoned', 'soaked', 'stunned', 'slowed', 'asleep', 'glitched', 'shredded', 'blinded', 'bleeding'].forEach(function (n) { clear(A); clear(f); ({ burning: function () { A.burning = 1e6; }, poisoned: function () { A.toxicWeakened = 1e6; }, soaked: function () { A.soaked = 1e6; }, stunned: function () { A.stunned = 1e6; }, slowed: function () { A.slowed = 1e6; A.slowFactor = 0.6; }, asleep: function () { A.asleep = 1e6; }, glitched: function () { A.glitched = 1e6; }, shredded: function () { A.defenseShredded = 1e6; }, blinded: function () { A.blinded = 1e6; }, bleeding: function () { A.bleeding = 1e6; } })[n](); step(2);
       var p = L.pools(), drawn = 0; for (var q in p) drawn += p[q]; each[n] = { looks: L.stats.looks[n], drawn: drawn }; });
     out.each = each;
     clear(A); clear(f); step(2); var a2 = em(A); out.off = { units: L.stats.units, tinted: L.stats.tinted, back: a2.e === a0.e, drawn: JSON.stringify(L.pools()) };
@@ -155,8 +155,8 @@ function onePage(query, post) {
             same(o.aUp, true, 'the burning ant not lit'); same(o.bSame, true, 'the ant beside it lit too'); same(o.shared, false, 'its materials still the kind\'s'); same(o.tintedA, false, 'L.tinted is of a body, not a unit (none here)');
             ok(Array.isArray(o.size) && o.size[0] > 0.1, 'the burning one\'s measures: ' + JSON.stringify(o.size));
         });
-        check('each of the nine looks alone is drawn on its body (and something of it is in the picture)', () => {
-            for (const n of ['burning', 'poisoned', 'soaked', 'stunned', 'slowed', 'asleep', 'glitched', 'shredded', 'blinded']) { same(R.each[n].looks, 1, n); ok(R.each[n].drawn > 0, n + ': nothing drawn'); }
+        check('each of the ten looks alone is drawn on its body (and something of it is in the picture)', () => {
+            for (const n of ['burning', 'poisoned', 'soaked', 'stunned', 'slowed', 'asleep', 'glitched', 'shredded', 'blinded', 'bleeding']) { same(R.each[n].looks, 1, n); ok(R.each[n].drawn > 0, n + ': nothing drawn'); }
         });
         check('when the statuses end, nothing is drawn and the ant\'s own colours are back', () => {
             same(R.off.units, 0, 'units'); same(R.off.tinted, 0, 'tinted'); same(R.off.back, true, 'its colours'); ok(!/[1-9]/.test(R.off.drawn), 'pieces left: ' + R.off.drawn);

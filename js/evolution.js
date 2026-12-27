@@ -353,6 +353,19 @@ const EVOLUTIONS = {
     // DUST FEELER, the ground TECHNICIAN ("camper" in the code; No. 954: two black feelers angled forward out of mounds of dry dirt; the insect is never seen).
     dustfeeler: { id: "dustfeeler", name: "DUST FEELER", element: "ground", role: "camper", hit: "RUBBLE BLAST", move: "TUNNEL", moves: ["tunnel"], sheet: "img/evo/dustfeeler.png",
               cell: 192, anchor: [96, 138.2], core: [96, 129], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its mounds)
+    // THE METAL LINE (docs/METAL-LINE.md §6; the owner, 2026-12-27: "METAL: build everything"). METAL is `unfound` (js/config.js): only the test chamber makes these. Their models are the approved
+    // looks (design/evolutions/forms49.js, Nos. 964-966). Their everyday attacks, the owner's words: DEADWEIGHT's "chain whip" (Slashing), SILVERHOOD's "both, one after two" (Piercing, the
+    // Mages' shot: js/npc.js, its kind `knives`), the ACCELERATOR BUG's "prong jab" (Piercing); each may leave its enemy BLEEDING (js/combat.js). THE ATTACKS' NAMES ARE PLACE-HOLDERS from those
+    // words. Second attacks, abilities and Ultimates: js/metalmoves.js.
+    // DEADWEIGHT, the metal BRAWLER (No. 964: a ball of nearly black iron, spikes all over, a chain its tail).
+    deadweight: { id: "deadweight", name: "DEADWEIGHT", element: "metal", role: "brawler", hit: "CHAIN WHIP", move: "CHAIN HOOK", moves: ["chain_hook"], sheet: "img/evo/deadweight.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#7d93b8" },
+    // SILVERHOOD, the metal MAGE ("sniper" in the code; No. 965: a stiff hollow robe, a diamond collar, two mirror plates in the dark, two kunai circling its head).
+    silverhood: { id: "silverhood", name: "SILVERHOOD", element: "metal", role: "sniper", shot: "TWIN KNIVES", move: "THERE AND BACK", moves: ["there_and_back"], sheet: "img/evo/silverhood.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 118], noGlow: true, color: "#7d93b8" },
+    // THE ACCELERATOR BUG, the metal TECHNICIAN ("camper" in the code; No. 966: four low segments of brushed iron, two straight prongs).
+    acceleratorbug: { id: "acceleratorbug", name: "ACCELERATOR BUG", element: "metal", role: "camper", hit: "PRONG JAB", move: "FAST LANE", moves: ["fast_lane"], sheet: "img/evo/acceleratorbug.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 127.2], noGlow: true, color: "#7d93b8" },
     // THE ROCK LINE (docs/ROCK-LINE.md §7, §9; the owner, 2026-12-26). ROCK is `unfound` till GRAVEL, its robot, is beaten (js/config.js): his egg evolves into these. Their models are the approved looks (design/evolutions/
     // forms46.js, Nos. 959-961). Their everyday attacks, the owner's words: GRINDSTONE's "grinding chew" (Crushing), CAPSTONE's "crystal beam" (Elemental, the Mages' shot: js/npc.js, its kind
     // `amberbeam`), AMBERLASH's "tongue whip" (Slashing); no status. THE ATTACKS' NAMES ARE PLACE-HOLDERS from those words. Second attacks, abilities and Ultimates:
@@ -386,6 +399,7 @@ const INTELLIGENCE = {
         sundew: "average", shrub: "high", coralcrab: "low",
         hydrastone: "low", tidestrider: "highest", divepod: "average",
         dustjaw: "lowest", adobe: "average", dustfeeler: "high",
+        deadweight: "average", silverhood: "average", acceleratorbug: "average",   // (THE METAL LINE: not asked yet, so the middle: THE AGENT'S, PROVISIONAL)
         grindstone: "average", capstone: "average", amberlash: "average",   // (THE ROCK LINE: not asked yet, so the middle: THE AGENT'S, PROVISIONAL)
     },
 };
@@ -415,6 +429,7 @@ const ACCURACY = {
         sundew: "steady", shrub: "steady", coralcrab: "steady",
         hydrastone: "sure", tidestrider: "steady", divepod: "steady",
         dustjaw: "loose", adobe: "loose", dustfeeler: "sure",
+        deadweight: "steady", silverhood: "steady", acceleratorbug: "steady",   // (THE METAL LINE: not asked yet: THE AGENT'S, PROVISIONAL)
         grindstone: "steady", capstone: "steady", amberlash: "steady",   // (THE ROCK LINE: not asked yet: THE AGENT'S, PROVISIONAL)
     },
 };
@@ -1490,6 +1505,7 @@ function evoShotOnHit(f, dmg) {
     if (d.shot === "CHAIN LIGHTNING") return a => chainLightning(f, a, dmg);
     if (d.shot === "CORRODE SHOT") return a => corrodeTouch(a);
     if (d.id === "voidstar") return a => voidSlap(a);   // (the Voidstar's everyday shot: where it lands, a one-two slap of its telepathic tentacles is drawn; the shot, its damage and its timing are as they were)
+    if (d.id === "silverhood") return a => { if (a && typeof elementEffects !== "undefined") elementEffects.push({ type: "knifehit", x: a.x, y: a.y, by: f, color: "#e6eefb", radius: 0.6, life: 20, maxLife: 20, element: "metal" }); };   // (SILVERHOOD's knives where they land: a look only)
     if (d.id === "capstone") return a => { if (a && typeof elementEffects !== "undefined") elementEffects.push({ type: "amberburst", x: a.x, y: a.y, by: f, color: "#ffb74a", radius: 0.6, life: 20, maxLife: 20, element: "rock" }); };   // (CAPSTONE's beam where it lands: a look only)
     if (d.id === "adobe") return a => gravelBurst(f, a);   // (ADOBE's everyday shot: where it lands, gravel bursts up under the enemy; the shot, its damage and its timing are every Mage's)
     return null;

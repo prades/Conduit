@@ -196,6 +196,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (!fixed && target && target._venomHits > 0 && typeof venomMark === "function") amount = venomMark(target, source, amount);
     // RAIN DANCER (the Tidestrider's ability, js/evolution.js; docs/WATER-LINE.md stage 3): its hits on a soaked enemy land harder; a set amount is left as it is
     if (!fixed && !isReflected && source && typeof passivesOutMult === "function") amount *= passivesOutMult(source, hit);   // (JELLY BODY +25% for a round)
+    if (!fixed && !isReflected && source && source.evolved === "silverhood" && typeof metalWoundMult === "function") amount *= metalWoundMult(source, target);   // (OPENS WOUNDS: js/metalmoves.js)
     if (!fixed && !isReflected && source && source.evolved === "tidestrider" && target && target.soaked > 0 && typeof rainDancerMult === "function") amount *= rainDancerMult(source, target);
     // EQUIP CARDS (js/cards.js): the share of every hit a follower deals that its cards add (the Core cards' DAMAGE DEALT); a set amount is left as it is
     if (!fixed && source && source.isFollower && source.team === "green" && source.cards && typeof equipMult === "function") amount *= equipMult(source, "damage");

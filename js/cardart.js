@@ -52,7 +52,7 @@ const CARD_ART = {
     speciesUnder: { golem: 0.5 },            // laid UNDER the follower's element and class, at this opacity (the stone is a solid picture: over them, it would grey them out)
     speciesInElement: { elemental: true },   // laid in the follower's element's colour, not the species' own
 };
-const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water", "ground", "rock"];   // (rock: docs/ROCK-LINE.md §7, its texture and emblem the agent's, PROVISIONAL)   // (ground: docs/GROUND-LINE.md §5.8, its stage 4, its texture and emblem the agent's, PROVISIONAL)   // (water: docs/WATER-LINE.md stage 4, its texture and emblem the agent's, PROVISIONAL)   // (blossom: BLOOM, js/config.js; its texture and emblem since build 2026-11-08i, approved 2026-11-08)
+const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water", "ground", "rock", "metal"];   // (metal: docs/METAL-LINE.md §6, its texture and emblem the agent's, PROVISIONAL)   // (rock: docs/ROCK-LINE.md §7, its texture and emblem the agent's, PROVISIONAL)   // (ground: docs/GROUND-LINE.md §5.8, its stage 4, its texture and emblem the agent's, PROVISIONAL)   // (water: docs/WATER-LINE.md stage 4, its texture and emblem the agent's, PROVISIONAL)   // (blossom: BLOOM, js/config.js; its texture and emblem since build 2026-11-08i, approved 2026-11-08)
 const CARD_ART_CLASSES = ["brawler", "mage", "technician"];
 const CARD_ART_SPECIES = ["spinelegged", "mollusk", "elemental", "drone", "jelly", "golem"];   // js/cards.js EQUIP_SUBCLASSES
 
@@ -129,6 +129,13 @@ const _CA_TEX = {
         for (let y = 24; y < 420; y += 34) { const o = _caRnd() * 40, op = _caR(0.14 + _caRnd() * 0.18); let d = "M" + _caR(-40 + o) + " " + y; for (let x = -40 + o; x < 330; x += 40) d += " q10 -9 20 0 t20 0"; rows.push('<path d="' + d + '" stroke-opacity="' + op + '"/>'); }
         const drops = []; for (let i = 0; i < 9; i++) { const x = _caR(20 + _caRnd() * 260), y = _caR(30 + _caRnd() * 360), s = _caR(5 + _caRnd() * 7); drops.push('<path d="M' + x + " " + _caR(y - s * 1.6) + "Q" + _caR(x + s) + " " + y + " " + x + " " + _caR(y + s * .8) + "Q" + _caR(x - s) + " " + y + " " + x + " " + _caR(y - s * 1.6) + 'Z"/>'); }
         return '<g fill="none" stroke="#2f8cff" stroke-width="1.6" stroke-linecap="round">' + rows.join("") + '</g><g fill="#2f8cff" fill-opacity=".08" stroke="#2f8cff" stroke-opacity=".3" stroke-width="1">' + drops.join("") + "</g>";
+    },
+    // METAL (docs/METAL-LINE.md §6; the agent's, PROVISIONAL): plates of brushed metal laid like scales, a grain across each, a rivet where they meet
+    metal() {
+        _caSeed = 91; const edge = [], grain = [], rivet = [];
+        for (let j = -1; j < 9; j++) for (let i = -1; i < 5; i++) { const x = i * 78 + (j % 2 ? 39 : 0), y = j * 54; edge.push("M" + x + " " + y + "L" + (x + 39) + " " + (y + 32) + "L" + (x + 78) + " " + y);
+            for (let k = 0; k < 4; k++) { const u = .2 + _caRnd() * .6, h = 10 + _caRnd() * 12; grain.push("M" + _caR(x + 78 * u - 9) + " " + _caR(y - h) + "l" + _caR(12 + _caRnd() * 16) + " 0"); } rivet.push("M" + (x + 36.4) + " " + (y + 22) + "a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"); }
+        return '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' + edge.join("") + '" stroke="#aebfd8" stroke-opacity=".34" stroke-width="2.2"/><path d="' + grain.join("") + '" stroke="#aebfd8" stroke-opacity=".14" stroke-width="1.2"/><path d="' + rivet.join("") + '" fill="#d5e0f0" fill-opacity=".34"/></g>';
     },
     // ROCK (docs/ROCK-LINE.md §7; the agent's, PROVISIONAL): beds of stone laid on each other, a line of amber running through one here and there
     rock() {
@@ -534,6 +541,10 @@ const CARD_ART_EMBLEMS = {
     blossom: { col: "#ff7ab8", d() { return _caPoly([[12.5, 30], [12.5, 10], [16, 3], [19.5, 10], [19.5, 30]], true) + _caPoly([[5, 30], [5, 17], [8, 12], [11, 17], [11, 30]], true) + _caPoly([[21, 30], [21, 19], [24, 14], [27, 19], [27, 30]], true); } },
     // WATER (docs/WATER-LINE.md stage 4; the agent's, PROVISIONAL): a drop, a glint cut into it, over a wave
     water: { col: "#2f8cff", d() { return "M16 2C16 2 7 13 7 19.5A9 9 0 0 0 25 19.5C25 13 16 2 16 2Z" + "M11.4 19.2A4.8 4.8 0 0 0 14.6 24.4L14 25.8A6.3 6.3 0 0 1 9.9 19.4Z"; } },
+    // METAL (docs/METAL-LINE.md §6; the agent's, PROVISIONAL): a plain diamond blade, point down, its ridge cut into it, on its square grip
+    metal: { col: "#7d93b8", d() {
+        return _caPoly([[16, 30], [8.4, 14.6], [16, 10.4], [23.6, 14.6]], true) + _caPoly([[16, 25.6], [12.4, 15.4], [15.4, 13.6]], false) + _caPoly([[13.6, 9.6], [13.6, 4.4], [18.4, 4.4], [18.4, 9.6], [16, 8.4]], true) + _caPoly([[16, .6], [18.6, 2.4], [16, 4.2], [13.4, 2.4]], true);
+    } },
     // ROCK (docs/ROCK-LINE.md §7; the agent's, PROVISIONAL): an upside-down pyramid of stone, a cut gem let into it
     rock: { col: "#e89a2c", d() {
         return _caPoly([[2.6, 7.4], [8, 4.4], [24, 4.4], [29.4, 7.4], [16, 28.8]], true) + _caPoly([[6.2, 8.6], [25.8, 8.6], [25.2, 9.8], [6.8, 9.8]], false) + _caPoly([[16, 12], [19.4, 16], [16, 21.6], [12.6, 16]], false);

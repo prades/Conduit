@@ -27,11 +27,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         /* a battle with a robot, your deck six PIERCE, six STALK and twelve ICE energy (24 cards), everyone hard to fell; on your first round */
         globalThis.__go = (id, deck) => { if (cardBattleActive()) cardBattleReset(); __forms(); deck = deck || { 'tactic:pierce': 6, 'tactic:stalk': 6, 'energy:ice': 12 }; deckReset(); energyReset(); const i = deckNew('T'); for (const k in deck) { if (deckKeyKind(k) === 'energy') energyAdd(deckKeyId(k), deck[k]); else tacticAdd(deckKeyId(k), deck[k]); for (let n = 0; n < deck[k]; n++) deckAdd(i, k); } deckUse(i); __fight(id || 'carrier_fire'); for (const u of _cbSquad().concat(_cb.foes)) u.health = u.maxHealth = 1e6; return _cb; };
         globalThis.__hand = H => H.tc.hand.length + H.en.hand.length;
-        globalThis.__everywhere = H => H.tc.pool.length + H.en.pool.length + __hand(H) + H.tc.used.length + H.en.used.length + _cbStoreOf(H).length + [...H.en.on.values()].reduce((n, L) => n + L.length, 0) + (cardIce(H) ? 1 : 0) + (H.tc.dull || []).length;
+        globalThis.__everywhere = H => H.tc.pool.length + H.en.pool.length + __hand(H) + H.tc.used.length + H.en.used.length + _cbStoreOf(H).length + [...H.en.on.values()].reduce((n, L) => n + L.length, 0) + cardIceN(H) + (H.tc.dull || []).length;
         /* the round ended with a block (no card played), and your next round begun */
         globalThis.__end = () => { const n = _cb.round; if (!_cb.orders.length) cardBattlePlay(_cbSquad().find(u => u.role === 'camper'), 'block'); if (!_cb.playing && !cardBattleEndTurn()) return false; return __steps(6000, () => !cardBattleActive() || (__mine() && _cb.round > n)) && cardBattleActive(); };
         /* your hand set by hand, the rest of your 24 in the deck */
         globalThis.__deal = (tac, en) => { const T = _cb.tc, E = _cb.en; for (const id of T.hand.splice(0)) T.pool.push(id); for (const el of E.hand.splice(0)) E.pool.push(el); for (const id of tac) { T.pool.splice(T.pool.indexOf(id), 1); T.hand.push(id); } for (const el of en) { E.pool.splice(E.pool.indexOf(el), 1); E.hand.push(el); } _cb.pile = null; _cbPileSync(_cb); };
+        /* ICE energy from its deck into its bank (each card on ice needs its own, 2026-12-27) */
+        globalThis.__bankIce = (H, n) => { for (let i = 0; i < n; i++) { const k = H.en.pool.indexOf('ice'); if (k >= 0) H.en.pool.splice(k, 1); _cbStoreOf(H).push('ice'); } H.pile = null; _cbPileSync(H); };
         globalThis.__log = re => (_cb.log || []).map(l => l.t || l.text || '').filter(t => re.test(t));`);
 
     group('YOUR HAND, NEW EVERY ROUND');
@@ -58,7 +60,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('a full bank takes no more: at Instinct level 1 it holds 1, the other energy card goes back into your deck with the hand; the screen\'s code runs without a screen', () => {
         same(JSON.stringify(B.full), '[1,1,1]', 'one stored, one left in the hand'); same(JSON.stringify(B.after), '[1,1,24]', 'the round after: bank 1, a hand of 1, every card'); same(B.err, '', 'no error');
     });
-    const C = J(`(function(){ const o = {}; __go(); _cb.inst.level = 2; __deal(['pierce', 'stalk'], []); o.put = !!cardIcePut(_cb, 'tactic', 'pierce'); o.r1 = [cardIce(_cb).id, __hand(_cb)]; __end(); o.r2 = [cardIce(_cb) && cardIce(_cb).id, __hand(_cb), __everywhere(_cb)]; __end(); o.r3 = [cardIce(_cb) && cardIce(_cb).id, __hand(_cb)];
+    const C = J(`(function(){ const o = {}; __go(); _cb.inst.level = 2; __bankIce(_cb, 1); __deal(['pierce', 'stalk'], []); o.put = !!cardIcePut(_cb, 'tactic', 'pierce'); o.r1 = [cardIce(_cb).id, __hand(_cb)]; __end(); o.r2 = [cardIce(_cb) && cardIce(_cb).id, __hand(_cb), __everywhere(_cb)]; __end(); o.r3 = [cardIce(_cb) && cardIce(_cb).id, __hand(_cb)];
         o.take = cardIceTake(); o.back = [cardIce(_cb), __hand(_cb), _cb.tc.hand.indexOf('pierce') >= 0, cardThaw(_cb, 'pierce') > 0];
         /* thrown away with DISCARD: to the pile, and the next hand is the level's all the same */ const id = _cb.tc.hand[0]; _cb.tc.hand.splice(0, 1); _cb.tc.dull.push(id); const u0 = _cb.tc.used.length; __end(); o.dull = [_cb.tc.used.length - u0, __hand(_cb), __everywhere(_cb)]; return o; })()`);
     check('a card ON ICE is out of your hand, so the refresh leaves it: there two rounds on, your hand new around it; taken back, it is in your hand over the level\'s cards, for 1 less', () => {
@@ -86,7 +88,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     group('COLD STORAGE');
     const K = J(`(function(){ const o = {}, roles = ['brawler', 'sniper', 'camper'], C = CARD_CHANCE.cold_storage; o.def = [C.name, tacticType('cold_storage'), C.el, roles.map(r => tacticCostFor('cold_storage', r)).join(''), cardMakerOf('cold_storage'), typeof tacticD8 === 'function' && tacticD8('cold_storage')];
         o.direct = [TACTIC_TYPE_WORDS.direct, CARD_FACE_TYPES.direct[0], tacticCardOf('cold_storage').ctype, tacticFaceModel('cold_storage').who, tacticType('hold_the_line'), CARD_FACE_TYPES[tacticType('hold_the_line')][0], UNI_SETS.indexOf('direct') > UNI_SETS.indexOf('team')]; o.pack = equipPackTactics(EQUIP_PACK).some(c => String(c.id || c).replace(/^tactic:/, '') === 'cold_storage');
-        __go('carrier_fire', { 'tactic:cold_storage': 3, 'tactic:pierce': 9, 'energy:ice': 12 }); _cb.inst.level = 2; __deal(['cold_storage'], []); o.alone = [cardBattleTeam('cold_storage'), _cb.tc.hand.join(), String((_cb.say && _cb.say.text) || '')];
+        __go('carrier_fire', { 'tactic:cold_storage': 3, 'tactic:pierce': 9, 'energy:ice': 12 }); _cb.inst.level = 2; __bankIce(_cb, 1); __deal(['cold_storage'], []); o.alone = [cardBattleTeam('cold_storage'), _cb.tc.hand.join(), String((_cb.say && _cb.say.text) || '')];
         __deal(['cold_storage', 'pierce'], []); const acted = _cb.orders.length; o.play = cardBattleTeam('cold_storage'); o.picking = cardIcePicking(); o.pick = cardIcePick('tactic', 'pierce'); o.after = [cardIce(_cb) && cardIce(_cb).id, _cb.tc.hand.join(), _cb.tc.used.join(), _cb.orders.length === acted, __log(/COLD STORAGE/).length > 0];
         __end(); o.next = [cardIce(_cb) && cardIce(_cb).id, __hand(_cb)]; __deal(['cold_storage', 'pierce'], []); o.second = [cardBattleTeam('cold_storage'), String((_cb.say && _cb.say.text) || '')];
         const tell = cardBattleTeamTell('cold_storage'); o.tell = tell && tell.ok; o.marks = typeof fxMarksOf === 'function' ? 1 : 0; return o; })()`);
@@ -100,11 +102,80 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify(K.alone.slice(0, 2)), '[false,"cold_storage"]', 'alone'); ok(/NO OTHER CARD/.test(K.alone[2]), 'said: ' + K.alone[2]); same(K.second[0], false, 'a card on ice already'); ok(/ON ICE ALREADY/.test(K.second[1]), 'said: ' + K.second[1]); same(K.tell, 'no', 'the words over it');
     });
     const Kr = J(`(function(){ const o = {}; __go('carrier_ice'); const R = _cb.rob, forms = _cb.foes.filter(_cbFoeOk), yours = _cbSquad().filter(u => _cbAlive(u)), N = _ccRoundPlan(R, forms, yours); for (const u of yours) u.slowed = 0;
-        R.tc.ice = null; R.tc.hand = ['cold_storage', 'shatter_tc', 'pierce']; R.played = []; _ccTeam(R, N, forms, yours); o.iced = [cardIce(R) && cardIce(R).id, R.tc.hand.join(), R.played.map(p => p.id).join(), __log(/PUTS A CARD ON ICE/).length > 0];
+        R.tc.ice = null; _cbStoreOf(R).push('ice'); R.tc.hand = ['cold_storage', 'shatter_tc', 'pierce']; R.played = []; _ccTeam(R, N, forms, yours); o.iced = [cardIce(R) && cardIce(R).id, R.tc.hand.join(), R.played.map(p => p.id).join(), __log(/PUTS A CARD ON ICE/).length > 0];
         R.tc.hand = ['cold_storage', 'pierce']; R.played = []; _ccTeam(R, N, forms, yours); o.again = [R.tc.hand.join(), R.played.length];
         R.tc.ice = null; R.tc.hand = ['cold_storage']; _ccTeam(R, N, forms, yours); o.alone = [cardIce(R), R.tc.hand.join()]; return o; })()`);
     check('a robot plays it by your rule: a card whose time has not come (SHATTER with none of yours SLOWED) goes on its ice, said in the log without naming it; not with a card on ice already; not alone in its hand', () => {
         same(JSON.stringify(Kr.iced), '["shatter_tc","pierce","cold_storage",true]', 'put there'); same(JSON.stringify(Kr.again), '["cold_storage,pierce",0]', 'one at a time'); same(JSON.stringify(Kr.alone), '[null,"cold_storage"]', 'alone');
+    });
+
+    group('THE ICE: HOW MANY, AND THE BANK (the owner, 2026-12-27: "Equal to how many ice type creatures you have", "you can have one if you have no followers"; "You have to have ice in the bank", "One ICE energy per frozen card")');
+    const I = J(`(function(){ const o = {}; __go(); _cb.inst.level = 4; const sq = _cbSquad().filter(u => u.isFollower), els = sq.map(u => u.element), set = L => sq.forEach((u, i) => { u.element = L[i]; });
+        set(['fire', 'toxic', 'core']); o.none = cardIceCap(_cb); set(['ice', 'toxic', 'core']); o.one = cardIceCap(_cb); set(['ice', 'toxic', 'ice']); o.two = cardIceCap(_cb); sq[2].health = 0; sq[2].dead = true; o.fallen = cardIceCap(_cb); sq[2].dead = false; sq[2].health = sq[2].maxHealth;
+        __deal(['pierce', 'stalk', 'pierce', 'stalk'], []); o.noBank = [cardIceBank(_cb), cardIceRoom(_cb), cardIceWhy(null), !!cardIcePut(_cb, 'tactic', 'pierce')];
+        __bankIce(_cb, 1); o.first = [cardIceRoom(_cb), !!cardIcePut(_cb, 'tactic', 'pierce'), cardIceN(_cb), cardIceWhy(null)]; o.second0 = !!cardIcePut(_cb, 'tactic', 'stalk');
+        __bankIce(_cb, 2); o.second = [!!cardIcePut(_cb, 'tactic', 'stalk'), cardIceN(_cb), cardIceList(_cb).map(c => c.id).join(), cardIce(_cb).id]; o.third = [!!cardIcePut(_cb, 'tactic', 'pierce'), cardIceWhy(null), _cbStoreOf(_cb).length];
+        set(['fire', 'toxic', 'core']); o.capOne = [cardIceCap(_cb), cardIceN(_cb), cardIceWhy(null)]; set(els); return o; })()`);
+    check('how many cards may be on ice: one with no ICE creature, one with one, two with two (a fallen one does not count); a card on ice stays when the number falls, and no more go on', () => {
+        same(JSON.stringify([I.none, I.one, I.two, I.fallen]), '[1,1,2,1]', 'the limit'); same(JSON.stringify(I.capOne), '[1,2,"A CARD IS ON ICE ALREADY"]', 'the number fallen: both stay, none added');
+    });
+    check('each card on ice needs its own ICE energy in your bank: with none, no card goes on and the reason is said; with one, one card; the second needs another; with two ICE creatures and the energy, two; a third is refused, the ice full', () => {
+        same(JSON.stringify(I.noBank), '[0,0,"NEEDS ICE ENERGY IN YOUR BANK",false]', 'no ICE energy in the bank'); same(JSON.stringify(I.first), '[1,true,1,"NEEDS ANOTHER ICE ENERGY IN YOUR BANK"]', 'one energy, one card'); same(I.second0, false, 'the second, with no energy for it');
+        same(JSON.stringify(I.second), '[true,2,"pierce,stalk","pierce"]', 'two on ice, the oldest first'); same(JSON.stringify(I.third), '[false,"THE ICE IS FULL \u00b7 2 OF 2",3]', 'a third');
+    });
+    const Th = J(`(function(){ const o = {}; __go(); _cb.inst.level = 4; const sq = _cbSquad().filter(u => u.isFollower), f = sq[0]; sq[0].element = 'ice'; sq[2].element = 'ice'; __deal(['pierce', 'stalk'], []); __bankIce(_cb, 2);
+        cardIcePut(_cb, 'tactic', 'pierce'); _cb.round++; cardIcePut(_cb, 'tactic', 'stalk'); const n0 = __everywhere(_cb);
+        o.out = [cardBattleStoreOut('ice'), cardIceList(_cb).map(c => c.id).join(), _cb.tc.hand.join(), cardThaw(_cb, 'stalk'), __log(/STALK THAWS/).length > 0, __everywhere(_cb) === n0];   /* the newest, frozen this round: back, no cheaper */
+        o.att = [cardBattleAttach('ice', f, 'bank'), cardIceN(_cb), _cb.tc.hand.slice().sort().join(), cardThaw(_cb, 'pierce'), __everywhere(_cb) === n0];   /* the older, a round on the ice: back, 1 less */
+        cardBattleUndo(); o.undo = [_cbStoreOf(_cb).filter(e => e === 'ice').length, cardIceN(_cb)]; return o; })()`);
+    check('the ICE energy leaves your bank (taken out, or given to a follower): the newest card on ice thaws straight back into your hand, said in the log; 1 less only if it waited a round; taking the energy back does not refreeze it; no card lost', () => {
+        same(JSON.stringify(Th.out), '[true,"pierce","stalk",false,true,true]', 'one energy out: the newest back, no cheaper'); same(JSON.stringify(Th.att), '[true,0,"pierce,stalk",true,true]', 'the other given to a follower: the older back, 1 less'); same(Th.undo[1], 0, 'undone: the energy home, the cards stay in the hand');
+    });
+
+    group('A FOLLOWER\'S ENERGY INTO YOUR BANK (the owner, 2026-12-27: "you can take any energy from your followers and put it into your bank"; "A rule for everyone"; "As much as the bank has room for")');
+    const Bk = J(`(function(){ const o = {}; __go(); _cb.inst.level = 2; const f = _cbSquad().find(u => u.isFollower); __deal([], ['ice', 'ice', 'ice']); for (const el of ['ice', 'ice', 'ice']) cardBattleAttach(el, f); _cb.en.on.get(f)[1] = 'fire';
+        const on = () => (_cb.en.on.get(f) || []).join(), bank = () => _cbStoreOf(_cb).join(); o.start = [on(), bank()]; o.a = [cardBattleEnergyBank(f, 1), on(), bank(), __log(/INTO YOUR BANK/).length > 0];
+        o.b = [cardBattleEnergyBank(f, 0), on(), bank()]; o.full = [cardBattleEnergyBank(f, 0), on(), /BANK IS FULL/.test(_cb.say.text)]; o.bad = [cardBattleEnergyBank(f, 5), cardBattleEnergyBank(null, 0)];
+        cardBattleUndo(); o.u1 = [on(), bank()]; cardBattleUndo(); o.u2 = [on(), bank()]; _cb.playing = true; o.notYours = cardBattleEnergyBank(f, 0); _cb.playing = false; return o; })()`);
+    check('on your turn an energy on one of yours, any element, goes into your bank while it has room (your Instinct level); a full bank refuses and says so; UNDO puts each back where it was; not while the round plays out', () => {
+        same(JSON.stringify(Bk.start), '["ice,fire,ice",""]', 'three on it'); same(JSON.stringify(Bk.a), '[true,"ice,ice","fire",true]', 'the FIRE one, off-element, into the bank'); same(JSON.stringify(Bk.b), '[true,"ice","fire,ice"]', 'another');
+        same(JSON.stringify(Bk.full), '[false,"ice",true]', 'the bank full at 2'); same(JSON.stringify(Bk.bad), '[false,false]', 'no such energy, no follower'); same(JSON.stringify([Bk.u1, Bk.u2]), '[["ice,ice","fire"],["ice,fire,ice",""]]', 'UNDO, twice: back in their places'); same(Bk.notYours, false, 'not in the play-out');
+    });
+
+    group('FOUR MORE ICE CARDS THAT USE THE FREEZE (the owner, 2026-12-27: "Make more Ice cards that use the freeze"; "PERMAFROST, SNOWBALL", "FLASH FREEZE, LONG WINTER")');
+    const F4 = J(`(function(){ const o = {}, roles = ['brawler', 'sniper', 'camper'], ids = ['permafrost', 'snowball', 'flash_freeze', 'long_winter'];
+        o.defs = ids.map(id => [CARD_CHANCE[id].name, tacticType(id), CARD_CHANCE[id].el, roles.map(r => tacticCostFor(id, r)).join(''), cardMakerOf(id)].join('|')).join(' / ');
+        __go('carrier_fire', { 'tactic:permafrost': 2, 'tactic:snowball': 2, 'tactic:flash_freeze': 2, 'tactic:long_winter': 2, 'tactic:pierce': 4, 'energy:ice': 12 }); _cb.inst.level = 5; const sq = _cbSquad().filter(u => u.isFollower), f = sq.find(u => u.role === 'brawler'), g = sq.find(u => u.role === 'camper'), a = _cb.foes.filter(_cbFoeOk)[0];
+        for (const u of sq) u.element = u === f ? 'ice' : 'core'; __bankIce(_cb, 3);
+        /* PERMAFROST */ __deal(['permafrost', 'pierce'], ['ice', 'ice']); o.pfNo = [cardBattlePlay(g, 'chance', 'permafrost', true), /NOTHING ON ICE/.test(_cb.say.text)]; cardIcePut(_cb, 'tactic', 'pierce'); o.pf = [cardBattlePlay(g, 'chance', 'permafrost', true), g._cbBlock === true, g._cbPerfect === true];
+        { g.health = g.maxHealth = 100000; const h0 = g.health; applyDamage(g, 500, a); const h1 = g.health; applyDamage(g, 500, a); o.pfHit = [h0 - h1, h1 - g.health > 0]; }
+        /* SNOWBALL: one card put on ice so far */ f._cbModsOn = [CARD_CHANCE.snowball]; o.snow = [_cb.tc.iced, cardBattleMod(f, a).mult]; _cb.tc.iced = 3; o.snow.push(cardBattleMod(f, a).mult); _cb.tc.iced = 9; o.snow.push(cardBattleMod(f, a).mult); _cb.tc.iced = 0; o.snow.push(cardBattleMod(f, a).mult); f._cbModsOn = null; _cb.tc.iced = 1;
+        /* LONG WINTER */ __deal(['long_winter'], ['ice']); o.lw = [cardBattleTeam('long_winter'), _cb.tc.winter]; __deal(['long_winter'], ['ice']); o.lwTwice = [cardBattleTeam('long_winter'), /ALREADY/.test(_cb.say.text)];
+        _cb.round += 3; const c0 = tacticCost('pierce'); o.lwTake = [cardIceTake(), cardThaw(_cb, 'pierce'), c0, cardThawCut(_cb, 'pierce', c0), cardThawCut(_cb, 'pierce', 5)];
+        /* FLASH FREEZE */ __deal(['flash_freeze', 'pierce'], []); const d0 = _cb.tc.pool.length + _cb.en.pool.length; o.ff = [cardBattleTeam('flash_freeze'), cardIcePicking(), cardIcePick('tactic', 'pierce'), cardIce(_cb) && cardIce(_cb).id, __hand(_cb), d0 - (_cb.tc.pool.length + _cb.en.pool.length), _cb.tc.used.indexOf('flash_freeze') >= 0];
+        return o; })()`);
+    check('the four: PERMAFROST a MODIFY card for a block, cost 1; SNOWBALL a MODIFY card for an attack, free; FLASH FREEZE a DIRECT card, free; LONG WINTER a DIRECT card, cost 1; all ICE, any class, KELVIN+CROSS\'s', () => {
+        same(F4.defs, 'PERMAFROST|modify|ice|111|kelvin / SNOWBALL|modify|ice|000|kelvin / FLASH FREEZE|direct|ice|000|kelvin / LONG WINTER|direct|ice|111|kelvin', 'the four');
+    });
+    check('PERMAFROST: refused with nothing on ice; with a card on ice it goes on a block, whose first real hit does no damage and the next does; SNOWBALL: +15% for each card you have put on ice this battle (one: +15%, three: +45%, never over +60%, none: nothing)', () => {
+        same(JSON.stringify(F4.pfNo), '[false,true]', 'nothing on ice'); same(JSON.stringify(F4.pf), '[true,true,true]', 'on its block'); same(JSON.stringify(F4.pfHit), '[0,true]', 'the first hit nothing, the second something');
+        same(JSON.stringify(F4.snow.map(x => Math.round(x * 100) / 100)), '[1,1.15,1.45,1.6,1]', 'SNOWBALL');
+    });
+    check('LONG WINTER: played directly, once a battle; a card three rounds on the ice comes back 3 cheaper (never under 0); FLASH FREEZE: played directly, the card you pick goes on ice and one card is drawn in its place', () => {
+        same(JSON.stringify([F4.lw, F4.lwTwice]), '[[true,3],[false,true]]', 'once'); same(JSON.stringify(F4.lwTake.slice(0, 2)), '[true,true]', 'taken back'); same(F4.lwTake[3], Math.max(0, F4.lwTake[2] - 3), 'PIERCE, 3 less'); same(F4.lwTake[4], 2, 'a card of 5: 2');
+        same(JSON.stringify(F4.ff), '[true,true,true,"pierce",1,1,true]', 'FLASH FREEZE: on ice, one drawn off the deck, a hand of one');
+    });
+    const R4 = J(`(function(){ const o = {}; __go('carrier_ice'); const R = _cb.rob, forms = _cb.foes.filter(_cbFoeOk), yours = _cbSquad().filter(u => _cbAlive(u)), N = _ccRoundPlan(R, forms, yours); for (const u of yours) u.slowed = 0; const a = forms[0];
+        o.cap = [cardIceCap(R), forms.filter(x => x.element === 'ice').length]; R.tc.ice = null; R.tc.iced = 0; _cbStoreOf(R).length = 0; R.inst.level = 3; R.en.on.clear(); R.en.on.set(a, ['ice', 'ice']); R.en.hand = [];
+        o.room0 = cardIceRoom(R); o.makes = [_ccIceRoom(R, forms), _cbStoreOf(R).join(), R.en.on.get(a).join(), __log(/TAKES ICE ENERGY OFF/).length > 0];
+        R.tc.pool = ['pierce', 'pierce', 'pierce']; R.pile = null; _cbPileSync(R); R.tc.hand = ['flash_freeze', 'shatter_tc', 'pierce']; R.played = []; _ccTeam(R, N, forms, yours); o.ff = [cardIce(R) && cardIce(R).id, R.played.map(p => p.id).join(), R.tc.hand.length + R.en.hand.length, R.tc.iced];
+        _cbStoreOf(R).push('none'); R.tc.hand = ['long_winter']; R.played = []; _ccTeam(R, N, forms, yours); o.lw = [R.tc.winter, R.played.map(p => p.id).join()];
+        o.snow = [_ccModOk(a, yours[0], CARD_CHANCE.snowball, N), _ccMult(R, CARD_CHANCE.snowball)]; R.tc.iced = 0; o.snow0 = _ccModOk(a, yours[0], CARD_CHANCE.snowball, N); R.tc.iced = 1;
+        R.tc.hand = ['permafrost']; R.en.on.set(a, ['ice', 'ice']); const T = _ccThreat, D = dmgFormType; _ccThreat = () => true; dmgFormType = () => 'crushing'; try { o.onIce = !!cardIce(R); o.pf = _ccGuardPick(R, a, yours).join(); R.tc.ice = null; o.pf0 = _ccGuardPick(R, a, yours).join(); } finally { _ccThreat = T; dmgFormType = D; } return o; })()`);
+    check('the robots, by the same rules: its limit is its ICE forms (one at least); short of ICE energy in its bank it takes one off a form, into the bank, said in the log; it plays FLASH FREEZE (a card on its ice, one drawn), LONG WINTER once, SNOWBALL once it has frozen a card, PERMAFROST on a block only with a card on its ice', () => {
+        same(Rb.who, 'carrier_ice', 'against'); same(R4.cap[0], Math.max(1, R4.cap[1]), 'its limit'); same(R4.room0, 0, 'no ICE energy in its bank'); same(JSON.stringify(R4.makes), '[true,"ice","ice",true]', 'one off its form');
+        same(JSON.stringify(R4.ff), '["shatter_tc","flash_freeze",2,1]', 'FLASH FREEZE: SHATTER on its ice, a card drawn in its place'); same(JSON.stringify(R4.lw), '[3,"long_winter"]', 'LONG WINTER'); same(JSON.stringify([R4.snow[0], Math.round(R4.snow[1] * 100) / 100, R4.snow0]), '[true,1.15,false]', 'SNOWBALL');
+        same(JSON.stringify([R4.onIce, R4.pf, R4.pf0]), '[true,"permafrost",""]', 'PERMAFROST (LONG WINTER paid for with the energy that is not its ICE: its card still on ice)');
     });
     console.log(failures ? '\n' + failures + ' FAILING' : '\nall passing'); failLoudExit(failures);
 })().catch(failLoudCatch);
