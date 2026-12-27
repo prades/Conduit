@@ -43,6 +43,19 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(D.at[4].every(t => !/jab|hunker|steady/.test(t)), 'no 88 card at stage 4: ' + D.at[4].join(' / ')); same(D.at[4].filter((t, i) => t === D.own[i]).length >= 5, true, 'their own'); ok(D.off.every(t => !/jab|hunker|steady/.test(t)), 'off');
     });
 
+    const W = J(`(function(){ const o = { at: {} }, ids = CIRCUIT.robots.map(r => r.id), bot = id => circuitRobots().find(q => q.id === id), keep = JSON.stringify(_ci.rec), all = () => ids.map(id => { const U = circuitLineup(bot(id)); return U.forms.length + '@' + U.level + (U.xp ? '/' + U.xp : ''); }).join();
+        for (const s of [1, 2, 3, 4]) { _ci.rec.stage = s; for (const id of ids) _ci.rec.stages[id] = s; o.at[s] = all(); } _ci.rec.stage = 1; CIRCUIT_DECK88.on = false; o.off = all(); CIRCUIT_DECK88.on = true; Object.assign(_ci.rec, JSON.parse(keep));
+        o.tut = (() => { const T = circuitTutorialLineup; circuitTutorialLineup = () => ({ forms: ['quillstone'], eggs: true, level: 8 }); try { const U = circuitLineup(bot('carrier_fire')); return U.level + ' ' + (U.xp | 0); } finally { circuitTutorialLineup = T; } })();
+        __go('suds'); const F = _ccForms(); o.real = F.map(a => a.level).join(); const u = circuitRival('hydrastone', 3, { x: 0, y: 0 }), v = circuitRival('hydrastone', 7, { x: 0, y: 0 }); o.str = F[0].stats && u && v ? [F.find(a => a.evolved === 'hydrastone').stats.attack === u.stats.attack, u.stats.attack < v.stats.attack, u.maxHealth < v.maxHealth].join() : 'none'; o.xp = [killXp(F[0]), killXp(u), killXp(v)].join(); return o; })()`);
+    check('till then its creatures come 4 levels lower, never under 1 (the owner, 2026-12-27: "Make all the robots weaker"); SUDS, GRAVEL and Brak, three creatures each, a little above the rest; as many creatures as before; from stage 4 on, and with the switch off, their own levels; the tutorial\'s eggs match your follower as ever', () => {
+        const robots = 'carrier_fire,carrier_ice,brak,suds,gravel,carrier_core,carrier_toxic,carrier_electric,carrier_flux'; same(J('CIRCUIT.robots.map(r => r.id)').join(), robots, 'the nine');
+        same(W.at[1], '1@1/4,2@2/6,3@3/7,3@3/7,3@3/7,1@1/4,1@1/4,1@1/4,1@1/4', 'stage 1'); same(W.at[2], '2@2/6,2@4/8,3@5/9,3@5/9,3@5/9,2@2/6,2@2/6,2@2/6,2@2/6', 'stage 2'); same(W.at[3], '2@4/8,3@6/10,3@7/11,3@7/11,3@7/11,2@4/8,2@4/8,2@4/8,2@4/8', 'stage 3');
+        same(W.at[4], '3@10,3@12,3@13,3@13,3@13,3@10,3@10,3@10,3@10', 'stage 4, their own'); same(W.off, '3@10,3@12,3@13,3@13,3@13,1@4,1@4,1@4,1@4', 'off'); same(W.tut, '8 0', 'the tutorial\'s egg');
+    });
+    check('in a real battle: SUDS\'s three at level 3, weaker and with less health than at 7; beating one pays the XP of its own level', () => {
+        same(W.real, '3,3,3', 'levels'); same(W.str, 'true,true,true', 'its strength'); const [a, low, own] = W.xp.split(',').map(Number); same(a, own, 'XP as at level 7'); ok(low < own, 'a level 3 one pays less: ' + low + ' < ' + own);
+    });
+
     group('ITS THREE CARDS IN A BATTLE, BY YOUR RULES');
     const A = J(`(function(){ const o = {}; const R = __go('carrier_fire'), a = _ccForms()[0], f = _cbSquad().find(u => u.role === 'brawler'); __near(f, a); __rolls(0); const hit = (card) => { __near(f, a); __plan(card ? [card] : [], ['fire', 'fire']); const P = R.plays.get(a), before = f.health, seen = []; const ad = applyDamage; applyDamage = function (t, n, s) { if (t === f) __clean(f); const h = t.health, r = ad.apply(this, arguments); if (t === f && hitSource(s) === a && arguments[6] && arguments[6].which === 'main') seen.push(h - t.health); return r; };   /* (its blows, not a burn's small bites) */
             const planned = [!!(P && P.jab), circuitCardsCommitted().map(x => x.id).join()], mark0 = fxEntries(a).some(x => x.id === 'jab'); __end(); applyDamage = ad; return { seen, planned, mark0, played: R.played.map(p => p.id).join(), prey: _cb.foePlan.size }; };

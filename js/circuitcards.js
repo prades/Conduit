@@ -168,7 +168,10 @@ function _ccBankCap(R) { if (typeof cardBattleOneHand === "function" && cardBatt
 // till the arena's four have each been beaten three times (its fourth stage), every robot's deck is DOUBLE EIGHT's three plain cards, at most 3 of a card as in any deck, and 4 energy of
 // its own element (with the usual ten, the free cards left it all for second attacks and Ultimates and it hit harder than before); from then on its own deck above, at the stage it is on. `on: false`: its own deck from the start, as before (the tests of the robots' own cards). Which robots, and the counts:
 // THE AGENT'S, PROVISIONAL.
-const CIRCUIT_DECK88 = { on: true, energy: 4, tactics: { jab: 3, hunker: 3, steady: 3 } };
+// `lower`: until then every robot's creatures come that many levels lower too, never under level 1 (the owner, 2026-12-27: "Make all the robots weaker Suds and Gravel and brak are a lil harder": those
+// three, with three creatures from the start at level 7, stay a little harder than the rest; the number THE AGENT'S, PROVISIONAL, from whole fights played out). Not the tutorial's two egg battles
+// (their eggs match your follower's level, the owner's). The XP for beating one stays what its own level pays (js/circuit.js circuitLineup `xp`, js/levels.js killXp).
+const CIRCUIT_DECK88 = { on: true, energy: 4, lower: 4, tactics: { jab: 3, hunker: 3, steady: 3 } };
 function circuitDeck88() { return CIRCUIT_DECK88.on && typeof circuitArenaStage === "function" && circuitArenaStage() < CIRCUIT.arena.stages; }
 function circuitDeckOf(id, stage) {   // its deck at the stage it is on (`stages`, every robot's since 2026-12-20; a deck with `more`, the older shape, still read: its deck and, a stage at a time, `more`)
     let D = CIRCUIT_DECKS[id]; if (!D) return null; const S = stage || (typeof circuitStageOf === "function" ? circuitStageOf(id) : 1);
