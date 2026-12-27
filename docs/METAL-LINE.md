@@ -43,3 +43,11 @@
 
 ## 4. BUG, the METAL Technician
 - **The sketch:** `../design/evolutions/metal/owner-sketch-2026-12-27-c-accelerator-bug.jpg`: four rounded, faceted segments in a row, the front one the largest, a half-round disc set in the top between each two; two long spikes at the back. The owner's words on it: "ACCELERATOR BUG".
+- **"Accelerator": "speeds up teammates"**: friends move farther and act sooner. (Passed over: a launcher; both; it speeds itself up.)
+- **The half-round discs**, typed by the owner: **"It's almost like a design choice. It kind of like accentuates the long plate plates of the bag."** *The agent's reading:* decoration that brings out the bug's long plates; they do nothing. (Offered: spinning wheels; glowing coils; saw blades; just the joints.)
+- **The two spikes: "tail prongs"**: at its back, like an earwig's, sparks jumping between them. (Passed over: horns; jaws; exhausts.)
+- **Its metal: "dark iron"**, as DEADWEIGHT. (Passed over: copper, the agent's pick; brass; chrome.)
+- **How it moves: "zips and stops"**: still, then a quick dart to its spot. (Passed over: many tiny legs; ripples; hovers.)
+- **At rest: "prongs twitch"**: the prongs tap and rub together, making little sparks. (Passed over: plates open and close; revs like an engine.)
+- **Everyday attack: "prong jab"**: it whips round and stabs with its two tail prongs; **Piercing**. (Passed over: snips; metal slugs; rams.)
+- **Second attack**, typed by the owner: **"It should be a forward facing attack that grants extra movement spaces for 2 turns it's 2 hex wide and 3 in one direction"**. How many extra spaces, cost and name open. (Offered: speeds up one friend; launches a friend; a fast lane; one more hit.)
