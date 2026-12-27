@@ -4,12 +4,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17zf` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ze`; not on main) · WILDFIRE, EMBER HOOD'S ABILITY, IN PLACE OF EMBER PICKUP
+### Build `2026-11-17zh` · branch `claude/start-game-project-HSh7Z` (over its `2026-11-17zf`; not on main) · THE HAND SHUFFLED IN FOR REAL; EACH CARD POPS IN FROM THE RIGHT
+- **The owner, from a game:** "I noticed that my hand isn't refreshing every single round. It needs to shuffle in all the cards in your hand and draw to your instinct level every turn."; "let's make it to where each card pops in from the right side every round."
+- **A fault of `2026-11-17yt` to `zc`, on main:** the hand was refreshed each round, but the cards put back sat on top of the deck, so the next draw gave the same ones back. Whole battles played out showed the same two cards round after round. **Fixed:** the cards are shuffled into the deck (`js/cardbattle.js` `_cbHandBack`), yours and a robot's.
+- **Each card of a new round's hand pops in from the right,** the leftmost first, one after another.
+- **Verified:** `freshhand` (21 checks; the new one fails on the code as it was: the card back on top 40 times of 40); two battles of seven rounds played out, the hand its Instinct level's each round and different each round; `cardfan`, `uniform`, `glass`, `cardbattle`, `onehand`, `ice`, `core`, `burn`, `deck88`, `arenabots`, `draw`, `flux`, `bundle`, `globals`, all passing. In a real browser: a new round's four cards each with the pop-in, their delays in the order they stand; no error. **Not verified:** the pop-in at its real speed by eye; on an iPad; by a person.
+
+### Build `2026-11-17zh`, its first part (stamped `zf` on the branch, a letter main took too for another build; not on main) · branch `claude/start-game-project-HSh7Z` · WILDFIRE, EMBER HOOD'S ABILITY, IN PLACE OF EMBER PICKUP
 - **The owner,** asking what the lit tiles on the battle floor were (the cyan ones: the hexes a card in your hand can be used on; the orange one: EMBER HOOD's fire-energy pickup), then of the pickup: "Maybe make a fire icon, or [...] a little physical energy ball, and only make it for secondary and ultimates"; "Wait, it doesn't make sense though, because you can't plan it and it only lasts one's turn."; "Now we just need to rework it I think". By question box: "Stronger burning"; "No ball"; "Every attack that lands"; "It spreads"; its name: "WILDFIRE".
 - **WILDFIRE:** every attack of EMBER HOOD's that lands on an enemy already BURNING sets every enemy beside that one BURNING too. Yours and a robot's. `PASSIVES.md`.
 - **EMBER PICKUP is removed:** no pickup, no lit tile, no fire energy from walking onto it.
 - **The agent's, PROVISIONAL:** the burn it spreads lasts 2 turns; it does not jump on from those it reaches in the same blow.
-- **Verified:** `passives` (10 checks; WILDFIRE on real blows: a burning enemy spreads to the one beside it and not farther, a Secondary's blow too, said once a round, nothing from an enemy not burning or from another creature's blow, no pickup left). **Not verified:** a robot's EMBER HOOD in a whole fight; on an iPad; by a person.
+- **Verified:** `passives` (10 checks; WILDFIRE on real blows: a burning enemy spreads to the one beside it and not farther, a Secondary's blow too, said once a round, nothing from an enemy not burning or from another creature's blow, no pickup left). **The full run on it as stamped `zf` on the branch** (commit `a17468f1`, 164 suites, 20.1 min): all passing. **Not verified:** a robot's EMBER HOOD in a whole fight; on an iPad; by a person.
 
 ### Build `2026-11-17ze` · branch `claude/element-chart` (over main's `zd`) · METAL'S THREE ATTACK CARD PICTURES
 - **The owner:** "Yes" to drawing them; of the first drafts, "the mage, his knives aren't facing the camera. They should. And the accelerator bug has icicles around him, and that's not metal. It doesn't need to have any rings around it, and he doesn't need to be bouncing."; of the second, "Sure".

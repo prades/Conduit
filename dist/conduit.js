@@ -40693,6 +40693,8 @@ function _cbHandBack(H) {
     if (typeof cardThawTrim === "function")
         cardThawTrim(H);
     if (n) {
+        _cbShuffle(T.pool);
+        _cbShuffle(E.pool);
         H.pile = null;
         _cbPileSync(H);
     }
@@ -51610,15 +51612,24 @@ function _cfBuild(html) {
         _cf.who = whoKey;
         _cf.view = you ? (open ? "own" : "hand") : who && own.length ? "own" : "hand";
         _cf.popAt = now;
+        _cf.deal = false;
     }
     if (you)
         _cf.view = open ? "own" : "hand";
     if (!own.length)
         _cf.view = "hand";
+    {
+        const rk = typeof _cb !== "undefined" && _cb && _cb.turn && _cb.turn.who === "you" && !_cb.playing ? (_cb.fights | 0) * 1e4 + (_cb.round | 0) + 1 : 0;
+        if (rk && rk !== _cf.dealKey) {
+            _cf.dealKey = rk;
+            _cf.popAt = now;
+            _cf.deal = true;
+        }
+    }
     const since = now - _cf.popAt;
     let i = 0, n = 0;
     const rise = d => { const left = n++ * CARD_FAN.pop + 340 - since; if (left > 0) {
-        d.classList.add("cf-pop");
+        d.classList.add(_cf.deal ? "cf-deal" : "cf-pop");
         d.style.setProperty("--d", Math.round(left - 340) + "ms");
     } };
     const its = who && !you && typeof _cbAlive === "function" && _cbAlive(who) ? who : null, mine = its && typeof cardBattleCards === "function" ? cardBattleCards(its) : null, live = its ? (_cb.foes || []).filter(_cbFoeOk) : null;
@@ -51847,6 +51858,14 @@ function _cfLayout() {
     const all = [...el.children].filter(c => c.classList && c.classList.contains("cf-card")), cs = all.filter(c => !c.classList.contains("cf-mt")), mt = all.filter(c => c.classList.contains("cf-mt")), n = cs.length;
     if (!n && !mt.length)
         return;
+    if (_cf.deal) {
+        const since = (typeof performance !== "undefined" ? performance.now() : 0) - _cf.popAt;
+        cs.forEach((c, j) => { if (!c.classList.contains("cf-deal"))
+            return; const left = j * CARD_FAN.pop + 360 - since; if (left > 0)
+            c.style.setProperty("--d", Math.round(left - 360) + "ms");
+        else
+            c.classList.remove("cf-deal"); });
+    }
     const F = CARD_FAN, W = typeof innerWidth === "number" ? innerWidth : 1024, H = typeof innerHeight === "number" ? innerHeight : 768;
     const UL = typeof uniformOn === "function" && uniformOn() ? uniHandBounds() : null;
     const sc = Math.max(F.min, Math.min(F.max, H * F.scale / F.h)), cw = F.w * sc, x0 = UL ? UL.left : F.left, x1 = W - (UL ? UL.right : F.right), avail = Math.max(cw, x1 - x0);

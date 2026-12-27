@@ -4465,7 +4465,7 @@ function _cbHandBack(H) {   // last round's hand back into the deck, shuffled: h
     const E = H.en, T = H.tc; if (typeof cardHereBack === "function") cardHereBack(H); E.storedNow = _cbHandStore(H).length; let n = 0;   /* (storedNow: how many it stored, for its log) */
     for (const el of E.hand.splice(0)) { E.pool.push(el); n++; } for (const id of T.hand.splice(0)) { if (id === "shuffle") continue; T.pool.push(id); n++; }
     if (typeof cardThawTrim === "function") cardThawTrim(H);   // (a card back from the ice that was not played: its 1 less goes with it)
-    if (n) { H.pile = null; _cbPileSync(H); } return n;   // (the pile made again: shuffled)
+    if (n) { _cbShuffle(T.pool); _cbShuffle(E.pool); H.pile = null; _cbPileSync(H); } return n;   // (SHUFFLED IN, the cards themselves and the pile's order: the cards put back were left on top of their lists, so the next draw gave the same ones straight back; the owner, 2026-12-27, from a game: "my hand isn't refreshing every single round. It needs to shuffle in all the cards in your hand and draw to your instinct level every turn")
 }
 // YOURS AS YOU END TURN: the energy left in your hand flies up to your bank (the animation: js/battleui.js, read from `_cb.bankFly`)
 function _cbEndStore() { if (!cardBattleRefresh(_cb) || !_cb.en.hand.length) return; if (typeof uniBankFlyNote === "function") uniBankFlyNote();   /* (where the energy cards stand, before they go) */ const L = _cbHandStore(_cb); if (!L.length) return; _cb.bankFly = { id: ((_cb.bankFly && _cb.bankFly.id) | 0) + 1, els: L, at: _cbF() }; const B = _cbStoreOf(_cb); _cbLogAdd("YOUR HAND'S ENERGY TO YOUR BANK \u00b7 +" + L.length + " \u00b7 BANK " + B.length + "/" + _cbStoreCap(_cb), "you"); }

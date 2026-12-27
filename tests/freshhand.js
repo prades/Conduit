@@ -48,6 +48,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify(A.r2), '[3,3,24,0]', 'round 2 at level 3'); same(JSON.stringify(A.r3.slice(0, 3)), '[3,24,0]', 'round 3'); same(A.r3[3], A.r3[4], 'the STALKs not played: back among the deck\'s'); same(A.r4, 6, 'level 6');
         same(JSON.stringify(A.max), '[7,7]', 'level 9: the hand\'s seven');
     });
+    const Sh = J(`(function(){ const o = { top: 0, etop: 0, n: 40 }; __go('carrier_fire', { 'tactic:finish': 1, 'tactic:pierce': 11, 'energy:core': 1, 'energy:ice': 11 }); _cb.inst.level = 1; _cbStoreOf(_cb).length = 0; const cap = _cbStoreCap; _cbStoreCap = () => 0;   /* (no room in the bank here: the energy goes back too) */
+        try { for (let i = 0; i < o.n; i++) { __deal(['finish'], ['core']); _cbHandBack(_cb); if (_cb.tc.pool[_cb.tc.pool.length - 1] === 'finish') o.top++; if (_cb.en.pool[_cb.en.pool.length - 1] === 'core') o.etop++; o.all = _cb.tc.pool.length + _cb.en.pool.length; } } finally { _cbStoreCap = cap; } return o; })()`);
+    check('SHUFFLED IN (the owner, 2026-12-27, from a game: "my hand isn\'t refreshing every single round. It needs to shuffle in all the cards in your hand"): a card put back is not left on top of the deck to be drawn again at once (it was, every time: the hand looked the same round after round); over 40 goes the one FINISH of twelve cards is on top only now and then, the one CORE energy too', () => {
+        same(Sh.all, 24, 'every card back in the deck'); ok(Sh.top < 16, 'FINISH on top ' + Sh.top + ' of ' + Sh.n + ' (it was ' + Sh.n + ')'); ok(Sh.etop < 16, 'the CORE energy on top ' + Sh.etop + ' of ' + Sh.n);
+    });
     const B = J(`(function(){ const o = {}; __go(); _cb.inst.level = 3; __deal(['pierce'], ['ice', 'ice']); const fly0 = _cb.bankFly || null; cardBattlePlay(_cbSquad().find(u => u.role === 'camper'), 'block'); cardBattleEndTurn();
         o.end = [_cb.en.hand.length, _cbStoreOf(_cb).join(), !!_cb.bankFly && _cb.bankFly !== fly0, _cb.bankFly ? _cb.bankFly.els.join() : '', __log(/YOUR HAND'S ENERGY TO YOUR BANK/).length];
         __steps(6000, () => !cardBattleActive() || (__mine() && _cb.round > 1)); o.next = [_cbStoreOf(_cb).length, __hand(_cb), __everywhere(_cb)];
