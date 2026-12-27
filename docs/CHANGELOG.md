@@ -13,7 +13,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The robots:** none plays BLOSSOM, so nothing changes on their side; the gap is written in `FACILITY-CIRCUIT.md` §4.
 - Every number is provisional.
 - `js/cardburn.js`, `js/cardbattle.js`, `js/cardfan.js`, `js/battleui.js`, `js/cardinfo.js`, `js/decks.js`, `js/effectmarks.js`, `js/cardmakers.js`, `js/cardicons.js`, `game.html`; `tests/blossom.js` (new).
-- **Verified:** @@V@@
+- **Verified:** the full run, 162 suites, all passing (commit `a1371cfa`); the pick tapped through in a real browser at 1180 x 820 and 1024 x 768. Not verified: a real iPad, a person's play.
 
 ### Build `2026-11-17yr` · branch `claude/zen-cerf-3m8mq5` (first stamped `yp`; over main's `2026-11-17yq`; on main on the owner's "Push it once the tests pass", 2026-12-27) · FLUX'S CARDS: TRADE AND NEVER HERE
 - **The owner:** "Build", of the agent's draft as listed (`CARD-REDESIGN.md` §6.7).
