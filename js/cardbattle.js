@@ -5625,7 +5625,7 @@ function _cbOntoMark(f, ok) {
     const k = f ? (_cb.squad || []).indexOf(f) + (ok ? "+" : "-") : null; if (k === null && _cbOntoK === null) return; _cbOntoK = k; if (typeof document === "undefined" || !document.querySelectorAll) return;   // (done again on each move while one is lit: the fan may have been made anew under it)
     for (const el of document.querySelectorAll(".cb-onto, .cb-onto-no")) { el.classList.remove("cb-onto"); el.classList.remove("cb-onto-no"); }
     if (!f) return; const i = (_cb.squad || []).indexOf(f); if (i < 0) return;
-    for (const el of document.querySelectorAll('.cf-chip[data-i="' + i + '"], .cb-chip[data-i="' + i + '"]')) el.classList.add(ok ? "cb-onto" : "cb-onto-no");
+    for (const el of document.querySelectorAll('.cf-chip[data-i="' + i + '"], .cb-chip[data-i="' + i + '"], .un-pop-unit[data-i="' + i + '"]')) el.classList.add(ok ? "cb-onto" : "cb-onto-no");
 }
 function _cbOverStore(ev) { const b = typeof document !== "undefined" && document.getElementById ? document.getElementById("cbBank") : null, r = b && !b.hidden && b.getBoundingClientRect ? b.getBoundingClientRect() : null; return !!r && r.width > 0 && ev.clientX >= r.left - 10 && ev.clientX <= r.right + 10 && ev.clientY >= r.top - 12 && ev.clientY <= r.bottom + 10; }   // (the finger over THE ENERGY BANK)
 function cardBattleOnto() { const D = _cbDrag; return D && D.onto ? { f: D.onto, ok: !D.ontoWhy, why: D.ontoWhy || null } : null; }   // (js/cardshapes.js draws its hex; the tests read it)

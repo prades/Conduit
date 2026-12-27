@@ -215,7 +215,7 @@ function cardFanSync(E, html, away) {
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).join("") : "") + "/" + (typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f).join("") : "") + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
     const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "") + "|" + _cfRobKey() + "|" + (typeof cardBurnPicking === "function" ? cardBurnPicking() + JSON.stringify(_cb.tc && [_cb.tc.way, _cb.tc.here] || 0) : "");   // (a Fire card's way, and FEED THE FIRE waiting: js/cardburn.js)
     if (typeof uniSync === "function") uniSync();   // (THE UNIFORM BATTLE SCREEN, js/battleui.js: the page's class before the shelf is made and measured)
-    if (_cf.key !== key && !(typeof uniSlideHeld === "function" && uniSlideHeld())) { _cf.key = key; _cf.html = html; _cfBuild(html); _cfHeldAgain(); _cf.costK = null; _cfSquadLean(); _cfBankDock(); if (typeof cardCondSync === "function") cardCondSync(true); }   // (THE ENERGY CONDUIT over the shelf made anew)
+    if (_cf.key !== key && !(typeof uniSlideHeld === "function" && uniSlideHeld())) { _cf.key = key; _cf.html = html; _cfBuild(html); _cfHeldAgain(); if (typeof _cbDrag !== "undefined" && _cbDrag && _cbDrag.onto && typeof _cbOntoMark === "function") _cbOntoMark(_cbDrag.onto, !_cbDrag.ontoWhy); _cf.costK = null; _cfSquadLean(); _cfBankDock(); if (typeof cardCondSync === "function") cardCondSync(true); }   // (THE ENERGY CONDUIT over the shelf made anew)
     _cfCostLight(); if (typeof cardCondSync === "function") cardCondSync();   // (a card with a condition lit while it is met: js/formcards.js)
     if (typeof uniSync === "function") uniSync();
 }
@@ -318,6 +318,7 @@ function _cfSquadLean() {
     const sq = _cf && _cf.el && _cf.el.querySelector ? _cf.el.querySelector(".cf-squad") : null; if (!sq || !sq.querySelectorAll) return;
     const B = typeof document !== "undefined" ? document.body : null; let t = 0;
     if (B && B.classList && !B.classList.contains("noglass") && typeof getComputedStyle === "function") { const cs = getComputedStyle(typeof uniformOn === "function" && uniformOn() ? sq : B), a = cs && typeof cs.getPropertyValue === "function" ? parseFloat(cs.getPropertyValue("--gl-sk")) : NaN; if (isFinite(a)) t = Math.tan(a * Math.PI / 180); }   // (a test's stand-in page: no lean)
+    if (typeof uniEnergyRoom === "function") uniEnergyRoom(sq);   // (energy held: the tiles bigger, js/battleui.js)
     const mid = (sq.offsetHeight || 0) / 2;
     for (const c of sq.querySelectorAll(".cf-chip, .cf-deck")) if (c.style && typeof c.style.setProperty === "function") c.style.setProperty("--lean", (t && c.offsetHeight ? (c.offsetTop + c.offsetHeight / 2 - mid) * t : 0).toFixed(1) + "px");
 }
@@ -480,7 +481,7 @@ function _cfKeep(c, D) {
     if (!D || D.kind !== "chance" || !c || !c.dataset || typeof CARD_CHANCE === "undefined") return false; const C = CARD_CHANCE[D.id], k = c.dataset.kind; if (!C) return false;
     return C.guard ? k === "block" : !!C.attack && (k === "basic" || k === "move" || k === "ult");
 }
-function cardFanDragged() { if (!_cf || !_cf.el) return; const D = cardFanLow(); _cf.el.classList.toggle("cf-dragging", !!D);
+function cardFanDragged() { if (typeof uniEnergySync === "function") uniEnergySync(); if (!_cf || !_cf.el) return; const D = cardFanLow(); _cf.el.classList.toggle("cf-dragging", !!D);
     const shown = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF || null : null; _cf.mt = undefined; cardFanTargets(D && shown && !(typeof player !== "undefined" && shown === player) ? shown : null); }
 // A MODIFY CARD'S ATTACKS (the owner, 2026-12-20: "I can't play the card Affinity on my Manta Ray creature. I don't know why."): while a MODIFY card is dragged, one follower's attack cards
 // (its basic, SECONDARY and ULTIMATE) rise where the hand stood, to be let go on (js/cardbattle.js _cbModAt, "a MODIFY card keeps a follower's attack cards up"): dragged from a follower's TACTIC
@@ -506,6 +507,7 @@ function cardFanHolds(ev) {
     if (!_cf || !_cf.el || !ev || !cardFanLow()) return false; const H = typeof innerHeight === "number" ? innerHeight : 768; if (ev.clientY >= H - CARD_FAN.peek - 8) return true;
     if (typeof uniPortHolds === "function" && uniPortHolds(ev)) return true;   // (a follower's portfolio card in the roster's place: js/battleui.js)
     const sq = _cf.el.querySelector(".cf-squad"), r = sq && sq.getBoundingClientRect ? sq.getBoundingClientRect() : null; if (r && r.width && ev.clientX <= r.right + 8 && ev.clientY >= r.top - 8) return true;
+    if (sq && typeof uniformOn === "function" && uniformOn() && typeof _cbChipAlly === "function" && _cbChipAlly(ev)) return true;   // (a tile grown past the squad's column: still a tile)
     const D = cardFanLow(); return [..._cf.el.children].some(c => c.classList && c.classList.contains("cf-card") && _cfKeep(c, D) && (r2 => r2 && ev.clientX >= r2.left && ev.clientX <= r2.right && ev.clientY >= r2.top && ev.clientY <= r2.bottom)(c.getBoundingClientRect && c.getBoundingClientRect()));
 }
 // each card's place: fanned along the bottom, the middle one highest, each turned a little from the middle; the one touched straight, bigger and risen; down, its top in sight, while a card is dragged
@@ -517,17 +519,17 @@ function _cfLayout() {
     const pos = cs.map((c, i) => i), last = n - 1;
     const span = last > 0 ? Math.min(UL ? cw + UL.gap : F.span, (avail - cw) / last) : 0, k = span / F.span, cx = (x0 + x1) / 2;
     const half = Math.max(1, last / 2), tiltK = UL ? UL.tilt / half : F.tilt * k, dropK = UL ? UL.drop / (half * half) : F.drop * k * k;   // (uniform: the outermost card UL.tilt degrees and UL.drop points lower, however long the hand)
-    const D = cardFanLow();
+    const D = cardFanLow(), peek = D && typeof uniEnergyHeld === "function" && uniEnergyHeld() ? UNI_EN.peek : F.peek;   // (energy held: down to its edge, js/battleui.js)
     // ONE HAND: a hand of seven. On a narrow screen (an iPad upright), where a card would show less than F.rowAt of itself, the hand stands in two rows, the back one raised, its cards F.rowScale at most; and
     // where the cards stand close, the DISCARD chips are their sign alone, but on the risen card (game.html .cf-tight). The agent's, PROVISIONAL
     const rows = n > 4 && span < F.rowAt && _cfOneHand() && _cf.view === "hand" && !cs.some(c => c._cfKey === "flip"), sr = rows ? Math.min(sc, F.rowScale) : sc, back = Math.ceil(n / 2), step = m => m > 1 ? Math.min(F.span, (avail - F.w * sr) / (m - 1)) : 0;
     if (el.classList) el.classList.toggle("cf-tight", _cfOneHand() && last > 0 && span < F.tightAt);
     cs.forEach((c, i) => {
-        if (rows) { const b = i < back, m = b ? back : n - back, j = b ? i : i - back, low = !!D && !_cfKeep(c, D), up = !low && !!_cf.up && c._cfKey === _cf.up, s = up ? sc : sr, x = cx + (j - (m - 1) / 2) * step(m), foot = low ? H - F.peek + F.h * s : up ? H - F.raise : H + F.sink - (b ? F.h * sr * F.rowUp : 0);
+        if (rows) { const b = i < back, m = b ? back : n - back, j = b ? i : i - back, low = !!D && !_cfKeep(c, D), up = !low && !!_cf.up && c._cfKey === _cf.up, s = up ? sc : sr, x = cx + (j - (m - 1) / 2) * step(m), foot = low ? H - peek + F.h * s : up ? H - F.raise : H + F.sink - (b ? F.h * sr * F.rowUp : 0);
             c.style.transform = "translate(" + Math.round(Math.min(x, W - F.w * s / 2 - 8) - F.w / 2) + "px," + Math.round(foot - F.h) + "px) scale(" + s.toFixed(3) + ")"; c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up); return; }
         const low = !!D && !_cfKeep(c, D), t = pos[i] - last / 2, up = !low && !!_cf.up && c._cfKey === _cf.up, s = up ? sc * F.up : sc;
         const fo = c._cfKey === "flip" ? F.flipOff : null, mx = fo ? Math.min(cx + t * span + fo[0], W - F.right - F.w * s / 2 + 18) : cx + t * span;   // (THE SWITCH a little apart, upright at the middle card's height, kept on the screen, clear of the corner's buttons)
-        const foot = low ? H - F.peek + F.h * s : up ? H - F.raise : fo ? H + F.sink : H + F.sink + t * t * dropK, rot = up || fo || low ? 0 : t * tiltK;   // (down: upright, its top F.peek above the bottom)
+        const foot = low ? H - peek + F.h * s : up ? H - F.raise : fo ? H + F.sink : H + F.sink + t * t * dropK, rot = up || fo || low ? 0 : t * tiltK;   // (down: upright, its top F.peek above the bottom)
         c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(foot - F.h + (fo ? fo[1] : 0)) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
         c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up); c._unMx = mx;
     });
