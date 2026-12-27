@@ -13,7 +13,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The robots:** the Flux Carrier has FLUX's own cards and plays them by your rules; SUDS plays its ELSEWHERE cards from its pile. The log says when a card came from there.
 - Every number is provisional.
 - `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/cardfan.js`, `js/battleui.js`, `js/cardinfo.js`, `js/effectmarks.js`, `js/cardmakers.js`, `js/cardicons.js`, `game.html`; `tests/flux.js` (new).
-- **Verified:** `tests/flux.js`; the whole way by real taps in a real battle in a browser at an iPad's size (the pile opened, a card out of it and back, a trade); the Flux Carrier and SUDS measured (`CARD-REDESIGN.md` §6.7). **Not verified:** on a real iPad; by a person.
+- **Verified:** `tests/flux.js`; the whole way by real taps in a real battle in a browser at an iPad's size (the pile opened, a card out of it and back, a trade); the Flux Carrier and SUDS measured (`CARD-REDESIGN.md` §6.7); the full run on this build, merged (commit `62a00c20`, 161 suites, 14.3 min): all passing. **Not verified:** on a real iPad; by a person.
 
 ### Build `2026-11-17yq` · branch `claude/element-chart` (first stamped `yk`, then `ym`; over main's `2026-11-17yo`; on main on the owner's "Push", 2026-12-27) · ENERGY IN YOUR HAND: THE TILES GROW, THE HAND DUCKS
 - **The owner:** "the hand needs to minimize, and the cards for the creatures should get a little bigger [...] whenever you're hovering over one of the tiles, the roster tiles, it should grow bigger, indicating that you're putting the energy on it [...] you pull it over to the giant player creature card, it should get highlighted."
