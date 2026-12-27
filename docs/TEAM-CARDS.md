@@ -7,6 +7,8 @@
 - **Four more TEAM cards decided, not built** (the owner, 2026-12-11, vetting the Notion set: `CARD-SET-3-VETTING.md` §2): OVERCLOCK (was TAILWIND: the squad +1 speed for 2 turns; needs electric), BLAST SHIELD (was WIDE GUARD: no damage from spread hits this round), TRANSPOSE (was ALLY SWITCH: any two of yours trade hexes), FOR THE FALLEN (was SUPREME OVERLORD: the squad hits harder this round for each of yours fallen); names approved 2026-12-11 (§4 there).
 - **Related docs:** `INSTINCT-BATTLES.md` §9.23 (the card types MODIFY, ACTION, ACT TWICE), §9.24 and `FIELD-SPELLS-DRAFT.md` (RESONANCE), §9.10 (the cube's options), §9.13 (the hand pays); `FACILITY-CIRCUIT.md` §4 (the robots); `OPEN-QUESTIONS.md` §2-team.
 
+**DIRECT cards are not TEAM cards** (the owner, 2026-12-27: "TEAM stays TEAM"; `CARD-REDESIGN.md` §6.5, COLD STORAGE): a card you play directly, no follower's turn, that does not act on the team has its own category, DIRECT. It is played the way a TEAM card is (`js/cardbattle.js` `cardBattleTeam`).
+
 ## 1. The rules (the owner's answers)
 1. **A TEAM card is a card type of its own**, beside MODIFY, ACTION and ACT TWICE (and RESONANCE, drafted). TEAM goes in the band across the top of the card, as the other types' names do.
 2. **The cube plays it** ("The cube (you)"), never a follower.

@@ -976,7 +976,7 @@ function _cdDecksBody(body, sec) {
     for (const el of els) line(deckKeyEnergy(el), energyLabel(el) + " ENERGY CHIP", el === "none" ? "NO ELEMENT'S · ITS ENERGY PAYS ANY COST BUT AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER" : "ELEMENT · " + energyLabel(el), energyColor(el));
     sec("CARDS", "DRAWN AS YOUR TURN BEGINS, FIVE AT FIRST, THEN AS MANY AS YOUR INSTINCT LEVEL · PLAYED FROM THE HAND ON A FOLLOWER · A CLASS CARD FREE FOR ITS CLASS, ONE MORE ENERGY FOR ANY OTHER · PAID FROM YOUR HAND'S ENERGY AND ITS OWN, NEVER ITS ACTION · MORE COME IN THE PACKS");
     for (const id of tacticIds()) { const d = tacticDef(id); if (!d || (!tacticOwned(id) && !deckHas(ed, deckKeyTactic(id)))) continue; const el = tacticElement(id);
-        line(deckKeyTactic(id), d.name, (typeof marketLine === "function" ? marketLine(deckKeyTactic(id)) + " · " : "") + (tacticClassCard(id) ? "" : (d.team ? "PLAYED BY YOU" : d.role ? "FOR " + tacticRoleLabel(id) + "S" : "ANY FOLLOWER") + " · ") + tacticCostWords(id) + " · " + String(d.fx || "").replace(/\s+/g, " ").trim(), el ? energyColor(el) : "#9fb0d0"); }
+        line(deckKeyTactic(id), d.name, (typeof marketLine === "function" ? marketLine(deckKeyTactic(id)) + " · " : "") + (tacticClassCard(id) ? "" : (d.direct ? "NO FOLLOWER'S TURN" : d.team ? "PLAYED BY YOU" : d.role ? "FOR " + tacticRoleLabel(id) + "S" : "ANY FOLLOWER") + " · ") + tacticCostWords(id) + " · " + String(d.fx || "").replace(/\s+/g, " ").trim(), el ? energyColor(el) : "#9fb0d0"); }
 }
 
 // ── THE DECK'S SHEET IN GLASS (docs/UI-STYLE.md "The deck's sheet in glass"; the owner, 2026-12-21: "Glass + easier"; the builder: "You can view the cards in the collection on the left and then

@@ -127,6 +127,7 @@ const CARD_INFO_TACTIC = {
     pierce:        ["A blocked attack loses every card on it. With PIERCE they all still work.", "The enemy is BLOCKING", "It resists the attack anyway"],
     stalk:         ["The bonus waits for its next basic hit on that enemy, this round or the next.", "It is 2 hexes short of its target", "It can hit something now: this is its turn"],
     cold_case:     ["Taking COLD CASE back brings that card back too. Only one card can be on ice.", "A card you cannot use yet fills your hand", "A card is on ice already"],
+    cold_storage:  ["You play it yourself: no follower loses its turn. Your hand is new every round; a card on ice stays. Only one card can be on ice.", "A card you want next round is in your hand", "A card is on ice already"],   // (the agent's, PROVISIONAL)
     deep_freeze:   () => [_ciIced() + "It reads the ice as it lands: leave the card there until then.", "Your card has waited two rounds or more", "It went on ice this round: no bonus"],
     shatter_tc:    () => ["Slow it first: PIERCE does it for certain, an ice follower's hit " + _ciOdds() + " of the time.", "An ally slowed it earlier", "It is not SLOWED: nothing happens"],
     // flux
@@ -339,7 +340,7 @@ function _ciPairs(c) {
 // HOW IT IS PLAYED: one line, by its type
 function _ciHow(c) {
     if (c.k === "tactic") { const d = tacticDef(c.id), t = tacticType(c.id);
-        return t === "team" ? "You play it. It uses no follower's turn." : t === "resonance" ? "Its whole turn. Stays all battle, until another one replaces it." : t === "twice" ? "Uses no turn: it gives one more."
+        return t === "direct" ? "Played directly. It uses no follower's turn." : t === "team" ? "You play it. It uses no follower's turn." : t === "resonance" ? "Its whole turn. Stays all battle, until another one replaces it." : t === "twice" ? "Uses no turn: it gives one more."
             : d.guard ? "Goes on its BLOCK, which is its turn." : d.attack ? "Goes on an attack, uses no turn." + (d.breaks || d.pierce || d.elem ? "" : " Lost if it is blocked.") : t === "modify" || d.notTurn ? "Uses no turn." : "Its whole turn. Works the moment you play it."; }
     if (c.k === "attack") return c.kind === "block" ? "Free. Its whole turn. It is up before anyone attacks." : "";   // (its cost and ACTION are on its face)
     if (c.k === "option") { const O = typeof CUBE_OPTIONS !== "undefined" ? CUBE_OPTIONS[c.id] : null; return O && O.instinct ? "You play it. Paid with Instinct, not power." : "You play it with the cube's power. It uses no follower's turn."; }

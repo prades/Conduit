@@ -315,6 +315,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 | Card | Cost | Proposed | What it does |
 |---|---|---|---|
 | COLD CASE | 0 | new | this attack: put a card of your hand ON ICE |
+| COLD STORAGE | 0 | new, 2026-12-27 | you play it yourself, no follower's turn: put another card of your hand ON ICE (the owner, with a fresh hand every round: "you should make a card that says freeze another card"; asked what it does: "Free play: ice one of your cards"; build `2026-11-17yt`; its name, its cost and its words the agent's, PROVISIONAL). **Its category is DIRECT** (the owner, shown it with TEAM on its face: "cards that you play yourself should have their own category, like tag [...] on the top of the card, and it should not be yourself or you or own"; asked its name: "DIRECT"; asked of the TEAM cards: "TEAM stays TEAM"): a card played directly, no follower's turn, that is not a TEAM card; its own tag, band and set in the hand (`js/decks.js` `tacticType`; pink, a straight arrow: the agent's) |
 | DEEP FREEZE | 2 | new | this attack does +25% for each round your card has been ON ICE, +75% at most; the card stays there |
 | MARK | 1 | change | its turn: the enemy is SHREDDED for 2 turns, **and put a card of your hand ON ICE** |
 | FINISH | 2 | change | double damage to an enemy under a third of its health; **if it falls, BURN the top 3 cards of their deck** |
