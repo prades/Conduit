@@ -4,6 +4,20 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
+### Build `2026-11-17zd` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-11-17zb` over main's `yy`, then `2026-11-17zd` over main's `zc`; on main on the owner's "Push", 2026-12-27) · THE ENEMY'S SPEED NOTCHES
+- **The owner:** "Add the speed notches to the enemy tiles too".
+- **In a battle** each enemy creature's tile has SPEED and its notches, as yours: one SLOW (orange), two NORMAL (yellow), three FAST (green). Their tiles keep their places: where an enemy comes in the round is still not told while you plan. No rule changed.
+- `js/battleui.js` (`uniFoeSpeed`, `uniSpeedHTML`), `game.html`; `UI-STYLE.md`, The speed order on your followers' tiles.
+- **Verified:** the full run on `2026-11-17zb`, 163 suites, all passing (commit `cdbb2211`); after main's `zc` was merged in, the suites it touches on `zd`, the full run following; in a browser at 1180 by 820 and 1024 by 768. Not tried on an iPad.
+
+### Build `2026-11-17zc` · branch `claude/start-game-project-HSh7Z` (built as `2026-11-17yx` over main's `yu`, merged with main's `2026-11-17yz`; on main on the owner's "Push", 2026-12-27) · FOUR MORE ICE CARDS; THE ICE BY ICE CREATURES AND THE BANK; A FOLLOWER'S ENERGY INTO THE BANK
+- **The owner:** "Make more Ice cards that use the freeze"; picked "PERMAFROST, SNOWBALL" and "FLASH FREEZE, LONG WINTER"; how many cards on ice: "Equal to how many ice type creatures you have", "you can have one if you have no followers"; "You have to have ice in the bank": "One ICE energy per frozen card"; "you can take any energy from your followers and put it into your bank": "A rule for everyone", "As much as the bank has room for".
+- **Four ICE cards:** PERMAFROST (on a block, with a card on ice: the first hit does nothing), SNOWBALL (an attack +15% for each card you have frozen this battle, up to +60%), FLASH FREEZE (DIRECT: freeze a card, draw one), LONG WINTER (DIRECT: a card back from the ice 1 less for each round it waited, up to 3). `CARD-REDESIGN.md` §6.5.
+- **How many on ice:** one, or as many as your ICE creatures. **Each needs its own ICE energy in your bank;** when that energy leaves, the newest thaws back into your hand.
+- **A rule for everyone:** on your turn, drag an energy off a follower's card onto your bank. `DECK-ECONOMY.md` §5b.
+- **The robots** by the same rules; none of their own decks holds the new cards yet (`FACILITY-CIRCUIT.md` §4 RI).
+- **Verified:** `freshhand` (20 checks: the limit, the bank's ice, thawing, a follower's energy into the bank with UNDO, the four cards on real blows and plays, the robots). `ice` and `flux` now check the ice with the bank and the limit set aside (those are `freshhand`'s). In a real browser: the four cards' faces; a FIRE energy dragged with the pointer from a follower's card onto the bank, the bank lit, the energy in it; no error. **The full run on `yx`** (commit `5e7abc25`, 162 suites, 19.0 min): all passing. **Not verified:** on an iPad; by a person.
+
 ### Build `2026-11-17yz` · branch `claude/element-chart` (over main's `2026-11-17yy`), on main since 2026-12-27 (the owner: "Yes") · METAL IN THE TEST CHAMBER
 - **The owner:** "METAL: build everything", once the three looks were approved.
 - **In the test chamber only** (`METAL-LINE.md` §6): DEADWEIGHT, SILVERHOOD and the ACCELERATOR BUG, evolved, on either side, with their everyday attacks, second attacks, abilities and Ultimates, METAL ENERGY and the ward CHAINMAIL LINER. BLEEDING is a new status. Players get none of it.

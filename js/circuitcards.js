@@ -235,7 +235,7 @@ function circuitEnergyOf(a) { const R = _ccRob(); const L = R && R.en.on.get(a);
 // THE BANK PAYS TOO, THE ROBOT'S SIDE (the owner, 2026-12-26: "Stored energy should be able to pay for cards too", then "Close the robot gap next"; docs/DECK-ECONOMY.md 5b): what pays a robot's cost
 // from outside the form is its hand's energy and then its bank's, as yours (js/cardbattle.js _cbPool): its forms' attacks, its tactic and TEAM cards, what it saves for, what it puts on a form.
 function _ccPoolOf(R) { return typeof cardBattleStoreOn === "function" && cardBattleStoreOn() ? R.en.hand.concat(_cbStoreOf(R)) : R.en.hand; }   // (read only: with no bank it is the hand's own list)
-function _ccPoolCut(R, i) { const h = R.en.hand.length; return i < h ? R.en.hand.splice(i, 1)[0] : _cbStoreOf(R).splice(i - h, 1)[0]; }   // (the pool's i-th taken out, of the hand or of the bank)
+function _ccPoolCut(R, i) { const h = R.en.hand.length; if (i < h) return R.en.hand.splice(i, 1)[0]; const el = _cbStoreOf(R).splice(i - h, 1)[0]; if (typeof cardIceSettle === "function") cardIceSettle(R);   /* (its card ON ICE thaws when its ICE energy leaves its bank, as yours) */ return el; }   // (the pool's i-th taken out, of the hand or of the bank)
 function _ccCan(a, n, el) { const R = _ccRob(); if (!R) return false; if (!(n > 0)) return true; const on = R.en.on.get(a) || [], all = on.concat(_ccPoolOf(R)); return all.length >= n && (!el || all.indexOf(el) >= 0); }
 function _ccPay(a, n, el) {   // n energy for a: the paid cards (to the used pile), or null (nothing taken)
     const R = _ccRob(); if (!R || !_ccCan(a, n, el)) return null; const paid = []; if (!(n > 0)) return paid;
@@ -373,7 +373,7 @@ function _ccFeedPick(R, id, n, keep, forms) {   // the card FEED THE FIRE burns:
     if (f) return { kind: "chance", id: f, fire: true }; if (R.en.hand.filter(el => el === "fire").length >= n + keep + 1) return { kind: "energy", id: "fire", fire: true };
     return dead.length ? { kind: "chance", id: dead[0], fire: false } : null;
 }
-function _ccMult(R, C) { return C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.expire ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(_cb)) : C.full ? 1 + Math.min(C.fullMax, C.full * cardFullN(R)) : C.chain ? 1 + Math.min(C.chainMax, C.chain * cardRound(R).length) : C.iced ? 1 + Math.min(C.icedMax, C.iced * cardIceWaited(R)) : C.egg ? 1 + Math.min(C.eggMax, C.egg * _ccEggN(R)) : C.bulk ? 1 + Math.min(C.bulkMax, C.bulk * (cardD8N(R) + 1)) : C.luck ? (C.luck[0] + C.luck[1]) / 2 : C.here && R.tc.here && R.tc.here.some(id => CARD_CHANCE[id] === C) ? C.here.mult : C.mult || 1; }   // (what a MODIFY card's hit is worth, to put the best first)
+function _ccMult(R, C) { return C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.expire ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(_cb)) : C.full ? 1 + Math.min(C.fullMax, C.full * cardFullN(R)) : C.chain ? 1 + Math.min(C.chainMax, C.chain * cardRound(R).length) : C.iced ? 1 + Math.min(C.icedMax, C.iced * cardIceWaited(R)) : C.snow ? 1 + Math.min(C.snowMax, C.snow * (R.tc.iced | 0)) : C.egg ? 1 + Math.min(C.eggMax, C.egg * _ccEggN(R)) : C.bulk ? 1 + Math.min(C.bulkMax, C.bulk * (cardD8N(R) + 1)) : C.luck ? (C.luck[0] + C.luck[1]) / 2 : C.here && R.tc.here && R.tc.here.some(id => CARD_CHANCE[id] === C) ? C.here.mult : C.mult || 1; }   // (what a MODIFY card's hit is worth, to put the best first)
 function _ccEggN(R) { return (R.tc.saved | 0) + (R.tc.saveAt === _cwRoundKey() ? 0 : 1); }   // (NEST EGG: what it will have saved as it lands: the egg itself is paid for, so this round saves one)
 function _ccUse(id, way, a, paid) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0) return false; if (way !== "here" && cardHereOnly(R, id)) way = "here"; R.tc.hand.splice(i, 1); if (way === "here") cardHereSpent(R, id); cardRoundPlayed(R, cardRoundAdd(R, id, 0), a || null, CARD_CHANCE[id], paid);   /* (SAVE, WARRANTY: who played it and what it cost) */ if (cardPlayBurns(id, way)) cardBurnAdd(R, id); else if (way === "refill") cardRefillIn(R, id); else R.tc.used.push(id); if (typeof _cbMarketUse === "function" && typeof marketTacticKey === "function") { try { _cbMarketUse(marketTacticKey(id), 1); } catch (e) {} } return true; }
 function _ccTell(a, id, what) { const R = _ccRob(), C = CARD_CHANCE[id]; R.played.push({ round: _cb.round, id, form: a ? _cbLogName(a) : null }); _cbLogAdd(R.name + " · " + C.name + (a ? " · " + _cbLogName(a) : "") + (what ? " · " + what : ""), "foe"); if (typeof cardBattleTacticPop === "function" && a) cardBattleTacticPop(a, id, true); }
@@ -545,8 +545,10 @@ function _ccPressed(forms, yours) { const th = forms.filter(a => _ccThreat(a, yo
 // could pay), never taking the energy a Mage form of its needs for its basic hit this round
 function _ccTeam(R, N, forms, yours) {
     for (const id of R.tc.hand.slice()) { const C = CARD_CHANCE[id]; if (!C || !C.team) continue; const n = cardTeamCost(R, id); if (_ccPoolOf(R).length < n || (C.teamEl && _ccPoolOf(R).indexOf(C.teamEl) < 0)) continue;
-        if (C.teamIce) { const pick = n > 0 || cardIce(R) || !cardWaysOn() ? null : _ccIcePick(R, forms, yours, id); if (!pick || !cardIcePut(R, "tactic", pick)) continue;   // (COLD STORAGE, its as yours, 2026-12-27: a card whose time has not come, or that it cannot pay for, set aside through its hand's refresh; which: _ccIcePick, THE AGENT'S, PROVISIONAL)
-            _ccUse(id); _ccTell(null, id, "PUTS A CARD ON ICE"); continue; }
+        if (C.teamWinter) { if ((R.tc.winter | 0) > 0 || !(cardIce(R) || R.tc.hand.some(x => CARD_CHANCE[x] && (CARD_CHANCE[x].ice || CARD_CHANCE[x].teamIce))) || _ccPoolOf(R).length < n) continue;   // (LONG WINTER, its: once, with a card on its ice or a card in its hand that puts one there)
+            _ccUse(id); for (let k = 0; k < n; k++) { const P = _ccPoolOf(R), i = P.findIndex(e => e !== "ice"); R.en.used.push(_ccPoolCut(R, i >= 0 ? i : 0)); }   /* (not with the ICE energy that keeps its card on ice, when it has another) */ R.tc.winter = C.teamWinter; _ccTell(null, id, "ITS CARDS BACK FROM THE ICE COST LESS"); continue; }
+        if (C.teamIce) { const pick = n > 0 || !cardWaysOn() || !_ccIceRoom(R, forms) ? null : _ccIcePick(R, forms, yours, id); if (!pick || !cardIcePut(R, "tactic", pick)) continue;   // (COLD STORAGE, its as yours, 2026-12-27: a card whose time has not come, or that it cannot pay for, set aside through its hand's refresh; which: _ccIcePick, THE AGENT'S, PROVISIONAL)
+            _ccUse(id); const drew = C.iceDraw ? cardDraw(forms[0], C.iceDraw, C.name) : 0; _ccTell(null, id, "PUTS A CARD ON ICE" + (C.iceDraw ? " \u00b7 DRAWS " + drew : "")); continue; }   // (FLASH FREEZE: a card in its place)
         if (C.teamSoft) { const L = forms.filter(a => !(a._cbTeamSoft > 0)); if (!L.length || n > 0 || !_ccPressed(forms, yours)) continue;   // (HUDDLE, DOUBLE EIGHT's: when HOLD THE LINE would go; free)
             _ccUse(id); for (const a of L) { a._cbTeamSoft = C.teamSoft; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y, text: C.name, color: "#ff4a5a", size: 13, life: 60, vy: -0.04 }); } _ccTell(null, id, L.length + (L.length === 1 ? " FORM" : " FORMS") + " HUDDLED"); }
         if (C.teamShield) { const L = forms.filter(a => !a._cbTeamShield); if (!L.length) continue;
@@ -629,7 +631,7 @@ function _ccPlan() {
 // the free ones it holds (BRACE, HUNKER), each once; none that costs energy when only Elemental blows can reach it (THE BLOCK RULE: they cannot be blocked). They go up with the block, before anyone
 // acts (circuitCardsBlock), as yours do.
 function _ccGuardPick(R, a, yours) {
-    const mine = R.tc.hand.filter((id, i) => { const C = CARD_CHANCE[id]; return C && C.guard && !C.openStance && !C.catchwire && !C.counter && R.tc.hand.indexOf(id) === i && _ccCanCard(R, a, id); }), cost = id => _ccCost(a, id);
+    const mine = R.tc.hand.filter((id, i) => { const C = CARD_CHANCE[id]; return C && C.guard && !C.openStance && !C.catchwire && !C.counter && !(C.iceNeed && !cardIce(R)) && R.tc.hand.indexOf(id) === i && _ccCanCard(R, a, id); })   /* (PERMAFROST: with a card of its ON ICE, as yours) */, cost = id => _ccCost(a, id);
     const can = yours.some(t => _ccThreat(a, [t]) && (typeof dmgFormType !== "function" || !/^(elemental|earthquake)$/.test(dmgFormType(t, "main") || "")));
     const paid = can ? mine.filter(id => cost(id) > 0).sort((p, q) => cost(q) - cost(p))[0] : null; return (paid ? [paid] : []).concat(mine.filter(id => !(cost(id) > 0)));
 }
@@ -717,8 +719,15 @@ function _ccIcePick(R, forms, yours, not) {
     return L.filter(x => _ccIceTime(x, yours) === false).sort(dear)[0] || L.filter(x => _ccIceTime(x, yours) === null && !_ccPayable(x, forms)).sort(dear)[0]
         || (typeof cardBattleRefresh === "function" && cardBattleRefresh(R) ? L.filter(x => (CARD_CHANCE[x].cost | 0) > 0).sort(dear)[0] || null : null);   // (A FRESH HAND EVERY ROUND, 2026-12-27: else the dearest card it holds, kept through its hand's refresh; a free card is not worth the ice. THE AGENT'S, PROVISIONAL)
 }
+// ROOM ON ITS ICE, as yours (2026-12-27): one card, or its ICE forms if more, and an ICE energy in its bank for each. Short of the energy, it takes ICE energy off one of its forms into its bank
+// (the rule for everyone, js/cardbattle.js cardBattleEnergyBank), from the form that holds the most, while its bank has room. True when a card can go on
+function _ccIceRoom(R, forms) {
+    if (cardIceN(R) >= cardIceCap(R)) return false; if (cardIceRoom(R) > 0) return true; if (typeof cardBattleStoreOn !== "function" || !cardBattleStoreOn()) return false;
+    const B = _cbStoreOf(R); if (B.length >= _cbStoreCap(R)) return false; const from = (forms || _ccForms()).filter(a => (R.en.on.get(a) || []).indexOf("ice") >= 0).sort((p, q) => R.en.on.get(q).length - R.en.on.get(p).length)[0]; if (!from) return false;
+    const L = R.en.on.get(from); L.splice(L.indexOf("ice"), 1); B.push("ice"); _cbLogAdd(R.name + " \u00b7 TAKES ICE ENERGY OFF " + _cbLogName(from) + " \u00b7 INTO ITS BANK", "foe"); return cardIceRoom(R) > 0;
+}
 function _ccIcePut(R, forms, yours) {
-    if (cardIce(R) || !cardWaysOn()) return false; const id = _ccIcePick(R, forms, yours, null); if (!id || !cardIcePut(R, "tactic", id)) return false; _cbLogAdd(R.name + " \u00b7 PUTS A CARD ON ICE", "foe"); return true;
+    if (!cardWaysOn() || !_ccIceRoom(R, forms)) return false; const id = _ccIcePick(R, forms, yours, null); if (!id || !cardIcePut(R, "tactic", id)) return false; _cbLogAdd(R.name + " \u00b7 PUTS A CARD ON ICE", "foe"); return true;
 }
 function _ccIceRound(R, forms, yours) {
     const c = cardIce(R), n = cardIceWaited(R); if (!c || n < 1 || _cbHandRoom(R) < 1) return false; const t = c.kind === "energy" ? null : _ccIceTime(c.id, yours);
@@ -728,8 +737,9 @@ function _ccModOk(a, t, C, N) {   // a MODIFY card worth putting on a's hit at t
     const foreseen = C.cond === "slowed" && N && N.slowOn === t && N.setter && N.setter !== a && N.before(N.setter, a);   // (SHATTER after HUNTER's setter's PIERCE)
     if (C.cond && !foreseen && typeof _CB_COND !== "undefined" && _CB_COND[C.cond] && C.cond !== "slash" && !_CB_COND[C.cond](a, t, null)) return false;
     if (C.cond === "slash" && typeof dmgFormType === "function" && dmgFormType(a, "main") !== "slashing") return false;
-    if (C.ice && (cardIce(_ccRob()) || !_ccIcePick(_ccRob(), _ccForms(), _ccYours(), null))) return false;   // (COLD CASE: with a card worth keeping for later, and room on the ice)
+    if (C.ice && (!_ccIceRoom(_ccRob(), _ccForms()) || !_ccIcePick(_ccRob(), _ccForms(), _ccYours(), null))) return false;   // (COLD CASE: with a card worth keeping for later, and room on the ice)
     if (C.iced && !cardIceWaited(_ccRob())) return false;   // (DEEP FREEZE)
+    if (C.snow && !((_ccRob().tc.iced | 0) > 0)) return false;   // (SNOWBALL: once it has put a card on ice)
     if (C.breaks && !_ccBlocks(t)) return false;   // (GUARD BREAK: on one likely to block)
     if (C.sure && typeof primaryStatusOf === "function" && !primaryStatusOf(a)) return false;   // (ELEMENTAL SURGE: never on a form with no status of its own, as yours is refused: the owner, 2026-12-19)
     return true;

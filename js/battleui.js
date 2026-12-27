@@ -49,8 +49,11 @@ function uniSpeedSort(chips, unit) {   // the shelf's chips in that order: yours
     return chips.map((ch, i) => [ch, at(ch), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]);
 }
 const UNI_TIER = ["SLOW", "NORMAL", "FAST"];
-function uniSpeedHTML(f) {
-    const s = _uniSpd ? _uniSpd.find(q => q.u === f) : null; if (!s) return ""; const t = Math.max(0, Math.min(2, s.tier)), own = Math.max(0, Math.min(2, s.tier - s.up));
+// AN ENEMY CREATURE'S TOO (the owner, 2026-12-27: "Add the speed notches to the enemy tiles too"): how fast it is, SLOW, NORMAL or FAST, as yours. Its tile keeps its place: where it comes in the round is not
+// told while you plan (docs/INSTINCT-BATTLES.md §9.29)
+function uniFoeSpeed(a) { return uniformOn() && typeof _cbSpeedOn === "function" && _cbSpeedOn() && typeof _cbSpeedKey === "function" ? _cbSpeedKey({ u: a, side: "foe" }) : null; }
+function uniSpeedHTML(f, foe) {
+    const s = foe ? uniFoeSpeed(f) : _uniSpd ? _uniSpd.find(q => q.u === f) : null; if (!s) return ""; const t = Math.max(0, Math.min(2, s.tier)), own = Math.max(0, Math.min(2, s.tier - s.up));
     let h = '<i class="un-spd" data-t="' + t + '" role="img" aria-label="Speed: ' + UNI_TIER[t] + '" title="' + UNI_TIER[t] + '"><em>SPEED</em>'; for (let i = 2; i >= 0; i--) h += "<b" + (i <= t ? ' class="on' + (i > own ? " up" : "") + '"' : "") + "></b>"; return h + "</i>";
 }
 // the tiles move to their new places when the order changes (the shelf is made anew each time, so each is eased from where its follower's tile stood)
@@ -77,12 +80,12 @@ function uniPlate(c, ch, f) {
 // A BLOCK'S BODY, the same for one of yours and for an enemy creature: its glass, its stripe, its picture, its name, its die, its health, its energy's meter, what waits on it
 function uniBlock(c, f, name, foe, tags, tile) {
     const hp = typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1)), k = Math.max(0, Math.min(1, hp / mx)), tone = foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";
-    let h = '<i class="un-g"></i><i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm' + (!foe && String(name).length > 14 ? " long" : "") + '">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%"></u></i>' + uniMeterHTML(f, foe);
+    let h = '<i class="un-g"></i><i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm' + (String(name).length > 14 ? " long" : "") + '">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%"></u></i>' + uniMeterHTML(f, foe);
     // its tile's order on the tab at its top's right, as before; WHAT WAITS ON IT by its marks (js/effectmarks.js) on a tab of their own over its name, clear of the energy meter that hangs from the block
     // above (of an enemy, what is seen alone). Where each comes from is on its card, a tap on its block away
     const wait = typeof fxUniMarks === "function" && tile !== 2 ? fxUniMarks(f, false).slice(0, 5) : [], ord = tags && tags.length && tags[0].ord ? tags[0] : null;
     if (ord) h += '<i class="un-tab ord">' + _cfEsc(ord.tag) + "</i>";
-    if (!foe) h += uniSpeedHTML(f);
+    h += uniSpeedHTML(f, foe);
     if (wait.length) h += '<i class="un-fx" aria-label="' + _cfEsc("On it: " + wait.map(m => m.w).join(", ")) + '">' + fxUniHTML(wait, f, 92, 13, 5) + "</i>";
     c.innerHTML = h;
     const pic = c.querySelector(".un-pic"); if (pic) pic.appendChild(_uniPic(f, tile || 0));
@@ -109,7 +112,7 @@ function uniFoes() {
     if (!I) { if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected) _uniFoes.el.remove(); _uniFoes = null; return; }
     const L = _uniFoeList(), en = a => typeof circuitEnergyOf === "function" ? circuitEnergyOf(a) : [], live = a => { const f = typeof diceLiveFaces === "function" ? diceLiveFaces(a)[0] : null; return f ? f.face : ""; }, wait = a => { try { return typeof cardBattleCharged === "function" ? cardBattleCharged(a) : []; } catch (e) { return []; } };
     const RS = typeof cardBattleStoreOn === "function" && cardBattleStoreOn() ? { en: _cbStoreOf(_cb.rob), cap: _cbStoreCap(_cb.rob) } : null;   // (THE ENERGY BANK AS STORAGE: the robot's strip is its bank, as yours)
-    const key = _cfRobKey() + "|" + _cb.rob.en.hand.join("") + "|" + (RS ? RS.en.join("") + "/" + RS.cap : "") + "|" + L.map(a => [_cbLogName(a), Math.round(a.health || 0), Math.round(a.maxHealth || 0), en(a).length, live(a), wait(a).map(t => t.tag).join("+"), typeof fxSig === "function" ? fxSig(a) : ""].join(":")).join("|") + "|" + (typeof innerWidth === "number" ? innerWidth : 0);
+    const key = _cfRobKey() + "|" + _cb.rob.en.hand.join("") + "|" + (RS ? RS.en.join("") + "/" + RS.cap : "") + "|" + L.map(a => [_cbLogName(a), Math.round(a.health || 0), Math.round(a.maxHealth || 0), en(a).length, live(a), wait(a).map(t => t.tag).join("+"), typeof fxSig === "function" ? fxSig(a) : "", (s => s ? s.tier + "." + s.up : "")(uniFoeSpeed(a))].join(":")).join("|") + "|" + (typeof innerWidth === "number" ? innerWidth : 0);
     if (_uniFoes && _uniFoes.el.isConnected && _uniFoes.key === key) return;
     if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected) _uniFoes.el.remove();
     const col = document.createElement("div"); col.className = "un-col"; _uniFoes = { el: col, key };
@@ -407,7 +410,7 @@ function _uniStore() {
     const B = typeof cardFanBank === "function" ? cardFanBank() : null; if (!B || !B.classList) return; const S = typeof cardBattleStore === "function" ? cardBattleStore() : null, on = !!S && S.on; B.classList.toggle("un-st", on);
     let box = B.querySelector(":scope > .un-store"); if (!on) { if (box) box.remove(); return; } if (B.hidden) B.hidden = false;
     if (!box) { box = document.createElement("div"); box.className = "un-store"; B.appendChild(box); box._k = ""; }
-    const yours = typeof _cb !== "undefined" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, drag = typeof _cbDrag !== "undefined" && !!_cbDrag && _cbDrag.kind === "energy" && !_cbDrag.bank;
+    const yours = typeof _cb !== "undefined" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, drag = (typeof _cbDrag !== "undefined" && !!_cbDrag && _cbDrag.kind === "energy" && !_cbDrag.bank) || (!!_uniGem && !!_uniGem.lifted);   /* (a follower's gem lifted off its row, on its way here too) */
     B.classList.toggle("un-drop", drag && S.room > 0); B.classList.toggle("un-full", drag && S.room < 1); B.classList.toggle("yours", yours && S.energy.length > 0);
     const F = typeof _cb !== "undefined" && _cb ? _cb.bankFly : null, pop = F && uniBankFlyHold() ? Math.min(F.els.length, S.energy.length) : 0;   // (the energy your END TURN is sending up: each gem clicks in as its spark lands, _uniBankFly)
     const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0) + "|" + (pop ? "f" + F.id : ""); if (box._k === key) return; box._k = key;
@@ -421,7 +424,8 @@ function _uniIce(you) {
     const c = typeof cardIce === "function" ? cardIce(_cb) : null, trade = typeof cardTradePicking === "function" && !!cardTradePicking(), back = !trade && typeof cardPicking === "function" ? cardPicking() : null, pick = trade || !!back || (typeof cardIcePicking === "function" && cardIcePicking()); let b = you.querySelector(":scope > .un-ice");
     if (!c && !pick) { if (b) b.remove(); return; } if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "un-ice"; b._k = ""; b.addEventListener("pointerdown", ev => ev.stopPropagation());
         b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (cardTradePicking()) cardTradeNone(); else if (cardPicking()) { if (cardFanPileOpen()) _cfPileClose(); else _cfPileOpen(); return; } else if (cardIcePicking()) cardIceNone(); else cardIceTake(); if (typeof _cf !== "undefined" && _cf) { _cf.key = ""; _cf.up = null; } if (typeof cardBattleScreen === "function") cardBattleScreen(); }); you.appendChild(b); }
-    const n = cardIceWaited(_cb), why = c ? cardIceTakeWhy() : "", key = [pick, trade, c && c.id, n, why, back ? back.name + back.n + ":" + back.marks.length : ""].join("|"); if (back && back.fresh && typeof _cfPileOpen === "function" && !cardFanPileOpen()) _cfPileOpen();   /* (A RECYCLE YOU PICK: the pile opens by itself, once) */ if (b._k === key) return; b._k = key; const nm = c ? _cbDullName(c.kind, c.id) : "";
+    const more = typeof cardIceN === "function" ? Math.max(0, cardIceN(_cb) - 1) : 0;   /* (more than one on ice, with ICE creatures: the oldest is named, the rest counted; a tap takes the oldest) */
+    const n = cardIceWaited(_cb), why = c ? cardIceTakeWhy() : "", key = [pick, trade, c && c.id, n, why, more, back ? back.name + back.n + ":" + back.marks.length : ""].join("|"); if (back && back.fresh && typeof _cfPileOpen === "function" && !cardFanPileOpen()) _cfPileOpen();   /* (A RECYCLE YOU PICK: the pile opens by itself, once) */ if (b._k === key) return; b._k = key; const nm = c ? _cbDullName(c.kind, c.id) + (more ? " +" + more : "") : "";
     b.classList.toggle("pick", pick); b.classList.toggle("ready", !pick && !why); const say = back ? (back.marks.length ? back.marks.length + " MARKED \u00b7 " : "") + "TAP TO OPEN" : pick ? "TAP HERE FOR NONE" : !why ? "TAP TO TAKE IT BACK" : why === "ONLY WHILE YOU PLAN" ? "ON ICE" : why;
     b.innerHTML = '<i class="un-icei">' + (typeof iconSVG === "function" ? iconSVG(trade || back ? "draw" : "ice", "#e8faff", 15) : "") + '</i><span><b>' + _cfEsc(trade ? "TRADE: GIVE ONE" : back ? "PUT BACK UP TO " + back.n : pick ? "PUT A CARD ON ICE" : nm) + "</b><small>" + say + "</small></span>" + (pick || !n ? "" : '<em title="Rounds on ice">' + n + "</em>");
     b.setAttribute("aria-label", trade ? "Pick a card to give up for one of your discard pile. Tap here for none" : back ? "Pick up to " + back.n + " cards of your discard pile to put back into your deck. Tap to open it" : pick ? "Pick a card to put on ice. Tap here for none" : nm + ", on ice for " + n + (n === 1 ? " round. " : " rounds. ") + (why || "Tap to take it back"));
@@ -574,10 +578,17 @@ function _uniGemHold(ev, g, f) {
     const row = g.parentNode, all = [...row.querySelectorAll(".un-gemw")], n = all.length, from = +g.getAttribute("data-n"), x0 = ev.clientX, pid = ev.pointerId, step = n > 1 ? all[1].getBoundingClientRect().left - all[0].getBoundingClientRect().left : 26; let to = from, moved = false;
     ev.preventDefault(); ev.stopPropagation(); _uniGem = { f, from };
     const off = () => { window.removeEventListener("pointermove", mv, true); window.removeEventListener("pointerup", up, true); window.removeEventListener("pointercancel", up, true); _uniGem = null; if (_uniPop) _uniPop.key = null; };
-    const mv = e => { if (pid !== undefined && e.pointerId !== pid) return; const dx = e.clientX - x0; if (!moved && Math.abs(dx) < 6) return; moved = true; g.classList.add("held"); if (e.preventDefault) e.preventDefault();
+    // ONTO YOUR BANK (the owner, 2026-12-27: "you can take any energy from your followers and put it into your bank", "A rule for everyone"): lifted off its row (dragged 18px up or down) the gem
+    // follows the finger, the bank's strip lights while it has room, and let go over the strip it is in the bank (js/cardbattle.js cardBattleEnergyBank)
+    const y0 = ev.clientY, bank = () => typeof cardFanBank === "function" ? cardFanBank() : null, over = e => { const B = bank(), r = B && typeof B.getBoundingClientRect === "function" ? B.getBoundingClientRect() : null; return !!r && e.clientX >= r.left - 14 && e.clientX <= r.right + 14 && e.clientY >= r.top - 18 && e.clientY <= r.bottom + 18; };
+    let lifted = false; const lit = on => { const B = bank(); if (B && B.classList) { const S = typeof cardBattleStore === "function" ? cardBattleStore() : null; B.classList.toggle("un-drop", !!on && !!S && S.room > 0); B.classList.toggle("un-full", !!on && !!S && S.room < 1); } };
+    const mv = e => { if (pid !== undefined && e.pointerId !== pid) return; const dx = e.clientX - x0, dy = e.clientY - y0; if (!moved && Math.abs(dx) < 6 && Math.abs(dy) < 6) return; moved = true; g.classList.add("held"); if (e.preventDefault) e.preventDefault();
+        if (!lifted && Math.abs(dy) > 18 && typeof cardBattleStoreOn === "function" && cardBattleStoreOn()) { lifted = true; if (_uniGem) _uniGem.lifted = true; for (const o of all) if (o !== g) o.style.transform = ""; lit(true); }
+        if (lifted) { g.style.transform = "translate(" + dx + "px," + dy + "px) scale(1.25)"; g.style.zIndex = "50"; to = from; return; }
         to = Math.max(0, Math.min(n - 1, Math.round(from + dx / step))); g.style.transform = "translateX(" + Math.max(-from * step, Math.min((n - 1 - from) * step, dx)) + "px)";
         for (const o of all) { if (o === g) continue; const i = +o.getAttribute("data-n"); o.style.transform = from < to && i > from && i <= to ? "translateX(" + (-step) + "px)" : to < from && i >= to && i < from ? "translateX(" + step + "px)" : ""; } };
-    const up = e => { if (pid !== undefined && e.pointerId !== pid) return; off(); if (moved && to !== from && typeof cardBattleEnergyMove === "function") cardBattleEnergyMove(f, from, to); if (typeof _cf !== "undefined" && _cf) _cf.key = ""; };
+    const up = e => { if (pid !== undefined && e.pointerId !== pid) return; off(); if (lifted) { lit(false); g.style.transform = ""; g.style.zIndex = ""; g.classList.remove("held"); if (e.type === "pointerup" && over(e) && typeof cardBattleEnergyBank === "function") cardBattleEnergyBank(f, from); }
+        else if (moved && to !== from && typeof cardBattleEnergyMove === "function") cardBattleEnergyMove(f, from, to); if (typeof _cf !== "undefined" && _cf) _cf.key = ""; };
     window.addEventListener("pointermove", mv, true); window.addEventListener("pointerup", up, true); window.addEventListener("pointercancel", up, true);
 }
 // STEP 4 (the owner, 2026-12-26: "I can move onto a step"): FORFEIT AND END TURN AS EMBLEMS (the interview: "condense those [...] to emblems and then whenever you click it a small pop out appears
