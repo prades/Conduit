@@ -90,7 +90,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         same(r.o[0], 'true,true,0,0,0,1,crushing_tide,-', 'dry'); same(r.o[1], 'true,true,1,1,0,1,crushing_tide,true', 'one soaked'); same(r.o[2], ['true,true', r.n, r.n, '0,1,crushing_tide,true'].join(), 'all soaked');
     });
     check('one way to play each: no buttons, only WASH AWAY and SPRING TIDE burned once used; the two new cards can be owned and used in a deck, each with a maker, words and a picture', () => {
-        same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'water' && CARD_WAYS[k])`).join(), '', 'ways'); same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].burns).sort()`).join(), 'spring_tide,wash_away', 'burned');
+        same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'water' && CARD_WAYS[k])`).join(), '', 'ways'); same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'water' && CARD_CHANCE[k].burns).sort()`).join(), 'spring_tide,wash_away', 'burned');
         same(J(`['spring_tide', 'high_water'].map(id => [tacticIs(id), tacticType(id), cardMakerOf(id), !!CARD_INFO_TACTIC[id], !!IMG_GOODS[id], tacticCost(id), tacticElement(id)].join('/'))`).join(), 'true/action/elsewhere/true/true/2/water,true/modify/elsewhere/true/true/2/water', 'new');
     });
 
