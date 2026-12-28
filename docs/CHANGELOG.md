@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-28e` · branch `claude/element-chart` (merged with main's `2026-12-28d`; not on main) · THE MENUS AND THE CARDS HAVE SOUNDS
+### Build `2026-12-28e` · branch `claude/element-chart` (merged with main's `2026-12-28d`; on main on the owner's "Yes, push the new sounds live", 2026-12-28) · THE MENUS AND THE CARDS HAVE SOUNDS
 - **The owner:** "can you make some cool sound effects for the menu and selecting and modifying cards?"; after three rounds turned down, "Down click and the pips", "like a coin going in a slot machine [...] or a track being selected out of a disk player", "Disc booting sound"; then "Very good".
 - **New:** a down tick for buttons and menus; pips for a card in hand; a coin into a slot for energy; a disc player finding its track for a card or an attack ordered; slot reels for END TURN; a disc booting as a battle begins. `UI-STYLE.md` "Sounds".
 - **SETTINGS:** SOUNDS: ON / OFF beside MUSIC, the two in one row (nine rows did not fit an iPad on its side). They play a little louder while the music is on.
