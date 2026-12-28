@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: company reputation is a ladder, worked on by a deck's sponsor (2026-12-28, designed in part, nothing built)
+- **The owner,** by question box: "A ladder", "Only your sponsor's", "On the deck screen"; and "All card packs are company packs, down stairs you can buy repackaged packs from a dealer underground".
+- **Passed over:** a board that refills, one big ask at a time; every company's challenges at once, the sponsor's paying double; a shop tab, a person from each company.
+- **Not decided:** the challenges, the minimum, the discount, the shards (the agent's draft). `CARD-REDESIGN.md` §5.2.
+
 ## DECISION: METAL's nine tactic cards, FORGE and the PLATES (2026-12-28, build `2026-11-17zq`, branch `claude/zen-cerf-3m8mq5`)
 - **The owner**, by question boxes in the Quests and Storyline session, card by card, then "METAL CARDS: build them now": FORGE takes tactic cards only; a PLATE is 8% less damage, 5 at most, all battle, to the discard pile on a knockout; with a BLOCK "both count, then test it"; the nine cards as listed; no tenth.
 - **Passed over:** each choice's alternatives, in `CARD-REDESIGN.md` §6.11.

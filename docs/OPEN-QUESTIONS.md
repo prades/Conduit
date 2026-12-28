@@ -1836,6 +1836,10 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - To see in play: is 6 hexes with three energy too far, or not worth holding the energy for? Is the name right?
 - Should STATIC WAKE (enemies it runs past earn no Instinct that round) come back beside it? It was taken out because the owner asked for a new passive.
 
+## Company reputation (2026-12-28, proposed; `CARD-REDESIGN.md` §5.2)
+1. The 90 challenges, the minimum of 8 cards, 5% off a level and the shards (10 to 50): right?
+2. The dealer underground with repackaged packs: who is it, and what is in the packs? An interview.
+
 ## METAL's cards (2026-12-28, build `2026-11-17zq`, in the test chamber; `CARD-REDESIGN.md` §6.11)
 1. PLATES with a BLOCK, measured: about half the damage over a fight, a third with ASSEMBLY LINE. Not lowered. Right in your hands?
 2. SHRAPNEL's 25% of a basic hit a PLATE: enough for giving up its armour?

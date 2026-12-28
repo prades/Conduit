@@ -137,21 +137,58 @@ From the second on, each is a little stronger (10% to try first). The **2nd** al
 
 Passed over: HONEYBANE healing with its poison, and all poison landing at once; its IMMUNITY and WITHDRAWAL; ELSEWHERE's decoy and squad move; its SWITCHEROO and OPEN DOOR. *To settle when built: the last enemy standing sent off the field must not end the battle; what a vanished follower does to an area attack.*
 
-### 5.2 Outside the cards: challenges, reputation, shards
-**Decided:** a higher reputation gives **lower prices** on that company's cards and packs, besides the challenges' shards; reputation is **never lost**, there are no rivals. (Passed over: cards only that company sells, its look on the cube, shards alone.) The challenges below are the agent's examples.
-A company posts small challenges about what it cares about; one done pays shards and raises your reputation with it. Examples, every number open:
+### 5.2 Outside the cards: challenges, reputation, shards (**Designed in part**, 2026-12-28; nothing built)
+**Decided** (the owner):
+- A higher reputation gives **lower prices** on that company's cards and packs, besides the challenges' shards; reputation is **never lost**, there are no rivals (2026-12-26; passed over: cards only that company sells, its look on the cube, shards alone).
+- **A ladder** (2026-12-28, by question box): five reputation levels a company, three challenges a level; all three done, the next level and its three. Fifteen a company, and it ends. (Passed over: a board that refills; one big ask at a time.)
+- **Only your sponsor's challenges count.** A deck has one sponsor and must hold a minimum of its cards. (Passed over: every company's; everyone's with the sponsor's paying double.)
+- **Seen on the deck screen.** (Passed over: a tab in the card shop; a person from each company.)
+- **Every pack in the shop is a company's** ("All card packs are company packs"), so the lower prices are for packs too. Built by another session on its branch: `CARD-SHOP.md` §5b there.
+- **New, not designed:** "down stairs you can buy repackaged packs from a dealer underground". The dealer may be the black-market dealer picked 2026-12-18 (`FACILITY-CIRCUIT.md` §0), a character owed an interview.
 
-| Company | Cares about | For example |
-|---|---|---|
-| GRUDGE HEAVY | damage | knock out 2 enemies in one round |
-| MOTHERWALL | blocking | win with nobody knocked out |
-| MOREWATT! | energy | use an Ultimate by round 4 |
-| KELVIN+CROSS | aim | win without missing |
-| HONEYBANE | poison and healing | have 3 enemies poisoned at once |
-| ELSEWHERE | moving | push an enemy into another |
+**The agent's draft, for the owner's word:**
+- **The minimum: 8** of the sponsor's tactic cards in the deck, copies counted (SPARK holds 12 of GRUDGE HEAVY, SHELL 9 of MOTHERWALL, SHIFT 9 of ELSEWHERE). With fewer, nothing counts, and the screen says so.
+- **The discount: 5% a level, 25% at level 5** (asked; the answer was about packs, so not confirmed), on its single cards, gear, packs and boxes, over the day's market price. A sale still pays 10% of the undiscounted price.
+- **Shards for each challenge, by level:** 10, 20, 30, 40, 50. 450 a company, 2,700 in all.
+- **What counts:** every card battle against a robot, won or lost, except where it says "win". A FORFEIT counts for nothing. Not the tutorial's matches, not the test chamber. "Our cards" are the sponsor's. A count carries on from battle to battle.
+- **When:** done and paid as the battle ends, on its end screen; the next level's three start with the next battle. A sponsor can be changed any time out of battle; every company keeps its progress.
+- DOUBLE EIGHT sponsors nobody (it has no trait). The robots have no reputation: it is outside the battle, so nothing to match.
 
-**The sponsor's part, proposed:** a deck's sponsor is the company whose challenges it works on, with at least **8** of its cards in the deck (the starters hold 9 to 12 of one company already: SPARK of GRUDGE HEAVY, SHELL of MOTHERWALL, SHIFT of ELSEWHERE). The effects on the cards (§5.1) work for any company, sponsored or not.
-**Open:** how many levels, how much cheaper, the challenges themselves.
+| Company, and what it cares about | Level | Over many battles | A feat | With its cards |
+|---|---|---|---|---|
+| **GRUDGE HEAVY**: damage | 1 | Knock out 5 enemies | Knock out 2 enemies in one round | Play 10 of our cards |
+|  | 2 | Push enemies back 10 times | Take half an enemy's health with one hit | OVERLOAD 5 of our cards |
+|  | 3 | Knock out 15 enemies | Win by the end of round 5 | Put 2 of our cards on one attack, 5 times |
+|  | 4 | Take half an enemy's health with one hit, 10 times | Knock out 2 enemies with one attack | OVERLOAD 3 of our cards in one battle |
+|  | 5 | Knock out 30 enemies | Take an enemy from full health to knocked out in one round | Win by the end of round 4 with 5 of our cards played |
+| **MOTHERWALL**: blocking | 1 | Block 8 hits | Win with nobody knocked out | Play 10 of our cards |
+|  | 2 | Block 15 hits | Take no damage for a whole round | Get 5 of our cards back by WARRANTY |
+|  | 3 | Win 3 battles with nobody knocked out | Block 3 hits in one round | Guard 3 different followers with our cards in one battle |
+|  | 4 | Block 30 hits | Win with every follower above half health | Get 3 of our cards back by WARRANTY in one battle |
+|  | 5 | Win 5 battles with nobody knocked out | Take no damage two rounds running | Win with nobody knocked out and 6 of our cards played |
+| **MOREWATT!**: energy | 1 | Spend 20 energy | Use an Ultimate | Play 10 of our cards |
+|  | 2 | Put 4 energy on one follower, 5 times | Use an Ultimate by the end of round 4 | Play 2 of our cards in one round, 5 times |
+|  | 3 | Spend 60 energy | Spend 6 energy in one round | Draw 10 cards with our cards |
+|  | 4 | Use 8 Ultimates | Use 2 Ultimates in one battle | Play 3 of our cards in one round, 3 times |
+|  | 5 | Spend 150 energy | Knock out 2 enemies with one Ultimate | Win with 2 Ultimates used and 6 of our cards played |
+| **KELVIN+CROSS**: aim | 1 | Land 15 attacks | Win with 1 miss at most | Play 10 of our cards |
+|  | 2 | Land 10 attacks from 4 hexes away or more | Land 6 attacks in a row | Get energy back by REFUND 5 times |
+|  | 3 | Land 40 attacks | Hit one enemy with every follower in one round | Put 8 cards ON ICE |
+|  | 4 | Knock out 10 enemies from 4 hexes away or more | Win without missing | REFUND 3 times in one battle |
+|  | 5 | Land 100 attacks | Land 12 attacks in a row | Win without missing and with 6 of our cards played |
+| **HONEYBANE**: poison and healing | 1 | Poison 8 enemies | Have 2 enemies POISONED at once | Play 10 of our cards |
+|  | 2 | Heal your followers 10 times | Bring a follower from under a quarter of its health to over half | REFILL 5 of our cards |
+|  | 3 | Poison 20 enemies | Have 3 enemies POISONED at once | DUMP 10 enemy cards with our cards |
+|  | 4 | Heal your followers 25 times | Heal every follower in one round | REFILL 3 of our cards in one battle |
+|  | 5 | Knock out 15 POISONED enemies | Knock out an enemy with the poison itself | Win with every enemy POISONED and 6 of our cards played |
+| **ELSEWHERE**: moving things | 1 | Push, pull or swap enemies 8 times | Move 2 different enemies in one round | Play 10 of our cards |
+|  | 2 | Walk 60 hexes | Push an enemy into a wall or another enemy | Play 5 of our cards from your discard pile |
+|  | 3 | Push, pull or swap enemies 20 times | Win with every enemy moved at least once | TRADE 8 cards |
+|  | 4 | Make enemies miss 15 times | Move one enemy 5 hexes in one round | Play 3 of our cards from your discard pile in one battle |
+|  | 5 | Push, pull or swap enemies 50 times | Move every enemy in one round, with 3 of them standing | Win with every enemy moved and 6 of our cards played |
+
+Every number is provisional, and each challenge is to be tried in the game before it is believed (is a level 5 feat possible against three forms; does a level take 2 to 8 battles).
+**Draft pictures:** `../design/cards/reputation/` (`1-sponsor-on-the-deck.jpg`, `2-the-sponsor-page.jpg`), drawn over the real deck screen.
 
 ### 5.3 The rest
 **OFFBRAND's four cards, proposed:** SURE THING to KELVIN+CROSS; ALL-NIGHTER and CASH OUT to MOREWATT!; HOUSE RULES to MOTHERWALL. They stay the casino's banned cards. Its five gear cards: to sort.
