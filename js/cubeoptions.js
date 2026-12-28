@@ -34,7 +34,7 @@ const CUBE_OPTIONS = {
     // TECHNOMANCER
     transfer:      { cls: "technomancer", name: "CONVERTER", level: 1, cost: 1, aim: "ally", fx: "All the energy on one of yours turns into its own element." },   // (its id as it was; TRANSFER till 2026-12-28, the first's energy moved to the second: harvesting does that for free. The owner: "Change the element", "CONVERTER")
     backup:        { cls: "technomancer", name: "BACKUP", level: 2, cost: 1, aim: "none", fx: "The card you played last comes back to your hand." },
-    capacitor:     { cls: "technomancer", name: "HOLD CHARGE", level: 2, cost: 1, aim: "none", fx: "Energy on your followers does not lapse when this round ends." },
+    capacitor:     { cls: "technomancer", name: "HOLD CHARGE", level: 2, cost: 1, aim: "none", fx: "Energy on your followers stays on them, free, when this round ends." },   /* (the words since 2026-12-28, ENERGY ON A CREATURE, js/cardbattle.js: nothing lapses now; what it stops is the round's end sending their energy to your bank or sticking it. It was: "Energy on your followers does not lapse when this round ends." THE AGENT'S, PROVISIONAL) */
     salvage:       { cls: "technomancer", name: "SALVAGE", level: 2, cost: 1, aim: "ally", gain: 2, fx: "Discard a card from your hand: one of yours gains 2 energy of its own element." },
     grid_link:     { cls: "technomancer", name: "GRID LINK", level: 3, cost: 1, aim: "none", supply: 3, fx: "Each of your next 3 rounds starts with 1 more energy in your bank." },
     uplink:        { cls: "technomancer", name: "UPLINK", level: 4, cost: 2, aim: "none", fx: "For the rest of the battle your hand holds one more card and you draw one more each turn." },

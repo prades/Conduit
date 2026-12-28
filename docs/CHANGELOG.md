@@ -12,7 +12,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Of the third:** "I don't like the ring around the arena, add more spice": the line round the field is gone; round it now three pipe mouths pouring violet waste into the channel, junk on the current, a hissing main, steam from the drains, a slow fan's light over the floor, puddles and ferns.
 - **Not on main** until the owner says push.
 
-### Build `2026-12-28k` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28j`, the Ultimates' sounds'; on main on the owner's "Push", 2026-12-28; before the merge the full run on it, stamped `j` on the branch, commit `ac83e138`: 177 suites, 19.9 min, all passing) · THE EGG'S CLASS, CLOSE UP, IN THE TUTORIAL; with the energy rule below, in the same build
+### Build `2026-12-28m` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28l`) · A FAULT OF `2026-12-28l` FIXED: A MOLLUSK'S ENERGY IS STILL SAID TO BE KEPT
+- **Found by the full run on `2026-12-28l` after its push** (commit `443994c0`, 177 suites, 16.7 min: one failing, `habits`, the Mollusk's check: the message read "HORNSHELL · +FIRE ENERGY", with no KEPT).
+- **The fault:** taking KEPT and THIS ROUND ONLY off the message under the energy rule took KEPT off a Mollusk's too, whose energy does stay on it (its habit's word).
+- **Fixed:** a Mollusk's still says KEPT, as an energy goes on it and before it is let go. `js/cardbattle.js` `cardBattleAttach`, `cardBattlePreview`.
+- **Verified:** `habits` (19), `freshhand` (29, a new check of it), `cardbattle`, `uniform`. `habits` was not among the suites run before the push of `l`: it should have been. **On main; after the push the full run on `2026-12-28m`** (commit `baf240e6`, 177 suites, 16.4 min): all passing.
+
+### Build `2026-12-28l` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28k`; on main on the owner's "Push", 2026-12-28) · THE ENERGY RULE'S WORDS
+- **A note from another session:** in `2026-12-28k` three texts still spoke of the lapse the rule took away. Checked: so they did.
+- **Fixed:** an energy put on a creature is no longer said to be KEPT or THIS ROUND ONLY; HOLD CHARGE's words say what it does now (energy stays on your followers, free, when the round ends), with its pop-out's lines. The new words are the agent's, provisional. `DECK-ECONOMY.md` §5b.
+- **Verified:** `freshhand` (29 checks), the Bible brought in step (`tests/bible.js --fix`).
+
+### Build `2026-12-28k` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28j`, the Ultimates' sounds'; on main on the owner's "Push", 2026-12-28; before the merge the full run on it, stamped `j` on the branch, commit `ac83e138`: 177 suites, 19.9 min, all passing; after the push the full run on `k` itself, commit `f7e41187`: 177 suites, 20.3 min, all passing) · THE EGG'S CLASS, CLOSE UP, IN THE TUTORIAL; with the energy rule below, in the same build
 - **The owner:** "I think in the tutorial, whenever you choose a mage, brawler, or technician, it should zoom in and it should tell you what the different types do." By question box: "Tap to look, then confirm"; "The creature it becomes"; "My drafts, you edit after".
 - **A tap on a class in the Carrier's egg box** opens a close-up: the creature the egg becomes, in 3D on the evolve room's stage, its name, what the class does, CHOOSE and BACK, and tabs to look at the other two. `FACILITY-CIRCUIT.md` §0.
 - **The words are the agent's drafts,** for the owner to edit.
