@@ -1083,6 +1083,38 @@
     /* DOUBLE EIGHT (the owner, 2026-12-26: "Cheap brand, newer Chinese", "Loud bargain packaging"): the starter pack's maker. A yellow strip for the name, a white price tag for the words */
     .mk-double8 { --gx: 11px; --gy: 11px; --nx: 16px; --t: #1b1b1f; --t2: #c8101a; --mk: #e3141c; --pip: rgba(40,10,10,0.2); } .mk-double8 .fc-name, .mk-double8 .fc-mkn b { font-family: "MK Archivo", var(--neo-font); font-weight: 900; font-style: italic; } .mk-double8 .fc-name { color: #14110b; top: 163px; transform: rotate(-2deg); transform-origin: 0 50%; }
     .mk-double8 .fc-low { top: 199px; right: 15px; bottom: 30px; } .mk-double8 .fc-fx n { color: #c8101a; } .mk-double8 .fc-rar { left: 17px; bottom: 16px; } .mk-double8 .fc-mkn { right: 16px; bottom: 12px; } .mk-double8 .fc-mkn b { font-size: 11px; color: #c8101a; }
+    /* EACH CARD TYPE ITS OWN LAYOUT (docs/CARD-MAKERS.md §4d; the owner, 2026-12-28: "Let's make each card type have its own layout"; js/cardmakers.js CARD_LAYOUT): the frame says who made it, the layout what
+       kind of card it is. The windows are cut in the baked frames (design/cards/makers/studio/layouts.html LAY): a place moved here is moved there too */
+    .mk[class*="ly-"] .fc-prod { max-width: none; }
+    .mk[class*="ly-"] .fc-prod.b, .mk[class*="ly-"] .fc-prod.c { position: absolute; }
+    .mk[class*="ly-"] .fc-art { overflow: hidden; }
+    .mk[class*="ly-"] .fc-mkn { z-index: 2; }
+    .mk .fc-no { position: absolute; width: 24px; height: 26px; display: flex; align-items: center; justify-content: center; font: italic 900 16px/1 "BV Barlow", var(--neo-font); color: #070b16; background: #c08aff; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); z-index: 2; }
+    /* MODIFY: the words first, on a tab that plugs down into the picture */
+    .mk.ly-modify .fc-art { top: 180px; height: 107px; } .mk.ly-modify .fc-prod { left: 34px; top: -4px; width: 157px; height: 117px; }
+    .mk.ly-modify .fc-name { top: calc(var(--gy) + 46px); } .mk.ly-modify .fc-low { top: calc(var(--gy) + 75px); bottom: 138px; }
+    .mk.ly-modify .fc-kind.el { left: auto; right: 14px; top: 191px; z-index: 2; } .mk.ly-modify .fc-rar { z-index: 2; } .mk.ly-modify .fc-cost .fc-own { right: -14px; bottom: -5px; } .mk-motherwall.ly-modify .fc-mkn { bottom: 11px; } .mk-motherwall.ly-modify .fc-rar { bottom: 16px; } .mk-morewatt.ly-modify { --gy: 20px; } .mk-morewatt.ly-modify .fc-fx { margin-top: 3px; line-height: 1.13; } .mk-morewatt.ly-modify .fc-low { top: 92px; bottom: 136px; } .mk-morewatt.ly-modify .fc-line.long > div { font-size: 9.2px; gap: 2px; } .mk-morewatt.ly-modify .fc-line.long { gap: 0 4px; }
+    /* ACT TWICE: the picture cut in two, the same thing twice */
+    .mk.ly-twice .fc-art { height: 177px; } .mk.ly-twice .fc-prod { left: 5px; top: 84px; width: 118px; height: 88px; } .mk.ly-twice .fc-prod.b { left: 104px; top: 66px; width: 118px; height: 88px; }
+    .mk.ly-twice .fc-no.a { left: 62px; top: 56px; } .mk.ly-twice .fc-no.b { right: 14px; top: 42px; } .mk-morewatt.ly-twice { --gy: 23px; }
+    .mk.ly-twice .fc-name { top: 184px; } .mk.ly-twice .fc-low { top: 213px; }
+    /* TEAM: three windows, one for each follower */
+    .mk.ly-team .fc-art { height: 146px; } .mk.ly-team .fc-prod { left: 57px; top: 53px; width: 111px; height: 83px; } .mk.ly-team .fc-prod.b { left: 8px; top: 73px; width: 72px; height: 54px; } .mk.ly-team .fc-prod.c { left: 145px; top: 73px; width: 72px; height: 54px; }
+    .mk.ly-team .fc-name { left: 8px; right: 8px; top: 145px; text-align: center; transform: none; } .mk.ly-team .fc-low { left: 14px; right: 14px; top: 174px; text-align: center; } .mk.ly-team .fc-line { justify-content: center; } .mk.ly-team .fc-foot { justify-content: center; }
+    .mk.ly-team .fc-kind.el { left: auto; right: 14px; top: calc(var(--gy) + 6px); }
+    /* DIRECT: straight from your hand: a column of picture, an arrow into the words */
+    .mk.ly-direct .fc-art { width: 100px; right: auto; height: 315px; clip-path: polygon(0 0, 77px 0, 77px 130px, 89px 157px, 77px 185px, 77px 315px, 0 315px); } .mk.ly-direct .fc-prod { left: -88px; top: 62px; width: 254px; height: 190px; }
+    .mk.ly-direct .fc-name { left: 94px; right: 8px; top: 42px; height: auto; white-space: normal; line-height: 1.05; } .mk.ly-direct .fc-low { left: 94px; right: 10px; top: 88px; bottom: 48px; }
+    .mk.ly-direct .fc-line { display: block; } .mk.ly-direct .fc-foot { white-space: normal; } .mk.ly-direct .fc-rar { left: 94px; bottom: 36px; } .mk.ly-direct .fc-line > div + div { margin-top: 3px; }
+    /* RESONANCE: the whole card is the place, the words under its horizon */
+    .mk.ly-resonance .fc-art { height: 190px; } .mk.ly-resonance .fc-prod { left: 3px; top: 13px; width: 219px; height: 164px; }
+    .mk.ly-resonance .fc-name { left: 8px; right: 8px; top: 173px; text-align: center; transform: none; } .mk.ly-resonance .fc-low { left: 14px; right: 14px; top: 200px; text-align: center; } .mk.ly-resonance .fc-line { justify-content: center; } .mk.ly-resonance .fc-foot { justify-content: center; }
+    /* ENERGY: the crystal and nothing else */
+    .mk.ly-energy .fc-art { height: 262px; } .mk.ly-energy .fc-prod { left: 14px; top: 38px; width: 197px; height: 210px; object-fit: contain; filter: drop-shadow(0 0 16px var(--c)); } .mk.ly-energy .fc-name { top: 262px; } .mk.ly-energy .fc-low { display: none; } .mk.ly-energy .fc-kind { display: none; } .mk.ly-energy .fc-rar { display: none; }
+    /* GEAR: a shop tag, its picture in a window beside who wears it */
+    .mk.ly-worn .fc-art { left: 16px; top: 75px; right: auto; width: 109px; height: 98px; } .mk.ly-worn .fc-prod { left: -8px; top: 2px; width: 124px; height: 93px; } .mk-morewatt.ly-worn { --gy: 20px; }
+    .mk.ly-worn .fc-name { top: calc(var(--gy) + 28px); } .mk.ly-worn .fc-spec { position: absolute; left: 136px; right: 10px; top: 78px; font: 700 12px/1.15 "MK Archivo", system-ui, sans-serif; color: var(--t); } .mk.ly-worn .fc-spec small { display: block; font: 800 8.5px/1 "MK Archivo", system-ui, sans-serif; letter-spacing: .08em; color: var(--t2); margin: 0 0 3px; } .mk.ly-worn .fc-spec > * + small { margin-top: 9px; }
+    .mk.ly-worn .fc-low { top: 184px; border-top: 1.5px solid var(--mk); padding-top: 4px; } .mk.ly-worn .fc-low .fc-line { display: none; } .mk.ly-worn .fc-kind { display: none; } .mk.ly-worn .fc-spec .fc-rar { position: static; } .mk.ly-worn .fc-spec .fc-who { display: block; height: auto; font: inherit; white-space: normal; letter-spacing: 0; line-height: 1.15; color: inherit; } .mk.ly-worn .fc-spec .fc-ri { display: none; } .mk.ly-worn .fc-kind.el { display: flex; left: 108px; top: 155px; z-index: 2; }
     /* THE CARD FACE ON THE CARDS SCREENS (CARD-READABILITY.md §9 step 3, build 2026-11-17ix; the owner: "A: Flat"): js/cardsui.js _cdCard. Flat, the state a glow; an energy card's world in the picture's place */
     :is(#cardsRoot, #cardPick, #cbFan, #cbPile) .cd-fcard .cd-art { perspective: none; }
     :is(#cardsRoot, #cardPick, #cbFan, #cbPile) .cd-fcard .fc-art[class*="cat-c-"] { background: linear-gradient(180deg, rgba(8,12,26,0.3), rgba(8,12,26,0.62)), var(--tex, none) center 30% / cover no-repeat; }   /* its texture behind its symbol (THE 3D CARDS' textures, kept on the flat face) */

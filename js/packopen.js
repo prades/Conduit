@@ -86,7 +86,7 @@ function _poCard(P, it, lite) {   // a card: its real face (js/cardface.js), its
     const e = _poEl("po-it po-card" + (lite ? " lite" : "")), aura = lite ? null : _poEl("po-aura", "", e), shake = _poEl("po-shake", "", e), flip = _poEl("po-flip", "", shake); if (aura) aura.setAttribute("aria-hidden", "true");
     if (!lite) _poEl("po-b", "", flip).style.backgroundImage = 'url("' + packSrc("back") + '")';
     const f = _poEl("po-f", "", flip); if (it.n > 1) f.appendChild(_poFace(it.c, "two")); f.appendChild(_poFace(it.c, ""));
-    if (!lite && it.bars >= 2) { const m = typeof cardMakerOf === "function" ? cardMakerOf(_poTid(it.id)) : null, h = _poEl("po-holo", "<i></i>", f); if (m && typeof goodsSrc === "function") h.style.webkitMaskImage = h.style.maskImage = 'url("' + goodsSrc("frame-" + m) + '")'; e._holo = h; }
+    if (!lite && it.bars >= 2) { const m = typeof _cmFrameOf === "function" ? _cmFrameOf(_poTid(it.id)) : "", h = _poEl("po-holo", "<i></i>", f); if (m && typeof goodsSrc === "function") h.style.webkitMaskImage = h.style.maskImage = 'url("' + goodsSrc(m) + '")'; e._holo = h; }
     if (it.n > 1) _poEl("po-x", "×" + it.n, f);
     const t = _poEl("po-tag", "", e); e._low = it.n > 1 ? 36 : 14;   /* (its words under it; under both of a pair) */ t.style.marginTop = e._low + "px"; t.appendChild(_cdEl("span", "po-rar", equipRarityLabel(it.c))); t.appendChild(it.have > it.n ? _cdEl("span", "po-have", "YOU HAVE " + it.have) : _cdEl("span", "po-new", "NEW"));
     e.style.setProperty("--rc", _poCol(it.bars)); e.setAttribute("data-id", it.id); e._it = it; e._tag = t; e._flip = flip; if (lite) e._up = true; P.stage.appendChild(e); P.items.push(e); return _poPut(e, {});

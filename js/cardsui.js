@@ -66,7 +66,7 @@ function cardsOpen(opts) {
     if (_cdOpts.start) _cdTab = "cards";   // (the start of a run: the hand is chosen from the collection)
     root.classList.add("open"); if (document.body) document.body.classList.add("cardsOpen");
     clearInterval(_cdTimer); _cdTimer = setInterval(cardsRender, 400);
-    if (typeof cardMakersWarm === "function") cardMakersWarm();   // (the makers' frames and letters, once: js/cardmakers.js; each product comes as its card is shown)
+    if (typeof cardMakersWarm === "function") cardMakersWarm(Object.keys(typeof tacticStock !== "undefined" ? tacticStock : {}).concat(typeof equipFound !== "undefined" ? equipFound : []), true);   // (the frames of the cards you have and the makers' letters, once: js/cardmakers.js; each product comes as its card is shown)
     cardsRender(); return true;
 }
 let _cdMkVisit = false;   // (the shop was shown since the sheet opened)
@@ -113,7 +113,7 @@ const _CD_STATE = { hand: "IN YOUR HAND", found: "FOUND THIS RUN", locked: "LOCK
 // card ATTACH, its moving world and 3D gem (js/energygem.js) in the picture's place, its words today's (step 6 rewrites them); an EQUIP card WORN, its symbol, its SHORT words (js/cards.js
 // equipShortText: its full words are the big view's, until step 7 puts them in turns and hexes). The battle's fan still draws _cdSlab below (step 4). `extra` and `short` as _cdSlab's.
 // who wears a piece of gear, as a deck card says who plays it (js/cards.js equipFit: its element, its class, its species, its form; anyone)
-function _cdWornBy(c) {
+function _cdFitsWho(c) {   // (its own name since 2026-12-28: EQUIP NOW's _cdWornBy below, "who wears it now", had taken this one's in build 2026-11-17uu, and every piece of gear's face had lost the line)
     const form = c.kind === "form" && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[c.match] : null;
     return c.kind === "player" ? "Worn by you" : c.kind === "element" ? _equipElementLabel(c.match) + " followers only" : c.kind === "class" ? (typeof roleLabel === "function" ? roleLabel(c.match) : String(c.match).toUpperCase()) + "s only" : c.kind === "subclass" ? equipSubclassLabel(c.match) + " followers only" : form ? form.name + " only" : "Any follower";
 }
@@ -124,7 +124,7 @@ function _cdFaceModel(c, extra) {
         if (c.el === "none") m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: "Pays any cost but an element's own. <<Neutral follower:>> {{+10%}} basic hit.", footL: "It <b>never evolves</b> a follower" };   // (NEUTRAL, docs/INSTINCT-BATTLES.md §9.31: it pays, is kept on a follower with no element, and never evolves one)
         else m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
             footL: sac ? "Given up: evolves <b>any LV</b>" : "" }; }
-    else m = { card: c.id, type: "worn", cost: null, kind: equipKindLabel(c), el: c.kind === "element" || c.kind === "ward" ? c.match : null, role: c.kind === "class" ? c.match : null, col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: _cdWornBy(c),
+    else m = { card: c.id, type: "worn", cost: null, kind: equipKindLabel(c), el: c.kind === "element" || c.kind === "ward" ? c.match : null, role: c.kind === "class" ? c.match : null, col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: _cdFitsWho(c),
         fx: typeof equipFaceText === "function" ? equipFaceText(c) : c.text || "", sym: typeof cardIconHas === "function" && cardIconHas(c.id) ? c.id : null };
     if (_CD_STATE[extra]) m.typeNote = _CD_STATE[extra];
     return m;
