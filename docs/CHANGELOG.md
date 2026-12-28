@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-12-28e` · branch `claude/element-chart` (merged with main's `2026-12-28d`; on main on the owner's "Yes, push the new sounds live", 2026-12-28) · THE MENUS AND THE CARDS HAVE SOUNDS
+- **The owner:** "can you make some cool sound effects for the menu and selecting and modifying cards?"; after three rounds turned down, "Down click and the pips", "like a coin going in a slot machine [...] or a track being selected out of a disk player", "Disc booting sound"; then "Very good".
+- **New:** a down tick for buttons and menus; pips for a card in hand; a coin into a slot for energy; a disc player finding its track for a card or an attack ordered; slot reels for END TURN; a disc booting as a battle begins. `UI-STYLE.md` "Sounds".
+- **SETTINGS:** SOUNDS: ON / OFF beside MUSIC, the two in one row (nine rows did not fit an iPad on its side). They play a little louder while the music is on.
+- **Kept:** every rule of the game; the music. **Save:** one new key, `conduit_fp_sound` (off is `off`).
+- **The robots:** the sounds are of your own hand on the screen; nothing to match.
+- **Files:** `js/sfx.js`, `tests/sfx.js`, `design/sfx/` (the board's rounds); `js/cardbattle.js`, `js/cardfan.js`, `js/battleui.js`, `js/cardsui.js`, `js/commandcenter.js`, `js/settings.js`, `game.html`.
+- **Verified:** the full run on this build (commit `4c4e3adc`, 177 suites): all passing. `sfx` (every sound whole, quiet and as picked on the board; nothing before a touch, with SOUNDS: OFF or without Web Audio; a press heard once). In a real browser at 1180 x 820, a battle played with real taps and drags, each sound at its moment; SETTINGS looked at. Seen on the way, not from this: `freshhand`'s PERMAFROST check fails now and then at random, on main too (1 run of 8). **Not verified:** on an iPad, by ear: the agent cannot hear them; how they sit over the music.
+
 ### Build `2026-12-28d` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28c`, the title screen's) · A FAULT OF `2026-12-28b` FIXED: A MOVE HELD NEAR AN ENEMY JUMPED TO IT
 - **Found by the full run on `2026-12-28b` after its push** (commit `166b7d3a`, 174 suites: one failing, `formcards`, "a MOVE card held near an enemy keeps the hex under the finger": 41 points of 406 wrong).
 - **The fault:** A MOVE ONTO AN ENEMY IS ITS BASIC ATTACK counted an enemy whose body was close under the finger as well as one whose own hex was. A MOVE held on the hex beside or behind an enemy then jumped to the enemy, which the owner had fixed on 2026-12-26 ("THE HEX UNDER THE FINGER").
@@ -62,7 +71,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner:** "Chainmail liner let's do 20 versions, manta ray stays electric"; of the sheet, number 17 circled.
 - **CHAINMAIL LINER's picture** is chainmail seen close: big linked rings in steel, white ceramic, teal and navy, in place of the wrapped barrel. A picture only; the card does what it did.
 - `design/cards/makers/studio/motherwall.js` `ward_metal`, `img/goods/ward_metal.webp`; the twenty drafts `design/cards/makers/studio/liner-drafts.js`, the sheet `design/evolutions/metal/rounds/liner-20.jpg`.
-- **Verified:** `cardmakers`, `wards`, `images`, `bundle`, `index`, `bible`, `catalog`, `cards`, `companypacks` pass; the card looked at in a browser beside ROCKFALL NET and SEALANT COAT. The full run not done. Not seen on an iPad.
+- **Verified:** `cardmakers`, `wards`, `images`, `bundle`, `index`, `bible`, `catalog`, `cards`, `companypacks` pass; the card looked at in a browser beside ROCKFALL NET and SEALANT COAT. On main 2026-12-28 on the owner's "Yes, push the linked rings live"; the full run on the build as pushed: 172 suites, all passing. Not seen on an iPad.
 
 ### Build `2026-11-17zw` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zv`; on main on the owner's "Push it", 2026-12-28) · THE ICE CARRIER'S DECKS HOLD COLD STORAGE AND THE FOUR NEW ICE CARDS
 - **The owner:** "Give the robots' decks COLD STORAGE and the new Ice cards".

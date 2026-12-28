@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Conduit soundboard</title>
+<meta name="claude:search" content="A soundboard for the card game Conduit: twenty small, quiet, numbered sounds to choose from. Tap a number to hear it as a button press, or its card button to hear it as a card placed on an attack. Dark blue page with a grid of large numbers.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Saira:wght@400;600;800&display=swap" rel="stylesheet"><style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}body{margin:0;background:#0d1a33;color:#eef5ff;font:16px/1.45 Saira,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:1080px;margin:auto;padding:22px 20px 50px}h1{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:800}p{margin:0 0 10px;color:#b4c5e2;max-width:66ch}
+.vol{display:flex;gap:12px;align-items:center;margin:0 0 14px;color:#b4c5e2}input{flex:1;max-width:320px;height:44px;accent-color:#ffb27a}
+#g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.s{background:#16294d;border:1px solid #2b4470;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}.s.on{border-color:#ffb27a;box-shadow:inset 0 0 0 1px #ffb27a}
+button{font:600 15px/1.2 Saira,system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}button:active{background:#2c4a83}button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.t{padding:10px 8px 12px;min-height:104px;flex:1}.t b{display:block;font-size:42px;line-height:1;font-weight:800}.t span{display:block;margin-top:6px;color:#b4c5e2;font-weight:400}.c{min-height:46px;border-top:1px solid #2b4470;background:#1c3462;color:#ffcfaa}
+@media(max-width:760px){#g{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}}@media(max-width:360px){#g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><main><h1>Pick a number</h1><p>Twenty small, plain sounds. Tap a number to hear it as a button press. Tap Card to hear it when a card goes onto an attack. Silent mode must be off.</p>
+<div class="vol"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="70"></div><div id="g"></div></main>
+<script src="twenty.js"></script><script>{
+const $=i=>document.getElementById(i);let ac,out;const bank={},gain=()=>($('vol').value/70)**1.8;
+function play(i,f){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=gain();out.connect(ac.destination)}if(ac.state!=='running')ac.resume();const k=f+i;if(!bank[k]){const s=TWENTY.make(i,f,ac.sampleRate);bank[k]=ac.createBuffer(1,s.length,ac.sampleRate);bank[k].getChannelData(0).set(s)}const n=ac.createBufferSource();n.buffer=bank[k];n.connect(out);n.start()}
+$('g').innerHTML=TWENTY.list.map(([,n],i)=>`<div class="s"><button class="t" data-i="${i}" data-f="tap" aria-label="${i+1}, ${n}, button press"><b>${i+1}</b><span>${n}</span></button><button class="c" data-i="${i}" data-f="card" aria-label="${i+1}, ${n}, card">Card</button></div>`).join('');
+$('g').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const s of $('g').children)s.classList.toggle('on',s===b.parentNode);play(+b.dataset.i,b.dataset.f)};
+$('vol').oninput=()=>{if(out)out.gain.value=gain()};
+}</script></body></html>

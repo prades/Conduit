@@ -594,7 +594,7 @@ function _uniGemHold(ev, g, f) {
         to = Math.max(0, Math.min(n - 1, Math.round(from + dx / step))); g.style.transform = "translateX(" + Math.max(-from * step, Math.min((n - 1 - from) * step, dx)) + "px)";
         for (const o of all) { if (o === g) continue; const i = +o.getAttribute("data-n"); o.style.transform = from < to && i > from && i <= to ? "translateX(" + (-step) + "px)" : to < from && i >= to && i < from ? "translateX(" + step + "px)" : ""; } };
     const up = e => { if (pid !== undefined && e.pointerId !== pid) return; off(); if (lifted) { lit(false); g.style.transform = ""; g.style.zIndex = ""; g.classList.remove("held"); if (e.type === "pointerup" && over(e) && typeof cardBattleEnergyBank === "function") cardBattleEnergyBank(f, from); }
-        else if (moved && to !== from && typeof cardBattleEnergyMove === "function") cardBattleEnergyMove(f, from, to); if (typeof _cf !== "undefined" && _cf) _cf.key = ""; };
+        else if (moved && to !== from && typeof cardBattleEnergyMove === "function" && cardBattleEnergyMove(f, from, to) && typeof sfx === "function") sfx("over"); if (typeof _cf !== "undefined" && _cf) _cf.key = ""; };
     window.addEventListener("pointermove", mv, true); window.addEventListener("pointerup", up, true); window.addEventListener("pointercancel", up, true);
 }
 // STEP 4 (the owner, 2026-12-26: "I can move onto a step"): FORFEIT AND END TURN AS EMBLEMS (the interview: "condense those [...] to emblems and then whenever you click it a small pop out appears
@@ -635,7 +635,7 @@ function _uniFlick(host, grey, col) {
     if (typeof requestAnimationFrame === "function") id = requestAnimationFrame(loop);
     return { at(x0, x, p) { a = x0; b = Math.max(0, Math.min(W, x)); k = p >= 1 ? 1 : 0.12 + 0.6 * p; }, off() { if (id && typeof cancelAnimationFrame === "function") cancelAnimationFrame(id); id = 0; cv.remove(); grey.classList.remove("un-flick"); } };
 }
-function _uniFlickBurst(r, col) {   // undone: the whole of it breaks up once, over where it stands (its tile or card is made anew under it)
+function _uniFlickBurst(r, col) { if (typeof sfx === "function") sfx("undo");   // undone: the whole of it breaks up once, over where it stands (its tile or card is made anew under it)
     const at = document.getElementById("cbScreen"); if (!at || !r || !(r.width > 0) || typeof setTimeout !== "function") return; const e = document.createElement("div"), o = at.getBoundingClientRect(); e.className = "un-burst"; e.style.cssText = "left:" + (r.left - o.left) + "px;top:" + (r.top - o.top) + "px;width:" + r.width + "px;height:" + r.height + "px"; at.appendChild(e);
     const F = _uniFlick(e, e, col); F.at(0, r.width, 1); setTimeout(() => { F.off(); e.remove(); }, UNI_SLIDE.burst);
 }
@@ -679,7 +679,7 @@ function _uniActs() {
         // UNDO (the owner, 2026-12-26: "Whenever you want to undo an action, I don't see that option available"): a third emblem before them, always in its place on your turn, dim when there is nothing to take
         // back; each tap takes back the last thing you did (js/cardbattle.js cardBattleUndo). It has its word under it (the owner had not seen the RESET arrow). Its drawing, word and place are the agent's, PROVISIONAL
         if (typeof cardBattleUndo === "function" && typeof E.acts.insertBefore === "function" && typeof document.createElement === "function") { const u = document.createElement("button"); u.type = "button"; u.id = "cbUndo"; u.textContent = "UNDO"; E.undo = u; E.acts.insertBefore(u, E.acts.firstChild);
-            u.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (_uniPop && /^ask/.test(_uniPop.kind)) uniPopClose(); cardBattleUndo(); if (typeof _cf !== "undefined" && _cf) _cf.key = ""; }); }
+            u.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (_uniPop && /^ask/.test(_uniPop.kind)) uniPopClose(); if (cardBattleUndo() && typeof sfx === "function") sfx("undo"); if (typeof _cf !== "undefined" && _cf) _cf.key = ""; }); }
         for (const b of [E.run, E.end, E.undo]) if (b && UNI_EMB[b.id] && typeof b.insertAdjacentHTML === "function") b.insertAdjacentHTML("afterbegin", '<svg class="un-emb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UNI_EMB[b.id] + "</svg>"); }
     if (E.undo) { const on = !!(E.end && E.end._on), u = on ? cardBattleUndoLast() : null, say = u ? "Undo: " + _ulTitle(cardBattleUndoWords(u)) : "Nothing to undo"; if (E.undo._say !== say || E.undo._vis !== on) { E.undo._say = say; E.undo._vis = on; E.undo.style.visibility = on ? "visible" : "hidden"; E.undo.classList.toggle("off", !u); E.undo.setAttribute("aria-label", say); E.undo.title = say; } }
     if (E.end && E.end.classList) { const wide = !!E.end._on && !uniMovesLeft().length; if (E.end._uniWide !== wide) { E.end._uniWide = wide; E.end.classList.toggle("un-wide", wide); } }
