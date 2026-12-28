@@ -26,7 +26,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-28, SIR SALVAGE, METAL's robot** (built in `2026-11-17zs`; `METAL-LINE.md` §7, *As built*), all the agent's to approve or change: his lines, his decks and how he plays each half, his creatures' level 7, his spot in the square next to Brak's room, HIT and STAND's tips about him. And one question: every robot plays the starter cards till the arena's four have each been beaten three times, so his PLATES are not seen before that. Let him off that rule?
 
-**Open 2026-12-27, the METAL line** (`METAL-LINE.md` §6, built in the test chamber): every number and name there; the ward's picture (the energy card's: the hot bar, the owner's pick 2026-12-28); (the attack cards' pictures: approved 2026-12-27); (a robot who sends them, and how a player finds METAL: SIR SALVAGE, build `2026-11-17zs`); their map uses. (The MANTA RAY stays electric: answered 2026-12-28.)
+**Open 2026-12-27, the METAL line** (`METAL-LINE.md` §6, built in the test chamber): every number and name there; (the pictures of METAL ENERGY, the hot bar, and of its ward, the links close: the owner's picks 2026-12-28); (the attack cards' pictures: approved 2026-12-27); (a robot who sends them, and how a player finds METAL: SIR SALVAGE, build `2026-11-17zs`); their map uses. (The MANTA RAY stays electric: answered 2026-12-28.)
 
 **Found 2026-12-27, the attack pose held in a card battle:** once a turn is over the game stops counting an attack's motion (`js/npc.js`, `attackAnim` stays at 2.0), so a follower's body stays in its attack pose until it acts again (read in the engine for JELLY RAM too). METAL's three eased back to rest in the 3D view alone. **Answered 2026-12-28** (the owner: "3. Yes", asked whether every follower should ease back to rest after attacking): every follower, on both sides, since build `2026-11-17zu` (`CARD-BATTLES.md`, Eased back to rest).
 
@@ -186,7 +186,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **More Ice cards, the ice's limit and the bank's ice (2026-12-27, build `2026-11-17yx`, `CARD-REDESIGN.md` §6.5): for the owner.**
 1. The four cards' names, costs and numbers are the agent's (PERMAFROST 1, SNOWBALL free and +15% a card up to +60%, FLASH FREEZE free, LONG WINTER 1 and up to 3 less).
-2. No robot's own deck holds COLD STORAGE or the four: should the Ice Carrier's deck take some, and in place of which cards?
+2. ~~No robot's own deck holds COLD STORAGE or the four: should the Ice Carrier's deck take some, and in place of which cards?~~ **Answered 2026-12-28** ("Give the robots' decks COLD STORAGE and the new Ice cards") and built in `2026-11-17zw`: the Ice Carrier's four stage decks hold them; **which card at which stage and what each replaces are the agent's, for the owner** (`FACILITY-CIRCUIT.md` §2.13's table).
 3. A creature that falls takes no card off the ice. A card thawed because its ICE energy left the bank is 1 less only if it waited a round. As wanted?
 4. With two or three cards on ice your tile names the oldest and counts the rest; a tap takes the oldest. A strip for each?
 5. Your bank holds your Instinct level, so at level 1 it holds one energy: one card on ice then fills it.
@@ -1840,9 +1840,9 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - To see in play: is 6 hexes with three energy too far, or not worth holding the energy for? Is the name right?
 - Should STATIC WAKE (enemies it runs past earn no Instinct that round) come back beside it? It was taken out because the owner asked for a new passive.
 
-## Company reputation (2026-12-28, built in `2026-11-17zx`; `CARD-REDESIGN.md` §5.2)
+## Company reputation (2026-12-28, built in `2026-11-17zz`; `CARD-REDESIGN.md` §5.2)
 1. ~~The challenges, the minimum, the discount, the shards.~~ *Built as drafted on "build the company challenges"; the numbers are the agent's.* To feel in play: are 8 cards the right minimum; 5% a level; is level 1 a match or two and level 5 about ten; MOTHERWALL's and HONEYBANE's level 1 (the slowest in the trial).
-2. **A box pays for itself.** Measured 2026-12-28 with the shop's own buying and selling: a company's box (◆500) sold card by card brings ◆60 to ◆105 more than it cost, on main since `2026-11-17zv` (a pack's four energy cards and four cards sell for about ◆98); with level 5's 25% off, ◆185 to ◆240. A sale at 6% of a card's price, not 10%, ends it at every level. To decide.
+2. **A box pays for itself.** Measured 2026-12-28 with the shop's own buying and selling: a company's box (◆500) sold card by card brings ◆60 to ◆105 more than it cost, on main now; PACK 1's box and DOUBLE EIGHT's did the same before (◆588 for ◆500, ◆216 for ◆200, the company packs' session's measure) (a pack's four energy cards and four cards sell for about ◆98); with level 5's 25% off, ◆185 to ◆240. A sale at 6% of a card's price, not 10%, ends it at every level. To decide.
 3. ~~The dealer underground with repackaged packs.~~ *Interviewed in the Quests and Storyline session 2026-12-28 (NO REFUNDS and his cans, RE-FRESH), on its branch `claude/sharp-meitner-whvn59`.*
 4. OFFBRAND's four cards: who takes them (§5.3)? It sponsors nobody.
 
