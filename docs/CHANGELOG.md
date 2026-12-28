@@ -4,12 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-28h` · branch `claude/element-chart` (over main's `2026-12-28e`; not on main) · ATTACKS LANDING HAVE SOUNDS
+### Build `2026-12-28h` · branch `claude/element-chart` (over main's `2026-12-28e`; on main on the owner's "Push", 2026-12-28) · ATTACKS LANDING HAVE SOUNDS
 - **The owner:** "Do the sounds for attacks landing next"; of twenty-four on a board, "1691013172123": 1, 6, 9, 10, 13, 17, 21, 23.
 - **New,** in a card battle, for both sides' blows as they land: a sound for each damage type (Slashing a paper cutter, Piercing a rivet, Projectile a ball in the pocket, Crushing a stamping press, Earthquake the floor drops, Elemental a short circuit), a coin bouncing off for a blow a block or a shield stops, a disc stopping for a knock out. `UI-STYLE.md` "Sounds". SOUNDS: OFF in SETTINGS silences them too.
 - **Kept:** every rule and number of the game. **The robots:** their blows are heard by the same rule.
 - **Files:** `js/sfx.js`, `js/helpers.js` (`applyDamage`), `tests/sfx.js`, `design/sfx/hits.js`, `hits.html`, `set.js`.
-- **Verified:** VERIFIED_HERE **Not verified:** on an iPad, by ear; how they sit over the music in a real fight.
+- **Verified:** the full run on this build (commit `83d05b78`, 177 suites): all passing. `sfx` (each type its own, a block, a shield, a knock out, what is silent, many at once). In a real browser, three battles of up to four rounds with nine forms: every blow in the log had its type's sound in the same frame, a knock out right after; no block came up in them (the suite has it). **Not verified:** on an iPad, by ear; how they sit over the music in a real fight.
 
 ### Build `2026-12-28e` · branch `claude/element-chart` (merged with main's `2026-12-28d`; on main on the owner's "Yes, push the new sounds live", 2026-12-28) · THE MENUS AND THE CARDS HAVE SOUNDS
 - **The owner:** "can you make some cool sound effects for the menu and selecting and modifying cards?"; after three rounds turned down, "Down click and the pips", "like a coin going in a slot machine [...] or a track being selected out of a disk player", "Disc booting sound"; then "Very good".
