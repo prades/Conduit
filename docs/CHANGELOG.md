@@ -4,6 +4,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-11-17zr` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17zq`; not on main) · SIR SALVAGE, METAL'S ROBOT, AND METAL FOR EVERYONE WHO BEATS HIM
+- **The owner:** "C" (his look, THE WANDERING COLLECTOR); "SIR SALVAGE: build him now"; "after 2 wins"; "METAL egg, first win"; "METAL cards: after you beat him" (`METAL-LINE.md` §7).
+- **He stands in The Underground**, in the square next to Brak's room, with DEADWEIGHT, SILVERHOOD and ACCELERATOR BUG.
+- **Beating him the first time** gives a METAL egg and a METAL energy card, once a save. METAL energy, the ward CHAINMAIL LINER and METAL's nine cards are in packs and the shop from then on.
+- **He changes after two wins over him:** fast at first, then a longer, defensive game with blocks and PLATES. The first robot to change how he plays; his words change with it.
+- **HIT and STAND** have an argument and six tips about him. GRAVEL's element tip names METAL too.
+- **Fixed on the way:** a robot standing in its place kept its back to you while it spoke; it turns to you now, every robot. Long robot names were cut on the battle plate ("SIR SA..."); they are written smaller and whole. The Index still said WATER, GROUND, ROCK and METAL were not in the game; it says who to beat for each. In the Bible, SUDS's and GRAVEL's rows were in the wrong table.
+- **METAL's three** have their Ultimates' pictures in the evolve room and their places in the Bible.
+- **Known:** every robot plays the starter cards till the arena's four have each been beaten three times (2026-12-27), so his PLATES are not seen before that; how he plays changes all the same.
+- **Files:** `js/circuit.js`, `js/circuitcards.js`, `js/config.js`, `js/decks.js`, `js/clinic.js`, `js/dialogue.js`, `js/infodex.js`, `js/battleui.js`; `view3d/salvagebot.js`, `view3d/gameview.js`; `tools/ultshots.js`; `bible.html`; the tests.
+- **Verified:** the suites the change touches (`tests/circuit.js`, `cardbattle.js`, `metalcards.js`, `clinic.js`, `deck88.js`, `wards.js`, `arenabots.js`, `infodex.js`, `bible.js`) pass, and he was looked at in a real browser: standing, asking and in a battle. **Not verified yet:** the full run on this build (still going as this is written); on an iPad; by a person.
+
 ### Build `2026-11-17zq` · branch `claude/zen-cerf-3m8mq5` (over its own `zp`; not on main) · METAL'S NINE CARDS: FORGE AND THE PLATES (TEST CHAMBER ONLY)
 - **The owner:** "METAL CARDS: build them now", after going through them one by one (`CARD-REDESIGN.md` §6.11).
 - **FORGE:** a tactic card hammered onto a follower as a PLATE: 8% less damage taken, 5 at most, all battle. Knocked out, they go to its side's discard pile. The PLATES show on its plate, its card and an enemy's label.

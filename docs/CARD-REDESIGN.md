@@ -581,7 +581,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 
 **To watch:** MODIFY cards multiply. HEAVY LOAD at its most, HURL and an empty-deck ROCK BOTTOM on one attack are 4.75 times the damage for 3 energy, once the deck is gone. TOXIC's EXPIRATION DATE was priced when piles filled faster: with a fresh hand every round it is nearer +40% at round 6 than the +60% measured on 2026-12-26. Every number is provisional.
 
-### 6.11 METAL (**Implemented**, 2026-12-28, build `2026-11-17zq`; test chamber only)
+### 6.11 METAL (**Implemented**, 2026-12-28, build `2026-11-17zq`; in the players' game once SIR SALVAGE is beaten since `2026-11-17zr`)
 The owner, 2026-12-28, went through the Quests and Storyline session's draft card by card in question boxes there ("Interview me about Metal's tactic cards"), then **"METAL CARDS: build them now"**. Nine cards; no tenth. Code: `js/forge.js`, the rows in `js/cardbattle.js` `CARD_CHANCE`; checks: `tests/metalcards.js`.
 
 **FORGE** (the owner's): a **tactic** card is hammered onto a follower as a **PLATE**. Each PLATE is **8% less damage taken, 5 at most** (40%). They **stay all battle**. Knocked out, they go **to its side's discard pile**. With a BLOCK **both count** ("both count, then test it").
@@ -618,7 +618,7 @@ Also passed over. For FORGE: any card of the hand, energy only, cards of the dis
 
 On paper 5 PLATES and a BLOCK stop 70% of a physical hit (80% with ASSEMBLY LINE). In a fight a follower cannot block two rounds running and element damage goes through a BLOCK, so it is about half, for three turns and three energy spent building it. **Not lowered.**
 
-**Not in the players' game:** METAL is `unfound` with no robot, so its nine are in no pack, shop, market or collection (`js/decks.js` `tacticFound`), only in the test chamber. SIR SALVAGE, who will bring METAL, waits for his own design.
+**In the players' game after SIR SALVAGE** (the owner, 2026-12-28: "METAL cards: after you beat him"; build `2026-11-17zr`): till he has been beaten the nine are in no pack, shop, market or collection (`js/decks.js` `tacticFound`, `js/config.js` `cardsWait`), only in the test chamber; from then on in all of them.
 **More companies in every element:** §6.12.
 
 ### 6.12 More companies in every element (the Quests and Storyline session's plan; the owner, 2026-12-28: "Company plan, build it all. Yes."; **Implemented** in build `2026-11-17zo`, both sides; as built, below)
