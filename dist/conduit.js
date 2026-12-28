@@ -7930,15 +7930,6 @@ function followerSeekHeal(actor, foe) {
     }
     return true;
 }
-function attackMotionStep(actor) {
-    if (!actor.isFollower || actor.state !== "attack")
-        return;
-    actor.attackAnim = (actor.attackAnim || 0) + 0.18;
-    if (actor.attackAnim >= Math.PI) {
-        actor.attackAnim = 0;
-        actor.state = "idle";
-    }
-}
 function updateRTSNPC(actor) {
     if (actor.spawnProtection === undefined)
         actor.spawnProtection = 0;
@@ -7966,7 +7957,13 @@ function updateRTSNPC(actor) {
         return;
     if (actor.asleep > 0)
         return;
-    attackMotionStep(actor);
+    if (actor.isFollower && actor.state === "attack") {
+        actor.attackAnim = (actor.attackAnim || 0) + 0.18;
+        if (actor.attackAnim >= Math.PI) {
+            actor.attackAnim = 0;
+            actor.state = "idle";
+        }
+    }
     if (actor.combatTrait) {
         const t = COMBAT_TRAITS[actor.combatTrait];
         if (t && t.onUpdate)
@@ -8401,8 +8398,7 @@ function followPlayer(actor) {
 }
 function updateNPC(actor) {
     if (typeof cardBattleHolds === "function" && cardBattleHolds(actor)) {
-        if (!actor.dead)
-            attackMotionStep(actor);
+        cardBattleRest(actor);
         return;
     }
     if (actor && (actor._ctShow || actor._ctHop) && typeof circuitTutorialHolds === "function" && circuitTutorialHolds(actor))
@@ -36222,6 +36218,23 @@ function cardBattleHolds(a) {
     if (_cb.foes.indexOf(a) >= 0)
         return true;
     return a !== (typeof player !== "undefined" ? player : null) && _cbMine(a);
+}
+function cardBattleRest(a) {
+    if (!a || !a.isFollower || a.state !== "attack")
+        return;
+    const T = _cb.turn, f0 = _cbF();
+    if (T && ((T.who === "act" && a === T.f) || (T.who === "foe" && a === T.a))) {
+        a._cbRestOwn = f0;
+        return;
+    }
+    const q = a.attackAnim || 0, left = Math.PI - q, own = a._cbRestOwn >= f0 - 1;
+    a._cbRestOwn = -9;
+    if (left <= 0.031 || (own && !q)) {
+        a.attackAnim = 0;
+        a.state = "idle";
+        return;
+    }
+    a.attackAnim = q + Math.max(0.03, Math.min(0.18, left * 0.16));
 }
 function _cbCdLeft(f, id) { const m = _cb.cd.get(f); return m && m[id] > 0 ? m[id] : 0; }
 function _cbNearest(from, list) { let best = null, bd = Infinity; if (typeof rockHid === "function" && list.some(rockHid)) {

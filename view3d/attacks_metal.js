@@ -22,7 +22,8 @@ function view3dMetalForms(K) {
   // the view's time given to the model, in seconds; the model's own action, k of it; its attack's swing (as the rock line's)
   const clock = (b, f0) => { const B = b.B, first = B.ts === undefined; B.ts = f0 / 60; if (first && B.update) { B.update(B.lt || 0, B.la || 0); for (const o of b.hidden) o.visible = false; } };
   const act = (b, k) => { b.B.update(b.B.lt || 0, k); for (const o of b.hidden) o.visible = false; };
-  const swing = f => f.state === 'attack' ? Math.sin(clamp(f.attackAnim || 0, 0, PI)) : -1, ease = u => u * u * (3 - 2 * u);   // (-1: not attacking; the game brings it back to rest in a card battle too, js/npc.js attackMotionStep)
+  // (its turn over in a card battle, the game itself brings the motion to its end since 2026-12-28: js/cardbattle.js cardBattleRest)
+  const swing = f => f.state === 'attack' ? Math.sin(clamp(f.attackAnim || 0, 0, PI)) : -1, ease = u => u * u * (3 - 2 * u);
   // how far it went since the frame before (0 for a jump), and how much it is on its way, eased
   const went = b => { const p = b.holder.position; let dx = 0, dz = 0, d = 0; if (b.mtX !== undefined) { dx = p.x - b.mtX; dz = p.z - b.mtZ; d = Math.hypot(dx, dz); if (d > 1 || d < 0.004) d = 0; } b.mtX = p.x; b.mtZ = p.z; if (d) { b.mtU = dx / d; b.mtW = dz / d; } b.mtGo = (b.mtGo || 0) + ((d ? 1 : 0) - (b.mtGo || 0)) * 0.2; if (b.mtGo < 0.01) b.mtGo = 0; return d; };
   const mine = { claim(e, f) { return e.by === f; } };
