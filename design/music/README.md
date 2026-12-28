@@ -25,3 +25,12 @@
 - **The pieces:** `bake.py` cuts the title's (draft 3), the walking music's (the light version) and the battle's layers (riffs, drums, synth, solo; `battle2.py`'s second mix) into four bars each, puts the click in front, and makes the MP3s in `../../audio/`. What plays when, and what is open: `../../docs/MUSIC.md`.
 - **Into a battle** (the owner, 2026-12-28: "can you make it to where it mixes when you get into a battle?"; of a one-bar fill, "kind of thrusted into the action of the music too fast. It needs to build up"): `js/music.js` `_muMix` opens the track's own first eight bars a step a bar under the fading walking music; `bake.py` makes the lift over the last two (`mix.mp3`: a riser, a roll, a crash backwards).
 - **To hear what the game's own player puts out,** `capture.js` runs `js/music.js` through a browser's sound engine over a script of a battle and writes it down (needs Playwright).
+
+## Three places' songs (2026-12-28): **Proposed**, sent to the owner to hear; not in the game
+
+- **The owner,** with two tracks of theirs, then a third: "needs beginning might be the underground song and thoughts will be the song for the shop menu both need a contemporary mix and needs beginning should be more underground themed"; "I only like the first part of needs beginning"; "I like the part at :17"; of "Getting out", "For the arena".
+- **THE UNDERGROUND,** `underground.py`, 123 beats a minute, 48 bars: the first half of "Needs Beginning" only: its bass figure, its kick, and the growl and chords that begin at 0:16, about 22 dB down in the recording, made the hook. Its lead (from 0:31) is left out.
+- **THE CARD SHOP,** `shop.py`, 96, 40 bars: all the tunes of "Thoughts", on keys, a breathy voice and bells.
+- **THE ARENA,** `arena.py`, 100, 48 bars: "Getting out", its chords on distorted guitars, its three-note hook, its middle of claps and a kick.
+- **The agent's, to approve or change:** every sound, the order of the parts, and in the arena's the anthem of bars 25 to 32 and 41 to 48, the choir and the shouts. The notes were read off the recordings; nothing else of them is used.
+- `band.py` is what the three share. `python underground.py out.wav`, and the same for the others.

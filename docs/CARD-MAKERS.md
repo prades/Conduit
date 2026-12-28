@@ -13,14 +13,14 @@ Then, of the draft: "I say cook. Don't make the cards that were removed. I'm pre
 ## 2. The makers (the words and pictures the agent's, provisional)
 **A card is a product, and a company made it.** Each maker has its own card shape, material, lettering, logo and slogan, and the picture is the thing it sells. The maker follows from **what the card does**, so the shape tells you the job before you read.
 
-| Maker | Its job | Elements it mostly covers | Slogan | The look | Drawn on |
+| Maker | Its job | Its elements (two or three and no more since 2026-12-28, `CARD-REDESIGN.md` §6.14) | Slogan | The look | Drawn on |
 |---|---|---|---|---|---|
-| **GRUDGE HEAVY** | hits hard | fire, ground | "Built angry." | worn orange steel, bolts, stencil | BREAKTHROUGH |
-| **MOTHERWALL** | guards | core | "Stay behind us." | thick white ceramic, round corners | SHIELD WALL |
-| **MOREWATT!** | powers up | electric | "You will never need this much." | foil, ink, a sticker | CAPACITOR |
-| **KELVIN+CROSS** | aims | ice | "One shot. Billed accordingly." | black metal, one cut, hairlines | MARK |
-| **HONEYBANE** | poisons and heals | toxic, blossom | "The cure is sold separately." | gold, glass, an apothecary's label | CONTAGION |
-| **ELSEWHERE** | moves things | flux, water | "You were never here." | the card split and slipped sideways | SWAP |
+| **GRUDGE HEAVY** | hits hard | fire, rock, metal | "Built angry." | worn orange steel, bolts, stencil | BREAKTHROUGH |
+| **MOTHERWALL** | guards | core, metal, rock | "Stay behind us." | a fallout shelter: poured concrete, olive enamel, a round blast door (since 2026-12-28; white ceramic before) | SHIELD WALL |
+| **MOREWATT!** | powers up | electric, core, ground | "You will never need this much." | foil, ink, a sticker | CAPACITOR |
+| **KELVIN+CROSS** | aims | ice, fire, electric | "One shot. Billed accordingly." | black metal, one cut, hairlines | MARK |
+| **HONEYBANE** | poisons and heals | toxic, blossom, water | "The cure is sold separately." | gold, glass, an apothecary's label | CONTAGION |
+| **ELSEWHERE** | moves things | flux, water, ground | "You were never here." | the card split and slipped sideways | SWAP |
 | **OFFBRAND** | cheats | the banned Underground cards | "No receipt. No refunds." | another maker's card, scratched out, on cardboard and tape | SURE THING |
 
 **What never moves:** the cost gem, the card type's tag and its colour, the element, the name, who plays it and at what, the effect, the rarity. The words and numbers are the game's own (`tacticFaceModel`).
@@ -47,14 +47,15 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
 
 **Where players get them:** "A cheap pack in the card shop": **DOUBLE EIGHT's pack** (`js/cards.js` `EQUIP_PACK3`), on the shop's shelf from the start with the other packs: **◆40, two different cards of its eleven, two of each, no energy** (the price, the two-of-each and the starter three being in it: **the agent's, PROVISIONAL**). Its cards are in no other pack and are not sold one by one. A box of its packs is sold as any pack's is. The starter pack stays JAB, HUNKER and STEADY. Pictures: `../design/cards/makers/double8-budget-cards.png`, `double8-pack-in-the-shop.png`. **The robots** are to use the company's cards (the owner, to the session building the robots' decks): the four attack cards are ones a robot can play today; the other four need their robot side.
 
-## 2c. NEWPEAK, a company with energies of its own (the owner, 2026-12-28; **Proposed**, a draft, nothing in the game)
+## 2c. NEWPEAK, a company with energies of its own (the owner, 2026-12-28; **Implemented**, branch `claude/friendly-thompson-w581x0`, not on main)
 - **The ask:** "I want more manufacturers of cards that specialize in different arrangements of energies. And you can start by making a company who kind of resembles Newport, the cigarette company, but their logo is a pyramid that has like stripes. It's just a 2-dimensional triangle that has stripes going down it. Horizontal stripes. And they would represent toxic, flux, and one other element that fits."
 - **Decided:** the name ("I like the new peak idea"; the agent's, read as a yes to it); nothing of cigarettes in it ("I'm not making actual cigarettes"); **only the flat pyramid** ("New peak doesn't have any like crystals or any decorations. It's just a flat pyramid shape.": a box of crystals, a gold trim and a warning label, drawn first, are **superseded**).
 - **The draft, the agent's, provisional:** `../design/cards/makers/newpeak/1-newpeak-draft.jpg`. Flat green and white; the card comes to a peak; its energy cards are the same pyramid in the element's colour; on its other cards the pyramid stands where other companies have a product.
-- **The third element, proposed:** ICE (menthol's cold; and like TOXIC and FLUX its trick is with the cards themselves: ON ICE, DUMP, TRADE).
-- **The new thing it brings:** its pack would deal energy of its three elements only. Today every company's pack deals energy of any element.
-- **Its deck cards, proposed:** eight that other companies let go (`CARD-REDESIGN.md` §6.14, every company in two or three elements), and one new PRECISION card.
-- **Open:** the third element; its deck cards; its trait (`CARD-REDESIGN.md` §1b); the other companies of this kind and their elements.
+- **The third element:** ICE, in the plan the owner approved (menthol's cold; and like TOXIC and FLUX its trick is with the cards themselves: ON ICE, DUMP, TRADE).
+- **The new thing it brought:** its pack deals energy of its three elements only; every company's does the same since.
+- **Its deck cards:** HAZMAT, REAP THE ROT, BLINDSIDE, WARP FIELD, COLD PACK, PERMAFROST, FROSTED GROUND, BACKLASH, which other companies let go (`CARD-REDESIGN.md` §6.14); one new PRECISION card is owed.
+- **Its look in the game:** white stock with a peaked top, green, the letters Figtree Black (`fonts/makers/README.md`), the flat striped pyramid on every card, in the element's colour on its energy ("I really liked your new peak energy designs"), no product and nothing drawn behind its words but its type's mark (`design/cards/makers/studio/newpeak.js`); its foil `img/packs/newpeak.webp`.
+- **Open:** its trait and its PRECISION card (proposed to the owner); the other companies of this kind and their elements.
 - **The name:** a quick web search found no company called Newpeak. It is not a trademark check.
 
 ## 3. What is built
@@ -78,7 +79,7 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
 4. Whether a maker ever means anything in the rules: **answered 2026-12-26, yes** (a trait each, sponsors, OFFBRAND dropped; designed, not built): `CARD-REDESIGN.md` §1b.
 5. Rarity: the same six pips as before; the material does not get better with it.
 
-## 4b. Energy cards by the company, and packs by the company (the owner, 2026-12-26; **Implemented** 2026-12-28, branch `claude/friendly-thompson-w581x0`, not stamped, not on main: "As built" below)
+## 4b. Energy cards by the company, and packs by the company (the owner, 2026-12-26; **Implemented**, on main since build `2026-11-17zv`: "As built" below)
 - **The ask:** "we need to begin working on changing the look of the energy cards and the attack cards and the movement cards and the block cards for each follower. So the way I want to do energy cards is it depends on which pack you bought it from. [...] the shop has a rotating supply of different manufacturers' cards packs, and when you get the cards from the pack, they all have the same border and stuff, same look, and you get energy cards from there that match that supplier. So you can have energies in your deck of all different types, and you can't" (the message ended there: the rest to be asked).
 - **What it says:** a pack is one company's; the shop's packs rotate; every card in it, its energy cards too, wears that company's look; a deck may mix energy of any company.
 - **It changes:** §4.3 (the packs as they were). The shop's shelf that rotated single cards was removed 2026-12-05 (`CARD-SHOP.md` §1b); this is packs, a new thing. OFFBRAND is dropped (`CARD-REDESIGN.md` §1b), so six companies.
@@ -134,7 +135,7 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
   - **As built:** ten pictures more in `img/formcards/` (117). No effect picture for METAL: none of its attacks is Elemental. A second attack that is not Elemental and whose own words say "no damage" says NO DAMAGE under its name, not a damage type: FAST LANE alone (the BLIGHT SPIDER's TOXIC THREAD keeps TOXIC). LAUNCH THE TEAM says EACH FRIEND'S OWN HIT (the agent's words, provisional).
 - **Open:** second attacks with no picture of their own yet (`OPEN-QUESTIONS.md`); whether cards that grow by degrees light up; a real iPad.
 
-## 4d. Each card type its own layout (the owner, 2026-12-28; **Implemented**, branch `claude/friendly-thompson-w581x0`, not stamped, not on main)
+## 4d. Each card type its own layout (the owner, 2026-12-28; **Implemented**, on main since build `2026-11-17zv`)
 - **The ask:** "Let's make each card type have its own layout". The company still says what a card is made of; its type now says where the picture and the words go. Boards of all of them: `../design/cards/layouts/`.
 - **The layouts** (the agent's, provisional; `js/cardmakers.js` `CARD_LAYOUT`):
 
@@ -152,7 +153,7 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
 - **How:** 56 frames, eight companies by seven layouts, baked from `design/cards/makers/studio/layouts.html` by `node tools/goods.js layouts` (`img/goods/frame-<maker>-<layout>.webp`); the places of the words are `game.html`'s `.ly-` rules. A place moved in one is moved in the other. The words are the same words.
 - **A follower's own cards** (its attack, MOVE and BLOCK) have a layout of their own already, §4c.
 
-## 4e. What a card does, drawn behind its words (the owner, 2026-12-28; **Implemented**, same branch, not stamped, not on main)
+## 4e. What a card does, drawn behind its words (the owner, 2026-12-28; **Implemented**, on main since build `2026-11-17zv`)
 - **The ask,** of the MODIFY cards: "I would like an impact-like design in the back of these if they're extra damage, if they reduce damage and apply status make a different design"; "If they supply energy design the b[g] that way".
 - **What there is:** extra damage, the panel struck and cracked; damage reduced, a shield; gives energy, power drawn into a bright core; and a drawing for each status a card puts on: BURNING flames, POISONED a bubbling pool and its fumes, SLOWED frost, SHREDDED claw marks, BLEEDING one clean cut of a blade (new with METAL's cards, 2026-12-28, not yet seen by the owner), SOAKED waves, GLITCHED broken blocks, BLINDED a grid drawn down into the dark, and rings of hexagons for ELEMENTAL SURGE, which lands whichever status is the attacker's own; LINGER, a scent, has the fumes. Pictures: `../design/cards/backs/`.
 - **Redrawn on the owner's word:** the first energy (gold crystals) and the first poison (green drips): "I don't like these two"; VOID PULL's crossed eye and LINGER's pink splash: "Awkward"; the comic burst on MOREWATT!'s and DOUBLE EIGHT's energy cards: "Not a fan". What the refused ones had in common: a thing set on the panel. **The rule since:** a drawing is the panel itself, marked, lit or filled from its edge, never an object on it (the agent's reading; SOAKED's blot and ELEMENTAL SURGE's splash redrawn with them, not asked for; the shields and the bolt behind JOLT, on the same sheets and not refused, kept).
@@ -160,6 +161,40 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
 - **Which card has which** is read from the card's own rule (`js/cardmakers.js` `cardBackOf`), so a new card has its drawing without being listed; the few the rule cannot tell are `CARD_BACK_SAID`. A card that does two of them shows the first of: gives energy, damage reduced, extra damage, a status.
 - **The agent's, provisional:** every deck card has one, not MODIFY alone; a card that does none of these (it moves, heals, draws, trades) keeps its plain ground; that order of four.
 - **How:** drawn as svg in `design/cards/makers/studio/backs.js` and baked into the frame, one picture for each company, layout and drawing in use (43): `node tools/goods.js backs` after a card comes or changes what it does, then `node tools/images.js`. `tests/cardmakers.js` fails for one missing or left over. A card whose picture is not made yet has the plain frame. The words are edged in their own ground so they read over it (`.mk.bk`).
+
+## 4f. Every company its own energy card, and GLYPH, two in one (the owner, 2026-12-28; **Implemented**, branch `claude/friendly-thompson-w581x0`, not on main)
+- **The ask:** "I kind of just wanna make it to where each company makes their own energy symbol and card"; "if it's a blossom card, make sure it has a pink little logo and then also you know some artwork [...] or whatever the flavor is for the manufacturer"; "rework the like modify tab and incorporate with each of the designs, but make sure it's in the same place so it's easy to recognize".
+- **The pictures are real renders.** Flat drawings were turned down twice ("they need to have actual artwork [...] I'm not liking your direction where it's just 2D [...] give me some real stuff to work with"), then the first shots made and lit in Blender: "Go ahead and use that tool for all of them redoing them all except for maybe polish new peak"; "None, make them all". A company's energy card is a picture of its own element in its own world, thirty of them:
+
+| Company | Its world | Its energy cards |
+|---|---|---|
+| GRUDGE HEAVY | "power tools, advertisement type iconography" | a blowtorch (FIRE), a breaker through a boulder with amber in it (ROCK), a grinder on a beam (METAL) |
+| motherwall | "Fallout shelter": the blast door swung open on what it keeps | CORE, METAL, ROCK on the shelter's shelf |
+| MOREWATT! | loud things that run on it | ELECTRIC, CORE, GROUND |
+| KELVIN+CROSS | "cold steel precision" | a crystal in a caliper (ICE), a scalpel in a flame (FIRE), an arc between two points (ELECTRIC) |
+| HONEYBANE | the honeycomb | a dripping toadstool (TOXIC), a glass flower (BLOSSOM), a drop about to fall (WATER) |
+| ELSEWHERE | an 80s nowhere: chrome, a checkered floor, a striped sun | FLUX, WATER, GROUND |
+| NEWPEAK | its flat pyramid, polished, no render | TOXIC, FLUX, ICE |
+| DOUBLE EIGHT | a red paper festival: a firecracker the size of a can, its fuse lit, small ones round it in the element's colour | all eleven elements and NEUTRAL |
+
+- **On every one:** the element's own mark in its colour, small, in one place (BLOSSOM's pink), its name in the company's letters, centred; in the battle's hand at its left edge, where it is read when the next card lies over it.
+- **motherwall's new logo and vibe** ("More wall needs new logo and vibe"; "Fallout shelter"; of four logos "A: the blast door"): concrete, olive and orange enamel, Caprasimo's letters, the round door for a mark, on all its cards.
+- **The type's tab** (MODIFY, ACTION, ACT TWICE...) is in the company's own make, always in the same place at the card's top, beside the price, with the type's own sign and colour. Approved ("Good").
+- **How:** the scenes `design/cards/makers/energy/blender/`, their prints `design/cards/makers/energy/art/`; `node tools/goods.js energy` sets them in the companies' frames, `img/goods/frame-<maker>-energy-<element>.webp`; `tests/cardmakers.js` fails for one missing or left over.
+
+**GLYPH, the owner's own company.** "Here is the logo for glyph a design I made this should be special in some way."
+- **Decided** (question boxes): **"Two in one"**: its energy card holds two elements, one in each window, and pays as either; its pack is **"Energy only"**, four of them; which two, **"Any two, by chance"**, of the elements you have found.
+- **Its card is THE SPLIT GEM** (the owner's pick, "C", 2026-12-28, of three: A two carved stones, B a black block with a room for each element, C one gem in two halves; `design/cards/makers/energy/9-glyph-three-ideas.jpg`): one gem in two halves, an element in each, in a real 3D render. Each half is made of its element: fire is molten glass, electric has arcs inside, ice grows crystals, flux a swirl, core lit hexagon cells, toxic goo, blossom flowers, water a splash, ground dry cracked earth, rock slate with amber, metal steel with blades *(what each half is made of: the agent's, provisional)*. A black card with a white side, as the logo is drawn; the logo is the little mark in the corner and by the name.
+- **Superseded** the same day: the card as the logo, whole, its two windows lit in the two elements (the branch's build `2026-12-28m`, never on main). The owner: "I don't like how glyph is just the whole card is the logo."
+- **The logo is never altered**: traced exactly (`design/cards/makers/energy/glyph.path`, `trace.py`; `js/cardmakers.js` `GLYPH_LOGO`).
+- **How the 55 pairs are made:** `design/cards/makers/energy/blender/s_split.py` renders one half at a time (each element as the left half and as the right) and the empty room; `s_split_print.py` adds two halves' light and takes the room off once, for each pair into `art/glyph-<a>-<b>.webp`; `node tools/goods.js energy=glyph` sets them in the frame, `img/goods/frame-glyph-energy-<a>-<b>.webp`. The game loads only the pairs it shows. A new element needs its two halves and this again; `tests/glyph.js` fails for a pair without its picture.
+- **In the hand**, where only a card's left edge is seen, its two names stand one over the other at that edge.
+- **Its foil pack** shows the gem in FIRE and ICE *(the pair the agent's)*, the logo small at the top (`design/shop/packs/`).
+- **The rule, in full** (`js/energy.js`): it is one energy card and counts as one in a deck, a hand, the bank and on a follower. A card that asks for an element takes a plain one of it first, then a two-in-one with it. On a follower of either of its two it matches: it gives the +10%, and that creature's element is what it is for its habit and its die. As the round ends it goes to the bank or is stuck like any energy on a creature (`DECK-ECONOMY.md` §5b). It is FIRE for FEED THE FIRE, ICE for the bank's ICE, ELECTRIC for STATIC FIELD's kind, when one of its two is. Spent, saved, dug up or taken back it is itself.
+- *The agent's, provisional:* ◆60 a pack (300 a box); it sells for what an energy card does; it is no single, chest's, robot's or Side Quest's prize; it does not evolve a follower and fills no element slot (a follower becomes one element: which of the two would be a choice nobody has made).
+- **In small** (a bank gem, a follower's, a deck's chip): both icons on a gem of both colours; dragged, half of one element's gem and half of the other's.
+- **The robots:** their decks hold none (`FACILITY-CIRCUIT.md` §4).
+- Tests: `tests/glyph.js`.
 
 ## 5. Checked
 In Chromium at 1180 x 820 and 1024 x 768: the hand, a card raised, the deck sheet, the collection, the shop and a pack; every card's words measured. **Not seen on an iPad.** The names were not checked as trademarks (a quick web search of the five least ordinary found no company or game using them).

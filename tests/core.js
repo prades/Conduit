@@ -78,7 +78,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
 
     group('WARRANTY');
     check('a motherwall guard card goes back into the deck as the round ends when whoever it guarded took no damage; stays in the discard pile when it did; which cards have it', () => {
-        same(J(`Object.keys(CARD_CHANCE).filter(id => tacticIs(id) && cardIsWarranty(id)).sort()`).join(), 'bait,bastion,blast_shield,brace,breakwater,counter,cover,elem_block,firewall,gabion,hazmat,hold_the_line,intercept,layered_steel,open_stance,perfect_block,permafrost,pushback,shield_wall,stand_firm', 'the cards');
+        same(J(`Object.keys(CARD_CHANCE).filter(id => tacticIs(id) && cardIsWarranty(id)).sort()`).join(), 'bastion,blast_shield,brace,counter,cover,elem_block,gabion,hold_the_line,intercept,layered_steel,open_stance,perfect_block,pushback,shield_wall', 'the cards');
         const r = J(`(function(){ let logs = 0; const go = (id, hurt) => { const w = __fresh(); if (id === 'shield_wall') { __near(w.g, w.f); } const c = __pay(_cb, id, w.f, []), n = _cbPileLeft(_cb); if (id === 'intercept') cardStepped(w.f, w.g, 'intercept'); if (hurt) cardHurt(w[hurt]); cardWarrantyBack(_cb); logs += __log(/WARRANTY . PUSHBACK BACK INTO YOUR DECK/).length; return (_cbPileLeft(_cb) - n) + ':' + _cb.tc.used.length; };
             return { calm: go('pushback'), hurt: go('pushback', 'f'), other: go('pushback', 'g'), ally: go('intercept', 'g'), self: go('intercept', 'f'), team: go('hold_the_line', 'm'), frost: go('res_frosted_ground'), log: logs > 0 }; })()`);
         same([r.calm, r.hurt, r.other, r.ally, r.self, r.team, r.frost].join(), '1:0,0:1,1:0,0:1,1:0,0:1,0:1', 'back:left there'); ok(r.log, 'the log');
@@ -105,10 +105,10 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         const r = J(`(function(){ const { f, a } = __fresh(), R = _cb.rob; _cbTcMarks(f, CARD_CHANCE.bastion, null); const n = _cbPileLeft(R), L = [cardBattleGuard(f, a, 10), cardBattleGuard(f, a, 10), cardBattleGuard(f, a, 10)]; return L.concat(n - _cbPileLeft(R), a.defenseShredded > 0, tacticCost('bastion')).join(); })()`);
         same(r, '0,0,10,1,true,3', 'blows, burned, shredded, cost');
     });
-    check('QUAKE: its whole basic hit when OVERLOADED, then burned; NEST EGG: +25% for each energy saved, +100% at most (OVERLOADED +40%, +150%), the one this round saves counted while you plan', () => {
+    check('QUAKE: a quarter of its basic hit and no OVERLOAD (MOREWATT!\'s since 2026-12-28); NEST EGG, the same: +25% for each energy saved, +100% at most, the one this round saves counted while you plan', () => {
         const r = J(`(function(){ const o = {}; o.q = [CARD_CHANCE.quake.tide, cardWayCard('quake', 'over').tide].join(); const { f, a } = __fresh(), C = CARD_CHANCE.nest_egg, V = cardWayCard('nest_egg', 'over'); _cb.turn = { who: 'act', f }; o.at = [0, 1, 3, 9].map(n => { _cb.tc.saved = n; return __mult(_cbModsMerge([C], a, f).mult) + '/' + __mult(_cbModsMerge([V], a, f).mult); }).join();
             const w = __el(['nest_egg'], ${E(2)}); _cb.tc.saved = 1; const did = cardBattlePlay(w.f, 'chance', 'nest_egg', w.a); o.now = did + ':' + /\\+50% NOW/.test(_cb.say.text); return o; })()`);
-        same(r.q, '0.25,0.5', 'QUAKE'); same(r.at, '1/1,1.25/1.4,1.75/2.2,2/2.5', 'NEST EGG'); same(r.now, 'true:true', 'played');
+        same(r.q, '0.25,0.25', 'QUAKE'); same(r.at, '1/1,1.25/1.25,1.75/1.75,2/2', 'NEST EGG'); same(r.now, 'true:true', 'played');
     });
     check('OPEN CIRCUIT: the first energy each side spent in the round goes back into its deck as the round ends; SAVE, REFUND and it never bring the same one back twice; nothing for energy given back', () => {
         const r = J(`(function(){ const k = _cbResKey, o = {}; try { _cbResKey = () => 'open_circuit'; const go = (paid, save, un) => { const { f } = __fresh(); _cb.tc.saveAt = 0; const c = __pay(_cb, 'pushback', f, paid); if (un) c.paid._un = true; const n = _cbPileLeft(_cb); if (save) cardSave(_cb); cardOpenBack(_cb); cardOpenBack(_cb); return (_cbPileLeft(_cb) - n) + ':' + _cb.en.used.length; };
@@ -116,7 +116,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         same(r.b, '1:0', 'one energy, once'); same(r.c, '2:0', 'two, both ways'); same(r.d, '0:1', 'given back'); same(r.rob, 1, 'the robot'); ok(/^[12]:/.test(r.a), r.a);
     });
     check('the two new cards can be owned, each with a maker, words, marks and a picture', () => {
-        same(J(`['pushback', 'nest_egg'].map(id => [tacticIs(id), tacticType(id), cardMakerOf(id), !!CARD_INFO_TACTIC[id], !!IMG_GOODS[id], tacticCost(id), tacticElement(id)].join('/'))`).join(), 'true/modify/motherwall/true/true/1/core,true/modify/grudge/true/true/2/core', 'new');
+        same(J(`['pushback', 'nest_egg'].map(id => [tacticIs(id), tacticType(id), cardMakerOf(id), !!CARD_INFO_TACTIC[id], !!IMG_GOODS[id], tacticCost(id), tacticElement(id)].join('/'))`).join(), 'true/modify/motherwall/true/true/1/core,true/modify/morewatt/true/true/2/core', 'new');
     });
 
     group('THE CORE CARRIER, BY THE SAME RULES');

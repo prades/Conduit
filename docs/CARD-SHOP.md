@@ -103,7 +103,7 @@ As it was built:
 - *The agent's, provisional:* the art of the three packs.
 - **PACK 1 and SERIES 2 on the shelf: superseded 2026-12-28** by the companies' packs (§5b). DOUBLE EIGHT's stays.
 
-## 5b. The companies' packs, on a shelf that turns (the owner, 2026-12-26: "the shop has a rotating supply of different manufacturers' cards packs"; **Implemented** 2026-12-28, branch `claude/friendly-thompson-w581x0`, not stamped, not on main)
+## 5b. The companies' packs, on a shelf that turns (the owner, 2026-12-26: "the shop has a rotating supply of different manufacturers' cards packs"; **Implemented**, on main since build `2026-11-17zv`)
 - **Six packs, one a company** (`js/cards.js` `EQUIP_PACKS_MAKER`): GRUDGE HEAVY, MOTHERWALL, MOREWATT!, KELVIN+CROSS, HONEYBANE, ELSEWHERE. Each deals 4 of its company's own cards and 4 energy cards that company printed (`CARD-MAKERS.md` §4b). Between them they deal every card PACK 1 and SERIES 2 did, each card in one pack; their foils in each company's materials and letters.
 - **They replace PACK 1 and SERIES 2** on the shelf, in a chest, from Side Quest and for a robot's first defeat (any of the six, an even chance). The two are kept in the code for the equipment cards that name them.
 - *The agent's, provisional, every one of them:*
@@ -111,4 +111,6 @@ As it was built:
   - **Price and odds:** PACK 1's, ◆100, UNREFINED 60, REFINED 30, PRECISION 10, and SERIES 2's PROTOTYPE 5 where a company has one (today MOREWATT!'s DOUBLE TIME). A box is six for the price of five, as before.
 - **One PRECISION or better in every pack,** as before (the owner, 2026-11-09: "1 card guaranteed 3 rarity"). **Open, for the owner:** KELVIN+CROSS has one PRECISION card (SHATTER) and HONEYBANE one (BAD BATCH), so every pack of theirs holds that same card until they have more.
 - **THE LAST PACK** on the shelf's sheet shows the last pack opened, its company off the shelf by now or not, or from a chest.
-- **Tests:** `tests/companypacks.js` (the packs, the shelf, the save, the hand), `tests/packopen.js` (the foils, the opening).
+- **Eight take turns since 2026-12-28** (not on main): NEWPEAK (`CARD-MAKERS.md` §2c) and GLYPH (§4f) after the six, still three at a time beside DOUBLE EIGHT, so a company is away five battles at most. A company's energy cards are of its own two or three elements (`CARD-REDESIGN.md` §6.14; the owner: "we need to hyper fix all the other companies to focus on 2 to 3 elements"). **GLYPH's pack** is energy alone, four two-in-one cards for ◆60 *(the price the agent's)*. Chests, Side Quest and a robot's first defeat give one of the seven others, never GLYPH's *(so)*. NEWPEAK has no PRECISION card yet: one REFINED or better in its pack till it has.
+- **Since the cards moved** the one-PRECISION companies are GRUDGE HEAVY (FLASHPOINT), KELVIN+CROSS (SHATTER) and HONEYBANE (BAD BATCH); motherwall has two, MOREWATT! two and a PROTOTYPE, ELSEWHERE three.
+- **Tests:** `tests/companypacks.js` (the packs, the shelf, the save, the hand), `tests/glyph.js`, `tests/packopen.js` (the foils, the opening).

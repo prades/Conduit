@@ -89,8 +89,8 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         const r = J(`(function(){ const o = []; for (const wet of [0, 1, 9]) { const { f } = __tide('crushing_tide', [], ['water', 'water', 'water', 'none']), R = _cb.rob, L = _cb.foes.filter(_cbFoeOk); L.forEach((e, i) => { e.soaked = i < wet ? 300 : 0; }); const hp = L.map(e => e.health), n = _cbPileLeft(R), g = (R.tc.gone || []).length, b = cardBurned(R), did = cardBattlePlay(f, 'chance', 'crushing_tide', null); o.push([did, L.every((e, i) => e.health < hp[i]), n - _cbPileLeft(R), (R.tc.gone || []).length - g, cardBurned(R) - b, _cb.en.hand.length, _cb.tc.used[0], wet ? _cb.log.slice(-8).some(x => /^CRUSHING TIDE \u00b7 \\d CARDS? OF .* DECK BURNED \u00b7 /.test(x.text)) : '-'].join()); } return { o, n: _cb.foes.filter(_cbFoeOk).length }; })()`);
         same(r.o[0], 'true,true,0,0,0,1,crushing_tide,-', 'dry'); same(r.o[1], 'true,true,1,1,0,1,crushing_tide,true', 'one soaked'); same(r.o[2], ['true,true', r.n, r.n, '0,1,crushing_tide,true'].join(), 'all soaked');
     });
-    check('one way to play each but CRUSHING TIDE, GRUDGE HEAVY\'s since 2026-12-28 (OVERLOAD): no buttons, only WASH AWAY and SPRING TIDE burned once used; the two new cards can be owned and used in a deck, each with a maker, words and a picture', () => {
-        same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'water' && CARD_WAYS[k])`).join(), 'crushing_tide', 'ways'); same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'water' && CARD_CHANCE[k].burns).sort()`).join(), 'spring_tide,wash_away', 'burned');
+    check('one way to play each but BREAKWATER, HONEYBANE\'s (REFILL): no buttons, only WASH AWAY and SPRING TIDE burned once used; the two new cards can be owned and used in a deck, each with a maker, words and a picture', () => {
+        same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'water' && CARD_WAYS[k])`).join(), 'breakwater', 'ways'); same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'water' && CARD_CHANCE[k].burns).sort()`).join(), 'spring_tide,wash_away', 'burned');
         same(J(`['spring_tide', 'high_water'].map(id => [tacticIs(id), tacticType(id), cardMakerOf(id), !!CARD_INFO_TACTIC[id], !!IMG_GOODS[id], tacticCost(id), tacticElement(id)].join('/'))`).join(), 'true/action/elsewhere/true/true/2/water,true/modify/elsewhere/true/true/2/water', 'new');
     });
 
@@ -134,7 +134,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         const r = realPage(post, size), S = ' (' + size.replace(',', ' by ') + ')';
         check('nothing broke' + S, () => { ok(!r.none, 'no result'); same(r.threw || '', '', 'threw'); same((r.errs || []).join(' | '), '', 'errors'); });
         check('the four cards risen: their words fit the card, RECYCLE coloured, BURNED said, the pop-out whole on the screen with no way to pick; SPRING TIDE says how many can come back, HIGH WATER what it is worth' + S, () => {
-            same(r.cards.join(' | '), 'wash_away,0,RECYCLE,false,true | spring_tide,0,RECYCLE,false,true | high_water,0,,false,true | crushing_tide,2,PUSH+SOAKED+BURN,false,true', 'the cards'); same(r.foot, 'true,true,false', 'BURNED once used, on its foot'); ok(r.now, 'SPRING TIDE now'); ok(r.high, 'HIGH WATER now');
+            same(r.cards.join(' | '), 'wash_away,0,RECYCLE,false,true | spring_tide,0,RECYCLE,false,true | high_water,0,,false,true | crushing_tide,0,PUSH+SOAKED+BURN,false,true', 'the cards'); same(r.foot, 'true,true,false', 'BURNED once used, on its foot'); ok(r.now, 'SPRING TIDE now'); ok(r.high, 'HIGH WATER now');
         });
     }
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
