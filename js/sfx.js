@@ -3,7 +3,7 @@
 // The down tick is for buttons and menus, the pips for a card in hand, the coin for energy, the disc player for a card locked on, the slot's reels for END TURN, the disc booting for a battle beginning.
 // Which coin, disc and boot of the six each (1, 7, 14), and their places, are the agent's: PROVISIONAL.
 // Every sound is made by this code: no files, no downloads. Each is worked out once, after the first touch, and kept; nothing runs each frame. Quiet by design (about -36 to -31 dB in its loudest 50 ms).
-// SETTINGS has SOUND: ON / OFF, kept on the device. Silent: the website's background, the catalog's stage, the tests, and where the browser has no Web Audio. On an iPad the page may only sound after a
+// SETTINGS has SOUNDS: ON / OFF (MUSIC, js/music.js, has its own), kept on the device. Silent: the website's background, the catalog's stage, the tests, and where the browser has no Web Audio. On an iPad the page may only sound after a
 // touch, plays along with the player's own music and is quiet in silent mode.
 // sfx(id): play one now. sfxTap(): a press of a thing that is no button (the card sheet's and the command center's). A press plays the tick only when nothing else spoke for it, and says whether a menu
 // came up or went.
@@ -63,8 +63,11 @@ function _sfxBuf(id) { if (_sfxBank[id]) return _sfxBank[id]; try { const d = SF
 function sfx(id) {   // true when it sounded
     if (!id || !SFX_MAKE.ids.includes(id)) return false; _sfxN++; if (sfxQuiet() || !_sfxAc || _sfxAc.state !== "running") return false;
     const now = _sfxAc.currentTime; if (now - (_sfxAt[id] || -1) < 0.045) return false; _sfxAt[id] = now;   // (never the same one twice at once)
-    const b = _sfxBuf(id); if (!b) return false; try { const s = _sfxAc.createBufferSource(); s.buffer = b; s.connect(_sfxOut); s.start(); return true; } catch (e) { return false; }
+    const b = _sfxBuf(id); if (!b) return false; try { _sfxOut.gain.value = _sfxOverMusic() ? SFX_OVER : 1; const s = _sfxAc.createBufferSource(); s.buffer = b; s.connect(_sfxOut); s.start(); return true; } catch (e) { return false; }
 }
+// over the music they are a little louder, to be heard through it: measured, the walking music has about -31 dB above 800 Hz and a battle's -27 to -34, where these sounds are (the agent's: PROVISIONAL)
+const SFX_OVER = 1.8;
+function _sfxOverMusic() { return typeof _mu !== "undefined" && !!_mu.on && !!_mu.ctx && _mu.ctx.state === "running" && _mu.mode !== "off"; }
 function sfxToggle() { sfxOn = !sfxOn; try { localStorage.setItem(SFX_KEY, sfxOn ? "on" : "off"); } catch (e) {} if (sfxOn) _sfxWake(); return sfxOn; }
 function _sfxMenus() {   // how many menus are up
     let n = 0; const y = v => { if (v) n++; };

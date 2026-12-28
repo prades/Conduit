@@ -6,7 +6,7 @@
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
-const BUILD_VERSION = "2026-12-28b";
+const BUILD_VERSION = "2026-12-28d";
 // The address a picture is loaded from, by its .png path (build 2026-11-11c; tools/images.js): the one js/imgmap.js names (the picture's lossless WebP copy where that is smaller) with a
 // fingerprint of the picture, so a new build does not make a player download every picture again; a picture the map does not have yet: its path and the build.
 function imgSrc(p) { const m = typeof IMG_MAP !== "undefined" ? IMG_MAP[p] : undefined; return m || p + "?v=" + BUILD_VERSION; }
@@ -113,7 +113,10 @@ function enginePlan(protocol, search) {
     // (capsule/play.html, the same words after it, so each means there what it meant). Off the web (the tests, a file on disk, a local server) and for the website's background (?attract)
     // they are read here as before: the 2D frame stays the 3D view's fallback and the tests' engine. (Which addresses go, and that ?attract stays, the agent's, PROVISIONAL.)
     const capsule = protocol === "https:" && !/[?&]attract\b/.test(s) && (eng === "2d" || !hexfloor);
-    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor, capsule, uniform };
+    // THE TITLE SCREEN (js/title.js; docs/STARTUP.md; the owner, 2026-12-28: "you wanna have like a title screen that has that epic first remix song"): the plain address over the web opens on it,
+    // ?title names it anywhere the 3D view is, ?title=off goes straight into the game. Not where the address names a place to work in (the test chamber, the catalog's stage, the arena and flux labs).
+    const title = view3d && !/[?&]title=off(?:&|$)/.test(s) && (/[?&]title(?:&|=|$)/.test(s) || (plain && !/[?&](?:testchamber|showcase|fluxlab|arena|tutorial)\b/.test(s)));
+    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor, capsule, uniform, title };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
 // THE GLASS LOOK (docs/UI-STYLE.md "The glass look"; the owner, 2026-12-20: "Clear glossy glass", "clear glass with coloured edges", the slant kept; "Yes! Looks great"): the panels, the

@@ -1,0 +1,40 @@
+# Music
+
+- **Status:** **Implemented**, in the players' game since build `2026-12-28c` (the owner's "Yes", 2026-12-28). The game had no sound before it.
+- **Approved** (the owner, 2026-12-28): "Build the music into the game with the solo"; the first track in its third version ("No I like the 3rd version of my first song"); the battle track ("Here's for the battles"), its riffs up a little, an arpeggio into a solo.
+- **Code:** `js/music.js` (what plays when), `js/title.js` (the title screen, `STARTUP.md` "The title screen"), `audio/` (the pieces, made by `../design/music/bake.py`). **Tests:** `tests/music.js`, `tests/title.js`. How the tracks were made: `../design/music/README.md`.
+
+## What plays when
+
+| Where | What |
+|---|---|
+| The title screen | the first track's third version ("that epic first remix song"), from its big part on, from the first tap |
+| Walking about: the lobby, the hallways, the shop, the menus | its light version ("a lighter version for just like browsing in the shop and in the hallway and then like the main main lobby"), going round |
+| A battle, you plan | the battle track muffled, its drums light; the arpeggio and the solo are not muffled |
+| A battle, the round plays out | the whole track, let in on a beat with a hit |
+| An Ultimate, yours or the enemy's | the first track's tune and a choir over it for four bars |
+| Won | one last E and the tune on bells, then the walking music |
+| Lost or given up | the music fades into the walking music |
+
+- **Nothing sounds before the first tap:** a rule of the iPad's browser for every page, not a choice.
+- **MUSIC: ON / OFF** is in SETTINGS, on the title screen and on the battle screen; it is kept. Off, no music is fetched.
+- A hidden page (another tab, the iPad asleep) is silent, and goes on when it is shown again. The game's sound plays beside another app's, not in place of it.
+- None on the website's background (`?attract`) or the catalog's stage.
+
+## How it is kept light
+
+- Each track is cut into pieces of four bars, fetched as they come up (`audio/`, 45 files, 7.5 MB in all; the walking music alone is about 1 MB). Two pieces of each layer are decoded at a time: whole, the tracks would take about 200 MB of memory, too much for an old iPad.
+- Every piece starts with a click nobody hears. It tells the code exactly where the first beat is, because browsers put different lengths of silence in front of an MP3.
+- Nothing runs in the game's own loop: a timer looks at the battle about eight times a second, and only reads.
+- **A new recording:** `bake.py` makes the pieces and prints `MUSIC.v`, their fingerprint, which goes in `js/music.js`; `tests/music.js` fails until it does.
+
+## The agent's, PROVISIONAL
+
+- The muffling while you plan and how much; the hit; the first track's tune over an Ultimate; the win's ending; the loudness of each against the others.
+- The title starting at the track's big part and not at its quiet opening.
+
+## Open questions
+
+- Whether a loss gets a sound of its own.
+- Whether the tournament's fights or the final get a track of their own.
+- Whether both tracks are wholly the owner's own work (asked 2026-12-28): the repository is public, and so are the pieces in `audio/`.
