@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-28l` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28k`; not on main) · THE ENERGY RULE'S WORDS
+### Build `2026-12-28l` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28k`; on main on the owner's "Push", 2026-12-28) · THE ENERGY RULE'S WORDS
 - **A note from another session:** in `2026-12-28k` three texts still spoke of the lapse the rule took away. Checked: so they did.
 - **Fixed:** an energy put on a creature is no longer said to be KEPT or THIS ROUND ONLY; HOLD CHARGE's words say what it does now (energy stays on your followers, free, when the round ends), with its pop-out's lines. The new words are the agent's, provisional. `DECK-ECONOMY.md` §5b.
 - **Verified:** `freshhand` (29 checks), the Bible brought in step (`tests/bible.js --fix`).
