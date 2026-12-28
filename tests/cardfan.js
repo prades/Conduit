@@ -71,7 +71,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         const h = rd('game.html'), f = rd('js/cardfan.js');
         ok(/#cbScreen\.cf-on \.cb-band \{ visibility: hidden; \}/.test(h), 'the pop-up hidden, its place kept');
         ok(/:is\(#cardsRoot, #cardPick, #cbFan(, #cbPile)?\) \.cd-art \{/.test(h) && /:is\(#cardsRoot, #cardPick, #cbFan(, #cbPile)?\) \.cd-fcard \.cd-art \{ perspective: none;/.test(h), 'the card\'s face, flat');
-        ok(/#cbScreen #cbFan \.cf-card\.cf-faced > :not\(\.cf-face\):not\(\.cb-liquid\):not\(\.cf-st\) \{ display: none !important; \}/.test(h), 'an own card\'s old parts hidden, the liquid border and the tab kept');
+        ok(/#cbScreen #cbFan \.cf-card\.cf-faced > :not\(\.cf-face\):not\(\.cb-liquid\):not\(\.cf-st\)(:not\(\.cf-tfwho\))? \{ display: none !important; \}/.test(h), 'an own card\'s old parts hidden, the liquid border and the tab kept');
         ok(/if \(_cfFace\(d, who\)\) \{ rise\(d\); el\.appendChild\(d\); continue; \}/.test(f) && /d\.dataset\.kind === "option"\) return false;/.test(f), 'an own card on the face; the cube\'s options not');
         ok(/!\/\^\(FREE\|READY\|\\d\+ ENERGY\)\$\/\.test\(String\(st\.textContent\)\.trim\(\)\)/.test(f), 'no tab that only says what the gem says');
     });

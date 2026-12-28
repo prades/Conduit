@@ -258,7 +258,9 @@ if (typeof window !== "undefined" && window.addEventListener) {
         const on = typeof _cbOnMap === "function" && _cbOnMap(ev) && typeof toCanvas === "function" && !_cb.sel, p = on ? toCanvas(ev.clientX, ev.clientY) : null, r = p && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, uni = typeof uniformOn === "function" && uniformOn(), a = !p ? null : uni ? uniFoeTap(ev) : fxPinAt(p[0], p[1], 5 * k);   // (on the uniform screen no labels stand over them: the creature itself, and its card, js/battleui.js)
        
         if (a) T = { a, uni, id: ev.pointerId, x: ev.clientX, y: ev.clientY, at: Date.now() }; if (_fxPop && !(a && a === _fxPop.u) && !(t && t.closest && t.closest("#cbFx, .cf-fx"))) fxPopHide(); }, { capture: true, passive: true });
-    window.addEventListener("pointerup", ev => { const q = T; T = null; if (!q || q.id !== ev.pointerId || Math.hypot(ev.clientX - q.x, ev.clientY - q.y) > 12 || Date.now() - q.at > 600) return; if (q.uni) { uniUnitPop(q.a, true); return; } const s = _fxSeen.get(q.a); if (!s || !canvas.getBoundingClientRect) return;
+    window.addEventListener("pointerup", ev => { const q = T; T = null; if (!q || q.id !== ev.pointerId || Math.hypot(ev.clientX - q.x, ev.clientY - q.y) > 12) return; const held = Date.now() - q.at;
+        if (q.uni && typeof targetFirstMay === "function" && targetFirstMay()) { if (held <= TARGET_FIRST.long) targetFirstPick(q.a); else uniUnitPop(q.a, true); return; }   // (PICK THE ENEMY FIRST, js/cardfan.js: while you plan, a tap on an enemy shows your attacks on it; its own card is a long press)
+        if (held > 600) return; if (q.uni) { uniUnitPop(q.a, true); return; } const s = _fxSeen.get(q.a); if (!s || !canvas.getBoundingClientRect) return;
         const r = canvas.getBoundingClientRect(), k = r.width ? r.width / canvas.width : 1, b = [r.left + s.r[0] * k, r.top + s.r[1] * k, r.left + s.r[2] * k, r.top + s.r[3] * k]; fxPopOpen(q.a, () => b); }, { capture: true, passive: true });
 }
 

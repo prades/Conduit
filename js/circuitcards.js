@@ -200,11 +200,27 @@ function _ccBankCap(R) { if (typeof cardBattleOneHand === "function" && cardBatt
 // (their eggs match your follower's level, the owner's). The XP for beating one stays what its own level pays (js/circuit.js circuitLineup `xp`, js/levels.js killXp).
 // THE EIGHT BUDGET CARDS TOO (the owner, 2026-12-27: "Yes, they should play the new cards that we've been working on"): two of each of the first three, one of each of the eight. The tutorial's two
 // battles keep the first three alone (`tut`): the only ones the Crystal has given you by then.
-const CIRCUIT_DECK88 = { on: true, energy: 4, lower: 4, tactics: { jab: 2, hunker: 2, steady: 2, poke: 1, shove: 1, lucky_swing: 1, bulk_buy: 1, snack: 1, huddle: 1, spare_change: 1, rain_check: 1 }, tut: { jab: 3, hunker: 3, steady: 3 } };
+const CIRCUIT_DECK88 = { on: true, energy: 4, lower: 4, tactics: { jab: 2, hunker: 2, steady: 2, poke: 1, shove: 1, lucky_swing: 1, bulk_buy: 1, snack: 1, huddle: 1, spare_change: 1, rain_check: 1 }, tut: { jab: 3, hunker: 3, steady: 3 },
+    // ITS ELEMENT'S SIGNATURE CARDS, A FEW, GROWING BY STAGE (the owner, 2026-12-28, asked what the game needs: "2", robots that play the element cards against you sooner; by question box: "A few,
+    // growing by stage"; "The element's signature cards"; "Keep the 4 levels lower"). Till the tournament each robot still plays DOUBLE EIGHT's deck, with `own` of its own element's cards in it at
+    // the arena's stages 1, 2, 3 (2, 3, 4 kinds; the first two twice, so 4, 5, 6 cards), the first of its `sig` list, each in place of one of `out` in order (the brand's whole-turn cards, which a
+    // robot plays least: RAIN CHECK, SPARE CHANGE, SNACK, then HUDDLE, then the second STEADY and HUNKER), so the deck keeps its 14 cards and its 4 energy. `sig`: the cards that show the element's trick, the cheap ones first, every one a card of that robot's own deck:
+    // FIRE burns, ICE puts a card on ice, GROUND digs, WATER recycles, ROCK fills its own discard pile, METAL forges, CORE holds, TOXIC dumps your deck, ELECTRIC draws, FLUX trades.
+    // Not in the tutorial's battles (`tut`). The counts, the cards and their order, and what each replaces: THE AGENT'S, PROVISIONAL.
+    own: [2, 3, 4], twice: 2, out: ["rain_check", "spare_change", "snack", "huddle", "steady", "hunker"],   // (`twice`: the first two of its list come twice, so they are met: with one of each, over sixty battles played out, a robot held one about once a battle and played almost none)
+    sig: { carrier_fire: ["heat_seeker", "feed_the_fire", "nothing_left_to_lose", "flashpoint"], carrier_ice: ["cold_storage", "cold_case", "snowball", "permafrost"], brak: ["tremor_step", "pay_dirt", "cave_in"],
+        suds: ["breakwater", "wash_away", "spring_tide", "high_water"], gravel: ["dump_truck", "heavy_load", "landslide"], salvage: ["hammered_in", "layered_steel", "iron_supplement", "hand_me_down"],
+        carrier_core: ["brace", "intercept", "nest_egg", "pushback"], carrier_toxic: ["hazmat", "seep", "expiration_date", "bad_batch"], carrier_electric: ["kindle", "live_feed", "capacitor", "amped"],
+        carrier_flux: ["lost_and_found", "swap", "deja_vu", "void_pull"] } };
+// a robot's DOUBLE EIGHT deck at the arena's stage: the brand's cards with its element's signature cards in place of the first of `out` (above)
+function circuitDeck88Cards(id, tut) {
+    const B = CIRCUIT_DECK88; if (tut) return B.tut; const t = Object.assign({}, B.tactics), n = B.own[(typeof circuitArenaStage === "function" ? circuitArenaStage() : 1) - 1] | 0, sig = (B.sig[id] || []).filter(c => typeof CARD_CHANCE === "undefined" || CARD_CHANCE[c]).slice(0, n);
+    let k = 0; sig.forEach((c, i) => { for (let m = 0; m < (i < B.twice ? 2 : 1); m++) { const o = B.out[k++]; if (!o || !(t[o] > 0)) return; t[o]--; if (!t[o]) delete t[o]; t[c] = (t[c] || 0) + 1; } }); return t;
+}
 function circuitDeck88() { return CIRCUIT_DECK88.on && typeof circuitArenaStage === "function" && circuitArenaStage() < CIRCUIT.arena.stages; }
 function circuitDeckOf(id, stage, tut) {   // its deck at the stage it is on (`stages`, every robot's since 2026-12-20; a deck with `more`, the older shape, still read: its deck and, a stage at a time, `more`)
     let D = CIRCUIT_DECKS[id]; if (!D) return null; const S = stage || (typeof circuitStageOf === "function" ? circuitStageOf(id) : 1);
-    if (!stage && circuitDeck88()) D = { energy: { [Object.keys(D.stages[0].energy)[0]]: CIRCUIT_DECK88.energy }, tactics: tut ? CIRCUIT_DECK88.tut : CIRCUIT_DECK88.tactics };
+    if (!stage && circuitDeck88()) D = { energy: { [Object.keys(D.stages[0].energy)[0]]: CIRCUIT_DECK88.energy }, tactics: circuitDeck88Cards(id, tut) };   /* (its 4 energy kept: 2 to 4 more were tried, 2026-12-28, and its signature cards were played no more often for it, while it hit a little harder) */
     else if (D.stages) D = D.stages[Math.max(1, Math.min(D.stages.length, S)) - 1];
     else if (D.more && S > 1) { const t = Object.assign({}, D.tactics); for (let k = 0; k < S - 1 && k < D.more.length; k++) for (const c in D.more[k]) t[c] = (t[c] || 0) + D.more[k][c]; D = { tactics: t }; }
     const energy = [], tactics = []; for (const e in D.energy || {}) for (let i = 0; i < D.energy[e]; i++) energy.push(e); for (const t in D.tactics) for (let i = 0; i < D.tactics[t]; i++) tactics.push(t); return { energy, tactics }; }
@@ -458,6 +474,9 @@ function _ccDull() {   // its plan made: at most one tactic card dulled to go at
     const forms = _ccForms(); if (!forms.length) return 0; let pick = null, best = -1;
     { const d = R.tc.hand.find(id => CARD_CHANCE[id].here && cardIsHere(id)); if (d && !cardHereList(R).some(id => CARD_CHANCE[id].here)) { R.tc.hand.splice(R.tc.hand.indexOf(d), 1); R.tc.dull.push(d); _cbLogAdd(R.name + " \u00b7 DISCARDS " + CARD_CHANCE[d].name + " \u00b7 IT WILL BE BACK", "foe"); R.dullAt = { at: _cbF(), name: CARD_CHANCE[d].name }; return 1; } }   // (DEJA VU, on purpose: _ccHereUp)
     const room = (cardBattleOneHand() ? _cbPileHandN(R) : R.tc.hand.length) < _cbHandMax(R), waits = id => (room && CARD_CHANCE[id].recycle > 0 && !!CARD_CHANCE[id].now) || CARD_CHANCE[id].cave > 0 || CARD_CHANCE[id].slide > 0 || CARD_CHANCE[id].haul > 0 || CARD_CHANCE[id].petal > 0 || CARD_CHANCE[id].ram > 0 || CARD_CHANCE[id].shrap > 0 || (CARD_CHANCE[id].truck > 0 && _cbPileLeft(R) > CARD_CHANCE[id].dumpOwn * 2) || !!CARD_CHANCE[id].iceNeed;   /* (PERMAFROST is never dulled as too dear, 2026-12-28: it waits for a block and a card on its ice, back into its deck with the hand; over whole battles on its own deck it was thrown away each time it was drawn and never played) */   // (CAVE-IN, LANDSLIDE and HEAVY LOAD are never dulled, nor DUMP TRUCK while its deck is deep: back into its deck for a round with more energy, or a bigger pile. SPRING TIDE waits for its energy and its time, while the hand has room for the next draw)
+    // A FRESH HAND EVERY ROUND (2026-12-28): its hand goes back into its deck at the round's end, so a card it cannot pay for now is not thrown away: it comes back in a round with more energy.
+    // (Till then a robot dulled one such card a round into its discard pile for good, which helped it only when a dulled card was replaced: before the fresh hand, 2026-12-27.)
+    if (typeof cardBattleRefresh === "function" && cardBattleRefresh(R)) return 0;
     for (const id of R.tc.hand) if (!waits(id) && !_ccPayable(id, forms)) { const n = _ccPrice(id, forms); if (n > best) { best = n; pick = id; } }
     const stuck = pick === null; if (stuck) pick = _ccStuck(R); if (pick === null) return 0;
     /* (THE DECK HELPER's REFRESH HAND, its, when two or more cards were too dear, REMOVED 2026-12-20 with yours: the one too-dear card dulled, as before it) */
@@ -847,7 +866,7 @@ function _ccIcePick(R, forms, yours, not) {
     const L = R.tc.hand.filter((x, i) => x !== "shuffle" && i !== R.tc.hand.indexOf(not) && x !== frost && !CARD_CHANCE[x].ice && !CARD_CHANCE[x].iced && !cardHereOut(R, x)), dear = (p, q) => (CARD_CHANCE[q].cost | 0) - (CARD_CHANCE[p].cost | 0);
     return L.filter(x => _ccIceTime(x, yours) === false).sort(dear)[0] || L.filter(x => _ccIceTime(x, yours) === null && !_ccPayable(x, forms)).sort(dear)[0]
         || (typeof cardBattleRefresh === "function" && cardBattleRefresh(R) ? L.filter(x => (CARD_CHANCE[x].cost | 0) > 0).sort(dear)[0] || null : null)   // (A FRESH HAND EVERY ROUND, 2026-12-27: else the dearest card it holds, kept through its hand's refresh; a free card is not worth the ice. THE AGENT'S, PROVISIONAL)
-        || (frost && !cardIce(R) ? L.slice().sort(dear)[0] || null : null);
+        || ((frost && !cardIce(R)) || (typeof cardBattleRefresh === "function" && cardBattleRefresh(R)) ? L.slice().sort(dear)[0] || null : null);   // (A FRESH HAND EVERY ROUND: with no dear card, any card: on ice it stays through the refresh, a card more in its next hand; with DOUBLE EIGHT's free cards there was never one worth the ice, and COLD STORAGE was never played)
 }
 // a card on its ice for PERMAFROST this round: one there already, or one it can put there before its block's cards are taken: a free card in its hand that puts a card on ice (COLD STORAGE, FLASH
 // FREEZE), room on its ice (its limit, and an ICE energy in its bank or on a form with room in its bank for it), and another card in its hand to put there
