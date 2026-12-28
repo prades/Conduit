@@ -1,6 +1,6 @@
 // TWENTY DRAFTS OF METAL ENERGY'S GEM (the owner, 2026-12-28: "Metal energy let's do 20. versions"), drafts only: each a small 3D model on METAL's world as the card has it.
 //   node design/cards/energy/metal-drafts.js <three-dir> <out-dir> [world.jpg] [numbers]     writes <out-dir>/NN.png (each alone on transparency) and <out-dir>/sheet.png
-// The owner's pick: 2, STEEL BARS (circled). No ring round any of them and no crystals (the owner of METAL, 2026-12-27: "that's not metal. It doesn't need to have any rings around it").
+// The owner's pick: 3, HOT BAR (circled: "This one actually"; before it 2, STEEL BARS), now GEMS.metal in gems3d.js. No ring round any of them and no crystals (the owner of METAL, 2026-12-27: "that's not metal. It doesn't need to have any rings around it").
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 require('./gems3d.js');
 const [, , THREE_DIR, OUT, WORLD, ONLY] = process.argv;
@@ -25,7 +25,7 @@ const D = [];
 const lines = (o, a) => { o.traverse(q => { if (q.isMesh && q.material.flatShading) { const e = new T.LineSegments(new T.EdgesGeometry(q.geometry, 14), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: a, toneMapped: false })); q.add(e); } }); };
 D[1] = { ln: 0.6, az: 0.62, el: 0.12, b(g) { g.add(mesh(ocy(0.62, 0.95, 1.25, 0.62), M(STEEL, 0.16, 1))); const t = 0.36; g.add(mesh(ocy(0.63, 0.2, 0.2, 0.63), M(IRON, 0.3, 1), 0, 0, 0)); g.rotation.z = -0.12; } };
 D[2] = { az: 0.75, el: 0.42, b(g) { const m = M(STEEL, 0.24, 0), n = M(MID, 0.28, 0); g.add(bar(m, -0.38, 0, 0), bar(n, 0.38, 0, 0), bar(m, 0, 0.36, 0)); } };
-// the bars' three finishes (the owner circled the steel bars, 2026-12-28, in the first sheet, where they were smooth blue steel): 21 as circled, 2 brushed, 22 polished
+// the bars' three finishes (the owner circled the steel bars first, 2026-12-28, in the first sheet, where they were smooth blue steel; then the hot bar in their place): 21 as circled, 2 brushed, 22 polished
 const bars = (g, a, b) => g.add(bar(a, -0.38, 0, 0), bar(b, 0.38, 0, 0), bar(a, 0, 0.36, 0)), plain = (h, k, e) => { const m = new T.MeshStandardMaterial({ metalness: 1, roughness: k }); m.color = col(h); m.envMapIntensity = e; return m; };
 D[21] = { az: 0.75, el: 0.42, room: 1, b(g) { bars(g, plain('#c3d0e6', 0.24, 1.5), plain('#8496b8', 0.28, 1.5)); } };
 D[22] = { az: 0.75, el: 0.42, b(g) { bars(g, plain('#eef2f8', 0.05, 1.5), plain('#c8d2e2', 0.05, 1.5)); } };

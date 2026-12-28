@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-11-17zr` · branch `claude/element-chart` (over main's `zq`) · METAL ENERGY IS A HOT BAR
+- **The owner:** "Metal energy let's do 20. versions"; of the sheet, the hot bar circled: "This one actually".
+- **METAL ENERGY's picture** is a brushed steel bar with one end white-hot, in place of the cut diamond with its ring. A look only. METAL is still had only in the test chamber.
+- `img/cards/energy_metal.png`, `design/cards/energy/`; `METAL-LINE.md` §6.
+- **Verified:** the suites `images`, `bundle`, `index`, `bible`, `catalog`, `energycards`, `metalmoves`, `testchamber`, `uniform`, all passing; the card looked at in a battle's hand in a browser at 1180 by 820 (`design/evolutions/metal/rounds/energy-in-game.jpg`). Not seen on an iPad.
+
 ### Build `2026-11-17zq` · branch `claude/zen-cerf-3m8mq5` (over its own `zp`; not on main) · METAL'S NINE CARDS: FORGE AND THE PLATES (TEST CHAMBER ONLY)
 - **The owner:** "METAL CARDS: build them now", after going through them one by one (`CARD-REDESIGN.md` §6.11).
 - **FORGE:** a tactic card hammered onto a follower as a PLATE: 8% less damage taken, 5 at most, all battle. Knocked out, they go to its side's discard pile. The PLATES show on its plate, its card and an enemy's label.

@@ -19,14 +19,24 @@ window.__bake = function (list, SIZE) {
   const soft = (w, h, x, y, z, c, ry, rx) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, 0); es.add(m); };
   soft(3, 4, 9, 2, 2, 0x8a9bb0, -PI / 2); soft(2, 4, -9, 2, -3, 0x3c5478, PI / 2); soft(6, 1.2, 0, 2.5, 9, 0x5a6678, PI);
   const env = new T.PMREMGenerator(renderer).fromScene(es, 0.03).texture;
+  // (METAL's own room, 2026-12-28: a bright ceiling falling to a dark floor, with panels of light, so that bare steel has something to reflect; metal-drafts.js)
+  const steelRoom = () => {
+    const r = new T.Scene(), c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), q = x.createLinearGradient(0, 0, 0, 256);
+    [[0, '#e8edf6'], [0.3, '#98a4ba'], [0.47, '#4a5468'], [0.52, '#0b0e15'], [0.75, '#1b2436'], [1, '#3a4a6c']].forEach(e => q.addColorStop(e[0], e[1])); x.fillStyle = q; x.fillRect(0, 0, 4, 256);
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; r.add(new T.Mesh(new T.SphereGeometry(14, 48, 32), new T.MeshBasicMaterial({ map: t, side: T.BackSide })));
+    const lit = (w, h, px, py, pz, cc, k) => { const m = new T.MeshBasicMaterial({ color: cc, side: T.DoubleSide }); m.color.multiplyScalar(k); const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(px, py, pz); o.lookAt(0, 0, 0); r.add(o); };
+    lit(9, 5, 1, 9, 3, 0xffffff, 2.2); lit(3, 9, 9, 2, 4, 0xe8f0ff, 1.8); lit(2, 9, -9, 1, 3, 0xa9c0ff, 1.7); lit(4, 2, -2, 1, 9.4, 0xdfe6f2, 1); lit(10, 3, 0, -8, 4, 0x2c4070, 0.8); lit(5, 5, 0, 3, -9, 0x8fb0ff, 1);
+    return new T.PMREMGenerator(renderer).fromScene(r, 0.012).texture;
+  };
   const out = {};
   for (const el of list) {
     const def = GEMS[el]; renderer.toneMappingExposure = def.exposure || 1.05;
-    const scene = new T.Scene(); scene.environment = env;
+    const scene = new T.Scene(); scene.environment = def.room === 'steel' ? steelRoom() : env;
     scene.add(new T.HemisphereLight(0x7f8ea3, 0x050505, 0.5));
     const key = new T.DirectionalLight(0xfff1e2, 2.2); key.position.set(3, 6, 4); scene.add(key);
     const rim = new T.DirectionalLight(0x6c8cff, 1.2); rim.position.set(-5, 1.2, 1.5); scene.add(rim);
     const back = new T.DirectionalLight(0x6c8cff, 0.6); back.position.set(2, 1, -5); scene.add(back);
+    if (def.room === 'steel') { scene.children.filter(o => o.isLight).forEach(o => scene.remove(o)); const k = new T.DirectionalLight(0xffffff, 1.3); k.position.set(3, 6, 4); const b = new T.DirectionalLight(0x6c8cff, 1.2); b.position.set(-5, 1, 1); scene.add(k, b); }
     const gem = def.build(); scene.add(gem);
     const box = new T.Box3().setFromObject(gem), c = box.getCenter(new T.Vector3()), r = box.getBoundingSphere(new T.Sphere()).radius; gem.position.sub(c);
     const cam = new T.PerspectiveCamera(24, 1, 0.05, 100), az = def.az == null ? 0.4 : def.az, elv = def.el == null ? 0.2 : def.el, dist = r / Math.sin(24 * PI / 360) * 1.06;
