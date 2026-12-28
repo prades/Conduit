@@ -1,6 +1,6 @@
 # Battle music (drafts)
 
-- **Status:** **The first track's sound approved**, 2026-12-28 (draft 2, the owner: "2 rebuilt sounds so good"); the battle track's cut and the fight's flow **Proposed**. Nothing is in the game, which has no sound yet.
+- **Status:** **The first track approved: draft 3, at 104**, 2026-12-28 (the owner: "No I like the 3rd version of my first song"; earlier the same day, of draft 2: "2 rebuilt sounds so good", **Superseded**); the battle track's cut and the fight's flow **Proposed**. Nothing is in the game, which has no sound yet.
 - **The owner,** with a track of theirs (hard dance, FL Studio, 2010, 140 beats a minute, 50 seconds): "This is the vibe, it's a lil too fast tempo and maybe could use a remaster with congruent flows for contemporary action".
 - **The track:** in E; two bars of E, two of A under a rolling E B E; the lead E, then A G#, E, then B A G#; a second theme E E E A E, A F# E B; a kick on every beat, the snare on 2 and 4. `song.py` has the notes.
 - **Three drafts:** 1, the owner's own recording slowed to 118 and remastered, its breakdown put before its drop (`remaster.py`); 2, the tune rebuilt in new sounds at 118 (`song.py`): calm, battle at half time, battle driving, a breath, the ultimate in two halves, calm again; 3, the same at 104.
@@ -12,5 +12,5 @@
 - **The owner,** with a second track of theirs (GarageBand, 87 beats a minute, 2:14): "Here's for the battles".
 - **The track:** E minor; four bars E, E to G, A, A to B, eight times over; then its drums alone for 12 bars. Those are the same drums as under the music, to the sample, so the music alone is the track less its drums (`layers.py`): two layers of one recording, nothing guessed.
 - **The loop:** 32 bars, 88.276 s, cleaned (`battle.py loop`): the clipped peaks brought down, the low end in the middle, the middle opened.
-- **A fight's flow, the agent's proposal** (`battle.py flow`): walking about, the first track; you plan, the battle music muffled and its drums light; the round plays out, the whole track; an Ultimate, the first track's lead over it (its G sharp made G, so it fits) with a choir; won, one last E, the theme on bells. The two layers never stop, so the part can change on any bar.
+- **A fight's flow, the agent's proposal** (`battle.py flow`): walking about, the first track (draft 3, at 104); you plan, the battle music muffled and its drums light; the round plays out, the whole track; an Ultimate, the first track's lead over it (its G sharp made G, so it fits) with a choir; won, one last E, the theme on bells. The two layers never stop, so the part can change on any bar.
 - **Open:** which places play the first track; what is heard when you lose; whether an Ultimate of a robot's has the theme too.

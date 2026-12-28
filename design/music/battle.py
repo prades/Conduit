@@ -31,7 +31,7 @@ if sys.argv[1]=='loop':
     y=m[:,one.shape[1]:one.shape[1]*2+b2(4)].copy(); e=y.shape[1]; t=np.arange(e)/SR; g=np.clip((e/SR-t)/(2*BAR),0,1); y*=g; sf.write('ban_clean.wav',y.T,SR); print('loop',round(one.shape[1]/SR,3),'s; file',round(e/SR,1),'loudness',round(lufs(y),1)); sys.exit()
 # ── a fight ──
 PLAN,FIGHT,ULT='plan','fight','ult'
-calm=sf.read('calm118.wav')[0].T
+calm=sf.read('calm104.wav')[0].T
 seq=[(PLAN,4),(FIGHT,4),(PLAN,2),(FIGHT,6),(PLAN,2),(ULT,8)]      # bars; the two layers never stop, so any bar may change the part
 nb=sum(n for _,n in seq); start=calm.shape[1]/SR; N=int((start+nb*BAR+12)*SR); y=np.zeros((2,N)); at=int(start*SR); S0=4
 MUL=filt(MU[:,b2(S0):b2(S0)+b2(nb)+SR],np.full(b2(nb)+SR,520.0),.9); k0=b2(S0)
