@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-11-17zz` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zy`; not on main) · PERMAFROST EASIER FOR THE ROBOT TO PLAY
+### Build `2026-11-17zz` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zy`; on main on the owner's "Push it", 2026-12-28) · PERMAFROST EASIER FOR THE ROBOT TO PLAY
 - **The owner:** "Make PERMAFROST easier for the robot to play". The card's own rules are unchanged, yours and the robot's; what changed is when the robot chooses to play it.
 - **When it blocks with it:** with PERMAFROST in its hand, a creature of its that one of yours can come at blocks with it when it is hurt, or cannot strike this round, or two of yours can come at it. Before, it had to be hurt and unable to strike.
 - **The card on its ice** may be one it puts there the same round with COLD STORAGE or FLASH FREEZE; it keeps PERMAFROST in its hand for the block and puts another card on.
