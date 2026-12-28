@@ -4,13 +4,19 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-11-17ZZ` · branch `claude/start-game-project-HSh7Z` (not on main) · PERMAFROST EASIER FOR THE ROBOT TO PLAY
+### Build `2026-11-17zz` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zy`; not on main) · PERMAFROST EASIER FOR THE ROBOT TO PLAY
 - **The owner:** "Make PERMAFROST easier for the robot to play". The card's own rules are unchanged, yours and the robot's; what changed is when the robot chooses to play it.
 - **When it blocks with it:** with PERMAFROST in its hand, a creature of its that one of yours can come at blocks with it when it is hurt, or cannot strike this round, or two of yours can come at it. Before, it had to be hurt and unable to strike.
 - **The card on its ice** may be one it puts there the same round with COLD STORAGE or FLASH FREEZE; it keeps PERMAFROST in its hand for the block and puts another card on.
 - **It pays from the blocker's own energy first,** so the ICE energy in its bank goes on holding its card on ice.
 - **The agent's, PROVISIONAL:** those conditions.
 - **Verified:** `freshhand` (24 checks; hurt though it could strike, two of yours at it, unable to strike with FLASH FREEZE, a card already on its ice; not when whole and able to strike against one of yours; not with no way to a card on its ice). **Measured, a trial, not a suite** (whole battles on its own decks, twelve rounds, ten battles each): its creatures hurt: stage 3: 2, stage 4: 9; whole: stage 3: 9, stage 4: 2. 22 in 40 battles, where it was once in thirty. **Not verified:** whether the Ice Carrier is harder to beat for it; on an iPad; by a person.
+
+### Build `2026-11-17zy` · branch `claude/element-chart` (over main's `zw`) · CHAINMAIL LINER IS ITS LINKS
+- **The owner:** "Chainmail liner let's do 20 versions, manta ray stays electric"; of the sheet, number 17 circled.
+- **CHAINMAIL LINER's picture** is chainmail seen close: big linked rings in steel, white ceramic, teal and navy, in place of the wrapped barrel. A picture only; the card does what it did.
+- `design/cards/makers/studio/motherwall.js` `ward_metal`, `img/goods/ward_metal.webp`; the twenty drafts `design/cards/makers/studio/liner-drafts.js`, the sheet `design/evolutions/metal/rounds/liner-20.jpg`.
+- **Verified:** `cardmakers`, `wards`, `images`, `bundle`, `index`, `bible`, `catalog`, `cards`, `companypacks` pass; the card looked at in a browser beside ROCKFALL NET and SEALANT COAT. The full run not done. Not seen on an iPad.
 
 ### Build `2026-11-17zw` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zv`; on main on the owner's "Push it", 2026-12-28) · THE ICE CARRIER'S DECKS HOLD COLD STORAGE AND THE FOUR NEW ICE CARDS
 - **The owner:** "Give the robots' decks COLD STORAGE and the new Ice cards".
