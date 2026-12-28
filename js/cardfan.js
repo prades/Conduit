@@ -622,6 +622,7 @@ function _cfClick(ev) {
             if (cardBattleResetUnit(f)) { if (typeof sfx === "function") sfx("undo"); if (from.length) _cfFlyBack(from); } }   // (THIS ROUND'S ENERGY: each flies back to the hand)
         if (_cf) _cf.key = ""; return; }
     const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip") : null; if (!ch || typeof planOn !== "function" || !planOn() || typeof _cb === "undefined" || _cb.playing) return;
+    if (typeof sfxTap === "function") sfxTap();
     if (ch.hasAttribute("data-you")) { if (typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && typeof player !== "undefined" && player) {
         const shown = typeof _cbEls !== "undefined" && _cbEls && _cbEls.popF === player;
         if (typeof cubeOpenSet === "function") cubeOpenSet(shown ? !cubeIsOpen() : false);   // (THE CUBE'S FOUR: YOU tapped while shown opens or shuts them; from a follower, back to your hand)

@@ -44789,7 +44789,7 @@ function _cbDragMove(ev) {
                 D.heard = true;
                 sfx("lift");
             }
-            else if (D.heard && D.aim && D.aim !== true && D.aim !== was)
+            else if (D.heard && D.aim && D.aim !== was && D.aim.maxHealth)
                 sfx("over");
         }
     }
@@ -53760,6 +53760,8 @@ function _cfClick(ev) {
     const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip") : null;
     if (!ch || typeof planOn !== "function" || !planOn() || typeof _cb === "undefined" || _cb.playing)
         return;
+    if (typeof sfxTap === "function")
+        sfxTap();
     if (ch.hasAttribute("data-you")) {
         if (typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && typeof player !== "undefined" && player) {
             const shown = typeof _cbEls !== "undefined" && _cbEls && _cbEls.popF === player;

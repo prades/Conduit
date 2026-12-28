@@ -1563,7 +1563,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/cardBattleTurn\(\) && !\(typeof cardBattleShooting === "function" && cardBattleShooting\(\)\)\) return;/.test(inp), 'js/input.js firePlayerShot');
         same(J(`cardShapeDef(player, 'smash', null)`), null, 'SMASH\'s shape'); ok(/T\.kind === "smash" \? "SMASH"/.test(cb), 'the banner names SMASH');
         const r = J(`[cardShapeDef(player, 'shoot', null), cardShapeDef(player, 'pass', null), (() => { _cb.youActed = true; _cb.shooting = true; cardBattleReset(); return [_cb.youActed, _cb.shooting].join(); })()]`);
-        same(r[0], null, 'SHOOT\'s shape'); same(r[1], null, 'HOLD FIRE\'s shape'); same(r[2], 'false,false', 'after a reset'); ok(/T\.kind === "shoot" \? "SHOOT"/.test(cb), 'the banner'); ok(/if \(off \|\| D\.kind === "pass"\) cardBattlePlay/.test(cb), 'HOLD FIRE by a tap');
+        same(r[0], null, 'SHOOT\'s shape'); same(r[1], null, 'HOLD FIRE\'s shape'); same(r[2], 'false,false', 'after a reset'); ok(/T\.kind === "shoot" \? "SHOOT"/.test(cb), 'the banner'); ok(/if \(off \|\| D\.kind === "pass"\) hear\([^;]*, cardBattlePlay/.test(cb), 'HOLD FIRE by a tap');
     });
 
     group('THE MUTATOR\'S TURN (§2.70; the owner, 2026-11-21: "you could make it to where the mutator can use his healing serum to affect the team whenever it\'s available in the card battles"; asked: "The whole squad", "Over 3 turns: 24%, 24%, 12%", "On its own turn each round")');
@@ -1611,7 +1611,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('the pieces of it: the serum has no shape and is let go anywhere over the fight (not by a tap); the enemies\' turn begins with the serums\' next turn\'s worth; the banner names it', () => {
         const cb = rd('js/cardbattle.js'); same(J(`cardShapeDef(player, 'serum', null)`), null, 'its shape');
-        ok(/if \(D\.kind === "pass" \|\| D\.kind === "serum"( \|\| D\.kind === "block"| \|\| guardCard)?\) return true;/.test(cb), 'the drag'); ok(/if \(off \|\| D\.kind === "pass"\) cardBattlePlay/.test(cb), 'a tap plays a serum'); ok(/if \(!run\) _cbSerumDose\(\);/.test(cb), 'the enemies\' turn'); ok(/T\.kind === "serum" \? "HEALING SERUM"/.test(cb), 'the banner');
+        ok(/if \(D\.kind === "pass" \|\| D\.kind === "serum"( \|\| D\.kind === "block"| \|\| guardCard)?\) return true;/.test(cb), 'the drag'); ok(/if \(off \|\| D\.kind === "pass"\) hear\([^;]*, cardBattlePlay/.test(cb), 'a tap plays a serum'); ok(/if \(!run\) _cbSerumDose\(\);/.test(cb), 'the enemies\' turn'); ok(/T\.kind === "serum" \? "HEALING SERUM"/.test(cb), 'the banner');
     });
 
     // THE ANTS' LIMIT (§2.84): removed with the ants, 2026-12-11 (the owner: "Bugs and clones are gone in this new game. No predators")
@@ -3957,7 +3957,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.ownFloor, 'f:true:0+', 'a tactic card over the shown follower on the floor: that one'); same(r.modify, 'g:true:1+', 'a MODIFY card over an attack card: its follower'); same(r.none, 'none:null', 'an attack card: no follower lit');
         same(r.plate, 'true:true', 'over the shown one\'s own plate: aimed at it'); same(r.hand, 'null:null', 'over the rest of the hand: nothing, as before'); same(r.cleared, 'null', 'put down: nothing lit');
         const cb = rd('js/cardbattle.js'), cs = rd('js/cardshapes.js'), html = rd('game.html');
-        ok(/if \(D\.ally && aim === D\.ally && \(D\.ally !== D\.f \|\| D\.kind === "chance"\)\) \{ cardBattlePlay\(D\.ally/.test(cb), 'let go on its own plate: it plays it'); ok(/_cbDragCancel\(\) \{ const D = _cbDrag; if \(!D\) return; _cbDrag = null; _cbOntoMark\(null, true\);/.test(cb), 'the mark taken off when the drag ends');
+        ok(/if \(D\.ally && aim === D\.ally && \(D\.ally !== D\.f \|\| D\.kind === "chance"\)\) \{ hear\("modify", cardBattlePlay\(D\.ally/.test(cb), 'let go on its own plate: it plays it'); ok(/_cbDragCancel\(\) \{ const D = _cbDrag; if \(!D\) return; _cbDrag = null; _cbOntoMark\(null, true\);/.test(cb), 'the mark taken off when the drag ends');
         ok(/if \(D && D\.onto\) return _csDrawOnto\(V, D\);/.test(cs) && /D\.ontoWhy \? "#ff4a3a" : "#ffe733"/.test(cs), 'its hex drawn gold or red'); ok(/\.cf-chip\.cb-onto \.cf-pl \{[^}]*#ffe733/.test(html) && /\.cf-chip\.cb-onto-no \.cf-pl \{[^}]*#ff4a3a/.test(html), 'its plate gold or red');
     });
     check('YOUR FOLLOWER ON THE MAP (the owner, 2026-12-18: "click on the creature to move it. Or long press on it to see its moves on the map"; "Both ways", "Where it can walk"): a tap picks it (where it can walk lit, its hex ringed), a tap on a lit hex is its MOVE order, a tap elsewhere or on it again puts it down; one that cannot move says why; a long press shows where it can walk while held and orders nothing; a press moved is its plate\'s drag; none of it out of your round or off the floor', () => {
