@@ -7,6 +7,7 @@
 - **Last updated:** 2026-11-30
 - **Branch/build context:** `claude/friendly-thompson-w581x0`, from main at `2026-11-17ex`
 - **Related docs:** `WEBSITE.md` (the home page it hangs off), `TEST-CHAMBER.md` (the room its stage uses), `CARD-BATTLES.md` (how an attack is played), `VIEW-3D.md` (the 3D view that draws it), `../balance.html` (the same base stats)
+- **On paper:** a printable sheet of every follower, to show friends (the owner, 2026-12-27), is a design file apart from the catalog: `../design/followers-sheet/README.md`. It has the 33 forms, METAL's three marked "Coming soon"; the catalog lists 21 (WATER, GROUND and ROCK are not in it yet).
 
 ## 1. Intent
 
