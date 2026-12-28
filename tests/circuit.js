@@ -310,6 +310,20 @@ function onePage(query, post) {
             return { hits, bad: bad.slice(0, 8), roles: [...roles].sort().join() }; })()`);
         same(r.roles, 'brawler,camper,sniper', 'every class of form tried'); ok(r.hits > 0, 'none of their blows landed: nothing was checked'); same(r.bad.join(' | '), '', 'a blow outside its own turn');
     });
+    check('THE ATTACK POSE IS NOT HELD (the owner, 2026-12-28; js/npc.js attackMotionStep): your follower and a robot\'s, once each has hit, are at rest again some 18 frames later, their turns over, and stay so till they act again', () => {
+        const r = OFF.J(`(function(){ CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const o = {}; const rnd = Math.random; let s0 = 7; Math.random = () => { s0 = (s0 * 1664525 + 1013904223) >>> 0; return s0 / 4294967296; };
+            try { cardBattleReset(); actors = actors.filter(a => !a.isRival && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0;
+                const cs = partyRoomCells(partyCrystalRoom()), c = cs[Math.floor(cs.length / 2)]; player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
+                spawnFollowerAtCrystal('core', 'brawler'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + 0.5; f.y = player.y + 0.5; f.health = f.maxHealth = 1e6; partyTick();
+                const e = circuitRival('maw', 10, [f.x + 1, f.y]); e.health = e.maxHealth = 1e6; cardBattleChoose(e); for (let i = 0; i < 300; i++) _simStep(false);
+                const W = [[f, 'yours'], [e, 'robot']].map(([a, k]) => ({ a, k, hits: 0, stuck: 0, cur: 0, last: null, run: 0, long: 0 }));
+                for (let k = 0; k < 3 && cardBattleActive(); k++) { try { cardBattlePlay(f, 'basic', null, e); } catch (x) {} try { cardBattleEndTurn(); } catch (x) {}
+                    for (let i = 0; i < 700; i++) { _simStep(false); for (const w of W) { const on = w.a.state === 'attack', q = on ? w.a.attackAnim : null; if (on && w.last === null) { w.hits++; w.run = 0; } if (on) { w.run++; w.long = Math.max(w.long, w.run); } w.cur = on && q === w.last ? w.cur + 1 : 0; w.stuck = Math.max(w.stuck, w.cur); w.last = q; } } }
+                for (const w of W) o[w.k] = { hits: w.hits, stuck: w.stuck, long: w.long, end: w.a.state };
+            } finally { Math.random = rnd; cardBattleReset(); actors = actors.filter(a => !a.isRival); }
+            return o; })()`);
+        for (const k of ['yours', 'robot']) { ok(r[k].hits > 0, k + ' never hit: nothing was checked'); ok(r[k].stuck <= 1 && r[k].long <= 20, k + ' held in its attack: ' + JSON.stringify(r[k])); same(r[k].end, 'idle', k + ' at the end'); }
+    });
     check('ROTTEN DECOY draws a robot\'s form (an evolved one, the Frost Maw) in a card battle: within its draw the decoy is the one it goes for', () => {
         const r = OFF.J(`(function(){ CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; cardBattleReset(); actors = actors.filter(a => !a.isRival && !a.isFollower); followers.length = 0; rotDecoys.length = 0;
             const cs = partyRoomCells(partyCrystalRoom()), c = cs[Math.floor(cs.length / 2)]; player.x = player.targetX = c[0]; player.y = player.targetY = c[1]; spawnFollowerAtCrystal('fire', 'brawler'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = player.x + 0.5; f.y = player.y + 0.5; partyTick();

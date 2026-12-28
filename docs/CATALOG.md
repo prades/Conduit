@@ -1,5 +1,7 @@
 # The catalog (`catalog.html`) and its stage (`?testchamber&showcase`)
 
+> **2026-12-28: the nine WATER, GROUND and ROCK followers are on it** (the agent's offer, "The website's catalog is missing nine followers"; the owner: "get to work on all 5"; branch `claude/friendly-thompson-w581x0`): 33 entries, the 30 evolved forms a player can have and the 3 unevolved. The rule (`js/showcase.js` `_scElements`): an element every player has, or one a player can win (`hadFound`, `js/config.js`). **METAL is not on it** (the test chamber's only) until a player can find it. **Each form's always-on ability is on the page too** (`js/passives.js`; it had none of them since they came, 2026-12-23). An unevolved follower is still shown in the first seven elements: the stage's maker makes the other three only evolved. The big ones' pictures have a camera of their own (`tools/catalogshots.js` `of`; the agent's).
+
 > **2026-12-11: the creatures and the bosses are removed from the catalog** (the owner, 2026-12-11: "Bugs and clones are gone in this new game. No predators"; branch `claude/start-game-project-HSh7Z` over build `2026-11-17jt`; not stamped): the page lists the 21 evolved forms and the 3 unevolved followers; their pictures (`img/catalog/creature-*`, `boss-*`) are deleted. The stage's practice dummy, which stood in for an enemy as a worker ant, is a plain follower of the robots' side (as a robot's form is made, `js/circuit.js`).
 
 - **Status:** **Implemented** in build `2026-11-17fg` on `claude/friendly-thompson-w581x0`. **Verified** by `tests/catalog.js`, which checks the page and the game's code and drives the stage and the page in a real browser, and by screenshots at iPad size (1180 × 820). **Not seen on a real iPad.**
@@ -7,7 +9,7 @@
 - **Last updated:** 2026-11-30
 - **Branch/build context:** `claude/friendly-thompson-w581x0`, from main at `2026-11-17ex`
 - **Related docs:** `WEBSITE.md` (the home page it hangs off), `TEST-CHAMBER.md` (the room its stage uses), `CARD-BATTLES.md` (how an attack is played), `VIEW-3D.md` (the 3D view that draws it), `../balance.html` (the same base stats)
-- **On paper:** a printable sheet of every follower, to show friends (the owner, 2026-12-27), is a design file apart from the catalog: `../design/followers-sheet/README.md`. It has the 33 forms, METAL's three marked "Coming soon"; the catalog lists 21 (WATER, GROUND and ROCK are not in it yet).
+- **On paper:** a printable sheet of every follower, to show friends (the owner, 2026-12-27), is a design file apart from the catalog: `../design/followers-sheet/README.md`. It has the 33 forms, METAL's three marked "Coming soon"; the catalog lists the other 30.
 
 ## 1. Intent
 
@@ -23,7 +25,7 @@ Asked three questions, the owner chose:
 ### The page
 - `catalog.html`, linked from the home page as **02 CATALOG** in its index, with a row of its own below. The Game Bible, ROM Lab and GitHub moved to 03, 04 and 05. A link at its top goes back home.
 - **31 entries** (35 till 2026-12-11, when the roly-poly's three and VOLTWYRM were removed), all taken from the game's own list (`js/showcase.js` `showcaseSubjects`):
-  - **the 21 evolved forms:** each element's form of each class;
+  - **the 30 evolved forms** (21 till 2026-12-28): each element's form of each class;
   - **the 3 unevolved followers:** Brawler, Mage and Technician, each with a choice of its 7 elements;
   - **5 creatures** (8 till 2026-12-11): every class of every species a spawn table makes (`js/population.js` `SPAWN_TABLES`). That is the ant nymph, worker, scout, striker and tank (and the roly-poly scout, striker and tank till they were removed 2026-12-11 with the electrical domain: 31 entries since, 35 before). A creature met in more than one element can be shown in each (for example the plain and toxic ants);
   - **the 2 bosses:** THE TOXIC ANT QUEEN and THE ANT QUEEN (VOLTWYRM removed 2026-12-11 with the electrical domain).
@@ -83,7 +85,7 @@ Asked three questions, the owner chose:
 
 ## 6. Limits (as built)
 - **The bosses' encounter moves are listed, not played.** THE ANT QUEEN's crush, stomp and brood, and THE TOXIC ANT QUEEN's bomb, spit and nymphs run in their own real-time fights (`js/bosses.js`), which are not card battles. Their wind-ups are drawn in the 2D overlay, which the battle camera wipes. A boss stands on the stage; THE TOXIC ANT QUEEN's own bite and MANDIBLE FRENZY play, as any creature's.
-- **An ability is not a battle card** (a Technician's THERMITE DRILL, a REEF): it is listed and not played.
+- **An ability is not a battle card** (an always-on one; a Technician's THERMITE DRILL, a REEF): it is listed and not played.
 - **Flat bodies:** the ant nymph and the bosses are the game's 2D drawings in the 3D picture. Turning the camera does not turn them.
 - **The pictures** are taken from the stage by `node tools/catalogshots.js`, which takes minutes and needs a browser. It is not part of the stamp. After a form's look changes, run it again.
 - **A lasting attack** (a storm, a field) stays on the stage for its turns. Each tap plays a round, so it wears off over a few taps.

@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17zm`; not stamped, not on main) · NO FOLLOWER HELD IN ITS ATTACK POSE; NINE MORE IN THE CATALOG
+- **The owner:** "Alright, get to work on all 5", of five offers; these are the first two.
+- **The attack pose:** in a card battle a follower stayed in its attack pose from the end of its turn to its next one, yours and the robots'. Its motion now finishes and it is at rest again, about a third of a second after its blow. No rule reads the pose; nothing else changes. METAL's three had a way round it in the view, taken out.
+- **The catalog** (`catalog.html`): the WATER, GROUND and ROCK followers, each with its picture, stats, attacks and the live 3D stage: 33 entries. METAL is not on it: no player can have it yet. Every follower's always-on ability is on the page (none was), with its numbers where the game has them.
+- **WATER's and GROUND's status chance** read "25% of hits" on their INFO and on the catalog, the real-time fights' number, beside the battle's "15%". It is 15% in both now, as it is in a battle; the rule did not change.
+- **Files:** `js/npc.js`, `js/showcase.js`, `js/unitinfo.js`, `js/infodex.js`, `view3d/attacks_metal.js`, `tools/catalog.js`, `tools/catalogshots.js`, `img/catalog/` (nine pictures), `tests/circuit.js`, `tests/catalog.js`; `docs/CATALOG.md`, `docs/CARD-BATTLES.md`, `docs/OPEN-QUESTIONS.md`.
+
 ### Build `2026-11-17zm` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zl`; on main on the owner's "Push it", 2026-12-28) · THE CYAN TILES ONLY WHILE A CARD IS HELD; A TAP ON A CREATURE ON THE FLOOR PULLS UP ITS ATTACKS
 - **The owner:** "Only show the cyan tiles while I'm holding a card"; "Also need to make it whenever you select a creature on the map tiles, that it will select the creature's attacks as well. I mean, it will pull them up."
 - **The cyan tiles** (the hexes a card can be used on) light only for a card dragged or risen in the fan; with nothing held, none. The agent's reading: a card tapped up counts as held.

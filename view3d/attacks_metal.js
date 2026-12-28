@@ -22,8 +22,7 @@ function view3dMetalForms(K) {
   // the view's time given to the model, in seconds; the model's own action, k of it; its attack's swing (as the rock line's)
   const clock = (b, f0) => { const B = b.B, first = B.ts === undefined; B.ts = f0 / 60; if (first && B.update) { B.update(B.lt || 0, B.la || 0); for (const o of b.hidden) o.visible = false; } };
   const act = (b, k) => { b.B.update(b.B.lt || 0, k); for (const o of b.hidden) o.visible = false; };
-  // (in a card battle the game stops counting an attack's motion once the turn is over, and the body would stay in it, the bug with its back to its enemy: held still six frames, it eases back to rest)
-  const swing = (f, b, f0) => { if (f.state !== 'attack') { b.mtA = undefined; return -1; } const q = f.attackAnim || 0; if (b.mtA !== q) { b.mtA = q; b.mtT = f0; } const h = f0 - b.mtT, k = Math.sin(clamp(q, 0, PI)); return h > 18 ? 0 : h > 6 ? k * (1 - ease((h - 6) / 12)) : k; }, ease = u => u * u * (3 - 2 * u);
+  const swing = f => f.state === 'attack' ? Math.sin(clamp(f.attackAnim || 0, 0, PI)) : -1, ease = u => u * u * (3 - 2 * u);   // (-1: not attacking; the game brings it back to rest in a card battle too, js/npc.js attackMotionStep)
   // how far it went since the frame before (0 for a jump), and how much it is on its way, eased
   const went = b => { const p = b.holder.position; let dx = 0, dz = 0, d = 0; if (b.mtX !== undefined) { dx = p.x - b.mtX; dz = p.z - b.mtZ; d = Math.hypot(dx, dz); if (d > 1 || d < 0.004) d = 0; } b.mtX = p.x; b.mtZ = p.z; if (d) { b.mtU = dx / d; b.mtW = dz / d; } b.mtGo = (b.mtGo || 0) + ((d ? 1 : 0) - (b.mtGo || 0)) * 0.2; if (b.mtGo < 0.01) b.mtGo = 0; return d; };
   const mine = { claim(e, f) { return e.by === f; } };
@@ -31,7 +30,7 @@ function view3dMetalForms(K) {
   // ── DEADWEIGHT ──
   const BALL = 0.55, DENTS = 9, UPF = 14, DOWNF = 11, FALL = UPF + 4, LAND = FALL + DOWNF;   // (its ball's radius, tiles; dents kept; the SKY DROP's frames: up, a breath, down)
   const DEAD = {
-    body(f, b, f0) { const B = b.B; clock(b, f0); const d = went(b), k = swing(f, b, f0); if (!B) return; B.off = 0; B.go = b.mtGo;
+    body(f, b, f0) { const B = b.B; clock(b, f0); const d = went(b), k = swing(f); if (!B) return; B.off = 0; B.go = b.mtGo;
       if (d) { B.roll = (B.roll || 0) + d / BALL; b.mtD = (b.mtD || 0) + d; if (b.mtD > 0.45) { b.mtD = 0; (b.mtDents || (b.mtDents = [])).push([b.mtX, b.mtZ, f0]); if (b.mtDents.length > DENTS) b.mtDents.shift(); } }
       else if (B.roll) { const to = Math.round(B.roll / TAU) * TAU; B.roll += (to - B.roll) * 0.12; if (Math.abs(B.roll - to) < 0.01) B.roll = 0; }   // (come to rest: it settles stud up front)
       if (k >= 0) act(b, k); else if (b.mtGo > 0 || B.roll) act(b, 0);
@@ -73,7 +72,7 @@ function view3dMetalForms(K) {
   const head = (b, i) => { const h = b.holder.position, r = b.holder.rotation.y, s = i ? 0.45 : -0.45; return [h.x + Math.cos(r) * s, floorY(h.x, h.z) + 1.05, h.z - Math.sin(r) * s]; };   // (beside its head, where a knife flies from and back to)
   const streak = (x, y, z, dx, dz, l, a) => K.beam.seg(x - dx * l, y, z - dz * l, x, y, z, 0.01, 0.09, PALE, 0, a);
   const HOODS = {
-    body(f, b, f0) { clock(b, f0); if (b.B && b.B.off) { b.B.off = 0; act(b, Math.max(0, swing(f, b, f0))); } const k = swing(f, b, f0); if (k >= 0) act(b, k); },
+    body(f, b, f0) { clock(b, f0); if (b.B && b.B.off) { b.B.off = 0; act(b, Math.max(0, swing(f))); } const k = swing(f); if (k >= 0) act(b, k); },
     fx: {
       knifehit: Object.assign({ pre(e) { return e.type === 'knifehit'; }, span: 28,
         draw(m, age) { const X = m.x, Z = m.y, Y = floorY(X, Z) + 0.5; for (let i = 0; i < 2; i++) { const a = age - i * 6; if (a < 0) continue; burst(X, Y + 0.08 * i, Z, m.seed + i, a, low() ? 3 : 7, 0.02); if (a < 7) { const q = 0.45 * (1 - a / 7), t = i ? 0.8 : -0.6; K.beam.seg(X - q * Math.cos(t), Y - q * Math.sin(t), Z, X + q * Math.cos(t), Y + q * Math.sin(t), Z, 0.07, 0.01, PALE, 1 - a / 7, 1 - a / 7); } } } }, mine),
@@ -101,7 +100,7 @@ function view3dMetalForms(K) {
   // ── ACCELERATOR BUG ──
   const HOP = 1;   // (it darts a hex at a time, tiles)
   const BUGS = {
-    body(f, b, f0) { clock(b, f0); const d = went(b), k = swing(f, b, f0), h = b.holder; if (d) b.mtS = (b.mtS || 0) + d; else if (!b.mtGo) b.mtS = 0;
+    body(f, b, f0) { clock(b, f0); const d = went(b), k = swing(f), h = b.holder; if (d) b.mtS = (b.mtS || 0) + d; else if (!b.mtGo) b.mtS = 0;
       if (b.mtGo > 0 && b.mtU !== undefined) { const an = TAU * (b.mtS || 0) / HOP, o = -b.mtGo * HOP / TAU * Math.sin(an); h.position.x += b.mtU * o; h.position.z += b.mtW * o;   // (still, then a dart, then still: this frame's drawing only)
         const v = (1 - Math.cos(an)) / 2 * b.mtGo; if (v > 0.45) { const y = floorY(h.position.x, h.position.z); for (const s of [-0.3, 0, 0.3]) K.beam.seg(h.position.x - b.mtU * (0.7 + 0.8 * v) - b.mtW * s, y + 0.2 + 0.1 * Math.abs(s), h.position.z - b.mtW * (0.7 + 0.8 * v) + b.mtU * s, h.position.x - b.mtU * 0.5 - b.mtW * s, y + 0.2 + 0.1 * Math.abs(s), h.position.z - b.mtW * 0.5 + b.mtU * s, 0.01, 0.05, WIND, 0, 0.6 * v); } }
       if (k >= 0) act(b, k); },

@@ -7911,6 +7911,15 @@ function followerSeekHeal(actor, foe) {
     }
     return true;
 }
+function attackMotionStep(actor) {
+    if (!actor.isFollower || actor.state !== "attack")
+        return;
+    actor.attackAnim = (actor.attackAnim || 0) + 0.18;
+    if (actor.attackAnim >= Math.PI) {
+        actor.attackAnim = 0;
+        actor.state = "idle";
+    }
+}
 function updateRTSNPC(actor) {
     if (actor.spawnProtection === undefined)
         actor.spawnProtection = 0;
@@ -7938,13 +7947,7 @@ function updateRTSNPC(actor) {
         return;
     if (actor.asleep > 0)
         return;
-    if (actor.isFollower && actor.state === "attack") {
-        actor.attackAnim = (actor.attackAnim || 0) + 0.18;
-        if (actor.attackAnim >= Math.PI) {
-            actor.attackAnim = 0;
-            actor.state = "idle";
-        }
-    }
+    attackMotionStep(actor);
     if (actor.combatTrait) {
         const t = COMBAT_TRAITS[actor.combatTrait];
         if (t && t.onUpdate)
@@ -8378,8 +8381,11 @@ function followPlayer(actor) {
     }
 }
 function updateNPC(actor) {
-    if (typeof cardBattleHolds === "function" && cardBattleHolds(actor))
+    if (typeof cardBattleHolds === "function" && cardBattleHolds(actor)) {
+        if (!actor.dead)
+            attackMotionStep(actor);
         return;
+    }
     if (actor && (actor._ctShow || actor._ctHop) && typeof circuitTutorialHolds === "function" && circuitTutorialHolds(actor))
         return;
     if (actor && actor._wraith && typeof wraithfireTick === "function") {
@@ -27631,18 +27637,18 @@ const SHOT_INFO = {
     "CORRODE SHOT": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack speed)"], ["EFFECT", "Eats the target's armour for " + _uiSec(ROT_SHRED_FRAMES) + " (×" + ROT_SHRED + " defence), weaker within " + ROT_SPLASH_R + " tiles of it"]],
     "NECTAR STING": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.blossom ? ELEMENT_ATTACKS.blossom.sting : 0.63) + " its attack, piercing (1 WILL; without WILL a quarter)"], ["STOCKPILE", "+" + SUNDEW_NECTAR_STEP + "% a sting; four fill it (the pips over it), and then SWEET SCENT heals"], ["EFFECT", "Its stem arches over and stabs with its blade-leaf"]],
     "SEED SHOT": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, Elemental"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["EFFECT", "Its vines rear round a glowing seed and fling it at the nearest enemy, like a sling: a direct hit, and it MENDs, as every BLOOM hit"]],
-    "WAVE SPLASH": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.water ? ELEMENT_ATTACKS.water.splash : 0.55) + " its attack, crushing (1 WILL; without WILL a quarter)"], ["SOAKED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: electric, toxic and ice hits on it ×" + SOAKED.extra + ", and a " + Math.round(SOAKED.turnChance * 100) + "% chance a turn to lose it, for " + _uiSec(SOAKED.frames)], ["EFFECT", "It throws a wave of its water over the enemy"]],
-    "WATER BOLT": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, projectile"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["SOAKED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: electric, toxic and ice hits on it ×" + SOAKED.extra + ", and a " + Math.round(SOAKED.turnChance * 100) + "% chance a turn to lose it, for " + _uiSec(SOAKED.frames)], ["EFFECT", "It flings a ball of water at the nearest enemy: a direct hit"]],
-    "WATER JET": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.water ? ELEMENT_ATTACKS.water.jet : 0.45) + " its attack, crushing (1 WILL; without WILL a quarter)"], ["SOAKED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: electric, toxic and ice hits on it ×" + SOAKED.extra + ", and a " + Math.round(SOAKED.turnChance * 100) + "% chance a turn to lose it, for " + _uiSec(SOAKED.frames)], ["EFFECT", "It tips its shell at the enemy and fires a jet of water from its crystal"]],
-    "BITE": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.ground ? ELEMENT_ATTACKS.ground.bite : 0.55) + " its attack, piercing (1 WILL; without WILL a quarter)"], ["SLOWED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "It lunges out of its ring of rubble and bites the enemy beside it"]],
-    "GRAVEL": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, elemental"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["SLOWED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "Its brick slides out, a tremor runs along the floor, and gravel bursts up under the nearest enemy: a direct hit. It runs under the room's walls and cover (a wall a card raises still stops it)"]],
+    "WAVE SPLASH": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.water ? ELEMENT_ATTACKS.water.splash : 0.55) + " its attack, crushing (1 WILL; without WILL a quarter)"], ["SOAKED", _uiPrimary() + "% of hits: electric, toxic and ice hits on it ×" + SOAKED.extra + ", and a " + Math.round(SOAKED.turnChance * 100) + "% chance a turn to lose it, for " + _uiSec(SOAKED.frames)], ["EFFECT", "It throws a wave of its water over the enemy"]],
+    "WATER BOLT": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, projectile"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["SOAKED", _uiPrimary() + "% of hits: electric, toxic and ice hits on it ×" + SOAKED.extra + ", and a " + Math.round(SOAKED.turnChance * 100) + "% chance a turn to lose it, for " + _uiSec(SOAKED.frames)], ["EFFECT", "It flings a ball of water at the nearest enemy: a direct hit"]],
+    "WATER JET": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.water ? ELEMENT_ATTACKS.water.jet : 0.45) + " its attack, crushing (1 WILL; without WILL a quarter)"], ["SOAKED", _uiPrimary() + "% of hits: electric, toxic and ice hits on it ×" + SOAKED.extra + ", and a " + Math.round(SOAKED.turnChance * 100) + "% chance a turn to lose it, for " + _uiSec(SOAKED.frames)], ["EFFECT", "It tips its shell at the enemy and fires a jet of water from its crystal"]],
+    "BITE": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.ground ? ELEMENT_ATTACKS.ground.bite : 0.55) + " its attack, piercing (1 WILL; without WILL a quarter)"], ["SLOWED", _uiPrimary() + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "It lunges out of its ring of rubble and bites the enemy beside it"]],
+    "GRAVEL": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, elemental"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["SLOWED", _uiPrimary() + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "Its brick slides out, a tremor runs along the floor, and gravel bursts up under the nearest enemy: a direct hit. It runs under the room's walls and cover (a wall a card raises still stops it)"]],
     "CHAIN WHIP": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.metal ? ELEMENT_ATTACKS.metal.whip : 0.55) + " its attack, slashing (1 WILL; without WILL a quarter)"], ["EFFECT", "It rolls up to the enemy, spins, and its chain lashes across it"]],
     "TWIN KNIVES": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, piercing"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["EFFECT", "Its two knives fly at the nearest enemy one after the other and come back to circle its head: one hit"]],
     "PRONG JAB": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.metal ? ELEMENT_ATTACKS.metal.jab : 0.45) + " its attack, piercing (1 WILL; without WILL a quarter)"], ["EFFECT", "It whips round and stabs the enemy beside it with both prongs"]],
     "GRINDING CHEW": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.rock ? ELEMENT_ATTACKS.rock.chew : 0.55) + " its attack, crushing (1 WILL; without WILL a quarter)"], ["EFFECT", "It chews up to the enemy beside it and grinds it between its turning teeth"]],
     "CRYSTAL BEAM": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, elemental"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["EFFECT", "The amber crystal in its face flares and fires a beam at the nearest enemy: a direct hit"]],
     "TONGUE WHIP": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.rock ? ELEMENT_ATTACKS.rock.whip : 0.45) + " its attack, slashing (1 WILL; without WILL a quarter)"], ["EFFECT", "Its tongue of amber lightning lashes across the enemy beside it"]],
-    "RUBBLE BLAST": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.ground ? ELEMENT_ATTACKS.ground.blast : 0.45) + " its attack, projectile (1 WILL; without WILL a quarter)"], ["SLOWED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "It kicks a small blast of rubble from under its mounds at the enemy"]],
+    "RUBBLE BLAST": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.ground ? ELEMENT_ATTACKS.ground.blast : 0.45) + " its attack, projectile (1 WILL; without WILL a quarter)"], ["SLOWED", _uiPrimary() + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "It kicks a small blast of rubble from under its mounds at the enemy"]],
     "CHAIN LIGHTNING": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack on the first enemy"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["JUMPS", "On to the nearest enemy not yet struck within " + CHAIN_HOP + " tiles, each " + Math.round(CHAIN_SHARE * 100) + "% of the one before, while one is that near"], ["EFFECT", "A close cluster carries it far; a gap breaks it"]],
 };
 function formAbilityInfo(a) {
@@ -27802,6 +27808,7 @@ function _uiFoeInfo(out) {
     return out;
 }
 const UNIT_BATTLE_UNITS = { on: false };
+function _uiPrimary() { return Math.round((unitBattleUnits() && typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.chances ? CARD_BATTLE.chances.primary : PRIMARY_STATUS_CHANCE) * 100); }
 function unitBattleUnits() { return UNIT_BATTLE_UNITS.on === true || (typeof CARD_BATTLE !== "undefined" && (CARD_BATTLE.on === true || CARD_BATTLE.energy === true)); }
 function _ubTurnSec() { return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.turnSec > 0 ? CARD_BATTLE.turnSec : 2; }
 function _ubTurns(sec) { const n = Math.max(1, Math.ceil((sec || 0) / _ubTurnSec() - 1e-9)); return n + (n === 1 ? " turn" : " turns"); }
@@ -28398,14 +28405,14 @@ function infoEntries() {
         }
         if (el.id === "ground") {
             const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id), S = typeof PRIMARY_STATUS_FX !== "undefined" && PRIMARY_STATUS_FX.slow ? PRIMARY_STATUS_FX.slow : { frames: 120, factor: 0.6 };
-            const chance = typeof PRIMARY_STATUS_CHANCE === "number" ? Math.round(PRIMARY_STATUS_CHANCE * 100) + "%" : "25%";
+            const chance = typeof _uiPrimary === "function" ? _uiPrimary() + "%" : "25%";
             add("el_" + el.id, "elements", L, el.color, "Beats " + elNames(b).toLowerCase() + ", weak to " + elNames(w).toLowerCase(), ["A " + L + " follower hits " + elNames(b) + " for ×" + mult(el.id, b[0]) + " and " + elNames(w) + " for ×" + mult(el.id, w[0]) + "; " + elNames(b) + " hit it for ×" + mult(b[0], el.id) + ", and " + elNames(w) + " for ×" + mult(w[0], el.id) + ".",
                 "Its status is SLOWED: the everyday hits of its forms slow the target on " + chance + " of hits, to ×" + S.factor + " of its speed for " + sec(S.frames) + ".",
                 "No follower, egg or energy card is " + L + " yet: its forms are not in the game."], wheelRows(el.id).concat([["SLOWED", chance + " of hits · ×" + S.factor + " speed · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
             return;
         }
         if (el.id === "metal") {
-            const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id), S = typeof PRIMARY_STATUS_FX !== "undefined" && PRIMARY_STATUS_FX.bleed ? PRIMARY_STATUS_FX.bleed : { frames: 360 }, chance = typeof PRIMARY_STATUS_CHANCE === "number" ? Math.round(PRIMARY_STATUS_CHANCE * 100) + "%" : "25%";
+            const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id), S = typeof PRIMARY_STATUS_FX !== "undefined" && PRIMARY_STATUS_FX.bleed ? PRIMARY_STATUS_FX.bleed : { frames: 360 }, chance = typeof _uiPrimary === "function" ? _uiPrimary() + "%" : "25%";
             add("el_" + el.id, "elements", L, el.color, "Beats " + elNames(b).toLowerCase() + ", weak to " + elNames(w).toLowerCase(), ["A " + L + " follower hits " + elNames(b) + " for ×" + mult(el.id, b[0]) + " and " + elNames(w) + " for ×" + mult(el.id, w[0]) + "; " + elNames(b) + " hit it for ×" + mult(b[0], el.id) + ", and " + elNames(w) + " for ×" + mult(w[0], el.id) + ".",
                 "Its status is BLEEDING: the everyday hits of its forms cut the target on " + chance + " of hits, and it loses health for " + sec(S.frames) + ". Another everyday METAL hit starts the time over; the cut stays the same strength.",
                 "No follower, egg or energy card is " + L + " yet: its forms are not in the game."], wheelRows(el.id).concat([["BLEEDING", chance + " of hits · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
@@ -86557,11 +86564,12 @@ try {
         TEST_CHAMBER.squad = [];
 }
 catch (e) { }
-function _scElements() { return typeof ELEMENTS === "undefined" ? [] : ELEMENTS.filter(e => !e.unfound && (typeof energyElementOk !== "function" || energyElementOk(e.id))).map(e => e.id); }
+function _scElements() { return typeof ELEMENTS === "undefined" ? [] : ELEMENTS.filter(e => (!e.unfound || e.hadFound) && (typeof energyElementOk !== "function" || energyElementOk(e.id))).map(e => e.id); }
+function _scYoungElements() { return _scElements().filter(id => !ELEMENTS.some(e => e.id === id && e.unfound)); }
 function _scRoleName(r) { return typeof roleLabel === "function" ? roleLabel(r) : String(r).toUpperCase(); }
 function showcaseSubjects() {
-    const out = [], els = _scElements();
-    for (const el of els)
+    const out = [], els = _scYoungElements();
+    for (const el of _scElements())
         for (const role of SHOWCASE.roles) {
             const d = typeof testChamberForm === "function" ? testChamberForm(el, role) : null;
             if (!d)

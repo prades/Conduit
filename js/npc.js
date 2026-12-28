@@ -151,6 +151,13 @@ function followerSeekHeal(actor, foe) {
     return true;   // (in it: it holds still while it mends)
 }
 
+// AN ATTACK'S MOTION: counted 0 to PI, about 18 frames, then the follower is at rest again. Counted for one held still in a card battle too (updateNPC): the turn is over before the motion is, and until
+// 2026-12-28 the count stopped with it, so the body stayed in its attack pose until its next turn, yours or a robot's (the owner: "get to work on all 5", the first of them).
+function attackMotionStep(actor) {
+    if (!actor.isFollower || actor.state !== "attack") return;
+    actor.attackAnim = (actor.attackAnim||0) + 0.18;
+    if (actor.attackAnim >= Math.PI) { actor.attackAnim = 0; actor.state = "idle"; }
+}
 function updateRTSNPC(actor) {
     if (actor.spawnProtection===undefined) actor.spawnProtection=0;
     if (actor.dead) return;
@@ -163,10 +170,7 @@ function updateRTSNPC(actor) {
     }
     if (actor.isFollower && actor._blockUntil > 0 && _blockTick(actor)) return;   // BLOCKING (followerTactic above): rooted, half damage, nothing else till its time is out
     if (actor.asleep > 0) return;   // ASLEEP (the Sleeping Potion's original takes your followers too: js/combat.js applySleep): it does nothing until the sleep's timer, which updateStatusEffects runs down, is out
-    if (actor.isFollower && actor.state === "attack") {
-        actor.attackAnim = (actor.attackAnim||0) + 0.18;
-        if (actor.attackAnim >= Math.PI) { actor.attackAnim = 0; actor.state = "idle"; }
-    }
+    attackMotionStep(actor);
 
     if (actor.combatTrait) { const t=COMBAT_TRAITS[actor.combatTrait]; if(t&&t.onUpdate) t.onUpdate(actor); }
     if (actor.naturalTrait){ const t=NATURAL_TRAITS[actor.naturalTrait]; if(t&&t.onUpdate) t.onUpdate(actor); }
@@ -517,7 +521,7 @@ function followPlayer(actor) {
 
 // A step of a follower's mind, with two card attacks' marks (cardAttackTry): WRAITHFIRE's ghost moves itself (wraithfireTick), and a VOLTAGE FIELD's mark makes it faster for this step
 function updateNPC(actor) {
-    if (typeof cardBattleHolds === "function" && cardBattleHolds(actor)) return;   // CARD BATTLES' turns: everyone in the battle but the one whose turn it is holds still (js/cardbattle.js)
+    if (typeof cardBattleHolds === "function" && cardBattleHolds(actor)) { if (!actor.dead) attackMotionStep(actor); return; }   // CARD BATTLES' turns: everyone in the battle but the one whose turn it is holds still (js/cardbattle.js); an attack's motion under way finishes
     if (actor && (actor._ctShow || actor._ctHop) && typeof circuitTutorialHolds === "function" && circuitTutorialHolds(actor)) return;   // THE CIRCUIT'S TUTORIAL: a creature on show moves by its hop alone (js/circuittutorial.js)
     if (actor && actor._wraith && typeof wraithfireTick === "function") { wraithfireTick(actor); return; }
     const v = actor && actor._voltUntil > (typeof frame !== "undefined" ? frame : 0) ? actor._voltMove || 1 : 1, x0 = actor ? actor.x : 0, y0 = actor ? actor.y : 0;
