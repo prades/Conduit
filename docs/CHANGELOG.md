@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-12-28c` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28b`) · A FAULT OF `2026-12-28b` FIXED: A MOVE HELD NEAR AN ENEMY JUMPED TO IT
+- **Found by the full run on `2026-12-28b` after its push** (commit `166b7d3a`, 174 suites: one failing, `formcards`, "a MOVE card held near an enemy keeps the hex under the finger": 41 points of 406 wrong).
+- **The fault:** A MOVE ONTO AN ENEMY IS ITS BASIC ATTACK counted an enemy whose body was close under the finger as well as one whose own hex was. A MOVE held on the hex beside or behind an enemy then jumped to the enemy, which the owner had fixed on 2026-12-26 ("THE HEX UNDER THE FINGER").
+- **Fixed:** only the enemy whose **own hex** is under the finger, dragged or tapped. `js/cardbattle.js` `_cbDragAim`, `cardBattlePressUp`.
+- **Verified:** `formcards` (20; every point of the field keeps its own hex, the enemy lit only on its own hex), `cardbattle` (402), `uniform`, `cardfan`, `targetfirst`. `formcards` was not among the suites run before the push of `2026-12-28b`: it should have been.
+
 ### Build `2026-12-28b` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28a`; on main on the owner's "Push it", 2026-12-28) · THE BANK IS EASY TO HIT; A MOVE ONTO AN ENEMY IS ITS BASIC ATTACK; A PRESS ON AN ENEMY'S HEX IS THE ENEMY'S
 - **The owner, from a game:** "It literally just took me 17 times to take an energy from my hand and put it into my bank. You need to make that easier."; "You gotta make it where if you decide to move to where the enemy creature is intentionally, you just do the basic attack on it."
 - **The bank, a fault fixed:** it took an energy only where the finger itself was inside a strip 30 points tall, while the energy in hand rides above the finger. Now the bank and your tile, with a margin, take it, and the energy in hand counts as well as the finger. `DECK-ECONOMY.md` §5b.
