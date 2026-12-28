@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-28j` · branch `claude/element-chart` (merged with main's `2026-12-28i`; not on main) · ULTIMATES HAVE SOUNDS
+### Build `2026-12-28j` · branch `claude/element-chart` (merged with main's `2026-12-28i`; on main on the owner's "Push the Ultimate sounds live once the tests pass", 2026-12-28) · ULTIMATES HAVE SOUNDS
 - **The owner:** "Do the sounds for Ultimates next"; of eighteen on a board, "14, 17 three"; of the two for the strike, "14 yours, 17 enemy's".
 - **New,** in a card battle: a launch as an Ultimate of yours goes off, a robot arm for the enemy's, and a charge that locks when a follower comes to hold the energy for its own while you plan (once, till it is spent or taken off). `UI-STYLE.md` "Sounds". SOUNDS: OFF silences them too.
 - **Kept:** every rule and number; the music's tune over an Ultimate. **The robots:** a robot's form's Ultimate has its own sound.
