@@ -38264,9 +38264,9 @@ function clayKit(T, kit) {
 }
 ;
 /* view3d/undergroundstage.js */
-const UNDER_SQ = { x: -6.1, z: -3.35, scale: 0.78 };
+const UNDER_SQ = { x: -4, z: -4 * Math.sqrt(3) / 2, span: 1 };
 function view3dSideQuest(T, o) {
-    const g = new T.Group(), TAU = Math.PI * 2, Q = UNDER_SQ, sq = o.body('hauler');
+    const g = new T.Group(), TAU = Math.PI * 2, Q = Object.assign({ scale: 1 }, UNDER_SQ), sq = o.body('hauler');
     if (!sq)
         return { g, sq: null, tick() { } };
     const h = sq.holder;
@@ -38285,7 +38285,7 @@ function view3dSideQuest(T, o) {
         if (typeof console !== 'undefined' && console.warn)
             console.warn('Side Quest at the ringside, unmerged: ' + ((e && e.message) || e));
     }
-    const dot = new T.SphereGeometry(0.052, 6, 5).toNonIndexed(), A = dot.attributes.position, sets = [[], [], [], []];
+    const dot = new T.SphereGeometry(0.085, 6, 5).toNonIndexed(), A = dot.attributes.position, sets = [[], [], [], []];
     for (let i = 0; i < 16; i++) {
         const a = i * TAU / 16, b = a + TAU / 32;
         sets[i % 4].push([Math.sin(a) * 0.96, 0.95, Math.cos(a) * 0.96]);
@@ -38305,7 +38305,7 @@ function view3dSideQuest(T, o) {
         c.fillRect(0, 0, 128, 128);
     }
     const soft = new T.CanvasTexture(cv);
-    for (const [x, z, w, k] of [[0, 0.4, 13, 0.2], [Q.x + 0.3, Q.z + 0.4, 5, 0.34], [6.2, -2.6, 5, 0.26]]) {
+    for (const [x, z, w, k] of [[0, 0.4, 13, 0.2], [Q.x, Q.z + 0.2, 4, 0.34], [6.2, -2.6, 5, 0.26]]) {
         const m = new T.Mesh(new T.PlaneGeometry(w, w), new T.MeshBasicMaterial({ map: soft, color: '#ffcf8a', transparent: true, opacity: k, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
         m.rotation.x = -Math.PI / 2;
         m.position.set(x, 0.022, z);
@@ -38313,6 +38313,17 @@ function view3dSideQuest(T, o) {
         m.userData.dynamic = true;
         g.add(m);
         o.tagInk(m);
+    }
+    {
+        h.updateMatrixWorld(true);
+        const v = new T.Vector3();
+        let r = 0;
+        h.traverse(m => { const P = m.isMesh && m.visible && m.geometry.attributes.position; if (P && P.array)
+            for (let i = 0; i < P.count; i++) {
+                v.fromBufferAttribute(P, i);
+                r = Math.max(r, Math.hypot(v.x, v.z));
+            } });
+        Q.scale = Q.span / 2 / (r || 1.3);
     }
     const on = new T.Color('#b06cff'), off = new T.Color('#3d2260');
     h.position.set(Q.x, 0, Q.z);
@@ -38324,7 +38335,7 @@ function view3dSideQuest(T, o) {
             const a = V && V.actor, to = a ? Math.atan2(a[0] - Q.x, a[1] - Q.z) : 0.95 + 0.3 * Math.sin(f * 0.006), d = Math.atan2(Math.sin(to - face), Math.cos(to - face));
             face += d * 0.05;
             h.rotation.y = face;
-            h.position.y = 0.26 * hot * Math.abs(Math.sin(f * 0.13));
+            h.position.y = 0.16 * hot * Math.abs(Math.sin(f * 0.13));
             h.scale.y = Q.scale * (1 + 0.018 * Math.sin(f * 0.045));
             chase += 0.11 + 0.3 * hot;
             const c = Math.floor(chase);
@@ -54950,7 +54961,15 @@ const GAMEVIEW = (function () {
         },
         stageInfo() { stageTick(); const U = STAGE.under, on = !!(U && U.g.visible); let um = 0; if (on)
             U.g.traverseVisible(o => { if (o.isMesh)
-                um++; }); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, worldY: world.g.position.y, under: on ? { meshes: um, sideQuest: U.sq ? [U.sq.position.x, U.sq.position.z] : null, moved: STAGE.sunk, edge: STAGE.edge.visible, angle: STAGE.turnBy, at: world.g.position.toArray(), turn: stageUnderTurn() } : null, rim: !!(STAGE.rim && STAGE.rim.visible), rimTop: STAGE.rim ? STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1] : 0, rings: STAGE.rim ? STAGE_RIM.steps.map(q => [q[0], q[1]]) : [], floorMap: F && F.field.material.map ? F.field.material.map.image && F.field.material.map.image.width : 0, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.filter(h => h.userData.stagePiece).length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.filter(h => h.userData.stagePiece).map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2), +h.position.y.toFixed(3)]) : [], centre: GM.stage ? GM.stage.centre : null, rimY: GM.stage && GM.stage.centre && STAGE.rim ? +(GM.liftPx(GM.stage.centre[0], GM.stage.centre[1]) / UPX + STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1]).toFixed(3) : null }; },
+                um++; }); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, worldY: world.g.position.y, under: on ? { meshes: um, sideQuest: U.sq ? [U.sq.position.x, U.sq.position.z] : null, wide: (() => { let r = 0; const v = new T.Vector3(); if (U.sq) {
+                    U.sq.updateMatrixWorld(true);
+                    const c = new T.Vector3().setFromMatrixPosition(U.sq.matrixWorld);
+                    U.sq.traverse(m => { const P = m.isMesh && m.visible && m.geometry.attributes.position; if (P && P.array)
+                        for (let i = 0; i < P.count; i++) {
+                            v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld);
+                            r = Math.max(r, Math.hypot(v.x - c.x, v.z - c.z));
+                        } });
+                } return r * 2; })(), moved: STAGE.sunk, edge: STAGE.edge.visible, angle: STAGE.turnBy, at: world.g.position.toArray(), turn: stageUnderTurn() } : null, rim: !!(STAGE.rim && STAGE.rim.visible), rimTop: STAGE.rim ? STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1] : 0, rings: STAGE.rim ? STAGE_RIM.steps.map(q => [q[0], q[1]]) : [], floorMap: F && F.field.material.map ? F.field.material.map.image && F.field.material.map.image.width : 0, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.filter(h => h.userData.stagePiece).length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.filter(h => h.userData.stagePiece).map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2), +h.position.y.toFixed(3)]) : [], centre: GM.stage ? GM.stage.centre : null, rimY: GM.stage && GM.stage.centre && STAGE.rim ? +(GM.liftPx(GM.stage.centre[0], GM.stage.centre[1]) / UPX + STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1]).toFixed(3) : null }; },
         heldInfo(u) { const S = inHand.get(u), b = live.get(u); return b ? { held: !!S, x: b.holder.position.x, y: b.holder.position.y, z: b.holder.position.z, tilt: Math.abs(b.holder.rotation.x) + Math.abs(b.holder.rotation.z), shadows: (() => { let n = 0; b.holder.traverse(o => { if (o.castShadow)
                 n++; }); return n; })() } : null; },
         fainting() { return faints.length; },

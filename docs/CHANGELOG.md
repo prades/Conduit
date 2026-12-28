@@ -8,7 +8,8 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner:** "We need a proper underground battle area, make it near a channel and spice it up a bit. Make sidequest hanging out on the side".
 - **Of the first draft, a set drawn for it:** "I don't like it"; "Real underground textures please". Removed.
 - **Every battle started in The Underground** is now seen in real rooms of its own kind beside a channel (cracked flags, grate walkway, planted banks, block walls, pipes, lamps), not on bare grey tiles; Side Quest by the rail, watching whoever acts. Looks only: the field and the rules are as they were. `BATTLE-STAGE.md` §4c.
-- **The look waits for the owner's word.**
+- **Of the second draft:** "Looks pretty good. Side quest is smaller though. Only takes up 1 tile.": he is one tile wide, legs and all, on a hex by the rail.
+- **Not on main** until the owner says push.
 
 ### Build `2026-12-28k` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28j`, the Ultimates' sounds'; on main on the owner's "Push", 2026-12-28; before the merge the full run on it, stamped `j` on the branch, commit `ac83e138`: 177 suites, 19.9 min, all passing) · THE EGG'S CLASS, CLOSE UP, IN THE TUTORIAL; with the energy rule below, in the same build
 - **The owner:** "I think in the tutorial, whenever you choose a mage, brawler, or technician, it should zoom in and it should tell you what the different types do." By question box: "Tap to look, then confirm"; "The creature it becomes"; "My drafts, you edit after".
