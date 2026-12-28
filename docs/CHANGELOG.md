@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-11-17zo` · branch `claude/zen-cerf-3m8mq5` (over its own `zn` and main's `2026-11-17zm`; not on main) · FOUR COMPANIES OR MORE IN EVERY ELEMENT: NINE CARDS MOVE, EIGHT ARE NEW
+- **The owner:** "Company plan, build it all. Yes." (`CARD-REDESIGN.md` §6.12; names and numbers provisional).
+- **Nine cards changed company**, each with the new one's trait and a new picture: OVERCHARGE, CORRODE and CRUSHING TIDE to GRUDGE HEAVY (OVERLOAD); CONDUIT to ELSEWHERE (NEVER HERE); BAIT and PERMAFROST to MOTHERWALL (WARRANTY); WARP FIELD, REAP THE ROT and EARLY BLOOM to MOREWATT! (MULTIPACK).
+- **Eight new cards:** FIREWALL, HAZMAT and BREAKWATER on a block; HEAT SEEKER, BLINDSIDE and HEAVY PETAL (a STACKER) on an attack; CAUTERIZE and COLD PACK as a turn. 154 cards in the deck's game.
+- **The robots** play them by the same rules (`FACILITY-CIRCUIT.md` §4).
+- **Files:** `js/cardbattle.js`, `js/cardburn.js`, `js/cardmakers.js`, `js/circuitcards.js`, `js/decks.js`, `js/helpers.js`, `js/cardicons.js`, `js/effectmarks.js`, `js/cardinfo.js`; `design/cards/makers/studio/*.js`, 17 of `img/goods/*.webp`; `bible.html`; `tests/companies.js` (new) and the suites that count the cards.
+- **Verified:** @@V@@
+
 ### Build `2026-11-17zn` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zm`; not on main) · EACH SPECIES HAS A HABIT
 - **The owner:** "Start on the species"; of building the draft with its three picks: "That sounds great." (`CARD-REDESIGN.md` §7).
 - **GOLEM, REBUILD:** when it blocks a hit, the last guard card used before this round goes back into the deck (with none there, the last energy spent); once a round each.
@@ -16,7 +24,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **On the screen:** the habit's name and rule on each creature's card, yours and an enemy's; FETCH's button there; a pearl drawn two places wide; the evolve room and the INFO card; a line in the log and a word over the creature as it happens.
 - **Fixed on the way:** an order's energy could be given back twice when part of its price had already gone home.
 - **Files:** `js/habits.js` (new), `js/cardbattle.js`, `js/cardburn.js`, `js/cardbudget.js`, `js/circuitcards.js`, `js/cubeoptions.js`, `js/passives.js`, `js/helpers.js`, `js/cardfan.js`, `js/battleui.js`, `js/unitinfo.js`, `js/evolveroom.js`, `game.html`; `tests/habits.js` (new), `tests/uniform.js`, `tests/run.js`.
-- **Verified:** @@V@@
+- **Verified:** the full run on `zn` (commit `fc2ca60c`, 168 suites, 27.1 min): all passing. In a real browser: the habit on each creature's card, FETCH's button and its pick, a pearl. **Not verified:** on an iPad; by a person.
 
 ### Build `2026-11-17zm` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zl`; on main on the owner's "Push it", 2026-12-28) · THE CYAN TILES ONLY WHILE A CARD IS HELD; A TAP ON A CREATURE ON THE FLOOR PULLS UP ITS ATTACKS
 - **The owner:** "Only show the cyan tiles while I'm holding a card"; "Also need to make it whenever you select a creature on the map tiles, that it will select the creature's attacks as well. I mean, it will pull them up."

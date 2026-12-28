@@ -49,7 +49,7 @@ function _ciSave(c) {
     return N ? CARD_CHANCE[N.id].name + " saves this round's energy." : "the first CORE card you pay for in a round puts 1 of that energy back into your deck.";
 }
 function _ciWarranty(c) { if (c.k !== "tactic" || typeof cardIsWarranty !== "function" || !cardIsWarranty(c.id) || !cardBattleOneHand()) return ""; const C = CARD_CHANCE[c.id];
-    return "back into your deck if " + (C.team ? "none of yours takes damage" : C.intercept || C.cover ? "the ally it guards takes no damage" : C.wall ? "nobody it guards takes damage" : C.firm ? "that follower takes no damage" : "it takes no damage") + (C.brace ? " till then." : " this round."); }
+    return "back into your deck if " + (C.team ? "none of yours takes damage" : C.intercept || C.cover ? "the ally it guards takes no damage" : C.wall ? "nobody it guards takes damage" : C.firm ? "that follower takes no damage" : C.bait ? "none of your other followers takes damage" : "it takes no damage") + (C.brace ? " till then." : " this round."); }
 // NEVER HERE (js/cardburn.js): the line of an ELSEWHERE card's pane; in your round, how it stands with this one
 function _ciHere(c) {
     if (c.k !== "tactic" || typeof cardIsHere !== "function" || !cardIsHere(c.id) || !cardBattleOneHand()) return ""; if (_cb.phase === "on" && _cb.tc) { if (cardHereOut(_cb, c.id)) return "out of your discard pile. It is BURNED once played."; if (cardHereUsed(_cb)) return "used this round. Again next round."; }
@@ -227,6 +227,15 @@ const CARD_INFO_TACTIC = {
     rock_bottom:   ["It looks at your deck as the hit lands. DUMP TRUCK empties it sooner.", "Your deck is empty", "Your deck is full: +25% only"],
     landslide:     () => [_ciPile() + "At 13 cards it is a whole basic hit, the most it does. A BLOCK halves it.", "Your pile is big and they stand close", "Your pile is small"],
     gabion:        () => [_ciPile() + "Then the BLOCK halves what is left. Element and Earthquake damage still go through.", "Brawlers are about to hit it", "Your pile is small"],
+    // the company plan
+    firewall:      ["Any card of your hand is the fuel, energy too. Element and Earthquake damage still go through.", "A big physical hit is coming", "You need every card you hold"],
+    heat_seeker:   ["On an enemy that is not BURNING it adds nothing.", "INFERNO LASH or FIREWALL has set it alight", "Nobody is BURNING"],
+    cauterize:     ["Any card of your hand is the fuel, energy too. It is the follower's whole turn.", "It is hurt and full of statuses", "It could attack instead"],
+    blindside:     ["Whoever moved the enemy counts: a card, an attack, a PUSHBACK. Its own walk does not.", "VOID PULL or UNDERTOW has just pulled it", "Nobody moved it this round"],
+    hazmat:        ["Once for each attacker. A blow you cannot block does not set it off.", "Several Brawlers will hit it", "Only one enemy is left"],
+    breakwater:    ["Never a card you used this round. An attack of several hits counts each hit.", "Your discard pile is full of good cards", "Your discard pile is empty"],
+    cold_pack:     ["You pick the card. It comes back from next round, for 1 less.", "You hold a dear card and it is hurt", "The ice is full: it cannot be played"],
+    heavy_petal:   () => [(_cb.phase === "on" && _cb.tc && typeof cardHomeN === "function" && cardWaysOn() ? "Now " + cardHomeN(_cb) + " went back. " : "") + "RECYCLE, REFILL, SAVE, WARRANTY and REFUND all count.", "Late in a battle, in a deck that brings cards back", "The battle has just begun"],
     res_quarry:         ["Each side counts its own pile, so the side that has played more hits harder.", "Your pile is bigger than theirs", "Theirs is bigger"],
     res_loose_earth:    ["A MOVE of 1 hex stays 1 hex, so SLOWED ones lose nothing more.", "Your followers are ground, or fight from afar", "Your Brawlers must walk far"],
     res_crosscurrent:   ["Energy of its own element left on a follower counts twice.", "You save up on one follower", "You keep a full hand"],
@@ -401,7 +410,7 @@ function cardInfo(c) {
 // tacticStack, the card's own numbers); in a battle the steps it has reached by now are lit
 function _ciStackNow(id) {   // how many it would count now, in your battle; -1: not known
     if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || !cardBattleDeckOn()) return -1;
-    return id === "chain_reaction" ? cardRound(_cb).length : id === "nothing_left_to_lose" ? cardBurned(_cb) : id === "deep_freeze" ? cardIceWaited(_cb) : id === "high_water" ? cardFullN(_cb) : id === "expiration_date" ? (_cb.rob ? cardDiscardN(_cb.rob) : -1) : id === "nest_egg" ? cardSavedN(_cb) : id === "perennial" ? cardHomeN(_cb) : id === "gold_rush" ? cardDugN(_cb) : id === "heavy_load" ? cardDiscardN(_cb) : id === "bulk_buy" ? cardD8N(_cb) + 1 : id === "for_the_fallen" ? _cbFallenN() : -1;
+    return id === "chain_reaction" ? cardRound(_cb).length : id === "nothing_left_to_lose" ? cardBurned(_cb) : id === "deep_freeze" ? cardIceWaited(_cb) : id === "high_water" ? cardFullN(_cb) : id === "expiration_date" ? (_cb.rob ? cardDiscardN(_cb.rob) : -1) : id === "nest_egg" ? cardSavedN(_cb) : id === "perennial" ? cardHomeN(_cb) : id === "gold_rush" ? cardDugN(_cb) : id === "heavy_load" ? cardDiscardN(_cb) : id === "heavy_petal" ? cardHomeN(_cb) : id === "bulk_buy" ? cardD8N(_cb) + 1 : id === "for_the_fallen" ? _cbFallenN() : -1;
 }
 function cardStackHTML(id, way) {
     const S = typeof tacticStack === "function" ? tacticStack(id, way) : null; if (!S) return ""; const now = _ciStackNow(id), top = S.steps.length, pc = now * S.add, pl = S.heal ? "" : "+";

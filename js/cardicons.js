@@ -167,6 +167,8 @@ const CARD_ICON_BORROW = { current_rider: "quick_step", crashing_wave: "repulsor
     pay_dirt: "stacked_deck", dirty_work: "faultline_talon", gold_rush: "raw_shard", cave_in: "type:earthquake", upheaval: "rupture_fang", tremor_step: "speed_trial", res_loose_earth: "keystone_sigil",
     // ROCK (docs/CARD-REDESIGN.md §6.10, 2026-12-27): borrowed as the others are; the agent's picks
     heavy_load: "heavy_blow", dump_truck: "type:crushing", hurl: "type:projectile", wrecking_ball: "impact_studs", rock_bottom: "bedrock_matrix", landslide: "type:earthquake", gabion: "bulwark", res_quarry: "keystone_sigil",
+    // THE COMPANY PLAN (docs/CARD-REDESIGN.md §6.12, 2026-12-28): borrowed as the others are; the agent's picks
+    firewall: "perfect_block", heat_seeker: "hunter_optics", cauterize: "second_wind", blindside: "flanker", hazmat: "bulwark", breakwater: "bulwark", cold_pack: "permafrost_shell", heavy_petal: "heavy_blow",
     // THE TEAM CARDS (docs/TEAM-CARDS.md, built 2026-12-07): borrowed as the others are; the agent's picks
     hold_the_line: "perfect_block", power_share: "double_cell",
     // THE CASINO'S BANNED CARDS (2026-12-19): the cards each is a stronger one of; the agent's picks

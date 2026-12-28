@@ -1842,6 +1842,12 @@ The nine cards and FORGE as listed, before they are built; what may be a PLATE; 
 ## More companies in every element (2026-12-28, proposed; `CARD-REDESIGN.md` §6.12)
 The word to build the nine moves and the eight new cards, and the open points there.
 
+## The company plan's cards (2026-12-28, build `2026-11-17zo`; `CARD-REDESIGN.md` §6.12)
+- The OVERLOADs, BAIT's WARRANTY (your others, not itself), HAZMAT's 1 for each attacker and the refusals with an empty hand are the agent's: right?
+- REAP THE ROT and EARLY BLOOM can be free after another MOREWATT! card that round. Too cheap?
+- To see in play: does HEAVY PETAL grow too fast with ELEMENTALS and JELLIES on the team? Is BLINDSIDE worth 2 energy when the push costs a card too?
+- Two of the robots hardly play theirs: TRICKSTER's BLINDSIDE (it seldom has 2 energy left after its pull) and the Ice Carrier's COLD PACK (its ice is usually full). Leave them as rare surprises, or give those decks another card?
+
 ## The species' habits (2026-12-28, build `2026-11-17zn`; `CARD-REDESIGN.md` §7)
 ~~SHED by itself or your choice; SOAK UP on every card back or only RECYCLE's; a GOLEM with no guard cards~~ (answered 2026-12-28, as the agent picked: "That sounds great.").
 - To see in play: is PEARL worth holding energy two rounds for? Is SOAK UP (3% a card, 9% a round) too little to notice? Is RETURN too much with three ELEMENTALS?

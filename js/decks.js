@@ -162,6 +162,7 @@ const TACTIC_STACKERS = {
     nest_egg: { by: "egg", most: "eggMax", each: "energy you have saved this battle", unit: "saved" },   // (2026-12-27: its bonus is so much for each energy SAVED, so a STACKER by the owner's word for them)
     perennial: { by: "spring", most: "springMax", each: "card that has gone back into your deck this battle", unit: "cards", heal: true },   // (2026-12-27: the first that heals: `heal`, its steps are health, not damage)
     heavy_load: { by: "haul", most: "haulMax", each: "card in your discard pile", unit: "cards" },   // (2026-12-27, ROCK's)
+    heavy_petal: { by: "petal", most: "petalMax", each: "card that has gone back into your deck this battle", unit: "cards" },   // (2026-12-28, BLOSSOM's from GRUDGE HEAVY)
     gold_rush: { by: "gold", most: "goldMax", each: "energy you have dug this battle", unit: "dug" },   // (2026-12-27, GROUND's)
     for_the_fallen: { by: "teamFallen", each: "follower you have lost", unit: "lost", steps: 2 },
     on_a_roll: { by: "roll", each: "enemy it knocks out", unit: "knockouts", steps: 4 },
@@ -228,6 +229,8 @@ function _deckFitTags(id) {   // a tactic card's { makes, wants }: what it puts 
     if (d.cond === "burned") wants.push("burn");                       // FLASHPOINT
     if (d.cond === "slowed") wants.push("slow");                       // SHATTER
     if (d.cond === "moved") wants.push("move");                        // CHARGE
+    if (d.push || d.pull || d.knock || d.pushback || d.phase || d.quake) makes.push("shove"); if (d.cond === "shoved") wants.push("shove");   // BLINDSIDE: what pushes, pulls or swaps an enemy
+    if (d.petal || d.spring) wants.push("recycle"); if (d.breakwater || d.pick) makes.push("recycle"); if (d.firewall) makes.push("burn"); if (d.hazmat) makes.push("poison", "dump");   // (HEAVY PETAL and PERENNIAL count what goes back into the deck)
     if (makes.indexOf("soak") >= 0) wants.push("poison"); if (makes.indexOf("poison") >= 0) wants.push("soak");   // SOAKED + POISON: the SEEPS combo
     return { makes, wants };
 }

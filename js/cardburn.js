@@ -38,8 +38,18 @@ const CARD_WAYS = {
     for_the_fallen: { over: { teamFallen: 0.4 }, say: "+40% for each", face: "<<This round:>> your attacks do {{+40%}} for each follower you have lost." },
     shoulder_to_shoulder: { over: { teamShoulder: 0.4 }, say: "+40%, spread hits still +25%", face: "<<This round:>> yours beside an ally do {{+40%}}. <<But:>> spread hits on yours do {{+25%}}." },
     nothing_left_to_lose: { cheap: true, over: { pyre: 0.15, pyreMax: 0.9 }, say: "+15% each, up to +90%", face: "<<This attack:>> {{+15%}} damage for each card you have burned this battle, up to {{+90%}}." },
+    // THE COMPANY PLAN (the owner, 2026-12-28; docs/CARD-REDESIGN.md §6.12): the five that are GRUDGE HEAVY's now, OVERLOAD and no CHEAP; FIRE's three (FIREWALL and CAUTERIZE burn a card already: no CHEAP, as FEED THE FIRE); HONEYBANE's two, REFILL
+    overcharge: { over: { mult: 2.5 }, say: "2.5 times the damage", face: "<<This attack:>> {{2.5 times}} the damage. <<But:>> it gets {{no}} order next round." },
+    corrode: { over: { turns: 3 }, say: "SHREDDED for 3 turns", face: "<<This attack:>> each enemy hit is [[SHREDDED]] for {{3 turns}}." },
+    crushing_tide: { over: { tide: 0.375 }, say: "half as much damage again", face: "Every enemy: {{75%}} of a basic hit, {{50%}} to [[PUSH]]. Each [[SOAKED]] one: [[BURN]] {{1}} card of their deck." },
+    blindside: { over: { mult: 2 }, say: "double damage", face: "<<This attack:>> {{double}} damage to an enemy pushed, pulled or swapped this round." },
+    heavy_petal: { over: { petal: 0.12, petalMax: 1.2 }, say: "+12% each, up to +120%", face: "<<This attack:>> {{+12%}} damage for each card that went back into your deck this battle, up to {{+120%}}." },
+    firewall: { over: { firewall: 3 }, say: "BURNING for 3 turns", face: "[[BURN]] a card of your hand. <<This block:>> the first hit does {{no}} damage, its attacker is [[BURNING]] {{3 turns}}." },
+    heat_seeker: { cheap: true, over: { mult: 1.8 }, say: "+80% damage", face: "<<On a [[BURNING]] enemy:>> this attack cannot miss and does {{+80%}} damage." },
+    cauterize: { refill: true, over: { care: 0.4 }, say: "heals 40%", face: "[[BURN]] a card of your hand. It heals {{40%}} health and loses every harmful status." },
+    cold_pack: { refill: true },
     // TOXIC: NORMAL or REFILL. None on REAP THE ROT (it would pay for itself and come back), BAD BATCH (one deck could empty the other by itself) or MIASMA (it stays all battle)
-    seep: { refill: true }, fester: { refill: true }, linger: { refill: true }, contagion: { refill: true }, corrode: { refill: true }, virulence: { refill: true }, noxious_cloud: { refill: true }, expiration_date: { refill: true },
+    seep: { refill: true }, fester: { refill: true }, linger: { refill: true }, contagion: { refill: true }, virulence: { refill: true }, noxious_cloud: { refill: true }, expiration_date: { refill: true },
     // HONEYBANE's other cards (BLOSSOM, 2026-12-27; docs/CARD-REDESIGN.md §6.8), RALLY among them. None on RESTORE (up to 3 energy: it would pay for itself for ever), EARLY BLOOM, SECOND SPRING and WASH AWAY (BURNED) or GREENHOUSE (it stays all battle)
     mend: { refill: true }, cleanse: { refill: true }, bloom_burst: { refill: true }, late_bloom: { refill: true }, handoff: { refill: true }, perennial: { refill: true }, rally: { refill: true },
 };
@@ -473,9 +483,10 @@ function cardOpenBack(H) {   // OPEN CIRCUIT, the round over: the first energy s
     const S = H && H.en && H.en.spent; if (_cbResKey() !== "open_circuit" || !S || S.r !== _cwRoundKey()) return null;
     for (const paid of S.L) { const el = cardPaidBack(H, paid); if (el) { _cwHomeSay(H, "OPEN CIRCUIT", el, null, ""); return el; } } return null;
 }
-function cardIsWarranty(id) { const C = CARD_CHANCE[id]; return !!C && typeof cardMakerOf === "function" && cardMakerOf(id) === "motherwall" && !!(C.guard || C.wall || C.intercept || C.cover || C.firm || C.teamShield || C.teamBlast); }   // (FROSTED GROUND guards nobody)
+function cardIsWarranty(id) { const C = CARD_CHANCE[id]; return !!C && typeof cardMakerOf === "function" && cardMakerOf(id) === "motherwall" && !!(C.guard || C.wall || C.intercept || C.cover || C.firm || C.bait || C.teamShield || C.teamBlast); }   // (FROSTED GROUND guards nobody)
 function cardGuarded(f, C) {   // whom a guard card guards, as it is played
     const S = _cbHolderOf(f) === _cb ? _cbSquad().filter(_cbAlive) : _cb.foes.filter(_cbFoeOk);
+    if (C.bait) { const L = S.filter(g => g !== f); return L.length ? L : null; }   // (BAIT: it draws the enemy off the others; alone, there is nobody to guard, so no WARRANTY)
     return C.wall ? S.filter(g => g === f || _cbHexDist(f, g) <= 1) : C.firm ? S.filter(g => g._cbFirm) : C.guard ? [f] : C.team ? S : [];   // (INTERCEPT, COVER: the one it takes a hit for, once it does: cardStepped)
 }
 function cardRoundPlayed(H, c, f, C, paid) { if (!c) return; c.f = f; c.paid = cardPaidNote(H, paid); if (cardIsWarranty(c.id)) { c.who = cardGuarded(f, C); c.until = (_cb.round | 0) + (C.brace ? 1 : 0); c.k = _cwRoundKey(); } }
@@ -488,6 +499,26 @@ function cardWarrantyBack(H) {   // your round begins (js/cardbattle.js _cbYourT
     for (const c of out) if (c.f && !c.f.dead && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: c.f.x, y: c.f.y, text: "WARRANTY", color: "#5fe0d8", size: 13, life: 80, vy: -0.04 }); return out.length;
 }
 function cardRoundOver() { if (!(_cb.round > 0)) return; for (const H of [_cb, _cb.rob]) if (H) { cardOpenBack(H); cardWarrantyBack(H); } }   // (both sides)
+
+// ── THE COMPANY PLAN: MORE COMPANIES IN EVERY ELEMENT (the owner, 2026-12-28: "Company plan, build it all. Yes."; docs/CARD-REDESIGN.md §6.12) ──
+//   Nine cards changed company and eight are new: a company's trait comes with its list (js/cardmakers.js), its OVERLOAD or REFILL from CARD_WAYS. The numbers the Quests and Storyline session's and THE AGENT'S, PROVISIONAL
+//   FIREWALL    `burnHand`: FEED THE FIRE's pick, a card of the hand burned as it is played (none to burn: refused). PERFECT BLOCK's first hit, and whoever struck it is BURNING `firewall` turns
+//   HAZMAT      each enemy that strikes its block: POISONED `hazmat` turns and 1 card of its side's deck DUMPED, once for each attacker, as BASTION's
+//   BREAKWATER  each hit on its block by an enemy: 1 random card RECYCLED, `breakwater` at most
+//   CAUTERIZE   `burnHand`; heals `care` of its health and washes its harmful statuses off
+//   COLD PACK   `ice` as COLD CASE's (refused with nothing to put there or no room on the ice); heals `care`
+//   HEAT SEEKER only on a BURNING enemy (cond "burned"): `seek`, it cannot be missed (js/cardbattle.js _cbRolls, _cbChainMiss)
+//   BLINDSIDE   cond "shoved": an enemy pushed, pulled or swapped this round, by anyone (js/cardbattle.js _cbShoved)
+//   HEAVY PETAL `petal` more for each card that went back into its side's deck this battle (cardHomeN: PERENNIAL's count), to `petalMax`
+// The three block cards act on a hit a block can stop (THE BLOCK RULE: not an all-Elemental or Earthquake one), as every guard card
+function cardPetalMult(C, source) { return C.petal > 0 ? 1 + Math.min(C.petalMax, C.petal * cardHomeN(_cbHolderOf(_cbFrom(source)))) : 1; }
+function cardCare(f, C) { if (typeof healUnit === "function") healUnit(f, f.maxHealth * C.care, f); return C.careWash ? _cbTcWash(f) : 0; }   // (how many statuses went)
+function cardGuardStruck(t, s) {   // an enemy's hit on a block (js/cardbattle.js cardBattleGuard, before what stops it)
+    const say = (w, col) => { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: t.x, y: t.y, text: w, color: col, size: 13, life: 50, vy: -0.04 }); };
+    if (t._cbFirewall > 0 && t._cbPerfect) { _cbTcStatus(s, "burn", t._cbFirewall, t); t._cbFirewall = 0; say("FIREWALL", "#ff8844"); }
+    if (t._cbHazmat > 0) { const k = _cwRoundKey(); let B = t._cbHazBy; if (!B || B.k !== k) B = t._cbHazBy = { k, by: new Set() }; if (!B.by.has(s)) { B.by.add(s); _cbTcStatus(s, "poison", t._cbHazmat, t); cardDump(t, 1, "HAZMAT"); say("HAZMAT", "#a8ff4a"); } }
+    if (t._cbBreakwater > 0 && cardRecycle(t, 1, "BREAKWATER")) t._cbBreakwater--;   // (a hit with nothing to bring back spends none of its three)
+}
 
 // ── FEED THE FIRE: the card to burn, picked ── (as ASH LEDGER's: let go on one of its follower's attacks it waits, every other card of the hand shows BURN; a tap on one burns it and the card is played.
 // Its own chip, or letting it go there again, puts it away; so does END TURN)
@@ -508,7 +539,7 @@ function cardFeedPick(kind, id) {   // a BURN chip tapped while FEED THE FIRE wa
 }
 function cardFedSay(C) { return !C.fed ? "" : " \u00b7 " + _cbDullName(C.fed.kind, C.fed.id) + (C.fed.pile ? " DISCARDED" : " BURNED"); }   // (what it took, in the banner)
 function cardFedBack(fed) { const U = fed.kind === "energy" ? _cb.en.used : _cb.tc.used, i = U.lastIndexOf(fed.id); if (fed.pile ? i < 0 : !cardBurnBack(_cb, fed.id)) return false; if (fed.pile) U.splice(i, 1); (fed.kind === "energy" ? _cb.en.hand : _cb.tc.hand).push(fed.id); return true; }   // (the card taken back: the one it burned or discarded back in the hand)
-function cardFeedCard(C, fed) { return !C || !C.feed || !fed ? C : Object.assign({ base: C }, C, { mult: 1 + C.feed[fed.fire ? 1 : 0], fed }); }
+function cardFeedCard(C, fed) { return !C || !fed || !(C.feed || C.burnHand) ? C : C.burnHand ? Object.assign({ base: C }, C, { fed }) : Object.assign({ base: C }, C, { mult: 1 + C.feed[fed.fire ? 1 : 0], fed }); }
 function cardBurnPicking() { const P = _cb.ashPick; return P && P.round === _cb.round && _cwPlanning() ? (P.id || "ash_ledger") : ""; }   // (the card that waits for one to burn: the hand shows BURN chips, js/cardfan.js)
 
 // ── ON THE SCREEN ── the three ways as buttons at the top of the risen card's pop-out (js/cardinfo.js), and the way picked marked on the card itself (js/cardfan.js)

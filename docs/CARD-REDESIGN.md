@@ -601,8 +601,8 @@ The owner, to that session: "we need metal cards, and like more of the companies
 **Open:** may an energy card be a PLATE; ASSEMBLY LINE with a card no follower plays; where SHRAPNEL's PLATES go (suggested: the discard pile), its damage and its turns of BLEEDING; the OVERLOADs and the makers' traits on them; a METAL robot (an interview first), without which no player meets the element. **To measure:** 5 PLATES are 40% less, over a BLOCK's half. No card costs 3, since METAL energy cannot be had yet.
 **More companies in every element:** §6.12.
 
-### 6.12 More companies in every element (**Proposed**, 2026-12-28; the Quests and Storyline session's plan, sent here at the owner's word; nothing built)
-The owner: "more of the companies need to represent its archetype"; "we also need to figure out how the other corporations can touch the other element". Shown the plan and asked whether to send both steps here: "Yeah, yeah. Yep." The word to build not given. *The plan, names and numbers are that session's, provisional.*
+### 6.12 More companies in every element (the Quests and Storyline session's plan; the owner, 2026-12-28: "Company plan, build it all. Yes."; **Implemented** in build `2026-11-17zo`, both sides; as built, below)
+The owner: "more of the companies need to represent its archetype"; "we also need to figure out how the other corporations can touch the other element". Shown the plan and asked whether to send both steps here: "Yeah, yeah. Yep."; then, of building it: "Company plan, build it all. Yes." *The plan, names and numbers are that session's, provisional.*
 
 **The rule:** the element is the trick, the company is the job. A company in another element keeps its own job and does it with that element's trick. Goal: at least four companies in every element.
 
@@ -633,7 +633,18 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 | COLD PACK | ICE | HONEYBANE | 1 | its turn: a card of your hand goes ON ICE; it heals 20% |
 | HEAVY PETAL | BLOSSOM | GRUDGE HEAVY | 2 | this attack: +8% damage for each card that went back into your deck this battle, up to +80%. A STACKER |
 
-**Open:** OVERLOAD on the five that become or are GRUDGE HEAVY's (OVERCHARGE, CORRODE, CRUSHING TIDE, BLINDSIDE, HEAVY PETAL), and CORRODE's REFILL taken off; WARRANTY on BAIT (whom does it guard?) and PERMAFROST; HAZMAT's DUMP 1 in all or 1 an attacker; FIREWALL and CAUTERIZE with an empty hand; MOTHERWALL at 23 cards with METAL's; SPARK's RESONANCE card changing company. None measured. With the species' SOAK UP and RETURN (§7), more cards go home: HEAVY PETAL grows faster.
+**As built** (2026-12-28; `js/cardburn.js` THE COMPANY PLAN, `js/cardbattle.js`, `js/circuitcards.js`; tests `tests/companies.js`). *What the plan left open was settled by the agent; every line here is provisional.*
+- **OVERLOAD:** OVERCHARGE 2.5 times (was double); CORRODE SHREDDED 3 turns; CRUSHING TIDE 75% of a basic hit (was half); BLINDSIDE double; HEAVY PETAL 12% each, up to 120%; FIREWALL BURNING 3 turns; HEAT SEEKER +80%; CAUTERIZE 40%. CORRODE's REFILL is off. FIRE's three keep the element's own ways: HEAT SEEKER can also be CHEAP (each BURNED).
+- **The traits that came with a new company:** WARP FIELD, REAP THE ROT and EARLY BLOOM have MULTIPACK (1 energy less after another MOREWATT! card that round, so REAP THE ROT and EARLY BLOOM can be free); CONDUIT has NEVER HERE; OVERCHARGE lost MULTIPACK; CRUSHING TIDE lost NEVER HERE.
+- **WARRANTY:** BAIT guards your OTHER followers: it comes back when none of them took damage, whatever its own follower took; with nobody else standing there is none. PERMAFROST's looks at its own follower.
+- **HAZMAT** dumps 1 for each attacker, once each (BASTION's precedent). **BREAKWATER**'s hit with nothing old enough to bring back spends none of its three.
+- **FIREWALL and CAUTERIZE** are refused with no other card to BURN (as FEED THE FIRE); **COLD PACK** with no ICE energy banked, a card on ice already or nothing to put there. FIREWALL burns only the attacker its first hit came from.
+- **BLINDSIDE** counts a push, pull or swap by anyone, a RESONANCE card's too; an enemy's own step does not count, nor does last round's.
+- **REFILL** (HONEYBANE's) is on CAUTERIZE and COLD PACK.
+- **The robots:** `FACILITY-CIRCUIT.md` §4.
+- **Four companies or more in every element** now (a test counts them).
+- **Not measured:** the damage each adds in a battle. Seen in a robot's own battles: `FACILITY-CIRCUIT.md` §4.
+- **Still open:** MOTHERWALL at 23 cards with METAL's; HEAVY PETAL growing faster with the species' SOAK UP and RETURN (§7).
 
 ## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; of building the draft with the agent's three picks: "That sounds great."; **Implemented** in build `2026-11-17zn`, `js/habits.js`; as built, at the end)
 What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, provisional.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.
