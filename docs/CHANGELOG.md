@@ -11,7 +11,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Kept:** every rule of the game; the music. **Save:** one new key, `conduit_fp_sound` (off is `off`).
 - **The robots:** the sounds are of your own hand on the screen; nothing to match.
 - **Files:** `js/sfx.js`, `tests/sfx.js`, `design/sfx/` (the board's rounds); `js/cardbattle.js`, `js/cardfan.js`, `js/battleui.js`, `js/cardsui.js`, `js/commandcenter.js`, `js/settings.js`, `game.html`.
-- **Verified:** VERIFIED_HERE **Not verified:** on an iPad, by ear: the agent cannot hear them; how they sit over the music.
+- **Verified:** the full run on this build (commit `4c4e3adc`, 177 suites): all passing. `sfx` (every sound whole, quiet and as picked on the board; nothing before a touch, with SOUNDS: OFF or without Web Audio; a press heard once). In a real browser at 1180 x 820, a battle played with real taps and drags, each sound at its moment; SETTINGS looked at. Seen on the way, not from this: `freshhand`'s PERMAFROST check fails now and then at random, on main too (1 run of 8). **Not verified:** on an iPad, by ear: the agent cannot hear them; how they sit over the music.
 
 ### Build `2026-12-28d` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28c`, the title screen's) · A FAULT OF `2026-12-28b` FIXED: A MOVE HELD NEAR AN ENEMY JUMPED TO IT
 - **Found by the full run on `2026-12-28b` after its push** (commit `166b7d3a`, 174 suites: one failing, `formcards`, "a MOVE card held near an enemy keeps the hex under the finger": 41 points of 406 wrong).
