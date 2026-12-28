@@ -635,8 +635,8 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 
 **Open:** OVERLOAD on the five that become or are GRUDGE HEAVY's (OVERCHARGE, CORRODE, CRUSHING TIDE, BLINDSIDE, HEAVY PETAL), and CORRODE's REFILL taken off; WARRANTY on BAIT (whom does it guard?) and PERMAFROST; HAZMAT's DUMP 1 in all or 1 an attacker; FIREWALL and CAUTERIZE with an empty hand; MOTHERWALL at 23 cards with METAL's; SPARK's RESONANCE card changing company. None measured. With the species' SOAK UP and RETURN (§7), more cards go home: HEAVY PETAL grows faster.
 
-## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; **Proposed**: the agent's draft, nothing built)
-What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, to approve; each is measured when built.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.
+## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; of building the draft with the agent's three picks: "That sounds great."; **Implemented** in build `2026-11-17zn`, `js/habits.js`; as built, at the end)
+What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, provisional.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.
 
 | Species | Who | Habit | The rule, in full |
 |---|---|---|---|
@@ -660,7 +660,7 @@ The METAL line (in the test chamber only) has the habits of its species too: Dea
 
 **What they do together:** GOLEM and ELEMENTAL send cards back, and each one heals your JELLY. A DRONE fetches the big card a SPINE-LEG sheds energy for. ROCK wants a full discard pile, so GOLEM and ELEMENTAL in a ROCK squad pull the other way (Grindstone is an ELEMENTAL, Capstone a GOLEM): one card a round each, small beside the pile.
 
-**Three questions for the owner**
+**Three questions, answered 2026-12-28 as the agent picked** ("That sounds great.")
 1. **SHED: by itself, or your choice each time?** *The agent's pick: by itself.* You choose by putting energy on it or not, and there is no extra button.
 2. **JELLY: heals on every card that goes back into your deck, or only on RECYCLE cards?** Decided was "whenever you RECYCLE". Only a few cards say RECYCLE (WATER's and BLOSSOM's), so in most decks a Jelly's habit would never happen. *The agent's pick: every card that goes back.*
 3. **GOLEM with no guard cards in the deck: nothing, or something else?** Two of the three starter decks (SPARK, SHIFT) have none, so there a GOLEM's habit does nothing. *The agent's pick: with no guard card in the pile, the last energy spent before this round goes back instead* (which was the first draft, §2.4).
@@ -668,3 +668,13 @@ The METAL line (in the test chamber only) has the habits of its species too: Dea
 **What it replaces:** the traits of 2026-12-04 (`INSTINCT-BATTLES.md` §5b) were built only in part: SETTLED WEIGHT, a Spine-leg's extra Instinct for a block that holds and a Jelly's Instinct for being pushed, and they stay. A MOLLUSK keeping 1 energy of another element was not built; HOLD takes its place. The rest of that table stays not built.
 
 **To watch:** RETURN with three ELEMENTALS is 3 energy a round back into the deck (then: one a round for the side). SHED is worth about what a 1-energy MODIFY card is, without the card. PEARL takes 2 rounds of holding energy that could have been used.
+
+**As built** (build `2026-11-17zn`, `js/habits.js`; tests `tests/habits.js`)
+- **Both sides.** The robots' creatures have the same habits by the same rules (`js/circuitcards.js`). One thing is narrower: a robot's DRONE fetches only a card that goes with an attack, for another of its forms to use at once, and only when it could do no more than walk that round.
+- **FETCH's button is on the DRONE's own card** (its habit's tile), not among its attack cards as the draft said: the hand's row was full. It opens your discard pile; a tap on a card takes it.
+- **On its card in a battle:** the habit is a tile under its die and its cards' effects. When there is too little room the habit gives way first, down to one line with its name (a tap opens it); a DRONE's FETCH that can be used now keeps its button. In the evolve room it is one line in short words, so the Ultimate's picture keeps its size; the rule in full is on the INFO card.
+- **A pearl** is drawn two places wide with "×2". Any other price of 1 is paid from plain energy first. A card asking for an element does not take a pearl of another element if the ask would then go unmet. GRID LINK lends no pearl, and GROUNDING ROD takes nothing off a MOLLUSK.
+- **SOAK UP** does not count the unplayed hand that goes back into the deck each round: that is dealing, not a card coming home.
+- **Fixed on the way:** an order's energy given back after part of its price had already come home could be given back twice; a price now forgets what has left it.
+- **Measured** (scripted battles against Gravel at his third stage, 30 to 40 rounds each, your orders by a simple rule; a guide, not a verdict): RETURN with three ELEMENTALS brought 14 energy home in 40 rounds, not the 3 a round feared, as energy is spent that seldom; with two and a JELLY, 22 in 30. SHED came 17 times in 40 rounds, three SPINE-LEGS together; the damage a round came out the same with it and without (3), within what these battles can tell. REBUILD 5 times in 30. PEARL once in 40: the script spends energy as it comes, and a pearl wants it held. SOAK UP 4 heals in 28 rounds, very little health. FETCH was not measured (the script does not use it).
+- **To watch in play:** PEARL and SOAK UP may be too weak; RETURN with many cheap ELEMENTAL attacks.

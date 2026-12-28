@@ -1842,11 +1842,10 @@ The nine cards and FORGE as listed, before they are built; what may be a PLATE; 
 ## More companies in every element (2026-12-28, proposed; `CARD-REDESIGN.md` §6.12)
 The word to build the nine moves and the eight new cards, and the open points there.
 
-## The species' habits (2026-12-28, proposed; `CARD-REDESIGN.md` §7)
-1. SPINE-LEG's SHED: by itself whenever it attacks with energy on it (the agent's pick), or your choice each time?
-2. JELLY: heals on every card that goes back into your deck (the agent's pick), or only on RECYCLE cards?
-3. GOLEM with no guard cards to bring back: nothing, or the last energy spent (the agent's pick)?
-Then the draft's numbers, names and limits, and the word to build.
+## The species' habits (2026-12-28, build `2026-11-17zn`; `CARD-REDESIGN.md` §7)
+~~SHED by itself or your choice; SOAK UP on every card back or only RECYCLE's; a GOLEM with no guard cards~~ (answered 2026-12-28, as the agent picked: "That sounds great.").
+- To see in play: is PEARL worth holding energy two rounds for? Is SOAK UP (3% a card, 9% a round) too little to notice? Is RETURN too much with three ELEMENTALS?
+- A robot's DRONE fetches only cards that go with an attack. Let it fetch energy and the rest too?
 
 ## GROUND's cards and DIG (2026-12-27, build `2026-11-17zf`; `CARD-REDESIGN.md` §6.9)
 ~~The list; DIG taking the last energy spent, to the hand; TREMOR STEP at 1 for anyone; Brak's deck~~ (answered 2026-12-27: "build Ground").

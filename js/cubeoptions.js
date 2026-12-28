@@ -226,12 +226,13 @@ function cubeGridBorrow(f, n, lent) {
     const Q = _cb.cube, E = _cb.en; if (!Q || !Q.grid || !f) return 0; let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); }
     const frF = typeof _cbEnNwOf === "function" ? _cbEnNwOf(f) : a.map(() => false);
     for (const g of _cbSquad()) { if (a.length >= n) break; if (!g || g === f || !_cbAlive(g)) continue; const o = E.on.get(g); if (!o) continue;
-        const fg = typeof _cbEnNwOf === "function" ? _cbEnNwOf(g) : o.map(() => false), P = o.map((el, i) => [el, !!fg[i]]).sort((x, y) => (x[0] === g.element) - (y[0] === g.element));
+        const px = typeof habitPearlAt === "function" ? habitPearlAt(g) : -1, pearl = px >= 0 ? o[px] : null;   /* (a MOLLUSK's pearl pays only for its own: it is not lent) */
+        const fg = typeof _cbEnNwOf === "function" ? _cbEnNwOf(g) : o.map(() => false), P = o.map((el, i) => [el, !!fg[i]]).filter((p, i) => i !== px).sort((x, y) => (x[0] === g.element) - (y[0] === g.element));
         while (P.length && a.length < n) { const [el, nw] = P.shift(); a.push(el); frF.push(false); if (lent) lent.push({ g, el, nw }); }
-        o.length = 0; for (const [el] of P) o.push(el); if (!o.length) E.on.delete(g); if (typeof _cbEnNwSet === "function") _cbEnNwSet(g, P.map(p => p[1])); }
+        o.length = 0; if (pearl) { o.push(pearl); P.unshift([pearl, false]); } for (const [el] of (pearl ? P.slice(1) : P)) o.push(el); if (!o.length) E.on.delete(g); if (typeof _cbEnNwSet === "function") _cbEnNwSet(g, P.map(p => p[1])); }
     if (!a.length) E.on.delete(f); if (typeof _cbEnNwSet === "function") _cbEnNwSet(f, frF); return a.length;
 }
-function cubeGridCount(f) { const Q = _cb.cube; if (!Q || !Q.grid) return -1; let n = 0; for (const g of _cbSquad()) if (g && _cbAlive(g)) n += (_cb.en.on.get(g) || []).length; return n; }
+function cubeGridCount(f) { const Q = _cb.cube; if (!Q || !Q.grid) return -1; let n = 0; for (const g of _cbSquad()) if (g && _cbAlive(g)) n += (_cb.en.on.get(g) || []).length - (g !== f && typeof habitPearl === "function" && habitPearl(g) ? 1 : 0); return n; }
 // HOT STREAK: each enemy of the round's that has fallen to one of yours (its last blow yours) owes a card, drawn as your next round begins
 function _cubeStreakPay() {
     const Q = _cb.cube; if (!Q || !Q.streakOn.size) return;

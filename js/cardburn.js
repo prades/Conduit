@@ -90,7 +90,7 @@ function cardPyreMult(C, source) { return C.pyre > 0 ? 1 + Math.min(C.pyreMax, C
 //   DUMP n     the top n cards of the OTHER side's deck go to its discard pile, energy or tactic, named in the log for both to see. An empty deck: nothing to dump, and no defeat
 //   REFILL     yours waits in `tc.back` while you still plan (so RESET and UNDO give it back: no card you draw meanwhile can be it) and is shuffled in as your round plays out; a robot's goes in at once
 function cardDeckIn(H, kind, id) {   // a card ("e" energy, "t" tactic) into a deck, at a place of chance: the deck's order and its two lists kept in step
-    const P = _cbPileSync(H), k = Math.floor(_cbRnd() * (P.length + 1)); let n = 0; H.tc.home = (H.tc.home | 0) + 1;   /* (every card that goes back in passes here: PERENNIAL counts them, cardHomeN) */ for (let i = 0; i < k; i++) if (P[i] === kind) n++;
+    const P = _cbPileSync(H), k = Math.floor(_cbRnd() * (P.length + 1)); let n = 0; H.tc.home = (H.tc.home | 0) + 1; if (typeof habitHome === "function") habitHome(H);   /* (every card that goes back in passes here: PERENNIAL counts them, cardHomeN) */ for (let i = 0; i < k; i++) if (P[i] === kind) n++;
     P.splice(k, 0, kind); (kind === "e" ? H.en.pool : H.tc.pool).splice(n, 0, id);
 }
 function cardRefillIn(H, id) { cardDeckIn(H, "t", id); }
@@ -372,7 +372,7 @@ function cardTradeRefund(r) { const P = _cb.ashPick; if (P && P.trade && P.keep 
 //   AN ENEMY'S leaves its side's battle: it is a card of the one that dug it from then on, and goes to ITS discard pile when spent (`en.total`, the count of a side's own cards, moves with it)
 //   WHERE      PAY DIRT, played while you plan: in your hand at once, as far as it has room. Dug as the round plays out (DIRTY WORK; every robot's DIG): it waits in `tc.digs` and is in its side's next
 //              hand, over the cards its Instinct level gives (cardDugIn, js/cardbattle.js _cbOneDraw)
-//   GOLD RUSH  counts every energy its side DUG this battle (`tc.dug`), from either pile (open: the owner, 2026-12-27, "Both piles for the gold rush. I don't know, I'm thinking.")
+//   GOLD RUSH  counts every energy its side DUG this battle (`tc.dug`), from either pile (the owner, 2026-12-28: "Keep Gold Rush on both piles")
 // THE AGENT'S, PROVISIONAL: a tie to its own side; a hand with no room leaves the rest in the piles; the ones dug are named in the log for both sides
 function _cwDigSide(H) {   // one side's old energy, the newest first: { H, el, r }
     const E = H && H.en, T = H && H.tc; if (!T || !T.old || !E || E.gives) return []; const left = {}, out = []; for (const el in T.old.energy) left[el] = cardPileOldN(H, "energy", el);
@@ -451,9 +451,9 @@ function cardGabionCut(target) { const G = target._cbGabion; return !G ? 0 : Mat
 // One energy card never comes back twice: whoever takes it (SAVE, REFUND, OPEN CIRCUIT) takes it off the list it was paid in (cardPaidBack), and only a card of the deck (js/cardbattle.js _cbDiscardOf).
 // THE AGENT'S, PROVISIONAL: which energy of a price it is (the first paid that is in the discard pile); a robot's are said without the card's name
 function cardPaidNote(H, paid) { const E = H && H.en; if (!E || !paid || !paid.length) return paid; if (!E.spent || E.spent.r !== _cwRoundKey()) E.spent = { r: _cwRoundKey(), L: [] }; if (E.spent.L.indexOf(paid) < 0) E.spent.L.push(paid); return paid; }
-function cardPaidBack(H, paid) {   // 1 energy of a price paid, from the discard pile into its side's deck: its element, or null
+function cardPaidBack(H, paid, only) {   // 1 energy of a price paid, from the discard pile into its side's deck: its element, or null (only: of that element alone, js/habits.js RETURN)
     if (!paid || paid._un || !H || !H.en || H.en.gives || !cardWaysOn()) return null; const D = _cbDiscardOf(H).energy;
-    for (let j = 0; j < paid.length; j++) { const el = paid[j], i = D.indexOf(el) < 0 ? -1 : H.en.used.lastIndexOf(el); if (i < 0) continue; H.en.used.splice(i, 1); paid.splice(j, 1); cardDeckIn(H, "e", el); return el; }
+    for (let j = 0; j < paid.length; j++) { const el = paid[j]; if (only && el !== only) continue; const i = D.indexOf(el) < 0 ? -1 : H.en.used.lastIndexOf(el); if (i < 0) continue; H.en.used.splice(i, 1); _cbPaidCut(paid, j); cardDeckIn(H, "e", el); return el; }
     return null;
 }
 function _cwHomeSay(H, what, el, at, w) {   // an energy come home: in the log, and over the one it is about

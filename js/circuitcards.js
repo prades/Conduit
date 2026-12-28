@@ -238,16 +238,19 @@ function circuitEnergyOf(a) { const R = _ccRob(); const L = R && R.en.on.get(a);
 // from outside the form is its hand's energy and then its bank's, as yours (js/cardbattle.js _cbPool): its forms' attacks, its tactic and TEAM cards, what it saves for, what it puts on a form.
 function _ccPoolOf(R) { return typeof cardBattleStoreOn === "function" && cardBattleStoreOn() ? R.en.hand.concat(_cbStoreOf(R)) : R.en.hand; }   // (read only: with no bank it is the hand's own list)
 function _ccPoolCut(R, i) { const h = R.en.hand.length; if (i < h) return R.en.hand.splice(i, 1)[0]; const el = _cbStoreOf(R).splice(i - h, 1)[0]; if (typeof cardIceSettle === "function") cardIceSettle(R);   /* (its card ON ICE thaws when its ICE energy leaves its bank, as yours) */ return el; }   // (the pool's i-th taken out, of the hand or of the bank)
-function _ccCan(a, n, el) { const R = _ccRob(); if (!R) return false; if (!(n > 0)) return true; const on = R.en.on.get(a) || [], all = on.concat(_ccPoolOf(R)); return all.length >= n && (!el || all.indexOf(el) >= 0); }
+function _ccOnN(R, a) { const L = R.en.on.get(a) || []; return typeof habitWorth === "function" ? habitWorth(a, L) : L.length; }   // (what the energy on a form pays for: a MOLLUSK's pearl for 2, js/habits.js)
+function _ccPearl(a, n, el) { return typeof habitPearlPays === "function" && !!habitPearlPays(a, n, el ? { el, k: 1 } : null); }
+function _ccCan(a, n, el, more) { const R = _ccRob(); if (!R) return false; more = more > 0 ? more : 0; if (!(n > 0)) { n = more; more = 0; } if (!(n > 0)) return true; const on = R.en.on.get(a) || [], all = on.concat(_ccPoolOf(R)); return all.length + (_ccPearl(a, n, el) ? HABIT.pearl - 1 : 0) >= n + more && (!el || all.indexOf(el) >= 0); }   // (more: energy it must have left for another price after this one)
 function _ccPay(a, n, el) {   // n energy for a: the paid cards (to the used pile), or null (nothing taken)
     const R = _ccRob(); if (!R || !_ccCan(a, n, el)) return null; const paid = []; if (!(n > 0)) return paid;
-    const on = R.en.on.get(a) || [], take = (L, i) => { paid.push(L.splice(i, 1)[0]); };
-    if (el) { const i = _ccPoolOf(R).indexOf(el); if (i >= 0) paid.push(_ccPoolCut(R, i)); else take(on, on.indexOf(el)); }
+    const on = R.en.on.get(a) || [], take = (L, i) => { const e = L.splice(i, 1)[0]; paid.push(e); if (typeof habitHeldSpent === "function") habitHeldSpent(a, e); };
+    paid.f = a; const big = _ccPearl(a, n, el); let px = typeof habitPearlAt === "function" ? habitPearlAt(a) : -1; const pearl = px >= 0 ? on[px] : null; if (big) { take(on, px); paid.pearl = pearl; habitPearlSet(a, null); n -= HABIT.pearl - 1; }   // (A MOLLUSK'S PEARL first, for 2; else it goes last, as 1: as yours, js/habits.js)
+    if (el && !(big && pearl === el)) { const i = _ccPoolOf(R).indexOf(el); if (i >= 0) paid.push(_ccPoolCut(R, i)); else { let j = on.indexOf(el); if (j === px) { const j2 = on.indexOf(el, j + 1); if (j2 >= 0) j = j2; else { paid.pearl = pearl; habitPearlSet(a, null); } } take(on, j); } }
     while (paid.length < n && _ccPoolOf(R).length) { const i = _ccPoolOf(R).findIndex(e => e !== a.element); paid.push(_ccPoolCut(R, i >= 0 ? i : 0)); }   // (the hand's, then its bank's)
-    while (paid.length < n && on.length) take(on, 0);
+    while (paid.length < n && on.length) { px = !big && pearl ? on.indexOf(pearl) : -1; if (px === 0 && on.length > 1) take(on, 1); else { if (px === 0) { paid.pearl = pearl; habitPearlSet(a, null); } take(on, 0); } }
     if (!on.length) R.en.on.delete(a); for (const e of paid) R.en.used.push(e); return cardPaidNote(R, paid);   // (OPEN CIRCUIT: what it spent this round, in order: js/cardburn.js)
 }
-function _ccBack(a, paid) { const R = _ccRob(); if (paid) paid._un = true;   /* (given back: no longer spent) */ if (paid && paid.cap) { paid.cap = false; a._cbCap = (a._cbCap || 0) + 1; } if (!R || !paid || !paid.length) return; let L = R.en.on.get(a); if (!L) { L = []; R.en.on.set(a, L); } for (const e of paid) { const i = R.en.used.lastIndexOf(e); if (i >= 0) R.en.used.splice(i, 1); L.push(e); } }
+function _ccBack(a, paid) { const R = _ccRob(); if (paid) paid._un = true;   /* (given back: no longer spent) */ if (paid && paid.cap) { paid.cap = false; a._cbCap = (a._cbCap || 0) + 1; } if (!R || !paid || !paid.length) return; let L = R.en.on.get(a); if (!L) { L = []; R.en.on.set(a, L); } for (const e of paid) { const i = R.en.used.lastIndexOf(e); if (i >= 0) R.en.used.splice(i, 1); L.push(e); } if (paid.pearl && typeof habitPearlSet === "function") habitPearlSet(a, paid.pearl); }
 function _ccCost(a, id) { const n = typeof tacticCostFor === "function" ? tacticCostFor(id, a.role === "hybrid" ? "brawler" : a.role) : (CARD_CHANCE[id] && CARD_CHANCE[id].cost) || 0; return cardPackCut(_ccRob(), id, cardThawCut(_ccRob(), id, typeof diceKitCost === "function" ? diceKitCost(a, "chance", id, n) : n)); }   // (MULTIPACK, and back from the ice, as yours: js/cardburn.js)   // (its die's discount as yours: js/dicekits.js)   // (THE CLASS-CARD RULE: free for its class, +1 for another)
 function _ccOwn(id) { return typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null; }
 
@@ -480,7 +483,7 @@ function _ccOutlier(yours) {   // QUAKE's herding: the one of yours farthest fro
     return best;
 }
 function _ccSaveIn(R, B) {   // CHANNELER: the rounds it reckons till its surge (shown on its forms' turns: SAVING · SURGE IN n)
-    const need = _ccUltCost(B), have = (R.en.on.get(B) || []).length + _ccPoolOf(R).length, left = CIRCUIT_PLAN.saveMax - (_cb.round - R.save.since);
+    const need = _ccUltCost(B), have = _ccOnN(R, B) + _ccPoolOf(R).length, left = CIRCUIT_PLAN.saveMax - (_cb.round - R.save.since);
     return Math.max(1, Math.min(left, Number.isFinite(need) ? Math.ceil(Math.max(0, need - have) / Math.max(0.5, R.inst.level * 0.5)) : left));
 }
 function _ccRoundPlan(R, forms, yours) {
@@ -518,9 +521,9 @@ function _ccRoundPlan(R, forms, yours) {
     } else if (P.prey === "strong") {   // CHANNELER: saves on its battery, then the surge; the strongest of yours first
         N.focus = _ccStrong(order[0], yours); for (const a of forms) N.prey.set(a, _ccStrong(a, yours));
         if (P.surge) {
-            const ratio = a => (R.en.on.get(a) || []).length / Math.max(1, _ccUltCost(a));
+            const ratio = a => _ccOnN(R, a) / Math.max(1, _ccUltCost(a));
             if (!R.save || forms.indexOf(R.save.form) < 0) R.save = { form: forms.slice().sort((p, q) => (ratio(q) - ratio(p)) || (_ccUltCost(p) - _ccUltCost(q)))[0], since: R.save ? R.save.since : _cb.round };
-            const B = R.save.form, need = _ccUltCost(B), have = (R.en.on.get(B) || []).length + _ccPoolOf(R).length;
+            const B = R.save.form, need = _ccUltCost(B), have = _ccOnN(R, B) + _ccPoolOf(R).length;
             N.surge = have >= need || _cb.round - R.save.since >= CIRCUIT_PLAN.saveMax; N.saving = !N.surge;
             if (N.surge) { R.save.since = _cb.round + 1; R.surges = (R.surges || []).concat(_cb.round).slice(-12); }   // (R.surges: the rounds it surged, the last twelve: the tests read them)
             else { const w = "SAVING · SURGE IN " + _ccSaveIn(R, B); for (const a of forms) { N.noCast.add(a); N.why.set(a, w); if (a.role === "sniper" && (a === B || _ccPoolOf(R).length)) N.hold.add(a); } }   // (a Mage pays for its basic hit from the hand first: it holds, the energy saved)
@@ -536,7 +539,7 @@ function _ccRoundPlan(R, forms, yours) {
         const D = forms.find(_ccSinker), A = forms.find(a => typeof _cbAllCards === "function" && _cbAllCards(a).some(c => c.kind === "move" && c.id === "boulder"));
         if (P.herd && A && yours.length >= 2 && !(D && typeof groundFoeSinkAim === "function" && groundFoeSinkAim(D, 2))) { const t = _ccOutlier(yours); if (t) N.herd = { by: A, aim: t }; }
         if (yours.some(t => !_ccSlow(t))) for (const a of forms) N.noCast.add(a);
-        if (D && (R.en.on.get(D) || []).length < _ccUltCost(D)) { N.noCast.add(D); N.freeOnly.add(D); N.why.set(D, "SAVING FOR SINKHOLE"); }
+        if (D && _ccOnN(R, D) < _ccUltCost(D)) { N.noCast.add(D); N.freeOnly.add(D); N.why.set(D, "SAVING FOR SINKHOLE"); }
     }
     // HURT · BLOCKS (every style that blocks, but BULWARK's own above and the TRICKSTER's walk away): a form under CIRCUIT_PLAN.hurt of its health, threatened, that cannot strike its prey this round
     // (a style that never blocks does it with a HUNKER in its hand, DOUBLE EIGHT's: the agent's, provisional)
@@ -556,7 +559,7 @@ function _ccTeam(R, N, forms, yours) {
             _ccUse(id); for (const a of L) { a._cbTeamSoft = C.teamSoft; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y, text: C.name, color: "#ff4a5a", size: 13, life: 60, vy: -0.04 }); } _ccTell(null, id, L.length + (L.length === 1 ? " FORM" : " FORMS") + " HUDDLED"); }
         if (C.teamShield) { const L = forms.filter(a => !a._cbTeamShield); if (!L.length) continue;
             if (!_ccPressed(forms, yours)) continue;
-            const keep = forms.filter(a => a.role === "sniper" && !N.block.has(a) && N.prey.get(a) && _cbCanHit(a, N.prey.get(a), "basic") && !(R.en.on.get(a) || []).length).length * (typeof MAGE_BASIC_COST !== "undefined" ? MAGE_BASIC_COST : 1); if (_ccPoolOf(R).length - n < keep) continue;
+            const keep = forms.filter(a => a.role === "sniper" && !N.block.has(a) && N.prey.get(a) && _cbCanHit(a, N.prey.get(a), "basic") && !_ccOnN(R, a)).length * (typeof MAGE_BASIC_COST !== "undefined" ? MAGE_BASIC_COST : 1); if (_ccPoolOf(R).length - n < keep) continue;
             const tp = []; for (let k = 0; k < n; k++) { const i = C.teamEl && k === 0 ? _ccPoolOf(R).indexOf(C.teamEl) : 0; tp.push(_ccPoolCut(R, i)); R.en.used.push(tp[k]); } _ccUse(id, "", null, tp); for (const a of L) a._cbTeamShield = true; R.shield = true; _ccTell(null, id, L.length + (L.length === 1 ? " FORM" : " FORMS") + " SHIELDED"); for (const a of L) if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y, text: C.name, color: "#ff4a5a", size: 13, life: 60, vy: -0.04 }); }
     }
 }
@@ -584,12 +587,12 @@ function _ccPlan() {
         const P = _cb.foePlan && _cb.foePlan.get(a), prey = P && P.prey; const play = { mods: [], act: null, paid: [], why: N.why.get(a) || null }; R.plays.set(a, play);
         if (N.block.has(a)) { play.guards = _ccGuardPick(R, a, yours).filter(id => _ccTake(R, a, id)); play.guard = play.guards[0] || null; continue; }   // (its turn is its block, its guard cards on it)
         // QUAKE's SINKHOLE: its DUSTJAW holding its Ultimate's cost in energy, with 2 or more of yours in reach to sink: its turn this round (paid now, as yours; no block)
-        if (R.P.sink && _ccSinker(a) && P && (R.en.on.get(a) || []).length >= _ccUltCost(a) && groundFoeSinkAim(a, 2)) { const paid = _ccPay(a, _ccUltCost(a), null); if (paid) { play.ult = true; play.paid = paid; play.why = null; continue; } }
+        if (R.P.sink && _ccSinker(a) && P && _ccOnN(R, a) >= _ccUltCost(a) && groundFoeSinkAim(a, 2)) { const paid = _ccPay(a, _ccUltCost(a), null); if (paid) { play.ult = true; play.paid = paid; play.why = null; continue; } }
         if (!prey) continue;
         if (N.retreat.has(a)) { if (!_ccSwapOut(R, a, play, forms)) play.retreat = true; continue; }   // (TRICKSTER: its walk away is made at its slot, from where everyone then stands)
         if (N.hold.has(a)) { if (!_ccGather(R, a, play)) play.hold = play.why; continue; }   // (CHANNELER: its saved energy kept)
         const reach = typeof _cbCanHit === "function" && _cbCanHit(a, prey, "basic"), keep = a.role === "sniper" ? (typeof MAGE_BASIC_COST !== "undefined" ? MAGE_BASIC_COST : 1) : 0;
-        const afford = (id, way) => { const n = cardWayCost(way, _ccCost(a, id)), el = _ccOwn(id); return _ccCan(a, n + (reach && !play.cast ? keep : 0) + (id !== "pay_dirt" && _ccDirtDue(R, a, forms) ? 1 : 0), el) ? n : -1; };   // (a cast is its turn: no basic hit's energy kept for it)
+        const afford = (id, way) => { const n = cardWayCost(way, _ccCost(a, id)), el = _ccOwn(id); return _ccCan(a, n, el, (reach && !play.cast ? keep : 0) + (id !== "pay_dirt" && _ccDirtDue(R, a, forms) ? 1 : 0)) ? n : -1; };   // (a cast is its turn: no basic hit's energy kept for it)
         const noCast = N.noCast.has(a);
         if (N.herd && N.herd.by === a && _ccCastAt(R, a, play, "move", "boulder", N.herd.aim)) continue;   // (QUAKE's HERDING: its ADOBE's BOULDER on the one of yours farthest out; no card on it)
         const must = N.setter && N.setter !== a && N.before(N.setter, a) ? (N.slowOn || N.pulled) : null;   // (a striker after its setter: at the one set up)
@@ -623,6 +626,7 @@ function _ccPlan() {
             if (done) continue; }
         if (!noCast && !(N.chewer === a && reach)) _ccCast(R, a, play, prey, yours, "move", must, reach);   // (R4: ITS SECONDARY, when it is worth casting)
         if (!play.cast && _ccPlain(R, a, prey, play, reach, keep, forms)) continue;   // (DOUBLE EIGHT's STEADY as its turn; JAB on its hits)
+        if (!play.cast && (!reach || (keep > 0 && !_ccCan(a, keep, null))) && _ccFetch(R, N, a, play, forms)) continue;   // (a DRONE's FETCH, once a battle)
         if (!play.cast && !reach) continue;   // (it walks this turn: a MODIFY card would be wasted, as yours is refused)
         }
         if (play.cast && !(play.cast.n > 0)) continue;   // (a cast that strikes none of yours as it goes off, a shield, copies, a wall: no MODIFY card wasted on it)
@@ -694,6 +698,15 @@ function _ccSmall(R, a, play, reach, keep) {
     const costs = () => [keep].concat(typeof _cbAllCards === "function" ? _cbAllCards(a).filter(c => c.kind === "move").map(c => cardBattleCost(a, "move", c.id)) : [], _ccUltCost(a));
     const id = a.health <= a.maxHealth * (1 - CARD_CHANCE.snack.snack) && _ccTake(R, a, "snack") ? "snack" : costs().some(short) && _ccTake(R, a, "spare_change") ? "spare_change" : _cbPileLeft(R) > 0 && _ccTake(R, a, "rain_check") ? "rain_check" : null;
     if (!id) return false; R.small = _cb.round; play.act = id; play.why = null; return true;
+}
+// A DRONE'S FETCH, ITS AS YOURS (js/habits.js; WHEN AND WHICH THE AGENT'S, PROVISIONAL): by a DRONE that could only walk, or a Mage with no energy for its basic hit: the dearest old MODIFY card of its
+// discard pile that a form still to plan, with its prey in reach, may put on its hit and can pay for (its hand is made anew each round, so a card for nobody would only go back into the deck)
+function _ccFetch(R, N, a, play, forms) {
+    if (typeof habitFetchLeft !== "function" || !habitFetchLeft(a) || _cbHandRoom(R) < 1) return false; let best = null, bc = -1;
+    for (const id of cardPileOld(R).filter(c => c[0] === "tactic").map(c => c[1])) { const C = CARD_CHANCE[id]; if (!C || !C.attack || R.tc.hand.indexOf(id) >= 0) continue;
+        const b = forms.find(b => { if (b === a || R.plays.has(b) || N.block.has(b) || N.hold.has(b) || N.retreat.has(b) || N.freeOnly.has(b)) return false; const t = N.prey.get(b) || (_cb.foePlan && _cb.foePlan.get(b) && _cb.foePlan.get(b).prey) || null; return !!t && _cbCanHit(b, t, "basic") && _ccModOk(b, t, C, N) && _ccCan(b, _ccCost(b, id), _ccOwn(id), b.role === "sniper" ? 1 : 0); });
+        const n = b ? _ccCost(b, id) : -1; if (n > bc) { bc = n; best = id; } }
+    if (!best || !_cwPileOut(R, "tactic", best)) return false; R.tc.hand.push(best); _hbRec(a).fetched = { r: _cwRoundKey(), f: a, kind: "tactic", id: best }; play.hold = "FETCH \u00b7 " + CARD_CHANCE[best].name; play.why = null; return true;
 }
 function _ccShoveTime(t, forms) { return forms.some(b => (b.role === "sniper" || b.health < b.maxHealth * CIRCUIT_PLAN.hurt) && _cbHexDist(b, t) <= 1); }   // (SHOVE: one of yours beside a Mage or a hurt form of its, pushed off it; its damage is less, so never for the hit alone)
 function _ccGather(R, a, play) {
@@ -870,11 +883,11 @@ function circuitCardsNow() {
 //    CHANNELER's battery of its element), as you pull energy onto a follower; another element's energy on a form lapses; then its Instinct level's energy into its bank, within its cap.
 //    The rest of its bank stays for its next round (it was: every card of its hand onto its forms, the form holding least, the rest to its used pile) ──
 function circuitCardsRoundEnd() {
-    const R = _ccRob(); if (!R) return; circuitCardsSlotEnd();
-    for (const el of _ccPoolOf(R).slice()) { const B = R.P.surge && R.save && R.save.form, S = R.P.sink ? _ccForms().find(a => _ccSinker(a) && a.element === el && (R.en.on.get(a) || []).length < _ccUltCost(a)) : R.P.chew ? _ccForms().find(a => _ccChewer(a) && a.element === el && (R.en.on.get(a) || []).length < _ccUltCost(a)) : B && _ccForms().indexOf(B) >= 0 && B.element === el ? B : null;   // (QUAKE: to its DUSTJAW till it holds its SINKHOLE's cost; GRIND: to its GRINDSTONE till it holds FEEDING FRENZY's; CHANNELER: to its battery)
+    const R = _ccRob(); if (!R) return; circuitCardsSlotEnd(); if (typeof habitRoundEnd === "function") { habitReturn(R); habitRoundEnd(R); }   // (RETURN for what was paid as the round played, then PEARL, before its energy is placed: js/habits.js)
+    for (const el of _ccPoolOf(R).slice()) { const B = R.P.surge && R.save && R.save.form, S = R.P.sink ? _ccForms().find(a => _ccSinker(a) && a.element === el && _ccOnN(R, a) < _ccUltCost(a)) : R.P.chew ? _ccForms().find(a => _ccChewer(a) && a.element === el && _ccOnN(R, a) < _ccUltCost(a)) : B && _ccForms().indexOf(B) >= 0 && B.element === el ? B : null;   // (QUAKE: to its DUSTJAW till it holds its SINKHOLE's cost; GRIND: to its GRINDSTONE till it holds FEEDING FRENZY's; CHANNELER: to its battery)
         if (!S) continue; _ccPoolCut(R, _ccPoolOf(R).indexOf(el)); let on = R.en.on.get(S); if (!on) { on = []; R.en.on.set(S, on); } on.push(el); }
     { const th = _ccForms().find(a => a.evolved === "thunderhead" && !a.dead && a.health > 0);   // (GROUNDING ROD, the robot side: first lapsing electric to its Thunderhead)
-      if (th) for (const [a, L] of R.en.on) { if (a === th || !a || a.dead) continue; const i = L.indexOf("electric"); if (i >= 0 && a.element !== "electric") { L.splice(i, 1); let on = R.en.on.get(th); if (!on) { on = []; R.en.on.set(th, on); } on.push("electric"); if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(th) + " · GROUNDING ROD · +1 ELECTRIC", "foe"); break; } } }
+      if (th) for (const [a, L] of R.en.on) { if (a === th || !a || a.dead || (typeof habitHolds === "function" && habitHolds(a))) continue; const i = L.indexOf("electric"); if (i >= 0 && a.element !== "electric") { L.splice(i, 1); let on = R.en.on.get(th); if (!on) { on = []; R.en.on.set(th, on); } on.push("electric"); if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(th) + " · GROUNDING ROD · +1 ELECTRIC", "foe"); break; } } }
     for (const [a, L] of R.en.on) { if (!a || a.dead || !(a.health > 0)) { for (const el of L) R.en.used.push(el); R.en.on.delete(a); continue; } const [keep, gone] = cardSpareSplit(a, L); for (const el of gone) R.en.used.push(el); if (keep.length) R.en.on.set(a, keep); else R.en.on.delete(a); }
     if (typeof _cbBankGain === "function" && (!cardBattleOneHand() || R.en.gives) && (typeof _cb === "undefined" || _cb.phase === "on")) { const lv = Math.max(1, (R.inst && R.inst.level) || 1), r = _cbBankGain(R, lv, _ccBankCap(R)); R.gain = { round: _cb.round, got: r.got, lost: r.lost };
         _cbLogAdd(R.name + " · INSTINCT LV " + lv + " · +" + r.got + " ENERGY" + (r.lost ? " · " + r.lost + " LOST" : ""), "foe"); }
