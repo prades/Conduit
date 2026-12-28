@@ -96,10 +96,13 @@ function same(a, b, m) { const x = JSON.stringify(a), y = JSON.stringify(b); if 
     });
 
     group('ITS LOOK');
-    check('its card is the owner\'s logo, whole and unaltered, its two windows lit in its two elements, both named, GLYPH at its foot; the pack\'s foil is there', () => {
-        const h = run('cardMakerFaceHTML({ el: "fire+ice", name: "FIRE/ICE" }, "glyph", { vars: "", col: "#fff" })'), logo = run('GLYPH_LOGO').split('Z').filter(Boolean); for (const d of logo) ok(h.indexOf(d + 'Z') >= 0, 'a part of the logo is missing or changed');
-        ok(/>FIRE</.test(h) && />ICE</.test(h), 'its names'); const ink = J('[cardElInk("fire"), cardElInk("ice")]'); ok(h.indexOf(ink[0]) >= 0 && h.indexOf(ink[1]) >= 0, 'its colours'); ok(h.indexOf(run('GLYPH_WORD')) >= 0, 'its word'); ok(run('packHasArt("glyph")') && fs.existsSync(path.join(ROOT, 'img/packs/glyph.webp')), 'its foil');
+    check('its card is THE SPLIT GEM, not the logo (the owner: "I don\'t like how glyph is just the whole card is the logo"): a baked picture for each of the 55 pairs, its tab and its two elements\' names live in their colours; the pack\'s foil is there', () => {
+        const h = run('cardMakerFaceHTML({ el: "fire+ice", name: "FIRE/ICE" }, "glyph", { vars: "", col: "#fff" })'), els = J('ELEMENTS.map(e => e.id).filter(energyElementOk)'), pairs = els.flatMap((a, i) => els.slice(i + 1).map(b => a + '+' + b)); same(pairs.length, 55, 'the pairs');
+        for (const p of pairs) { const f = run('cardEnergyFrame("glyph", ' + JSON.stringify(p) + ')'); ok(f === 'frame-glyph-energy-' + p.replace('+', '-') && fs.existsSync(path.join(ROOT, 'img/goods', f + '.webp')) && run('!!IMG_GOODS[' + JSON.stringify(f) + ']'), p + '\'s picture: ' + f); ok(run('energyPairId(...' + JSON.stringify(p.split('+')) + ')') === p, p + ' is written the other way round'); }
+        ok(/frame-glyph-energy-fire-ice\.webp/.test(h) && h.indexOf(run('GLYPH_LOGO')) < 0 && /fc-band attach/.test(h) && />ENERGY</.test(h), 'its picture and its tab, no logo drawn over it');
+        ok(/>FIRE</.test(h) && />ICE</.test(h), 'its names'); const ink = J('[cardElInk("fire"), cardElInk("ice")]'); ok(h.indexOf(ink[0]) >= 0 && h.indexOf(ink[1]) >= 0, 'its colours'); ok(run('packHasArt("glyph")') && fs.existsSync(path.join(ROOT, 'img/packs/glyph.webp')), 'its foil');
     });
+    check('dragged, it is half of one gem and half of the other', () => { const o = J('cardOrbOf(null, "energy", "fire+ice", null)'); ok(/energy_fire/.test(o.icon) && /energy_ice/.test(o.icon) && (o.icon.match(/clip-path=/g) || []).length === 2, 'its two halves'); same(o.name, 'FIRE/ICE', 'its name'); });
     check('as a gem it shows both icons on both colours', () => { const s = run('energyIcon("fire+ice", 13)'); ok(/viewBox="0 0 44 24"/.test(s) && (s.match(/<g/g) || []).length >= 2, 'the gem'); same(J('[energyDuo("fire+ice"), energyDuo("fire")]'), [{ cls: ' duo', css: ';--e2:#99ddff' }, { cls: '', css: '' }], 'its ground'); });
 
     console.log(failures ? '\nglyph.js: ' + failures + ' FAILED' : '\nglyph.js: all checks pass'); failLoudExit(failures);

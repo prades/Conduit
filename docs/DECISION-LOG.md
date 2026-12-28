@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-28 — GLYPH's energy card is THE SPLIT GEM, not the logo
+- **Decision** (the owner): "I don't like how glyph is just the whole card is the logo." Of three ideas in real 3D (A two carved stones, B a black block with a room for each element, C one gem in two halves, an element in each): **"C"**.
+- **Supersedes** GLYPH's card as its logo, its two windows lit (the entry below; build `2026-12-28m`, never on main). The logo stays its small mark, unaltered.
+- **Consequence:** 55 pictures, one a pair, each made of two halves; its foil pack shows the gem.
+- **Source:** `CARD-MAKERS.md` §4f.
+
 ### 2026-12-28 — Every company in two or three elements; NEWPEAK; GLYPH, two in one; energy cards with real artwork
 - **Decision** (the owner): "we need to hyper fix all the other companies to focus on 2 to 3 elements"; the plan, 35 cards moved and NEWPEAK added (toxic, flux, ice), "Yes,"; "I don't like metal being in Honeywell or honeybee". **GLYPH**, the owner's own company and logo: "Two in one", "Energy only", "Any two, by chance". Every company its own energy card, in real renders ("they need to have actual artwork"; "Go ahead and use that tool for all of them redoing them all except for maybe polish new peak"; "None, make them all"). motherwall: "Fallout shelter", "A: the blast door". The type's tab in each company's make, one place: "Good".
 - **Supersedes** 2026-12-28's company plan (four companies or more in every element, `CARD-REDESIGN.md` §6.12), and an energy card's plain crystal (`CARD-MAKERS.md` §4b).

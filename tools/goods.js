@@ -4,7 +4,7 @@
 //   node tools/goods.js layouts            each maker's frame in each card type's layout, img/goods/frame-<maker>-<layout>.webp (design/cards/makers/studio/layouts.html, 600 x 840; docs/CARD-MAKERS.md §4d)
 //   node tools/goods.js backs              the same frames with what a card does behind its words, img/goods/frame-<maker>-<layout>-<back>.webp, one for every back a card uses (backs.js; docs/CARD-MAKERS.md §4e)
 //   node tools/goods.js energy             the energy cards, img/goods/frame-<maker>-energy-<element>.webp: each company's picture of each of its elements (design/cards/makers/energy/art), in its frame, with its
-//                                          strip and its little logo (docs/CARD-MAKERS.md §4f)
+//                                          strip and its little logo; energy=<maker>: that company's alone; GLYPH's, one a pair of elements (docs/CARD-MAKERS.md §4f)
 //   node tools/goods.js <card | maker> ... those products, img/goods/<card id>.webp (design/cards/makers/studio/<maker>.js: a small three.js model each, kit.js's studio, 600 x 448, clear behind)
 // Run it when a product or a frame changes, or a card comes; then node tools/images.js (or the stamp), which writes each picture's fingerprint into js/imgmap.js (IMG_GOODS), so its address changes with it.
 // `--sheet=<file.png>` also lays what it made out on one sheet to look at (ImageMagick).
@@ -25,7 +25,8 @@ function backsUsed() {
     return vm.runInContext("[...new Set(tacticIds().filter(id => cardMakerOf(id) && cardBackOf(id) && !CARD_MAKERS[cardMakerOf(id)].flat).map(id => cardMakerOf(id) + '-' + (cardLayoutOf(tacticType(id)) || tacticType(id)) + '-' + cardBackOf(id)))].sort().join(',')", c).split(',');
 }
 // the energy cards there are: each company's elements (js/cardmakers.js cardMakerEls), "<maker>-<element>"
-function energyUsed() { const cm = fs.readFileSync(path.join(ROOT, 'js/cardmakers.js'), 'utf8'), M = new Function(cm + '\n;return CARD_MAKERS')(); return Object.keys(M).flatMap(m => (M[m].els || '').split(' ').filter(Boolean).map(e => m + '-' + e)); }
+function energyUsed() { const cm = fs.readFileSync(path.join(ROOT, 'js/cardmakers.js'), 'utf8'), M = new Function(cm + '\n;return CARD_MAKERS')(); const E = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8'), all = Array.from(E.slice(E.indexOf('const ELEMENTS'), E.indexOf('];', E.indexOf('const ELEMENTS'))).matchAll(/\bid:\s*"(\w+)"/g), x => x[1]).filter(e => e !== 'none');
+    return Object.keys(M).flatMap(m => M[m].pair ? all.flatMap((a, i) => all.slice(i + 1).map(b => m + '-' + a + '-' + b)) : (M[m].els || '').split(' ').filter(Boolean).map(e => m + '-' + e)); }   // (GLYPH: every pair of elements, in the elements' order, js/energy.js energyPairId)
 // a card of a company that prints no product on its cards (NEWPEAK: "It's just a flat pyramid shape", the owner, 2026-12-28): its model stays in the studio, its picture is not baked
 function flatCards() { const cm = fs.readFileSync(path.join(ROOT, 'js/cardmakers.js'), 'utf8'), M = new Function(cm + '\n;return CARD_MAKERS')(); return Object.values(M).filter(m => m.flat).flatMap(m => (m.deck + ' ' + m.gear).split(' ').filter(Boolean)); }
 async function layouts(chromium, backs, q, size) {
@@ -53,8 +54,8 @@ if (require.main === module) (async () => {
     const ids = [], t = Date.now(); if (!want.length || want.includes('frames')) ids.push(...await frames(chromium));
     if (!want.length || want.includes('layouts')) ids.push(...await layouts(chromium));
     if (!want.length || want.includes('backs')) ids.push(...await layouts(chromium, backsUsed()));
-    if (!want.length || want.includes('energy')) ids.push(...await layouts(chromium, null, 'energy=' + energyUsed().filter(k => fs.existsSync(path.join(STUDIO, '../energy/art', k + '.webp'))).join(',')));
-    const w = want.filter(a => a !== 'frames' && a !== 'layouts' && a !== 'backs' && a !== 'energy'); if (!want.length || w.length) ids.push(...await products(chromium, w));
+    const en = want.find(a => /^energy(=|$)/.test(a)), whose = (en || '').slice(7); if (!want.length || en) ids.push(...await layouts(chromium, null, 'energy=' + energyUsed().filter(k => (!whose || k.split('-')[0] === whose) && fs.existsSync(path.join(STUDIO, '../energy/art', k + '.webp'))).join(',')));
+    const w = want.filter(a => a !== 'frames' && a !== 'layouts' && a !== 'backs' && a !== en); if (!want.length || w.length) ids.push(...await products(chromium, w));
     const kb = ids.reduce((n, i) => n + fs.statSync(path.join(OUT, i + '.webp')).size, 0) / 1024;
     console.log(ids.length + ' pictures into img/goods, ' + Math.round(kb) + ' KB, ' + Math.round((Date.now() - t) / 1000) + ' s. Now node tools/images.js (or the stamp).');
     if (sheet) execFileSync('montage', [...ids.flatMap(i => ['-label', i, path.join(OUT, i + '.webp')]), '-tile', '6x', '-geometry', '300x224+4+4', '-background', '#3a3f4a', '-fill', 'white', '-pointsize', '14', sheet]);
