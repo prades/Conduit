@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-11-17zs` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-11-17zq`; not on main) · THE COMPANIES' OWN PACKS, A SHELF THAT TURNS, ENERGY CARDS PRINTED BY WHO SOLD THEM
+### Build `2026-11-17zt` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-11-17zr`; not on main) · THE COMPANIES' OWN PACKS, A SHELF THAT TURNS, ENERGY CARDS PRINTED BY WHO SOLD THEM
 - **The owner:** "the shop has a rotating supply of different manufacturers' cards packs, and when you get the cards from the pack, they all have the same border and stuff, same look, and you get energy cards from there that match that supplier" (2026-12-26); whether that matters in a fight: "Can't tell in a fight" (2026-12-28).
 - **Six packs, one a company,** in place of PACK 1 and SERIES 2 everywhere a pack is sold or given: 4 of its cards, 4 energy cards it printed. Three stand on the shelf with DOUBLE EIGHT's; one changes after every battle (`CARD-SHOP.md` §5b).
 - **Energy cards** wear the frame of the company that printed them, in a pack, in the picker and in the battle's hand; one from no pack wears DOUBLE EIGHT's. Every company's FIRE pays the same (`CARD-MAKERS.md` §4b).
@@ -13,7 +13,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Files:** `js/cards.js`, `js/energy.js`, `js/cardsui.js`, `js/cardfan.js`, `js/cardmakers.js`, `js/cardface.js`, `js/packopen.js`, `js/cardbattle.js`, `js/chests.js`, `js/circuit.js`, `js/sidequest.js`, `js/circuittutorial.js`, `game.html`, `design/shop/packs/packs.js` and `bake.js`, `img/packs/` (six foils), `tests/companypacks.js` (new), `tests/packopen.js`, `tests/energycards.js`, `tests/cardfan.js`.
 - **Verified:** `companypacks` (12 checks: what each pack deals over 300 openings, the shelf, the save with old and broken ones, the hand), `packopen`, `packs`, `market`, `cardart`, `cards`, `energycards`, `equipnow`, `cardfan`, `cardface`, `cardbattle`, `circuit`, `circuittutorial`, `uniform`; the shop at 1180 x 820 and 1024 x 768, a pack opened and a battle's hand looked at in a real browser (`../design/shop/packs/shots/`). **Not verified:** the full run (owed before it goes on main); a real iPad.
 
-### Build `2026-11-17zs` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-11-17zq`; not on main) · EACH CARD TYPE ITS OWN LAYOUT; WHAT A CARD DOES BEHIND ITS WORDS
+### Build `2026-11-17zt` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-11-17zr`; not on main) · EACH CARD TYPE ITS OWN LAYOUT; WHAT A CARD DOES BEHIND ITS WORDS
 - **The owner:** "Let's make each card type have its own layout"; "an impact-like design in the back of these if they're extra damage, if they reduce damage and apply status make a different design"; "If they supply energy design the b[g] that way".
 - **Layouts:** MODIFY, ACT TWICE, TEAM, DIRECT, RESONANCE and gear each lay out their picture and words their own way, in their company's materials; ACTION as it was (`CARD-MAKERS.md` §4d).
 - **Behind the words:** cracks for extra damage, a shield for damage reduced, a bright core for energy, and a drawing for each status. A card that does none of these stays plain (§4e). A look only: no rule reads either.
@@ -22,7 +22,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Files:** `js/cardmakers.js`, `js/cardsui.js`, `js/packopen.js`, `game.html`, `tools/goods.js`, `design/cards/makers/studio/layouts.html` and `backs.js` (new), `img/goods/` (99 frames, 1.8 MB), `js/imgmap.js`, `tests/cardmakers.js`, `tests/cardface.js`.
 - **Verified:** every one of the 240 cards drawn in a real browser: no word cut, no badge on another; `cardmakers`, `cardface`, `packopen`, `images`, `bundle`. **Not verified:** the full run (owed before it goes on main); a real iPad.
 
-### Build `2026-11-17zs` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-11-17zq`; not on main) · NO FOLLOWER HELD IN ITS ATTACK POSE; NINE MORE IN THE CATALOG; FOUR CARD PICTURES; QUILLSTONE'S HOT TEMPER
+### Build `2026-11-17zt` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-11-17zr`; not on main) · NO FOLLOWER HELD IN ITS ATTACK POSE; NINE MORE IN THE CATALOG; FOUR CARD PICTURES; QUILLSTONE'S HOT TEMPER
 - **The owner:** "Alright, get to work on all 5", of five offers; these are the first three and half the fourth.
 - **QUILLSTONE hits softer, and harder as it is hurt** (the owner: "it was too powerful and we should cut it attack and [...] make it to where it hits harder the less HP it has"): its two attack stats are three quarters of what they were, and HOT TEMPER, its new always-on ability, adds up to 50% as its health goes (`PASSIVES.md` §1b). A robot's the same. The numbers are the agent's, provisional.
 - **Four attack cards have their own picture** (approved 2026-12-28): QUILLSTONE's QUILL BURST, SEEPER's ERUPTION, RIFT MIMIC's GRAVITY SLAM, THORNWHIP's SEEDFALL.
@@ -30,6 +30,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The catalog** (`catalog.html`): the WATER, GROUND and ROCK followers, each with its picture, stats, attacks and the live 3D stage: 33 entries. METAL is not on it: no player can have it yet. Every follower's always-on ability is on the page (none was), with its numbers where the game has them.
 - **WATER's and GROUND's status chance** read "25% of hits" on their INFO and on the catalog, the real-time fights' number, beside the battle's "15%". It is 15% in both now, as it is in a battle; the rule did not change.
 - **Files:** `js/passives.js`, `js/levels.js`, `js/evolution.js`, `js/cardbattle.js`, `img/cards/attack/` (four), `js/npc.js`, `js/showcase.js`, `js/unitinfo.js`, `js/infodex.js`, `view3d/attacks_metal.js`, `tools/catalog.js`, `tools/catalogshots.js`, `img/catalog/` (nine pictures), `tests/circuit.js`, `tests/catalog.js`; `docs/CATALOG.md`, `docs/CARD-BATTLES.md`, `docs/OPEN-QUESTIONS.md`.
+
+### Build `2026-11-17zr` · branch `claude/element-chart` (over main's `zq`) · METAL ENERGY IS A HOT BAR
+- **The owner:** "Metal energy let's do 20. versions"; of the sheet, the hot bar circled: "This one actually".
+- **METAL ENERGY's picture** is a brushed steel bar with one end white-hot, in place of the cut diamond with its ring. A look only. METAL is still had only in the test chamber.
+- `img/cards/energy_metal.png`, `design/cards/energy/`; `METAL-LINE.md` §6.
+- **Verified:** the suites `images`, `bundle`, `index`, `bible`, `catalog`, `energycards`, `metalmoves`, `testchamber`, `uniform`, all passing; the card looked at in a battle's hand in a browser at 1180 by 820 (`design/evolutions/metal/rounds/energy-in-game.jpg`). Not seen on an iPad.
 
 ### Build `2026-11-17zq` · branch `claude/zen-cerf-3m8mq5` (over its own `zp`; not on main) · METAL'S NINE CARDS: FORGE AND THE PLATES (TEST CHAMBER ONLY)
 - **The owner:** "METAL CARDS: build them now", after going through them one by one (`CARD-REDESIGN.md` §6.11).
@@ -104,7 +110,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Under a card's name:** FAST LANE, which does no damage, says NO DAMAGE, not PIERCING; LAUNCH THE TEAM says EACH FRIEND'S OWN HIT. No rule changed.
 - **`tests/core.js`** fights its four stages again when chance never dealt the CORE robot the cards looked for (it failed about one run in ten).
 - `img/formcards/`, `js/formcards.js`, `design/cards/species/`; `CARD-MAKERS.md` §4c.
-- **Verified:** the suites `formcards` (every card of the thirty-three forms measured in a browser: 170), `cardbattle`, `uniform`, `cardfan`, `cardface`, `core`, `techsecond`, `battlestage`, `testchamber`, `bundle`, `images`, `index`, `bible`, `catalog`, all passing; the three hands looked at in a card battle in a browser at 1180 by 820. The full run follows. Not seen on an iPad.
+- **Verified:** the suites `formcards` (every card of the thirty-three forms measured in a browser: 170), `cardbattle`, `uniform`, `cardfan`, `cardface`, `core`, `techsecond`, `battlestage`, `testchamber`, `bundle`, `images`, `index`, `bible`, `catalog`, all passing; the three hands looked at in a card battle in a browser at 1180 by 820. On main 2026-12-27 on the owner's "Yes, push it live"; the full run on the build as pushed: 166 suites, all passing. Not seen on an iPad.
 
 ### Build `2026-11-17zi` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-11-17zg`, then `2026-11-17zi` over main's `zh`; on main on the owner's "Yes, put it live", 2026-12-27) · CALL BACK; A LONG PRESS OPENS THE CREATURE'S INFO PAGE; NO POSITIONING IN A BATTLE
 - **The owner:** "I'm able to position my followers, but whenever they're positioned, I can't recall them. So, can you make it to where whenever a follower is positioned, you can call them back? And then also, whenever you long press on a creature, it says info. Make sure that brings up a proper info page about the creature."; "And also, I shouldn't be able to position my creatures inside of a creature battle."
