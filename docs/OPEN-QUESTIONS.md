@@ -498,7 +498,7 @@ The owner: "Remove that launcher site on the arena floor, launcher sites don't e
 ## A card over a follower lit; a follower moved from the map (2026-12-18, build `2026-11-17la`; `INSTINCT-BATTLES.md` §9.35)
 1. **The long press:** 450 ms held, within 12 points (the agent's). Right on an iPad?
 2. **The look:** the plate slides out and glows; the hex filled gold or red, breathing (the agent's).
-3. **A long press on one that cannot move** shows nothing (the tap says why). Should it show where it could walk, greyed?
+3. **A long press on one that cannot move** shows its INFO since build `2026-11-17zi`, and no hexes (the tap says why). Should it show where it could walk, greyed?
 5. *(Resolved 2026-12-18, build `2026-11-17lb`: not a hang. A Core basic hit's own BASH! knockback moved the enemy out of the next follower's reach, and that order was lost by the rule. Its line now says ITS TARGET MOVED OUT OF REACH.)* **Was: a turn left hanging** (on main before `la`): `tests/cardbattle.js` "THE NEXT ONE AND RESET" failed about half the time.
 6. *(Resolved 2026-12-18, the owner: "Yes, drop the elements to 15%"; built in `2026-11-17le`.)* **The element's own rolls in a card battle** (found 2026-12-18, build `2026-11-17lb`): a basic hit's element still rolls its own effect at the real-time odds (fire's burn 30%, electric's 40%, ice's freeze 8%, flux's 15%, Core's BASH! knockback 30%: `js/elements.js` `ELEMENT_PROC_CHANCE`), on top of the card battles' "Primary 15%" (the owner, 2026-12-06: "Same basic chance as all"). Should they roll at the battles' 15% too?
 4. **A picked follower** stays picked until a hex or something else is tapped, or its MOVE is no longer free. Should it drop after a few seconds?
@@ -1838,6 +1838,15 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 
 ## GROUND's cards and DIG (2026-12-27, build `2026-11-17zf`; `CARD-REDESIGN.md` §6.9)
 ~~The list; DIG taking the last energy spent, to the hand; TREMOR STEP at 1 for anyone; Brak's deck~~ (answered 2026-12-27: "build Ground").
+- **GOLD RUSH: does it count energy DUG from the enemy's pile, or only from yours?** The owner, 2026-12-27: "I think Gold Rush should only work on your energy", then "No, it should be for both piles [...] I don't know, I'm thinking." Until settled it counts both, as its words say.
+- DIG reaches both discard piles since 2026-12-27: from about round 5 a PAY DIRT gives you 3 energy and about 2 of them were the enemy's. Too strong for 1 energy?
 - To see in play: does PAY DIRT bring an Ultimate too soon (if so, DIG 2)? Is GOLD RUSH reached often enough to be worth its place? Does LOOSE EARTH make battles slower without making them better?
 - Brak hardly ever plays CAVE-IN: most of his energy is saved for SINKHOLE. Give it a better chance (more energy in his deck, or CAVE-IN before SINKHOLE), or leave it a rare surprise?
 - Should CAVE-IN come in packs before a player has any GROUND energy (Brak beaten)? Today it can, and cannot be played until then.
+
+## ROCK's cards (2026-12-27, build `2026-11-17zk`; `CARD-REDESIGN.md` §6.10)
+~~The list; WRECKING BALL burning 6 of your own pile; DUMP TRUCK throwing your own cards away; the OVERLOADs on GRUDGE HEAVY's older cards; GRAVEL's deck~~ (answered 2026-12-27: "build Rock").
+- To see in play: is HEAVY LOAD too much late in a battle, above all with HURL and ROCK BOTTOM on one attack (4.75 times)? Does anyone play DUMP TRUCK for the pile, or only for its push? Is six cards from before this round too many for WRECKING BALL (it can be played from about round 5 or 6)?
+- Gravel hardly ever plays DUMP TRUCK: he keeps it for a form that cannot strike, and his seldom cannot. Let him play it early to fill his pile, or leave it a rare one?
+- ROCK energy cannot be won in ordinary play while the rubble keeps GRAVEL shut in, so no card of the draft needs it. If the rubble is to be cleared one day, LANDSLIDE could cost 3 and hit harder.
+- EXPIRATION DATE (TOXIC) grows more slowly since the fresh hand every round. Raise it from 5% a card, or leave it?
