@@ -573,6 +573,7 @@ function _cfLayout() {
     mt.forEach((c, i) => { const t = i - ml / 2, foot = H + F.sink + t * t * F.drop * mk * mk;
         c.style.transform = "translate(" + Math.round(cx + t * msp - F.w / 2) + "px," + Math.round(foot - F.h) + "px) rotate(" + (t * F.tilt * mk).toFixed(2) + "deg) scale(" + sc.toFixed(3) + ")"; c.style.zIndex = String(70 + i); });
     if (typeof cardInfoSync === "function") cardInfoSync();   // (THE CARD POP-OUT beside the risen card, js/cardinfo.js)
+    if (typeof uniGhoSync === "function") uniGhoSync();   // (THE CREATURE OVER THE ENERGY, js/battleui.js)
 }
 // THE DISCARD (the owner, 2026-12-19: "Have a discard option that dulls out the card, you may refresh it [...] the option is available during the turn not after"): a tap on a card already
 // lifts it to be read and a drag plays it, so the dulling has its own control: a small chip on the card's top edge, ✕ DISCARD, while you plan your turn; tapped, the card is dimmed with DISCARD
