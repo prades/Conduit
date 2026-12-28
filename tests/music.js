@@ -53,6 +53,7 @@ check('few pieces are kept decoded through a long battle (whole, the tracks are 
 
 console.log('\noff, and away');
 check('MUSIC: OFF is kept, and then nothing is made or fetched; ON again plays', () => { const S = {}, P = page(S); same(P.sb.musicSet(false), false, 'off'); same(S.conduit_fp_music, '0', 'kept'); const Q = page(S); same(Q.sb.musicOn(), false, 'off the next time'); Q.sb.musicTitleReady(); Q.tap(); Q.go(1); same([Q.ctxs, Q.asked.length], [0, 0], 'made, fetched'); Q.sb.musicToggle(); Q.go(1); ok(Q.names().length > 0, 'on again'); });
+check('a browser whose sound does less than the music needs: no music, no error', () => { const P = page(); vm.runInContext('AudioContext = window.AudioContext = function () { this.createGain = function () { return { gain: {}, connect: function () {} }; }; };', P.sb); P.tap(); P.go(1); same([P.sb.musicCan(), P.asked.length], [false, 0], 'can, fetched'); P.tap(); });
 check('a hidden page is silent, and shown again it goes on', () => { const P = page(); P.tap(); P.go(1); P.hidden = true; P.L['doc visibilitychange'](); same(P.sb.X._mu.ctx.state, 'suspended', 'hidden'); P.hidden = false; P.L['doc visibilitychange'](); same(P.sb.X._mu.ctx.state, 'running', 'shown'); });
 check('the game tells it when a battle ends, before anything is let go; SETTINGS has its row', () => { const s = rd('js/cardbattle.js').match(/function cardBattleEnd\(\) \{[^\n]*/)[0]; ok(/musicBattleEnd\(!_cb\.mkRan &&/.test(s), 'cardBattleEnd'); const q = rd('js/settings.js'); ok(/id: "music"/.test(q) && /case "music":/.test(q), 'SETTINGS'); });
 

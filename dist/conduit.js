@@ -95532,7 +95532,7 @@ try {
     _mu.on = localStorage.getItem(MUSIC.key) !== "0";
 }
 catch (e) { }
-function musicCan() { return typeof window !== "undefined" && !!(window.AudioContext || window.webkitAudioContext) && !(typeof attractOn === "function" && attractOn()) && !(typeof showcaseOn === "function" && showcaseOn()); }
+function musicCan() { return typeof window !== "undefined" && !_mu.broken && !!(window.AudioContext || window.webkitAudioContext) && !(typeof attractOn === "function" && attractOn()) && !(typeof showcaseOn === "function" && showcaseOn()); }
 function musicOn() { return _mu.on; }
 function musicSet(on) {
     _mu.on = !!on;
@@ -95572,13 +95572,21 @@ function musicWake() {
                 navigator.audioSession.type = "ambient";
         }
         catch (e) { }
+        let ctx = null;
         try {
-            _mu.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            ctx = new (window.AudioContext || window.webkitAudioContext)();
+            _muMake(ctx);
         }
         catch (e) {
+            _mu.broken = true;
+            try {
+                if (ctx && ctx.close)
+                    ctx.close();
+            }
+            catch (x) { }
             return false;
         }
-        _muMake(_mu.ctx);
+        _mu.ctx = ctx;
         if (!_mu.timer)
             _mu.timer = setInterval(musicTick, MUSIC.tick);
     }
@@ -95931,7 +95939,7 @@ function _tiBuild(host) {
     host.classList.add("title");
     return el;
 }
-function titleBegin() {
+function titleBegin(start) {
     try {
         if (TITLE.state !== "off" || typeof document === "undefined" || typeof ENGINE_PLAN === "undefined" || !ENGINE_PLAN.title)
             return null;
@@ -95967,7 +95975,14 @@ function titleBegin() {
             musicToggle(); };
         TITLE.raf = requestAnimationFrame(_tiFrame);
         requestAnimationFrame(() => el.classList.add("in"));
-        return new Promise(ok => { TITLE.done = ok; });
+        return new Promise((ok, no) => { TITLE.done = () => { try {
+            if (start)
+                start();
+            ok();
+        }
+        catch (e) {
+            no(e);
+        } }; });
     }
     catch (e) {
         console.error("THE TITLE:", e);

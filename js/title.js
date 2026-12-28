@@ -46,7 +46,7 @@ function _tiBuild(host) {
 }
 
 // ── begin: a promise that comes good when PLAY is tapped; null: no title, the game goes straight on ──
-function titleBegin() {
+function titleBegin(start) {      // (start: what PLAY starts, the game's clock; a promise of it, for the stage runner, or null: no title)
     try {
         if (TITLE.state !== "off" || typeof document === "undefined" || typeof ENGINE_PLAN === "undefined" || !ENGINE_PLAN.title) return null;
         if (typeof VIEW3D === "undefined" || VIEW3D.state !== "ready" || !VIEW3D.view || typeof VIEW3D.view.titleStage !== "function") return null;
@@ -58,7 +58,7 @@ function titleBegin() {
         if (typeof musicTitleReady === "function") musicTitleReady(); if (typeof musicButton === "function") musicButton();
         el.querySelector(".ti-tap").onclick = titleTap; el.querySelector(".ti-play").onclick = titlePlay; el.querySelector(".ti-sound").onclick = e => { e.stopPropagation(); if (typeof musicToggle === "function") musicToggle(); };
         TITLE.raf = requestAnimationFrame(_tiFrame); requestAnimationFrame(() => el.classList.add("in"));
-        return new Promise(ok => { TITLE.done = ok; });
+        return new Promise((ok, no) => { TITLE.done = () => { try { if (start) start(); ok(); } catch (e) { no(e); } }; });
     } catch (e) { console.error("THE TITLE:", e); _tiAway(); return null; }
 }
 function titleTap() { if (TITLE.state !== "wait") return false; TITLE.state = "open"; if (typeof musicWake === "function") musicWake(); TITLE.el.classList.remove("wait"); TITLE.el.classList.add("open"); return true; }

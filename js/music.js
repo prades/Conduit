@@ -21,7 +21,7 @@ const MUSIC = { v: "24e2af40", dir: "audio/", key: "conduit_fp_music", tick: 120
 const _mu = { ctx: null, on: true, raw: new Map(), buf: new Map(), decks: {}, mode: "off", ultTurn: null, ultTill: 0, timer: 0, out: null, log: [] };
 try { _mu.on = localStorage.getItem(MUSIC.key) !== "0"; } catch (e) {}
 
-function musicCan() { return typeof window !== "undefined" && !!(window.AudioContext || window.webkitAudioContext) && !(typeof attractOn === "function" && attractOn()) && !(typeof showcaseOn === "function" && showcaseOn()); }
+function musicCan() { return typeof window !== "undefined" && !_mu.broken && !!(window.AudioContext || window.webkitAudioContext) && !(typeof attractOn === "function" && attractOn()) && !(typeof showcaseOn === "function" && showcaseOn()); }
 function musicOn() { return _mu.on; }
 function musicSet(on) {
     _mu.on = !!on; try { localStorage.setItem(MUSIC.key, _mu.on ? "1" : "0"); } catch (e) {}
@@ -45,8 +45,8 @@ function musicWake() {
     if (!_mu.on || !musicCan() || (typeof document !== "undefined" && document.hidden)) return false;
     if (!_mu.ctx) {
         try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) {}   // (beside another app's sound, not in place of it)
-        try { _mu.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
-        _muMake(_mu.ctx); if (!_mu.timer) _mu.timer = setInterval(musicTick, MUSIC.tick);
+        let ctx = null; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); _muMake(ctx); } catch (e) { _mu.broken = true; try { if (ctx && ctx.close) ctx.close(); } catch (x) {} return false; }      // (a browser whose sound does not do all of this: no music, and nothing else is troubled)
+        _mu.ctx = ctx; if (!_mu.timer) _mu.timer = setInterval(musicTick, MUSIC.tick);
     }
     if (_mu.ctx.state !== "running") { try { const p = _mu.ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
     return true;
