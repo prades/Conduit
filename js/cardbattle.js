@@ -2763,7 +2763,7 @@ CARD_BATTLE.idleCam = { wait: 360, hold: 240, ease: 0.035, back: 0.18, pitch: 10
 // THE FIT (the owner, 2026-12-13, of enemies hidden under the cards and the squad's plates when the camera was turned their way: "Always fit everyone"): lined up, whichever way the camera is turned,
 // it aims and zooms so every fighter, its body and its bar, sits in the open part of the screen: right of the squad's plates, to the screen's right edge (the enemies' panel gone, build 2026-11-17ku), under the banner, above the cards.
 // fill: the share of that space everyone takes, the tighter of across and up; max: never nearer than this (two left close together); ease: a frame, towards it. The agent's, provisional
-CARD_BATTLE.fit = { fill: 0.94, max: 2.6, ease: 0.12, dead: [0.02, 0.005], rest: [0.002, 0.0005] };   // dead: a new aim nearer than this (tiles; a share of the zoom) is let be; rest: this near, it is there (build 2026-11-17ku: the camera comes to rest)
+CARD_BATTLE.fit = { fill: 0.94, max: 2.6, ease: 0.12, dead: [0.02, 0.005], rest: [0.002, 0.0005], under: { zoom: 0.88, up: 0.6 } };   // dead: a new aim nearer than this (tiles; a share of the zoom) is let be; rest: this near, it is there (build 2026-11-17ku: the camera comes to rest)
 let _cbTouchAt = 0;   // the frame of the last touch, key or wheel
 if (typeof window !== "undefined" && window.addEventListener) for (const n of ["pointerdown", "pointermove", "wheel", "keydown", "touchstart"]) window.addEventListener(n, () => { _cbTouchAt = _cbF(); }, { capture: true, passive: true });
 function _cbIdleOk() {   // your planning turn, the battle's camera in place, nothing risen or held
@@ -2898,6 +2898,7 @@ function _cbFitTick() {
         const n = c && e1 ? Math.hypot(e1[0] - c[0], e1[1] - c[1]) : 0, J = n > 1e-6 && e2 ? [(e1[0] - c[0]) / n, (e1[1] - c[1]) / n, (e2[0] - c[0]) / n, (e2[1] - c[1]) / n] : null;   // (the angle, whatever the nearness)
         const still = J && _cb.fitJ && J.every((v, i) => Math.abs(v - _cb.fitJ[i]) < 1e-4); _cb.fitJ = J;
         if (still) { const A = _cbAimAt(cardBattleFighters(), CARD_BATTLE.fit.fill, CARD_BATTLE.fit.max), F = _cb.fit, D = CARD_BATTLE.fit.dead;
+            if (A && typeof battleStageUnder === "function" && battleStageUnder()) { const u = CARD_BATTLE.fit.under, d = _cbCamDir(L) + Math.PI; A[2] *= u.zoom; A[0] += Math.cos(d) * u.up; A[1] += Math.sin(d) * u.up; }   // (THE UNDERGROUND'S BATTLE AREA: a little further back, so its channel is in the picture: docs/BATTLE-STAGE.md §4c)
             if (A && (!F || Math.abs(A[0] - F[0]) > D[0] || Math.abs(A[1] - F[1]) > D[0] || Math.abs(A[2] - F[2]) > D[1] * F[2])) _cb.fit = A; }   // (a hair's change is let be: the labels' easing nudges the aim)
     } else _cb.fitJ = null;
     if (_cb.fit) { if (!_cb.fitNow) _cb.fitNow = cl ? [cl[0], cl[1], cl[2]] : _cb.fit.slice(); const e = CARD_BATTLE.fit.ease, N = _cb.fitNow, F = _cb.fit, R = CARD_BATTLE.fit.rest; for (let i = 0; i < 3; i++) N[i] += (F[i] - N[i]) * e;

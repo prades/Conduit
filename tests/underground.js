@@ -46,8 +46,8 @@ async function boot(store, search) {
         const T = require(path.join(ROOT, 'tools/sewerdungeon.js')); same(rd(T.OUT) === T.text(), true, 'the made map is stale: run node tools/sewerdungeon.js');
     });
     const G = await boot({});
-    check('with nothing in the address its 54 pieces are in the map (the West Entrance among them), each with hex tiles, and the map has no error', () => {
-        const r = G.J(`({ n: _fp.F.rooms.filter(r => r.id.slice(0, 3) === 'sd_').length, hex: _fp.F.rooms.filter(r => r.id.slice(0, 3) === 'sd_').every(r => r.raw.hex_tiles === true), ent: _fp.F.byId.has('sd_west_entrance'), on: SEWER_DUNGEON_ON, old: OLD_SEWERS_ON, errors: facilityValidate(_fp.F).errors })`);
+    check('with nothing in the address its 54 pieces are in the map (the West Entrance among them; its battle area\'s three, js/facilitymap.js UNDER_STAGE_MAP, not counted), each with hex tiles, and the map has no error', () => {
+        const r = G.J(`({ n: _fp.F.rooms.filter(r => r.id.slice(0, 3) === 'sd_' && !r.raw.stage).length, hex: _fp.F.rooms.filter(r => r.id.slice(0, 3) === 'sd_').every(r => r.raw.hex_tiles === true), ent: _fp.F.byId.has('sd_west_entrance'), on: SEWER_DUNGEON_ON, old: OLD_SEWERS_ON, errors: facilityValidate(_fp.F).errors })`);
         same(r.on, true, 'SEWER_DUNGEON_ON'); same(r.old, false, 'OLD_SEWERS_ON'); same(r.n, 54, 'its pieces'); same(r.ent, true, 'the West Entrance'); same(r.hex, true, 'a piece without hex tiles'); same(r.errors.join(' | '), '', 'the map\'s errors');
     });
     check('the old Sewers are gone: no room `sewers`, and nothing in the map names it (props, decor, portals, connections, stations, pickups, rubble, the relays); the subway is drawn under the arena', () => {
@@ -228,7 +228,7 @@ async function boot(store, search) {
         try { facilityBlackoutSet(false); gameState.running = true; if (_fp.tut && _fp.tut.script) { _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; }
           var V = VIEW3D.view, step = function (k) { for (var i = 0; i < k; i++) { if (V && V.dry) V.dry(i < k - 1); render(); } };
           undergroundPlace(); step(3); out.showing = view3dShowing(); out.room = (facilityRoomAt(player.x, player.y, _fp.F) || {}).id;
-          var sd = _fp.F.rooms.filter(function (r) { return r.id.slice(0, 3) === 'sd_'; }); out.pieces = sd.length; out.unbuilt = sd.filter(function (r) { return !V.covers(r.id); }).map(function (r) { return r.id; });
+          var sd = _fp.F.rooms.filter(function (r) { return r.id.slice(0, 3) === 'sd_'; }); out.pieces = sd.filter(function (r) { return !r.raw.stage; }).length; out.unbuilt = sd.filter(function (r) { return !V.covers(r.id); }).map(function (r) { return r.id; });
           var L = V.world.sewerLook; out.lookErr = V.world.sewerLookError || null; out.hex = L ? L.checks.hexTiles : null;
           sewerDungeonCulvertToggle('sd_culvert_west'); step(3); out.low = undergroundWaterLevel('sd_culvert_west'); sewerDungeonCulvertToggle('sd_culvert_west'); step(3);
         } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }

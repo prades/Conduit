@@ -1308,3 +1308,32 @@ const BATTLE_STAGE_MAP = {
         { id: "stage_light_2", room: "battle_stage", kind: "light", at: [210, 190], radius: 160, colour: "#c8f0ff", a: 0.2 },
     ],
 };
+// ─────────────────────────────────────────────────────────
+//  THE UNDERGROUND'S BATTLE AREA (docs/BATTLE-STAGE.md §4c; the owner, 2026-12-28: "a proper underground battle area, make it near a channel"; of a set drawn for it, "I don't like it", "Real
+//  underground textures please"): the place a battle started in The Underground is seen in
+// ─────────────────────────────────────────────────────────
+// Real rooms of The Underground's own kind (ids sd_), so its own builder dresses them (view3d/sewerdress.js: its stone, grates, pipes, plants, lamps, water): a floor, a channel along its north side
+// with its sloped banks, and the walkway across the water. A place to look at only, like the battle stage: no door, nobody ever stands in it. The battle is still on the battle stage's 61 hexes; while
+// it is on, the 3D view lines the world up so this floor lies under them (view3d/gameview.js stageUnder), a hex of this one's on a hex of that one's: `centre`, the tile the field's middle lies on.
+// Drawn from (0, 0), carried to an empty part of the map. Its size, place, lamps and things are the agent's, PROVISIONAL.
+const UNDER_STAGE_MAP = {
+    rooms: [
+        { id: "sd_stage", label: "Battle Area", level: 50, status: "placed", wall_material: "solid", interior: true, stage: true, sewer_dungeon: "floor", hex_tiles: true, polygon: [[70, 170], [450, 170], [450, 650], [70, 650]], edge_kinds: ["deck_rail", "wall", "wall", "wall"] },
+        { id: "sd_stage_channel", label: "Battle Area", level: 40, status: "placed", wall_material: "solid", interior: true, stage: true, sewer_dungeon: "water", hex_tiles: true, polygon: [[70, 70], [450, 70], [450, 170], [70, 170]], edge_kinds: ["open", "wall", "open", "wall"] },
+        { id: "sd_stage_far", label: "Battle Area", level: 50, status: "placed", wall_material: "solid", interior: true, stage: true, sewer_dungeon: "walk", hex_tiles: true, polygon: [[70, 10], [450, 10], [450, 70], [70, 70]], edge_kinds: ["wall", "wall", "deck_rail", "wall"] },
+    ],
+    offset: [800, 5420],
+    ramps: [
+        { id: "r_sd_stage_bank_n", rooms: ["sd_stage_far", "sd_stage_channel"], shape: "slope", between_levels: [50, 40], descends_toward: "sd_stage_channel", position_status: "placed", zone: { rect: [70, 70, 450, 100], axis: "y", c0: 70, c1: 100 } },
+        { id: "r_sd_stage_bank_s", rooms: ["sd_stage", "sd_stage_channel"], shape: "slope", between_levels: [50, 40], descends_toward: "sd_stage_channel", position_status: "placed", zone: { rect: [70, 140, 450, 170], axis: "y", c0: 170, c1: 140 } },
+    ],
+    props: [
+        { id: "sd_stage_water", room: "sd_stage_channel", shape: "poly", poly: [[70, 70], [450, 70], [450, 170], [70, 170]], status: "placed", kind: "river", sewer_dungeon: "water" },
+        { id: "sd_stage_culvert", room: "sd_stage_channel", shape: "rect", rect: [70, 70, 74, 170], status: "placed", kind: "culvert", note: "the channel comes in here" },
+        { id: "sd_stage_crate_1", room: "sd_stage", shape: "rect", rect: [430, 190, 450, 210], status: "placed", kind: "crate" }, { id: "sd_stage_crate_2", room: "sd_stage", shape: "rect", rect: [410, 170, 430, 190], status: "placed", kind: "crate" },
+        { id: "sd_stage_drums", room: "sd_stage", shape: "rect", rect: [110, 290, 130, 310], status: "placed", kind: "garage_drums" }, { id: "sd_stage_rubble", room: "sd_stage", shape: "rect", rect: [430, 350, 450, 390], status: "placed", kind: "rubble_heap" },
+    ],
+    floors: [{ room: "sd_stage", style: "concrete", colour: "#5a646c" }, { room: "sd_stage_channel", style: "concrete", colour: "#59626a" }, { room: "sd_stage_far", style: "concrete", colour: "#7b858c" }],
+    decor: [[110, 22], [210, 22], [310, 22], [410, 22]].map((p, i) => ({ id: "sd_stage_far_light_" + (i + 1), room: "sd_stage_far", kind: "light", at: p, radius: 110, colour: "#ffcf8a", a: 0.16 }))
+        .concat([[82, 230], [82, 380], [438, 250], [438, 330], [438, 430], [82, 530], [438, 550], [170, 638], [350, 638]].map((p, i) => ({ id: "sd_stage_light_" + (i + 1), room: "sd_stage", kind: "light", at: p, radius: 110, colour: "#ffcf8a", a: 0.16 }))),
+};

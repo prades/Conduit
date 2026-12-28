@@ -1171,7 +1171,7 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 ### 9.49 One hand, a discard pile, no SHUFFLE (the owner, 2026-12-25; **Implemented**, build `2026-11-17vc`)
 **Supersedes** §9.44's energy bank, §9.46's caps at the Instinct level, §9.47's opening energy and the SHUFFLE card (§2.5a, §9.37, §9.40): energy and tactic cards are one deck again, drawn into one hand of seven (five at first, then the Instinct level), everything used goes to a discard pile that is seen, an empty deck draws nothing. The rules, the readings and what is owed: `DECK-ECONOMY.md`.
 
-### 9.50 Archetypes: a card and its action earn Instinct (the owner, 2026-12-28; **Implemented**, branch `claude/start-game-project-HSh7Z`, build `2026-12-28ZZ`)
+### 9.50 Archetypes: a card and its action earn Instinct (the owner, 2026-12-28; **Implemented**, branch `claude/start-game-project-HSh7Z`, build `2026-12-28t`)
 
 - **The owner:** "when it comes to synergies, you get instinct level whenever you play a fire card with a fire follower attack, but we need to make it more. We need to make it to where there's archetypes within the cards like attacking, blocking, moving, and harvesting maybe, and you get instinct from using cards and performing the action".
 - **Asked in question boxes, the owner's picks:** when it pays: **"Card plus the matching action"**; added to what earns today or in its place: **"Replace the element match"**; harvest: **"Yes: only gaining new energy"**; how the cards get theirs: **"I tag by what each does, shown on the card"**.
