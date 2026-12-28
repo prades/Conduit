@@ -14,7 +14,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **METAL's three** have their Ultimates' pictures in the evolve room and their places in the Bible.
 - **Known:** every robot plays the starter cards till the arena's four have each been beaten three times (2026-12-27), so his PLATES are not seen before that; how he plays changes all the same.
 - **Files:** `js/circuit.js`, `js/circuitcards.js`, `js/config.js`, `js/decks.js`, `js/clinic.js`, `js/dialogue.js`, `js/infodex.js`, `js/battleui.js`; `view3d/salvagebot.js`, `view3d/gameview.js`; `tools/ultshots.js`; `bible.html`; the tests.
-- **Verified:** the suites the change touches (`tests/circuit.js`, `cardbattle.js`, `metalcards.js`, `clinic.js`, `deck88.js`, `wards.js`, `arenabots.js`, `infodex.js`, `bible.js`) pass, and he was looked at in a real browser: standing, asking and in a battle. **Not verified yet:** the full run on this build (still going as this is written); on an iPad; by a person.
+- **Verified:** the full run on this build merged with main's `zr` (commit `450e9431`, 170 suites, 21.1 min): 167 passing; the three that failed were lists or a check of this change not brought up to date (`evolveroom`: METAL on the wheel; `damage`: GROUND's Index entry; `metalcards`: a check that gave SIR SALVAGE too little energy), put right and run again, no game code changed after the run. Looked at in a real browser: standing, asking and in a battle. **Not verified:** on an iPad; by a person.
 
 ### Build `2026-11-17zr` · branch `claude/element-chart` (over main's `zq`) · METAL ENERGY IS A HOT BAR
 - **The owner:** "Metal energy let's do 20. versions"; of the sheet, the hot bar circled: "This one actually".
