@@ -5523,6 +5523,13 @@ function _cbPressTile(e) {   // the floor hex under a point of the screen, { x, 
     const V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view ? VIEW3D.view : null; if (!V || typeof toCanvas !== "function" || typeof cardShapeTileAt !== "function") return null;
     const p = toCanvas(e.clientX, e.clientY); return cardShapeTileAt(p[0], p[1], V);
 }
+// A TAP ON ONE OF YOURS ON THE FLOOR PULLS UP ITS ATTACKS (the owner, 2026-12-28: "whenever you select a creature on the map tiles, that it will select the creature's attacks as well. I mean, it will pull them
+// up."): the follower tapped is the one shown, its cards in the fan, by the rule a tap on its tile has (js/cardfan.js: alive, and not yet ordered or with something to take back). Until then a tap on the
+// floor only picked it up to move. True when it is now the one shown
+function cardBattleShowUnit(f) {
+    if (!f || typeof planOn !== "function" || !planOn() || _cb.playing || (_cb.squad || []).indexOf(f) < 0 || !_cbAlive(f) || !(!_cb.acted.has(f) || (typeof _cbHasBack === "function" && _cbHasBack(f)))) return false;
+    if (typeof cubeOpenSet === "function") cubeOpenSet(false); _cb.popPick = f; return true;
+}
 function cardBattlePressDown(e) {   // (never on THE CATALOG'S STAGE: a tap there plays the attack chosen, js/showcase.js)
     if (_cbPress || _cbDrag || (typeof showcaseOn === "function" && showcaseOn()) || !cardBattleActive() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !_cbOnMap(e) || e.isPrimary === false) return false;
     const f = _cbDragAlly(e);
@@ -5546,6 +5553,7 @@ function cardBattlePressUp(e, cancel) {
     if (!P.f) { const f = _cb.sel; _cb.sel = null; if (P.moved || !f || !_cbMayWalk(f)) return true;   // (a tap with one picked: on a lit hex, its MOVE order; elsewhere, it is put down)
         const t = _cbPressTile(e); if (t && _cbStepPath(f, t.x, t.y)) cardBattlePlay(f, "walk", null, t); _cbRefresh(); return true; }
     if (P.moved) return true;
+    cardBattleShowUnit(P.f);   // (ITS ATTACKS PULLED UP: a tap on it on the floor shows its cards, as a tap on its tile does)
     if (_cb.sel === P.f) { _cb.sel = null; _cbRefresh(); return true; }   // (tapped again: put down)
     if (!_cbMayWalk(P.f)) { _cb.sel = null; _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(P.f) : "IT") + " \u00b7 " + _cbWalkWhy(P.f), until: _cbF() + 120 }; _cbRefresh(); return true; }
     _cb.sel = P.f; _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(P.f) : "IT") + " \u00b7 TAP A LIT HEX TO MOVE", until: _cbF() + 120 }; _cbRefresh(); return true;

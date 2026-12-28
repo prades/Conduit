@@ -675,7 +675,11 @@ const CARD_AURA = {
     col: "#5ff0ff", rim: "#c8fdff", dark: "rgba(4,36,56,0.45)",   // its light (a bright cyan, apart from the gold of the square under the finger), its rim, and a thin dark line under the rim (seen on the pale floor)
     fill: [0.07, 0.45], held: 1.35, // the hex's light from its middle (faint: the creature stands there) to its rim; with a card picked up, this much stronger
     glow: 0.3, glowW: 12,   // the soft light round the rim (a wide faint stroke, points)
-    breathe: 0.12           // how far the light rises and falls (a slow pulse)
+    breathe: 0.12,          // how far the light rises and falls (a slow pulse)
+    // ONLY WHILE A CARD IS HELD (the owner, 2026-12-27, of the lit hexes under their followers with nothing picked up: "These little highlighted tiles are still happening [...] What are they?"; 2026-12-28:
+    // "Only show the cyan tiles while I'm holding a card"): no light for the cards merely in sight; the hexes light for the card dragged, or the one risen in the fan (the agent's reading of "holding":
+    // a card tapped up counts, as it has since 2026-12-05), and go out when it is let go or put down
+    heldOnly: true
 };
 function cardAuraOn() { return typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]aura=off(&|$)/.test(location.search || "")); }
 const _ca = { key: "", list: [], heldOn: false, turn: null, tn: 0 };
@@ -747,7 +751,8 @@ function _caKey(H) {
 }
 function cardAuraUpdate(force) {
     if (!cardAuraOn() || !_caYourRound()) { _ca.list = []; _ca.key = ""; _ca.heldOn = false; return _ca.list; }
-    const H = _caHeld(), k = _caKey(H);
+    const H = _caHeld(); if (!H && CARD_AURA.heldOnly) { _ca.list = []; _ca.key = ""; _ca.heldOn = false; return _ca.list; }   // (ONLY WHILE A CARD IS HELD, the owner, 2026-12-28: below)
+    const k = _caKey(H);
     if (force || k !== _ca.key) { _ca.key = k; _ca.heldOn = !!H; try { _ca.list = _caList(H); } catch (e) { _ca.list = []; } }
     return _ca.list;
 }
