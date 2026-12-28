@@ -1839,6 +1839,9 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 ## METAL's cards (2026-12-28, proposed; `CARD-REDESIGN.md` §6.11)
 The nine cards and FORGE as listed, before they are built; what may be a PLATE; the METAL robot, an interview.
 
+## More companies in every element (2026-12-28, proposed; `CARD-REDESIGN.md` §6.12)
+The word to build the nine moves and the eight new cards, and the open points there.
+
 ## The species' habits (2026-12-28, proposed; `CARD-REDESIGN.md` §7)
 1. SPINE-LEG's SHED: by itself whenever it attacks with energy on it (the agent's pick), or your choice each time?
 2. JELLY: heals on every card that goes back into your deck (the agent's pick), or only on RECYCLE cards?

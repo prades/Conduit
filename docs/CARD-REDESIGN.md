@@ -599,7 +599,41 @@ The owner, to that session: "we need metal cards, and like more of the companies
 | ASSEMBLY LINE | MOREWATT! | 2 | RESONANCE, both sides: the first card each side plays each round becomes a PLATE, not a card of the discard pile |
 
 **Open:** may an energy card be a PLATE; ASSEMBLY LINE with a card no follower plays; where SHRAPNEL's PLATES go (suggested: the discard pile), its damage and its turns of BLEEDING; the OVERLOADs and the makers' traits on them; a METAL robot (an interview first), without which no player meets the element. **To measure:** 5 PLATES are 40% less, over a BLOCK's half. No card costs 3, since METAL energy cannot be had yet.
-**More companies in every element** (FIRE is nearly all GRUDGE HEAVY's, FLUX ELSEWHERE's, TOXIC HONEYBANE's): being drafted with the owner by the same session; no card changes maker till they decide.
+**More companies in every element:** §6.12.
+
+### 6.12 More companies in every element (**Proposed**, 2026-12-28; the Quests and Storyline session's plan, sent here at the owner's word; nothing built)
+The owner: "more of the companies need to represent its archetype"; "we also need to figure out how the other corporations can touch the other element". Shown the plan and asked whether to send both steps here: "Yeah, yeah. Yep." The word to build not given. *The plan, names and numbers are that session's, provisional.*
+
+**The rule:** the element is the trick, the company is the job. A company in another element keeps its own job and does it with that element's trick. Goal: at least four companies in every element.
+
+**Step 1, nine cards change company** (each takes the new one's look and trait):
+
+| Card | From | To |
+|---|---|---|
+| OVERCHARGE | MOREWATT! | GRUDGE HEAVY |
+| CONDUIT | MOREWATT! | ELSEWHERE |
+| BAIT | ELSEWHERE | MOTHERWALL |
+| WARP FIELD | ELSEWHERE | MOREWATT! |
+| CORRODE | HONEYBANE | GRUDGE HEAVY |
+| REAP THE ROT | HONEYBANE | MOREWATT! |
+| CRUSHING TIDE | ELSEWHERE | GRUDGE HEAVY |
+| PERMAFROST | KELVIN+CROSS | MOTHERWALL |
+| EARLY BLOOM | HONEYBANE | MOREWATT! |
+
+**Step 2, eight new cards:**
+
+| Card | Element | Maker | Cost | What it does |
+|---|---|---|---|---|
+| FIREWALL | FIRE | MOTHERWALL | 1 | on a block: BURN a card of your hand; the first hit does no damage and the attacker is BURNING 2 turns |
+| HEAT SEEKER | FIRE | KELVIN+CROSS | 1 | this attack: cannot miss a BURNING enemy, +40% damage to it |
+| CAUTERIZE | FIRE | HONEYBANE | 1 | its turn: BURN a card of your hand; it heals 25% and loses its harmful statuses |
+| BLINDSIDE | FLUX | GRUDGE HEAVY | 2 | this attack: +60% damage to an enemy pushed, pulled or swapped this round |
+| HAZMAT | TOXIC | MOTHERWALL | 1 | on a block: each attacker is POISONED 2 turns; DUMP 1 card of their deck |
+| BREAKWATER | WATER | MOTHERWALL | 1 | on a block: RECYCLE 1 random card for each hit it takes, up to 3 |
+| COLD PACK | ICE | HONEYBANE | 1 | its turn: a card of your hand goes ON ICE; it heals 20% |
+| HEAVY PETAL | BLOSSOM | GRUDGE HEAVY | 2 | this attack: +8% damage for each card that went back into your deck this battle, up to +80%. A STACKER |
+
+**Open:** OVERLOAD on the five that become or are GRUDGE HEAVY's (OVERCHARGE, CORRODE, CRUSHING TIDE, BLINDSIDE, HEAVY PETAL), and CORRODE's REFILL taken off; WARRANTY on BAIT (whom does it guard?) and PERMAFROST; HAZMAT's DUMP 1 in all or 1 an attacker; FIREWALL and CAUTERIZE with an empty hand; MOTHERWALL at 23 cards with METAL's; SPARK's RESONANCE card changing company. None measured. With the species' SOAK UP and RETURN (§7), more cards go home: HEAVY PETAL grows faster.
 
 ## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; **Proposed**: the agent's draft, nothing built)
 What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, to approve; each is measured when built.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.
