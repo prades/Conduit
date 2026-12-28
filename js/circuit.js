@@ -163,7 +163,7 @@ const CIRCUIT = {
     // NOT IN HERE (the owner, 2026-12-06, of the Experiment Lab's bay, too small for a battle to be laid out: "Hangs out, fights outside"): challenged where there is not `fightRoom` tiles of
     // open floor round it, a robot says so and leads the way to the nearest spot that has, and the battle starts there; after it, it walks back. The agent's numbers, provisional
     fightRoom: 3.5, leadPace: 0.05,
-    reward: { pack: "pack1" },   // a first win's booster pack (opened free)
+    reward: { pack: "company" },   // a first win's booster pack (opened free): one of the six companies', an even chance (js/cards.js equipPackPrize; PACK 1 till then), or a pack's id
     // A WIN'S EGG (the owner, 2026-12-13: "Followers, under 3", "All Carriers"; circuitEggWon below): given while you own fewer than `under` followers; its class your choice of `classes`; `line` a
     // Carrier's words with its box when the tutorial has none for it (the agent's, PROVISIONAL)
     // SUPERSEDED 2026-12-18 (the owner: "I don't think the carriers should give followers or eggs"; "No Carrier, tutorial kept"): `on` false, no Carrier gives an egg after the tutorial
@@ -462,7 +462,7 @@ function _ciGlide(r) {
 }
 // A FIRST WIN's reward: a booster pack, opened free, with the reveal you know (as a chest's: js/chests.js)
 function circuitReward(r) {
-    const pack = typeof EQUIP_PACKS !== "undefined" ? EQUIP_PACKS.find(p => p.id === CIRCUIT.reward.pack) : null; if (!pack || typeof equipPackOpen !== "function") return false;
+    const pack = typeof equipPackById !== "function" ? null : CIRCUIT.reward.pack === "company" ? equipPackPrize() : equipPackById(CIRCUIT.reward.pack); if (!pack || typeof equipPackOpen !== "function") return false;
     const ids = equipPackOpen(undefined, pack, true); let shown = false;
     if (ids && typeof cardsRevealFound === "function") try { shown = cardsRevealFound(); } catch (e) { shown = false; }
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: shown ? "A BOOSTER PACK!" : "A BOOSTER PACK", color: "#d9b8ff", life: 110, vy: -0.03 });

@@ -50,7 +50,7 @@ const PROBE = body => `window.__errs = []; window.addEventListener('error', func
     const tear = async (from, to, n) => { const s = strip(); ptr('pointerdown', s.l + s.w * from, s.y); for (let i = 1; i <= (n || 8); i++) ptr('pointermove', s.l + s.w * (from + (to - from) * i / (n || 8)), s.y); await wait(20); };
     const buy = async id => { const q = '#cardsRoot .gs-pack[data-pack="' + id + '"] .cd-btn:not(.cd-boxbtn)'; Q(q).click(); await wait(30); const s = shardCount; Q(q).click(); return s; };
     const flipAll = async () => { const seen = []; while (true) { await until(() => _po.done || _po.tap, 'the next step'); if (_po.done) return seen; seen.push({ at: _po.at, up: _po.cards.map(c => c._up ? 1 : 0).join(''), hint: T(_po.hint), tense: _po.ov.classList.contains('tense') }); mid(); await wait(10); } };
-    const end = () => ({ cards: _po.cards.map(c => ({ id: c._it.id, bars: c._it.bars, n: c._it.n, have: c._it.have, tag: T(c._tag), up: !!c._up, box: (r => [r.left, r.top, r.right, r.bottom].map(Math.round))(c._flip.getBoundingClientRect()) })), chips: _po.chips.map(c => T(c)), acts: acts(), skip: !_po.skip.classList.contains('off'), left: T(Q('.po-left')) });
+    const end = () => ({ cards: _po.cards.map(c => ({ id: c._it.id, bars: c._it.bars, n: c._it.n, have: c._it.have, tag: T(c._tag), up: !!c._up, box: (r => [r.left, r.top, r.right, r.bottom].map(Math.round))(c._flip.getBoundingClientRect()) })), chips: _po.chips.map(c => T(c.querySelector(':scope > b')) + ' ' + T(c.querySelector(':scope > span'))), printed: _po.chips.map(c => (c.querySelector(':scope > i .mk') || { className: '' }).className.replace(/^.*mk-(\\w+) ly-(\\w+).*$/, '$1 $2')), acts: acts(), skip: !_po.skip.classList.contains('off'), left: T(Q('.po-left')) });
     try { gameState.running = true; if (typeof dialogueClear === 'function') dialogueClear(); _simStep = function () {};
       /* (this browser draws hardly a frame while the page's script runs, so the clock of what moves is turned here, 25 ms a turn: what is moving, the frames asked for, a size that changed) */
       window.ResizeObserver = class { constructor(f) { this.f = f; } observe(e) { let w = e.offsetWidth; this.t = setInterval(() => { if (e.offsetWidth !== w) { w = e.offsetWidth; this.f(); } }, 30); } disconnect() { clearInterval(this.t); } };
@@ -64,7 +64,7 @@ const GAME = '?dev&engine=3d&battles=cards&instinct&uniform&tutorial=skip';
 const ONE = `
     cardShopOpen(); await wait(300);
     out.shelf = QA('#cardsRoot .gs-pack').map(t => { const im = Array.from(t.querySelectorAll('.gs-packart img')); return [t.dataset.pack, im.length, im.every(i => i.getAttribute('src').indexOf('img/packs/' + t.dataset.pack + '.webp?v=' + IMG_PACKS[t.dataset.pack]) === 0 && i.naturalWidth === 564)]; });
-    const s0 = await buy('pack1'); out.spent = s0 - shardCount; const L = equipPackLast, sold = shardCount, stock = JSON.stringify(tacticStock); await wait(500);
+    const s0 = await buy('grudge'); out.spent = s0 - shardCount; const L = equipPackLast, sold = shardCount, stock = JSON.stringify(tacticStock); await wait(500);
     out.up = [cardsRevealOpen(), packOpenUp(), QA('.cr-overlay').length, Q('#cardsRoot').classList.contains('po-up')];
     await until(() => _po.drag, 'the pack to be torn'); out.hint = T(_po.hint); for (const a of document.getAnimations()) if (/^po(Under|Clear)$/.test(a.animationName)) a.finish();   /* (the room's fade, 0.4 s of a clock this browser may not have turned yet) */
     out.under = getComputedStyle(Q('#cardsRoot .cd-body')).visibility; const ov = Q('.cr-overlay'); cardsRender(); cardsRender();
@@ -81,7 +81,7 @@ const ONE = `
     cardsClose(); await wait(300); out.shut = [cardsPanelOpen, packOpenUp()];`;
 // a box; two of each; a chest's pack; the iPad turned; less motion; a card to equip
 const MORE = `
-    cardShopOpen(); await wait(200); const boxb = '#cardsRoot .gs-pack[data-pack="pack1"] .cd-boxbtn'; const b0 = shardCount; Q(boxb).click(); await wait(30); Q(boxb).click(); await wait(200); out.boxPaid = b0 - shardCount; const all = _cdReveal.box.all; out.left = T(Q('.po-left'));
+    cardShopOpen(); await wait(200); const boxb = '#cardsRoot .gs-pack[data-pack="grudge"] .cd-boxbtn'; const b0 = shardCount; Q(boxb).click(); await wait(30); Q(boxb).click(); await wait(200); out.boxPaid = b0 - shardCount; const all = _cdReveal.box.all; out.left = T(Q('.po-left'));
     Q('.po-skip').click(); await until(() => _po.done, 'the first of the box'); out.first = end(); out.firstOwn = all[0].ids.map(id => [id, all.filter(r => r.ids.indexOf(id) >= 0).length, tacticOwned(deckKeyId(id))]);
     btn('NEXT PACK').click(); await wait(100); out.next = [T(Q('.po-left')), _po.at, _cdRevealQueue.length]; Q('.po-skip').click(); await until(() => _po.done, 'the second'); btn('OPEN THE REST').click(); await wait(100); await until(() => _po.done, 'the whole box'); out.whole = end(); out.wholeDeal = [].concat.apply([], all.map(r => r.ids)); out.wholeN = all.reduce((n, r) => n + r.energy.length, 0); out.lite = _po.cards.every(c => !c.querySelector('.po-b, .po-holo'));
     btn('DONE').click(); await wait(60); out.after = [cardsRevealOpen(), cardsPanelOpen, b0 - shardCount];
@@ -102,7 +102,7 @@ const MORE = `
     const boot = q => { const c = vm.createContext(makeBrowserSandbox({}, q)); for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), c, { filename: rel }); } catch (e) {} } return s => vm.runInContext(s, c); };
     const run = boot('?engine=3d&battles=cards&instinct&uniform&tutorial=skip');
     check('every pack the game sells has its foil picture and its light, and there is a card\'s back; no picture of a pack that is not', () => {
-        const ids = JSON.parse(run('JSON.stringify(EQUIP_PACKS.map(p => p.id))')), pics = JSON.parse(run('JSON.stringify(Object.keys(IMG_PACKS))'));
+        const ids = JSON.parse(run('JSON.stringify(EQUIP_PACKS.concat(EQUIP_PACKS_MAKER).map(p => p.id))')), pics = JSON.parse(run('JSON.stringify(Object.keys(IMG_PACKS))'));
         same(ids.filter(id => pics.indexOf(id) < 0), [], 'packs with no foil'); same(pics.filter(p => p !== 'back' && ids.indexOf(p) < 0), [], 'foils with no pack'); ok(pics.indexOf('back') >= 0, 'no back'); same(ids.filter(id => !run('PACK_OPEN.light.' + id)), [], 'packs with no light');
         same(run('PACK_OPEN.rarity.length'), 7, 'a light a rarity');
     });
@@ -122,7 +122,7 @@ const MORE = `
         const clean = r => { ok(!r.none, 'no result'); same(r.threw || '', '', 'threw'); same(r.errs, [], 'errors'); }, bars = l => l.map(c => c.bars), asc = l => l.every((x, i) => !i || x >= l[i - 1]);
         group('A PACK FROM THE SHOP (real browser)');
         check('nothing goes wrong in the page, through all of it', () => { clean(a); clean(b); clean(g); });
-        check('the shelf shows each pack\'s own foil, two of it, at the map\'s address', () => { same(a.shelf, [['pack1', 2, true], ['series2', 2, true], ['double8', 2, true]], 'the shelf'); });
+        check('the shelf shows each pack\'s own foil, two of it, at the map\'s address', () => { same(a.shelf, [['grudge', 2, true], ['motherwall', 2, true], ['morewatt', 2, true], ['double8', 2, true]], 'the shelf'); });
         check('bought, ◆100 is paid once and it opens over the sheet, which is hidden under it and not drawn; the world\'s picture rests; the sheet\'s timer never starts it over', () => {
             same(a.spent, 100, 'paid'); same(a.up, [true, true, 1, true], 'up'); same(a.under, 'hidden', 'the sheet under it'); same(a.rests, 4, 'of 24 steps drawn'); ok(a.kept, 'drawn again'); ok(/SWIPE ACROSS THE TOP/.test(a.hint), a.hint);
         });
@@ -141,8 +141,8 @@ const MORE = `
         check('Escape shuts it and leaves the sheet; shut in the middle of anything, nothing is left behind', () => { same(a.esc, [false, false, 0, true, false], 'Escape'); same(a.seen, 'visible', 'the sheet again'); ok(a.mid.indexOf('LEFT') < 0 && a.mid.length === 5, a.mid.join()); same(a.shut, [false, false], 'shut'); });
         group('A BOX, TWO OF EACH, A CHEST\'S PACK (real browser)');
         check('a box: which pack of six, each card\'s count as of that pack, NEXT PACK, and OPEN THE REST shows all six packs\' cards and energy in one view; ◆500 paid once', () => {
-            same(b.boxPaid, 500, 'paid'); same(b.left, 'PACK 1 · 1 OF 6', 'which'); same(b.first.acts, ['NEXT PACK · 2 OF 6', 'OPEN THE REST'], 'the buttons'); for (const [id, packs, own] of b.firstOwn) same(b.first.cards.find(c => c.id === id).have, own - packs + 1, id + ' as of the first pack');
-            same(b.next[0], 'PACK 1 · 2 OF 6', 'the next'); same(b.next[2], 4, 'left in it'); same(b.whole.cards.reduce((n, c) => n + c.n, 0), 24, 'all its cards'); same(b.whole.cards.map(c => c.id).sort(), Array.from(new Set(b.wholeDeal)).sort(), 'which'); same(b.whole.chips.map(t => +t.match(/^×(\d+)/)[1]).reduce((x, y) => x + y, 0), b.wholeN, 'its energy'); ok(b.lite, 'too much drawn for so many');
+            same(b.boxPaid, 500, 'paid'); same(b.left, 'GRUDGE HEAVY · 1 OF 6', 'which'); same(b.first.acts, ['NEXT PACK · 2 OF 6', 'OPEN THE REST'], 'the buttons'); for (const [id, packs, own] of b.firstOwn) same(b.first.cards.find(c => c.id === id).have, own - packs + 1, id + ' as of the first pack');
+            same(b.next[0], 'GRUDGE HEAVY · 2 OF 6', 'the next'); same(b.next[2], 4, 'left in it'); same(b.whole.cards.reduce((n, c) => n + c.n, 0), 24, 'all its cards'); same(b.whole.cards.map(c => c.id).sort(), Array.from(new Set(b.wholeDeal)).sort(), 'which'); same(b.whole.chips.map(t => +t.match(/^×(\d+)/)[1]).reduce((x, y) => x + y, 0), b.wholeN, 'its energy'); ok(b.lite, 'too much drawn for so many'); ok(b.whole.printed.length && b.whole.printed.every(m => m === 'grudge energy'), 'its energy cards not in its company\'s print: ' + b.whole.printed);
             ok(b.whole.cards.every(c => c.box[0] >= 0 && c.box[1] >= -12 && c.box[2] <= 1180 && c.box[3] <= 740), 'off the screen, or under the buttons'); same(b.whole.acts, ['OPEN ANOTHER BOX · ◆500', 'DONE'], 'its end'); same(b.after, [false, true, 500], 'DONE');
         });
         check('DOUBLE EIGHT: each pair is one card with ×2 on it and one behind it', () => { same(b.pair.cards.map(c => c.n), [2, 2], 'pairs'); same(b.pair.x2, ['×2', '×2'], 'the mark'); same(b.pair.faces, [2, 2], 'two of it'); same(b.pair.chips, [], 'no energy'); ok(b.pair.steps >= 3, 'taps ' + b.pair.steps); });

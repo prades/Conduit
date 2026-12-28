@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17zm`; not stamped, not on main) · THE COMPANIES' OWN PACKS, A SHELF THAT TURNS, ENERGY CARDS PRINTED BY WHO SOLD THEM
+- **The owner:** "the shop has a rotating supply of different manufacturers' cards packs, and when you get the cards from the pack, they all have the same border and stuff, same look, and you get energy cards from there that match that supplier" (2026-12-26); whether that matters in a fight: "Can't tell in a fight" (2026-12-28).
+- **Six packs, one a company,** in place of PACK 1 and SERIES 2 everywhere a pack is sold or given: 4 of its cards, 4 energy cards it printed. Three stand on the shelf with DOUBLE EIGHT's; one changes after every battle (`CARD-SHOP.md` §5b).
+- **Energy cards** wear the frame of the company that printed them, in a pack, in the picker and in the battle's hand; one from no pack wears DOUBLE EIGHT's. Every company's FIRE pays the same (`CARD-MAKERS.md` §4b).
+- **Kept:** the price (◆100), the odds, one PRECISION or better in every pack. KELVIN+CROSS and HONEYBANE have one PRECISION card each, so it is in every pack of theirs. The shop's four packs stand in one row on an iPad, YOUR CARDS under them.
+- **Save:** two new keys, `_makers` in the energy cards' and `shelf` in the cards'; a save without them loads as before.
+- **Files:** `js/cards.js`, `js/energy.js`, `js/cardsui.js`, `js/cardfan.js`, `js/cardmakers.js`, `js/cardface.js`, `js/packopen.js`, `js/cardbattle.js`, `js/chests.js`, `js/circuit.js`, `js/sidequest.js`, `js/circuittutorial.js`, `game.html`, `design/shop/packs/packs.js` and `bake.js`, `img/packs/` (six foils), `tests/companypacks.js` (new), `tests/packopen.js`, `tests/energycards.js`, `tests/cardfan.js`.
+- **Verified:** `companypacks` (12 checks: what each pack deals over 300 openings, the shelf, the save with old and broken ones, the hand), `packopen`, `packs`, `market`, `cardart`, `cards`, `energycards`, `equipnow`, `cardfan`, `cardface`, `cardbattle`, `circuit`, `circuittutorial`, `uniform`; the shop at 1180 x 820 and 1024 x 768, a pack opened and a battle's hand looked at in a real browser (`../design/shop/packs/shots/`). **Not verified:** the full run (owed before it goes on main); a real iPad.
+
 ### Branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17zm`; not stamped, not on main) · EACH CARD TYPE ITS OWN LAYOUT; WHAT A CARD DOES BEHIND ITS WORDS
 - **The owner:** "Let's make each card type have its own layout"; "an impact-like design in the back of these if they're extra damage, if they reduce damage and apply status make a different design"; "If they supply energy design the b[g] that way".
 - **Layouts:** MODIFY, ACT TWICE, TEAM, DIRECT, RESONANCE and gear each lay out their picture and words their own way, in their company's materials; ACTION as it was (`CARD-MAKERS.md` §4d).

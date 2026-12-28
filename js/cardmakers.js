@@ -81,7 +81,7 @@ function _cmKey(M, col) { return !col || col === "#fff" ? M.k : M.light ? _cfMix
 //   DIRECT      a column of picture down the side and an arrow into the words                           RESONANCE  the picture is the whole place, the words under its horizon
 //   ENERGY      the crystal and nothing else, its element on a strip                                    WORN       a shop's tag: a punched hole, the product in a window, who wears it and how rare it is beside it
 // Each has its frame in each maker's materials (img/goods/frame-<maker>-<layout>.webp, node tools/goods.js layouts); the places are game.html's .ly- rules. The words are the same words from the same model
-const CARD_LAYOUT = { modify: "modify", twice: "twice", team: "team", direct: "direct", resonance: "resonance", attach: "energy", worn: "worn" };
+const CARD_LAYOUT = { modify: "modify", twice: "twice", team: "team", direct: "direct", resonance: "resonance", attach: "energy", energy: "energy", worn: "worn" };
 function cardLayoutOf(type) { return Object.prototype.hasOwnProperty.call(CARD_LAYOUT, type) ? CARD_LAYOUT[type] : ""; }
 // WHAT IT DOES, BEHIND ITS WORDS (docs/CARD-MAKERS.md §4e; the owner, 2026-12-28, of the MODIFY cards: "I would like an impact-like design in the back of these if they're extra damage, if they reduce damage
 // and apply status make a different design"; "If they supply energy design the bg that way"): a deck card's words lie on a drawing of what the card does, in its maker's colours:
@@ -133,6 +133,7 @@ function cardMakersWarm(ids, frames) {   // (frames: only the frames these cards
     const get = k => { if (_cmWarm[k]) return; const im = new Image(); im.src = goodsSrc(k); _cmWarm[k] = /^frame-/.test(k) ? im : true; n++; };   // (the frames kept in hand: every card is drawn from them)
     for (const m in CARD_MAKERS) get("frame-" + m);
     for (const id of ids || []) if (cardMakerOf(id)) { get(_cmFrameOf(id)); if (!frames) get(id); }
+    if (typeof energyMakers !== "undefined") for (const el in energyMakers) for (const m in energyMakers[el]) get("frame-" + m + "-energy");   // (the energy cards you hold, by who printed them)
     if (!_cmWarm.fonts && document.fonts && typeof document.fonts.load === "function") { _cmWarm.fonts = true; for (const f of ["MK Stencil", "MK Unbounded", "MK Dela", "MK Michroma", "MK Bodoni", "MK Syncopate", "MK Marker", "MK Archivo"]) try { const r = document.fonts.load("16px '" + f + "'"); if (r && r.catch) r.catch(() => {}); } catch (e) { /* drawn in the fallback letters */ } }
     return n;
 }

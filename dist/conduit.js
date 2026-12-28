@@ -314,7 +314,7 @@ function minimizeControlsMenu() {
 /* js/imgmap.js */
 const IMG_GOODS = { "all_nighter": "c6bf0e39", "amorphous_body": "47315506", "amped": "7452f3a5", "arc_capacitor": "a2557cc9", "ash_ledger": "01510ca2", "attune": "17c86dad", "attuned_core": "a32a6e8f", "backlash": "9d7f7b03", "bad_batch": "4777ac62", "bait": "4caf9d4d", "barnacle_bracer": "5f081c10", "bastion": "ff1e7b05", "bedrock_matrix": "f7fc4bfb", "berserk": "aa70918c", "blast_shield": "544c5056", "bloom_burst": "5f7fb524", "brace": "8fb8087d", "braced": "716f98ab", "breakthrough": "04d549bd", "bulk_buy": "6893b1a4", "bulwark": "c97c9e15", "capacitor": "c112d77e", "capacitor_bank": "c8616665", "cash_out": "f0886708", "catchwire": "309166aa", "cave_in": "cee48dce", "chain_reaction": "0e21e7e1", "charge": "3bacb30d", "charged_wiring": "f079d09c", "chitin_scale": "83ba2550", "cinderbrand": "6ae0fd63", "cleanse": "4ef4f0c2", "cold_case": "85c15ffd", "cold_storage": "3fc83e0b", "conduit_tc": "69599e92", "contagion": "d2e3b7cc", "corrode": "b54b62f6", "corrosive_reservoir": "cbc9a03c", "counter": "06b20280", "cover": "2ecb2322", "crashing_wave": "5c5b58a8", "crushing_tide": "3b50449d", "crystal_spike_trio": "eb4a21c7", "current_rider": "03d2240b", "dead_reckoning": "67a7ef52", "deep_freeze": "291206e6", "deja_vu": "f39e8666", "dewburst": "169103b5", "dirty_work": "831e62be", "discharge": "af96bd80", "double_cell": "a32cc1c7", "double_time": "39b2fa5b", "dump_truck": "94ad4df7", "dynamo": "7afd246d", "early_bloom": "47453d96", "elem_block": "bc132ab9", "elem_surge": "d0f7701f", "ember_plating": "60a5fe65", "encore": "981dff44", "expiration_date": "b083c441", "faultline_talon": "39647388", "feed_the_fire": "9d9b8143", "fester": "ae392aea", "field_multitool": "37e22bb9", "field_rig": "48a9c260", "finish": "fa13c33d", "finisher": "94486bf5", "flanker": "81e8d25f", "flash_freeze": "ba88160d", "flashpoint": "1c9bca36", "flux_cell": "30a1da1b", "focus": "d8f1cb2a", "focusing_prism": "25e2e52b", "follow_up": "cf5df7b1", "for_the_fallen": "f4643b73", "frame-double8-action-energy": "8146c61e", "frame-double8-direct": "668c3008", "frame-double8-energy": "07bbabbc", "frame-double8-modify-guard": "b83d2ffe", "frame-double8-modify-impact": "58a1e101", "frame-double8-modify": "00af8d0b", "frame-double8-resonance": "2c57217c", "frame-double8-team-guard": "69da1f73", "frame-double8-team": "99f82bfa", "frame-double8-twice": "242c0d47", "frame-double8-worn": "396f1214", "frame-double8": "4d510519", "frame-elsewhere-action-blind": "32926eb8", "frame-elsewhere-action-impact": "4066ca61", "frame-elsewhere-action-shred": "939654f0", "frame-elsewhere-action-slow": "6b83082e", "frame-elsewhere-action-soak": "a202a4b8", "frame-elsewhere-direct": "e4d3ffc1", "frame-elsewhere-energy": "c794fc53", "frame-elsewhere-modify-impact": "545a4625", "frame-elsewhere-modify-soak": "e7175b4a", "frame-elsewhere-modify": "474e5c85", "frame-elsewhere-resonance-impact": "b9b785d2", "frame-elsewhere-resonance": "ca39ba4f", "frame-elsewhere-team": "6146f60f", "frame-elsewhere-twice": "f5c71cfc", "frame-elsewhere-worn": "4a4aadf3", "frame-elsewhere": "4dd051c8", "frame-grudge-action-impact": "86fda147", "frame-grudge-direct": "f77ad9c3", "frame-grudge-energy": "4d6f4cdf", "frame-grudge-modify-burn": "a086c943", "frame-grudge-modify-energy": "69c1f4ff", "frame-grudge-modify-impact": "2af3c922", "frame-grudge-modify-poison": "bbb5d835", "frame-grudge-modify": "12366c21", "frame-grudge-resonance-impact": "8f0336cb", "frame-grudge-resonance": "873d09cd", "frame-grudge-team-impact": "c9c18858", "frame-grudge-team": "38c43a83", "frame-grudge-twice": "dbb48b62", "frame-grudge-worn": "dced5aa6", "frame-grudge": "665fbf30", "frame-honeybane-action-energy": "a57433a4", "frame-honeybane-action-poison": "d98fa0c1", "frame-honeybane-direct": "d8965e3e", "frame-honeybane-energy": "af8117ce", "frame-honeybane-modify-impact": "9cde98ee", "frame-honeybane-modify-poison": "78bd1bb6", "frame-honeybane-modify-shred": "1dd2b825", "frame-honeybane-modify": "3e88ae66", "frame-honeybane-resonance": "4358e133", "frame-honeybane-team": "c42b5c7d", "frame-honeybane-twice": "f79da2de", "frame-honeybane-worn": "ce4eb9e4", "frame-honeybane": "aab7adc0", "frame-kelvin-action-impact": "66ac0372", "frame-kelvin-action-shred": "bf45a217", "frame-kelvin-direct": "8243f9c0", "frame-kelvin-energy": "29075012", "frame-kelvin-modify-guard": "414eced5", "frame-kelvin-modify-impact": "ca0dedd8", "frame-kelvin-modify-slow": "0922dd55", "frame-kelvin-modify": "c3578f5f", "frame-kelvin-resonance": "cdc8b95c", "frame-kelvin-team": "0465e70a", "frame-kelvin-twice": "39009e99", "frame-kelvin-worn": "04b5640a", "frame-kelvin": "ad68992d", "frame-morewatt-action-energy": "c6e5e6ec", "frame-morewatt-action-glitch": "9f9ca2ee", "frame-morewatt-direct": "bc78d54f", "frame-morewatt-energy": "9b82049d", "frame-morewatt-modify-impact": "78250486", "frame-morewatt-modify-surge": "ba859bdf", "frame-morewatt-modify": "466901b9", "frame-morewatt-resonance-energy": "323a0744", "frame-morewatt-resonance-impact": "72427ae5", "frame-morewatt-resonance": "0a5a577d", "frame-morewatt-team-energy": "b6fd8fa5", "frame-morewatt-team": "179a1d52", "frame-morewatt-twice": "2e265524", "frame-morewatt-worn": "6d4d8e0b", "frame-morewatt": "43e99927", "frame-motherwall-action-guard": "0115c2d2", "frame-motherwall-direct": "05e37cfc", "frame-motherwall-energy": "e15f85f6", "frame-motherwall-modify-energy": "e0b50fc4", "frame-motherwall-modify-guard": "bcd853ec", "frame-motherwall-modify": "cc78ef02", "frame-motherwall-resonance": "680c3f61", "frame-motherwall-team-guard": "1538bc6f", "frame-motherwall-team": "8e9e12dc", "frame-motherwall-twice": "db17fd8f", "frame-motherwall-worn": "17659a83", "frame-motherwall": "eb4ea18f", "frame-offbrand-action-impact": "3a674600", "frame-offbrand-direct": "1c88c33c", "frame-offbrand-energy": "ac05735d", "frame-offbrand-modify": "567eec4f", "frame-offbrand-resonance": "a57c9028", "frame-offbrand-team-energy": "9120ee48", "frame-offbrand-team-guard": "0c032032", "frame-offbrand-team": "e1c70d77", "frame-offbrand-twice": "45c4e173", "frame-offbrand-worn": "d5ccb0c7", "frame-offbrand": "8fc4c2c4", "frontliner": "b335f409", "frost_lining": "97fa5883", "full_tank": "1f85405b", "furnace_heart": "458dc3af", "gabion": "4f40759f", "gambler": "bc70c524", "gel_membrane": "3c49fb8f", "glass_cannon": "f82e2952", "gold_rush": "732f94ed", "guard_break": "c592a44a", "gyro_stabilizer": "602797d5", "hair_trigger": "87d22e3a", "handoff": "042a57f3", "heavy_blow": "b97aea9a", "heavy_load": "f5c1d61b", "high_water": "e8f904dd", "hit_and_run": "a35cf983", "hold_the_line": "ce839f25", "honed_edge": "33c14f71", "house_rules": "53608333", "huddle": "c1b6bdbc", "hunker": "b1845242", "hunter_optics": "eb4cfc6b", "hurl": "37d0d09a", "impact_studs": "9450d668", "inferno_lash": "32d31852", "intercept": "5339dfc6", "jab": "976d899d", "kindle": "c7cb3c36", "landslide": "9fbf890e", "last_stand": "3b8651fa", "late_bloom": "27e56fee", "ley_line": "7b507f90", "linger": "848918cb", "live_feed": "4f6774ef", "long_winter": "c163dc2b", "lost_and_found": "b100b8f9", "lucky_draw": "ed30c6dd", "lucky_swing": "5b34b74b", "mantle_gel": "81153f20", "mark": "baab6ce4", "mend": "a62091bd", "mireblight": "86e43289", "miswire": "bbfa213c", "nacre_pearl": "79d617b1", "nectar_heart": "e5a400f1", "nematocyst": "c7daed76", "nest_egg": "83bc69d1", "nothing_left_to_lose": "2c9ee9f4", "noxious_cloud": "ea58f730", "on_a_roll": "f5b052ab", "open_stance": "1b94f899", "overcharge": "74842ca1", "overclock": "6e0c3750", "overclock_chip": "ff473eda", "overdraft": "b44a5e80", "pace_trade": "cf81ebfa", "pay_dirt": "2b18561f", "perennial": "be290fe1", "perfect_block": "0ba8269f", "permafrost": "28aa2aed", "permafrost_shell": "92909614", "phase_swap_tc": "097c2b9d", "pierce": "f6b04842", "pincer_clamp": "25243108", "planted_feet": "935a0c6a", "poke": "006ccb80", "power_share": "7cafcc8b", "pressure_spur": "4a276d1a", "prototype_x": "65b48837", "pushback": "528c849c", "quake": "7b223471", "quick_step": "93a3a1f4", "rain_check": "3ea2b152", "rally": "965bf891", "raw_power": "34a3e181", "raw_shard": "fd830ae1", "reap_the_rot": "42798196", "refresh": "ca9c9869", "regrowth_sac": "a22d7a6c", "repulsor_pulse": "57bbf7c5", "res_crosscurrent": "de896795", "res_ember_forge": "887ab73f", "res_frosted_ground": "0a3a6d1f", "res_greenhouse": "b307fa98", "res_loose_earth": "0ef462e7", "res_miasma": "4ac1bf74", "res_open_circuit": "3061e271", "res_quarry": "8929a7b1", "res_riptide_current": "1a7952a2", "res_static_field": "b4bfbb2f", "res_thin_air": "55af9c0a", "res_warp_field": "84afca3c", "restore": "b219dcc3", "rime_snare": "6809a0c2", "riposte": "fa663463", "riptide": "ca234b96", "rock_bottom": "2e6ffa40", "rupture_fang": "ee39fae5", "sap_vein": "6439fd14", "sapper": "79ec1342", "seared_charge": "0c1f9fa4", "second_spring": "130f5c84", "second_wind": "8d0a6ab7", "seep": "6e34e46b", "servo_oil": "2a268185", "shatter": "4f48d73f", "shatter_tc": "7c9816d5", "shield_bash": "da95d33c", "shield_wall": "27e045f2", "short_fuse": "06fb40f8", "shoulder_to_shoulder": "63ac8832", "shove": "1e11cc85", "showstopper": "b7070658", "sightline": "27a8b9d5", "siphon_field": "fcb96961", "siphon_slime": "2116e799", "sleight": "c3a6dd83", "smoke_step": "be3e07c1", "snack": "fea9cda0", "snowball": "523032ef", "spare_change": "f82d36f5", "spare_parts_kit": "037cae50", "speed_trial": "9b44ee87", "spiked_plating": "5e36a090", "splash": "1caad143", "split_bolt": "c8394ab5", "spring_tide": "e0e13ea2", "stacked_deck": "2cb83a54", "stalk": "c0108505", "stand_firm": "6d532f2d", "static_field": "6ccdcf00", "static_lock": "46178bab", "steady": "3da4b9ca", "stinger_tendril": "aa4d9394", "storm_heart": "52a16b98", "sure_thing": "59429472", "swap": "b956d478", "tag_team": "05d517de", "temper": "0795fb50", "thorns": "bb2ed30a", "tidal_surge": "661c4b4b", "tide_shell": "65f9e074", "tremor_step": "578f1e34", "undertow": "98780930", "upheaval": "6b1f2faf", "venom_gland": "028c33fe", "virulence": "6b9b7ea8", "void_pull": "2cea0f04", "voltage_field": "e1998d57", "vortex_core": "aa86e7f3", "ward_blossom": "e769f3c5", "ward_core": "78f8d5be", "ward_electric": "08653e05", "ward_fire": "f01d1377", "ward_flux": "a50a04d2", "ward_ground": "3d045ed6", "ward_ice": "fb24b8a6", "ward_metal": "e0a40d87", "ward_rock": "8c15eb5d", "ward_toxic": "48ddf0c1", "ward_water": "85875cfc", "wash_away": "5fff8a4a", "wraithfire": "2e355b4f", "wrecking_ball": "dc98d617" };
 const IMG_FORMCARDS = { "acceleratorbug-block": "2e11e2c4", "acceleratorbug-move": "d3b5fa45", "adobe-block": "65b1c685", "adobe-move": "a52eb984", "amberlash-block": "3e0736d4", "amberlash-move": "c5dcc49e", "blightspider-block": "dffdaf60", "blightspider-move": "ffff5fda", "capstone-block": "30f16b9b", "capstone-move": "05da015d", "coralcrab-block": "8b6c2a3f", "coralcrab-move": "0b73d655", "deadweight-block": "2b57d5b9", "deadweight-move": "c7495c25", "divepod-block": "dfb89e20", "divepod-move": "42ff8a10", "dustfeeler-block": "04a17309", "dustfeeler-move": "c788cd9e", "dustjaw-block": "4be8bc02", "dustjaw-move": "c86f3334", "electroskink-block": "37485fd0", "electroskink-move": "4b3bc0b1", "embercowl-block": "43254efa", "embercowl-move": "c1472dd0", "frame-drone-fire": "b9f58ad4", "frame-drone-flux": "6f962691", "frame-drone-ice": "f7d1d395", "frame-drone-metal": "3f402e9e", "frame-drone-water": "987ce359", "frame-elemental-blossom-plain": "c915c23f", "frame-elemental-blossom": "864021d4", "frame-elemental-electric-plain": "024d2655", "frame-elemental-electric": "cd85bb6a", "frame-elemental-fire-plain": "bcebb807", "frame-elemental-fire": "376af47f", "frame-elemental-ice-plain": "9cbad673", "frame-elemental-ice": "0fdd4ebf", "frame-elemental-metal-plain": "366c78ba", "frame-elemental-metal": "c027488c", "frame-elemental-rock-plain": "6de8ba3b", "frame-elemental-rock": "9f7ab65c", "frame-golem-blossom": "740273f3", "frame-golem-fire": "0e91eb92", "frame-golem-ground": "e9e4f81e", "frame-golem-ice": "3e82f77b", "frame-golem-rock": "5340a19f", "frame-golem-toxic": "83d39aa4", "frame-golem-water": "66290401", "frame-jelly-core": "6a1d3a94", "frame-jelly-electric": "6c170d5f", "frame-jelly-flux": "60a4b69f", "frame-mollusk-blossom": "1acfe103", "frame-mollusk-core": "827de873", "frame-mollusk-flux": "201c47a8", "frame-mollusk-ground": "fd7545d7", "frame-mollusk-rock": "de7ebb29", "frame-spineleg-electric": "02db943a", "frame-spineleg-ground": "8ae2fc92", "frame-spineleg-metal": "43d75e0a", "frame-spineleg-toxic": "48757891", "frame-spineleg-water": "dae57c1a", "fx-blossom": "b171d195", "fx-core": "999e77b3", "fx-electric": "88fd4dab", "fx-fire": "a98081c1", "fx-flux": "7f791089", "fx-ground": "6b19bacc", "fx-grudge-fire": "12b383da", "fx-grudge-ice": "6917efb3", "fx-ice": "f0f48ae3", "fx-kelvin-ice": "db1894a5", "fx-kelvin-plain": "eb7b0a6b", "fx-rock": "31f2085a", "fx-toxic": "af1b9b74", "fx-water": "f9d79146", "gooproxy-block": "57d50f45", "gooproxy-move": "34c7593c", "grindstone-block": "3715ea17", "grindstone-move": "f60fccb7", "hammerslug-block": "3661c658", "hammerslug-move": "a5d43d94", "hornshell-block": "493393ca", "hornshell-move": "0c2fe268", "hovershell-block": "a615ffcb", "hovershell-move": "e3666ace", "hydrastone-block": "40327c9d", "hydrastone-move": "136a48ae", "igloo-block": "91cc7a4b", "igloo-move": "253f1059", "jellyram-block": "38334aaa", "jellyram-move": "dfb74ba0", "maw-block": "de33f064", "maw-move": "91cc3edb", "mimic-block": "7e8af84d", "mimic-move": "195f2a6d", "quillstone-block": "1cfa6eac", "quillstone-move": "4f801130", "rimestar-block": "e664ad65", "rimestar-move": "32b74000", "rotshard-block": "19f79c60", "rotshard-move": "004ab669", "seeper-block": "e96840f5", "seeper-move": "8264cedd", "shrub-block": "99067ba1", "shrub-move": "8a4b8f22", "silverhood-block": "deec2dc9", "silverhood-move": "32605a0f", "sundew-block": "f7ace02f", "sundew-move": "63cf2e4d", "thermite-block": "73e1c689", "thermite-move": "b281be72", "thunderhead-block": "08aa8bf8", "thunderhead-move": "f5c955ed", "tidestrider-block": "ee7df890", "tidestrider-move": "40a95b11", "voidstar-block": "3a9bf23c", "voidstar-move": "4e705146" };
-const IMG_PACKS = { "back": "bf319f1e", "double8": "32dfcd1f", "pack1": "e2dc6c30", "series2": "f22f8636" };
+const IMG_PACKS = { "back": "bf319f1e", "double8": "32dfcd1f", "elsewhere": "900e179a", "grudge": "62693114", "honeybane": "e2e388c5", "kelvin": "59e91e36", "morewatt": "793dc8be", "motherwall": "9bedaebb", "pack1": "e2dc6c30", "series2": "f22f8636" };
 const IMG_MAP = {
     "img/cards/amorphous_body.png": "img/cards/amorphous_body.webp?v=32b78058",
     "img/cards/arc_capacitor.png": "img/cards/arc_capacitor.webp?v=e03a6d7e",
@@ -13343,7 +13343,7 @@ function cardIconPlateUrl(id, col, px) {
 /* js/cardface.js */
 const CARD_FACE = { w: 225, h: 315, longName: 14 };
 const CARD_FACE_TYPES = {
-    modify: ["MODIFY", "modify"], action: ["ACTION", "action"], twice: ["ACT TWICE", "twice"], team: ["TEAM", "team"], direct: ["DIRECT", "direct"], undecided: ["TYPE ?", "undecided"], worn: ["WORN", "worn"], attach: ["ATTACH", "attach"],
+    modify: ["MODIFY", "modify"], action: ["ACTION", "action"], twice: ["ACT TWICE", "twice"], team: ["TEAM", "team"], direct: ["DIRECT", "direct"], undecided: ["TYPE ?", "undecided"], worn: ["WORN", "worn"], attach: ["ATTACH", "attach"], energy: ["ENERGY", "attach"],
     resonance: ["RESONANCE", "resonance"],
 };
 const CARD_FACE_STATUS = { BURNING: "#ff8844", BLEEDING: "#ff5c80", POISONED: "#8cff5a", SOAKED: "#5fb4ff", SHREDDED: "#ff6a5a", SLOWED: "#aeeaff", STUNNED: "#ffee55", GLITCHED: "#fff27a", BLINDED: "#cfd8e3", ASLEEP: "#c9b6ff" };
@@ -13409,7 +13409,7 @@ function cardFaceHTML(o) {
             + (o.sym ? sym(o.sym) : o.elsym && typeof iconSVG === "function" ? iconSVG(o.elsym, "#fff", 74) : "") + "</span>" + badge + "</div>";
     const tag = o.tag ? '<span class="fc-tag"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M0 9h4.5v5H0zM5.8 6h4.5v8H5.8zM11.6 3h4.5v11h-4.5zM17.4 0h4.5v14h-4.5z"/></svg>' + _cfaceEsc(o.tag) + "</span>" : "";
     const band = T ? '<div class="fc-band ' + T[1] + (tag ? " two" : "") + '">' + (_CF_GLYPH[T[1]] || "") + T[0] + (o.typeNote ? "<small>" + _cfaceEsc(o.typeNote) + "</small>" : "") + tag + "</div>" : "";
-    const mk = o.card && typeof cardMakerOf === "function" ? cardMakerOf(o.card) : null;
+    const mk = o.maker && typeof CARD_MAKERS !== "undefined" && CARD_MAKERS[o.maker] ? o.maker : o.card && typeof cardMakerOf === "function" ? cardMakerOf(o.card) : null;
     if (mk)
         return cardMakerFaceHTML(o, mk, { vars, col: c, rar, band, cost });
     const shape = (CARD_FACE_SHAPES[o.shape] || CARD_FACE_SHAPES.one)(c);
@@ -13492,7 +13492,7 @@ function cardMakerNameSize(m, name, room) {
 const CARD_MAKER_FX = [[13, 24], [18, 20], [30, 18], [42, 16.5], [62, 15.2], [999, 14.2]];
 const CARD_MAKER_SAY = 40;
 function _cmKey(M, col) { return !col || col === "#fff" ? M.k : M.light ? _cfMix(col, "#101018", 0.5) : col; }
-const CARD_LAYOUT = { modify: "modify", twice: "twice", team: "team", direct: "direct", resonance: "resonance", attach: "energy", worn: "worn" };
+const CARD_LAYOUT = { modify: "modify", twice: "twice", team: "team", direct: "direct", resonance: "resonance", attach: "energy", energy: "energy", worn: "worn" };
 function cardLayoutOf(type) { return Object.prototype.hasOwnProperty.call(CARD_LAYOUT, type) ? CARD_LAYOUT[type] : ""; }
 const CARD_BACK_SAID = { guard_break: "impact", flashpoint: "burn", dirty_work: "energy", splash: "soak", linger: "poison", res_ember_forge: "impact", res_crosscurrent: "impact", res_quarry: "impact", res_thin_air: "impact", res_open_circuit: "energy" };
 const CARD_BACK_GIVES = ["kindle", "conduit", "reap", "spare", "teamEnergy", "teamOverdraft", "openStance", "dig"], CARD_BACK_LESS = ["cover", "intercept", "wall", "firm", "teamShield", "teamSoft", "teamBlast"], CARD_BACK_MORE = ["expire", "full", "feed", "pyre", "chain", "discharge", "snow", "iced", "egg", "bulk", "gold", "haul", "luck", "tag", "lateBloom", "handoff", "catchwire", "focus", "roll", "quake", "cave", "slide", "tide", "sure", "stalk", "teamFallen", "teamShoulder"];
@@ -13548,6 +13548,10 @@ function cardMakersWarm(ids, frames) {
             if (!frames)
                 get(id);
         }
+    if (typeof energyMakers !== "undefined")
+        for (const el in energyMakers)
+            for (const m in energyMakers[el])
+                get("frame-" + m + "-energy");
     if (!_cmWarm.fonts && document.fonts && typeof document.fonts.load === "function") {
         _cmWarm.fonts = true;
         for (const f of ["MK Stencil", "MK Unbounded", "MK Dela", "MK Michroma", "MK Bodoni", "MK Syncopate", "MK Marker", "MK Archivo"])
@@ -14599,6 +14603,7 @@ function equipReset() {
     equipPackLast = null;
     equipPlayer = [null, null];
     _equipCreditsOwed = 0;
+    shopShelfAt = 0;
     _equipAuraHeld = [];
     _equipAuraRings = [];
     if (typeof energyReset === "function")
@@ -15835,12 +15840,14 @@ function equipRestore(f, cards) {
         f.cards = c;
     return !!f.cards;
 }
-function equipSaveCollect() { const o = { hand: equipHand.slice(), found: equipFound.slice(), player: equipPlayer.slice() }; if (_equipCreditsOwed > 0)
+function equipSaveCollect() { const o = { hand: equipHand.slice(), found: equipFound.slice(), player: equipPlayer.slice() }; if (shopShelfAt)
+    o.shelf = shopShelfAt; if (_equipCreditsOwed > 0)
     o.credits = _equipCreditsOwed; return o; }
 function equipSaveApply(d) {
     if (!d || typeof d !== "object")
         return false;
     const ids = a => (Array.isArray(a) ? a : []).filter((x, i, all) => typeof x === "string" && equipOwns(x) && all.indexOf(x) === i);
+    shopShelfAt = Number.isInteger(d.shelf) && d.shelf >= 0 ? d.shelf % EQUIP_PACKS_MAKER.length : 0;
     equipOwnedSet();
     _equipRetiredOwed = null;
     for (const x of [].concat(Array.isArray(d.hand) ? d.hand : [], Array.isArray(d.found) ? d.found : []))
@@ -15911,11 +15918,21 @@ const EQUIP_PACK3 = {
     kinds: [], rarities: { unrefined: 100 }, guaranteed: { rarity: "unrefined", count: 1 }, keep: "run", unlockNeedsFind: true,
 };
 const EQUIP_PACKS = [EQUIP_PACK, EQUIP_PACK2, EQUIP_PACK3];
-function equipPackById(id) { return EQUIP_PACKS.find(p => p.id === id) || null; }
+const EQUIP_PACKS_MAKER = [["grudge", "GRUDGE HEAVY"], ["motherwall", "MOTHERWALL"], ["morewatt", "MOREWATT!"], ["kelvin", "KELVIN+CROSS"], ["honeybane", "HONEYBANE"], ["elsewhere", "ELSEWHERE"]].map(([m, name]) => ({
+    id: m, maker: m, name, price: 100, size: 4, energy: 4, tactics: true, kinds: [], rarities: { unrefined: 60, refined: 30, precision: 10, prototype: 5 }, guaranteed: { rarity: "precision", count: 1, orHigher: true }, keep: "run", unlockNeedsFind: true,
+}));
+const SHOP_SHELF = { makers: 3 };
+let shopShelfAt = 0;
+function shopShelfMakers() { const n = EQUIP_PACKS_MAKER.length; return Array.from({ length: SHOP_SHELF.makers }, (_, i) => EQUIP_PACKS_MAKER[(shopShelfAt + i) % n]); }
+function shopShelf() { return shopShelfMakers().concat(EQUIP_PACK3); }
+function shopShelfNext() { return EQUIP_PACKS_MAKER[(shopShelfAt + SHOP_SHELF.makers) % EQUIP_PACKS_MAKER.length]; }
+function shopShelfTurn() { shopShelfAt = (shopShelfAt + 1) % EQUIP_PACKS_MAKER.length; return shopShelfAt; }
+function equipPackPrize(rnd) { return EQUIP_PACKS_MAKER[Math.floor((rnd || Math.random)() * EQUIP_PACKS_MAKER.length) % EQUIP_PACKS_MAKER.length]; }
+function equipPackById(id) { return EQUIP_PACKS.find(p => p.id === id) || EQUIP_PACKS_MAKER.find(p => p.id === id) || null; }
 function equipPackOf(c) { return c && c.pack ? equipPackById(c.pack) : null; }
 function equipPackOnSale(pack) { return !!pack && Number.isFinite(pack.price) && pack.price >= 0 && !!pack.rarities && !!pack.guaranteed && pack.size > 0; }
 function equipPacksOnSale() { return EQUIP_PACKS.filter(equipPackOnSale); }
-function equipPacksOpen() { return equipPacksOnSale().filter(p => !equipPackLocked(p)); }
+function equipPacksOpen() { return equipPacksOnSale().concat(EQUIP_PACKS_MAKER).filter(p => !equipPackLocked(p)); }
 function equipPackLocked(pack) {
     if (!pack || !pack.unlock)
         return false;
@@ -15949,7 +15966,7 @@ function equipDewburst(f) {
 function bloomMendMult(src) { const dew = equipDewburst(src); return { k: (1 + Math.max(0, equipBonus(src, "mend") || 0)) * dew, dew: dew > 1 }; }
 function equipPackPool(pack) { return []; }
 function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function")
-    return []; return tacticIds().filter(id => (typeof tacticBanned !== "function" || !tacticBanned(id)) && (typeof tacticD8 === "function" && tacticD8(id)) === (pack.pool === "d8") && !(tacticDef(id) && tacticDef(id).dice && pack.id !== "series2")).map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
+    return []; return tacticIds().filter(id => (typeof tacticBanned !== "function" || !tacticBanned(id)) && (typeof tacticD8 === "function" && tacticD8(id)) === (pack.pool === "d8") && !(tacticDef(id) && tacticDef(id).dice && pack.id !== "series2" && !pack.maker) && (!pack.maker || (typeof cardMakerOf === "function" && cardMakerOf(id) === pack.maker))).map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
 function equipPackDeals(pack) { return equipPackPool(pack).concat(equipPackTactics(pack)); }
 function equipPackCard(id) { return equipCard(id) || (typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic" && typeof tacticCardOf === "function" ? tacticCardOf(deckKeyId(id)) : null); }
 function equipPackIsTactic(id) { return typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic"; }
@@ -16039,7 +16056,7 @@ function equipPackOpen(seed, pack, free, quiet) {
         equipWriteOwned();
     if (typeof shardCount === "number")
         shardCount += paid;
-    const energy = typeof energyPackDeal === "function" ? energyPackDeal(Number.isFinite(seed) ? equipRng(seed + 7919) : null, pack.energy || 0) : [];
+    const energy = typeof energyPackDeal === "function" ? energyPackDeal(Number.isFinite(seed) ? equipRng(seed + 7919) : null, pack.energy || 0, pack.maker) : [];
     equipPackLast = { pack: pack.id, ids: ids.slice(), fresh, dupes, paid, energy, tactics };
     if (!quiet && typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
         floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "PACK OPENED · " + ids.length + " CARDS", color: "#ffe733", life: 140, vy: -0.25, size: 14 });
@@ -16252,8 +16269,35 @@ function energyColor(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.
 function energyCount(el) { return energyCardOk(el) ? Math.max(0, energyStock[el] | 0) : 0; }
 function energyTotal() { let n = 0; for (const el in energyStock)
     n += energyCount(el); return n; }
-function energyAdd(el, n) { if (!energyCardOk(el))
-    return false; energyStock[el] = Math.max(0, energyCount(el) + (n | 0)); return true; }
+function energyAdd(el, n, maker) {
+    if (!energyCardOk(el))
+        return false;
+    energyStock[el] = Math.max(0, energyCount(el) + (n | 0));
+    if (n > 0 && energyMakerOk(maker) && el !== ENERGY_NONE) {
+        const M = energyMakers[el] || (energyMakers[el] = {});
+        M[maker] = (M[maker] | 0) + (n | 0);
+    }
+    _energyMakersTrim(el);
+    return true;
+}
+let energyMakers = {};
+const ENERGY_MAKER_PLAIN = "double8";
+function energyMakerOk(m) { return typeof m === "string" && typeof CARD_MAKERS !== "undefined" && Object.prototype.hasOwnProperty.call(CARD_MAKERS, m); }
+function energyMakersOf(el) { return Object.entries(energyMakers[el] || {}).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]); }
+function _energyMakersTrim(el) { const M = energyMakers[el]; if (!M)
+    return; let over = energyMakersOf(el).reduce((n, e) => n + e[1], 0) - energyCount(el); while (over > 0) {
+    const k = energyMakersOf(el)[0][0];
+    if (--M[k] < 1)
+        delete M[k];
+    over--;
+} if (!Object.keys(M).length)
+    delete energyMakers[el]; }
+function energyMakerTop(el) { const L = energyMakersOf(el); if (!L.length)
+    return ""; return L[0][1] >= energyCount(el) - L.reduce((n, e) => n + e[1], 0) ? L[0][0] : ""; }
+function energyMakerEach(el) { const out = []; for (const [m, n] of energyMakersOf(el))
+    for (let i = 0; i < n; i++)
+        out.push(m); while (out.length < energyCount(el))
+    out.push(""); return out; }
 function energyHeldElements() { return energyHeld().filter(energyElementOk); }
 function energyHeld() { return (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => energyCount(el) > 0); }
 function energyFor(f) { return !!f && f.isFollower === true; }
@@ -16318,7 +16362,7 @@ function energyPut(f, slot, el) {
     if (cur)
         energyAdd(cur, 1);
     if (el)
-        energyStock[el] = energyCount(el) - 1;
+        energyAdd(el, -1);
     s[slot] = el || null;
     f.energy = s;
     if (!f.evolved)
@@ -16396,7 +16440,7 @@ function energyEvolve(f, el, role) {
     const d = typeof evolutionForElement === "function" ? evolutionForElement(_energyAs(f, role), el) : null;
     if (!d)
         return false;
-    energyStock[el] = energyCount(el) - 1;
+    energyAdd(el, -1);
     energySetElement(f, el);
     if (_energyAs(f, role) !== f && d.role)
         f.role = d.role;
@@ -16427,17 +16471,27 @@ function energyPackRoll(rnd, n) {
         out.push(pool[Math.min(pool.length - 1, Math.floor(rnd() * pool.length))]);
     return out;
 }
-function energyPackDeal(rnd, n) { const got = energyPackRoll(rnd, n); for (const el of got)
-    energyAdd(el, 1); return got; }
-function energyReset() { energyStock = {}; energyNeutralGiven = false; energyNeutralStart(); }
+function energyPackDeal(rnd, n, maker) { const got = energyPackRoll(rnd, n); for (const el of got)
+    energyAdd(el, 1, maker); return got; }
+function energyReset() { energyStock = {}; energyMakers = {}; energyNeutralGiven = false; energyNeutralStart(); }
 function energySaveCollect() { const o = {}; for (const el in energyStock)
     if (energyCount(el) > 0)
         o[el] = energyCount(el); if (energyNeutralGiven)
-    o._neutral = 1; return o; }
-function energySaveApply(o) { energyStock = {}; energyNeutralGiven = !!(o && typeof o === "object" && o._neutral); if (o && typeof o === "object")
+    o._neutral = 1; if (Object.keys(energyMakers).length)
+    o._makers = JSON.parse(JSON.stringify(energyMakers)); return o; }
+function energySaveApply(o) { energyStock = {}; energyMakers = {}; energyNeutralGiven = !!(o && typeof o === "object" && o._neutral); if (o && typeof o === "object")
     for (const el in o)
         if (energyCardOk(el) && Number.isFinite(o[el]))
-            energyAdd(el, Math.min(999, Math.max(0, o[el] | 0))); for (const el of _energyBack)
+            energyAdd(el, Math.min(999, Math.max(0, o[el] | 0))); if (o && typeof o === "object" && o._makers && typeof o._makers === "object")
+    for (const el in o._makers)
+        if (energyElementOk(el)) {
+            const M = o._makers[el];
+            for (const m in (M && typeof M === "object" ? M : {}))
+                if (energyMakerOk(m) && Number.isFinite(M[m]) && M[m] >= 1) {
+                    (energyMakers[el] = energyMakers[el] || {})[m] = Math.min(999, M[m] | 0);
+                }
+            _energyMakersTrim(el);
+        } for (const el of _energyBack)
     energyAdd(el, 1); _energyBack.length = 0; energyNeutralStart(); }
 let _energyBack = [];
 function energyRecord(f) { return energyFor(f) ? energySlots(f) : undefined; }
@@ -16466,13 +16520,13 @@ function energyApplyRecord(f, rec) {
     if (!f.evolved)
         f.element = ENERGY_NONE;
 }
-function energyCardOf(el) {
+function energyCardOf(el, maker) {
     if (el === ENERGY_NONE)
         return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,
             text: "IN YOUR DECK FOR A BATTLE: PAYS ANY COST BUT ONE THAT ASKS AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER: +10% TO ITS BASIC HIT · IT CANNOT EVOLVE A FOLLOWER" };
     if (!energyElementOk(el))
         return null;
-    return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,
+    return { id: "energy:" + el, kind: "energy", el, maker: maker === undefined ? energyMakerTop(el) : energyMakerOk(maker) ? maker : "", name: energyLabel(el) + " ENERGY", rarity: null,
         text: energySacrificeOn() ? "IN YOUR DECK FOR A BATTLE: " + energyLabel(el) + " FOR AN ATTACK · GIVEN UP FOR GOOD: A FOLLOWER AT ANY LEVEL EVOLVES INTO ITS " + energyLabel(el) + " FORM"
             : energyLabel(el) + " FOR AN EGG: IT EVOLVES WITH IT AT LV " + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + " (USED UP) · " + energyLabel(el) + " FORMS: THEIR NEXT ATTACK" };
 }
@@ -21665,7 +21719,7 @@ function energyGemInit(container, el) {
 ;
 /* js/packopen.js */
 const PACK_OPEN = {
-    light: { pack1: "#2ff0dc", series2: "#b06bff", double8: "#ffcf1a" },
+    light: { pack1: "#2ff0dc", series2: "#b06bff", double8: "#ffcf1a", grudge: "#ff6a24", motherwall: "#4fe6dc", morewatt: "#ff4fc0", kelvin: "#8fdcff", honeybane: "#a6e84a", elsewhere: "#a35bff" },
     rarity: ["#c3d2ee", "#c3d2ee", "#4fd2ff", "#ffd23a", "#ff5ad6", "#a98bff", "#8ffcff"],
     hot: 3,
     W: 340, H: 476,
@@ -21825,7 +21879,19 @@ function _poFace(c, cls) { const s = _cdCard(c, ""); s.classList.add("po-face");
 } for (const i of Array.from(s.querySelectorAll("img")))
     i.loading = "eager"; return s; }
 function _poChip(P, el, n) {
-    const c = energyCardOf(el), src = "img/cards/energy_" + el + ".png", e = _poEl("po-it po-chip", '<img alt="" draggable="false"><b></b><span></span>', P.stage);
+    const co = P.of && P.of.maker, c = energyCardOf(el, co || "");
+    if (co) {
+        const k = _poEl("po-it po-chip po-chipc", "<i></i><b></b><span></span>", P.stage);
+        k.firstChild.appendChild(_poFace(c, ""));
+        k.children[1].textContent = "×" + n;
+        k.children[2].textContent = energyLabel(el);
+        k._c = _cdKindCol(c);
+        k.style.setProperty("--c", k._c);
+        k.setAttribute("data-el", el);
+        P.items.push(k);
+        return _poPut(k, { o: 0 });
+    }
+    const src = "img/cards/energy_" + el + ".png", e = _poEl("po-it po-chip", '<img alt="" draggable="false"><b></b><span></span>', P.stage);
     e.firstChild.src = typeof imgSrc === "function" ? imgSrc(src) : src;
     e.children[1].textContent = "×" + n;
     e.children[2].textContent = energyLabel(el);
@@ -21989,7 +22055,7 @@ async function _poRun(P) {
     const wide = _poWide(P), foot = wide ? 150 : 210, mid = { x: P.w / 2, y: (P.h - foot) / 2 - 8 }, big = _poClamp((P.h - foot - 86) / O.H, 0.5, 1.2), top = K.e._p.y - K.h / 2, cards = P.cards, chips = P.chips, n = cards.length, out = [];
     const stack = j => ({ x: mid.x - j * 10, y: mid.y - j * 7, s: big * 0.94, r: j * -1.6, o: 1 });
     cards.forEach((c, i) => { c.style.visibility = ""; c.style.zIndex = 5; _poPut(c, { x: P.w / 2 + (i - n / 2) * 2, y: K.e._p.y + 10, s: K.w * 0.84 / O.W, o: 1 }); });
-    const row = _poChipRow(P, chips, P.h - (wide ? 46 : 56), wide ? 0.9 : 0.85);
+    const co = !!P.of.maker, row = _poChipRow(P, chips, P.h - (wide ? co ? 66 : 46 : co ? 68 : 56), wide ? 0.9 : 0.85);
     chips.forEach((c, i) => {
         _poPut(c, { x: P.w / 2 - c.offsetWidth / 2, y: top + 20, s: 0.4, o: 0 });
         c.style.zIndex = 8;
@@ -22050,7 +22116,7 @@ async function _poSpread(P, ms) {
     P.ov.classList.remove("tense");
     P.skip.classList.add("off");
     _poSay(P);
-    const O = PACK_OPEN, cards = P.cards, chips = P.chips, row = chips.length ? 78 : 0, g = _poGrid(P, cards.length, 8, P.h - 88 - row, cards.some(c => c._it.n > 1)), at = _poChipRow(P, chips, P.h - 88 - row / 2 + 2, 1), done = [];
+    const O = PACK_OPEN, cards = P.cards, chips = P.chips, row = chips.length ? P.of.maker ? 124 : 78 : 0, g = _poGrid(P, cards.length, 8, P.h - 88 - row, cards.some(c => c._it.n > 1)), at = _poChipRow(P, chips, P.h - 88 - row / 2 + 2, 1), done = [];
     P.ov.classList.toggle("many", cards.length > O.many);
     cards.forEach((c, i) => { c.style.visibility = ""; c.style.zIndex = 5; c.classList.remove("hot"); _poFaceUp(c); _poTagOn(P, c, _poClamp(0.74 / g[i].s, 0.8, 2.2)); done.push(_poGo(P, c, g[i], ms || 520, { delay: i * 40 })); });
     chips.forEach((c, i) => done.push(_poGo(P, c, at[i], ms || 480, { delay: i * 40 })));
@@ -22398,6 +22464,14 @@ function _cdFaceModel(c, extra) {
         else
             m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
                 footL: sac ? "Given up: evolves <b>any LV</b>" : "" };
+        const mk = c.maker || (typeof ENERGY_MAKER_PLAIN !== "undefined" ? ENERGY_MAKER_PLAIN : "");
+        if (mk && typeof CARD_MAKERS !== "undefined") {
+            m.maker = mk;
+            m.type = "energy";
+            m.name = String(c.name).replace(" ENERGY", "");
+            m.said = m.fx;
+            m.fx = m.footL = "";
+        }
     }
     else
         m = { card: c.id, type: "worn", cost: null, kind: equipKindLabel(c), el: c.kind === "element" || c.kind === "ward" ? c.match : null, role: c.kind === "class" ? c.match : null, col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: _cdFitsWho(c),
@@ -22425,7 +22499,8 @@ function _cdCard(c, extra) {
         en.setAttribute("aria-hidden", "true");
         if (typeof energyGemInit === "function")
             energyGemInit(en, c.el);
-        fc.insertBefore(en, fc.children[1] || null);
+        if (!fc.classList.contains("mk"))
+            fc.insertBefore(en, fc.children[1] || null);
     }
     return s;
 }
@@ -22551,6 +22626,7 @@ function _cdPackGuarantee(pack) { if (pack.copies > 1)
     return "TWO OF EACH"; return "ONE " + equipRarityLabel({ rarity: pack.guaranteed.rarity }) + (pack.guaranteed.orHigher ? " OR BETTER" : ""); }
 function _cdPackCards(pack) { return pack.size * (pack.copies > 1 ? pack.copies : 1) + (pack.energy || 0); }
 function _cdPackSub(pack) { return "◆" + pack.price + " · " + (pack.energy ? pack.energy + " ENERGY CHIPS AND " : "") + pack.size + " " + _cdPackKinds(pack) + ", ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? " · YOURS FOR GOOD · A BOX: " : " · THEY ARE FOUND FOR THIS RUN · ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD · A BOX: ") + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); }
+function _cdPackLeaves(pack) { return shopShelfMakers()[0] === pack ? " · GONE AFTER YOUR NEXT BATTLE: " + shopShelfNext().name + " COMES IN" : ""; }
 function _cdArmed(key) { return !!_cdArm && _cdArm.id === key && _cdNow() < _cdArm.until; }
 function _cdTwoTaps(key, fn) { return () => { if (_cdArmed(key)) {
     _cdArm = null;
@@ -22594,7 +22670,7 @@ function _cdPackLast(pack, box) {
         row.appendChild(s);
     });
     for (const el of equipPackLast.energy || []) {
-        const c = typeof energyCardOf === "function" ? energyCardOf(el) : null;
+        const c = typeof energyCardOf === "function" ? energyCardOf(el, pack.maker || "") : null;
         if (!c)
             continue;
         const s = _cdCard(c, "found");
@@ -22730,7 +22806,7 @@ function _cdFitDeck() { return typeof decksInGame === "function" && decksInGame(
 const _CD_SHOP_TABS = [["packs", "PACKS"], ["singles", "SINGLES"], ["sell", "SELL"]], _CD_SHOP_KINDS = [["equip", "EQUIP"], ["tactic", "CARDS"], ["energy", "ENERGY CHIPS"]];
 function _cdShopSub(k) {
     if (k === "packs")
-        return equipPacksOnSale().map(p => p.name).join(" · ") + " · BOXES";
+        return shopShelf().map(p => p.name).join(" · ") + " · BOXES";
     if (k === "singles")
         return "BUY ANY CARD · " + shopSinglesKeys().length + " ON SALE";
     return "YOUR CARDS · " + Math.round(EQUIP_MARKET.sell * 100) + "% OF A CARD'S VALUE";
@@ -22942,9 +23018,15 @@ function _cdShopBody(body, sec, inSheet) {
         body.appendChild(list.length ? grid : _cdEl("div", "cd-note", "NOTHING OF THIS KIND TO SELL"));
     }
     else {
-        for (const pack of equipPacksOnSale()) {
-            sec(pack === EQUIP_PACK ? "BOOSTER PACK" : "BOOSTER PACK · " + pack.name, _cdPackSub(pack));
+        for (const pack of shopShelf()) {
+            sec("BOOSTER PACK · " + pack.name, _cdPackSub(pack) + _cdPackLeaves(pack));
             body.appendChild(_cdPackBox(pack));
+        }
+        const lp = equipPackLast ? equipPackById(equipPackLast.pack) || EQUIP_PACK : null;
+        if (lp && shopShelf().indexOf(lp) < 0) {
+            const last = _cdEl("div", "cd-pack");
+            _cdPackLast(lp, last);
+            body.appendChild(last);
         }
         if (inSheet) {
             sec("REDEEM A CODE", "TYPE A CODE AND TAP REDEEM");
@@ -23112,7 +23194,7 @@ function _cdGsDetail(mode) {
 function _cdGsPacks(body) {
     body.classList.add("gs-front");
     const top = _cdEl("div", "gs-top");
-    for (const pack of equipPacksOnSale())
+    for (const pack of shopShelf())
         top.appendChild(_cdGsPackTile(pack));
     top.appendChild(_cdGsYours());
     body.appendChild(top);
@@ -23120,15 +23202,16 @@ function _cdGsPacks(body) {
     low.appendChild(_cdGsMovers());
     low.appendChild(_cdGsKeeper());
     body.appendChild(low);
-    for (const pack of equipPacksOnSale()) {
+    if (equipPackLast) {
         const last = _cdGsPane("gs-last cd-pack");
-        _cdPackLast(pack, last);
+        _cdPackLast(equipPackById(equipPackLast.pack) || EQUIP_PACK, last);
         if (last.childNodes.length)
             body.appendChild(last);
     }
 }
+const _CD_PACK_COL = { grudge: ["#ff6a24", "#2a1a14"], motherwall: ["#4fe6dc", "#17608a"], morewatt: ["#ff4fc0", "#3a1a78"], kelvin: ["#8fdcff", "#1a2836"], honeybane: ["#e8b84a", "#1f5a1c"], elsewhere: ["#a35bff", "#3a1a8a"], double8: ["#ffd21a", "#c8101a"] };
 function _cdGsPackTile(pack) {
-    const col = pack === EQUIP_PACK ? ["#20d8c8", "#0a6b78"] : pack.pool === "d8" ? ["#ffd21a", "#c8101a"] : ["#b06bff", "#4a1d8a"], t = _cdGsPane("gs-pack", col[0]);
+    const col = _CD_PACK_COL[pack.id] || ["#20d8c8", "#0a6b78"], t = _cdGsPane("gs-pack", col[0]);
     t.style.setProperty("--k2", col[1]);
     t.setAttribute("data-pack", pack.id);
     const art = _cdEl("div", "gs-packart");
@@ -23142,10 +23225,11 @@ function _cdGsPackTile(pack) {
     t.appendChild(art);
     packOpenWarm();
     const info = _cdEl("div", "gs-packinfo");
-    info.appendChild(_cdEl("div", "gs-kicker", "BOOSTER PACK"));
+    const off = shopShelfMakers()[0] === pack;
+    info.appendChild(_cdEl("div", "gs-kicker" + (off ? " gs-off" : ""), off ? "GONE AFTER YOUR NEXT BATTLE" : pack.maker ? "BOOSTER PACK" : "ALWAYS ON SALE"));
     info.appendChild(_cdEl("div", "gs-packname", pack.name));
-    info.appendChild(_cdEl("div", "gs-packline", _cdPackCards(pack) + " CARDS · " + _cdPackGuarantee(pack) + " ALWAYS"));
-    info.appendChild(_cdEl("div", "gs-packkinds", (pack.energy ? pack.energy + " ENERGY CHIPS AND " : "") + pack.size + " " + _cdPackKinds(pack) + (_cdForGood() ? "" : " · FOUND FOR THIS RUN, ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD")));
+    info.appendChild(_cdEl("div", "gs-packline", pack.size * (pack.copies > 1 ? pack.copies : 1) + " CARDS" + (pack.energy ? " + " + pack.energy + " ENERGY CHIPS" : "")));
+    info.appendChild(_cdEl("div", "gs-packkinds", "ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? "" : " · FOUND FOR THIS RUN, ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD")));
     info.appendChild(_cdPackOpenBtn(pack, true));
     info.appendChild(_cdPackBoxBtn(pack, true));
     t.appendChild(info);
@@ -23634,7 +23718,7 @@ const CD_REVEAL = { first: 0.85, gap: 0.5, rise: 0.75, slot: 250, space: 24 };
 function _cdRevealBox(rv) {
     if (typeof packOpenCan === "function" && packOpenCan(rv))
         return packOpenBox(rv);
-    const pack = equipPackById(rv.pack) || EQUIP_PACK, cards = rv.ids.map(typeof equipPackCard === "function" ? equipPackCard : equipCard).filter(Boolean).concat((rv.energy || []).map(el => typeof energyCardOf === "function" ? energyCardOf(el) : null).filter(Boolean)), n = cards.length, step = CD_REVEAL.slot + CD_REVEAL.space;
+    const pack = equipPackById(rv.pack) || EQUIP_PACK, cards = rv.ids.map(typeof equipPackCard === "function" ? equipPackCard : equipCard).filter(Boolean).concat((rv.energy || []).map(el => typeof energyCardOf === "function" ? energyCardOf(el, pack.maker || "") : null).filter(Boolean)), n = cards.length, step = CD_REVEAL.slot + CD_REVEAL.space;
     const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const top = Math.max.apply(null, cards.map(equipRarityBars).concat([0])), end = still ? 0 : CD_REVEAL.first + Math.max(0, n - 1) * CD_REVEAL.gap + CD_REVEAL.rise;
     const ov = _cdEl("div", "cr-overlay");
@@ -23736,7 +23820,7 @@ function _cdSigNow() {
     const all = Object.keys(equipCards()), have = typeof shardCount === "number" ? shardCount : 0;
     const shopOn = !!_cdOpts.shop || (_cdTab === "shop" && !cardShopHere()), shopKeys = !shopOn || _cdShopTab === "packs" ? [] : _cdShopTab === "sell" ? shopSellKeys() : shopSinglesKeys();
     return [cardsPanelOpen, !!_cdOpts.start, !!_cdOpts.shop, _cdBig ? _cdBig.mode + _cdBig.i + "/" + _cdBig.keys.length : "", _cdShopTab, _cdShopKind, _cdShopRar, _cdRevealQueue.length, shopKeys.map(k => k + (_cdShopTab === "sell" ? shopSellable(k) + "/" + shopOwned(k) : (shopBuyWhyNot(k) ? 0 : 1) + "/" + shopOwned(k))).join(), shopOn ? equipPacksOnSale().map(p => shopBoxWhyNot(p) ? 0 : 1).join() : "", _cdTab, _cdView, !!_cdReveal, _cdDeckEdit, _cdDeckFull, typeof deckSig === "function" ? deckSig() : "", typeof formationSig === "function" ? formationSig() : "", typeof energyHeld === "function" ? energyHeld().map(el => el + energyCount(el)).join() : "", all.map(id => (equipOwns(id) ? "o" : have >= EQUIP.unlockCost ? "a" : "l") + (equipInHand(id) ? "h" : "") + (equipIsFound(id) ? "f" : "") + equipWearers(id)).join(), equipHand.join(), equipPlayer.join(),
-        _cdArm && _cdNow() < _cdArm.until ? _cdArm.id : "", equipPacksOnSale().map(p => p.id + ":" + (equipPackWhyNot(p) || "")).join(";"), (_cdCodeSay ? _cdCodeSay.text : ""), equipPackLast ? (equipPackLast.pack || "") + ":" + equipPackLast.ids.join() + "/" + equipPackLast.fresh.join() : ""].join("|");
+        _cdArm && _cdNow() < _cdArm.until ? _cdArm.id : "", shopShelf().map(p => p.id + ":" + (equipPackWhyNot(p) || "")).join(";"), (_cdCodeSay ? _cdCodeSay.text : ""), equipPackLast ? (equipPackLast.pack || "") + ":" + equipPackLast.ids.join() + "/" + equipPackLast.fresh.join() : ""].join("|");
 }
 function cardsRender(force) {
     const root = document.getElementById("cardsRoot");
@@ -32671,6 +32755,8 @@ function _cbMarketEnd() {
         marketBattleEnd(null);
         return null;
     }
+    if (typeof shopShelfTurn === "function")
+        shopShelfTurn();
     const robot = foes.map(a => a.circuitRobot).find(Boolean) || null;
     return marketBattleEnd({ result, forms: squad.map(marketFormKey), cls: typeof playerClassKey !== "undefined" ? marketClassKey(playerClassKey) : null, robot: robot ? marketRobotKey(robot) : null,
         foes: foes.map(marketFormKey), cards: marketUsed() });
@@ -51129,11 +51215,58 @@ function cardFanOn() { return typeof cardBattleDeckOn === "function" && cardBatt
 let _cf = null;
 function cardFanUnit(card) { const m = card && card.closest ? card.closest(".cf-mt") : null; if (m)
     return m._cfU || null; return card && card.closest && card.closest("#cbFan") && typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF || null : null; }
-function _cfCardOf(kind, id) {
+function _cfCardOf(kind, id, maker) {
     if (kind === "energy")
-        return typeof energyCardOf === "function" ? energyCardOf(id) : null;
+        return typeof energyCardOf === "function" ? energyCardOf(id, maker) : null;
     const t = kind === "block" ? "block" : kind === "chance" || kind === "team" ? id : null;
     return t && typeof tacticCardOf === "function" ? tacticCardOf(t) : null;
+}
+let _cfEn = { fight: null, round: null, by: {}, gone: {}, bag: {}, held: null };
+function _cfEnBag(el) {
+    const B = _cfEn.bag[el];
+    if (B && B.length)
+        return B.pop();
+    const L = typeof energyMakerEach === "function" ? energyMakerEach(el) : [];
+    if (!L.length)
+        return "";
+    let s = ((_cfEn.fight | 0) * 7919 + el.length * 131 + el.charCodeAt(0) * 17 + (_cfEn.round | 0) * 31) >>> 0;
+    for (let i = L.length - 1; i > 0; i--) {
+        s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+        const j = (s >>> 8) % (i + 1), t = L[i];
+        L[i] = L[j];
+        L[j] = t;
+    }
+    _cfEn.bag[el] = L;
+    return L.pop();
+}
+function cardFanEnergyMakers(els) {
+    const E = _cfEn, b = typeof _cb !== "undefined" ? _cb : null, f = b ? b.fights | 0 : 0, r = b ? b.round | 0 : 0;
+    if (E.fight !== f) {
+        E.fight = f;
+        E.bag = {};
+        E.by = {};
+        E.round = null;
+    }
+    if (E.round !== r) {
+        E.round = r;
+        E.gone = {};
+        E.held = null;
+    }
+    const n = {};
+    for (const el of els)
+        n[el] = (n[el] || 0) + 1;
+    for (const el of new Set(Object.keys(n).concat(Object.keys(E.by)))) {
+        const L = E.by[el] || (E.by[el] = []), G = E.gone[el] || (E.gone[el] = []), want = n[el] || 0;
+        while (L.length > want) {
+            const at = E.held && E.held.el === el ? L.indexOf(E.held.mk) : -1;
+            E.held = null;
+            G.push(L.splice(at < 0 ? L.length - 1 : at, 1)[0]);
+        }
+        while (L.length < want)
+            L.push(G.length ? G.pop() : _cfEnBag(el));
+    }
+    const k = {};
+    return els.map(el => E.by[el][k[el] = k[el] === undefined ? 0 : k[el] + 1]);
 }
 function _cfChipUnit(ch) { if (ch.hasAttribute("data-you"))
     return typeof player !== "undefined" ? player : null; const sq = typeof _cb !== "undefined" && _cb.squad ? _cb.squad : []; return sq[+ch.getAttribute("data-i")] || null; }
@@ -52048,6 +52181,7 @@ function _cfBuild(html) {
             for (const s of C.querySelectorAll(".cb-enh .cb-card"))
                 if (s.dataset.kind === "chance" && !s.hasAttribute("data-dull") && cardHereOut(_cb, s.dataset.id))
                     hereAt = s;
+        const inHand = [...C.querySelectorAll('.cb-enh .cb-card[data-kind="energy"]')].filter(s => s.dataset.from !== "bank"), byCo = cardFanEnergyMakers(inHand.map(s => s.dataset.id));
         for (const s of C.querySelectorAll(".cb-enh .cb-card")) {
             const enr = s.dataset.kind === "energy";
             if (enr && (!_cfOneHand() || (its && (!uniOn || (typeof _cbConduitOk === "function" && !_cbConduitOk(its))))))
@@ -52055,7 +52189,9 @@ function _cfBuild(html) {
             const dull = s.hasAttribute("data-dull");
             if (its && !dull && !enr && !burning && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine) && !(s.dataset.kind === "chance" && typeof cardWayCould === "function" && cardWayCould(its, s.dataset.id, live)))
                 continue;
-            const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o);
+            const co = enr && inHand.indexOf(s) >= 0 ? byCo[inHand.indexOf(s)] : undefined, o = _cfCardOf(s.dataset.kind, s.dataset.id, co), d = s.cloneNode(!o);
+            if (co !== undefined)
+                d.dataset.mk = co;
             d.classList.add("cf-card", "cf-hand");
             d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
             if (o && typeof _cdCard === "function")
@@ -52326,6 +52462,11 @@ else if (typeof cardBattleDull === "function")
     _cf.up = null;
 } }
 function _cfDown(ev) {
+    {
+        const q = ev.target && ev.target.closest ? ev.target.closest('.cf-card[data-mk]') : null;
+        if (q)
+            _cfEn.held = { el: q.dataset.id, mk: q.dataset.mk };
+    }
     if (ev.target && ev.target.closest && ev.target.closest(".cf-reset"))
         return;
     if (ev.target && ev.target.closest && ev.target.closest(".cf-dull")) {
@@ -69257,7 +69398,7 @@ const CHESTS = {
     openFrames: 90,
     items: [["ammo_pack", 1], ["repair_kit", 1], ["sleeping_potion", 1], ["scrap_metal", 3], ["class", 1]],
     classItem: { gunslinger: "flare", technomancer: "power_cell", mutator: "mutagen_sample" },
-    packs: ["pack1", "series2"],
+    packs: ["grudge", "motherwall", "morewatt", "kelvin", "honeybane", "elsewhere"],
 };
 let _ch = { opened: new Map(), anim: new Map() };
 function chestsReset() { _ch = { opened: new Map(), anim: new Map() }; }
@@ -69310,7 +69451,7 @@ function chestOpen(sOrId) {
     _ch.opened.set(id, _chGive(roll.items, at));
     let shown = false;
     if (roll.pack && typeof equipPackOpen === "function") {
-        const pack = EQUIP_PACKS.find(p => p.id === roll.pack), ids = pack ? equipPackOpen(undefined, pack, true) : null;
+        const pack = equipPackById(roll.pack), ids = pack ? equipPackOpen(undefined, pack, true) : null;
         if (ids && typeof cardsRevealFound === "function")
             try {
                 shown = cardsRevealFound();
@@ -69434,7 +69575,7 @@ const CIRCUIT = {
     },
     stroll: { pace: 0.022, waitMin: 240, waitMax: 600, near: 2, far: 7, stopNear: 4 },
     fightRoom: 3.5, leadPace: 0.05,
-    reward: { pack: "pack1" },
+    reward: { pack: "company" },
     egg: { on: false, under: 3, classes: ["brawler", "sniper", "camper"], line: "One of my eggs is yours. Pick its class." },
     base: null,
 };
@@ -70077,7 +70218,7 @@ function _ciGlide(r) {
     r.dir = Math.atan2(dy, dx);
 }
 function circuitReward(r) {
-    const pack = typeof EQUIP_PACKS !== "undefined" ? EQUIP_PACKS.find(p => p.id === CIRCUIT.reward.pack) : null;
+    const pack = typeof equipPackById !== "function" ? null : CIRCUIT.reward.pack === "company" ? equipPackPrize() : equipPackById(CIRCUIT.reward.pack);
     if (!pack || typeof equipPackOpen !== "function")
         return false;
     const ids = equipPackOpen(undefined, pack, true);
@@ -73159,7 +73300,7 @@ function _ctPickEffect(c) {
     const plain = t => typeof cardFacePlain === "function" ? cardFacePlain(t) : String(t || "");
     if (c.kind === "energy") {
         const card = typeof energyCardOf === "function" ? energyCardOf(c.id) : null, m = card && typeof _cdFaceModel === "function" ? _cdFaceModel(card) : null;
-        return CT_PICK.typeWord.attach + " \u00b7 NO COST \u00b7 " + plain(m ? m.fx : "");
+        return CT_PICK.typeWord.attach + " \u00b7 NO COST \u00b7 " + plain(m ? m.said || m.fx : "");
     }
     const d = typeof tacticDef === "function" ? tacticDef(c.id) : null, m = typeof tacticFaceModel === "function" ? tacticFaceModel(c.id) : null;
     return (CT_PICK.typeWord[c.type] || "TACTIC") + " \u00b7 " + (typeof tacticCostWords === "function" ? tacticCostWords(c.id) : "") + " \u00b7 " + plain(m ? m.fx : d ? d.fx : "");
@@ -87921,8 +88062,8 @@ function sqGiftPack() {
     if (!S || S.gift)
         return false;
     S.gift = Math.max(1, _sqNow());
-    const open = typeof equipPacksOpen === "function" ? equipPacksOpen().map(p => p.id) : [], ids = (typeof CHESTS !== "undefined" && CHESTS.packs ? CHESTS.packs : ["pack1"]).filter(id => open.indexOf(id) >= 0);
-    const pid = ids.length ? ids[Math.floor(Math.random() * ids.length)] : null, pack = pid && typeof EQUIP_PACKS !== "undefined" ? EQUIP_PACKS.find(p => p.id === pid) : null;
+    const open = typeof equipPacksOpen === "function" ? equipPacksOpen().map(p => p.id) : [], ids = (typeof CHESTS !== "undefined" && CHESTS.packs ? CHESTS.packs : ["grudge"]).filter(id => open.indexOf(id) >= 0);
+    const pid = ids.length ? ids[Math.floor(Math.random() * ids.length)] : null, pack = pid && typeof equipPackById === "function" ? equipPackById(pid) : null;
     const dealt = pack && typeof equipPackOpen === "function" ? equipPackOpen(undefined, pack, true) : null;
     if (dealt && typeof cardsRevealFound === "function")
         try {

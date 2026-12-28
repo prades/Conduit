@@ -28,6 +28,11 @@ This is the index for significant approved design and technical decisions. Detai
 - **Superseded by it:** QUILLSTONE with no always-on ability (2026-12-23). **Robots:** theirs the same.
 - **Canonical:** `PASSIVES.md` §1b; branch `claude/friendly-thompson-w581x0`, not stamped.
 
+### 2026-12-28 — Packs are a company's, on a shelf that turns
+- **Decision** (the owner, 2026-12-26): "the shop has a rotating supply of different manufacturers' cards packs". Built 2026-12-28.
+- **The agent's, provisional:** three companies and DOUBLE EIGHT's at a time, one changing after every battle; price and odds PACK 1's; prizes and chests a company's pack at an even chance; plain energy in DOUBLE EIGHT's print. **Superseded by it:** PACK 1 and SERIES 2 on the shelf and as prizes. **Kept:** one PRECISION card or better in every pack (2026-11-09).
+- **Canonical:** `CARD-SHOP.md` §5b, `CARD-MAKERS.md` §4b; branch `claude/friendly-thompson-w581x0`, not stamped.
+
 ### 2026-12-28 — Energy cards by company: a look only
 - **Decision** (the owner, a question box on how their message of 2026-12-26 ended): "Can't tell in a fight": the company changes how an energy card looks, never what it pays.
 - **Canonical:** `CARD-MAKERS.md` §4b. Nothing built yet.

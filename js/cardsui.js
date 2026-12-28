@@ -123,7 +123,9 @@ function _cdFaceModel(c, extra) {
     else if (c.kind === "energy") { const L = typeof energyLabel === "function" ? energyLabel(c.el) : String(c.el).toUpperCase(), sac = typeof energySacrificeOn !== "function" || energySacrificeOn();   // (today's two uses, said short: js/energy.js energyCardOf's words)
         if (c.el === "none") m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: "Pays any cost but an element's own. <<Neutral follower:>> {{+10%}} basic hit.", footL: "It <b>never evolves</b> a follower" };   // (NEUTRAL, docs/INSTINCT-BATTLES.md §9.31: it pays, is kept on a follower with no element, and never evolves one)
         else m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
-            footL: sac ? "Given up: evolves <b>any LV</b>" : "" }; }
+            footL: sac ? "Given up: evolves <b>any LV</b>" : "" };
+        const mk = c.maker || (typeof ENERGY_MAKER_PLAIN !== "undefined" ? ENERGY_MAKER_PLAIN : "");
+        if (mk && typeof CARD_MAKERS !== "undefined") { m.maker = mk; m.type = "energy"; m.name = String(c.name).replace(" ENERGY", ""); m.said = m.fx; m.fx = m.footL = ""; } }   // (printed by a company: its frame, its crystal and its element, docs/CARD-MAKERS.md §4b; what it does is told beside a tapped card, js/cardinfo.js)
     else m = { card: c.id, type: "worn", cost: null, kind: equipKindLabel(c), el: c.kind === "element" || c.kind === "ward" ? c.match : null, role: c.kind === "class" ? c.match : null, col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: _cdFitsWho(c),
         fx: typeof equipFaceText === "function" ? equipFaceText(c) : c.text || "", sym: typeof cardIconHas === "function" && cardIconHas(c.id) ? c.id : null };
     if (_CD_STATE[extra]) m.typeNote = _CD_STATE[extra];
@@ -137,7 +139,7 @@ function _cdCard(c, extra) {
         if (typeof cardArtFaceClass === "function") cardArtMark(fc.querySelector(".fc-art"), cardArtFaceClass(c));
         if (typeof cardArtKindEmblemClass === "function") cardArtMark(fc.querySelector(".fc-kind"), cardArtKindEmblemClass(c), "emb");
     }
-    if (c && c.kind === "energy" && fc) { s.classList.add("en", "el-" + (c.el || "none")); const en = _cdEl("i", "cd-en"); en.setAttribute("aria-hidden", "true"); if (typeof energyGemInit === "function") energyGemInit(en, c.el); fc.insertBefore(en, fc.children[1] || null); }   // (its world and its gem, over the face's ground, under its words)
+    if (c && c.kind === "energy" && fc) { s.classList.add("en", "el-" + (c.el || "none")); const en = _cdEl("i", "cd-en"); en.setAttribute("aria-hidden", "true"); if (typeof energyGemInit === "function") energyGemInit(en, c.el); if (!fc.classList.contains("mk")) fc.insertBefore(en, fc.children[1] || null); }   // (its world and its gem, over the face's ground, under its words)
     return s;
 }
 function _cdSlab(c, extra, short) {   // (short: its text is its short text, js/cards.js equipShortText: the card picker's cards)
@@ -215,6 +217,7 @@ function _cdPackKinds(pack) { return "CARDS FOR YOUR DECKS"; }   // (no equipmen
 function _cdPackGuarantee(pack) { if (pack.copies > 1) return "TWO OF EACH";   /* (DOUBLE EIGHT's pack: its 2-PACK) */ return "ONE " + equipRarityLabel({ rarity: pack.guaranteed.rarity }) + (pack.guaranteed.orHigher ? " OR BETTER" : ""); }   // (Pack 2's guarantee is "Precision or higher": js/cards.js)
 function _cdPackCards(pack) { return pack.size * (pack.copies > 1 ? pack.copies : 1) + (pack.energy || 0); }   // (its cards: its own and its ENERGY CARDS, js/energy.js)
 function _cdPackSub(pack) { return "◆" + pack.price + " · " + (pack.energy ? pack.energy + " ENERGY CHIPS AND " : "") + pack.size + " " + _cdPackKinds(pack) + ", ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? " · YOURS FOR GOOD · A BOX: " : " · THEY ARE FOUND FOR THIS RUN · ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD · A BOX: ") + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); }
+function _cdPackLeaves(pack) { return shopShelfMakers()[0] === pack ? " · GONE AFTER YOUR NEXT BATTLE: " + shopShelfNext().name + " COMES IN" : ""; }   // (the shelf turns: js/cards.js SHOP_SHELF)
 function _cdArmed(key) { return !!_cdArm && _cdArm.id === key && _cdNow() < _cdArm.until; }
 function _cdTwoTaps(key, fn) { return () => { if (_cdArmed(key)) { _cdArm = null; fn(); } else _cdArm = { id: key, until: _cdNow() + CARDS_ARM_MS }; }; }   // (the first tap arms, the second does it: every price on the sheet)
 function _cdRv(L, box) { return { pack: L.pack, ids: L.ids.slice(), fresh: L.fresh.slice(), energy: (L.energy || []).slice(), dupes: (L.dupes || []).slice(), box: box || null, shop: true }; }   // (a pack's deal, to reveal; shop: bought, so the opening offers another)
@@ -244,7 +247,7 @@ function _cdPackLast(pack, box) {   // what the last pack of it dealt, under it 
     equipPackLast.ids.map(typeof equipPackCard === "function" ? equipPackCard : equipCard).filter(Boolean).forEach(c => { const s = _cdCard(c, "found");
         if (c.kind === "tactic") { s.appendChild(_cdEl("div", "cd-worn", "CARD · YOU OWN " + tacticOwned(c.tacticId) + " · FOR YOUR DECKS")); row.appendChild(s); return; }   // (step 5: a tactic card dealt, built into a deck on the DECKS tab)
         s.appendChild(_cdEl("div", "cd-worn", equipPackLast.fresh.indexOf(c.id) >= 0 ? _cdNewTag() : _cdDupTag(c))); s.appendChild(_cdEquipNowBtn(c)); row.appendChild(s); });
-    for (const el of equipPackLast.energy || []) { const c = typeof energyCardOf === "function" ? energyCardOf(el) : null; if (!c) continue; const s = _cdCard(c, "found"); s.appendChild(_cdEl("div", "cd-worn", "ENERGY CHIP · YOU HOLD " + energyCount(el))); s.appendChild(_cdEquipNowBtn(c)); row.appendChild(s); }   // (its ENERGY CARDS: js/energy.js)
+    for (const el of equipPackLast.energy || []) { const c = typeof energyCardOf === "function" ? energyCardOf(el, pack.maker || "") : null; if (!c) continue; const s = _cdCard(c, "found"); s.appendChild(_cdEl("div", "cd-worn", "ENERGY CHIP · YOU HOLD " + energyCount(el))); s.appendChild(_cdEquipNowBtn(c)); row.appendChild(s); }   // (its ENERGY CARDS: js/energy.js)
     box.appendChild(row);
 }
 function _cdPackBox(pack) {
@@ -310,7 +313,7 @@ function _cdFitDeck() { return typeof decksInGame === "function" && decksInGame(
 // ── THE CARD SHOP'S PANELS (docs/CARD-SHOP.md, stage 2): PACKS, SINGLES and SELL; the rules are js/cards.js shop* ──
 const _CD_SHOP_TABS = [["packs", "PACKS"], ["singles", "SINGLES"], ["sell", "SELL"]], _CD_SHOP_KINDS = [["equip", "EQUIP"], ["tactic", "CARDS"], ["energy", "ENERGY CHIPS"]];   /* (ENERGY CHIPS AND CARDS, the owner, 2026-12-20: "DECK / ENERGY CHIPS / CARDS"; they read TACTIC and ENERGY) */
 function _cdShopSub(k) {   // what each panel holds, in a line (the shop's tabs)
-    if (k === "packs") return equipPacksOnSale().map(p => p.name).join(" · ") + " · BOXES";
+    if (k === "packs") return shopShelf().map(p => p.name).join(" · ") + " · BOXES";
     if (k === "singles") return "BUY ANY CARD · " + shopSinglesKeys().length + " ON SALE";
     return "YOUR CARDS · " + Math.round(EQUIP_MARKET.sell * 100) + "% OF A CARD'S VALUE";
 }
@@ -425,7 +428,8 @@ function _cdShopBody(body, sec, inSheet) {
         body.appendChild(list.length ? grid : _cdEl("div", "cd-note", "NOTHING OF THIS KIND TO SELL"));
     } else {
         // the booster packs (a pack not on sale, one without its price or odds, is not shown; a locked one is, its buttons saying when it opens), each with its box
-        for (const pack of equipPacksOnSale()) { sec(pack === EQUIP_PACK ? "BOOSTER PACK" : "BOOSTER PACK · " + pack.name, _cdPackSub(pack)); body.appendChild(_cdPackBox(pack)); }
+        for (const pack of shopShelf()) { sec("BOOSTER PACK · " + pack.name, _cdPackSub(pack) + _cdPackLeaves(pack)); body.appendChild(_cdPackBox(pack)); }
+        const lp = equipPackLast ? equipPackById(equipPackLast.pack) || EQUIP_PACK : null; if (lp && shopShelf().indexOf(lp) < 0) { const last = _cdEl("div", "cd-pack"); _cdPackLast(lp, last); body.appendChild(last); }   // (its company off the shelf by now)
         if (inSheet) { sec("REDEEM A CODE", "TYPE A CODE AND TAP REDEEM"); body.appendChild(_cdRedeemBox()); }   // (on the hexagon floor it is on the CARDS sheet's collection)
     }
 }
@@ -531,17 +535,18 @@ function _cdGsDetail(mode) {
 // PACKS: the pack tiles and YOUR CARDS, then TODAY'S MOVERS and the Stocker, then what the last pack dealt
 function _cdGsPacks(body) {
     body.classList.add("gs-front");
-    const top = _cdEl("div", "gs-top"); for (const pack of equipPacksOnSale()) top.appendChild(_cdGsPackTile(pack)); top.appendChild(_cdGsYours()); body.appendChild(top);
+    const top = _cdEl("div", "gs-top"); for (const pack of shopShelf()) top.appendChild(_cdGsPackTile(pack)); top.appendChild(_cdGsYours()); body.appendChild(top);
     const low = _cdEl("div", "gs-low"); low.appendChild(_cdGsMovers()); low.appendChild(_cdGsKeeper()); body.appendChild(low);
-    for (const pack of equipPacksOnSale()) { const last = _cdGsPane("gs-last cd-pack"); _cdPackLast(pack, last); if (last.childNodes.length) body.appendChild(last); }
+    if (equipPackLast) { const last = _cdGsPane("gs-last cd-pack"); _cdPackLast(equipPackById(equipPackLast.pack) || EQUIP_PACK, last); if (last.childNodes.length) body.appendChild(last); }   // (the last pack you opened, its company off the shelf by now or not)
 }
+const _CD_PACK_COL = { grudge: ["#ff6a24", "#2a1a14"], motherwall: ["#4fe6dc", "#17608a"], morewatt: ["#ff4fc0", "#3a1a78"], kelvin: ["#8fdcff", "#1a2836"], honeybane: ["#e8b84a", "#1f5a1c"], elsewhere: ["#a35bff", "#3a1a8a"], double8: ["#ffd21a", "#c8101a"] };   // (its light and its ground: its wrapper's)
 function _cdGsPackTile(pack) {
-    const col = pack === EQUIP_PACK ? ["#20d8c8", "#0a6b78"] : pack.pool === "d8" ? ["#ffd21a", "#c8101a"] : ["#b06bff", "#4a1d8a"], t = _cdGsPane("gs-pack", col[0]); t.style.setProperty("--k2", col[1]); t.setAttribute("data-pack", pack.id);
+    const col = _CD_PACK_COL[pack.id] || ["#20d8c8", "#0a6b78"], t = _cdGsPane("gs-pack", col[0]); t.style.setProperty("--k2", col[1]); t.setAttribute("data-pack", pack.id);
     const art = _cdEl("div", "gs-packart"); for (let i = 0; i < 2; i++) { const f = _cdEl("img", "gs-foilpic"); f.alt = ""; f.draggable = false; f.src = packSrc(pack.id); art.appendChild(f); } t.appendChild(art); packOpenWarm();   // (the foil pack itself, two of it: js/packopen.js; the owner, 2026-12-27: "put the foil packs in the shop")
     const info = _cdEl("div", "gs-packinfo");
-    info.appendChild(_cdEl("div", "gs-kicker", "BOOSTER PACK")); info.appendChild(_cdEl("div", "gs-packname", pack.name));
-    info.appendChild(_cdEl("div", "gs-packline", _cdPackCards(pack) + " CARDS · " + _cdPackGuarantee(pack) + " ALWAYS"));
-    info.appendChild(_cdEl("div", "gs-packkinds", (pack.energy ? pack.energy + " ENERGY CHIPS AND " : "") + pack.size + " " + _cdPackKinds(pack) + (_cdForGood() ? "" : " · FOUND FOR THIS RUN, ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD")));
+    const off = shopShelfMakers()[0] === pack; info.appendChild(_cdEl("div", "gs-kicker" + (off ? " gs-off" : ""), off ? "GONE AFTER YOUR NEXT BATTLE" : pack.maker ? "BOOSTER PACK" : "ALWAYS ON SALE")); info.appendChild(_cdEl("div", "gs-packname", pack.name));
+    info.appendChild(_cdEl("div", "gs-packline", pack.size * (pack.copies > 1 ? pack.copies : 1) + " CARDS" + (pack.energy ? " + " + pack.energy + " ENERGY CHIPS" : "")));   // (each line short enough for one line of a tile, four across)
+    info.appendChild(_cdEl("div", "gs-packkinds", "ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? "" : " · FOUND FOR THIS RUN, ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD")));
     info.appendChild(_cdPackOpenBtn(pack, true)); info.appendChild(_cdPackBoxBtn(pack, true));
     t.appendChild(info); return t;
 }
@@ -808,7 +813,7 @@ function _cdSqFace(open) {
 const CD_REVEAL = { first: 0.85, gap: 0.5, rise: 0.75, slot: 250, space: 24 };   // seconds (the first card leaves the pack, the next one after, each card's rise) and the row's px (a card's place, the room between)
 function _cdRevealBox(rv) {
     if (typeof packOpenCan === "function" && packOpenCan(rv)) return packOpenBox(rv);
-    const pack = equipPackById(rv.pack) || EQUIP_PACK, cards = rv.ids.map(typeof equipPackCard === "function" ? equipPackCard : equipCard).filter(Boolean).concat((rv.energy || []).map(el => typeof energyCardOf === "function" ? energyCardOf(el) : null).filter(Boolean)), n = cards.length, step = CD_REVEAL.slot + CD_REVEAL.space;   // (its ENERGY CARDS after its own: js/energy.js; its TACTIC CARDS among its own, step 5: js/decks.js tacticCardOf)
+    const pack = equipPackById(rv.pack) || EQUIP_PACK, cards = rv.ids.map(typeof equipPackCard === "function" ? equipPackCard : equipCard).filter(Boolean).concat((rv.energy || []).map(el => typeof energyCardOf === "function" ? energyCardOf(el, pack.maker || "") : null).filter(Boolean)), n = cards.length, step = CD_REVEAL.slot + CD_REVEAL.space;   // (its ENERGY CARDS after its own: js/energy.js; its TACTIC CARDS among its own, step 5: js/decks.js tacticCardOf)
     const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const top = Math.max.apply(null, cards.map(equipRarityBars).concat([0])), end = still ? 0 : CD_REVEAL.first + Math.max(0, n - 1) * CD_REVEAL.gap + CD_REVEAL.rise;
     const ov = _cdEl("div", "cr-overlay"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "A PACK OPENED");
@@ -859,7 +864,7 @@ function _cdSigNow() {
     const all = Object.keys(equipCards()), have = typeof shardCount === "number" ? shardCount : 0;
     const shopOn = !!_cdOpts.shop || (_cdTab === "shop" && !cardShopHere()), shopKeys = !shopOn || _cdShopTab === "packs" ? [] : _cdShopTab === "sell" ? shopSellKeys() : shopSinglesKeys();   // (THE CARD SHOP: what each card's button says can change with the shards)
     return [cardsPanelOpen, !!_cdOpts.start, !!_cdOpts.shop, _cdBig ? _cdBig.mode + _cdBig.i + "/" + _cdBig.keys.length : "", _cdShopTab, _cdShopKind, _cdShopRar, _cdRevealQueue.length, shopKeys.map(k => k + (_cdShopTab === "sell" ? shopSellable(k) + "/" + shopOwned(k) : (shopBuyWhyNot(k) ? 0 : 1) + "/" + shopOwned(k))).join(), shopOn ? equipPacksOnSale().map(p => shopBoxWhyNot(p) ? 0 : 1).join() : "", _cdTab, _cdView, !!_cdReveal, _cdDeckEdit, _cdDeckFull, typeof deckSig === "function" ? deckSig() : "", typeof formationSig === "function" ? formationSig() : "", typeof energyHeld === "function" ? energyHeld().map(el => el + energyCount(el)).join() : "", all.map(id => (equipOwns(id) ? "o" : have >= EQUIP.unlockCost ? "a" : "l") + (equipInHand(id) ? "h" : "") + (equipIsFound(id) ? "f" : "") + equipWearers(id)).join(), equipHand.join(), equipPlayer.join(),
-        _cdArm && _cdNow() < _cdArm.until ? _cdArm.id : "", equipPacksOnSale().map(p => p.id + ":" + (equipPackWhyNot(p) || "")).join(";"), (_cdCodeSay ? _cdCodeSay.text : ""), equipPackLast ? (equipPackLast.pack || "") + ":" + equipPackLast.ids.join() + "/" + equipPackLast.fresh.join() : ""].join("|");
+        _cdArm && _cdNow() < _cdArm.until ? _cdArm.id : "", shopShelf().map(p => p.id + ":" + (equipPackWhyNot(p) || "")).join(";"), (_cdCodeSay ? _cdCodeSay.text : ""), equipPackLast ? (equipPackLast.pack || "") + ":" + equipPackLast.ids.join() + "/" + equipPackLast.fresh.join() : ""].join("|");
 }
 function cardsRender(force) {
     const root = document.getElementById("cardsRoot"); if (!root || !cardsPanelOpen) return;

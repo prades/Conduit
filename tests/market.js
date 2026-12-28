@@ -234,10 +234,10 @@ function measure(w, h, query) {
     else {
         await check('the instruments ran (an iPad\'s 1024 × 768, on ?hexfloor): no page error', () => { ok(H, 'a probe produced nothing'); same(H.err, undefined, 'the ?hexfloor probe threw'); sameJ(H.errors, [], 'page errors (?hexfloor)'); });
         if (H && !H.err) {
-            await check('on ?hexfloor the counter (the kiosk the Stocker stands behind) is a station; walking up and pressing E opens THE CARD SHOP: PACKS (each pack and its box, ◆500 and ◆750), SINGLES and SELL (BROWSE merged into SINGLES, 2026-12-21)', () => {
+            await check('on ?hexfloor the counter (the kiosk the Stocker stands behind) is a station; walking up and pressing E opens THE CARD SHOP: PACKS (each pack and its box: three companies\', ◆100 and ◆500, and DOUBLE EIGHT\'s), SINGLES and SELL (BROWSE merged into SINGLES, 2026-12-21)', () => {
                 same(H.hex, true, 'the hexagon floor'); sameJ(H.station, { kind: 'card_shop', prop: 'hx_pay_kiosk_1' }, 'the station'); same(H.near, 'st_card_shop', 'the station in reach'); same(H.can.ok, true, 'it can be used: ' + JSON.stringify(H.can));
-                same(H.opened.shop, true, 'the shop opened'); same(H.opened.title, 'THE CARD SHOP', 'its title'); same(H.opened.tabs, 'PACKS|SINGLES|SELL', 'its tabs'); sameJ(H.opened.secs, ['BOOSTER PACK', 'BOOSTER PACK · SERIES 2', 'BOOSTER PACK · DOUBLE EIGHT'], 'PACKS');
-                sameJ(H.opened.packBtns, ['OPEN A PACK ◆100', 'OPEN A BOX ◆500', 'OPEN A PACK ◆150', 'OPEN A BOX ◆750', 'OPEN A PACK ◆40', 'OPEN A BOX ◆200'], 'the packs\' and boxes\' buttons'); same(H.opened.redeem, false, 'REDEEM A CODE in the shop');
+                same(H.opened.shop, true, 'the shop opened'); same(H.opened.title, 'THE CARD SHOP', 'its title'); same(H.opened.tabs, 'PACKS|SINGLES|SELL', 'its tabs'); sameJ(H.opened.secs, ['BOOSTER PACK · GRUDGE HEAVY', 'BOOSTER PACK · MOTHERWALL', 'BOOSTER PACK · MOREWATT!', 'BOOSTER PACK · DOUBLE EIGHT'], 'PACKS');
+                sameJ(H.opened.packBtns, ['OPEN A PACK ◆100', 'OPEN A BOX ◆500', 'OPEN A PACK ◆100', 'OPEN A BOX ◆500', 'OPEN A PACK ◆100', 'OPEN A BOX ◆500', 'OPEN A PACK ◆40', 'OPEN A BOX ◆200'], 'the packs\' and boxes\' buttons'); same(H.opened.redeem, false, 'REDEEM A CODE in the shop');
             });
             await check('SINGLES: filtered by kind (EQUIP, TACTIC, ENERGY with their counts), every equip card shown with its price; BUY then a second tap pays its value and the card is yours; an energy card the same', () => {
                 same(H.singles.kinds.length, 3, 'the kinds: ' + H.singles.kinds); ok(/^EQUIP \d+$/.test(H.singles.kinds[0]), 'EQUIP: ' + H.singles.kinds[0]); same(H.singles.cards, H.singles.keys, 'the equip cards shown');
@@ -257,7 +257,7 @@ function measure(w, h, query) {
             });
             await check('THE BOX: two taps open six packs, one reveal after another (PACK 1 OF 6 to 6 OF 6, NEXT PACK until the last, then CONTINUE back to the shop); ◆500 in all, less its duplicates\' shards', () => {
                 same(H.boxBtn, 'OPEN A BOX ◆500', 'the button'); same(H.box.titles.length, 6, 'the reveals: ' + JSON.stringify(H.box.titles));
-                H.box.titles.forEach((t, i) => ok(t.indexOf('BOOSTER BOX · PACK 1 · PACK ' + (i + 1) + ' OF 6') === 0, 'reveal ' + (i + 1) + ': ' + t));
+                H.box.titles.forEach((t, i) => ok(t.indexOf('BOOSTER BOX · GRUDGE HEAVY · PACK ' + (i + 1) + ' OF 6') === 0, 'reveal ' + (i + 1) + ': ' + t));
                 H.box.gos.forEach((g, i) => same(g, i < 5 ? 'NEXT PACK ▸ ' + (5 - i) + ' MORE' : 'CONTINUE ▸', 'its button ' + (i + 1)));
                 sameJ([H.box.after.overlay, H.box.after.open], [false, true], 'after the last: the shop'); ok(H.boxPaid !== null && H.boxPaid >= 0, 'the duplicates\' pay-back read: ' + H.boxPaid); same(H.box.after.spent, 500 - H.boxPaid, 'spent ◆500 less what its duplicates paid back (' + H.boxPaid + ')');
             });

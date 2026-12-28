@@ -59,7 +59,21 @@ function energyLabel(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.
 function energyColor(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.color : "#cfd8e3"; }
 function energyCount(el) { return energyCardOk(el) ? Math.max(0, energyStock[el] | 0) : 0; }
 function energyTotal() { let n = 0; for (const el in energyStock) n += energyCount(el); return n; }
-function energyAdd(el, n) { if (!energyCardOk(el)) return false; energyStock[el] = Math.max(0, energyCount(el) + (n | 0)); return true; }
+function energyAdd(el, n, maker) {   // (maker: the company that printed them, js/cardmakers.js; none: plain ones)
+    if (!energyCardOk(el)) return false; energyStock[el] = Math.max(0, energyCount(el) + (n | 0));
+    if (n > 0 && energyMakerOk(maker) && el !== ENERGY_NONE) { const M = energyMakers[el] || (energyMakers[el] = {}); M[maker] = (M[maker] | 0) + (n | 0); }
+    _energyMakersTrim(el); return true;
+}
+// WHO PRINTED THEM (the owner, 2026-12-26: "it depends on which pack you bought it from [...] you get energy cards from there that match that supplier"; 2026-12-28: "Can't tell in a fight"; docs/CARD-MAKERS.md §4b):
+// how many of an element's cards each company printed, never more than you hold; the rest are plain (the starters', a robot's, a single from the shop, every one from before this). A LOOK ONLY: no rule reads it, and
+// every company's pays the same. One spent for good is a plain one while there is one, then one of the company most of them are from.
+let energyMakers = {};   // the run's: element id -> { a company's id: how many }
+const ENERGY_MAKER_PLAIN = "double8";   // the look of one no company's pack gave (a new game's, one given or found, NEUTRAL): DOUBLE EIGHT's, who make the starter cards (js/decks.js STARTER_PACK). The agent's, provisional: one hand, one kind of card
+function energyMakerOk(m) { return typeof m === "string" && typeof CARD_MAKERS !== "undefined" && Object.prototype.hasOwnProperty.call(CARD_MAKERS, m); }
+function energyMakersOf(el) { return Object.entries(energyMakers[el] || {}).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]); }   // [[company, how many]], the most first
+function _energyMakersTrim(el) { const M = energyMakers[el]; if (!M) return; let over = energyMakersOf(el).reduce((n, e) => n + e[1], 0) - energyCount(el); while (over > 0) { const k = energyMakersOf(el)[0][0]; if (--M[k] < 1) delete M[k]; over--; } if (!Object.keys(M).length) delete energyMakers[el]; }
+function energyMakerTop(el) { const L = energyMakersOf(el); if (!L.length) return ""; return L[0][1] >= energyCount(el) - L.reduce((n, e) => n + e[1], 0) ? L[0][0] : ""; }   // the look of one card that stands for them all: the company most are from ("" when most are plain)
+function energyMakerEach(el) { const out = []; for (const [m, n] of energyMakersOf(el)) for (let i = 0; i < n; i++) out.push(m); while (out.length < energyCount(el)) out.push(""); return out; }   // each card's company, one by one ("" a plain one)
 // the elements you hold cards of, in the elements' order
 function energyHeldElements() { return energyHeld().filter(energyElementOk); }   // the element cards you hold: what evolving can give up (never NEUTRAL, §9.31)
 function energyHeld() { return (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => energyCount(el) > 0); }
@@ -113,7 +127,7 @@ function energyPut(f, slot, el) {
     if (energyWhyNot(f, slot, el)) return false;
     const s = energySlots(f), cur = s[slot];
     if (cur) energyAdd(cur, 1);
-    if (el) energyStock[el] = energyCount(el) - 1;
+    if (el) energyAdd(el, -1);
     s[slot] = el || null; f.energy = s;
     if (!f.evolved) energySetElement(f, s[0]);   // (unevolved: its element is its card's)
     else if (typeof partyBarRender === "function") partyBarRender(true);
@@ -157,7 +171,7 @@ function energyEvolveReady(f) { return !energyEvolveWhyNot(f, null); }   // (at 
 function energyEvolve(f, el, role) {
     if (energyEvolveWhyNot(f, el, role)) return false;
     const d = typeof evolutionForElement === "function" ? evolutionForElement(_energyAs(f, role), el) : null; if (!d) return false;
-    energyStock[el] = energyCount(el) - 1;
+    energyAdd(el, -1);
     energySetElement(f, el);
     if (_energyAs(f, role) !== f && d.role) f.role = d.role;   // (THE CLASS IT EVOLVES INTO: the form's, above)
     if (typeof evoApply === "function") evoApply(f, d); else f.evolved = d.id;
@@ -181,12 +195,12 @@ function energyPackRoll(rnd, n) {
     const out = []; for (let i = 0; i < n; i++) out.push(pool[Math.min(pool.length - 1, Math.floor(rnd() * pool.length))]);
     return out;
 }
-function energyPackDeal(rnd, n) { const got = energyPackRoll(rnd, n); for (const el of got) energyAdd(el, 1); return got; }
+function energyPackDeal(rnd, n, maker) { const got = energyPackRoll(rnd, n); for (const el of got) energyAdd(el, 1, maker); return got; }   // (maker: the pack's company)
 
 // ── SAVING: the run's stock (the run's save, js/facilitysave.js); a follower's slots (its record) ──
-function energyReset() { energyStock = {}; energyNeutralGiven = false; energyNeutralStart(); }   // NEW GAME (js/facilityplay.js facilityResetState, through equipReset): its NEUTRAL cards
-function energySaveCollect() { const o = {}; for (const el in energyStock) if (energyCount(el) > 0) o[el] = energyCount(el); if (energyNeutralGiven) o._neutral = 1; return o; }
-function energySaveApply(o) { energyStock = {}; energyNeutralGiven = !!(o && typeof o === "object" && o._neutral); if (o && typeof o === "object") for (const el in o) if (energyCardOk(el) && Number.isFinite(o[el])) energyAdd(el, Math.min(999, Math.max(0, o[el] | 0))); for (const el of _energyBack) energyAdd(el, 1); _energyBack.length = 0; energyNeutralStart(); }   // (and the cards that came back from the followers' slots as they were rebuilt before this: EVOLVING BY SACRIFICE, energyApplyRecord)
+function energyReset() { energyStock = {}; energyMakers = {}; energyNeutralGiven = false; energyNeutralStart(); }   // NEW GAME (js/facilityplay.js facilityResetState, through equipReset): its NEUTRAL cards
+function energySaveCollect() { const o = {}; for (const el in energyStock) if (energyCount(el) > 0) o[el] = energyCount(el); if (energyNeutralGiven) o._neutral = 1; if (Object.keys(energyMakers).length) o._makers = JSON.parse(JSON.stringify(energyMakers)); return o; }   // (_makers: who printed them; a save from before it has none, and an older build passes over it)
+function energySaveApply(o) { energyStock = {}; energyMakers = {}; energyNeutralGiven = !!(o && typeof o === "object" && o._neutral); if (o && typeof o === "object") for (const el in o) if (energyCardOk(el) && Number.isFinite(o[el])) energyAdd(el, Math.min(999, Math.max(0, o[el] | 0))); if (o && typeof o === "object" && o._makers && typeof o._makers === "object") for (const el in o._makers) if (energyElementOk(el)) { const M = o._makers[el]; for (const m in (M && typeof M === "object" ? M : {})) if (energyMakerOk(m) && Number.isFinite(M[m]) && M[m] >= 1) { (energyMakers[el] = energyMakers[el] || {})[m] = Math.min(999, M[m] | 0); } _energyMakersTrim(el); } for (const el of _energyBack) energyAdd(el, 1); _energyBack.length = 0; energyNeutralStart(); }   // (and the cards that came back from the followers' slots as they were rebuilt before this: EVOLVING BY SACRIFICE, energyApplyRecord)
 let _energyBack = [];   // (the followers are rebuilt before the run's stock is put back, js/facilityplay.js: the cards their slots gave back wait here for energySaveApply)
 function energyRecord(f) { return energyFor(f) ? energySlots(f) : undefined; }
 // a follower's slots from its record; a record from before energy cards (no `energy`): an unevolved follower loses its element, an evolved one keeps it with empty slots (the owner: "Start elementless", "Lock them too")
@@ -199,11 +213,11 @@ function energyApplyRecord(f, rec) {
 }
 
 // ── ITS FACE (the card picker and a pack's reveal draw it as a card: js/cardsui.js; its kind, colour and no rarity: js/cards.js) ──
-function energyCardOf(el) {
+function energyCardOf(el, maker) {   // (maker: the company it is drawn as printed by, "" none; not said: the one most of yours are from)
     if (el === ENERGY_NONE) return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,   // (NEUTRAL: §9.31)
         text: "IN YOUR DECK FOR A BATTLE: PAYS ANY COST BUT ONE THAT ASKS AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER: +10% TO ITS BASIC HIT · IT CANNOT EVOLVE A FOLLOWER" };   // (the +10%: the owner, 2026-12-07, "All all approved")
     if (!energyElementOk(el)) return null;
-    return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,
+    return { id: "energy:" + el, kind: "energy", el, maker: maker === undefined ? energyMakerTop(el) : energyMakerOk(maker) ? maker : "", name: energyLabel(el) + " ENERGY", rarity: null,
         text: energySacrificeOn() ? "IN YOUR DECK FOR A BATTLE: " + energyLabel(el) + " FOR AN ATTACK · GIVEN UP FOR GOOD: A FOLLOWER AT ANY LEVEL EVOLVES INTO ITS " + energyLabel(el) + " FORM"
             : energyLabel(el) + " FOR AN EGG: IT EVOLVES WITH IT AT LV " + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + " (USED UP) · " + energyLabel(el) + " FORMS: THEIR NEXT ATTACK" };
 }

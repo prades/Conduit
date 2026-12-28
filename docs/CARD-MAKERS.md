@@ -64,17 +64,23 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
 ## 4. Open (for the owner)
 1. Names and slogans, and any card that sits with the wrong maker or has the wrong product.
 2. The 18 Player cards: no maker until the cube's cards are redesigned.
-3. Energy cards and the packs themselves: as they were. Packs sold by a maker would be a natural next step; not proposed as a rule.
+3. ~~Energy cards and the packs themselves: as they were.~~ **Answered 2026-12-26 and 28:** packs are a company's, and their energy cards wear its look, never a rule (§4b).
 4. Whether a maker ever means anything in the rules: **answered 2026-12-26, yes** (a trait each, sponsors, OFFBRAND dropped; designed, not built): `CARD-REDESIGN.md` §1b.
 5. Rarity: the same six pips as before; the material does not get better with it.
 
-## 4b. Energy cards by the company, and packs by the company (the owner, 2026-12-26; **Designed in part**, nothing built)
+## 4b. Energy cards by the company, and packs by the company (the owner, 2026-12-26; **Implemented** 2026-12-28, branch `claude/friendly-thompson-w581x0`, not stamped, not on main: "As built" below)
 - **The ask:** "we need to begin working on changing the look of the energy cards and the attack cards and the movement cards and the block cards for each follower. So the way I want to do energy cards is it depends on which pack you bought it from. [...] the shop has a rotating supply of different manufacturers' cards packs, and when you get the cards from the pack, they all have the same border and stuff, same look, and you get energy cards from there that match that supplier. So you can have energies in your deck of all different types, and you can't" (the message ended there: the rest to be asked).
 - **What it says:** a pack is one company's; the shop's packs rotate; every card in it, its energy cards too, wears that company's look; a deck may mix energy of any company.
 - **It changes:** §4.3 (the packs as they were). The shop's shelf that rotated single cards was removed 2026-12-05 (`CARD-SHOP.md` §1b); this is packs, a new thing. OFFBRAND is dropped (`CARD-REDESIGN.md` §1b), so six companies.
 - **Draft 1** (the agent's, to react to): the game's energy crystals in the six frames, FIRE, ELECTRIC and TOXIC: `../design/cards/makers/7-energy-by-maker-draft1.jpg`.
 - **The end of the sentence, answered** (the owner, 2026-12-28, a question box): **"Can't tell in a fight"**: the company only changes how the energy card looks; every company's FIRE energy pays exactly the same.
-- **Open:** whether an energy card counts as its company's card for the 2nd and 4th card effects and a sponsor's minimum (`CARD-REDESIGN.md` §5); how often the packs rotate, how many stand at once, whether singles follow; the looks of the attack, MOVE and BLOCK cards of each follower (today a creature's attack is not a product: §3); what the energy cards already owned, the starters' and NEUTRAL look like.
+- **As built** (2026-12-28; *what is marked so is the agent's, provisional*):
+  - **The energy card:** its company's frame in the ENERGY layout (§4d), the element's crystal large, the element's name in the company's letters, no other words (a tapped card's are beside it, `js/cardinfo.js`). In the bank, on a follower and dragged it is the crystal, as before.
+  - **Who printed it** is kept beside the count (`js/energy.js` `energyMakers`, saved as `_makers`; an old save loads as it did, an older build passes over it). When one is spent for good a plain one goes first, then one of the company most are from *(so)*. No rule reads it: a test holds the battle's files to that.
+  - **One no company's pack gave** (a new game's, one given or found, NEUTRAL) wears **DOUBLE EIGHT's** print, who make the starter cards *(so: `ENERGY_MAKER_PLAIN`; the old ATTACH face beside six printed ones mixed styles in one hand)*.
+  - **In the battle's hand** each energy card has a company out of your own cards of its element, and keeps it while it is held; one played and taken back comes back as it was (`js/cardfan.js` `cardFanEnergyMakers`; an order of its own, so no draw of chance in a battle turns on a look).
+  - **The packs and the shelf:** `CARD-SHOP.md` §5b.
+- **Open:** whether an energy card counts as its company's card for the 2nd and 4th card effects and a sponsor's minimum (`CARD-REDESIGN.md` §5; today it does not); whether singles follow the shelf (today every single is always on sale).
 
 ## 4c. Each follower's own cards, by its species and its element (the owner, 2026-12-26; **the look approved; built** in `2026-11-17xn`: "As built" at the end)
 - **The owner,** asked how each follower's attack, MOVE and BLOCK cards should look: "Base the follower cards on their element and species". So a company's border is for what you buy (§4b), and a follower's own cards wear none.
