@@ -110,6 +110,7 @@ function facilityTutorialTick() {
     if (typeof facilityGearTick === "function") facilityGearTick();
     if (typeof facilitySaveTick === "function") facilitySaveTick();
     if (typeof circuitTick === "function") circuitTick();   // THE CIRCUIT: a robot's challenge, its forms, a win's pack (js/circuit.js; only on the hexagon floor)
+    if (typeof norefundsTick === "function") norefundsTick();   // NO REFUNDS, the vending machine: his light (js/norefunds.js)
     if (typeof clinicTick === "function") clinicTick();   // HIT AND STAND'S CLINIC in The Underground (js/clinic.js)
     if (typeof circuitTutorialTick === "function") circuitTutorialTick();   // THE CIRCUIT'S TUTORIAL: the Crystal's hall, the first follower, its evolving (js/circuittutorial.js; a new game on the hexagon floor)
     if (typeof facilityPerfTick === "function") facilityPerfTick();
