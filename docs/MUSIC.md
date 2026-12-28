@@ -1,6 +1,6 @@
 # Music
 
-- **Status:** **Implemented** on the branch `claude/friendly-thompson-w581x0` (2026-12-28); whether it is live is in `CHANGELOG.md`. The game had no sound before it.
+- **Status:** **Implemented**, in the players' game since build `2026-12-28c` (the owner's "Yes", 2026-12-28). The game had no sound before it.
 - **Approved** (the owner, 2026-12-28): "Build the music into the game with the solo"; the first track in its third version ("No I like the 3rd version of my first song"); the battle track ("Here's for the battles"), its riffs up a little, an arpeggio into a solo.
 - **Code:** `js/music.js` (what plays when), `js/title.js` (the title screen, `STARTUP.md` "The title screen"), `audio/` (the pieces, made by `../design/music/bake.py`). **Tests:** `tests/music.js`, `tests/title.js`. How the tracks were made: `../design/music/README.md`.
 
