@@ -38,6 +38,17 @@ Nothing else changes: the world, the save restore, the tutorial and the clock ar
 
 **If nothing takes the page over** (`init.js` never arrived), the stylesheet's own timer shows `STILL LOADING. IF NOTHING HAPPENS: RELOAD` after 30 s. A file that did not arrive is the boot check's business (`game.html`: it reloads twice by itself, then says which file).
 
+## The title screen
+
+- **The owner** (2026-12-28): "you wanna have like a title screen that has that epic first remix song that you sent me"; "a blank tile area [...] white background white tiles and it zooms in on creatures or families of creatures like all all the flux creatures or all of the mollusks or a or two creatures that have no relevance just hanging out together, Vibin". A first look, a dark picture of one creature an element, was refused: "That does not look great to me" (**Superseded**).
+- **What it is:** the game's own models, live, on endless white hexagon tiles. The camera comes in from above on a group, drifts round it, closes in on one of them and goes on to the next, a group every four bars of the song. The groups take turns: an element's three, two with nothing in common, all of a species, the player beside a friend; a new order each visit.
+- **They stand and breathe, not to the beat** (the owner: "They shouldn't be bouncing to the music"). Who is part buried stands part under the tiles, at its model's own ground line (the owner, of FROST MAW's lower half: "Should be underground"); only what flies hangs in the air.
+- **What the player does:** a tap anywhere starts the song (an iPad lets no page sound before a tap) and brings PLAY up; PLAY starts the game and the light music. A speaker at the bottom right is MUSIC: ON / OFF.
+- **When:** over the web, the plain address. Not with `?title=off`, `?testchamber`, `?fluxlab`, `?tutorial=skip`, `?attract`; off the web only with `?title` (`enginePlan`'s `title`, `js/config.js`; `tests/title.js`).
+- **The clock is held** while it is up: the start-up's last stage waits for PLAY, and a player's game has not moved. Anything that goes wrong with it (the 3D view absent, a model that fails) lets the game start as it did before.
+- **Kept light:** two groups at most stand at a time, a body is built a frame; on a slow iPad it drops to a lower sharpness; all of it is let go at PLAY.
+- **Code:** `js/title.js` (the screen, who stands together), `view3d/titlestage.js` (the tiles, the bodies, the camera). **The agent's, PROVISIONAL:** the word CONDUIT in pipe letters lit in the group's colour, PLAY's look, the small names at the bottom left, the camera's path, who is paired with whom.
+
 ## The sheets
 
 - **Wanted** (waited for): a sheet one of the first pictures asked for and did not have. A sheet the loaders create while those pictures are drawn is wanted from the start (the player and egg sheets, an evolved form and its ground layer); a sheet that already existed (the props) is wanted when a picture misses it. The loaders tell the start (`startupAsset` when they begin one, `startupWant` on a miss); a hit costs what it did.

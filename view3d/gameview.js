@@ -808,6 +808,8 @@ const GAMEVIEW = (function () {
     evolveRoom(cv) { return view3dEvolveRoom({ canvas: cv, JOBS, sharp: state.sharp }); },
     // THE INDEX'S LIVING CREATURE (view3d/indexstage.js; js/unitinfo.js): its 3D stage, drawn by a core of its own on the canvas given; the game shuts it (close) when the pop-out shuts
     indexStage(cv) { return view3dIndexStage({ canvas: cv, JOBS, sharp: state.sharp }); },
+    // THE TITLE SCREEN'S WORLD (view3d/titlestage.js; js/title.js): white tiles and the followers hanging about on them, drawn by a core of its own on the canvas given; the game shuts it (close) when play begins
+    titleStage(cv) { return view3dTitleStage({ canvas: cv, JOBS, sharp: state.sharp }); },
     edge(k) { CORE.edge(k); },
     // GRAPHICS: LOW (js/config.js gfxLow; the owner, 2026-12-13: "Shadows off"): no shadows drawn, the shadow map and the light's casting off (view3d/core.js draw), switched the frame it is chosen; HIGH as ever
     gfxLow(on) { on = !!on; if (on === lowWas) return; lowWas = on; state.shadows = SHADOWS && !on; },   // (only as it changes: a test's own state.shadows = false stands till then)   // (a card battle's edges on the graphics card at that strength, the next frame drawn (?edge=gl): view3d/core.js; stats.edge says the frame drawn had them)
