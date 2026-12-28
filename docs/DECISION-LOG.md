@@ -15,7 +15,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-28 — Sounds for attacks landing
 - **Decision** (the owner): "Do the sounds for attacks landing next"; "1691013172123", eight of twenty-four: 1 paper cutter (Slashing), 6 rivet (Piercing), 9 ball in the pocket (Projectile), 10 stamping press (Crushing), 13 floor drops (Earthquake), 17 short circuit (Elemental), 21 coin bounces off (blocked), 23 disc stops (knocked out).
 - **The agent's, provisional:** a sound a damage type; the loudness; many blows at once heard as one.
-- **Spec:** `UI-STYLE.md` "Sounds"; changelog `2026-12-28f`.
+- **Spec:** `UI-STYLE.md` "Sounds"; changelog `2026-12-28h`.
 
 ### 2026-12-28 — Sounds for the menus and the cards
 - **Decision** (the owner): "Down click and the pips"; "like a coin going in a slot machine [...] or a track being selected out of a disk player"; "Disc booting sound"; then "Very good" and "Yes, push the new sounds live". Quiet, digital and plain; not loud, not chiptune, no chimes ("marimbas"), no sci-fi panels. On main in build `2026-12-28e`.

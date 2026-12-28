@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-28f` · branch `claude/element-chart` (over main's `2026-12-28e`; not on main) · ATTACKS LANDING HAVE SOUNDS
+### Build `2026-12-28h` · branch `claude/element-chart` (over main's `2026-12-28e`; not on main) · ATTACKS LANDING HAVE SOUNDS
 - **The owner:** "Do the sounds for attacks landing next"; of twenty-four on a board, "1691013172123": 1, 6, 9, 10, 13, 17, 21, 23.
 - **New,** in a card battle, for both sides' blows as they land: a sound for each damage type (Slashing a paper cutter, Piercing a rivet, Projectile a ball in the pocket, Crushing a stamping press, Earthquake the floor drops, Elemental a short circuit), a coin bouncing off for a blow a block or a shield stops, a disc stopping for a knock out. `UI-STYLE.md` "Sounds". SOUNDS: OFF in SETTINGS silences them too.
 - **Kept:** every rule and number of the game. **The robots:** their blows are heard by the same rule.
