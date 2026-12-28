@@ -26,9 +26,13 @@ const CARD_WORDS = {
     "ON ICE": "one card out of your hand, taken back from the next round on. A tactic card then costs 1 less, once.",
     SAVED: "each round, the first CORE card you pay for puts 1 of that energy back into your deck.",
     RECYCLE: "puts cards from your discard pile back into your deck. BURNED cards never come back.",
-    DIG: "brings back the last energy cards you spent before this round, from your discard pile to your hand.",
-    DUG: "energy that a DIG card brought back from your discard pile.",
+    DIG: "takes the last energy cards spent before this round, from both sides' discard piles, to your hand. What was theirs is yours from then on.",
+    DUG: "energy that a DIG card brought to your hand, from either side's discard pile.",
     TRADE: "swaps a card of your hand for any card in your discard pile that was there before this round.",
+    FORGE: "hammers a tactic card onto a follower as a PLATE. The card is out of your hand till that follower is knocked out.",
+    FORGES: "hammers the card onto it as a PLATE, for the rest of the battle.",
+    PLATE: "a tactic card worn as armour: 8% less damage taken, up to 5 of them. If its follower is knocked out, it goes to your discard pile.",
+    PLATES: "tactic cards worn as armour: 8% less damage taken each, up to 5. If their follower is knocked out, they go to your discard pile.",
     BURN: "takes the card out of the battle. It is not in the discard pile, and nothing brings it back.",
     BURNED: "out of this battle once used. The next battle's deck has it again.",
     DRAW: "takes the top card of your deck, energy or tactic. What your hand has no room for stays in the deck.",
@@ -38,7 +42,8 @@ const CARD_WORDS = {
 };
 function _ciEl(el) { return typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(); }
 function _ciTide() { if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof cardRecyclable !== "function" || !cardWaysOn()) return ""; const n = cardRecyclable(_cb).length; return "Now " + n + (n === 1 ? " card" : " cards") + " can come back. "; }   // (SPRING TIDE, in a battle: what it would find)
-function _ciDig() { if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof cardDigList !== "function" || !_cb.tc || !cardWaysOn()) return ""; const n = cardDigList(_cb, 99).length; return "Now " + n + " energy can come back. "; }   // (PAY DIRT, DIRTY WORK, in a battle)
+function _ciPile() { if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof cardDiscardN !== "function" || !_cb.tc || !cardWaysOn()) return ""; return "Now " + cardDiscardN(_cb) + " in your discard pile. "; }   // (ROCK's cards, in a battle)
+function _ciDig() { if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof cardDigList !== "function" || !_cb.tc || !cardWaysOn()) return ""; const L = cardDigList(_cb, 99), k = L.filter(c => c.H !== _cb).length; return "Now " + L.length + " to dig, " + k + " of them theirs. The newest come first. "; }   // (PAY DIRT, DIRTY WORK, in a battle)
 function _ciIced() { return typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || typeof cardIce !== "function" || !cardBattleDeckOn() || cardIce(_cb) ? "" : "Nothing is on ice now. "; }   // (DEEP FREEZE, in a battle)
 // REFUND (js/cardburn.js): the line of a KELVIN+CROSS card's pane that goes on an attack and costs something
 function _ciRefund(c) { return c.k === "tactic" && typeof cardIsRefund === "function" && cardBattleOneHand() && cardIsRefund(c.id) && tacticCost(c.id) > 0 ? "if the attack lands, 1 energy you paid goes back into your deck, once an attack." : ""; }
@@ -48,7 +53,7 @@ function _ciSave(c) {
     return N ? CARD_CHANCE[N.id].name + " saves this round's energy." : "the first CORE card you pay for in a round puts 1 of that energy back into your deck.";
 }
 function _ciWarranty(c) { if (c.k !== "tactic" || typeof cardIsWarranty !== "function" || !cardIsWarranty(c.id) || !cardBattleOneHand()) return ""; const C = CARD_CHANCE[c.id];
-    return "back into your deck if " + (C.team ? "none of yours takes damage" : C.intercept || C.cover ? "the ally it guards takes no damage" : C.wall ? "nobody it guards takes damage" : C.firm ? "that follower takes no damage" : "it takes no damage") + (C.brace ? " till then." : " this round."); }
+    return "back into your deck if " + (C.team ? "none of yours takes damage" : C.intercept || C.cover ? "the ally it guards takes no damage" : C.wall ? "nobody it guards takes damage" : C.firm ? "that follower takes no damage" : C.bait ? "none of your other followers takes damage" : "it takes no damage") + (C.brace ? " till then." : " this round."); }
 // NEVER HERE (js/cardburn.js): the line of an ELSEWHERE card's pane; in your round, how it stands with this one
 function _ciHere(c) {
     if (c.k !== "tactic" || typeof cardIsHere !== "function" || !cardIsHere(c.id) || !cardBattleOneHand()) return ""; if (_cb.phase === "on" && _cb.tc) { if (cardHereOut(_cb, c.id)) return "out of your discard pile. It is BURNED once played."; if (cardHereUsed(_cb)) return "used this round. Again next round."; }
@@ -112,7 +117,6 @@ const CARD_INFO_TACTIC = {
     // electric
     double_time:   ["The free order is the 2nd. Give the cheap attack first, the expensive one second.", "Its Ultimate can go second", "It has nothing dear to spend on"],
     kindle:        ["The card is yours to play this round. Each energy of its element left on it adds 10% to its Secondary and Ultimate.", "It is 1 short of its Ultimate", "It could attack instead: this is its turn"],
-    conduit_tc:    ["Energy keeps its element when it moves. It only makes a follower of that element hit harder.", "The ally needs 1 or 2 more for an attack", "Its own Ultimate is close"],
     attune:        ["Brawlers hit half physical, half element. This brings out the element: three quarters of the hit, and no BLOCK stops that part. A miss draws nothing.", "The enemy is weak to its element", "Its attack is Elemental already: no change"],
     static_field:  ["It works before they act, so they lose this round's attack. The cards it burns are gone for the whole battle.", "Several enemies stand close", "Only one is close enough"],
     capacitor:     ["The cards are yours to play this round, by your other followers. Your hand holds 7: play some first.", "Nobody is in its reach yet", "Your hand is nearly full"],
@@ -184,7 +188,7 @@ const CARD_INFO_TACTIC = {
     perennial:     ["RECYCLE and REFILL count, and energy that comes back. It heals before the enemies act.", "Five or more have gone back", "Early in the battle"],
     late_bloom:    ["With BACKLASH on the same attack the two make triple damage.", "Everyone else will have set the enemy up", "It could fall before its turn"],
     // ground
-    pay_dirt:      () => [_ciDig() + "Energy you paid this round stays there.", "You need the energy now", "You have spent little so far"],
+    pay_dirt:      () => [_ciDig() + "Energy paid this round stays where it is.", "You need the energy now, or they do", "Little has been spent so far"],
     dirty_work:    () => [_ciDig() + "The enemy must be SLOWED before the hit lands. Once an attack.", "Your target is SLOWED", "It is not: the card is BURNED for nothing"],
     gold_rush:     ["One PAY DIRT and one DIRTY WORK are 5 energy DUG: +75%.", "You have DUG three or more", "You have DUG nothing yet"],
     cave_in:       ["The enemies stay SLOWED after it, so the next card still counts them.", "Two or more SLOWED enemies are close", "Only one is SLOWED"],
@@ -218,6 +222,34 @@ const CARD_INFO_TACTIC = {
     res_miasma:         ["The 1 energy toxic cards become free: SEEP, FESTER, LINGER.", "Your deck is mostly toxic", "Theirs is"],
     res_greenhouse:     ["MEND goes from 25% to about 34% health.", "You bring MEND, RALLY or RESTORE", "They heal more than you"],
     res_riptide_current:["Every PUSH and PULL on an enemy is +1 Instinct, now for less energy.", "You push and pull often", "Your deck has few of them"],
+    // rock
+    heavy_load:    () => [_ciPile() + "It counts as it lands: this card and what you paid are in the pile too.", "Late in the battle, on your hardest hitter", "The battle has just begun"],
+    dump_truck:    ["DUMP here is your own deck: your top 4 cards go to your discard pile, unplayed.", "You hold HEAVY LOAD or LANDSLIDE", "Your deck is nearly empty"],
+    hurl:          ["The card goes to your discard pile, so HEAVY LOAD counts it.", "You hold a card you cannot use", "You need every card you hold"],
+    wrecking_ball: () => [(_cb.phase === "on" && _cb.tc && typeof cardOldN === "function" && cardWaysOn() ? "Now " + cardOldN(_cb) + " are old enough. " : "") + "Only cards from before this round, BURNED as you play it.", "NOTHING LEFT TO LOSE is in your deck", "You save the pile for HEAVY LOAD"],
+    rock_bottom:   ["It looks at your deck as the hit lands. DUMP TRUCK empties it sooner.", "Your deck is empty", "Your deck is full: +25% only"],
+    landslide:     () => [_ciPile() + "At 13 cards it is a whole basic hit, the most it does. A BLOCK halves it.", "Your pile is big and they stand close", "Your pile is small"],
+    gabion:        () => [_ciPile() + "Then the BLOCK halves what is left. Element and Earthquake damage still go through.", "Brawlers are about to hit it", "Your pile is small"],
+    // the company plan
+    firewall:      ["Any card of your hand is the fuel, energy too. Element and Earthquake damage still go through.", "A big physical hit is coming", "You need every card you hold"],
+    heat_seeker:   ["On an enemy that is not BURNING it adds nothing.", "INFERNO LASH or FIREWALL has set it alight", "Nobody is BURNING"],
+    cauterize:     ["Any card of your hand is the fuel, energy too. It is the follower's whole turn.", "It is hurt and full of statuses", "It could attack instead"],
+    blindside:     ["Whoever moved the enemy counts: a card, an attack, a PUSHBACK. Its own walk does not.", "VOID PULL or UNDERTOW has just pulled it", "Nobody moved it this round"],
+    hazmat:        ["Once for each attacker. A blow you cannot block does not set it off.", "Several Brawlers will hit it", "Only one enemy is left"],
+    breakwater:    ["Never a card you used this round. An attack of several hits counts each hit.", "Your discard pile is full of good cards", "Your discard pile is empty"],
+    cold_pack:     ["You pick the card. It comes back from next round, for 1 less.", "You hold a dear card and it is hurt", "The ice is full: it cannot be played"],
+    // metal (2026-12-28): the words the agent's, PROVISIONAL
+    hammered_in:   ["You pick the cards. Any tactic card will do, so use the ones you cannot play. PLATES and a BLOCK add up.", "You hold two cards you do not need", "You need every card you hold"],
+    layered_steel: ["Your hand is not touched: the cards come off your deck, unplayed. Element and Earthquake damage do not set it off.", "Several Brawlers will hit it", "Your deck is nearly empty"],
+    battering_ram: () => ["It counts as the hit lands, and the PLATES stay on. HAND-ME-DOWN can bring it more.", "It wears three PLATES or more", "It wears none: the card does nothing"],
+    shrapnel:      ["The PLATES go to your discard pile, so its armour is gone. Three PLATES are 75% of a basic hit on each enemy.", "It wears four or five and enemies crowd it", "It still has to stand in front"],
+    precision_cut: ["It adds no damage of its own. On a spread attack every enemy it hits bleeds.", "BLOOD THINNER is in your hand too", "The enemy is BLEEDING already"],
+    blood_thinner: ["It works on every BLEEDING enemy, however far away.", "Two or more are BLEEDING", "Only one is, and nearly down"],
+    iron_supplement: ["The oldest PLATE goes to your discard pile: 8% less armour from then on.", "It is hurt and wears spare PLATES", "Its last PLATE is what keeps it standing"],
+    hand_me_down:  ["No follower loses its turn. What the other has no room for stays: 5 is the most.", "The one with PLATES is safe, another is not", "They are where you want them"],
+    res_assembly_line:  ["Five PLATES take 60% off instead of 40%. The enemy's PLATES too.", "Yours wear PLATES and theirs do not", "Theirs wear more than yours"],
+    heavy_petal:   () => [(_cb.phase === "on" && _cb.tc && typeof cardHomeN === "function" && cardWaysOn() ? "Now " + cardHomeN(_cb) + " went back. " : "") + "RECYCLE, REFILL, SAVE, WARRANTY and REFUND all count.", "Late in a battle, in a deck that brings cards back", "The battle has just begun"],
+    res_quarry:         ["Each side counts its own pile, so the side that has played more hits harder.", "Your pile is bigger than theirs", "Theirs is bigger"],
     res_loose_earth:    ["A MOVE of 1 hex stays 1 hex, so SLOWED ones lose nothing more.", "Your followers are ground, or fight from afar", "Your Brawlers must walk far"],
     res_crosscurrent:   ["Energy of its own element left on a follower counts twice.", "You save up on one follower", "You keep a full hand"],
     res_thin_air:       ["Only attacks on 1 enemy can miss. Spread attacks never roll.", "You use spread attacks", "Yours are single shots"],
@@ -231,11 +263,11 @@ const CARD_INFO_OPTION = {
     wheel_of_fortune: ["All six prizes are good. None of them hurts you.", "You are behind and need luck", "You need one thing for certain"],
     house_edge:       ["Fewer enemy BLOCKs means your MODIFY cards are not lost.", "You attack with cards on the attack", "They rarely BLOCK"],
     jackpot:          ["Three alike is likelier when your followers share an element.", "Your squad is one element", "All three differ"],
-    transfer:         ["Energy keeps its element when it moves. It only boosts a follower of that element.", "One needs what another cannot use", "Both are nearly ready"],
+    transfer:         ["Energy of its own element makes it hit harder, and stays on it when the round ends.", "It is full of another element's energy", "It holds only its own"],
     backup:           ["Play your best card, then this: it is in your hand again.", "You just played a strong card", "Your last card was a small one"],
     capacitor:        ["Energy of another element normally lapses when the round ends.", "You loaded energy you could not spend", "It is all their own element: that stays"],
     salvage:          ["A card you cannot use now is worth 2 energy.", "A card in your hand is dead weight", "Every card is useful"],
-    grid_link:        ["Your three followers share one purse this round.", "One Ultimate needs everyone's energy", "Each can pay for itself"],
+    grid_link:        ["The extra energy takes your followers' elements in turn.", "Early, with rounds left to use it", "The battle is nearly over"],
     uplink:           ["Play it early: one more card every round until the end.", "In the first rounds", "The battle is nearly over"],
     sample:           ["SEEP, MARK and SPLASH all count: one card for each status.", "The enemies carry three statuses", "They carry none"],
     ground:           ["It works at once and uses no follower's turn, unlike CLEANSE.", "One of yours carries a bad status", "It ends soon anyway"],
@@ -285,7 +317,7 @@ const _CI_WORN = {
     finisher: ["It adds to the draw you get each round.", "Your finisher", "One that sets others up"],
     encore: ["An Ultimate never costs less than 3.", "One saving for its Ultimate", ""],
     showstopper: ["An Ultimate never costs less than 3.", "One with a dear Ultimate", "One whose Ultimate costs 4"],
-    full_tank: ["Spend the energy fast: the extra damage goes with it.", "A follower that attacks at once", "One that saves up"],
+    full_tank: ["Its starting energy cannot go to your bank. Spend it fast: the extra damage goes with it.", "A follower that attacks at once", "One that saves up"],
     sapper: ["Its hit is still blocked, but the next one lands in full.", "A fast opener", "One that attacks last"],
     shield_bash: ["Each enemy pushed is +1 Instinct.", "Your front blocker", "One that never BLOCKS"],
     shellBlock: ["It needs no BLOCK and no turn. A small hit uses it up too.", "Whoever is hit first", "One that is never hit"],
@@ -391,7 +423,7 @@ function cardInfo(c) {
 // tacticStack, the card's own numbers); in a battle the steps it has reached by now are lit
 function _ciStackNow(id) {   // how many it would count now, in your battle; -1: not known
     if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || !cardBattleDeckOn()) return -1;
-    return id === "chain_reaction" ? cardRound(_cb).length : id === "nothing_left_to_lose" ? cardBurned(_cb) : id === "deep_freeze" ? cardIceWaited(_cb) : id === "high_water" ? cardFullN(_cb) : id === "expiration_date" ? (_cb.rob ? cardDiscardN(_cb.rob) : -1) : id === "nest_egg" ? cardSavedN(_cb) : id === "perennial" ? cardHomeN(_cb) : id === "gold_rush" ? cardDugN(_cb) : id === "bulk_buy" ? cardD8N(_cb) + 1 : id === "for_the_fallen" ? _cbFallenN() : -1;
+    return id === "chain_reaction" ? cardRound(_cb).length : id === "nothing_left_to_lose" ? cardBurned(_cb) : id === "deep_freeze" ? cardIceWaited(_cb) : id === "high_water" ? cardFullN(_cb) : id === "expiration_date" ? (_cb.rob ? cardDiscardN(_cb.rob) : -1) : id === "nest_egg" ? cardSavedN(_cb) : id === "perennial" ? cardHomeN(_cb) : id === "gold_rush" ? cardDugN(_cb) : id === "heavy_load" ? cardDiscardN(_cb) : id === "heavy_petal" ? cardHomeN(_cb) : id === "bulk_buy" ? cardD8N(_cb) + 1 : id === "for_the_fallen" ? _cbFallenN() : -1;
 }
 function cardStackHTML(id, way) {
     const S = typeof tacticStack === "function" ? tacticStack(id, way) : null; if (!S) return ""; const now = _ciStackNow(id), top = S.steps.length, pc = now * S.add, pl = S.heal ? "" : "+";

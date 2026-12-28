@@ -1,4 +1,4 @@
-// THE WAYS TO PLAY A CARD, AND WHAT THEY DO TO A DECK: FIRE's BURN, TOXIC's DUMP and REFILL (its part below, "DUMP AND REFILL"), WATER's RECYCLE ("RECYCLE"), ELECTRIC's DRAW and MOREWATT!'s MULTIPACK ("DRAW, MULTIPACK"), ICE's ON ICE and KELVIN+CROSS's REFUND ("ON ICE AND REFUND"), FLUX's TRADE and ELSEWHERE's NEVER HERE ("TRADE AND NEVER HERE"), BLOSSOM's RECYCLE you pick ("A RECYCLE YOU PICK"), GROUND's DIG ("DIG").
+// THE WAYS TO PLAY A CARD, AND WHAT THEY DO TO A DECK: FIRE's BURN, TOXIC's DUMP and REFILL (its part below, "DUMP AND REFILL"), WATER's RECYCLE ("RECYCLE"), ELECTRIC's DRAW and MOREWATT!'s MULTIPACK ("DRAW, MULTIPACK"), ICE's ON ICE and KELVIN+CROSS's REFUND ("ON ICE AND REFUND"), FLUX's TRADE and ELSEWHERE's NEVER HERE ("TRADE AND NEVER HERE"), BLOSSOM's RECYCLE you pick ("A RECYCLE YOU PICK"), GROUND's DIG ("DIG"), ROCK's cards for what is in your discard pile ("ROCK").
 // BURN, AND THE THREE WAYS TO PLAY A FIRE CARD (the owner, 2026-12-26: "Another way to make [a fire] card would be like pay less energy to use it, and then it's gone forever"; "build Fire", of the
 // agent's list, docs/CARD-REDESIGN.md §6.1). A card BURNED is gone for the rest of the battle: never in the discard pile, nothing brings it back; the next battle's deck has it again.
 //   NORMAL      its full price; it goes to the discard pile
@@ -27,9 +27,33 @@ const CARD_WAYS = {
     planted_feet: { over: { planted: 2 }, say: "range +2 hexes", face: "<<This attack:>> range {{+2 hexes}}. <<But:>> its next MOVE is {{0}} hexes." },   // (GROUND's three, GRUDGE HEAVY's: no CHEAP; docs/CARD-REDESIGN.md §6.9)
     upheaval: { over: { turns: 3 }, say: "POISONED for 3 turns", face: "<<This attack:>> all ground damage. Each enemy hit is [[POISONED]] for {{3 turns}}." },
     cave_in: { over: { tide: 0.75 }, say: "half as much damage again", face: "Each [[SLOWED]] enemy within {{3 hexes}} takes {{1.5}} basic hits. [[BURN]] {{1}} of their cards for each." },
+    // ROCK's four and the older ones of GRUDGE HEAVY's: no CHEAP (the owner, 2026-12-27: "build Rock"; docs/CARD-REDESIGN.md §6.10). Not QUICK STEP: a second turn, stronger, would be too much
+    heavy_load: { over: { haul: 0.08, haulMax: 1.2 }, say: "+8% each, up to +120%", face: "<<This attack:>> {{+8%}} damage for each card in your discard pile, up to {{+120%}}." },
+    dump_truck: { over: { push: 2 }, say: "pushes 2 hexes", face: "[[DUMP]] {{4}} cards of your own deck. [[PUSH]] every enemy in {{2 hexes}} back {{2 hexes}}." },
+    wrecking_ball: { over: { mult: 2.5 }, say: "2.5 times the damage", face: "<<This attack:>> {{2.5 times}} the damage. [[BURN]] the {{6}} oldest cards of your discard pile." },
+    landslide: { over: { slideEach: 0.12, slideMax: 1.5 }, say: "12% a card, up to 1.5 basic hits", face: "Enemies in {{3 hexes}}: {{12%}} of a basic hit per card in your discard pile. [[BURN]] {{1}} of theirs each." },
+    raw_power: { over: { mult: 1.75 }, say: "+75% damage", face: "<<This attack:>> {{+75%}} damage. <<But:>> it causes {{no}} status." },
+    tag_team: { over: { tag: 1.75 }, say: "+75% on the next attack", face: "<<This attack:>> tags each enemy hit. <<This round:>> your next attack on one does {{+75%}}." },
+    temper: { over: { temper: 2 }, say: "+0.5", face: "The dice face it is showing: {{+0.5}} until it rolls again." },
+    for_the_fallen: { over: { teamFallen: 0.4 }, say: "+40% for each", face: "<<This round:>> your attacks do {{+40%}} for each follower you have lost." },
+    shoulder_to_shoulder: { over: { teamShoulder: 0.4 }, say: "+40%, spread hits still +25%", face: "<<This round:>> yours beside an ally do {{+40%}}. <<But:>> spread hits on yours do {{+25%}}." },
     nothing_left_to_lose: { cheap: true, over: { pyre: 0.15, pyreMax: 0.9 }, say: "+15% each, up to +90%", face: "<<This attack:>> {{+15%}} damage for each card you have burned this battle, up to {{+90%}}." },
+    // THE COMPANY PLAN (the owner, 2026-12-28; docs/CARD-REDESIGN.md §6.12): the five that are GRUDGE HEAVY's now, OVERLOAD and no CHEAP; FIRE's three (FIREWALL and CAUTERIZE burn a card already: no CHEAP, as FEED THE FIRE); HONEYBANE's two, REFILL
+    overcharge: { over: { mult: 2.5 }, say: "2.5 times the damage", face: "<<This attack:>> {{2.5 times}} the damage. <<But:>> it gets {{no}} order next round." },
+    corrode: { over: { turns: 3 }, say: "SHREDDED for 3 turns", face: "<<This attack:>> each enemy hit is [[SHREDDED]] for {{3 turns}}." },
+    crushing_tide: { over: { tide: 0.375 }, say: "half as much damage again", face: "Every enemy: {{75%}} of a basic hit, {{50%}} to [[PUSH]]. Each [[SOAKED]] one: [[BURN]] {{1}} card of their deck." },
+    blindside: { over: { mult: 2 }, say: "double damage", face: "<<This attack:>> {{double}} damage to an enemy pushed, pulled or swapped this round." },
+    heavy_petal: { over: { petal: 0.12, petalMax: 1.2 }, say: "+12% each, up to +120%", face: "<<This attack:>> {{+12%}} damage for each card that went back into your deck this battle, up to {{+120%}}." },
+    firewall: { over: { firewall: 3 }, say: "BURNING for 3 turns", face: "[[BURN]] a card of your hand. <<This block:>> the first hit does {{no}} damage, its attacker is [[BURNING]] {{3 turns}}." },
+    heat_seeker: { cheap: true, over: { mult: 1.8 }, say: "+80% damage", face: "<<On a [[BURNING]] enemy:>> this attack cannot miss and does {{+80%}} damage." },
+    cauterize: { refill: true, over: { care: 0.4 }, say: "heals 40%", face: "[[BURN]] a card of your hand. It heals {{40%}} health and loses every harmful status." },
+    cold_pack: { refill: true },
+    // METAL's (2026-12-28, §6.11): GRUDGE HEAVY's two, OVERLOAD and no CHEAP; HONEYBANE's two, REFILL
+    battering_ram: { over: { ram: 0.2, ramMax: 1 }, say: "+20% a PLATE, up to +100%", face: "<<This attack:>> {{+20%}} damage for each [[PLATE]] on it, up to {{+100%}}. It keeps them." },
+    shrapnel: { over: { shrapEach: 0.35 }, say: "35% of a basic hit a PLATE", face: "Its [[PLATES]] fly off: {{35%}} of a basic hit each. [[BLEEDING]] {{2 turns}}. [[BURN]] {{1}} card for each enemy." },
+    blood_thinner: { refill: true }, iron_supplement: { refill: true },
     // TOXIC: NORMAL or REFILL. None on REAP THE ROT (it would pay for itself and come back), BAD BATCH (one deck could empty the other by itself) or MIASMA (it stays all battle)
-    seep: { refill: true }, fester: { refill: true }, linger: { refill: true }, contagion: { refill: true }, corrode: { refill: true }, virulence: { refill: true }, noxious_cloud: { refill: true }, expiration_date: { refill: true },
+    seep: { refill: true }, fester: { refill: true }, linger: { refill: true }, contagion: { refill: true }, virulence: { refill: true }, noxious_cloud: { refill: true }, expiration_date: { refill: true },
     // HONEYBANE's other cards (BLOSSOM, 2026-12-27; docs/CARD-REDESIGN.md §6.8), RALLY among them. None on RESTORE (up to 3 energy: it would pay for itself for ever), EARLY BLOOM, SECOND SPRING and WASH AWAY (BURNED) or GREENHOUSE (it stays all battle)
     mend: { refill: true }, cleanse: { refill: true }, bloom_burst: { refill: true }, late_bloom: { refill: true }, handoff: { refill: true }, perennial: { refill: true }, rally: { refill: true },
 };
@@ -80,7 +104,7 @@ function cardPyreMult(C, source) { return C.pyre > 0 ? 1 + Math.min(C.pyreMax, C
 //   DUMP n     the top n cards of the OTHER side's deck go to its discard pile, energy or tactic, named in the log for both to see. An empty deck: nothing to dump, and no defeat
 //   REFILL     yours waits in `tc.back` while you still plan (so RESET and UNDO give it back: no card you draw meanwhile can be it) and is shuffled in as your round plays out; a robot's goes in at once
 function cardDeckIn(H, kind, id) {   // a card ("e" energy, "t" tactic) into a deck, at a place of chance: the deck's order and its two lists kept in step
-    const P = _cbPileSync(H), k = Math.floor(_cbRnd() * (P.length + 1)); let n = 0; H.tc.home = (H.tc.home | 0) + 1;   /* (every card that goes back in passes here: PERENNIAL counts them, cardHomeN) */ for (let i = 0; i < k; i++) if (P[i] === kind) n++;
+    const P = _cbPileSync(H), k = Math.floor(_cbRnd() * (P.length + 1)); let n = 0; H.tc.home = (H.tc.home | 0) + 1; if (typeof habitHome === "function") habitHome(H);   /* (every card that goes back in passes here: PERENNIAL counts them, cardHomeN) */ for (let i = 0; i < k; i++) if (P[i] === kind) n++;
     P.splice(k, 0, kind); (kind === "e" ? H.en.pool : H.tc.pool).splice(n, 0, id);
 }
 function cardRefillIn(H, id) { cardDeckIn(H, "t", id); }
@@ -271,7 +295,7 @@ function cardFellHit(source, L, target) {   // FINISH: an enemy its attack knock
 //   a robot    has every such card of its pile to choose from as it plans (js/circuitcards.js), and one a round all the same
 // THE AGENT'S, PROVISIONAL: one a round; the full price; from the round after; which of a robot's cards it gives and takes
 function _cwTally(L) { const n = {}; for (const x of L) n[x] = (n[x] | 0) + 1; return n; }
-function cardPileMark(H) { const T = H && H.tc; if (!T || !cardWaysOn()) return; const D = _cbDiscardOf(H); T.old = { energy: _cwTally(D.energy), tactic: _cwTally(D.tactic) }; }   // (its round's draw done: js/cardbattle.js _cbYourTurn; js/circuitcards.js _ccDraw)
+function cardPileMark(H) { const T = H && H.tc; if (!T || !cardWaysOn()) return; const D = _cbDiscardOf(H); T.old = { energy: _cwTally(D.energy), tactic: _cwTally(D.tactic) }; _cwAges(T, D); }   // (its round's draw done: js/cardbattle.js _cbYourTurn; js/circuitcards.js _ccDraw)
 function cardPileOldN(H, kind, id) { const T = H && H.tc, O = T && T.old; if (!O || !H.en || H.en.gives || !cardWaysOn()) return 0; let n = 0; for (const x of _cbDiscardOf(H)[kind]) if (x === id) n++; return Math.min(n, O[kind][id] | 0); }
 function cardPileOld(H) { const out = []; if (!H || !H.en || !H.tc || !H.tc.old) return out; for (const kind of ["energy", "tactic"]) for (const id in H.tc.old[kind]) if (cardPileOldN(H, kind, id) > 0) out.push([kind, id]); return out; }   // (each once)
 function _cwPileOut(H, kind, id) { if (cardPileOldN(H, kind, id) < 1) return false; const L = kind === "energy" ? H.en.used : H.tc.used; L.splice(L.indexOf(id), 1); H.tc.old[kind][id]--; return true; }
@@ -356,34 +380,81 @@ function cardPickFlush() {   // your round plays out: what is marked taken, and 
 function cardTradeRefund(r) { const P = _cb.ashPick; if (P && P.trade && P.keep === r) _cb.ashPick = null; if (r.traded) { _cwTradeBack(r.traded); r.traded = null; } }   // (LOST AND FOUND taken back: js/cardbattle.js cardBattleTcRefund, which refuses first when it cannot be)
 
 // ── DIG (GROUND; the owner, 2026-12-27: "build Ground", of the agent's draft, docs/CARD-REDESIGN.md §6.9) ──
-//   DIG n      the last n ENERGY cards its side spent come back from its discard pile to its HAND; never a tactic card, nothing to pick. Only energy there before this round (`tc.old`, above), so none it paid
-//              this round. A card that digs is BURNED once used (`burns`), so no energy goes round and round
+//   DIG n      the last n ENERGY cards spent come back from the discard piles, YOURS AND THE ENEMY'S AS ONE, to the hand of the one that digs (the owner, 2026-12-27: "ground being able to dig for energy that
+//              has been discarded on either side of the field"; "can't you just, like, go to both piles?"); never a tactic card, nothing to pick. Only energy there before this round (`tc.old`, above), so none
+//              paid this round. The newest first by the round it went in (`tc.ages`), whichever pile; of the same round, its own side's first. A card that digs is BURNED once used (`burns`)
+//   AN ENEMY'S leaves its side's battle: it is a card of the one that dug it from then on, and goes to ITS discard pile when spent (`en.total`, the count of a side's own cards, moves with it)
 //   WHERE      PAY DIRT, played while you plan: in your hand at once, as far as it has room. Dug as the round plays out (DIRTY WORK; every robot's DIG): it waits in `tc.digs` and is in its side's next
 //              hand, over the cards its Instinct level gives (cardDugIn, js/cardbattle.js _cbOneDraw)
-//   GOLD RUSH  counts every energy its side DUG this battle (`tc.dug`)
-// THE AGENT'S, PROVISIONAL: a hand with no room leaves the rest in the pile; the ones dug are named in the log for both sides
-function cardDigList(H, n) {   // where in `en.used` the last n old energy cards stand, the newest first
-    const E = H && H.en, O = H && H.tc && H.tc.old; if (!O || !E || E.gives || !cardWaysOn() || !(n > 0)) return []; const real = _cwTally(_cbDiscardOf(H).energy), all = _cwTally(E.used), left = {}, skip = {}, out = [];
-    for (const el in O.energy) { left[el] = Math.min(real[el] | 0, O.energy[el] | 0); skip[el] = (all[el] | 0) - left[el]; }   // (skip: this round's, the newest of its element)
-    for (let i = E.used.length - 1; i >= 0 && out.length < n; i--) { const el = E.used[i]; if (!(left[el] > 0)) continue; if (skip[el] > 0) { skip[el]--; continue; } left[el]--; out.push(i); } return out;
+//   GOLD RUSH  counts every energy its side DUG this battle (`tc.dug`), from either pile (the owner, 2026-12-28: "Keep Gold Rush on both piles")
+// THE AGENT'S, PROVISIONAL: a tie to its own side; a hand with no room leaves the rest in the piles; the ones dug are named in the log for both sides
+function _cwDigSide(H) {   // one side's old energy, the newest first: { H, el, r }
+    const E = H && H.en, T = H && H.tc; if (!T || !T.old || !E || E.gives) return []; const left = {}, out = []; for (const el in T.old.energy) left[el] = cardPileOldN(H, "energy", el);
+    for (let i = (T.ages || []).length - 1; i >= 0; i--) { const c = T.ages[i]; if (c[0] === "energy" && left[c[1]] > 0) { left[c[1]]--; out.push({ H, el: c[1], r: c[2] | 0 }); } } return out;
+}
+function cardDigList(H, n) {   // the last n old energy cards of both piles, as H would dig them, the newest first
+    if (!H || !H.en || H.en.gives || !cardWaysOn() || !(n > 0)) return []; const O = H === _cb ? _cb.rob : _cb, A = _cwDigSide(H), B = O ? _cwDigSide(O) : [], out = [];
+    while (out.length < n && (A.length || B.length)) out.push(!B.length || (A.length && A[0].r >= B[0].r) ? A.shift() : B.shift()); return out;
+}
+function _cwDigOut(H, c) {   // one leaves the pile it is in for H's: the newest of its element that is not this round's
+    const F = c.H, U = F.en.used, T = F.tc; let skip = _cwTally(U)[c.el] - cardPileOldN(F, "energy", c.el); for (let i = U.length - 1; i >= 0; i--) if (U[i] === c.el && skip-- <= 0) { U.splice(i, 1); break; }
+    T.old.energy[c.el]--; for (let i = T.ages.length - 1; i >= 0; i--) if (T.ages[i][0] === "energy" && T.ages[i][1] === c.el) { T.ages.splice(i, 1); break; }
+    if (F !== H) { for (const [G, k] of [[F, -1], [H, 1]]) if (G.en.total) G.en.total[c.el] = Math.max(0, (G.en.total[c.el] | 0) + k); }
 }
 function cardDig(source, n, name) {   // one of a side's digs for its side: said in the log, and over it; how many came
-    const H = _cbHolderOf(_cbFrom(source)), mine = H === _cb, now = mine && _cwPlanning(), at = cardDigList(H, now ? Math.min(n, _cbHandRoom(H)) : n), L = []; if (!at.length) return 0;
-    for (const i of at) { const el = H.en.used[i]; L.push(el); H.tc.old.energy[el]--; } for (const i of at) H.en.used.splice(i, 1);   // (the newest first: the places of the rest stand)
-    for (const el of L) if (now) H.en.hand.push(el); else (H.tc.digs = H.tc.digs || []).push(el); H.tc.dug = (H.tc.dug | 0) + L.length;
-    _cbLogAdd((mine ? "" : H.name + " \u00b7 ") + name + " \u00b7 " + L.length + " ENERGY DUG \u00b7 " + L.map(el => _cbDullName("energy", el)).join(", ") + (now ? " BACK IN YOUR HAND" : " IN " + (mine ? "YOUR" : "ITS") + " NEXT HAND"), mine ? "you" : "foe");
-    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: "DUG +" + L.length, color: "#e0b070", size: 14, life: 80, vy: -0.04 });
+    const H = _cbHolderOf(_cbFrom(source)), mine = H === _cb, now = mine && _cwPlanning(), L = cardDigList(H, now ? Math.min(n, _cbHandRoom(H)) : n), theirs = L.filter(c => c.H !== H).length; if (!L.length) return 0;
+    for (const c of L) { _cwDigOut(H, c); if (now) H.en.hand.push(c.el); else (H.tc.digs = H.tc.digs || []).push(c.el); } H.tc.dug = (H.tc.dug | 0) + L.length;
+    _cbLogAdd((mine ? "" : H.name + " \u00b7 ") + name + " \u00b7 " + L.length + " ENERGY DUG \u00b7 " + L.map(c => _cbDullName("energy", c.el)).join(", ") + (theirs ? " \u00b7 " + theirs + " FROM " + (mine ? _cb.rob.name + "'S" : "YOUR") + " PILE" : "") + (now ? " \u00b7 IN YOUR HAND" : " \u00b7 IN " + (mine ? "YOUR" : "ITS") + " NEXT HAND"), mine ? "you" : "foe");
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: "DUG +" + L.length + (theirs ? " \u00b7 " + theirs + (mine ? " OF THEIRS" : " OF YOURS") : ""), color: "#e0b070", size: 14, life: 80, vy: -0.04 });
     return L.length;
 }
 function cardDugIn(H) { const L = H && H.tc && H.tc.digs; if (!L || !L.length) return 0; H.tc.digs = []; for (const el of L) H.en.hand.push(el); return L.length; }   // (its next hand dealt: what it dug is in it too)
 function cardDugN(H) { return H && H.tc ? H.tc.dug | 0 : 0; }
-function cardDigWhy(H) { return cardDigList(H, 1).length ? "" : H && H.en && _cbDiscardOf(H).energy.length ? "ONLY THIS ROUND'S ENERGY IS IN YOUR DISCARD PILE" : "NO ENERGY IN YOUR DISCARD PILE"; }   // (PAY DIRT with nothing to dig: refused, never wasted)
+function cardDigWhy(H) { const O = H === _cb ? _cb.rob : _cb; return cardDigList(H, 1).length ? "" : [H, O].some(G => G && G.en && _cbDiscardOf(G).energy.length) ? "ONLY THIS ROUND'S ENERGY IS IN THE DISCARD PILES" : "NO ENERGY IN EITHER DISCARD PILE"; }   // (PAY DIRT with nothing to dig: refused, never wasted)
 function cardDigHit(source, L) {   // DIRTY WORK: once an attack, on a SLOWED enemy (js/cardbattle.js _cbModHit; the slow it had before the blow: `cond`)
     const S = L.filter(C => C && !C.off && C.digHit > 0), T = _cb.turn; if (!S.length || !source || (_cb.digAt && _cb.digAt.T === T && _cb.digAt.u === source)) return 0;
     _cb.digAt = { T, u: source }; return cardDig(source, S.reduce((n, C) => n + C.digHit, 0), S[0].name);
 }
 // GOLD RUSH: what its hit is multiplied by (js/cardbattle.js _cbModsMerge)
 function cardGoldMult(C, source) { return C.gold > 0 ? 1 + Math.min(C.goldMax, C.gold * cardDugN(_cbHolderOf(_cbFrom(source)))) : 1; }
+
+// ── ROCK: WHAT YOU THREW AWAY IS WEIGHT (the owner, 2026-12-27: "build Rock", of the agent's draft, docs/CARD-REDESIGN.md §6.10) ──
+//   No word of its own: its cards are worth more for each card in their OWN side's discard pile, energy and tactic, however it came there (EXPIRATION DATE counts the other side's), or fill it, or spend it
+//   HEAVY LOAD     `haul` more for each, to `haulMax`; read as the blow lands, so what was paid for it, and itself, are in it
+//   ROCK BOTTOM    `bottom` times the damage in place of `mult` while its side's deck is empty (a card waiting to go back into it is in it)
+//   WRECKING BALL  `wreck`: BURNS so many of the OLDEST cards of its pile as it is played (not as it lands: a HEAVY LOAD on the same attack counts so many fewer), only cards there before this round, as DIG and TRADE
+//                  take; refused with fewer; they count as burned by its side (NOTHING LEFT TO LOSE). Taken back, they are back in the pile
+//   DUMP TRUCK     `dumpOwn`: the top cards of its own deck to its own discard pile
+//   HURL           `toPile`: FEED THE FIRE's pick, the card discarded, not burned
+//   LANDSLIDE      `slideEach` of a basic hit for each card, to `slideMax` of one, to every enemy within `slide` hexes
+//   GABION         each hit its block takes loses `gabion` more for each card, to `gabionMax` (js/cardbattle.js cardBattleGuard: the part of a hit a block can stop)
+//   QUARRY         on the field: each side's blows +`resEach` for each card in its own pile, to `resMax`
+//   THE AGE of a card in the pile is the round it went there (`tc.ages`, made at each round's start; within a round energy before tactics)
+// THE AGENT'S, PROVISIONAL: every number, "only from before this round", and the order within a round
+function _cwAges(T, D) {   // the pile at a round's start, the oldest first, each with the round it was first there at ([kind, id, round]): those still there in the order they had, then the new ones
+    const n = { energy: _cwTally(D.energy), tactic: _cwTally(D.tactic) }, out = [], take = (k, id, r) => { if (n[k][id] > 0) { n[k][id]--; out.push([k, id, r]); } };
+    for (const c of T.ages || []) take(c[0], c[1], c[2]); for (const id of D.energy) take("energy", id, _cb.round | 0); for (const id of D.tactic) take("tactic", id, _cb.round | 0); T.ages = out;
+}
+function cardOwnPileN(source) { const s = _cbFrom(source), H = s ? _cbHolderOf(s) : null; return !H || (H === _cb && _cb.foes && _cb.foes.indexOf(s) >= 0) ? 0 : cardDiscardN(H); }   // (a wild enemy has no pile)
+function cardDeckEmpty(H) { return !!H && !!H.en && !H.en.gives && _cbPileLeft(H) + cardBackN(H) === 0; }
+function cardRockMult(C, source) {   // HEAVY LOAD, ROCK BOTTOM: over the card's own `mult` (js/cardbattle.js _cbModsMerge)
+    return (C.haul > 0 ? 1 + Math.min(C.haulMax, C.haul * cardOwnPileN(source)) : 1) * (C.bottom > 0 && cardDeckEmpty(_cbHolderOf(_cbFrom(source))) ? C.bottom / C.mult : 1);
+}
+function cardRockSay(C, source) { return C.haul || C.bottom ? " \u00b7 +" + Math.round((cardRockMult(C, source) * (C.mult || 1) - 1) * 100) + "% NOW" : C.wreck ? " \u00b7 " + C.wreck + " OLD CARDS BURNED" : ""; }
+function cardSlideShare(C, source) { return Math.min(C.slideMax, C.slideEach * cardOwnPileN(source)); }
+function cardOldN(H) { let n = 0; for (const c of cardPileOld(H)) n += cardPileOldN(H, c[0], c[1]); return n; }   // (how many of its pile were there before this round)
+function cardWreckWhy(C, H) { const n = cardOldN(H); return n >= C.wreck ? "" : "NEEDS " + C.wreck + " CARDS IN YOUR DISCARD PILE FROM BEFORE THIS ROUND \u00b7 HAS " + n; }
+function cardWreck(H, n) {   // the n oldest of a side's pile burned; which, the oldest first ([kind, id])
+    const out = []; for (const c of (H.tc.ages || []).slice()) { if (out.length >= n) break; if (!_cwPileOut(H, c[0], c[1])) continue; H.tc.ages.splice(H.tc.ages.indexOf(c), 1); cardBurnAdd(H, c[1]); out.push(c); } return out;
+}
+function cardWreckBack(H, L) { for (const c of (L || []).slice().reverse()) { cardBurnBack(H, c[1]); (c[0] === "energy" ? H.en.used : H.tc.used).unshift(c[1]); H.tc.old[c[0]][c[1]] = (H.tc.old[c[0]][c[1]] | 0) + 1; H.tc.ages.unshift(c); } }   // (the card taken back)
+function cardDumpOwn(source, n, name) {   // one of a side's dumps its own side's deck: said in the log, and over it; how many went
+    const H = _cbHolderOf(_cbFrom(source)), mine = H === _cb, L = cardDumpTop(H, n), w = L.length + (L.length === 1 ? " CARD" : " CARDS"); if (!L.length) return 0;
+    _cbLogAdd((mine ? "" : H.name + " \u00b7 ") + name + " \u00b7 " + w + " OF " + (mine ? "YOUR" : "ITS") + " OWN DECK DUMPED \u00b7 " + L.join(", "), mine ? "you" : "foe");
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: (mine ? "YOUR" : "ITS") + " DECK: " + w + " DUMPED", color: "#b9b2a6", size: 14, life: 80, vy: -0.04 });
+    return L.length;
+}
+function cardGabionCut(target) { const G = target._cbGabion; return !G ? 0 : Math.min(G[1], G[0] * cardOwnPileN(target)); }   // (js/cardbattle.js cardBattleGuard)
 
 // ── SAVE AND WARRANTY (CORE and motherwall; the owner, 2026-12-26: "build Core", of the agent's draft, docs/CARD-REDESIGN.md §6.6) ──
 //   SAVE       CORE's habit: once a round, the first CORE tactic card a side plays that cost energy puts 1 of the energy paid for it back into its deck. It asks nothing else. As the round plays out
@@ -394,9 +465,9 @@ function cardGoldMult(C, source) { return C.gold > 0 ? 1 + Math.min(C.goldMax, C
 // One energy card never comes back twice: whoever takes it (SAVE, REFUND, OPEN CIRCUIT) takes it off the list it was paid in (cardPaidBack), and only a card of the deck (js/cardbattle.js _cbDiscardOf).
 // THE AGENT'S, PROVISIONAL: which energy of a price it is (the first paid that is in the discard pile); a robot's are said without the card's name
 function cardPaidNote(H, paid) { const E = H && H.en; if (!E || !paid || !paid.length) return paid; if (!E.spent || E.spent.r !== _cwRoundKey()) E.spent = { r: _cwRoundKey(), L: [] }; if (E.spent.L.indexOf(paid) < 0) E.spent.L.push(paid); return paid; }
-function cardPaidBack(H, paid) {   // 1 energy of a price paid, from the discard pile into its side's deck: its element, or null
+function cardPaidBack(H, paid, only) {   // 1 energy of a price paid, from the discard pile into its side's deck: its element, or null (only: of that element alone, js/habits.js RETURN)
     if (!paid || paid._un || !H || !H.en || H.en.gives || !cardWaysOn()) return null; const D = _cbDiscardOf(H).energy;
-    for (let j = 0; j < paid.length; j++) { const el = paid[j], i = D.indexOf(el) < 0 ? -1 : H.en.used.lastIndexOf(el); if (i < 0) continue; H.en.used.splice(i, 1); paid.splice(j, 1); cardDeckIn(H, "e", el); return el; }
+    for (let j = 0; j < paid.length; j++) { const el = paid[j]; if (only && el !== only) continue; const i = D.indexOf(el) < 0 ? -1 : H.en.used.lastIndexOf(el); if (i < 0) continue; H.en.used.splice(i, 1); _cbPaidCut(paid, j); cardDeckIn(H, "e", el); return el; }
     return null;
 }
 function _cwHomeSay(H, what, el, at, w) {   // an energy come home: in the log, and over the one it is about
@@ -416,9 +487,10 @@ function cardOpenBack(H) {   // OPEN CIRCUIT, the round over: the first energy s
     const S = H && H.en && H.en.spent; if (_cbResKey() !== "open_circuit" || !S || S.r !== _cwRoundKey()) return null;
     for (const paid of S.L) { const el = cardPaidBack(H, paid); if (el) { _cwHomeSay(H, "OPEN CIRCUIT", el, null, ""); return el; } } return null;
 }
-function cardIsWarranty(id) { const C = CARD_CHANCE[id]; return !!C && typeof cardMakerOf === "function" && cardMakerOf(id) === "motherwall" && !!(C.guard || C.wall || C.intercept || C.cover || C.firm || C.teamShield || C.teamBlast); }   // (FROSTED GROUND guards nobody)
+function cardIsWarranty(id) { const C = CARD_CHANCE[id]; return !!C && typeof cardMakerOf === "function" && cardMakerOf(id) === "motherwall" && !!(C.guard || C.wall || C.intercept || C.cover || C.firm || C.bait || C.teamShield || C.teamBlast); }   // (FROSTED GROUND guards nobody)
 function cardGuarded(f, C) {   // whom a guard card guards, as it is played
     const S = _cbHolderOf(f) === _cb ? _cbSquad().filter(_cbAlive) : _cb.foes.filter(_cbFoeOk);
+    if (C.bait) { const L = S.filter(g => g !== f); return L.length ? L : null; }   // (BAIT: it draws the enemy off the others; alone, there is nobody to guard, so no WARRANTY)
     return C.wall ? S.filter(g => g === f || _cbHexDist(f, g) <= 1) : C.firm ? S.filter(g => g._cbFirm) : C.guard ? [f] : C.team ? S : [];   // (INTERCEPT, COVER: the one it takes a hit for, once it does: cardStepped)
 }
 function cardRoundPlayed(H, c, f, C, paid) { if (!c) return; c.f = f; c.paid = cardPaidNote(H, paid); if (cardIsWarranty(c.id)) { c.who = cardGuarded(f, C); c.until = (_cb.round | 0) + (C.brace ? 1 : 0); c.k = _cwRoundKey(); } }
@@ -432,23 +504,47 @@ function cardWarrantyBack(H) {   // your round begins (js/cardbattle.js _cbYourT
 }
 function cardRoundOver() { if (!(_cb.round > 0)) return; for (const H of [_cb, _cb.rob]) if (H) { cardOpenBack(H); cardWarrantyBack(H); } }   // (both sides)
 
+// ── THE COMPANY PLAN: MORE COMPANIES IN EVERY ELEMENT (the owner, 2026-12-28: "Company plan, build it all. Yes."; docs/CARD-REDESIGN.md §6.12) ──
+//   Nine cards changed company and eight are new: a company's trait comes with its list (js/cardmakers.js), its OVERLOAD or REFILL from CARD_WAYS. The numbers the Quests and Storyline session's and THE AGENT'S, PROVISIONAL
+//   FIREWALL    `burnHand`: FEED THE FIRE's pick, a card of the hand burned as it is played (none to burn: refused). PERFECT BLOCK's first hit, and whoever struck it is BURNING `firewall` turns
+//   HAZMAT      each enemy that strikes its block: POISONED `hazmat` turns and 1 card of its side's deck DUMPED, once for each attacker, as BASTION's
+//   BREAKWATER  each hit on its block by an enemy: 1 random card RECYCLED, `breakwater` at most
+//   CAUTERIZE   `burnHand`; heals `care` of its health and washes its harmful statuses off
+//   COLD PACK   `ice` as COLD CASE's (refused with nothing to put there or no room on the ice); heals `care`
+//   HEAT SEEKER only on a BURNING enemy (cond "burned"): `seek`, it cannot be missed (js/cardbattle.js _cbRolls, _cbChainMiss)
+//   BLINDSIDE   cond "shoved": an enemy pushed, pulled or swapped this round, by anyone (js/cardbattle.js _cbShoved)
+//   HEAVY PETAL `petal` more for each card that went back into its side's deck this battle (cardHomeN: PERENNIAL's count), to `petalMax`
+// The three block cards act on a hit a block can stop (THE BLOCK RULE: not an all-Elemental or Earthquake one), as every guard card
+function cardPetalMult(C, source) { return C.petal > 0 ? 1 + Math.min(C.petalMax, C.petal * cardHomeN(_cbHolderOf(_cbFrom(source)))) : 1; }
+function cardCare(f, C) { if (typeof healUnit === "function") healUnit(f, f.maxHealth * C.care, f); return C.careWash ? _cbTcWash(f) : 0; }   // (how many statuses went)
+function cardGuardStruck(t, s) {   // an enemy's hit on a block (js/cardbattle.js cardBattleGuard, before what stops it)
+    const say = (w, col) => { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: t.x, y: t.y, text: w, color: col, size: 13, life: 50, vy: -0.04 }); };
+    if (t._cbFirewall > 0 && t._cbPerfect) { _cbTcStatus(s, "burn", t._cbFirewall, t); t._cbFirewall = 0; say("FIREWALL", "#ff8844"); }
+    if (t._cbHazmat > 0) { const k = _cwRoundKey(); let B = t._cbHazBy; if (!B || B.k !== k) B = t._cbHazBy = { k, by: new Set() }; if (!B.by.has(s)) { B.by.add(s); _cbTcStatus(s, "poison", t._cbHazmat, t); cardDump(t, 1, "HAZMAT"); say("HAZMAT", "#a8ff4a"); } }
+    if (t._cbBreakwater > 0 && cardRecycle(t, 1, "BREAKWATER")) t._cbBreakwater--;   // (a hit with nothing to bring back spends none of its three)
+    if (t._cbLayered > 0) forgeLayer(t);   // (LAYERED STEEL: js/forge.js)
+}
+
 // ── FEED THE FIRE: the card to burn, picked ── (as ASH LEDGER's: let go on one of its follower's attacks it waits, every other card of the hand shows BURN; a tap on one burns it and the card is played.
 // Its own chip, or letting it go there again, puts it away; so does END TURN)
 function cardFeedArm(f, id, foe, on, say) {   // (js/cardbattle.js _cbTcPlace, once everything else about the card is in order)
     const P = _cb.ashPick; if (P && P.id === id && P.f === f && P.on === on && P.round === _cb.round) { _cb.ashPick = null; return say(CARD_CHANCE[id].name + " PUT AWAY"); }
-    if (!cardFreeHand(_cb).some(x => x !== id) && !_cb.en.hand.length) return say("NO OTHER CARD TO BURN");
-    _cb.ashPick = { f, round: _cb.round, id, foe, on }; say("TAP BURN ON A CARD"); return true;
+    if (!cardFreeHand(_cb).some(x => x !== id) && !_cb.en.hand.length) return say(CARD_CHANCE[id].toPile ? "NO OTHER CARD TO DISCARD" : "NO OTHER CARD TO BURN");
+    _cb.ashPick = { f, round: _cb.round, id, foe, on }; say(CARD_CHANCE[id].toPile ? "TAP DISCARD ON A CARD" : "TAP BURN ON A CARD"); return true;
 }
 function cardFeedPick(kind, id) {   // a BURN chip tapped while FEED THE FIRE waits
-    const P = _cb.ashPick; if (!P || !P.id) return false; if (P.ice) return cardIcePick(kind, id); if (P.trade) return cardTradeGive(kind, id); if (P.round !== _cb.round || !_cwPlanning()) { _cb.ashPick = null; return false; }
+    const P = _cb.ashPick; if (!P || !P.id) return false; if (P.ice) return cardIcePick(kind, id); if (P.trade) return cardTradeGive(kind, id); if (P.forge) return forgePick(kind, id); if (P.round !== _cb.round || !_cwPlanning()) { _cb.ashPick = null; return false; }
     if (id === P.id) { _cb.ashPick = null; _cbRefresh(); return true; }   // (its own chip: put away)
     const L = kind === "energy" ? _cb.en.hand : _cb.tc.hand, i = L.indexOf(id); if (i < 0 || id === "shuffle") return false;
-    L.splice(i, 1); cardBurnAdd(_cb, id); _cb.ashPick = null; _cb.feeding = { kind, id, fire: cardIsFire(kind, id) }; let done = false;
+    const pile = !!CARD_CHANCE[P.id].toPile, U = kind === "energy" ? _cb.en.used : _cb.tc.used;   // (HURL: to the discard pile, not burned)
+    L.splice(i, 1); if (pile) U.push(id); else cardBurnAdd(_cb, id); _cb.ashPick = null; _cb.feeding = { kind, id, fire: cardIsFire(kind, id), pile }; let done = false;
     try { done = _cbTcPlace(P.f, P.id, P.foe, P.on); } finally { _cb.feeding = null; }
-    if (!done) { cardBurnBack(_cb, id); (kind === "energy" ? _cb.en.hand : _cb.tc.hand).splice(i, 0, id); _cb.ashPick = P; _cbRefresh(); }   // (it cannot be paid without that card: the card back in its place, another may be picked)
+    if (!done) { if (pile) U.splice(U.lastIndexOf(id), 1); else cardBurnBack(_cb, id); (kind === "energy" ? _cb.en.hand : _cb.tc.hand).splice(i, 0, id); _cb.ashPick = P; _cbRefresh(); }   // (it cannot be paid without that card: the card back in its place, another may be picked)
     return done;
 }
-function cardFeedCard(C, fed) { return !C || !C.feed || !fed ? C : Object.assign({ base: C }, C, { mult: 1 + C.feed[fed.fire ? 1 : 0], fed }); }
+function cardFedSay(C) { return !C.fed ? "" : " \u00b7 " + _cbDullName(C.fed.kind, C.fed.id) + (C.fed.pile ? " DISCARDED" : " BURNED"); }   // (what it took, in the banner)
+function cardFedBack(fed) { const U = fed.kind === "energy" ? _cb.en.used : _cb.tc.used, i = U.lastIndexOf(fed.id); if (fed.pile ? i < 0 : !cardBurnBack(_cb, fed.id)) return false; if (fed.pile) U.splice(i, 1); (fed.kind === "energy" ? _cb.en.hand : _cb.tc.hand).push(fed.id); return true; }   // (the card taken back: the one it burned or discarded back in the hand)
+function cardFeedCard(C, fed) { return !C || !fed || !(C.feed || C.burnHand) ? C : C.burnHand ? Object.assign({ base: C }, C, { fed }) : Object.assign({ base: C }, C, { mult: 1 + C.feed[fed.fire ? 1 : 0], fed }); }
 function cardBurnPicking() { const P = _cb.ashPick; return P && P.round === _cb.round && _cwPlanning() ? (P.id || "ash_ledger") : ""; }   // (the card that waits for one to burn: the hand shows BURN chips, js/cardfan.js)
 
 // ── ON THE SCREEN ── the three ways as buttons at the top of the risen card's pop-out (js/cardinfo.js), and the way picked marked on the card itself (js/cardfan.js)
