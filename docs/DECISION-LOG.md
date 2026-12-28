@@ -14,7 +14,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ### 2026-12-28 — Songs of their own for the Underground, the card shop and the arena
 - **The owner:** recordings of theirs and where each goes: "thoughts will be the song for the shop menu" (its mix "pretty pretty good"); "For the arena", "more subtle walking around background music", its melody kept; "Lair" for the Underground, "Make it sweeter", then "It's kind of sounds like a love song now let's make it to where it just your ideas to make it match the games vibe", then "No, I don't like that either. Just make my song have more of the flow", in place of "Needs Beginning" ("Ok forget the underground track"). `MUSIC.md`.
-- **Supersedes,** for those three places, the first track's light version everywhere you walk about. **Open:** whether the arena's fights play its song too (the agent's, until told: the battle track).
+- **Supersedes,** for those three places, the first track's light version everywhere you walk about. The three as last heard: "All good". A fight in the arena keeps the battle track (asked with it; the agent's reading of the same answer).
 
 ### 2026-12-28 — GLYPH's energy card is THE SPLIT GEM, not the logo
 - **Decision** (the owner): "I don't like how glyph is just the whole card is the logo." Of three ideas in real 3D (A two carved stones, B a black block with a room for each element, C one gem in two halves, an element in each): **"C"**.
