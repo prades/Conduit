@@ -1885,3 +1885,6 @@ The word to build the nine moves and the eight new cards, and the open points th
 - Gravel hardly ever plays DUMP TRUCK: he keeps it for a form that cannot strike, and his seldom cannot. Let him play it early to fill his pile, or leave it a rare one?
 - ROCK energy cannot be won in ordinary play while the rubble keeps GRAVEL shut in, so no card of the draft needs it. If the rubble is to be cleared one day, LANDSLIDE could cost 3 and hit harder.
 - EXPIRATION DATE (TOXIC) grows more slowly since the fresh hand every round. Raise it from 5% a card, or leave it?
+
+## A card that exchanges a stuck energy (2026-12-28; set aside by the owner)
+- The owner asked for it, answered one question ("Change its element") and set the rest aside ("Skip for now forget it", "Not now"). Still open when it is taken up again: one stuck energy or all of it; who plays it and what it costs; its company, element and name; whether the robots get it. `DECK-ECONOMY.md` §5b.
