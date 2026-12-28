@@ -1666,7 +1666,7 @@ function equipPackWhyNot(pack, free) {
     if (!equipPackOnSale(pack)) return "NOT ON SALE YET";   // (a pack without its price, odds or reserved slot)
     if (equipPackLocked(pack)) return pack.unlock === "purified" ? "UNLOCKS AFTER THE PURIFICATION" : "UNLOCKS AFTER THE FIRST BOSS";   // (Series 2: once the Sewers are purified, the owner's rule)
     const have = typeof shardCount === "number" ? shardCount : 0, pool = equipPackDeals(pack), gr = equipGuaranteeRarities(pack);
-    if (!free && have < pack.price) return "NEED ◆" + (pack.price - have) + " MORE";   // (free: a chest's pack, js/chests.js)
+    if (!free && have < packPrice(pack)) return "NEED ◆" + (packPrice(pack) - have) + " MORE";   // (free: a chest's pack, js/chests.js)
     if (pool.length < pack.size || pool.filter(c => gr.indexOf(c.rarity) >= 0).length < pack.guaranteed.count) return "NO CARDS TO FIND";
     return null;
 }
@@ -1674,7 +1674,7 @@ function equipPackWhyNot(pack, free) {
 function equipPackOpen(seed, pack, free, quiet) {
     pack = pack || EQUIP_PACK; if (equipPackWhyNot(pack, free)) return null;
     const ids = equipPackRoll(seed, pack); if (!ids || ids.length !== pack.size) return null;
-    if (!free) shardCount -= pack.price;   // (free: a pack found in a chest, js/chests.js, costs nothing)
+    if (!free) shardCount -= packPrice(pack);   // (free: a pack found in a chest, js/chests.js, costs nothing)
     const fresh = [], dupes = [], tactics = []; let paid = 0, forGood = pack.keep === "forever" || equipAllForGood();   // (the new game: every card dealt is yours for good)
     for (const id of ids) {
         if (equipPackIsTactic(id)) { if (typeof tacticAdd === "function") tacticAdd(deckKeyId(id), pack.copies > 1 ? pack.copies : 1);   /* (DOUBLE EIGHT's pack: two of each) */ tactics.push(id); fresh.push(id); continue; }   // (a TACTIC CARD, step 5: one more owned for the run, never a duplicate: js/decks.js)
@@ -1746,6 +1746,12 @@ function shopBaseValue(key) {   // a card's value before the market: EQUIP_MARKE
     if (k === "tactic") { const id = deckKeyId(key); return typeof tacticIs === "function" && tacticIs(id) ? EQUIP_MARKET.values[tacticRarity(id)] || 0 : typeof TACTIC_CUT !== "undefined" && Object.prototype.hasOwnProperty.call(TACTIC_CUT, id) ? EQUIP_MARKET.values[TACTIC_CUT[id]] || 0 : 0; }   // (a CUT card, js/decks.js TACTIC_CUT: its value by the rarity it had, for paying back an old save's copies alone; it is neither sold nor bought: shopCard has none)
     return 0;
 }
+// WHAT YOU PAY (THE COMPANIES' REPUTATION, js/reputation.js; the owner, 2026-12-26: "Lower prices"): the price of the day less what your standing with the company that makes it takes off; a pack or a box of
+// one company's (its `maker`) the same. What a card is worth, and what a sale or a duplicate pays, is shopValue still
+function shopMaker(key) { const k = shopKind(key), id = k === "tactic" ? deckKeyId(key) : k === "equip" ? key : null; return id && typeof cardMakerOf === "function" ? cardMakerOf(id) : null; }
+function shopPrice(key) { const v = shopValue(key), m = shopMaker(key); return m && typeof repPrice === "function" ? repPrice(m, v) : v; }
+function packPrice(pack) { pack = pack || EQUIP_PACK; return pack.maker && typeof repPrice === "function" ? repPrice(pack.maker, pack.price) : pack.price; }
+function shopOff(m) { return m && typeof repOff === "function" ? Math.round(repOff(m) * 100) : 0; }   // (in percent, for a price tag)
 function shopSellPrice(key) { return Math.round(shopValue(key) * EQUIP_MARKET.sell); }
 // how many of it you hold: an equip card 1 (kept for good, in the hand or found) or 0; an energy card the stock's count; a tactic card the run's
 function shopOwned(key) {
@@ -1772,7 +1778,7 @@ function shopSellKeys() {   // the cards you hold, in the same order (an energy 
 function _shopHave() { return typeof shardCount === "number" ? shardCount : 0; }
 // why a single cannot be bought now, or null when it can
 function shopBuyWhyNot(key) {
-    const k = shopKind(key), v = shopValue(key); if (!k || !(v > 0) || !shopCard(key)) return "NO SUCH CARD";
+    const k = shopKind(key), v = shopPrice(key); if (!k || !(v > 0) || !shopCard(key)) return "NO SUCH CARD";
     if (k === "equip") {
         const c = equipCard(key), pk = equipPackOf(c); if (c.test) return "NOT FOR SALE";
         if (c.kind === "player" && !equipPlayerLive()) return "INACTIVE FOR NOW";   // (THE PLAYER CARDS REMOVED FOR NOW, 2026-12-21)
@@ -1786,7 +1792,7 @@ function shopBuyWhyNot(key) {
 function _shopSay(text) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text, color: "#ffe733", life: 140, vy: -0.25, size: 14 }); }
 function shopBuy(key) {
     if (shopBuyWhyNot(key)) return false;
-    const k = shopKind(key), v = shopValue(key), c = shopCard(key); shardCount -= v;
+    const k = shopKind(key), v = shopPrice(key), c = shopCard(key); shardCount -= v;
     let fresh = false;
     if (k === "equip") fresh = equipGrant(key); else if (k === "energy") energyAdd(deckKeyId(key), 1); else tacticAdd(deckKeyId(key), 1);
     _shopSay((fresh ? "BOUGHT, KEPT FOR GOOD · " : "BOUGHT · ") + c.name);
@@ -1815,7 +1821,7 @@ function shopSell(key) {
     return true;
 }
 // THE BOOSTER BOX: its price, why it cannot be bought now, and the deed (its packs opened one after another, each as a pack is, free once the box is paid: equipPackOpen)
-function shopBoxPrice(pack) { pack = pack || EQUIP_PACK; return pack.price * EQUIP_MARKET.box.pays; }
+function shopBoxPrice(pack) { pack = pack || EQUIP_PACK; return packPrice(pack) * EQUIP_MARKET.box.pays; }
 function shopBoxWhyNot(pack) {
     pack = pack || EQUIP_PACK; const why = equipPackWhyNot(pack, true); if (why) return why;
     return _shopHave() < shopBoxPrice(pack) ? "NEED ◆" + (shopBoxPrice(pack) - _shopHave()) + " MORE" : null;
@@ -1826,7 +1832,7 @@ function shopBoxOpen(pack, seed) {
     const out = [];
     for (let i = 0; i < EQUIP_MARKET.box.packs; i++) { if (!equipPackOpen(Number.isFinite(seed) ? seed + i * 101 : undefined, pack, true, true) || !equipPackLast) break; out.push(equipPackLast); }
     if (!out.length) return null;
-    shardCount -= out.length === EQUIP_MARKET.box.packs ? shopBoxPrice(pack) : out.length * pack.price;   // (a box that could not open all six is paid for the packs it opened, at a pack's price)
+    shardCount -= out.length === EQUIP_MARKET.box.packs ? shopBoxPrice(pack) : out.length * packPrice(pack);   // (a box that could not open all six is paid for the packs it opened, at a pack's price)
     _shopSay("BOOSTER BOX OPENED · " + out.length + " PACKS");
     return out;
 }

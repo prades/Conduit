@@ -397,6 +397,7 @@ function circuitTick() {
     for (const q of _ci.robots) { if (q.rim && !q.goal && q.x === q.homeX && q.y === q.homeY) _ciRoam(q); else { _ciStroll(q); _ciGlide(q); } }   // (a robot of the arena's rim roams it; stepped back for a battle, it comes back as any robot does)
     _ciAskTick();   // (THE ROBOTS TALK FIRST: the one you are near asks)
     _ciEggTick();   // (A WIN'S EGG: its box near the Carrier, its hop to you)
+    if (typeof repNewsTick === "function") repNewsTick();   // (THE COMPANIES' CHALLENGES after a battle: js/reputation.js)
     _ciNotesTick();   // (THE ARENA's news: a win's shards, a new stage)
     circuitInsectTick();   // (SUDS's insects: placed in the wet rooms, caught by walking up to one, once his quest is taken)
     const A = _ci.active; if (!A) return;

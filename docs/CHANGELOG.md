@@ -4,6 +4,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-11-17zw` · branch `claude/zen-cerf-3m8mq5` (over main's `zs`; not on main) · THE COMPANIES' CHALLENGES: A SPONSOR FOR YOUR DECK
+- **The owner:** "build the company challenges", of the second, easier list (`CARD-REDESIGN.md` §5.2).
+- **A deck can have a sponsor**, one of six companies, picked on the deck's screen. It needs 8 of that company's cards in the deck.
+- **Three challenges at a time**, five levels a company, 90 in all. They count in every card battle against a robot, won or lost, and carry on from battle to battle. A FORFEIT, the tutorial and the test chamber do not count.
+- **Each pays shards:** 10, 20, 30, 40, 50 by level.
+- **Each level takes 5% off** that company's single cards, gear, packs and boxes, 25% at the top. A sale pays what it did.
+- **After a battle** a card shows how far the three have come.
+- **Saved** with the game, kept over a NEW GAME as your cards are.
+- **Provisional (the agent's):** every number, the words of the challenges, the 8 cards. OFFBRAND and DOUBLE EIGHT sponsor nobody.
+- **Files:** `js/reputation.js` (new); `js/cardbattle.js`, `js/cardburn.js`, `js/helpers.js`, `js/combat.js`, `js/circuit.js`, `js/decks.js`, `js/facilitysave.js`, `js/cards.js`, `js/cardsui.js`, `js/packopen.js`, `game.html`; `tests/reputation.js` (new).
+- **Verified:** VERIFIED_LINE
+
 ### Build `2026-11-17zs` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17zr`) · SIR SALVAGE, METAL'S ROBOT, AND METAL FOR EVERYONE WHO BEATS HIM
 - **The owner:** "C" (his look, THE WANDERING COLLECTOR); "SIR SALVAGE: build him now"; "after 2 wins"; "METAL egg, first win"; "METAL cards: after you beat him" (`METAL-LINE.md` §7).
 - **He stands in The Underground**, in the square next to Brak's room, with DEADWEIGHT, SILVERHOOD and ACCELERATOR BUG.

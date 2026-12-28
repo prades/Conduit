@@ -1838,9 +1838,10 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - To see in play: is 6 hexes with three energy too far, or not worth holding the energy for? Is the name right?
 - Should STATIC WAKE (enemies it runs past earn no Instinct that round) come back beside it? It was taken out because the owner asked for a new passive.
 
-## Company reputation (2026-12-28, proposed; `CARD-REDESIGN.md` §5.2)
-1. The 90 challenges, the minimum of 8 cards, 5% off a level and the shards (10 to 50): right?
+## Company reputation (2026-12-28, built in `2026-11-17zw`; `CARD-REDESIGN.md` §5.2)
+1. ~~The challenges, the minimum, the discount, the shards.~~ *Built as drafted on "build the company challenges"; the numbers are the agent's.* To feel in play: are 8 cards the right minimum; 5% a level; is level 1 a match or two and level 5 about ten; MOTHERWALL's and HONEYBANE's level 1 (the slowest in the trial).
 2. The dealer underground with repackaged packs: who is it, and what is in the packs? An interview.
+3. OFFBRAND's four cards: who takes them (§5.3)? It sponsors nobody.
 
 ## METAL's cards (2026-12-28, build `2026-11-17zq`, in the test chamber; `CARD-REDESIGN.md` §6.11)
 1. PLATES with a BLOCK, measured: about half the damage over a fight, a third with ASSEMBLY LINE. Not lowered. Right in your hands?

@@ -69,6 +69,7 @@ function facilitySaveCollect() {
         cards: typeof equipSaveCollect === "function" ? equipSaveCollect() : null,   // the run's hand of equip cards and the player's two slots (js/cards.js; the collection is its own key, which NEW GAME leaves alone)
         energy: typeof energySaveCollect === "function" ? energySaveCollect() : undefined,
         decks: typeof deckSaveCollect === "function" ? deckSaveCollect() : undefined,   // the run's decks and the tactic cards it owns (js/decks.js): NEW GAME begins them again   // the run's ENERGY CARDS not in a slot (js/energy.js): NEW GAME clears them
+        rep: typeof repSaveCollect === "function" ? repSaveCollect() : undefined,   // where you stand with the companies (js/reputation.js)
         market: typeof marketSaveCollect === "function" ? marketSaveCollect() : undefined,   // THE CARD MARKET (js/cardmarket.js): the ratings, records, prices last seen and the battle log; NEW GAME begins it again
         // (bodies and capsules, a follower fallen for good and the specimen capsules, went with the Specimens on 2026-12-11: facilitySaveRetired)
         serum: typeof serumSnapshot === "function" ? serumSnapshot() : null,           // the Mutator's laboratory: what it holds and how far through its round (js/serum.js)
@@ -166,6 +167,7 @@ function facilitySaveApply(d) {
     if (typeof energySaveApply === "function") energySaveApply(d.energy);
     if (typeof marketSaveApply === "function") marketSaveApply(d.market);   // THE CARD MARKET (a game saved before it, or anything odd: everyone at 1000)
     if (typeof deckSaveApply === "function") deckSaveApply(d.decks);   // the run's decks (js/decks.js; a game saved before them: the starting tactic cards, a first deck at the first battle)   // the run's ENERGY CARDS (js/energy.js; a game saved before them has none)
+    if (typeof repSaveApply === "function") repSaveApply(d.rep);   // (after the decks, whose reset empties it; a game saved before it: every company at 0)
     // WATER ALREADY OWNED KEEPS ITS ACCESS (SUDS, 2026-12-23): a save from before him that already holds water energy, a water follower, or a deck holding a water energy card
     // counts as having had WATER, so the shop and packs keep dealing it; nothing owned is taken away
     if (typeof elementHadAdd === "function" && ((d.energy && d.energy.water > 0) || JSON.stringify(d.decks || []).indexOf("energy:water") >= 0 || (typeof followers !== "undefined" && followers.some(f => f && f.element === "water")))) elementHadAdd("water");
