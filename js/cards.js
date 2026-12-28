@@ -154,7 +154,7 @@ function equipEffectText(fx) {
             : t.kind === "finisher" ? (_eqHand() ? "TACTIC: WHEN IT DEFEATS AN ENEMY, YOU DRAW A CARD AT ONCE" : "TACTIC: AFTER IT DEFEATS AN ENEMY, ITS NEXT HAND HOLDS AN EXTRA CHANCE CARD")
             : t.kind === "encore" ? "TACTIC: ITS ULTIMATE COSTS " + t.ult + " ENERGY LESS"
             : t.kind === "showstopper" ? "TACTIC: ITS ULTIMATE COSTS " + t.ult + " ENERGY LESS"
-            : t.kind === "full_tank" ? "TACTIC: IT STARTS EVERY BATTLE WITH " + t.n + " ENERGY OF ITS ELEMENT ON IT. IT TAKES " + _equipPct(t.hurt) + " MORE DAMAGE FOR EACH ENERGY ON IT"
+            : t.kind === "full_tank" ? "TACTIC: IT STARTS EVERY BATTLE WITH " + t.n + " ENERGY OF ITS ELEMENT ON IT, WHICH CANNOT GO TO YOUR BANK. IT TAKES " + _equipPct(t.hurt) + " MORE DAMAGE FOR EACH ENERGY ON IT"
             : t.kind === "sapper" ? "TACTIC: ITS HIT ON A BLOCKING ENEMY ENDS THAT BLOCK"
             : t.kind === "shield_bash" ? "TACTIC: WHEN IT BLOCKS IN A CARD BATTLE, THE ENEMIES BESIDE IT ARE PUSHED A HEX AWAY" : ""; }
     if (fx && fx.opportunity) return "OPPORTUNITY: +" + _equipPct(fx.opportunity) + " ON A HIT FOR EACH WEAKNESS IT EXPLOITS: AN ELEMENT MATCH-UP, A RACE WEAK TO ITS TYPE, A RACE WEAK TO ELEMENTAL, A STUNNED OR SLEEPING TARGET";
@@ -629,7 +629,7 @@ function _equipFace(c) {
         case "second_wind": return W("First time under " + N("a third") + " health", "you get a PERFECT BLOCK.");
         case "finisher": return _eqHand() ? W("Each knockout it makes", "draw " + N(1) + " card.") : "";
         case "encore": case "showstopper": return "Its Ultimate costs " + less(t.ult) + ".";
-        case "full_tank": return W("Battle start", N(t.n) + " energy. <<But:>> it takes " + N("+" + pct(t.hurt)) + " damage for each energy on it.");
+        case "full_tank": return W("Battle start", N(t.n) + " energy, locked out of your bank. <<But:>> it takes " + N("+" + pct(t.hurt)) + " damage for each energy on it.");
         case "sapper": return "Its hit ends an enemy's [[BLOCK]].";
         case "shield_bash": return W("When it blocks", K("PUSH") + " enemies beside it " + H(t.hexes) + ".");
         default: return "";
@@ -678,7 +678,7 @@ function _equipShort(c) {
         : t.kind === "follow_up" ? "AFTER AN ALLY'S HIT: +" + _equipPct(t.bonus) : t.kind === "shatter" ? "+" + _equipPct(t.bonus) + " TO SLOWED OR STUNNED" : t.kind === "berserk" ? "HURT: UP TO +" + _equipPct(t.max) + " DAMAGE"
         : t.kind === "glass_cannon" ? "+" + _equipPct(t.bonus) + " DAMAGE, WEAKER BLOCK" : t.kind === "gambler" ? "HITS " + _equipPct(t.low) + " OR " + _equipPct(t.high) : t.kind === "last_stand" ? "LOW HEALTH: PERFECT BLOCKS"
         : t.kind === "lucky_draw" ? (_eqHand() ? "FIRST TURN: +1 HAND" : "ONE MORE CHANCE CARD") : t.kind === "sleight" ? (_eqHand() ? "+1 HAND, +1 DRAW" : "A HAND OF " + (3 + t.extra)) : t.kind === "stacked_deck" ? (_eqHand() ? "SEE YOUR DECK'S TOP CARD" : "FIRST HAND: A CHANCE CARD") : t.kind === "second_wind" ? "LOW HEALTH: A PERFECT BLOCK"
-        : t.kind === "full_tank" ? "+" + t.n + " ENERGY. HURT +" + _equipPct(t.hurt) + " PER ENERGY ON IT"
+        : t.kind === "full_tank" ? "+" + t.n + " ENERGY, LOCKED. HURT +" + _equipPct(t.hurt) + " FOR EACH"
         : t.kind === "finisher" ? (_eqHand() ? "A KILL: DRAW A CARD" : "A KILL: AN EXTRA CHANCE CARD") : t.kind === "encore" || t.kind === "showstopper" ? "ULTIMATE \u2212" + t.ult + " ENERGY"
         : t.kind === "sapper" ? "ITS HIT ENDS AN ENEMY'S BLOCK" : t.kind === "shield_bash" ? "BLOCK: PUSHES ENEMIES BESIDE IT" : ""; }
     const p = c.proc;
@@ -1641,7 +1641,7 @@ function equipPackPool(pack) { return []; }
 // THE TACTIC CARDS A PACK DEALS (step 5 of the Instinct battles, build 2026-11-17fw; js/decks.js): every tactic card whose rarity (by its cost) the pack's odds allow, as cards of the deck's keys ("tactic:<id>"), rolled
 // with the equip cards as one pool (the owner: "the 4 others mix tactic cards and the older equip cards by the pack's odds"); sold as singles by the card shop (shopSinglesKeys)
 // dice-effect cards (TEMPER, dice:true) are the second pack's only (owner 2026-12-24); the dice pack proper is not built yet
-function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function") return []; return tacticIds().filter(id => (typeof tacticBanned !== "function" || !tacticBanned(id)) && (typeof tacticD8 === "function" && tacticD8(id)) === (pack.pool === "d8") && !(tacticDef(id) && tacticDef(id).dice && pack.id !== "series2"))   /* (DOUBLE EIGHT's cards in its own pack alone, and nothing else in it) */.map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
+function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function") return []; return tacticIds().filter(id => tacticFound(id) && (typeof tacticBanned !== "function" || !tacticBanned(id)) && (typeof tacticD8 === "function" && tacticD8(id)) === (pack.pool === "d8") && !(tacticDef(id) && tacticDef(id).dice && pack.id !== "series2"))   /* (DOUBLE EIGHT's cards in its own pack alone, and nothing else in it) */.map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
 function equipPackDeals(pack) { return equipPackPool(pack).concat(equipPackTactics(pack)); }   // (everything a pack can deal: its tactic cards for your decks; no equipment cards since 2026-12-23, equipPackPool)
 function equipPackCard(id) { return equipCard(id) || (typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic" && typeof tacticCardOf === "function" ? tacticCardOf(deckKeyId(id)) : null); }   // (a dealt id as a card: an equip card, or a tactic card by its deck key)
 function equipPackIsTactic(id) { return typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic"; }
@@ -1761,7 +1761,7 @@ function shopSellable(key) { return Math.max(0, shopOwned(key) - shopInDecks(key
 function _shopByRarity(cards) { const r = c => EQUIP_RARITIES.findIndex(x => x.id === c.rarity); return cards.slice().sort((a, b) => r(a) - r(b)); }   // (the cheapest first; the registry's order within a rarity)
 function shopSinglesKeys() {
     const eq = _shopByRarity(Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && equipMarketValue(c) > 0 && (c.kind !== "player" || equipPlayerLive()))).map(c => c.id);   // (no Player card while they are out for now, 2026-12-21)
-    const tc = typeof tacticIds === "function" ? tacticIds().filter(id => tacticIs(id) && !!tacticCardOf(id) && !(typeof tacticBanned === "function" && tacticBanned(id)) && !(typeof tacticD8 === "function" && tacticD8(id))).map(deckKeyTactic) : [];
+    const tc = typeof tacticIds === "function" ? tacticIds().filter(id => tacticIs(id) && tacticFound(id) && !!tacticCardOf(id) && !(typeof tacticBanned === "function" && tacticBanned(id)) && !(typeof tacticD8 === "function" && tacticD8(id))).map(deckKeyTactic) : [];
     const en = typeof energyPackPool === "function" ? energyPackPool().map(deckKeyEnergy) : [];
     return eq.concat(tc, en);
 }

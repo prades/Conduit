@@ -4,6 +4,47 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-11-17zq` · branch `claude/zen-cerf-3m8mq5` (over its own `zp`; not on main) · METAL'S NINE CARDS: FORGE AND THE PLATES (TEST CHAMBER ONLY)
+- **The owner:** "METAL CARDS: build them now", after going through them one by one (`CARD-REDESIGN.md` §6.11).
+- **FORGE:** a tactic card hammered onto a follower as a PLATE: 8% less damage taken, 5 at most, all battle. Knocked out, they go to its side's discard pile. The PLATES show on its plate, its card and an enemy's label.
+- **Nine cards:** HAMMERED IN, LAYERED STEEL, BATTERING RAM (a STACKER), SHRAPNEL, PRECISION CUT, BLOOD THINNER, IRON SUPPLEMENT, HAND-ME-DOWN, ASSEMBLY LINE. 162 cards in the deck's game.
+- **Only in the test chamber** until METAL can be found: no pack, shop, market or collection has them.
+- **The robots** play them by the same rules; none holds them yet.
+- **Measured:** 5 PLATES and blocking when it can take about half the damage of a fight away. Nothing lowered.
+- **Checked by** `tests/metalcards.js` and a real browser at both iPad sizes.
+
+### Build `2026-11-17zp` · branch `claude/zen-cerf-3m8mq5` (over its own `zo`; not on main) · CONDUIT OUT; CONVERTER, GRID LINK AND FULL TANK FOR HARVESTED ENERGY
+- **The owner:** harvesting a follower's energy into the bank already moves it for free, so "should probably change the relevant cards that you mentioned" (`CARD-REDESIGN.md` §6.13).
+- **CONDUIT** is out of the game; copies in a save are paid back in shards. 153 cards in the deck's game.
+- **TRANSFER is CONVERTER** (Technomancer class card): all the energy on one follower turns into its own element.
+- **GRID LINK** (Technomancer class card): each of your next 3 rounds starts with 1 more energy in your bank.
+- **FULL TANK:** its 2 starting energy cannot go to the bank; each wears a padlock on the follower's card.
+- **MISWIRE** moves from MOREWATT! to ELSEWHERE, with CONDUIT's picture, so ELECTRIC keeps four companies.
+- **Files:** `js/cubeoptions.js`, `js/cardbattle.js`, `js/habits.js`, `js/battleui.js`, `game.html`, `js/decks.js`, `js/cards.js`, `js/cardmakers.js`, `js/cardinfo.js`, `js/cardicons.js`, `js/effectmarks.js`; `design/cards/makers/studio/*.js`, `img/goods/miswire.webp`; `bible.html`; the tests.
+- **Verified:** the full run on `zp` (commit `4a8d613a`, 169 suites, 20.4 min): all passing; new checks for CONVERTER, GRID LINK's rounds and FULL TANK's lock. Looked at in a real browser: the four cards and the padlocks. **Not verified:** on an iPad; by a person; how strong DISCHARGE and MISWIRE are now.
+
+### Build `2026-11-17zo` · branch `claude/zen-cerf-3m8mq5` (over its own `zn` and main's `2026-11-17zm`; not on main) · FOUR COMPANIES OR MORE IN EVERY ELEMENT: NINE CARDS MOVE, EIGHT ARE NEW
+- **The owner:** "Company plan, build it all. Yes." (`CARD-REDESIGN.md` §6.12; names and numbers provisional).
+- **Nine cards changed company**, each with the new one's trait and a new picture: OVERCHARGE, CORRODE and CRUSHING TIDE to GRUDGE HEAVY (OVERLOAD); CONDUIT to ELSEWHERE (NEVER HERE); BAIT and PERMAFROST to MOTHERWALL (WARRANTY); WARP FIELD, REAP THE ROT and EARLY BLOOM to MOREWATT! (MULTIPACK).
+- **Eight new cards:** FIREWALL, HAZMAT and BREAKWATER on a block; HEAT SEEKER, BLINDSIDE and HEAVY PETAL (a STACKER) on an attack; CAUTERIZE and COLD PACK as a turn. 154 cards in the deck's game.
+- **The robots** play them by the same rules (`FACILITY-CIRCUIT.md` §4).
+- **Files:** `js/cardbattle.js`, `js/cardburn.js`, `js/cardmakers.js`, `js/circuitcards.js`, `js/decks.js`, `js/helpers.js`, `js/cardicons.js`, `js/effectmarks.js`, `js/cardinfo.js`; `design/cards/makers/studio/*.js`, 17 of `img/goods/*.webp`; `bible.html`; `tests/companies.js` (new) and the suites that count the cards.
+- **Verified:** the full run on `zo` (commit `d4820e43`, 169 suites, 19.9 min): 164 passing; the five that failed (`dump`, `recycle`, `draw`, `freshhand`, `onehand`) still expected the old companies, or no card going home by a habit; the tests changed, not the game, and all five pass. In a real browser: the eight on the battle screen and all seventeen faces (pictures). **Not verified:** on an iPad; by a person; how much damage each new card adds.
+
+### Build `2026-11-17zn` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zm`; not on main) · EACH SPECIES HAS A HABIT
+- **The owner:** "Start on the species"; of building the draft with its three picks: "That sounds great." (`CARD-REDESIGN.md` §7).
+- **GOLEM, REBUILD:** when it blocks a hit, the last guard card used before this round goes back into the deck (with none there, the last energy spent); once a round each.
+- **SPINE-LEG, SHED:** an attack with energy on it drops 1 to the discard pile and does 30% more damage; by itself, another element's first.
+- **ELEMENTAL, RETURN:** the first energy of its own element it spends each round goes back into the deck.
+- **MOLLUSK, HOLD and PEARL:** energy of any element stays on it; one there 2 rounds becomes a pearl and pays for 2, one pearl at a time.
+- **JELLY, SOAK UP:** heals 3% of its health for each card that goes back into its deck, 9% a round at most.
+- **DRONE, FETCH:** once a battle, in place of its attack, you take any card from before this round out of your discard pile into your hand. UNDO takes it back until the card is used.
+- **The robots' creatures have them too**; a robot's DRONE fetches only a card that goes with an attack (`FACILITY-CIRCUIT.md` §4).
+- **On the screen:** the habit's name and rule on each creature's card, yours and an enemy's; FETCH's button there; a pearl drawn two places wide; the evolve room and the INFO card; a line in the log and a word over the creature as it happens.
+- **Fixed on the way:** an order's energy could be given back twice when part of its price had already gone home.
+- **Files:** `js/habits.js` (new), `js/cardbattle.js`, `js/cardburn.js`, `js/cardbudget.js`, `js/circuitcards.js`, `js/cubeoptions.js`, `js/passives.js`, `js/helpers.js`, `js/cardfan.js`, `js/battleui.js`, `js/unitinfo.js`, `js/evolveroom.js`, `game.html`; `tests/habits.js` (new), `tests/uniform.js`, `tests/run.js`.
+- **Verified:** the full run on `zn` (commit `fc2ca60c`, 168 suites, 27.1 min): all passing. In a real browser: the habit on each creature's card, FETCH's button and its pick, a pearl. **Not verified:** on an iPad; by a person.
+
 ### Build `2026-11-17zm` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zl`; on main on the owner's "Push it", 2026-12-28) · THE CYAN TILES ONLY WHILE A CARD IS HELD; A TAP ON A CREATURE ON THE FLOOR PULLS UP ITS ATTACKS
 - **The owner:** "Only show the cyan tiles while I'm holding a card"; "Also need to make it whenever you select a creature on the map tiles, that it will select the creature's attacks as well. I mean, it will pull them up."
 - **The cyan tiles** (the hexes a card can be used on) light only for a card dragged or risen in the fan; with nothing held, none. The agent's reading: a card tapped up counts as held.
