@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-12-28ZZ` · branch `claude/start-game-project-HSh7Z` (not on main) · THE EGG'S CLASS, CLOSE UP, IN THE TUTORIAL (with the energy rule of `2026-12-28f`, below, not on main either)
+- **The owner:** "I think in the tutorial, whenever you choose a mage, brawler, or technician, it should zoom in and it should tell you what the different types do." By question box: "Tap to look, then confirm"; "The creature it becomes"; "My drafts, you edit after".
+- **A tap on a class in the Carrier's egg box** opens a close-up: the creature the egg becomes, in 3D on the evolve room's stage, its name, what the class does, CHOOSE and BACK, and tabs to look at the other two. `FACILITY-CIRCUIT.md` §0.
+- **The words are the agent's drafts,** for the owner to edit.
+- **Verified:** `circuittutorial` (50; the new check: a tap looks and gives no egg, the three with their creatures and words, BACK, another class, CHOOSE), `circuit`, `evolveroom`, `glass`, `globals`, `foundation`. In a real browser: opened on BRAWLER (QUILLSTONE on the pedestal), MAGE's tab tapped (EMBER HOOD), BACK tapped (no egg, the box up), TECHNICIAN looked at and CHOOSE tapped (a Technician egg, the tutorial on to its next beat); no error; two pictures. **Not verified:** on an iPad; upright; where the 3D view is not up (the picture's fallback is written, not seen); the Ice Carrier's three.
+
 ### Build `2026-12-28f` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28d`; not on main) · ENERGY ON A CREATURE: FREE FOR A TURN, THEN THE BANK OR STUCK
 - **The owner:** "whenever an energy goes onto a follower, whether it's from harvesting something or putting an energy card on it itself, it lasts for that turn, and at that point it either goes to the bank if there's space, or it becomes locked onto the creature itself, unless some card can exchange it. It's stuck there." By question box: energy of another element "Same as any energy"; "The creatures' energy first"; "Yes, all energy on a creature".
 - **As your round ends** your creatures' leftover energy goes into your bank while it has room (your hand's energy keeps out of that room at END TURN); the rest is stuck on its creature (a padlock): never into the bank again, spent by that creature. **Nothing lapses any more.** A Mollusk's energy stays on it, free. Robots by the same rule. `DECK-ECONOMY.md` §5b.

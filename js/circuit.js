@@ -540,7 +540,7 @@ function _ciEggLine() {
     const r = _ciEggRobot(); if (!r || typeof dialogueSay !== "function") return;
     const el = r.def.style, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), lv = circuitEggLevel(r), G = typeof CIRCUIT_TUTORIAL !== "undefined" && CIRCUIT_TUTORIAL.lines && CIRCUIT_TUTORIAL.lines.gift;
     dialogueSay(circuitSpeaker(r), (G && G[r.id]) || CIRCUIT.egg.line, { key: "circuit:egg:" + r.id, group: "circuit:egg", hold: true,
-        choices: CIRCUIT.egg.classes.map(role => ({ label: typeof roleLabel === "function" ? roleLabel(role) : role, sub: "◆ " + lab + " EGG · LV " + lv, col: r.col, fn: () => circuitEggChoose(role) })) });
+        choices: CIRCUIT.egg.classes.map(role => ({ label: typeof roleLabel === "function" ? roleLabel(role) : role, sub: "◆ " + lab + " EGG · LV " + lv, col: r.col, fn: () => typeof eggLookOpen === "function" ? eggLookOpen({ el, col: r.col, lv, roles: CIRCUIT.egg.classes, role, choose: circuitEggChoose }) : circuitEggChoose(role) })) });   // (THE EGG'S CLASS, CLOSE UP: js/circuittutorial.js)
 }
 // THE EGG CHOSEN: made as the tutorial's is (js/helpers.js spawnFollowerAtCrystal, of the Carrier's element and your class), levelled to your followers' average; it hops from the Carrier to you
 function circuitEggChoose(role) {

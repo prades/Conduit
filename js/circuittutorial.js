@@ -436,7 +436,75 @@ function _ctGiftLine() {
     const r = _ctGiver(); if (!r || typeof dialogueSay !== "function" || typeof circuitSpeaker !== "function") return;
     const el = r.def.style, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), lv = _ctLevel(), col = typeof circuitColour === "function" ? circuitColour(el) : CIRCUIT_TUTORIAL.col;
     dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.gift[r.id] || "", { key: "ctut:gift:" + r.id, group: "ctut:gift", hold: true,   // (the Crystal speaks, by the Carrier: the owner, 2026-12-26)
-        choices: CIRCUIT_TUTORIAL.classes.map(role => ({ label: roleLabel(role), sub: "◆ " + lab + " EGG · LV " + lv, col, fn: () => circuitTutorialEgg(role) })) });
+        choices: CIRCUIT_TUTORIAL.classes.map(role => ({ label: roleLabel(role), sub: "◆ " + lab + " EGG · LV " + lv, col, fn: () => eggLookOpen({ el, col, lv, roles: CIRCUIT_TUTORIAL.classes, role, choose: circuitTutorialEgg }) })) });   // (a tap LOOKS at the class, close up; CHOOSE there gives the egg: THE EGG'S CLASS, CLOSE UP, below)
+}
+// ── THE EGG'S CLASS, CLOSE UP (the owner, 2026-12-28: "in the tutorial, whenever you choose a mage, brawler, or technician, it should zoom in and it should tell you what the different types do";
+// by question box: "Tap to look, then confirm"; "The creature it becomes"; "My drafts, you edit after"). A tap on BRAWLER, MAGE or TECHNICIAN in the Carrier's box no longer gives the egg at once:
+// it opens a close-up over the game: the creature that egg becomes in the Carrier's element (fire: QUILLSTONE, EMBER HOOD, THERMITE BURROWER), in 3D on the evolve room's own stage
+// (view3d/evolveroom.js: the three on its wheel, the one looked at on the pedestal in front, swaying), its name, what its class does, and two buttons: CHOOSE gives that egg, BACK goes back to
+// the box with nothing chosen. Tabs at the top look at another class without going back. Where the 3D view is not up, the creature's catalog picture stands in. EGG_LOOK.words: THE AGENT'S
+// DRAFTS, PROVISIONAL, for the owner to edit; each line a fact of the game as built (a Mage's basic attack costs 1 energy, js/cardbattle.js MAGE_BASIC_COST; no elemental attack can be blocked,
+// docs/TECHNICIAN-SECONDARIES.md; a class card is free for its class, docs/TACTIC-VETTING.md; each Technician's Secondary is a support move).
+const EGG_LOOK = { ease: 7,
+    words: { brawler: ["Fights up close.", "Hits hard.", "BRAWLER cards are free for it."],
+        sniper: ["Strikes from far away with its element.", "Its basic attack costs 1 energy.", "Elemental attacks cannot be blocked."],
+        camper: ["Support.", "Its second attack is a tool, not a blow: walls, traps, healing.", "Its basic attack still hits."] } };
+const _egl = { on: false, o: null, role: null, forms: [], root: null, pane: null, room: null, raf: 0, at: 0, aim: 0, last: 0, err: null };
+function eggLookShown() { return _egl.on; }
+function eggLookRole() { return _egl.on ? _egl.role : null; }
+function eggLookForms(el, roles) {   // each class's creature in that element: { role, label, id, name, words }
+    return (roles || []).map(role => { const d = typeof evolutionForElement === "function" ? evolutionForElement({ isFollower: true, role }, el) : null; return { role, label: roleLabel(role), id: d ? d.id : null, name: d ? d.name : "", words: (EGG_LOOK.words[role] || []).slice() }; });
+}
+function eggLookNow() { const f = _egl.on ? _egl.forms.find(x => x.role === _egl.role) : null; return f ? { role: f.role, label: f.label, id: f.id, name: f.name, words: f.words.slice(), threeD: !!_egl.room } : null; }   // (what the close-up shows now: the tests read it)
+function eggLookOpen(o) {   // o: { el, col, lv, roles, role, choose(role) }: true when the close-up is up on that class
+    if (!o || !o.roles || o.roles.indexOf(o.role) < 0 || typeof o.choose !== "function") return false;
+    if (_egl.on) { _eglSet(o.role); return true; }
+    Object.assign(_egl, { on: true, o, role: o.role, forms: eggLookForms(o.el, o.roles), root: null, pane: null, room: null, raf: 0, at: o.roles.indexOf(o.role), aim: o.roles.indexOf(o.role), last: 0, err: null });
+    try { _eglBuild(); } catch (e) { _egl.err = String((e && e.message) || e); }
+    return true;
+}
+function eggLookClose() {   // BACK: nothing chosen, the Carrier's box as it was
+    if (!_egl.on) return false; _egl.on = false;
+    if (_egl.raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(_egl.raf); _egl.raf = 0;
+    try { if (_egl.room) _egl.room.close(); } catch (e) { /* it is going anyway */ } _egl.room = null;
+    if (typeof window !== "undefined" && window.removeEventListener) window.removeEventListener("keydown", _eglKey, true);
+    if (_egl.root && _egl.root.parentNode) _egl.root.parentNode.removeChild(_egl.root); _egl.root = _egl.pane = null; _egl.o = null; return true;
+}
+function eggLookChoose() { if (!_egl.on) return null; const o = _egl.o, role = _egl.role; eggLookClose(); return o.choose(role); }   // (CHOOSE: that class's egg; what the giver returns)
+function _eglKey(e) { if (!_egl.on) return; if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); eggLookClose(); } }
+function _eglSet(role) { const i = _egl.o.roles.indexOf(role); if (i < 0) return; _egl.role = role; _egl.aim = i; try { _eglPane(); } catch (e) { _egl.err = String((e && e.message) || e); } }   // (its words are drawn where there is a page to draw on)
+function _eglEsc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function _eglPane() {
+    const P = _egl.pane, o = _egl.o, f = _egl.forms.find(x => x.role === _egl.role); if (!P || !f) return;
+    const lab = typeof energyLabel === "function" ? energyLabel(o.el) : String(o.el).toUpperCase();
+    if (P.style && typeof P.style.setProperty === "function") P.style.setProperty("--c", o.col || "#ffffff");
+    P.innerHTML = '<div class="egl-tabs" role="tablist">' + _egl.forms.map(x => '<button type="button" role="tab" class="egl-tab' + (x.role === f.role ? " on" : "") + '" data-egl="tab:' + x.role + '" aria-selected="' + (x.role === f.role) + '">' + _eglEsc(x.label) + '</button>').join("") + '</div>' +
+        '<h2 class="egl-cls">' + _eglEsc(f.label) + '</h2>' + (f.name ? '<p class="egl-form">IT BECOMES <b>' + _eglEsc(f.name) + '</b></p>' : "") +
+        '<p class="egl-egg">\u25C6 ' + _eglEsc(lab) + ' EGG \u00b7 LV ' + (o.lv | 0) + '</p>' +
+        '<ul class="egl-words">' + f.words.map(w => '<li>' + _eglEsc(w) + '</li>').join("") + '</ul>' +
+        '<div class="egl-acts"><button type="button" class="egl-back" data-egl="back" aria-label="Back: nothing chosen">\u2039 BACK</button><button type="button" class="egl-go" data-egl="go">CHOOSE ' + _eglEsc(f.label) + '</button></div>';
+    const pic = _egl.root && _egl.root.querySelector ? _egl.root.querySelector(".egl-pic") : null; if (pic && f.id) { const src = "img/catalog/form-" + f.id + ".jpg"; pic.src = typeof imgSrc === "function" ? imgSrc(src) : src; pic.alt = f.name; }
+}
+function _eglBuild() {
+    if (typeof document === "undefined" || !document.body || typeof document.createElement !== "function") return;   // (no page: its state alone, a test's)
+    const root = document.createElement("div"); root.id = "eggLook"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "Choose your egg's class");
+    const threeD = typeof evolveRoomCan === "function" && evolveRoomCan() && !(typeof evolveRoomShown === "function" && evolveRoomShown());
+    if (threeD) { const cv = document.createElement("canvas"); cv.className = "egl-cv"; root.appendChild(cv);
+        try { _egl.room = VIEW3D.view.evolveRoom(cv); _egl.room.set({ start: null, places: _egl.forms.filter(f => f.id).map(f => ({ id: f.id, col: _egl.o.col || "#ffffff", lit: true })), at: _egl.at }); } catch (e) { _egl.err = String((e && e.message) || e); try { if (_egl.room) _egl.room.close(); } catch (e2) {} _egl.room = null; root.removeChild(cv); } }
+    if (!_egl.room) { const im = document.createElement("img"); im.className = "egl-pic"; im.decoding = "async"; root.appendChild(im); root.classList.add("flat"); }
+    const pane = document.createElement("div"); pane.className = "egl-pane"; root.appendChild(pane);
+    root.addEventListener("click", e => { const b = e.target && e.target.closest ? e.target.closest("[data-egl]") : null; if (!b) return; e.stopPropagation(); const k = b.getAttribute("data-egl"); if (k === "back") eggLookClose(); else if (k === "go") eggLookChoose(); else if (k.indexOf("tab:") === 0) _eglSet(k.slice(4)); });
+    for (const n of ["pointerdown", "pointerup", "touchstart", "mousedown"]) root.addEventListener(n, e => { e.stopPropagation(); });   // (nothing under it takes the press)
+    document.body.appendChild(root); _egl.root = root; _egl.pane = pane; _eglPane();
+    if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("keydown", _eglKey, true);
+    if (_egl.room && typeof requestAnimationFrame === "function") _egl.raf = requestAnimationFrame(_eglTick);
+}
+function _eglTick(now) {
+    if (!_egl.on || !_egl.room) return; now = Number.isFinite(now) ? now : performance.now();
+    const dt = _egl.last ? Math.min(0.1, Math.max(0, (now - _egl.last) / 1000)) : 0; _egl.last = now;
+    _egl.at += (_egl.aim - _egl.at) * (1 - Math.exp(-dt * EGG_LOOK.ease)); if (Math.abs(_egl.aim - _egl.at) < 0.002) _egl.at = _egl.aim;
+    try { _egl.room.frame(now, _egl.at); } catch (e) { _egl.err = String((e && e.message) || e); try { _egl.room.close(); } catch (e2) {} _egl.room = null; return; }
+    _egl.raf = requestAnimationFrame(_eglTick);
 }
 // THE EGG CHOSEN: a follower of the Carrier's element and your choice of class, made as any egg of an element is (js/helpers.js spawnFollowerAtCrystal: with EVOLVING BY SACRIFICE its element's
 // energy card comes with it into your stock, and it takes that element when it evolves), at your first follower's level; it hops from the Carrier to you. The follower, or null
