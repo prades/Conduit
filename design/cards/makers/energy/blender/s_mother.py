@@ -11,7 +11,7 @@ def inside(el, g):   # what powers the place
     if el == 'metal':
         m = mat('gear', '#c9d4ea', 1, .2, brush=3, wear=('#ffffff', .03, 6)); slab(gear(11, .56, .44, .2), .24, m, .025, 1, g, rot=(0, 8, 0)); slab(gear(8, .27, .2, .09), .3, mat('br', '#e0a040', 1, .22), .015, 1, g, (.0, -.12, 0)); slab(gear(9, .3, .23, .1), .2, m, .02, 1, g, (.62, .1, .42), (0, 10, 0)); ball(.1, glow('c', '#a8c8ff', 26), (0, 0, 0), g); return '#8fb4ff', 150
     # (ROCK's own look in the game: blue-grey slate, amber grown through it)
-    st = mat('slate', '#5b6b84', 0, .62, bump=[(6, .6, .05), (24, .4, .012)], grime=('#1f2633', .5, 3)); m = mat('amb', '#d97a00', 0, .16, .5, 0, 1.5, emit='#ff8c00', ek=.1)
+    st = mat('slate', '#5b6b84', 0, .62, bump=[(6, .6, .05), (24, .4, .012)], grime=('#1f2633', .5, 3)); m = mat('amb', '#de9000', 0, .16, .5, 0, 1.5, emit='#ffaa00', ek=.1)
     rock(.6, st, 5, 20, .95, b=.02, parent=g, loc=(0, .06, -.06)); rock(.26, st, 8, 16, 1, b=.012, parent=g, loc=(.46, -.12, -.44)); rock(.2, st, 9, 16, 1, b=.012, parent=g, loc=(-.48, -.1, -.46))
     for x, z, h, r, t in ((.02, .0, .62, .17, 6), (-.24, -.08, .4, .12, -32), (.27, -.04, .44, .13, 36), (-.06, -.3, .26, .1, -8), (.2, -.34, .2, .08, 28)):
         o = grp((x, -.42, z), (18, t, 0)); o.parent = g; lathe([(0, -.2), (r, -.2), (r * .94, h * .55), (0, h)], m, 6, o)

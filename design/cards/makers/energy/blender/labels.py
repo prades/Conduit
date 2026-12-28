@@ -11,16 +11,16 @@ def fit(d,t,f,w,h):
         s-=2
 def put(d,t,f,cx,cy,w,h,c):
     F,b=fit(d,t,f,w,h); d.text((cx-(b[0]+b[2])/2,cy-(b[1]+b[3])/2),t,font=F,fill=c)
-def grudge():   # the bottle's paint: orange, a black band, hazard stripes; wraps twice round
+def grudge(word='TORCH', out='grudge.png'):   # the bottle's paint: orange, a black band, hazard stripes; wraps twice round
     W,H=3000,1500; i=Image.new('RGB',(W,H),'#e8480c'); d=ImageDraw.Draw(i)
     d.rectangle((0,560,W,1130),fill='#111215')
     for x in range(-200,W+200,120): d.polygon([(x,560),(x+60,560),(x+30,510),(x-30,510)],fill='#ffc21a')
     d.rectangle((0,500,W,512),fill='#111215'); 
     for x in range(-200,W+200,120): d.polygon([(x,1180),(x+60,1180),(x+30,1130),(x-30,1130)],fill='#ffc21a')
     for k in (0,1):
-        c=W*(k+.5)/2; put(d,'GRUDGE','saira-stencil-one',c,790,1120,380,'#ffffff'); put(d,'HEAVY  DUTY  TORCH','saira-stencil-one',c,1035,900,120,'#ff7a2a')
+        c=W*(k+.5)/2; put(d,'GRUDGE','saira-stencil-one',c,790,1120,380,'#ffffff'); put(d,'HEAVY  DUTY  '+word,'saira-stencil-one',c,1035,900,120,'#ff7a2a')
         put(d,'BUILT ANGRY','saira-stencil-one',c,1300,560,110,'#141518')
-    i.save(O+'grudge.png')
+    i.save(O+out)
 def ruler():
     W,H=4000,400; i=Image.new('L',(W,H),255); d=ImageDraw.Draw(i)
     for k in range(0,201):
@@ -29,7 +29,7 @@ def ruler():
     i.save(O+'ruler.png')
 def kelvin():
     i=Image.new('L',(1200,240),255); d=ImageDraw.Draw(i); put(d,'KELVIN+CROSS','michroma',600,120,1120,150,0); i.save(O+'kelvin.png')
-grudge(); ruler(); kelvin()
+grudge(); grudge('BREAKER','grudge_d.png'); ruler(); kelvin()
 def grudge_h():   # the same paint for a tool lying down: its words run along it
     W,H=1500,2400; i=Image.new('RGB',(H,W),'#e8480c'); d=ImageDraw.Draw(i)
     for k in range(3):
