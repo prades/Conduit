@@ -4,12 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-28s` · branch `claude/element-chart` (merged with main's `2026-12-28r`; not on main) · GLYPH'S CARDS: REAL RUINS BEHIND THE GEM, AND A CARD'S SHAPE
+### Build `2026-12-28s` · branch `claude/element-chart` (merged with main's `2026-12-28r`; on main on the owner's "Push", 2026-12-28; the full run on it, commit `e4a0d1e8`: 178 suites, all passing) · GLYPH'S CARDS: REAL RUINS BEHIND THE GEM, AND A CARD'S SHAPE
 - **The owner:** "Can we make the glyph cards have real pictures of ruins in the background"; then "I don't like how they don't look like cards like they have like a thick order on the right side and I don't like how the top left has that hexagon there next to the logo that needs to be polished up to where it rests in a golden ratio like area"; of three frames, "B" circled.
 - **All 55 GLYPH cards:** a real photograph of a ruin behind the gem (seven places, Poly Haven, CC0), at dusk, lit in the two elements; round corners and an even edge, no white side; the hexagon in a rim of the two elements on the line under the picture, placed and sized by the golden ratio; the logo once, unaltered; the two names one over the other. `docs/CARD-MAKERS.md` §4f. Which pair stands in which place is the agent's, provisional.
 - **Files:** `design/cards/makers/energy/ruins/`, `design/cards/makers/studio/layouts.html` (`glyphFrame`), `tools/goods.js`, `img/goods/frame-glyph-energy-*.webp`, `js/cardmakers.js`, `game.html` (the names' and the tab's places).
 
-### Build `2026-12-28s` · branch `claude/element-chart` (merged with main's `2026-12-28r`; not on main) · A PACK OPENED HAS ITS SOUNDS
+### Build `2026-12-28s` · branch `claude/element-chart` (merged with main's `2026-12-28r`; on main on the owner's "Push", 2026-12-28; the full run on it, commit `e4a0d1e8`: 178 suites, all passing) · A PACK OPENED HAS ITS SOUNDS
 - **The owner:** "Do the sounds for opening packs next"; of eighteen on a board (`design/sfx/packs.html`): "2 7 18".
 - **The foil torn:** crinkle and pull. **A card turned over:** a card's snap. **The last card, PRECISION or better:** a coin of its own, landing with its light. Each of the pack's energy landing: the energy coin. SKIP says none.
 - **Files:** `js/sfx.js`, `js/packopen.js`, `tests/sfx.js`, `tests/packopen.js`. `UI-STYLE.md` "Sounds".
