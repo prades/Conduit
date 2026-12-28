@@ -19,6 +19,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ### 2026-12-28 — The battle track remixed, and mixed into from the walking music
 - **Decision** (the owner): "I like the song muffled when I play I like the walking around music, I would like to remix the battle music to have better evolving drums and more synth to fill out the boring parts"; of two mixes, "The second one is great, can you make it to where it mixes when you get into a battle?".
+- **Then, of the first way into a battle** (one bar's fill, then the big part): "kind of thrusted into the action of the music too fast. It needs to build up"; it now builds for eight bars.
 - **Passed over:** the first mix, at one speed all the way.
 - **The agent's, provisional:** the new tune and every sound; how the mix goes (`MUSIC.md`).
 - **Canonical:** `MUSIC.md`; build `2026-12-28g`, branch `claude/friendly-thompson-w581x0`.

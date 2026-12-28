@@ -2,7 +2,7 @@
 
 - **Status:** **Implemented**, in the players' game since build `2026-12-28c` (the owner's "Yes", 2026-12-28). The remixed battle track and the mix into a battle: build `2026-12-28g`, branch `claude/friendly-thompson-w581x0`; whether it is live is in `CHANGELOG.md`. The game had no sound before it.
 - **Approved** (the owner, 2026-12-28): "Build the music into the game with the solo"; the first track in its third version ("No I like the 3rd version of my first song"); the battle track ("Here's for the battles"), its riffs up a little, an arpeggio into a solo.
-- **Approved after hearing it in the game** (the owner, 2026-12-28): "I like the song muffled when I play I like the walking around music". **The battle track remixed** ("better evolving drums and more synth to fill out the boring parts"), the second of two mixes: "The second one is great, can you make it to where it mixes when you get into a battle?".
+- **Approved after hearing it in the game** (the owner, 2026-12-28): "I like the song muffled when I play I like the walking around music". **The battle track remixed** ("better evolving drums and more synth to fill out the boring parts"), the second of two mixes: "The second one is great, can you make it to where it mixes when you get into a battle?". **Superseded:** the first way in, one bar's fill straight into the big part ("kind of thrusted into the action of the music too fast. It needs to build up").
 - **Code:** `js/music.js` (what plays when), `js/title.js` (the title screen, `STARTUP.md` "The title screen"), `audio/` (the pieces, made by `../design/music/bake.py`). **Tests:** `tests/music.js`, `tests/title.js`. How the tracks were made: `../design/music/README.md`.
 
 ## What plays when
@@ -11,7 +11,7 @@
 |---|---|
 | The title screen | the first track's third version ("that epic first remix song"), from its big part on, from the first tap |
 | Walking about: the lobby, the hallways, the shop, the menus | its light version ("a lighter version for just like browsing in the shop and in the hallway and then like the main main lobby"), going round |
-| Into a battle | mixed, not cut: on the walking music's half beat it is let go into its own echo; one bar of the battle track (2.8 seconds) rises from under it, its filter opening on a drum roll; then the track's first big part drops (its bar 9), open for eight beats before it sinks under the planning's muffling |
+| Into a battle | it builds for 22 seconds: from the walking music's half beat it dulls and fades into its own echo; the battle track begins under it, low and dark, its drums faint ticks; each of its first eight bars opens it a little more, a riser and a drum roll over the last two; a breath, then its first big part drops, open for four bars before it sinks under the planning's muffling. A round played before that opens it at once, on the beat, with the round's hit |
 | A battle, you plan | the battle track muffled, its drums light; the arpeggio and the solo are not muffled |
 | A battle, the round plays out | the whole track, let in on a beat with a hit |
 | An Ultimate, yours or the enemy's | the first track's tune and a choir over it for four bars |
@@ -32,7 +32,7 @@
 
 ## The agent's, PROVISIONAL
 
-- The mix into a battle: its length (a bar), the echo, the big part first and not the track's quiet opening, how long it stays open. Which way "mixes" was meant: taken as the walking music blending into the battle's.
+- The build into a battle: its length (eight bars), how far each bar opens it, the echo, how long it stays open after the drop. Which way "mixes" was meant: taken as the walking music blending into the battle's.
 - The synth stepping back with the solo under an Ultimate.
 - The hit; the first track's tune over an Ultimate; the win's ending; the loudness of each against the others.
 - The title starting at the track's big part and not at its quiet opening.

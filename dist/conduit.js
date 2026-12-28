@@ -96546,9 +96546,11 @@ function evolveRoomInfo() {
 }
 ;
 /* js/music.js */
-const MUSIC = { v: "a5deed11", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
+const MUSIC = { v: "12542909", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
     title: { bpm: 104, n: 12, from: 7, gain: 1, out: 1.6 }, walk: { bpm: 104, n: 10, gain: 1, back: 2.5 },
-    battle: { bpm: 87, n: 8, from: 2, solo: [4, 5, 6, 7], mix: { beats: 4, open: 8, close: 2.2, cut: 0.05, echo: 0.9, back: 0.6 }, muffle: 520, thin: 180, plan: { mu: 0, muf: 0.82, dr: 0, drl: 0.24, so: 0.62 }, fight: { mu: 1, muf: 0, dr: 1, drl: 0, so: 1 } },
+    battle: { bpm: 87, n: 8, from: 0, solo: [4, 5, 6, 7],
+        mix: { bars: 8, open: 16, close: 2.4, melt: 3, breath: 0.2, dull: 420, echo: 0.4, back: 0.55, grow: { muf: [0.66, 0.78, 0.82, 0.84, 0.86, 0.88, 0.9, 0.92], low: [230, 310, 400, 540, 780, 1150, 1800, 3200], drl: [0, 0.10, 0.20, 0.32, 0.44, 0.56, 0.68, 0.78], thin: [1800, 1300, 800, 450, 280, 170, 110, 70] } },
+        muffle: 520, thin: 180, plan: { mu: 0, muf: 0.82, dr: 0, drl: 0.24, so: 0.62 }, fight: { mu: 1, muf: 0, dr: 1, drl: 0, so: 1 } },
     ult: { gain: 0.95, bars: 4, under: 0.15, synth: 0.4 }, hit: 0.9, won: { gain: 1, back: 5.5 } };
 const _mu = { ctx: null, on: true, raw: new Map(), buf: new Map(), decks: {}, mode: "off", ultTurn: null, ultTill: 0, timer: 0, out: null, log: [] };
 try {
@@ -96631,16 +96633,18 @@ function _muMake(ctx) {
     eb.delayTime.value = E * 0.75;
     eb.connect(ew);
     eb.connect(ef);
-    walk.connect(echo);
+    const dull = F("lowpass", 18000, 0.5, walk);
+    dull.connect(echo);
     const mu = _muGain(ctx, 1, g.mu), dr = _muGain(ctx, 1, g.dr);
-    mu.connect(F("lowpass", M.muffle, 0.9, g.muf));
-    dr.connect(F("highpass", M.thin, 0.7, g.drl));
+    const low = F("lowpass", M.muffle, 0.9, g.muf), thin = F("highpass", M.thin, 0.7, g.drl);
+    mu.connect(low);
+    dr.connect(thin);
     const sy = _muGain(ctx, 1, mu);
     const ult = _muGain(ctx, 0, battle), hit = _muGain(ctx, MUSIC.hit, battle);
-    _mu.out = { master: out, title, walk, battle, g, duck, sy, echo, ult, hit };
+    _mu.out = { master: out, title, walk, battle, g, duck, sy, echo, dull, low, thin, ult, hit };
     const two = k => (k < 10 ? "0" : "") + k;
     _mu.decks = { title: { id: "title", len: 16 * 60 / MUSIC.title.bpm, n: MUSIC.title.n, k: MUSIC.title.from, at: 0, live: [], on: false, names: k => [["title-" + two(k), title]] },
-        walk: { id: "walk", len: 16 * 60 / MUSIC.walk.bpm, n: MUSIC.walk.n, k: 0, at: 0, live: [], on: false, names: k => [["walk-" + two(k), walk]] },
+        walk: { id: "walk", len: 16 * 60 / MUSIC.walk.bpm, n: MUSIC.walk.n, k: 0, at: 0, live: [], on: false, names: k => [["walk-" + two(k), dull]] },
         battle: { id: "battle", len: 16 * 60 / M.bpm, n: M.n, k: 0, at: 0, live: [], on: false, names: k => [["battle-mu-" + k, mu], ["battle-dr-" + k, dr], ["battle-sy-" + k, sy]].concat(M.solo.indexOf(k) >= 0 ? [["battle-so-" + k, duck]] : []) } };
     _mu.mode = "off";
 }
@@ -96756,50 +96760,70 @@ function _muStop(D, t) { D.on = false; for (const l of D.live)
     catch (e) { } D.live = []; }
 function _muBeat(D, t, step) { const b = 60 / MUSIC[D.id].bpm * (step || 1); return D.t0 ? Math.max(D === _mu.decks.battle ? D.t1 : 0, D.t0 + Math.ceil((t - D.t0) / b - 1e-4) * b) : t; }
 function _muMix(now) {
-    const O = _mu.out, W = _mu.decks.walk, B = _mu.decks.battle, X = MUSIC.battle.mix, R = MUSIC.battle;
+    const O = _mu.out, W = _mu.decks.walk, B = _mu.decks.battle, R = MUSIC.battle, X = R.mix, bar = 240 / R.bpm;
     for (const n of MUSIC_FIRST)
         if (!_muLoad(n, true))
             return false;
-    const heard = W.on && W.t0 && W.live.length > 0, t = heard ? _muBeat(W, now + 0.2, 0.5) : now + 0.05, drop = t + X.beats * 60 / R.bpm;
+    const heard = W.on && W.t0 && W.live.length > 0, t = heard ? _muBeat(W, now + 0.1, 0.5) : now + 0.05, drop = t + X.bars * bar;
     if (heard) {
-        const e = O.echo.gain;
-        e.cancelScheduledValues(0);
-        e.setValueAtTime(0, now);
-        e.linearRampToValueAtTime(X.echo, now + 0.03);
-        e.setValueAtTime(X.echo, t);
-        e.linearRampToValueAtTime(0, t + X.cut * 2);
+        _muTo(O.echo.gain, X.echo, t, 0.3);
+        O.echo.gain.setTargetAtTime(0, t + X.melt, 0.15);
+        _muTo(O.dull.frequency, X.dull, t, X.melt);
     }
-    _muTo(O.walk.gain, 0, t, X.cut * 2);
-    _muStop(W, t + 0.4);
+    _muTo(O.walk.gain, 0, t, X.melt * 1.4);
+    _muStop(W, t + X.melt * 2);
     _muStart(B, R.from);
-    B.at = B.t0 = B.t1 = drop;
-    for (const k in R.fight)
-        _muTo(O.g[k].gain, R.fight[k], now, 0.01);
+    B.at = B.t0 = B.t1 = t;
+    for (const k in O.g) {
+        const p = O.g[k].gain;
+        p.cancelScheduledValues(0);
+        p.value = 0;
+    }
     _muTo(O.battle.gain, 1, now, 0.01);
-    if (_mu.shotM)
-        try {
-            _mu.shotM.stop(now);
-        }
-        catch (e) { }
-    _mu.shotM = _muPlay("mix", O.battle, t);
-    _muPlay("hit", O.hit, drop);
+    for (const [p, v] of [[O.low.frequency, X.grow.low[0] * 0.6], [O.thin.frequency, X.grow.thin[0]]]) {
+        p.cancelScheduledValues(0);
+        p.value = v;
+    }
+    for (let i = 0; i < X.bars; i++) {
+        const j = Math.round((i + 1) * X.grow.muf.length / X.bars) - 1, at = t + i * bar;
+        O.g.muf.gain.setTargetAtTime(X.grow.muf[j], at, bar / 3);
+        O.g.drl.gain.setTargetAtTime(X.grow.drl[j], at, bar / 3);
+        O.low.frequency.setTargetAtTime(X.grow.low[j], at, bar / 3);
+        O.thin.frequency.setTargetAtTime(X.grow.thin[j], at, bar / 3);
+    }
+    for (const k of ["muf", "drl"])
+        O.g[k].gain.setTargetAtTime(X.grow[k][X.grow[k].length - 1] * 0.2, drop - X.breath, 0.02);
+    for (const k in R.fight)
+        O.g[k].gain.setTargetAtTime(R.fight[k], drop, 0.004);
+    _muFilters(drop + 0.1, true);
+    _muMixOff(0);
+    _mu.shotM = [_muPlay("mix", O.battle, drop - 2 * bar), _muPlay("hit", O.hit, drop)];
+    _mu.drop = drop;
     _mu.open = drop + X.open * 60 / R.bpm;
     _muNote("mix", t);
     _muNote("drop", drop);
     return true;
 }
+function _muMixOff(t) { for (const q of _mu.shotM || [])
+    if (q)
+        try {
+            q.stop(t);
+        }
+        catch (e) { } _mu.shotM = null; }
+function _muFilters(t, keep) { const O = _mu.out, M = MUSIC.battle; for (const [p, v] of [[O.low.frequency, M.muffle], [O.thin.frequency, M.thin]]) {
+    if (!keep)
+        try {
+            p.cancelScheduledValues(t);
+        }
+        catch (e) { }
+    p.setTargetAtTime(v, t, 0.02);
+} }
 function _muClear() { for (const k in _mu.decks)
     _muStop(_mu.decks[k], 0); if (_mu.out)
     for (const p of [_mu.out.title.gain, _mu.out.walk.gain, _mu.out.battle.gain, _mu.out.ult.gain, _mu.out.echo.gain]) {
         p.cancelScheduledValues(0);
         p.value = 0;
-    } if (_mu.shotM) {
-    try {
-        _mu.shotM.stop();
-    }
-    catch (e) { }
-    _mu.shotM = null;
-} _mu.open = 0; if (_mu.shot) {
+    } _muMixOff(0); _mu.open = _mu.drop = 0; if (_mu.shot) {
     try {
         _mu.shot.stop();
     }
@@ -96821,7 +96845,7 @@ function _muKeep() {
         if (!keep.has(n) && _mu.buf.get(n).b)
             _mu.buf.delete(n);
 }
-const MUSIC_FIRST = ["mix"].concat(["mu", "dr", "sy"].map(l => "battle-" + l + "-" + MUSIC.battle.from));
+const MUSIC_FIRST = ["mix", "hit"].concat(["mu", "dr", "sy"].map(l => "battle-" + l + "-" + MUSIC.battle.from));
 function _muNote(what, t) { _mu.log.push([what, Math.round(t * 1000) / 1000]); if (_mu.log.length > 60)
     _mu.log.shift(); }
 function musicTick() {
@@ -96846,15 +96870,9 @@ function musicTick() {
             if (!first) {
                 _muTo(O.battle.gain, 0, t, won ? 0.05 : 1.4);
                 _muStop(B, t + (won ? 0.2 : 2.4));
-                if (_mu.shotM) {
-                    try {
-                        _mu.shotM.stop(t + 0.1);
-                    }
-                    catch (e) { }
-                    _mu.shotM = null;
-                }
+                _muMixOff(t);
                 _mu.ultTill = 0;
-                _mu.open = 0;
+                _mu.open = _mu.drop = 0;
                 if (won) {
                     _mu.shot = _muPlay("won", O.master, t);
                     _muNote("won", t);
@@ -96863,6 +96881,13 @@ function musicTick() {
                     _muNote("lost", t);
             }
             _mu.won = false;
+            {
+                const d = O.dull.frequency;
+                d.cancelScheduledValues(0);
+                d.value = 18000;
+                O.echo.gain.cancelScheduledValues(0);
+                O.echo.gain.value = 0;
+            }
             if (!W.on) {
                 _muStart(W, W.k);
                 W.at = first ? 0 : t + wait;
@@ -96888,12 +96913,13 @@ function musicTick() {
                 p.value = 1;
             }
             _mu.won = false;
-            _mu.open = 0;
+            _mu.open = _mu.drop = 0;
             if (_muMix(now)) {
                 if (want === "plan")
                     mix(R.plan, _mu.open, R.mix.close);
             }
             else {
+                _muFilters(now);
                 _muTo(O.walk.gain, 0, now, 0.7);
                 _muStop(W, now + 1.4);
                 _muStart(B, R.from);
@@ -96904,8 +96930,15 @@ function musicTick() {
         else {
             const t = _muBeat(B, now), in_ = _mu.open > t;
             mix(R[want], want === "plan" && in_ ? _mu.open : t, want === "fight" ? 0.04 : in_ ? R.mix.close : 0.5);
-            if (want === "fight" && t > B.t1 + 0.1)
-                _muPlay("hit", O.hit, t);
+            if (want === "fight") {
+                if (t < _mu.drop) {
+                    _muMixOff(t);
+                    _muFilters(t + 0.15);
+                    _mu.open = _mu.drop = 0;
+                }
+                if (Math.abs(t - _mu.drop) > 0.3)
+                    _muPlay("hit", O.hit, t);
+            }
             if (want === "plan" && _mu.ultTill > now) {
                 _muTo(O.ult.gain, 0, t, 1.2);
                 _muTo(O.duck.gain, 1, t, 1.2);
@@ -96945,7 +96978,7 @@ function musicTick() {
     if (S.on && S.live.length)
         _muLoad("walk-00", true);
     if (W.on && W.live.length)
-        for (const n of MUSIC_FIRST.concat(["hit", "ult", "won"]))
+        for (const n of MUSIC_FIRST.concat(["ult", "won"]))
             if (!_muLoad(n, true) && _mu.raw.get(n) && _mu.raw.get(n).wait)
                 break;
 }

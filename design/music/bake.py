@@ -35,12 +35,14 @@ be=np.zeros((2,int(9*SR)))
 for s,p in((2,'E5'),(5,'A5'),(7,'G#5'),(9,'E5'),(13,'B5'),(15,'A5'),(17,'G#5'),(20,'E5')):
     q=int(.9*SR); t=np.arange(q)/SR; f=hz(note(p)); put(be,s*st*1.15,pan(np.sin(2*np.pi*f*t)*np.exp(-t/.35)+.4*np.sin(2*np.pi*3*f*t)*np.exp(-t/.12),(-.3,.3)[s%2])*.15)
 be=be+delay(be,st*3,.45,6)*.6+conv(be,hall)[:,:be.shape[1]]*.5; put(v,0,be); v=end(fit(v*ref),8.6,2.5)
-# THE MIX INTO A BATTLE (the owner, 2026-12-28: "can you make it to where it mixes when you get into a battle?"): the track's own last bar, the fill that throws it round to bar 1, coming up from under the walking
-# music: the riff through a filter that opens, the drums thin and then whole, a riser, three notes of the walking tune on bells. js/music.js plays it over the walking music's echo; bar 9, the track's first big one, follows it to the sample (bar 1 is quieter than the fill: no drop).
-a,b=b2(31),b2(32); n=b-a; q=np.linspace(0,1,n); X=filt((L[0]+L[2])[:,a:b],260*(18000/260)**(q**1.5),.9)*(.45+.55*np.minimum(1,q*1.6)); Y=filt(L[1][:,a:b],1500*(25/1500)**np.minimum(1,q*1.35),.8,2)*(.5+.5*np.minimum(1,q*1.5)); m_=X+Y+(riser(n/SR+.01)[:,:n]*.10*ref)
-be=np.zeros((2,n+SR)); 
-for s_,p in((0,'B5'),(2,'A5'),(4,'G5')): k=int(1.1*SR); t=np.arange(k)/SR; f=float(hz(note(p))); put(be,s_*st,pan((np.sin(2*np.pi*f*t)*np.exp(-t/.4)+.35*np.sin(2*np.pi*3.01*f*t)*np.exp(-t/.12))*np.minimum(1,t/.002),(-.25,.25)[s_//2%2])*.16)
-be=(be+delay(be,st*3,.45,4)*.6)[:,:n]*np.clip((1-q)*3,0,1)*ref*1.2; m_=fit(m_+be); m_[:,:int(.004*SR)]*=np.linspace(0,1,int(.004*SR)); print('the mix: %.3f s, %.1f LUFS; bar 9 after it %.1f'%(n/SR,lufs(m_),lufs(sum(L)[:,b2(8):b2(9)])))
+# THE LIFT (the owner, 2026-12-28: "can you make it to where it mixes when you get into a battle?", then of the first way, a bar's fill straight into the big part: "kind of thrusted into the action of the music too
+# fast. It needs to build up."): over the last two bars of the build, js/music.js _muMix: a riser, a snare roll twice as quick each bar, a crash drawn backwards; the track's big part (bar 9) follows it to the sample
+n=b2(8)-b2(6); m_=np.zeros((2,n+SR)); R_=riser(n/SR+.01)[:,:n]; put(m_,0,R_*.20)
+for s0,s1,dv,v0,v1 in((8,16,2,.05,.10),(16,24,1,.10,.20),(24,31.5,.5,.20,.46)):
+    q=np.arange(s0,s1,dv)
+    for i_,s_ in enumerate(q): put(m_,s_*st,pan(SNB[0],.04)*(v0+(v1-v0)*i_/len(q)))
+c=crash(1.38)[:,::-1]*np.linspace(0,1,int(1.38*SR))**2; put(m_,n/SR-c.shape[1]/SR,c*.55); m_=bw(m_,160); m_=(m_+conv(m_,hallS)*.18)[:,:n]; m_=fit(m_*ref*.52); m_[:,:int(.02*SR)]*=np.linspace(0,1,int(.02*SR))
+print('the lift: %.3f s, first bar %.1f, last bar %.1f LUFS; bar 8 under it %.1f, bar 9 after it %.1f'%(n/SR,lufs(m_[:,:n//2]),lufs(m_[:,n//2:]),lufs(sum(L)[:,b2(7):b2(8)]),lufs(sum(L)[:,b2(8):b2(9)])))
 jobs=[]
 def piece(name,x,a,b,loop=True):
     p=int(PRE*SR); idx=np.arange(a-p,b+p); q=x[:,idx%x.shape[1]] if loop else np.pad(x,((0,0),(p,p))); n0=int(.10*SR); n1=int(.30*SR); o=np.zeros((2,n1+q.shape[1]-p+int(.08*SR))); o[:,n0-1:n0+2]=[.5,.9,.5]; o[:,n1-p:n1-p+q.shape[1]]=q; sf.write('/tmp/bake_%s.wav'%name if False else os.path.join(OUT,name+'.wav'),o.T,SR); jobs.append(name)
