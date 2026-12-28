@@ -10,5 +10,8 @@ The owner: each company its own energy card; Newpeak's flat symbol stays; "the o
 | `4-tabs-draft.jpg` | The type tabs, one place on every card. Good |
 | `5-grudge-kelvin-ideas.jpg` | Three ideas each for the two. None picked |
 | `6-energy-artwork.jpg` | The set, with the two in the owner's direction: GRUDGE HEAVY "power tools, advertisement type iconography", KELVIN+CROSS "cold steel precision" |
+| `7-real-artwork-test-shots.jpg` | **The flat drawings turned down** (the owner: "they need to have actual artwork [...] I'm not liking your direction where it's just 2D [...] give me some real stuff to work with"; "use that tool for all of them redoing them all except for maybe polish new peak"): the same subjects made and lit in Blender. Test shots, small and grainy |
+| `8-motherwall-logos.jpg` | motherwall's new logo and vibe (the owner: "needs new logo and vibe", "Fallout shelter"): a poured concrete card, a 70s shelter behind a round blast door, four logos to pick from |
+| `blender/` | The scenes: `lib.py` the studio (metals, paint, glass, fire, light, camera, print), `s_<company>.py <element>` one company's picture, `labels.py` what is printed on the tins. `pip install bpy pillow scipy` in a Python 3.13 environment, then `python s_mother.py core`; `Q=.45 N=28` before it for a quick look |
 
 The drawings' source is the card studio's (`../studio/`).
