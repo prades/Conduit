@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-12-28ZZ` · branch `claude/start-game-project-HSh7Z` (not on main) · A FAULT OF THE TUTORIAL FIXED: A MAGE COULD NOT MAKE ITS BASIC ATTACK
+- **The owner, of a player on her iPad:** "she started from the tutorial and she's unable to drag one of her cards whether it be attack because it's a mage and has no energy".
+- **Reproduced:** with a Mage picked, battle 1's round 2 asks for BASIC ATTACK on the egg; its card read 0/1 ENERGY and the order was refused (MAGE · NEEDS 1 ENERGY · HAS 0); the lesson could not be passed. A Brawler and a Technician passed. A fault since 2026-12-26, when the follower became yours to pick; the tests always picked a Technician.
+- **Fixed:** the BASIC ATTACK lesson's round holds the energy your follower's basic attack costs; and in both lesson matches a round no lesson scripts tops your hand up to what your followers' basic attacks cost (battle 2 with two Mages left one unable to attack from round 3). `FACILITY-CIRCUIT.md` §0.
+- **Verified:** `circuittutorial` (52; two new checks: a Mage's attack round holds 1 energy, its card ready, the attack ordered, the lesson passed; a Brawler's holds none; the top-up alone). Battle 1 played out with a Mage, a Brawler and a Technician, eight rounds each: every lesson passed, the basic attack ready every round. Battle 2 with two Mages, five rounds: both attack every round (before: one from round 3). **Not verified:** in a real browser with a real drag; on an iPad; a game saved in the middle of that lesson.
+
 ### Build `2026-12-28m` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28l`) · A FAULT OF `2026-12-28l` FIXED: A MOLLUSK'S ENERGY IS STILL SAID TO BE KEPT
 - **Found by the full run on `2026-12-28l` after its push** (commit `443994c0`, 177 suites, 16.7 min: one failing, `habits`, the Mollusk's check: the message read "HORNSHELL · +FIRE ENERGY", with no KEPT).
 - **The fault:** taking KEPT and THIS ROUND ONLY off the message under the energy rule took KEPT off a Mollusk's too, whose energy does stay on it (its habit's word).

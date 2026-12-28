@@ -825,7 +825,23 @@ function _ctLCan(want) {   // can the step's card be played by one of yours now?
 function circuitTutorialLessonDraw() {
     const L = _ct.lesson; if (!L || L.match !== "carrier" || L.released) return null;
     const step = _ctLNext(L); if (step === "free") return null;
-    return { energy: step === "energy" && typeof cardBattleEnergyHand === "function" && !cardBattleEnergyHand().length ? 1 : 0, hold: L.step === "move", step };
+    // A MAGE'S BASIC ATTACK COSTS ENERGY (the owner's player, from a game, 2026-12-28: "she started from the tutorial and she's unable to drag one of her cards [...] attack because it's a mage and
+    // has no energy"). The BASIC ATTACK lesson's round had no energy in it (the first comes as that round ends), so with a Mage picked its lesson's card could not be played and the lesson could
+    // not be passed: since the follower became yours to pick (2026-12-26) and never tried, the tests' dice always picking a Technician. Now that round holds what the follower's basic attack
+    // costs (a Mage's 1; a Brawler's and a Technician's nothing, as before), so the card is ready and the Crystal's words are true as they stand. It pays from your hand, as any cost does.
+    const need = step === "attack" && typeof cardBattleCost === "function" ? _ctLSquad().reduce((n, f) => Math.max(n, cardBattleCost(f, "basic", null) | 0), 0) : 0;
+    return { energy: step === "energy" && typeof cardBattleEnergyHand === "function" && !cardBattleEnergyHand().length ? 1 : need, hold: L.step === "move", step };
+}
+// EVERY ROUND OF A LESSON MATCH HAS THE ENERGY YOUR FOLLOWERS' BASIC ATTACKS COST (js/cardbattle.js, after the round's draw; 2026-12-28, with the BASIC ATTACK lesson's, above). In battle 2 your
+// followers may be two Mages, and its rounds bring 1 energy from Instinct: from round 3 one of them could not attack, round after round. Now, as each of your rounds begins in either lesson
+// match (but battle 1's scripted rounds, which hold what their lesson names), your hand is topped up to what your living followers' basic attacks cost together, less what each already holds on it and what your hand and bank hold. No Mage: nothing added.
+// The tutorial's own, gone with it; how many it added. THE AGENT'S, PROVISIONAL.
+function circuitTutorialLessonTopUp() {
+    const L = _ct.lesson; if (!L || typeof _cb === "undefined" || !_cb.en || typeof cardBattleCost !== "function" || typeof _cbBankGain !== "function") return 0;
+    if (circuitTutorialLessonDraw()) return 0;   // (battle 1's scripted rounds have what their lesson names and nothing else: MOVE's round no energy, BASIC ATTACK's its cost, above)
+    let need = 0; for (const f of _ctLSquad()) { const c = cardBattleCost(f, "basic", null) | 0; if (c > 0) need += Math.max(0, c - (typeof cardBattleEnergyOf === "function" ? (cardBattleEnergyOf(f) || []).length : 0)); }
+    const have = _cb.en.hand.length + (typeof cardBattleStoreOn === "function" && cardBattleStoreOn() && typeof _cbStoreOf === "function" ? _cbStoreOf(_cb).length : 0), k = need - have; if (!(k > 0)) return 0;
+    _cbBankGain(_cb, k, Infinity); return k;
 }
 // AN ORDER GIVEN IN A LESSON (js/cardbattle.js _cbOrder): why it is refused, or null
 function circuitTutorialLessonGate(f, kind, id) {
