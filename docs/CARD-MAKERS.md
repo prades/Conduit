@@ -79,7 +79,7 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
 4. Whether a maker ever means anything in the rules: **answered 2026-12-26, yes** (a trait each, sponsors, OFFBRAND dropped; designed, not built): `CARD-REDESIGN.md` §1b.
 5. Rarity: the same six pips as before; the material does not get better with it.
 
-## 4b. Energy cards by the company, and packs by the company (the owner, 2026-12-26; **Implemented** 2026-12-28, branch `claude/friendly-thompson-w581x0`, not stamped, not on main: "As built" below)
+## 4b. Energy cards by the company, and packs by the company (the owner, 2026-12-26; **Implemented**, on main since build `2026-11-17zv`: "As built" below)
 - **The ask:** "we need to begin working on changing the look of the energy cards and the attack cards and the movement cards and the block cards for each follower. So the way I want to do energy cards is it depends on which pack you bought it from. [...] the shop has a rotating supply of different manufacturers' cards packs, and when you get the cards from the pack, they all have the same border and stuff, same look, and you get energy cards from there that match that supplier. So you can have energies in your deck of all different types, and you can't" (the message ended there: the rest to be asked).
 - **What it says:** a pack is one company's; the shop's packs rotate; every card in it, its energy cards too, wears that company's look; a deck may mix energy of any company.
 - **It changes:** §4.3 (the packs as they were). The shop's shelf that rotated single cards was removed 2026-12-05 (`CARD-SHOP.md` §1b); this is packs, a new thing. OFFBRAND is dropped (`CARD-REDESIGN.md` §1b), so six companies.
@@ -135,7 +135,7 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
   - **As built:** ten pictures more in `img/formcards/` (117). No effect picture for METAL: none of its attacks is Elemental. A second attack that is not Elemental and whose own words say "no damage" says NO DAMAGE under its name, not a damage type: FAST LANE alone (the BLIGHT SPIDER's TOXIC THREAD keeps TOXIC). LAUNCH THE TEAM says EACH FRIEND'S OWN HIT (the agent's words, provisional).
 - **Open:** second attacks with no picture of their own yet (`OPEN-QUESTIONS.md`); whether cards that grow by degrees light up; a real iPad.
 
-## 4d. Each card type its own layout (the owner, 2026-12-28; **Implemented**, branch `claude/friendly-thompson-w581x0`, not stamped, not on main)
+## 4d. Each card type its own layout (the owner, 2026-12-28; **Implemented**, on main since build `2026-11-17zv`)
 - **The ask:** "Let's make each card type have its own layout". The company still says what a card is made of; its type now says where the picture and the words go. Boards of all of them: `../design/cards/layouts/`.
 - **The layouts** (the agent's, provisional; `js/cardmakers.js` `CARD_LAYOUT`):
 
@@ -153,7 +153,7 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
 - **How:** 56 frames, eight companies by seven layouts, baked from `design/cards/makers/studio/layouts.html` by `node tools/goods.js layouts` (`img/goods/frame-<maker>-<layout>.webp`); the places of the words are `game.html`'s `.ly-` rules. A place moved in one is moved in the other. The words are the same words.
 - **A follower's own cards** (its attack, MOVE and BLOCK) have a layout of their own already, §4c.
 
-## 4e. What a card does, drawn behind its words (the owner, 2026-12-28; **Implemented**, same branch, not stamped, not on main)
+## 4e. What a card does, drawn behind its words (the owner, 2026-12-28; **Implemented**, on main since build `2026-11-17zv`)
 - **The ask,** of the MODIFY cards: "I would like an impact-like design in the back of these if they're extra damage, if they reduce damage and apply status make a different design"; "If they supply energy design the b[g] that way".
 - **What there is:** extra damage, the panel struck and cracked; damage reduced, a shield; gives energy, power drawn into a bright core; and a drawing for each status a card puts on: BURNING flames, POISONED a bubbling pool and its fumes, SLOWED frost, SHREDDED claw marks, BLEEDING one clean cut of a blade (new with METAL's cards, 2026-12-28, not yet seen by the owner), SOAKED waves, GLITCHED broken blocks, BLINDED a grid drawn down into the dark, and rings of hexagons for ELEMENTAL SURGE, which lands whichever status is the attacker's own; LINGER, a scent, has the fumes. Pictures: `../design/cards/backs/`.
 - **Redrawn on the owner's word:** the first energy (gold crystals) and the first poison (green drips): "I don't like these two"; VOID PULL's crossed eye and LINGER's pink splash: "Awkward"; the comic burst on MOREWATT!'s and DOUBLE EIGHT's energy cards: "Not a fan". What the refused ones had in common: a thing set on the panel. **The rule since:** a drawing is the panel itself, marked, lit or filled from its edge, never an object on it (the agent's reading; SOAKED's blot and ELEMENTAL SURGE's splash redrawn with them, not asked for; the shields and the bolt behind JOLT, on the same sheets and not refused, kept).

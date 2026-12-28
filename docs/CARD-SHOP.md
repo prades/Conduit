@@ -103,7 +103,7 @@ As it was built:
 - *The agent's, provisional:* the art of the three packs.
 - **PACK 1 and SERIES 2 on the shelf: superseded 2026-12-28** by the companies' packs (§5b). DOUBLE EIGHT's stays.
 
-## 5b. The companies' packs, on a shelf that turns (the owner, 2026-12-26: "the shop has a rotating supply of different manufacturers' cards packs"; **Implemented** 2026-12-28, branch `claude/friendly-thompson-w581x0`, not stamped, not on main)
+## 5b. The companies' packs, on a shelf that turns (the owner, 2026-12-26: "the shop has a rotating supply of different manufacturers' cards packs"; **Implemented**, on main since build `2026-11-17zv`)
 - **Six packs, one a company** (`js/cards.js` `EQUIP_PACKS_MAKER`): GRUDGE HEAVY, MOTHERWALL, MOREWATT!, KELVIN+CROSS, HONEYBANE, ELSEWHERE. Each deals 4 of its company's own cards and 4 energy cards that company printed (`CARD-MAKERS.md` §4b). Between them they deal every card PACK 1 and SERIES 2 did, each card in one pack; their foils in each company's materials and letters.
 - **They replace PACK 1 and SERIES 2** on the shelf, in a chest, from Side Quest and for a robot's first defeat (any of the six, an even chance). The two are kept in the code for the equipment cards that name them.
 - *The agent's, provisional, every one of them:*

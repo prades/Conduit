@@ -14,7 +14,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-28, DUSTJAW's redesign** (`GROUND-LINE.md`; the owner: "he's probably gonna get a re design..."): not begun and not decided; when it is, the interview first. Until then he is as he was in the game and not on the title screen (`js/title.js` `TITLE_AWAY`).
 
-**Open 2026-12-28, NEWPEAK and GLYPH** (`CARD-MAKERS.md` §2c, §4f): NEWPEAK's trait, and the PRECISION card its pack is owed; GLYPH's pack at ◆60; whether a chest or a robot may give one; whether a two-in-one energy may evolve a follower (today not: which of its two would it become?); which companies come next, two or three at a time.
+**Open 2026-12-28, NEWPEAK and GLYPH** (`CARD-MAKERS.md` §2c, §4f): NEWPEAK's trait, and the PRECISION card its pack is owed; GLYPH's pack at ◆60, and its line (every other company has one; it is the owner's own company, so none was written for it); whether a chest or a robot may give one; whether a two-in-one energy may evolve a follower (today not: which of its two would it become?); which companies come next, two or three at a time.
 
 **Open 2026-12-28, the companies' packs** (`CARD-SHOP.md` §5b): GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE have one PRECISION card each (FLASHPOINT, SHATTER, BAD BATCH), and every pack holds one PRECISION or better, so each of their packs holds that same card. More PRECISION cards for the three, or a lower promise for them? Also: three companies at a time and one changing after every battle are the agent's.
 
