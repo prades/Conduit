@@ -16,6 +16,12 @@ This is the index for significant approved design and technical decisions. Detai
 - **The owner:** recordings of theirs and where each goes: "thoughts will be the song for the shop menu" (its mix "pretty pretty good"); "For the arena", "more subtle walking around background music", its melody kept; "Lair" for the Underground, "Make it sweeter", then "It's kind of sounds like a love song now let's make it to where it just your ideas to make it match the games vibe", then "No, I don't like that either. Just make my song have more of the flow", in place of "Needs Beginning" ("Ok forget the underground track"). `MUSIC.md`.
 - **Supersedes,** for those three places, the first track's light version everywhere you walk about. The three as last heard: "All good". A fight in the arena keeps the battle track (asked with it; the agent's reading of the same answer).
 
+### 2026-12-28 — The Underground's battles have a place of their own, beside a channel
+- **Decision** (the owner): "We need a proper underground battle area, make it near a channel and spice it up a bit. Make sidequest hanging out on the side"; "Real underground textures please"; "Side quest [...] Only takes up 1 tile."; "I don't like the ring around the arena, add more spice"; "Yes, push it live once the tests pass".
+- **Supersedes,** for The Underground only, the battle stage in the look of the floor the fight started on; and the first draft, a drawn set (concrete, neon, fire barrels), never on main.
+- **Looks only:** the field and the rules are as they were.
+- **Source:** `BATTLE-STAGE.md` §4c; build `2026-12-28q`.
+
 ### 2026-12-28 — GLYPH's energy card is THE SPLIT GEM, not the logo
 - **Decision** (the owner): "I don't like how glyph is just the whole card is the logo." Of three ideas in real 3D (A two carved stones, B a black block with a room for each element, C one gem in two halves, an element in each): **"C"**.
 - **Supersedes** GLYPH's card as its logo, its two windows lit (the entry below; the branch's build `2026-12-28m`, never on main). The logo stays its small mark, unaltered.
