@@ -1836,6 +1836,9 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - To see in play: is 6 hexes with three energy too far, or not worth holding the energy for? Is the name right?
 - Should STATIC WAKE (enemies it runs past earn no Instinct that round) come back beside it? It was taken out because the owner asked for a new passive.
 
+## METAL's cards (2026-12-28, proposed; `CARD-REDESIGN.md` §6.11)
+The nine cards and FORGE as listed, before they are built; what may be a PLATE; the METAL robot, an interview.
+
 ## The species' habits (2026-12-28, proposed; `CARD-REDESIGN.md` §7)
 1. SPINE-LEG's SHED: by itself whenever it attacks with energy on it (the agent's pick), or your choice each time?
 2. JELLY: heals on every card that goes back into your deck (the agent's pick), or only on RECYCLE cards?

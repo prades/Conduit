@@ -581,6 +581,26 @@ The owner, asked which element next: "Any element next just get the word". *The 
 
 **To watch:** MODIFY cards multiply. HEAVY LOAD at its most, HURL and an empty-deck ROCK BOTTOM on one attack are 4.75 times the damage for 3 energy, once the deck is gone. TOXIC's EXPIRATION DATE was priced when piles filled faster: with a fresh hand every round it is nearer +40% at round 6 than the +60% measured on 2026-12-26. Every number is provisional.
 
+### 6.11 METAL (**Proposed**, 2026-12-28; the Quests and Storyline session's draft, sent here at the owner's word; nothing built)
+The owner, to that session: "we need metal cards, and like more of the companies need to represent its archetype"; shown the list and asked whether to send it: "Yeah, go ahead and send it. But we also need to figure out how the other corporations can touch the other element." Not gone through card by card; the word to build not given. FORGE is METAL's archetype by name since 2026-12-04 (`INSTINCT-BATTLES.md`), its direction "upgrades, armour that grows each turn"; its status is BLEEDING (`METAL-LINE.md`). *Every name and number is that session's, provisional.*
+
+**The habit, FORGE:** a card of your hand is hammered onto a follower as a **PLATE** for the rest of the battle. Each PLATE: 8% less damage taken, 5 at most. Knocked out, its PLATES go to its side's discard pile.
+
+| Card | Maker | Cost | What it does |
+|---|---|---|---|
+| HAMMERED IN | MOTHERWALL | 1 | its turn: FORGE 2 cards of your hand onto it |
+| LAYERED STEEL | MOTHERWALL | 1 | on a block: each hit it takes FORGES the top card of your deck onto it, up to 2 |
+| BATTERING RAM | GRUDGE HEAVY | 2 | this attack: +15% damage for each PLATE on it, up to +75%. A STACKER |
+| SHRAPNEL | GRUDGE HEAVY | 2 | its turn: it loses its PLATES; each adds damage to every enemy within 2 hexes, and they BLEED. BURN 1 card of their deck for each enemy hit |
+| PRECISION CUT | KELVIN+CROSS | 1 | this attack: each enemy hit is BLEEDING for 3 turns |
+| BLOOD THINNER | HONEYBANE | 1 | its turn: every BLEEDING enemy bleeds 2 turns longer |
+| IRON SUPPLEMENT | HONEYBANE | 1 | its turn: heals 8% for each PLATE on it |
+| HAND-ME-DOWN | ELSEWHERE | 0 | moves all PLATES from one follower to another |
+| ASSEMBLY LINE | MOREWATT! | 2 | RESONANCE, both sides: the first card each side plays each round becomes a PLATE, not a card of the discard pile |
+
+**Open:** may an energy card be a PLATE; ASSEMBLY LINE with a card no follower plays; where SHRAPNEL's PLATES go (suggested: the discard pile), its damage and its turns of BLEEDING; the OVERLOADs and the makers' traits on them; a METAL robot (an interview first), without which no player meets the element. **To measure:** 5 PLATES are 40% less, over a BLOCK's half. No card costs 3, since METAL energy cannot be had yet.
+**More companies in every element** (FIRE is nearly all GRUDGE HEAVY's, FLUX ELSEWHERE's, TOXIC HONEYBANE's): being drafted with the owner by the same session; no card changes maker till they decide.
+
 ## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; **Proposed**: the agent's draft, nothing built)
 What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, to approve; each is measured when built.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.
 
