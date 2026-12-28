@@ -1,4 +1,4 @@
-// THE SOUNDS OF THE MENUS, THE CARDS AND ATTACKS LANDING (the owner, 2026-12-28: "can you make some cool sound effects for the menu and selecting and modifying cards?"; docs/UI-STYLE.md "Sounds"). The game's first sounds.
+// THE SOUNDS OF THE MENUS, THE CARDS, ATTACKS LANDING AND ULTIMATES (the owner, 2026-12-28: "can you make some cool sound effects for the menu and selecting and modifying cards?"; docs/UI-STYLE.md "Sounds"). The game's first sounds.
 // Picked by ear in five rounds (design/sfx/): "Down click and the pips", "a coin going in a slot machine", "a track being selected out of a disk player", "Disc booting sound"; then "Very good".
 // The down tick is for buttons and menus, the pips for a card in hand, the coin for energy, the disc player for a card locked on, the slot's reels for END TURN, the disc booting for a battle beginning.
 // Which coin, disc and boot of the six each (1, 7, 14), and their places, are the agent's: PROVISIONAL.
@@ -33,6 +33,7 @@ const SFX_MAKE = (() => {
     const thud = (t, f, f1, ms, a) => { const n = at(ms), o = at(t), e = at(1.5); let p = 0; for (let i = 0; i < n; i++) { const u = i / n; p += (f1 + (f - f1) * Math.pow(1 - u, 5)) / sr; const s = Math.sin(TAU * p); add(o + i, (s + 0.25 * s * s * s) * a * Math.min(1, i / e) * (1 - u) * (1 - u)); } };
     const snap = (t, a, hi) => { hiss(t, 1800, hi || 8200, 6, a, 0.08); hiss(t + 2, 700, 3200, 14, a * 0.6, 0.06); };
     const grit = (t, n, ms, a, lo, hi) => { for (let i = 0; i < n; i++) { const u = (i + 0.4 * Math.abs(rnd())) / n; hiss(t + ms * u * u, lo || 700, hi || 4200, 5 + 5 * Math.abs(rnd()), a * (1 - 0.7 * u), 0.1); } };
+    const slam = (t, a) => { a *= 0.5; thud(t, 360, 88, 170, a); clunk(t + 1, a * 0.9, 300); snap(t, a, 6400); hiss(t, 260, 1500, 120, a * 0.8, 0.05, 180, 600); };   // the blow every one of the twelve opens with
     const S = {
         tap: [-36, () => tone(0, 4200, 9, 1, 700)],   // a button
         tab: [-36, () => tone(0, 5200, 8, 1, 1100)],   // another tab
@@ -58,9 +59,13 @@ const SFX_MAKE = (() => {
         elemental: [-28, () => { snap(0, 0.9, 10500); thud(0, 330, 120, 52, 0.7); for (const t of [14, 31, 40, 63, 88, 97, 128]) motor(t, 118, 118, 8, 0.75); grit(10, 9, 140, 0.45, 3000, 10500); }, 'elem2', 0.32],   // a short circuit
         blocked: [-28, () => { clunk(0, 0.9, 460); clink(1, 0.55, 0.7, 15); clink(78, 0.25, 0.75, 10); clink(124, 0.12, 0.78, 8); }, 'block3', 0.32],   // a coin bounces off
         ko: [-27, () => { hiss(0, 2200, 7200, 380, 0.42, 0.03, 700, 1800); motor(0, 420, 64, 380, 0.3); seek(384, 2, 44, 0.45, 130); clunk(486, 1, 210); }, 'ko2', 0.32],   // a disc stops: knocked out
+        // Ultimates (the owner's of eighteen, design/sfx/ults.js: "14, 17 three"; "14 yours, 17 enemy's")
+        ready: [-32, () => { motor(0, 170, 760, 170, 0.36); hiss(176, 1800, 6000, 4, 0.8); tone(178, 1250, 26, 0.7); }, 'ready3', 0.42],   // fully charged: a follower has the energy for its Ultimate
+        ult: [-24, () => { slam(0, 1.1); hiss(10, 360, 5200, 900, 0.95, 0.1, 160, 900); motor(10, 84, 62, 820, 0.26); }, 'ult8', 0.42],   // a launch: an Ultimate of yours
+        ultfoe: [-24, () => { slam(0, 1.2); motor(110, 150, 420, 210, 0.36); rattle(326, 0.6, 0.6); motor(360, 420, 230, 150, 0.36); clunk(520, 1.1, 260); motor(570, 230, 90, 240, 0.34); clunk(816, 0.9, 200); }, 'ult11', 0.42],   // a robot arm: the enemy's
     };
     const loud = b => { const w = Math.round(sr * 0.05); let m = 0; for (let i = 0; i < b.length; i += w >> 3) { let e = 0; for (let j = i; j < Math.min(b.length, i + w); j++) e += b[j] * b[j]; m = Math.max(m, Math.sqrt(e / w)); } return m; };
-    const make = (id, rate) => { sr = rate || 44100; seed = 91; for (const c of S[id][2] || id) seed = seed * 31 % 99991 + c.charCodeAt(0); B = new Float32Array(Math.round(sr * (id === "boot" ? 1.3 : 0.7))); S[id][1](); let p = 0, last = 0; for (const v of B) p = Math.max(p, Math.abs(v)); const k = Math.min(Math.pow(10, S[id][0] / 20) / loud(B), (S[id][3] || 0.16) / p); for (let i = 0; i < B.length; i++) { B[i] *= k; if (Math.abs(B[i]) > 0.0004) last = i; } const out = B.slice(0, last + 64); B = null; return out; };
+    const make = (id, rate) => { sr = rate || 44100; seed = 91; for (const c of S[id][2] || id) seed = seed * 31 % 99991 + c.charCodeAt(0); B = new Float32Array(Math.round(sr * (id === "boot" ? 1.3 : 1))); S[id][1](); let p = 0, last = 0; for (const v of B) p = Math.max(p, Math.abs(v)); const k = Math.min(Math.pow(10, S[id][0] / 20) / loud(B), (S[id][3] || 0.16) / p); for (let i = 0; i < B.length; i++) { B[i] *= k; if (Math.abs(B[i]) > 0.0004) last = i; } const out = B.slice(0, last + 64); B = null; return out; };
     return { make, ids: Object.keys(S), loud: b => loud(b) };
 })();
 function sfxQuiet() { return !sfxOn || (typeof attractOn === "function" && attractOn()) || (typeof showcaseOn === "function" && showcaseOn()); }
@@ -95,14 +100,22 @@ function _sfxAfter(plain) {   // once the press has been dealt with: what it did
 // coin bouncing off, whatever its type; and one that is knocked out, the disc stopping a moment after the blow. What has no attacker (burning, poison, bleeding, a pool) is silent, its knock out is not.
 // Many at once are one: the same sound again within `gap` ms is not made, and within `run` ms (a flurry's blows, a beam's) it is softer. THE AGENT'S, PROVISIONAL.
 const SFX_HIT = { gap: 120, run: 300, soft: 0.6, ko: 210 };
-const _sfxHitAt = {};
+const _sfxHitAt = {}, SFX_WHOLE = { ko: 1, ready: 1, ult: 1, ultfoe: 1 };   // (never the softer of a flurry)
 function _sfxBlow(id, wait) {
     if (sfxQuiet() || !_sfxAc || typeof cardBattleActive !== "function" || !cardBattleActive()) return false; const now = _sfxAc.currentTime * 1000, d = now - (_sfxHitAt[id] === undefined ? -1e9 : _sfxHitAt[id]);
-    if (d < SFX_HIT.gap) return false; _sfxHitAt[id] = now; return sfx(id, d < SFX_HIT.run && id !== "ko" ? SFX_HIT.soft : 1, wait);
+    if (d < SFX_HIT.gap) return false; _sfxHitAt[id] = now; return sfx(id, d < SFX_HIT.run && !SFX_WHOLE[id] ? SFX_HIT.soft : 1, wait);
 }
 function sfxHit(source, element, hit) { let t = hit && hit.type ? hit.type : null; if (!t && hit && hit.which && source && source.isFollower && typeof dmgFormType === "function") t = dmgFormType(source, hit.which); return _sfxBlow(SFX_MAKE.ids.includes(t) ? t : element && element !== "none" ? "elemental" : "crushing"); }
 function sfxStopped() { return _sfxBlow("blocked"); }
 function sfxKo() { return _sfxBlow("ko", SFX_HIT.ko); }
+// ULTIMATES (the owner, 2026-12-28: "Do the sounds for Ultimates next"): one strikes, yours the launch, the enemy's the robot arm (js/cardbattle.js, as it goes off: its first blow lands on the same frame for
+// most forms); and a follower that now holds the energy for its own, while you plan, however it came (looked for whenever the battle's screen is due again, js/cardbattle.js _cbRefresh): once, till it has
+// been spent or taken off it again. One ordered is still held ready, so taking the order back says nothing new. `ready`: ms after the energy's coin. THE AGENT'S, PROVISIONAL.
+function sfxUlt(foe) { return _sfxBlow(foe ? "ultfoe" : "ult"); }
+function sfxUltWatch() {
+    if (_cb.playing || !_cb.turn || _cb.turn.who !== "you" || typeof cardBattleEnergyOn !== "function" || !cardBattleEnergyOn()) return; const was = _cb.ultHeard || (_cb.ultHeard = new Set());
+    for (const f of _cbSquad()) { if (!f) continue; const n = f.dead ? 0 : cardBattleCost(f, "ult"), on = n > 0 && (_cbEnCount(f) >= n || _cb.orders.some(o => o.f === f && o.kind === "ult")); if (on === was.has(f)) continue; if (on) { was.add(f); _sfxBlow("ready", 220); } else was.delete(f); }
+}
 function sfxTap() { _sfxAfter("tap"); }
 if (typeof window !== "undefined" && window.addEventListener) {
     window.addEventListener("pointerdown", () => { _sfxPre = _sfxMenus(); _sfxWake(); }, true);

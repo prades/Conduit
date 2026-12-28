@@ -20,7 +20,8 @@ function cardLuckMult(m, source) {
 // SPARE CHANGE's energy (the card is its follower's whole turn, so its 1 NEUTRAL energy is for the next): it stays on the follower through the end of the next round, then lapses as any energy not of its
 // element does (2026-12-27: until then it lapsed as the round it was played in ended, before it could pay for anything). Either side's: js/cardbattle.js _cbEnLapse, js/circuitcards.js circuitCardsRoundEnd
 function cardSpareOn(f, n) { if (f && n > 0) f._cbSpare = { r: _cb.round, n: (f._cbSpare && f._cbSpare.r === _cb.round ? f._cbSpare.n : 0) + n }; }
-function cardSpareSplit(f, L) {   // the energy on f as its round ends: [what stays, what lapses]
+function cardSpareSplit(f, L, stick) {   // the energy on f as its round ends: [what stays, what lapses]. stick (ENERGY ON A CREATURE, js/cardbattle.js, 2026-12-28): nothing lapses
+    if (stick) return [L.slice(), []];   // (SPARE CHANGE's energy too: at its next turn's end it goes to the bank or is stuck, as any energy on a creature: the agent's reading of "all energy on a creature")
     if (typeof habitHolds === "function" && habitHolds(f)) return [L.slice(), []];   // (A MOLLUSK keeps every element: js/habits.js)
     let n = f._cbSpare && f._cbSpare.r === _cb.round ? f._cbSpare.n : 0; const keep = [], gone = []; for (const el of L) (energyIs(el, f.element) || (el === ENERGY_NONE && n-- > 0) ? keep : gone).push(el); return [keep, gone];
 }

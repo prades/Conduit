@@ -93,8 +93,8 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
     });
     check('in a round played out: yours and a robot\'s shed as they attack, once an attack, said in the log', () => {
         const r = J(`(function(){ const o = {}; const w = __hab([['seeper', 'toxic']]); const e = w.F[0]; __near(w.b, w.a); __put(w.b, ['toxic', 'toxic']); w.b._cbNoMiss = true; for (const g of w.F) { g.evolved = 'blightspider'; g.element = 'toxic'; __near(g, w.b); __put(g, ['toxic', 'toxic', 'toxic', 'toxic']); }
-            o.play = cardBattlePlay(w.b, 'basic', null, w.a); o.run = __end(); o.you = __log(/SHED/).filter(t => /SEEPER/.test(t)).join('|'); o.foe = __log(/SHED/).filter(t => !/SEEPER/.test(t)).length; o.left = __on1(w.b); return o; })()`);
-        ok(r.play && r.run, JSON.stringify(r)); ok(/SEEPER \u00b7 SHED \u00b7 1 TOXIC ENERGY \u00b7 \+30%$/.test(r.you), r.you); same(r.left, 'toxic', 'one dropped'); ok(r.foe >= 1, 'the robot\'s: ' + r.foe);
+            const bank0 = _cbStoreOf(_cb).filter(x => x === 'toxic').length; o.play = cardBattlePlay(w.b, 'basic', null, w.a); o.run = __end(); o.you = __log(/SHED/).filter(t => /SEEPER/.test(t)).join('|'); o.foe = __log(/SHED/).filter(t => !/SEEPER/.test(t)).length; o.left = __on1(w.b).split(',').filter(x => x === 'toxic').length + _cbStoreOf(_cb).filter(x => x === 'toxic').length - bank0; return o; })()`);   /* (the one not dropped: still on it, or in your bank once the round is over: ENERGY ON A CREATURE, 2026-12-28) */
+        ok(r.play && r.run, JSON.stringify(r)); ok(/SEEPER \u00b7 SHED \u00b7 1 TOXIC ENERGY \u00b7 \+30%$/.test(r.you), r.you); same(r.left, 1, 'one dropped, one kept (on it or in your bank)'); ok(r.foe >= 1, 'the robot\'s: ' + r.foe);
     });
 
     group('RETURN (an ELEMENTAL)');
