@@ -10,7 +10,12 @@ def inside(el, g):   # what powers the place
     if el == 'core': slab(hexa(.5, .3), .3, mat('nut', '#0fa391', .8, .2, coat=.6), .05, 1, g, seg=6); slab(hexa(.535, .47), .15, mat('gold', '#f0b040', 1, .2), .02, 1, g); ball(.27, glow('c', '#5cffe0', 9), (0, 0, 0), g); return '#3cffd8', 130
     if el == 'metal':
         m = mat('gear', '#c9d4ea', 1, .2, brush=3, wear=('#ffffff', .03, 6)); slab(gear(11, .56, .44, .2), .24, m, .025, 1, g, rot=(0, 8, 0)); slab(gear(8, .27, .2, .09), .3, mat('br', '#e0a040', 1, .22), .015, 1, g, (.0, -.12, 0)); slab(gear(9, .3, .23, .1), .2, m, .02, 1, g, (.62, .1, .42), (0, 10, 0)); ball(.1, glow('c', '#a8c8ff', 26), (0, 0, 0), g); return '#8fb4ff', 150
-    m = mat('amb', '#ff9a14', 0, .12, 0, .75, 1.5, emit='#ff7a00', ek=1.1, bump=[(3, .15, .04)]); rock(.56, m, 5, 20, .95, b=.02, parent=g); rock(.24, m, 8, 16, 1, b=.012, parent=g, loc=(.42, -.2, -.42)); rock(.19, m, 9, 16, 1, b=.012, parent=g, loc=(-.45, -.15, -.46)); return '#ffa02a', 150
+    # (ROCK's own look in the game: blue-grey slate, amber grown through it)
+    st = mat('slate', '#5b6b84', 0, .62, bump=[(6, .6, .05), (24, .4, .012)], grime=('#1f2633', .5, 3)); m = mat('amb', '#d97a00', 0, .16, .5, 0, 1.5, emit='#ff8c00', ek=.1)
+    rock(.6, st, 5, 20, .95, b=.02, parent=g, loc=(0, .06, -.06)); rock(.26, st, 8, 16, 1, b=.012, parent=g, loc=(.46, -.12, -.44)); rock(.2, st, 9, 16, 1, b=.012, parent=g, loc=(-.48, -.1, -.46))
+    for x, z, h, r, t in ((.02, .0, .62, .17, 6), (-.24, -.08, .4, .12, -32), (.27, -.04, .44, .13, 36), (-.06, -.3, .26, .1, -8), (.2, -.34, .2, .08, 28)):
+        o = grp((x, -.42, z), (18, t, 0)); o.parent = g; lathe([(0, -.2), (r, -.2), (r * .94, h * .55), (0, h)], m, 6, o)
+    return '#ffa02a', 14
 def scene(el):
     start(5); world('#8fa3b0', .16); C = conc('wall', '#96928a', 1.0); S = mat('st', '#a9b0b6', 1, .28, brush=2, grime=('#3a2a18', .5, 2.4), wear=('#e8eef2', .04, 5)); E = mat('enamel', '#7f8f2c', 0, .3, coat=.6, wear=('#6b6e70', .05, 5), grime=('#2c2a10', .6, 1.6)); Y = mat('must', '#d9a21b', 0, .32, coat=.5, wear=('#6b6e70', .04, 6)); X, Z = -.38, .12
     circ = lambda r, n=96, s=1: [(r * cos(s * 2 * pi * i / n), r * sin(s * 2 * pi * i / n)) for i in range(n)]

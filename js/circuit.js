@@ -178,7 +178,7 @@ const CIRCUIT = {
     // NOT IN HERE (the owner, 2026-12-06, of the Experiment Lab's bay, too small for a battle to be laid out: "Hangs out, fights outside"): challenged where there is not `fightRoom` tiles of
     // open floor round it, a robot says so and leads the way to the nearest spot that has, and the battle starts there; after it, it walks back. The agent's numbers, provisional
     fightRoom: 3.5, leadPace: 0.05,
-    reward: { pack: "company" },   // a first win's booster pack (opened free): one of the six companies', an even chance (js/cards.js equipPackPrize; PACK 1 till then), or a pack's id
+    reward: { pack: "company" },   // a first win's booster pack (opened free): one of the companies', an even chance (js/cards.js equipPackPrize; PACK 1 till then), or a pack's id
     // A WIN'S EGG (the owner, 2026-12-13: "Followers, under 3", "All Carriers"; circuitEggWon below): given while you own fewer than `under` followers; its class your choice of `classes`; `line` a
     // Carrier's words with its box when the tutorial has none for it (the agent's, PROVISIONAL)
     // SUPERSEDED 2026-12-18 (the owner: "I don't think the carriers should give followers or eggs"; "No Carrier, tutorial kept"): `on` false, no Carrier gives an egg after the tutorial

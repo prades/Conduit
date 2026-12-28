@@ -12,7 +12,7 @@
 // pack of the players' game); else its row of cards rises as before. One overlay in #cardsRoot; its listeners are the overlay's own and go with it. While it is up the world behind rests (js/game.js menuRests).
 // The room, the times, the sizes, the lights' colours, the card's back and the wrappers' art are the agent's, PROVISIONAL.
 const PACK_OPEN = {
-    light: { pack1: "#2ff0dc", series2: "#b06bff", double8: "#ffcf1a", grudge: "#ff6a24", motherwall: "#4fe6dc", morewatt: "#ff4fc0", kelvin: "#8fdcff", honeybane: "#a6e84a", elsewhere: "#a35bff" },   // the room's light, by pack
+    light: { pack1: "#2ff0dc", series2: "#b06bff", double8: "#ffcf1a", grudge: "#ff6a24", motherwall: "#ffc861", morewatt: "#ff4fc0", kelvin: "#8fdcff", honeybane: "#a6e84a", elsewhere: "#a35bff", newpeak: "#3fe0ae" },   // the room's light, by pack
     rarity: ["#c3d2ee", "#c3d2ee", "#4fd2ff", "#ffd23a", "#ff5ad6", "#a98bff", "#8ffcff"],   // a rarity's light, by its bars (1 to 6)
     hot: 3,          // from this many bars a card is a LAST CARD: PRECISION
     W: 340, H: 476,  // a card's own size here, px (its face 225 x 315 drawn at 340 / 225)

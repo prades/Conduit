@@ -21,12 +21,6 @@ const CARD_WAYS = {
     res_ember_forge: { cheap: true, over: { resHit: 1.5, line: "EVERY FIRE CREATURE'S ATTACKS +50% (NOT A BRAWLER'S)" }, say: "+50% damage", face: "<<Both sides:>> fire followers' attacks do {{+50%}} damage, except Brawlers'." },
     flashpoint: { cheap: false, over: { turns: 3 }, say: "both statuses for 3 turns", face: "<<On a [[BURNING]] enemy:>> [[SHREDDED]] {{3 turns}}, fire spreads. Each burns {{1}} deck card." },
     feed_the_fire: { cheap: false, over: { feed: [0.9, 1.3] }, say: "+90%, or +130%", face: "<<This attack:>> burn a card in your hand for {{+90%}} damage, {{+130%}} if it was a FIRE card." },
-    quake: { over: { tide: 0.5 }, say: "its whole basic hit", face: "Hit every enemy in {{2 hexes}}: its {{whole}} basic hit, Crushing. [[PUSH]] each {{1 hex}}." },   // (CORE's two, GRUDGE HEAVY's: no CHEAP)
-    nest_egg: { over: { egg: 0.4, eggMax: 1.5 }, say: "+40% each, up to +150%", face: "<<This attack:>> {{+40%}} damage for each energy [[SAVED]] this battle, up to {{+150%}}." },
-    backlash: { over: { mult: 2.5 }, say: "2.5 times the damage", face: "<<This attack:>> {{2.5 times}} the damage if an enemy hit it this round or last round." },   // (ICE's, GRUDGE HEAVY's: no CHEAP)
-    planted_feet: { over: { planted: 2 }, say: "range +2 hexes", face: "<<This attack:>> range {{+2 hexes}}. <<But:>> its next MOVE is {{0}} hexes." },   // (GROUND's three, GRUDGE HEAVY's: no CHEAP; docs/CARD-REDESIGN.md §6.9)
-    upheaval: { over: { turns: 3 }, say: "POISONED for 3 turns", face: "<<This attack:>> all ground damage. Each enemy hit is [[POISONED]] for {{3 turns}}." },
-    cave_in: { over: { tide: 0.75 }, say: "half as much damage again", face: "Each [[SLOWED]] enemy within {{3 hexes}} takes {{1.5}} basic hits. [[BURN]] {{1}} of their cards for each." },
     // ROCK's four and the older ones of GRUDGE HEAVY's: no CHEAP (the owner, 2026-12-27: "build Rock"; docs/CARD-REDESIGN.md §6.10). Not QUICK STEP: a second turn, stronger, would be too much
     heavy_load: { over: { haul: 0.08, haulMax: 1.2 }, say: "+8% each, up to +120%", face: "<<This attack:>> {{+8%}} damage for each card in your discard pile, up to {{+120%}}." },
     dump_truck: { over: { push: 2 }, say: "pushes 2 hexes", face: "[[DUMP]] {{4}} cards of your own deck. [[PUSH]] every enemy in {{2 hexes}} back {{2 hexes}}." },
@@ -38,24 +32,24 @@ const CARD_WAYS = {
     for_the_fallen: { over: { teamFallen: 0.4 }, say: "+40% for each", face: "<<This round:>> your attacks do {{+40%}} for each follower you have lost." },
     shoulder_to_shoulder: { over: { teamShoulder: 0.4 }, say: "+40%, spread hits still +25%", face: "<<This round:>> yours beside an ally do {{+40%}}. <<But:>> spread hits on yours do {{+25%}}." },
     nothing_left_to_lose: { cheap: true, over: { pyre: 0.15, pyreMax: 0.9 }, say: "+15% each, up to +90%", face: "<<This attack:>> {{+15%}} damage for each card you have burned this battle, up to {{+90%}}." },
-    // THE COMPANY PLAN (the owner, 2026-12-28; docs/CARD-REDESIGN.md §6.12): the five that are GRUDGE HEAVY's now, OVERLOAD and no CHEAP; FIRE's three (FIREWALL and CAUTERIZE burn a card already: no CHEAP, as FEED THE FIRE); HONEYBANE's two, REFILL
-    overcharge: { over: { mult: 2.5 }, say: "2.5 times the damage", face: "<<This attack:>> {{2.5 times}} the damage. <<But:>> it gets {{no}} order next round." },
-    corrode: { over: { turns: 3 }, say: "SHREDDED for 3 turns", face: "<<This attack:>> each enemy hit is [[SHREDDED]] for {{3 turns}}." },
-    crushing_tide: { over: { tide: 0.375 }, say: "half as much damage again", face: "Every enemy: {{75%}} of a basic hit, {{50%}} to [[PUSH]]. Each [[SOAKED]] one: [[BURN]] {{1}} card of their deck." },
-    blindside: { over: { mult: 2 }, say: "double damage", face: "<<This attack:>> {{double}} damage to an enemy pushed, pulled or swapped this round." },
-    heavy_petal: { over: { petal: 0.12, petalMax: 1.2 }, say: "+12% each, up to +120%", face: "<<This attack:>> {{+12%}} damage for each card that went back into your deck this battle, up to {{+120%}}." },
+    // EACH COMPANY IN TWO OR THREE ELEMENTS (the owner, 2026-12-28; docs/CARD-REDESIGN.md §6.14): a company's own way goes with its list (js/cardmakers.js): OVERLOAD for GRUDGE HEAVY's (ROCK BOTTOM, HURL, PRECISION CUT and BLOOD
+    // THINNER theirs now: how much stronger is THE AGENT'S, PROVISIONAL), REFILL for HONEYBANE's (the last lines). A card that left GRUDGE HEAVY has no OVERLOAD any more, one that left HONEYBANE no REFILL. FIRE's keep the element's own ways,
+    // whoever makes them (FIREWALL and CAUTERIZE burn a card already: no CHEAP, as FEED THE FIRE)
+    rock_bottom: { over: { mult: 1.5, bottom: 2.5 }, say: "+50%, or 2.5 times", face: "<<This attack:>> {{+50%}} damage. If your deck is empty: {{2.5 times}}." },
+    hurl: { over: { feed: [0.5, 0.5] }, say: "+50% damage", face: "<<This attack:>> discard another card of your hand for {{+50%}} damage." },
+    precision_cut: { over: { turns: 5 }, say: "BLEEDING for 5 turns", face: "<<This attack:>> each enemy hit is [[BLEEDING]] for {{5 turns}}." },
+    blood_thinner: { over: { thin: 3 }, say: "3 turns longer", face: "Every [[BLEEDING]] enemy bleeds {{3 turns}} longer." },
     firewall: { over: { firewall: 3 }, say: "BURNING for 3 turns", face: "[[BURN]] a card of your hand. <<This block:>> the first hit does {{no}} damage, its attacker is [[BURNING]] {{3 turns}}." },
     heat_seeker: { cheap: true, over: { mult: 1.8 }, say: "+80% damage", face: "<<On a [[BURNING]] enemy:>> this attack cannot miss and does {{+80%}} damage." },
-    cauterize: { refill: true, over: { care: 0.4 }, say: "heals 40%", face: "[[BURN]] a card of your hand. It heals {{40%}} health and loses every harmful status." },
-    cold_pack: { refill: true },
-    // METAL's (2026-12-28, §6.11): GRUDGE HEAVY's two, OVERLOAD and no CHEAP; HONEYBANE's two, REFILL
+    cauterize: { over: { care: 0.4 }, say: "heals 40%", face: "[[BURN]] a card of your hand. It heals {{40%}} health and loses every harmful status." },
+    // METAL's (2026-12-28, §6.11): GRUDGE HEAVY's two, OVERLOAD and no CHEAP
     battering_ram: { over: { ram: 0.2, ramMax: 1 }, say: "+20% a PLATE, up to +100%", face: "<<This attack:>> {{+20%}} damage for each [[PLATE]] on it, up to {{+100%}}. It keeps them." },
     shrapnel: { over: { shrapEach: 0.35 }, say: "35% of a basic hit a PLATE", face: "Its [[PLATES]] fly off: {{35%}} of a basic hit each. [[BLEEDING]] {{2 turns}}. [[BURN]] {{1}} card for each enemy." },
-    blood_thinner: { refill: true }, iron_supplement: { refill: true },
     // TOXIC: NORMAL or REFILL. None on REAP THE ROT (it would pay for itself and come back), BAD BATCH (one deck could empty the other by itself) or MIASMA (it stays all battle)
     seep: { refill: true }, fester: { refill: true }, linger: { refill: true }, contagion: { refill: true }, virulence: { refill: true }, noxious_cloud: { refill: true }, expiration_date: { refill: true },
-    // HONEYBANE's other cards (BLOSSOM, 2026-12-27; docs/CARD-REDESIGN.md §6.8), RALLY among them. None on RESTORE (up to 3 energy: it would pay for itself for ever), EARLY BLOOM, SECOND SPRING and WASH AWAY (BURNED) or GREENHOUSE (it stays all battle)
-    mend: { refill: true }, cleanse: { refill: true }, bloom_burst: { refill: true }, late_bloom: { refill: true }, handoff: { refill: true }, perennial: { refill: true }, rally: { refill: true },
+    // HONEYBANE's other cards (BLOSSOM, 2026-12-27; docs/CARD-REDESIGN.md §6.8), and the four that came to it (§6.14). None on RESTORE (up to 3 energy: it would pay for itself for ever), EARLY BLOOM, SECOND SPRING and WASH AWAY (BURNED) or GREENHOUSE (it stays all battle)
+    mend: { refill: true }, cleanse: { refill: true }, bloom_burst: { refill: true }, late_bloom: { refill: true }, handoff: { refill: true }, perennial: { refill: true },
+    corrode: { refill: true }, heavy_petal: { refill: true }, stand_firm: { refill: true }, breakwater: { refill: true },
 };
 const CARD_WAY_WORD = { cheap: "CHEAP", over: "OVERLOADED", refill: "REFILL", here: "FROM THE DISCARD PILE" };   // (here: NEVER HERE, below; never picked with a button)
 function cardWayBurns(way) { return way === "cheap" || way === "over" || way === "here"; }   // (REFILL does not: its card goes back into the deck)
@@ -505,6 +499,7 @@ function cardWarrantyBack(H) {   // your round begins (js/cardbattle.js _cbYourT
 function cardRoundOver() { if (!(_cb.round > 0)) return; for (const H of [_cb, _cb.rob]) if (H) { cardOpenBack(H); cardWarrantyBack(H); } }   // (both sides)
 
 // ── THE COMPANY PLAN: MORE COMPANIES IN EVERY ELEMENT (the owner, 2026-12-28: "Company plan, build it all. Yes."; docs/CARD-REDESIGN.md §6.12) ──
+//   (Superseded the same day by EACH COMPANY IN TWO OR THREE ELEMENTS, §6.14: whose each card is, js/cardmakers.js. The eight cards' own rules below stand)
 //   Nine cards changed company and eight are new: a company's trait comes with its list (js/cardmakers.js), its OVERLOAD or REFILL from CARD_WAYS. The numbers the Quests and Storyline session's and THE AGENT'S, PROVISIONAL
 //   FIREWALL    `burnHand`: FEED THE FIRE's pick, a card of the hand burned as it is played (none to burn: refused). PERFECT BLOCK's first hit, and whoever struck it is BURNING `firewall` turns
 //   HAZMAT      each enemy that strikes its block: POISONED `hazmat` turns and 1 card of its side's deck DUMPED, once for each attacker, as BASTION's

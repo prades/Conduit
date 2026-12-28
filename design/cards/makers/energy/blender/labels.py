@@ -30,6 +30,13 @@ def ruler():
 def kelvin():
     i=Image.new('L',(1200,240),255); d=ImageDraw.Draw(i); put(d,'KELVIN+CROSS','michroma',600,120,1120,150,0); i.save(O+'kelvin.png')
 grudge(); ruler(); kelvin()
+def grudge_h():   # the same paint for a tool lying down: its words run along it
+    W,H=1500,2400; i=Image.new('RGB',(H,W),'#e8480c'); d=ImageDraw.Draw(i)
+    for k in range(3):
+        y=W*(k+.5)/3; d.rectangle((500,y-150,1900,y+150),fill='#111215'); put(d,'GRUDGE  HEAVY','saira-stencil-one',1200,y,1260,190,'#ffffff')
+    for x in range(-100,W+100,100): d.polygon([(300,x),(300,x+50),(380,x+90),(380,x+40)],fill='#ffc21a'); d.polygon([(2020,x),(2020,x+50),(2100,x+90),(2100,x+40)],fill='#ffc21a')
+    i.rotate(90,expand=True).save(O+'grudge_h.png')
+grudge_h()
 D8C={'fire':'#ffb21a','electric':'#6a2ae0','ice':'#1f6fe0','flux':'#ffd21a','core':'#ffd21a','toxic':'#ffd21a','blossom':'#ffe9a0','water':'#ffd21a','ground':'#ffd21a','rock':'#ff5a1a','metal':'#ffd21a','none':'#ffd21a'}
 NAME={'none':'NEUTRAL','blossom':'BLOOM'}
 def eight(el):   # the big firework's paper: red and yellow rays, the element, 88s, gold bands; the front is a third of the way round

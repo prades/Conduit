@@ -1606,14 +1606,15 @@ const EQUIP_PACK3 = {
 };
 const EQUIP_PACKS = [EQUIP_PACK, EQUIP_PACK2, EQUIP_PACK3];
 // THE COMPANIES' PACKS (the owner, 2026-12-26: "the shop has a rotating supply of different manufacturers' cards packs, and when you get the cards from the pack, they all have the same border and stuff,
-// same look, and you get energy cards from there that match that supplier"; docs/CARD-MAKERS.md §4b): one for each of the six (js/cardmakers.js), its id the company's: 4 of that company's own cards and
-// 4 energy cards it printed. IN PLACE OF PACK 1 AND SERIES 2 on the shelf and as a prize (a chest's, Side Quest's, a robot's first): the two above are kept for the equipment cards that name them and
-// for what shares their rules. Between them the six deal every card those two did. THE AGENT'S, PROVISIONAL: Pack 1's price, size and odds; SERIES 2's Prototype chance where a company has one. ONE
-// PRECISION OR BETTER always, as in the two before (the owner, 2026-11-09: "1 card guaranteed 3 rarity"): KELVIN+CROSS and HONEYBANE have one Precision card each, so it is in every pack of theirs till they have more.
-const EQUIP_PACKS_MAKER = [["grudge", "GRUDGE HEAVY"], ["motherwall", "MOTHERWALL"], ["morewatt", "MOREWATT!"], ["kelvin", "KELVIN+CROSS"], ["honeybane", "HONEYBANE"], ["elsewhere", "ELSEWHERE"]].map(([m, name]) => ({
-    id: m, maker: m, name, price: 100, size: 4, energy: 4, tactics: true, kinds: [], rarities: { unrefined: 60, refined: 30, precision: 10, prototype: 5 }, guaranteed: { rarity: "precision", count: 1, orHigher: true }, keep: "run", unlockNeedsFind: true,
+// same look, and you get energy cards from there that match that supplier"; docs/CARD-MAKERS.md §4b): one for each of the seven (js/cardmakers.js), its id the company's: 4 of that company's own cards and
+// 4 energy cards it printed, of the two or three elements it works in and no other (the owner, 2026-12-28: "we need to hyper fix all the other companies to focus on 2 to 3 elements"; docs/CARD-REDESIGN.md §6.14). IN PLACE OF PACK 1 AND SERIES 2 on the shelf and as a prize (a chest's, Side Quest's, a robot's first): the two above are kept for the equipment cards that name them and
+// for what shares their rules. Between them the seven deal every card those two did. THE AGENT'S, PROVISIONAL: Pack 1's price, size and odds; SERIES 2's Prototype chance where a company has one. ONE
+// PRECISION OR BETTER always, as in the two before (the owner, 2026-11-09: "1 card guaranteed 3 rarity"): GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE
+// have one Precision card each, so it is in every pack of theirs till they have more; NEWPEAK has none yet, so its sure card is a REFINED one till the owner has seen its PRECISION card (docs/OPEN-QUESTIONS.md).
+const EQUIP_PACKS_MAKER = [["grudge", "GRUDGE HEAVY"], ["motherwall", "MOTHERWALL"], ["morewatt", "MOREWATT!"], ["kelvin", "KELVIN+CROSS"], ["honeybane", "HONEYBANE"], ["elsewhere", "ELSEWHERE"], ["newpeak", "NEWPEAK"]].map(([m, name]) => ({
+    id: m, maker: m, name, price: 100, size: 4, energy: 4, tactics: true, kinds: [], rarities: { unrefined: 60, refined: 30, precision: 10, prototype: 5 }, guaranteed: { rarity: m === "newpeak" ? "refined" : "precision", count: 1, orHigher: true }, keep: "run", unlockNeedsFind: true,
 }));
-// THE SHELF (the same words: "a rotating supply"): three of the six and DOUBLE EIGHT's, which never leaves. After every battle, won, lost or run from, the first leaves and the next comes in at the end, so
+// THE SHELF (the same words: "a rotating supply"): three of the seven and DOUBLE EIGHT's, which never leaves. After every battle, won, lost or run from, the first leaves and the next comes in at the end, so
 // each company is back within three battles. The run's (its save: equipSaveCollect); a new game begins at the first. The agent's, provisional: three, and a battle a turn
 const SHOP_SHELF = { makers: 3 };
 let shopShelfAt = 0;   // the first of the three, in EQUIP_PACKS_MAKER's order
@@ -1621,7 +1622,7 @@ function shopShelfMakers() { const n = EQUIP_PACKS_MAKER.length; return Array.fr
 function shopShelf() { return shopShelfMakers().concat(EQUIP_PACK3); }
 function shopShelfNext() { return EQUIP_PACKS_MAKER[(shopShelfAt + SHOP_SHELF.makers) % EQUIP_PACKS_MAKER.length]; }   // (the one that comes in next)
 function shopShelfTurn() { shopShelfAt = (shopShelfAt + 1) % EQUIP_PACKS_MAKER.length; return shopShelfAt; }   // (a battle over: js/cardbattle.js _cbMarketEnd)
-function equipPackPrize(rnd) { return EQUIP_PACKS_MAKER[Math.floor((rnd || Math.random)() * EQUIP_PACKS_MAKER.length) % EQUIP_PACKS_MAKER.length]; }   // a pack given, not bought: any of the six, an even chance
+function equipPackPrize(rnd) { return EQUIP_PACKS_MAKER[Math.floor((rnd || Math.random)() * EQUIP_PACKS_MAKER.length) % EQUIP_PACKS_MAKER.length]; }   // a pack given, not bought: any of the seven, an even chance
 function equipPackById(id) { return EQUIP_PACKS.find(p => p.id === id) || EQUIP_PACKS_MAKER.find(p => p.id === id) || null; }
 function equipPackOf(c) { return c && c.pack ? equipPackById(c.pack) : null; }   // the pack a card is dealt by, or null (the Crystalline six)
 function equipPackOnSale(pack) { return !!pack && Number.isFinite(pack.price) && pack.price >= 0 && !!pack.rarities && !!pack.guaranteed && pack.size > 0; }

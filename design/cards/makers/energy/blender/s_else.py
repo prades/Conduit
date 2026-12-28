@@ -1,28 +1,58 @@
 from lib import *
-P = {'flux': dict(sky=[(.44, '#ff9ad0'), (.5, '#e05ad8'), (.58, '#7a2ad8'), (.74, '#2a0f7a'), (1, '#0a0530')], a='#f7ecff', b='#1a0838', sun='#ffc4e0', ball='#8a35ff', key='#ffe0f4', rim='#a04bff')}
-def sea():   # the picture through the door
-    pass
+P = {'flux': dict(sky=[(.44, '#ff9ad0'), (.5, '#e05ad8'), (.58, '#7a2ad8'), (.74, '#2a0f7a'), (1, '#0a0530')], a='#f7ecff', b='#1a0838', v1='#b79ad8', v2='#5a35a0', ar=('#fbf4ff', '#a68acb'), sun='#ffc4e0', ball='#d9c2ff', key='#ffe0f4', rim='#a04bff', wire='#5ff3ff', suns=0),
+     'water': dict(sky=[(.44, '#ffb0c4'), (.5, '#7a8af0'), (.58, '#1f5fe0'), (.74, '#0f2a90'), (1, '#040a38')], a='#eaf6ff', b='#081c48', v1='#8ab4dc', v2='#2f5fb0', ar=('#f2faff', '#86aed0'), sun='#ffd0c0', ball='#cfe6ff', key='#e8f4ff', rim='#2f8cff', wire='#ff7ad0', suns=['#fff6d0', '#ffe8a8', '#ffd08a', '#ffb088', '#ff929a', '#f07ab8', '#c86ad8', '#8a6aec']),
+     'ground': dict(sky=[(.44, '#ffd08a'), (.5, '#ff9a52'), (.58, '#c8502a'), (.74, '#5a1c22'), (1, '#1c0814')], a='#fff1dc', b='#3a180c', v1='#d8ae80', v2='#8a4a24', ar=('#fff4e2', '#cfa070'), sun='#ffd49a', ball='#f0c08a', key='#fff0da', rim='#ff7a2a', wire='#5ff3e0', suns=['#fff8d8', '#fff0b0', '#ffe288', '#ffcc66', '#ffb04e', '#ff933e', '#f27434', '#d85a30'])}
+def sky(name, stops):   # a sky you can stand in front of: a card that glows, dark to light
+    m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N, L = t.nodes, t.links; tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['UV'], sp.inputs[0]); r = N.new('ShaderNodeValToRGB'); ramp(r, stops); L.new(sp.outputs[1], r.inputs[0]); e = N.new('ShaderNodeEmission'); L.new(r.outputs[0], e.inputs[0]); e.inputs[1].default_value = 1.15; o = N.new('ShaderNodeOutputMaterial'); L.new(e.outputs[0], o.inputs[0]); return m
+def beyond(el):   # what is on the other side of the door: another day
+    if el == 'water':
+        lamp((-1.4, 14, 4), '#fff0c0', 900, 1)
+        m = mat('sea', '#0a5ad0', 0, .04, coat=1, bump=[(2.2, .5, .2), (7, .35, .05)]); f = lambda x, y: .34 * noise.noise(Vector((x * .5, y * .8, 2))) + .16 * noise.noise(Vector((x * 1.4, y * 1.9, 5))) + .05 * noise.noise(Vector((x * 4, y * 4.5, 1))); grid(16, 20, 200, 240, m, f, (0, 11.2, -1.72)); plane((40, 16), sky('sk', [(0, '#fff6dc'), (.2, '#ffeec8'), (.34, '#9fe4ff'), (.7, '#2f9cff'), (1, '#1a5ae0')]), (0, 24, 3), (90, 0, 0)); ball(1.35, glow('sun2', '#fffbe0', 3), (-1.4, 23, 3.4), sub=5)
+        return
+    m = mat('sand', '#e8a458', 0, .9, bump=[(3, .5, .1), (40, .25, .01)], sheen=.3); f = lambda x, y: .5 * noise.noise(Vector((x * .35, y * .3, 2))) + .05 * sin(y * 7 + 2.4 * noise.noise(Vector((x, y * .4, 1)))); grid(16, 20, 160, 260, m, f, (0, 11.2, -1.75)); plane((44, 18), sky('sk', [(0, '#ffe8b8'), (.36, '#ffdca0'), (.5, '#8ad8e0'), (.8, '#2f9cc0'), (1, '#1a6a9c')]), (0, 24, 4), (90, 0, 0)); ball(.7, glow('sun2', '#ff5a24', 1.6), (-1.75, 23.6, 1.7), sub=5)
+    st = mat('mesa', '#b8501e', 0, .85, bump=[(2.4, .8, .2), (9, .4, .05)]); [hull([(x + a * w * q, y + b * w * .8 * q, z) for a, b in [(cos(t), sin(t)) for t in [k * pi / 7 + .2 for k in range(14)]] for z, q in ((-2, 1.25), (h * .55, 1.02), (h * .62, .8), (h, .74))], st, b=.05) for x, y, w, h in ((-3.2, 21, .95, 2.6), (-.9, 22, .6, 1.7), (-4.9, 23, .5, 1.2))]
+def spill(el, g):   # what comes out over the sill
+    if el == 'water':
+        wm = mat('wave', '#1f7ae8', 0, .03, coat=1, trans=.3, ior=1.33, bump=[(6, .22, .03)]); t = wm.node_tree; N, L = t.nodes, t.links; b = next(n for n in N if n.type == 'BSDF_PRINCIPLED'); at = N.new('ShaderNodeVertexColor'); at.layer_name = 'foam'; x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; L.new(at.outputs[0], x.inputs[0]); x.inputs[6].default_value = hexc('#0d63e6'); x.inputs[7].default_value = hexc('#f4fbff'); L.new(x.outputs[2], b.inputs['Base Color']); mr = N.new('ShaderNodeMapRange'); L.new(at.outputs[0], mr.inputs[0]); mr.inputs[3].default_value = .45; mr.inputs[4].default_value = 0; L.new(mr.outputs[0], b.inputs['Transmission Weight']); m2 = N.new('ShaderNodeMapRange'); L.new(at.outputs[0], m2.inputs[0]); m2.inputs[3].default_value = .03; m2.inputs[4].default_value = .6; L.new(m2.outputs[0], b.inputs['Roughness'])
+        nu, nv = 150, 170; V, F_, C = [], [], []
+        for j in range(nv + 1):
+            v = j / nv; hw = 1.08 + 1.5 * v ** 1.5
+            for i in range(nu + 1):
+                u = i / nu * 2 - 1; wob = .3 * noise.noise(Vector((u * 2.2, 3, 1))) + .12 * noise.noise(Vector((u * 7, 5, 2))); y = .55 - (4.3 + wob * 2.2) * v - .5 * (1 - u * u) * v; h = .62 * (1 - v) ** 1.6 + .34 * math.exp(-((v - .42) / .1) ** 2) + .26 * math.exp(-((v - .74) / .075) ** 2) + .07 * (1 - v); h *= 1 - .75 * abs(u) ** 5; h += .07 * noise.noise(Vector((u * 5, v * 9, 3))) * (1 - v * .4); edge = max(0, (v - .9) / .1, (abs(u) - .93) / .07); h = h * (1 - edge ** 2) - .05 * edge; fo = max(0, math.exp(-((v - .45) / .035) ** 2) * .9, math.exp(-((v - .765) / .03) ** 2), (v - .9) * 10) * (.45 + 1.2 * noise.noise(Vector((u * 9, v * 22, 8)))) + .5 * max(0, noise.noise(Vector((u * 6, v * 14, 4))) - .32)
+                V.append((hw * u, y, h)); C.append(min(1, max(0, fo * 1.5)))
+        me = bpy.data.meshes.new('wv'); me.from_pydata(V, [], [(j*(nu+1)+i, j*(nu+1)+i+1, (j+1)*(nu+1)+i+1, (j+1)*(nu+1)+i) for j in range(nv) for i in range(nu)]); ca = me.color_attributes.new('foam', 'FLOAT_COLOR', 'POINT'); [setattr(ca.data[i], 'color', (c, c, c, 1)) for i, c in enumerate(C)]; o = obj('wave', me, wm); o.parent = g; o.location = (0, 0, -1.62); return
+    m = mat('sand2', '#e8a458', 0, .9, bump=[(3, .5, .1), (40, .25, .01)], sheen=.3)
+    nu, nv = 140, 160; V = []   # the sand runs out over the floor
+    for j in range(nv + 1):
+        v = j / nv; hw = 1.08 + 1.4 * v ** 1.3
+        for i in range(nu + 1): u = i / nu * 2 - 1; e_ = max(0, 1 - (u * u) ** 2 - v ** 6); y = .55 - (3.6 + .8 * noise.noise(Vector((u * 2, 3, 1)))) * v - .4 * (1 - u * u) * v; V.append((hw * u, y, (.72 * (1 - v) ** 1.25 + .1) * (1 - abs(u) ** 3 * .9) * (1 if v < .85 else (1 - v) / .15) + .035 * sin(v * 60 + 3 * noise.noise(Vector((u * 3, v * 3, 2)))) * (1 - v) - .02))
+    me = bpy.data.meshes.new('sd'); me.from_pydata(V, [], [(j*(nu+1)+i, j*(nu+1)+i+1, (j+1)*(nu+1)+i+1, (j+1)*(nu+1)+i) for j in range(nv) for i in range(nu)]); o = obj('spill', me, m); o.parent = g; o.location = (0, 0, -1.62)
 def scene(el):
     start(9); p = P[el]; world('#000000', .9, grad=p['sky'])
     # the floor: marble, chequered, away to the edge of the world
     m = mat('fl', '#ffffff', 0, .08, coat=.5); t = m.node_tree; N, L = t.nodes, t.links; b = next(n for n in N if n.type == 'BSDF_PRINCIPLED'); tc = N.new('ShaderNodeTexCoord'); ck = N.new('ShaderNodeTexChecker'); ck.inputs['Scale'].default_value = .72; L.new(tc.outputs['Object'], ck.inputs[0]); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .9; nz.inputs['Detail'].default_value = 10; nz.inputs['Distortion'].default_value = 2.4; L.new(tc.outputs['Object'], nz.inputs[0])
     def vein(c1, c2): r = N.new('ShaderNodeValToRGB'); ramp(r, [(.45, c1), (.5, c2), (.54, c1)]); L.new(nz.outputs[0], r.inputs[0]); return r.outputs[0]
-    L.new(vein(p['a'], '#b79ad8'), ck.inputs[1]); L.new(vein(p['b'], '#5a35a0'), ck.inputs[2]); L.new(ck.outputs[0], b.inputs['Base Color']); fl = plane(240, m, (0, 100, -2.3), (0, 0, 0)); fl.rotation_euler = (0, 0, rad(24)); fl.location = (.3, 60, -2.3)
+    L.new(vein(p['a'], p['v1']), ck.inputs[1]); L.new(vein(p['b'], p['v2']), ck.inputs[2]); L.new(ck.outputs[0], b.inputs['Base Color']); fl = plane(240, m, (0, 100, -2.3), (0, 0, 0)); fl.rotation_euler = (0, 0, rad(24)); fl.location = (.3, 60, -2.3)
     # the sun, in bands, and the stars
     SC = ['#fff2a8', '#ffe08a', '#ffc27a', '#ff9f7a', '#ff7f8c', '#ff66a4', '#f552bc', '#e044d0'] if el == 'flux' else p['suns']; z1 = 26.95
     for i, c in enumerate(SC):
         z0 = z1 - 6.6; g_ = i * .36; slab(finer(0, z1 - g_ * 1.0, max(-26.9, z0 + .05)), .1, glow('sun', c, 1.0), 0, 1, None, (17, 150, 20)); z1 = z0
     st = glow('star', '#ffffff', 6); q = random.Random(4); [ball(q.uniform(.1, .32), st, (q.uniform(-60, 60), 152, q.uniform(32, 110)), sub=1) for _ in range(150)]
     # the door: a marble arch, standing by itself
-    M = patt('mar', 'marble', '#fbf4ff', '#a68acb', 1.1, .14, .5); g = grp((-.55, .2, -.62), (0, 0, 13)); slab(arch(1.42, 1.12, 1.68), .62, M, .06, 1, g, seg=6); slab(arch(1.15, 1.06, 1.68), .72, mat('gold', '#f3bd5a', 1, .16), .025, 1, g); box((3.3, 1.1, .16), M, (0, 0, -1.68), b=.04, parent=g); box((3.7, 1.6, .14), M, (0, 0, -1.6 - .2), b=.04, parent=g) if 0 else None
+    M = patt('mar', 'marble', p['ar'][0], p['ar'][1], 1.1, .14, .5); g = grp((-.55, .2, -.62), (0, 0, 13)); slab(arch(1.42, 1.12, 1.68), .62, M, .06, 1, g, seg=6); slab(arch(1.15, 1.06, 1.68), .72, mat('gold', '#f3bd5a', 1, .16), .025, 1, g); box((3.3, 1.1, .16), M, (0, 0, -1.68), b=.04, parent=g); box((3.7, 1.6, .14), M, (0, 0, -1.6 - .2), b=.04, parent=g) if 0 else None
     if el == 'flux':   # a whirl of light
         w = bpy.data.materials.new('whirl'); w.use_nodes = True; t = w.node_tree; t.nodes.clear(); N, L = t.nodes, t.links; tc = N.new('ShaderNodeTexCoord'); vm = N.new('ShaderNodeVectorRotate'); vm.rotation_type = 'Z_AXIS'; L.new(tc.outputs['Object'], vm.inputs['Vector']); ln = N.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; L.new(tc.outputs['Object'], ln.inputs[0]); mu = N.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 3.4; L.new(ln.outputs['Value'], mu.inputs[0]); L.new(mu.outputs[0], vm.inputs['Angle']); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (2.2, .7, 1); L.new(vm.outputs[0], mp.inputs[0]); n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 1.5; n.inputs['Detail'].default_value = 8; n.inputs['Distortion'].default_value = .5; L.new(mp.outputs[0], n.inputs[0]); r = N.new('ShaderNodeValToRGB'); ramp(r, [(.3, '#12042e'), (.43, '#5a14d8'), (.52, '#b04bff'), (.6, '#ff8af0'), (.7, '#ffffff')]); L.new(n.outputs[0], r.inputs[0]); sub = N.new('ShaderNodeMapRange'); L.new(ln.outputs['Value'], sub.inputs[0]); sub.inputs[1].default_value = 0; sub.inputs[2].default_value = 1.6; sub.inputs[3].default_value = 7; sub.inputs[4].default_value = .8; e = N.new('ShaderNodeEmission'); L.new(r.outputs[0], e.inputs[0]); L.new(sub.outputs[0], e.inputs[1]); o = N.new('ShaderNodeOutputMaterial'); L.new(e.outputs[0], o.inputs[0])
         d = slab(arch(1.1, .001, 1.68), .02, w, 0, 1, g); lamp(g.matrix_world @ Vector((-.55, -1.4, -.6)), '#b04bff', 160, .8)
 
+    else:   # another day on the other side: seen first by itself, then hung in the door as the camera saw it
+        spill(el, g); m2 = bpy.data.materials.new('door'); m2.use_nodes = True; t = m2.node_tree; t.nodes.clear(); tc = t.nodes.new('ShaderNodeTexCoord'); im = t.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(f'{OUT}/beyond-{el}.raw.png'); im.extension = 'EXTEND'; t.links.new(tc.outputs['Window'], im.inputs[0]); e = t.nodes.new('ShaderNodeEmission'); t.links.new(im.outputs[0], e.inputs[0]); e.inputs[1].default_value = 1.12; o = t.nodes.new('ShaderNodeOutputMaterial'); t.links.new(e.outputs[0], o.inputs[0]); slab(arch(1.1, .001, 1.68), .02, m2, 0, 1, g, (0, .22, 0)); lamp(g.matrix_world @ Vector((-.55, -1.3, -.4)), '#bfe6ff' if el == 'water' else '#ffd08a', 70, .8)
     # a ball of chrome on the floor, and a wire pyramid in the air
-    ball(.72, mat('chr', '#d9c2ff' if el == 'flux' else '#ffffff', 1, .03), (1.75, -.9, -1.58), sub=6); T = [Vector((0, 0, .75)), Vector((.6, .35, -.35)), Vector((-.6, .35, -.35)), Vector((0, -.69, -.35))]; k = grp((1.55, .3, 1.2), (18, -14, 20)); wire = glow('w', '#5ff3ff', 7); [tube([a, b_], .022, wire, k, smooth=False) for i, a in enumerate(T) for b_ in T[i + 1:]]
+    ball(.72, mat('chr', p['ball'], 1, .03), (1.75, -.9, -1.58), sub=6); T = [Vector((0, 0, .75)), Vector((.6, .35, -.35)), Vector((-.6, .35, -.35)), Vector((0, -.69, -.35))]; k = grp((1.55, .3, 1.2), (18, -14, 20)); wire = glow('w', p['wire'], 7); [tube([a, b_], .022, wire, k, smooth=False) for i, a in enumerate(T) for b_ in T[i + 1:]]
     light((-6, -6, 6), (-.5, 0, 0), 2, p['key'], 620, size2=2); light((6, 5, 4), (0, 0, 0), 3, p['sun'], 900, size2=3); light((-5, 4, 2), (-.5, 0, 0), 1.4, p['rim'], 500, size2=5)
     camera((.35, -9.6, -.55), (.3, 0, .12), 56, None); shoot('elsewhere-' + el, 128, exposure=0, bloom=(.86, .4), film='Khronos PBR Neutral')
 def sqrt_(x): return math.sqrt(max(0, x))
 def finer(_, z1, z0): zs = [z0 + (z1 - z0) * i / 12 for i in range(13)]; return [[(sqrt_(729 - z * z), -z) for z in zs] + [(-sqrt_(729 - z * z), -z) for z in zs[::-1]]]
-scene(sys.argv[1])
+el = sys.argv[1]
+if el != 'flux':
+    start(9); p = P[el]; world('#a8d4ff' if el == 'water' else '#ffe0b8', .8); beyond(el); light((-9, 2, 9), (0, 12, 0), 5, '#fff4e0', 5200); light((3, 30, 9), (0, 14, 0), 6, '#ffd8a0', 3000); camera((.35, -9.6, -.55), (.3, 0, .12), 56, None); shoot('beyond-' + el, 60, film='Khronos PBR Neutral')
+scene(el)

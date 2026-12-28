@@ -539,13 +539,13 @@ function _cdGsPacks(body) {
     const low = _cdEl("div", "gs-low"); low.appendChild(_cdGsMovers()); low.appendChild(_cdGsKeeper()); body.appendChild(low);
     if (equipPackLast) { const last = _cdGsPane("gs-last cd-pack"); _cdPackLast(equipPackById(equipPackLast.pack) || EQUIP_PACK, last); if (last.childNodes.length) body.appendChild(last); }   // (the last pack you opened, its company off the shelf by now or not)
 }
-const _CD_PACK_COL = { grudge: ["#ff6a24", "#2a1a14"], motherwall: ["#4fe6dc", "#17608a"], morewatt: ["#ff4fc0", "#3a1a78"], kelvin: ["#8fdcff", "#1a2836"], honeybane: ["#e8b84a", "#1f5a1c"], elsewhere: ["#a35bff", "#3a1a8a"], double8: ["#ffd21a", "#c8101a"] };   // (its light and its ground: its wrapper's)
+const _CD_PACK_COL = { grudge: ["#ff6a24", "#2a1a14"], motherwall: ["#ffc861", "#46512c"], morewatt: ["#ff4fc0", "#3a1a78"], kelvin: ["#8fdcff", "#1a2836"], honeybane: ["#e8b84a", "#1f5a1c"], elsewhere: ["#a35bff", "#3a1a8a"], newpeak: ["#3fe0ae", "#006a4e"], double8: ["#ffd21a", "#c8101a"] };   // (its light and its ground: its wrapper's)
 function _cdGsPackTile(pack) {
     const col = _CD_PACK_COL[pack.id] || ["#20d8c8", "#0a6b78"], t = _cdGsPane("gs-pack", col[0]); t.style.setProperty("--k2", col[1]); t.setAttribute("data-pack", pack.id);
     const art = _cdEl("div", "gs-packart"); for (let i = 0; i < 2; i++) { const f = _cdEl("img", "gs-foilpic"); f.alt = ""; f.draggable = false; f.src = packSrc(pack.id); art.appendChild(f); } t.appendChild(art); packOpenWarm();   // (the foil pack itself, two of it: js/packopen.js; the owner, 2026-12-27: "put the foil packs in the shop")
     const info = _cdEl("div", "gs-packinfo");
     const off = shopShelfMakers()[0] === pack; info.appendChild(_cdEl("div", "gs-kicker" + (off ? " gs-off" : ""), off ? "GONE AFTER YOUR NEXT BATTLE" : pack.maker ? "BOOSTER PACK" : "ALWAYS ON SALE")); info.appendChild(_cdEl("div", "gs-packname", pack.name));
-    info.appendChild(_cdEl("div", "gs-packline", pack.size * (pack.copies > 1 ? pack.copies : 1) + " CARDS" + (pack.energy ? " + " + pack.energy + " ENERGY CHIPS" : "")));   // (each line short enough for one line of a tile, four across)
+    info.appendChild(_cdEl("div", "gs-packline", pack.size * (pack.copies > 1 ? pack.copies : 1) + " CARDS" + (pack.energy ? " + " + pack.energy + " ENERGY" + (pack.maker && typeof cardMakerEls === "function" && cardMakerEls(pack.maker).length < 4 ? " · " + cardMakerEls(pack.maker).map(energyLabel).join(", ") : " CHIPS") : "")));   // (each line short enough for one line of a tile, four across)
     info.appendChild(_cdEl("div", "gs-packkinds", "ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? "" : " · FOUND FOR THIS RUN, ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD")));
     info.appendChild(_cdPackOpenBtn(pack, true)); info.appendChild(_cdPackBoxBtn(pack, true));
     t.appendChild(info); return t;

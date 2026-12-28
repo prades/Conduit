@@ -19,15 +19,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    const MAKERS = J('Object.keys(CARD_MAKERS)'), LAYOUTS = J('[...new Set(Object.values(CARD_LAYOUT))]'), made = {};   // card id -> the makers that name it
+    const MAKERS = J('Object.keys(CARD_MAKERS)'), LAYOUTS = J('[...new Set(Object.values(CARD_LAYOUT))]').filter(t => t !== 'energy'), FLAT = J('Object.keys(CARD_MAKERS).filter(m => CARD_MAKERS[m].flat)'), PRINT = MAKERS.filter(m => m !== 'glyph'), ENERGY = J('Object.keys(CARD_MAKERS).flatMap(m => cardMakerEls(m).map(e => m + "-energy-" + e))'), made = {};   // (FLAT: NEWPEAK, no product on its cards; GLYPH prints energy cards only, and its card is drawn, not baked)
+    //   // card id -> the makers that name it
     for (const [m, d, g] of J('Object.keys(CARD_MAKERS).map(m => [m, CARD_MAKERS[m].deck.split(/\\s+/).filter(Boolean), CARD_MAKERS[m].gear.split(/\\s+/).filter(Boolean)])')) for (const id of d.concat(g)) (made[id] = made[id] || []).push(m);
     const deck = J('tacticIds()'), gear = J(`Object.values(equipCards()).filter(c => c.kind !== 'player' && !/^test/i.test(c.id) && !/^TEST /.test(c.name)).map(c => c.id)`), alive = deck.concat(gear);
 
     group('WHO MAKES WHAT');
-    check('eight makers (DOUBLE EIGHT, 2026-12-26: its eleven cards, the starter pack\'s three and eight more, and no gear), each with a name, a line, letters and a logo; each of the seven makes cards of the deck and gear', () => {
-        same(MAKERS.join(), 'grudge,motherwall,morewatt,kelvin,honeybane,elsewhere,offbrand,double8', 'the makers');
-        for (const [m, n, say, deckN, gearN, w, logo] of J('Object.keys(CARD_MAKERS).map(m => { const M = CARD_MAKERS[m]; return [m, M.name, M.say, M.deck.trim().split(/\\s+/).length, M.gear.trim().split(/\\s+/).length, M.W.length, cardMakerLogo(m)]; })')) {
-            ok(n && say, m + ' has no name or line'); ok(m === 'double8' ? deckN === 11 && run('CARD_MAKERS.double8.gear') === '' : deckN >= 4 && gearN >= 5, m + ' makes ' + deckN + ' and ' + gearN); ok(w >= run(`CARD_MAKERS[${JSON.stringify(m)}].lower ? CARD_MAKER_CHARS.length : CARD_MAKER_CHARS.indexOf('a')`), m + '\'s letters\' widths: ' + w);   // (small letters only for a maker that writes them) ok(/^<svg/.test(logo), m + '\'s logo');
+    check('ten makers (DOUBLE EIGHT, 2026-12-26: its eleven cards, the starter pack\'s three and eight more, and no gear; NEWPEAK and GLYPH, 2026-12-28: eight cards and no gear, energy and nothing else), each with a name, a line, letters and a logo; each of the others makes cards of the deck and gear', () => {
+        same(MAKERS.join(), 'grudge,motherwall,morewatt,kelvin,honeybane,elsewhere,newpeak,glyph,offbrand,double8', 'the makers');
+        for (const [m, n, say, deckN, gearN, w, logo] of J('Object.keys(CARD_MAKERS).map(m => { const M = CARD_MAKERS[m]; return [m, M.name, M.say, M.deck.split(/\\s+/).filter(Boolean).length, M.gear.split(/\\s+/).filter(Boolean).length, M.W.length, cardMakerLogo(m)]; })')) {
+            ok(n && say, m + ' has no name or line'); ok(m === 'double8' ? deckN === 11 && !gearN : m === 'newpeak' ? deckN === 8 && !gearN : m === 'glyph' ? !deckN && !gearN : deckN >= 4 && gearN >= 5, m + ' makes ' + deckN + ' and ' + gearN); ok(w >= run(`CARD_MAKERS[${JSON.stringify(m)}].lower ? CARD_MAKER_CHARS.length : CARD_MAKER_CHARS.indexOf('a')`), m + '\'s letters\' widths: ' + w);   // (small letters only for a maker that writes them) ok(/^<svg/.test(logo), m + '\'s logo');
         }
     });
     check('every card in the game (162 of the deck, 94 of gear) has exactly one maker, and no maker makes a card that is not in the game', () => {
@@ -40,33 +41,33 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('THE PICTURES (node tools/goods.js; js/imgmap.js IMG_GOODS)');
-    const backs = J(`[...new Set(tacticIds().filter(id => cardMakerOf(id) && cardBackOf(id)).map(id => 'frame-' + cardMakerOf(id) + '-' + (cardLayoutOf(tacticType(id)) || tacticType(id)) + '-' + cardBackOf(id)))]`);
-    check('a product for each card and, for each maker, a frame and one in each layout (docs/CARD-MAKERS.md §4d), and one with each back its cards use (§4e; node tools/goods.js backs), no picture of anything else; each a WebP with its own fingerprint in the map', () => {
-        const have = fs.readdirSync(path.join(ROOT, 'img/goods')).filter(f => f[0] !== '.').sort(), want = alive.concat(MAKERS.map(m => 'frame-' + m), ...MAKERS.map(m => LAYOUTS.map(t => 'frame-' + m + '-' + t)), backs).map(n => n + '.webp').sort();
+    const backs = J(`[...new Set(tacticIds().filter(id => cardMakerOf(id) && cardBackOf(id) && !CARD_MAKERS[cardMakerOf(id)].flat).map(id => 'frame-' + cardMakerOf(id) + '-' + (cardLayoutOf(tacticType(id)) || tacticType(id)) + '-' + cardBackOf(id)))]`);
+    check('a product for each card (none for NEWPEAK\'s) and, for each maker, a frame and one in each layout (docs/CARD-MAKERS.md §4d), one with each back its cards use (§4e; node tools/goods.js backs) and one for each element it prints energy of (§4f; node tools/goods.js energy), no picture of anything else; each a WebP with its own fingerprint in the map', () => {
+        const have = fs.readdirSync(path.join(ROOT, 'img/goods')).filter(f => f[0] !== '.').sort(), want = alive.filter(id => FLAT.indexOf(made[id][0]) < 0).concat(PRINT.map(m => 'frame-' + m), ...PRINT.map(m => LAYOUTS.map(t => 'frame-' + m + '-' + t)), backs, ENERGY.map(k => 'frame-' + k)).map(n => n + '.webp').sort();
         same(want.filter(f => have.indexOf(f) < 0).join(), '', 'missing'); same(have.filter(f => want.indexOf(f) < 0).join(), '', 'left over'); const map = J('IMG_GOODS'); same(Object.keys(map).length, want.length, 'the map');
         for (const f of have) { const b = fs.readFileSync(path.join(ROOT, 'img/goods', f)); same(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 12), 'RIFFWEBP', f); same(map[f.slice(0, -5)], crypto.createHash('sha1').update(b).digest('hex').slice(0, 8), f + '\'s fingerprint (node tools/images.js)'); }
         same(new Set(Object.values(map)).size, want.length, 'two cards of one picture');
     });
     check('each has its 3D model in the studio (design/cards/makers/studio), so it can be baked again', () => {
-        const src = MAKERS.map(m => rd('design/cards/makers/studio/' + m + '.js')).join('\n'); same(alive.filter(id => !new RegExp('\\b' + id + '\\b').test(src)).join(), '', 'no model');
+        const src = MAKERS.filter(m => fs.existsSync(path.join(ROOT, 'design/cards/makers/studio/' + m + '.js'))).map(m => rd('design/cards/makers/studio/' + m + '.js')).join('\n'); same(alive.filter(id => !new RegExp('\\b' + id + '\\b').test(src)).join(), '', 'no model');
     });
-    check('they are small: a card\'s product 90 KB at most, all of them under 11 MB (each comes when its card is shown; 9 MB till the layouts and the backs, 2026-12-28)', () => {
-        let sum = 0; for (const f of fs.readdirSync(path.join(ROOT, 'img/goods'))) { const s = fs.statSync(path.join(ROOT, 'img/goods', f)).size; sum += s; ok(s < 90 * 1024, f + ' is ' + s); } ok(sum < 11 * 1024 * 1024, 'all: ' + sum);
+    check('they are small: a card\'s product 90 KB at most, all of them under 13 MB (each comes when its card is shown; 9 MB till the layouts and the backs, 11 till the energy cards\' artwork, 2026-12-28)', () => {
+        let sum = 0; for (const f of fs.readdirSync(path.join(ROOT, 'img/goods'))) { const s = fs.statSync(path.join(ROOT, 'img/goods', f)).size; sum += s; ok(s < 90 * 1024, f + ' is ' + s); } ok(sum < 13 * 1024 * 1024, 'all: ' + sum);
     });
 
     group('THE CARD (cardMakerFaceHTML)');
     check('a card of the game is drawn by its maker, with every part of the one card face once (its type, cost, name, who, target, effect, foot, rarity, state); a card with no maker is the plain face', () => {
         const bad = []; for (const [id, h, n] of J(`tacticIds().map(id => [id, cardFaceHTML(tacticFaceModel(id)), tacticFaceModel(id).name]).concat(${JSON.stringify(gear)}.map(id => { const c = equipCard(id); return [id, cardFaceHTML(_cdFaceModel(c, '')), c.name]; }))`)) {
             if (h.indexOf('<div class="fc-card mk mk-' + made[id][0] + (h.indexOf(' mk-light') > 0 ? ' mk-light' : '')) !== 0) bad.push(id + ' maker'); for (const c of ['fc-face', 'fc-art', 'fc-kind', 'fc-band', 'fc-name', 'fc-who', 'fc-fx', 'fc-foot', 'fc-frame', 'fc-mkn']) if (h.split('class="' + c).length !== 2) bad.push(id + ' ' + c);
-            if (h.indexOf('img/goods/' + id + '.webp?v=') < 0 || h.indexOf('img/goods/' + run(`_cmFrameOf(${JSON.stringify(id)})`) + '.webp?v=') < 0) bad.push(id + ' pictures'); if (/undefined|NaN/.test(h)) bad.push(id + ' undefined'); if (h.indexOf('>' + n.replace(/&/g, '&amp;') + '<') < 0) bad.push(id + ' name'); }
+            if ((h.indexOf('img/goods/' + id + '.webp?v=') < 0) !== (FLAT.indexOf(made[id][0]) >= 0) || h.indexOf('img/goods/' + run(`_cmFrameOf(${JSON.stringify(id)})`) + '.webp?v=') < 0) bad.push(id + ' pictures'); if (/undefined|NaN/.test(h)) bad.push(id + ' undefined'); if (h.indexOf('>' + n.replace(/&/g, '&amp;') + '<') < 0) bad.push(id + ' name'); }
         same(bad.join(' / '), '', 'cards'); ok(!/ mk /.test(run(`cardFaceHTML({ name: 'X', type: 'action' })`)), 'a sample has a maker');
         const pl = J(`EQUIP_PLAYER_CARDS.slice(0, 1).map(r => cardFaceHTML(_cdFaceModel(equipCard(r[0]), '')))`)[0]; ok(!/fc-card mk/.test(pl), 'a Player card has a maker');
     });
     check('each card type has its own layout (the owner, 2026-12-28: "Let\'s make each card type have its own layout"): its class, its frame and its parts; ACTION the one there was, with no class of its own', () => {
         const T = J(`tacticIds().map(id => [id, tacticType(id), cardFaceHTML(tacticFaceModel(id))]).concat(${JSON.stringify(gear)}.map(id => [id, 'worn', cardFaceHTML(_cdFaceModel(equipCard(id), ''))]))`), seen = {}, bad = [], n = (h, s) => h.split(s).length - 1;
         for (const [id, t, h] of T) { seen[t] = 1; const ly = (h.match(/ ly-(\w+)/) || [])[1] || '', pics = n(h, '<img class="fc-prod');
-            if (ly !== (t === 'action' ? '' : t)) bad.push(id + ' ' + t + ' as ' + ly); { const bk = run(`cardBackOf(${JSON.stringify(id)})`); if (h.indexOf('/frame-' + made[id][0] + (bk ? '-' + t + '-' + bk : ly ? '-' + ly : '') + '.webp') < 0) bad.push(id + ' frame'); if (/ mk[^"]* bk[ "]/.test(h) !== !!bk) bad.push(id + ' its words\' edge'); }
-            if (pics !== (t === 'twice' ? 2 : t === 'team' ? 3 : 1)) bad.push(id + ' ' + pics + ' pictures'); if (n(h, 'class="fc-no ') !== (t === 'twice' ? 2 : 0)) bad.push(id + ' its numbers'); if (n(h, 'class="fc-spec"') !== (t === 'worn' ? 1 : 0)) bad.push(id + ' its column'); }
+            if (ly !== (t === 'action' ? '' : t)) bad.push(id + ' ' + t + ' as ' + ly); { const flat = FLAT.indexOf(made[id][0]) >= 0, bk = flat ? '' : run(`cardBackOf(${JSON.stringify(id)})`); if (h.indexOf('/frame-' + made[id][0] + (bk ? '-' + t + '-' + bk : ly ? '-' + ly : '') + '.webp') < 0) bad.push(id + ' frame'); if (/ mk[^"]* bk[ "]/.test(h) !== !!bk) bad.push(id + ' its words\' edge'); }
+            if (pics !== (FLAT.indexOf(made[id][0]) >= 0 ? 0 : t === 'twice' ? 2 : t === 'team' ? 3 : 1)) bad.push(id + ' ' + pics + ' pictures'); if (n(h, 'class="fc-no ') !== (t === 'twice' ? 2 : 0)) bad.push(id + ' its numbers'); if (n(h, 'class="fc-spec"') !== (t === 'worn' ? 1 : 0)) bad.push(id + ' its column'); }
         same(bad.join(' / '), '', 'layouts'); same(Object.keys(seen).sort().join(), 'action,direct,modify,resonance,team,twice,worn', 'every type has a card');
     });
     check('what a deck card does is drawn behind its words (the owner, 2026-12-28: "an impact-like design in the back of these if they\'re extra damage, if they reduce damage and apply status make a different design", "If they supply energy design the bg that way"): read from its rule, none on a card that does none of them, none on gear', () => {
@@ -89,8 +90,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('THE LETTERS (fonts/makers)');
-    check('nine typefaces, each declared in the page, each a woff2 with its licence beside it; no color-mix, :has() or shadowBlur in the makers\' styles (old iPads)', () => {
-        const page = rd('game.html'), faces = [...page.matchAll(/@font-face\s*\{[^}]*font-family:\s*["']MK [^}]*url\(["']?(fonts\/makers\/[\w-]+\.woff2)/g)].map(m => m[1]); same(faces.length, 9, 'declared');
+    check('ten typefaces, each declared in the page, each a woff2 with its licence beside it; no color-mix, :has() or shadowBlur in the makers\' styles (old iPads)', () => {
+        const page = rd('game.html'), faces = [...page.matchAll(/@font-face\s*\{[^}]*font-family:\s*["']MK [^}]*url\(["']?(fonts\/makers\/[\w-]+\.woff2)/g)].map(m => m[1]); same(faces.length, 10, 'declared');
         for (const f of faces) { const b = fs.readFileSync(path.join(ROOT, f)); same(b.toString('latin1', 0, 4), 'wOF2', f); } const lic = fs.readdirSync(path.join(ROOT, 'fonts/makers/licenses')); ok(lic.length >= 8, 'licences: ' + lic.join());
         for (const l of lic) ok(/Open Font License|Apache License/i.test(rd('fonts/makers/licenses/' + l)), l); const css = page.split('\n').filter(l => /\.mk[ .\-]/.test(l)).join('\n'); ok(css.length > 1000 && !/color-mix|:has\(/.test(css), 'the styles');
     });

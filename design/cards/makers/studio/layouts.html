@@ -17,7 +17,7 @@ const scoop = (i, r) => `M${i + r} ${i}H${360 - i - r}A${r} ${r} 0 0 0 ${360 - i
 // ── WHERE ── panel: the words' ground (null: the whole card); holes: windows cut in a whole panel; seam: the line between them; at: the picture's middle; body: 0 the picture fills the card
 const LAY = {
     // MODIFY: words first, on a tab that plugs down into the picture: it goes ONTO one of your attacks
-    modify: { panel: 'M0 0H360V288H226L208 314H152L134 288H0ZM0 460H360V504H0Z', seam: 'M0 288H134L152 314H208L226 288H360', at: [180, 380] },
+    modify: { panel: 'M0 0H360V288H226L208 314H152L134 288H0ZM0 460H360V504H0Z', seam: 'M0 288H134L152 314H208L226 288H360', at: [180, 380], big: 122, dy: 8 },
     // ACT TWICE: the picture cut in two, the same thing twice
     twice: { panel: 'M0 284H360V504H0Z', seam: 'M0 284H360', cut: 'M250 0L128 284', half: 'M250 0H360V284H128Z', at: [180, 150] },
     // TEAM: three windows, one for each follower
@@ -26,8 +26,10 @@ const LAY = {
     direct: { panel: 'M124 0H360V504H124V296L144 252L124 208Z', seam: 'M124 0V208L144 252L124 296V504', at: [62, 252] },
     // RESONANCE: the whole card is the place; the words lie under its horizon
     resonance: { panel: 'M0 312Q180 214 360 312V504H0Z', seam: 'M0 312Q180 214 360 312', at: [180, 152], rings: 1 },
-    // ENERGY: the crystal and nothing else; its element on a strip
-    energy: { panel: 'M0 408H360V504H0Z', seam: 'M0 408H360', at: [180, 220], bare: 1 },
+    // ENERGY: its company's own picture of the element (../energy/art, made in ../energy/blender) and nothing else; its element on a strip
+    energy: { panel: 'M0 408H360V504H0Z', seam: 'M0 408H360', at: [180, 220], big: 268 },
+    // ACTION, for the two companies drawn here (their CO has `plain`); frames.html draws the others'
+    plain: { panel: 'M0 262H360V504H0Z', seam: 'M0 262H360', at: [180, 142], big: 158, dy: 18 },
     // GEAR: a shop tag: a punched hole, its picture in a window beside who wears it
     worn: { windows: [[26, 120, 174, 156]], at: [113, 198], punch: [322, 40, 12] },
 };
@@ -46,12 +48,9 @@ const CO = {
         over: `<div class="l" style="mix-blend-mode:multiply;opacity:.85">${svg(`<filter id="gw"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="4" seed="11"/><feColorMatrix values="0 0 0 0 .12  0 0 0 0 .11  0 0 0 0 .12  0 0 0 -13 5.3"/></filter><mask id="gm"><rect width="360" height="504" fill="#fff"/><path d="M51 9H337L351 23V467L323 495H23L9 481V51Z" fill="#000"/></mask><rect width="360" height="504" filter="url(#gw)" mask="url(#gm)"/>`)}</div>`,
         punch: '#ff4a12',
     },
-    motherwall: {
-        out: rr(0, 0, 360, 504, 52), bd: 'linear-gradient(160deg,#fffdf7,#ddd5c4 60%,#c2b8a4)', inn: rr(12, 12, 336, 480, 41),
-        art: ([x, y]) => fill(`radial-gradient(250px 260px at ${x}px ${y + 80}px,#7ff4e6 0,#1fa3b8 34%,#0f4a7c 68%,#0c2a52 100%)`, svg(`<g fill="none" stroke="#bff8ff">${range(7).map(i => `<path d="M${x - 70 - i * 30} ${y + 400}V${y + 28}A${70 + i * 30} ${70 + i * 30} 0 0 1 ${x + 70 + i * 30} ${y + 28}V${y + 400}" stroke-width="${9 - i}" opacity="${0.34 - i * 0.04}"/>`).join('')}</g>`)),
-        panel: () => fill('linear-gradient(180deg,#f9f5ec 40%,#ece5d6)'), seam: d => svg(line(d, 16, 'rgba(12,42,82,.28)', 'transform="translate(0 3)"') + line(d, 11, '#fffdf7') + line(d, 2, 'rgba(90,72,40,.25)', 'transform="translate(0 6)"')),
-        win: d => svg(line(d, 14, 'rgba(90,72,40,.3)', 'transform="translate(0 2)"') + line(d, 10, '#fffdf7') + line(d, 2, '#12a5a8')), over: '', punch: '#12a5a8',
-    },
+    // MOTHERWALL (the owner, 2026-12-28: "needs new logo and vibe", "Fallout shelter"): poured concrete, steel rims, olive enamel plates, made in Blender (../energy/blender/s_mwlayouts.py -> motherwall-frames/<layout>.webp,
+    // its windows clear; room.webp, the shelter's orange wall, behind them). PLATE: where a back may be drawn, the screws left out
+    motherwall: { plain: 1, pic: 1, k: { team: [[65, 162, .5], [295, 162, .5], [180, 146, .72]], direct: [[66, 252, 1.22]], worn: [[118, 198, .62]], modify: [[180, 372, 1]], twice: [[92, 160, .9], [268, 160, .9]], plain: [[180, 140, 1]], resonance: [[180, 150, 1.05]], energy: [[180, 200, 1.1]] } },
     morewatt: {
         out: 'M0 26H96L108 0H252L264 26H360V504H0Z', bd: 'conic-gradient(from 210deg at 50% 40%,#ff2fae,#ffe52a,#5ff6ff,#ff2fae,#fff36a,#7a4bff,#5ff6ff,#ff2fae)', inn: 'M8 34H101L113 8H247L259 34H352V496H8Z',
         art: ([x, y]) => fill(`repeating-conic-gradient(from 0deg at ${x}px ${y}px,#ffe11f 0 9deg,#ffc400 9deg 18deg)`, `<div class="l" style="background:radial-gradient(circle,#ff2fae 34%,transparent 37%) 0 0/13px 13px;-webkit-mask:linear-gradient(200deg,transparent 45%,#000 120%);mask:linear-gradient(200deg,transparent 45%,#000 120%)"></div>`),
@@ -85,6 +84,12 @@ const CO = {
         panel: () => fill('linear-gradient(180deg,#fffdf4,#fff6d8)', `<div style="inset:10px;opacity:.05;font:900 30px/1.02 archivo;color:#d3101a;letter-spacing:.06em;overflow:hidden;word-break:break-all;font-style:italic">${range(170).map(() => '88').join(' ')}</div>`),
         seam: d => svg(line(d, 15, '#14110b') + line(d, 10, '#ffe11f')), win: d => svg(line(d, 13, '#14110b') + line(d, 8, '#ffe11f')), over: svg(`<path d="${rr(5, 5, 350, 494, 18)}" fill="none" stroke="#ffe11f" stroke-width="5"/>`), punch: '#d3101a',
     },
+    // NEWPEAK (the owner, 2026-12-28: "It's just a flat pyramid shape", no crystals, no decorations): nothing but its striped pyramid, flat, white on green; its card comes to a peak
+    newpeak: {
+        plain: 1, flat: 1, out: 'M14 30L174 1.5Q180 .5 186 1.5L346 30Q360 32.5 360 46V490Q360 504 346 504H14Q0 504 0 490V46Q0 32.5 14 30Z', bd: '#ffffff', inn: 'M16 38L180 9.5L344 38Q352 40 352 48V488Q352 496 344 496H16Q8 496 8 488V48Q8 40 16 38Z',
+        art: ([x, y, z]) => { const B = [[0, .269], [.307, .464], [.506, .627], [.674, .764], [.816, .878], [.934, .975]], h = z || 220, w = h * 1.24, t = y - h / 2; return fill('#00936e', svg(`<g fill="#ffffff">${B.map(([a, b]) => `<path d="M${x - w / 2 * a} ${t + h * a}H${x + w / 2 * a}L${x + w / 2 * b} ${t + h * b}H${x - w / 2 * b}Z"/>`).join('')}</g>`)); },
+        panel: () => fill('#ffffff'), seam: () => '', win: () => '', over: svg(line('M16 38L180 9.5L344 38Q352 40 352 48V488Q352 496 344 496H16Q8 496 8 488V48Q8 40 16 38Z', 3, '#ffffff')), punch: '#00936e',
+    },
     // OFFBRAND: somebody else's card, and tape
     offbrand: {
         out: 'M4 9L58 3L130 8L206 1L290 7L352 2L357 78L351 160L358 248L352 330L359 420L353 499L270 502L188 496L96 503L9 498L2 410L8 316L1 226L7 120Z', bd: '#b98d5a', inn: 'M4 9L58 3L130 8L206 1L290 7L352 2L357 78L351 160L358 248L352 330L359 420L353 499L270 502L188 496L96 503L9 498L2 410L8 316L1 226L7 120Z',
@@ -93,28 +98,44 @@ const CO = {
         seam: d => svg(line(d, 18, 'rgba(20,8,2,.35)', 'transform="translate(0 3)"') + line(d, 15, '#b3b7bd') + line(d, 7, '#c4c8ce')), win: d => svg(line(d, 12, 'rgba(20,8,2,.4)', 'transform="translate(0 2)"') + line(d, 8, '#b3b7bd')), over: '', punch: '#7a1010',
     },
 };
-</script><script src="backs.js"></script><script>
+</script><script src="backs.js"></script><script src="symbols.js"></script><script>
 let uid = 0;
-function frame(m, t, b) {   // (b: what the card does, behind its words: backs.js. ACTION's frame is the baked one, its back drawn over it)
+// its little logo, its company's symbol in the element's colour, where a card's cost would be (NEWPEAK's whole card is its symbol: none)
+const COIN = { grudge: '#17191e', motherwall: '#3c4718', morewatt: '#1a0d3a', kelvin: '#0b1017', honeybane: '#faf4e2', elsewhere: '#f4eeff', double8: '#fff7dc' };
+const coin = (m, el) => !COIN[m] ? '' : `<svg viewBox="0 0 38 42" style="left:19px;top:21px;width:61px;height:67px"><path d="M19 1L36.5 11V31L19 41L1.5 31V11Z" fill="${COIN[m]}" stroke="${elInk(m, el)}" stroke-width="2.5"/><svg x="7" y="9" width="24" height="24" viewBox="0 0 200 200" overflow="visible">${SYMBOL[m](elInk(m, el))}</svg></svg>`;
+const img = (src, x, y, w, h) => `<img src="${src}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;max-width:none">`;
+const PLATE = { action: 'M32 266H328Q342 266 342 280V472Q342 486 328 486H32Q18 486 18 472V280Q18 266 32 266Z', modify: 'M40 18H320Q342 18 342 40V262Q342 280 324 280H230L212 308H148L130 280H36Q18 280 18 262V40Q18 18 40 18Z', team: 'M32 226H328Q342 226 342 240V472Q342 486 328 486H32Q18 486 18 472V240Q18 226 32 226Z', resonance: 'M18 318Q180 230 342 318V472Q342 486 328 486H32Q18 486 18 472Z' },
+    SCREW = { action: [[32, 280], [328, 280], [32, 472], [328, 472]], modify: [[32, 266], [328, 266]], team: [[32, 240], [328, 240], [32, 472], [328, 472]], resonance: [[32, 472], [328, 472]] };
+function framePic(m, t, b, el) {   // a company whose frames are pictures (motherwall)
+    const l = t === 'action' ? 'plain' : t, bk = b ? backOf(m, t, b) : '', cut = b ? PLATE[t] + SCREW[t].map(([x, y]) => `M${x - 8} ${y}a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z`).join('') : '';
+    const K = CO[m].k[l], room = el ? img(`../energy/art/${m}-${el}.webp`, 0, -6, 360, 420) : K.map(([x, y, k], i) => clip(t === 'team' ? hexp(x, y, i === 2 ? 74 : 54) : t === 'twice' ? (i ? 'M240 0H360V284H133Z' : 'M0 0H240L133 284H0Z') : 'M10 10H350V494H10Z', img('motherwall-frames/room.webp', x - 180 * k, y - 301 * k, 360 * k, 504 * k), 'background:#33160a')).join('');
+    return clip(rr(4, 4, 352, 496, 38), fill('#33160a', room)) + img(`motherwall-frames/${l}.webp`, 0, 0, 360, 504) + (b ? `<div class="l" style="clip-path:path(evenodd,'${cut}')">${bk}</div>` : '') + (el ? coin(m, el) : '');
+}
+function frame(m, t, b, el) {   // (b: what the card does, behind its words: backs.js. ACTION's frame is the baked one, its back drawn over it; el: an energy card's element)
+    if (CO[m].pic) { const k = ++uid; return framePic(m, t, b, el).replace(/id="(\w+)"/g, `id="$1_${k}"`).replace(/url\(#(\w+)\)/g, `url(#$1_${k})`); }
     if (t === 'action') { const C = CO[m], k = ++uid, h = `<img src="../../../../img/goods/frame-${m}.webp" style="left:0;top:0;width:360px;height:504px">` + clip(C.inn, backOf(m, t, b)); return h.replace(/id="(\w+)"/g, `id="$1_${k}"`).replace(/url\(#(\w+)\)/g, `url(#$1_${k})`); }
-    const C = CO[m], L = LAY[t], holes = (L.holes || []).map(h => hexp(...h)).concat((L.windows || []).map(w => rr(...w, m === 'motherwall' ? 22 : m === 'kelvin' || m === 'grudge' ? 0 : 10))); let s = '';
+    const C = CO[m], L = LAY[t], holes = (L.holes || []).map(h => hexp(...h)).concat((L.windows || []).map(w => rr(...w, m === 'kelvin' || m === 'grudge' ? 0 : 10))); let s = '';
     const A = at => C.art(at);
-    if (L.panel) {
-        s = A(L.at);
+    if (el && m === 'newpeak') s = img(`../energy/art/${m}-${el}.webp`, 0, 0, 360, 504);
+    else if (el) s = fill('#101218', img(`../energy/art/${m}-${el}.webp`, 0, 0, 360, 420)) + clip(L.panel, C.panel()) + C.seam(L.seam) + coin(m, el);
+    else if (L.panel) {
+        s = A(C.flat && L.big ? [L.at[0], L.at[1] + (L.dy || 0), L.big] : L.at);
         if (t === 'twice') s += clip(L.half, A([252, 150]) + fill('rgba(8,10,20,.3)')) + C.seam(L.cut).replace('rotate(25)', 'rotate(-40)');
         if (L.rings) s += svg(`<g fill="none" stroke="#fff">${range(6).map(i => `<ellipse cx="180" cy="170" rx="${72 + i * 46}" ry="${58 + i * 37}" stroke-width="${4 - i * 0.5}" opacity="${0.5 - i * 0.07}"/>`).join('')}</g>`);
-        if (C.head && (t === 'twice' || t === 'resonance' || t === 'energy')) s += svg(C.head);
+        if (C.head && (t === 'twice' || t === 'resonance')) s += svg(C.head);
         s += clip(L.panel, C.panel()) + (b ? backOf(m, t, b) : '') + C.seam(L.seam);
     } else {
         s = C.panel() + (b ? backOf(m, t, b) : '');
-        (L.holes || L.windows).forEach((h, i) => { const at = L.holes ? [h[0], h[1]] : [h[0] + h[2] / 2, h[1] + h[3] / 2]; s += clip(holes[i], A(at)) + C.win(holes[i]); });
+        (L.holes || L.windows).forEach((h, i) => { const at = L.holes ? [h[0], h[1], C.flat ? h[2] * 1.22 : 0] : [h[0] + h[2] / 2, h[1] + h[3] / 2]; s += clip(holes[i], A(at)) + C.win(holes[i]); });
     }
-    if (L.punch) { const [x, y, r] = L.punch, k = m === 'kelvin' ? [250, 34, 11] : m === 'motherwall' ? [306, 52, 12] : m === 'morewatt' ? [180, 28, 9] : m === 'honeybane' ? [300, 44, 12] : [x, y, r]; s += svg(`<circle cx="${k[0]}" cy="${k[1]}" r="${k[2] + 6}" fill="none" stroke="${C.punch}" stroke-width="6"/><circle cx="${k[0]}" cy="${k[1]}" r="${k[2]}" fill="#05070d"/>`); }
+    if (L.punch) { const [x, y, r] = L.punch, k = m === 'kelvin' ? [250, 34, 11] : m === 'morewatt' ? [180, 28, 9] : m === 'honeybane' ? [300, 44, 12] : [x, y, r]; s += svg(`<circle cx="${k[0]}" cy="${k[1]}" r="${k[2] + 6}" fill="none" stroke="${C.punch}" stroke-width="6"/><circle cx="${k[0]}" cy="${k[1]}" r="${k[2]}" fill="#05070d"/>`); }
     // (each frame's own ids, so that two on a page never share a pattern)
-    const h = clip(C.out, fill(C.bd) + clip(C.inn, s + '<div class="l shine"></div>') + C.over), k = ++uid; return h.replace(/id="(\w+)"/g, `id="$1_${k}"`).replace(/url\(#(\w+)\)/g, `url(#$1_${k})`);
+    const h = clip(C.out, fill(C.bd) + clip(C.inn, s + (C.flat || el ? '' : '<div class="l shine"></div>')) + C.over), k = ++uid; return h.replace(/id="(\w+)"/g, `id="$1_${k}"`).replace(/url\(#(\w+)\)/g, `url(#$1_${k})`);
 }
 // ?only=grudge-modify,...: these alone; ?backs=grudge-modify-impact,...: these with what they do behind their words, and nothing else
 const Q = new URLSearchParams(location.search), want = Q.get('only'), show = (id, h) => { const d = document.createElement('div'); d.className = 'f'; d.id = id; d.innerHTML = h; document.body.appendChild(d); };
-if (Q.get('backs')) for (const id of Q.get('backs').split(',')) show(id, frame(...id.split('-')));
-else for (const t in LAY) for (const m in CO) { const id = m + '-' + t; if (!want || want.split(',').some(w => id.includes(w))) show(id, frame(m, t)); }
+if (Q.get('energy')) for (const id of Q.get('energy').split(',')) { const [m, e] = id.split('-'); show(m + '-energy-' + e, frame(m, 'energy', '', e)); }   // (?energy=grudge-fire,...: the energy cards)
+else if (Q.has('plain')) { for (const m in CO) if (CO[m].plain) show(m, frame(m, 'plain')); }   // (?plain: ACTION's, of the companies drawn here)
+else if (Q.get('backs')) for (const id of Q.get('backs').split(',')) show(id, frame(...id.split('-')));
+else for (const t in LAY) for (const m in CO) if (t !== 'plain' && t !== 'energy') { const id = m + '-' + t; if (!want || want.split(',').some(w => id.includes(w))) show(id, frame(m, t)); }
 </script>
