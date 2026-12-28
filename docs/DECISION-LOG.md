@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-28 — OUT OF OFFICE, BLOOM's robot
+- **Decided by interview** (the owner): a gentle hula dancer, a hologram on a floating disc-shaped computer with a flower lei round it, hanging out in the Casino; she heals first and hits when her followers are well; beaten, she flickers and bows; the first win gives a BLOOM egg and a BLOOM energy card.
+- **Status:** designed in part; three drafts of her body to pick from; nothing built.
+- **Source:** `CONVERSION.md` §15.
+
 ### 2026-12-28 — GLYPH's cards: real ruins behind the gem, and the shape of a card
 - **Decision** (the owner): "Can we make the glyph cards have real pictures of ruins in the background"; "I don't like how they don't look like cards like they have like a thick order on the right side and I don't like how the top left has that hexagon there next to the logo that needs to be polished up to where it rests in a golden ratio like area"; of three frames, "B" circled.
 - **Supersedes** the black slab with a white side, the hexagon in the top left corner and the plain lit wall behind the gem. The gem and the logo are as they were.
