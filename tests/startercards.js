@@ -86,10 +86,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify([D.huddle, D.soft, D.hit, D.again]), '[true,"0.75,0.75,0.75",[0.75,1,1,0.75],false]', 'HUDDLE');
     });
 
-    const Y = J(`(function(){ const o = {}; const { f } = __one(['spare_change'], []), en = () => cardBattleEnergyOf(f).filter(e => e === 'none').length, turn = () => { _cbEnLapse(); const n = en(); _cb.round++; return n; }, r0 = _cb.round; o.el = f.element; o.play = cardBattlePlay(f, 'chance', 'spare_change', true); o.on = en(); cardBattleAttach && _cbEnMake(f, 'none');   /* (and one more NEUTRAL, not the card's: that lapses as ever) */
+    const Y = J(`(function(){ const o = {}; const { f } = __one(['spare_change'], []), en = () => cardBattleEnergyOf(f).filter(e => e === 'none').length + (typeof cardBattleStickOn === 'function' && cardBattleStickOn() ? _cbStoreOf(_cb).filter(e => e === 'none').length : 0), turn = () => { _cbEnLapse(); const n = en(); _cb.round++; return n; }, r0 = _cb.round; o.el = f.element; o.stick = typeof cardBattleStickOn === 'function' && cardBattleStickOn(); if (o.stick) _cbStoreOf(_cb).length = 0; o.play = cardBattlePlay(f, 'chance', 'spare_change', true); o.on = en(); cardBattleAttach && _cbEnMake(f, 'none');   /* (and one more NEUTRAL, not the card's: that lapses as ever) */
         o.two = en(); o.kept = turn(); o.next = turn(); _cb.round = r0; f._cbSpare = null; return o; })()`);
     check('SPARE CHANGE\'s energy stays on its follower through the end of the next round, then lapses (the card is its whole turn: it lapsed the round it was played in, before it could pay for anything, till 2026-12-27); any other NEUTRAL energy on it lapses as ever', () => {
-        ok(Y.el !== 'none', 'a follower with an element: ' + Y.el); same(JSON.stringify([Y.play, Y.on, Y.two, Y.kept, Y.next]), '[true,1,2,1,0]', 'played, with another, its round over, the next over');
+        ok(Y.el !== 'none', 'a follower with an element: ' + Y.el); same(JSON.stringify([Y.play, Y.on, Y.two, Y.kept, Y.next]), Y.stick ? '[true,1,2,2,2]' : '[true,1,2,1,0]', Y.stick ? 'ENERGY ON A CREATURE (the owner, 2026-12-28; js/cardbattle.js): with the bank nothing lapses, so both are still yours, on it or in your bank, its round over and the next' : 'played, with another, its round over, the next over');
     });
 
     group('IN A REAL BLOW (js/helpers.js applyDamage): the cards whose effect is on damage taken or dealt, struck for real');
