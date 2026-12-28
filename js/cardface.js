@@ -62,7 +62,7 @@ function cardFacePlain(t) { return String(t == null ? "" : t).replace(/\[\[([^\]
 // the foot may carry <b> and nothing else
 function _cfFoot(t) { return _cfaceEsc(t).replace(/&lt;(\/?)b&gt;/g, "<$1b>"); }
 // Which strip of an attack's picture this face's short window shows: 35% down (game.html .fc-art.pic), but these forms' (METAL's, 2026-12-27: DEADWEIGHT's hook hangs low, SILVERHOOD's hood stands high;
-// only until METAL has its species borders, whose window is their own, js/formcards.js).
+// only on the face without a species border, the battle screen before the uniform one; theirs has a window of its own, js/formcards.js).
 const CARD_FACE_PIC_Y = { deadweight: 54, silverhood: 24 };
 function _cfacePicY(pic) { const m = /cards\/attack\/([a-z]+)_/.exec(pic), y = m && CARD_FACE_PIC_Y[m[1]]; return y ? ";background-position:center " + y + "%" : ""; }
 function cardFaceHTML(o) {

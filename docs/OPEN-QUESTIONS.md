@@ -1838,6 +1838,15 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 
 ## GROUND's cards and DIG (2026-12-27, build `2026-11-17zf`; `CARD-REDESIGN.md` §6.9)
 ~~The list; DIG taking the last energy spent, to the hand; TREMOR STEP at 1 for anyone; Brak's deck~~ (answered 2026-12-27: "build Ground").
+- **GOLD RUSH: does it count energy DUG from the enemy's pile, or only from yours?** The owner, 2026-12-27: "I think Gold Rush should only work on your energy", then "No, it should be for both piles [...] I don't know, I'm thinking." Until settled it counts both, as its words say.
+- DIG reaches both discard piles since 2026-12-27: from about round 5 a PAY DIRT gives you 3 energy and about 2 of them were the enemy's. Too strong for 1 energy?
 - To see in play: does PAY DIRT bring an Ultimate too soon (if so, DIG 2)? Is GOLD RUSH reached often enough to be worth its place? Does LOOSE EARTH make battles slower without making them better?
 - Brak hardly ever plays CAVE-IN: most of his energy is saved for SINKHOLE. Give it a better chance (more energy in his deck, or CAVE-IN before SINKHOLE), or leave it a rare surprise?
 - Should CAVE-IN come in packs before a player has any GROUND energy (Brak beaten)? Today it can, and cannot be played until then.
+
+## ROCK's cards (2026-12-27, build `2026-11-17zk`; `CARD-REDESIGN.md` §6.10)
+~~The list; WRECKING BALL burning 6 of your own pile; DUMP TRUCK throwing your own cards away; the OVERLOADs on GRUDGE HEAVY's older cards; GRAVEL's deck~~ (answered 2026-12-27: "build Rock").
+- To see in play: is HEAVY LOAD too much late in a battle, above all with HURL and ROCK BOTTOM on one attack (4.75 times)? Does anyone play DUMP TRUCK for the pile, or only for its push? Is six cards from before this round too many for WRECKING BALL (it can be played from about round 5 or 6)?
+- Gravel hardly ever plays DUMP TRUCK: he keeps it for a form that cannot strike, and his seldom cannot. Let him play it early to fill his pile, or leave it a rare one?
+- ROCK energy cannot be won in ordinary play while the rubble keeps GRAVEL shut in, so no card of the draft needs it. If the rubble is to be cleared one day, LANDSLIDE could cost 3 and hit harder.
+- EXPIRATION DATE (TOXIC) grows more slowly since the fresh hand every round. Raise it from 5% a card, or leave it?

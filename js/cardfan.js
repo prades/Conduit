@@ -444,12 +444,12 @@ function _cfBuild(html) {
         if (its && !dull && !enr && !burning && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine) && !(s.dataset.kind === "chance" && typeof cardWayCould === "function" && cardWayCould(its, s.dataset.id, live))) continue;   // (one it could play CHEAP is shown, to be set so: js/cardburn.js)
         const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o); d.classList.add("cf-card", "cf-hand"); d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
         if (o && typeof _cdCard === "function") d.appendChild(_cdCard(o, "")); else d.classList.add("cf-plain");
-        const here = !dull && s === hereAt; if (o && !dull && s.dataset.kind === "chance" && typeof cardWayFace === "function" && (here || !(hereAt && hereAt.dataset.id === s.dataset.id))) cardWayFace(d, s.dataset.id);
+        const here = !dull && s === hereAt; if (o && !dull && /^(chance|team)$/.test(s.dataset.kind) && typeof cardWayFace === "function" && (here || !(hereAt && hereAt.dataset.id === s.dataset.id))) cardWayFace(d, s.dataset.id);
         if (o && !dull && /^(chance|team)$/.test(s.dataset.kind) && typeof cardPackFace === "function") { cardPackFace(d, s.dataset.id, its); cardThawFace(d, s.dataset.id, its); }   // (MULTIPACK: the second MOREWATT! card of the round, 1 less, js/cardburn.js)
         const st = s.querySelector("small"); if (st && o && !/^(FREE|READY|\d+ ENERGY)$/.test(String(st.textContent).trim())) { const tb = uniOn && typeof uniCardPrice === "function" ? uniCardPrice(d, st.textContent) : _cfTab(st.textContent); if (tb) d.appendChild(tb); }   // (THE UNIFORM BATTLE SCREEN: what it costs is its gem's alone, js/battleui.js uniCardPrice) // (a long tab in a smaller face, so it is not cut)
         if (dull) { d.classList.add("cf-dulled"); const m = document.createElement("i"); m.className = "cf-dullmark"; m.textContent = "DISCARD"; d.appendChild(m); }
         if (_cfDullable(s)) { const b = document.createElement("button"); b.type = "button"; const own = burning && s.dataset.id === burning, brn = !!burning && !dull && !own; b.className = "cf-dull" + (dull || own ? " undo" : "") + (own ? " own" : "") + (brn ? burning === "on_ice" ? " burn ice" : burning === "trade" ? " burn give" : " burn" : ""); b.setAttribute("data-dk", s.dataset.kind === "energy" ? "energy" : "tactic"); b.setAttribute("data-did", s.dataset.id || "");
-            if (here) { b.className = "cf-dull here"; if (burning) b.hidden = true; } b.textContent = here ? "\u21ba PUT BACK" : dull ? "\u21ba KEEP" : own ? "\u21ba PUT AWAY" : brn ? burning === "on_ice" ? "ICE" : burning === "trade" ? "GIVE" : "BURN" : "\u2715 DISCARD"; b.setAttribute("aria-label", (here ? "Put back in your discard pile " : dull ? "Keep " : own ? "Put away " : brn ? burning === "on_ice" ? "Put on ice " : burning === "trade" ? "Give up " : "Burn " : "Discard ") + String(s.title || s.dataset.id || "the card").split(":")[0]); d.appendChild(b); }
+            if (here) { b.className = "cf-dull here"; if (burning) b.hidden = true; } b.textContent = here ? "\u21ba PUT BACK" : dull ? "\u21ba KEEP" : own ? "\u21ba PUT AWAY" : brn ? burning === "on_ice" ? "ICE" : burning === "trade" ? "GIVE" : burning === "hurl" ? "DISCARD" : "BURN" : "\u2715 DISCARD"; b.setAttribute("aria-label", (here ? "Put back in your discard pile " : dull ? "Keep " : own ? "Put away " : brn ? burning === "on_ice" ? "Put on ice " : burning === "trade" ? "Give up " : burning === "hurl" ? "Discard " : "Burn " : "Discard ") + String(s.title || s.dataset.id || "the card").split(":")[0]); d.appendChild(b); }
         rise(d); el.appendChild(d);
     } };
     const doOwn = () => { const art = own.map(s => s.querySelector(".cb-art")).filter(Boolean)[0], pic = art && art.style ? art.style.backgroundImage : "";   // (the creature's picture: one of its attacks')
@@ -675,7 +675,11 @@ const CARD_AURA = {
     col: "#5ff0ff", rim: "#c8fdff", dark: "rgba(4,36,56,0.45)",   // its light (a bright cyan, apart from the gold of the square under the finger), its rim, and a thin dark line under the rim (seen on the pale floor)
     fill: [0.07, 0.45], held: 1.35, // the hex's light from its middle (faint: the creature stands there) to its rim; with a card picked up, this much stronger
     glow: 0.3, glowW: 12,   // the soft light round the rim (a wide faint stroke, points)
-    breathe: 0.12           // how far the light rises and falls (a slow pulse)
+    breathe: 0.12,          // how far the light rises and falls (a slow pulse)
+    // ONLY WHILE A CARD IS HELD (the owner, 2026-12-27, of the lit hexes under their followers with nothing picked up: "These little highlighted tiles are still happening [...] What are they?"; 2026-12-28:
+    // "Only show the cyan tiles while I'm holding a card"): no light for the cards merely in sight; the hexes light for the card dragged, or the one risen in the fan (the agent's reading of "holding":
+    // a card tapped up counts, as it has since 2026-12-05), and go out when it is let go or put down
+    heldOnly: true
 };
 function cardAuraOn() { return typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]aura=off(&|$)/.test(location.search || "")); }
 const _ca = { key: "", list: [], heldOn: false, turn: null, tn: 0 };
@@ -747,7 +751,8 @@ function _caKey(H) {
 }
 function cardAuraUpdate(force) {
     if (!cardAuraOn() || !_caYourRound()) { _ca.list = []; _ca.key = ""; _ca.heldOn = false; return _ca.list; }
-    const H = _caHeld(), k = _caKey(H);
+    const H = _caHeld(); if (!H && CARD_AURA.heldOnly) { _ca.list = []; _ca.key = ""; _ca.heldOn = false; return _ca.list; }   // (ONLY WHILE A CARD IS HELD, the owner, 2026-12-28: below)
+    const k = _caKey(H);
     if (force || k !== _ca.key) { _ca.key = k; _ca.heldOn = !!H; try { _ca.list = _caList(H); } catch (e) { _ca.list = []; } }
     return _ca.list;
 }

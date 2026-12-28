@@ -741,15 +741,16 @@ function diceRollAll(units, rng) { const out = []; for (const u of units || []) 
 // (floor x0.30); any other face, or no live face at all, gains a POWER face beside it. Duplicates stack
 // on the same face. Returns what it did, for the log; null outside a battle.
 const DICE_TEMPER_STEP = 0.25;
-function diceTemperApply(u) {
+function diceTemperApply(u, n) {   // (n: how many steps at once; TEMPER OVERLOADED 2, js/cardburn.js: with no face showing, the POWER face it gains is a step stronger)
+    n = n > 1 ? n : 1;
     const st = diceStateOf(u); if (!st || !u || u.dead) return null;
     const live = diceLiveFaces(u);
     const dmg = f => f.face === "coil" ? (DICE_BATTLE.coilMult[u.role] || DICE_BATTLE.coilMult.brawler) : DICE_BATTLE.mult[f.face] || 0;
     let f = live.filter(x => dmg(x) > 0).sort((a, b) => dmg(b) - dmg(a))[0]
         || live.find(x => DICE_KIT_NUM.includes(x.face)) || null;
-    if (!f) { f = { face: "power", until: Infinity, bonus: true, temper: 0 }; st.faces.push(f);
-        return { face: "power", gained: true, mult: DICE_BATTLE.mult.power }; }
-    f.temper = (f.temper || 0) + 1;
+    if (!f) { f = { face: "power", until: Infinity, bonus: true, temper: n - 1 }; st.faces.push(f);
+        return { face: "power", gained: true, mult: DICE_BATTLE.mult.power + DICE_TEMPER_STEP * (n - 1) }; }
+    f.temper = (f.temper || 0) + n;
     const out = { face: f.face, stacks: f.temper };
     if (dmg(f) > 0) out.mult = dmg(f) + DICE_TEMPER_STEP * f.temper;
     return out;

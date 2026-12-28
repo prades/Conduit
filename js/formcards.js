@@ -13,10 +13,11 @@
 //   THE STYLES    game.html's ".fk" rules
 // Which attacks "have no element", the basic attack and the Ultimate wearing the look too, when a condition counts as met, the words of the kind line and every size are the agent's, PROVISIONAL.
 const FORM_CARDS = {
-    pic: { rotshard: -66 },   // how far up an attack's picture (360 x 504, the card's own size) sits in the window: -34, but these
+    pic: { rotshard: -66, deadweight: -98 },   // how far up an attack's picture (360 x 504, the card's own size) sits in the window: -34, but these
     W: [264, 381, 314, 540, 381, 658, 406, 614, 611, 656, 629, 665, 578, 678, 665, 697, 645, 550, 666, 593, 552, 649, 693, 332, 427, 693, 521, 899, 701, 695, 626, 695, 654, 609, 577, 675, 663, 985, 702, 662, 620],   // its letters' widths (GL Saira, thousandths of their size, in CHARS' order), so a name is as big as fits and never cut
     CHARS: " !'+-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ",
     name: 24, room: 164, foot: 10, footRoom: 172,   // a name's biggest letters and the width it has (px of 225); the bottom line's
+    friends: { acceleratorbug: 1 },   // an Ultimate that hits only by its friends' hits (LAUNCH THE TEAM): it has no damage type of its own, and is not without damage
     fx: [[44, 18], [60, 16], [72, 14.4], [94, 12.4], [999, 11.9]],   // the words' size by how many there are
     TYPE: { basic: "BASIC ATTACK", move: "SECONDARY", ult: "" }, BAND: { basic: "ATTACK", move: "ATTACK", ult: "ULTIMATE", walk: "MOVE", block: "BLOCK" }
 };
@@ -40,7 +41,8 @@ function formCardNameSize(name) { return Math.floor(Math.min(FORM_CARDS.name, FO
 function _fcKind(o, w) {   // the line under its name: what attack it is and the kind of its damage; how far it moves; what its block does
     if (w.kind === "walk") return String(o.footL || "").replace(/<\/?b>/g, "").toUpperCase(); if (w.kind === "block") return "HALF PHYSICAL DAMAGE"; if (w.equip) return "CARD ATTACK";
     const L = t => t === "elemental" ? (typeof energyLabel === "function" ? energyLabel(w.el) : w.el).toUpperCase() : (typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : t).toUpperCase();
-    return [FORM_CARDS.TYPE[w.kind], w.types.length ? w.types.map(L).join(" + ") : w.kind === "ult" ? "NO DAMAGE" : ""].filter(Boolean).join(" \u00b7 ");
+    const none = w.kind === "move" && w.types.indexOf("elemental") < 0 && /\bno damage\b/i.test(cardFacePlain(o.fx));   // (its own words say it hurts no one: the ACCELERATOR BUG's FAST LANE, 2026-12-27; an Elemental one keeps its element's name, the BLIGHT SPIDER's TOXIC THREAD)
+    return [FORM_CARDS.TYPE[w.kind], !none && w.types.length ? w.types.map(L).join(" + ") : w.kind === "ult" && FORM_CARDS.friends[w.form] ? "EACH FRIEND'S OWN HIT" : none || w.kind === "ult" ? "NO DAMAGE" : ""].filter(Boolean).join(" \u00b7 ");
 }
 // a follower's own card (js/cardface.js cardFaceHTML's model, o.form the above)
 function formCardFaceHTML(o) {

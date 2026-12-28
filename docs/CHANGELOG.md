@@ -2,7 +2,41 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-28
+
+### Build `2026-11-17zm` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zl`; on main on the owner's "Push it", 2026-12-28) · THE CYAN TILES ONLY WHILE A CARD IS HELD; A TAP ON A CREATURE ON THE FLOOR PULLS UP ITS ATTACKS
+- **The owner:** "Only show the cyan tiles while I'm holding a card"; "Also need to make it whenever you select a creature on the map tiles, that it will select the creature's attacks as well. I mean, it will pull them up."
+- **The cyan tiles** (the hexes a card can be used on) light only for a card dragged or risen in the fan; with nothing held, none. The agent's reading: a card tapped up counts as held.
+- **A tap on one of your followers on the floor** shows its cards in the fan, as a tap on its tile does; it is still picked up to move as before.
+- **Verified:** `cardfan` (26; nothing held: no light, an energy card held: your three, let go: out; the shown one's basic card held: the enemy it reaches), `cardbattle` (401; the one tapped on the floor is the one shown, still shown put down, another shown in its place), `uniform`, `glass`. In a real browser on the uniform screen: no light with nothing held (a picture); a real pointer tap on a follower on the floor, and its BASIC, Secondary, BLOCK and MOVE cards in the fan; no error. **After the push the full run on `zm`** (commit `00558f98`, 167 suites, 18.1 min): all passing. **Not verified:** on an iPad; by a person.
+
 ## 2026-12-27
+
+### Build `2026-11-17zl` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zk`; on main on the owner's "Push", 2026-12-28) · DIG REACHES BOTH DISCARD PILES
+- **Why:** the owner, 2026-12-27: "ground being able to dig for energy that has been discarded on either side of the field"; of a pile to pick: "can't you just, like, go to both piles?"; then "Go ahead".
+- **DIG** (PAY DIRT, DIRTY WORK) takes the last energy spent before this round from your discard pile and the enemy's as one: 3 is 3 in all, the newest first by the round it was spent, a tie to your own. Nothing to pick. The enemy's is yours from then on: it goes to your pile once spent. PAY DIRT is refused only when neither pile has any. Before, only its own side's pile.
+- **Brak** digs yours by the same rules.
+- **Words:** the two cards' faces, DIG and DUG in the pop-out (how many can be dug now, how many of them theirs), the log and the floating word say which came from the other pile.
+- **Open:** whether GOLD RUSH counts the enemy's energy too; it does until the owner settles it, as written.
+- **Measured** (6 scripted battles): from about round 5 a PAY DIRT is 3 energy, about 2 of them the enemy's.
+- **Files:** `js/cardburn.js`, `js/cardbattle.js` and `js/cardinfo.js` (words), `tests/dig.js`; `docs/CARD-REDESIGN.md` §6.9.
+- **Verified:** the full run, all 167 suites passing; `tests/dig.js` with a new check of both piles (the order, a tie, this round's energy left, the enemy's gone from its deck and spent into yours, a robot digging yours). Six scripted battles measured, above. Not on a real iPad.
+
+### Build `2026-11-17zk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zj`; on main on the owner's "Go ahead", 2026-12-27) · ROCK'S CARDS: WHAT YOU THREW AWAY IS WEIGHT
+- **The owner:** "build Rock", of the agent's draft as listed, Gravel's deck and the OVERLOADs on GRUDGE HEAVY's older cards included (`CARD-REDESIGN.md` §6.10).
+- **New, the last element's eight:** HEAVY LOAD (2, a STACKER: +6% damage for each card in your discard pile, up to +90%), DUMP TRUCK (1: 4 cards of your own deck to your discard pile, enemies within 2 hexes pushed 1), HURL (free: discard another card of your hand for +25% damage), WRECKING BALL (2: double damage, the 6 oldest cards of your discard pile BURNED), ROCK BOTTOM (1: +25% damage, double if your deck is empty), LANDSLIDE (2: every enemy within 3 hexes takes 8% of a basic hit for each card in your discard pile, and a card of their deck is BURNED for each), GABION (1, on a block: 5% less from each hit for each card in your discard pile, up to 60%), QUARRY (2, RESONANCE: both sides' attacks +2% for each card in their own discard pile, up to +30%).
+- **OVERLOAD** on HEAVY LOAD, DUMP TRUCK, WRECKING BALL, LANDSLIDE, RAW POWER, TAG TEAM, TEMPER, and on two TEAM cards, FOR THE FALLEN and SHOULDER TO SHOULDER.
+- **Gravel** plays them: HEAVY LOAD from his second stage, DUMP TRUCK at his last two, LANDSLIDE at his last.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/dicecore.js`, `js/helpers.js`, `js/cardfan.js`, `js/cardinfo.js`, `js/cardmakers.js`, `js/decks.js`, `js/effectmarks.js`; eight pictures in `img/goods/`; `tests/rock.js` (new).
+- **Verified:** the full run, all 167 suites passing on the combined build; `tests/rock.js` (new, 15 checks). 15 scripted battles against Gravel: HEAVY LOAD played in 9, LANDSLIDE in 2 of 5 at his last stage, DUMP TRUCK never. The cards looked at in a real browser at both iPad sizes. Not on a real iPad.
+
+### Build `2026-11-17zj` · branch `claude/element-chart` (first stamped `2026-11-17zi` over main's `zh`; over main's `zi`) · METAL'S OWN CARDS: THEIR SPECIES' BORDERS, MOVE AND BLOCK
+- **The owner:** "Yes, draw all three and show me first"; then "Yes, all three are approved, build them in".
+- **DEADWEIGHT's, SILVERHOOD's and the ACCELERATOR BUG's cards in a battle** wear their species' border (SPINE-LEG, ELEMENTAL, DRONE) in METAL's steel blue, and their MOVE and BLOCK have their pictures. The three are still had only in the test chamber.
+- **Under a card's name:** FAST LANE, which does no damage, says NO DAMAGE, not PIERCING; LAUNCH THE TEAM says EACH FRIEND'S OWN HIT. No rule changed.
+- **`tests/core.js`** fights its four stages again when chance never dealt the CORE robot the cards looked for (it failed about one run in ten).
+- `img/formcards/`, `js/formcards.js`, `design/cards/species/`; `CARD-MAKERS.md` §4c.
+- **Verified:** the suites `formcards` (every card of the thirty-three forms measured in a browser: 170), `cardbattle`, `uniform`, `cardfan`, `cardface`, `core`, `techsecond`, `battlestage`, `testchamber`, `bundle`, `images`, `index`, `bible`, `catalog`, all passing; the three hands looked at in a card battle in a browser at 1180 by 820. The full run follows. Not seen on an iPad.
 
 ### Build `2026-11-17zi` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-11-17zg`, then `2026-11-17zi` over main's `zh`; on main on the owner's "Yes, put it live", 2026-12-27) · CALL BACK; A LONG PRESS OPENS THE CREATURE'S INFO PAGE; NO POSITIONING IN A BATTLE
 - **The owner:** "I'm able to position my followers, but whenever they're positioned, I can't recall them. So, can you make it to where whenever a follower is positioned, you can call them back? And then also, whenever you long press on a creature, it says info. Make sure that brings up a proper info page about the creature."; "And also, I shouldn't be able to position my creatures inside of a creature battle."
@@ -42,7 +76,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner:** "Yes" to drawing them; of the first drafts, "the mage, his knives aren't facing the camera. They should. And the accelerator bug has icicles around him, and that's not metal. It doesn't need to have any rings around it, and he doesn't need to be bouncing."; of the second, "Sure".
 - **DEADWEIGHT's CHAIN HOOK, SILVERHOOD's THERE AND BACK and the ACCELERATOR BUG's FAST LANE** have their approved pictures on their cards. The three are still had only in the test chamber. No rule changed.
 - `img/cards/attack/`, `js/cardbattle.js` (`CARD_BATTLE_ART`), `js/cardface.js` (`CARD_FACE_PIC_Y`: which strip of the picture DEADWEIGHT's and SILVERHOOD's cards show), `design/cards/attack/` (`bake_attack.js`, `fx_metal.js`); `ATTACK-CARD-ART.md` §4.
-- the suites `cardbattle`, `formcards`, `images`, `bundle`, `index`, `bible`, `catalog`, `testchamber`, `uniform`, `cardfan`, `cardface`, all passing; the three cards looked at in a card battle in a browser at 1180 by 820. The full run follows. Not seen on an iPad.
+- the suites `cardbattle`, `formcards`, `images`, `bundle`, `index`, `bible`, `catalog`, `testchamber`, `uniform`, `cardfan`, `cardface`, all passing; the three cards looked at in a card battle in a browser at 1180 by 820. The full run on the live build (commit `c50864f3`): 164 suites, 163 passed; `core` failed by chance, as it does on main's `zd` before it (2 runs of 20): four random fights in which the CORE robot was never dealt one of the cards looked for. That test now fights the stages again when that happens (the test only; no rule changed). Not seen on an iPad.
 
 ### Build `2026-11-17zd` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-11-17zb` over main's `yy`, then `2026-11-17zd` over main's `zc`; on main on the owner's "Push", 2026-12-27) · THE ENEMY'S SPEED NOTCHES
 - **The owner:** "Add the speed notches to the enemy tiles too".
