@@ -119,8 +119,8 @@ def rock_(s, R):
     light_in(s, '#ff9a1e', .8, .8, .8); light((s * 4, -5, 2.5), C, 1.2, '#dfe9ff', 420); light((-s * 1.5, -7, 3), C, 1.4, '#e8efff', 240)
 def metal(s, R):
     C, T, O, F = spots(s); S = mat('st', '#cfd9e6', 1, .27, brush=2); D = mat('dk', '#a3afc0', 1, .3, brush=1); E = mat('ed', '#f2f6fb', 1, .09); half(s, S, 1, .045, .05)
-    def blade(p, L_, w, lean, tw):   # a knife: a dark spine, a bright edge ground on
-        g = grp(p, (tw, lean, 0)); slab([[(-w, .1), (-w, -L_ * .7), (w * .1, -L_), (w * .95, -L_ * .62), (w, .1)]], .07, D, .012, 1, g, seg=2); slab([[(-w * .25, .1), (-w * .25, -L_ * .78), (w * .1, -L_ * .97), (w * .93, -L_ * .61), (w * .97, .1)]], .085, E, .03, 1, g, seg=2)
+    def blade(p, L_, w, lean, tw):   # a dagger: four long faces to a point, a dark collar where it comes out of the steel
+        t = w * .42; g = grp(p, (tw, lean, 0)); hull([(x * k, y * k, z) for k, z in ((.8, 0), (1, L_ * .25), (.8, L_ * .68)) for x, y in ((-w, 0), (w, 0), (0, -t), (0, t))] + [(0, 0, L_)], S, g, b=.008); lathe([(0, .1), (w * 1.05, .1), (w * 1.05, .2), (w * .8, .24), (0, .24)], D, 6, g)
     for p, L_, w, l, tw in [(O, 1.2, .2, 60, 24), (O + Vector((-s * .08, -.18, .42)), 1.05, .18, 38, 20), (O + Vector((-s * .06, -.15, -.45)), .95, .17, 84, 24), (T + Vector((s * .32, .05, -.1)), 1.0, .18, 18, 18)]: blade(p - Vector((s * .2, 0, .1)), L_, w, s * l, tw)
     for x, z in ([(-.95, 1.05), (-1.12, .3), (-.42, .05), (-.55, -.6), (-.62, 1.3)] if s < 0 else [(.35, 1.5), (1.0, 1.05), (.35, .35), (1.15, .3), (.72, -.4)]):
         y = -1.21 + .3 * max(0, z - .9) + .2 * max(0, .5 - z) + .42 * max(0, abs(x) - .6); lathe([(0, 0), (.085, 0), (.085, .035), (.06, .06), (0, .068)], D, 24, None, at(x, y, z), (90, 0, 14))
