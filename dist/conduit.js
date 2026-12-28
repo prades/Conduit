@@ -63785,11 +63785,11 @@ const BATTLE_STAGE_MAP = {
 };
 const UNDER_STAGE_MAP = {
     rooms: [
-        { id: "sd_stage", label: "Battle Area", level: 50, status: "placed", wall_material: "solid", interior: true, stage: true, sewer_dungeon: "floor", hex_tiles: true, polygon: [[70, 170], [450, 170], [450, 470], [70, 470]], edge_kinds: ["deck_rail", "wall", "wall", "wall"] },
+        { id: "sd_stage", label: "Battle Area", level: 50, status: "placed", wall_material: "solid", interior: true, stage: true, sewer_dungeon: "floor", hex_tiles: true, polygon: [[70, 170], [450, 170], [450, 650], [70, 650]], edge_kinds: ["deck_rail", "wall", "wall", "wall"] },
         { id: "sd_stage_channel", label: "Battle Area", level: 40, status: "placed", wall_material: "solid", interior: true, stage: true, sewer_dungeon: "water", hex_tiles: true, polygon: [[70, 70], [450, 70], [450, 170], [70, 170]], edge_kinds: ["open", "wall", "open", "wall"] },
         { id: "sd_stage_far", label: "Battle Area", level: 50, status: "placed", wall_material: "solid", interior: true, stage: true, sewer_dungeon: "walk", hex_tiles: true, polygon: [[70, 10], [450, 10], [450, 70], [70, 70]], edge_kinds: ["wall", "wall", "deck_rail", "wall"] },
     ],
-    offset: [-3000, 3000],
+    offset: [800, 5420],
     ramps: [
         { id: "r_sd_stage_bank_n", rooms: ["sd_stage_far", "sd_stage_channel"], shape: "slope", between_levels: [50, 40], descends_toward: "sd_stage_channel", position_status: "placed", zone: { rect: [70, 70, 450, 100], axis: "y", c0: 70, c1: 100 } },
         { id: "r_sd_stage_bank_s", rooms: ["sd_stage", "sd_stage_channel"], shape: "slope", between_levels: [50, 40], descends_toward: "sd_stage_channel", position_status: "placed", zone: { rect: [70, 140, 450, 170], axis: "y", c0: 170, c1: 140 } },
@@ -63802,7 +63802,7 @@ const UNDER_STAGE_MAP = {
     ],
     floors: [{ room: "sd_stage", style: "concrete", colour: "#5a646c" }, { room: "sd_stage_channel", style: "concrete", colour: "#59626a" }, { room: "sd_stage_far", style: "concrete", colour: "#7b858c" }],
     decor: [[110, 22], [210, 22], [310, 22], [410, 22]].map((p, i) => ({ id: "sd_stage_far_light_" + (i + 1), room: "sd_stage_far", kind: "light", at: p, radius: 110, colour: "#ffcf8a", a: 0.16 }))
-        .concat([[82, 230], [82, 380], [438, 250], [438, 330], [438, 430], [170, 458], [350, 458]].map((p, i) => ({ id: "sd_stage_light_" + (i + 1), room: "sd_stage", kind: "light", at: p, radius: 110, colour: "#ffcf8a", a: 0.16 }))),
+        .concat([[82, 230], [82, 380], [438, 250], [438, 330], [438, 430], [82, 530], [438, 550], [170, 638], [350, 638]].map((p, i) => ({ id: "sd_stage_light_" + (i + 1), room: "sd_stage", kind: "light", at: p, radius: 110, colour: "#ffcf8a", a: 0.16 }))),
 };
 ;
 /* js/facilitygrow.js */

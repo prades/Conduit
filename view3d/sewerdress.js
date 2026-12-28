@@ -435,6 +435,7 @@ function sewerDress(w, lab) {
     kitN.bankPlants = (kitN.bankPlants || 0) + 1; }
   // floor grates: on the stone, away from the walls and the water, now and then
   const grates = []; for (const k of cellAt.keys()) { const [cx, cy] = k.split(',').map(Number); if (!dry(k) || hsh(cx, cy, 13) > 0.035 || nearW(cx, cy, 3) || DIRS.some(([dx, dy]) => !cellAt.has(K(cx + dx, cy + dy))) || grates.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 5)) continue; grates.push([cx, cy]); const y = floorY.get(k) + 0.004;   // (not in clusters: one in five tiles of another at most)
+    (w.sewer.grates = w.sewer.grates || []).push([cx, cy]);   // (where they lie: the battle area's steam comes up out of its own, view3d/undergroundstage.js)
     quadAt(addTo(cellAt.get(k)), M.grate, [[cx - 0.38, y, cy + 0.38], [cx + 0.38, y, cy + 0.38], [cx + 0.38, y, cy - 0.38], [cx - 0.38, y, cy - 0.38]]); }
   // the pumps' housings as rusty tanks, on their own footprints (two side by side on a long one); the game's housing hidden
   w.g.updateMatrixWorld(true);
