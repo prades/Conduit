@@ -52015,7 +52015,7 @@ function view3dTitleStage(o) {
         sky: '#ffffff', tile: '#ffffff', seam: '#d3dde4', fog: [11, 30],
         r: 0.95, reach: 34, tall: 1.5, gap: 1.9,
         far: 26, fov: 30, fovTall: 44,
-        hang: 0.4, up: { player: 0.1, hovershell: 0.75, thunderhead: 0.35, jellyram: 0.15 },
+        hang: 0.4, up: { player: 0.1, hovershell: 0.75, thunderhead: 0.95, jellyram: 0.15 },
         size: { electroskink: 1.75, hammerslug: 1.4, tidestrider: 1.2, staticorb: 0.85 },
         glow: { jellyram: 1, hovershell: 1 },
         turn: [0.34, -0.3, 0.16, -0.42, 0.44, -0.14, 0.05]

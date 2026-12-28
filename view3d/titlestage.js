@@ -15,7 +15,7 @@ function view3dTitleStage(o) {
     far: 26, fov: 30, fovTall: 44,                                          // from one group to the next
     // THE GROUND is each model's own (its y 0, as it was designed): who is part buried stands part under the tiles (the owner, 2026-12-28, FROST MAW's lower half circled: "Should be underground"), who
     // hangs in the air hangs there, no higher than `hang`; these alone are told: the player's wires near the floor, and three whose models do not say
-    hang: 0.4, up: { player: 0.1, hovershell: 0.75, thunderhead: 0.35, jellyram: 0.15 },
+    hang: 0.4, up: { player: 0.1, hovershell: 0.75, thunderhead: 0.95, jellyram: 0.15 },
     size: { electroskink: 1.75, hammerslug: 1.4, tidestrider: 1.2, staticorb: 0.85 },          // who comes out small measured by its longest part (a tail of lightning, a bolt)
     glow: { jellyram: 1, hovershell: 1 },                                   // whose light shows on white: laid on as colour, not added as light
     turn: [0.34, -0.3, 0.16, -0.42, 0.44, -0.14, 0.05]                      // each a little its own way
