@@ -9,7 +9,9 @@ Image.MAX_IMAGE_PIXELS = None
 PLACES = {  # id, where to look (0 to 1 across the panorama), up (degrees), how wide (degrees, top to bottom), how bright
     'abbey': ('bellapais_abbey_ruins', .345, 16, 100, 1.0), 'rose': ('bellapais_abbey_ruins', .1, 15, 92, 1.0), 'cloister': ('bellapais_abbey_cloister', .565, 14, 104, .9), 'colosseum': ('colosseum', .87, 17, 96, .8),
     'roofless': ('roofless_ruins', .43, 14, 98, 1.1), 'cellar': ('drachenfels_cellar', .575, 6, 100, .9), 'castle': ('monkstown_castle', .1, 14, 100, .8) }
-GEM = .84   # (how big the gem stands, of what it was: more of the place is seen)
+GEM, AT = .84, None   # (AT: where its top left corner stands, else in the middle; `--low`: smaller and higher, for the frame cut at the golden section, its tip over the hexagon)
+if '--low' in sys.argv: sys.argv.remove('--low'); GEM, AT = .72, (127, 63)
+#  # (how big the gem stands, of what it was: more of the place is seen)
 def view(folder, place, w=720, h=840):
     pid, yaw, up, fov, k = PLACES[place]; im = np.asarray(Image.open(f'{folder}/h-{pid}.jpg').convert('RGB').resize((4096, 2048), Image.LANCZOS), np.float32) / 255; H, W, _ = im.shape
     f = h / 2 / np.tan(np.radians(fov / 2)); y, x = np.mgrid[0:h, 0:w]; X, Y, Z = (x - w / 2) / f, -(y - h / 2) / f, np.ones((h, w)); a = np.radians(up); Y, Z = Y * np.cos(a) + Z * np.sin(a), Z * np.cos(a) - Y * np.sin(a)
@@ -17,7 +19,7 @@ def view(folder, place, w=720, h=840):
     return np.stack([map_coordinates(im[..., c], [v, u], order=1, mode='grid-wrap') for c in range(3)], -1), k
 def card(folder, a, b, place):
     im, al, room = gem(a, b); ph, k = view(folder, place); W3 = np.array([.3, .59, .11], np.float32); lin = ph ** 2.2; h, w, _ = lin.shape
-    g = lambda z: np.asarray(Image.fromarray(np.uint8(np.clip(z, 0, 1) * 255)).resize((int(w * GEM), int(h * GEM)), Image.LANCZOS), np.float32) / 255; x0, y0 = int(w * (1 - GEM) * .5), int(h * (1 - GEM) * .62); im2, al2 = np.zeros_like(im), np.zeros_like(al); gh, gw = g(al).shape; im2[y0:y0 + gh, x0:x0 + gw] = g(im); al2[y0:y0 + gh, x0:x0 + gw] = g(al)
+    g = lambda z: np.asarray(Image.fromarray(np.uint8(np.clip(z, 0, 1) * 255)).resize((int(w * GEM), int(h * GEM)), Image.LANCZOS), np.float32) / 255; x0, y0 = AT or (int(w * (1 - GEM) * .5), int(h * (1 - GEM) * .62)); im2, al2 = np.zeros_like(im), np.zeros_like(al); gh, gw = g(al).shape; im2[y0:y0 + gh, x0:x0 + gw] = g(im); al2[y0:y0 + gh, x0:x0 + gw] = g(al)
     al2[y0:y0 + 26, :] *= np.linspace(0, 1, 26)[:, None]   # (a flame cut off by the old picture's edge fades out)
     yy, xx = np.mgrid[0:h, 0:w] / np.array([h, w]).reshape(2, 1, 1); s = np.clip((xx - 0.3) / 0.4, 0, 1)[..., None]; s = s * s * (3 - 2 * s); r = room ** 2.2; pure = lambda z: (lambda m: (m / m.max()) ** 1.25)(z.reshape(-1, 3).mean(0)); ca, cb = pure(r[100:700, 20:240]), pure(r[100:700, 480:700])
     L = lin @ W3; lin = lin / np.percentile(L, 90); lin = lin * (1 + lin * .12) / (1 + lin * .55); lum = (lin @ W3)[..., None]; lin = np.clip(lum + (lin - lum) * .8, 0, None); lin = lin * np.clip(lum / .42, .25, 1) ** .55   # (the photograph's own colours, its darks deep)
