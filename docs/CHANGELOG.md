@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-12-28a` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17zy`; not on main) · NO REFUNDS, THE VENDING MACHINE THAT BUYS YOUR CARDS
+- **The owner:** "NO REFUNDS: build him now".
+- **In Southwest Storage of The Underground** the canteen's old vending machine stands dark till you walk past; then his light flickers on and the man in his advert toasts you.
+- **He buys any tactic card for shards**, one in the deck you use too, gone for good. His price is the card market's, exaggerated: hot pays big, cold next to nothing. Today's prices run along his screen; he cheers, drinks or goes thirsty by the deal.
+- **He sells RE-FRESH cans, ◆70:** 4 cards of any company and 2 energy, leaning to the flavour's element; eleven flavours, WATER, GROUND, ROCK and METAL sold out till you beat their robots. Shake it as long as you dare, then pull the tab.
+- **Save:** one new part, `norefunds` (what he swallowed lately, which of your cards came from his cans); a save without it loads as before.
+- **The agent's, PROVISIONAL:** the price's sum, each copy swallowed halving the next, half the shop's price for a can's own card, a flavour's lean, his extra lines, the sheet. `FACILITY-CIRCUIT.md` §0, "HE IS BUILT".
+- **Files:** `js/norefunds.js`, `view3d/norefundsbody.js`, `design/props/models/norefunds.js` (new), `img/norefunds/` (`node design/robots/render-norefunds.js sheets <cache> img/norefunds 0 1 game`), `design/sewer-dungeon/trace.js`, `tools/images.js` (`IMG_NOREFUNDS`), `tests/norefunds.js` (new).
+- **Verified:** VERIFIED_HERE
+
 ### Build `2026-11-17zy` · branch `claude/element-chart` (over main's `zw`) · CHAINMAIL LINER IS ITS LINKS
 - **The owner:** "Chainmail liner let's do 20 versions, manta ray stays electric"; of the sheet, number 17 circled.
 - **CHAINMAIL LINER's picture** is chainmail seen close: big linked rings in steel, white ceramic, teal and navy, in place of the wrapped barrel. A picture only; the card does what it did.

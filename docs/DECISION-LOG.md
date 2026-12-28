@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-28 — NO REFUNDS is built (build `2026-12-28a`)
+- **The owner** (question box): "NO REFUNDS mascot: good now", "ROCK flavour: ROCK BOTTOM", "NO REFUNDS: build him now", put as: his machine, the three adverts, selling him your cards, and RE-FRESH cans for ◆70; live only on "Push".
+- **The agent's, PROVISIONAL:** his price's sum, each swallowed copy halving the next, half the shop's price for his cans' own cards, a flavour's lean, his extra lines. `FACILITY-CIRCUIT.md` §0, "HE IS BUILT".
+
 ### 2026-12-28 — NO REFUNDS' advert man is a cartoon mascot (a design draft, nothing in the game)
 - **Decision** (the owner): "Maybe you can make it like a cartoony looking mascot"; of three drafts, "The first one in the first shot is what I'm going for" (a 1980s fitness man in a teal and pink tracksuit).
 - **Passed over:** a living RE-FRESH can, a tanuki; before them, clay-like 1980s men and photographs of a real model (the photo sites' terms are a poor fit).
