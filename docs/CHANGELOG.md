@@ -8,7 +8,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner:** "Chainmail liner let's do 20 versions, manta ray stays electric"; of the sheet, number 17 circled.
 - **CHAINMAIL LINER's picture** is chainmail seen close: big linked rings in steel, white ceramic, teal and navy, in place of the wrapped barrel. A picture only; the card does what it did.
 - `design/cards/makers/studio/motherwall.js` `ward_metal`, `img/goods/ward_metal.webp`; the twenty drafts `design/cards/makers/studio/liner-drafts.js`, the sheet `design/evolutions/metal/rounds/liner-20.jpg`.
-- **Verified:** `cardmakers`, `wards`, `images`, `bundle`, `index`, `bible`, `catalog`, `cards`, `companypacks` pass; the card looked at in a browser beside ROCKFALL NET and SEALANT COAT. The full run not done. Not seen on an iPad.
+- **Verified:** `cardmakers`, `wards`, `images`, `bundle`, `index`, `bible`, `catalog`, `cards`, `companypacks` pass; the card looked at in a browser beside ROCKFALL NET and SEALANT COAT. On main 2026-12-28 on the owner's "Yes, push the linked rings live"; the full run on the build as pushed: 172 suites, all passing. Not seen on an iPad.
 
 ### Build `2026-11-17zw` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zv`; on main on the owner's "Push it", 2026-12-28) · THE ICE CARRIER'S DECKS HOLD COLD STORAGE AND THE FOUR NEW ICE CARDS
 - **The owner:** "Give the robots' decks COLD STORAGE and the new Ice cards".
