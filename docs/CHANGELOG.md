@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### After build `2026-12-28n`, not stamped · branch `claude/friendly-thompson-w581x0` · SONGS FOR THE UNDERGROUND, THE CARD SHOP AND THE ARENA
+- **The owner,** with three recordings: "needs beginning might be the underground song and thoughts will be the song for the shop menu"; "For the arena"; of the first mixes: the Underground's "way too loud [...] kind of in the background", the shop's "pretty pretty good", the arena's "really good. It's just too loud [...] more subtle walking around background music".
+- **While you walk about there** each place plays its own, the shop while its sheet is up; one song fades into the other. The lobby, the hallways and the rest keep the first track's light version. A battle keeps the battle track wherever it is.
+- **Files:** `js/music.js` (`musicPlace`, `_muGo`), `audio/` (34 more pieces, 14 MB in all, fetched as they come up), `design/music/` (`underground.py`, `shop.py`, `arena_light.py`, `bake_places.py`), `docs/MUSIC.md`.
+- **Verified:** `tests/music.js` (two checks more: the places, a song not here yet, a battle begun in the arena); in a real browser each place's song started and faded, its loudness measured. **Not verified:** by ear, on an iPad; the Underground's and the arena's soft mixes are not yet heard by the owner.
+
 ### Build `2026-12-28n` · branch `claude/friendly-thompson-w581x0` (stamped `m` on the branch, a letter main took for another build; merged with main's `2026-12-28m`; to main on the owner's "Push all cards.", 2026-12-28) · EVERY COMPANY IN TWO OR THREE ELEMENTS; NEWPEAK; GLYPH, TWO IN ONE, THE SPLIT GEM; ENERGY CARDS WITH REAL ARTWORK
 - **The owner:** "we need to hyper fix all the other companies to focus on 2 to 3 elements"; "I like the new peak idea"; "each company makes their own energy symbol and card"; "they need to have actual artwork"; "Here is the logo for glyph a design I made this should be special in some way" ("Two in one", "Energy only", "Any two, by chance"); "More wall needs new logo and vibe" ("Fallout shelter", "A: the blast door").
 - **35 cards change company,** each to one that works in its element; a moved card has its new company's look and trait and leaves the old one's behind. `CARD-REDESIGN.md` §6.14.

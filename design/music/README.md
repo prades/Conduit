@@ -26,11 +26,13 @@
 - **Into a battle** (the owner, 2026-12-28: "can you make it to where it mixes when you get into a battle?"; of a one-bar fill, "kind of thrusted into the action of the music too fast. It needs to build up"): `js/music.js` `_muMix` opens the track's own first eight bars a step a bar under the fading walking music; `bake.py` makes the lift over the last two (`mix.mp3`: a riser, a roll, a crash backwards).
 - **To hear what the game's own player puts out,** `capture.js` runs `js/music.js` through a browser's sound engine over a script of a battle and writes it down (needs Playwright).
 
-## Three places' songs (2026-12-28): **Proposed**, sent to the owner to hear; not in the game
+## Three places' songs (2026-12-28)
 
 - **The owner,** with two tracks of theirs, then a third: "needs beginning might be the underground song and thoughts will be the song for the shop menu both need a contemporary mix and needs beginning should be more underground themed"; "I only like the first part of needs beginning"; "I like the part at :17"; of "Getting out", "For the arena".
-- **THE UNDERGROUND,** `underground.py`, 123 beats a minute, 48 bars: the first half of "Needs Beginning" only: its bass figure, its kick, and the growl and chords that begin at 0:16, about 22 dB down in the recording, made the hook. Its lead (from 0:31) is left out.
+- **After hearing the first mixes:** the Underground's "way too loud for an underground setting it needs to be like kind of in the background"; the shop's "pretty pretty good" (**approved**); the arena's "really good. It's just too loud. Please keep that melody and everything it just make it to where it's more subtle walking around background music".
+- **THE UNDERGROUND,** `underground.py`, 123 beats a minute, 48 bars: the first half of "Needs Beginning" only. Its bass figure is a soft pulse knocked on a pipe, its chords are held and dark, its growl (from 0:16, about 22 dB down in the recording) is a horn far down a tunnel; water, relays, a pipe struck now and then. Its lead (from 0:31) is left out. **Superseded:** the first mix, drums and the growl in front (this file before 2026-12-28's second commit of it).
 - **THE CARD SHOP,** `shop.py`, 96, 40 bars: all the tunes of "Thoughts", on keys, a breathy voice and bells.
-- **THE ARENA,** `arena.py`, 100, 48 bars: "Getting out", its chords on distorted guitars, its three-note hook, its middle of claps and a kick.
-- **The agent's, to approve or change:** every sound, the order of the parts, and in the arena's the anthem of bars 25 to 32 and 41 to 48, the choir and the shouts. The notes were read off the recordings; nothing else of them is used.
-- `band.py` is what the three share. `python underground.py out.wav`, and the same for the others.
+- **THE ARENA,** `arena_light.py`, 100, 48 bars: "Getting out", the same bars, chords, three-note hook, anthem, middle and drum figure as `arena.py`, the loud mix it reads them from, on clean strings, a round bass, brushes and a hum, the crowd down the hall. **`arena.py` is not in the game;** the owner called it "really good", so it is kept.
+- **Loudness:** the walking music is at -18.0 LUFS; the shop's is baked at -18, the arena's at -19.5, the Underground's at -20.5.
+- **The agent's, to approve or change:** every sound, the order of the parts, the arena's anthem and hum. The notes were read off the recordings; nothing else of them is used.
+- `band.py` is what they share. `python underground.py out.wav`, and the same for the others; `bake_places.py` cuts the three into the game's pieces.

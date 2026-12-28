@@ -96984,13 +96984,13 @@ function evolveRoomInfo() {
 }
 ;
 /* js/music.js */
-const MUSIC = { v: "12542909", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
-    title: { bpm: 104, n: 12, from: 7, gain: 1, out: 1.6 }, walk: { bpm: 104, n: 10, gain: 1, back: 2.5 },
+const MUSIC = { v: "23634e1f", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
+    title: { bpm: 104, n: 12, from: 7, gain: 1, out: 1.6 }, walk: { bpm: 104, n: 10, gain: 1, back: 2.5 }, under: { bpm: 123, n: 12, gain: 1 }, shop: { bpm: 96, n: 10, gain: 1 }, arena: { bpm: 100, n: 12, gain: 1 }, stay: 1.5, swap: 1.4,
     battle: { bpm: 87, n: 8, from: 0, solo: [4, 5, 6, 7],
         mix: { bars: 8, open: 16, close: 2.4, melt: 3, breath: 0.2, dull: 420, echo: 0.4, back: 0.55, grow: { muf: [0.66, 0.78, 0.82, 0.84, 0.86, 0.88, 0.9, 0.92], low: [230, 310, 400, 540, 780, 1150, 1800, 3200], drl: [0, 0.10, 0.20, 0.32, 0.44, 0.56, 0.68, 0.78], thin: [1800, 1300, 800, 450, 280, 170, 110, 70] } },
         muffle: 520, thin: 180, plan: { mu: 0, muf: 0.82, dr: 0, drl: 0.24, so: 0.62 }, fight: { mu: 1, muf: 0, dr: 1, drl: 0, so: 1 } },
     ult: { gain: 0.95, bars: 4, under: 0.15, synth: 0.4 }, hit: 0.9, won: { gain: 1, back: 5.5 } };
-const _mu = { ctx: null, on: true, raw: new Map(), buf: new Map(), decks: {}, mode: "off", ultTurn: null, ultTill: 0, timer: 0, out: null, log: [] };
+const _mu = { ctx: null, on: true, raw: new Map(), buf: new Map(), decks: {}, mode: "off", place: "walk", room: "walk", next: null, nextAt: 0, ultTurn: null, ultTill: 0, timer: 0, out: null, log: [] };
 try {
     _mu.on = localStorage.getItem(MUSIC.key) !== "0";
 }
@@ -97023,6 +97023,12 @@ function musicWants() {
         return "walk";
     const T = _cb.turn;
     return _cb.playing || (T && T.who && T.who !== "you") ? "fight" : "plan";
+}
+function musicPlace() {
+    const id = typeof facilityRoomIdAt === "function" && typeof player !== "undefined" && player ? facilityRoomIdAt(player.x, player.y) : null;
+    if (id && id !== "battle_stage")
+        _mu.room = id === "arena" ? "arena" : id.slice(0, 3) === "sd_" ? "under" : "walk";
+    return typeof cardShopIsOpen === "function" && cardShopIsOpen() ? "shop" : _mu.room;
 }
 function _muUltNow() { const T = typeof _cb !== "undefined" ? _cb.turn : null; return T && ((T.who === "act" && T.kind === "ult") || (T.who === "foe" && T.cast && T.cast.kind === "ult")) ? T : null; }
 function musicBattleEnd(won) { _mu.won = !!won; }
@@ -97082,8 +97088,10 @@ function _muMake(ctx) {
     _mu.out = { master: out, title, walk, battle, g, duck, sy, echo, dull, low, thin, ult, hit };
     const two = k => (k < 10 ? "0" : "") + k;
     _mu.decks = { title: { id: "title", len: 16 * 60 / MUSIC.title.bpm, n: MUSIC.title.n, k: MUSIC.title.from, at: 0, live: [], on: false, names: k => [["title-" + two(k), title]] },
-        walk: { id: "walk", len: 16 * 60 / MUSIC.walk.bpm, n: MUSIC.walk.n, k: 0, at: 0, live: [], on: false, names: k => [["walk-" + two(k), dull]] },
         battle: { id: "battle", len: 16 * 60 / M.bpm, n: M.n, k: 0, at: 0, live: [], on: false, names: k => [["battle-mu-" + k, mu], ["battle-dr-" + k, dr], ["battle-sy-" + k, sy]].concat(M.solo.indexOf(k) >= 0 ? [["battle-so-" + k, duck]] : []) } };
+    for (const id of ["walk", "under", "shop", "arena"]) {
+        const D = _mu.decks[id] = { id, len: 16 * 60 / MUSIC[id].bpm, n: MUSIC[id].n, k: 0, at: 0, live: [], on: false, bus: null, to: dull, names: k => [[id + "-" + two(k), D.bus]] };
+    }
     _mu.mode = "off";
 }
 function _muTo(p, v, t, dur) { try {
@@ -97190,7 +97198,8 @@ function _muDeck(D, now) {
     for (const [n] of D.names(D.k))
         _muLoad(n, D.at - now < MUSIC.ahead * 2);
 }
-function _muStart(D, k) { D.on = true; D.k = k; D.at = 0; D.t0 = 0; D.t1 = 0; }
+function _muStart(D, k) { if (D.to)
+    D.bus = _muGain(_mu.ctx, MUSIC[D.id].gain, D.to); D.on = true; D.k = k; D.at = 0; D.t0 = 0; D.t1 = 0; }
 function _muStop(D, t) {
     if (D.on && D.live.length && D.at > _mu.ctx.currentTime + 0.05 && D.at < t) {
         for (const [n, to] of D.names(D.k)) {
@@ -97210,7 +97219,7 @@ function _muStop(D, t) {
 }
 function _muBeat(D, t, step) { const b = 60 / MUSIC[D.id].bpm * (step || 1); return D.t0 ? Math.max(D === _mu.decks.battle ? D.t1 : 0, D.t0 + Math.ceil((t - D.t0) / b - 1e-4) * b) : t; }
 function _muMix(now) {
-    const O = _mu.out, W = _mu.decks.walk, B = _mu.decks.battle, R = MUSIC.battle, X = R.mix, bar = 240 / R.bpm;
+    const O = _mu.out, W = _mu.decks[_mu.place], B = _mu.decks.battle, R = MUSIC.battle, X = R.mix, bar = 240 / R.bpm;
     for (const n of MUSIC_FIRST)
         if (!_muLoad(n, true))
             return false;
@@ -97287,7 +97296,7 @@ function _muKeep() {
             keep.add(n);
     for (const k in _mu.decks) {
         const D = _mu.decks[k];
-        if (D.on || k === "walk")
+        if (D.on || k === _mu.place)
             for (const [n] of D.names(D.k))
                 keep.add(n);
     }
@@ -97298,11 +97307,45 @@ function _muKeep() {
 const MUSIC_FIRST = ["mix", "hit"].concat(["mu", "dr", "sy"].map(l => "battle-" + l + "-" + MUSIC.battle.from));
 function _muNote(what, t) { _mu.log.push([what, Math.round(t * 1000) / 1000]); if (_mu.log.length > 60)
     _mu.log.shift(); }
+function _muGo(now) {
+    const p = musicPlace(), was = _mu.place;
+    if (p === was) {
+        _mu.next = null;
+        return;
+    }
+    if (_mu.next !== p) {
+        _mu.next = p;
+        _mu.nextAt = now;
+    }
+    const D = _mu.decks[p], L = _mu.decks[was];
+    if (p !== "shop" && was !== "shop" && now - _mu.nextAt < MUSIC.stay)
+        return;
+    if (!_muLoad(D.names(D.k)[0][0], true))
+        return;
+    if (L.bus)
+        _muTo(L.bus.gain, 0, now, MUSIC.swap);
+    _muStop(L, now + MUSIC.swap * 2);
+    _mu.place = p;
+    _mu.next = null;
+    _muStart(D, D.k);
+    D.bus.gain.value = 0;
+    _muTo(D.bus.gain, MUSIC[p].gain, now, MUSIC.swap);
+    _muNote(p, now);
+}
 function musicTick() {
     const c = _mu.ctx;
     if (!c || !_mu.on || (typeof document !== "undefined" && document.hidden) || c.state !== "running")
         return;
-    const now = c.currentTime + 0.03, O = _mu.out, W = _mu.decks.walk, B = _mu.decks.battle, S = _mu.decks.title, want = musicWants(), was = _mu.mode, R = MUSIC.battle;
+    const now = c.currentTime + 0.03, want = musicWants(), was = _mu.mode;
+    if (want === "walk") {
+        if (was === want)
+            _muGo(now);
+        else {
+            _mu.place = musicPlace();
+            _mu.next = null;
+        }
+    }
+    const O = _mu.out, W = _mu.decks[_mu.place], B = _mu.decks.battle, S = _mu.decks.title, R = MUSIC.battle;
     if (want !== was) {
         const mix = (P, t, d) => { for (const k in P)
             _muTo(O.g[k].gain, P[k], t, d); };

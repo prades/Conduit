@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-28 — Songs of their own for the Underground, the card shop and the arena
+- **The owner:** three recordings and where each goes ("needs beginning might be the underground song and thoughts will be the song for the shop menu"; "For the arena"); the Underground's "kind of in the background", the arena's "more subtle walking around background music", its melody kept; the shop's mix "pretty pretty good". `MUSIC.md`.
+- **Supersedes,** for those three places, the first track's light version everywhere you walk about. **Open:** whether the arena's fights play its song too (the agent's, until told: the battle track).
+
 ### 2026-12-28 — GLYPH's energy card is THE SPLIT GEM, not the logo
 - **Decision** (the owner): "I don't like how glyph is just the whole card is the logo." Of three ideas in real 3D (A two carved stones, B a black block with a room for each element, C one gem in two halves, an element in each): **"C"**.
 - **Supersedes** GLYPH's card as its logo, its two windows lit (the entry below; the branch's build `2026-12-28m`, never on main). The logo stays its small mark, unaltered.
