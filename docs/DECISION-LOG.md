@@ -12,6 +12,16 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-28 — Sounds for attacks landing
+- **Decision** (the owner): "Do the sounds for attacks landing next"; "1691013172123", eight of twenty-four: 1 paper cutter (Slashing), 6 rivet (Piercing), 9 ball in the pocket (Projectile), 10 stamping press (Crushing), 13 floor drops (Earthquake), 17 short circuit (Elemental), 21 coin bounces off (blocked), 23 disc stops (knocked out).
+- **The agent's, provisional:** a sound a damage type; the loudness; many blows at once heard as one.
+- **Spec:** `UI-STYLE.md` "Sounds"; changelog `2026-12-28h`.
+
+### 2026-12-28 — Sounds for the menus and the cards
+- **Decision** (the owner): "Down click and the pips"; "like a coin going in a slot machine [...] or a track being selected out of a disk player"; "Disc booting sound"; then "Very good" and "Yes, push the new sounds live". Quiet, digital and plain; not loud, not chiptune, no chimes ("marimbas"), no sci-fi panels. On main in build `2026-12-28e`.
+- **The agent's, provisional:** which coin, disc and boot (1, 7, 14), where each is heard, the loudness over the music.
+- **Spec:** `UI-STYLE.md` "Sounds"; changelog `2026-12-28e`.
+
 ### 2026-12-28 — A title screen on white tiles, and the owner's two tracks in the game
 - **Decision** (the owner): "Build the music into the game with the solo"; the first track's third version on the title, a lighter one for walking about, the battle track in battles; the title "white background white tiles and it zooms in on creatures or families of creatures". A dark picture of one creature an element: "That does not look great to me" (**Superseded**).
 - **Then, of its first film:** "They shouldn't be bouncing to the music"; of FROST MAW, "Should be underground" and his mouth "pretty dark in there"; "Not the dustjaw lol, he's probably gonna get a re design".
