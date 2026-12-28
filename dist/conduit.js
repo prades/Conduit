@@ -96753,11 +96753,23 @@ function _muDeck(D, now) {
         _muLoad(n, D.at - now < MUSIC.ahead * 2);
 }
 function _muStart(D, k) { D.on = true; D.k = k; D.at = 0; D.t0 = 0; D.t1 = 0; }
-function _muStop(D, t) { D.on = false; for (const l of D.live)
-    try {
-        l.s.stop(t);
+function _muStop(D, t) {
+    if (D.on && D.live.length && D.at > _mu.ctx.currentTime + 0.05 && D.at < t) {
+        for (const [n, to] of D.names(D.k)) {
+            const s = _muPlay(n, to, D.at, D.len);
+            if (s)
+                D.live.push({ s, end: D.at + D.len + 0.1 });
+        }
+        D.k = (D.k + 1) % D.n;
     }
-    catch (e) { } D.live = []; }
+    D.on = false;
+    for (const l of D.live)
+        try {
+            l.s.stop(t);
+        }
+        catch (e) { }
+    D.live = [];
+}
 function _muBeat(D, t, step) { const b = 60 / MUSIC[D.id].bpm * (step || 1); return D.t0 ? Math.max(D === _mu.decks.battle ? D.t1 : 0, D.t0 + Math.ceil((t - D.t0) / b - 1e-4) * b) : t; }
 function _muMix(now) {
     const O = _mu.out, W = _mu.decks.walk, B = _mu.decks.battle, R = MUSIC.battle, X = R.mix, bar = 240 / R.bpm;

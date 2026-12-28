@@ -113,7 +113,10 @@ function _muDeck(D, now) {
     for (const [n] of D.names(D.k)) _muLoad(n, D.at - now < MUSIC.ahead * 2);
 }
 function _muStart(D, k) { D.on = true; D.k = k; D.at = 0; D.t0 = 0; D.t1 = 0; }
-function _muStop(D, t) { D.on = false; for (const l of D.live) try { l.s.stop(t); } catch (e) {} D.live = []; }
+function _muStop(D, t) {      // off at t. Pieces are set down only MUSIC.ahead before their time, so one that ends before t is followed by the next: a fade out is never cut short at a piece's end
+    if (D.on && D.live.length && D.at > _mu.ctx.currentTime + 0.05 && D.at < t) { for (const [n, to] of D.names(D.k)) { const s = _muPlay(n, to, D.at, D.len); if (s) D.live.push({ s, end: D.at + D.len + 0.1 }); } D.k = (D.k + 1) % D.n; }
+    D.on = false; for (const l of D.live) try { l.s.stop(t); } catch (e) {} D.live = [];
+}
 function _muBeat(D, t, step) { const b = 60 / MUSIC[D.id].bpm * (step || 1); return D.t0 ? Math.max(D === _mu.decks.battle ? D.t1 : 0, D.t0 + Math.ceil((t - D.t0) / b - 1e-4) * b) : t; }      // the next beat of a deck's track at or after t (of the battle's: none before its first)
 // INTO A BATTLE: from the walking music's next half beat it dulls and fades into its echo; the battle track from its first bar under it, opened a step a bar (`grow`) up to its big part. Each step is a
 // glide begun at its bar, so a round played, or the battle over, takes over from wherever it has come to. False: its files are not here yet (the battle track then starts as it is)
