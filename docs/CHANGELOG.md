@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-27
 
-### Build `2026-11-17zl` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zk`; not on main) · DIG REACHES BOTH DISCARD PILES
+### Build `2026-11-17zl` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zk`; on main on the owner's "Push", 2026-12-28) · DIG REACHES BOTH DISCARD PILES
 - **Why:** the owner, 2026-12-27: "ground being able to dig for energy that has been discarded on either side of the field"; of a pile to pick: "can't you just, like, go to both piles?"; then "Go ahead".
 - **DIG** (PAY DIRT, DIRTY WORK) takes the last energy spent before this round from your discard pile and the enemy's as one: 3 is 3 in all, the newest first by the round it was spent, a tie to your own. Nothing to pick. The enemy's is yours from then on: it goes to your pile once spent. PAY DIRT is refused only when neither pile has any. Before, only its own side's pile.
 - **Brak** digs yours by the same rules.
