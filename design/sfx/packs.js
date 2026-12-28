@@ -1,7 +1,7 @@
 // ROUND 8, OPENING A PACK (the owner, 2026-12-28: "Do the sounds for opening packs next"): six for the foil tearing, six for a card turned over, six for the last card when it is PRECISION or better (every
 // pack holds one). Fitted to js/packopen.js: a tear by a tap is about 0.3 s; a card's face is up 0.17 s into its turn; the last card's turn is slower and its light bursts 0.3 s in, so each of the last six
 // builds for 0.3 s and lands there. The flips are the quietest: three or four a pack, twenty-four a box. On set.js's and hits.js's parts, after both on the page.
-// `node design/sfx/packs.js` measures them. In the game: nothing yet.
+// `node design/sfx/packs.js` measures them. In the game (js/sfx.js): 2, 7, 18 (the owner, 2026-12-28: "2 7 18").
 const PACKSET = (() => {
     const K = typeof SOUNDSET !== 'undefined' ? SOUNDSET : require('./set.js'); if (typeof HITSET === 'undefined') require('./hits.js');
     const { tone, hiss, clink, clunk, rattle, motor, seek, spin, rnd, thud, snap, grit } = K.parts, R = () => Math.abs(rnd()), L = 300;

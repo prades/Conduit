@@ -137,12 +137,15 @@ function _poByHand(P) {
         P.drag = { stop: () => no(_PO_STOP), done,
             down: e => { on = { x: at(e), dir: 0 }; },
             move: e => { if (!on) return; const x = at(e); if (!on.dir) { if (Math.abs(x - on.x) < 9) return; on.dir = K.t > 0.02 ? K.dir : Math.sign(x - on.x); away(); }
-                const t = _poClamp(on.dir > 0 ? x / K.w : 1 - x / K.w, 0, 1); if (t > K.t) { _poTear(K, t, on.dir); _poSpark(P, K.e._p.x - K.w / 2 + _poClamp(x, 0, K.w), K.e._p.y - K.h / 2 + K.cutY, 2, [K.light, "#ffffff"], { a: -1.57, w: 1.1, v: 260, l: 0.6, z: 0.7 }); } if (K.t > 0.82) done(); },
+                const t = _poClamp(on.dir > 0 ? x / K.w : 1 - x / K.w, 0, 1); if (t > K.t) { _poTear(K, t, on.dir); if (t > 0.02) _poRip(K); _poSpark(P, K.e._p.x - K.w / 2 + _poClamp(x, 0, K.w), K.e._p.y - K.h / 2 + K.cutY, 2, [K.light, "#ffffff"], { a: -1.57, w: 1.1, v: 260, l: 0.6, z: 0.7 }); } if (K.t > 0.82) done(); },
             up: tap => { const w = on; on = null; if ((w && !w.dir && tap) || K.t > 0.45) done(); } };
     });
 }
+// its sounds (js/sfx.js sfxPack); the foil's once a pack, as the cut begins
+function _poSfx(id) { if (typeof sfxPack === "function") sfxPack(id); }
+function _poRip(K) { if (K.heard) return; K.heard = true; _poSfx("tear"); }
 async function _poTorn(P) {
-    const K = P.pack, from = K.t, t0 = _cdNow(), ms = P.calm ? 40 : 260 * (1 - from) + 60;
+    _poRip(P.pack); const K = P.pack, from = K.t, t0 = _cdNow(), ms = P.calm ? 40 : 260 * (1 - from) + 60;
     await new Promise((ok, no) => { const f = () => { if (P.over) return no(_PO_STOP); const q = _poClamp((_cdNow() - t0) / ms, 0, 1); _poTear(K, from + (1 - from) * q, K.dir); if (q < 1) requestAnimationFrame(f); else ok(); }; f(); });
     const strip = _poEl("po-strip", "", K.e); strip.style.height = K.cutY + "px"; for (const s of K.segs) strip.appendChild(s); K.slit.style.opacity = 0; K.open = true;
     strip.animate([{ transform: "none", opacity: 1 }, { transform: "translate(" + K.dir * K.w * 0.7 + "px," + -K.h * 0.5 + "px) rotate(" + K.dir * 70 + "deg)", opacity: 0 }], { duration: P.calm ? 1 : 620, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" });
@@ -175,7 +178,7 @@ async function _poRun(P) {
     // its energy flies out first, and is counted along the foot
     const co = !!P.of.maker, row = _poChipRow(P, chips, P.h - (wide ? co ? 66 : 46 : co ? 68 : 56), wide ? 0.9 : 0.85);
     chips.forEach((c, i) => { _poPut(c, { x: P.w / 2 - c.offsetWidth / 2, y: top + 20, s: 0.4, o: 0 }); c.style.zIndex = 8;
-        out.push(_poGo(P, c, { x: P.w / 2 + (i - (chips.length - 1) / 2) * 120 - c.offsetWidth / 2, y: Math.max(40, top - 60 - 20 * (i % 2)), s: 1, o: 1 }, 340, { delay: i * 90 }).then(() => _poGo(P, c, row[i], 420, { easing: "cubic-bezier(.5,0,.2,1)" })).then(() => _poSpark(P, row[i].x + 40, row[i].y, 6, [c._c, "#ffffff"], { v: 200, l: 0.5 }))); });
+        out.push(_poGo(P, c, { x: P.w / 2 + (i - (chips.length - 1) / 2) * 120 - c.offsetWidth / 2, y: Math.max(40, top - 60 - 20 * (i % 2)), s: 1, o: 1 }, 340, { delay: i * 90 }).then(() => _poGo(P, c, row[i], 420, { easing: "cubic-bezier(.5,0,.2,1)" })).then(() => { _poSfx("energy"); _poSpark(P, row[i].x + 40, row[i].y, 6, [c._c, "#ffffff"], { v: 200, l: 0.5 }); })); });
     // its cards rise out of it; it drops away
     cards.forEach((c, i) => out.push(_poGo(P, c, { y: K.e._p.y - K.h * 0.24 }, 460, { delay: 120 }).then(() => _poGo(P, c, stack(i), 420))));
     out.push(_poWait(P, 420).then(() => _poGo(P, K.e, { y: P.h + K.h, r: 5 }, 480, { easing: "cubic-bezier(.6,0,.9,.4)" }))); await Promise.all(out); K.e.remove();
@@ -186,7 +189,7 @@ async function _poRun(P) {
         if (hot) { P.ov.classList.add("tense"); c.classList.add("hot"); _poSay(P, "LAST CARD", "TAP TO FLIP IT", y + 12); } else if (!i) _poSay(P, "TAP TO FLIP", "", y + 12);
         if (!i || hot) await _poTap(P); _poSay(P); c.style.zIndex = 12;
         if (hot) { await _poGo(P, c, { x: mid.x, y: mid.y + 8, s: big * 0.86, r: 0 }, 240); c.classList.remove("hot"); P.ov.classList.remove("tense"); }
-        const f = _poFlip(P, c, hot ? 620 : 380, hot ? 204 : 192), g = _poGo(P, c, { x: mid.x, y: mid.y, s: big, r: 0 }, hot ? 560 : 340, { easing: "cubic-bezier(.2,1.5,.4,1)" }); await _poWait(P, hot ? 300 : 170);
+        _poSfx(hot ? "rare" : "flip"); const f = _poFlip(P, c, hot ? 620 : 380, hot ? 204 : 192), g = _poGo(P, c, { x: mid.x, y: mid.y, s: big, r: 0 }, hot ? 560 : 340, { easing: "cubic-bezier(.2,1.5,.4,1)" }); await _poWait(P, hot ? 300 : 170);
         _poSpark(P, mid.x, mid.y, 6 + (it.bars - 1) * 34, [col, "#ffffff"], { v: 120 + it.bars * 240, sx: O.W * big * 0.4, sy: O.H * big * 0.4, l: 0.6 + it.bars * 0.2 }); if (it.bars >= O.hot) { _poWave(P, mid.x, mid.y, col); _poWave(P, mid.x, mid.y, "#ffffff", 900, 8); }
         await Promise.all([f, g]); _poTagOn(P, c, 1 / big); _poShine(P, c); for (let j = i + 1; j < n; j++) _poLet(_poGo(P, cards[j], stack(j - i - 1), 260));
         if (!i && n > 1) _poSay(P, "", "TAP FOR THE NEXT CARD", y + 48 + c._low * big);

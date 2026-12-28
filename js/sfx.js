@@ -63,6 +63,10 @@ const SFX_MAKE = (() => {
         ready: [-32, () => { motor(0, 170, 760, 170, 0.36); hiss(176, 1800, 6000, 4, 0.8); tone(178, 1250, 26, 0.7); }, 'ready3', 0.42],   // fully charged: a follower has the energy for its Ultimate
         ult: [-24, () => { slam(0, 1.1); hiss(10, 360, 5200, 900, 0.95, 0.1, 160, 900); motor(10, 84, 62, 820, 0.26); }, 'ult8', 0.42],   // a launch: an Ultimate of yours
         ultfoe: [-24, () => { slam(0, 1.2); motor(110, 150, 420, 210, 0.36); rattle(326, 0.6, 0.6); motor(360, 420, 230, 150, 0.36); clunk(520, 1.1, 260); motor(570, 230, 90, 240, 0.34); clunk(816, 0.9, 200); }, 'ult11', 0.42],   // a robot arm: the enemy's
+        // a pack opened (the owner's of eighteen, design/sfx/packs.js: "2 7 18")
+        tear: [-32, () => { for (let i = 0; i < 7; i++) snap(i * 21 + 14 * Math.abs(rnd()), 0.35 + 0.4 * Math.abs(rnd()), 7600); hiss(150, 900, 5200, 180, 0.7, 0.75, 2200, 9500); snap(334, 1, 8200); }, 'tear2', 0.2],   // the foil: crinkle and pull
+        flip: [-35, () => { hiss(0, 700, 3600, 120, 0.3, 0.8, 1300, 6400); snap(150, 1, 6200); }, 'flip1', 0.2],   // a card turned over: a card's snap, its face up 0.17 s in
+        rare: [-28, () => { clink(0, 0.5, 0.6, 12); hiss(30, 1600, 5200, 230, 0.16, 0.7); for (let i = 0; i < 5; i++) rattle(70 + i * 44, 0.35, 0.6); clunk(300, 1.6, 240); clink(300 + 2, 0.7, 0.5, 14); tone(300 + 120, 1250, 20, 0.6); tone(300 + 186, 1250, 20, 0.6); tone(300 + 252, 1650, 26, 0.7); }, 'rare6', 0.34],   // the last card, PRECISION or better: a coin of its own, landing 0.3 s in with its light
     };
     const loud = b => { const w = Math.round(sr * 0.05); let m = 0; for (let i = 0; i < b.length; i += w >> 3) { let e = 0; for (let j = i; j < Math.min(b.length, i + w); j++) e += b[j] * b[j]; m = Math.max(m, Math.sqrt(e / w)); } return m; };
     const make = (id, rate) => { sr = rate || 44100; seed = 91; for (const c of S[id][2] || id) seed = seed * 31 % 99991 + c.charCodeAt(0); B = new Float32Array(Math.round(sr * (id === "boot" ? 1.3 : 1))); S[id][1](); let p = 0, last = 0; for (const v of B) p = Math.max(p, Math.abs(v)); const k = Math.min(Math.pow(10, S[id][0] / 20) / loud(B), (S[id][3] || 0.16) / p); for (let i = 0; i < B.length; i++) { B[i] *= k; if (Math.abs(B[i]) > 0.0004) last = i; } const out = B.slice(0, last + 64); B = null; return out; };
@@ -116,6 +120,9 @@ function sfxUltWatch() {
     if (_cb.playing || !_cb.turn || _cb.turn.who !== "you" || typeof cardBattleEnergyOn !== "function" || !cardBattleEnergyOn()) return; const was = _cb.ultHeard || (_cb.ultHeard = new Set());
     for (const f of _cbSquad()) { if (!f) continue; const n = f.dead ? 0 : cardBattleCost(f, "ult"), on = n > 0 && (_cbEnCount(f) >= n || _cb.orders.some(o => o.f === f && o.kind === "ult")); if (on === was.has(f)) continue; if (on) { was.add(f); _sfxBlow("ready", 220); } else was.delete(f); }
 }
+// A PACK OPENED (js/packopen.js; the owner, 2026-12-28: "Do the sounds for opening packs next"): torn, once a pack, as the cut begins; each of its energy landing, the coin; a card turned; the last one, when
+// it is PRECISION or better, its own in place of the turn's. SKIP, and a box's packs all at once, say none of it.
+function sfxPack(id) { return sfx(id); }
 function sfxTap() { _sfxAfter("tap"); }
 if (typeof window !== "undefined" && window.addEventListener) {
     window.addEventListener("pointerdown", () => { _sfxPre = _sfxMenus(); _sfxWake(); }, true);
