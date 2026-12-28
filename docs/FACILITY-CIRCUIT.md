@@ -544,6 +544,7 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
 | Water | TIDE: pushes, the flow of the fight | Pushes yours apart and back, soaks them, washes off its own statuses; strikes after the push. |
 | Blossom | WARDEN: healing | Heals its hurt creatures first and outlasts you; strikes when they are well. |
 | Ground (Brak, since GROUND's stage 5, 2026-12-13) | QUAKE (the owner's word, "GROUND robot: quake"; GROUND's archetype name still open, "Decide later") | Slows all of your followers first, then sinkholes them while they're bunched up (the owner's). As built (the agent's rules, provisional): every form goes for one of yours not slowed, PIERCE first on it; its energy saved on its DUSTJAW, which plays SINKHOLE when its hole holds 2 or more of yours (`GROUND-LINE.md` §5.9). |
+| Metal (SIR SALVAGE, designed in part 2026-12-28, not built: `METAL-LINE.md` §7) | FORGE (approved 2026-12-04) | Fast at first; around your third or fourth battle with him he changes to a longer, defensive game (the owner's). |
 | Rock, metal, magnetic, light (to come) | BREAKER, FORGE, LODESTONE, BEACON (approved) | Their robots come with their forms. (MAGNETIC became GROUND, 2026-12-11; its robot is Brak, above.) |
 
 - **More than one per element** (a "whole array"): a second robot of an element can play a variant of its style (for example a fire robot that burns everything rather than rushing). The variants are to be drafted when the robots are many (§4, R7).

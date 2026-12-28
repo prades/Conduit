@@ -128,4 +128,21 @@
 - **In a fight in real time** (the fallback): plain stand-ins; LAUNCH THE TEAM moves nobody there.
 - **Pictures from the game:** `../design/evolutions/metal/rounds/in-game-attacks.jpg`.
 - **Files:** `js/metalmoves.js`, `view3d/attacks_metal.js`, `design/evolutions/forms49.js` (Nos. 964 to 966).
-- **Not built:** their map uses, a robot who sends them, how a player finds METAL.
+- **Not built:** their map uses, a robot who sends them, how a player finds METAL. *(2026-12-28: the robot is SIR SALVAGE, designed in part, §7.)*
+
+## 7. SIR SALVAGE, the METAL robot (2026-12-28; **Designed in part, nothing built**)
+- **The ask** (the owner, 2026-12-28): "we need metal cards", and METAL can be met by no player until a robot sends it. The owner talked him through and then said to write him in as listed ("Can you do it now?", to the list below). *Decided* is that list; everything under *Proposed* and *Open* is the agent's or not discussed.
+- **Decided:**
+  - **Name: SIR SALVAGE.** (Passed over: SIR SCRAPSALOT, SIR RIVET, THE HOARD KNIGHT.)
+  - **Look:** an armoured knight who is a **collector**. His armour is mismatched scraps and pieces he found, put together by himself, so he looks a little thrown together.
+  - **Voice:** he talks like a **Renaissance knight**.
+  - **Place:** in the Underground, near **Brak** (Southwest Storage).
+  - **How he fights:** **fast at first; around your third or fourth battle with him he changes to a longer, defensive game.**
+  - **When he loses:** he takes it **graciously**: he bows and hands over METAL. (Passed over: a sore loser who grumbles.)
+- **Proposed (the agent's, to approve):**
+  - **His change of play on the four stages every robot has** (`FACILITY-CIRCUIT.md` §2.13): stages 1 and 2 the fast game, stages 3 and 4 the defensive one. A stage goes up when you beat him, so the change comes at your third win over him, not your third fight.
+  - **The fast game:** DEADWEIGHT rolls in and strikes (BUILDS UP SPEED), SILVERHOOD goes for whoever is BLEEDING, ACCELERATOR BUG speeds them both up.
+  - **The defensive game is FORGE** (`CARD-REDESIGN.md` §6.11, proposed, not built): he hammers his cards onto DEADWEIGHT as PLATES and blocks, and at the last stage blows them off with SHRAPNEL. The scrap knight wears what he collects, and so do his creatures. Without METAL's cards he can only play CORE's and the neutral blocks here.
+  - **What "hands over METAL" is:** as Brak and GRAVEL: a METAL egg on his first defeat, once a save, with a METAL energy card; METAL's cards then in the shop and the packs, and CHAINMAIL LINER ready.
+  - **His lines**, in the shape every robot's have (`CIRCUIT.lines`): *near you:* "Hail, good traveller! Sir Salvage, at thy service. Wilt thou cross blades with a humble collector?" · *near you again:* "Thou art returned! And I have found a new shoulder plate. Shall we?" · *the challenge:* "Have at thee! Mind the loose bits!" · *he loses:* "Well fought! I yield, and gladly. Take this egg. 'Tis METAL, the finest thing I ever found." · *he wins:* "A noble effort. Rest thy squad, and come again. I shall be here, sorting bolts." · *the energy card:* "A METAL energy card for thee. Try mine element sometime. It weareth well."
+- **Open:** his body (drafts first, for the owner's yes, as GRAVEL's); whether the change counts battles or wins; his creatures' levels (Brak's, SUDS's and GRAVEL's begin at 7); his exact spot (Southwest Storage has Brak, and NO REFUNDS is to stand there too); HIT and STAND's tips about him (`js/clinic.js` has three from each for every robot down there); his decks and every number.

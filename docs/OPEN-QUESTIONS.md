@@ -22,6 +22,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-26, GRAVEL and the robots that ask** (`ROCK-LINE.md` §9, `FACILITY-CIRCUIT.md` §2.15), all the agent's to approve or change: GRAVEL's lines, his decks and how GRIND plays, that he stands in the East Rubble; every robot's new question words; asking from 4 tiles and falling quiet past 6.
 
+**Open 2026-12-28, SIR SALVAGE, METAL's robot** (`METAL-LINE.md` §7; designed in part, nothing built): his body (drafts first); whether his change to a defensive game counts battles or wins (the agent's pick: his stages, so wins); what "hands over METAL" is (the agent's pick: a METAL egg, as Brak and GRAVEL); his lines; his creatures' levels, his decks, his exact spot near Brak; HIT and STAND's tips about him. His defensive game wants METAL's tactic cards (`CARD-REDESIGN.md` §6.11), which have no "build" yet.
+
 **Open 2026-12-27, the METAL line** (`METAL-LINE.md` §6, built in the test chamber): every number and name there; the energy card's and the ward's pictures; (the attack cards' pictures: approved 2026-12-27); a robot who sends them, and how a player finds METAL; their map uses. And the MANTA RAY: the owner said on 2026-12-18 that it is METAL's Technician; the ACCELERATOR BUG is that now, and the MANTA RAY is electric in the code: does it stay electric?
 
 **Found 2026-12-27, the attack pose held in a card battle:** once a turn is over the game stops counting an attack's motion (`js/npc.js`, `attackAnim` stays at 2.0), so a follower's body stays in its attack pose until it acts again (read in the engine for JELLY RAM too). METAL's three ease back to rest in the 3D view (`view3d/attacks_metal.js` `swing`); the others not changed. Settle all of them?
