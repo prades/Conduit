@@ -174,9 +174,9 @@ function cubeOptionPlay(id, target) {
             if (three) { const need = typeof cardBattleCost === "function" ? cardBattleCost(g, "ult") : 0; while (on.length < need) on.push(g.element); word(g, "ULTIMATE READY"); } else word(g, "+" + k + " ENERGY"); ring(g, 0.8); }
         what = "JACKPOT \u00b7 " + reels.map(x => String(x).toUpperCase()).join(" \u00b7 ") + (three ? " \u00b7 THREE ALIKE!" : "");
     } else if (id === "transfer") {
-        const on = E.on.get(a) || [], own = a.element || ENERGY_NONE, lab = typeof energyLabel === "function" ? energyLabel(own) : String(own).toUpperCase(), n = on.filter(el => el !== own).length;
+        const on = E.on.get(a) || [], own = a.element || ENERGY_NONE, lab = typeof energyLabel === "function" ? energyLabel(own) : String(own).toUpperCase(), n = on.filter(el => !energyIs(el, own)).length;
         if (!on.length) return say(_cubeNm(a) + " HAS NO ENERGY TO CHANGE"); if (!n) return say("ALL ITS ENERGY IS " + lab + " ALREADY");
-        const fr = _cbEnNwOf(a); for (let i = 0; i < on.length; i++) { const el = on[i]; if (el === own) continue; if (E.total && E.total[el] > 0) { E.total[el]--; E.total[own] = (E.total[own] || 0) + 1; } on[i] = own; }   /* (its cards are the new element's for the rest of the battle: they are discarded, and dug up, as that) */
+        const fr = _cbEnNwOf(a); for (let i = 0; i < on.length; i++) { const el = on[i]; if (energyIs(el, own)) continue; if (E.total && E.total[el] > 0) { E.total[el]--; E.total[own] = (E.total[own] || 0) + 1; } on[i] = own; }   /* (its cards are the new element's for the rest of the battle: they are discarded, and dug up, as that) */
         _cbEnNwSet(a, fr); if (typeof habitConvert === "function") habitConvert(a, own); if (typeof diceKitEnergy === "function") diceKitEnergy(a, own); ring(a, 1); word(a, n + " NOW " + lab); what = "CONVERTER \u00b7 " + n + " ENERGY ON " + _cubeNm(a) + " NOW " + lab;
     } else if (id === "backup") {
         let i = -1; for (let k = T.used.length - 1; k >= 0; k--) if (T.used[k] !== "shuffle") { i = k; break; } if (i < 0) return say("NO CARD PLAYED YET");

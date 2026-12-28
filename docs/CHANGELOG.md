@@ -4,13 +4,28 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Not stamped · branch `claude/element-chart` (after main's `2026-12-28k`; not on main) · THE UNDERGROUND'S BATTLE AREA: beside a channel, Side Quest at its side
+### Build `2026-12-28o` · branch `claude/element-chart` (merged with main's `2026-12-28n`; on main on the owner's "Yes, push it live once the tests pass", 2026-12-28) · THE UNDERGROUND'S BATTLE AREA: beside a channel, Side Quest at its side
 - **The owner:** "We need a proper underground battle area, make it near a channel and spice it up a bit. Make sidequest hanging out on the side".
 - **Of the first draft, a set drawn for it:** "I don't like it"; "Real underground textures please". Removed.
 - **Every battle started in The Underground** is now seen in real rooms of its own kind beside a channel (cracked flags, grate walkway, planted banks, block walls, pipes, lamps), not on bare grey tiles; Side Quest by the rail, watching whoever acts. Looks only: the field and the rules are as they were. `BATTLE-STAGE.md` §4c.
 - **Of the second draft:** "Looks pretty good. Side quest is smaller though. Only takes up 1 tile.": he is one tile wide, legs and all, on a hex by the rail.
 - **Of the third:** "I don't like the ring around the arena, add more spice": the line round the field is gone; round it now three pipe mouths pouring violet waste into the channel, junk on the current, a hissing main, steam from the drains, a slow fan's light over the floor, puddles and ferns.
-- **Not on main** until the owner says push.
+- **Also:** the network panel does not count the battle area's three rooms (nobody visits them), `js/facilitynet.js`.
+- **Files:** `js/facilitymap.js` (`UNDER_STAGE_MAP`), `js/facilitygrow.js`, `js/battlestage.js`, `js/cardbattle.js` (the camera a little further back there), `view3d/undergroundstage.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `view3d/sewerdress.js`.
+- **Not verified:** a real iPad (about 555 draws a frame there against about 400 in an ordinary battle); the glow and steam of a big moment seen in a fight.
+
+### Build `2026-12-28n` · branch `claude/friendly-thompson-w581x0` (stamped `m` on the branch, a letter main took for another build; merged with main's `2026-12-28m`; to main on the owner's "Push all cards.", 2026-12-28) · EVERY COMPANY IN TWO OR THREE ELEMENTS; NEWPEAK; GLYPH, TWO IN ONE, THE SPLIT GEM; ENERGY CARDS WITH REAL ARTWORK
+- **The owner:** "we need to hyper fix all the other companies to focus on 2 to 3 elements"; "I like the new peak idea"; "each company makes their own energy symbol and card"; "they need to have actual artwork"; "Here is the logo for glyph a design I made this should be special in some way" ("Two in one", "Energy only", "Any two, by chance"); "More wall needs new logo and vibe" ("Fallout shelter", "A: the blast door").
+- **35 cards change company,** each to one that works in its element; a moved card has its new company's look and trait and leaves the old one's behind. `CARD-REDESIGN.md` §6.14.
+- **NEWPEAK,** a new company: TOXIC, FLUX, ICE; eight cards; its flat striped pyramid. Its trait and a PRECISION card are owed. `CARD-MAKERS.md` §2c.
+- **GLYPH,** the owner's own: energy cards of two elements that pay as either, in a pack of four. Its card is one gem in two halves, an element in each, a picture for each of the 55 pairs; the owner's pick, "C", of three, after "I don't like how glyph is just the whole card is the logo" (the branch's `m` had the logo as the card). `CARD-MAKERS.md` §4f.
+- **A company's pack deals energy of its own elements only;** eight packs take turns on the shop's shelf, three at a time. `CARD-SHOP.md` §5b.
+- **Energy cards** are a picture of their element in their company's world, rendered in Blender; motherwall is a fallout shelter now, on all its cards; the type's tab is in each company's make, in one place.
+- **HEAVY PETAL's words** a little shorter ("damage per card that went back"), the same rule.
+- **Kept:** every card's own rule and price but the traits above; what a two-in-one is not is told in §4f; the save (a stock of pairs is new in it; an old save loads as it did).
+- **The robots:** a moved card has its new trait in their hands too; none has a two-in-one in its deck (`FACILITY-CIRCUIT.md` §4).
+- **Files:** `js/cardmakers.js`, `js/energy.js`, `js/cardburn.js`, `js/cards.js`, `js/cardbattle.js` and the battle's other files where energy is matched to an element, `js/cardsui.js`, `js/packopen.js`, `js/cardorb.js`, `js/cardfan.js`, `js/battleui.js`, `game.html`; `design/cards/makers/` (`studio/`, `energy/`), `tools/goods.js`, `img/goods/`, `img/packs/`, `fonts/makers/`; `tests/glyph.js` (new) and the element suites.
+- **Verified:** the full run on this build, merged with main's `2026-12-28m` (commit `90bef2cd`, every suite, 178), all passing. Before it, two checks were brought up to date: `tests/glyph.js` (main's energy rule: nothing lapses with the bank, so a two-in-one is not said to be KEPT) and `tests/cardmakers.js` (GLYPH's 55 frames). Looked at in a real browser: the shop, a GLYPH pack opened, the deck builder, a battle's hand, every one of the 55 pairs. **Not verified:** on an iPad.
 
 ### Build `2026-12-28m` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28l`) · A FAULT OF `2026-12-28l` FIXED: A MOLLUSK'S ENERGY IS STILL SAID TO BE KEPT
 - **Found by the full run on `2026-12-28l` after its push** (commit `443994c0`, 177 suites, 16.7 min: one failing, `habits`, the Mollusk's check: the message read "HORNSHELL · +FIRE ENERGY", with no KEPT).

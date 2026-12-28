@@ -192,7 +192,7 @@ function passivesConductive(f) { if (!f || f.element === "electric") return fals
 // Thunderhead instead; returns the holder or null. Robot side mirrors in js/circuitcards.js.
 function passivesGroundingRodPlayer(E) {
     const th = _psSquad().find(a => a.evolved === "thunderhead"); if (!th || !E) return null;
-    for (const [f, a] of E.on) { if (f === th || !_cbAlive(f) || (typeof habitHolds === "function" && habitHolds(f))) continue; const i = a.indexOf("electric");   /* (nothing lapses off a MOLLUSK) */ if (i >= 0 && f.element !== "electric") { a.splice(i, 1); let on = E.on.get(th); if (!on) { on = []; E.on.set(th, on); } on.push("electric"); _psLog(th, "GROUNDING ROD · +1 ELECTRIC"); return th; } }
+    for (const [f, a] of E.on) { if (f === th || !_cbAlive(f) || (typeof habitHolds === "function" && habitHolds(f))) continue; const i = a.findIndex(el => energyIs(el, "electric") && !energyIs(el, f.element));   /* (nothing lapses off a MOLLUSK) */ if (i >= 0) { const el = a.splice(i, 1)[0]; let on = E.on.get(th); if (!on) { on = []; E.on.set(th, on); } on.push(el); _psLog(th, "GROUNDING ROD · +1 ELECTRIC"); return th; } }
     return null;
 }
 // round end (js/cardbattle.js _cbSpeedEnd): GOO ECONOMY, DECOY BOMB timers

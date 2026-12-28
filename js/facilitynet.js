@@ -116,7 +116,7 @@ function _fnDeckDial(cx, cy, W) {
     // THE LABELS (the owner, 2026-12-12: "Identify the different parts", "Labels on the gauge"): each element's segment named with its count beside it, outside the ring; the inner ring's two
     // colours read under the name in their own colours; an empty outer ring says NO ENERGY
     if (D.energy) { let a = top; for (const e of D.els) { const sw = TAU * e.n / D.energy, m = a + sw / 2, lx = cx + Math.cos(m) * (R1 + 12), ly = cy + Math.sin(m) * (R1 + 12), right = Math.cos(m) >= 0;
-        _netText((e.el === ENERGY_NONE ? "NEUTRAL" : String(e.el).toUpperCase()) + " " + e.n, lx + (right ? 2 : -2), ly, 9, e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el), Math.abs(Math.cos(m)) < 0.2 ? "center" : right ? "left" : "right", true); a += sw; } }
+        _netText((e.el === ENERGY_NONE ? "NEUTRAL" : typeof energyParts === "function" && energyParts(e.el) ? energyLabel(e.el) : String(e.el).toUpperCase()) + " " + e.n, lx + (right ? 2 : -2), ly, 9, e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el), Math.abs(Math.cos(m)) < 0.2 ? "center" : right ? "left" : "right", true); a += sw; } }
     else _netText("NO ENERGY", cx, cy - R1 - 12, 9, "#8a93a8", "center", true);
     const by = cy + R1 + 20;
     _netTextFit(D.name, cx, by, 12, "#cfe0ff", "center", W - 4, true);

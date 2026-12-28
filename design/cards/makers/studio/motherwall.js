@@ -1,5 +1,5 @@
-// MOTHERWALL: thick white ceramic, no corners. "Stay behind us."
-MK.motherwall = { env: { rim: '#8ff0ff', left: '#ffffff', room: 0x1a2430, floor: '#5b7f95' }, key: '#fff4e2', rim: '#7feaff', kk: 1.25, ex: 1.0 };
+// MOTHERWALL: thick white ceramic, no corners. "Stay behind us." (its colours since 2026-12-28, the fallout shelter's: skins.js)
+MK.motherwall = { env: { rim: '#ffb45a', left: '#fff3dc', room: 0x241a10, floor: '#7a5a30' }, key: '#fff0d8', rim: '#ffb060', kk: 1.25, ex: 1.0 };
 { const F = '800 $px unbounded', cer = o => S('#d8d0c0', 0, 0.4, Object.assign({ clearcoat: 0.9, clearcoatRoughness: 0.15, envMapIntensity: 0.6 }, o || {})), navy = () => S('#0f2a4e', 0.1, 0.35, { clearcoat: 0.8, envMapIntensity: 0.8 }), teal = () => S('#12a5a8', 0.05, 0.35, { clearcoat: 1, envMapIntensity: 0.7 }), seam = k => E('#38e8d8', k || 1.25), warm = () => E('#ffd58a', 1.5), gold = () => S('#e0b46a', 1, 0.25), lead = () => S('#c98a4a', 1, 0.3);
 const A = (id, r, f, o) => GOODS[id] = Object.assign({ m: 'motherwall', r, f }, o || {});
 const arch = (w, h, t, d) => { const s = new T.Shape(), r = w / 2; s.moveTo(-r, -h); s.lineTo(-r, 0); s.absarc(0, 0, r, PI, 0, true); s.lineTo(r, -h); s.lineTo(r - t, -h); s.lineTo(r - t, 0); s.absarc(0, 0, r - t, 0, PI, false); s.lineTo(-r + t, -h); s.closePath(); return ext(s, d, 0.1, 8, 48); };

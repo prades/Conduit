@@ -53,8 +53,8 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         globalThis.__strike = (s, t, L) => { _cb.turn = { who: 'act', f: s }; const M = _cbModsMerge(L, t, s); _cbModHit(s, t, M, 10); return M; };`);
 
     group('REFILL');
-    check('every Toxic card but REAP THE ROT, CORRODE and HAZMAT (other companies\' since 2026-12-28), BAD BATCH and MIASMA has NORMAL and REFILL, and no other way; Fire\'s have none of it', () => {
-        same(J(`Object.keys(CARD_WAYS).filter(k => CARD_WAYS[k].refill && CARD_CHANCE[k].el === 'toxic').sort()`).join(), 'contagion,expiration_date,fester,linger,noxious_cloud,seep,virulence', 'REFILL'); same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'toxic' && !(CARD_WAYS[k] && CARD_WAYS[k].refill)).sort()`).join(), 'bad_batch,corrode,hazmat,reap_the_rot,res_miasma', 'none');
+    check('every Toxic card but REAP THE ROT and HAZMAT (NEWPEAK\'s since 2026-12-28), BAD BATCH and MIASMA has NORMAL and REFILL, and no other way; Fire\'s have none of it', () => {
+        same(J(`Object.keys(CARD_WAYS).filter(k => CARD_WAYS[k].refill && CARD_CHANCE[k].el === 'toxic').sort()`).join(), 'contagion,corrode,expiration_date,fester,linger,noxious_cloud,seep,virulence', 'REFILL'); same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'toxic' && !(CARD_WAYS[k] && CARD_WAYS[k].refill)).sort()`).join(), 'bad_batch,hazmat,reap_the_rot,res_miasma', 'none');
         const r = J(`(function(){ __one(['seep', 'bad_batch', 'charge'], ['toxic']); return [cardWaySet('seep', 'over'), cardWaySet('seep', 'cheap'), cardWaySet('seep', 'refill'), cardWay('seep'), cardWaySet('seep', ''), cardWay('seep'), cardWaySet('bad_batch', 'refill'), cardWaySet('charge', 'refill')].map(String); })()`); same(r.join(), 'false,false,true,refill,true,,false,false', 'picked');
     });
     check('REFILL costs 1 more, and the card is neither discarded nor burned: it waits, counted with the deck, and is shuffled in as the round plays out; NORMAL goes to the discard pile', () => {

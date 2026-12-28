@@ -247,22 +247,23 @@ function deckFitPair(a, b) {   // do two tactic cards (ids) work together, eithe
 function deckFitEquipEl(c) { return !c ? null : c.kind === "element" ? c.match || null : c.aura && c.aura.el ? c.aura.el : c.kit && c.kit.el ? c.kit.el : null; }   // (an equip card's element: js/cards.js)
 function deckElements(d) {   // the deck's element(s): most of its energy cards, else most of its tactic cards
     const by = {}; let top = 0;
-    if (d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "energy" && deckKeyId(key) !== "none") { const el = deckKeyId(key); by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); }   // (NEUTRAL is no element's: §9.31)
+    if (d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "energy") for (const el of energyIdElements(deckKeyId(key))) { by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); }   // (NEUTRAL is no element's: §9.31)
     if (!top && d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "tactic") { const el = tacticElement(deckKeyId(key)); if (el) { by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); } }
     return top ? Object.keys(by).filter(el => by[el] === top) : [];
 }
+function deckEnergyOf(d, el) { let n = 0; if (d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "energy" && energyIs(deckKeyId(key), el)) n += deckHas(d, key); return n; }   // (its energy cards of an element, the TWO IN ONES that hold it among them)
 function deckCanPay(d, key) {   // the gate: a tactic card's cost in energy cards in the deck, one of its own element when it asks one
     if (deckKeyKind(key) !== "tactic") return true; const id = deckKeyId(key), own = tacticNeedsOwn(id);
-    return deckCount(d, "energy") >= tacticCost(id) && (!own || deckHas(d, deckKeyEnergy(own)) > 0);
+    return deckCount(d, "energy") >= tacticCost(id) && (!own || deckEnergyOf(d, own) > 0);
 }
 function deckFitReasons(d, key) {   // why a card fits the deck: ["SAME ELEMENT", "WORKS WITH FESTER", "PAYS FOR VIRULENCE"], or [] (paying is deckCanPay)
     const out = [], k = deckKeyKind(key), els = deckElements(d), id = k ? deckKeyId(key) : null;
     const el = k === "energy" ? id : k === "tactic" ? tacticElement(id) : deckFitEquipEl(typeof equipCard === "function" ? equipCard(key) : null);
-    if (el && els.indexOf(el) >= 0) out.push("SAME ELEMENT");
+    if (el && els.some(x => energyIs(el, x))) out.push("SAME ELEMENT");
     if (d && d.cards) for (const other in d.cards) {
         if (other === key || deckKeyKind(other) !== "tactic" || !deckHas(d, other)) continue; const oid = deckKeyId(other), od = tacticDef(oid); if (!od) continue;
         if (k === "tactic" && deckFitPair(id, oid)) out.push("WORKS WITH " + od.name);
-        if (k === "energy" && tacticNeedsOwn(oid) === id) out.push("PAYS FOR " + od.name);
+        if (k === "energy" && tacticNeedsOwn(oid) && energyIs(id, tacticNeedsOwn(oid))) out.push("PAYS FOR " + od.name);
     }
     return out;
 }

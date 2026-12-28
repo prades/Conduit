@@ -728,7 +728,7 @@
         <tr><td><span class="n" data-k="CARD_CHANCE.hazmat.name">HAZMAT</span></td><td><span class="n" data-k="tacticFaceModel(&quot;hazmat&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;hazmat&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.hazmat.fx">This block: each attacker is POISONED for 2 turns, and you DUMP 1 card of their deck.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.breakwater.name">BREAKWATER</span></td><td><span class="n" data-k="tacticFaceModel(&quot;breakwater&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;breakwater&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.breakwater.fx">This block: each hit it takes: RECYCLE 1 random card, up to 3.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.cold_pack.name">COLD PACK</span></td><td><span class="n" data-k="tacticFaceModel(&quot;cold_pack&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;cold_pack&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.cold_pack.fx">Put a card of your hand ON ICE. It heals 20% health.</span></td></tr>
-        <tr><td><span class="n" data-k="CARD_CHANCE.heavy_petal.name">HEAVY PETAL</span></td><td><span class="n" data-k="tacticFaceModel(&quot;heavy_petal&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;heavy_petal&quot;)">2</span></td><td><span class="n" data-k="CARD_CHANCE.heavy_petal.fx">This attack: +8% damage for each card that went back into your deck this battle, up to +80%.</span></td></tr>
+        <tr><td><span class="n" data-k="CARD_CHANCE.heavy_petal.name">HEAVY PETAL</span></td><td><span class="n" data-k="tacticFaceModel(&quot;heavy_petal&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;heavy_petal&quot;)">2</span></td><td><span class="n" data-k="CARD_CHANCE.heavy_petal.fx">This attack: +8% damage per card that went back into your deck this battle, up to +80%.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.hammered_in.name">HAMMERED IN</span></td><td><span class="n" data-k="tacticFaceModel(&quot;hammered_in&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;hammered_in&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.hammered_in.fx">FORGE 2 tactic cards of your hand onto it. Each PLATE: 8% less damage, all battle.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.layered_steel.name">LAYERED STEEL</span></td><td><span class="n" data-k="tacticFaceModel(&quot;layered_steel&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;layered_steel&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.layered_steel.fx">This block: each hit it takes FORGES the next tactic card of your deck onto it, up to 2.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.battering_ram.name">BATTERING RAM</span></td><td><span class="n" data-k="tacticFaceModel(&quot;battering_ram&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;battering_ram&quot;)">2</span></td><td><span class="n" data-k="CARD_CHANCE.battering_ram.fx">This attack: +15% damage for each PLATE on it, up to +75%. It keeps them.</span></td></tr>
@@ -846,9 +846,10 @@
       <h3 id="cards-packs">Booster packs</h3>
       <div class="tw"><table>
         <tr><th>Pack</th><th class="num">Price</th><th>What is in it</th></tr>
-        <tr><td><span class="n" data-k="EQUIP_PACKS_MAKER[0].name">GRUDGE HEAVY</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[1].name">MOTHERWALL</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[2].name">MOREWATT!</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[3].name">KELVIN+CROSS</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[4].name">HONEYBANE</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[5].name">ELSEWHERE</span></td><td class="num">◆<span class="n" data-k="EQUIP_PACKS_MAKER[0].price">100</span></td><td>The companies' own packs, one each: <span class="n" data-k="EQUIP_PACKS_MAKER[0].size">4</span>
-          of that company's cards, nobody else's, and <span class="n" data-k="EQUIP_PACKS_MAKER[0].energy">4</span> energy cards it printed. Always one PRECISION or better. <b>The shelf turns:</b> <span class="n" data-k="SHOP_SHELF.makers">3</span> companies
+        <tr><td><span class="n" data-k="EQUIP_PACKS_MAKER[0].name">GRUDGE HEAVY</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[1].name">MOTHERWALL</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[2].name">MOREWATT!</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[3].name">KELVIN+CROSS</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[4].name">HONEYBANE</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[5].name">ELSEWHERE</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[6].name">NEWPEAK</span></td><td class="num">◆<span class="n" data-k="EQUIP_PACKS_MAKER[0].price">100</span></td><td>The companies' own packs, one each: <span class="n" data-k="EQUIP_PACKS_MAKER[0].size">4</span>
+          of that company's cards, nobody else's, and <span class="n" data-k="EQUIP_PACKS_MAKER[0].energy">4</span> energy cards it printed, each of one of the company's own two or three elements. Always one PRECISION or better (NEWPEAK's: REFINED or better). <b>The shelf turns:</b> <span class="n" data-k="SHOP_SHELF.makers">3</span> companies
           are on sale at a time, and one makes way for the next after every battle.</td></tr>
+        <tr><td><span class="n" data-k="EQUIP_PACK_GLYPH.name">GLYPH</span></td><td class="num">◆<span class="n" data-k="EQUIP_PACK_GLYPH.price">60</span></td><td>Energy and nothing else: <span class="n" data-k="EQUIP_PACK_GLYPH.energy">4</span> energy cards of two elements each, any two you have found, by chance. One pays as either of its two. It takes its turn on the shelf with the others.</td></tr>
         <tr><td><span class="n" data-k="equipPackById('double8').name">DOUBLE EIGHT</span></td><td class="num">◆<span class="n" data-k="equipPackById('double8').price">40</span></td><td>The cheap brand, always on sale: <span class="n" data-k="equipPackById('double8').size">2</span> cards, two of each.</td></tr>
         <tr><td>A box</td><td class="num"></td><td><span class="n" data-k="EQUIP_MARKET.box.packs">6</span> packs for the price of <span class="n" data-k="EQUIP_MARKET.box.pays">5</span>, opened one after another.</td></tr>
       </table></div>
@@ -1418,7 +1419,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-12-28m</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-12-28o</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1541,7 +1542,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-12-28m (28 December 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-12-28o (28 December 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded
