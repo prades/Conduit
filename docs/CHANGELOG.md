@@ -9,7 +9,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **New,** in a card battle: a launch as an Ultimate of yours goes off, a robot arm for the enemy's, and a charge that locks when a follower comes to hold the energy for its own while you plan (once, till it is spent or taken off). `UI-STYLE.md` "Sounds". SOUNDS: OFF silences them too.
 - **Kept:** every rule and number; the music's tune over an Ultimate. **The robots:** a robot's form's Ultimate has its own sound.
 - **Files:** `js/sfx.js`, `js/cardbattle.js` (`_cbRefresh`, `cardBattlePlay`, `_cbFoeCast`), `tests/sfx.js`, `design/sfx/ults.js`, `ults.html`.
-- **Verified:** VERIFIED_HERE **Not verified:** on an iPad, by ear; a robot's Ultimate in a whole match against it.
+- **Verified:** the full run on this build (commit `fe5b06d2`, 177 suites): all passing. In a real browser, six Ultimates of yours (DEADWEIGHT, CAPSTONE, QUILLSTONE, TIDESTRIDER, SUNDEW, HAMMER SLUG): ready heard once, on the energy that met the cost; the launch on the frame it went off; a blow stopped by a block had the coin; an enemy's Ultimate, cast by the test itself, had the robot arm. **Not verified:** on an iPad, by ear; a robot's Ultimate in a whole match against it.
 
 ### Build `2026-12-28g`, on main as `2026-12-28i` (with main's `2026-12-28h`, the sounds of attacks landing) · branch `claude/friendly-thompson-w581x0` · THE BATTLE TRACK REMIXED, AND A BATTLE MIXED INTO
 - **The owner:** "I would like to remix the battle music to have better evolving drums and more synth to fill out the boring parts"; of two mixes, "The second one is great, can you make it to where it mixes when you get into a battle?".
