@@ -4,6 +4,19 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `@@BUILD@@` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-28k`; not on main) · EVERY COMPANY IN TWO OR THREE ELEMENTS; NEWPEAK; GLYPH, TWO IN ONE; ENERGY CARDS WITH REAL ARTWORK
+- **The owner:** "we need to hyper fix all the other companies to focus on 2 to 3 elements"; "I like the new peak idea"; "each company makes their own energy symbol and card"; "they need to have actual artwork"; "Here is the logo for glyph a design I made this should be special in some way" ("Two in one", "Energy only", "Any two, by chance"); "More wall needs new logo and vibe" ("Fallout shelter", "A: the blast door").
+- **35 cards change company,** each to one that works in its element; a moved card has its new company's look and trait and leaves the old one's behind. `CARD-REDESIGN.md` §6.14.
+- **NEWPEAK,** a new company: TOXIC, FLUX, ICE; eight cards; its flat striped pyramid. Its trait and a PRECISION card are owed. `CARD-MAKERS.md` §2c.
+- **GLYPH,** the owner's own: energy cards of two elements that pay as either, in a pack of four. `CARD-MAKERS.md` §4f.
+- **A company's pack deals energy of its own elements only;** eight packs take turns on the shop's shelf, three at a time. `CARD-SHOP.md` §5b.
+- **Energy cards** are a picture of their element in their company's world, rendered in Blender; motherwall is a fallout shelter now, on all its cards; the type's tab is in each company's make, in one place.
+- **HEAVY PETAL's words** a little shorter ("damage per card that went back"), the same rule.
+- **Kept:** every card's own rule and price but the traits above; what a two-in-one is not is told in §4f; the save (a stock of pairs is new in it; an old save loads as it did).
+- **The robots:** a moved card has its new trait in their hands too; none has a two-in-one in its deck (`FACILITY-CIRCUIT.md` §4).
+- **Files:** `js/cardmakers.js`, `js/energy.js`, `js/cardburn.js`, `js/cards.js`, `js/cardbattle.js` and the battle's other files where energy is matched to an element, `js/cardsui.js`, `js/packopen.js`, `js/cardorb.js`, `js/cardfan.js`, `js/battleui.js`, `game.html`; `design/cards/makers/` (`studio/`, `energy/`), `tools/goods.js`, `img/goods/`, `img/packs/`, `fonts/makers/`; `tests/glyph.js` (new) and the element suites.
+- **Verified:** @@VERIFIED@@ **Not verified:** on an iPad.
+
 ### Build `2026-12-28k` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28j`, the Ultimates' sounds'; on main on the owner's "Push", 2026-12-28; before the merge the full run on it, stamped `j` on the branch, commit `ac83e138`: 177 suites, 19.9 min, all passing; after the push the full run on `k` itself, commit `f7e41187`: 177 suites, 20.3 min, all passing) · THE EGG'S CLASS, CLOSE UP, IN THE TUTORIAL; with the energy rule below, in the same build
 - **The owner:** "I think in the tutorial, whenever you choose a mage, brawler, or technician, it should zoom in and it should tell you what the different types do." By question box: "Tap to look, then confirm"; "The creature it becomes"; "My drafts, you edit after".
 - **A tap on a class in the Carrier's egg box** opens a close-up: the creature the egg becomes, in 3D on the evolve room's stage, its name, what the class does, CHOOSE and BACK, and tabs to look at the other two. `FACILITY-CIRCUIT.md` §0.
