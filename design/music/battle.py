@@ -33,6 +33,9 @@ hall=reverb_ir(3.2,240,6500,.025)
 def loud(y,t): return master(y,t)
 if sys.argv[1]=='loop':
     # 32 bars, played round once more and let ring, so the join can be heard; the loop alone for the game
+    if os.environ.get('SOLO'):       # the arpeggio on bars 17 to 20, the solo on 21 to 28; the riffs step back for it
+        import solo as so
+        z=so.both()*db(float(os.environ.get('SOLOG','-3.6'))); i=b2(16); g=np.zeros(MU.shape[1]); g[b2(18):b2(20)]=.45; g[b2(20):b2(28)]=1; g=smooth(g,co(60),co(180)); MU=MU-bw(MU,320,4500,2)*(1-db(-6.5))*g; MU[:,i:i+z.shape[1]]+=z; sf.write('solo_only.wav',z.T*.9,SR)
     full=MU+DR*db(1.0); one=full[:,:b2(32)]; f=int(.008*SR); w=np.linspace(0,1,f); one=one.copy(); pre=full[:,b2(32):b2(32)+f]; one[:,:f]=one[:,:f]*w+pre*(1-w)
     two=np.concatenate([one,one[:,:b2(8)]],1); m=master(np.concatenate([one,two],1),-13.0); lp=m[:,:one.shape[1]*1]; sf.write('ban_loop%s.wav'%os.environ.get('TAG',''),m[:,one.shape[1]:2*one.shape[1]].T,SR)
     y=m[:,one.shape[1]:one.shape[1]*2+b2(4)].copy(); e=y.shape[1]; t=np.arange(e)/SR; g=np.clip((e/SR-t)/(2*BAR),0,1); y*=g; sf.write('ban_clean%s.wav'%os.environ.get('TAG',''),y.T,SR); print('loop',round(one.shape[1]/SR,3),'s; file',round(e/SR,1),'loudness',round(lufs(y),1)); sys.exit()
