@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-11-17zy` · branch `claude/element-chart` (over main's `zw`) · CHAINMAIL LINER IS ITS LINKS
+- **The owner:** "Chainmail liner let's do 20 versions, manta ray stays electric"; of the sheet, number 17 circled.
+- **CHAINMAIL LINER's picture** is chainmail seen close: big linked rings in steel, white ceramic, teal and navy, in place of the wrapped barrel. A picture only; the card does what it did.
+- `design/cards/makers/studio/motherwall.js` `ward_metal`, `img/goods/ward_metal.webp`; the twenty drafts `design/cards/makers/studio/liner-drafts.js`, the sheet `design/evolutions/metal/rounds/liner-20.jpg`.
+- **Verified:** `cardmakers`, `wards`, `images`, `bundle`, `index`, `bible`, `catalog`, `cards`, `companypacks` pass; the card looked at in a browser beside ROCKFALL NET and SEALANT COAT. The full run not done. Not seen on an iPad.
+
 ### Build `2026-11-17zw` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zv`; on main on the owner's "Push it", 2026-12-28) · THE ICE CARRIER'S DECKS HOLD COLD STORAGE AND THE FOUR NEW ICE CARDS
 - **The owner:** "Give the robots' decks COLD STORAGE and the new Ice cards".
 - **The Ice Carrier's four stage decks** (the one robot with ICE creatures and ICE energy, which a card on ice needs): COLD STORAGE from stage 1, SNOWBALL from 2, PERMAFROST from 3, FLASH FREEZE and LONG WINTER at 4. Each stage keeps its count of cards; the five came in place of second and third copies of MARK, PIERCE, SHATTER and FINISH, of BACKLASH from stage 3 and of the second PIERCE at stage 4. COLD PACK, main's of the same day at stages 3 and 4, is kept. `FACILITY-CIRCUIT.md` §2.13.
