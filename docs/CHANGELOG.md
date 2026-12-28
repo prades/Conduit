@@ -4,11 +4,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-11-17zu` · branch `claude/element-chart` (over main's `zr`) · EVERY FOLLOWER EASES BACK TO REST AFTER ITS ATTACK
+- **The owner,** asked whether every follower should ease back to rest after attacking instead of freezing in the attack pose: "3. Yes".
+- **In a card battle,** once a follower's turn is over its body plays the attack's motion on to its end, slower and slower (about a quarter of a second), and stands at rest. Before, the 21 forms that strike with their body stayed as their turn left them until they acted again. A robot's forms do the same. A look only: no hit, number or order changed.
+- `js/cardbattle.js` `cardBattleRest`, `js/npc.js` `updateNPC`; `view3d/attacks_metal.js` no longer does it on its own for METAL's three.
+- **Verified:** @@
+
 ### Build `2026-11-17zr` · branch `claude/element-chart` (over main's `zq`) · METAL ENERGY IS A HOT BAR
 - **The owner:** "Metal energy let's do 20. versions"; of the sheet, the hot bar circled: "This one actually".
 - **METAL ENERGY's picture** is a brushed steel bar with one end white-hot, in place of the cut diamond with its ring. A look only. METAL is still had only in the test chamber.
 - `img/cards/energy_metal.png`, `design/cards/energy/`; `METAL-LINE.md` §6.
-- **Verified:** the suites `images`, `bundle`, `index`, `bible`, `catalog`, `energycards`, `metalmoves`, `testchamber`, `uniform`, all passing; the card looked at in a battle's hand in a browser at 1180 by 820 (`design/evolutions/metal/rounds/energy-in-game.jpg`). Not seen on an iPad.
+- **Verified:** the suites `images`, `bundle`, `index`, `bible`, `catalog`, `energycards`, `metalmoves`, `testchamber`, `uniform`, all passing; the card looked at in a battle's hand in a browser at 1180 by 820 (`design/evolutions/metal/rounds/energy-in-game.jpg`). On main 2026-12-28 on the owner's "Yes, push the hot bar live"; the full run on the build as pushed: 170 suites, all passing. Not seen on an iPad.
 
 ### Build `2026-11-17zq` · branch `claude/zen-cerf-3m8mq5` (over its own `zp`; not on main) · METAL'S NINE CARDS: FORGE AND THE PLATES (TEST CHAMBER ONLY)
 - **The owner:** "METAL CARDS: build them now", after going through them one by one (`CARD-REDESIGN.md` §6.11).
