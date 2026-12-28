@@ -58,14 +58,14 @@ function onePage(page, query, post) {
     group('THE PAGE: WHAT THE CODE MAKES, WHAT THE GAME HAS');
     check('catalog.html is what tools/catalog.js makes from the code now (run node tools/catalog.js, or the stamp)', () => { same(rd(CAT.OUT) === made.html, true, 'catalog.html is stale'); });
     const PLAIN = await boot('?testchamber', {}), ON = await boot('?testchamber&showcase', {});
-    check('it lists exactly what the game has: the 30 evolved forms (each element\'s form of each class, WATER, GROUND and ROCK among them since 2026-12-28; METAL, the test chamber\'s only, not) and the 3 unevolved followers; no creature and no boss (gone with the creatures, 2026-12-11); no id twice', () => {
+    check('it lists exactly what the game has: the 33 evolved forms (each element\'s form of each class, WATER, GROUND, ROCK and, since SIR SALVAGE gives it, METAL among them since 2026-12-28) and the 3 unevolved followers; no creature and no boss (gone with the creatures, 2026-12-11); no id twice', () => {
         const want = ON.J(`(function(){ const forms = []; for (const e of ELEMENTS.filter(x => (!x.unfound || x.hadFound) && energyElementOk(x.id))) for (const r of ['brawler', 'sniper', 'camper']) { const d = testChamberForm(e.id, r); if (d) forms.push('form:' + d.id); }
             return { forms, young: ['young:brawler', 'young:sniper', 'young:camper'] }; })()`);
         const ids = D.entries.map(e => e.id);
         same(ids.length, new Set(ids).size, 'an id twice');
-        same(JSON.stringify(D.entries.filter(e => e.kind === 'form').map(e => e.id)), JSON.stringify(want.forms), 'the forms'); same(want.forms.length, 30, 'the number of forms'); ok(!D.entries.some(e => e.element === 'metal'), 'METAL is on the page');
+        same(JSON.stringify(D.entries.filter(e => e.kind === 'form').map(e => e.id)), JSON.stringify(want.forms), 'the forms'); same(want.forms.length, 33, 'the number of forms'); same(D.entries.filter(e => e.element === 'metal').length, 3, 'METAL\'s three');
         same(JSON.stringify(D.entries.filter(e => e.kind === 'young').map(e => e.id)), JSON.stringify(want.young), 'the unevolved');
-        same(D.entries.filter(e => e.kind !== 'form' && e.kind !== 'young').map(e => e.id).join(), '', 'a creature or a boss'); same(D.entries.length, 33, 'how many (31 till the creatures and the bosses went, 2026-12-11)');
+        same(D.entries.filter(e => e.kind !== 'form' && e.kind !== 'young').map(e => e.id).join(), '', 'a creature or a boss'); same(D.entries.length, 36, 'how many (31 till the creatures and the bosses went, 2026-12-11)');
     });
     check('each has its stats, its types (its class among them), and its attacks; a form\'s are its battle cards: its basic attack, every move of its form (a Technician\'s Secondary the one it plays in a card battle, js/techsecond.js), its Ultimate', () => {
         const forms = ON.J(`(function(){ const o = {}; for (const id of Object.keys(EVOLUTIONS)) { const d = EVOLUTIONS[id]; if (d.legacy || !d.role) continue; o[id] = { moves: evoMoveIds(d).map(m => typeof techSecondId === 'function' ? techSecondId({ evolved: id }, m) : m), ult: FORM_ULTIMATES[id] ? String(FORM_ULTIMATES[id].name).toUpperCase() : null }; } return o; })()`);
@@ -189,10 +189,10 @@ function onePage(page, query, post) {
   var pre = document.createElement('pre'); pre.id = '__cat'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
 })(0);`) : null;
     group('IN A REAL BROWSER: THE PAGE');
-    check('it lists all 33 with the first shown, its frame the stage; a tap on an entry shows it and names it in the address; its first attack chosen, another chosen by a tap; a variant chosen; a filter shows one group', () => {
+    check('it lists all 36 with the first shown, its frame the stage; a tap on an entry shows it and names it in the address; its first attack chosen, another chosen by a tap; a variant chosen; a filter shows one group', () => {
         if (P === null) { console.log('       (no Chromium here: not run)'); return; }
         ok(!P.none, 'the page left no result'); same(P.threw || '', '', 'it threw');
-        same([P.entries, P.first, P.frame].join(), '33,QUILLSTONE,' + CAT.STAGE, 'the list, the first, the frame');
+        same([P.entries, P.first, P.frame].join(), '36,QUILLSTONE,' + CAT.STAGE, 'the list, the first, the frame');
         same(P.picked, 'FROST MAW,#form%3Amaw,form:maw', 'the tap on the Frost Maw'); same(P.atks, 'basic:true,move:chomp:false,ult:false,ability:false', 'its attacks, and its COLD SNAP'); same(P.chosen, 'move:chomp', 'the attack chosen');
         same(P.vars, 7, 'the unevolved Technician\'s elements'); same(P.var, 'ice,#young%3Acamper~ice', 'the variant'); same(P.shown, 'young', 'the filter');
     });
