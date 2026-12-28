@@ -50351,6 +50351,7 @@ const FORM_PASSIVES = {
     quillstone: [{ name: "HOT TEMPER", rule: "The less health it has left, the harder it hits: up to 50% harder when it is nearly down." }],
     maw: [{ name: "COLD SNAP", rule: "Enemies next to it when the round begins MOVE 1 hex fewer that round (never under 1). With SLOWED, only the worse of the two counts." }],
     rimestar: [{ name: "PERMAFROST AIM", rule: "Its attacks on a SLOWED enemy skip the INTELLIGENCE roll: moving does not dodge it." }],
+    igloo: [{ name: "SPARE BRICKS", rule: "It patches itself with bricks from its own GLACIER WALL: if it is next to the wall when a round begins, it heals 8% of its health." }],
     mimic: [{ name: "ECHO STEP", rule: "MOVE 3 hexes. If its MOVE ends next to an enemy, it swaps order slots with that enemy once a round: it moves before that enemy acts." }],
     voidstar: [{ name: "EVENT SHADOW", rule: "An enemy that attacked it last round and missed, or was blocked, is GLITCHED this round." }],
     gooproxy: [{ name: "SPLIT ATTENTION", rule: "The first attack each round on an ally next to it rolls INTELLIGENCE, even if that ally did not move." }],
@@ -50383,7 +50384,7 @@ const FORM_PASSIVES = {
 };
 function passiveOf(u) { const id = typeof u === "string" ? u : u && u.evolved; return (id && FORM_PASSIVES[id]) || null; }
 function passiveText(u) { const P = passiveOf(u); return P ? P.map(p => p.name + ": " + p.rule).join(" ") : "PASSIVE · NONE"; }
-const PASSIVES = { jellyMult: 1.25, bombMult: 2, bombRounds: 3, bombR: 2, threadTurns: 2, wildTurns: 2, emberCol: "#ff7a2a", threadCol: "#8dff4a", bombCol: "#ff4a1c", currentMax: 3, currentPace: 0.1, temper: 0.5 };
+const PASSIVES = { jellyMult: 1.25, bombMult: 2, bombRounds: 3, bombR: 2, threadTurns: 2, wildTurns: 2, emberCol: "#ff7a2a", threadCol: "#8dff4a", bombCol: "#ff4a1c", currentMax: 3, currentPace: 0.1, temper: 0.5, bricks: 0.08, bricksCol: "#a9e6ff" };
 const _ps = { cold: new Set(), shadow: [], splitUsed: new Set(), nectar: new Set(), tremor: new Set(), bramble: new Set(), wild: new Set(), venting: false };
 function _psOn() { return typeof _cb !== "undefined" && _cb.phase === "on"; }
 function _psSquad() { return typeof _cbSquad === "function" ? _cbSquad().filter(a => a && !a.dead && a.health > 0) : []; }
@@ -50432,6 +50433,10 @@ function passivesRoundStart() {
                 }
                 u._psTemperSaid = p;
             }
+    for (const side of [_psSquad(), _psFoes()])
+        for (const u of side)
+            if (u.evolved === "igloo")
+                passivesBricks(u);
     if (typeof metalRoundStart === "function")
         metalRoundStart();
     passivesBurrowSync();
@@ -50631,6 +50636,21 @@ function passivesPushRefuse(t, own) {
     return false;
 }
 function passivesPushTiles(src, tiles, to) { return src && src.evolved === "hydrastone" && !to ? tiles + 1 : tiles; }
+function passivesBricks(u) {
+    if (!u || u.evolved !== "igloo" || !_psOn() || typeof _ts === "undefined" || typeof healUnit !== "function" || !(u.health < u.maxHealth))
+        return 0;
+    if (!_ts.zones.some(Z => Z.k === "wall" && Z.by === u && Z.left > 0 && Z.hexes.some(c => _psAdj(u, { x: c[0], y: c[1] }))))
+        return 0;
+    const got = healUnit(u, Math.max(1, Math.round(u.maxHealth * PASSIVES.bricks)), u);
+    if (!(got > 0))
+        return 0;
+    _psLog(u, "SPARE BRICKS · +" + Math.max(1, Math.round(got)));
+    if (typeof floatingTexts !== "undefined")
+        floatingTexts.push({ world: true, x: u.x, y: u.y - 0.5, text: "SPARE BRICKS", color: PASSIVES.bricksCol, size: 12, life: 55, vy: -0.035 });
+    if (typeof elementEffects !== "undefined")
+        elementEffects.push({ type: "impact", x: u.x, y: u.y, color: PASSIVES.bricksCol, radius: 0.7, life: 16 });
+    return got;
+}
 function passivesTemper(u) { return u && u.evolved === "quillstone" && u.maxHealth > 0 && _psOn() ? PASSIVES.temper * Math.max(0, Math.min(1, 1 - u.health / u.maxHealth)) : 0; }
 function passivesOutMult(src, hit) { if (src && src.evolved === "quillstone")
     return 1 + passivesTemper(src); if (src && src.evolved === "deadweight" && typeof metalOutMult === "function")

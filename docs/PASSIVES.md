@@ -13,7 +13,7 @@ Numbers the owner left open are the agent's, marked *(chosen)*.
 | Hornshell (core) | **ECHO PULSE RECHARGE** | ECHO PULSE recharges **1 round** after casting (it was ready every round; the Mage trim). |
 | Frost Maw (ice) | **COLD SNAP** | Enemies next to it when the round begins MOVE **1 hex fewer** that round, never under 1. With SLOWED only the worse counts. No Ultimate-cost or slow-duration change. |
 | Rimestar (ice) | **PERMAFROST AIM** | Its attacks on a SLOWED enemy skip the INTELLIGENCE roll. |
-| Igloo Skater (ice) | **none** | No BLACK ICE, no wall recharge change (owner). |
+| Igloo Skater (ice) | **SPARE BRICKS** (since 2026-12-28; §1c; none till then, the owner) | Next to its own GLACIER WALL when a round begins, it heals **8%** *(chosen)* of its health. (No BLACK ICE, no wall recharge change: the owner, 2026-12-23.) |
 | Rift Mimic (flux) | **ECHO STEP** + MOVE 3 | MOVE **3 hexes** (was 2). If its MOVE ends next to an enemy it swaps order slots with that enemy once a round *(chosen reading: the swap is settled as the round's order is laid out, so the Mimic moves before that enemy acts — its MOVE is normally its whole action, so a literal end-of-move swap would do nothing)*. A robot Mimic swaps from where it stands. |
 | Voidstar (flux) | **EVENT SHADOW** | An enemy that attacked it last round and missed, or was blocked, is **GLITCHED** this round. |
 | Goo Proxy (flux) | **SPLIT ATTENTION** | The first attack each round on an ally next to it rolls INTELLIGENCE even if that ally did not move (once per Proxy a round). |
@@ -63,6 +63,15 @@ Numbers the owner left open are the agent's, marked *(chosen)*.
 - Card battles only; in the real-time fallback it has the cut and not the rule.
 - Said in the log and over it as the round begins, when it has grown: `HOT TEMPER · +30% ATTACK`.
 - **A robot's QUILLSTONE** has both the same.
+
+## 1c. SPARE BRICKS, the Igloo Skater's (2026-12-28; branch `claude/friendly-thompson-w581x0`; implemented)
+
+- **The owner's pick** of SHELTER (friends beside it take less damage), THAW OUT (a friend beside it loses a harmful status), SPARE BRICKS and none: "Spare bricks". Offered as: "It heals a little each round it stands next to its own GLACIER WALL."
+- **The rule** (`js/passives.js` `passivesBricks`): as a round begins, an IGLOO SKATER beside a hex of a GLACIER WALL **of its own** that still stands heals 8% of its full health, once however many walls it is beside. One hex of the wall left is enough; a broken wall gives nothing.
+- **The agent's, provisional:** the 8%, and the round's start as the moment (COLD SNAP's). A wall stands 3 turns, so one left whole heals it 3 times, 24% in all, for GLACIER WALL's 2 energy.
+- GREENHOUSE's +35% counts, as on every heal. Card battles only (GLACIER WALL is only there).
+- Said in the log and over it: `SPARE BRICKS · +16`.
+- **A robot's IGLOO SKATER** has the same. Its planner does not yet walk it to its own wall on purpose.
 
 ## 2. Reading them in battle
 

@@ -25,6 +25,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-28 — QUILLSTONE: its attack cut, and harder the less health it has
 - **Decision** (the owner, of abilities offered for it): "I told you it was too powerful and we should cut it attack and give it make it to where it hits harder the less HP it has".
 - **The agent's, provisional:** the cut to three quarters, up to 50% harder nearly down, the name HOT TEMPER.
+- **IGLOO SKATER's ability** (the same day; the owner, of SHELTER, THAW OUT, SPARE BRICKS or none: "Spare bricks"): it heals next to its own GLACIER WALL as a round begins. The agent's, provisional: 8% of its health. `PASSIVES.md` §1c.
 - **Superseded by it:** QUILLSTONE with no always-on ability (2026-12-23). **Robots:** theirs the same.
 - **Canonical:** `PASSIVES.md` §1b; branch `claude/friendly-thompson-w581x0`, not stamped.
 
