@@ -174,7 +174,7 @@
     <h1>Conduit</h1>
     <div class="subtitle">The game bible</div>
     <p class="lede">The Crystal runs a tournament in its facility. Gather three followers, build a deck, and challenge its robots to card battles on a floor of hexagons.</p>
-    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">162</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">112</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">11</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">33</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">9</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
+    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">162</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">112</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">11</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">33</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">10</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
     <div class="meta">Rewritten 18 December 2026 for the card game · a number or word with a dotted underline is read from the code (hover or long-press it for where) and checked by <code>tests/bible.js</code></div>
   </div>
 </header>
@@ -360,16 +360,6 @@
         <tr><td>A Basic attack's own status lands on (the owner, 2026-12-06: “Primary 15%, Ultimate 25%”)</td><td class="num"><span class="n" data-k="CARD_BATTLE.chances.primary" data-f="pct">15%</span> of its hits</td><td><code>CARD_BATTLE.chances</code></td></tr>
         <tr><td>An Ultimate's own effects land on each enemy it reaches, one roll each</td><td class="num"><span class="n" data-k="CARD_BATTLE.chances.ult" data-f="pct">25%</span></td><td><code>CARD_BATTLE.chances</code></td></tr>
         <tr><td>A Secondary's hit on each enemy in its shape, of a Basic hit (the owner: “60% of the basic hit”)</td><td class="num"><span class="n" data-k="CARD_SPREAD.share" data-f="pct">60%</span></td><td><code>CARD_SPREAD</code></td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[3].name">SUDS</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[3].style)">WATER</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[3].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">HYDRA STONE, TIDESTRIDER, DIVEPOD</span></td>
-          <td class="num"><span class="n" data-k="CIRCUIT.robots[3].level">7</span></td>
-          <td><span class="n" data-k="circuitDeckOf(&quot;suds&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;suds&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">2</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;suds&quot;, 1).tactics.length">10</span> tactic cards</td>
-          <td><b>TIDE.</b> It puts SOAKED on as many of yours as it can, drags one of yours out of place with UNDERTOW, and blocks when hurt. He stands in the Purification Chamber, in The Underground.</td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[4].name">GRAVEL</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[4].style)">ROCK</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[4].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">GRINDSTONE, CAPSTONE, AMBERLASH</span></td>
-          <td class="num"><span class="n" data-k="CIRCUIT.robots[4].level">7</span></td>
-          <td><span class="n" data-k="circuitDeckOf(&quot;gravel&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;gravel&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;gravel&quot;, 1).tactics.length">10</span> tactic cards</td>
-          <td><b>GRIND.</b> Its GRINDSTONE goes for the one of yours nearest it, and the other two for the same one (the owner, 2026-12-26: “charges and chews”). GRINDSTONE never blocks, casts BREATHE IN only on one out of its reach, and gathers the spare energy for FEEDING FRENZY. It stands in The Underground.</td></tr>
       </table></div>
       <p class="where">Where it lives: <code>js/cardbattle.js</code> (THE PLANNED TURN, BOTH SIDES PLAN) · <code>docs/INSTINCT-BATTLES.md</code> §9.23, §9.29 · <code>docs/CARD-BATTLES.md</code></p>
 
@@ -454,7 +444,7 @@
       <h3 id="battles-elements">The element chart</h3>
       <p>Twelve elements, each beating three; every pair is the owner's pick (2026-12-11: “Every matchup makes sense”). A hit on an element yours beats does
         ×<span class="n" data-k="ELEMENT_ADV">1.75</span>; a hit on one that beats yours ×<span class="n" data-k="ELEMENT_DISADV">0.7</span>; any other pair ×1. NEUTRAL is ×1 both ways. <b>Implemented</b> for
-        the ten elements in the game. LIGHT and METAL are on the chart and not in the game yet.</p>
+        the eleven elements in the game. LIGHT is on the chart and not in the game yet.</p>
       <div class="tw"><table>
         <tr><th>Element</th><th>Beats</th><th>Beaten by</th></tr>
         <tr><td><span class="sw" style="--s:var(--red)"></span>FIRE</td><td><span class="n" data-k="ELEMENT_BEATS.fire.join(&quot;, &quot;).toUpperCase().replace(&quot;BLOSSOM&quot;, &quot;BLOOM&quot;)">ICE, BLOOM, METAL</span></td><td><span class="n" data-k="ELEMENT_BEATEN_BY.fire.join(&quot;, &quot;).toUpperCase().replace(&quot;BLOSSOM&quot;, &quot;BLOOM&quot;)">WATER, TOXIC, GROUND, ROCK</span></td></tr>
@@ -468,7 +458,7 @@
         <tr><td><span class="sw" style="--s:#d2a86e"></span>GROUND</td><td><span class="n" data-k="ELEMENT_BEATS.ground.join(&quot;, &quot;).toUpperCase().replace(&quot;BLOSSOM&quot;, &quot;BLOOM&quot;)">ELECTRIC, FIRE, METAL</span></td><td><span class="n" data-k="ELEMENT_BEATEN_BY.ground.join(&quot;, &quot;).toUpperCase().replace(&quot;BLOSSOM&quot;, &quot;BLOOM&quot;)">WATER, ICE, TOXIC, BLOOM</span></td></tr>
         <tr><td><span class="sw" style="--s:#b8a48c"></span>ROCK</td><td><span class="n" data-k="ELEMENT_BEATS.rock.join(&quot;, &quot;).toUpperCase().replace(&quot;BLOSSOM&quot;, &quot;BLOOM&quot;)">ICE, LIGHT, FIRE</span></td><td><span class="n" data-k="ELEMENT_BEATEN_BY.rock.join(&quot;, &quot;).toUpperCase().replace(&quot;BLOSSOM&quot;, &quot;BLOOM&quot;)">WATER, FLUX, BLOOM, METAL</span></td></tr>
         <tr><td><span class="sw" style="--s:#fff4b8"></span>LIGHT <span class="muted">(not in the game)</span></td><td><span class="n" data-k="ELEMENT_BEATS.light.join(&quot;, &quot;).toUpperCase().replace(&quot;BLOSSOM&quot;, &quot;BLOOM&quot;)">FLUX, TOXIC, ICE</span></td><td><span class="n" data-k="ELEMENT_BEATEN_BY.light.join(&quot;, &quot;).toUpperCase().replace(&quot;BLOSSOM&quot;, &quot;BLOOM&quot;)">CORE, ROCK</span></td></tr>
-        <tr><td><span class="sw" style="--s:#aab6c4"></span>METAL <span class="muted">(not in the game)</span></td><td><span class="n" data-k="ELEMENT_BEATS.metal.join(&quot;, &quot;).toUpperCase().replace(&quot;BLOSSOM&quot;, &quot;BLOOM&quot;)">ICE, ROCK, BLOOM</span></td><td><span class="n" data-k="ELEMENT_BEATEN_BY.metal.join(&quot;, &quot;).toUpperCase().replace(&quot;BLOSSOM&quot;, &quot;BLOOM&quot;)">FIRE, ELECTRIC, GROUND</span></td></tr>
+        <tr><td><span class="sw" style="--s:#aab6c4"></span>METAL</td><td><span class="n" data-k="ELEMENT_BEATS.metal.join(&quot;, &quot;).toUpperCase().replace(&quot;BLOSSOM&quot;, &quot;BLOOM&quot;)">ICE, ROCK, BLOOM</span></td><td><span class="n" data-k="ELEMENT_BEATEN_BY.metal.join(&quot;, &quot;).toUpperCase().replace(&quot;BLOSSOM&quot;, &quot;BLOOM&quot;)">FIRE, ELECTRIC, GROUND</span></td></tr>
       </table></div>
       <p>A hit has two parts, a physical one of the form's damage type and an elemental one. <a href="#cards-wards">A ward</a> cuts the elemental part of its element. The six damage types are
         <span class="n" data-k="DMG_TYPES.map(function (t) { return DMG_LABEL[t]; }).join(&quot;, &quot;)">SLASHING, PIERCING, PROJECTILE, CRUSHING, EARTHQUAKE, ELEMENTAL</span>
@@ -608,7 +598,7 @@
 
       <h3 id="cards-tactic">Tactic cards</h3>
       <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">162</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
-        the costs and most numbers are the agent's, provisional. The nine METAL cards can only be tried in the test chamber until METAL is found.</p>
+        the costs and most numbers are the agent's, provisional. The nine METAL cards come in packs and the shop once you have beaten SIR SALVAGE, METAL's robot in The Underground.</p>
       <ul>
         <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">78</span>): it goes on one attack of a follower,
           you pick which, or on its block. It is not the follower's turn. MODIFY cards stack. A card not struck with is gone with the round.</li>
@@ -913,7 +903,7 @@
         A loss costs nothing.</p>
 
       <h3 id="circuit-robots">The robots</h3>
-      <p><b>Implemented:</b> <span class="n" data-k="CIRCUIT.robots.length">9</span>. Their looks are the Carrier's, each in its style's colour. Every level, deck and place is the agent's, provisional.</p>
+      <p><b>Implemented:</b> <span class="n" data-k="CIRCUIT.robots.length">10</span>. Their looks are the Carrier's, each in its style's colour. Every level, deck and place is the agent's, provisional.</p>
       <p><b>Until the tournament they play the cheap brand</b> (the owner, 2026-12-26: “have the robots use these cards until you get to the tournament arc, and you beat all of the followers in the arena, three times”): until the arena's four have each been beaten three times, every robot's deck is
         <span class="n" data-k="CIRCUIT_DECK88.tactics.jab">2</span> JAB, <span class="n" data-k="CIRCUIT_DECK88.tactics.hunker">2</span> HUNKER, <span class="n" data-k="CIRCUIT_DECK88.tactics.steady">2</span> STEADY, one each of POKE, SHOVE, LUCKY SWING, BULK BUY, SNACK, HUDDLE, SPARE CHANGE and RAIN CHECK, and <span class="n" data-k="CIRCUIT_DECK88.energy">4</span> energy of its own element, and its creatures come <span class="n" data-k="CIRCUIT_DECK88.lower">4</span> levels lower, never under level 1 (the owner, 2026-12-27: “Make all the robots weaker”). The decks and levels in this table are theirs from then on.</p>
       <div class="tw"><table>
@@ -933,22 +923,37 @@
           <td class="num"><span class="n" data-k="CIRCUIT.robots[2].level">7</span></td>
           <td><span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).tactics.length">10</span> tactic cards</td>
           <td><b>QUAKE.</b> It slows all of yours first, then sinks them with SINKHOLE while they are bunched (the owner, 2026-12-13). While yours are apart its ADOBE drops its BOULDER on the one farthest out, to drive it in; its DUSTJAW saves for SINKHOLE (SAVING FOR SINKHOLE). It stands in The Underground.</td></tr>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[3].name">SUDS</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[3].style)">WATER</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[3].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">HYDRA STONE, TIDESTRIDER, DIVEPOD</span></td>
+          <td class="num"><span class="n" data-k="CIRCUIT.robots[3].level">7</span></td>
+          <td><span class="n" data-k="circuitDeckOf(&quot;suds&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;suds&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">2</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;suds&quot;, 1).tactics.length">10</span> tactic cards</td>
+          <td><b>TIDE.</b> It puts SOAKED on as many of yours as it can, drags one of yours out of place with UNDERTOW, and blocks when hurt. He stands in the Purification Chamber, in The Underground.</td></tr>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[4].name">GRAVEL</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[4].style)">ROCK</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[4].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">GRINDSTONE, CAPSTONE, AMBERLASH</span></td>
+          <td class="num"><span class="n" data-k="CIRCUIT.robots[4].level">7</span></td>
+          <td><span class="n" data-k="circuitDeckOf(&quot;gravel&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;gravel&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;gravel&quot;, 1).tactics.length">10</span> tactic cards</td>
+          <td><b>GRIND.</b> Its GRINDSTONE goes for the one of yours nearest it, and the other two for the same one (the owner, 2026-12-26: “charges and chews”). GRINDSTONE never blocks, casts BREATHE IN only on one out of its reach, and gathers the spare energy for FEEDING FRENZY. It stands in The Underground.</td></tr>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[5].name">SIR SALVAGE</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[5].style)">METAL</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[5].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">DEADWEIGHT, SILVERHOOD, ACCELERATOR BUG</span></td>
+          <td class="num"><span class="n" data-k="CIRCUIT.robots[5].level">7</span></td>
+          <td><span class="n" data-k="circuitDeckOf(&quot;salvage&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;salvage&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;salvage&quot;, 1).tactics.length">10</span> tactic cards</td>
+          <td><b>COLLECTOR.</b> Fast at first: its DEADWEIGHT rolls at the one of yours nearest it, the other two go for one that is BLEEDING, and nobody blocks. Once you have beaten him <b>twice</b> he plays a longer, defensive game (the owner, 2026-12-28: “after 2 wins”): each goes for the one of yours that struck it, none steps more than <span class="n" data-k="CIRCUIT_PLAY.metal.late.play.line">2</span> hexes from where it began, the hurt one blocks, and DEADWEIGHT hammers cards on as PLATES before it strikes. He stands in The Underground, next door to Brak. His first defeat gives a METAL egg and puts METAL's cards in the packs and the shop.</td></tr>
       </table></div>
       <p><b>The arena's four</b> (the owner, 2026-12-18: “create a basic tier of interactable, duelable robots within the circuit and arena.”; “One per missing element”, “Arena rim, they roam”).
         They roam the rim of <a href="#world-arena">the arena</a>'s bowl, each a stretch of its own. Their decks are the agent's, provisional; the owner plays them first.</p>
       <div class="tw"><table>
         <tr><th>Robot</th><th>Element</th><th>Its three followers</th><th>Its style, as coded</th></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[5].name">CORE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[5].style)">CORE</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[5].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">JELLY RAM, HORNSHELL, HAMMER SLUG</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[6].name">CORE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[6].style)">CORE</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[6].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">JELLY RAM, HORNSHELL, HAMMER SLUG</span></td>
           <td><b>BULWARK.</b> Each follower goes for the one of yours that struck it last. Its most hurt follower blocks while one of yours can reach it (HURT · BLOCKS), the others strike; none steps more than <span class="n" data-k="CIRCUIT_PLAY.core.line">1</span> hex from where it began (HOLDS THE LINE).</td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[6].name">TOXIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[6].style)">TOXIC</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[6].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">SEEPER, ROTSHARD, BLIGHT SPIDER</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[7].name">TOXIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[7].style)">TOXIC</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[7].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">SEEPER, ROTSHARD, BLIGHT SPIDER</span></td>
           <td><b>BLIGHT.</b> Each follower takes a different one of yours with no status, one status card a hit (SEEP, CONTAGION, NOXIOUS CLOUD); with all of yours poisoned, all on the weakest with FESTER.</td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[7].name">ELECTRIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[7].style)">ELECTRIC</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[7].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">ELECTRO SKINK, THUNDERHEAD, MANTA RAY</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[8].name">ELECTRIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[8].style)">ELECTRIC</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[8].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">ELECTRO SKINK, THUNDERHEAD, MANTA RAY</span></td>
           <td><b>CHANNELER.</b> It saves its energy on one follower, playing nothing (SAVING · SURGE IN n), until that one can pay for its Ultimate or <span class="n" data-k="CIRCUIT_PLAN.saveMax">3</span> rounds have passed; then every card and cast at once. It goes for your strongest.</td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[8].name">FLUX CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[8].style)">FLUX</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[8].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">RIFT MIMIC, VOIDSTAR, GOO PROXY</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[9].name">FLUX CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[9].style)">FLUX</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[9].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">RIFT MIMIC, VOIDSTAR, GOO PROXY</span></td>
           <td><b>TRICKSTER.</b> It goes for the one of yours farthest from the others; its first follower that can drags it farther out with VOID PULL, and nothing pushes it back after. A hurt follower walks away (HURT · SLIPS AWAY).</td></tr>
       </table></div>
       <p><b>Every robot plans its round</b> (the owner, 2026-12-20: “make sure that each of the opposing robots have a game plan and can plan out moves and work within the confines of the strategy”).
@@ -1244,7 +1249,7 @@
         <span class="chip" style="--c:#b4bcc8"><span class="n" data-k="energyLabel(&quot;none&quot;)">NEUTRAL</span></span>
       </div>
       <p><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">11</span> elements have followers, and NEUTRAL is a follower that has not evolved. What beats what is
-        <a href="#battles-elements">the element chart</a>. BLOOM is the conversion of toxic; WATER, GROUND and ROCK are the newest lines; ROCK is found by beating GRAVEL, its robot in The Underground. LIGHT and METAL are on the chart, <b>not built</b>.</p>
+        <a href="#battles-elements">the element chart</a>. BLOOM is the conversion of toxic; WATER, GROUND, ROCK and METAL are the newest lines; ROCK is found by beating GRAVEL and METAL by beating SIR SALVAGE, their robots in The Underground. LIGHT is on the chart, <b>not built</b>.</p>
 
       <h3 id="followers-levels">Levels and evolving</h3>
       <ul>
@@ -1291,6 +1296,9 @@
         <div class="card" style="--c:#e89a2c"><span class="tag">BRAWLER</span><img src="img/bible/forms/grindstone.webp" alt="GRINDSTONE" loading="lazy"><div class="nm"><span class="n" data-k="EVOLUTIONS.grindstone.name">GRINDSTONE</span></div><div class="sb">rock · brawler</div></div>
         <div class="card" style="--c:#e89a2c"><span class="tag">MAGE</span><img src="img/bible/forms/capstone.webp" alt="CAPSTONE" loading="lazy"><div class="nm"><span class="n" data-k="EVOLUTIONS.capstone.name">CAPSTONE</span></div><div class="sb">rock · mage</div></div>
         <div class="card" style="--c:#e89a2c"><span class="tag">TECHNICIAN</span><img src="img/bible/forms/amberlash.webp" alt="AMBERLASH" loading="lazy"><div class="nm"><span class="n" data-k="EVOLUTIONS.amberlash.name">AMBERLASH</span></div><div class="sb">rock · technician</div></div>
+        <div class="card" style="--c:#7d93b8"><span class="tag">BRAWLER</span><img src="img/bible/forms/deadweight.webp" alt="DEADWEIGHT" loading="lazy"><div class="nm"><span class="n" data-k="EVOLUTIONS.deadweight.name">DEADWEIGHT</span></div><div class="sb">metal · brawler</div></div>
+        <div class="card" style="--c:#7d93b8"><span class="tag">MAGE</span><img src="img/bible/forms/silverhood.webp" alt="SILVERHOOD" loading="lazy"><div class="nm"><span class="n" data-k="EVOLUTIONS.silverhood.name">SILVERHOOD</span></div><div class="sb">metal · mage</div></div>
+        <div class="card" style="--c:#7d93b8"><span class="tag">TECHNICIAN</span><img src="img/bible/forms/acceleratorbug.webp" alt="ACCELERATOR BUG" loading="lazy"><div class="nm"><span class="n" data-k="EVOLUTIONS.acceleratorbug.name">ACCELERATOR BUG</span></div><div class="sb">metal · technician</div></div>
       </div>
       <div class="tw"><table>
         <tr><th>Form</th><th>Element</th><th>Class</th><th>Secondary (in a card battle)</th><th class="num">Energy</th><th>Ultimate</th><th class="num">Energy</th><th class="num">Accuracy</th><th class="num">Intelligence</th></tr>
@@ -1324,6 +1332,9 @@
         <tr><td><span class="sw" style="--s:#e89a2c"></span><span class="n" data-k="EVOLUTIONS.grindstone.name">GRINDSTONE</span></td><td><span class="n" data-k="energyLabel(EVOLUTIONS.grindstone.element)">ROCK</span></td><td><span class="n" data-k="roleLabel(EVOLUTIONS.grindstone.role)">BRAWLER</span></td><td><span class="n" data-k="EVOLUTIONS.grindstone.move">BREATHE IN</span></td><td class="num"><span class="n" data-k="ENERGY_COSTS.grindstone[0]">2</span></td><td><span class="n" data-k="FORM_ULTIMATES.grindstone.name.toUpperCase()">FEEDING FRENZY</span></td><td class="num"><span class="n" data-k="ENERGY_COSTS.grindstone[1]">5</span></td><td class="num"><span class="n" data-k="EVOLUTIONS.grindstone.accuracy" data-f="pct">96%</span></td><td class="num"><span class="n" data-k="EVOLUTIONS.grindstone.intelligence" data-f="pct">75%</span></td></tr>
         <tr><td><span class="sw" style="--s:#e89a2c"></span><span class="n" data-k="EVOLUTIONS.capstone.name">CAPSTONE</span></td><td><span class="n" data-k="energyLabel(EVOLUTIONS.capstone.element)">ROCK</span></td><td><span class="n" data-k="roleLabel(EVOLUTIONS.capstone.role)">MAGE</span></td><td><span class="n" data-k="EVOLUTIONS.capstone.move">RING OF STONES</span></td><td class="num"><span class="n" data-k="ENERGY_COSTS.capstone[0]">2</span></td><td><span class="n" data-k="FORM_ULTIMATES.capstone.name.toUpperCase()">GREAT BEAM</span></td><td class="num"><span class="n" data-k="ENERGY_COSTS.capstone[1]">5</span></td><td class="num"><span class="n" data-k="EVOLUTIONS.capstone.accuracy" data-f="pct">96%</span></td><td class="num"><span class="n" data-k="EVOLUTIONS.capstone.intelligence" data-f="pct">75%</span></td></tr>
         <tr><td><span class="sw" style="--s:#e89a2c"></span><span class="n" data-k="EVOLUTIONS.amberlash.name">AMBERLASH</span></td><td><span class="n" data-k="energyLabel(EVOLUTIONS.amberlash.element)">ROCK</span></td><td><span class="n" data-k="roleLabel(EVOLUTIONS.amberlash.role)">TECHNICIAN</span></td><td><span class="n" data-k="EVOLUTIONS.amberlash.move">TONGUE GRAB</span></td><td class="num"><span class="n" data-k="ENERGY_COSTS.amberlash[0]">2</span></td><td><span class="n" data-k="FORM_ULTIMATES.amberlash.name.toUpperCase()">GIANT SWEEP</span></td><td class="num"><span class="n" data-k="ENERGY_COSTS.amberlash[1]">5</span></td><td class="num"><span class="n" data-k="EVOLUTIONS.amberlash.accuracy" data-f="pct">96%</span></td><td class="num"><span class="n" data-k="EVOLUTIONS.amberlash.intelligence" data-f="pct">75%</span></td></tr>
+        <tr><td><span class="sw" style="--s:#7d93b8"></span><span class="n" data-k="EVOLUTIONS.deadweight.name">DEADWEIGHT</span></td><td><span class="n" data-k="energyLabel(EVOLUTIONS.deadweight.element)">METAL</span></td><td><span class="n" data-k="roleLabel(EVOLUTIONS.deadweight.role)">BRAWLER</span></td><td><span class="n" data-k="EVOLUTIONS.deadweight.move">CHAIN HOOK</span></td><td class="num"><span class="n" data-k="ENERGY_COSTS.deadweight[0]">2</span></td><td><span class="n" data-k="FORM_ULTIMATES.deadweight.name.toUpperCase()">SKY DROP</span></td><td class="num"><span class="n" data-k="ENERGY_COSTS.deadweight[1]">5</span></td><td class="num"><span class="n" data-k="EVOLUTIONS.deadweight.accuracy" data-f="pct">96%</span></td><td class="num"><span class="n" data-k="EVOLUTIONS.deadweight.intelligence" data-f="pct">75%</span></td></tr>
+        <tr><td><span class="sw" style="--s:#7d93b8"></span><span class="n" data-k="EVOLUTIONS.silverhood.name">SILVERHOOD</span></td><td><span class="n" data-k="energyLabel(EVOLUTIONS.silverhood.element)">METAL</span></td><td><span class="n" data-k="roleLabel(EVOLUTIONS.silverhood.role)">MAGE</span></td><td><span class="n" data-k="EVOLUTIONS.silverhood.move">THERE AND BACK</span></td><td class="num"><span class="n" data-k="ENERGY_COSTS.silverhood[0]">2</span></td><td><span class="n" data-k="FORM_ULTIMATES.silverhood.name.toUpperCase()">ONE FOR EVERYONE</span></td><td class="num"><span class="n" data-k="ENERGY_COSTS.silverhood[1]">5</span></td><td class="num"><span class="n" data-k="EVOLUTIONS.silverhood.accuracy" data-f="pct">96%</span></td><td class="num"><span class="n" data-k="EVOLUTIONS.silverhood.intelligence" data-f="pct">75%</span></td></tr>
+        <tr><td><span class="sw" style="--s:#7d93b8"></span><span class="n" data-k="EVOLUTIONS.acceleratorbug.name">ACCELERATOR BUG</span></td><td><span class="n" data-k="energyLabel(EVOLUTIONS.acceleratorbug.element)">METAL</span></td><td><span class="n" data-k="roleLabel(EVOLUTIONS.acceleratorbug.role)">TECHNICIAN</span></td><td><span class="n" data-k="EVOLUTIONS.acceleratorbug.move">FAST LANE</span></td><td class="num"><span class="n" data-k="ENERGY_COSTS.acceleratorbug[0]">2</span></td><td><span class="n" data-k="FORM_ULTIMATES.acceleratorbug.name.toUpperCase()">LAUNCH THE TEAM</span></td><td class="num"><span class="n" data-k="ENERGY_COSTS.acceleratorbug[1]">5</span></td><td class="num"><span class="n" data-k="EVOLUTIONS.acceleratorbug.accuracy" data-f="pct">96%</span></td><td class="num"><span class="n" data-k="EVOLUTIONS.acceleratorbug.intelligence" data-f="pct">75%</span></td></tr>
       </table></div>
       <p class="muted">A form with two Secondaries pays the same for each; the table names its first. The STATIC ORB (electric Brawler) is set aside, to be METAL's Brawler; a follower that has it keeps it.
         ACCURACY is a form's chance, in a card battle, to land any single-target attack at all, rolled on every one; each form's tier is the owner's (2026-12-19), an egg's is the agent's, provisional. It is not the old aim stat, which only the real-time game reads.
@@ -1406,7 +1417,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17zr</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17zs</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1477,7 +1488,7 @@
         <li>The tournaments and the final; more challengers; signature cards; a standings board.</li>
         <li>The robots' Secondaries, Ultimates and options.</li>
         <li>TRANSPOSE; the rest of the Dec 9–10 card set; the tactic sets still in draft.</li>
-        <li>The WATER line's own design pass; the METAL Technician and its bounce; LIGHT, METAL.</li>
+        <li>The WATER line's own design pass; the METAL Technician and its bounce; LIGHT.</li>
         <li>The clay look for every follower.</li>
         <li>Not seen on an iPad: most of what December built.</li>
       </ul>
@@ -1529,7 +1540,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-11-17zr (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-11-17zs (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded
