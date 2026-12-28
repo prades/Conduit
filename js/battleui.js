@@ -107,6 +107,8 @@ function uniInst(M, level, ticks, on) {
 // THE ENEMY'S SIDE (step 2): made again only when what it shows changes (the robot's counts, each creature's health, energy, die and what waits on it)
 let _uniFoes = null;   // { el, key }
 function _uniFoeList() { return typeof _cb !== "undefined" && _cb && _cb.foes && typeof _cbFoeOk === "function" ? _cb.foes.filter(a => _cbFoeOk(a) && !a.showcase && !a.showcaseDummy) : []; }
+// A ROBOT'S NAME on its tile, small enough to be read whole (SIR SALVAGE's, the arena's CARRIERs': 18 px cut them to "SIR SA..."): its size from its letters and the room its forms' bars leave it (game.html .un-rob .un-nm)
+function uniRobName(name, n) { const px = Math.floor((142 - Math.max(1, n) * 20) / (String(name || "").length * 0.62)); return px < 18 ? ' style="font-size:' + Math.max(10, px) + 'px"' : ""; }
 function uniFoes() {
     const I = typeof _cfRobInfo === "function" ? _cfRobInfo() : null, fan = _cf.el;
     if (!I) { if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected) _uniFoes.el.remove(); _uniFoes = null; return; }
@@ -119,7 +121,7 @@ function uniFoes() {
     // the robot's tile: as yours
     const r = document.createElement("div"); r.className = "un un-rob" + (I.one ? " un-piles" : ""); r.style.setProperty("--k", I.col); const total = Math.max(I.forms, (_cb.foes || []).filter(a => !a.showcaseDummy).length), cap = RS ? Math.min(6, RS.cap) : Math.min(5, Math.max(I.cap || 0, _cb.rob.en.hand.length));
     let h = '<i class="un-g"></i><i class="un-rbank">'; for (let i = 0; i < cap; i++) { const e = (RS ? RS.en : _cb.rob.en.hand)[i]; h += e ? '<i class="on" style="--e:' + _cfBankCol(e) + '">' + _cfBankIcon(e, 13) + "</i>" : "<i></i>"; }
-    h += '<b class="un-cap"><b>' + (RS ? RS.en.length + "/" + RS.cap : I.left === null || I.left === undefined ? "\u221e" : I.left) + "</b><small>" + (RS ? "BANK" : "LEFT") + '</small></b></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm">' + _cfEsc(I.name) + '</b><i class="un-segs foe" title="' + I.forms + ' forms standing">';
+    h += '<b class="un-cap"><b>' + (RS ? RS.en.length + "/" + RS.cap : I.left === null || I.left === undefined ? "\u221e" : I.left) + "</b><small>" + (RS ? "BANK" : "LEFT") + '</small></b></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm"' + uniRobName(I.name, total) + '>' + _cfEsc(I.name) + '</b><i class="un-segs foe" title="' + I.forms + ' forms standing">';
     for (let i = 0; i < total; i++) h += i < I.forms ? '<b class="on"></b>' : "<b></b>";
     h += '</i><i class="un-chipx" data-u="hand"><span><small>HAND</small><b>' + I.hand + '</b></span>' + (I.ice ? '<em class="un-burn ice" title="A card on ice">' + (typeof iconSVG === "function" ? iconSVG("ice", "#04324a", 11) : "1") + "</em>" : "") + '</i><i class="un-chipx" data-u="deck"><span><small>DECK</small><b>' + I.deck + '</b></span></i><i class="un-chipx" data-u="disc" aria-label="Its discard pile"><span><small>DISC</small><b>' + I.used + '</b></span></i><i class="un-inst"></i>' + (I.dull ? '<i class="un-tab">DISCARDS ' + _cfEsc(I.dull) + "</i>" : "");
     r.innerHTML = h; r.style.setProperty("--sg", String(Math.max(1, total))); uniInst(r.querySelector(".un-inst"), I.level, I.ticks, true);

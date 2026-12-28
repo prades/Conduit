@@ -35,6 +35,7 @@ const CLINIC_LINES = {
         brak:   [["hit", "You let the FLOOR beat you! The FLOOR!"], ["stand", "It was a very good floor."]],
         suds:   [["hit", "You lost to BATHWATER!"], ["stand", "Very clean bathwater."]],
         gravel: [["hit", "You got CHEWED! By ROCKS!"], ["stand", "I noticed. I am still sweeping up."]],
+        salvage: [["hit", "You lost to a pile of SPARE PARTS!"], ["stand", "Very polite spare parts."]],
         again:  [["hit", "{A}? {A} AGAIN?!"], ["stand", "Let our visitor sit down first. Then shout."]],
     },
     close: [["stand", "That is all of it. Forget any, and you can come back and hear it again."]],   // (after the first tips only)
@@ -70,12 +71,19 @@ const CLINIC_LINES = {
                     "TIDAL WAVE goes wide, but only forward. Stand behind HYDRA STONE, not in front.",
                     "BUBBLE FLOOD soaks and slows whoever is round DIVEPOD. So don't be round DIVEPOD."] },
         gravel: {
-            hit: ["{A} is all ROCK! WATER, FLUX or BLOOM! Those go in HARD!",
+            hit: ["{A} is all ROCK! WATER, FLUX, BLOOM or METAL! Those go in HARD!",
                   "GRINDSTONE heals every time it chews! So everybody on GRINDSTONE! Finish it FAST!",
                   "ICE and FIRE hit {A} SOFT! Leave them HOME!"],
             stand: ["FEEDING FRENZY and GREAT BEAM both go in a straight line. So don't stand in one.",
                     "When CAPSTONE skips an attack, it is storing power. Its next beam hits harder. Be somewhere else.",
                     "That rock that hasn't moved is AMBERLASH. You can't pick it, but an attack that covers an area still hits it."] },
+        salvage: {   // (SIR SALVAGE, 2026-12-28: the agent's lines, PROVISIONAL)
+            hit: ["{A} is all METAL! FIRE, ELECTRIC or GROUND! Those go in HARD!",
+                  "DEADWEIGHT hits HARDER the farther it ROLLS! So get right UP to it! No run-up! HIT it!",
+                  "ICE, ROCK and BLOOM hit {A} SOFT! Leave them HOME!"],
+            stand: ["SILVERHOOD's knives go deeper into anyone who is bleeding. Keep the bleeding one far from SILVERHOOD.",
+                    "ONE FOR EVERYONE is one knife each, wherever you stand. You can't hide from it. Have some health left.",
+                    "Whoever starts next to ACCELERATOR BUG walks farther. They reach you sooner than you think. Stand farther back."] },
     },
     credit: [   // (you beat a rival they had advised you on)
         [["hit", "You beat {A}! That was MY tip! MINE!"], ["stand", "You beat {A} because you were still standing. That was mine."], ["hit", "Nobody wins by STANDING!"], ["stand", "Everybody who won was standing."]],
