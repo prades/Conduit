@@ -1836,6 +1836,12 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - To see in play: is 6 hexes with three energy too far, or not worth holding the energy for? Is the name right?
 - Should STATIC WAKE (enemies it runs past earn no Instinct that round) come back beside it? It was taken out because the owner asked for a new passive.
 
+## The species' habits (2026-12-28, proposed; `CARD-REDESIGN.md` §7)
+1. SPINE-LEG's SHED: by itself whenever it attacks with energy on it (the agent's pick), or your choice each time?
+2. JELLY: heals on every card that goes back into your deck (the agent's pick), or only on RECYCLE cards?
+3. GOLEM with no guard cards to bring back: nothing, or the last energy spent (the agent's pick)?
+Then the draft's numbers, names and limits, and the word to build.
+
 ## GROUND's cards and DIG (2026-12-27, build `2026-11-17zf`; `CARD-REDESIGN.md` §6.9)
 ~~The list; DIG taking the last energy spent, to the hand; TREMOR STEP at 1 for anyone; Brak's deck~~ (answered 2026-12-27: "build Ground").
 - **GOLD RUSH: does it count energy DUG from the enemy's pile, or only from yours?** The owner, 2026-12-27: "I think Gold Rush should only work on your energy", then "No, it should be for both piles [...] I don't know, I'm thinking." Until settled it counts both, as its words say.

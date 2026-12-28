@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`), FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) GROUND (§6.9, `2026-11-17zf`) and ROCK, the last element (§6.10, `2026-11-17zk`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`), FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) GROUND (§6.9, `2026-11-17zf`) and ROCK, the last element (§6.10, `2026-11-17zk`); nothing else. The species' habits: drafted (§7, 2026-12-28), not built. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -580,3 +580,37 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **Gravel** puts HEAVY LOAD on a hit from four cards in his pile, plays LANDSLIDE once it is half a basic hit on two of yours (or on one, by a form that cannot strike), and DUMP TRUCK by a form that cannot strike while his deck has more than eight cards. He never throws HEAVY LOAD or LANDSLIDE away unplayed: they go back into his deck for a bigger pile. Fifteen scripted battles of ten rounds (stages 2 to 4): HEAVY LOAD played in 9, LANDSLIDE twice in the 5 at his last stage, DUMP TRUCK never in the 10 where he had it (his forms could always strike). A robot would judge WRECKING BALL, HURL and ROCK BOTTOM too; none has them.
 
 **To watch:** MODIFY cards multiply. HEAVY LOAD at its most, HURL and an empty-deck ROCK BOTTOM on one attack are 4.75 times the damage for 3 energy, once the deck is gone. TOXIC's EXPIRATION DATE was priced when piles filled faster: with a fresh hand every round it is nearer +40% at round 6 than the +60% measured on 2026-12-26. Every number is provisional.
+
+## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; **Proposed**: the agent's draft, nothing built)
+What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, to approve; each is measured when built.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.
+
+| Species | Who | Habit | The rule, in full |
+|---|---|---|---|
+| GOLEM | Quillstone, Rotshard, Igloo Skater, Hydra Stone, Adobe, Capstone, Stonepetal | **REBUILD** | when it blocks a hit, the last guard card you used before this round goes from your discard pile back into your deck. Once a round each |
+| SPINE-LEG | Seeper, Electro Skink, Blight Spider, Tidestrider, Dust Feeler | **SHED** | when it attacks with energy on it, it drops 1 to your discard pile and that attack does 30% more damage. With none on it, nothing |
+| ELEMENTAL | Frost Maw, Ember Hood, Thunderhead, Thornwhip, Grindstone | **RETURN** | the first energy of its own element spent on its attacks or cards each round goes back into your deck, not to the discard pile. Once a round each |
+| MOLLUSK | Hornshell, Voidstar, Hammer Slug, Sundew, Dustjaw, Amberlash | **HOLD** and **PEARL** | energy of any element stays on it. One that has been there 2 rounds becomes a pearl and pays for 2. One pearl at a time |
+| JELLY | Rift Mimic, Jelly Ram, Manta Ray | **SOAK UP** | whenever cards go back into your deck, each of your Jellies heals 3% of its health a card, up to 9% a round |
+| DRONE | Static Orb, Rimestar, Thermite Burrower, Goo Proxy, Divepod | **FETCH** | once a battle, in place of its attack: you pick any card in your discard pile, from before this round, and it is in your hand at once |
+
+The METAL line (in the test chamber only) has the habits of its species too: Deadweight SHED, Silverhood RETURN, the Accelerator Bug FETCH.
+
+**The details**
+- **REBUILD:** a guard card is one that strengthens a BLOCK or shields someone (PERFECT BLOCK, COUNTER, BRACE, HUNKER, PERMAFROST, INTERCEPT, HOLD THE LINE, GABION and the like: 18 today). BLOCK itself is not a deck card. A block broken or gone through (GUARD BREAK, PIERCE, all elemental) brings nothing back. MOTHERWALL's WARRANTY is the other way round (no damage taken), so the two seldom pay for the same round, and never for the same card.
+- **SHED:** it drops energy of another element first. Any attack, its Ultimate too, once an attack; what it drops no longer gives the +10% of matching energy. A miss or a block wastes it. **The Electro Skink** gets faster with energy on it (RUNNING CURRENT), so each attack slows it by one: it moves before it attacks, so it still gets that round's hexes.
+- **RETURN:** the energy goes back at END TURN, as CORE's SAVE does; one energy is never given back twice (by SAVE, REFUND or OPEN CIRCUIT as well).
+- **PEARL:** put on in round 1, a pearl as round 3 begins. It keeps its element, pays for that MOLLUSK's own attacks and cards only, and is used first on anything that costs 2 or more. Moved to your bank it is plain energy again. Lost if the MOLLUSK is knocked out; MISWIRE takes it too. Both sides see it: its gem is drawn as a pearl.
+- **SOAK UP:** a knocked-out Jelly does not heal.
+- **FETCH:** a button among its own cards (attack, MOVE, BLOCK), gone once used. A full hand refuses it; UNDO takes it back until the card is used. The card is not BURNED: once a battle is the guard against loops. Your hand is dealt fresh each round, so a tactic card fetched is for this round; an energy goes to your bank.
+- **On the screen:** the habit's name and rule in each follower's own card, a word over the creature and a line in the log as it happens.
+
+**What they do together:** GOLEM and ELEMENTAL send cards back, and each one heals your JELLY. A DRONE fetches the big card a SPINE-LEG sheds energy for. ROCK wants a full discard pile, so GOLEM and ELEMENTAL in a ROCK squad pull the other way (Grindstone is an ELEMENTAL, Capstone a GOLEM): one card a round each, small beside the pile.
+
+**Three questions for the owner**
+1. **SHED: by itself, or your choice each time?** *The agent's pick: by itself.* You choose by putting energy on it or not, and there is no extra button.
+2. **JELLY: heals on every card that goes back into your deck, or only on RECYCLE cards?** Decided was "whenever you RECYCLE". Only a few cards say RECYCLE (WATER's and BLOSSOM's), so in most decks a Jelly's habit would never happen. *The agent's pick: every card that goes back.*
+3. **GOLEM with no guard cards in the deck: nothing, or something else?** Two of the three starter decks (SPARK, SHIFT) have none, so there a GOLEM's habit does nothing. *The agent's pick: with no guard card in the pile, the last energy spent before this round goes back instead* (which was the first draft, §2.4).
+
+**What it replaces:** the traits of 2026-12-04 (`INSTINCT-BATTLES.md` §5b) were built only in part: SETTLED WEIGHT, a Spine-leg's extra Instinct for a block that holds and a Jelly's Instinct for being pushed, and they stay. A MOLLUSK keeping 1 energy of another element was not built; HOLD takes its place. The rest of that table stays not built.
+
+**To watch:** RETURN with three ELEMENTALS is 3 energy a round back into the deck (then: one a round for the side). SHED is worth about what a 1-energy MODIFY card is, without the card. PEARL takes 2 rounds of holding energy that could have been used.
