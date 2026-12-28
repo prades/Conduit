@@ -12,6 +12,16 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-28 — QUILLSTONE: its attack cut, and harder the less health it has
+- **Decision** (the owner, of abilities offered for it): "I told you it was too powerful and we should cut it attack and give it make it to where it hits harder the less HP it has".
+- **The agent's, provisional:** the cut to three quarters, up to 50% harder nearly down, the name HOT TEMPER.
+- **Superseded by it:** QUILLSTONE with no always-on ability (2026-12-23). **Robots:** theirs the same.
+- **Canonical:** `PASSIVES.md` §1b; branch `claude/friendly-thompson-w581x0`, not stamped.
+
+### 2026-12-28 — Energy cards by company: a look only
+- **Decision** (the owner, a question box on how their message of 2026-12-26 ended): "Can't tell in a fight": the company changes how an energy card looks, never what it pays.
+- **Canonical:** `CARD-MAKERS.md` §4b. Nothing built yet.
+
 ### 2026-12-27 — A positioned follower can be called back; no positioning in a battle; a long press's INFO is the creature's info page
 - **Decision** (the owner): "whenever a follower is positioned, you can call them back"; "whenever you long press on a creature, it says info. Make sure that brings up a proper info page about the creature"; "I shouldn't be able to position my creatures inside of a creature battle".
 - **Then, RE-ROLL off the ring** (the owner, the same day): "get rid of that re-roll option. The other ones are cool, I guess." It was off the roster since 2026-12-12: nothing offers it on an iPad now.

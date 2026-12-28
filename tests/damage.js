@@ -185,8 +185,8 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
         ok(r.thunder.form === 'thunderhead' && r.quill.form === 'quillstone', 'the forms');
         near(r.thunder.s, Math.round(Math.round(r.egg.s * 1.25) * 1.2), 'THUNDERHEAD\'s SP.ATK: ×1.25, then +20%', 0);
         near(r.thunder.a, Math.round(Math.round(r.egg.a * 1.25) * 0.8), 'THUNDERHEAD\'s ATK: ×1.25, then −20%', 0);
-        near(r.quill.a, Math.round(Math.round(r.eggB.a * 1.25) * 0.9), 'QUILLSTONE\'s ATK: ×1.25, then −10%', 0);
-        near(r.quill.s, Math.round(Math.round(r.eggB.s * 1.25) * 1.1), 'QUILLSTONE\'s SP.ATK: ×1.25, then +10%', 0);
+        near(r.quill.a, Math.round(Math.round(Math.round(r.eggB.a * 1.25) * 0.9) * 0.75), 'QUILLSTONE\'s ATK: ×1.25, then −10%, then its cut to three quarters (the owner, 2026-12-28)', 0);
+        near(r.quill.s, Math.round(Math.round(Math.round(r.eggB.s * 1.25) * 1.1) * 0.75), 'QUILLSTONE\'s SP.ATK: ×1.25, then +10%, then its cut', 0);
     });
 
     group('THE WORDS, AND WHAT KEEPS THE OLD RULE');

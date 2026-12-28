@@ -28,13 +28,13 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         globalThis.__put = (a, c) => { _cb.slots.set(a, { x: c[0], y: c[1] }); a.x = c[0]; a.y = c[1]; if (Number.isFinite(a.visualX)) { a.visualX = c[0]; a.visualY = c[1]; } };`);
 
     group('THE REGISTRY AND DISPLAY');
-    check('every current form has a passive entry or none honestly (Quillstone, Igloo Skater); INFO shows PASSIVE; passiveText names it', () => {
+    check('every current form has a passive entry or none honestly (Igloo Skater); INFO shows PASSIVE; passiveText names it', () => {
         const r = J(`(function(){ const forms = ['maw','rimestar','igloo','mimic','voidstar','gooproxy','quillstone','embercowl','thermite','electroskink','thunderhead','hovershell','jellyram','hornshell','hammerslug','seeper','rotshard','blightspider','sundew','shrub','coralcrab','hydrastone','tidestrider','divepod','dustjaw','adobe','dustfeeler'];
             const o = {}; for (const f of forms) o[f] = passiveOf(f) ? passiveOf(f).map(p => p.name).join('+') : 'NONE';
             const A = __ps('maw', [[2,0]]); const info = followerInfo(A.f); o.info = info.attacks.filter(s => s.h.indexOf('PASSIVE') === 0).map(s => s.h).join(',');
-            const B = __ps('quillstone', [[2,0]]); o.infoNone = followerInfo(B.f).attacks.filter(s => s.h.indexOf('PASSIVE') === 0).map(s => s.h).join(',');
+            const B = __ps('igloo', [[2,0]]); o.infoNone = followerInfo(B.f).attacks.filter(s => s.h.indexOf('PASSIVE') === 0).map(s => s.h).join(',');
             return o; })()`);
-        same(r.quillstone, 'NONE', 'Quillstone none'); same(r.igloo, 'NONE', 'Igloo none');
+        same(r.quillstone, 'HOT TEMPER', 'Quillstone'); same(r.igloo, 'NONE', 'Igloo none');
         ok(r.maw.includes('COLD SNAP') && r.embercowl.includes('WILDFIRE') && r.rotshard.includes('DECOY BOMB') && r.blightspider.includes('THREAD TRIP'), 'named: ' + JSON.stringify(r));
         same(r.info, 'PASSIVE · COLD SNAP', 'INFO'); same(r.infoNone, 'PASSIVE · NONE', 'INFO none');
     });
@@ -101,6 +101,20 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             const C = __ps('hovershell', [[3,0]]); const ally = C.f; ally.element = 'fire';
             return { rod, left: leftN }; })()`);
         same(r.rod, 1, 'rod saves one'); same(r.left, 1, 'only first saved');
+    });
+
+    group('FIRE: THE QUILLSTONE');
+    check('HOT TEMPER (the owner, 2026-12-28: "cut it attack and [...] make it to where it hits harder the less HP it has"): its two attack stats three quarters of what they were; its hits stronger by the health it has lost, up to half as strong again; a robot\'s the same; said in the log as it grows; nothing in the real-time fights, and no other form\'s', () => {
+        const r = J(`(function(){ const o = {}, A = __ps('quillstone', [[1,0]]), f = A.f, a = A.foes[0], hit = u => { a.health = a.maxHealth = 99999; const h = a.health; applyDamage(a, 100, u, null, false, false, DMG_HIT_MAIN); return h - a.health; };
+            const S = strength => { const k = EVOLUTIONS.quillstone.strength; EVOLUTIONS.quillstone.strength = strength; _applyFollowerLevel(f, true); const s = [f.stats.attack, f.stats.specialAttack, f.power]; EVOLUTIONS.quillstone.strength = k; _applyFollowerLevel(f, true); return s; };
+            o.full = S(0); o.cut = S(0.75);
+            const at = k => { f.maxHealth = 100; f.health = 100 * k; return [+passivesOutMult(f, DMG_HIT_MAIN).toFixed(3), hit(f)]; };
+            o.m = [1, 0.5, 0.1].map(at); f.health = 0.0001; o.top = +passivesOutMult(f).toFixed(3); f.health = 500; o.over = passivesOutMult(f);
+            f.health = 60; _cb.log = []; f._psTemperSaid = 0; _cb.round = 2; passivesRoundStart(); passivesRoundStart(); f.health = 40; passivesRoundStart(); f.health = 90; passivesRoundStart(); o.log = _cb.log.map(l => String(l.text || l.t || l.s || l)).filter(t => /HOT TEMPER/.test(t)).map(t => t.replace(/^.*HOT/, 'HOT'));
+            o.robot = passivesOutMult({ evolved: 'quillstone', isRival: true, team: 'red', health: 50, maxHealth: 100 }); o.other = passivesOutMult({ evolved: 'maw', health: 1, maxHealth: 100 });
+            const ph = _cb.phase; _cb.phase = null; f.health = 10; o.rt = passivesOutMult(f); _cb.phase = ph; return o; })()`);
+        ok(r.cut.every((v, i) => Math.abs(v - r.full[i] * 0.75) <= 0.5), 'the cut: ' + JSON.stringify([r.full, r.cut])); same(JSON.stringify(r.m.map(x => x[0])), '[1,1.25,1.45]', 'its strength at full, half and a tenth'); ok(Math.abs(r.m[1][1] / r.m[0][1] - 1.25) < 0.03 && Math.abs(r.m[2][1] / r.m[0][1] - 1.45) < 0.03, 'the damage done: ' + JSON.stringify(r.m));
+        same([r.top, r.over, r.robot, r.other, r.rt].join(), '1.5,1,1.25,1,1', 'at the most, over full, a robot\'s, another form\'s, off a card battle'); same(r.log.join('|'), 'HOT TEMPER · +20% ATTACK|HOT TEMPER · +30% ATTACK', 'the log, once as it grows');
     });
 
     group('CORE AND TOXIC');

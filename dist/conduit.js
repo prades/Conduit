@@ -356,12 +356,16 @@ const IMG_MAP = {
     "img/cards/attack/igloo_skate_charge.png": "img/cards/attack/igloo_skate_charge.webp?v=2427f2b7",
     "img/cards/attack/jellyram_wobble_slam.png": "img/cards/attack/jellyram_wobble_slam.webp?v=1806bfa7",
     "img/cards/attack/maw_chomp.png": "img/cards/attack/maw_chomp.webp?v=9ad82eba",
+    "img/cards/attack/mimic_gravity_slam.png": "img/cards/attack/mimic_gravity_slam.webp?v=f0e2364d",
     "img/cards/attack/mimic_rift_impale.png": "img/cards/attack/mimic_rift_impale.webp?v=431fd741",
     "img/cards/attack/quillstone_ember_slash.png": "img/cards/attack/quillstone_ember_slash.webp?v=886d91bc",
+    "img/cards/attack/quillstone_quill_burst.png": "img/cards/attack/quillstone_quill_burst.webp?v=fa2af47f",
     "img/cards/attack/rimestar_icicle_volley.png": "img/cards/attack/rimestar_icicle_volley.webp?v=d0b5a6f1",
     "img/cards/attack/rotshard_rotten_decoy.png": "img/cards/attack/rotshard_rotten_decoy.webp?v=9181f2a8",
+    "img/cards/attack/seeper_eruption.png": "img/cards/attack/seeper_eruption.webp?v=0fb55570",
     "img/cards/attack/seeper_toxic_stomp.png": "img/cards/attack/seeper_toxic_stomp.webp?v=9472b158",
     "img/cards/attack/shrub_briar_sweep.png": "img/cards/attack/shrub_briar_sweep.webp?v=8d6feb4b",
+    "img/cards/attack/shrub_seedfall.png": "img/cards/attack/shrub_seedfall.webp?v=ecd041ad",
     "img/cards/attack/silverhood_there_and_back.png": "img/cards/attack/silverhood_there_and_back.webp?v=4d8ea8e2",
     "img/cards/attack/staticorb_static_rush.png": "img/cards/attack/staticorb_static_rush.webp?v=53a203f1",
     "img/cards/attack/sundew_sweet_scent.png": "img/cards/attack/sundew_sweet_scent.webp?v=d3f381db",
@@ -6535,6 +6539,13 @@ function _applyFollowerLevel(npc, fresh) {
             npc.stats.specialAttack = Math.max(1, Math.round(npc.stats.specialAttack * (1 + DMG_LEAN_STEP * L)));
         }
     }
+    {
+        const E = npc.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[npc.evolved] : null;
+        if (E && E.strength > 0) {
+            npc.stats.attack = Math.max(1, Math.round(npc.stats.attack * E.strength));
+            npc.stats.specialAttack = Math.max(1, Math.round(npc.stats.specialAttack * E.strength));
+        }
+    }
     const cardK = typeof equipMult === "function" ? s => equipMult(npc, s) : () => 1, kAtk = cardK("attack"), kSp = cardK("specialAttack"), kDef = cardK("defense"), kHp = cardK("maxHealth");
     const cardStat = (v, k) => Math.max(1, Math.round(v * k * 1000) / 1000);
     if (kAtk !== 1)
@@ -10232,7 +10243,7 @@ const EVOLUTIONS = {
     halo: { id: "halo", legacy: true, name: "CINDER HALO", element: "fire", role: "sniper", move: "HEXFIRE", moves: ["hexfire"], sheet: "img/evo/halo.png",
         cell: 144, anchor: [72, 114.2], core: [72, 53.7], noGlow: true, color: "#ff5a1f" },
     quillstone: { id: "quillstone", name: "QUILLSTONE", element: "fire", role: "brawler", move: "QUILL BURST", moves: ["quill_burst", "ember_slash"], sheet: "img/evo/quillstone.png",
-        cell: 192, anchor: [96, 138.2], core: [96, 109], noGlow: true, color: "#ff5a1f", burst: true },
+        cell: 192, anchor: [96, 138.2], core: [96, 109], noGlow: true, color: "#ff5a1f", burst: true, strength: 0.75 },
     maw: { id: "maw", name: "FROST MAW", element: "ice", role: "brawler", move: "CHOMP", sheet: "img/evo/maw.png",
         cell: 192, anchor: [96, 138.18], core: [96, 117.09], noGlow: true, color: "#9fe8ff", ground: "img/evo/maw_g.png", chomp: true, moveLess: 1 },
     prism: { id: "prism", legacy: true, name: "PRISM HOOD", element: "electric", role: "brawler", move: "SONIC ROLL", sheet: "img/evo/prism.png",
@@ -38007,7 +38018,8 @@ for (const k of ["embercowl:hexfire", "maw:chomp", "hammerslug:shell_guard", "th
     "grindstone:breathe_in", "capstone:stone_ring", "amberlash:tongue_grab",
     "hydrastone:whirlpool", "tidestrider:bolt_barrage", "dustjaw:from_under", "adobe:boulder", "dustfeeler:tunnel",
     "blightspider:toxic_thread", "thermite:thermal_vent", "hovershell:ion_orb", "igloo:glacier_wall", "hammerslug:goo_roll", "coralcrab:taproot", "divepod:murk",
-    "deadweight:chain_hook", "silverhood:there_and_back", "acceleratorbug:fast_lane"])
+    "deadweight:chain_hook", "silverhood:there_and_back", "acceleratorbug:fast_lane",
+    "quillstone:quill_burst", "seeper:eruption", "mimic:gravity_slam", "shrub:seedfall"])
     CARD_BATTLE_ART[k] = "img/cards/attack/" + k.replace(":", "_") + ".png";
 function _cbArt(f, id) { const p = f && id ? CARD_BATTLE_ART[f.evolved + ":" + id] || (typeof techSecondOld === "function" && techSecondOld(id) ? CARD_BATTLE_ART[f.evolved + ":" + techSecondOld(id)] : null) : null; return p ? (typeof imgSrc === "function" ? imgSrc(p) : p) : null; }
 const CARD_BATTLE_BASIC = { types: ["slashing", "piercing", "crushing", "projectile", "elemental"], w: 450, h: 630, tilt: -0.19, dim: 0.35, motes: 0.7, made: {}, wait: {} };
@@ -49491,6 +49503,7 @@ function metalAbilityInfo(a) {
 ;
 /* js/passives.js */
 const FORM_PASSIVES = {
+    quillstone: [{ name: "HOT TEMPER", rule: "The less health it has left, the harder it hits: up to 50% harder when it is nearly down." }],
     maw: [{ name: "COLD SNAP", rule: "Enemies next to it when the round begins MOVE 1 hex fewer that round (never under 1). With SLOWED, only the worse of the two counts." }],
     rimestar: [{ name: "PERMAFROST AIM", rule: "Its attacks on a SLOWED enemy skip the INTELLIGENCE roll: moving does not dodge it." }],
     mimic: [{ name: "ECHO STEP", rule: "MOVE 3 hexes. If its MOVE ends next to an enemy, it swaps order slots with that enemy once a round: it moves before that enemy acts." }],
@@ -49525,7 +49538,7 @@ const FORM_PASSIVES = {
 };
 function passiveOf(u) { const id = typeof u === "string" ? u : u && u.evolved; return (id && FORM_PASSIVES[id]) || null; }
 function passiveText(u) { const P = passiveOf(u); return P ? P.map(p => p.name + ": " + p.rule).join(" ") : "PASSIVE · NONE"; }
-const PASSIVES = { jellyMult: 1.25, bombMult: 2, bombRounds: 3, bombR: 2, threadTurns: 2, wildTurns: 2, emberCol: "#ff7a2a", threadCol: "#8dff4a", bombCol: "#ff4a1c", currentMax: 3, currentPace: 0.1 };
+const PASSIVES = { jellyMult: 1.25, bombMult: 2, bombRounds: 3, bombR: 2, threadTurns: 2, wildTurns: 2, emberCol: "#ff7a2a", threadCol: "#8dff4a", bombCol: "#ff4a1c", currentMax: 3, currentPace: 0.1, temper: 0.5 };
 const _ps = { cold: new Set(), shadow: [], splitUsed: new Set(), nectar: new Set(), tremor: new Set(), bramble: new Set(), wild: new Set(), venting: false };
 function _psOn() { return typeof _cb !== "undefined" && _cb.phase === "on"; }
 function _psSquad() { return typeof _cbSquad === "function" ? _cbSquad().filter(a => a && !a.dead && a.health > 0) : []; }
@@ -49564,6 +49577,16 @@ function passivesRoundStart() {
             _psLog(r.u, "EVENT SHADOW · GLITCHED");
             _psWord(r.u, "GLITCHED", "#bb66ff");
         }
+    for (const side of [_psSquad(), _psFoes()])
+        for (const u of side)
+            if (u.evolved === "quillstone") {
+                const p = Math.round(passivesTemper(u) * 100);
+                if (p > (_cb.round > 1 && u._psTemperSaid || 0)) {
+                    _psLog(u, "HOT TEMPER · +" + p + "% ATTACK");
+                    _psWord(u, "HOT TEMPER +" + p + "%", PASSIVES.emberCol);
+                }
+                u._psTemperSaid = p;
+            }
     if (typeof metalRoundStart === "function")
         metalRoundStart();
     passivesBurrowSync();
@@ -49763,7 +49786,9 @@ function passivesPushRefuse(t, own) {
     return false;
 }
 function passivesPushTiles(src, tiles, to) { return src && src.evolved === "hydrastone" && !to ? tiles + 1 : tiles; }
-function passivesOutMult(src, hit) { if (src && src.evolved === "deadweight" && typeof metalOutMult === "function")
+function passivesTemper(u) { return u && u.evolved === "quillstone" && u.maxHealth > 0 && _psOn() ? PASSIVES.temper * Math.max(0, Math.min(1, 1 - u.health / u.maxHealth)) : 0; }
+function passivesOutMult(src, hit) { if (src && src.evolved === "quillstone")
+    return 1 + passivesTemper(src); if (src && src.evolved === "deadweight" && typeof metalOutMult === "function")
     return metalOutMult(src, hit); if (src && src.evolved === "capstone" && typeof rockOutMult === "function")
     return rockOutMult(src, hit); return src && src.evolved === "jellyram" && src._psJellyUntil >= _cb.round && _psOn() ? PASSIVES.jellyMult : 1; }
 function passivesNoMove(u) { return !!u && !_psMoved(u); }

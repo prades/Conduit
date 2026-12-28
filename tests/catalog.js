@@ -193,7 +193,7 @@ function onePage(page, query, post) {
         if (P === null) { console.log('       (no Chromium here: not run)'); return; }
         ok(!P.none, 'the page left no result'); same(P.threw || '', '', 'it threw');
         same([P.entries, P.first, P.frame].join(), '33,QUILLSTONE,' + CAT.STAGE, 'the list, the first, the frame');
-        same(P.picked, 'FROST MAW,#form%3Amaw,form:maw', 'the tap on the Frost Maw'); same(P.atks, 'basic:true,move:chomp:false,ult:false', 'its attacks'); same(P.chosen, 'move:chomp', 'the attack chosen');
+        same(P.picked, 'FROST MAW,#form%3Amaw,form:maw', 'the tap on the Frost Maw'); same(P.atks, 'basic:true,move:chomp:false,ult:false,ability:false', 'its attacks, and its COLD SNAP'); same(P.chosen, 'move:chomp', 'the attack chosen');
         same(P.vars, 7, 'the unevolved Technician\'s elements'); same(P.var, 'ice,#young%3Acamper~ice', 'the variant'); same(P.shown, 'young', 'the filter');
     });
 
