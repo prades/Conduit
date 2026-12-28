@@ -72284,6 +72284,26 @@ function _ccPay(a, n, el) {
         R.en.used.push(e);
     return cardPaidNote(R, paid);
 }
+function _ccPayOn(a, n, el) {
+    const R = _ccRob(), on = R ? R.en.on.get(a) : null;
+    if (!R || !(n > 0) || !on || on.length < n || (el && on.indexOf(el) < 0) || (typeof habitPearlAt === "function" && habitPearlAt(a) >= 0))
+        return _ccPay(a, n, el);
+    const paid = [];
+    paid.f = a;
+    if (el) {
+        paid.push(on.splice(on.indexOf(el), 1)[0]);
+    }
+    while (paid.length < n)
+        paid.push(on.shift());
+    if (typeof habitHeldSpent === "function")
+        for (const e of paid)
+            habitHeldSpent(a, e);
+    if (!on.length)
+        R.en.on.delete(a);
+    for (const e of paid)
+        R.en.used.push(e);
+    return cardPaidNote(R, paid);
+}
 function _ccBack(a, paid) { const R = _ccRob(); if (paid)
     paid._un = true; if (paid && paid.cap) {
     paid.cap = false;
@@ -72912,6 +72932,24 @@ function _ccRoundPlan(R, forms, yours) {
                 N.why.set(a, "HURT · BLOCKS");
             }
         }
+    {
+        const fid = !N.line && !P.retreat ? R.tc.hand.find(id => CARD_CHANCE[id] && CARD_CHANCE[id].guard && CARD_CHANCE[id].iceNeed) : null;
+        if (fid && _ccFrostIce(R, forms, fid)) {
+            const had = [...N.block].find(a => _ccCanCard(R, a, fid));
+            if (had)
+                N.frost = fid;
+            else if (!N.block.size) {
+                const hits = a => yours.filter(t => _ccThreat(a, [t]) && (typeof dmgFormType !== "function" || !/^(elemental|earthquake)$/.test(dmgFormType(t, "main") || ""))).length;
+                const g = forms.filter(a => a !== N.chewer && !cardBattleBlockTired(a) && _cbFoeBlockP(a) > 0 && hits(a) > 0 && _ccCanCard(R, a, fid) && ((a.maxHealth > 0 && a.health < a.maxHealth * CIRCUIT_PLAN.hurt) || hits(a) >= 2 || !(N.prey.get(a) && _cbCanHit(a, N.prey.get(a), "basic"))))
+                    .sort((p, q) => hits(q) - hits(p) || p.health / p.maxHealth - q.health / q.maxHealth)[0];
+                if (g) {
+                    N.block.add(g);
+                    N.why.set(g, "PERMAFROST \u00b7 BLOCKS");
+                    N.frost = fid;
+                }
+            }
+        }
+    }
     return N;
 }
 function _ccPressed(forms, yours) { const th = forms.filter(a => _ccThreat(a, yours)); return th.some(a => a.health < a.maxHealth * CIRCUIT_PLAN.hurt) || th.length * 2 >= forms.length; }
@@ -73305,7 +73343,7 @@ function _ccRock(R, N, a, play, reach, keep, afford) {
 }
 function _ccTake(R, a, id) { if (R.tc.hand.indexOf(id) < 0)
     return false; const C = CARD_CHANCE[id], fed = C.burnHand ? _ccFeedPick(R, id, _ccCost(a, id), 0, _ccForms()) : null; if (C.burnHand && !fed)
-    return false; const paid = _ccPay(a, _ccCost(a, id), _ccOwn(id)); if (!paid)
+    return false; const paid = (C.iceNeed ? _ccPayOn : _ccPay)(a, _ccCost(a, id), _ccOwn(id)); if (!paid)
     return false; _ccUse(id, "", a, paid); if (fed)
     _ccBurnFed(R, fed); return true; }
 function _ccBurnFed(R, fed) { const L = fed.kind === "energy" ? R.en.hand : R.tc.hand, i = L.indexOf(fed.id); if (i < 0)
@@ -73564,9 +73602,24 @@ function _ccMods(R, N, a, mt, play, afford, forms) {
 }
 function _ccIceTime(id, yours) { const C = CARD_CHANCE[id], c = C && C.cond; return c === "slowed" || c === "low" ? yours.some(t => _CB_COND[c](null, t)) : null; }
 function _ccIcePick(R, forms, yours, not) {
-    const L = R.tc.hand.filter((x, i) => x !== "shuffle" && i !== R.tc.hand.indexOf(not) && !CARD_CHANCE[x].ice && !CARD_CHANCE[x].iced && !cardHereOut(R, x)), dear = (p, q) => (CARD_CHANCE[q].cost | 0) - (CARD_CHANCE[p].cost | 0);
+    const frost = R.plan && R.plan.frost ? R.plan.frost : null;
+    const L = R.tc.hand.filter((x, i) => x !== "shuffle" && i !== R.tc.hand.indexOf(not) && x !== frost && !CARD_CHANCE[x].ice && !CARD_CHANCE[x].iced && !cardHereOut(R, x)), dear = (p, q) => (CARD_CHANCE[q].cost | 0) - (CARD_CHANCE[p].cost | 0);
     return L.filter(x => _ccIceTime(x, yours) === false).sort(dear)[0] || L.filter(x => _ccIceTime(x, yours) === null && !_ccPayable(x, forms)).sort(dear)[0]
-        || (typeof cardBattleRefresh === "function" && cardBattleRefresh(R) ? L.filter(x => (CARD_CHANCE[x].cost | 0) > 0).sort(dear)[0] || null : null);
+        || (typeof cardBattleRefresh === "function" && cardBattleRefresh(R) ? L.filter(x => (CARD_CHANCE[x].cost | 0) > 0).sort(dear)[0] || null : null)
+        || (frost && !cardIce(R) ? L.slice().sort(dear)[0] || null : null);
+}
+function _ccFrostIce(R, forms, fid) {
+    if (cardIce(R))
+        return true;
+    if (typeof cardWaysOn !== "function" || !cardWaysOn())
+        return false;
+    const by = R.tc.hand.find(x => x !== fid && CARD_CHANCE[x] && CARD_CHANCE[x].teamIce && cardTeamCost(R, x) === 0);
+    if (!by || cardIceN(R) >= cardIceCap(R))
+        return false;
+    const bankOk = cardIceRoom(R) > 0 || (typeof cardBattleStoreOn === "function" && cardBattleStoreOn() && _cbStoreOf(R).length < _cbStoreCap(R) && forms.some(a => (R.en.on.get(a) || []).indexOf("ice") >= 0));
+    if (!bankOk)
+        return false;
+    return R.tc.hand.some((x, i) => x !== "shuffle" && x !== fid && i !== R.tc.hand.indexOf(by) && !CARD_CHANCE[x].ice && !CARD_CHANCE[x].iced && !cardHereOut(R, x));
 }
 function _ccIceRoom(R, forms) {
     if (cardIceN(R) >= cardIceCap(R))
