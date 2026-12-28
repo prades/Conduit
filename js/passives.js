@@ -9,8 +9,10 @@
 // enemies ending a MOVE within 2 hexes are SLOWED 1 turn (once each a round); WILDFIRE, EMBER HOOD's (its blow on a
 // BURNING enemy spreads the burn to the enemies beside it: below; EMBER PICKUP, its fire-energy pickup on the floor, Removed 2026-12-27).
 const FORM_PASSIVES = {
+    quillstone: [{ name: "HOT TEMPER", rule: "The less health it has left, the harder it hits: up to 50% harder when it is nearly down." }],
     maw: [{ name: "COLD SNAP", rule: "Enemies next to it when the round begins MOVE 1 hex fewer that round (never under 1). With SLOWED, only the worse of the two counts." }],
     rimestar: [{ name: "PERMAFROST AIM", rule: "Its attacks on a SLOWED enemy skip the INTELLIGENCE roll: moving does not dodge it." }],
+    igloo: [{ name: "SPARE BRICKS", rule: "It patches itself with bricks from its own GLACIER WALL: if it is next to the wall when a round begins, it heals 8% of its health." }],
     mimic: [{ name: "ECHO STEP", rule: "MOVE 3 hexes. If its MOVE ends next to an enemy, it swaps order slots with that enemy once a round: it moves before that enemy acts." }],
     voidstar: [{ name: "EVENT SHADOW", rule: "An enemy that attacked it last round and missed, or was blocked, is GLITCHED this round." }],
     gooproxy: [{ name: "SPLIT ATTENTION", rule: "The first attack each round on an ally next to it rolls INTELLIGENCE, even if that ally did not move." }],
@@ -46,7 +48,7 @@ const FORM_PASSIVES = {
 function passiveOf(u) { const id = typeof u === "string" ? u : u && u.evolved; return (id && FORM_PASSIVES[id]) || null; }
 function passiveText(u) { const P = passiveOf(u); return P ? P.map(p => p.name + ": " + p.rule).join(" ") : "PASSIVE · NONE"; }
 
-const PASSIVES = { jellyMult: 1.25, bombMult: 2, bombRounds: 3, bombR: 2, threadTurns: 2, wildTurns: 2, emberCol: "#ff7a2a", threadCol: "#8dff4a", bombCol: "#ff4a1c", currentMax: 3, currentPace: 0.1 };   // (current: RUNNING CURRENT, the energies that count and what each adds to its pace in the order; provisional)
+const PASSIVES = { jellyMult: 1.25, bombMult: 2, bombRounds: 3, bombR: 2, threadTurns: 2, wildTurns: 2, emberCol: "#ff7a2a", threadCol: "#8dff4a", bombCol: "#ff4a1c", currentMax: 3, currentPace: 0.1, temper: 0.5, bricks: 0.08, bricksCol: "#39b6ff" };   // (current: RUNNING CURRENT, the energies that count and what each adds to its pace in the order; provisional)
 const _ps = { cold: new Set(), shadow: [], splitUsed: new Set(), nectar: new Set(), tremor: new Set(), bramble: new Set(), wild: new Set(), venting: false };   /* (wild: the enemies WILDFIRE has been said for this round) */
 function _psOn() { return typeof _cb !== "undefined" && _cb.phase === "on"; }
 function _psSquad() { return typeof _cbSquad === "function" ? _cbSquad().filter(a => a && !a.dead && a.health > 0) : []; }
@@ -66,6 +68,8 @@ function passivesRoundStart() {
     for (const side of [_psSquad(), _psFoes()]) for (const u of side) if (u.evolved === "maw") for (const e of _psEnemies(u)) if (_psAdj(u, e)) { _ps.cold.add(e); _psLog(e, "COLD SNAP · MOVE −1"); }
     const due = _ps.shadow.filter(r => r.round === _cb.round - 1); _ps.shadow = _ps.shadow.filter(r => r.round >= _cb.round);
     for (const r of due) if (r.u && !r.u.dead && r.u.health > 0 && typeof _cbTcStatus === "function") { _cbTcStatus(r.u, "glitch", 1, r.by); _psLog(r.u, "EVENT SHADOW · GLITCHED"); _psWord(r.u, "GLITCHED", "#bb66ff"); }
+    for (const side of [_psSquad(), _psFoes()]) for (const u of side) if (u.evolved === "quillstone") { const p = Math.round(passivesTemper(u) * 100); if (p > (_cb.round > 1 && u._psTemperSaid || 0)) { _psLog(u, "HOT TEMPER · +" + p + "% ATTACK"); _psWord(u, "HOT TEMPER +" + p + "%", PASSIVES.emberCol); } u._psTemperSaid = p; }   // (said as it grows, once a round)
+    for (const side of [_psSquad(), _psFoes()]) for (const u of side) if (u.evolved === "igloo") passivesBricks(u);
     if (typeof metalRoundStart === "function") metalRoundStart();   // (FRIENDS NEARBY ARE FAST: js/metalmoves.js)
     passivesBurrowSync();
 }
@@ -165,8 +169,21 @@ function passivesPushRefuse(t, own) {
     return false;
 }
 function passivesPushTiles(src, tiles, to) { return src && src.evolved === "hydrastone" && !to ? tiles + 1 : tiles; }   // UNDERCURRENT (pushes only, not pulls)
+// SPARE BRICKS, the IGLOO SKATER's (the owner, 2026-12-28, of three offered and none: "Spare bricks"): a round beginning with it beside a hex of a GLACIER WALL of its own that still stands (js/techsecond.js; the walls are
+// read before they count the round, so a wall left whole gives it three times) it heals `bricks` of its most, once however many walls it is beside. GREENHOUSE counts on it as on every heal. Either side's
+function passivesBricks(u) {
+    if (!u || u.evolved !== "igloo" || !_psOn() || typeof _ts === "undefined" || typeof healUnit !== "function" || !(u.health < u.maxHealth)) return 0;
+    if (!_ts.zones.some(Z => Z.k === "wall" && Z.by === u && Z.left > 0 && Z.hexes.some(c => _psAdj(u, { x: c[0], y: c[1] })))) return 0;
+    const got = healUnit(u, Math.max(1, Math.round(u.maxHealth * PASSIVES.bricks)), u); if (!(got > 0)) return 0;
+    _psLog(u, "SPARE BRICKS · +" + Math.max(1, Math.round(got))); if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: u.x, y: u.y - 0.5, text: "SPARE BRICKS", color: PASSIVES.bricksCol, size: 12, life: 55, vy: -0.035 });   // (over the +N healUnit shows)
+    if (typeof elementEffects !== "undefined") elementEffects.push({ type: "impact", x: u.x, y: u.y, color: PASSIVES.bricksCol, radius: 0.7, life: 16 });
+    return got;
+}
+// HOT TEMPER, the QUILLSTONE's (the owner, 2026-12-28, of an ability for it: "I told you it was too powerful and we should cut it attack and [...] make it to where it hits harder the less HP it has"): every hit of its own is
+// stronger by the share of its health that is gone, up to `temper` with none left: the BERSERK card's own way (js/cards.js), on top of which that card still counts. Its cut is on its stats (js/levels.js). Either side's.
+function passivesTemper(u) { return u && u.evolved === "quillstone" && u.maxHealth > 0 && _psOn() ? PASSIVES.temper * Math.max(0, Math.min(1, 1 - u.health / u.maxHealth)) : 0; }
 // outgoing damage (js/helpers.js applyDamage): JELLY BODY's round of +25%
-function passivesOutMult(src, hit) { if (src && src.evolved === "deadweight" && typeof metalOutMult === "function") return metalOutMult(src, hit); if (src && src.evolved === "capstone" && typeof rockOutMult === "function") return rockOutMult(src, hit); return src && src.evolved === "jellyram" && src._psJellyUntil >= _cb.round && _psOn() ? PASSIVES.jellyMult : 1; }
+function passivesOutMult(src, hit) { if (src && src.evolved === "quillstone") return 1 + passivesTemper(src); if (src && src.evolved === "deadweight" && typeof metalOutMult === "function") return metalOutMult(src, hit); if (src && src.evolved === "capstone" && typeof rockOutMult === "function") return rockOutMult(src, hit); return src && src.evolved === "jellyram" && src._psJellyUntil >= _cb.round && _psOn() ? PASSIVES.jellyMult : 1; }
 // ADOBE HIGH GROUND / DUSTJAW AMBUSH read the round's movement
 function passivesNoMove(u) { return !!u && !_psMoved(u); }
 // CONDUCTIVE SKIN (js/cardbattle.js cardBattleEnergyBoost): electric counts as matching next to a Manta Ray

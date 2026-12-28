@@ -841,7 +841,7 @@ let equipFound = [];               // the card types found in packs this run: wo
 let equipPackLast = null;          // the last pack opened this run, for the sheet to show: { ids, fresh } (not saved)
 let equipPlayer = [null, null];    // the player's slots
 function equipReset() {            // a fresh game (js/facilityplay.js facilityResetState): the collection stays, the rest begins empty
-    equipHand = equipDev === "all" ? Object.keys(equipCards()) : []; equipFound = []; equipPackLast = null; equipPlayer = [null, null]; _equipCreditsOwed = 0;
+    equipHand = equipDev === "all" ? Object.keys(equipCards()) : []; equipFound = []; equipPackLast = null; equipPlayer = [null, null]; _equipCreditsOwed = 0; shopShelfAt = 0;
     _equipAuraHeld = []; _equipAuraRings = [];   // (the auras: the next tick finds them again)
     if (typeof energyReset === "function") energyReset();
     if (typeof deckReset === "function") deckReset();   // the run's decks and tactic cards (js/decks.js)   // the run's ENERGY CARDS (js/energy.js): NEW GAME clears them (the owner: "The run's")
@@ -1531,10 +1531,11 @@ function equipRestore(f, cards) {   // (not checked against the hand here: the h
 }
 // the run's save (js/facilitysave.js): the hand, the cards found and the player's slots. The collection is its own key.
 // (no credits and no market shelf since the card shop's stage 2: a save's old credits not yet paid out are kept in it as they were, so a reload before the tick loses none)
-function equipSaveCollect() { const o = { hand: equipHand.slice(), found: equipFound.slice(), player: equipPlayer.slice() }; if (_equipCreditsOwed > 0) o.credits = _equipCreditsOwed; return o; }
+function equipSaveCollect() { const o = { hand: equipHand.slice(), found: equipFound.slice(), player: equipPlayer.slice() }; if (shopShelfAt) o.shelf = shopShelfAt; if (_equipCreditsOwed > 0) o.credits = _equipCreditsOwed; return o; }
 function equipSaveApply(d) {
     if (!d || typeof d !== "object") return false;
     const ids = a => (Array.isArray(a) ? a : []).filter((x, i, all) => typeof x === "string" && equipOwns(x) && all.indexOf(x) === i);
+    shopShelfAt = Number.isInteger(d.shelf) && d.shelf >= 0 ? d.shelf % EQUIP_PACKS_MAKER.length : 0;   // (the card shop's shelf where it was)
     equipOwnedSet(); _equipRetiredOwed = null;   // (A RETIRED CARD in the run's hand or found, not paid already: paid back by equipRetiredRefund once the shards are back; one the collection held is its refund's)
     for (const x of [].concat(Array.isArray(d.hand) ? d.hand : [], Array.isArray(d.found) ? d.found : [])) if (typeof x === "string" && Object.prototype.hasOwnProperty.call(EQUIP_RETIRED, x) && !_equipRetiredPaid.has(x)) { if (!_equipRetiredOwed) _equipRetiredOwed = {}; _equipRetiredOwed[x] = equipRetiredValue(x); }
     equipHand = equipDev === "all" ? Object.keys(equipCards()) : ids(d.hand).slice(0, equipHandCap());
@@ -1604,12 +1605,29 @@ const EQUIP_PACK3 = {
     kinds: [], rarities: { unrefined: 100 }, guaranteed: { rarity: "unrefined", count: 1 }, keep: "run", unlockNeedsFind: true,
 };
 const EQUIP_PACKS = [EQUIP_PACK, EQUIP_PACK2, EQUIP_PACK3];
-function equipPackById(id) { return EQUIP_PACKS.find(p => p.id === id) || null; }
+// THE COMPANIES' PACKS (the owner, 2026-12-26: "the shop has a rotating supply of different manufacturers' cards packs, and when you get the cards from the pack, they all have the same border and stuff,
+// same look, and you get energy cards from there that match that supplier"; docs/CARD-MAKERS.md §4b): one for each of the six (js/cardmakers.js), its id the company's: 4 of that company's own cards and
+// 4 energy cards it printed. IN PLACE OF PACK 1 AND SERIES 2 on the shelf and as a prize (a chest's, Side Quest's, a robot's first): the two above are kept for the equipment cards that name them and
+// for what shares their rules. Between them the six deal every card those two did. THE AGENT'S, PROVISIONAL: Pack 1's price, size and odds; SERIES 2's Prototype chance where a company has one. ONE
+// PRECISION OR BETTER always, as in the two before (the owner, 2026-11-09: "1 card guaranteed 3 rarity"): KELVIN+CROSS and HONEYBANE have one Precision card each, so it is in every pack of theirs till they have more.
+const EQUIP_PACKS_MAKER = [["grudge", "GRUDGE HEAVY"], ["motherwall", "MOTHERWALL"], ["morewatt", "MOREWATT!"], ["kelvin", "KELVIN+CROSS"], ["honeybane", "HONEYBANE"], ["elsewhere", "ELSEWHERE"]].map(([m, name]) => ({
+    id: m, maker: m, name, price: 100, size: 4, energy: 4, tactics: true, kinds: [], rarities: { unrefined: 60, refined: 30, precision: 10, prototype: 5 }, guaranteed: { rarity: "precision", count: 1, orHigher: true }, keep: "run", unlockNeedsFind: true,
+}));
+// THE SHELF (the same words: "a rotating supply"): three of the six and DOUBLE EIGHT's, which never leaves. After every battle, won, lost or run from, the first leaves and the next comes in at the end, so
+// each company is back within three battles. The run's (its save: equipSaveCollect); a new game begins at the first. The agent's, provisional: three, and a battle a turn
+const SHOP_SHELF = { makers: 3 };
+let shopShelfAt = 0;   // the first of the three, in EQUIP_PACKS_MAKER's order
+function shopShelfMakers() { const n = EQUIP_PACKS_MAKER.length; return Array.from({ length: SHOP_SHELF.makers }, (_, i) => EQUIP_PACKS_MAKER[(shopShelfAt + i) % n]); }
+function shopShelf() { return shopShelfMakers().concat(EQUIP_PACK3); }
+function shopShelfNext() { return EQUIP_PACKS_MAKER[(shopShelfAt + SHOP_SHELF.makers) % EQUIP_PACKS_MAKER.length]; }   // (the one that comes in next)
+function shopShelfTurn() { shopShelfAt = (shopShelfAt + 1) % EQUIP_PACKS_MAKER.length; return shopShelfAt; }   // (a battle over: js/cardbattle.js _cbMarketEnd)
+function equipPackPrize(rnd) { return EQUIP_PACKS_MAKER[Math.floor((rnd || Math.random)() * EQUIP_PACKS_MAKER.length) % EQUIP_PACKS_MAKER.length]; }   // a pack given, not bought: any of the six, an even chance
+function equipPackById(id) { return EQUIP_PACKS.find(p => p.id === id) || EQUIP_PACKS_MAKER.find(p => p.id === id) || null; }
 function equipPackOf(c) { return c && c.pack ? equipPackById(c.pack) : null; }   // the pack a card is dealt by, or null (the Crystalline six)
 function equipPackOnSale(pack) { return !!pack && Number.isFinite(pack.price) && pack.price >= 0 && !!pack.rarities && !!pack.guaranteed && pack.size > 0; }
 function equipPacksOnSale() { return EQUIP_PACKS.filter(equipPackOnSale); }
 // the packs on sale whose cards can be had now: not one still locked (Series 2 before the purification is on the sheet, its button saying when it opens, but its cards are not sold as singles yet)
-function equipPacksOpen() { return equipPacksOnSale().filter(p => !equipPackLocked(p)); }
+function equipPacksOpen() { return equipPacksOnSale().concat(EQUIP_PACKS_MAKER).filter(p => !equipPackLocked(p)); }
 // is the pack still locked (its `unlock` not met)? "purified": the Sewers' water not yet clean (js/quests.js questDone)
 function equipPackLocked(pack) {
     if (!pack || !pack.unlock) return false;
@@ -1641,7 +1659,7 @@ function equipPackPool(pack) { return []; }
 // THE TACTIC CARDS A PACK DEALS (step 5 of the Instinct battles, build 2026-11-17fw; js/decks.js): every tactic card whose rarity (by its cost) the pack's odds allow, as cards of the deck's keys ("tactic:<id>"), rolled
 // with the equip cards as one pool (the owner: "the 4 others mix tactic cards and the older equip cards by the pack's odds"); sold as singles by the card shop (shopSinglesKeys)
 // dice-effect cards (TEMPER, dice:true) are the second pack's only (owner 2026-12-24); the dice pack proper is not built yet
-function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function") return []; return tacticIds().filter(id => tacticFound(id) && (typeof tacticBanned !== "function" || !tacticBanned(id)) && (typeof tacticD8 === "function" && tacticD8(id)) === (pack.pool === "d8") && !(tacticDef(id) && tacticDef(id).dice && pack.id !== "series2"))   /* (DOUBLE EIGHT's cards in its own pack alone, and nothing else in it) */.map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
+function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function") return []; return tacticIds().filter(id => tacticFound(id) && (typeof tacticBanned !== "function" || !tacticBanned(id)) && (typeof tacticD8 === "function" && tacticD8(id)) === (pack.pool === "d8") && !(tacticDef(id) && tacticDef(id).dice && pack.id !== "series2" && !pack.maker) && (!pack.maker || (typeof cardMakerOf === "function" && cardMakerOf(id) === pack.maker)))   /* (DOUBLE EIGHT's cards in its own pack alone, and nothing else in it) */.map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
 function equipPackDeals(pack) { return equipPackPool(pack).concat(equipPackTactics(pack)); }   // (everything a pack can deal: its tactic cards for your decks; no equipment cards since 2026-12-23, equipPackPool)
 function equipPackCard(id) { return equipCard(id) || (typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic" && typeof tacticCardOf === "function" ? tacticCardOf(deckKeyId(id)) : null); }   // (a dealt id as a card: an equip card, or a tactic card by its deck key)
 function equipPackIsTactic(id) { return typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic"; }
@@ -1684,7 +1702,7 @@ function equipPackOpen(seed, pack, free, quiet) {
     }
     if (forGood) equipWriteOwned();
     if (typeof shardCount === "number") shardCount += paid;
-    const energy = typeof energyPackDeal === "function" ? energyPackDeal(Number.isFinite(seed) ? equipRng(seed + 7919) : null, pack.energy || 0) : [];   // its ENERGY CARDS (js/energy.js): 2, guaranteed (the owner: "make 2 of the cards guaranteed energy cards")
+    const energy = typeof energyPackDeal === "function" ? energyPackDeal(Number.isFinite(seed) ? equipRng(seed + 7919) : null, pack.energy || 0, pack.maker) : [];   // its ENERGY CARDS (js/energy.js): 2, guaranteed (the owner: "make 2 of the cards guaranteed energy cards")
     equipPackLast = { pack: pack.id, ids: ids.slice(), fresh, dupes, paid, energy, tactics };
     if (!quiet && typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "PACK OPENED · " + ids.length + " CARDS", color: "#ffe733", life: 140, vy: -0.25, size: 14 });
     return ids;

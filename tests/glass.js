@@ -440,7 +440,7 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
     const shopRun = (fn) => () => { if (SH === null) { console.log('       (no Chromium here: not run)'); return; } ok(!SH.none, 'the page left no result'); same(SH.threw || '', '', 'it threw'); same((SH.errs || []).join(), '', 'page errors'); fn(SH); };
     check('PACKS: the sheet in glass (THE CARD SHOP, three tabs PACKS, SINGLES, SELL); each pack a tile with OPEN and its BOX; YOUR CARDS beside them; TODAY\'S MOVERS the cards trading furthest from their usual price; the Stocker with a line and its picture', shopRun(S => {
         same(S.cls, true, 'the sheet\'s glass class'); same(S.tabs, 'PACKS|SINGLES|SELL', 'the tabs');
-        sameJ(S.packs, [['PACK 1', 'OPEN ◆100', 'BOX · 6 FOR 5 · ◆500'], ['SERIES 2', 'OPEN ◆150', 'BOX · 6 FOR 5 · ◆750'], ['DOUBLE EIGHT', 'OPEN ◆40', 'BOX · 6 FOR 5 · ◆200']], 'the pack tiles (DOUBLE EIGHT\'s the third, 2026-12-26)');
+        sameJ(S.packs, [['GRUDGE HEAVY', 'OPEN ◆100', 'BOX · 6 FOR 5 · ◆500'], ['MOTHERWALL', 'OPEN ◆100', 'BOX · 6 FOR 5 · ◆500'], ['MOREWATT!', 'OPEN ◆100', 'BOX · 6 FOR 5 · ◆500'], ['DOUBLE EIGHT', 'OPEN ◆40', 'BOX · 6 FOR 5 · ◆200']], 'the pack tiles (three companies\' and DOUBLE EIGHT\'s, 2026-12-28)');
         sameJ(S.yours.map(r => r[0]), ['CARDS IN YOUR DECKS', 'CARDS TO SPARE', 'WORTH IF SOLD', 'ON SALE IN SINGLES'], 'YOUR CARDS'); same(S.yours[3][1], String(S.onSale), 'on sale');
         sameJ(S.movers, S.moversWant, 'the movers, the furthest from their price first'); ok(S.movers[0] === 'tactic:pierce', 'PIERCE (rated 1300) first: ' + S.movers);
         ok(S.line && S.line.length > 10, 'the Stocker\'s line: ' + S.line); ok(/giftshop/.test(S.stocker || ''), 'its picture: ' + S.stocker);

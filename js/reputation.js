@@ -198,7 +198,6 @@ function _repEl(tag, cls, text) { const e = document.createElement(tag); if (cls
 function _repName(m) { return typeof CARD_MAKERS !== "undefined" ? CARD_MAKERS[m].name.toUpperCase() : m; }
 function _repBrand(m, cls) { const e = _repEl("b", "rp-n " + (cls || ""), _repName(m)); e.style.fontFamily = "'" + REP_LADDER[m].font + "', var(--gl-ff, sans-serif)"; return e; }
 function _repPips(m) { const w = _repEl("span", "rp-pips"), n = repLevel(m); w.setAttribute("aria-label", "LEVEL " + n + " OF " + REP.levels); for (let i = 0; i < REP.levels; i++) w.appendChild(_repEl("i", i < n ? "on" : "")); return w; }
-function _repWhat() { return typeof equipPacksOnSale === "function" && equipPacksOnSale().some(p => repIs(p.maker)) ? "cards and packs" : "cards and gear"; }   // (what is cheaper: packs, once a company has one)
 function _repPct(m) { return Math.round(repOff(m) * 100); }
 function _repBar(r, at, from) {   // a challenge: its words, how far, its shards
     const done = at >= r.need, q = _repEl("div", "rp-q" + (done ? " done" : "")), k = _repEl("div", "rp-k"), b = _repEl("div", "rp-b"), f = _repEl("i"); q.appendChild(_repEl("div", "rp-o", done ? "\u2713" : "")); q.appendChild(_repEl("div", "rp-t", r.text));
@@ -223,7 +222,7 @@ function repPage(i, d) {
     p.appendChild(g); if (!m) { p.appendChild(_repEl("div", "rp-none", "Tap a company to see what it wants. You can change it any time, and every company remembers how far you got.")); return p; }
     const s = _repEl("div", "rp-pg"), t = _repEl("div", "rp-ph"), a = _repEl("div"), c = _repEl("div", "rp-lv"), l = repLevel(m), top = l >= REP.levels, n = repDeckN(d, m); _repTint(s, REP_LADDER[m].col);
     a.appendChild(_repBrand(m, "big")); a.appendChild(_repEl("div", "rp-sub", "Cares about " + REP_LADDER[m].likes + ". " + (top ? "You are at the top: every challenge is done." : "Finish all 3 to reach level " + (l + 1) + ".")));
-    { const r = _repEl("div"); r.appendChild(_repEl("b", "", "LEVEL " + l + " ")); r.appendChild(_repPips(m)); c.appendChild(r); c.appendChild(_repEl("div", "", "Its " + _repWhat() + ": " + (l ? _repPct(m) + "% off" : "full price"))); if (!top) c.appendChild(_repEl("div", "", "Next level: " + Math.round((l + 1) * REP.off * 100) + "% off")); }
+    { const r = _repEl("div"); r.appendChild(_repEl("b", "", "LEVEL " + l + " ")); r.appendChild(_repPips(m)); c.appendChild(r); c.appendChild(_repEl("div", "", "Its cards and packs: " + (l ? _repPct(m) + "% off" : "full price"))); if (!top) c.appendChild(_repEl("div", "", "Next level: " + Math.round((l + 1) * REP.off * 100) + "% off")); }
     t.appendChild(a); t.appendChild(c); s.appendChild(t); if (n < REP.need) s.appendChild(_repEl("div", "rp-warn", "NOT COUNTING YET \u00b7 " + n + " of its cards in this deck, it needs " + REP.need));
     for (const r of repRows(m)) s.appendChild(_repBar(r, r.at)); p.appendChild(s); return p;
 }
@@ -236,6 +235,6 @@ function repNewsShow(N) {
     if (typeof document === "undefined" || !document.body || !document.body.appendChild) return null; const was = document.getElementById("repNews"); if (was && was.remove) was.remove();
     const e = _repEl("div", ""), t = _repEl("div", "rp-ph"); e.id = "repNews"; e.setAttribute("role", "status"); _repTint(e, REP_LADDER[N.m].col); t.appendChild(_repBrand(N.m, "big")); t.appendChild(_repEl("div", "rp-lv", N.paid ? "+\u25c6" + N.paid + " SHARDS" : "CHALLENGES")); e.appendChild(t);
     for (const r of N.rows) e.appendChild(_repBar({ text: r.text, need: r.need, pay: r.pay }, r.to, r.from));
-    if (N.up) e.appendChild(_repEl("div", "rp-up", "LEVEL " + N.up + " \u00b7 ITS " + _repWhat().toUpperCase() + " " + Math.round(N.up * REP.off * 100) + "% OFF" + (N.up >= REP.levels ? " \u00b7 THE TOP" : " \u00b7 3 NEW CHALLENGES")));
+    if (N.up) e.appendChild(_repEl("div", "rp-up", "LEVEL " + N.up + " \u00b7 ITS CARDS AND PACKS " + Math.round(N.up * REP.off * 100) + "% OFF" + (N.up >= REP.levels ? " \u00b7 THE TOP" : " \u00b7 3 NEW CHALLENGES")));
     const off = () => { if (e.remove) e.remove(); }; e.addEventListener("click", ev => { ev.stopPropagation(); off(); }); e.addEventListener("pointerdown", ev => ev.stopPropagation()); document.body.appendChild(e); if (typeof setTimeout === "function") setTimeout(off, REP.show); return e;
 }

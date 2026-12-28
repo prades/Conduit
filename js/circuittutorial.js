@@ -273,7 +273,7 @@ function _ctPickCost(c) { if (c.kind === "energy" || typeof tacticFaceModel !== 
 // a banner unfolded: its type, its cost in words (js/decks.js tacticCostWords), its words as the card face says them, plain (js/cardface.js cardFacePlain)
 function _ctPickEffect(c) {
     const plain = t => typeof cardFacePlain === "function" ? cardFacePlain(t) : String(t || "");
-    if (c.kind === "energy") { const card = typeof energyCardOf === "function" ? energyCardOf(c.id) : null, m = card && typeof _cdFaceModel === "function" ? _cdFaceModel(card) : null; return CT_PICK.typeWord.attach + " \u00b7 NO COST \u00b7 " + plain(m ? m.fx : ""); }
+    if (c.kind === "energy") { const card = typeof energyCardOf === "function" ? energyCardOf(c.id) : null, m = card && typeof _cdFaceModel === "function" ? _cdFaceModel(card) : null; return CT_PICK.typeWord.attach + " \u00b7 NO COST \u00b7 " + plain(m ? m.said || m.fx : ""); }
     const d = typeof tacticDef === "function" ? tacticDef(c.id) : null, m = typeof tacticFaceModel === "function" ? tacticFaceModel(c.id) : null;
     return (CT_PICK.typeWord[c.type] || "TACTIC") + " \u00b7 " + (typeof tacticCostWords === "function" ? tacticCostWords(c.id) : "") + " \u00b7 " + plain(m ? m.fx : d ? d.fx : "");
 }

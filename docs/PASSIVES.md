@@ -13,11 +13,11 @@ Numbers the owner left open are the agent's, marked *(chosen)*.
 | Hornshell (core) | **ECHO PULSE RECHARGE** | ECHO PULSE recharges **1 round** after casting (it was ready every round; the Mage trim). |
 | Frost Maw (ice) | **COLD SNAP** | Enemies next to it when the round begins MOVE **1 hex fewer** that round, never under 1. With SLOWED only the worse counts. No Ultimate-cost or slow-duration change. |
 | Rimestar (ice) | **PERMAFROST AIM** | Its attacks on a SLOWED enemy skip the INTELLIGENCE roll. |
-| Igloo Skater (ice) | **none** | No BLACK ICE, no wall recharge change (owner). |
+| Igloo Skater (ice) | **SPARE BRICKS** (since 2026-12-28; §1c; none till then, the owner) | Next to its own GLACIER WALL when a round begins, it heals **8%** *(chosen)* of its health. (No BLACK ICE, no wall recharge change: the owner, 2026-12-23.) |
 | Rift Mimic (flux) | **ECHO STEP** + MOVE 3 | MOVE **3 hexes** (was 2). If its MOVE ends next to an enemy it swaps order slots with that enemy once a round *(chosen reading: the swap is settled as the round's order is laid out, so the Mimic moves before that enemy acts — its MOVE is normally its whole action, so a literal end-of-move swap would do nothing)*. A robot Mimic swaps from where it stands. |
 | Voidstar (flux) | **EVENT SHADOW** | An enemy that attacked it last round and missed, or was blocked, is **GLITCHED** this round. |
 | Goo Proxy (flux) | **SPLIT ATTENTION** | The first attack each round on an ally next to it rolls INTELLIGENCE even if that ally did not move (once per Proxy a round). |
-| Quillstone (fire) | **none** | (owner) |
+| Quillstone (fire) | **HOT TEMPER** (since 2026-12-28; §1b; none till then, the owner) | The less health it has left, the harder it hits: up to **50%** *(chosen)* harder when it is nearly down. With it its ATTACK and SP. ATTACK are cut to **three quarters** *(chosen)*. |
 | Ember Hood (fire) | **WILDFIRE** | Every attack of its that lands (FIREBALL, HEXFIRE, each rock of METEOR RAIN) on an enemy that is **already BURNING** spreads the fire: every enemy standing beside that one is BURNING too (2 turns, the agent's). Yours and a robot's alike. The log says it once a round for each enemy it spreads from. **In place of EMBER PICKUP since build `2026-11-17zh`** (the owner, 2026-12-27, of the pickup's lit tile, then of the pickup itself: "it doesn't make sense though, because you can't plan it and it only lasts one's turn", "Now we just need to rework it I think"; by question box: "Stronger burning"; "No ball"; "Every attack that lands"; "It spreads"; its name: "WILDFIRE"). |
 | Ember Hood (fire), **Removed 2026-12-27**, kept as history | ~~EMBER PICKUP~~ | **Every** attack (Basic, Secondary, Ultimate) leaves a fire-energy pickup on the target's hex (or the nearest free hex by it), shown as a lit hex token. Ember Hood or an ally moving onto/through it, or standing on it at round start, gains **1 fire energy**. Gone at the end of the next round. |
 | Thermite Burrower (fire) | **DEEP BURROW** | Next to its own THERMAL VENT it counts as BLOCKING for free (and so holds its hex against pushes). Its BLOCK stops **65%** of blockable damage instead of half. |
@@ -53,6 +53,25 @@ Numbers the owner left open are the agent's, marked *(chosen)*.
 - **Shown:** its MOVE card's hexes, SPEED in INFO, the lit hexes, and once a round in the log, RUNNING CURRENT · +2 HEXES.
 - **A robot's Skink** (the ELECTRIC CARRIER's) has it the same, by the energy the robot has put on it.
 - **Replaced, not added:** STATIC WAKE is out of the code.
+
+## 1b. HOT TEMPER, the Quillstone's, and its attack cut (2026-12-28; branch `claude/friendly-thompson-w581x0`; implemented)
+
+- **The owner**, of three abilities offered for it: "I told you it was too powerful and we should cut it attack and give it make it to where it hits harder the less HP it has". So the owner's: the cut and the rule. **The agent's, provisional:** the name (it stood on the option offered), the two numbers.
+- **The cut:** its ATTACK and SP. ATTACK are ×0.75 (`js/evolution.js` `strength`, applied in `js/levels.js` `_applyFollowerLevel`): at level 10, ATK 16 to 12, SP. ATTACK 20 to 15. Every hit of its and every screen that shows the numbers. Made from its base each time, so a QUILLSTONE in an old save has it too.
+- **The rule** (`js/passives.js` `passivesTemper`): each hit +0.5% for each 1% of its health that is gone. Against what it did before the cut: **75%** at full health, **94%** at half, **113%** nearly down.
+- The BERSERK card (the same rule, +50% at the most) still counts on top of it.
+- Card battles only; in the real-time fallback it has the cut and not the rule.
+- Said in the log and over it as the round begins, when it has grown: `HOT TEMPER · +30% ATTACK`.
+- **A robot's QUILLSTONE** has both the same.
+
+## 1c. SPARE BRICKS, the Igloo Skater's (2026-12-28; branch `claude/friendly-thompson-w581x0`; implemented)
+
+- **The owner's pick** of SHELTER (friends beside it take less damage), THAW OUT (a friend beside it loses a harmful status), SPARE BRICKS and none: "Spare bricks". Offered as: "It heals a little each round it stands next to its own GLACIER WALL."
+- **The rule** (`js/passives.js` `passivesBricks`): as a round begins, an IGLOO SKATER beside a hex of a GLACIER WALL **of its own** that still stands heals 8% of its full health, once however many walls it is beside. One hex of the wall left is enough; a broken wall gives nothing.
+- **The agent's, provisional:** the 8%, and the round's start as the moment (COLD SNAP's). A wall stands 3 turns, so one left whole heals it 3 times, 24% in all, for GLACIER WALL's 2 energy.
+- GREENHOUSE's +35% counts, as on every heal. Card battles only (GLACIER WALL is only there).
+- Said in the log and over it: `SPARE BRICKS · +16`.
+- **A robot's IGLOO SKATER** has the same. Its planner does not yet walk it to its own wall on purpose.
 
 ## 2. Reading them in battle
 

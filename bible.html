@@ -802,7 +802,7 @@
       <h4 id="cards-wards">The wards</h4>
       <p>Equip cards that resist an element (the owner, 2026-12-11: “there should be equip cards that grant resistances to different elements”; “One per element”, “×0.7, stacks”, “Both”). Any follower
         wears one. The elemental part of a hit of that element on it does ×<span class="n" data-k="DMG_RESIST">0.7</span>, on top of the element chart. Each is
-        <span class="n" data-k="EQUIP_RARITIES.find(function (r) { return r.id === EQUIP_WARD.rarity; }).label">REFINED</span>. They come in Pack 1, and a robot's first defeat gives its element's ward.
+        <span class="n" data-k="EQUIP_RARITIES.find(function (r) { return r.id === EQUIP_WARD.rarity; }).label">REFINED</span>. The shop sells them as singles, and a robot's first defeat gives its element's ward (no pack has an equip card since 2026-12-23).
         <b>Implemented</b> (<code>tests/wards.js</code>); the names are the agent's, provisional.</p>
       <div class="chips">
         <span class="chip" style="--c:var(--red)"><span class="n" data-k="EQUIP_WARDS[0][1]">HEAT SHIELD</span> · FIRE</span>
@@ -846,12 +846,13 @@
       <h3 id="cards-packs">Booster packs</h3>
       <div class="tw"><table>
         <tr><th>Pack</th><th class="num">Price</th><th>What is in it</th></tr>
-        <tr><td><span class="n" data-k="EQUIP_PACK.name">PACK 1</span></td><td class="num">◆<span class="n" data-k="EQUIP_PACK.price">100</span></td><td><span class="n" data-k="EQUIP_PACK.energy">4</span>
-          energy cards and <span class="n" data-k="EQUIP_PACK.size">4</span> more: element and ward equip cards, or tactic cards. Always one PRECISION. Rarities up to PRECISION.</td></tr>
-        <tr><td><span class="n" data-k="EQUIP_PACK2.name">SERIES 2</span></td><td class="num">◆<span class="n" data-k="EQUIP_PACK2.price">150</span></td><td><span class="n" data-k="EQUIP_PACK2.energy">4</span>
-          energy cards and <span class="n" data-k="EQUIP_PACK2.size">4</span> more: species, class, player, form and style equip cards, or tactic cards. Always one PRECISION or better. Rarities up to PROTOTYPE.</td></tr>
+        <tr><td><span class="n" data-k="EQUIP_PACKS_MAKER[0].name">GRUDGE HEAVY</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[1].name">MOTHERWALL</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[2].name">MOREWATT!</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[3].name">KELVIN+CROSS</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[4].name">HONEYBANE</span> · <span class="n" data-k="EQUIP_PACKS_MAKER[5].name">ELSEWHERE</span></td><td class="num">◆<span class="n" data-k="EQUIP_PACKS_MAKER[0].price">100</span></td><td>The companies' own packs, one each: <span class="n" data-k="EQUIP_PACKS_MAKER[0].size">4</span>
+          of that company's cards, nobody else's, and <span class="n" data-k="EQUIP_PACKS_MAKER[0].energy">4</span> energy cards it printed. Always one PRECISION or better. <b>The shelf turns:</b> <span class="n" data-k="SHOP_SHELF.makers">3</span> companies
+          are on sale at a time, and one makes way for the next after every battle.</td></tr>
+        <tr><td><span class="n" data-k="equipPackById('double8').name">DOUBLE EIGHT</span></td><td class="num">◆<span class="n" data-k="equipPackById('double8').price">40</span></td><td>The cheap brand, always on sale: <span class="n" data-k="equipPackById('double8').size">2</span> cards, two of each.</td></tr>
         <tr><td>A box</td><td class="num"></td><td><span class="n" data-k="EQUIP_MARKET.box.packs">6</span> packs for the price of <span class="n" data-k="EQUIP_MARKET.box.pays">5</span>, opened one after another.</td></tr>
       </table></div>
+      <p>The owner, 2026-12-26: “the shop has a rotating supply of different manufacturers' cards packs [...] and you get energy cards from there that match that supplier”. An energy card's company is a look only: every company's FIRE pays the same (“Can't tell in a fight”). Energy from no pack wears DOUBLE EIGHT's print. PACK 1 and SERIES 2 were the packs until 2026-12-28.</p>
       <p>A pack also comes free from a robot's first defeat. A card you already own, dealt again, is a duplicate and pays its sale value. You tear a pack open with a finger and flip its cards one at a time, the rarest last
         (the owner, 2026-12-27: “Tear and flip”).</p>
 
@@ -1023,7 +1024,7 @@
       <p>The owner, 2026-12-18: “I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type and say something like, encourage you to try out my element
         sometime. Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type.” <b>Implemented</b>; every number and pick is the agent's, provisional.</p>
       <ul>
-        <li><b>A first win:</b> a booster pack (<span class="n" data-k="EQUIP_PACKS.find(function (p) { return p.id === CIRCUIT.reward.pack; }).name">PACK 1</span>), opened free, and the robot's
+        <li><b>A first win:</b> a booster pack from one of the companies, opened free, and the robot's
           element's ward, yours for good.</li>
         <li><b>Every win: shards</b>, by the stage the robot is on: ◆<span class="n" data-k="CIRCUIT.arena.shards.join(&quot;, ◆&quot;)">10, ◆20, ◆30, ◆40</span> (“By stage: 10/20/30/40”, “Shards on
           every win”). A stand-in until the crowd's purse is built (<a href="#betting-designed">betting</a>).</li>
@@ -1426,7 +1427,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17zw</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17zx</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1549,7 +1550,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-11-17zw (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-11-17zx (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded
