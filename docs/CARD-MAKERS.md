@@ -53,7 +53,8 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
 - **The draft, the agent's, provisional:** `../design/cards/makers/newpeak/1-newpeak-draft.jpg`. Flat green and white; the card comes to a peak; its energy cards are the same pyramid in the element's colour; on its other cards the pyramid stands where other companies have a product.
 - **The third element, proposed:** ICE (menthol's cold; and like TOXIC and FLUX its trick is with the cards themselves: ON ICE, DUMP, TRADE).
 - **The new thing it brings:** its pack would deal energy of its three elements only. Today every company's pack deals energy of any element.
-- **Open:** the third element; whether its deck cards are new or moved from other companies; its trait (`CARD-REDESIGN.md` §1b); the other companies of this kind and their elements.
+- **Its deck cards, proposed:** eight that other companies let go (`CARD-REDESIGN.md` §6.14, every company in two or three elements), and one new PRECISION card.
+- **Open:** the third element; its deck cards; its trait (`CARD-REDESIGN.md` §1b); the other companies of this kind and their elements.
 - **The name:** a quick web search found no company called Newpeak. It is not a trademark check.
 
 ## 3. What is built
