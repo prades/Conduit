@@ -186,6 +186,10 @@ const VALVES = [   // (THE KIT'S PIECES, placed: the owner, 2026-11-22, of the f
   { id: 'clinic_drums', room: 'ne_offices', kind: 'garage_drums', r: [52.5, 4.5, 53.5, 5.5], note: 'HIT\'s oil drums and tyres' },
   { id: 'clinic_cabinet', room: 'ne_offices', kind: 'ward_cabinet', r: [59.5, 2.5, 61.5, 3.5], note: 'STAND\'s medicine cabinet' },
   { id: 'clinic_bed', room: 'ne_offices', kind: 'ward_bed', r: [62.5, 2.5, 64.5, 3.5], note: 'STAND\'s bed, made' },
+  // NO REFUNDS (the owner, 2026-12-28, interviewed: "NO REFUNDS: Southwest Storage", among the crates near Brak; "Machine C, patched up"): the canteen's old vending machine, against the north wall of the
+  // room's little alcove (js/norefunds.js; its model design/props/models/norefunds.js). The tile, and the crate beside it, are the agent's, provisional.
+  { id: 'norefunds', room: 'sw_storage', kind: 'refresh_machine', r: [18.5, 39.5, 19.5, 40.5], note: 'NO REFUNDS, the canteen\'s old vending machine: buys your cards, sells RE-FRESH cans' },
+  { id: 'norefunds_crate', room: 'sw_storage', kind: 'crate', r: [17.5, 39.5, 18.5, 40.5], note: 'a crate beside him' },
 ];
 module.exports = { VALVES, snap, STAIRS, SHAPES, W: 80, H: 72, C, RO, RI };
 if (require.main === module) {

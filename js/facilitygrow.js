@@ -68,6 +68,8 @@ function undergroundApply(M) {
     for (const r of M.relays || []) if (Array.isArray(r.powers) && r.powers.includes(OLD)) r.powers = r.powers.map(id => id === OLD ? "sd_west_walk_n" : id);
     // THE CASINO'S BLACKJACK (docs/FACILITY-CIRCUIT.md §0; the owner, 2026-12-18): JACKPOT's counter is a station (js/casino.js STATION_KINDS.blackjack)
     if (M.props.some(p => p.id === "sd_casino_counter") && !M.stations.some(s => s.id === "st_casino_blackjack")) M.stations.push({ id: "st_casino_blackjack", room: "sd_nw_gallery", prop: "sd_casino_counter", kind: "blackjack" });
+    // NO REFUNDS (docs/FACILITY-CIRCUIT.md §0; the owner, 2026-12-28): the vending machine in Southwest Storage is a station (js/norefunds.js STATION_KINDS.no_refunds)
+    if (M.props.some(p => p.id === "sd_norefunds") && !M.stations.some(s => s.id === "st_no_refunds")) M.stations.push({ id: "st_no_refunds", room: "sd_sw_storage", prop: "sd_norefunds", kind: "no_refunds" });
     if (M.props.some(p => p.id === "sd_casino_roulette") && !M.stations.some(s => s.id === "st_casino_roulette")) M.stations.push({ id: "st_casino_roulette", room: "sd_nw_gallery", prop: "sd_casino_roulette", kind: "roulette" });   // (its wheel: js/casino.js STATION_KINDS.roulette)
     // THE HOLD'EM TABLE (docs/FACILITY-CIRCUIT.md §0; the owner, 2026-12-24: a table on the map in the casino, the game zooms into it, and the table is "the
     // actual table that they use for the game"): its own oval poker-table model (design/props/models/casino.js holdem_table.4x3) east of JACKPOT's counter,

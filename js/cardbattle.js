@@ -529,6 +529,7 @@ function _cbMarketEnd() {
     const youDown = typeof player !== "undefined" && !!player && (player.dead || player.health <= 0);
     const result = _cb.mkRan ? "run" : foes.length && !foes.some(_cbFoeIn) && foes.some(down) ? "win" : !_cbSquad().length || youDown ? "loss" : null;
     if (!result) { marketBattleEnd(null); return null; }
+    if (typeof norefundsBattleDone === "function") norefundsBattleDone();   // (NO REFUNDS forgets a copy of each card he swallowed, js/norefunds.js)
     if (typeof shopShelfTurn === "function") shopShelfTurn();   // (the card shop's shelf: a pack leaves, another comes in, js/cards.js SHOP_SHELF)
     const robot = foes.map(a => a.circuitRobot).find(Boolean) || null;
     return marketBattleEnd({ result, forms: squad.map(marketFormKey), cls: typeof playerClassKey !== "undefined" ? marketClassKey(playerClassKey) : null, robot: robot ? marketRobotKey(robot) : null,
