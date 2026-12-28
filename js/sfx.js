@@ -1,4 +1,4 @@
-// THE SOUNDS OF THE MENUS AND THE CARDS (the owner, 2026-12-28: "can you make some cool sound effects for the menu and selecting and modifying cards?"; docs/UI-STYLE.md "Sounds"). The game's first sounds.
+// THE SOUNDS OF THE MENUS, THE CARDS AND ATTACKS LANDING (the owner, 2026-12-28: "can you make some cool sound effects for the menu and selecting and modifying cards?"; docs/UI-STYLE.md "Sounds"). The game's first sounds.
 // Picked by ear in five rounds (design/sfx/): "Down click and the pips", "a coin going in a slot machine", "a track being selected out of a disk player", "Disc booting sound"; then "Very good".
 // The down tick is for buttons and menus, the pips for a card in hand, the coin for energy, the disc player for a card locked on, the slot's reels for END TURN, the disc booting for a battle beginning.
 // Which coin, disc and boot of the six each (1, 7, 14), and their places, are the agent's: PROVISIONAL.
@@ -28,7 +28,11 @@ const SFX_MAKE = (() => {
     // seek: a drive's reading head stepping: n small buzzes, gap ms apart. spin: a disc coming up to speed: its hum rising and its air with it
     const seek = (t, n, gap, a, f) => { for (let i = 0; i < n; i++) { motor(t + i * gap, (f || 190) * (1 + 0.12 * rnd()), (f || 190) * 1.1, gap * 0.55, a); hiss(t + i * gap, 900, 3400, 4, a * 1.3); } };
     const spin = (t, ms, a, f, f1) => { motor(t, f || 80, f1 || 420, ms, a); hiss(t, 900, 2600, ms * 1.12, a * 0.9, 0.86, 2200, 7200); };
-    // [how loud its loudest 50 ms is, dB; what is played; its name on the board it was picked from, design/sfx/set.js: its grain is the same]
+    // [how loud its loudest 50 ms is, dB; what is played; its name on the board it was picked from, design/sfx/set.js: its grain is the same; its highest peak]
+    // thud: a weight landing: a pitch that drops at once, f to f1, no ring. snap: a hard edge, all of it in a few ms. grit: n grains of broken noise, spread over ms, thinning out
+    const thud = (t, f, f1, ms, a) => { const n = at(ms), o = at(t), e = at(1.5); let p = 0; for (let i = 0; i < n; i++) { const u = i / n; p += (f1 + (f - f1) * Math.pow(1 - u, 5)) / sr; const s = Math.sin(TAU * p); add(o + i, (s + 0.25 * s * s * s) * a * Math.min(1, i / e) * (1 - u) * (1 - u)); } };
+    const snap = (t, a, hi) => { hiss(t, 1800, hi || 8200, 6, a, 0.08); hiss(t + 2, 700, 3200, 14, a * 0.6, 0.06); };
+    const grit = (t, n, ms, a, lo, hi) => { for (let i = 0; i < n; i++) { const u = (i + 0.4 * Math.abs(rnd())) / n; hiss(t + ms * u * u, lo || 700, hi || 4200, 5 + 5 * Math.abs(rnd()), a * (1 - 0.7 * u), 0.1); } };
     const S = {
         tap: [-36, () => tone(0, 4200, 9, 1, 700)],   // a button
         tab: [-36, () => tone(0, 5200, 8, 1, 1100)],   // another tab
@@ -45,9 +49,18 @@ const SFX_MAKE = (() => {
         modify: [-32, () => { motor(0, 640, 1180, 46, 0.4); hiss(70, 1500, 5200, 4, 1); tone(72, 1050, 16, 0.55); }, 'disc1'],   // a disc player finding its track: a card locked on
         end: [-31, () => { for (let i = 0; i < 9; i++) hiss(i * 17, 1500, 5200, 4, 0.34); for (const [t, f] of [[160, 380], [232, 340], [312, 280]]) { hiss(t, 1300, 4600, 4, 0.7); clunk(t + 2, 0.8, f); } }, 'coin6'],   // slot reels stopping: END TURN
         boot: [-31, () => { motor(0, 200, 250, 170, 0.26); clunk(176, 1, 240); spin(230, 420, 0.22); seek(690, 2, 38, 0.42); seek(820, 4, 30, 0.42, 230); tone(1010, 880, 20, 0.6); tone(1050, 1250, 22, 0.7); }, 'boot2'],   // a disc booting: a battle begins
+        // an attack landing, one sound a damage type (the owner's eight of twenty-four, design/sfx/hits.js: "1691013172123", so 1, 6, 9, 10, 13, 17, 21, 23)
+        slashing: [-28, () => { hiss(0, 2200, 6000, 46, 0.7, 0.7, 4200, 11000); snap(44, 1); clunk(50, 0.5, 420); }, 'slash1', 0.32],   // a paper cutter
+        piercing: [-28, () => { hiss(0, 1000, 4200, 22, 0.4, 0.8); thud(22, 420, 130, 40, 1); clink(22, 0.35, 0.62, 9); snap(22, 0.6); }, 'pierce3', 0.32],   // a rivet
+        projectile: [-28, () => { snap(0, 0.7, 5600); thud(0, 330, 130, 44, 1); rattle(74, 0.6, 0.7); rattle(108, 0.4, 0.7); rattle(131, 0.25, 0.7); }, 'shot3', 0.32],   // a ball in the pocket
+        crushing: [-26, () => { hiss(0, 700, 2600, 30, 0.25, 0.9); thud(30, 340, 105, 96, 1); clunk(31, 1, 300); snap(30, 1, 4600); hiss(84, 1400, 5600, 60, 0.13, 0.15, 900, 3600); }, 'crush1', 0.32],   // a stamping press
+        earthquake: [-26, () => { thud(0, 270, 84, 170, 1); hiss(0, 240, 1100, 260, 1.1, 0.08, 160, 420); snap(0, 0.6, 2600); }, 'quake1', 0.32],   // the floor drops
+        elemental: [-28, () => { snap(0, 0.9, 10500); thud(0, 330, 120, 52, 0.7); for (const t of [14, 31, 40, 63, 88, 97, 128]) motor(t, 118, 118, 8, 0.75); grit(10, 9, 140, 0.45, 3000, 10500); }, 'elem2', 0.32],   // a short circuit
+        blocked: [-28, () => { clunk(0, 0.9, 460); clink(1, 0.55, 0.7, 15); clink(78, 0.25, 0.75, 10); clink(124, 0.12, 0.78, 8); }, 'block3', 0.32],   // a coin bounces off
+        ko: [-27, () => { hiss(0, 2200, 7200, 380, 0.42, 0.03, 700, 1800); motor(0, 420, 64, 380, 0.3); seek(384, 2, 44, 0.45, 130); clunk(486, 1, 210); }, 'ko2', 0.32],   // a disc stops: knocked out
     };
     const loud = b => { const w = Math.round(sr * 0.05); let m = 0; for (let i = 0; i < b.length; i += w >> 3) { let e = 0; for (let j = i; j < Math.min(b.length, i + w); j++) e += b[j] * b[j]; m = Math.max(m, Math.sqrt(e / w)); } return m; };
-    const make = (id, rate) => { sr = rate || 44100; seed = 91; for (const c of S[id][2] || id) seed = seed * 31 % 99991 + c.charCodeAt(0); B = new Float32Array(Math.round(sr * (id === "boot" ? 1.3 : 0.5))); S[id][1](); let p = 0, last = 0; for (const v of B) p = Math.max(p, Math.abs(v)); const k = Math.min(Math.pow(10, S[id][0] / 20) / loud(B), 0.16 / p); for (let i = 0; i < B.length; i++) { B[i] *= k; if (Math.abs(B[i]) > 0.0004) last = i; } const out = B.slice(0, last + 64); B = null; return out; };
+    const make = (id, rate) => { sr = rate || 44100; seed = 91; for (const c of S[id][2] || id) seed = seed * 31 % 99991 + c.charCodeAt(0); B = new Float32Array(Math.round(sr * (id === "boot" ? 1.3 : 0.7))); S[id][1](); let p = 0, last = 0; for (const v of B) p = Math.max(p, Math.abs(v)); const k = Math.min(Math.pow(10, S[id][0] / 20) / loud(B), (S[id][3] || 0.16) / p); for (let i = 0; i < B.length; i++) { B[i] *= k; if (Math.abs(B[i]) > 0.0004) last = i; } const out = B.slice(0, last + 64); B = null; return out; };
     return { make, ids: Object.keys(S), loud: b => loud(b) };
 })();
 function sfxQuiet() { return !sfxOn || (typeof attractOn === "function" && attractOn()) || (typeof showcaseOn === "function" && showcaseOn()); }
@@ -60,10 +73,10 @@ function _sfxWake() {   // from a touch: the sound woken (or woken again: an iPa
     } catch (e) { _sfxAc = null; } return _sfxAc;
 }
 function _sfxBuf(id) { if (_sfxBank[id]) return _sfxBank[id]; try { const d = SFX_MAKE.make(id, _sfxAc.sampleRate), b = _sfxAc.createBuffer(1, d.length, _sfxAc.sampleRate); b.getChannelData(0).set(d); return _sfxBank[id] = b; } catch (e) { return null; } }
-function sfx(id) {   // true when it sounded
-    if (!id || !SFX_MAKE.ids.includes(id)) return false; _sfxN++; if (sfxQuiet() || !_sfxAc || _sfxAc.state !== "running") return false;
+function sfx(id, k, wait) {   // true when it sounded. k: how loud, 1 whole; wait: ms from now (a blow's: a press's own tick is not kept back by them)
+    if (!id || !SFX_MAKE.ids.includes(id)) return false; if (k === undefined) _sfxN++; if (sfxQuiet() || !_sfxAc || _sfxAc.state !== "running") return false;
     const now = _sfxAc.currentTime; if (now - (_sfxAt[id] || -1) < 0.045) return false; _sfxAt[id] = now;   // (never the same one twice at once)
-    const b = _sfxBuf(id); if (!b) return false; try { _sfxOut.gain.value = _sfxOverMusic() ? SFX_OVER : 1; const s = _sfxAc.createBufferSource(); s.buffer = b; s.connect(_sfxOut); s.start(); return true; } catch (e) { return false; }
+    const b = _sfxBuf(id); if (!b) return false; try { _sfxOut.gain.value = _sfxOverMusic() ? SFX_OVER : 1; const s = _sfxAc.createBufferSource(); s.buffer = b; if (k > 0 && k < 1) { const g = _sfxAc.createGain(); g.gain.value = k; g.connect(_sfxOut); s.connect(g); } else s.connect(_sfxOut); s.start(wait > 0 ? now + wait / 1000 : 0); return true; } catch (e) { return false; }
 }
 // over the music they are a little louder, to be heard through it: measured, the walking music has about -31 dB above 800 Hz and a battle's -27 to -34, where these sounds are (the agent's: PROVISIONAL)
 const SFX_OVER = 1.8;
@@ -78,6 +91,18 @@ function _sfxAfter(plain) {   // once the press has been dealt with: what it did
     if (_sfxWait) { if (plain) _sfxWait = plain; return; } _sfxWait = plain || "none"; const n = _sfxN, pre = _sfxPre;
     setTimeout(() => { const p = _sfxWait; _sfxWait = false; if (_sfxN !== n) return; const m = _sfxMenus(); sfx(m > pre ? "open" : m < pre ? "close" : p === "none" ? null : p); }, 0);
 }
+// AN ATTACK LANDS (js/helpers.js applyDamage; the owner, 2026-12-28: "Do the sounds for attacks landing next"), in a card battle, either side's: its damage type's sound; one a block or a shield stopped, the
+// coin bouncing off, whatever its type; and one that is knocked out, the disc stopping a moment after the blow. What has no attacker (burning, poison, bleeding, a pool) is silent, its knock out is not.
+// Many at once are one: the same sound again within `gap` ms is not made, and within `run` ms (a flurry's blows, a beam's) it is softer. THE AGENT'S, PROVISIONAL.
+const SFX_HIT = { gap: 120, run: 300, soft: 0.6, ko: 210 };
+const _sfxHitAt = {};
+function _sfxBlow(id, wait) {
+    if (sfxQuiet() || !_sfxAc || typeof cardBattleActive !== "function" || !cardBattleActive()) return false; const now = _sfxAc.currentTime * 1000, d = now - (_sfxHitAt[id] === undefined ? -1e9 : _sfxHitAt[id]);
+    if (d < SFX_HIT.gap) return false; _sfxHitAt[id] = now; return sfx(id, d < SFX_HIT.run && id !== "ko" ? SFX_HIT.soft : 1, wait);
+}
+function sfxHit(source, element, hit) { let t = hit && hit.type ? hit.type : null; if (!t && hit && hit.which && source && source.isFollower && typeof dmgFormType === "function") t = dmgFormType(source, hit.which); return _sfxBlow(SFX_MAKE.ids.includes(t) ? t : element && element !== "none" ? "elemental" : "crushing"); }
+function sfxStopped() { return _sfxBlow("blocked"); }
+function sfxKo() { return _sfxBlow("ko", SFX_HIT.ko); }
 function sfxTap() { _sfxAfter("tap"); }
 if (typeof window !== "undefined" && window.addEventListener) {
     window.addEventListener("pointerdown", () => { _sfxPre = _sfxMenus(); _sfxWake(); }, true);
