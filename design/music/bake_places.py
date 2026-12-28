@@ -1,10 +1,10 @@
 # The three places' songs as the game plays them (audio/under-*.mp3, shop-*.mp3, arena-*.mp3): pieces of four bars, cut as bake.py cuts them (its note on the click in front of each piece).
-#   python bake_places.py <audio folder> under.wav shop.wav arena.wav      from underground.py, shop.py, arena_light.py; the shop's is turned down to the walking music's own loudness. It prints MUSIC.v for js/music.js.
+#   python bake_places.py <audio folder> under.wav shop.wav arena.wav      from lair.py, shop.py, arena_light.py; the shop's is turned down to the walking music's own loudness. It prints MUSIC.v for js/music.js.
 import sys,os,subprocess,hashlib,numpy as np,soundfile as sf
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from band import *
 OUT=sys.argv[1]; PRE=.03; p=int(PRE*SR); n1=int(.30*SR); jobs=[]
-for nm,f,bpm,n,want in(("under",sys.argv[2],123,12,-20.0),('shop',sys.argv[3],96,10,-18),('arena',sys.argv[4],100,12,-19.5)):
+for nm,f,bpm,n,want in(("under",sys.argv[2],86,8,-19.5),('shop',sys.argv[3],96,10,-18),('arena',sys.argv[4],100,12,-19.5)):
     x=sf.read(f,always_2d=True)[0].T; at=[int(round(c*4*240/bpm*SR)) for c in range(n+1)]; assert abs(x.shape[1]-at[-1])<SR//50,(nm,x.shape,at[-1]); x=x*10**((want-lufs(x))/20); print(nm,round(lufs(x),1),'LUFS, peak',round(float(np.abs(x).max()),2))
     for c in range(n):
         q=x[:,np.arange(at[c]-p,at[c+1]+p)%x.shape[1]]; o=np.zeros((2,n1+q.shape[1]-p+int(.08*SR))); o[:,int(.10*SR)-1:int(.10*SR)+2]=[.5,.9,.5]; o[:,n1-p:n1-p+q.shape[1]]=q; j=os.path.join(OUT,'%s-%02d'%(nm,c)); sf.write(j+'.wav',o.T,SR); jobs.append(j)
