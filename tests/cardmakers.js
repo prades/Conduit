@@ -19,7 +19,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    const MAKERS = J('Object.keys(CARD_MAKERS)'), made = {};   // card id -> the makers that name it
+    const MAKERS = J('Object.keys(CARD_MAKERS)'), LAYOUTS = J('[...new Set(Object.values(CARD_LAYOUT))]'), made = {};   // card id -> the makers that name it
     for (const [m, d, g] of J('Object.keys(CARD_MAKERS).map(m => [m, CARD_MAKERS[m].deck.split(/\\s+/).filter(Boolean), CARD_MAKERS[m].gear.split(/\\s+/).filter(Boolean)])')) for (const id of d.concat(g)) (made[id] = made[id] || []).push(m);
     const deck = J('tacticIds()'), gear = J(`Object.values(equipCards()).filter(c => c.kind !== 'player' && !/^test/i.test(c.id) && !/^TEST /.test(c.name)).map(c => c.id)`), alive = deck.concat(gear);
 
@@ -40,8 +40,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('THE PICTURES (node tools/goods.js; js/imgmap.js IMG_GOODS)');
-    check('a product for each card and a frame for each maker, no picture of anything else; each a WebP with its own fingerprint in the map', () => {
-        const have = fs.readdirSync(path.join(ROOT, 'img/goods')).filter(f => f[0] !== '.').sort(), want = alive.concat(MAKERS.map(m => 'frame-' + m)).map(n => n + '.webp').sort();
+    const backs = J(`[...new Set(tacticIds().filter(id => cardMakerOf(id) && cardBackOf(id)).map(id => 'frame-' + cardMakerOf(id) + '-' + (cardLayoutOf(tacticType(id)) || tacticType(id)) + '-' + cardBackOf(id)))]`);
+    check('a product for each card and, for each maker, a frame and one in each layout (docs/CARD-MAKERS.md §4d), and one with each back its cards use (§4e; node tools/goods.js backs), no picture of anything else; each a WebP with its own fingerprint in the map', () => {
+        const have = fs.readdirSync(path.join(ROOT, 'img/goods')).filter(f => f[0] !== '.').sort(), want = alive.concat(MAKERS.map(m => 'frame-' + m), ...MAKERS.map(m => LAYOUTS.map(t => 'frame-' + m + '-' + t)), backs).map(n => n + '.webp').sort();
         same(want.filter(f => have.indexOf(f) < 0).join(), '', 'missing'); same(have.filter(f => want.indexOf(f) < 0).join(), '', 'left over'); const map = J('IMG_GOODS'); same(Object.keys(map).length, want.length, 'the map');
         for (const f of have) { const b = fs.readFileSync(path.join(ROOT, 'img/goods', f)); same(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 12), 'RIFFWEBP', f); same(map[f.slice(0, -5)], crypto.createHash('sha1').update(b).digest('hex').slice(0, 8), f + '\'s fingerprint (node tools/images.js)'); }
         same(new Set(Object.values(map)).size, want.length, 'two cards of one picture');
@@ -49,20 +50,39 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('each has its 3D model in the studio (design/cards/makers/studio), so it can be baked again', () => {
         const src = MAKERS.map(m => rd('design/cards/makers/studio/' + m + '.js')).join('\n'); same(alive.filter(id => !new RegExp('\\b' + id + '\\b').test(src)).join(), '', 'no model');
     });
-    check('they are small: a card\'s product 90 KB at most, all of them under 9 MB (each comes when its card is shown)', () => {
-        let sum = 0; for (const f of fs.readdirSync(path.join(ROOT, 'img/goods'))) { const s = fs.statSync(path.join(ROOT, 'img/goods', f)).size; sum += s; ok(s < 90 * 1024, f + ' is ' + s); } ok(sum < 9 * 1024 * 1024, 'all: ' + sum);
+    check('they are small: a card\'s product 90 KB at most, all of them under 11 MB (each comes when its card is shown; 9 MB till the layouts and the backs, 2026-12-28)', () => {
+        let sum = 0; for (const f of fs.readdirSync(path.join(ROOT, 'img/goods'))) { const s = fs.statSync(path.join(ROOT, 'img/goods', f)).size; sum += s; ok(s < 90 * 1024, f + ' is ' + s); } ok(sum < 11 * 1024 * 1024, 'all: ' + sum);
     });
 
     group('THE CARD (cardMakerFaceHTML)');
     check('a card of the game is drawn by its maker, with every part of the one card face once (its type, cost, name, who, target, effect, foot, rarity, state); a card with no maker is the plain face', () => {
         const bad = []; for (const [id, h, n] of J(`tacticIds().map(id => [id, cardFaceHTML(tacticFaceModel(id)), tacticFaceModel(id).name]).concat(${JSON.stringify(gear)}.map(id => { const c = equipCard(id); return [id, cardFaceHTML(_cdFaceModel(c, '')), c.name]; }))`)) {
             if (h.indexOf('<div class="fc-card mk mk-' + made[id][0] + (h.indexOf(' mk-light') > 0 ? ' mk-light' : '')) !== 0) bad.push(id + ' maker'); for (const c of ['fc-face', 'fc-art', 'fc-kind', 'fc-band', 'fc-name', 'fc-who', 'fc-fx', 'fc-foot', 'fc-frame', 'fc-mkn']) if (h.split('class="' + c).length !== 2) bad.push(id + ' ' + c);
-            if (h.indexOf('img/goods/' + id + '.webp?v=') < 0 || h.indexOf('img/goods/frame-' + made[id][0] + '.webp?v=') < 0) bad.push(id + ' pictures'); if (/undefined|NaN/.test(h)) bad.push(id + ' undefined'); if (h.indexOf('>' + n.replace(/&/g, '&amp;') + '<') < 0) bad.push(id + ' name'); }
+            if (h.indexOf('img/goods/' + id + '.webp?v=') < 0 || h.indexOf('img/goods/' + run(`_cmFrameOf(${JSON.stringify(id)})`) + '.webp?v=') < 0) bad.push(id + ' pictures'); if (/undefined|NaN/.test(h)) bad.push(id + ' undefined'); if (h.indexOf('>' + n.replace(/&/g, '&amp;') + '<') < 0) bad.push(id + ' name'); }
         same(bad.join(' / '), '', 'cards'); ok(!/ mk /.test(run(`cardFaceHTML({ name: 'X', type: 'action' })`)), 'a sample has a maker');
         const pl = J(`EQUIP_PLAYER_CARDS.slice(0, 1).map(r => cardFaceHTML(_cdFaceModel(equipCard(r[0]), '')))`)[0]; ok(!/fc-card mk/.test(pl), 'a Player card has a maker');
     });
-    check('nothing outside the drawing reads a maker but MULTIPACK, MOREWATT!\'s trait (js/cardburn.js; the owner, 2026-12-26: a company\'s cards do something together, docs/CARD-REDESIGN.md §4; a look only till then): no price, pack or robot\'s pick', () => {
-        const use = scriptOrder().filter(f => fs.existsSync(path.join(ROOT, f)) && /cardMaker|CARD_MAKER|IMG_GOODS/.test(rd(f))).sort(); same(use.join(), 'js/cardburn.js,js/cardface.js,js/cardfan.js,js/cardmakers.js,js/cardorb.js,js/cardsui.js,js/formcards.js,js/imgmap.js,js/packopen.js', 'who reads it');   // (js/packopen.js: the shine across a card takes its maker's shape, a look)
+    check('each card type has its own layout (the owner, 2026-12-28: "Let\'s make each card type have its own layout"): its class, its frame and its parts; ACTION the one there was, with no class of its own', () => {
+        const T = J(`tacticIds().map(id => [id, tacticType(id), cardFaceHTML(tacticFaceModel(id))]).concat(${JSON.stringify(gear)}.map(id => [id, 'worn', cardFaceHTML(_cdFaceModel(equipCard(id), ''))]))`), seen = {}, bad = [], n = (h, s) => h.split(s).length - 1;
+        for (const [id, t, h] of T) { seen[t] = 1; const ly = (h.match(/ ly-(\w+)/) || [])[1] || '', pics = n(h, '<img class="fc-prod');
+            if (ly !== (t === 'action' ? '' : t)) bad.push(id + ' ' + t + ' as ' + ly); { const bk = run(`cardBackOf(${JSON.stringify(id)})`); if (h.indexOf('/frame-' + made[id][0] + (bk ? '-' + t + '-' + bk : ly ? '-' + ly : '') + '.webp') < 0) bad.push(id + ' frame'); if (/ mk[^"]* bk[ "]/.test(h) !== !!bk) bad.push(id + ' its words\' edge'); }
+            if (pics !== (t === 'twice' ? 2 : t === 'team' ? 3 : 1)) bad.push(id + ' ' + pics + ' pictures'); if (n(h, 'class="fc-no ') !== (t === 'twice' ? 2 : 0)) bad.push(id + ' its numbers'); if (n(h, 'class="fc-spec"') !== (t === 'worn' ? 1 : 0)) bad.push(id + ' its column'); }
+        same(bad.join(' / '), '', 'layouts'); same(Object.keys(seen).sort().join(), 'action,direct,modify,resonance,team,twice,worn', 'every type has a card');
+    });
+    check('what a deck card does is drawn behind its words (the owner, 2026-12-28: "an impact-like design in the back of these if they\'re extra damage, if they reduce damage and apply status make a different design", "If they supply energy design the bg that way"): read from its rule, none on a card that does none of them, none on gear', () => {
+        const B = J(`tacticIds().map(id => [id, cardBackOf(id), CARD_CHANCE[id].mult || 1, !!CARD_CHANCE[id].guard, CARD_CHANCE[id].status || '', cardFacePlain(tacticFaceModel(id).fx)])`), by = Object.fromEntries(B.map(r => [r[0], r[1]])), bad = [];
+        for (const [b, ids] of Object.entries({ impact: 'heavy_blow guard_break overcharge raw_power shatter_tc wrecking_ball poke focus quake for_the_fallen res_ember_forge heavy_petal battering_ram', guard: 'perfect_block brace gabion hunker shield_wall cover hold_the_line blast_shield huddle hammered_in layered_steel res_assembly_line', bleed: 'precision_cut', energy: 'kindle power_share spare_change overdraft open_stance pay_dirt dirty_work restore', burn: 'inferno_lash flashpoint', poison: 'seep upheaval noxious_cloud contagion linger', slow: 'pierce tremor_step', shred: 'corrode mark', soak: 'splash riptide tidal_surge', glitch: 'static_field', blind: 'void_pull', surge: 'elem_surge', '': 'breakthrough attune planted_feet dump_truck mend rain_check quick_step swap' }))
+            for (const id of ids.split(' ')) if (by[id] !== undefined && by[id] !== b) bad.push(id + ' is ' + (by[id] || 'plain') + ', not ' + (b || 'plain'));
+        for (const [id, b, mult, guard, st, fx] of B) { if (mult > 1 && b !== 'impact' && b !== 'energy') bad.push(id + ' hits harder: ' + b); if (st && mult <= 1 && !b) bad.push(id + ' puts on ' + st + ' and is plain'); if (/POISONED|BURNING|SHREDDED|SLOWED|SOAKED|GLITCHED|BLINDED/.test(fx) && !b) bad.push(id + ' names a status and is plain'); }
+        same(bad.join(' / '), '', 'backs'); same(J(`${JSON.stringify(gear)}.filter(id => cardBackOf(id))`).join(), '', 'gear with a back');
+        ok(run(`cardMakerFrame('grudge', 'modify', 'no_such_back')`) === 'frame-grudge-modify', 'a back with no picture yet: the plain frame');
+    });
+    check('every piece of gear says who wears it, on its face and in its model (its line was lost from 2026-12-25 to 2026-12-28, when a second _cdWornBy took the first\'s name)', () => {
+        const bad = J(`${JSON.stringify(gear)}.map(id => { const c = equipCard(id), m = _cdFaceModel(c, ''), h = cardFaceHTML(m).split('class="fc-who">')[1] || ''; return [id, m.who, h.split('</div>')[0].replace(/<svg.*?<\\/svg>/g, '')]; })`).filter(r => typeof r[1] !== 'string' || !/follower|only|you/i.test(r[1]) || !r[2]); same(bad.join(' / '), '', 'no one to wear it');
+        const twice = {}; for (const f of ['js/cardsui.js', 'js/cardmakers.js', 'js/cardface.js', 'js/packopen.js', 'js/energy.js']) for (const m of rd(f).matchAll(/^(?:async )?function (\w+)\(/gm)) (twice[m[1]] = twice[m[1]] || []).push(f); same(Object.keys(twice).filter(k => twice[k].length > 1).join(), '', 'one name, two functions');
+    });
+    check('nothing outside the drawing reads a maker but the companies\' packs (js/cards.js, 2026-12-28), who printed an energy card (js/energy.js, a look) and MULTIPACK, MOREWATT!\'s trait (js/cardburn.js; the owner, 2026-12-26: a company\'s cards do something together, docs/CARD-REDESIGN.md §4; a look only till then): no price, no robot\'s pick', () => {
+        const use = scriptOrder().filter(f => fs.existsSync(path.join(ROOT, f)) && /cardMaker|CARD_MAKER|IMG_GOODS|_cmFrameOf/.test(rd(f))).sort(); same(use.join(), 'js/cardburn.js,js/cardface.js,js/cardfan.js,js/cardmakers.js,js/cardorb.js,js/cards.js,js/cardsui.js,js/energy.js,js/formcards.js,js/imgmap.js,js/packopen.js', 'who reads it');   // (js/packopen.js: the shine across a card takes its maker's shape, a look)
     });
     check('no name runs out of its line: every card\'s name at its maker\'s size fits the room by its letters\' own widths, and is never under 11 px', () => {
         const bad = []; for (const id of alive) { const n = run(`(typeof tacticDef === 'function' && tacticDef(${JSON.stringify(id)}) || equipCard(${JSON.stringify(id)})).name`), s = run(`cardMakerNameSize(${JSON.stringify(made[id][0])}, ${JSON.stringify(n)})`); if (!(s >= 11)) bad.push(id + ' ' + s); } same(bad.join(), '', 'small names');

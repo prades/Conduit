@@ -15,8 +15,34 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-28 — NO REFUNDS' advert man is a cartoon mascot (a design draft, nothing in the game)
 - **Decision** (the owner): "Maybe you can make it like a cartoony looking mascot"; of three drafts, "The first one in the first shot is what I'm going for" (a 1980s fitness man in a teal and pink tracksuit).
 - **Passed over:** a living RE-FRESH can, a tanuki; before them, clay-like 1980s men and photographs of a real model (the photo sites' terms are a poor fit).
-- **His machine:** C, the patched-up blue one ("C, polish it tho"); passed over: A, the canteen original, and B, still on the trolley. **His flavours:** ten names stay, ROCK's changes ("Change kidney stone").
-- **Open:** what to change on the mascot; ROCK's flavour name. `FACILITY-CIRCUIT.md` §0.
+- **His machine:** C, the patched-up blue one ("C, polish it tho"); passed over: A, the canteen original, and B, still on the trolley. **His flavours:** ten names stay, ROCK's becomes ROCK BOTTOM.
+- **Then:** the mascot "good now"; **"build him now"**. `FACILITY-CIRCUIT.md` §0.
+
+### 2026-12-28 — What a card does is drawn behind its words, in its company's style
+- **Decision** (the owner, of the MODIFY cards): "an impact-like design in the back of these if they're extra damage, if they reduce damage and apply status make a different design"; energy cards' ground "that way" too. Then, of the first drafts: the gold crystals and the green drips refused ("I don't like these two"), and a soft glow on MOREWATT!'s flat cards refused ("Awkward look, mixing styles"); then VOID PULL's crossed eye and LINGER's pink splash ("Awkward"), and a comic burst on MOREWATT!'s and DOUBLE EIGHT's energy cards ("Not a fan"): a drawing keeps to its company's style, and is part of the panel, never an object on it (the second the agent's reading).
+- **The agent's, provisional:** every deck card, not MODIFY alone; which drawing a card with two effects shows; cards that move, heal, draw or trade left plain.
+- **Canonical:** `CARD-MAKERS.md` §4e; branch `claude/friendly-thompson-w581x0`, not stamped.
+
+### 2026-12-28 — Each card type has its own layout
+- **Decision** (the owner): "Let's make each card type have its own layout".
+- **The agent's, provisional:** the layouts themselves. **Superseded by it:** one layout for every company's card (2026-12-25).
+- **Canonical:** `CARD-MAKERS.md` §4d; same branch.
+
+### 2026-12-28 — QUILLSTONE: its attack cut, and harder the less health it has
+- **Decision** (the owner, of abilities offered for it): "I told you it was too powerful and we should cut it attack and give it make it to where it hits harder the less HP it has".
+- **The agent's, provisional:** the cut to three quarters, up to 50% harder nearly down, the name HOT TEMPER.
+- **IGLOO SKATER's ability** (the same day; the owner, of SHELTER, THAW OUT, SPARE BRICKS or none: "Spare bricks"): it heals next to its own GLACIER WALL as a round begins. The agent's, provisional: 8% of its health. `PASSIVES.md` §1c.
+- **Superseded by it:** QUILLSTONE with no always-on ability (2026-12-23). **Robots:** theirs the same.
+- **Canonical:** `PASSIVES.md` §1b; branch `claude/friendly-thompson-w581x0`, not stamped.
+
+### 2026-12-28 — Packs are a company's, on a shelf that turns
+- **Decision** (the owner, 2026-12-26): "the shop has a rotating supply of different manufacturers' cards packs". Built 2026-12-28.
+- **The agent's, provisional:** three companies and DOUBLE EIGHT's at a time, one changing after every battle; price and odds PACK 1's; prizes and chests a company's pack at an even chance; plain energy in DOUBLE EIGHT's print. **Superseded by it:** PACK 1 and SERIES 2 on the shelf and as prizes. **Kept:** one PRECISION card or better in every pack (2026-11-09).
+- **Canonical:** `CARD-SHOP.md` §5b, `CARD-MAKERS.md` §4b; branch `claude/friendly-thompson-w581x0`, not stamped.
+
+### 2026-12-28 — Energy cards by company: a look only
+- **Decision** (the owner, a question box on how their message of 2026-12-26 ended): "Can't tell in a fight": the company changes how an energy card looks, never what it pays.
+- **Canonical:** `CARD-MAKERS.md` §4b. Nothing built yet.
 
 ## DECISION: METAL's nine tactic cards, FORGE and the PLATES (2026-12-28, build `2026-11-17zq`, branch `claude/zen-cerf-3m8mq5`)
 - **The owner**, by question boxes in the Quests and Storyline session, card by card, then "METAL CARDS: build them now": FORGE takes tactic cards only; a PLATE is 8% less damage, 5 at most, all battle, to the discard pile on a knockout; with a BLOCK "both count, then test it"; the nine cards as listed; no tenth.

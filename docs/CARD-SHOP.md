@@ -101,3 +101,14 @@ As it was built:
 - **Opening it:** `UI-STYLE.md`, "A pack opened". Prices, odds, what a pack holds and the box are unchanged.
 - **The pictures:** `img/packs/*.webp`, baked by `node design/shop/packs/bake.js` (about ten seconds; then `node tools/images.js`), from `design/shop/packs/packs.js`. A new pack needs its foil there and its light in `js/packopen.js` `PACK_OPEN.light`: `tests/packopen.js` fails without them.
 - *The agent's, provisional:* the art of the three packs.
+- **PACK 1 and SERIES 2 on the shelf: superseded 2026-12-28** by the companies' packs (§5b). DOUBLE EIGHT's stays.
+
+## 5b. The companies' packs, on a shelf that turns (the owner, 2026-12-26: "the shop has a rotating supply of different manufacturers' cards packs"; **Implemented** 2026-12-28, branch `claude/friendly-thompson-w581x0`, not stamped, not on main)
+- **Six packs, one a company** (`js/cards.js` `EQUIP_PACKS_MAKER`): GRUDGE HEAVY, MOTHERWALL, MOREWATT!, KELVIN+CROSS, HONEYBANE, ELSEWHERE. Each deals 4 of its company's own cards and 4 energy cards that company printed (`CARD-MAKERS.md` §4b). Between them they deal every card PACK 1 and SERIES 2 did, each card in one pack; their foils in each company's materials and letters.
+- **They replace PACK 1 and SERIES 2** on the shelf, in a chest, from Side Quest and for a robot's first defeat (any of the six, an even chance). The two are kept in the code for the equipment cards that name them.
+- *The agent's, provisional, every one of them:*
+  - **The shelf:** three companies and DOUBLE EIGHT's, which never leaves (`SHOP_SHELF`). After every battle, won, lost or run from, the first of the three leaves and the next comes in, so a company is never away longer than three battles. The one about to leave says GONE AFTER YOUR NEXT BATTLE. The shelf is the run's (saved); a new game begins at GRUDGE HEAVY, MOTHERWALL, MOREWATT!. Between two battles it does not change.
+  - **Price and odds:** PACK 1's, ◆100, UNREFINED 60, REFINED 30, PRECISION 10, and SERIES 2's PROTOTYPE 5 where a company has one (today MOREWATT!'s DOUBLE TIME). A box is six for the price of five, as before.
+- **One PRECISION or better in every pack,** as before (the owner, 2026-11-09: "1 card guaranteed 3 rarity"). **Open, for the owner:** KELVIN+CROSS has one PRECISION card (SHATTER) and HONEYBANE one (BAD BATCH), so every pack of theirs holds that same card until they have more.
+- **THE LAST PACK** on the shelf's sheet shows the last pack opened, its company off the shelf by now or not, or from a chest.
+- **Tests:** `tests/companypacks.js` (the packs, the shelf, the save, the hand), `tests/packopen.js` (the foils, the opening).

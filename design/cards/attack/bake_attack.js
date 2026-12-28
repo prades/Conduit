@@ -532,6 +532,61 @@ const SAMPLES = {
     lights: { hemi: [0xd8c4a0, 0x2a1a0c, 0.32], key: [0xfff0d6, 0.7], rim: 1.8, back: 1.2, low: [0xffd9a0, 0, 0.9, 0.9, 2.2] },
     cam: { pos: [1.84, 6.53, 10.43], look: [0.32, -0.74, 0.82], fov: 38, roll: -0.18 },
   },
+  // ---------- FOLLOWERS, ROUND 14: FOUR FOLLOWERS' OTHER SECOND ATTACKS (the owner, 2026-12-28: yes to four cards that had no picture of their own), each in the style, light and finish of the same follower's
+  // approved card, drafts to approve; what each attack throws is fx_second.js, after the game's own 3D view of it ----------
+  // THE QUILLSTONE (No. 958, basalt) with QUILL BURST (five quills at once off its back, in a fan; each stops at the first enemy and pushes it back): it has turned its back to the enemy, the viewer, and its quills
+  // are on their way: five of its own nine off it, a streak of heat behind each back to where it sat, the middle one through the glass. The camera low, looking up at them.
+  quillstone_quillburst: {
+    style: 'brawler', form: 958, color: '#ff3300', rim: '#ff6a3a', fx: '#ff7a2a', world: 'fire', seed: 9582,
+    pose: { t: 0.3, act: 0.2, v: { turn: 1, q: 1, fly: 0 } }, yaw: 0.12, hit: [0.52, 0.24], glass: 'slabs', pieces: 'clear', powder: 0, stoneDark: 0.42,
+    quills: { off: [0, 2, 4, 6, 8], fat: 0.1, trail: 22, list: [{ at: [-0.7, 0.34, 4.7], len: 1.35 }, { at: [-0.45, 0.62, 4.5], len: 1.35 }, { at: [0.04, 0.52, 3.0], len: 1.4, over: true }, { at: [0.52, 0.64, 4.5], len: 1.35 }, { at: [0.74, 0.36, 4.7], len: 1.35 }] },
+    lights: { rim: 1.0, back: 0.8, low: [0xff5a14, 3, 0, 1.9, 1.6] },
+    cam: { pos: [0.1, 0.95, 6.4], look: [0, 0.75, 0], fov: 44, roll: -0.22 },
+    clear: [[225, 290, 105], [70, 200, 62], [122, 120, 62], [122, 60, 40], [235, 130, 75], [235, 60, 40], [340, 110, 62], [360, 55, 40], [395, 195, 62], [80, 330, 62], [385, 320, 56]],
+    tone: { sky: '#120201', hz: ['rgba(60,11,5,0)', 'rgba(90,20,6,0.85)', '#3c0b05'], hot: '255,200,120', halo: 'rgba(10,2,0,1)', chip: ['#3a2a26', '#1a0d0a', '#060202', 'rgba(255,90,20,0.35)'], vig: 'rgba(10,2,1,0.65)', foot: ['rgba(10,2,1,0)', 'rgba(10,2,1,0.7)'] },
+    rough: { scuffs: 10, scrapes: 2, singles: 10, longs: 1, grain: 6, specks: 0.0015, edgeSpecks: 0.008, dust: 25, chips: 14 },
+  },
+  // THE SEEPER (No. 936) with ERUPTION (an Earthquake attack: everyone within 2 hexes hit and pushed out): its caldera bursts, a column of goo up and out through the glass, long throws of it falling away all round;
+  // the floor heaved open round it, its slabs thrown up, a ring of light racing out.
+  seeper_eruption: {
+    style: 'brawler', form: 936, color: '#66ff66', rim: '#7dff6a', fx: '#66ff66', world: 'toxic', seed: 9364,
+    pose: { t: 0.3, act: 1 }, yaw: 0.25, spread: [0.96, 1.1, 0.96], hit: [0.55, 0.15], glass: 'slabs', pieces: 'clear', powder: 0,
+    broken: { cols: { side: ['#33502c', '#070d06'], lump: ['#22301e', '#2f4228', '#141c12'], pit: ['#2fae2a', '#0c3a10'], crack: '#7dff5a', env: 0.5, rough: 0.8 }, plates: { r: [1.55, 2.15, 2.8, 3.5], n: [14, 17, 19], tilt: [0.62, 0.34, 0.14], lift: [0.14, 0.05, 0.01], front: 0.75, th: 0.16, gap: [0.05, 0.12, 0.3] }, split: [13, 1.6, 7, 0.06], litter: [60, 1.4, 4, 0.1], thrown: [46, 1.7, 3.3, 1.7, 0.11], near: [[0.9, -0.05, 2.0, 0.09], [-0.95, 0.35, 2.2, 0.08]] },
+    eruption: { mouth: [0, 1.42, 0], lean: [0.3, 1, 0.12], tall: 1.05, r: [0.27, 0.17, 0.16], strands: 5, reach: 1.9, drops: 60, splats: 16, rings: [[2.75, 0.4, 1], [3.7, 0.2, 0.5]],
+      throws: [[1.0, 1.3, 0.55, 1.0, 0.12], [-1.1, 1.35, 0.5, 0.9, 0.13], [1.7, 1.55, 0.4, 0.5, 0.11], [-1.8, 1.6, 0.42, 0.35, 0.11], [2.6, 1.1, 0.6, 0.4, 0.1], [-2.7, 1.1, 0.65, 0.5, 0.1], [0.25, 1.0, 0.4, 0.75, 0.1], [1.35, 0.85, 0.3, 0.6, 0.08, 0.6], [-1.45, 0.9, 0.3, 0.7, 0.08, 0.66]],
+      over: [[-1, 5, 27], [-20, 21, 15], [24, 17, 16], [14, -23, 13], [-22, -15, 10], [44, -1, 9], [-38, 9, 7], [-50, -25, 5], [60, -19, 6], [37, -41, 5], [-12, 21, -12, 89, 8, 6], [-12, 92, 9.5], [14, 19, 15, 131, 9, 6.5], [15, 135, 11], [35, 17, 36, 61, 6, 4.5], [36, 63, 7]] },
+    lights: { hemi: [0x90c090, 0x041a06, 0.55], key: [0xf0fff0, 1.15], rim: 3.0, back: 1.5, low: [0x66ff66, 1.6, 0.4, 1.2, 2.0] },
+    cam: { pos: [0.2, 1.75, 6.3], look: [0, 0.78, 0], fov: 46, roll: -0.22 },
+    clear: [[225, 280, 120], [150, 150, 60], [330, 160, 75]], keepOff: [[225, 280, 110]],
+    tone: { sky: '#020902', hz: ['rgba(10,42,10,0)', 'rgba(16,64,14,0.85)', '#0a2a0a'], hot: '210,255,200', halo: 'rgba(0,8,0,1)', chip: ['#4a6a40', '#1a2a14', '#040a03', 'rgba(102,255,102,0.35)'], vig: 'rgba(0,6,0,0.65)', foot: ['rgba(1,8,1,0)', 'rgba(1,8,1,0.7)'], dim: 0.35, glow: 0.25, edge: [3, 0.8, '#9dff80'] },
+    rough: { scuffs: 10, scrapes: 2, singles: 10, longs: 1, grain: 6, specks: 0.0015, edgeSpecks: 0.008, dust: 25, chips: 14 },
+  },
+  // THE RIFT MIMIC (No. 937) with GRAVITY SLAM (an Earthquake attack: everyone within 2 hexes hit and pushed back): its action's slam, spread flat in the crater it drove into the floor, the air pressed down onto it in
+  // streaks of violet, black blades of its own shards' shape up out of the floor round it, the slabs thrown up, a ring of light racing out; the glass broken from the slam.
+  mimic_gravityslam: {
+    style: 'brawler', form: 937, color: '#9933ff', rim: '#b366ff', fx: '#b366ff', world: 'flux', seed: 9372,
+    pose: { t: 0.3, act: 1 }, yaw: 0.8, spread: [1.12, 0.92, 1.12], hit: [0.5, 0.41], glass: 'slabs', pieces: 'clear', powder: 0, through: 44,
+    broken: { noGlow: true, cols: { side: ['#3a2a5e', '#0a0616'], lump: ['#241a3c', '#32254f', '#120c20'], pit: ['#7a35d8', '#1c0840'], crack: '#a050ff', env: 0.8, rough: 0.45 }, plates: { r: [2.2, 2.75, 3.35, 4.1], n: [17, 20, 22], tilt: [1.0, 0.6, 0.25], lift: [0.4, 0.16, 0.03], front: 0.92, th: 0.22, gap: [0, 0.1, 0.25] }, pit: [2.2, 0.5], split: [13, 2.4, 8, 0.035], litter: [70, 1.9, 4.6, 0.1], thrown: [70, 2.2, 3.8, 1.6, 0.16], near: [[0.9, 0.1, 2.0, 0.1], [-0.95, -0.12, 2.0, 0.1]] },
+    slam: { n: 12, r: 2.55, h: [1.3, 2.1], lean: 0.5, front: 0.72, press: 50, dust: 40, rings: [[3.35, 0.6, 1.1], [4.3, 0.22, 0.45]] },
+    lights: { hemi: [0x9a88c0, 0x0a0418, 0.5], key: [0xf4ecff, 1.0], rim: 2.6, back: 1.4, low: [0xb070ff, 2.5, 0, 1.6, 2.0] },
+    cam: { pos: [0.3, 2.2, 6.3], look: [0, 0.05, 0], fov: 50, roll: -0.22 },
+    clear: [[225, 285, 125], [90, 225, 62], [150, 180, 55], [310, 160, 62], [395, 195, 62]], keepOff: [[225, 285, 120]],
+    tone: { sky: '#06030e', hz: ['rgba(40,12,80,0)', 'rgba(46,14,90,0.8)', '#14062a'], hot: '241,227,255', halo: 'rgba(4,1,10,1)', chip: ['#4a3a6a', '#1e1430', '#06030c', 'rgba(153,51,255,0.35)'], vig: 'rgba(6,2,14,0.65)', foot: ['rgba(6,2,14,0)', 'rgba(6,2,14,0.7)'], dim: 0.45, glow: 0.5, edge: [2, 0.8, '#f0dcff'] },
+    rough: { scuffs: 10, scrapes: 2, singles: 10, longs: 1, grain: 6, specks: 0.0015, edgeSpecks: 0.008, dust: 25, chips: 14 },
+  },
+  // THORNWHIP (No. 921) with SEEDFALL (seeds dropped on the six hexes by it, which heal its own squad; it hurts no one): the Mage style as its BRIAR SWEEP's, but a gift, not a blow: no thorns, no flash. Its action's own
+  // offering: its two vines reared round the glowing seed; the other seeds falling round it, the buds they grow into on the six hexes, the nearest in the very front of the card, its light rising off it.
+  shrub_seedfall: {
+    style: 'seed', form: 921, color: '#ff7ab8', rim: '#ff9ccc', fx: '#ff7ab8', world: 'blossom', seed: 9212,
+    pose: { t: 1.16, act: 1 }, yaw: 0.3,
+    lights: { hemi: [0xd0a0b8, 0x1a0610, 0.5], key: [0xfff0f6, 1.0], rim: 2.4, back: 1.3, low: [0xff7ab8, 1.8, 0.9, 1.5, 1.8] },
+    cam: { pos: [1.3, 1.9, 7.8], look: [-0.35, 0.4, 0], fov: 41, roll: -0.27 },
+    buds: { from: [0, 0.95, 0.75], hold: 42, inner: 0.27, lamp: [0.1, 0.9, 1.5, 1.3], shafts: [[-20, 60, 110, 0.2], [70, 24, 50, 0.16], [-120, 20, 44, 0.12]],
+      list: [[-0.2, 3.25, 0.9, 0.45, 0.7], [1.55, 1.75, 0.7, 0.27, 0.4], [-1.75, 1.05, 0.75, 0.3, 0.35], [2.0, -0.2, 0.8, 0.26, 0.3], [-1.9, -0.9, 0.85, 0.27, 0.3], [0.6, -2.0, 0.8, 0.3, 0.3]],
+      seeds: [[-1.9, 2.2, 1.6, 0.6, 0.075], [1.9, 2.4, 1.5, 0.62, 0.08], [-2.6, 0.2, 1.7, 0.55, 0.07], [2.8, 0.8, 1.6, 0.5, 0.07], [0.9, 3.2, 1.3, 0.7, 0.085]],
+      crosses: [[0, 44, -26, 10, 0.9], [0, 74, 6, 15, 1], [0, 122, -12, 10, 0.8], [1, 24, 4, 7, 0.9], [2, 26, -4, 7, 0.9], [2, 52, 8, 5, 0.7], [3, 20, 0, 5, 0.75], [4, 20, 0, 5, 0.75]],
+      petals: [[0.86, 0.1, 13, 0.7, 0.8, 3], [0.1, 0.12, 9, 2.2, 0.7, 1.5], [0.92, 0.42, 16, 1.2, 0.7, 5], [0.06, 0.3, 7, 0.4, 0.8, 0], [0.7, 0.05, 6, 2.6, 0.7, 0], [0.38, 0.06, 5, 1.0, 0.8, 0]] },
+  },
   // ---------- FOLLOWERS, ROUND 6 (the owner, 2026-11-18: "We want spikes roll"; asked, of three choices, "Draw a new rolling picture": a new one for BLADE ROLL "showing him rolling with his
   // spikes out"; his approved ring picture, hammerslug_ring_r3, stays where it is, on SHELL GUARD) ----------
   // THE HAMMER SLUG (core Technician, No. 469) rolling with BLADE ROLL (docs/COMBAT.md: "it rolls up into a ball and rolls through them at a slow pace, slicing each as it reaches it"; while it
@@ -700,6 +755,7 @@ function BRAWLER(o) {
   if (P.glitch) RIFT_GLITCH({ g, W, H, R, cv, model, HIT, up, P, PI, TAU, pr: o.pr });   // (followers round 3, RIFT IMPALE: it glitches back into being, a rift under it, the strike's flash)
   if (P.sting) STING_BURST({ g, W, H, R, cv, model, HIT, up, P, PI, TAU });   // (followers round 4, the Sundew: the flash, sparks, nectar and petals where its blade-leaf strikes)
   if (P.zig) ZIG_DASH({ g, W, H, R, cv, model, HIT, up, P, PI, TAU, pr: o.pr });   // (followers round 3, ZIGZAG DASH: its way behind it a zigzag of lightning, arcs off it, the strike's bolts at the lens)   // (followers round 2, TOXIC STOMP: goo flung out of its caldera, a splash of it where the foot lands)   // (followers round 1, EMBER SLASH: its dash's streak of fire behind it, its quills burning, flames bursting at the strike)
+  if (o.SX) SECOND_FX(o, g, HIT);   // (followers round 14: QUILL BURST, ERUPTION, GRAVITY SLAM, fx_second.js)
   if (P.burst) FROM_UNDER(o, g, HIT);   // (followers round 11, DUSTJAW: the dust and clods thrown up round it)
   const chip = (G, x, y, r, ang, alpha) => {   // a faceted chip of ice: a lit face and a shaded one, a white edge
     const n = 4 + Math.floor(R() * 3), pts = []; for (let i = 0; i < n; i++) { const a = ang + i / n * TAU + (R() - 0.5) * 0.6, rr = r * (0.55 + R() * 0.6) * (i % 2 ? 1 : 1.6); pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.75]); }
@@ -812,6 +868,7 @@ function BRAWLER(o) {
       if (n < RU.specks + RU.edgeSpecks * edge) { const v = R() < 0.6 ? -70 - R() * 60 : 60 + R() * 60; d[i4] += v; d[i4 + 1] += v; d[i4 + 2] += v; } }
     g.putImageData(id, 0, 0); }
   if (P.overCv) { const sh = cv(), q = sh.getContext('2d'); q.filter = 'blur(7px)'; q.drawImage(P.overCv, 0, 0); q.filter = 'none'; q.globalCompositeOperation = 'source-in'; q.fillStyle = 'rgba(2,4,9,0.75)'; q.fillRect(0, 0, W, H); g.drawImage(sh, 6, 10); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, W, H); q.filter = 'blur(2px)'; q.drawImage(P.overCv, 0, 0); q.filter = 'none'; q.globalCompositeOperation = 'source-in'; q.fillStyle = P.rim; q.fillRect(0, 0, W, H); g.save(); g.globalAlpha = 0.7; g.drawImage(sh, 0, 0); g.restore(); g.drawImage(P.overCv, 0, 0); }   // (followers round 13, CHAIN HOOK: what comes out through the glass)
+  if (o.SX) SECOND_OVER(o, g, HIT);   // (followers round 14: the quill, the goo out through the glass)
   // dust: soft motes in the air and a haze of grit settled along the bottom and in the corners
   g.save(); g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < RU.dust; i++) { const x = R() * W, y = R() * H, r = 0.6 + Math.pow(R(), 3) * 3; blob(g, x, y, r * 2.5, [[0, 'rgba(220,235,250,' + (0.25 + R() * 0.35) + ')'], [1, 'rgba(220,235,250,0)']]); }
@@ -1950,6 +2007,7 @@ ${require('./fx_water.js').source}
 ${ROCK_MAGE.toString()}
 ${fs.readFileSync(path.join(__dirname, 'fx_ground.js'), 'utf8')}
 ${fs.readFileSync(path.join(__dirname, 'fx_metal.js'), 'utf8')}
+${fs.readFileSync(path.join(__dirname, 'fx_second.js'), 'utf8')}
 ${BREATH_IN.toString()}
 ${TOXIC_MAGE.toString()}
 ${STING_BURST.toString()}
@@ -2256,9 +2314,12 @@ window.__card = async function (P, W, H, modelOnly) {
   const grab = () => { renderer.render(scene, cam); const c = cv(); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(renderer.domElement, 0, 0, W, H); return c; };
   const MX = STEEL ? METAL_SCENE({ T, P, R, B, scene, cam }) : null;   // (followers round 13, the METAL line: the chain, the knives, the bug's pose, fx_metal.js)
   const EARTH = P.world === 'ground' ? GROUND_SCENE({ T, P, R, cv, W, H, B, scene, cam, renderer, floor, glowUnder, grab }) : null;   // (followers round 11, the GROUND line: the dry cracked plain and what each attack does to it, fx_ground.js)
+  if (P.spread) B.g.scale.set(...P.spread);   // (followers round 14, GRAVITY SLAM: it spread flat, as the game's 3D view spreads it)
+  const SX = P.broken || P.quills || P.eruption || P.slam || P.buds ? SECOND_SCENE({ T, P, R, W, H, B, scene, cam, floor, glowUnder, blade: typeof blade === 'function' ? blade : null }) : null;   // (followers round 14, the other second attacks: fx_second.js)
   B.g.visible = false; ringG.visible = false; blackG.visible = false; if (moveG) moveG.visible = false; const floorCv = grab();
   B.g.visible = true; if (moveG) moveG.visible = true; ringG.visible = true; glowUnder.visible = false;
   if (P.style === 'brawler' || P.style === 'tech') { floor.material.colorWrite = false; floor.renderOrder = -1; } else floor.visible = false;   // (a Brawler sits ON the floor, sunk into it: the floor hides what is under it (its cave's lower half) but is not drawn)
+  if (SX) SX.under();
   if (EARTH) EARTH.under();   // (its broken ground hides what is behind it, but is drawn with the floor)
   let glowCv = null; if (P.decoy) {   // (the follower without its own black shell shard, for its glows: no green haze round black shell)
     const hid = []; B.g.traverse(m => { if (m.isMesh && m.material === M.black && m.parent && m.parent.visible) { hid.push(m.parent); } }); hid.forEach(q => { q.visible = false; }); blackParts.forEach(sp => { sp.visible = false; }); glowCv = grab(); hid.forEach(q => { q.visible = true; }); }
@@ -2293,7 +2354,7 @@ window.__card = async function (P, W, H, modelOnly) {
   const up = [Math.sin(slope), -Math.cos(slope)];   // the world's up, on the picture (square to the horizon)
   const info = { heart: heart.map(Math.round), foot: foot.map(Math.round), horizonDeg: +(slope * 180 / PI).toFixed(1), horizonMid: Math.round(hzAt(W / 2)) };
   if (WX) P.wx = WX.layers(grab, pr);
-  if (modelOnly) { const c = cv(), g = c.getContext('2d'); g.fillStyle = '#5a5f68'; g.fillRect(0, 0, W, H); g.drawImage(floorCv, 0, 0); g.drawImage(model, 0, 0); if (blackCv) g.drawImage(blackCv, 0, 0); return { png: c.toDataURL('image/png'), info }; }
+  if (modelOnly) { const c = cv(), g = c.getContext('2d'); g.fillStyle = '#5a5f68'; g.fillRect(0, 0, W, H); g.drawImage(floorCv, 0, 0); g.drawImage(model, 0, 0); if (blackCv) g.drawImage(blackCv, 0, 0); if (SX) { const L = SX.layers(grab); [L.fx, L.near, L.over].forEach(q => { if (q) g.drawImage(q, 0, 0); }); } return { png: c.toDataURL('image/png'), info }; }
   // BLADE ROLL'S MOTION (followers round 6, the Hammer Slug rolling: P.curl), for ROLL_FX: he rolls without slipping, so a way back along his line he was turned back by that way over his
   // middle's height. From that: where he has just been (P.curl.ghosts, [how far back, how strong]: he is drawn there alone, the ring's crystals hiding what they cover), his way on the floor
   // (P.curl.way, [its length, its half width]) and where each spike last bit it (a spike now th round from the top pointed down th + pi ago), the sweep behind each big spike's point
@@ -2321,13 +2382,14 @@ window.__card = async function (P, W, H, modelOnly) {
   if (P.style === 'ice') { const k0 = Math.max(...iceAxes.map(q => q[2])); return ICE_MAGE({ W, H, R, cv, model, floorCv, iceCv, iceNearCv, pr, hzAt, slope, up, info, P, B, heart, iceTips: iceAxes.map(([a, b, sc]) => [pr([a.x, a.y, a.z]), pr([b.x, b.y, b.z]), sc / k0]) }); }
   if (P.style === 'void') return VOID_MAGE({ W, H, R, cv, model, floorCv, swirlCv, nearCv, pr, hzAt, slope, up, info, P, B, heart, swirlC: [swirlC.x, swirlC.y, swirlC.z] });
   if (P.style === 'core') return CORE_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart, ahead: v => new T.Vector3(...v).project(cam).z < 1 });
+  if (P.style === 'seed') return SEED_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart, SX: SX.layers(grab) });   // (followers round 14, SEEDFALL: fx_second.js)
   if (P.style === 'bloom') return BLOOM_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart, ahead: v => new T.Vector3(...v).project(cam).z < 1 });
   if (P.style === 'toxic') return TOXIC_MAGE({ W, H, R, cv, model, glowCv, blackCv, floorCv, pr, hzAt, slope, up, info, P, B, heart });
   if (P.style === 'quake') return QUAKE_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart, EARTH: EARTH.layers(info) });   // (followers round 11, ADOBE's BOULDER)
   if (P.style === 'rock') { B.g.updateMatrixWorld(true); const gp = B.gem.getWorldPosition(new T.Vector3()); return ROCK_MAGE({ W, H, R, cv, model, floorCv, stoneBack, stoneFront, stoneNear, pr, hzAt, slope, up, info, P, B, heart, gemAt: pr([gp.x, gp.y, gp.z]) }); }
   if (P.style === 'metal') return METAL_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart, MX });
   if (P.style === 'storm') return STORM_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart });
-  if (P.style === 'brawler') return BRAWLER({ W, H, R, cv, model, floorCv, EARTH: EARTH && EARTH.layers(info), pr, hzAt, slope, up, info, P, B, mouthAt: P.impact ? pr(P.impact) : heart });
+  if (P.style === 'brawler') return BRAWLER({ W, H, R, cv, model, floorCv, SX: SX && SX.layers(grab), EARTH: EARTH && EARTH.layers(info), pr, hzAt, slope, up, info, P, B, mouthAt: P.impact ? pr(P.impact) : heart });
 
   // ---------- THE PICTURE, back to front ----------
   const out = cv(), g = out.getContext('2d');

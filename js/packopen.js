@@ -12,7 +12,7 @@
 // pack of the players' game); else its row of cards rises as before. One overlay in #cardsRoot; its listeners are the overlay's own and go with it. While it is up the world behind rests (js/game.js menuRests).
 // The room, the times, the sizes, the lights' colours, the card's back and the wrappers' art are the agent's, PROVISIONAL.
 const PACK_OPEN = {
-    light: { pack1: "#2ff0dc", series2: "#b06bff", double8: "#ffcf1a" },   // the room's light, by pack
+    light: { pack1: "#2ff0dc", series2: "#b06bff", double8: "#ffcf1a", grudge: "#ff6a24", motherwall: "#4fe6dc", morewatt: "#ff4fc0", kelvin: "#8fdcff", honeybane: "#a6e84a", elsewhere: "#a35bff" },   // the room's light, by pack
     rarity: ["#c3d2ee", "#c3d2ee", "#4fd2ff", "#ffd23a", "#ff5ad6", "#a98bff", "#8ffcff"],   // a rarity's light, by its bars (1 to 6)
     hot: 3,          // from this many bars a card is a LAST CARD: PRECISION
     W: 340, H: 476,  // a card's own size here, px (its face 225 x 315 drawn at 340 / 225)
@@ -86,14 +86,18 @@ function _poCard(P, it, lite) {   // a card: its real face (js/cardface.js), its
     const e = _poEl("po-it po-card" + (lite ? " lite" : "")), aura = lite ? null : _poEl("po-aura", "", e), shake = _poEl("po-shake", "", e), flip = _poEl("po-flip", "", shake); if (aura) aura.setAttribute("aria-hidden", "true");
     if (!lite) _poEl("po-b", "", flip).style.backgroundImage = 'url("' + packSrc("back") + '")';
     const f = _poEl("po-f", "", flip); if (it.n > 1) f.appendChild(_poFace(it.c, "two")); f.appendChild(_poFace(it.c, ""));
-    if (!lite && it.bars >= 2) { const m = typeof cardMakerOf === "function" ? cardMakerOf(_poTid(it.id)) : null, h = _poEl("po-holo", "<i></i>", f); if (m && typeof goodsSrc === "function") h.style.webkitMaskImage = h.style.maskImage = 'url("' + goodsSrc("frame-" + m) + '")'; e._holo = h; }
+    if (!lite && it.bars >= 2) { const m = typeof _cmFrameOf === "function" ? _cmFrameOf(_poTid(it.id)) : "", h = _poEl("po-holo", "<i></i>", f); if (m && typeof goodsSrc === "function") h.style.webkitMaskImage = h.style.maskImage = 'url("' + goodsSrc(m) + '")'; e._holo = h; }
     if (it.n > 1) _poEl("po-x", "×" + it.n, f);
     const t = _poEl("po-tag", "", e); e._low = it.n > 1 ? 36 : 14;   /* (its words under it; under both of a pair) */ t.style.marginTop = e._low + "px"; t.appendChild(_cdEl("span", "po-rar", equipRarityLabel(it.c))); t.appendChild(it.have > it.n ? _cdEl("span", "po-have", "YOU HAVE " + it.have) : _cdEl("span", "po-new", "NEW"));
     e.style.setProperty("--rc", _poCol(it.bars)); e.setAttribute("data-id", it.id); e._it = it; e._tag = t; e._flip = flip; if (lite) e._up = true; P.stage.appendChild(e); P.items.push(e); return _poPut(e, {});
 }
 function _poFace(c, cls) { const s = _cdCard(c, ""); s.classList.add("po-face"); if (cls) { s.classList.add(cls); s.setAttribute("aria-hidden", "true"); } for (const i of Array.from(s.querySelectorAll("img"))) i.loading = "eager"; return s; }   // (never lazy: a card face down is not "in view")
 function _poChip(P, el, n) {
-    const c = energyCardOf(el), src = "img/cards/energy_" + el + ".png", e = _poEl("po-it po-chip", '<img alt="" draggable="false"><b></b><span></span>', P.stage); e.firstChild.src = typeof imgSrc === "function" ? imgSrc(src) : src;
+    const co = P.of && P.of.maker, c = energyCardOf(el, co || "");
+    if (co) {   // (a company's: the energy card it printed, small, standing on its count: docs/CARD-MAKERS.md §4b)
+        const k = _poEl("po-it po-chip po-chipc", "<i></i><b></b><span></span>", P.stage); k.firstChild.appendChild(_poFace(c, "")); k.children[1].textContent = "×" + n; k.children[2].textContent = energyLabel(el); k._c = _cdKindCol(c); k.style.setProperty("--c", k._c); k.setAttribute("data-el", el); P.items.push(k); return _poPut(k, { o: 0 });
+    }
+    const src = "img/cards/energy_" + el + ".png", e = _poEl("po-it po-chip", '<img alt="" draggable="false"><b></b><span></span>', P.stage); e.firstChild.src = typeof imgSrc === "function" ? imgSrc(src) : src;
     e.children[1].textContent = "×" + n; e.children[2].textContent = energyLabel(el); e._c = _cdKindCol(c); e.style.setProperty("--c", e._c); e.setAttribute("data-el", el); P.items.push(e); return _poPut(e, { o: 0 });
 }
 function _poTagOn(P, c, k) { c._tag.style.setProperty("--ts", (k || 1).toFixed(3)); if (c._tagged) return; c._tagged = true; const a = c._tag.animate([{ opacity: 0, marginTop: c._low + 16 + "px" }, { opacity: 1, marginTop: c._low + "px" }], { duration: P.calm ? 1 : 260, easing: "ease-out" }); c._tag.style.opacity = 1; return a; }
@@ -163,7 +167,7 @@ async function _poRun(P) {
     const stack = j => ({ x: mid.x - j * 10, y: mid.y - j * 7, s: big * 0.94, r: j * -1.6, o: 1 });
     cards.forEach((c, i) => { c.style.visibility = ""; c.style.zIndex = 5; _poPut(c, { x: P.w / 2 + (i - n / 2) * 2, y: K.e._p.y + 10, s: K.w * 0.84 / O.W, o: 1 }); });
     // its energy flies out first, and is counted along the foot
-    const row = _poChipRow(P, chips, P.h - (wide ? 46 : 56), wide ? 0.9 : 0.85);
+    const co = !!P.of.maker, row = _poChipRow(P, chips, P.h - (wide ? co ? 66 : 46 : co ? 68 : 56), wide ? 0.9 : 0.85);
     chips.forEach((c, i) => { _poPut(c, { x: P.w / 2 - c.offsetWidth / 2, y: top + 20, s: 0.4, o: 0 }); c.style.zIndex = 8;
         out.push(_poGo(P, c, { x: P.w / 2 + (i - (chips.length - 1) / 2) * 120 - c.offsetWidth / 2, y: Math.max(40, top - 60 - 20 * (i % 2)), s: 1, o: 1 }, 340, { delay: i * 90 }).then(() => _poGo(P, c, row[i], 420, { easing: "cubic-bezier(.5,0,.2,1)" })).then(() => _poSpark(P, row[i].x + 40, row[i].y, 6, [c._c, "#ffffff"], { v: 200, l: 0.5 }))); });
     // its cards rise out of it; it drops away
@@ -186,7 +190,7 @@ async function _poRun(P) {
 }
 // the end: every card big, the energy under them
 async function _poSpread(P, ms) {
-    P.at = "spread"; P.ov.classList.remove("tense"); P.skip.classList.add("off"); _poSay(P); const O = PACK_OPEN, cards = P.cards, chips = P.chips, row = chips.length ? 78 : 0, g = _poGrid(P, cards.length, 8, P.h - 88 - row, cards.some(c => c._it.n > 1)), at = _poChipRow(P, chips, P.h - 88 - row / 2 + 2, 1), done = [];
+    P.at = "spread"; P.ov.classList.remove("tense"); P.skip.classList.add("off"); _poSay(P); const O = PACK_OPEN, cards = P.cards, chips = P.chips, row = chips.length ? P.of.maker ? 124 : 78 : 0, g = _poGrid(P, cards.length, 8, P.h - 88 - row, cards.some(c => c._it.n > 1)), at = _poChipRow(P, chips, P.h - 88 - row / 2 + 2, 1), done = [];
     P.ov.classList.toggle("many", cards.length > O.many);
     cards.forEach((c, i) => { c.style.visibility = ""; c.style.zIndex = 5; c.classList.remove("hot"); _poFaceUp(c); _poTagOn(P, c, _poClamp(0.74 / g[i].s, 0.8, 2.2)); done.push(_poGo(P, c, g[i], ms || 520, { delay: i * 40 })); });
     chips.forEach((c, i) => done.push(_poGo(P, c, at[i], ms || 480, { delay: i * 40 }))); await Promise.all(done); cards.forEach(c => _poShine(P, c)); P.at = "end"; P.done = true; _poEnd(P);

@@ -57,23 +57,30 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
 
 ### Making or changing one (for a builder)
 1. A new card: add its id to its maker's `deck` or `gear` in `js/cardmakers.js` and its model to that maker's file in `design/cards/makers/studio/` (built from `kit.js`, three.js).
-2. `node tools/goods.js <card id>` bakes it (`frames` for the seven frames, a maker's name for all of its own, nothing for all 232: about a minute; `--sheet=file.png` for a look at them together).
+2. `node tools/goods.js <card id>` bakes it (`backs` too, for what it does behind its words, §4e; `frames` for the plain frames, `layouts` for each type's, §4d; a maker's name for all of its own, nothing for all 232: about a minute; `--sheet=file.png` for a look at them together).
 3. `node tools/images.js` (or the stamp) writes its fingerprint in `js/imgmap.js` (`IMG_GOODS`).
 4. `tests/cardmakers.js` fails for a card with no maker or no picture, a picture or a maker's line left behind by a removed card; `tests/cardface.js` measures every card's words in a real browser.
 
 ## 4. Open (for the owner)
 1. Names and slogans, and any card that sits with the wrong maker or has the wrong product.
 2. The 18 Player cards: no maker until the cube's cards are redesigned.
-3. Energy cards and the packs themselves: as they were. Packs sold by a maker would be a natural next step; not proposed as a rule.
+3. ~~Energy cards and the packs themselves: as they were.~~ **Answered 2026-12-26 and 28:** packs are a company's, and their energy cards wear its look, never a rule (§4b).
 4. Whether a maker ever means anything in the rules: **answered 2026-12-26, yes** (a trait each, sponsors, OFFBRAND dropped; designed, not built): `CARD-REDESIGN.md` §1b.
 5. Rarity: the same six pips as before; the material does not get better with it.
 
-## 4b. Energy cards by the company, and packs by the company (the owner, 2026-12-26; **Designed in part**, nothing built)
+## 4b. Energy cards by the company, and packs by the company (the owner, 2026-12-26; **Implemented** 2026-12-28, branch `claude/friendly-thompson-w581x0`, not stamped, not on main: "As built" below)
 - **The ask:** "we need to begin working on changing the look of the energy cards and the attack cards and the movement cards and the block cards for each follower. So the way I want to do energy cards is it depends on which pack you bought it from. [...] the shop has a rotating supply of different manufacturers' cards packs, and when you get the cards from the pack, they all have the same border and stuff, same look, and you get energy cards from there that match that supplier. So you can have energies in your deck of all different types, and you can't" (the message ended there: the rest to be asked).
 - **What it says:** a pack is one company's; the shop's packs rotate; every card in it, its energy cards too, wears that company's look; a deck may mix energy of any company.
 - **It changes:** §4.3 (the packs as they were). The shop's shelf that rotated single cards was removed 2026-12-05 (`CARD-SHOP.md` §1b); this is packs, a new thing. OFFBRAND is dropped (`CARD-REDESIGN.md` §1b), so six companies.
 - **Draft 1** (the agent's, to react to): the game's energy crystals in the six frames, FIRE, ELECTRIC and TOXIC: `../design/cards/makers/7-energy-by-maker-draft1.jpg`.
-- **Open:** the end of the sentence; whether an energy card counts as its company's card for the 2nd and 4th card effects and a sponsor's minimum (`CARD-REDESIGN.md` §5); how often the packs rotate, how many stand at once, whether singles follow; the looks of the attack, MOVE and BLOCK cards of each follower (today a creature's attack is not a product: §3); what the energy cards already owned, the starters' and NEUTRAL look like.
+- **The end of the sentence, answered** (the owner, 2026-12-28, a question box): **"Can't tell in a fight"**: the company only changes how the energy card looks; every company's FIRE energy pays exactly the same.
+- **As built** (2026-12-28; *what is marked so is the agent's, provisional*):
+  - **The energy card:** its company's frame in the ENERGY layout (§4d), the element's crystal large, the element's name in the company's letters, no other words (a tapped card's are beside it, `js/cardinfo.js`). In the bank, on a follower and dragged it is the crystal, as before.
+  - **Who printed it** is kept beside the count (`js/energy.js` `energyMakers`, saved as `_makers`; an old save loads as it did, an older build passes over it). When one is spent for good a plain one goes first, then one of the company most are from *(so)*. No rule reads it: a test holds the battle's files to that.
+  - **One no company's pack gave** (a new game's, one given or found, NEUTRAL) wears **DOUBLE EIGHT's** print, who make the starter cards *(so: `ENERGY_MAKER_PLAIN`; the old ATTACH face beside six printed ones mixed styles in one hand)*.
+  - **In the battle's hand** each energy card has a company out of your own cards of its element, and keeps it while it is held; one played and taken back comes back as it was (`js/cardfan.js` `cardFanEnergyMakers`; an order of its own, so no draw of chance in a battle turns on a look).
+  - **The packs and the shelf:** `CARD-SHOP.md` §5b.
+- **Open:** whether an energy card counts as its company's card for the 2nd and 4th card effects and a sponsor's minimum (`CARD-REDESIGN.md` §5; today it does not); whether singles follow the shelf (today every single is always on sale).
 
 ## 4c. Each follower's own cards, by its species and its element (the owner, 2026-12-26; **the look approved; built** in `2026-11-17xn`: "As built" at the end)
 - **The owner,** asked how each follower's attack, MOVE and BLOCK cards should look: "Base the follower cards on their element and species". So a company's border is for what you buy (§4b), and a follower's own cards wear none.
@@ -116,6 +123,33 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
   - DEADWEIGHT's attack picture sits higher in its window, so his hook shows (`UP`; `js/formcards.js` `FORM_CARDS.pic`).
   - **As built:** ten pictures more in `img/formcards/` (117). No effect picture for METAL: none of its attacks is Elemental. A second attack that is not Elemental and whose own words say "no damage" says NO DAMAGE under its name, not a damage type: FAST LANE alone (the BLIGHT SPIDER's TOXIC THREAD keeps TOXIC). LAUNCH THE TEAM says EACH FRIEND'S OWN HIT (the agent's words, provisional).
 - **Open:** second attacks with no picture of their own yet (`OPEN-QUESTIONS.md`); whether cards that grow by degrees light up; a real iPad.
+
+## 4d. Each card type its own layout (the owner, 2026-12-28; **Implemented**, branch `claude/friendly-thompson-w581x0`, not stamped, not on main)
+- **The ask:** "Let's make each card type have its own layout". The company still says what a card is made of; its type now says where the picture and the words go. Boards of all of them: `../design/cards/layouts/`.
+- **The layouts** (the agent's, provisional; `js/cardmakers.js` `CARD_LAYOUT`):
+
+| Type | Its layout |
+|---|---|
+| ACTION | the picture on top, the words under it: as every card was |
+| MODIFY | the words first, on a tab that plugs down into the picture: it goes onto one of your attacks |
+| ACT TWICE | the picture cut in two, 1 and 2 |
+| TEAM | three windows, one for each follower, the words in the middle |
+| DIRECT | a column of picture down the side, an arrow into the words |
+| RESONANCE | the picture is the whole place, the words under its horizon |
+| Gear | a shop's tag: a punched hole, the product in a window, WORN BY and its rarity beside it |
+| Energy | the crystal alone, its element on a strip (drawn; used once energy has a company, §4b) |
+
+- **How:** 56 frames, eight companies by seven layouts, baked from `design/cards/makers/studio/layouts.html` by `node tools/goods.js layouts` (`img/goods/frame-<maker>-<layout>.webp`); the places of the words are `game.html`'s `.ly-` rules. A place moved in one is moved in the other. The words are the same words.
+- **A follower's own cards** (its attack, MOVE and BLOCK) have a layout of their own already, §4c.
+
+## 4e. What a card does, drawn behind its words (the owner, 2026-12-28; **Implemented**, same branch, not stamped, not on main)
+- **The ask,** of the MODIFY cards: "I would like an impact-like design in the back of these if they're extra damage, if they reduce damage and apply status make a different design"; "If they supply energy design the b[g] that way".
+- **What there is:** extra damage, the panel struck and cracked; damage reduced, a shield; gives energy, power drawn into a bright core; and a drawing for each status a card puts on: BURNING flames, POISONED a bubbling pool and its fumes, SLOWED frost, SHREDDED claw marks, BLEEDING one clean cut of a blade (new with METAL's cards, 2026-12-28, not yet seen by the owner), SOAKED waves, GLITCHED broken blocks, BLINDED a grid drawn down into the dark, and rings of hexagons for ELEMENTAL SURGE, which lands whichever status is the attacker's own; LINGER, a scent, has the fumes. Pictures: `../design/cards/backs/`.
+- **Redrawn on the owner's word:** the first energy (gold crystals) and the first poison (green drips): "I don't like these two"; VOID PULL's crossed eye and LINGER's pink splash: "Awkward"; the comic burst on MOREWATT!'s and DOUBLE EIGHT's energy cards: "Not a fan". What the refused ones had in common: a thing set on the panel. **The rule since:** a drawing is the panel itself, marked, lit or filled from its edge, never an object on it (the agent's reading; SOAKED's blot and ELEMENTAL SURGE's splash redrawn with them, not asked for; the shields and the bolt behind JOLT, on the same sheets and not refused, kept).
+- **A drawing keeps to its company's style** (the owner, of the soft light on MOREWATT!'s energy cards: "Awkward look, mixing styles"): MOREWATT!, DOUBLE EIGHT and OFFBRAND are flat print, so their energy is flat: the sunburst behind their own pictures shining in from past the card's edge and thinning out in printed dots, no glow (`backs.js`, `PAL`'s `pop`).
+- **Which card has which** is read from the card's own rule (`js/cardmakers.js` `cardBackOf`), so a new card has its drawing without being listed; the few the rule cannot tell are `CARD_BACK_SAID`. A card that does two of them shows the first of: gives energy, damage reduced, extra damage, a status.
+- **The agent's, provisional:** every deck card has one, not MODIFY alone; a card that does none of these (it moves, heals, draws, trades) keeps its plain ground; that order of four.
+- **How:** drawn as svg in `design/cards/makers/studio/backs.js` and baked into the frame, one picture for each company, layout and drawing in use (43): `node tools/goods.js backs` after a card comes or changes what it does, then `node tools/images.js`. `tests/cardmakers.js` fails for one missing or left over. A card whose picture is not made yet has the plain frame. The words are edged in their own ground so they read over it (`.mk.bk`).
 
 ## 5. Checked
 In Chromium at 1180 x 820 and 1024 x 768: the hand, a card raised, the deck sheet, the collection, the shop and a pack; every card's words measured. **Not seen on an iPad.** The names were not checked as trademarks (a quick web search of the five least ordinary found no company or game using them).

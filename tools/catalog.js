@@ -1,7 +1,7 @@
 // THE CATALOG (build 2026-11-17fg; docs/CATALOG.md; the owner, 2026-11-30: "I would like to have a page off my homepage that would be a catalog of all the creatures in the game, all the
 // followers, and it would have all of their attacks and their stats, their types, their class, and obviously a picture. And you should be able to move or rotate the creature around and tap
 // it to for it to use the attack that is selected"): `node tools/catalog.js` writes catalog.html, the home page's catalog of every follower.
-//   THE ENTRIES   the game's own list (js/showcase.js showcaseSubjects): the 21 evolved forms and the 3 unevolved followers (the creatures and bosses went with the creatures on 2026-12-11)
+//   THE ENTRIES   the game's own list (js/showcase.js showcaseSubjects): the 30 evolved forms and the 3 unevolved followers (the creatures and bosses went with the creatures on 2026-12-11)
 //   THEIR NUMBERS read from the game's code, each made by the stage's own makers (js/showcase.js) in the game's code run here: its stats at the level shown, its class, element, family,
 //                 damage types, status, what it is weak to and resists, and each attack as the game says it (its battle card's words, its INFO card's rows: js/cardbattle.js, js/unitinfo.js)
 //   THE STAGE     the game itself in a frame (play.html?testchamber&showcase&engine=3d&battles=cards): the chosen one and the practice dummy in 3D; a finger turns it, a pinch zooms, a tap
@@ -57,7 +57,11 @@ async function collect() {
                     else { const a = infoOf(I, p.name); if (a) { rows = (a.rows || []).filter(r => r[0] !== "CHARGE"); note = kind === "ult" ? strip(a.note) : (a.note && a.note !== E.name ? a.note : ""); } }
                     E.plays.push({ id: p.id, name: p.name, tag: kind === "basic" ? "BASIC ATTACK" : kind === "ult" ? "ULTIMATE" : "ATTACK", fx: (c && c.fx) || p.fx || "", note, rows: rows.map(r => [String(r[0]), String(r[1])]), play: true });
                 }
-                for (const a of I.attacks) if (a && /^ABILITY \\u00b7 /.test(a.h)) E.plays.push({ id: "ability", name: a.h.replace(/^ABILITY \\u00b7 /, ""), tag: "ABILITY", fx: "", note: a.note || "", rows: (a.rows || []).map(r => [String(r[0]), String(r[1])]), play: false, why: "An ability, used out of a battle: not one of its battle cards, so not played on the stage." });
+                // its ALWAYS-ON ability (js/passives.js), with the numbers of the INFO card's own section on it where it has one; then an ability used out of a battle (a Technician's, on the map)
+                const abil = I.attacks.filter(a => a && /^ABILITY \\u00b7 /.test(a.h)).map(a => ({ name: a.h.replace(/^ABILITY \\u00b7 /, ""), note: a.note || "", rows: (a.rows || []).map(r => [String(r[0]), String(r[1])]) }));
+                for (const p of (f.evolved && typeof passiveOf === "function" && passiveOf(f)) || []) { const k = abil.findIndex(a => p.name.indexOf(a.name) === 0), own = k >= 0 ? abil.splice(k, 1)[0] : null;
+                    E.plays.push({ id: "ability", name: p.name, tag: "ABILITY", fx: "", note: p.rule, rows: own ? own.rows : [], play: false, why: "Always on in a battle: nothing to tap, so not played on the stage." }); }
+                for (const a of abil) E.plays.push({ id: "ability", name: a.name, tag: "ABILITY", fx: "", note: a.note, rows: a.rows, play: false, why: "An ability, used out of a battle: not one of its battle cards, so not played on the stage." });
                 if (e.kind === "form") E.notes.push("Level " + e.level + " with the same base stats as every form (the balance page's), and three energy cards of its own element: every attack open.");
                 else E.notes.push("An unevolved follower at the tutorial's follower level. Its element is its energy card: choose one above. Holding one, it evolves into its element's form of its class at level " + (typeof EVOLVE_LEVEL !== "undefined" ? EVOLVE_LEVEL : 8) + ".");
                 drop(f);

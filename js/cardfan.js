@@ -44,9 +44,26 @@ let _cf = null;   // { el, key, up, html, view, who, popAt }: the fan's layer (#
 // the one who plays a card of the fan: the one shown (js/cardbattle.js _cbDragStart asks it, for a card in no column)
 function cardFanUnit(card) { const m = card && card.closest ? card.closest(".cf-mt") : null; if (m) return m._cfU || null; return card && card.closest && card.closest("#cbFan") && typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF || null : null; }   // (a MODIFY card's attack cards, raised: their follower's, cardFanTargets)
 // the card drawn for a card of the hand: its energy card or its tactic card (BLOCK is one); none for SHUFFLE (nobody's card): it keeps its battle look
-function _cfCardOf(kind, id) {
-    if (kind === "energy") return typeof energyCardOf === "function" ? energyCardOf(id) : null;
+function _cfCardOf(kind, id, maker) {
+    if (kind === "energy") return typeof energyCardOf === "function" ? energyCardOf(id, maker) : null;
     const t = kind === "block" ? "block" : kind === "chance" || kind === "team" ? id : null; return t && typeof tacticCardOf === "function" ? tacticCardOf(t) : null;   // (a TEAM card too: its tactic card's face)
+}
+// WHICH COMPANY PRINTED EACH ENERGY CARD OF THE HAND (docs/CARD-MAKERS.md §4b; the owner, 2026-12-28: "Can't tell in a fight": a look only). The battle knows an energy card by its element alone, so the fan
+// gives each one a company out of your own cards of that element (js/energy.js energyMakerEach), in an order of its own for every battle (never Math.random: nothing of a battle may turn on a look). It
+// keeps it while it is in the hand; the one you took hold of last is the one that went; one that comes back the same round comes back as it was.
+let _cfEn = { fight: null, round: null, by: {}, gone: {}, bag: {}, held: null };
+function _cfEnBag(el) {
+    const B = _cfEn.bag[el]; if (B && B.length) return B.pop(); const L = typeof energyMakerEach === "function" ? energyMakerEach(el) : []; if (!L.length) return "";
+    let s = ((_cfEn.fight | 0) * 7919 + el.length * 131 + el.charCodeAt(0) * 17 + (_cfEn.round | 0) * 31) >>> 0; for (let i = L.length - 1; i > 0; i--) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; const j = (s >>> 8) % (i + 1), t = L[i]; L[i] = L[j]; L[j] = t; }
+    _cfEn.bag[el] = L; return L.pop();
+}
+function cardFanEnergyMakers(els) {   // the hand's energy, in order -> each one's company
+    const E = _cfEn, b = typeof _cb !== "undefined" ? _cb : null, f = b ? b.fights | 0 : 0, r = b ? b.round | 0 : 0; if (E.fight !== f) { E.fight = f; E.bag = {}; E.by = {}; E.round = null; } if (E.round !== r) { E.round = r; E.gone = {}; E.held = null; }
+    const n = {}; for (const el of els) n[el] = (n[el] || 0) + 1;
+    for (const el of new Set(Object.keys(n).concat(Object.keys(E.by)))) { const L = E.by[el] || (E.by[el] = []), G = E.gone[el] || (E.gone[el] = []), want = n[el] || 0;
+        while (L.length > want) { const at = E.held && E.held.el === el ? L.indexOf(E.held.mk) : -1; E.held = null; G.push(L.splice(at < 0 ? L.length - 1 : at, 1)[0]); }
+        while (L.length < want) L.push(G.length ? G.pop() : _cfEnBag(el)); }
+    const k = {}; return els.map(el => E.by[el][k[el] = k[el] === undefined ? 0 : k[el] + 1]);
 }
 // a chip's own: the follower its data-i names, the cube for data-you
 function _cfChipUnit(ch) { if (ch.hasAttribute("data-you")) return typeof player !== "undefined" ? player : null; const sq = typeof _cb !== "undefined" && _cb.squad ? _cb.squad : []; return sq[+ch.getAttribute("data-i")] || null; }
@@ -440,11 +457,12 @@ function _cfBuild(html) {
     const burning = typeof cardBurnPicking === "function" ? cardBurnPicking() : "";   // (FEED THE FIRE or ASH LEDGER waits: every card of the hand in sight, its chip BURN)
     const fg = burning && typeof forgePicking === "function" ? forgePicking() : null, got = fg ? fg.got.slice() : [];   // (HAMMERED IN waits: every other tactic card FORGE, those picked marked: js/forge.js)
     const doHand = () => { let hereAt = null; if (typeof cardHereOut === "function" && _cb.tc) for (const s of C.querySelectorAll(".cb-enh .cb-card")) if (s.dataset.kind === "chance" && !s.hasAttribute("data-dull") && cardHereOut(_cb, s.dataset.id)) hereAt = s;   // (NEVER HERE: the card out of your discard pile, the last of its name)
+      const inHand = [...C.querySelectorAll('.cb-enh .cb-card[data-kind="energy"]')].filter(s => s.dataset.from !== "bank"), byCo = cardFanEnergyMakers(inHand.map(s => s.dataset.id));
       for (const s of C.querySelectorAll(".cb-enh .cb-card")) {
         const enr = s.dataset.kind === "energy"; if (enr && (!_cfOneHand() || (its && (!uniOn || (typeof _cbConduitOk === "function" && !_cbConduitOk(its)))))) continue;   // (ONE HAND, 2026-12-25: the energy cards are in your hand, YOURS; never in a follower's column, but under THE UNIFORM BATTLE SCREEN, where a picked follower's cards and the hand's stand together, js/battleui.js) // (ENERGY FROM INSTINCT, 2026-12-20: the energy is the bank's at the top left, _cfBank; no energy card in the hand)
         const dull = s.hasAttribute("data-dull");   // (THE DISCARD: a dulled card is shown in every column, to be undone)
         if (its && !dull && !enr && !burning && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine) && !(s.dataset.kind === "chance" && typeof cardWayCould === "function" && cardWayCould(its, s.dataset.id, live))) continue;   // (one it could play CHEAP is shown, to be set so: js/cardburn.js)
-        const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o); d.classList.add("cf-card", "cf-hand"); d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
+        const co = enr && inHand.indexOf(s) >= 0 ? byCo[inHand.indexOf(s)] : undefined, o = _cfCardOf(s.dataset.kind, s.dataset.id, co), d = s.cloneNode(!o); if (co !== undefined) d.dataset.mk = co; d.classList.add("cf-card", "cf-hand"); d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
         if (o && typeof _cdCard === "function") d.appendChild(_cdCard(o, "")); else d.classList.add("cf-plain");
         const here = !dull && s === hereAt; if (o && !dull && /^(chance|team)$/.test(s.dataset.kind) && typeof cardWayFace === "function" && (here || !(hereAt && hereAt.dataset.id === s.dataset.id))) cardWayFace(d, s.dataset.id);
         if (o && !dull && /^(chance|team)$/.test(s.dataset.kind) && typeof cardPackFace === "function") { cardPackFace(d, s.dataset.id, its); cardThawFace(d, s.dataset.id, its); }   // (MULTIPACK: the second MOREWATT! card of the round, 1 less, js/cardburn.js)
@@ -556,6 +574,7 @@ function _cfDullable(s) { const k = s.dataset.kind; return (k === "chance" || k 
 function _cfDullTap(b) { const k = b.getAttribute("data-dk"), id = b.getAttribute("data-did"); if (b.classList.contains("undo") && !(typeof cardBurnPicking === "function" && cardBurnPicking() === id)) { if (typeof cardBattleUndull === "function") cardBattleUndull(k, id); } else if (b.classList.contains("forge")) forgePick(k, id, b.classList.contains("picked")); else if (b.classList.contains("here")) cardHerePut(); else if (typeof cardBattleDull === "function") cardBattleDull(k, id); if (typeof cardTradePicking === "function" && cardTradePicking() === "take") _cfPileOpen(); if (_cf) { _cf.key = ""; _cf.up = null; } }
 // a card touched: it rises (or, risen, comes down); then it is lifted as the pop-up's are. Let go within a few points of where it was touched, it was a tap: nothing is played
 function _cfDown(ev) {
+    { const q = ev.target && ev.target.closest ? ev.target.closest('.cf-card[data-mk]') : null; if (q) _cfEn.held = { el: q.dataset.id, mk: q.dataset.mk }; }   // (which of its element's energy cards you took hold of: cardFanEnergyMakers)
     if (ev.target && ev.target.closest && ev.target.closest(".cf-reset")) return;   // (RESET is a tap: its plate is not lifted to move)
     if (ev.target && ev.target.closest && ev.target.closest(".cf-dull")) { if (ev.stopPropagation) ev.stopPropagation(); return; }   // (THE DISCARD's chip is a tap: its card is not lifted, _cfClick)
     { const orb = ev.target && ev.target.closest ? ev.target.closest(".cf-orb") : null, oc = orb && orb.closest ? orb.closest(".cf-chip[data-i]") : null;   // (REARRANGING: an orb held and slid along its row)

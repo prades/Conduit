@@ -41,11 +41,15 @@ try { if (showcaseOn() && typeof TEST_CHAMBER !== "undefined") TEST_CHAMBER.squa
 
 // ── THE CATALOG'S ENTRIES (tools/catalog.js lists the page from these, so the page and the stage name the same things) ──
 // { id, kind: "form" | "young", name, element (null: none), elements (the variants a young follower is shown in), role, form, level }
-function _scElements() { return typeof ELEMENTS === "undefined" ? [] : ELEMENTS.filter(e => !e.unfound && (typeof energyElementOk !== "function" || energyElementOk(e.id))).map(e => e.id); }   // (not an element not found yet: the water line's, docs/WATER-LINE.md, as the title screen's crowd)
+// an element whose forms are shown: one a player can have, from the start or by a win (WATER, GROUND and ROCK: `unfound` till then and `hadFound` once had, js/config.js; the owner, 2026-12-28); METAL,
+// `unfound` alone, only the test chamber's yet, is not
+function _scElements() { return typeof ELEMENTS === "undefined" ? [] : ELEMENTS.filter(e => (!e.unfound || e.hadFound) && (typeof energyElementOk !== "function" || energyElementOk(e.id))).map(e => e.id); }
+// the elements an unevolved follower is shown in: the seven every player has (the stage's maker makes the others only evolved, js/testchamber.js testChamberMember)
+function _scYoungElements() { return _scElements().filter(id => !ELEMENTS.some(e => e.id === id && e.unfound)); }
 function _scRoleName(r) { return typeof roleLabel === "function" ? roleLabel(r) : String(r).toUpperCase(); }
 function showcaseSubjects() {
-    const out = [], els = _scElements();
-    for (const el of els) for (const role of SHOWCASE.roles) { const d = typeof testChamberForm === "function" ? testChamberForm(el, role) : null; if (!d) continue;
+    const out = [], els = _scYoungElements();
+    for (const el of _scElements()) for (const role of SHOWCASE.roles) { const d = typeof testChamberForm === "function" ? testChamberForm(el, role) : null; if (!d) continue;
         out.push({ id: "form:" + d.id, kind: "form", name: String(d.name || d.id).toUpperCase(), element: el, role, form: d.id, level: SHOWCASE.level }); }
     const young = typeof testChamberFollowerLevel === "function" ? testChamberFollowerLevel() : 5;
     for (const role of SHOWCASE.roles) out.push({ id: "young:" + role, kind: "young", name: "UNEVOLVED " + _scRoleName(role), element: els[0] || null, elements: els, role, level: young });

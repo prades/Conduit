@@ -66,40 +66,74 @@ function cardMakerOf(id) {
 function goodsSrc(n) { const v = typeof IMG_GOODS !== "undefined" ? IMG_GOODS[n] : null; return "img/goods/" + n + ".webp?v=" + (v || (typeof BUILD_VERSION !== "undefined" ? BUILD_VERSION : "")); }
 function cardMakerLogo(m, col) { const f = CARD_MAKER_LOGO[m]; return f ? '<svg viewBox="0 0 48 48" aria-hidden="true">' + f(col || CARD_MAKERS[m].col) + "</svg>" : ""; }
 // how big a name is written: its maker's size, or as big as fits its line (its letters' own widths, so a long name is never cut)
-function cardMakerNameSize(m, name) {
-    const M = CARD_MAKERS[m], s = String(name || ""), t = M.lower ? s.charAt(0) + s.slice(1).toLowerCase() : s; let w = 0;
-    for (const ch of t) { const i = CARD_MAKER_CHARS.indexOf(ch); w += (i >= 0 && M.W[i] || 900) / 1000 + M.ls; }
-    return Math.floor(Math.min(M.size, M.room / Math.max(0.5, w * 1.015)) * 10) / 10;
+function cardMakerNameSize(m, name, room) {   // (room: the width it has, when it is not the maker's own; the name then broken by its words, its longest one fitting)
+    const M = CARD_MAKERS[m], s = String(name || ""), t = M.lower ? s.charAt(0) + s.slice(1).toLowerCase() : s, wide = q => { let w = 0; for (const ch of q) { const i = CARD_MAKER_CHARS.indexOf(ch); w += (i >= 0 && M.W[i] || 900) / 1000 + M.ls; } return w; };
+    const w = room ? Math.max(...t.split(" ").map(wide)) : wide(t);
+    return Math.floor(Math.min(M.size, (room || M.room) / Math.max(0.5, w * 1.015)) * 10) / 10;
 }
 const CARD_MAKER_FX = [[13, 24], [18, 20], [30, 18], [42, 16.5], [62, 15.2], [999, 14.2]];   // the effect's letters (px of 225) by how long its words are: big where there is room (a piece of gear's "+5% ATTACK"), and the longest (80 letters) still in three lines
 const CARD_MAKER_SAY = 40;   // a card whose words are this short, with no note under them, has room for its maker's line
 // a key word's colour on this maker's panel: a status or an element keeps its own (darkened on a light panel, so it reads); PUSH, PULL, BLOCK are the maker's
 function _cmKey(M, col) { return !col || col === "#fff" ? M.k : M.light ? _cfMix(col, "#101018", 0.5) : col; }
+// EACH CARD TYPE ITS OWN LAYOUT (docs/CARD-MAKERS.md §4d; the owner, 2026-12-28: "Let's make each card type have its own layout"): the frame says who made a card, its layout what kind of card it is:
+//   ACTION      the picture on top, the words under it: the layout every card had, no class of its own     MODIFY     the words first, on a tab that plugs down into the picture (it goes onto an attack)
+//   ACT TWICE   the picture cut in two, 1 and 2, the thing twice                                        TEAM       three windows, one for each follower, the words in the middle
+//   DIRECT      a column of picture down the side and an arrow into the words                           RESONANCE  the picture is the whole place, the words under its horizon
+//   ENERGY      the crystal and nothing else, its element on a strip                                    WORN       a shop's tag: a punched hole, the product in a window, who wears it and how rare it is beside it
+// Each has its frame in each maker's materials (img/goods/frame-<maker>-<layout>.webp, node tools/goods.js layouts); the places are game.html's .ly- rules. The words are the same words from the same model
+const CARD_LAYOUT = { modify: "modify", twice: "twice", team: "team", direct: "direct", resonance: "resonance", attach: "energy", energy: "energy", worn: "worn" };
+function cardLayoutOf(type) { return Object.prototype.hasOwnProperty.call(CARD_LAYOUT, type) ? CARD_LAYOUT[type] : ""; }
+// WHAT IT DOES, BEHIND ITS WORDS (docs/CARD-MAKERS.md §4e; the owner, 2026-12-28, of the MODIFY cards: "I would like an impact-like design in the back of these if they're extra damage, if they reduce damage
+// and apply status make a different design"; "If they supply energy design the bg that way"): a deck card's words lie on a drawing of what the card does, in its maker's colours:
+//   "impact"  extra damage: the panel struck and cracked     "guard"  damage reduced: a shield     "energy"  it gives energy: crystals and sparks     a status it puts on: that status's own
+//   ("burn", "poison", "slow", "shred", "bleed", "soak", "glitch", "blind"; "surge": whichever status is its own). A card that does none of these (it moves, heals, draws) has the plain ground
+// Read from the card's own rule (js/decks.js, CARD_CHANCE), so a new card has its back without being listed. A card that does two of them shows the first of: energy, damage reduced, extra damage, a status;
+// CARD_BACK_SAID: the few the rule cannot tell. The pictures: node tools/goods.js backs (every back a card uses, in its maker's frame and its type's layout)
+const CARD_BACK_SAID = { guard_break: "impact", flashpoint: "burn", dirty_work: "energy", splash: "soak", linger: "poison", res_ember_forge: "impact", res_crosscurrent: "impact", res_quarry: "impact", res_thin_air: "impact", res_open_circuit: "energy", hammered_in: "guard", res_assembly_line: "guard" };
+const CARD_BACK_GIVES = ["kindle", "conduit", "reap", "spare", "teamEnergy", "teamOverdraft", "openStance", "dig"], CARD_BACK_LESS = ["cover", "intercept", "wall", "firm", "teamShield", "teamSoft", "teamBlast"],
+    CARD_BACK_MORE = ["expire", "full", "feed", "pyre", "chain", "discharge", "snow", "iced", "egg", "bulk", "gold", "haul", "luck", "tag", "lateBloom", "handoff", "catchwire", "focus", "roll", "quake", "cave", "slide", "tide", "sure", "stalk", "petal", "ram", "teamFallen", "teamShoulder"];
+function cardBackOf(id) {
+    if (Object.prototype.hasOwnProperty.call(CARD_BACK_SAID, id)) return CARD_BACK_SAID[id];
+    const d = typeof CARD_CHANCE !== "undefined" && Object.prototype.hasOwnProperty.call(CARD_CHANCE, id) ? CARD_CHANCE[id] : null, has = L => L.some(k => d[k]); if (!d) return "";
+    if (has(CARD_BACK_GIVES) || (d.restore && !d.team)) return "energy";
+    if (has(CARD_BACK_LESS) || (d.guard && !d.catchwire)) return "guard";
+    if (d.mult > 1 || (has(CARD_BACK_MORE) && d.sure !== true)) return "impact";
+    return d.status || (d.contagion || d.cloud || d.virulent ? "poison" : d.sure === true ? "surge" : "");
+}
+function cardMakerFrame(m, type, back) { const ly = cardLayoutOf(type), f = "frame-" + m + (ly ? "-" + ly : ""), b = back ? "frame-" + m + "-" + (ly || type) + "-" + back : ""; return b && typeof IMG_GOODS !== "undefined" && IMG_GOODS[b] ? b : f; }   // (back: what it does, where its picture is made)
+function cardMakerFrameOf(id, m, type) { return cardMakerFrame(m, type, cardBackOf(id)); }
+const CARD_LAYOUT_ROOM = { direct: 118 };   // (DIRECT's words' column: its name on two lines)
 // a card's face as its maker prints it (js/cardface.js cardFaceHTML's model; p: the parts it made, the gem and the type as they were)
 function cardMakerFaceHTML(o, m, p) {
     const M = CARD_MAKERS[m], name = String(o.name || ""), plain = cardFacePlain(o.fx), foot = _cfFoot(o.footL), note = foot || o.footR, fz = CARD_MAKER_FX.find(r => plain.length <= r[0])[1];
     const ec = o.el ? _cfElCol(o.el) : null, badge = ec && !o.own ? _cfElIcon(o.el, ec, 15) : "";   // (its element under the gem, or under the type when it costs nothing; not beside the coin, which shows it)
     const both = (String(o.who || "") + String(o.target || "")).length + (o.role ? 3 : 0), long = both > 33 ? both > 40 && plain.length > 60 ? " long tight" : " long" : "",   // (who and at what on one line, smaller when they are long; on two when they do not fit, the words under them a little closer)
          shape = (CARD_FACE_SHAPES[o.shape] || CARD_FACE_SHAPES.one)("currentColor");
-    return '<div class="fc-card mk mk-' + m + (M.light ? " mk-light" : "") + (p.cost ? "" : " no-cost") + '" style="' + p.vars + '"><div class="fc-face" style="background-image:url(\'' + goodsSrc("frame-" + m) + '\')"></div>'
-        + '<div class="fc-art"><img class="fc-prod" alt="" draggable="false" loading="lazy" src="' + goodsSrc(o.card) + '"></div>' + p.rar
+    const ly = cardLayoutOf(o.type), src = ly === "energy" ? (typeof imgSrc === "function" ? imgSrc("img/cards/energy_" + o.el + ".png") : "img/cards/energy_" + o.el + ".png") : goodsSrc(o.card);
+    const pic = c => '<img class="fc-prod' + (c ? " " + c : "") + '" alt="" draggable="false" loading="lazy" src="' + src + '">';   // (its product: twice on an ACT TWICE card, once a follower on a TEAM card)
+    const who = '<div class="fc-who">' + (o.role ? '<svg class="fc-ri" viewBox="0 0 16 16"><polygon points="' + _CF_HEX + '" fill="' + (CARD_FACE_ROLE[o.role] || p.col) + '"/></svg>' : "") + _cfaceEsc(ly === "worn" ? String(o.who || "").replace(/^Worn by (.)/, (q, a) => a.toUpperCase()).replace(/ only$/, "").replace(/([A-Z]{2})s$/, "$1S") : o.who) + "</div>";
+    return '<div class="fc-card mk mk-' + m + (M.light ? " mk-light" : "") + (ly ? " ly-" + ly : "") + (cardBackOf(o.card) ? " bk" : "") + (p.cost ? "" : " no-cost") + '" style="' + p.vars + '"><div class="fc-face" style="background-image:url(\'' + goodsSrc(cardMakerFrameOf(o.card, m, o.type)) + '\')"></div>'
+        + '<div class="fc-art">' + (ly === "twice" ? pic("b") : ly === "team" ? pic("b") + pic("c") : "") + pic("") + (ly === "twice" ? '<i class="fc-no a">1</i><i class="fc-no b">2</i>' : "") + "</div>"
+        + (ly === "worn" ? '<div class="fc-spec"><small>WORN BY</small>' + who + (o.rarityName ? "<small>RARITY</small><span>" + _cfaceEsc(o.rarityName) + "</span>" : "") + p.rar + "</div>" : p.rar)
         + '<div class="fc-kind' + (badge ? " el" : "") + '"' + (badge ? ' style="border-color:' + ec + '"' : "") + ">" + badge + _cfaceEsc(o.kind) + "</div>" + p.band + p.cost
-        + '<div class="fc-name" style="font-size:' + cardMakerNameSize(m, name) + 'px">' + _cfaceEsc(name) + "</div>"
-        + '<div class="fc-low' + (/tight/.test(long) ? " tight" : "") + '"><div class="fc-line' + long + '"><div class="fc-who">' + (o.role ? '<svg class="fc-ri" viewBox="0 0 16 16"><polygon points="' + _CF_HEX + '" fill="' + (CARD_FACE_ROLE[o.role] || p.col) + '"/></svg>' : "") + _cfaceEsc(o.who) + "</div>"
+        + '<div class="fc-name" style="font-size:' + cardMakerNameSize(m, name, CARD_LAYOUT_ROOM[ly]) + 'px">' + _cfaceEsc(name) + "</div>"
+        + '<div class="fc-low' + (/tight/.test(long) ? " tight" : "") + '">' + (ly === "worn" ? '<div class="fc-line">' : '<div class="fc-line' + long + '">' + who)
         + (o.target ? '<div class="fc-tgt">' + shape + _cfaceEsc(o.target) + "</div>" : "") + "</div>"
         + '<div class="fc-fx' + (o.target ? "" : " no-tgt") + '" style="font-size:' + fz + 'px">' + cardFaceFx(o.fx, c => _cmKey(M, c)) + "</div>"
         + '<div class="fc-foot"><span>' + foot + "</span><span>" + _cfFoot(o.footR) + "</span></div>"
-        + (!note && plain.length <= CARD_MAKER_SAY ? '<div class="fc-say">' + _cfaceEsc(M.say) + "</div>" : "") + "</div>"
+        + (!note && ly !== "energy" && plain.length <= CARD_MAKER_SAY ? '<div class="fc-say">' + _cfaceEsc(M.say) + "</div>" : "") + "</div>"
         + '<div class="fc-mkn"><b>' + _cfaceEsc(M.name) + "</b>" + cardMakerLogo(m) + '</div><div class="fc-frame"></div></div>';
 }
 // THE PICTURES BEFORE THEY ARE ASKED FOR: the seven frames, the letters and these cards' products fetched ahead, each once (a battle's deck as it begins, js/cardfan.js; the frames as the Cards sheet
 // opens), so a dealt card is never a blank one
 let _cmWarm = {};
-function cardMakersWarm(ids) {
+function _cmFrameOf(id) { const m = cardMakerOf(id); return m ? cardMakerFrameOf(id, m, typeof tacticIs === "function" && tacticIs(id) ? tacticType(id) : "worn") : ""; }   // (a card's frame: its maker's, in its type's layout)
+function cardMakersWarm(ids, frames) {   // (frames: only the frames these cards are printed in, not their products)
     if (typeof Image !== "function" || typeof document === "undefined") return 0; let n = 0;
-    const get = k => { if (_cmWarm[k]) return; const im = new Image(); im.src = goodsSrc(k); _cmWarm[k] = /^frame-/.test(k) ? im : true; n++; };   // (the frames kept in hand: seven pictures every card is drawn from)
+    const get = k => { if (_cmWarm[k]) return; const im = new Image(); im.src = goodsSrc(k); _cmWarm[k] = /^frame-/.test(k) ? im : true; n++; };   // (the frames kept in hand: every card is drawn from them)
     for (const m in CARD_MAKERS) get("frame-" + m);
-    for (const id of ids || []) if (cardMakerOf(id)) get(id);
+    for (const id of ids || []) if (cardMakerOf(id)) { get(_cmFrameOf(id)); if (!frames) get(id); }
+    if (typeof energyMakers !== "undefined") for (const el in energyMakers) for (const m in energyMakers[el]) get("frame-" + m + "-energy");   // (the energy cards you hold, by who printed them)
     if (!_cmWarm.fonts && document.fonts && typeof document.fonts.load === "function") { _cmWarm.fonts = true; for (const f of ["MK Stencil", "MK Unbounded", "MK Dela", "MK Michroma", "MK Bodoni", "MK Syncopate", "MK Marker", "MK Archivo"]) try { const r = document.fonts.load("16px '" + f + "'"); if (r && r.catch) r.catch(() => {}); } catch (e) { /* drawn in the fallback letters */ } }
     return n;
 }

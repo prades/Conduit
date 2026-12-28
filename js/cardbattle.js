@@ -529,6 +529,7 @@ function _cbMarketEnd() {
     const youDown = typeof player !== "undefined" && !!player && (player.dead || player.health <= 0);
     const result = _cb.mkRan ? "run" : foes.length && !foes.some(_cbFoeIn) && foes.some(down) ? "win" : !_cbSquad().length || youDown ? "loss" : null;
     if (!result) { marketBattleEnd(null); return null; }
+    if (typeof shopShelfTurn === "function") shopShelfTurn();   // (the card shop's shelf: a pack leaves, another comes in, js/cards.js SHOP_SHELF)
     const robot = foes.map(a => a.circuitRobot).find(Boolean) || null;
     return marketBattleEnd({ result, forms: squad.map(marketFormKey), cls: typeof playerClassKey !== "undefined" ? marketClassKey(playerClassKey) : null, robot: robot ? marketRobotKey(robot) : null,
         foes: foes.map(marketFormKey), cards: marketUsed() });
@@ -2983,7 +2984,7 @@ function _cbRow(rows, key) { const r = (rows || []).find(x => x[0] === key); ret
 function _cbInfoRows(table, name) { try { const fn = table && table[name]; return typeof fn === "function" ? fn() : null; } catch (e) { return null; } }
 // THE ATTACK CARDS' PICTURES (ATTACK-CARD-ART.md; the owner, 2026-11-17: "begin incorporating the cards that have been created for the attacks", asked, "Pictures where they exist"; 2026-11-18,
 // of the twenty approved ones that had stayed on the art's branch, "What happened to my attack cards?", and, asked whether to bring them in: "Yes"): every evolved form's approved picture, by the
-// form and the move it shows (img/cards/attack/<form>_<move>.png, each the approved draft as it is: ATTACK-CARD-ART.md §4). A form's other second attack keeps its plain face (no picture drawn).
+// form and the move it shows (img/cards/attack/<form>_<move>.png, each the approved draft as it is: ATTACK-CARD-ART.md §4). A form's other second attack keeps its plain face where none is drawn (QUILL BURST, ERUPTION, GRAVITY SLAM and SEEDFALL have theirs since 2026-12-28).
 // The Hammer Slug's shows no attack of its own (the Technicians' style: rearing in its ring of crystals): on SHELL GUARD, its stance, the agent's reading. CHOMP's is round 3, his redesigned model.
 const CARD_BATTLE_ART = {};
 for (const k of ["embercowl:hexfire", "maw:chomp", "hammerslug:shell_guard", "thunderhead:static_vortex", "quillstone:ember_slash", "hammerslug:blade_roll", "coralcrab:stake_ring", "voidstar:maelstrom", "seeper:toxic_stomp",
@@ -2992,7 +2993,8 @@ for (const k of ["embercowl:hexfire", "maw:chomp", "hammerslug:shell_guard", "th
     "grindstone:breathe_in", "capstone:stone_ring", "amberlash:tongue_grab",
     "hydrastone:whirlpool", "tidestrider:bolt_barrage", "dustjaw:from_under", "adobe:boulder", "dustfeeler:tunnel",
     "blightspider:toxic_thread", "thermite:thermal_vent", "hovershell:ion_orb", "igloo:glacier_wall", "hammerslug:goo_roll", "coralcrab:taproot", "divepod:murk",
-    "deadweight:chain_hook", "silverhood:there_and_back", "acceleratorbug:fast_lane"]) CARD_BATTLE_ART[k] = "img/cards/attack/" + k.replace(":", "_") + ".png";
+    "deadweight:chain_hook", "silverhood:there_and_back", "acceleratorbug:fast_lane",
+    "quillstone:quill_burst", "seeper:eruption", "mimic:gravity_slam", "shrub:seedfall"]) CARD_BATTLE_ART[k] = "img/cards/attack/" + k.replace(":", "_") + ".png";
 function _cbArt(f, id) { const p = f && id ? CARD_BATTLE_ART[f.evolved + ":" + id] || (typeof techSecondOld === "function" && techSecondOld(id) ? CARD_BATTLE_ART[f.evolved + ":" + techSecondOld(id)] : null) : null;   /* (a Technician's new Secondary: the old attack's picture until its own, js/techsecond.js) */ return p ? (typeof imgSrc === "function" ? imgSrc(p) : p) : null; }
 // THE BASIC ATTACK CARDS' PICTURES (ATTACK-CARD-ART.md §2b and §4, 2026-11-18 and 2026-11-23; CARD-BATTLES.md §2.42). The owner, 2026-11-17: "Have one for each attack type in each element and we
 // should eventually just combine those because we have basic attacks that are elementally infused"; of The Sweep family, 2026-11-18: "Those look good, but wouldn't it be better to have two files
