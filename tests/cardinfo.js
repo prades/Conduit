@@ -110,7 +110,7 @@ const MENU = body => `window.__errs = []; window.addEventListener('error', funct
         for (const r of all) { const last = r.S.steps[r.S.steps.length - 1];
             const pl = r.S.heal ? '' : '+'; ok(r.face.indexOf(pl + r.S.add + '%') >= 0 && r.html.indexOf('Each ' + r.S.each) >= 0, r.id + ': ' + r.html); ok(r.S.steps.length >= 2 && r.S.steps.length <= 6, r.id + ' steps ' + JSON.stringify(r.S.steps));
             ok(r.S.steps.every(s => s[1] === Math.round(s[0] * r.by * 100)), r.id + ': a step is not the rule\'s ' + JSON.stringify(r.S.steps)); if (r.most) { same(last[1], Math.round(r.most * 100), r.id + '\'s last step is its most'); ok(r.face.indexOf(pl + last[1] + '%') >= 0, r.face); } }
-        same(J(`[tacticStack('on_a_roll', 'over').add, tacticStack('nothing_left_to_lose', 'over').steps.pop().join(), tacticStack('nest_egg', 'over').steps.pop().join()]`).join('|'), '40|6,90|4,150', 'overloaded');
+        same(J(`[tacticStack('on_a_roll', 'over').add, tacticStack('nothing_left_to_lose', 'over').steps.pop().join(), tacticStack('nest_egg', 'over').steps.pop().join()]`).join('|'), '40|6,90|4,100', 'overloaded (NEST EGG is MOREWATT!\'s since 2026-12-28: no OVERLOAD)');
     });
     const c = realPage('?dev&engine=3d&battles=cards&instinct&uniform&tutorial=skip', MENU(`
     var click = function (q) { var e = Q(q); if (!e) throw new Error('no ' + q); e.click(); }, T = function (q) { var e = Q(q); return e ? e.textContent : ''; };

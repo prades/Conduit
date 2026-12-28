@@ -102,7 +102,7 @@ const MORE = `
     const boot = q => { const c = vm.createContext(makeBrowserSandbox({}, q)); for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), c, { filename: rel }); } catch (e) {} } return s => vm.runInContext(s, c); };
     const run = boot('?engine=3d&battles=cards&instinct&uniform&tutorial=skip');
     check('every pack the game sells has its foil picture and its light, and there is a card\'s back; no picture of a pack that is not', () => {
-        const ids = JSON.parse(run('JSON.stringify(EQUIP_PACKS.concat(EQUIP_PACKS_MAKER).map(p => p.id))')), pics = JSON.parse(run('JSON.stringify(Object.keys(IMG_PACKS))'));
+        const ids = JSON.parse(run('JSON.stringify(EQUIP_PACKS.concat(EQUIP_PACKS_MAKER, EQUIP_PACK_GLYPH).map(p => p.id))')), pics = JSON.parse(run('JSON.stringify(Object.keys(IMG_PACKS))'));
         same(ids.filter(id => pics.indexOf(id) < 0), [], 'packs with no foil'); same(pics.filter(p => p !== 'back' && ids.indexOf(p) < 0), [], 'foils with no pack'); ok(pics.indexOf('back') >= 0, 'no back'); same(ids.filter(id => !run('PACK_OPEN.light.' + id)), [], 'packs with no light');
         same(run('PACK_OPEN.rarity.length'), 7, 'a light a rarity');
     });

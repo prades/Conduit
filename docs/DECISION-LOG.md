@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-28 — Every company in two or three elements; NEWPEAK; GLYPH, two in one; energy cards with real artwork
+- **Decision** (the owner): "we need to hyper fix all the other companies to focus on 2 to 3 elements"; the plan, 35 cards moved and NEWPEAK added (toxic, flux, ice), "Yes,"; "I don't like metal being in Honeywell or honeybee". **GLYPH**, the owner's own company and logo: "Two in one", "Energy only", "Any two, by chance". Every company its own energy card, in real renders ("they need to have actual artwork"; "Go ahead and use that tool for all of them redoing them all except for maybe polish new peak"; "None, make them all"). motherwall: "Fallout shelter", "A: the blast door". The type's tab in each company's make, one place: "Good".
+- **Supersedes** 2026-12-28's company plan (four companies or more in every element, `CARD-REDESIGN.md` §6.12), and an energy card's plain crystal (`CARD-MAKERS.md` §4b).
+- **Consequence:** a moved card has its new company's look and trait; a company's pack deals its own elements' energy.
+- **Open:** NEWPEAK's trait and PRECISION card; GLYPH's price; whether a two-in-one may evolve a follower.
+- **Source:** `CARD-REDESIGN.md` §6.14, `CARD-MAKERS.md` §2c and §4f, `CARD-SHOP.md` §5b.
+
 ### 2026-12-28 — Sounds for attacks landing
 - **Decision** (the owner): "Do the sounds for attacks landing next"; "1691013172123", eight of twenty-four: 1 paper cutter (Slashing), 6 rivet (Piercing), 9 ball in the pocket (Projectile), 10 stamping press (Crushing), 13 floor drops (Earthquake), 17 short circuit (Elemental), 21 coin bounces off (blocked), 23 disc stops (knocked out).
 - **The agent's, provisional:** a sound a damage type; the loudness; many blows at once heard as one.
