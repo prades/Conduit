@@ -12,7 +12,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **FULL TANK:** its 2 starting energy cannot go to the bank; each wears a padlock on the follower's card.
 - **MISWIRE** moves from MOREWATT! to ELSEWHERE, with CONDUIT's picture, so ELECTRIC keeps four companies.
 - **Files:** `js/cubeoptions.js`, `js/cardbattle.js`, `js/habits.js`, `js/battleui.js`, `game.html`, `js/decks.js`, `js/cards.js`, `js/cardmakers.js`, `js/cardinfo.js`, `js/cardicons.js`, `js/effectmarks.js`; `design/cards/makers/studio/*.js`, `img/goods/miswire.webp`; `bible.html`; the tests.
-- **Verified:** @@V@@
+- **Verified:** the full run on `zp` (commit `4a8d613a`, 169 suites, 20.4 min): all passing; new checks for CONVERTER, GRID LINK's rounds and FULL TANK's lock. Looked at in a real browser: the four cards and the padlocks. **Not verified:** on an iPad; by a person; how strong DISCHARGE and MISWIRE are now.
 
 ### Build `2026-11-17zo` · branch `claude/zen-cerf-3m8mq5` (over its own `zn` and main's `2026-11-17zm`; not on main) · FOUR COMPANIES OR MORE IN EVERY ELEMENT: NINE CARDS MOVE, EIGHT ARE NEW
 - **The owner:** "Company plan, build it all. Yes." (`CARD-REDESIGN.md` §6.12; names and numbers provisional).
