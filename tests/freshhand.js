@@ -159,8 +159,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         _cb.round += 3; const c0 = tacticCost('pierce'); o.lwTake = [cardIceTake(), cardThaw(_cb, 'pierce'), c0, cardThawCut(_cb, 'pierce', c0), cardThawCut(_cb, 'pierce', 5)];
         /* FLASH FREEZE */ __deal(['flash_freeze', 'pierce'], []); const d0 = _cb.tc.pool.length + _cb.en.pool.length; o.ff = [cardBattleTeam('flash_freeze'), cardIcePicking(), cardIcePick('tactic', 'pierce'), cardIce(_cb) && cardIce(_cb).id, __hand(_cb), d0 - (_cb.tc.pool.length + _cb.en.pool.length), _cb.tc.used.indexOf('flash_freeze') >= 0];
         return o; })()`);
-    check('the four: PERMAFROST a MODIFY card for a block, cost 1; SNOWBALL a MODIFY card for an attack, free; FLASH FREEZE a DIRECT card, free; LONG WINTER a DIRECT card, cost 1; all ICE, any class, KELVIN+CROSS\'s', () => {
-        same(F4.defs, 'PERMAFROST|modify|ice|111|kelvin / SNOWBALL|modify|ice|000|kelvin / FLASH FREEZE|direct|ice|000|kelvin / LONG WINTER|direct|ice|111|kelvin', 'the four');
+    check('the four: PERMAFROST a MODIFY card for a block, cost 1; SNOWBALL a MODIFY card for an attack, free; FLASH FREEZE a DIRECT card, free; LONG WINTER a DIRECT card, cost 1; all ICE, any class, KELVIN+CROSS\'s but PERMAFROST, MOTHERWALL\'s since 2026-12-28', () => {
+        same(F4.defs, 'PERMAFROST|modify|ice|111|motherwall / SNOWBALL|modify|ice|000|kelvin / FLASH FREEZE|direct|ice|000|kelvin / LONG WINTER|direct|ice|111|kelvin', 'the four');
     });
     check('PERMAFROST: refused with nothing on ice; with a card on ice it goes on a block, whose first real hit does no damage and the next does; SNOWBALL: +15% for each card you have put on ice this battle (one: +15%, three: +45%, never over +60%, none: nothing)', () => {
         same(JSON.stringify(F4.pfNo), '[false,true]', 'nothing on ice'); same(JSON.stringify(F4.pf), '[true,true,true]', 'on its block'); same(JSON.stringify(F4.pfHit), '[0,true]', 'the first hit nothing, the second something');

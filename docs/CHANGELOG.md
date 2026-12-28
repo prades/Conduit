@@ -10,7 +10,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Eight new cards:** FIREWALL, HAZMAT and BREAKWATER on a block; HEAT SEEKER, BLINDSIDE and HEAVY PETAL (a STACKER) on an attack; CAUTERIZE and COLD PACK as a turn. 154 cards in the deck's game.
 - **The robots** play them by the same rules (`FACILITY-CIRCUIT.md` §4).
 - **Files:** `js/cardbattle.js`, `js/cardburn.js`, `js/cardmakers.js`, `js/circuitcards.js`, `js/decks.js`, `js/helpers.js`, `js/cardicons.js`, `js/effectmarks.js`, `js/cardinfo.js`; `design/cards/makers/studio/*.js`, 17 of `img/goods/*.webp`; `bible.html`; `tests/companies.js` (new) and the suites that count the cards.
-- **Verified:** @@V@@
+- **Verified:** the full run on `zo` (commit `d4820e43`, 169 suites, 19.9 min): 164 passing; the five that failed (`dump`, `recycle`, `draw`, `freshhand`, `onehand`) still expected the old companies, or no card going home by a habit; the tests changed, not the game, and all five pass. In a real browser: the eight on the battle screen and all seventeen faces (pictures). **Not verified:** on an iPad; by a person; how much damage each new card adds.
 
 ### Build `2026-11-17zn` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zm`; not on main) · EACH SPECIES HAS A HABIT
 - **The owner:** "Start on the species"; of building the draft with its three picks: "That sounds great." (`CARD-REDESIGN.md` §7).
