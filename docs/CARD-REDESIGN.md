@@ -688,20 +688,20 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 ### 6.14 Every company in two or three elements (the owner, 2026-12-28; the direction **decided**, the plan **Proposed**, nothing built)
 **The ask:** "we need to hyper fix all the other companies to focus on 2 to 3 elements", the day NEWPEAK was asked for with three elements of its own (`CARD-MAKERS.md` §2c). It **supersedes** §6.12's goal of four companies in every element; §6.12's rule stands (the element is the trick, the company is the job).
 
-**The agent's plan, to approve** (picture: `../design/cards/makers/newpeak/2-company-elements.jpg`, counted from the code; the fewest moves that leave no card outside its company's elements: 33 of the 162 deck cards):
+**The agent's plan, to approve** (picture: `../design/cards/makers/newpeak/2-company-elements.jpg`, counted from the code; the fewest moves that leave no card outside its company's elements: 35 of the 162 deck cards):
 
 | Company | Its elements (cards) | Cards that move to it |
 |---|---|---|
-| GRUDGE HEAVY | FIRE 13, ROCK 6, GROUND 5 | LOOSE EARTH, ROCK BOTTOM, HURL |
-| MOTHERWALL | CORE 11, METAL 5, ROCK 2 | BATTERING RAM, ASSEMBLY LINE, HAND-ME-DOWN, QUARRY, RALLY |
-| MOREWATT! | ELECTRIC 16, CORE 4, GROUND 3 | OVERCHARGE, MISWIRE, QUAKE, NEST EGG, TREMOR STEP |
+| GRUDGE HEAVY | FIRE 13, ROCK 6, METAL 4 | ROCK BOTTOM, HURL, PRECISION CUT, BLOOD THINNER |
+| MOTHERWALL | CORE 11, METAL 5, ROCK 2 | ASSEMBLY LINE, HAND-ME-DOWN, IRON SUPPLEMENT, QUARRY, RALLY |
+| MOREWATT! | ELECTRIC 16, CORE 4, GROUND 3 | OVERCHARGE, MISWIRE, QUAKE, NEST EGG, DIRTY WORK |
 | KELVIN+CROSS | ICE 11, FIRE 3, ELECTRIC 2 | FIREWALL, CAUTERIZE |
-| HONEYBANE | TOXIC 10, BLOSSOM 12, METAL 4 | CORRODE, HEAVY PETAL, STAND FIRM, EARLY BLOOM, SHRAPNEL, PRECISION CUT |
-| ELSEWHERE | FLUX 9, WATER 10 | CRUSHING TIDE, BREAKWATER, WASH AWAY, BAIT |
+| HONEYBANE | TOXIC 10, BLOSSOM 12, WATER 2 | CORRODE, HEAVY PETAL, STAND FIRM, EARLY BLOOM, BREAKWATER |
+| ELSEWHERE | FLUX 9, WATER 8, GROUND 5 | CRUSHING TIDE, BAIT, PLANTED FEET, UPHEAVAL, CAVE-IN, LOOSE EARTH |
 | NEWPEAK | TOXIC 2, FLUX 2, ICE 4 | HAZMAT, REAP THE ROT, BLINDSIDE, WARP FIELD, COLD PACK, PERMAFROST, FROSTED GROUND, BACKLASH |
 
-- Every element is made by two companies, but BLOSSOM (HONEYBANE alone) and WATER (ELSEWHERE alone): room for the next company.
-- METAL splits by what it does: PLATES at MOTHERWALL, BLEEDING at HONEYBANE.
+- **METAL is not HONEYBANE's** (the owner, the same day, of the first plan, which had it there: "I don't like metal being in Honeywell or honeybee"). It is GRUDGE HEAVY's (the hits and BLEEDING) and MOTHERWALL's (the PLATES); HONEYBANE has WATER in its place, and GRUDGE HEAVY's GROUND goes to ELSEWHERE (footing and moving) and MOREWATT! (DIG, for energy).
+- Every element is made by two companies, but BLOSSOM (HONEYBANE alone): room for the next company.
 - A card with no element stays where it is; DOUBLE EIGHT (no element at all) and OFFBRAND's four are not touched.
 - **What changes for the player:** a moved card takes its new company's look and trait and loses the old one's (as §6.12's nine did); a company's pack deals energy of its own elements only.
 - **Open:** NEWPEAK's trait; its pack needs a PRECISION card (none of its eight is one: one new card to design); gear is not in the plan (four pieces have an element).
