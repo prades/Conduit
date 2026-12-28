@@ -73717,8 +73717,10 @@ function _ccRoundPlan(R, forms, yours) {
     }
     else if (P.prey === "avenge") {
         N.focus = _ccBest(order[0], yours, forms, nearest);
-        for (const a of forms)
-            N.prey.set(a, _ccAvenge(a, yours) || (okT(a, N.focus) ? N.focus : null));
+        for (const a of forms) {
+            const v = _ccAvenge(a, yours), hit = t => _cbCanHit(a, t, "basic");
+            N.prey.set(a, (v && hit(v) ? v : _ccBest(a, ok(a).filter(hit), forms, t => t.health)) || v || (okT(a, N.focus) ? N.focus : null));
+        }
         if (P.hurtBlocks) {
             const hurt = forms.length < 2 ? null : forms.filter(a => a.maxHealth > 0 && a.health < a.maxHealth * P.hurtBlocks && !cardBattleBlockTired(a) && _cbFoeBlockP(a) > 0 && _ccThreat(a, yours)).sort((p, q) => p.health / p.maxHealth - q.health / q.maxHealth)[0];
             if (hurt) {
@@ -73734,6 +73736,7 @@ function _ccRoundPlan(R, forms, yours) {
             }
         }
         N.line = P.line;
+        _ccLineUp(R, N, forms, yours);
     }
     else if (P.prey === "spread") {
         for (const a of order) {
@@ -73840,6 +73843,41 @@ function _ccRoundPlan(R, forms, yours) {
         }
     }
     return N;
+}
+function _ccHeldKey(r) { return (_cb.fights || 0) * 1e4 + r; }
+function _ccLineUp(R, N, forms, yours) {
+    if (!N.line || !N.focus || !R.home || R.lineAt === _ccHeldKey(_cb.round))
+        return false;
+    const free = forms.filter(a => !N.block.has(a) && R.home.has(a));
+    if (!free.length)
+        return false;
+    const stood = new Set(forms.concat(yours).map(u => { const q = _cbSq(u); return cardHexKey(q[0], q[1]); }));
+    const held = a => a._ccHeldAt === _ccHeldKey(_cb.round - 1), far = free.filter(a => { if (yours.some(t => _cbCanHit(a, t, "basic")))
+        return false; if (held(a))
+        return true; const h = R.home.get(a); return !cardHexDisc(h[0], h[1], N.line).some(c => !stood.has(cardHexKey(c[0], c[1])) && yours.some(t => _cbHitsFrom(c[0], c[1], a, t, "basic"))); });
+    if (!far.length || (far.length * 2 < free.length && !far.some(held)))
+        return false;
+    if (far.filter(a => { if (held(a))
+        return false; const h = R.home.get(a); return _cbHexDist(a, N.focus) > _cbHexDist({ x: h[0], y: h[1] }, N.focus); }).length * 2 > far.length)
+        return false;
+    const at = h => ({ x: h[0], y: h[1] }), sum = L => L.reduce((n, h) => n + _cbHexDist(at(h), N.focus), 0), H = forms.filter(a => R.home.has(a)).map(a => R.home.get(a)), d0 = sum(H);
+    let best = null, bd = d0;
+    for (const n of cardHexNb(H[0][0], H[0][1])) {
+        const dx = n[0] - H[0][0], dy = n[1] - H[0][1], d = sum(H.map(h => [h[0] + dx, h[1] + dy]));
+        if (d < bd - 1e-6) {
+            bd = d;
+            best = [dx, dy];
+        }
+    }
+    if (!best)
+        return false;
+    R.lineAt = _ccHeldKey(_cb.round);
+    for (const a of forms) {
+        const h = R.home.get(a);
+        if (h)
+            R.home.set(a, cardHex(h[0] + best[0], h[1] + best[1]));
+    }
+    return true;
 }
 function _ccPressed(forms, yours) { const th = forms.filter(a => _ccThreat(a, yours)); return th.some(a => a.health < a.maxHealth * CIRCUIT_PLAN.hurt) || th.length * 2 >= forms.length; }
 function _ccTeam(R, N, forms, yours) {
@@ -74606,11 +74644,20 @@ function circuitWalkTrim(a, walk) {
     if (!h)
         return walk;
     const out = [], H = { x: h[0], y: h[1] };
+    let lim = Math.max(R.plan.line, _cbHexDist(a, H));
+    const own = a._ccHeldAt === _ccHeldKey(_cb.round - 1) && R.lineAt !== _ccHeldKey(_cb.round);
+    if (own)
+        lim++;
     for (const c of walk) {
-        if (_cbHexDist({ x: c[0], y: c[1] }, H) > R.plan.line)
+        const e = _cbHexDist({ x: c[0], y: c[1] }, H);
+        if (e > lim)
             break;
+        if (!own && e <= R.plan.line)
+            lim = R.plan.line;
         out.push(c);
     }
+    if (!out.length)
+        a._ccHeldAt = _ccHeldKey(_cb.round);
     return out.length ? out : null;
 }
 function circuitCardsSlot(a, prey, glitch) {
