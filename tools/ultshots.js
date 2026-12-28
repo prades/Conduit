@@ -35,8 +35,12 @@ function serve() { return new Promise(res => { const s = http.createServer((q, r
             const u = _sc.subj; if (!u || !showcaseIdle() || typeof cardShapeFor !== 'function') return false;
             _cb.acted.clear(); _cb.cd.clear(); if (_cb.charge) _cb.charge.clear(); u.health = u.maxHealth; u.ultimateCharge = 100;
             for (const n of [2, 3]) { _scLay(n); const S = cardShapeFor(u, 'ult', null, _sc.dummy); if (S && S.ok && cardBattlePlay(u, 'ult', null, _sc.dummy, true)) { _sc.busy = true; _sc.playing = 'ult'; _sc.t0 = _scF(); return true; } }
+            // (LAUNCH THE TEAM, the ACCELERATOR BUG's, throws its friends: two of its own element stand beside it for the picture)
+            if (typeof METAL_MOVES !== 'undefined' && METAL_MOVES.ult[u.evolved] === 'launch') { _scLay(3); const at = _cb.slots.get(u), nb = cardHexNb(at.x, at.y).filter(c => c[0] <= at.x + 0.1 && Math.abs(c[1] - at.y) > 0.3).slice(0, 2);
+                [['brawler', nb[0]], ['sniper', nb[1]]].forEach(([role, c]) => { const f = c && _scFollower({ element: u.element, role, evolved: true, level: u.level, cards: 0 }, c); if (!f) return; _sc.extra.push(f); if (_cb.squad.indexOf(f) < 0) _cb.squad.push(f); _cb.slots.set(f, { x: c[0], y: c[1] }); f.x = f.visualX = c[0]; f.y = f.visualY = c[1]; });
+                const S = cardShapeFor(u, 'ult', null, _sc.dummy); if (S && S.ok && cardBattlePlay(u, 'ult', null, _sc.dummy, true)) { _sc.busy = true; _sc.playing = 'ult'; _sc.t0 = _scF(); return true; } window.__why = S && S.why; }
             _scLay(SHOWCASE.far[0]); return false; })());
-        if (!played) { console.log(e.form + ': no Ultimate played'); continue; }
+        if (!played) { console.log(e.form + ': no Ultimate played ' + await pg.evaluate(() => window.__why || '')); continue; }
         const t0 = Date.now(), shots = [];
         for (let i = 0; Date.now() - t0 < ULT.for; i++) {
             await pg.screenshot({ path: tmp(i) + '.png' });

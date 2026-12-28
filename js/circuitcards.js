@@ -69,6 +69,14 @@ const CIRCUIT_DECKS = {
         { energy: { rock: 10 }, tactics: { charge: 3, heavy_blow: 2, breakthrough: 1, guard_break: 1, raw_power: 1, finish: 1, heavy_load: 1, hold_the_line: 1 } },
         { energy: { rock: 11 }, tactics: { charge: 2, heavy_blow: 2, breakthrough: 1, guard_break: 1, raw_power: 1, finish: 2, heavy_load: 1, dump_truck: 1, hold_the_line: 1 } },
         { energy: { rock: 12 }, tactics: { charge: 2, heavy_blow: 2, breakthrough: 1, guard_break: 2, raw_power: 1, finish: 1, heavy_load: 1, dump_truck: 1, landslide: 1, hold_the_line: 1 } } ] },
+    // SIR SALVAGE, METAL's (the owner, 2026-12-28; docs/METAL-LINE.md §7): "fast at first", then, once you have beaten him twice, "a longer, defensive game". His first two stages are attack cards and the cut:
+    // PRECISION CUT opens a wound, BLOOD THINNER keeps it open, SILVERHOOD's knives find it; his last two are FORGE (js/forge.js): HAMMERED IN and LAYERED STEEL put PLATES on, IRON SUPPLEMENT and HAND-ME-DOWN
+    // spend them well, BATTERING RAM hits with them, and at his last SHRAPNEL throws them off. Not ASSEMBLY LINE: no robot plays a RESONANCE card yet (docs/FACILITY-CIRCUIT.md §4). The agent's decks, PROVISIONAL.
+    salvage: { stages: [
+        { energy: { metal: 10 }, tactics: { precision_cut: 2, blood_thinner: 1, charge: 2, heavy_blow: 2, finish: 1, raw_power: 1, hold_the_line: 1 } },
+        { energy: { metal: 10 }, tactics: { precision_cut: 3, blood_thinner: 1, charge: 2, heavy_blow: 2, finish: 1, raw_power: 1, hold_the_line: 1 } },
+        { energy: { metal: 11 }, tactics: { hammered_in: 3, layered_steel: 3, brace: 1, iron_supplement: 1, hand_me_down: 1, battering_ram: 1, precision_cut: 1, hold_the_line: 1 } },
+        { energy: { metal: 12 }, tactics: { hammered_in: 3, layered_steel: 2, brace: 1, iron_supplement: 1, hand_me_down: 1, battering_ram: 2, shrapnel: 2, hold_the_line: 1 } } ] },
     // THE ARENA'S FOUR, A DECK FOR EACH OF ITS FOUR STAGES (the owner, 2026-12-18: "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; "Build from the
     // drafts"; docs/FACILITY-CIRCUIT.md §2.12). Their cards are §2.9's draft (never approved) as nearly as today's cards and the robots' side allow: the draft's cards a robot cannot play yet
     // (a block card, a card that moves its own form, a second turn) and the ones the game has not are left out and listed in §4, stage RI; today's cards of the same archetype stand in.
@@ -148,8 +156,16 @@ const CIRCUIT_PLAY = {
     // prey is the one of yours nearest it, and its other forms go for the same one; it never blocks (it heals as it chews), its others may when hurt; in reach it chews, and casts BREATHE IN only to drag
     // in what it cannot reach (`chew`); its side's spare energy is gathered on it for FEEDING FRENZY (circuitCardsRoundEnd). The rules the agent's, PROVISIONAL
     rock: { blocks: true, prey: "grind", chew: true },
+    // COLLECTOR (SIR SALVAGE, metal; the owner, 2026-12-28: fast at first, and from your second win over him on a longer, defensive game). His fast game: DEADWEIGHT rolls at the one of yours nearest it, the others go
+    // for whoever is BLEEDING (`wound`: the one with least health of those a form can strike now, else the same one as DEADWEIGHT), and none blocks. `late`, his play from that stage on: BULWARK's line (each goes for
+    // the one that struck it, stays within `line` hexes of where it began, blocks when hurt or on guard), and its Brawler hammers cards on till it wears `forge` PLATES, though it could strike. The rules the
+    // agent's, PROVISIONAL
+    metal: { blocks: false, prey: "wound", late: { stage: 3, play: { blocks: true, prey: "avenge", hurtBlocks: 0.6, line: 2, guards: true, forge: 2 } } },
     other: { blocks: true, prey: "front" },
 };
+// ITS PLAY AT THE STAGE IT IS ON: a style with a `late` changes to that from its stage on (SIR SALVAGE's, after two wins over him); every other style is the same at every stage. True of a robot whose play has changed (js/circuit.js: its words)
+function circuitPlayLate(r) { const D = r && (r.def || r), L = D && CIRCUIT_PLAY[D.style] ? CIRCUIT_PLAY[D.style].late : null; return !!L && typeof circuitStageOf === "function" && circuitStageOf(D.id) >= L.stage; }
+function circuitPlayOf(def) { const P = CIRCUIT_PLAY[def.style] || CIRCUIT_PLAY.other; return circuitPlayLate(def) ? P.late.play : P; }
 // (WARDEN, blossom: no robot of theirs yet; its plan is written with its robot, §2.8.)
 // ONE DECK, A HAND OF SIX, THE DRAW BY INSTINCT (the owner, 2026-12-19, of the robots: "Yes, same rule"): its hand at most its own Instinct level, six at the top (2026-12-20, as yours,
 // js/cardbattle.js _cbHandMax; it was six at every level), its round's draw its own Instinct level (1 at the start, 6 at the top, off the top); its cards stay in its hand (DECK_RULE, _cbPile*).
@@ -198,7 +214,7 @@ function circuitCardsBegin() {
     const U = def && typeof circuitActiveLineup === "function" ? circuitActiveLineup(def.id) : null;   // (what the Circuit's tutorial asked of it: an egg to evolve mid-fight, js/circuit.js circuitLineup)
     const D = def ? circuitDeckOf(def.id, null, !!(U && U.tut)) : null; if (!D || typeof cardBattleDeckOn !== "function" || CARD_BATTLE.deck !== true || CARD_BATTLE.energy !== true) return;
     const style = def.style;
-    _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: [], used: [], hand: [], dull: [], on: new Map(), chips: [], order: _cb.foes.filter(f => f && !f.showcaseDummy), at: 0 }, tc: { pool: [], used: [], hand: [], dull: [] }, pile: [], opened: false,   /* (`draw` on each and Instinct's `picks`, read by nothing since ONE DECK, REMOVED 2026-12-20) */
+    _cb.rob = { id: def.id, name: def.name, style, P: circuitPlayOf(def), en: { pool: [], used: [], hand: [], dull: [], on: new Map(), chips: [], order: _cb.foes.filter(f => f && !f.showcaseDummy), at: 0 }, tc: { pool: [], used: [], hand: [], dull: [] }, pile: [], opened: false,   /* (`draw` on each and Instinct's `picks`, read by nothing since ONE DECK, REMOVED 2026-12-20) */
         inst: { ticks: 0, level: INSTINCT.start, el: {} }, plays: new Map(), played: [], shield: false, round: 0, plan: null, links: [], home: new Map(), save: null, dullAt: null, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
     if (typeof diceRobotLevels === "function") { const st = def.rim !== undefined ? circuitArenaStage() : 1; for (const f of _cb.foes) if (f && f.circuitRobot === def.id) diceRobotLevels(f, st); }   // (THE ARENA'S DICE LEVELS, by stage: js/dicekits.js)
     const one = cardBattleOneHand(), tut = !!(U && U.tut); if (one) { _cb.rob.en.gives = tut; _cbDeckEnergy(_cb.rob, tut ? [] : D.energy); }   // (ONE HAND, as yours; the tutorial's battles keep Instinct's energy)
@@ -502,6 +518,10 @@ function _ccRoundPlan(R, forms, yours) {
         const G = N.chewer = forms.find(_ccChewer) || null, lead = G || order[0];
         N.focus = _ccBest(lead, ok(lead), forms, t => _cbHexDist(lead, t));
         for (const a of forms) N.prey.set(a, okT(a, N.focus) ? N.focus : _ccBest(a, ok(a), forms, t => _cbHexDist(a, t)));
+    } else if (P.prey === "wound") {   // COLLECTOR's fast game: its Brawler at the nearest of yours to it, the others at one BLEEDING, else the same one
+        const lead = forms.find(a => a.role === "brawler") || order[0], cut = yours.filter(t => t.bleeding > 0);
+        N.focus = _ccBest(lead, ok(lead), forms, t => _cbHexDist(lead, t));
+        for (const a of forms) { const L = a === lead ? [] : ok(a).filter(t => cut.indexOf(t) >= 0), now = L.filter(t => _cbCanHit(a, t, "basic")); N.prey.set(a, L.length ? _ccBest(a, now.length ? now : L, forms, t => t.health) : okT(a, N.focus) ? N.focus : _ccBest(a, ok(a), forms, t => _cbHexDist(a, t))); }
     } else if (P.prey === "hunt") {   // HUNTER: slows first (its setter), then all on the slowed one or the weakest
         const slowed = yours.filter(_ccSlow);
         if (slowed.length) N.focus = _ccBest(order[0], slowed, forms, t => t.health);
@@ -709,7 +729,7 @@ function _ccMetal(R, N, a, play, reach, keep, forms, yours, afford) {
         if (C.shrap) { if (forgeN(a) < 3 || _ccWithin(a, C.shrap).length < (idle ? 1 : 2)) continue; }
         else if (C.swallow) { if (!forgeN(a) || a.health > a.maxHealth * (1 - C.iron) || !(idle || a.health < a.maxHealth * CIRCUIT_PLAN.hurt)) continue; }
         else if (C.thin) { if (!idle || !forgeBleeders(yours).length) continue; }
-        else { L = idle ? _ccForgePick(R, a, forms, id) : []; if (!L.length) continue; }
+        else { L = idle || (R.P.forge && a.role === "brawler" && forgeN(a) < R.P.forge) ? _ccForgePick(R, a, forms, id) : []; if (!L.length) continue; }   // (SIR SALVAGE's longer game: its Brawler hammers first, though it could strike)
         const paid = _ccWayPay(a, id, way); if (!paid) continue; _ccUse(id, way, a, paid); if (L) { for (const x of L) R.tc.hand.splice(R.tc.hand.indexOf(x), 1); play.forge = L; } play.act = id; play.way = way; play.paid = paid; play.why = null; return true; }
     return false;
 }

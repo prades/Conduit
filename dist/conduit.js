@@ -13,7 +13,7 @@ const ELEMENTS = [
     { id: "water", label: "WATER", color: "#2f8cff", unfound: true, hadFound: true },
     { id: "ground", label: "GROUND", color: "#b9925e", unfound: true, hadFound: true },
     { id: "rock", label: "ROCK", color: "#e89a2c", unfound: true, hadFound: true },
-    { id: "metal", label: "METAL", color: "#7d93b8", unfound: true },
+    { id: "metal", label: "METAL", color: "#7d93b8", unfound: true, hadFound: true, cardsWait: true },
     { id: "none", label: "NEUTRAL", color: "#b4bcc8", none: true }
 ];
 function elementsFound() { return ELEMENTS.filter(e => !e.converted && !e.unfound && !e.none).map(e => e.id); }
@@ -546,6 +546,7 @@ const IMG_MAP = {
     "img/hud/robot-carrier.png": "img/hud/robot-carrier.webp?v=7966ba5a",
     "img/hud/robot-gravel.png": "img/hud/robot-gravel.webp?v=0dd4bdf9",
     "img/hud/robot-hit.png": "img/hud/robot-hit.webp?v=00188c2b",
+    "img/hud/robot-salvage.png": "img/hud/robot-salvage.webp?v=9b410434",
     "img/hud/robot-stand.png": "img/hud/robot-stand.webp?v=155ac5f9",
     "img/hud/robot-suds.png": "img/hud/robot-suds.webp?v=7a086d82",
     "img/props/bridge.png": "img/props/bridge.webp?v=34076fb3",
@@ -16547,7 +16548,7 @@ function tacticIs(id) { return typeof CARD_CHANCE !== "undefined" && !!CARD_CHAN
 function tacticBanned(id) { const d = tacticDef(id); return !!d && !!d.banned; }
 function tacticStarter(id) { const d = tacticDef(id); return !!d && !!d.starter; }
 function tacticBudget(id) { const d = tacticDef(id); return !!d && !!d.budget; }
-function tacticFound(id) { const el = tacticDef(id) ? tacticDef(id).el : null, e = el && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return !e || !e.unfound || !!e.hadFound || (typeof testChamberOn === "function" && testChamberOn()); }
+function tacticFound(id) { const el = tacticDef(id) ? tacticDef(id).el : null, e = el && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return !e || !e.unfound || (!!e.hadFound && (!e.cardsWait || elementHad(e.id))) || (typeof testChamberOn === "function" && testChamberOn()); }
 function tacticD8(id) { return tacticStarter(id) || tacticBudget(id); }
 const STARTER_PACK = { name: "DOUBLE EIGHT STARTER PACK", cards: { jab: 2, hunker: 2, steady: 2 } };
 let deckPackHad = false;
@@ -28405,10 +28406,12 @@ function infoEntries() {
     const mult = (a, d) => typeof getElementMultiplier === "function" ? getElementMultiplier(a, d) : 1;
     const beats = id => (typeof ELEMENT_BEATS !== "undefined" && ELEMENT_BEATS[id]) || [], beatenBy = id => (typeof ELEMENT_BEATEN_BY !== "undefined" && ELEMENT_BEATEN_BY[id]) || [];
     const elCol = id => (ELEMENTS.find(x => x.id === id) || {}).color || "#8890a0", elNames = l => { const n = l.map(_ipElName); return n.length < 3 ? n.join(" and ") : n.slice(0, -1).join(", ") + " and " + n[n.length - 1]; };
+    const robotOf = id => (typeof CIRCUIT !== "undefined" && CIRCUIT.robots.find(r => r.style === id && r.rim === undefined)) || null, foundRow = id => ["FOUND", robotOf(id) ? "beat " + robotOf(id).name : "not yet", UI_GOLD];
+    const foundSay = id => { const r = robotOf(id), L = _ipElName(id); return !r ? "No follower, egg or energy card is " + L + " yet." : "It is found by beating " + r.name + ", its robot in The Underground: " + (r.prize && r.prize.egg ? "the first win gives a " + L + " egg, and " + L + " cards come in packs and the card shop from then on." : "each win gives a " + L + " energy card, and " + L + " cards come in packs and the card shop from the first."); };
     const wheelRows = id => beats(id).map(e => ["BEATS", _ipElName(e), elCol(e)]).concat(beatenBy(id).map(e => ["WEAK TO", _ipElName(e), elCol(e)]));
     add("wheel", "elements", "THE CHART", UI_GOLD, "Twelve elements, on every hit", ["Twelve elements, and each one beats three others: a hit of an element that beats its target's does ×" + mult("fire", "ice") + "; the other way round ×" + mult("ice", "fire") + "; any other pair is even. Each element's entry says which it beats and which beat it.",
-        "GROUND, ROCK, LIGHT and METAL are not in the game yet.",
-        "It runs on every hit, your followers' and the creatures' alike, against anything that has an element. A follower's element comes from the energy card it holds (ENERGY CARDS); one with none is NEUTRAL, and its hits are plain."], [["BEATS", "×" + mult("fire", "ice"), "#7fffb0"], ["BEATEN BY", "×" + mult("ice", "fire"), "#ff8a7a"], ["ELEMENTS", "12 · 4 not in the game yet", UI_GOLD]]);
+        "LIGHT is not in the game yet. WATER, GROUND, ROCK and METAL are found in The Underground, by beating the robot that plays them.",
+        "It runs on every hit, your followers' and the creatures' alike, against anything that has an element. A follower's element comes from the energy card it holds (ENERGY CARDS); one with none is NEUTRAL, and its hits are plain."], [["BEATS", "×" + mult("fire", "ice"), "#7fffb0"], ["BEATEN BY", "×" + mult("ice", "fire"), "#ff8a7a"], ["ELEMENTS", "12 · 1 not in the game yet", UI_GOLD]]);
     ELEMENTS.forEach(el => {
         if (el.none)
             return;
@@ -28419,8 +28422,8 @@ function infoEntries() {
             add("el_" + el.id, "elements", L, el.color, "Beats " + names(more.beats).toLowerCase() + ", weak to " + names(more.beatenBy).toLowerCase(), ["A " + L + " follower hits " + names(more.beats) + " for ×" + mult(el.id, more.beats[0]) + " and " + names(more.beatenBy) + " for ×" + mult(el.id, more.beatenBy[0]) +
                     "; " + names(more.beats) + " hit it for ×" + mult(more.beats[0], el.id) + ", and " + names(more.beatenBy) + " for ×" + mult(more.beatenBy[0], el.id) + ".",
                 "Its status is SOAKED: for " + sec(S.frames) + " the electric, toxic and ice parts of a hit on a soaked unit, and its poison, do ×" + S.extra + "; in a card battle it has a " + Math.round(S.turnChance * 100) + "% chance each turn to lose that turn.",
-                "No follower, egg, creature or energy card is " + L + " yet: its forms are not in the game."], wheelRows(el.id)
-                .concat([["SOAKED", "electric · toxic · ice ×" + S.extra + " · " + Math.round(S.turnChance * 100) + "% lose a turn · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
+                foundSay(el.id)], wheelRows(el.id)
+                .concat([["SOAKED", "electric · toxic · ice ×" + S.extra + " · " + Math.round(S.turnChance * 100) + "% lose a turn · " + sec(S.frames), el.color], foundRow(el.id)]));
             return;
         }
         if (el.id === "ground") {
@@ -28428,21 +28431,21 @@ function infoEntries() {
             const chance = typeof PRIMARY_STATUS_CHANCE === "number" ? Math.round(PRIMARY_STATUS_CHANCE * 100) + "%" : "25%";
             add("el_" + el.id, "elements", L, el.color, "Beats " + elNames(b).toLowerCase() + ", weak to " + elNames(w).toLowerCase(), ["A " + L + " follower hits " + elNames(b) + " for ×" + mult(el.id, b[0]) + " and " + elNames(w) + " for ×" + mult(el.id, w[0]) + "; " + elNames(b) + " hit it for ×" + mult(b[0], el.id) + ", and " + elNames(w) + " for ×" + mult(w[0], el.id) + ".",
                 "Its status is SLOWED: the everyday hits of its forms slow the target on " + chance + " of hits, to ×" + S.factor + " of its speed for " + sec(S.frames) + ".",
-                "No follower, egg or energy card is " + L + " yet: its forms are not in the game."], wheelRows(el.id).concat([["SLOWED", chance + " of hits · ×" + S.factor + " speed · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
+                foundSay(el.id)], wheelRows(el.id).concat([["SLOWED", chance + " of hits · ×" + S.factor + " speed · " + sec(S.frames), el.color], foundRow(el.id)]));
             return;
         }
         if (el.id === "metal") {
             const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id), S = typeof PRIMARY_STATUS_FX !== "undefined" && PRIMARY_STATUS_FX.bleed ? PRIMARY_STATUS_FX.bleed : { frames: 360 }, chance = typeof PRIMARY_STATUS_CHANCE === "number" ? Math.round(PRIMARY_STATUS_CHANCE * 100) + "%" : "25%";
             add("el_" + el.id, "elements", L, el.color, "Beats " + elNames(b).toLowerCase() + ", weak to " + elNames(w).toLowerCase(), ["A " + L + " follower hits " + elNames(b) + " for ×" + mult(el.id, b[0]) + " and " + elNames(w) + " for ×" + mult(el.id, w[0]) + "; " + elNames(b) + " hit it for ×" + mult(b[0], el.id) + ", and " + elNames(w) + " for ×" + mult(w[0], el.id) + ".",
                 "Its status is BLEEDING: the everyday hits of its forms cut the target on " + chance + " of hits, and it loses health for " + sec(S.frames) + ". Another everyday METAL hit starts the time over; the cut stays the same strength.",
-                "No follower, egg or energy card is " + L + " yet: its forms are not in the game."], wheelRows(el.id).concat([["BLEEDING", chance + " of hits · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
+                foundSay(el.id)], wheelRows(el.id).concat([["BLEEDING", chance + " of hits · " + sec(S.frames), el.color], foundRow(el.id)]));
             return;
         }
         if (el.id === "rock") {
             const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id);
             add("el_" + el.id, "elements", L, el.color, "Beats " + elNames(b).toLowerCase() + ", weak to " + elNames(w).toLowerCase(), ["A " + L + " follower hits " + elNames(b) + " for ×" + mult(el.id, b[0]) + " and " + elNames(w) + " for ×" + mult(el.id, w[0]) + "; " + elNames(b) + " hit it for ×" + mult(b[0], el.id) + ", and " + elNames(w) + " for ×" + mult(w[0], el.id) + ".",
                 "Its everyday hits put no status on.",
-                "No follower, egg or energy card is " + L + " yet: its forms are not in the game."], wheelRows(el.id).concat([["FOUND", "not yet", UI_GOLD]]));
+                foundSay(el.id)], wheelRows(el.id).concat([foundRow(el.id)]));
             return;
         }
         if (el.id === "blossom") {
@@ -60709,6 +60712,8 @@ function _dlgRobotPic(col, id) {
         return _dlgSudsPic();
     if (id === "gravel")
         return _dlgGravelPic();
+    if (id === "salvage")
+        return _dlgBodyPic("img/hud/robot-salvage.png");
     if (id === "clinic_hit" || id === "clinic_stand")
         return _dlgBodyPic(id === "clinic_hit" ? "img/hud/robot-hit.png" : "img/hud/robot-stand.png");
     if (_dlgRobots[col])
@@ -70071,6 +70076,7 @@ const CIRCUIT = {
         { id: "brak", style: "ground", name: "BRAK", forms: ["dustjaw", "adobe", "dustfeeler"], level: 7, toward: [0, 1], dist: 7, room: "sd_sw_storage", near: "bur_underground", prize: { egg: "ground" } },
         { id: "suds", style: "water", name: "SUDS", forms: ["hydrastone", "tidestrider", "divepod"], level: 7, toward: [0, 1], dist: 7, room: "sd_purification" },
         { id: "gravel", style: "rock", name: "GRAVEL", forms: ["grindstone", "capstone", "amberlash"], level: 7, toward: [0, 1], dist: 7, room: "sd_east_rubble", prize: { egg: "rock" } },
+        { id: "salvage", style: "metal", name: "SIR SALVAGE", forms: ["deadweight", "silverhood", "acceleratorbug"], level: 7, toward: [0, 1], dist: 7, room: "sd_sw_plaza", prize: { egg: "metal" } },
         { id: "carrier_core", style: "core", name: "CORE CARRIER", forms: ["jellyram", "hornshell", "hammerslug"], level: 4, toward: [0, 1], dist: 0, room: "arena", rim: 0 },
         { id: "carrier_toxic", style: "toxic", name: "TOXIC CARRIER", forms: ["seeper", "rotshard", "blightspider"], level: 4, toward: [0, 1], dist: 0, room: "arena", rim: 1 },
         { id: "carrier_electric", style: "electric", name: "ELECTRIC CARRIER", forms: ["electroskink", "thunderhead", "hovershell"], level: 4, toward: [0, 1], dist: 0, room: "arena", rim: 2 },
@@ -70126,6 +70132,15 @@ const CIRCUIT = {
             loseAgain: "...Huh. You didn't crack this time either. Fair is fair.",
             win: "Ground to dust. Sweep up your squad and come back.",
             energy: "A ROCK energy card. Try my element sometime. It never backs up." },
+        salvage: { hello: "Hail, good traveller! Sir Salvage, at thy service. Wilt thou cross blades with a humble collector?",
+            helloAgain: "Thou art returned! And I have found a new shoulder plate. Shall we?",
+            challenge: "Have at thee! Mind the loose bits!",
+            lose: "Well fought! I yield, and gladly. Take this egg. 'Tis METAL, the finest thing I ever found.",
+            loseAgain: "Bested again! I bow to thee, and mean it.",
+            win: "A noble effort. Rest thy squad, and come again. I shall be here, sorting bolts.",
+            energy: "A METAL energy card for thee. Try mine element sometime. It weareth well.",
+            late: { helloAgain: "Twice bested, I have learned patience. Today I keep my guard up. Shall we?",
+                challenge: "No haste this time. Come, break upon my armour!" } },
         carrier_core: { hello: "I hold this side of the rim. Do you want to try the wall?",
             helloAgain: "The wall is still here. Do you want to try it again?",
             challenge: "Hit me. Then I hit back.",
@@ -70481,7 +70496,7 @@ function _ciAskTick() {
         if (r.id === "suds" && circuitSudsTalk(r))
             return;
     }
-    const L = CIRCUIT.lines[r.id], quiet = typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r), t = quiet ? circuitTutorialQuietAsk(r) : L && (((r.wins || 0) + (r.losses || 0) > 0 || r.beaten) && L.helloAgain || L.hello);
+    const L = CIRCUIT.lines[r.id], quiet = typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r), t = quiet ? circuitTutorialQuietAsk(r) : L && ((L.late && circuitPlayLate(r) && L.late.helloAgain) || ((r.wins || 0) + (r.losses || 0) > 0 || r.beaten) && L.helloAgain || L.hello);
     if (!t)
         return;
     _ci.ask = r;
@@ -70550,7 +70565,7 @@ function _ciTalk(r, moment) {
     if (typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r))
         return false;
     const again = moment === "challenge" ? (r.wins || 0) + (r.losses || 0) > 0 : moment === "lose" ? (r.wins || 0) > 1 : moment === "win" ? (r.losses || 0) > 1 : false;
-    const t = (again && L[moment + "Again"]) || L[moment];
+    const t = (L.late && circuitPlayLate(r) && L.late[moment]) || (again && L[moment + "Again"]) || L[moment];
     if (!t)
         return false;
     dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":" + moment + ":" + (r.wins || 0) + ":" + (r.losses || 0), group: "circuit:" + r.id, now: true, life: moment === "challenge" ? CIRCUIT.talkLife : 0 });
@@ -71740,6 +71755,12 @@ const CIRCUIT_DECKS = {
             { energy: { rock: 11 }, tactics: { charge: 2, heavy_blow: 2, breakthrough: 1, guard_break: 1, raw_power: 1, finish: 2, heavy_load: 1, dump_truck: 1, hold_the_line: 1 } },
             { energy: { rock: 12 }, tactics: { charge: 2, heavy_blow: 2, breakthrough: 1, guard_break: 2, raw_power: 1, finish: 1, heavy_load: 1, dump_truck: 1, landslide: 1, hold_the_line: 1 } }
         ] },
+    salvage: { stages: [
+            { energy: { metal: 10 }, tactics: { precision_cut: 2, blood_thinner: 1, charge: 2, heavy_blow: 2, finish: 1, raw_power: 1, hold_the_line: 1 } },
+            { energy: { metal: 10 }, tactics: { precision_cut: 3, blood_thinner: 1, charge: 2, heavy_blow: 2, finish: 1, raw_power: 1, hold_the_line: 1 } },
+            { energy: { metal: 11 }, tactics: { hammered_in: 3, layered_steel: 3, brace: 1, iron_supplement: 1, hand_me_down: 1, battering_ram: 1, precision_cut: 1, hold_the_line: 1 } },
+            { energy: { metal: 12 }, tactics: { hammered_in: 3, layered_steel: 2, brace: 1, iron_supplement: 1, hand_me_down: 1, battering_ram: 2, shrapnel: 2, hold_the_line: 1 } }
+        ] },
     carrier_core: { stages: [
             { energy: { core: 8, none: 2 }, tactics: { heavy_blow: 2, backlash: 2, guard_break: 1, pushback: 2, brace: 2, nest_egg: 1 } },
             { energy: { core: 8, none: 2 }, tactics: { heavy_blow: 2, backlash: 2, guard_break: 1, pushback: 2, brace: 2, nest_egg: 1, hold_the_line: 1 } },
@@ -71775,8 +71796,11 @@ const CIRCUIT_PLAY = {
     flux: { blocks: true, prey: "stray", pull: true, retreat: 0.5 },
     water: { blocks: true, prey: "spread", fresh: true, tidePull: true },
     rock: { blocks: true, prey: "grind", chew: true },
+    metal: { blocks: false, prey: "wound", late: { stage: 3, play: { blocks: true, prey: "avenge", hurtBlocks: 0.6, line: 2, guards: true, forge: 2 } } },
     other: { blocks: true, prey: "front" },
 };
+function circuitPlayLate(r) { const D = r && (r.def || r), L = D && CIRCUIT_PLAY[D.style] ? CIRCUIT_PLAY[D.style].late : null; return !!L && typeof circuitStageOf === "function" && circuitStageOf(D.id) >= L.stage; }
+function circuitPlayOf(def) { const P = CIRCUIT_PLAY[def.style] || CIRCUIT_PLAY.other; return circuitPlayLate(def) ? P.late.play : P; }
 function _ccRob() { return typeof _cb !== "undefined" && _cb && _cb.rob ? _cb.rob : null; }
 function circuitCardsOn() { return !!_ccRob() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn(); }
 function circuitCardsState() { const R = _ccRob(); if (!R)
@@ -71823,7 +71847,7 @@ function circuitCardsBegin() {
     if (!D || typeof cardBattleDeckOn !== "function" || CARD_BATTLE.deck !== true || CARD_BATTLE.energy !== true)
         return;
     const style = def.style;
-    _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: [], used: [], hand: [], dull: [], on: new Map(), chips: [], order: _cb.foes.filter(f => f && !f.showcaseDummy), at: 0 }, tc: { pool: [], used: [], hand: [], dull: [] }, pile: [], opened: false,
+    _cb.rob = { id: def.id, name: def.name, style, P: circuitPlayOf(def), en: { pool: [], used: [], hand: [], dull: [], on: new Map(), chips: [], order: _cb.foes.filter(f => f && !f.showcaseDummy), at: 0 }, tc: { pool: [], used: [], hand: [], dull: [] }, pile: [], opened: false,
         inst: { ticks: 0, level: INSTINCT.start, el: {} }, plays: new Map(), played: [], shield: false, round: 0, plan: null, links: [], home: new Map(), save: null, dullAt: null, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
     if (typeof diceRobotLevels === "function") {
         const st = def.rim !== undefined ? circuitArenaStage() : 1;
@@ -72503,6 +72527,14 @@ function _ccRoundPlan(R, forms, yours) {
         for (const a of forms)
             N.prey.set(a, okT(a, N.focus) ? N.focus : _ccBest(a, ok(a), forms, t => _cbHexDist(a, t)));
     }
+    else if (P.prey === "wound") {
+        const lead = forms.find(a => a.role === "brawler") || order[0], cut = yours.filter(t => t.bleeding > 0);
+        N.focus = _ccBest(lead, ok(lead), forms, t => _cbHexDist(lead, t));
+        for (const a of forms) {
+            const L = a === lead ? [] : ok(a).filter(t => cut.indexOf(t) >= 0), now = L.filter(t => _cbCanHit(a, t, "basic"));
+            N.prey.set(a, L.length ? _ccBest(a, now.length ? now : L, forms, t => t.health) : okT(a, N.focus) ? N.focus : _ccBest(a, ok(a), forms, t => _cbHexDist(a, t)));
+        }
+    }
     else if (P.prey === "hunt") {
         const slowed = yours.filter(_ccSlow);
         if (slowed.length)
@@ -73086,7 +73118,7 @@ function _ccMetal(R, N, a, play, reach, keep, forms, yours, afford) {
                 continue;
         }
         else {
-            L = idle ? _ccForgePick(R, a, forms, id) : [];
+            L = idle || (R.P.forge && a.role === "brawler" && forgeN(a) < R.P.forge) ? _ccForgePick(R, a, forms, id) : [];
             if (!L.length)
                 continue;
         }
@@ -75099,6 +75131,7 @@ const CLINIC_LINES = {
         brak: [["hit", "You let the FLOOR beat you! The FLOOR!"], ["stand", "It was a very good floor."]],
         suds: [["hit", "You lost to BATHWATER!"], ["stand", "Very clean bathwater."]],
         gravel: [["hit", "You got CHEWED! By ROCKS!"], ["stand", "I noticed. I am still sweeping up."]],
+        salvage: [["hit", "You lost to a pile of SPARE PARTS!"], ["stand", "Very polite spare parts."]],
         again: [["hit", "{A}? {A} AGAIN?!"], ["stand", "Let our visitor sit down first. Then shout."]],
     },
     close: [["stand", "That is all of it. Forget any, and you can come back and hear it again."]],
@@ -75134,12 +75167,20 @@ const CLINIC_LINES = {
                 "BUBBLE FLOOD soaks and slows whoever is round DIVEPOD. So don't be round DIVEPOD."]
         },
         gravel: {
-            hit: ["{A} is all ROCK! WATER, FLUX or BLOOM! Those go in HARD!",
+            hit: ["{A} is all ROCK! WATER, FLUX, BLOOM or METAL! Those go in HARD!",
                 "GRINDSTONE heals every time it chews! So everybody on GRINDSTONE! Finish it FAST!",
                 "ICE and FIRE hit {A} SOFT! Leave them HOME!"],
             stand: ["FEEDING FRENZY and GREAT BEAM both go in a straight line. So don't stand in one.",
                 "When CAPSTONE skips an attack, it is storing power. Its next beam hits harder. Be somewhere else.",
                 "That rock that hasn't moved is AMBERLASH. You can't pick it, but an attack that covers an area still hits it."]
+        },
+        salvage: {
+            hit: ["{A} is all METAL! FIRE, ELECTRIC or GROUND! Those go in HARD!",
+                "DEADWEIGHT hits HARDER the farther it ROLLS! So get right UP to it! No run-up! HIT it!",
+                "ICE, ROCK and BLOOM hit {A} SOFT! Leave them HOME!"],
+            stand: ["SILVERHOOD's knives go deeper into anyone who is bleeding. Keep the bleeding one far from SILVERHOOD.",
+                "ONE FOR EVERYONE is one knife each, wherever you stand. You can't hide from it. Have some health left.",
+                "Whoever starts next to ACCELERATOR BUG walks farther. They reach you sooner than you think. Stand farther back."]
         },
     },
     credit: [
