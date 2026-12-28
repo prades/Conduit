@@ -22,7 +22,9 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-26, GRAVEL and the robots that ask** (`ROCK-LINE.md` §9, `FACILITY-CIRCUIT.md` §2.15), all the agent's to approve or change: GRAVEL's lines, his decks and how GRIND plays, that he stands in the East Rubble; every robot's new question words; asking from 4 tiles and falling quiet past 6.
 
-**Open 2026-12-27, the METAL line** (`METAL-LINE.md` §6, built in the test chamber): every number and name there; the ward's picture (the energy card's: the hot bar, the owner's pick 2026-12-28); (the attack cards' pictures: approved 2026-12-27); a robot who sends them, and how a player finds METAL; their map uses. And the MANTA RAY: the owner said on 2026-12-18 that it is METAL's Technician; the ACCELERATOR BUG is that now, and the MANTA RAY is electric in the code: does it stay electric?
+**Open 2026-12-28, SIR SALVAGE, METAL's robot** (built in `2026-11-17zs`; `METAL-LINE.md` §7, *As built*), all the agent's to approve or change: his lines, his decks and how he plays each half, his creatures' level 7, his spot in the square next to Brak's room, HIT and STAND's tips about him. And one question: every robot plays the starter cards till the arena's four have each been beaten three times, so his PLATES are not seen before that. Let him off that rule?
+
+**Open 2026-12-27, the METAL line** (`METAL-LINE.md` §6, built in the test chamber): every number and name there; the ward's picture (the energy card's: the hot bar, the owner's pick 2026-12-28); (the attack cards' pictures: approved 2026-12-27); (a robot who sends them, and how a player finds METAL: SIR SALVAGE, build `2026-11-17zs`); their map uses. (The MANTA RAY stays electric: answered 2026-12-28.)
 
 **Found 2026-12-27, the attack pose held in a card battle:** once a turn is over the game stops counting an attack's motion (`js/npc.js`, `attackAnim` stays at 2.0), so a follower's body stays in its attack pose until it acts again (read in the engine for JELLY RAM too). METAL's three eased back to rest in the 3D view alone. **Answered 2026-12-28** (the owner: "3. Yes", asked whether every follower should ease back to rest after attacking): every follower, on both sides, since build `2026-11-17zu` (`CARD-BATTLES.md`, Eased back to rest).
 
@@ -1840,7 +1842,7 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 1. PLATES with a BLOCK, measured: about half the damage over a fight, a third with ASSEMBLY LINE. Not lowered. Right in your hands?
 2. SHRAPNEL's 25% of a basic hit a PLATE: enough for giving up its armour?
 3. The pictures and the words, and the companies' extras on the nine: right?
-4. The robots play the nine by the same rules, but none holds them: they come with SIR SALVAGE's decks.
+4. (The robots play the nine by the same rules; SIR SALVAGE holds eight of them since build `2026-11-17zs`.)
 
 ## More companies in every element (2026-12-28, proposed; `CARD-REDESIGN.md` §6.12)
 The word to build the nine moves and the eight new cards, and the open points there.

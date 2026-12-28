@@ -112,7 +112,7 @@
 ## 6. As built, in the test chamber (2026-12-27, branch `claude/element-chart`)
 **What the owner picked:** "METAL: build everything". Implemented and verified by `tests/metalmoves.js` (the rules, both sides) and `tests/view3d.js` (each look drawn). **All numbers and names below are the agent's, PROVISIONAL**, but the lane's 2 by 3 and its 2 turns, the owner's.
 
-- **METAL** is an element of the game, `unfound` (`js/config.js`): no egg, pack, shop, robot or recruit is METAL. Its colour `#7d93b8`.
+- **METAL** is an element of the game, `unfound` (`js/config.js`): no egg, pack, shop or recruit is METAL till SIR SALVAGE has been beaten (§7, build `2026-11-17zs`). Its colour `#7d93b8`.
 - **BLEEDING** (`js/combat.js` `applyBleed`): three turns, 0.72 of the attacker's power in all; the same chance as every everyday status (25%, 15% in a card battle). An everyday METAL hit on one already bleeding **always** starts its time over, at the same strength (*the agent's reading of "the timer restarts"*). Red drops on the body, its own mark, its own words.
 
 | | DEADWEIGHT, Brawler | SILVERHOOD, Mage | ACCELERATOR BUG, Technician |
@@ -125,9 +125,40 @@
 
 - **METAL ENERGY's picture is a HOT BAR** (2026-12-28; the owner: "Metal energy let's do 20. versions", the steel bars circled first, then the hot bar: "This one actually"): a brushed steel bar, one end white-hot, in place of the agent's cut diamond with its ring; since build `2026-11-17zr`. The twenty: `../design/evolutions/metal/rounds/energy-20.jpg`; `../design/cards/energy/gems3d.js` `GEMS.metal`, `metal-drafts.js`.
 - **Its cards:** METAL ENERGY (the hot bar above, the owner's pick) and its ward CHAINMAIL LINER (`WARD-CARDS.md`), a quick draft to approve. The three second attacks' cards have their pictures, approved 2026-12-27, since build `2026-11-17ze` (`ATTACK-CARD-ART.md` §4). Their species borders and MOVE and BLOCK pictures: approved 2026-12-27, since build `2026-11-17zj` (`CARD-MAKERS.md` §4c).
-- **Its tactic cards:** nine, FORGE and the PLATES, in the test chamber since build `2026-11-17zq` (`CARD-REDESIGN.md` §6.11).
+- **Its tactic cards:** nine, FORGE and the PLATES, in the test chamber since build `2026-11-17zq`, in packs and the shop after SIR SALVAGE since `2026-11-17zs` (`CARD-REDESIGN.md` §6.11).
 - **The robots:** one with METAL's three casts all six moves and has the abilities, by the same rules. It opens its FAST LANE only when it can strike nobody from where it stands.
 - **In a fight in real time** (the fallback): plain stand-ins; LAUNCH THE TEAM moves nobody there.
 - **Pictures from the game:** `../design/evolutions/metal/rounds/in-game-attacks.jpg`.
 - **Files:** `js/metalmoves.js`, `view3d/attacks_metal.js`, `design/evolutions/forms49.js` (Nos. 964 to 966).
-- **Not built:** their map uses, a robot who sends them, how a player finds METAL.
+- **Not built:** their map uses. *(The robot who sends them and how a player finds METAL: SIR SALVAGE, §7, build `2026-11-17zs`.)*
+
+## 7. SIR SALVAGE, the METAL robot (2026-12-28; **Implemented** in build `2026-11-17zs`, branch `claude/sharp-meitner-whvn59`; his lines, decks, levels and every number the agent's, PROVISIONAL)
+- **The ask** (the owner, 2026-12-28): "we need metal cards", and METAL can be met by no player until a robot sends it. The owner talked him through and then said to write him in as listed ("Can you do it now?", to the list below). *Decided* is that list; everything under *As built* and *Open* is the agent's or not discussed.
+- **Decided:**
+  - **Name: SIR SALVAGE.** (Passed over: SIR SCRAPSALOT, SIR RIVET, THE HOARD KNIGHT.)
+  - **Look:** an armoured knight who is a **collector**. His armour is mismatched scraps and pieces he found, put together by himself, so he looks a little thrown together.
+  - **Body: draft C, THE WANDERING COLLECTOR** (below).
+  - **Voice:** he talks like a **Renaissance knight**.
+  - **Place:** in the Underground, near **Brak** (Southwest Storage).
+  - **How he fights:** **fast at first; around your third or fourth battle with him he changes to a longer, defensive game.**
+  - **When he loses:** he takes it **graciously**: he bows and hands over METAL. (Passed over: a sore loser who grumbles.)
+  - **When he changes** (the owner, 2026-12-28, by question box: "SIR SALVAGE: after 2 wins"): once you have beaten him twice, every battle after that is the longer, defensive one. On the four stages every robot has (`FACILITY-CIRCUIT.md` §2.13) that is stages 1 and 2 fast, 3 and 4 defensive. (Passed over: from battle 3 on, win or lose; in the middle of a battle.)
+  - **What he hands over** ("SIR SALVAGE: METAL egg, first win"): a METAL egg and a METAL energy card for his first defeat, once a save, as Brak and GRAVEL. (Passed over: the energy card first and the egg only after his defensive game.)
+  - **METAL's cards** ("METAL cards: after you beat him"): in no shop and no pack until he has been beaten, then in both. (Passed over: right away for everyone.)
+  - **"SIR SALVAGE: build him now"**: his body, his spot near Brak, his decks for all four stages, his lines, and HIT and STAND's tips about him.
+- **As built** (the agent's, to approve or change):
+  - **His place:** the west side of The Underground's square (`sd_sw_plaza`), the room next to Brak's, 6 tiles from him: Southwest Storage has open floor for one robot, and NO REFUNDS is to stand there too. He strolls there as every robot does.
+  - **His three:** DEADWEIGHT, SILVERHOOD and ACCELERATOR BUG at level 7, as Brak's, SUDS's and GRAVEL's.
+  - **COLLECTOR, his fast game** (stages 1 and 2): DEADWEIGHT rolls at the one of yours nearest it; the other two go for one that is BLEEDING, else for the same one; nobody blocks. His cards: PRECISION CUT, BLOOD THINNER, CHARGE, HEAVY BLOW, FINISH.
+  - **His longer game** (stages 3 and 4, after two wins over him): each goes for the one that struck it, stays within 2 hexes of where it began, and blocks when under 60% health; DEADWEIGHT hammers cards on till it wears 2 PLATES, though it could strike (when there is energy left for it: SILVERHOOD's attack may have spent it first). His cards: **FORGE** (HAMMERED IN, LAYERED STEEL, IRON SUPPLEMENT, HAND-ME-DOWN, BATTERING RAM), and SHRAPNEL at his last. No ASSEMBLY LINE: no robot plays a RESONANCE card yet (`FACILITY-CIRCUIT.md` §4).
+  - **When you see FORGE from him:** every robot plays the DOUBLE EIGHT starter cards, with creatures 4 levels lower, till the arena's four robots have each been beaten three times (the owner's rule, 2026-12-27; `CIRCUIT_DECK88`). Till then SIR SALVAGE still **changes how he plays** after two wins, with those cards; his own METAL cards come after. *Open:* whether he should be let off that rule.
+  - **METAL found:** his first defeat gives the egg and the card and puts METAL into the packs, the shop, the wheel of the evolve room and his ward, CHAINMAIL LINER, all at once; the nine tactic cards wait for the same moment (`js/config.js` `cardsWait`; GROUND's, ROCK's and WATER's are dealt from the start, as before).
+  - **His lines** (`js/circuit.js` `CIRCUIT.lines.salvage`): *near you:* "Hail, good traveller! Sir Salvage, at thy service. Wilt thou cross blades with a humble collector?" · *near you again:* "Thou art returned! And I have found a new shoulder plate. Shall we?" · *the challenge:* "Have at thee! Mind the loose bits!" · *he loses:* "Well fought! I yield, and gladly. Take this egg. 'Tis METAL, the finest thing I ever found." · *he loses again:* "Bested again! I bow to thee, and mean it." · *he wins:* "A noble effort. Rest thy squad, and come again. I shall be here, sorting bolts." · *the energy card:* "A METAL energy card for thee. Try mine element sometime. It weareth well." **Once his play has changed** he says so: *near you:* "Twice bested, I have learned patience. Today I keep my guard up. Shall we?" · *the challenge:* "No haste this time. Come, break upon my armour!"
+  - **HIT and STAND on him** (`js/clinic.js`): HIT: "You lost to a pile of SPARE PARTS!" STAND: "Very polite spare parts." Three true tips each. GRAVEL's tip about elements now names METAL too, which hits ROCK hard and can now be had.
+  - **His body in the game:** `view3d/salvagebot.js` (34,000 triangles, fewer than SUDS), his three belt lamps going dark as his followers come out, his legs stepping, his lantern swinging; his picture `img/hud/robot-salvage.png`.
+  - **Checked by** `tests/circuit.js`, `tests/cardbattle.js` (COLLECTOR), `tests/metalcards.js`, `tests/clinic.js`, `tests/deck88.js`, and looked at in a real browser.
+- **His body, round 1** (the owner, 2026-12-28: "draw a few versions of Sir Salvage"): three drafts, `../design/robots/salvage-drafts.png` (`salvage-drafts.js`, drawn by `render-salvage.js`); **C picked (the owner, 2026-12-28: "C"), over A and B; in the game since build `2026-11-17zs`**. The drafts' names, colours and every piece are the agent's. All three: beaten metal and worn paint, dents, rust, rivets; two lit eyes behind a slit; three lamps at the belt, for the followers he has left, as every robot's.
+  - **A, THE FOUND KNIGHT:** real armour, no two pieces from the same knight: a close helm with a gold visor and a plume of frayed copper wire, one big gold shoulder and one small black one with a spike, a red patch riveted on his breastplate; he leans on a notched greatsword whose guard is a wrench.
+  - **B, THE JUNKYARD KNIGHT:** broad and heavy, a knight built of scrap: an oil drum for a body, a zinc pail for a helm with a saw blade for its crest, a road sign on his chest, a stop sign and a wheel cover for shoulders, a chain belt, a manhole cover for a shield and a cog on a pipe for a mace.
+  - **C, THE WANDERING COLLECTOR (approved, his look):** tall and thin, bent under a rack of all he has found: four swords, two shields, two helms, a chest, a wheel, a cup; mail, a torn banner, a flat-topped great helm with a brass cross, a halberd for a staff and a lantern to search by.
+- **Open:** every word and number under *As built*; whether he plays his METAL cards before the arena's four are done.

@@ -4,11 +4,23 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-11-17zu` · branch `claude/element-chart` (over main's `zr`) · EVERY FOLLOWER EASES BACK TO REST AFTER ITS ATTACK
+### Build `2026-11-17zu` · branch `claude/element-chart` (over main's `zs`) · EVERY FOLLOWER EASES BACK TO REST AFTER ITS ATTACK
 - **The owner,** asked whether every follower should ease back to rest after attacking instead of freezing in the attack pose: "3. Yes".
 - **In a card battle,** once a follower's turn is over its body plays the attack's motion on to its end, slower and slower (about a quarter of a second), and stands at rest. Before, the 21 forms that strike with their body stayed as their turn left them until they acted again. A robot's forms do the same. A look only: no hit, number or order changed.
 - `js/cardbattle.js` `cardBattleRest`, `js/npc.js` `updateNPC`; `view3d/attacks_metal.js` no longer does it on its own for METAL's three.
 - **Verified:** @@
+
+### Build `2026-11-17zs` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17zr`) · SIR SALVAGE, METAL'S ROBOT, AND METAL FOR EVERYONE WHO BEATS HIM
+- **The owner:** "C" (his look, THE WANDERING COLLECTOR); "SIR SALVAGE: build him now"; "after 2 wins"; "METAL egg, first win"; "METAL cards: after you beat him" (`METAL-LINE.md` §7).
+- **He stands in The Underground**, in the square next to Brak's room, with DEADWEIGHT, SILVERHOOD and ACCELERATOR BUG.
+- **Beating him the first time** gives a METAL egg and a METAL energy card, once a save. METAL energy, the ward CHAINMAIL LINER and METAL's nine cards are in packs and the shop from then on.
+- **He changes after two wins over him:** fast at first, then a longer, defensive game with blocks and PLATES. The first robot to change how he plays; his words change with it.
+- **HIT and STAND** have an argument and six tips about him. GRAVEL's element tip names METAL too.
+- **Fixed on the way:** a robot standing in its place kept its back to you while it spoke; it turns to you now, every robot. Long robot names were cut on the battle plate ("SIR SA..."); they are written smaller and whole. The Index still said WATER, GROUND, ROCK and METAL were not in the game; it says who to beat for each. In the Bible, SUDS's and GRAVEL's rows were in the wrong table.
+- **METAL's three** have their Ultimates' pictures in the evolve room and their places in the Bible.
+- **Known:** every robot plays the starter cards till the arena's four have each been beaten three times (2026-12-27), so his PLATES are not seen before that; how he plays changes all the same.
+- **Files:** `js/circuit.js`, `js/circuitcards.js`, `js/config.js`, `js/decks.js`, `js/clinic.js`, `js/dialogue.js`, `js/infodex.js`, `js/battleui.js`; `view3d/salvagebot.js`, `view3d/gameview.js`; `tools/ultshots.js`; `bible.html`; the tests.
+- **Verified:** the full run on this build merged with main's `zr` (commit `450e9431`, 170 suites, 21.1 min): 167 passing; the three that failed were lists or a check of this change not brought up to date (`evolveroom`: METAL on the wheel; `damage`: GROUND's Index entry; `metalcards`: a check that gave SIR SALVAGE too little energy), put right and run again, no game code changed after the run. Looked at in a real browser: standing, asking and in a battle. **Not verified:** on an iPad; by a person.
 
 ### Build `2026-11-17zr` · branch `claude/element-chart` (over main's `zq`) · METAL ENERGY IS A HOT BAR
 - **The owner:** "Metal energy let's do 20. versions"; of the sheet, the hot bar circled: "This one actually".
@@ -248,7 +260,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **A fault of build `2026-11-17yf`, fixed: a player could be shut in.** A game saved standing in the old Northeast Offices, before the clinic was there, loaded with both ways out shut. It now sets you and your squad down outside the door. The fix was written with the clinic and by mistake never put in, though the document said it was.
 - **SUDS's last words** after beating you were wiped as you were moved away from him: they are said now. A clinic visit left half heard no longer comes up again in place of your new loss.
 - `js/clinic.js` (`clinicWake`, `_clOutside`), `js/cardbattle.js` (`cardBattleSquadDownHome`), `js/circuit.js`; `tests/clinic.js` (three checks more).
-- **Verified:** `tests/clinic.js`; a real loss to BRAK in the real game in a browser, no errors; the full run on `yh`, 158 suites, all passing (its first run failed one: `js/clinic.js` called the map's own walk check, and goes through `facilityStandOk` now). After the merge with `yi` (the cards' look and words only, no script changed by both), the suites either touches. **Not verified:** on an iPad.
+- **Verified:** `tests/clinic.js`; a real loss to BRAK in the real game in a browser, no errors; the full run on `yh`, 158 suites, all passing (its first run failed one: `js/clinic.js` called the map's own walk check, and goes through `facilityStandOk` now). After the merge with `yi` (the cards' look and words only, no script changed by both), the 29 nearest suites before it went live, then the full run on `yj`, 158 suites, all passing. **Not verified:** on an iPad.
 
 ### Build `2026-11-17yi` · branch `claude/element-chart` (first stamped `yg`, then `yh`, a letter another branch took too; over main's `2026-11-17yf`; on main on the owner's "Yes, push the STACKER update live once the tests pass", 2026-12-27) · WHY A STACKER IS A STACKER; ON A ROLL IS ONE
 - **The owner:** (ON A ROLL a STACKER too?) "I was thinking so. Why not. Make the reason a stacker card is a stacker card obvious by explaining its effect".
