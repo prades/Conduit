@@ -53056,7 +53056,41 @@ function _cfBuild(html) {
         }
     };
     const uniB = uniOn && !!its && own.length > 0;
-    if (uniB) {
+    const TF = typeof targetFirstCards === "function" ? targetFirstCards() : null;
+    if (TF)
+        TF.forEach((it, k) => {
+            let d = null;
+            if (it.c) {
+                const t = document.createElement("template");
+                t.innerHTML = _cbCardHTML(it.c);
+                d = t.content.firstElementChild;
+                if (!d)
+                    return;
+                d.classList.add("cf-card", "cf-own", "cf-tf");
+                _cfFace(d, it.f);
+                const w = document.createElement("i");
+                w.className = "cf-tfwho";
+                w.textContent = it.who;
+                d.appendChild(w);
+            }
+            else {
+                const src = [...C.querySelectorAll('.cb-enh .cb-card[data-kind="chance"]')].find(x => x.dataset.id === it.id && !x.hasAttribute("data-dull"));
+                if (!src)
+                    return;
+                const o = _cfCardOf("chance", it.id);
+                d = src.cloneNode(!o);
+                d.classList.add("cf-card", "cf-hand", "cf-tf");
+                if (o && typeof _cdCard === "function")
+                    d.appendChild(_cdCard(o, ""));
+                else
+                    d.classList.add("cf-plain");
+            }
+            d._cfKey = "tf|" + k;
+            d.dataset.tf = String(k);
+            rise(d);
+            el.appendChild(d);
+        });
+    else if (uniB) {
         doOwn();
         doHand();
     }
@@ -53064,7 +53098,7 @@ function _cfBuild(html) {
         doHand();
     else
         doOwn();
-    if (its && own.length && !uniB) {
+    if (its && own.length && !uniB && !TF) {
         const f = document.createElement("div"), to = _cf.view === "hand" ? "ATTACK MOVES" : "TACTIC CARDS";
         f.className = "cf-card cf-flip";
         f.dataset.kind = "flip";
@@ -53077,7 +53111,7 @@ function _cfBuild(html) {
         f.setAttribute("aria-label", "Show " + to.toLowerCase());
         el.appendChild(f);
     }
-    if (uniOn && typeof uniHandSort === "function")
+    if (uniOn && !TF && typeof uniHandSort === "function")
         uniHandSort(el, whoKey);
     if (_cf.up && ![...el.children].some(c => c._cfKey === _cf.up))
         _cf.up = null;
@@ -53245,6 +53279,8 @@ else if (typeof cardBattleDull === "function")
     _cf.up = null;
 } }
 function _cfDown(ev) {
+    if (ev.target && ev.target.closest && ev.target.closest(".cf-tf"))
+        return;
     {
         const q = ev.target && ev.target.closest ? ev.target.closest('.cf-card[data-mk]') : null;
         if (q)
@@ -53347,6 +53383,13 @@ function _cfClick(ev) {
     if (_cf && _cf.dragged) {
         _cf.dragged = false;
         return;
+    }
+    {
+        const q = ev.target && ev.target.closest ? ev.target.closest(".cf-tf") : null;
+        if (q && typeof targetFirstChoose === "function") {
+            targetFirstChoose(+q.dataset.tf);
+            return;
+        }
     }
     {
         const b = ev.target && ev.target.closest ? ev.target.closest(".cf-dull") : null;
@@ -53749,6 +53792,8 @@ function cardAuraUpdate(force) {
     return _ca.list;
 }
 function cardAuraDraw(V) {
+    if (typeof targetFirstDraw === "function")
+        targetFirstDraw(V);
     const L0 = cardAuraUpdate(false);
     if (!L0.length || !V || typeof V.screenNow !== "function" || typeof ctx === "undefined")
         return;
@@ -53789,6 +53834,155 @@ function cardAuraDraw(V) {
     }
     ctx.restore();
 }
+const TARGET_FIRST = { long: 450, ring: "#ffd34a", dark: "rgba(40,24,0,0.5)" };
+const _tf = { foe: null, step: 0, f: null, kind: null, id: null };
+function targetFirstOn() { return typeof uniformOn === "function" && uniformOn() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]targetfirst=off(&|$)/.test(location.search || "")); }
+function _tfPlanning() { return typeof _cb !== "undefined" && typeof cardBattleActive === "function" && cardBattleActive() && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }
+function targetFirstMay() { return targetFirstOn() && _tfPlanning(); }
+function _tfName(u) { return typeof unitTypeLabel === "function" ? unitTypeLabel(u) : typeof _cbLogName === "function" ? _cbLogName(u) : "IT"; }
+function _tfSay(text) { _cb.say = { text, until: _cbF() + 150 }; }
+function _tfRedo() { if (_cf) {
+    _cf.key = "";
+    _cf.up = null;
+} if (typeof _cbRefresh === "function")
+    _cbRefresh(); }
+function targetFirstAttacks(foe) {
+    const out = [];
+    if (!foe || !_tfPlanning() || !_cbFoeOk(foe))
+        return out;
+    const you = typeof player !== "undefined" ? player : null;
+    for (const f of _cbSquad()) {
+        if (!f || f === you || !_cbAlive(f) || !_cbConduitOk(f))
+            continue;
+        for (const c of cardBattleCards(f)) {
+            if (c.hand || !c.ready || !(c.kind === "basic" || c.kind === "move" || c.kind === "ult"))
+                continue;
+            let P = null;
+            try {
+                P = cardBattlePreview(f, c.kind, c.kind === "basic" ? null : c.id, foe);
+            }
+            catch (e) {
+                P = null;
+            }
+            if (P && P.ok === "now")
+                out.push({ f, c, who: _tfName(f) });
+        }
+    }
+    return out;
+}
+function targetFirstMods() {
+    const out = [], f = _tf.f;
+    if (_tf.step !== 2 || !f || !_cbAlive(f) || !_cb.tc || typeof CARD_CHANCE === "undefined")
+        return out;
+    const live = (_cb.foes || []).filter(_cbFoeOk), L = cardBattleCards(f);
+    for (const id of new Set(_cb.tc.hand)) {
+        const C = CARD_CHANCE[id];
+        if (C && C.attack && _cfMayPlay(f, "chance", id, live, L))
+            out.push({ id });
+    }
+    return out;
+}
+function targetFirstCards() {
+    if (!_tf.foe)
+        return null;
+    if (!targetFirstMay() || !_cbFoeOk(_tf.foe)) {
+        targetFirstClose(true);
+        return null;
+    }
+    const L = _tf.step === 1 ? targetFirstAttacks(_tf.foe) : targetFirstMods();
+    if (!L.length) {
+        targetFirstClose(true);
+        return null;
+    }
+    _tf.list = L;
+    return L;
+}
+function targetFirstPicked() { return _tf.foe; }
+function targetFirstStep() { return _tf.foe ? _tf.step : 0; }
+function targetFirstPick(foe) {
+    if (!targetFirstMay() || !foe || !_cbFoeOk(foe))
+        return false;
+    const L = targetFirstAttacks(foe);
+    if (!L.length) {
+        targetFirstClose(true);
+        _tfSay(_tfName(foe) + " \u00b7 NOTHING OF YOURS CAN HIT IT NOW");
+        _tfRedo();
+        return false;
+    }
+    _tf.foe = foe;
+    _tf.step = 1;
+    _tf.f = null;
+    _tf.kind = null;
+    _tf.id = null;
+    _tf.list = L;
+    if (typeof uniFoeClose === "function")
+        uniFoeClose();
+    _tfSay(_tfName(foe) + " \u00b7 PICK AN ATTACK");
+    _tfRedo();
+    return true;
+}
+function targetFirstChoose(k) {
+    const it = _tf.list && _tf.list[k], foe = _tf.foe;
+    if (!it || !foe || !targetFirstMay())
+        return false;
+    if (_tf.step === 1) {
+        const f = it.f, c = it.c;
+        if (!cardBattlePlay(f, c.kind, c.kind === "basic" ? null : c.id, foe)) {
+            _tfRedo();
+            return false;
+        }
+        _tf.step = 2;
+        _tf.f = f;
+        _tf.kind = c.kind;
+        _tf.id = c.id || null;
+        if (targetFirstMods().length)
+            _tfSay(_tfName(f) + " \u00b7 ADD A CARD, OR TAP AWAY");
+        else
+            targetFirstClose(true);
+        _tfRedo();
+        return true;
+    }
+    const ok = typeof _cbTcPlace === "function" && _cbTcPlace(_tf.f, it.id, foe, _tf.kind);
+    if (ok && !targetFirstMods().length)
+        targetFirstClose(true);
+    _tfRedo();
+    return !!ok;
+}
+function targetFirstClose(quiet) { const was = !!_tf.foe; _tf.foe = null; _tf.step = 0; _tf.f = null; _tf.kind = null; _tf.id = null; _tf.list = null; if (was && !quiet)
+    _tfRedo(); return was; }
+function targetFirstDraw(V) {
+    const u = _tf.foe;
+    if (!u || !V || typeof V.screenNow !== "function" || typeof ctx === "undefined" || !_tfPlanning() || !_cbFoeOk(u))
+        return;
+    const q = _cbSq(u), h = cardHex(q[0], q[1]), lift = cardBattleLift(h[0], h[1]), P = cardHexCorners(h[0], h[1], 0.04).map(c => V.screenNow(c[0], c[1], lift));
+    if (!P.every(c => Number.isFinite(c[0]) && Number.isFinite(c[1])))
+        return;
+    const r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, br = 0.75 + 0.25 * Math.sin((typeof _cbF === "function" ? _cbF() : 0) * 0.12);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(P[0][0], P[0][1]);
+    for (let i = 1; i < P.length; i++)
+        ctx.lineTo(P[i][0], P[i][1]);
+    ctx.closePath();
+    ctx.globalAlpha = 0.16 * br;
+    ctx.fillStyle = TARGET_FIRST.ring;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = TARGET_FIRST.dark;
+    ctx.lineWidth = 7 * k;
+    ctx.stroke();
+    ctx.globalAlpha = br;
+    ctx.strokeStyle = TARGET_FIRST.ring;
+    ctx.lineWidth = 4 * k;
+    ctx.stroke();
+    ctx.restore();
+}
+if (typeof window !== "undefined" && window.addEventListener)
+    window.addEventListener("pointerdown", ev => { if (!_tf.foe)
+        return; const t = ev.target; if (t && t.closest && t.closest(".cf-tf"))
+        return; targetFirstClose(); }, { capture: true, passive: true });
 ;
 /* js/battleui.js */
 const UNIFORM = { lean: 9, hot: ["#6fd3ff", "#5fe3c0", "#ffd84a", "#ffa53d", "#ff6a3d", "#ff3d5a"], meter: ["#7fa6d9", "#ffd84a", "#ff8a3d"], words: ["LOW", "MEDIUM", "HIGH"] };
@@ -56693,7 +56887,17 @@ if (typeof window !== "undefined" && window.addEventListener) {
     window.addEventListener("pointerup", ev => {
         const q = T;
         T = null;
-        if (!q || q.id !== ev.pointerId || Math.hypot(ev.clientX - q.x, ev.clientY - q.y) > 12 || Date.now() - q.at > 600)
+        if (!q || q.id !== ev.pointerId || Math.hypot(ev.clientX - q.x, ev.clientY - q.y) > 12)
+            return;
+        const held = Date.now() - q.at;
+        if (q.uni && typeof targetFirstMay === "function" && targetFirstMay()) {
+            if (held <= TARGET_FIRST.long)
+                targetFirstPick(q.a);
+            else
+                uniUnitPop(q.a, true);
+            return;
+        }
+        if (held > 600)
             return;
         if (q.uni) {
             uniUnitPop(q.a, true);
@@ -72058,7 +72262,29 @@ function circuitCardsState() { const R = _ccRob(); if (!R)
     return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), dull: R.tc.dull.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level }, played: R.played.slice(), bank: R.en.hand.length, cap: _ccBankCap(R), order: R.en.order.map(a => a.element || "none") }; }
 function _ccBankCap(R) { if (typeof cardBattleOneHand === "function" && cardBattleOneHand())
     return R.en.hand.length + _cbHandRoom(R); return typeof _cbBankCap === "function" ? _cbBankCap((R.inst && R.inst.level) || 1) : Math.max(1, (R.inst && R.inst.level) || 1); }
-const CIRCUIT_DECK88 = { on: true, energy: 4, lower: 4, tactics: { jab: 2, hunker: 2, steady: 2, poke: 1, shove: 1, lucky_swing: 1, bulk_buy: 1, snack: 1, huddle: 1, spare_change: 1, rain_check: 1 }, tut: { jab: 3, hunker: 3, steady: 3 } };
+const CIRCUIT_DECK88 = { on: true, energy: 4, lower: 4, tactics: { jab: 2, hunker: 2, steady: 2, poke: 1, shove: 1, lucky_swing: 1, bulk_buy: 1, snack: 1, huddle: 1, spare_change: 1, rain_check: 1 }, tut: { jab: 3, hunker: 3, steady: 3 },
+    own: [2, 3, 4], twice: 2, out: ["rain_check", "spare_change", "snack", "huddle", "steady", "hunker"],
+    sig: { carrier_fire: ["heat_seeker", "feed_the_fire", "nothing_left_to_lose", "flashpoint"], carrier_ice: ["cold_storage", "cold_case", "snowball", "permafrost"], brak: ["tremor_step", "pay_dirt", "cave_in"],
+        suds: ["breakwater", "wash_away", "spring_tide", "high_water"], gravel: ["dump_truck", "heavy_load", "landslide"], salvage: ["hammered_in", "layered_steel", "iron_supplement", "hand_me_down"],
+        carrier_core: ["brace", "intercept", "nest_egg", "pushback"], carrier_toxic: ["hazmat", "seep", "expiration_date", "bad_batch"], carrier_electric: ["kindle", "live_feed", "capacitor", "amped"],
+        carrier_flux: ["lost_and_found", "swap", "deja_vu", "void_pull"] } };
+function circuitDeck88Cards(id, tut) {
+    const B = CIRCUIT_DECK88;
+    if (tut)
+        return B.tut;
+    const t = Object.assign({}, B.tactics), n = B.own[(typeof circuitArenaStage === "function" ? circuitArenaStage() : 1) - 1] | 0, sig = (B.sig[id] || []).filter(c => typeof CARD_CHANCE === "undefined" || CARD_CHANCE[c]).slice(0, n);
+    let k = 0;
+    sig.forEach((c, i) => { for (let m = 0; m < (i < B.twice ? 2 : 1); m++) {
+        const o = B.out[k++];
+        if (!o || !(t[o] > 0))
+            return;
+        t[o]--;
+        if (!t[o])
+            delete t[o];
+        t[c] = (t[c] || 0) + 1;
+    } });
+    return t;
+}
 function circuitDeck88() { return CIRCUIT_DECK88.on && typeof circuitArenaStage === "function" && circuitArenaStage() < CIRCUIT.arena.stages; }
 function circuitDeckOf(id, stage, tut) {
     let D = CIRCUIT_DECKS[id];
@@ -72066,7 +72292,7 @@ function circuitDeckOf(id, stage, tut) {
         return null;
     const S = stage || (typeof circuitStageOf === "function" ? circuitStageOf(id) : 1);
     if (!stage && circuitDeck88())
-        D = { energy: { [Object.keys(D.stages[0].energy)[0]]: CIRCUIT_DECK88.energy }, tactics: tut ? CIRCUIT_DECK88.tut : CIRCUIT_DECK88.tactics };
+        D = { energy: { [Object.keys(D.stages[0].energy)[0]]: CIRCUIT_DECK88.energy }, tactics: circuitDeck88Cards(id, tut) };
     else if (D.stages)
         D = D.stages[Math.max(1, Math.min(D.stages.length, S)) - 1];
     else if (D.more && S > 1) {
@@ -72687,6 +72913,8 @@ function _ccDull() {
         }
     }
     const room = (cardBattleOneHand() ? _cbPileHandN(R) : R.tc.hand.length) < _cbHandMax(R), waits = id => (room && CARD_CHANCE[id].recycle > 0 && !!CARD_CHANCE[id].now) || CARD_CHANCE[id].cave > 0 || CARD_CHANCE[id].slide > 0 || CARD_CHANCE[id].haul > 0 || CARD_CHANCE[id].petal > 0 || CARD_CHANCE[id].ram > 0 || CARD_CHANCE[id].shrap > 0 || (CARD_CHANCE[id].truck > 0 && _cbPileLeft(R) > CARD_CHANCE[id].dumpOwn * 2) || !!CARD_CHANCE[id].iceNeed;
+    if (typeof cardBattleRefresh === "function" && cardBattleRefresh(R))
+        return 0;
     for (const id of R.tc.hand)
         if (!waits(id) && !_ccPayable(id, forms)) {
             const n = _ccPrice(id, forms);
@@ -73606,7 +73834,7 @@ function _ccIcePick(R, forms, yours, not) {
     const L = R.tc.hand.filter((x, i) => x !== "shuffle" && i !== R.tc.hand.indexOf(not) && x !== frost && !CARD_CHANCE[x].ice && !CARD_CHANCE[x].iced && !cardHereOut(R, x)), dear = (p, q) => (CARD_CHANCE[q].cost | 0) - (CARD_CHANCE[p].cost | 0);
     return L.filter(x => _ccIceTime(x, yours) === false).sort(dear)[0] || L.filter(x => _ccIceTime(x, yours) === null && !_ccPayable(x, forms)).sort(dear)[0]
         || (typeof cardBattleRefresh === "function" && cardBattleRefresh(R) ? L.filter(x => (CARD_CHANCE[x].cost | 0) > 0).sort(dear)[0] || null : null)
-        || (frost && !cardIce(R) ? L.slice().sort(dear)[0] || null : null);
+        || ((frost && !cardIce(R)) || (typeof cardBattleRefresh === "function" && cardBattleRefresh(R)) ? L.slice().sort(dear)[0] || null : null);
 }
 function _ccFrostIce(R, forms, fid) {
     if (cardIce(R))
