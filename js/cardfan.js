@@ -482,11 +482,17 @@ function _cfBuild(html) {
                 parts.forEach((t, k) => { if (k) sp.appendChild(document.createElement("br")); sp.appendChild(document.createTextNode(k < parts.length - 1 ? t + " \u00b7" : t)); }); st.textContent = ""; st.appendChild(sp); }
             rise(d); el.appendChild(d); } };
     const uniB = uniOn && !!its && own.length > 0;   // (the owner, 2026-12-26: "pulls up the creatures attack cards and cards that it works with within your hand", "Show only the ones that work", "A MOVE card beside its attacks")
-    if (uniB) { doOwn(); doHand(); } else if (_cf.view === "hand") doHand(); else doOwn();
-    if (its && own.length && !uniB) { const f = document.createElement("div"), to = _cf.view === "hand" ? "ATTACK MOVES" : "TACTIC CARDS"; f.className = "cf-card cf-flip"; f.dataset.kind = "flip"; f._cfKey = "flip";   // THE SWITCH (a follower's; YOU's four open from its plate)
+    const TF = typeof targetFirstCards === "function" ? targetFirstCards() : null;   // (PICK THE ENEMY FIRST, below: the attacks that can hit the enemy picked, then the cards that can go on the one chosen, in the hand's place)
+    if (TF) TF.forEach((it, k) => { let d = null;
+        if (it.c) { const t = document.createElement("template"); t.innerHTML = _cbCardHTML(it.c); d = t.content.firstElementChild; if (!d) return; d.classList.add("cf-card", "cf-own", "cf-tf"); _cfFace(d, it.f);
+            const w = document.createElement("i"); w.className = "cf-tfwho"; w.textContent = it.who; d.appendChild(w); }
+        else { const src = [...C.querySelectorAll('.cb-enh .cb-card[data-kind="chance"]')].find(x => x.dataset.id === it.id && !x.hasAttribute("data-dull")); if (!src) return; const o = _cfCardOf("chance", it.id); d = src.cloneNode(!o); d.classList.add("cf-card", "cf-hand", "cf-tf"); if (o && typeof _cdCard === "function") d.appendChild(_cdCard(o, "")); else d.classList.add("cf-plain"); }
+        d._cfKey = "tf|" + k; d.dataset.tf = String(k); rise(d); el.appendChild(d); });
+    else if (uniB) { doOwn(); doHand(); } else if (_cf.view === "hand") doHand(); else doOwn();
+    if (its && own.length && !uniB && !TF) { const f = document.createElement("div"), to = _cf.view === "hand" ? "ATTACK MOVES" : "TACTIC CARDS"; f.className = "cf-card cf-flip"; f.dataset.kind = "flip"; f._cfKey = "flip";   // THE SWITCH (a follower's; YOU's four open from its plate)
         none = _cf.view === "hand" && i === 0; const sh = document.createElement("i"); sh.className = "cf-shade"; el.appendChild(sh);   // (the corner it stands in greyed out: the owner, 2026-12-05, "that side of the screen would be grayed out and it would have a shadowy card there")
         f.innerHTML = '<i class="cf-ar">\u25B6</i><b>' + to + '</b><small>' + (none ? "NO TACTIC CARD IT CAN PLAY NOW \u00b7 " : "") + 'TAP TO SWITCH</small>'; f.setAttribute("aria-label", "Show " + to.toLowerCase()); el.appendChild(f); }
-    if (uniOn && typeof uniHandSort === "function") uniHandSort(el, whoKey);   // (THE HAND IN SETS, js/battleui.js: the cards of a kind together; a set opened, only its cards)
+    if (uniOn && !TF && typeof uniHandSort === "function") uniHandSort(el, whoKey);   // (THE HAND IN SETS, js/battleui.js: the cards of a kind together; a set opened, only its cards)
     if (_cf.up && ![...el.children].some(c => c._cfKey === _cf.up)) _cf.up = null;
     if (_cf.mt) _cfMtMake();   // (made anew under a MODIFY card's drag: its attack cards still up)
     _cfLayout();
@@ -574,6 +580,7 @@ function _cfDullable(s) { const k = s.dataset.kind; return (k === "chance" || k 
 function _cfDullTap(b) { const k = b.getAttribute("data-dk"), id = b.getAttribute("data-did"); if (b.classList.contains("undo") && !(typeof cardBurnPicking === "function" && cardBurnPicking() === id)) { if (typeof cardBattleUndull === "function") cardBattleUndull(k, id); } else if (b.classList.contains("forge")) forgePick(k, id, b.classList.contains("picked")); else if (b.classList.contains("here")) cardHerePut(); else if (typeof cardBattleDull === "function") cardBattleDull(k, id); if (typeof cardTradePicking === "function" && cardTradePicking() === "take") _cfPileOpen(); if (_cf) { _cf.key = ""; _cf.up = null; } }
 // a card touched: it rises (or, risen, comes down); then it is lifted as the pop-up's are. Let go within a few points of where it was touched, it was a tap: nothing is played
 function _cfDown(ev) {
+    if (ev.target && ev.target.closest && ev.target.closest(".cf-tf")) return;   // (PICK THE ENEMY FIRST: its cards are tapped, never lifted or dragged)
     { const q = ev.target && ev.target.closest ? ev.target.closest('.cf-card[data-mk]') : null; if (q) _cfEn.held = { el: q.dataset.id, mk: q.dataset.mk }; }   // (which of its element's energy cards you took hold of: cardFanEnergyMakers)
     if (ev.target && ev.target.closest && ev.target.closest(".cf-reset")) return;   // (RESET is a tap: its plate is not lifted to move)
     if (ev.target && ev.target.closest && ev.target.closest(".cf-dull")) { if (ev.stopPropagation) ev.stopPropagation(); return; }   // (THE DISCARD's chip is a tap: its card is not lifted, _cfClick)
@@ -605,6 +612,7 @@ function cardFanFlip(to) {
 // a chip tapped: that one's cards are shown (YOU: back to your hand), as the pop-up's chips do
 function _cfClick(ev) {
     if (_cf && _cf.dragged) { _cf.dragged = false; return; }   // (the end of a plate's drag is no tap)
+    { const q = ev.target && ev.target.closest ? ev.target.closest(".cf-tf") : null; if (q && typeof targetFirstChoose === "function") { targetFirstChoose(+q.dataset.tf); return; } }   // (PICK THE ENEMY FIRST: a tap on one of its cards)
     { const b = ev.target && ev.target.closest ? ev.target.closest(".cf-dull") : null; if (b) { _cfDullTap(b); return; } }   // (THE DISCARD: dulled, or kept)
     { const m = ev.target && ev.target.closest ? ev.target.closest(".cf-fx.has") : null, c = m && m.closest(".cf-chip"), f = c && typeof _cb !== "undefined" && _cb.squad ? _cb.squad[+c.getAttribute("data-i")] : null; if (f && typeof fxPlateTap === "function") { fxPlateTap(m, c, f); return; } }   // (THE EFFECT MARKS: where each comes from, while the orders play out too)
     const rs = ev.target && ev.target.closest ? ev.target.closest(".cf-reset") : null;   // RESET: all of the follower's taken back, it shown to be ordered anew
@@ -779,6 +787,7 @@ function cardAuraUpdate(force) {
     return _ca.list;
 }
 function cardAuraDraw(V) {
+    if (typeof targetFirstDraw === "function") targetFirstDraw(V);   // (PICK THE ENEMY FIRST: the picked enemy's hex ringed, below)
     const L0 = cardAuraUpdate(false); if (!L0.length || !V || typeof V.screenNow !== "function" || typeof ctx === "undefined") return;
     const A = CARD_AURA, r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1;
     const br = (1 + A.breathe * Math.sin((typeof _cbF === "function" ? _cbF() : 0) * 0.08)) * (_ca.heldOn ? A.held : 1);
@@ -796,3 +805,66 @@ function cardAuraDraw(V) {
     }
     ctx.restore();
 }
+
+// ── PICK THE ENEMY FIRST (the owner, 2026-12-28: "I've got an idea, but I don't know if it'll be permanent or not. It's like a new way of engaging in fights in combat. [...] in the battlefield,
+// you select a creature that you want to attack, and then it'll show you all your options. It'll show you [...] which attacks you can use to attack it, and then it'll show you which cards you
+// can use to modify the attack if you choose the attack."; by question box: "Tap shows my attack options"; "In the hand's place"; "Order given, then the modify cards"; "Only those that can hit it
+// now"). On the uniform battle screen, while you plan your turn:
+//   1. a TAP on an enemy on the floor picks it (its hex ringed gold) and the hand's place shows every attack of yours that would hit it right now from where its creature stands, with the energy
+//      for it: each creature's own attack cards (basic, Secondary, Ultimate), each marked with whose it is. Nothing of yours can: said, nothing opens.
+//   2. a tap on one of them gives that order at once (UNDO takes it back). The hand's MODIFY cards that creature can put on an attack now then stand there: a tap on one puts it on that attack.
+//   3. a tap anywhere else, END TURN, or the turn going on, ends it: the hand is back.
+// The enemy's own card, which a tap opened till then, is a long press on it now (and its tile at the top right, as ever): js/effectmarks.js. The old ways (a creature's tile or the creature itself
+// tapped, a card dragged) are all still there. A TRIAL: ?targetfirst=off is the game without it. The ring, the words said and the long press's time are the agent's, PROVISIONAL.
+const TARGET_FIRST = { long: 450, ring: "#ffd34a", dark: "rgba(40,24,0,0.5)" };
+const _tf = { foe: null, step: 0, f: null, kind: null, id: null };
+function targetFirstOn() { return typeof uniformOn === "function" && uniformOn() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]targetfirst=off(&|$)/.test(location.search || "")); }
+function _tfPlanning() { return typeof _cb !== "undefined" && typeof cardBattleActive === "function" && cardBattleActive() && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }
+function targetFirstMay() { return targetFirstOn() && _tfPlanning(); }
+function _tfName(u) { return typeof unitTypeLabel === "function" ? unitTypeLabel(u) : typeof _cbLogName === "function" ? _cbLogName(u) : "IT"; }
+function _tfSay(text) { _cb.say = { text, until: _cbF() + 150 }; }
+function _tfRedo() { if (_cf) { _cf.key = ""; _cf.up = null; } if (typeof _cbRefresh === "function") _cbRefresh(); }
+// every attack of yours that would hit `foe` now: [{ f, c (its card, js/cardbattle.js cardBattleCards), who }]
+function targetFirstAttacks(foe) {
+    const out = []; if (!foe || !_tfPlanning() || !_cbFoeOk(foe)) return out; const you = typeof player !== "undefined" ? player : null;
+    for (const f of _cbSquad()) { if (!f || f === you || !_cbAlive(f) || !_cbConduitOk(f)) continue;
+        for (const c of cardBattleCards(f)) { if (c.hand || !c.ready || !(c.kind === "basic" || c.kind === "move" || c.kind === "ult")) continue;
+            let P = null; try { P = cardBattlePreview(f, c.kind, c.kind === "basic" ? null : c.id, foe); } catch (e) { P = null; } if (P && P.ok === "now") out.push({ f, c, who: _tfName(f) }); } }
+    return out;
+}
+// the hand's MODIFY cards its creature can put on an attack now (js/cardfan.js _cfMayPlay), one of each
+function targetFirstMods() {
+    const out = [], f = _tf.f; if (_tf.step !== 2 || !f || !_cbAlive(f) || !_cb.tc || typeof CARD_CHANCE === "undefined") return out; const live = (_cb.foes || []).filter(_cbFoeOk), L = cardBattleCards(f);
+    for (const id of new Set(_cb.tc.hand)) { const C = CARD_CHANCE[id]; if (C && C.attack && _cfMayPlay(f, "chance", id, live, L)) out.push({ id }); }
+    return out;
+}
+// what the hand's place shows now, or null for the hand itself. Ends itself when its moment is over (the turn going on, the enemy gone, nothing left to show)
+function targetFirstCards() {
+    if (!_tf.foe) return null; if (!targetFirstMay() || !_cbFoeOk(_tf.foe)) { targetFirstClose(true); return null; }
+    const L = _tf.step === 1 ? targetFirstAttacks(_tf.foe) : targetFirstMods(); if (!L.length) { targetFirstClose(true); return null; } _tf.list = L; return L;
+}
+function targetFirstPicked() { return _tf.foe; }
+function targetFirstStep() { return _tf.foe ? _tf.step : 0; }
+function targetFirstPick(foe) {
+    if (!targetFirstMay() || !foe || !_cbFoeOk(foe)) return false; const L = targetFirstAttacks(foe);
+    if (!L.length) { targetFirstClose(true); _tfSay(_tfName(foe) + " \u00b7 NOTHING OF YOURS CAN HIT IT NOW"); _tfRedo(); return false; }
+    _tf.foe = foe; _tf.step = 1; _tf.f = null; _tf.kind = null; _tf.id = null; _tf.list = L; if (typeof uniFoeClose === "function") uniFoeClose();
+    _tfSay(_tfName(foe) + " \u00b7 PICK AN ATTACK"); _tfRedo(); return true;
+}
+function targetFirstChoose(k) {
+    const it = _tf.list && _tf.list[k], foe = _tf.foe; if (!it || !foe || !targetFirstMay()) return false;
+    if (_tf.step === 1) { const f = it.f, c = it.c; if (!cardBattlePlay(f, c.kind, c.kind === "basic" ? null : c.id, foe)) { _tfRedo(); return false; }
+        _tf.step = 2; _tf.f = f; _tf.kind = c.kind; _tf.id = c.id || null; if (targetFirstMods().length) _tfSay(_tfName(f) + " \u00b7 ADD A CARD, OR TAP AWAY"); else targetFirstClose(true); _tfRedo(); return true; }
+    const ok = typeof _cbTcPlace === "function" && _cbTcPlace(_tf.f, it.id, foe, _tf.kind); if (ok && !targetFirstMods().length) targetFirstClose(true); _tfRedo(); return !!ok;
+}
+function targetFirstClose(quiet) { const was = !!_tf.foe; _tf.foe = null; _tf.step = 0; _tf.f = null; _tf.kind = null; _tf.id = null; _tf.list = null; if (was && !quiet) _tfRedo(); return was; }
+// the picked enemy's hex, ringed (drawn with the auras, under the bodies: cardAuraDraw)
+function targetFirstDraw(V) {
+    const u = _tf.foe; if (!u || !V || typeof V.screenNow !== "function" || typeof ctx === "undefined" || !_tfPlanning() || !_cbFoeOk(u)) return;
+    const q = _cbSq(u), h = cardHex(q[0], q[1]), lift = cardBattleLift(h[0], h[1]), P = cardHexCorners(h[0], h[1], 0.04).map(c => V.screenNow(c[0], c[1], lift)); if (!P.every(c => Number.isFinite(c[0]) && Number.isFinite(c[1]))) return;
+    const r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, br = 0.75 + 0.25 * Math.sin((typeof _cbF === "function" ? _cbF() : 0) * 0.12);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) ctx.lineTo(P[i][0], P[i][1]); ctx.closePath();
+    ctx.globalAlpha = 0.16 * br; ctx.fillStyle = TARGET_FIRST.ring; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = TARGET_FIRST.dark; ctx.lineWidth = 7 * k; ctx.stroke(); ctx.globalAlpha = br; ctx.strokeStyle = TARGET_FIRST.ring; ctx.lineWidth = 4 * k; ctx.stroke(); ctx.restore();
+}
+// a press anywhere but on its cards ends it (the press still does what it does there: another enemy tapped is picked in its place, js/effectmarks.js)
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("pointerdown", ev => { if (!_tf.foe) return; const t = ev.target; if (t && t.closest && t.closest(".cf-tf")) return; targetFirstClose(); }, { capture: true, passive: true });
