@@ -253,7 +253,7 @@ function partySlotsBuild(root, onClick) {
     root.textContent = ""; const slots = [];
     for (let i = 0; i < PARTY.max; i++) {
         const el = document.createElement("div"); el.className = "sb-slot empty"; el.setAttribute("data-slot", String(i));
-        el.innerHTML = '<canvas class="sb-thumb" width="52" height="52"></canvas><span class="sb-no"></span><span class="sb-txt"><b class="sb-name"></b><span class="sb-row"><i class="sb-sub"></i><button class="sb-x" aria-label="Remove from the squad">\u2715 REMOVE</button></span><span class="sb-hp"><u></u><i class="sb-hpl">HP</i><em class="sb-hpn"></em></span><span class="sb-xp"><u></u></span><button class="sb-ult" aria-label="Ultimate" hidden><u></u><i class="sb-ultl">ULT</i><em class="sb-ultn"></em></button></span><button class="sb-info" aria-label="Info">i</button><button class="sb-ab" aria-label="Ability"></button><button class="sb-ab2" aria-label="Second ability"></button><span class="sb-open">+ OPEN SLOT</span><button class="sb-peek" type="button" aria-label="Equipment and strategy">EQUIPMENT / STRATEGY<i>\u25b2</i></button><button class="sb-ultball" type="button" aria-label="Ultimate" tabindex="-1"></button>';   // (sb-ab: a technician's ability; sb-ab2: the Thermite Burrower's second, FAULTLINE: js/techabilities.js)
+        el.innerHTML = '<canvas class="sb-thumb" width="52" height="52"></canvas><span class="sb-no"></span><span class="sb-txt"><b class="sb-name"></b><span class="sb-row"><i class="sb-sub"></i><button class="sb-x" aria-label="Remove from the squad">\u2715 REMOVE</button></span><span class="sb-hp"><u></u><i class="sb-hpl">HP</i><em class="sb-hpn"></em></span><span class="sb-xp"><u></u></span><button class="sb-ult" aria-label="Ultimate" hidden><u></u><i class="sb-ultl">ULT</i><em class="sb-ultn"></em></button></span><button class="sb-info" aria-label="Info">i</button><button class="sb-ab" aria-label="Ability"></button><button class="sb-ab2" aria-label="Second ability"></button><span class="sb-open">+ OPEN SLOT</span><button class="sb-back" type="button" aria-label="Call it back to you">CALL BACK</button><button class="sb-peek" type="button" aria-label="Equipment and strategy">EQUIPMENT / STRATEGY<i>\u25b2</i></button><button class="sb-ultball" type="button" aria-label="Ultimate" tabindex="-1"></button>';   // (sb-ab: a technician's ability; sb-ab2: the Thermite Burrower's second, FAULTLINE: js/techabilities.js)
         const no = el.querySelector(".sb-no"); if (no) no.textContent = String(i + 1);   // (the number and the ✕ REMOVE are the Command Center carousel's: js/commandcenter.js; game.html hides them on the bar)
         root.appendChild(el); slots.push(el);
     }
@@ -281,13 +281,14 @@ function partyStripTuck(on) {
 function _partyTapped(ev) {
     const t = ev.target && ev.target.closest ? ev.target : null; if (!t) return null;
     const slot = t.closest(".sb-slot"); if (!slot) return null;
-    return { f: slot._unit, i: typeof slot.getAttribute === "function" ? +slot.getAttribute("data-slot") : -1, info: !!t.closest(".sb-info"), x: !!t.closest(".sb-x"), ab: !!t.closest(".sb-ab"), ab2: !!t.closest(".sb-ab2"), ult: !!t.closest(".sb-ult, .sb-ultball"), peek: !!t.closest(".sb-peek"), call: slot._call || null };
+    return { f: slot._unit, i: typeof slot.getAttribute === "function" ? +slot.getAttribute("data-slot") : -1, info: !!t.closest(".sb-info"), x: !!t.closest(".sb-x"), ab: !!t.closest(".sb-ab"), ab2: !!t.closest(".sb-ab2"), ult: !!t.closest(".sb-ult, .sb-ultball"), peek: !!t.closest(".sb-peek"), back: !!t.closest(".sb-back"), call: slot._call || null };
 }
 function partyBarClick(ev) {
     if (ev.target && ev.target.closest && ev.target.closest(".sb-tuck")) { partyStripTuck(); return; }   // the strip's tab: in, or out again
     const hit = _partyTapped(ev); if (!hit) return;
     const f = hit.f;
     if (hit.info) { if (f && typeof unitInfoOpen === "function") unitInfoOpen(f); return; }
+    if (f && hit.back && typeof followersCallBack === "function") { followersCallBack([f]); return; }   // CALL BACK, while it holds the spot it was sent to (js/commands.js; the owner, 2026-12-27)
     // A TECHNICIAN'S ABILITY (js/techabilities.js): its chip aims it (again: calls the aim off); while one is aimed, a tap on a squad card picks that follower for it
     if (f && hit.ab2 && typeof techChip2Tap === "function") { techChip2Tap(f); partyBarRender(true); return; }   // (the Thermite Burrower's second chip: FAULTLINE)
     if (f && hit.ab) {   // the chip: a technician's ability, else a CAPACITOR DISCHARGE's release (js/evolution.js altChipTap)
@@ -388,7 +389,10 @@ const ULT_ICONS = {
     dustfeeler:   '<path d="M2 19q3-6 6 0zM16 19q3-6 6 0zM9 10q3-6 6 0z" fill="currentColor"/><path d="M6.5 16.5L10 12M17.5 16.5L14 12M8 19h8" stroke-dasharray="2 2"/>',   // TUNNEL NETWORK: three mounds of dirt, tunnels between them
     grindstone:   '<path d="M2 12h20" /><path d="M5 12l2-5 2 5 2-5 2 5 2-5 2 5" fill="currentColor"/><path d="M6 12l1.5 4 2-4 2 4 2-4 2 4 2-4"/><path d="M18 18l4-6-4-6"/>',   // FEEDING FRENZY: a row of teeth going forward
     capstone:     '<path d="M4 5h10l-5 9z" fill="currentColor"/><path d="M9 8l13 9M9 11l11 10"/><path d="M5 20l3-6M12 20l-2-6"/>',   // GREAT BEAM: the pyramid on its point, a beam from it
-    amberlash:    '<path d="M3 20a9 9 0 0 1 18 0"/><path d="M12 20C12 12 17 9 19 5"/><path d="M19 5l-1-3M19 5l3-1"/><circle cx="12" cy="20" r="2.5" fill="currentColor"/>'   // GIANT SWEEP: a forked tongue across a half circle
+    amberlash:    '<path d="M3 20a9 9 0 0 1 18 0"/><path d="M12 20C12 12 17 9 19 5"/><path d="M19 5l-1-3M19 5l3-1"/><circle cx="12" cy="20" r="2.5" fill="currentColor"/>',   // GIANT SWEEP: a forked tongue across a half circle
+    deadweight:     '<circle cx="12" cy="9" r="5" fill="currentColor"/><path d="M12 1.5V4M4.5 9H7M17 9h2.5M6.7 3.7l1.8 1.8M17.3 3.7l-1.8 1.8"/><path d="M12 15.5v3M4 21h16M5 17l2 2M19 17l-2 2"/>',   // SKY DROP: the spiked ball coming down
+    silverhood:     '<path d="M12 2l2.4 5L12 12 9.6 7zM4.5 9l2 4.6L4 18l-1.8-4.6zM19.5 9l2.3 4.4L20 18l-2.5-4.4z" fill="currentColor"/><path d="M12 14v7"/>',   // ONE FOR EVERYONE: a knife each
+    acceleratorbug: '<path d="M3 19c3-9 8-12 14-12"/><path d="M13 3l5 4-5 4" fill="currentColor"/><path d="M3 21h10M8 13l2 3"/>'   // LAUNCHES THE TEAM: a friend shot through the air
 };
 // In the glass look each Ultimate has a symbol from the cards' library instead (js/cardicons.js ULT_ICON_SOURCE; the owner, 2026-12-26): in ink on the tab, and as a glass gem in its element's colour where the
 // Ultimate is named: the INFO page (js/unitinfo.js) and the evolve room (js/evolveroom.js). The line drawings above stay for ?glass=off.
@@ -420,16 +424,17 @@ function partySlotsUpdate(E, lit) {
         if (typeof cardArtUnitClass === "function") cardArtMark(el, f ? cardArtUnitClass(f) : "");   // a member's backdrop: its element's texture under its class's (js/cardart.js); an open slot has none
         if (!f) { _partyUltBall(el, null); el.classList.remove("peek"); el._call = one; el.classList.remove("sel"); el.classList.toggle("call", !!one); const op = el.querySelector(".sb-open"); if (op) _sbSet(op, "textContent", one ? "+ CALL " + (typeof unitTypeLabel === "function" ? unitTypeLabel(one) : "FOLLOWER") : "+ OPEN SLOT"); continue; }
         el._call = null; el.classList.remove("call");
+        const placed = !lit && !f.post && typeof followerPlaced === "function" && followerPlaced(f);   // (it holds the spot it was sent to: CALL BACK on its tile, beside its utility by its short name)
         const def = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === f.element) : null, col = def ? def.color : "#19e6c1", st = typeof unitStatus === "function" ? unitStatus(f) : null;
         if (el._col !== col) { el._col = col; if (el.style && typeof el.style.setProperty === "function") el.style.setProperty("--c", col); }
         el.classList.toggle("sel", lit ? !!lit(f) : typeof selectedUnits !== "undefined" && selectedUnits.has(f));
-        el.classList.toggle("peek", !lit && _sbPeek === f);
+        el.classList.toggle("peek", !lit && _sbPeek === f); el.classList.toggle("placed", placed);
         { const cs = lit ? null : (typeof techChipState === "function" && techChipState(f)) || (typeof altChipState === "function" && altChipState(f)) || null, ab = el.querySelector(".sb-ab");   // a technician's ability chip (or a CAPACITOR DISCHARGE's: js/evolution.js altChipState): on the bar only (not the Command Center's squad box)
           const cs2 = !lit && typeof techChip2State === "function" ? techChip2State(f) : null, ab2 = el.querySelector(".sb-ab2");   // the Thermite Burrower's second chip (FAULTLINE), above the first
           // (THE GLASS LOOK's bays, E.glass: a chip in the ability's colour, with its name while it is the only one: game.html "THE GLASS LOOK OFF A BATTLE")
-          el.classList.toggle("has-ab", !!cs); if (ab) { _sbSet(ab, "textContent", cs ? (E.glass && cs.long && !cs2 ? cs.long : E.glass && cs.long && cs.cls === "wait" ? cs.long : cs.text) : ""); _sbSet(ab, "className", "sb-ab" + (cs ? " " + cs.cls : "")); _sbSet(ab, "title", cs && cs.title ? cs.title : ""); if (E.glass && cs && cs.col && ab._uc !== cs.col && ab.style && typeof ab.style.setProperty === "function") { ab._uc = cs.col; ab.style.setProperty("--uc", cs.col); } }
+          el.classList.toggle("has-ab", !!cs); if (ab) { _sbSet(ab, "textContent", cs ? (E.glass && cs.long && !placed && (!cs2 || cs.cls === "wait") ? cs.long : cs.text) : ""); _sbSet(ab, "className", "sb-ab" + (cs ? " " + cs.cls : "")); _sbSet(ab, "title", cs && cs.title ? cs.title : ""); if (E.glass && cs && cs.col && ab._uc !== cs.col && ab.style && typeof ab.style.setProperty === "function") { ab._uc = cs.col; ab.style.setProperty("--uc", cs.col); } }
           el.classList.toggle("has-ab2", !!cs2); if (ab2) { _sbSet(ab2, "textContent", cs2 ? (E.glass && cs2.long ? cs2.long : cs2.text) : ""); _sbSet(ab2, "className", "sb-ab2" + (cs2 ? " " + cs2.cls : "")); if (E.glass && cs2 && cs2.col && ab2._uc !== cs2.col && ab2.style && typeof ab2.style.setProperty === "function") { ab2._uc = cs2.col; ab2.style.setProperty("--uc", cs2.col); } } }
-        const name = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER", sub = "LV " + (f.level || 1) + (st && !(E.glass && st.text === "FOLLOWING") ? " · " + st.text : "");   // (the glass look's level pill: FOLLOWING goes without saying)
+        const name = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER", sub = "LV " + (f.level || 1) + (st && !(E.glass && (st.text === "FOLLOWING" || placed)) ? " · " + st.text : "");   // (the glass look's level pill: FOLLOWING goes without saying, and HOLDING where its CALL BACK button says it: the longer pill lay over the name)
         const nm = el.querySelector(".sb-name"), sb = el.querySelector(".sb-sub");
         _sbSet(nm, "textContent", name); _sbSet(sb, "textContent", sub); if (st) sb.style.color = st.col; if (E.glass && el.classList) el.classList.toggle("gl-long", name.length > 13);   // (a long name a size smaller in the glass bays)
         partySlotHealth(el, f);   // its health: the bar and the numbers in it

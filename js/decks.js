@@ -82,8 +82,11 @@ function tacticIds() { const ids = Object.keys(TACTIC_START); return typeof CARD
 // on a follower's own block, which is its action; they are no longer ACTION cards of their own.
 // RESONANCE (the owner, 2026-12-06/07, docs/FIELD-SPELLS-DRAFT.md: "RESONANCE", "I want resonance now"): a card whose effect lasts the whole battle (js/cardbattle.js RESONANCE); its band crystal cyan
 // TEAM (the owner, 2026-12-07, docs/TEAM-CARDS.md: "a team card [...] would affect the entire team"): the cube plays it from the hand, on every follower at once (js/cardbattle.js cardBattleTeam)
-const TACTIC_TYPE_WORDS = { modify: "MODIFY", action: "ACTION", twice: "ACT TWICE", resonance: "RESONANCE", team: "TEAM" };
-function tacticType(id) { const d = tacticDef(id); if (!d || id === "shuffle") return null; return d.team ? "team" : d.res ? "resonance" : d.attack || d.guard || d.mark ? "modify" : d.twice || d.ap ? "twice" : "action"; }   // (a block card MODIFIES its follower's own block, §9.33)
+// DIRECT (the owner, 2026-12-27, of COLD STORAGE shown with TEAM on its face: "cards that you play yourself should have their own category, like tag [...] on the top of the card, and it should not
+// be yourself or you or own"; asked its name: "DIRECT"; asked of the TEAM cards: "TEAM stays TEAM"): a card you play directly, no follower's turn, that is not a TEAM card (`direct` on the card,
+// js/cardbattle.js CARD_CHANCE; it is played as a TEAM card is, `team`). Its colour and its glyph: THE AGENT'S, PROVISIONAL.
+const TACTIC_TYPE_WORDS = { modify: "MODIFY", action: "ACTION", twice: "ACT TWICE", resonance: "RESONANCE", team: "TEAM", direct: "DIRECT" };
+function tacticType(id) { const d = tacticDef(id); if (!d || id === "shuffle") return null; return d.direct ? "direct" : d.team ? "team" : d.res ? "resonance" : d.attack || d.guard || d.mark ? "modify" : d.twice || d.ap ? "twice" : "action"; }   // (a block card MODIFIES its follower's own block, §9.33)
 function tacticTeam(id) { const d = tacticDef(id); return !!d && !!d.team; }   // (a TEAM card: the cube's, paid by any energy in the hand, docs/TEAM-CARDS.md)
 function tacticDef(id) { if (id === "block") return TACTIC_BLOCK; if (id === "shuffle") return TACTIC_SHUFFLE; return typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[id] ? CARD_CHANCE[id] : null; }
 function tacticIs(id) { return typeof CARD_CHANCE !== "undefined" && !!CARD_CHANCE[id]; }   // (a card a run can own: a chance card; never SHUFFLE, nor BLOCK since 2026-12-11)
@@ -140,7 +143,7 @@ const TACTIC_RARITY_BARS = ["unrefined", "refined", "precision", "prototype", "l
 function tacticFaceModel(id) {
     const d = tacticDef(id); if (!d || id === "shuffle") return null; const el = tacticElement(id), own = tacticNeedsOwn(id), c = tacticCost(id), cls = tacticClassCard(id);
     const lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase(), role = d.role ? tacticRoleLabel(id) : "";
-    const who = d.banned ? "Underground only" : d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";   // (a TEAM card: the cube's)
+    const who = d.banned ? "Underground only" : d.direct ? "No follower's turn" : d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";   // (a TEAM card: the cube's)
     const footL = d.foot ? d.foot : d.team && !(c > 0) ? "" : d.team ? "Any energy <b>in your hand</b>" :   /* (a TEAM card that costs nothing, HUDDLE: nothing to pay, no note) */ cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : d.res ? "Mages pay <b>" + c + "</b>, others <b>" + (c + RESONANCE_COST.other) + "</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
     return { card: id, type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : "") + (d.banned ? " \u00b7 BANNED" : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
         role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id, tag: tacticStacker(id) ? "STACKER" : "" };
@@ -156,6 +159,10 @@ const TACTIC_STACKERS = {
     high_water: { by: "full", most: "fullMax", each: "card left in your deck", unit: "cards" },
     expiration_date: { by: "expire", most: "expireMax", each: "card in the enemy's discard pile", unit: "cards" },
     bulk_buy: { by: "bulk", most: "bulkMax", each: "DOUBLE EIGHT card you play this battle, this one too,", unit: "cards" },
+    nest_egg: { by: "egg", most: "eggMax", each: "energy you have saved this battle", unit: "saved" },   // (2026-12-27: its bonus is so much for each energy SAVED, so a STACKER by the owner's word for them)
+    perennial: { by: "spring", most: "springMax", each: "card that has gone back into your deck this battle", unit: "cards", heal: true },   // (2026-12-27: the first that heals: `heal`, its steps are health, not damage)
+    heavy_load: { by: "haul", most: "haulMax", each: "card in your discard pile", unit: "cards" },   // (2026-12-27, ROCK's)
+    gold_rush: { by: "gold", most: "goldMax", each: "energy you have dug this battle", unit: "dug" },   // (2026-12-27, GROUND's)
     for_the_fallen: { by: "teamFallen", each: "follower you have lost", unit: "lost", steps: 2 },
     on_a_roll: { by: "roll", each: "enemy it knocks out", unit: "knockouts", steps: 4 },
 };
@@ -164,8 +171,8 @@ function tacticStacker(id) { return Object.prototype.hasOwnProperty.call(TACTIC_
 function tacticStack(id, way) {
     const S = tacticStacker(id) ? TACTIC_STACKERS[id] : null, C = S ? (typeof cardWayCard === "function" ? cardWayCard(id, way || "") : tacticDef(id)) : null; if (!C || !(C[S.by] > 0)) return null;
     const pc = v => Math.round(v * 100), most = S.most ? C[S.most] : 0, n = most ? Math.round(most / C[S.by]) : S.steps, k = most && n > 6 ? n / 4 : 1, steps = [];
-    for (let i = k; i <= n + 1e-6; i += k) steps.push([Math.round(i), pc(Math.round(i) * C[S.by])]);
-    return { each: S.each, unit: S.unit, add: pc(C[S.by]), most: pc(most), steps };
+    for (let i = k; i <= n + 1e-6; i += k) steps.push([Math.round(i), pc(most ? Math.min(most, Math.round(i) * C[S.by]) : Math.round(i) * C[S.by])]);   // (the last step never over the card's most: NEST EGG OVERLOADED, 4 at 40% and +150%)
+    return { each: S.each, unit: S.unit, heal: !!S.heal, add: pc(C[S.by]), most: pc(most), steps };
 }
 function tacticRoleLabel(id) { const d = tacticDef(id); return d && d.role ? (typeof roleLabel === "function" ? roleLabel(d.role) : String(d.role).toUpperCase()) : "ANY"; }
 // the keys a deck counts: "energy:<element>" (js/energy.js energyCardOf's ids) and "tactic:<id>"

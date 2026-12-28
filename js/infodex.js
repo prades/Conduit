@@ -48,7 +48,7 @@ function infoEntries() {
     add("squad", "allies", "YOUR SQUAD", "#7dffb5", "Three walk with you; the rest hold rooms",
         ["Up to " + party.max + " followers walk with you: the three small cards over the orders at the bottom left (on a phone, the bar over the dock). Each has an element, a role (BRAWLER closes in, MAGE fires from range, TECHNICIAN holds its ground), a personality, a level and a set of stats.",
          "The orders go to ALL of them, or to the one whose card you tapped. RUN, on a creature's card (RETREAT on a phone), breaks them off to fall back to you for six seconds. HOLD posts each one in the room it is in: it patrols that room and fights what comes into it, and does not follow you. COME calls the held ones back, as long as there is room in the squad.",
-         "Long-press a follower on the floor, or tap its card, for its card: its numbers, INDEX (its attacks, move and stats) and DISMISS, which leaves it holding the room it is in. A follower that joins when the squad is full holds the room it was found in. Double-tap one to fire its ultimate once the bar under its health is full."],
+         "Long-press a follower on the floor for INFO (its page: its numbers, attacks and stats) and its ROSTER CARD; tap its card for DISMISS, which leaves it holding the room it is in. Long-press the floor for POSITION: the squad holds there until you CALL BACK, on a follower's tile, on the follower or on the floor. A follower that joins when the squad is full holds the room it was found in. Double-tap one to fire its ultimate once the bar under its health is full."],
         [["WITH YOU", party.max + " at once"], ["HOLD", "patrols its room until called"], ["COME", "back to the squad, if there is room"], ["RUN", "breaks off for 6 s"]]);
     add("recruit", "allies", "THE CRYSTAL'S RECRUITS", "#19e6c1", "A new follower for shards",
         ["The roster's + RECRUIT (open ROSTER: the long card at the bottom left) buys a follower at the Crystal for " + recruitCost + " ◆. What comes out is a draw: a BRAWLER, a MAGE or a TECHNICIAN, of one of the six elements, with a personality to match its type. You do not choose it, and cannot change it afterwards: you level it and evolve it.",
@@ -116,6 +116,15 @@ function infoEntries() {
                  "Its status is SLOWED: the everyday hits of its forms slow the target on " + chance + " of hits, to ×" + S.factor + " of its speed for " + sec(S.frames) + ".",
                  "No follower, egg or energy card is " + L + " yet: its forms are not in the game."],
                 wheelRows(el.id).concat([["SLOWED", chance + " of hits · ×" + S.factor + " speed · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
+            return;
+        }
+        if (el.id === "metal") {   // METAL (docs/METAL-LINE.md §6): on the chart (js/elements.js); its status BLEEDING (js/combat.js); nothing makes it yet but the test chamber
+            const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id), S = typeof PRIMARY_STATUS_FX !== "undefined" && PRIMARY_STATUS_FX.bleed ? PRIMARY_STATUS_FX.bleed : { frames: 360 }, chance = typeof PRIMARY_STATUS_CHANCE === "number" ? Math.round(PRIMARY_STATUS_CHANCE * 100) + "%" : "25%";
+            add("el_" + el.id, "elements", L, el.color, "Beats " + elNames(b).toLowerCase() + ", weak to " + elNames(w).toLowerCase(),
+                ["A " + L + " follower hits " + elNames(b) + " for ×" + mult(el.id, b[0]) + " and " + elNames(w) + " for ×" + mult(el.id, w[0]) + "; " + elNames(b) + " hit it for ×" + mult(b[0], el.id) + ", and " + elNames(w) + " for ×" + mult(w[0], el.id) + ".",
+                 "Its status is BLEEDING: the everyday hits of its forms cut the target on " + chance + " of hits, and it loses health for " + sec(S.frames) + ". Another everyday METAL hit starts the time over; the cut stays the same strength.",
+                 "No follower, egg or energy card is " + L + " yet: its forms are not in the game."],
+                wheelRows(el.id).concat([["BLEEDING", chance + " of hits · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
             return;
         }
         if (el.id === "rock") {   // ROCK (docs/ROCK-LINE.md §7): on the chart (js/elements.js); no status of its own; nothing makes it yet but the test chamber

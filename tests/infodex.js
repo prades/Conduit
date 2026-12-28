@@ -1,7 +1,7 @@
 // THE INFO PANEL (js/infodex.js): the long-press ring's INFO, an index of everything in the facility with a description of each, in the layout style.
 // ASKED: "make the info tab work again with the new menu. Make it an actual index of everything and give it a description. And get rid of the long hold press options that don't make sense, like switch."
 // The panel opens on the READOUT of what was pressed (a follower, a clone or a creature: its live numbers, then a way into its entry), its INDEX has four tabs (ALLIES, ENEMIES, ELEMENTS, RULES), and
-// every entry's numbers are read off the game's own constants. The ring offers only what means something: POSITION and INFO on the ground, ROSTER CARD (and RE-ROLL) on a follower, INFO on a
+// every entry's numbers are read off the game's own constants. The ring offers only what means something: POSITION, INFO and CALL BACK on the ground, INFO, ROSTER CARD and CALL BACK on a follower, INFO on a
 // creature, with ATTACK (or STOW) above it only while a weapon is in hand: the Gunslinger's machine gun, the one personal weapon since build 2026-11-17at (the entry is THE LOCK & THE GUN).
 // (The strip game's pages — pylons, power, nests, the work crew, the pylon codex — and its ring options went with it.)
 const fs = require('fs');
@@ -43,7 +43,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         for (const c of ['allies', 'elements', 'rules']) ok(E.some(e => e.cat === c), c + ' is empty');
         openIndex(); run(`_infoCat = 'elements'`);
         let navs = 0; for (let n = 0; n < 8; n++) { run(`_infoPageNo = ${n}`); const L = J('_ipLayout()'); if (n >= L.pages) break; navs += L.placed.filter(p => p.it.k === 'nav').length; }   // (the list may run to a second page on a phone)
-        same(navs, 11, 'the chart and the ten elements (ROCK, 2026-12-26: docs/ROCK-LINE.md)');
+        same(navs, 12, 'the chart and the eleven elements (METAL, 2026-12-27: docs/METAL-LINE.md §6; ROCK, 2026-12-26: docs/ROCK-LINE.md)');
         for (const id of J('ELEMENTS.filter(e => !e.none).map(e => e.id)')) ok(E.some(e => e.id === 'el_' + id && e.cat === 'elements'), 'no entry for ' + id);   // (NO ELEMENT is no element: the ENERGY CARDS entry says what it is, build 2026-11-09s)
         run('closeInfoPanel(); _infoPageNo = 0');
     });
@@ -126,12 +126,17 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(L.placed.some(p => p.it.page === 'e:el_fire'), 'no way into its element');
         same(run('infoEntryForSubject({ enemy: __sub.enemy })'), null, 'the entry'); run('closeInfoPanel()');
     });
-    check('INFO in the ring hands the panel the follower or creature that was pressed', () => {
-        run(`commandMode = true; commandTarget = null; commandFollowerTarget = null; commandEnemyTarget = ${ENEMY}; selectedRadialAction = 'info'; executeCommand();`);
-        ok(run('infoPanelOpen') && run('infoPanelSubject.enemy.isRival') === true, 'the enemy never reached the panel');
-        run('closeInfoPanel()'); same(run('infoPanelSubject'), null, 'closing forgets the subject'); run('commandEnemyTarget = null');
-        run(`commandMode = true; commandTarget = null; commandFollowerTarget = followers[0]; commandEnemyTarget = null; selectedRadialAction = 'info'; executeCommand();`);
-        ok(run('infoPanelOpen') && run('infoPanelSubject.follower === followers[0]'), 'the follower never reached the panel'); run('closeInfoPanel(); commandFollowerTarget = null;');
+    check('INFO in the ring opens the info page (js/unitinfo.js) of the follower or the robot\'s creature that was pressed (2026-12-27: the owner, "Make sure that brings up a proper info page about the creature"), and this panel stays shut; on the bare floor it is the INDEX', () => {
+        run(`globalThis.__uio = unitInfoOpen; globalThis.__pages = []; unitInfoOpen = u => { __pages.push(u); };`);
+        try {
+            run(`commandMode = true; commandTarget = null; commandFollowerTarget = null; commandEnemyTarget = ${ENEMY}; selectedRadialAction = 'info'; executeCommand();`);
+            same(run('__pages.length === 1 && __pages[0].isRival === true && !infoPanelOpen'), true, 'the enemy\'s page');
+            run(`commandMode = true; commandTarget = null; commandFollowerTarget = followers[0]; commandEnemyTarget = null; selectedRadialAction = 'info'; executeCommand();`);
+            same(run('__pages.length === 2 && __pages[1] === followers[0] && !infoPanelOpen'), true, 'the follower\'s page');
+            run(`commandMode = true; commandTarget = { x: 1, y: 1 }; commandFollowerTarget = null; commandEnemyTarget = null; selectedRadialAction = 'info'; executeCommand();`);
+            same(run('__pages.length === 2 && infoPanelOpen && infoPanelPage'), 'codex', 'the floor\'s');
+        } finally { run('unitInfoOpen = __uio; closeInfoPanel(); commandTarget = null; commandEnemyTarget = null; commandFollowerTarget = null;'); }
+        same(run('infoPanelSubject'), null, 'closing forgets the subject');
     });
 
     group('IT FITS: every page inside the panel, long ones in pages');
@@ -183,24 +188,35 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(ringPick(0, 60), 'position', 'down'); same(ringPick(60, 0), 'info', 'right'); same(ringPick(0, -60), null, 'up'); same(ringPick(-60, 0), null, 'left');
         run('commandTarget = null');
     });
-    check('the same by a release-tap (the tap path mirrors the drawn ring)', () => {
-        const I = rd('js/input.js');
-        ok(/relAngle >  Math\.PI\/4 && relAngle <  3\*Math\.PI\/4\) selectedRadialAction = "position";\s*\n\s*else if \(relAngle > -Math\.PI\/4 && relAngle <  Math\.PI\/4\) selectedRadialAction = "info";\s*\n\s*else\s+selectedRadialAction = null;/.test(I), 'the ground\'s tap path is not POSITION / INFO / nothing');
-        ok(/if \(relAngle > -Math\.PI\/4 && relAngle < Math\.PI\/4\) selectedRadialAction = "roster_card";\s*\n\s*else if \(Math\.abs\(relAngle\) > Math\.PI\*3\/4 && canRerollFollower\(_f\)\) selectedRadialAction = "reroll_follower";/.test(I), 'the follower\'s tap path is not ROSTER CARD / RE-ROLL');
+    check('a tap on the open ring takes what the ring drew there: one list for both (js/draw.js ringOptions), no second copy in js/input.js; a side with nothing on it does nothing', () => {
+        const I = rd('js/input.js'); ok(/selectedRadialAction = ringPick\(relX, relY\);/.test(I), 'the tap does not ask the ring\'s own list'); ok(!/selectedRadialAction = "/.test(I), 'js/input.js has a copy of the ring of its own');
+        run(`commandTarget = { x: 1, y: 1 }; commandFollowerTarget = null; commandEnemyTarget = null;`);
+        same(run('[ringPick(0, 60), ringPick(60, 0), ringPick(0, -60), ringPick(-60, 0)].join()'), 'position,info,,', 'the floor\'s'); run('commandTarget = null');
     });
-    check('your follower: ROSTER CARD on the right, which opens the roster on its card; RE-ROLL on the left (a clone\'s ring went with the clones, 2026-12-11)', () => {
-        run(`ccOpen = function () { globalThis.__ccOpened = (globalThis.__ccOpened || 0) + 1; }; ccClose = function () {};`);
-        for (const key of ['followers[0]']) {
-            run(`commandTarget = null; commandEnemyTarget = null; commandFollowerTarget = ${key}; __ccOpened = 0; ccClearSelection();`);
-            same(ringPick(60, 0), 'roster_card', 'right on ' + key); same(ringPick(0, 60), null, 'down on ' + key); same(ringPick(0, -60), null, 'up on ' + key);
-            same(ringPick(-60, 0), key === '__c' ? null : 'reroll_follower', 'left on ' + key);
-            run(`commandMode = true; selectedRadialAction = 'roster_card'; executeCommand();`);
-            same(run('__ccOpened'), 1, 'the roster did not open for ' + key); same(run('ccSelectionList().length'), 1, 'not picked'); same(run(`ccSelectionList()[0] === ${key}`), true, 'wrong unit picked');
-            same(run(`ccFocusUnit() === ${key}`), true, 'the carousel is not on its card');
-            run('ccClose(); ccClearSelection();');
-        }
-        ok(!/"INFO"/.test(rd('js/draw.js').split('// ── YOUR FOLLOWER OR CLONE')[1].split('// ── THE GROUND')[0]), 'a follower ring still has INFO');
-        run('commandFollowerTarget = null;');
+    check('your follower: INFO on the right, ROSTER CARD above, which opens the roster on its card; nothing on the left (RE-ROLL went on 2026-12-27: the owner, "get rid of that re-roll option"), nothing below while it follows you', () => {
+        run(`ccOpen = function () { globalThis.__ccOpened = (globalThis.__ccOpened || 0) + 1; }; ccClose = function () {}; commandTarget = null; commandEnemyTarget = null; commandFollowerTarget = followers[0]; __ccOpened = 0; ccClearSelection();`);
+        same(ringPick(60, 0), 'info', 'right'); same(ringPick(0, -60), 'roster_card', 'up'); same(ringPick(-60, 0), null, 'left'); ok(!/reroll|RE-ROLL"/.test(rd('js/draw.js') + rd('js/commands.js') + rd('js/input.js')), 'RE-ROLL is still wired to the ring'); same(ringPick(0, 60), null, 'down');
+        run(`commandMode = true; selectedRadialAction = 'roster_card'; executeCommand();`);
+        same(run('__ccOpened'), 1, 'the roster did not open'); same(run('ccSelectionList().length'), 1, 'not picked'); same(run(`ccSelectionList()[0] === followers[0]`), true, 'wrong unit picked');
+        same(run(`ccFocusUnit() === followers[0]`), true, 'the carousel is not on its card'); run('ccClose(); ccClearSelection(); commandFollowerTarget = null;');
+    });
+    check('CALL BACK (the owner, 2026-12-27: "whenever a follower is positioned, you can call them back"): while one holds the spot it was sent to, its ring has it below and the floor\'s ring above; the one pressed comes, or from the floor all of them, and it is gone again', () => {
+        const st = () => J('followers.slice(0, 3).map(f => unitStatus(f).text)').join(), exec = (who, act) => run(`commandMode = true; commandTarget = { x: 1, y: 1 }; commandEnemyTarget = null; commandFollowerTarget = ${who}; selectedRadialAction = '${act}'; executeCommand();`), n = run('Math.min(3, followers.length)'), all = w => Array(n).fill(w).join();
+        run('followers.slice(0, 3).forEach(f => { f.post = null; f.job = null; f.stance = "follow"; }); squadMode = "all";');
+        try {
+            exec('null', 'position'); same(st(), all('HOLDING'), 'POSITION'); run('commandFollowerTarget = followers[0]'); same(ringPick(0, 60), 'call_back', 'its ring, below'); run('commandFollowerTarget = null; commandTarget = { x: 1, y: 1 }'); same(ringPick(0, -60), 'call_back', 'the floor\'s, above');
+            exec('followers[0]', 'call_back'); same(run('unitStatus(followers[0]).text'), 'FOLLOWING', 'the one pressed'); same(run('followersPlaced().length'), n - 1, 'the others still hold'); same(run('followers[0].stance + (followers[0].job === null)'), 'followtrue', 'its order');
+            exec('null', 'position'); exec('null', 'call_back'); same(st(), all('FOLLOWING'), 'all of them'); run('commandTarget = { x: 1, y: 1 }; commandFollowerTarget = null'); same(ringPick(0, -60), null, 'the floor\'s ring after');
+        } finally { run('followersCallBack(followersPlaced()); commandTarget = null; commandFollowerTarget = null;'); }
+    });
+    check('IN A CARD BATTLE (the owner, the same day: "I shouldn\'t be able to position my creatures inside of a creature battle"): nothing on the floor, INFO alone on a creature of either side, and no way round it: POSITION\'s order and MOVE TO\'s are refused', () => {
+        run('globalThis.__cba = cardBattleActive; cardBattleActive = () => true;');
+        try {
+            run('commandTarget = { x: 1, y: 1 }; commandFollowerTarget = null; commandEnemyTarget = null;'); same(run('ringOptions().opts.length'), 0, 'the floor'); run('handleLongHold(5, 5)'); same(run('commandMode'), false, 'a long press on the floor');
+            for (const [k, w] of [['commandFollowerTarget', 'followers[0]'], ['commandEnemyTarget', ENEMY]]) { run(`commandFollowerTarget = null; commandEnemyTarget = null; ${k} = ${w};`); same(run('ringOptions().opts.map(o => o.label).join()'), 'INFO', k); }
+            run('commandFollowerTarget = null; commandEnemyTarget = null; issueMoveCommand({ x: 1, y: 1 });'); same(run('followersPlaced().length'), 0, 'POSITION\'s order');
+            run('_sfMoveTo = followers[0]; partyFlyMoveTap({ x: 1, y: 1 });'); same(run('followersPlaced().length'), 0, 'MOVE TO');
+        } finally { run('cardBattleActive = __cba; commandFollowerTarget = null; commandEnemyTarget = null; commandTarget = null; commandMode = false; _sfMoveTo = null;'); }
     });
     check('a creature, with no weapon in hand (everyone but a Gambler with the locker\'s machine gun, build 2026-11-17at): INFO on the right and nothing else, no ATTACK drawn, no ammunition under the ring; with the machine gun in hand: ATTACK (or STOW) above and INFO on the right, nothing below or on the left, the rounds under the ring', () => {
         run(`commandFollowerTarget = null; commandTarget = null; commandEnemyTarget = ${ENEMY}; playerAttackMode = false;

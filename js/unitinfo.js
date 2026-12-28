@@ -77,6 +77,9 @@ const MOVE_INFO = {
     "PRESSURE JET":    () => [["REACH", PJET.range + " tiles, an enemy it can see"], ["WIND-UP", _uiSec(moveWindupFrames("pressure_jet"))], ["DAMAGE", _uiX(PJET.mult) + " power, piercing, water"], ["EFFECT", "It tips its shell and fires a strong jet from its crystal at the nearest enemy: it is pushed back " + PJET.push + " tiles"]],
     "FROM UNDER":      () => (typeof groundMoveRows === "function" ? groundMoveRows("from_under") : []),   // (THE GROUND LINE's, DUSTJAW: js/groundmoves.js)
     "BREATHE IN":      () => (typeof rockMoveRows === "function" ? rockMoveRows("breathe_in") : []),    // (THE ROCK LINE's: js/rockmoves.js)
+    "CHAIN HOOK":      () => (typeof metalMoveRows === "function" ? metalMoveRows("chain_hook") : []),
+    "THERE AND BACK":  () => (typeof metalMoveRows === "function" ? metalMoveRows("there_and_back") : []),
+    "FAST LANE":       () => (typeof metalMoveRows === "function" ? metalMoveRows("fast_lane") : []),
     "RING OF STONES":  () => (typeof rockMoveRows === "function" ? rockMoveRows("stone_ring") : []),
     "TONGUE GRAB":     () => (typeof rockMoveRows === "function" ? rockMoveRows("tongue_grab") : []),
     "BOULDER":         () => (typeof groundMoveRows === "function" ? groundMoveRows("boulder") : []),      // (THE GROUND LINE's, ADOBE)
@@ -101,6 +104,10 @@ const SHOT_INFO = {
     "BITE":            () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.ground ? ELEMENT_ATTACKS.ground.bite : 0.55) + " its attack, piercing (1 WILL; without WILL a quarter)"], ["SLOWED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "It lunges out of its ring of rubble and bites the enemy beside it"]],
     "GRAVEL":          () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, elemental"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["SLOWED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "Its brick slides out, a tremor runs along the floor, and gravel bursts up under the nearest enemy: a direct hit. It runs under the room's walls and cover (a wall a card raises still stops it)"]],
     // THE ROCK LINE (docs/ROCK-LINE.md §7): no status. The names are place-holders
+    // THE METAL LINE (docs/METAL-LINE.md §6): its status BLEEDING (its row is every form's: the status row). The names are place-holders
+    "CHAIN WHIP":      () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.metal ? ELEMENT_ATTACKS.metal.whip : 0.55) + " its attack, slashing (1 WILL; without WILL a quarter)"], ["EFFECT", "It rolls up to the enemy, spins, and its chain lashes across it"]],
+    "TWIN KNIVES":     () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, piercing"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["EFFECT", "Its two knives fly at the nearest enemy one after the other and come back to circle its head: one hit"]],
+    "PRONG JAB":       () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.metal ? ELEMENT_ATTACKS.metal.jab : 0.45) + " its attack, piercing (1 WILL; without WILL a quarter)"], ["EFFECT", "It whips round and stabs the enemy beside it with both prongs"]],
     "GRINDING CHEW":   () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.rock ? ELEMENT_ATTACKS.rock.chew : 0.55) + " its attack, crushing (1 WILL; without WILL a quarter)"], ["EFFECT", "It chews up to the enemy beside it and grinds it between its turning teeth"]],
     "CRYSTAL BEAM":    () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, elemental"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["EFFECT", "The amber crystal in its face flares and fires a beam at the nearest enemy: a direct hit"]],
     "TONGUE WHIP":     () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.rock ? ELEMENT_ATTACKS.rock.whip : 0.45) + " its attack, slashing (1 WILL; without WILL a quarter)"], ["EFFECT", "Its tongue of amber lightning lashes across the enemy beside it"]],
@@ -165,9 +172,9 @@ function followerInfo(a) {
     }
     { const ab = typeof techAbilityInfo === "function" ? techAbilityInfo(a) : null; if (ab) out.attacks.push(ab); }   // a technician's ability: what it does, its numbers, when it is ready (js/techabilities.js)
     { const ab2 = typeof techAbility2Info === "function" ? techAbility2Info(a) : null; if (ab2) out.attacks.push(ab2); }   // the Thermite Burrower's second ability, FAULTLINE
-    { const wa = formAbilityInfo(a) || (typeof groundAbilityInfo === "function" ? groundAbilityInfo(a) : null) || (typeof rockAbilityInfo === "function" ? rockAbilityInfo(a) : null); if (wa) out.attacks.push(wa); }   // (THE GROUND LINE's: ANCHORED, js/groundmoves.js)   // a form's own ability (THE WATER LINE's: SOAKS ATTACKERS, RAIN DANCER, SONAR PING)
+    { const wa = formAbilityInfo(a) || (typeof groundAbilityInfo === "function" ? groundAbilityInfo(a) : null) || (typeof rockAbilityInfo === "function" ? rockAbilityInfo(a) : null) || (typeof metalAbilityInfo === "function" ? metalAbilityInfo(a) : null); if (wa) out.attacks.push(wa); }   // (THE GROUND LINE's: ANCHORED, js/groundmoves.js)   // a form's own ability (THE WATER LINE's: SOAKS ATTACKERS, RAIN DANCER, SONAR PING)
     const u = typeof followerUltimate === "function" ? followerUltimate(a) : null;   // (its form's own Ultimate, js/elements.js; an unevolved follower has none since build 2026-11-09b)
-    const gu = u ? (typeof groundUltRows === "function" ? groundUltRows(a) : null) || (typeof rockUltRows === "function" ? rockUltRows(a) : null) : null;   // (THE GROUND LINE's: its Ultimate's numbers, in real time and in a card battle: js/groundmoves.js)
+    const gu = u ? (typeof groundUltRows === "function" ? groundUltRows(a) : null) || (typeof rockUltRows === "function" ? rockUltRows(a) : null) || (typeof metalUltRows === "function" ? metalUltRows(a) : null) : null;   // (THE GROUND LINE's: its Ultimate's numbers, in real time and in a card battle: js/groundmoves.js)
     if (u && typeof partyUltShown === "function" && !partyUltShown()) out.attacks.push({ h: "ULTIMATE · " + u.name.toUpperCase(), note: (u.desc || u.name) + ". In a card battle it is paid in energy: play its ULTIMATE card.", rows: gu || [] });   // (build 2026-11-17kc: no meter where an Ultimate is paid in energy, js/party.js partyUltShown)
     else if (u) out.attacks.push({ h: "ULTIMATE · " + u.name.toUpperCase(), note: (u.desc || u.name) + ". When it is fully charged, tap ULTIMATE on its squad card (or double-tap the follower).", rows: (gu || []).concat(typeof a.ultimateCharge === "number" ? [["CHARGE", Math.round(Math.min(100, a.ultimateCharge)) + "%"]] : []) });
     else if (typeof followerUltLocked === "function" && followerUltLocked(a)) out.attacks.push({ h: "ULTIMATE · " + FORM_ULTIMATES[a.evolved].name.toUpperCase() + " · LOCKED", note: "It needs " + ENERGY.ultNeeds + " energy cards, of any element, in its ENERGY slots (the roster) to use it.", rows: [] });   // (ENERGY CARDS, js/energy.js)
@@ -201,7 +208,15 @@ function _uiBirthRows(a) {
     const n = v => String(Math.round(v * 10) / 10);   // (a bred follower's base is kept to three places: the screen says one)
     return [["ORIGIN", a.bred ? "BRED · GEN " + a.bred.gen : "RECRUITED"], ["HP STAT", n(a.base.hp)]];
 }
-function unitInfo(a) { return followerInfo(a); }
+function unitInfo(a) { return typeof isRivalFollower === "function" && isRivalFollower(a) ? _uiFoeInfo(followerInfo(a)) : followerInfo(a); }
+// A ROBOT'S CREATURE (the owner, 2026-12-27: a long press on a creature "brings up a proper info page about the creature"): the same page, said as the enemy's, without what is only yours to do or
+// know: its attack's switch, evolving it, its XP, following you
+function _uiFoeInfo(out) {
+    out.sub += " \u00b7 ENEMY"; out.jobs = [];
+    out.attacks = out.attacks.filter(s => !/^(ATTACK|EVOLVING|NO ELEMENT)$/.test(s.h)); for (const s of out.attacks) delete s.choices;
+    for (const s of out.stats) if (s.rows) s.rows = s.rows.filter(r => !/^(XP|EVOLVES|ORIGIN|HP STAT)$/.test(r[0]));
+    return out;
+}
 
 // ── STATS IN A CARD BATTLE'S UNITS (the card audit of 2026-12-21, docs/CARD-AUDIT-2026-12-21.md §0 and #19): the INFO card, the catalog (tools/catalog.js) and the balance page (tools/balance.js) spoke
 // the real time's units (tiles a second, seconds, wind-ups, attack speed, AIM and WILL), which nothing in a card battle reads. Where the card battles are the game (or `UNIT_BATTLE_UNITS.on`, the pages
@@ -219,7 +234,7 @@ function _ubText(v) {   // a row's words: tiles as hexes, seconds as turns, what
 }
 // a follower's SPEED in a battle: its tier and the hexes a MOVE walks (js/cardbattle.js cardBattleSpeedTier, _cbTiles0)
 function unitBattleSpeed(f) {
-    const t = typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(f) : "", n = typeof _cbTiles0 === "function" ? _cbTiles0(f) : 0;
+    const t = typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(f) : "", n = (typeof _cbTiles0 === "function" ? _cbTiles0(f) : 0) + (typeof passivesCurrent === "function" ? passivesCurrent(f) : 0);   // (RUNNING CURRENT: the hexes its energy adds now)
     return (t || "NORMAL") + (n > 0 ? " \u00b7 " + n + (n === 1 ? " HEX" : " HEXES") + " A MOVE" : "");
 }
 // what a card of f's costs in energy where energy pays for attacks ("basic", "move" with its id, "ult"); 0 for none
@@ -345,7 +360,7 @@ function _uiRenderOverview(body, info, pages) {
     if (a.power) chip("POWER", String(Math.round(a.power)));
     if (typeof accuracyPct === "function" && accuracyPct(a) !== null) chip("ACCURACY", accuracyPct(a) + "%");
     if (typeof intelligencePct === "function" && intelligencePct(a) !== null) chip("INTELLIGENCE", intelligencePct(a) + "%");
-    const harm = ["burning", "poisoned", "stunned", "glitched", "asleep", "slowed", "soaked", "blinded"].filter(k => a[k] > 0 || (k === "stunned" && a.frozen));
+    const harm = ["burning", "bleeding", "poisoned", "stunned", "glitched", "asleep", "slowed", "soaked", "blinded"].filter(k => a[k] > 0 || (k === "stunned" && a.frozen));
     if (harm.length) chip("NOW", harm.map(k => k.toUpperCase()).join(" · "));
     body.appendChild(chips);
     const style = info.attacks.find(s => /^ATTACK STYLE/.test(s.h));

@@ -8,15 +8,15 @@
 // The model: { type, typeNote, cost (a number, 0 or "FREE", null for none), own (an element: one of the cost must be it), kind, el (its colour's element), col (a colour, over el), gem (the gem's colour),
 //   rarity (1 to 6), rarityName (its tier's name, read out with it: "PRECISION"), name, who, role ("brawler" | "sniper" | "camper": the dot before WHO), target, shape (CARD_FACE_SHAPES), fx (the effect, markup below), footL, footR (may hold <b>), sym (a symbol id,
 //   js/cardicons.js), form (a follower's own card, js/formcards.js formCardOf: drawn there), card (its id, for its maker: js/cardmakers.js, docs/CARD-MAKERS.md), elsym (an element's icon, js/icons.js), pic (the art's address), typ (a damage type's badge: "slashing", "projectile"...) }.
-// The effect's markup (CARD-READABILITY.md §4.3): [[WORD]] a keyword (a status in its own colour, an element in its colour, PUSH, PULL, BLOCK, DUMP, RECYCLE, DRAW, BURN, ON ICE white), {{n}} a number, <<lead:>> when it happens.
+// The effect's markup (CARD-READABILITY.md §4.3): [[WORD]] a keyword (a status in its own colour, an element in its colour, PUSH, PULL, BLOCK, DUMP, RECYCLE, DRAW, BURN, ON ICE, SAVED, TRADE, DIG, DUG white), {{n}} a number, <<lead:>> when it happens.
 // Colours are worked out here, not with CSS color-mix, which old iPads' Safari lacks. The look is the mock's (design/cards/readability/mock.html), made the game's: its CSS is game.html's ".fc-".
 const CARD_FACE = { w: 225, h: 315, longName: 14 };
 const CARD_FACE_TYPES = {   // the band's word, its glyph and its class (game.html .fc-band.<cls>)
-    modify: ["MODIFY", "modify"], action: ["ACTION", "action"], twice: ["ACT TWICE", "twice"], team: ["TEAM", "team"], undecided: ["TYPE ?", "undecided"], worn: ["WORN", "worn"], attach: ["ATTACH", "attach"],
+    modify: ["MODIFY", "modify"], action: ["ACTION", "action"], twice: ["ACT TWICE", "twice"], team: ["TEAM", "team"], direct: ["DIRECT", "direct"], undecided: ["TYPE ?", "undecided"], worn: ["WORN", "worn"], attach: ["ATTACH", "attach"],
     resonance: ["RESONANCE", "resonance"],   // (the RESONANCE cards' own type, cyan as their tag in the battle, js/decks.js tacticType; given its band in build 2026-11-17ja: it had none)
 };
 // the statuses' colours: js/combat.js PRIMARY_STATUS_FX's where it has one (the 3D view's look, docs/EFFECTS.md §3b); SHREDDED and ASLEEP the readability agent's
-const CARD_FACE_STATUS = { BURNING: "#ff8844", POISONED: "#8cff5a", SOAKED: "#5fb4ff", SHREDDED: "#ff6a5a", SLOWED: "#aeeaff", STUNNED: "#ffee55", GLITCHED: "#fff27a", BLINDED: "#cfd8e3", ASLEEP: "#c9b6ff" };
+const CARD_FACE_STATUS = { BURNING: "#ff8844", BLEEDING: "#ff5c80", POISONED: "#8cff5a", SOAKED: "#5fb4ff", SHREDDED: "#ff6a5a", SLOWED: "#aeeaff", STUNNED: "#ffee55", GLITCHED: "#fff27a", BLINDED: "#cfd8e3", ASLEEP: "#c9b6ff" };
 const CARD_FACE_ROLE = { brawler: "#ff7a4a", sniper: "#c58bff", camper: "#5ff0ff" };
 // the glyphs (the readability agent's drawings): the band's, and the target's shapes (in a dark disc, the mark in its band's own colour: it was the band's dark words' colour, dark on dark, until 2026-12-25)
 const _CF_GLYPH = {
@@ -25,6 +25,7 @@ const _CF_GLYPH = {
     resonance: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2" fill="currentColor"/><circle cx="8" cy="8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.7"/></svg>',
     modify: '<svg viewBox="0 0 16 16"><path d="M8 1 V5 M8 11 V15 M1 8 H5 M11 8 H15" stroke="currentColor" stroke-width="2.4"/><circle cx="8" cy="8" r="2.4" fill="currentColor"/></svg>',
     team: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><circle cx="8" cy="5" r="2.1" fill="#5cf2a6"/><circle cx="4.6" cy="10.6" r="2.1" fill="#5cf2a6"/><circle cx="11.4" cy="10.6" r="2.1" fill="#5cf2a6"/></svg>',   // (TEAM, docs/TEAM-CARDS.md: three together; the agent's)
+    direct: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><path d="M3.4 8 H10.6 M7.8 4.6 L11.4 8 L7.8 11.4" fill="none" stroke="#ff8fc7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',   // (DIRECT, 2026-12-27: one straight arrow; the agent's)
     undecided: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.8 6.2 Q6 3.8 8.2 3.8 Q10.4 3.9 10.3 6 Q10.2 7.4 8.4 8.2 V9.6" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="8.4" cy="12" r="1.1" fill="currentColor"/></svg>',
     worn: '<svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 6 H10 M6 9 H10" stroke="currentColor" stroke-width="1.6"/></svg>',
     attach: '<svg viewBox="0 0 16 16"><path d="M8 1 L14 8 L8 15 L2 8 Z" fill="currentColor"/></svg>',
@@ -60,6 +61,10 @@ function cardFaceFx(t, shade) {
 function cardFacePlain(t) { return String(t == null ? "" : t).replace(/\[\[([^\]]+)\]\]/g, "$1").replace(/\{\{([^}]+)\}\}/g, "$1").replace(/<<(.+?)>>/g, "$1"); }
 // the foot may carry <b> and nothing else
 function _cfFoot(t) { return _cfaceEsc(t).replace(/&lt;(\/?)b&gt;/g, "<$1b>"); }
+// Which strip of an attack's picture this face's short window shows: 35% down (game.html .fc-art.pic), but these forms' (METAL's, 2026-12-27: DEADWEIGHT's hook hangs low, SILVERHOOD's hood stands high;
+// only on the face without a species border, the battle screen before the uniform one; theirs has a window of its own, js/formcards.js).
+const CARD_FACE_PIC_Y = { deadweight: 54, silverhood: 24 };
+function _cfacePicY(pic) { const m = /cards\/attack\/([a-z]+)_/.exec(pic), y = m && CARD_FACE_PIC_Y[m[1]]; return y ? ";background-position:center " + y + "%" : ""; }
 function cardFaceHTML(o) {
     o = o || {};
     if (o.form && typeof formCardFaceHTML === "function") return formCardFaceHTML(o);   // (A FOLLOWER'S OWN CARD, 2026-12-26: its species' border, its element's colour, js/formcards.js)
@@ -74,7 +79,7 @@ function cardFaceHTML(o) {
     const rar = o.rarity ? '<div class="fc-rar" role="img" aria-label="RARITY · ' + (o.rarityName ? _cfaceEsc(o.rarityName) + " · " : "") + o.rarity + ' OF 6">' + [1, 2, 3, 4, 5, 6].map(i => '<i class="' + (i <= o.rarity ? "on" : "") + '"></i>').join("") + "</div>" : "";
     const sym = id => typeof cardIconSvg === "function" ? cardIconSvg(id) : "";
     const badge = o.typ ? '<span class="fc-typ">' + sym("type:" + o.typ) + "</span>" : "";
-    const art = o.pic ? '<div class="fc-art pic" style="background-image:url(\'' + _cfaceEsc(o.pic) + '\')">' + badge + "</div>"
+    const art = o.pic ? '<div class="fc-art pic" style="background-image:url(\'' + _cfaceEsc(o.pic) + '\')' + _cfacePicY(o.pic) + '">' + badge + "</div>"
         : '<div class="fc-art"><svg class="fc-plate" viewBox="0 0 100 100"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#070b16" stroke="' + c + '" stroke-width="4"/></svg><span class="fc-sym">'
             + (o.sym ? sym(o.sym) : o.elsym && typeof iconSVG === "function" ? iconSVG(o.elsym, "#fff", 74) : "") + "</span>" + badge + "</div>";
     // (o.tag: what kind of card it is, in one word, STACKER, js/decks.js: THE SECOND HALF OF THE ONE RIBBON, after its type; the owner, 2026-12-27, of three drafts: "C, one ribbon")

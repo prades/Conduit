@@ -364,6 +364,11 @@ function _drawFollowerProjectile(ctx, p, sx, sy) {
         ctx.globalAlpha = 1; ctx.fillStyle = '#2f8cff'; ctx.beginPath(); ctx.ellipse(sx, sy, r * 1.35 * wob, r * 1.35 / wob, Math.atan2(uy, ux), 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#eaf6ff'; ctx.beginPath(); ctx.arc(sx - r * 0.45, sy - r * 0.45, r * 0.45, 0, Math.PI * 2); ctx.fill();
 
+    } else if (el === 'metal') {
+        // SILVERHOOD's knives (its everyday shot, docs/METAL-LINE.md §6; the look the agent's, provisional): two diamond blades, one after the other, point first (in 3D: view3d/attacks_metal.js)
+        const dx = isoDX(p.vx, p.vy), dy = isoDY(p.vx, p.vy), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+        for (const b of [0, r * 5]) { const x = sx - ux * b, y = sy - uy * b; ctx.fillStyle = '#e6eefb'; ctx.beginPath(); ctx.moveTo(x + ux * r * 2.6, y + uy * r * 2.6); ctx.lineTo(x - uy * r * 0.8, y + ux * r * 0.8); ctx.lineTo(x - ux * r * 1.6, y - uy * r * 1.6); ctx.lineTo(x + uy * r * 0.8, y - ux * r * 0.8); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#3a4659'; ctx.lineWidth = 1; ctx.stroke(); }
+
     } else if (el === 'rock') {
         // CRYSTAL BEAM (CAPSTONE's everyday shot, docs/ROCK-LINE.md §7; the look the agent's, provisional): a bar of amber light along its flight, a pale middle (in 3D a beam from its crystal: view3d/attacks_rock.js)
         const dx = isoDX(p.vx, p.vy), dy = isoDY(p.vx, p.vy), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L; ctx.lineCap = 'round';
@@ -739,12 +744,12 @@ function gameLoop() {
     _simStepsCount++;
     if (now - _simStepsAt >= 1000) { _simStepsShown = Math.round(_simStepsCount * 1000 / Math.max(1, now - _simStepsAt)); _simStepsCount = 0; _simStepsAt = now; }
 }
-// UNDER A MENU THAT COVERS THE SCREEN (the roster, the equip library: js/commandcenter.js, js/cardsui.js) the world goes on, and its picture, blurred behind the glass, is drawn one step in MENU_REST:
+// UNDER A MENU THAT COVERS THE SCREEN (the roster, the equip library, a pack being opened: js/commandcenter.js, js/cardsui.js, js/packopen.js) the world goes on, and its picture, blurred behind the glass, is drawn one step in MENU_REST:
 // the blur is made again each time the world is drawn, and with the 3D view under it that was the most an iPad's graphics had to do (the owner's crash, 2026-12-25). The number is the agent's, PROVISIONAL.
 const MENU_REST = 6;
 let _menuRest = 0;
 function menuRests() {
-    const over = (typeof ccOpenTab !== "undefined" && !!ccOpenTab) || (typeof cardPickIsOpen === "function" && cardPickIsOpen());
+    const over = (typeof ccOpenTab !== "undefined" && !!ccOpenTab) || (typeof cardPickIsOpen === "function" && cardPickIsOpen()) || (typeof packOpenUp === "function" && packOpenUp());
     if (!over || typeof VIEW3D === "undefined" || !VIEW3D.showing) { _menuRest = 0; return false; }
     return ++_menuRest % MENU_REST !== 1;   // (its first step is drawn)
 }
@@ -791,9 +796,9 @@ function render() {
     frame++;
 
     // ── LONG HOLD DETECT ──
-    if (isPressing&&!longHoldFired&&!touchMoved&&!_gunPressed&&!_targetPressed&&!commandPendingTap) {   // (a ring that is open and waiting for its tap: a slow tap on it is still that tap, not a new long press that closed it with nothing done)
+    if (isPressing&&!longHoldFired&&!touchMoved&&!_gunPressed&&(!_targetPressed||(typeof cardBattleActive==="function"&&cardBattleActive()))&&!commandPendingTap) {   // (a ring that is open and waiting for its tap: a slow tap on it is still that tap, not a new long press that closed it with nothing done)
         if (performance.now()-pressStartTime>LONG_HOLD_MS) {
-            longHoldFired=true; handleLongHold(pressX,pressY);
+            longHoldFired=true; handleLongHold(pressX,pressY,_pressHit);
         }
     }
 

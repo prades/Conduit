@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`) and ICE with REFUND (§6.5, `2026-11-17xq`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`), FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) GROUND (§6.9, `2026-11-17zf`) and ROCK, the last element (§6.10, `2026-11-17zk`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -26,7 +26,7 @@
 | TOXIC | dumps the enemy's top cards, and its attacks grow with the enemy's discard pile |
 | WATER | recycles many, at random |
 | BLOSSOM | recycles a few, picked |
-| GROUND | **digs for energy only**: a spent energy card back from the discard pile (passed over: the last card used) |
+| GROUND | **digs for energy only**: a spent energy card back from the discard pile, from either side's since 2026-12-27 (passed over: the last card used) |
 | ROCK | its attacks grow with its own discard pile; recycling shrinks it |
 
 **The brands**
@@ -306,7 +306,8 @@ The owner, asked which element next: "Any element next just get the word". *The 
 
 ### 6.5 ICE: approved as listed and built (the owner, 2026-12-26: "Start on the Ice cards", then "build Ice"; build `2026-11-17xq`, `js/cardburn.js`, `tests/ice.js`)
 **The habit, decided** (§1b): it sets one card aside, frozen, outside the hand's seven, to take back on a later turn. *The word, the agent's:* **ON ICE** (FROZEN is already what happens to a creature).
-- **One card at a time**, energy or tactic. It is out of the hand, so it frees a place to draw into.
+- **One card at a time** (Superseded 2026-12-27 by HOW MANY, below; the rest of the line stands), energy or tactic. It is out of the hand, so it frees a place to draw into.
+- **HOW MANY, AND THE BANK'S ICE** (the owner, 2026-12-27; build `2026-11-17yx`; `js/cardburn.js` `cardIceCap`, `cardIceBank`, `cardIceSettle`; `tests/freshhand.js`). Asked how many cards may be on ice: "Equal to how many ice type creatures you have", then "Oh no, you can have one. You can have one if you have no followers." **One card on ice, or as many as you have ICE creatures standing if that is more.** Then: "Oh, I've got a cool mechanic. You have to have ice in the bank."; asked how: "One ICE energy per frozen card". **Each card on ice needs its own ICE energy in your bank:** with none to spare no card goes on (NEEDS ICE ENERGY IN YOUR BANK); when that energy is spent, given to a follower or taken out, the newest card on ice thaws straight back into your hand. *The agent's, PROVISIONAL:* a creature that falls takes no card off the ice (no more go on); a card thawed by the bank is 1 less only if it waited a round, and may pass the hand's seven; with more than one on ice your tile's strip names the oldest and counts the rest ("+1"), and a tap takes the oldest; DEEP FREEZE counts the oldest's rounds. On the screen before the uniform one there is no bank, so it asks nothing.
 - **It comes back by a tap**, free, from the next round on, when the hand has room.
 - **To give waiting a point** (the agent's addition, approved with the list): a tactic card that comes back costs 1 less, once.
 
@@ -315,6 +316,11 @@ The owner, asked which element next: "Any element next just get the word". *The 
 | Card | Cost | Proposed | What it does |
 |---|---|---|---|
 | COLD CASE | 0 | new | this attack: put a card of your hand ON ICE |
+| COLD STORAGE | 0 | new, 2026-12-27 | you play it yourself, no follower's turn: put another card of your hand ON ICE (the owner, with a fresh hand every round: "you should make a card that says freeze another card"; asked what it does: "Free play: ice one of your cards"; build `2026-11-17yt`; its name, its cost and its words the agent's, PROVISIONAL). **Its category is DIRECT** (the owner, shown it with TEAM on its face: "cards that you play yourself should have their own category, like tag [...] on the top of the card, and it should not be yourself or you or own"; asked its name: "DIRECT"; asked of the TEAM cards: "TEAM stays TEAM"): a card played directly, no follower's turn, that is not a TEAM card; its own tag, band and set in the hand (`js/decks.js` `tacticType`; pink, a straight arrow: the agent's) |
+| PERMAFROST | 1 | new, 2026-12-27 | on a block, with a card of yours ON ICE: the first hit does no damage |
+| SNOWBALL | 0 | new, 2026-12-27 | this attack: +15% for each card you have put ON ICE this battle, +60% at most |
+| FLASH FREEZE | 0 | new, 2026-12-27, DIRECT | put a card of your hand ON ICE, then draw 1 card in its place |
+| LONG WINTER | 1 | new, 2026-12-27, DIRECT | this battle: a card back from the ice costs 1 less for each round it waited, up to 3 |
 | DEEP FREEZE | 2 | new | this attack does +25% for each round your card has been ON ICE, +75% at most; the card stays there |
 | MARK | 1 | change | its turn: the enemy is SHREDDED for 2 turns, **and put a card of your hand ON ICE** |
 | FINISH | 2 | change | double damage to an enemy under a third of its health; **if it falls, BURN the top 3 cards of their deck** |
@@ -324,6 +330,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 | STALK | 1 | keep | its turn: up to 2 hexes closer; its next basic hit on that enemy +25% (no attack, so no REFUND) |
 | FROSTED GROUND | 2 | keep | RESONANCE: PERFECT BLOCK, COUNTER and ELEMENTAL BLOCK cost 1 less, both sides |
 
+- **The four of 2026-12-27** (the owner: "Make more Ice cards that use the freeze"; of the agent's eight drafts, by question box: "PERMAFROST, SNOWBALL" and "FLASH FREEZE, LONG WINTER"; of ICE CHEST, a second place on the ice: "Shouldn't be how many cards you can freeze", which became HOW MANY above; ICEBREAKER, COLD SNAP and FREEZE OUT not picked; build `2026-11-17yx`). Their names, costs and numbers the agent's, PROVISIONAL. The robots play all four (`FACILITY-CIRCUIT.md` §4 RI). Pictures: `../design/cards/freshhand/four-more-ice-cards.png`.
 - **How they play together:** MARK or COLD CASE puts SHATTER or FINISH away; the squad slows and wears the enemy down; the card comes back 1 cheaper for the kill, and an energy goes back into the deck. Or leave it there and let DEEP FREEZE grow.
 - **FINISH** is ICE's card that burns the opponent's deck (§1b), as JOLT is ELECTRIC's: it pays only on a knockout.
 - **REFUND on KELVIN+CROSS's other cards** (FOCUS, HONED EDGE, DEAD RECKONING...) comes with it, as MULTIPACK did for MOREWATT!'s.
@@ -345,3 +352,231 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **The Ice Carrier:** COLD CASE and DEEP FREEZE from its first stage, one each, each stage as many cards as before (a FINISH and ELEMENTAL SURGE the fewer). It freezes SHATTER while none of yours is SLOWED or FINISH while none is under a third, the dearer first, else the dearest card it cannot pay for; it takes it back once its time has come (or it can pay), or after three rounds. Every robot has the REFUND.
 - **Measured** (6 scripted battles each of 9 rounds against the Ice Carrier's first stage, a 28-card deck, everyone too hardy to fall; a small sample): REFUND gave back about 4 energy a battle to you and 1 to the robot; as rounds 4, 6 and 8 began your deck held 17, 11 and 5 cards, against 15, 8 and 2 without it: about a round longer. The limit of 1 a round was not needed.
 - **Not part of this build:** the other five elements, the other companies' traits still to come, 2nd and 4th cards, the species' habits.
+
+### 6.6 CORE: approved as listed and built (the owner, 2026-12-26: "Start core draft", then "build Core"; build `2026-11-17yk`, `js/cardburn.js`, `js/circuitcards.js`, `tests/core.js`)
+**The habit, decided** (§1b): some spent energy goes back into the deck, the limit to test first 1 a round. *The word, the agent's:* **SAVE.**
+- **Once a round**, the first CORE card you play that cost energy puts 1 of the energy paid for it back into your deck.
+- It needs nothing else: no hit, no block. That is the difference from KELVIN+CROSS's REFUND, which needs the attack to land. A free card saves nothing.
+- It happens as the round plays out, so UNDO while planning has nothing to bring back.
+
+**WARRANTY** (MOTHERWALL's decided trait: back into the deck if whoever it guarded took no damage that round). MOTHERWALL makes six of CORE's nine cards, so the trait meets the element here, as REFUND met ICE. *The agent's reading:* looked at as the guard ends; damage from a hit counts, not poison or burning already on it; a creature nobody attacked took no damage, so its card comes back; for INTERCEPT the one guarded is the ally, so it comes back even though the one stepping in was hurt.
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| PUSHBACK | 1 | new (MOTHERWALL) | this block: the first enemy to hit it is PUSHED 2 hexes away |
+| NEST EGG | 2 | new (GRUDGE HEAVY) | this attack does +25% for each energy you have SAVED this battle, +100% at most (OVERLOADED: +40% each, +150% at most, then BURNED) |
+| BASTION | 3 | change | this block: the first 2 hits do no damage; each attacker is SHREDDED for 1 turn, **and BURN the top card of their deck for each**; WARRANTY |
+| QUAKE | 2 | change | its turn: half its basic hit to every enemy within 2 hexes, PUSHED 1 hex (GRUDGE HEAVY's: **may be played OVERLOADED**, its whole basic hit, then BURNED) |
+| OPEN CIRCUIT | 2 | change | RESONANCE, both sides: **the first energy spent each round goes back into the deck**; hands hold 1 less (was: both draw 1 more a turn) |
+| ELEMENTAL BLOCK | 2 | keep, with WARRANTY | this block: the first hit does no damage; its usual status hits the attacker |
+| SHIELD WALL | 2 | keep, with WARRANTY | its turn: it and every ally beside it take half damage until their next turn |
+| INTERCEPT | 1 | keep, with WARRANTY | its turn: it takes the first hit on an ally within 2 hexes |
+| BRACE | 0 | keep, with WARRANTY | this block lasts until the end of next round |
+| OPEN STANCE | 1 | keep, with WARRANTY | this block: each hit on it gives 2 energy of its own and 1 Instinct; it halves nothing (it wants to be hit, so WARRANTY seldom pays) |
+| FIELD RIG | 0 | keep | Technicians' class card: an ally's Secondary costs 1 less this round; its own next costs 1 more (MOREWATT!'s: MULTIPACK) |
+
+- **How they play together:** block well and both the card and an energy come home, so a CORE deck outlasts the other one. NEST EGG turns that patience into one big hit; PUSHBACK and QUAKE keep the enemy at arm's length (CORE's signature is KNOCKBACK, the owner, 2026-12-06). Its weakness stays: slow, little reach.
+- **BASTION** is CORE's card that burns the opponent's deck (§1b): attacking the wall costs them cards.
+- **OPEN CIRCUIT** drew more, which is ELECTRIC's habit now and empties the very deck CORE wants to keep. (Drawing more was the agent's provisional reading, 2026-12-25, when its old meaning went with the bank.)
+- **WARRANTY on MOTHERWALL's other cards** comes with it, as REFUND did for KELVIN+CROSS's: PERFECT BLOCK, COUNTER, COVER, STAND FIRM, HOLD THE LINE, BLAST SHIELD. FROSTED GROUND guards nobody: none.
+- **What a block still cannot stop:** elemental and earthquake attacks (the owner, 2026-12-11: "None for now"). Unchanged here; such a hit also loses the WARRANTY.
+- **The robots, the larger part of the build:** (before it) no robot played a block card, and the Core Carrier's decks hold no CORE card at all (HEAVY BLOW, BACKLASH, GUARD BREAK, ELEMENTAL SURGE, HOLD THE LINE). By the rule that robots play as you do, the Core Carrier would be taught BRACE, PUSHBACK, ELEMENTAL BLOCK, INTERCEPT, SHIELD WALL and BASTION, QUAKE and NEST EGG; you would see its block cards on it before you attack. The other Carriers' decks stay as they are.
+- **To watch:** a good block brings two things back at once, a card and an energy, and asks nothing for it; a block on a creature nobody attacks always comes back; OPEN CIRCUIT and SAVE together return 2 a round; a battle of two CORE decks may drag. Measured in part below.
+
+**As built (2026-12-27), what the list left open, THE AGENT'S, PROVISIONAL:**
+- **Which energy comes back:** the first one paid that lies in the discard pile. SAVE, REFUND and OPEN CIRCUIT never bring the same one back twice; energy a die or a card made is no card of the deck and does not come back.
+- **When:** SAVE as the round starts to play out (END TURN); WARRANTY and OPEN CIRCUIT as the round ends, before the next draw. The log says each one.
+- **WARRANTY:** a hit that is stopped whole (PERFECT BLOCK, BASTION's first two) is no damage. BRACE is looked at after both its rounds. An INTERCEPT or COVER that was never needed comes back.
+- **PUSHBACK:** the hit lands, halved, and then the attacker is pushed; from any distance. Elemental and earthquake hits go through a block and set nothing off, PUSHBACK and BASTION included.
+- **BASTION** burns once for each attacker in a round, however often it hits.
+- **NEST EGG** counts the energy its own round will save. The card says what it is worth now.
+- **QUAKE and NEST EGG** have two ways, NORMAL and OVERLOADED, no CHEAP.
+- **On the card and its pop-out:** SAVE and WARRANTY are explained on every card that has them. Two 3D pictures: a pair of railway buffers, a steel egg bolted shut in a nest of cable.
+- **The Core Carrier:** its own cards in all four stages, as many cards as before (ELEMENTAL SURGE out, fewer HEAVY BLOW, BACKLASH and GUARD BREAK). A form blocks with its guard cards when it is its most hurt one, when two of yours can come at it, or when it cannot strike this round: the dearest it can pay for and the free ones. SHIELD WALL and INTERCEPT are the turn of a form that cannot strike, for a friend yours can reach; QUAKE with two of yours near; NEST EGG from +50% on. Its guard cards go up with its block at END TURN, before anyone acts, and its marks show them: **while you plan you do not see them** (its plan is hidden, as before), only a BRACE left from the round before.
+- **You meet this deck late:** until the arena's four are each beaten three times every robot plays DOUBLE EIGHT's cards (`2026-11-17xv`).
+- **Measured** (small samples, scripted play): 14 fights at each stage, the new decks and the old: the robot ended ahead in 1, 4, 5 and 6 of 14 (before: 0, 4, 4 and 6), so about as strong. Two CORE decks for 14 rounds, nobody able to fall, 6 fights: SAVE gave back 2 to 3 energy a side and WARRANTY 1 or 2 cards; the Carrier's deck ran dry about a round later. No sign that it needs a lower limit; OPEN CIRCUIT was not measured.
+- **Not part of this build:** the other four elements, the other companies' traits still to come, 2nd and 4th cards, the species' habits.
+
+### 6.7 FLUX: approved as listed and built (the owner, 2026-12-27: "Start on the Flux cards", then "Build"; build `2026-11-17yr`, `js/cardburn.js`, `js/circuitcards.js`, `tests/flux.js`)
+**The habit, decided** (§1b): it trades a card of the hand for any card of its own discard pile. *The word, the agent's:* **TRADE.**
+- You give up a card of your hand and pick any card of your discard pile, energy or tactic. The one given goes to the pile, the one picked comes to your hand, ready this round.
+- **Decided too** (§1b, no loops): a card that TRADEs is BURNED once used. A BURNED card can never be picked, nor one you used this round.
+- One for one, so your deck neither grows nor runs out sooner.
+
+**NEVER HERE** (ELSEWHERE's decided trait: playable once from the discard pile, then BURNED). ELSEWHERE makes all eight of FLUX's cards, so the trait meets the element here, as WARRANTY met CORE.
+- You play the card straight out of your discard pile, at its full price; it takes no place in your hand.
+- *The limits, the agent's:* **one card from the pile a round**, and only from the round after it got there.
+- However the card got there: played, thrown away with DISCARD, or DUMPED by an enemy.
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| LOST AND FOUND | 0 | new | this attack: TRADE a card. BURNED |
+| DEJA VU | 2 | new | this attack does +25% damage; played from your discard pile, +100% instead |
+| SWAP | 1 | change | its turn: trades places with its nearest ally within 3 hexes, **and TRADE a card. BURNED** (so no NEVER HERE) |
+| PHASE SWAP | 3 | change | its turn: that enemy and the one nearest it trade places, both SHREDDED for 1 turn, **and BURN the top 2 cards of their deck** |
+| VOID PULL | 2 | keep, with NEVER HERE | its turn: pulls the enemy 2 hexes closer, BLINDED for 1 turn |
+| SMOKE STEP | 1 | keep, with NEVER HERE | its turn: 2 hexes away; until its next turn only enemies beside it can target it |
+| BAIT | 1 | keep, with NEVER HERE | its turn: on its next turn the enemy must go for this follower |
+| CATCHWIRE | 1 | keep, with NEVER HERE | this block: it hits the first enemy to pass beside it; it halves nothing |
+| WARP FIELD | 2 | keep, with NEVER HERE | RESONANCE, both sides: every ACTION card costs 1 less |
+| THIN AIR | 2 | keep, with NEVER HERE | RESONANCE, both sides: attacks +15%, single-target ACCURACY 10 less |
+
+- **How they play together:** the discard pile becomes a second hand. Throw DEJA VU away on purpose, play it a round later for double damage; use VOID PULL twice in one battle; LOST AND FOUND fetches the one card the moment needs.
+- **A hole it fills:** FLUX has no card today that strengthens an attack; LOST AND FOUND and DEJA VU are its first two (MODIFY).
+- **PHASE SWAP** is FLUX's card that burns the opponent's deck (§1b).
+- **Against TOXIC:** DUMPing your deck hands FLUX more to play; but a full pile feeds its EXPIRATION DATE.
+- **NEVER HERE on ELSEWHERE's WATER cards** comes with it, as REFUND did for KELVIN+CROSS's: SPLASH, UNDERTOW, RIPTIDE, TIDAL SURGE, HIGH WATER, CRUSHING TIDE, RIPTIDE CURRENT. Not SPRING TIDE, which is BURNED as it is played. RECYCLE takes such cards back into the deck, so WATER must choose between the two.
+- **On screen:** your DISC count shows a small mark while a card in the pile can be played. A tap opens the pile, as now; the cards you can play are lit, and a tap brings one up beside your hand to drag as any other. UNDO puts it back. For TRADE: after the card is played a chip shows on each card of the hand (give one), then the pile opens (pick one); putting it away trades nothing.
+- **The robots** by the same rules: the Flux Carrier gets LOST AND FOUND, DEJA VU and the changed cards in place of cards that are not FLUX's (TAG TEAM, CHARGE, ELEMENTAL SURGE), as many cards as before; SUDS plays its ELSEWHERE cards from the pile too. The log says when a card came from the pile.
+- **To watch:** NEVER HERE is a free second use of most ELSEWHERE cards: only the energy and the one a round hold it back. If it is too strong: 1 energy more from the pile. DEJA VU from the pile is double damage for 2, as FINISH and BACKLASH can be on their conditions; its own is only a round's wait. All to be measured when built.
+
+**As built (2026-12-27), what the list left open, THE AGENT'S, PROVISIONAL:**
+- **"This round's" cards:** what may be picked or played is what lay in the discard pile as your round began. A card you TRADE away cannot be picked back that round either.
+- **A card brought up from the pile** stands with your hand, outside its seven, till END TURN; unplayed, it goes back. Its chip says PUT BACK. One at a time: another tapped in the pile changes places with it. It cannot be given in a TRADE, BURNED or put ON ICE.
+- **The same card in the hand and out of the pile:** the pile's is played first.
+- **LOST AND FOUND** is refused when there is nothing to trade; SWAP still swaps. LOST AND FOUND taken back trades back too, unless the card it brought is already in use; the game says so.
+- **On the screen:** a violet dot and rim on DISC while a card in it can be played; in the pile PLAY IT under each such card, the others dimmed; in a trade GIVE on each card of the hand, then TAKE IT under each card of the pile, and KEEP IT, TRADE NOTHING. A card out of the pile is lit violet, with NEVER HERE across it.
+- **DEJA VU's words** once out of the pile: "+100% damage. You have been here before."
+- **Two 3D pictures:** a claim counter, LEAVE ONE, TAKE ONE; one parcel stepping out of the same ring three times.
+- **The Flux Carrier** (`FACILITY-CIRCUIT.md` §2.13): LOST AND FOUND and DEJA VU in all four stages, PHASE SWAP too, SWAP from stage 2; TAG TEAM gone, CHARGE down to 1 and gone at stage 4, ELEMENTAL SURGE 2. It throws a DEJA VU of its hand away on purpose and plays it out of its pile a round later. It trades a card it cannot pay for into energy, or spare energy into its best card. PHASE SWAP is the turn of a form that cannot strike, SWAP of a hurt one with a healthier friend near.
+- **You meet this deck late:** until the arena's four are each beaten three times every robot plays DOUBLE EIGHT's cards.
+- **Measured** (small samples, scripted play, 24 fights a stage): the robot ended ahead in 12, 12 and 18 of 24 at stages 2, 3 and 4 (the deck before: 6, 9 and 21), so about as strong or a little stronger. At stage 1 it loses nearly every fight with either deck (4 and 1 of 24). NEVER HERE alone, SUDS with the same deck: ahead in 8 of 32 with it, 6 of 32 without. No sign that it needs the 1 energy more. In your hands it was not measured.
+- **Not part of this build:** BLOSSOM, GROUND and ROCK, the other companies' traits still to come, 2nd and 4th cards, the species' habits.
+
+### 6.8 BLOSSOM: approved as listed and built (the owner, 2026-12-27, asked which is next: "Blossom", then "build Blossom"; build `2026-11-17yw`, `js/cardburn.js`, `tests/blossom.js`)
+(BLOSSOM is the element's id and the owner's word; the game writes it **BLOOM**.)
+
+**The habit, decided** (§1b): it recycles a few, **picked**. WATER's RECYCLE brings back many at random; BLOSSOM's brings back few, and you choose them. *The agent's:* no new word, the card says "RECYCLE 3 **you pick**".
+- You tap cards of your discard pile, energy or tactic; they go back into your deck, shuffled. Not one used this round.
+- **Decided too** (§1b, no loops): a card that RECYCLEs is BURNED once used. So it is on two cards only, not on every heal.
+
+**REFILL** (HONEYBANE's decided trait: 1 energy more and the card goes back into your deck, built for TOXIC in §6.2). HONEYBANE makes eight of BLOSSOM's nine cards, so the trait meets the element here too. STAND FIRM is MOTHERWALL's and already has WARRANTY.
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| SECOND SPRING | 1 | new | its turn: RECYCLE 3 cards you pick. BURNED |
+| PERENNIAL | 2 | new | its turn: your whole squad heals 3% health for each card that went back into your deck this battle, up to 30%. May be REFILLed |
+| EARLY BLOOM | 1 | change | this Ultimate costs 2 less energy and does 25% less damage, **and as you play it RECYCLE 2 cards you pick. BURNED** |
+| HANDOFF | 1 | change | this attack: the nearest ally beside the enemy adds a free basic hit; **if one does, BURN the top card of their deck**. May be REFILLed |
+| MEND | 1 | keep, with REFILL | its turn: your most hurt follower within 3 hexes heals 25% |
+| CLEANSE | 1 | keep, with REFILL | its turn: your follower within 3 hexes with the most harmful statuses loses them all |
+| BLOOM BURST | 2 | keep, with REFILL | this attack: every ally beside each enemy hit heals 10% |
+| LATE BLOOM | 0 | keep, with REFILL | this round its attack does +50% damage, but it acts last |
+| RESTORE | 2 | keep, **no REFILL** | its turn: your squad heals 10%, each gains 1 energy of its own element |
+| STAND FIRM | 2 | keep (WARRANTY) | until its next turn your most hurt follower cannot drop below 1 health |
+| GREENHOUSE | 2 | keep, no REFILL | RESONANCE, both sides: every heal is 35% bigger |
+
+- **How they play together:** the heals keep coming back and your deck never runs out, so BLOSSOM outlasts the other side. Every card that goes back makes PERENNIAL's heal bigger. Its weakness stays (`INSTINCT-BATTLES.md`): almost no damage, outpaced by a fast attacker.
+- **PERENNIAL is a STACKER**, the first that heals. It counts every card that went back into your deck, however it did: RECYCLE, REFILL, and CORE's SAVE, MOTHERWALL's WARRANTY and KELVIN+CROSS's REFUND too. So it helps those decks as well.
+- **HANDOFF** is BLOSSOM's card that burns the opponent's deck (§1b): two followers together do it.
+- **EARLY BLOOM BURNED** costs little, most battles see an Ultimate once; right after the big spend it puts two cards back.
+- **No REFILL on RESTORE:** it gives up to 3 energy; coming back for 3 it would pay for itself for ever, as REAP THE ROT would. None on GREENHOUSE, which stays all battle.
+- **RALLY** (HONEYBANE's, a Technicians' class card of no element) gets REFILL with them: its 2 nearest allies heal 15% and lose every harmful status. WASH AWAY is BURNED as it is played: none.
+- **On screen:** NORMAL and REFILL as on a TOXIC card. For a pick: the discard pile opens as FLUX's trade does, a tap marks a card and a tap on DONE puts them back; fewer than 3 may be picked. They wait beside the deck until the round plays out, so UNDO brings them back.
+- **The robots: none plays BLOSSOM.** No robot of the Circuit has a BLOSSOM card in its deck or a WARDEN's plan (`FACILITY-CIRCUIT.md` §2.8), so nothing changes on their side. A BLOOM robot is a character of its own, to be interviewed first; the rule that robots play as you do would then teach it these cards. Written as a gap in stage RI when built.
+- **To watch:** MEND coming back every round for 2 energy could make a fight drag, more so with GREENHOUSE (34% a heal); if so, REFILL off MEND first. PERENNIAL at 30% for 2 is three times RESTORE's heal, but needs ten cards gone back. All to be measured when built.
+
+**As built (2026-12-27), what the list left open, THE AGENT'S, PROVISIONAL:**
+- **"This round's" cards:** what may be picked is what lay in the discard pile as your round began, as with FLUX's TRADE.
+- **SECOND SPRING** is refused when there is nothing to pick, so it is never wasted. EARLY BLOOM is still played: its Ultimate is cheaper all the same.
+- **On the screen:** the pile opens by itself as the card is played. PUT BACK under each card that can go; a tap marks it (pink, GOES BACK), and a card you have two of can be tapped twice. The button says DONE, PUT 2 BACK, or PUT NOTHING BACK. A tap beside the cards shuts the pile and keeps the marks; a strip over your tile, PUT BACK UP TO 3, opens it again. END TURN takes whatever is marked.
+- **PERENNIAL** counts the cards waiting to go back this round too (a REFILL, a pick), but not itself played as REFILL. Refused while no card has gone back. It is played and heals at once, as MEND does, so it cannot be undone.
+- **HANDOFF** says "an ally beside the enemy", shorter than "the nearest ally", to fit its card; the rule still takes the nearest.
+- **RECYCLE's explanation** beside a card no longer says "random": SPRING TIDE's own words do.
+- **Two 3D pictures:** a flower growing up through a wound gold spring; a pot of flowers of every size, "It comes back. So do we."
+- **Measured** (small samples, scripted play against the Flux Carrier): **no clear answer on whether REFILLed heals make a fight drag.** At stage 2 a fight lasted 14.8 rounds with REFILL, 11.3 without, 9.9 with no heals (20 fights each), but 9.6 with REFILL and GREENHOUSE together (18 fights); at stage 4, 7.2 with REFILL, 6.2 without, 12.4 with no heals. The length swings too widely from fight to fight. You ended ahead in 11 and 5 of 20 with REFILL, 11 and 2 without: no sign it is too strong. MEND was played 1 to 2 times a fight, PERENNIAL seldom and at about 13%. In your hands it was not measured.
+- **The robots:** none plays BLOSSOM; the gap is written in `FACILITY-CIRCUIT.md` §4.
+- **Not part of this build:** GROUND and ROCK, a BLOOM robot, the other companies' traits still to come, 2nd and 4th cards, the species' habits.
+
+### 6.9 GROUND: approved as listed and built (the owner, 2026-12-27: "Start on the Ground cards", then "build Ground"; **Implemented**, build `2026-11-17zf`, branch `claude/zen-cerf-3m8mq5`)
+**Where it stands:** one GROUND card exists, PLANTED FEET. Two more were approved 2026-12-11 and waited for the element (`CARD-SET-3-VETTING.md` §8): UPHEAVAL and TREMOR STEP. Its followers' everyday hits may SLOW; Brak plays QUAKE, "slows all of your followers first, then sinkholes them while they're bunched up".
+
+**The habit, decided** (§1b): it **digs for energy only**, a spent energy card back from the discard pile. *The agent's:*
+- **One new word, DIG.** DIG 2 = the last 2 energy cards you spent come back from your discard pile **to your hand**, to use at once or to go to your bank at END TURN. Nothing to pick: that is FLUX's and BLOSSOM's. Not energy spent this round. Only energy, never a tactic card.
+- **DUG in the play-out** (DIRTY WORK), it is in your next hand, over the hand your Instinct level gives.
+- **Decided too** (§1b, no loops): a card that brings cards back is BURNED once used. So each DIG card works once a battle.
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| PAY DIRT | 1 | new | its turn: DIG 3. BURNED |
+| DIRTY WORK | 1 | new | this attack: if it hits a SLOWED enemy, DIG 2. BURNED |
+| GOLD RUSH | 2 | new | this attack: +15% damage for each energy you have DUG this battle, up to +90% |
+| CAVE-IN | 3 | new | its turn: every SLOWED enemy within 3 hexes takes its basic hit as Earthquake damage, which cannot be blocked. BURN 1 card of their deck for each |
+| LOOSE EARTH | 2 | new | RESONANCE, both sides: every MOVE goes 1 hex less, never under 1, except GROUND followers' |
+| UPHEAVAL | 2 | approved 2026-12-11 | this attack: all ground damage; each enemy hit is POISONED (its hits are weaker). *The agent's: 2 turns* |
+| TREMOR STEP | 1 | approved 2026-12-11, fitted to today's rules | its turn: an enemy within 2 hexes is SLOWED 2 turns; its own next MOVE goes 1 hex farther |
+| PLANTED FEET | 1 | keep | this attack: range +1 hex, but its next MOVE is 0 hexes |
+
+- **How they play together:** slow them, hit the slowed, dig your energy back, then spend it on a big turn. Its weakness: against an enemy that is not SLOWED, DIRTY WORK and CAVE-IN do little.
+- **GOLD RUSH is a STACKER.** It counts every energy DUG: one PAY DIRT and one DIRTY WORK make 5 (+75%).
+- **CAVE-IN** is GROUND's card that burns the opponent's deck (§1b).
+- **TREMOR STEP changed in two ways from 2026-12-11:** "FAST 1 turn" meant a second action point, which the game no longer has, so it is 1 hex farther; and it was a class card (free for its class, 1 more for others), its class the Notion page's "Breaker", which is not one of the game's; here it costs 1 for anyone.
+- **Not close to ICE's:** SHATTER doubles one attack on one slowed enemy and ends the slow; CAVE-IN hits all of them and leaves it.
+
+**The makers, proposed:** GRUDGE HEAVY: PLANTED FEET (its already), UPHEAVAL, CAVE-IN, DIRTY WORK. MOREWATT!: PAY DIRT, GOLD RUSH (so MULTIPACK makes the second one played in a round 1 cheaper). ELSEWHERE: TREMOR STEP (NEVER HERE: once from the discard pile). MOTHERWALL: LOOSE EARTH.
+**GRUDGE HEAVY's OVERLOAD** (same price, stronger, BURNED; built for FIRE) on three of them: PLANTED FEET range +2 · UPHEAVAL POISONED 3 turns · CAVE-IN half as much damage again. Not DIRTY WORK, burned anyway. GRUDGE HEAVY's other cards that are not FIRE's waited for ROCK, the last element.
+
+**The robots:** Brak plays GROUND, so he is taught DIG and these cards in the same work. *The owner had said "Brak: keep the deck" (2026-12-13); asked with the list, Brak's changes included, the owner: "build Ground":* from his second stage TREMOR STEP takes the place of one PIERCE and PAY DIRT of ELEMENTAL SURGE; at his last two, CAVE-IN of one FINISH. His first stage stays as it is.
+
+**To watch:** energy that comes back is the strongest thing here (§3). PAY DIRT is 2 energy ahead the turn it is played, which can bring an Ultimate a round sooner; if too much, DIG 2. LOOSE EARTH takes a hex from the ELECTRO SKINK's RUNNING CURRENT and makes a SLOW follower's MOVE no shorter (it is 1 already). All to be measured when built. Every number is provisional.
+
+**As built** (build `2026-11-17zf`; `js/cardburn.js` DIG, `js/cardbattle.js`, `js/circuitcards.js`; checked by `tests/dig.js`):
+- **DIG takes from both discard piles, yours and the enemy's as one** (the owner, 2026-12-27: "ground being able to dig for energy that has been discarded on either side of the field"; "can't you just, like, go to both piles? Why do you hit the choose pile?"; then "Go ahead"; **Implemented** build `2026-11-17zl`; it took from its own side's pile alone in `zf`, **Superseded**). Nothing to pick. DIG 3 is 3 energy in all. The newest first, by the round it went into its pile; of the same round, your own first (*the tie: the agent's*). What was the enemy's is a card of yours from then on: it goes to your discard pile when spent, and their deck is that much smaller, which makes GRAVEL's ROCK cards and your EXPIRATION DATE weaker too. Brak digs yours by the same rules. The log says how many came from the other pile.
+- **GOLD RUSH** counts all energy DUG, from either pile, as it is written. **Open question:** the owner is still thinking (first "only work on your energy", then "Both piles for the gold rush. I don't know, I'm thinking.").
+- **Measured** (6 scripted battles, ten rounds, against Brak, GRAVEL and a flux Carrier; what PAY DIRT would dig at the start of each round): 1 or 2 energy in rounds 2 and 3; the whole 3 from round 5, about 2 of them the enemy's. So it now gives you 3 and takes 2 from the enemy for 1 energy, once a battle. If too strong: DIG 2.
+- **DIG** takes only what was in a pile before this round (the same count FLUX's TRADE goes by). Your hand full, the rest stays in the pile. With nothing to dig in either pile PAY DIRT is refused, and nothing is spent: NO ENERGY IN EITHER DISCARD PILE, or ONLY THIS ROUND'S ENERGY IS IN THE DISCARD PILES. The log names what was dug. A battle whose energy the tutorial gives has no DIG.
+- **PAY DIRT, once played, is final:** it is an ACTION that works at once, as the others are, so UNDO does not take it back.
+- **DIRTY WORK** digs once an attack, however many it hits. The enemy must be SLOWED before the blow. Blocked, or on an enemy not SLOWED, the card is burned for nothing.
+- **TREMOR STEP's hex** waits until its follower walks, however many rounds that is, and is spent by that walk. Its place shows it: NEXT MOVE +1.
+- **LOOSE EARTH** shortens a MOVE of 2 hexes or more by 1. A MOVE of 0 stays 0.
+- **CAVE-IN and UPHEAVAL** cannot be stopped by any BLOCK (Earthquake; all of it elemental).
+- **CAVE-IN costs 3, so one of the three must be GROUND energy** (the rule for every card of 3 and up). GROUND energy is found by beating Brak, so before that the card can be owned and not played.
+- **Found on the way and mended:** INFERNO LASH says "all fire damage", but since the MODIFY cards on one attack are added up, a follower of another element struck with its own element instead. Now it is fire, as its words say (`js/damage.js`), and UPHEAVAL is ground, whoever strikes.
+- **Brak** plays TREMOR STEP and PAY DIRT with a form that has nothing better to do, and with his DUST FEELER when none of yours is SLOWED, or a whole three can be dug; CAVE-IN with two of yours SLOWED within 3 hexes. **Measured** (30 scripted battles at his last stage, your side attacking plainly): PAY DIRT in about one battle in three, TREMOR STEP in about one in three, CAVE-IN hardly ever, because he seldom holds 3 energy: most of his is saved for SINKHOLE. In a battle set up for it he plays it. Which and when are the agent's.
+- **Not measured:** PAY DIRT in your hands over whole battles; it needs a person's play. By the rules it is 2 energy ahead for one follower's turn, once a battle.
+- The seven products' pictures, the cards' words, their icons (borrowed) and marks are the agent's, provisional.
+
+### 6.10 ROCK (the owner, 2026-12-27: "Start on the Rock cards", then "build Rock", of the agent's draft as listed; **Implemented**, build `2026-11-17zk`)
+**Where it stood:** no ROCK tactic card existed. Its followers' everyday hits do no status ("ROCK does no status"). GRAVEL plays GRIND, "charges and chews".
+
+**The habit, decided** (§1b): its attacks grow with **its own discard pile**; recycling shrinks it. *The agent's:*
+- **No new word.** It uses DUMP, on its own deck (decided: "DUMP: both decks", the enemy's and your own), and BURN.
+- **The price is built in:** what you DUMP of your own is gone for the battle, energy too, and your deck runs out sooner. An empty deck is no defeat.
+- **How full a pile gets, measured** (16 scripted battles of GRAVEL and Brak on today's fresh hand, 19 to 25 cards each, everyone too hardy to fall): about 2 cards as round 3 begins, 4 at round 4, 8 at round 6, 12 at round 8, about 15 once the deck is empty, near round 10.
+
+| Card | Cost | Kind | What it does |
+|---|---|---|---|
+| HEAVY LOAD | 2 | MODIFY, STACKER | this attack: +6% damage for each card in your discard pile, up to +90% |
+| DUMP TRUCK | 1 | ACTION | DUMP 4 of **your own** deck. PUSH every enemy within 2 hexes 1 hex |
+| HURL | 0 | MODIFY | this attack: discard another card of your hand for +25% damage |
+| WRECKING BALL | 2 | MODIFY | this attack: double damage. But: as you play it, BURN 6 cards of your discard pile (it needs 6) |
+| ROCK BOTTOM | 1 | MODIFY | this attack: +25% damage; **double** damage if your deck is empty |
+| LANDSLIDE | 2 | ACTION | every enemy within 3 hexes takes 8% of its basic hit for each card in your discard pile, up to a whole one, Crushing. BURN 1 card of their deck for each enemy hit |
+| GABION | 1 | MODIFY, on a block | this block: each hit it blocks does a further 5% less for each card in your discard pile, up to 60% less |
+| QUARRY | 2 | RESONANCE, both sides | each side's attacks do +2% damage for each card in its own discard pile, up to +30% |
+
+- **How they play together:** DUMP TRUCK and HURL fill the pile, HEAVY LOAD, LANDSLIDE and GABION grow with it. Then a choice: keep it, or cash it in with WRECKING BALL. ROCK BOTTOM is for the end, when the deck is gone.
+- **WRECKING BALL burns as it is played, not as it lands**, so a HEAVY LOAD on the same attack counts 6 fewer. The 6 are the oldest. FIRE's NOTHING LEFT TO LOSE counts them as burned.
+- **LANDSLIDE** is ROCK's card that burns the opponent's deck (§1b).
+- **GABION** (a cage of stones, as GRAVEL's body is) works on what a BLOCK blocks; an elemental or Earthquake attack still goes through.
+- **None costs 3, on purpose.** A card of 3 needs one energy of its own element, and ROCK energy is won only from GRAVEL, who stands behind rubble nothing opens (`OPEN-QUESTIONS.md`, "Gravel is fine where he is"). At 2 or less any energy pays.
+- **What stands against it:** its own recycling (WATER's, BLOSSOM's, REFILL, REFUND), and TOXIC's EXPIRATION DATE, which grows with the same pile. An enemy's DUMP helps ROCK. FLUX's TRADE and GROUND's DIG pick from a fuller pile, and take from it.
+
+**The makers:** GRUDGE HEAVY: HEAVY LOAD, DUMP TRUCK, WRECKING BALL, LANDSLIDE. KELVIN+CROSS: ROCK BOTTOM (REFUND). ELSEWHERE: HURL (NEVER HERE: once more from the discard pile). MOTHERWALL: GABION (WARRANTY). MOREWATT!: QUARRY.
+
+**GRUDGE HEAVY's OVERLOAD** (same price, stronger, BURNED):
+- On its ROCK cards: HEAVY LOAD +8% each, up to +120% · DUMP TRUCK pushes 2 hexes · WRECKING BALL 2.5 times the damage · LANDSLIDE 12% each, up to one and a half basic hits. An overloaded card is burned, so it does not join the pile.
+- On its cards that waited for this element: RAW POWER +75% · TAG TEAM +75% · FOR THE FALLEN +40% each · SHOULDER TO SHOULDER +40% (its price as it is) · TEMPER +0.5. **Not QUICK STEP:** a second order has nothing stronger to become but a third.
+
+**The robots:** GRAVEL is taught these in the same work, his decks as many cards as before: from his second stage HEAVY LOAD takes the place of one HEAVY BLOW; at his last two, DUMP TRUCK of one CHARGE; at his last, LANDSLIDE of one FINISH. His first stage stays as it is.
+
+**As built** (`js/cardburn.js` "ROCK", `js/cardbattle.js`, `js/circuitcards.js` `_ccRock`; `tests/rock.js`). The agent's, where the draft said nothing; each provisional:
+- **WRECKING BALL takes only cards that were in your pile before this round,** as DIG and TRADE do; the oldest first, by the round they went in (within a round, energy before tactic cards). With fewer than 6 it is refused, and says how many there are. Taken back, the 6 are back in their place.
+- **HEAVY LOAD, LANDSLIDE and GABION count as the blow lands**, so the energy just paid and the card itself are in the pile. Each side counts its own.
+- **DUMP TRUCK** with an empty deck still pushes; with fewer than 4 cards it dumps what there is. A follower blocking, rooted or otherwise held is not pushed, as with any push.
+- **ROCK BOTTOM:** a card waiting to be shuffled back in counts as in the deck. Its REFUND is KELVIN+CROSS's.
+- **TEMPER OVERLOADED** with no face showing: the POWER face it gives is one step stronger. **SHOULDER TO SHOULDER OVERLOADED:** spread hits on yours still +25%.
+- **LANDSLIDE's cap** is in its GOOD TO KNOW, not on its face (there was no room), and on its OVERLOAD button.
+- **Gravel** puts HEAVY LOAD on a hit from four cards in his pile, plays LANDSLIDE once it is half a basic hit on two of yours (or on one, by a form that cannot strike), and DUMP TRUCK by a form that cannot strike while his deck has more than eight cards. He never throws HEAVY LOAD or LANDSLIDE away unplayed: they go back into his deck for a bigger pile. Fifteen scripted battles of ten rounds (stages 2 to 4): HEAVY LOAD played in 9, LANDSLIDE twice in the 5 at his last stage, DUMP TRUCK never in the 10 where he had it (his forms could always strike). A robot would judge WRECKING BALL, HURL and ROCK BOTTOM too; none has them.
+
+**To watch:** MODIFY cards multiply. HEAVY LOAD at its most, HURL and an empty-deck ROCK BOTTOM on one attack are 4.75 times the damage for 3 energy, once the deck is gone. TOXIC's EXPIRATION DATE was priced when piles filled faster: with a fresh hand every round it is nearer +40% at round 6 than the +60% measured on 2026-12-26. Every number is provisional.

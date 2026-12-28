@@ -18,9 +18,10 @@ Numbers the owner left open are the agent's, marked *(chosen)*.
 | Voidstar (flux) | **EVENT SHADOW** | An enemy that attacked it last round and missed, or was blocked, is **GLITCHED** this round. |
 | Goo Proxy (flux) | **SPLIT ATTENTION** | The first attack each round on an ally next to it rolls INTELLIGENCE even if that ally did not move (once per Proxy a round). |
 | Quillstone (fire) | **none** | (owner) |
-| Ember Hood (fire) | **EMBER PICKUP** | **Every** attack (Basic, Secondary, Ultimate) leaves a fire-energy pickup on the target's hex (or the nearest free hex by it), shown as a lit hex token. Ember Hood or an ally moving onto/through it, or standing on it at round start, gains **1 fire energy**. Gone at the end of the next round. |
+| Ember Hood (fire) | **WILDFIRE** | Every attack of its that lands (FIREBALL, HEXFIRE, each rock of METEOR RAIN) on an enemy that is **already BURNING** spreads the fire: every enemy standing beside that one is BURNING too (2 turns, the agent's). Yours and a robot's alike. The log says it once a round for each enemy it spreads from. **In place of EMBER PICKUP since build `2026-11-17zh`** (the owner, 2026-12-27, of the pickup's lit tile, then of the pickup itself: "it doesn't make sense though, because you can't plan it and it only lasts one's turn", "Now we just need to rework it I think"; by question box: "Stronger burning"; "No ball"; "Every attack that lands"; "It spreads"; its name: "WILDFIRE"). |
+| Ember Hood (fire), **Removed 2026-12-27**, kept as history | ~~EMBER PICKUP~~ | **Every** attack (Basic, Secondary, Ultimate) leaves a fire-energy pickup on the target's hex (or the nearest free hex by it), shown as a lit hex token. Ember Hood or an ally moving onto/through it, or standing on it at round start, gains **1 fire energy**. Gone at the end of the next round. |
 | Thermite Burrower (fire) | **DEEP BURROW** | Next to its own THERMAL VENT it counts as BLOCKING for free (and so holds its hex against pushes). Its BLOCK stops **65%** of blockable damage instead of half. |
-| Electro Skink (electric) | **STATIC WAKE** | Enemies it passes next to during a MOVE gain **no Instinct ticks that round** (once per enemy; the marked unit's own ticks are denied, its team's pool otherwise untouched *(chosen reading)*). It **wins pace ties** in the order. |
+| Electro Skink (electric) | **RUNNING CURRENT** (since `2026-11-17yw`; §1a) | The more energy it has, the faster it is: **each energy on it, up to 3** *(chosen)*, lets its MOVE go **1 hex farther** and has it act earlier. ~~**STATIC WAKE**: enemies it passed next to during a MOVE gained no Instinct ticks that round; it won pace ties.~~ Superseded 2026-12-27. |
 | Thunderhead (electric) | **GROUNDING ROD** | The first electric energy that would lapse on any ally each round moves to it instead (once a round; both sides' lapse). |
 | Manta Ray (electric) | **CONDUCTIVE SKIN** | Allies next to it treat electric energy as matching for the +10% Secondary/Ultimate bonus, whatever their element. Total matching bonus still capped at **+30%** (MISWIRE stays uncapped, as before). |
 | Jelly Ram (core) | **JELLY BODY** | Knockback and pushes **do not move it**. A push that tries makes its attacks **+25%** *(chosen)* for one round. |
@@ -41,9 +42,21 @@ Numbers the owner left open are the agent's, marked *(chosen)*.
 | Capstone (rock, test chamber only) | **CRYSTAL CHARGES** | A round without attacking stores a charge, 2 at most (owner); its next beam is **+50%** for each and uses them all. `ROCK-LINE.md` §8. |
 | Amberlash (rock, test chamber only) | **JUST A ROCK** | After a round without moving or attacking, enemies cannot pick it as a target; areas and lines still hit it, and being hurt brings it out (owner). The last of its side cannot hide *(chosen)*. |
 
+## 1a. RUNNING CURRENT, the Electro Skink's (2026-12-27; build `2026-11-17yw`, branch `claude/zen-cerf-3m8mq5`; implemented)
+
+- **The owner:** "There should be a creature that gets faster the more energy it has. You should figure out which one that is, and that should be its new passive." So the owner's: the rule. The agent's, as asked: which creature.
+- **Why the Electro Skink:** it is electric; it is the fastest creature already (the owner, 2026-11-08: "it's really fast"); its Ultimate, LIGHTNING CIRCUIT, races a loop; and its passive was already half about speed. Looked at and passed over: the THUNDERHEAD (it gathers energy, but a Mage stands back, and GROUNDING ROD would go), the MANTA RAY (CONDUCTIVE SKIN is for its allies), the STATIC ORB (the best fit of all by shape, but set aside, so no player has one).
+- **The rule, the agent's numbers, provisional:** each energy on it, of any element, up to 3: 1 hex more on its MOVE (3 hexes with none, 6 with three) and 10% more pace in the round's order.
+- **Only energy on the Skink counts,** not the bank's. Read live: spend it and it is slower again. So holding its energy (for speed) pulls against spending it (ZIGZAG DASH 2, LIGHTNING CIRCUIT 5).
+- **In the order it changes little:** with none it is already ahead of every other form by a wide margin. It decides Skink against Skink, and against followers wearing speed cards. The hexes are what you feel.
+- SLOWED and COLD SNAP still slow it. Energy gone between the order and its turn: it walks as far as it still can, "LESS ENERGY NOW · STOPS SHORT" in the log.
+- **Shown:** its MOVE card's hexes, SPEED in INFO, the lit hexes, and once a round in the log, RUNNING CURRENT · +2 HEXES.
+- **A robot's Skink** (the ELECTRIC CARRIER's) has it the same, by the energy the robot has put on it.
+- **Replaced, not added:** STATIC WAKE is out of the code.
+
 ## 2. Reading them in battle
 
-Every passive that fires writes a rail/log line (`COLD SNAP · MOVE −1`, `JELLY BODY · +25% ATTACK`, `DECOY BOMB · 2 ROUNDS`, …) and most put a floating word over the unit. Ember pickups and Blight thread are lit hexes on the floor; the decoy bomb draws its dashed blast ring with the countdown. The battle plate's words carry the passive's name and rule; INFO and the evolution room show the full text before you choose.
+Every passive that fires writes a rail/log line (`COLD SNAP · MOVE −1`, `JELLY BODY · +25% ATTACK`, `DECOY BOMB · 2 ROUNDS`, …) and most put a floating word over the unit. Blight thread is a lit hex on the floor (EMBER PICKUP's lit hex went with it, 2026-12-27); the decoy bomb draws its dashed blast ring with the countdown. The battle plate's words carry the passive's name and rule; INFO and the evolution room show the full text before you choose.
 
 ## 3. Robots
 
@@ -51,12 +64,11 @@ The same passives apply to a robot's forms (fair, the standing rule): its Ember 
 
 ## 4. Known rough edges
 
-- Dashes, swaps and teleports bypass the per-hex walk hooks, so STATIC WAKE / THREAD TRIP / ember collection do not trigger along them (the same gap the Technician zones have).
+- Dashes, swaps and teleports bypass the per-hex walk hooks, so THREAD TRIP / ember collection do not trigger along them (the same gap the Technician zones have).
 - ECHO STEP's reading (above) is the agent's; if the owner meant a literal post-move swap of remaining actions, it needs a different mechanism.
-- STATIC WAKE denies the marked unit's ticks; whether it should deny its whole team's is the owner's call.
 - Balance is unproven: the sim that motivated the package has not been re-run with passives. Numbers marked *(chosen)* are first guesses.
 - Not human-playtested, not seen on a real iPad.
 
 ## 5. Checked
 
-`tests/passives.js` (registry/display incl. PASSIVE · NONE; cold snap/permafrost/mimic move; event shadow; ember pickup + deep burrow 65%; static wake + grounding rod; jelly/valve/thread; decoy bomb timer/blast/destroyed; hornshell recharge, dustjaw slow, bramble cost, undercurrent) and `tests/cardbattle.js` (its Jelly push check now asserts JELLY BODY). Screenshots from `play.html`: evolution room abilities, Ember pickup, Rotshard timer, Jelly Ram, Blight thread (see the build report).
+`tests/passives.js` (registry/display incl. PASSIVE · NONE; cold snap/permafrost/mimic move; event shadow; WILDFIRE (EMBER PICKUP till 2026-12-27); deep burrow 65%; running current; grounding rod; jelly/valve/thread; decoy bomb timer/blast/destroyed; hornshell recharge, dustjaw slow, bramble cost, undercurrent) and `tests/cardbattle.js` (its Jelly push check now asserts JELLY BODY). Screenshots from `play.html`: evolution room abilities, Ember pickup, Rotshard timer, Jelly Ram, Blight thread (see the build report).

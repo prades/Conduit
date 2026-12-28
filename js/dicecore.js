@@ -89,13 +89,14 @@ const DICE_FAMILIES = {
                  faces: [], signature: "seenbefore", flaw: "It follows a rule, and you know the rule: change target, change attack, come from afar." },
 };
 // form id → dice family, FROM THE REAL SPECIES TABLE (js/cards.js EQUIP_FORM_SUBCLASS; spinelegged → spineleg).
-// Counts (31 forms incl. Static Orb aside): spine-legged 5, mollusk 6, elemental 5, drone 5, jelly 3, golem 7. (Manta Ray mollusk -> jelly, owner 2026-12-24; Quillstone spine-legged -> golem, owner 2026-12-25.)
+// Counts (34 forms incl. Static Orb aside): spine-legged 6, mollusk 6, elemental 6, drone 6, jelly 3, golem 7. (Manta Ray mollusk -> jelly, owner 2026-12-24; Quillstone spine-legged -> golem, owner 2026-12-25.)
 // DRONE d12 (expert 2026-12-24): Static Orb, Rimestar, Divepod, Thermite Burrower, Goo Proxy (owner 2026-12-26).
 // Legacy retired forms have no subclass; their mapping stays the old provisional body-plan reading.
 const DICE_FORM_FAMILY = {
     igloo: "golem", adobe: "golem", hydrastone: "golem", rotshard: "golem", coralcrab: "golem", quillstone: "golem",   // GOLEM (owner 2026-12-24; Stonepetal moved spine-legged -> golem; Quillstone too, owner 2026-12-25: "quillstone should be a golem")
     sundew: "mollusk", voidstar: "mollusk", hornshell: "mollusk", dustjaw: "mollusk", hammerslug: "mollusk",
     grindstone: "elemental", capstone: "golem", amberlash: "mollusk",   // THE ROCK LINE (the owner, 2026-12-26; docs/ROCK-LINE.md)
+    deadweight: "spineleg", silverhood: "elemental", acceleratorbug: "drone",   // THE METAL LINE (the owner, 2026-12-27; docs/METAL-LINE.md)
     seeper: "spineleg", electroskink: "spineleg", dustfeeler: "spineleg", tidestrider: "spineleg", blightspider: "spineleg",
     maw: "elemental", embercowl: "elemental", thunderhead: "elemental", shrub: "elemental",
     mimic: "jelly", jellyram: "jelly", hovershell: "jelly",   // MANTA RAY mollusk -> jelly (owner 2026-12-24)
@@ -740,15 +741,16 @@ function diceRollAll(units, rng) { const out = []; for (const u of units || []) 
 // (floor x0.30); any other face, or no live face at all, gains a POWER face beside it. Duplicates stack
 // on the same face. Returns what it did, for the log; null outside a battle.
 const DICE_TEMPER_STEP = 0.25;
-function diceTemperApply(u) {
+function diceTemperApply(u, n) {   // (n: how many steps at once; TEMPER OVERLOADED 2, js/cardburn.js: with no face showing, the POWER face it gains is a step stronger)
+    n = n > 1 ? n : 1;
     const st = diceStateOf(u); if (!st || !u || u.dead) return null;
     const live = diceLiveFaces(u);
     const dmg = f => f.face === "coil" ? (DICE_BATTLE.coilMult[u.role] || DICE_BATTLE.coilMult.brawler) : DICE_BATTLE.mult[f.face] || 0;
     let f = live.filter(x => dmg(x) > 0).sort((a, b) => dmg(b) - dmg(a))[0]
         || live.find(x => DICE_KIT_NUM.includes(x.face)) || null;
-    if (!f) { f = { face: "power", until: Infinity, bonus: true, temper: 0 }; st.faces.push(f);
-        return { face: "power", gained: true, mult: DICE_BATTLE.mult.power }; }
-    f.temper = (f.temper || 0) + 1;
+    if (!f) { f = { face: "power", until: Infinity, bonus: true, temper: n - 1 }; st.faces.push(f);
+        return { face: "power", gained: true, mult: DICE_BATTLE.mult.power + DICE_TEMPER_STEP * (n - 1) }; }
+    f.temper = (f.temper || 0) + n;
     const out = { face: f.face, stacks: f.temper };
     if (dmg(f) > 0) out.mult = dmg(f) + DICE_TEMPER_STEP * f.temper;
     return out;

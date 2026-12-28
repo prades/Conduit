@@ -1055,6 +1055,32 @@ if (RCK !== null) {
     });
 }
 
+group('THE METAL LINE IN 3D (docs/METAL-LINE.md §6; the owner, 2026-12-27: "METAL: build everything"): DEADWEIGHT, SILVERHOOD and the ACCELERATOR BUG, their approved models, their everyday attacks, second attacks and Ultimates, and BLEEDING (the attacks\' looks the agent\'s, provisional)');
+const MTL = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);
+  var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('fire'); var f = followers[followers.length - 1]; f.element = 'metal'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; f.testChamber = true; f.energy = ['metal', 'metal', 'metal']; _applyFollowerLevel(f, true);
+    f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };
+  var gs = mk('deadweight', 'brawler', 13.4, 19.5), cs = mk('silverhood', 'sniper', 12.0, 18.6), al = mk('acceleratorbug', 'camper', 13.4, 18.7), foe = __foe(crystal.x, crystal.y, { exact: true }); foe.health = foe.maxHealth = 1e6; foe.spawnProtection = 0;
+  actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
+  var set = function () { foe.x = 14.5; foe.y = 19.5; foe.kbVX = foe.kbVY = 0; foe.health = foe.maxHealth; elementEffects.length = 0; [gs, cs, al].forEach(function (f) { f.attackCooldown = 1e6; f.state = 'idle'; f.attackAnim = 0; }); };
+  set(); step(3); out.types = A.types(); out.bodies = [V.has(gs), V.has(cs), V.has(al)]; out.bodyBad = ['deadweight', 'silverhood', 'acceleratorbug'].map(function (id) { return [id, V.checkBody(id)]; }).filter(function (q) { return q[1]; });
+  var snap = function () { var keep = function (q) { var r = {}; Object.keys(q).forEach(function (k) { var v = q[k]; if (/^_(evo|hd)/.test(k)) return; if (v === null || typeof v !== 'object' && typeof v !== 'function') r[k] = v; }); return r; }; return JSON.stringify({ a: actors.map(keep), e: elementEffects.map(keep), p: followerProjectiles.map(keep) }); };
+  var same = function () { var s1 = snap(); for (var i = 0; i < 3; i++) V.draw(null); return snap() === s1; }, st = function () { return JSON.parse(JSON.stringify(A.stats)); }, of = function (t) { return elementEffects.filter(function (e) { return e.type === t; })[0]; }, R = out.r = { rest: same() };
+  gs.state = 'attack'; ELEMENT_ATTACKS.metal.physical(gs, foe); var a = of('chainwhip'); step(6); R.whip = { owned: !!a && view3dOwnsFx(a), st: st(), same: same() }; step(24); set();
+  al.state = 'attack'; ELEMENT_ATTACKS.metal.physical(al, foe); var b = of('prongjab'); step(6); R.jab = { owned: !!b && view3dOwnsFx(b), st: st(), same: same() }; step(20); set();
+  var g = spawnFollowerProjectile(cs, foe, '#b9c4d8', 1, 5, evoShotOnHit(cs, 1), DMG_HIT_SHOT, { kind: 'knives' }); step(3); R.knives = { owned: !!g && view3dOwnsFx(g), st: st(), same: same() };
+  for (var i = 0; i < 80 && followerProjectiles.indexOf(g) >= 0; i++) step(1); var c = of('knifehit'); step(3); R.hit = { owned: !!c && view3dOwnsFx(c), same: same() }; step(20); set();
+  R.moves = {}; [['chainhook', function () { return metalHookRt(gs); }], ['spikes', function () { return _mlFx({ type: 'spikes', x: foe.x, y: foe.y, fx: gs.x, fy: gs.y, by: gs, on: foe, life: 20, maxLife: 20 }); }], ['thereandback', function () { return metalLineRt(cs); }], ['fastlane', function () { return metalLaneRt(al); }], ['skydrop', function () { gs.ultimateCharge = 100; return metalUltRt(gs); }], ['oneforall', function () { cs.ultimateCharge = 100; return metalUltRt(cs); }], ['launchteam', function () { al.ultimateCharge = 100; return metalUltRt(al); }]].forEach(function (q) { set(); var cast = q[1](), e = of(q[0]); step(8); R.moves[q[0]] = [!!cast, !!e && view3dOwnsFx(e), Object.keys(A.stats).some(function (k) { return typeof A.stats[k] === 'number' && A.stats[k] > 0; }), same()]; step(66); }); set();
+  foe.bleeding = 300; foe.bleedDamage = 0; step(4); R.bleed = same(); foe.bleeding = 0;
+  out.bad = A.bad(); out.err = A.error();`));
+if (MTL !== null) {
+    check('their models build in the view (the approved designs, Nos. 964 to 966); each attack, second attack and Ultimate is the view\'s, drawn in 3D, changing nothing of the game\'s', () => {
+        ok(!MTL.none, 'the page left no result'); ok(!MTL.threw, MTL.threw); same(MTL.errs.join(' | '), '', 'errors'); same(MTL.state, 'ready', 'the view'); same(JSON.stringify([MTL.bodies, MTL.bodyBad, MTL.bad]), '[[true,true,true],[],[]]', 'the bodies, one it cannot build, an entry failed: ' + MTL.err);
+        const R = MTL.r; same(JSON.stringify([R.rest, R.whip.owned, R.whip.same, R.jab.owned, R.jab.same, R.knives.owned, R.knives.same, R.hit.owned, R.hit.same, R.bleed]), JSON.stringify(new Array(10).fill(true)), 'claimed and unchanged');
+        same(Object.keys(R.moves).length, 7, 'the moves'); for (const k in R.moves) same(JSON.stringify(R.moves[k]), '[true,true,true,true]', k + ' (cast, the view\'s, something drawn, the game unchanged)');
+        for (const k of ['whip', 'jab', 'knives']) ok(Object.values(R[k].st).some(v => typeof v === 'number' && v > 0), k + ' draws nothing: ' + JSON.stringify(R[k].st));
+    });
+}
+
 group('THE GROUND LINE IN 3D (docs/GROUND-LINE.md §5.2, stage 2; the owner, 2026-12-11: "Start building"): DUSTJAW, ADOBE and DUST FEELER, their approved models and their everyday attacks; and, since stage 3, DUSTJAW\'s FROM UNDER and SINKHOLE (§5.4) and ADOBE\'s BOULDER and FORT (§5.5) and DUST FEELER\'s TUNNEL and TUNNEL NETWORK (§5.6) (the attacks\' looks the agent\'s, provisional)');
 // The three ground forms beside a foe in the Crystal Chamber (their own updates stopped); each everyday attack fired by the game's own code (ELEMENT_ATTACKS.ground, the Mages' shot with ADOBE's own landing).
 const GRD = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);

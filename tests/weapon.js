@@ -208,7 +208,7 @@ check('the only tap-fire path checks playerAttackMode first', () => {
 check('the radial offers ATTACK on an enemy and STOW once armed', () => {
     ok(/commandEnemyTarget && !commandEnemyTarget\.dead/.test(DRAW), 'no enemy branch in the radial');
     ok(/playerAttackMode \? "STOW" : "ATTACK"/.test(DRAW), 'no arm/stow label');
-    ok(/selectedRadialAction = playerAttackMode \? "stow_weapon" : "attack_mode"/.test(DRAW), 'no action wired');
+    ok(/playerAttackMode \? "stow_weapon" : "attack_mode"/.test(DRAW), 'no action wired');
 });
 check('both radial actions are handled', () => {
     ok(/case "attack_mode"/.test(CMD), 'attack_mode unhandled');

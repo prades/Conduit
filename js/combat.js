@@ -50,6 +50,18 @@ function applyBurn(t, perTick, frames) {   // `perTick`: the damage of one tick
     if (fresh && typeof instinctStatus === "function") instinctStatus(t, "burn");   // (INSTINCT: a harmful status on an enemy of a battle, js/cardbattle.js)
     return fresh;
 }
+// BLEEDING (docs/METAL-LINE.md §1; the owner, 2026-12-27, METAL's status: "bleeding, a new effect", a cut that keeps hurting for a few turns; hit again while bleeding: "the timer restarts", the same
+// strength): a bleeding unit loses `perTick` health every DOT_TICK frames for `frames`, on either side. Put on again: its time starts over, its strength stays what the first cut's was. THE NUMBERS ARE
+// THE AGENT'S, PROVISIONAL (PRIMARY_STATUS_FX.bleed): three turns of a card battle, 18 ticks of 0.04 x the attacker's power. Returns true when it was not on before.
+function applyBleed(t, perTick, frames) {
+    if (!t || t.dead || !(frames > 0) || !(perTick > 0)) return false;
+    if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t)) return false;
+    const fresh = !(t.bleeding > 0);
+    if (fresh) t.bleedDamage = perTick;
+    t.bleeding = Math.max(t.bleeding || 0, frames);
+    if (fresh && typeof instinctStatus === "function") instinctStatus(t, "bleed");   // (INSTINCT, as a burn)
+    return fresh;
+}
 // THE STATUS A PRIMARY ATTACK CARRIES (the owner, 2026-11-13: "the primary attacks should add stuff like stun, slow, poisoned, and blinded, and perhaps burning ... They're not exclusive to those types"; asked, "Mix across
 // all elements"; approved the table, and "25% chance per hit"): a hit that is a follower's PRIMARY attack (its plain hit or a Mage's shot: hit.which "main", js/damage.js) adds its form's status with the chance
 // PRIMARY_STATUS_CHANCE, each hit on its own roll. Stun and blind never take on a boss. The lengths and the burn's tick are the agent's, PROVISIONAL; a form can carry more than one later. Technicians have no
@@ -61,9 +73,11 @@ const PRIMARY_STATUS_ODDS = { sundew: 1, maw: 0.5 };
 const PRIMARY_STATUS = { thunderhead: "stun", electroskink: "stun", staticorb: "stun", jellyram: "stun", maw: "slow", rimestar: "slow", hornshell: "glitch", sundew: "poison",
     seeper: "poison", rotshard: "poison", shrub: "poison", voidstar: "blind", mimic: "blind", embercowl: "burn", quillstone: "burn",
     hydrastone: "soak", tidestrider: "soak", divepod: "soak",     // (THE WATER LINE, the owner, 2026-11-29: each one's everyday hit SOAKS; the Divepod, a Technician, carries one though Technicians had none)
-    dustjaw: "slow", adobe: "slow", dustfeeler: "slow" };   // (THE GROUND LINE, the owner, 2026-12-11: GROUND's status is SLOWED, on all three: "The worm's bite, The block's brick, The insect's rubble blast"; at the usual chance and the slow's own numbers, docs/GROUND-LINE.md §2)
+    dustjaw: "slow", adobe: "slow", dustfeeler: "slow",
+    deadweight: "bleed", silverhood: "bleed", acceleratorbug: "bleed" };   // (THE METAL LINE, the owner, 2026-12-27: METAL's status is BLEEDING, docs/METAL-LINE.md §1; at the usual chance)   // (THE GROUND LINE, the owner, 2026-12-11: GROUND's status is SLOWED, on all three: "The worm's bite, The block's brick, The insect's rubble blast"; at the usual chance and the slow's own numbers, docs/GROUND-LINE.md §2)
 const PRIMARY_STATUS_FX = { stun: { frames: 45, text: "STUN", col: "#ffee55" }, slow: { frames: 120, factor: 0.6, text: "SLOW", col: "#aeeaff" }, poison: { frames: 180, factor: 0.6, text: "POISON", col: "#8cff5a" },
     blind: { frames: 60, text: "BLIND", col: "#cfd8e3" }, glitch: { frames: 30, text: "GLITCH", col: "#fff27a" }, burn: { frames: 180, tick: 0.05, text: "BURN", col: "#ff8844" },
+    bleed: { frames: 360, tick: 0.04, text: "BLEED", col: "#ff2f5f" },   // (BLEEDING, above)
     soak: { frames: 180, text: "SOAKED", col: "#5fb4ff" } };   // (SOAKED, below: what it does is SOAKED's own; the three water forms carry it, docs/WATER-LINE.md stage 2)
 // SOAKED (docs/WATER-LINE.md, docs/COMBAT.md §6). The owner, 2026-12-04: "Soaked is really just makes it to where you take extra damage from electric and poison and ice", "and a chance to lose an
 // action point" (asked: 25%, "Each turn while soaked"). So, since build 2026-11-17fr, a soaked unit is NOT slowed (the owner's first word, 2026-11-29, "you're slowed and you take extra damage from
@@ -88,12 +102,12 @@ const BURN_PHYSICAL = { mult: 1.25, types: ["slashing", "piercing", "crushing"] 
 // "Looks on the body" and "Followers too"): which of these a unit carries now, a bit each in this order, for the 3D view to draw on its body (view3d/statuses.js). A number, not a list: it
 // is asked for every body every frame. POISONED is a follower's poison, the smoke bomb's and a card's weakness, and the cube's own; SLOWED only while it slows. FROZEN and DISORIENTED have
 // no look (the agent's, provisional: no card battle puts them on). Reading only: nothing here changes a status.
-const STATUS_LOOKS = ["burning", "poisoned", "soaked", "stunned", "slowed", "asleep", "glitched", "shredded", "blinded"];
+const STATUS_LOOKS = ["burning", "poisoned", "soaked", "stunned", "slowed", "asleep", "glitched", "shredded", "blinded", "bleeding"];
 function statusLookMask(u) {
     if (!u || u.dead) return 0;
     const f = typeof frame !== "undefined" ? frame : 0;
     return (u.burning > 0 ? 1 : 0) | (u.poisoned > 0 || u.toxicWeakened > 0 || u.poisonUntil > f ? 2 : 0) | (u.soaked > 0 ? 4 : 0) | (u.stunned > 0 ? 8 : 0)
-        | (u.slowed > 0 && !(u.slowFactor >= 1) ? 16 : 0) | (u.asleep > 0 ? 32 : 0) | (u.glitched > 0 ? 64 : 0) | (u.defenseShredded > 0 ? 128 : 0) | (u.blinded > 0 ? 256 : 0);
+        | (u.slowed > 0 && !(u.slowFactor >= 1) ? 16 : 0) | (u.asleep > 0 ? 32 : 0) | (u.glitched > 0 ? 64 : 0) | (u.defenseShredded > 0 ? 128 : 0) | (u.blinded > 0 ? 256 : 0) | (u.bleeding > 0 ? 512 : 0);
 }
 // A COMBO LANDS (docs/EFFECTS.md §3b; the owner, 2026-12-06, of the drafts: "Combo flash + word", and its word "Names + multiplier"): when a hit gets a status's bonus, its target flashes and
 // a word says which, with the bonus as the game has it. The bonuses are the rules as they are (nothing here changes one): SOAKED's electric, ice and poison part (CONDUCTS, CHILLS, SEEPS),
@@ -141,7 +155,7 @@ function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit 
     const rival = typeof isRivalFollower === "function" && isRivalFollower(src);   // (A ROBOT'S FORM, js/circuit.js: its status on one of yours, where the status's own function lets it take on a follower)
     if (!src || !src.isFollower || !(src.team === "green" || rival) || !t || t.dead || !(t.health > 0) || (rival ? t.team !== "green" : t.team === "green")) return null;
     const kind = primaryStatusOf(src); if (!kind || (typeof diceKitNoStatus === "function" && diceKitNoStatus(t))) return null; if (typeof passivesValve === "function" && passivesValve(t, kind, src)) return kind;   // (PRESSURE VALVE)
-    { const odds = primaryStatusOdds(src) - (rival && typeof cubeFoeRollCut === "function" ? cubeFoeRollCut(src) : 0); if (((rnd || Math.random)()) >= odds) return null; }   // (HOUSE EDGE, the Gambler's option: a robot's form's roll less likely this round, js/cubeoptions.js)
+    { const odds = primaryStatusOdds(src) - (rival && typeof cubeFoeRollCut === "function" ? cubeFoeRollCut(src) : 0); if (((rnd || Math.random)()) >= odds && !(kind === "bleed" && t.bleeding > 0)) return null; }   /* (an everyday METAL hit on one already BLEEDING always starts its time over: the agent's reading of "the timer restarts") */   // (HOUSE EDGE, the Gambler's option: a robot's form's roll less likely this round, js/cubeoptions.js)
     const fx = PRIMARY_STATUS_FX[kind], boss = !!(t.bossId || t.bossName || t.isBoss); let fresh = false;
     if (kind === "stun") { if (boss) return null; fresh = applyStun(t, fx.frames); }
     else if (kind === "blind") { if (boss) return null; fresh = !(t.blinded > 0); t.blinded = Math.max(t.blinded || 0, fx.frames); if (fresh && typeof instinctStatus === "function") instinctStatus(t, "blind"); }
@@ -149,6 +163,7 @@ function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit 
     else if (kind === "poison") fresh = rival ? applyFollowerPoison(t, (src.power || 0) * FOLLOWER_POISON.perTick, FOLLOWER_POISON.frames) : applyWeaken(t, fx.frames, fx.factor);   // (on yours, a robot's form's poison is the followers' own, damage each turn: the owner, 2026-12-04, "Damage each turn"; a creature's is the weakness)
     else if (kind === "glitch") fresh = applyGlitch(t, fx.frames);
     else if (kind === "burn") fresh = applyBurn(t, (src.power || 10) * fx.tick, fx.frames);
+    else if (kind === "bleed") fresh = applyBleed(t, (src.power || 10) * fx.tick, fx.frames);
     else if (kind === "soak") fresh = applySoak(t, fx.frames);
     if (fresh && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: t.x, y: t.y, text: fx.text, color: fx.col, life: 40, vy: -0.05, size: 10 });
     return kind;
@@ -249,6 +264,8 @@ function statusTimersStep(actor, part) {
                 applyDamage(actor, actor.burnDamage || 0.5, null);
             }
         }
+        // ── BLEEDING (applyBleed) ──
+        if (actor.bleeding > 0) { actor.bleeding--; if (actor.bleeding % DOT_TICK === 0) applyDamage(actor, actor.bleedDamage || 0.5, null); }
         // ── POISON (a follower's: applyFollowerPoison) ──
         if (actor.poisoned > 0) { actor.poisoned--; if (actor.poisoned % DOT_TICK === 0) applyDamage(actor, (actor.poisonDamage || 0.5) * (actor.soaked > 0 ? SOAKED.extra : 1), null); }   // (SOAKED: a poison tick on it ×SOAKED.extra)
 

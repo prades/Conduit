@@ -35,7 +35,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             const B = __ps('quillstone', [[2,0]]); o.infoNone = followerInfo(B.f).attacks.filter(s => s.h.indexOf('PASSIVE') === 0).map(s => s.h).join(',');
             return o; })()`);
         same(r.quillstone, 'NONE', 'Quillstone none'); same(r.igloo, 'NONE', 'Igloo none');
-        ok(r.maw.includes('COLD SNAP') && r.embercowl.includes('EMBER') && r.rotshard.includes('DECOY BOMB') && r.blightspider.includes('THREAD TRIP'), 'named: ' + JSON.stringify(r));
+        ok(r.maw.includes('COLD SNAP') && r.embercowl.includes('WILDFIRE') && r.rotshard.includes('DECOY BOMB') && r.blightspider.includes('THREAD TRIP'), 'named: ' + JSON.stringify(r));
         same(r.info, 'PASSIVE · COLD SNAP', 'INFO'); same(r.infoNone, 'PASSIVE · NONE', 'INFO none');
     });
 
@@ -61,29 +61,46 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
     });
 
     group('FIRE AND ELECTRIC');
-    check('EMBER PICKUP left at slot end on/near target hex, ally stepping on it gains fire; DEEP BURROW blocks free by vent, Thermite block 65%', () => {
-        const r = J(`(function(){ const A = __ps('embercowl', [[2,0]]); CARD_BATTLE.energy = true;
-            passivesAttackNote(A.f, A.foes[0]); passivesSlotEnd(A.f);
-            const Z = _ts.zones.find(z => z.k === 'ember'); const hex = Z && Z.hexes[0];
-            if (hex) passivesStep(A.f, hex);
-            const fire = (_cb.en.on.get(A.f) || []).filter(e => e === 'fire').length; CARD_BATTLE.energy = false;
-            const B = __ps('thermite', [[3,0]], [[1,0]]); const at = __hex(B.P, [1,0]);
+    check('WILDFIRE, EMBER HOOD\'s (the owner, 2026-12-27, in place of EMBER PICKUP: "Stronger burning", "Every attack that lands", "It spreads"): a real blow of its on an enemy ALREADY BURNING sets the enemy beside that one BURNING too, not one farther off, said in the log once; a blow on an enemy not burning spreads nothing; no pickup is left on the floor any more', () => {
+        const r = J(`(function(){ const A = __ps('embercowl', [[2,0],[3,0],[6,0]]); const [t, near, far] = A.foes, o = { d: [_cbHexDist(t, near), _cbHexDist(t, far) > 1] }; for (const e of A.foes) e.burning = 0; const rnd = Math.random; Math.random = () => 0.999;   /* (its own burn's roll fails: only WILDFIRE can burn here) */
+            const logs = () => (_cb.log || []).map(l => l.t || l.text || '').filter(x => /WILDFIRE/.test(x)).length, l0 = logs();
+            try { applyDamage(t, 20, A.f, null, false, false, DMG_HIT_MAIN); o.cold = [near.burning > 0, far.burning > 0, logs() - l0];
+                t.burning = 100; applyDamage(t, 20, A.f, null, false, false, DMG_HIT_MAIN); o.hot = [near.burning > 0, far.burning > 0, logs() - l0];
+                near.burning = 0; applyDamage(t, 20, A.f, null, false, false, { which: 'alt' }); o.second = [near.burning > 0, logs() - l0];   /* (its Secondary's blow too; said once a round for that enemy) */
+                near.burning = 0; applyDamage(t, 20, A.foes[2], null, false, false, DMG_HIT_MAIN); o.other = near.burning > 0;   /* (a blow that is not EMBER HOOD's) */
+            } finally { Math.random = rnd; }
+            passivesAttackNote(A.f, t); passivesSlotEnd(A.f); o.zone = _ts.zones.some(z => z.k === 'ember'); o.name = FORM_PASSIVES.embercowl[0].name; return o; })()`);
+        same(JSON.stringify(r.d), '[1,true]', 'one beside it, one far'); same(JSON.stringify(r.cold), '[false,false,0]', 'not burning: nothing spreads'); same(JSON.stringify(r.hot), '[true,false,1]', 'burning: the one beside it burns, the far one not, said');
+        same(JSON.stringify(r.second), '[true,1]', 'its Secondary too, said once a round'); same(r.other, false, 'another creature\'s blow'); same(r.zone, false, 'no pickup on the floor'); same(r.name, 'WILDFIRE', 'its name');
+    });
+    check('DEEP BURROW blocks free by vent, Thermite block 65%', () => {
+        const r = J(`(function(){ const B = __ps('thermite', [[3,0]], [[1,0]]); const at = __hex(B.P, [1,0]);
             const S = cardShapeFor(B.f, 'move', 'thermal_vent', { x: at[0], y: at[1], tile: true }); techSecondFire(B.f, 'thermal_vent', S);
             const burrow = !!B.f._cbBlock; const cut = followerBlockCut(B.f, 100);
-            return { zone: !!Z, fire, burrow, cut }; })()`);
-        ok(r.zone, 'pickup zone'); same(r.fire, 1, 'fire gained'); ok(r.burrow, 'deep burrow blocking'); same(r.cut, 35, '65% block');
+            return { burrow, cut }; })()`);
+        ok(r.burrow, 'deep burrow blocking'); same(r.cut, 35, '65% block');
     });
-    check('STATIC WAKE marks passed enemy, its ticks denied; GROUNDING ROD saves first lapsing electric; CONDUCTIVE SKIN counts electric matching capped +30%', () => {
-        const r = J(`(function(){ const A = __ps('electroskink', [[1,0]]); passivesStep(A.f, _cbSq(A.f));
-            const wake = A.foes[0]._psWakeR === _cb.round, blocked = passivesWakeBlocks(A.foes[0]);
-            const B = __ps('thunderhead', [[3,0]]); CARD_BATTLE.energy = true;
+    check('RUNNING CURRENT: each energy on the Electro Skink, up to 3, is a hex more and an earlier place; spent, it is slower again; a robot\'s alike; no other form; said once a round', () => {
+        const r = J(`(function(){ const A = __ps('electroskink', [[4,0]]), n = [], sp = [], far = []; CARD_BATTLE.energy = true;
+            for (const L of [[], ['electric'], ['electric','fire'], ['electric','electric','electric'], ['electric','electric','electric','electric','electric']]) { _cb.en.on.set(A.f, L); n.push(_cbTiles(A.f)); sp.push(cardBattleSpeedOf(A.f)); far.push(cardBattleWalkSquares(A.f).length); }
+            const words = unitBattleSpeed(A.f); _cb.log = []; _cb.orders = []; const h = __hex(A.P, [1,0]); passivesStep(A.f, h); passivesStep(A.f, h); const said = cardBattleLog().filter(t => t.indexOf('RUNNING CURRENT') >= 0);
+            A.f.slowed = 999; A.f.slowFactor = 0.5; const slow = _cbTiles(A.f); A.f.slowed = 0;
+            _cb.en.on.delete(A.f); const spent = _cbTiles(A.f);
+            const e = A.foes[0], was = globalThis.circuitEnergyOf; e.evolved = 'electroskink'; e.baseMoveSpeed = e.moveSpeed = 0.026; const e0 = _cbTiles(e); circuitEnergyOf = a => a === e ? ['electric','electric'] : []; const e2 = _cbTiles(e); circuitEnergyOf = was;
+            const base = n[0], M = __ps('jellyram', [[4,0]]); const m0 = _cbTiles(M.f); _cb.en.on.set(M.f, ['core','core','core']); const m3 = _cbTiles(M.f); CARD_BATTLE.energy = false;
+            return { d: n.map(x => x - base).join(), up: sp[1] > sp[0] && sp[2] > sp[1] && sp[3] > sp[2] && sp[4] === sp[3], far: far[0] < far[1] && far[1] < far[2], words, base, said, slow, spent, foe: e2 - e0, other: m3 - m0 }; })()`);
+        same(r.d, '0,1,2,3,3', 'hexes by energy'); ok(r.up, 'earlier in the order with each, up to 3'); ok(r.far, 'more hexes to stop on'); ok(r.words.indexOf((r.base + 3) + ' HEXES') >= 0, 'INFO in the battle: ' + r.words);
+        same(r.said.length, 1, 'said once: ' + r.said); ok(/\+3 HEXES/.test(r.said[0]), r.said[0]); ok(r.slow < r.base + 3, 'SLOWED still slows it: ' + r.slow); same(r.spent, r.base, 'spent, as before'); same(r.foe, 2, "a robot's"); same(r.other, 0, 'no other form');
+    });
+    check('GROUNDING ROD saves first lapsing electric; CONDUCTIVE SKIN counts electric matching capped +30%', () => {
+        const r = J(`(function(){             const B = __ps('thunderhead', [[3,0]]); CARD_BATTLE.energy = true;
             _cb.en.on.set(B.f, []); const other = B.f; // ally simulation: put electric on a foe-side? use squad: add second follower via __fresh is complex; direct map test:
             const fake = { element: 'fire', health: 10, dead: false }; _cb.en.on.set(fake, ['electric','electric']);
             _cb.squad = [B.f, fake]; const th = passivesGroundingRodPlayer(_cb.en);
             const rod = (_cb.en.on.get(B.f) || []).filter(e => e === 'electric').length; const leftN = (_cb.en.on.get(fake) || []).length;
             const C = __ps('hovershell', [[3,0]]); const ally = C.f; ally.element = 'fire';
-            return { wake, blocked, rod, left: leftN }; })()`);
-        ok(r.wake && r.blocked, 'wake'); same(r.rod, 1, 'rod saves one'); same(r.left, 1, 'only first saved');
+            return { rod, left: leftN }; })()`);
+        same(r.rod, 1, 'rod saves one'); same(r.left, 1, 'only first saved');
     });
 
     group('CORE AND TOXIC');

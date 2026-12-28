@@ -27,7 +27,7 @@
 //                ever follower"): a swipe across the room, a tap on a form on the wheel or on its tag, the arrow keys; ACCEPT (or Enter) evolves it; BACK (or Escape) shuts the room
 // Every number and word here not quoted from the owner is the agent's, PROVISIONAL.
 const EVOROOM = { on: false, f: null, room: null, root: null, cv: null, E: null, role: null, places: [], prev: null, top: null, at: 0, aim: 0, drag: null, raf: 0, last: 0, sel: -1, sig: "", err: null, frames: 0, manual: false, tagSig: [], wrapSig: "" };
-const EVOROOM_ORDER = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water", "ground", "rock"];   // the wheel's places after the empty one, in the drafts' order (draft A)
+const EVOROOM_ORDER = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water", "ground", "rock", "metal"];   // the wheel's places after the empty one, in the drafts' order (draft A)
 const EVOROOM_DRAG = 150;    // px of a swipe that turn the wheel a place
 const EVOROOM_EASE = 9;      // how fast the wheel settles on a place (per second)
 const EVOROOM_START = "#d8e2ea";   // the empty place's colour (the follower as it is)

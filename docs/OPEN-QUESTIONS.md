@@ -8,7 +8,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-11-14, the balance targets** (build `2026-11-14t`; the owner: "Freeze the targets"): fixed at Brawler 79, Mage 44, Technician 35. Still open: SUNDEW at 69% of its target after its sting's buff, the Hornshell at 69%, the Rimestar and the Frost Maw at 74%, the Goo Proxy at 75% (the last three within a point or two of their bands). As it stood: **the balance targets move** (build `2026-11-14q`): a role's target is the middle score of its forms, so lifting some forms raises the target and others fall out of the band without changing (the Rimestar). The owner has not set fixed targets; until then a pass can chase its own tail. SUNDEW is at 55% of the Brawler target with its heal measured (about 8 a second): what lifts it is not decided.
 
-**Seen too, 2026-12-27** (build `2026-11-17yd`): the same suite's check of the effect marks' tabs on a block ("tabs with nothing on them: expected 0, got 2") failed 2 runs in 10, alone and under load, and none in 9 on `yc` and main. **Closed the same day** (build `2026-11-17yi`): robots play HUDDLE since `yc`, and its mark was rightly on their blocks; the test had not cleared it. 4 of 18 runs failed before, none of 20 after. **Fault to look into, 2026-12-26** (builds `2026-11-17xc` and `xd`): `tests/uniform.js`, AFTER A ROUND nothing opens by itself ("the next round, yours: expected 1,true, got 1,false") and, more rarely, WHAT IS ON IT, IN ITS CARD ("no tiles"), fail now and then when the machine is busy: once in a full run, 3 of 16 runs four at a time on `xd`, 2 of 16 on main's `xc`; alone, 3 of 3 pass on both. A real browser's page not far enough along when it is read; their cause not looked into. **Found and settled in `2026-11-17xp`:** not the machine and not a fault of the game. One of yours was SOAKED, which has a 1 in 4 chance to lose its turn; that moment is shown before the turn is yours again. The test now turns that chance off; twelve runs, four at a time, all passing.
+**Seen too, 2026-12-27** (build `2026-11-17zc`, a full run): `tests/metalmoves.js`, OPENS WOUNDS ("more: expected 1.3,1.3,1.3,1, got 1.3,1,1,1") failed once under the run's load; alone it passed three times of three on `zc` and on main before it. For whoever keeps that suite. **Seen too, 2026-12-27** (build `2026-11-17yd`): the same suite's check of the effect marks' tabs on a block ("tabs with nothing on them: expected 0, got 2") failed 2 runs in 10, alone and under load, and none in 9 on `yc` and main. **Closed the same day** (build `2026-11-17yi`): robots play HUDDLE since `yc`, and its mark was rightly on their blocks; the test had not cleared it. 4 of 18 runs failed before, none of 20 after. **Fault to look into, 2026-12-26** (builds `2026-11-17xc` and `xd`): `tests/uniform.js`, AFTER A ROUND nothing opens by itself ("the next round, yours: expected 1,true, got 1,false") and, more rarely, WHAT IS ON IT, IN ITS CARD ("no tiles"), fail now and then when the machine is busy: once in a full run, 3 of 16 runs four at a time on `xd`, 2 of 16 on main's `xc`; alone, 3 of 3 pass on both. A real browser's page not far enough along when it is read; their cause not looked into. **Found and settled in `2026-11-17xp`:** not the machine and not a fault of the game. One of yours was SOAKED, which has a 1 in 4 chance to lose its turn; that moment is shown before the turn is yours again. The test now turns that chance off; twelve runs, four at a time, all passing.
 
 **Fault to look into, 2026-12-26** (build `2026-11-17wh`): `tests/cardbattle.js`, THE ROBOTS ROLL THEIR OWN INTELLIGENCE ("its prey walked out of its reach before its slot, a roll of 0.6: its bite made from where it stands and missed"), failed once in a full run (the robot's form walked, no bite made), then passed 8 of 8 on that build and 8 of 8 on main's `2026-11-17wf`: a now-and-then failure; its cause not looked into.
 
@@ -21,6 +21,10 @@ The first version of this file listed fifteen choices I had made that the briefs
 **Open 2026-12-26, the energy bank as storage** (`DECK-ECONOMY.md` §5b; build `2026-11-17vn`, only with `?uniform`): **answered 2026-12-26: the bank pays for cards too** ("Stored energy should be able to pay for cards too"; build `2026-11-17vo`); open: the order it pays in (hand, bank, the follower's own: the agent's); cards that ask for certain types of energy: **answered, today's rule stands** (a card costing 3 or more asks one energy of its own element; `DECK-ECONOMY.md` §5b); a robot pays from its bank too since build `2026-11-17vp` (closed); is the robots' way of storing right (they store only to make room for their draw); may a stored energy be discarded.
 
 **Open 2026-12-26, GRAVEL and the robots that ask** (`ROCK-LINE.md` §9, `FACILITY-CIRCUIT.md` §2.15), all the agent's to approve or change: GRAVEL's lines, his decks and how GRIND plays, that he stands in the East Rubble; every robot's new question words; asking from 4 tiles and falling quiet past 6.
+
+**Open 2026-12-27, the METAL line** (`METAL-LINE.md` §6, built in the test chamber): every number and name there; the energy card's and the ward's pictures; (the attack cards' pictures: approved 2026-12-27); a robot who sends them, and how a player finds METAL; their map uses. And the MANTA RAY: the owner said on 2026-12-18 that it is METAL's Technician; the ACCELERATOR BUG is that now, and the MANTA RAY is electric in the code: does it stay electric?
+
+**Found 2026-12-27, the attack pose held in a card battle:** once a turn is over the game stops counting an attack's motion (`js/npc.js`, `attackAnim` stays at 2.0), so a follower's body stays in its attack pose until it acts again (read in the engine for JELLY RAM too). METAL's three ease back to rest in the 3D view (`view3d/attacks_metal.js` `swing`); the others not changed. Settle all of them?
 
 **Open 2026-12-26, the ROCK line** (`ROCK-LINE.md` §5): GRINDSTONE's, CAPSTONE's and AMBERLASH's map uses; the names, costs and numbers of their second attacks, abilities and Ultimates (built 2026-12-26 with the agent's, the table in §8), and whether the last AMBERLASH of a side may hide (it cannot now); how ROCK is found. **In the test chamber since 2026-12-26 (§7), the agent's to approve:** the everyday attacks' names (GRINDING CHEW, CRYSTAL BEAM, TONGUE WHIP) and damage, the ward's name ROCKFALL NET, ROCK's amber colour, emblem, card texture and gem; and what ATTUNED CORE should do for ROCK, which has no status.
 
@@ -35,6 +39,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 **Open 2026-12-26, the member card's slanted picture** (build `2026-11-17va`; `UI-STYLE.md`, The picture on the slant): the agent's, to approve or change: the backdrop, the beams of light, the ring at the creature's feet, the level plate, the element's gem, the card slots leaning with it.
 **Open 2026-12-26, the 3D view coming back** (build `2026-11-17uz`; `VIEW-3D.md` §12): for the owner on the iPad: does it still fall to the 2D game when the equip library is closed, and does BRINGING THE PICTURE BACK ever show, and for how long? The agent's, to change: its words, its waits, the world drawn one step in six under the menus.
 **Open 2026-12-25, the energy tank** (the owner: "each player has a certain amount of energy in their bank, and you have to either take out all your opponent's creatures or make them run out of energy. And the attacks require energy. [...] the cards that you draw would be cards that would like replenish energy [...] the idea is to be the most effective with your energy to win"). An experiment, nothing built but its first rule, no block twice in a row ("let's just start with that"). The agent's proposals, not answered: one tank for the battle (about 20) with no refill each turn; every attack paid; 1 energy a round from both sides; cards that pay back good play; whether zero loses at once or after one last round; whether both see each other's tank; Instinct only setting the draw.
+**Open 2026-12-27, a pack torn open** (build `2026-11-17yo`; `UI-STYLE.md` "A pack opened"): the agent's, to approve or change: the art of the three foil packs and the card's back; the light of each rarity (white, blue, gold, pink); the rarest always last, and LAST CARD from PRECISION up; OPEN ANOTHER at the end of a pack bought. Not tried on a real iPad.
+
 **Open 2026-12-25, the card makers** (`CARD-MAKERS.md` §4): the agent's, to approve or change: the seven names and slogans, which maker makes which card, each product's picture. Not proposed, only asked: makers for packs, and a maker ever meaning something in the rules.
 **Open 2026-12-26, the new icons** (`UI-STYLE.md` "The glass gems"): which symbol each of the 31 Ultimates has, and an Ultimate's on the INFO page and in the evolve room, are the agent's, to approve or change (the dice's animals: approved the same day); the owner is still marking the sheets of every icon.
 
@@ -166,6 +172,21 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+**A fresh hand every round (2026-12-27, build `2026-11-17yt`, `DECK-ECONOMY.md` §1b): for the owner.**
+1. *(Answered 2026-12-27: "just keep the tutorial having 5 card hands, that's fine, or whatever it was.")* The tutorial's two battles still play by the old hand.
+2. At Instinct level 1 a hand is one card: COLD CASE, COLD STORAGE and a trade need a second card, so they wait for level 2. As wanted?
+3. Energy the bank has no room for goes back into the deck; a DISCARD brings no card in its place. The agent's.
+4. *(Answered 2026-12-27: its own category, "DIRECT"; "TEAM stays TEAM". Built.)* COLD STORAGE's label.
+5. *(Answered 2026-12-27: "make it to where the energy goes to the bank and a player tile, not nothing. It needs to visibly show, like clicking into the energy bank." Built: your tile stays up, each gem clicks in as its spark lands.)* Where the sparks land.
+6. No whole fights were measured under the new hand: how it changes a battle's length and the robots' strength is not known.
+
+**More Ice cards, the ice's limit and the bank's ice (2026-12-27, build `2026-11-17yx`, `CARD-REDESIGN.md` §6.5): for the owner.**
+1. The four cards' names, costs and numbers are the agent's (PERMAFROST 1, SNOWBALL free and +15% a card up to +60%, FLASH FREEZE free, LONG WINTER 1 and up to 3 less).
+2. No robot's own deck holds COLD STORAGE or the four: should the Ice Carrier's deck take some, and in place of which cards?
+3. A creature that falls takes no card off the ice. A card thawed because its ICE energy left the bank is 1 less only if it waited a round. As wanted?
+4. With two or three cards on ice your tile names the oldest and counts the rest; a tap takes the oldest. A strip for each?
+5. Your bank holds your Instinct level, so at level 1 it holds one energy: one card on ice then fills it.
+
 ## The robots and DOUBLE EIGHT, the brand 88 (2026-12-26; `FACILITY-CIRCUIT.md` §2.13; built in `2026-11-17xv`)
 1. *(Answered 2026-12-27: "Make all the robots weaker Suds and Gravel and brak are a lil harder": every robot, and their creatures 4 levels lower until the tournament.)* "Beat all of the followers in the arena, three times": the arena's four robots, three times each (the agent's reading, built so).
 2. For the owner on the iPad: weak enough, or too weak now; the deck's counts, the 4 levels and when a robot plays each card (the agent's).
@@ -210,6 +231,26 @@ The look and the species are **answered** and built. **Open:**
 ## GRAVEL behind the rubble (found 2026-12-27, build `2026-11-17xv`; `ROCK-LINE.md` §9)
 - **What the code does:** GRAVEL stands in the East Rubble, and the only way in is shut by `sd_rubble_east` (kind `rubble_heap`), which nothing in the game opens. No path leads to him and he never asks for a fight. The nearest floor you can walk to, the High Ledge Room, is 4.7 tiles from him over a wall; a tap on him counts from 6 tiles, so that may be the only way to fight him, by accident. ROCK is won only from him.
 - **Answered 2026-12-27:** GRAVEL stays (the owner: "Gravel is fine where he is"; passed over: moving him somewhere open). *Still open:* whether something is to clear the rubble one day, and what.
+
+## BLOSSOM's cards, a RECYCLE you pick, and REFILL (2026-12-27, build `2026-11-17yw`; `CARD-REDESIGN.md` §6.8)
+~~The list; REFILL on HONEYBANE's cards; the pick; PERENNIAL.~~ **Answered 2026-12-27: "build Blossom", approved as listed.** To see in play:
+- Does MEND coming back round after round make a fight drag? (Measured by script: no clear answer.) If so, REFILL comes off MEND first.
+- Does PERENNIAL come up late enough to be worth its 2 energy, and too much at 30%?
+- Is it clear that the pile waits for your taps, and that DONE ends it?
+- A BLOOM robot: a character of its own, to be interviewed first.
+
+## FLUX's cards, TRADE and NEVER HERE (2026-12-27, build `2026-11-17yr`; `CARD-REDESIGN.md` §6.7)
+~~The list; TRADE's cards BURNED; one card from the discard pile a round, at its full price; NEVER HERE on ELSEWHERE's WATER cards too.~~ **Answered 2026-12-27: "Build", approved as listed.** To see in play:
+- Is it clear that a card in your discard pile can be played (the violet dot on DISC)?
+- Is DEJA VU, thrown away and played a round later for +100%, too strong for 2 energy?
+- Is a trade worth a card that is gone after it?
+
+## CORE's cards, SAVE and WARRANTY (2026-12-27, build `2026-11-17yk`; `CARD-REDESIGN.md` §6.6)
+~~The list; SAVE 1 a round; WARRANTY on every guard card.~~ **Answered 2026-12-26: "build Core", approved as listed.** To see in play:
+- Does a guard card coming back when nobody attacked that creature feel earned, or free?
+- Is NEST EGG worth waiting for? It takes four saves to reach +100%.
+- SAVE and OPEN CIRCUIT together give back 2 energy a round: too much? (Not measured.)
+- Should you see a robot's guard cards while you plan, or only once its block goes up, as now?
 
 ## ICE's cards, ON ICE and REFUND (2026-12-26, build `2026-11-17xq`; `CARD-REDESIGN.md` §6.5)
 ~~The list; a card back from the ice 1 less, once; REFUND now, once an attack.~~ **Answered 2026-12-26: "build Ice", approved as listed.** To see in play:
@@ -457,7 +498,7 @@ The owner: "Remove that launcher site on the arena floor, launcher sites don't e
 ## A card over a follower lit; a follower moved from the map (2026-12-18, build `2026-11-17la`; `INSTINCT-BATTLES.md` §9.35)
 1. **The long press:** 450 ms held, within 12 points (the agent's). Right on an iPad?
 2. **The look:** the plate slides out and glows; the hex filled gold or red, breathing (the agent's).
-3. **A long press on one that cannot move** shows nothing (the tap says why). Should it show where it could walk, greyed?
+3. **A long press on one that cannot move** shows its INFO since build `2026-11-17zi`, and no hexes (the tap says why). Should it show where it could walk, greyed?
 5. *(Resolved 2026-12-18, build `2026-11-17lb`: not a hang. A Core basic hit's own BASH! knockback moved the enemy out of the next follower's reach, and that order was lost by the rule. Its line now says ITS TARGET MOVED OUT OF REACH.)* **Was: a turn left hanging** (on main before `la`): `tests/cardbattle.js` "THE NEXT ONE AND RESET" failed about half the time.
 6. *(Resolved 2026-12-18, the owner: "Yes, drop the elements to 15%"; built in `2026-11-17le`.)* **The element's own rolls in a card battle** (found 2026-12-18, build `2026-11-17lb`): a basic hit's element still rolls its own effect at the real-time odds (fire's burn 30%, electric's 40%, ice's freeze 8%, flux's 15%, Core's BASH! knockback 30%: `js/elements.js` `ELEMENT_PROC_CHANCE`), on top of the card battles' "Primary 15%" (the owner, 2026-12-06: "Same basic chance as all"). Should they roll at the battles' 15% too?
 4. **A picked follower** stays picked until a hex or something else is tapped, or its MOVE is no longer free. Should it drop after a few seconds?
@@ -1264,6 +1305,8 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 11. **The enemies' plan:** whom they go for and whether they block, picked as the round begins (before your cards); a lure or BAIT you place outranks it, SMOKE STEP hides from it; HOUSE EDGE, played while you plan, still lowers their block odds (the roll is read against the odds at END TURN). Keep?
 12. **The strip** along the bottom while the round plays out (yours teal, theirs red, the one acting lit, `· BLOCKS` on a blocker) and the log's lines (`BY SPEED · ...`, `A TIE · A COIN FLIP · MAGE FIRST`, `... MISSES (IT MOVED)`): words and look the agent's ("Will make it pretty later").
 
+13. *(Answered 2026-12-27: "Add the speed notches to the enemy tiles too", build `2026-11-17zd`.)* **The squad's order on its tiles** (`UI-STYLE.md`): should the enemies' tiles have their speed notches too? (Whether a tie should be settled as the round begins went with the numbers, removed the same day.)
+
 ### 2-intel. INTELLIGENCE and FROST MAW (2026-12-19; `COMBAT.md` §12, `INSTINCT-BATTLES.md` §9; implemented, not stamped): what is the agent's
 1. **The tiers' values** (lowest 55%, low 65%, average 75%, high 85%, highest 95%) and the tier read from each of the owner's vibes. One table to retune: `js/evolution.js` `INTELLIGENCE`.
 2. **An egg's** (a follower with no form): average, 75%. A legacy form's: average.
@@ -1789,3 +1832,21 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - **A posted Mage sent at a far creature does not go** (found 2026-12-25, `tests/party.js`: a Mage stops 11 to 16 tiles short, 7 of 7; a Brawler and a Technician arrive, 8 of 8). The order is the old real-time fights' (`js/mixtool.js` `mixToolAttack`), which the card battles replaced, so it was left as it is: fix it, or retire the order?
 - **Should a Brawler's attacks carry an element at all?** (the owner, 2026-12-26: "I thought the brawlers don't pass an element with their attacks"). Today, by the rule of 2026-11-02, every follower's attack is part physical and part elemental (`js/damage.js`), a Brawler's elemental part the smaller. Nothing changed; the owner's to decide.
 
+## RUNNING CURRENT, the Electro Skink's passive (2026-12-27, build `2026-11-17yw`; `PASSIVES.md` §1a)
+- To see in play: is 6 hexes with three energy too far, or not worth holding the energy for? Is the name right?
+- Should STATIC WAKE (enemies it runs past earn no Instinct that round) come back beside it? It was taken out because the owner asked for a new passive.
+
+## GROUND's cards and DIG (2026-12-27, build `2026-11-17zf`; `CARD-REDESIGN.md` §6.9)
+~~The list; DIG taking the last energy spent, to the hand; TREMOR STEP at 1 for anyone; Brak's deck~~ (answered 2026-12-27: "build Ground").
+- **GOLD RUSH: does it count energy DUG from the enemy's pile, or only from yours?** The owner, 2026-12-27: "I think Gold Rush should only work on your energy", then "No, it should be for both piles [...] I don't know, I'm thinking." Until settled it counts both, as its words say.
+- DIG reaches both discard piles since 2026-12-27: from about round 5 a PAY DIRT gives you 3 energy and about 2 of them were the enemy's. Too strong for 1 energy?
+- To see in play: does PAY DIRT bring an Ultimate too soon (if so, DIG 2)? Is GOLD RUSH reached often enough to be worth its place? Does LOOSE EARTH make battles slower without making them better?
+- Brak hardly ever plays CAVE-IN: most of his energy is saved for SINKHOLE. Give it a better chance (more energy in his deck, or CAVE-IN before SINKHOLE), or leave it a rare surprise?
+- Should CAVE-IN come in packs before a player has any GROUND energy (Brak beaten)? Today it can, and cannot be played until then.
+
+## ROCK's cards (2026-12-27, build `2026-11-17zk`; `CARD-REDESIGN.md` §6.10)
+~~The list; WRECKING BALL burning 6 of your own pile; DUMP TRUCK throwing your own cards away; the OVERLOADs on GRUDGE HEAVY's older cards; GRAVEL's deck~~ (answered 2026-12-27: "build Rock").
+- To see in play: is HEAVY LOAD too much late in a battle, above all with HURL and ROCK BOTTOM on one attack (4.75 times)? Does anyone play DUMP TRUCK for the pile, or only for its push? Is six cards from before this round too many for WRECKING BALL (it can be played from about round 5 or 6)?
+- Gravel hardly ever plays DUMP TRUCK: he keeps it for a form that cannot strike, and his seldom cannot. Let him play it early to fill his pile, or leave it a rare one?
+- ROCK energy cannot be won in ordinary play while the rubble keeps GRAVEL shut in, so no card of the draft needs it. If the rubble is to be cleared one day, LANDSLIDE could cost 3 and hit harder.
+- EXPIRATION DATE (TOXIC) grows more slowly since the fresh hand every round. Raise it from 5% a card, or leave it?

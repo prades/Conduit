@@ -42,6 +42,9 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         globalThis.__all = H => { const D = _cbDiscardOf(H); return _cbPileLeft(H) + _cbPileHandN(H) + D.energy.length + D.tactic.length; };
         globalThis.__end = () => { const n = _cb.round; if (!_cb.orders.length) { const f = _cbSquad().find(u => u.role === 'brawler' && !_cb.acted.has(u)) || _cbSquad()[0]; cardBattlePlay(f, 'basic', null, _cb.foes.filter(_cbFoeOk)[0]); } if (!_cb.playing && !cardBattleEndTurn()) return false; return __steps(6000, () => !cardBattleActive() || (__mine() && _cb.round > n)) && cardBattleActive(); };`);
     const had = run('typeof followers !== "undefined" && followers.length');
+    // (A FRESH HAND EVERY ROUND, the owner, 2026-12-27, is the players' rule now: tests/freshhand.js. The checks here are of the piles, the costs and the words under the hand kept from round
+    //  to round, `DECK_RULE.refresh` false: the way back, still in the code, and what the Circuit tutorial's two battles play by.)
+    run('DECK_RULE.refresh = false');
 
     group('THE RULES, YOURS');
     check('the switch: on in the players\' game (the deck and the energy with it); off, the bank before it', () => {
@@ -84,9 +87,9 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         same(r.over, 'true,8,2,0', 'OVERDRAFT: played, eight in hand, debt 2, no card next turn at Instinct 1'); same(r.debt, '2,1', 'Instinct 3: two drawn'); same(r.debt2, '2,3,0', 'then two, then three');
         same(r.ash, 'true,true,2,0,fire', 'ASH LEDGER: two drawn, the burned card in no pile');
     });
-    check('CROSSCURRENT and OPEN CIRCUIT: both take one from both hands\' seven; OPEN CIRCUIT draws one more a turn', () => {
+    check('CROSSCURRENT and OPEN CIRCUIT: both take one from both hands\' seven; OPEN CIRCUIT draws no more a turn since CORE\'s cards (its energy comes back: tests/core.js)', () => {
         const r = J(`(function(){ const o = {}; __go(); const k = _cbResKey; try { for (const id of ['crosscurrent', 'open_circuit']) { _cbResKey = () => id; o[id] = [_cbHandMax(_cb), _cbHandMax(_cb.rob), cardBattlePiles().want].join(); } } finally { _cbResKey = k; } return o; })()`);
-        same(r.crosscurrent, '6,6,1', 'CROSSCURRENT'); same(r.open_circuit, '6,6,2', 'OPEN CIRCUIT');
+        same(r.crosscurrent, '6,6,1', 'CROSSCURRENT'); same(r.open_circuit, '6,6,1', 'OPEN CIRCUIT');
     });
 
     group('THE CIRCUIT\'S ROBOTS, BY THE SAME RULE');

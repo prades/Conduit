@@ -78,9 +78,9 @@ function onePage(query, post) {
         run('_S[0]._cbRest = 3'); ok(/^stuck!:NO ORDER/.test(run('_m(_S[0])')), run('_m(_S[0])')); run(`_S[0]._cbFocus = 1; _S[0]._cbTeamShield = false; _S[0]._cbRest = 0; _S[0]._cbBlock = true; _S[0]._cbCounter = true`); same(run('_m(_S[0])'), 'less:TAKES LESS | back:HITS BACK', 'a block with COUNTER'); run('_S[0]._cbBlock = false; _S[0]._cbCounter = false');
         same(run('_m(_S[0])'), '', 'nothing on it, nothing told');
     });
-    check('AN ENEMY: its die, its block, its shield are told; the cards it has face down are not, by a mark or by a word (the owner: "show the enemy\'s marks too")', () => {
+    check('AN ENEMY: its die, its block, its shield are told; its guard cards are, up with its block before anyone acts ("build Core", 2026-12-26); the cards it has face down are not, by a mark or by a word (the owner: "show the enemy\'s marks too")', () => {
         run(`_face(_F[0], 'spinecage'); _F[0]._cbBlock = true; _F[0]._cbTeamShield = true; _F[0]._cbMods = [{ on: 'basic', C: CARD_CHANCE.heavy_blow }]; _F[0]._cbPerfect = true; _F[0]._cbFocus = 2; _F[0]._cbSmoke = true;`);
-        same(run('_m(_F[0])'), 'less:TAKES LESSx3 | back:HITS BACK', 'its marks'); const h = run('fxPopHTML(_F[0])'); ok(/SPINE CAGE/.test(h) && /BLOCK/.test(h) && !/HEAVY BLOW|PERFECT|FOCUS|SMOKE/.test(h), 'its pop-out gives a card away');
+        same(run('_m(_F[0])'), 'less:TAKES LESSx4 | back:HITS BACK', 'its marks (PERFECT BLOCK on its block the fourth)'); const h = run('fxPopHTML(_F[0])'); ok(/SPINE CAGE/.test(h) && /PERFECT BLOCK/.test(h) && !/HEAVY BLOW|FOCUS|SMOKE/.test(h), 'its pop-out gives a card away');
         run(`_F[0]._cbModsOn = [CARD_CHANCE.heavy_blow]`); ok(/HEAVY BLOW/.test(run('fxPopHTML(_F[0])')), 'a card it strikes with, seen, is not told'); run(`_F[0]._cbModsOn = null; _F[0]._cbMods = null; _F[0]._cbBlock = _F[0]._cbTeamShield = _F[0]._cbPerfect = _F[0]._cbSmoke = false; _F[0]._cbFocus = 1`);
         const s = rd('js/effectmarks.js'); ok(!/circuitCardsCommitted|\bplays\b|foePlan|handOf/.test(s), 'it reads the enemy\'s plan');
     });
