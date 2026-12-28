@@ -191,5 +191,33 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify(R4.ff), '["shatter_tc","flash_freeze",2,1]', 'FLASH FREEZE: SHATTER on its ice, a card drawn in its place'); same(JSON.stringify(R4.lw), '[3,"long_winter"]', 'LONG WINTER'); same(JSON.stringify([R4.snow[0], Math.round(R4.snow[1] * 100) / 100, R4.snow0]), '[true,1.15,false]', 'SNOWBALL');
         same(JSON.stringify([R4.onIce, R4.pf, R4.pf0]), '[true,"permafrost",""]', 'PERMAFROST (LONG WINTER paid for with the energy that is not its ICE: its card still on ice)');
     });
+    const Dk = J(`(function(){ const o = { n: [], has: [], others: [], max: 0 }, five = ['cold_storage', 'snowball', 'permafrost', 'flash_freeze', 'long_winter'];
+        for (let st = 1; st <= 4; st++) { const D = circuitDeckOf('carrier_ice', st); o.n.push(D.energy.length + '+' + D.tactics.length); o.has.push(five.filter(c => D.tactics.indexOf(c) >= 0).join()); for (const c of D.tactics) o.max = Math.max(o.max, D.tactics.filter(x => x === c).length); }
+        for (const id in CIRCUIT_DECKS) if (id !== 'carrier_ice') for (let st = 1; st <= 4; st++) { const D = circuitDeckOf(id, st); if (D && five.some(c => D.tactics.indexOf(c) >= 0)) o.others.push(id + st); }
+        __go('carrier_ice'); const Rb = _cb.rob, forms = _cb.foes.filter(_cbFoeOk); const bare = () => { Rb.en.hand.length = 0; _cbStoreOf(Rb).length = 0; for (const a of forms) Rb.en.on.set(a, []); Rb.tc.dull.length = 0; Rb.dullAt = null; };
+        bare(); Rb.tc.hand = ['permafrost']; _ccDull(); o.pf = [Rb.tc.hand.join(), Rb.tc.dull.join()]; bare(); Rb.tc.hand = ['deep_freeze']; _ccDull(); o.df = [Rb.tc.hand.join(), Rb.tc.dull.join()]; return o; })()`);
+    check('THE ICE CARRIER\'S OWN DECKS (the owner, 2026-12-28: "Give the robots\' decks COLD STORAGE and the new Ice cards"): COLD STORAGE from stage 1, SNOWBALL from 2, PERMAFROST from 3, FLASH FREEZE and LONG WINTER at 4; each stage its count of cards as before (10+10, 10+11, 11+12, 12+13), no card more than 3 times; no other robot\'s deck holds them (none has ICE energy for a card on ice); PERMAFROST it cannot pay for is not thrown away (it waits for a block), a dear attack card still is', () => {
+        same(Dk.n.join(), '10+10,10+11,11+12,12+13', 'the counts'); same(Dk.has.join(' | '), 'cold_storage | cold_storage,snowball | cold_storage,snowball,permafrost | cold_storage,snowball,permafrost,flash_freeze,long_winter', 'by stage'); ok(Dk.max <= 3, 'at most 3 of a card (' + Dk.max + ')'); same(Dk.others.join(), '', 'no other robot');
+        same(JSON.stringify(Dk.pf), '["permafrost",""]', 'PERMAFROST kept'); same(JSON.stringify(Dk.df), '["","deep_freeze"]', 'DEEP FREEZE, too dear, dulled');
+    });
+    const Pf = J(`(function(){ const o = {}; __go('carrier_ice'); const R = _cb.rob, forms = _cb.foes.filter(_cbFoeOk), yours = _cbSquad().filter(u => _cbAlive(u)), a = forms[0]; for (const u of yours) u.slowed = 0;
+        const keep = { T: _ccThreat, D: dmgFormType, H: _cbCanHit, B: _cbFoeBlockP }; let threats = 1; _ccThreat = (x, ys) => x === a && ys.some(t => yours.indexOf(t) >= 0 && yours.indexOf(t) < threats); dmgFormType = () => 'crushing'; _cbCanHit = () => true; _cbFoeBlockP = () => 1;
+        const scene = (hand, hp, n, iced) => { threats = n; R.tc.ice = null; R.tc.iceMore = []; R.tc.iced = 0; _cbStoreOf(R).length = 0; R.inst.level = 3; R.en.on.clear(); R.en.on.set(a, ['ice', 'ice']); R.en.hand = []; R.played = []; R.plays = new Map(); R.plan = null; for (const f of forms) { f.health = f.maxHealth; f._cbBlockAt = null; } a.health = a.maxHealth * hp;
+            if (iced) { _cbStoreOf(R).push('ice'); R.tc.hand = [iced]; cardIcePut(R, 'tactic', iced); } R.tc.hand = hand.slice();
+            const N = R.plan = _ccRoundPlan(R, forms, yours), blocks = N.block.has(a); _ccTeam(R, N, forms, yours); const g = blocks ? _ccGuardPick(R, a, yours).filter(id => _ccTake(R, a, id)) : [];
+            return [blocks, N.frost || '', blocks ? N.why.get(a) : '', g.join(), cardIce(R) ? cardIce(R).id : '', R.tc.hand.slice().sort().join()]; };
+        try { o.hurt = scene(['permafrost', 'cold_storage', 'pierce'], 0.3, 1);   /* (hurt, though it could strike: nothing on its ice yet) */
+            o.two = scene(['permafrost', 'cold_storage', 'pierce'], 1, 2);         /* (not hurt: two of yours can come at it) */
+            o.one = scene(['permafrost', 'cold_storage', 'pierce'], 1, 1);         /* (not hurt, one of yours, it can strike: it strikes) */
+            o.noIce = scene(['permafrost', 'pierce'], 0.3, 1);                     /* (nothing on its ice and no card to put one there) */
+            o.onIce = scene(['permafrost'], 0.3, 1, 'pierce');                     /* (a card already on its ice) */
+            _cbCanHit = (u, t) => u !== a; o.cannot = scene(['permafrost', 'flash_freeze', 'pierce'], 1, 1);   /* (not hurt, one of yours, it cannot strike: FLASH FREEZE puts the card on) */
+        } finally { _ccThreat = keep.T; dmgFormType = keep.D; _cbCanHit = keep.H; _cbFoeBlockP = keep.B; } return o; })()`);
+    check('PERMAFROST, EASIER FOR A ROBOT (the owner, 2026-12-28: "Make PERMAFROST easier for the robot to play"): with it in its hand a form one of yours can come at blocks with it when it is hurt though it could strike, or two of yours can come at it, or it cannot strike; the card on its ice put there the same round by COLD STORAGE or FLASH FREEZE, PERMAFROST kept in its hand for the block; not for one of yours when it is whole and can strike; not with no card on its ice and none to put one there; with a card already on its ice, no other card needed', () => {
+        same(JSON.stringify(Pf.hurt), '[true,"permafrost","PERMAFROST \u00b7 BLOCKS","permafrost","pierce",""]', 'hurt: COLD STORAGE puts PIERCE on its ice, PERMAFROST on its block');
+        same(JSON.stringify(Pf.two.slice(0, 5)), '[true,"permafrost","PERMAFROST \u00b7 BLOCKS","permafrost","pierce"]', 'two of yours at it'); same(JSON.stringify(Pf.one.slice(0, 2)), '[false,""]', 'whole, one of yours, it can strike: no block');
+        same(JSON.stringify(Pf.noIce.slice(0, 2)), '[false,""]', 'no way to a card on its ice'); same(JSON.stringify(Pf.onIce.slice(0, 5)), '[true,"permafrost","PERMAFROST \u00b7 BLOCKS","permafrost","pierce"]', 'a card already on its ice');
+        same(JSON.stringify([Pf.cannot[0], Pf.cannot[1], Pf.cannot[3], Pf.cannot[4]]), '[true,"permafrost","permafrost","pierce"]', 'it cannot strike: FLASH FREEZE, then PERMAFROST');
+    });
     console.log(failures ? '\n' + failures + ' FAILING' : '\nall passing'); failLoudExit(failures);
 })().catch(failLoudCatch);

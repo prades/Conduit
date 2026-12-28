@@ -4,6 +4,28 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-11-17zz` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zy`; on main on the owner's "Push it", 2026-12-28) · PERMAFROST EASIER FOR THE ROBOT TO PLAY
+- **The owner:** "Make PERMAFROST easier for the robot to play". The card's own rules are unchanged, yours and the robot's; what changed is when the robot chooses to play it.
+- **When it blocks with it:** with PERMAFROST in its hand, a creature of its that one of yours can come at blocks with it when it is hurt, or cannot strike this round, or two of yours can come at it. Before, it had to be hurt and unable to strike.
+- **The card on its ice** may be one it puts there the same round with COLD STORAGE or FLASH FREEZE; it keeps PERMAFROST in its hand for the block and puts another card on.
+- **It pays from the blocker's own energy first,** so the ICE energy in its bank goes on holding its card on ice.
+- **The agent's, PROVISIONAL:** those conditions.
+- **Verified:** `freshhand` (24 checks; hurt though it could strike, two of yours at it, unable to strike with FLASH FREEZE, a card already on its ice; not when whole and able to strike against one of yours; not with no way to a card on its ice). **Measured, a trial, not a suite** (whole battles on its own decks, twelve rounds, ten battles each): its creatures hurt: stage 3: 2, stage 4: 9; whole: stage 3: 9, stage 4: 2. 22 in 40 battles, where it was once in thirty. **Not verified:** whether the Ice Carrier is harder to beat for it; on an iPad; by a person.
+
+### Build `2026-11-17zy` · branch `claude/element-chart` (over main's `zw`) · CHAINMAIL LINER IS ITS LINKS
+- **The owner:** "Chainmail liner let's do 20 versions, manta ray stays electric"; of the sheet, number 17 circled.
+- **CHAINMAIL LINER's picture** is chainmail seen close: big linked rings in steel, white ceramic, teal and navy, in place of the wrapped barrel. A picture only; the card does what it did.
+- `design/cards/makers/studio/motherwall.js` `ward_metal`, `img/goods/ward_metal.webp`; the twenty drafts `design/cards/makers/studio/liner-drafts.js`, the sheet `design/evolutions/metal/rounds/liner-20.jpg`.
+- **Verified:** `cardmakers`, `wards`, `images`, `bundle`, `index`, `bible`, `catalog`, `cards`, `companypacks` pass; the card looked at in a browser beside ROCKFALL NET and SEALANT COAT. The full run not done. Not seen on an iPad.
+
+### Build `2026-11-17zw` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zv`; on main on the owner's "Push it", 2026-12-28) · THE ICE CARRIER'S DECKS HOLD COLD STORAGE AND THE FOUR NEW ICE CARDS
+- **The owner:** "Give the robots' decks COLD STORAGE and the new Ice cards".
+- **The Ice Carrier's four stage decks** (the one robot with ICE creatures and ICE energy, which a card on ice needs): COLD STORAGE from stage 1, SNOWBALL from 2, PERMAFROST from 3, FLASH FREEZE and LONG WINTER at 4. Each stage keeps its count of cards; the five came in place of second and third copies of MARK, PIERCE, SHATTER and FINISH, of BACKLASH from stage 3 and of the second PIERCE at stage 4. COLD PACK, main's of the same day at stages 3 and 4, is kept. `FACILITY-CIRCUIT.md` §2.13.
+- **PERMAFROST is not thrown away as too dear** (`_ccDull`): on its own deck the robot discarded it each time it drew it and never played it.
+- **Until the tournament every robot plays DOUBLE EIGHT's deck** (as before), so the Ice Carrier holds these cards only from the arena's last stage on.
+- **The agent's, PROVISIONAL:** which card at which stage, and what each replaces.
+- **Verified:** `freshhand` (23 checks; the decks by stage, their counts, no other robot's, PERMAFROST kept and a dear attack card still dulled), `ice` (20; COLD CASE and DEEP FREEZE at every stage still), `arenabots`, `circuit`, `circuittutorial`, `cardbattle` (402), `deck88`, `burn`, `core`, `flux`, `habits`, `uniform`, `cardface`, `cardmakers`, `startercards`, `onehand`, `bundle`, `balance`, `catalog` and the page's suites, all passing on the merged build. **Measured, a trial, not a suite** (whole battles on its own decks as merged, the robot's creatures hurt, twelve rounds each, six battles a stage): stage 1: COLD STORAGE 1; stage 2: SNOWBALL 6, COLD STORAGE 5; stage 3: SNOWBALL 10, COLD STORAGE 5, PERMAFROST 0; stage 4: SNOWBALL 10, LONG WINTER 5, COLD STORAGE 4, FLASH FREEZE 3, PERMAFROST 0. **PERMAFROST is seldom played** (once in six battles before the merge, none in twelve after): it needs a block, a card on its ice and an energy on the blocker at once. **After the push the full run on `zw`** (commit `a691e61d`, 172 suites, 20.2 min): all passing. **Not verified:** whether the decks are stronger or weaker for it; on an iPad; by a person.
+
 ### Build `2026-11-17zv` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-11-17zu`; on main on the owner's "Yes, put it live", 2026-12-28) · THE COMPANIES' OWN PACKS, A SHELF THAT TURNS, ENERGY CARDS PRINTED BY WHO SOLD THEM
 - **The owner:** "the shop has a rotating supply of different manufacturers' cards packs, and when you get the cards from the pack, they all have the same border and stuff, same look, and you get energy cards from there that match that supplier" (2026-12-26); whether that matters in a fight: "Can't tell in a fight" (2026-12-28).
 - **Six packs, one a company,** in place of PACK 1 and SERIES 2 everywhere a pack is sold or given: 4 of its cards, 4 energy cards it printed. Three stand on the shelf with DOUBLE EIGHT's; one changes after every battle (`CARD-SHOP.md` §5b).

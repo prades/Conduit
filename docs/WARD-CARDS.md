@@ -43,7 +43,7 @@ The owner, 2026-12-11: *"there should be equip cards that grant resistances to d
 | BLOOM | WEED BARRIER | `ward_blossom` |
 | Water | SEALANT COAT | `ward_water` |
 | Rock | ROCKFALL NET | `ward_rock` (2026-12-26, `ROCK-LINE.md` §7; the name the agent's, provisional; only in the test chamber) |
-| Metal | CHAINMAIL LINER | `ward_metal` (2026-12-27, `METAL-LINE.md` §6; the name and picture the agent's, provisional; only in the test chamber) |
+| Metal | CHAINMAIL LINER | `ward_metal` (2026-12-27, `METAL-LINE.md` §6; the name the agent's, provisional; its picture the owner's pick of twenty, 2026-12-28: its links, close; players' since `2026-11-17zs`) |
 | Ground | RUBBLE GUARD | `ward_ground` (2026-12-12, GROUND's stage 4, `GROUND-LINE.md` §5.8; the name the agent's, provisional) |
 
 - **The face:** a WORN equip card in the colour of the element it resists, its element's texture, and the words "RESISTS FIRE (−30%)" (in full: "RESISTS FIRE: THE FIRE PART OF A HIT ON IT DOES 30% LESS").
