@@ -89,7 +89,7 @@ function cardLayoutOf(type) { return Object.prototype.hasOwnProperty.call(CARD_L
 //   ("burn", "poison", "slow", "shred", "soak", "glitch", "blind"; "surge": whichever status is its own). A card that does none of these (it moves, heals, draws) has the plain ground
 // Read from the card's own rule (js/decks.js, CARD_CHANCE), so a new card has its back without being listed. A card that does two of them shows the first of: energy, damage reduced, extra damage, a status;
 // CARD_BACK_SAID: the few the rule cannot tell. The pictures: node tools/goods.js backs (every back a card uses, in its maker's frame and its type's layout)
-const CARD_BACK_SAID = { guard_break: "impact", flashpoint: "burn", dirty_work: "energy", splash: "soak", linger: "surge", res_ember_forge: "impact", res_crosscurrent: "impact", res_quarry: "impact", res_thin_air: "impact", res_open_circuit: "energy" };
+const CARD_BACK_SAID = { guard_break: "impact", flashpoint: "burn", dirty_work: "energy", splash: "soak", linger: "poison", res_ember_forge: "impact", res_crosscurrent: "impact", res_quarry: "impact", res_thin_air: "impact", res_open_circuit: "energy" };
 const CARD_BACK_GIVES = ["kindle", "conduit", "reap", "spare", "teamEnergy", "teamOverdraft", "openStance", "dig"], CARD_BACK_LESS = ["cover", "intercept", "wall", "firm", "teamShield", "teamSoft", "teamBlast"],
     CARD_BACK_MORE = ["expire", "full", "feed", "pyre", "chain", "discharge", "snow", "iced", "egg", "bulk", "gold", "haul", "luck", "tag", "lateBloom", "handoff", "catchwire", "focus", "roll", "quake", "cave", "slide", "tide", "sure", "stalk", "teamFallen", "teamShoulder"];
 function cardBackOf(id) {

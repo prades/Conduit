@@ -13,7 +13,7 @@ This is the index for significant approved design and technical decisions. Detai
 ## Decisions
 
 ### 2026-12-28 — What a card does is drawn behind its words, in its company's style
-- **Decision** (the owner, of the MODIFY cards): "an impact-like design in the back of these if they're extra damage, if they reduce damage and apply status make a different design"; energy cards' ground "that way" too. Then, of the first drafts: the gold crystals and the green drips refused ("I don't like these two"), and a soft glow on MOREWATT!'s flat cards refused ("Awkward look, mixing styles"): a drawing keeps to its company's style.
+- **Decision** (the owner, of the MODIFY cards): "an impact-like design in the back of these if they're extra damage, if they reduce damage and apply status make a different design"; energy cards' ground "that way" too. Then, of the first drafts: the gold crystals and the green drips refused ("I don't like these two"), and a soft glow on MOREWATT!'s flat cards refused ("Awkward look, mixing styles"); then VOID PULL's crossed eye and LINGER's pink splash ("Awkward"), and a comic burst on MOREWATT!'s and DOUBLE EIGHT's energy cards ("Not a fan"): a drawing keeps to its company's style, and is part of the panel, never an object on it (the second the agent's reading).
 - **The agent's, provisional:** every deck card, not MODIFY alone; which drawing a card with two effects shows; cards that move, heal, draw or trade left plain.
 - **Canonical:** `CARD-MAKERS.md` §4e; branch `claude/friendly-thompson-w581x0`, not stamped.
 

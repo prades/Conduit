@@ -9,8 +9,8 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Layouts:** MODIFY, ACT TWICE, TEAM, DIRECT, RESONANCE and gear each lay out their picture and words their own way, in their company's materials; ACTION as it was (`CARD-MAKERS.md` §4d).
 - **Behind the words:** cracks for extra damage, a shield for damage reduced, a bright core for energy, and a drawing for each status. A card that does none of these stays plain (§4e). A look only: no rule reads either.
 - **Fixed, live since 2026-12-25 (build `2026-11-17uu`):** the line on a piece of gear that says who can wear it was blank on every gear card: two functions had one name (`js/cardsui.js` `_cdWornBy`). Now `_cdFitsWho`, and a test refuses two functions of one name in the card files.
-- **Fixed:** a faint smudge outside motherwall's and DOUBLE EIGHT's bottom corner.
-- **Files:** `js/cardmakers.js`, `js/cardsui.js`, `js/packopen.js`, `game.html`, `tools/goods.js`, `design/cards/makers/studio/layouts.html` and `backs.js` (new), `img/goods/` (100 frames, 1.8 MB), `js/imgmap.js`, `tests/cardmakers.js`, `tests/cardface.js`.
+- **Fixed:** the light streak across motherwall's and DOUBLE EIGHT's frames ran past their rounded bottom corner, a faint smudge outside the card.
+- **Files:** `js/cardmakers.js`, `js/cardsui.js`, `js/packopen.js`, `game.html`, `tools/goods.js`, `design/cards/makers/studio/layouts.html` and `backs.js` (new), `img/goods/` (99 frames, 1.8 MB), `js/imgmap.js`, `tests/cardmakers.js`, `tests/cardface.js`.
 - **Verified:** every one of the 240 cards drawn in a real browser: no word cut, no badge on another; `cardmakers`, `cardface`, `packopen`, `images`, `bundle`. **Not verified:** the full run (owed before it goes on main); a real iPad.
 
 ### Branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17zm`; not stamped, not on main) · NO FOLLOWER HELD IN ITS ATTACK POSE; NINE MORE IN THE CATALOG; FOUR CARD PICTURES; QUILLSTONE'S HOT TEMPER
