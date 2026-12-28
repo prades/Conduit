@@ -19,6 +19,7 @@ function _spLayout() {
     const rows = settingsResetConfirm
         ? [{ id: "yes", label: "YES — NEW GAME", sub: "the saved facility is thrown away", col: UI_RED, on: true }, { id: "cancel", label: "CANCEL", col: UI_TEAL }]
         : [{ id: "gfx", label: "GRAPHICS: " + (gfxLow ? "LOW" : "HIGH"), col: UI_GOLD, on: gfxLow },
+           ...(typeof sfxToggle === "function" ? [{ id: "sound", label: "SOUND: " + (sfxOn ? "ON" : "OFF"), col: UI_GOLD, on: sfxOn }] : []),   // (js/sfx.js)
            { id: "perf", label: "PERFORMANCE: " + (perfReadout ? "ON" : "OFF"), col: UI_ICE, on: perfReadout },
            ...(typeof FP_MOVE !== "undefined" ? [{ id: "step", label: "COMBAT STEP: " + (FP_MOVE.cap ? FP_MOVE.capTiles + " TILES" : "OFF"), sub: "an enemy near stops a run; then a tap goes this far", col: UI_TEAL, on: FP_MOVE.cap }] : []),   // (a prototype: js/facilityplay.js FP_MOVE)
            ...(typeof cardBattleModeSet === "function" && typeof view3dShowing === "function" && view3dShowing() ? [{ id: "cards", label: "CARD BATTLES: " + (CARD_BATTLE.on ? "ON" : "OFF"), sub: cardBattleActive() ? "not while a battle is on" : "fights as card battles, or in real time", col: UI_GOLD, on: !!CARD_BATTLE.on }] : []),   // (the switch, moved in from the top left: the owner, 2026-12-12: "Remove the card battles switch, maybe put in settings"; js/cardbattle.js cardBattleModeSet)
@@ -45,8 +46,10 @@ function _handleSettingsPanelTap(tx, ty) {
     if (tx < L.x || tx > L.x + L.w || ty < L.y || ty > L.y + L.h) { settingsPanelOpen = false; settingsResetConfirm = false; return true; }   // a tap outside closes it
     const hit = L.rows.find(r => tx >= r.x && tx <= r.x + r.w && ty >= r.y && ty < r.y + r.h);
     if (!hit) return true;   // (every tap on the panel is the panel's)
+    if (typeof sfxTap === "function" && hit.id !== "sound") sfxTap();
     switch (hit.id) {
         case "gfx":    toggleGfxLow(); break;
+        case "sound":  if (sfxToggle()) sfx("select"); break;
         case "perf":   togglePerfReadout(); break;
         case "cards":  cardBattleModeSet(!CARD_BATTLE.on); break;
         case "step":   if (typeof facilityCombatStepToggle === "function") facilityCombatStepToggle(); break;

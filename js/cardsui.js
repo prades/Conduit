@@ -41,7 +41,7 @@ let _cdFind = "", _cdFits = false, _cdDeckFind = "", _cdDeckFits = false;
 let _cdTab = "cards", _cdView = "owned", _cdReveal = null, _cdCode = "", _cdCodeSay = null, _cdDeckEdit = -1;   // (_cdDeckEdit: the deck open in the DECKS menu's builder, or none)   // (_cdCode: what is typed in the REDEEM CODE box, kept while the sheet redraws; _cdCodeSay: what the last try said, { ok, text })
 
 function _cdEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function _cdClick(el, fn) { el.addEventListener("click", ev => { ev.stopPropagation(); fn(ev); }); }
+function _cdClick(el, fn) { el.addEventListener("click", ev => { ev.stopPropagation(); if (typeof sfxTap === "function") sfxTap(); fn(ev); }); }
 function _cdNow() { return typeof performance !== "undefined" && performance.now ? performance.now() : Date.now(); }
 
 // ── the dock's button (game.html): always there; with no card to show, the sheet says so ──
@@ -1131,7 +1131,7 @@ function _cdGdDown(ev, el, i, deck) {
 function _cdGdLift(st) {   // the card picked up: a copy of it follows the finger, the place it came from dimmed
     const src = st.el.querySelector(".cd-card") || st.el, r = src.getBoundingClientRect(), g = src.cloneNode(true), root = document.getElementById("cardsRoot");
     g.classList.add("gd-ghost"); g.style.width = r.width + "px"; st.gw = r.width; st.gh = r.height; st.ghost = g; st.el.classList.add("gd-lifted"); if (root) { root.appendChild(g); root.classList.add("gd-dragging"); }
-    st.hint = st.deck.querySelector(".gd-hint"); _cdGdFollow(st);
+    st.hint = st.deck.querySelector(".gd-hint"); if (typeof sfx === "function") sfx("lift"); _cdGdFollow(st);
 }
 function _cdGdOver(st) { const r = st.deck.getBoundingClientRect(); return st.x >= r.left && st.x <= r.right && st.y >= r.top && st.y <= r.bottom; }
 function _cdGdFollow(st) {
@@ -1143,6 +1143,7 @@ function _cdGdFollow(st) {
 function _cdGdLetGo(st, drop) {
     const over = _cdGdOver(st), name = (tacticDef(deckKeyId(st.key)) || {}).name || "", root = document.getElementById("cardsRoot");
     if (st.ghost && st.ghost.parentNode) st.ghost.parentNode.removeChild(st.ghost); if (root) root.classList.remove("gd-dragging"); _cdGdDragging = null;
+    if (typeof sfx === "function") sfx(drop && st.from === "coll" && over ? (deckWhyNot(st.i, st.key) ? "deny" : "modify") : drop && st.from === "deck" && !over ? "lower" : "back");
     if (drop && st.from === "coll" && over) { const why = deckWhyNot(st.i, st.key); if (why) _cdGdSay = { text: why, bad: true, until: _cdNow() + CD_GD.say }; else { deckAdd(st.i, st.key); _cdGdSay = { text: "+1 " + name, bad: false, until: _cdNow() + CD_GD.say }; } }
     else if (drop && st.from === "deck" && !over) { deckRemove(st.i, st.key); _cdGdSay = { text: "\u22121 " + name, bad: false, until: _cdNow() + CD_GD.say }; }
     cardsRender(true);

@@ -1,0 +1,36 @@
+// THE SOUNDS OF THE MENUS AND THE CARDS (js/sfx.js; docs/UI-STYLE.md "Sounds"; the owner, 2026-12-28): made whole, quiet and as picked; silent where they must be; the SETTINGS switch kept; the hooks in
+// the card battle say the right thing. The game logic in the sandbox, with a stand-in for the browser's sound.
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js'); const SET = require('../design/sfx/set.js');
+const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8'); let failures = 0;
+function group(n) { console.log('\n' + n); }
+function check(name, fn) { try { fn(); console.log('  ok   ' + name); } catch (e) { failures++; console.log('  FAIL ' + name + ' — ' + e.message); } }
+function ok(c, m) { if (!c) throw new Error(m); }
+function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
+(async () => {
+    const context = vm.createContext(makeBrowserSandbox({})); for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
+    const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')')), wait = ms => new Promise(r => setTimeout(r, ms));
+    group('THE SOUNDS THEMSELVES');
+    const IDS = J('SFX_MAKE.ids');
+    check('each is made whole, short, quiet, ending in silence, the same every time', () => { same(IDS.length, 15, 'how many'); for (const id of IDS) { const o = J(`(() => { const a = SFX_MAKE.make("${id}", 44100), b = SFX_MAKE.make("${id}", 44100); let p = 0, bad = 0, d = 0; for (let i = 0; i < a.length; i++) { if (!Number.isFinite(a[i])) bad++; p = Math.max(p, Math.abs(a[i])); if (a[i] !== b[i]) d++; } return { n: a.length, p, bad, d, end: Math.abs(a[a.length - 1]), db: 20 * Math.log10(SFX_MAKE.loud(a)) }; })()`);
+        ok(!o.bad && !o.d, id + ': whole and the same'); ok(o.p > 0.02 && o.p <= 0.161, id + ' peak ' + o.p); ok(o.db < -30 && o.db > -42, id + ' loud ' + o.db); ok(o.end < 0.002, id + ' ends at ' + o.end); ok(o.n / 44100 < (id === 'boot' ? 1.3 : 0.4), id + ' lasts ' + o.n / 44100); } });
+    check('they are the ones the owner heard on the board (design/sfx/set.js)', () => { for (const [id, was] of [['tap', 'tap'], ['select', 'select'], ['energy', 'coin1'], ['modify', 'disc1'], ['end', 'coin6'], ['boot', 'boot2']]) { const a = J(`Array.from(SFX_MAKE.make("${id}", 44100))`), b = SET.make(was, 44100); ok(Math.abs(a.length - b.length) < 3, id + ' length ' + a.length + ' ' + b.length); for (let i = 0; i < a.length && i < b.length; i++) if (Math.abs(a[i] - b[i]) > 0.002) throw new Error(id + ' differs at ' + i); } });
+    group('WHEN THEY MAY SOUND');
+    check('without the browser\'s sound a call is safe and silent', () => { run('window.AudioContext = window.webkitAudioContext = undefined; _sfxWake()'); same(run('sfx("tap")'), false, 'silent'); same(run('sfx("no such")'), false, 'unknown'); same(run('sfx(null)'), false, 'nothing'); });
+    run(`globalThis.__heard = []; globalThis.__ac = 0; window.AudioContext = function () { __ac++; this.state = "suspended"; this.sampleRate = 22050; this.t = 0; Object.defineProperty(this, "currentTime", { get: () => this.t += 1 }); this.destination = {}; this.createGain = () => ({ connect() {} }); this.resume = () => { this.state = "running"; return Promise.resolve(); }; this.suspend = () => { this.state = "suspended"; }; this.createBuffer = (c, n) => ({ n, getChannelData: () => ({ set() {} }) }); this.createBufferSource = () => ({ connect() {}, start() { __heard.push(Object.keys(_sfxBank).find(k => _sfxBank[k] === this.b)); }, set buffer(b) { this.b = b; } }); };
+        window.AudioContext.prototype = {}; globalThis.__src = null; globalThis.__say = () => { const h = __heard.slice(); __heard.length = 0; return h; };`);
+    run(`{ const A = window.AudioContext; window.AudioContext = function () { A.call(this); this.createBufferSource = () => { const s = { buffer: null, connect() {}, start() { __heard.push(Object.keys(_sfxBank).find(k => _sfxBank[k] === s.buffer)); } }; return s; }; }; }`);
+    check('nothing before a touch; one sound engine after it', () => { same(run('sfx("tap")'), false, 'before'); run('_sfxWake(); _sfxWake();'); same(run('__ac'), 1, 'engines'); same(run('sfx("tap")'), true, 'after'); same(J('__say()').join(), 'tap', 'heard'); });
+    check('SOUND: OFF in SETTINGS silences all of it, and is kept on the device', () => { const rows = J('(settingsPanelOpen = true, _spLayout().rows.map(r => r.id + "|" + r.label))'); ok(rows.includes('sound|SOUND: ON'), rows.join()); run('{ const r = _spLayout().rows.find(r => r.id === "sound"); _handleSettingsPanelTap(r.x + 5, r.y + 5); }'); same(run('sfxOn'), false, 'off'); same(run('localStorage.getItem(SFX_KEY)'), 'off', 'kept'); same(run('sfx("tap")'), false, 'silent'); run('{ const r = _spLayout().rows.find(r => r.id === "sound"); _handleSettingsPanelTap(r.x + 5, r.y + 5); }'); same(run('localStorage.getItem(SFX_KEY)'), 'on', 'kept on'); same(J('__say()').join(), 'select', 'on again, heard'); });
+    group('A PRESS');
+    context.setTimeout = (fn, ms) => setTimeout(fn, ms); run('_sfxWait = false; settingsPanelOpen = false;');
+    const press = async (js, plain) => { run(`_sfxPre = _sfxMenus(); __say(); _sfxAfter(${JSON.stringify(plain)}); ${js}`); await wait(5); return J('__say()').join(); };
+    const P = [await press('', 'tap'), await press('invPanelOpen = true;', 'tap'), await press('invPanelOpen = false;', null), await press('sfx("undo");', 'tap'), await press('', null)];
+    check('plain: the down tick; a menu up or down says so; what spoke for itself is heard alone; a press of nothing is silent', () => same(P.join('|'), 'tap|open|close|undo|', 'heard'));
+    group('A CARD LET GO (js/cardbattle.js _cbDragEnd)');
+    run(`globalThis.__drop = (kind, did, says, heard) => { const keep = _cbDragDrop; _cbDrag = { heard: heard !== false, kind }; _cbDragDrop = (ev, hear) => { _cbDrag = null; if (kind === "none") return; if (says) _cb.say = { text: says, until: 0 }; hear(kind, did); }; __say(); try { _cbDragEnd({}); } finally { _cbDragDrop = keep; } return __say().join(); };`);
+    check('what it did, "not allowed" when a line said why, its going back when let go over nothing, silence when it asks something, or was only a tap', () => { same(run('__drop("energy", true)'), 'energy', 'energy'); same(run('__drop("modify", true)'), 'modify', 'modify'); same(run('__drop("modify", false, "NO")'), 'deny', 'refused'); same(run('__drop("none")'), 'back', 'nothing'); same(run('__drop("modify", false)'), '', 'asks'); same(run('__drop("energy", true, null, false)'), '', 'a tap'); });
+    check('a battle begins with the disc booting, END TURN has the reels', () => { const s = rd('js/cardbattle.js'); ok(/function _cbBegin\([\s\S]{0,9000}?sfx\("boot"\)/.test(s), 'boot'); ok(/cardBattleEndTurn\(\) !== false && typeof sfx === "function"\) sfx\("end"\)/.test(s), 'end'); });
+    console.log(''); if (failures) { console.log(failures + ' FAILING'); process.exit(1); } console.log('sfx: all passing'); process.exit(0);
+})();

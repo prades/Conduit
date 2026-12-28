@@ -595,11 +595,11 @@ function _cfDown(ev) {
         if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("pointermove", mv, true); window.addEventListener("pointerup", off, true); window.addEventListener("pointercancel", off, true); }
         return; } }
     const card = ev.target && ev.target.closest ? ev.target.closest(".cf-card") : null; if (!card || !_cf) return;
-    if (card.classList.contains("cf-flip")) { cardFanFlip(); if (ev.preventDefault) ev.preventDefault(); return; }   // (THE SWITCH: nothing is lifted)
+    if (card.classList.contains("cf-flip")) { cardFanFlip(); if (typeof sfx === "function") sfx("tab"); if (ev.preventDefault) ev.preventDefault(); return; }   // (THE SWITCH: nothing is lifted)
     const was = _cf.up === card._cfKey; _cf.up = was ? null : card._cfKey; _cf.lifting = true; _cfLayout();   // (lifting: the pop-out waits for the tap to be known)
     const x = ev.clientX, y = ev.clientY, pid = ev.pointerId;
     const up = e => { if (pid !== undefined && e.pointerId !== pid) return; window.removeEventListener("pointerup", up, true); window.removeEventListener("pointercancel", up, true); if (_cf) _cf.lifting = false;
-        if (Math.hypot(e.clientX - x, e.clientY - y) < CARD_FAN.tap) { if (typeof cardInfoSync === "function") cardInfoSync(); if (typeof _cbDragCancel === "function") _cbDragCancel(); return; }   // (a tap: the card stays risen to be read)
+        if (Math.hypot(e.clientX - x, e.clientY - y) < CARD_FAN.tap) { if (typeof sfx === "function") sfx(was ? "lower" : "select"); if (typeof cardInfoSync === "function") cardInfoSync(); if (typeof _cbDragCancel === "function") _cbDragCancel(); return; }   // (a tap: the card stays risen to be read)
         if (_cf) { _cf.up = null; _cfLayout(); } };
     if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("pointerup", up, true); window.addEventListener("pointercancel", up, true); }   // (before the drag's own: a tap is known first)
     if (typeof _cbDragStart === "function") _cbDragStart(ev);
@@ -619,7 +619,7 @@ function _cfClick(ev) {
     if (rs) { const f = typeof _cb !== "undefined" && _cb.squad ? _cb.squad[+rs.getAttribute("data-i")] : null;
         if (f && rs.getAttribute("data-n") === "2" && typeof cardBattleResetTile === "function") cardBattleResetTile(f, 2);   /* (ITS 2ND TILE: the second order alone, 2026-12-19) */
         else if (f && typeof cardBattleResetUnit === "function") { const ch = rs.closest ? rs.closest(".cf-chip") : null, from = (typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f) : []).map(i => ch && ch.querySelector('.cf-orb[data-n="' + i + '"]')).filter(Boolean).map(o => ({ r: o.getBoundingClientRect(), el: o.dataset.el, col: o.style.getPropertyValue("--e") }));
-            if (cardBattleResetUnit(f) && from.length) _cfFlyBack(from); }   // (THIS ROUND'S ENERGY: each flies back to the hand)
+            if (cardBattleResetUnit(f)) { if (typeof sfx === "function") sfx("undo"); if (from.length) _cfFlyBack(from); } }   // (THIS ROUND'S ENERGY: each flies back to the hand)
         if (_cf) _cf.key = ""; return; }
     const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip") : null; if (!ch || typeof planOn !== "function" || !planOn() || typeof _cb === "undefined" || _cb.playing) return;
     if (ch.hasAttribute("data-you")) { if (typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && typeof player !== "undefined" && player) {
@@ -673,7 +673,7 @@ function _cfOrbHold(ev, orb, ch) {
         if (e.preventDefault) e.preventDefault(); const s = slot(e); to = Math.max(0, Math.min(n - 1, Math.round(s))); place(Math.max(-0.4, Math.min(n - 0.6, s))); };
     const up = e => { if (done || (pid !== undefined && e.pointerId !== pid)) return; const was = moved; off(); if (!was) return;
         if (_cf) { _cf.dragged = true; setTimeout(() => { if (_cf) _cf.dragged = false; }, 80); }   // (the end of a slide is no tap)
-        to = Math.max(0, Math.min(n - 1, to)); place(to); cardBattleEnergyMove(f, from, to); };
+        to = Math.max(0, Math.min(n - 1, to)); place(to); if (cardBattleEnergyMove(f, from, to) && typeof sfx === "function") sfx("over"); };
     const cancel = e => { if (done || (pid !== undefined && e.pointerId !== pid)) return; off(); to = from; place(from); };
     window.addEventListener("pointermove", mv, true); window.addEventListener("pointerup", up, true); window.addEventListener("pointercancel", cancel, true);
     if (ev.preventDefault) ev.preventDefault();
