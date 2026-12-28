@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-11-17zr` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17zq`; not on main) · SIR SALVAGE, METAL'S ROBOT, AND METAL FOR EVERYONE WHO BEATS HIM
+### Build `2026-11-17zs` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17zr`) · SIR SALVAGE, METAL'S ROBOT, AND METAL FOR EVERYONE WHO BEATS HIM
 - **The owner:** "C" (his look, THE WANDERING COLLECTOR); "SIR SALVAGE: build him now"; "after 2 wins"; "METAL egg, first win"; "METAL cards: after you beat him" (`METAL-LINE.md` §7).
 - **He stands in The Underground**, in the square next to Brak's room, with DEADWEIGHT, SILVERHOOD and ACCELERATOR BUG.
 - **Beating him the first time** gives a METAL egg and a METAL energy card, once a save. METAL energy, the ward CHAINMAIL LINER and METAL's nine cards are in packs and the shop from then on.
@@ -15,6 +15,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Known:** every robot plays the starter cards till the arena's four have each been beaten three times (2026-12-27), so his PLATES are not seen before that; how he plays changes all the same.
 - **Files:** `js/circuit.js`, `js/circuitcards.js`, `js/config.js`, `js/decks.js`, `js/clinic.js`, `js/dialogue.js`, `js/infodex.js`, `js/battleui.js`; `view3d/salvagebot.js`, `view3d/gameview.js`; `tools/ultshots.js`; `bible.html`; the tests.
 - **Verified:** the suites the change touches (`tests/circuit.js`, `cardbattle.js`, `metalcards.js`, `clinic.js`, `deck88.js`, `wards.js`, `arenabots.js`, `infodex.js`, `bible.js`) pass, and he was looked at in a real browser: standing, asking and in a battle. **Not verified yet:** the full run on this build (still going as this is written); on an iPad; by a person.
+
+### Build `2026-11-17zr` · branch `claude/element-chart` (over main's `zq`) · METAL ENERGY IS A HOT BAR
+- **The owner:** "Metal energy let's do 20. versions"; of the sheet, the hot bar circled: "This one actually".
+- **METAL ENERGY's picture** is a brushed steel bar with one end white-hot, in place of the cut diamond with its ring. A look only. METAL is still had only in the test chamber.
+- `img/cards/energy_metal.png`, `design/cards/energy/`; `METAL-LINE.md` §6.
+- **Verified:** the suites `images`, `bundle`, `index`, `bible`, `catalog`, `energycards`, `metalmoves`, `testchamber`, `uniform`, all passing; the card looked at in a battle's hand in a browser at 1180 by 820 (`design/evolutions/metal/rounds/energy-in-game.jpg`). Not seen on an iPad.
 
 ### Build `2026-11-17zq` · branch `claude/zen-cerf-3m8mq5` (over its own `zp`; not on main) · METAL'S NINE CARDS: FORGE AND THE PLATES (TEST CHAMBER ONLY)
 - **The owner:** "METAL CARDS: build them now", after going through them one by one (`CARD-REDESIGN.md` §6.11).
@@ -89,7 +95,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Under a card's name:** FAST LANE, which does no damage, says NO DAMAGE, not PIERCING; LAUNCH THE TEAM says EACH FRIEND'S OWN HIT. No rule changed.
 - **`tests/core.js`** fights its four stages again when chance never dealt the CORE robot the cards looked for (it failed about one run in ten).
 - `img/formcards/`, `js/formcards.js`, `design/cards/species/`; `CARD-MAKERS.md` §4c.
-- **Verified:** the suites `formcards` (every card of the thirty-three forms measured in a browser: 170), `cardbattle`, `uniform`, `cardfan`, `cardface`, `core`, `techsecond`, `battlestage`, `testchamber`, `bundle`, `images`, `index`, `bible`, `catalog`, all passing; the three hands looked at in a card battle in a browser at 1180 by 820. The full run follows. Not seen on an iPad.
+- **Verified:** the suites `formcards` (every card of the thirty-three forms measured in a browser: 170), `cardbattle`, `uniform`, `cardfan`, `cardface`, `core`, `techsecond`, `battlestage`, `testchamber`, `bundle`, `images`, `index`, `bible`, `catalog`, all passing; the three hands looked at in a card battle in a browser at 1180 by 820. On main 2026-12-27 on the owner's "Yes, push it live"; the full run on the build as pushed: 166 suites, all passing. Not seen on an iPad.
 
 ### Build `2026-11-17zi` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-11-17zg`, then `2026-11-17zi` over main's `zh`; on main on the owner's "Yes, put it live", 2026-12-27) · CALL BACK; A LONG PRESS OPENS THE CREATURE'S INFO PAGE; NO POSITIONING IN A BATTLE
 - **The owner:** "I'm able to position my followers, but whenever they're positioned, I can't recall them. So, can you make it to where whenever a follower is positioned, you can call them back? And then also, whenever you long press on a creature, it says info. Make sure that brings up a proper info page about the creature."; "And also, I shouldn't be able to position my creatures inside of a creature battle."

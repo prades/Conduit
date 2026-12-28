@@ -112,7 +112,7 @@
 ## 6. As built, in the test chamber (2026-12-27, branch `claude/element-chart`)
 **What the owner picked:** "METAL: build everything". Implemented and verified by `tests/metalmoves.js` (the rules, both sides) and `tests/view3d.js` (each look drawn). **All numbers and names below are the agent's, PROVISIONAL**, but the lane's 2 by 3 and its 2 turns, the owner's.
 
-- **METAL** is an element of the game, `unfound` (`js/config.js`): no egg, pack, shop or recruit is METAL till SIR SALVAGE has been beaten (§7, build `2026-11-17zr`). Its colour `#7d93b8`.
+- **METAL** is an element of the game, `unfound` (`js/config.js`): no egg, pack, shop or recruit is METAL till SIR SALVAGE has been beaten (§7, build `2026-11-17zs`). Its colour `#7d93b8`.
 - **BLEEDING** (`js/combat.js` `applyBleed`): three turns, 0.72 of the attacker's power in all; the same chance as every everyday status (25%, 15% in a card battle). An everyday METAL hit on one already bleeding **always** starts its time over, at the same strength (*the agent's reading of "the timer restarts"*). Red drops on the body, its own mark, its own words.
 
 | | DEADWEIGHT, Brawler | SILVERHOOD, Mage | ACCELERATOR BUG, Technician |
@@ -123,15 +123,16 @@
 | Ability | BUILDS UP SPEED: +10% on its next attack for each hex it rolled itself that turn, 50% at most | OPENS WOUNDS: 30% more damage to a bleeding enemy | FRIENDS NEARBY ARE FAST: a friend next to it as the round begins walks 1 hex farther |
 | Ultimate, 5 energy | SKY DROP: a hex within 5 and the 6 round it, 2 × its power, Crushing; it lands there | ONE FOR EVERYONE: every enemy, 1.2 × its power, Piercing | LAUNCH THE TEAM: each friend lands beside the enemy nearest it, 1.5 × that friend's own power, in its own element |
 
-- **Its cards:** METAL ENERGY (a cut steel diamond) and its ward CHAINMAIL LINER (`WARD-CARDS.md`), quick drafts to approve. The three second attacks' cards have their pictures, approved 2026-12-27, since build `2026-11-17ze` (`ATTACK-CARD-ART.md` §4). Their species borders and MOVE and BLOCK pictures: approved 2026-12-27, since build `2026-11-17zj` (`CARD-MAKERS.md` §4c).
-- **Its tactic cards:** nine, FORGE and the PLATES, in the test chamber since build `2026-11-17zq`, in packs and the shop after SIR SALVAGE since `2026-11-17zr` (`CARD-REDESIGN.md` §6.11).
+- **METAL ENERGY's picture is a HOT BAR** (2026-12-28; the owner: "Metal energy let's do 20. versions", the steel bars circled first, then the hot bar: "This one actually"): a brushed steel bar, one end white-hot, in place of the agent's cut diamond with its ring; since build `2026-11-17zr`. The twenty: `../design/evolutions/metal/rounds/energy-20.jpg`; `../design/cards/energy/gems3d.js` `GEMS.metal`, `metal-drafts.js`.
+- **Its cards:** METAL ENERGY (the hot bar above, the owner's pick) and its ward CHAINMAIL LINER (`WARD-CARDS.md`), a quick draft to approve. The three second attacks' cards have their pictures, approved 2026-12-27, since build `2026-11-17ze` (`ATTACK-CARD-ART.md` §4). Their species borders and MOVE and BLOCK pictures: approved 2026-12-27, since build `2026-11-17zj` (`CARD-MAKERS.md` §4c).
+- **Its tactic cards:** nine, FORGE and the PLATES, in the test chamber since build `2026-11-17zq`, in packs and the shop after SIR SALVAGE since `2026-11-17zs` (`CARD-REDESIGN.md` §6.11).
 - **The robots:** one with METAL's three casts all six moves and has the abilities, by the same rules. It opens its FAST LANE only when it can strike nobody from where it stands.
 - **In a fight in real time** (the fallback): plain stand-ins; LAUNCH THE TEAM moves nobody there.
 - **Pictures from the game:** `../design/evolutions/metal/rounds/in-game-attacks.jpg`.
 - **Files:** `js/metalmoves.js`, `view3d/attacks_metal.js`, `design/evolutions/forms49.js` (Nos. 964 to 966).
-- **Not built:** their map uses. *(The robot who sends them and how a player finds METAL: SIR SALVAGE, §7, build `2026-11-17zr`.)*
+- **Not built:** their map uses. *(The robot who sends them and how a player finds METAL: SIR SALVAGE, §7, build `2026-11-17zs`.)*
 
-## 7. SIR SALVAGE, the METAL robot (2026-12-28; **Implemented** in build `2026-11-17zr`, branch `claude/sharp-meitner-whvn59`; his lines, decks, levels and every number the agent's, PROVISIONAL)
+## 7. SIR SALVAGE, the METAL robot (2026-12-28; **Implemented** in build `2026-11-17zs`, branch `claude/sharp-meitner-whvn59`; his lines, decks, levels and every number the agent's, PROVISIONAL)
 - **The ask** (the owner, 2026-12-28): "we need metal cards", and METAL can be met by no player until a robot sends it. The owner talked him through and then said to write him in as listed ("Can you do it now?", to the list below). *Decided* is that list; everything under *As built* and *Open* is the agent's or not discussed.
 - **Decided:**
   - **Name: SIR SALVAGE.** (Passed over: SIR SCRAPSALOT, SIR RIVET, THE HOARD KNIGHT.)
@@ -156,7 +157,7 @@
   - **HIT and STAND on him** (`js/clinic.js`): HIT: "You lost to a pile of SPARE PARTS!" STAND: "Very polite spare parts." Three true tips each. GRAVEL's tip about elements now names METAL too, which hits ROCK hard and can now be had.
   - **His body in the game:** `view3d/salvagebot.js` (34,000 triangles, fewer than SUDS), his three belt lamps going dark as his followers come out, his legs stepping, his lantern swinging; his picture `img/hud/robot-salvage.png`.
   - **Checked by** `tests/circuit.js`, `tests/cardbattle.js` (COLLECTOR), `tests/metalcards.js`, `tests/clinic.js`, `tests/deck88.js`, and looked at in a real browser.
-- **His body, round 1** (the owner, 2026-12-28: "draw a few versions of Sir Salvage"): three drafts, `../design/robots/salvage-drafts.png` (`salvage-drafts.js`, drawn by `render-salvage.js`); **C picked (the owner, 2026-12-28: "C"), over A and B; in the game since build `2026-11-17zr`**. The drafts' names, colours and every piece are the agent's. All three: beaten metal and worn paint, dents, rust, rivets; two lit eyes behind a slit; three lamps at the belt, for the followers he has left, as every robot's.
+- **His body, round 1** (the owner, 2026-12-28: "draw a few versions of Sir Salvage"): three drafts, `../design/robots/salvage-drafts.png` (`salvage-drafts.js`, drawn by `render-salvage.js`); **C picked (the owner, 2026-12-28: "C"), over A and B; in the game since build `2026-11-17zs`**. The drafts' names, colours and every piece are the agent's. All three: beaten metal and worn paint, dents, rust, rivets; two lit eyes behind a slit; three lamps at the belt, for the followers he has left, as every robot's.
   - **A, THE FOUND KNIGHT:** real armour, no two pieces from the same knight: a close helm with a gold visor and a plume of frayed copper wire, one big gold shoulder and one small black one with a spike, a red patch riveted on his breastplate; he leans on a notched greatsword whose guard is a wrench.
   - **B, THE JUNKYARD KNIGHT:** broad and heavy, a knight built of scrap: an oil drum for a body, a zinc pail for a helm with a saw blade for its crest, a road sign on his chest, a stop sign and a wheel cover for shoulders, a chain belt, a manhole cover for a shield and a cog on a pipe for a mace.
   - **C, THE WANDERING COLLECTOR (approved, his look):** tall and thin, bent under a rack of all he has found: four swords, two shields, two helms, a chest, a wheel, a cup; mail, a torn banner, a flat-topped great helm with a brass cross, a halberd for a staff and a lantern to search by.
