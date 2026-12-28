@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-28 — Sounds for Ultimates
+- **Decision** (the owner): "Do the sounds for Ultimates next"; "14, 17 three"; "14 yours, 17 enemy's": 3 fully charged (a follower has the energy for its Ultimate), 14 launch (yours strikes), 17 robot arm (the enemy's).
+- **The agent's, provisional:** that being ready has a sound, and when; the loudness.
+- **Spec:** `UI-STYLE.md` "Sounds"; changelog `2026-12-28j`.
+
 ### 2026-12-28 — Sounds for attacks landing
 - **Decision** (the owner): "Do the sounds for attacks landing next"; "1691013172123", eight of twenty-four: 1 paper cutter (Slashing), 6 rivet (Piercing), 9 ball in the pocket (Projectile), 10 stamping press (Crushing), 13 floor drops (Earthquake), 17 short circuit (Elemental), 21 coin bounces off (blocked), 23 disc stops (knocked out).
 - **The agent's, provisional:** a sound a damage type; the loudness; many blows at once heard as one.
