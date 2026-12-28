@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Not stamped · branch `claude/element-chart` (after main's `2026-12-28k`; not on main) · THE UNDERGROUND'S BATTLE AREA: beside a channel, Side Quest at its side
+- **The owner:** "We need a proper underground battle area, make it near a channel and spice it up a bit. Make sidequest hanging out on the side".
+- **Every battle started in The Underground** is on a set of its own in place of bare grey tiles: a concrete landing beside a running channel, the sewer's wall, an outlet pouring in, the name in neon, fire barrels, speakers, bulbs; Side Quest on a stand beside the field, watching whoever acts. Looks only: the field and the rules are as they were. `BATTLE-STAGE.md` §4c.
+- **The look waits for the owner's word.**
+
 ### Build `2026-12-28k` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28j`, the Ultimates' sounds'; on main on the owner's "Push", 2026-12-28; before the merge the full run on it, stamped `j` on the branch, commit `ac83e138`: 177 suites, 19.9 min, all passing) · THE EGG'S CLASS, CLOSE UP, IN THE TUTORIAL; with the energy rule below, in the same build
 - **The owner:** "I think in the tutorial, whenever you choose a mage, brawler, or technician, it should zoom in and it should tell you what the different types do." By question box: "Tap to look, then confirm"; "The creature it becomes"; "My drafts, you edit after".
 - **A tap on a class in the Carrier's egg box** opens a close-up: the creature the egg becomes, in 3D on the evolve room's stage, its name, what the class does, CHOOSE and BACK, and tabs to look at the other two. `FACILITY-CIRCUIT.md` §0.

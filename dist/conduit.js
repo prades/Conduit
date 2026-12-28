@@ -38130,7 +38130,7 @@ function cardBattleCam(view) {
     return { k: _cbSmooth(_cb.k), x, y, pitch: pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom, dir, side };
 }
 CARD_BATTLE.idleCam = { wait: 360, hold: 240, ease: 0.035, back: 0.18, pitch: 10, pair: 0.94, one: 0.86, max: 9, pairTurn: 15, oneTurn: 20, swing: 60 };
-CARD_BATTLE.fit = { fill: 0.94, max: 2.6, ease: 0.12, dead: [0.02, 0.005], rest: [0.002, 0.0005] };
+CARD_BATTLE.fit = { fill: 0.94, max: 2.6, ease: 0.12, dead: [0.02, 0.005], rest: [0.002, 0.0005], under: { zoom: 0.88, up: 0.6 } };
 let _cbTouchAt = 0;
 if (typeof window !== "undefined" && window.addEventListener)
     for (const n of ["pointerdown", "pointermove", "wheel", "keydown", "touchstart"])
@@ -38366,6 +38366,12 @@ function _cbFitTick() {
         _cb.fitJ = J;
         if (still) {
             const A = _cbAimAt(cardBattleFighters(), CARD_BATTLE.fit.fill, CARD_BATTLE.fit.max), F = _cb.fit, D = CARD_BATTLE.fit.dead;
+            if (A && typeof battleStageUnder === "function" && battleStageUnder()) {
+                const u = CARD_BATTLE.fit.under, d = _cbCamDir(L) + Math.PI;
+                A[2] *= u.zoom;
+                A[0] += Math.cos(d) * u.up;
+                A[1] += Math.sin(d) * u.up;
+            }
             if (A && (!F || Math.abs(A[0] - F[0]) > D[0] || Math.abs(A[1] - F[1]) > D[0] || Math.abs(A[2] - F[2]) > D[1] * F[2]))
                 _cb.fit = A;
         }
@@ -51337,6 +51343,7 @@ const BATTLE_STAGE = {
     big: 3.4,
     skip: /^(grandstair|cascadewall|river|pool|gate|boss_gate|hazard_|crystal|test_chamber|mech_bay)/,
     bowl: { court: 4.9, step: 0.55, steps: 3, rise: 0.65 },
+    under: "#7d8884",
     slots: [38, 90, 142, 218, 270, 322, 62, 118, 242, 298].map(d => d * Math.PI / 180),
 };
 const _bs = { hex: null, back: null, look: null, furn: [], flash: 0, stamp: 0, fights: 0 };
@@ -51394,11 +51401,12 @@ function battleStageLook(x, y) {
     const fl = F && F.floors ? F.floors.find(f => f.room === room) : null, kind = fl && (fl.style === "wood" || fl.style === "grate" || fl.style === "dirt") ? fl.style : "plate", colour = room && room.slice(0, 3) === "sd_" && fl && fl.colour ? fl.colour : null;
     const ar = room ? _bsArea(room, x, y) : null, label = ar ? ar.label : room && typeof facilityRoomName === "function" ? facilityRoomName(room) : room;
     const bowl = !!(F && room && (F.ramps || []).some(r => r.zone && r.zone.bowl && (r.rooms || []).includes(room)));
-    return { key: [room, kind, st.fa, st.fb, colour || "", bowl ? "bowl" : ""].join("|"), room, area: ar ? ar.id : null, label: label || null, kind, fa: st.fa, fb: st.fb, colour, bowl };
+    const under = !!room && room.slice(0, 3) === "sd_";
+    return { key: [room, kind, st.fa, st.fb, colour || "", bowl ? "bowl" : ""].join("|") + (under ? "|under" : ""), room, area: ar ? ar.id : null, label: label || null, kind, fa: st.fa, fb: st.fb, colour: under ? BATTLE_STAGE.under : colour, bowl, under };
 }
 function battleStageFurniture(look, turn) {
     const H = battleStageHexes(), F = _fp && _fp.F, R = F && F.byId ? F.byId.get(BATTLE_STAGE.room) : null;
-    if (!H || !R || !look || !look.room)
+    if (!H || !R || !look || !look.room || look.under)
         return [];
     if (look.area)
         _bsArea(look.room, NaN, NaN);
@@ -51515,6 +51523,9 @@ function battleStageEnter() {
     if (typeof _cbSnap === "function")
         _cbSnap();
     _bs.furn = battleStageFurniture(look, Math.atan2(_cb.lay.uy, _cb.lay.ux));
+    if (look.under && _cb.lay.dir === undefined)
+        _cb.lay.dir = Math.atan2(_cb.lay.ux, -_cb.lay.uy);
+    _bs.away = typeof _cbCamDir === "function" ? _cbCamDir(_cb.lay) + Math.PI : 0;
     _bs.flash = 1;
     return true;
 }
@@ -51552,8 +51563,10 @@ function battleStageView() {
     if (!_bs.back || !_bs.look)
         return null;
     const H = battleStageHexes();
-    return { stamp: _bs.stamp, look: _bs.look, furniture: _bs.furn, centre: H ? H.centre : null, cells: H ? H.cells : null, room: BATTLE_STAGE.room, bowl: _bs.look.bowl ? BATTLE_STAGE.bowl : null };
+    return { stamp: _bs.stamp, look: _bs.look, furniture: _bs.furn, centre: H ? H.centre : null, cells: H ? H.cells : null, room: BATTLE_STAGE.room, bowl: _bs.look.bowl ? BATTLE_STAGE.bowl : null, under: _bs.look.under ? { away: _bs.away || 0 } : null };
 }
+function battleStageUnder() { return !!(_bs.back && _bs.look && _bs.look.under); }
+function battleStageWatch() { const T = typeof _cb !== "undefined" ? _cb.turn : null, a = T ? (T.who === "act" ? T.f : T.who === "foe" ? T.a : null) : null, G = typeof _cb !== "undefined" ? _cb.big : null; return { actor: a && Number.isFinite(a.x) ? a : null, hot: !!G && G.until > _bsF() }; }
 function battleStageState() { return { on: !!_bs.back, look: _bs.look, furniture: _bs.furn.slice(), flash: _bs.flash, back: _bs.back ? [_bs.back.x, _bs.back.y] : null, fights: _bs.fights, field: battleStageHexes() ? battleStageHexes().cells.length : 0 }; }
 ;
 /* js/cubeoptions.js */
