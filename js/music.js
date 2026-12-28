@@ -6,18 +6,24 @@
 // like a title screen that has that epic first remix song". docs/MUSIC.md.
 //   THE TITLE       the first track's third version, from its big part on, from the first tap (js/title.js).
 //   WALKING ABOUT   its light version, going round: the lobby, the hallways, the shop, the menus; after a battle it goes on from the next part of it.
-//   YOU PLAN        the battle track muffled, its drums light; the arpeggio and the solo are not muffled with it, so they are always heard.
-//   A ROUND PLAYS   the whole track, on the next beat, with a hit.      AN ULTIMATE (either side's)   the first track's tune and a choir over it, four bars; the solo steps back.
+//   INTO A BATTLE   mixed in, not cut to, and it builds (the owner, 2026-12-28: "can you make it to where it mixes when you get into a battle?"; of the first way, one bar's fill into the big part:
+//                   "kind of thrusted into the action of the music too fast. It needs to build up."). On the walking music's beat it begins to melt away, dulling, into its own echo; the battle track
+//                   begins under it, low and dark, its drums faint ticks; each of its first eight bars opens it a little more, the last two under a lift; then its big part, open for sixteen beats, before
+//                   it goes under the planning's muffling. A round played before that opens it at once. _muMix.
+//   YOU PLAN        the battle track muffled, its drums light; the arpeggio and the solo are not muffled with it, so they are always heard. (The track: the owner's, remixed, its second mix: "The second one is great", 2026-12-28.)
+//   A ROUND PLAYS   the whole track, on the next beat, with a hit.      AN ULTIMATE (either side's)   the first track's tune and a choir over it, four bars; the solo and the synth step back.
 //   WON             one last E, the tune on bells, then the walking music comes back up. A battle lost or given up: the music fades out into it (open: a sound of its own).
-// HOW: Web Audio. The tracks are pieces of four bars (audio/*.mp3, baked by design/music/bake.py), fetched as they come up, two of each layer decoded at a time: whole, they would be about 130 MB
+// HOW: Web Audio. The tracks are pieces of four bars (audio/*.mp3, baked by design/music/bake.py), fetched as they come up, two of each layer decoded at a time: whole, they would be about 160 MB
 // decoded, too much for an old iPad. Each piece starts with a click, never played, that tells where its first beat is (_muTrim): decoders put different lengths of silence in front of an MP3.
 // The pieces overlap by 12 ms, one fading out as the same sound fades in. Nothing runs in the game's own loop: a timer looks at the battle every MUSIC.tick ms, and only reads.
 // A browser lets sound start only from a tap (Apple's rule for every page): nothing is made or fetched before the first one. A hidden page is silent. MUSIC: ON / OFF is in SETTINGS and
 // the speaker on the battle screen; off, nothing is fetched. Not on the website's background (?attract), nor the catalog's stage (?showcase), nor where there is no Web Audio (the tests).
-const MUSIC = { v: "24e2af40", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
+const MUSIC = { v: "12542909", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
     title: { bpm: 104, n: 12, from: 7, gain: 1, out: 1.6 }, walk: { bpm: 104, n: 10, gain: 1, back: 2.5 },
-    battle: { bpm: 87, n: 8, solo: [4, 5, 6, 7], muffle: 520, thin: 180, plan: { mu: 0, muf: 0.82, dr: 0, drl: 0.24, so: 0.62 }, fight: { mu: 1, muf: 0, dr: 1, drl: 0, so: 1 } },
-    ult: { gain: 0.95, bars: 4, under: 0.15 }, hit: 0.9, won: { gain: 1, back: 5.5 } };
+    battle: { bpm: 87, n: 8, from: 0, solo: [4, 5, 6, 7], 
+        mix: { bars: 8, open: 16, close: 2.4, melt: 3, breath: 0.2, dull: 420, echo: 0.4, back: 0.55, grow: { muf: [0.66, 0.78, 0.82, 0.84, 0.86, 0.88, 0.9, 0.92], low: [230, 310, 400, 540, 780, 1150, 1800, 3200], drl: [0, 0.10, 0.20, 0.32, 0.44, 0.56, 0.68, 0.78], thin: [1800, 1300, 800, 450, 280, 170, 110, 70] } },
+        muffle: 520, thin: 180, plan: { mu: 0, muf: 0.82, dr: 0, drl: 0.24, so: 0.62 }, fight: { mu: 1, muf: 0, dr: 1, drl: 0, so: 1 } },
+    ult: { gain: 0.95, bars: 4, under: 0.15, synth: 0.4 }, hit: 0.9, won: { gain: 1, back: 5.5 } };
 const _mu = { ctx: null, on: true, raw: new Map(), buf: new Map(), decks: {}, mode: "off", ultTurn: null, ultTill: 0, timer: 0, out: null, log: [] };
 try { _mu.on = localStorage.getItem(MUSIC.key) !== "0"; } catch (e) {}
 
@@ -55,13 +61,14 @@ function _muGain(ctx, v, to) { const g = ctx.createGain(); g.gain.value = v; g.c
 function _muMake(ctx) {      // the mixer: each layer to its open way and its muffled one, both to the battle's fader
     const M = MUSIC.battle, out = _muGain(ctx, MUSIC.vol, ctx.destination), title = _muGain(ctx, 0, out), walk = _muGain(ctx, 0, out), battle = _muGain(ctx, 0, out), F = (type, f, q, to) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
     const g = { mu: _muGain(ctx, 0, battle), muf: _muGain(ctx, 0, battle), dr: _muGain(ctx, 0, battle), drl: _muGain(ctx, 0, battle), so: _muGain(ctx, 0, battle) }, duck = _muGain(ctx, 1, g.so);
-    const mu = _muGain(ctx, 1, g.mu), dr = _muGain(ctx, 1, g.dr); mu.connect(F("lowpass", M.muffle, 0.9, g.muf)); dr.connect(F("highpass", M.thin, 0.7, g.drl));
+    const E = 60 / M.bpm, ew = F("highpass", 380, 0.7, out), eb = ctx.createDelay(2), ef = _muGain(ctx, M.mix.back, eb), echo = _muGain(ctx, 0, eb); eb.delayTime.value = E * 0.75; eb.connect(ew); eb.connect(ef); const dull = F("lowpass", 18000, 0.5, walk); dull.connect(echo);      // (THE ECHO the walking music is let go into, in the battle track's own time: three sixteenths; `dull`: the filter it fades under)
+    const mu = _muGain(ctx, 1, g.mu), dr = _muGain(ctx, 1, g.dr); const low = F("lowpass", M.muffle, 0.9, g.muf), thin = F("highpass", M.thin, 0.7, g.drl); mu.connect(low); dr.connect(thin); const sy = _muGain(ctx, 1, mu);      // (the synth goes the riffs' way, muffled with them; its own fader, for an Ultimate)
     const ult = _muGain(ctx, 0, battle), hit = _muGain(ctx, MUSIC.hit, battle);
-    _mu.out = { master: out, title, walk, battle, g, duck, ult, hit };
+    _mu.out = { master: out, title, walk, battle, g, duck, sy, echo, dull, low, thin, ult, hit };
     const two = k => (k < 10 ? "0" : "") + k;
     _mu.decks = { title: { id: "title", len: 16 * 60 / MUSIC.title.bpm, n: MUSIC.title.n, k: MUSIC.title.from, at: 0, live: [], on: false, names: k => [["title-" + two(k), title]] },
-        walk: { id: "walk", len: 16 * 60 / MUSIC.walk.bpm, n: MUSIC.walk.n, k: 0, at: 0, live: [], on: false, names: k => [["walk-" + two(k), walk]] },
-        battle: { id: "battle", len: 16 * 60 / M.bpm, n: M.n, k: 0, at: 0, live: [], on: false, names: k => [["battle-mu-" + k, mu], ["battle-dr-" + k, dr]].concat(M.solo.indexOf(k) >= 0 ? [["battle-so-" + k, duck]] : []) } };
+        walk: { id: "walk", len: 16 * 60 / MUSIC.walk.bpm, n: MUSIC.walk.n, k: 0, at: 0, live: [], on: false, names: k => [["walk-" + two(k), dull]] },
+        battle: { id: "battle", len: 16 * 60 / M.bpm, n: M.n, k: 0, at: 0, live: [], on: false, names: k => [["battle-mu-" + k, mu], ["battle-dr-" + k, dr], ["battle-sy-" + k, sy]].concat(M.solo.indexOf(k) >= 0 ? [["battle-so-" + k, duck]] : []) } };
     _mu.mode = "off";
 }
 function _muTo(p, v, t, dur) { try { p.cancelScheduledValues(t); } catch (e) {} p.setTargetAtTime(v, t, Math.max(0.004, dur / 3)); }
@@ -106,14 +113,34 @@ function _muDeck(D, now) {
     for (const [n] of D.names(D.k)) _muLoad(n, D.at - now < MUSIC.ahead * 2);
 }
 function _muStart(D, k) { D.on = true; D.k = k; D.at = 0; D.t0 = 0; D.t1 = 0; }
-function _muStop(D, t) { D.on = false; for (const l of D.live) try { l.s.stop(t); } catch (e) {} D.live = []; }
-function _muBeat(D, t, step) { const b = 60 / MUSIC.battle.bpm * (step || 1); return D.t0 ? D.t0 + Math.ceil((t - D.t0) / b - 1e-4) * b : t; }      // the next beat of the battle track at or after t
-function _muClear() { for (const k in _mu.decks) _muStop(_mu.decks[k], 0); if (_mu.out) for (const p of [_mu.out.title.gain, _mu.out.walk.gain, _mu.out.battle.gain, _mu.out.ult.gain]) { p.cancelScheduledValues(0); p.value = 0; } if (_mu.shot) { try { _mu.shot.stop(); } catch (e) {} _mu.shot = null; } _mu.mode = "off"; _mu.ultTill = 0; _mu.ultTurn = null; _muKeep(); }
+function _muStop(D, t) {      // off at t. Pieces are set down only MUSIC.ahead before their time, so one that ends before t is followed by the next: a fade out is never cut short at a piece's end
+    if (D.on && D.live.length && D.at > _mu.ctx.currentTime + 0.05 && D.at < t) { for (const [n, to] of D.names(D.k)) { const s = _muPlay(n, to, D.at, D.len); if (s) D.live.push({ s, end: D.at + D.len + 0.1 }); } D.k = (D.k + 1) % D.n; }
+    D.on = false; for (const l of D.live) try { l.s.stop(t); } catch (e) {} D.live = [];
+}
+function _muBeat(D, t, step) { const b = 60 / MUSIC[D.id].bpm * (step || 1); return D.t0 ? Math.max(D === _mu.decks.battle ? D.t1 : 0, D.t0 + Math.ceil((t - D.t0) / b - 1e-4) * b) : t; }      // the next beat of a deck's track at or after t (of the battle's: none before its first)
+// INTO A BATTLE: from the walking music's next half beat it dulls and fades into its echo; the battle track from its first bar under it, opened a step a bar (`grow`) up to its big part. Each step is a
+// glide begun at its bar, so a round played, or the battle over, takes over from wherever it has come to. False: its files are not here yet (the battle track then starts as it is)
+function _muMix(now) {
+    const O = _mu.out, W = _mu.decks.walk, B = _mu.decks.battle, R = MUSIC.battle, X = R.mix, bar = 240 / R.bpm; for (const n of MUSIC_FIRST) if (!_muLoad(n, true)) return false;
+    const heard = W.on && W.t0 && W.live.length > 0, t = heard ? _muBeat(W, now + 0.1, 0.5) : now + 0.05, drop = t + X.bars * bar;
+    if (heard) { _muTo(O.echo.gain, X.echo, t, 0.3); O.echo.gain.setTargetAtTime(0, t + X.melt, 0.15); _muTo(O.dull.frequency, X.dull, t, X.melt); }
+    _muTo(O.walk.gain, 0, t, X.melt * 1.4); _muStop(W, t + X.melt * 2); _muStart(B, R.from); B.at = B.t0 = B.t1 = t;
+    for (const k in O.g) { const p = O.g[k].gain; p.cancelScheduledValues(0); p.value = 0; } _muTo(O.battle.gain, 1, now, 0.01);
+    for (const [p, v] of [[O.low.frequency, X.grow.low[0] * 0.6], [O.thin.frequency, X.grow.thin[0]]]) { p.cancelScheduledValues(0); p.value = v; }
+    for (let i = 0; i < X.bars; i++) { const j = Math.round((i + 1) * X.grow.muf.length / X.bars) - 1, at = t + i * bar; O.g.muf.gain.setTargetAtTime(X.grow.muf[j], at, bar / 3); O.g.drl.gain.setTargetAtTime(X.grow.drl[j], at, bar / 3); O.low.frequency.setTargetAtTime(X.grow.low[j], at, bar / 3); O.thin.frequency.setTargetAtTime(X.grow.thin[j], at, bar / 3); }
+    for (const k of ["muf", "drl"]) O.g[k].gain.setTargetAtTime(X.grow[k][X.grow[k].length - 1] * 0.2, drop - X.breath, 0.02);      // (a breath before the drop)
+    for (const k in R.fight) O.g[k].gain.setTargetAtTime(R.fight[k], drop, 0.004); _muFilters(drop + 0.1, true);
+    _muMixOff(0); _mu.shotM = [_muPlay("mix", O.battle, drop - 2 * bar), _muPlay("hit", O.hit, drop)]; _mu.drop = drop; _mu.open = drop + X.open * 60 / R.bpm; _muNote("mix", t); _muNote("drop", drop); return true;
+}
+function _muMixOff(t) { for (const q of _mu.shotM || []) if (q) try { q.stop(t); } catch (e) {} _mu.shotM = null; }      // the lift and the drop's hit not played, or not on: taken back
+function _muFilters(t, keep) { const O = _mu.out, M = MUSIC.battle; for (const [p, v] of [[O.low.frequency, M.muffle], [O.thin.frequency, M.thin]]) { if (!keep) try { p.cancelScheduledValues(t); } catch (e) {} p.setTargetAtTime(v, t, 0.02); } }      // the planning's muffling and thinning as they are
+function _muClear() { for (const k in _mu.decks) _muStop(_mu.decks[k], 0); if (_mu.out) for (const p of [_mu.out.title.gain, _mu.out.walk.gain, _mu.out.battle.gain, _mu.out.ult.gain, _mu.out.echo.gain]) { p.cancelScheduledValues(0); p.value = 0; } _muMixOff(0); _mu.open = _mu.drop = 0; if (_mu.shot) { try { _mu.shot.stop(); } catch (e) {} _mu.shot = null; } _mu.mode = "off"; _mu.ultTill = 0; _mu.ultTurn = null; _muKeep(); }
 function _muKeep() {      // let the decoded pieces go that are not near their turn
-    const keep = new Set(["hit", "ult", "won", "battle-mu-0", "battle-dr-0", "walk-00"]);
+    const keep = new Set(["hit", "ult", "won", "walk-00"]); if (!_mu.decks.battle || !_mu.decks.battle.on) for (const n of MUSIC_FIRST) keep.add(n);      // (a battle's first bars and the mix into it: kept ready while you walk, not through the battle)
     for (const k in _mu.decks) { const D = _mu.decks[k]; if (D.on || k === "walk") for (const [n] of D.names(D.k)) keep.add(n); }
     for (const n of _mu.buf.keys()) if (!keep.has(n) && _mu.buf.get(n).b) _mu.buf.delete(n);      // (one still playing keeps its own sound)
 }
+const MUSIC_FIRST = ["mix", "hit"].concat(["mu", "dr", "sy"].map(l => "battle-" + l + "-" + MUSIC.battle.from));      // what the mix into a battle needs, ready before it
 function _muNote(what, t) { _mu.log.push([what, Math.round(t * 1000) / 1000]); if (_mu.log.length > 60) _mu.log.shift(); }
 
 function musicTick() {
@@ -124,29 +151,31 @@ function musicTick() {
         if (want === "title") { _muStart(S, S.k); _muTo(O.title.gain, MUSIC.title.gain, now, 0.02); }
         else if (want === "walk") {
             if (was === "title") { _muTo(O.title.gain, 0, now, MUSIC.title.out); _muStop(S, now + MUSIC.title.out + 1); S.k = MUSIC.title.from; }
-            const first = was === "off" || was === "title", won = !first && !!_mu.won && !!_mu.buf.get("won"), t = first ? now : won ? _muBeat(B, now) : now, wait = first ? 0 : won ? MUSIC.won.back : 0.8;
-            if (!first) { _muTo(O.battle.gain, 0, t, won ? 0.05 : 1.4); _muStop(B, t + (won ? 0.2 : 2.4)); _mu.ultTill = 0; if (won) { _mu.shot = _muPlay("won", O.master, t); _muNote("won", t); } else _muNote("lost", t); }
-            _mu.won = false; if (!W.on) { _muStart(W, W.k); W.at = first ? 0 : t + wait; W.t0 = 0; } _muTo(O.walk.gain, MUSIC.walk.gain, t + wait, first ? 1.2 : MUSIC.walk.back);
+            const first = was === "off" || was === "title", won = !first && !!_mu.won && !!_mu.buf.get("won") && !!_mu.buf.get("won").b, t = first ? now : won ? _muBeat(B, now) : now, wait = first ? 0 : won ? MUSIC.won.back : 0.8;
+            if (!first) { _muTo(O.battle.gain, 0, t, won ? 0.05 : 1.4); _muStop(B, t + (won ? 0.2 : 2.4)); _muMixOff(t); _mu.ultTill = 0; _mu.open = _mu.drop = 0; if (won) { _mu.shot = _muPlay("won", O.master, t); _muNote("won", t); } else _muNote("lost", t); }
+            _mu.won = false; { const d = O.dull.frequency; d.cancelScheduledValues(0); d.value = 18000; O.echo.gain.cancelScheduledValues(0); O.echo.gain.value = 0; } if (!W.on) { _muStart(W, W.k); W.at = first ? 0 : t + wait; W.t0 = 0; } _muTo(O.walk.gain, MUSIC.walk.gain, t + wait, first ? 1.2 : MUSIC.walk.back);
         } else if (was === "walk" || was === "off" || was === "title") {
             if (was === "title") { _muTo(O.title.gain, 0, now, 0.7); _muStop(S, now + 1.4); S.k = MUSIC.title.from; }
             if (_mu.shot) { try { _mu.shot.stop(now + 0.3); } catch (e) {} _mu.shot = null; }
-            _muTo(O.walk.gain, 0, now, 0.7); _muStop(W, now + 1.4); _muStart(B, 0); O.duck.gain.cancelScheduledValues(0); O.duck.gain.value = 1; mix(R[want], now, 0.01); _muTo(O.battle.gain, 1, now, 0.05); _mu.won = false;
+            for (const p of [O.duck.gain, O.sy.gain]) { p.cancelScheduledValues(0); p.value = 1; } _mu.won = false; _mu.open = _mu.drop = 0;
+            if (_muMix(now)) { if (want === "plan") mix(R.plan, _mu.open, R.mix.close); }
+            else { _muFilters(now); _muTo(O.walk.gain, 0, now, 0.7); _muStop(W, now + 1.4); _muStart(B, R.from); mix(R[want], now, 0.01); _muTo(O.battle.gain, 1, now, 0.05); }
         } else {
-            const t = _muBeat(B, now); mix(R[want], t, want === "fight" ? 0.04 : 0.5);
-            if (want === "fight") _muPlay("hit", O.hit, t);
-            if (want === "plan" && _mu.ultTill > now) { _muTo(O.ult.gain, 0, t, 1.2); _muTo(O.duck.gain, 1, t, 1.2); _mu.ultTill = 0; }
+            const t = _muBeat(B, now), in_ = _mu.open > t; mix(R[want], want === "plan" && in_ ? _mu.open : t, want === "fight" ? 0.04 : in_ ? R.mix.close : 0.5);      // (the first bars after the drop stay open)
+            if (want === "fight") { if (t < _mu.drop) { _muMixOff(t); _muFilters(t + 0.15); _mu.open = _mu.drop = 0; } if (Math.abs(t - _mu.drop) > 0.3) _muPlay("hit", O.hit, t); }      // (a round played while it still builds: opened there, and the lift taken back)
+            if (want === "plan" && _mu.ultTill > now) { _muTo(O.ult.gain, 0, t, 1.2); _muTo(O.duck.gain, 1, t, 1.2); _muTo(O.sy.gain, 1, t, 1.2); _mu.ultTill = 0; }
         }
         _muNote(want, now); _mu.mode = want; _muKeep();
     }
     const U = want === "fight" ? _muUltNow() : null;      // (an Ultimate's turn: its own object, so each is played once)
     if (U && U !== _mu.ultTurn && _muLoad("ult", true)) {
         const t = _muBeat(B, now), end = t + MUSIC.ult.bars * 4 * 60 / R.bpm; if (_mu.shotU) try { _mu.shotU.stop(t + 0.05); } catch (e) {}
-        O.ult.gain.cancelScheduledValues(0); O.ult.gain.setValueAtTime(MUSIC.ult.gain, t); _mu.shotU = _muPlay("ult", O.ult, t); _muTo(O.duck.gain, MUSIC.ult.under, t, 0.2); O.duck.gain.setTargetAtTime(1, end, 0.4); _mu.ultTill = end; _muNote("ult", t);
+        O.ult.gain.cancelScheduledValues(0); O.ult.gain.setValueAtTime(MUSIC.ult.gain, t); _mu.shotU = _muPlay("ult", O.ult, t); _muTo(O.duck.gain, MUSIC.ult.under, t, 0.2); O.duck.gain.setTargetAtTime(1, end, 0.4); _muTo(O.sy.gain, MUSIC.ult.synth, t, 0.2); O.sy.gain.setTargetAtTime(1, end, 0.4); _mu.ultTill = end; _muNote("ult", t);
     }
     if (U) _mu.ultTurn = U; else if (want !== "fight") _mu.ultTurn = null;
     _muDeck(S, now); _muDeck(W, now); _muDeck(B, now);
     if (S.on && S.live.length) _muLoad("walk-00", true);      // (what comes when play begins, ready before it)
-    if (W.on && W.live.length) for (const n of ["battle-mu-0", "battle-dr-0", "hit", "ult", "won"]) if (!_muLoad(n, true) && _mu.raw.get(n) && _mu.raw.get(n).wait) break;      // (a battle's first bars, ready before it; one after another)
+    if (W.on && W.live.length) for (const n of MUSIC_FIRST.concat(["ult", "won"])) if (!_muLoad(n, true) && _mu.raw.get(n) && _mu.raw.get(n).wait) break;      // (a battle's first bars, ready before it; one after another)
 }
 
 // THE TITLE's: its first pieces fetched before the first tap (only the sound itself must wait for one), and the song's beats gone by since it began (null: it is not playing yet)
