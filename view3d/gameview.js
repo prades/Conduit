@@ -566,6 +566,10 @@ const GAMEVIEW = (function () {
       const c = Math.PI / 4 - yaw, off = r.dir - c, q = Math.max(-CLINIC_FACE, Math.min(CLINIC_FACE, Math.atan2(Math.sin(off), Math.cos(off)))); b.face = b.face == null ? q : b.face + (q - b.face) * 0.14; b.ang = Math.atan2(Math.cos(c + b.face), Math.sin(c + b.face));   // (never so far round that the camera loses their faces: the lid, the monitor)
        stand(b, r.x, r.y, 0, CLINIC_SCALE[r.clinic]); }
     catch (e) { bad.add(key); const b = live.get(r); if (b) { b.holder.visible = false; live.delete(r); } if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws no ' + key + ': ' + ((e && e.message) || e)); } }
+  // NO REFUNDS (js/norefunds.js; view3d/norefundsbody.js): the light and the screen on his machine, only while he is lit
+  function noRefunds(V) { if (!V || V.lit <= 0.02 || bad.has('norefunds') || !onWorld(V.x, V.y)) return;
+    try { const b = bodyFor(V, 'norefunds', () => { const q = GM.noRefundsBits(), C = view3dNoRefunds(T, q.src, q.moods, q.ticker, q.flavours); C.holder.visible = false; scene.add(C.holder); return { key: 'norefunds', holder: C.holder, C, ang: 0 }; }); if (!b) return; b.ang = 0; stand(b, V.x, V.y, 0, 1); b.C.tick(V, GM.frame); }
+    catch (e) { bad.add('norefunds'); const b = live.get(V); if (b) { b.holder.visible = false; live.delete(V); } if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws no light on NO REFUNDS: ' + ((e && e.message) || e)); } }
   // where a unit stands on the world this view has built (a room's floor, a way out's dark apron, a door's tunnel): elsewhere it is the game's own drawing
   const onWorld = (x, y) => { const k = K(Math.round(x), Math.round(y)), b = world.band.get(k); return !!world.roomAt(x, y) || world.aprons.has(k) || !!(b && b.header); };
   // made now, behind the start screen: the cube, the squad as it is
@@ -735,7 +739,7 @@ const GAMEVIEW = (function () {
     heldNow = battling() ? GM.heldMove : null; if (inHand.size && !battling()) for (const u of [...inHand.keys()]) heldDrop(u, live.get(u)); ATT.begin(f0); shown.clear(); if (!GM.hidePlayer) cube(f0, dt);   // (the catalog's stage hides the cube: js/showcase.js)
     for (const a of GM.actors) { if (a._swallowedBy) { const hp = ATT.held(a); if (hp) { if (GM.dummy(a)) dummy(a, f0, hp); else follower(a, f0, dt, hp); } continue; }   // (swallowed: drawn only while it is pulled in, a robot's form too, since 2026-12-11)
       if (!GM.visible(a.x, a.y) || !onWorld(a.x, a.y) || !GM.shows(a)) continue; if (GM.dummy(a)) dummy(a, f0); else follower(a, f0, dt); }
-    { const RB = GM.robots; if (RB) for (const r of RB) if (onWorld(r.x, r.y)) robot(r); const CB = GM.clinic; if (CB) for (const r of CB) if (onWorld(r.x, r.y)) clinicBot(r); }   // THE CIRCUIT's robots (js/circuit.js); HIT and STAND (js/clinic.js)
+    { const RB = GM.robots; if (RB) for (const r of RB) if (onWorld(r.x, r.y)) robot(r); const CB = GM.clinic; if (CB) for (const r of CB) if (onWorld(r.x, r.y)) clinicBot(r); noRefunds(GM.noRefunds); }   // THE CIRCUIT's robots (js/circuit.js); HIT and STAND (js/clinic.js)
     ATT.draw(f0, shown);   // (the attacks' effects of the forms drawn here: before the bodies not used this frame are put away, so their places are still known)
     for (const [u, b] of live) if (b.used !== stamp) { if (!faintStart(u, b, f0)) give(b); live.delete(u); }
     faintStep(f0);
