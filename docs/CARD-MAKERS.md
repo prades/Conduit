@@ -172,10 +172,10 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
 | motherwall | "Fallout shelter": the blast door swung open on what it keeps | CORE, METAL, ROCK on the shelter's shelf |
 | MOREWATT! | loud things that run on it | ELECTRIC, CORE, GROUND |
 | KELVIN+CROSS | "cold steel precision" | a crystal in a caliper (ICE), a scalpel in a flame (FIRE), an arc between two points (ELECTRIC) |
-| HONEYBANE | the honeycomb | a dripping toadstool (TOXIC), BLOSSOM, WATER |
+| HONEYBANE | the honeycomb | a dripping toadstool (TOXIC), a glass flower (BLOSSOM), a drop about to fall (WATER) |
 | ELSEWHERE | an 80s nowhere: chrome, a checkered floor, a striped sun | FLUX, WATER, GROUND |
 | NEWPEAK | its flat pyramid, polished, no render | TOXIC, FLUX, ICE |
-| DOUBLE EIGHT | a toy on the bargain star | all eleven elements and NEUTRAL |
+| DOUBLE EIGHT | a red paper festival: a firecracker the size of a can, its fuse lit, small ones round it in the element's colour | all eleven elements and NEUTRAL |
 
 - **On every one:** the element's own mark in its colour, small, in one place (BLOSSOM's pink), its name in the company's letters.
 - **motherwall's new logo and vibe** ("More wall needs new logo and vibe"; "Fallout shelter"; of four logos "A: the blast door"): concrete, olive and orange enamel, Caprasimo's letters, the round door for a mark, on all its cards.
