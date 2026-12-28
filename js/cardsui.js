@@ -208,7 +208,7 @@ function _cdOwnedCards() { return Object.values(equipCards()).filter(c => equipO
 // YOUR DECKS' CARDS IN THE COLLECTION (the owner, 2026-12-27: "whenever I go look at my collection, I could tap a card and it pulls up the information like it would in a battle"): the collection held
 // only the EQUIP cards. In glass it holds the tactic cards too, CARDS or EQUIP by two buttons with the shop's own words (_CD_SHOP_KINDS), CARDS first. Not the banned ones (the Underground's)
 let _cdCollKind = "tactic";
-function _cdCollTactics() { return _cdGlassCards() && !_cdOpts.start && typeof decksInGame === "function" && decksInGame() && typeof tacticCardOf === "function" ? tacticIds().filter(id => tacticIs(id) && (tacticOwned(id) > 0 || !tacticBanned(id))).map(tacticCardOf).filter(Boolean) : []; }
+function _cdCollTactics() { return _cdGlassCards() && !_cdOpts.start && typeof decksInGame === "function" && decksInGame() && typeof tacticCardOf === "function" ? tacticIds().filter(id => tacticIs(id) && (tacticOwned(id) > 0 || (!tacticBanned(id) && tacticFound(id)))).map(tacticCardOf).filter(Boolean) : []; }
 function _cdCollCard(id) { return typeof equipPackCard === "function" ? equipPackCard(id) : equipCard(id); }
 function _cdTacticHave(c) { const k = c.tacticId, own = tacticOwned(k), i = deckInUseIndex(), d = deckAt(i), n = d ? deckHas(d, deckKeyTactic(k)) : 0; return own ? "YOU OWN " + own + (n ? " \u00b7 " + n + " IN " + d.name : " \u00b7 NOT IN " + (d ? d.name : "YOUR DECK")) : "NOT YOURS YET \u00b7 IT COMES FROM PACKS AND THE CARD SHOP"; }
 

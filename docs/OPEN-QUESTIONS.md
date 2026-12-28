@@ -1838,9 +1838,34 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - To see in play: is 6 hexes with three energy too far, or not worth holding the energy for? Is the name right?
 - Should STATIC WAKE (enemies it runs past earn no Instinct that round) come back beside it? It was taken out because the owner asked for a new passive.
 
+## METAL's cards (2026-12-28, build `2026-11-17zq`, in the test chamber; `CARD-REDESIGN.md` §6.11)
+1. PLATES with a BLOCK, measured: about half the damage over a fight, a third with ASSEMBLY LINE. Not lowered. Right in your hands?
+2. SHRAPNEL's 25% of a basic hit a PLATE: enough for giving up its armour?
+3. The pictures and the words, and the companies' extras on the nine: right?
+4. The robots play the nine by the same rules, but none holds them: they come with SIR SALVAGE's decks.
+
+## More companies in every element (2026-12-28, proposed; `CARD-REDESIGN.md` §6.12)
+The word to build the nine moves and the eight new cards, and the open points there.
+
+## The cards that moved energy (2026-12-28, build `2026-11-17zp`; `CARD-REDESIGN.md` §6.13)
+1. MISWIRE went to ELSEWHERE to keep four companies in ELECTRIC now that CONDUIT is out. Right, or another card?
+2. GRID LINK played twice lasts 3 rounds more. Or 2 energy a round while both run?
+3. DISCHARGE and MISWIRE, with all your energy piled on one follower for free: too strong? Not measured.
+
+## The company plan's cards (2026-12-28, build `2026-11-17zo`; `CARD-REDESIGN.md` §6.12)
+- The OVERLOADs, BAIT's WARRANTY (your others, not itself), HAZMAT's 1 for each attacker and the refusals with an empty hand are the agent's: right?
+- REAP THE ROT and EARLY BLOOM can be free after another MOREWATT! card that round. Too cheap?
+- To see in play: does HEAVY PETAL grow too fast with ELEMENTALS and JELLIES on the team? Is BLINDSIDE worth 2 energy when the push costs a card too?
+- Two of the robots hardly play theirs: TRICKSTER's BLINDSIDE (it seldom has 2 energy left after its pull) and the Ice Carrier's COLD PACK (its ice is usually full). Leave them as rare surprises, or give those decks another card?
+
+## The species' habits (2026-12-28, build `2026-11-17zn`; `CARD-REDESIGN.md` §7)
+~~SHED by itself or your choice; SOAK UP on every card back or only RECYCLE's; a GOLEM with no guard cards~~ (answered 2026-12-28, as the agent picked: "That sounds great.").
+- To see in play: is PEARL worth holding energy two rounds for? Is SOAK UP (3% a card, 9% a round) too little to notice? Is RETURN too much with three ELEMENTALS?
+- A robot's DRONE fetches only cards that go with an attack. Let it fetch energy and the rest too?
+
 ## GROUND's cards and DIG (2026-12-27, build `2026-11-17zf`; `CARD-REDESIGN.md` §6.9)
 ~~The list; DIG taking the last energy spent, to the hand; TREMOR STEP at 1 for anyone; Brak's deck~~ (answered 2026-12-27: "build Ground").
-- **GOLD RUSH: does it count energy DUG from the enemy's pile, or only from yours?** The owner, 2026-12-27: "I think Gold Rush should only work on your energy", then "No, it should be for both piles [...] I don't know, I'm thinking." Until settled it counts both, as its words say.
+- ~~**GOLD RUSH: does it count energy DUG from the enemy's pile, or only from yours?**~~ **Answered 2026-12-28:** both ("Keep Gold Rush on both piles", the owner, to the Quests and Storyline session). As built.
 - DIG reaches both discard piles since 2026-12-27: from about round 5 a PAY DIRT gives you 3 energy and about 2 of them were the enemy's. Too strong for 1 energy?
 - To see in play: does PAY DIRT bring an Ultimate too soon (if so, DIG 2)? Is GOLD RUSH reached often enough to be worth its place? Does LOOSE EARTH make battles slower without making them better?
 - Brak hardly ever plays CAVE-IN: most of his energy is saved for SINKHOLE. Give it a better chance (more energy in his deck, or CAVE-IN before SINKHOLE), or leave it a rare surprise?

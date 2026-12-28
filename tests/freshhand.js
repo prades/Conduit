@@ -147,6 +147,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify(Bk.full), '[false,"ice",true]', 'the bank full at 2'); same(JSON.stringify(Bk.bad), '[false,false]', 'no such energy, no follower'); same(JSON.stringify([Bk.u1, Bk.u2]), '[["ice,ice","fire"],["ice,fire,ice",""]]', 'UNDO, twice: back in their places'); same(Bk.notYours, false, 'not in the play-out');
     });
 
+    check('FULL TANK\'s starting energy is locked (the owner, 2026-12-28: "Lock its energy"): the bank refuses the two it began with and says why; it is spent first, and a cost taken back locks it again; energy put on it since goes to the bank', () => {
+        const r = J(`(function(){ const o = {}; if (cardBattleActive()) cardBattleReset(); __forms(); const f = followers[0]; __go(); _cb.inst.level = 4; _cb.en.hand = []; _cb.en.bank = []; _cb.en.on.clear(); f.cards = ['full_tank', null]; _cbEquipBegin();
+            const on = () => (_cb.en.on.get(f) || []).join(), L = () => cardBattleTankLocked(f).join(); o.start = [on() === f.element + ',' + f.element, L()]; o.no = [cardBattleEnergyBank(f, 0), cardBattleEnergyBank(f, 1), /MUST BE SPENT/.test(_cb.say.text), _cbStoreOf(_cb).length];
+            _cb.en.hand = [f.element, 'ice']; cardBattleAttach(f.element, f); cardBattleAttach('ice', f); o.more = [L(), cardBattleEnergyBank(f, 3), cardBattleEnergyBank(f, 2), on() === f.element + ',' + f.element, _cbStoreOf(_cb).length]; _cb.en.bank = []; _cb.tc.hand = ['pierce'];
+            const a = _cb.foes.filter(_cbFoeOk)[0], p = _cbEnPay(f, 'chance', 'pierce'); o.paid = [p.length, L(), f._cbTank.n]; _cbEnRefund(f, p); o.back = [L(), f._cbTank.n]; _cbEnPay(f, 'chance', 'pierce'); _cb.en.hand = [f.element]; cardBattleAttach(f.element, f); o.after = [L(), cardBattleEnergyBank(f, 0), cardBattleEnergyBank(f, 1)];
+            f.cards = [null, null]; _cbEquipBegin(); o.off = cardBattleTankLocked(f).length; return o; })()`);
+        same(JSON.stringify(r.start), '[true,"0,1"]', 'two on it, both locked'); same(JSON.stringify(r.no), '[false,false,true,0]', 'refused'); same(JSON.stringify(r.more), '["0,1",true,true,true,2]', 'what was put on since is free'); same(JSON.stringify(r.paid), '[1,"0",1]', 'one spent: one locked'); same(JSON.stringify(r.back), '["0,1",2]', 'given back: two'); same(JSON.stringify(r.after), '["0",false,true]', 'one locked, the new one free'); same(r.off, 0, 'not worn: none');
+    });
+
     group('FOUR MORE ICE CARDS THAT USE THE FREEZE (the owner, 2026-12-27: "Make more Ice cards that use the freeze"; "PERMAFROST, SNOWBALL", "FLASH FREEZE, LONG WINTER")');
     const F4 = J(`(function(){ const o = {}, roles = ['brawler', 'sniper', 'camper'], ids = ['permafrost', 'snowball', 'flash_freeze', 'long_winter'];
         o.defs = ids.map(id => [CARD_CHANCE[id].name, tacticType(id), CARD_CHANCE[id].el, roles.map(r => tacticCostFor(id, r)).join(''), cardMakerOf(id)].join('|')).join(' / ');
@@ -159,8 +168,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         _cb.round += 3; const c0 = tacticCost('pierce'); o.lwTake = [cardIceTake(), cardThaw(_cb, 'pierce'), c0, cardThawCut(_cb, 'pierce', c0), cardThawCut(_cb, 'pierce', 5)];
         /* FLASH FREEZE */ __deal(['flash_freeze', 'pierce'], []); const d0 = _cb.tc.pool.length + _cb.en.pool.length; o.ff = [cardBattleTeam('flash_freeze'), cardIcePicking(), cardIcePick('tactic', 'pierce'), cardIce(_cb) && cardIce(_cb).id, __hand(_cb), d0 - (_cb.tc.pool.length + _cb.en.pool.length), _cb.tc.used.indexOf('flash_freeze') >= 0];
         return o; })()`);
-    check('the four: PERMAFROST a MODIFY card for a block, cost 1; SNOWBALL a MODIFY card for an attack, free; FLASH FREEZE a DIRECT card, free; LONG WINTER a DIRECT card, cost 1; all ICE, any class, KELVIN+CROSS\'s', () => {
-        same(F4.defs, 'PERMAFROST|modify|ice|111|kelvin / SNOWBALL|modify|ice|000|kelvin / FLASH FREEZE|direct|ice|000|kelvin / LONG WINTER|direct|ice|111|kelvin', 'the four');
+    check('the four: PERMAFROST a MODIFY card for a block, cost 1; SNOWBALL a MODIFY card for an attack, free; FLASH FREEZE a DIRECT card, free; LONG WINTER a DIRECT card, cost 1; all ICE, any class, KELVIN+CROSS\'s but PERMAFROST, MOTHERWALL\'s since 2026-12-28', () => {
+        same(F4.defs, 'PERMAFROST|modify|ice|111|motherwall / SNOWBALL|modify|ice|000|kelvin / FLASH FREEZE|direct|ice|000|kelvin / LONG WINTER|direct|ice|111|kelvin', 'the four');
     });
     check('PERMAFROST: refused with nothing on ice; with a card on ice it goes on a block, whose first real hit does no damage and the next does; SNOWBALL: +15% for each card you have put on ice this battle (one: +15%, three: +45%, never over +60%, none: nothing)', () => {
         same(JSON.stringify(F4.pfNo), '[false,true]', 'nothing on ice'); same(JSON.stringify(F4.pf), '[true,true,true]', 'on its block'); same(JSON.stringify(F4.pfHit), '[0,true]', 'the first hit nothing, the second something');

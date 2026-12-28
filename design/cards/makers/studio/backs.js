@@ -1,7 +1,7 @@
 // WHAT A CARD DOES, BEHIND ITS WORDS (docs/CARD-MAKERS.md §4e; the owner, 2026-12-28, of the MODIFY cards: "I would like an impact-like design in the back of these if they're extra damage, if they reduce
 // damage and apply status make a different design"; "If they supply energy design the bg that way"): drawn into the words' ground of a layout's frame (layouts.html), in its maker's colours:
 //   impact   a blow that cracks the panel           guard   a shield raised, ring behind ring           energy   power drawn into a core, streams of light curling in
-//   burn, poison, slow, shred, soak, glitch, blind, surge   the status it puts on: flames, a bubbling pool and its fumes, frost, claws, water, broken blocks, a grid drawn into the dark, the splash of whichever status is its own
+//   burn, poison, slow, shred, bleed, soak, glitch, blind, surge   the status it puts on: flames, a bubbling pool and its fumes, frost, claws, a blade's cut, water, broken blocks, a grid drawn into the dark, the splash of whichever status is its own
 // A back is svg over the ground, strongest at its own middle (AT) and fading under the words. PAL: each maker's ground, dark or light, and its colours. js/cardmakers.js CARD_BACK says which card has which
 const PAL = {   // k: a crack's dark; g: the light in it; hi, lo: a plate that catches the light, one that does not; b: its own bright colour; d: a dark ground
     grudge: { p: '#1a1d22', d: 1, k: '#050506', g: '#ff6a1e', hi: '#8b93a3', lo: '#000', b: '#ff8a3a' }, motherwall: { p: '#f5f0e6', d: 0, k: '#1d4a66', g: '#17c3c6', hi: '#ffffff', lo: '#8f9fa8', b: '#12a5a8' },
@@ -9,7 +9,7 @@ const PAL = {   // k: a crack's dark; g: the light in it; hi, lo: a plate that c
     honeybane: { p: '#f7f0dc', d: 0, k: '#5b3a06', g: '#e8a21c', hi: '#fffdf2', lo: '#b59a5a', b: '#d98a0c' }, elsewhere: { p: '#ebe2fc', d: 0, k: '#2a1060', g: '#ff5fd8', hi: '#ffffff', lo: '#8a74c4', b: '#7a3cff' },
     offbrand: { pop: { ray: '#d4a870', one: '#ff7a2a', two: '#f05a10' }, p: '#c99c66', d: 0, k: '#2a1604', g: '#ff4a12', hi: '#f3d3a4', lo: '#5e3c14', b: '#b30f0f' }, double8: { pop: { ray: '#fff3cc', one: '#ffd21a', two: '#ffb52a' }, p: '#fffaea', d: 0, k: '#8c0b12', g: '#ff3d2e', hi: '#ffffff', lo: '#e8b93a', b: '#e3141c' },
 };
-const STATUS_BACK = { burn: '#ff7a1c', poison: '#5fd01c', slow: '#5cc4ff', shred: '#ff4a4a', soak: '#2f8dff', glitch: '#ffd21a', blind: '#8a5cff', surge: '#ff3fb8' };
+const STATUS_BACK = { burn: '#ff7a1c', poison: '#5fd01c', slow: '#5cc4ff', shred: '#ff4a4a', bleed: '#e0142c', soak: '#2f8dff', glitch: '#ffd21a', blind: '#8a5cff', surge: '#ff3fb8' };
 // where a back stands in each layout: its middle, its size, and the ground it may cover (null: the panel's own)
 const BACK_AT = {
     modify: { at: [290, 76], z: 1.08, on: 'M0 0H360V288H226L208 314H152L134 288H0Z', dim: [0, 86, 360, 130], floor: 292, up: 1 },
@@ -63,6 +63,14 @@ const BACK = {
         for (let i = 0; i < 4; i++) { const x = P[0] - 70 * z + i * 47 * z, b = (i === 0 || i === 3 ? 0.8 : 1) * z, a = [x + 74 * b, P[1] - 128 * b], e = [x - 74 * b, P[1] + 132 * b], m = [x + 4, P[1]], w = 13 * b, j = range(7).map(k => rnd(-3, 3)), cut = q => `M${f1(a[0])} ${f1(a[1])}Q${f1(m[0] + 22 * b + q)} ${f1(m[1] - 6)} ${f1(e[0])} ${f1(e[1])}Q${f1(m[0] - q + 4)} ${f1(m[1] - 14)} ${f1(a[0])} ${f1(a[1])}Z`;
             o += `<path d="${cut(w * 1.7)}" fill="${c.d ? c.hi : '#fff'}" opacity=".9" transform="translate(3 2)"/><path d="${cut(w * 1.35)}" fill="${c.k}"/><path d="${cut(w * 0.5)}" fill="${s}"/><path d="${cut(-w * 0.35)}" fill="#ffd0c4" opacity=".9"/>`;
             for (let k = 0; k < 5; k++) { const t = rnd(0.15, 0.9), q = [a[0] + (e[0] - a[0]) * t + rnd(-26, 26) * z, a[1] + (e[1] - a[1]) * t + rnd(-14, 14) * z], r = rnd(2, 5) * z; o += `<path d="${poly(range(3).map(n => pol(q, r * rnd(0.7, 1.3), n * 2.1 + j[k])))}" fill="${c.d ? c.hi : c.lo}"/>`; } } return o + '</g>';
+    },
+    bleed(P, z, c, s) {   // one clean cut of a blade right across the panel, parted, red in it, a finer one crossing it and what the blade threw off (SHREDDED's are four rough claws)
+        let o = halo(P, 200 * z, s, c.d ? 0.5 : 0.3, 'eh') + fade(P, 150 * z, 330 * z, 0.35, 'em') + '<g mask="url(#em)">';
+        const cut = (a, b, w, bow) => { const n = 30, dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), q = range(n + 1).map(k => { const t = k / n, h = Math.sin(t * PI) * bow; return [a[0] + dx * t - dy / l * h, a[1] + dy * t + dx / l * h]; }), W = v => t => v * Math.pow(Math.sin(PI * Math.min(1, t * 0.9 + 0.06)), 0.75) * (1.15 - t * 0.55);
+            return `<path d="${strip2(q.map(p => [p[0] + 2.4, p[1] + 3]), W(w * 1.75))}" fill="${c.d ? c.hi : '#fff'}" opacity=".85"/><path d="${strip2(q, W(w * 1.45))}" fill="${c.k}"/><path d="${strip2(q, W(w))}" fill="#7d0216"/><path d="${strip2(q.map(p => [p[0] - 1, p[1] - 1.4]), W(w * 0.6))}" fill="${s}"/><path d="${strip2(q.map(p => [p[0] - w * 0.2, p[1] - w * 0.24]), W(w * 0.13))}" fill="#ffd3d6"/>`; };
+        o += cut([P[0] + 96 * z, P[1] - 112 * z], [P[0] - 168 * z, P[1] + 122 * z], 23 * z, 20 * z) + cut([P[0] - 74 * z, P[1] - 66 * z], [P[0] + 78 * z, P[1] + 104 * z], 9 * z, -10 * z);
+        for (let i = 0; i < 17; i++) { const t = rnd(0.05, 1), side = rnd(-1, 1), q = [P[0] + (88 - 300 * t) * z + side * 34 * z, P[1] + (-100 + 262 * t) * z + side * 42 * z], k = rnd(1.4, 5.4) * z * (1.1 - t * 0.5), e = [q[0] - k * 3.4, q[1] + k * 3]; o += `<path d="${strip2(range(9).map(j => [q[0] + (e[0] - q[0]) * j / 8, q[1] + (e[1] - q[1]) * j / 8]), u => k * 2 * Math.sqrt(Math.max(0, u)) * (u > 0.8 ? Math.sqrt((1 - u) / 0.2) : 1) + 0.2)}" fill="${s}" stroke="${c.k}" stroke-width=".7"/>`; }
+        return o + '</g>';
     },
     soak(P, z, c, s, L) {   // waves up from the panel's foot, as the fire and the fumes come
         const y0 = L.floor || 292, N = 73, W = (h, len, ph, k) => { const ps = range(N).map(i => { const x = 380 - i * 5.5, u = (380 - x) / 400; return [x, y0 - (h * Math.exp(-u * 1.9) + 9 + 9 * (1 - u) * Math.sin(x / len + ph) + 5 * (1 - u) * Math.sin(x / (len * 0.43) + ph * 2)) * k]; }); return ps; };

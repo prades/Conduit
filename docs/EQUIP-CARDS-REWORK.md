@@ -160,4 +160,5 @@ The owner: "We need to do a severe audit of the cards, and especially the equip 
 ## FULL TANK (the owner, 2026-12-25; **Implemented**, `js/cards.js` `EQUIP_TACTICS`, `js/cardbattle.js` `cardBattleTank`)
 - "We can have cards where you start with energy." A tactic card, worn by any follower: it starts every battle with 2 energy of its element on it.
 - The catch, three tries: its first MOVE a hex shorter ("not that much of a penalty"); 25% more damage until its Ultimate ("I like that idea", then "Not until it uses its [Ultimate]. We gotta think of something else"); **every hit on it does 10% more for each energy on it** ("While it holds energy").
+- **Its starting energy is locked** (the owner, 2026-12-28: "Lock its energy"; build `2026-11-17zp`, `cardBattleTankLocked`): it cannot go to your bank, which had dodged the catch for free. `CARD-REDESIGN.md` §6.13.
 - The agent's, PROVISIONAL: the 10%, with no most; Precision; Series 2; the symbol borrowed from CHARGED WIRING.

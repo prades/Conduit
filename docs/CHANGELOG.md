@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17zm`; not stamped, not on main) · THE COMPANIES' OWN PACKS, A SHELF THAT TURNS, ENERGY CARDS PRINTED BY WHO SOLD THEM
+### Build `2026-11-17zs` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-11-17zq`; not on main) · THE COMPANIES' OWN PACKS, A SHELF THAT TURNS, ENERGY CARDS PRINTED BY WHO SOLD THEM
 - **The owner:** "the shop has a rotating supply of different manufacturers' cards packs, and when you get the cards from the pack, they all have the same border and stuff, same look, and you get energy cards from there that match that supplier" (2026-12-26); whether that matters in a fight: "Can't tell in a fight" (2026-12-28).
 - **Six packs, one a company,** in place of PACK 1 and SERIES 2 everywhere a pack is sold or given: 4 of its cards, 4 energy cards it printed. Three stand on the shelf with DOUBLE EIGHT's; one changes after every battle (`CARD-SHOP.md` §5b).
 - **Energy cards** wear the frame of the company that printed them, in a pack, in the picker and in the battle's hand; one from no pack wears DOUBLE EIGHT's. Every company's FIRE pays the same (`CARD-MAKERS.md` §4b).
@@ -13,7 +13,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Files:** `js/cards.js`, `js/energy.js`, `js/cardsui.js`, `js/cardfan.js`, `js/cardmakers.js`, `js/cardface.js`, `js/packopen.js`, `js/cardbattle.js`, `js/chests.js`, `js/circuit.js`, `js/sidequest.js`, `js/circuittutorial.js`, `game.html`, `design/shop/packs/packs.js` and `bake.js`, `img/packs/` (six foils), `tests/companypacks.js` (new), `tests/packopen.js`, `tests/energycards.js`, `tests/cardfan.js`.
 - **Verified:** `companypacks` (12 checks: what each pack deals over 300 openings, the shelf, the save with old and broken ones, the hand), `packopen`, `packs`, `market`, `cardart`, `cards`, `energycards`, `equipnow`, `cardfan`, `cardface`, `cardbattle`, `circuit`, `circuittutorial`, `uniform`; the shop at 1180 x 820 and 1024 x 768, a pack opened and a battle's hand looked at in a real browser (`../design/shop/packs/shots/`). **Not verified:** the full run (owed before it goes on main); a real iPad.
 
-### Branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17zm`; not stamped, not on main) · EACH CARD TYPE ITS OWN LAYOUT; WHAT A CARD DOES BEHIND ITS WORDS
+### Build `2026-11-17zs` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-11-17zq`; not on main) · EACH CARD TYPE ITS OWN LAYOUT; WHAT A CARD DOES BEHIND ITS WORDS
 - **The owner:** "Let's make each card type have its own layout"; "an impact-like design in the back of these if they're extra damage, if they reduce damage and apply status make a different design"; "If they supply energy design the b[g] that way".
 - **Layouts:** MODIFY, ACT TWICE, TEAM, DIRECT, RESONANCE and gear each lay out their picture and words their own way, in their company's materials; ACTION as it was (`CARD-MAKERS.md` §4d).
 - **Behind the words:** cracks for extra damage, a shield for damage reduced, a bright core for energy, and a drawing for each status. A card that does none of these stays plain (§4e). A look only: no rule reads either.
@@ -22,7 +22,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Files:** `js/cardmakers.js`, `js/cardsui.js`, `js/packopen.js`, `game.html`, `tools/goods.js`, `design/cards/makers/studio/layouts.html` and `backs.js` (new), `img/goods/` (99 frames, 1.8 MB), `js/imgmap.js`, `tests/cardmakers.js`, `tests/cardface.js`.
 - **Verified:** every one of the 240 cards drawn in a real browser: no word cut, no badge on another; `cardmakers`, `cardface`, `packopen`, `images`, `bundle`. **Not verified:** the full run (owed before it goes on main); a real iPad.
 
-### Branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17zm`; not stamped, not on main) · NO FOLLOWER HELD IN ITS ATTACK POSE; NINE MORE IN THE CATALOG; FOUR CARD PICTURES; QUILLSTONE'S HOT TEMPER
+### Build `2026-11-17zs` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-11-17zq`; not on main) · NO FOLLOWER HELD IN ITS ATTACK POSE; NINE MORE IN THE CATALOG; FOUR CARD PICTURES; QUILLSTONE'S HOT TEMPER
 - **The owner:** "Alright, get to work on all 5", of five offers; these are the first three and half the fourth.
 - **QUILLSTONE hits softer, and harder as it is hurt** (the owner: "it was too powerful and we should cut it attack and [...] make it to where it hits harder the less HP it has"): its two attack stats are three quarters of what they were, and HOT TEMPER, its new always-on ability, adds up to 50% as its health goes (`PASSIVES.md` §1b). A robot's the same. The numbers are the agent's, provisional.
 - **Four attack cards have their own picture** (approved 2026-12-28): QUILLSTONE's QUILL BURST, SEEPER's ERUPTION, RIFT MIMIC's GRAVITY SLAM, THORNWHIP's SEEDFALL.
@@ -30,6 +30,47 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The catalog** (`catalog.html`): the WATER, GROUND and ROCK followers, each with its picture, stats, attacks and the live 3D stage: 33 entries. METAL is not on it: no player can have it yet. Every follower's always-on ability is on the page (none was), with its numbers where the game has them.
 - **WATER's and GROUND's status chance** read "25% of hits" on their INFO and on the catalog, the real-time fights' number, beside the battle's "15%". It is 15% in both now, as it is in a battle; the rule did not change.
 - **Files:** `js/passives.js`, `js/levels.js`, `js/evolution.js`, `js/cardbattle.js`, `img/cards/attack/` (four), `js/npc.js`, `js/showcase.js`, `js/unitinfo.js`, `js/infodex.js`, `view3d/attacks_metal.js`, `tools/catalog.js`, `tools/catalogshots.js`, `img/catalog/` (nine pictures), `tests/circuit.js`, `tests/catalog.js`; `docs/CATALOG.md`, `docs/CARD-BATTLES.md`, `docs/OPEN-QUESTIONS.md`.
+
+### Build `2026-11-17zq` · branch `claude/zen-cerf-3m8mq5` (over its own `zp`; not on main) · METAL'S NINE CARDS: FORGE AND THE PLATES (TEST CHAMBER ONLY)
+- **The owner:** "METAL CARDS: build them now", after going through them one by one (`CARD-REDESIGN.md` §6.11).
+- **FORGE:** a tactic card hammered onto a follower as a PLATE: 8% less damage taken, 5 at most, all battle. Knocked out, they go to its side's discard pile. The PLATES show on its plate, its card and an enemy's label.
+- **Nine cards:** HAMMERED IN, LAYERED STEEL, BATTERING RAM (a STACKER), SHRAPNEL, PRECISION CUT, BLOOD THINNER, IRON SUPPLEMENT, HAND-ME-DOWN, ASSEMBLY LINE. 162 cards in the deck's game.
+- **Only in the test chamber** until METAL can be found: no pack, shop, market or collection has them.
+- **The robots** play them by the same rules; none holds them yet.
+- **Measured:** 5 PLATES and blocking when it can take about half the damage of a fight away. Nothing lowered.
+- **Checked by** `tests/metalcards.js` and a real browser at both iPad sizes.
+
+### Build `2026-11-17zp` · branch `claude/zen-cerf-3m8mq5` (over its own `zo`; not on main) · CONDUIT OUT; CONVERTER, GRID LINK AND FULL TANK FOR HARVESTED ENERGY
+- **The owner:** harvesting a follower's energy into the bank already moves it for free, so "should probably change the relevant cards that you mentioned" (`CARD-REDESIGN.md` §6.13).
+- **CONDUIT** is out of the game; copies in a save are paid back in shards. 153 cards in the deck's game.
+- **TRANSFER is CONVERTER** (Technomancer class card): all the energy on one follower turns into its own element.
+- **GRID LINK** (Technomancer class card): each of your next 3 rounds starts with 1 more energy in your bank.
+- **FULL TANK:** its 2 starting energy cannot go to the bank; each wears a padlock on the follower's card.
+- **MISWIRE** moves from MOREWATT! to ELSEWHERE, with CONDUIT's picture, so ELECTRIC keeps four companies.
+- **Files:** `js/cubeoptions.js`, `js/cardbattle.js`, `js/habits.js`, `js/battleui.js`, `game.html`, `js/decks.js`, `js/cards.js`, `js/cardmakers.js`, `js/cardinfo.js`, `js/cardicons.js`, `js/effectmarks.js`; `design/cards/makers/studio/*.js`, `img/goods/miswire.webp`; `bible.html`; the tests.
+- **Verified:** the full run on `zp` (commit `4a8d613a`, 169 suites, 20.4 min): all passing; new checks for CONVERTER, GRID LINK's rounds and FULL TANK's lock. Looked at in a real browser: the four cards and the padlocks. **Not verified:** on an iPad; by a person; how strong DISCHARGE and MISWIRE are now.
+
+### Build `2026-11-17zo` · branch `claude/zen-cerf-3m8mq5` (over its own `zn` and main's `2026-11-17zm`; not on main) · FOUR COMPANIES OR MORE IN EVERY ELEMENT: NINE CARDS MOVE, EIGHT ARE NEW
+- **The owner:** "Company plan, build it all. Yes." (`CARD-REDESIGN.md` §6.12; names and numbers provisional).
+- **Nine cards changed company**, each with the new one's trait and a new picture: OVERCHARGE, CORRODE and CRUSHING TIDE to GRUDGE HEAVY (OVERLOAD); CONDUIT to ELSEWHERE (NEVER HERE); BAIT and PERMAFROST to MOTHERWALL (WARRANTY); WARP FIELD, REAP THE ROT and EARLY BLOOM to MOREWATT! (MULTIPACK).
+- **Eight new cards:** FIREWALL, HAZMAT and BREAKWATER on a block; HEAT SEEKER, BLINDSIDE and HEAVY PETAL (a STACKER) on an attack; CAUTERIZE and COLD PACK as a turn. 154 cards in the deck's game.
+- **The robots** play them by the same rules (`FACILITY-CIRCUIT.md` §4).
+- **Files:** `js/cardbattle.js`, `js/cardburn.js`, `js/cardmakers.js`, `js/circuitcards.js`, `js/decks.js`, `js/helpers.js`, `js/cardicons.js`, `js/effectmarks.js`, `js/cardinfo.js`; `design/cards/makers/studio/*.js`, 17 of `img/goods/*.webp`; `bible.html`; `tests/companies.js` (new) and the suites that count the cards.
+- **Verified:** the full run on `zo` (commit `d4820e43`, 169 suites, 19.9 min): 164 passing; the five that failed (`dump`, `recycle`, `draw`, `freshhand`, `onehand`) still expected the old companies, or no card going home by a habit; the tests changed, not the game, and all five pass. In a real browser: the eight on the battle screen and all seventeen faces (pictures). **Not verified:** on an iPad; by a person; how much damage each new card adds.
+
+### Build `2026-11-17zn` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zm`; not on main) · EACH SPECIES HAS A HABIT
+- **The owner:** "Start on the species"; of building the draft with its three picks: "That sounds great." (`CARD-REDESIGN.md` §7).
+- **GOLEM, REBUILD:** when it blocks a hit, the last guard card used before this round goes back into the deck (with none there, the last energy spent); once a round each.
+- **SPINE-LEG, SHED:** an attack with energy on it drops 1 to the discard pile and does 30% more damage; by itself, another element's first.
+- **ELEMENTAL, RETURN:** the first energy of its own element it spends each round goes back into the deck.
+- **MOLLUSK, HOLD and PEARL:** energy of any element stays on it; one there 2 rounds becomes a pearl and pays for 2, one pearl at a time.
+- **JELLY, SOAK UP:** heals 3% of its health for each card that goes back into its deck, 9% a round at most.
+- **DRONE, FETCH:** once a battle, in place of its attack, you take any card from before this round out of your discard pile into your hand. UNDO takes it back until the card is used.
+- **The robots' creatures have them too**; a robot's DRONE fetches only a card that goes with an attack (`FACILITY-CIRCUIT.md` §4).
+- **On the screen:** the habit's name and rule on each creature's card, yours and an enemy's; FETCH's button there; a pearl drawn two places wide; the evolve room and the INFO card; a line in the log and a word over the creature as it happens.
+- **Fixed on the way:** an order's energy could be given back twice when part of its price had already gone home.
+- **Files:** `js/habits.js` (new), `js/cardbattle.js`, `js/cardburn.js`, `js/cardbudget.js`, `js/circuitcards.js`, `js/cubeoptions.js`, `js/passives.js`, `js/helpers.js`, `js/cardfan.js`, `js/battleui.js`, `js/unitinfo.js`, `js/evolveroom.js`, `game.html`; `tests/habits.js` (new), `tests/uniform.js`, `tests/run.js`.
+- **Verified:** the full run on `zn` (commit `fc2ca60c`, 168 suites, 27.1 min): all passing. In a real browser: the habit on each creature's card, FETCH's button and its pick, a pearl. **Not verified:** on an iPad; by a person.
 
 ### Build `2026-11-17zm` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zl`; on main on the owner's "Push it", 2026-12-28) · THE CYAN TILES ONLY WHILE A CARD IS HELD; A TAP ON A CREATURE ON THE FLOOR PULLS UP ITS ATTACKS
 - **The owner:** "Only show the cyan tiles while I'm holding a card"; "Also need to make it whenever you select a creature on the map tiles, that it will select the creature's attacks as well. I mean, it will pull them up."
