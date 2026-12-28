@@ -105,7 +105,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
 
     group('FIRE: THE QUILLSTONE');
     check('HOT TEMPER (the owner, 2026-12-28: "cut it attack and [...] make it to where it hits harder the less HP it has"): its two attack stats three quarters of what they were; its hits stronger by the health it has lost, up to half as strong again; a robot\'s the same; said in the log as it grows; nothing in the real-time fights, and no other form\'s', () => {
-        const r = J(`(function(){ const o = {}, A = __ps('quillstone', [[1,0]]), f = A.f, a = A.foes[0], hit = u => { a.health = a.maxHealth = 99999; const h = a.health; applyDamage(a, 100, u, null, false, false, DMG_HIT_MAIN); return h - a.health; };
+        const r = J(`(function(){ const o = {}, A = __ps('quillstone', [[1,0]]), f = A.f, a = A.foes[0], hit = u => { for (const k of _CB_HARM) a[k] = 0; a.frozen = false; a.slowFactor = 1; a.toxicWeakenFactor = 1; a.health = a.maxHealth = 99999; const h = a.health, rnd = Math.random; Math.random = () => 0.5;   /* (no luck, and no status an earlier hit left) */ try { applyDamage(a, 100, u, null, false, false, DMG_HIT_MAIN); } finally { Math.random = rnd; } return h - a.health; };
             const S = strength => { const k = EVOLUTIONS.quillstone.strength; EVOLUTIONS.quillstone.strength = strength; _applyFollowerLevel(f, true); const s = [f.stats.attack, f.stats.specialAttack, f.power]; EVOLUTIONS.quillstone.strength = k; _applyFollowerLevel(f, true); return s; };
             o.full = S(0); o.cut = S(0.75);
             const at = k => { f.maxHealth = 100; f.health = 100 * k; return [+passivesOutMult(f, DMG_HIT_MAIN).toFixed(3), hit(f)]; };
