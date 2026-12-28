@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-11-17zw` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zv`; not on main) · THE ICE CARRIER'S DECKS HOLD COLD STORAGE AND THE FOUR NEW ICE CARDS
+### Build `2026-11-17zw` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zv`; on main on the owner's "Push it", 2026-12-28) · THE ICE CARRIER'S DECKS HOLD COLD STORAGE AND THE FOUR NEW ICE CARDS
 - **The owner:** "Give the robots' decks COLD STORAGE and the new Ice cards".
 - **The Ice Carrier's four stage decks** (the one robot with ICE creatures and ICE energy, which a card on ice needs): COLD STORAGE from stage 1, SNOWBALL from 2, PERMAFROST from 3, FLASH FREEZE and LONG WINTER at 4. Each stage keeps its count of cards; the five came in place of second and third copies of MARK, PIERCE, SHATTER and FINISH, of BACKLASH from stage 3 and of the second PIERCE at stage 4. COLD PACK, main's of the same day at stages 3 and 4, is kept. `FACILITY-CIRCUIT.md` §2.13.
 - **PERMAFROST is not thrown away as too dear** (`_ccDull`): on its own deck the robot discarded it each time it drew it and never played it.
