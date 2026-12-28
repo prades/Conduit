@@ -83,9 +83,9 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         globalThis.__rnd = CARD_BATTLE.deal.rnd;`);
 
     group('THE COMPANIES');
-    check('nine cards changed company, each with the new one\'s trait and not the old one\'s; every element has four companies or more', () => {
+    check('nine cards changed company (MISWIRE to ELSEWHERE in place of CONDUIT, out of the game, 2026-12-28), each with the new one\'s trait and not the old one\'s; every element has four companies or more', () => {
         const T = "id => [cardMakerOf(id), cardIsPack(id) && 'pack', cardIsHere(id) && 'here', cardIsWarranty(id) && 'warranty', cardIsRefund(id) && 'refund', CARD_WAYS[id] && CARD_WAYS[id].over && 'over', CARD_WAYS[id] && CARD_WAYS[id].refill && 'refill', CARD_WAYS[id] && CARD_WAYS[id].cheap && 'cheap'].filter(Boolean).join('/')";
-        same(J(`['overcharge', 'conduit_tc', 'bait', 'res_warp_field', 'corrode', 'reap_the_rot', 'crushing_tide', 'permafrost', 'early_bloom'].map(${T})`).join(' '), 'grudge/over elsewhere/here motherwall/warranty morewatt/pack grudge/over morewatt/pack grudge/over motherwall/warranty morewatt/pack', 'the nine');
+        same(J(`['overcharge', 'miswire', 'bait', 'res_warp_field', 'corrode', 'reap_the_rot', 'crushing_tide', 'permafrost', 'early_bloom'].map(${T})`).join(' '), 'grudge/over elsewhere/here motherwall/warranty morewatt/pack grudge/over morewatt/pack grudge/over motherwall/warranty morewatt/pack', 'the nine');
         same(J(`['firewall', 'heat_seeker', 'cauterize', 'blindside', 'hazmat', 'breakwater', 'cold_pack', 'heavy_petal'].map(${T})`).join(' '), 'motherwall/warranty/over kelvin/refund/over/cheap honeybane/over/refill grudge/over motherwall/warranty motherwall/warranty honeybane/refill grudge/over', 'the eight');
         const n = J(`(function(){ const o = {}; for (const id in CARD_CHANCE) if (tacticIs(id)) { const el = tacticElement(id); if (el) (o[el] = o[el] || {})[cardMakerOf(id)] = 1; } const r = {}; for (const e in o) r[e] = Object.keys(o[e]).length; return r; })()`); ok(Object.keys(n).length >= 10 && Object.keys(n).every(e => n[e] >= 4), JSON.stringify(n));
     });

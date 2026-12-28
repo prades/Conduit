@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-11-17zp` · branch `claude/zen-cerf-3m8mq5` (over its own `zo`; not on main) · CONDUIT OUT; CONVERTER, GRID LINK AND FULL TANK FOR HARVESTED ENERGY
+- **The owner:** harvesting a follower's energy into the bank already moves it for free, so "should probably change the relevant cards that you mentioned" (`CARD-REDESIGN.md` §6.13).
+- **CONDUIT** is out of the game; copies in a save are paid back in shards. 153 cards in the deck's game.
+- **TRANSFER is CONVERTER** (Technomancer class card): all the energy on one follower turns into its own element.
+- **GRID LINK** (Technomancer class card): each of your next 3 rounds starts with 1 more energy in your bank.
+- **FULL TANK:** its 2 starting energy cannot go to the bank; each wears a padlock on the follower's card.
+- **MISWIRE** moves from MOREWATT! to ELSEWHERE, with CONDUIT's picture, so ELECTRIC keeps four companies.
+- **Files:** `js/cubeoptions.js`, `js/cardbattle.js`, `js/habits.js`, `js/battleui.js`, `game.html`, `js/decks.js`, `js/cards.js`, `js/cardmakers.js`, `js/cardinfo.js`, `js/cardicons.js`, `js/effectmarks.js`; `design/cards/makers/studio/*.js`, `img/goods/miswire.webp`; `bible.html`; the tests.
+- **Verified:** @@V@@
+
 ### Build `2026-11-17zo` · branch `claude/zen-cerf-3m8mq5` (over its own `zn` and main's `2026-11-17zm`; not on main) · FOUR COMPANIES OR MORE IN EVERY ELEMENT: NINE CARDS MOVE, EIGHT ARE NEW
 - **The owner:** "Company plan, build it all. Yes." (`CARD-REDESIGN.md` §6.12; names and numbers provisional).
 - **Nine cards changed company**, each with the new one's trait and a new picture: OVERCHARGE, CORRODE and CRUSHING TIDE to GRUDGE HEAVY (OVERLOAD); CONDUIT to ELSEWHERE (NEVER HERE); BAIT and PERMAFROST to MOTHERWALL (WARRANTY); WARP FIELD, REAP THE ROT and EARLY BLOOM to MOREWATT! (MULTIPACK).

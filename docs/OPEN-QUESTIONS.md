@@ -1842,6 +1842,11 @@ The nine cards and FORGE as listed, before they are built; what may be a PLATE; 
 ## More companies in every element (2026-12-28, proposed; `CARD-REDESIGN.md` §6.12)
 The word to build the nine moves and the eight new cards, and the open points there.
 
+## The cards that moved energy (2026-12-28, build `2026-11-17zp`; `CARD-REDESIGN.md` §6.13)
+1. MISWIRE went to ELSEWHERE to keep four companies in ELECTRIC now that CONDUIT is out. Right, or another card?
+2. GRID LINK played twice lasts 3 rounds more. Or 2 energy a round while both run?
+3. DISCHARGE and MISWIRE, with all your energy piled on one follower for free: too strong? Not measured.
+
 ## The company plan's cards (2026-12-28, build `2026-11-17zo`; `CARD-REDESIGN.md` §6.12)
 - The OVERLOADs, BAIT's WARRANTY (your others, not itself), HAZMAT's 1 for each attacker and the refusals with an empty hand are the agent's: right?
 - REAP THE ROT and EARLY BLOOM can be free after another MOREWATT! card that round. Too cheap?

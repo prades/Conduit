@@ -82,6 +82,7 @@ function _hbCounts(H, f) { return _cwTally(H.en.on.get(f) || []); }
 function habitHeldCut(H, f, fresh) {   // some of it was spent or moved, some put on since: only what was there as the last round ended has been waiting (fresh: which of it was put on this round)
     const r = _hbIs(f, "mollusk") ? _hbRec(f) : null; if (!r || !r.held) return; const n = {}; (H.en.on.get(f) || []).forEach((el, i) => { if (!(fresh && fresh[i])) n[el] = (n[el] | 0) + 1; }); for (const el in r.held) r.held[el] = Math.min(r.held[el], n[el] | 0);
 }
+function habitConvert(f, el) { const r = _hbIs(f, "mollusk") ? _hbRec(f) : null; if (!r) return; if (r.pearl) r.pearl = el; if (r.held) { let n = 0; for (const k in r.held) n += r.held[k] | 0; r.held = { [el]: n }; } }   // (CONVERTER, js/cubeoptions.js: its energy changed where it lies; what has waited has still waited)
 function habitHeldSpent(f, el) { const r = _hbIs(f, "mollusk") ? _hbRec(f) : null; if (r && r.held && r.held[el] > 0) r.held[el]--; }   // (a robot's, paid: its oldest goes first)
 function habitPlanOver(H) { if (habitsOn(H)) for (const f of _hbSide(H)) if (habitOf(f) === "mollusk") habitHeldCut(H, f, H === _cb ? _cbEnNwOf(f) : null); }   // (END TURN, while it is still known what was put on this round)
 function habitRoundEnd(H) {   // the round over, before anything lapses or is put on for the next: what has now waited two rounds is a pearl

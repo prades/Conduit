@@ -154,7 +154,7 @@ function equipEffectText(fx) {
             : t.kind === "finisher" ? (_eqHand() ? "TACTIC: WHEN IT DEFEATS AN ENEMY, YOU DRAW A CARD AT ONCE" : "TACTIC: AFTER IT DEFEATS AN ENEMY, ITS NEXT HAND HOLDS AN EXTRA CHANCE CARD")
             : t.kind === "encore" ? "TACTIC: ITS ULTIMATE COSTS " + t.ult + " ENERGY LESS"
             : t.kind === "showstopper" ? "TACTIC: ITS ULTIMATE COSTS " + t.ult + " ENERGY LESS"
-            : t.kind === "full_tank" ? "TACTIC: IT STARTS EVERY BATTLE WITH " + t.n + " ENERGY OF ITS ELEMENT ON IT. IT TAKES " + _equipPct(t.hurt) + " MORE DAMAGE FOR EACH ENERGY ON IT"
+            : t.kind === "full_tank" ? "TACTIC: IT STARTS EVERY BATTLE WITH " + t.n + " ENERGY OF ITS ELEMENT ON IT, WHICH CANNOT GO TO YOUR BANK. IT TAKES " + _equipPct(t.hurt) + " MORE DAMAGE FOR EACH ENERGY ON IT"
             : t.kind === "sapper" ? "TACTIC: ITS HIT ON A BLOCKING ENEMY ENDS THAT BLOCK"
             : t.kind === "shield_bash" ? "TACTIC: WHEN IT BLOCKS IN A CARD BATTLE, THE ENEMIES BESIDE IT ARE PUSHED A HEX AWAY" : ""; }
     if (fx && fx.opportunity) return "OPPORTUNITY: +" + _equipPct(fx.opportunity) + " ON A HIT FOR EACH WEAKNESS IT EXPLOITS: AN ELEMENT MATCH-UP, A RACE WEAK TO ITS TYPE, A RACE WEAK TO ELEMENTAL, A STUNNED OR SLEEPING TARGET";
@@ -629,7 +629,7 @@ function _equipFace(c) {
         case "second_wind": return W("First time under " + N("a third") + " health", "you get a PERFECT BLOCK.");
         case "finisher": return _eqHand() ? W("Each knockout it makes", "draw " + N(1) + " card.") : "";
         case "encore": case "showstopper": return "Its Ultimate costs " + less(t.ult) + ".";
-        case "full_tank": return W("Battle start", N(t.n) + " energy. <<But:>> it takes " + N("+" + pct(t.hurt)) + " damage for each energy on it.");
+        case "full_tank": return W("Battle start", N(t.n) + " energy, locked out of your bank. <<But:>> it takes " + N("+" + pct(t.hurt)) + " damage for each energy on it.");
         case "sapper": return "Its hit ends an enemy's [[BLOCK]].";
         case "shield_bash": return W("When it blocks", K("PUSH") + " enemies beside it " + H(t.hexes) + ".");
         default: return "";
@@ -678,7 +678,7 @@ function _equipShort(c) {
         : t.kind === "follow_up" ? "AFTER AN ALLY'S HIT: +" + _equipPct(t.bonus) : t.kind === "shatter" ? "+" + _equipPct(t.bonus) + " TO SLOWED OR STUNNED" : t.kind === "berserk" ? "HURT: UP TO +" + _equipPct(t.max) + " DAMAGE"
         : t.kind === "glass_cannon" ? "+" + _equipPct(t.bonus) + " DAMAGE, WEAKER BLOCK" : t.kind === "gambler" ? "HITS " + _equipPct(t.low) + " OR " + _equipPct(t.high) : t.kind === "last_stand" ? "LOW HEALTH: PERFECT BLOCKS"
         : t.kind === "lucky_draw" ? (_eqHand() ? "FIRST TURN: +1 HAND" : "ONE MORE CHANCE CARD") : t.kind === "sleight" ? (_eqHand() ? "+1 HAND, +1 DRAW" : "A HAND OF " + (3 + t.extra)) : t.kind === "stacked_deck" ? (_eqHand() ? "SEE YOUR DECK'S TOP CARD" : "FIRST HAND: A CHANCE CARD") : t.kind === "second_wind" ? "LOW HEALTH: A PERFECT BLOCK"
-        : t.kind === "full_tank" ? "+" + t.n + " ENERGY. HURT +" + _equipPct(t.hurt) + " PER ENERGY ON IT"
+        : t.kind === "full_tank" ? "+" + t.n + " ENERGY, LOCKED. HURT +" + _equipPct(t.hurt) + " FOR EACH"
         : t.kind === "finisher" ? (_eqHand() ? "A KILL: DRAW A CARD" : "A KILL: AN EXTRA CHANCE CARD") : t.kind === "encore" || t.kind === "showstopper" ? "ULTIMATE \u2212" + t.ult + " ENERGY"
         : t.kind === "sapper" ? "ITS HIT ENDS AN ENEMY'S BLOCK" : t.kind === "shield_bash" ? "BLOCK: PUSHES ENEMIES BESIDE IT" : ""; }
     const p = c.proc;

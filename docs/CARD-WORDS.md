@@ -139,7 +139,6 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 | WASH AWAY | Every harmful status comes off them. | It and every ally beside it lose every harmful status. |
 | TIDAL SURGE | Every enemy in the line: PUSH 2 hexes, SOAKED 2 turns. | PUSH every enemy in the line 2 hexes. Each is SOAKED for 2 turns. |
 | KINDLE | It gains 1 energy of its own element now. No attack this turn. | Gain 1 energy of its element. |
-| CONDUIT | Up to 2 of this follower's energy moves to the ally with the least. | Move up to 2 of its energy to the ally with the least. |
 | JOLT | Every enemy in 2 hexes is GLITCHED 1 turn. | Every enemy within 2 hexes is GLITCHED for 1 turn. |
 | CAPACITOR | Gain 2 energy in your bank now. Its next Secondary this battle costs 1 less. | You gain 2 energy. Next Secondary this battle: costs 1 less. |
 | MARK | It is SHREDDED 2 turns: every hit on it does +25%. | The enemy is SHREDDED for 2 turns. |
@@ -291,7 +290,7 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 | FINISHER | A KILL: DRAW A CARD | Each knockout it makes: draw 1 card. |
 | ENCORE | ULTIMATE −1 ENERGY | Its Ultimate costs 1 less. |
 | SHOWSTOPPER | ULTIMATE −2 ENERGY | Its Ultimate costs 2 less. |
-| FULL TANK | +2 ENERGY. HURT +10% PER ENERGY ON IT | Battle start: 2 energy. But: it takes +10% damage for each energy on it. |
+| FULL TANK | +2 ENERGY, LOCKED. HURT +10% FOR EACH | Battle start: 2 energy, locked out of your bank. But: it takes +10% damage for each energy on it. |
 | SAPPER | ITS HIT ENDS AN ENEMY'S BLOCK | Its hit ends an enemy's BLOCK. |
 | SHIELD BASH | BLOCK: PUSHES ENEMIES BESIDE IT | When it blocks: PUSH enemies beside it 1 hex. |
 | PRESSURE SPUR | +20% PER WEAKNESS EXPLOITED | +20% damage for each weakness it hits. |

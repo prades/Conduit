@@ -250,10 +250,18 @@ function _cbBegin(foe, far) {
 function _cbEquipBegin() {   // BATTERY: each of yours wearing it starts the battle with its energy on it
     if (!CARD_BATTLE.energy || !_cb.en || typeof equipBattle !== "function") return;
     for (const f of _cbSquad()) { const b = f && equipBattle(f, "battery"); if (!b) continue; let k = 0; for (let i = 0; i < b.n; i++) if (_cbEnMake(f, f.element)) k++; if (k) _cbLogAdd(_cbLogName(f) + " \u00b7 BATTERY \u00b7 +" + k + " ENERGY", "you"); }
-    for (const f of _cbSquad()) { const t = f && _cbTactic(f, "full_tank"); if (!t) continue; let k = 0; for (let i = 0; i < t.n; i++) if (_cbEnMake(f, f.element)) k++; _cbLogAdd(_cbLogName(f) + " \u00b7 FULL TANK \u00b7 +" + k + " ENERGY \u00b7 HURT MORE FOR EACH IT HOLDS", "you"); }
+    for (const f of _cbSquad()) { if (f) f._cbTank = null; const t = f && _cbTactic(f, "full_tank"); if (!t) continue; let k = 0; for (let i = 0; i < t.n; i++) if (_cbEnMake(f, f.element)) k++; if (k) f._cbTank = { el: f.element, n: k }; _cbLogAdd(_cbLogName(f) + " \u00b7 FULL TANK \u00b7 +" + k + " ENERGY \u00b7 HURT MORE FOR EACH IT HOLDS", "you"); }
 }
 // FULL TANK's catch (js/helpers.js applyDamage): the wearer hurt more by every blow for each energy on it now; with none on it, nothing (the owner: "While it holds energy")
 function cardBattleTank(f) { const t = _cb.phase === "on" ? _cbTactic(f, "full_tank") : null; return t ? 1 + t.hurt * cardBattleEnergyOf(f).length : 1; }
+// ITS STARTING ENERGY IS LOCKED (the owner, 2026-12-28, picking "Lock its energy": "The 2 starting energy can't be harvested. That follower has to spend it, so the risk is real again"): what the battle
+// began it with cannot go into your bank. It is the first of that element on it (the end it pays from), so it is spent before any other of that element; energy put on it later goes to the bank as any
+// follower's. f._cbTank: { el, n }, how many are left; given back with a cost taken back.
+function cardBattleTankLocked(f) {   // the places, among the energy on f, that cannot go into the bank
+    const K = f && f._cbTank, out = []; if (!K || !(K.n > 0) || _cb.phase !== "on") return out; const a = cardBattleEnergyOf(f); for (let i = 0; i < a.length && out.length < K.n; i++) if (a[i] === K.el) out.push(i);
+    if (out.length < K.n) K.n = out.length; return out;   // (gone some other way: no longer there to lock)
+}
+function cardBattleTankPaid(f, paid, back) { if (!f || !paid) return; if (back) { if (paid.tank && f._cbTank) f._cbTank.n += paid.tank; paid.tank = 0; } else if (f._cbTank && paid.onAt) { const L = paid.tankAt || [], k = paid.onAt.filter(i => L.indexOf(i) >= 0).length; if (k) { f._cbTank.n -= k; paid.tank = k; } } }
 function _cbEquipRound() {   // your round begins: REGROWTH SAC heals, DYNAMO gives energy (its turn is in this round)
     if (typeof equipBattle !== "function") return;
     for (const f of _cbSquad()) { if (!f || !_cbAlive(f)) continue;
@@ -2214,7 +2222,7 @@ function _cbYourTurn() {
     for (const f of _cbSquad()) if (f) _cbSureArm(f, false);   // (SURE THING placed in a round its follower did not attack: its ×3 waits on the next attack)
     for (const f of _cbSquad()) if (f) { f._cbSpeedPt = !CARD_BATTLE.noPoints && cardBattleFast(f, true); f._cbAtk = 0; if (f._cbSpeedPt) f._cbExtra = (f._cbExtra || 0) + 1; }   // (SPEED: a FAST one's second action point this round)
     if (cardBattleEnergyOn() && !cardBattleDeckOn()) _cbEnDraw(ENERGY_HAND.draw + _cb.en.draw);   // (ENERGY IN THE HAND without the deck: the round's draw)
-    if (cardBattleDeckOn()) { _cbRoundDraw();   /* (ONE DECK: as many cards as the Instinct level, within the hand's cap, the level, since 2026-12-20; no opening hand since 2026-12-20) */ _cb.tc.short = 0; _cbShuffleCheck(); cardPileMark(_cb); if (typeof player !== "undefined" && player) _cb.popPick = player; }   // (THE DECK: the round's tactic cards; the SHUFFLE card once a kind has run out; the round opens on you and your hand, the followers then in any order: INSTINCT-BATTLES.md §2.4 rule 13a, the owner, 2026-12-04)
+    if (cardBattleDeckOn()) { _cbRoundDraw(); if (typeof cubeSupplyRound === "function") cubeSupplyRound();   /* (ONE DECK: as many cards as the Instinct level, within the hand's cap, the level, since 2026-12-20; no opening hand since 2026-12-20) */ _cb.tc.short = 0; _cbShuffleCheck(); cardPileMark(_cb); if (typeof player !== "undefined" && player) _cb.popPick = player; }   // (THE DECK: the round's tactic cards; the SHUFFLE card once a kind has run out; the round opens on you and your hand, the followers then in any order: INSTINCT-BATTLES.md §2.4 rule 13a, the owner, 2026-12-04)
     for (const f of _cbSquad()) if (f && _cbResting(f)) { _cb.acted.add(f); f._cbStunLost = true; _cbLogAdd(_cbLogName(f) + " \u00b7 OVERCHARGED \u00b7 NO ORDER THIS ROUND", "you"); }   // (OVERCHARGE reworked, 2026-12-19: no order this round, no second one either; its roster tile says so, cardBattleCharged)
     if (_cb.round > 1) for (const m of _cb.cd.values()) for (const id in m) if (m[id] > 0) m[id]--;
     if (_cb.round > 1) for (const f of _cbSquad()) if (f && f._cbVirulent > 0 && !(CARD_BATTLE.typed && f._cbVirAt === _cb.round - 1)) f._cbVirulent--;   // (VIRULENCE, step 5: its turns, one a round; an ACTION card is its turn, so its 3 are the 3 after the card's round: THE PLAYTEST, docs/TACTIC-PLAYTEST.md)
@@ -3120,7 +3128,6 @@ const CARD_CHANCE = {
     // cards: drawn as it is played; hitDraw: drawn once as its attack lands; feedDraw: one drawn for each enemy it hits, that many at most; chain: that share of damage for each other tactic card its side
     // played this round; fieldBurn: the top cards of the other side's deck burned for each enemy caught
     kindle:        { name: "KINDLE", tc: 5, el: "electric", role: null, cost: 0, self: true, now: true, kindle: true, cards: 1, tgt: "Itself", shape: "self", face: "Gain {{1}} energy of its element. [[DRAW]] {{1}} card." },
-    conduit_tc:    { name: "CONDUIT", tc: 5, el: "electric", role: null, cost: 1, self: true, now: true, conduit: 2, tgt: "Ally, least energy", shape: "one", face: "Move up to {{2}} of its energy to the ally with the least." },
     attune:        { name: "ATTUNE", tc: 5, el: "electric", role: null, cost: 1, attack: true, mult: 1, w: 0.75, attune: true, hitDraw: 1, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> mostly {{its own element}}, harder to [[BLOCK]]. [[DRAW]] {{1}} card if it hits." },
     static_field:  { name: "JOLT",   /* (was STATIC FIELD: the name is electric's RESONANCE card's, the owner, 2026-12-06, "Resonance keeps it", "JOLT"; the id kept for saves and the market) */ tc: 5, el: "electric", role: null, cost: 3, own: true, self: true, now: true, field: 2, status: "glitch", turns: 1, fieldBurn: 1, tgt: "Enemies in 2 hexes", shape: "area", face: "Every enemy within {{2 hexes}} is [[GLITCHED]] {{1 turn}}. [[BURN]] {{1}} card of their deck for each." },
     capacitor:     { name: "CAPACITOR", tc: 5, el: "electric", role: null, cost: 1, self: true, now: true, cards: 3, cap: 1, tgt: "Itself", shape: "self", face: "[[DRAW]] {{3}} cards. <<Next Secondary this battle:>> costs {{1}} less." },   /* (2 energy into the bank from 2026-12-20, 2 energy cards drawn before) */
@@ -3587,12 +3594,12 @@ function cardBattleUnorder(f) {   // its order taken back (a tap on the held car
 }
 // WHAT HUNG ON IT COMES BACK TOO (the owner, 2026-12-26: "if you do something in a certain order, and then you undo the first ordered follower, it undoes all of them. That interacted with that follower or
 // moved in their spot"): one of yours' orders taken back out of the middle of the plan (RESET, or an order's own TAKE BACK) takes with it every order given AFTER it, to another of yours, that depended on it:
-// one aimed at that follower, or at the hex it was to stand on; one paid with energy borrowed from it (GRID LINK), or with the discount its FIELD RIG gave; a MOVE onto, or through, a hex it now stays on
+// one aimed at that follower, or at the hex it was to stand on; one paid with the discount its FIELD RIG gave; a MOVE onto, or through, a hex it now stays on
 // (_cbClashBack). And with each of those what hung on it in turn, its own later orders too when it was a MOVE (they were given from where it was to stand). What was given before it, or has nothing to do with
 // it, stays. THE AGENT'S, PROVISIONAL: this list. (UNDO takes the newest back, so nothing can hang on it.)
 let _cbBackToo = [];   // (whose orders came back with it, for the words)
 function _cbHangs(f, at, spots, own) {   // the orders given after `at` that depend on f, which was to stand on `spots`; own: its own later ones too
-    return _cb.orders.filter(w => (w.at || 0) > at && (w.f === f ? own : w.target === f || w.grab === f || (!!w.paid && !!w.paid.lent && w.paid.lent.some(L => L && L.g === f)) || (!!w.paid && w.paid.rigDisc && f._cbRigAlly === w.f)
+    return _cb.orders.filter(w => (w.at || 0) > at && (w.f === f ? own : w.target === f || w.grab === f || (!!w.paid && w.paid.rigDisc && f._cbRigAlly === w.f)
         || (w.kind !== "walk" && !!w.target && !!w.target.tile && spots.indexOf(cardHexKey(w.target.x, w.target.y)) >= 0)));
 }
 function _cbSpotOf(o) { return o.kind === "walk" && o.target ? [cardHexKey(o.target.x, o.target.y)] : []; }
@@ -4083,7 +4090,7 @@ function _cbEnDraw(n) { const E = _cb.en; if (cardBattleDeckOn()) return _cbBank
 function cardBattleEnergyOf(f) { const a = cardBattleEnergyOn() && f && _cb.en.on.get(f); return a && _cbAlive(f) ? a.slice() : []; }
 function cardBattleEnergyHand() { return cardBattleEnergyOn() ? _cb.en.hand.slice() : []; }
 function cardBattleEnergyInfo() { const E = _cb.en || _cbEnFresh(), on = cardBattleEnergyOn(); return { on, hand: on ? E.hand.slice() : [], pool: E.pool.length, used: E.used.length, placed: E.placed, draw: cardBattleDeckOn() ? cardBattleDrawN() : ENERGY_HAND.draw + E.draw }; }
-function _cbEnCount(f) { const g = typeof cubeGridCount === "function" && f && _cbAlive(f) ? cubeGridCount(f) : -1; const n = g >= 0 ? g : cardBattleEnergyOf(f).length; return n + (typeof habitPearl === "function" && f && habitPearl(f) ? HABIT.pearl - 1 : 0); }   // (A MOLLUSK's pearl pays for 2: js/habits.js) (GRID LINK, js/cubeoptions.js: this round the squad's energy is one)
+function _cbEnCount(f) { return cardBattleEnergyOf(f).length + (typeof habitPearl === "function" && f && habitPearl(f) ? HABIT.pearl - 1 : 0); }   // (A MOLLUSK's pearl pays for 2: js/habits.js)
 function _cbEnMatching(f) { return f ? cardBattleEnergyOf(f).filter(el => el === f.element).length : 0; }
 // THE ENERGY BANK AS STORAGE (the owner, 2026-12-26: "the energy bank is for storing your energy. That way you can draw more cards if there's no space in your hand."; by question box: drawn
 // energy lands "In your hand, takes a slot"; stored by "Drag card onto the bank, any time on your turn", and back out to the hand if there is a free slot; given to a follower from "Both"; the
@@ -4110,6 +4117,7 @@ function cardBattleEnergyBank(f, at) {
     if (!_cbStoreMine() || !f || !_cbAlive(f)) return false; const E = _cb.en, a = E.on.get(f); at = at | 0; if (!a || at < 0 || at >= a.length) return false;
     const B = _cbStoreOf(_cb), cap = _cbStoreCap(_cb), el = a[at], lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), who = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT";
     if (B.length >= cap) { _cb.say = { text: "THE BANK IS FULL \u00b7 IT HOLDS " + cap + " (YOUR INSTINCT LEVEL)", until: _cbF() + 150 }; _cbRefresh(); return false; }
+    if (cardBattleTankLocked(f).indexOf(at) >= 0) { _cb.say = { text: who + " \u00b7 FULL TANK \u00b7 ITS STARTING ENERGY MUST BE SPENT", until: _cbF() + 150 }; _cbRefresh(); return false; }
     const fr = _cbEnNwOf(f), nw = !!fr[at], pearl = typeof habitPearlAt === "function" && habitPearlAt(f) === at; if (pearl) habitPearlSet(f, null); a.splice(at, 1); fr.splice(at, 1); if (!a.length) E.on.delete(f); _cbEnNwSet(f, fr); B.push(el); _cbUndoNote("bk", { f, el, at, nw, pearl });   /* (a MOLLUSK's pearl is plain energy in the bank) */
     if (typeof diceKitEnergy === "function") diceKitEnergy(f, a.length ? a[a.length - 1] : null);
     _cb.say = { text: who + " \u00b7 " + lab + " ENERGY TO YOUR BANK \u00b7 BANK " + B.length + "/" + cap, until: _cbF() + 120 }; _cbLogAdd("YOU TAKE " + lab + " ENERGY OFF " + who + " \u00b7 INTO YOUR BANK " + B.length + "/" + cap, "you"); _cbRefresh(); return true;
@@ -4251,23 +4259,14 @@ function _cbEnPay(f, kind, id) {   // pays a card's cost, the hand first, then t
     const rigUse = kind === "move" && f && f._cbRigDiscR === _cb.round && !_cbFree2Now(f), fuseUse = kind === "move" && f && f._cbFuseDebt > 0 && !_cbFree2Now(f), rigDebtUse = kind === "move" && f && f._cbRigDebt > 0 && !_cbFree2Now(f);   // (FIELD RIG / SHORT FUSE markers, spent by the cast)
     const spendMarks = r => { if (capUse) { f._cbCap--; r.cap = true; } if (rigUse) { f._cbRigDiscR = 0; r.rigDisc = true; } if (fuseUse) { f._cbFuseDebt--; r.fuseDebt = true; } if (rigDebtUse) { f._cbRigDebt--; r.rigDebt = true; } if (typeof diceKitPaid === "function") diceKitPaid(f, kind, id, r); return r; };
     if (!n) return spendMarks([]); const E = _cb.en;
-    const hp = (_cbEnHandPays(kind) ? _cbPool().length : 0) + (typeof habitPearlPays === "function" && habitPearlPays(f, n, _cbOwnAsk(kind, id, n)) ? HABIT.pearl - 1 : 0), lent = []; if (typeof cubeGridBorrow === "function" && (E.on.get(f) || []).length < n - hp) cubeGridBorrow(f, n - hp, lent);   // (GRID LINK: what the hand and it lack comes from the others; lent: whose each was)
-    const P = _cbEnPlan(f, kind, id); if (!P) { _cbEnLendBack(f, lent); return null; }   // (it cannot pay after all: what it borrowed goes home)
+    const P = _cbEnPlan(f, kind, id); if (!P) return null;
     const a = E.on.get(f) || [], fr = _cbEnNwOf(f), PL = _cbPool(), h0 = E.hand.length, fromH = P.hand.map(i => PL[i]), fromBk = P.hand.map(i => i >= h0), fromF = P.on.map(i => a[i]), onFr = P.on.map(i => !!fr[i]), px = typeof habitPearlAt === "function" ? habitPearlAt(f) : -1, pearl = px >= 0 && P.on.indexOf(px) >= 0 ? a[px] : null; if (pearl) habitPearlSet(f, null);
+    const tankAt = cardBattleTankLocked(f);   // (FULL TANK, before anything is taken off)
     for (let j = P.on.length - 1; j >= 0; j--) { a.splice(P.on[j], 1); fr.splice(P.on[j], 1); }
     for (const i of P.hand.slice().sort((x, y) => y - x)) _cbPoolCut(i);
     for (const el of fromH.concat(fromF)) E.used.push(el);
     if (!a.length) E.on.delete(f); _cbEnNwSet(f, fr);
-    const paid = fromH.concat(fromF); paid.hand = fromH; paid.handAt = P.hand.slice(); if (fromBk.some(Boolean)) paid.handBank = fromBk;   /* (which of them the bank paid) */ paid.onAt = P.on.slice(); paid.onNew = onFr; paid.f = f; paid.worth = n; if (pearl) paid.pearl = pearl;   /* (whose price; what it paid for, though some of it may go back into the deck before the order plays, js/habits.js) */ if (lent.length) paid.lent = lent; return cardPaidNote(_cb, spendMarks(paid));   // (OPEN CIRCUIT: what was spent this round, in order)
-}
-// GRID LINK'S CARDS GO HOME (the owner, 2026-12-20, of RESET after an order: "it takes away the ion orb energy that I obtained that turn, and it puts it somewhere mysterious. It should just put
-// it back onto my creature that obtained it"): each card f borrowed (js/cubeoptions.js cubeGridBorrow: { g, el, nw }) goes off f and back onto the one it came from, its THIS ROUND'S mark with
-// it. One of that element not marked this round is taken off f first (the borrowed came unmarked). Run when its order is taken back (_cbEnRefund) and when the cost could not be paid after all.
-function _cbEnLendBack(f, lent) {
-    if (!f || !lent || !lent.length) return; const E = _cb.en; if (!E) return; const a = E.on.get(f) || [], fr = _cbEnNwOf(f);
-    for (const L of lent) { if (!L || !L.g) continue; let i = -1; for (let k = a.length - 1; k >= 0; k--) if (a[k] === L.el && !fr[k]) { i = k; break; } if (i < 0) i = a.lastIndexOf(L.el); if (i < 0) continue;
-        a.splice(i, 1); fr.splice(i, 1); let o = E.on.get(L.g); if (!o) { o = []; E.on.set(L.g, o); } const fg = _cbEnNwOf(L.g); o.push(L.el); fg.push(!!L.nw); _cbEnNwSet(L.g, fg); }
-    if (!a.length) E.on.delete(f); _cbEnNwSet(f, fr); lent.length = 0;
+    const paid = fromH.concat(fromF); paid.hand = fromH; paid.handAt = P.hand.slice(); if (fromBk.some(Boolean)) paid.handBank = fromBk;   /* (which of them the bank paid) */ paid.onAt = P.on.slice(); paid.onNew = onFr; paid.f = f; paid.worth = n; paid.tankAt = tankAt; cardBattleTankPaid(f, paid); if (pearl) paid.pearl = pearl;   /* (whose price; what it paid for, though some of it may go back into the deck before the order plays, js/habits.js) */ return cardPaidNote(_cb, spendMarks(paid));   // (OPEN CIRCUIT: what was spent this round, in order)
 }
 function _cbEnWhy(f, kind, id) {   // why a cost cannot be paid, in words
     const n = cardBattleCost(f, kind, id), have = _cbEnCount(f) + _cbEnHandCount(kind); if (n > have) return "NEEDS " + n + " ENERGY \u00b7 HAS " + have;   // (THE HAND PAYS TOO: a tactic card counts the hand's)
@@ -4275,7 +4274,7 @@ function _cbEnWhy(f, kind, id) {   // why a cost cannot be paid, in words
 }
 function _cbOwnAsk(kind, id, n) { const el = kind === "chance" && n > 0 && cardBattleDeckOn() && typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null; return el ? { el, k: Math.min(n, typeof tacticOwnCount === "function" ? tacticOwnCount(id) : 1) } : null; }   // (the element a tactic card's cost asks, and how many of it: { el, k }, or null)
 function _cbEnRefund(f, paid, nwHand) { if (paid) paid._un = true;   /* (given back: no longer spent, js/cardburn.js cardPaidBack) */ if (typeof diceKitRefund === "function") diceKitRefund(paid); if (paid && paid.cap && f) { f._cbCap = (f._cbCap || 0) + 1; paid.cap = false; }
-    if (paid && f) { if (paid.rigDisc) { f._cbRigDiscR = _cb.round; paid.rigDisc = false; } if (paid.fuseDebt) { f._cbFuseDebt = (f._cbFuseDebt || 0) + 1; paid.fuseDebt = false; } if (paid.rigDebt) { f._cbRigDebt = (f._cbRigDebt || 0) + 1; paid.rigDebt = false; } } if (paid && !paid.length && paid.lent) _cbEnLendBack(f, paid.lent); if (!paid || !paid.length || !f) return; const E = _cb.en;
+    if (paid && f) { if (paid.rigDisc) { f._cbRigDiscR = _cb.round; paid.rigDisc = false; } if (paid.fuseDebt) { f._cbFuseDebt = (f._cbFuseDebt || 0) + 1; paid.fuseDebt = false; } if (paid.rigDebt) { f._cbRigDebt = (f._cbRigDebt || 0) + 1; paid.rigDebt = false; } } if (!paid || !paid.length || !f) return; const E = _cb.en;
     const mine = !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, H = paid.hand || [], F = paid.slice(H.length);   // (THE HAND PAYS TOO: in your round, a card paid from the hand goes back to the hand; later, onto the follower, as before)
     for (const el of paid) { const i = E.used.lastIndexOf(el); if (i >= 0) E.used.splice(i, 1); }
     const at = (L, j) => L && L[j] !== undefined ? L[j] : 1e9;   // (HAND FIRST: each card back in its place, the hand's and the follower's, as it was when paid)
@@ -4283,7 +4282,7 @@ function _cbEnRefund(f, paid, nwHand) { if (paid) paid._un = true;   /* (given b
     let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } const fr = _cbEnNwOf(f);
     F.map((el, j) => [at(paid.onAt, j), el, mine && !!(paid.onNew && paid.onNew[j])]).sort((p, q) => p[0] - q[0]).forEach(([i, el, nw]) => { if (nw && nwHand) { _cbEnHome(el, _cbUndoTook(f, el)); return; } const k = Math.min(i, a.length); a.splice(k, 0, el); fr.splice(k, 0, nw); });   // (nwHand: a tactic card taken back, its energy attached this round to the hand)
     if (!mine) for (const el of H) { a.push(el); fr.push(false); }
-    if (!a.length) E.on.delete(f); _cbEnNwSet(f, fr); if (paid.pearl && typeof habitPearlSet === "function") habitPearlSet(f, paid.pearl); if (paid.lent) _cbEnLendBack(f, paid.lent); }   // (GRID LINK: what it borrowed back to whose it was)
+    if (!a.length) E.on.delete(f); _cbEnNwSet(f, fr); if (paid.pearl && typeof habitPearlSet === "function") habitPearlSet(f, paid.pearl); cardBattleTankPaid(f, paid, true); }
 // THIS ROUND'S ENERGY (the owner, 2026-12-19, §9.36: "Make sure you only return energy that was placed this turn with reset button"; the draft, design/battle/laying/4-reset.jpg, approved:
 // "Yes, build them"): what you attached this round, by follower, a flag for each card on it, in its order (E.nw: f -> { el: its cards as last seen, fr: a flag each }). Kept in step by
 // attaching, paying, giving back, rearranging and RESET; anything else that changes a follower's energy (the cube's options, a card), the same count of each element stays this round's, the newest
@@ -4957,11 +4956,9 @@ function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed o
     if ((C.guard || C.kindle || _cbActionCard(C)) && _cbSpent(f) && !blockT) return say(_cbTurnSay(f));   // (CARD TYPES: every ACTION card)   // (a block card is its follower's action; KINDLE costs its action point, the owner's edit)
     // THE NEXT SET: what a card needs before it is paid (said, nothing spent)
     if (C.kindle && !(typeof energyCardOk === "function" && energyCardOk(f.element))) return say("IT HAS NO ELEMENT OF ITS OWN");   // (NEUTRAL is a follower with no element's own, §9.31)
-    const mates = C.swap || C.conduit ? _cbSquad().filter(g => g && g !== f && _cbAlive(g) && (!C.swap || _cbHexDist(f, g) <= C.swap)) : null;
+    const mates = C.swap ? _cbSquad().filter(g => g && g !== f && _cbAlive(g) && _cbHexDist(f, g) <= C.swap) : null;
     if (C.swap && !mates.length) return say("NO ALLY WITHIN " + C.swap + " HEXES");
-    if (C.conduit && !mates.length) return say("NO ALLY TO TAKE IT");
     if (C.refresh && !_cbRefreshMates(f).length) return say("NO ALLY BESIDE IT IS COOLING DOWN");   // (REFRESH: never wasted)
-    if (C.conduit && !cardBattleEnergyOf(f).length) return say("NO ENERGY ON IT TO MOVE");
     const onK = C.attack && CARD_BATTLE.typed && (on === "move" || on === "ult") ? on : "basic";   // (CARD TYPES: the attack a MODIFY card goes on)
     if (onK !== "basic" && !cardBattleCards(f).some(c => c.kind === onK)) return say("NO " + _CB_ON_WORDS[onK]);
     // THE PROS/CONS SET (2026-12-22): refuse, don't waste
@@ -5006,7 +5003,6 @@ function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed o
     }
     if ((C.feed || C.burnHand) && !C.fed) { if (!_cbEnPlan(f, "chance", id)) return say(_cbEnWhy(f, "chance", id)); return cardFeedArm(f, id, foe, onK, say); }   // (FEED THE FIRE, FIREWALL, CAUTERIZE: the card to burn is picked first, js/cardburn.js)
     const packOff = cardPackOff(f, id), paid = _cbEnPay(f, "chance", id); if (paid === null) return say(_cbEnWhy(f, "chance", id));   // (its cost, from the follower's energy: §2.6)
-    if (C.conduit && !cardBattleEnergyOf(f).length) { _cbEnRefund(f, paid); return say("NO ENERGY ON IT TO MOVE"); }   // (CONDUIT: its cost took what it had)
     if (!_cbTcSpend(id, way, packOff)) { _cbEnRefund(f, paid); return say("NOT IN THE HAND"); } _cwReset(id); const rnd = cardRound(_cb).slice(-1)[0];   // (CHEAP or OVERLOADED: burned; REFILL: back into the deck; the way picked is spent with it)
     C = cardRefundCard(C, id, paid);   // (KELVIN+CROSS's REFUND: what was paid for it)
     if (C.instinct > 0) { _cb.inst.level -= C.instinct; _cbRefresh(); }   // (its Instinct, paid: back if it is taken back)
@@ -5112,13 +5108,6 @@ function _cbTcSelf(f, C, live, mates, word) {
     if (C.kindle) {   // KINDLE (the owner's edit: "Matching element for an action point"): 1 energy of its own element, made; its action point spent, as a block's is
         _cbEnMake(f, f.element); if (_cb.acted.has(f)) _cbSecondUse(f); _cb.acted.add(f); _cb.kindled = true; word(f, "+1 " + lab(f.element)); const k = cardDraw(f, C.cards, C.name);
         return C.name + " · +1 " + lab(f.element) + " ENERGY · " + cardDrawSay(_cb, k, C.cards);
-    }
-    if (C.conduit) {   // CONDUIT: up to 2 of its energy to the ally holding the least (a tie: the nearest), that ally's own element first (it is kept there)
-        const a = E.on.get(f) || [], to = mates.slice().sort((p, q) => ((E.on.get(p) || []).length - (E.on.get(q) || []).length) || (_cbHexDist(f, p) - _cbHexDist(f, q)))[0];
-        const pickEl = () => { const i = a.indexOf(to.element); return i >= 0 ? i : 0; }; let k = 0;
-        while (a.length && k < C.conduit) { const el = a.splice(pickEl(), 1)[0]; let b = E.on.get(to); if (!b) { b = []; E.on.set(to, b); } b.push(el); k++; }
-        if (!a.length) E.on.delete(f); word(to, "+" + k + " ENERGY");
-        return C.name + " · " + n(k, "ENERGY", "ENERGY") + " TO " + (typeof unitTypeLabel === "function" ? unitTypeLabel(to) : "AN ALLY");
     }
     if (C.field) { let k = 0; for (const e of live) if (_cbHexDist(f, e) <= C.field) { _cbTcStatus(e, C.status, C.turns, f); k++; } const b = C.fieldBurn ? cardFoeBurn(f, C.fieldBurn * k, C.name) : 0; return C.name + " · " + n(k, "ENEMY", "ENEMIES") + " GLITCHED" + (b ? " · " + n(b, "CARD", "CARDS") + " BURNED" : ""); }   // JOLT
     if (C.cap) { const k = cardDraw(f, C.cards, C.name); f._cbCap = (f._cbCap || 0) + C.cap; return C.name + " · " + cardDrawSay(_cb, k, C.cards) + " · ITS NEXT SECONDARY 1 LESS"; }   // CAPACITOR

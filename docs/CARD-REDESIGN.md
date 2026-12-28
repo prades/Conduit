@@ -611,7 +611,7 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 | Card | From | To |
 |---|---|---|
 | OVERCHARGE | MOREWATT! | GRUDGE HEAVY |
-| CONDUIT | MOREWATT! | ELSEWHERE |
+| CONDUIT (removed the same day, §6.13; MISWIRE in its place) | MOREWATT! | ELSEWHERE |
 | BAIT | ELSEWHERE | MOTHERWALL |
 | WARP FIELD | ELSEWHERE | MOREWATT! |
 | CORRODE | HONEYBANE | GRUDGE HEAVY |
@@ -635,7 +635,7 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 
 **As built** (2026-12-28; `js/cardburn.js` THE COMPANY PLAN, `js/cardbattle.js`, `js/circuitcards.js`; tests `tests/companies.js`). *What the plan left open was settled by the agent; every line here is provisional.*
 - **OVERLOAD:** OVERCHARGE 2.5 times (was double); CORRODE SHREDDED 3 turns; CRUSHING TIDE 75% of a basic hit (was half); BLINDSIDE double; HEAVY PETAL 12% each, up to 120%; FIREWALL BURNING 3 turns; HEAT SEEKER +80%; CAUTERIZE 40%. CORRODE's REFILL is off. FIRE's three keep the element's own ways: HEAT SEEKER can also be CHEAP (each BURNED).
-- **The traits that came with a new company:** WARP FIELD, REAP THE ROT and EARLY BLOOM have MULTIPACK (1 energy less after another MOREWATT! card that round, so REAP THE ROT and EARLY BLOOM can be free); CONDUIT has NEVER HERE; OVERCHARGE lost MULTIPACK; CRUSHING TIDE lost NEVER HERE.
+- **The traits that came with a new company:** WARP FIELD, REAP THE ROT and EARLY BLOOM have MULTIPACK (1 energy less after another MOREWATT! card that round, so REAP THE ROT and EARLY BLOOM can be free); CONDUIT had NEVER HERE (MISWIRE has it since, §6.13); OVERCHARGE lost MULTIPACK; CRUSHING TIDE lost NEVER HERE.
 - **WARRANTY:** BAIT guards your OTHER followers: it comes back when none of them took damage, whatever its own follower took; with nobody else standing there is none. PERMAFROST's looks at its own follower.
 - **HAZMAT** dumps 1 for each attacker, once each (BASTION's precedent). **BREAKWATER**'s hit with nothing old enough to bring back spends none of its three.
 - **FIREWALL and CAUTERIZE** are refused with no other card to BURN (as FEED THE FIRE); **COLD PACK** with no ICE energy banked, a card on ice already or nothing to put there. FIREWALL burns only the attacker its first hit came from.
@@ -645,6 +645,25 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - **Four companies or more in every element** now (a test counts them).
 - **Not measured:** the damage each adds in a battle. Seen in a robot's own battles: `FACILITY-CIRCUIT.md` §4.
 - **Still open:** MOTHERWALL at 23 cards with METAL's; HEAVY PETAL growing faster with the species' SOAK UP and RETURN (§7).
+
+### 6.13 The cards that moved energy, after harvesting (the owner, 2026-12-28; **Implemented** in build `2026-11-17zp`)
+**Why:** the owner, of CONDUIT: "I want you to search for other cards that do similar effects, because the new way that I am building the game is where you can harvest energies from your followers and then obviously put them onto other followers"; then "should probably change the relevant cards that you mentioned". Harvesting is the rule of 2026-12-27 (`DECK-ECONOMY.md` §5b: a follower's energy into your bank, free, on your turn). Checked in the code at `2026-11-17zo`: four energies moved from one follower to another that way at Instinct level 1, no energy and no turn spent.
+
+| Card | Was | Now (the owner's picks by question box) |
+|---|---|---|
+| CONDUIT (tactic, 1) | up to 2 of its energy to the ally with the least, for its turn | **removed** ("Just remove"); a save's copies are paid back in shards |
+| TRANSFER (Technomancer, level 1) | one follower's energy to another | **CONVERTER** (its name the owner's pick): all the energy on one of yours turns into its own element, so it stays when the round ends and adds the matching +10% |
+| GRID LINK (Technomancer, level 3) | for a round, any follower's energy pays for any other | **"Steady supply"**: each of your next 3 rounds starts with 1 more energy in your bank |
+| FULL TANK (equip) | 2 energy to start; 10% more damage taken for each energy on it | the same, and **its starting energy is locked** ("Lock its energy"): it cannot go to your bank |
+
+**Left as they are:** HOLD CHARGE (the bank keeps only as much as your Instinct level), SPARE CHANGE (still 1 free energy), the cards that make energy (KINDLE, POWER SHARE, RESTORE, CASH OUT, CHARGED WIRING, ARC CAPACITOR, DYNAMO), and DISCHARGE and MISWIRE, which pay for energy piled on one follower and are worth watching now that piling it is free.
+
+*The agent's, provisional:*
+- **MISWIRE to ELSEWHERE** (from MOREWATT!: NEVER HERE for MULTIPACK). Without CONDUIT, ELECTRIC had three companies, and §6.12 asks four. It has the picture made for CONDUIT, a bolt posted in at one door and out at two others.
+- **CONVERTER** is refused, nothing spent, on a follower with no energy or with only its own. The energy cards stay the new element for the rest of the battle: they are discarded, and dug up, as that. A MOLLUSK's pearl stays a pearl.
+- **GRID LINK's energy** takes your followers' elements by turn, slot 1, 2, 3. It comes after the draw. With the bank full it goes to your hand; with that full too it is lost, and the log says so. Played again while it runs, it lasts 3 rounds more.
+- **FULL TANK:** the locked energy is spent before any other of that element, wears a small padlock on the follower's card, and is locked again if its cost is taken back. CONVERTER does not unlock it.
+- **The robots** have no class cards and wear no FULL TANK, and none held CONDUIT, so they need no match.
 
 ## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; of building the draft with the agent's three picks: "That sounds great."; **Implemented** in build `2026-11-17zn`, `js/habits.js`; as built, at the end)
 What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, provisional.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.

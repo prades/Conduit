@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: the cards that moved energy change, since harvesting does it for free (2026-12-28, build `2026-11-17zp`, branch `claude/zen-cerf-3m8mq5`)
+- **The owner:** "the new way that I am building the game is where you can harvest energies from your followers and then obviously put them onto other followers"; "should probably change the relevant cards that you mentioned"; then by question box: CONDUIT "Just remove"; TRANSFER "Change the element", named "CONVERTER"; GRID LINK "Steady supply"; FULL TANK "Lock its energy".
+- **Passed over:** for CONDUIT, harvesting an enemy, overfilling the bank, a payoff for harvesting, drawing as you harvest, trading with an enemy, copying the harvest, a lightning harvest; for GRID LINK, a bigger bank, shared power, shared damage, a healing harvest, shared strengths.
+- **The agent's, provisional:** MISWIRE to ELSEWHERE in CONDUIT's place; the details. `CARD-REDESIGN.md` §6.13.
+- **Supersedes** GRID LINK's borrowed energy going home on RESET (2026-12-20): nothing is borrowed now.
+
 ### 2026-12-27 — A positioned follower can be called back; no positioning in a battle; a long press's INFO is the creature's info page
 - **Decision** (the owner): "whenever a follower is positioned, you can call them back"; "whenever you long press on a creature, it says info. Make sure that brings up a proper info page about the creature"; "I shouldn't be able to position my creatures inside of a creature battle".
 - **Then, RE-ROLL off the ring** (the owner, the same day): "get rid of that re-roll option. The other ones are cool, I guess." It was off the roster since 2026-12-12: nothing offers it on an iPad now.
