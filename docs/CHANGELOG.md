@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-11-17zw` · branch `claude/zen-cerf-3m8mq5` (over main's `zs`; not on main) · THE COMPANIES' CHALLENGES: A SPONSOR FOR YOUR DECK
+### Build `2026-11-17zw` · branch `claude/zen-cerf-3m8mq5` (over main's `zu`; not on main) · THE COMPANIES' CHALLENGES: A SPONSOR FOR YOUR DECK
 - **The owner:** "build the company challenges", of the second, easier list (`CARD-REDESIGN.md` §5.2).
 - **A deck can have a sponsor**, one of six companies, picked on the deck's screen. It needs 8 of that company's cards in the deck.
 - **Three challenges at a time**, five levels a company, 90 in all. They count in every card battle against a robot, won or lost, and carry on from battle to battle. A FORFEIT, the tutorial and the test chamber do not count.
@@ -14,7 +14,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Saved** with the game, kept over a NEW GAME as your cards are.
 - **Provisional (the agent's):** every number, the words of the challenges, the 8 cards. OFFBRAND and DOUBLE EIGHT sponsor nobody.
 - **Files:** `js/reputation.js` (new); `js/cardbattle.js`, `js/cardburn.js`, `js/helpers.js`, `js/combat.js`, `js/circuit.js`, `js/decks.js`, `js/facilitysave.js`, `js/cards.js`, `js/cardsui.js`, `js/packopen.js`, `game.html`; `tests/reputation.js` (new).
-- **Verified:** VERIFIED_LINE
+- **Verified:** `tests/reputation.js` (new, 17 checks: every kind of count tried in battles of cards, a whole battle won and paid, prices, save, the screens in a real browser); the suites it touches; screens looked at in a browser at 1180 by 820. **Not verified:** on an iPad; levels 2 to 5 played through by a person.
+
+### Build `2026-11-17zu` · branch `claude/element-chart` (over main's `zs`) · EVERY FOLLOWER EASES BACK TO REST AFTER ITS ATTACK
+- **The owner,** asked whether every follower should ease back to rest after attacking instead of freezing in the attack pose: "3. Yes".
+- **In a card battle,** once a follower's turn is over its body plays the attack's motion on to its end, slower and slower (about a quarter of a second), and stands at rest. Before, the 21 forms that strike with their body stayed as their turn left them until they acted again. A robot's forms do the same. A look only: no hit, number or order changed.
+- `js/cardbattle.js` `cardBattleRest`, `js/npc.js` `updateNPC`; `view3d/attacks_metal.js` no longer does it on its own for METAL's three.
+- **Verified:** the new suite `attackrest` (every form's everyday attack, the second attacks and Ultimates, a robot's forms); the full run on this build merged with main's `zs` (commit `14518808`): 171 suites, all passing; QUILLSTONE, FROST MAW and HYDRA STONE looked at in a battle in a browser before and after. Not seen on an iPad.
 
 ### Build `2026-11-17zs` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17zr`) · SIR SALVAGE, METAL'S ROBOT, AND METAL FOR EVERYONE WHO BEATS HIM
 - **The owner:** "C" (his look, THE WANDERING COLLECTOR); "SIR SALVAGE: build him now"; "after 2 wins"; "METAL egg, first win"; "METAL cards: after you beat him" (`METAL-LINE.md` §7).
@@ -32,7 +38,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner:** "Metal energy let's do 20. versions"; of the sheet, the hot bar circled: "This one actually".
 - **METAL ENERGY's picture** is a brushed steel bar with one end white-hot, in place of the cut diamond with its ring. A look only. METAL is still had only in the test chamber.
 - `img/cards/energy_metal.png`, `design/cards/energy/`; `METAL-LINE.md` §6.
-- **Verified:** the suites `images`, `bundle`, `index`, `bible`, `catalog`, `energycards`, `metalmoves`, `testchamber`, `uniform`, all passing; the card looked at in a battle's hand in a browser at 1180 by 820 (`design/evolutions/metal/rounds/energy-in-game.jpg`). Not seen on an iPad.
+- **Verified:** the suites `images`, `bundle`, `index`, `bible`, `catalog`, `energycards`, `metalmoves`, `testchamber`, `uniform`, all passing; the card looked at in a battle's hand in a browser at 1180 by 820 (`design/evolutions/metal/rounds/energy-in-game.jpg`). On main 2026-12-28 on the owner's "Yes, push the hot bar live"; the full run on the build as pushed: 170 suites, all passing. Not seen on an iPad.
 
 ### Build `2026-11-17zq` · branch `claude/zen-cerf-3m8mq5` (over its own `zp`; not on main) · METAL'S NINE CARDS: FORGE AND THE PLATES (TEST CHAMBER ONLY)
 - **The owner:** "METAL CARDS: build them now", after going through them one by one (`CARD-REDESIGN.md` §6.11).

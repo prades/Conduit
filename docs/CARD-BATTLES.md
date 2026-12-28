@@ -378,6 +378,12 @@ Each follower is dealt 3 cards a round from its own deck, MOVE always there; BLO
 - A follower that is down: its cards greyed out.
 - No enemy left mid-turn; the squad wiped out; the player leaving the battle area.
 
+### 2.101 Eased back to rest (the owner, 2026-12-28; built in `2026-11-17zu`)
+- **The owner,** asked whether every follower should ease back to rest after attacking instead of freezing in the attack pose: "3. Yes".
+- Everyone but the one whose turn it is holds still (`cardBattleHolds`), and one held was not stepped, so the motion of its attack stopped where its turn left it. Held, it now plays on to its end, slower and slower (from where a turn leaves it, about 17 frames; the pace the agent's, provisional), and the follower is at rest: `cardBattleRest` (`js/cardbattle.js`), called by `updateNPC` (`js/npc.js`).
+- Both sides. A look only: every hit lands as its attack begins. A second attack or an Ultimate that is its turn alone keeps its own motion, and no everyday attack is played after it.
+- Checked by `tests/attackrest.js`.
+
 ### 2.86 The deal (the owner, 2026-11-29; built in `2026-11-17eq`)
 "Whenever it's the next creature's turn and the cards show up, make them pop to the screen one by one and like stop and nestle into place like a NFL roster card." When the band switches to a new one's turn, its cards come in one after another, 90 ms apart, each 460 ms: big and tilted from below, a little past its place, then settling into it (`CARD_DEAL`, js/cardbattle.js; `cbDeal`, game.html). The look only: a card can be dragged as before; a card redrawn later in the turn does not deal again; still for reduced motion. The timings and the motion are the agent's, provisional.
 

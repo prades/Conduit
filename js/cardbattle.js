@@ -2077,6 +2077,18 @@ function cardBattleHolds(a) {
     if (_cb.foes.indexOf(a) >= 0) return true;
     return a !== (typeof player !== "undefined" ? player : null) && _cbMine(a);
 }
+// EASED BACK TO REST (the owner, 2026-12-28, asked whether every follower should ease back to rest after attacking instead of freezing in the attack pose: "Yes"; found 2026-12-27): one that holds still
+// is not stepped, so the motion of its attack (attackAnim, 0 to PI, 0.18 a frame: js/npc.js) stopped where its turn left it, about 2.0, and its body stayed in the attack until it acted again. Held, its
+// motion now goes on to its end, slower and slower (at most the game's own 0.18 a frame, at least 0.03: from 2.0 about 17 frames), and it is at rest. A look only: every hit lands as its attack begins.
+// Both sides (a robot's forms are held the same way). In its own turn it is left alone (a second attack or an Ultimate that is its turn alone has its own motion); such a one, its everyday attack's
+// motion never begun, is at rest as its turn ends. Called for each one held (js/npc.js updateNPC).
+function cardBattleRest(a) {
+    if (!a || !a.isFollower || a.state !== "attack") return; const T = _cb.turn, f0 = _cbF();
+    if (T && ((T.who === "act" && a === T.f) || (T.who === "foe" && a === T.a))) { a._cbRestOwn = f0; return; }
+    const q = a.attackAnim || 0, left = Math.PI - q, own = a._cbRestOwn >= f0 - 1; a._cbRestOwn = -9;
+    if (left <= 0.031 || (own && !q)) { a.attackAnim = 0; a.state = "idle"; return; }
+    a.attackAnim = q + Math.max(0.03, Math.min(0.18, left * 0.16));
+}
 function _cbCdLeft(f, id) { const m = _cb.cd.get(f); return m && m[id] > 0 ? m[id] : 0; }
 function _cbNearest(from, list) { let best = null, bd = Infinity; if (typeof rockHid === "function" && list.some(rockHid)) { const L = list.filter(t => !rockHid(t)); if (L.length) list = L; }   /* (JUST A ROCK, AMBERLASH: nobody's first pick, js/rockmoves.js) */ for (const t of list) { const d = Math.hypot(t.x - from.x, t.y - from.y); if (d < bd) { bd = d; best = t; } } return best; }
 // EACH FOLLOWER ITS CARD (the owner, 2026-11-17: "the battle turns should allow each of my followers to attack. It's only allowing one per turn, and the enemy gets two"; superseding §2.2's one card a
