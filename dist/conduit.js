@@ -1317,6 +1317,11 @@ const SFX_MAKE = (() => {
         ready: [-32, () => { motor(0, 170, 760, 170, 0.36); hiss(176, 1800, 6000, 4, 0.8); tone(178, 1250, 26, 0.7); }, 'ready3', 0.42],
         ult: [-24, () => { slam(0, 1.1); hiss(10, 360, 5200, 900, 0.95, 0.1, 160, 900); motor(10, 84, 62, 820, 0.26); }, 'ult8', 0.42],
         ultfoe: [-24, () => { slam(0, 1.2); motor(110, 150, 420, 210, 0.36); rattle(326, 0.6, 0.6); motor(360, 420, 230, 150, 0.36); clunk(520, 1.1, 260); motor(570, 230, 90, 240, 0.34); clunk(816, 0.9, 200); }, 'ult11', 0.42],
+        tear: [-32, () => { for (let i = 0; i < 7; i++)
+                snap(i * 21 + 14 * Math.abs(rnd()), 0.35 + 0.4 * Math.abs(rnd()), 7600); hiss(150, 900, 5200, 180, 0.7, 0.75, 2200, 9500); snap(334, 1, 8200); }, 'tear2', 0.2],
+        flip: [-35, () => { hiss(0, 700, 3600, 120, 0.3, 0.8, 1300, 6400); snap(150, 1, 6200); }, 'flip1', 0.2],
+        rare: [-28, () => { clink(0, 0.5, 0.6, 12); hiss(30, 1600, 5200, 230, 0.16, 0.7); for (let i = 0; i < 5; i++)
+                rattle(70 + i * 44, 0.35, 0.6); clunk(300, 1.6, 240); clink(300 + 2, 0.7, 0.5, 14); tone(300 + 120, 1250, 20, 0.6); tone(300 + 186, 1250, 20, 0.6); tone(300 + 252, 1650, 26, 0.7); }, 'rare6', 0.34],
     };
     const loud = b => { const w = Math.round(sr * 0.05); let m = 0; for (let i = 0; i < b.length; i += w >> 3) {
         let e = 0;
@@ -1477,6 +1482,7 @@ function sfxUltWatch() {
             was.delete(f);
     }
 }
+function sfxPack(id) { return sfx(id); }
 function sfxTap() { _sfxAfter("tap"); }
 if (typeof window !== "undefined" && window.addEventListener) {
     window.addEventListener("pointerdown", () => { _sfxPre = _sfxMenus(); _sfxWake(); }, true);
@@ -22398,6 +22404,8 @@ function _poByHand(P) {
                 const t = _poClamp(on.dir > 0 ? x / K.w : 1 - x / K.w, 0, 1);
                 if (t > K.t) {
                     _poTear(K, t, on.dir);
+                    if (t > 0.02)
+                        _poRip(K);
                     _poSpark(P, K.e._p.x - K.w / 2 + _poClamp(x, 0, K.w), K.e._p.y - K.h / 2 + K.cutY, 2, [K.light, "#ffffff"], { a: -1.57, w: 1.1, v: 260, l: 0.6, z: 0.7 });
                 }
                 if (K.t > 0.82)
@@ -22407,7 +22415,12 @@ function _poByHand(P) {
                 done(); } };
     });
 }
+function _poSfx(id) { if (typeof sfxPack === "function")
+    sfxPack(id); }
+function _poRip(K) { if (K.heard)
+    return; K.heard = true; _poSfx("tear"); }
 async function _poTorn(P) {
+    _poRip(P.pack);
     const K = P.pack, from = K.t, t0 = _cdNow(), ms = P.calm ? 40 : 260 * (1 - from) + 60;
     await new Promise((ok, no) => { const f = () => { if (P.over)
         return no(_PO_STOP); const q = _poClamp((_cdNow() - t0) / ms, 0, 1); _poTear(K, from + (1 - from) * q, K.dir); if (q < 1)
@@ -22474,7 +22487,7 @@ async function _poRun(P) {
     chips.forEach((c, i) => {
         _poPut(c, { x: P.w / 2 - c.offsetWidth / 2, y: top + 20, s: 0.4, o: 0 });
         c.style.zIndex = 8;
-        out.push(_poGo(P, c, { x: P.w / 2 + (i - (chips.length - 1) / 2) * 120 - c.offsetWidth / 2, y: Math.max(40, top - 60 - 20 * (i % 2)), s: 1, o: 1 }, 340, { delay: i * 90 }).then(() => _poGo(P, c, row[i], 420, { easing: "cubic-bezier(.5,0,.2,1)" })).then(() => _poSpark(P, row[i].x + 40, row[i].y, 6, [c._c, "#ffffff"], { v: 200, l: 0.5 })));
+        out.push(_poGo(P, c, { x: P.w / 2 + (i - (chips.length - 1) / 2) * 120 - c.offsetWidth / 2, y: Math.max(40, top - 60 - 20 * (i % 2)), s: 1, o: 1 }, 340, { delay: i * 90 }).then(() => _poGo(P, c, row[i], 420, { easing: "cubic-bezier(.5,0,.2,1)" })).then(() => { _poSfx("energy"); _poSpark(P, row[i].x + 40, row[i].y, 6, [c._c, "#ffffff"], { v: 200, l: 0.5 }); }));
     });
     cards.forEach((c, i) => out.push(_poGo(P, c, { y: K.e._p.y - K.h * 0.24 }, 460, { delay: 120 }).then(() => _poGo(P, c, stack(i), 420))));
     out.push(_poWait(P, 420).then(() => _poGo(P, K.e, { y: P.h + K.h, r: 5 }, 480, { easing: "cubic-bezier(.6,0,.9,.4)" })));
@@ -22500,6 +22513,7 @@ async function _poRun(P) {
             c.classList.remove("hot");
             P.ov.classList.remove("tense");
         }
+        _poSfx(hot ? "rare" : "flip");
         const f = _poFlip(P, c, hot ? 620 : 380, hot ? 204 : 192), g = _poGo(P, c, { x: mid.x, y: mid.y, s: big, r: 0 }, hot ? 560 : 340, { easing: "cubic-bezier(.2,1.5,.4,1)" });
         await _poWait(P, hot ? 300 : 170);
         _poSpark(P, mid.x, mid.y, 6 + (it.bars - 1) * 34, [col, "#ffffff"], { v: 120 + it.bars * 240, sx: O.W * big * 0.4, sy: O.H * big * 0.4, l: 0.6 + it.bars * 0.2 });

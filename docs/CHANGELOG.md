@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Not stamped · branch `claude/element-chart` (over build `2026-12-28o`; not on main) · A PACK OPENED HAS ITS SOUNDS
+- **The owner:** "Do the sounds for opening packs next"; of eighteen on a board (`design/sfx/packs.html`): "2 7 18".
+- **The foil torn:** crinkle and pull. **A card turned over:** a card's snap. **The last card, PRECISION or better:** a coin of its own, landing with its light. Each of the pack's energy landing: the energy coin. SKIP says none.
+- **Files:** `js/sfx.js`, `js/packopen.js`, `tests/sfx.js`, `tests/packopen.js`. `UI-STYLE.md` "Sounds".
+
 ### Build `2026-12-28o` · branch `claude/element-chart` (merged with main's `2026-12-28n`; on main on the owner's "Yes, push it live once the tests pass", 2026-12-28) · THE UNDERGROUND'S BATTLE AREA: beside a channel, Side Quest at its side
 - **The owner:** "We need a proper underground battle area, make it near a channel and spice it up a bit. Make sidequest hanging out on the side".
 - **Of the first draft, a set drawn for it:** "I don't like it"; "Real underground textures please". Removed.
