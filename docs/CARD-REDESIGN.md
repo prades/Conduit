@@ -145,6 +145,7 @@ Passed over: HONEYBANE healing with its poison, and all poison landing at once; 
 - **Seen on the deck screen.** (Passed over: a tab in the card shop; a person from each company.)
 - **Every pack in the shop is a company's** ("All card packs are company packs"), so the lower prices are for packs too. Built by another session on its branch: `CARD-SHOP.md` §5b there.
 - **New, not designed:** "down stairs you can buy repackaged packs from a dealer underground". The dealer may be the black-market dealer picked 2026-12-18 (`FACILITY-CIRCUIT.md` §0), a character owed an interview.
+- **Easier, and with the company's own cards** (the owner, 2026-12-28, of the first list: "I think these are good challenges, but I would like something easier, like maybe, for instance, healing followers with their cards specifically, or gathering energy for other ones."). The list below is the second, rewritten for it: each company has a plain job done with its cards that grows level by level, level 1 takes a battle or two, and the hardest feats are out (an enemy from full health to knocked out in one round, two rounds running with no damage, a win without a miss, an enemy moved 5 hexes in a round, 150 energy spent).
 
 **The agent's draft, for the owner's word:**
 - **The minimum: 8** of the sponsor's tactic cards in the deck, copies counted (SPARK holds 12 of GRUDGE HEAVY, SHELL 9 of MOTHERWALL, SHIFT 9 of ELSEWHERE). With fewer, nothing counts, and the screen says so.
@@ -154,40 +155,42 @@ Passed over: HONEYBANE healing with its poison, and all poison landing at once; 
 - **When:** done and paid as the battle ends, on its end screen; the next level's three start with the next battle. A sponsor can be changed any time out of battle; every company keeps its progress.
 - DOUBLE EIGHT sponsors nobody (it has no trait). The robots have no reputation: it is outside the battle, so nothing to match.
 
-| Company, and what it cares about | Level | Over many battles | A feat | With its cards |
-|---|---|---|---|---|
-| **GRUDGE HEAVY**: damage | 1 | Knock out 5 enemies | Knock out 2 enemies in one round | Play 10 of our cards |
-|  | 2 | Push enemies back 10 times | Take half an enemy's health with one hit | OVERLOAD 5 of our cards |
-|  | 3 | Knock out 15 enemies | Win by the end of round 5 | Put 2 of our cards on one attack, 5 times |
-|  | 4 | Take half an enemy's health with one hit, 10 times | Knock out 2 enemies with one attack | OVERLOAD 3 of our cards in one battle |
-|  | 5 | Knock out 30 enemies | Take an enemy from full health to knocked out in one round | Win by the end of round 4 with 5 of our cards played |
-| **MOTHERWALL**: blocking | 1 | Block 8 hits | Win with nobody knocked out | Play 10 of our cards |
-|  | 2 | Block 15 hits | Take no damage for a whole round | Get 5 of our cards back by WARRANTY |
-|  | 3 | Win 3 battles with nobody knocked out | Block 3 hits in one round | Guard 3 different followers with our cards in one battle |
-|  | 4 | Block 30 hits | Win with every follower above half health | Get 3 of our cards back by WARRANTY in one battle |
-|  | 5 | Win 5 battles with nobody knocked out | Take no damage two rounds running | Win with nobody knocked out and 6 of our cards played |
-| **MOREWATT!**: energy | 1 | Spend 20 energy | Use an Ultimate | Play 10 of our cards |
-|  | 2 | Put 4 energy on one follower, 5 times | Use an Ultimate by the end of round 4 | Play 2 of our cards in one round, 5 times |
-|  | 3 | Spend 60 energy | Spend 6 energy in one round | Draw 10 cards with our cards |
-|  | 4 | Use 8 Ultimates | Use 2 Ultimates in one battle | Play 3 of our cards in one round, 3 times |
-|  | 5 | Spend 150 energy | Knock out 2 enemies with one Ultimate | Win with 2 Ultimates used and 6 of our cards played |
-| **KELVIN+CROSS**: aim | 1 | Land 15 attacks | Win with 1 miss at most | Play 10 of our cards |
-|  | 2 | Land 10 attacks from 4 hexes away or more | Land 6 attacks in a row | Get energy back by REFUND 5 times |
-|  | 3 | Land 40 attacks | Hit one enemy with every follower in one round | Put 8 cards ON ICE |
-|  | 4 | Knock out 10 enemies from 4 hexes away or more | Win without missing | REFUND 3 times in one battle |
-|  | 5 | Land 100 attacks | Land 12 attacks in a row | Win without missing and with 6 of our cards played |
-| **HONEYBANE**: poison and healing | 1 | Poison 8 enemies | Have 2 enemies POISONED at once | Play 10 of our cards |
-|  | 2 | Heal your followers 10 times | Bring a follower from under a quarter of its health to over half | REFILL 5 of our cards |
-|  | 3 | Poison 20 enemies | Have 3 enemies POISONED at once | DUMP 10 enemy cards with our cards |
-|  | 4 | Heal your followers 25 times | Heal every follower in one round | REFILL 3 of our cards in one battle |
-|  | 5 | Knock out 15 POISONED enemies | Knock out an enemy with the poison itself | Win with every enemy POISONED and 6 of our cards played |
-| **ELSEWHERE**: moving things | 1 | Push, pull or swap enemies 8 times | Move 2 different enemies in one round | Play 10 of our cards |
-|  | 2 | Walk 60 hexes | Push an enemy into a wall or another enemy | Play 5 of our cards from your discard pile |
-|  | 3 | Push, pull or swap enemies 20 times | Win with every enemy moved at least once | TRADE 8 cards |
-|  | 4 | Make enemies miss 15 times | Move one enemy 5 hexes in one round | Play 3 of our cards from your discard pile in one battle |
-|  | 5 | Push, pull or swap enemies 50 times | Move every enemy in one round, with 3 of them standing | Win with every enemy moved and 6 of our cards played |
+- **GATHER** is energy harvested off a follower into the bank, or got from a card. **STOP** a hit: one of the company's guards is on when it lands. *(The agent's words.)*
 
-Every number is provisional, and each challenge is to be tried in the game before it is believed (is a level 5 feat possible against three forms; does a level take 2 to 8 battles).
+| Company, and what it cares about | Level | Three challenges | | |
+|---|---|---|---|---|
+| **GRUDGE HEAVY**: damage | 1 | Play 5 of our cards | Land 3 attacks with our cards on them | Knock out 3 enemies |
+|  | 2 | Land 8 attacks with our cards on them | Push enemies back 5 times | Knock out 2 enemies in one round |
+|  | 3 | OVERLOAD 5 of our cards | Knock out 10 enemies | Take half an enemy's health with one hit |
+|  | 4 | Land 25 attacks with our cards on them | Put 2 of our cards on one attack, 5 times | Win by the end of round 5 |
+|  | 5 | OVERLOAD 15 of our cards | Knock out 25 enemies | Knock out 2 enemies with one attack |
+| **MOTHERWALL**: blocking | 1 | Play 5 of our cards | Stop 3 hits with our cards | Block 5 hits |
+|  | 2 | Stop 8 hits with our cards | Get 3 of our cards back by WARRANTY | Win with nobody knocked out |
+|  | 3 | Guard 3 different followers with our cards | Block 15 hits | Take no damage for a whole round |
+|  | 4 | Stop 20 hits with our cards | Get 10 of our cards back by WARRANTY | Win 3 battles with nobody knocked out |
+|  | 5 | Stop 40 hits with our cards | Block 3 hits in one round | Win with every follower above half health |
+| **MOREWATT!**: energy | 1 | Play 5 of our cards | Gather 5 energy | Spend 15 energy |
+|  | 2 | Gather 5 energy with our cards | Put energy on every follower in one round | Use an Ultimate |
+|  | 3 | Gather 25 energy | Draw 5 cards with our cards | Play 2 of our cards in one round, 5 times |
+|  | 4 | Gather 15 energy with our cards | Spend 60 energy | Use 5 Ultimates |
+|  | 5 | Gather 75 energy | Play 2 of our cards in one round, 15 times | Use 2 Ultimates in one battle |
+| **KELVIN+CROSS**: aim | 1 | Play 5 of our cards | Land 3 attacks with our cards on them | Land 10 attacks |
+|  | 2 | Land 8 attacks with our cards on them | Put 3 cards ON ICE | Land 5 attacks from 3 hexes away or more |
+|  | 3 | Get energy back by REFUND 5 times | Land 30 attacks | Win with 1 miss at most |
+|  | 4 | Land 25 attacks with our cards on them | Put 10 cards ON ICE | Hit one enemy with every follower in one round |
+|  | 5 | Get energy back by REFUND 15 times | Land 80 attacks | Land 10 attacks in a row |
+| **HONEYBANE**: poison and healing | 1 | Play 5 of our cards | Heal your followers 3 times with our cards | Poison 3 enemies |
+|  | 2 | Heal your followers 8 times with our cards | REFILL 3 of our cards | Have 2 enemies POISONED at once |
+|  | 3 | Heal a follower that is under half health with our cards, 5 times | Poison 15 enemies | DUMP 5 enemy cards with our cards |
+|  | 4 | Heal your followers 25 times with our cards | REFILL 10 of our cards | Knock out 8 POISONED enemies |
+|  | 5 | Heal your followers 40 times with our cards | Heal every follower in one round | Have every enemy POISONED at once, with 2 or more standing |
+| **ELSEWHERE**: moving things | 1 | Play 5 of our cards | Move anyone 3 times with our cards, yours or theirs | Walk 20 hexes |
+|  | 2 | Move anyone 8 times with our cards | Push, pull or swap enemies 5 times | Move 2 different enemies in one round |
+|  | 3 | Play 3 of our cards from your discard pile | TRADE 3 cards | Push an enemy into a wall or another enemy |
+|  | 4 | Move anyone 25 times with our cards | Play 10 of our cards from your discard pile | Make enemies miss 10 times |
+|  | 5 | Move anyone 40 times with our cards | Push, pull or swap enemies 40 times | Win with every enemy moved at least once |
+
+Every number is provisional, and each challenge is to be tried in the game before it is believed (is each level 5 one possible against three forms; does level 1 take a battle or two, and level 5 about ten).
 **Draft pictures:** `../design/cards/reputation/` (`1-sponsor-on-the-deck.jpg`, `2-the-sponsor-page.jpg`), drawn over the real deck screen.
 
 ### 5.3 The rest
