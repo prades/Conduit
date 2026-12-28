@@ -12,6 +12,16 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-28 — What a card does is drawn behind its words, in its company's style
+- **Decision** (the owner, of the MODIFY cards): "an impact-like design in the back of these if they're extra damage, if they reduce damage and apply status make a different design"; energy cards' ground "that way" too. Then, of the first drafts: the gold crystals and the green drips refused ("I don't like these two"), and a soft glow on MOREWATT!'s flat cards refused ("Awkward look, mixing styles"): a drawing keeps to its company's style.
+- **The agent's, provisional:** every deck card, not MODIFY alone; which drawing a card with two effects shows; cards that move, heal, draw or trade left plain.
+- **Canonical:** `CARD-MAKERS.md` §4e; branch `claude/friendly-thompson-w581x0`, not stamped.
+
+### 2026-12-28 — Each card type has its own layout
+- **Decision** (the owner): "Let's make each card type have its own layout".
+- **The agent's, provisional:** the layouts themselves. **Superseded by it:** one layout for every company's card (2026-12-25).
+- **Canonical:** `CARD-MAKERS.md` §4d; same branch.
+
 ### 2026-12-28 — QUILLSTONE: its attack cut, and harder the less health it has
 - **Decision** (the owner, of abilities offered for it): "I told you it was too powerful and we should cut it attack and give it make it to where it hits harder the less HP it has".
 - **The agent's, provisional:** the cut to three quarters, up to 50% harder nearly down, the name HOT TEMPER.

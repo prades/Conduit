@@ -1093,6 +1093,9 @@
     .mk.ly-modify .fc-art { top: 180px; height: 107px; } .mk.ly-modify .fc-prod { left: 34px; top: -4px; width: 157px; height: 117px; }
     .mk.ly-modify .fc-name { top: calc(var(--gy) + 46px); } .mk.ly-modify .fc-low { top: calc(var(--gy) + 75px); bottom: 138px; }
     .mk.ly-modify .fc-kind.el { left: auto; right: 14px; top: 191px; z-index: 2; } .mk.ly-modify .fc-rar { z-index: 2; } .mk.ly-modify .fc-cost .fc-own { right: -14px; bottom: -5px; } .mk-motherwall.ly-modify .fc-mkn { bottom: 11px; } .mk-motherwall.ly-modify .fc-rar { bottom: 16px; } .mk-morewatt.ly-modify { --gy: 20px; } .mk-morewatt.ly-modify .fc-fx { margin-top: 3px; line-height: 1.13; } .mk-morewatt.ly-modify .fc-low { top: 92px; bottom: 136px; } .mk-morewatt.ly-modify .fc-line.long > div { font-size: 9.2px; gap: 2px; } .mk-morewatt.ly-modify .fc-line.long { gap: 0 4px; }
+    /* WHAT IT DOES, BEHIND ITS WORDS (docs/CARD-MAKERS.md §4e; js/cardmakers.js cardBackOf): the words edged in their own ground, so they read over the drawing */
+    .mk.bk { --hal: rgba(12, 13, 18, 0.95); } .mk-light.bk { --hal: rgba(255, 252, 244, 0.95); } .mk-morewatt.bk { --hal: rgba(24, 12, 56, 0.95); } .mk-offbrand.bk { --hal: rgba(222, 182, 128, 0.95); }
+    .mk.bk .fc-low, .mk.bk .fc-mkn { text-shadow: 0 0 2px var(--hal), 0 0 4px var(--hal), 0 0 7px var(--hal); }
     /* ACT TWICE: the picture cut in two, the same thing twice */
     .mk.ly-twice .fc-art { height: 177px; } .mk.ly-twice .fc-prod { left: 5px; top: 84px; width: 118px; height: 88px; } .mk.ly-twice .fc-prod.b { left: 104px; top: 66px; width: 118px; height: 88px; }
     .mk.ly-twice .fc-no.a { left: 62px; top: 56px; } .mk.ly-twice .fc-no.b { right: 14px; top: 42px; } .mk-morewatt.ly-twice { --gy: 23px; }

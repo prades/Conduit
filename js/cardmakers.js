@@ -83,7 +83,25 @@ function _cmKey(M, col) { return !col || col === "#fff" ? M.k : M.light ? _cfMix
 // Each has its frame in each maker's materials (img/goods/frame-<maker>-<layout>.webp, node tools/goods.js layouts); the places are game.html's .ly- rules. The words are the same words from the same model
 const CARD_LAYOUT = { modify: "modify", twice: "twice", team: "team", direct: "direct", resonance: "resonance", attach: "energy", worn: "worn" };
 function cardLayoutOf(type) { return Object.prototype.hasOwnProperty.call(CARD_LAYOUT, type) ? CARD_LAYOUT[type] : ""; }
-function cardMakerFrame(m, type) { const ly = cardLayoutOf(type); return "frame-" + m + (ly ? "-" + ly : ""); }
+// WHAT IT DOES, BEHIND ITS WORDS (docs/CARD-MAKERS.md §4e; the owner, 2026-12-28, of the MODIFY cards: "I would like an impact-like design in the back of these if they're extra damage, if they reduce damage
+// and apply status make a different design"; "If they supply energy design the bg that way"): a deck card's words lie on a drawing of what the card does, in its maker's colours:
+//   "impact"  extra damage: the panel struck and cracked     "guard"  damage reduced: a shield     "energy"  it gives energy: crystals and sparks     a status it puts on: that status's own
+//   ("burn", "poison", "slow", "shred", "soak", "glitch", "blind"; "surge": whichever status is its own). A card that does none of these (it moves, heals, draws) has the plain ground
+// Read from the card's own rule (js/decks.js, CARD_CHANCE), so a new card has its back without being listed. A card that does two of them shows the first of: energy, damage reduced, extra damage, a status;
+// CARD_BACK_SAID: the few the rule cannot tell. The pictures: node tools/goods.js backs (every back a card uses, in its maker's frame and its type's layout)
+const CARD_BACK_SAID = { guard_break: "impact", flashpoint: "burn", dirty_work: "energy", splash: "soak", linger: "surge", res_ember_forge: "impact", res_crosscurrent: "impact", res_quarry: "impact", res_thin_air: "impact", res_open_circuit: "energy" };
+const CARD_BACK_GIVES = ["kindle", "conduit", "reap", "spare", "teamEnergy", "teamOverdraft", "openStance", "dig"], CARD_BACK_LESS = ["cover", "intercept", "wall", "firm", "teamShield", "teamSoft", "teamBlast"],
+    CARD_BACK_MORE = ["expire", "full", "feed", "pyre", "chain", "discharge", "snow", "iced", "egg", "bulk", "gold", "haul", "luck", "tag", "lateBloom", "handoff", "catchwire", "focus", "roll", "quake", "cave", "slide", "tide", "sure", "stalk", "teamFallen", "teamShoulder"];
+function cardBackOf(id) {
+    if (Object.prototype.hasOwnProperty.call(CARD_BACK_SAID, id)) return CARD_BACK_SAID[id];
+    const d = typeof CARD_CHANCE !== "undefined" && Object.prototype.hasOwnProperty.call(CARD_CHANCE, id) ? CARD_CHANCE[id] : null, has = L => L.some(k => d[k]); if (!d) return "";
+    if (has(CARD_BACK_GIVES) || (d.restore && !d.team)) return "energy";
+    if (has(CARD_BACK_LESS) || (d.guard && !d.catchwire)) return "guard";
+    if (d.mult > 1 || (has(CARD_BACK_MORE) && d.sure !== true)) return "impact";
+    return d.status || (d.contagion || d.cloud || d.virulent ? "poison" : d.sure === true ? "surge" : "");
+}
+function cardMakerFrame(m, type, back) { const ly = cardLayoutOf(type), f = "frame-" + m + (ly ? "-" + ly : ""), b = back ? "frame-" + m + "-" + (ly || type) + "-" + back : ""; return b && typeof IMG_GOODS !== "undefined" && IMG_GOODS[b] ? b : f; }   // (back: what it does, where its picture is made)
+function cardMakerFrameOf(id, m, type) { return cardMakerFrame(m, type, cardBackOf(id)); }
 const CARD_LAYOUT_ROOM = { direct: 118 };   // (DIRECT's words' column: its name on two lines)
 // a card's face as its maker prints it (js/cardface.js cardFaceHTML's model; p: the parts it made, the gem and the type as they were)
 function cardMakerFaceHTML(o, m, p) {
@@ -94,7 +112,7 @@ function cardMakerFaceHTML(o, m, p) {
     const ly = cardLayoutOf(o.type), src = ly === "energy" ? (typeof imgSrc === "function" ? imgSrc("img/cards/energy_" + o.el + ".png") : "img/cards/energy_" + o.el + ".png") : goodsSrc(o.card);
     const pic = c => '<img class="fc-prod' + (c ? " " + c : "") + '" alt="" draggable="false" loading="lazy" src="' + src + '">';   // (its product: twice on an ACT TWICE card, once a follower on a TEAM card)
     const who = '<div class="fc-who">' + (o.role ? '<svg class="fc-ri" viewBox="0 0 16 16"><polygon points="' + _CF_HEX + '" fill="' + (CARD_FACE_ROLE[o.role] || p.col) + '"/></svg>' : "") + _cfaceEsc(ly === "worn" ? String(o.who || "").replace(/^Worn by (.)/, (q, a) => a.toUpperCase()).replace(/ only$/, "").replace(/([A-Z]{2})s$/, "$1S") : o.who) + "</div>";
-    return '<div class="fc-card mk mk-' + m + (M.light ? " mk-light" : "") + (ly ? " ly-" + ly : "") + (p.cost ? "" : " no-cost") + '" style="' + p.vars + '"><div class="fc-face" style="background-image:url(\'' + goodsSrc(cardMakerFrame(m, o.type)) + '\')"></div>'
+    return '<div class="fc-card mk mk-' + m + (M.light ? " mk-light" : "") + (ly ? " ly-" + ly : "") + (cardBackOf(o.card) ? " bk" : "") + (p.cost ? "" : " no-cost") + '" style="' + p.vars + '"><div class="fc-face" style="background-image:url(\'' + goodsSrc(cardMakerFrameOf(o.card, m, o.type)) + '\')"></div>'
         + '<div class="fc-art">' + (ly === "twice" ? pic("b") : ly === "team" ? pic("b") + pic("c") : "") + pic("") + (ly === "twice" ? '<i class="fc-no a">1</i><i class="fc-no b">2</i>' : "") + "</div>"
         + (ly === "worn" ? '<div class="fc-spec"><small>WORN BY</small>' + who + (o.rarityName ? "<small>RARITY</small><span>" + _cfaceEsc(o.rarityName) + "</span>" : "") + p.rar + "</div>" : p.rar)
         + '<div class="fc-kind' + (badge ? " el" : "") + '"' + (badge ? ' style="border-color:' + ec + '"' : "") + ">" + badge + _cfaceEsc(o.kind) + "</div>" + p.band + p.cost
@@ -109,7 +127,7 @@ function cardMakerFaceHTML(o, m, p) {
 // THE PICTURES BEFORE THEY ARE ASKED FOR: the seven frames, the letters and these cards' products fetched ahead, each once (a battle's deck as it begins, js/cardfan.js; the frames as the Cards sheet
 // opens), so a dealt card is never a blank one
 let _cmWarm = {};
-function _cmFrameOf(id) { const m = cardMakerOf(id); return m ? cardMakerFrame(m, typeof tacticIs === "function" && tacticIs(id) ? tacticType(id) : "worn") : ""; }   // (a card's frame: its maker's, in its type's layout)
+function _cmFrameOf(id) { const m = cardMakerOf(id); return m ? cardMakerFrameOf(id, m, typeof tacticIs === "function" && tacticIs(id) ? tacticType(id) : "worn") : ""; }   // (a card's frame: its maker's, in its type's layout)
 function cardMakersWarm(ids, frames) {   // (frames: only the frames these cards are printed in, not their products)
     if (typeof Image !== "function" || typeof document === "undefined") return 0; let n = 0;
     const get = k => { if (_cmWarm[k]) return; const im = new Image(); im.src = goodsSrc(k); _cmWarm[k] = /^frame-/.test(k) ? im : true; n++; };   // (the frames kept in hand: every card is drawn from them)

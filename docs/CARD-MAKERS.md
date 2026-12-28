@@ -57,7 +57,7 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
 
 ### Making or changing one (for a builder)
 1. A new card: add its id to its maker's `deck` or `gear` in `js/cardmakers.js` and its model to that maker's file in `design/cards/makers/studio/` (built from `kit.js`, three.js).
-2. `node tools/goods.js <card id>` bakes it (`frames` for the seven frames, a maker's name for all of its own, nothing for all 232: about a minute; `--sheet=file.png` for a look at them together).
+2. `node tools/goods.js <card id>` bakes it (`backs` too, for what it does behind its words, §4e; `frames` for the plain frames, `layouts` for each type's, §4d; a maker's name for all of its own, nothing for all 232: about a minute; `--sheet=file.png` for a look at them together).
 3. `node tools/images.js` (or the stamp) writes its fingerprint in `js/imgmap.js` (`IMG_GOODS`).
 4. `tests/cardmakers.js` fails for a card with no maker or no picture, a picture or a maker's line left behind by a removed card; `tests/cardface.js` measures every card's words in a real browser.
 
@@ -117,6 +117,33 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
   - DEADWEIGHT's attack picture sits higher in its window, so his hook shows (`UP`; `js/formcards.js` `FORM_CARDS.pic`).
   - **As built:** ten pictures more in `img/formcards/` (117). No effect picture for METAL: none of its attacks is Elemental. A second attack that is not Elemental and whose own words say "no damage" says NO DAMAGE under its name, not a damage type: FAST LANE alone (the BLIGHT SPIDER's TOXIC THREAD keeps TOXIC). LAUNCH THE TEAM says EACH FRIEND'S OWN HIT (the agent's words, provisional).
 - **Open:** second attacks with no picture of their own yet (`OPEN-QUESTIONS.md`); whether cards that grow by degrees light up; a real iPad.
+
+## 4d. Each card type its own layout (the owner, 2026-12-28; **Implemented**, branch `claude/friendly-thompson-w581x0`, not stamped, not on main)
+- **The ask:** "Let's make each card type have its own layout". The company still says what a card is made of; its type now says where the picture and the words go. Boards of all of them: `../design/cards/layouts/`.
+- **The layouts** (the agent's, provisional; `js/cardmakers.js` `CARD_LAYOUT`):
+
+| Type | Its layout |
+|---|---|
+| ACTION | the picture on top, the words under it: as every card was |
+| MODIFY | the words first, on a tab that plugs down into the picture: it goes onto one of your attacks |
+| ACT TWICE | the picture cut in two, 1 and 2 |
+| TEAM | three windows, one for each follower, the words in the middle |
+| DIRECT | a column of picture down the side, an arrow into the words |
+| RESONANCE | the picture is the whole place, the words under its horizon |
+| Gear | a shop's tag: a punched hole, the product in a window, WORN BY and its rarity beside it |
+| Energy | the crystal alone, its element on a strip (drawn; used once energy has a company, §4b) |
+
+- **How:** 56 frames, eight companies by seven layouts, baked from `design/cards/makers/studio/layouts.html` by `node tools/goods.js layouts` (`img/goods/frame-<maker>-<layout>.webp`); the places of the words are `game.html`'s `.ly-` rules. A place moved in one is moved in the other. The words are the same words.
+- **A follower's own cards** (its attack, MOVE and BLOCK) have a layout of their own already, §4c.
+
+## 4e. What a card does, drawn behind its words (the owner, 2026-12-28; **Implemented**, same branch, not stamped, not on main)
+- **The ask,** of the MODIFY cards: "I would like an impact-like design in the back of these if they're extra damage, if they reduce damage and apply status make a different design"; "If they supply energy design the b[g] that way".
+- **What there is:** extra damage, the panel struck and cracked; damage reduced, a shield; gives energy, power drawn into a bright core; and a drawing for each status a card puts on: BURNING flames, POISONED a bubbling pool and its fumes, SLOWED frost, SHREDDED claw marks, SOAKED water, GLITCHED broken blocks, BLINDED a crossed eye, and a splash for a card that works with any status (ELEMENTAL SURGE, LINGER). Pictures: `../design/cards/backs/`.
+- **Two redrawn on the owner's word:** the first energy (gold crystals) and the first poison (green drips): "I don't like these two".
+- **A drawing keeps to its company's style** (the owner, of the soft light on MOREWATT!'s energy cards: "Awkward look, mixing styles"): MOREWATT!, DOUBLE EIGHT and OFFBRAND are flat print, so theirs is flat: hard rays, dots, inked bolts, no glow (`backs.js`, `PAL`'s `pop`).
+- **Which card has which** is read from the card's own rule (`js/cardmakers.js` `cardBackOf`), so a new card has its drawing without being listed; the few the rule cannot tell are `CARD_BACK_SAID`. A card that does two of them shows the first of: gives energy, damage reduced, extra damage, a status.
+- **The agent's, provisional:** every deck card has one, not MODIFY alone; a card that does none of these (it moves, heals, draws, trades) keeps its plain ground; that order of four.
+- **How:** drawn as svg in `design/cards/makers/studio/backs.js` and baked into the frame, one picture for each company, layout and drawing in use (44): `node tools/goods.js backs` after a card comes or changes what it does, then `node tools/images.js`. `tests/cardmakers.js` fails for one missing or left over. A card whose picture is not made yet has the plain frame. The words are edged in their own ground so they read over it (`.mk.bk`).
 
 ## 5. Checked
 In Chromium at 1180 x 820 and 1024 x 768: the hand, a card raised, the deck sheet, the collection, the shop and a pack; every card's words measured. **Not seen on an iPad.** The names were not checked as trademarks (a quick web search of the five least ordinary found no company or game using them).

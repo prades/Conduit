@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17zm`; not stamped, not on main) · EACH CARD TYPE ITS OWN LAYOUT; WHAT A CARD DOES BEHIND ITS WORDS
+- **The owner:** "Let's make each card type have its own layout"; "an impact-like design in the back of these if they're extra damage, if they reduce damage and apply status make a different design"; "If they supply energy design the b[g] that way".
+- **Layouts:** MODIFY, ACT TWICE, TEAM, DIRECT, RESONANCE and gear each lay out their picture and words their own way, in their company's materials; ACTION as it was (`CARD-MAKERS.md` §4d).
+- **Behind the words:** cracks for extra damage, a shield for damage reduced, a bright core for energy, and a drawing for each status. A card that does none of these stays plain (§4e). A look only: no rule reads either.
+- **Fixed, live since 2026-12-25 (build `2026-11-17uu`):** the line on a piece of gear that says who can wear it was blank on every gear card: two functions had one name (`js/cardsui.js` `_cdWornBy`). Now `_cdFitsWho`, and a test refuses two functions of one name in the card files.
+- **Fixed:** a faint smudge outside motherwall's and DOUBLE EIGHT's bottom corner.
+- **Files:** `js/cardmakers.js`, `js/cardsui.js`, `js/packopen.js`, `game.html`, `tools/goods.js`, `design/cards/makers/studio/layouts.html` and `backs.js` (new), `img/goods/` (100 frames, 1.8 MB), `js/imgmap.js`, `tests/cardmakers.js`, `tests/cardface.js`.
+- **Verified:** every one of the 240 cards drawn in a real browser: no word cut, no badge on another; `cardmakers`, `cardface`, `packopen`, `images`, `bundle`. **Not verified:** the full run (owed before it goes on main); a real iPad.
+
 ### Branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17zm`; not stamped, not on main) · NO FOLLOWER HELD IN ITS ATTACK POSE; NINE MORE IN THE CATALOG; FOUR CARD PICTURES; QUILLSTONE'S HOT TEMPER
 - **The owner:** "Alright, get to work on all 5", of five offers; these are the first three and half the fourth.
 - **QUILLSTONE hits softer, and harder as it is hurt** (the owner: "it was too powerful and we should cut it attack and [...] make it to where it hits harder the less HP it has"): its two attack stats are three quarters of what they were, and HOT TEMPER, its new always-on ability, adds up to 50% as its health goes (`PASSIVES.md` §1b). A robot's the same. The numbers are the agent's, provisional.

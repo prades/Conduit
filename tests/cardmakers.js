@@ -40,8 +40,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('THE PICTURES (node tools/goods.js; js/imgmap.js IMG_GOODS)');
-    check('a product for each card and, for each maker, a frame and one in each layout (docs/CARD-MAKERS.md §4d), no picture of anything else; each a WebP with its own fingerprint in the map', () => {
-        const have = fs.readdirSync(path.join(ROOT, 'img/goods')).filter(f => f[0] !== '.').sort(), want = alive.concat(MAKERS.map(m => 'frame-' + m), ...MAKERS.map(m => LAYOUTS.map(t => 'frame-' + m + '-' + t))).map(n => n + '.webp').sort();
+    const backs = J(`[...new Set(tacticIds().filter(id => cardMakerOf(id) && cardBackOf(id)).map(id => 'frame-' + cardMakerOf(id) + '-' + (cardLayoutOf(tacticType(id)) || tacticType(id)) + '-' + cardBackOf(id)))]`);
+    check('a product for each card and, for each maker, a frame and one in each layout (docs/CARD-MAKERS.md §4d), and one with each back its cards use (§4e; node tools/goods.js backs), no picture of anything else; each a WebP with its own fingerprint in the map', () => {
+        const have = fs.readdirSync(path.join(ROOT, 'img/goods')).filter(f => f[0] !== '.').sort(), want = alive.concat(MAKERS.map(m => 'frame-' + m), ...MAKERS.map(m => LAYOUTS.map(t => 'frame-' + m + '-' + t)), backs).map(n => n + '.webp').sort();
         same(want.filter(f => have.indexOf(f) < 0).join(), '', 'missing'); same(have.filter(f => want.indexOf(f) < 0).join(), '', 'left over'); const map = J('IMG_GOODS'); same(Object.keys(map).length, want.length, 'the map');
         for (const f of have) { const b = fs.readFileSync(path.join(ROOT, 'img/goods', f)); same(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 12), 'RIFFWEBP', f); same(map[f.slice(0, -5)], crypto.createHash('sha1').update(b).digest('hex').slice(0, 8), f + '\'s fingerprint (node tools/images.js)'); }
         same(new Set(Object.values(map)).size, want.length, 'two cards of one picture');
@@ -49,8 +50,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('each has its 3D model in the studio (design/cards/makers/studio), so it can be baked again', () => {
         const src = MAKERS.map(m => rd('design/cards/makers/studio/' + m + '.js')).join('\n'); same(alive.filter(id => !new RegExp('\\b' + id + '\\b').test(src)).join(), '', 'no model');
     });
-    check('they are small: a card\'s product 90 KB at most, all of them under 9 MB (each comes when its card is shown)', () => {
-        let sum = 0; for (const f of fs.readdirSync(path.join(ROOT, 'img/goods'))) { const s = fs.statSync(path.join(ROOT, 'img/goods', f)).size; sum += s; ok(s < 90 * 1024, f + ' is ' + s); } ok(sum < 9 * 1024 * 1024, 'all: ' + sum);
+    check('they are small: a card\'s product 90 KB at most, all of them under 11 MB (each comes when its card is shown; 9 MB till the layouts and the backs, 2026-12-28)', () => {
+        let sum = 0; for (const f of fs.readdirSync(path.join(ROOT, 'img/goods'))) { const s = fs.statSync(path.join(ROOT, 'img/goods', f)).size; sum += s; ok(s < 90 * 1024, f + ' is ' + s); } ok(sum < 11 * 1024 * 1024, 'all: ' + sum);
     });
 
     group('THE CARD (cardMakerFaceHTML)');
@@ -64,9 +65,17 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('each card type has its own layout (the owner, 2026-12-28: "Let\'s make each card type have its own layout"): its class, its frame and its parts; ACTION the one there was, with no class of its own', () => {
         const T = J(`tacticIds().map(id => [id, tacticType(id), cardFaceHTML(tacticFaceModel(id))]).concat(${JSON.stringify(gear)}.map(id => [id, 'worn', cardFaceHTML(_cdFaceModel(equipCard(id), ''))]))`), seen = {}, bad = [], n = (h, s) => h.split(s).length - 1;
         for (const [id, t, h] of T) { seen[t] = 1; const ly = (h.match(/ ly-(\w+)/) || [])[1] || '', pics = n(h, '<img class="fc-prod');
-            if (ly !== (t === 'action' ? '' : t)) bad.push(id + ' ' + t + ' as ' + ly); if (h.indexOf('/frame-' + made[id][0] + (ly ? '-' + ly : '') + '.webp') < 0) bad.push(id + ' frame');
+            if (ly !== (t === 'action' ? '' : t)) bad.push(id + ' ' + t + ' as ' + ly); { const bk = run(`cardBackOf(${JSON.stringify(id)})`); if (h.indexOf('/frame-' + made[id][0] + (bk ? '-' + t + '-' + bk : ly ? '-' + ly : '') + '.webp') < 0) bad.push(id + ' frame'); if (/ mk[^"]* bk[ "]/.test(h) !== !!bk) bad.push(id + ' its words\' edge'); }
             if (pics !== (t === 'twice' ? 2 : t === 'team' ? 3 : 1)) bad.push(id + ' ' + pics + ' pictures'); if (n(h, 'class="fc-no ') !== (t === 'twice' ? 2 : 0)) bad.push(id + ' its numbers'); if (n(h, 'class="fc-spec"') !== (t === 'worn' ? 1 : 0)) bad.push(id + ' its column'); }
         same(bad.join(' / '), '', 'layouts'); same(Object.keys(seen).sort().join(), 'action,direct,modify,resonance,team,twice,worn', 'every type has a card');
+    });
+    check('what a deck card does is drawn behind its words (the owner, 2026-12-28: "an impact-like design in the back of these if they\'re extra damage, if they reduce damage and apply status make a different design", "If they supply energy design the bg that way"): read from its rule, none on a card that does none of them, none on gear', () => {
+        const B = J(`tacticIds().map(id => [id, cardBackOf(id), CARD_CHANCE[id].mult || 1, !!CARD_CHANCE[id].guard, CARD_CHANCE[id].status || '', cardFacePlain(tacticFaceModel(id).fx)])`), by = Object.fromEntries(B.map(r => [r[0], r[1]])), bad = [];
+        for (const [b, ids] of Object.entries({ impact: 'heavy_blow guard_break overcharge raw_power shatter_tc wrecking_ball poke focus quake for_the_fallen res_ember_forge', guard: 'perfect_block brace gabion hunker shield_wall cover hold_the_line blast_shield huddle', energy: 'kindle power_share spare_change overdraft open_stance pay_dirt dirty_work restore', burn: 'inferno_lash flashpoint', poison: 'seep upheaval noxious_cloud contagion', slow: 'pierce tremor_step', shred: 'corrode mark', soak: 'splash riptide tidal_surge', glitch: 'static_field', blind: 'void_pull', surge: 'elem_surge linger', '': 'breakthrough attune planted_feet dump_truck mend rain_check quick_step swap' }))
+            for (const id of ids.split(' ')) if (by[id] !== undefined && by[id] !== b) bad.push(id + ' is ' + (by[id] || 'plain') + ', not ' + (b || 'plain'));
+        for (const [id, b, mult, guard, st, fx] of B) { if (mult > 1 && b !== 'impact' && b !== 'energy') bad.push(id + ' hits harder: ' + b); if (st && mult <= 1 && !b) bad.push(id + ' puts on ' + st + ' and is plain'); if (/POISONED|BURNING|SHREDDED|SLOWED|SOAKED|GLITCHED|BLINDED/.test(fx) && !b) bad.push(id + ' names a status and is plain'); }
+        same(bad.join(' / '), '', 'backs'); same(J(`${JSON.stringify(gear)}.filter(id => cardBackOf(id))`).join(), '', 'gear with a back');
+        ok(run(`cardMakerFrame('grudge', 'modify', 'no_such_back')`) === 'frame-grudge-modify', 'a back with no picture yet: the plain frame');
     });
     check('every piece of gear says who wears it, on its face and in its model (its line was lost from 2026-12-25 to 2026-12-28, when a second _cdWornBy took the first\'s name)', () => {
         const bad = J(`${JSON.stringify(gear)}.map(id => { const c = equipCard(id), m = _cdFaceModel(c, ''), h = cardFaceHTML(m).split('class="fc-who">')[1] || ''; return [id, m.who, h.split('</div>')[0].replace(/<svg.*?<\\/svg>/g, '')]; })`).filter(r => typeof r[1] !== 'string' || !/follower|only|you/i.test(r[1]) || !r[2]); same(bad.join(' / '), '', 'no one to wear it');
