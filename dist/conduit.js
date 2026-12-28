@@ -75896,7 +75896,7 @@ function clinicApply(d) {
 /* js/norefunds.js */
 const NOREFUNDS = {
     machine: "sd_norefunds",
-    price: { share: 0.1, heat: 12, least: 1, most: 0.4 },
+    price: { heat: 12, least: 1, most: 0.4 },
     high: 1.5,
     can: { price: 70, cards: 4, energy: 2, odds: { unrefined: 60, refined: 30, precision: 10 }, lean: 0.5, back: 0.5 },
     wake: 4.5, sleep: 6.5, thirst: 150,
@@ -75908,19 +75908,20 @@ const NR_MOODS = {
     cheers: [["GOOD AS NEW!", "ALMOST!"], "THANK YOU."], drinking: [["REFRESHINGLY", "FAIR PRICES!"], "INSERT CARD."], thirsty: [["LEAVING?", "BUT I'M THIRSTY!"], "PLEASE COME AGAIN."], hello: [["QUENCH", "YOUR DECK!"], "INSERT CARD."]
 };
 let nrOpen = false, _nr = { ate: {}, can: {}, sold: 0, drunk: 0 }, _nrv = null;
-function _nrShop(id) { return Math.round((typeof shopBaseValue === "function" ? shopBaseValue(deckKeyTactic(id)) : 0) * NOREFUNDS.price.share); }
+function _nrShare() { return typeof EQUIP_MARKET !== "undefined" ? EQUIP_MARKET.sell : 0.1; }
+function _nrShop(id) { return Math.round((typeof shopBaseValue === "function" ? shopBaseValue(deckKeyTactic(id)) : 0) * _nrShare()); }
 function norefundsCanCopies(id) { return Math.min(tacticOwned(id), _nr.can[id] | 0); }
 function norefundsPrice(id, plain) {
     const N = NOREFUNDS.price, base = typeof shopBaseValue === "function" ? shopBaseValue(deckKeyTactic(id)) : 0;
     if (!(base > 0))
         return 0;
     const heat = (typeof marketRating === "function" ? marketRating(deckKeyTactic(id)) : 1000) / 1000;
-    let p = Math.min(base * N.most, base * N.share * Math.pow(heat, N.heat));
+    let p = Math.min(base * N.most, base * _nrShare() * Math.pow(heat, N.heat));
     if (typeof tacticD8 === "function" && tacticD8(id))
-        p = Math.min(p, base * N.share);
+        p = Math.min(p, base * _nrShare());
     p *= Math.pow(0.5, _nr.ate[id] | 0);
     if (!plain && norefundsCanCopies(id) > 0)
-        p = Math.min(p, base * N.share * NOREFUNDS.can.back);
+        p = Math.min(p, base * _nrShare() * NOREFUNDS.can.back);
     return Math.max(N.least, Math.round(p));
 }
 function norefundsArrow(id, p) { const s = _nrShop(id); p = p === undefined ? norefundsPrice(id) : p; return p > s ? 1 : p < s ? -1 : 0; }

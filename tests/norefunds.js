@@ -45,16 +45,20 @@ function same(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new 
     group('HIS PRICE');
     check('a card that has done nothing: what the card shop pays; a hot one much more, a cold one nearly nothing, always at least ◆1 and never as much as the shop sells it for', () => {
         const bad = J(`(function(){ __fresh(); const out = []; for (const id of tacticIds()) { const key = 'tactic:' + id; if (!(shopBaseValue(key) > 0)) continue; tacticAdd(id, 1); __R(id, 1000); const lv = norefundsPrice(id), sh = shopSellPrice(key); if (Math.abs(lv - sh) > 0.51) out.push([id, 'level', lv, sh]);
-            __R(id, 850); const c = norefundsPrice(id); if (!(c >= 1 && c <= sh * 0.25 + 1)) out.push([id, 'cold', c, sh]); for (const v of [1050, 1100, 1300, 3000]) { __R(id, v); const h = norefundsPrice(id); if (tacticD8(id) ? h > sh + 0.51 && h > Math.round(shopBaseValue(key) * 0.1) : !(h > lv * 1.6)) out.push([id, v, h, lv]); if (!(h < shopValue(key))) out.push([id, 'over the single', v, h]); } } return out; })()`);
+            __R(id, 850); const c = norefundsPrice(id); if (!(c >= 1 && c <= sh * 0.25 + 1)) out.push([id, 'cold', c, sh]); for (const v of [1050, 1100, 1300, 3000]) { __R(id, v); const h = norefundsPrice(id); if (tacticD8(id) ? h > sh + 0.51 && h > Math.round(shopBaseValue(key) * EQUIP_MARKET.sell) : !(h > lv * 1.6)) out.push([id, v, h, lv]); if (!(h < shopValue(key))) out.push([id, 'over the single', v, h]); } } return out; })()`);
         same(bad, [], 'prices');
+    });
+    check('the card shop paying less, he does too: his price is the shop\'s own share of a card\'s value, not a number of his', () => {
+        const bad = J(`(function(){ __fresh(); const was = EQUIP_MARKET.sell, out = []; EQUIP_MARKET.sell = 0.06; try { for (const id of tacticIds()) { const key = 'tactic:' + id; if (!(shopBaseValue(key) > 0)) continue; tacticAdd(id, 1); __R(id, 1000); if (Math.abs(norefundsPrice(id) - shopSellPrice(key)) > 0.51) out.push([id, norefundsPrice(id), shopSellPrice(key)]); if (norefundsMood(id) !== 'hello') out.push([id, norefundsMood(id)]); } } finally { EQUIP_MARKET.sell = was; } return out; })()`);
+        same(bad, [], 'at 6%');
     });
     check('what he thinks of it: he drinks at a high price, is thirsty at a low one; the arrow with it; today\'s prices name real cards, the ones that moved first', () => {
         const r = J(`(function(){ __fresh(); const id = __of('refined')[0]; tacticAdd(id, 1); const o = []; for (const v of [1080, 1000, 940]) { __R(id, v); o.push(norefundsMood(id), norefundsArrow(id)); } const T = norefundsTicker(8); return { o, first: T[0][0] === tacticCardOf(id).name, n: T.length, ok: T.every(q => typeof q[0] === 'string' && q[2] >= 1 && [-1, 0, 1].includes(q[1])), dup: new Set(T.map(q => q[0])).size }; })()`);
         same(r, { o: ['drinking', 1, 'hello', 0, 'thirsty', -1], first: true, n: 8, ok: true, dup: 8 }, 'moods');
     });
     check('each copy he has swallowed halves the next; a battle finished, he forgets one', () => {
-        const r = J(`(function(){ __fresh(); const id = __of('precision')[0]; tacticAdd(id, 4); const o = [norefundsPrice(id)]; norefundsSell(id); o.push(norefundsPrice(id)); norefundsSell(id); o.push(norefundsPrice(id)); norefundsBattleDone(); o.push(norefundsPrice(id)); norefundsBattleDone(); norefundsBattleDone(); o.push(norefundsPrice(id)); return { o, ate: Object.keys(_nr.ate).length }; })()`);
-        same(r, { o: [25, 13, 6, 13, 25], ate: 0 }, 'halved'); ok(/_cbMarketEnd\(\)[\s\S]{0,1200}norefundsBattleDone\(\)/.test(rd('js/cardbattle.js')), 'a battle\'s end does not tell him');
+        const r = J(`(function(){ __fresh(); const id = __of('precision')[0]; tacticAdd(id, 4); const o = [norefundsPrice(id)]; norefundsSell(id); o.push(norefundsPrice(id)); norefundsSell(id); o.push(norefundsPrice(id)); norefundsBattleDone(); o.push(norefundsPrice(id)); norefundsBattleDone(); norefundsBattleDone(); o.push(norefundsPrice(id)); const full = shopBaseValue('tactic:' + id) * EQUIP_MARKET.sell; return { o, want: [1, 0.5, 0.25, 0.5, 1].map(q => Math.max(1, Math.round(full * q))), ate: Object.keys(_nr.ate).length }; })()`);
+        same(r.o, r.want, 'halved'); same(r.ate, 0, 'forgotten'); ok(/_cbMarketEnd\(\)[\s\S]{0,1200}norefundsBattleDone\(\)/.test(rd('js/cardbattle.js')), 'a battle\'s end does not tell him');
     });
 
     group('SELLING HIM A CARD');

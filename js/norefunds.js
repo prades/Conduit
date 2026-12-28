@@ -11,7 +11,7 @@
 // Its pictures: img/norefunds/ (design/robots/render-norefunds.js), his machine design/props/models/norefunds.js, its light and screen in the world view3d/norefundsbody.js.
 const NOREFUNDS = {
     machine: "sd_norefunds",
-    price: { share: 0.1, heat: 12, least: 1, most: 0.4 },   // a card's base value × share × (its rating / 1000)^heat, held between ◆1 and `most` of the base: the card shop's price for a card that has done nothing
+    price: { heat: 12, least: 1, most: 0.4 },   // a card's base value × the card shop's own share (EQUIP_MARKET.sell, js/cards.js) × (its rating / 1000)^heat, held between ◆1 and `most` of the base: the card shop's price for a card that has done nothing
     high: 1.5,                                              // his price over this many times the shop's is a high one (he drinks), under the shop's a low one (he is thirsty)
     can: { price: 70, cards: 4, energy: 2, odds: { unrefined: 60, refined: 30, precision: 10 }, lean: 0.5, back: 0.5 },   // (lean: how often a card is of the flavour's own element; back: what he pays for it again, of the shop's price)
     wake: 4.5, sleep: 6.5, thirst: 150,                     // he lights up this near (tiles), goes dark this far off, thirsty for this many frames as you leave
@@ -25,13 +25,14 @@ const NR_MOODS = {   // his advert by mood: his slogan (two lines) and the machi
 let nrOpen = false, _nr = { ate: {}, can: {}, sold: 0, drunk: 0 }, _nrv = null;
 
 // ── HIS PRICE ──
-function _nrShop(id) { return Math.round((typeof shopBaseValue === "function" ? shopBaseValue(deckKeyTactic(id)) : 0) * NOREFUNDS.price.share); }   // (what the card shop pays for one that has done nothing)
+function _nrShare() { return typeof EQUIP_MARKET !== "undefined" ? EQUIP_MARKET.sell : 0.1; }   // (what the shop pays a card's value by: his price moves with it)
+function _nrShop(id) { return Math.round((typeof shopBaseValue === "function" ? shopBaseValue(deckKeyTactic(id)) : 0) * _nrShare()); }   // (what the card shop pays for one that has done nothing)
 function norefundsCanCopies(id) { return Math.min(tacticOwned(id), _nr.can[id] | 0); }   // (how many of yours came out of his cans)
 function norefundsPrice(id, plain) {   // for your next copy of it (plain: the ticker's, any copy but a can's)
     const N = NOREFUNDS.price, base = typeof shopBaseValue === "function" ? shopBaseValue(deckKeyTactic(id)) : 0; if (!(base > 0)) return 0;
     const heat = (typeof marketRating === "function" ? marketRating(deckKeyTactic(id)) : 1000) / 1000;
-    let p = Math.min(base * N.most, base * N.share * Math.pow(heat, N.heat)); if (typeof tacticD8 === "function" && tacticD8(id)) p = Math.min(p, base * N.share);
-    p *= Math.pow(0.5, _nr.ate[id] | 0); if (!plain && norefundsCanCopies(id) > 0) p = Math.min(p, base * N.share * NOREFUNDS.can.back);
+    let p = Math.min(base * N.most, base * _nrShare() * Math.pow(heat, N.heat)); if (typeof tacticD8 === "function" && tacticD8(id)) p = Math.min(p, base * _nrShare());
+    p *= Math.pow(0.5, _nr.ate[id] | 0); if (!plain && norefundsCanCopies(id) > 0) p = Math.min(p, base * _nrShare() * NOREFUNDS.can.back);
     return Math.max(N.least, Math.round(p));
 }
 function norefundsArrow(id, p) { const s = _nrShop(id); p = p === undefined ? norefundsPrice(id) : p; return p > s ? 1 : p < s ? -1 : 0; }
