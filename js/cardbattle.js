@@ -70,6 +70,7 @@ const CARD_BATTLE = {
     num: { pop: 32, glide: 28, rise: 34, chip: 26, foe: 30, mine: 26, word: 1.7, miss: 30, edge: 5 },   /* (foe, mine: a hit's number on an enemy and on one of yours, screen points, 20 and 17 till build 2026-11-17cx; word: how much larger a word, a status or WEAK!, is than it was written; miss: MISS's own size; edge: the dark line round them. The owner, 2026-11-23: "need to make these numbers or words bigger". The agent's sizes, provisional) */   // frames: a hit's number popping at the creature, flying into its bar, rising off one of yours; the piece lost flashing   // screen points: an enemy's health callout (the bar's width, height, underside, slant; how far out and up from the creature; the line's run under it; its numbers)
     byClass: true,              // the charge and the cooldown by class (the owner, 2026-11-18); off, every attack at once and every second attack cooling (the tests of other things turn it off)
     tileCard: 56,
+    storePad: 18,               // screen points round THE ENERGY BANK and your tile that still take an energy let go (_cbOverStore)
     dragUp: 14,                 // screen points between a dragged card's foot and the finger               // screen points: a dragged card's width without the 3D view to measure a tile by
     // STEP 3, THE TURNS (the agent's, provisional): how long each turn's real-time window may run
     actMax: 300,                // frames: a follower doing its card (5 s); it ends sooner once its blow has landed
@@ -5610,11 +5611,19 @@ function cardBattleShowUnit(f) {
     if (!f || typeof planOn !== "function" || !planOn() || _cb.playing || (_cb.squad || []).indexOf(f) < 0 || !_cbAlive(f) || !(!_cb.acted.has(f) || (typeof _cbHasBack === "function" && _cbHasBack(f)))) return false;
     if (typeof cubeOpenSet === "function") cubeOpenSet(false); _cb.popPick = f; return true;
 }
+// THE PRESS IS ON AN ENEMY, not on one of yours (2026-12-28): the hex under the finger is an enemy's, or the finger is tight on an enemy's body and the hex under it is not one of yours'. One of
+// yours is found within `pick` (70 points) of its body, so with yours beside an enemy every point of the enemy's hex was read as a press on yours: a tap on that enemy picked your creature up to
+// move (seen under PICK THE ENEMY FIRST, js/cardfan.js), and a MOVE could not be given onto the enemy (A MOVE ONTO AN ENEMY IS ITS BASIC ATTACK, _cbDragEnd)
+function _cbPressOnFoe(e) {
+    const onT = typeof _cbFoeOnTileAt === "function" ? _cbFoeOnTileAt(e) : null; if (onT) return onT; const b = typeof _cbDragFoe === "function" ? _cbDragFoe(e, 0.45) : null; if (!b) return null;
+    const t = typeof _cbPressTile === "function" ? _cbPressTile(e) : null; if (t) { const k = cardHexKey(t.x, t.y); for (const a of _cbSquad()) { if (!a || !_cbAlive(a)) continue; const q = _cbSq(a); if (cardHexKey(q[0], q[1]) === k) return null; } }
+    return b;
+}
 function cardBattlePressDown(e) {   // (never on THE CATALOG'S STAGE: a tap there plays the attack chosen, js/showcase.js)
     if (commandMode && commandPendingTap && cardBattleActive()) {   // (INFO is up, waiting for its tap: on it, the tap is the ring's, js/input.js; anywhere else it goes, and the press is what it was)
         if (_cbOnMap(e) && typeof toCanvas === "function") { const p = toCanvas(e.clientX, e.clientY); if (ringOver(p[0], p[1], 10)) return false; } ringClose(); }
     if (_cbPress || _cbDrag || (typeof showcaseOn === "function" && showcaseOn()) || !cardBattleActive() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !_cbOnMap(e) || e.isPrimary === false) return false;
-    const f = _cbDragAlly(e);
+    const foeAt = _cbPressOnFoe(e), f = foeAt ? null : _cbDragAlly(e);
     if (!f) { if (!_cb.sel) return false; _cbPressStop(e); const P = _cbPress = { f: null, foe: null, pid: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, long: false, timer: null };   // (one is picked: this press is for its hex)
         if (typeof findEnemyAtScreen === "function" && typeof toCanvas === "function") { const p = toCanvas(e.clientX, e.clientY); P.foe = findEnemyAtScreen(p[0], p[1]); if (P.foe && typeof setTimeout === "function") P.timer = setTimeout(() => _cbPressLong(P), CARD_BATTLE_PRESS.long); }   // (on an enemy, held: its INFO)
         return true; }
@@ -5635,6 +5644,7 @@ function cardBattlePressUp(e, cancel) {
     const P = _cbPress; if (!P || e.pointerId !== P.pid) return false; _cbPressStop(e); if (P.timer && typeof clearTimeout === "function") clearTimeout(P.timer); _cbPress = null;
     if (P.long || cancel) { if (_cb.peek === P.f) _cb.peek = null; if (P.long && commandMode) { if (cancel) ringClose(); else commandPendingTap = true; } return true; }   // (A LONG PRESS: shown while it was held, nothing ordered)
     if (!P.f) { const f = _cb.sel; _cb.sel = null; if (P.moved || !f || !_cbMayWalk(f)) return true;   // (a tap with one picked: on a lit hex, its MOVE order; elsewhere, it is put down)
+        { const foe = _cbPressOnFoe(e); if (foe) { cardBattlePlay(f, "basic", null, foe); _cbRefresh(); return true; } }   // (A MOVE ONTO AN ENEMY IS ITS BASIC ATTACK: the enemy's hex tapped with one of yours picked, _cbDragEnd)
         const t = _cbPressTile(e); if (t && _cbStepPath(f, t.x, t.y)) cardBattlePlay(f, "walk", null, t); _cbRefresh(); return true; }
     if (P.moved) return true;
     cardBattleShowUnit(P.f);   // (ITS ATTACKS PULLED UP: a tap on it on the floor shows its cards, as a tap on its tile does)
@@ -5725,11 +5735,11 @@ function _cbDragAim(D, ev) {
     if (D.kind === "option" && typeof CUBE_OPTIONS !== "undefined" && CUBE_OPTIONS[D.id]) { const aim = CUBE_OPTIONS[D.id].aim; if (aim === "ally") { D.foe = null; D.ally = _cbDragAlly(ev); return D.ally; } D.foe = aim === "foe" ? (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) : null; return aim === "foe" ? (D.foe || true) : true; }   /* (THE CUBE'S OPTIONS: on one of yours, on an enemy (let go elsewhere: the nearest), or anywhere) */
     if (D.kind === "conduit") { D.foe = null; D.ally = _cbDragAlly(ev); return D.ally; }   /* (a Conduit card is let go on one of yours: its hex lit) */   // (back over the cards: nothing aimed, no square lit)
     let foe = _cbDragFoe(ev) || _cbFoeOnTileAt(ev); const def = D.kind !== "walk" && typeof cardShapeDef === "function" ? cardShapeDef(D.f, D.kind === "chance" ? "basic" : D.kind, D.kind === "chance" ? null : D.id) : null, k = D.kind === "walk" ? "tile" : def ? cardShapeAim(def) : "foe";
-    if (k === "tile") foe = D.kind === "walk" ? null : _cbFoeOnTileAt(ev) || _cbDragFoe(ev, 0.45);   /* (THE HEX UNDER THE FINGER, the owner, 2026-12-26: a card let go on a hex takes the one under the finger. An enemy within `pick` of it, nearly a hex off, drew the light onto its own: a MOVE card never now, a blast only over the enemy's hex or its body) */
+    if (k === "tile") foe = _cbFoeOnTileAt(ev) || _cbDragFoe(ev, 0.45);   /* (a MOVE too since 2026-12-28, A MOVE ONTO AN ENEMY IS ITS BASIC ATTACK, below: only the enemy whose own hex or body is under the finger, never one a hex off) */   /* (THE HEX UNDER THE FINGER, the owner, 2026-12-26: a card let go on a hex takes the one under the finger. An enemy within `pick` of it, nearly a hex off, drew the light onto its own: a MOVE card never now, a blast only over the enemy's hex or its body) */
     if (D.kind === "basic" && !foe) { const fl = _cbDragFlask(ev, D.f); if (fl) { D.foe = fl; return fl; } }   /* (A FLASK IN A BATTLE: a Mage's basic card over an explosive flask, cardBattleFlask) */
     const CC = D.kind === "chance" ? CARD_CHANCE[D.id] : null; if (CC && CC.target && cardBattleDeckOn()) { D.foe = foe; return foe; }   /* (a tactic card on one enemy, step 5: the enemy under the finger) */
     const guardCard = D.kind === "block" || D.kind === "shuffle" || (CC && (CC.self || CC.all));
-    D.foe = D.kind === "walk" || D.kind === "pass" || D.kind === "serum" || guardCard ? null : foe;   // (a MOVE card aims at no enemy: its square is taken, shown red, not lit gold: §2.56; HOLD FIRE at none, §2.66, nor the Mutator's serum, §2.70)
+    D.foe = D.kind === "pass" || D.kind === "serum" || guardCard ? null : foe;   // (a MOVE card aims at no enemy: its square is taken, shown red, not lit gold: §2.56; HOLD FIRE at none, §2.66, nor the Mutator's serum, §2.70)
     if (D.kind === "pass" || D.kind === "serum" || guardCard) return true;   // (BLOCK at none: §2.83)
     if (k === "foe") return foe;
     if (k === "any") return true;
@@ -5830,7 +5840,18 @@ function _cbOntoMark(f, ok) {
     if (!f) return; const i = (_cb.squad || []).indexOf(f); if (i < 0) return;
     for (const el of document.querySelectorAll('.cf-chip[data-i="' + i + '"], .cb-chip[data-i="' + i + '"], .un-pop-unit[data-i="' + i + '"]')) el.classList.add(ok ? "cb-onto" : "cb-onto-no");
 }
-function _cbOverStore(ev) { const b = typeof document !== "undefined" && document.getElementById ? document.getElementById("cbBank") : null, r = b && !b.hidden && b.getBoundingClientRect ? b.getBoundingClientRect() : null; return !!r && r.width > 0 && ev.clientX >= r.left - 10 && ev.clientX <= r.right + 10 && ev.clientY >= r.top - 12 && ev.clientY <= r.bottom + 10; }   // (the finger over THE ENERGY BANK)
+// THE BANK IS EASY TO HIT (the owner, 2026-12-28, from a game: "It literally just took me 17 times to take an energy from my hand and put it into my bank. You need to make that easier."). Till then
+// the bank took an energy only where the FINGER was let go inside its own strip (30 points tall on the uniform screen), while the energy in hand rides above the finger: held over the bank, the
+// finger was some 70 points under it, and the drop missed. Now: the bank's place is its strip and, on the uniform screen, YOUR tile under it, with `storePad` points round them; and an energy is
+// over it when the finger OR the energy in hand (its middle) is there. `wide` false: the finger is on one of yours, which takes the energy as ever, so only the bank's own strip counts.
+function _cbOverStore(ev, wide) {
+    const doc = typeof document !== "undefined" ? document : null, b = doc && doc.getElementById ? doc.getElementById("cbBank") : null, r = b && !b.hidden && b.getBoundingClientRect ? b.getBoundingClientRect() : null; if (!r || !(r.width > 0)) return false;
+    if (wide === false) return ev.clientX >= r.left - 10 && ev.clientX <= r.right + 10 && ev.clientY >= r.top - 12 && ev.clientY <= r.bottom + 10;
+    let L = r.left, T = r.top, R = r.right, B = r.bottom; const you = typeof uniformOn === "function" && uniformOn() && doc.querySelector ? doc.querySelector("#cbFan .cf-chip[data-you]") : null, q = you && you.getBoundingClientRect ? you.getBoundingClientRect() : null;
+    if (q && q.width > 0) { L = Math.min(L, q.left); T = Math.min(T, q.top); R = Math.max(R, q.right); B = Math.max(B, q.bottom); }
+    const m = CARD_BATTLE.storePad, inZ = (x, y) => x >= L - m && x <= R + m && y >= T - m && y <= B + m; if (inZ(ev.clientX, ev.clientY)) return true;
+    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null, g = D && D.g && D.g.getBoundingClientRect ? D.g.getBoundingClientRect() : null; return !!g && g.width > 0 && inZ(g.left + g.width / 2, g.top + g.height / 2);
+}
 function cardBattleOnto() { const D = _cbDrag; return D && D.onto ? { f: D.onto, ok: !D.ontoWhy, why: D.ontoWhy || null } : null; }   // (js/cardshapes.js draws its hex; the tests read it)
 // THE CREATURE PICKED UP (the owner, 2026-12-26: "for the movement, you actually pick up the character model either from your hand cards or the movement card, or by picking up the creature and dragging
 // him"): while a MOVE is dragged over the fight, from its MOVE card, its plate or the creature itself on the floor, what follows the finger is the creature's own 3D body, lifted off its hex
@@ -5849,6 +5870,7 @@ function _cbDragMove(ev) {
     D.g.style.left = (ev.clientX - D.dx) + "px"; D.g.style.top = (ev.clientY - D.dy - (D.up || 0)) + "px";   /* (it rides just above the finger: the enemy and its lit square under the finger stay in sight) */ D.g.style.width = (D.dx * 2) + "px"; D.g.style.height = (D.dy * 2) + "px";
     D.aim = _cbDragAim(D, ev); D.g.classList.toggle("on", !!D.aim);   // (its squares are lit while it is over the fight: js/cardshapes.js cardShapeDraw)
     if (D.kind === "chance" && typeof cardFanTargets === "function") { const o = _cbOverBand(ev) ? _cbChipAlly(ev) : (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) ? null : _cbDragAlly(ev); if (o) cardFanTargets(o); }   // (A MODIFY CARD'S ATTACKS: those of the follower it is held over rise, to be let go on: js/cardfan.js)
+    if (D.kind === "energy" && !D.bank && typeof document !== "undefined" && document.getElementById) { const B = document.getElementById("cbBank"); if (B && B.classList) B.classList.toggle("un-over", cardBattleStoreOn() && _cbOverStore(ev, !(D.aim && D.aim !== true))); }   // (THE BANK IS EASY TO HIT: lit brighter where letting go stores it)
     _cbHoldSet(D, ev);   // (a MOVE: the creature itself in hand)
     _cbOntoSet(D, ev);   // (the follower it would go onto: its plate and its hex lit, gold or red)
     _cbTellShow(D, ev);   // (what letting go here does, said over the card)
@@ -5856,7 +5878,7 @@ function _cbDragMove(ev) {
 function _cbDragEnd(ev) {
     const D = _cbDrag; if (!D || (D.pid !== undefined && ev.pointerId !== D.pid)) return; ev.preventDefault(); ev.stopPropagation();
     const aim = _cbDragAim(D, ev), off = !_cbOverBand(ev), mk = _cbModAt(D, ev);   // (read before the hand comes back up: a MODIFY card's raised attack cards go with it, js/cardfan.js cardFanTargets)
-    const st = D.kind === "energy" && cardBattleStoreOn() ? _cbOverStore(ev) : null;   // (THE ENERGY BANK AS STORAGE: let go on the bank, or a gem of it let go over the hand)
+    const st = D.kind === "energy" && cardBattleStoreOn() ? _cbOverStore(ev, !(aim && aim !== true)) : null;   // (THE ENERGY BANK AS STORAGE: let go on the bank, or a gem of it let go over the hand)
     _cbDragCancel();
     if (D.kind === "energy" && st !== null) { if (!D.bank && st) { cardBattleStoreIn(D.id); return; } if (D.bank && !st && !(aim && aim !== true) && !off) { cardBattleStoreOut(D.id); return; } if (D.bank && st) return; }
     if (D.kind === "energy") { if (aim && aim !== true) cardBattleAttach(D.id, aim, D.bank ? "bank" : null); return; }   // (ENERGY IN THE HAND: placed on the one it was let go on; elsewhere, nothing)
@@ -5866,9 +5888,13 @@ function _cbDragEnd(ev) {
     if (mk) { cardBattleModify(mk.f, D.id, mk.on); return; }   // (CARD TYPES: a MODIFY card let go on one of a follower's attack cards: on that attack)
     if (D.ally && aim === D.ally && (D.ally !== D.f || D.kind === "chance")) { cardBattlePlay(D.ally, D.kind, D.id, null); return; }   // (a tactic card on the shown one's own plate: _cbDragAim)   // (THE DECK: a tactic card let go on another of yours: that one plays it, on the nearest enemy)
     if (typeof player !== "undefined" && D.f === player && cardBattleDeckOn()) return;   // (from your own column: let go anywhere else, nothing; rule 13a)
+    // A MOVE ONTO AN ENEMY IS ITS BASIC ATTACK (the owner, 2026-12-28: "You gotta make it where if you decide to move to where the enemy creature is intentionally, you just do the basic attack on it."):
+    // a creature's MOVE let go on the hex an enemy stands on (dragged there, or tapped there with the creature picked: cardBattlePressUp) is its basic attack order on that enemy, by the basic
+    // attack's own rules (in reach it strikes; out of reach it walks toward it, as that order always has; with no energy for it, said). Till then the hex was shown red and nothing was ordered.
+    if (D.kind === "walk" && D.foe && off) { cardBattlePlay(D.f, "basic", null, D.foe); return; }
     if (off || D.kind === "pass") cardBattlePlay(D.f, D.kind, D.id, aim === true ? null : aim);   // (let go over the fight: on what is under it, else the nearest enemy to the follower: §11.4; HOLD FIRE, §2.66, is played by a tap too)
 }
-function _cbDragCancel() { const D = _cbDrag; if (!D) return; _cbDrag = null; _cbOntoMark(null, true);
+function _cbDragCancel() { const D = _cbDrag; if (!D) return; _cbDrag = null; _cbOntoMark(null, true); if (typeof document !== "undefined" && document.getElementById) { const B = document.getElementById("cbBank"); if (B && B.classList) B.classList.remove("un-over"); }
     if (typeof window !== "undefined" && window.removeEventListener) { window.removeEventListener("pointermove", _cbDragMove, true); window.removeEventListener("pointerup", _cbDragEnd, true); window.removeEventListener("pointercancel", _cbDragCancel, true); } if (D.g && D.g.remove) D.g.remove(); if (D.tell && D.tell.remove) D.tell.remove(); if (D.costEl && D.costEl.remove) D.costEl.remove(); if (D.card && D.card.classList) D.card.classList.remove("lifted"); if (typeof cardFanDragged === "function") cardFanDragged(); }   // (the hand back up: js/cardfan.js)
 // the cube's picture in its column's head: its monitor face in its class's colour (a small glyph: the 3D cube itself stands in the fight)
 function _cbYouThumb(cv, col) {
