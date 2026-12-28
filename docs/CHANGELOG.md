@@ -21,7 +21,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Found by the full run on `2026-12-28l` after its push** (commit `443994c0`, 177 suites, 16.7 min: one failing, `habits`, the Mollusk's check: the message read "HORNSHELL · +FIRE ENERGY", with no KEPT).
 - **The fault:** taking KEPT and THIS ROUND ONLY off the message under the energy rule took KEPT off a Mollusk's too, whose energy does stay on it (its habit's word).
 - **Fixed:** a Mollusk's still says KEPT, as an energy goes on it and before it is let go. `js/cardbattle.js` `cardBattleAttach`, `cardBattlePreview`.
-- **Verified:** `habits` (19), `freshhand` (29, a new check of it), `cardbattle`, `uniform`. `habits` was not among the suites run before the push of `l`: it should have been.
+- **Verified:** `habits` (19), `freshhand` (29, a new check of it), `cardbattle`, `uniform`. `habits` was not among the suites run before the push of `l`: it should have been. **On main; after the push the full run on `2026-12-28m`** (commit `baf240e6`, 177 suites, 16.4 min): all passing.
 
 ### Build `2026-12-28l` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28k`; on main on the owner's "Push", 2026-12-28) · THE ENERGY RULE'S WORDS
 - **A note from another session:** in `2026-12-28k` three texts still spoke of the lapse the rule took away. Checked: so they did.
