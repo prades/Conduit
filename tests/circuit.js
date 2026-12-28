@@ -336,7 +336,7 @@ function onePage(query, post) {
             return { hits, bad: bad.slice(0, 8), roles: [...roles].sort().join() }; })()`);
         same(r.roles, 'brawler,camper,sniper', 'every class of form tried'); ok(r.hits > 0, 'none of their blows landed: nothing was checked'); same(r.bad.join(' | '), '', 'a blow outside its own turn');
     });
-    check('THE ATTACK POSE IS NOT HELD (the owner, 2026-12-28; js/cardbattle.js cardBattleRest): your follower and a robot\'s, once each has hit, are at rest again some 18 frames later, their turns over, and stay so till they act again', () => {
+    check('THE ATTACK POSE IS NOT HELD (the owner, 2026-12-28; js/cardbattle.js cardBattleRest): your follower and a robot\'s, once each has hit, are at rest again some 28 frames later (the attack and its easing back), their turns over, and stay so till they act again', () => {
         const r = OFF.J(`(function(){ CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const o = {}; const rnd = Math.random; let s0 = 7; Math.random = () => { s0 = (s0 * 1664525 + 1013904223) >>> 0; return s0 / 4294967296; };
             try { cardBattleReset(); actors = actors.filter(a => !a.isRival && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0;
                 const cs = partyRoomCells(partyCrystalRoom()), c = cs[Math.floor(cs.length / 2)]; player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
@@ -348,7 +348,7 @@ function onePage(query, post) {
                 for (const w of W) o[w.k] = { hits: w.hits, stuck: w.stuck, long: w.long, end: w.a.state };
             } finally { Math.random = rnd; cardBattleReset(); actors = actors.filter(a => !a.isRival); }
             return o; })()`);
-        for (const k of ['yours', 'robot']) { ok(r[k].hits > 0, k + ' never hit: nothing was checked'); ok(r[k].stuck <= 1 && r[k].long <= 20, k + ' held in its attack: ' + JSON.stringify(r[k])); same(r[k].end, 'idle', k + ' at the end'); }
+        for (const k of ['yours', 'robot']) { ok(r[k].hits > 0, k + ' never hit: nothing was checked'); ok(r[k].stuck <= 1 && r[k].long <= 32, k + ' held in its attack: ' + JSON.stringify(r[k])); same(r[k].end, 'idle', k + ' at the end'); }
     });
     check('ROTTEN DECOY draws a robot\'s form (an evolved one, the Frost Maw) in a card battle: within its draw the decoy is the one it goes for', () => {
         const r = OFF.J(`(function(){ CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; cardBattleReset(); actors = actors.filter(a => !a.isRival && !a.isFollower); followers.length = 0; rotDecoys.length = 0;
