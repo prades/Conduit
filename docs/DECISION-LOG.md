@@ -16,7 +16,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decision** (the owner): "Build the music into the game with the solo"; the first track's third version on the title, a lighter one for walking about, the battle track in battles; the title "white background white tiles and it zooms in on creatures or families of creatures". A dark picture of one creature an element: "That does not look great to me" (**Superseded**).
 - **Then, of its first film:** "They shouldn't be bouncing to the music"; of FROST MAW, "Should be underground" and his mouth "pretty dark in there"; "Not the dustjaw lol, he's probably gonna get a re design".
 - **The agent's, provisional:** `STARTUP.md` "The title screen" and `MUSIC.md` list them.
-- **Canonical:** `MUSIC.md`, `STARTUP.md`; branch `claude/friendly-thompson-w581x0`, build `2026-12-28b`.
+- **Canonical:** `MUSIC.md`, `STARTUP.md`; branch `claude/friendly-thompson-w581x0`, build `2026-12-28c`.
 
 ### 2026-12-28 — NO REFUNDS is built (build `2026-12-28a`)
 - **The owner** (question box): "NO REFUNDS mascot: good now", "ROCK flavour: ROCK BOTTOM", "NO REFUNDS: build him now", put as: his machine, the three adverts, selling him your cards, and RE-FRESH cans for ◆70; live only on "Push".
