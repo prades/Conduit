@@ -4,13 +4,21 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-11-17ZZ` · branch `claude/start-game-project-HSh7Z` (not on main) · THE ROBOTS' DOUBLE EIGHT DECKS HOLD A FEW OF THEIR ELEMENT'S SIGNATURE CARDS
+- **The owner,** asked what the game needs: "2" (robots that play the element cards against you sooner); by question box: "A few, growing by stage"; "The element's signature cards"; "Keep the 4 levels lower".
+- **Till the tournament each robot still plays DOUBLE EIGHT's deck,** now with 2, 3, 4 kinds of its own element's cards in it at the arena's stages 1, 2, 3, the first two twice, in place of the brand's cards a robot plays least. 14 cards and 4 energy as before; its creatures 4 levels lower as before; not in the tutorial. The table: `FACILITY-CIRCUIT.md` §2.13.
+- **A robot throws no card away as too dear** under the fresh hand every round (it goes back into its deck): every robot, its own deck too.
+- **The Ice Carrier puts a card on ice though none is dear.**
+- **The agent's, PROVISIONAL:** the counts, the cards and their order, the two copies, what each replaces.
+- **Verified:** `deck88` (12 checks; every robot's deck at the three stages), `freshhand`, `recycle` (the old discard with the fresh hand off; none with it on), `arenabots`, `circuit`, `circuittutorial`, `cardbattle`, `burn`, `ice`, `dump`, `draw`, `core`, `flux`, `habits`, `dig`, `blossom`, `companies`, `onehand`. **Measured, trials** (small samples): about one signature card played a battle, GRAVEL and the Flux Carrier none; no change found in how hard the robots hit. **Not verified:** whole fights with a real squad; on an iPad; by a person.
+
 ### Build `2026-11-17zz` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zy`; on main on the owner's "Push it", 2026-12-28) · PERMAFROST EASIER FOR THE ROBOT TO PLAY
 - **The owner:** "Make PERMAFROST easier for the robot to play". The card's own rules are unchanged, yours and the robot's; what changed is when the robot chooses to play it.
 - **When it blocks with it:** with PERMAFROST in its hand, a creature of its that one of yours can come at blocks with it when it is hurt, or cannot strike this round, or two of yours can come at it. Before, it had to be hurt and unable to strike.
 - **The card on its ice** may be one it puts there the same round with COLD STORAGE or FLASH FREEZE; it keeps PERMAFROST in its hand for the block and puts another card on.
 - **It pays from the blocker's own energy first,** so the ICE energy in its bank goes on holding its card on ice.
 - **The agent's, PROVISIONAL:** those conditions.
-- **Verified:** `freshhand` (24 checks; hurt though it could strike, two of yours at it, unable to strike with FLASH FREEZE, a card already on its ice; not when whole and able to strike against one of yours; not with no way to a card on its ice). **Measured, a trial, not a suite** (whole battles on its own decks, twelve rounds, ten battles each): its creatures hurt: stage 3: 2, stage 4: 9; whole: stage 3: 9, stage 4: 2. 22 in 40 battles, where it was once in thirty. **Not verified:** whether the Ice Carrier is harder to beat for it; on an iPad; by a person.
+- **Verified:** `freshhand` (24 checks; hurt though it could strike, two of yours at it, unable to strike with FLASH FREEZE, a card already on its ice; not when whole and able to strike against one of yours; not with no way to a card on its ice). **Measured, a trial, not a suite** (whole battles on its own decks, twelve rounds, ten battles each): its creatures hurt: stage 3: 2, stage 4: 9; whole: stage 3: 9, stage 4: 2. 22 in 40 battles, where it was once in thirty. **After the push the full run on `zz`** (commit `cbb4d5ef`, 172 suites, 18.4 min): all passing. **Not verified:** whether the Ice Carrier is harder to beat for it; on an iPad; by a person.
 
 ### Build `2026-11-17zy` · branch `claude/element-chart` (over main's `zw`) · CHAINMAIL LINER IS ITS LINKS
 - **The owner:** "Chainmail liner let's do 20 versions, manta ray stays electric"; of the sheet, number 17 circled.
