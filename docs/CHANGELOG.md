@@ -4,17 +4,24 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Not stamped · branch `claude/element-chart` (over build `2026-12-28q`; not on main) · GLYPH'S CARDS: REAL RUINS BEHIND THE GEM, AND A CARD'S SHAPE
+### Build `2026-12-28s` · branch `claude/element-chart` (merged with main's `2026-12-28r`; not on main) · GLYPH'S CARDS: REAL RUINS BEHIND THE GEM, AND A CARD'S SHAPE
 - **The owner:** "Can we make the glyph cards have real pictures of ruins in the background"; then "I don't like how they don't look like cards like they have like a thick order on the right side and I don't like how the top left has that hexagon there next to the logo that needs to be polished up to where it rests in a golden ratio like area"; of three frames, "B" circled.
 - **All 55 GLYPH cards:** a real photograph of a ruin behind the gem (seven places, Poly Haven, CC0), at dusk, lit in the two elements; round corners and an even edge, no white side; the hexagon in a rim of the two elements on the line under the picture, placed and sized by the golden ratio; the logo once, unaltered; the two names one over the other. `docs/CARD-MAKERS.md` §4f. Which pair stands in which place is the agent's, provisional.
 - **Files:** `design/cards/makers/energy/ruins/`, `design/cards/makers/studio/layouts.html` (`glyphFrame`), `tools/goods.js`, `img/goods/frame-glyph-energy-*.webp`, `js/cardmakers.js`, `game.html` (the names' and the tab's places).
 
-### Not stamped · branch `claude/element-chart` (over build `2026-12-28o`; not on main) · A PACK OPENED HAS ITS SOUNDS
+### Build `2026-12-28s` · branch `claude/element-chart` (merged with main's `2026-12-28r`; not on main) · A PACK OPENED HAS ITS SOUNDS
 - **The owner:** "Do the sounds for opening packs next"; of eighteen on a board (`design/sfx/packs.html`): "2 7 18".
 - **The foil torn:** crinkle and pull. **A card turned over:** a card's snap. **The last card, PRECISION or better:** a coin of its own, landing with its light. Each of the pack's energy landing: the energy coin. SKIP says none.
 - **Files:** `js/sfx.js`, `js/packopen.js`, `tests/sfx.js`, `tests/packopen.js`. `UI-STYLE.md` "Sounds".
 
-### Build `2026-12-28o` · branch `claude/element-chart` (merged with main's `2026-12-28n`; on main on the owner's "Yes, push it live once the tests pass", 2026-12-28) · THE UNDERGROUND'S BATTLE AREA: beside a channel, Side Quest at its side
+### Build `2026-12-28r` · branch `claude/friendly-thompson-w581x0` (stamped `p` on the branch before main's `q`; merged with main's `2026-12-28q`; to main on the owner's "Push", 2026-12-28) · SONGS FOR THE UNDERGROUND, THE CARD SHOP AND THE ARENA
+- **The owner,** with three recordings: "needs beginning might be the underground song and thoughts will be the song for the shop menu"; "For the arena"; of the first mixes: the Underground's "way too loud [...] kind of in the background", the shop's "pretty pretty good", the arena's "really good. It's just too loud [...] more subtle walking around background music".
+- **The Underground's is "Lair"** (the owner: "Ok forget the underground track. I have another"), the recording itself, made to flow and go round, after two mixes played anew were refused ("kind of sounds like a love song"; "No, I don't like that either. Just make my song have more of the flow"). Approved, with the shop's and the arena's ("All good"). "Needs Beginning", tried in four mixes, is dropped.
+- **While you walk about there** each place plays its own, the shop while its sheet is up; one song fades into the other. The lobby, the hallways and the rest keep the first track's light version. A battle keeps the battle track wherever it is.
+- **Files:** `js/music.js` (`musicPlace`, `_muGo`), `audio/` (30 more pieces, 14 MB in all, fetched as they come up), `design/music/` (`lair.py`, `shop.py`, `arena_light.py`, `bake_places.py`), `docs/MUSIC.md`.
+- **Verified:** `tests/music.js` (two checks more: the places, a song not here yet, a battle begun in the arena); in a real browser each place's song started and faded, its loudness measured. The three songs heard and approved by the owner. The full run on the branch's `p` (commit `4ce0acd9`, over main's `o`), 178 suites, all passing; merged with main's `q`, the suites the two touch (`music`, `bundle`, `title`, `battlestage`, `underground`, `startup`, `catalog`, `balance`, `bible`) and the places' songs in a real browser again. **Not verified:** in the game on an iPad.
+
+### Build `2026-12-28q` (stamped `o` on the branch, a letter main took for another build) · branch `claude/element-chart` (merged with main's `2026-12-28o`; on main on the owner's "Yes, push it live once the tests pass", 2026-12-28) · THE UNDERGROUND'S BATTLE AREA: beside a channel, Side Quest at its side
 - **The owner:** "We need a proper underground battle area, make it near a channel and spice it up a bit. Make sidequest hanging out on the side".
 - **Of the first draft, a set drawn for it:** "I don't like it"; "Real underground textures please". Removed.
 - **Every battle started in The Underground** is now seen in real rooms of its own kind beside a channel (cracked flags, grate walkway, planted banks, block walls, pipes, lamps), not on bare grey tiles; Side Quest by the rail, watching whoever acts. Looks only: the field and the rules are as they were. `BATTLE-STAGE.md` §4c.
@@ -22,7 +29,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Of the third:** "I don't like the ring around the arena, add more spice": the line round the field is gone; round it now three pipe mouths pouring violet waste into the channel, junk on the current, a hissing main, steam from the drains, a slow fan's light over the floor, puddles and ferns.
 - **Also:** the network panel does not count the battle area's three rooms (nobody visits them), `js/facilitynet.js`.
 - **Files:** `js/facilitymap.js` (`UNDER_STAGE_MAP`), `js/facilitygrow.js`, `js/battlestage.js`, `js/cardbattle.js` (the camera a little further back there), `view3d/undergroundstage.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `view3d/sewerdress.js`.
+- **Verified:** the full run on the branch's `o` (commit `87d19a65`, over main's `n`), 178 suites, all passing; merged with main's `o`, the suites the two touch. The full run on `q` itself: 178 suites, all passing.
 - **Not verified:** a real iPad (about 555 draws a frame there against about 400 in an ordinary battle); the glow and steam of a big moment seen in a fight.
+
+### Build `2026-12-28o` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28n`; on main on the owner's "Push", 2026-12-28) · A FAULT OF THE TUTORIAL FIXED: A MAGE COULD NOT MAKE ITS BASIC ATTACK
+- **The owner, of a player on her iPad:** "she started from the tutorial and she's unable to drag one of her cards whether it be attack because it's a mage and has no energy".
+- **Reproduced:** with a Mage picked, battle 1's round 2 asks for BASIC ATTACK on the egg; its card read 0/1 ENERGY and the order was refused (MAGE · NEEDS 1 ENERGY · HAS 0); the lesson could not be passed. A Brawler and a Technician passed. A fault since 2026-12-26, when the follower became yours to pick; the tests always picked a Technician.
+- **Fixed:** the BASIC ATTACK lesson's round holds the energy your follower's basic attack costs; and in both lesson matches a round no lesson scripts tops your hand up to what your followers' basic attacks cost (battle 2 with two Mages left one unable to attack from round 3). `FACILITY-CIRCUIT.md` §0.
+- **Verified:** `circuittutorial` (52; two new checks: a Mage's attack round holds 1 energy, its card ready, the attack ordered, the lesson passed; a Brawler's holds none; the top-up alone). Battle 1 played out with a Mage, a Brawler and a Technician, eight rounds each: every lesson passed, the basic attack ready every round. Battle 2 with two Mages, five rounds: both attack every round (before: one from round 3). **After the push the full run on `2026-12-28o`** (commit `340f1618`, 178 suites, 20.3 min): all passing. **Not verified:** in a real browser with a real drag; on an iPad; a game saved in the middle of that lesson.
 
 ### Build `2026-12-28n` · branch `claude/friendly-thompson-w581x0` (stamped `m` on the branch, a letter main took for another build; merged with main's `2026-12-28m`; to main on the owner's "Push all cards.", 2026-12-28) · EVERY COMPANY IN TWO OR THREE ELEMENTS; NEWPEAK; GLYPH, TWO IN ONE, THE SPLIT GEM; ENERGY CARDS WITH REAL ARTWORK
 - **The owner:** "we need to hyper fix all the other companies to focus on 2 to 3 elements"; "I like the new peak idea"; "each company makes their own energy symbol and card"; "they need to have actual artwork"; "Here is the logo for glyph a design I made this should be special in some way" ("Two in one", "Energy only", "Any two, by chance"); "More wall needs new logo and vibe" ("Fallout shelter", "A: the blast door").
@@ -1050,7 +1064,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Made files:** `design/maps/hex-ground-floor/furnishing.json` and `.svg`, `js/hexfloormap.js`, `design/props/out/hexequip.json`, `img/props/hexequip.png` and its WebP, `js/propatlas.js`, `js/imgmap.js`, `dist/conduit.js`, `play.html`, `dist/view3d.js`.
 - **Verified:** pictures of the 3D view before and after (four camera turns at the west pool, two at the north pool's end); **the full run** (140 suites, 14 min): one failing, `tests/cardbattle.js`, two checks. THUNDERSTORM out of a battle: the test's follower stands on the Main Hallway's middle open cell, which moved a row (two cells became water), and a palm stood between it and its target; the check now picks a spot in sight of its target (a test fix, the game's rules untouched). THE ROBOTS ROLL THEIR OWN INTELLIGENCE passed on both reruns (it fails now and then). `tests/cardbattle.js` rerun twice: all passing.
 
-
 ### Build `2026-11-17uj` · branch `claude/zen-cerf-3m8mq5` (over `ue` and main's `2026-11-17uh`) · A MAGE'S SECOND ATTACK REACHES 4 HEXES
 - **The ask** (the owner, 2026-12-25, to shortening the Mages' second attacks to 4 hexes for both sides): "Yeah, that'll probably be good".
 - **Changed:** every Mage's Secondary is aimed 4 hexes off at most, yours and the robots' (they reached 4 to 7: HEXFIRE, STATIC VORTEX, ICICLE VOLLEY, ROTTEN DECOY, BOLT BARRAGE, BOULDER 7, MAELSTROM 6.5). A fan's shots stop there too, and INFO says so. An area still covers the hexes round where it lands.
@@ -1151,7 +1164,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The ask** (owner 2026-12-24): Igloo Skater, Adobe, Hydra Stone, Rotshard and Stonepetal (from spine-legged) change to the new **GOLEM** species; golem gets the **D6**. Mollusk shares the **D10** (expert verdict: hard shell vs jelly soft gel, d12 saved). Dice mapping corrected to the real species table (`EQUIP_FORM_SUBCLASS`: spine-legged 6, mollusk 6, elemental 4, drone 4, jelly 3, golem 5); drone **d12 gunmetal** with LOCK-ON signature (expert).
 - **What is in:** golem d6 stone block, signature **ANCHOR** (rooted, cannot be displaced — battle push/pull, knockback, vortex pull refuse it); mollusk d10 hard shell; expert behavior layouts exact for both (20 layouts total); THE SHAPES strip five species; roster species filter/group/tag read GOLEM (sixth subclass; damage row/lean provisionally the elemental ones all four had; stone colour/texture/emblem provisional; no golem species equip cards yet). Full account: docs/DICE-CORE.md.
 - **Not verified:** human playtest / iPad.
-
 
 ### Build `2026-11-17sx` · branch `roster-large-dice-inspect` (amends `sv`; local only, not pushed, not merged) · ROSTER FITS THE TOP ELEMENTS
 - **The ask** (owner, 2026-12-24, of `sv`): "make it fit the top elements so the menu doesn't appear smaller than them."
@@ -1344,7 +1356,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The ask** (the owner, 2026-12-23): dividing the roster — Command Center opens with followers in the middle screen, none selected, divided by class, filter/group changeable the ways before (element, species), a click pulls up a larger menu/picture/index, and creatures can be grabbed from the grid into the team at the top.
 - **Built** (docs/UI-STYLE.md "The roster grid"; `js/commandcenter.js`, CSS in game.html): glass roster only (`?glass=off` keeps the carousel). Team slots stay across the top; the middle is headed sections, GROUP BY CLASS by default, ELEMENT or SPECIES (unevolved: NOT EVOLVED YET), existing CLASS/ELEMENT/SPECIES/STATS filters still narrow it, nobody selected on open. Tap a follower: its big picture card + settings column pop out over a plain dim (no second blur, iPad paint budget); INDEX/name opens the existing INFO index; ALL FOLLOWERS/Esc/outside tap returns to the grid. Drag a card up into a team slot (mouse immediate; touch press-and-hold so swipes scroll) or tap slot then follower; squad rules unchanged (`partyPutInSlot`).
 - **Checked:** see the build report (`conduit-roster-grid-2026-12-23.md` in the owner's files): tests and play.html screenshots (initial class grid, element/species grouping, pop-out + index, drag-to-team). Not human-playtested, not seen on a real iPad.
-
 
 ### Build `2026-11-17on` · branch `toasty-v2` (over main's `2026-11-17ol`, PR #97 ground-leak merged; not pushed, not merged) · TOASTY v2, BY INTERVIEW
 - **The ask** (the owner, 2026-12-23 evening, interviewed on every aesthetic choice): sleek stainless smart toaster, pristine, small/knee-height; a blank black screen — a robot with a soul manipulating the few smart-breakfast display gestures (mornings, toast, weather, readiness, timing) into easily-read faces/reactions, fewer icons, not a fixed LED face; empty glowing slots, no toast, warm amber/orange glow; no legs, he scoots/hovers; a little lever almost flush, no cord; feisty, impatient, a morning person; silent, screen only.
@@ -1593,7 +1604,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Tests:** `tests/cardbattle.js` (THE DECK HELPER, 5 checks), `tests/cardfan.js` (THE DRONE BY THE HAND, real browser), `tests/circuittutorial.js` (hidden in battle 1's lessons). Not seen on an iPad; not playtested.
 - **REFRESH HAND by the next draw** (the owner, 2026-12-20: "make it to where the shuffle hand or discard hand option isn't available until not when your instinct is level 6, but whenever the amount of cards in your hand is equal to the amount of cards you would draw next turn"): it opens when the hand holds no more than the next draw (UPLINK and SLEIGHT counted); the drone shows HAND n / DRAW n; `TACTIC-VETTING.md`, the last section. Tests: `tests/cardbattle.js`, `tests/cardfan.js`.
 
-
 ### Build `2026-11-17md` · branch `claude/element-chart` (over `2026-11-17mb`) · A BLOCKED ATTACK
 - **The ask** (the owner, 2026-12-20): a blocked attack should lose its MODIFY cards and its energy; question boxes: "What the attack cost", "No effect, no Instinct", partly blocked "Blocked", "Build it now".
 - **The rule** (`js/cardbattle.js` `cardBattleBlockedAttack`, `js/helpers.js` `applyDamage`, `instinctUntick`'s drop, `instinctStatus`; `js/circuitcards.js` `circuitBlockedTake`): a blow on a block that holds has no MODIFY effect; the attack's Instinct (its element's count, its MODIFY cards' counts, its status's ½ on the blocker) taken back once, a level lost if it must be; the energy paid stays spent; the log and a floating BLOCKED · CARDS LOST say so; both sides. `INSTINCT-BATTLES.md` §9.42.
@@ -1723,7 +1733,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - `js/cardbattle.js`, `js/decks.js`, `js/circuitcards.js`, `js/circuittutorial.js`, `js/cubeoptions.js`, `js/cardfan.js`, `js/cardsui.js`, `js/cards.js`, `js/dialogue.js`, `js/helpers.js`, `js/testchamber.js`; `tests/cardbattle.js`, `cardfan.js`, `circuittutorial.js`, `market.js`; `bible.html`; docs (`INSTINCT-BATTLES.md` §9.37 to §9.39, `TACTIC-VETTING.md`, `CARD-SHOP.md` §2b, `FACILITY-CIRCUIT.md` §0 and §4 RI, `OPEN-QUESTIONS.md`, `DECISION-LOG.md`).
 - **Not verified:** the picture by eye on an iPad; the tactic trial's numbers were not rerun (`node tools/tactic-trial.js` runs). A full run of the 136 suites (17.7 min): `carousel`, `unitinfo` and `followercombat` fail on the INTELLIGENCE row and fields of the branch this was built over (not this work; they await that work's own tests); `testchamber` failed on the starter's 3 FLUX energy and was fixed; `cardbattle` (HEAVY BLOW), `healbay` and `cards` failed once and pass alone, as they are known to.
 
-
 ### Build `2026-11-17lo` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17lm`; `ln` is on `claude/start-game-project-HSh7Z`) · LAYING CARDS: HAND FIRST, RESET'S ENERGY, REARRANGING, THE COST LIT, THE RESONANCE WAVE
 - **The ask** (the owner, 2026-12-19, of the laying-cards drafts 2 to 5: "Yes, build them"; asked whether a follower's attacks pay from the hand too: "Attacks + cards: hand first"). `INSTINCT-BATTLES.md` §9.36.
 - **Changed (a rule):** every cost (a tactic card's, a Secondary's, an Ultimate's, a Mage's basic hit's) is paid from the energy cards in the hand first, then from the follower's attached energy nearest its plate's right edge. Until now the follower's own energy paid first and the hand made up the rest. A Circuit robot's form pays the same way (`js/circuitcards.js` `_ccPay`).
@@ -1776,7 +1785,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **THE CASINO:** the Northwest Gallery grown north (three tiles deep to about 15 by 9) and named The Casino; a new prop family, `design/props/models/casino.js` (`img/props/casino.png`, the same models in the 3D view): JACKPOT bolted behind his CASHIER counter (his reel showing HAPPY), a roulette table, five slot machines on the north wall. Scenery only: no talk, no jobs, no station. Every look, size and place the agent's, provisional. `FACILITY-CIRCUIT.md` §0, `SEWER-DUNGEON.md` §7.
 - **Made files:** `js/sewerdungeonmap.js` (`node tools/sewerdungeon.js`), `js/propatlas.js`, `design/props/out/casino.json`, `js/imgmap.js`, game.html's preload of the casino sheet, `dist/conduit.js` and `play.html`.
 - **Verified:** `tests/underground.js` (THE BRIDGE, THE CASINO, the culvert check at HIGH now reaching the far side, 54 pieces), `tests/facilityplay.js` (the casino sheet, 66 rooms, 4 areas), `tests/startup.js` (the sheet preloaded), and the other suites touching the map and the sheets; seen in the 3D view in a real browser, no page error. **Not seen on an iPad; not played by a person; not stamped; not on main.**
-
 
 ### Build `2026-11-17li` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17lg`; stamped `lf` and `lh` on the branch first) · THE ROBOTS' REWARDS: NO CARRIER EGGS, AN ENERGY CARD A WIN, CARDS AT STAGES 3 AND 4; STAGES FOR EVERY ROBOT
 - **The ask** (the owner, 2026-12-18): "So, no, I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type and say something like, encourage you to try out my element sometime. Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type. Tactic cards, modify cards." By question boxes: "No Carrier, tutorial kept", "Every win", "Stages 3 and 4 only", "Each on its own".
@@ -2385,7 +2393,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The robots:** their forms plan and act the same way; their styles, decks and cards still to come (`FACILITY-CIRCUIT.md` §4, stage RI).
 - **Verified:** `tests/cardbattle.js` (282, a new group of 7), `mageflask`, `cardfan`, `cardmarket`; the full run, 149 of 149, before main's `jh` was merged; seen in a real browser at 1024 × 768. **Not verified:** an iPad.
 
-
 ### Build `2026-11-17ji` · branch `claude/friendly-thompson-w581x0` (over main's `jh`) · the Circuit tutorial: FEED IT is not a must
 - **The ask** (the owner, 2026-12-07): "If you are in the tutorial and the crystal gives you a follower, it gives you an option to feed it a energy card. You don't need to do that. You can run to the shop and buy a pack and then involve [evolve] your follower that way, and that text bubble should go away."
 - **What changes** (`?hexfloor` only; `js/circuittutorial.js`; `FACILITY-CIRCUIT.md` §0): the follower that picked you, evolved by any route while the Crystal's "Feed it this." waits (a card from a pack, say), passes the evolve beat: the box with FEED IT goes, the Crystal's card is never given, and "Better. Now you look like a contestant." and the way to the Fire Carrier follow. Before, the beat moved on only by FEED IT, so the box stayed up and the quest box stayed at EVOLVE IT. A game saved the moment it evolved comes back past the beat.
@@ -2754,7 +2761,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The robots' side:** slowed reaches their forms; the rest written as the gap (`FACILITY-CIRCUIT.md` §4).
 - **Verified:** `tests/cardbattle.js` PHASE A; the full run, 140 of 140 (before main's formations, `2026-11-17gv`, were merged in; after the merge the suites it touches). **Not verified:** an iPad; a whole battle reaching level 5 by play.
 
-
 ### Build `2026-11-17gv` · branch `claude/formations` · FORMATIONS: who stands where when a fight begins
 - **The ask** (the owner, 2026-12-05): "a new dynamic called formations which allows you to change how your creatures are aligned at the beginning of a fight"; "Saved presets", "Who stands where", 3; of the drafts: "Not as a fight starts. You must pick a formation before that", "Yes, build it", "The Cards sheet", "Offensive, defensive, balanced".
 - **What it does:** the Cards sheet has a FORMATIONS tab: three formations (OFFENSIVE, DEFENSIVE, BALANCED), each a FRONT, MIDDLE and BACK place on the battle's line with you behind. Tap a follower, then a place; USE THIS picks the one every fight starts with. Those it places stand first, front to back; the rest after, as before. A TANK or RECKLESS one it places stands where placed, not up front (the agent's reading, provisional). Saved with the decks; older saves read as empty.
@@ -2779,7 +2785,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **What it does:** while you plan your turn, a follower with a MOVE ordered counts as standing where it is going: the hex it leaves is free for the next order (another's MOVE onto it, or an attack from there) and the hex it goes to is taken. Played out in the order given, it leaves before the next walks on. Take its MOVE back and any later MOVE onto its hex goes back too (ITS HEX IS TAKEN AGAIN), energy and card returned.
 - `js/cardbattle.js` (`_cbPlanSq`, `_cbPlanClash`, `_cbDropOrder`), `tests/cardbattle.js` (THE PLANNED SQUARE), `INSTINCT-BATTLES.md` §9.2, `FACILITY-CIRCUIT.md` §4 (the robots plan no turn yet: the gap written).
 - **Verified:** `node tests/cardbattle.js`, all 232 passing (one other check failed once and passed on the run after). **Not verified:** a play in a real browser, an iPad, the full suite.
-
 
 ### Build `2026-11-17gq` · branch `claude/start-game-project-HSh7Z` · drag the roster plate to move
 - **The ask** (the owner, 2026-12-05): "drag the roster card to the tile that you want it to go, and it will light up all the tiles that the creature can go to"; then "Remove the card".
@@ -2909,7 +2914,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **What it does:** the plain address over the web now plays the card battles with Instinct's three built steps (the Instinct meter and its upgrades, the planned turn with END TURN, energy cards in the hand with the costs, no charging). `?instinct=off` is the card battles as they were, the way back; off the web the players' game is `?engine=3d&battles=cards&instinct`. The rule is `js/config.js` `enginePlan`, the one place that reads the address; `docs/INSTINCT-BATTLES.md` §9.4.
 - `js/config.js`, `js/cardbattle.js` (a comment), `tests/engineplan.js`, docs.
 - **Verified:** `tests/engineplan.js`; the suites in the handoff. **Not playtested.** The Circuit's robots do not yet play by these rules (`FACILITY-CIRCUIT.md` §4, RI).
-
 
 ### Build `2026-11-17ft` · branch `claude/start-game-project-HSh7Z` · the Conduit cards switched off
 - **The ask** (the owner, 2026-12-04): "Switch them off now", of LINK, TRANSFER and GROUND, while the cube's part is redesigned as four class options opened from its head and paid with its own energy.
@@ -3205,7 +3209,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - `design/style-evolution/round2/chamber.js` (`ANT_LOOK`, `buildAnt`), `dist/view3d.js` (made), `docs/VIEW-3D.md` §4.4, `docs/STYLE-EVOLUTION.md`, `docs/DECISION-LOG.md`.
 - **Verified:** see the handoff; pictures of the real game (a card battle zoomed in; the bite, LEAP STRIKE, GROUND SLAM and MANDIBLE FRENZY before and after). **Not seen on an iPad; not playtested.**
 
-
 ### Build `2026-11-17eh` · branch `claude/start-game-project-HSh7Z` · the hexagon ground floor, stage 1, behind `?hexfloor`
 - **The ask** (the owner, 2026-11-28, of the approved draft 5 of their map): "Save and create".
 - **What it does, only with `?hexfloor` in the address:** the new ground floor's eight rooms are in the map (the Crystal Chamber, the Server Room, the Warehouse, the stairs up, the Main Hallway, the way to the Observation Deck, the stairs hallway and the Lounge), with every wall flat, at 60°, upright or at 120°, in the 3D view (its slanted walls built straight, in the lab's look) and in the 2D game. You start in the Main Hallway. The stairs in the stairs hallway go down to the Experiment Lab (a stairwell in its south-east corner) and the far end of the way to the deck goes up to the Observation Deck (a stairwell at its north); both come back. Without the switch nothing changes.
@@ -3489,7 +3492,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **What it does:** after the wipe, each fighter of the battle (not you: the cube is always the view's) that the view did not draw this frame is drawn by the game's own 2D drawing (`drawNPC`: its body, its bars), where the battle's camera has it and at the size a tile is there; an enemy so drawn gets its reticle and its health callout too (`view3dDrawn2D`, `js/cardbattle.js` `cardBattleReticles`). Nothing new is drawn in 3D; no 3D body for the nymph, the mantis or the Queen (their looks are the owner's to approve). Outside battles nothing changes.
 - `js/view3d.js` (`_view3dBattle2D`, `view3dDrawn2D`, `_view3dScaleOn`), `js/cardbattle.js`, `dist/conduit.js`, `play.html` (made), `tests/view3d.js` (EVERYONE IN A CARD BATTLE IS SEEN: an ant clone grown through the Clone Bay's own `getCloneOptions`/`executeClone` and the code's mantis, each in a card battle with a nymph, a worker and a scout), `docs/VIEW-3D.md`.
 - **Verified:** see the handoff; pictures of the players' page (`play.html?engine=3d&battles=cards`) before and after. **Not seen on an iPad; not playtested by hand.**
-
 
 ### Build `2026-11-17cy` · branch `claude/friendly-thompson-w581x0` · in a card battle the reticle, the lit square and the health bar are on their creature in every room
 - **The ask** (the owner, 2026-11-23): "In some card battles, the hit marker or the reticule is not correctly on top of the target whenever it's dragged over it."
@@ -4882,7 +4884,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - Docs: `TECHNICIANS.md` (REEF: drawn as, aimed, its tip, where to try it), `FACILITY.md` (the Catwalk Spur), `TUTORIAL.md` (the bridges), the Bible (the tanks, the spur, the launcher site, the bridges' row). Tests: `tests/reef.js` (the spur's climbs and their sprites, the grow and fade, the glowing ledges and the hover, the tip, the prompt), `tests/facility.js` and `tests/facilityplay.js` (33 rooms, 4 areas, the spur's style, power and name, 19 floodlights, the stations, no bridges), `tests/fluxmove.js` (the drums' new home).
 - Not playtested; looked at in the real page (headless): the spur, both climbs, the aim, the tip.
 - Lettered 12v: main took the Rotshard's crystal split as build 12u (below) while this was being made; this branch moved up to it and this build was put on top.
-
 
 ### Build `2026-11-12w` · branch `claude/rotshard-soul` · the Rotshard's everyday shot, CORRODE SHOT, is a crackling soul blob
 - **The ask** (the owner: "The corrode shot should look like a shocking soul blob that hits the target"; asked what "shocking" meant: "Crackling with neon, bright neon green, but no gradient just highlighter color"; of its body moving: "Yes, a little"; then, seeing the neon: **"Wrong color. It should be the same color as [the Rotshard]"**, so the neon green was **replaced, never merged**, by the crystal's own green).
