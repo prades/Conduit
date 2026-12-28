@@ -12,6 +12,44 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-28 — What a card does is drawn behind its words, in its company's style
+- **Decision** (the owner, of the MODIFY cards): "an impact-like design in the back of these if they're extra damage, if they reduce damage and apply status make a different design"; energy cards' ground "that way" too. Then, of the first drafts: the gold crystals and the green drips refused ("I don't like these two"), and a soft glow on MOREWATT!'s flat cards refused ("Awkward look, mixing styles"); then VOID PULL's crossed eye and LINGER's pink splash ("Awkward"), and a comic burst on MOREWATT!'s and DOUBLE EIGHT's energy cards ("Not a fan"): a drawing keeps to its company's style, and is part of the panel, never an object on it (the second the agent's reading).
+- **The agent's, provisional:** every deck card, not MODIFY alone; which drawing a card with two effects shows; cards that move, heal, draw or trade left plain.
+- **Canonical:** `CARD-MAKERS.md` §4e; branch `claude/friendly-thompson-w581x0`, not stamped.
+
+### 2026-12-28 — Each card type has its own layout
+- **Decision** (the owner): "Let's make each card type have its own layout".
+- **The agent's, provisional:** the layouts themselves. **Superseded by it:** one layout for every company's card (2026-12-25).
+- **Canonical:** `CARD-MAKERS.md` §4d; same branch.
+
+### 2026-12-28 — QUILLSTONE: its attack cut, and harder the less health it has
+- **Decision** (the owner, of abilities offered for it): "I told you it was too powerful and we should cut it attack and give it make it to where it hits harder the less HP it has".
+- **The agent's, provisional:** the cut to three quarters, up to 50% harder nearly down, the name HOT TEMPER.
+- **IGLOO SKATER's ability** (the same day; the owner, of SHELTER, THAW OUT, SPARE BRICKS or none: "Spare bricks"): it heals next to its own GLACIER WALL as a round begins. The agent's, provisional: 8% of its health. `PASSIVES.md` §1c.
+- **Superseded by it:** QUILLSTONE with no always-on ability (2026-12-23). **Robots:** theirs the same.
+- **Canonical:** `PASSIVES.md` §1b; branch `claude/friendly-thompson-w581x0`, not stamped.
+
+### 2026-12-28 — Packs are a company's, on a shelf that turns
+- **Decision** (the owner, 2026-12-26): "the shop has a rotating supply of different manufacturers' cards packs". Built 2026-12-28.
+- **The agent's, provisional:** three companies and DOUBLE EIGHT's at a time, one changing after every battle; price and odds PACK 1's; prizes and chests a company's pack at an even chance; plain energy in DOUBLE EIGHT's print. **Superseded by it:** PACK 1 and SERIES 2 on the shelf and as prizes. **Kept:** one PRECISION card or better in every pack (2026-11-09).
+- **Canonical:** `CARD-SHOP.md` §5b, `CARD-MAKERS.md` §4b; branch `claude/friendly-thompson-w581x0`, not stamped.
+
+### 2026-12-28 — Energy cards by company: a look only
+- **Decision** (the owner, a question box on how their message of 2026-12-26 ended): "Can't tell in a fight": the company changes how an energy card looks, never what it pays.
+- **Canonical:** `CARD-MAKERS.md` §4b. Nothing built yet.
+
+## DECISION: METAL's nine tactic cards, FORGE and the PLATES (2026-12-28, build `2026-11-17zq`, branch `claude/zen-cerf-3m8mq5`)
+- **The owner**, by question boxes in the Quests and Storyline session, card by card, then "METAL CARDS: build them now": FORGE takes tactic cards only; a PLATE is 8% less damage, 5 at most, all battle, to the discard pile on a knockout; with a BLOCK "both count, then test it"; the nine cards as listed; no tenth.
+- **Passed over:** each choice's alternatives, in `CARD-REDESIGN.md` §6.11.
+- **The agent's, provisional:** SHRAPNEL's damage, the OVERLOADs, the picks and refusals, the words, the pictures. Measured, nothing lowered.
+- **Limits:** the test chamber only, till METAL can be found.
+
+## DECISION: the cards that moved energy change, since harvesting does it for free (2026-12-28, build `2026-11-17zp`, branch `claude/zen-cerf-3m8mq5`)
+- **The owner:** "the new way that I am building the game is where you can harvest energies from your followers and then obviously put them onto other followers"; "should probably change the relevant cards that you mentioned"; then by question box: CONDUIT "Just remove"; TRANSFER "Change the element", named "CONVERTER"; GRID LINK "Steady supply"; FULL TANK "Lock its energy".
+- **Passed over:** for CONDUIT, harvesting an enemy, overfilling the bank, a payoff for harvesting, drawing as you harvest, trading with an enemy, copying the harvest, a lightning harvest; for GRID LINK, a bigger bank, shared power, shared damage, a healing harvest, shared strengths.
+- **The agent's, provisional:** MISWIRE to ELSEWHERE in CONDUIT's place; the details. `CARD-REDESIGN.md` §6.13.
+- **Supersedes** GRID LINK's borrowed energy going home on RESET (2026-12-20): nothing is borrowed now.
+
 ### 2026-12-27 — A positioned follower can be called back; no positioning in a battle; a long press's INFO is the creature's info page
 - **Decision** (the owner): "whenever a follower is positioned, you can call them back"; "whenever you long press on a creature, it says info. Make sure that brings up a proper info page about the creature"; "I shouldn't be able to position my creatures inside of a creature battle".
 - **Then, RE-ROLL off the ring** (the owner, the same day): "get rid of that re-roll option. The other ones are cool, I guess." It was off the roster since 2026-12-12: nothing offers it on an iPad now.
@@ -5539,4 +5577,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - **2026-12-27, GROUND's cards and DIG** (build `2026-11-17zf`, branch `claude/zen-cerf-3m8mq5`): the owner: "build Ground", of the agent's draft as listed. DIG: the last energy spent back to the hand; PAY DIRT, DIRTY WORK, GOLD RUSH, CAVE-IN and LOOSE EARTH new; UPHEAVAL and TREMOR STEP (approved 2026-12-11) built, TREMOR STEP at 1 energy for anyone, not a class card; OVERLOAD on PLANTED FEET, UPHEAVAL and CAVE-IN; Brak's deck changed from his second stage, over "Brak: keep the deck" (2026-12-13, **Superseded**). Numbers provisional. `CARD-REDESIGN.md` §6.9.
 - **2026-12-27, METAL's attack cards** (build `2026-11-17ze`, branch `claude/element-chart`): the three pictures approved ("Sure"). On METAL's cards the Technician has no ring of crystals ("that's not metal. It doesn't need to have any rings around it"). `ATTACK-CARD-ART.md` §4.
 - **2026-12-27, ROCK's cards, the last element's** (build `2026-11-17zk`, branch `claude/zen-cerf-3m8mq5`): the owner: "build Rock", of the agent's draft as listed. Its cards are worth more for each card in their own side's discard pile: HEAVY LOAD, LANDSLIDE, GABION, QUARRY; DUMP TRUCK and HURL fill it, WRECKING BALL burns the 6 oldest of it, ROCK BOTTOM is for an empty deck. OVERLOAD on four of them and on RAW POWER, TAG TEAM, FOR THE FALLEN, SHOULDER TO SHOULDER and TEMPER; not QUICK STEP. Gravel's deck changed from his second stage. The agent's: WRECKING BALL takes only cards from before the round. Numbers provisional. `CARD-REDESIGN.md` §6.10.
-- **2026-12-27, DIG reaches both discard piles** (build `2026-11-17zl`, branch `claude/zen-cerf-3m8mq5`): the owner, to the Quests and Storyline session: "I believe we settled on ground being able to dig for energy that has been discarded on either side of the field"; of a pile to pick: "can't you just, like, go to both piles?"; to this one, asked to build it so: "Go ahead". The two piles as one, the newest first, 3 in all, the enemy's yours from then on; Brak the same. GOLD RUSH's count left open. Over DIG from its own side's pile alone (`2026-11-17zf`, **Superseded**). `CARD-REDESIGN.md` §6.9.
+- **2026-12-27, DIG reaches both discard piles** (build `2026-11-17zl`, branch `claude/zen-cerf-3m8mq5`): the owner, to the Quests and Storyline session: "I believe we settled on ground being able to dig for energy that has been discarded on either side of the field"; of a pile to pick: "can't you just, like, go to both piles?"; to this one, asked to build it so: "Go ahead". The two piles as one, the newest first, 3 in all, the enemy's yours from then on; Brak the same. GOLD RUSH's count left open, then settled 2026-12-28: "Keep Gold Rush on both piles". Over DIG from its own side's pile alone (`2026-11-17zf`, **Superseded**). `CARD-REDESIGN.md` §6.9.
+- **2026-12-28, SIR SALVAGE, METAL's robot** (branch `claude/sharp-meitner-whvn59` over main's `2026-11-17zm`; nothing built): a knight in mismatched armour he collected, who talks like a Renaissance knight, stands near Brak in the Underground, fights fast at first and changes to a longer, defensive game around the third or fourth battle, and loses graciously. `METAL-LINE.md` §7.
+- **2026-12-28, SIR SALVAGE's body: draft C, THE WANDERING COLLECTOR** (the owner: "C"; over A, THE FOUND KNIGHT, and B, THE JUNKYARD KNIGHT; `design/robots/salvage-drafts.png`; nothing in the game yet). `METAL-LINE.md` §7.
+- **2026-12-28, SIR SALVAGE's last four answers** (question boxes): his defensive game **after two wins** over him (not from battle 3 win or lose, not mid-battle); **a METAL egg and a METAL energy card for the first win**, once a save; **METAL's cards out of the shop and the packs till he is beaten**; **build him now**. `METAL-LINE.md` §7.
+- **2026-12-28, SIR SALVAGE built** (build `2026-11-17zs`; the owner: "SIR SALVAGE: build him now"): the first robot whose way of playing changes with your wins over him, and the first element whose tactic cards wait for its robot. The agent's calls, to approve: his spot in The Underground's square (the storage room has floor for one robot), COLLECTOR's rules, his decks, his lines. He keeps the owner's rule that every robot plays the starter cards till the arena's four are done; whether he should is an open question. `METAL-LINE.md` §7.
+- **2026-12-28, METAL's loose ends** (answered with SIR SALVAGE): METAL ENERGY's and CHAINMAIL LINER's pictures stay as they are; the MANTA RAY stays electric; every follower eases back to rest after an attack in a card battle, not METAL's three alone (not built yet).
+- **2026-12-28, more companies in every element** (build `2026-11-17zo`, branch `claude/zen-cerf-3m8mq5`): the owner: "Company plan, build it all. Yes." The element is the trick, the company is the job; nine cards change company and take its trait, eight new cards; what the plan left open (OVERLOADs, WARRANTY on BAIT, HAZMAT 1 an attacker, an empty hand) settled by the agent, provisional. Both sides. `CARD-REDESIGN.md` §6.12.
+- **2026-12-28, the species' habits** (build `2026-11-17zn`, branch `claude/zen-cerf-3m8mq5`): the owner: "Start on the species"; of building the draft with its three picks: "That sounds great." REBUILD (GOLEM), SHED (SPINE-LEG, by itself), RETURN (ELEMENTAL), HOLD and PEARL (MOLLUSK), SOAK UP (JELLY, every card that goes back into the deck), FETCH (DRONE); a GOLEM with no guard card in the pile gets its last energy back. Both sides. `CARD-REDESIGN.md` §7.

@@ -185,8 +185,8 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
         ok(r.thunder.form === 'thunderhead' && r.quill.form === 'quillstone', 'the forms');
         near(r.thunder.s, Math.round(Math.round(r.egg.s * 1.25) * 1.2), 'THUNDERHEAD\'s SP.ATK: ×1.25, then +20%', 0);
         near(r.thunder.a, Math.round(Math.round(r.egg.a * 1.25) * 0.8), 'THUNDERHEAD\'s ATK: ×1.25, then −20%', 0);
-        near(r.quill.a, Math.round(Math.round(r.eggB.a * 1.25) * 0.9), 'QUILLSTONE\'s ATK: ×1.25, then −10%', 0);
-        near(r.quill.s, Math.round(Math.round(r.eggB.s * 1.25) * 1.1), 'QUILLSTONE\'s SP.ATK: ×1.25, then +10%', 0);
+        near(r.quill.a, Math.round(Math.round(Math.round(r.eggB.a * 1.25) * 0.9) * 0.75), 'QUILLSTONE\'s ATK: ×1.25, then −10%, then its cut to three quarters (the owner, 2026-12-28)', 0);
+        near(r.quill.s, Math.round(Math.round(Math.round(r.eggB.s * 1.25) * 1.1) * 0.75), 'QUILLSTONE\'s SP.ATK: ×1.25, then +10%, then its cut', 0);
     });
 
     group('THE WORDS, AND WHAT KEEPS THE OLD RULE');
@@ -312,10 +312,11 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
         for (const e of ['water', 'ice', 'toxic', 'blossom']) { near(m(e, 'ground'), 1.75, e + ' on ground'); near(m('ground', e), 0.7, 'ground on ' + e); }
         for (const e of ['flux', 'core', 'rock', 'light', 'ground', 'none']) { near(m('ground', e), 1, 'ground on ' + e); near(m(e, 'ground'), 1, e + ' on ground'); }
     });
-    check('the INFO panel has GROUND\'s entry: what it beats and what beats it, its status SLOWED with the game\'s own numbers (25% of hits, ×0.6 speed, 2 s), and that it is not found yet', () => {
+    check('the INFO panel has GROUND\'s entry: what it beats and what beats it, its status SLOWED with the game\'s own numbers (25% of hits, ×0.6 speed, 2 s), and who to beat for it ("not found yet" till 2026-12-28, though Brak had given it since 2026-12-13); METAL\'s, ROCK\'s and WATER\'s name their robots too', () => {
         const e = J(`(function(){ const x = infoEntries().find(q => q.id === 'el_ground'); return x ? { title: x.title || x.name, rows: (x.rows || []).map(r => r.slice(0, 2).join(' ')), text: JSON.stringify(x) } : null; })()`);
         ok(e, 'no entry'); for (const w of ['BEATS ELECTRIC', 'BEATS FIRE', 'BEATS METAL', 'WEAK TO WATER', 'WEAK TO ICE', 'WEAK TO TOXIC', 'WEAK TO BLOOM']) ok(e.rows.some(r => r.indexOf(w) === 0), 'its rows lack ' + w + ': ' + e.rows.join(' | '));
-        ok(e.rows.some(r => /^SLOWED 25% of hits · ×0\.6 speed · 2/.test(r)), 'its SLOWED row: ' + e.rows.join(' | ')); ok(e.rows.some(r => r === 'FOUND not yet'), 'not found yet'); ok(/its forms are not in the game/.test(e.text), 'its forms');
+        ok(e.rows.some(r => /^SLOWED 25% of hits · ×0\.6 speed · 2/.test(r)), 'its SLOWED row: ' + e.rows.join(' | ')); ok(e.rows.some(r => r === 'FOUND beat BRAK'), 'who to beat: ' + e.rows.join(' | ')); ok(/It is found by beating BRAK, its robot in The Underground/.test(e.text) && !/not in the game/.test(e.text), 'its words');
+        sameJSON(J(`['water', 'ground', 'rock', 'metal'].map(id => ((infoEntries().find(q => q.id === 'el_' + id) || { rows: [] }).rows.find(r => r[0] === 'FOUND') || [])[1]).join()`), 'beat SUDS,beat BRAK,beat GRAVEL,beat SIR SALVAGE', 'the four');
     });
     check('GROUND has its card since its stage 4 (docs/GROUND-LINE.md §5.8; `nocard` gone, which kept it out from stage 1): a GROUND energy card can be added, held, priced and read from a save, as WATER\'s; never dealt by a pack (GROUND is `unfound`); its ward exists, not dealt or sold (equipWardReady); no element has `nocard` now', () => {
         const r = J(`(function(){ const keep = JSON.stringify(energySaveCollect()); const o = { ok: energyElementOk('ground'), card: energyCardOk('ground'), add: energyAdd('ground', 1), n: energyCount('ground'), held: energyHeld().includes('ground'),

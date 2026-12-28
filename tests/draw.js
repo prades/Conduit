@@ -84,14 +84,14 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
 
     group('MULTIPACK');
     check('the second MOREWATT! card of the round costs 1 less, whoever plays it, and only the second; another maker\'s is no part of it; a card that is free is a card played; a new round starts over', () => {
-        const r = J(`(function(){ const o = {}, { f, g, m, a } = __el(['conduit_tc', 'attune', 'amped', 'live_feed', 'focus'], ${E(5)}); const c = (u, id) => cardBattleCost(u, 'chance', id); o.before = [c(f, 'attune'), c(g, 'chain_reaction')].join(); cardRoundAdd(_cb, 'focus', 0); o.other = c(g, 'attune'); cardBattlePlay(f, 'chance', 'attune', a); o.first = [c(g, 'amped'), c(g, 'chain_reaction'), c(f, 'focus')].join();
+        const r = J(`(function(){ const o = {}, { f, g, m, a } = __el(['sightline', 'attune', 'amped', 'live_feed', 'focus'], ${E(5)}); const c = (u, id) => cardBattleCost(u, 'chance', id); o.before = [c(f, 'attune'), c(g, 'chain_reaction')].join(); cardRoundAdd(_cb, 'focus', 0); o.other = c(g, 'attune'); cardBattlePlay(f, 'chance', 'attune', a); o.first = [c(g, 'amped'), c(g, 'chain_reaction'), c(f, 'focus')].join();
             const n = _cb.en.hand.length; o.second = [cardBattlePlay(g, 'chance', 'amped', a), n - _cb.en.hand.length, c(m, 'live_feed')].join(); _cb.round++; o.next = c(m, 'live_feed'); _cb.round--;
             const q = __el(['kindle'], []); cardBattlePlay(q.f, 'chance', 'kindle', null); o.free = c(q.g, 'attune'); return o; })()`);
         same(r.before, '1,2', 'the first at its price'); same(r.other, 1, "another maker's"); same(r.first, '0,1,1', 'the second'); same(r.second, 'true,0,1', 'played free; the third at its price'); same(r.next, 1, 'the next round'); same(r.free, 0, 'KINDLE counts');
     });
     check('the first taken back, the second is charged the 1 it was spared, and it comes back whole if it is taken back too; with nothing to pay it the first stays, and it is said', () => {
         const r = J(`(function(){ const o = {}; let { f, g, a } = __el(['attune', 'amped'], ${E(2)}); cardBattlePlay(f, 'chance', 'attune', a); cardBattlePlay(g, 'chance', 'amped', a); o.both = _cb.en.hand.length; o.back = [cardBattleTcRefund(f, 'attune'), _cb.en.hand.length, /AMPED NOW COSTS ITS FULL PRICE/.test(_cb.say.text), cardBattleCost(f, 'chance', 'attune')].join(); o.again = [cardBattleTcRefund(g, 'amped'), _cb.en.hand.length, _cb.tc.hand.slice().sort().join('+'), cardRound(_cb).length].join();
-            ({ f, g, a } = __el(['conduit_tc', 'kindle', 'amped'], [])); __bank([]); cardRoundAdd(_cb, 'attune', 0); const c = cardRound(_cb)[0]; o.p = cardBattlePlay(g, 'chance', 'amped', a); _cb.en.hand = []; __bank([]); o.owes = !!cardPackOwes(c); _cb.tcPlaced.push({ f, id: 'attune', C: CARD_CHANCE.attune, paid: [], rnd: c }); (f._cbMods = f._cbMods || []).push(CARD_CHANCE.attune); f._cbMod = null; o.no = [cardBattleTcRefund(f, 'attune'), _cb.say.text.split(' \u00b7 ').pop()].join('|'); return o; })()`);
+            ({ f, g, a } = __el(['sightline', 'kindle', 'amped'], [])); __bank([]); cardRoundAdd(_cb, 'attune', 0); const c = cardRound(_cb)[0]; o.p = cardBattlePlay(g, 'chance', 'amped', a); _cb.en.hand = []; __bank([]); o.owes = !!cardPackOwes(c); _cb.tcPlaced.push({ f, id: 'attune', C: CARD_CHANCE.attune, paid: [], rnd: c }); (f._cbMods = f._cbMods || []).push(CARD_CHANCE.attune); f._cbMod = null; o.no = [cardBattleTcRefund(f, 'attune'), _cb.say.text.split(' \u00b7 ').pop()].join('|'); return o; })()`);
         same(r.both, 1, 'one energy for the two'); same(r.back, 'true,1,true,0', 'charged'); same(r.again, 'true,2,amped+attune,0', 'whole again'); same(r.p, true, 'free'); same(r.owes, true, 'owed'); same(r.no, 'false|AMPED WAS 1 LESS WITH IT: NO ENERGY TO PAY IT BACK', 'it stays');
     });
     check('RESET and UNDO after two of them: every energy and both cards home, and the count of the round\'s cards at none', () => {
@@ -112,10 +112,10 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         const r = J(`(function(){ const o = {}, { f, a } = __el(['chain_reaction'], ${E(2)}), R = _cb.rob, C = CARD_CHANCE.chain_reaction, at = () => __mult(_cbModsMerge([C], a, f).mult); o.play = cardBattlePlay(f, 'chance', 'chain_reaction', a); const L = [at()]; for (let i = 0; i < 6; i++) { cardRoundAdd(_cb, 'focus', 0); L.push(at()); } o.at = L.join(); cardRoundAdd(R, 'splash', 0); o.its = __mult(_ccMult(R, C)); cardRoundAdd(R, 'chain_reaction', 0); o.lands = __mult(_cbModsMerge([C], f, a).mult); return o; })()`);
         same(r.play, true, 'played'); same(r.at, '1,1.2,1.4,1.6,1.8,1.8,1.8', 'the counts'); same(r.its, 1.2, 'a robot planning it'); same(r.lands, 1.2, 'as it lands');
     });
-    check('AFFINITY is out of the game, a save\'s copies paid back in shards; the two new cards can be owned, each with a maker, words and a picture; every Electric card but SIGHTLINE is MOREWATT!\'s', () => {
+    check('AFFINITY is out of the game, a save\'s copies paid back in shards; the two new cards can be owned, each with a maker, words and a picture; every Electric card but SIGHTLINE and MISWIRE (2026-12-28) is MOREWATT!\'s', () => {
         same(J(`[!CARD_CHANCE.affinity, TACTIC_CUT.affinity, tacticIs('affinity')]`).join(), 'true,unrefined,false', 'cut');
         same(J(`['live_feed', 'chain_reaction'].map(id => [tacticIs(id), tacticType(id), cardMakerOf(id), !!CARD_INFO_TACTIC[id], !!IMG_GOODS[id], tacticCost(id), tacticElement(id)].join('/'))`).join(), 'true/modify/morewatt/true/true/1/electric,true/modify/morewatt/true/true/2/electric', 'new');
-        same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'electric' && !cardIsPack(k))`).join(), 'sightline', 'the others');
+        same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'electric' && !cardIsPack(k))`).join(), 'miswire,sightline', 'the others');
     });
 
     group('THE ROBOTS, BY THE SAME RULES');

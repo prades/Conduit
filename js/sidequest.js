@@ -211,13 +211,13 @@ function sqUse() {
     return typeof potionBuy === "function" ? potionBuy() : { ok: false, why: "NO POTION" };
 }
 // HIS PACK (the owner, 2026-11-15: "give the player a pack as a reward", for "Meeting him" in the Lounge): once, the first time you talk to him there. It is the pack a chest gives (js/chests.js CHESTS.packs:
-// PACK 1, or SERIES 2 as well once it is open to you, an even chance), opened free with the reveal you know (js/cards.js equipPackOpen, js/cardsui.js cardsRevealFound). Given, it is saved (`gift`), and his face
+// one of the six companies', an even chance), opened free with the reveal you know (js/cards.js equipPackOpen, js/cardsui.js cardsRevealFound). Given, it is saved (`gift`), and his face
 // is beside SHOP on the CARDS screen from then on (sqShopFace). True when a pack was dealt.
 function sqGiftPack() {
     const S = sqState(); if (!S || S.gift) return false;
     S.gift = Math.max(1, _sqNow());
-    const open = typeof equipPacksOpen === "function" ? equipPacksOpen().map(p => p.id) : [], ids = (typeof CHESTS !== "undefined" && CHESTS.packs ? CHESTS.packs : ["pack1"]).filter(id => open.indexOf(id) >= 0);
-    const pid = ids.length ? ids[Math.floor(Math.random() * ids.length)] : null, pack = pid && typeof EQUIP_PACKS !== "undefined" ? EQUIP_PACKS.find(p => p.id === pid) : null;
+    const open = typeof equipPacksOpen === "function" ? equipPacksOpen().map(p => p.id) : [], ids = (typeof CHESTS !== "undefined" && CHESTS.packs ? CHESTS.packs : ["grudge"]).filter(id => open.indexOf(id) >= 0);
+    const pid = ids.length ? ids[Math.floor(Math.random() * ids.length)] : null, pack = pid && typeof equipPackById === "function" ? equipPackById(pid) : null;
     const dealt = pack && typeof equipPackOpen === "function" ? equipPackOpen(undefined, pack, true) : null;
     if (dealt && typeof cardsRevealFound === "function") try { cardsRevealFound(); } catch (e) { /* the pack is dealt either way: its cards are in your collection */ }
     if (typeof facilitySaveWrite === "function") try { facilitySaveWrite(); } catch (e) {}

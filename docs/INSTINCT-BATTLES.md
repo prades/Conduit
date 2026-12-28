@@ -376,6 +376,7 @@ Every lever the new battle has, as the rules of §2 leave it. A card, a STYLE ca
 | | HERBALIST (bloom) | REGROW heals 35%, not 25%. |
 
 ## 5b. Subclass identities for the new battle (drafted 2026-12-04 at the owner's ask, "draft sort of archetypes for the mollusks and all the different subclasses, and give them all unique characteristics that have to deal with the new card battle dynamics"; **approved, all five: "Those are good, keep all five"**, §6.4.44; the numbers provisional)
+*(Since build `2026-11-17zn` each species has a habit of its own with the deck and the discard pile: `CARD-REDESIGN.md` §7. What was built of the table below stays: SETTLED WEIGHT, a SPINE-LEG's extra Instinct for a block that holds, a JELLY's for being pushed. The MOLLUSK's 1 energy of another element is replaced by HOLD; the rest was not built.)*
 Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its own in the card battle**: a passive, an Instinct hook, an energy hook. One idea each per lever, so a subclass reads at a glance.
 
 | Subclass (forms) | The idea | Passive | Instinct hook | Energy hook |

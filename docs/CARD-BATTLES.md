@@ -333,6 +333,7 @@ Each follower is dealt 3 cards a round from its own deck, MOVE always there; BLO
 - **The ask:** **"the pause whenever the battle turn is being conducted. It pauses for too long and doesn't emphasize anything. Maybe zoom in on some important things like I mentioned."** (what they had mentioned before: the camera going in on the creatures and pairings when nothing happens, §2.95's idle camera). Asked in two question boxes, the owner picked **"Only the big moments"** (wide for an ordinary hit; in close only for an Ultimate, a knockout, a big hit or a status combo) and **"About a third quicker"** (the dead waits cut; the attacks themselves look the same).
 - **What was measured first** (60 rounds against each of the arena's five robots, a scripted fight frame by frame): a round took **3.8 s** on average. Most of it was not the beat after a blow but two faults:
   - **Every Secondary of a robot's form waited 5 s.** Its "effect still going" mark (`_altLive`) was never cleared on the robots' side (only a follower's update cleared it), so the turn waited out its longest time, 300 frames. Now `_cbFoeCastTick` clears it as a follower's does: once nothing of the effect still moves, or after ALT_EFFECT_CAP.
+  - **An attack's pose was held till the follower's next turn** (**fixed 2026-12-28**, §2.101): a turn is over some 11 frames into the motion's 18, and the count stopped with it. Both sides; checked over every form, yours and a robot's (`tests/circuit.js`).
   - **An everyday hit waited out a cooldown left from the real-time fight** (33 to 45 frames, about 0.6 s) before swinging, on both sides. A card battle's turn is its own clock: the leftover cooldown is now zeroed when a basic hit is played (`cardBattlePlay`) and when a robot's form begins its turn (`_cbNextFoe`).
 - **The waits halved:** the beat after a blow lands, `CARD_BATTLE.beat`, **24 → 12 frames (0.4 → 0.2 s)**; after a walk, `stepBeat`, **12 → 6**. A turn lost to a status or a charge waits two beats, so half as long as before. The attacks' own animations are untouched.
 - **Measured after:** a round **1.7 s** on average (the same 60 rounds a robot); the longest stretch with nothing moving about 40 frames (300 before, the stalled cast).
@@ -377,6 +378,12 @@ Each follower is dealt 3 cards a round from its own deck, MOVE always there; BLO
 - A creature that is not in the battle wanders into it; a creature that joins mid-battle (it should not: §2.6).
 - A follower that is down: its cards greyed out.
 - No enemy left mid-turn; the squad wiped out; the player leaving the battle area.
+
+### 2.101 Eased back to rest (the owner, 2026-12-28; built in `2026-11-17zu`)
+- **The owner,** asked whether every follower should ease back to rest after attacking instead of freezing in the attack pose: "3. Yes".
+- Everyone but the one whose turn it is holds still (`cardBattleHolds`), and one held was not stepped, so the motion of its attack stopped where its turn left it. Held, it now plays on to its end, slower and slower (from where a turn leaves it, about 17 frames; the pace the agent's, provisional), and the follower is at rest: `cardBattleRest` (`js/cardbattle.js`), called by `updateNPC` (`js/npc.js`).
+- Both sides. A look only: every hit lands as its attack begins. A second attack or an Ultimate that is its turn alone keeps its own motion, and no everyday attack is played after it.
+- Checked by `tests/attackrest.js`.
 
 ### 2.86 The deal (the owner, 2026-11-29; built in `2026-11-17eq`)
 "Whenever it's the next creature's turn and the cards show up, make them pop to the screen one by one and like stop and nestle into place like a NFL roster card." When the band switches to a new one's turn, its cards come in one after another, 90 ms apart, each 460 ms: big and tilted from below, a little past its place, then settling into it (`CARD_DEAL`, js/cardbattle.js; `cbDeal`, game.html). The look only: a card can be dragged as before; a card redrawn later in the turn does not deal again; still for reduced motion. The timings and the motion are the agent's, provisional.

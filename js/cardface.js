@@ -8,11 +8,11 @@
 // The model: { type, typeNote, cost (a number, 0 or "FREE", null for none), own (an element: one of the cost must be it), kind, el (its colour's element), col (a colour, over el), gem (the gem's colour),
 //   rarity (1 to 6), rarityName (its tier's name, read out with it: "PRECISION"), name, who, role ("brawler" | "sniper" | "camper": the dot before WHO), target, shape (CARD_FACE_SHAPES), fx (the effect, markup below), footL, footR (may hold <b>), sym (a symbol id,
 //   js/cardicons.js), form (a follower's own card, js/formcards.js formCardOf: drawn there), card (its id, for its maker: js/cardmakers.js, docs/CARD-MAKERS.md), elsym (an element's icon, js/icons.js), pic (the art's address), typ (a damage type's badge: "slashing", "projectile"...) }.
-// The effect's markup (CARD-READABILITY.md §4.3): [[WORD]] a keyword (a status in its own colour, an element in its colour, PUSH, PULL, BLOCK, DUMP, RECYCLE, DRAW, BURN, ON ICE, SAVED, TRADE, DIG, DUG white), {{n}} a number, <<lead:>> when it happens.
+// The effect's markup (CARD-READABILITY.md §4.3): [[WORD]] a keyword (a status in its own colour, an element in its colour, PUSH, PULL, BLOCK, DUMP, RECYCLE, DRAW, BURN, ON ICE, SAVED, TRADE, DIG, DUG, FORGE, PLATE white), {{n}} a number, <<lead:>> when it happens.
 // Colours are worked out here, not with CSS color-mix, which old iPads' Safari lacks. The look is the mock's (design/cards/readability/mock.html), made the game's: its CSS is game.html's ".fc-".
 const CARD_FACE = { w: 225, h: 315, longName: 14 };
 const CARD_FACE_TYPES = {   // the band's word, its glyph and its class (game.html .fc-band.<cls>)
-    modify: ["MODIFY", "modify"], action: ["ACTION", "action"], twice: ["ACT TWICE", "twice"], team: ["TEAM", "team"], direct: ["DIRECT", "direct"], undecided: ["TYPE ?", "undecided"], worn: ["WORN", "worn"], attach: ["ATTACH", "attach"],
+    modify: ["MODIFY", "modify"], action: ["ACTION", "action"], twice: ["ACT TWICE", "twice"], team: ["TEAM", "team"], direct: ["DIRECT", "direct"], undecided: ["TYPE ?", "undecided"], worn: ["WORN", "worn"], attach: ["ATTACH", "attach"], energy: ["ENERGY", "attach"],   // (energy: an energy card a company printed, js/energy.js energyMakers)
     resonance: ["RESONANCE", "resonance"],   // (the RESONANCE cards' own type, cyan as their tag in the battle, js/decks.js tacticType; given its band in build 2026-11-17ja: it had none)
 };
 // the statuses' colours: js/combat.js PRIMARY_STATUS_FX's where it has one (the 3D view's look, docs/EFFECTS.md §3b); SHREDDED and ASLEEP the readability agent's
@@ -85,7 +85,7 @@ function cardFaceHTML(o) {
     // (o.tag: what kind of card it is, in one word, STACKER, js/decks.js: THE SECOND HALF OF THE ONE RIBBON, after its type; the owner, 2026-12-27, of three drafts: "C, one ribbon")
     const tag = o.tag ? '<span class="fc-tag"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M0 9h4.5v5H0zM5.8 6h4.5v8H5.8zM11.6 3h4.5v11h-4.5zM17.4 0h4.5v14h-4.5z"/></svg>' + _cfaceEsc(o.tag) + "</span>" : "";
     const band = T ? '<div class="fc-band ' + T[1] + (tag ? " two" : "") + '">' + (_CF_GLYPH[T[1]] || "") + T[0] + (o.typeNote ? "<small>" + _cfaceEsc(o.typeNote) + "</small>" : "") + tag + "</div>" : "";
-    const mk = o.card && typeof cardMakerOf === "function" ? cardMakerOf(o.card) : null; if (mk) return cardMakerFaceHTML(o, mk, { vars, col: c, rar, band, cost });   // (THE CARD MAKERS, 2026-12-25: a card of theirs in its maker's own frame, js/cardmakers.js)
+    const mk = o.maker && typeof CARD_MAKERS !== "undefined" && CARD_MAKERS[o.maker] ? o.maker : o.card && typeof cardMakerOf === "function" ? cardMakerOf(o.card) : null; if (mk) return cardMakerFaceHTML(o, mk, { vars, col: c, rar, band, cost });   // (THE CARD MAKERS, 2026-12-25: a card of theirs in its maker's own frame, js/cardmakers.js)
     const shape = (CARD_FACE_SHAPES[o.shape] || CARD_FACE_SHAPES.one)(c);
     const name = String(o.name || "");
     return '<div class="fc-card' + (o.cost === null || o.cost === undefined ? " no-cost" : "") + '" style="' + vars + '"><div class="fc-face"></div>' + art + rar

@@ -64,7 +64,8 @@ const TACTIC_COSTS = { guard_break: 1, quick_step: 1, heavy_blow: 2, tag_team: 2
 // has its own, js/cardbattle.js _cbDeckCards), so a save's BLOCK cards are paid back as the cut cards are; the agent's, provisional
 // DEAD MAN'S SWITCH (the owner, 2026-12-20: "Becomes trick only"): a trick card now, the cube's (js/cubeoptions.js), so a save's deck copies are paid back as the cut cards are; the agent's, provisional
 // ADRENALINE (the owner, 2026-12-26, "build Fire": cut, it said the same as QUICK STEP; docs/CARD-REDESIGN.md §6.1): paid back the same way; AFFINITY too (the owner, 2026-12-26, "build Electric": CROSSCURRENT does the same all battle; §6.4)
-const TACTIC_CUT = { redraw: "unrefined", drench: "unrefined", backwash: "refined", block: "unrefined", dead_mans_switch: "unrefined", adrenaline: "prototype", affinity: "unrefined" };
+// CONDUIT (the owner, 2026-12-28: "Just remove"; it moved energy between followers for its turn, which A FOLLOWER'S ENERGY INTO YOUR BANK does for free; §6.13): the same
+const TACTIC_CUT = { redraw: "unrefined", drench: "unrefined", backwash: "refined", block: "unrefined", dead_mans_switch: "unrefined", adrenaline: "prototype", affinity: "unrefined", conduit_tc: "unrefined" };
 let deckCutOwed = null;   // { id: how many } read from a save, until deckCutRefund pays them
 const TACTIC_OWN_AT = 3;   // a cost this high asks one card of the card's own element among it (§2.6: "only a really powerful card asks for its own element, and then only 1")
 const TACTIC_BLOCK = { name: "BLOCK", tag: "BLOCK", self: true, block: true, tgt: "Itself", shape: "self", face: "<<Until its next turn:>> every hit on it does {{half}} its physical damage." };
@@ -97,6 +98,9 @@ function tacticBanned(id) { const d = tacticDef(id); return !!d && !!d.banned; }
 function tacticStarter(id) { const d = tacticDef(id); return !!d && !!d.starter; }
 // DOUBLE EIGHT's budget cards (js/cardbattle.js `budget`; the owner, 2026-12-26: "A cheap pack in the card shop"): only in its own pack (js/cards.js EQUIP_PACK3), never in the others or sold one by one
 function tacticBudget(id) { const d = tacticDef(id); return !!d && !!d.budget; }
+// A CARD OF AN ELEMENT NOBODY HAS MET (METAL's, 2026-12-28; docs/CARD-REDESIGN.md §6.11): no pack, no single in the card shop, no price in the card market and no place in the collection, but in the test
+// chamber, till this save has had that element (js/config.js `unfound` and not `hadFound`, or `cardsWait` till had: the owner, 2026-12-28, "METAL cards: after you beat him", SIR SALVAGE). GROUND's, ROCK's and WATER's cards are as they were: dealt from the start
+function tacticFound(id) { const el = tacticDef(id) ? tacticDef(id).el : null, e = el && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return !e || !e.unfound || (!!e.hadFound && (!e.cardsWait || elementHad(e.id))) || (typeof testChamberOn === "function" && testChamberOn()); }
 function tacticD8(id) { return tacticStarter(id) || tacticBudget(id); }   // any of DOUBLE EIGHT's
 // THE STARTER PACK (the owner, 2026-12-26: "the beginning decks have [weak] cards [...] you keep those cards"; "The Crystal's gift before battle 2"): DOUBLE EIGHT's three cards, two of each
 // (the owner: "Two of each"), given once a game by the Circuit's tutorial as its second battle opens (js/circuittutorial.js circuitTutorialLessonDeck) into the deck in use, and yours to keep
@@ -162,6 +166,8 @@ const TACTIC_STACKERS = {
     nest_egg: { by: "egg", most: "eggMax", each: "energy you have saved this battle", unit: "saved" },   // (2026-12-27: its bonus is so much for each energy SAVED, so a STACKER by the owner's word for them)
     perennial: { by: "spring", most: "springMax", each: "card that has gone back into your deck this battle", unit: "cards", heal: true },   // (2026-12-27: the first that heals: `heal`, its steps are health, not damage)
     heavy_load: { by: "haul", most: "haulMax", each: "card in your discard pile", unit: "cards" },   // (2026-12-27, ROCK's)
+    heavy_petal: { by: "petal", most: "petalMax", each: "card that has gone back into your deck this battle", unit: "cards" },   // (2026-12-28, BLOSSOM's from GRUDGE HEAVY)
+    battering_ram: { by: "ram", most: "ramMax", each: "PLATE on the follower", unit: "plates" },   // (2026-12-28, METAL's)
     gold_rush: { by: "gold", most: "goldMax", each: "energy you have dug this battle", unit: "dug" },   // (2026-12-27, GROUND's)
     for_the_fallen: { by: "teamFallen", each: "follower you have lost", unit: "lost", steps: 2 },
     on_a_roll: { by: "roll", each: "enemy it knocks out", unit: "knockouts", steps: 4 },
@@ -228,6 +234,8 @@ function _deckFitTags(id) {   // a tactic card's { makes, wants }: what it puts 
     if (d.cond === "burned") wants.push("burn");                       // FLASHPOINT
     if (d.cond === "slowed") wants.push("slow");                       // SHATTER
     if (d.cond === "moved") wants.push("move");                        // CHARGE
+    if (d.push || d.pull || d.knock || d.pushback || d.phase || d.quake) makes.push("shove"); if (d.cond === "shoved") wants.push("shove");   // BLINDSIDE: what pushes, pulls or swaps an enemy
+    if (d.petal || d.spring) wants.push("recycle"); if (d.breakwater || d.pick) makes.push("recycle"); if (d.firewall) makes.push("burn"); if (d.hazmat) makes.push("poison", "dump");   // (HEAVY PETAL and PERENNIAL count what goes back into the deck)
     if (makes.indexOf("soak") >= 0) wants.push("poison"); if (makes.indexOf("poison") >= 0) wants.push("soak");   // SOAKED + POISON: the SEEPS combo
     return { makes, wants };
 }

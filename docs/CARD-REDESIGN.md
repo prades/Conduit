@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`), FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) GROUND (§6.9, `2026-11-17zf`) and ROCK, the last element (§6.10, `2026-11-17zk`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`), FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) GROUND (§6.9, `2026-11-17zf`) ROCK (§6.10, `2026-11-17zk`), the species' habits (§7, `2026-11-17zn`), the company plan (§6.12, `2026-11-17zo`), the energy movers (§6.13, `2026-11-17zp`) and METAL, in the test chamber (§6.11, `2026-11-17zq`). Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -522,7 +522,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 
 **As built** (build `2026-11-17zf`; `js/cardburn.js` DIG, `js/cardbattle.js`, `js/circuitcards.js`; checked by `tests/dig.js`):
 - **DIG takes from both discard piles, yours and the enemy's as one** (the owner, 2026-12-27: "ground being able to dig for energy that has been discarded on either side of the field"; "can't you just, like, go to both piles? Why do you hit the choose pile?"; then "Go ahead"; **Implemented** build `2026-11-17zl`; it took from its own side's pile alone in `zf`, **Superseded**). Nothing to pick. DIG 3 is 3 energy in all. The newest first, by the round it went into its pile; of the same round, your own first (*the tie: the agent's*). What was the enemy's is a card of yours from then on: it goes to your discard pile when spent, and their deck is that much smaller, which makes GRAVEL's ROCK cards and your EXPIRATION DATE weaker too. Brak digs yours by the same rules. The log says how many came from the other pile.
-- **GOLD RUSH** counts all energy DUG, from either pile, as it is written. **Open question:** the owner is still thinking (first "only work on your energy", then "Both piles for the gold rush. I don't know, I'm thinking.").
+- **GOLD RUSH** counts all energy DUG, from either pile: **decided** (the owner, 2026-12-28: "Keep Gold Rush on both piles").
 - **Measured** (6 scripted battles, ten rounds, against Brak, GRAVEL and a flux Carrier; what PAY DIRT would dig at the start of each round): 1 or 2 energy in rounds 2 and 3; the whole 3 from round 5, about 2 of them the enemy's. So it now gives you 3 and takes 2 from the enemy for 1 energy, once a battle. If too strong: DIG 2.
 - **DIG** takes only what was in a pile before this round (the same count FLUX's TRADE goes by). Your hand full, the rest stays in the pile. With nothing to dig in either pile PAY DIRT is refused, and nothing is spent: NO ENERGY IN EITHER DISCARD PILE, or ONLY THIS ROUND'S ENERGY IS IN THE DISCARD PILES. The log names what was dug. A battle whose energy the tutorial gives has no DIG.
 - **PAY DIRT, once played, is final:** it is an ACTION that works at once, as the others are, so UNDO does not take it back.
@@ -580,3 +580,151 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **Gravel** puts HEAVY LOAD on a hit from four cards in his pile, plays LANDSLIDE once it is half a basic hit on two of yours (or on one, by a form that cannot strike), and DUMP TRUCK by a form that cannot strike while his deck has more than eight cards. He never throws HEAVY LOAD or LANDSLIDE away unplayed: they go back into his deck for a bigger pile. Fifteen scripted battles of ten rounds (stages 2 to 4): HEAVY LOAD played in 9, LANDSLIDE twice in the 5 at his last stage, DUMP TRUCK never in the 10 where he had it (his forms could always strike). A robot would judge WRECKING BALL, HURL and ROCK BOTTOM too; none has them.
 
 **To watch:** MODIFY cards multiply. HEAVY LOAD at its most, HURL and an empty-deck ROCK BOTTOM on one attack are 4.75 times the damage for 3 energy, once the deck is gone. TOXIC's EXPIRATION DATE was priced when piles filled faster: with a fresh hand every round it is nearer +40% at round 6 than the +60% measured on 2026-12-26. Every number is provisional.
+
+### 6.11 METAL (**Implemented**, 2026-12-28, build `2026-11-17zq`; in the players' game once SIR SALVAGE is beaten since `2026-11-17zs`)
+The owner, 2026-12-28, went through the Quests and Storyline session's draft card by card in question boxes there ("Interview me about Metal's tactic cards"), then **"METAL CARDS: build them now"**. Nine cards; no tenth. Code: `js/forge.js`, the rows in `js/cardbattle.js` `CARD_CHANCE`; checks: `tests/metalcards.js`.
+
+**FORGE** (the owner's): a **tactic** card is hammered onto a follower as a **PLATE**. Each PLATE is **8% less damage taken, 5 at most** (40%). They **stay all battle**. Knocked out, they go **to its side's discard pile**. With a BLOCK **both count** ("both count, then test it").
+
+| Card | Company | Cost | What it does (the owner's pick) | Passed over |
+|---|---|---|---|---|
+| HAMMERED IN | MOTHERWALL | 1 | its turn: FORGE 2 tactic cards of your hand onto it | up to 3; 1 and keep the turn |
+| LAYERED STEEL | MOTHERWALL | 1 | on a block: each hit FORGES the next tactic card of your deck onto it, up to 2; the hand untouched | from the hand; from the discard pile |
+| BATTERING RAM | GRUDGE HEAVY | 2 | this attack: +15% damage a PLATE, up to +75%; it keeps them. A STACKER | +10% and a PUSH; break 1 for +50% |
+| SHRAPNEL | GRUDGE HEAVY | 2 | its turn: all its PLATES off; every enemy within 2 hexes hurt and BLEEDING; BURN 1 card of their deck for each | just damage and BLEEDING; you pick how many |
+| PRECISION CUT | KELVIN+CROSS | 1 | this attack: each enemy hit is BLEEDING for 3 turns | one enemy, cannot miss; +40% on one BLEEDING |
+| BLOOD THINNER | HONEYBANE | 1 | its turn: every BLEEDING enemy bleeds 2 turns longer | twice as hard; all of it at once |
+| IRON SUPPLEMENT | HONEYBANE | 1 | its turn: swallows 1 PLATE, heals 30% | 8% a PLATE; 10% for each BLEEDING enemy |
+| HAND-ME-DOWN | ELSEWHERE | 0 | DIRECT: every PLATE from one follower to another | as many as you want; swap two followers' |
+| ASSEMBLY LINE | MOREWATT! | 2 | RESONANCE, both sides: each PLATE 12%, not 8% | the first tactic card each round becomes a PLATE; METAL cards 1 less |
+
+Also passed over. For FORGE: any card of the hand, energy only, cards of the discard pile. For a PLATE: each stops one hit; tougher and hits harder; tougher but slower. For how long: a big hit knocks one off; they rust away. For a knockout: pass to a teammate; explode; lost for the battle. For the BLOCK: only the better one; 60% at most. For a tenth card: steal a PLATE; spikes on PLATES; tear a teammate's off to throw.
+
+**The agent's, provisional:**
+- A PLATE cuts every hit and every status tick alike. The hit that FORGES a PLATE is not yet softened by it. An attack that defeats outright (SINKHOLE, BOULDER) goes through.
+- HAMMERED IN: let go on the follower, then tap FORGE on two cards (a second tap puts one back). With one other tactic card, or 4 PLATES on, it takes one. Final, as every ACTION card; the card itself goes to the discard pile.
+- SHRAPNEL: 25% of a basic hit a PLATE, Piercing, BLEEDING 2 turns; the PLATES to the discard pile. IRON SUPPLEMENT swallows the oldest, to the discard pile; refused at full health.
+- HAND-ME-DOWN: let go on the one that wears them, then the other, as PACE TRADE; what there is no room for stays.
+- The companies' traits: BATTERING RAM OVERLOADED 20% to +100%, SHRAPNEL 35%; REFILL on BLOOD THINNER and IRON SUPPLEMENT; WARRANTY on LAYERED STEEL; REFUND on PRECISION CUT; NEVER HERE on HAND-ME-DOWN; MULTIPACK on ASSEMBLY LINE. All words and pictures.
+
+**Measured** (one Brawler alone against the Fire and Core Carriers and Gravel, 5 runs of up to 8 rounds each, attacking every round, or blocking whenever it may; damage taken a round against no PLATES and no BLOCK):
+
+| | it attacks | it blocks when it may |
+|---|---|---|
+| no PLATES | 100% | 81% |
+| 2 PLATES | 81% | 62% |
+| 5 PLATES | 55% | **47%** |
+| 5 and ASSEMBLY LINE | 39% | **33%** |
+
+On paper 5 PLATES and a BLOCK stop 70% of a physical hit (80% with ASSEMBLY LINE). In a fight a follower cannot block two rounds running and element damage goes through a BLOCK, so it is about half, for three turns and three energy spent building it. **Not lowered.**
+
+**In the players' game after SIR SALVAGE** (the owner, 2026-12-28: "METAL cards: after you beat him"; build `2026-11-17zs`): till he has been beaten the nine are in no pack, shop, market or collection (`js/decks.js` `tacticFound`, `js/config.js` `cardsWait`), only in the test chamber; from then on in all of them.
+**More companies in every element:** §6.12.
+
+### 6.12 More companies in every element (the Quests and Storyline session's plan; the owner, 2026-12-28: "Company plan, build it all. Yes."; **Implemented** in build `2026-11-17zo`, both sides; as built, below)
+The owner: "more of the companies need to represent its archetype"; "we also need to figure out how the other corporations can touch the other element". Shown the plan and asked whether to send both steps here: "Yeah, yeah. Yep."; then, of building it: "Company plan, build it all. Yes." *The plan, names and numbers are that session's, provisional.*
+
+**The rule:** the element is the trick, the company is the job. A company in another element keeps its own job and does it with that element's trick. Goal: at least four companies in every element.
+
+**Step 1, nine cards change company** (each takes the new one's look and trait):
+
+| Card | From | To |
+|---|---|---|
+| OVERCHARGE | MOREWATT! | GRUDGE HEAVY |
+| CONDUIT (removed the same day, §6.13; MISWIRE in its place) | MOREWATT! | ELSEWHERE |
+| BAIT | ELSEWHERE | MOTHERWALL |
+| WARP FIELD | ELSEWHERE | MOREWATT! |
+| CORRODE | HONEYBANE | GRUDGE HEAVY |
+| REAP THE ROT | HONEYBANE | MOREWATT! |
+| CRUSHING TIDE | ELSEWHERE | GRUDGE HEAVY |
+| PERMAFROST | KELVIN+CROSS | MOTHERWALL |
+| EARLY BLOOM | HONEYBANE | MOREWATT! |
+
+**Step 2, eight new cards:**
+
+| Card | Element | Maker | Cost | What it does |
+|---|---|---|---|---|
+| FIREWALL | FIRE | MOTHERWALL | 1 | on a block: BURN a card of your hand; the first hit does no damage and the attacker is BURNING 2 turns |
+| HEAT SEEKER | FIRE | KELVIN+CROSS | 1 | this attack: cannot miss a BURNING enemy, +40% damage to it |
+| CAUTERIZE | FIRE | HONEYBANE | 1 | its turn: BURN a card of your hand; it heals 25% and loses its harmful statuses |
+| BLINDSIDE | FLUX | GRUDGE HEAVY | 2 | this attack: +60% damage to an enemy pushed, pulled or swapped this round |
+| HAZMAT | TOXIC | MOTHERWALL | 1 | on a block: each attacker is POISONED 2 turns; DUMP 1 card of their deck |
+| BREAKWATER | WATER | MOTHERWALL | 1 | on a block: RECYCLE 1 random card for each hit it takes, up to 3 |
+| COLD PACK | ICE | HONEYBANE | 1 | its turn: a card of your hand goes ON ICE; it heals 20% |
+| HEAVY PETAL | BLOSSOM | GRUDGE HEAVY | 2 | this attack: +8% damage for each card that went back into your deck this battle, up to +80%. A STACKER |
+
+**As built** (2026-12-28; `js/cardburn.js` THE COMPANY PLAN, `js/cardbattle.js`, `js/circuitcards.js`; tests `tests/companies.js`). *What the plan left open was settled by the agent; every line here is provisional.*
+- **OVERLOAD:** OVERCHARGE 2.5 times (was double); CORRODE SHREDDED 3 turns; CRUSHING TIDE 75% of a basic hit (was half); BLINDSIDE double; HEAVY PETAL 12% each, up to 120%; FIREWALL BURNING 3 turns; HEAT SEEKER +80%; CAUTERIZE 40%. CORRODE's REFILL is off. FIRE's three keep the element's own ways: HEAT SEEKER can also be CHEAP (each BURNED).
+- **The traits that came with a new company:** WARP FIELD, REAP THE ROT and EARLY BLOOM have MULTIPACK (1 energy less after another MOREWATT! card that round, so REAP THE ROT and EARLY BLOOM can be free); CONDUIT had NEVER HERE (MISWIRE has it since, §6.13); OVERCHARGE lost MULTIPACK; CRUSHING TIDE lost NEVER HERE.
+- **WARRANTY:** BAIT guards your OTHER followers: it comes back when none of them took damage, whatever its own follower took; with nobody else standing there is none. PERMAFROST's looks at its own follower.
+- **HAZMAT** dumps 1 for each attacker, once each (BASTION's precedent). **BREAKWATER**'s hit with nothing old enough to bring back spends none of its three.
+- **FIREWALL and CAUTERIZE** are refused with no other card to BURN (as FEED THE FIRE); **COLD PACK** with no ICE energy banked, a card on ice already or nothing to put there. FIREWALL burns only the attacker its first hit came from.
+- **BLINDSIDE** counts a push, pull or swap by anyone, a RESONANCE card's too; an enemy's own step does not count, nor does last round's.
+- **REFILL** (HONEYBANE's) is on CAUTERIZE and COLD PACK.
+- **The robots:** `FACILITY-CIRCUIT.md` §4.
+- **Four companies or more in every element** now (a test counts them).
+- **Not measured:** the damage each adds in a battle. Seen in a robot's own battles: `FACILITY-CIRCUIT.md` §4.
+- **Still open:** MOTHERWALL with METAL's two; HEAVY PETAL growing faster with the species' SOAK UP and RETURN (§7).
+
+### 6.13 The cards that moved energy, after harvesting (the owner, 2026-12-28; **Implemented** in build `2026-11-17zp`)
+**Why:** the owner, of CONDUIT: "I want you to search for other cards that do similar effects, because the new way that I am building the game is where you can harvest energies from your followers and then obviously put them onto other followers"; then "should probably change the relevant cards that you mentioned". Harvesting is the rule of 2026-12-27 (`DECK-ECONOMY.md` §5b: a follower's energy into your bank, free, on your turn). Checked in the code at `2026-11-17zo`: four energies moved from one follower to another that way at Instinct level 1, no energy and no turn spent.
+
+| Card | Was | Now (the owner's picks by question box) |
+|---|---|---|
+| CONDUIT (tactic, 1) | up to 2 of its energy to the ally with the least, for its turn | **removed** ("Just remove"); a save's copies are paid back in shards |
+| TRANSFER (Technomancer, level 1) | one follower's energy to another | **CONVERTER** (its name the owner's pick): all the energy on one of yours turns into its own element, so it stays when the round ends and adds the matching +10% |
+| GRID LINK (Technomancer, level 3) | for a round, any follower's energy pays for any other | **"Steady supply"**: each of your next 3 rounds starts with 1 more energy in your bank |
+| FULL TANK (equip) | 2 energy to start; 10% more damage taken for each energy on it | the same, and **its starting energy is locked** ("Lock its energy"): it cannot go to your bank |
+
+**Left as they are:** HOLD CHARGE (the bank keeps only as much as your Instinct level), SPARE CHANGE (still 1 free energy), the cards that make energy (KINDLE, POWER SHARE, RESTORE, CASH OUT, CHARGED WIRING, ARC CAPACITOR, DYNAMO), and DISCHARGE and MISWIRE, which pay for energy piled on one follower and are worth watching now that piling it is free.
+
+*The agent's, provisional:*
+- **MISWIRE to ELSEWHERE** (from MOREWATT!: NEVER HERE for MULTIPACK). Without CONDUIT, ELECTRIC had three companies, and §6.12 asks four. It has the picture made for CONDUIT, a bolt posted in at one door and out at two others.
+- **CONVERTER** is refused, nothing spent, on a follower with no energy or with only its own. The energy cards stay the new element for the rest of the battle: they are discarded, and dug up, as that. A MOLLUSK's pearl stays a pearl.
+- **GRID LINK's energy** takes your followers' elements by turn, slot 1, 2, 3. It comes after the draw. With the bank full it goes to your hand; with that full too it is lost, and the log says so. Played again while it runs, it lasts 3 rounds more.
+- **FULL TANK:** the locked energy is spent before any other of that element, wears a small padlock on the follower's card, and is locked again if its cost is taken back. CONVERTER does not unlock it.
+- **The robots** have no class cards and wear no FULL TANK, and none held CONDUIT, so they need no match.
+
+## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; of building the draft with the agent's three picks: "That sounds great."; **Implemented** in build `2026-11-17zn`, `js/habits.js`; as built, at the end)
+What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, provisional.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.
+
+| Species | Who | Habit | The rule, in full |
+|---|---|---|---|
+| GOLEM | Quillstone, Rotshard, Igloo Skater, Hydra Stone, Adobe, Capstone, Stonepetal | **REBUILD** | when it blocks a hit, the last guard card you used before this round goes from your discard pile back into your deck. Once a round each |
+| SPINE-LEG | Seeper, Electro Skink, Blight Spider, Tidestrider, Dust Feeler | **SHED** | when it attacks with energy on it, it drops 1 to your discard pile and that attack does 30% more damage. With none on it, nothing |
+| ELEMENTAL | Frost Maw, Ember Hood, Thunderhead, Thornwhip, Grindstone | **RETURN** | the first energy of its own element spent on its attacks or cards each round goes back into your deck, not to the discard pile. Once a round each |
+| MOLLUSK | Hornshell, Voidstar, Hammer Slug, Sundew, Dustjaw, Amberlash | **HOLD** and **PEARL** | energy of any element stays on it. One that has been there 2 rounds becomes a pearl and pays for 2. One pearl at a time |
+| JELLY | Rift Mimic, Jelly Ram, Manta Ray | **SOAK UP** | whenever cards go back into your deck, each of your Jellies heals 3% of its health a card, up to 9% a round |
+| DRONE | Static Orb, Rimestar, Thermite Burrower, Goo Proxy, Divepod | **FETCH** | once a battle, in place of its attack: you pick any card in your discard pile, from before this round, and it is in your hand at once |
+
+The METAL line (in the test chamber only) has the habits of its species too: Deadweight SHED, Silverhood RETURN, the Accelerator Bug FETCH.
+
+**The details**
+- **REBUILD:** a guard card is one that strengthens a BLOCK or shields someone (PERFECT BLOCK, COUNTER, BRACE, HUNKER, PERMAFROST, INTERCEPT, HOLD THE LINE, GABION and the like: 18 today). BLOCK itself is not a deck card. A block broken or gone through (GUARD BREAK, PIERCE, all elemental) brings nothing back. MOTHERWALL's WARRANTY is the other way round (no damage taken), so the two seldom pay for the same round, and never for the same card.
+- **SHED:** it drops energy of another element first. Any attack, its Ultimate too, once an attack; what it drops no longer gives the +10% of matching energy. A miss or a block wastes it. **The Electro Skink** gets faster with energy on it (RUNNING CURRENT), so each attack slows it by one: it moves before it attacks, so it still gets that round's hexes.
+- **RETURN:** the energy goes back at END TURN, as CORE's SAVE does; one energy is never given back twice (by SAVE, REFUND or OPEN CIRCUIT as well).
+- **PEARL:** put on in round 1, a pearl as round 3 begins. It keeps its element, pays for that MOLLUSK's own attacks and cards only, and is used first on anything that costs 2 or more. Moved to your bank it is plain energy again. Lost if the MOLLUSK is knocked out; MISWIRE takes it too. Both sides see it: its gem is drawn as a pearl.
+- **SOAK UP:** a knocked-out Jelly does not heal.
+- **FETCH:** a button among its own cards (attack, MOVE, BLOCK), gone once used. A full hand refuses it; UNDO takes it back until the card is used. The card is not BURNED: once a battle is the guard against loops. Your hand is dealt fresh each round, so a tactic card fetched is for this round; an energy goes to your bank.
+- **On the screen:** the habit's name and rule in each follower's own card, a word over the creature and a line in the log as it happens.
+
+**What they do together:** GOLEM and ELEMENTAL send cards back, and each one heals your JELLY. A DRONE fetches the big card a SPINE-LEG sheds energy for. ROCK wants a full discard pile, so GOLEM and ELEMENTAL in a ROCK squad pull the other way (Grindstone is an ELEMENTAL, Capstone a GOLEM): one card a round each, small beside the pile.
+
+**Three questions, answered 2026-12-28 as the agent picked** ("That sounds great.")
+1. **SHED: by itself, or your choice each time?** *The agent's pick: by itself.* You choose by putting energy on it or not, and there is no extra button.
+2. **JELLY: heals on every card that goes back into your deck, or only on RECYCLE cards?** Decided was "whenever you RECYCLE". Only a few cards say RECYCLE (WATER's and BLOSSOM's), so in most decks a Jelly's habit would never happen. *The agent's pick: every card that goes back.*
+3. **GOLEM with no guard cards in the deck: nothing, or something else?** Two of the three starter decks (SPARK, SHIFT) have none, so there a GOLEM's habit does nothing. *The agent's pick: with no guard card in the pile, the last energy spent before this round goes back instead* (which was the first draft, §2.4).
+
+**What it replaces:** the traits of 2026-12-04 (`INSTINCT-BATTLES.md` §5b) were built only in part: SETTLED WEIGHT, a Spine-leg's extra Instinct for a block that holds and a Jelly's Instinct for being pushed, and they stay. A MOLLUSK keeping 1 energy of another element was not built; HOLD takes its place. The rest of that table stays not built.
+
+**To watch:** RETURN with three ELEMENTALS is 3 energy a round back into the deck (then: one a round for the side). SHED is worth about what a 1-energy MODIFY card is, without the card. PEARL takes 2 rounds of holding energy that could have been used.
+
+**As built** (build `2026-11-17zn`, `js/habits.js`; tests `tests/habits.js`)
+- **Both sides.** The robots' creatures have the same habits by the same rules (`js/circuitcards.js`). One thing is narrower: a robot's DRONE fetches only a card that goes with an attack, for another of its forms to use at once, and only when it could do no more than walk that round.
+- **FETCH's button is on the DRONE's own card** (its habit's tile), not among its attack cards as the draft said: the hand's row was full. It opens your discard pile; a tap on a card takes it.
+- **On its card in a battle:** the habit is a tile under its die and its cards' effects. When there is too little room the habit gives way first, down to one line with its name (a tap opens it); a DRONE's FETCH that can be used now keeps its button. In the evolve room it is one line in short words, so the Ultimate's picture keeps its size; the rule in full is on the INFO card.
+- **A pearl** is drawn two places wide with "×2". Any other price of 1 is paid from plain energy first. A card asking for an element does not take a pearl of another element if the ask would then go unmet. GRID LINK lends no pearl, and GROUNDING ROD takes nothing off a MOLLUSK.
+- **SOAK UP** does not count the unplayed hand that goes back into the deck each round: that is dealing, not a card coming home.
+- **Fixed on the way:** an order's energy given back after part of its price had already come home could be given back twice; a price now forgets what has left it.
+- **Measured** (scripted battles against Gravel at his third stage, 30 to 40 rounds each, your orders by a simple rule; a guide, not a verdict): RETURN with three ELEMENTALS brought 14 energy home in 40 rounds, not the 3 a round feared, as energy is spent that seldom; with two and a JELLY, 22 in 30. SHED came 17 times in 40 rounds, three SPINE-LEGS together; the damage a round came out the same with it and without (3), within what these battles can tell. REBUILD 5 times in 30. PEARL once in 40: the script spends energy as it comes, and a pearl wants it held. SOAK UP 4 heals in 28 rounds, very little health. FETCH was not measured (the script does not use it).
+- **To watch in play:** PEARL and SOAK UP may be too weak; RETURN with many cheap ELEMENTAL attacks.

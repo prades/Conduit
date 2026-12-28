@@ -84,56 +84,59 @@ function infoEntries() {
 
     // ── ELEMENTS ──
     const mult = (a, d) => typeof getElementMultiplier === "function" ? getElementMultiplier(a, d) : 1;
-    // THE ELEMENT CHART (js/elements.js; the owner, 2026-12-11; the wheel of twelve till then): each element's three it beats and the ones that beat it; GROUND, ROCK, LIGHT and METAL are not in the game yet (named, no colour of their own)
+    // THE ELEMENT CHART (js/elements.js; the owner, 2026-12-11; the wheel of twelve till then): each element's three it beats and the ones that beat it; LIGHT is not in the game yet (named, no colour of its own); WATER, GROUND, ROCK and METAL are found by beating their robots in The Underground
     const beats = id => (typeof ELEMENT_BEATS !== "undefined" && ELEMENT_BEATS[id]) || [], beatenBy = id => (typeof ELEMENT_BEATEN_BY !== "undefined" && ELEMENT_BEATEN_BY[id]) || [];
     const elCol = id => (ELEMENTS.find(x => x.id === id) || {}).color || "#8890a0", elNames = l => { const n = l.map(_ipElName); return n.length < 3 ? n.join(" and ") : n.slice(0, -1).join(", ") + " and " + n[n.length - 1]; };
+    // where an element nobody finds by chance comes from: its robot (js/circuit.js), by the prize it gives for its first defeat
+    const robotOf = id => (typeof CIRCUIT !== "undefined" && CIRCUIT.robots.find(r => r.style === id && r.rim === undefined)) || null, foundRow = id => ["FOUND", robotOf(id) ? "beat " + robotOf(id).name : "not yet", UI_GOLD];
+    const foundSay = id => { const r = robotOf(id), L = _ipElName(id); return !r ? "No follower, egg or energy card is " + L + " yet." : "It is found by beating " + r.name + ", its robot in The Underground: " + (r.prize && r.prize.egg ? "the first win gives a " + L + " egg, and " + L + " cards come in packs and the card shop from then on." : "each win gives a " + L + " energy card, and " + L + " cards come in packs and the card shop from the first."); };
     const wheelRows = id => beats(id).map(e => ["BEATS", _ipElName(e), elCol(e)]).concat(beatenBy(id).map(e => ["WEAK TO", _ipElName(e), elCol(e)]));
     add("wheel", "elements", "THE CHART", UI_GOLD, "Twelve elements, on every hit",
         ["Twelve elements, and each one beats three others: a hit of an element that beats its target's does ×" + mult("fire", "ice") + "; the other way round ×" + mult("ice", "fire") + "; any other pair is even. Each element's entry says which it beats and which beat it.",
-         "GROUND, ROCK, LIGHT and METAL are not in the game yet.",
+         "LIGHT is not in the game yet. WATER, GROUND, ROCK and METAL are found in The Underground, by beating the robot that plays them.",
          "It runs on every hit, your followers' and the creatures' alike, against anything that has an element. A follower's element comes from the energy card it holds (ENERGY CARDS); one with none is NEUTRAL, and its hits are plain."],
-        [["BEATS", "×" + mult("fire", "ice"), "#7fffb0"], ["BEATEN BY", "×" + mult("ice", "fire"), "#ff8a7a"], ["ELEMENTS", "12 · 4 not in the game yet", UI_GOLD]]);
+        [["BEATS", "×" + mult("fire", "ice"), "#7fffb0"], ["BEATEN BY", "×" + mult("ice", "fire"), "#ff8a7a"], ["ELEMENTS", "12 · 1 not in the game yet", UI_GOLD]]);
     ELEMENTS.forEach(el => {
         if (el.none) return;   // (NO ELEMENT is no element: the ENERGY CARDS entry, below, says what it is)
         const a = _IP_ATTACKS[el.id] || {}, proc = typeof ELEMENT_PROC_CHANCE !== "undefined" ? ELEMENT_PROC_CHANCE[el.id] : undefined;
         const more = el.id === "water" ? { beats: beats(el.id), beatenBy: beatenBy(el.id) } : null;
-        if (more) {   // WATER (docs/WATER-LINE.md, stage 1): on the chart (js/elements.js); its status SOAKED; nothing makes it yet
+        if (more) {   // WATER (docs/WATER-LINE.md, stage 1): on the chart (js/elements.js); its status SOAKED; found by beating SUDS
             const S = typeof SOAKED !== "undefined" ? SOAKED : { frames: 180, extra: 1.25, elements: ["electric", "toxic", "ice"], turnChance: 0.25 }, names = elNames, L = el.label.toUpperCase();
             add("el_" + el.id, "elements", L, el.color, "Beats " + names(more.beats).toLowerCase() + ", weak to " + names(more.beatenBy).toLowerCase(),
                 ["A " + L + " follower hits " + names(more.beats) + " for ×" + mult(el.id, more.beats[0]) + " and " + names(more.beatenBy) + " for ×" + mult(el.id, more.beatenBy[0]) +
                  "; " + names(more.beats) + " hit it for ×" + mult(more.beats[0], el.id) + ", and " + names(more.beatenBy) + " for ×" + mult(more.beatenBy[0], el.id) + ".",
                  "Its status is SOAKED: for " + sec(S.frames) + " the electric, toxic and ice parts of a hit on a soaked unit, and its poison, do ×" + S.extra + "; in a card battle it has a " + Math.round(S.turnChance * 100) + "% chance each turn to lose that turn.",
-                 "No follower, egg, creature or energy card is " + L + " yet: its forms are not in the game."],
+                 foundSay(el.id)],
                 wheelRows(el.id)
-                    .concat([["SOAKED", "electric · toxic · ice ×" + S.extra + " · " + Math.round(S.turnChance * 100) + "% lose a turn · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
+                    .concat([["SOAKED", "electric · toxic · ice ×" + S.extra + " · " + Math.round(S.turnChance * 100) + "% lose a turn · " + sec(S.frames), el.color], foundRow(el.id)]));
             return;
         }
-        if (el.id === "ground") {   // GROUND (docs/GROUND-LINE.md, stage 1): on the chart (js/elements.js); its status the game's own SLOWED; nothing makes it yet
+        if (el.id === "ground") {   // GROUND (docs/GROUND-LINE.md, stage 1): on the chart (js/elements.js); its status the game's own SLOWED; found by beating Brak
             const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id), S = typeof PRIMARY_STATUS_FX !== "undefined" && PRIMARY_STATUS_FX.slow ? PRIMARY_STATUS_FX.slow : { frames: 120, factor: 0.6 };
-            const chance = typeof PRIMARY_STATUS_CHANCE === "number" ? Math.round(PRIMARY_STATUS_CHANCE * 100) + "%" : "25%";
+            const chance = typeof _uiPrimary === "function" ? _uiPrimary() + "%" : "25%";
             add("el_" + el.id, "elements", L, el.color, "Beats " + elNames(b).toLowerCase() + ", weak to " + elNames(w).toLowerCase(),
                 ["A " + L + " follower hits " + elNames(b) + " for ×" + mult(el.id, b[0]) + " and " + elNames(w) + " for ×" + mult(el.id, w[0]) + "; " + elNames(b) + " hit it for ×" + mult(b[0], el.id) + ", and " + elNames(w) + " for ×" + mult(w[0], el.id) + ".",
                  "Its status is SLOWED: the everyday hits of its forms slow the target on " + chance + " of hits, to ×" + S.factor + " of its speed for " + sec(S.frames) + ".",
-                 "No follower, egg or energy card is " + L + " yet: its forms are not in the game."],
-                wheelRows(el.id).concat([["SLOWED", chance + " of hits · ×" + S.factor + " speed · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
+                 foundSay(el.id)],
+                wheelRows(el.id).concat([["SLOWED", chance + " of hits · ×" + S.factor + " speed · " + sec(S.frames), el.color], foundRow(el.id)]));
             return;
         }
-        if (el.id === "metal") {   // METAL (docs/METAL-LINE.md §6): on the chart (js/elements.js); its status BLEEDING (js/combat.js); nothing makes it yet but the test chamber
-            const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id), S = typeof PRIMARY_STATUS_FX !== "undefined" && PRIMARY_STATUS_FX.bleed ? PRIMARY_STATUS_FX.bleed : { frames: 360 }, chance = typeof PRIMARY_STATUS_CHANCE === "number" ? Math.round(PRIMARY_STATUS_CHANCE * 100) + "%" : "25%";
+        if (el.id === "metal") {   // METAL (docs/METAL-LINE.md §6): on the chart (js/elements.js); its status BLEEDING (js/combat.js); found by beating SIR SALVAGE
+            const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id), S = typeof PRIMARY_STATUS_FX !== "undefined" && PRIMARY_STATUS_FX.bleed ? PRIMARY_STATUS_FX.bleed : { frames: 360 }, chance = typeof _uiPrimary === "function" ? _uiPrimary() + "%" : "25%";
             add("el_" + el.id, "elements", L, el.color, "Beats " + elNames(b).toLowerCase() + ", weak to " + elNames(w).toLowerCase(),
                 ["A " + L + " follower hits " + elNames(b) + " for ×" + mult(el.id, b[0]) + " and " + elNames(w) + " for ×" + mult(el.id, w[0]) + "; " + elNames(b) + " hit it for ×" + mult(b[0], el.id) + ", and " + elNames(w) + " for ×" + mult(w[0], el.id) + ".",
                  "Its status is BLEEDING: the everyday hits of its forms cut the target on " + chance + " of hits, and it loses health for " + sec(S.frames) + ". Another everyday METAL hit starts the time over; the cut stays the same strength.",
-                 "No follower, egg or energy card is " + L + " yet: its forms are not in the game."],
-                wheelRows(el.id).concat([["BLEEDING", chance + " of hits · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
+                 foundSay(el.id)],
+                wheelRows(el.id).concat([["BLEEDING", chance + " of hits · " + sec(S.frames), el.color], foundRow(el.id)]));
             return;
         }
-        if (el.id === "rock") {   // ROCK (docs/ROCK-LINE.md §7): on the chart (js/elements.js); no status of its own; nothing makes it yet but the test chamber
+        if (el.id === "rock") {   // ROCK (docs/ROCK-LINE.md §7): on the chart (js/elements.js); no status of its own; found by beating GRAVEL
             const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id);
             add("el_" + el.id, "elements", L, el.color, "Beats " + elNames(b).toLowerCase() + ", weak to " + elNames(w).toLowerCase(),
                 ["A " + L + " follower hits " + elNames(b) + " for ×" + mult(el.id, b[0]) + " and " + elNames(w) + " for ×" + mult(el.id, w[0]) + "; " + elNames(b) + " hit it for ×" + mult(b[0], el.id) + ", and " + elNames(w) + " for ×" + mult(w[0], el.id) + ".",
                  "Its everyday hits put no status on.",
-                 "No follower, egg or energy card is " + L + " yet: its forms are not in the game."],
-                wheelRows(el.id).concat([["FOUND", "not yet", UI_GOLD]]));
+                 foundSay(el.id)],
+                wheelRows(el.id).concat([foundRow(el.id)]));
             return;
         }
         if (el.id === "blossom") {   // BLOOM (build 2026-11-08i; docs/CONVERSION.md): made only by conversion, its hits MEND; on the chart (js/elements.js; it was ×1 against all till the wheel of twelve)

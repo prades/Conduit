@@ -44,6 +44,11 @@ const CIRCUIT = {
         // "Gravel", "a ROCK egg", "charges and chews", "a body of his own"): GRINDSTONE, CAPSTONE and AMBERLASH; `prize`: a ROCK egg for his first defeat in a save, ROCK's cards found from then on
         // (js/config.js `hadFound`), as Brak's GROUND. His room (East Rubble), level (Brak's and SUDS's 7) and lines: the agent's, PROVISIONAL. His look: view3d/robot.js view3dGravel
         { id: "gravel", style: "rock", name: "GRAVEL", forms: ["grindstone", "capstone", "amberlash"], level: 7, toward: [0, 1], dist: 7, room: "sd_east_rubble", prize: { egg: "rock" } },
+        // SIR SALVAGE, the METAL robot (docs/METAL-LINE.md §7; the owner, 2026-12-28: a knight in mismatched armour he collected, "near Brak", who loses graciously; "SIR SALVAGE: METAL egg, first win"; "METAL cards:
+        // after you beat him"; "SIR SALVAGE: after 2 wins", his longer, defensive game: js/circuitcards.js CIRCUIT_PLAY.metal): DEADWEIGHT, SILVERHOOD and ACCELERATOR BUG; `prize`: a METAL egg for his first defeat
+        // in a save, METAL's cards found from then on (js/config.js `cardsWait`). His spot (the west side of The Underground's square, the room next to Brak's: Southwest Storage has open floor for one robot), level
+        // (Brak's 7) and lines: the agent's, PROVISIONAL. His look: view3d/salvagebot.js
+        { id: "salvage", style: "metal", name: "SIR SALVAGE", forms: ["deadweight", "silverhood", "acceleratorbug"], level: 7, toward: [0, 1], dist: 7, room: "sd_sw_plaza", prize: { egg: "metal" } },
         // THE ARENA'S ROBOTS, THE BASIC TIER (the owner, 2026-12-18: "create a basic tier of interactable, duelable robots within the circuit and arena."; asked: "One per missing element",
         // "Arena rim, they roam", "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; docs/FACILITY-CIRCUIT.md §2.12): four Carriers, one for each element
         // that had no robot and has its forms (core BULWARK, toxic BLIGHT, electric CHANNELER, flux TRICKSTER, §2.8's approved styles; water and blossom wait on their lines). `rim`: it roams the
@@ -130,6 +135,16 @@ const CIRCUIT = {
                         loseAgain: "...Huh. You didn't crack this time either. Fair is fair.",
                         win: "Ground to dust. Sweep up your squad and come back.",
                         energy: "A ROCK energy card. Try my element sometime. It never backs up." },
+        // SIR SALVAGE (the owner, 2026-12-28: he talks like a Renaissance knight; he bows and hands over METAL): the agent's lines, PROVISIONAL. `late`: said in place of the same line once his play has changed (circuitPlayLate)
+        salvage:      { hello: "Hail, good traveller! Sir Salvage, at thy service. Wilt thou cross blades with a humble collector?",
+                        helloAgain: "Thou art returned! And I have found a new shoulder plate. Shall we?",
+                        challenge: "Have at thee! Mind the loose bits!",
+                        lose: "Well fought! I yield, and gladly. Take this egg. 'Tis METAL, the finest thing I ever found.",
+                        loseAgain: "Bested again! I bow to thee, and mean it.",
+                        win: "A noble effort. Rest thy squad, and come again. I shall be here, sorting bolts.",
+                        energy: "A METAL energy card for thee. Try mine element sometime. It weareth well.",
+                        late: { helloAgain: "Twice bested, I have learned patience. Today I keep my guard up. Shall we?",
+                                challenge: "No haste this time. Come, break upon my armour!" } },
         // THE ARENA'S FOUR (2026-12-18), each in its style's voice (§2.8: core BULWARK holds the line, toxic BLIGHT wears down, electric CHANNELER saves up for a surge, flux TRICKSTER moves
         // you out of position): the agent's lines, few and plain, PROVISIONAL, for the owner to vet one by one
         carrier_core:     { hello: "I hold this side of the rim. Do you want to try the wall?",
@@ -163,7 +178,7 @@ const CIRCUIT = {
     // NOT IN HERE (the owner, 2026-12-06, of the Experiment Lab's bay, too small for a battle to be laid out: "Hangs out, fights outside"): challenged where there is not `fightRoom` tiles of
     // open floor round it, a robot says so and leads the way to the nearest spot that has, and the battle starts there; after it, it walks back. The agent's numbers, provisional
     fightRoom: 3.5, leadPace: 0.05,
-    reward: { pack: "pack1" },   // a first win's booster pack (opened free)
+    reward: { pack: "company" },   // a first win's booster pack (opened free): one of the six companies', an even chance (js/cards.js equipPackPrize; PACK 1 till then), or a pack's id
     // A WIN'S EGG (the owner, 2026-12-13: "Followers, under 3", "All Carriers"; circuitEggWon below): given while you own fewer than `under` followers; its class your choice of `classes`; `line` a
     // Carrier's words with its box when the tutorial has none for it (the agent's, PROVISIONAL)
     // SUPERSEDED 2026-12-18 (the owner: "I don't think the carriers should give followers or eggs"; "No Carrier, tutorial kept"): `on` false, no Carrier gives an egg after the tutorial
@@ -323,7 +338,7 @@ function _ciAskTick() {
     let r = null, d = CIRCUIT.ask.near; for (const q of _ci.robots) { if (q.hush || q.lead || _ciHeld(q)) continue; const e = away(q); if (e <= d) { d = e; r = q; } }
     if (!r) return;
     if (!r.greeted) { r.greeted = true; if (r.id === "suds" && circuitSudsTalk(r)) return; }
-    const L = CIRCUIT.lines[r.id], quiet = typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r), t = quiet ? circuitTutorialQuietAsk(r) : L && (((r.wins || 0) + (r.losses || 0) > 0 || r.beaten) && L.helloAgain || L.hello); if (!t) return;   // (THE CIRCUIT'S TUTORIAL: its Carrier asks with a readout, not its words)
+    const L = CIRCUIT.lines[r.id], quiet = typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r), t = quiet ? circuitTutorialQuietAsk(r) : L && ((L.late && circuitPlayLate(r) && L.late.helloAgain) || ((r.wins || 0) + (r.losses || 0) > 0 || r.beaten) && L.helloAgain || L.hello); if (!t) return;   // (THE CIRCUIT'S TUTORIAL: its Carrier asks with a readout, not its words)
     _ci.ask = r; dialogueSay(circuitSpeaker(r), t, { key: _CI_ASK + ":" + r.id, group: _CI_ASK, hold: true, now: true, foot: CIRCUIT.ask.foot, onTap: () => { if (_ci.ask === r) circuitChallenge(r.id); } });
 }
 
@@ -359,7 +374,7 @@ function _ciTalk(r, moment) { const L = CIRCUIT.lines && CIRCUIT.lines[r.id]; if
     if (typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r)) return false;   // (THE CIRCUIT'S TUTORIAL: its Carriers say nothing, js/circuittutorial.js; the owner, 2026-12-26)
     // a rematch line where a robot has one (SUDS): challenge once you have fought it, lose once you have beaten it before, win once it has beaten you before
     const again = moment === "challenge" ? (r.wins || 0) + (r.losses || 0) > 0 : moment === "lose" ? (r.wins || 0) > 1 : moment === "win" ? (r.losses || 0) > 1 : false;
-    const t = (again && L[moment + "Again"]) || L[moment]; if (!t) return false;
+    const t = (L.late && circuitPlayLate(r) && L.late[moment]) || (again && L[moment + "Again"]) || L[moment]; if (!t) return false;
     dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":" + moment + ":" + (r.wins || 0) + ":" + (r.losses || 0), group: "circuit:" + r.id, now: true, life: moment === "challenge" ? CIRCUIT.talkLife : 0 }); return true; }
 function _ciSay(r, text) { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text, color: r.col, size: 14, life: 90, vy: -0.03 }); }
 function _ciPop(A) {
@@ -455,14 +470,15 @@ function _ciGlide(r) {
         if (d <= step) { r.x = p[0]; r.y = p[1]; if (++r.walk.i >= r.walk.pts.length) { r.walk = null; r.homeX = r.x; r.homeY = r.y; r.homeDir = r.dir; r.rest = _ciF() + CIRCUIT.stroll.waitMin + _ciPick(r, CIRCUIT.stroll.waitMax - CIRCUIT.stroll.waitMin); } return; }
         r.x += dx / d * step; r.y += dy / d * step; r.dir = Math.atan2(dy, dx); return;
     }
-    const g = r.goal || (r.x !== r.homeX || r.y !== r.homeY ? { x: r.homeX, y: r.homeY, dir: r.homeDir } : null); if (!g) return;
+    const g = r.goal || (r.x !== r.homeX || r.y !== r.homeY ? { x: r.homeX, y: r.homeY, dir: r.homeDir } : null);
+    if (!g) { if (!_ci.active && typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= CIRCUIT.ask.near) { const t = Math.atan2(player.y - r.y, player.x - r.x) - r.dir; r.dir += Math.atan2(Math.sin(t), Math.cos(t)) * 0.15; } return; }   // (standing in its place with you close enough to be asked: it turns to you, as one stopped on its walk does; one at rest kept its back to you, 2026-12-28)
     const dx = g.x - r.x, dy = g.y - r.y, d = Math.hypot(dx, dy), step = 0.05;
     if (d <= step) { r.x = g.x; r.y = g.y; r.dir = g.dir; if (!r.goal || !_ci.active || _ci.active.r !== r) r.goal = null; return; }
     r.x += dx / d * step; r.y += dy / d * step; r.dir = Math.atan2(dy, dx);
 }
 // A FIRST WIN's reward: a booster pack, opened free, with the reveal you know (as a chest's: js/chests.js)
 function circuitReward(r) {
-    const pack = typeof EQUIP_PACKS !== "undefined" ? EQUIP_PACKS.find(p => p.id === CIRCUIT.reward.pack) : null; if (!pack || typeof equipPackOpen !== "function") return false;
+    const pack = typeof equipPackById !== "function" ? null : CIRCUIT.reward.pack === "company" ? equipPackPrize() : equipPackById(CIRCUIT.reward.pack); if (!pack || typeof equipPackOpen !== "function") return false;
     const ids = equipPackOpen(undefined, pack, true); let shown = false;
     if (ids && typeof cardsRevealFound === "function") try { shown = cardsRevealFound(); } catch (e) { shown = false; }
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: shown ? "A BOOSTER PACK!" : "A BOOSTER PACK", color: "#d9b8ff", life: 110, vy: -0.03 });

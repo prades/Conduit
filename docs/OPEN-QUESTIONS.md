@@ -8,6 +8,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-11-14, the balance targets** (build `2026-11-14t`; the owner: "Freeze the targets"): fixed at Brawler 79, Mage 44, Technician 35. Still open: SUNDEW at 69% of its target after its sting's buff, the Hornshell at 69%, the Rimestar and the Frost Maw at 74%, the Goo Proxy at 75% (the last three within a point or two of their bands). As it stood: **the balance targets move** (build `2026-11-14q`): a role's target is the middle score of its forms, so lifting some forms raises the target and others fall out of the band without changing (the Rimestar). The owner has not set fixed targets; until then a pass can chase its own tail. SUNDEW is at 55% of the Brawler target with its heal measured (about 8 a second): what lifts it is not decided.
 
+**Open 2026-12-28, the companies' packs** (`CARD-SHOP.md` §5b, not stamped): KELVIN+CROSS and HONEYBANE have one PRECISION card each (SHATTER, BAD BATCH), and every pack holds one PRECISION or better, so each of their packs holds that same card. More PRECISION cards for the two, or a lower promise for them? Also: three companies at a time and one changing after every battle are the agent's.
+
 **Seen too, 2026-12-27** (build `2026-11-17zc`, a full run): `tests/metalmoves.js`, OPENS WOUNDS ("more: expected 1.3,1.3,1.3,1, got 1.3,1,1,1") failed once under the run's load; alone it passed three times of three on `zc` and on main before it. For whoever keeps that suite. **Seen too, 2026-12-27** (build `2026-11-17yd`): the same suite's check of the effect marks' tabs on a block ("tabs with nothing on them: expected 0, got 2") failed 2 runs in 10, alone and under load, and none in 9 on `yc` and main. **Closed the same day** (build `2026-11-17yi`): robots play HUDDLE since `yc`, and its mark was rightly on their blocks; the test had not cleared it. 4 of 18 runs failed before, none of 20 after. **Fault to look into, 2026-12-26** (builds `2026-11-17xc` and `xd`): `tests/uniform.js`, AFTER A ROUND nothing opens by itself ("the next round, yours: expected 1,true, got 1,false") and, more rarely, WHAT IS ON IT, IN ITS CARD ("no tiles"), fail now and then when the machine is busy: once in a full run, 3 of 16 runs four at a time on `xd`, 2 of 16 on main's `xc`; alone, 3 of 3 pass on both. A real browser's page not far enough along when it is read; their cause not looked into. **Found and settled in `2026-11-17xp`:** not the machine and not a fault of the game. One of yours was SOAKED, which has a 1 in 4 chance to lose its turn; that moment is shown before the turn is yours again. The test now turns that chance off; twelve runs, four at a time, all passing.
 
 **Fault to look into, 2026-12-26** (build `2026-11-17wh`): `tests/cardbattle.js`, THE ROBOTS ROLL THEIR OWN INTELLIGENCE ("its prey walked out of its reach before its slot, a roll of 0.6: its bite made from where it stands and missed"), failed once in a full run (the robot's form walked, no bite made), then passed 8 of 8 on that build and 8 of 8 on main's `2026-11-17wf`: a now-and-then failure; its cause not looked into.
@@ -22,9 +24,11 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-26, GRAVEL and the robots that ask** (`ROCK-LINE.md` §9, `FACILITY-CIRCUIT.md` §2.15), all the agent's to approve or change: GRAVEL's lines, his decks and how GRIND plays, that he stands in the East Rubble; every robot's new question words; asking from 4 tiles and falling quiet past 6.
 
-**Open 2026-12-27, the METAL line** (`METAL-LINE.md` §6, built in the test chamber): every number and name there; the energy card's and the ward's pictures; (the attack cards' pictures: approved 2026-12-27); a robot who sends them, and how a player finds METAL; their map uses. And the MANTA RAY: the owner said on 2026-12-18 that it is METAL's Technician; the ACCELERATOR BUG is that now, and the MANTA RAY is electric in the code: does it stay electric?
+**Open 2026-12-28, SIR SALVAGE, METAL's robot** (built in `2026-11-17zs`; `METAL-LINE.md` §7, *As built*), all the agent's to approve or change: his lines, his decks and how he plays each half, his creatures' level 7, his spot in the square next to Brak's room, HIT and STAND's tips about him. And one question: every robot plays the starter cards till the arena's four have each been beaten three times, so his PLATES are not seen before that. Let him off that rule?
 
-**Found 2026-12-27, the attack pose held in a card battle:** once a turn is over the game stops counting an attack's motion (`js/npc.js`, `attackAnim` stays at 2.0), so a follower's body stays in its attack pose until it acts again (read in the engine for JELLY RAM too). METAL's three ease back to rest in the 3D view (`view3d/attacks_metal.js` `swing`); the others not changed. Settle all of them?
+**Open 2026-12-27, the METAL line** (`METAL-LINE.md` §6, built in the test chamber): every number and name there; the ward's picture (the energy card's: the hot bar, the owner's pick 2026-12-28); (the attack cards' pictures: approved 2026-12-27); (a robot who sends them, and how a player finds METAL: SIR SALVAGE, build `2026-11-17zs`); their map uses. (The MANTA RAY stays electric: answered 2026-12-28.)
+
+**Found 2026-12-27, the attack pose held in a card battle:** once a turn is over the game stops counting an attack's motion (`js/npc.js`, `attackAnim` stays at 2.0), so a follower's body stays in its attack pose until it acts again (read in the engine for JELLY RAM too). METAL's three eased back to rest in the 3D view alone. **Answered 2026-12-28** (the owner: "3. Yes", asked whether every follower should ease back to rest after attacking): every follower, on both sides, since build `2026-11-17zu` (`CARD-BATTLES.md`, Eased back to rest).
 
 **Open 2026-12-26, the ROCK line** (`ROCK-LINE.md` §5): GRINDSTONE's, CAPSTONE's and AMBERLASH's map uses; the names, costs and numbers of their second attacks, abilities and Ultimates (built 2026-12-26 with the agent's, the table in §8), and whether the last AMBERLASH of a side may hide (it cannot now); how ROCK is found. **In the test chamber since 2026-12-26 (§7), the agent's to approve:** the everyday attacks' names (GRINDING CHEW, CRYSTAL BEAM, TONGUE WHIP) and damage, the ward's name ROCKFALL NET, ROCK's amber colour, emblem, card texture and gem; and what ATTUNED CORE should do for ROCK, which has no status.
 
@@ -182,7 +186,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **More Ice cards, the ice's limit and the bank's ice (2026-12-27, build `2026-11-17yx`, `CARD-REDESIGN.md` §6.5): for the owner.**
 1. The four cards' names, costs and numbers are the agent's (PERMAFROST 1, SNOWBALL free and +15% a card up to +60%, FLASH FREEZE free, LONG WINTER 1 and up to 3 less).
-2. ~~No robot's own deck holds COLD STORAGE or the four: should the Ice Carrier's deck take some, and in place of which cards?~~ **Answered 2026-12-28** ("Give the robots' decks COLD STORAGE and the new Ice cards") and built in `2026-11-17zn`: the Ice Carrier's four stage decks hold them; **which card at which stage and what each replaces are the agent's, for the owner** (`FACILITY-CIRCUIT.md` §2.13's table).
+2. ~~No robot's own deck holds COLD STORAGE or the four: should the Ice Carrier's deck take some, and in place of which cards?~~ **Answered 2026-12-28** ("Give the robots' decks COLD STORAGE and the new Ice cards") and built in `2026-11-17zw`: the Ice Carrier's four stage decks hold them; **which card at which stage and what each replaces are the agent's, for the owner** (`FACILITY-CIRCUIT.md` §2.13's table).
 3. A creature that falls takes no card off the ice. A card thawed because its ICE energy left the bank is 1 less only if it waited a round. As wanted?
 4. With two or three cards on ice your tile names the oldest and counts the rest; a tap takes the oldest. A strip for each?
 5. Your bank holds your Instinct level, so at level 1 it holds one energy: one card on ice then fills it.
@@ -1836,9 +1840,34 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - To see in play: is 6 hexes with three energy too far, or not worth holding the energy for? Is the name right?
 - Should STATIC WAKE (enemies it runs past earn no Instinct that round) come back beside it? It was taken out because the owner asked for a new passive.
 
+## METAL's cards (2026-12-28, build `2026-11-17zq`, in the test chamber; `CARD-REDESIGN.md` §6.11)
+1. PLATES with a BLOCK, measured: about half the damage over a fight, a third with ASSEMBLY LINE. Not lowered. Right in your hands?
+2. SHRAPNEL's 25% of a basic hit a PLATE: enough for giving up its armour?
+3. The pictures and the words, and the companies' extras on the nine: right?
+4. (The robots play the nine by the same rules; SIR SALVAGE holds eight of them since build `2026-11-17zs`.)
+
+## More companies in every element (2026-12-28, proposed; `CARD-REDESIGN.md` §6.12)
+The word to build the nine moves and the eight new cards, and the open points there.
+
+## The cards that moved energy (2026-12-28, build `2026-11-17zp`; `CARD-REDESIGN.md` §6.13)
+1. MISWIRE went to ELSEWHERE to keep four companies in ELECTRIC now that CONDUIT is out. Right, or another card?
+2. GRID LINK played twice lasts 3 rounds more. Or 2 energy a round while both run?
+3. DISCHARGE and MISWIRE, with all your energy piled on one follower for free: too strong? Not measured.
+
+## The company plan's cards (2026-12-28, build `2026-11-17zo`; `CARD-REDESIGN.md` §6.12)
+- The OVERLOADs, BAIT's WARRANTY (your others, not itself), HAZMAT's 1 for each attacker and the refusals with an empty hand are the agent's: right?
+- REAP THE ROT and EARLY BLOOM can be free after another MOREWATT! card that round. Too cheap?
+- To see in play: does HEAVY PETAL grow too fast with ELEMENTALS and JELLIES on the team? Is BLINDSIDE worth 2 energy when the push costs a card too?
+- Two of the robots hardly play theirs: TRICKSTER's BLINDSIDE (it seldom has 2 energy left after its pull) and the Ice Carrier's COLD PACK (its ice is usually full). Leave them as rare surprises, or give those decks another card?
+
+## The species' habits (2026-12-28, build `2026-11-17zn`; `CARD-REDESIGN.md` §7)
+~~SHED by itself or your choice; SOAK UP on every card back or only RECYCLE's; a GOLEM with no guard cards~~ (answered 2026-12-28, as the agent picked: "That sounds great.").
+- To see in play: is PEARL worth holding energy two rounds for? Is SOAK UP (3% a card, 9% a round) too little to notice? Is RETURN too much with three ELEMENTALS?
+- A robot's DRONE fetches only cards that go with an attack. Let it fetch energy and the rest too?
+
 ## GROUND's cards and DIG (2026-12-27, build `2026-11-17zf`; `CARD-REDESIGN.md` §6.9)
 ~~The list; DIG taking the last energy spent, to the hand; TREMOR STEP at 1 for anyone; Brak's deck~~ (answered 2026-12-27: "build Ground").
-- **GOLD RUSH: does it count energy DUG from the enemy's pile, or only from yours?** The owner, 2026-12-27: "I think Gold Rush should only work on your energy", then "No, it should be for both piles [...] I don't know, I'm thinking." Until settled it counts both, as its words say.
+- ~~**GOLD RUSH: does it count energy DUG from the enemy's pile, or only from yours?**~~ **Answered 2026-12-28:** both ("Keep Gold Rush on both piles", the owner, to the Quests and Storyline session). As built.
 - DIG reaches both discard piles since 2026-12-27: from about round 5 a PAY DIRT gives you 3 energy and about 2 of them were the enemy's. Too strong for 1 energy?
 - To see in play: does PAY DIRT bring an Ultimate too soon (if so, DIG 2)? Is GOLD RUSH reached often enough to be worth its place? Does LOOSE EARTH make battles slower without making them better?
 - Brak hardly ever plays CAVE-IN: most of his energy is saved for SINKHOLE. Give it a better chance (more energy in his deck, or CAVE-IN before SINKHOLE), or leave it a rare surprise?

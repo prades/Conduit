@@ -92,7 +92,7 @@ function marketShopSeen(keys) {   // the shop closed: the prices seen, kept for 
     _mk.seen = o; return n;
 }
 // the cards whose price can move (the tactic cards a run can own)
-function marketPricedKeys() { return typeof tacticIds === "function" ? tacticIds().filter(id => typeof tacticIs !== "function" || tacticIs(id)).map(marketTacticKey).filter(Boolean) : []; }
+function marketPricedKeys() { return typeof tacticIds === "function" ? tacticIds().filter(id => (typeof tacticIs !== "function" || tacticIs(id)) && tacticFound(id)).map(marketTacticKey).filter(Boolean) : []; }
 // a short line for a rating and its record ("RATED 1012 · 3-1")
 function marketLine(key) { const r = marketRecord(key); return "RATED " + Math.round(marketRating(key)) + " · " + r.w + "-" + r.l; }
 

@@ -375,8 +375,9 @@ function _erBow(el, P) {
 // always-on ability, name and rule, above its stats and before choosing; none is said honestly
 function _erPassiveHTML(g) {
     const P = typeof passiveOf === "function" ? passiveOf(g) : null;
-    if (!P) return '<div class="er-passive none"><span>PASSIVE</span><b>NONE</b><p>This form has no always-on passive ability.</p></div>';
-    return P.map(p => '<div class="er-passive"><span>PASSIVE</span><b>' + _erTx(p.name) + '</b><p>' + _erTx(p.rule) + '</p></div>').join("");
+    const D = typeof habitDef === "function" ? habitDef(g) : null, hb = D ? '<div class="er-passive hab"><span>' + D.who + '</span><b>' + _erTx(D.name) + '</b><p>' + _erTx(D.short) + '</p></div>' : "";   // (its species' HABIT, js/habits.js, in its short words: the Ultimate's picture keeps its room; the rule in full is on its INFO card)
+    if (!P) return '<div class="er-passive none' + (hb ? " wh" : "") + '"><span>PASSIVE</span><b>NONE</b><p>This form has no always-on passive ability.</p></div>' + hb;
+    return P.map(p => '<div class="er-passive' + (hb ? " wh" : "") + '"><span>PASSIVE</span><b>' + _erTx(p.name) + '</b><p>' + _erTx(p.rule) + '</p></div>').join("") + hb;
 }
 function _erPane() {
     const R = EVOROOM, E = R.E, f = R.f; if (!E || !f) return;

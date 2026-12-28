@@ -32,11 +32,11 @@ const CUBE_OPTIONS = {
     house_edge:       { cls: "gunslinger", name: "HOUSE EDGE", level: 4, cost: 2, aim: "none", cut: 0.25, fx: "This round every enemy's rolls (its block, its statuses) are 25 points less likely." },
     jackpot:          { cls: "gunslinger", name: "JACKPOT", level: 5, cost: 2, aim: "none", reels: 3, fx: "Three reels, each one of your followers' elements: each gets 1 energy for every reel showing its own. Three alike: its Ultimate is ready." },
     // TECHNOMANCER
-    transfer:      { cls: "technomancer", name: "TRANSFER", level: 1, cost: 1, aim: "ally", pick: 2, fx: "One of yours, then another: the first's energy moves to the second." },
+    transfer:      { cls: "technomancer", name: "CONVERTER", level: 1, cost: 1, aim: "ally", fx: "All the energy on one of yours turns into its own element." },   // (its id as it was; TRANSFER till 2026-12-28, the first's energy moved to the second: harvesting does that for free. The owner: "Change the element", "CONVERTER")
     backup:        { cls: "technomancer", name: "BACKUP", level: 2, cost: 1, aim: "none", fx: "The card you played last comes back to your hand." },
     capacitor:     { cls: "technomancer", name: "HOLD CHARGE", level: 2, cost: 1, aim: "none", fx: "Energy on your followers does not lapse when this round ends." },
     salvage:       { cls: "technomancer", name: "SALVAGE", level: 2, cost: 1, aim: "ally", gain: 2, fx: "Discard a card from your hand: one of yours gains 2 energy of its own element." },
-    grid_link:     { cls: "technomancer", name: "GRID LINK", level: 3, cost: 1, aim: "none", fx: "This round, energy on any of yours can pay for any of yours." },
+    grid_link:     { cls: "technomancer", name: "GRID LINK", level: 3, cost: 1, aim: "none", supply: 3, fx: "Each of your next 3 rounds starts with 1 more energy in your bank." },
     uplink:        { cls: "technomancer", name: "UPLINK", level: 4, cost: 2, aim: "none", fx: "For the rest of the battle your hand holds one more card and you draw one more each turn." },
     // MUTATOR
     sample:        { cls: "mutator", name: "SAMPLE", level: 1, cost: 1, aim: "none", most: 3, fx: "Draw a card for each harmful status on the enemies (3 at most)." },
@@ -92,14 +92,14 @@ function cubeOptionsInGame() { return CARD_BATTLE.cubeOptions === true && typeof
 function _cubeCls() { return typeof playerClassKey !== "undefined" && playerClassKey && typeof player !== "undefined" && player && !player.dead ? playerClassKey : null; }
 function cubeOptionsOn() { return CARD_BATTLE.cubeOptions === true && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && planOn() && !!_cubeCls() && cubeOptionIds(_cubeCls()).length > 0; }
 function cubePower() { return _cb.cube ? _cb.cube.power : 0; }
-function cubeOptionsBegin() { _cb.cube = { power: CUBE_POWER, pick: null, grid: false, noLapse: false, had: new Map(), adapt: new Set(), insured: new Set(), streak: 0, streakOn: new Set(), owed: 0, allIn: 0, edge: 0 }; }
+function cubeOptionsBegin() { _cb.cube = { power: CUBE_POWER, pick: null, supply: 0, supplyAt: 0, noLapse: false, had: new Map(), adapt: new Set(), insured: new Set(), streak: 0, streakOn: new Set(), owed: 0, allIn: 0, edge: 0 }; }
 function cubeIsOpen() { return !!(_cb.cube && _cb.cube.open); }
 function cubeOpenSet(on) { if (_cb.cube) _cb.cube.open = !!on; }   // (the four shown in place of the hand: js/cardfan.js, YOU's plate tapped)
 function cubeOptionsRound() {   // (a new round, before its draw: HOT STREAK's cards owed come first)
-    const Q = _cb.cube; if (!Q) return; _cubeStreakPay(); Q.open = false; Q.pick = null; Q.grid = false; Q.insured.clear(); Q.streak = 0; Q.streakOn.clear();
+    const Q = _cb.cube; if (!Q) return; _cubeStreakPay(); Q.open = false; Q.pick = null; Q.insured.clear(); Q.streak = 0; Q.streakOn.clear();
     if (Q.owed > 0) { const n = _cubeDrawTactic(Q.owed); Q.owed = 0; if (n) _cb.say = { text: "YOU \u00b7 HOT STREAK \u00b7 " + n + (n === 1 ? " CARD" : " CARDS") + " IN YOUR HAND", until: _cbF() + 150 }; }
 }
-function cubeOptionsWords() { if (!cubeOptionsOn() || !_cb.cube) return ""; const n = cubePower(); return " · POWER " + "●".repeat(n) + "○".repeat(Math.max(0, CUBE_POWER - n)); }
+function cubeOptionsWords() { if (!cubeOptionsOn() || !_cb.cube) return ""; const n = cubePower(); return " · POWER " + "●".repeat(n) + "○".repeat(Math.max(0, CUBE_POWER - n)) + (_cb.cube.supply > 0 ? " · GRID LINK " + _cb.cube.supply : ""); }
 function _cubeLevel() { return typeof instinctOn === "function" && instinctOn() && _cb.inst ? _cb.inst.level : (typeof INSTINCT !== "undefined" ? INSTINCT.start : 1); }
 function _cubeWhy(id) {   // why an option cannot be played now, in words; "" when it can
     const O = CUBE_OPTIONS[id], Q = _cb.cube; if (!O || !Q) return "NOT YOURS";
@@ -144,7 +144,7 @@ function cubeOptionPlay(id, target) {
     if (O.aim === "ally") {
         if (!_cubeAlly(target)) return say("DROP " + O.name + " ON ONE OF YOURS");
         if (O.pick === 2) { const P = Q.pick && Q.pick.id === id && _cubeAlly(Q.pick.a) ? Q.pick : null;
-            if (!P) { if (id === "transfer" && !(E.on.get(target) || []).length) return say(_cubeNm(target) + " HAS NO ENERGY TO GIVE"); Q.pick = { id, a: target }; ring(target); return say(O.name + " · NOW THE SECOND"); }
+            if (!P) { Q.pick = { id, a: target }; ring(target); return say(O.name + " · NOW THE SECOND"); }
             if (P.a === target) return say("PICK ANOTHER OF YOURS"); a = P.a; b = target; }
         else a = target;
     }
@@ -174,8 +174,10 @@ function cubeOptionPlay(id, target) {
             if (three) { const need = typeof cardBattleCost === "function" ? cardBattleCost(g, "ult") : 0; while (on.length < need) on.push(g.element); word(g, "ULTIMATE READY"); } else word(g, "+" + k + " ENERGY"); ring(g, 0.8); }
         what = "JACKPOT \u00b7 " + reels.map(x => String(x).toUpperCase()).join(" \u00b7 ") + (three ? " \u00b7 THREE ALIKE!" : "");
     } else if (id === "transfer") {
-        const from = E.on.get(a) || []; if (!from.length) { Q.pick = null; return say(_cubeNm(a) + " HAS NO ENERGY TO GIVE"); }
-        let to = E.on.get(b); if (!to) { to = []; E.on.set(b, to); } const n = from.length; for (const el of from) to.push(el); E.on.delete(a); ring(a, 0.6); ring(b, 1); word(b, "+" + n + " ENERGY"); what = "TRANSFER · " + n + " ENERGY TO " + _cubeNm(b);
+        const on = E.on.get(a) || [], own = a.element || ENERGY_NONE, lab = typeof energyLabel === "function" ? energyLabel(own) : String(own).toUpperCase(), n = on.filter(el => el !== own).length;
+        if (!on.length) return say(_cubeNm(a) + " HAS NO ENERGY TO CHANGE"); if (!n) return say("ALL ITS ENERGY IS " + lab + " ALREADY");
+        const fr = _cbEnNwOf(a); for (let i = 0; i < on.length; i++) { const el = on[i]; if (el === own) continue; if (E.total && E.total[el] > 0) { E.total[el]--; E.total[own] = (E.total[own] || 0) + 1; } on[i] = own; }   /* (its cards are the new element's for the rest of the battle: they are discarded, and dug up, as that) */
+        _cbEnNwSet(a, fr); if (typeof habitConvert === "function") habitConvert(a, own); if (typeof diceKitEnergy === "function") diceKitEnergy(a, own); ring(a, 1); word(a, n + " NOW " + lab); what = "CONVERTER \u00b7 " + n + " ENERGY ON " + _cubeNm(a) + " NOW " + lab;
     } else if (id === "backup") {
         let i = -1; for (let k = T.used.length - 1; k >= 0; k--) if (T.used[k] !== "shuffle") { i = k; break; } if (i < 0) return say("NO CARD PLAYED YET");
         const back = T.used.splice(i, 1)[0]; T.hand.push(back); what = "BACKUP · " + (typeof tacticDef === "function" && tacticDef(back) ? tacticDef(back).name : String(back).toUpperCase()) + " IS BACK";
@@ -185,7 +187,7 @@ function cubeOptionPlay(id, target) {
         const ti = T.hand.findIndex(x => x !== "shuffle"), one = typeof cardBattleOneHand === "function" && cardBattleOneHand(); if (ti < 0 && !(one && E.hand.length)) return say("NO CARD IN YOUR HAND TO DISCARD");   /* (a CARD only since 2026-12-20: the energy is in the bank, not the hand; it was a card, else an energy card) */
         if (ti < 0) E.used.push(E.hand.shift()); else T.used.push(T.hand.splice(ti, 1)[0]);   // (ONE HAND: with no tactic card, an energy card)
         let on = E.on.get(a); if (!on) { on = []; E.on.set(a, on); } for (let i = 0; i < O.gain; i++) on.push(a.element); ring(a); word(a, "+" + O.gain + " ENERGY");
-    } else if (id === "grid_link") { Q.grid = true; what = "GRID LINK · ENERGY IS SHARED THIS ROUND";
+    } else if (id === "grid_link") { Q.supply += O.supply; what = "GRID LINK · +1 ENERGY AT THE START OF YOUR NEXT " + Q.supply + " ROUNDS";
     } else if (id === "uplink") { T.draw++; what = "UPLINK · YOUR HAND HOLDS ONE MORE, ONE MORE DRAWN A TURN";   /* (THE HAND'S RAISES, 2026-12-20: its cap and its draw, js/cardbattle.js _cbHandRaise) */
     } else if (id === "sample") {
         let n = 0; for (const e of live) n += _cubeHarmOn(e); n = Math.min(O.most, n); if (!n) return say("NO STATUS ON THE ENEMIES"); what = "SAMPLE · " + _cubeDraw(n) + " DRAWN";
@@ -218,20 +220,16 @@ function cubeOptionsTick() {
         for (const k of _CUBE_HARM) if (f[k] > 0) { if (ad && H && H.has(k)) f[k] = 0; else { if (!H) { H = new Set(); Q.had.set(f, H); } H.add(k); } }
         if (f.frozen) { if (ad && H && H.has("frozen")) f.frozen = false; else { if (!H) { H = new Set(); Q.had.set(f, H); } H.add("frozen"); } } }
 }
-// GRID LINK: energy borrowed onto `f` from the others of yours, up to `n` cards (another element's first: it lapses anyway); how many it holds then. `lent` (optional) is filled
-// with { g, el, nw } for each card moved: whose it was, its element, and whether it was attached to g this round (THIS ROUND'S ENERGY, js/cardbattle.js _cbEnNw). Taken back (RESET,
-// an order lost, a cost that cannot be paid after all), each goes home to the one it came from (js/cardbattle.js _cbEnLendBack; the owner, 2026-12-20: "It should just put it back onto
-// my creature that obtained it"). Till 2026-12-20 a borrowed card stayed on the borrower, and RESET left it there.
-function cubeGridBorrow(f, n, lent) {
-    const Q = _cb.cube, E = _cb.en; if (!Q || !Q.grid || !f) return 0; let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); }
-    const frF = typeof _cbEnNwOf === "function" ? _cbEnNwOf(f) : a.map(() => false);
-    for (const g of _cbSquad()) { if (a.length >= n) break; if (!g || g === f || !_cbAlive(g)) continue; const o = E.on.get(g); if (!o) continue;
-        const fg = typeof _cbEnNwOf === "function" ? _cbEnNwOf(g) : o.map(() => false), P = o.map((el, i) => [el, !!fg[i]]).sort((x, y) => (x[0] === g.element) - (y[0] === g.element));
-        while (P.length && a.length < n) { const [el, nw] = P.shift(); a.push(el); frF.push(false); if (lent) lent.push({ g, el, nw }); }
-        o.length = 0; for (const [el] of P) o.push(el); if (!o.length) E.on.delete(g); if (typeof _cbEnNwSet === "function") _cbEnNwSet(g, P.map(p => p[1])); }
-    if (!a.length) E.on.delete(f); if (typeof _cbEnNwSet === "function") _cbEnNwSet(f, frF); return a.length;
+// GRID LINK, A STEADY SUPPLY (the owner, 2026-12-28, "Steady supply": "For the next 3 rounds, your bank gains 1 extra energy at the start of each round"; till then it let any of yours pay with any other's
+// energy for a round, which A FOLLOWER'S ENERGY INTO YOUR BANK made pointless): as each of the rounds begins, after its draw, 1 energy into the bank, of the squad's elements by turn (slot 1, 2, 3). THE
+// AGENT'S, PROVISIONAL: whose element; with the bank full it goes to the hand, with that full too it is lost, and said; played again while it runs, 3 rounds more.
+function cubeSupplyRound() {
+    const Q = _cb.cube, E = _cb.en; if (!Q || !(Q.supply > 0) || !E) return; const L = _cbElOrder().filter(g => _cbAlive(g) && g !== (typeof player !== "undefined" ? player : null)); Q.supply--; if (!L.length) return;
+    const el = L[(Q.supplyAt || 0) % L.length].element || ENERGY_NONE; Q.supplyAt = (Q.supplyAt || 0) + 1; const S = cardBattleStore(), left = Q.supply ? " \u00b7 " + Q.supply + (Q.supply === 1 ? " ROUND LEFT" : " ROUNDS LEFT") : ""; let to = "";
+    if (S.on && S.room > 0) { _cbStoreOf(_cb).push(el); to = "YOUR BANK"; } else if (_cbHandRoom(_cb) > 0) { E.hand.push(el); to = "YOUR HAND"; }
+    if (to) E.made[el] = (E.made[el] || 0) + 1; const w = to ? "GRID LINK \u00b7 +1 " + (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY TO " + to + left : "GRID LINK \u00b7 NO ROOM FOR ITS ENERGY" + left;
+    _cb.say = { text: w, until: _cbF() + 150 }; _cbLogAdd(w, "you");
 }
-function cubeGridCount(f) { const Q = _cb.cube; if (!Q || !Q.grid) return -1; let n = 0; for (const g of _cbSquad()) if (g && _cbAlive(g)) n += (_cb.en.on.get(g) || []).length; return n; }
 // HOT STREAK: each enemy of the round's that has fallen to one of yours (its last blow yours) owes a card, drawn as your next round begins
 function _cubeStreakPay() {
     const Q = _cb.cube; if (!Q || !Q.streakOn.size) return;

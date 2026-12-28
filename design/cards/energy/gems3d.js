@@ -211,13 +211,22 @@ GEMS.rock = { halo: '#e89a2c', az: 0.32, el: 0.34, exposure: 1.0, build() {
     for (const [x, y, z, r] of [[0.56, -0.3, 0.2, 0.085], [-0.52, -0.36, 0.14, 0.06]]) { const q = new T.IcosahedronGeometry(r, 0).toNonIndexed().attributes.position, t = []; for (let i = 0; i < q.count; i += 3) t.push([0, 1, 2].map(k => V(q.getX(i + k), q.getY(i + k), q.getZ(i + k)))); g.add(at(mesh(t), x, y, z)); }
     g.rotation.set(0.04, 0, -0.07); return g;
 } };
-// METAL (docs/METAL-LINE.md §6; the agent's, PROVISIONAL): a plain cut diamond of steel, point down, a smaller one either side, a thick iron link round it
-GEMS.metal = { halo: '#7d93b8', az: 0.36, el: 0.2, exposure: 1.1, build() {
-    const g = G(), steel = new T.MeshStandardMaterial({ color: col('#b8c8e2'), metalness: 0.92, roughness: 0.2, flatShading: true }), iron = new T.MeshStandardMaterial({ color: col('#4a5872'), metalness: 0.9, roughness: 0.38 }); steel.envMapIntensity = 3.4; iron.envMapIntensity = 2.6;
-    const blade = (s, x, y, z, rz) => { const b = new T.Mesh(new T.LatheGeometry([[0, -0.62], [0.3, 0.1], [0, 0.46]].map(p => new T.Vector2(p[0], p[1])), 4).toNonIndexed(), steel); b.geometry.computeVertexNormals(); b.scale.set(s, s, s * 0.52); const q = G(); q.add(b); q.position.set(x, y, z); q.rotation.z = rz; g.add(q); };
-    blade(1, 0, 0, 0, 0); blade(0.58, -0.4, -0.02, -0.12, -0.34); blade(0.5, 0.39, 0.06, -0.12, 0.36);
-    const ring = new T.Mesh(new T.TorusGeometry(0.36, 0.07, 14, 40), iron); ring.rotation.x = PI / 2 - 0.2; ring.rotation.y = 0.12; ring.position.y = 0.06; g.add(ring);
-    g.add(at(innerGlow('#cfe0ff', 0.6, 0.25), 0, 0.1, 0.3)); g.rotation.set(0.04, 0, -0.08); return g;
+// ── METAL: a brushed steel bar, one end white-hot (the owner, 2026-12-28: "Metal energy let's do 20. versions", then HOT BAR circled: "This one actually"; metal-drafts.js) ──
+GEMS.metal = { halo: '#7d93b8', az: 0.8, el: 0.38, exposure: 1.15, room: 'steel', build() {
+    const g = G(), w = 0.34, t = 0.24, h = 0.3, L = 1.7, s = new T.Shape(); s.moveTo(-w, 0); s.lineTo(w, 0); s.lineTo(t, h); s.lineTo(-t, h); s.closePath();
+    const geo = new T.ExtrudeGeometry(s, { depth: L, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 }); geo.translate(0, 0, -L / 2);
+    const c = document.createElement('canvas'); c.width = 256; c.height = 32; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 256, 0);
+    [[0, '#fff2c0'], [0.18, '#ffb347'], [0.4, '#d2451a'], [0.62, '#3a1420'], [1, '#000000']].forEach(q => gr.addColorStop(q[0], q[1])); x.fillStyle = gr; x.fillRect(0, 0, 256, 32);
+    const heat = new T.CanvasTexture(c); heat.encoding = T.sRGBEncoding; const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, 1 - (p.getZ(i) + 0.88) / 1.76, 0.5);
+    const m = new T.MeshStandardMaterial({ color: col('#8b9ab8'), metalness: 1, roughness: 0.35, emissive: new T.Color(1, 1, 1), emissiveMap: heat, emissiveIntensity: 1.5 }); m.envMapIntensity = 1.7;
+    m.onBeforeCompile = o => {   // brushed: fine streaks along it; its hot faces keep a little light and shade, so the white end has its corners
+        o.vertexShader = o.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vON = normal;');
+        o.fragmentShader = o.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON; float hh(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);} float nn(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}')
+            .replace('#include <color_fragment>', '#include <color_fragment>\nfloat bs = nn(vec2((vOP.y + vOP.z * .7) * 110., (vOP.x - vOP.z * .3) * 3.)) * .6 + nn(vec2((vOP.y + vOP.z * .7) * 240., vOP.x * 6.)) * .4; diffuseColor.rgb *= .8 + .4 * bs;')
+            .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (bs - .5) * .25, .06, 1.);')
+            .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1. - .3 * clamp(vON.z, 0., 1.);');
+    };
+    g.add(new T.Mesh(geo, m)); g.rotation.z = 0.05; return g;
 } };
 GEMS.none = { halo: '#cfd8e3', az: 0.0, el: 0.42, exposure: 1.0, build() {
     const g = G(), mat = new T.MeshPhysicalMaterial({ color: col('#9aa6b8'), metalness: 0.3, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.8, emissive: col('#3a4454'), emissiveIntensity: 0.6, flatShading: true, side: T.DoubleSide }); mat.envMapIntensity = 2.2;

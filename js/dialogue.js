@@ -225,6 +225,7 @@ function _dlgRobotPic(col, id) {
     if (id === "carrier_fire") return _dlgToastyPic();   // TOASTY (2026-12-23): his own picture, drawn below; the other robots keep the Carrier's
     if (id === "suds") return _dlgSudsPic();   // SUDS (2026-12-23; the submarine 2026-12-26): his own picture, taken from his 3D body
     if (id === "gravel") return _dlgGravelPic();   // GRAVEL (2026-12-26): his own, taken from his 3D body
+    if (id === "salvage") return _dlgBodyPic("img/hud/robot-salvage.png");   // SIR SALVAGE (2026-12-28): his own, taken from his 3D body (view3d/salvagebot.js: node design/robots/render-salvage.js img/hud 4 portrait)
     if (id === "clinic_hit" || id === "clinic_stand") return _dlgBodyPic(id === "clinic_hit" ? "img/hud/robot-hit.png" : "img/hud/robot-stand.png");   // HIT AND STAND: their own, taken from their 3D bodies (js/clinic.js)
     if (_dlgRobots[col]) return _dlgRobots[col]; if (typeof document === "undefined" || !document.createElement) return null;
     const im = _dlgImg("img/hud/robot-carrier.png"), ac = _dlgImg("img/hud/robot-carrier-accent.png"); if (!im || !ac) return null;

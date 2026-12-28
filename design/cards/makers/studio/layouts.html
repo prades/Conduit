@@ -1,0 +1,120 @@
+<!doctype html><meta charset="utf8"><title>a layout for each card type, in every company's frame</title>
+<!-- THE LAYOUTS (docs/CARD-MAKERS.md §4d; the owner, 2026-12-28: "Let's make each card type have its own layout"): each company's card with nothing on it, 360 x 504 (the game's 225 x 315, times 1.6),
+     one for each card type. A LAYOUT says where the picture and the words go (LAY: the words' panel, the windows cut in it, the seam between them); a COMPANY says what they are made of (CO: its outline,
+     its ground behind the picture, its panel, its seam). ACTION's is the frame there was before (frames.html), left as it was.
+     Baked by tools/goods.js (node tools/goods.js layouts) into img/goods/frame-<maker>-<layout>.webp; the words are laid out by js/cardmakers.js and game.html's .ly- rules, whose sizes follow LAY's. -->
+<style>
+@font-face{font-family:bigst;src:url(../src/fonts/bigstencil.woff2);font-weight:900}@font-face{font-family:archivo;src:url(../src/fonts/archivo.woff2);font-weight:500 900}
+body{margin:0;background:transparent}*{box-sizing:border-box}
+.f{position:relative;width:360px;height:504px;margin:0 0 20px}.f *{position:absolute}.f .l{left:0;top:0;width:360px;height:504px}.f svg{left:0;top:0;width:360px;height:504px;overflow:visible}
+.shine{mix-blend-mode:screen;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.05) 41%,rgba(255,255,255,.17) 46%,rgba(255,255,255,.03) 52%,transparent 60%)}
+</style><body></body><script>
+const range = n => Array.from({ length: n }, (_, i) => i), PI = Math.PI;
+const hexp = (x, y, r) => 'M' + range(6).map(i => (x + r * Math.sin(i * PI / 3)).toFixed(1) + ' ' + (y - r * Math.cos(i * PI / 3)).toFixed(1)).join('L') + 'Z';
+const rr = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+const scoop = (i, r) => `M${i + r} ${i}H${360 - i - r}A${r} ${r} 0 0 0 ${360 - i} ${i + r}V${504 - i - r}A${r} ${r} 0 0 0 ${360 - i - r} ${504 - i}H${i + r}A${r} ${r} 0 0 0 ${i} ${504 - i - r}V${i + r}A${r} ${r} 0 0 0 ${i + r} ${i}Z`;
+
+// ── WHERE ── panel: the words' ground (null: the whole card); holes: windows cut in a whole panel; seam: the line between them; at: the picture's middle; body: 0 the picture fills the card
+const LAY = {
+    // MODIFY: words first, on a tab that plugs down into the picture: it goes ONTO one of your attacks
+    modify: { panel: 'M0 0H360V288H226L208 314H152L134 288H0ZM0 460H360V504H0Z', seam: 'M0 288H134L152 314H208L226 288H360', at: [180, 380] },
+    // ACT TWICE: the picture cut in two, the same thing twice
+    twice: { panel: 'M0 284H360V504H0Z', seam: 'M0 284H360', cut: 'M250 0L128 284', half: 'M250 0H360V284H128Z', at: [180, 150] },
+    // TEAM: three windows, one for each follower
+    team: { holes: [[68, 158, 57], [292, 158, 57], [180, 146, 72]], at: [180, 150] },
+    // DIRECT: straight from your hand: a column of picture, an arrow into the words
+    direct: { panel: 'M124 0H360V504H124V296L144 252L124 208Z', seam: 'M124 0V208L144 252L124 296V504', at: [62, 252] },
+    // RESONANCE: the whole card is the place; the words lie under its horizon
+    resonance: { panel: 'M0 312Q180 214 360 312V504H0Z', seam: 'M0 312Q180 214 360 312', at: [180, 152], rings: 1 },
+    // ENERGY: the crystal and nothing else; its element on a strip
+    energy: { panel: 'M0 408H360V504H0Z', seam: 'M0 408H360', at: [180, 220], bare: 1 },
+    // GEAR: a shop tag: a punched hole, its picture in a window beside who wears it
+    worn: { windows: [[26, 120, 174, 156]], at: [113, 198], punch: [322, 40, 12] },
+};
+
+// ── WHAT OF ── out: its outline's fills, [path, fill]; inn: what is inside; art(at): the ground behind the picture; panel: the words' ground; seam(d): the line; win(d): a window's edge
+const defs = {};
+const svg = s => `<svg viewBox="0 0 360 504">${s}</svg>`, clip = (d, s, st) => `<div class="l" style="clip-path:path('${d}');${st || ''}">${s}</div>`, fill = (bg, s, st) => `<div class="l" style="background:${bg};${st || ''}">${s || ''}</div>`;
+const line = (d, w, c, x) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${x || ''}/>`;
+const CO = {
+    grudge: {
+        out: 'M46 0H340L360 20V470L326 504H20L0 484V46Z', bd: 'linear-gradient(180deg,#ff6a2c,#ff4a12 30%,#d93200)', inn: 'M51 9H337L351 23V467L323 495H23L9 481V51Z',
+        art: ([x, y]) => fill(`radial-gradient(260px 230px at ${x}px ${y}px,#646a76 0,#2f333c 50%,#14161b 100%)`, `<div style="left:-6px;top:${y - 62}px;font:900 150px/.8 bigst;color:#ff4a12;opacity:.36;letter-spacing:-.02em;white-space:nowrap">GRUDGE</div>`),
+        panel: () => fill('linear-gradient(180deg,#24272e,#14161a 80%)', `<div class="l" style="opacity:.085;background:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cg fill='%23fff'%3E%3Crect x='3' y='7' width='13' height='4' rx='2' transform='rotate(45 9 9)'/%3E%3Crect x='20' y='24' width='13' height='4' rx='2' transform='rotate(45 26 26)'/%3E%3Crect x='20' y='7' width='13' height='4' rx='2' transform='rotate(-45 26 9)'/%3E%3Crect x='3' y='24' width='13' height='4' rx='2' transform='rotate(-45 9 26)'/%3E%3C/g%3E%3C/svg%3E&quot;)"></div>`),
+        seam: d => svg(`<defs><pattern id="hz" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><rect width="34" height="34" fill="#15161a"/><rect width="17" height="34" fill="#ffc21a"/></pattern></defs>` + line(d, 19, 'rgba(0,0,0,.5)', 'transform="translate(0 4)"') + line(d, 14, 'url(#hz)')),
+        win: d => svg(line(d, 9, '#0b0c0f') + line(d, 5, '#ff4a12')),
+        over: `<div class="l" style="mix-blend-mode:multiply;opacity:.85">${svg(`<filter id="gw"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="4" seed="11"/><feColorMatrix values="0 0 0 0 .12  0 0 0 0 .11  0 0 0 0 .12  0 0 0 -13 5.3"/></filter><mask id="gm"><rect width="360" height="504" fill="#fff"/><path d="M51 9H337L351 23V467L323 495H23L9 481V51Z" fill="#000"/></mask><rect width="360" height="504" filter="url(#gw)" mask="url(#gm)"/>`)}</div>`,
+        punch: '#ff4a12',
+    },
+    motherwall: {
+        out: rr(0, 0, 360, 504, 52), bd: 'linear-gradient(160deg,#fffdf7,#ddd5c4 60%,#c2b8a4)', inn: rr(12, 12, 336, 480, 41),
+        art: ([x, y]) => fill(`radial-gradient(250px 260px at ${x}px ${y + 80}px,#7ff4e6 0,#1fa3b8 34%,#0f4a7c 68%,#0c2a52 100%)`, svg(`<g fill="none" stroke="#bff8ff">${range(7).map(i => `<path d="M${x - 70 - i * 30} ${y + 400}V${y + 28}A${70 + i * 30} ${70 + i * 30} 0 0 1 ${x + 70 + i * 30} ${y + 28}V${y + 400}" stroke-width="${9 - i}" opacity="${0.34 - i * 0.04}"/>`).join('')}</g>`)),
+        panel: () => fill('linear-gradient(180deg,#f9f5ec 40%,#ece5d6)'), seam: d => svg(line(d, 16, 'rgba(12,42,82,.28)', 'transform="translate(0 3)"') + line(d, 11, '#fffdf7') + line(d, 2, 'rgba(90,72,40,.25)', 'transform="translate(0 6)"')),
+        win: d => svg(line(d, 14, 'rgba(90,72,40,.3)', 'transform="translate(0 2)"') + line(d, 10, '#fffdf7') + line(d, 2, '#12a5a8')), over: '', punch: '#12a5a8',
+    },
+    morewatt: {
+        out: 'M0 26H96L108 0H252L264 26H360V504H0Z', bd: 'conic-gradient(from 210deg at 50% 40%,#ff2fae,#ffe52a,#5ff6ff,#ff2fae,#fff36a,#7a4bff,#5ff6ff,#ff2fae)', inn: 'M8 34H101L113 8H247L259 34H352V496H8Z',
+        art: ([x, y]) => fill(`repeating-conic-gradient(from 0deg at ${x}px ${y}px,#ffe11f 0 9deg,#ffc400 9deg 18deg)`, `<div class="l" style="background:radial-gradient(circle,#ff2fae 34%,transparent 37%) 0 0/13px 13px;-webkit-mask:linear-gradient(200deg,transparent 45%,#000 120%);mask:linear-gradient(200deg,transparent 45%,#000 120%)"></div>`),
+        panel: () => fill('linear-gradient(180deg,#241250,#1a0d3a)', `<div class="l" style="opacity:.12;background:radial-gradient(circle,#5ff6ff 24%,transparent 27%) 0 0/11px 11px;-webkit-mask:linear-gradient(180deg,#000,transparent 60%);mask:linear-gradient(180deg,#000,transparent 60%)"></div>`),
+        seam: d => svg(line(d, 9, '#ff2fae') + line(d, 3, '#fff36a', 'transform="translate(0 -6)"')), win: d => svg(line(d, 10, '#ff2fae') + line(d, 3, '#fff')), over: '', punch: '#ff2fae',
+        head: '<path d="M8 34H232L214 82H86L66 150L8 162Z" fill="#ff2fae"/><path d="M8 34H222L206 75H80L60 143L8 154Z" fill="#1a0d3a"/>',
+    },
+    kelvin: {
+        out: 'M0 0H268L360 118V504H0Z', bd: 'linear-gradient(135deg,#f4fbff,#6b7681 18%,#20252b 40%,#8c98a4 62%,#2a3037 80%,#dfeaf2)', inn: 'M3 3H266.5L357 119V501H3Z',
+        art: ([x, y]) => fill(`radial-gradient(280px 260px at ${x}px ${y}px,#36495d 0,#14202c 55%,#080c11 100%)`, svg(`<g stroke="#8fdcff" fill="none"><circle cx="${x}" cy="${y}" r="104" opacity=".24"/><circle cx="${x}" cy="${y}" r="142" opacity=".16"/><circle cx="${x}" cy="${y}" r="180" opacity=".1"/><path d="M0 ${y}H360M${x} 0V504" opacity=".18"/></g>`)),
+        panel: () => fill('linear-gradient(180deg,#0c1117,#06080b)', `<div class="l" style="background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px)"></div>`),
+        seam: d => svg(line(d, 5, 'rgba(143,220,255,.18)') + line(d, 1.6, '#8fdcff')), win: d => svg(line(d, 5, 'rgba(143,220,255,.18)') + line(d, 1.6, '#8fdcff')), punch: '#8fdcff',
+        over: svg(range(68).map(i => `<path d="M3 ${8 + i * 7}H${i % 5 ? 8 : 13}" stroke="#8fa3b4" stroke-width="1" opacity=".6"/>`).join('')),
+    },
+    honeybane: {
+        out: scoop(0, 26), bd: 'linear-gradient(150deg,#ffe9a8,#c98a1c 26%,#fff0bd 48%,#a96d10 72%,#f3cf72)', inn: scoop(6, 25),
+        art: ([x, y]) => fill(`radial-gradient(240px 230px at ${x}px ${y}px,#568c27 0,#22481a 50%,#0b1d0a 100%)`, svg(`<defs><pattern id="hx" width="34.64" height="60" patternUnits="userSpaceOnUse"><path d="M17.32 0V10L0 20V40L17.32 50V60M17.32 10L34.64 20V40L17.32 50" fill="none" stroke="#e0a83a" stroke-width="1.6"/></pattern><radialGradient id="hf" gradientUnits="userSpaceOnUse" cx="${x}" cy="${y}" r="240"><stop offset=".3" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="hm"><rect width="360" height="504" fill="url(#hf)"/></mask></defs><rect width="360" height="504" fill="url(#hx)" mask="url(#hm)" opacity=".8"/>`)),
+        panel: () => fill('linear-gradient(180deg,#f9f3e1,#f4ebd2)', svg(`<path d="${scoop(15, 25)}" fill="none" stroke="#b98a2a" stroke-width="1.5" opacity=".45"/>`)),
+        seam: d => svg(`<defs><linearGradient id="hg" x1="0" x2="360" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#a96d10"/><stop offset=".5" stop-color="#ffe9a8"/><stop offset="1" stop-color="#a96d10"/></linearGradient></defs>` + line(d, 9, 'rgba(60,40,0,.3)', 'transform="translate(0 2)"') + line(d, 6, '#c98a1c') + line(d, 2, '#ffe9a8')),
+        win: d => svg(line(d, 9, 'rgba(60,40,0,.25)', 'transform="translate(0 2)"') + line(d, 7, '#b57a14') + line(d, 2.4, '#ffe9a8')), over: '', punch: '#b98a2a',
+    },
+    elsewhere: {
+        out: 'M18 0H346V227L360 226V486L342 504H14V259L0 260V18Z', bd: 'conic-gradient(from 120deg at 50% 50%,#ff8be6,#8a5bff,#5ff3ff,#c9a4ff,#ff8be6,#7a3cff,#5ff3ff,#ff8be6)', inn: 'M20 5H341V232L355 231V484L340 499H19V254L5 255V20Z',
+        art: ([x, y]) => fill(`radial-gradient(260px 250px at ${x}px ${y}px,#7440d2 0,#2b1562 55%,#0f0729 100%)`, svg(`<g stroke="#8a5bff" fill="none" opacity=".5">${range(13).map(i => `<path d="M${x - 330 + i * 55} ${y + 150}L${x - 72 + i * 12} ${y - 20}" stroke-width="1.2"/>`).join('')}${[-6, 8, 30, 64, 110].map(q => `<path d="M0 ${y + q}H360" stroke-width="1.2"/>`).join('')}</g>`)),
+        panel: () => fill('linear-gradient(180deg,#f6f1ff,#dccff9)'), seam: d => svg(`<defs><linearGradient id="eg" x1="0" x2="360" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#ff5fd8"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#5ff3ff"/></linearGradient></defs>` + line(d, 13, 'rgba(34,20,63,.55)') + line(d, 8, 'url(#eg)')),
+        win: d => svg(line(d, 12, 'rgba(34,20,63,.6)') + line(d, 7, '#8a5bff') + line(d, 2.4, '#c9f8ff')), over: '', punch: '#7a3cff',
+    },
+    double8: {
+        out: rr(0, 0, 360, 504, 22), bd: 'linear-gradient(170deg,#ff3a2a,#e3141c 45%,#b60c14)', inn: rr(8, 8, 344, 488, 15),
+        art: ([x, y]) => fill(`repeating-conic-gradient(from 6deg at ${x}px ${y}px,#ff3d2e 0 10deg,#d3101a 10deg 20deg)`, svg(`<path d="${range(36).map(i => { const t = i / 36 * 6.2832 + 0.05, q = i % 2 ? 92 : 118; return (i ? 'L' : 'M') + (x + Math.cos(t) * q * 1.12).toFixed(1) + ' ' + (y + Math.sin(t) * q * 0.92).toFixed(1); }).join('')}Z" fill="#ffe11f" stroke="#fff6a8" stroke-width="3"/>`)),
+        panel: () => fill('linear-gradient(180deg,#fffdf4,#fff6d8)', `<div style="inset:10px;opacity:.05;font:900 30px/1.02 archivo;color:#d3101a;letter-spacing:.06em;overflow:hidden;word-break:break-all;font-style:italic">${range(170).map(() => '88').join(' ')}</div>`),
+        seam: d => svg(line(d, 15, '#14110b') + line(d, 10, '#ffe11f')), win: d => svg(line(d, 13, '#14110b') + line(d, 8, '#ffe11f')), over: svg(`<path d="${rr(5, 5, 350, 494, 18)}" fill="none" stroke="#ffe11f" stroke-width="5"/>`), punch: '#d3101a',
+    },
+    // OFFBRAND: somebody else's card, and tape
+    offbrand: {
+        out: 'M4 9L58 3L130 8L206 1L290 7L352 2L357 78L351 160L358 248L352 330L359 420L353 499L270 502L188 496L96 503L9 498L2 410L8 316L1 226L7 120Z', bd: '#b98d5a', inn: 'M4 9L58 3L130 8L206 1L290 7L352 2L357 78L351 160L358 248L352 330L359 420L353 499L270 502L188 496L96 503L9 498L2 410L8 316L1 226L7 120Z',
+        art: ([x, y]) => fill('#ff4a12', `<div style="left:6px;top:${y - 62}px;font:900 146px/.8 bigst;color:#17181c;opacity:.85;white-space:nowrap">GRUDGE</div>` + svg(`<path d="M${x - 160} ${y + 50}L${x - 104} ${y - 42}L${x - 70} ${y + 58}L${x - 24} ${y - 48}L${x + 16} ${y + 62}L${x + 58} ${y - 52}L${x + 96} ${y + 54}L${x + 152} ${y - 44}" fill="none" stroke="#0c0a09" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>`) + `<div class="l" style="background:radial-gradient(230px 230px at ${x}px ${y}px,transparent 30%,rgba(20,8,2,.6))"></div>`),
+        panel: () => fill('linear-gradient(165deg,#d9ae77,#b98a55 60%,#9c7043)', svg(`<filter id="kr"><feTurbulence type="fractalNoise" baseFrequency=".012 .55" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .25  0 0 0 0 .14  0 0 0 0 .05  0 0 0 -3 1.7"/></filter><rect width="360" height="504" filter="url(#kr)" opacity=".34"/>`)),
+        seam: d => svg(line(d, 18, 'rgba(20,8,2,.35)', 'transform="translate(0 3)"') + line(d, 15, '#b3b7bd') + line(d, 7, '#c4c8ce')), win: d => svg(line(d, 12, 'rgba(20,8,2,.4)', 'transform="translate(0 2)"') + line(d, 8, '#b3b7bd')), over: '', punch: '#7a1010',
+    },
+};
+</script><script src="backs.js"></script><script>
+let uid = 0;
+function frame(m, t, b) {   // (b: what the card does, behind its words: backs.js. ACTION's frame is the baked one, its back drawn over it)
+    if (t === 'action') { const C = CO[m], k = ++uid, h = `<img src="../../../../img/goods/frame-${m}.webp" style="left:0;top:0;width:360px;height:504px">` + clip(C.inn, backOf(m, t, b)); return h.replace(/id="(\w+)"/g, `id="$1_${k}"`).replace(/url\(#(\w+)\)/g, `url(#$1_${k})`); }
+    const C = CO[m], L = LAY[t], holes = (L.holes || []).map(h => hexp(...h)).concat((L.windows || []).map(w => rr(...w, m === 'motherwall' ? 22 : m === 'kelvin' || m === 'grudge' ? 0 : 10))); let s = '';
+    const A = at => C.art(at);
+    if (L.panel) {
+        s = A(L.at);
+        if (t === 'twice') s += clip(L.half, A([252, 150]) + fill('rgba(8,10,20,.3)')) + C.seam(L.cut).replace('rotate(25)', 'rotate(-40)');
+        if (L.rings) s += svg(`<g fill="none" stroke="#fff">${range(6).map(i => `<ellipse cx="180" cy="170" rx="${72 + i * 46}" ry="${58 + i * 37}" stroke-width="${4 - i * 0.5}" opacity="${0.5 - i * 0.07}"/>`).join('')}</g>`);
+        if (C.head && (t === 'twice' || t === 'resonance' || t === 'energy')) s += svg(C.head);
+        s += clip(L.panel, C.panel()) + (b ? backOf(m, t, b) : '') + C.seam(L.seam);
+    } else {
+        s = C.panel() + (b ? backOf(m, t, b) : '');
+        (L.holes || L.windows).forEach((h, i) => { const at = L.holes ? [h[0], h[1]] : [h[0] + h[2] / 2, h[1] + h[3] / 2]; s += clip(holes[i], A(at)) + C.win(holes[i]); });
+    }
+    if (L.punch) { const [x, y, r] = L.punch, k = m === 'kelvin' ? [250, 34, 11] : m === 'motherwall' ? [306, 52, 12] : m === 'morewatt' ? [180, 28, 9] : m === 'honeybane' ? [300, 44, 12] : [x, y, r]; s += svg(`<circle cx="${k[0]}" cy="${k[1]}" r="${k[2] + 6}" fill="none" stroke="${C.punch}" stroke-width="6"/><circle cx="${k[0]}" cy="${k[1]}" r="${k[2]}" fill="#05070d"/>`); }
+    // (each frame's own ids, so that two on a page never share a pattern)
+    const h = clip(C.out, fill(C.bd) + clip(C.inn, s + '<div class="l shine"></div>') + C.over), k = ++uid; return h.replace(/id="(\w+)"/g, `id="$1_${k}"`).replace(/url\(#(\w+)\)/g, `url(#$1_${k})`);
+}
+// ?only=grudge-modify,...: these alone; ?backs=grudge-modify-impact,...: these with what they do behind their words, and nothing else
+const Q = new URLSearchParams(location.search), want = Q.get('only'), show = (id, h) => { const d = document.createElement('div'); d.className = 'f'; d.id = id; d.innerHTML = h; document.body.appendChild(d); };
+if (Q.get('backs')) for (const id of Q.get('backs').split(',')) show(id, frame(...id.split('-')));
+else for (const t in LAY) for (const m in CO) { const id = m + '-' + t; if (!want || want.split(',').some(w => id.includes(w))) show(id, frame(m, t)); }
+</script>
