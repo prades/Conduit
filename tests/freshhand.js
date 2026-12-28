@@ -182,5 +182,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify(R4.ff), '["shatter_tc","flash_freeze",2,1]', 'FLASH FREEZE: SHATTER on its ice, a card drawn in its place'); same(JSON.stringify(R4.lw), '[3,"long_winter"]', 'LONG WINTER'); same(JSON.stringify([R4.snow[0], Math.round(R4.snow[1] * 100) / 100, R4.snow0]), '[true,1.15,false]', 'SNOWBALL');
         same(JSON.stringify([R4.onIce, R4.pf, R4.pf0]), '[true,"permafrost",""]', 'PERMAFROST (LONG WINTER paid for with the energy that is not its ICE: its card still on ice)');
     });
+    const Dk = J(`(function(){ const o = { n: [], has: [], others: [], max: 0 }, five = ['cold_storage', 'snowball', 'permafrost', 'flash_freeze', 'long_winter'];
+        for (let st = 1; st <= 4; st++) { const D = circuitDeckOf('carrier_ice', st); o.n.push(D.energy.length + '+' + D.tactics.length); o.has.push(five.filter(c => D.tactics.indexOf(c) >= 0).join()); for (const c of D.tactics) o.max = Math.max(o.max, D.tactics.filter(x => x === c).length); }
+        for (const id in CIRCUIT_DECKS) if (id !== 'carrier_ice') for (let st = 1; st <= 4; st++) { const D = circuitDeckOf(id, st); if (D && five.some(c => D.tactics.indexOf(c) >= 0)) o.others.push(id + st); }
+        __go('carrier_ice'); const Rb = _cb.rob, forms = _cb.foes.filter(_cbFoeOk); const bare = () => { Rb.en.hand.length = 0; _cbStoreOf(Rb).length = 0; for (const a of forms) Rb.en.on.set(a, []); Rb.tc.dull.length = 0; Rb.dullAt = null; };
+        bare(); Rb.tc.hand = ['permafrost']; _ccDull(); o.pf = [Rb.tc.hand.join(), Rb.tc.dull.join()]; bare(); Rb.tc.hand = ['deep_freeze']; _ccDull(); o.df = [Rb.tc.hand.join(), Rb.tc.dull.join()]; return o; })()`);
+    check('THE ICE CARRIER\'S OWN DECKS (the owner, 2026-12-28: "Give the robots\' decks COLD STORAGE and the new Ice cards"): COLD STORAGE from stage 1, SNOWBALL from 2, PERMAFROST from 3, FLASH FREEZE and LONG WINTER at 4; each stage its count of cards as before (10+10, 10+11, 11+12, 12+13), no card more than 3 times; no other robot\'s deck holds them (none has ICE energy for a card on ice); PERMAFROST it cannot pay for is not thrown away (it waits for a block), a dear attack card still is', () => {
+        same(Dk.n.join(), '10+10,10+11,11+12,12+13', 'the counts'); same(Dk.has.join(' | '), 'cold_storage | cold_storage,snowball | cold_storage,snowball,permafrost | cold_storage,snowball,permafrost,flash_freeze,long_winter', 'by stage'); ok(Dk.max <= 3, 'at most 3 of a card (' + Dk.max + ')'); same(Dk.others.join(), '', 'no other robot');
+        same(JSON.stringify(Dk.pf), '["permafrost",""]', 'PERMAFROST kept'); same(JSON.stringify(Dk.df), '["","deep_freeze"]', 'DEEP FREEZE, too dear, dulled');
+    });
     console.log(failures ? '\n' + failures + ' FAILING' : '\nall passing'); failLoudExit(failures);
 })().catch(failLoudCatch);

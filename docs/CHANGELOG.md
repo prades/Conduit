@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-11-17zn` · branch `claude/start-game-project-HSh7Z` (not on main) · THE ICE CARRIER'S DECKS HOLD COLD STORAGE AND THE FOUR NEW ICE CARDS
+- **The owner:** "Give the robots' decks COLD STORAGE and the new Ice cards".
+- **The Ice Carrier's four stage decks** (the one robot with ICE creatures and ICE energy, which a card on ice needs): COLD STORAGE from stage 1, SNOWBALL from 2, PERMAFROST from 3, FLASH FREEZE and LONG WINTER at 4. Each stage keeps its count of cards; the five came in place of second and third copies of MARK, PIERCE, SHATTER and FINISH, and of BACKLASH at stage 4. `FACILITY-CIRCUIT.md` §2.13.
+- **PERMAFROST is not thrown away as too dear** (`_ccDull`): on its own deck the robot discarded it each time it drew it and never played it.
+- **Until the tournament every robot plays DOUBLE EIGHT's deck** (as before), so the Ice Carrier holds these cards only from the arena's last stage on.
+- **The agent's, PROVISIONAL:** which card at which stage, and what each replaces.
+- **Verified:** `freshhand` (22 checks; the decks by stage, their counts, no other robot's, PERMAFROST kept and a dear attack card still dulled). **Measured, a trial, not a suite:** whole battles on its own decks, the robot's creatures hurt, twelve rounds each: stage 3, six battles: SNOWBALL 5, COLD STORAGE 5, PERMAFROST 1; stage 4, six battles: FLASH FREEZE 5, COLD STORAGE 4, LONG WINTER 4, SNOWBALL 3. **Not verified:** whether the decks are stronger or weaker for it; on an iPad; by a person.
+
 ### Build `2026-11-17zm` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zl`; on main on the owner's "Push it", 2026-12-28) · THE CYAN TILES ONLY WHILE A CARD IS HELD; A TAP ON A CREATURE ON THE FLOOR PULLS UP ITS ATTACKS
 - **The owner:** "Only show the cyan tiles while I'm holding a card"; "Also need to make it whenever you select a creature on the map tiles, that it will select the creature's attacks as well. I mean, it will pull them up."
 - **The cyan tiles** (the hexes a card can be used on) light only for a card dragged or risen in the fan; with nothing held, none. The agent's reading: a card tapped up counts as held.

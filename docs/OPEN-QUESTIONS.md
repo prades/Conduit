@@ -182,7 +182,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **More Ice cards, the ice's limit and the bank's ice (2026-12-27, build `2026-11-17yx`, `CARD-REDESIGN.md` §6.5): for the owner.**
 1. The four cards' names, costs and numbers are the agent's (PERMAFROST 1, SNOWBALL free and +15% a card up to +60%, FLASH FREEZE free, LONG WINTER 1 and up to 3 less).
-2. No robot's own deck holds COLD STORAGE or the four: should the Ice Carrier's deck take some, and in place of which cards?
+2. ~~No robot's own deck holds COLD STORAGE or the four: should the Ice Carrier's deck take some, and in place of which cards?~~ **Answered 2026-12-28** ("Give the robots' decks COLD STORAGE and the new Ice cards") and built in `2026-11-17zn`: the Ice Carrier's four stage decks hold them; **which card at which stage and what each replaces are the agent's, for the owner** (`FACILITY-CIRCUIT.md` §2.13's table).
 3. A creature that falls takes no card off the ice. A card thawed because its ICE energy left the bank is 1 less only if it waited a round. As wanted?
 4. With two or three cards on ice your tile names the oldest and counts the rest; a tap takes the oldest. A strip for each?
 5. Your bank holds your Instinct level, so at level 1 it holds one energy: one card on ice then fills it.
