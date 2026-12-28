@@ -1,11 +1,18 @@
 # The owner's battle track in two layers (drums, music: sep2.py), cleaned; its loop; and a fight's flow played through
-import sys,numpy as np,soundfile as sf
+import sys,os,numpy as np,soundfile as sf
 from syn import *
-mu=sf.read('mu.wav')[0].T; dr=sf.read('dr.wav')[0].T; BAR=240/87; st=BAR/16; b2=lambda b:int(round(b*BAR*SR)); db=lambda d:10**(d/20)
+mu=sf.read('mu2.wav')[0].T; dr=sf.read('dr2.wav')[0].T; BAR=240/87; st=BAR/16; b2=lambda b:int(round(b*BAR*SR)); db=lambda d:10**(d/20)
 def tidy(x,w=.7,fc=140):      # its very wide sound held together: the low end in the middle, the sides at w
     m=x.mean(0); s=bw((x[0]-x[1])/2,fc)*w; return np.stack([m+s,m-s])
 MU=tidy(mu,1.05); MU=peak(MU,230,-1.5); MU=peak(MU,650,2.5,.8); MU=peak(MU,1500,4.5,.8); MU=peak(MU,3000,3,.8)
 DR=tidy(dr,1.0); DR=peak(DR,5200,-2.5,.8); DR=shelf(DR,9000,2); DR=DR+np.tanh(DR*3)*.12
+# THE RIFFS brought out (the owner, 2026-12-28: "can you accentuate those riffs a little bit?"): the notes evened and lifted, the pick of each sharpened, the low gallop given a growl a small speaker can play
+RIFF=float(os.environ.get('RIFF','1')); 
+if RIFF>0:
+    R=bw(tidy(mu,1.1,250),240,4200,2); a_=np.sqrt((R**2).mean(0)); fast=smooth(a_,co(1.5),co(35)); slow=smooth(a_,co(22),co(120)); lvl=np.sqrt((R**2).mean())
+    even=(slow/lvl+.08)**-.45; pick=np.clip((fast+1e-5)/(slow+1e-5),.6,2.6)**.8; R=R*np.minimum(even,3)*pick; R=np.tanh(R*3.2)/3.2; R=peak(R,900,2,.9); R=peak(R,2300,4,.8)
+    lowm=bw(mu.mean(0),65,240,2); grow=np.tanh(lowm*7)+.35*np.tanh(lowm*7)**2; grow=bw(grow-grow.mean(),380,2600,2)*np.clip(fast/(slow+1e-5),.7,1.8)
+    MU=MU*db(-.6*RIFF)+R*(1.15*RIFF)+np.stack([grow,grow])*(.045*RIFF); MU=peak(MU,180,-1.2*RIFF); DR=peak(DR,900,-1.5*RIFF,.7)*db(-.5*RIFF)
 lead=[(0,14,'E5','G5'),(24,4,'A5',0),(28,4,'G5',0),(32,14,'E5','G5'),(48,8,'B5',0),(56,4,'A5',0),(60,4,'G5',0)]      # the first track's lead, its G# made G for this one's E minor
 def theme(n4,up=0,bright=6000,sub=.45,det=.13):
     n=int(n4*4*BAR*SR)+SR; m=np.zeros(n); a=np.zeros(n); last=note('G5')
@@ -27,8 +34,8 @@ def loud(y,t): return master(y,t)
 if sys.argv[1]=='loop':
     # 32 bars, played round once more and let ring, so the join can be heard; the loop alone for the game
     full=MU+DR*db(1.0); one=full[:,:b2(32)]; f=int(.008*SR); w=np.linspace(0,1,f); one=one.copy(); pre=full[:,b2(32):b2(32)+f]; one[:,:f]=one[:,:f]*w+pre*(1-w)
-    two=np.concatenate([one,one[:,:b2(8)]],1); m=master(np.concatenate([one,two],1),-13.0); lp=m[:,:one.shape[1]*1]; sf.write('ban_loop.wav',m[:,one.shape[1]:2*one.shape[1]].T,SR)
-    y=m[:,one.shape[1]:one.shape[1]*2+b2(4)].copy(); e=y.shape[1]; t=np.arange(e)/SR; g=np.clip((e/SR-t)/(2*BAR),0,1); y*=g; sf.write('ban_clean.wav',y.T,SR); print('loop',round(one.shape[1]/SR,3),'s; file',round(e/SR,1),'loudness',round(lufs(y),1)); sys.exit()
+    two=np.concatenate([one,one[:,:b2(8)]],1); m=master(np.concatenate([one,two],1),-13.0); lp=m[:,:one.shape[1]*1]; sf.write('ban_loop%s.wav'%os.environ.get('TAG',''),m[:,one.shape[1]:2*one.shape[1]].T,SR)
+    y=m[:,one.shape[1]:one.shape[1]*2+b2(4)].copy(); e=y.shape[1]; t=np.arange(e)/SR; g=np.clip((e/SR-t)/(2*BAR),0,1); y*=g; sf.write('ban_clean%s.wav'%os.environ.get('TAG',''),y.T,SR); print('loop',round(one.shape[1]/SR,3),'s; file',round(e/SR,1),'loudness',round(lufs(y),1)); sys.exit()
 # ── a fight ──
 PLAN,FIGHT,ULT='plan','fight','ult'
 calm=sf.read('calm104.wav')[0].T
@@ -61,6 +68,6 @@ for s,p in((2,'E5'),(5,'A5'),(7,'G#5'),(9,'E5'),(13,'B5'),(15,'A5'),(17,'G#5'),(
     q=int(.9*SR); u=np.arange(q)/SR; f=hz(note(p)); z=np.sin(2*np.pi*f*u)*np.exp(-u/.35)+.4*np.sin(2*np.pi*3*f*u)*np.exp(-u/.12); i=int(s*st*1.15*SR); be[:,i:i+q]+=pan(z,(-.3,.3)[s%2])*.13
 be=be+delay(be,st*3,.45,6)*.6+conv(be,hall)*.5; put(e,be)
 fa=np.minimum(1,np.arange(calm.shape[1])/SR/1.0); y[:,:at]+=calm*fa*db(-1)
-y=loud(y,-13.5); y[:,-int(3*SR):]*=np.linspace(1,0,int(3*SR)); sf.write('flow.wav',y.T,SR); print('flow',round(N/SR,1),'s',marks,'won',round(e,1),round(lufs(y),1)); 
+y=loud(y,-13.5); y[:,-int(3*SR):]*=np.linspace(1,0,int(3*SR)); sf.write('flow%s.wav'%os.environ.get('TAG',''),y.T,SR); print('flow',round(N/SR,1),'s',marks,'won',round(e,1),round(lufs(y),1)); 
 b=0
 for kind,nn in seq: i=at+b2(b); j=at+b2(b+nn); print(kind,round(lufs(y[:,i:j]),1)); b+=nn
