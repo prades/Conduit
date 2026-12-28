@@ -40566,7 +40566,7 @@ function cardBattleStoreIn(el) {
     _cbRefresh();
     return true;
 }
-function cardBattleStickOn() { return typeof cardBattleStoreOn === "function" && cardBattleStoreOn() && CARD_BATTLE.enStick !== false; }
+function cardBattleStickOn() { return typeof cardBattleStoreOn === "function" && cardBattleStoreOn() && CARD_BATTLE.enStick !== false && !(typeof circuitTutorialLesson === "function" && circuitTutorialLesson()); }
 function cardBattleStuckAt(f, on) {
     const K = f && f._cbStuck, out = [];
     if (!K || typeof _cb === "undefined" || _cb.phase !== "on")

@@ -76,6 +76,7 @@ Twelve battles against the Fire Carrier, both sides too tough to fall, a simple 
   - **Nothing lapses any more:** energy of another element is no longer lost when the round ends.
   - **Robots by the same rule,** as their round ends (`js/circuitcards.js` `circuitCardsRoundEnd`); a robot takes no stuck ICE energy off a form to hold a card on ice.
   - **Only with the bank** (the uniform battle screen, the game's); the screen before it keeps the lapse. `CARD_BATTLE.enStick = false` is the rule off.
+  - **Not in the Circuit tutorial's two battles** (as with the fresh hand): battle 2 teaches dragging energy onto the bank, and the creatures' energy sent there as round 1 ended could fill it first, so the lesson was passed over about one run in two. Found by the full run on the merged build. The agent's, provisional.
   - **The agent's, PROVISIONAL:** "that turn" read as the round; the Mollusk left out; the order your creatures give to the bank (the squad's); FULL TANK's starting energy stays as it is; the Capacitor's "nothing lapses this once" now means nothing is settled that once.
   - **What it leaves without a use, for the owner:** THUNDERHEAD's GROUNDING ROD (it caught the first electric energy that lapsed; nothing lapses). SPARE CHANGE's energy, which went after a round, is ordinary energy now (its card says only "Put 1 NEUTRAL energy on it"). **No card exchanges a stuck energy yet.**
 
