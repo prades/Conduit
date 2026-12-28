@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-28o` · branch `claude/element-chart` (merged with main's `2026-12-28n`; on main on the owner's "Yes, push it live once the tests pass", 2026-12-28) · THE UNDERGROUND'S BATTLE AREA: beside a channel, Side Quest at its side
+### Build `2026-12-28q` (stamped `o` on the branch, a letter main took for another build) · branch `claude/element-chart` (merged with main's `2026-12-28o`; on main on the owner's "Yes, push it live once the tests pass", 2026-12-28) · THE UNDERGROUND'S BATTLE AREA: beside a channel, Side Quest at its side
 - **The owner:** "We need a proper underground battle area, make it near a channel and spice it up a bit. Make sidequest hanging out on the side".
 - **Of the first draft, a set drawn for it:** "I don't like it"; "Real underground textures please". Removed.
 - **Every battle started in The Underground** is now seen in real rooms of its own kind beside a channel (cracked flags, grate walkway, planted banks, block walls, pipes, lamps), not on bare grey tiles; Side Quest by the rail, watching whoever acts. Looks only: the field and the rules are as they were. `BATTLE-STAGE.md` §4c.
@@ -12,7 +12,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Of the third:** "I don't like the ring around the arena, add more spice": the line round the field is gone; round it now three pipe mouths pouring violet waste into the channel, junk on the current, a hissing main, steam from the drains, a slow fan's light over the floor, puddles and ferns.
 - **Also:** the network panel does not count the battle area's three rooms (nobody visits them), `js/facilitynet.js`.
 - **Files:** `js/facilitymap.js` (`UNDER_STAGE_MAP`), `js/facilitygrow.js`, `js/battlestage.js`, `js/cardbattle.js` (the camera a little further back there), `view3d/undergroundstage.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `view3d/sewerdress.js`.
+- **Verified:** the full run on the branch's `o` (commit `87d19a65`, over main's `n`), 178 suites, all passing; merged with main's `o`, the suites the two touch.
 - **Not verified:** a real iPad (about 555 draws a frame there against about 400 in an ordinary battle); the glow and steam of a big moment seen in a fight.
+
+### Build `2026-12-28o` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28n`; on main on the owner's "Push", 2026-12-28) · A FAULT OF THE TUTORIAL FIXED: A MAGE COULD NOT MAKE ITS BASIC ATTACK
+- **The owner, of a player on her iPad:** "she started from the tutorial and she's unable to drag one of her cards whether it be attack because it's a mage and has no energy".
+- **Reproduced:** with a Mage picked, battle 1's round 2 asks for BASIC ATTACK on the egg; its card read 0/1 ENERGY and the order was refused (MAGE · NEEDS 1 ENERGY · HAS 0); the lesson could not be passed. A Brawler and a Technician passed. A fault since 2026-12-26, when the follower became yours to pick; the tests always picked a Technician.
+- **Fixed:** the BASIC ATTACK lesson's round holds the energy your follower's basic attack costs; and in both lesson matches a round no lesson scripts tops your hand up to what your followers' basic attacks cost (battle 2 with two Mages left one unable to attack from round 3). `FACILITY-CIRCUIT.md` §0.
+- **Verified:** `circuittutorial` (52; two new checks: a Mage's attack round holds 1 energy, its card ready, the attack ordered, the lesson passed; a Brawler's holds none; the top-up alone). Battle 1 played out with a Mage, a Brawler and a Technician, eight rounds each: every lesson passed, the basic attack ready every round. Battle 2 with two Mages, five rounds: both attack every round (before: one from round 3). **After the push the full run on `2026-12-28o`** (commit `340f1618`, 178 suites, 20.3 min): all passing. **Not verified:** in a real browser with a real drag; on an iPad; a game saved in the middle of that lesson.
 
 ### Build `2026-12-28n` · branch `claude/friendly-thompson-w581x0` (stamped `m` on the branch, a letter main took for another build; merged with main's `2026-12-28m`; to main on the owner's "Push all cards.", 2026-12-28) · EVERY COMPANY IN TWO OR THREE ELEMENTS; NEWPEAK; GLYPH, TWO IN ONE, THE SPLIT GEM; ENERGY CARDS WITH REAL ARTWORK
 - **The owner:** "we need to hyper fix all the other companies to focus on 2 to 3 elements"; "I like the new peak idea"; "each company makes their own energy symbol and card"; "they need to have actual artwork"; "Here is the logo for glyph a design I made this should be special in some way" ("Two in one", "Energy only", "Any two, by chance"); "More wall needs new logo and vibe" ("Fallout shelter", "A: the blast door").

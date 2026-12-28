@@ -16,7 +16,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decision** (the owner): "We need a proper underground battle area, make it near a channel and spice it up a bit. Make sidequest hanging out on the side"; "Real underground textures please"; "Side quest [...] Only takes up 1 tile."; "I don't like the ring around the arena, add more spice"; "Yes, push it live once the tests pass".
 - **Supersedes,** for The Underground only, the battle stage in the look of the floor the fight started on; and the first draft, a drawn set (concrete, neon, fire barrels), never on main.
 - **Looks only:** the field and the rules are as they were.
-- **Source:** `BATTLE-STAGE.md` §4c; build `2026-12-28o`.
+- **Source:** `BATTLE-STAGE.md` §4c; build `2026-12-28q`.
 
 ### 2026-12-28 — GLYPH's energy card is THE SPLIT GEM, not the logo
 - **Decision** (the owner): "I don't like how glyph is just the whole card is the logo." Of three ideas in real 3D (A two carved stones, B a black block with a room for each element, C one gem in two halves, an element in each): **"C"**.
