@@ -4,11 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-12-28e` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28d`; not on main) · ENERGY ON A CREATURE: FREE FOR A TURN, THEN THE BANK OR STUCK
+- **The owner:** "whenever an energy goes onto a follower, whether it's from harvesting something or putting an energy card on it itself, it lasts for that turn, and at that point it either goes to the bank if there's space, or it becomes locked onto the creature itself, unless some card can exchange it. It's stuck there." By question box: energy of another element "Same as any energy"; "The creatures' energy first"; "Yes, all energy on a creature".
+- **As you END TURN** your creatures' leftover energy goes into your bank while it has room, before your hand's; the rest is stuck on its creature (a padlock): never into the bank again, spent by that creature. **Nothing lapses any more.** Robots by the same rule. `DECK-ECONOMY.md` §5b.
+- **The agent's, PROVISIONAL, and what it leaves without a use:** `DECK-ECONOMY.md` §5b.
 ### Build `2026-12-28d` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28c`, the title screen's) · A FAULT OF `2026-12-28b` FIXED: A MOVE HELD NEAR AN ENEMY JUMPED TO IT
 - **Found by the full run on `2026-12-28b` after its push** (commit `166b7d3a`, 174 suites: one failing, `formcards`, "a MOVE card held near an enemy keeps the hex under the finger": 41 points of 406 wrong).
 - **The fault:** A MOVE ONTO AN ENEMY IS ITS BASIC ATTACK counted an enemy whose body was close under the finger as well as one whose own hex was. A MOVE held on the hex beside or behind an enemy then jumped to the enemy, which the owner had fixed on 2026-12-26 ("THE HEX UNDER THE FINGER").
 - **Fixed:** only the enemy whose **own hex** is under the finger, dragged or tapped. `js/cardbattle.js` `_cbDragAim`, `cardBattlePressUp`.
-- **Verified:** `formcards` (20; every point of the field keeps its own hex, the enemy lit only on its own hex), `cardbattle` (402), `uniform`, `cardfan`, `targetfirst`. `formcards` was not among the suites run before the push of `2026-12-28b`: it should have been.
+- **Verified:** `formcards` (20; every point of the field keeps its own hex, the enemy lit only on its own hex), `cardbattle` (402), `uniform`, `cardfan`, `targetfirst`. **On main; after the push the full run on `2026-12-28d`** (commit `d120fbb0`, 176 suites, 20.0 min): all passing. `formcards` was not among the suites run before the push of `2026-12-28b`: it should have been.
 
 ### Build `2026-12-28c` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-28b`; on main on the owner's "Yes", 2026-12-28) · A TITLE SCREEN, AND THE GAME HAS MUSIC
 - **The owner:** "Build the music into the game with the solo"; "a lighter version for just like browsing in the shop and in the hallway and then like the main main lobby in general and then you wanna have like a title screen that has that epic first remix song"; "white background white tiles and it zooms in on creatures or families of creatures like all all the flux creatures or all of the mollusks or a or two creatures that have no relevance just hanging out together, Vibin".

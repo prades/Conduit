@@ -251,7 +251,7 @@ function _cbBegin(foe, far) {
 function _cbEquipBegin() {   // BATTERY: each of yours wearing it starts the battle with its energy on it
     if (!CARD_BATTLE.energy || !_cb.en || typeof equipBattle !== "function") return;
     for (const f of _cbSquad()) { const b = f && equipBattle(f, "battery"); if (!b) continue; let k = 0; for (let i = 0; i < b.n; i++) if (_cbEnMake(f, f.element)) k++; if (k) _cbLogAdd(_cbLogName(f) + " \u00b7 BATTERY \u00b7 +" + k + " ENERGY", "you"); }
-    for (const f of _cbSquad()) { if (f) f._cbTank = null; const t = f && _cbTactic(f, "full_tank"); if (!t) continue; let k = 0; for (let i = 0; i < t.n; i++) if (_cbEnMake(f, f.element)) k++; if (k) f._cbTank = { el: f.element, n: k }; _cbLogAdd(_cbLogName(f) + " \u00b7 FULL TANK \u00b7 +" + k + " ENERGY \u00b7 HURT MORE FOR EACH IT HOLDS", "you"); }
+    for (const f of _cbSquad()) { if (f) { f._cbTank = null; f._cbStuck = null; } const t = f && _cbTactic(f, "full_tank"); if (!t) continue; let k = 0; for (let i = 0; i < t.n; i++) if (_cbEnMake(f, f.element)) k++; if (k) f._cbTank = { el: f.element, n: k }; _cbLogAdd(_cbLogName(f) + " \u00b7 FULL TANK \u00b7 +" + k + " ENERGY \u00b7 HURT MORE FOR EACH IT HOLDS", "you"); }
 }
 // FULL TANK's catch (js/helpers.js applyDamage): the wearer hurt more by every blow for each energy on it now; with none on it, nothing (the owner: "While it holds energy")
 function cardBattleTank(f) { const t = _cb.phase === "on" ? _cbTactic(f, "full_tank") : null; return t ? 1 + t.hurt * cardBattleEnergyOf(f).length : 1; }
@@ -3689,7 +3689,7 @@ function cardBattleEndTurn() {   // END TURN: the orders play out, in the order 
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled && !(typeof habitFetchedAny === "function" && habitFetchedAny()) && !_cbSquad().some(cardBattleBlockTired) && _cbSquad().some(f => cardBattleCards(f).some(c => c.ready && !c.hand)))) return false;   /* (nothing left that any of yours could do, all held inside a FROST MAW, or one that cannot block again: the turn can end all the same, 2026-12-25) */   // (nothing ordered: nothing to play out; a turn is not skipped)
     { const g = typeof circuitTutorialLessonEndGate === "function" ? circuitTutorialLessonEndGate() : null; if (g) { _cb.say = { text: g, until: _cbF() + 150 }; _cbRefresh(); return false; } }   // (THE CIRCUIT'S TUTORIAL: battle 1's lesson of UNDO asks for the MOVE back first)
     if (_cbSpeedOn()) return _cbSpeedStart();   // (BOTH SIDES PLAN: cards first, then both sides by speed)
-    _cbBankEnd(); _cbEndStore(); _cbTcPlacedClear();   // (ENERGY FROM INSTINCT: your level's energy into the bank, the link shown; without THE DECK, ENERGY IN THE HAND's card to the one with the least, §2.9; a placed tactic card can no longer be taken back)
+    _cbBankEnd(); _cbEnSettle(_cb, _cbSquad()); _cbEndStore(); _cbTcPlacedClear();   // (YOUR CREATURES' ENERGY to the bank or stuck, before your hand's: ENERGY ON A CREATURE) // (ENERGY FROM INSTINCT: your level's energy into the bank, the link shown; without THE DECK, ENERGY IN THE HAND's card to the one with the least, §2.9; a placed tactic card can no longer be taken back)
     _cb.playing = true; for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cbNextOrder(); return true;
 }
 function _cbNextOrder() {
@@ -3933,7 +3933,7 @@ function _cbMissSay() {
 function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you") return false;
     _cbReadReset(); _cbRead.recap = null; _cbReadFaceCollect();   // face-down tokens emerge from each icon as combat initiates
-    if (typeof habitPlanOver === "function") habitPlanOver(_cb); _cb.fetch = null; _cbBankEnd(); _cbEndStore(); _cbTcPlacedClear(); cardSave(_cb); if (_cb.rob) cardSave(_cb.rob); if (typeof habitReturn === "function") { habitReturn(_cb); if (_cb.rob) habitReturn(_cb.rob); habitSoakNow(); }   /* (THE SPECIES' HABITS: js/habits.js) */   // (SAVE: js/cardburn.js; A FRESH HAND EVERY ROUND: your hand's energy to your bank)   // (as END TURN before: ENERGY FROM INSTINCT into the bank, the link shown; a placed tactic card can no longer be taken back)
+    if (typeof habitPlanOver === "function") habitPlanOver(_cb); _cb.fetch = null; _cbBankEnd(); _cbEnSettle(_cb, _cbSquad()); _cbEndStore(); _cbTcPlacedClear(); cardSave(_cb); if (_cb.rob) cardSave(_cb.rob); if (typeof habitReturn === "function") { habitReturn(_cb); if (_cb.rob) habitReturn(_cb.rob); habitSoakNow(); }   /* (THE SPECIES' HABITS: js/habits.js) */   // (SAVE: js/cardburn.js; A FRESH HAND EVERY ROUND: your hand's energy to your bank)   // (as END TURN before: ENERGY FROM INSTINCT into the bank, the link shown; a placed tactic card can no longer be taken back)
     if (typeof diceKitPlan === "function") diceKitPlan();   // (each one's kind of order this round: STANDING ORDER, SHUT LID, CALM FIRST)
     _cb.moveWait = []; _cb.playing = true; _cbReadPhase("CARDS"); _cbReadFacePlanning(); for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.playLoop = true;
     for (const o of _cb.orders.slice()) {   // CARDS FIRST: every BLOCK ordered (a guard card of the old deal too) is up now
@@ -4152,11 +4152,41 @@ function cardBattleStoreIn(el) {   // an energy card of your hand into the bank:
 // A FOLLOWER'S ENERGY INTO YOUR BANK (the owner, 2026-12-27: "you can take any energy from your followers and put it into your bank"; asked whether a card or a rule: "A rule for everyone"; how
 // much: "As much as the bank has room for"): any time on your turn, an energy on one of yours, any element, goes into your bank while the bank has room (your Instinct level); UNDO puts it back
 // where it was. The screen: a gem of a follower's card dragged onto the bank's strip (js/battleui.js _uniGemHold). A robot does it to back a card it puts on ice (js/circuitcards.js _ccIceBank).
+// ENERGY ON A CREATURE: FREE FOR A TURN, THEN THE BANK OR STUCK (the owner, 2026-12-28: "whenever an energy goes onto a follower, whether it's from harvesting something or putting an energy card
+// on it itself, it lasts for that turn, and at that point it either goes to the bank if there's space, or it becomes locked onto the creature itself, unless some card can exchange it. It's stuck
+// there."; by question box: off-element energy "Same as any energy"; the bank's room: "The creatures' energy first"; the energy a creature gets by itself: "Yes, all energy on a creature").
+//   AS YOU END YOUR TURN (cardBattleEndTurn, _cbSpeedStart; a robot as its round ends, js/circuitcards.js), its orders paid: every energy still on one of yours that is not stuck goes into your
+//   bank while the bank has room, your creatures in their order, BEFORE your hand's energy does (_cbEndStore); what the bank has no room for is STUCK on that creature.
+//   STUCK: it cannot be taken into the bank or given to another; its creature spends it, after any fresher energy of that element on it (the energy on a creature is paid from its right edge,
+//   where the new ones are). Shown with the padlock FULL TANK's starting energy has (js/battleui.js). f._cbStuck: { element: how many }, read against what is on it now (cardBattleStuckAt).
+//   Counted anew each time a turn ends: a stuck energy its creature has spent is stuck no more. Within a turn the count is only read, so paying with a stuck energy and then putting a
+//   fresh one of that element on it leaves that one stuck: the same as having spent the fresh one, which is the order it pays in. An order taken back (UNDO) changes nothing.
+//   NOTHING LAPSES: energy of another element is no longer lost as the round ends (_cbEnLapse); SPARE CHANGE's energy too is any energy on a creature now (js/cardbudget.js cardSpareSplit).
+// Only with THE ENERGY BANK AS STORAGE (cardBattleStoreOn: the uniform battle screen, the game's); the screen before it keeps the lapse. THE AGENT'S, PROVISIONAL: "that turn" read as till you
+// END TURN (energy that comes while the round plays out is free through your next turn); the order creatures give to the bank (the squad's); no card exchanges a stuck energy yet.
+function cardBattleStickOn() { return typeof cardBattleStoreOn === "function" && cardBattleStoreOn() && CARD_BATTLE.enStick !== false; }
+function cardBattleStuckAt(f, on) {   // the places, among the energy on f, that are stuck: the first of each element, as many as are stuck and still there
+    const K = f && f._cbStuck, out = []; if (!K || typeof _cb === "undefined" || _cb.phase !== "on") return out; const a = on || (typeof cardBattleEnergyOf === "function" && _cbSquad().indexOf(f) >= 0 ? cardBattleEnergyOf(f) : (_cb.rob && _cb.rob.en.on.get(f)) || []), left = Object.assign({}, K);
+    for (let i = 0; i < a.length; i++) if (left[a[i]] > 0) { left[a[i]]--; out.push(i); } return out;
+}
+function cardBattleLockedAt(f) { const t = cardBattleTankLocked(f), s = cardBattleStuckAt(f); return s.length ? t.concat(s.filter(i => t.indexOf(i) < 0)).sort((p, q) => p - q) : t; }   // (what cannot go into the bank: FULL TANK's and the stuck)
+// the settling, for a side H (yours: _cb; a robot's: _cb.rob) and its creatures in order: [into the bank, stuck]
+function _cbEnSettle(H, units) {
+    if (!cardBattleStickOn() || !H || !H.en) return [0, 0]; const E = H.en, B = _cbStoreOf(H), cap = _cbStoreCap(H), mine = H === _cb; let banked = 0, stuck = 0; const moved = [];
+    for (const f of units) { if (!f) continue; const a = E.on.get(f); if (!a || !a.length || !_cbAlive(f)) { f._cbStuck = null; continue; }   /* (none left on it: none stuck) */
+        const was = cardBattleStuckAt(f, a), tank = mine ? cardBattleTankLocked(f) : [], keep = [], K = {}, pearl = typeof habitPearlAt === "function" ? habitPearlAt(f) : -1;   /* (K, counted anew: what was stuck and is still on it, then what sticks now; a stuck energy spent is stuck no more) */
+        a.forEach((el, i) => { if (was.indexOf(i) >= 0) { keep.push(el); K[el] = (K[el] | 0) + 1; return; } if (tank.indexOf(i) >= 0 || i === pearl) { keep.push(el); return; } if (B.length < cap) { B.push(el); banked++; moved.push(el); return; } keep.push(el); K[el] = (K[el] | 0) + 1; stuck++; });   /* (FULL TANK's starting energy and a MOLLUSK's pearl stay as they are: js/habits.js) */
+        if (pearl >= 0 && typeof habitPearlSet === "function") { const el = a[pearl], at = keep.indexOf(el); habitPearlSet(f, at >= 0 ? at : null); }
+        f._cbStuck = Object.keys(K).length ? K : null; if (keep.length) E.on.set(f, keep); else E.on.delete(f); if (mine && typeof _cbEnNwSet === "function") _cbEnNwSet(f, []); }
+    if (banked || stuck) _cbLogAdd((mine ? "YOUR CREATURES' ENERGY" : H.name + "'S CREATURES' ENERGY") + (banked ? " \u00b7 " + banked + " TO " + (mine ? "YOUR" : "ITS") + " BANK " + B.length + "/" + cap : "") + (stuck ? " \u00b7 " + stuck + " STUCK ON " + (stuck === 1 ? "ITS CREATURE" : "THEM") : ""), mine ? "you" : "foe");
+    if (mine) _cb.settled = { round: _cb.round, banked, stuck, els: moved }; return [banked, stuck];
+}
 function cardBattleEnergyBank(f, at) {
     if (!_cbStoreMine() || !f || !_cbAlive(f)) return false; const E = _cb.en, a = E.on.get(f); at = at | 0; if (!a || at < 0 || at >= a.length) return false;
     const B = _cbStoreOf(_cb), cap = _cbStoreCap(_cb), el = a[at], lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), who = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT";
     if (B.length >= cap) { _cb.say = { text: "THE BANK IS FULL \u00b7 IT HOLDS " + cap + " (YOUR INSTINCT LEVEL)", until: _cbF() + 150 }; _cbRefresh(); return false; }
     if (cardBattleTankLocked(f).indexOf(at) >= 0) { _cb.say = { text: who + " \u00b7 FULL TANK \u00b7 ITS STARTING ENERGY MUST BE SPENT", until: _cbF() + 150 }; _cbRefresh(); return false; }
+    if (cardBattleStuckAt(f).indexOf(at) >= 0) { _cb.say = { text: who + " \u00b7 THAT ENERGY IS STUCK ON IT \u00b7 IT MUST SPEND IT", until: _cbF() + 150 }; _cbRefresh(); return false; }   // (STUCK: left on it when a turn ended with no room in the bank)
     const fr = _cbEnNwOf(f), nw = !!fr[at], pearl = typeof habitPearlAt === "function" && habitPearlAt(f) === at; if (pearl) habitPearlSet(f, null); a.splice(at, 1); fr.splice(at, 1); if (!a.length) E.on.delete(f); _cbEnNwSet(f, fr); B.push(el); _cbUndoNote("bk", { f, el, at, nw, pearl });   /* (a MOLLUSK's pearl is plain energy in the bank) */
     if (typeof diceKitEnergy === "function") diceKitEnergy(f, a.length ? a[a.length - 1] : null);
     _cb.say = { text: who + " \u00b7 " + lab + " ENERGY TO YOUR BANK \u00b7 BANK " + B.length + "/" + cap, until: _cbF() + 120 }; _cbLogAdd("YOU TAKE " + lab + " ENERGY OFF " + who + " \u00b7 INTO YOUR BANK " + B.length + "/" + cap, "you"); _cbRefresh(); return true;
@@ -4193,8 +4223,9 @@ function _cbEnAuto() {   // nothing placed this round: the first card of the han
 function _cbEnLapse() {   // your round over: energy of another element is gone from every follower (§2.10); a follower down loses all of it (§7)
     const E = _cb.en; if (!E) return; if (typeof habitRoundEnd === "function") habitRoundEnd(_cb);   // (A PEARL: js/habits.js)
     if (_cb.cube && _cb.cube.noLapse) { _cb.cube.noLapse = false; E.placed = false; return; }   // (CAPACITOR, js/cubeoptions.js: nothing lapses this once)
-    if (typeof passivesGroundingRodPlayer === "function") passivesGroundingRodPlayer(E);   // (GROUNDING ROD: first lapsing electric to the Thunderhead)
-    for (const [f, a] of E.on) { if (!_cbAlive(f)) { for (const el of a) E.used.push(el); E.on.delete(f); continue; } const [keep, gone] = cardSpareSplit(f, a); for (const el of gone) E.used.push(el); if (keep.length) E.on.set(f, keep); else E.on.delete(f); }   // (SPARE CHANGE's stays a round more: js/cardbudget.js)
+    const stick = cardBattleStickOn();   // (ENERGY ON A CREATURE: nothing lapses)
+    if (!stick && typeof passivesGroundingRodPlayer === "function") passivesGroundingRodPlayer(E);   // (GROUNDING ROD: first lapsing electric to the Thunderhead)
+    for (const [f, a] of E.on) { if (!_cbAlive(f)) { for (const el of a) E.used.push(el); E.on.delete(f); f._cbStuck = null; continue; } const [keep, gone] = cardSpareSplit(f, a, stick); for (const el of gone) E.used.push(el); if (keep.length) E.on.set(f, keep); else E.on.delete(f); }   // (SPARE CHANGE's stays a round more: js/cardbudget.js)
     E.placed = false;
 }
 // ENERGY FROM INSTINCT, INTO A BANK (the owner, 2026-12-20, docs/TACTIC-VETTING.md "Energy from Instinct, an energy bank, the deck helper removed": "energies and tactic cards are different

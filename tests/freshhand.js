@@ -219,5 +219,35 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify(Pf.noIce.slice(0, 2)), '[false,""]', 'no way to a card on its ice'); same(JSON.stringify(Pf.onIce.slice(0, 5)), '[true,"permafrost","PERMAFROST \u00b7 BLOCKS","permafrost","pierce"]', 'a card already on its ice');
         same(JSON.stringify([Pf.cannot[0], Pf.cannot[1], Pf.cannot[3], Pf.cannot[4]]), '[true,"permafrost","permafrost","pierce"]', 'it cannot strike: FLASH FREEZE, then PERMAFROST');
     });
+    const St = J(`(function(){ const o = {}; __go(); const E = _cb.en, B = _cbStoreOf(_cb), sq = _cbSquad().filter(u => u.isFollower), [f1, f2, f3] = sq, cap0 = _cbStoreCap; _cbStoreCap = () => 3; o.on = cardBattleStickOn();
+        const fresh = () => { B.length = 0; E.on.clear(); for (const f of sq) { f._cbStuck = null; f._cbTank = null; } _cb.orders.length = 0; _cb.acted.clear(); __deal([], []); }, onOf = f => (E.on.get(f) || []).join(), sk = f => f._cbStuck ? Object.keys(f._cbStuck).sort().map(k => k + f._cbStuck[k]).join('+') : '-', end = () => { cardBattlePlay(f3, 'block'); return cardBattleEndTurn(); };
+        try {
+            /* room for all: the creatures' energy before the hand's */ fresh(); E.on.set(f1, ['fire', 'ice']); E.on.set(f2, ['toxic']); __deal([], ['ice']); const h0 = E.hand.join(); o.room = [end(), B.join(), onOf(f1), onOf(f2), E.hand.join(), sk(f1), __log(/YOUR CREATURES' ENERGY/).length > 0];
+            __steps(9000, () => !cardBattleActive() || __mine());
+            /* little room: one to the bank, the rest stuck, off-element too; not lost as the round ends */ fresh(); B.push('none', 'none'); E.on.set(f1, ['fire', 'ice']); E.on.set(f2, ['toxic']); o.tight = [end(), B.join(), onOf(f1), onOf(f2), sk(f1), sk(f2)];
+            __steps(9000, () => !cardBattleActive() || __mine()); o.kept = [onOf(f1), onOf(f2), cardBattleStuckAt(f1).join(), cardBattleLockedAt(f2).join()];
+            /* stuck: not into the bank, though it has room; a fresh one beside it is free */ B.length = 0; o.refuse = [cardBattleEnergyBank(f1, 0), /STUCK ON IT/.test((_cb.say || {}).text || ''), onOf(f1), B.length]; E.on.get(f1).push('ice'); o.beside = [cardBattleStuckAt(f1).join(), cardBattleEnergyBank(f1, 1), onOf(f1), B.join()];
+            /* spent, it is stuck no more: counted anew as the turn ends */ B.length = 0; B.push('none', 'none', 'none'); E.on.delete(f1); E.on.set(f2, ['toxic', 'toxic']); _cb.orders.length = 0; _cb.acted.clear(); o.spent = [end(), sk(f1), sk(f2), onOf(f2)];
+            __steps(9000, () => !cardBattleActive() || __mine());
+            /* FULL TANK's starting energy stays as it is: neither banked nor counted stuck */ fresh(); E.on.set(f1, ['fire', 'fire']); f1._cbTank = { el: 'fire', n: 1 }; o.tank = [end(), B.join(), onOf(f1), sk(f1), cardBattleLockedAt(f1).join()];
+            __steps(9000, () => !cardBattleActive() || __mine());
+            /* the switch off: nothing settles, and energy of another element lapses as before */ CARD_BATTLE.enStick = false; fresh(); E.on.set(f1, ['fire', 'ice']); o.off = [cardBattleStickOn(), end(), B.join(), onOf(f1)]; __steps(9000, () => !cardBattleActive() || __mine()); o.offAfter = onOf(f1); CARD_BATTLE.enStick = true;
+            /* a robot, by the same rule */ const R = _cb.rob, forms = _cb.foes.filter(_cbFoeOk), a = forms[0], RB = _cbStoreOf(R); RB.length = 0; R.en.on.clear(); R.en.on.set(a, ['ice', 'fire', 'ice']); a._cbStuck = null; _cbStoreCap = H => H === R ? 1 : 3; o.rob = [_cbEnSettle(R, forms).join(), RB.join(), (R.en.on.get(a) || []).join(), sk(a)];
+            RB.length = 0; R.tc.ice = null; R.tc.iceMore = []; o.robIce = [cardBattleStuckAt(a, R.en.on.get(a)).join(), _ccIceRoom(R, forms), RB.join(), (R.en.on.get(a) || []).join()];   /* (no ICE energy of its that is free: none taken off its form for a card on ice) */
+        } finally { _cbStoreCap = cap0; CARD_BATTLE.enStick = true; } return o; })()`);
+    check('ENERGY ON A CREATURE: FREE FOR A TURN, THEN THE BANK OR STUCK (the owner, 2026-12-28: "it lasts for that turn, and at that point it either goes to the bank if there\'s space, or it becomes locked onto the creature itself [...] It\'s stuck there."; "The creatures\' energy first"; off-element "Same as any energy"): as you END TURN your creatures\' energy goes into your bank while it has room, before your hand\'s, said in the log', () => {
+        same(St.on, true, 'the rule on, with the bank'); same(JSON.stringify(St.room), '[true,"fire,ice,toxic","","","ice","-",true]', 'three on your creatures, room for three: all in the bank, none left on them, none stuck; the hand\'s ICE found no room (it goes back into the deck with the hand)');
+    });
+    check('no room: what the bank cannot take is STUCK on its creature, energy of another element too; nothing is lost as the round ends; stuck energy cannot be taken into the bank though it has room, said; a fresh one beside it can', () => {
+        same(JSON.stringify(St.tight), '[true,"none,none,fire","ice","toxic","ice1","toxic1"]', 'one to the bank, two stuck'); same(JSON.stringify(St.kept), '["ice","toxic","0","0"]', 'still on them the round after, padlocked');
+        same(JSON.stringify(St.refuse), '[false,true,"ice",0]', 'refused, said'); same(JSON.stringify(St.beside), '["0",true,"ice","ice"]', 'the fresh one into the bank, the stuck one stays');
+    });
+    check('a stuck energy its creature has spent is stuck no more (counted anew as each turn ends); FULL TANK\'s starting energy is neither banked nor counted; with the switch off nothing settles and energy of another element lapses as before', () => {
+        same(JSON.stringify(St.spent), '[true,"-","toxic2","toxic,toxic"]', 'the first has none left: none stuck; the second, the bank full, two stuck');
+        same(JSON.stringify(St.tank), '[true,"fire","fire","-","0"]', 'FULL TANK: its one starting energy stays, the other to the bank'); same(JSON.stringify(St.off), '[false,true,"","fire,ice"]', 'off: nothing to the bank'); same(St.offAfter, 'fire', 'off: the ICE lapsed');
+    });
+    check('a robot, by the same rule: its creatures\' energy into its bank while it has room, the rest stuck on them; no stuck ICE energy is taken off a form to hold a card on ice', () => {
+        same(JSON.stringify(St.rob), '["1,2","ice","fire,ice","fire1+ice1"]', 'one to its bank, two stuck'); same(JSON.stringify(St.robIce), '["0,1",false,"","fire,ice"]', 'its stuck ICE stays on its form');
+    });
     console.log(failures ? '\n' + failures + ' FAILING' : '\nall passing'); failLoudExit(failures);
 })().catch(failLoudCatch);
