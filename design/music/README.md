@@ -16,6 +16,8 @@
 - **The riffs** (the owner, 2026-12-28: "can you accentuate those riffs a little bit?"): the music layer's notes lifted, their attack sharpened, the low gallop given harmonics a small speaker can play; the drums as they were. Two strengths, `RIFF=1` (about 3.5 dB up) and `RIFF=2` (about 5.5 dB): **to be picked**. `layers.py`, then `layers2.py` (the drums fitted bar by bar), make the two layers it reads.
 - **The arpeggio and the solo** (the owner, 2026-12-28: "I'd really like a swift arpeggio into a brittle s[y]n[th] solo"): `solo.py`. The arpeggio on bars 17 to 20 of the loop, where the track thins (0:44), the solo on 21 to 28 (0:55 to 1:17), the riffs back after. The solo's second half takes up the first track's tune. Every note and the sound are the agent's: **to be approved**. `RIFF=1 SOLO=1 python battle.py loop`.
 
+- **The remix** (the owner, 2026-12-28: "I would like to remix the battle music to have better evolving drums and more synth to fill out the boring parts"): `battle2.py`. The track's own drums are four hits a bar with no kick, the same for all 32 bars, and its music has little above 500 Hz in bars 1 to 4, 13 to 20 and 29 to 32. New: a kit that grows every four bars (in, lift, drive, breakdown, build, the solo, the tune big), and pads, a plucked line, chord stabs, a talking bass and a tune of the agent's round the riff. The riffs, the arpeggio and the solo are kept. Two mixes: `python battle2.py 1`, one speed all the way; `python battle2.py 2`, double time from bar 25. **To be picked; not in the game.**
+
 ## In the game (2026-12-28)
 
 - **The owner:** "Build the music into the game with the solo".

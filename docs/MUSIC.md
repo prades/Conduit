@@ -2,6 +2,7 @@
 
 - **Status:** **Implemented**, in the players' game since build `2026-12-28c` (the owner's "Yes", 2026-12-28). The game had no sound before it.
 - **Approved** (the owner, 2026-12-28): "Build the music into the game with the solo"; the first track in its third version ("No I like the 3rd version of my first song"); the battle track ("Here's for the battles"), its riffs up a little, an arpeggio into a solo.
+- **Approved after hearing it in the game** (the owner, 2026-12-28): "I like the song muffled when I play I like the walking around music". **Asked for:** the battle music remixed, "better evolving drums and more synth to fill out the boring parts": two mixes made, to be picked (`../design/music/README.md`, "The remix"); not in the game.
 - **Code:** `js/music.js` (what plays when), `js/title.js` (the title screen, `STARTUP.md` "The title screen"), `audio/` (the pieces, made by `../design/music/bake.py`). **Tests:** `tests/music.js`, `tests/title.js`. How the tracks were made: `../design/music/README.md`.
 
 ## What plays when
@@ -30,7 +31,7 @@
 
 ## The agent's, PROVISIONAL
 
-- The muffling while you plan and how much; the hit; the first track's tune over an Ultimate; the win's ending; the loudness of each against the others.
+- The hit; the first track's tune over an Ultimate; the win's ending; the loudness of each against the others.
 - The title starting at the track's big part and not at its quiet opening.
 
 ## Open questions
