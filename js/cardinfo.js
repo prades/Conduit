@@ -2,7 +2,7 @@
 // describe some elements about the card and how the game is played and how this why the card would be useful"; "I want a smaller pop out, that's kind of see-through [...] that can be seen in the card
 // battle"; "it lets followers know about things that they might not know that the card provides them"; "they'll also say like this will increase your instinct if played in conjunction with another
 // card"). A small pane of glass beside a card: HOW it is played (one line, by its type), GOOD TO KNOW (a rule of the game the card's own words do not say), INSTINCT (made from the card's own element,
-// so it is the rule js/cardbattle.js _cbInstEl plays by), when to play it and when not, and a word or two explained. In a battle it also names what it pairs with NOW, from your hand and your squad.
+// so it is the rule js/cardbattle.js ARCHETYPES plays by), when to play it and when not, and a word or two explained. In a battle it also names what it pairs with NOW, from your hand and your squad.
 //   cardInfo(c)            the words: c { k: "tactic", id } | { k: "attack", f, kind, id } | { k: "equip", c } | { k: "energy", el } | { k: "option", id }
 //   cardInfoHTML(I, live)  the pane's insides, for every screen that shows a card big
 //   cardInfoSync()         the battle's: beside the card risen in the fan (js/cardfan.js _cf.up), made when it rises, gone when it comes down. No work in a frame
@@ -350,11 +350,12 @@ function _ciAttack(f, kind, id) {
     const boost = kind !== "basic" && el && t !== "none" ? " Each " + L + " energy left on it adds 10%." : "";
     return [split + boost, strong.length && t !== "none" ? "Against " + _ciList(strong) : kind === "ult" ? "Most enemies are in its reach" : "", weak.length && t !== "none" ? "Against " + _ciList(weak) : ""];
 }
-// ── INSTINCT: from the rule itself (js/cardbattle.js _cbInstEl: the element a card counts for; the second and each further one of an element in your round +1) ──
+// ── INSTINCT: from the rule itself (js/cardbattle.js ARCHETYPES, the owner, 2026-12-28: a card of an archetype and its follower doing that action in the same round earn 1; it took the
+//    place of the element match, "the second and each further one of an element in your round +1", whose lines these were till then) ──
 const _CI_HARM = /\[\[(POISONED|SOAKED|BURNING|BLEEDING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|PUSH|PULL)\]\]/;
-function cardInfoEl(c) {   // the element a card counts for, or null
-    if (c.k === "tactic") { const d = typeof tacticDef === "function" ? tacticDef(c.id) : null; if (!d || d.team) return null; if (d.attune) return "own"; return typeof _cbInstEl === "function" ? _cbInstEl(c.f || {}, "chance", c.id) : null; }
-    if (c.k === "attack") return /^(basic|move|ult)$/.test(c.kind) && c.f && c.f.element && c.f.element !== "none" ? c.f.element : null;
+function cardInfoArc(c) {   // the archetype a card is of, or one of a follower's own cards is the action of: "attack", "block", "move", "harvest", or null
+    if (c.k === "tactic") return typeof cardArchetype === "function" ? cardArchetype(c.id) : null;
+    if (c.k === "attack") return typeof _instArcKind === "function" ? _instArcKind(c.kind) : null;
     return null;
 }
 // the statuses a card puts on enemies: each newly on one is +1 (js/cardbattle.js instinctStatus)
@@ -366,26 +367,26 @@ function _ciHarms(c, face) {
 }
 function _ciInstinct(c, face) {
     const d = c.k === "tactic" ? tacticDef(c.id) : null;
-    if (d && d.team) return "Does not count: you play it, not a follower.";
     if (c.k === "option") return "Does not count: the cube plays it.";
     if (c.k === "equip" || c.k === "energy") return "";
-    if (c.k === "attack" && c.kind === "walk") return "+1 when it ends nearer the closest enemy.";
-    const guard = (d && d.guard) || (c.k === "attack" && c.kind === "block"), el = cardInfoEl(c), out = [];
-    if (el === "own") out.push("+1 by itself: it counts as its follower's element, and so does the attack.");
-    else if (el) { const L = _ciEl(el); out.push(d && d.attack ? "+1 on a " + L + " attack, or with another " + L + " card this round." : "+1 with another " + L + " card or attack this round."); }
-    else if (!guard) out.push(c.k === "attack" ? "Give it an element first: a plain follower's attack counts for nothing." : "It has no element, so it pairs with nothing.");
+    const k = cardInfoArc(c), A = typeof INSTINCT_ARC !== "undefined" ? INSTINCT_ARC : null, L = k && A ? A.label[k] : "", out = [], guard = (d && d.guard) || (c.k === "attack" && c.kind === "block");
+    if (d && k === "harvest") out.push("HARVEST card: +1 if you end the round with more energy than you began it.");
+    else if (d && d.team) out.push(k ? L + " card: +1 when one of your followers " + A.does[k] + " this round." : "No archetype: it earns no Instinct.");
+    else if (d && k) out.push(d.attack ? "ATTACK card: +1 with the attack it is on, unless that is blocked." : typeof _instArcSelf === "function" && _instArcSelf(d, k) ? L + " card: +1 as it is played. It is the action itself." : L + " card: +1 if its follower also " + A.does[k] + " this round.");
+    else if (d) out.push("No archetype: it earns no Instinct by itself.");
+    else if (c.k === "attack" && k) { if (c.kind === "walk") out.push("+1 when it ends nearer the closest enemy."); out.push("+1 with " + (k === "attack" ? "an" : "a") + " " + L + " card on this follower this round."); }
     const h = _ciHarms(c, face); if (h) out.push(h === "PUSH" || h === "PULL" ? "+1 for each enemy moved." : h === "its status" ? "+1 for each enemy it is new on." : "+1 for each enemy newly " + h + ".");
     if (guard) out.push("+1 for each hit it blocks" + (c.f && typeof equipSubclassOf === "function" && equipSubclassOf(c.f) === "spinelegged" ? ", 2 for this one." : " (2 if Spine-legged)."));
-    return out.join(" ").replace(/\bA (ICE|ELECTRIC)\b/g, "An $1").replace(/\ba (ICE|ELECTRIC)\b/g, "an $1");
+    return out.join(" ");
 }
-// WHAT IT PAIRS WITH NOW: in a battle, in your round: the cards of its element in your hand, the followers of it in your squad; or that one was played already
+// WHAT IT PAIRS WITH NOW: in a battle, in your round: whether its follower's +1 for that archetype is earned already; for a follower's own card, the cards of its archetype in your hand
 function _ciPairs(c) {
     if (typeof _cb === "undefined" || _cb.phase !== "on" || !(typeof instinctOn === "function" && instinctOn())) return "";
-    let el = cardInfoEl(c); const f = c.f && c.f.element ? c.f : null; if (el === "own") el = f && f.element !== "none" ? f.element : null; if (!el) return "";
-    if (_cb.inst && _cb.inst.el && _cb.inst.el[el] > 0) return _ciEl(el) + " was played already: this one is +1 now.";
+    const k = cardInfoArc(c), f = c.f || null; if (!k || k === "harvest" || typeof INSTINCT_ARC === "undefined") return ""; const L = INSTINCT_ARC.label[k], A = _cb.inst && _cb.inst.arc;
+    const paid = g => !!(A && A.by.get(g) && A.by.get(g)[k] && A.by.get(g)[k].paid); if (f && paid(f)) return "Its " + L + " +1 is earned already this round.";
+    if (c.k !== "attack") { const sq = (typeof _cbSquad === "function" ? _cbSquad() : []).filter(g => g && g.isFollower && _cbAlive(g)); return !f && sq.length && sq.every(paid) ? "Every follower's " + L + " +1 is earned already this round." : ""; }   // (a card of the hand: on nobody yet)
     const out = [], hand = (_cb.tc && _cb.tc.hand) || [];
-    for (const id of hand) { if (c.k === "tactic" && id === c.id) continue; const d = tacticDef(id); if (d && !d.team && !d.attune && _cbInstEl({}, "chance", id) === el && out.indexOf(d.name) < 0) out.push(d.name); }
-    for (const g of typeof _cbSquad === "function" ? _cbSquad() : []) if (g && _cbAlive(g) && g.element === el && !(c.k === "attack" && g === c.f)) { const n = (typeof unitTypeLabel === "function" ? unitTypeLabel(g) : "A FOLLOWER") + "'s attack"; if (out.indexOf(n) < 0) out.push(n); }
+    for (const id of hand) { const d = tacticDef(id); if (d && !d.team && cardArchetype(id) === k && out.indexOf(d.name) < 0) out.push(d.name); }
     return out.length ? "Pairs now with " + _ciList(out.slice(0, 3), "or") + "." : "";
 }
 // HOW IT IS PLAYED: one line, by its type

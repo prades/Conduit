@@ -49,7 +49,7 @@ The owner's rules. Each cites where it was said (`DEALT-CARDS.md` §6.1 is the c
 18. **Ticks and levels:** qualifying events earn **ticks**, shown as progress at the top of the battle (1/3, 2/3); **3 ticks make 1 Instinct level**; ticks over carry on; two sets of three make two levels (§6.2.5 to §6.2.7).
 19. **What earns a tick:**
     - **a follower moving closer to an enemy**: 1 tick, each follower on its own, as the move lands (§6.2.6);
-    - **same-element combos**: the first two actions of one element in a turn (a follower's attack or a tactic card, from any followers) earn 1 tick; every further action of that element in the same turn earns 1 more; each element on its own; reset each turn; a card with no cost still counts for its element (§6.2.5);
+    - *(Superseded 2026-12-28 by ARCHETYPES, §9.50: a card of an archetype and its follower's action earn the tick now; kept as history)* **same-element combos**: the first two actions of one element in a turn (a follower's attack or a tactic card, from any followers) earn 1 tick; every further action of that element in the same turn earns 1 more; each element on its own; reset each turn; a card with no cost still counts for its element (§6.2.5);
     - **a harmful status put on an enemy**: **1 tick** (*half a tick till 2026-12-20; the owner: whole ticks only, "1 tick each", §9.45*), every harmful status (a knockback, a burn, a slow, a poison, a glitch, a stun, and every other); **a good status on your own side earns nothing**; **an attack that counts for a combo and inflicts a status earns both** (§6.3.4, §6.3.7).
     - **a block that holds** (the owner, 2026-12-07: "if you get a successful block, that's plus instinct"; §9.32): **1 tick for every enemy blow that lands on one of yours while it is BLOCKING**; a SPINE-LEGGED follower 1 more (2) (*½ more, 1½, till 2026-12-20, §9.45*).
     - **a blocked attack earns its attacker nothing** (the owner, 2026-12-20; §9.42): an attack whose blow meets a block that holds earns its side no Instinct, and its MODIFY cards do nothing.
@@ -164,8 +164,8 @@ Asked for: "You think you can design some toxic and water cards?" The two archet
 - [ ] Giving an order never takes more than: one drag (a card onto a follower or a hex) plus, when several enemies are in reach, one tap.
 - [ ] Orders are held; END TURN plays them out in the order given, the camera on each actor; then the enemies act.
 - [ ] A follower that moved closer to an enemy earns 1 tick as the move lands; the display shows it.
-- [ ] Two actions of one element in a turn earn 1 tick; a third earns 1 more; a different element counts on its own.
-- [ ] A tactic card counts for its element's combo (its archetype is its element): two cards or attacks of one element in a turn earn 1 tick, a third 1 more.
+- [ ] *(Superseded 2026-12-28, §9.50)* Two actions of one element in a turn earn 1 tick; a third earns 1 more; a different element counts on its own.
+- [ ] *(Superseded 2026-12-28, §9.50)* A tactic card counts for its element's combo (its archetype is its element): two cards or attacks of one element in a turn earn 1 tick, a third 1 more.
 - [x] At the top Instinct level the squad has one extra action point a turn (build `2026-11-17gw`, §9.16); a rare tactic card can give a follower one for a turn (step 5).
 - [ ] A pack costs double and deals 8: 4 energy, 4 others mixing tactic and older equip cards.
 - [ ] The 29 cut cards (§2.8) are in no pack, no collection and no slot; a save that held one is refunded ◆1,000 per card on its next run.
@@ -604,7 +604,7 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
   - **every energy card paid for it goes to the hand**, the follower's as well as the hand's; *(**changed 2026-12-19**, §9.36, the agent's reading of "only return energy that was placed this turn", to confirm: the hand's and this round's energy go to the hand, the follower's from earlier rounds back on it in its place)*
   - the follower is as it was without it (its marks from before its first card this round, with the cards still on it put back on);
   - an attack card's basic order, given with it when it was dropped on an enemy, is taken back with it; a guard's action point is the follower's own again;
-  - the Instinct it earned (the second card of an element in a round) and QUICK DRAW's free card are given back.
+  - the Instinct it earned (the second card of an element in a round; since 2026-12-28 its archetype's match, §9.50) and QUICK DRAW's free card are given back.
   - **Which cards:** an attack card's twist (HEAVY BLOW, SEEP, SPLASH...), a guard (PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK), FOCUS, COVER, VIRULENCE, ~~BACKWASH~~ (cut 2026-12-06), ADRENALINE, DOUBLE TIME, QUICK STEP (since 2026-12-06). **Not** a card that did its work at once: one on an enemy or on every enemy (DRENCH, UNDERTOW, LINGER, CONTAGION, TIDAL SURGE, CRUSHING TIDE), RALLY (the healing done), REDRAW (the new hand dealt), WASH AWAY (the statuses gone), NOXIOUS CLOUD (the enemies poisoned), and a guard whose SHIELD BASH pushed an enemy. These are not shown.
   - ADRENALINE, DOUBLE TIME or (since 2026-12-06) QUICK STEP whose second action point has its order: `TAKE BACK ITS SECOND ORDER FIRST`.
   - **A follower's chip opens its cards even when it has its order**, when it has something to take back (a held order or a placed card); before, a chip opened only a follower still to act.
@@ -1170,6 +1170,33 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **Tests:** `tests/energycards.js` (the rule at level 1 and 3; new AT ANY LEVEL: a GROUND egg evolves at once into the ADOBE at its level, refused in a battle under way, refused without a chip; a level 1 Brawler with a FIRE chip becomes the Quillstone at level 1), `tests/squadfly.js`, `tests/glass.js`, `tests/evolveroom.js`, `tests/facilityplay.js` revised from level 8 to any level.
 ### 9.49 One hand, a discard pile, no SHUFFLE (the owner, 2026-12-25; **Implemented**, build `2026-11-17vc`)
 **Supersedes** §9.44's energy bank, §9.46's caps at the Instinct level, §9.47's opening energy and the SHUFFLE card (§2.5a, §9.37, §9.40): energy and tactic cards are one deck again, drawn into one hand of seven (five at first, then the Instinct level), everything used goes to a discard pile that is seen, an empty deck draws nothing. The rules, the readings and what is owed: `DECK-ECONOMY.md`.
+
+### 9.50 Archetypes: a card and its action earn Instinct (the owner, 2026-12-28; **Implemented**, branch `claude/start-game-project-HSh7Z`, build `2026-12-28ZZ`)
+
+- **The owner:** "when it comes to synergies, you get instinct level whenever you play a fire card with a fire follower attack, but we need to make it more. We need to make it to where there's archetypes within the cards like attacking, blocking, moving, and harvesting maybe, and you get instinct from using cards and performing the action".
+- **Asked in question boxes, the owner's picks:** when it pays: **"Card plus the matching action"**; added to what earns today or in its place: **"Replace the element match"**; harvest: **"Yes: only gaining new energy"**; how the cards get theirs: **"I tag by what each does, shown on the card"**.
+- **The rule** (`js/cardbattle.js` ARCHETYPES):
+  - Every tactic card is of one archetype or of none: **ATTACK, BLOCK, MOVE, HARVEST**.
+  - A follower that plays a card of an archetype **and does that action in the same round** earns **1 Instinct**: an ATTACK card and it attacks (its basic attack, Secondary or Ultimate); a BLOCK card and it blocks; a MOVE card and it moves.
+  - A card that is the action itself counts as both: a card on a BLOCK (it puts the block up), a card that guards by itself (COVER, INTERCEPT, SHIELD WALL, STAND FIRM), a card that is an attack (QUAKE, LANDSLIDE and the like), a card that moves its follower (SWAP, SMOKE STEP, STALK, PHASE SWAP). A card on an attack pays as that attack is made.
+  - **HARVEST:** a HARVEST card (one that makes energy) played by anyone of yours, and you hold more energy (bank and creatures) as the round ends than you held as it began: 1, settled as your next round begins; the log says so.
+  - **In place of the element match:** the second and each later card or attack of one element in a round earns nothing any more. A walk that ends nearer, a status put on, a block that holds: as they were. A blocked attack still earns nothing: its match is taken back, a level lost if it must be. A card taken back takes its 1 back.
+- **The agent's, provisional (for the owner to change):**
+  - **Once a follower, an archetype, a round** (three followers each with an ATTACK card and an attack: 3). The owner's pick of "Replace" did not say how many times it pays.
+  - **A TEAM card** (you play it, no follower does): it pays when any follower of yours does its action that round, once an archetype a round. Till now a TEAM card earned nothing.
+  - **HARVEST's count** is what you carry into a round against what you carry out of it, so energy you drew and kept counts, energy you spent counts against.
+  - **A follower's Secondary counts as an attack**, a Technician's tool too.
+  - **Each card's archetype**, below. **MOVE is thin (6 cards):** the cards that PUSH or PULL an enemy (UNDERTOW, VOID PULL, TIDAL SURGE, DUMP TRUCK) are of none for now; whether they are MOVE is the owner's.
+- **Every card's archetype** (`cardArchetype`; `*` a TEAM card):
+  - **ATTACK (73):** HEAVY BLOW, GUARD BREAK, ELEMENTAL SURGE, FOCUS, TAG TEAM, OVERCHARGE, CRUSHING TIDE, SEEP, FESTER, EXPIRATION DATE, CORRODE, VIRULENCE, SPLASH, HIGH WATER, RIPTIDE, CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT, FEED THE FIRE, NOTHING LEFT TO LOSE, ATTUNE, LIVE FEED, CHAIN REACTION, DISCHARGE, BACKLASH, FINISH, PIERCE, COLD CASE, SNOWBALL, DEEP FREEZE, SHATTER, LOST AND FOUND, DEJA VU, QUAKE, NEST EGG, STEADY, POKE, SHOVE, LUCKY SWING, BULK BUY, BLOOM BURST, RAW POWER, HONED EDGE, AMPED, HANDOFF, ON A ROLL, FOR THE FALLEN*, SHOULDER TO SHOULDER*, DEAD RECKONING, SHORT FUSE, PLANTED FEET, DIRTY WORK, GOLD RUSH, CAVE-IN, UPHEAVAL, EARLY BLOOM, MISWIRE, SIGHTLINE, LATE BLOOM, HAIR TRIGGER, SURE THING, HEAVY LOAD, HURL, WRECKING BALL, ROCK BOTTOM, LANDSLIDE, HEAT SEEKER, BLINDSIDE, HEAVY PETAL, BATTERING RAM, SHRAPNEL, PRECISION CUT
+  - **BLOCK (23):** PERFECT BLOCK, COUNTER, COVER, ELEMENTAL BLOCK, PERMAFROST, SHIELD WALL, INTERCEPT, PUSHBACK, BRACE, HUNKER, HUDDLE*, BASTION, STAND FIRM, HOLD THE LINE*, BLAST SHIELD*, OPEN STANCE, CATCHWIRE, HOUSE RULES*, GABION, FIREWALL, HAZMAT, BREAKWATER, LAYERED STEEL
+  - **MOVE (6):** STALK, SWAP, SMOKE STEP, PHASE SWAP, OVERCLOCK*, TREMOR STEP
+  - **HARVEST (8):** KINDLE, SPARE CHANGE, RESTORE, POWER SHARE*, OVERDRAFT*, PAY DIRT, REAP THE ROT, CASH OUT*
+  - **None (52):** QUICK STEP, RALLY, LINGER, BAD BATCH, CONTAGION, NOXIOUS CLOUD, UNDERTOW, WASH AWAY, SPRING TIDE, TIDAL SURGE, DOUBLE TIME, JOLT, CAPACITOR, MARK, COLD STORAGE*, FLASH FREEZE*, LONG WINTER*, BAIT, VOID PULL, JAB, SNACK, RAIN CHECK, MEND, CLEANSE, SECOND SPRING, PERENNIAL, TEMPER, REFRESH, PACE TRADE*, ASH LEDGER, FIELD RIG, ALL-NIGHTER, EMBER FORGE, STATIC FIELD, FROSTED GROUND, WARP FIELD, MIASMA, GREENHOUSE, RIPTIDE CURRENT, LOOSE EARTH, DUMP TRUCK, CAUTERIZE, COLD PACK, QUARRY, HAMMERED IN, BLOOD THINNER, IRON SUPPLEMENT, HAND-ME-DOWN*, ASSEMBLY LINE, CROSSCURRENT, THIN AIR, OPEN CIRCUIT
+- **On the card:** a small dark plate with the archetype's sign and word, between the type's ribbon and the name, on every maker's card (`js/cardface.js` `_cfaceArcIn`; `../design/battle/archetypes/marks.png`). Its look the agent's, provisional. The pop-out's INSTINCT line says the rule for that card (`js/cardinfo.js`), and the "+1 INSTINCT" over the follower names the archetype.
+- **The word "archetype":** till now it meant an element's play style (§2.5 rule 24: FIRE = VANGUARD and the others). Those names stay as they are; they no longer earn Instinct. The owner's four are the ones the rule reads.
+- **The robots** by the same rule (`js/circuitcards.js`; `FACILITY-CIRCUIT.md` §4 RI).
+- **Verified:** `tests/archetypes.js` (13 checks), `tests/cardbattle.js`, `tests/cardinfo.js`, `tests/cardfan.js` (their checks of the element match rewritten). **Not verified:** how fast Instinct climbs in a real battle now (not measured); on an iPad; by a person playing.
 
 ## 10. Verification record
 | Check | Result | Evidence / notes |

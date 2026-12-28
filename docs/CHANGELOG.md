@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-12-28ZZ` · branch `claude/start-game-project-HSh7Z` (not on main) · ARCHETYPES: A CARD AND ITS ACTION EARN INSTINCT
+- **The owner:** "we need to make it to where there's archetypes within the cards like attacking, blocking, moving, and harvesting maybe, and you get instinct from using cards and performing the action". By question box: "Card plus the matching action"; "Replace the element match"; "Yes: only gaining new energy"; "I tag by what each does, shown on the card".
+- **The rule:** every tactic card is ATTACK, BLOCK, MOVE or HARVEST, or of none. A follower that plays a card of an archetype and does that action in the same round earns 1 Instinct. HARVEST: a HARVEST card played and more energy held as the round ends than as it began. **In place of the element match:** two cards or attacks of one element earn nothing any more.
+- **On the card:** the archetype's mark, on every maker's card; the pop-out's INSTINCT line and the "+1 INSTINCT" name it.
+- **The robots** by the same rule. `INSTINCT-BATTLES.md` §9.50 (with every card's archetype), `FACILITY-CIRCUIT.md` §4.
+- **The agent's, provisional:** once a follower an archetype a round; a TEAM card pays when any follower does its action; HARVEST's count; each card's archetype (73 ATTACK, 23 BLOCK, 6 MOVE, 8 HARVEST, 52 none); the mark's look.
+- **Verified:** `archetypes` (new, 13 checks), `cardbattle` (402), `cardinfo`, `cardfan`, and the battle suites run with them. The mark looked at on ten cards of seven makers (`design/battle/archetypes/marks.png`). **Not verified:** how fast Instinct climbs now (not measured); in a real browser in a battle; on an iPad.
+
 ### Build `2026-12-28o` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28n`; on main on the owner's "Push", 2026-12-28) · A FAULT OF THE TUTORIAL FIXED: A MAGE COULD NOT MAKE ITS BASIC ATTACK
 - **The owner, of a player on her iPad:** "she started from the tutorial and she's unable to drag one of her cards whether it be attack because it's a mage and has no energy".
 - **Reproduced:** with a Mage picked, battle 1's round 2 asks for BASIC ATTACK on the egg; its card read 0/1 ENERGY and the order was refused (MAGE · NEEDS 1 ENERGY · HAS 0); the lesson could not be passed. A Brawler and a Technician passed. A fault since 2026-12-26, when the follower became yours to pick; the tests always picked a Technician.
