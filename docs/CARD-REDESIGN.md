@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`), FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) GROUND (§6.9, `2026-11-17zf`) and ROCK, the last element (§6.10, `2026-11-17zk`); nothing else. The species' habits: drafted (§7, 2026-12-28), not built. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`), FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) GROUND (§6.9, `2026-11-17zf`) ROCK (§6.10, `2026-11-17zk`), the species' habits (§7, `2026-11-17zn`), the company plan (§6.12, `2026-11-17zo`), the energy movers (§6.13, `2026-11-17zp`) and METAL, in the test chamber (§6.11, `2026-11-17zq`). Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -581,24 +581,44 @@ The owner, asked which element next: "Any element next just get the word". *The 
 
 **To watch:** MODIFY cards multiply. HEAVY LOAD at its most, HURL and an empty-deck ROCK BOTTOM on one attack are 4.75 times the damage for 3 energy, once the deck is gone. TOXIC's EXPIRATION DATE was priced when piles filled faster: with a fresh hand every round it is nearer +40% at round 6 than the +60% measured on 2026-12-26. Every number is provisional.
 
-### 6.11 METAL (**Proposed**, 2026-12-28; the Quests and Storyline session's draft, sent here at the owner's word; nothing built)
-The owner, to that session: "we need metal cards, and like more of the companies need to represent its archetype"; shown the list and asked whether to send it: "Yeah, go ahead and send it. But we also need to figure out how the other corporations can touch the other element." Not gone through card by card; the word to build not given. FORGE is METAL's archetype by name since 2026-12-04 (`INSTINCT-BATTLES.md`), its direction "upgrades, armour that grows each turn"; its status is BLEEDING (`METAL-LINE.md`). *Every name and number is that session's, provisional.*
+### 6.11 METAL (**Implemented**, 2026-12-28, build `2026-11-17zq`; test chamber only)
+The owner, 2026-12-28, went through the Quests and Storyline session's draft card by card in question boxes there ("Interview me about Metal's tactic cards"), then **"METAL CARDS: build them now"**. Nine cards; no tenth. Code: `js/forge.js`, the rows in `js/cardbattle.js` `CARD_CHANCE`; checks: `tests/metalcards.js`.
 
-**The habit, FORGE:** a card of your hand is hammered onto a follower as a **PLATE** for the rest of the battle. Each PLATE: 8% less damage taken, 5 at most. Knocked out, its PLATES go to its side's discard pile.
+**FORGE** (the owner's): a **tactic** card is hammered onto a follower as a **PLATE**. Each PLATE is **8% less damage taken, 5 at most** (40%). They **stay all battle**. Knocked out, they go **to its side's discard pile**. With a BLOCK **both count** ("both count, then test it").
 
-| Card | Maker | Cost | What it does |
-|---|---|---|---|
-| HAMMERED IN | MOTHERWALL | 1 | its turn: FORGE 2 cards of your hand onto it |
-| LAYERED STEEL | MOTHERWALL | 1 | on a block: each hit it takes FORGES the top card of your deck onto it, up to 2 |
-| BATTERING RAM | GRUDGE HEAVY | 2 | this attack: +15% damage for each PLATE on it, up to +75%. A STACKER |
-| SHRAPNEL | GRUDGE HEAVY | 2 | its turn: it loses its PLATES; each adds damage to every enemy within 2 hexes, and they BLEED. BURN 1 card of their deck for each enemy hit |
-| PRECISION CUT | KELVIN+CROSS | 1 | this attack: each enemy hit is BLEEDING for 3 turns |
-| BLOOD THINNER | HONEYBANE | 1 | its turn: every BLEEDING enemy bleeds 2 turns longer |
-| IRON SUPPLEMENT | HONEYBANE | 1 | its turn: heals 8% for each PLATE on it |
-| HAND-ME-DOWN | ELSEWHERE | 0 | moves all PLATES from one follower to another |
-| ASSEMBLY LINE | MOREWATT! | 2 | RESONANCE, both sides: the first card each side plays each round becomes a PLATE, not a card of the discard pile |
+| Card | Company | Cost | What it does (the owner's pick) | Passed over |
+|---|---|---|---|---|
+| HAMMERED IN | MOTHERWALL | 1 | its turn: FORGE 2 tactic cards of your hand onto it | up to 3; 1 and keep the turn |
+| LAYERED STEEL | MOTHERWALL | 1 | on a block: each hit FORGES the next tactic card of your deck onto it, up to 2; the hand untouched | from the hand; from the discard pile |
+| BATTERING RAM | GRUDGE HEAVY | 2 | this attack: +15% damage a PLATE, up to +75%; it keeps them. A STACKER | +10% and a PUSH; break 1 for +50% |
+| SHRAPNEL | GRUDGE HEAVY | 2 | its turn: all its PLATES off; every enemy within 2 hexes hurt and BLEEDING; BURN 1 card of their deck for each | just damage and BLEEDING; you pick how many |
+| PRECISION CUT | KELVIN+CROSS | 1 | this attack: each enemy hit is BLEEDING for 3 turns | one enemy, cannot miss; +40% on one BLEEDING |
+| BLOOD THINNER | HONEYBANE | 1 | its turn: every BLEEDING enemy bleeds 2 turns longer | twice as hard; all of it at once |
+| IRON SUPPLEMENT | HONEYBANE | 1 | its turn: swallows 1 PLATE, heals 30% | 8% a PLATE; 10% for each BLEEDING enemy |
+| HAND-ME-DOWN | ELSEWHERE | 0 | DIRECT: every PLATE from one follower to another | as many as you want; swap two followers' |
+| ASSEMBLY LINE | MOREWATT! | 2 | RESONANCE, both sides: each PLATE 12%, not 8% | the first tactic card each round becomes a PLATE; METAL cards 1 less |
 
-**Open:** may an energy card be a PLATE; ASSEMBLY LINE with a card no follower plays; where SHRAPNEL's PLATES go (suggested: the discard pile), its damage and its turns of BLEEDING; the OVERLOADs and the makers' traits on them; a METAL robot (an interview first), without which no player meets the element. **To measure:** 5 PLATES are 40% less, over a BLOCK's half. No card costs 3, since METAL energy cannot be had yet.
+Also passed over. For FORGE: any card of the hand, energy only, cards of the discard pile. For a PLATE: each stops one hit; tougher and hits harder; tougher but slower. For how long: a big hit knocks one off; they rust away. For a knockout: pass to a teammate; explode; lost for the battle. For the BLOCK: only the better one; 60% at most. For a tenth card: steal a PLATE; spikes on PLATES; tear a teammate's off to throw.
+
+**The agent's, provisional:**
+- A PLATE cuts every hit and every status tick alike. The hit that FORGES a PLATE is not yet softened by it. An attack that defeats outright (SINKHOLE, BOULDER) goes through.
+- HAMMERED IN: let go on the follower, then tap FORGE on two cards (a second tap puts one back). With one other tactic card, or 4 PLATES on, it takes one. Final, as every ACTION card; the card itself goes to the discard pile.
+- SHRAPNEL: 25% of a basic hit a PLATE, Piercing, BLEEDING 2 turns; the PLATES to the discard pile. IRON SUPPLEMENT swallows the oldest, to the discard pile; refused at full health.
+- HAND-ME-DOWN: let go on the one that wears them, then the other, as PACE TRADE; what there is no room for stays.
+- The companies' traits: BATTERING RAM OVERLOADED 20% to +100%, SHRAPNEL 35%; REFILL on BLOOD THINNER and IRON SUPPLEMENT; WARRANTY on LAYERED STEEL; REFUND on PRECISION CUT; NEVER HERE on HAND-ME-DOWN; MULTIPACK on ASSEMBLY LINE. All words and pictures.
+
+**Measured** (one Brawler alone against the Fire and Core Carriers and Gravel, 5 runs of up to 8 rounds each, attacking every round, or blocking whenever it may; damage taken a round against no PLATES and no BLOCK):
+
+| | it attacks | it blocks when it may |
+|---|---|---|
+| no PLATES | 100% | 81% |
+| 2 PLATES | 81% | 62% |
+| 5 PLATES | 55% | **47%** |
+| 5 and ASSEMBLY LINE | 39% | **33%** |
+
+On paper 5 PLATES and a BLOCK stop 70% of a physical hit (80% with ASSEMBLY LINE). In a fight a follower cannot block two rounds running and element damage goes through a BLOCK, so it is about half, for three turns and three energy spent building it. **Not lowered.**
+
+**Not in the players' game:** METAL is `unfound` with no robot, so its nine are in no pack, shop, market or collection (`js/decks.js` `tacticFound`), only in the test chamber. SIR SALVAGE, who will bring METAL, waits for his own design.
 **More companies in every element:** §6.12.
 
 ### 6.12 More companies in every element (the Quests and Storyline session's plan; the owner, 2026-12-28: "Company plan, build it all. Yes."; **Implemented** in build `2026-11-17zo`, both sides; as built, below)
@@ -644,7 +664,7 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - **The robots:** `FACILITY-CIRCUIT.md` §4.
 - **Four companies or more in every element** now (a test counts them).
 - **Not measured:** the damage each adds in a battle. Seen in a robot's own battles: `FACILITY-CIRCUIT.md` §4.
-- **Still open:** MOTHERWALL at 23 cards with METAL's; HEAVY PETAL growing faster with the species' SOAK UP and RETURN (§7).
+- **Still open:** MOTHERWALL with METAL's two; HEAVY PETAL growing faster with the species' SOAK UP and RETURN (§7).
 
 ### 6.13 The cards that moved energy, after harvesting (the owner, 2026-12-28; **Implemented** in build `2026-11-17zp`)
 **Why:** the owner, of CONDUIT: "I want you to search for other cards that do similar effects, because the new way that I am building the game is where you can harvest energies from your followers and then obviously put them onto other followers"; then "should probably change the relevant cards that you mentioned". Harvesting is the rule of 2026-12-27 (`DECK-ECONOMY.md` §5b: a follower's energy into your bank, free, on your turn). Checked in the code at `2026-11-17zo`: four energies moved from one follower to another that way at Instinct level 1, no energy and no turn spent.

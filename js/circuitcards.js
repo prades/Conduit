@@ -381,7 +381,7 @@ function _ccFeedPick(R, id, n, keep, forms) {   // the card FEED THE FIRE burns:
     if (f) return { kind: "chance", id: f, fire: true }; if (R.en.hand.filter(el => el === "fire").length >= n + keep + 1) return { kind: "energy", id: "fire", fire: true };
     return dead.length ? { kind: "chance", id: dead[0], fire: false } : null;
 }
-function _ccMult(R, C) { return C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.expire ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(_cb)) : C.full ? 1 + Math.min(C.fullMax, C.full * cardFullN(R)) : C.chain ? 1 + Math.min(C.chainMax, C.chain * cardRound(R).length) : C.iced ? 1 + Math.min(C.icedMax, C.iced * cardIceWaited(R)) : C.snow ? 1 + Math.min(C.snowMax, C.snow * (R.tc.iced | 0)) : C.egg ? 1 + Math.min(C.eggMax, C.egg * _ccEggN(R)) : C.gold ? 1 + Math.min(C.goldMax, C.gold * cardDugN(R)) : C.haul ? 1 + Math.min(C.haulMax, C.haul * cardDiscardN(R)) : C.petal ? 1 + Math.min(C.petalMax, C.petal * cardHomeN(R)) : C.bottom && cardDeckEmpty(R) ? C.bottom : C.bulk ? 1 + Math.min(C.bulkMax, C.bulk * (cardD8N(R) + 1)) : C.luck ? (C.luck[0] + C.luck[1]) / 2 : C.here && R.tc.here && R.tc.here.some(id => CARD_CHANCE[id] === C) ? C.here.mult : C.mult || 1; }   // (what a MODIFY card's hit is worth, to put the best first)
+function _ccMult(R, C, a) { return C.ram ? forgeRamMult(C, a) : C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.expire ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(_cb)) : C.full ? 1 + Math.min(C.fullMax, C.full * cardFullN(R)) : C.chain ? 1 + Math.min(C.chainMax, C.chain * cardRound(R).length) : C.iced ? 1 + Math.min(C.icedMax, C.iced * cardIceWaited(R)) : C.snow ? 1 + Math.min(C.snowMax, C.snow * (R.tc.iced | 0)) : C.egg ? 1 + Math.min(C.eggMax, C.egg * _ccEggN(R)) : C.gold ? 1 + Math.min(C.goldMax, C.gold * cardDugN(R)) : C.haul ? 1 + Math.min(C.haulMax, C.haul * cardDiscardN(R)) : C.petal ? 1 + Math.min(C.petalMax, C.petal * cardHomeN(R)) : C.bottom && cardDeckEmpty(R) ? C.bottom : C.bulk ? 1 + Math.min(C.bulkMax, C.bulk * (cardD8N(R) + 1)) : C.luck ? (C.luck[0] + C.luck[1]) / 2 : C.here && R.tc.here && R.tc.here.some(id => CARD_CHANCE[id] === C) ? C.here.mult : C.mult || 1; }   // (what a MODIFY card's hit is worth, to put the best first)
 function _ccEggN(R) { return (R.tc.saved | 0) + (R.tc.saveAt === _cwRoundKey() ? 0 : 1); }   // (NEST EGG: what it will have saved as it lands: the egg itself is paid for, so this round saves one)
 function _ccUse(id, way, a, paid) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0) return false; if (way !== "here" && cardHereOnly(R, id)) way = "here"; R.tc.hand.splice(i, 1); if (way === "here") cardHereSpent(R, id); cardRoundPlayed(R, cardRoundAdd(R, id, 0), a || null, CARD_CHANCE[id], paid);   /* (SAVE, WARRANTY: who played it and what it cost) */ if (cardPlayBurns(id, way)) cardBurnAdd(R, id); else if (way === "refill") cardRefillIn(R, id); else R.tc.used.push(id); if (typeof _cbMarketUse === "function" && typeof marketTacticKey === "function") { try { _cbMarketUse(marketTacticKey(id), 1); } catch (e) {} } return true; }
 function _ccTell(a, id, what) { const R = _ccRob(), C = CARD_CHANCE[id]; R.played.push({ round: _cb.round, id, form: a ? _cbLogName(a) : null }); _cbLogAdd(R.name + " · " + C.name + (a ? " · " + _cbLogName(a) : "") + (what ? " · " + what : ""), "foe"); if (typeof cardBattleTacticPop === "function" && a) cardBattleTacticPop(a, id, true); }
@@ -429,7 +429,7 @@ function _ccDull() {   // its plan made: at most one tactic card dulled to go at
     { const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null; if (S && S.calm) return 0; }   // (battle 1's Carrier, calm while the Crystal teaches: it touches no card)
     const forms = _ccForms(); if (!forms.length) return 0; let pick = null, best = -1;
     { const d = R.tc.hand.find(id => CARD_CHANCE[id].here && cardIsHere(id)); if (d && !cardHereList(R).some(id => CARD_CHANCE[id].here)) { R.tc.hand.splice(R.tc.hand.indexOf(d), 1); R.tc.dull.push(d); _cbLogAdd(R.name + " \u00b7 DISCARDS " + CARD_CHANCE[d].name + " \u00b7 IT WILL BE BACK", "foe"); R.dullAt = { at: _cbF(), name: CARD_CHANCE[d].name }; return 1; } }   // (DEJA VU, on purpose: _ccHereUp)
-    const room = (cardBattleOneHand() ? _cbPileHandN(R) : R.tc.hand.length) < _cbHandMax(R), waits = id => (room && CARD_CHANCE[id].recycle > 0 && !!CARD_CHANCE[id].now) || CARD_CHANCE[id].cave > 0 || CARD_CHANCE[id].slide > 0 || CARD_CHANCE[id].haul > 0 || CARD_CHANCE[id].petal > 0 || (CARD_CHANCE[id].truck > 0 && _cbPileLeft(R) > CARD_CHANCE[id].dumpOwn * 2);   // (CAVE-IN, LANDSLIDE and HEAVY LOAD are never dulled, nor DUMP TRUCK while its deck is deep: back into its deck for a round with more energy, or a bigger pile. SPRING TIDE waits for its energy and its time, while the hand has room for the next draw)
+    const room = (cardBattleOneHand() ? _cbPileHandN(R) : R.tc.hand.length) < _cbHandMax(R), waits = id => (room && CARD_CHANCE[id].recycle > 0 && !!CARD_CHANCE[id].now) || CARD_CHANCE[id].cave > 0 || CARD_CHANCE[id].slide > 0 || CARD_CHANCE[id].haul > 0 || CARD_CHANCE[id].petal > 0 || CARD_CHANCE[id].ram > 0 || CARD_CHANCE[id].shrap > 0 || (CARD_CHANCE[id].truck > 0 && _cbPileLeft(R) > CARD_CHANCE[id].dumpOwn * 2);   // (CAVE-IN, LANDSLIDE and HEAVY LOAD are never dulled, nor DUMP TRUCK while its deck is deep: back into its deck for a round with more energy, or a bigger pile. SPRING TIDE waits for its energy and its time, while the hand has room for the next draw)
     for (const id of R.tc.hand) if (!waits(id) && !_ccPayable(id, forms)) { const n = _ccPrice(id, forms); if (n > best) { best = n; pick = id; } }
     const stuck = pick === null; if (stuck) pick = _ccStuck(R); if (pick === null) return 0;
     /* (THE DECK HELPER's REFRESH HAND, its, when two or more cards were too dear, REMOVED 2026-12-20 with yours: the one too-dear card dulled, as before it) */
@@ -546,7 +546,7 @@ function _ccRoundPlan(R, forms, yours) {
     // HURT · BLOCKS (every style that blocks, but BULWARK's own above and the TRICKSTER's walk away): a form under CIRCUIT_PLAN.hurt of its health, threatened, that cannot strike its prey this round
     // (a style that never blocks does it with a HUNKER in its hand, DOUBLE EIGHT's: the agent's, provisional)
     // (with HAZMAT or BREAKWATER to put on it, a hurt form blocks though it could strike: the company plan, 2026-12-28, the agent's, PROVISIONAL)
-    if ((P.blocks || R.tc.hand.indexOf("hunker") >= 0) && !N.line && !P.retreat) for (const a of forms) { if (a === N.chewer) continue; const t = N.prey.get(a); if (a.maxHealth > 0 && a.health < a.maxHealth * CIRCUIT_PLAN.hurt && !cardBattleBlockTired(a) && _cbFoeBlockP(a) > 0 && _ccThreat(a, yours) && (!(t && _cbCanHit(a, t, "basic")) || _ccGuardPick(R, a, yours).some(id => CARD_CHANCE[id].hazmat || CARD_CHANCE[id].breakwater))) { N.block.add(a); N.why.set(a, "HURT · BLOCKS"); } }
+    if ((P.blocks || R.tc.hand.indexOf("hunker") >= 0) && !N.line && !P.retreat) for (const a of forms) { if (a === N.chewer) continue; const t = N.prey.get(a); if (a.maxHealth > 0 && a.health < a.maxHealth * CIRCUIT_PLAN.hurt && !cardBattleBlockTired(a) && _cbFoeBlockP(a) > 0 && _ccThreat(a, yours) && (!(t && _cbCanHit(a, t, "basic")) || _ccGuardPick(R, a, yours).some(id => CARD_CHANCE[id].hazmat || CARD_CHANCE[id].breakwater || CARD_CHANCE[id].layered))) { N.block.add(a); N.why.set(a, "HURT · BLOCKS"); } }
     return N;
 }
 function _ccPressed(forms, yours) { const th = forms.filter(a => _ccThreat(a, yours)); return th.some(a => a.health < a.maxHealth * CIRCUIT_PLAN.hurt) || th.length * 2 >= forms.length; }   // (a hurt form of its threatened, or half its forms)
@@ -558,6 +558,8 @@ function _ccTeam(R, N, forms, yours) {
             _ccUse(id); for (let k = 0; k < n; k++) { const P = _ccPoolOf(R), i = P.findIndex(e => e !== "ice"); R.en.used.push(_ccPoolCut(R, i >= 0 ? i : 0)); }   /* (not with the ICE energy that keeps its card on ice, when it has another) */ R.tc.winter = C.teamWinter; _ccTell(null, id, "ITS CARDS BACK FROM THE ICE COST LESS"); continue; }
         if (C.teamIce) { const pick = n > 0 || !cardWaysOn() || !_ccIceRoom(R, forms) ? null : _ccIcePick(R, forms, yours, id); if (!pick || !cardIcePut(R, "tactic", pick)) continue;   // (COLD STORAGE, its as yours, 2026-12-27: a card whose time has not come, or that it cannot pay for, set aside through its hand's refresh; which: _ccIcePick, THE AGENT'S, PROVISIONAL)
             _ccUse(id); const drew = C.iceDraw ? cardDraw(forms[0], C.iceDraw, C.name) : 0; _ccTell(null, id, "PUTS A CARD ON ICE" + (C.iceDraw ? " \u00b7 DRAWS " + drew : "")); continue; }   // (FLASH FREEZE: a card in its place)
+        if (C.teamPlates) { const T = forms.filter(b => _ccThreat(b, yours) && forgeRoom(b) > 0).sort((p, q) => p.health / p.maxHealth - q.health / q.maxHealth)[0], G = T && forms.filter(b => b !== T && forgeN(b) > 0 && (!_ccThreat(b, yours) || b.health / b.maxHealth >= T.health / T.maxHealth + 0.3)).sort((p, q) => forgeN(q) - forgeN(p))[0];   // (HAND-ME-DOWN: to the most hurt form yours can come at, from one they cannot or one much healthier)
+            if (!G || n > 0) continue; _ccUse(id); const k = forgeMove(G, T); _ccTell(null, id, k + (k === 1 ? " PLATE" : " PLATES") + " FROM " + _cbLogName(G) + " TO " + _cbLogName(T)); continue; }
         if (C.teamSoft) { const L = forms.filter(a => !(a._cbTeamSoft > 0)); if (!L.length || n > 0 || !_ccPressed(forms, yours)) continue;   // (HUDDLE, DOUBLE EIGHT's: when HOLD THE LINE would go; free)
             _ccUse(id); for (const a of L) { a._cbTeamSoft = C.teamSoft; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y, text: C.name, color: "#ff4a5a", size: 13, life: 60, vy: -0.04 }); } _ccTell(null, id, L.length + (L.length === 1 ? " FORM" : " FORMS") + " HUDDLED"); }
         if (C.teamShield) { const L = forms.filter(a => !a._cbTeamShield); if (!L.length) continue;
@@ -609,6 +611,7 @@ function _ccPlan() {
         // of yours in its hexes (one, when one is all you have standing) and one of them without its status; VOID PULL by its plan's puller on the straggler out of its reach, within the card's range
         if (_ccGround(R, N, a, play, reach, keep, forms, yours, afford)) continue;   // (GROUND's CAVE-IN, TREMOR STEP and PAY DIRT)
         if (_ccRock(R, N, a, play, reach, keep, afford)) continue;   // (ROCK's LANDSLIDE and DUMP TRUCK)
+        if (_ccMetal(R, N, a, play, reach, keep, forms, yours, afford)) continue;   // (METAL's HAMMERED IN, SHRAPNEL, BLOOD THINNER and IRON SUPPLEMENT)
         if (_ccCare(R, N, a, play, reach, keep, forms, yours, afford)) continue;   // (CAUTERIZE and COLD PACK)
         if (R.P.stand && _ccStand(R, N, a, play, reach, forms, yours, afford)) continue;   // (BULWARK's QUAKE, SHIELD WALL and INTERCEPT)
         if (R.P.area || R.P.pull || R.P.tidePull) { let done = false;
@@ -644,7 +647,7 @@ function _ccPlan() {
 // the free ones it holds (BRACE, HUNKER), each once; none that costs energy when only Elemental blows can reach it (THE BLOCK RULE: they cannot be blocked). They go up with the block, before anyone
 // acts (circuitCardsBlock), as yours do.
 function _ccGuardPick(R, a, yours) {
-    const mine = R.tc.hand.filter((id, i) => { const C = CARD_CHANCE[id]; return C && C.guard && !C.openStance && !C.catchwire && !C.counter && !(C.iceNeed && !cardIce(R)) && !(C.burnHand && !_ccFeedPick(R, id, _ccCost(a, id), 0, _ccForms())) && R.tc.hand.indexOf(id) === i && _ccCanCard(R, a, id); })   /* (PERMAFROST: with a card of its ON ICE, as yours) */, cost = id => _ccCost(a, id);
+    const mine = R.tc.hand.filter((id, i) => { const C = CARD_CHANCE[id]; return C && C.guard && !C.openStance && !C.catchwire && !C.counter && !(C.iceNeed && !cardIce(R)) && !(C.burnHand && !_ccFeedPick(R, id, _ccCost(a, id), 0, _ccForms())) && !(C.layered && (forgeRoom(a) < 1 || !R.tc.pool.length)) && R.tc.hand.indexOf(id) === i && _ccCanCard(R, a, id); })   /* (PERMAFROST: with a card of its ON ICE, as yours) */, cost = id => _ccCost(a, id);
     const can = yours.some(t => _ccThreat(a, [t]) && (typeof dmgFormType !== "function" || !/^(elemental|earthquake)$/.test(dmgFormType(t, "main") || "")));
     const paid = can ? mine.filter(id => cost(id) > 0).sort((p, q) => cost(q) - cost(p))[0] : null; return (paid ? [paid] : []).concat(mine.filter(id => !(cost(id) > 0)));
 }
@@ -697,6 +700,23 @@ function _ccCare(R, N, a, play, reach, keep, forms, yours, afford) {
         const paid = _ccWayPay(a, id, way); if (!paid) continue; _ccUse(id, way, a, paid); if (fed) _ccBurnFed(R, fed); if (C.ice) _ccIcePut(R, forms, yours); play.act = id; play.way = way; play.paid = paid; play.why = null; return true; }
     return false;
 }
+// METAL'S FOUR THAT ARE A TURN, ITS AS YOURS (2026-12-28, "METAL CARDS: build them now"; docs/CARD-REDESIGN.md §6.11, js/forge.js; WHEN THE AGENT'S, PROVISIONAL; no robot holds them yet): SHRAPNEL with three PLATES
+// or more on it and two of yours in its hexes (one for a form that cannot strike); IRON SUPPLEMENT once it lacks what the card heals, by a form that cannot strike or is under half its health; by a form that cannot
+// strike: BLOOD THINNER with one of yours BLEEDING, HAMMERED IN with two cards it could not play or a form's worth to spare (_ccForgePick)
+function _ccMetal(R, N, a, play, reach, keep, forms, yours, afford) {
+    if (N.freeOnly.has(a)) return false; const idle = !reach || (keep > 0 && !_ccCan(a, keep, null));
+    for (const id of ["shrapnel", "iron_supplement", "blood_thinner", "hammered_in"]) { if (R.tc.hand.indexOf(id) < 0) continue; const C = CARD_CHANCE[id], way = _ccWay(id, 1, afford); if (way === null) continue; let L = null;
+        if (C.shrap) { if (forgeN(a) < 3 || _ccWithin(a, C.shrap).length < (idle ? 1 : 2)) continue; }
+        else if (C.swallow) { if (!forgeN(a) || a.health > a.maxHealth * (1 - C.iron) || !(idle || a.health < a.maxHealth * CIRCUIT_PLAN.hurt)) continue; }
+        else if (C.thin) { if (!idle || !forgeBleeders(yours).length) continue; }
+        else { L = idle ? _ccForgePick(R, a, forms, id) : []; if (!L.length) continue; }
+        const paid = _ccWayPay(a, id, way); if (!paid) continue; _ccUse(id, way, a, paid); if (L) { for (const x of L) R.tc.hand.splice(R.tc.hand.indexOf(x), 1); play.forge = L; } play.act = id; play.way = way; play.paid = paid; play.why = null; return true; }
+    return false;
+}
+function _ccForgePick(R, a, forms, id) {   // the cards it hammers on: what it could not pay for now first, the dearest first, then the cheapest; not a card of METAL's own while it has others, and none when it holds fewer than two to give
+    const n = Math.min(CARD_CHANCE[id].forge, forgeRoom(a)), own = x => tacticElement(x) === "metal" ? 1 : 0, no = x => _ccPayable(x, forms) ? 1 : 0, c = x => CARD_CHANCE[x].cost | 0;
+    const L = cardFreeHand(R, id).sort((p, q) => own(p) - own(q) || no(p) - no(q) || (no(p) ? c(p) - c(q) : c(q) - c(p))); return n > 0 && L.length >= 2 ? L.slice(0, n) : [];
+}
 function _ccPlain(R, a, prey, play, reach, keep, forms) {   // true: its turn is given (STEADY); JAB leaves its hits to its slot
     if (_ccSmall(R, a, play, reach, keep)) return true;
     if (!reach) return false;
@@ -746,6 +766,7 @@ function _ccMods(R, N, a, mt, play, afford, forms) {
         if (C.gold && _ccMult(R, C) < 1.3) return false;   // (GOLD RUSH: once it has dug two)
         if (C.haul && _ccMult(R, C) < 1.2) return false;   // (HEAVY LOAD: with four cards or more in its discard pile)
         if (C.petal && _ccMult(R, C) < 1.2) return false;   // (HEAVY PETAL: once three cards have gone back into its deck)
+        if (C.ram && forgeN(a) < 2) return false;   // (BATTERING RAM: with two PLATES or more on it)
         if (C.wreck && cardOldN(R) < C.wreck) return false;   // (WRECKING BALL: with its six)
         if (C.digHit && !cardDigList(R, 1).length) return false;   // (DIRTY WORK: with energy to dig)
         if (C.egg && _ccMult(R, C) < CIRCUIT_PLAN.eggAt) return false;   // (NEST EGG: once it has saved enough to be worth its energy)
@@ -756,7 +777,7 @@ function _ccMods(R, N, a, mt, play, afford, forms) {
         if (C.full && _ccMult(R, C) < 1.2) return false;   // (HIGH WATER: with little left in its deck it is not worth its energy)
         if (C.pyre && C.pyre * (cardBurned(R) + 1) < 0.2) return false;   // (NOTHING LEFT TO LOSE: with little burned it is not worth its energy)
         return true; })
-        .sort((p, q) => ((q === first) - (p === first)) || (!!CARD_CHANCE[p].chain - !!CARD_CHANCE[q].chain) || (lacks(CARD_CHANCE[q]) - lacks(CARD_CHANCE[p])) || _ccMult(R, CARD_CHANCE[q]) - _ccMult(R, CARD_CHANCE[p]));
+        .sort((p, q) => ((q === first) - (p === first)) || (!!CARD_CHANCE[p].chain - !!CARD_CHANCE[q].chain) || (lacks(CARD_CHANCE[q]) - lacks(CARD_CHANCE[p])) || _ccMult(R, CARD_CHANCE[q], a) - _ccMult(R, CARD_CHANCE[p], a));
     const d8 = x => !!(CARD_CHANCE[x] && CARD_CHANCE[x].budget && CARD_CHANCE[x].attack), shoveNow = cands.indexOf("shove") >= 0;
     for (const id of cands) { if (R.tc.hand.indexOf(id) < 0) continue; const way = _ccWay(id, hp, afford); if (way === null) continue; let C = cardWayCard(id, way), fed = null;   // (one it burned for FEED THE FIRE is gone)
         const stat = m => !!(m.C.status || m.C.sure || m.C.flash);
@@ -859,6 +880,8 @@ function circuitCardsSlot(a, prey, glitch) {
         else if (C.cloud || C.field) { const st = C.status || "poison"; let n = 0; for (const u of _ccWithin(a, C.cloud || C.field)) { _cbTcStatus(u, st, C.turns, a); n++; } const b = C.fieldBurn ? cardFoeBurn(a, C.fieldBurn * n, C.name) : 0; what = n + " OF YOURS " + (st === "glitch" ? "GLITCHED" : "POISONED") + (b ? " · " + b + (b === 1 ? " CARD" : " CARDS") + " OF YOUR DECK BURNED" : ""); }
         else if (C.pull && C.target) { const t = play.tgt; if (t && !t.dead && t.health > 0 && _cbHexDist(a, t) <= C.range) { if (C.status) _cbTcStatus(t, C.status, C.turns, a); const q = _cbSq(a); cardBattlePull(t, q[0], q[1], C.pull); what = _cbLogName(t) + " PULLED " + C.pull + " HEXES"; } }
         else if (C.steady) { a._cbSteady = true; what = "ITS NEXT ATTACK CANNOT MISS"; }   // (STEADY, as yours: spent on its next attack, circuitCardsSlotEnd)
+        else if (C.forge) { what = forgeIn(a, play.forge || []); play.forge = null; }   // (METAL's, as yours: js/forge.js)
+        else if (C.shrap || C.thin || C.swallow) what = forgeAct(C, a, _ccYours());
         else if (C.care) { const k = cardCare(a, C); what = "HEALED " + Math.round(C.care * 100) + "%" + (k ? " · " + k + (k === 1 ? " STATUS" : " STATUSES") + " GONE" : ""); }   // (CAUTERIZE, COLD PACK, as yours)
         else if (C.snack) { healUnit(a, a.maxHealth * C.snack, a); what = "HEALED " + Math.round(C.snack * 100) + "%"; }   // (SNACK, SPARE CHANGE, RAIN CHECK, as yours)
         else if (C.spare) { const k = circuitEnergyGive(a, ENERGY_NONE, C.spare); cardSpareOn(a, k); what = "+" + k + " NEUTRAL ENERGY"; }
@@ -886,7 +909,7 @@ function circuitCardsAgain(a, prey, glitch) {
     _ccInstEl(a, a.element); return true;
 }
 // ITS GUARD CARDS ON ITS BLOCK, as it goes up (js/cardbattle.js): HUNKER's softened first hit, BASTION, ELEMENTAL BLOCK, PUSHBACK, BRACE: the marks yours have (js/cardbattle.js _cbTcMarks, cardBattleGuard)
-const _CC_GUARD_SAY = C => C.soften ? "FIRST HIT " + Math.round((1 - C.soften) * 100) + "% LESS" : C.bastion ? "FIRST " + C.bastion + " HITS DO NOTHING" : C.firewall ? "FIRST HIT DOES NOTHING, ITS ATTACKER BURNS" : C.perfect ? "FIRST HIT DOES NOTHING" : C.pushback ? "PUSHES THE FIRST TO HIT IT" : C.brace ? "TILL NEXT ROUND'S END" : C.hazmat ? "POISONS EACH ATTACKER" : C.breakwater ? "EACH HIT RECYCLES A CARD" : C.gabion ? "EACH HIT LESS FOR EVERY CARD IN ITS DISCARD PILE" : "";
+const _CC_GUARD_SAY = C => C.soften ? "FIRST HIT " + Math.round((1 - C.soften) * 100) + "% LESS" : C.bastion ? "FIRST " + C.bastion + " HITS DO NOTHING" : C.firewall ? "FIRST HIT DOES NOTHING, ITS ATTACKER BURNS" : C.perfect ? "FIRST HIT DOES NOTHING" : C.pushback ? "PUSHES THE FIRST TO HIT IT" : C.brace ? "TILL NEXT ROUND'S END" : C.hazmat ? "POISONS EACH ATTACKER" : C.breakwater ? "EACH HIT RECYCLES A CARD" : C.layered ? "EACH HIT FORGES A CARD OF ITS DECK ONTO IT" : C.gabion ? "EACH HIT LESS FOR EVERY CARD IN ITS DISCARD PILE" : "";
 function circuitCardsBlock(a) {
     const R = _ccRob(), play = R && R.plays.get(a), L = play && (play.guards || (play.guard ? [play.guard] : [])); if (!L || !L.length) return; play.guards = play.guard = null;
     for (const id of L) { const C = CARD_CHANCE[id]; if (!C) continue; _cbTcMarks(a, C, null); _ccTell(a, id, _CC_GUARD_SAY(C)); _ccInstCard(a, id); }
@@ -901,7 +924,7 @@ function circuitCardsNow() {
 //    CHANNELER's battery of its element), as you pull energy onto a follower; another element's energy on a form lapses; then its Instinct level's energy into its bank, within its cap.
 //    The rest of its bank stays for its next round (it was: every card of its hand onto its forms, the form holding least, the rest to its used pile) ──
 function circuitCardsRoundEnd() {
-    const R = _ccRob(); if (!R) return; circuitCardsSlotEnd(); if (typeof habitRoundEnd === "function") { habitReturn(R); habitRoundEnd(R); }   // (RETURN for what was paid as the round played, then PEARL, before its energy is placed: js/habits.js)
+    const R = _ccRob(); if (!R) return; circuitCardsSlotEnd(); if (R.plays) for (const [, p] of R.plays) if (p && p.forge) { for (const x of p.forge) R.tc.used.push(x); p.forge = null; }   /* (HAMMERED IN whose form never came to its turn: its cards to the pile) */ if (typeof habitRoundEnd === "function") { habitReturn(R); habitRoundEnd(R); }   // (RETURN for what was paid as the round played, then PEARL, before its energy is placed: js/habits.js)
     for (const el of _ccPoolOf(R).slice()) { const B = R.P.surge && R.save && R.save.form, S = R.P.sink ? _ccForms().find(a => _ccSinker(a) && a.element === el && _ccOnN(R, a) < _ccUltCost(a)) : R.P.chew ? _ccForms().find(a => _ccChewer(a) && a.element === el && _ccOnN(R, a) < _ccUltCost(a)) : B && _ccForms().indexOf(B) >= 0 && B.element === el ? B : null;   // (QUAKE: to its DUSTJAW till it holds its SINKHOLE's cost; GRIND: to its GRINDSTONE till it holds FEEDING FRENZY's; CHANNELER: to its battery)
         if (!S) continue; _ccPoolCut(R, _ccPoolOf(R).indexOf(el)); let on = R.en.on.get(S); if (!on) { on = []; R.en.on.set(S, on); } on.push(el); }
     { const th = _ccForms().find(a => a.evolved === "thunderhead" && !a.dead && a.health > 0);   // (GROUNDING ROD, the robot side: first lapsing electric to its Thunderhead)

@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: METAL's nine tactic cards, FORGE and the PLATES (2026-12-28, build `2026-11-17zq`, branch `claude/zen-cerf-3m8mq5`)
+- **The owner**, by question boxes in the Quests and Storyline session, card by card, then "METAL CARDS: build them now": FORGE takes tactic cards only; a PLATE is 8% less damage, 5 at most, all battle, to the discard pile on a knockout; with a BLOCK "both count, then test it"; the nine cards as listed; no tenth.
+- **Passed over:** each choice's alternatives, in `CARD-REDESIGN.md` §6.11.
+- **The agent's, provisional:** SHRAPNEL's damage, the OVERLOADs, the picks and refusals, the words, the pictures. Measured, nothing lowered.
+- **Limits:** the test chamber only, till METAL can be found.
+
 ## DECISION: the cards that moved energy change, since harvesting does it for free (2026-12-28, build `2026-11-17zp`, branch `claude/zen-cerf-3m8mq5`)
 - **The owner:** "the new way that I am building the game is where you can harvest energies from your followers and then obviously put them onto other followers"; "should probably change the relevant cards that you mentioned"; then by question box: CONDUIT "Just remove"; TRANSFER "Change the element", named "CONVERTER"; GRID LINK "Steady supply"; FULL TANK "Lock its energy".
 - **Passed over:** for CONDUIT, harvesting an enemy, overfilling the bank, a payoff for harvesting, drawing as you harvest, trading with an enemy, copying the harvest, a lightning harvest; for GRID LINK, a bigger bank, shared power, shared damage, a healing harvest, shared strengths.

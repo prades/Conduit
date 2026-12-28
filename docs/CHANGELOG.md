@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-11-17zq` · branch `claude/zen-cerf-3m8mq5` (over its own `zp`; not on main) · METAL'S NINE CARDS: FORGE AND THE PLATES (TEST CHAMBER ONLY)
+- **The owner:** "METAL CARDS: build them now", after going through them one by one (`CARD-REDESIGN.md` §6.11).
+- **FORGE:** a tactic card hammered onto a follower as a PLATE: 8% less damage taken, 5 at most, all battle. Knocked out, they go to its side's discard pile. The PLATES show on its plate, its card and an enemy's label.
+- **Nine cards:** HAMMERED IN, LAYERED STEEL, BATTERING RAM (a STACKER), SHRAPNEL, PRECISION CUT, BLOOD THINNER, IRON SUPPLEMENT, HAND-ME-DOWN, ASSEMBLY LINE. 162 cards in the deck's game.
+- **Only in the test chamber** until METAL can be found: no pack, shop, market or collection has them.
+- **The robots** play them by the same rules; none holds them yet.
+- **Measured:** 5 PLATES and blocking when it can take about half the damage of a fight away. Nothing lowered.
+- **Checked by** `tests/metalcards.js` and a real browser at both iPad sizes.
+
 ### Build `2026-11-17zp` · branch `claude/zen-cerf-3m8mq5` (over its own `zo`; not on main) · CONDUIT OUT; CONVERTER, GRID LINK AND FULL TANK FOR HARVESTED ENERGY
 - **The owner:** harvesting a follower's energy into the bank already moves it for free, so "should probably change the relevant cards that you mentioned" (`CARD-REDESIGN.md` §6.13).
 - **CONDUIT** is out of the game; copies in a save are paid back in shards. 153 cards in the deck's game.

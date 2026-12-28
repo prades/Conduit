@@ -48,6 +48,10 @@ const CARD_WAYS = {
     heat_seeker: { cheap: true, over: { mult: 1.8 }, say: "+80% damage", face: "<<On a [[BURNING]] enemy:>> this attack cannot miss and does {{+80%}} damage." },
     cauterize: { refill: true, over: { care: 0.4 }, say: "heals 40%", face: "[[BURN]] a card of your hand. It heals {{40%}} health and loses every harmful status." },
     cold_pack: { refill: true },
+    // METAL's (2026-12-28, §6.11): GRUDGE HEAVY's two, OVERLOAD and no CHEAP; HONEYBANE's two, REFILL
+    battering_ram: { over: { ram: 0.2, ramMax: 1 }, say: "+20% a PLATE, up to +100%", face: "<<This attack:>> {{+20%}} damage for each [[PLATE]] on it, up to {{+100%}}. It keeps them." },
+    shrapnel: { over: { shrapEach: 0.35 }, say: "35% of a basic hit a PLATE", face: "Its [[PLATES]] fly off: {{35%}} of a basic hit each. [[BLEEDING]] {{2 turns}}. [[BURN]] {{1}} card for each enemy." },
+    blood_thinner: { refill: true }, iron_supplement: { refill: true },
     // TOXIC: NORMAL or REFILL. None on REAP THE ROT (it would pay for itself and come back), BAD BATCH (one deck could empty the other by itself) or MIASMA (it stays all battle)
     seep: { refill: true }, fester: { refill: true }, linger: { refill: true }, contagion: { refill: true }, virulence: { refill: true }, noxious_cloud: { refill: true }, expiration_date: { refill: true },
     // HONEYBANE's other cards (BLOSSOM, 2026-12-27; docs/CARD-REDESIGN.md §6.8), RALLY among them. None on RESTORE (up to 3 energy: it would pay for itself for ever), EARLY BLOOM, SECOND SPRING and WASH AWAY (BURNED) or GREENHOUSE (it stays all battle)
@@ -518,6 +522,7 @@ function cardGuardStruck(t, s) {   // an enemy's hit on a block (js/cardbattle.j
     if (t._cbFirewall > 0 && t._cbPerfect) { _cbTcStatus(s, "burn", t._cbFirewall, t); t._cbFirewall = 0; say("FIREWALL", "#ff8844"); }
     if (t._cbHazmat > 0) { const k = _cwRoundKey(); let B = t._cbHazBy; if (!B || B.k !== k) B = t._cbHazBy = { k, by: new Set() }; if (!B.by.has(s)) { B.by.add(s); _cbTcStatus(s, "poison", t._cbHazmat, t); cardDump(t, 1, "HAZMAT"); say("HAZMAT", "#a8ff4a"); } }
     if (t._cbBreakwater > 0 && cardRecycle(t, 1, "BREAKWATER")) t._cbBreakwater--;   // (a hit with nothing to bring back spends none of its three)
+    if (t._cbLayered > 0) forgeLayer(t);   // (LAYERED STEEL: js/forge.js)
 }
 
 // ── FEED THE FIRE: the card to burn, picked ── (as ASH LEDGER's: let go on one of its follower's attacks it waits, every other card of the hand shows BURN; a tap on one burns it and the card is played.
@@ -528,7 +533,7 @@ function cardFeedArm(f, id, foe, on, say) {   // (js/cardbattle.js _cbTcPlace, o
     _cb.ashPick = { f, round: _cb.round, id, foe, on }; say(CARD_CHANCE[id].toPile ? "TAP DISCARD ON A CARD" : "TAP BURN ON A CARD"); return true;
 }
 function cardFeedPick(kind, id) {   // a BURN chip tapped while FEED THE FIRE waits
-    const P = _cb.ashPick; if (!P || !P.id) return false; if (P.ice) return cardIcePick(kind, id); if (P.trade) return cardTradeGive(kind, id); if (P.round !== _cb.round || !_cwPlanning()) { _cb.ashPick = null; return false; }
+    const P = _cb.ashPick; if (!P || !P.id) return false; if (P.ice) return cardIcePick(kind, id); if (P.trade) return cardTradeGive(kind, id); if (P.forge) return forgePick(kind, id); if (P.round !== _cb.round || !_cwPlanning()) { _cb.ashPick = null; return false; }
     if (id === P.id) { _cb.ashPick = null; _cbRefresh(); return true; }   // (its own chip: put away)
     const L = kind === "energy" ? _cb.en.hand : _cb.tc.hand, i = L.indexOf(id); if (i < 0 || id === "shuffle") return false;
     const pile = !!CARD_CHANCE[P.id].toPile, U = kind === "energy" ? _cb.en.used : _cb.tc.used;   // (HURL: to the discard pile, not burned)

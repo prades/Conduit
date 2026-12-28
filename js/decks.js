@@ -98,6 +98,9 @@ function tacticBanned(id) { const d = tacticDef(id); return !!d && !!d.banned; }
 function tacticStarter(id) { const d = tacticDef(id); return !!d && !!d.starter; }
 // DOUBLE EIGHT's budget cards (js/cardbattle.js `budget`; the owner, 2026-12-26: "A cheap pack in the card shop"): only in its own pack (js/cards.js EQUIP_PACK3), never in the others or sold one by one
 function tacticBudget(id) { const d = tacticDef(id); return !!d && !!d.budget; }
+// A CARD OF AN ELEMENT NOBODY HAS MET (METAL's, 2026-12-28; docs/CARD-REDESIGN.md §6.11): no pack, no single in the card shop, no price in the card market and no place in the collection, but in the test
+// chamber, till that element is found (js/config.js `unfound` with no `hadFound`). GROUND's, ROCK's and WATER's cards are as they were: dealt from the start
+function tacticFound(id) { const el = tacticDef(id) ? tacticDef(id).el : null, e = el && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return !e || !e.unfound || !!e.hadFound || (typeof testChamberOn === "function" && testChamberOn()); }
 function tacticD8(id) { return tacticStarter(id) || tacticBudget(id); }   // any of DOUBLE EIGHT's
 // THE STARTER PACK (the owner, 2026-12-26: "the beginning decks have [weak] cards [...] you keep those cards"; "The Crystal's gift before battle 2"): DOUBLE EIGHT's three cards, two of each
 // (the owner: "Two of each"), given once a game by the Circuit's tutorial as its second battle opens (js/circuittutorial.js circuitTutorialLessonDeck) into the deck in use, and yours to keep
@@ -164,6 +167,7 @@ const TACTIC_STACKERS = {
     perennial: { by: "spring", most: "springMax", each: "card that has gone back into your deck this battle", unit: "cards", heal: true },   // (2026-12-27: the first that heals: `heal`, its steps are health, not damage)
     heavy_load: { by: "haul", most: "haulMax", each: "card in your discard pile", unit: "cards" },   // (2026-12-27, ROCK's)
     heavy_petal: { by: "petal", most: "petalMax", each: "card that has gone back into your deck this battle", unit: "cards" },   // (2026-12-28, BLOSSOM's from GRUDGE HEAVY)
+    battering_ram: { by: "ram", most: "ramMax", each: "PLATE on the follower", unit: "plates" },   // (2026-12-28, METAL's)
     gold_rush: { by: "gold", most: "goldMax", each: "energy you have dug this battle", unit: "dug" },   // (2026-12-27, GROUND's)
     for_the_fallen: { by: "teamFallen", each: "follower you have lost", unit: "lost", steps: 2 },
     on_a_roll: { by: "roll", each: "enemy it knocks out", unit: "knockouts", steps: 4 },

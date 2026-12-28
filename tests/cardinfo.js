@@ -100,8 +100,8 @@ const MENU = body => `window.__errs = []; window.addEventListener('error', funct
     });
 
     group('STACKER, and the cards out of a battle (the owner, 2026-12-27)');
-    check('STACKER is on the thirteen cards whose bonus grows, in the ribbon of their type, and on no other', () => {
-        same(J(`tacticIds().filter(tacticStacker).sort()`).join(), 'bulk_buy,chain_reaction,deep_freeze,expiration_date,for_the_fallen,gold_rush,heavy_load,heavy_petal,high_water,nest_egg,nothing_left_to_lose,on_a_roll,perennial', 'which');
+    check('STACKER is on the fourteen cards whose bonus grows, in the ribbon of their type, and on no other', () => {
+        same(J(`tacticIds().filter(tacticStacker).sort()`).join(), 'battering_ram,bulk_buy,chain_reaction,deep_freeze,expiration_date,for_the_fallen,gold_rush,heavy_load,heavy_petal,high_water,nest_egg,nothing_left_to_lose,on_a_roll,perennial', 'which');
         same(J(`tacticIds().filter(id => tacticCardOf(id) && (/fc-band [a-z]+ two">.*fc-tag"><svg.*<\\/svg>STACKER<\\/span><\\/div>/.test(cardFaceHTML(tacticFaceModel(id))) !== tacticStacker(id) || !!cardInfo({ k: 'tactic', id }).stack !== tacticStacker(id)))`).join(), '', 'marked wrong');
         same(J(`tacticIds().filter(id => tacticStacker(id) && !/ (for each|per|each knockout) /.test(tacticDef(id).face))`).join(), '', 'its words count nothing');
     });

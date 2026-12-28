@@ -1836,8 +1836,11 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - To see in play: is 6 hexes with three energy too far, or not worth holding the energy for? Is the name right?
 - Should STATIC WAKE (enemies it runs past earn no Instinct that round) come back beside it? It was taken out because the owner asked for a new passive.
 
-## METAL's cards (2026-12-28, proposed; `CARD-REDESIGN.md` §6.11)
-The nine cards and FORGE as listed, before they are built; what may be a PLATE; the METAL robot, an interview.
+## METAL's cards (2026-12-28, build `2026-11-17zq`, in the test chamber; `CARD-REDESIGN.md` §6.11)
+1. PLATES with a BLOCK, measured: about half the damage over a fight, a third with ASSEMBLY LINE. Not lowered. Right in your hands?
+2. SHRAPNEL's 25% of a basic hit a PLATE: enough for giving up its armour?
+3. The pictures and the words, and the companies' extras on the nine: right?
+4. The robots play the nine by the same rules, but none holds them: they come with SIR SALVAGE's decks.
 
 ## More companies in every element (2026-12-28, proposed; `CARD-REDESIGN.md` §6.12)
 The word to build the nine moves and the eight new cards, and the open points there.
