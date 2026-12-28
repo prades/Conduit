@@ -1844,7 +1844,7 @@ Then the draft's numbers, names and limits, and the word to build.
 
 ## GROUND's cards and DIG (2026-12-27, build `2026-11-17zf`; `CARD-REDESIGN.md` §6.9)
 ~~The list; DIG taking the last energy spent, to the hand; TREMOR STEP at 1 for anyone; Brak's deck~~ (answered 2026-12-27: "build Ground").
-- **GOLD RUSH: does it count energy DUG from the enemy's pile, or only from yours?** The owner, 2026-12-27: "I think Gold Rush should only work on your energy", then "No, it should be for both piles [...] I don't know, I'm thinking." Until settled it counts both, as its words say.
+- ~~**GOLD RUSH: does it count energy DUG from the enemy's pile, or only from yours?**~~ **Answered 2026-12-28:** both ("Keep Gold Rush on both piles", the owner, to the Quests and Storyline session). As built.
 - DIG reaches both discard piles since 2026-12-27: from about round 5 a PAY DIRT gives you 3 energy and about 2 of them were the enemy's. Too strong for 1 energy?
 - To see in play: does PAY DIRT bring an Ultimate too soon (if so, DIG 2)? Is GOLD RUSH reached often enough to be worth its place? Does LOOSE EARTH make battles slower without making them better?
 - Brak hardly ever plays CAVE-IN: most of his energy is saved for SINKHOLE. Give it a better chance (more energy in his deck, or CAVE-IN before SINKHOLE), or leave it a rare surprise?
