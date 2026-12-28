@@ -12,7 +12,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **SIR SALVAGE's later game** stands on the same line and gains by both.
 - **No rule of a battle changed,** yours or a robot's: only what these two choose to do. The line's rule is the agent's, PROVISIONAL. `FACILITY-CIRCUIT.md`, BULWARK, with what was measured.
 - **Files:** `js/circuitcards.js`, `tests/cardbattle.js` (THE LINE COMES UP, new), `tests/arenabots.js` (the Core Carrier plays three cards or more in ten rounds).
-- **Verified:** `cardbattle` (403 checks), `arenabots`, `circuit`, `circuittutorial`, `deck88`, `core`, `freshhand`, `metalcards`, `habits`, `companies`, `burn` pass. The full run: under way as this was written. Not played by a person, nor on an iPad.
+- **Verified:** `cardbattle` (403 checks), `arenabots`, `circuit`, `circuittutorial`, `deck88`, `core`, `freshhand`, `metalcards`, `habits`, `companies`, `burn` pass. The full run (commit `692a086a`): all 178 suites pass. Not played by a person, nor on an iPad.
 
 ### Build `2026-12-28r` · branch `claude/friendly-thompson-w581x0` (stamped `p` on the branch before main's `q`; merged with main's `2026-12-28q`; to main on the owner's "Push", 2026-12-28) · SONGS FOR THE UNDERGROUND, THE CARD SHOP AND THE ARENA
 - **The owner,** with three recordings: "needs beginning might be the underground song and thoughts will be the song for the shop menu"; "For the arena"; of the first mixes: the Underground's "way too loud [...] kind of in the background", the shop's "pretty pretty good", the arena's "really good. It's just too loud [...] more subtle walking around background music".
