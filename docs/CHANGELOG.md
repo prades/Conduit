@@ -8,7 +8,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner,** asked whether every follower should ease back to rest after attacking instead of freezing in the attack pose: "3. Yes".
 - **In a card battle,** once a follower's turn is over its body plays the attack's motion on to its end, slower and slower (about a quarter of a second), and stands at rest. Before, the 21 forms that strike with their body stayed as their turn left them until they acted again. A robot's forms do the same. A look only: no hit, number or order changed.
 - `js/cardbattle.js` `cardBattleRest`, `js/npc.js` `updateNPC`; `view3d/attacks_metal.js` no longer does it on its own for METAL's three.
-- **Verified:** @@
+- **Verified:** the new suite `attackrest` (every form's everyday attack, the second attacks and Ultimates, a robot's forms); the full run on this build merged with main's `zs` (commit `14518808`): 171 suites, all passing; QUILLSTONE, FROST MAW and HYDRA STONE looked at in a battle in a browser before and after. Not seen on an iPad.
 
 ### Build `2026-11-17zs` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17zr`) · SIR SALVAGE, METAL'S ROBOT, AND METAL FOR EVERYONE WHO BEATS HIM
 - **The owner:** "C" (his look, THE WANDERING COLLECTOR); "SIR SALVAGE: build him now"; "after 2 wins"; "METAL egg, first win"; "METAL cards: after you beat him" (`METAL-LINE.md` §7).
