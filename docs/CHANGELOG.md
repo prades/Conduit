@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-12-28j` · branch `claude/element-chart` (merged with main's `2026-12-28i`; not on main) · ULTIMATES HAVE SOUNDS
+- **The owner:** "Do the sounds for Ultimates next"; of eighteen on a board, "14, 17 three"; of the two for the strike, "14 yours, 17 enemy's".
+- **New,** in a card battle: a launch as an Ultimate of yours goes off, a robot arm for the enemy's, and a charge that locks when a follower comes to hold the energy for its own while you plan (once, till it is spent or taken off). `UI-STYLE.md` "Sounds". SOUNDS: OFF silences them too.
+- **Kept:** every rule and number; the music's tune over an Ultimate. **The robots:** a robot's form's Ultimate has its own sound.
+- **Files:** `js/sfx.js`, `js/cardbattle.js` (`_cbRefresh`, `cardBattlePlay`, `_cbFoeCast`), `tests/sfx.js`, `design/sfx/ults.js`, `ults.html`.
+- **Verified:** VERIFIED_HERE **Not verified:** on an iPad, by ear; a robot's Ultimate in a whole match against it.
+
 ### Build `2026-12-28g`, on main as `2026-12-28i` (with main's `2026-12-28h`, the sounds of attacks landing) · branch `claude/friendly-thompson-w581x0` · THE BATTLE TRACK REMIXED, AND A BATTLE MIXED INTO
 - **The owner:** "I would like to remix the battle music to have better evolving drums and more synth to fill out the boring parts"; of two mixes, "The second one is great, can you make it to where it mixes when you get into a battle?".
 - **The remix:** the riffs, the arpeggio and the solo as they were, with a drum kit that grows every four bars (its own drums were one pattern, eight times, with no kick), pads, a plucked line, chord stabs, a talking bass and a new tune where the riff stood alone, and double-time drums from the solo's second half to the end.
