@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-28a` · branch `claude/sharp-meitner-whvn59` (merged with main's `2026-11-17zz`; not on main) · NO REFUNDS, THE VENDING MACHINE THAT BUYS YOUR CARDS
+### Build `2026-12-28a` · branch `claude/sharp-meitner-whvn59` (merged with main's `2026-11-17zz`; on main on the owner's "Push", 2026-12-28) · NO REFUNDS, THE VENDING MACHINE THAT BUYS YOUR CARDS
 - **The owner:** "NO REFUNDS: build him now".
 - **In Southwest Storage of The Underground** the canteen's old vending machine stands dark till you walk past; then his light flickers on and the man in his advert toasts you.
 - **He buys any tactic card for shards**, one in the deck you use too, gone for good. His price is the card market's, exaggerated: hot pays big, cold next to nothing. Today's prices run along his screen; he cheers, drinks or goes thirsty by the deal.
