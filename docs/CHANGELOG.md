@@ -6,7 +6,8 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ### Not stamped · branch `claude/element-chart` (after main's `2026-12-28k`; not on main) · THE UNDERGROUND'S BATTLE AREA: beside a channel, Side Quest at its side
 - **The owner:** "We need a proper underground battle area, make it near a channel and spice it up a bit. Make sidequest hanging out on the side".
-- **Every battle started in The Underground** is on a set of its own in place of bare grey tiles: a concrete landing beside a running channel, the sewer's wall, an outlet pouring in, the name in neon, fire barrels, speakers, bulbs; Side Quest on a stand beside the field, watching whoever acts. Looks only: the field and the rules are as they were. `BATTLE-STAGE.md` §4c.
+- **Of the first draft, a set drawn for it:** "I don't like it"; "Real underground textures please". Removed.
+- **Every battle started in The Underground** is now seen in real rooms of its own kind beside a channel (cracked flags, grate walkway, planted banks, block walls, pipes, lamps), not on bare grey tiles; Side Quest by the rail, watching whoever acts. Looks only: the field and the rules are as they were. `BATTLE-STAGE.md` §4c.
 - **The look waits for the owner's word.**
 
 ### Build `2026-12-28k` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28j`, the Ultimates' sounds'; on main on the owner's "Push", 2026-12-28; before the merge the full run on it, stamped `j` on the branch, commit `ac83e138`: 177 suites, 19.9 min, all passing) · THE EGG'S CLASS, CLOSE UP, IN THE TUTORIAL; with the energy rule below, in the same build

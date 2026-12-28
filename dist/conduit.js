@@ -63783,6 +63783,27 @@ const BATTLE_STAGE_MAP = {
         { id: "stage_light_2", room: "battle_stage", kind: "light", at: [210, 190], radius: 160, colour: "#c8f0ff", a: 0.2 },
     ],
 };
+const UNDER_STAGE_MAP = {
+    rooms: [
+        { id: "sd_stage", label: "Battle Area", level: 50, status: "placed", wall_material: "solid", interior: true, stage: true, sewer_dungeon: "floor", hex_tiles: true, polygon: [[70, 170], [450, 170], [450, 470], [70, 470]], edge_kinds: ["deck_rail", "wall", "wall", "wall"] },
+        { id: "sd_stage_channel", label: "Battle Area", level: 40, status: "placed", wall_material: "solid", interior: true, stage: true, sewer_dungeon: "water", hex_tiles: true, polygon: [[70, 70], [450, 70], [450, 170], [70, 170]], edge_kinds: ["open", "wall", "open", "wall"] },
+        { id: "sd_stage_far", label: "Battle Area", level: 50, status: "placed", wall_material: "solid", interior: true, stage: true, sewer_dungeon: "walk", hex_tiles: true, polygon: [[70, 10], [450, 10], [450, 70], [70, 70]], edge_kinds: ["wall", "wall", "deck_rail", "wall"] },
+    ],
+    offset: [-3000, 3000],
+    ramps: [
+        { id: "r_sd_stage_bank_n", rooms: ["sd_stage_far", "sd_stage_channel"], shape: "slope", between_levels: [50, 40], descends_toward: "sd_stage_channel", position_status: "placed", zone: { rect: [70, 70, 450, 100], axis: "y", c0: 70, c1: 100 } },
+        { id: "r_sd_stage_bank_s", rooms: ["sd_stage", "sd_stage_channel"], shape: "slope", between_levels: [50, 40], descends_toward: "sd_stage_channel", position_status: "placed", zone: { rect: [70, 140, 450, 170], axis: "y", c0: 170, c1: 140 } },
+    ],
+    props: [
+        { id: "sd_stage_water", room: "sd_stage_channel", shape: "poly", poly: [[70, 70], [450, 70], [450, 170], [70, 170]], status: "placed", kind: "river", sewer_dungeon: "water" },
+        { id: "sd_stage_culvert", room: "sd_stage_channel", shape: "rect", rect: [70, 70, 74, 170], status: "placed", kind: "culvert", note: "the channel comes in here" },
+        { id: "sd_stage_crate_1", room: "sd_stage", shape: "rect", rect: [430, 190, 450, 210], status: "placed", kind: "crate" }, { id: "sd_stage_crate_2", room: "sd_stage", shape: "rect", rect: [410, 170, 430, 190], status: "placed", kind: "crate" },
+        { id: "sd_stage_drums", room: "sd_stage", shape: "rect", rect: [110, 290, 130, 310], status: "placed", kind: "garage_drums" }, { id: "sd_stage_rubble", room: "sd_stage", shape: "rect", rect: [430, 350, 450, 390], status: "placed", kind: "rubble_heap" },
+    ],
+    floors: [{ room: "sd_stage", style: "concrete", colour: "#5a646c" }, { room: "sd_stage_channel", style: "concrete", colour: "#59626a" }, { room: "sd_stage_far", style: "concrete", colour: "#7b858c" }],
+    decor: [[110, 22], [210, 22], [310, 22], [410, 22]].map((p, i) => ({ id: "sd_stage_far_light_" + (i + 1), room: "sd_stage_far", kind: "light", at: p, radius: 110, colour: "#ffcf8a", a: 0.16 }))
+        .concat([[82, 230], [82, 380], [438, 250], [438, 330], [438, 430], [170, 458], [350, 458]].map((p, i) => ({ id: "sd_stage_light_" + (i + 1), room: "sd_stage", kind: "light", at: p, radius: 110, colour: "#ffcf8a", a: 0.16 }))),
+};
 ;
 /* js/facilitygrow.js */
 function hexFloorApply(M, H) {
@@ -63947,6 +63968,17 @@ function undergroundApply(M) {
             for (const e of L[k])
                 M[k].push(Object.assign({}, e, e.at ? { at: e.at.slice() } : {}));
         M._battleStage = true;
+        if (typeof UNDER_STAGE_MAP !== "undefined" && M.rooms.some(r => r.id === "sd_purification")) {
+            const U = JSON.parse(JSON.stringify(UNDER_STAGE_MAP));
+            for (const r of U.rooms) {
+                M.rooms.push(r);
+                M.interiors.push({ id: r.id, under: "arena", offset: U.offset.slice() });
+            }
+            for (const k of ["ramps", "props", "floors", "decor"])
+                for (const e of U[k])
+                    M[k].push(e);
+            M._underStage = true;
+        }
     }
     const SHIFT = {
         crystal_chamber: [-1, -1], teleport_room_1: [-1, 0], front_lobby: [-1, -1], security_room: [0, -1], show_room: [1, 0],

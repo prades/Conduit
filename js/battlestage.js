@@ -87,7 +87,7 @@ function battleStageLook(x, y) {
     const fl = F && F.floors ? F.floors.find(f => f.room === room) : null, kind = fl && (fl.style === "wood" || fl.style === "grate" || fl.style === "dirt") ? fl.style : "plate", colour = room && room.slice(0, 3) === "sd_" && fl && fl.colour ? fl.colour : null;
     const ar = room ? _bsArea(room, x, y) : null, label = ar ? ar.label : room && typeof facilityRoomName === "function" ? facilityRoomName(room) : room;
     const bowl = !!(F && room && (F.ramps || []).some(r => r.zone && r.zone.bowl && (r.rooms || []).includes(room)));   // (THE ARENA'S BOWL: its look on the stage, a rim of its rock round the field, 2026-12-13)
-    const under = !!room && room.slice(0, 3) === "sd_";   // (THE UNDERGROUND'S BATTLE AREA, the owner, 2026-12-28: beside a channel, Side Quest at its side; its own set in the 3D view, view3d/undergroundstage.js)
+    const under = !!room && room.slice(0, 3) === "sd_";   // (THE UNDERGROUND'S BATTLE AREA, the owner, 2026-12-28: beside a channel, Side Quest at its side; its own rooms in the 3D view, js/facilitymap.js UNDER_STAGE_MAP)
     return { key: [room, kind, st.fa, st.fb, colour || "", bowl ? "bowl" : ""].join("|") + (under ? "|under" : ""), room, area: ar ? ar.id : null, label: label || null, kind, fa: st.fa, fb: st.fb, colour: under ? BATTLE_STAGE.under : colour, bowl, under };
 }
 
