@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `@@BUILD@@` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-28k`; not on main) · EVERY COMPANY IN TWO OR THREE ELEMENTS; NEWPEAK; GLYPH, TWO IN ONE; ENERGY CARDS WITH REAL ARTWORK
+### Build `2026-12-28m` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-28k`; not on main) · EVERY COMPANY IN TWO OR THREE ELEMENTS; NEWPEAK; GLYPH, TWO IN ONE; ENERGY CARDS WITH REAL ARTWORK
 - **The owner:** "we need to hyper fix all the other companies to focus on 2 to 3 elements"; "I like the new peak idea"; "each company makes their own energy symbol and card"; "they need to have actual artwork"; "Here is the logo for glyph a design I made this should be special in some way" ("Two in one", "Energy only", "Any two, by chance"); "More wall needs new logo and vibe" ("Fallout shelter", "A: the blast door").
 - **35 cards change company,** each to one that works in its element; a moved card has its new company's look and trait and leaves the old one's behind. `CARD-REDESIGN.md` §6.14.
 - **NEWPEAK,** a new company: TOXIC, FLUX, ICE; eight cards; its flat striped pyramid. Its trait and a PRECISION card are owed. `CARD-MAKERS.md` §2c.
