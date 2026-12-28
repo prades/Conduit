@@ -7,6 +7,7 @@ const HITSET = (() => {
     const thud = (t, f, f1, ms, a) => { const n = at(ms), o = at(t), e = at(1.5); let p = 0; for (let i = 0; i < n; i++) { const u = i / n; p += (f1 + (f - f1) * Math.pow(1 - u, 5)) / K.parts.rate(); const s = Math.sin(TAU * p); add(o + i, (s + 0.25 * s * s * s) * a * Math.min(1, i / e) * (1 - u) * (1 - u)); } };
     const snap = (t, a, hi) => { hiss(t, 1800, hi || 8200, 6, a, 0.08); hiss(t + 2, 700, 3200, 14, a * 0.6, 0.06); };
     const grit = (t, n, ms, a, lo, hi) => { for (let i = 0; i < n; i++) { const u = (i + 0.4 * Math.abs(rnd())) / n; hiss(t + ms * u * u, lo || 700, hi || 4200, 5 + 5 * Math.abs(rnd()), a * (1 - 0.7 * u), 0.1); } };
+    Object.assign(K.parts, { thud, snap, grit });   // (for ults.js)
     const P = 0.32, S = {
         slash1: ['Paper cutter', -28, () => { hiss(0, 2200, 6000, 46, 0.7, 0.7, 4200, 11000); snap(44, 1); clunk(50, 0.5, 420); }],
         slash2: ['Two quick cuts', -28, () => { hiss(0, 2600, 6400, 30, 0.7, 0.75, 4600, 11500); snap(28, 0.8); hiss(66, 4400, 11000, 30, 0.8, 0.3, 2000, 5600); snap(92, 0.9, 6400); thud(92, 260, 120, 46, 0.5); }],
