@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-11-17zm` · branch `claude/start-game-project-HSh7Z` (not on main) · THE CYAN TILES ONLY WHILE A CARD IS HELD; A TAP ON A CREATURE ON THE FLOOR PULLS UP ITS ATTACKS
+### Build `2026-11-17zm` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zl`; on main on the owner's "Push it", 2026-12-28) · THE CYAN TILES ONLY WHILE A CARD IS HELD; A TAP ON A CREATURE ON THE FLOOR PULLS UP ITS ATTACKS
 - **The owner:** "Only show the cyan tiles while I'm holding a card"; "Also need to make it whenever you select a creature on the map tiles, that it will select the creature's attacks as well. I mean, it will pull them up."
 - **The cyan tiles** (the hexes a card can be used on) light only for a card dragged or risen in the fan; with nothing held, none. The agent's reading: a card tapped up counts as held.
 - **A tap on one of your followers on the floor** shows its cards in the fan, as a tap on its tile does; it is still picked up to move as before.
