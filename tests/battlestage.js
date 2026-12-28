@@ -75,6 +75,13 @@ function arenaPage() { const one = () => { const bin = findChromium(); if (!bin)
     var calls = 0, keepF = cardBattleFloorDraw; cardBattleFloorDraw = function (V) { calls++; return keepF(V); };
     try { if (W.dry) W.dry(false); render(); out.bf0 = { phase: _cb.phase, drawn: view3dBattleFloorDrawn(), bfloor: !!W.stats.bfloor, fx: !!W.stats.fx, calls: calls };
       calls = 0; out.bf1 = { lit: cardBattleSpark(e) }; render(); out.bf1.drawn = view3dBattleFloorDrawn(); out.bf1.fx = !!W.stats.fx; out.bf1.calls = calls; out.bf1.sparks = cardBattleSparks().length; } finally { cardBattleFloorDraw = keepF; }
+    // THE UNDERGROUND'S BATTLE AREA (2026-12-28): that battle over, one started in The Underground; then over too
+    var draw = function (n) { for (var i = 0; i < n; i++) { if (W.dry) W.dry(i < n - 1); render(); } }, over = function () { cardBattleEnd('run'); for (var i = 0; i < 400 && (cardBattleActive() || battleStageOn()); i++) _simStep(false); draw(2); }; over(); out.u0 = { on: battleStageOn(), under: W.stageInfo().under };
+    var R = _fp.F.rooms.find(function (q) { return q.id === 'sd_purification'; }), H = cardHexStand((R.bb[0] + R.bb[2]) / 2, (R.bb[1] + R.bb[3]) / 2, 9) || [(R.bb[0] + R.bb[2]) / 2, (R.bb[1] + R.bb[3]) / 2]; player.x = player.targetX = player.visualX = H[0]; player.y = player.targetY = player.visualY = H[1]; for (var q = 0; q < followers.length; q++) { followers[q].x = followers[q].targetX = H[0]; followers[q].y = followers[q].targetY = H[1]; } draw(3);
+    var e2 = __foe(H[0] + 1, H[1], {}); e2.health = e2.maxHealth = 1e6; cardBattleChoose(e2); for (var j2 = 0; j2 < 400 && !(_cb.phase === 'on' && _cb.k >= 0.999); j2++) _simStep(false); draw(3); var s2 = W.stageInfo(); out.u1 = { on: battleStageOn(), room: _bs.look && _bs.look.room, furn: _bs.furn.length, under: s2.under, broke: s2.broke, cells: battleStageHexes().cells.map(function (c) { return [c[0] - s2.centre[0], c[1] - s2.centre[1]]; }), away: battleStageView().under.away };
+    { var u = s2.under, co = Math.cos(u.angle), si = Math.sin(u.angle), bad = 0, off = 0; battleStageHexes().cells.forEach(function (c) { var dx = c[0] - u.at[0], dz = c[1] - u.at[2], x = dx * co - dz * si, z = dx * si + dz * co, row = z / CB_HEX_H, r = Math.round(row); if (facilityRoomIdAt(x, z) !== 'sd_stage') bad++; off = Math.max(off, Math.abs(row - r), Math.abs(x - (r % 2 ? 0.5 : 0) - Math.round(x - (r % 2 ? 0.5 : 0)))); }); out.u1.bad = bad; out.u1.off = off;
+      out.u1.props = _fp.F.solids.filter(function (q) { return q.room === 'sd_stage' && q.bb; }).map(function (q) { var x = (q.bb[0] + q.bb[2]) / 2, z = (q.bb[1] + q.bb[3]) / 2, X = x * co + z * si + u.at[0], Z = -x * si + z * co + u.at[2]; return [q.id, Math.min.apply(null, battleStageHexes().cells.map(function (c) { return Math.hypot(c[0] - X, c[1] - Z); }))]; }); }
+    over(); out.u2 = { on: battleStageOn(), under: W.stageInfo().under, y: W.stageInfo().worldY };
   } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
   out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__bs3'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre); })(0);`;
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + FOE + '</script><script>' + post + '</script></body>')); let dom = '';
@@ -176,7 +183,7 @@ function arenaPage() { const one = () => { const bin = findChromium(); if (!bin)
     check('the 2D frame and the 3D view\'s wiring: the page loads js/battlestage.js after the battle\'s scripts, with its boot check; the view builds the stage room and reads the stage', () => {
         const h = rd('game.html'), m = rd('view3d/gamemap.js'), v = rd('view3d/gameview.js');
         ok(/<script src="js\/techsecond\.js\?v=[^"]+"><\/script>\s*(<script src="js\/(?:groundmoves|rockmoves|metalmoves|passives)\.js\?v=[^"]+"><\/script>\s*)*<script src="js\/battlestage\.js\?v=[^"]+"><\/script>/.test(h) && /"js\/battlestage\.js": "BATTLE_STAGE"/.test(h), 'the page');
-        ok(/r\.id === 'battle_stage'/.test(m) && /get stage\(\) \{ return typeof battleStageView === "function"/.test(m), 'the map reader'); ok(/stageTick\(\); fit\(f0\);/.test(v) && /stageInfo\(\)/.test(v), 'the view');
+        ok(/r\.id === 'battle_stage'/.test(m) && /get stage\(\) \{ return typeof battleStageView === "function"/.test(m), 'the map reader'); ok(/stageTick\(\); stageUnderTick\(f0\); fit\(f0\);/.test(v) && /stageInfo\(\)/.test(v), 'the view');
     });
 
     group('SAVES: no battle is saved mid-fight; a save on the stage is a save where you stood');
@@ -241,6 +248,14 @@ function arenaPage() { const one = () => { const bin = findChromium(); if (!bin)
         const a = A3.bf0, b = A3.bf1; ok(a && b, 'no result: ' + JSON.stringify(A3).slice(0, 300)); same(a.phase, 'on', 'the battle');
         same(JSON.stringify([a.drawn, a.bfloor, a.calls]), '[true,true,1]', 'the battle\'s floor in the view\'s floor layer, drawn once');
         same(JSON.stringify([b.lit, b.sparks, b.drawn, b.fx, b.calls]), '[true,1,true,true,1]', 'a spark lit, drawn in the layer, the layer on the floor');
+    });
+
+    if (A3 !== null) check('THE UNDERGROUND\'S BATTLE AREA (docs/BATTLE-STAGE.md §4c; the owner, 2026-12-28: "a proper underground battle area, make it near a channel [...] Make sidequest hanging out on the side"): a battle started in The Underground is seen in real rooms of The Underground\'s own kind (js/facilitymap.js UNDER_STAGE_MAP; "Real underground textures please"), a hex of the floor under each hex of the field, its things clear of it; Side Quest stands beside the field, clear of its hexes, on the channel\'s side, which the camera looks at as it opens; nothing broke; the battle over, he is gone and the world is back in its place', () => {
+        ok(!A3.threw, A3.threw); const u = A3.u1; ok(u, 'no result'); same(JSON.stringify([A3.u0.on, A3.u0.under]), '[false,null]', 'the arena\'s battle over: no Underground there'); same(JSON.stringify([u.on, u.room, u.furn, u.broke]), '[true,"sd_purification",0,null]', 'the stage, its room, its furniture, broken');
+        const n = u.under; ok(n, 'the place is not up'); same(n.moved, true, 'the world lined up under the field'); same(n.edge, undefined, 'a line round the field'); ok(n.meshes < 32, 'pieces of Side Quest and what stirs about to draw: ' + n.meshes); ok(n.sideQuest, 'no Side Quest'); ok(n.wide > 0.9 && n.wide < 1.02, 'Side Quest takes up ' + n.wide + ' of a tile, not one');
+        same(u.bad, 0, 'hexes of the field not over the place\'s floor'); ok(u.off < 0.01, 'the field\'s hexes do not lie on the floor\'s: ' + u.off); ok(u.props.length >= 3, 'things about: ' + JSON.stringify(u.props)); for (const [id, d] of u.props) ok(d > 1, id + ' stands ' + d.toFixed(2) + ' from a hex of the field');
+        const a = n.angle, [sx, sz] = n.sideQuest, x = sx * Math.cos(a) + sz * Math.sin(a), z = -sx * Math.sin(a) + sz * Math.cos(a), d = Math.min(...u.cells.map(c => Math.hypot(c[0] - x, c[1] - z))); ok(d > 1.5, 'Side Quest is ' + d.toFixed(2) + ' from a hex of the field');
+        ok((x * Math.cos(u.away) + z * Math.sin(u.away)) > 3, 'he is not on the far side as the battle opens'); same(JSON.stringify([A3.u2.on, A3.u2.under, A3.u2.y]), '[false,null,0]', 'after the battle');
     });
 
     console.log('\n' + (failures ? failures + ' FAILING' : 'all passed'));

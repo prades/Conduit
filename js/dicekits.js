@@ -237,4 +237,4 @@ function diceKitPaid(f, kind, id, paid) {
     const P = _dkPasser(f); if (P) { _dkSt(P.j)[P.key] = _cb.round; paid.dk = P; heal(_dkUp(P.j, "passeson"), "PASSES IT ON"); }
 }
 function diceKitRefund(paid) { if (!paid || !_dkOn()) return; if (paid.dk) { _dkSt(paid.dk.j)[paid.dk.key] = 0; paid.dk = null; } if (paid.dkH) { _diceB.heals = (_diceB.heals || []).filter(h => h !== paid.dkH); paid.dkH = null; } }
-function diceKitEnergy(u, el) { const s = _dkOn() ? _dkSt(u) : null; if (s) s.lastEl = el; }   // (energy put on it: ANOTHER VISITOR; null: taken back, the last still on it)
+function diceKitEnergy(u, el) { const s = _dkOn() ? _dkSt(u) : null; if (s) s.lastEl = el && typeof energyParts === "function" && energyParts(el) ? energyParts(el).find(x => x !== u.element) : el; }   // (energy put on it: ANOTHER VISITOR; null: taken back, the last still on it; a TWO IN ONE: the one of its two that is not its own)

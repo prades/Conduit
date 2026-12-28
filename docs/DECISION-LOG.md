@@ -12,6 +12,53 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-28 — The Underground's battles have a place of their own, beside a channel
+- **Decision** (the owner): "We need a proper underground battle area, make it near a channel and spice it up a bit. Make sidequest hanging out on the side"; "Real underground textures please"; "Side quest [...] Only takes up 1 tile."; "I don't like the ring around the arena, add more spice"; "Yes, push it live once the tests pass".
+- **Supersedes,** for The Underground only, the battle stage in the look of the floor the fight started on; and the first draft, a drawn set (concrete, neon, fire barrels), never on main.
+- **Looks only:** the field and the rules are as they were.
+- **Source:** `BATTLE-STAGE.md` §4c; build `2026-12-28q`.
+
+### 2026-12-28 — GLYPH's energy card is THE SPLIT GEM, not the logo
+- **Decision** (the owner): "I don't like how glyph is just the whole card is the logo." Of three ideas in real 3D (A two carved stones, B a black block with a room for each element, C one gem in two halves, an element in each): **"C"**.
+- **Supersedes** GLYPH's card as its logo, its two windows lit (the entry below; the branch's build `2026-12-28m`, never on main). The logo stays its small mark, unaltered.
+- **Consequence:** 55 pictures, one a pair, each made of two halves; its foil pack shows the gem.
+- **Source:** `CARD-MAKERS.md` §4f.
+
+### 2026-12-28 — Every company in two or three elements; NEWPEAK; GLYPH, two in one; energy cards with real artwork
+- **Decision** (the owner): "we need to hyper fix all the other companies to focus on 2 to 3 elements"; the plan, 35 cards moved and NEWPEAK added (toxic, flux, ice), "Yes,"; "I don't like metal being in Honeywell or honeybee". **GLYPH**, the owner's own company and logo: "Two in one", "Energy only", "Any two, by chance". Every company its own energy card, in real renders ("they need to have actual artwork"; "Go ahead and use that tool for all of them redoing them all except for maybe polish new peak"; "None, make them all"). motherwall: "Fallout shelter", "A: the blast door". The type's tab in each company's make, one place: "Good".
+- **Supersedes** 2026-12-28's company plan (four companies or more in every element, `CARD-REDESIGN.md` §6.12), and an energy card's plain crystal (`CARD-MAKERS.md` §4b).
+- **Consequence:** a moved card has its new company's look and trait; a company's pack deals its own elements' energy.
+- **Open:** NEWPEAK's trait and PRECISION card; GLYPH's price; whether a two-in-one may evolve a follower.
+- **Source:** `CARD-REDESIGN.md` §6.14, `CARD-MAKERS.md` §2c and §4f, `CARD-SHOP.md` §5b.
+
+### 2026-12-28 — Sounds for Ultimates
+- **Decision** (the owner): "Do the sounds for Ultimates next"; "14, 17 three"; "14 yours, 17 enemy's": 3 fully charged (a follower has the energy for its Ultimate), 14 launch (yours strikes), 17 robot arm (the enemy's).
+- **The agent's, provisional:** that being ready has a sound, and when; the loudness.
+- **Spec:** `UI-STYLE.md` "Sounds"; changelog `2026-12-28j`.
+
+### 2026-12-28 — Sounds for attacks landing
+- **Decision** (the owner): "Do the sounds for attacks landing next"; "1691013172123", eight of twenty-four: 1 paper cutter (Slashing), 6 rivet (Piercing), 9 ball in the pocket (Projectile), 10 stamping press (Crushing), 13 floor drops (Earthquake), 17 short circuit (Elemental), 21 coin bounces off (blocked), 23 disc stops (knocked out).
+- **The agent's, provisional:** a sound a damage type; the loudness; many blows at once heard as one.
+- **Spec:** `UI-STYLE.md` "Sounds"; changelog `2026-12-28h`.
+
+### 2026-12-28 — Sounds for the menus and the cards
+- **Decision** (the owner): "Down click and the pips"; "like a coin going in a slot machine [...] or a track being selected out of a disk player"; "Disc booting sound"; then "Very good" and "Yes, push the new sounds live". Quiet, digital and plain; not loud, not chiptune, no chimes ("marimbas"), no sci-fi panels. On main in build `2026-12-28e`.
+- **The agent's, provisional:** which coin, disc and boot (1, 7, 14), where each is heard, the loudness over the music.
+- **Spec:** `UI-STYLE.md` "Sounds"; changelog `2026-12-28e`.
+
+### 2026-12-28 — The battle track remixed, and mixed into from the walking music
+- **Decision** (the owner): "I like the song muffled when I play I like the walking around music, I would like to remix the battle music to have better evolving drums and more synth to fill out the boring parts"; of two mixes, "The second one is great, can you make it to where it mixes when you get into a battle?".
+- **Then, of the first way into a battle** (one bar's fill, then the big part): "kind of thrusted into the action of the music too fast. It needs to build up"; it now builds for eight bars.
+- **Passed over:** the first mix, at one speed all the way.
+- **The agent's, provisional:** the new tune and every sound; how the mix goes (`MUSIC.md`).
+- **Canonical:** `MUSIC.md`; build `2026-12-28g`, branch `claude/friendly-thompson-w581x0`.
+
+### 2026-12-28 — A title screen on white tiles, and the owner's two tracks in the game
+- **Decision** (the owner): "Build the music into the game with the solo"; the first track's third version on the title, a lighter one for walking about, the battle track in battles; the title "white background white tiles and it zooms in on creatures or families of creatures". A dark picture of one creature an element: "That does not look great to me" (**Superseded**).
+- **Then, of its first film:** "They shouldn't be bouncing to the music"; of FROST MAW, "Should be underground" and his mouth "pretty dark in there"; "Not the dustjaw lol, he's probably gonna get a re design".
+- **The agent's, provisional:** `STARTUP.md` "The title screen" and `MUSIC.md` list them.
+- **Canonical:** `MUSIC.md`, `STARTUP.md`; branch `claude/friendly-thompson-w581x0`, build `2026-12-28c`.
+
 ### 2026-12-28 — NO REFUNDS is built (build `2026-12-28a`)
 - **The owner** (question box): "NO REFUNDS mascot: good now", "ROCK flavour: ROCK BOTTOM", "NO REFUNDS: build him now", put as: his machine, the three adverts, selling him your cards, and RE-FRESH cans for ◆70; live only on "Push".
 - **The agent's, PROVISIONAL:** his price's sum, each swallowed copy halving the next, half the shop's price for his cans' own cards, a flavour's lean, his extra lines. `FACILITY-CIRCUIT.md` §0, "HE IS BUILT".

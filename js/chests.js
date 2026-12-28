@@ -12,7 +12,7 @@ const CHESTS = {
     openFrames: 90,                                                                   // how long the lid hovers on its light before it settles: 1.5 s
     items: [["ammo_pack", 1], ["repair_kit", 1], ["sleeping_potion", 1], ["scrap_metal", 3], ["class", 1]],   // the two are drawn from these ("class": your class's own item; the laser rifle's fuel cell went with the rifle, build 2026-11-17at)
     classItem: { gunslinger: "flare", technomancer: "power_cell", mutator: "mutagen_sample" },
-    packs: ["grudge", "motherwall", "morewatt", "kelvin", "honeybane", "elsewhere"],   // of these, the ones open to you (js/cards.js equipPacksOpen), an even chance: the companies' (docs/CARD-MAKERS.md §4b; PACK 1 and SERIES 2 till then)
+    packs: ["grudge", "motherwall", "morewatt", "kelvin", "honeybane", "elsewhere", "newpeak"],   // of these, the ones open to you (js/cards.js equipPacksOpen), an even chance: the companies' (docs/CARD-MAKERS.md §4b; PACK 1 and SERIES 2 till then)
 };
 let _ch = { opened: new Map(), anim: new Map() };   // opened: chest (prop) id -> what is left in it ([[item, n]]); anim: chest id -> the frame it was opened
 function chestsReset() { _ch = { opened: new Map(), anim: new Map() }; }

@@ -130,8 +130,8 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
     });
     check('the eight are whole: in the game, their makers\', their words, pictures and marks; their makers\' ways', () => {
         const ids = ['heavy_load', 'dump_truck', 'hurl', 'wrecking_ball', 'rock_bottom', 'landslide', 'gabion', 'res_quarry'];
-        same(J(`${JSON.stringify(ids)}.map(id => [tacticType(id), cardMakerOf(id), tacticCost(id), tacticElement(id), !!CARD_INFO_TACTIC[id], !!IMG_GOODS[id], !!FX_CARD[id], !!CARD_ICONS[id]].join('/')).join(' ')`), 'modify/grudge/2 action/grudge/1 modify/elsewhere/0 modify/grudge/2 modify/kelvin/1 action/grudge/2 modify/motherwall/1 resonance/morewatt/2'.split(' ').map(s => s + '/rock/true/true/true/true').join(' '), 'the eight');
-        same(J(`[cardIsHere('hurl'), cardIsPack('res_quarry'), cardIsWarranty('gabion'), cardIsHere('heavy_load')]`).join(), 'true,true,true,false', 'their makers\' ways');
+        same(J(`${JSON.stringify(ids)}.map(id => [tacticType(id), cardMakerOf(id), tacticCost(id), tacticElement(id), !!CARD_INFO_TACTIC[id], !!IMG_GOODS[id], !!FX_CARD[id], !!CARD_ICONS[id]].join('/')).join(' ')`), 'modify/grudge/2 action/grudge/1 modify/grudge/0 modify/grudge/2 modify/grudge/1 action/grudge/2 modify/motherwall/1 resonance/motherwall/2'.split(' ').map(s => s + '/rock/true/true/true/true').join(' '), 'the eight');
+        same(J(`[cardIsHere('hurl'), cardIsPack('res_quarry'), cardIsWarranty('gabion'), cardIsHere('heavy_load')]`).join(), 'false,false,true,false', 'their makers\' ways');
         ok(J(`${JSON.stringify(ids)}.every(id => { const i = cardInfo({ k: 'tactic', id }); return i && i.words; })`), 'explained');
     });
 

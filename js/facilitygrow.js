@@ -111,6 +111,9 @@ function undergroundApply(M) {
         const L = BATTLE_STAGE_MAP; M.rooms.push(Object.assign({}, L.room, { polygon: L.room.polygon.map(q => q.slice()) })); M.interiors.push(Object.assign({}, L.interior));
         for (const k of ["portals", "connections", "props", "pickups", "floors", "decor"]) for (const e of L[k]) M[k].push(Object.assign({}, e, e.at ? { at: e.at.slice() } : {}));
         M._battleStage = true;
+        // THE UNDERGROUND'S BATTLE AREA, with it, where The Underground is in the map (js/facilitymap.js UNDER_STAGE_MAP)
+        if (typeof UNDER_STAGE_MAP !== "undefined" && M.rooms.some(r => r.id === "sd_purification")) { const U = JSON.parse(JSON.stringify(UNDER_STAGE_MAP)); for (const r of U.rooms) { M.rooms.push(r); M.interiors.push({ id: r.id, under: "arena", offset: U.offset.slice() }); }
+            for (const k of ["ramps", "props", "floors", "decor"]) for (const e of U[k]) M[k].push(e); M._underStage = true; }
     }
 
     // how far each room slides, in tiles: [x, y]. The hallway, the Lounge (the old lab's room) and the passage hold their ground (the hub); the others move away from them. The Experiment Lab (build 2026-11-13a),

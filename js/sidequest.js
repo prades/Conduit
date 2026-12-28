@@ -211,7 +211,7 @@ function sqUse() {
     return typeof potionBuy === "function" ? potionBuy() : { ok: false, why: "NO POTION" };
 }
 // HIS PACK (the owner, 2026-11-15: "give the player a pack as a reward", for "Meeting him" in the Lounge): once, the first time you talk to him there. It is the pack a chest gives (js/chests.js CHESTS.packs:
-// one of the six companies', an even chance), opened free with the reveal you know (js/cards.js equipPackOpen, js/cardsui.js cardsRevealFound). Given, it is saved (`gift`), and his face
+// one of the companies', an even chance), opened free with the reveal you know (js/cards.js equipPackOpen, js/cardsui.js cardsRevealFound). Given, it is saved (`gift`), and his face
 // is beside SHOP on the CARDS screen from then on (sqShopFace). True when a pack was dealt.
 function sqGiftPack() {
     const S = sqState(); if (!S || S.gift) return false;
