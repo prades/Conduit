@@ -2,13 +2,13 @@
 // Three mascots to pick from, each in the owner's three pictures (CHEERS, DRINKING, THIRSTY), each still the 1980s fitness star: a headband, neon, sweat not earned. Drafts, nothing in the game loads this file.
 // Drawn by a ray marcher (WebGL2) in flat cartoon colours with an ink line; the names of the drafts, the colours and the sizes are the agent's.
 const NM_KINDS = [
-  { id: 'champ', pivot: [0, 0.90, 0], faceY: 0.40, faceZ: 0.45, sh: [0.25, 0.80, 0], pal: { head: '#ffd2a6', hair: '#2a1d33', band: '#ffe14a', band2: '#ff3f9a', j1: '#ff4aa0', j2: '#18cfc6', j3: '#fff7dc', pants: '#18cfc6', shoe: '#ffffff', hand: '#ffd2a6', belly: '#ffffff', brow: '#2a1d33', ear: '#ffd2a6' } },
+  { id: 'champ', pivot: [0, 0.90, 0], faceY: 0.385, faceZ: 0.45, sh: [0.25, 0.80, 0], pal: { head: '#ffd2a6', hair: '#2a1d33', band: '#ffe14a', band2: '#ff3f9a', j1: '#ff4aa0', j2: '#18cfc6', j3: '#fff7dc', pants: '#18cfc6', shoe: '#ffffff', hand: '#ffd2a6', belly: '#ffffff', brow: '#2a1d33', ear: '#ffd2a6' } },
   { id: 'can', pivot: [0, 0.36, 0], faceY: 0.70, faceZ: 0.49, sh: [0.47, 0.86, 0], pal: { head: '#ff7a1f', hair: '#ffd9ee', band: '#ffe14a', band2: '#ff3f9a', j1: '#ffffff', j2: '#ffffff', j3: '#16c7c0', pants: '#16c7c0', shoe: '#ff3f9a', hand: '#ffffff', belly: '#ffe9c9', brow: '#4a1a10', ear: '#dfe6ee' } },
   { id: 'tanuki', pivot: [0, 0.92, 0], faceY: 0.36, faceZ: 0.44, sh: [0.27, 0.80, 0], pal: { head: '#b5824f', hair: '#5a3a2a', band: '#ffffff', band2: '#2f6bff', j1: '#2f6bff', j2: '#8ee51f', j3: '#ffffff', pants: '#2f6bff', shoe: '#ffe14a', hand: '#5a3a2a', belly: '#ffe9c4', brow: '#3a241a', ear: '#5a3a2a' } },
 ];
 const NM_POSES = [
-  { id: 'cheers', head: [0, 0.10, -0.10], can: [[0.63, 1.13, 0.60], [-0.12, 1, 0.10]], grip: [1, 0, -0.35], canE: [0.80, 0.56, 0.16], fist: [-0.68, 0.84, 0.46], fistE: [-0.58, 0.62, -0.06], fistU: [0.10, 1, 0.25], thumb: 1, feet: [[-0.25, 0.08, 0.05], [0.25, 0.08, 0.02]], knee: 0.02, mouth: 0, eye: 0, brow: [-0.10, 0.05] },
-  { id: 'drinking', head: [-0.36, -0.62, 0.04], can: null, canE: [-0.80, 0.86, 0.34], fist: [0.36, 0.50, 0.16], fistE: [0.70, 0.62, 0.02], fistU: [0.2, 0.3, 1], thumb: 0, feet: [[-0.25, 0.08, 0.05], [0.25, 0.08, 0.02]], knee: 0, mouth: 1, eye: 1, brow: [-0.14, 0.06] },
+  { id: 'cheers', head: [0, 0.10, -0.10], can: [[0.63, 1.13, 0.60], [-0.12, 1, 0.10]], grip: [1, 0, -0.35], canE: [0.80, 0.56, 0.16], fist: [-0.68, 0.84, 0.46], fistE: [-0.58, 0.62, -0.06], fistU: [0.10, 1, 0.25], thumb: 1, feet: [[-0.25, 0.08, 0.05], [0.25, 0.08, 0.02]], knee: 0.02, mouth: 0, eye: 0, brow: [-0.10, 0.028] },
+  { id: 'drinking', head: [-0.20, -0.52, 0.07], can: null, canE: [-0.80, 0.86, 0.34], fist: [0.36, 0.50, 0.16], fistE: [0.70, 0.62, 0.02], fistU: [0.2, 0.3, 1], thumb: 0, feet: [[-0.25, 0.08, 0.05], [0.25, 0.08, 0.02]], knee: 0, mouth: 1, eye: 1, brow: [-0.14, 0.0] },
   { id: 'thirsty', head: [0.14, 0.05, 0.08], can: [[0.72, 1.32, 0.58], [-0.36, -1, 0.10]], grip: [1, 0, -0.35], canE: [0.86, 0.56, 0.14], fist: [-0.66, 0.98, 0.46], fistE: [-0.64, 0.52, 0.14], fistU: [0.35, 1, 0.1], thumb: 0, feet: [[-0.31, 0.08, 0.06], [0.31, 0.08, 0.04]], knee: 0.10, mouth: 2, eye: 2, brow: [0.55, -0.02] },
 ];
 const NM_FRAG = `#version 300 es
@@ -35,7 +35,7 @@ float hairD(vec3 h){ if(uK==0){ // a big swept 1980s head of hair: a quiff to on
   // the tanuki's cheek fur, dark tufts
   vec3 m=vec3(abs(h.x),h.yz); float d=9.; for(int i=0;i<3;i++){ float f=float(i); d=min(d,cap(m,vec3(.42,.33-.085*f,-.02),vec3(.625-.045*f,.35-.135*f,-.03),.07,.008)); } return d; }
 float tabD(vec3 h){ return 9.; vec3 q=h-vec3(0.,1.165,.04); float d=el(q-vec3(0.,.035,.0),vec3(.12,.016,.17)); d=max(d,-cyl(q-vec3(0.,.03,-.07),.045,.06,.005)); return d; }
-float bandY(){ return uK==0?.665:uK==1?1.055:.60; }
+float bandY(){ return uK==0?.742:uK==1?1.055:.60; }
 float bandD(vec3 h){ float y=h.y-bandY(); vec2 rr=uK==0?vec2(.425,.392):uK==1?vec2(.486,.486):vec2(.445,.375); float r=length(h.xz/rr); vec2 w=abs(vec2((r-1.)*rr.x,y))-vec2(.022,.052); float d=length(max(w,0.))+min(max(w.x,w.y),0.)-.014;
   // its knot's two tails, at the side
   vec3 k=vec3(uK==1?.49:.44,bandY(),-.05); d=min(d,cap(h,k,k+vec3(.17,-.03,-.06),.03,.045)); d=min(d,cap(h,k,k+vec3(.13,-.17,-.06),.03,.045)); return d; }
@@ -96,7 +96,7 @@ void main(){ vec2 uv=(gl_FragCoord.xy*2.-uRes)/uRes.y; vec3 ro=CAM, rd=normalize
   if(m==1.){ c=uP[0]; if(uK==1){ float a=atan(h.x,h.z); float y=h.y-.62; c=texture(uBody,vec2(.5+a/6.28318,.5+y/1.14)).rgb; sp=1.; float fo=e2(vec2(h.x,h.y-uFY-.005),vec2(.385,.285)); if(h.z>0.&&fo<0.) c=uP[10]; if(h.z>0.&&abs(fo)<.010) c=ink; if(abs(y)>.525) c=vec3(.80,.85,.91); } 
     if(h.z>0.){ c=face(c,vec2(h.x,h.y-uFY),ink); if(uK!=2){ vec4 o=mouth(vec2(h.x,h.y-uFY+(uK==1?.135:.135)),ink); if(o.a>.5) c=o.rgb; } } }
   else if(m==17.){ c=uP[10]; vec4 o=mouth(vec2(h.x,h.y-uFY+.150),ink); if(o.a>.5) c=o.rgb; else if(uMouth!=2&&abs(h.x)<.007&&h.y-uFY<-.03&&h.y-uFY>-.12) c=ink; }
-  else if(m==2.){ c=uP[1]; sp=uK==2||h.y<.62?0.:1.; if(uK==1){ sp=0.; vec2 g=vec2(h.x*7.,h.y*7.); vec2 id=floor(g), f=fract(g)-.5; float hh=fract(sin(dot(id,vec2(12.9,78.2)))*43758.5); float rr=.10+.22*hh; float dd=length(f-vec2(hh-.5,fract(hh*7.)-.5)*.3); if(dd<rr&&hh>.35) c=vec3(1.); if(abs(dd-rr)<.045&&hh>.35) c=vec3(1.,.66,.85); } } else if(m==3.){ float y=h.y-bandY(); c=abs(y)<.020&&length(h.xz)<.53?uP[3]:uP[2]; } else if(m==4.) c=uP[11]; else if(m==5.) c=uK==2&&h.z>.0?uP[0]:uP[12]; else if(m==6.){ c=uK==0?uP[0]*vec3(1.,.84,.78):ink; sp=uK==0?0.:1.; }
+  else if(m==2.){ c=uP[1]; sp=uK==2||h.y<.90?0.:1.; if(uK==1){ sp=0.; vec2 g=vec2(h.x*7.,h.y*7.); vec2 id=floor(g), f=fract(g)-.5; float hh=fract(sin(dot(id,vec2(12.9,78.2)))*43758.5); float rr=.10+.22*hh; float dd=length(f-vec2(hh-.5,fract(hh*7.)-.5)*.3); if(dd<rr&&hh>.35) c=vec3(1.); if(abs(dd-rr)<.045&&hh>.35) c=vec3(1.,.66,.85); } } else if(m==3.){ float y=h.y-bandY(); c=abs(y)<.020&&length(h.xz)<.53?uP[3]:uP[2]; } else if(m==4.) c=uP[11]; else if(m==5.) c=uK==2&&h.z>.0?uP[0]:uP[12]; else if(m==6.){ c=uK==0?uP[0]*vec3(1.,.84,.78):ink; sp=uK==0?0.:1.; }
   else if(m==7.){ c=uP[4]; if(uK==0){ float y=p.y-.66+.55*abs(p.x); c=y>.05?uP[5]:y>.0?uP[6]:uP[4]; if(p.z>0.&&abs(p.x)<.012) c=ink; if(p.y>.86) c=uP[4]; } else { float y=p.y-.60-.10*abs(fract(p.x*3.5)-.5)*2.; if(y>0.&&y<.07) c=uP[6]; else if(y>=.07) c=uP[5]; } sp=.6; }
   else if(m==8.){ if(uK==1) c=vec3(.99,.98,1.); else { bool ca=dot(p-uCP,p-uCP)<dot(p-uFP,p-uFP); vec3 s=ca?uCS:uFS, w=ca?wristC():uFP; float a=dot(p-s,w-s)/dot(w-s,w-s); c=uK==0?(a<.30?uP[5]:a<.38?uP[6]:uP[4]):(a<.34?uP[5]:a<.44?uP[6]:uP[4]); sp=.6; } if(uK==1) c=vec3(.13,.09,.20); }
   else if(m==9.) c=uK==1?uP[3]:uP[2]; else if(m==10.){ c=uP[9]; }
@@ -125,7 +125,7 @@ function nmMascot(kind, pose, label, W, H, body) {
   const C = draw(0), G = draw(1), out2 = document.createElement('canvas'); out2.width = W; out2.height = H; const g = out2.getContext('2d'), im = g.createImageData(W, H), D = im.data, w1 = Math.max(1, Math.round(W * 0.0030)), w2 = Math.max(2, Math.round(W * 0.0062)), ring = r => { const L = []; for (let i = 0; i < 12; i++) L.push([Math.round(Math.cos(i * Math.PI / 6) * r), Math.round(Math.sin(i * Math.PI / 6) * r)]); return L; }, r1 = ring(w1), r2 = ring(w2);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, o = ((H - 1 - y) * W + x) * 4, id = G[i], dz = G[i + 3]; let ink = 0, cr = 0;
     for (const [dx, dy] of r2) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = (Y * W + X) * 4; if ((G[j] === 0) !== (id === 0)) { ink = 1; break; } }
-    if (!ink && id) for (const [dx, dy] of r1) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = (Y * W + X) * 4; if (!G[j]) continue; if (Math.abs(G[j] - id) > 3 || Math.abs(G[j + 3] - dz) > 7) { ink = 1; break; } if (id !== 8 * 8 && Math.abs(G[j + 1] - G[i + 1]) + Math.abs(G[j + 2] - G[i + 2]) > (id === 80 ? 118 : 110)) cr++; } if (cr > 3) ink = 1;
+    if (!ink && id) for (const [dx, dy] of r1) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = (Y * W + X) * 4; if (!G[j]) continue; if (Math.abs(G[j] - id) > 3 || Math.abs(G[j + 3] - dz) > 7) { ink = 1; break; } if (id !== 8 * 8 && Math.abs(G[j + 1] - G[i + 1]) + Math.abs(G[j + 2] - G[i + 2]) > (id === 80 ? 84 : 110)) cr++; } if (cr > (id === 88 ? 6 : 3)) ink = 1;
     if (ink) { D[o] = 26; D[o + 1] = 13; D[o + 2] = 40; D[o + 3] = 255; } else { D[o] = C[i]; D[o + 1] = C[i + 1]; D[o + 2] = C[i + 2]; D[o + 3] = C[i + 3]; } }
   g.putImageData(im, 0, 0); return out2; }
 if (typeof module !== 'undefined') module.exports = { NM_KINDS, NM_POSES };

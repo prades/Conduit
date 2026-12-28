@@ -15,7 +15,8 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-28 — NO REFUNDS' advert man is a cartoon mascot (a design draft, nothing in the game)
 - **Decision** (the owner): "Maybe you can make it like a cartoony looking mascot"; of three drafts, "The first one in the first shot is what I'm going for" (a 1980s fitness man in a teal and pink tracksuit).
 - **Passed over:** a living RE-FRESH can, a tanuki; before them, clay-like 1980s men and photographs of a real model (the photo sites' terms are a poor fit).
-- **Open:** his machine (A, B or C) and seven of the flavours' names. `FACILITY-CIRCUIT.md` §0.
+- **His machine:** C, the patched-up blue one ("C, polish it tho"); passed over: A, the canteen original, and B, still on the trolley. **His flavours:** ten names stay, ROCK's changes ("Change kidney stone").
+- **Open:** what to change on the mascot; ROCK's flavour name. `FACILITY-CIRCUIT.md` §0.
 
 ## DECISION: METAL's nine tactic cards, FORGE and the PLATES (2026-12-28, build `2026-11-17zq`, branch `claude/zen-cerf-3m8mq5`)
 - **The owner**, by question boxes in the Quests and Storyline session, card by card, then "METAL CARDS: build them now": FORGE takes tactic cards only; a PLATE is 8% less damage, 5 at most, all battle, to the discard pile on a knockout; with a BLOCK "both count, then test it"; the nine cards as listed; no tenth.
