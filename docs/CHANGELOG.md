@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-28d` · branch `claude/element-chart` (merged with main's `2026-12-28c`; not on main) · THE MENUS AND THE CARDS HAVE SOUNDS
+### Build `2026-12-28e` · branch `claude/element-chart` (merged with main's `2026-12-28d`; not on main) · THE MENUS AND THE CARDS HAVE SOUNDS
 - **The owner:** "can you make some cool sound effects for the menu and selecting and modifying cards?"; after three rounds turned down, "Down click and the pips", "like a coin going in a slot machine [...] or a track being selected out of a disk player", "Disc booting sound"; then "Very good".
 - **New:** a down tick for buttons and menus; pips for a card in hand; a coin into a slot for energy; a disc player finding its track for a card or an attack ordered; slot reels for END TURN; a disc booting as a battle begins. `UI-STYLE.md` "Sounds".
 - **SETTINGS:** SOUNDS: ON / OFF beside MUSIC, the two in one row (nine rows did not fit an iPad on its side). They play a little louder while the music is on.
@@ -12,6 +12,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The robots:** the sounds are of your own hand on the screen; nothing to match.
 - **Files:** `js/sfx.js`, `tests/sfx.js`, `design/sfx/` (the board's rounds); `js/cardbattle.js`, `js/cardfan.js`, `js/battleui.js`, `js/cardsui.js`, `js/commandcenter.js`, `js/settings.js`, `game.html`.
 - **Verified:** VERIFIED_HERE **Not verified:** on an iPad, by ear: the agent cannot hear them; how they sit over the music.
+
+### Build `2026-12-28d` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28c`, the title screen's) · A FAULT OF `2026-12-28b` FIXED: A MOVE HELD NEAR AN ENEMY JUMPED TO IT
+- **Found by the full run on `2026-12-28b` after its push** (commit `166b7d3a`, 174 suites: one failing, `formcards`, "a MOVE card held near an enemy keeps the hex under the finger": 41 points of 406 wrong).
+- **The fault:** A MOVE ONTO AN ENEMY IS ITS BASIC ATTACK counted an enemy whose body was close under the finger as well as one whose own hex was. A MOVE held on the hex beside or behind an enemy then jumped to the enemy, which the owner had fixed on 2026-12-26 ("THE HEX UNDER THE FINGER").
+- **Fixed:** only the enemy whose **own hex** is under the finger, dragged or tapped. `js/cardbattle.js` `_cbDragAim`, `cardBattlePressUp`.
+- **Verified:** `formcards` (20; every point of the field keeps its own hex, the enemy lit only on its own hex), `cardbattle` (402), `uniform`, `cardfan`, `targetfirst`. `formcards` was not among the suites run before the push of `2026-12-28b`: it should have been.
 
 ### Build `2026-12-28c` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-28b`; on main on the owner's "Yes", 2026-12-28) · A TITLE SCREEN, AND THE GAME HAS MUSIC
 - **The owner:** "Build the music into the game with the solo"; "a lighter version for just like browsing in the shop and in the hallway and then like the main main lobby in general and then you wanna have like a title screen that has that epic first remix song"; "white background white tiles and it zooms in on creatures or families of creatures like all all the flux creatures or all of the mollusks or a or two creatures that have no relevance just hanging out together, Vibin".
