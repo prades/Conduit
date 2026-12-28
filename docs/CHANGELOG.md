@@ -4,6 +4,20 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-11-17zn` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zm`; not on main) · EACH SPECIES HAS A HABIT
+- **The owner:** "Start on the species"; of building the draft with its three picks: "That sounds great." (`CARD-REDESIGN.md` §7).
+- **GOLEM, REBUILD:** when it blocks a hit, the last guard card used before this round goes back into the deck (with none there, the last energy spent); once a round each.
+- **SPINE-LEG, SHED:** an attack with energy on it drops 1 to the discard pile and does 30% more damage; by itself, another element's first.
+- **ELEMENTAL, RETURN:** the first energy of its own element it spends each round goes back into the deck.
+- **MOLLUSK, HOLD and PEARL:** energy of any element stays on it; one there 2 rounds becomes a pearl and pays for 2, one pearl at a time.
+- **JELLY, SOAK UP:** heals 3% of its health for each card that goes back into its deck, 9% a round at most.
+- **DRONE, FETCH:** once a battle, in place of its attack, you take any card from before this round out of your discard pile into your hand. UNDO takes it back until the card is used.
+- **The robots' creatures have them too**; a robot's DRONE fetches only a card that goes with an attack (`FACILITY-CIRCUIT.md` §4).
+- **On the screen:** the habit's name and rule on each creature's card, yours and an enemy's; FETCH's button there; a pearl drawn two places wide; the evolve room and the INFO card; a line in the log and a word over the creature as it happens.
+- **Fixed on the way:** an order's energy could be given back twice when part of its price had already gone home.
+- **Files:** `js/habits.js` (new), `js/cardbattle.js`, `js/cardburn.js`, `js/cardbudget.js`, `js/circuitcards.js`, `js/cubeoptions.js`, `js/passives.js`, `js/helpers.js`, `js/cardfan.js`, `js/battleui.js`, `js/unitinfo.js`, `js/evolveroom.js`, `game.html`; `tests/habits.js` (new), `tests/uniform.js`, `tests/run.js`.
+- **Verified:** @@V@@
+
 ### Build `2026-11-17zm` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zl`; on main on the owner's "Push it", 2026-12-28) · THE CYAN TILES ONLY WHILE A CARD IS HELD; A TAP ON A CREATURE ON THE FLOOR PULLS UP ITS ATTACKS
 - **The owner:** "Only show the cyan tiles while I'm holding a card"; "Also need to make it whenever you select a creature on the map tiles, that it will select the creature's attacks as well. I mean, it will pull them up."
 - **The cyan tiles** (the hexes a card can be used on) light only for a card dragged or risen in the fan; with nothing held, none. The agent's reading: a card tapped up counts as held.
