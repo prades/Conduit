@@ -6,7 +6,7 @@
 // like a title screen that has that epic first remix song". docs/MUSIC.md.
 //   THE TITLE       the first track's third version, from its big part on, from the first tap (js/title.js).
 //   WALKING ABOUT   its light version, going round: the lobby, the hallways, the shop, the menus; after a battle it goes on from the next part of it.
-//   THREE PLACES' OWN  the owner, 2026-12-28, of three more recordings: "thoughts will be the song for the shop menu"; "For the arena"; and "Lair" for the Underground, "Make it sweeter" (in place of a first one, tried and dropped); after
+//   THREE PLACES' OWN  the owner, 2026-12-28, of three more recordings: "thoughts will be the song for the shop menu"; "For the arena"; and "Lair" for the Underground, "make it match the games vibe" (in place of a first one, tried and dropped); after
 //                   hearing them: the Underground's "needs to be like kind of in the background", the arena's "more subtle walking around background music". While you walk about there, or the shop's
 //                   sheet is up; the lobby, the hallways and the rest keep the light version; a battle is the battle track wherever it is. musicPlace, _muGo.
 //   INTO A BATTLE   mixed in, not cut to, and it builds (the owner, 2026-12-28: "can you make it to where it mixes when you get into a battle?"; of the first way, one bar's fill into the big part:
@@ -21,7 +21,7 @@
 // The pieces overlap by 12 ms, one fading out as the same sound fades in. Nothing runs in the game's own loop: a timer looks at the battle every MUSIC.tick ms, and only reads.
 // A browser lets sound start only from a tap (Apple's rule for every page): nothing is made or fetched before the first one. A hidden page is silent. MUSIC: ON / OFF is in SETTINGS and
 // the speaker on the battle screen; off, nothing is fetched. Not on the website's background (?attract), nor the catalog's stage (?showcase), nor where there is no Web Audio (the tests).
-const MUSIC = { v: "7a334dbb", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
+const MUSIC = { v: "a5f97faf", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
     title: { bpm: 104, n: 12, from: 7, gain: 1, out: 1.6 }, walk: { bpm: 104, n: 10, gain: 1, back: 2.5 }, under: { bpm: 86, n: 8, gain: 1 }, shop: { bpm: 96, n: 10, gain: 1 }, arena: { bpm: 100, n: 12, gain: 1 }, stay: 1.5, swap: 1.4,      // (the places' songs, under their decks' names; stay: seconds in another place before its song comes; swap: how long the one fades into the other)
     battle: { bpm: 87, n: 8, from: 0, solo: [4, 5, 6, 7], 
         mix: { bars: 8, open: 16, close: 2.4, melt: 3, breath: 0.2, dull: 420, echo: 0.4, back: 0.55, grow: { muf: [0.66, 0.78, 0.82, 0.84, 0.86, 0.88, 0.9, 0.92], low: [230, 310, 400, 540, 780, 1150, 1800, 3200], drl: [0, 0.10, 0.20, 0.32, 0.44, 0.56, 0.68, 0.78], thin: [1800, 1300, 800, 450, 280, 170, 110, 70] } },
