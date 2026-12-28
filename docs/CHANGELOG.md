@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-12-28g` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-28e`; not on main yet) · THE BATTLE TRACK REMIXED, AND A BATTLE MIXED INTO
+- **The owner:** "I would like to remix the battle music to have better evolving drums and more synth to fill out the boring parts"; of two mixes, "The second one is great, can you make it to where it mixes when you get into a battle?".
+- **The remix:** the riffs, the arpeggio and the solo as they were, with a drum kit that grows every four bars (its own drums were one pattern, eight times, with no kick), pads, a plucked line, chord stabs, a talking bass and a new tune where the riff stood alone, and double-time drums from the solo's second half to the end.
+- **Into a battle:** the walking music goes into its own echo on the beat, a bar of the battle track rises from under it, then its big part drops, and after eight beats it sinks under the planning's muffling. `MUSIC.md`.
+- **Kept:** the walking music, the title's, the muffled planning, every rule of the game, the save.
+- **Files:** `js/music.js`, `audio/` (54 pieces, 9 MB), `tests/music.js`; `design/music/battle2.py` and `capture.js` (new), `bake.py`.
+- **Verified:** VERIFIEDHERE **Not verified:** on an iPad.
+
 ### Build `2026-12-28e` · branch `claude/element-chart` (merged with main's `2026-12-28d`; on main on the owner's "Yes, push the new sounds live", 2026-12-28) · THE MENUS AND THE CARDS HAVE SOUNDS
 - **The owner:** "can you make some cool sound effects for the menu and selecting and modifying cards?"; after three rounds turned down, "Down click and the pips", "like a coin going in a slot machine [...] or a track being selected out of a disk player", "Disc booting sound"; then "Very good".
 - **New:** a down tick for buttons and menus; pips for a card in hand; a coin into a slot for energy; a disc player finding its track for a card or an attack ordered; slot reels for END TURN; a disc booting as a battle begins. `UI-STYLE.md` "Sounds".

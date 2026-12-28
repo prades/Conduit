@@ -149,7 +149,7 @@ def third(m):             # the next note but one of E minor above m
         k+=1
         if k%12 in MIN: c+=1
     return k
-def lead(ev,b0,up=0,bright=5200,soft=False,harm=False,gap=.93):
+def synthline(ev,b0,up=0,bright=5200,soft=False,harm=False,gap=.93):
     n=int(4*BAR*SR)+SR; m=np.full(n,float(note(ev[0][2])+up)); a=np.zeros(n); fe=np.zeros(n); last=None
     for s,l,p in ev:
         k=note(p); k=(third(k) if harm else k)+up; i=int(s*st*SR); e=int((s+l*gap)*st*SR); m[i:]=k
@@ -179,12 +179,12 @@ P=[]      # name, the sound, its loudness in the bars it plays (dB beside the ri
 def add(nm,y,b0,b1,lv,duck=.5,room=.18): P.append((nm,y,b0,b1,lv,duck,room))
 add('pluck in',pluck(1,8,.12,.75),1,8,-6.5,.35,.14)
 add('pad in',pad(1,4,500,1500),1,4,-7,.55,.25)
-add('hook soft',lead(HOOK,5,0,2600),5,8,-5,.2,.22); add('pad lift',pad(5,8,1300,2600),5,8,-8.5,.6,.25)
-add('hook',lead(HOOK2,9,0,5200),9,12,-4.5,.2,.2); add('stabs',stab(9,12,S332),9,12,-7,.4,.2); add('growl',growl(9,12,[((12,1.5,0),(14,2,1)),((8,2,1),(10,1.5,0)),((12,1.5,0),(14,2,1)),((8,3,1),)]),9,12,-7.5,.3,.05); add('pad drive',pad(9,12,2200,3200),9,12,-11,.65,.2)
-add('pad wide',pad(13,16,900,4200,True,.2),13,16,-5,.45,.4); add('slow tune',lead(SAD,13,0,0,True),13,16,-4.5,.12,.55); add('pluck low',pluck(13,16,.25,.95),13,16,-8,.25,.3)
+add('hook soft',synthline(HOOK,5,0,2600),5,8,-5,.2,.22); add('pad lift',pad(5,8,1300,2600),5,8,-8.5,.6,.25)
+add('hook',synthline(HOOK2,9,0,5200),9,12,-4.5,.2,.2); add('stabs',stab(9,12,S332),9,12,-7,.4,.2); add('growl',growl(9,12,[((12,1.5,0),(14,2,1)),((8,2,1),(10,1.5,0)),((12,1.5,0),(14,2,1)),((8,3,1),)]),9,12,-7.5,.3,.05); add('pad drive',pad(9,12,2200,3200),9,12,-11,.65,.2)
+add('pad wide',pad(13,16,900,4200,True,.2),13,16,-5,.45,.4); add('slow tune',synthline(SAD,13,0,0,True),13,16,-4.5,.12,.55); add('pluck low',pluck(13,16,.25,.95),13,16,-8,.25,.3)
 add('pad build',pad(17,20,1800,6500,True,.2),17,20,-4.5,.75,.3); add('stabs build',stab(17,20,[(0,6,12),(0,6,12),(0,3,6,8,11,14),(0,2,4,6,8,10)],4200,.12),17,20,-7.5,.3,.25)
 add('pad solo',pad(21,28,2400,4200,False,.2),21,28,-9.5,.7,.25); add('stabs solo',stab(21,28,[(0,6,11),(3,8,14),(0,6,11),(0,6,10,12)],3800,.13),21,28,-10,.4,.22)
-G=lead(HOOK2,29,0,6500)+.55*lead(HOOK2,29,0,5500,False,True)+.42*lead(HOOK2,29,12,7500); add('the tune big',G,29,32,-3,.22,.24); add('stabs big',stab(29,32,S332,6000),29,32,-7.5,.4,.2); add('pad big',pad(29,32,3000,4600,True,.2),29,32,-8,.7,.25)
+G=synthline(HOOK2,29,0,6500)+.55*synthline(HOOK2,29,0,5500,False,True)+.42*synthline(HOOK2,29,12,7500); add('the tune big',G,29,32,-3,.22,.24); add('stabs big',stab(29,32,S332,6000),29,32,-7.5,.4,.2); add('pad big',pad(29,32,3000,4600,True,.2),29,32,-8,.7,.25)
 kd=np.zeros(LEN)
 for i,v in KICKS: n=int(.34*SR); t=np.arange(n)/SR; m=min(n,LEN-i); kd[i:i+m]=np.maximum(kd[i:i+m],(np.minimum(1,t/.003)*np.exp(-t/.095)*min(1,v))[:m])
 i0,i1=lambda b:at(b,0),lambda b:at(b+1,0); L0=lufs(MU[:,:N32]); SY=zero()

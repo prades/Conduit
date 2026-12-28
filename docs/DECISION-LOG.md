@@ -17,6 +17,12 @@ This is the index for significant approved design and technical decisions. Detai
 - **The agent's, provisional:** which coin, disc and boot (1, 7, 14), where each is heard, the loudness over the music.
 - **Spec:** `UI-STYLE.md` "Sounds"; changelog `2026-12-28e`.
 
+### 2026-12-28 — The battle track remixed, and mixed into from the walking music
+- **Decision** (the owner): "I like the song muffled when I play I like the walking around music, I would like to remix the battle music to have better evolving drums and more synth to fill out the boring parts"; of two mixes, "The second one is great, can you make it to where it mixes when you get into a battle?".
+- **Passed over:** the first mix, at one speed all the way.
+- **The agent's, provisional:** the new tune and every sound; how the mix goes (`MUSIC.md`).
+- **Canonical:** `MUSIC.md`; build `2026-12-28g`, branch `claude/friendly-thompson-w581x0`.
+
 ### 2026-12-28 — A title screen on white tiles, and the owner's two tracks in the game
 - **Decision** (the owner): "Build the music into the game with the solo"; the first track's third version on the title, a lighter one for walking about, the battle track in battles; the title "white background white tiles and it zooms in on creatures or families of creatures". A dark picture of one creature an element: "That does not look great to me" (**Superseded**).
 - **Then, of its first film:** "They shouldn't be bouncing to the music"; of FROST MAW, "Should be underground" and his mouth "pretty dark in there"; "Not the dustjaw lol, he's probably gonna get a re design".

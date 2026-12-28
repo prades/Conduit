@@ -1,8 +1,8 @@
 # Music
 
-- **Status:** **Implemented**, in the players' game since build `2026-12-28c` (the owner's "Yes", 2026-12-28). The game had no sound before it.
+- **Status:** **Implemented**, in the players' game since build `2026-12-28c` (the owner's "Yes", 2026-12-28). The remixed battle track and the mix into a battle: build `2026-12-28g`, branch `claude/friendly-thompson-w581x0`; whether it is live is in `CHANGELOG.md`. The game had no sound before it.
 - **Approved** (the owner, 2026-12-28): "Build the music into the game with the solo"; the first track in its third version ("No I like the 3rd version of my first song"); the battle track ("Here's for the battles"), its riffs up a little, an arpeggio into a solo.
-- **Approved after hearing it in the game** (the owner, 2026-12-28): "I like the song muffled when I play I like the walking around music". **Asked for:** the battle music remixed, "better evolving drums and more synth to fill out the boring parts": two mixes made, to be picked (`../design/music/README.md`, "The remix"); not in the game.
+- **Approved after hearing it in the game** (the owner, 2026-12-28): "I like the song muffled when I play I like the walking around music". **The battle track remixed** ("better evolving drums and more synth to fill out the boring parts"), the second of two mixes: "The second one is great, can you make it to where it mixes when you get into a battle?".
 - **Code:** `js/music.js` (what plays when), `js/title.js` (the title screen, `STARTUP.md` "The title screen"), `audio/` (the pieces, made by `../design/music/bake.py`). **Tests:** `tests/music.js`, `tests/title.js`. How the tracks were made: `../design/music/README.md`.
 
 ## What plays when
@@ -11,6 +11,7 @@
 |---|---|
 | The title screen | the first track's third version ("that epic first remix song"), from its big part on, from the first tap |
 | Walking about: the lobby, the hallways, the shop, the menus | its light version ("a lighter version for just like browsing in the shop and in the hallway and then like the main main lobby"), going round |
+| Into a battle | mixed, not cut: on the walking music's half beat it is let go into its own echo; one bar of the battle track (2.8 seconds) rises from under it, its filter opening on a drum roll; then the track's first big part drops (its bar 9), open for eight beats before it sinks under the planning's muffling |
 | A battle, you plan | the battle track muffled, its drums light; the arpeggio and the solo are not muffled |
 | A battle, the round plays out | the whole track, let in on a beat with a hit |
 | An Ultimate, yours or the enemy's | the first track's tune and a choir over it for four bars |
@@ -24,13 +25,15 @@
 
 ## How it is kept light
 
-- Each track is cut into pieces of four bars, fetched as they come up (`audio/`, 45 files, 7.5 MB in all; the walking music alone is about 1 MB). Two pieces of each layer are decoded at a time: whole, the tracks would take about 200 MB of memory, too much for an old iPad.
+- Each track is cut into pieces of four bars, fetched as they come up (`audio/`, 54 files, 9 MB in all; the walking music alone is about 1 MB). Two pieces of each layer are decoded at a time: whole, the tracks would take about 220 MB of memory, too much for an old iPad. At most 13 pieces are kept decoded, 9 in a usual battle.
 - Every piece starts with a click nobody hears. It tells the code exactly where the first beat is, because browsers put different lengths of silence in front of an MP3.
 - Nothing runs in the game's own loop: a timer looks at the battle about eight times a second, and only reads.
 - **A new recording:** `bake.py` makes the pieces and prints `MUSIC.v`, their fingerprint, which goes in `js/music.js`; `tests/music.js` fails until it does.
 
 ## The agent's, PROVISIONAL
 
+- The mix into a battle: its length (a bar), the echo, the big part first and not the track's quiet opening, how long it stays open. Which way "mixes" was meant: taken as the walking music blending into the battle's.
+- The synth stepping back with the solo under an Ultimate.
 - The hit; the first track's tune over an Ultimate; the win's ending; the loudness of each against the others.
 - The title starting at the track's big part and not at its quiet opening.
 
