@@ -3965,7 +3965,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const nm = u => u === f ? 'f' : u === g ? 'g' : String(u); const W = () => { const M = cardBattleMapWalk(); return M ? nm(M.f) + ':' + M.picked : 'none'; };
             o.offMap = String(cardBattlePressDown({ target: document.body, pointerId: 1, clientX: 0, clientY: 0, isPrimary: true })); _cbPress = null;
             o.empty = tap(null) + ':' + W();
-            o.pick = tap(f) + ':' + nm(_cb.sel) + ':' + W(); o.again = tap(f) + ':' + _cb.sel + ':' + W();
+            _cb.popPick = null; o.pick = tap(f) + ':' + nm(_cb.sel) + ':' + W(); o.shownF = nm(_cb.popPick); o.again = tap(f) + ':' + _cb.sel + ':' + W(); o.shownAgain = nm(_cb.popPick); tap(g); o.shownG = nm(_cb.popPick); tap(g);   /* (ITS ATTACKS PULLED UP, the owner, 2026-12-28: the one tapped on the floor is the one shown; put down again, still shown) */
             tap(f); o.other = tap(g) + ':' + nm(_cb.sel); o.away = tap(null, null) + ':' + _cb.sel + ':' + _cb.orders.filter(x => x.kind === 'walk').length;
             const sq = cardBattleWalkSquares(f); tap(f); const n0 = _cb.orders.length; o.go = tap(null, { x: sq[0][0], y: sq[0][1], tile: true }) + ':' + _cb.sel + ':' + _cb.orders.filter(x => x.f === f && x.kind === 'walk').length + ':' + (_cb.orders.length - n0);
             o.spent = tap(f) + ':' + _cb.sel + ':' + /TAP A LIT HEX/.test((_cb.say || {}).text || '') + ':' + ((_cb.say || {}).text || '').length;
@@ -3975,7 +3975,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             { const so = typeof showcaseOn === 'function' ? showcaseOn : null; showcaseOn = () => true; o.stage = tap(g) + ':' + _cb.sel; showcaseOn = so || (() => false); }
             _cbDragAlly = keep.A; _cbPressTile = keep.T; cardBattleReset(); o.reset = _cb.sel + ':' + _cb.peek + ':' + _cbPress; return o; })()`);
         same(r.offMap, 'false', 'a press on the page, not the floor: not the battle\'s'); same(r.empty, 'false:false:false:none', 'a press on no follower, none picked: not the battle\'s');
-        same(r.pick, 'true:true:true:f:f:true', 'a tap on one of yours: taken, it picked, where it can walk lit, its hex ringed'); same(r.again, 'true:true:true:null:none', 'tapped again: put down');
+        same(r.pick, 'true:true:true:f:f:true', 'a tap on one of yours: taken, it picked, where it can walk lit, its hex ringed'); same(r.again, 'true:true:true:null:none', 'tapped again: put down'); same(r.shownF + ':' + r.shownAgain + ':' + r.shownG, 'f:f:g', 'ITS ATTACKS PULLED UP (the owner, 2026-12-28: "whenever you select a creature on the map tiles [...] it will pull them up"): the one tapped on the floor is the one whose cards are shown, still shown when put down, another tapped shown in its place');
         same(r.other, 'true:true:true:g', 'a tap on another of yours: that one picked'); same(r.away, 'true:true:true:null:0', 'a tap elsewhere: put down, nothing ordered');
         same(r.go, 'true:true:true:null:1:1', 'a tap on a lit hex: its MOVE order'); ok(/^true:true:true:null:false:[1-9]/.test(r.spent), 'one with its order: not picked, why said: ' + r.spent);
         same(r.long, 'g:false:g', 'a long press: where it can walk, while held'); same(r.longUp, 'none:null:0', 'let go: gone, nothing ordered');

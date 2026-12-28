@@ -2,6 +2,14 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-28
+
+### Build `2026-11-17zm` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17zl`; on main on the owner's "Push it", 2026-12-28) · THE CYAN TILES ONLY WHILE A CARD IS HELD; A TAP ON A CREATURE ON THE FLOOR PULLS UP ITS ATTACKS
+- **The owner:** "Only show the cyan tiles while I'm holding a card"; "Also need to make it whenever you select a creature on the map tiles, that it will select the creature's attacks as well. I mean, it will pull them up."
+- **The cyan tiles** (the hexes a card can be used on) light only for a card dragged or risen in the fan; with nothing held, none. The agent's reading: a card tapped up counts as held.
+- **A tap on one of your followers on the floor** shows its cards in the fan, as a tap on its tile does; it is still picked up to move as before.
+- **Verified:** `cardfan` (26; nothing held: no light, an energy card held: your three, let go: out; the shown one's basic card held: the enemy it reaches), `cardbattle` (401; the one tapped on the floor is the one shown, still shown put down, another shown in its place), `uniform`, `glass`. In a real browser on the uniform screen: no light with nothing held (a picture); a real pointer tap on a follower on the floor, and its BASIC, Secondary, BLOCK and MOVE cards in the fan; no error. **Not verified:** on an iPad; by a person.
+
 ## 2026-12-27
 
 ### Build `2026-11-17zl` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17zk`; on main on the owner's "Push", 2026-12-28) · DIG REACHES BOTH DISCARD PILES
