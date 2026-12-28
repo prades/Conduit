@@ -4,11 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-28m` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-28k`; not on main) · EVERY COMPANY IN TWO OR THREE ELEMENTS; NEWPEAK; GLYPH, TWO IN ONE; ENERGY CARDS WITH REAL ARTWORK
+### Build `2026-12-28n` · branch `claude/friendly-thompson-w581x0` (stamped `m` on the branch, a letter main took for another build; merged with main's `2026-12-28m`; to main on the owner's "Push all cards.", 2026-12-28) · EVERY COMPANY IN TWO OR THREE ELEMENTS; NEWPEAK; GLYPH, TWO IN ONE, THE SPLIT GEM; ENERGY CARDS WITH REAL ARTWORK
 - **The owner:** "we need to hyper fix all the other companies to focus on 2 to 3 elements"; "I like the new peak idea"; "each company makes their own energy symbol and card"; "they need to have actual artwork"; "Here is the logo for glyph a design I made this should be special in some way" ("Two in one", "Energy only", "Any two, by chance"); "More wall needs new logo and vibe" ("Fallout shelter", "A: the blast door").
 - **35 cards change company,** each to one that works in its element; a moved card has its new company's look and trait and leaves the old one's behind. `CARD-REDESIGN.md` §6.14.
 - **NEWPEAK,** a new company: TOXIC, FLUX, ICE; eight cards; its flat striped pyramid. Its trait and a PRECISION card are owed. `CARD-MAKERS.md` §2c.
-- **GLYPH,** the owner's own: energy cards of two elements that pay as either, in a pack of four. `CARD-MAKERS.md` §4f.
+- **GLYPH,** the owner's own: energy cards of two elements that pay as either, in a pack of four. Its card is one gem in two halves, an element in each, a picture for each of the 55 pairs; the owner's pick, "C", of three, after "I don't like how glyph is just the whole card is the logo" (the branch's `m` had the logo as the card). `CARD-MAKERS.md` §4f.
 - **A company's pack deals energy of its own elements only;** eight packs take turns on the shop's shelf, three at a time. `CARD-SHOP.md` §5b.
 - **Energy cards** are a picture of their element in their company's world, rendered in Blender; motherwall is a fallout shelter now, on all its cards; the type's tab is in each company's make, in one place.
 - **HEAVY PETAL's words** a little shorter ("damage per card that went back"), the same rule.
@@ -16,6 +16,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The robots:** a moved card has its new trait in their hands too; none has a two-in-one in its deck (`FACILITY-CIRCUIT.md` §4).
 - **Files:** `js/cardmakers.js`, `js/energy.js`, `js/cardburn.js`, `js/cards.js`, `js/cardbattle.js` and the battle's other files where energy is matched to an element, `js/cardsui.js`, `js/packopen.js`, `js/cardorb.js`, `js/cardfan.js`, `js/battleui.js`, `game.html`; `design/cards/makers/` (`studio/`, `energy/`), `tools/goods.js`, `img/goods/`, `img/packs/`, `fonts/makers/`; `tests/glyph.js` (new) and the element suites.
 - **Verified:** the full run, 178 suites: 175 passed; the three that failed described the companies and the energy cards as they were (`tests/flux.js` ELSEWHERE's cards, `tests/cardart.js` the old gem and NEWPEAK's missing products, `tests/formcards.js` an effect no card uses now, removed) and pass since; then the element's name put at the left in the hand, and `cardmakers`, `cardface`, `cardfan`, `uniform`, `bundle` and `images` run again. Looked at in a real browser: the shop, a GLYPH pack opened, the deck builder, a battle's hand. **Not verified:** on an iPad.
+
+### Build `2026-12-28m` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28l`) · A FAULT OF `2026-12-28l` FIXED: A MOLLUSK'S ENERGY IS STILL SAID TO BE KEPT
+- **Found by the full run on `2026-12-28l` after its push** (commit `443994c0`, 177 suites, 16.7 min: one failing, `habits`, the Mollusk's check: the message read "HORNSHELL · +FIRE ENERGY", with no KEPT).
+- **The fault:** taking KEPT and THIS ROUND ONLY off the message under the energy rule took KEPT off a Mollusk's too, whose energy does stay on it (its habit's word).
+- **Fixed:** a Mollusk's still says KEPT, as an energy goes on it and before it is let go. `js/cardbattle.js` `cardBattleAttach`, `cardBattlePreview`.
+- **Verified:** `habits` (19), `freshhand` (29, a new check of it), `cardbattle`, `uniform`. `habits` was not among the suites run before the push of `l`: it should have been.
+
+### Build `2026-12-28l` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28k`; on main on the owner's "Push", 2026-12-28) · THE ENERGY RULE'S WORDS
+- **A note from another session:** in `2026-12-28k` three texts still spoke of the lapse the rule took away. Checked: so they did.
+- **Fixed:** an energy put on a creature is no longer said to be KEPT or THIS ROUND ONLY; HOLD CHARGE's words say what it does now (energy stays on your followers, free, when the round ends), with its pop-out's lines. The new words are the agent's, provisional. `DECK-ECONOMY.md` §5b.
+- **Verified:** `freshhand` (29 checks), the Bible brought in step (`tests/bible.js --fix`).
 
 ### Build `2026-12-28k` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28j`, the Ultimates' sounds'; on main on the owner's "Push", 2026-12-28; before the merge the full run on it, stamped `j` on the branch, commit `ac83e138`: 177 suites, 19.9 min, all passing; after the push the full run on `k` itself, commit `f7e41187`: 177 suites, 20.3 min, all passing) · THE EGG'S CLASS, CLOSE UP, IN THE TUTORIAL; with the energy rule below, in the same build
 - **The owner:** "I think in the tutorial, whenever you choose a mage, brawler, or technician, it should zoom in and it should tell you what the different types do." By question box: "Tap to look, then confirm"; "The creature it becomes"; "My drafts, you edit after".

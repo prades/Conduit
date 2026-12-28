@@ -40879,7 +40879,7 @@ function cardBattleAttach(el, f, from) {
     if (typeof diceKitEnergy === "function")
         diceKitEnergy(f, el);
     const kept = energyIs(el, f.element) || (typeof habitHolds === "function" && habitHolds(f)), lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
-    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · +" + lab + " ENERGY · " + (kept ? "KEPT" : "THIS ROUND ONLY"), until: _cbF() + 120 };
+    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · +" + lab + " ENERGY" + (cardBattleStickOn() ? (typeof habitHolds === "function" && habitHolds(f) ? " · KEPT" : "") : " · " + (kept ? "KEPT" : "THIS ROUND ONLY")), until: _cbF() + 120 };
     if (typeof floatingTexts !== "undefined")
         floatingTexts.push({ world: true, x: f.x, y: f.y, text: "+" + lab, color: typeof energyColor === "function" ? energyColor(el) : "#fff", size: 12, life: 50, vy: -0.03 });
     if (typeof circuitTutorialLessonAttached === "function")
@@ -44789,7 +44789,7 @@ function cardBattlePreview(f, kind, id, target) {
         return null;
     if (kind === "energy") {
         const g = target && target !== true ? target : null, lab = typeof energyLabel === "function" ? energyLabel(id) : String(id).toUpperCase();
-        return g ? { text: lab + " \u2192 " + (typeof unitTypeLabel === "function" ? unitTypeLabel(g) : "IT") + (energyIs(id, g.element) ? " \u00b7 KEPT" : " \u00b7 THIS ROUND ONLY"), ok: "now" } : { text: "DROP IT ON ONE OF YOURS", ok: "no" };
+        return g ? { text: lab + " \u2192 " + (typeof unitTypeLabel === "function" ? unitTypeLabel(g) : "IT") + (cardBattleStickOn() ? (typeof habitHolds === "function" && habitHolds(g) ? " \u00b7 KEPT" : "") : energyIs(id, g.element) ? " \u00b7 KEPT" : " \u00b7 THIS ROUND ONLY"), ok: "now" } : { text: "DROP IT ON ONE OF YOURS", ok: "no" };
     }
     if (kind === "conduit")
         return _cbConduitTell(id, target);
@@ -51661,7 +51661,7 @@ const CUBE_OPTIONS = {
     jackpot: { cls: "gunslinger", name: "JACKPOT", level: 5, cost: 2, aim: "none", reels: 3, fx: "Three reels, each one of your followers' elements: each gets 1 energy for every reel showing its own. Three alike: its Ultimate is ready." },
     transfer: { cls: "technomancer", name: "CONVERTER", level: 1, cost: 1, aim: "ally", fx: "All the energy on one of yours turns into its own element." },
     backup: { cls: "technomancer", name: "BACKUP", level: 2, cost: 1, aim: "none", fx: "The card you played last comes back to your hand." },
-    capacitor: { cls: "technomancer", name: "HOLD CHARGE", level: 2, cost: 1, aim: "none", fx: "Energy on your followers does not lapse when this round ends." },
+    capacitor: { cls: "technomancer", name: "HOLD CHARGE", level: 2, cost: 1, aim: "none", fx: "Energy on your followers stays on them, free, when this round ends." },
     salvage: { cls: "technomancer", name: "SALVAGE", level: 2, cost: 1, aim: "ally", gain: 2, fx: "Discard a card from your hand: one of yours gains 2 energy of its own element." },
     grid_link: { cls: "technomancer", name: "GRID LINK", level: 3, cost: 1, aim: "none", supply: 3, fx: "Each of your next 3 rounds starts with 1 more energy in your bank." },
     uplink: { cls: "technomancer", name: "UPLINK", level: 4, cost: 2, aim: "none", fx: "For the rest of the battle your hand holds one more card and you draw one more each turn." },
@@ -56589,7 +56589,7 @@ const CARD_INFO_OPTION = {
     jackpot: ["Three alike is likelier when your followers share an element.", "Your squad is one element", "All three differ"],
     transfer: ["Energy of its own element makes it hit harder, and stays on it when the round ends.", "It is full of another element's energy", "It holds only its own"],
     backup: ["Play your best card, then this: it is in your hand again.", "You just played a strong card", "Your last card was a small one"],
-    capacitor: ["Energy of another element normally lapses when the round ends.", "You loaded energy you could not spend", "It is all their own element: that stays"],
+    capacitor: ["Energy on a follower goes to your bank as the round ends, or sticks.", "You loaded energy you could not spend", "Your bank has room: it is as free there"],
     salvage: ["A card you cannot use now is worth 2 energy.", "A card in your hand is dead weight", "Every card is useful"],
     grid_link: ["The extra energy takes your followers' elements in turn.", "Early, with rounds left to use it", "The battle is nearly over"],
     uplink: ["Play it early: one more card every round until the end.", "In the first rounds", "The battle is nearly over"],

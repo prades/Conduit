@@ -14,7 +14,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ### 2026-12-28 — GLYPH's energy card is THE SPLIT GEM, not the logo
 - **Decision** (the owner): "I don't like how glyph is just the whole card is the logo." Of three ideas in real 3D (A two carved stones, B a black block with a room for each element, C one gem in two halves, an element in each): **"C"**.
-- **Supersedes** GLYPH's card as its logo, its two windows lit (the entry below; build `2026-12-28m`, never on main). The logo stays its small mark, unaltered.
+- **Supersedes** GLYPH's card as its logo, its two windows lit (the entry below; the branch's build `2026-12-28m`, never on main). The logo stays its small mark, unaltered.
 - **Consequence:** 55 pictures, one a pair, each made of two halves; its foil pack shows the gem.
 - **Source:** `CARD-MAKERS.md` §4f.
 

@@ -265,7 +265,7 @@ const CARD_INFO_OPTION = {
     jackpot:          ["Three alike is likelier when your followers share an element.", "Your squad is one element", "All three differ"],
     transfer:         ["Energy of its own element makes it hit harder, and stays on it when the round ends.", "It is full of another element's energy", "It holds only its own"],
     backup:           ["Play your best card, then this: it is in your hand again.", "You just played a strong card", "Your last card was a small one"],
-    capacitor:        ["Energy of another element normally lapses when the round ends.", "You loaded energy you could not spend", "It is all their own element: that stays"],
+    capacitor:        ["Energy on a follower goes to your bank as the round ends, or sticks.", "You loaded energy you could not spend", "Your bank has room: it is as free there"],   /* (the words since 2026-12-28, ENERGY ON A CREATURE: THE AGENT'S, PROVISIONAL; it was: "Energy of another element normally lapses when the round ends.", "You loaded energy you could not spend", "It is all their own element: that stays") */
     salvage:          ["A card you cannot use now is worth 2 energy.", "A card in your hand is dead weight", "Every card is useful"],
     grid_link:        ["The extra energy takes your followers' elements in turn.", "Early, with rounds left to use it", "The battle is nearly over"],
     uplink:           ["Play it early: one more card every round until the end.", "In the first rounds", "The battle is nearly over"],
