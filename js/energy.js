@@ -238,7 +238,7 @@ function energyCardOf(el, maker) {   // (maker: the company it is drawn as print
     if (el === ENERGY_NONE) return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,   // (NEUTRAL: §9.31)
         text: "IN YOUR DECK FOR A BATTLE: PAYS ANY COST BUT ONE THAT ASKS AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER: +10% TO ITS BASIC HIT · IT CANNOT EVOLVE A FOLLOWER" };   // (the +10%: the owner, 2026-12-07, "All all approved")
     const two = energyParts(el);   // (TWO IN ONE: GLYPH's, whoever is asked for; nobody else makes one)
-    if (two) return { id: "energy:" + el, kind: "energy", el, maker: "glyph", name: energyLabel(el) + " ENERGY", rarity: null, text: "IN YOUR DECK FOR A BATTLE: ONE ENERGY THAT PAYS AS " + two.map(energyLabel).join(" OR AS ") + " · KEPT ON A FOLLOWER OF EITHER · IT CANNOT EVOLVE A FOLLOWER" };
+    if (two) return { id: "energy:" + el, kind: "energy", el, maker: "glyph", name: energyLabel(el) + " ENERGY", rarity: null, text: "IN YOUR DECK FOR A BATTLE: ONE ENERGY THAT PAYS AS " + two.map(energyLabel).join(" OR AS ") + " · MATCHES A FOLLOWER OF EITHER: +10% TO ITS BASIC HIT · IT CANNOT EVOLVE A FOLLOWER" };
     if (!energyElementOk(el)) return null;
     return { id: "energy:" + el, kind: "energy", el, maker: maker === undefined ? energyMakerTop(el) : energyMakerOk(maker) ? maker : "", name: energyLabel(el) + " ENERGY", rarity: null,
         text: energySacrificeOn() ? "IN YOUR DECK FOR A BATTLE: " + energyLabel(el) + " FOR AN ATTACK · GIVEN UP FOR GOOD: A FOLLOWER AT ANY LEVEL EVOLVES INTO ITS " + energyLabel(el) + " FORM"
