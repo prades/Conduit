@@ -177,7 +177,7 @@ Of the agent's eight drafts the owner picked **all eight**, each free for any cl
 | NEWPEAK | its flat pyramid, polished, no render | TOXIC, FLUX, ICE |
 | DOUBLE EIGHT | a red paper festival: a firecracker the size of a can, its fuse lit, small ones round it in the element's colour | all eleven elements and NEUTRAL |
 
-- **On every one:** the element's own mark in its colour, small, in one place (BLOSSOM's pink), its name in the company's letters.
+- **On every one:** the element's own mark in its colour, small, in one place (BLOSSOM's pink), its name in the company's letters, centred; in the battle's hand at its left edge, where it is read when the next card lies over it.
 - **motherwall's new logo and vibe** ("More wall needs new logo and vibe"; "Fallout shelter"; of four logos "A: the blast door"): concrete, olive and orange enamel, Caprasimo's letters, the round door for a mark, on all its cards.
 - **The type's tab** (MODIFY, ACTION, ACT TWICE...) is in the company's own make, always in the same place at the card's top, beside the price, with the type's own sign and colour. Approved ("Good").
 - **How:** the scenes `design/cards/makers/energy/blender/`, their prints `design/cards/makers/energy/art/`; `node tools/goods.js energy` sets them in the companies' frames, `img/goods/frame-<maker>-energy-<element>.webp`; `tests/cardmakers.js` fails for one missing or left over.

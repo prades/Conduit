@@ -51,6 +51,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('each has its 3D model in the studio (design/cards/makers/studio), so it can be baked again', () => {
         const src = MAKERS.filter(m => fs.existsSync(path.join(ROOT, 'design/cards/makers/studio/' + m + '.js'))).map(m => rd('design/cards/makers/studio/' + m + '.js')).join('\n'); same(alive.filter(id => !new RegExp('\\b' + id + '\\b').test(src)).join(), '', 'no model');
     });
+    check('in the hand, where one card lies over the next, an energy card\'s element is read at its left edge (2026-12-28: centred there it was hidden, and ICE and WATER were two shades of blue)', () => ok(/\.cf-hand \.mk\.ly-energy \.fc-name \{ left: 1\dpx; text-align: left; \}/.test(rd('game.html')), 'the rule in game.html'));
     check('they are small: a card\'s product 90 KB at most, all of them under 13 MB (each comes when its card is shown; 9 MB till the layouts and the backs, 11 till the energy cards\' artwork, 2026-12-28)', () => {
         let sum = 0; for (const f of fs.readdirSync(path.join(ROOT, 'img/goods'))) { const s = fs.statSync(path.join(ROOT, 'img/goods', f)).size; sum += s; ok(s < 90 * 1024, f + ' is ' + s); } ok(sum < 13 * 1024 * 1024, 'all: ' + sum);
     });
