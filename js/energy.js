@@ -53,10 +53,21 @@ function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NO
 // its own in a battle (js/cardbattle.js: kept on it, the +10%). A new game starts with ENERGY_NEUTRAL.start of them, a saved game gets them once (energyNeutralStart); no pack or shop sells one.
 const ENERGY_NEUTRAL = { start: 10 };   // (the owner, 2026-12-07: "10 at the start"; "super hyper rare. You never get another one")
 let energyNeutralGiven = false;   // the run's: its NEUTRAL cards given (saved with the stock as "_neutral")
-function energyCardOk(el) { return energyElementOk(el) || el === ENERGY_NONE; }   // a card that can be held, decked and dealt: an element's, or NEUTRAL
+// TWO IN ONE (GLYPH, the owner's own company; the owner, 2026-12-28, by question box: "Two in one", its pack "Energy only", its pairs "Any two, by chance"; docs/CARD-MAKERS.md §4f): one energy card of TWO
+// elements, which PAYS AS EITHER. It is held, put in a deck, dealt, stored, put on a follower and spent as ONE energy; wherever a rule asks an element it is both (energyIs): the element a card asks,
+// what a follower keeps, the +10% left on it, FIRE to burn, ICE behind a card on ice. Its id is its two elements in the elements' order with a + between ("fire+ice"). Its hit, where energy hits
+// (DISCHARGE), is its follower's own element if it is one of the two, else its first (energyAs). An asked element is paid by a plain card of it first and by a pair after (js/cardbattle.js
+// _cbEnPlan), so a pair is kept for what only it can do. It never evolves a follower and never goes in a slot (energyElementOk is false for it): the agent's, PROVISIONAL, asked in docs/OPEN-QUESTIONS.md.
+const ENERGY_PAIR = "+";
+function energyPairId(a, b) { const at = el => ELEMENTS.findIndex(e => e.id === el); return energyElementOk(a) && energyElementOk(b) && a !== b ? (at(a) < at(b) ? a + ENERGY_PAIR + b : b + ENERGY_PAIR + a) : null; }
+function energyParts(id) { if (typeof id !== "string" || id.indexOf(ENERGY_PAIR) < 0) return null; const p = id.split(ENERGY_PAIR); return p.length === 2 && energyPairId(p[0], p[1]) === id ? p : null; }   // its two elements, or null: not a pair (nor one written the wrong way round)
+function energyIs(id, el) { return id === el || (typeof id === "string" && id.indexOf(ENERGY_PAIR) > 0 && !!el && id.split(ENERGY_PAIR).indexOf(el) >= 0); }   // is this energy `el`'s? (a pair: either of its two)
+function energyAs(id, el) { const p = energyParts(id); return !p ? id : p.indexOf(el) >= 0 ? el : p[0]; }   // the one element it counts as for a follower of `el`
+function energyIdElements(id) { return energyParts(id) || (energyElementOk(id) ? [id] : []); }   // the elements an energy card is of: two, one, or none (NEUTRAL)
+function energyCardOk(el) { return energyElementOk(el) || el === ENERGY_NONE || !!energyParts(el); }   // a card that can be held, decked and dealt: an element's, NEUTRAL, or a TWO IN ONE
 function energyNeutralStart() { if (energyNeutralGiven || typeof energySacrificeOn !== "function" || !energySacrificeOn()) return false; energyNeutralGiven = true; energyAdd(ENERGY_NONE, ENERGY_NEUTRAL.start); return true; }   // (the Instinct game's alone: the 2D game's slots take none)
-function energyLabel(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.label : "NO"; }
-function energyColor(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.color : "#cfd8e3"; }
+function energyLabel(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null, p = e ? null : energyParts(el); return e ? e.label : p ? energyLabel(p[0]) + "/" + energyLabel(p[1]) : "NO"; }
+function energyColor(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null, p = e ? null : energyParts(el); return e ? e.color : p ? energyColor(p[0]) : "#cfd8e3"; }   // (a pair: its first element's, where only one colour can be drawn)
 function energyCount(el) { return energyCardOk(el) ? Math.max(0, energyStock[el] | 0) : 0; }
 function energyTotal() { let n = 0; for (const el in energyStock) n += energyCount(el); return n; }
 function energyAdd(el, n, maker) {   // (maker: the company that printed them, js/cardmakers.js; none: plain ones)
@@ -76,7 +87,11 @@ function energyMakerTop(el) { const L = energyMakersOf(el); if (!L.length) retur
 function energyMakerEach(el) { const out = []; for (const [m, n] of energyMakersOf(el)) for (let i = 0; i < n; i++) out.push(m); while (out.length < energyCount(el)) out.push(""); return out; }   // each card's company, one by one ("" a plain one)
 // the elements you hold cards of, in the elements' order
 function energyHeldElements() { return energyHeld().filter(energyElementOk); }   // the element cards you hold: what evolving can give up (never NEUTRAL, §9.31)
-function energyHeld() { return (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => energyCount(el) > 0); }
+function energyOrder(more) {   // every energy card that could be listed, in order: the elements', then the pairs held (and any in `more`, a deck's), the Instinct game's alone (the slots take none)
+    const els = (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id), at = id => { const p = energyParts(id); return els.indexOf(p[0]) * 100 + els.indexOf(p[1]); };
+    return els.concat(energySacrificeOn() ? Array.from(new Set(Object.keys(energyStock).concat(more || []))).filter(id => energyParts(id)).sort((a, b) => at(a) - at(b)) : []);
+}
+function energyHeld() { return energyOrder().filter(el => energyCount(el) > 0); }
 
 // ── A FOLLOWER'S SLOTS ──
 function energyFor(f) { return !!f && f.isFollower === true; }
@@ -196,7 +211,12 @@ function energyPackRoll(rnd, n, maker) {
     const out = []; for (let i = 0; i < n; i++) out.push(pool[Math.min(pool.length - 1, Math.floor(rnd() * pool.length))]);
     return out;
 }
-function energyPackDeal(rnd, n, maker) { const got = energyPackRoll(rnd, n, maker); for (const el of got) energyAdd(el, 1, maker); return got; }   // (maker: the pack's company)
+// a TWO IN ONE pack's (GLYPH's): n cards, each any two different elements of those found, every pair as likely ("Any two, by chance"). Fewer than two found: single ones, so a pack is never empty
+function energyPairRoll(rnd, n) {
+    rnd = rnd || Math.random; const pool = energyPackPool(), pairs = []; for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) pairs.push(energyPairId(pool[i], pool[j]));
+    if (!pairs.length) return energyPackRoll(rnd, n); const out = []; for (let i = 0; i < n; i++) out.push(pairs[Math.min(pairs.length - 1, Math.floor(rnd() * pairs.length))]); return out;
+}
+function energyPackDeal(rnd, n, maker) { const got = maker && typeof CARD_MAKERS !== "undefined" && CARD_MAKERS[maker] && CARD_MAKERS[maker].pair ? energyPairRoll(rnd, n) : energyPackRoll(rnd, n, maker); for (const el of got) energyAdd(el, 1, maker); return got; }   // (maker: the pack's company)
 
 // ── SAVING: the run's stock (the run's save, js/facilitysave.js); a follower's slots (its record) ──
 function energyReset() { energyStock = {}; energyMakers = {}; energyNeutralGiven = false; energyNeutralStart(); }   // NEW GAME (js/facilityplay.js facilityResetState, through equipReset): its NEUTRAL cards
@@ -217,11 +237,19 @@ function energyApplyRecord(f, rec) {
 function energyCardOf(el, maker) {   // (maker: the company it is drawn as printed by, "" none; not said: the one most of yours are from)
     if (el === ENERGY_NONE) return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,   // (NEUTRAL: §9.31)
         text: "IN YOUR DECK FOR A BATTLE: PAYS ANY COST BUT ONE THAT ASKS AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER: +10% TO ITS BASIC HIT · IT CANNOT EVOLVE A FOLLOWER" };   // (the +10%: the owner, 2026-12-07, "All all approved")
+    const two = energyParts(el);   // (TWO IN ONE: GLYPH's, whoever is asked for; nobody else makes one)
+    if (two) return { id: "energy:" + el, kind: "energy", el, maker: "glyph", name: energyLabel(el) + " ENERGY", rarity: null, text: "IN YOUR DECK FOR A BATTLE: ONE ENERGY THAT PAYS AS " + two.map(energyLabel).join(" OR AS ") + " · KEPT ON A FOLLOWER OF EITHER · IT CANNOT EVOLVE A FOLLOWER" };
     if (!energyElementOk(el)) return null;
     return { id: "energy:" + el, kind: "energy", el, maker: maker === undefined ? energyMakerTop(el) : energyMakerOk(maker) ? maker : "", name: energyLabel(el) + " ENERGY", rarity: null,
         text: energySacrificeOn() ? "IN YOUR DECK FOR A BATTLE: " + energyLabel(el) + " FOR AN ATTACK · GIVEN UP FOR GOOD: A FOLLOWER AT ANY LEVEL EVOLVES INTO ITS " + energyLabel(el) + " FORM"
             : energyLabel(el) + " FOR AN EGG: IT EVOLVES WITH IT AT LV " + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + " (USED UP) · " + energyLabel(el) + " FORMS: THEIR NEXT ATTACK" };
 }
+// AN ENERGY'S SMALL PICTURE, wherever one is drawn as a gem or a chip: its element's icon; a TWO IN ONE both of its, side by side, on a ground of both colours (the class "duo", game.html; energyDuo)
+function energyIcon(id, px, col) {
+    if (typeof iconSVG !== "function" || typeof ELEMENT_ICON === "undefined") return ""; const p = energyParts(id), one = (el, c, s) => iconSVG(ELEMENT_ICON[el] || el, c, s); if (!p) return one(id, col || "#ffffff", px);
+    const bare = el => one(el, col || "#ffffff", 24).replace(/^<svg[^>]*>|<\/svg>$/g, ""); return '<svg class="ix-icon ix-duo" data-ix="duo" width="' + Math.round(px * 1.8) + '" height="' + px + '" viewBox="0 0 44 24" aria-hidden="true"><g>' + bare(p[0]) + '</g><g transform="translate(20 0)">' + bare(p[1]) + "</g></svg>";
+}
+function energyDuo(id) { const p = energyParts(id); return p ? { cls: " duo", css: ";--e2:" + energyColor(p[1]) } : { cls: "", css: "" }; }
 function energyCardEl(id) { return typeof id === "string" && id.indexOf("energy:") === 0 ? id.slice(7) : null; }
 
 // ITS SYMBOLS (build 2026-11-10e; from the drafts of the squad member's card, the owner picking B: "B looks great and explains progression. Nice touch"): a small mark for each element (a flame, a bolt, a

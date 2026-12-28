@@ -126,12 +126,16 @@ function cardEnergyFrame(m, el) { const f = "frame-" + m + "-energy-" + el; retu
 // GLYPH'S CARD: the owner's logo, whole, its two windows lit in the card's two elements, their names on the band between them, the company's name cut in the same blocks at its foot. Drawn, not baked: 55 pairs, and it
 // is one small shape. The ink is the owner's drawing, never altered: the light is behind it
 const GLYPH_WORD = "M0 0H10V4H4V10H6.4V8.4H5.4V6H10V14H0ZM12 0H16V10H22V14H12ZM24 0H27.6V5H30.4V0H34V8.500H31V14H27V8.500H24ZM36 0H46V9H40V14H36ZM40 3.400V5.700H42.400V3.400ZM48 0H52V5H54V0H58V14H54V9H52V14H48Z";
-function cardGlyphHTML(els, name) {
-    const c = els.map(e => cardElInk(e)), n = els.map(e => typeof energyLabel === "function" ? energyLabel(e) : String(e).toUpperCase()), sub = GLYPH_LOGO.split("Z").filter(Boolean).map(d => d + "Z");
-    const lit = (q, k) => '<path d="' + q.join("") + '" fill="' + k + '"/>', at = d => { const v = d.match(/-?[\d.]+/g).map(Number), x = v.filter((_, i) => !(i & 1)), y = v.filter((_, i) => i & 1); return [Math.min(...x), Math.min(...y)]; }, W = { a: [], b: [], s: [] };
+function _cmGlyph(els) {   // the owner's logo as drawn, its windows (the upper, the lower) lit in two colours, its side stripes white
+    const c = els.map(e => cardElInk(e)), sub = GLYPH_LOGO.split("Z").filter(Boolean).map(d => d + "Z"), lit = (q, k) => '<path d="' + q.join("") + '" fill="' + k + '"/>', at = d => { const v = d.match(/-?[\d.]+/g).map(Number), x = v.filter((_, i) => !(i & 1)), y = v.filter((_, i) => i & 1); return [Math.min(...x), Math.min(...y)]; }, W = { a: [], b: [], s: [] };
     sub.slice(1).forEach(d => { const [x, y] = at(d); W[x > 130 ? "s" : y < 60 ? "a" : "b"].push(d); });
-    return '<div class="fc-card mk mk-glyph ly-energy no-cost" style="--ec:' + c[0] + '"><svg class="fc-glyph" viewBox="29.8 2 140.4 196" preserveAspectRatio="none" role="img" aria-label="' + _cfaceEsc(name || n.join(" OR ")) + ' ENERGY"><path d="' + sub[0] + '" fill="#0a0a0b"/>' + lit(W.s, "#fff") + lit(W.a, c[0]) + lit(W.b, c[1])
-        + '<g transform="translate(89 0) skewX(-2.7) rotate(1.3)" font-family="MK Archivo, sans-serif" font-weight="900" text-anchor="middle" font-size="13.5">' + n.map((t, i) => '<text x="4.5" y="' + (i ? 109 : 96) + '" fill="' + c[i] + '">' + _cfaceEsc(t) + "</text>").join("") + "</g>"
+    return { c, base: '<path d="' + sub[0] + '" fill="#0a0a0b"/>', lit: lit(W.s, "#fff") + lit(W.a, c[0]) + lit(W.b, c[1]) };
+}
+function cardGlyphMark(els) { const G = _cmGlyph(els); return '<svg viewBox="29.8 2 140.4 196" width="24" height="24">' + G.base + G.lit + "</svg>"; }   // (small: the ball a dragged one becomes, js/cardorb.js)
+function cardGlyphHTML(els, name) {
+    const G = _cmGlyph(els), c = G.c, n = els.map(e => typeof energyLabel === "function" ? energyLabel(e) : String(e).toUpperCase());
+    return '<div class="fc-card mk mk-glyph ly-energy no-cost" style="--ec:' + c[0] + '"><svg class="fc-glyph" viewBox="29.8 2 140.4 196" preserveAspectRatio="none" role="img" aria-label="' + _cfaceEsc(name || n.join(" OR ")) + ' ENERGY">' + G.base + G.lit
+        + '<g transform="translate(89 0) skewX(-2.7) rotate(1.3)" font-family="MK Archivo, sans-serif" font-style="normal" font-weight="900" text-anchor="middle" font-size="13.5">' + n.map((t, i) => '<text x="4.5" y="' + (i ? 109 : 96) + '" fill="' + c[i] + '">' + _cfaceEsc(t) + "</text>").join("") + "</g>"
         + '<g transform="translate(47 173.5) rotate(5.3) skewX(-2.7) scale(0.74)"><path fill="#fff" fill-rule="evenodd" d="' + GLYPH_WORD + '"/></g></svg><div class="fc-frame"></div></div>';
 }
 const CARD_LAYOUT_ROOM = { direct: 118 };   // (DIRECT's words' column: its name on two lines)

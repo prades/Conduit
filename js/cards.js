@@ -1535,7 +1535,7 @@ function equipSaveCollect() { const o = { hand: equipHand.slice(), found: equipF
 function equipSaveApply(d) {
     if (!d || typeof d !== "object") return false;
     const ids = a => (Array.isArray(a) ? a : []).filter((x, i, all) => typeof x === "string" && equipOwns(x) && all.indexOf(x) === i);
-    shopShelfAt = Number.isInteger(d.shelf) && d.shelf >= 0 ? d.shelf % EQUIP_PACKS_MAKER.length : 0;   // (the card shop's shelf where it was)
+    shopShelfAt = Number.isInteger(d.shelf) && d.shelf >= 0 ? d.shelf % SHOP_MAKERS.length : 0;   // (the card shop's shelf where it was)
     equipOwnedSet(); _equipRetiredOwed = null;   // (A RETIRED CARD in the run's hand or found, not paid already: paid back by equipRetiredRefund once the shards are back; one the collection held is its refund's)
     for (const x of [].concat(Array.isArray(d.hand) ? d.hand : [], Array.isArray(d.found) ? d.found : [])) if (typeof x === "string" && Object.prototype.hasOwnProperty.call(EQUIP_RETIRED, x) && !_equipRetiredPaid.has(x)) { if (!_equipRetiredOwed) _equipRetiredOwed = {}; _equipRetiredOwed[x] = equipRetiredValue(x); }
     equipHand = equipDev === "all" ? Object.keys(equipCards()) : ids(d.hand).slice(0, equipHandCap());
@@ -1614,18 +1614,23 @@ const EQUIP_PACKS = [EQUIP_PACK, EQUIP_PACK2, EQUIP_PACK3];
 const EQUIP_PACKS_MAKER = [["grudge", "GRUDGE HEAVY"], ["motherwall", "MOTHERWALL"], ["morewatt", "MOREWATT!"], ["kelvin", "KELVIN+CROSS"], ["honeybane", "HONEYBANE"], ["elsewhere", "ELSEWHERE"], ["newpeak", "NEWPEAK"]].map(([m, name]) => ({
     id: m, maker: m, name, price: 100, size: 4, energy: 4, tactics: true, kinds: [], rarities: { unrefined: 60, refined: 30, precision: 10, prototype: 5 }, guaranteed: { rarity: m === "newpeak" ? "refined" : "precision", count: 1, orHigher: true }, keep: "run", unlockNeedsFind: true,
 }));
-// THE SHELF (the same words: "a rotating supply"): three of the seven and DOUBLE EIGHT's, which never leaves. After every battle, won, lost or run from, the first leaves and the next comes in at the end, so
-// each company is back within three battles. The run's (its save: equipSaveCollect); a new game begins at the first. The agent's, provisional: three, and a battle a turn
+// GLYPH'S PACK (the owner's own company; the owner, 2026-12-28, by question box: "Two in one", "Energy only", "Any two, by chance"; docs/CARD-MAKERS.md §4f): 4 TWO IN ONE energy cards, each any two of the
+// elements found, and nothing else (js/energy.js energyPairRoll). It takes its turn on the shelf with the seven. Not a prize of a chest's, Side Quest's or a robot's: those give a pack with cards for a deck
+// in it. ITS PRICE AND THAT: THE AGENT'S, PROVISIONAL (◆60 for 4 energies that each do the work of two; a company's ◆100 is 4 energies and 4 cards).
+const EQUIP_PACK_GLYPH = { id: "glyph", maker: "glyph", name: "GLYPH", price: 60, size: 0, energy: 4, energyOnly: true, tactics: false, kinds: [], rarities: {}, guaranteed: { rarity: "unrefined", count: 0 }, keep: "run", unlockNeedsFind: true };
+const SHOP_MAKERS = EQUIP_PACKS_MAKER.concat(EQUIP_PACK_GLYPH);   // the packs that take turns on the shelf
+// THE SHELF (the same words: "a rotating supply"): three of the eight (the seven companies' and GLYPH's) and DOUBLE EIGHT's, which never leaves. After every battle, won, lost or run from, the first leaves and the next comes in at the end, so
+// each company is back within five battles. The run's (its save: equipSaveCollect); a new game begins at the first. The agent's, provisional: three, and a battle a turn
 const SHOP_SHELF = { makers: 3 };
-let shopShelfAt = 0;   // the first of the three, in EQUIP_PACKS_MAKER's order
-function shopShelfMakers() { const n = EQUIP_PACKS_MAKER.length; return Array.from({ length: SHOP_SHELF.makers }, (_, i) => EQUIP_PACKS_MAKER[(shopShelfAt + i) % n]); }
+let shopShelfAt = 0;   // the first of the three, in SHOP_MAKERS' order
+function shopShelfMakers() { const n = SHOP_MAKERS.length; return Array.from({ length: SHOP_SHELF.makers }, (_, i) => SHOP_MAKERS[(shopShelfAt + i) % n]); }
 function shopShelf() { return shopShelfMakers().concat(EQUIP_PACK3); }
-function shopShelfNext() { return EQUIP_PACKS_MAKER[(shopShelfAt + SHOP_SHELF.makers) % EQUIP_PACKS_MAKER.length]; }   // (the one that comes in next)
-function shopShelfTurn() { shopShelfAt = (shopShelfAt + 1) % EQUIP_PACKS_MAKER.length; return shopShelfAt; }   // (a battle over: js/cardbattle.js _cbMarketEnd)
+function shopShelfNext() { return SHOP_MAKERS[(shopShelfAt + SHOP_SHELF.makers) % SHOP_MAKERS.length]; }   // (the one that comes in next)
+function shopShelfTurn() { shopShelfAt = (shopShelfAt + 1) % SHOP_MAKERS.length; return shopShelfAt; }   // (a battle over: js/cardbattle.js _cbMarketEnd)
 function equipPackPrize(rnd) { return EQUIP_PACKS_MAKER[Math.floor((rnd || Math.random)() * EQUIP_PACKS_MAKER.length) % EQUIP_PACKS_MAKER.length]; }   // a pack given, not bought: any of the seven, an even chance
-function equipPackById(id) { return EQUIP_PACKS.find(p => p.id === id) || EQUIP_PACKS_MAKER.find(p => p.id === id) || null; }
+function equipPackById(id) { return EQUIP_PACKS.find(p => p.id === id) || SHOP_MAKERS.find(p => p.id === id) || null; }
 function equipPackOf(c) { return c && c.pack ? equipPackById(c.pack) : null; }   // the pack a card is dealt by, or null (the Crystalline six)
-function equipPackOnSale(pack) { return !!pack && Number.isFinite(pack.price) && pack.price >= 0 && !!pack.rarities && !!pack.guaranteed && pack.size > 0; }
+function equipPackOnSale(pack) { return !!pack && Number.isFinite(pack.price) && pack.price >= 0 && !!pack.rarities && !!pack.guaranteed && (pack.size > 0 || (!!pack.energyOnly && pack.energy > 0)); }
 function equipPacksOnSale() { return EQUIP_PACKS.filter(equipPackOnSale); }
 // the packs on sale whose cards can be had now: not one still locked (Series 2 before the purification is on the sheet, its button saying when it opens, but its cards are not sold as singles yet)
 function equipPacksOpen() { return equipPacksOnSale().concat(EQUIP_PACKS_MAKER).filter(p => !equipPackLocked(p)); }
@@ -1667,6 +1672,7 @@ function equipPackIsTactic(id) { return typeof deckKeyKind === "function" && dec
 // the ids a pack deals (in no set order), or null when it cannot be made (nor from a pack that is not on sale)
 function equipPackRoll(seed, pack) {
     pack = pack || EQUIP_PACK; if (!equipPackOnSale(pack) || equipPackLocked(pack)) return null; const rnd = Number.isFinite(seed) ? equipRng(seed) : Math.random;
+    if (pack.energyOnly) return [];   // (GLYPH's: its energy is dealt by js/energy.js energyPackDeal)
     const pool = equipPackDeals(pack); if (pool.length < pack.size) return null;
     const left = {}; for (const c of pool) (left[c.rarity] = left[c.rarity] || []).push(c);
     const out = [], take = r => { const l = left[r]; if (!l || !l.length) return false; out.push(l.splice(Math.min(l.length - 1, Math.floor(rnd() * l.length)), 1)[0]); return true; };   // (a card leaves the pool once it is taken: never twice)
@@ -1705,7 +1711,7 @@ function equipPackOpen(seed, pack, free, quiet) {
     if (typeof shardCount === "number") shardCount += paid;
     const energy = typeof energyPackDeal === "function" ? energyPackDeal(Number.isFinite(seed) ? equipRng(seed + 7919) : null, pack.energy || 0, pack.maker) : [];   // its ENERGY CARDS (js/energy.js): 2, guaranteed (the owner: "make 2 of the cards guaranteed energy cards")
     equipPackLast = { pack: pack.id, ids: ids.slice(), fresh, dupes, paid, energy, tactics };
-    if (!quiet && typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "PACK OPENED · " + ids.length + " CARDS", color: "#ffe733", life: 140, vy: -0.25, size: 14 });
+    if (!quiet && typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "PACK OPENED · " + (pack.energyOnly ? energy.length + " TWO IN ONE ENERGY" : ids.length + " CARDS"), color: "#ffe733", life: 140, vy: -0.25, size: 14 });
     return ids;
 }
 
@@ -1761,7 +1767,7 @@ function shopValue(key) {
 function shopBaseValue(key) {   // a card's value before the market: EQUIP_MARKET's by its rarity (an energy card EQUIP_MARKET.energy)
     const k = shopKind(key);
     if (k === "equip") return equipMarketValue(equipCard(key));
-    if (k === "energy") return typeof energyElementOk === "function" && energyElementOk(deckKeyId(key)) ? EQUIP_MARKET.energy : 0;
+    if (k === "energy") return typeof energyIdElements === "function" && energyIdElements(deckKeyId(key)).length ? EQUIP_MARKET.energy : 0;   /* (a TWO IN ONE's the same: the agent's, PROVISIONAL) */
     if (k === "tactic") { const id = deckKeyId(key); return typeof tacticIs === "function" && tacticIs(id) ? EQUIP_MARKET.values[tacticRarity(id)] || 0 : typeof TACTIC_CUT !== "undefined" && Object.prototype.hasOwnProperty.call(TACTIC_CUT, id) ? EQUIP_MARKET.values[TACTIC_CUT[id]] || 0 : 0; }   // (a CUT card, js/decks.js TACTIC_CUT: its value by the rarity it had, for paying back an old save's copies alone; it is neither sold nor bought: shopCard has none)
     return 0;
 }
@@ -1785,13 +1791,14 @@ function shopSinglesKeys() {
     return eq.concat(tc, en);
 }
 function shopSellKeys() {   // the cards you hold, in the same order (an energy card held but not dealt, WATER's, too)
-    const en = typeof ELEMENTS !== "undefined" && typeof energyCount === "function" ? ELEMENTS.map(e => e.id).filter(el => el !== "none" && energyCount(el) > 0).map(deckKeyEnergy) : [];   // (not NEUTRAL: never sold, §9.31)
+    const en = typeof ELEMENTS !== "undefined" && typeof energyCount === "function" ? energyHeld().filter(el => el !== "none").map(deckKeyEnergy) : [];   // (not NEUTRAL: never sold, §9.31)
     return _shopByRarity(Object.values(equipCards()).filter(c => !c.test && shopOwned(c.id) > 0)).map(c => c.id).concat(typeof tacticIds === "function" ? tacticIds().map(deckKeyTactic).filter(k => shopOwned(k) > 0) : [], en);
 }
 function _shopHave() { return typeof shardCount === "number" ? shardCount : 0; }
 // why a single cannot be bought now, or null when it can
 function shopBuyWhyNot(key) {
     const k = shopKind(key), v = shopValue(key); if (!k || !(v > 0) || !shopCard(key)) return "NO SUCH CARD";
+    if (k === "energy" && energyParts(deckKeyId(key))) return "ONLY IN GLYPH'S PACK";   // (a TWO IN ONE is no single)
     if (k === "equip") {
         const c = equipCard(key), pk = equipPackOf(c); if (c.test) return "NOT FOR SALE";
         if (c.kind === "player" && !equipPlayerLive()) return "INACTIVE FOR NOW";   // (THE PLAYER CARDS REMOVED FOR NOW, 2026-12-21)

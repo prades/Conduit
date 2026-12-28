@@ -43,18 +43,18 @@ function same(a, b, m) { const x = JSON.stringify(a), y = JSON.stringify(b); if 
     });
 
     group('THE SHELF');
-    check('three companies and DOUBLE EIGHT; after each battle the first leaves and the next comes in at the end; seven battles bring it round, each company on it for three of them', () => {
-        const r = J(`(() => { shopShelfAt = 0; const out = []; for (let i = 0; i < 8; i++) { out.push([shopShelf().map(p => p.id).join(' '), shopShelfNext().id]); shopShelfTurn(); } return out; })()`);
-        same(r.slice(0, 2), [['grudge motherwall morewatt double8', 'kelvin'], ['motherwall morewatt kelvin double8', 'honeybane']], 'the first two'); same(r[7], r[0], 'round again');
-        for (const m of SIX) same(r.slice(0, 7).filter(x => x[0].split(' ').indexOf(m) >= 0).length, 3, m + ' on the shelf'); ok(r.every(x => / double8$/.test(x[0])), 'DOUBLE EIGHT left');
-        for (let i = 0; i < 7; i++) same(r[i + 1][0].split(' ')[2], r[i][1], 'the one said to come in');
+    check('three companies and DOUBLE EIGHT; after each battle the first leaves and the next comes in at the end; eight battles bring it round (GLYPH the eighth, tests/glyph.js), each company on it for three of them', () => {
+        const r = J(`(() => { shopShelfAt = 0; const out = []; for (let i = 0; i < 9; i++) { out.push([shopShelf().map(p => p.id).join(' '), shopShelfNext().id]); shopShelfTurn(); } return out; })()`);
+        same(r.slice(0, 2), [['grudge motherwall morewatt double8', 'kelvin'], ['motherwall morewatt kelvin double8', 'honeybane']], 'the first two'); same(r[8], r[0], 'round again');
+        for (const m of SIX.concat('glyph')) same(r.slice(0, 8).filter(x => x[0].split(' ').indexOf(m) >= 0).length, 3, m + ' on the shelf'); ok(r.every(x => / double8$/.test(x[0])), 'DOUBLE EIGHT left');
+        for (let i = 0; i < 8; i++) same(r[i + 1][0].split(' ')[2], r[i][1], 'the one said to come in');
     });
     check('the shelf turns when a battle is over, won, lost or run from, not in the test chamber', () => {
         const src = run('_cbMarketEnd.toString()'); ok(/shopShelfTurn\(\)/.test(src), 'not turned at a battle\'s end'); ok(src.indexOf('shopShelfTurn') > src.indexOf('if (!result)'), 'turned with no battle over');
     });
     check('the shelf is the run\'s: saved, loaded, a new game at the first; a save without it, or with nonsense, at the first', () => {
         same(J(`(() => { equipReset(); shopShelfAt = 4; const s = JSON.parse(JSON.stringify(equipSaveCollect())); shopShelfAt = 0; equipSaveApply(s); const a = shopShelfAt; equipReset(); const b = [shopShelfAt, 'shelf' in equipSaveCollect()]; const c = [undefined, null, -1, 1.5, 'x', NaN, {}, 10].map(v => { shopShelfAt = 3; equipSaveApply({ hand: [], found: [], shelf: v }); return shopShelfAt; }); equipReset(); return [a, b, c]; })()`),
-            [4, [0, false], [0, 0, 0, 0, 0, 0, 0, 3]], 'the shelf');
+            [4, [0, false], [0, 0, 0, 0, 0, 0, 0, 2]], 'the shelf');
     });
     check('a pack given (a chest\'s, a robot\'s first win) is one of the seven, any of them', () => {
         same(J('[0, 0.15, 0.29, 0.43, 0.58, 0.72, 0.86, 0.9999].map(v => equipPackPrize(() => v).id)'), SIX.concat('newpeak'), 'the prize'); same(run('CIRCUIT.reward.pack'), 'company', 'a robot\'s'); same(J('CHESTS.packs'), SIX, 'a chest\'s');

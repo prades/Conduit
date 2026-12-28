@@ -22,7 +22,7 @@ function cardLuckMult(m, source) {
 function cardSpareOn(f, n) { if (f && n > 0) f._cbSpare = { r: _cb.round, n: (f._cbSpare && f._cbSpare.r === _cb.round ? f._cbSpare.n : 0) + n }; }
 function cardSpareSplit(f, L) {   // the energy on f as its round ends: [what stays, what lapses]
     if (typeof habitHolds === "function" && habitHolds(f)) return [L.slice(), []];   // (A MOLLUSK keeps every element: js/habits.js)
-    let n = f._cbSpare && f._cbSpare.r === _cb.round ? f._cbSpare.n : 0; const keep = [], gone = []; for (const el of L) (el === f.element || (el === ENERGY_NONE && n-- > 0) ? keep : gone).push(el); return [keep, gone];
+    let n = f._cbSpare && f._cbSpare.r === _cb.round ? f._cbSpare.n : 0; const keep = [], gone = []; for (const el of L) (energyIs(el, f.element) || (el === ENERGY_NONE && n-- > 0) ? keep : gone).push(el); return [keep, gone];
 }
 // HUDDLE on a blow (js/helpers.js applyDamage): a hit on one of yours that is huddled, from anything not of your side: what it is multiplied by; the huddle is spent
 function cardBattleTeamSoft(target, source, amount) {

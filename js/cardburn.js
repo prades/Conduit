@@ -79,7 +79,7 @@ function cardBurnTop(H, n) {   // the top n cards of a deck burned, by the other
     return out;
 }
 function cardBurnList(H) { const o = { energy: [], tactic: [] }; for (const id of (H && H.tc && H.tc.gone) || []) (typeof tacticIs === "function" && tacticIs(id) ? o.tactic : o.energy).push(id); return o; }
-function cardIsFire(kind, id) { return kind === "energy" ? id === "fire" : typeof tacticElement === "function" && tacticElement(id) === "fire"; }
+function cardIsFire(kind, id) { return kind === "energy" ? energyIs(id, "fire") : typeof tacticElement === "function" && tacticElement(id) === "fire"; }
 // FLASHPOINT (js/cardbattle.js _cbModHitOne, once an attack, after its fire has spread): the top card of the other side's deck burned for each enemy of its follower's on fire
 function cardFlashBurn(source) {
     const T = _cb.turn; if (!source || _cb.flashAt === T) return 0; _cb.flashAt = T;
@@ -211,7 +211,7 @@ function cardIceN(H) { return cardIceList(H).length; }
 function _cwIceAdd(H, c) { const T = H.tc; if (!T.ice) { T.ice = c; T.iceMore = []; } else (T.iceMore = T.iceMore || []).push(c); return c; }
 function _cwIceDel(H, c) { const T = H.tc; if (T.ice === c) { T.ice = (T.iceMore && T.iceMore.shift()) || null; return true; } const i = (T.iceMore || []).indexOf(c); if (i < 0) return false; T.iceMore.splice(i, 1); return true; }
 function cardIceCap(H) { const L = H === _cb ? _cbSquad().filter(u => u && u.isFollower && _cbAlive(u)) : (_cb.foes || []).filter(a => a && !a.dead && a.health > 0); return Math.max(1, L.filter(u => u.element === "ice").length); }
-function cardIceBank(H) { return typeof cardBattleStoreOn === "function" && cardBattleStoreOn() && !!H && !!H.en ? _cbStoreOf(H).filter(el => el === "ice").length : Infinity; }   // (its bank's ICE energy)
+function cardIceBank(H) { return typeof cardBattleStoreOn === "function" && cardBattleStoreOn() && !!H && !!H.en ? _cbStoreOf(H).filter(el => energyIs(el, "ice")).length : Infinity; }   // (its bank's ICE energy: a TWO IN ONE with ICE is one)
 function cardIceRoom(H) { return Math.max(0, Math.min(cardIceCap(H), cardIceBank(H)) - cardIceN(H)); }   // (how many more may go on)
 function cardIceWaitedOf(c) { return c ? Math.max(0, (_cb.round | 0) - c.r) : 0; }
 function cardIceWaited(H) { return cardIceWaitedOf(cardIce(H)); }   // (the rounds its oldest has waited: DEEP FREEZE)
@@ -461,7 +461,7 @@ function cardGabionCut(target) { const G = target._cbGabion; return !G ? 0 : Mat
 function cardPaidNote(H, paid) { const E = H && H.en; if (!E || !paid || !paid.length) return paid; if (!E.spent || E.spent.r !== _cwRoundKey()) E.spent = { r: _cwRoundKey(), L: [] }; if (E.spent.L.indexOf(paid) < 0) E.spent.L.push(paid); return paid; }
 function cardPaidBack(H, paid, only) {   // 1 energy of a price paid, from the discard pile into its side's deck: its element, or null (only: of that element alone, js/habits.js RETURN)
     if (!paid || paid._un || !H || !H.en || H.en.gives || !cardWaysOn()) return null; const D = _cbDiscardOf(H).energy;
-    for (let j = 0; j < paid.length; j++) { const el = paid[j]; if (only && el !== only) continue; const i = D.indexOf(el) < 0 ? -1 : H.en.used.lastIndexOf(el); if (i < 0) continue; H.en.used.splice(i, 1); _cbPaidCut(paid, j); cardDeckIn(H, "e", el); return el; }
+    for (let j = 0; j < paid.length; j++) { const el = paid[j]; if (only && !energyIs(el, only)) continue; const i = D.indexOf(el) < 0 ? -1 : H.en.used.lastIndexOf(el); if (i < 0) continue; H.en.used.splice(i, 1); _cbPaidCut(paid, j); cardDeckIn(H, "e", el); return el; }
     return null;
 }
 function _cwHomeSay(H, what, el, at, w) {   // an energy come home: in the log, and over the one it is about

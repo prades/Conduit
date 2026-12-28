@@ -13817,12 +13817,16 @@ function cardMakerEls(m) { return CARD_MAKERS[m] && CARD_MAKERS[m].els ? CARD_MA
 function cardElInk(el, light) { return (CARD_EL_INK[el] || CARD_EL_INK.none)[light ? 1 : 0]; }
 function cardEnergyFrame(m, el) { const f = "frame-" + m + "-energy-" + el; return typeof IMG_GOODS === "undefined" || IMG_GOODS[f] ? f : "frame-" + m + "-energy"; }
 const GLYPH_WORD = "M0 0H10V4H4V10H6.4V8.4H5.4V6H10V14H0ZM12 0H16V10H22V14H12ZM24 0H27.6V5H30.4V0H34V8.500H31V14H27V8.500H24ZM36 0H46V9H40V14H36ZM40 3.400V5.700H42.400V3.400ZM48 0H52V5H54V0H58V14H54V9H52V14H48Z";
-function cardGlyphHTML(els, name) {
-    const c = els.map(e => cardElInk(e)), n = els.map(e => typeof energyLabel === "function" ? energyLabel(e) : String(e).toUpperCase()), sub = GLYPH_LOGO.split("Z").filter(Boolean).map(d => d + "Z");
-    const lit = (q, k) => '<path d="' + q.join("") + '" fill="' + k + '"/>', at = d => { const v = d.match(/-?[\d.]+/g).map(Number), x = v.filter((_, i) => !(i & 1)), y = v.filter((_, i) => i & 1); return [Math.min(...x), Math.min(...y)]; }, W = { a: [], b: [], s: [] };
+function _cmGlyph(els) {
+    const c = els.map(e => cardElInk(e)), sub = GLYPH_LOGO.split("Z").filter(Boolean).map(d => d + "Z"), lit = (q, k) => '<path d="' + q.join("") + '" fill="' + k + '"/>', at = d => { const v = d.match(/-?[\d.]+/g).map(Number), x = v.filter((_, i) => !(i & 1)), y = v.filter((_, i) => i & 1); return [Math.min(...x), Math.min(...y)]; }, W = { a: [], b: [], s: [] };
     sub.slice(1).forEach(d => { const [x, y] = at(d); W[x > 130 ? "s" : y < 60 ? "a" : "b"].push(d); });
-    return '<div class="fc-card mk mk-glyph ly-energy no-cost" style="--ec:' + c[0] + '"><svg class="fc-glyph" viewBox="29.8 2 140.4 196" preserveAspectRatio="none" role="img" aria-label="' + _cfaceEsc(name || n.join(" OR ")) + ' ENERGY"><path d="' + sub[0] + '" fill="#0a0a0b"/>' + lit(W.s, "#fff") + lit(W.a, c[0]) + lit(W.b, c[1])
-        + '<g transform="translate(89 0) skewX(-2.7) rotate(1.3)" font-family="MK Archivo, sans-serif" font-weight="900" text-anchor="middle" font-size="13.5">' + n.map((t, i) => '<text x="4.5" y="' + (i ? 109 : 96) + '" fill="' + c[i] + '">' + _cfaceEsc(t) + "</text>").join("") + "</g>"
+    return { c, base: '<path d="' + sub[0] + '" fill="#0a0a0b"/>', lit: lit(W.s, "#fff") + lit(W.a, c[0]) + lit(W.b, c[1]) };
+}
+function cardGlyphMark(els) { const G = _cmGlyph(els); return '<svg viewBox="29.8 2 140.4 196" width="24" height="24">' + G.base + G.lit + "</svg>"; }
+function cardGlyphHTML(els, name) {
+    const G = _cmGlyph(els), c = G.c, n = els.map(e => typeof energyLabel === "function" ? energyLabel(e) : String(e).toUpperCase());
+    return '<div class="fc-card mk mk-glyph ly-energy no-cost" style="--ec:' + c[0] + '"><svg class="fc-glyph" viewBox="29.8 2 140.4 196" preserveAspectRatio="none" role="img" aria-label="' + _cfaceEsc(name || n.join(" OR ")) + ' ENERGY">' + G.base + G.lit
+        + '<g transform="translate(89 0) skewX(-2.7) rotate(1.3)" font-family="MK Archivo, sans-serif" font-style="normal" font-weight="900" text-anchor="middle" font-size="13.5">' + n.map((t, i) => '<text x="4.5" y="' + (i ? 109 : 96) + '" fill="' + c[i] + '">' + _cfaceEsc(t) + "</text>").join("") + "</g>"
         + '<g transform="translate(47 173.5) rotate(5.3) skewX(-2.7) scale(0.74)"><path fill="#fff" fill-rule="evenodd" d="' + GLYPH_WORD + '"/></g></svg><div class="fc-frame"></div></div>';
 }
 const CARD_LAYOUT_ROOM = { direct: 118 };
@@ -14064,6 +14068,8 @@ function cardOrbSVG(o) {
 }
 function cardOrbOf(f, kind, id, card) {
     const n = card && card.querySelector ? card.querySelector(".fc-card .fc-name") : null, svg = (h, s) => String(h).replace("<svg", '<svg width="' + s + '" height="' + s + '"'), pic = (u, s) => ({ s, icon: '<image href="' + _cfaceEsc(u) + '" width="' + s + '" height="' + s + '"/>' });
+    if (kind === "energy" && typeof energyParts === "function" && energyParts(id))
+        return { name: energyLabel(id), col: energyColor(id), s: 74, icon: svg(cardGlyphMark(energyParts(id)), 74) };
     if (kind === "energy")
         return Object.assign({ name: (typeof energyLabel === "function" ? energyLabel(id) : id) + " ENERGY", col: _cfElCol(id) || "#c3cee6" }, pic(imgSrc("img/cards/energy_" + id + ".png"), 78));
     const name = n ? n.textContent : kind === "walk" ? "MOVE" : kind === "block" ? "BLOCK" : String(kind), k = card && card.style && card.style.getPropertyValue ? card.style.getPropertyValue("--k") : "";
@@ -16164,7 +16170,7 @@ function equipSaveApply(d) {
     if (!d || typeof d !== "object")
         return false;
     const ids = a => (Array.isArray(a) ? a : []).filter((x, i, all) => typeof x === "string" && equipOwns(x) && all.indexOf(x) === i);
-    shopShelfAt = Number.isInteger(d.shelf) && d.shelf >= 0 ? d.shelf % EQUIP_PACKS_MAKER.length : 0;
+    shopShelfAt = Number.isInteger(d.shelf) && d.shelf >= 0 ? d.shelf % SHOP_MAKERS.length : 0;
     equipOwnedSet();
     _equipRetiredOwed = null;
     for (const x of [].concat(Array.isArray(d.hand) ? d.hand : [], Array.isArray(d.found) ? d.found : []))
@@ -16238,16 +16244,18 @@ const EQUIP_PACKS = [EQUIP_PACK, EQUIP_PACK2, EQUIP_PACK3];
 const EQUIP_PACKS_MAKER = [["grudge", "GRUDGE HEAVY"], ["motherwall", "MOTHERWALL"], ["morewatt", "MOREWATT!"], ["kelvin", "KELVIN+CROSS"], ["honeybane", "HONEYBANE"], ["elsewhere", "ELSEWHERE"], ["newpeak", "NEWPEAK"]].map(([m, name]) => ({
     id: m, maker: m, name, price: 100, size: 4, energy: 4, tactics: true, kinds: [], rarities: { unrefined: 60, refined: 30, precision: 10, prototype: 5 }, guaranteed: { rarity: m === "newpeak" ? "refined" : "precision", count: 1, orHigher: true }, keep: "run", unlockNeedsFind: true,
 }));
+const EQUIP_PACK_GLYPH = { id: "glyph", maker: "glyph", name: "GLYPH", price: 60, size: 0, energy: 4, energyOnly: true, tactics: false, kinds: [], rarities: {}, guaranteed: { rarity: "unrefined", count: 0 }, keep: "run", unlockNeedsFind: true };
+const SHOP_MAKERS = EQUIP_PACKS_MAKER.concat(EQUIP_PACK_GLYPH);
 const SHOP_SHELF = { makers: 3 };
 let shopShelfAt = 0;
-function shopShelfMakers() { const n = EQUIP_PACKS_MAKER.length; return Array.from({ length: SHOP_SHELF.makers }, (_, i) => EQUIP_PACKS_MAKER[(shopShelfAt + i) % n]); }
+function shopShelfMakers() { const n = SHOP_MAKERS.length; return Array.from({ length: SHOP_SHELF.makers }, (_, i) => SHOP_MAKERS[(shopShelfAt + i) % n]); }
 function shopShelf() { return shopShelfMakers().concat(EQUIP_PACK3); }
-function shopShelfNext() { return EQUIP_PACKS_MAKER[(shopShelfAt + SHOP_SHELF.makers) % EQUIP_PACKS_MAKER.length]; }
-function shopShelfTurn() { shopShelfAt = (shopShelfAt + 1) % EQUIP_PACKS_MAKER.length; return shopShelfAt; }
+function shopShelfNext() { return SHOP_MAKERS[(shopShelfAt + SHOP_SHELF.makers) % SHOP_MAKERS.length]; }
+function shopShelfTurn() { shopShelfAt = (shopShelfAt + 1) % SHOP_MAKERS.length; return shopShelfAt; }
 function equipPackPrize(rnd) { return EQUIP_PACKS_MAKER[Math.floor((rnd || Math.random)() * EQUIP_PACKS_MAKER.length) % EQUIP_PACKS_MAKER.length]; }
-function equipPackById(id) { return EQUIP_PACKS.find(p => p.id === id) || EQUIP_PACKS_MAKER.find(p => p.id === id) || null; }
+function equipPackById(id) { return EQUIP_PACKS.find(p => p.id === id) || SHOP_MAKERS.find(p => p.id === id) || null; }
 function equipPackOf(c) { return c && c.pack ? equipPackById(c.pack) : null; }
-function equipPackOnSale(pack) { return !!pack && Number.isFinite(pack.price) && pack.price >= 0 && !!pack.rarities && !!pack.guaranteed && pack.size > 0; }
+function equipPackOnSale(pack) { return !!pack && Number.isFinite(pack.price) && pack.price >= 0 && !!pack.rarities && !!pack.guaranteed && (pack.size > 0 || (!!pack.energyOnly && pack.energy > 0)); }
 function equipPacksOnSale() { return EQUIP_PACKS.filter(equipPackOnSale); }
 function equipPacksOpen() { return equipPacksOnSale().concat(EQUIP_PACKS_MAKER).filter(p => !equipPackLocked(p)); }
 function equipPackLocked(pack) {
@@ -16292,6 +16300,8 @@ function equipPackRoll(seed, pack) {
     if (!equipPackOnSale(pack) || equipPackLocked(pack))
         return null;
     const rnd = Number.isFinite(seed) ? equipRng(seed) : Math.random;
+    if (pack.energyOnly)
+        return [];
     const pool = equipPackDeals(pack);
     if (pool.length < pack.size)
         return null;
@@ -16376,7 +16386,7 @@ function equipPackOpen(seed, pack, free, quiet) {
     const energy = typeof energyPackDeal === "function" ? energyPackDeal(Number.isFinite(seed) ? equipRng(seed + 7919) : null, pack.energy || 0, pack.maker) : [];
     equipPackLast = { pack: pack.id, ids: ids.slice(), fresh, dupes, paid, energy, tactics };
     if (!quiet && typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
-        floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "PACK OPENED · " + ids.length + " CARDS", color: "#ffe733", life: 140, vy: -0.25, size: 14 });
+        floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "PACK OPENED · " + (pack.energyOnly ? energy.length + " TWO IN ONE ENERGY" : ids.length + " CARDS"), color: "#ffe733", life: 140, vy: -0.25, size: 14 });
     return ids;
 }
 const EQUIP_MARKET = {
@@ -16420,7 +16430,7 @@ function shopBaseValue(key) {
     if (k === "equip")
         return equipMarketValue(equipCard(key));
     if (k === "energy")
-        return typeof energyElementOk === "function" && energyElementOk(deckKeyId(key)) ? EQUIP_MARKET.energy : 0;
+        return typeof energyIdElements === "function" && energyIdElements(deckKeyId(key)).length ? EQUIP_MARKET.energy : 0;
     if (k === "tactic") {
         const id = deckKeyId(key);
         return typeof tacticIs === "function" && tacticIs(id) ? EQUIP_MARKET.values[tacticRarity(id)] || 0 : typeof TACTIC_CUT !== "undefined" && Object.prototype.hasOwnProperty.call(TACTIC_CUT, id) ? EQUIP_MARKET.values[TACTIC_CUT[id]] || 0 : 0;
@@ -16450,7 +16460,7 @@ function shopSinglesKeys() {
     return eq.concat(tc, en);
 }
 function shopSellKeys() {
-    const en = typeof ELEMENTS !== "undefined" && typeof energyCount === "function" ? ELEMENTS.map(e => e.id).filter(el => el !== "none" && energyCount(el) > 0).map(deckKeyEnergy) : [];
+    const en = typeof ELEMENTS !== "undefined" && typeof energyCount === "function" ? energyHeld().filter(el => el !== "none").map(deckKeyEnergy) : [];
     return _shopByRarity(Object.values(equipCards()).filter(c => !c.test && shopOwned(c.id) > 0)).map(c => c.id).concat(typeof tacticIds === "function" ? tacticIds().map(deckKeyTactic).filter(k => shopOwned(k) > 0) : [], en);
 }
 function _shopHave() { return typeof shardCount === "number" ? shardCount : 0; }
@@ -16458,6 +16468,8 @@ function shopBuyWhyNot(key) {
     const k = shopKind(key), v = shopValue(key);
     if (!k || !(v > 0) || !shopCard(key))
         return "NO SUCH CARD";
+    if (k === "energy" && energyParts(deckKeyId(key)))
+        return "ONLY IN GLYPH'S PACK";
     if (k === "equip") {
         const c = equipCard(key), pk = equipPackOf(c);
         if (c.test)
@@ -16578,11 +16590,18 @@ function energySig(f) { return energyFor(f) ? energySlots(f).join() + "/" + ener
 function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none && !e.nocard); }
 const ENERGY_NEUTRAL = { start: 10 };
 let energyNeutralGiven = false;
-function energyCardOk(el) { return energyElementOk(el) || el === ENERGY_NONE; }
+const ENERGY_PAIR = "+";
+function energyPairId(a, b) { const at = el => ELEMENTS.findIndex(e => e.id === el); return energyElementOk(a) && energyElementOk(b) && a !== b ? (at(a) < at(b) ? a + ENERGY_PAIR + b : b + ENERGY_PAIR + a) : null; }
+function energyParts(id) { if (typeof id !== "string" || id.indexOf(ENERGY_PAIR) < 0)
+    return null; const p = id.split(ENERGY_PAIR); return p.length === 2 && energyPairId(p[0], p[1]) === id ? p : null; }
+function energyIs(id, el) { return id === el || (typeof id === "string" && id.indexOf(ENERGY_PAIR) > 0 && !!el && id.split(ENERGY_PAIR).indexOf(el) >= 0); }
+function energyAs(id, el) { const p = energyParts(id); return !p ? id : p.indexOf(el) >= 0 ? el : p[0]; }
+function energyIdElements(id) { return energyParts(id) || (energyElementOk(id) ? [id] : []); }
+function energyCardOk(el) { return energyElementOk(el) || el === ENERGY_NONE || !!energyParts(el); }
 function energyNeutralStart() { if (energyNeutralGiven || typeof energySacrificeOn !== "function" || !energySacrificeOn())
     return false; energyNeutralGiven = true; energyAdd(ENERGY_NONE, ENERGY_NEUTRAL.start); return true; }
-function energyLabel(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.label : "NO"; }
-function energyColor(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.color : "#cfd8e3"; }
+function energyLabel(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null, p = e ? null : energyParts(el); return e ? e.label : p ? energyLabel(p[0]) + "/" + energyLabel(p[1]) : "NO"; }
+function energyColor(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null, p = e ? null : energyParts(el); return e ? e.color : p ? energyColor(p[0]) : "#cfd8e3"; }
 function energyCount(el) { return energyCardOk(el) ? Math.max(0, energyStock[el] | 0) : 0; }
 function energyTotal() { let n = 0; for (const el in energyStock)
     n += energyCount(el); return n; }
@@ -16616,7 +16635,11 @@ function energyMakerEach(el) { const out = []; for (const [m, n] of energyMakers
         out.push(m); while (out.length < energyCount(el))
     out.push(""); return out; }
 function energyHeldElements() { return energyHeld().filter(energyElementOk); }
-function energyHeld() { return (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => energyCount(el) > 0); }
+function energyOrder(more) {
+    const els = (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id), at = id => { const p = energyParts(id); return els.indexOf(p[0]) * 100 + els.indexOf(p[1]); };
+    return els.concat(energySacrificeOn() ? Array.from(new Set(Object.keys(energyStock).concat(more || []))).filter(id => energyParts(id)).sort((a, b) => at(a) - at(b)) : []);
+}
+function energyHeld() { return energyOrder().filter(el => energyCount(el) > 0); }
 function energyFor(f) { return !!f && f.isFollower === true; }
 function energySlotCount(f) { return energySacrificeOn() ? 0 : f && f.evolved ? ENERGY.evolvedSlots : ENERGY.unevolvedSlots; }
 function energySlots(f) { const n = energySlotCount(f), e = f && Array.isArray(f.energy) ? f.energy : [], out = []; for (let i = 0; i < n; i++)
@@ -16788,7 +16811,20 @@ function energyPackRoll(rnd, n, maker) {
         out.push(pool[Math.min(pool.length - 1, Math.floor(rnd() * pool.length))]);
     return out;
 }
-function energyPackDeal(rnd, n, maker) { const got = energyPackRoll(rnd, n, maker); for (const el of got)
+function energyPairRoll(rnd, n) {
+    rnd = rnd || Math.random;
+    const pool = energyPackPool(), pairs = [];
+    for (let i = 0; i < pool.length; i++)
+        for (let j = i + 1; j < pool.length; j++)
+            pairs.push(energyPairId(pool[i], pool[j]));
+    if (!pairs.length)
+        return energyPackRoll(rnd, n);
+    const out = [];
+    for (let i = 0; i < n; i++)
+        out.push(pairs[Math.min(pairs.length - 1, Math.floor(rnd() * pairs.length))]);
+    return out;
+}
+function energyPackDeal(rnd, n, maker) { const got = maker && typeof CARD_MAKERS !== "undefined" && CARD_MAKERS[maker] && CARD_MAKERS[maker].pair ? energyPairRoll(rnd, n) : energyPackRoll(rnd, n, maker); for (const el of got)
     energyAdd(el, 1, maker); return got; }
 function energyReset() { energyStock = {}; energyMakers = {}; energyNeutralGiven = false; energyNeutralStart(); }
 function energySaveCollect() { const o = {}; for (const el in energyStock)
@@ -16841,12 +16877,25 @@ function energyCardOf(el, maker) {
     if (el === ENERGY_NONE)
         return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,
             text: "IN YOUR DECK FOR A BATTLE: PAYS ANY COST BUT ONE THAT ASKS AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER: +10% TO ITS BASIC HIT · IT CANNOT EVOLVE A FOLLOWER" };
+    const two = energyParts(el);
+    if (two)
+        return { id: "energy:" + el, kind: "energy", el, maker: "glyph", name: energyLabel(el) + " ENERGY", rarity: null, text: "IN YOUR DECK FOR A BATTLE: ONE ENERGY THAT PAYS AS " + two.map(energyLabel).join(" OR AS ") + " · KEPT ON A FOLLOWER OF EITHER · IT CANNOT EVOLVE A FOLLOWER" };
     if (!energyElementOk(el))
         return null;
     return { id: "energy:" + el, kind: "energy", el, maker: maker === undefined ? energyMakerTop(el) : energyMakerOk(maker) ? maker : "", name: energyLabel(el) + " ENERGY", rarity: null,
         text: energySacrificeOn() ? "IN YOUR DECK FOR A BATTLE: " + energyLabel(el) + " FOR AN ATTACK · GIVEN UP FOR GOOD: A FOLLOWER AT ANY LEVEL EVOLVES INTO ITS " + energyLabel(el) + " FORM"
             : energyLabel(el) + " FOR AN EGG: IT EVOLVES WITH IT AT LV " + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + " (USED UP) · " + energyLabel(el) + " FORMS: THEIR NEXT ATTACK" };
 }
+function energyIcon(id, px, col) {
+    if (typeof iconSVG !== "function" || typeof ELEMENT_ICON === "undefined")
+        return "";
+    const p = energyParts(id), one = (el, c, s) => iconSVG(ELEMENT_ICON[el] || el, c, s);
+    if (!p)
+        return one(id, col || "#ffffff", px);
+    const bare = el => one(el, col || "#ffffff", 24).replace(/^<svg[^>]*>|<\/svg>$/g, "");
+    return '<svg class="ix-icon ix-duo" data-ix="duo" width="' + Math.round(px * 1.8) + '" height="' + px + '" viewBox="0 0 44 24" aria-hidden="true"><g>' + bare(p[0]) + '</g><g transform="translate(20 0)">' + bare(p[1]) + "</g></svg>";
+}
+function energyDuo(id) { const p = energyParts(id); return p ? { cls: " duo", css: ";--e2:" + energyColor(p[1]) } : { cls: "", css: "" }; }
 function energyCardEl(id) { return typeof id === "string" && id.indexOf("energy:") === 0 ? id.slice(7) : null; }
 const ENERGY_GLYPHS = {
     fire: '<path d="M12 2c.4 3.4-3.6 5-3.6 9 0 1.1.4 2 1 2.6-1.4-.4-2.4-1.6-2.6-3C5.4 12.3 5 14 5 15.3 5 19 8.1 22 12 22s7-3 7-6.7C19 9.6 13.9 7.4 12 2z"/>',
@@ -17173,11 +17222,11 @@ function deckElements(d) {
     let top = 0;
     if (d && d.cards)
         for (const key in d.cards)
-            if (deckKeyKind(key) === "energy" && deckKeyId(key) !== "none") {
-                const el = deckKeyId(key);
-                by[el] = (by[el] || 0) + deckHas(d, key);
-                top = Math.max(top, by[el]);
-            }
+            if (deckKeyKind(key) === "energy")
+                for (const el of energyIdElements(deckKeyId(key))) {
+                    by[el] = (by[el] || 0) + deckHas(d, key);
+                    top = Math.max(top, by[el]);
+                }
     if (!top && d && d.cards)
         for (const key in d.cards)
             if (deckKeyKind(key) === "tactic") {
@@ -17189,16 +17238,20 @@ function deckElements(d) {
             }
     return top ? Object.keys(by).filter(el => by[el] === top) : [];
 }
+function deckEnergyOf(d, el) { let n = 0; if (d && d.cards)
+    for (const key in d.cards)
+        if (deckKeyKind(key) === "energy" && energyIs(deckKeyId(key), el))
+            n += deckHas(d, key); return n; }
 function deckCanPay(d, key) {
     if (deckKeyKind(key) !== "tactic")
         return true;
     const id = deckKeyId(key), own = tacticNeedsOwn(id);
-    return deckCount(d, "energy") >= tacticCost(id) && (!own || deckHas(d, deckKeyEnergy(own)) > 0);
+    return deckCount(d, "energy") >= tacticCost(id) && (!own || deckEnergyOf(d, own) > 0);
 }
 function deckFitReasons(d, key) {
     const out = [], k = deckKeyKind(key), els = deckElements(d), id = k ? deckKeyId(key) : null;
     const el = k === "energy" ? id : k === "tactic" ? tacticElement(id) : deckFitEquipEl(typeof equipCard === "function" ? equipCard(key) : null);
-    if (el && els.indexOf(el) >= 0)
+    if (el && els.some(x => energyIs(el, x)))
         out.push("SAME ELEMENT");
     if (d && d.cards)
         for (const other in d.cards) {
@@ -17209,7 +17262,7 @@ function deckFitReasons(d, key) {
                 continue;
             if (k === "tactic" && deckFitPair(id, oid))
                 out.push("WORKS WITH " + od.name);
-            if (k === "energy" && tacticNeedsOwn(oid) === id)
+            if (k === "energy" && tacticNeedsOwn(oid) && energyIs(id, tacticNeedsOwn(oid)))
                 out.push("PAYS FOR " + od.name);
         }
     return out;
@@ -22056,7 +22109,7 @@ function energyGemInit(container, el) {
 ;
 /* js/packopen.js */
 const PACK_OPEN = {
-    light: { pack1: "#2ff0dc", series2: "#b06bff", double8: "#ffcf1a", grudge: "#ff6a24", motherwall: "#ffc861", morewatt: "#ff4fc0", kelvin: "#8fdcff", honeybane: "#a6e84a", elsewhere: "#a35bff", newpeak: "#3fe0ae" },
+    light: { pack1: "#2ff0dc", series2: "#b06bff", double8: "#ffcf1a", grudge: "#ff6a24", motherwall: "#ffc861", morewatt: "#ff4fc0", kelvin: "#8fdcff", honeybane: "#a6e84a", elsewhere: "#a35bff", newpeak: "#3fe0ae", glyph: "#f2f4ff" },
     rarity: ["#c3d2ee", "#c3d2ee", "#4fd2ff", "#ffd23a", "#ff5ad6", "#a98bff", "#8ffcff"],
     hot: 3,
     W: 340, H: 476,
@@ -22077,7 +22130,7 @@ function packOpenWarm() { if (typeof Image === "undefined" || typeof IMG_PACKS =
 function packOpenCan(rv) {
     if (typeof glassOn !== "function" || !glassOn() || typeof Element === "undefined" || !Element.prototype || typeof Element.prototype.animate !== "function" || typeof Animation === "undefined" || !("finished" in Animation.prototype) || typeof Promise === "undefined")
         return false;
-    if (!packHasArt(rv.pack) || !rv.ids.length)
+    if (!packHasArt(rv.pack) || !(rv.ids.length || (_poTwo(rv) && (rv.energy || []).length)))
         return false;
     return rv.ids.every(id => typeof equipPackIsTactic === "function" && equipPackIsTactic(id)) && (!(rv.energy || []).length || (typeof energySacrificeOn === "function" && energySacrificeOn()));
 }
@@ -22175,6 +22228,14 @@ function _poCards(rv, later) {
 }
 function _poEnergy(list) { const n = {}; for (const el of list)
     n[el] = (n[el] || 0) + 1; return Object.entries(n).sort((a, b) => b[1] - a[1]); }
+function _poTwo(rv) { const p = equipPackById(rv.pack); return !!(p && p.energyOnly); }
+function _poPairs(rv, later) {
+    const by = new Map();
+    for (const el of rv.energy || [])
+        by.set(el, (by.get(el) || 0) + 1);
+    return Array.from(by).map(([el, n]) => { let have = energyCount(el); for (const q of later || [])
+        have -= (q.energy || []).filter(x => x === el).length; return { id: "energy:" + el, c: energyCardOf(el), n, have: Math.max(n, have), bars: 1, word: energyParts(el) ? "TWO IN ONE" : "ENERGY", col: energyColor(el) }; }).filter(x => x.c);
+}
 const _poCol = bars => PACK_OPEN.rarity[_poClamp(bars, 0, 6)];
 function _poCard(P, it, lite) {
     const e = _poEl("po-it po-card" + (lite ? " lite" : "")), aura = lite ? null : _poEl("po-aura", "", e), shake = _poEl("po-shake", "", e), flip = _poEl("po-flip", "", shake);
@@ -22197,9 +22258,9 @@ function _poCard(P, it, lite) {
     const t = _poEl("po-tag", "", e);
     e._low = it.n > 1 ? 36 : 14;
     t.style.marginTop = e._low + "px";
-    t.appendChild(_cdEl("span", "po-rar", equipRarityLabel(it.c)));
+    t.appendChild(_cdEl("span", "po-rar", it.word || equipRarityLabel(it.c)));
     t.appendChild(it.have > it.n ? _cdEl("span", "po-have", "YOU HAVE " + it.have) : _cdEl("span", "po-new", "NEW"));
-    e.style.setProperty("--rc", _poCol(it.bars));
+    e.style.setProperty("--rc", it.col || _poCol(it.bars));
     e.setAttribute("data-id", it.id);
     e._it = it;
     e._tag = t;
@@ -22404,7 +22465,7 @@ async function _poRun(P) {
     K.e.remove();
     const side = (P.w - O.W * big) / 2, ts = wide ? _poClamp((side - 60) / 2 / O.W, 0.18, 0.46) : 0.24, left = Math.ceil((n - 1) / 2), tray = i => wide ? { x: i < left ? side / 2 + (i - (left - 1) / 2) * (O.W * ts + 18) : P.w - side / 2 + (i - left - (n - 2 - left) / 2) * (O.W * ts + 18), y: mid.y, s: ts, r: 0 } : { x: P.w / 2 + (i - (n - 1) / 2) * O.W * ts * 1.16, y: P.h - 160, s: ts, r: 0 };
     for (let i = 0; i < n; i++) {
-        const c = cards[i], it = c._it, hot = i === n - 1 && it.bars >= O.hot, col = _poCol(it.bars), y = mid.y + big * O.H / 2;
+        const c = cards[i], it = c._it, hot = i === n - 1 && it.bars >= O.hot, col = it.col || _poCol(it.bars), y = mid.y + big * O.H / 2;
         P.at = "card" + i;
         if (hot) {
             P.ov.classList.add("tense");
@@ -22544,10 +22605,10 @@ function _poStart(ov, rv, skip) {
     P.skip.type = "button";
     _cdClick(P.skip, () => _poSkip(P));
     stage.appendChild(P.skip);
-    const its = _poCards(rv, rv.whole ? [] : _cdRevealQueue);
+    const two = _poTwo(rv), its = (two ? _poPairs : _poCards)(rv, rv.whole ? [] : _cdRevealQueue);
     if (rv.whole)
         its.sort((x, y) => y.bars - x.bars);
-    const light = _poCol(Math.max.apply(null, its.map(i => i.bars)));
+    const light = two ? a : _poCol(Math.max.apply(null, its.map(i => i.bars)));
     const begin = () => {
         const r = stage.getBoundingClientRect();
         P.w = Math.round(r.width) || (typeof innerWidth === "number" ? innerWidth : 1180);
@@ -22559,7 +22620,7 @@ function _poStart(ov, rv, skip) {
         cv.height = P.h * P.K;
         P.cards = its.map(it => _poCard(P, it, rv.whole));
         P.cards.slice().reverse().forEach(c => stage.insertBefore(c, P.hint));
-        P.chips = _poEnergy(rv.energy || []).map(([el, n]) => _poChip(P, el, n));
+        P.chips = (two ? [] : _poEnergy(rv.energy || [])).map(([el, n]) => _poChip(P, el, n));
         P.ready = Promise.race([Promise.all(Array.from(ov.querySelectorAll("img")).filter(i => !i.complete).map(i => new Promise(ok => { i.onload = i.onerror = ok; })).concat([pack.id, "back"].map(n => { packOpenWarm(); const i = _poWarm[n]; return !i || i.complete ? 0 : new Promise(ok => { i.addEventListener("load", ok); i.addEventListener("error", ok); }); }))), new Promise(ok => setTimeout(ok, 2500))]);
         P.cards.forEach(c => { _poPut(c, { x: P.w / 2, y: P.h * 0.42, s: 0.4, o: 0 }); c.style.visibility = "hidden"; });
         P.chips.forEach(c => _poPut(c, { x: P.w / 2, y: P.h * 0.7, o: 0 }));
@@ -22776,6 +22837,8 @@ function _cdChip(c, mini) {
 }
 function _cdKindCol(c) {
     const el = c.kind === "element" || c.kind === "ward" ? c.match : c.aura ? c.aura.el : c.el || null;
+    if (c.kind === "energy" && typeof energyParts === "function" && energyParts(el))
+        return energyColor(el);
     if (el)
         return ((typeof ELEMENTS !== "undefined" && ELEMENTS.find(e => e.id === el)) || {}).color || "#8fe3ff";
     if (c.kind === "player")
@@ -22960,10 +23023,12 @@ function _cdCollTactics() { return _cdGlassCards() && !_cdOpts.start && typeof d
 function _cdCollCard(id) { return typeof equipPackCard === "function" ? equipPackCard(id) : equipCard(id); }
 function _cdTacticHave(c) { const k = c.tacticId, own = tacticOwned(k), i = deckInUseIndex(), d = deckAt(i), n = d ? deckHas(d, deckKeyTactic(k)) : 0; return own ? "YOU OWN " + own + (n ? " \u00b7 " + n + " IN " + d.name : " \u00b7 NOT IN " + (d ? d.name : "YOUR DECK")) : "NOT YOURS YET \u00b7 IT COMES FROM PACKS AND THE CARD SHOP"; }
 function _cdPackKinds(pack) { return "CARDS FOR YOUR DECKS"; }
-function _cdPackGuarantee(pack) { if (pack.copies > 1)
+function _cdPackGuarantee(pack) { if (pack.energyOnly)
+    return "ANY TWO ELEMENTS YOU HAVE FOUND"; if (pack.copies > 1)
     return "TWO OF EACH"; return "ONE " + equipRarityLabel({ rarity: pack.guaranteed.rarity }) + (pack.guaranteed.orHigher ? " OR BETTER" : ""); }
 function _cdPackCards(pack) { return pack.size * (pack.copies > 1 ? pack.copies : 1) + (pack.energy || 0); }
-function _cdPackSub(pack) { return "◆" + pack.price + " · " + (pack.energy ? pack.energy + " ENERGY CHIPS AND " : "") + pack.size + " " + _cdPackKinds(pack) + ", ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? " · YOURS FOR GOOD · A BOX: " : " · THEY ARE FOUND FOR THIS RUN · ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD · A BOX: ") + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); }
+function _cdPackSub(pack) { if (pack.energyOnly)
+    return "◆" + pack.price + " · " + pack.energy + " TWO IN ONE ENERGY CARDS, EACH PAYS AS EITHER OF ITS TWO ELEMENTS · A BOX: " + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); return "◆" + pack.price + " · " + (pack.energy ? pack.energy + " ENERGY CHIPS AND " : "") + pack.size + " " + _cdPackKinds(pack) + ", ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? " · YOURS FOR GOOD · A BOX: " : " · THEY ARE FOUND FOR THIS RUN · ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD · A BOX: ") + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); }
 function _cdPackLeaves(pack) { return shopShelfMakers()[0] === pack ? " · GONE AFTER YOUR NEXT BATTLE: " + shopShelfNext().name + " COMES IN" : ""; }
 function _cdArmed(key) { return !!_cdArm && _cdArm.id === key && _cdNow() < _cdArm.until; }
 function _cdTwoTaps(key, fn) { return () => { if (_cdArmed(key)) {
@@ -23547,7 +23612,7 @@ function _cdGsPacks(body) {
             body.appendChild(last);
     }
 }
-const _CD_PACK_COL = { grudge: ["#ff6a24", "#2a1a14"], motherwall: ["#ffc861", "#46512c"], morewatt: ["#ff4fc0", "#3a1a78"], kelvin: ["#8fdcff", "#1a2836"], honeybane: ["#e8b84a", "#1f5a1c"], elsewhere: ["#a35bff", "#3a1a8a"], newpeak: ["#3fe0ae", "#006a4e"], double8: ["#ffd21a", "#c8101a"] };
+const _CD_PACK_COL = { grudge: ["#ff6a24", "#2a1a14"], motherwall: ["#ffc861", "#46512c"], morewatt: ["#ff4fc0", "#3a1a78"], kelvin: ["#8fdcff", "#1a2836"], honeybane: ["#e8b84a", "#1f5a1c"], elsewhere: ["#a35bff", "#3a1a8a"], newpeak: ["#3fe0ae", "#006a4e"], glyph: ["#ffffff", "#17171b"], double8: ["#ffd21a", "#c8101a"] };
 function _cdGsPackTile(pack) {
     const col = _CD_PACK_COL[pack.id] || ["#20d8c8", "#0a6b78"], t = _cdGsPane("gs-pack", col[0]);
     t.style.setProperty("--k2", col[1]);
@@ -23566,8 +23631,8 @@ function _cdGsPackTile(pack) {
     const off = shopShelfMakers()[0] === pack;
     info.appendChild(_cdEl("div", "gs-kicker" + (off ? " gs-off" : ""), off ? "GONE AFTER YOUR NEXT BATTLE" : pack.maker ? "BOOSTER PACK" : "ALWAYS ON SALE"));
     info.appendChild(_cdEl("div", "gs-packname", pack.name));
-    info.appendChild(_cdEl("div", "gs-packline", pack.size * (pack.copies > 1 ? pack.copies : 1) + " CARDS" + (pack.energy ? " + " + pack.energy + " ENERGY" + (pack.maker && typeof cardMakerEls === "function" && cardMakerEls(pack.maker).length < 4 ? " · " + cardMakerEls(pack.maker).map(energyLabel).join(", ") : " CHIPS") : "")));
-    info.appendChild(_cdEl("div", "gs-packkinds", "ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? "" : " · FOUND FOR THIS RUN, ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD")));
+    info.appendChild(_cdEl("div", "gs-packline", pack.energyOnly ? pack.energy + " TWO IN ONE ENERGY CARDS" : pack.size * (pack.copies > 1 ? pack.copies : 1) + " CARDS" + (pack.energy ? " + " + pack.energy + " ENERGY" + (pack.maker && typeof cardMakerEls === "function" && cardMakerEls(pack.maker).length < 4 ? " · " + cardMakerEls(pack.maker).map(energyLabel).join(", ") : " CHIPS") : "")));
+    info.appendChild(_cdEl("div", "gs-packkinds", pack.energyOnly ? "EACH PAYS AS EITHER OF ITS TWO" : "ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? "" : " · FOUND FOR THIS RUN, ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD")));
     info.appendChild(_cdPackOpenBtn(pack, true));
     info.appendChild(_cdPackBoxBtn(pack, true));
     t.appendChild(info);
@@ -24374,11 +24439,11 @@ function _cdDecksBody(body, sec) {
         body.appendChild(row);
     };
     sec("ENERGY CHIPS", "FROM YOUR STOCK · ALL THE ENERGY A BATTLE GIVES YOU: EACH FOLLOWER IN TURN PULLS ONE OF ITS OWN ELEMENT, ELSE ANY · SPENT, IT IS GONE TILL THE BATTLE ENDS");
-    const els = (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => typeof energyCardOk === "function" && energyCardOk(el) && (energyCount(el) > 0 || deckHas(ed, deckKeyEnergy(el))));
+    const els = _cdGdEnergyEls(ed);
     if (!els.length)
         body.appendChild(_cdEl("div", "cd-note", "NO ENERGY CHIPS IN YOUR STOCK · PACKS AND THE WORLD BRING THEM"));
     for (const el of els)
-        line(deckKeyEnergy(el), energyLabel(el) + " ENERGY CHIP", el === "none" ? "NO ELEMENT'S · ITS ENERGY PAYS ANY COST BUT AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER" : "ELEMENT · " + energyLabel(el), energyColor(el));
+        line(deckKeyEnergy(el), energyLabel(el) + " ENERGY CHIP", energyParts(el) ? "TWO IN ONE · PAYS AS " + energyParts(el).map(energyLabel).join(" OR AS ") : el === "none" ? "NO ELEMENT'S · ITS ENERGY PAYS ANY COST BUT AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER" : "ELEMENT · " + energyLabel(el), energyColor(el));
     sec("CARDS", "DRAWN AS YOUR TURN BEGINS, FIVE AT FIRST, THEN AS MANY AS YOUR INSTINCT LEVEL · PLAYED FROM THE HAND ON A FOLLOWER · A CLASS CARD FREE FOR ITS CLASS, ONE MORE ENERGY FOR ANY OTHER · PAID FROM YOUR HAND'S ENERGY AND ITS OWN, NEVER ITS ACTION · MORE COME IN THE PACKS");
     for (const id of tacticIds()) {
         const d = tacticDef(id);
@@ -24393,9 +24458,10 @@ let _cdGdSay = null, _cdGdDragging = null;
 const CD_GD = { start: 8, hold: 280, say: 2600, pips: 6 };
 function _cdGlassDeck() { return !_cdOpts.shop && _cdTab === "decks" && typeof glassOn === "function" && glassOn() && typeof decksInGame === "function" && decksInGame(); }
 function _cdGlassCards() { return !_cdGlassShop() && !_cdGlassDeck() && typeof glassOn === "function" && glassOn(); }
-function _cdGdElIcon(el, size, col) { const id = (typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el]) || "neutral"; return typeof iconSVG === "function" ? iconSVG(id, col || (el && el !== "none" && typeof energyColor === "function" ? energyColor(el) : "#dfe7f5"), size || 16) : ""; }
+function _cdGdElIcon(el, size, col) { if (typeof energyParts === "function" && energyParts(el))
+    return energyIcon(el, size || 16); const id = (typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el]) || "neutral"; return typeof iconSVG === "function" ? iconSVG(id, col || (el && el !== "none" && typeof energyColor === "function" ? energyColor(el) : "#dfe7f5"), size || 16) : ""; }
 function _cdGdTCol(id) { const el = tacticElement(id); return el ? energyColor(el) : "#9fb0d0"; }
-function _cdGdEnergyEls(d) { return (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => typeof energyCardOk === "function" && energyCardOk(el) && (energyCount(el) > 0 || deckHas(d, deckKeyEnergy(el)))); }
+function _cdGdEnergyEls(d) { return (typeof energyOrder === "function" ? energyOrder(Object.keys(d && d.cards || {}).filter(k => deckKeyKind(k) === "energy").map(deckKeyId)) : []).filter(el => typeof energyCardOk === "function" && energyCardOk(el) && (energyCount(el) > 0 || deckHas(d, deckKeyEnergy(el)))); }
 function _cdGdTactics(d) { const cost = id => { const m = tacticFaceModel(id); return m && typeof m.cost === "number" ? m.cost : 0; }; return tacticIds().filter(id => tacticDef(id) && deckHas(d, deckKeyTactic(id))).sort((a, b) => cost(a) - cost(b) || tacticDef(a).name.localeCompare(tacticDef(b).name)); }
 function _cdGdKick(t, lead) { const k = _cdEl("div", "gd-kick", t); if (lead)
     k.appendChild(_cdEl("b", null, lead)); return k; }
@@ -24409,7 +24475,10 @@ function _cdGdBody(body) {
 }
 function _cdGdShare(d) {
     const w = _cdEl("div", "gd-share"), bar = _cdEl("div", "gd-sbar"), words = _cdEl("div", "gd-swords"), n = deckCount(d, "energy"), els = _cdGdEnergyEls(d).filter(el => deckHas(d, deckKeyEnergy(el)));
-    els.forEach(el => { const s = _cdEl("i"); s.style.flex = String(deckHas(d, deckKeyEnergy(el))); s.style.setProperty("--e", energyColor(el)); s.setAttribute("data-el", el); bar.appendChild(s); });
+    els.forEach(el => { const s = _cdEl("i"); s.style.flex = String(deckHas(d, deckKeyEnergy(el))); s.style.setProperty("--e", energyColor(el)); if (energyParts(el)) {
+        s.className = "duo";
+        s.style.setProperty("--e2", energyColor(energyParts(el)[1]));
+    } s.setAttribute("data-el", el); bar.appendChild(s); });
     if (!n)
         words.textContent = "NO ENERGY CHIPS YET";
     els.forEach((el, k) => { if (k)
@@ -24423,6 +24492,10 @@ function _cdGdChips(i, d) {
     for (const el of _cdGdEnergyEls(d)) {
         const key = deckKeyEnergy(el), k = deckHas(d, key), own = energyCount(el), why = deckWhyNot(i, key), lab = energyLabel(el), c = _cdEl("div", "gd-chip" + (k ? " in" : "") + (k > own ? " short" : ""));
         c.style.setProperty("--e", energyColor(el));
+        if (energyParts(el)) {
+            c.classList.add("duo");
+            c.style.setProperty("--e2", energyColor(energyParts(el)[1]));
+        }
         c.setAttribute("data-key", key);
         c.title = lab + " ENERGY CHIP" + (k > own ? " \u00b7 " + (k - own) + " NOT OWNED NOW" : "");
         const minus = _cdEl("button", "gd-pm", "\u2212"), plus = _cdEl("button", "gd-pm", "+"), mid = _cdEl("div", "gd-cm");
@@ -27579,7 +27652,7 @@ function diceKitRefund(paid) { if (!paid || !_dkOn())
     paid.dkH = null;
 } }
 function diceKitEnergy(u, el) { const s = _dkOn() ? _dkSt(u) : null; if (s)
-    s.lastEl = el; }
+    s.lastEl = el && typeof energyParts === "function" && energyParts(el) ? energyParts(el).find(x => x !== u.element) : el; }
 ;
 /* js/diceroll.js */
 const DICE_THROW = { after: 1150, time: 1250, late: 160, dist: 11, roll: 0.82, pop: 90, pitch: 70, wait: 4000 };
@@ -39103,7 +39176,7 @@ function _cbTeamWhy(id, on) {
     const n = cardTeamCost(_cb, id), have = _cb.en ? _cbPool().length : 0;
     if (n > have)
         return "NEEDS " + n + " ENERGY IN YOUR " + _cbEnWhere() + " \u00b7 HAS " + have;
-    if (C.teamEl && n > 0 && _cbPool().indexOf(C.teamEl) < 0)
+    if (C.teamEl && n > 0 && !_cbPool().some(el => energyIs(el, C.teamEl)))
         return "NEEDS 1 " + (typeof energyLabel === "function" ? energyLabel(C.teamEl) : String(C.teamEl).toUpperCase()) + " IN YOUR " + _cbEnWhere();
     if (C.teamIce) {
         const w = typeof cardIceWhy === "function" ? cardIceWhy(id) : "NO CARD TO PUT ON ICE";
@@ -39148,7 +39221,7 @@ function _cbTeamCard(id, col) {
 }
 function _cbFallenN() { return _cb.squad ? _cb.squad.filter(g => g && !g.isClone && !_cbAlive(g)).length : 0; }
 function _cbTeamPay(n, must) {
-    const E = _cb.en, PL = _cbPool(), mine = new Set(_cbSquad().filter(_cbAlive).map(g => g.element)), m0 = must ? PL.indexOf(must) : -1, at = (m0 >= 0 ? [m0] : []).concat(PL.map((el, i) => i).filter(i => i !== m0).sort((i, j) => (mine.has(PL[i]) ? 1 : 0) - (mine.has(PL[j]) ? 1 : 0) || i - j)).slice(0, n);
+    const E = _cb.en, PL = _cbPool(), mine = _cbSquad().filter(_cbAlive).map(g => g.element), own = el => mine.some(m => energyIs(el, m)) ? 1 : 0, m0 = must ? _cbEnFind(PL, must) : -1, at = (m0 >= 0 ? [m0] : []).concat(PL.map((el, i) => i).filter(i => i !== m0).sort((i, j) => own(PL[i]) - own(PL[j]) || i - j)).slice(0, n);
     const paid = at.map(i => PL[i]);
     for (const i of at.slice().sort((a, b) => b - a))
         _cbPoolCut(i);
@@ -40557,7 +40630,15 @@ function cardBattleEnergyOf(f) { const a = cardBattleEnergyOn() && f && _cb.en.o
 function cardBattleEnergyHand() { return cardBattleEnergyOn() ? _cb.en.hand.slice() : []; }
 function cardBattleEnergyInfo() { const E = _cb.en || _cbEnFresh(), on = cardBattleEnergyOn(); return { on, hand: on ? E.hand.slice() : [], pool: E.pool.length, used: E.used.length, placed: E.placed, draw: cardBattleDeckOn() ? cardBattleDrawN() : ENERGY_HAND.draw + E.draw }; }
 function _cbEnCount(f) { return cardBattleEnergyOf(f).length + (typeof habitPearl === "function" && f && habitPearl(f) ? HABIT.pearl - 1 : 0); }
-function _cbEnMatching(f) { return f ? cardBattleEnergyOf(f).filter(el => el === f.element).length : 0; }
+function _cbEnMatching(f) { return f ? cardBattleEnergyOf(f).filter(el => energyIs(el, f.element)).length : 0; }
+function _cbEnFind(L, el, no) { let at = -1; for (let i = 0; i < L.length; i++) {
+    if (no && no(i))
+        continue;
+    if (L[i] === el)
+        return i;
+    if (at < 0 && energyIs(L[i], el))
+        at = i;
+} return at; }
 function _cbPool() { const E = _cb.en; return cardBattleStoreOn() ? E.hand.concat(_cbStoreOf(_cb)) : E.hand; }
 function _cbPoolCut(i) { const E = _cb.en, h = E.hand.length; if (i < h)
     return E.hand.splice(i, 1)[0]; const el = _cbStoreOf(_cb).splice(i - h, 1)[0]; if (typeof cardIceSettle === "function")
@@ -40693,7 +40774,7 @@ function cardBattleAttach(el, f, from) {
         cardIceSettle(_cb);
     if (typeof diceKitEnergy === "function")
         diceKitEnergy(f, el);
-    const kept = el === f.element || (typeof habitHolds === "function" && habitHolds(f)), lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
+    const kept = energyIs(el, f.element) || (typeof habitHolds === "function" && habitHolds(f)), lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
     _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · +" + lab + " ENERGY · " + (kept ? "KEPT" : "THIS ROUND ONLY"), until: _cbF() + 120 };
     if (typeof floatingTexts !== "undefined")
         floatingTexts.push({ world: true, x: f.x, y: f.y, text: "+" + lab, color: typeof energyColor === "function" ? energyColor(el) : "#fff", size: 12, life: 50, vy: -0.03 });
@@ -40705,7 +40786,7 @@ function cardBattleAttach(el, f, from) {
 function _cbEnLeast(el) { let best = null, bn = Infinity; for (const f of _cbSquad()) {
     if (!f || !_cbConduitOk(f))
         continue;
-    const n = (_cb.en.on.get(f) || []).length, better = n < bn || (n === bn && best && best.element !== el && f.element === el);
+    const n = (_cb.en.on.get(f) || []).length, better = n < bn || (n === bn && best && !energyIs(el, best.element) && energyIs(el, f.element));
     if (better) {
         best = f;
         bn = n;
@@ -40872,15 +40953,15 @@ function _cbEnPlan(f, kind, id) {
         oU.add(px0);
     }
     if (ask)
-        for (let j = pearl && a[px0] === ask.el ? HABIT.pearl : 0; j < ask.k; j++) {
-            let i = H.findIndex((e, k) => e === ask.el && !hU.has(k));
+        for (let j = pearl && energyIs(a[px0], ask.el) ? HABIT.pearl : 0; j < ask.k; j++) {
+            let i = _cbEnFind(H, ask.el, k => hU.has(k));
             if (i >= 0) {
                 hand.push(i);
                 hU.add(i);
                 continue;
             }
-            i = a.findIndex((e, k) => e === ask.el && !oU.has(k) && k !== px0);
-            if (i < 0 && !oU.has(px0) && a[px0] === ask.el)
+            i = _cbEnFind(a, ask.el, k => oU.has(k) || k === px0);
+            if (i < 0 && !oU.has(px0) && energyIs(a[px0], ask.el))
                 i = px0;
             if (i < 0)
                 return null;
@@ -40888,7 +40969,7 @@ function _cbEnPlan(f, kind, id) {
             oU.add(i);
         }
     for (const own of [false, true])
-        H.forEach((e, k) => { if (left() > 0 && !hU.has(k) && (e === f.element) === own) {
+        H.forEach((e, k) => { if (left() > 0 && !hU.has(k) && energyIs(e, f.element) === own) {
             hand.push(k);
             hU.add(k);
         } });
@@ -41117,8 +41198,8 @@ function cardBattleEnergyBoost(f, hit) {
         const k = mis ? all.length : _cbEnMatching(f);
         return k ? 1 + rate * k : 1;
     }
-    const cond = !mis && all.some(el => el === "electric" && el !== f.element && typeof passivesConductive === "function" && passivesConductive(f));
-    const n = mis ? all.length : all.filter(el => el === f.element || (el === "electric" && typeof passivesConductive === "function" && passivesConductive(f))).length;
+    const cond = !mis && all.some(el => energyIs(el, "electric") && !energyIs(el, f.element) && typeof passivesConductive === "function" && passivesConductive(f));
+    const n = mis ? all.length : all.filter(el => energyIs(el, f.element) || (energyIs(el, "electric") && typeof passivesConductive === "function" && passivesConductive(f))).length;
     if (!n)
         return 1;
     const ult = !!T && ((T.who === "act" && T.f === f && T.kind === "ult") || (T.who === "foe" && T.cast && T.cast.f === f && T.cast.kind === "ult"));
@@ -41151,7 +41232,7 @@ function _cbEnWords(f) {
     const a = cardBattleEnergyOf(f);
     if (!a.length)
         return cardBattleEnergyOn() ? " · NO ENERGY" : "";
-    return " · " + a.map(el => '<em style="color:' + (typeof energyColor === "function" ? energyColor(el) : "#fff") + '">' + (el === f.element ? "●" : "○") + "</em>").join("");
+    return " · " + a.map(el => '<em style="color:' + (typeof energyColor === "function" ? energyColor(el) : "#fff") + '">' + (energyIs(el, f.element) ? "●" : "○") + "</em>").join("");
 }
 function _cbChipHTML(f, i, shown, T0) {
     const nm = _cbEsc(typeof unitTypeLabel === "function" ? unitTypeLabel(f) : ""), one = !_cbAlive(f) ? "down" : _cb.charge.has(f) ? "charge" : planOn() && !_cb.playing && _cb.orders.some(o => o.f === f) && _cbSpent(f) ? "held" : _cbSpent(f) && T0 ? "done" : f === shown ? "now" : "next";
@@ -41543,7 +41624,7 @@ function _cbDeckCards(f, all) {
                     c.why = "NEEDS " + n + " ENERGY \u00b7 HAS " + haveT;
                     c.st = haveT + "/" + n + " ENERGY";
                 }
-                else if (own && !paying && cardBattleEnergyOf(f).filter(e => e === own).length + _cbPool().filter(e => e === own).length < ask.k) {
+                else if (own && !paying && cardBattleEnergyOf(f).filter(e => energyIs(e, own)).length + _cbPool().filter(e => energyIs(e, own)).length < ask.k) {
                     c.ready = false;
                     c.why = "NEEDS " + ask.k + " " + lab(own) + " ENERGY AMONG ITS " + n;
                     c.st = c.why;
@@ -41925,7 +42006,8 @@ function _cbDischarge(f, t, m, raw) {
     let n = 0;
     _cb.dis = true;
     try {
-        for (const el of els) {
+        for (const el0 of els) {
+            const el = energyAs(el0, f.element);
             if (!t || t.dead || !(t.health > 0))
                 break;
             if (typeof applyDamage === "function")
@@ -41936,7 +42018,7 @@ function _cbDischarge(f, t, m, raw) {
     finally {
         _cb.dis = false;
     }
-    const k = Math.ceil(els.length * (m.spend || 0.5)), order = a.filter(el => el !== f.element).concat(a.filter(el => el === f.element)).slice(0, k);
+    const k = Math.ceil(els.length * (m.spend || 0.5)), order = a.filter(el => !energyIs(el, f.element)).concat(a.filter(el => energyIs(el, f.element))).slice(0, k);
     for (const el of order) {
         const i = a.indexOf(el);
         if (i >= 0) {
@@ -44599,7 +44681,7 @@ function cardBattlePreview(f, kind, id, target) {
         return null;
     if (kind === "energy") {
         const g = target && target !== true ? target : null, lab = typeof energyLabel === "function" ? energyLabel(id) : String(id).toUpperCase();
-        return g ? { text: lab + " \u2192 " + (typeof unitTypeLabel === "function" ? unitTypeLabel(g) : "IT") + (id === g.element ? " \u00b7 KEPT" : " \u00b7 THIS ROUND ONLY"), ok: "now" } : { text: "DROP IT ON ONE OF YOURS", ok: "no" };
+        return g ? { text: lab + " \u2192 " + (typeof unitTypeLabel === "function" ? unitTypeLabel(g) : "IT") + (energyIs(id, g.element) ? " \u00b7 KEPT" : " \u00b7 THIS ROUND ONLY"), ok: "now" } : { text: "DROP IT ON ONE OF YOURS", ok: "no" };
     }
     if (kind === "conduit")
         return _cbConduitTell(id, target);
@@ -46782,7 +46864,7 @@ function cardBurnTop(H, n) {
 }
 function cardBurnList(H) { const o = { energy: [], tactic: [] }; for (const id of (H && H.tc && H.tc.gone) || [])
     (typeof tacticIs === "function" && tacticIs(id) ? o.tactic : o.energy).push(id); return o; }
-function cardIsFire(kind, id) { return kind === "energy" ? id === "fire" : typeof tacticElement === "function" && tacticElement(id) === "fire"; }
+function cardIsFire(kind, id) { return kind === "energy" ? energyIs(id, "fire") : typeof tacticElement === "function" && tacticElement(id) === "fire"; }
 function cardFlashBurn(source) {
     const T = _cb.turn;
     if (!source || _cb.flashAt === T)
@@ -46997,7 +47079,7 @@ function _cwIceDel(H, c) { const T = H.tc; if (T.ice === c) {
 } const i = (T.iceMore || []).indexOf(c); if (i < 0)
     return false; T.iceMore.splice(i, 1); return true; }
 function cardIceCap(H) { const L = H === _cb ? _cbSquad().filter(u => u && u.isFollower && _cbAlive(u)) : (_cb.foes || []).filter(a => a && !a.dead && a.health > 0); return Math.max(1, L.filter(u => u.element === "ice").length); }
-function cardIceBank(H) { return typeof cardBattleStoreOn === "function" && cardBattleStoreOn() && !!H && !!H.en ? _cbStoreOf(H).filter(el => el === "ice").length : Infinity; }
+function cardIceBank(H) { return typeof cardBattleStoreOn === "function" && cardBattleStoreOn() && !!H && !!H.en ? _cbStoreOf(H).filter(el => energyIs(el, "ice")).length : Infinity; }
 function cardIceRoom(H) { return Math.max(0, Math.min(cardIceCap(H), cardIceBank(H)) - cardIceN(H)); }
 function cardIceWaitedOf(c) { return c ? Math.max(0, (_cb.round | 0) - c.r) : 0; }
 function cardIceWaited(H) { return cardIceWaitedOf(cardIce(H)); }
@@ -47513,7 +47595,7 @@ function cardPaidBack(H, paid, only) {
     const D = _cbDiscardOf(H).energy;
     for (let j = 0; j < paid.length; j++) {
         const el = paid[j];
-        if (only && el !== only)
+        if (only && !energyIs(el, only))
             continue;
         const i = D.indexOf(el) < 0 ? -1 : H.en.used.lastIndexOf(el);
         if (i < 0)
@@ -47880,7 +47962,7 @@ function cardSpareSplit(f, L) {
     let n = f._cbSpare && f._cbSpare.r === _cb.round ? f._cbSpare.n : 0;
     const keep = [], gone = [];
     for (const el of L)
-        (el === f.element || (el === ENERGY_NONE && n-- > 0) ? keep : gone).push(el);
+        (energyIs(el, f.element) || (el === ENERGY_NONE && n-- > 0) ? keep : gone).push(el);
     return [keep, gone];
 }
 function cardBattleTeamSoft(target, source, amount) {
@@ -47974,7 +48056,7 @@ function habitShed(f) {
     const H = _cbHolderOf(f), a = H.en.on.get(f);
     if (!a || !a.length)
         return false;
-    let i = a.findIndex(el => el !== f.element);
+    let i = a.findIndex(el => !energyIs(el, f.element));
     if (i < 0)
         i = 0;
     const fr = H === _cb ? _cbEnNwOf(f) : null, el = a.splice(i, 1)[0];
@@ -48026,7 +48108,7 @@ function habitReturn(H) {
         if (r.back === k)
             continue;
         for (const paid of S.L) {
-            if (paid.f !== f || paid._un || paid.indexOf(f.element) < 0)
+            if (paid.f !== f || paid._un || !paid.some(el => energyIs(el, f.element)))
                 continue;
             const el = cardPaidBack(H, paid, f.element);
             if (!el)
@@ -48103,7 +48185,7 @@ function habitRoundEnd(H) {
 }
 function habitPearlPays(f, n, ask) {
     const p = n >= HABIT.pearl ? habitPearl(f) : null;
-    return p && (!ask || ask.el === p || n - HABIT.pearl >= ask.k) ? p : null;
+    return p && (!ask || energyIs(p, ask.el) || n - HABIT.pearl >= ask.k) ? p : null;
 }
 function habitHome(H) { if (habitsOn(H) && _cb.phase === "on")
     H.tc.soak = (H.tc.soak | 0) + 1; }
@@ -51093,15 +51175,15 @@ function passivesGroundingRodPlayer(E) {
     for (const [f, a] of E.on) {
         if (f === th || !_cbAlive(f) || (typeof habitHolds === "function" && habitHolds(f)))
             continue;
-        const i = a.indexOf("electric");
-        if (i >= 0 && f.element !== "electric") {
-            a.splice(i, 1);
+        const i = a.findIndex(el => energyIs(el, "electric") && !energyIs(el, f.element));
+        if (i >= 0) {
+            const el = a.splice(i, 1)[0];
             let on = E.on.get(th);
             if (!on) {
                 on = [];
                 E.on.set(th, on);
             }
-            on.push("electric");
+            on.push(el);
             _psLog(th, "GROUNDING ROD · +1 ELECTRIC");
             return th;
         }
@@ -51777,7 +51859,7 @@ function cubeOptionPlay(id, target) {
         what = "JACKPOT \u00b7 " + reels.map(x => String(x).toUpperCase()).join(" \u00b7 ") + (three ? " \u00b7 THREE ALIKE!" : "");
     }
     else if (id === "transfer") {
-        const on = E.on.get(a) || [], own = a.element || ENERGY_NONE, lab = typeof energyLabel === "function" ? energyLabel(own) : String(own).toUpperCase(), n = on.filter(el => el !== own).length;
+        const on = E.on.get(a) || [], own = a.element || ENERGY_NONE, lab = typeof energyLabel === "function" ? energyLabel(own) : String(own).toUpperCase(), n = on.filter(el => !energyIs(el, own)).length;
         if (!on.length)
             return say(_cubeNm(a) + " HAS NO ENERGY TO CHANGE");
         if (!n)
@@ -51785,7 +51867,7 @@ function cubeOptionPlay(id, target) {
         const fr = _cbEnNwOf(a);
         for (let i = 0; i < on.length; i++) {
             const el = on[i];
-            if (el === own)
+            if (energyIs(el, own))
                 continue;
             if (E.total && E.total[el] > 0) {
                 E.total[el]--;
@@ -52553,8 +52635,8 @@ function _cfPlate(c, ch, f) {
     if (f && !you)
         _cfOrbsWas.set(f, en.length);
     en.forEach((el, i) => {
-        const ec = typeof energyColor === "function" ? energyColor(el) : "#cfd8e3", ic = typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el] || el, "#ffffff", 14) : "";
-        h += '<i class="cf-orb' + (nw.indexOf(i) >= 0 ? " cf-new" : "") + (was !== undefined && i >= was ? " cf-pour" : "") + '" data-n="' + i + '" data-el="' + _cfEsc(el) + '" style="--e:' + ec + ';--n:' + i + '">' + ic + (nw.indexOf(i) >= 0 ? '<b class="cf-dash"></b>' : "") + '<em class="cf-no"></em></i>';
+        const ec = typeof energyColor === "function" ? energyColor(el) : "#cfd8e3", ic = typeof energyIcon === "function" ? energyIcon(el, 14) : "", duo = typeof energyDuo === "function" ? energyDuo(el) : { cls: "", css: "" };
+        h += '<i class="cf-orb' + duo.cls + (nw.indexOf(i) >= 0 ? " cf-new" : "") + (was !== undefined && i >= was ? " cf-pour" : "") + '" data-n="' + i + '" data-el="' + _cfEsc(el) + '" style="--e:' + ec + duo.css + ';--n:' + i + '">' + ic + (nw.indexOf(i) >= 0 ? '<b class="cf-dash"></b>' : "") + '<em class="cf-no"></em></i>';
     });
     if (!you && f && typeof glassOn === "function" && glassOn()) {
         const K = _cfCubs(f, en.length);
@@ -52968,7 +53050,8 @@ function _cfPileOpen() {
 }
 function cardFanBank() { const B = _cf && _cf.bank; return B && B.isConnected && !B.hidden ? B : null; }
 function _cfBankCol(el) { return typeof energyColor === "function" ? energyColor(el) : "#cfd8e3"; }
-function _cfBankIcon(el, px) { return typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el] || el, "#ffffff", px) : ""; }
+function _cfBankIcon(el, px) { return typeof energyIcon === "function" ? energyIcon(el, px) : ""; }
+function _cfDuo(el) { return typeof energyDuo === "function" ? energyDuo(el) : { cls: "", css: "" }; }
 function _cfBank(E) {
     const S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
     if (!_cf.bank || !_cf.bank.isConnected) {
@@ -53019,7 +53102,7 @@ function _cfBank(E) {
     const orbit = B.querySelector(".cbk-orbit"), num = B.querySelector(".cbk-n");
     if (!orbit || !num)
         return;
-    orbit.innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfBankIcon(el, Math.round(sz * 0.62)) + '</i>').join("")
+    orbit.innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + _cfDuo(el).cls + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + _cfDuo(el).css + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfBankIcon(el, Math.round(sz * 0.62)) + '</i>').join("")
         + '<i class="cbk-slot" aria-hidden="true"></i>'.repeat(Math.max(0, Math.min(12, S.cap - n)));
     {
         const G = B.querySelector(".cbk-inst");
@@ -54010,7 +54093,7 @@ function _cfFlyBack(from) {
         w.style.setProperty("--e", o.col || "#fff");
         const c = document.createElement("i");
         c.className = "cf-fly-c";
-        c.innerHTML = typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[o.el] || o.el, "#ffffff", 16) : "";
+        c.innerHTML = _cfBankIcon(o.el, 16);
         w.appendChild(c);
         host.appendChild(w);
         made.push([w, c, o]);
@@ -55323,7 +55406,7 @@ function _uniStore() {
     if (box._k === key)
         return;
     box._k = key;
-    box.innerHTML = '<div class="cbk-orbit">' + S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= S.energy.length - pop ? " un-new" : "") + '" data-kind="energy" data-from="bank" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + (i >= S.energy.length - pop ? ";animation-delay:" + (UNI_FLY.fly + (i - (S.energy.length - pop)) * UNI_FLY.gap - 30) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY, stored: drag it onto a follower, or back to your hand") + '">' + _cfBankIcon(el, 13) + "</i>").join("")
+    box.innerHTML = '<div class="cbk-orbit">' + S.energy.map((el, i) => '<i class="cbk-orb' + _cfDuo(el).cls + (yours ? " ready" : "") + (i >= S.energy.length - pop ? " un-new" : "") + '" data-kind="energy" data-from="bank" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + _cfDuo(el).css + (i >= S.energy.length - pop ? ";animation-delay:" + (UNI_FLY.fly + (i - (S.energy.length - pop)) * UNI_FLY.gap - 30) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY, stored: drag it onto a follower, or back to your hand") + '">' + _cfBankIcon(el, 13) + "</i>").join("")
         + '<i class="cbk-slot" aria-hidden="true"></i>'.repeat(Math.max(0, S.cap - S.energy.length)) + '</div><b class="cbk-cap"><b>' + S.energy.length + "/" + S.cap + "</b><small>BANK</small></b>";
     B.setAttribute("aria-label", "Energy bank: " + S.energy.length + " of " + S.cap + " stored");
 }
@@ -55486,7 +55569,7 @@ function _uniUnitFill(box, first, u, foe) {
     h += '<div class="pc-en"><div class="pc-trk" style="--n:' + n + '"><span class="pc-marks">' + (spent ? [] : costs).map((c, q) => '<i class="pc-mk' + (enV >= c[1] ? " on" : "") + (c[1] <= 0 ? " start" : "") + '" data-k="' + c[1] + '" data-t="' + (c[2] || "") + '" style="left:' + Math.round(mx0[q]) + "px;width:" + pw(c) + "px;--tx:" + Math.round(Math.max(1, Math.min(TW - 1, c[1] / n * TW)) - mx0[q]) + 'px" title="' + _cfEsc(c[0] + (c[2] ? ": " + tyNm(c[2]) : "")) + '"><u>' + tyIc(c[2]) + "</u><b>" + c[0] + "</b></i>").join("") + '</span><span class="un-gems' + (may ? " may" : "") + '">';
     const lockd = !foe && typeof cardBattleTankLocked === "function" ? cardBattleTankLocked(u) : [];
     for (let k = 0; k < n - (enV - en.length); k++)
-        h += k < en.length ? '<i class="un-gemw' + (k === pearlAt ? " pearl" : "") + (lockd.indexOf(k) >= 0 ? " lock" : "") + (fresh.indexOf(k) >= 0 ? " new" : "") + '" data-n="' + k + '" style="--e:' + _cfBankCol(en[k]) + '"><i class="un-gem">' + _cfBankIcon(en[k], 15) + "</i></i>" : '<i class="pc-cell"></i>';
+        h += k < en.length ? '<i class="un-gemw' + _cfDuo(en[k]).cls + (k === pearlAt ? " pearl" : "") + (lockd.indexOf(k) >= 0 ? " lock" : "") + (fresh.indexOf(k) >= 0 ? " new" : "") + '" data-n="' + k + '" style="--e:' + _cfBankCol(en[k]) + _cfDuo(en[k]).css + '"><i class="un-gem">' + _cfBankIcon(en[k], 15) + "</i></i>" : '<i class="pc-cell"></i>';
     h += "</span></div></div></div>";
     const up0 = box.querySelector(".pc-tiles"), at0 = up0 ? up0.scrollTop : 0;
     box.innerHTML = h;
@@ -56629,8 +56712,8 @@ function cardInfo(c) {
         face = String(O.fx || "").replace(/\b(STUNNED)\b/g, "[[$1]]");
     }
     else if (c.k === "energy") {
-        const L = _ciEl(c.el);
-        t = c.el === "none" ? ["It pays any cost, but it matches no element.", "A follower with no element carries it", "You need an element's own energy"] : ["Left on a " + L + " follower it adds 10% to its Secondary and Ultimate.", "You have " + L + " followers", "You have none: it only pays costs"];
+        const L = _ciEl(c.el), two = typeof energyParts === "function" && energyParts(c.el) ? energyParts(c.el).map(_ciEl) : null;
+        t = two ? ["One energy that pays as " + two[0] + " or as " + two[1] + ", whichever a card asks. A follower of either keeps it.", "Your deck mixes " + two[0] + " and " + two[1], "You want to evolve a follower: it cannot"] : c.el === "none" ? ["It pays any cost, but it matches no element.", "A follower with no element carries it", "You need an element's own energy"] : ["Left on a " + L + " follower it adds 10% to its Secondary and Ultimate.", "You have " + L + " followers", "You have none: it only pays costs"];
         if (c.el === "ice" || c.el === "electric")
             t[0] = t[0].replace("on a ", "on an ");
         name = L;
@@ -72871,7 +72954,7 @@ function _ccCan(a, n, el, more) { const R = _ccRob(); if (!R)
     n = more;
     more = 0;
 } if (!(n > 0))
-    return true; const on = R.en.on.get(a) || [], all = on.concat(_ccPoolOf(R)); return all.length + (_ccPearl(a, n, el) ? HABIT.pearl - 1 : 0) >= n + more && (!el || all.indexOf(el) >= 0); }
+    return true; const on = R.en.on.get(a) || [], all = on.concat(_ccPoolOf(R)); return all.length + (_ccPearl(a, n, el) ? HABIT.pearl - 1 : 0) >= n + more && (!el || _cbEnFind(all, el) >= 0); }
 function _ccPay(a, n, el) {
     const R = _ccRob();
     if (!R || !_ccCan(a, n, el))
@@ -72891,14 +72974,14 @@ function _ccPay(a, n, el) {
         habitPearlSet(a, null);
         n -= HABIT.pearl - 1;
     }
-    if (el && !(big && pearl === el)) {
-        const i = _ccPoolOf(R).indexOf(el);
+    if (el && !(big && energyIs(pearl, el))) {
+        const i = _cbEnFind(_ccPoolOf(R), el);
         if (i >= 0)
             paid.push(_ccPoolCut(R, i));
         else {
-            let j = on.indexOf(el);
+            let j = _cbEnFind(on, el);
             if (j === px) {
-                const j2 = on.indexOf(el, j + 1);
+                const j2 = _cbEnFind(on, el, k => k === px);
                 if (j2 >= 0)
                     j = j2;
                 else {
@@ -72910,7 +72993,7 @@ function _ccPay(a, n, el) {
         }
     }
     while (paid.length < n && _ccPoolOf(R).length) {
-        const i = _ccPoolOf(R).findIndex(e => e !== a.element);
+        const i = _ccPoolOf(R).findIndex(e => !energyIs(e, a.element));
         paid.push(_ccPoolCut(R, i >= 0 ? i : 0));
     }
     while (paid.length < n && on.length) {
@@ -82046,7 +82129,7 @@ function _fnDeckDial(cx, cy, W) {
         let a = top;
         for (const e of D.els) {
             const sw = TAU * e.n / D.energy, m = a + sw / 2, lx = cx + Math.cos(m) * (R1 + 12), ly = cy + Math.sin(m) * (R1 + 12), right = Math.cos(m) >= 0;
-            _netText((e.el === ENERGY_NONE ? "NEUTRAL" : String(e.el).toUpperCase()) + " " + e.n, lx + (right ? 2 : -2), ly, 9, e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el), Math.abs(Math.cos(m)) < 0.2 ? "center" : right ? "left" : "right", true);
+            _netText((e.el === ENERGY_NONE ? "NEUTRAL" : typeof energyParts === "function" && energyParts(e.el) ? energyLabel(e.el) : String(e.el).toUpperCase()) + " " + e.n, lx + (right ? 2 : -2), ly, 9, e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el), Math.abs(Math.cos(m)) < 0.2 ? "center" : right ? "left" : "right", true);
             a += sw;
         }
     }

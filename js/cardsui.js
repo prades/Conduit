@@ -93,6 +93,7 @@ function _cdChip(c, mini) {
 }
 function _cdKindCol(c) {   // a card's colour: its element's (an element card, a Mage's aura), gold for a Player card, a species card its species' (js/cardart.js CARD_ART.species, Part 2), else the class cyan
     const el = c.kind === "element" || c.kind === "ward" ? c.match : c.aura ? c.aura.el : c.el || null;   // (a card attack: its form's element; a WARD: the element it resists)
+    if (c.kind === "energy" && typeof energyParts === "function" && energyParts(el)) return energyColor(el);   // (a TWO IN ONE: its first element's)
     if (el) return ((typeof ELEMENTS !== "undefined" && ELEMENTS.find(e => e.id === el)) || {}).color || "#8fe3ff";
     if (c.kind === "player") return "#ffe733";
     if (c.kind === "tactic" && typeof CARD_ICON_COL !== "undefined" && CARD_ICON_COL[c.id]) return CARD_ICON_COL[c.id];   // (a TACTIC card: the colour of what it rewards, js/cardicons.js)
@@ -214,9 +215,9 @@ function _cdTacticHave(c) { const k = c.tacticId, own = tacticOwned(k), i = deck
 
 // ── a booster pack (Pack 1; Series 2 when it is on sale: js/cards.js EQUIP_PACKS): its button (two taps, as an unlock is) and what the last pack of it dealt ──
 function _cdPackKinds(pack) { return "CARDS FOR YOUR DECKS"; }   // (no equipment cards in packs since 2026-12-23, js/cards.js equipPackPool: a pack's cards are its deck tactic cards, with its energy)
-function _cdPackGuarantee(pack) { if (pack.copies > 1) return "TWO OF EACH";   /* (DOUBLE EIGHT's pack: its 2-PACK) */ return "ONE " + equipRarityLabel({ rarity: pack.guaranteed.rarity }) + (pack.guaranteed.orHigher ? " OR BETTER" : ""); }   // (Pack 2's guarantee is "Precision or higher": js/cards.js)
+function _cdPackGuarantee(pack) { if (pack.energyOnly) return "ANY TWO ELEMENTS YOU HAVE FOUND";   /* (GLYPH's) */ if (pack.copies > 1) return "TWO OF EACH";   /* (DOUBLE EIGHT's pack: its 2-PACK) */ return "ONE " + equipRarityLabel({ rarity: pack.guaranteed.rarity }) + (pack.guaranteed.orHigher ? " OR BETTER" : ""); }   // (Pack 2's guarantee is "Precision or higher": js/cards.js)
 function _cdPackCards(pack) { return pack.size * (pack.copies > 1 ? pack.copies : 1) + (pack.energy || 0); }   // (its cards: its own and its ENERGY CARDS, js/energy.js)
-function _cdPackSub(pack) { return "◆" + pack.price + " · " + (pack.energy ? pack.energy + " ENERGY CHIPS AND " : "") + pack.size + " " + _cdPackKinds(pack) + ", ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? " · YOURS FOR GOOD · A BOX: " : " · THEY ARE FOUND FOR THIS RUN · ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD · A BOX: ") + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); }
+function _cdPackSub(pack) { if (pack.energyOnly) return "◆" + pack.price + " · " + pack.energy + " TWO IN ONE ENERGY CARDS, EACH PAYS AS EITHER OF ITS TWO ELEMENTS · A BOX: " + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); return "◆" + pack.price + " · " + (pack.energy ? pack.energy + " ENERGY CHIPS AND " : "") + pack.size + " " + _cdPackKinds(pack) + ", ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? " · YOURS FOR GOOD · A BOX: " : " · THEY ARE FOUND FOR THIS RUN · ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD · A BOX: ") + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); }
 function _cdPackLeaves(pack) { return shopShelfMakers()[0] === pack ? " · GONE AFTER YOUR NEXT BATTLE: " + shopShelfNext().name + " COMES IN" : ""; }   // (the shelf turns: js/cards.js SHOP_SHELF)
 function _cdArmed(key) { return !!_cdArm && _cdArm.id === key && _cdNow() < _cdArm.until; }
 function _cdTwoTaps(key, fn) { return () => { if (_cdArmed(key)) { _cdArm = null; fn(); } else _cdArm = { id: key, until: _cdNow() + CARDS_ARM_MS }; }; }   // (the first tap arms, the second does it: every price on the sheet)
@@ -539,14 +540,14 @@ function _cdGsPacks(body) {
     const low = _cdEl("div", "gs-low"); low.appendChild(_cdGsMovers()); low.appendChild(_cdGsKeeper()); body.appendChild(low);
     if (equipPackLast) { const last = _cdGsPane("gs-last cd-pack"); _cdPackLast(equipPackById(equipPackLast.pack) || EQUIP_PACK, last); if (last.childNodes.length) body.appendChild(last); }   // (the last pack you opened, its company off the shelf by now or not)
 }
-const _CD_PACK_COL = { grudge: ["#ff6a24", "#2a1a14"], motherwall: ["#ffc861", "#46512c"], morewatt: ["#ff4fc0", "#3a1a78"], kelvin: ["#8fdcff", "#1a2836"], honeybane: ["#e8b84a", "#1f5a1c"], elsewhere: ["#a35bff", "#3a1a8a"], newpeak: ["#3fe0ae", "#006a4e"], double8: ["#ffd21a", "#c8101a"] };   // (its light and its ground: its wrapper's)
+const _CD_PACK_COL = { grudge: ["#ff6a24", "#2a1a14"], motherwall: ["#ffc861", "#46512c"], morewatt: ["#ff4fc0", "#3a1a78"], kelvin: ["#8fdcff", "#1a2836"], honeybane: ["#e8b84a", "#1f5a1c"], elsewhere: ["#a35bff", "#3a1a8a"], newpeak: ["#3fe0ae", "#006a4e"], glyph: ["#ffffff", "#17171b"], double8: ["#ffd21a", "#c8101a"] };   // (its light and its ground: its wrapper's)
 function _cdGsPackTile(pack) {
     const col = _CD_PACK_COL[pack.id] || ["#20d8c8", "#0a6b78"], t = _cdGsPane("gs-pack", col[0]); t.style.setProperty("--k2", col[1]); t.setAttribute("data-pack", pack.id);
     const art = _cdEl("div", "gs-packart"); for (let i = 0; i < 2; i++) { const f = _cdEl("img", "gs-foilpic"); f.alt = ""; f.draggable = false; f.src = packSrc(pack.id); art.appendChild(f); } t.appendChild(art); packOpenWarm();   // (the foil pack itself, two of it: js/packopen.js; the owner, 2026-12-27: "put the foil packs in the shop")
     const info = _cdEl("div", "gs-packinfo");
     const off = shopShelfMakers()[0] === pack; info.appendChild(_cdEl("div", "gs-kicker" + (off ? " gs-off" : ""), off ? "GONE AFTER YOUR NEXT BATTLE" : pack.maker ? "BOOSTER PACK" : "ALWAYS ON SALE")); info.appendChild(_cdEl("div", "gs-packname", pack.name));
-    info.appendChild(_cdEl("div", "gs-packline", pack.size * (pack.copies > 1 ? pack.copies : 1) + " CARDS" + (pack.energy ? " + " + pack.energy + " ENERGY" + (pack.maker && typeof cardMakerEls === "function" && cardMakerEls(pack.maker).length < 4 ? " · " + cardMakerEls(pack.maker).map(energyLabel).join(", ") : " CHIPS") : "")));   // (each line short enough for one line of a tile, four across)
-    info.appendChild(_cdEl("div", "gs-packkinds", "ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? "" : " · FOUND FOR THIS RUN, ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD")));
+    info.appendChild(_cdEl("div", "gs-packline", pack.energyOnly ? pack.energy + " TWO IN ONE ENERGY CARDS" : pack.size * (pack.copies > 1 ? pack.copies : 1) + " CARDS" + (pack.energy ? " + " + pack.energy + " ENERGY" + (pack.maker && typeof cardMakerEls === "function" && cardMakerEls(pack.maker).length < 4 ? " · " + cardMakerEls(pack.maker).map(energyLabel).join(", ") : " CHIPS") : "")));   // (each line short enough for one line of a tile, four across)
+    info.appendChild(_cdEl("div", "gs-packkinds", pack.energyOnly ? "EACH PAYS AS EITHER OF ITS TWO" : "ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? "" : " · FOUND FOR THIS RUN, ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD")));
     info.appendChild(_cdPackOpenBtn(pack, true)); info.appendChild(_cdPackBoxBtn(pack, true));
     t.appendChild(info); return t;
 }
@@ -976,9 +977,9 @@ function _cdDecksBody(body, sec) {
         body.appendChild(row);
     };
     sec("ENERGY CHIPS", "FROM YOUR STOCK · ALL THE ENERGY A BATTLE GIVES YOU: EACH FOLLOWER IN TURN PULLS ONE OF ITS OWN ELEMENT, ELSE ANY · SPENT, IT IS GONE TILL THE BATTLE ENDS");   /* (ENERGY FROM INSTINCT, 2026-12-20; they were ENERGY CARDS, placed on a follower) */
-    const els = (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => typeof energyCardOk === "function" && energyCardOk(el) && (energyCount(el) > 0 || deckHas(ed, deckKeyEnergy(el))));   // (NEUTRAL too, §9.31)
+    const els = _cdGdEnergyEls(ed);   // (NEUTRAL too, §9.31; the TWO IN ONES held)
     if (!els.length) body.appendChild(_cdEl("div", "cd-note", "NO ENERGY CHIPS IN YOUR STOCK · PACKS AND THE WORLD BRING THEM"));
-    for (const el of els) line(deckKeyEnergy(el), energyLabel(el) + " ENERGY CHIP", el === "none" ? "NO ELEMENT'S · ITS ENERGY PAYS ANY COST BUT AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER" : "ELEMENT · " + energyLabel(el), energyColor(el));
+    for (const el of els) line(deckKeyEnergy(el), energyLabel(el) + " ENERGY CHIP", energyParts(el) ? "TWO IN ONE · PAYS AS " + energyParts(el).map(energyLabel).join(" OR AS ") : el === "none" ? "NO ELEMENT'S · ITS ENERGY PAYS ANY COST BUT AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER" : "ELEMENT · " + energyLabel(el), energyColor(el));
     sec("CARDS", "DRAWN AS YOUR TURN BEGINS, FIVE AT FIRST, THEN AS MANY AS YOUR INSTINCT LEVEL · PLAYED FROM THE HAND ON A FOLLOWER · A CLASS CARD FREE FOR ITS CLASS, ONE MORE ENERGY FOR ANY OTHER · PAID FROM YOUR HAND'S ENERGY AND ITS OWN, NEVER ITS ACTION · MORE COME IN THE PACKS");
     for (const id of tacticIds()) { const d = tacticDef(id); if (!d || (!tacticOwned(id) && !deckHas(ed, deckKeyTactic(id)))) continue; const el = tacticElement(id);
         line(deckKeyTactic(id), d.name, (typeof marketLine === "function" ? marketLine(deckKeyTactic(id)) + " · " : "") + (tacticClassCard(id) ? "" : (d.direct ? "NO FOLLOWER'S TURN" : d.team ? "PLAYED BY YOU" : d.role ? "FOR " + tacticRoleLabel(id) + "S" : "ANY FOLLOWER") + " · ") + tacticCostWords(id) + " · " + String(d.fx || "").replace(/\s+/g, " ").trim(), el ? energyColor(el) : "#9fb0d0"); }
@@ -1000,9 +1001,9 @@ function _cdGlassDeck() { return !_cdOpts.shop && _cdTab === "decks" && typeof g
 // THE CARD MENU IN GLASS (the owner, 2026-12-23: the bottom-right CARDS menu "not yet transitioned to the new glass UI"): every tab the shop's counter and the DECKS tab do not already
 // wear in glass (CARDS the collection, FORMATIONS, the class options, the in-sheet SHOP) wears it too, in the 3D game only; ?glass=off and the 2D game keep the old sheet.
 function _cdGlassCards() { return !_cdGlassShop() && !_cdGlassDeck() && typeof glassOn === "function" && glassOn(); }
-function _cdGdElIcon(el, size, col) { const id = (typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el]) || "neutral"; return typeof iconSVG === "function" ? iconSVG(id, col || (el && el !== "none" && typeof energyColor === "function" ? energyColor(el) : "#dfe7f5"), size || 16) : ""; }   // (the element's gem, in its colour; NEUTRAL the hexagon)
+function _cdGdElIcon(el, size, col) { if (typeof energyParts === "function" && energyParts(el)) return energyIcon(el, size || 16); const id = (typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el]) || "neutral"; return typeof iconSVG === "function" ? iconSVG(id, col || (el && el !== "none" && typeof energyColor === "function" ? energyColor(el) : "#dfe7f5"), size || 16) : ""; }   // (the element's gem, in its colour; NEUTRAL the hexagon)
 function _cdGdTCol(id) { const el = tacticElement(id); return el ? energyColor(el) : "#9fb0d0"; }
-function _cdGdEnergyEls(d) { return (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => typeof energyCardOk === "function" && energyCardOk(el) && (energyCount(el) > 0 || deckHas(d, deckKeyEnergy(el)))); }
+function _cdGdEnergyEls(d) { return (typeof energyOrder === "function" ? energyOrder(Object.keys(d && d.cards || {}).filter(k => deckKeyKind(k) === "energy").map(deckKeyId)) : []).filter(el => typeof energyCardOk === "function" && energyCardOk(el) && (energyCount(el) > 0 || deckHas(d, deckKeyEnergy(el)))); }
 function _cdGdTactics(d) { const cost = id => { const m = tacticFaceModel(id); return m && typeof m.cost === "number" ? m.cost : 0; }; return tacticIds().filter(id => tacticDef(id) && deckHas(d, deckKeyTactic(id))).sort((a, b) => cost(a) - cost(b) || tacticDef(a).name.localeCompare(tacticDef(b).name)); }
 function _cdGdKick(t, lead) { const k = _cdEl("div", "gd-kick", t); if (lead) k.appendChild(_cdEl("b", null, lead)); return k; }
 function _cdGdBody(body) {
@@ -1011,7 +1012,7 @@ function _cdGdBody(body) {
 // the share bar: the deck's energy chips by element, as one bar, and its words (FLUX 50% · NEUTRAL 50%)
 function _cdGdShare(d) {
     const w = _cdEl("div", "gd-share"), bar = _cdEl("div", "gd-sbar"), words = _cdEl("div", "gd-swords"), n = deckCount(d, "energy"), els = _cdGdEnergyEls(d).filter(el => deckHas(d, deckKeyEnergy(el)));
-    els.forEach(el => { const s = _cdEl("i"); s.style.flex = String(deckHas(d, deckKeyEnergy(el))); s.style.setProperty("--e", energyColor(el)); s.setAttribute("data-el", el); bar.appendChild(s); });
+    els.forEach(el => { const s = _cdEl("i"); s.style.flex = String(deckHas(d, deckKeyEnergy(el))); s.style.setProperty("--e", energyColor(el)); if (energyParts(el)) { s.className = "duo"; s.style.setProperty("--e2", energyColor(energyParts(el)[1])); } s.setAttribute("data-el", el); bar.appendChild(s); });
     if (!n) words.textContent = "NO ENERGY CHIPS YET";
     els.forEach((el, k) => { if (k) words.appendChild(document.createTextNode(" \u00b7 ")); const b = _cdEl("b", null, energyLabel(el)); b.style.color = energyColor(el); words.appendChild(b); words.appendChild(document.createTextNode(" " + Math.round(100 * deckHas(d, deckKeyEnergy(el)) / n) + "%")); });
     w.appendChild(bar); w.appendChild(words); return w;
@@ -1020,7 +1021,7 @@ function _cdGdChips(i, d) {   // a chip for each element held (or in the deck): 
     const g = _cdEl("div", "gd-chips");
     for (const el of _cdGdEnergyEls(d)) {
         const key = deckKeyEnergy(el), k = deckHas(d, key), own = energyCount(el), why = deckWhyNot(i, key), lab = energyLabel(el), c = _cdEl("div", "gd-chip" + (k ? " in" : "") + (k > own ? " short" : ""));
-        c.style.setProperty("--e", energyColor(el)); c.setAttribute("data-key", key); c.title = lab + " ENERGY CHIP" + (k > own ? " \u00b7 " + (k - own) + " NOT OWNED NOW" : "");
+        c.style.setProperty("--e", energyColor(el)); if (energyParts(el)) { c.classList.add("duo"); c.style.setProperty("--e2", energyColor(energyParts(el)[1])); } c.setAttribute("data-key", key); c.title = lab + " ENERGY CHIP" + (k > own ? " \u00b7 " + (k - own) + " NOT OWNED NOW" : "");
         const minus = _cdEl("button", "gd-pm", "\u2212"), plus = _cdEl("button", "gd-pm", "+"), mid = _cdEl("div", "gd-cm"); minus.type = plus.type = "button";
         minus.setAttribute("aria-label", "ONE " + lab + " ENERGY CHIP OUT"); plus.setAttribute("aria-label", "ONE " + lab + " ENERGY CHIP IN");
         if (!k) minus.disabled = true; else _cdClick(minus, () => { deckRemove(i, key); cardsRender(true); });

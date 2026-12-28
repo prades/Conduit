@@ -121,8 +121,8 @@ function _cfPlate(c, ch, f) {
     if (tags.length) h += '<i class="cf-tag' + (tags[0].line ? " cf-charged" : "") + (tags[0].ord ? " cf-ord" : "") + '">' + _cfEsc(tags.slice(0, tags[0].ord ? 1 : 2).map(t => t.tag).join(" \u00b7 ")) + '</i>';
     const nw = !you && f && typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f) : [];   // (THIS ROUND'S ENERGY: a dashed ring, js/cardbattle.js _cbEnNw; RESET gives it back)
     const was = f && !you ? _cfOrbsWas.get(f) : undefined; if (f && !you) _cfOrbsWas.set(f, en.length);   // (THE GLASS LOOK: an energy just put on pours into its cubby; not again at every rebuild)
-    en.forEach((el, i) => { const ec = typeof energyColor === "function" ? energyColor(el) : "#cfd8e3", ic = typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el] || el, "#ffffff", 14) : "";
-        h += '<i class="cf-orb' + (nw.indexOf(i) >= 0 ? " cf-new" : "") + (was !== undefined && i >= was ? " cf-pour" : "") + '" data-n="' + i + '" data-el="' + _cfEsc(el) + '" style="--e:' + ec + ';--n:' + i + '">' + ic + (nw.indexOf(i) >= 0 ? '<b class="cf-dash"></b>' : "") + '<em class="cf-no"></em></i>'; });   // (cf-no: its place in the paying order, shown while it is slid or a cost is lit)
+    en.forEach((el, i) => { const ec = typeof energyColor === "function" ? energyColor(el) : "#cfd8e3", ic = typeof energyIcon === "function" ? energyIcon(el, 14) : "", duo = typeof energyDuo === "function" ? energyDuo(el) : { cls: "", css: "" };
+        h += '<i class="cf-orb' + duo.cls + (nw.indexOf(i) >= 0 ? " cf-new" : "") + (was !== undefined && i >= was ? " cf-pour" : "") + '" data-n="' + i + '" data-el="' + _cfEsc(el) + '" style="--e:' + ec + duo.css + ';--n:' + i + '">' + ic + (nw.indexOf(i) >= 0 ? '<b class="cf-dash"></b>' : "") + '<em class="cf-no"></em></i>'; });   // (cf-no: its place in the paying order, shown while it is slid or a cost is lit)
     if (!you && f && typeof glassOn === "function" && glassOn()) { const K = _cfCubs(f, en.length); h += K.html; c.style.setProperty("--m", String(en.length)); c.style.setProperty("--cs", K.cs + "px"); c.style.setProperty("--cx", CF_CUBS.x + "px"); }   // (THE GLASS LOOK: its cubbies, the energy in them)
     if (!you && f && ch.getAttribute("data-n") !== "2" && typeof fxOn === "function" && fxOn()) h += fxRowHTML(f);   // (THE EFFECT MARKS, js/effectmarks.js: what the dice and the cards do to it now, along the plate's foot; the row is there with nothing in it too, so no plate changes height)
     c.innerHTML = h;
@@ -291,7 +291,8 @@ function _cfPileOpen() {   // YOUR DISCARD PILE, looked through: its cards, each
 }
 function cardFanBank() { const B = _cf && _cf.bank; return B && B.isConnected && !B.hidden ? B : null; }   // (the tests read it)
 function _cfBankCol(el) { return typeof energyColor === "function" ? energyColor(el) : "#cfd8e3"; }
-function _cfBankIcon(el, px) { return typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el] || el, "#ffffff", px) : ""; }
+function _cfBankIcon(el, px) { return typeof energyIcon === "function" ? energyIcon(el, px) : ""; }
+function _cfDuo(el) { return typeof energyDuo === "function" ? energyDuo(el) : { cls: "", css: "" }; }   // (a TWO IN ONE's ground: both of its colours)
 function _cfBank(E) {
     const S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
     if (!_cf.bank || !_cf.bank.isConnected) { const b = document.createElement("div"); b.id = "cbBank"; b.setAttribute("role", "group");
@@ -306,7 +307,7 @@ function _cfBank(E) {
     if (B.style && typeof B.style.setProperty === "function") B.style.setProperty("--o", sz + "px");
     { const H = B.querySelector(".cbk-hint"); if (H) H.textContent = S.left === null || S.left === undefined ? "DRAG ENERGY ONTO A FOLLOWER" : S.left ? "DRAG ONTO A FOLLOWER \u00b7 " + S.left + " LEFT IN DECK" : "NO ENERGY LEFT IN YOUR DECK"; }   // (ENERGY FROM THE DECK: what is left of it)
     const orbit = B.querySelector(".cbk-orbit"), num = B.querySelector(".cbk-n"); if (!orbit || !num) return;
-    orbit.innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfBankIcon(el, Math.round(sz * 0.62)) + '</i>').join("")
+    orbit.innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + _cfDuo(el).cls + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + _cfDuo(el).css + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfBankIcon(el, Math.round(sz * 0.62)) + '</i>').join("")
         + '<i class="cbk-slot" aria-hidden="true"></i>'.repeat(Math.max(0, Math.min(12, S.cap - n)));   // (THE ENERGY CONDUIT: the room left under the cap, an empty slot each; never shown in the ring)
     { const G = B.querySelector(".cbk-inst"); if (G) G.innerHTML = I ? _cfInstGauge(I) : ""; }
     num.innerHTML = n + "<small>/" + S.cap + "</small>" + (S.debt ? '<small class="cbk-debt">DEBT ' + S.debt + "</small>" : "");   // (OVERDRAFT, 2026-12-22: the debt by the bank)
@@ -685,7 +686,7 @@ function _cfOrbHold(ev, orb, ch) {
 function _cfFlyBack(from) {
     if (typeof document === "undefined" || !_cf || !_cf.el || !_cf.el.parentNode) return; const host = _cf.el.parentNode, made = [];
     for (const o of from) { const w = document.createElement("div"); w.className = "cf-fly"; w.style.left = Math.round(o.r.left + o.r.width / 2) + "px"; w.style.top = Math.round(o.r.top + o.r.height / 2) + "px"; w.style.setProperty("--e", o.col || "#fff");
-        const c = document.createElement("i"); c.className = "cf-fly-c"; c.innerHTML = typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[o.el] || o.el, "#ffffff", 16) : ""; w.appendChild(c); host.appendChild(w); made.push([w, c, o]); }
+        const c = document.createElement("i"); c.className = "cf-fly-c"; c.innerHTML = _cfBankIcon(o.el, 16); w.appendChild(c); host.appendChild(w); made.push([w, c, o]); }
     setTimeout(() => {   // (after the fan is made anew, the card back in the hand)
         const W = typeof innerWidth === "number" ? innerWidth : 1024, H = typeof innerHeight === "number" ? innerHeight : 768, B = _cfOneHand() ? null : cardFanBank(), cards = _cfEnergyEls(), rb = B ? B.getBoundingClientRect() : null;   // (back to the bank, its orb there: ENERGY FROM INSTINCT, 2026-12-20; it was the hand's energy card)
         made.forEach(([w, c, o], i) => { const t = cards.filter(d => d.dataset.id === o.el).pop(), r = t ? t.getBoundingClientRect() : rb, x = r ? r.left + r.width / 2 : W / 2 + i * 30, y = r ? r.top + r.height / 2 : H - 30;

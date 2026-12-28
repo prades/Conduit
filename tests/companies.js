@@ -138,7 +138,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
     });
     check('the eight are whole: in the game, their words, pictures, marks and symbols', () => {
         const ids = ['firewall', 'heat_seeker', 'cauterize', 'blindside', 'hazmat', 'breakwater', 'cold_pack', 'heavy_petal'];
-        same(J(`${JSON.stringify(ids)}.map(id => [tacticType(id), tacticElement(id), tacticCost(id), !!CARD_INFO_TACTIC[id], !!IMG_GOODS[id], !!FX_CARD[id], !!CARD_ICONS[id]].join('/')).join(' ')`), ['modify/fire/1', 'modify/fire/1', 'action/fire/1', 'modify/flux/2', 'modify/toxic/1', 'modify/water/1', 'action/ice/1', 'modify/blossom/2'].map(s => s + '/true/true/true/true').join(' '), 'the eight');
+        same(J(`${JSON.stringify(ids)}.map(id => [tacticType(id), tacticElement(id), tacticCost(id), !!CARD_INFO_TACTIC[id], !!CARD_MAKERS[cardMakerOf(id)].flat || !!IMG_GOODS[id] /* (NEWPEAK's cards have no product, its pyramid alone: docs/CARD-MAKERS.md) */, !!FX_CARD[id], !!CARD_ICONS[id]].join('/')).join(' ')`), ['modify/fire/1', 'modify/fire/1', 'action/fire/1', 'modify/flux/2', 'modify/toxic/1', 'modify/water/1', 'action/ice/1', 'modify/blossom/2'].map(s => s + '/true/true/true/true').join(' '), 'the eight');
         ok(J(`${JSON.stringify(ids)}.every(id => { const i = cardInfo({ k: 'tactic', id }); return i && i.words; })`), 'explained');
     });
 
