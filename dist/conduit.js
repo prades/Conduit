@@ -8547,7 +8547,7 @@ function updateRTSNPC(actor) {
                     }
                     return;
                 }
-                const _fmSpot = !_ord && !_cbStand && typeof formationSpot === "function" ? formationSpot(actor) : null, _range = _fmSpot ? FORMATION.mageRange : SNIPER_PREFERRED;
+                const _fmSpot = !_ord && !_cbStand && typeof formationSpot === "function" ? formationSpot(actor) : null, _range = nearestEnemy.farR || (_fmSpot ? FORMATION.mageRange : SNIPER_PREFERRED);
                 if (seen && dist < SNIPER_MIN && !_cbStand) {
                     actor.x -= (dx / dist) * actor.moveSpeed * 1.2;
                     actor.y -= (dy / dist) * actor.moveSpeed * 1.2;
@@ -19566,6 +19566,8 @@ function drawFireBombs() {
 ;
 /* js/hazards.js */
 const HAZARD = {
+    afloatR: 9,
+    afloat: { sd_pup_flask: -82 },
     blastR: 2,
     blastDmg: 30,
     chainDelay: 12,
@@ -19609,7 +19611,7 @@ function hazardTarget(s) {
     if (t0 && t0.solid === s)
         return t0;
     const ex = s.kind === "hazard_explosive", t = {
-        isHazardTarget: true, solid: s, team: "hazard", speciesName: null, className: s.kind, element: null, level: null, health: 1, maxHealth: 1, dirX: 0, dirY: 1,
+        isHazardTarget: true, farR: s.id in HAZARD.afloat ? HAZARD.afloatR : 0, solid: s, team: "hazard", speciesName: null, className: s.kind, element: null, level: null, health: 1, maxHealth: 1, dirX: 0, dirY: 1,
         power: ex ? HAZARD.blastDmg : HAZARD.poolDmg, color: ex ? "#ff8a3a" : "#8cff3a", dimensions: { width: 18, height: 18 },
         get x() { const b = this.solid.bb; return (b[0] + b[2]) / 2; }, get y() { const b = this.solid.bb; return (b[1] + b[3]) / 2; },
         get visualX() { return this.x; }, get visualY() { return this.y; }, get dead() { return !!this.solid.open; },
@@ -19626,7 +19628,7 @@ function hazardTargetAtScreen(ex, ey) {
         if (s.open)
             continue;
         const [x, y] = hazardCentre(s);
-        const px = isoSX(x, y) + canvas.width / 2, py = isoSY(x, y) + canvas.height / 2 + TILE_H - (typeof facilityLiftRel === "function" ? facilityLiftRel(x, y) : 0);
+        const px = isoSX(x, y) + canvas.width / 2, py = isoSY(x, y) + canvas.height / 2 + TILE_H - (typeof facilityLiftRel === "function" ? facilityLiftRel(x, y) : 0) - (s.id in HAZARD.afloat && typeof facilityLiftPx === "function" ? HAZARD.afloat[s.id] - facilityLiftPx(x, y) : 0);
         const q = typeof bvZoomPt === "function" ? bvZoomPt(px, py - 30) : [px, py - 30], d = Math.hypot(ex - q[0], ey - q[1]);
         if (d < bd) {
             bd = d;
@@ -64431,7 +64433,7 @@ const SEWER_DUNGEON_MAP = {
         { "id": "sd_subway_diag", "label": "Subway Exit", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[570, 1190], [666, 1085], [715, 1134], [570, 1270]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
         { "id": "sd_junction_ring_w", "label": "Round Junction", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "ring", "hex_tiles": true, "polygon": [[860, 1180], [812, 1180], [724, 1143], [715, 1134], [666, 1085], [657, 1076], [620, 988], [620, 950], [620, 892], [620, 890], [657, 804], [724, 737], [750, 726], [810, 701], [812, 700], [860, 700], [860, 750], [822, 750], [752, 779], [699, 832], [670, 902], [670, 978], [699, 1048], [752, 1101], [822, 1130], [860, 1130]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "deck_rail", "wall", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "wall"] },
         { "id": "sd_junction_ring_e", "label": "Round Junction", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "ring", "hex_tiles": true, "polygon": [[860, 700], [908, 700], [930, 709], [990, 734], [996, 737], [1063, 804], [1100, 890], [1100, 892], [1100, 988], [1100, 990], [1063, 1076], [996, 1143], [908, 1180], [860, 1180], [860, 1130], [898, 1130], [968, 1101], [1021, 1048], [1050, 978], [1050, 902], [1021, 832], [968, 779], [898, 750], [860, 750]], "edge_kinds": ["deck_rail", "deck_rail", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "wall"] },
-        { "id": "sd_junction_nest", "label": "Round Junction", "level": 43, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "water", "hex_tiles": true, "polygon": [[1050, 978], [1021, 1048], [968, 1101], [898, 1130], [860, 1130], [822, 1130], [752, 1101], [699, 1048], [670, 978], [670, 902], [699, 832], [752, 779], [822, 750], [860, 750], [898, 750], [968, 779], [1021, 832], [1050, 902]], "edge_kinds": ["open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open"] },
+        { "id": "sd_junction_nest", "label": "Round Junction", "level": 43, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "water", "hex_tiles": true, "rail_low": true, "polygon": [[1050, 978], [1021, 1048], [968, 1101], [898, 1130], [860, 1130], [822, 1130], [752, 1101], [699, 1048], [670, 978], [670, 902], [699, 832], [752, 779], [822, 750], [860, 750], [898, 750], [968, 779], [1021, 832], [1050, 902]], "edge_kinds": ["open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open"] },
         { "id": "sd_pur_pass", "label": "Purification Chamber", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[1100, 890], [1210, 890], [1230, 910], [1290, 910], [1290, 970], [1230, 970], [1210, 990], [1100, 990], [1100, 988], [1100, 892]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
         { "id": "sd_purification", "label": "Purification Chamber", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[1290, 850], [1310, 830], [1330, 810], [1410, 810], [1430, 830], [1530, 830], [1550, 850], [1550, 1010], [1530, 1030], [1330, 1030], [1290, 1010], [1290, 970], [1290, 910]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
         { "id": "sd_ne_door", "label": "The Clinic", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[990, 130], [1050, 130], [1050, 190], [990, 190]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
@@ -64700,7 +64702,7 @@ const SEWER_DUNGEON_MAP = {
         { "id": "sd_clinic_cabinet", "room": "sd_ne_offices", "shape": "rect", "rect": [1190, 50, 1230, 70], "status": "placed", "kind": "ward_cabinet", "note": "STAND's medicine cabinet" },
         { "id": "sd_clinic_bed", "room": "sd_ne_offices", "shape": "rect", "rect": [1250, 50, 1290, 70], "status": "placed", "kind": "ward_bed", "note": "STAND's bed, made" },
         { "id": "sd_norefunds", "room": "sd_sw_storage", "shape": "rect", "rect": [370, 790, 390, 810], "status": "placed", "kind": "refresh_machine", "note": "NO REFUNDS, the canteen's old vending machine: buys your cards, sells RE-FRESH cans" },
-        { "id": "sd_pup_flask", "room": "sd_junction_ring_w", "shape": "rect", "rect": [850, 1130, 870, 1150], "status": "placed", "kind": "hazard_explosive", "flux": { "range": 2 }, "note": "an explosive flask beside the pool, where the big MUD PUP climbs out" },
+        { "id": "sd_pup_flask", "room": "sd_junction_nest", "shape": "rect", "rect": [830, 1030, 850, 1050], "status": "placed", "kind": "hazard_explosive", "note": "an explosive flask floating in the pool, near where the big MUD PUP climbs out" },
         { "id": "sd_norefunds_crate", "room": "sd_sw_storage", "shape": "rect", "rect": [350, 790, 370, 810], "status": "placed", "kind": "crate", "note": "a crate beside him" }
     ],
     stations: [],
@@ -66440,13 +66442,13 @@ function _facilityBuild(ex) {
     } return [pa, pb]; };
     const openings = (M.openings || []).concat(ex.openings || []).filter(o => !closed.some(id => (o.rooms || []).includes(id))).map(o => { const [wa, wb] = widen(o); return { id: o.id, a: wa, b: wb, rooms: o.rooms || [], door: ("door" in o) ? o.door : (M.door_type || "sliding_access_door"), cave: !!o.cave, open: !!o.open }; });
     const rooms = M.rooms.map(r => ({ id: r.id, label: r.label, level: r.level, status: r.status, poly: _facPoly(r.polygon), edgeKinds: r.edge_kinds || null, boundary: r.boundary_type || null, objects: (r.objects || []).map(o => Object.assign({}, o, { at: _facP(o.at) })), raw: r }));
-    const walls = [];
+    const walls = [], rim = new Set([].concat(...rooms.filter(r => r.raw.rail_low).map(r => r.poly.map(q => q.join()))));
     for (const r of rooms) {
         const p = r.poly;
         for (let i = 0; i < p.length; i++) {
             const a = p[i], b = p[(i + 1) % p.length], k0 = r.edgeKinds ? r.edgeKinds[i] : "wall", low = k0 === "rock_low" || k0 === "cliff", kind = low ? "rock" : k0, face = k0 === "cliff";
             for (const seg of _facTrim(a, b, openings))
-                walls.push(Object.assign({ a: seg[0], b: seg[1], room: r.id, kind, arena: !!r.raw.boundary_blocks_movement }, low ? { low: true } : {}, face ? { face: true } : {}));
+                walls.push(Object.assign({ a: seg[0], b: seg[1], room: r.id, kind, arena: !!r.raw.boundary_blocks_movement }, low ? { low: true } : {}, face ? { face: true } : {}, rim.has(a.join()) && rim.has(b.join()) ? { over: true } : {}));
         }
     }
     const windows = (M.windows || []).map(w => ({ id: w.id, a: _facP(w.a), b: _facP(w.b), rooms: w.rooms || [], divider: !!w.divider }));
@@ -66697,7 +66699,7 @@ function _facWallCrossed(x0, y0, x1, y1, F) {
     for (let by = Math.floor(Math.min(y0, y1) / B), y2 = Math.floor(Math.max(y0, y1) / B); by <= y2; by++)
         for (let bx = Math.floor(Math.min(x0, x1) / B), x2 = Math.floor(Math.max(x0, x1) / B); bx <= x2; bx++)
             for (const w of ix.walls.get(ix.key(bx, by)) || _FAC_NONE) {
-                if (seen.has(w))
+                if (w.over || seen.has(w))
                     continue;
                 seen.add(w);
                 if (facilitySegmentsCross(a, b, w.a, w.b))
@@ -79433,7 +79435,7 @@ function clinicApply(d) {
 ;
 /* js/mudpup.js */
 const MUDPUP = { name: "MUD PUP", els: ["ground", "water", "toxic"], of: { flop: "ground", burp: "toxic", wave: "water" }, names: { flop: "BELLY FLOP", burp: "MUD BURP", wave: "GIANT WAVE", dizzy: "DIZZY" }, status: { ground: "slow", water: "soak", toxic: "poison" }, spot: [-204, 308], bulk: [-205.5, 306.5, -202.5, 309.5],
-    near: 8, wait: 600, out: 1500, up: 240, land: 150, back: 150, tapped: 10, blast: 6, fuse: 45,
+    near: 8, wait: 600, out: 1500, up: 240, land: 150, back: 150, tapped: 10, blast: 8, fuse: 45,
     hp: 3.4, flop: 1.3, leap: 3, splash: 0.5, burp: 0.9, burpAt: 2, hard: 0.10, slow: 240, slowK: 0.5, waveAt: 3, waveRest: 2, wave: 0.7, push: 2, t: { dizzy: 60, flop: 66, land: 34, burp: 60, spew: 26, wave: 116, crest: 50, run: 60, beat: 26 } };
 const _mp = { foe: null, r: null, egg: null, over: 0, st: "down", t0: 0, w: 0, dizzy: false };
 function _mpF() { return typeof frame !== "undefined" ? frame : 0; }
@@ -79715,7 +79717,7 @@ function mudpupObjective() {
     if (_mp.egg)
         return null;
     if (mudpupOn())
-        return { key: "suds:pup", title: "SUDS \u00b7 THE BIG MUD PUP", body: _mp.st === "out" ? "IT'S OUT OF THE WATER! TAP IT TO BATTLE IT BEFORE IT HOPS BACK IN." : "IT SWALLOWED A LITTLE FOLLOWER. WAIT BY THE WATER, OR HAVE A MAGE SHOOT THE FLASK BESIDE THE POOL.", hint: "ROUND JUNCTION, WHERE THE RAILING IS BROKEN AND MUDDY.", col: "#4fb6ff" };
+        return { key: "suds:pup", title: "SUDS \u00b7 THE BIG MUD PUP", body: _mp.st === "out" ? "IT'S OUT OF THE WATER! TAP IT TO BATTLE IT BEFORE IT HOPS BACK IN." : "IT SWALLOWED A LITTLE FOLLOWER. WAIT BY THE WATER, OR HAVE A MAGE SHOOT THE FLASK FLOATING IN THE POOL.", hint: "ROUND JUNCTION, WHERE THE RAILING IS BROKEN AND MUDDY.", col: "#4fb6ff" };
     if (Q.pupAt)
         return null;
     const R = typeof facilityRoomAt === "function" && typeof _fp !== "undefined" && _fp && typeof player !== "undefined" ? facilityRoomAt(player.x, player.y, _fp.F) : null;

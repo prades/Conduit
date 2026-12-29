@@ -7,7 +7,7 @@
 // It is an animal: no robot, no deck, no cards. It takes an enemy's turn in the card battle like any other (js/cardbattle.js _cbNextFoe, BY SPEED), and what it does in that turn is here. The fish that swim are scenery
 // (view3d/mudpups.js); this one's body is theirs, bigger. THE AGENT'S, PROVISIONAL: every number below, where it comes out, how long you wait and how long it lies there, SUDS's words, which attack is which element, the statuses they leave, which class when two are equally few, the follower's having no element.
 const MUDPUP = { name: "MUD PUP", els: ["ground", "water", "toxic"], of: { flop: "ground", burp: "toxic", wave: "water" }, names: { flop: "BELLY FLOP", burp: "MUD BURP", wave: "GIANT WAVE", dizzy: "DIZZY" }, status: { ground: "slow", water: "soak", toxic: "poison" }, spot: [-204, 308], bulk: [-205.5, 306.5, -202.5, 309.5],   // (where it lies out of the water, across Round Junction's south walkway, and the floor it blocks: tiles)
-    near: 8, wait: 600, out: 1500, up: 240, land: 150, back: 150, tapped: 10, blast: 6, fuse: 45,   // (frames and tiles: how near you wait and how long; how long it lies there; its climb, where in it it reaches the walkway, and its way back in; how near a tap; how near the flask, and how long after it)
+    near: 8, wait: 600, out: 1500, up: 240, land: 150, back: 150, tapped: 10, blast: 8, fuse: 45,   // (frames and tiles: how near you wait and how long; how long it lies there; its climb, where in it it reaches the walkway, and its way back in; how near a tap; how near the flask, and how long after it)
    
     hp: 3.4, flop: 1.3, leap: 3, splash: 0.5, burp: 0.9, burpAt: 2, hard: 0.10, slow: 240, slowK: 0.5, waveAt: 3, waveRest: 2, wave: 0.7, push: 2, t: { dizzy: 60, flop: 66, land: 34, burp: 60, spew: 26, wave: 116, crest: 50, run: 60, beat: 26 } };
 const _mp = { foe: null, r: null, egg: null, over: 0, st: "down", t0: 0, w: 0, dizzy: false };   // (st: down in the water, up climbing out, out across the walkway, in going back; w: how long you have waited)
@@ -111,7 +111,7 @@ function mudpupTap(ex, ey) {
 }
 function mudpupObjective() {
     const Q = mudpupState(), r = circuitSuds(); if (_mp.egg) return null;
-    if (mudpupOn()) return { key: "suds:pup", title: "SUDS \u00b7 THE BIG MUD PUP", body: _mp.st === "out" ? "IT'S OUT OF THE WATER! TAP IT TO BATTLE IT BEFORE IT HOPS BACK IN." : "IT SWALLOWED A LITTLE FOLLOWER. WAIT BY THE WATER, OR HAVE A MAGE SHOOT THE FLASK BESIDE THE POOL.", hint: "ROUND JUNCTION, WHERE THE RAILING IS BROKEN AND MUDDY.", col: "#4fb6ff" };
+    if (mudpupOn()) return { key: "suds:pup", title: "SUDS \u00b7 THE BIG MUD PUP", body: _mp.st === "out" ? "IT'S OUT OF THE WATER! TAP IT TO BATTLE IT BEFORE IT HOPS BACK IN." : "IT SWALLOWED A LITTLE FOLLOWER. WAIT BY THE WATER, OR HAVE A MAGE SHOOT THE FLASK FLOATING IN THE POOL.", hint: "ROUND JUNCTION, WHERE THE RAILING IS BROKEN AND MUDDY.", col: "#4fb6ff" };
     if (Q.pupAt) return null;
     const R = typeof facilityRoomAt === "function" && typeof _fp !== "undefined" && _fp && typeof player !== "undefined" ? facilityRoomAt(player.x, player.y, _fp.F) : null;   // (not taken yet: only while you are down in The Underground)
     if (!R || typeof R.id !== "string" || R.id.slice(0, 3) !== "sd_") return null; const beaten = r && r.beaten, had = typeof elementHad === "function" && elementHad("water");

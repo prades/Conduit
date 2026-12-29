@@ -48,7 +48,7 @@
 
 ## How it is kept light
 
-- Each track is cut into pieces of four bars, fetched as they come up (`audio/`, 148 files, 21 MB in all; a place's song alone is 1.5 to 2 MB, fetched only by who goes there). Two pieces of each layer are decoded at a time: whole, the tracks would take about 220 MB of memory, too much for an old iPad. At most 13 pieces are kept decoded, 9 in a usual battle.
+- Each track is cut into pieces of four bars, fetched as they come up (`audio/`, 163 files, 24 MB in all; a place's song alone is 1.5 to 2 MB, fetched only by who goes there). Two pieces of each layer are decoded at a time: whole, the tracks would take about 220 MB of memory, too much for an old iPad. At most 13 pieces are kept decoded, 9 in a usual battle.
 - Every piece starts with a click nobody hears. It tells the code exactly where the first beat is, because browsers put different lengths of silence in front of an MP3.
 - Nothing runs in the game's own loop: a timer looks at the battle about eight times a second, and only reads.
 - **A new recording:** `bake.py` makes the pieces (`bake_places.py` the places' and the roster's, `bake_boss.py` the big robots') and prints `MUSIC.v`, their fingerprint, which goes in `js/music.js`; `tests/music.js` fails until it does.

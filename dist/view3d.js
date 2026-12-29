@@ -30417,6 +30417,8 @@ function view3dRoomRecord(F, R, lab, live) {
         if (state)
             variant = G.psResolve(fam, s.kind, dims, state, seed);
         const o = { id: s.id, kind: s.kind, room: s.room, bb: s.bb, c, fam, variant, cover: !!s.cover, low: !!s.low };
+        if (s.id === 'sd_pup_flask')
+            o.moves = true;
         if (s.flux && !circle) {
             o.moves = true;
             const fp = live && typeof fluxPlace === "function" ? fluxPlace(s) : null;
@@ -52226,6 +52228,30 @@ function view3dMudPups(T, o) {
         WAY.d = d;
         return WAY;
     }
+    let raft = 0, there = null;
+    function afloat(p, f0) {
+        if (!JP || !p || !p.g)
+            return;
+        const g = p.g;
+        if (raft === 0) {
+            g.updateMatrixWorld(true);
+            raft = new T.Box3().setFromObject(g);
+            raft = { c: raft.getCenter(new T.Vector3()), low: raft.min.y, y0: g.position.y, h: raft.max.y - raft.min.y };
+            g.userData.dynamic = true;
+            g.rotation.order = 'YXZ';
+        }
+        g.position.y = raft.y0 + (JP.wy - raft.low) - raft.h * 0.30 + 0.035 * sin(f0 * 0.045);
+        g.rotation.x = 0.10 * sin(f0 * 0.031);
+        g.rotation.z = 0.12 * sin(f0 * 0.038 + 1);
+        if (there && !g.visible && JP.on) {
+            splash(raft.c.x, JP.wy, raft.c.z, 46, 2.2);
+            for (let i = 0; i < 4; i++)
+                ring(raft.c.x, JP.wy, raft.c.z, 0.8 + i * 0.7, 1.2);
+        }
+        there = g.visible;
+        if (g.visible && JP.on && floor(f0) % 58 === 0)
+            ring(raft.c.x, JP.wy, raft.c.z, 0.7, 0.5);
+    }
     let shade = null, sploshed = false, bub = 0, wet = '';
     function splosh() {
         if (sploshed || !RD)
@@ -52290,8 +52316,12 @@ function view3dMudPups(T, o) {
             return;
         splosh();
         if (!shade) {
-            const g = new T.CircleGeometry(1, 32).rotateX(-PI / 2);
-            shade = new T.Mesh(g, new T.MeshBasicMaterial({ color: 0x04141a, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
+            const top = [[0, 1], [0.22, 0.93], [0.40, 0.72], [0.50, 0.46], [0.86, 0.22], [0.92, 0.10], [0.52, 0.12], [0.50, -0.14], [0.36, -0.42], [0.50, -0.56], [0.26, -0.58], [0.13, -0.78], [0.07, -1.0], [0.34, -1.30], [0.10, -1.20], [0, -1.14]], sh = new T.Shape();
+            sh.moveTo(top[0][0], top[0][1]);
+            sh.splineThru(top.slice(1).map(p => new T.Vector2(p[0], p[1])));
+            sh.splineThru(top.slice(0, -1).reverse().map(p => new T.Vector2(-p[0], p[1])));
+            const g = new T.ShapeGeometry(sh, 5).rotateX(PI / 2);
+            shade = new T.Mesh(g, new T.MeshBasicMaterial({ side: T.DoubleSide, color: 0x000102, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
             shade.userData.noInk = true;
             shade.renderOrder = 30;
             if (o.tag)
@@ -52305,10 +52335,10 @@ function view3dMudPups(T, o) {
         if (on) {
             const p = q.w, a = f0 * mix(0.008, 0.016, p), r = mix(edge * 0.45, 0.7, p), cz = RD.C[1] + mix(0, lane - 1.9, ss(0.1, 0.95, p)), x = mix(RD.C[0], BX, p) + cos(a) * r, z = cz + sin(a) * r * 0.8;
             shade.position.set(x, JP.wy + 0.03, z);
-            shade.rotation.y = -a;
-            const s = mix(0.85, 1.25, p);
-            shade.scale.set(0.62 * s, 1, 1.45 * s);
-            shade.material.opacity = 0.22 + 0.36 * p;
+            shade.rotation.y = atan2(-sin(a), cos(a) * 0.8);
+            const s = mix(0.95, 1.4, p);
+            shade.scale.set((1 + 0.05 * sin(f0 * 0.09)) * s, 1, s);
+            shade.material.opacity = 0.30 + 0.38 * p;
             bub -= k;
             if (bub < 0) {
                 bub = mix(34, 5, p) * (0.6 + 0.8 * R());
@@ -52447,7 +52477,7 @@ function view3dMudPups(T, o) {
         dropM.instanceMatrix.needsUpdate = true;
         return n;
     }
-    return { tick, pods, climb, hide, big, rest, free, way: way2, quest: out3, get shade() { return shade; }, edge, tris: 3398 };
+    return { tick, pods, climb, hide, big, rest, free, afloat, get raft() { return raft; }, way: way2, quest: out3, get shade() { return shade; }, edge, tris: 3398 };
 }
 ;
 /* view3d/norefundsbody.js */
@@ -56203,6 +56233,7 @@ const GAMEVIEW = (function () {
             pupYou[0] = GM.player.visualX;
             pupYou[1] = GM.player.visualY;
             PUPS.free(GM.pupFree);
+            PUPS.afloat(world.props && world.props.sd_pup_flask, f0);
             stats.pups = PUPS.tick(f0, pupYou, GM.mudpup);
         }
         catch (e) {

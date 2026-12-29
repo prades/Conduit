@@ -189,9 +189,10 @@ const VALVES = [   // (THE KIT'S PIECES, placed: the owner, 2026-11-22, of the f
   // NO REFUNDS (the owner, 2026-12-28, interviewed: "NO REFUNDS: Southwest Storage", among the crates near Brak; "Machine C, patched up"): the canteen's old vending machine, against the north wall of the
   // room's little alcove (js/norefunds.js; its model design/props/models/norefunds.js). The tile, and the crate beside it, are the agent's, provisional.
   { id: 'norefunds', room: 'sw_storage', kind: 'refresh_machine', r: [18.5, 39.5, 19.5, 40.5], note: 'NO REFUNDS, the canteen\'s old vending machine: buys your cards, sells RE-FRESH cans' },
-  // THE FLASK BY ROUND JUNCTION'S POOL (the owner, 2026-12-29, of SUDS's quest: "Put an explosive barrel next to the area in the water that will automatically spawn it, or wait"; "Barrel: the explosive flask"):
-  // js/hazards.js; set off, the big MUD PUP comes up at once (js/mudpup.js). The tile is the agent's.
-  { id: 'pup_flask', room: 'junction_ring_w', kind: 'hazard_explosive', r: [42.5, 56.5, 43.5, 57.5], flux: { range: 2 }, note: 'an explosive flask beside the pool, where the big MUD PUP climbs out' },
+  // THE FLASK IN ROUND JUNCTION'S POOL (the owner, 2026-12-29, of SUDS's quest: "Put an explosive barrel next to the area in the water that will automatically spawn it, or wait"; "Barrel: the explosive flask"):
+  // js/hazards.js; set off, the big MUD PUP comes up at once (js/mudpup.js). "The explosive flask is supposed to be floating in the water": it does
+  // (view3d/mudpups.js afloat). FLUX MOVE does not reach it there. The tile is the agent's.
+  { id: 'pup_flask', room: 'junction_nest', kind: 'hazard_explosive', r: [41.5, 51.5, 42.5, 52.5], note: 'an explosive flask floating in the pool, near where the big MUD PUP climbs out' },
   { id: 'norefunds_crate', room: 'sw_storage', kind: 'crate', r: [17.5, 39.5, 18.5, 40.5], note: 'a crate beside him' },
 ];
 module.exports = { VALVES, snap, STAIRS, SHAPES, W: 80, H: 72, C, RO, RI };

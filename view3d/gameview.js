@@ -625,7 +625,7 @@ const GAMEVIEW = (function () {
   const pupsMake = () => { PUPS = view3dMudPups(T, { scene, world, grad: look.grad, tag: tagInk, wrap: h => { if (LOW) LOW.wrap(h); }, near: pupNear, waterLow: id => GM.waterLow(id) }); };
   let PUPS = null; const pupNear = (x, y, r) => { if (Math.hypot(GM.player.visualX - x, GM.player.visualY - y) < r) return true; for (const a of GM.actors) if (Math.hypot(a.x - x, a.y - y) < r) return true; const RB = GM.robots; if (RB) for (const q of RB) if (!q.in && Math.hypot(q.x - x, q.y - y) < r) return true; return false; }, pupYou = [0, 0];
   function mudPups(f0) { if (PUPS) PUPS.rest(); if (bad.has('mudpups') || !world.rooms.sd_central_channel) return; const on = !battling() && !STAGE.sunk && roomWas && String(roomWas).slice(0, 3) === 'sd_'; if (!on) { if (PUPS) PUPS.hide(); return; }
-    try { if (!PUPS) pupsMake(); pupYou[0] = GM.player.visualX; pupYou[1] = GM.player.visualY; PUPS.free(GM.pupFree); stats.pups = PUPS.tick(f0, pupYou, GM.mudpup); }
+    try { if (!PUPS) pupsMake(); pupYou[0] = GM.player.visualX; pupYou[1] = GM.player.visualY; PUPS.free(GM.pupFree); PUPS.afloat(world.props && world.props.sd_pup_flask, f0); stats.pups = PUPS.tick(f0, pupYou, GM.mudpup); }
     catch (e) { bad.add('mudpups'); if (PUPS) { try { PUPS.hide(); } catch (e2) {} } if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws no MUD PUPS: ' + ((e && e.message) || e)); } }
   // NO REFUNDS (js/norefunds.js; view3d/norefundsbody.js): the light and the screen on his machine, only while he is lit
   function noRefunds(V) { if (!V || V.lit <= 0.02 || bad.has('norefunds') || !onWorld(V.x, V.y)) return;
