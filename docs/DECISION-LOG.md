@@ -45,7 +45,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-29 — NEWPEAK keeps its cards fresh, passes its poison on, and has four cards that poison your own creature
 - **The owner,** by question box: "STAYS FRESH", "PASS IT ON"; then "Should build cards that poison the user with that combo": of four drafts all four (DOUBLE DOSE, HEAD RUSH, COLD SWEAT, BITTER END), the poison "2 turns".
 - **Supersedes:** NEWPEAK's pack promising one REFINED or better (2026-12-28): it has a PRECISION card now, so one PRECISION or better like the rest.
-- **The agent's, provisional:** listed in `CARD-REDESIGN.md` §6.15. Build `2026-12-29q`, branch `claude/friendly-thompson-w581x0`, not on main.
+- **The agent's, provisional:** listed in `CARD-REDESIGN.md` §6.15. Build `2026-12-29q` on the branch, on main since build `2026-12-29s`.
 
 ### 2026-12-29 — QUILLSTONE burns and FROST MAW slows on one 15% chance, not two
 - **The owner,** by question box: "One chance, 15%": "like the everyday effects of your other creatures".

@@ -762,7 +762,7 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - **More companies** (the owner: "Do you think we can make it to every combination of elements kits a company?"): about twenty would give any two elements a company in common; two or three at a time, on the owner's word.
 - **Open:** gear is not in the plan (four pieces have an element). *(NEWPEAK's trait and its PRECISION card: answered 2026-12-29, §6.15.)*
 
-### 6.15 NEWPEAK: STAYS FRESH, PASS IT ON, and four cards that poison your own creature (the owner, 2026-12-29; **Implemented**, build `2026-12-29q`, branch `claude/friendly-thompson-w581x0`, not on main)
+### 6.15 NEWPEAK: STAYS FRESH, PASS IT ON, and four cards that poison your own creature (the owner, 2026-12-29; **Implemented**, build `2026-12-29q` on the branch, on main since build `2026-12-29s`)
 **The owner,** by question box: its trait **"STAYS FRESH"** ("A NEWPEAK card you didn't play stays in your hand for next round, while your other unplayed cards go back into the deck."); its PRECISION card **"PASS IT ON"** ("Every bad status on your squad jumps to one enemy."). Then, unasked: **"Should build cards that poison the user with that combo"**. Of the agent's four drafts: all of them; how long the poison lasts: **"2 turns"** ("Costs about 5 health if you never pass it on. You have a round or two to play PASS IT ON.").
 
 **The idea:** the cards that poison you are strong for their price, and the poison is the ammunition: PASS IT ON throws it at an enemy, BITTER END hits harder for holding it, and STAYS FRESH keeps either in your hand till the moment comes.
@@ -786,7 +786,7 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - **Not measured:** how much the five add over whole battles.
 - **Found with it, and fixed:** a poison's, burn's or wound's own damage used up a block card's one free hit (PERFECT BLOCK, BASTION, HUNKER and others) before anyone struck. It was so before these cards. A block card now waits for a real blow.
 
-### 6.16 SMOKE BOMB: smoke over the whole field for three turns (the owner, 2026-12-29; **Implemented**, branch `claude/friendly-thompson-w581x0`, not on main)
+### 6.16 SMOKE BOMB: smoke over the whole field for three turns (the owner, 2026-12-29; **Implemented**, on main since build `2026-12-29s`)
 **The owner:** "Do we have cards that only last a few te[r]ms like residence cards because I think it'd be cool to have like a smoke bomb card that lowers accuracy for a few terms". By question box: where, **"The whole battlefield"**; whose, **"Everyone, both sides"**; how long, **"3 turns, thinning out"**; how much, **"30 less"** (a 95% shot becomes 65%). Of its look: **"It doesn't need a dramatic battle aesthetic"**.
 
 | Card | Element | Cost | Rarity | What it does |
