@@ -419,17 +419,18 @@ The owner, 2026-12-04, planning the card system (`INSTINCT-BATTLES.md` §2.3a, `
 
 ## 15. OUT OF OFFICE, BLOOM's robot (the interview, 2026-12-28)
 
-- **Status:** designed in part, by interview (the owner, 2026-12-28: "Interviews", then of those owed "A robot for BLOOM"; three rounds of question boxes). Her look is drawn in three drafts, none approved yet; nothing is built. She is met in The Underground and is the way to BLOOM.
+- **Status:** designed in part, by interview (the owner, 2026-12-28: "Interviews", then of those owed "A robot for BLOOM"; three rounds of question boxes). Her look is approved (draft C, 2026-12-29); nothing is built. She is met in The Underground and is the way to BLOOM.
 - **Decided** (the owner's own words where quoted; the rest picked from the agent's options):
   - **Who:** a "Hula dancer hologram on a floating projector that has a floral lay around it". (Passed over: a gardener, a florist, an overgrown machine, a beekeeper.)
   - **Name: OUT OF OFFICE.** (Passed over: LAST RESORT, LEI LIGHT, ENCORE.)
   - **The dancer:** a woman of light: a graceful human figure in a full leaf skirt, a floral top and a flower crown, see-through and pink, with scan lines.
   - **The projector:** "It looks like an apple product, disc shaped computer no monitor", floating, the lei round it. *(No real company's mark or name on it: the agent's.)*
-  - **Voice:** gentle: soft and patient, she worries about your followers.
+  - **Her body: draft C, MADE OF PETALS** (2026-12-29, "OUT OF OFFICE: C, petals"; below).
+  - **Voice:** gentle: soft and patient, she worries about your followers; **a little of an automatic vacation reply slips in** (2026-12-29; the agent's example with the option: "Hello, love. I'm away right now. Shall we dance until I'm back?"; passed over: every line an auto-reply, only her name).
   - **Place:** the Casino, JACKPOT's. **Why:** "Just hanging out."
   - **Left alone:** she dances in one spot a while, then drifts somewhere else and starts again.
   - **How she fights:** WARDEN as approved (`FACILITY-CIRCUIT.md` §2.8): SUNDEW, THORNWHIP and STONEPETAL heal whoever is hurt first and strike when they are well, to outlast you. (Passed over: saving for late Ultimates, all the healing to SUNDEW, a faster game after two losses.)
   - **When she loses:** she flickers, the picture comes back, she bows and thanks you for the dance.
   - **What you get, once a save:** a BLOOM egg and a BLOOM energy card, and BLOOM's cards then in the shop and the packs, as from Brak, GRAVEL and SIR SALVAGE.
-- **Drafts, round 1** (2026-12-28; `../design/robots/hula-drafts.jpg`, made by `render-hula.js` from `hula-drafts.js`; poses, colours and the drafts' names the agent's), for the owner to pick: **A, ALL PINK LIGHT** (one colour of light, both hands to one side, a silver disc with black glass); **B, FULL COLOUR** (her own colours under the scan lines, a green leaf skirt, arms overhead, a silver disc with grey glass); **C, MADE OF PETALS** (pink light whose skirt comes apart into petals, a dark disc).
-- **Open:** her body (one of the drafts, or another); her lines; her decks, level and spot in the Casino; what beating her does in a save that already has BLOOM; what becomes of BLOOM found by the purification module (§3 on), which has no place on the hexagon floor.
+- **Drafts, round 1** (2026-12-28; `../design/robots/hula-drafts.jpg`, made by `render-hula.js` from `hula-drafts.js`; poses, colours and the drafts' names the agent's); **C picked** (the owner, 2026-12-29), over A and B: **A, ALL PINK LIGHT** (one colour of light, both hands to one side, a silver disc with black glass); **B, FULL COLOUR** (her own colours under the scan lines, a green leaf skirt, arms overhead, a silver disc with grey glass); **C, MADE OF PETALS** (pink light whose skirt comes apart into petals, a dark disc).
+- **Open:** her lines; her decks, level and spot in the Casino; what beating her does in a save that already has BLOOM; what becomes of BLOOM found by the purification module (§3 on), which has no place on the hexagon floor.

@@ -249,7 +249,7 @@ The look and the species are **answered** and built. **Open:**
 - Does MEND coming back round after round make a fight drag? (Measured by script: no clear answer.) If so, REFILL comes off MEND first.
 - Does PERENNIAL come up late enough to be worth its 2 energy, and too much at 30%?
 - Is it clear that the pile waits for your taps, and that DONE ends it?
-- A BLOOM robot: interviewed 2026-12-28, OUT OF OFFICE, a hula hologram in the Casino (`CONVERSION.md` §15). Open: which draft of her body, her lines, decks, level and spot, and what beating her does in a save that already has BLOOM.
+- A BLOOM robot: interviewed 2026-12-28, OUT OF OFFICE, a hula hologram in the Casino (`CONVERSION.md` §15). Her body: draft C (2026-12-29). Open: her lines, decks, level and spot, and what beating her does in a save that already has BLOOM.
 
 ## FLUX's cards, TRADE and NEVER HERE (2026-12-27, build `2026-11-17yr`; `CARD-REDESIGN.md` §6.7)
 ~~The list; TRADE's cards BURNED; one card from the discard pile a round, at its full price; NEVER HERE on ELSEWHERE's WATER cards too.~~ **Answered 2026-12-27: "Build", approved as listed.** To see in play:
