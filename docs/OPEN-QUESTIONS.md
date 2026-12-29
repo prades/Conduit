@@ -1906,3 +1906,8 @@ The word to build the nine moves and the eight new cards, and the open points th
 - The robots' Instinct: left alone ("the robots are pretty tough"); the chase's limit (one form a round gives up an attack).
 - The marks' signs and colours (their look, the edge tab, is the owner's pick, "D").
 - A row on the battle screen of what is earned this round: "Not yet" (the tabs in the hand go grey instead).
+
+## The robots above the Carriers explain themselves (2026-12-29; `FACILITY-CIRCUIT.md` §2.16)
+- Every line is the agent's draft, for the owner to edit (the list is in §2.16).
+- When it waits for a tap was not answered: built as only the first time a thing is explained in a battle.
+- A line of its own for each creature's Secondary and Ultimate; GRAVEL's saving for FEEDING FRENZY; whether the play-out's own captions should be quiet while a robot talks.

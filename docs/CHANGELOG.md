@@ -31,6 +31,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-12-29g` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-29f`; not on main) · THE ROBOTS ABOVE THE CARRIERS EXPLAIN THEMSELVES
+- **The owner:** "the more advanced robots. I want them to begin explaining their moves like with their cards and how their place style is in clever ways as they as you battle them whenever the battles play out the cards are revealed one by one if they trigger a instinct and mention instinct"; and "it shouldn't just be cards. It should be like why they saved up for an attack or why now is the opportune time to use their ultimate". The owner's picks by question box, and every line, in `FACILITY-CIRCUIT.md` §2.16.
+- **BRAK, SUDS, GRAVEL and SIR SALVAGE** say, in their own voices, by their name under the turn's banner: their play style; each card as it is played, its card beside the line; whom they go for, why one blocks, why BRAK saves for SINKHOLE, why now for an Ultimate or a Secondary; and their Instinct, the archetype named. Each line says what the card really does and the reason the robot's plan really played it for.
+- **One at a time, a tap to go on:** the first time a thing is said in a battle the turns wait for a tap anywhere; said again, a short call that passes by itself. SKIP TO END skips it; `?talk=off`, `?talk=auto`. The Carriers stay quiet.
+- **Every line is the agent's draft, provisional** (about 100 lines, four voices).
+- **Verified:** `circuittalk` (new, 8 checks); a battle with BRAK in a real browser with real taps (`design/battle/robottalk/`). **Not verified:** on an iPad; how it feels over a whole fight.
+
 ### Build `2026-12-29f` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29e`; it was `2026-12-29e` on the branch, a name main then took for another build; on main on the owner's "Yes", 2026-12-29) · QUICK CARDS AND THE VARIETY BONUS
 - **The owner:** "the robots are pretty tough. Maybe the cards just aren't strong enough what would make them more enticing? Should we Nerf the other cards that do damage?" No nerf; by question box: "Small support cards don't cost the turn", "Variety bonus for Instinct"; "The free ones, plus the 1-energy heals"; "No, KINDLE keeps costing the turn"; "One per follower a round"; "+1 at three archetypes". `INSTINCT-BATTLES.md` §9.50.
 - **Quick cards:** SNACK, RAIN CHECK, SPARE CHANGE, ASH LEDGER, MEND, CLEANSE, COLD PACK, CAUTERIZE and IRON SUPPLEMENT use no follower's turn: it plays one and still attacks, blocks or moves. One a follower a round. Each cost its follower's whole turn till now.
