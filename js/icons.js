@@ -90,10 +90,10 @@ const ICONS = {
             + '<circle cx="12" cy="12" r="5" fill="#070b18" opacity="0.5"/><circle cx="12" cy="12" r="4.3" fill="url(#ixo-' + u + ')"/>' + _ixDot(10.6, 10.4, 1.2) + _ixRim(o, 0.45); },
     toxic: c => { const u = _ixId(c), d = "M12 1.2 C13.7 5.4 19.9 10.4 19.9 15.4 C19.9 19.7 16.4 22.8 12 22.8 C7.6 22.8 4.1 19.7 4.1 15.4 C4.1 10.4 10.3 5.4 12 1.2 Z", b = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#06240f" opacity="0.5"/><circle cx="' + x + '" cy="' + y + '" r="' + (r - 0.25) + '" fill="none" stroke="url(#ixl-' + u + ')" stroke-width="0.8"/>' + _ixDot(x - r * 0.35, y - r * 0.35, r * 0.26);
         return _ixGem(u, d) + b(9, 16, 2.9) + b(14.9, 13.2, 2) + b(14.4, 18.8, 1.5) + _ixLine("M10.8 6.6 C9.4 8.6 7.6 10.4 6.6 12.6", "#ffffff", 1.4, 0.9); },
-    // BLOOM (build 2026-11-08i; approved 2026-11-08): three square crystals, the middle one the tallest, as on the coral crab's back
-    bloom: c => { const u = _ixId(c), x = (d, l, r) => _ixSeat(d) + '<path d="' + d + '" fill="url(#ixb-' + u + ')"/><path d="' + r + '" fill="url(#ixd-' + u + ')" opacity="0.6"/><path d="' + l + '" fill="url(#ixw)"/>' + _ixRim(d, 0.45);
-        return x("M2.8 22.4 L2.8 13 L5.7 9.4 L8.6 13 L8.6 22.4 Z", "M2.8 20 L2.8 13 L5.7 9.4 L5.7 20 Z", "M5.7 22.4 L5.7 9.4 L8.6 13 L8.6 22.4 Z") + x("M15.4 22.4 L15.4 14.4 L18.3 10.8 L21.2 14.4 L21.2 22.4 Z", "M15.4 20 L15.4 14.4 L18.3 10.8 L18.3 20 Z", "M18.3 22.4 L18.3 10.8 L21.2 14.4 L21.2 22.4 Z")
-            + x("M8 22.8 L8 6.6 L12 1.4 L16 6.6 L16 22.8 Z", "M8 20 L8 6.6 L12 1.4 L12 20 Z", "M12 22.8 L12 1.4 L16 6.6 L16 22.8 Z"); },
+    // BLOOM: an open flower, five petals round a gold heart (the owner's pick, 2026-12-29: "The icons for rock, metal and bloom all seem off to me"; "A: open flower"; three square crystals until then)
+    bloom: c => { const u = _ixId(c), d = "M12 12.6 C8 10.8 6.3 7.2 7.6 4 C8.5 1.8 10.8 1 12 2.7 C13.2 1 15.5 1.8 16.4 4 C17.7 7.2 16 10.8 12 12.6 Z", at = s => [144, 216, 72, 288, 0].map(a => '<g transform="rotate(' + a + ' 12 12)">' + s + '</g>').join("");
+        return at(_ixSeat(d)) + at('<path d="' + d + '" fill="url(#ixb-' + u + ')"/><path d="M12 12.6 C16 10.8 17.7 7.2 16.4 4 C15.8 2.5 14.6 1.7 13.5 1.8 C14.6 5 14 9 12 12.6 Z" fill="url(#ixd-' + u + ')" opacity="0.5"/>' + _ixRim(d, 0.55)) + at(_ixLine("M12 9.6 V6.4", "#ffffff", 0.8, 0.6))
+            + '<circle cx="12" cy="12" r="3.7" fill="#070b18" opacity="0.4"/><circle cx="12" cy="12" r="3.1" fill="url(#ixo-' + _ixId(ICON_ALSO.bloom) + ')"/>' + _ixDot(11, 10.9, 0.9); },
     // WATER (docs/WATER-LINE.md, stage 1): a curling crest (the agent's, PROVISIONAL)
     water: c => { const u = _ixId(c), d = "M1.6 17 C2.8 8.6 8 2.6 14.6 2.6 C19.2 2.6 22.2 5.4 22.4 9.2 C20.8 7.4 18 7.2 16.4 8.8 C14.6 10.6 15.2 13.4 17.6 14.4 C19.4 15.2 21.2 14.8 22.6 14 C21.6 19.2 17.4 22 12.4 22 C7.6 22 3.4 20.6 1.6 17 Z";
         return _ixGem(u, d) + '<path d="M3.4 18.2 C6 15.6 9.4 15.4 12.2 17 C14.6 18.4 17.6 18.6 20.2 17.2 C18.4 20.4 15.4 21.6 12.4 21.6 C8.6 21.6 5.2 20.6 3.4 18.2 Z" fill="url(#ixl-' + u + ')" opacity="0.55"/>' + _ixLine("M4.4 12.4 C6 7.8 9.6 4.6 14.2 4.3", "#ffffff", 1.5, 0.9) + _ixDot(20.6, 6.6, 1) + _ixDot(18.4, 11.2, 0.8, 0.8); },
@@ -101,13 +101,15 @@ const ICONS = {
     ground: c => { const u = _ixId(c), d = "M1.8 20.4 L3.9 12.6 L8.3 9.8 L10.8 3.4 L15.2 2.4 L18.9 9.4 L21.4 13 L22.4 20.4 C16 22.8 8 22.8 1.8 20.4 Z";
         return _ixGem(u, d) + '<path d="M15.2 2.4 L18.9 9.4 L21.4 13 L22.4 20.4 C19.4 21.6 16.4 22.1 13.4 22.2 L15.4 14 L13.2 9.4 Z" fill="url(#ixd-' + u + ')" opacity="0.62"/>' + _ixW("M10.8 3.4 L15.2 2.4 L13.2 9.4 L8.3 9.8 Z") + _ixW("M3.9 12.6 L8.3 9.8 L7.4 15.4 Z", 0.7)
             + _ixLine("M13.2 9.4 L10.6 13.2 L12.4 16.2 L10.8 21.6 M10.6 13.2 L7.4 15.4 L6 18.6 M12.4 16.2 L16.6 17.6", "#241709", 1.3, 0.72); },
-    // METAL (docs/METAL-LINE.md §6): a plain diamond blade, point down, one ridge, a square grip and a small diamond over it (the agent's, PROVISIONAL)
-    metal: c => { const u = _ixId(c), d = "M12 23 L4.6 11.2 L12 7.6 L19.4 11.2 Z", g = "M9.9 7.4 V3.6 H14.1 V7.4 L12 6.4 Z", q = "M12 0.4 L14.6 2 L12 3.6 L9.4 2 Z";
-        return _ixGem(u, g) + _ixGem(u, q) + _ixGem(u, d) + '<path d="M12 7.6 L4.6 11.2 L12 23 Z" fill="url(#ixl-' + u + ')" opacity="0.75"/><path d="M12 7.6 L19.4 11.2 L12 23 Z" fill="url(#ixd-' + u + ')" opacity="0.55"/>' + _ixW("M12 9 L6.8 11.6 L11.2 18.6 Z", 0.5) + _ixLine("M12 7.6 V22.4", "#101722", 0.7, 0.55); },
-    // ROCK (docs/ROCK-LINE.md §7): an upside-down pyramid of slate, an amber gem in its face (the agent's, PROVISIONAL)
-    rock: c => { const u = _ixId(c), d = "M1.2 6.6 L7 2.4 H18.4 L22.8 6.6 L12.4 23 Z";
-        return _ixGem(u, d) + '<path d="M1.2 6.6 L7 2.4 H18.4 L22.8 6.6 Z" fill="url(#ixl-' + u + ')" opacity="0.8"/><path d="M16.4 6.6 H22.8 L12.4 23 Z" fill="url(#ixd-' + u + ')" opacity="0.62"/>' + _ixW("M7 2.4 H18.4 L16.6 4.4 H8.6 Z", 0.6)
-            + '<path d="M11.6 8.4 L15 12 L11.8 17.6 L8.4 12 Z" fill="#241709" opacity="0.6"/><path d="M11.6 9.4 L14.1 12 L11.8 16.2 L9.3 12 Z" fill="#fff0c4"/>' + _ixLine("M1.2 6.6 H22.8", "#241709", 0.8, 0.5); },
+    // METAL: three ingots, stacked (the owner's pick, 2026-12-29: "B: ingots"; a diamond blade on a grip until then)
+    metal: c => { const u = _ixId(c), I = (x, y) => { const P = (...a) => "M" + a.map(q => +(q[0] + x).toFixed(1) + " " + +(q[1] + y).toFixed(1)).join(" L") + " Z", o = P([1.8, 3.4], [3.6, 0.6], [9.8, 0.6], [12, 6.2], [10.4, 9.4], [0, 9.4]);
+        return _ixSeat(o) + '<path d="' + P([1.8, 3.4], [8.4, 3.4], [10.4, 9.4], [0, 9.4]) + '" fill="url(#ixq-' + u + ')"/><path d="' + P([1.8, 3.4], [3.6, 0.6], [9.8, 0.6], [8.4, 3.4]) + '" fill="#f4f8ff"/><path d="' + P([8.4, 3.4], [9.8, 0.6], [12, 6.2], [10.4, 9.4]) + '" fill="url(#ixd-' + u + ')"/>' + _ixRim(o, 0.45); };
+        return I(0.4, 12.8) + I(11.4, 12.8) + I(5.9, 2.8); },
+    // ROCK: a pile of three stones (the owner's pick, 2026-12-29: "C: stone pile"; an upside-down pyramid with a gem in it until then)
+    rock: c => { const u = _ixId(c), S = (d, top, sh) => _ixGem(u, d) + '<path d="' + sh + '" fill="url(#ixd-' + u + ')" opacity="0.62"/>' + _ixW(top, 0.85);
+        return S("M1.2 19 L3 14.8 L8.4 13.4 L12 15.4 L12.4 20 L9.4 22.8 H3.4 Z", "M3 14.8 L8.4 13.4 L12 15.4 L6.8 17 Z", "M12 15.4 L12.4 20 L9.4 22.8 H6.4 L6.8 17 Z")
+            + S("M12 19.6 L13 15 L17.6 13.2 L21.6 15.2 L22.8 19.6 L20 22.8 H14.2 Z", "M13 15 L17.6 13.2 L21.6 15.2 L17.4 16.8 Z", "M21.6 15.2 L22.8 19.6 L20 22.8 H17 L17.4 16.8 Z")
+            + S("M5.2 10.6 L6.8 4.6 L11.8 1.4 L17 3 L19.2 8.8 L16.4 13.4 L8.4 13.8 Z", "M6.8 4.6 L11.8 1.4 L17 3 L12 6.6 Z", "M17 3 L19.2 8.8 L16.4 13.4 L11.4 13.6 L12 6.6 Z"); },
     // NEUTRAL (the owner, 2026-12-07: "a 3D hexagon"): no element's energy
     neutral: c => { const u = _ixId(c), d = "M12 1.6 L21 6.8 V17.2 L12 22.4 L3 17.2 V6.8 Z";
         return _ixGem(u, d) + '<path d="M12 12 L21 6.8 V17.2 L12 22.4 Z" fill="url(#ixd-' + u + ')" opacity="0.6"/><path d="M12 12 L3 6.8 V17.2 L12 22.4 Z" fill="url(#ixd-' + u + ')" opacity="0.22"/>' + _ixW("M12 1.6 L21 6.8 L12 12 L3 6.8 Z") + _ixLine("M3 6.8 L12 12 L21 6.8 M12 12 V22.4", "#ffffff", 0.7, 0.55); },
@@ -171,6 +173,7 @@ const ICONS = {
     technician: c => { const u = _ixId(c), g = (cx, cy, r0, r1, n, t0) => { let d = ""; for (let i = 0; i < n; i++) { const a = t0 + i * 2 * Math.PI / n, w = Math.PI / n, p = (r, t) => (cx + r * Math.cos(a + t)).toFixed(1) + " " + (cy + r * Math.sin(a + t)).toFixed(1); d += (i ? "L" : "M") + p(r0, -w * 0.78) + "L" + p(r1, -w * 0.46) + "L" + p(r1, w * 0.46) + "L" + p(r0, w * 0.78); } return d + "Z"; };
         return _ixGem(u, g(17.6, 17.4, 3.9, 5.9, 7, 0.2), 0.5) + '<circle cx="17.6" cy="17.4" r="1.7" fill="#070b18" opacity="0.8"/>' + _ixGem(u, g(9.2, 9.2, 6.2, 8.8, 8, 0), 0.55) + _ixW("M9.2 1 L9.2 7 L3 7 L1 8 Z", 0.6) + '<circle cx="9.2" cy="9.2" r="3.5" fill="#070b18" opacity="0.72"/><circle cx="9.2" cy="9.2" r="2.3" fill="url(#ixo-' + u + ')"/>' + _ixDot(8.5, 8.4, 0.7); },
 };
+const ICON_ALSO = { bloom: "#ffd34a" };   // (an icon with a second colour in it: that colour's paint goes with it)
 const CLASS_ICON = { brawler: "brawler", sniper: "mage", camper: "technician" };   // (the game's class ids onto their emblems)
 const ICON_IDS = Object.keys(ICONS);
 // The game's ids onto the icon set.
@@ -185,7 +188,7 @@ function symbolSVG(id, colour, size) {
 function iconSVG(id, colour, size, title) {
     const f = ICONS[id];
     if (!f) return "";
-    const s = size || 18; _ixNeed(colour || "#0f8");
+    const s = size || 18; _ixNeed(colour || "#0f8"); if (ICON_ALSO[id]) _ixNeed(ICON_ALSO[id]);
     return '<svg class="ix-icon" data-ix="' + id + '" data-c="' + (colour || "#0f8") + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="' + (title ? "false" : "true") + '"'
          + (title ? ' role="img" aria-label="' + String(title).replace(/"/g, "&quot;") + '"' : "") + '>'
          + f(colour || "#0f8") + '</svg>';
@@ -208,7 +211,7 @@ function hudGemsPut() {
     { const r = document.documentElement; if (r && r.style && r.style.setProperty) for (const [k, i, col] of [["--ix-roster", "creature", "#c9a8ff"], ["--ix-shard", "shard", "#ffcf3a"]]) r.style.setProperty(k, 'url("data:image/svg+xml,' + encodeURIComponent(iconPicture(i, col, 72)) + '")'); }   // (ROSTER's button and the shard's mark draw their pictures from their style: game.html)
     for (const id in HUD_GEMS) { const b = document.getElementById(id); if (!b || !b.insertAdjacentHTML || !b.querySelector || b.querySelector(".ix-hud")) continue; const g = HUD_GEMS[id], old = b.querySelector("svg"); if (!old || !old.insertAdjacentHTML) continue; old.classList.add("ix-old"); old.insertAdjacentHTML("afterend", '<span class="ix-hud" aria-hidden="true">' + iconSVG(g[0], g[1], g[2]) + "</span>"); }
 }
-function iconPicture(id, colour, px) { const c = colour || "#0f8"; return ICONS[id] ? '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px + '" viewBox="0 0 24 24"><defs>' + _IX_GLOSS + _ixPaint(c) + '</defs>' + ICONS[id](c) + '</svg>' : ""; }
+function iconPicture(id, colour, px) { const c = colour || "#0f8"; return ICONS[id] ? '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px + '" viewBox="0 0 24 24"><defs>' + _IX_GLOSS + _ixPaint(c) + (ICON_ALSO[id] ? _ixPaint(ICON_ALSO[id]) : "") + '</defs>' + ICONS[id](c) + '</svg>' : ""; }
 
 // ── ON THE CANVAS ─────────────────────────────────────────
 // Rasterised once per icon, colour and size into a small canvas, at twice the

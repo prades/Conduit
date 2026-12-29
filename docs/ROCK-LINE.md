@@ -91,7 +91,7 @@
 - **ROCK's cards:** its energy card (an amber crystal in slate) and its ward, **ROCKFALL NET** (30% less ROCK damage, as every ward), made by a card maker with a picture of its own (`CARD-MAKERS.md`).
 - **Every card in the chamber** (`js/testchamber.js` `testChamberCards`): three of every tactic card, the banned ones too, and every equip card to wear; nothing is saved (`TEST-CHAMBER.md` §4).
 - **The robots' side:** an enemy robot in the chamber can send the three out, and they fight by the same rules. No robot of the Circuit had ROCK (GRAVEL has since build `2026-11-17vz`, §9).
-- **Provisional, the agent's, to approve or change:** the attacks' names and damage (the other Brawlers', Mages' and Technicians' numbers); ROCK's amber colour, emblem, card texture, icon and energy gem; the ward's name and picture; INTELLIGENCE "average" and ACCURACY "steady" for all three; how the attacks look and how fast the bodies move.
+- **Provisional, the agent's, to approve or change:** the attacks' names and damage (the other Brawlers', Mages' and Technicians' numbers); ROCK's amber colour, emblem, card texture, icon and energy gem; the ward's name and picture; INTELLIGENCE "average" and ACCURACY "steady" for all three; how the attacks look and how fast the bodies move. *(The emblem and the icon are a pile of three stones since 2026-12-29, the owner's pick: `UI-STYLE.md`.)*
 - **Not built then:** the second attacks, abilities and Ultimates (**built since, §8**). Still not built: map uses. How ROCK is found, its egg and its robot: §9. ATTUNED CORE does nothing for a ROCK follower, as ROCK has no status.
 - **Tests:** `damage`, `followercombat`, `testchamber`, `view3d` (THE ROCK LINE), and the counts of the suites that list the forms and cards.
 

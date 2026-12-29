@@ -151,6 +151,20 @@ function dmgRow(t) {
     return null;
 }
 function dmgRowMult(row, type) { return !row || !type ? 1 : row.immune && row.immune.indexOf(type) >= 0 ? DMG_IMMUNE : row.weak.indexOf(type) >= 0 ? DMG_WEAK : row.resist.indexOf(type) >= 0 ? DMG_RESIST : 1; }   // (an immune type: DMG_IMMUNE)
+// HOW WELL A KIND OF HIT DOES ON ONE, BY THE WEAKNESSES ON ITS CARD (PICK THE ENEMY FIRST, js/cardfan.js; the owner, 2026-12-29): what dmgApply below makes of a follower's hit of `type` against `target`,
+// over what it would do with no weakness or resistance: its species' row and the element chart alone (what the target's card shows as WEAK and RESISTS), no status, ward, armour or card of the moment.
+// Nothing is changed or said. dmgMatch: 1 STRONG, -1 RESISTED, 0 neither, over an attack's kinds of hit ([]: no damage, 0); a share under DMG_MATCH_STEP is neither (the agent's, PROVISIONAL)
+const DMG_MATCH_STEP = 0.03;
+function dmgMatchMult(source, target, type, special) {
+    if (!source || !target || !type) return 1; const elm = type === "elemental", w = elm ? DMG_ELEMENTAL_W : DMG_PHYSICAL_W, st = source.stats || {}, A = st.attack > 0 ? st.attack : 1, S = st.specialAttack > 0 ? st.specialAttack : 1;
+    const phys = (1 - w) * A, elem = w * S * (!special && typeof energyPower === "function" ? energyPower(source) : 1), row = dmgRow(target), el = source.element && source.element !== "none" ? source.element : null;
+    const pm = dmgRowMult(row, elm ? null : type), em = !el && source.element === "none" ? 1 : dmgRowMult(row, "elemental") * (el && target.element && typeof getElementMultiplier === "function" ? getElementMultiplier(el, target.element) : 1);
+    return phys + elem > 0 ? Math.min((phys * pm + elem * em) / (phys + elem), DMG_ADV_CAP) : 1;
+}
+function dmgMatch(source, target, types, special) {
+    const L = (types || []).filter(Boolean); if (!L.length) return 0; let m = 0; for (const t of L) m += dmgMatchMult(source, target, t, special) / L.length;
+    return m > 1 + DMG_MATCH_STEP ? 1 : m < 1 - DMG_MATCH_STEP ? -1 : 0;
+}
 // A form's lean (docs/COMBAT.md §7.7): Elemental species +1, spine-legged (the Crustacean's, renamed) and mollusk −1, a main attack typed Elemental +1 more; an egg none
 function dmgLean(f) {
     const id = dmgFormId(f); if (!id) return 0;
@@ -191,6 +205,7 @@ function dmgNorm(f, stat, w) {
 // Earthquake one. A hit of no element (an unevolved follower without an energy card) is plain and blockable. Both sides' blocks
 const DMG_UNBLOCK = { on: true };
 let dmgFreeShare = 0;
+let dmgHush = false;   // (asked, not done: js/attackguess.js; no word said, nothing in the log)
 let dmgBaseShare = 1;   // THE BONUS IN A HIT (docs/BATTLE-LOOK.md §2, 11): the last hit's share with no weakness, advantage or Opportunity in it (resistances kept); the battle view lands the rest second
 function dmgApply(target, amount, source, element, hit) {
     let phys, elem, ptype, el, player = false, elType = false;
@@ -258,7 +273,7 @@ function dmgApply(target, amount, source, element, hit) {
 }
 // A word for each part that met a weakness or a resistance; one set a target every 12 frames, so a flurry does not stack them
 function _dmgWords(t, ptype, pm, el, em) {
-    if (typeof floatingTexts === "undefined" || (pm === 1 && (!el || em === 1))) return;
+    if (dmgHush || typeof floatingTexts === "undefined" || (pm === 1 && (!el || em === 1))) return;
     const f = typeof frame !== "undefined" ? frame : 0;
     if (t._dmgWordAt !== undefined && f - t._dmgWordAt < 12 && f >= t._dmgWordAt) return;
     t._dmgWordAt = f;

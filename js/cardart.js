@@ -537,18 +537,14 @@ const CARD_ART_EMBLEMS = {
         return _caDisc(12.5, 19, 8.5) + _caDisc(23.5, 10.5, 5.2) + _caDisc(25, 23.5, 3.2) + _caDisc(7.6, 6.6, 2.2) + glint(12.5, 19, 4.6, 6.4) + glint(23.5, 10.5, 2.6, 3.8);
     } },
     electric: { col: "#ffee33", d() { return _caPoly([[13.5, 1.5], [22.5, 1.5], [17, 12.5], [24.5, 12.5], [10.5, 30.5], [14.5, 17.5], [7.5, 17.5]], true); } },   // a bolt
-    // BLOOM (build 2026-11-08i; approved 2026-11-08): three square crystals, the middle one the tallest, as on the coral crab's back
-    blossom: { col: "#ff7ab8", d() { return _caPoly([[12.5, 30], [12.5, 10], [16, 3], [19.5, 10], [19.5, 30]], true) + _caPoly([[5, 30], [5, 17], [8, 12], [11, 17], [11, 30]], true) + _caPoly([[21, 30], [21, 19], [24, 14], [27, 19], [27, 30]], true); } },
+    // BLOOM: an open flower, five petals, its heart a ring (the owner's pick for its sign, 2026-12-29: "A: open flower"; three square crystals until then)
+    blossom: { col: "#ff7ab8", d() { let d = ""; for (let k = 0; k < 5; k++) { const a = k * 72 * Math.PI / 180, t = (x, y) => [16 + x * Math.cos(a) - y * Math.sin(a), 16 + x * Math.sin(a) + y * Math.cos(a)]; d += _caPoly([[0, -3.6], [-2.6, -5], [-4.6, -7.4], [-5.3, -10], [-4.6, -12.6], [-2.8, -13.9], [-1.1, -13.6], [0, -12.2], [1.1, -13.6], [2.8, -13.9], [4.6, -12.6], [5.3, -10], [4.6, -7.4], [2.6, -5]].map(p => t(p[0], p[1])), true); } return d + _caDisc(16, 16, 2.6); } },
     // WATER (docs/WATER-LINE.md stage 4; the agent's, PROVISIONAL): a drop, a glint cut into it, over a wave
     water: { col: "#2f8cff", d() { return "M16 2C16 2 7 13 7 19.5A9 9 0 0 0 25 19.5C25 13 16 2 16 2Z" + "M11.4 19.2A4.8 4.8 0 0 0 14.6 24.4L14 25.8A6.3 6.3 0 0 1 9.9 19.4Z"; } },
-    // METAL (docs/METAL-LINE.md §6; the agent's, PROVISIONAL): a plain diamond blade, point down, its ridge cut into it, on its square grip
-    metal: { col: "#7d93b8", d() {
-        return _caPoly([[16, 30], [8.4, 14.6], [16, 10.4], [23.6, 14.6]], true) + _caPoly([[16, 25.6], [12.4, 15.4], [15.4, 13.6]], false) + _caPoly([[13.6, 9.6], [13.6, 4.4], [18.4, 4.4], [18.4, 9.6], [16, 8.4]], true) + _caPoly([[16, .6], [18.6, 2.4], [16, 4.2], [13.4, 2.4]], true);
-    } },
-    // ROCK (docs/ROCK-LINE.md §7; the agent's, PROVISIONAL): an upside-down pyramid of stone, a cut gem let into it
-    rock: { col: "#e89a2c", d() {
-        return _caPoly([[2.6, 7.4], [8, 4.4], [24, 4.4], [29.4, 7.4], [16, 28.8]], true) + _caPoly([[6.2, 8.6], [25.8, 8.6], [25.2, 9.8], [6.8, 9.8]], false) + _caPoly([[16, 12], [19.4, 16], [16, 21.6], [12.6, 16]], false);
-    } },
+    // METAL: three ingots, stacked, each with its top face apart from its front (the owner's pick for its sign, 2026-12-29: "B: ingots"; a diamond blade until then)
+    metal: { col: "#7d93b8", d() { return [[0.6, 17], [15.6, 17], [8.1, 3.4]].map(o => [[[2.4, 5.4], [11.4, 5.4], [13.8, 12.6], [0, 12.6]], [[2.8, 4.2], [4.6, 0.6], [12.8, 0.6], [11.6, 4.2]], [[12.7, 4.6], [13.8, 1.6], [15.6, 7.4], [14.9, 11.4]]].map(P => _caPoly(P.map(p => [p[0] + o[0], p[1] + o[1]]), true)).join("")).join(""); } },
+    // ROCK: a pile of three stones, each with its top face apart from its front (the owner's pick for its sign, 2026-12-29: "C: stone pile"; an upside-down pyramid until then)
+    rock: { col: "#e89a2c", d() { return [[[9.4, 5.4], [15.8, 1.6], [22.6, 3.6], [16, 7.8]], [[8.6, 6.8], [15.4, 9.2], [14.6, 17.8], [11.2, 18.2], [7, 14.2]], [[17, 9.2], [23.8, 4.8], [26, 11.8], [22, 17.4], [16.2, 17.8]], [[4.2, 20.4], [11, 19], [15, 21], [9, 23]], [[3.4, 21.8], [8.4, 24.4], [8, 30.4], [4.4, 30.4], [1.4, 25.4]], [[9.9, 24.4], [15.4, 22.2], [16, 26.8], [12.6, 30.4], [9.5, 30.4]], [[18, 20.8], [23.4, 18.8], [28.4, 20.8], [23, 22.8]], [[17.4, 22], [22.4, 24.2], [22, 30.4], [19.2, 30.4], [16.9, 26.6]], [[23.9, 24.2], [29.2, 22], [30.6, 26.6], [27, 30.4], [23.5, 30.4]]].map(p => _caPoly(p, true)).join(""); } },
     // GROUND (docs/GROUND-LINE.md §5.8, its stage 4; the agent's, PROVISIONAL): a clod of dry dirt, its cracks cut out of it
     ground: { col: "#b9925e", d() {
         const cut = (pts, w) => { const L = [], R = []; pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1, k = (i === 0 || i === pts.length - 1) ? w * .2 : w / 2;

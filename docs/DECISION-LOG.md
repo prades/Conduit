@@ -12,6 +12,29 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — Tap an enemy, right for everyone: a first-battle hint, names, a blinking health bar, steel buttons, and a creature that tells you about Instinct
+- **The owner** ("Interview me so this is right for everyone, loooks good so far"; four question boxes): "First-battle hint", "Name over the card", "Show it on their health", "Steel icons + words"; then of a MOVE: "your creature will tell you if you gain instinct by moving there by if they have question marks, they gain no instinct". Build `2026-12-29l`, branch `claude/friendly-thompson-w581x0`.
+- **END TURN is emphasized only when nothing is left:** "whenever you've completed actions for all your creatures and used up any free or usable cards"; "Not shining but emphasized". Energy cards do not count (the agent's, provisional: they go to the bank by themselves).
+- **Supersedes:** the glass boxes of UNDO, FORFEIT and END TURN (steel icons with words; the button says SURRENDER, as the page after it did already); END TURN large as soon as every move is made (2026-12-26).
+- **Why:** a new player was never told an enemy can be tapped, nor what the emblems mean, nor what an attack is worth before END TURN.
+- **The rule unchanged:** the blink and the "!" and "?" only tell what the game's rules would do now. The blink is a best guess; it says nothing of a face-down card.
+- **The agent's, provisional:** the Crystal's words, the blink's look, the "!" gold and "?" steel, how long they stay. `INSTINCT-BATTLES.md` "Pick the enemy first"; `UI-STYLE.md`; `FACILITY-CIRCUIT.md` §0.T.
+
+### 2026-12-29 — TOO FAR: WALKS CLOSER, not MOVES IN FIRST
+- **The owner:** "When it says moves in first, it kind of sounds like it's going to attack first." An attack out of reach only walks closer that round, so that is what it says, the same words everywhere (`js/cardbattle.js` `CB_TOO_FAR`). Build `2026-12-29l`. The words are the agent's, provisional; the rule is unchanged.
+- **Supersedes:** MOVES IN FIRST (2026-12-05 on) and ATTACKS · MOVES IN FIRST (2026-12-28).
+
+### 2026-12-29 — An emblem for each type of attack; BLOOM a flower, ROCK a stone pile, METAL ingots
+- **The owner:** "Now switch out those ugly buttons for some attack style iconography that's designed specifically for each type of attack"; "The icons for rock, metal and bloom all seem off to me", then of three ideas each "A: open flower", "C: stone pile", "B: ingots". Build `2026-12-29l`, branch `claude/friendly-thompson-w581x0`.
+- **Supersedes:** the glass plates and boxed marks of build `2026-12-29b`; BLOOM's sign of three square crystals (approved 2026-11-08), ROCK's upside-down pyramid and METAL's diamond blade (the agent's, provisional).
+- **The agent's, provisional:** the emblems' shapes and look, that they take the element's light, which buttons were meant. `INSTINCT-BATTLES.md` "Pick the enemy first"; `UI-STYLE.md` "The glass icons".
+
+### 2026-12-29 — Tap an enemy: the creature first, walk-ups shown, strong or resisted, then the next creature
+- **The owner** ("Let's work on that", of pick the enemy first; four question boxes): "Creature first", "Show walk-up attacks", "Strong or weak mark", "Continue with the next one". Build `2026-12-29b`, branch `claude/friendly-thompson-w581x0`.
+- **Supersedes** two answers of 2026-12-28: "Only those that can hit it now" (attacks that must walk up are shown too; those that cost too much stay hidden) and the one row of every creature's attacks. Kept: "In the hand's place"; "Order given, then the modify cards".
+- **Why:** three creatures beside an enemy made a row of nine cards nobody could read, and in round 1 there was mostly nothing to show. Whether pick the enemy first stays for good is still the owner's to say.
+- **The rule unchanged:** a creature too far away walks that round and does not hit (`INSTINCT-BATTLES.md`, "Attack if able, else a move"). `INSTINCT-BATTLES.md` "Pick the enemy first".
+
 ### 2026-12-29 — DUSTJAW is a new creature
 - **Decision** (the owner, by interview and seventeen rounds of drafts): the worm is replaced by an insect of chipped grey rock with a car-hood head, SPINE-LEGGED; a Crushing hood chomp; a bulldoze that pushes 2 hexes and hurts more when stopped short; dug in, 30% less damage; SINKHOLE only a pit.
 - **Why:** "he's probably gonna get a re design"; "My followers dont have eyes"; no worm at all.
