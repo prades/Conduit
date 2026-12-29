@@ -39,6 +39,11 @@
 - **Fetched** only in The Underground, where those robots stand (5 MB, as it comes up).
 - **The agent's, PROVISIONAL:** the Ultimate's and the win's sounds; how it builds; the muffling while you plan (the battle track's own).
 
+## SUDS's mission's song (draft 1, 2026-12-29; not in the game)
+
+- **The owner,** with a recording, "Good bass": "Here's the song for when you get sent on a mission underground"; "I definitely need you to use music theory and make that song a really good background track for a mission".
+- **Draft 1:** `design/music/mission.py`, 130 beats a minute, 64 bars, 118 s, going round: the owner's own bass out of the recording, their drum pattern and strummed chord; the rest is the agent's (what and why: the top of that file). Sent, **not approved**, not in `audio/`.
+
 ## How it is kept light
 
 - Each track is cut into pieces of four bars, fetched as they come up (`audio/`, 148 files, 21 MB in all; a place's song alone is 1.5 to 2 MB, fetched only by who goes there). Two pieces of each layer are decoded at a time: whole, the tracks would take about 220 MB of memory, too much for an old iPad. At most 13 pieces are kept decoded, 9 in a usual battle.
