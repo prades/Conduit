@@ -31,7 +31,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **A game saved** before this: the offer waits in Round Junction if you had beaten the big MUD PUP.
 - **Files:** `js/league.js`, `view3d/leaguering.js`, `design/props/models/league.js`, `js/quests.js`, `js/mudpup.js`, `view3d/mudpups.js`; `tests/league.js`, `tests/leaguering.js`.
 
-### Not stamped · branch `claude/sharp-meitner-whvn59` · THE UNDERGROUND'S BRIDGES
+### Build `2026-12-29aa` · branch `claude/sharp-meitner-whvn59` (over main's `2026-12-29z`) · THE UNDERGROUND'S BRIDGES
 - **The owner:** "I would like some makeshift bridges across the channel and maybe one more structurally fit or structurally incorporated one"; of the raft's first place, "Bad spot but god design"; "Only spot I really need", "This too yes"; "Make the original bridge next to the entrance larger and more polished".
 - **THE BRIDGE by the West Entrance is four tiles wide** where it was two: a stone arch with a balustrade and four lit lanterns.
 - **Two makeshift ones over the Central Channel:** scaffold boards with an old door in them, by the outfall; a raft of pallets on oil drums over the West Channel's mouth, so the west bank can be walked from end to end.
@@ -41,7 +41,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The agent's, PROVISIONAL:** sizes, materials, exact places (`SEWER-DUNGEON.md`, *The bridges*).
 - **Files:** `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js`, `js/facility.js`, `js/facilitymap.js`, `js/facilitygrow.js`, `js/facilityplay.js`, `view3d/channelbridges.js`, `view3d/sewerdress.js`, `view3d/gamemap.js`, `view3d/mudpups.js`, `view3d/gameview.js`, `design/style-evolution/live/floor.js`; `tests/bridges.js`, `tests/underground.js`, `tests/facility.js`, `tests/facilityplay.js`.
 
-### Not stamped · branch `claude/sharp-meitner-whvn59` · THE CENTRAL CHANNEL WIDER, THE FISH NO LONGER STUCK
+### Build `2026-12-29aa` · branch `claude/sharp-meitner-whvn59` (over main's `2026-12-29z`) · THE CENTRAL CHANNEL WIDER, THE FISH NO LONGER STUCK
 - **The owner:** "Yeah the fish are getting stuck could you make the channel bigger and fix the spawn glitch".
 - **The Central Channel is 8 tiles wide** where it was 6. It grew to the west: its west walkway moved with it at its own 3 tiles, the West Channel's third flooded staircase with that, and the Northwest Wing gave up two empty tiles of its east end. It runs straight down to Round Junction, whose shape stays (it narrowed on a slant before it at first).
 - **Round Junction without its jagged edges** (the owner, 2026-12-29, circling two spots of it in a picture: "Two spots that need adjusting, jagged ugly"): the round outer wall is one smooth curve where square blocks stuck out through it, fold after fold; the channel's kinked corner before it is gone, the channel straight at its full width; and, the same fault round the rest of it, the teeth under the pool's railing and the flight of squares along the ring's near edge. The west walkway's three steps down to it moved with the channel. The ring's lamps hang on the curved wall itself. Before and after: `design/sewer-dungeon/round-junction.jpg`. Drawing only, but for the channel's shape.
@@ -51,6 +51,24 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The agent's, PROVISIONAL:** how much wider, to which side, where it narrows.
 - **A game saved** on the strip that is water now starts in the Main Hallway, as from any place you cannot stand on.
 - **Files:** `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js` (they make `js/sewerdungeonmap.js`), `view3d/mudpups.js`, `view3d/sewerdress.js`; `tests/mudpups.js`.
+
+### Build `2026-12-29z` · branch `claude/element-chart` (over main's `2026-12-29y`; not on main) · THE CASINO, A BODEGA, ACE, AND REAL ROBOTS AT THE POKER TABLE
+- **The owner:** "Redesign the casino it looks bad"; by question boxes and drafts: "Lucky 88 bodega", "mostly dark", one red neon, "more jagged walls like the arena" (`FACILITY-CIRCUIT.md` §0, *The redesign*).
+- **The Casino is a dark, worn shop dug into jagged rock:** black vinyl in faint hexes, broken grey tiles, a shelf, a shutter, an old drinks cooler, a great fan turning over red light, a red 88, and 88 BODEGA in neon outside.
+- **Its owner is ACE,** no longer JACKPOT: an old high school scoreboard, HOME OF THE ACES, flat on the wall behind his counter ("Put him straight on the wall"). His face is three big characters in bulbs that spin and land like reels. HOUSE is always 88; YOU is your casino credits. How a blackjack hand ends sets his mood, and he wears the same face at the table in place of the emoji.
+- **Hold'em has real robots:** five at random each visit, Carriers among them, in their own bodies, in place of the grey shadow balls. A broke one leaves and another sits down.
+- **The Hold'em and roulette tables are bored out of rock** ("A bored out rock based table with velt top"): a craggy boulder each, green cloth in the hollow.
+- **The lit floor round what you can use lies under it** ("the highlighted tiles need to go under the displays. This happens in a lot of places like the card shop"): with the 3D view a station's glow, a launcher site's dashed tile and FLUX MOVE's lit hexes were painted over the finished picture, across the table or shelf that stands there. They are now among the floor's own marks (`js/view3d.js` `_view3dRings`, `js/stations.js` `stationFloorMarks`, `js/techabilities.js` `techFloorMarks`), so whatever stands there covers them. The small arrow over a station stays. `tests/view3d.js`.
+- **The Hold'em table is in ASCII** ("Make is ascii aesthetic"): the cards, the suits, the felt; chips in piles for each player and the pot. No panel and no button shape ("No dos windows or button capsule"): bare words in three equal columns ("a triplet margin").
+- **Hold'em has the bar:** a raise is a small slide, as SLIDE TO UNDO is; a marker runs over it, and where it is when the knob is all the way across counts: the better your hand, the smaller the green. Miss, and one robot that would have folded and could still beat you stays in. Its numbers provisional (`FACILITY-CIRCUIT.md` §0).
+- **Otherwise a look only:** no stake or payout changed. The Gambler's card JACKPOT keeps its name.
+- **Files:** `view3d/bodega.js`, `view3d/ace.js` (new), `view3d/gamemap.js`, `view3d/core.js`, `view3d/gameview.js`, `view3d/sewerdress.js`, `js/casino.js`, `js/holdem.js`, `design/props/models/casino.js`, `design/sewer-dungeon/trace.js`, `tests/underground.js`, `tests/holdem.js`; the drafts `design/robots/jackpot/`.
+- **Not verified:** on an iPad.
+
+### Build `2026-12-29y` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29x`; it was `2026-12-29w` on the branch; on main on the owner's "Push", 2026-12-29, a quick push: the full run after it) · NO REFUNDS: DETAILS OF A CARD IN HIS GRID
+- **The owner:** "Should be able to see extra details of the cards that are in the grid whenever you're talking to refresh" (read as NO REFUNDS, who sells RE-FRESH).
+- **DETAILS**, by SELL once a card of his grid is picked: the card large over his sheet, and beside it what a battle's pop-out says (what it does, the ways to play it, GOOD TO KNOW, Instinct, when to play it), what you own, his price and the Card Shop's; ◀ ▶ through his grid; ✕, a tap away or Escape closes. Nothing is sold from it. `FACILITY-CIRCUIT.md` §0.
+- **Verified:** `norefunds` (its real-browser check at 1180 x 820 and 768 x 1024 now taps DETAILS: the card up large, the pane's words, the prices, all on the screen, buttons big enough, ▶ the grid's next card, both ways of closing, nothing sold); seen in a real browser (`design/norefunds/details.png`). **Not verified:** on an iPad.
 
 ### Build `2026-12-29x` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29w`; to main on the owner's "Push", 2026-12-29) · SMOKE BOMB, TWO HUGE THIN SHEETS OF SMOKE
 - **The owner,** of SMOKE BOMB's small puffs: "Keep working on bomb aesthetic it should be a huge th[in] sheet maybe two".
@@ -79,7 +97,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner:** "So the little roster icon looks like crap. We need to get that upgraded. Give me like 10 designs that fit my aesthetic."; of ten drafts: "Make it 4 squares close to the windows logo but couduit legal".
 - Then: "Maybe one box is cut away slightly"; "Tell me how cool of an icon that would be like represents the squad or how you're selecting one out of the roster"; of four takes (`design/ui/roster-icon/four-panes-options.png`): "No dotted line".
 - **The ROSTER button's icon** is four panes of violet glass, leaning with the interface's slant, round-cornered: three in their places, the fourth lit and lifted out of its slot, the one you picked out of the roster; no dotted line round the empty slot (`js/icons.js` `ICONS.roster`; `UI-STYLE.md`). It was a round head with a visor and two eyes. A look only.
-- **Verified:** `index` (a new check: the roster's picture is the four panes, one lit and lifted out, no dotted line), `glass`; seen in the real button in a real browser (`design/ui/roster-icon/four-panes.png`). **Not verified:** on an iPad.
+- **Verified:** `index` (a new check: the roster's picture is the four panes, one lit and lifted out, no dotted line), `glass`; seen in the real button in a real browser (`design/ui/roster-icon/four-panes.png`). **The full run on `2026-12-29t` as pushed** (185 suites, 25.5 min): all passing. **Not verified:** on an iPad.
 
 ### Build `2026-12-29s` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29r`; to main on the owner's "Push", 2026-12-29) · CARDS IN THE COLOR OF WHAT THEY DO, AND SMOKE BOMB
 - **The owner:** "Each of these company cards should be a different color for the different types of archetypes that it represents and [...] if it doesn't specifically represent one individually, make it split colors or make it the company color"; "Every company"; "The green for movement looks toxic".

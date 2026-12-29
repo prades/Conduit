@@ -28,6 +28,7 @@
 //   into the vertices' colours (an ambient and the lamps), no real-time light
 // Left as they are: the sewer dungeon's kit (docs/SEWER-PROPS.md, a prop of the family 'sewer': its approved looks), its Round Junction's bowl, the water's falls and streams, every other room.
 // Cost: the chain and the wall pipes are open tubes of few sides; the rest merges with the room (view3d/core.js mergeStill) into a few more draws. The floor's picture 1024 x 1280 px.
+const CASINO_ROOM = 'sd_nw_gallery';   // (THE CASINO, a bodega since 2026-12-29: its floor and walls are view3d/bodega.js's; none of the sewer's pipes, lamps, plants, grates and cracks in it)
 function sewerDress(w, lab) {
   const SW = typeof VIEW3D_GAME !== 'undefined' && VIEW3D_GAME.roomStyle ? VIEW3D_GAME.roomStyle.sewers : null;
   const recs = SW ? lab.rooms.filter(r => r.style === SW && w.rooms[r.id]) : []; if (!recs.length) return null;
@@ -207,7 +208,7 @@ function sewerDress(w, lab) {
         for (const [o, n] of [[a, n0], [b, n0], [b, n1], [a, n0], [b, n1], [a, n1]]) { pos.push(...P(o, n)); nor.push(n[0], n[1], n[2]); } } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2)); return new T.Mesh(g, mat); };
   // the lamps: an iron bracket, a cage, the bulb; the glow on the wall round it (on the wall's group: it sinks with it), its warm pool on the floor
-  for (const L of lamps) { const par = L.b && L.b.G ? L.b.G.g : addTo(cellAt.get(K(L.cx, L.cy))), gp = new T.Group(); gp.userData.swAdded = true;
+  for (const L of lamps) { if (cellAt.get(K(L.cx, L.cy)) === CASINO_ROOM) continue; const par = L.b && L.b.G ? L.b.G.g : addTo(cellAt.get(K(L.cx, L.cy))), gp = new T.Group(); gp.userData.swAdded = true;
     const ax = L.wx + L.nx * 0.13, az = L.wz + L.nz * 0.13, arm = box(L.turn !== undefined || L.nx ? 0.26 : 0.06, 0.06, L.turn === undefined && L.nz ? 0.26 : 0.06, M.iron, L.wx + L.nx * 0.12, L.y + 0.12, L.wz + L.nz * 0.12, gp); if (L.turn !== undefined) arm.rotation.y = L.turn;
     const cage = new T.Mesh(new T.CylinderGeometry(0.06, 0.15, 0.1, 8), M.iron); cage.position.set(ax + L.nx * 0.08, L.y + 0.08, az + L.nz * 0.08); gp.add(cage);
     const bulb = new T.Mesh(new T.SphereGeometry(0.1, 8, 6), M.bulb); bulb.position.set(ax + L.nx * 0.08, L.y - 0.04, az + L.nz * 0.08); bulb.userData.noInk = true; gp.add(bulb);
@@ -331,6 +332,7 @@ function sewerDress(w, lab) {
   // the wall faces: every dry tile's side onto a wall (a block of the band that is not a room's), in runs along each line at one floor height
   // (none behind HIT and STAND's furniture, design/props/models/clinic.js, nor SIDE QUEST's three drains, league.js: a pipe would run across the workbench's tools and the cabinet's bottles)
   const bare = new Set(); for (const p of Object.values(w.props || {})) if (p && p.s && (p.s.fam === 'clinic' || p.s.fam === 'norefunds' || p.s.fam === 'league') && p.s.bb) { const bb = p.s.bb; for (let x = Math.ceil(bb[0]); x <= Math.floor(bb[2]); x++) for (let y = Math.ceil(bb[1]); y <= Math.floor(bb[3]); y++) bare.add(K(x, y)); }
+  for (const [k, id] of cellAt) if (id === CASINO_ROOM) bare.add(k);
   const faces = new Map();
   for (const k of cellAt.keys()) { if (!dry(k) || bare.has(k)) continue; const [cx, cy] = k.split(',').map(Number), fy = floorY.get(k);
     for (const [dx, dy] of DIRS) { const nk = K(cx + dx, cy + dy), b = w.band.get(nk); if (!b || b.header || !b.G || cellAt.has(nk) || w.roomAt(cx + dx, cy + dy)) continue;
@@ -443,7 +445,7 @@ function sewerDress(w, lab) {
     for (let m = 0; m < 3; m++) if (hsh(m, sd, 491) < 0.6) kmoss(A, [ex + rx * ((m - 1) * 0.6) + dx * 0.02, fyB - 0.03, ez + rz * ((m - 1) * 0.6) + dy * 0.02], 0.05 + 0.03 * hsh(m, sd, 492), gPick(KM, hsh(m, sd, 493)));
     kitN.bankPlants = (kitN.bankPlants || 0) + 1; }
   // floor grates: on the stone, away from the walls and the water, now and then
-  const grates = []; for (const k of cellAt.keys()) { const [cx, cy] = k.split(',').map(Number); if (!dry(k) || hsh(cx, cy, 13) > 0.035 || nearW(cx, cy, 3) || DIRS.some(([dx, dy]) => !cellAt.has(K(cx + dx, cy + dy))) || grates.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 5)) continue; grates.push([cx, cy]); const y = floorY.get(k) + 0.004;   // (not in clusters: one in five tiles of another at most)
+  const grates = []; for (const k of cellAt.keys()) { const [cx, cy] = k.split(',').map(Number); if (!dry(k) || cellAt.get(k) === CASINO_ROOM || hsh(cx, cy, 13) > 0.035 || nearW(cx, cy, 3) || DIRS.some(([dx, dy]) => !cellAt.has(K(cx + dx, cy + dy))) || grates.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 5)) continue; grates.push([cx, cy]); const y = floorY.get(k) + 0.004;   // (not in clusters: one in five tiles of another at most)
     (w.sewer.grates = w.sewer.grates || []).push([cx, cy]);   // (where they lie: the battle area's steam comes up out of its own, view3d/undergroundstage.js)
     quadAt(addTo(cellAt.get(k)), M.grate, [[cx - 0.38, y, cy + 0.38], [cx + 0.38, y, cy + 0.38], [cx + 0.38, y, cy - 0.38], [cx - 0.38, y, cy - 0.38]]); }
   // the pumps' housings as rusty tanks, on their own footprints (two side by side on a long one); the game's housing hidden
@@ -470,14 +472,14 @@ function sewerDress(w, lab) {
     for (let i = 0; i < 260; i++) { const a = hsh(i, 1, 431) * 6.2832, r = Math.sqrt(hsh(i, 2, 432)) * R; g.fillStyle = 'rgba(' + (hsh(i, 3, 433) < 0.5 ? '110,58,30' : '20,18,16') + ',' + (0.15 + 0.25 * hsh(i, 4, 434)).toFixed(2) + ')'; g.fillRect(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 2 + hsh(i, 5, 435) * 3, 2); }
     const tx = new T.CanvasTexture(c); tx.anisotropy = 2; return tx; })();
   M.kitCover = new T.MeshStandardMaterial({ map: kitCoverTex, alphaTest: 0.5, vertexColors: true, roughness: 0.75, metalness: 0.15, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  { const covers = []; for (const k of cellAt.keys()) { const [cx, cy] = k.split(',').map(Number); if (!dry(k) || hsh(cx, cy, 436) > 0.03 || nearW(cx, cy, 3) || DIRS.some(([dx, dy]) => !cellAt.has(K(cx + dx, cy + dy)))) continue;
+  { const covers = []; for (const k of cellAt.keys()) { const [cx, cy] = k.split(',').map(Number); if (!dry(k) || cellAt.get(k) === CASINO_ROOM || hsh(cx, cy, 436) > 0.03 || nearW(cx, cy, 3) || DIRS.some(([dx, dy]) => !cellAt.has(K(cx + dx, cy + dy)))) continue;
       if (covers.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 7) || grates.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 3)) continue; covers.push([cx, cy]);
       const y = floorY.get(k) + 0.005, R = 0.42, g = new T.CircleGeometry(R * 60 / 64, 20); g.rotateX(-Math.PI / 2); g.translate(cx, y, cy);   // (a round disc, not a square: the look's ink line goes round its own edge)
       const gg = g.index ? g.toNonIndexed() : g; gg.setAttribute('color', new T.Float32BufferAttribute(new Array(gg.attributes.position.count * 3).fill(1), 3));
       const m = new T.Mesh(gg, M.kitCover); m.userData.swAdded = true; addTo(cellAt.get(k)).add(m); kitN.covers++; } }
   // CRACKS IN THE ROOMS' FLOORS WITH LOW GRASS IN THEM (the owner of draft 1: "add cracks with plants too"): away from the water's walkways, the grates and the covers; the grass too low to hide anything,
   // and handed to the guard all the same (standing)
-  { const cr = [], grass = new Map(); for (const k of cellAt.keys()) { const [cx, cy] = k.split(',').map(Number); if (!dry(k) || hsh(cx, cy, 494) > 0.05 || nearW(cx, cy, 3) || cr.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 4) || grates.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 2)) continue;
+  { const cr = [], grass = new Map(); for (const k of cellAt.keys()) { const [cx, cy] = k.split(',').map(Number); if (!dry(k) || cellAt.get(k) === CASINO_ROOM || hsh(cx, cy, 494) > 0.05 || nearW(cx, cy, 3) || cr.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 4) || grates.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 2)) continue;
       cr.push([cx, cy]); const y = floorY.get(k) + 0.004, ang = hsh(cx, cy, 495) * Math.PI, ca = Math.cos(ang), sa = Math.sin(ang), L = 0.42, W = 0.17, room = cellAt.get(k), S2 = stainOf(addTo(room)), uv = hsh(cx, cy, 496) < 0.5 ? SU.crack : SU.crackF;
       const q = [[cx - ca * L - sa * W, y, cy - sa * L + ca * W], [cx - ca * L + sa * W, y, cy - sa * L - ca * W], [cx + ca * L + sa * W, y, cy + sa * L - ca * W], [cx + ca * L - sa * W, y, cy + sa * L + ca * W]];
       for (const i of [0, 1, 2, 0, 2, 3]) { S2.pos.push(...q[i]); S2.uv.push(i === 0 || i === 3 ? uv[0] + 0.004 : uv[1] - 0.004, i < 2 ? 0 : 1); S2.col.push(KC.blk.r, KC.blk.g, KC.blk.b); }
@@ -633,7 +635,7 @@ function sewerDress(w, lab) {
   // (view3d/gamemap.js hexTiles), the hexagon floor's hex tiles, one a tile across on the world-fixed grid the card battles use (design/style-evolution/live/floor.js hexFloorTexture, hexFloorUV),
   // so a battle's hexes are the floor's own; the walls as traced. Drawn as dark lines over the dressed floor (a copy of its top, unlit, a little in front): the line's look is the agent's, provisional.
   let hexTiles = 0;
-  { const hx = recs.filter(r => r.hexTiles && w.rooms[r.id] && w.rooms[r.id].floor); if (hx.length) {
+  { const hx = recs.filter(r => r.hexTiles && r.id !== CASINO_ROOM && w.rooms[r.id] && w.rooms[r.id].floor); if (hx.length) {
     const tex = canvasTex(256, Math.round(256 * Math.sqrt(3)), (g, ww, hh) => { g.clearRect(0, 0, ww, hh); g.strokeStyle = 'rgba(16,20,18,0.5)'; g.lineWidth = 5; const R = ww / Math.sqrt(3);
       for (const [cx, cy] of [[0, 0], [ww, 0], [0, hh], [ww, hh], [ww / 2, hh / 2]]) { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * R, cy + Math.sin(a) * R); } g.closePath(); g.stroke(); } }, { repeat: true });
     const mat = new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });

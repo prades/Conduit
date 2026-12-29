@@ -168,8 +168,8 @@ const VALVES = [   // (THE KIT'S PIECES, placed: the owner, 2026-11-22, of the f
   { id: 'floor_drain_2', room: 'drain_pool', kind: 'floor_drain', r: [74.5, 32.5, 75.5, 33.5], note: 'a floor drain in the pool\'s bed' },
   // THE CASINO'S SCENERY (the owner, 2026-12-12: "a roulette table and maybe some slot machines on the wall", its owner JACKPOT "a slot machine himself", interviewed: "Bolted in place" behind his
   // counter; the games "Scenery for now"; 2026-12-18: "Room and scenery"). Its models: design/props/models/casino.js. Where each stands is the agent's, provisional.
-  { id: 'casino_jackpot', room: 'nw_gallery', kind: 'jackpot', r: [7.5, 4.5, 9.5, 5.5], note: 'JACKPOT, the casino\'s owner: a slot machine bolted behind his counter (scenery: he does not talk yet)' },
-  { id: 'casino_counter', room: 'nw_gallery', kind: 'casino_counter', r: [6.5, 6.5, 10.5, 7.5], note: 'JACKPOT\'s counter, the cashier' },
+  { id: 'casino_jackpot', room: 'nw_gallery', kind: 'jackpot', r: [7.5, 4.5, 9.5, 5.5], note: 'ACE, the casino\'s owner (called JACKPOT till 2026-12-29, his id kept): an old scoreboard hung over his counter in the 3D view (view3d/ace.js; scenery: he does not talk yet)' },
+  { id: 'casino_counter', room: 'nw_gallery', kind: 'casino_counter', r: [6.5, 6.5, 10.5, 7.5], note: 'ACE\'s counter, the cashier' },
   { id: 'casino_roulette', room: 'nw_gallery', kind: 'roulette_table', r: [3.5, 9.5, 6.5, 11.5], note: 'the roulette table (scenery)' },
   { id: 'casino_slot_1', room: 'nw_gallery', kind: 'slot_machine', r: [3.5, 4.5, 4.5, 5.5], note: 'a slot machine on the north wall (scenery)' },
   { id: 'casino_slot_2', room: 'nw_gallery', kind: 'slot_machine', r: [4.5, 4.5, 5.5, 5.5], note: 'a slot machine on the north wall (scenery)' },
