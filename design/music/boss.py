@@ -3,26 +3,35 @@
 # THEIRS, read off the recording: A minor 9, C with a ninth, F with a ninth twice; chords on every beat; kick 1, 11, 15, snare 5 and 13, hats on every eighth; and the whole plucked tune, bars 13 to 63, note for note, in
 # their order (their hand's small delays set on the grid). THE AGENT'S: every sound, the bass's line (G under the last half of every other fourth bar), the break in the middle, the strings, the choir, the fills.
 from plucks import *
-OUT=sys.argv[1]; S=Song(159,64,.05); i=S.i; put=S.put; BAR=S.bar; st=S.st
-def lead(m,l,v,br,k=''): return piano(m,l*1.25,v*(1.15 if k=='up' else 1),min(1.15,.55+.5*br))       # (up: the octave over the tune, dn: the voice under it; the pedal holds each a little)
+OUT=sys.argv[1]; S=Song(159,64,0); SWG=.34
+def i(b,s=0): q,r=divmod(s,4); return S.i(b,q*4+r+SWG*(r/2 if r<2 else (4-r)/2))       # THE SWING, the whole band's: each off-beat eighth late, 58 to 42; the sixteenths beside it move half as far
+put=S.put; BAR=S.bar; st=S.st
+def lead(m,l,v,br): return piano(m,l*(1.05 if l<=2 else 1.2),v,min(1.15,.5+.5*br),.13 if l<=2 else .30)       # (a passing note is let go at once, a long one rings)
 def chain(x): return grand(x,st,H)
 TUNE={13:'4 C4 6',14:'0 B3 6',15:'0 G4 4,5 A3 6',16:'11 C4 5',17:'4 C5 3,8 C5 3,12 C5 3',18:'0 C5 3,4 C5 3,8 C5 4,12 G4 2,14 A4 5',20:'0 C4 5,8 D4 6',21:'4 C5 3,8 C5 3,12 C5 3',22:'0 C5 3,4 C5 3,8 C5 4,12 B4 2,14 A4 5',24:'0 C4 5,6 D4 5,12 E4 4',
  25:'12 C4 4',26:'0 D4 5,6 E4 6,12 D4 4',27:'0 C4 8',28:'0 A3 8',29:'4 C5 3,8 C5 4,12 C4 4',30:'0 G4 6,6 E4 5,12 D4 4',31:'0 C4 8',32:'4 A3 7,12 B3 4',33:'0 C4 7,12 C5 4',34:'0 C5 4,4 E4 7,12 D4 4',35:'0 G4 9',36:'12 B3 4',37:'4 A4 7,12 G4 5',38:'4 E4 7,12 F4 4',
  39:'4 E4 8',40:'11 C4 5',41:'4 C5 6,12 G4 4',42:'0 A4 6,6 G4 5,12 E4 4',43:'0 D4 5,6 E4 5,12 A4 7',44:'12 D4 4',45:'4 C5 7,12 G4 4',46:'0 A4 6,6 B4 6,13 G4 7',49:'0 C4 4,4 C5 3,8 C5 3,12 C5 3',50:'0 C5 3,4 C5 3,8 C5 4,12 B4 2,14 G4 5',51:'4 A4 8',52:'-.6 B3 .6,0 C4 8',
  53:'4 C5 3,8 C5 3,12 C5 3',54:'0 C5 3,4 C5 3,8 C5 4,12 B4 2,14 B4 5',55:'4 A4 8',56:'5 C4 8',57:'4 G4 7,12 C4 4',58:'0 D4 6,6 G4 8',59:'0 F4 6,6 E4 8',60:'12 C4 4',61:'4 G4 7,12 C4 4',62:'0 G4 6,6 F4 6,12 E4 10'}
 TUNE={b:[(float(a),n,float(l)) for a,n,l in(e.split() for e in v.split(','))] for b,v in TUNE.items()}
-# CLEANED AND FILLED (the owner, 2026-12-29: "Can you clean up the parts of my lead that were off key and fill it in a few more spots where a proper note would feel more elegant"). Above is what they played; here, what
-# changed. Cleaned: a B or a long E held over F, a B or an F over C. Filled, "+": the rests after a phrase, by step or by the chord's own notes, a little softer than theirs.
-EDIT={14:'0 D4 5,6 C4 8+',15:'0 G3 5,6 A3 8',16:'8 A3 3+,11 C4 3,14 G4 2+',19:'6 G4 3+,9 F4 6+',20:'0 C4 5,8 D4 5,14 G4 2+',23:'6 C5 3+,9 A4 3+,12 G4 4+',24:'0 C4 5,6 D4 5,12 F4 4',25:'0 E4 8+,12 C4 4',28:'0 A3 7,8 C4 3+,11 D4 2+,13 G4 3+',
- 32:'4 A3 7,12 D4 4',33:'0 C4 7,8 E4 4+,12 C5 4',36:'6 C4 3+,9 D4 3+,12 F4 4',38:'4 E4 7,12 G4 4',39:'4 F4 5,10 A4 6+',40:'0 G4 5+,6 A4 4+,11 C4 3',43:'0 D4 5,6 F4 5,12 A4 4',44:'0 G4 5+,6 F4 5+,12 D4 4',46:'0 A4 6,6 C5 6,13 G4 7',
- 47:'6 F4 5+,12 G4 4+',48:'0 A4 10+,12 G4 4+',51:'4 A4 7,12 G4 2+,14 F4 2+',52:'0 C4 8,10 D4 3+,13 G4 3+',54:'0 C5 3,4 C5 3,8 C5 4,12 B4 2,14 G4 5',55:'4 A4 7,12 C5 4+',56:'5 C4 5,10 D4 3+,13 F4 3+',57:'0 E4 4+,4 G4 7,12 C4 4',
- 59:'0 F4 5,6 A4 5,12 G4 4+',60:'0 G4 5+,6 F4 5+,12 C4 4',62:'0 G4 6,6 F4 6,12 E4 4',63:'0 C4 14+'}
-# THE REPEATED NOTE GONE (the owner, the same day: "Perfect. Now get rid of that repeating note in that melody, and replace it with something a bit less repetitive"): the six C's in a row, four times over, are a line that
-# climbs, one that comes down, one that climbs higher and one that turns at the top; each still ends as theirs did.
-EDIT.update({17:'4 A4 4,8 B4 4,12 C5 4',18:'0 E5 6,6 D5 2,8 C5 4,12 G4 2,14 A4 5',21:'4 E5 4,8 D5 2,10 C5 2,12 B4 4',22:'0 C5 6,6 D5 2,8 C5 4,12 B4 2,14 A4 5',29:'4 C5 4,8 A4 4,12 C4 4',34:'0 D5 4,4 E4 7,12 D4 4',
- 49:'0 C4 4,4 A4 4,8 C5 2,10 D5 2,12 E5 4',50:'0 G5 6,6 E5 2,8 D5 4,12 B4 2,14 G4 5',53:'4 E5 4,8 G5 4,12 E5 4',54:'0 D5 4,4 E5 2,6 D5 2,8 C5 4,12 B4 2,14 G4 5'})
-PLAYED=TUNE; SOFT={(b,float(e.split()[0])) for b,v in EDIT.items() for e in v.split(',') if e.endswith('+')}
-TUNE={**TUNE,**{b:[(float(a),n,float(l)) for a,n,l in(e.rstrip('+').split() for e in v.split(','))] for b,v in EDIT.items()}}
+# AS IT IS PLAYED NOW. The owner, 2026-12-29, of draft 3: "clean up the parts of my lead that were off key and fill it in a few more spots"; of draft 4: "Perfect. Now get rid of that repeating note in that melody"; of draft 5:
+# "doesn't feel like it steps quite well enough, the melody. Make sure it follows proper like swing and contemporary style", "The hook the piano in general". So: no phrase begins on the first beat; it comes in off the beat, steps to
+# its long note, and the next bar's note arrives an eighth early and is held over the line; the hook (17, 21, 49, 53) is one rhythm, each time to another height; theirs are the phrases' order, most of their turns and ends.
+PLAYED=TUNE; FLOW={13:'2 B3 2,4 C4 6,12 D4 2,14 E4 6',14:'6 D4 4,10 C4 4,14 G3 6',15:'4 A3 6,12 C4 2,14 F4 6',16:'4 D4 2,6 C4 5,12 G4 4',
+ 17:'2 A4 2,4 B4 2,6 C5 6,12 B4 2,14 E5 6',18:'4 D5 2,6 C5 4,10 A4 2,12 G4 2,14 A4 6',19:'8 F4 2,10 G4 2,12 A4 2,14 C5 6',20:'4 A4 2,6 G4 6',21:'2 A4 2,4 B4 2,6 C5 6,12 D5 2,14 G5 6',22:'4 E5 2,6 D5 4,10 C5 2,12 B4 2,14 A4 6',23:'8 A4 2,10 C5 2,12 D5 2,14 C5 6',24:'4 A4 2,6 G4 4,10 F4 2,12 G4 2,14 E4 7',
+ 25:'10 A3 2,12 C4 2,14 D4 6',26:'6 E4 5,12 D4 2,14 C4 7',27:'8 F4 2,10 G4 2,12 A4 2,14 G4 4',28:'2 F4 5,8 C4 2,10 D4 2,12 F4 2,14 G4 3',29:'2 A4 2,4 C5 5,10 B4 2,12 A4 2,14 G4 6',30:'6 E4 4,10 D4 4,14 C4 8',31:'10 C4 2,12 D4 2,14 F4 6',32:'6 D4 6,14 C4 7',
+ 33:'6 C4 2,8 E4 2,10 G4 2,12 C5 7',34:'4 D5 2,6 C5 4,10 G4 2,12 E4 2,14 G4 8',35:'8 F4 2,10 A4 2,12 C5 5',36:'2 A4 2,4 G4 5,10 F4 2,12 G4 2,14 A4 7',37:'6 C5 2,8 A4 4,12 G4 2,14 E4 6',38:'4 D4 2,6 E4 4,10 G4 6',39:'2 F4 2,4 A4 6,10 G4 2,12 A4 4',40:'0 F4 3,3 G4 3,6 A4 3,9 C5 3,12 D5 2',
+ 41:'2 B4 2,4 C5 6,10 A4 2,12 G4 2,14 A4 7',42:'6 G4 4,10 E4 4,14 F4 6',43:'4 A4 2,6 C5 4,10 A4 2,12 G4 2,14 A4 7',44:'6 G4 2,8 F4 4,12 D4 2,14 E4 4',45:'2 B4 2,4 C5 6,10 B4 2,12 A4 2,14 G4 6',46:'4 A4 2,6 C5 4,10 D5 2,12 C5 2,14 A4 7',47:'8 F4 2,10 A4 2,12 C5 2,14 D5 7',48:'6 C5 2,8 A4 4,12 G4 5',
+ 49:'2 A4 2,4 C5 2,6 E5 6,12 D5 2,14 G5 6',50:'4 E5 2,6 D5 4,10 C5 2,12 B4 2,14 G4 4',51:'2 A4 6,8 C5 2,10 A4 2,12 G4 2,14 F4 6',52:'4 G4 2,6 A4 5,12 C5 2,14 D5 4',53:'2 D5 2,4 E5 2,6 G5 6,12 E5 2,14 D5 6',54:'4 E5 2,6 D5 2,8 C5 4,12 B4 2,14 A4 7',55:'6 G4 2,8 A4 4,12 C5 2,14 D5 6',56:'4 C5 2,6 A4 4,10 G4 2,12 F4 2,14 E4 6',
+ 57:'4 G4 7,12 C4 2,14 D4 6',58:'6 G4 7,14 A4 6',59:'4 G4 2,6 F4 5,12 G4 2,14 A4 6',60:'4 G4 2,6 F4 5,12 D4 2,14 C4 6',61:'4 G4 5,10 E4 2,12 C4 2,14 G4 6',62:'4 F4 2,6 E4 7,14 C4 16'}
+# THE SOLO, bars 33 to 48 (the owner, 2026-12-29: "I like the music in [Duelists of the Roses], the piano solos [in] that are epic"): their way of playing only, no tune of theirs: a left hand that rolls, octaves, falling and
+# climbing runs in sixteenths, and an E major at the end of each half, which wants to go home. It opens on the hook, and leans on the same C D E and C B A as the rest. (a number alone after a note: its length; 1 if none)
+SOLO={33:'2 A4 2,4 B4 2,6 C5 6,12 B4 2,14 E5 8',34:'6 G5 2,8 E5,9 D5,10 C5,11 B4,12 G4 2,14 A4 7',35:'6 F4,7 A4,8 C5,9 F5,10 A5 4,14 G5 6',36:'4 F5 2,6 E5 2,8 C5 2,10 A4 2,12 C5 2,14 E5 6',
+ 37:'4 A5,5 G5,6 E5,7 C5,8 G5,9 E5,10 C5,11 A4,12 E5,13 C5,14 A4,15 E4',38:'0 G4,1 C5,2 D5,3 E5,4 C5,5 D5,6 E5,7 G5,8 D5,9 E5,10 G5,11 C6,12 B5 2,14 G5 4',39:'2 A5 2,4 G5,5 F5,6 E5,7 C5,8 F5,9 E5,10 C5,11 A4,12 C5,13 E5,14 F5,15 A5',40:'0 C6 3,3 A5 3,6 F5 2,8 E5,9 G#5,10 B5,11 D6,12 E6 2',
+ 41:'0 A5 3,3 G5 3,6 E5 2,8 C5,9 D5,10 E5,11 G5,12 A5 2,14 C6 6',42:'4 B5 2,6 G5 2,8 E5,9 G5,10 E5,11 D5,12 C5 2,14 A5 6',43:'4 G5 2,6 F5 2,8 C5,9 F5,10 A5,11 C6,12 A5,13 F5,14 C6 6',44:'4 A5 2,6 G5,7 F5,8 E5,9 D5,10 C5,11 A4,12 C5,13 E5,14 A5 6',
+ 45:'4 C6 2,6 B5 2,8 A5,9 E5,10 A5,11 B5,12 C6,13 B5,14 E6 6',46:'4 D6 2,6 C6 2,8 G5,9 E5,10 D5,11 C5,12 E5,13 G5,14 A5 6',47:'4 C6,5 A5,6 F5,7 C5,8 A5,9 F5,10 C5,11 A4,12 F5,13 C5,14 A4,15 F4',48:'0 A4,1 C5,2 F5,3 A5,4 C6 4,8 E5,9 G#5,10 B5,11 E6,12 D6 2,14 B5 2'}
+FLOW.update(SOLO); LEFT=[None,'A2 E3 A3 C4 E4 C4 A3 E3','C3 G3 C4 E4 G4 E4 C4 G3','F2 C3 F3 A3 C4 A3 F3 C3','F2 C3 F3 A3 C4 A3 F3 C3']; LEFTE='E3 B3 E4 G#4'
+TUNE={b:[(float(e[0]),e[1],float(e[2]) if len(e)>2 else 1.0) for e in(x.split() for x in v.split(','))] for b,v in FLOW.items()}
+solo=lambda b:33<=b<=48; dom=lambda b,s:b in(40,48) and s>=8      # (dom: the half bar of E major)
 CH=[None,('A1',['A3','C4','E4','G4','B4']),('C2',['G3','C4','D4','E4','G4']),('F1',['A3','C4','E4','F4','G4']),('F1',['A3','C4','F4','G4'])]; STAB=[None,['E3','A3','B3'],['G3','C4','D4'],['C4','F3','G3'],['C4','F3','G3']]; HI=[None,['E4','A4','B4','C5'],['G4','C5','D5','E5'],['F4','G4','C5','E5'],['F4','G4','A4','C5']]
 q4=lambda b:(b-1)%4+1; turn=lambda b:b%8==0
 P1,P2=(1,4),(5,12); intro=lambda b:b<=4; roll=lambda b:5<=b<=12; first=lambda b:13<=b<=16; dropA=lambda b:17<=b<=32; brk=lambda b:33<=b<=40; dropB=lambda b:41<=b<=60; tail=lambda b:b>=61
@@ -57,48 +66,58 @@ for b in range(1,65):
     r=root(b); up=q4(b)==4 and b%8==0 and not intro(b)
     if intro(b): put('sub',i(b),subb(r,15*st,.55),1); continue
     if 33<=b<=38: put('sub',i(b),subb(r,15*st,.75),1); b>34 and put('reese',i(b),reese(r+12,15.4*st,.5,110,420+60*(b-34),1/(2*BAR)),1); continue
-    if b in(39,40): [put('sub',i(b,s),subb(r+(2 if b==40 and s>=8 else 0),1.7*st,.6),1) for s in range(0,16,2) if not(b==40 and s>=14)]; continue
+    if b in(39,40): [put('sub',i(b,s),subb(r+(-1 if b==40 and s>=8 else 0),1.7*st,.6),1) for s in range(0,16,2) if not(b==40 and s>=14)]; continue
     pat=((0,5.4,0,1),(6,1.6,12,.7),(8,1.6,0,.8),(10,3.6,0,1),(14,1.8,7,.8)) if b%2 else ((0,3.4,0,1),(4,1.6,12,.6),(6,3.4,0,.85),(10,2.6,0,1),(13,.9,12,.6),(14,1.8,-2 if q4(b)==2 else 7,.8))
     for s,l,o,v in pat:
-        m=r+o+(2 if up and s>=8 else 0); put('sub',i(b,s),subb(m if m<41 else m-12,l*st,v*(.85 if roll(b) else 1)),1)
+        m=r+o+((-1 if b==48 else 2) if up and s>=8 else 0); put('sub',i(b,s),subb(m if m<41 else m-12,l*st,v*(.85 if roll(b) else 1)),1)
         g=.5+.045*(b-5) if roll(b) else 1; put('reese',i(b,s),reese(m+12,l*st,v*g,150,(500+75*(b-5)) if roll(b) else 1500 if dropB(b) else 1100,1/(l*st*(1 if l<3 else .66))),1)
 # ── chords: theirs on every beat, soft and round; and a wide bed that breathes with the kick ──
 for b in range(1,65):
     ns=STAB[q4(b)]; o=interp=np.interp(b,[1,4,5,12,16,17,32,33,38,40,41,60,64],[500,1100,1000,2300,2600,3200,3600,900,1700,5200,4200,4600,900])
     for s in range(0,16,4):
-        n=int(.6*SR); t=np.arange(n)/SR; x=sum(supersaw(np.full(n,float(hz(note(p)))),.13,5,.9)+.5*np.sin(2*np.pi*hz(note(p))*t)[None] for p in ns); x=two(x,250+o*np.exp(-t/.10),1.0)*np.exp(-t/.17)*np.minimum(1,t/.003); put('stab',i(b,s),x,(1,.8,.9,.8)[s//4])
+        n=int(.6*SR); t=np.arange(n)/SR; ns=['E3','G#3','B3'] if dom(b,s) else STAB[q4(b)]; x=sum(supersaw(np.full(n,float(hz(note(p)))),.13,5,.9)+.5*np.sin(2*np.pi*hz(note(p))*t)[None] for p in ns); x=two(x,250+o*np.exp(-t/.10),1.0)*np.exp(-t/.17)*np.minimum(1,t/.003); put('stab',i(b,s),x,(1,.8,.9,.8)[s//4])
         if dropA(b) or dropB(b):
             for k in(3,6,11): 
                 if s==0: put('stab',i(b,k),x,.42)
-    top=CH[q4(b)][1]; n=int((16*st+.9)*SR); x=np.zeros((2,n)); t=np.arange(n)/SR
-    for p in top: x+=supersaw(np.full(n,float(hz(note(p)))),.16,7,1.0)
-    if big(b) or brk(b): x+=sum(supersaw(np.full(n,float(hz(note(p)+12))),.20,5,1.0)*.45 for p in top[1:4])
-    put('pad',i(b),filt(x,o*.62*(1+.15*np.sin(2*np.pi*.17*(t+b*BAR))),.75)*adsr(n,.09,1,1,.22,16*st),1)
+    for s0,ln,top in(((0,8,CH[q4(b)][1]),(8,8,['G#3','B3','D4','E4','G#4'])) if b in(40,48) else((0,16,CH[q4(b)][1]),)):
+        n=int((ln*st+.9)*SR); x=np.zeros((2,n)); t=np.arange(n)/SR
+        for p in top: x+=supersaw(np.full(n,float(hz(note(p)))),.16,7,1.0)
+        if big(b) or brk(b): x+=sum(supersaw(np.full(n,float(hz(note(p)+12))),.20,5,1.0)*.45 for p in top[1:4])
+        put('pad',i(b,s0),filt(x,o*.62*(1+.15*np.sin(2*np.pi*.17*(t+b*BAR))),.75)*adsr(n,.09,1,1,.22,ln*st),1)
 # ── a choir in the middle and the last part, strings that climb over it ──
 for b in list(range(33,41))+list(range(49,61)):
-    for k,p in enumerate(HI[q4(b)][:3]): put('choir',i(b),voice(note(p)-(12 if brk(b) and k==0 else 0),15.2*st,.8,'ao'[b%2] if brk(b) else 'a',.10,.18),1)
+    for k,p in enumerate(HI[q4(b)][:3]): put('choir',i(b),voice(note(p)-(12 if brk(b) and k==0 else 0),(7.4 if b==40 else 15.2)*st,.8,'ao'[b%2] if brk(b) else 'a',.10,.18),1)
 def strings(b0,ev,g=1.0,bus='str'):
     for s,l,p in ev:
         n=int((l*st+.5)*SR); t=np.arange(n)/SR; f=float(hz(note(p)))*(1+.0035*np.sin(2*np.pi*5.6*t+rg.uniform(0,6))*np.clip(t/.3,0,1))
         for o_,v in((0,1),(-12,.6)): put(bus,i(b0,s),filt(supersaw(f*2**(o_/12),.15,7,1.0),5200,.7)*adsr(n,.05,1,1,.12,l*st),v*g)
 L1=[(0,24,'E5'),(24,8,'G5'),(32,16,'A5'),(48,8,'G5'),(56,8,'F5')]; L2=[(0,24,'A5'),(24,8,'B5'),(32,16,'C6'),(48,16,'A5')]; L3=[(0,12,'E5'),(12,12,'B5'),(24,8,'D6'),(32,24,'C6'),(56,8,'A5')]
-strings(37,L1,.8); strings(41,L1); strings(45,L2); strings(49,L2); strings(53,L3); strings(57,L1)
+strings(37,[(0,24,'E5'),(24,8,'G5'),(32,16,'A5'),(48,8,'A5'),(56,6,'G#5')],.6); strings(41,[(0,16,'A4'),(16,16,'G4'),(32,32,'A4')],.6); strings(45,[(0,16,'C5'),(16,16,'G4'),(32,24,'A4'),(56,8,'G#4')],.6); strings(49,L2); strings(53,L3); strings(57,L1)
 # a quick run of light over the chords where the tune rests: the danger in it
 for b in range(5,65):
-    if first(b) or brk(b) and b<37 or tail(b): continue
+    if first(b) or solo(b) or tail(b): continue
     a=.55 if 5<=b<=12 else .8; h=HI[q4(b)]; sq=(0,2,3,1,2,3,1,3)
     for s in range(16):
         n=int(.3*SR); t=np.arange(n)/SR; f=np.full(n,float(hz(note(h[sq[s%8]])+(12 if s%8 in(3,7) else 0)))); ac=(1 if s%16 in(0,3,6,10,13) else .45)*rg.uniform(.9,1.06); br=np.interp(b,[5,12,17,32,37,40,41,60],[.2,1,.5,.9,.3,1.3,.8,1.1])
         x=saw(f*1.004,rg.random())+saw(f*.996,rg.random()); x=two(x,300+f[0]*.5+4600*br*ac*np.exp(-t/.05),1.3)*np.exp(-t/.075); x[-300:]*=np.linspace(1,0,300); put('arp',i(b,s),x*ac*a,1,(-.75,.75)[s%2])
-# ── THE TUNE, theirs, on the new pluck ──
+# ── THE TUNE, on the piano, as a player would: the held notes leaned on, the ones between them light, all a hair behind the beat; under a held note, two of the chord's own, rolled ──
 for b,ev in TUNE.items():
-    for s,p,l in ev:
-        m=note(p); v=(1.0 if s%4==0 else .9)*rg.uniform(.94,1.03)*(.80 if (b,s) in SOFT else 1); br=.62 if first(b) else .7 if brk(b) else 1.0 if dropA(b) else 1.12; at=i(b,0)+int((s*st+rg.uniform(0,.004))*SR)
-        put('tune',at,lead(m,l*st,v,br),1); put('tune',at,lead(m+12,l*st,v*.64,br*1.1,'up'),1)                       # (an octave over it, as their own sound has)
-        if dropB(b):                # (the voice under it: the chord's own note, a third or more below)
-            c_={note(p)%12 for p in STAB[q4(b)]}; k=m-3
-            while k%12 not in c_: k-=1
-            l>=3 and put('tune2',at,lead(k,l*st,v*.5,.85,'dn'),1)
+    for j_,(s,p,l) in enumerate(ev):
+        m=note(p); far=s+l>16 and s>=12; hold=l>=4; run=l<2; at=i(b,s)+int((rg.uniform(.001,.006) if run else rg.uniform(.004,.013))*SR); br=.62 if first(b) else .85 if brk(b) else 1.0 if dropA(b) else 1.12
+        v=(.70+.10*(s%4==0)+.012*(m-76) if run else 1.0 if hold else .92 if solo(b) else .80 if s%4==0 else .72)*rg.uniform(.94,1.04); put('tune',at,lead(m,l*st*(1.6 if run else 1),v,br),1)
+        if solo(b): (not run) and put('tune',at+int(.004*SR),lead(m-12,l*st,v*.62,br),1)               # (the solo in octaves, the runs alone)
+        else: put('tune',at+int(.004*SR),lead(m+12,l*st,v*((.60 if dropB(b) else .50) if hold else .24),br),1)
+        if hold and m>=note('E5') and not solo(b): put('tune',at-int(.052*SR),lead(m-2,.05,v*.36,br),1)                  # (the top notes are slid into)
+        if hold:
+            c_=[note(q)%12 for q in STAB[q4(b%64+1 if far else b)]]; k=m-3; got=0
+            while got<2:
+                if k%12 in c_: put('tune2',at+int((.014+.013*got)*SR),lead(k,l*st,v*(.5,.42)[got],br*.8),1); got+=1; k-=2
+                k-=1
+    if solo(b):                # the left hand
+        for k,p in enumerate(LEFT[q4(b)].split()):
+            if b in(40,48) and k>=4: p=LEFTE.split()[k-4]
+            if b==40 and k==7: continue
+            m=note(p); m+=12 if b>=41 and m<48 else 0; put('left',i(b,2*k)+int(.006*SR),piano(m,2.2*st,(.86 if k%4==0 else .66)*rg.uniform(.94,1.04),.8,.35),1)
 # ── into each part ──
 for b,sec,v in((5,1.4,.22),(13,1.5,.25),(17,2.8,.5),(41,5.6,.6),(49,1.4,.3)): r=riser(sec); put('fx',i(b)-r.shape[1],r,v*.32)
 c=crash(1.5)[:,::-1]
@@ -113,11 +132,11 @@ P['sub']=fit(bw(B['sub'],26,150),-19,S,W)*(1-.75*kd); x=bw(B['reese'],105); P['r
 x=bw(B['stab'],170); P['stab']=fit(chorus(x,7,1.2,.4,.25)+pingpong(x,st*3,.3,3)*.22+conv(x,H)*.14,-21.8,S,W)*(1-.4*kd); x=bw(B['pad'],210); P['pad']=fit(shelf(x,2500,2)+conv(x,H)*.25,-22.3,S,W)*(1-.55*kd)
 x=bw(B['choir'],240); P['choir']=fit(wide(x,11)+conv(x,H)*.7,-24.5,S,[(49,60)])*(1-.3*kd); x=bw(B['str'],260); P['str']=fit(x+pingpong(x,st*3,.3,3)*.2+conv(x,H)*.45,-22.8,S,[(41,60)])*(1-.3*kd)
 x=bw(B['arp'],320); P['arp']=fit(x+pingpong(x,st*3,.45,6)*.6+conv(x,H)*.2,-24.5,S,W)*(1-.35*kd)
-P['tune']=fit(chain(B['tune']),-17.8,S,W)*(1-.16*kd); P['tune2']=fit(chain(B['tune2']),-24.5,S,[(41,60)])*(1-.25*kd); f=B['fx']; P['fx']=f*db(-10)+conv(f,H)*db(-20)
+P['tune']=fit(chain(B['tune']),-17.8,S,W)*(1-.16*kd); P['tune2']=fit(chain(B['tune2']),-24,S,W)*(1-.25*kd); P['left']=fit(chain(B['left']),-22.5,S,[(33,48)])*(1-.2*kd); f=B['fx']; P['fx']=f*db(-10)+conv(f,H)*db(-20)
 mid=1-np.clip(smooth(np.sqrt((P['tune']**2).mean(0)),co(6),co(180))/.12,0,1)*.32       # (the chords and strings stand back a little where the tune is)
 for k in('stab','pad','str','choir','arp'): b_=bw(P[k],500,4200,1); P[k]=P[k]-b_*(1-mid)
 P={k:v*(hole if k!='fx' else 1) for k,v in P.items()}
-G=dict(mu=('sub','reese','stab','pad','choir'),dr=('kick','snare','clap','hat','ride','fx'),sy=('arp','str'),so=('tune','tune2'))
+G=dict(mu=('sub','reese','stab','pad','choir'),dr=('kick','snare','clap','hat','ride','fx'),sy=('arp','str'),so=('tune','tune2','left'))
 if __name__=='__main__':
     y=finish(S,P,OUT,-13)
     for k,v in P.items(): print('%s %.1f'%(k,lufs(v[:,i(17):i(33)])),end=' ')

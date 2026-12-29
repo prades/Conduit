@@ -2,6 +2,7 @@
 # One note is five sounds: a detuned stack whose filter shuts in two steps (the body), the first four partials as in the owner's own recording (the wood), a glass strike (one sine bending another), a click, and an
 # octave under it. No two notes alike: each one's filter, tuning and place differ a little, as a hand's do.
 from band import *
+import numba as nb
 def two(x,fc,q): return filt(filt(x,fc,.62),fc,q)       # a steeper filter: two, one after the other
 def rich(m,l,v=1.0,br=1.0,sub=.32,wood=.55,glass=.5):
     m=float(m)+rg.uniform(-.012,.012); n=int((min(l,1.1)+1.5)*SR); t=np.arange(n)/SR; f=float(hz(m)); v2=.55+.45*v; F=np.full(n,f)
@@ -60,13 +61,21 @@ def rack(x,st,H,ec=.34,hall=.12):      # its chain: a hard short press, edge, a 
     e=pingpong(np.tanh(x*1.4),st*3,.40,5,600,4200)*ec; h=conv(bw(x+e*.5,500),H)*hall; return x+under(e,x,.65)+under(h,x,.5,300)
 # THE PIANO. The owner, 2026-12-29, of the modular lead on "Yo": "for the second song needs to sound more light and hopeful", "Tune to a piano". Made, as every sound here: each string's partials a little sharp of true
 # (they are stiff), three strings a note a hair apart, struck an eighth of the way along by a hammer that is brighter the harder it falls, dying fast and then slowly; the knock of the key; the wooden board round it.
+@nb.njit(cache=True,fastmath=True)
+def _strings(n,W,P,A,Lp,Rp,D1,D2):         # every partial of every string: a turning point, dying at two speeds
+    y=np.zeros((2,n))
+    for q in range(W.size):
+        c=np.cos(W[q]); s=np.sin(W[q]); x=np.cos(P[q]); z=np.sin(P[q]); a=.72*A[q]; b=.28*A[q]; l=Lp[q]; r=Rp[q]; d1=D1[q]; d2=D2[q]
+        for k in range(n): v=z*(a+b); y[0,k]+=v*l; y[1,k]+=v*r; x,z=x*c-z*s,z*c+x*s; a*=d1; b*=d2
+    return y
 def piano(m,l,v=1.0,br=1.0,ring=.30):
-    m=float(m); f0=float(hz(m)); n=int((min(l,2.2)+1.5)*SR); t=np.arange(n)/SR; B=.00038*2**((m-60)/10); T=3.4*2**(-(m-60)/17); y=np.zeros((2,n)); hard=(.45+.55*v)*br; key=np.clip((m-66)/40,-.5,.5)
+    m=float(m); f0=float(hz(m)); n=int((min(l,2.2)+.35+3.2*ring)*SR); t=np.arange(n)/SR; B=.00038*2**((m-60)/10); T=3.4*2**(-(m-60)/17); hard=(.45+.55*v)*br; key=np.clip((m-66)/40,-.5,.5); R=[]
     for h in range(1,46):
         f=f0*h*np.sqrt(1+B*h*h)
         if f>11500: break
-        a=abs(np.sin(np.pi*h*.122))**.8*h**-.55*np.exp(-f/(1500+3300*hard))*(1.0 if h>1 else 1.25); tau=T/(1+.16*h+.012*h*h); e=.72*np.exp(-t/(tau*.28))+.28*np.exp(-t/tau)
-        for k,c in enumerate((-.55,.08,.6)): ph=rg.uniform(-.5,.5); w=np.sin(2*np.pi*f*2**(c/1200)*t+ph)*e*a; p=key*.7+(-.35,.0,.35)[k]*(1 if h%2 else -1); y+=w*np.array([[np.cos((p+1)*np.pi/4)],[np.sin((p+1)*np.pi/4)]])
+        a=abs(np.sin(np.pi*h*.122))**.8*h**-.55*np.exp(-f/(1500+3300*hard))*(1.0 if h>1 else 1.25); tau=T/(1+.16*h+.012*h*h)
+        for k,c in enumerate((-.55,.08,.6)): p=key*.7+(-.35,.0,.35)[k]*(1 if h%2 else -1); R.append((2*np.pi*f*2**(c/1200)/SR,rg.uniform(-.5,.5),a,np.cos((p+1)*np.pi/4),np.sin((p+1)*np.pi/4),np.exp(-1/(tau*.28*SR)),np.exp(-1/(tau*SR))))
+    y=_strings(n,*[np.array(q) for q in zip(*R)])
     y*=np.minimum(1,t/(.0012+.0016*(1-hard)))*.30; nz=rg.standard_normal(n); y+=(bw(nz,90,420)*np.exp(-t/.022)*.20+bw(nz,1400,5200)*np.exp(-t/.0035)*.16*hard)[None]
     k=int(l*SR)
     if k<n: y[:,k:]*=np.exp(-(t[k:]-t[k])/ring)
