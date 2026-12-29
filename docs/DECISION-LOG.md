@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — Eighteen new pieces of gear, so that every company offers three at every level
+- **The owner:** "Sure go ahead" (to drafting them); of the drafts, by question box: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
+- **Supersedes** the equip cards' rework where it made FLUX CELL into LONG STRIDE, BEDROCK MATRIX into SURE FOOTING and gave VORTEX CORE a pull (`EQUIP-CARDS-REWORK.md` §3.1, never built): each is a piece of its own.
+- `CARD-REDESIGN.md` §5.3a, with the agent's provisional readings of their words; build `2026-12-29ag`, branch `claude/friendly-thompson-w581x0`.
+
 ### 2026-12-29 — GEAR comes from the sponsors' challenges, not from the card shop
 - **The owner:** "I'm completing the challenges with the sponsors is the way you get the equipped cards or what we're gonna call the gear cards". By question boxes: "Challenges only"; "Each level, pick 1 of 3"; "Gear and shards"; "Keep them from robots" (the wards); "It stays rare" (five picks a company); "The Casino" (OFFBRAND's five, in the card shop until it can give them); "Gone for this save" (the two you leave).
 - **Supersedes**, for gear, the card shop's "Any card at all" (2026-12-05) and the challenges paying shards and lower prices only (2026-12-28).
