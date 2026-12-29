@@ -75,7 +75,7 @@ const HEX_FLOOR_MAP = {
         {"id":"hx_plant_6","room":"lab_hallway","shape":"poly","poly":[[530,657.58],[538.14,652.88],[538.14,643.48],[530,638.78],[521.86,643.48],[521.86,652.88]],"status":"placed","kind":"plant"},
         {"id":"hx_plant_7","room":"lab_hallway","shape":"poly","poly":[[470,692.22],[478.14,687.52],[478.14,678.12],[470,673.42],[461.86,678.12],[461.86,687.52]],"status":"placed","kind":"plant"},
         {"id":"hx_plant_8","room":"lab_hallway","shape":"poly","poly":[[210,345.81],[218.14,341.11],[218.14,331.71],[210,327.01],[201.86,331.71],[201.86,341.11]],"status":"placed","kind":"plant"},
-        {"id":"hx_plant_9","room":"lab_hallway","shape":"poly","poly":[[20,640.26],[28.14,635.56],[28.14,626.16],[20,621.46],[11.86,626.16],[11.86,635.56]],"status":"placed","kind":"plant"},
+        {"id":"hx_plant_9","room":"lab_hallway","shape":"poly","poly":[[10,657.58],[18.14,652.88],[18.14,643.48],[10,638.78],[1.86,643.48],[1.86,652.88]],"status":"placed","kind":"plant"},
         {"id":"hx_plant_10","room":"lab_hallway","shape":"poly","poly":[[30,692.22],[38.14,687.52],[38.14,678.12],[30,673.42],[21.86,678.12],[21.86,687.52]],"status":"placed","kind":"plant"}
     ],
     stations: [

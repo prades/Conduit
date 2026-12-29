@@ -187,7 +187,7 @@
         <li><a href="#overview">01 · The game</a><ol><li><a href="#loop">How a game goes</a></li><li><a href="#addresses">What an address gets</a></li></ol></li>
         <li><a href="#story">02 · The story</a><ol><li><a href="#story-circuit">The Circuit: decided</a></li><li><a href="#story-underground">The Underground: decided in part, almost nothing built</a></li></ol></li>
         <li><a href="#battles">03 · Card battles</a><ol><li><a href="#battles-start">How a battle starts</a></li><li><a href="#battles-stage">The battle stage</a></li><li><a href="#battles-turn">A round</a></li><li><a href="#battles-hand">The hand, energy and what things cost</a></li><li><a href="#battles-instinct">Instinct</a></li><li><a href="#battles-status">Statuses and combos</a></li><li><a href="#battles-elements">The element chart</a></li><li><a href="#battles-block">Blocks, and what cannot be blocked</a></li><li><a href="#battles-end">Winning, losing and RUN</a></li><li><a href="#battles-cube">Your part: the cube's options</a></li><li><a href="#battles-robots">What the robots do</a></li></ol></li>
-        <li><a href="#cards">04 · The cards</a><ol><li><a href="#cards-energy">Energy cards</a></li><li><a href="#cards-attack">Attack cards: Basic, Secondary, Ultimate</a></li><li><a href="#cards-tactic">Tactic cards</a></li><li><a href="#cards-team">TEAM cards</a></li><li><a href="#cards-resonance">RESONANCE cards</a></li><li><a href="#cards-equip">Equip cards</a></li><li><a href="#cards-decks">Decks and the deck gauge</a></li><li><a href="#cards-packs">Booster packs</a></li><li><a href="#cards-shop">The card shop</a></li><li><a href="#cards-market">The card market: ratings and prices</a></li></ol></li>
+        <li><a href="#cards">04 · The cards</a><ol><li><a href="#cards-energy">Energy cards</a></li><li><a href="#cards-attack">Attack cards: Basic, Secondary, Ultimate</a></li><li><a href="#cards-tactic">Tactic cards</a></li><li><a href="#cards-team">TEAM cards</a></li><li><a href="#cards-resonance">RESONANCE cards</a></li><li><a href="#cards-equip">Equip cards</a></li><li><a href="#cards-decks">Decks and the deck gauge</a></li><li><a href="#cards-packs">Booster packs</a></li><li><a href="#cards-shop">The card shop</a></li><li><a href="#cards-sponsor">A deck's sponsor</a></li><li><a href="#cards-market">The card market: ratings and prices</a></li></ol></li>
         <li><a href="#circuit">05 · The Circuit</a><ol><li><a href="#circuit-robots">The robots</a></li><li><a href="#circuit-tutorial">The tutorial, beat by beat</a></li><li><a href="#circuit-prizes">Prizes: packs, wards and eggs</a></li><li><a href="#circuit-brak">Brak and GROUND</a></li><li><a href="#circuit-underground">The Underground and Side Quest, as far as built</a></li><li><a href="#circuit-designed">The rest of the Circuit: Designed, not built</a></li></ol></li>
         <li><a href="#betting">06 · Betting and prediction</a><ol><li><a href="#betting-built">What is built</a></li><li><a href="#betting-designed">What is designed, not built</a></li></ol></li>
         <li><a href="#world">07 · The facility</a><ol><li><a href="#world-floor">The hexagon floor and its areas</a></li><li><a href="#world-arena">The arena</a></li><li><a href="#world-below">The rooms beyond the floor</a></li><li><a href="#world-save">What is saved</a></li></ol></li>
@@ -871,11 +871,20 @@
           ◆<span class="n" data-k="EQUIP_MARKET.values.refined">150</span> Refined, ◆<span class="n" data-k="EQUIP_MARKET.values.precision">250</span> Precision,
           ◆<span class="n" data-k="EQUIP_MARKET.values.prototype">350</span> Prototype, ◆<span class="n" data-k="EQUIP_MARKET.values.lustrous">500</span> Lustrous,
           ◆<span class="n" data-k="EQUIP_MARKET.values.crystalline">650</span> Crystalline. A tactic card's price moves with the market.</li>
-        <li><b>SELL:</b> a card sells for <span class="n" data-k="EQUIP_MARKET.sell" data-f="pct">10%</span> of its price of the day. A card in a deck must be taken out first.</li>
+        <li><b>SELL:</b> a card sells for <span class="n" data-k="EQUIP_MARKET.sell" data-f="pct">6%</span> of its price of the day. A card in a deck must be taken out first.</li>
       </ul>
       <p class="muted"><b>Designed, not built:</b> the Stocker's own model, picture and lines; a second robot, a cheerful salesbot, at a market counter (its name and look not drafted); the ticker tape,
         top movers and price graphs; a sale share that rises with the rating, 10% at 1000 to 50% at 1400. <code>docs/CARD-SHOP.md</code>.</p>
 
+      <h3 id="cards-sponsor">A deck's sponsor, and the companies' challenges</h3>
+      <p>A deck can have a sponsor (the owner, 2026-12-28: “build the company challenges”), one of six companies, picked in the SPONSOR box on the deck's screen. OFFBRAND and DOUBLE EIGHT sponsor nobody. <b>Implemented.</b></p>
+      <ul>
+        <li><b>It needs <span class="n" data-k="REP.need">8</span></b> of the company's tactic cards in the deck, or nothing counts.</li>
+        <li><b>Three challenges at a time,</b> <span class="n" data-k="REP.levels">5</span> levels a company. All three done: the next level and its three.</li>
+        <li><b>They count</b> in every card battle against a robot, won or lost, and carry on to the next one. A FORFEIT counts for nothing, nor do the tutorial's battles.</li>
+        <li><b>Each pays shards</b> by its level: ◆<span class="n" data-k="REP.pay[0]">10</span>, <span class="n" data-k="REP.pay[1]">20</span>, <span class="n" data-k="REP.pay[2]">30</span>, <span class="n" data-k="REP.pay[3]">40</span>, <span class="n" data-k="REP.pay[4]">50</span>.</li>
+        <li><b>Each level takes <span class="n" data-k="REP.off" data-f="pct">5%</span> off</b> that company's cards, gear, packs and boxes in the shop. A sale pays the same. Reputation is never lost.</li>
+      </ul>
       <h3 id="cards-market">The card market: ratings and prices</h3>
       <p>The owner, 2026-12-06: “every time a battle takes place, if a certain card is used and the battle is won, then that card gets a bump. And the same way, other way around”; “an open stock market
         in the game, where the cards trade for more if they are effective”. <b>Implemented: stage 1.</b> The numbers are the agent's, provisional.</p>
@@ -946,8 +955,8 @@
           <td><span class="n" data-k="circuitDeckOf(&quot;outofoffice&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;outofoffice&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;outofoffice&quot;, 1).tactics.length">10</span> tactic cards</td>
           <td><b>WARDEN.</b> A hologram of a hula dancer on a floating disc. She heals her hurt followers first and strikes when they are well: MEND on one hurt, STAND FIRM on one nearly out, RESTORE when several are, and THORNWHIP's SEEDFALL round those that need it. She dances in the Casino and drifts from spot to spot. Her first defeat gives a BLOOM egg; if you have BLOOM already, <span class="n" data-k="CIRCUIT.robots[6].prize.shards">60</span> shards in its place.</td></tr>
       </table></div>
-      <p><b>The arena's four</b> (the owner, 2026-12-18: “create a basic tier of interactable, duelable robots within the circuit and arena.”; “One per missing element”, “Arena rim, they roam”).
-        They roam the rim of <a href="#world-arena">the arena</a>'s bowl, each a stretch of its own. Their decks are the agent's, provisional; the owner plays them first.</p>
+      <p><b>The four that share a stage</b> (the owner, 2026-12-18: “create a basic tier of interactable, duelable robots within the circuit and arena.”; “One per missing element”, “Scalable they get tougher decks as you beat them”).
+        Beat all four at a stage and all four move up. Their decks are the agent's, provisional; the owner plays them first.</p>
       <div class="tw"><table>
         <tr><th>Robot</th><th>Element</th><th>Its three followers</th><th>Its style, as coded</th></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[7].name">CORE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[7].style)">CORE</span></td>
@@ -995,10 +1004,10 @@
       <ol>
         <li><b>The opening.</b> A new game starts in the Crystal's great hall, the Crystal mid-speech. No dark screen, no follower. A small hint teaches moving: you walk to the lit ring.</li>
         <li><b>The pick.</b> Three creatures hop out of the Crystal, random each game; one hops over and picks you. It is yours, at level <span class="n" data-k="CIRCUIT_TUTORIAL.level">8</span>, in its first form.</li>
-        <li><b>Battle 1: the Fire Carrier</b>, in <span class="n" data-k="CIRCUIT_TUTORIAL.matches.carrier.room">THE SERVER ROOM</span>. Eggs,
+        <li><b>Battle 1: the Fire Carrier</b>, in <span class="n" data-k="CIRCUIT_TUTORIAL.matches.carrier.room">THE MAIN HALLWAY</span>. Eggs,
           <span class="n" data-k="CIRCUIT_TUTORIAL.matches.carrier.vs">1</span> against 1, at your follower's level. Its lesson: moving, attacking and energy.</li>
         <li><b>Its egg.</b> Beaten, it waits with one of its eggs: you choose its class, BRAWLER, MAGE or TECHNICIAN. A fire egg hops over. That is follower 2.</li>
-        <li><b>Battle 2: the Ice Carrier</b>, in <span class="n" data-k="CIRCUIT_TUTORIAL.matches.next.room">THE EXPERIMENT LAB</span>. Eggs,
+        <li><b>Battle 2: the Ice Carrier</b>, in <span class="n" data-k="CIRCUIT_TUTORIAL.matches.next.room">THE MAIN HALLWAY</span>. Eggs,
           <span class="n" data-k="CIRCUIT_TUTORIAL.matches.next.vs">2</span> against 2. Its lesson: planning a turn. From its round
           <span class="n" data-k="CIRCUIT_TUTORIAL.matches.next.evolveRound">2</span> it evolves one of its eggs with an energy card, and the Crystal says:
           “<span class="n" data-k="CIRCUIT_TUTORIAL.lines.evolving">Watch that egg! One energy card, and it evolves. Your turn comes after this match.</span>”</li>
@@ -1121,14 +1130,14 @@
       <div class="tw"><table>
         <tr><th>Area</th><th>What is there</th></tr>
         <tr><td>The Crystal Chamber</td><td>The Crystal on its hex, its consoles against the walls. The tutorial opens here; a squad that falls comes back here.</td></tr>
-        <tr><td>The Server Room</td><td>Three short rows of server racks. The Fire Carrier walks here. The main power junction stands lit, as decoration.</td></tr>
+        <tr><td>The Server Room</td><td>Three short rows of server racks. The main power junction stands lit, as decoration.</td></tr>
         <tr><td>The Card Shop</td><td>Shelves of booster packs, sealed boxes, cut-out displays, the counter and the Stocker (<a href="#cards-shop">the card shop</a>).</td></tr>
         <tr><td>Stairs Up</td><td>A grand stair along the walls. Scenery: there is no floor above yet.</td></tr>
-        <tr><td>The Main Hallway</td><td>The big middle of the floor. Your followers hang out here. Pools with gold kerbs and wall fountains stand on the floor; water is walkable only where frozen.</td></tr>
+        <tr><td>The Main Hallway</td><td>The big middle of the floor. Your followers hang out here. Pools with gold kerbs and wall fountains stand on the floor; water is walkable only where frozen. <b>The Carriers</b> are here, <span class="n" data-k="CIRCUIT.hall.out">2</span> out at a time: one you beat goes back in by its door, and the next comes out (the owner, 2026-12-29).</td></tr>
         <tr><td>The Lounge</td><td>Along the hallway's top wall: four couches facing out, a painting over each.</td></tr>
-        <tr><td>The Way to the Observation Deck</td><td>Joins the floor to the Observation Deck, which looks out over the arena, by a quarter pyramid of steps.</td></tr>
+        <tr><td>The Way to the Observation Deck</td><td>Joins the floor to the Observation Deck, which looks out over the arena, by a quarter pyramid of steps. <b>The Carriers' door</b> is on its west wall.</td></tr>
         <tr><td>The Stairs Hallway</td><td>The way down to the arena.</td></tr>
-        <tr><td>The Experiment Lab</td><td>A bay off the stairs hallway: the lab's stations and the mech bay. The Ice Carrier keeps to it.</td></tr>
+        <tr><td>The Experiment Lab</td><td>A bay off the stairs hallway: the lab's stations and the mech bay.</td></tr>
       </table></div>
       <p>On this floor the old opening is retired: no blackout, no relays to repair, no class picker. The floor is powered from the start. A loaded game starts where it was saved, else in the Main Hallway.</p>
       <p class="muted"><b>Not built:</b> the floor up the stairs; the doorways' exact widths are open. <code>docs/FACILITY.md</code> (“The hexagon ground floor”), <code>docs/HEXAGON-SWITCH-PLAN.md</code>.</p>
@@ -1144,8 +1153,6 @@
         <li><b>Stadium lamps and boulders</b> stand in a ring on the rim. The boulders are solid.</li>
         <li><b>Its doorways:</b> the steps down from the floor, the Armory's door in the west wall, the Cold Storage's freezer door, the catwalks' ledge, the culvert down to The Underground.</li>
         <li><b>A battle started here</b> is on the stage's round court (<a href="#battles-stage">the battle stage</a>).</li>
-        <li><b>Four Carriers roam its rim</b>: the Core, Toxic, Electric and Flux Carriers, each on a stretch of its own, clear of the lamps, boulders and doorways, never down a terrace. You walk
-          past them and through them (<a href="#circuit-robots">the robots</a>).</li>
         <li><b>No launcher. Removed</b> 2026-12-18 (the owner: “the kinetic launcher is just removed”): no launcher site stands anywhere. The catwalks over the arena are reached only by BLOOM's REEF climb.</li>
         <li><b>The bounce: Designed, not built.</b> The Hover Shell is the METAL Technician, a creature not made yet. It stands still near a ledge and bounces only you up; the catwalks are one of its
           new areas (the owner, 2026-12-18).</li>
@@ -1424,7 +1431,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-12-29n</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-12-29o</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1464,7 +1471,7 @@
           and two robots' decks hold HOLD THE LINE.</li>
         <li><b>The robots' cards.</b> <code>docs/CARD-MARKET.md</code> and several “The robots” notes in <code>docs/INSTINCT-BATTLES.md</code> say the robots play no tactic cards. They do since
           build <code>2026-11-17kb</code> (<code>js/circuitcards.js</code>).</li>
-        <li><b>Selling.</b> <code>docs/CARD-SHOP.md</code> §1.3: “a card sells for its full value”. The code pays <span class="n" data-k="EQUIP_MARKET.sell" data-f="pct">10%</span> of the day's price
+        <li><b>Selling.</b> <code>docs/CARD-SHOP.md</code> §1.3: “a card sells for its full value”. The code pays <span class="n" data-k="EQUIP_MARKET.sell" data-f="pct">6%</span> of the day's price
           (<code>docs/CARD-MARKET.md</code>'s number).</li>
         <li><b>Words left from the old hand.</b> Every card is yours for good in this game (<code>js/cards.js</code> <code>equipAllForGood</code>), but the CARDS screen's header still says “HAND 0 / 3”
           and “A CARD COSTS ◆1000”, and the shop's pack lines still say “THEY ARE FOUND FOR THIS RUN · ◆1000 KEEPS ONE FOR GOOD”.</li>
@@ -1547,7 +1554,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-12-29n (29 December 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-12-29o (29 December 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded

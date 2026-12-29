@@ -43,6 +43,8 @@ const interiors = [];   // (the Experiment Lab is a bay of the floor: no part of
 const FUR = JSON.parse(fs.readFileSync(path.join(ROOT, 'design/maps/hex-ground-floor/furnishing.json'), 'utf8'));
 const one = o => { const q = Object.assign({}, o); if (q.room) q.room = ONE; if (q.rooms) q.rooms = q.rooms.map(() => ONE); delete q.corner; return q; };   // (the furnishing's zones are the one floor)
 const props = (FUR.pools || []).map(one).concat(FUR.props.map(one)), stations = FUR.stations.map(one), pickups = (FUR.pickups || []).map(one);   // (pickups: the mech's legs and core by the mech bay in the Experiment Lab's bay, 2026-12-05: docs/CARD-SHOP.md §1.1)   // (the pools first: water, kind pool, walkable only where frozen)
+// a pot moved a hex along its wall (2026-12-29): the palm by the Way to the Observation Deck stood in front of THE CARRIERS' DOOR (js/circuit.js CIRCUIT.hall)
+const SHIFT = { hx_plant_9: [-10, 17.32] }; for (const p of props) { const d = SHIFT[p.id]; if (d) p.poly = p.poly.map(q => [Math.round((q[0] + d[0]) * 100) / 100, Math.round((q[1] + d[1]) * 100) / 100]); }
 portals.push(...FUR.portals.map(one)); connections.push(...FUR.connections.map(one));
 if (FUR.crystal) ch.objects[0].at = FUR.crystal.map(v => Math.round(v));
 const out = { place: PLACE, rooms, interiors, openings, connections, portals, props, stations, pickups, removes, replaces, keep, rename, drop: ['sign_4', 'portal_cold_lab', 'cold_lab_stairs'] };   // (drop: the deck's sign where its door now stands; the Cold Storage's end of the stairs up to the lab and their flight, gone 2026-12-12)

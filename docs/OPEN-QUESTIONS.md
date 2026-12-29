@@ -8,6 +8,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-11-14, the balance targets** (build `2026-11-14t`; the owner: "Freeze the targets"): fixed at Brawler 79, Mage 44, Technician 35. Still open: SUNDEW at 69% of its target after its sting's buff, the Hornshell at 69%, the Rimestar and the Frost Maw at 74%, the Goo Proxy at 75% (the last three within a point or two of their bands). As it stood: **the balance targets move** (build `2026-11-14q`): a role's target is the middle score of its forms, so lifting some forms raises the target and others fall out of the band without changing (the Rimestar). The owner has not set fixed targets; until then a pass can chase its own tail. SUNDEW is at 55% of the Brawler target with its heal measured (about 8 a second): what lifts it is not decided.
 
+**Open 2026-12-29, the Carriers' door and bodies** (`FACILITY-CIRCUIT.md` §2.16; build `2026-12-29g`): the order they come out in (TOASTY, ICE, CORE, TOXIC, ELECTRIC, FLUX) and going round again after the sixth; whether a rematch should have to wait its turn; the arena now has no robots in it: leave it so? How each body moves, seen on an iPad, and whether FLUX's bent floor costs an old one too much.
+
 **Open 2026-12-29, tap an enemy, right for everyone** (`INSTINCT-BATTLES.md` "Pick the enemy first"; build `2026-12-29l`): the Crystal's line for it ("One more trick! Tap the egg itself, and every attack you've got for it comes up.", the agent's words, to approve); whether players already past battle 1 should be shown it once too; whether an energy card left in the hand should also keep END TURN small (it does not: it goes to the bank by itself); how the blink, the steel buttons and the "!" and "?" feel on an iPad.
 
 **Open 2026-12-29, tap an enemy, the second version** (`INSTINCT-BATTLES.md` "Pick the enemy first"; build `2026-12-29b`): how it feels on an iPad; whether it stays for good (it began as a trial); the agent's choices to confirm: no MODIFY card offered on an attack that only walks closer that round, those that can hit now standing first, the blue ring, the words said.
@@ -1863,6 +1865,13 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 ## RUNNING CURRENT, the Electro Skink's passive (2026-12-27, build `2026-11-17yw`; `PASSIVES.md` §1a)
 - To see in play: is 6 hexes with three energy too far, or not worth holding the energy for? Is the name right?
 - Should STATIC WAKE (enemies it runs past earn no Instinct that round) come back beside it? It was taken out because the owner asked for a new passive.
+
+## Company reputation (2026-12-28, built in `2026-11-17zz`; `CARD-REDESIGN.md` §5.2)
+- **NEWPEAK and GLYPH** (2026-12-29): two companies newer than the challenges, so they sponsor no deck and never lower a price. Should NEWPEAK have a ladder of its own? GLYPH sells only energy.
+1. ~~The challenges, the minimum, the discount, the shards.~~ *Built as drafted on "build the company challenges"; the numbers are the agent's.* To feel in play: are 8 cards the right minimum; 5% a level; is level 1 a match or two and level 5 about ten; MOTHERWALL's and HONEYBANE's level 1 (the slowest in the trial).
+2. ~~**A box pays for itself.** Measured 2026-12-28 with the shop's own buying and selling: a company's box (◆500) sold card by card brings ◆60 to ◆105 more than it cost, on main now; PACK 1's box and DOUBLE EIGHT's did the same before (◆588 for ◆500, ◆216 for ◆200, the company packs' session's measure) (a pack's four energy cards and four cards sell for about ◆98); with level 5's 25% off, ◆185 to ◆240. A sale at 6% of a card's price, not 10%, ends it at every level. ~~ **Answered (the owner, 2026-12-29, "Push yes"): 6%.** Built in `2026-12-29m`.
+3. ~~The dealer underground with repackaged packs.~~ *Interviewed in the Quests and Storyline session 2026-12-28 (NO REFUNDS and his cans, RE-FRESH), on its branch `claude/sharp-meitner-whvn59`.*
+4. OFFBRAND's four cards: who takes them (§5.3)? It sponsors nobody.
 
 ## METAL's cards (2026-12-28, build `2026-11-17zq`, in the test chamber; `CARD-REDESIGN.md` §6.11)
 1. PLATES with a BLOCK, measured: about half the damage over a fight, a third with ASSEMBLY LINE. Not lowered. Right in your hands?

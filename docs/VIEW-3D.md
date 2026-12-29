@@ -213,6 +213,7 @@ The game's own light (`js/facilitystyle.js`): the room you are in is lit, the ot
 - **A prop with states** (build `2026-11-17bp`; the sewer dungeon's kit, `SEWER-PROPS.md` §10): the view builds every state's model of such a prop under one holder and shows the one the game last set (`facilityPropStateSet` → `view3dPropState` → the view's `propState`); each state is one mesh a material, left out of the room's merge. Only the kit's kinds have states so; a chest, a relay and a charger are built once, as before.
 
 ## 5. How it works
+- **The floor bent** (2026-12-29; `CORE.warp(x, y, z, r, k, col, t)` in `view3d/core.js`, for the next frame only): the pass that draws the ink line also pulls the picture of the floor in and round toward one spot, on the floor's pixels alone, whatever floor it is. The FLUX CARRIER asks for it (`view3d/robot.js`). Without the ink line (GRAPHICS: LOW) and with the low camera there is no bend, only the hole's own swirl. One spot at a time.
 
 | Piece | File |
 |---|---|

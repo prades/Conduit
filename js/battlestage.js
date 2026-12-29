@@ -40,6 +40,10 @@ const BATTLE_STAGE = {
     bowl: { court: 4.9, step: 0.55, steps: 3, rise: 0.65 },
     under: "#7d8884",            // the field's concrete in THE UNDERGROUND'S BATTLE AREA (docs/BATTLE-STAGE.md §4c)
     slots: [38, 90, 142, 218, 270, 322, 62, 118, 242, 298].map(d => d * Math.PI / 180),   // the angles round the field a piece may stand at, from the battle's line, in the order filled: none at the line's two ends (0 and 180), where the sides stand and a robot behind its forms
+    // WHERE A CIRCUIT ROBOT STANDS (2026-12-29; the owner: a Carrier's little one looks out "curiously at the battle", and behind its forms on the screen's right the robot stood under the enemies' names):
+    // behind its forms, `at` tiles from the field's middle (by the side of the screen it is on); where the camera has its side on the right, `down` degrees round the field toward the camera, under those names. No furniture at `clear`
+    // (degrees round from the line, toward the camera) then, so nothing stands on it or in front of it. The agent's, provisional.
+    robot: { at: { right: 5.4, left: 5.1 }, down: 34, clear: { right: [38, 62], left: [38] } },
 };
 const _bs = { hex: null, back: null, look: null, furn: [], flash: 0, stamp: 0, fights: 0 };
 
@@ -106,7 +110,8 @@ function battleStageFurniture(look, turn) {   // (turn: radians the slots are tu
     const c = H.centre, bx0 = R.bb[0] + 0.1, by0 = R.bb[1] + 0.1, bx1 = R.bb[2] - 0.1, by1 = R.bb[3] - 0.1, out = [];
     const clearOfField = (x, y, r) => H.cells.every(h => Math.hypot(h[0] - x, h[1] - y) >= r + 0.5 + BATTLE_STAGE.gap - 1e-6);
     const clearOfOthers = (x, y, r) => out.every(p => Math.hypot(p.x - x, p.y - y) >= p.r + r + 0.2);
-    const slots = BATTLE_STAGE.slots.slice(); let slot = 0;
+    const RS = typeof _ci !== "undefined" && _ci.active ? _bsRobotSide() : null, open = RS ? BATTLE_STAGE.robot.clear[RS.right ? "right" : "left"].map(d => RS.near * d * Math.PI / 180) : [];   // (a robot's battle: its place, and the floor in front of it, left open)
+    const slots = BATTLE_STAGE.slots.filter(a => !open.some(q => Math.cos(a - q) > 0.999)); let slot = 0;
     for (const s of order) {
         if (out.length >= BATTLE_STAGE.pieces || slot >= slots.length) break;
         const z = size(s), r = Math.hypot(z[0], z[1]) / 2;
@@ -128,6 +133,19 @@ function battleStageLift(x, y) {
     if (!_bs.back || !_bs.look || !_bs.look.bowl || !_bs.hex) return 0;
     const c = _bs.hex.centre, B = BATTLE_STAGE.bowl, d = Math.hypot(x - c[0], y - c[1]); if (d < B.court - 0.05 || d > 12) return 0;
     return Math.min(B.steps, 1 + Math.floor((d - B.court + 0.05) / B.step)) * B.rise;
+}
+// THE ROBOT'S PLACE (js/circuit.js _ciBehind): { x, y, dir (to the field's middle) } on the stage, or null. The camera's side is the view's: the nearer of the two ways it can look across the line,
+// unless the battle settled it (view3d/gameview.js acrossTurn); from the way js/cardbattle.js gives, the enemy's side is on the screen's right, from the other on its left
+function _bsRobotSide() {   // { u: the line's way to the robot's side, near: +1 or -1, the way round the field toward the camera, right: on the screen's right }
+    const L = typeof _cb !== "undefined" ? _cb.lay : null; if (!L || typeof _cbCamDir !== "function") return null;
+    const w = a => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))), d = _cbCamDir(L), a0 = Math.PI / 4 - (typeof VIEW_TURN !== "undefined" ? VIEW_TURN : 0) * Math.PI / 2, right = L.dir !== undefined || w(d - a0) <= w(d + Math.PI - a0);
+    return { u: Math.atan2(L.uy, L.ux), near: right ? 1 : -1, right };
+}
+function battleStageRobotAt() {
+    if (!_bs.back || !_bs.hex) return null; const S = _bsRobotSide(); if (!S) return null;
+    const R = BATTLE_STAGE.robot, c = _bs.hex.centre, a = S.u + (S.right ? S.near * R.down * Math.PI / 180 : 0), x = c[0] + Math.cos(a) * R.at[S.right ? "right" : "left"], y = c[1] + Math.sin(a) * R.at[S.right ? "right" : "left"];
+    if (typeof facilityStandOk === "function" && !facilityStandOk(x, y)) return null;
+    return { x, y, dir: Math.atan2(c[1] - y, c[0] - x) };
 }
 // put one where it is to be (the battle's own way: js/cardbattle.js _cbLand)
 function _bsPut(a, x, y) {

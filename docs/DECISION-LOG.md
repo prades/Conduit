@@ -13,10 +13,26 @@ This is the index for significant approved design and technical decisions. Detai
 ## Decisions
 
 ### 2026-12-29 — The big robots have a battle song of their own
-- **The owner:** with a recording, "Yo", it "becomes next level robot encounters, the ones above carriers"; then "you'll need to really cook, and remove my lead"; of the new piano piece, "PEEERRRFEECTTTT"; of its start in a fight, "fluttering in with that lead too fast": the hi-hat ticks alone first. Build `2026-12-29n`, branch `claude/element-chart`.
+- **The owner:** with a recording, "Yo", it "becomes next level robot encounters, the ones above carriers"; then "you'll need to really cook, and remove my lead"; of the new piano piece, "PEEERRRFEECTTTT"; of its start in a fight, "fluttering in with that lead too fast": the hi-hat ticks alone first; a cut-up, glitching break refused ("No"), a "liquid digital" one with very high hats, "mystique, elegance, and digital vibe", approved ("Yes"). Build `2026-12-29o`, branch `claude/element-chart`.
 - **The rule:** every challenger that is not a Carrier fights to it; all other battles keep the battle track. `MUSIC.md`, *The big robots' song*.
 - **Supersedes:** one battle track wherever the battle is (2026-12-28).
 - **The agent's, provisional:** its Ultimate's and win's sounds, how it builds, the muffling while you plan.
+
+## DECISION: a card sells for 6% of its price (2026-12-29, build `2026-12-29m`)
+- **The owner:** "Push yes", to the asked 6%. *Supersedes* the 10% of 2026-12-05 (the agent's, provisional).
+- **Why:** a box sold card by card paid for itself. `CARD-SHOP.md`, `CARD-MARKET.md` §4, `tests/market.js`.
+
+## DECISION: the Carriers live in the Main Hallway, two out at a time, through a door of their own (2026-12-29, build `2026-12-29g`)
+- **The owner:** "only in the main hallway but only intermittently"; "a doorway back near the observatory tower"; "once you beat the two that are out they'll they'll go in one one after another after you defeat them and be replaced by the other one". The door's spot: circled by them on the plan, the hallway's corner by the pool crossed out.
+- **And their bodies:** each moves in its element's own way; the unevolved followers are the tops of their cups and climb out to look round; TOASTY left alone.
+- **Superseded:** "Arena rim, they roam" (2026-12-18); "Fire: Server Room", the Ice Carrier in the Experiment Lab (2026-12-06).
+- **The agent's, provisional:** the order, round again after the sixth, the pace and waits. `FACILITY-CIRCUIT.md` §2.16.
+
+## DECISION: company reputation is a ladder, worked on by a deck's sponsor (2026-12-28, build `2026-11-17zz`)
+- **The owner,** by question box: "A ladder", "Only your sponsor's", "On the deck screen"; and "All card packs are company packs, down stairs you can buy repackaged packs from a dealer underground".
+- **Passed over:** a board that refills, one big ask at a time; every company's challenges at once, the sponsor's paying double; a shop tab, a person from each company.
+- **Then, of the first list:** "I think these are good challenges, but I would like something easier", healing with the company's cards and gathering energy the examples; of the second: "build the company challenges".
+- **The agent's, provisional:** the minimum of 8 cards, 5% a level, the shards, the words. `CARD-REDESIGN.md` §5.2.
 
 ### 2026-12-29 — Tap an enemy, right for everyone: a first-battle hint, names, a blinking health bar, steel buttons, and a creature that tells you about Instinct
 - **The owner** ("Interview me so this is right for everyone, loooks good so far"; four question boxes): "First-battle hint", "Name over the card", "Show it on their health", "Steel icons + words"; then of a MOVE: "your creature will tell you if you gain instinct by moving there by if they have question marks, they gain no instinct". Build `2026-12-29l`, branch `claude/friendly-thompson-w581x0`.

@@ -4,12 +4,34 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29n` · branch `claude/element-chart` (merged with main's `2026-12-29l`; `2026-12-29m` on the branch; not on main) · THE BIG ROBOTS' OWN BATTLE SONG
-- **The owner:** with a recording, "Yo", it "becomes next level robot encounters, the ones above carriers"; "you'll need to really cook, and remove my lead"; of the new piano piece, "PEEERRRFEECTTTT".
+### Build `2026-12-29o` · branch `claude/element-chart` (merged with main's `2026-12-29m`; first built on the branch as another `2026-12-29m` and `n`; not on main) · THE BIG ROBOTS' OWN BATTLE SONG
+- **The owner:** with a recording, "Yo", it "becomes next level robot encounters, the ones above carriers"; "you'll need to really cook, and remove my lead"; of the new piano piece, "PEEERRRFEECTTTT"; of what it lacked, "a liquid digital" feel, "really really high hats", "mystique, elegance, and digital vibe"; of the liquid version, "Yes".
 - **BRAK, SUDS, GRAVEL, SIR SALVAGE and OUT OF OFFICE** fight to a song of their own, a piano piece with drums, strings and a choir; the Carriers and every other battle keep the battle track. It opens on six seconds of hi-hat ticks alone, the piano comes in sparse, and it drops at eighteen; while you plan the band is muffled and the piano is not; a round plays all of it. An Ultimate and a win sound in its own key.
 - Its files are fetched only in The Underground.
 - **Files:** `js/music.js`, `audio/boss-*.mp3` (52, 5.5 MB), `design/music/duel.py`, `plucks.py`, `bake_boss.py`, `capture.js`, `tests/music.js`, `docs/MUSIC.md`. What is the agent's, PROVISIONAL: `MUSIC.md`.
 - **Verified:** `music` (two new checks), `bundle`, `bible`, `catalog`, `balance`, `images`, `engineplan`, `title`, `startup`, `sfx`, `globals`, `foundation`, `circuit`, `arenabots`, `clinic` pass; a whole fight recorded through the game's own player; in a real browser SIR SALVAGE's fight plays the new song and the CORE CARRIER's the battle track. **Not verified:** the full run (going); by ear on an iPad.
+
+### Build `2026-12-29m` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29f`; to main on the owner's "Push yes", 2026-12-29) · CARDS SELL FOR 6%
+- **The owner:** "Push yes", asked whether the Carriers and the companies' challenges should go live with the selling price at 6%.
+- **A card sells for 6% of its price of the day, not 10%** (`EQUIP_MARKET.sell`); a pack's duplicate pays the same, and NO REFUNDS' prices, which follow the shop's, come down with it. Buying is unchanged.
+- **A card the game has taken out** is paid back at its sale value, as before: that is 6% now too.
+- **Why:** a box sold card by card brought more than it cost, and a company's discount made it worse.
+- **Measured** (36 boxes of each of the ten packs, at the highest discount, every card sold): every one loses on average, ◆17 (MOREWATT!'s) to ◆300 (GLYPH's) a box. `tests/market.js` holds it.
+- **With it, live:** builds `2026-12-29g` (the Carriers, below) and `2026-11-17zz` of this branch (the companies' challenges).
+- **Verified:** the full run on the build itself, merged with main's `2026-12-29l` (commit `9972fc8d`, 182 suites, 24.2 min): all passing. **Not verified:** on an iPad.
+
+### Build `2026-12-29g` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29f`; to main with `2026-12-29m`) · THE CARRIERS COME OUT OF A DOOR, TWO AT A TIME, IN NEW BODIES
+- **The owner:** "these carrier guys are going to be only in the main hallway but only intermittently [...] once you beat the two that are out they'll they'll go in one one after another after you defeat them and be replaced by the other one"; "each of the different elements needs to move around in a elemental way"; "just leave toasty alone".
+- **All six Carriers are in the Main Hallway now, two out at a time.** One you beat goes in by a new door on the way to the Observation Deck, where the owner circled the plan, and the next comes out. After the sixth it starts again. The arena, the Server Room and the Experiment Lab have none.
+- **Five new bodies:** ICE on a polished puck, CORE on six rover wheels, TOXIC on slime, ELECTRIC over its sparks, FLUX over a hole that bends the real floor. TOASTY is as he was.
+- **Three followers are the tops of their cups.** In a battle one of them climbs out now and then, looks round, and climbs back.
+- **The robot in a battle** is no longer behind the furniture.
+- **Unchanged:** decks, levels, prizes, shards, stages. **The save** keeps whose turn it is.
+- **The tutorial's words** say THE MAIN HALLWAY for both matches.
+- **The agent's, PROVISIONAL:** the order, going round again, the pace and waits, the door's look. `FACILITY-CIRCUIT.md` §2.16.
+- **Files:** `js/circuit.js`, `js/circuittutorial.js`, `js/battlestage.js`, `js/dialogue.js`, `view3d/robot.js`, `view3d/carrierdoor.js` (new), `view3d/core.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `tools/hexfloor.js`, `design/robots/render-carrier.js` (new), `img/hud/robot-carrier-*.png`, `tests/carriers.js` (new), `tests/arenabots.js` and the suites that fight a Carrier.
+- **With it on this branch, not live either:** the companies' challenges (first stamped `2026-11-17zz` here, a letter main has given another build).
+- **Verified:** the suites it touches, each on its own: `arenabots`, `carriers` (new), `circuit`, `circuittutorial`, `battlestage`, `cardbattle`, `hexfloor`, `clinic`, `core`, `deck88` and the other cards' suites; in a real browser (drawn by software): the door shut, open, a Carrier in and one out, each new body in a battle with a follower looking round. The full run on commit `6c529a0d`, before the door was set flat on its wall and before main's `2026-12-29f` was merged (181 suites, 28.7 min): 1 failing, `uniform`'s hand of eight, which passed twice run alone (the machine was busy with pictures at the time). The full run on the merged build, the door in its place (commit `125bdd64`, 181 suites, 27.3 min): all passing. **Not verified:** on an iPad, the look and the speed of FLUX's bent floor most of all.
 
 ### Build `2026-12-29l` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-29i`; `2026-12-29f`, then `2026-12-29h` on the branch; to main on the owner's "Push", 2026-12-29) · TAP AN ENEMY, RIGHT FOR EVERYONE
 - **The owner:** "Interview me so this is right for everyone, loooks good so far"; by question box: "First-battle hint", "Name over the card", "Show it on their health", "Steel icons + words"; then of a MOVE: "your creature will tell you if you gain instinct by moving there by if they have question marks, they gain no instinct".
@@ -85,6 +107,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The robots** the same (`FACILITY-CIRCUIT.md` §4).
 - **Three older checks updated** (they held that SNACK, SPARE CHANGE and CLEANSE are a follower's turn): `startercards`, `deck88`, `cardbattle`.
 - **Verified:** `archetypes` (24 checks: the nine quick cards, no turn used, one a follower a round, KINDLE still a turn, the robots' slot; the bonus at three, not twice, taken back), `cardbattle` (403), `cardinfo`, `startercards`, `deck88`, `arenabots` and the battle suites. **The full run on it before the merge** (179 suites, 20.0 min): 2 failing. `companies`: its check held that CAUTERIZE is its follower's turn: updated (a quick card), passing. `formcards`: "A CREATURE SENT AT AN ENEMY" (the finger on the enemy's body above its feet): unsteady, not this build's: it fails on main's `2026-12-29d` too (1 run in 12 there; here 1 in 8, and "a MOVE card held near an enemy" twice in 6): both are of dragging onto an enemy's hex, which this build does not touch; left as found, for the session working on that. **After the push the full run on `2026-12-29f`** (179 suites, 22.7 min): all passing. **Not verified:** whether it makes those cards worth playing (not measured, not played); in a real browser; on an iPad.
+
+### Build `2026-11-17zz` · branch `claude/zen-cerf-3m8mq5` (over main's `zy`; not on main) · THE COMPANIES' CHALLENGES: A SPONSOR FOR YOUR DECK
+- **The owner:** "build the company challenges", of the second, easier list (`CARD-REDESIGN.md` §5.2).
+- **A deck can have a sponsor**, one of six companies, picked on the deck's screen. It needs 8 of that company's cards in the deck.
+- **Three challenges at a time**, five levels a company, 90 in all. They count in every card battle against a robot, won or lost, and carry on from battle to battle. A FORFEIT, the tutorial and the test chamber do not count.
+- **Each pays shards:** 10, 20, 30, 40, 50 by level.
+- **Each level takes 5% off** that company's single cards, gear, packs and boxes, 25% at the top. A sale pays what it did.
+- **After a battle** a card shows how far the three have come.
+- **Saved** with the game, kept over a NEW GAME as your cards are.
+- **Provisional (the agent's):** every number, the words of the challenges, the 8 cards. OFFBRAND and DOUBLE EIGHT sponsor nobody.
+- **Files:** `js/reputation.js` (new); `js/cardbattle.js`, `js/cardburn.js`, `js/helpers.js`, `js/combat.js`, `js/circuit.js`, `js/decks.js`, `js/facilitysave.js`, `js/cards.js`, `js/cardsui.js`, `js/packopen.js`, `game.html`; `tests/reputation.js` (new).
+- **Verified:** `tests/reputation.js` (new, 17 checks: every kind of count tried in battles of cards, a whole battle won and paid, prices, save, the screens in a real browser); the full run on the work merged with main's `zv` (commit `5e4fab21`): all passing but two checks that count the save's fields (`arenabots`, `crystalline`: 45 now, with `rep`), put right and run again; then main's `zw` and `zy` merged and the suites they touch run. Screens looked at in a browser at 1180 by 820. **Not verified:** on an iPad; levels 2 to 5 played through by a person.
 
 ### Build `2026-12-29d` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29c`; it was `2026-12-28x` on the branch; on main on the owner's "Push it now", 2026-12-29) · ARCHETYPES: IT MUST CONNECT, THE BLOCK'S CAP, THE TABS GO GREY, THE ROBOTS CHASE
 - **The owner:** "Interviews about the mechanics? Anything confusing?" The agent named what was confusing; by question box: "A miss earns nothing either"; "Cap it like attacks: 1 per blocker a round"; "Dim the tab on cards in hand"; "Only in the card's pop-out"; "Yes: it must block a hit"; "Make them chase archetypes"; "Hold it to 1". `INSTINCT-BATTLES.md` §9.50.

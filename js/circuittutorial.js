@@ -15,7 +15,7 @@
 //   BATTLE 1 · THE FIRE CARRIER (beat "carrier")   its match: eggs, 1 against 1, at your first follower's level (circuitTutorialLineup; js/circuit.js circuitLineup).
 //   ITS EGG (beat "egg1")  beaten, the Fire Carrier waits where it stands with one of its eggs: your choice of class (BRAWLER, MAGE, TECHNICIAN in its box), a fire egg at your first follower's
 //                          level; it hops over to you. That is follower 2.
-//   BATTLE 2 · THE NEXT CARRIER (beat "next")   the Ice Carrier (the agent's reading of "the next along": the Carrier nearest the Fire Carrier's area, the Experiment Lab's): eggs, 2 against 2;
+//   BATTLE 2 · THE NEXT CARRIER (beat "next")   the Ice Carrier (the agent's reading of "the next along": the Carrier nearest the Fire Carrier's area, the Experiment Lab's then; both in the Main Hallway since 2026-12-29): eggs, 2 against 2;
 //                          from its round CIRCUIT_TUTORIAL.matches.next.evolveRound it evolves one of its eggs by an energy card (js/circuitcards.js _ccEvolve), and the Crystal says so.
 //   ITS EGG (beat "egg2")  its egg, your choice of class: follower 3.
 //   THE EVOLVE (beat "choose")   back at the Crystal: "Feed it this." with CHOOSE ITS EVOLUTION, which opens your first follower's roster card on CHOOSE ITS EVOLUTION (js/squadfly.js, build hi),
@@ -39,7 +39,7 @@ const CIRCUIT_TUTORIAL = {
     col: "#19e6c1",
     // THE CARRIERS' MATCHES (the owner, 2026-12-06 and 11; FACILITY-CIRCUIT.md §0): the beat it is fought in, the robot, its eggs (so many: "1v1", "2v2"), the beat its egg is given in; the round
     // the second one evolves an egg on is the agent's, PROVISIONAL. The robots and their areas: js/circuit.js CIRCUIT.robots.
-    matches: { carrier: { robot: "carrier_fire", vs: 1, egg: "egg1", room: "THE SERVER ROOM" }, next: { robot: "carrier_ice", vs: 2, egg: "egg2", room: "THE EXPERIMENT LAB", evolveRound: 2 } },
+    matches: { carrier: { robot: "carrier_fire", vs: 1, egg: "egg1", room: "THE MAIN HALLWAY" }, next: { robot: "carrier_ice", vs: 2, egg: "egg2", room: "THE MAIN HALLWAY", evolveRound: 2 } },
     classes: ["brawler", "sniper", "camper"],   // an egg's class, your choice (the owner: "Your choice")
     lines: {
         // THE AGENT'S DRAFTS, for the owner's approval (the Crystal: a grand showman, warm, a fan of you; FACILITY-CIRCUIT.md §0)
@@ -48,7 +48,7 @@ const CIRCUIT_TUTORIAL = {
                "Everyone here battles everyone, chasing the best deck and the best three followers. And you have... nothing. Come, step into the light."],
         you: "?",
         three: "Three of my creations, fresh out of the Crystal. Hold still. You don't choose them. They choose you.",
-        go: "Your first match is waiting in the Server Room: Toasty, the fire Carrier. He is small, he is silent, and he is already hovering impatiently, flashing READY on his screen. Walk up and challenge him. Give my crowd a show!",
+        go: "Your first match is waiting in the Main Hallway: Toasty, the fire Carrier. He is small, he is silent, and he is already hovering impatiently, flashing READY on his screen. Walk up and challenge him. Give my crowd a show!",
         // THE AGENT'S DRAFTS, 2026-12-12 (the Carriers' eggs; listed for the owner line by line in FACILITY-CIRCUIT.md §0)
         // APPROVED word for word (the owner, 2026-12-12: lines 1, 2, 4, 5, 6 and 7 of FACILITY-CIRCUIT.md §0's draft lines; line 1 "Keep all 3 sentences"). Line 3 (the Crystal after the fire egg)
         // and line 10 (the refusing Crystal) were CUT the same day: after the fire egg no line, the quest box points the way
@@ -126,7 +126,7 @@ const CIRCUIT_TUTORIAL = {
         // opens the Crystal gives you DOUBLE EIGHT's JAB, HUNKER and STEADY, two of each (js/decks.js starterPackGive), into your deck, and battle 2 is dealt from that deck of yours by the game's own
         // rule (the opening five, then your Instinct level a turn). They cost nothing, so no lesson's card is ever out of reach.
     },
-    hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE TOASTY IN THE SERVER ROOM", next: "CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB", back: "GO BACK TO THE CRYSTAL" },
+    hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE TOASTY IN THE MAIN HALLWAY", next: "CHALLENGE THE ICE CARRIER IN THE MAIN HALLWAY", back: "GO BACK TO THE CRYSTAL" },
     types: ["brawler", "sniper", "camper"],   // the three: one of each class, in a random order
     // in order, saved by name. "evolve" (FEED IT before the first match) is SUPERSEDED: a game saved at it comes back on the way to the Fire Carrier. "won" was the end of the part built until
     // 2026-12-12: a game saved there stays passed (untouched). The Carriers' beats come after it; "done" is their end.
@@ -433,6 +433,7 @@ function circuitTutorialRobotLost(r, U) { const M = _ctMatch(_ct.beat); if (M &&
 // its egg evolved mid-fight (js/circuitcards.js _ccEvolve): the Crystal says so
 function circuitTutorialRobotEvolved(R, a) { if (_ct.beat !== "next" || !a) return; _ctLEvolved(); _ct.robotEvolved = { robot: R.id, form: a.evolved, round: typeof _cb !== "undefined" ? _cb.round : 0 }; if (typeof dialogueSay === "function") dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.evolving, { key: "ctut:evolving", group: "ctut", now: true }); }
 // a Carrier whose egg waits for you stays where it is (js/circuit.js: no stroll, no walk home)
+function circuitTutorialWantsRobot(r) { const M = _ctMatch(_ct.beat); return !!M && !!r && r.id === M.robot; }   // (its match is next: it is out in the Main Hallway, js/circuit.js CIRCUIT.hall)
 function circuitTutorialHoldsRobot(r) { const M = _ctEggMatch(_ct.beat); return !!M && !!r && r.id === M.robot; }
 // the Carrier's box: its line and the three classes (the owner: "Your choice"), each a fire (or ice) egg at your first follower's level
 function _ctGiftLine() {
@@ -666,8 +667,8 @@ function circuitTutorialObjective() {
     const C = CIRCUIT_TUTORIAL, col = C.col, b = _ct.beat, T = "THE CIRCUIT · ";
     if (b === "open") return { key: "ct:open", title: T + "STEP INTO THE LIGHT", body: "WALK TO THE LIT RING IN FRONT OF THE CRYSTAL.", hint: C.hints.walk, col };
     if (b === "three") return { key: "ct:three", title: T + "YOUR FIRST FOLLOWER", body: "HOLD STILL. ONE OF THE CRYSTAL'S CREATURES WILL PICK YOU.", hint: "", col };
-    if (b === "carrier") return { key: "ct:carrier", title: T + "YOUR FIRST MATCH", body: "CHALLENGE TOASTY, THE FIRE CARRIER, IN THE SERVER ROOM.", hint: "ONE EGG AGAINST ONE. WALK UP TO HIM. WHEN HE ASKS, TAP HIS WORDS.", col };
-    if (b === "next") return { key: "ct:next", title: T + "YOUR SECOND MATCH", body: "CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB.", hint: "TWO EGGS AGAINST TWO. WALK UP TO IT. WHEN IT ASKS, TAP ITS WORDS.", col };
+    if (b === "carrier") return { key: "ct:carrier", title: T + "YOUR FIRST MATCH", body: "CHALLENGE TOASTY, THE FIRE CARRIER, IN THE MAIN HALLWAY.", hint: "ONE EGG AGAINST ONE. WALK UP TO HIM. WHEN HE ASKS, TAP HIS WORDS.", col };
+    if (b === "next") return { key: "ct:next", title: T + "YOUR SECOND MATCH", body: "CHALLENGE THE ICE CARRIER IN THE MAIN HALLWAY.", hint: "TWO EGGS AGAINST TWO. WALK UP TO IT. WHEN IT ASKS, TAP ITS WORDS.", col };
     if (b === "egg1" || b === "egg2") {   // (walked away from the Carrier: GO TALK TO it, the owner, 2026-12-11)
         const M = _ctEggMatch(b), r = _ctRobot(M.robot), name = r ? r.def.name : "THE CARRIER", el = r ? r.def.style : "", lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
         if (_ct.away) return { key: "ct:" + b + ":talk", title: T + "AN EGG FOR YOU", body: "GO TALK TO " + (M.robot === "carrier_fire" ? "" : "THE ") + name + ": IT HAS AN EGG FOR YOU.", hint: "IT WAITS WHERE YOU BEAT IT.", col };
