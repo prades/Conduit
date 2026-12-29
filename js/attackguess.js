@@ -64,7 +64,7 @@ function _agOn(o, foe) {
     { const d = typeof cardShapeDef === "function" ? cardShapeDef(o.f, o.kind, o.id) : null; if (d && d.kind === "decoy" && o.target && o.target.tile) { const q = _cbSq(foe); return Math.hypot(q[0] - o.target.x, q[1] - o.target.y) < 1.3; } }   // (ROTTEN DECOY: no shape of its own; it bites whoever stands by it)
     let S = null; try { S = cardShapeFor(o.f, o.kind, o.id, o.target || null); } catch (e) { S = null; } return !!S && S.mask.indexOf(foe) >= 0;
 }
-const _ag = { key: "", M: new Map(), at: -1 };
+const _ag = { key: "", M: new Map(), at: -1, foe: null };
 function _agAttack(k) { return k === "basic" || k === "move" || k === "ult"; }
 function _agList() {   // your attacks as they stand: the orders, and the attack dragged now
     const L = (_cb.orders || []).filter(o => _agAttack(o.kind)).map(o => ({ f: o.f, kind: o.kind, id: o.id || null, target: o.target, inReach: o.inReach })); const D = typeof _cbDrag !== "undefined" ? _cbDrag : null;
@@ -74,7 +74,8 @@ function attackGuessAll() {   // enemy -> what your orders would take off it, in
     if (typeof _tfPlanning !== "function" || !_tfPlanning() || typeof uniformOn !== "function" || !uniformOn()) { if (_ag.M.size) { _ag.M = new Map(); _ag.key = ""; } return _ag.M; }
     const fr = typeof _cbF === "function" ? _cbF() : 0; if (fr === _ag.at) return _ag.M; _ag.at = fr; const L = _agList(), foes = _cb.foes || [], num = t => t ? (foes.indexOf(t) >= 0 ? foes.indexOf(t) : t.tile ? t.x.toFixed(1) + "," + t.y.toFixed(1) : "?") : "-";
     const key = L.map(o => [o.f.id !== undefined ? o.f.id : (_cb.squad || []).indexOf(o.f), o.kind, o.id, num(o.target), o.inReach, (o.f._cbMods || []).map(m => m.on + (m.C && m.C.name)).join("+"), typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(o.f).join("") : "", o.f._cbFocus || 0, o.f._cbStalk ? 1 : 0].join(":")).join("|") + "#" + (L.length ? foes.map(a => [Math.round(a.health || 0), a.dead ? 1 : 0, a._cbTag ? 1 : 0, _cbSq(a).map(v => v.toFixed(1)).join(",")].join(":")).join("|") + "#" + _cb.round + "#" + ((_cb.tc && _cb.tc.used) || []).length + "/" + ((_cb.tc && _cb.tc.hand) || []).length : "");
-    if (key === _ag.key) return _ag.M; _ag.key = key; const M = _ag.M = new Map(); if (!L.length) return M;
+    if (key === _ag.key && _ag.foe === foes[0]) return _ag.M; _ag.key = key; _ag.foe = foes[0];   /* (another battle whose first enemy reads the same: reckoned anew, on its own enemies) */
+    const M = _ag.M = new Map(); if (!L.length) return M;
     for (const foe of foes) { if (!_cbFoeOk(foe)) continue; let s = 0, first = true; for (const o of L) if (_agOn(o, foe)) { s += attackGuess(o.f, o.kind, o.id, foe, (o.f._cbMods || []).filter(m => m.on === o.kind).map(m => m.C), first); first = false; } if (s > 0) M.set(foe, s); }
     return M;
 }

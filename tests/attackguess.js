@@ -18,7 +18,7 @@ async function boot(q) {
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; CARD_BATTLE.force3d = true; CARD_BATTLE.dice = false; CARD_BATTLE.diceShow = false; cardBattleMissed = () => false;   /* (no miss by INTELLIGENCE here: a chance the bar cannot know) */
+    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; CARD_BATTLE.force3d = true; CARD_BATTLE.dice = false; CARD_BATTLE.diceShow = false; cardBattleMissed = () => false; cardBattleAcc = () => 1;   /* (no miss by INTELLIGENCE or ACCURACY here: chances the bar cannot know; SUNDEW's CONSUME misses 4 times in 100, and did in the full run of 2026-12-29h) */
         globalThis.__steps = (n, till) => { for (let i = 0; i < n; i++) { if (till()) return true; _simStep(false); } return till(); };
         globalThis.__mine = () => cardBattleActive() && !!_cb.turn && _cb.turn.who === 'you' && !_cb.playing;
         /* a battle with the Fire Carrier, your first round: one creature of yours, of that form, beside its first creature; the robot with no cards; energy of its own on it */
@@ -42,6 +42,8 @@ async function boot(q) {
         const t = kind === 'ult' && lasting.indexOf(form) >= 0 ? LAST : TOL; if (r.err || (r.real > 0 ? Math.abs(r.guess / r.real - 1) > t : r.guess > 0)) bad[kind].push(form + ' ' + r.name + ' ' + (r.err || r.guess.toFixed(1) + ' for ' + r.real.toFixed(1))); }
     check('EVERY FORM\'S BASIC ATTACK takes what the bar said it would', () => ok(n.basic === forms.length && !bad.basic.length, n.basic + ' of ' + forms.length + ': ' + bad.basic.join('; ')));
     check('EVERY SECOND ATTACK: the same, and a help or a tool takes nothing', () => ok(n.move >= forms.length && !bad.move.length, bad.move.join('; ')));
+    { const same2 = J(`(function(){ const L = []; for (let i = 0; i < 4; i++) L.push(__one('sundew', 'ult', 0)); return L.map(r => [r.guess.toFixed(2), r.guess > 0 && Math.abs(r.guess / r.real - 1) < 0.4]); })()`);
+      check('the same attack in battle after battle: guessed anew on each battle\'s own enemy (it came back 0 when the next enemy read the same)', () => ok(same2.every(r => r[1]), JSON.stringify(same2))); }
     check('EVERY ULTIMATE: the same, one that lasts within ' + LAST * 100 + '%', () => ok(n.ult === forms.length && !bad.ult.length, bad.ult.join('; ')));
     if (PART === 1) {
         const M = J(`(function(){ const o = {}; const a = __one('mimic', 'basic', 0), b = __one('mimic', 'basic', 0, 'heavy_blow'); o.a = a; o.b = b; o.mult = CARD_CHANCE.heavy_blow.mult; return o; })()`);

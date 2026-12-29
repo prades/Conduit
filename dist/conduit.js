@@ -55541,7 +55541,7 @@ function _agOn(o, foe) {
     }
     return !!S && S.mask.indexOf(foe) >= 0;
 }
-const _ag = { key: "", M: new Map(), at: -1 };
+const _ag = { key: "", M: new Map(), at: -1, foe: null };
 function _agAttack(k) { return k === "basic" || k === "move" || k === "ult"; }
 function _agList() {
     const L = (_cb.orders || []).filter(o => _agAttack(o.kind)).map(o => ({ f: o.f, kind: o.kind, id: o.id || null, target: o.target, inReach: o.inReach }));
@@ -55564,9 +55564,10 @@ function attackGuessAll() {
     _ag.at = fr;
     const L = _agList(), foes = _cb.foes || [], num = t => t ? (foes.indexOf(t) >= 0 ? foes.indexOf(t) : t.tile ? t.x.toFixed(1) + "," + t.y.toFixed(1) : "?") : "-";
     const key = L.map(o => [o.f.id !== undefined ? o.f.id : (_cb.squad || []).indexOf(o.f), o.kind, o.id, num(o.target), o.inReach, (o.f._cbMods || []).map(m => m.on + (m.C && m.C.name)).join("+"), typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(o.f).join("") : "", o.f._cbFocus || 0, o.f._cbStalk ? 1 : 0].join(":")).join("|") + "#" + (L.length ? foes.map(a => [Math.round(a.health || 0), a.dead ? 1 : 0, a._cbTag ? 1 : 0, _cbSq(a).map(v => v.toFixed(1)).join(",")].join(":")).join("|") + "#" + _cb.round + "#" + ((_cb.tc && _cb.tc.used) || []).length + "/" + ((_cb.tc && _cb.tc.hand) || []).length : "");
-    if (key === _ag.key)
+    if (key === _ag.key && _ag.foe === foes[0])
         return _ag.M;
     _ag.key = key;
+    _ag.foe = foes[0];
     const M = _ag.M = new Map();
     if (!L.length)
         return M;
