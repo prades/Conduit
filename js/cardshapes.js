@@ -144,6 +144,7 @@ function cardShapeFor(f, kind, id, aim) {
         S.hit = _csRay(A[0], A[1], ang, far || def.toWall ? len : L, (x, y) => _csFloor(x, y) && _csWalks(A[0], A[1], x, y));   // (toWall, FAULTLINE: its whole length, cut where a wall is)
         if (!S.hit.some(c => c[0] === q[0] && c[1] === q[1])) S.hit.push(q);   // (its target is always struck: the move's own rule)
         S.main = E; S.mask = _csOn(foes, S.hit); if (S.mask.indexOf(E) < 0) S.mask.push(E); S.aim = [E];
+        if (def.front) for (let i = 0; i < S.hit.length; i++) { const on = _csOn(foes, [S.hit[i]]); if (!on.length) continue; S.hit = S.hit.slice(0, i + 1); S.main = on[0]; S.mask = [on[0]]; break; }   // (BULLDOZE: the first enemy on it, and no further)
         break; }
     case "zigzag": {   // (along the way to the target, every other square one to the side, the target's own square on it; up to `len` squares, stopping at a wall)
         const dx = q[0] - A[0], dy = q[1] - A[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = uy, ny = -ux, p = Math.max(1, Math.round(L)) % 2;

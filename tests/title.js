@@ -20,13 +20,13 @@ check('the players\' address over the web opens on it; ?title=off, a place to wo
 check('without it the game starts at once, as ever', () => { same(run('titleBegin()'), null, 'titleBegin'); same(run('STARTUP.state'), 'done', 'the start'); same(run('titleOn()'), false, 'titleOn'); });
 
 console.log('\nwho');
-check('every element\'s, every species\' all (but DUSTJAW), and pairs with nothing in common, the player among them, taking turns; nobody retired', () => {
+check('every element\'s, every species\' all (DUSTJAW among them since his redesign, 2026-12-29), and pairs with nothing in common, the player among them, taking turns; nobody retired', () => {
     for (let n = 0; n < 12; n++) { const S = JSON.parse(run('(function () { var s = ' + (n * 977 + 1) + '; return JSON.stringify(titleShots(function () { s = (s * 16807) % 2147483647; return s / 2147483647; })); })()'));
         const forms = JSON.parse(run('JSON.stringify(Object.keys(EVOLUTIONS).filter(function (k) { return !EVOLUTIONS[k].legacy && !EVOLUTIONS[k].aside; }).map(function (k) { return [k, EVOLUTIONS[k].element, EQUIP_FORM_SUBCLASS[k]]; }))')), E = new Map(forms.map(f => [f[0], f]));
         const fam = S.filter(s => s.kind === 'family'), pairs = S.filter(s => s.kind === 'pair'); ok(forms.length === 33, 'thirty-three followers: ' + forms.length);
-        ok(!S.some(s => s.who.some(w => w.id === 'dustjaw')), 'DUSTJAW is not on it until his redesign (the owner: "Not the dustjaw lol")');
-        for (const el of new Set(forms.map(f => f[1]))) ok(fam.some(s => s.who.length === (el === 'ground' ? 2 : 3) && s.who.every(w => E.get(w.id)[1] === el)), 'all of ' + el);
-        for (const sp of new Set(forms.map(f => f[2]))) { const all = forms.filter(f => f[2] === sp && f[0] !== 'dustjaw').map(f => f[0]).sort(); ok(fam.some(s => JSON.stringify(s.who.map(w => w.id).sort()) === JSON.stringify(all)), 'all of the ' + sp + 's'); }
+        ok(S.some(s => s.who.some(w => w.id === 'dustjaw')), 'DUSTJAW is on it');
+        for (const el of new Set(forms.map(f => f[1]))) ok(fam.some(s => s.who.length === 3 && s.who.every(w => E.get(w.id)[1] === el)), 'all of ' + el);
+        for (const sp of new Set(forms.map(f => f[2]))) { const all = forms.filter(f => f[2] === sp).map(f => f[0]).sort(); ok(fam.some(s => JSON.stringify(s.who.map(w => w.id).sort()) === JSON.stringify(all)), 'all of the ' + sp + 's'); }
         ok(pairs.length >= 10 && pairs.filter(s => s.who[0].id === 'player').length === 1, 'pairs, one of them with the player'); for (const s of pairs) if (s.who[0].id !== 'player') { const [a, b] = s.who.map(w => E.get(w.id)); ok(a[1] !== b[1] && a[2] !== b[2], 'nothing in common: ' + s.name); }
         same(S.slice(0, 4).map(s => s.kind), ['family', 'pair', 'family', 'pair'], 'taking turns'); ok(S.every(s => s.name && s.who.every(w => /^#/.test(w.col)) && s.who.length <= 7), 'a name, colours, seven at most'); } });
 

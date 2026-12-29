@@ -3,19 +3,19 @@
 // BOTH KINDS OF FIGHT (the owner, 2026-12-12, asked whether card battles alone are right: "DUSTJAW: real-time fights too"): a GROUND form's second attack and its Ultimate work in a CARD BATTLE
 // (cards, on hexes, counted in turns: the rules below "IN A CARD BATTLE") and in a FIGHT IN REAL TIME (the game as it was: its second attack a row of js/moves.js MOVES, chosen on its INFO as
 // every form's; its Ultimate js/elements.js FORM_ULTIMATES, fired from its squad card; tiles and frames: "IN A FIGHT IN REAL TIME"). Its ABILITY is always on, everywhere, on either side.
-//   DUSTJAW  FROM UNDER  its second attack. The owner: "Damages enemies from under may slow that's it", Earthquake; then "DUSTJAW: a row of 3 hexes": "DUSTJAW dives and tunnels straight ahead
-//                        the way you aim it. Every enemy standing on the 3 hexes in a row in front of DUSTJAW is hit from underneath." Each enemy on the row takes a second attack's share of
-//                        its bite (60%: js/cardbattle.js CARD_SPREAD) as Earthquake, and may be SLOWED. Nobody is pushed or pulled; it comes back up where it stood.
-//            ANCHORED    its ability. The owner: "Rooted": "it stands in the ground, so nothing can push or pull it." No push and no pull moves it, in a card battle or out of one.
-//            SINKHOLE    its Ultimate. The owner: "Sinkhole": "the ground caves in under a group of enemies; they are hurt, dragged into the hole and stuck there for a while"; "Where you aim
+//   DUSTJAW  (THE NEW ONE since 2026-12-29, docs/GROUND-LINE.md §3.1; until then a worm whose moves were FROM UNDER and ANCHORED: §5.4, history)
+//            HOOD CHOMP  its everyday hit, Crushing (the owner: "DUSTJAW: hood chomp", "DUSTJAW: Crushing"; js/elements.js ELEMENT_ATTACKS.ground).
+//            BULLDOZE    its second attack. The owner: "DUSTJAW: bulldoze": "hood down, he drives straight ahead and shoves whoever is in front of him back"; "DUSTJAW: 2 hexes"; one shoved into
+//                        a wall or another creature: "DUSTJAW: extra damage". The first enemy on its row takes a second attack's share of its basic hit (60%: js/cardbattle.js CARD_SPREAD),
+//                        DUSTJAW comes to a stop on the free hex before it, and it is pushed 2 hexes on along the row (js/cardbattle.js cardBattlePush); stopped short, it takes a CRASH (groundCrash).
+//            DIGS IN     its ability. The owner: "DUSTJAW: digs in": "if he did not move this round, he takes less damage"; "DUSTJAW: 30% less" (groundDugMult, js/damage.js dmgApply). A round is a
+//                        card battle's: in a fight in real time it does nothing. Moved is off the hex it began the round on, its own step or a shove (js/passives.js _psMoved).
+//            SINKHOLE    its Ultimate, kept. The owner: "Sinkhole": "the ground caves in under a group of enemies; they are hurt, dragged into the hole and stuck there for a while"; "Where you aim
 //                        it": "under an enemy you pick some way off and the hexes touching it"; "Attack but not move"; "One turn". The enemy picked and those on the 6 hexes touching its own
 //                        are hurt and ROOTED through their next turn (the state of the Stonepetal's TAPROOT, js/techsecond.js: no MOVE, not pushed, it still attacks).
 //                        THE HOLD IS CERTAIN (the owner, 2026-12-12: "DUSTJAW: holds every time", asked with the rule named: by the rule of 2026-12-06 an Ultimate's own effect lands 25% of the
 //                        time, and this is an exception to it). ITS DAMAGE IS EARTHQUAKE (the owner, 2026-12-12: "DUSTJAW: Earthquake"; every other Ultimate's is Elemental).
-//                        ITS LOOK (the owner, 2026-12-12, of the first pictures: "Sink enemies dust jaw is the teeth under them"): the enemies it holds sink into the pit, and the pit is
-//                        DUSTJAW's mouth under them: its gums inside the rim, its teeth up out of the rim round them, snapping shut. The agent's reading, for the owner to see in pictures:
-//                        in a card battle DUSTJAW goes under the ground as the pit opens and stays under while it holds them (GROUND_MOVES.sink.under: a look, no rule: it is still on its
-//                        hex, hit and played as ever, and shows for a bite of its own), coming back up when the pit lets go; in real time it dives and comes back up at once.
+//                        ITS LOOK (the owner, 2026-12-29: "DUSTJAW: just the pit"): the ground caves in and they sink into it; nothing else shows. (The worm's mouth and teeth under them are gone.)
 //   ADOBE    GRAVEL      its everyday shot (built in stage 2, js/evolution.js gravelBurst). The owner, 2026-12-12, asked whether a wall or cover stops it: "ADOBE: it passes under them". In a card
 //                        battle the room's walls and cover do not cut its line (groundShotUnder: js/cardbattle.js _cbHitsFrom); in real time a wall or cover does not stop the shot once fired
 //                        (groundShotPasses: js/game.js). Walls a card raises (GLACIER WALL, its own FORT, REEF PILLAR) and MURK still stop it, and in real time it is aimed by sight as every shot.
@@ -36,17 +36,16 @@
 //                        followers near an end whose enemy is nearer the other go through by themselves (groundTunnelTick; the agent's reading).
 //            BURIED      its ability. The owner: "attacks from far away hurt it less"; "DUST FEELER: ×0.7, not next": the whole hit ×0.7 from a striker not next to it (groundBuriedMult).
 //            TUNNEL NETWORK its Ultimate. The owner: the whole squad comes up anywhere; "DUST FEELER: any hex, 3 turns": a MOVE can come up on any free hex, under walls too.
-// THE NAMES ARE PLACE-HOLDERS: FROM UNDER, ANCHORED, SINKHOLE, BOULDER, BRICK ARMOUR, FORT, TUNNEL, BURIED and TUNNEL NETWORK are labels from the owner's words and the options ("Rooted" is a state's name already, so the
+// THE NAMES ARE PLACE-HOLDERS: HOOD CHOMP, BULLDOZE, DIGS IN, SINKHOLE, BOULDER, BRICK ARMOUR, FORT, TUNNEL, BURIED and TUNNEL NETWORK are labels from the owner's words and the options ("Rooted" is a state's name already, so the
 // ability has another). The owner names them.
 // THE AGENT'S, PROVISIONAL (docs/GROUND-LINE.md §5.4; ADOBE's §5.5, DUST FEELER's §5.6):
-//   - every number the owner did not give. In a card battle: FROM UNDER's recharge (2 turns, from its 2.5 s) and its 2 energy; the slow's chance and length (the everyday hit's own in a battle:
-//     15%, 1 turn); SINKHOLE's reach (6 hexes), its damage (×2 its power) and its 8 energy. In real time: the same counted in tiles and frames (a row 3 tiles long and a hex wide; the slow as its
-//     everyday hit slows; the hole the enemy picked and those within 1.2 tiles of it; ROOTED a turn's time, 2 s: it cannot walk, no push and no pull moves it, and it still attacks);
+//   - every number the owner did not give. BULLDOZE: its row's 3 hexes, its 2 energy and its recharge (2 turns), FROM UNDER's; its damage (60% of its basic hit) and its kind, Crushing; the CRASH, half
+//     its basic hit, Crushing (as CRASHING WAVE's, js/cards.js), to the one shoved and not to what it hit. SINKHOLE's reach (6 hexes), its damage (×2 its power) and its 8 energy. In real time: the
+//     row 3 tiles, the shove 2 tiles by the game's own knock, no CRASH; the hole the enemy picked and those within 1.2 tiles of it; ROOTED a turn's time, 2 s (it cannot walk, no push and no pull
+//     moves it, and it still attacks);
+//   - DUSTJAW CAN BE PUSHED AND PULLED NOW: that nothing moves it was ANCHORED's, and DIGS IN is in ANCHORED's place. Shoved, it is off its hex, so not dug in for the rest of the round;
 //   - "dragged into the hole": the enemies on its 7 hexes are in it; nobody is moved further (its middle is the enemy picked, so no hex nearer it is free);
-//   - ANCHORED: a step of its own is its own and still works (MOVE; a tactic card that steps its follower: HIT AND RUN, BREAKTHROUGH, STALK, SMOKE STEP); a swap of places (PHASE SWAP) is not a
-//     push; a jelly shield's throw, a blow's knock, a vortex's pull do nothing to it;
-//   - FROM UNDER's row is cut where a wall stands, and its card is dropped on an enemy on the row (the way it is aimed); DUSTJAW does not leave its hex. In real time it is aimed at the nearest
-//     enemy it can see, and strikes those on the row that it can see.
+//   - an ally on the row does not stop it: it drives past to the last free hex before the enemy (none free: it shoves from where it stands).
 //   ADOBE's (docs/GROUND-LINE.md §5.5): BOULDER's reach (7 hexes, the Mages' commonest), its ring's damage (60% of its basic hit, as a second attack's share), its 2 and FORT's 8 energy (the
 //     Electro Skink's and the Rimestar's costs), the boulder ignoring shields and blocks; BRICK ARMOUR ×0.7 (the game's resistance) on top of its species row; FORT's 3 turns and 12 health a hex
 //     (GLACIER WALL's), its line (across the room through the point halfway between the middle of your squad and the middle of the enemies, square to the line between them; a hex where a fighter
@@ -54,12 +53,12 @@
 //     half a tile of it a body is defeated, enemies within 1.2 tiles take the ring's blow, and every body on the shadow, yours too, walks off it at its own pace if it can move (the agent's reading:
 //     yours are not played by hand there); the fort's blocks half a tile round and 0.9 apart, up to 6 tiles each way, standing 3 turns' time (6 s), each with 12 health, an enemy pressed to one
 //     striking it once a second for its power.
-// THE LOOKS (the agent's, for the owner to see): the card's hexes lit as it is dragged; an effect each ('fromunder', 'sinkhole', 'boulder', 'fortwall') drawn by view3d/attacks_ground.js in the
+// THE LOOKS (the agent's, for the owner to see): the card's hexes lit as it is dragged; an effect each ('bulldoze', 'sinkhole', 'boulder', 'fortwall') drawn by view3d/attacks_ground.js in the
 // 3D view and by js/elements.js in the 2D frame.
 const GROUND_MOVES = {
-    moves: { from_under: true, boulder: true, tunnel: true },   // the ground line's second attacks (their rows: js/moves.js MOVES): in a card battle each plays by this file's rules, not as a spread attack
-    under: { len: 3, wide: 0.5, slow: 1 },           // FROM UNDER: its row's hexes (the owner's), tiles in real time; half the row's width in real time (a hex's); the slow's turns in a battle
-    anchored: { dustjaw: 1 },                        // the forms nothing pushes or pulls
+    moves: { bulldoze: true, boulder: true, tunnel: true },   // the ground line's second attacks (their rows: js/moves.js MOVES): in a card battle each plays by this file's rules, not as a spread attack
+    plow: { len: 3, push: 2, crash: 0.5 },           // BULLDOZE: its row's hexes (tiles in real time); the hexes it shoves (the owner's 2); the CRASH, a share of its basic hit
+    digs: { dustjaw: 0.7 },                          // the forms that dig in (DIGS IN), and what a hit does to one that has not moved this round (the owner's "30% less")
     armour: { adobe: 1 },                            // the forms physical hits hurt less (BRICK ARMOUR)
     shotUnder: { adobe: 1 },                         // the forms whose everyday shot runs under walls and cover (GRAVEL)
     buried: { dustfeeler: 1 },                       // the forms a hit from afar hurts less (BURIED)
@@ -69,10 +68,10 @@ const GROUND_MOVES = {
     fort: { turns: 3, hp: 12, at: [0.5, 0.4, 0.6, 0.3, 0.7], far: 12, step: 0.25, rt: { r: 0.5, gap: 0.9, len: 6, reach: 8, press: 0.55, bite: 60, body: 0.3 } },   // turns it stands; health a hex (a block in real time); where along the line between the sides its line may cross (halfway first); hexes it runs each way at most; the step its line is laid by; real time: a block's size and spacing, tiles each way, the tiles it looks for enemies in, how near an enemy strikes a block and how often (frames), a body's size
     tunnel: { reach: 6, turns: 2, rt: { reach: 6, near: 1, door: 1.5, gain: 2, rest: 1, far: 12 } },   // TUNNEL: hexes to its far end (the agent's 6, named in the owner's question); turns it stays open (the owner's "2 turns"); real time: tiles to the enemy its far end opens by, how near that enemy, how near an end a follower goes in, how much nearer its enemy the trip must bring it, turns before it travels again, tiles an enemy is looked for in
     net: { turns: 3, rt: { far: 12, beside: 1, back: 3, gap: 2 } },   // TUNNEL NETWORK: turns (the owner's "any hex, 3 turns"); real time: tiles an enemy is looked for in, where it comes up (a Brawler beside its enemy, the others 3 tiles off it), the tiles further than that before it travels
-    sink: { reach: 6, r: 1, near: 1.2, mult: 2, turns: 1, under: true, dip: 22 },   // hexes (tiles in real time) to the enemy picked; the hexes round its own; in real time, the tiles round it; × its power; ROOTED's turns (the owner's: "One turn"); under: in a card battle DUSTJAW stays under the ground while it holds them (the look); dip: how far a body it holds sinks in the 2D frame, px
-    life: { under: 34, sink: 70, dive: 22, close: 16, fall: 10, land: 46, fade: 24 },   // frames: the looks; DUSTJAW's dive (its body's motion in the 3D view); the pit closing; the boulder's fall, and its landing's look after it touches; a fort's fading
+    sink: { reach: 6, r: 1, near: 1.2, mult: 2, turns: 1, dip: 22 },   // hexes (tiles in real time) to the enemy picked; the hexes round its own; in real time, the tiles round it; × its power; ROOTED's turns (the owner's: "One turn"); dip: how far a body it holds sinks in the 2D frame, px
+    life: { plow: 34, sink: 70, drive: 8, close: 16, fall: 10, land: 46, fade: 24 },   // frames: the looks; DUSTJAW's drive (its body's motion in the 3D view); the pit closing; the boulder's fall, and its landing's look after it touches; a fort's fading
     col: { dirt: "#b9925e", dark: "#5c4733", dust: "#dcc8a6", tooth: "#efe6d2", brick: "#a39d94", shade: "#2b2119", hole: "#1e1611" },
-    rnd: null,                                       // (a test's draw for the slow)
+    rnd: null,                                       // (a test's draw)
 };
 const _gm = { drops: [], forts: [], tunnels: [], net: null };   // a card battle's boulders still to land { by, x, y, key, ring, round, fx }; real time's forts { by, parts, cx, cy, nx, ny, until, fx }; a card battle's tunnels { by, a, b, ka, kb, left, fx } and its network { by, left, fx }
 // BOULDER's ring blow in real time: a second attack's share of its shot, typed Earthquake (the owner's), read from its special attack as a Mage's shot is
@@ -80,7 +79,7 @@ const DMG_HIT_BOULDER = Object.freeze({ which: "alt", stat: "sp", type: "earthqu
 // SINKHOLE's damage: an Ultimate's blow (`special`: no energy card scales it), typed Earthquake (the owner's), read from its attack as a physical blow is
 const DMG_HIT_SINKHOLE = Object.freeze({ which: "special", stat: "atk", type: "earthquake" });
 function groundMoveIs(id) { return !!id && GROUND_MOVES.moves[id] === true; }
-function groundMoveReach(id) { return id === "from_under" ? GROUND_MOVES.under.len : id === "boulder" ? GROUND_MOVES.boulder.reach : id === "tunnel" ? GROUND_MOVES.tunnel.reach : undefined; }
+function groundMoveReach(id) { return id === "bulldoze" ? GROUND_MOVES.plow.len : id === "boulder" ? GROUND_MOVES.boulder.reach : id === "tunnel" ? GROUND_MOVES.tunnel.reach : undefined; }
 // DUST FEELER'S TUNNEL GOES UNDER WALLS (the owner, 2026-12-12: "DUST FEELER: yes, under walls"): its far end is aimed at a hex in reach whatever stands between (the room's walls and cover, a wall a
 // card raises, MURK: js/cardbattle.js _cbHitsFrom)
 function groundUnderAll(kind, id) { return kind === "move" && id === "tunnel"; }
@@ -100,17 +99,18 @@ function groundArmourMult(t, ptype) { return ptype && _GM_PHYS[ptype] && groundA
 // itself in flight (js/game.js: a wall or cover does not stop it; js/npc.js: in a card battle's turn it shoots at the enemy its card is on, seen or not)
 function groundShotUnder(u, kind) { return (kind === "basic" || kind === "chance") && !!u && u.isFollower === true && !!GROUND_MOVES.shotUnder[_gmForm(u)]; }
 function groundShotPasses(p) { return !!p && p.kind === "gravel" && groundShotUnder(p.source, "basic"); }
-// ANCHORED (DUSTJAW's ability): nothing pushes or pulls it (js/cardbattle.js cardBattlePush; js/combat.js applyKnockback and the knock's own step; js/helpers.js vortexPullImmune)
-function groundAnchored(a) { if (!a || !a.evolved || a.isFollower !== true) return false; const id = typeof dmgFormId === "function" ? dmgFormId(a) : a.evolved; return !!GROUND_MOVES.anchored[id]; }
+// DIGS IN (DUSTJAW's ability; js/damage.js dmgApply): in a card battle, a hit on one that has not moved this round, either side's, does 30% less
+function groundDigs(a) { return !!a && a.isFollower === true && !!GROUND_MOVES.digs[_gmForm(a)]; }
+function groundDug(a) { return groundDigs(a) && !a.dead && typeof _cb !== "undefined" && _cb.phase === "on" && !!_cb.slots && _cb.slots.has(a) && typeof passivesNoMove === "function" && passivesNoMove(a); }
+function groundDugMult(t) { return groundDug(t) ? GROUND_MOVES.digs[_gmForm(t)] : 1; }
 function groundUltIs(f) { return !!(f && f.evolved && GROUND_MOVES.ult[f.evolved]); }
-// NOTHING PUSHES OR PULLS IT NOW (js/combat.js applyKnockback and the knock's own step; js/helpers.js vortexPullImmune): ANCHORED, or held in a SINKHOLE in a fight in real time (ROOTED there:
+// NOTHING PUSHES OR PULLS IT NOW (js/combat.js applyKnockback and the knock's own step; js/helpers.js vortexPullImmune): held in a SINKHOLE in a fight in real time (ROOTED there:
 // sinkholeFire's frame on it). In a card battle ROOTED is the battle's own state (js/techsecond.js) and its pushes are refused there.
-function groundFixed(a) { return !!a && (groundAnchored(a) || a._gmHeldUntil > _gmF()); }
+function groundFixed(a) { return !!a && a._gmHeldUntil > _gmF(); }
 
 function _gmFoe(a) { return typeof _cbRedNow === "function" && _cbRedNow() ? cardBattleStrikeOk(a) : typeof _cbFoeOk === "function" && _cbFoeOk(a) && _cb.foes.indexOf(a) >= 0; }   // (an enemy of the side acting: one of yours while a robot's form casts, R4)
 function _gmWord(a, text, col) { if (a && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y, text, color: col, size: 13, life: 50, vy: -0.04 }); }
 function _gmF() { return typeof frame !== "undefined" ? frame : 0; }
-function _gmSlowOdds(f) { return typeof primaryStatusOdds === "function" ? primaryStatusOdds(f, true) : 0.15; }   // (the everyday hit's chance in a battle, the same for every form)
 function _gmTurnsWord(n) { return n + (n === 1 ? " turn" : " turns"); }
 function _gmTurnFrames(n) { return Math.round(n * (typeof CARD_BATTLE !== "undefined" ? CARD_BATTLE.turnSec : 2) * 60); }   // (a turn's time in real time: "2 seconds = 1 turn")
 function _gmShare() { return typeof CARD_SPREAD !== "undefined" && CARD_SPREAD.share > 0 ? CARD_SPREAD.share : 0.6; }   // (a second attack's share of the basic hit: the owner's 60%)
@@ -118,17 +118,15 @@ function _gmBite() { return typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_AT
 function _gmRootCol() { return typeof TECH_SECOND !== "undefined" ? TECH_SECOND.col.root : "#ff8fc8"; }
 function _gmFx(e) { if (typeof elementEffects === "undefined") return null; e._gm = true; elementEffects.push(e); return e; }
 // the pit: over (x, y); `sunk` the enemies in it (the look sinks them into it), `held` how many of them it still holds; `until` the frame it lets go in real time (0 in a card battle: while
-// they are ROOTED); `under`: DUSTJAW is under the ground while it holds them (a card battle's look), kept fresh by `tickAt`; `upAt` the frame it let go and DUSTJAW came back up.
-// With no one to hold, or in real time, DUSTJAW dives and comes back up at once (f._gmDiveAt).
-function _gmPit(f, x, y, hexes, held, until, under) {
-    const C = GROUND_MOVES, f0 = _gmF(), stay = !!(under && held.length);
-    if (!stay) f._gmDiveAt = f0;
-    return _gmFx({ type: "sinkhole", by: f, x, y, hexes, sunk: held, held: held.length, until, under: stay, tickAt: f0, upAt: undefined, color: C.col.dark, radius: C.sink.r + 0.5, life: C.life.sink, maxLife: C.life.sink, element: "ground" });
+// they are ROOTED). DUSTJAW stands where it is and slams its hood down (f._gmSlamAt: its body's motion in the 3D view).
+function _gmPit(f, x, y, hexes, held, until) {
+    const C = GROUND_MOVES; f._gmSlamAt = _gmF();
+    return _gmFx({ type: "sinkhole", by: f, x, y, hexes, sunk: held, held: held.length, until, color: C.col.dark, radius: C.sink.r + 0.5, life: C.life.sink, maxLife: C.life.sink, element: "ground" });
 }
 
 // ── THE SHAPES (js/cardshapes.js cardShapeFor: a card's hexes as it is dragged; js/cardults.js for the Ultimate's) ──
-// FROM UNDER: a row of 3 hexes from its own, along the way to the enemy its card is dropped on, cut where a wall stands (the line shape every dash has; `toWall`: its whole length, as FAULTLINE's)
-CARD_SHAPES.from_under = { kind: "line", len: () => GROUND_MOVES.under.len, toWall: true, ground: true };
+// BULLDOZE: a row of 3 hexes from its own, along the way to the enemy its card is dropped on, cut at the first enemy on it (`front`: js/cardshapes.js), the one it hits and shoves
+CARD_SHAPES.bulldoze = { kind: "line", len: () => GROUND_MOVES.plow.len, front: true, ground: true };
 // SINKHOLE: the enemy picked, within its reach and in sight, and the hexes touching its own (the shape PINK THICKET's seed has)
 CARD_ULTS.dustjaw = { kind: "seed", reach: () => GROUND_MOVES.sink.reach, r: () => GROUND_MOVES.sink.r, ground: true, ult: true };
 // BOULDER: a hex within its reach and in sight, and the 6 round it (a blast's shape: dropped on a hex, or on an enemy for the hex it stands on)
@@ -186,16 +184,14 @@ function _gmFortHexes(f) {
 // ── IN A CARD BATTLE: a second attack played (js/cardshapes.js cardShapeFire), at once on its shape; true when it went off ──
 function groundMoveFire(f, id, S) {
     if (!f || !S || !S.ok || typeof _cb === "undefined") return false;
-    if (id === "from_under") {
-        const C = GROUND_MOVES, hit = S.mask.filter(_gmFoe); if (!hit.length) return false;
-        const odds = _gmSlowOdds(f), rnd = C.rnd || Math.random, f0 = _gmF();
-        for (const a of hit) {
-            cardBattleSpreadBlow(a, f, f.element || "ground");   // (a second attack's share of its bite, as Earthquake: js/damage.js DMG_FORM.dustjaw.alt)
-            if (a.dead || !(a.health > 0) || !(rnd() < odds)) continue;
-            const was = a.slowed > 0; _cbTcStatus(a, "slow", C.under.slow, f); if (a.slowed > 0 && !was) _gmWord(a, "SLOWED", typeof PRIMARY_STATUS_FX !== "undefined" ? PRIMARY_STATUS_FX.slow.col : "#aeeaff");
-        }
-        f._gmDiveAt = f0;   // (its dive: its body's motion in the 3D view, view3d/attacks_ground.js)
-        _gmFx({ type: "fromunder", by: f, x: f.x, y: f.y, hexes: S.hit.map(c => [c[0], c[1]]), hits: hit.map(a => [a.x, a.y]), color: C.col.dirt, radius: 0.5, life: C.life.under, maxLife: C.life.under, element: "ground" });
+    if (id === "bulldoze") {
+        const C = GROUND_MOVES, t = S.main; if (!t || !_gmFoe(t)) return false;
+        const from = [f.x, f.y], q = _csSq(t), dx = q[0] - S.A[0], dy = q[1] - S.A[1], end = _gmPlowEnd(f, S, q);
+        if (end) { f.x = end[0]; f.y = end[1]; f._fpPath = null; if (Number.isFinite(f.visualX)) { f.visualX = f.x; f.visualY = f.y; } _cb.slots.set(f, { x: end[0], y: end[1] }); }
+        { const L = Math.hypot(dx, dy) || 1; f.dirX = dx / L; f.dirY = dy / L; }
+        cardBattleSpreadBlow(t, f, f.element || "ground");   // (a second attack's share of its basic hit, Crushing: js/damage.js DMG_FORM.dustjaw.alt)
+        if (!t.dead && t.health > 0 && cardBattlePush(t, dx, dy, C.plow.push)) { const Q = _cb.pushQ, w = Q && Q[Q.length - 1]; if (w && w.t === t) w.plow = f; }   // (stopped short: a CRASH, groundCrash)
+        _gmPlowFx(f, from, S.hit.map(c => [c[0], c[1]]), [[t.x, t.y]]);
         return true;
     }
     if (id === "boulder") {   // (its shadow on the hex now; it lands on the battle's clock: groundTurn)
@@ -208,6 +204,27 @@ function groundMoveFire(f, id, S) {
     }
     if (id === "tunnel") return _gmTunnelDig(f, S);
     return false;
+}
+
+// where a BULLDOZE stops: the last free hex of its row before the enemy it hits (null: none, it does not leave its own)
+function _gmPlowEnd(f, S, q) {
+    const taken = new Set(); for (const [a, p] of _cb.slots) if (a && a !== f && !a.dead && !_cb.out.has(a)) taken.add(cardHexKey(p.x, p.y));
+    if (typeof _tsTaken === "function") for (const k of _tsTaken(null)) taken.add(k);
+    let end = null; for (const c of S.hit) { if (c[0] === q[0] && c[1] === q[1]) break; if (!taken.has(cardHexKey(c[0], c[1]))) end = c; }
+    return end;
+}
+// its look: a churned track along its row, dust and stone thrown up where it hits; its body drives from where it stood (f._gmDrive: view3d/attacks_ground.js)
+function _gmPlowFx(f, from, hexes, hits) {
+    const C = GROUND_MOVES, f0 = _gmF(); f._gmDrive = { at: f0, from, to: [f.x, f.y] };
+    return _gmFx({ type: "bulldoze", by: f, x: from[0], y: from[1], hexes, hits, color: C.col.dirt, radius: 0.5, life: C.life.plow, maxLife: C.life.plow, element: "ground" });
+}
+// A CRASH (js/cardbattle.js _cbPushes: a push of a BULLDOZE's stopped short by a wall or another creature; the owner: "extra damage"): GROUND_MOVES.plow.crash of its basic hit, Crushing, to the one shoved
+function groundCrash(q) {
+    const f = q && q.plow, t = q && q.t; if (!f || !t || t.dead || q.crash1) return;
+    q.crash1 = true; const b = _cbBasicOf(f), T = _cb.turn; if (T && T.shape && T.shape.maskSet) T.shape.maskSet.add(t);
+    _gmWord(t, "CRASH", GROUND_MOVES.col.dust); if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(t) + " · CRASH", _cbSquad().indexOf(f) >= 0 ? "you" : "foe");
+    applyDamage(t, b.amount * GROUND_MOVES.plow.crash, f, f.element || "ground", false, false, { which: "alt", stat: b.hit.stat, type: "crushing" });
+    _gmFx({ type: "impact", x: t.x, y: t.y, color: GROUND_MOVES.col.dirt, radius: 0.8, life: 18 });
 }
 
 // ── IN A CARD BATTLE: THE BOULDER ON THE BATTLE'S CLOCK (js/cardshapes.js cardShapeStays: "you" as your round begins, "end" with the battle) ──
@@ -283,7 +300,7 @@ function groundUltFire(f, S) {
         if (typeof techSecondRoot === "function" && techSecondRoot(a)) { held.push(a); _gmWord(a, "ROOTED", _gmRootCol()); if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(a) + " · ROOTED", "you"); }   // (held every time: the owner's, no roll)
     }
     const q = S.main ? _csSq(S.main) : S.A;
-    _gmPit(f, q[0], q[1], S.hit.map(c => [c[0], c[1]]), held, 0, C.under);
+    _gmPit(f, q[0], q[1], S.hit.map(c => [c[0], c[1]]), held, 0);
     if (typeof _ultSay === "function") _ultSay(f, "SINKHOLE", GROUND_MOVES.col.dust);
     return true;
 }
@@ -310,7 +327,7 @@ function groundFoeSinkhole(f, min) {
         if (g.dead || !(g.health > 0)) continue;
         if (typeof techSecondRootMine === "function" && techSecondRootMine(g)) { held.push(g); _gmWord(g, "ROOTED", _gmRootCol()); if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(g) + " · ROOTED", "foe"); }
     }
-    _gmPit(f, B.at[0], B.at[1], B.hexes.map(c => [c[0], c[1]]), held, 0, C.under);
+    _gmPit(f, B.at[0], B.at[1], B.hexes.map(c => [c[0], c[1]]), held, 0);
     if (typeof _ultSay === "function") _ultSay(f, "SINKHOLE", GROUND_MOVES.col.dust);
     return true;
 }
@@ -328,23 +345,19 @@ function _gmFortFire(f, S) {
 }
 
 // ── IN A FIGHT IN REAL TIME ──
-// FROM UNDER (js/moves.js MOVES.from_under; js/evolution.js altTick: a Brawler strikes the moment an enemy is in reach, then cools down). At the nearest enemy it can see within its row's
-// length: every enemy it can see on the row from it toward that one (GROUND_MOVES.under.len tiles long, a hex wide) takes a second attack's share of its bite as Earthquake, and may be SLOWED
-// as its everyday hit slows (js/combat.js primaryStatusOnHit). Nobody is pushed or pulled; it dives and comes back up where it stood. True when it went off.
-function fromUnder(f) {
+// BULLDOZE (js/moves.js MOVES.bulldoze; js/evolution.js altTick: a Brawler strikes the moment an enemy is in reach, then cools down). At the nearest enemy it can see within its row's
+// length: it drives up to it, hits it for a second attack's share of its basic hit and knocks it GROUND_MOVES.plow.push tiles on. True when it went off.
+function bulldozeRush(f) {
     if (!f || typeof _evoFoesSeen !== "function" || typeof applyDamage !== "function") return false;
-    const C = GROUND_MOVES, U = C.under, seen = _evoFoesSeen(f.x, f.y, U.len + U.wide), t = _evoNearest(f.x, f.y, seen); if (!t) return false;
-    const dx = t.x - f.x, dy = t.y - f.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, f0 = _gmF(), hits = [], track = [];
-    const amt = (f.stats && f.stats.attack > 0 ? f.stats.attack : 10) * _gmBite() * _gmShare();
-    for (const a of seen) {
-        const s = (a.x - f.x) * ux + (a.y - f.y) * uy, w = Math.abs((a.x - f.x) * uy - (a.y - f.y) * ux); if (s < 0 || s > U.len + U.wide || w > U.wide) continue;
-        hits.push([a.x, a.y]); applyDamage(a, amt, f, "ground", false, false, DMG_HIT_ALT);
-        if (!a.dead && a.health > 0 && typeof primaryStatusOnHit === "function") primaryStatusOnHit(f, a, C.rnd);
-    }
-    for (let i = 1; i <= U.len; i++) track.push([f.x + ux * i, f.y + uy * i]);
-    f.dirX = ux; f.dirY = uy; f._gmDiveAt = f0; f._sigAt = f0; f._sigCd = moveWindupFrames("from_under"); f.state = "attack"; f.attackAnim = 0;
-    _gmFx({ type: "fromunder", by: f, x: f.x, y: f.y, hexes: track, hits, color: C.col.dirt, radius: 0.5, life: C.life.under, maxLife: C.life.under, element: "ground" });
-    if (typeof _evoSay === "function") _evoSay(f, "FROM UNDER", C.col.dust);
+    const P = GROUND_MOVES.plow, t = _evoNearest(f.x, f.y, _evoFoesSeen(f.x, f.y, P.len + 0.5)); if (!t) return false;
+    const dx = t.x - f.x, dy = t.y - f.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, from = [f.x, f.y], go = Math.max(0, L - 0.9), track = [];
+    for (let i = 1; i <= Math.max(1, Math.ceil(go)); i++) track.push([f.x + ux * Math.min(i, L), f.y + uy * Math.min(i, L)]);
+    f.x += ux * go; f.y += uy * go; f._fpPath = null; if (Number.isFinite(f.visualX)) { f.visualX = f.x; f.visualY = f.y; }
+    applyDamage(t, (f.stats && f.stats.attack > 0 ? f.stats.attack : 10) * _gmBite() * _gmShare(), f, "ground", false, false, DMG_HIT_ALT);
+    if (!t.dead && t.health > 0 && typeof applyKnockback === "function") applyKnockback(t, { x: from[0], y: from[1] }, P.push * (typeof KNOCK_PER_TILE !== "undefined" ? KNOCK_PER_TILE : 0.28));
+    f.dirX = ux; f.dirY = uy; f._sigAt = _gmF(); f._sigCd = moveWindupFrames("bulldoze"); f.state = "attack"; f.attackAnim = 0;
+    _gmPlowFx(f, from, track, [[t.x, t.y]]);
+    if (typeof _evoSay === "function") _evoSay(f, "BULLDOZE", GROUND_MOVES.col.dust);
     return true;
 }
 // SINKHOLE (js/elements.js FORM_ULTIMATES.dustjaw: its squad card's ULTIMATE, or a double-tap on it). Under the nearest enemy it can see within its reach: that one and every enemy within
@@ -373,10 +386,10 @@ function sinkholeFire(f) {
 // THE PIT WHILE IT HOLDS (js/elements.js updateElementEffects, each frame of a 'sinkhole'): it stays open while an enemy in it is still held (a card battle: ROOTED, js/techsecond.js; real
 // time: until its frame, the slow that holds it kept on it meanwhile), then it closes over GROUND_MOVES.life.close frames. One that fell is out of it; one let go of stays in it, for the look,
 // while it stands in it. THE LOOK'S MARKS, each frame: on a body in the pit, how deep it is sunk (the 2D frame reads them: js/evolution.js drawEvolvedFollower; the 3D view reads the pit's
-// own `sunk`: view3d/attacks_ground.js); DUSTJAW under the ground while it holds one (`under`, `tickAt`; its 2D mark), and the frame it came back up (`upAt`).
+// own `sunk`: view3d/attacks_ground.js).
 function groundSinkTick(e) {
     const S = e && e.sunk; if (!S) return;
-    const C = GROUND_MOVES.life, f0 = _gmF(), by = e.by, R = (e.radius || 1.5) + 0.3, k = groundSinkDepth(e); let n = 0, held = 0;
+    const C = GROUND_MOVES.life, f0 = _gmF(), R = (e.radius || 1.5) + 0.3, k = groundSinkDepth(e); let n = 0, held = 0;
     for (let i = 0; i < S.length; i++) { const a = S[i]; if (!a || a.dead || !(a.health > 0)) continue;
         const h = e.until ? f0 < e.until : !!a._tsRoot, inside = Math.hypot(a.x - e.x, a.y - e.y) <= R;
         if (h) { held++; if (e.until) { a.slowFactor = 0; if (!(a.slowed >= e.until - f0)) a.slowed = e.until - f0; } } else if (!inside) continue;
@@ -384,7 +397,6 @@ function groundSinkTick(e) {
         S[n++] = a; }
     S.length = n; e.held = held;
     if (held && e.life <= C.close) e.life = C.close + 1;
-    if (e.under) { if (held && by && !by.dead && by.health > 0) { e.tickAt = f0; by._gmUnderAt = f0; } else { e.under = false; e.upAt = f0; } }
 }
 // how deep the bodies in a pit are sunk now, 0 to 1: down as it opens, back up as it closes (the 3D view has the same curve, eased)
 function groundSinkDepth(e) { const C = GROUND_MOVES.life, age = (e.maxLife || C.sink) - e.life; return Math.max(0, Math.min(1, (age - 2) / 12)) * Math.max(0, Math.min(1, e.life / C.close)); }
@@ -627,7 +639,7 @@ function groundNetTick(e) {
 }
 
 // ── THE CARDS' WORDS (js/cardshapes.js CARD_SAYS, js/cardults.js CARD_ULT_SAYS, in the card face's markup: [[keyword]], {{number}}, <<when>>) ──
-CARD_SAYS.from_under = f => "<<Each enemy hit:>> " + _csN(Math.round(_gmShare() * 100) + "%") + " of its basic hit. " + _csN(Math.round(_gmSlowOdds(f) * 100) + "%") + " chance " + _csKw("SLOWED") + " for " + _csN(_gmTurnsWord(GROUND_MOVES.under.slow)) + ".";
+CARD_SAYS.bulldoze = () => _csN(Math.round(_gmShare() * 100) + "%") + " of its basic hit. " + _csKw("PUSH") + " " + _csN(GROUND_MOVES.plow.push + " hexes") + ". <<Stopped short:>> " + _csN("+" + Math.round(GROUND_MOVES.plow.crash * 100) + "%") + ".";
 CARD_ULT_SAYS.dustjaw = () => "1 enemy in " + GROUND_MOVES.sink.reach + " hexes · Hits the enemy and those by it. " + _cuK("ROOTED") + " for " + _cuN(_gmTurnsWord(GROUND_MOVES.sink.turns)) + ": no MOVE.";
 CARD_SAYS.boulder = () => "<<End of next round:>> anyone there is " + _csKw("DEFEATED") + ". Round it: " + _csN(Math.round(_gmShare() * 100) + "%") + " of its basic hit.";   // (three lines on the card's face, tests/cardface.js: that the ring hurts only enemies is on its INFO card)
 CARD_ULT_SAYS.adobe = () => "Across the field · <<For " + _cuN(_gmTurnsWord(GROUND_MOVES.fort.turns)) + ":>> a wall, " + _cuN(GROUND_MOVES.fort.hp) + " health a hex. No one walks or attacks through it.";   // (short: the card's face has one line of 198 px for where it goes and three for what it does, tests/cardface.js; the pop-up's line 82 letters or fewer, js/cardults.js cardUltSays)
@@ -636,7 +648,7 @@ CARD_SAYS.tunnel = () => "<<For " + _csN(_gmTurnsWord(GROUND_MOVES.tunnel.turns)
 CARD_ULT_SAYS.dustfeeler = () => "Your whole squad · <<For " + _cuN(_gmTurnsWord(GROUND_MOVES.net.turns)) + ":>> a MOVE can come up on any empty hex, under walls too.";
 
 // ── ITS INFO (js/unitinfo.js followerInfo): its second attack's rows (MOVE_INFO, as every move's), its ability, its Ultimate's numbers ──
-// FROM UNDER's rows: in a fight in real time, and what its card does in a card battle
+// The rows: in a fight in real time, and what its card does in a card battle
 function groundMoveRows(id) {
     if (id === "tunnel") {
         const N = GROUND_MOVES.tunnel, R = N.rt, sec = _gmTurnFrames(N.turns) / 60;
@@ -653,19 +665,18 @@ function groundMoveRows(id) {
             ["IN A CARD BATTLE", "a hex within " + B.reach + ": at the end of next round whoever is on it is defeated, yours too; each enemy on the " + (typeof _csSquares === "function" ? _csSquares(B.r, true) : 6) + " hexes round it " + pc + "% of its basic hit; an enemy on its shadow steps off it if it can"],
             ["EFFECT", "A boulder drops from the sky. Its shadow is there first, so a body that can move gets out from under it"]];
     }
-    if (id !== "from_under") return [];
-    const U = GROUND_MOVES.under, pc = Math.round(_gmShare() * 100), odds = typeof PRIMARY_STATUS_CHANCE !== "undefined" ? PRIMARY_STATUS_CHANCE : 0.25;
-    return [["REACH", "a row of " + U.len + " tiles from it, toward the nearest enemy it can see"], ["WIND-UP", (typeof _uiSec === "function" ? _uiSec(moveWindupFrames(id)) : "2.5 s")],
-        ["DAMAGE", pc + "% of its bite (" + (typeof _uiX === "function" ? _uiX(Math.round(_gmBite() * _gmShare() * 100) / 100) : "0.33×") + " its attack) to each enemy on the row, earthquake"],
-        ["SLOWED", Math.round(odds * 100) + "% of the enemies it hits, as its bite slows"],
-        ["IN A CARD BATTLE", "a row of " + U.len + " hexes, cut where a wall stands: " + pc + "% of its basic hit to each enemy on it, " + Math.round(_gmSlowOdds(null) * 100) + "% chance SLOWED " + _gmTurnsWord(U.slow)],
-        ["EFFECT", "It dives and tunnels straight ahead: every enemy on the row is hit from underneath. Nobody is pushed or pulled, and it comes back up where it stood"]];
+    if (id !== "bulldoze") return [];
+    const P = GROUND_MOVES.plow, pc = Math.round(_gmShare() * 100);
+    return [["REACH", "the nearest enemy it can see within " + P.len + " tiles"], ["WIND-UP", (typeof _uiSec === "function" ? _uiSec(moveWindupFrames(id)) : "2.5 s")],
+        ["DAMAGE", pc + "% of its hood chomp (" + (typeof _uiX === "function" ? _uiX(Math.round(_gmBite() * _gmShare() * 100) / 100) : "0.33×") + " its attack), crushing"],
+        ["IN A CARD BATTLE", "the first enemy on a row of " + P.len + " hexes: " + pc + "% of its basic hit, and pushed " + P.push + " hexes. Stopped short by a wall or another creature, it takes " + Math.round(P.crash * 100) + "% of its basic hit more. It ends beside where that enemy stood"],
+        ["EFFECT", "Hood down, it drives straight ahead and shoves whoever is in front of it back"]];
 }
 function groundAbilityInfo(a) {
     if (groundBuried(a)) return { h: "ABILITY · BURIED", note: "Always on: it never surfaces, so an attack from far away hurts it less.", rows: [["FROM FAR", "×" + (typeof DMG_RESIST !== "undefined" ? DMG_RESIST : 0.7) + " the whole hit from a striker not next to it (in a card battle: not on one of the 6 hexes round it; in real time: more than " + GROUND_MOVES.buriedNear.rt + " tiles off)"]] };
     if (groundArmoured(a)) return { h: "ABILITY · BRICK ARMOUR", note: "Always on: it is built of bricks, so a physical hit hurts it less.", rows: [["SLASHING, PIERCING, CRUSHING", "×" + (typeof DMG_RESIST !== "undefined" ? DMG_RESIST : 0.7) + " the physical part of the hit, on top of its species' own resistance"]] };
-    if (!groundAnchored(a)) return null;
-    return { h: "ABILITY · ANCHORED", note: "Always on: it stands in the ground, so nothing can push or pull it. Its own steps are its own: MOVE, and a card that steps it, still work.", rows: [["PUSHES AND PULLS", "none moves it: a blow's knock, a throw, a vortex, a whirlpool"]] };
+    if (!groundDigs(a)) return null;
+    return { h: "ABILITY · DIGS IN", note: "In a card battle: a round it has not moved in, it is dug into the ground, and every hit on it does less. A step of its own or a shove takes it off its hex.", rows: [["NOT MOVED THIS ROUND", Math.round((1 - GROUND_MOVES.digs[_gmForm(a)]) * 100) + "% less damage from every hit"]] };
 }
 // SINKHOLE's numbers, added to its Ultimate's section
 function groundUltRows(a) {

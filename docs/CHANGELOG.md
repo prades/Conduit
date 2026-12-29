@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Build `2026-12-29e` · branch `claude/element-chart` (merged with main's `2026-12-29d`; to main on the owner's "Push dj too", 2026-12-29) · THE NEW DUSTJAW
+- **The owner:** "B is perf"; "DUSTJAW: build him"; "DUSTJAW: Crushing"; "DUSTJAW: 2 hexes".
+- **DUSTJAW** is an insect of chipped grey rock in place of the worm, SPINE-LEGGED. HOOD CHOMP (Crushing); **BULLDOZE** in FROM UNDER's place (the first enemy in 3 hexes pushed 2, more damage when something stops it); **DIGS IN** in ANCHORED's (30% less damage while he has not moved this round); SINKHOLE a plain pit. A robot's plays by the same rules. He is on the title screen.
+- New BULLDOZE, MOVE and BLOCK card pictures (sent to the owner, and live as they stood), Ultimate, catalog and Bible pictures. What is the agent's: `GROUND-LINE.md` §5.10.
+- **Verified:** the full run on `2026-12-29e` itself (commit `62cea297`), 179 suites, 22.5 min: all passing; then main's one later commit, to a test, merged in. **Not verified:** on an iPad.
+
 ### Build `2026-12-29c` · over main's `2026-12-29a` (to main on the owner's "Tone it down and push it", 2026-12-29) · THE ROSTER AND THE CARD MENUS HAVE A SONG
 - **The owner,** with a recording of theirs, "Rising star": "For the roster music, make it a fuller sing with a mini bass drop and hopeful progression"; of the fifth mix: "Tone it down and push it"; "For card/deck menus too".
 - **It plays** while the roster is open, and the CARDS menu: your cards, your decks, the deck builder. It comes in at once and goes on from its next part each time; the room's song is back when the menu is shut. The card shop keeps "Thoughts"; in a battle the battle track goes on.
@@ -25,13 +31,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-29e` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-29d`; not on main) · QUICK CARDS AND THE VARIETY BONUS
+### Build `2026-12-29f` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29e`; it was `2026-12-29e` on the branch, a name main then took for another build; on main on the owner's "Yes", 2026-12-29) · QUICK CARDS AND THE VARIETY BONUS
 - **The owner:** "the robots are pretty tough. Maybe the cards just aren't strong enough what would make them more enticing? Should we Nerf the other cards that do damage?" No nerf; by question box: "Small support cards don't cost the turn", "Variety bonus for Instinct"; "The free ones, plus the 1-energy heals"; "No, KINDLE keeps costing the turn"; "One per follower a round"; "+1 at three archetypes". `INSTINCT-BATTLES.md` §9.50.
 - **Quick cards:** SNACK, RAIN CHECK, SPARE CHANGE, ASH LEDGER, MEND, CLEANSE, COLD PACK, CAUTERIZE and IRON SUPPLEMENT use no follower's turn: it plays one and still attacks, blocks or moves. One a follower a round. Each cost its follower's whole turn till now.
 - **The variety bonus:** the third different archetype paid in a round earns 1 more Instinct, once a round.
 - **The robots** the same (`FACILITY-CIRCUIT.md` §4).
 - **Three older checks updated** (they held that SNACK, SPARE CHANGE and CLEANSE are a follower's turn): `startercards`, `deck88`, `cardbattle`.
-- **Verified:** `archetypes` (24 checks: the nine quick cards, no turn used, one a follower a round, KINDLE still a turn, the robots' slot; the bonus at three, not twice, taken back), `cardbattle` (403), `cardinfo`, `startercards`, `deck88`, `arenabots` and the battle suites. **The full run on `2026-12-29e`** (179 suites, 20.0 min): 2 failing. `companies`: its check held that CAUTERIZE is its follower's turn: updated (a quick card), passing. `formcards`: "A CREATURE SENT AT AN ENEMY" (the finger on the enemy's body above its feet): unsteady, not this build's: it fails on main's `2026-12-29d` too (1 run in 12 there; here 1 in 8, and "a MOVE card held near an enemy" twice in 6): both are of dragging onto an enemy's hex, which this build does not touch; left as found, for the session working on that. **Not verified:** whether it makes those cards worth playing (not measured, not played); in a real browser; on an iPad.
+- **Verified:** `archetypes` (24 checks: the nine quick cards, no turn used, one a follower a round, KINDLE still a turn, the robots' slot; the bonus at three, not twice, taken back), `cardbattle` (403), `cardinfo`, `startercards`, `deck88`, `arenabots` and the battle suites. **The full run on it before the merge** (179 suites, 20.0 min): 2 failing. `companies`: its check held that CAUTERIZE is its follower's turn: updated (a quick card), passing. `formcards`: "A CREATURE SENT AT AN ENEMY" (the finger on the enemy's body above its feet): unsteady, not this build's: it fails on main's `2026-12-29d` too (1 run in 12 there; here 1 in 8, and "a MOVE card held near an enemy" twice in 6): both are of dragging onto an enemy's hex, which this build does not touch; left as found, for the session working on that. **Not verified:** whether it makes those cards worth playing (not measured, not played); in a real browser; on an iPad.
 
 ### Build `2026-12-29d` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29c`; it was `2026-12-28x` on the branch; on main on the owner's "Push it now", 2026-12-29) · ARCHETYPES: IT MUST CONNECT, THE BLOCK'S CAP, THE TABS GO GREY, THE ROBOTS CHASE
 - **The owner:** "Interviews about the mechanics? Anything confusing?" The agent named what was confusing; by question box: "A miss earns nothing either"; "Cap it like attacks: 1 per blocker a round"; "Dim the tab on cards in hand"; "Only in the card's pop-out"; "Yes: it must block a hit"; "Make them chase archetypes"; "Hold it to 1". `INSTINCT-BATTLES.md` §9.50.
@@ -66,11 +72,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Verified:** the full run on the build itself (commit `114e6c22`), 178 suites, all passing; in a real browser with touches, energy held, dropped and tapped at 1180×820, 1024×768 and upright at 820×1180, and a creature sent at an enemy from some twenty states of the screen. **Not verified:** on an iPad.
 
 ### Build `2026-12-28s` · branch `claude/element-chart` (merged with main's `2026-12-28r`; not on main) · GLYPH'S CARDS: REAL RUINS BEHIND THE GEM, AND A CARD'S SHAPE
+### Build `2026-12-28s` · branch `claude/element-chart` (merged with main's `2026-12-28r`; on main on the owner's "Push", 2026-12-28; the full run on it, commit `e4a0d1e8`: 178 suites, all passing) · GLYPH'S CARDS: REAL RUINS BEHIND THE GEM, AND A CARD'S SHAPE
 - **The owner:** "Can we make the glyph cards have real pictures of ruins in the background"; then "I don't like how they don't look like cards like they have like a thick order on the right side and I don't like how the top left has that hexagon there next to the logo that needs to be polished up to where it rests in a golden ratio like area"; of three frames, "B" circled.
 - **All 55 GLYPH cards:** a real photograph of a ruin behind the gem (seven places, Poly Haven, CC0), at dusk, lit in the two elements; round corners and an even edge, no white side; the hexagon in a rim of the two elements on the line under the picture, placed and sized by the golden ratio; the logo once, unaltered; the two names one over the other. `docs/CARD-MAKERS.md` §4f. Which pair stands in which place is the agent's, provisional.
 - **Files:** `design/cards/makers/energy/ruins/`, `design/cards/makers/studio/layouts.html` (`glyphFrame`), `tools/goods.js`, `img/goods/frame-glyph-energy-*.webp`, `js/cardmakers.js`, `game.html` (the names' and the tab's places).
 
-### Build `2026-12-28s` · branch `claude/element-chart` (merged with main's `2026-12-28r`; not on main) · A PACK OPENED HAS ITS SOUNDS
+### Build `2026-12-28s` · branch `claude/element-chart` (merged with main's `2026-12-28r`; on main on the owner's "Push", 2026-12-28; the full run on it, commit `e4a0d1e8`: 178 suites, all passing) · A PACK OPENED HAS ITS SOUNDS
 - **The owner:** "Do the sounds for opening packs next"; of eighteen on a board (`design/sfx/packs.html`): "2 7 18".
 - **The foil torn:** crinkle and pull. **A card turned over:** a card's snap. **The last card, PRECISION or better:** a coin of its own, landing with its light. Each of the pack's energy landing: the energy coin. SKIP says none.
 - **Files:** `js/sfx.js`, `js/packopen.js`, `tests/sfx.js`, `tests/packopen.js`. `UI-STYLE.md` "Sounds".
