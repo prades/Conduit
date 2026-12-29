@@ -12,7 +12,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The robots** play it by the same rules: the Flux Carrier has one in its two later decks, for one DEJA VU.
 - **The agent's, PROVISIONAL:** `CARD-MAKERS.md` §4g, `CARD-REDESIGN.md` §6.16.
 - **Files:** `js/smokebomb.js` (new), `view3d/attacks_smoke.js` (new), `js/cardmakers.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/cardinfo.js`, `js/cardicons.js`, `js/effectmarks.js`, `view3d/attacks.js`, `view3d/gamemap.js`, `tools/goods.js`, `tools/view3d.js`, `design/cards/makers/studio/` (`arcs.js` new), `img/goods/`, `game.html`; `tests/smokebomb.js` (new), `tests/cardmakers.js` and the suites that count the cards.
-- **Verified:** VERIFY_S
+- **Verified:** `smokebomb` (new: the three turns on both sides, what does not feel it, a chain, taking it back, beside a RESONANCE, the robots, its quiet look) and `cardmakers`; the full run on this build (commit `b562e554`, 185 suites, 23.7 min): all passing; in a real browser, the card, the smoke on its first and last turn, and the movement cards beside the other colours. **Not verified:** on an iPad; what SMOKE BOMB is worth over whole battles.
 
 ### Build `2026-12-29q` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-12-29p` there, a name main took for another build, as it since took `2026-12-29q`; over main's `2026-12-29p`; not on main) · NEWPEAK: STAYS FRESH, PASS IT ON AND FOUR POISON CARDS
 - **The owner,** by question box: "STAYS FRESH", "PASS IT ON", "One chance, 15%", "Nothing more" (of END TURN); then "Should build cards that poison the user with that combo", and of four drafts all four, "2 turns".
