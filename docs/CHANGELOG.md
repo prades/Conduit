@@ -2,6 +2,19 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-29
+
+### Build `2026-12-29b` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-28w`; not on main) · TAP AN ENEMY, SECOND VERSION: CREATURE FIRST, WALK-UPS, STRONG OR RESISTED, NEXT
+- **The owner:** "We made an update where you click on the enemy creature and cards and attacks relevant to attacking that creature appear. Let's work on that."; by question box: "Creature first", "Show walk-up attacks", "Strong or weak mark", "Continue with the next one".
+- **Tap an enemy:** each creature of yours that can attack it stands in the hand's place, its picture over its name; tap one and its attacks alone open, full size, with BACK. It was every creature's attacks in one row, up to nine, their names over each other.
+- **A creature too far away** is shown too, MOVES IN FIRST. It walks closer that round and does not hit yet, as the rule has always been; it says so.
+- **STRONG or RESISTED** over each attack, by the weaknesses and resistances on that enemy's own card.
+- **After an attack:** add MODIFY cards if you like, then NEXT: your other creatures on the same enemy. It closed after one.
+- **Faults fixed:** moves that do nothing to the enemy tapped (SEEDFALL, JELLY SHIELDS, FORT, TUNNEL, TUNNEL NETWORK, MURK) were offered as attacks on it; an Ultimate's card there had a black picture; an open set's names stood over its cards.
+- No rule, number or reach changed; the robots have nothing to match. `INSTINCT-BATTLES.md` "Pick the enemy first"; pictures `../design/battle/targetfirst/`.
+- **Files:** `js/cardfan.js`, `js/damage.js` (`dmgMatch`, read only by this), `game.html`; `tests/targetfirst.js`, `tests/uniform.js`.
+- **Verified:** `targetfirst` (15 checks; STRONG and RESISTED held to the damage code for every form in every kind of damage), `uniform`, `cardfan`, `effectmarks`, `glass`, `formcards`, `cardinfo`, `damage`; in a real browser with touches, the whole way through at 1180×820, 1024×768 and upright at 820×1180. The full run: still to come. **Not verified:** on an iPad.
+
 ## 2026-12-28
 
 ### Build `2026-12-28w` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28u`; on main on the owner's "Push", 2026-12-29) · SEVEN ARCHETYPES: A CARD AND ITS ACTION EARN INSTINCT

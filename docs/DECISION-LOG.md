@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — Tap an enemy: the creature first, walk-ups shown, strong or resisted, then the next creature
+- **The owner** ("Let's work on that", of pick the enemy first; four question boxes): "Creature first", "Show walk-up attacks", "Strong or weak mark", "Continue with the next one". Build `2026-12-29b`, branch `claude/friendly-thompson-w581x0`.
+- **Supersedes** two answers of 2026-12-28: "Only those that can hit it now" (attacks that must walk up are shown too; those that cost too much stay hidden) and the one row of every creature's attacks. Kept: "In the hand's place"; "Order given, then the modify cards".
+- **Why:** three creatures beside an enemy made a row of nine cards nobody could read, and in round 1 there was mostly nothing to show. Whether pick the enemy first stays for good is still the owner's to say.
+- **The rule unchanged:** a creature too far away walks that round and does not hit (`INSTINCT-BATTLES.md`, "Attack if able, else a move"). `INSTINCT-BATTLES.md` "Pick the enemy first".
+
 ### 2026-12-28 — The picked creature stands over the energy you hold
 - **Decision** (the owner): "it should create a large transparent image of the creature that is selected right above the energy, and I can drag it to the creature image above the energy to attach it."
 - **Why:** "I hate dragging my finger cross my screen whenever I select energy from my hand."
