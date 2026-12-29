@@ -1,10 +1,11 @@
 # The places' songs as the game plays them (audio/under-*.mp3, shop-*.mp3, arena-*.mp3, roster-*.mp3): pieces of four bars, cut as bake.py cuts them (its note on the click in front of each piece).
-#   python bake_places.py <audio folder> under.wav shop.wav arena.wav roster.wav      (a - for one that has not changed: its pieces stay) from lair.py, shop.py, arena_light.py, roster.py; the shop's is turned down to the walking music's own loudness. It prints MUSIC.v for js/music.js.
+# vend: the owner's "Waterfall", with a band round it (waterfall.py; its rec.wav: the recording cut from the first sample after the encoder's 23 ms, 60 bars at 80).
+#   python bake_places.py <audio folder> under.wav shop.wav arena.wav roster.wav vend.wav      (a - for one that has not changed: its pieces stay) from lair.py, shop.py, arena_light.py, roster.py; the shop's is turned down to the walking music's own loudness. It prints MUSIC.v for js/music.js.
 import sys,os,subprocess,hashlib,numpy as np,soundfile as sf
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from band import *
-OUT=sys.argv[1]; PRE=.03; p=int(PRE*SR); n1=int(.30*SR); jobs=[]
-for nm,f,bpm,n,want in(("under",sys.argv[2],86,8,-19.5),('shop',sys.argv[3],96,10,-18),('arena',sys.argv[4],100,12,-19.5),('roster',sys.argv[5],110,12,-19)):
+OUT=sys.argv[1]; sys.argv+=['-']*8; PRE=.03; p=int(PRE*SR); n1=int(.30*SR); jobs=[]
+for nm,f,bpm,n,want in(("under",sys.argv[2],86,8,-19.5),('shop',sys.argv[3],96,10,-18),('arena',sys.argv[4],100,12,-19.5),('roster',sys.argv[5],110,12,-19),('vend',sys.argv[6],80,15,-18.5)):
     if f=='-': continue
     x=sf.read(f,always_2d=True)[0].T; at=[int(round(c*4*240/bpm*SR)) for c in range(n+1)]; assert abs(x.shape[1]-at[-1])<SR//50,(nm,x.shape,at[-1]); x=x*10**((want-lufs(x))/20); print(nm,round(lufs(x),1),'LUFS, peak',round(float(np.abs(x).max()),2))
     for c in range(n):

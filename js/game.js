@@ -967,7 +967,7 @@ function render() {
             const keptHp = a.base?.hp ?? a.stats?.hp ?? 1, _inFacility = typeof partyOn === "function" && partyOn(), _fell = a.fell === "squad" || (a.isFollower === true && !a.post && !a.returningToCrystal) ? "squad" : "held";   // (one that falls again while it waits keeps its mark)
             const _respawnFrames = 180, _cbHold = typeof cardBattleHoldsFallen === "function" && cardBattleHoldsFallen(a);   // (the new game: back at the fight's end, js/cardbattle.js)
             const _rtHold = !_cbHold && typeof crystalNoEnd === "function" && crystalNoEnd() && a.isFollower === true && !a.post && !a.returningToCrystal;   // (the new game, a squad member falling outside a card battle: back once no card battle is on, js/crystalpower.js)
-            respawnQueue.push({ cbHold:_cbHold||undefined, rtHold:_rtHold||undefined, element:a.element, role:a.role, combatTrait:a.combatTrait, naturalTrait:a.naturalTrait, perk:a.perk, personality:a.personality, timer:_respawnFrames, totalTimer:_respawnFrames, nick:a.nick||undefined, hpStat:Math.max(1,keptHp), uid:a.uid, partnerUid:a.partnerUid||null, cards: typeof equipRecord === "function" ? equipRecord(a) : undefined, special: typeof equipSpecialRecord === "function" ? equipSpecialRecord(a) : undefined,   // (its equip cards come back with it: js/cards.js)
+            respawnQueue.push({ muddy:a.muddy||undefined, cbHold:_cbHold||undefined, rtHold:_rtHold||undefined, element:a.element, role:a.role, combatTrait:a.combatTrait, naturalTrait:a.naturalTrait, perk:a.perk, personality:a.personality, timer:_respawnFrames, totalTimer:_respawnFrames, nick:a.nick||undefined, hpStat:Math.max(1,keptHp), uid:a.uid, partnerUid:a.partnerUid||null, cards: typeof equipRecord === "function" ? equipRecord(a) : undefined, special: typeof equipSpecialRecord === "function" ? equipSpecialRecord(a) : undefined,   // (its equip cards come back with it: js/cards.js)
                 energy: typeof energyRecord === "function" ? energyRecord(a) : undefined,   // (and its energy cards: js/energy.js)
                 // Its level and its XP come back with it, all of them.
                 base: a.base ? Object.assign({}, a.base) : undefined,
@@ -1289,6 +1289,7 @@ function render() {
                 };
                 // The same person back — same uid — and still bonded (a bond lasts through a fall since build 2026-11-09b).
                 if (typeof bondRestoreFields === "function") bondRestoreFields(npc, { uid: entry.uid, partnerUid: entry.partnerUid });
+                if (entry.muddy) npc.muddy = true;   // (js/mudpup.js)
                 if (typeof entry.nick === "string" && typeof unitSetNick === "function") unitSetNick(npc, entry.nick);   // its name (js/redeem.js; it was carried here and never put back till 2026-12-11)
                 if (entry.playStyle) npc.playStyle = entry.playStyle;   // its play style (js/commandcenter.js)
                 if (entry.move) npc.move = entry.move;   // the signature move it was given (js/moves.js)

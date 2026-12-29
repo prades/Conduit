@@ -25,8 +25,12 @@ const ELEMENT_BEATEN_BY = {};   // each: the elements that beat it, read off ELE
 Object.keys(ELEMENT_BEATS).forEach(e => { ELEMENT_BEATEN_BY[e] = Object.keys(ELEMENT_BEATS).filter(a => ELEMENT_BEATS[a].indexOf(e) >= 0); });
 const ELEMENT_ADV = 1.75, ELEMENT_DISADV = 0.7;   // (×1.3 till build 2026-11-17dd: an advantage counts for more, js/damage.js DMG_WEAK; ice on core was ×0.5, and ×0 before, till the wheel of twelve)
 
+// a creature of several elements at once (`elements`, a list: the big MUD PUP, js/mudpup.js; the owner, 2026-12-29: "classified as all of them"): how many of them this one beats, less how many beat it.
+// More beaten: the one advantage; fewer: the one disadvantage; as many: even. (One step at most, never multiplied up: the agent's, provisional)
+function elementsNet(att, list) { let n = 0; for (const d of list) { if ((ELEMENT_BEATS[att] || []).indexOf(d) >= 0) n++; if ((ELEMENT_BEATEN_BY[att] || []).indexOf(d) >= 0) n--; } return n; }
 function getElementMultiplier(attackerElement, defenderElement) {
     if (!attackerElement || !defenderElement) return 1;
+    if (Array.isArray(defenderElement)) { const n = elementsNet(attackerElement, defenderElement); return n > 0 ? ELEMENT_ADV : n < 0 ? ELEMENT_DISADV : 1; }
     const B = ELEMENT_BEATS[attackerElement]; if (!B) return 1;
     if (B.indexOf(defenderElement) >= 0) return ELEMENT_ADV;
     if (ELEMENT_BEATEN_BY[attackerElement].indexOf(defenderElement) >= 0) return ELEMENT_DISADV;
