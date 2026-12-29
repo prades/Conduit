@@ -69,7 +69,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
     // PROBE_END
 
     group('the ladder (js/reputation.js REP_LADDER)');
-    check('six companies, five levels each, three challenges a level, 90 in all; every company but DOUBLE EIGHT, OFFBRAND and main's newer two, GLYPH and NEWPEAK (no challenges written: the owner's to ask for)', () => {
+    check('six companies, five levels each, three challenges a level, 90 in all; every company but DOUBLE EIGHT, OFFBRAND and the newer two, GLYPH and NEWPEAK (no challenges written yet)', () => {
         same(J(`REP_MAKERS`).join(), 'grudge,motherwall,morewatt,kelvin,honeybane,elsewhere', 'who'); same(J(`REP_MAKERS.map(m => REP_LADDER[m].steps.map(s => s.length).join(''))`).join(), '33333,33333,33333,33333,33333,33333', 'the steps');
         same(J(`Object.keys(CARD_MAKERS).filter(m => !repIs(m)).sort()`).join(), 'double8,glyph,newpeak,offbrand', 'who sponsors nobody'); same(J(`REP.pay`).join() + '|' + run('REP.levels') + '|' + run('REP.need') + '|' + run('REP.off'), '10,20,30,40,50|5|8|0.05', 'the numbers');
         same(run(`REP_MAKERS.reduce((n, m) => n + REP_LADDER[m].steps.reduce((k, s, i) => k + 3 * REP.pay[i], 0), 0)`), 2700, 'every shard there is');
