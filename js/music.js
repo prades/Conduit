@@ -24,8 +24,8 @@
 // The pieces overlap by 12 ms, one fading out as the same sound fades in. Nothing runs in the game's own loop: a timer looks at the battle every MUSIC.tick ms, and only reads.
 // A browser lets sound start only from a tap (Apple's rule for every page): nothing is made or fetched before the first one. A hidden page is silent. MUSIC: ON / OFF is in SETTINGS and
 // the speaker on the battle screen; off, nothing is fetched. Not on the website's background (?attract), nor the catalog's stage (?showcase), nor where there is no Web Audio (the tests).
-const MUSIC = { v: "15594a1a", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
-    title: { bpm: 104, n: 12, from: 7, gain: 1, out: 1.6 }, walk: { bpm: 104, n: 10, gain: 1, back: 2.5 }, under: { bpm: 86, n: 8, gain: 1 }, shop: { bpm: 96, n: 10, gain: 1 }, arena: { bpm: 100, n: 12, gain: 1 }, roster: { bpm: 110, n: 12, gain: 1 }, stay: 1.5, swap: 1.4,      // (the places' songs, under their decks' names; stay: seconds in another place before its song comes; swap: how long the one fades into the other)
+const MUSIC = { v: "9770d510", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
+    title: { bpm: 104, n: 12, from: 7, gain: 1, out: 1.6 }, walk: { bpm: 104, n: 10, gain: 1, back: 2.5 }, under: { bpm: 86, n: 8, gain: 1 }, shop: { bpm: 96, n: 10, gain: 1 }, arena: { bpm: 100, n: 12, gain: 1 }, roster: { bpm: 110, n: 12, gain: 1 }, vend: { bpm: 80, n: 15, from: 1, gain: 1 }, stay: 1.5, swap: 1.4,      // (the places' songs, under their decks' names; stay: seconds in another place before its song comes; swap: how long the one fades into the other)
     battle: { bpm: 87, n: 8, from: 0, solo: [4, 5, 6, 7], 
         mix: { bars: 8, open: 16, close: 2.4, melt: 3, breath: 0.2, dull: 420, echo: 0.4, back: 0.55, grow: { muf: [0.66, 0.78, 0.82, 0.84, 0.86, 0.88, 0.9, 0.92], low: [230, 310, 400, 540, 780, 1150, 1800, 3200], drl: [0, 0.10, 0.20, 0.32, 0.44, 0.56, 0.68, 0.78], thin: [1800, 1300, 800, 450, 280, 170, 110, 70] } },
         muffle: 520, thin: 180, plan: { mu: 0, muf: 0.82, dr: 0, drl: 0.24, so: 0.62 }, fight: { mu: 1, muf: 0, dr: 1, drl: 0, so: 1 } },
@@ -56,7 +56,8 @@ function musicPlace() {
     const id = typeof facilityRoomIdAt === "function" && typeof player !== "undefined" && player ? facilityRoomIdAt(player.x, player.y) : null;
     if (id && id !== "battle_stage") _mu.room = id === "arena" ? "arena" : id.slice(0, 3) === "sd_" ? "under" : "walk";
     if (typeof cardShopIsOpen === "function" && cardShopIsOpen()) return "shop";
-    return (typeof ccOpenTab !== "undefined" && ccOpenTab) || (typeof cardsPanelOpen !== "undefined" && cardsPanelOpen) ? "roster" : _mu.room;
+    if (typeof nrOpen !== "undefined" && nrOpen) return "vend";
+    return (typeof ccOpenTab !== "undefined" && ccOpenTab) || (typeof cardsPanelOpen !== "undefined" && cardsPanelOpen) ? "roster" : _mu.room === "under" && typeof norefundsAwake === "function" && norefundsAwake() ? "vend" : _mu.room;      // (NO REFUNDS, the vending machine: the owner's "Waterfall" while his lights are on and at his sheet, from its fifth bar, where the drums come in; its quiet beginning comes when it goes round)
 }
 // which song a battle has: the big robots' (any challenger that is not a Carrier), else the battle track; chosen as the battle begins
 function musicFight() { const A = typeof _ci !== "undefined" && _ci ? _ci.active : null; return A && A.r && !/^carrier_/.test(A.r.id) ? "boss" : "battle"; }
@@ -87,12 +88,12 @@ function _muMake(ctx) {      // the mixer: each layer to its open way and its mu
     _mu.decks = { title: { id: "title", len: 16 * 60 / MUSIC.title.bpm, n: MUSIC.title.n, k: MUSIC.title.from, at: 0, live: [], on: false, names: k => [["title-" + two(k), title]] },
         battle: { id: "battle", fight: true, len: 16 * 60 / M.bpm, n: M.n, k: 0, at: 0, live: [], on: false, names: k => [["battle-mu-" + k, mu], ["battle-dr-" + k, dr], ["battle-sy-" + k, sy]].concat(M.solo.indexOf(k) >= 0 ? [["battle-so-" + k, duck]] : []) },
         boss: { id: "boss", fight: true, len: 16 * 60 / MUSIC.boss.bpm, n: MUSIC.boss.n, k: 0, at: 0, live: [], on: false, names: k => [["boss-mu-" + two(k), mu], ["boss-dr-" + two(k), dr]].concat(k >= MUSIC.boss.so ? [["boss-so-" + two(k), duck]] : []) } };
-    for (const id of ["walk", "under", "shop", "arena", "roster"]) { const D = _mu.decks[id] = { id, len: 16 * 60 / MUSIC[id].bpm, n: MUSIC[id].n, k: 0, at: 0, live: [], on: false, bus: null, to: dull, names: k => [[id + "-" + two(k), D.bus]] }; }      // (walking about: a song a place, each on a fader of its own, new each time it starts, so one coming back is not mixed with its own end)
+    for (const id of ["walk", "under", "shop", "arena", "roster", "vend"]) { const D = _mu.decks[id] = { id, len: 16 * 60 / MUSIC[id].bpm, n: MUSIC[id].n, k: MUSIC[id].from || 0, at: 0, live: [], on: false, bus: null, to: dull, names: k => [[id + "-" + two(k), D.bus]] }; }      // (walking about: a song a place, each on a fader of its own, new each time it starts, so one coming back is not mixed with its own end)
     _mu.mode = "off";
 }
 function _muTo(p, v, t, dur) { try { p.cancelScheduledValues(t); } catch (e) {} p.setTargetAtTime(v, t, Math.max(0.004, dur / 3)); }
 
-// THE FILES: fetched once and kept as they came (21 MB for all of it, most of it only where it is played); decoded when their turn is near, let go after it
+// THE FILES: fetched once and kept as they came (24 MB for all of it, most of it only where it is played); decoded when their turn is near, let go after it
 function _muLoad(name, need) {
     const have = _mu.buf.get(name); if (have) return have.b || null;
     const raw = _mu.raw.get(name);
@@ -168,7 +169,7 @@ function _muNote(what, t) { _mu.log.push([what, Math.round(t * 1000) / 1000]); i
 function _muGo(now) {
     const p = musicPlace(), was = _mu.place; if (p === was) { _mu.next = null; return; }
     if (_mu.next !== p) { _mu.next = p; _mu.nextAt = now; }
-    const D = _mu.decks[p], L = _mu.decks[was]; const menu = k => k === "shop" || k === "roster"; if (!menu(p) && !menu(was) && now - _mu.nextAt < MUSIC.stay) return;
+    const D = _mu.decks[p], L = _mu.decks[was]; const menu = k => k === "shop" || k === "roster" || (k === "vend" && typeof nrOpen !== "undefined" && nrOpen); if (!menu(p) && !menu(was) && now - _mu.nextAt < MUSIC.stay) return;
     if (!_muLoad(D.names(D.k)[0][0], true)) return;
     if (L.bus) _muTo(L.bus.gain, 0, now, MUSIC.swap); _muStop(L, now + MUSIC.swap * 2); _mu.place = p; _mu.next = null; _muStart(D, D.k); D.bus.gain.value = 0; _muTo(D.bus.gain, MUSIC[p].gain, now, MUSIC.swap); _muNote(p, now);
 }

@@ -317,6 +317,8 @@ function view3dAttacks(env) {
   if (typeof view3dMetalForms === 'function') { const nh = KIT.hooks.length; try { Object.assign(FORMS, view3dMetalForms(KIT)); } catch (x) { KIT.hooks.length = nh; lastErr = String((x && x.message) || x); if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws the metal line\'s attacks in 2D: ' + lastErr); } }
   // THE ROCK LINE (view3d/attacks_rock.js; docs/ROCK-LINE.md §7): GRINDSTONE, CAPSTONE and AMBERLASH's everyday attacks, and their resting motion on the view's clock. Made apart, as the ice line
   if (typeof view3dRockForms === 'function') { const nh = KIT.hooks.length; try { Object.assign(FORMS, view3dRockForms(KIT)); } catch (x) { KIT.hooks.length = nh; lastErr = String((x && x.message) || x); if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws the rock line\'s attacks in 2D: ' + lastErr); } }
+  // SMOKE BOMB's smoke over a battle's whole field (view3d/attacks_smoke.js; js/smokebomb.js). Made apart, as the ice line: a fault in making it leaves the field without its smoke, its words on the screen going on
+  if (typeof view3dSmokeBomb === 'function') { const nh = KIT.hooks.length; try { view3dSmokeBomb(KIT); } catch (x) { KIT.hooks.length = nh; lastErr = String((x && x.message) || x); if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws no smoke: ' + lastErr); } }
   const hook = k => { for (const h of KIT.hooks) if (h[k]) h[k](); };
 
   // ── EACH FRAME ──

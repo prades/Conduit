@@ -25,8 +25,12 @@ const ELEMENT_BEATEN_BY = {};   // each: the elements that beat it, read off ELE
 Object.keys(ELEMENT_BEATS).forEach(e => { ELEMENT_BEATEN_BY[e] = Object.keys(ELEMENT_BEATS).filter(a => ELEMENT_BEATS[a].indexOf(e) >= 0); });
 const ELEMENT_ADV = 1.75, ELEMENT_DISADV = 0.7;   // (×1.3 till build 2026-11-17dd: an advantage counts for more, js/damage.js DMG_WEAK; ice on core was ×0.5, and ×0 before, till the wheel of twelve)
 
+// a creature of several elements at once (`elements`, a list: the big MUD PUP, js/mudpup.js; the owner, 2026-12-29: "classified as all of them"): how many of them this one beats, less how many beat it.
+// More beaten: the one advantage; fewer: the one disadvantage; as many: even. (One step at most, never multiplied up: the agent's, provisional)
+function elementsNet(att, list) { let n = 0; for (const d of list) { if ((ELEMENT_BEATS[att] || []).indexOf(d) >= 0) n++; if ((ELEMENT_BEATEN_BY[att] || []).indexOf(d) >= 0) n--; } return n; }
 function getElementMultiplier(attackerElement, defenderElement) {
     if (!attackerElement || !defenderElement) return 1;
+    if (Array.isArray(defenderElement)) { const n = elementsNet(attackerElement, defenderElement); return n > 0 ? ELEMENT_ADV : n < 0 ? ELEMENT_DISADV : 1; }
     const B = ELEMENT_BEATS[attackerElement]; if (!B) return 1;
     if (B.indexOf(defenderElement) >= 0) return ELEMENT_ADV;
     if (ELEMENT_BEATEN_BY[attackerElement].indexOf(defenderElement) >= 0) return ELEMENT_DISADV;
@@ -46,9 +50,12 @@ const ELEMENT_PROC_CHANCE = {
 };
 // an element's own roll now (the owner, 2026-12-18: "Yes, drop the elements to 15%"): in a card battle the battles' own chance for a primary's effect (js/cardbattle.js
 // CARD_BATTLE.chances.primary, 15%; the owner, 2026-12-06: "Same basic chance as all"), every element alike; in a fight in real time, ELEMENT_PROC_CHANCE above
-function elementProcChance(id) {
+// ONE CHANCE, NOT TWO (the owner, 2026-12-29, of QUILLSTONE and FROST MAW, whose element and whose everyday attack put the same status on, each by a roll of its own, about 28% in all: "One chance, 15%"): in a card
+// battle, where the attacker's everyday status (js/combat.js PRIMARY_STATUS) is its element's own, the element's roll is left out. ELEMENT_OWN_STATUS: the elements whose roll puts on a status an everyday attack has
+const ELEMENT_OWN_STATUS = { fire: "burn", ice: "slow" };
+function elementProcChance(id, actor) {
     const C = typeof CARD_BATTLE !== "undefined" ? CARD_BATTLE.chances : null;
-    if (C && typeof cardBattleActive === "function" && cardBattleActive()) return C.primary;
+    if (C && typeof cardBattleActive === "function" && cardBattleActive()) return actor && ELEMENT_OWN_STATUS[id] && typeof primaryStatusOf === "function" && primaryStatusOf(actor) === ELEMENT_OWN_STATUS[id] ? 0 : C.primary;
     return ELEMENT_PROC_CHANCE[id] || 0;
 }
 
@@ -94,7 +101,7 @@ const ELEMENT_ATTACKS = {
                         applyElementalDamage(a, dmg, actor, "fire", DMG_HIT_MAIN);
                         hits++;
                         // Burn proc
-                        if (Math.random() < elementProcChance("fire") && !elementMissed(a, actor)) {
+                        if (Math.random() < elementProcChance("fire", actor) && !elementMissed(a, actor)) {
                             a.burning = 120; // frames
                             a.burnDamage = dmg * 0.08;
                         }
@@ -187,7 +194,7 @@ const ELEMENT_ATTACKS = {
             applyElementalDamage(target, (actor.stats?.attack||10) * (actor.evolved === "maw" ? ICE_LANCE.maw : ICE_LANCE.mult), actor, "ice", DMG_HIT_MAIN);   // (FROST MAW's own, harder: ICE_LANCE below)
             spawnElementEffect({ type:"impact", x:target.x, y:target.y, color:"#99ddff", radius:0.6, life:20, element:"ice" });
             // Hard freeze proc — blocked by shields
-            if (Math.random() < elementProcChance("ice") && !(target.shielded && target.shieldAmount > 0) && !elementMissed(target, actor)) {
+            if (Math.random() < elementProcChance("ice", actor) && !(target.shielded && target.shieldAmount > 0) && !elementMissed(target, actor)) {
                 // one of your followers (a robot's ice form's hit, docs/FACILITY-CIRCUIT.md R3) is not frozen but SLOWED (the owner, 2026-12-04: "freezing is now called slowed, and it makes you have
                 // one less action point for one turn"; in a card battle it loses its next turn, js/cardbattle.js _cbHeldWord), the primary attacks' slow (js/combat.js PRIMARY_STATUS_FX.slow)
                 // an enemy in a card battle is slowed too, not frozen (build 2026-11-17gw; FACILITY-CIRCUIT.md §5.11 item 8): it loses its next turn (js/cardbattle.js _cbNextFoe)

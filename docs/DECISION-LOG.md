@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — SUDS's mission is one big MUD PUP that swallowed a little follower
+- **The owner:** "replace the mission that suds gives you to just find one mud, pup, and battle it and beat it"; by question boxes: belly flop; one big one; "Ground water and poison, unpredictable", all three at once with an attack of each ("classified as all of them"; "It shouldn't change colors"; the first build's change each round superseded the same day); burps up mud; a giant wave; the class you lack; "MUD PUP replaces them all".
+- **Supersedes** his six insects and their equipment card (2026-12-23). `FACILITY-CIRCUIT.md` §0 and §2.14; build `2026-12-29t`, on its branch.
+
 ### 2026-12-29 — The big robots have a battle song of their own
 - **The owner:** with a recording, "Yo", it "becomes next level robot encounters, the ones above carriers"; then "you'll need to really cook, and remove my lead"; of the new piano piece, "PEEERRRFEECTTTT"; of its start in a fight, "fluttering in with that lead too fast": the hi-hat ticks alone first; a cut-up, glitching break refused ("No"), a "liquid digital" one with very high hats, "mystique, elegance, and digital vibe", approved ("Yes"). Build `2026-12-29p`, branch `claude/element-chart`.
 - **The rule:** every challenger that is not a Carrier fights to it; all other battles keep the battle track. `MUSIC.md`, *The big robots' song*.
@@ -33,6 +37,26 @@ This is the index for significant approved design and technical decisions. Detai
 - **Passed over:** a board that refills, one big ask at a time; every company's challenges at once, the sponsor's paying double; a shop tab, a person from each company.
 - **Then, of the first list:** "I think these are good challenges, but I would like something easier", healing with the company's cards and gathering energy the examples; of the second: "build the company challenges".
 - **The agent's, provisional:** the minimum of 8 cards, 5% a level, the shards, the words. `CARD-REDESIGN.md` §5.2.
+
+### 2026-12-29 — SMOKE BOMB: smoke over the whole field for three turns, on both sides
+- **The owner:** "a smoke bomb card that lowers accuracy for a few terms"; by question box "The whole battlefield", "Everyone, both sides", "3 turns, thinning out", "30 less"; of its look, "It doesn't need a dramatic battle aesthetic", then "it should be a huge th[in] sheet maybe two": two thin sheets of smoke over the whole field, in place of the small puffs of build `2026-12-29s` (superseded).
+- **The agent's, provisional:** its cost, company and element, and the rest of `CARD-REDESIGN.md` §6.16.
+
+### 2026-12-29 — A deck card wears the colour of what it does
+- **The owner:** "Each of these company cards should be a different color for the different types of archetypes that it represents"; two archetypes "split colors", none "the company color"; "Every company"; then "The green for movement looks toxic".
+- **Supersedes:** a deck card's frame in its company's colour whatever it does (2026-12-25), and MOVE's green on the edge tab (2026-12-28): orange now. `CARD-MAKERS.md` §4g.
+
+### 2026-12-29 — NEWPEAK keeps its cards fresh, passes its poison on, and has four cards that poison your own creature
+- **The owner,** by question box: "STAYS FRESH", "PASS IT ON"; then "Should build cards that poison the user with that combo": of four drafts all four (DOUBLE DOSE, HEAD RUSH, COLD SWEAT, BITTER END), the poison "2 turns".
+- **Supersedes:** NEWPEAK's pack promising one REFINED or better (2026-12-28): it has a PRECISION card now, so one PRECISION or better like the rest.
+- **The agent's, provisional:** listed in `CARD-REDESIGN.md` §6.15. Build `2026-12-29q` on the branch, on main since build `2026-12-29s`.
+
+### 2026-12-29 — QUILLSTONE burns and FROST MAW slows on one 15% chance, not two
+- **The owner,** by question box: "One chance, 15%": "like the everyday effects of your other creatures".
+- **Why:** their own effect and their element's were the same status, each rolling at 15%, so together about 28%. It completes the decision of 2026-12-18 (the elements at 15%), which had left the pair. `INSTINCT-BATTLES.md` §9.23 item 10; build `2026-12-29q`.
+
+### 2026-12-29 — END TURN does nothing more by itself
+- **The owner,** by question box, of what it should do once nothing is left: "Nothing more": "It just gets big. You always tap it yourself, so you can still look around or undo first." As built in `2026-12-29l`.
 
 ### 2026-12-29 — Tap an enemy, right for everyone: a first-battle hint, names, a blinking health bar, steel buttons, and a creature that tells you about Instinct
 - **The owner** ("Interview me so this is right for everyone, loooks good so far"; four question boxes): "First-battle hint", "Name over the card", "Show it on their health", "Steel icons + words"; then of a MOVE: "your creature will tell you if you gain instinct by moving there by if they have question marks, they gain no instinct". Build `2026-12-29l`, branch `claude/friendly-thompson-w581x0`.
@@ -5717,6 +5741,7 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - **2026-12-28, SIR SALVAGE's last four answers** (question boxes): his defensive game **after two wins** over him (not from battle 3 win or lose, not mid-battle); **a METAL egg and a METAL energy card for the first win**, once a save; **METAL's cards out of the shop and the packs till he is beaten**; **build him now**. `METAL-LINE.md` §7.
 - **2026-12-28, SIR SALVAGE built** (build `2026-11-17zs`; the owner: "SIR SALVAGE: build him now"): the first robot whose way of playing changes with your wins over him, and the first element whose tactic cards wait for its robot. The agent's calls, to approve: his spot in The Underground's square (the storage room has floor for one robot), COLLECTOR's rules, his decks, his lines. He keeps the owner's rule that every robot plays the starter cards till the arena's four are done; whether he should is an open question. `METAL-LINE.md` §7.
 - **2026-12-28, NO REFUNDS sells cans** (question boxes, five rounds; nothing built): the owner's "repackaged packs from a dealer underground" are the black-market dealer's of 2026-12-19: RE-FRESH, a drink can of 4 cards of any company and 2 energy, a flavour an element, no sure good card, ◆70, no limit; you shake it and pull the tab. ◆70 and not cheaper because a can's cards sell upstairs for about ◆68. He is a 1980s fitness star on his machine's screen; to be drawn before he is built. `FACILITY-CIRCUIT.md` §0.
+- **2026-12-29, meeting SUDS** (build `2026-12-29w`): calm and polite, a battle you must win first, the MUD PUP mission on your next visit, called through the pipes; he loves the big MUD PUP and calls it PUDDLES; a lullaby in text while you wait; horrified by the flask, then forgives; thanks through the pipes only. `FACILITY-CIRCUIT.md` §0.
 - **2026-12-28, SIR SALVAGE keeps the starter-cards rule** (the owner: "SIR SALVAGE: keep the rule"): his METAL cards wait till the arena's four have each been beaten three times, as every robot's cards do. `METAL-LINE.md` §7.
 - **2026-12-28, METAL's loose ends** (answered with SIR SALVAGE): METAL ENERGY's and CHAINMAIL LINER's pictures stay as they are (**superseded the same day:** the hot bar, and CHAINMAIL LINER's links close, each the owner's pick of twenty, `METAL-LINE.md` §6); the MANTA RAY stays electric; every follower eases back to rest after an attack in a card battle, not METAL's three alone (not built yet).
 - **2026-12-28, more companies in every element** (build `2026-11-17zo`, branch `claude/zen-cerf-3m8mq5`): the owner: "Company plan, build it all. Yes." The element is the trick, the company is the job; nine cards change company and take its trait, eight new cards; what the plan left open (OVERLOADs, WARRANTY on BAIT, HAZMAT 1 an attacker, an empty hand) settled by the agent, provisional. Both sides. `CARD-REDESIGN.md` §6.12.
