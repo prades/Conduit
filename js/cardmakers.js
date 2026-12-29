@@ -118,7 +118,7 @@ function cardBackOf(id) {
 // doesn't specifically represent one individually, make it split colors or make it the company color"; of the pictures, "Every company"): a deck card's frame and its small words wear its archetype's colour
 // (js/cardbattle.js cardArchetypes; the same seven as its edge tab, INSTINCT_ARC.col), whoever made it: a card of two is cut in two; one of none, a piece of gear and an energy card keep their company's.
 // [light, strong, deep, dark]: strong is a frame's own; light its words' on a dark panel, deep on a light one. THE SHADES THE AGENT'S, PROVISIONAL. Painted: design/cards/makers/studio/arcs.js, node tools/goods.js backs
-const CARD_ARC_INK = { attack: ["#ff6a55", "#e6382a", "#a81c16", "#3a0c0a"], block: ["#6fd0ff", "#1b86dc", "#12579c", "#08213c"], move: ["#8dff9a", "#3aa935", "#1f6e22", "#0b2a10"], harvest: ["#ffd84a", "#e59a00", "#8f5900", "#372200"],
+const CARD_ARC_INK = { attack: ["#ff6a55", "#e6382a", "#a81c16", "#3a0c0a"], block: ["#6fd0ff", "#1b86dc", "#12579c", "#08213c"], move: ["#ffb070", "#ff7a12", "#a84400", "#3a1800"], harvest: ["#ffd84a", "#e59a00", "#8f5900", "#372200"],
     heal: ["#ff9bd4", "#e8479f", "#a3276d", "#3b0d28"], status: ["#c493ff", "#8443e6", "#5524a6", "#1e0e3c"], supply: ["#66ecdf", "#0ba3b4", "#07707e", "#042a30"] };
 function cardMakerArcs(id) { return typeof id === "string" && typeof cardArchetypes === "function" ? cardArchetypes(id).filter(a => CARD_ARC_INK[a]) : []; }
 function _cmArcVars(m, arcs) { const p = arcs.length ? CARD_ARC_INK[arcs[0]] : null, l = CARD_MAKERS[m].light; return p ? ";--t2:" + p[l ? 2 : 0] + ";--mk:" + p[l ? 1 : 0] + ";--ink:" + p[2] : ""; }   // (a card of two: its words in its first)
