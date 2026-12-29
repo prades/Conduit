@@ -10,7 +10,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **On LOW graphics** one sheet, for old iPads.
 - **The agent's, PROVISIONAL:** the smoke's tones, heights and strengths (`CARD-REDESIGN.md` §6.16).
 - **Files:** `view3d/attacks_smoke.js`, `js/smokebomb.js`; `tests/smokebomb.js`.
-- **Checked before the push:** the 12 suites it touches, all passing (`view3d` and `cardbattle` among them); the full run follows, a small look change.
+- **Checked before the push:** the 12 suites it touches, all passing (`view3d` and `cardbattle` among them). **The full run on the build as pushed:** 186 suites, 24.1 min, 185 passing; `dig` failed on one check, a gap in the test and not in the game: Brak's BACKLASH is NEWPEAK's since `2026-12-29s`, so when his first hand held it, it STAYED FRESH over his next hand (8 cards, not 7). The check now sets his hand and holds both cases (after the push, on the branch); the suite passes, seven runs of seven.
 
 ### Build `2026-12-29w` · branch `claude/element-chart` (on main since 2026-12-29, the owner's "Push") · MEETING SUDS
 - **The owner**, in three question boxes: "Interview me about when you get to two sudd's quest" (`FACILITY-CIRCUIT.md` §0, *Meeting SUDS*).
