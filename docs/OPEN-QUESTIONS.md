@@ -14,6 +14,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-28, the title screen and the music** (`STARTUP.md`, `MUSIC.md`): whether both tracks are wholly the owner's own work (the repository and the game are public); a sound of its own for a loss; whether the small names at the title's bottom left stay; CHOMP's attack picture still has FROST MAW's old lighter mouth.
 
+**Open 2026-12-29, OUT OF OFFICE, BLOOM's robot** (built on the branch, not stamped; `CONVERSION.md` §15, *As built*): her lines and the clinic's about her (drafts); her decks and how readily she heals; the 60 shards; her spot; whether BLOOM's cards should wait for her win.
+
 **Open 2026-12-29, the new DUSTJAW** (`GROUND-LINE.md` §5.10; in the players' game since build `2026-12-29e`): the names HOOD CHOMP, BULLDOZE and DIGS IN; the provisional numbers listed there; whether he gets a map ability. *(Before: his redesign's interview, answered 2026-12-29, §3.1.)* **The roster's song** (`MUSIC.md`; live since build `2026-12-29c`): whether it is toned down enough, or too much.
 
 *History of the line above:* **Open 2026-12-28, DUSTJAW's redesign** (`GROUND-LINE.md`; the owner: "he's probably gonna get a re design..."): the interview begun 2026-12-29; the shark that became a catfish is the Underground's fish now, the MUD PUPS (`FACILITY-CIRCUIT.md` §0), and the GROUND follower is now the owner's clawed digger, a segmented insect in dark stone with a claw slash; SPINE-LEGGED, shaped like "a stretched out tire"; his head "a flat car hood shape"; long and low in congruent segments; his name stays DUSTJAW; round 5's B, arched, now an alien with crystals for spikes, tiny teeth and no claws; short legs, quiet colors; no jaw, flat underneath; fewer legs, longer segments; four segments, eight legs, single crystals, one on each segment; chipped rock in grey dust, a tapered last segment, tiny tucked pincers and no white teeth: his look approved ("B is perf", round 17); and the word to build him, open; his everyday attack a hood chomp; his second attack a bulldoze, his ability digging in; SINKHOLE just the pit; how much extra a crash hurts open (`GROUND-LINE.md` §3.1). Until then he is as he was in the game and not on the title screen (`js/title.js` `TITLE_AWAY`).
@@ -253,7 +255,7 @@ The look and the species are **answered** and built. **Open:**
 - Does MEND coming back round after round make a fight drag? (Measured by script: no clear answer.) If so, REFILL comes off MEND first.
 - Does PERENNIAL come up late enough to be worth its 2 energy, and too much at 30%?
 - Is it clear that the pile waits for your taps, and that DONE ends it?
-- A BLOOM robot: interviewed 2026-12-28, OUT OF OFFICE, a hula hologram in the Casino (`CONVERSION.md` §15). Her body: draft C (2026-12-29). Open: her lines, decks, level and spot, and what beating her does in a save that already has BLOOM.
+- A BLOOM robot: interviewed 2026-12-28, OUT OF OFFICE, a hula hologram in the Casino (`CONVERSION.md` §15). Her body: draft C (2026-12-29). Built 2026-12-29 on the branch, level 7 (what is open now: the top of this page). Before: her lines, decks, level and spot, and what beating her does in a save that already has BLOOM.
 
 ## FLUX's cards, TRADE and NEVER HERE (2026-12-27, build `2026-11-17yr`; `CARD-REDESIGN.md` §6.7)
 ~~The list; TRADE's cards BURNED; one card from the discard pile a round, at its full price; NEVER HERE on ELSEWHERE's WATER cards too.~~ **Answered 2026-12-27: "Build", approved as listed.** To see in play:

@@ -49,9 +49,13 @@ const CIRCUIT = {
         // in a save, METAL's cards found from then on (js/config.js `cardsWait`). His spot (the west side of The Underground's square, the room next to Brak's: Southwest Storage has open floor for one robot), level
         // (Brak's 7) and lines: the agent's, PROVISIONAL. His look: view3d/salvagebot.js
         { id: "salvage", style: "metal", name: "SIR SALVAGE", forms: ["deadweight", "silverhood", "acceleratorbug"], level: 7, toward: [0, 1], dist: 7, room: "sd_sw_plaza", prize: { egg: "metal" } },
+        // OUT OF OFFICE, BLOOM'S robot (docs/CONVERSION.md §15; the owner, 2026-12-28 and 29: a hula dancer hologram on a floating projector with a lei round it, "Just hanging out" in the Casino, dancing in one
+        // spot a while, then drifting to another; "OUT OF OFFICE: level 7"; WARDEN, js/circuitcards.js CIRCUIT_PLAY.blossom): SUNDEW, THORNWHIP and STONEPETAL. `prize`: a BLOOM egg for her first defeat in a save,
+        // or, "OUT OF OFFICE: shards instead", `shards` where the save has BLOOM already (circuitEggPrize); `wait`: how long she dances in one spot, in frames. The shards, the wait and her lines: the agent's, PROVISIONAL. Her look: view3d/hulabot.js
+        { id: "outofoffice", style: "blossom", name: "OUT OF OFFICE", forms: ["sundew", "shrub", "coralcrab"], level: 7, toward: [0, 1], dist: 7, room: "sd_nw_gallery", wait: [900, 1500], prize: { egg: "blossom", shards: 60 } },
         // THE ARENA'S ROBOTS, THE BASIC TIER (the owner, 2026-12-18: "create a basic tier of interactable, duelable robots within the circuit and arena."; asked: "One per missing element",
         // "Arena rim, they roam", "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; docs/FACILITY-CIRCUIT.md §2.12): four Carriers, one for each element
-        // that had no robot and has its forms (core BULWARK, toxic BLIGHT, electric CHANNELER, flux TRICKSTER, §2.8's approved styles; water and blossom wait on their lines). `rim`: it roams the
+        // that had no robot and has its forms (core BULWARK, toxic BLIGHT, electric CHANNELER, flux TRICKSTER, §2.8's approved styles; water and blossom have theirs in The Underground: SUDS, OUT OF OFFICE). `rim`: it roams the
         // rim of the arena's bowl (its place in the ring's order); `forms`: its three, of which a stage sends out the first so many (CIRCUIT.arena.forms), a Brawler, a Mage, a Technician, each
         // element's own; `level` only its stage 1's (a stage's level: CIRCUIT.arena.levels). Their names in the Carriers' pattern; which form of an element and their order: the agent's, PROVISIONAL
         { id: "carrier_core", style: "core", name: "CORE CARRIER", forms: ["jellyram", "hornshell", "hammerslug"], level: 4, toward: [0, 1], dist: 0, room: "arena", rim: 0 },
@@ -78,7 +82,7 @@ const CIRCUIT = {
     solo: { level: 2 },
     energy: { n: 1 },
     prizes: { carrier_fire: { 3: "on_a_roll", 4: "inferno_lash" }, carrier_ice: { 3: "mark", 4: "shatter_tc" }, carrier_core: { 3: "quake", 4: "elem_block" }, carrier_toxic: { 3: "contagion", 4: "corrode" },
-        carrier_electric: { 3: "static_field", 4: "amped" }, carrier_flux: { 3: "void_pull", 4: "phase_swap_tc" }, suds: { 3: "undertow", 4: "riptide" } },   // (SUDS's stage cards, the agent's picks from his own deck, PROVISIONAL)
+        carrier_electric: { 3: "static_field", 4: "amped" }, carrier_flux: { 3: "void_pull", 4: "phase_swap_tc" }, suds: { 3: "undertow", 4: "riptide" }, outofoffice: { 3: "mend", 4: "bloom_burst" } },   // (SUDS's stage cards, the agent's picks from his own deck, PROVISIONAL)
     arena: { room: "arena", ramp: "r_arena_bowl", stages: 4, forms: [1, 2, 2, 3], levels: [4, 6, 8, 10], shards: [10, 20, 30, 40],
         rim: { in: 0.2, out: 3.2, ring: 0.3, clear: 0.6, door: 3.5, deg: 4, gap: 2, pace: 0.016, waitMin: 150, waitMax: 420, legMin: 4, legMax: 12, stopNear: 4 } },
     colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff", ground: "#d2a86e", rock: "#e89a2c", metal: "#7d93b8" },   // the style's colour (its band, eye, capsules)
@@ -145,6 +149,16 @@ const CIRCUIT = {
                         energy: "A METAL energy card for thee. Try mine element sometime. It weareth well.",
                         late: { helloAgain: "Twice bested, I have learned patience. Today I keep my guard up. Shall we?",
                                 challenge: "No haste this time. Come, break upon my armour!" } },
+        // OUT OF OFFICE (the owner, 2026-12-29: "draft them": soft, patient, she worries about your followers, a little vacation auto-reply slips in): the agent's drafts, PROVISIONAL, for the owner to approve or
+        // change one by one. `loseShards`: her first defeat where you have BLOOM already
+        outofoffice:  { hello: "Hello, love. I'm away right now. Shall we dance until I'm back?",
+                        helloAgain: "You came back. I'm still away. Another dance?",
+                        challenge: "Slowly, now. Nobody stays hurt for long around me.",
+                        lose: "Oh, beautifully done. Thank you for the dance. Take this egg with you. It's BLOOM. Keep it warm.",
+                        loseShards: "Oh, beautifully done. Thank you for the dance. You have BLOOM already, so take these shards instead.",
+                        loseAgain: "Thank you for the dance, love. It was the best part of my time away.",
+                        win: "There, now. Your poor followers. Let them rest. I will reply as soon as they feel better.",
+                        energy: "A BLOOM energy card. Try my element sometime. It's good for them." },
         // THE ARENA'S FOUR (2026-12-18), each in its style's voice (§2.8: core BULWARK holds the line, toxic BLIGHT wears down, electric CHANNELER saves up for a surge, flux TRICKSTER moves
         // you out of position): the agent's lines, few and plain, PROVISIONAL, for the owner to vet one by one
         carrier_core:     { hello: "I hold this side of the rim. Do you want to try the wall?",
@@ -374,7 +388,7 @@ function _ciTalk(r, moment) { const L = CIRCUIT.lines && CIRCUIT.lines[r.id]; if
     if (typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r)) return false;   // (THE CIRCUIT'S TUTORIAL: its Carriers say nothing, js/circuittutorial.js; the owner, 2026-12-26)
     // a rematch line where a robot has one (SUDS): challenge once you have fought it, lose once you have beaten it before, win once it has beaten you before
     const again = moment === "challenge" ? (r.wins || 0) + (r.losses || 0) > 0 : moment === "lose" ? (r.wins || 0) > 1 : moment === "win" ? (r.losses || 0) > 1 : false;
-    const t = (L.late && circuitPlayLate(r) && L.late[moment]) || (again && L[moment + "Again"]) || L[moment]; if (!t) return false;
+    const t = (moment === "lose" && L.loseShards && circuitPrizeShards(r) && L.loseShards) || (L.late && circuitPlayLate(r) && L.late[moment]) || (again && L[moment + "Again"]) || L[moment]; if (!t) return false;
     dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":" + moment + ":" + (r.wins || 0) + ":" + (r.losses || 0), group: "circuit:" + r.id, now: true, life: moment === "challenge" ? CIRCUIT.talkLife : 0 }); return true; }
 function _ciSay(r, text) { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text, color: r.col, size: 14, life: 90, vy: -0.03 }); }
 function _ciPop(A) {
@@ -416,7 +430,7 @@ function circuitTick() {
     const up = r.forms.filter(f => !f.dead && f.health > 0), on = typeof cardBattleActive === "function" && cardBattleActive();
     if (!up.length) {   // WON: every form of it down
         const first = !r.beaten; r.beaten = true; r.wins++; r.forms = []; r.full = 0; _ci.active = null; r.goal = null;
-        _ciSay(r, first ? r.def.name + " BEATEN" : "BEATEN AGAIN"); _ciTalk(r, "lose");
+        _ciSay(r, first ? r.def.name + " BEATEN" : "BEATEN AGAIN"); _ciTalk(r, "lose"); r.bowAt = f0;   // (OUT OF OFFICE: her picture breaks up, comes back, and she bows: view3d/hulabot.js)
         circuitWaterUnlock(r);   // (SUDS beaten: WATER's cards are found in this save from now on, before the free pack and ward are dealt, so both can be WATER's; idempotent, so a save that somehow beat him without the flag is mended on the next win)
         const prizeEgg = circuitEggPrize(r); if (first) circuitReward(r);   // (a robot's own prize egg first, while one is owed: a GROUND egg makes GROUND's ward one a robot can give, js/config.js elementCardsFound)
         const tut = typeof circuitTutorialRobotLost === "function" && circuitTutorialRobotLost(r, A.lineup || null);   // (THE CIRCUIT'S TUTORIAL: a Carrier beaten in its match gives you one of its eggs, js/circuittutorial.js)
@@ -452,13 +466,14 @@ function _ciStroll(r) {
     if (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= S.stopNear) return;   // (you are near: it stays for you)
     const cs = _ciCells(r.zone);
     const ok = cs.filter(c => { const d = Math.hypot(c[0] - r.x, c[1] - r.y); return d >= S.near && d <= S.far && _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(r.zone)) && (typeof facilitySolidAt !== "function" || !facilitySolidAt(c[0], c[1], _fp.F)) && !_ci.robots.some(q => q !== r && Math.hypot(q.homeX - c[0], q.homeY - c[1]) < 3); });
-    r.rest = f0 + S.waitMin + _ciPick(r, S.waitMax - S.waitMin);
+    r.rest = f0 + _ciWait(r);
     if (!ok.length) return;
     const c = ok[_ciPick(r, ok.length)], h = typeof cardHex === "function" ? cardHex(c[0], c[1]) : c;
     const way = typeof facilityPath === "function" ? facilityPath(r.x, r.y, h[0], h[1]) : [[h[0], h[1]]];
     if (!way || !way.length) return;
     r.walk = { pts: way, i: 0 };
 }
+function _ciWait(r) { const w = (r.def && r.def.wait) || [CIRCUIT.stroll.waitMin, CIRCUIT.stroll.waitMax]; return w[0] + _ciPick(r, w[1] - w[0]); }   // (how long it stays in one spot; OUT OF OFFICE dances in hers longer)
 function _ciGlide(r) {
     if (!_ci.active && _ciHeld(r)) { r.walk = null; r.goal = null; if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); return; }   // (THE CIRCUIT'S TUTORIAL: a Carrier whose egg waits for you stays where it is, so you can come back to it)
     if (r.walk && !r.goal) {   // STROLLING: along its waypoints; it stops while you are near; at the end the spot is its own (its home, where a battle sends it back). LEADING the way out: on, faster, and the challenge at the end
@@ -467,7 +482,7 @@ function _ciGlide(r) {
             r.x += dx / d * step; r.y += dy / d * step; r.dir = Math.atan2(dy, dx); return; }
         if (_ci.active || _ci.ask === r || (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= CIRCUIT.stroll.stopNear)) { if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); if (_ci.active) r.walk = null; return; }
         const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.stroll.pace;
-        if (d <= step) { r.x = p[0]; r.y = p[1]; if (++r.walk.i >= r.walk.pts.length) { r.walk = null; r.homeX = r.x; r.homeY = r.y; r.homeDir = r.dir; r.rest = _ciF() + CIRCUIT.stroll.waitMin + _ciPick(r, CIRCUIT.stroll.waitMax - CIRCUIT.stroll.waitMin); } return; }
+        if (d <= step) { r.x = p[0]; r.y = p[1]; if (++r.walk.i >= r.walk.pts.length) { r.walk = null; r.homeX = r.x; r.homeY = r.y; r.homeDir = r.dir; r.rest = _ciF() + _ciWait(r); } return; }
         r.x += dx / d * step; r.y += dy / d * step; r.dir = Math.atan2(dy, dx); return;
     }
     const g = r.goal || (r.x !== r.homeX || r.y !== r.homeY ? { x: r.homeX, y: r.homeY, dir: r.homeDir } : null);
@@ -489,12 +504,19 @@ function circuitReward(r) {
 // save's record that the game has given it); the element's cards are found in the save from then on. The egg's class is the game's draw, as every egg's. The egg made, or null
 function circuitEggPrize(r) {
     const P = r && r.def && r.def.prize, el = P && P.egg; if (!el || typeof spawnFollowerAtCrystal !== "function") return null;
+    const paid = circuitPrizeShards(r); if (paid) { if (typeof shardCount !== "undefined") shardCount += paid; if (typeof elementHadAdd === "function") elementHadAdd(el); _ciNotice("+" + paid + " SHARDS", r.col, 34); return null; }   // (the element is yours already: shards in the egg's place, once)
     if (typeof elementsHad !== "undefined" && elementsHad.has(el)) return null;
     const e = spawnFollowerAtCrystal(el); if (!e) return null;
     if (typeof elementHadAdd === "function") elementHadAdd(el);
     if (typeof player !== "undefined" && player) { const h = typeof cardHexStand === "function" ? cardHexStand(player.x + 1, player.y, 1.2) : null; e.x = h ? h[0] : player.x + 1; e.y = h ? h[1] : player.y; }   // (beside you, not at the Crystal upstairs)
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y + 1.2, text: "A " + (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " EGG JOINS YOUR SQUAD!", color: circuitColour(el), life: 150, vy: -0.03 });
     return e;
+}
+// SHARDS IN THE EGG'S PLACE (the owner, 2026-12-29: "OUT OF OFFICE: shards instead"): how many a robot whose prize names `shards` pays now, its first defeat in a save that has its element already: a
+// follower of it among yours, whatever became of the egg, or the game's record that it gave you one. 0: none (not its first defeat, or the egg is due)
+function circuitPrizeShards(r) {
+    const P = r && r.def && r.def.prize; if (!P || !(P.shards > 0) || _ci.rec.beaten[r.id]) return 0;
+    return (typeof elementsHad !== "undefined" && elementsHad.has(P.egg)) || circuitRoster().some(a => a.element === P.egg) ? P.shards : 0;
 }
 // AND ITS ELEMENT'S WARD (build 2026-11-17ju; the owner, 2026-12-11, of the resistance cards' source: "Both", the packs and the challenger of that element; docs/WARD-CARDS.md): kept for good at once
 // (js/cards.js equipGrant, as a card bought), said over the robot. The id of the ward given, or null (a style with no ward, or a ward of an element not in the game yet)
@@ -515,11 +537,12 @@ function circuitWardPrize(r) {
 // the tutorial runs, whichever Carrier is beaten; the average taken when the box is shown and the egg made; with no follower at all, the Carrier's own level; the line in its box (a Carrier's
 // approved tutorial line, CIRCUIT_TUTORIAL.lines.gift, else CIRCUIT.egg.line); one egg waiting at a time (a second Carrier beaten meanwhile gives none); the quest box's words.
 // every follower you own (the roster as the save keeps it, js/facilitysave.js followerRosterSnapshot): its level
-function circuitRosterLevels() {
+function circuitRosterLevels() { return circuitRoster().map(a => a.level || 1); }
+function circuitRoster() {
     const out = [], live = typeof followers !== "undefined" ? followers : [], mine = a => a && !a.dead && !a.sacrificed && a.isFollower && a.team === "green" && !a.isRival && !a._ctShow;
-    for (const a of live) if (mine(a)) out.push(a.level || 1);
-    if (typeof actors !== "undefined") for (const a of actors) if (mine(a) && a.returningToCrystal && live.indexOf(a) < 0) out.push(a.level || 1);
-    if (typeof respawnQueue !== "undefined") for (const e of respawnQueue) if (e && !e.sacrificed) out.push(e.level || 1);
+    for (const a of live) if (mine(a)) out.push(a);
+    if (typeof actors !== "undefined") for (const a of actors) if (mine(a) && a.returningToCrystal && live.indexOf(a) < 0) out.push(a);
+    if (typeof respawnQueue !== "undefined") for (const e of respawnQueue) if (e && !e.sacrificed) out.push(e);
     return out;
 }
 function circuitEggLevel(r) { const L = circuitRosterLevels(); if (!L.length) return Math.max(1, (r && r.def && r.def.level) || 1); return Math.max(1, Math.round(L.reduce((s, v) => s + v, 0) / L.length)); }

@@ -238,7 +238,7 @@ function cardUltTurnEnd() {
     for (const m of _cbSquad().concat(_cb.foes)) { const J = m && m.jellyShield; if (J && J._cbTurns > 0 && --J._cbTurns <= 0) J.until = 0; }   // (a robot's forms' too: R4)   // (a jelly shield's turns: its last over, it is gone)
     if (typeof techReefs !== "undefined") for (const O of techReefs) {   // (REEF PILLAR: a turn's mending of yours near it, then a turn less to stand)
         if (!(O._cbTurns > 0)) continue;
-        if (typeof healUnit === "function" && typeof followers !== "undefined") for (const a of followers) { if (!a || a.dead || a.team !== "green" || !(a.maxHealth > 0) || !(a.health < a.maxHealth)) continue; if (O.parts.some(c => Math.hypot(a.x - c.x, a.y - c.y) <= c.r + O.mendReach && _csSees(c.x, c.y, a.x, a.y))) healUnit(a, a.maxHealth * O.mend * (N / O.every), O.by); }
+        if (typeof healUnit === "function" && typeof followers !== "undefined") for (const a of mendSide(O.by)) { if (!a || a.dead || !(a.maxHealth > 0) || !(a.health < a.maxHealth)) continue; if (O.parts.some(c => Math.hypot(a.x - c.x, a.y - c.y) <= c.r + O.mendReach && _csSees(c.x, c.y, a.x, a.y))) healUnit(a, a.maxHealth * O.mend * (N / O.every), O.by); }
         if (--O._cbTurns <= 0) O.until = typeof _techFrame === "function" ? _techFrame() : 0;
     }
     cardUltGate(null); _cuResquare();

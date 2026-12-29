@@ -82,6 +82,14 @@ const CIRCUIT_DECKS = {
         { energy: { metal: 10 }, tactics: { precision_cut: 3, blood_thinner: 1, charge: 2, heavy_blow: 2, finish: 1, raw_power: 1, hold_the_line: 1 } },
         { energy: { metal: 11 }, tactics: { hammered_in: 3, layered_steel: 3, brace: 1, iron_supplement: 1, hand_me_down: 1, battering_ram: 1, precision_cut: 1, hold_the_line: 1 } },
         { energy: { metal: 12 }, tactics: { hammered_in: 3, layered_steel: 2, brace: 1, iron_supplement: 1, hand_me_down: 1, battering_ram: 2, shrapnel: 2, hold_the_line: 1 } } ] },
+    // OUT OF OFFICE (WARDEN; SUNDEW a Brawler, THORNWHIP a Mage, STONEPETAL a Technician; the owner, 2026-12-29): MEND first on whoever is hurt, CLEANSE, RESTORE for the whole side, STAND FIRM on one nearly
+    // out; HEAVY BLOW and FINISH while they are well, BLOOM BURST (it heals as it hits) from her second stage, PERENNIAL and HEAVY PETAL at her last. Not SECOND SPRING or EARLY BLOOM (you pick their cards: no
+    // robot can: docs/FACILITY-CIRCUIT.md §4), nor LATE BLOOM. The agent's decks, PROVISIONAL.
+    outofoffice: { stages: [
+        { energy: { blossom: 10 }, tactics: { mend: 3, cleanse: 1, restore: 1, stand_firm: 1, heavy_blow: 2, finish: 1, hold_the_line: 1 } },
+        { energy: { blossom: 10 }, tactics: { mend: 3, cleanse: 1, restore: 1, stand_firm: 1, bloom_burst: 1, heavy_blow: 2, finish: 1, hold_the_line: 1 } },
+        { energy: { blossom: 11 }, tactics: { mend: 3, cleanse: 1, restore: 2, stand_firm: 1, bloom_burst: 2, heavy_blow: 1, finish: 1, hold_the_line: 1 } },
+        { energy: { blossom: 12 }, tactics: { mend: 3, cleanse: 1, restore: 2, stand_firm: 2, bloom_burst: 2, perennial: 1, heavy_petal: 1, hold_the_line: 1 } } ] },
     // THE ARENA'S FOUR, A DECK FOR EACH OF ITS FOUR STAGES (the owner, 2026-12-18: "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; "Build from the
     // drafts"; docs/FACILITY-CIRCUIT.md §2.12). Their cards are §2.9's draft (never approved) as nearly as today's cards and the robots' side allow: the draft's cards a robot cannot play yet
     // (a block card, a card that moves its own form, a second turn) and the ones the game has not are left out and listed in §4, stage RI; today's cards of the same archetype stand in.
@@ -166,12 +174,14 @@ const CIRCUIT_PLAY = {
     // the one that struck it, stays within `line` hexes of where it began, blocks when hurt or on guard), and its Brawler hammers cards on till it wears `forge` PLATES, though it could strike. The rules the
     // agent's, PROVISIONAL
     metal: { blocks: false, prey: "wound", late: { stage: 3, play: { blocks: true, prey: "avenge", hurtBlocks: 0.6, line: 2, guards: true, forge: 2 } } },
+    // WARDEN (OUT OF OFFICE, blossom; §2.8's style, "Heals its hurt creatures first and outlasts you; strikes when they are well."): `mend`: before anything else a form heals whoever of its side is hurt
+    // (_ccWarden, CIRCUIT_WARDEN), and SEEDFALL and a full SWEET SCENT are cast for its hurt; the rest strike the one of yours nearest them all, and block when hurt. The rules the agent's, PROVISIONAL
+    blossom: { blocks: true, prey: "nearest", mend: true },
     other: { blocks: true, prey: "front" },
 };
 // ITS PLAY AT THE STAGE IT IS ON: a style with a `late` changes to that from its stage on (SIR SALVAGE's, after two wins over him); every other style is the same at every stage. True of a robot whose play has changed (js/circuit.js: its words)
 function circuitPlayLate(r) { const D = r && (r.def || r), L = D && CIRCUIT_PLAY[D.style] ? CIRCUIT_PLAY[D.style].late : null; return !!L && typeof circuitStageOf === "function" && circuitStageOf(D.id) >= L.stage; }
 function circuitPlayOf(def) { const P = CIRCUIT_PLAY[def.style] || CIRCUIT_PLAY.other; return circuitPlayLate(def) ? P.late.play : P; }
-// (WARDEN, blossom: no robot of theirs yet; its plan is written with its robot, §2.8.)
 // ONE DECK, A HAND OF SIX, THE DRAW BY INSTINCT (the owner, 2026-12-19, of the robots: "Yes, same rule"): its hand at most its own Instinct level, six at the top (2026-12-20, as yours,
 // js/cardbattle.js _cbHandMax; it was six at every level), its round's draw its own Instinct level (1 at the start, 6 at the top, off the top); its cards stay in its hand (DECK_RULE, _cbPile*).
 // THE HAND'S RAISES (2026-12-20, "Same rules if they hold one"): UPLINK, SLEIGHT and LUCKY DRAW raise its cap and draw as yours if its holder or forms carry one (none does today).
@@ -205,11 +215,11 @@ const CIRCUIT_DECK88 = { on: true, energy: 4, lower: 4, tactics: { jab: 2, hunke
     // growing by stage"; "The element's signature cards"; "Keep the 4 levels lower"). Till the tournament each robot still plays DOUBLE EIGHT's deck, with `own` of its own element's cards in it at
     // the arena's stages 1, 2, 3 (2, 3, 4 kinds; the first two twice, so 4, 5, 6 cards), the first of its `sig` list, each in place of one of `out` in order (the brand's whole-turn cards, which a
     // robot plays least: RAIN CHECK, SPARE CHANGE, SNACK, then HUDDLE, then the second STEADY and HUNKER), so the deck keeps its 14 cards and its 4 energy. `sig`: the cards that show the element's trick, the cheap ones first, every one a card of that robot's own deck:
-    // FIRE burns, ICE puts a card on ice, GROUND digs, WATER recycles, ROCK fills its own discard pile, METAL forges, CORE holds, TOXIC dumps your deck, ELECTRIC draws, FLUX trades.
+    // FIRE burns, ICE puts a card on ice, GROUND digs, WATER recycles, ROCK fills its own discard pile, METAL forges, CORE holds, TOXIC dumps your deck, ELECTRIC draws, FLUX trades, BLOOM heals.
     // Not in the tutorial's battles (`tut`). The counts, the cards and their order, and what each replaces: THE AGENT'S, PROVISIONAL.
     own: [2, 3, 4], twice: 2, out: ["rain_check", "spare_change", "snack", "huddle", "steady", "hunker"],   // (`twice`: the first two of its list come twice, so they are met: with one of each, over sixty battles played out, a robot held one about once a battle and played almost none)
     sig: { carrier_fire: ["heat_seeker", "feed_the_fire", "nothing_left_to_lose", "flashpoint"], carrier_ice: ["cold_storage", "cold_case", "snowball", "permafrost"], brak: ["tremor_step", "pay_dirt", "cave_in"],
-        suds: ["breakwater", "wash_away", "spring_tide", "high_water"], gravel: ["dump_truck", "heavy_load", "landslide"], salvage: ["hammered_in", "layered_steel", "iron_supplement", "hand_me_down"],
+        suds: ["breakwater", "wash_away", "spring_tide", "high_water"], gravel: ["dump_truck", "heavy_load", "landslide"], salvage: ["hammered_in", "layered_steel", "iron_supplement", "hand_me_down"], outofoffice: ["mend", "stand_firm", "bloom_burst", "restore"],
         carrier_core: ["brace", "intercept", "nest_egg", "pushback"], carrier_toxic: ["hazmat", "seep", "expiration_date", "bad_batch"], carrier_electric: ["kindle", "live_feed", "capacitor", "amped"],
         carrier_flux: ["lost_and_found", "swap", "deja_vu", "void_pull"] } };
 // a robot's DOUBLE EIGHT deck at the arena's stage: the brand's cards with its element's signature cards in place of the first of `out` (above)
@@ -268,7 +278,7 @@ function _ccEvolve(R) {
     if (typeof circuitTutorialRobotBeep === "function") circuitTutorialRobotBeep("evolve");   // (and its readout over it: BZZT)
     return a;
 }
-function circuitCardsEnd() { if (typeof circuitTutorialLessonEnd === "function") circuitTutorialLessonEnd(); const R = _ccRob(); if (!R) return; for (const a of _cb.foes || []) if (a) { a._cbModsOn = null; a._cbTeamShield = false; a._cbTeamSoft = 0; a._cbSpare = null; a._cbRoll = 0; a._cbRollN = 0; a._cbHitRound = 0; a._ccWhy = null; } _cb.rob = null; }
+function circuitCardsEnd() { if (typeof circuitTutorialLessonEnd === "function") circuitTutorialLessonEnd(); const R = _ccRob(); if (!R) return; for (const a of _cb.foes || []) if (a) { a._cbModsOn = null; a._cbTeamShield = false; a._cbTeamSoft = 0; a._cbSpare = null; a._cbRoll = 0; a._cbRollN = 0; a._cbHitRound = 0; a._ccWhy = null; a._cbFirm = false; a._cbFirmBy = null; } _cb.rob = null; }
 
 // ── ITS ENERGY: on a form, in the hand; paying as yours pays (HAND FIRST, THEN THE RIGHT EDGE, the owner, 2026-12-19, js/cardbattle.js _cbEnPlan: the needed element from the hand if there,
 //    else the form's first of it; then the hand, another element's before the form's own; then the form's energy from its first. Before 2026-12-19: its energy first, then the hand) ──
@@ -312,7 +322,7 @@ function circuitEnergyGive(a, el, n) { const R = _ccRob(); if (!R || !a || a.dea
 // takes in 2 of yours (a spread Secondary: 60% of a basic hit to each, so one alone is less than its basic hit) or 1 (one that is no spread: a Technician's, a GROUND form's), aimed where it takes in
 // the most (its prey first on a tie). It casts nothing while its robot saves (CHANNELER off its surge; QUAKE's DUSTJAW short of SINKHOLE's cost). Never cast by a robot: TUNNEL and TUNNEL NETWORK
 // (only your followers go through a tunnel: a gap), DUSTJAW's SINKHOLE by this path (QUAKE's own, above).
-const CIRCUIT_CAST = { ultMin: 2, moveMin: 2, oneMin: 1, near: 3, never: { tunnel: 1 }, neverUlt: { dustjaw: 1, dustfeeler: 1 }, empty: { self: 1, copies: 1, fort: 1, decoy: 1, wall: 1, area: 1, spot: 1, stones: 1, lane: 1 } };   // (lane: the ACCELERATOR BUG's FAST LANE, friends only)   // (stones: CAPSTONE's RING OF STONES)
+const CIRCUIT_CAST = { heal: 0.2, healMin: 1, ultMin: 2, moveMin: 2, oneMin: 1, near: 3, never: { tunnel: 1 }, neverUlt: { dustjaw: 1, dustfeeler: 1 }, empty: { self: 1, copies: 1, fort: 1, decoy: 1, wall: 1, area: 1, spot: 1, stones: 1, lane: 1 } };   // (lane: the ACCELERATOR BUG's FAST LANE, friends only)   // (stones: CAPSTONE's RING OF STONES)
 function _ccShape(a, kind, id, aim) { if (typeof sideAct !== "function" || typeof cardShapeFor !== "function") return null; try { return sideAct("red", () => cardShapeFor(a, kind, id, aim)); } catch (e) { return null; } }
 function _ccTile(c) { const h = cardHex(c[0], c[1]); return { x: h[0], y: h[1], tile: true }; }
 // its best aim for that attack from where it stands: { aim, n (yours in its shape), S }; null when it cannot be cast at all
@@ -342,6 +352,8 @@ function _ccCast(R, a, play, prey, yours, kind, must, reach) {
         const id = kind === "move" ? c.id : null, cost = cardBattleCost(a, kind, id); if (!_ccCan(a, cost, null)) continue;
         const B = _ccAim(a, kind, id, prey, yours); if (!B) continue;
         if (must && (B.aim && !B.aim.tile ? B.aim !== must : B.S.mask.indexOf(must) < 0)) continue;
+        // (AN ATTACK THAT HEALS, SEEDFALL and a full SWEET SCENT, 2026-12-29: cast for `healMin` of its own forms in its hexes that lack `heal` of their health, one more for a form that could strike; it takes in none of yours)
+        const alt = B.def.alt ? B.def.alt(a) : null; if (alt ? alt.heal : B.def.heal) { const n = _ccForms().filter(b => _cbHurt(b) >= CIRCUIT_CAST.heal && B.S.eff && (b === a || B.S.eff.some(t => { const q = _cbSq(b); return Math.hypot((t.x === undefined ? t[0] : t.x) - q[0], (t.y === undefined ? t[1] : t.y) - q[1]) < 0.3; }))).length; if (n < CIRCUIT_CAST.healMin + (reach ? 1 : 0)) continue; best = { kind, id, aim: B.aim, cost, n: 0 }; break; }   // (healing first)
         const empty = !!CIRCUIT_CAST.empty[B.def.kind] && !B.S.mask.length; if (empty && reach) continue; const need = kind === "ult" ? Math.min(CIRCUIT_CAST.ultMin, yours.length) : typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(a, id) ? Math.min(CIRCUIT_CAST.moveMin, yours.length) : CIRCUIT_CAST.oneMin;
         if (empty ? !near : B.n < need) continue;
         if (!best || B.n > best.n) best = { kind, id, aim: B.aim, cost, n: B.n };
@@ -698,6 +710,7 @@ function _ccPlan() {
         const noCast = N.noCast.has(a);
         if (N.herd && N.herd.by === a && _ccCastAt(R, a, play, "move", "boulder", N.herd.aim)) continue;   // (QUAKE's HERDING: its ADOBE's BOULDER on the one of yours farthest out; no card on it)
         const must = N.setter && N.setter !== a && N.before(N.setter, a) ? (N.slowOn || N.pulled) : null;   // (a striker after its setter: at the one set up)
+        if (R.P.mend && _ccWarden(R, N, a, play, reach, forms, yours, afford)) continue;   // (WARDEN: the hurt first)
         if (!noCast) _ccCast(R, a, play, prey, yours, "ult", must, reach);   // (R4: its Ultimate first, when it is worth casting)
         if (!play.cast) {
         // MARK on its prey in reach when another form of its side acts after it and can strike that one this round (HUNTER: one marks, the next strikes)
@@ -788,6 +801,26 @@ function _ccRock(R, N, a, play, reach, keep, afford) {
 // AGENT'S, PROVISIONAL. (JAB as a step in and a hit was tried first: a free second action, which made some robots stronger than their own decks do.)
 function _ccTake(R, a, id) { if (R.tc.hand.indexOf(id) < 0) return false; const C = CARD_CHANCE[id], fed = C.burnHand ? _ccFeedPick(R, id, _ccCost(a, id), 0, _ccForms()) : null; if (C.burnHand && !fed) return false; const paid = (C.iceNeed ? _ccPayOn : _ccPay)(a, _ccCost(a, id), _ccOwn(id)); if (!paid) return false; _ccUse(id, "", a, paid); if (fed) _ccBurnFed(R, fed); return true; }   // (PERMAFROST: from the blocker's own energy first, so the ICE energy in its bank keeps its card on ice)
 function _ccBurnFed(R, fed) { const L = fed.kind === "energy" ? R.en.hand : R.tc.hand, i = L.indexOf(fed.id); if (i < 0) return false; L.splice(i, 1); if (fed.pile) (fed.kind === "energy" ? R.en.used : R.tc.used).push(fed.id); else cardBurnAdd(R, fed.id); return true; }   // (FEED THE FIRE, FIREWALL, CAUTERIZE: its card burned; HURL: discarded)
+// WARDEN'S HEALING CARDS, ITS AS YOURS (OUT OF OFFICE, 2026-12-29; WHEN THE AGENT'S, PROVISIONAL: CIRCUIT_WARDEN, shares of a form's full health): STAND FIRM on its most hurt form once that one is under `firm`
+// and one of yours can come at it; MEND by a form within the card's reach of one that lacks `mend`, that one the most hurt there; RESTORE or PERENNIAL once two forms lack `all` each (PERENNIAL once it heals
+// `spring`); CLEANSE by a form near one with `harm` harmful statuses. A form that could strike heals only while no other has healed this round, so its side never all stands and heals; and what one
+// form's card will heal is counted, so the next does not heal the same wound
+const CIRCUIT_WARDEN = { firm: 0.35, mend: 0.25, all: 0.12, spring: 0.09, harm: 2 };
+function _ccWarden(R, N, a, play, reach, forms, yours, afford) {
+    const W = CIRCUIT_WARDEN, due = N.healed || (N.healed = new Map()); if (N.freeOnly.has(a) || (reach && N.wards > 0)) return false;
+    const lack = b => Math.max(0, _cbHurt(b) - (due.get(b) || 0)), most = L => L.slice().sort((p, q) => lack(q) - lack(p))[0], add = (b, s) => due.set(b, (due.get(b) || 0) + s);
+    for (const id of ["stand_firm", "mend", "restore", "perennial", "cleanse"]) { if (R.tc.hand.indexOf(id) < 0) continue; const C = CARD_CHANCE[id], way = _ccWay(id, 1, afford); if (way === null) continue;
+        const near = C.near ? forms.filter(b => _cbHexDist(a, b) <= C.near) : forms, share = C.restore || (C.spring ? cardSpringShare(C, R) : 0); let to = null;
+        if (C.firm) { to = most(forms); if (!to || N.firm || to.health > to.maxHealth * W.firm || lack(to) < 1 - W.firm || !_ccThreat(to, yours)) continue; }
+        else if (C.mend) { to = most(near); if (!to || lack(to) < W.mend) continue; }
+        else if (C.cleanse) { to = near.slice().sort((p, q) => _cbStatusCount(q) - _cbStatusCount(p))[0]; if (!to || N.clean === to || _cbStatusCount(to) < W.harm) continue; }
+        else if ((C.spring && share < W.spring) || forms.filter(b => lack(b) >= W.all).length < Math.min(2, forms.length)) continue;
+        const paid = _ccWayPay(a, id, way); if (!paid) continue; _ccUse(id, way, a, paid); play.act = id; play.way = way; play.paid = paid; play.why = null;
+        if (C.firm) N.firm = to; else if (C.mend) add(to, C.mend); else if (C.cleanse) N.clean = to; else for (const b of forms) add(b, share);
+        N.wards = (N.wards || 0) + 1; return true; }
+    return false;
+}
+function _ccAlly(a, near, score) { let best = null, bv = -Infinity; for (const b of _ccForms()) { if (near && _cbHexDist(a, b) > near) continue; const v = score(b); if (v > bv) { bv = v; best = b; } } return best; }   // (as js/cardbattle.js _cbAllyPick, its side's)
 // CAUTERIZE AND COLD PACK, ITS AS YOURS (2026-12-28, the company plan; WHEN THE AGENT'S, PROVISIONAL): the turn of a form that could only walk, or of a Mage with no energy for its basic hit, or of one under half its health whatever it could do, once it lacks what the
 // card heals (CAUTERIZE: or carries two harmful statuses); CAUTERIZE with a card to burn that it could not play, COLD PACK with a card worth keeping and room on its ice
 function _ccCare(R, N, a, play, reach, keep, forms, yours, afford) {
@@ -995,6 +1028,11 @@ function circuitCardsSlot(a, prey, glitch) {
         else if (C.forge) { what = forgeIn(a, play.forge || []); play.forge = null; }   // (METAL's, as yours: js/forge.js)
         else if (C.shrap || C.thin || C.swallow) what = forgeAct(C, a, _ccYours());
         else if (C.care) { const k = cardCare(a, C); what = "HEALED " + Math.round(C.care * 100) + "%" + (k ? " · " + k + (k === 1 ? " STATUS" : " STATUSES") + " GONE" : ""); }   // (CAUTERIZE, COLD PACK, as yours)
+        else if (C.mend) { const b = _ccAlly(a, C.near, _cbHurt); if (b) healUnit(b, b.maxHealth * C.mend, a); what = (b ? _cbLogName(b) : "IT") + " HEALED " + Math.round(C.mend * 100) + "%"; }   // (MEND, CLEANSE, RESTORE, PERENNIAL and STAND FIRM, as yours)
+        else if (C.cleanse) { const b = _ccAlly(a, C.near, _cbStatusCount), n = b ? _cbTcWash(b) : 0; what = n ? n + (n === 1 ? " STATUS" : " STATUSES") + " OFF " + _cbLogName(b) : "NOTHING TO TAKE OFF"; }
+        else if (C.restore) { let n = 0; for (const b of _ccForms()) { healUnit(b, b.maxHealth * C.restore, a); n += circuitEnergyGive(b, b.element, 1) || 0; } what = "ITS WHOLE SIDE HEALED " + Math.round(C.restore * 100) + "% \u00b7 +" + n + " ENERGY"; }
+        else if (C.spring) { const s = cardSpringShare(C, R); for (const b of _ccForms()) healUnit(b, b.maxHealth * s, a); what = "ITS WHOLE SIDE HEALED " + Math.round(s * 100) + "%"; }
+        else if (C.firm) { const b = _ccAlly(a, 0, _cbHurt); if (b) { b._cbFirm = true; b._cbFirmBy = a; } what = (b ? _cbLogName(b) : "IT") + " CANNOT FALL BELOW 1 HEALTH"; }
         else if (C.snack) { healUnit(a, a.maxHealth * C.snack, a); what = "HEALED " + Math.round(C.snack * 100) + "%"; }   // (SNACK, SPARE CHANGE, RAIN CHECK, as yours)
         else if (C.spare) { const k = circuitEnergyGive(a, ENERGY_NONE, C.spare); cardSpareOn(a, k); what = "+" + k + " NEUTRAL ENERGY"; }
         else if (C.rain) { const k = cardDraw(a, C.rain, C.name); what = "DRAWS " + k; }

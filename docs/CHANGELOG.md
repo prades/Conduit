@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Not stamped · branch `claude/element-chart` · OUT OF OFFICE, BLOOM's ROBOT, IN THE CASINO
+- **The owner:** "OUT OF OFFICE: build her"; "level 7"; "shards instead"; "draft them".
+- **She is there:** a hula dancer made of pink light and petals on a floating disc with a lei round it, dancing in the Casino, then drifting to another spot. SUNDEW, THORNWHIP and STONEPETAL, level 7. She heals first and strikes when they are well. Beaten, her picture breaks up, comes back and bows.
+- **The first win:** a BLOOM egg, or 60 shards where you have BLOOM; a BLOOM energy card; BLOOM's ward. HIT and STAND have words and tips on her.
+- **A fault mended with her:** BLOOM's healing (each hit's MEND, SEEDFALL, SWEET SCENT, PINK THICKET, REEF PILLAR) healed your followers whoever cast it; it heals its caster's side now.
+- **The talking box and a robot's card** say BLOOM, not BLOSSOM.
+- What is the agent's, PROVISIONAL, and what is open: `CONVERSION.md` §15, *As built*.
+- **Files:** `view3d/hulabot.js`, `view3d/hulamesh.js` (made), `design/robots/bake-hula.js`, `design/robots/render-outofoffice.js`, `js/circuit.js`, `js/circuitcards.js`, `js/elements.js`, `js/evolution.js`, `js/cardults.js`, `js/techabilities.js`, `js/clinic.js`, `js/dialogue.js`, `js/cardfan.js`, `view3d/gameview.js`, `img/hud/robot-outofoffice.png`.
+- **Verified:** `circuit` (her body, her prize, her drifting, new), `cardbattle` (WARDEN, new), `clinic`, `deck88`, `arenabots`, `wards`, `metalcards`, `damage`, `infodex`, `images`, `bundle`, `engineplan` and others pass; seen in a real browser in the Casino and at the start of a battle, no page error. **Not verified:** the full run; a whole battle against her played by hand; on an iPad.
+
 ### Build `2026-12-29e` · branch `claude/element-chart` (merged with main's `2026-12-29d`; to main on the owner's "Push dj too", 2026-12-29) · THE NEW DUSTJAW
 - **The owner:** "B is perf"; "DUSTJAW: build him"; "DUSTJAW: Crushing"; "DUSTJAW: 2 hexes".
 - **DUSTJAW** is an insect of chipped grey rock in place of the worm, SPINE-LEGGED. HOOD CHOMP (Crushing); **BULLDOZE** in FROM UNDER's place (the first enemy in 3 hexes pushed 2, more damage when something stops it); **DIGS IN** in ANCHORED's (30% less damage while he has not moved this round); SINKHOLE a plain pit. A robot's plays by the same rules. He is on the title screen.
