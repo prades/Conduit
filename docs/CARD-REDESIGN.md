@@ -786,6 +786,22 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - **Not measured:** how much the five add over whole battles.
 - **Found with it, and fixed:** a poison's, burn's or wound's own damage used up a block card's one free hit (PERFECT BLOCK, BASTION, HUNKER and others) before anyone struck. It was so before these cards. A block card now waits for a real blow.
 
+### 6.16 SMOKE BOMB: smoke over the whole field for three turns (the owner, 2026-12-29; **Implemented**, branch `claude/friendly-thompson-w581x0`, not on main)
+**The owner:** "Do we have cards that only last a few te[r]ms like residence cards because I think it'd be cool to have like a smoke bomb card that lowers accuracy for a few terms". By question box: where, **"The whole battlefield"**; whose, **"Everyone, both sides"**; how long, **"3 turns, thinning out"**; how much, **"30 less"** (a 95% shot becomes 65%). Of its look: **"It doesn't need a dramatic battle aesthetic"**.
+
+| Card | Element | Cost | Rarity | What it does |
+|---|---|---|---|---|
+| SMOKE BOMB | FLUX | 2 | REFINED | its turn: everyone's ACCURACY, on both sides, is 30 less this round, 20 less the next, 10 less the last. Then the smoke clears |
+
+**As built** (`js/smokebomb.js`; its hooks in `js/cardbattle.js` and `js/circuitcards.js`; `view3d/attacks_smoke.js`; tests `tests/smokebomb.js`). *What the picks left open was settled by the agent; every line here is provisional.*
+- **What feels it:** every roll of ACCURACY: a single-target attack, and each link of a chain. What rolls none is as sure as ever: a spread attack, a blast, FOCUS, STEADY, SIGHTLINE's Basic, HEAT SEEKER on a BURNING enemy, the cube's own SHOOT and SMASH. The INTELLIGENCE roll on an enemy that moved is not touched.
+- **It lies beside a RESONANCE,** and replaces none (THIN AIR's 10 less and the smoke's add up). Another SMOKE BOMB starts the smoke again at its thickest; two never add up.
+- **It is on the field as you lay the card down,** so the chances you see while planning are true; taken back or undone before END TURN, the field is as it was.
+- **ELSEWHERE's,** so NEVER HERE is its trait. It is of no archetype, so it wears ELSEWHERE's own violet and earns no Instinct.
+- **Its look, quiet on the owner's word:** a line at the top of the screen (ACCURACY −30 · 3 TURNS LEFT · BOTH SIDES) and about eighteen small puffs of cloud round the edge of the field, about ten the second turn, four the last; none over the middle, smaller beside a creature. No flash, no wave. (The agent's first try, a bank of large clouds over the whole field, was dropped before it was ever on the branch.)
+- **The robots** play it by the same rules: `FACILITY-CIRCUIT.md` §4.
+- **Not measured:** what it is worth over whole battles.
+
 ## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; of building the draft with the agent's three picks: "That sounds great."; **Implemented** in build `2026-11-17zn`, `js/habits.js`; as built, at the end)
 What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, provisional.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.
 

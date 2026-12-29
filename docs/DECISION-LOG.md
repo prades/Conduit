@@ -34,6 +34,14 @@ This is the index for significant approved design and technical decisions. Detai
 - **Then, of the first list:** "I think these are good challenges, but I would like something easier", healing with the company's cards and gathering energy the examples; of the second: "build the company challenges".
 - **The agent's, provisional:** the minimum of 8 cards, 5% a level, the shards, the words. `CARD-REDESIGN.md` §5.2.
 
+### 2026-12-29 — SMOKE BOMB: smoke over the whole field for three turns, on both sides
+- **The owner:** "a smoke bomb card that lowers accuracy for a few terms"; by question box "The whole battlefield", "Everyone, both sides", "3 turns, thinning out", "30 less"; of its look, "It doesn't need a dramatic battle aesthetic".
+- **The agent's, provisional:** its cost, company and element, and the rest of `CARD-REDESIGN.md` §6.16.
+
+### 2026-12-29 — A deck card wears the colour of what it does
+- **The owner:** "Each of these company cards should be a different color for the different types of archetypes that it represents"; two archetypes "split colors", none "the company color"; "Every company"; then "The green for movement looks toxic".
+- **Supersedes:** a deck card's frame in its company's colour whatever it does (2026-12-25), and MOVE's green on the edge tab (2026-12-28): orange now. `CARD-MAKERS.md` §4g.
+
 ### 2026-12-29 — NEWPEAK keeps its cards fresh, passes its poison on, and has four cards that poison your own creature
 - **The owner,** by question box: "STAYS FRESH", "PASS IT ON"; then "Should build cards that poison the user with that combo": of four drafts all four (DOUBLE DOSE, HEAD RUSH, COLD SWEAT, BITTER END), the poison "2 turns".
 - **Supersedes:** NEWPEAK's pack promising one REFINED or better (2026-12-28): it has a PRECISION card now, so one PRECISION or better like the rest.

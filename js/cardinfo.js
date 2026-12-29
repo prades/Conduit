@@ -154,6 +154,7 @@ const CARD_INFO_TACTIC = {
     shatter_tc:    () => ["Slow it first: PIERCE does it for certain, an ice follower's hit " + _ciOdds() + " of the time.", "An ally slowed it earlier", "It is not SLOWED: nothing happens"],
     // flux
     swap:          ["The ally keeps its own turn, so it can still attack from its new place.", "A hurt ally is at the front", "Both stand safely"],
+    smoke_bomb:    ["Only attacks that can miss feel it. Spread attacks, FOCUS and STEADY do not.", "You use spread attacks, or need to live a round", "Yours are single shots"],
     smoke_step:    ["Mages cannot aim at it from afar while the smoke holds.", "It is hurt and Mages are near", "It could finish an enemy"],
     bait:          ["The enemy's turn goes to this follower, so your hurt ones are left alone.", "A healthy follower can take the hit", "It is hurt: this is its turn, so no BLOCK"],
     void_pull:     ["BLINDED enemies miss half their attacks, and it works before they act.", "On their hardest hitter", "It would land beside a hurt follower"],

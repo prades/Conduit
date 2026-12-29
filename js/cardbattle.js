@@ -229,7 +229,7 @@ function _cbDiceRound() {
 }
 function _cbBegin(foe, far) {
     _cb.mkRan = false; if (typeof marketBattleBegin === "function") marketBattleBegin();   // (THE CARD MARKET: what this battle uses, from nothing: js/cardmarket.js)
-    _cb.res = null; _cb.idle = null; _cb.big = null; _cb.fit = _cb.fitNow = _cb.fitJ = _cb.camLast = _cb.camDrawn = _cb.openAt = null; _cb.fitWait = 0; _cbPin.clear(); _cbPinAt = -1; _cb.inst = _cbInstFresh(); _cbDiceBegin(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear(); _cb.sparks = []; _cb.waves = [];   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
+    _cb.res = null; _cb.haze = null; _cb.idle = null; _cb.big = null; _cb.fit = _cb.fitNow = _cb.fitJ = _cb.camLast = _cb.camDrawn = _cb.openAt = null; _cb.fitWait = 0; _cbPin.clear(); _cbPinAt = -1; _cb.inst = _cbInstFresh(); _cbDiceBegin(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear(); _cb.sparks = []; _cb.waves = [];   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
     _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.squad = _cbSquadNow(); _cb.out = new Set(); _cb.slots = new Map(); _cb.lay = null; _cb.snap = false; _cb.grudge = new Map(); _cb.pushQ = [];
     _cb.foes = _cbGroup(foe); _cb.target = foe; _cb.t = _cbF(); _cb.startHit = false; _cbCentre(); _cbSettle();
     if (typeof circuitCardsBegin === "function") circuitCardsBegin();   // (A CIRCUIT ROBOT'S CARDS: its deck, hand and Instinct, js/circuitcards.js)
@@ -903,6 +903,7 @@ function _cbReadSpeed() { _cbRead.speed = _cbRead.speed === 1 ? 2 : _cbRead.spee
 function _cbReadMarks() {
     const out = [];
     if (_cb.res) out.push({ text: "RESONANCE · " + _cb.res.C.name + " — all battle, both sides", cls: "res" });
+    if (typeof cardHaze === "function" && cardHaze()) out.push({ text: "SMOKE BOMB · " + cardHazeSay(), cls: "res" });
     for (const u of _cbFighters()) { if (!u || u.dead || !(u.health > 0)) continue; const bits = [];
         for (const [k, w] of CB_LOG_STATUS) if ((k === "frozen" ? !!u[k] : u[k] > 0) && bits.indexOf(w) < 0) bits.push(w + (typeof u[k] === "number" && u[k] > 90 ? " " + Math.ceil(u[k] / 120) + "R" : ""));
         if (u._cbBlock) bits.push("BLOCKING");
@@ -2238,6 +2239,7 @@ function _cbYourTurn() {
     for (const [f, c] of _cb.charge) { if (!_cbAlive(f)) { _cb.charge.delete(f); continue; } c.left--; if (c.left > 0 && !CARD_BATTLE.showAll) _cb.acted.add(f); }   // (still charging: its turn is a moment of CHARGING, _cbWaitBeat; charged: it fires at its turn. It passed unseen before build 2026-11-17fb)
     _cb.round++; if (_cb.round === 1) _cb.log = []; _cbLogAdd("ROUND " + _cb.round, "round"); _cbDiceRound(); if (typeof passivesRoundStart === "function") passivesRoundStart();   // (PASSIVES: COLD SNAP snapshot, EVENT SHADOW, js/passives.js)
     _cbEquipRound();   // (REGROWTH SAC, DYNAMO: THE EQUIP CARDS IN A BATTLE)
+    if (typeof cardHazeRound === "function") cardHazeRound();   // (SMOKE BOMB: thinner, or gone)
     if (_cb.res && _cb.res.round < _cb.round) cardBattleRoundWave();   // (THE RESONANCE WAVE: a smaller one each round while it lasts)
     for (const f of _cbSquad()) if (f) _cbSureArm(f, false);   // (SURE THING placed in a round its follower did not attack: its ×3 waits on the next attack)
     for (const f of _cbSquad()) if (f) { f._cbSpeedPt = !CARD_BATTLE.noPoints && cardBattleFast(f, true); f._cbAtk = 0; if (f._cbSpeedPt) f._cbExtra = (f._cbExtra || 0) + 1; }   // (SPEED: a FAST one's second action point this round)
@@ -3319,6 +3321,8 @@ const CARD_CHANCE = {
     // NEWPEAK'S FIVE (the owner, 2026-12-29: of its PRECISION card "PASS IT ON", then "Should build cards that poison the user with that combo", and of the agent's four drafts, all of them, "2 turns"; docs/CARD-REDESIGN.md
     // §6.15; js/cardburn.js, "SIDE EFFECTS"). side: the follower that plays it is POISONED so many turns; bitter: that share of damage for each different harmful status on the attacker; pass: every harmful status on
     // your whole squad goes to one enemy. The drafts' costs and numbers as the owner picked them; the words the agent's
+    // SMOKE BOMB (the owner, 2026-12-29: "a smoke bomb card that lowers accuracy for a few terms"; js/smokebomb.js, docs/CARD-REDESIGN.md §6.16). haze: the points of ACCURACY it takes from everyone, a round at a time
+    smoke_bomb:    { name: "SMOKE BOMB", tc: 5, el: "flux", role: null, cost: 2, self: true, haze: [30, 20, 10], tgt: "Both sides", shape: "all", face: "<<Both sides:>> ACCURACY {{−30}} this round, {{−20}} the next, {{−10}} the last. Then the smoke clears." },
     pass_it_on:    { name: "PASS IT ON", tc: 5, el: "toxic", role: null, cost: 3, target: true, pass: true, tgt: "1 enemy", shape: "one", face: "Every harmful status on your whole squad jumps to this enemy." },
     double_dose:   { name: "DOUBLE DOSE", tc: 5, el: "toxic", role: null, cost: 1, attack: true, mult: 2, side: 2, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{double}} damage. <<But:>> your follower is [[POISONED]] for {{2 turns}}." },
     bitter_end:    { name: "BITTER END", tc: 5, el: "toxic", role: null, cost: 2, attack: true, mult: 1, bitter: 0.5, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+50%}} damage for each different harmful status on your follower." },
@@ -3936,7 +3940,7 @@ function _cbRolls(u, t, single, moved, pass, kind) {
     // ACCURACY both sides; SIGHTLINE's Basic cannot miss ACCURACY (INTELLIGENCE still rolls). FOCUS above skips both, as before.
     const dead = _cbModFlag(u, kind || "basic", "deadReck"), sight = kind === "basic" && u._cbSightR === _cb.round;
     const ps = typeof passivesRolls === "function" ? passivesRolls(u, t, moved) : { force: false, skip: false };   // (PERMAFROST AIM / SPLIT ATTENTION, js/passives.js)
-    if (single && !sight) { let pa = cardBattleAcc(u); if (typeof diceKitAccCut === "function") pa -= diceKitAccCut(t);   /* (HALF BURIED) */ if (_cbResKey() === "thin_air") pa -= 0.10; if (u._cbHairR === _cb.round && u._cbHairOk !== _cb.round) pa -= 0.10; if (dead) pa = Math.min(pa, 0.85); pa = Math.max(0, Math.min(1, pa));
+    if (single && !sight) { let pa = cardBattleAcc(u); if (typeof diceKitAccCut === "function") pa -= diceKitAccCut(t);   /* (HALF BURIED) */ if (_cbResKey() === "thin_air") pa -= 0.10; if (typeof cardHazeCut === "function") pa -= cardHazeCut();   /* (SMOKE BOMB) */ if (u._cbHairR === _cb.round && u._cbHairOk !== _cb.round) pa -= 0.10; if (dead) pa = Math.min(pa, 0.85); pa = Math.max(0, Math.min(1, pa));
         if (pa < 1 && !(_cbRnd() < pa)) { if (typeof passivesMissed === "function") passivesMissed(u, t); return { by: u, t, said: false, p: pa, acc: true, whole: true, pass: !!pass }; } }
     if ((moved || ps.force) && !dead && !ps.skip) { const pc = cardBattleIntel(u); if (!(_cbRnd() < pc)) { if (typeof passivesMissed === "function") passivesMissed(u, t); return { by: u, t, said: false, p: pc, whole: !!single, pass: !!pass }; } }
     return null;
@@ -3947,7 +3951,7 @@ function _cbRolls(u, t, single, moved, pass, kind) {
 // status or push on it) and the chain goes on to the next as it would have. INTELLIGENCE is not rolled per link (a chain is not single-target); a moved first target keeps its own roll as before.
 // FOCUS: no roll. A 100% form takes no die. BY SPEED only, as ACCURACY.
 function cardBattleChain(u, kind, id) { if (!u || (kind !== "basic" && kind !== "move" && kind !== "ult")) return false; const d = typeof cardShapeDef === "function" ? cardShapeDef(u, kind, id) : null; return !!d && d.kind === "chain"; }
-function _cbChainArm(u, kind, id) { const p = Math.min(1, cardBattleAcc(u)); _cb.chain = u && !(u._cbFocus > 1 || u._cbSteady) && p < 1 && cardBattleChain(u, kind, id) ? { by: u, p, kind, rolled: new Map() } : null; }
+function _cbChainArm(u, kind, id) { const p = Math.max(0, Math.min(1, cardBattleAcc(u) - (typeof cardHazeCut === "function" ? cardHazeCut() : 0)));   /* (SMOKE BOMB: each link too) */ _cb.chain = u && !(u._cbFocus > 1 || u._cbSteady) && p < 1 && cardBattleChain(u, kind, id) ? { by: u, p, kind, rolled: new Map() } : null; }
 function _cbChainMiss(t) {   // a link of the chain in play reaches `t`: its roll (made once), true on a miss
     const K = _cb.chain; if (!K || !t || _cb.phase !== "on" || t === K.by || t.dead) return false;
     if (!(_cbMine(K.by) ? _cb.foes.indexOf(t) >= 0 : !!_cb.squad && _cb.squad.indexOf(t) >= 0)) return false;
@@ -5274,6 +5278,7 @@ function _cbTcPlace0(f, id, target, on) {   // a tactic card of the hand placed 
         if (C.half > 0) f._cbJabR = _cb.round;   // (JAB: its attacks this round at half)
         if (C.twice || C.ap) { f._cbExtra = (f._cbExtra || 0) + 1; f._cbTwo = _cb.round; what = C.name + " \u00b7 TWO TILES THIS ROUND: AN ORDER ON ITS 1ST, AN ORDER ON ITS 2ND" + (C.free2 ? ", THE 2ND FREE" : ""); word(f, "2 ORDERS", elCol); }   // (ADRENALINE, DOUBLE TIME; QUICK STEP, 2026-12-06: one action point)
         if (C.free2) f._cbFree2 = (f._cbFree2 || 0) + 1;   // (DOUBLE TIME: its second order paid nothing, _cbFree2Now)
+        if (C.haze) { what = cardHazePlay(f, id, C, keep) || what; word(f, C.name, SMOKE_BOMB.col); }   // (SMOKE BOMB: js/smokebomb.js)
         if (C.res) { what = cardBattleResonancePlay(f, id, C) || what; word(f, C.name, RESONANCE.col); }   // (RESONANCE: on the field for the battle, the one there replaced)
         const w2 = _cbTcSelf(f, C, live, mates, word); if (w2) what = w2;   // (THE NEXT SET's cards of their own effect)
         what += cardWaySay(C) + (packOff ? " \u00b7 MULTIPACK \u22121" : ""); ring(f, C.guard && !C.counter ? CARD_BATTLE_BLOCK.col : C.rally || C.mend || C.restore || C.cleanse || C.firm || C.spring ? "#7dff9a" : elCol);
@@ -5475,7 +5480,7 @@ function cardBattleTcRefund(f, id) {   // a tactic card placed on f taken back (
     _cb.guarded = _cbSquad().some(g => g && g._cbBlock);
     const toH = r.paid ? (r.paid.hand ? r.paid.hand.length : 0) + (_cb.undoing ? 0 : (r.paid.onNew || []).filter(Boolean).length) : 0; if (_cb.en && r.paid) _cbEnRefund(f, r.paid, !_cb.undoing);   /* (UNDO: a step at a time, so energy attached this round goes back onto it, where it was) */   // (the energy paid for it back: the hand's and what was attached this round to the hand, "the energy spent on it this turn will be returned to the hand" (the owner, 2026-12-05); what it held from earlier rounds onto it in its place, "only return energy that was placed this turn" (2026-12-19). Before 2026-12-19 all of it to the hand)
     if (r.inst > 0 && _cb.inst) _cb.inst.level = Math.min(INSTINCT.top, _cb.inst.level + r.inst);   // (DEAD MAN'S SWITCH: its Instinct back)
-    if (C.ice) cardIceRefund(r); if (C.trade) cardTradeRefund(r); if (C.pick) cardPickRefund(r); _cbTcBack(id, r.way, r.rnd); const packed = cardPackSettle(owes); if (r.wrecked) cardWreckBack(_cb, r.wrecked); if (r.fed) cardFedBack(r.fed);   /* (WRECKING BALL's six, back in the pile; FEED THE FIRE, HURL: the card it took too) */ instinctUnaction(f, "chance", id);
+    if (C.ice) cardIceRefund(r); if (C.trade) cardTradeRefund(r); if (C.pick) cardPickRefund(r); _cbTcBack(id, r.way, r.rnd); const packed = cardPackSettle(owes); if (r.wrecked) cardWreckBack(_cb, r.wrecked); if (r.haze) cardHazeBack(r); if (r.fed) cardFedBack(r.fed);   /* (WRECKING BALL's six, back in the pile; FEED THE FIRE, HURL: the card it took too) */ instinctUnaction(f, "chance", id);
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "REFUNDED", color: "#ffe733", size: 13, life: 50, vy: -0.04 });
     _cb.say = { text: lab + " \u00b7 " + C.name + " TAKEN BACK" + (toH ? " \u00b7 " + toH + " ENERGY TO YOUR " + _cbEnWhere() : "") + (r.paid && r.paid.length > toH ? " \u00b7 " + (r.paid.length - toH) + " BACK ON IT" : "") + packed, until: _cbF() + 120 }; _cbRefresh(); return true;
 }
@@ -5732,7 +5737,8 @@ function cardBattleScreen() {
       _cbSweep(E, T);   // (THE GLASS LOOK: your turn's band)
       if (E.end) { const on = planOn() && !_cb.playing && !!T && T.who === "you"; if (E.end._on !== on) { E.end._on = on; E.end.style.visibility = on ? "visible" : "hidden"; } }   // (away, its place kept: RUN over it does not move, game.html .cb-acts)
       if (E.inst) { const I = _cb.inst, on = instinctOn(), dw = on && cardBattleDeckOn() ? " \u00b7 DRAW " + cardBattleDrawN() + " A ROUND" : "", it = on && I.level >= INSTINCT.top ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 TOP" + dw : on ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 " + "\u25cf".repeat(Math.floor(I.ticks)) + (I.ticks % 1 ? "\u25d0" : "") + "\u25cb".repeat(Math.max(0, INSTINCT.perLevel - Math.ceil(I.ticks))) + dw : "";   /* (the strip: the level, its ticks, the round's draw; the top's +1 ACTION gone, 2026-12-19) */ if (E.inst._t !== it) { E.inst._t = it; E.inst.textContent = it; } }
-      if (E.res) { const R = cardBattleResonance(), rt = R ? "RESONANCE \u00b7 " + R.name + " \u00b7 " + R.line + " \u00b7 BOTH SIDES" : ""; if (E.res._t !== rt) { E.res._t = rt; E.res.innerHTML = R ? "<b>RESONANCE \u00b7 " + _cbEsc(R.name) + "</b><span>" + _cbEsc(R.line) + " \u00b7 BOTH SIDES</span>" : ""; } }   // (RESONANCE: the one on the field, while it lasts; its words in two lines, between the camera's buttons and the enemies)
+      if (E.res) { const R = cardBattleResonance(), Z = typeof cardHaze === "function" ? cardHaze() : null, zs = Z ? cardHazeSay() : "", rt = (R ? "RESONANCE \u00b7 " + R.name + " \u00b7 " + R.line + " \u00b7 BOTH SIDES" : "") + (Z ? (R ? " \u00b7 " : "") + Z.name + " \u00b7 " + zs : "");
+        if (E.res._t !== rt) { E.res._t = rt; E.res.innerHTML = (R ? "<b>RESONANCE \u00b7 " + _cbEsc(R.name) + "</b><span>" + _cbEsc(R.line) + " \u00b7 BOTH SIDES</span>" : "") + (Z ? '<b class="smk">' + _cbEsc(Z.name) + "</b><span>" + _cbEsc(zs) + "</span>" : ""); } }   // (SMOKE BOMB's under it, or alone)   // (RESONANCE: the one on the field, while it lasts; its words in two lines, between the camera's buttons and the enemies)
       if (E.speed) { const on = !!_cb.playing && _cb.sqAll.length > 0, cur = _cb.slot;   // (BY SPEED: the round's order while it plays out, both sides mixed, the one acting lit; nothing of it while you plan)
         const st = on ? '<i class="cb-sph">BY SPEED</i>' + _cb.sqAll.map(s => { const down = s.side === "foe" ? !_cbFoeOk(s.u) : !_cbAlive(s.u); return '<i class="cb-sp ' + s.side + (s === cur ? " now" : s.done ? " done" : "") + (down ? " down" : "") + '"><b>' + s.n + '</b>' + _cbEsc(_cbLogName(s.u)) + (s.word ? " \u00b7 " + s.word : "") + '</i>'; }).join("") : "";
         if (E.speed._t !== st) { E.speed._t = st; E.speed.innerHTML = st; } }
