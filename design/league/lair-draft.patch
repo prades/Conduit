@@ -1,0 +1,43 @@
+diff --git a/tools/view3d.js b/tools/view3d.js
+index e476b273..d557d388 100644
+--- a/tools/view3d.js
++++ b/tools/view3d.js
+@@ -24,7 +24,7 @@ function jobs() {
+ }
+ function sources() {
+   const S = LAB.sources();
+-  return { forms: S.forms, models: S.models, map: ['view3d/gamemap.js'], look: [R2 + '/kit.js', R2 + '/chamber.js', R2 + '/styles.js', LIVE + '/floor.js', 'view3d/channelbridges.js', 'view3d/sewerdress.js', 'view3d/core.js'], view: ['design/clay/claypass.js', 'view3d/undergroundstage.js', 'view3d/attacks_fire.js', 'view3d/attacks_ice.js', 'view3d/attacks_electric.js', 'view3d/attacks_toxic.js', 'view3d/attacks_flux.js', 'view3d/attacks_core.js', 'view3d/attacks_bloom.js', 'view3d/attacks_water.js', 'view3d/attacks_ground.js', 'view3d/attacks_rock.js', 'view3d/attacks_metal.js', 'view3d/attacks_tech.js', 'view3d/attacks_smoke.js', 'view3d/attacks.js', 'view3d/lowcam.js', 'view3d/robot.js', 'view3d/clinicbots.js', 'view3d/carrierdoor.js', 'view3d/salvagebot.js', 'view3d/hulamesh.js', 'view3d/hulabot.js', 'view3d/mudpupmesh.js', 'view3d/mudpups.js', 'view3d/norefundsbody.js', 'view3d/leaguering.js', 'view3d/dummy.js', 'view3d/statuses.js', 'view3d/fields.js', 'view3d/evolveroom.js', 'view3d/indexstage.js', 'view3d/titlestage.js', 'view3d/gameview.js'] };
++  return { forms: S.forms, models: S.models, map: ['view3d/gamemap.js'], look: [R2 + '/kit.js', R2 + '/chamber.js', R2 + '/styles.js', LIVE + '/floor.js', 'view3d/channelbridges.js', 'view3d/sewerdress.js', 'view3d/core.js'], view: ['design/clay/claypass.js', 'view3d/undergroundstage.js', 'view3d/attacks_fire.js', 'view3d/attacks_ice.js', 'view3d/attacks_electric.js', 'view3d/attacks_toxic.js', 'view3d/attacks_flux.js', 'view3d/attacks_core.js', 'view3d/attacks_bloom.js', 'view3d/attacks_water.js', 'view3d/attacks_ground.js', 'view3d/attacks_rock.js', 'view3d/attacks_metal.js', 'view3d/attacks_tech.js', 'view3d/attacks_smoke.js', 'view3d/attacks.js', 'view3d/lowcam.js', 'view3d/robot.js', 'view3d/clinicbots.js', 'view3d/carrierdoor.js', 'view3d/salvagebot.js', 'view3d/hulamesh.js', 'view3d/hulabot.js', 'view3d/mudpupmesh.js', 'view3d/mudpups.js', 'view3d/norefundsbody.js', 'design/league/lair-looks.js', 'view3d/leaguering.js', 'view3d/dummy.js', 'view3d/statuses.js', 'view3d/fields.js', 'view3d/evolveroom.js', 'view3d/indexstage.js', 'view3d/titlestage.js', 'view3d/gameview.js'] };
+ }
+ function build() {
+   const S = sources(), ts = LAB.loadTs(), one = f => '/* ' + f + ' */\n' + LAB.strip(ts, rd(f), f) + '\n;\n';
+diff --git a/view3d/gameview.js b/view3d/gameview.js
+index afb5c851..aae5abdb 100644
+--- a/view3d/gameview.js
++++ b/view3d/gameview.js
+@@ -231,7 +231,11 @@ const GAMEVIEW = (function () {
+     gem.rotation.y = f0 * (0.010 + (1 - hp) * 0.012); gem.position.y = gy0 + Math.sin(f0 * 0.012) * ((tank && tank.rise) || 12) / UPX;
+     for (const q of bub) q.b.position.y = span[0] + ((q.y - span[0] + f0 / 60 * q.v) % (span[1] - span[0])); }
+ 
+-  const patched = new Set(); world.g.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) if (m && !m.isShaderMaterial && !patched.has(m)) { patched.add(m); m.onBeforeCompile = lightPatch; } });
++  const LAIR = typeof LAIR_KIND === 'string' ? (() => { const L = lairLooks(LAIR_KIND), tx = c => { const t = new T.CanvasTexture(c); t.wrapS = T.RepeatWrapping; t.encoding = T.sRGBEncoding; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return t; }; return { wall: [tx(L.wall), tx(L.wallGlow)], floor: [tx(L.floor), tx(L.floorGlow)] }; })() : null;
++  function lairPatch(kind) { return sh => { lightPatch(sh); sh.uniforms.tLair = { value: LAIR[kind][0] }; sh.uniforms.tLairG = { value: LAIR[kind][1] }; sh.uniforms.lairW = { value: kind === 'wall' ? 1 : 0 }; sh.uniforms.lairAll = { value: typeof LAIR_ALL !== 'undefined' && LAIR_ALL ? 1 : 0 };
++    sh.vertexShader = 'varying vec3 vLP; varying vec3 vLN;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvLP = (modelMatrix * vec4(transformed, 1.0)).xyz; vLN = mat3(modelMatrix) * normal;');
++    sh.fragmentShader = 'uniform sampler2D tLair; uniform sampler2D tLairG; uniform float lairW; uniform float lairAll; varying vec3 vLP; varying vec3 vLN;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec3 lairE = vec3(0.0); { float lr = distance(vLP.xz, power.xy); if (power.w > 0.5 && lr < 12.6) { vec2 lu = vec2(atan(vLP.x - power.x, vLP.z - power.y) * 8.0 / 6.2831853, lairW > 0.5 ? (vLP.y + 1.018) / 2.398 : clamp((lr - 9.62) / 2.73, 0.0, 1.0)); vec4 a = sRGBToLinear(texture2D(tLair, lu)); diffuseColor.rgb *= a.rgb; lairE = sRGBToLinear(texture2D(tLairG, lu)).rgb; } else if (lairAll > 0.5) { vec2 tn = normalize(vec2(vLN.z, -vLN.x) + 1e-5); float fz = abs(mod(vLP.z / 2.73, 2.0) - 1.0) * 0.86 + 0.07; vec2 lu = lairW > 0.5 ? vec2(dot(vLP.xz, tn) / 9.7, vUv.y) : vec2(vLP.x / 9.7, fz); diffuseColor.rgb *= sRGBToLinear(texture2D(tLair, lu)).rgb; lairE = sRGBToLinear(texture2D(tLairG, lu)).rgb; } else {\n#include <map_fragment>\n} }').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lairE;'); }; }
++  const patched = new Set(); world.g.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) if (m && !m.isShaderMaterial && !patched.has(m)) { patched.add(m); m.onBeforeCompile = m.userData.lair && LAIR ? lairPatch(m.userData.lair) : lightPatch; } });
+ 
+   // ── THE BATTLE STAGE (js/battlestage.js; docs/BATTLE-STAGE.md; the owner, 2026-12-12: "the tiles of the floor that the battle started, and some cosmetic items and furniture of the suiting
+   // environment"; "Edges only, looks"): while a battle is on the stage (GM.stage), its floor is laid in the look of the place the battle started, and that place's furniture stands round the field.
+diff --git a/view3d/sewerdress.js b/view3d/sewerdress.js
+index 207efb74..0318b5ad 100644
+--- a/view3d/sewerdress.js
++++ b/view3d/sewerdress.js
+@@ -140,7 +140,7 @@ function sewerDress(w, lab) {
+     capT: new T.MeshStandardMaterial({ map: capTex, roughness: 0.9, vertexColors: true }), stubSide: new T.MeshStandardMaterial({ map: stubSideTex, roughness: 0.85, vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+     stubTop: new T.MeshStandardMaterial({ map: capTex, roughness: 0.9, vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }), capEdge: std('#aaa798', { roughness: 0.85 }), sdMass: std('#33332d', { roughness: 0.9 }), riser: new T.MeshStandardMaterial({ map: stubSideTex, roughness: 0.85, vertexColors: true }),
+   };
+-  M.decal.userData.noInk = true;
++  M.decal.userData.noInk = true; M.wall.userData.lair = 'wall'; M.floor.userData.lair = 'floor';
+   const hex = m => m && m.color ? m.color.getHexString() : '';
+   // the floor builder's own steel and amber (design/style-evolution/live/floor.js, in linear light), and the arch's dark: rusted iron and rusted steel, stone
+   const RECOL = { '526377': M.iron, '0b0f15': M.rust, '05080b': M.iron, '400604': M.rustLt, 'e2700a': M.rustLt, '1e2126': M.stoneArch };
