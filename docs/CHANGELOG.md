@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29aa` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29z`; not on main) · EVERY CARD RANKED AND REPRICED, AND FOUR ENERGY CARDS AT A PRICE
+### Build `2026-12-29ab` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29z`; not on main) · EVERY CARD RANKED AND REPRICED, AND FOUR ENERGY CARDS AT A PRICE
 - **The owner:** "a mathematical-based simulation of the battles and a readout stat list of all the cards, playable cards, and we should rank them and update the pricing on them and ban any that are standouts" (`CARD-MARKET.md` §2e).
 - **The prices:** each tactic card but the class cards starts in the market where 12,573 battles played by the computer put it. 72 cost more, 82 less, 5 the same. The class cards are left out, now and in later tests (the owner: "Class cards don't get the treatment"). OVERDRAFT climbs the most (90 to 133); SMOKE BOMB (150 to 96) and COLD SWEAT fall the most. A save keeps what its own battles moved a card by. The list: `cardranks.html`.
 - **OVERDRAFT IS BANNED,** the one card over the line: out of the packs and the card shop, on ACE's shelf, played only in The Underground. The owner: "For banned cards they're used in the underground for now with banned slapped on the artwork." **BANNED is stamped in red across the picture** of all five banned cards.

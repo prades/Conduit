@@ -28,7 +28,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **The owner:** "Make cards that provide energy but take your next turn, or cut your attack/hp stacker too"; "It's a good dynamic to be strong it's fun"; SNOOZE BUTTON: "Wait one turn get 2 energy wait the turn after", "Gets to move/attack that charged round". `CARD-REDESIGN.md` §6.17.
 - **The class cards are left out** of the ranking, its prices and future tests (the owner: "Class cards don't get the treatment, they're out of future tests").
 - **OVERDRAFT banned**, the fifth banned card, and BANNED stamped across every banned card's picture (the owner: "For banned cards they're used in the underground for now with banned slapped on the artwork. They're rules will be investigated").
-- Build `2026-12-29aa`, on its branch.
+- Build `2026-12-29ab`, on its branch.
 
 ### 2026-12-29 — SUDS's mission is one big MUD PUP that swallowed a little follower
 - **The owner:** "replace the mission that suds gives you to just find one mud, pup, and battle it and beat it"; by question boxes: belly flop; one big one; "Ground water and poison, unpredictable", all three at once with an attack of each ("classified as all of them"; "It shouldn't change colors"; the first build's change each round superseded the same day); burps up mud; a giant wave; the class you lack; "MUD PUP replaces them all".
