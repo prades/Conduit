@@ -163,6 +163,10 @@ function sewerDress(w, lab) {
   const lamps = [], seen = [];
   const wallFace = (x, y) => { for (let d = 0; d <= 4; d++) for (const [dx, dy] of DIRS) { const cx = Math.round(x) + dx * d, cy = Math.round(y) + dy * d; if (!dry(K(cx, cy))) continue; const b = w.band.get(K(cx + dx, cy + dy)); if (b && !b.header && (ids.has(b.own) || !cellAt.has(K(cx + dx, cy + dy)))) return { cx, cy, dx, dy, b }; } return null; };
   for (const rec of recs) for (const d of rec.decor || []) { if (d.kind !== 'light' && d.kind !== 'wall_light') continue; if (/brood|falls/.test(d.id)) continue;   // (the brood's and the falls' are their glow, not a lamp)
+    // (a light by the Round Junction's curved wall: its lamp on the wall itself, facing in. It hung on the square blocks behind the curve, which are gone since they stuck out through it, 2026-12-29)
+    if (d.at && w.roundWall && w.roundWall.length) { let p = null, pd = 1.6; for (const q of w.roundWall) { const e = Math.hypot(q.at[0] - d.at[0], q.at[1] - d.at[1]); if (e < pd) { pd = e; p = q; } }
+      const c = p && [0.6, 1.1].map(t => [Math.round(p.at[0] + p.n[0] * t), Math.round(p.at[1] + p.n[1] * t)]).find(q => dry(K(q[0], q[1])));
+      if (c) { if (seen.some(s => Math.hypot(s[0] - c[0], s[1] - c[1]) < 2.5)) continue; seen.push(c); const fy = floorY.get(K(c[0], c[1])), [nx, nz] = p.n, [wx, wz] = p.at; lamps.push({ x: wx + nx * 0.1, y: fy + WALL_H * 0.66, z: wz + nz * 0.1, nx, nz, wx, wz, fy, b: p, cx: c[0], cy: c[1], turn: -Math.atan2(nz, nx) }); continue; } }
     const at = d.at || [(d.a[0] + d.b[0]) / 2, (d.a[1] + d.b[1]) / 2], f = d.at ? wallFace(at[0], at[1]) : wallFace(at[0] + (d.a[0] === d.b[0] ? 0.5 : 0), at[1] + (d.a[1] === d.b[1] ? 0.5 : 0)); if (!f) continue;
     if (seen.some(s => Math.hypot(s[0] - f.cx, s[1] - f.cy) < 2.5)) continue; seen.push([f.cx, f.cy]);
     const fy = floorY.get(K(f.cx, f.cy)), wx = f.cx + f.dx * 0.5, wz = f.cy + f.dy * 0.5;
@@ -202,7 +206,7 @@ function sewerDress(w, lab) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2)); return new T.Mesh(g, mat); };
   // the lamps: an iron bracket, a cage, the bulb; the glow on the wall round it (on the wall's group: it sinks with it), its warm pool on the floor
   for (const L of lamps) { const par = L.b && L.b.G ? L.b.G.g : addTo(cellAt.get(K(L.cx, L.cy))), gp = new T.Group(); gp.userData.swAdded = true;
-    const ax = L.wx + L.nx * 0.13, az = L.wz + L.nz * 0.13; box(L.nx ? 0.26 : 0.06, 0.06, L.nz ? 0.26 : 0.06, M.iron, L.wx + L.nx * 0.12, L.y + 0.12, L.wz + L.nz * 0.12, gp);
+    const ax = L.wx + L.nx * 0.13, az = L.wz + L.nz * 0.13, arm = box(L.turn !== undefined || L.nx ? 0.26 : 0.06, 0.06, L.turn === undefined && L.nz ? 0.26 : 0.06, M.iron, L.wx + L.nx * 0.12, L.y + 0.12, L.wz + L.nz * 0.12, gp); if (L.turn !== undefined) arm.rotation.y = L.turn;
     const cage = new T.Mesh(new T.CylinderGeometry(0.06, 0.15, 0.1, 8), M.iron); cage.position.set(ax + L.nx * 0.08, L.y + 0.08, az + L.nz * 0.08); gp.add(cage);
     const bulb = new T.Mesh(new T.SphereGeometry(0.1, 8, 6), M.bulb); bulb.position.set(ax + L.nx * 0.08, L.y - 0.04, az + L.nz * 0.08); bulb.userData.noInk = true; gp.add(bulb);
     const wc = C.lamp.map(v => v * C.glow), vq = (cx, cy, cz, hw, hh, col) => { const tx = -L.nz, tz = L.nx, o = 0.012; quadAt(gp, M.decal, [[cx - tx * hw + L.nx * o, cy - hh, cz - tz * hw + L.nz * o], [cx + tx * hw + L.nx * o, cy - hh, cz + tz * hw + L.nz * o], [cx + tx * hw + L.nx * o, cy + hh, cz + tz * hw + L.nz * o], [cx - tx * hw + L.nx * o, cy + hh, cz - tz * hw + L.nz * o]], col).userData.noInk = true; };

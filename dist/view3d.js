@@ -33430,7 +33430,7 @@ function buildLabFloor(lab, P0, how) {
     const B0 = live ? -0.5 : -0.12, cellH = new Map();
     g.add(rest);
     let ROUND = null;
-    const RINGS = new Set();
+    const RINGS = new Set(), roundWall = [];
     if (live) {
         const RING = recs.filter(r => /^sd_junction_(ring_[we]|nest)$/.test(r.id) && r.poly), nest = RING.find(r => /nest$/.test(r.id));
         if (nest && RING.length > 1) {
@@ -34218,6 +34218,8 @@ function buildLabFloor(lab, P0, how) {
                 else
                     outs.push([E, e.o, away(E, e.o, mid)]);
             }
+            if (RINGS.has(rec.id))
+                roundWall.push({ at: pm, n: m1, G });
             const sdW = isSd(rec.id), cap = G.sdCap || (G.sdCap = quads()), sTop2 = sdW ? sdTop : labTop, sFace2 = sdW ? sdFace : labFace;
             if (rock) {
                 curvedOff.push(Math.max(...[a, b].map(q => Math.abs((q[0] - w.a[0]) * (w.b[1] - w.a[1]) - (q[1] - w.a[1]) * (w.b[0] - w.a[0])) / w.L)));
@@ -35377,7 +35379,7 @@ function buildLabFloor(lab, P0, how) {
             for (let y = Math.floor(crystal[1] - padR); y <= Math.ceil(crystal[1] + padR); y++)
                 if (Math.hypot(x - crystal[0], y - crystal[1]) < padR - 0.15)
                     blocked.add(K(x, y));
-    return { g, rest, rooms, railGaps, sewer, groundAt, curved: curvedOff, order: recs.map(r => r.id), parts: ch ? ch.parts : {}, props, sentries, doors, groups: [...groups.values()], band, aprons, stubs, crystal, padR, bb, roomAt: (x, y) => roomAt.get(K(Math.round(x), Math.round(y))) || null,
+    return { g, rest, rooms, railGaps, sewer, groundAt, curved: curvedOff, roundWall, order: recs.map(r => r.id), parts: ch ? ch.parts : {}, props, sentries, doors, groups: [...groups.values()], band, aprons, stubs, crystal, padR, bb, roomAt: (x, y) => roomAt.get(K(Math.round(x), Math.round(y))) || null,
         blocked, edges, walkable: (x, y) => roomAt.has(K(x, y)) && !blocked.has(K(x, y)),
         settle() { const m = stubs.material[0]; m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1; } };
 }
@@ -36188,6 +36190,25 @@ function sewerDress(w, lab) {
                 continue;
             if (/brood|falls/.test(d.id))
                 continue;
+            if (d.at && w.roundWall && w.roundWall.length) {
+                let p = null, pd = 1.6;
+                for (const q of w.roundWall) {
+                    const e = Math.hypot(q.at[0] - d.at[0], q.at[1] - d.at[1]);
+                    if (e < pd) {
+                        pd = e;
+                        p = q;
+                    }
+                }
+                const c = p && [0.6, 1.1].map(t => [Math.round(p.at[0] + p.n[0] * t), Math.round(p.at[1] + p.n[1] * t)]).find(q => dry(K(q[0], q[1])));
+                if (c) {
+                    if (seen.some(s => Math.hypot(s[0] - c[0], s[1] - c[1]) < 2.5))
+                        continue;
+                    seen.push(c);
+                    const fy = floorY.get(K(c[0], c[1])), [nx, nz] = p.n, [wx, wz] = p.at;
+                    lamps.push({ x: wx + nx * 0.1, y: fy + WALL_H * 0.66, z: wz + nz * 0.1, nx, nz, wx, wz, fy, b: p, cx: c[0], cy: c[1], turn: -Math.atan2(nz, nx) });
+                    continue;
+                }
+            }
             const at = d.at || [(d.a[0] + d.b[0]) / 2, (d.a[1] + d.b[1]) / 2], f = d.at ? wallFace(at[0], at[1]) : wallFace(at[0] + (d.a[0] === d.b[0] ? 0.5 : 0), at[1] + (d.a[1] === d.b[1] ? 0.5 : 0));
             if (!f)
                 continue;
@@ -36302,8 +36323,9 @@ function sewerDress(w, lab) {
     for (const L of lamps) {
         const par = L.b && L.b.G ? L.b.G.g : addTo(cellAt.get(K(L.cx, L.cy))), gp = new T.Group();
         gp.userData.swAdded = true;
-        const ax = L.wx + L.nx * 0.13, az = L.wz + L.nz * 0.13;
-        box(L.nx ? 0.26 : 0.06, 0.06, L.nz ? 0.26 : 0.06, M.iron, L.wx + L.nx * 0.12, L.y + 0.12, L.wz + L.nz * 0.12, gp);
+        const ax = L.wx + L.nx * 0.13, az = L.wz + L.nz * 0.13, arm = box(L.turn !== undefined || L.nx ? 0.26 : 0.06, 0.06, L.turn === undefined && L.nz ? 0.26 : 0.06, M.iron, L.wx + L.nx * 0.12, L.y + 0.12, L.wz + L.nz * 0.12, gp);
+        if (L.turn !== undefined)
+            arm.rotation.y = L.turn;
         const cage = new T.Mesh(new T.CylinderGeometry(0.06, 0.15, 0.1, 8), M.iron);
         cage.position.set(ax + L.nx * 0.08, L.y + 0.08, az + L.nz * 0.08);
         gp.add(cage);

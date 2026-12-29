@@ -132,7 +132,7 @@ function buildLabFloor(lab, P0, how) {
   // is put on half-tile lines, so the ring came out a lumpy many-sided shape. Here, for the drawing only: the corners of the ring's and the nest's outlines that lie on its outer or its inner
   // circle are put on that circle, and every edge between two of them is an arc of short pieces (its walls and rails the same). A corner another room shares (where a walkway, a passage or
   // the channel meets the ring) stays where it is, so nothing gapes there. Nothing of the map or of where one walks changes.
-  let ROUND = null; const RINGS = new Set();   // (the Round Junction's centre, its inner circle and its pool's room, for the pool's bowl: below)
+  let ROUND = null; const RINGS = new Set(), roundWall = [];   /* (roundWall: the ring's curved wall, a piece at a time, for the lamps on it: view3d/sewerdress.js) */   // (the Round Junction's centre, its inner circle and its pool's room, for the pool's bowl: below)
   if (live) { const RING = recs.filter(r => /^sd_junction_(ring_[we]|nest)$/.test(r.id) && r.poly), nest = RING.find(r => /nest$/.test(r.id));
     if (nest && RING.length > 1) { const bb = nest.poly.reduce((q, p) => [Math.min(q[0], p[0]), Math.min(q[1], p[1]), Math.max(q[2], p[0]), Math.max(q[3], p[1])], [1e9, 1e9, -1e9, -1e9]), C = [(bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2];
       const dist = p => Math.hypot(p[0] - C[0], p[1] - C[1]), med = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)], RI = med(nest.poly.map(dist)), RO = med(RING.filter(r => r !== nest).flatMap(r => r.poly.map(dist)).filter(d => d > RI + 1.2));
@@ -399,6 +399,7 @@ function buildLabFloor(lab, P0, how) {
       for (const [e, E, O, end, nbr, ue] of [[eA, a, oa, i === 0, pcs[i - 1], ua], [eB, b, ob, i === N - 1, pcs[i + 1], ub]]) {
         if (!end) { if (nbr.G !== G || Math.abs(nbr.z - z) > 1e-4) outs.push([E, O, ue]); continue; }
         if (e.wedge) { plans.push([E, e.o, e.wedge]); outs.push([e.o, e.wedge, away(e.o, e.wedge, mid)], [e.wedge, E, away(e.wedge, E, mid)]); } else outs.push([E, e.o, away(E, e.o, mid)]); }
+      if (RINGS.has(rec.id)) roundWall.push({ at: pm, n: m1, G });
       const sdW = isSd(rec.id), cap = G.sdCap || (G.sdCap = quads()), sTop2 = sdW ? sdTop : labTop, sFace2 = sdW ? sdFace : labFace;   // (THE HEXAGON GROUND FLOOR's: the lab's pale cut, not the sewers' dark concrete)
       if (rock) {   // (THE ROUND ARENA's: the same solid in rock; its stub the pale cut a rock block leaves; no neon seam)
         curvedOff.push(Math.max(...[a, b].map(q => Math.abs((q[0] - w.a[0]) * (w.b[1] - w.a[1]) - (q[1] - w.a[1]) * (w.b[0] - w.a[0])) / w.L)));
@@ -750,7 +751,7 @@ function buildLabFloor(lab, P0, how) {
   let padR = 1.2; if (ch && ch.parts.pad) { const box = new T.Box3().setFromObject(ch.parts.pad); padR = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2; }
   if (crystal) for (let x = Math.floor(crystal[0] - padR); x <= Math.ceil(crystal[0] + padR); x++) for (let y = Math.floor(crystal[1] - padR); y <= Math.ceil(crystal[1] + padR); y++) if (Math.hypot(x - crystal[0], y - crystal[1]) < padR - 0.15) blocked.add(K(x, y));
 
-  return { g, rest, rooms, railGaps, sewer, groundAt, curved: curvedOff, order: recs.map(r => r.id), parts: ch ? ch.parts : {}, props, sentries, doors, groups: [...groups.values()], band, aprons, stubs, crystal, padR, bb, roomAt: (x, y) => roomAt.get(K(Math.round(x), Math.round(y))) || null,
+  return { g, rest, rooms, railGaps, sewer, groundAt, curved: curvedOff, roundWall, order: recs.map(r => r.id), parts: ch ? ch.parts : {}, props, sentries, doors, groups: [...groups.values()], band, aprons, stubs, crystal, padR, bb, roomAt: (x, y) => roomAt.get(K(Math.round(x), Math.round(y))) || null,
     blocked, edges, walkable: (x, y) => roomAt.has(K(x, y)) && !blocked.has(K(x, y)),
     // (after the look has changed the materials: the stubs' sides lie in the walls' faces, and give way to them)
     settle() { const m = stubs.material[0]; m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1; } };
