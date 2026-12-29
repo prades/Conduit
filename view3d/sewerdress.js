@@ -320,8 +320,8 @@ function sewerDress(w, lab) {
   // its reach's edge; none past it (a bare crack may still be there: a crack needs no light). LIT_R and the fall-off are the agent's
   const LIT_R = 3.5, lampD = (x, y) => { let d = 1e9; for (const L of lamps) d = Math.min(d, Math.hypot(L.cx - x, L.cy - y)); return d; }, litK = (x, y) => { const d = lampD(x, y); return d <= 1.5 ? 1 : d <= LIT_R ? 1 - 0.6 * (d - 1.5) / (LIT_R - 1.5) : 0; };
   // the wall faces: every dry tile's side onto a wall (a block of the band that is not a room's), in runs along each line at one floor height
-  // (none behind HIT and STAND's furniture, design/props/models/clinic.js: a pipe would run across the workbench's tools and the cabinet's bottles)
-  const bare = new Set(); for (const p of Object.values(w.props || {})) if (p && p.s && (p.s.fam === 'clinic' || p.s.fam === 'norefunds') && p.s.bb) { const bb = p.s.bb; for (let x = Math.ceil(bb[0]); x <= Math.floor(bb[2]); x++) for (let y = Math.ceil(bb[1]); y <= Math.floor(bb[3]); y++) bare.add(K(x, y)); }
+  // (none behind HIT and STAND's furniture, design/props/models/clinic.js, nor SIDE QUEST's three drains, league.js: a pipe would run across the workbench's tools and the cabinet's bottles)
+  const bare = new Set(); for (const p of Object.values(w.props || {})) if (p && p.s && (p.s.fam === 'clinic' || p.s.fam === 'norefunds' || p.s.fam === 'league') && p.s.bb) { const bb = p.s.bb; for (let x = Math.ceil(bb[0]); x <= Math.floor(bb[2]); x++) for (let y = Math.ceil(bb[1]); y <= Math.floor(bb[3]); y++) bare.add(K(x, y)); }
   const faces = new Map();
   for (const k of cellAt.keys()) { if (!dry(k) || bare.has(k)) continue; const [cx, cy] = k.split(',').map(Number), fy = floorY.get(k);
     for (const [dx, dy] of DIRS) { const nk = K(cx + dx, cy + dy), b = w.band.get(nk); if (!b || b.header || !b.G || cellAt.has(nk) || w.roomAt(cx + dx, cy + dy)) continue;

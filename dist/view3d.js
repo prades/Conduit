@@ -36155,7 +36155,7 @@ function sewerDress(w, lab) {
         d = Math.min(d, Math.hypot(L.cx - x, L.cy - y)); return d; }, litK = (x, y) => { const d = lampD(x, y); return d <= 1.5 ? 1 : d <= LIT_R ? 1 - 0.6 * (d - 1.5) / (LIT_R - 1.5) : 0; };
     const bare = new Set();
     for (const p of Object.values(w.props || {}))
-        if (p && p.s && (p.s.fam === 'clinic' || p.s.fam === 'norefunds') && p.s.bb) {
+        if (p && p.s && (p.s.fam === 'clinic' || p.s.fam === 'norefunds' || p.s.fam === 'league') && p.s.bb) {
             const bb = p.s.bb;
             for (let x = Math.ceil(bb[0]); x <= Math.floor(bb[2]); x++)
                 for (let y = Math.ceil(bb[1]); y <= Math.floor(bb[3]); y++)

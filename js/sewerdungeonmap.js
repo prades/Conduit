@@ -328,7 +328,7 @@ const SEWER_DUNGEON_MAP = {
         {"id":"sd_pup_flask","room":"sd_junction_nest","shape":"rect","rect":[830,1030,850,1050],"status":"placed","kind":"hazard_explosive","note":"an explosive flask floating in the pool, near where the big MUD PUP climbs out"},
         {"id":"sd_league_rust","room":"sd_west_cell","shape":"rect","rect":[50,490,70,530],"status":"placed","kind":"league_rust","note":"a drain sealed with solid rust, for a Brawler to smash"},
         {"id":"sd_league_grease","room":"sd_high_ledge","shape":"rect","rect":[1050,270,1090,290],"status":"placed","kind":"league_grease","note":"a drain stuffed with old grease, for a Mage to blast"},
-        {"id":"sd_league_pump","room":"sd_drain_north","shape":"rect","rect":[1550,490,1590,510],"status":"placed","kind":"league_pump","note":"a jammed pump, for a Technician to set going"},
+        {"id":"sd_league_pump","room":"sd_drain_north","shape":"rect","rect":[1470,490,1510,510],"status":"placed","kind":"league_pump","note":"a jammed pump, for a Technician to set going"},
         {"id":"sd_norefunds_crate","room":"sd_sw_storage","shape":"rect","rect":[350,790,370,810],"status":"placed","kind":"crate","note":"a crate beside him"}
     ],
     stations: [
