@@ -66,6 +66,13 @@ function mudpupHurt(a, dmg, source) {
     _cbLogAdd(MUDPUP.name + " \u00b7 BURPS UP MUD" + (n ? " \u00b7 " + n + " SLOWED" : ""), "foe"); if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y, text: "BUUURP", color: "#b98a4e", life: 60, vy: -0.05, size: 14 });
     if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 1.6, color: "#8a6236", life: 30 }); return n;
 }
+// its picture, on its block and its card (img/hud/mudpup.png, from its 3D body: design/evolutions/ground/render-mudpup.js), and its three attacks as its card's tiles (js/battleui.js)
+function mudpupPic(cv) { const im = typeof _dlgImg === "function" ? _dlgImg("img/hud/mudpup.png") : null, g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height); if (im) g.drawImage(im, 0, 0, cv.width, cv.height); }
+const MUDPUP_SAYS = { flop: "Leaps onto one follower and SLOWS it. Mud splashes the ones beside it.", burp: "Hits and POISONS every follower within 2 hexes.", wave: "From round 3: hits all of yours, SOAKS them and pushes them back 2." };
+function mudpupRowsHTML() {
+    return ["flop", "burp", "wave"].map(k => { const el = MUDPUP.of[k], col = typeof energyColor === "function" ? energyColor(el) : "#c9a26a";
+        return '<div class="fx-r" style="--c:' + col + '"><i class="fx-p">' + (typeof iconSVG === "function" && typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el] ? iconSVG(ELEMENT_ICON[el], col, 22) : "") + '</i><div class="fx-w"><b>' + MUDPUP.names[k] + "</b></div><p>" + MUDPUP_SAYS[k] + "</p></div>"; }).join("");
+}
 // ── SUDS'S MISSION ── its record is the quests' `suds` (js/quests.js): startedAt taken, pupAt beaten, pupGot the class of the follower it swallowed, once it is yours. A game saved in the middle of his insects is on this
 // mission instead (it had said yes); one that had finished them is offered it.
 function mudpupState() { return typeof questState === "function" ? questState("suds") : { startedAt: 0, caught: "", rewardAt: 0, rewardCard: "", pupAt: 0, pupGot: "" }; }

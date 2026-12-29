@@ -548,6 +548,7 @@ const IMG_MAP = {
     "img/hud/core_plain.png": "img/hud/core_plain.webp?v=e716f661",
     "img/hud/icon_cog.png": "img/hud/icon_cog.webp?v=b0b37ead",
     "img/hud/icon_map.png": "img/hud/icon_map.webp?v=1a348b57",
+    "img/hud/mudpup.png": "img/hud/mudpup.webp?v=e4fd03c6",
     "img/hud/reef_tip_climb.png": "img/hud/reef_tip_climb.webp?v=b6d190ee",
     "img/hud/robot-carrier-core.png": "img/hud/robot-carrier-core.webp?v=ea1eeb9a",
     "img/hud/robot-carrier-electric.png": "img/hud/robot-carrier-electric.webp?v=8ffbae2d",
@@ -28414,7 +28415,9 @@ function _drPicture(u) {
     src._ccWhole = true;
     let n = 0;
     const draw = () => { try {
-        if (typeof _ccThumb === "function")
+        if (u && u.mudpup && typeof mudpupPic === "function")
+            mudpupPic(src);
+        else if (typeof _ccThumb === "function")
             _ccThumb(src, u);
         _drFit(src, cv);
     }
@@ -56380,7 +56383,7 @@ function uniPlate(c, ch, f) {
 }
 function uniBlock(c, f, name, foe, tags, tile) {
     const hp = typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1)), k = Math.max(0, Math.min(1, hp / mx)), tone = foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";
-    let h = '<i class="un-g"></i><i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm' + (String(name).length > 14 ? " long" : "") + '">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%">' + (foe ? '<s></s>' : "") + "</u></i>" + uniMeterHTML(f, foe);
+    let h = '<i class="un-g"></i><i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm' + (String(name).length > 14 ? " long" : "") + '">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%">' + (foe ? '<s></s>' : "") + "</u></i>" + (f.mudpup ? "" : uniMeterHTML(f, foe));
     const wait = typeof fxUniMarks === "function" && tile !== 2 ? fxUniMarks(f, false).slice(0, 5) : [], ord = tags && tags.length && tags[0].ord ? tags[0] : null;
     if (ord)
         h += '<i class="un-tab ord">' + _cfEsc(ord.tag) + "</i>";
@@ -56428,7 +56431,8 @@ function _uniFoeList() { return typeof _cb !== "undefined" && _cb && _cb.foes &&
 function uniRobName(name, n) { const px = Math.floor((142 - Math.max(1, n) * 20) / (String(name || "").length * 0.62)); return px < 18 ? ' style="font-size:' + Math.max(10, px) + 'px"' : ""; }
 function uniFoes() {
     const I = typeof _cfRobInfo === "function" ? _cfRobInfo() : null, fan = _cf.el;
-    if (!I) {
+    const wild = !I && fan && _uniFoeList().some(a => a.mudpup);
+    if (!I && !wild) {
         if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected)
             _uniFoes.el.remove();
         _uniFoes = null;
@@ -56440,8 +56444,8 @@ function uniFoes() {
     catch (e) {
         return [];
     } };
-    const RS = typeof cardBattleStoreOn === "function" && cardBattleStoreOn() ? { en: _cbStoreOf(_cb.rob), cap: _cbStoreCap(_cb.rob) } : null;
-    const key = _cfRobKey() + "|" + _cb.rob.en.hand.join("") + "|" + (RS ? RS.en.join("") + "/" + RS.cap : "") + "|" + L.map(a => [_cbLogName(a), Math.round(a.health || 0), Math.round(a.maxHealth || 0), en(a).length, live(a), wait(a).map(t => t.tag).join("+"), typeof fxSig === "function" ? fxSig(a) : "", (s => s ? s.tier + "." + s.up : "")(uniFoeSpeed(a))].join(":")).join("|") + "|" + (typeof innerWidth === "number" ? innerWidth : 0);
+    const RS = I && typeof cardBattleStoreOn === "function" && cardBattleStoreOn() ? { en: _cbStoreOf(_cb.rob), cap: _cbStoreCap(_cb.rob) } : null;
+    const key = (I ? _cfRobKey() + "|" + _cb.rob.en.hand.join("") : "wild") + "|" + (RS ? RS.en.join("") + "/" + RS.cap : "") + "|" + L.map(a => [_cbLogName(a), Math.round(a.health || 0), Math.round(a.maxHealth || 0), en(a).length, live(a), wait(a).map(t => t.tag).join("+"), typeof fxSig === "function" ? fxSig(a) : "", (s => s ? s.tier + "." + s.up : "")(uniFoeSpeed(a))].join(":")).join("|") + "|" + (typeof innerWidth === "number" ? innerWidth : 0);
     if (_uniFoes && _uniFoes.el.isConnected && _uniFoes.key === key)
         return;
     if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected)
@@ -56449,44 +56453,47 @@ function uniFoes() {
     const col = document.createElement("div");
     col.className = "un-col";
     _uniFoes = { el: col, key };
-    const r = document.createElement("div");
-    r.className = "un un-rob" + (I.one ? " un-piles" : "");
-    r.style.setProperty("--k", I.col);
-    const total = Math.max(I.forms, (_cb.foes || []).filter(a => !a.showcaseDummy).length), cap = RS ? Math.min(6, RS.cap) : Math.min(5, Math.max(I.cap || 0, _cb.rob.en.hand.length));
-    let h = '<i class="un-g"></i><i class="un-rbank">';
-    for (let i = 0; i < cap; i++) {
-        const e = (RS ? RS.en : _cb.rob.en.hand)[i];
-        h += e ? '<i class="on" style="--e:' + _cfBankCol(e) + '">' + _cfBankIcon(e, 13) + "</i>" : "<i></i>";
-    }
-    h += '<b class="un-cap"><b>' + (RS ? RS.en.length + "/" + RS.cap : I.left === null || I.left === undefined ? "\u221e" : I.left) + "</b><small>" + (RS ? "BANK" : "LEFT") + '</small></b></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm"' + uniRobName(I.name, total) + '>' + _cfEsc(I.name) + '</b><i class="un-segs foe" title="' + I.forms + ' forms standing">';
-    for (let i = 0; i < total; i++)
-        h += i < I.forms ? '<b class="on"></b>' : "<b></b>";
-    h += '</i><i class="un-chipx" data-u="hand"><span><small>HAND</small><b>' + I.hand + '</b></span>' + (I.ice ? '<em class="un-burn ice" title="A card on ice">' + (typeof iconSVG === "function" ? iconSVG("ice", "#04324a", 11) : "1") + "</em>" : "") + '</i><i class="un-chipx" data-u="deck"><span><small>DECK</small><b>' + I.deck + '</b></span></i><i class="un-chipx" data-u="disc" aria-label="Its discard pile"><span><small>DISC</small><b>' + I.used + '</b></span></i><i class="un-inst"></i>' + (I.dull ? '<i class="un-tab">DISCARDS ' + _cfEsc(I.dull) + "</i>" : "");
-    r.innerHTML = h;
-    r.style.setProperty("--sg", String(Math.max(1, total)));
-    uniInst(r.querySelector(".un-inst"), I.level, I.ticks, true);
-    {
-        const src = typeof _dlgRobotPic === "function" ? _dlgRobotPic(I.col, I.id) : null, pic = r.querySelector(".un-pic");
-        if (src && pic) {
-            if (src.getContext) {
-                const cv = document.createElement("canvas");
-                cv.width = src.width;
-                cv.height = src.height;
-                try {
-                    cv.getContext("2d").drawImage(src, 0, 0);
+    let r = null;
+    if (I) {
+        r = document.createElement("div");
+        r.className = "un un-rob" + (I.one ? " un-piles" : "");
+        r.style.setProperty("--k", I.col);
+        const total = Math.max(I.forms, (_cb.foes || []).filter(a => !a.showcaseDummy).length), cap = RS ? Math.min(6, RS.cap) : Math.min(5, Math.max(I.cap || 0, _cb.rob.en.hand.length));
+        let h = '<i class="un-g"></i><i class="un-rbank">';
+        for (let i = 0; i < cap; i++) {
+            const e = (RS ? RS.en : _cb.rob.en.hand)[i];
+            h += e ? '<i class="on" style="--e:' + _cfBankCol(e) + '">' + _cfBankIcon(e, 13) + "</i>" : "<i></i>";
+        }
+        h += '<b class="un-cap"><b>' + (RS ? RS.en.length + "/" + RS.cap : I.left === null || I.left === undefined ? "\u221e" : I.left) + "</b><small>" + (RS ? "BANK" : "LEFT") + '</small></b></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm"' + uniRobName(I.name, total) + '>' + _cfEsc(I.name) + '</b><i class="un-segs foe" title="' + I.forms + ' forms standing">';
+        for (let i = 0; i < total; i++)
+            h += i < I.forms ? '<b class="on"></b>' : "<b></b>";
+        h += '</i><i class="un-chipx" data-u="hand"><span><small>HAND</small><b>' + I.hand + '</b></span>' + (I.ice ? '<em class="un-burn ice" title="A card on ice">' + (typeof iconSVG === "function" ? iconSVG("ice", "#04324a", 11) : "1") + "</em>" : "") + '</i><i class="un-chipx" data-u="deck"><span><small>DECK</small><b>' + I.deck + '</b></span></i><i class="un-chipx" data-u="disc" aria-label="Its discard pile"><span><small>DISC</small><b>' + I.used + '</b></span></i><i class="un-inst"></i>' + (I.dull ? '<i class="un-tab">DISCARDS ' + _cfEsc(I.dull) + "</i>" : "");
+        r.innerHTML = h;
+        r.style.setProperty("--sg", String(Math.max(1, total)));
+        uniInst(r.querySelector(".un-inst"), I.level, I.ticks, true);
+        {
+            const src = typeof _dlgRobotPic === "function" ? _dlgRobotPic(I.col, I.id) : null, pic = r.querySelector(".un-pic");
+            if (src && pic) {
+                if (src.getContext) {
+                    const cv = document.createElement("canvas");
+                    cv.width = src.width;
+                    cv.height = src.height;
+                    try {
+                        cv.getContext("2d").drawImage(src, 0, 0);
+                    }
+                    catch (e) { }
+                    pic.appendChild(cv);
                 }
-                catch (e) { }
-                pic.appendChild(cv);
-            }
-            else {
-                const im = document.createElement("img");
-                im.alt = "";
-                im.src = src.src || String(src);
-                pic.appendChild(im);
+                else {
+                    const im = document.createElement("img");
+                    im.alt = "";
+                    im.src = src.src || String(src);
+                    pic.appendChild(im);
+                }
             }
         }
+        col.appendChild(r);
     }
-    col.appendChild(r);
     for (const a of L) {
         const b = document.createElement("div");
         b.className = "un un-foe";
@@ -56496,8 +56503,9 @@ function uniFoes() {
         col.appendChild(b);
     }
     fan.appendChild(col);
-    r.addEventListener("click", ev => { if (!_uniFoePop)
-        return; ev.preventDefault(); ev.stopPropagation(); uniFoeClose(); });
+    if (r)
+        r.addEventListener("click", ev => { if (!_uniFoePop)
+            return; ev.preventDefault(); ev.stopPropagation(); uniFoeClose(); });
     _uniFoeLean();
 }
 function _uniGuess() {
@@ -56929,7 +56937,7 @@ function _uniFoeCard(u) {
     return el;
 }
 function _uniFoePlace(el) {
-    const col = _uniFoes && _uniFoes.el, r = col && col.querySelector(".un-rob");
+    const col = _uniFoes && _uniFoes.el, r = col && (col.querySelector(".un-rob") || col.querySelector(".un-foe"));
     if (!r)
         return;
     const U = UNI_UNIT, c = col.getBoundingClientRect(), y = Math.round(c.top + r.offsetTop + r.offsetHeight + U.top), at = [innerWidth, innerHeight, Math.round(c.right), y].join();
@@ -57434,13 +57442,13 @@ function _uniUnitFill(box, first, u, foe) {
     const nmLen = String(_cbLogName(u)).length;
     let h = (first ? '<i class="pc-sheen" aria-hidden="true"></i>' : "") + '<button type="button" class="un-back" data-un="roster" aria-label="' + (foe ? "Back to its creatures" : "Back to your roster and hand") + '">' + svg('<path d="M10.4 6H2.2M5.6 2.3L1.9 6L5.6 9.7"/>', 1.9) + "<b>" + (foe ? "VIEW" : "SELECT") + "<br>ANOTHER</b></button>" + '<div class="pc-hero"><i class="pc-band" aria-hidden="true"></i><span class="pc-lv"><small>LV</small><b>' + (u.level || 1) + '</b></span><span class="pc-port"><b></b></span>';
     h += '<span class="pc-emb">' + '<button type="button" class="un-pc-eb" data-un="info" aria-label="Its sheet">' + svg('<path d="M6 5.4V8.6M6 3.3V3.4"/><circle cx="6" cy="6" r="4.6"/>', 1.4) + '</button><button type="button" class="un-pc-eb" data-un="die" aria-label="Its die"></button>' + "</span>";
-    h += '</div><div class="pc-plate"><b class="pc-nm" style="font-size:' + (nmLen <= 11 ? 20 : nmLen <= 14 ? 17 : nmLen <= 18 ? 14.5 : 12.5) + 'px">' + _cfEsc(_cbLogName(u)) + '</b><span class="pc-chips">' + (role ? '<i class="pc-chip cls">' + gi(typeof CLASS_ICON !== "undefined" ? CLASS_ICON : null, role, "#ffffff", 11) + "<em>" + _cfEsc(typeof roleLabel === "function" ? roleLabel(role) : role) + "</em></i>" : "") + (elLab ? '<i class="pc-chip el">' + gi(typeof ELEMENT_ICON !== "undefined" ? ELEMENT_ICON : null, u.element, "#ffffff", 11) + "<em>" + _cfEsc(elLab) + "</em></i>" : "") + "</span></div>";
+    h += '</div><div class="pc-plate"><b class="pc-nm" style="font-size:' + (nmLen <= 11 ? 20 : nmLen <= 14 ? 17 : nmLen <= 18 ? 14.5 : 12.5) + 'px">' + _cfEsc(_cbLogName(u)) + '</b><span class="pc-chips">' + (role && !u.mudpup ? '<i class="pc-chip cls">' + gi(typeof CLASS_ICON !== "undefined" ? CLASS_ICON : null, role, "#ffffff", 11) + "<em>" + _cfEsc(typeof roleLabel === "function" ? roleLabel(role) : role) + "</em></i>" : "") + (elLab ? '<i class="pc-chip el">' + gi(typeof ELEMENT_ICON !== "undefined" ? ELEMENT_ICON : null, u.element, "#ffffff", 11) + "<em>" + _cfEsc(elLab) + "</em></i>" : "") + "</span></div>";
     h += '<div class="pc-stats"><span class="pc-st hp' + (foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low") + '"><small><i class="pc-ic">' + svg(HEART) + '</i>HEALTH</small><b>' + hp + "</b><i>/" + mx + '</i><u class="pc-bar"><u style="width:' + Math.round(k * 100) + '%"></u></u></span><button type="button" class="pc-st pc-tab' + (tab === "die" ? " sel" : "") + '" data-tab="die" aria-label="Its die"><small>DIE</small><b class="pc-tdie"></b></button><button type="button" class="pc-st pc-tab' + (tab === "sec" ? " sel" : "") + (K.sec > 0 && enV >= K.sec ? " on" : "") + '" data-tab="sec" aria-label="Its second attack"><small>2ND</small><b>' + (K.sec > 0 ? K.sec : "\u2013") + '</b></button><button type="button" class="pc-st pc-tab' + (tab === "ult" ? " sel" : "") + (K.ult > 0 && enV >= K.ult ? " on" : "") + '" data-tab="ult" aria-label="Its Ultimate"><small>ULT</small><b>' + (K.ult > 0 ? K.ult : "\u2013") + "</b></button></div>";
     if (!foe && typeof _cfMayReset === "function" && _cfMayReset(u) && !uniSpent(u))
         h += '<button type="button" class="un-undo" aria-label="Undo all of ' + _cfEsc(_ulTitle(_cbLogName(u))) + '\'s turn">' + uniUndoFace() + "</button>";
     if (!atk) {
         const rows = typeof fxRows === "function" ? fxRows(u, true) : "";
-        h += '<div class="pc-die pc-onit"><div class="pc-tiles">' + (rows || '<div class="fx-r" style="--c:#8fb4ff"><i class="fx-p" data-die="' + _cfEsc(typeof diceCoreOf === "function" ? diceCoreOf(u).fam.signature : "") + '"></i><div class="fx-w"><b>NO ROLL YET</b></div><p>Its die rolls with everyone\'s from\u00a0round\u00a03.</p></div>') + (typeof habitRowHTML === "function" ? habitRowHTML(u) : "") + "</div></div>";
+        h += '<div class="pc-die pc-onit"><div class="pc-tiles">' + (u.mudpup && typeof mudpupRowsHTML === "function" ? mudpupRowsHTML() + (rows || "") : rows || '<div class="fx-r" style="--c:#8fb4ff"><i class="fx-p" data-die="' + _cfEsc(typeof diceCoreOf === "function" ? diceCoreOf(u).fam.signature : "") + '"></i><div class="fx-w"><b>NO ROLL YET</b></div><p>Its die rolls with everyone\'s from\u00a0round\u00a03.</p></div>') + (typeof habitRowHTML === "function" ? habitRowHTML(u) : "") + "</div></div>";
     }
     else {
         const tI = t => t && typeof cardIconSvg === "function" ? cardIconSvg("type:" + t) : "", tN = t => typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : String(t).toUpperCase(), tys = tab === "ult" ? (atk.ultTypes || []) : atk.type ? [atk.type] : [];
@@ -57482,7 +57490,7 @@ function _uniUnitFill(box, first, u, foe) {
     for (let q = mx0.length - 1; q >= 0; q--) {
         mx0[q] = Math.min(mx0[q], (q === mx0.length - 1 ? TW : mx0[q + 1] - 2) - pw(costs[q]));
     }
-    h += '<div class="pc-en"><div class="pc-trk" style="--n:' + n + '"><span class="pc-marks">' + (spent ? [] : costs).map((c, q) => '<i class="pc-mk' + (enV >= c[1] ? " on" : "") + (c[1] <= 0 ? " start" : "") + '" data-k="' + c[1] + '" data-t="' + (c[2] || "") + '" style="left:' + Math.round(mx0[q]) + "px;width:" + pw(c) + "px;--tx:" + Math.round(Math.max(1, Math.min(TW - 1, c[1] / n * TW)) - mx0[q]) + 'px" title="' + _cfEsc(c[0] + (c[2] ? ": " + tyNm(c[2]) : "")) + '"><u>' + tyIc(c[2]) + "</u><b>" + c[0] + "</b></i>").join("") + '</span><span class="un-gems' + (may ? " may" : "") + '">';
+    h += '<div class="pc-en"' + (u.mudpup ? ' style="visibility:hidden"' : "") + '><div class="pc-trk" style="--n:' + n + '"><span class="pc-marks">' + (spent ? [] : costs).map((c, q) => '<i class="pc-mk' + (enV >= c[1] ? " on" : "") + (c[1] <= 0 ? " start" : "") + '" data-k="' + c[1] + '" data-t="' + (c[2] || "") + '" style="left:' + Math.round(mx0[q]) + "px;width:" + pw(c) + "px;--tx:" + Math.round(Math.max(1, Math.min(TW - 1, c[1] / n * TW)) - mx0[q]) + 'px" title="' + _cfEsc(c[0] + (c[2] ? ": " + tyNm(c[2]) : "")) + '"><u>' + tyIc(c[2]) + "</u><b>" + c[0] + "</b></i>").join("") + '</span><span class="un-gems' + (may ? " may" : "") + '">';
     const lockd = !foe && typeof cardBattleLockedAt === "function" ? cardBattleLockedAt(u) : [];
     for (let k = 0; k < n - (enV - en.length); k++)
         h += k < en.length ? '<i class="un-gemw' + _cfDuo(en[k]).cls + (k === pearlAt ? " pearl" : "") + (lockd.indexOf(k) >= 0 ? " lock" : "") + (fresh.indexOf(k) >= 0 ? " new" : "") + '" data-n="' + k + '" style="--e:' + _cfBankCol(en[k]) + _cfDuo(en[k]).css + '"><i class="un-gem">' + _cfBankIcon(en[k], 15) + "</i></i>" : '<i class="pc-cell"></i>';
@@ -79305,6 +79313,15 @@ function mudpupHurt(a, dmg, source) {
     if (typeof elementEffects !== "undefined")
         elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 1.6, color: "#8a6236", life: 30 });
     return n;
+}
+function mudpupPic(cv) { const im = typeof _dlgImg === "function" ? _dlgImg("img/hud/mudpup.png") : null, g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height); if (im)
+    g.drawImage(im, 0, 0, cv.width, cv.height); }
+const MUDPUP_SAYS = { flop: "Leaps onto one follower and SLOWS it. Mud splashes the ones beside it.", burp: "Hits and POISONS every follower within 2 hexes.", wave: "From round 3: hits all of yours, SOAKS them and pushes them back 2." };
+function mudpupRowsHTML() {
+    return ["flop", "burp", "wave"].map(k => {
+        const el = MUDPUP.of[k], col = typeof energyColor === "function" ? energyColor(el) : "#c9a26a";
+        return '<div class="fx-r" style="--c:' + col + '"><i class="fx-p">' + (typeof iconSVG === "function" && typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el] ? iconSVG(ELEMENT_ICON[el], col, 22) : "") + '</i><div class="fx-w"><b>' + MUDPUP.names[k] + "</b></div><p>" + MUDPUP_SAYS[k] + "</p></div>";
+    }).join("");
 }
 function mudpupState() { return typeof questState === "function" ? questState("suds") : { startedAt: 0, caught: "", rewardAt: 0, rewardCard: "", pupAt: 0, pupGot: "" }; }
 function mudpupTaken() { const Q = mudpupState(); return !!Q.pupTook || !!(Q.startedAt && !Q.rewardAt); }

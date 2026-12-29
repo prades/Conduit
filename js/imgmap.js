@@ -240,6 +240,7 @@ const IMG_MAP = {
     "img/hud/core_plain.png": "img/hud/core_plain.webp?v=e716f661",
     "img/hud/icon_cog.png": "img/hud/icon_cog.webp?v=b0b37ead",
     "img/hud/icon_map.png": "img/hud/icon_map.webp?v=1a348b57",
+    "img/hud/mudpup.png": "img/hud/mudpup.webp?v=e4fd03c6",
     "img/hud/reef_tip_climb.png": "img/hud/reef_tip_climb.webp?v=b6d190ee",
     "img/hud/robot-carrier-core.png": "img/hud/robot-carrier-core.webp?v=ea1eeb9a",
     "img/hud/robot-carrier-electric.png": "img/hud/robot-carrier-electric.webp?v=8ffbae2d",
