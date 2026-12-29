@@ -79964,10 +79964,10 @@ const LEAGUE = {
     },
     count: ["", "One", "Two", "Three"],
 };
-const _lg = { F: null, view: null, scene: null, spoke: false, asked: null, leave: false, work: null, crowd: 0, sudsSay: false, said: 0, down: null, tg: {} };
+const _lg = { F: null, view: null, scene: null, spoke: false, asked: null, leave: false, work: null, crowd: 0, sudsSay: false, said: 0, down: null, flask: null, tg: {} };
 function leagueState() { return questState("league"); }
 function leagueOn() { return typeof circuitOn === "function" && circuitOn() && typeof _fp !== "undefined" && !!_fp && !!_fp.F && typeof undergroundOn === "function" && undergroundOn() && typeof player !== "undefined" && !!player; }
-function leagueReset() { Object.assign(_lg, { F: null, view: null, scene: null, spoke: false, asked: null, leave: false, work: null, crowd: 0, sudsSay: false, said: 0, down: null, tg: {} }); }
+function leagueReset() { Object.assign(_lg, { F: null, view: null, scene: null, spoke: false, asked: null, leave: false, work: null, crowd: 0, sudsSay: false, said: 0, down: null, flask: null, tg: {} }); }
 function _lgF() { return typeof frame !== "undefined" ? frame : 0; }
 function _lgNow() { return Math.max(1, typeof techClock === "number" ? techClock : _lgF()); }
 function _lgList(s) { return String(s || "").split(",").filter(k => LEAGUE.drains[k]); }
@@ -79981,6 +79981,12 @@ function leagueRefused() { const Q = leagueState(); return Q.noAt > 0 && !Q.yesA
 function leagueCleared(id) { return _lgList(leagueState().cleared).indexOf(id) >= 0; }
 function leagueBrought(id) { return _lgList(leagueState().brought).indexOf(id) >= 0; }
 function leagueBuilt() { const Q = leagueState(); return Q.builtAt > 0 || Q.openAt > 0; }
+function _lgFlask() { if (!leagueBuilt())
+    return false; const s = _lg.flask || (_lg.flask = _fp.F.solids.find(q => q.id === "sd_pup_flask") || null); if (!s)
+    return false; if (typeof hazardState === "function") {
+    const st = hazardState(s.id);
+    st.fuse = st.back = null;
+} return s.open ? false : facilitySolidSet(s.id, true); }
 function _lgRoom() { const r = typeof facilityRoomAt === "function" ? facilityRoomAt(player.x, player.y, _fp.F) : null; return r && r.id ? String(r.id) : ""; }
 function _lgDown() { return _lgRoom().slice(0, 3) === "sd_"; }
 function _lgBusy() { return !!(_ci && _ci.active) || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn()) || (typeof facilityPortalBusy === "function" && facilityPortalBusy()); }
@@ -80314,8 +80320,10 @@ function leagueTick() {
     if (_lg.F !== _fp.F) {
         _lg.F = _fp.F;
         _lg.down = null;
+        _lg.flask = null;
         _lgDoors();
     }
+    _lgFlask();
     if (_lgBusy()) {
         if (_lg.work)
             _lgWorkEnd();
@@ -80369,9 +80377,8 @@ function leagueTick() {
     }
     if (_lg.sudsSay && !cur && _lgF() - _lg.said > 60) {
         _lg.sudsSay = false;
-        const r = typeof circuitSuds === "function" ? circuitSuds() : null;
-        if (r)
-            dialogueSay(circuitSpeaker(r), LEAGUE.lines.suds, { key: "league:suds", group: "league" });
+        if (typeof _mpPipe === "function")
+            _mpPipe(LEAGUE.lines.suds, { key: "league:suds", group: "league" });
         return;
     }
     if (cur || (typeof dialoguePaused === "function" && dialoguePaused()))
