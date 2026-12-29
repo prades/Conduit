@@ -5990,15 +5990,15 @@ function _cbFoeTileDraw(V) {   // (not while a card is over one of yours that ca
 //   its open card (the uniform screen) or its own hex under the finger: that enemy, as ever;
 //   its body under the finger (within 0.45 of a tile of its middle), and the hex there is not one `f` can walk to: that enemy;
 //   its body, and the hex there is one it can walk to: that hex, as the owner asked of the tiles (2026-12-26), unless the finger is right on the body's middle (0.24) and nearer to it than to the hex's.
-// Over f's own hex: nobody, it is being put back down. The two shares are the agent's, provisional
+// Over f's own hex: nobody, it is being put back down, unless the finger is on the body of one standing right in front of it and nearer to that body's middle than to its own hex's (2026-12-29: the enemy's upper
+// half is drawn over f's hex there, and a drag onto it did nothing; found by the session of The Underground). The two shares are the agent's, provisional
 CARD_BATTLE.meant = { body: 0.45, mid: 0.24 };
 function _cbFoeMeant(ev, f) {
     { const u = typeof uniFoeHeld === "function" ? uniFoeHeld(ev) : null; if (u) return _cbFoeOk(u) ? u : null; }
     const own = _cbFoeOnTileAt(ev); if (own) return own; const M = CARD_BATTLE.meant, b = f ? _cbDragFoe(ev, M.body) : null; if (!b) return null;
-    const t = _cbPressTile(ev); if (!t) return b; const q = _cbSq(f); if (cardHexKey(q[0], q[1]) === cardHexKey(t.x, t.y)) return null;
-    if (!_cb.lay || !_cbMayWalk(f) || !_cbStepPath(f, t.x, t.y)) return b; if (_cbDragFoe(ev, M.mid) !== b) return null;
-    const V = VIEW3D.view, p = toCanvas(ev.clientX, ev.clientY), s = V.screenOf(b.x, b.y, cardBattleLift(b.x, b.y) + CARD_BATTLE.pickH), h = V.screenOf(t.x, t.y, cardBattleLift(t.x, t.y));
-    return Math.hypot(s[0] - p[0], s[1] - p[1]) < Math.hypot(h[0] - p[0], h[1] - p[1]) ? b : null;
+    const t = _cbPressTile(ev); if (!t) return b; const q = _cbSq(f), near = () => { const V = VIEW3D.view, p = toCanvas(ev.clientX, ev.clientY), s = V.screenOf(b.x, b.y, cardBattleLift(b.x, b.y) + CARD_BATTLE.pickH), h = V.screenOf(t.x, t.y, cardBattleLift(t.x, t.y)); return Math.hypot(s[0] - p[0], s[1] - p[1]) < Math.hypot(h[0] - p[0], h[1] - p[1]) ? b : null; };
+    if (cardHexKey(q[0], q[1]) === cardHexKey(t.x, t.y)) return near();
+    if (!_cb.lay || !_cbMayWalk(f) || !_cbStepPath(f, t.x, t.y)) return b; return _cbDragFoe(ev, M.mid) === b ? near() : null;
 }
 function _cbDragAim(D, ev) {
     D.ally = null; if (D.kind === "energy") { D.foe = null; D.ghost = !D.bank && typeof uniGhoAt === "function" ? uniGhoAt(ev, D) : null; D.ally = D.ghost ? D.ghost : _cbOverBand(ev) ? _cbBandAlly(ev) : _cbDragAlly(ev); return D.ally; }   /* (ENERGY IN THE HAND: let go on one of yours, in the fight or in the pop-up; THE CREATURE OVER THE ENERGY first, js/battleui.js) */
