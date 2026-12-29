@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — The Underground's bridges: the first one larger and finer, two makeshift, one built in
+- **The owner:** "I would like some makeshift bridges across the channel and maybe one more structurally fit or structurally incorporated one"; "Bad spot but god design" (the raft, moved); "Only spot I really need" (the raft and the stone one), "This too yes" (the planks); "Make the original bridge next to the entrance larger and more polished".
+- **So:** THE BRIDGE by the West Entrance four tiles wide in cut stone with lanterns; the planks, the raft over the West Channel's mouth and the stone arch; the scrap-iron one by Round Junction taken out.
+- **Rules and state:** `SEWER-DUNGEON.md`, *The bridges*. Not stamped.
+
 ### 2026-12-29 — The underground league begins with you, and the Gambler has two ways in
 - **The owner:** after SUDS's MUD PUP, Side Quest "asks you basically if you'll help him clean the sewers up and make a underground league"; helped, "you'll get the gambler outfit, or the gambler class"; declined, "and only if you leave the underground", you "complete the Lucky 88 sponsorship to get the gambler class", 100 shards.
 - **By question box:** three drains, one a class; the ring built as you go; opening night against SNARE, then the Gambler; the league a ladder; opened later without you after a no; SNARE a rival with no class; SURGE and GRAFT keep theirs, won in the league; every class kept, one worn; Side Quest comes in taking the credit.

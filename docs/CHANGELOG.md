@@ -14,6 +14,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **A game saved** before this: the offer waits in Round Junction if you had beaten the big MUD PUP.
 - **Files:** `js/league.js`, `view3d/leaguering.js`, `design/props/models/league.js`, `js/quests.js`, `js/mudpup.js`, `view3d/mudpups.js`; `tests/league.js`, `tests/leaguering.js`.
 
+### Not stamped · branch `claude/sharp-meitner-whvn59` · THE UNDERGROUND'S BRIDGES
+- **The owner:** "I would like some makeshift bridges across the channel and maybe one more structurally fit or structurally incorporated one"; of the raft's first place, "Bad spot but god design"; "Only spot I really need", "This too yes"; "Make the original bridge next to the entrance larger and more polished".
+- **THE BRIDGE by the West Entrance is four tiles wide** where it was two: a stone arch with a balustrade and four lit lanterns.
+- **Two makeshift ones over the Central Channel:** scaffold boards with an old door in them, by the outfall; a raft of pallets on oil drums over the West Channel's mouth, so the west bank can be walked from end to end.
+- **One built with the place:** a low stone arch, three tiles wide, that carries the West Channel's north walkway straight over.
+- **The water runs on under them.** The MUD PUPS swim through, dive under the raft, and still climb out where they did.
+- **Known limit:** with the water LOW (not in play today) a bed is not walked under a bridge.
+- **The agent's, PROVISIONAL:** sizes, materials, exact places (`SEWER-DUNGEON.md`, *The bridges*).
+- **Files:** `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js`, `js/facility.js`, `js/facilitymap.js`, `js/facilitygrow.js`, `js/facilityplay.js`, `view3d/channelbridges.js`, `view3d/sewerdress.js`, `view3d/gamemap.js`, `view3d/mudpups.js`, `view3d/gameview.js`, `design/style-evolution/live/floor.js`; `tests/bridges.js`, `tests/underground.js`, `tests/facility.js`, `tests/facilityplay.js`.
+
 ### Not stamped · branch `claude/sharp-meitner-whvn59` · THE CENTRAL CHANNEL WIDER, THE FISH NO LONGER STUCK
 - **The owner:** "Yeah the fish are getting stuck could you make the channel bigger and fix the spawn glitch".
 - **The Central Channel is 8 tiles wide** where it was 6. It grew to the west: its west walkway moved with it at its own 3 tiles, the West Channel's third flooded staircase with that, and the Northwest Wing gave up two empty tiles of its east end. It narrows again before Round Junction, whose shape stays.

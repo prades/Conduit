@@ -29,13 +29,11 @@ const SHAPES = [
   // above the main channel's, a fall between each where the walkways' flights stand)
   { id: 'west_channel', lvl: -2, wl: 2, kind: 'water', p: [[2.5, 16.5], [5.5, 16.5], [5.5, 18.5], [11.5, 18.5], [11.5, 16.5], [18.5, 16.5], [18.5, 19.5], [12.5, 19.5], [12.5, 21.5], [2.5, 21.5]] },
   // THE BRIDGE (the owner, 2026-12-18: "We need to add a permanent bridge to help players cross the underground channel"; asked where, of three spots: "2: the middle"): a walkway two tiles wide
-  // straight across the West Channel's middle stretch, at its walkways' height, north bank to south bank, so the far side is reached with the water up. The stretch is cut in two either side of
-  // it (west_channel2, west_channel2b). Its width and exactly where along the stretch are the agent's, provisional.
-  { id: 'west_channel2', lvl: -2, wl: 1, kind: 'water', p: [[18.5, 16.2], [22.5, 16.2], [22.5, 21.2], [18.5, 21.2]] },
-  { id: 'west_bridge', lvl: 1, kind: 'bridge', p: [[22.5, 16.2], [24.5, 16.2], [24.5, 21.2], [22.5, 21.2]] },
-  { id: 'west_channel2b', lvl: -2, wl: 1, kind: 'water', p: [[24.5, 16.2], [28.5, 16.2], [28.5, 21.2], [24.5, 21.2]] },
+  // straight across the West Channel's middle stretch, at its walkways' height, north bank to south bank, so the far side is reached with the water up. It was a piece of its own that cut the
+  // stretch in two; since 2026-12-29 (the owner: "Make the original bridge next to the entrance larger and more polished") it is laid over the water like the others, BRIDGES below, and the stretch is whole.
+  { id: 'west_channel2', lvl: -2, wl: 1, kind: 'water', p: [[18.5, 16.2], [28.5, 16.2], [28.5, 21.2], [18.5, 21.2]] },
   { id: 'west_channel3', lvl: -2, wl: 0, kind: 'water', p: [[28.5, 16.2], [29.5, 16.2], [29.5, 18.5], [35.2, 18.5], [35.2, 16.2], [38.4, 16.2], [38.4, 21.2], [35.2, 21.2], [28.5, 21.2]] },
-  // (A THIRD FLOODED STAIRCASE, east of THE BRIDGE: the bridge cuts the West Channel's bed in two, so a drained bed east of it (and the Central Channel's) would be reached by no flight. The same
+  // (A THIRD FLOODED STAIRCASE, east of THE BRIDGE: the bridge cut the West Channel's bed in two till 2026-12-29, so a drained bed east of it (and the Central Channel's) would be reached by no flight. The same
   // staircase as the two west of it, on the north bank of the last stretch, from the walkway's edge down eastwards. The agent's, provisional, 2026-12-18.)
   { id: 'channel_steps3', lvl: 0, kind: 'steps', p: [[29.5, 16.5], [31.5, 16.5], [31.5, 18.5], [29.5, 18.5]] },
   { id: 'channel_stair3', lvl: -2, wl: 0, kind: 'steps', p: [[31.5, 16.5], [35.2, 16.5], [35.2, 18.5], [31.5, 18.5]] },   // (it runs on into the Central Channel: no walkway crosses its mouth. The owner, 2026-11-21, standing on the walkway that did: "This platform shouldn't exist, it should be cut off here")
@@ -201,7 +199,19 @@ const VALVES = [   // (THE KIT'S PIECES, placed: the owner, 2026-11-22, of the f
   { id: 'league_pump', room: 'drain_north', kind: 'league_pump', r: [73.5, 24.5, 75.5, 25.5], note: 'a jammed pump, for a Technician to set going' },
   { id: 'norefunds_crate', room: 'sw_storage', kind: 'crate', r: [17.5, 39.5, 18.5, 40.5], note: 'a crate beside him' },
 ];
-module.exports = { VALVES, snap, STAIRS, SHAPES, W: 80, H: 72, C, RO, RI };
+// THE BRIDGES (the owner, 2026-12-29: "I would like some makeshift bridges across the channel and maybe one more structurally fit or structurally incorporated one"; of four shown, the raft in its second
+// place and the stone one beside it: "Only spot I really need"; the planks: "This too yes"; the fourth, sheet iron by Round Junction, left out; then "Make the original bridge next to the entrance larger and
+// more polished"): decks laid over the water, not pieces of their own: a channel runs on whole under them, so the MUD PUPS swim through. r: the tiles walked on, bank to bank (along x, or along y with
+// axis: 'y'); from, to: the walkways they join; kind: how it is made (view3d/channelbridges.js); rise: how high the way over it lies against the walkways, [how far across, 0 to 1; how much higher, in the
+// map's heights], straight between. How wide, how high and what of: THE AGENT'S, PROVISIONAL. They keep clear of the two broken railings the MUD PUPS climb out by.
+const ARCH = h => [[0, 0], [0.08, 0.1], [0.2, 0.55], [0.35, 0.9], [0.5, 1], [0.65, 0.9], [0.8, 0.55], [0.92, 0.1], [1, 0]].map(([t, k]) => [t, +(k * h).toFixed(3)]);
+const BRIDGES = [
+  { id: 'west_bridge', kind: 'grand', over: 'west_channel2', axis: 'y', from: 'west_walk_n2', to: 'west_walk_s2', r: [21.5, 16.5, 25.5, 21.5], rise: ARCH(0.42), note: 'THE BRIDGE by the West Entrance: a stone arch with a balustrade and four lanterns; two tiles wide till 2026-12-29, four since' },
+  { id: 'bridge_planks', kind: 'planks', over: 'central_channel', from: 'central_walk_w', to: 'central_walk_e', r: [38.5, 3.5, 46.5, 5.5], rise: [[0, 0], [0.5, -0.16], [1, 0]], note: 'scaffold planks and an old door over two pipes, sagging in the middle' },
+  { id: 'bridge_stone', kind: 'stone', over: 'central_channel', from: 'central_walk_w', to: 'central_walk_e', r: [38.5, 13.5, 46.5, 16.5], rise: ARCH(0.4), note: 'the West Channel\'s north walkway carried on over the water: the one built with the place' },
+  { id: 'bridge_drums', kind: 'drums', over: 'west_channel3', axis: 'y', from: 'central_walk_w', to: 'central_walk_w_s', r: [36.5, 16.5, 38.5, 21.5], rise: [[0, 0], [0.04, 0], [0.26, -0.56], [0.74, -0.56], [0.96, 0], [1, 0]], note: 'pallets lashed on floating oil drums, a ramp down at each end; over the West Channel\'s mouth, where the west walkway breaks off, so that bank can be walked from end to end' },   // (first drawn straight across the channel at y 22.5, its end jammed in the corner by the West Channel: the owner, 2026-12-29: "Bad spot but god design")
+];
+module.exports = { VALVES, BRIDGES, snap, STAIRS, SHAPES, W: 80, H: 72, C, RO, RI };
 if (require.main === module) {
   const S = +(process.argv[2] || 3), T = 995 / 80 * S, COL = { water: '0,220,255', drain: '0,255,160', walk: '255,230,0', floor: '255,255,255', upper: '255,150,0', ring: '255,230,0', nest: '255,0,255' };
   const mid = p => [p.reduce((a, q) => a + q[0], 0) / p.length * T, p.reduce((a, q) => a + q[1], 0) / p.length * T];

@@ -167,10 +167,12 @@ function sewerDress(w, lab) {
     if (seen.some(s => Math.hypot(s[0] - f.cx, s[1] - f.cy) < 2.5)) continue; seen.push([f.cx, f.cy]);
     const fy = floorY.get(K(f.cx, f.cy)), wx = f.cx + f.dx * 0.5, wz = f.cy + f.dy * 0.5;
     lamps.push({ x: wx - f.dx * 0.1, y: fy + WALL_H * 0.66, z: wz - f.dy * 0.1, nx: -f.dx, nz: -f.dy, wx, wz, fy, b: f.b, cx: f.cx, cy: f.cy }); }
+  const lanterns = [];   // (THE BRIDGE's, view3d/channelbridges.js: no wall behind them, half a wall lamp's strength each)
   const AMB = C.amb.map(v => Math.pow(v, 2.2));   // (amb as the eye sees it; the vertices' colours multiply in linear light)
   const light = (x, y, z, nx, ny, nz) => { let r = AMB[0], g = AMB[1], b = AMB[2];
     for (const L of lamps) { const dx = L.x - x, dy = L.y - y, dz = L.z - z, d = Math.hypot(dx, dy, dz); if (d >= C.lampR) continue; if ((x - L.wx) * L.nx + (z - L.wz) * L.nz < -0.06) continue;   // (behind its wall)
       const ndl = (dx * nx + dy * ny + dz * nz) / (d || 1), f = Math.pow(1 - d / C.lampR, 2) * C.lampI * (0.35 + 0.65 * Math.max(0, ndl)); r += C.lamp[0] * f; g += C.lamp[1] * f; b += C.lamp[2] * f; }
+    for (const L of lanterns) { const dx = L.x - x, dy = L.y - y, dz = L.z - z, d = Math.hypot(dx, dy, dz); if (d >= C.lampR) continue; const f = Math.pow(1 - d / C.lampR, 2) * C.lampI * 0.5 * (0.35 + 0.65 * Math.max(0, (dx * nx + dy * ny + dz * nz) / (d || 1))); r += C.lamp[0] * f; g += C.lamp[1] * f; b += C.lamp[2] * f; }
     const tx = Math.round(x), tz = Math.round(z), fy = floorY.get(K(tx, tz)); if (fy !== undefined && y < fy + 0.05 && (wet.has(K(tx, tz)) || nearW(tx, tz, 1))) { r += C.bounce[0]; g += C.bounce[1]; b += C.bounce[2]; }
     return [r, g, b]; };
 
@@ -207,8 +209,9 @@ function sewerDress(w, lab) {
     vq(L.wx, L.y - 0.1, L.wz, 1.5, WALL_H * 0.62, wc.map(v => v * 0.55)); vq(L.wx, L.y, L.wz, 0.42, 0.42, wc.map(v => v * 1.2)); par.add(gp);
     const px = L.wx + L.nx * 1.4, pz = L.wz + L.nz * 1.4, R = 2.4, y = L.fy + 0.006;
     quadAt(addTo(cellAt.get(K(L.cx, L.cy))), M.decal, [[px - R, y, pz + R], [px + R, y, pz + R], [px + R, y, pz - R], [px - R, y, pz - R]], wc.map(v => v * 0.6)).userData.noInk = true; }
-  // the banks' edges: [x, y, dx, dy] of each dry tile's side onto the water (not a bridge's)
-  const edges = []; for (const k of cellAt.keys()) { if (!dry(k)) continue; const [x, y] = k.split(',').map(Number); for (const [dx, dy] of DIRS) if (water(K(x + dx, y + dy))) edges.push([x, y, dx, dy]); }
+  // the banks' edges: [x, y, dx, dy] of each dry tile's side onto the water (not a bridge's; overW: a tile of water with a bridge over it, view3d/channelbridges.js)
+  const overs = recs.flatMap(r => (r.decks || []).map(d => ({ rec: r, d }))), overW = (x, y) => overs.some(({ d }) => x > d.x0 && x < d.x1 && y > d.y0 && y < d.y1);
+  const edges = []; for (const k of cellAt.keys()) { if (!dry(k)) continue; const [x, y] = k.split(',').map(Number); for (const [dx, dy] of DIRS) if (water(K(x + dx, y + dy)) && !overW(x + dx, y + dy)) edges.push([x, y, dx, dy]); }
   // where a ledge stands high over the water, the game's bank face is a short strip and the dark shows under it: the ledge's side carried on down past the water, in the walls' stone
   const waterY = new Map(); w.g.updateMatrixWorld(true); for (const rec of recs) w.rooms[rec.id].g.traverse(o => { if (!o.isMesh || !o.userData.water) return; const p = o.geometry.attributes.position, v3 = new T.Vector3();
     for (let i = 0; i < p.count; i++) { v3.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); for (const [ax, az] of [[0, 0], [-0.49, -0.49], [0.49, 0.49], [-0.49, 0.49], [0.49, -0.49]]) { const k = K(Math.round(v3.x + ax), Math.round(v3.z + az)), was = waterY.get(k); if (was === undefined || v3.y < was) waterY.set(k, v3.y); } } });   // (the water's own surface, a tile each: lower than the tile's floor where the channel is deep)
@@ -507,6 +510,11 @@ function sewerDress(w, lab) {
       if (wl && hsh(tx, tz, 39) < 0.15) p = { cell: hsh(tx, tz, 40) < 0.5 ? 6 : 7, tf: TF[to(wl[0], wl[1], mir)] };   // (damp at the wall's foot)
       else p = { cell: wpick([[0, 2], [1, 2], [2, 1.5]], r), tf: TF[Math.floor(hsh(tx, tz, 41) * 8) % 8] }; }
     p.tone = p.run ? 1 : 0.95 + 0.08 * vnoise(tx / 6, tz / 6, 43) + 0.02 * hsh(tx, tz, 44); p.warm = p.run ? 0 : (vnoise(tx / 7, tz / 7, 45) - 0.5) * 0.04; picks.set(k, p); return p; };
+  // THE BRIDGES (view3d/channelbridges.js): each guarded alone, so one that fails leaves the rest
+  let railM = null; if (overs.length) for (const rec of recs) { if (railM) break; w.rooms[rec.id].g.traverse(q => { if (railM || q.userData.inkKey !== 'rail' || !q.isGroup) return; const own = m => RECOL[hex(m)] || m, bars = q.children.filter(c => c.isMesh && c.material); const post = bars.find(c => c.geometry.parameters.height > 0.3), bar = bars.find(c => c.geometry.parameters.height < 0.1); if (post && bar) railM = [own(post.material), own(bar.material)]; }); }   // (the banks' railing's own steel, for the stone one's)
+  const hexTops = []; let bridges3 = 0; for (const { rec, d } of overs) try { let wy = -1e9; for (let x = Math.ceil(d.x0); x < d.x1; x++) for (let z = Math.ceil(d.y0); z < d.y1; z++) wy = Math.max(wy, waterY.get(K(x, z)) || -1e9); if (wy < -1e8) wy = d.h / UH - 0.62;
+    const rs = d.rise, y = t => { let i = 0; while (i < rs.length - 2 && t > rs[i + 1][0]) i++; const a = rs[i], b = rs[i + 1]; return (d.h + a[1] + (b[1] - a[1]) * (t - a[0]) / ((b[0] - a[0]) || 1)) / UH; };
+    const gp = new T.Group(), Y = d.axis === 'y'; gp.userData.bridge = d.id; if (Y) gp.rotation.y = -Math.PI / 2; channelBridge(Object.assign({}, d, { y }, Y ? { x0: d.y0, x1: d.y1, y0: -d.x1, y1: -d.x0 } : {}), wy,   /* (one walked along y: made along x, then turned) */ { M, add: m => gp.add(m), at: Y ? (x, z) => [-z, x] : (x, z) => [x, z], lamp: (x, yy, z, end) => { const [X, Z] = Y ? [-z, x] : [x, z], q = Y ? [X, Z + end * 0.9] : [X + end * 0.9, Z], R = 1.5, fy = d.h / UH + 0.008; lanterns.push({ x: X, y: yy, z: Z }); quadAt(addTo(cellAt.get(K(Math.round(q[0]), Math.round(q[1]))) || rec.id), M.decal, [[q[0] - R, fy, q[1] + R], [q[0] + R, fy, q[1] + R], [q[0] + R, fy, q[1] - R], [q[0] - R, fy, q[1] - R]], C.lamp.map(v => v * C.glow * 0.3)).userData.noInk = true; }, tile: tilePick, cellUV, rail: railM, hex: m => hexTops.push(m), seed: 11 + overs.findIndex(q => q.d === d) * 101 }); addTo(rec.id).add(gp); bridges3++; } catch (e) { w.sewerBridgeError = String((e && e.stack) || e); if (typeof console !== 'undefined') console.error('a bridge: ' + w.sewerBridgeError); }
   // ── the rooms' own records, dressed ──
   let chanN = 0; const swap = new Map(), vc = m => { if (m.vertexColors) return m; let c = swap.get(m); if (!c) { c = m.clone(); c.vertexColors = true; swap.set(m, c); } return c; };
   const mine = o => { for (let q = o.parent; q; q = q.parent) if (q.userData.swAdded) return true; return false; };
@@ -626,7 +634,8 @@ function sewerDress(w, lab) {
     for (const rec of hx) { const f = w.rooms[rec.id].floor, src = f.geometry, gr = src.groups && src.groups[0], P = src.attributes.position; if (!gr || !P || !gr.count) continue;
       const geo = new T.BufferGeometry(), pos = new Float32Array(gr.count * 3); for (let i = 0; i < gr.count; i++) { pos[i * 3] = P.getX(gr.start + i); pos[i * 3 + 1] = P.getY(gr.start + i); pos[i * 3 + 2] = P.getZ(gr.start + i); }
       geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(gr.count * 2), 2)); hexFloorUV(geo);
-      const m = new T.Mesh(geo, mat); m.position.copy(f.position); m.rotation.copy(f.rotation); m.scale.copy(f.scale); m.userData.noInk = true; m.userData.hexTiles = true; m.renderOrder = 1; f.parent.add(m); hexTiles++; } } }
-  checks.hexTiles = hexTiles;
+      const m = new T.Mesh(geo, mat); m.position.copy(f.position); m.rotation.copy(f.rotation); m.scale.copy(f.scale); m.userData.noInk = true; m.userData.hexTiles = true; m.renderOrder = 1; f.parent.add(m); hexTiles++; }
+    for (const t of hexTops) { const geo = t.geometry.clone(), v = new T.Vector3(); t.updateWorldMatrix(true, false); for (let i = 0; i < geo.attributes.position.count; i++) { v.fromBufferAttribute(geo.attributes.position, i).applyMatrix4(t.matrixWorld); geo.attributes.uv.setXY(i, v.x, v.z / Math.sqrt(3)); } const m = new T.Mesh(geo, mat); m.userData.noInk = m.userData.hexTiles = true; m.renderOrder = 1; t.parent.add(m); } } }   // (the stone bridges' floors: the walkways' own hexes, by where they are on the map)
+  checks.hexTiles = hexTiles; checks.bridges = bridges3;
   return (w.sewerLook = { checks, rooms: [...ids], lamps: lamps.length, edges: edges.length, baked, groups: Gs.size, stubs: stubsMoved, standing, walk: (x, y) => walk(K(x, y)) });
 }
