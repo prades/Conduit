@@ -16,7 +16,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decided by interview** (the owner): the worm goes; the GROUND Brawler is a shark that walks on his own fins, his mouth open and facing you, his four moves and his species (MOLLUSK) kept, his name to come once drawn. Of the first drafts: "No, I want a goofy smoother crust and more seal like". Then: his name MUD PUP, a chubby low body, no eyes, "No mouth", a manatee's head, then "More like a catfish", then no cracked earth, sharper fins, smaller whiskers and markings on his back. And of every follower: "My followers dont have eyes".
 - **Then:** "those are just gonna be the fish" in the Underground: the three catfish of round 5 are the MUD PUPS, scenery that swims and climbs out now and then; the GROUND follower starts fresh.
 - **Then:** the owner's sketch of a clawed digger: "an insect", "a broad segmented centipede looking creature", dark stone, a claw slash; SPINE-LEGGED; of round 1, "That looks like a demon grub", "It needs to looks like a stretched out tire", "Shape only".
-- **Status:** the fish designed, not built; the clawed digger's rounds 1 and 2 turned down, his shape open; the worm still in the game.
+- **Status:** the fish designed, not built; the clawed digger's round 3 to pick from (of round 2: "B and c look closer"); the worm still in the game.
 - **Source:** `GROUND-LINE.md` §3.1.
 
 ### 2026-12-28 — OUT OF OFFICE, BLOOM's robot
