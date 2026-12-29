@@ -856,7 +856,7 @@ function _tfTypes(f, c) {
     if (c.kind === "move" && typeof cardShapeFace === "function") { let F = null; try { F = cardShapeFace(f, "move", c.id); } catch (e) { F = null; } if (F && /\bno damage\b/i.test(String(F.fx))) return []; }
     return typeof dmgFormType === "function" ? [dmgFormType(f, c.kind === "basic" ? "main" : "alt")] : [];
 }
-// every attack of yours on `foe`: [{ f, c (its card, js/cardbattle.js cardBattleCards), who, ok: "now" (hits it from where it stands) | "walk" (moves in first), mark: 1 strong | -1 resisted | 0 }], the fastest creature's first, those that hit it now before those that walk up
+// every attack of yours on `foe`: [{ f, c (its card, js/cardbattle.js cardBattleCards), who, ok: "now" (hits it from where it stands) | "walk" (too far: only walks closer this round), mark: 1 strong | -1 resisted | 0 }], the fastest creature's first, those that hit it now before those that walk up
 function targetFirstAttacks(foe) {
     const out = []; if (!foe || !_tfPlanning() || !_cbFoeOk(foe)) return out; const you = typeof player !== "undefined" ? player : null, sp = typeof cardBattleSquadOrder === "function" ? cardBattleSquadOrder().map(s => s.u) : [], at = f => { const i = sp.indexOf(f); return i < 0 ? sp.length : i; };
     for (const f of _cbSquad().slice().sort((a, b) => at(a) - at(b))) { if (!f || f === you || !_cbAlive(f) || !_cbConduitOk(f)) continue;
@@ -917,19 +917,19 @@ let _tfWarmAt = null; const _tfWarmed = new Set();
 function _tfWarm() {   // your squad's emblems fetched as the turn comes to you, so none is blank at the first tap
     if (typeof Image === "undefined" || _tfWarmAt === _cb.turn || !targetFirstMay()) return; _tfWarmAt = _cb.turn; try { const S = new Set(["ult", "up", "down", "go", "back", "done"]); for (const f of _cbSquad()) for (const c of cardBattleCards(f)) if (!c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")) S.add(attackEmblem(f, c).n); for (const n of S) if (!_tfWarmed.has(n)) { _tfWarmed.add(n); const i = new Image(); i.src = attackEmblemSrc(n); } } catch (e) {}
 }
-// THE MARKS over a card or a creature: STRONG or RESISTED against the enemy picked. A creature's: STRONG when one of its attacks is, RESISTED when all are. MOVES IN FIRST is said once: on a creature's plate,
+// THE MARKS over a card or a creature: STRONG or RESISTED against the enemy picked. A creature's: STRONG when one of its attacks is, RESISTED when all are. TOO FAR: WALKS CLOSER (js/cardbattle.js CB_TOO_FAR; MOVES IN FIRST till build 2026-12-29e) is said once: under a creature,
 // in the bar over its attacks when all of them do (_tfWalks), and over the card itself only beside one that does not
 function _tfWalks(L) { return L.length > 0 && L.every(x => x.ok === "walk"); }
-function _tfWords(m, wk) { return (m > 0 ? '<b class="st">STRONG</b>' : m < 0 ? '<b class="rs">RESISTED</b>' : "") + (wk ? '<b class="wk">MOVES IN FIRST</b>' : ""); }
+function _tfWords(m, wk) { return (m > 0 ? '<b class="st">STRONG</b>' : m < 0 ? '<b class="rs">RESISTED</b>' : "") + (wk ? '<b class="wk">' + CB_TOO_FAR + "</b>" : ""); }
 function _tfMarks(L, walk) {
     const st = L.some(x => x.mark > 0), rs = !st && L.every(x => x.mark < 0), wk = !!walk;
-    const w = document.createElement("i"); w.className = "cf-tfwho"; w.innerHTML = _tfEm(L[0], wk) + '<span>' + _tfWords(st ? 1 : rs ? -1 : 0, wk) + "</span>"; return w;
+    const w = document.createElement("i"); w.className = "cf-tfwho"; w.innerHTML = _tfEm(L[0], wk) + '<span>' + _tfWords(st ? 1 : rs ? -1 : 0, wk).replace(": ", ":<br>") + "</span>"; return w;
 }
 // A CREATURE to pick, in the hand's place, a card wide: its picture (js/battleui.js _uniPic) standing on a glass plate with its name and how many attacks it has on that enemy
 function _tfCreature(it) {
     const d = document.createElement("div"), el = it.f.element && it.f.element !== "none" && typeof energyColor === "function" ? energyColor(it.f.element) : "#8fb4ff"; d.className = "cf-card cf-tf tf-cr"; d.setAttribute("role", "button"); d.setAttribute("aria-label", it.who + ", " + it.cr.length + (it.cr.length === 1 ? " attack" : " attacks")); d.style.setProperty("--el", el);
     const wk = _tfWalks(it.cr), m = it.cr.some(x => x.mark > 0) ? 1 : it.cr.every(x => x.mark < 0) ? -1 : 0, n = it.cr.length;
-    d.innerHTML = '<i class="tf-glow"></i><span class="tf-pic"></span><span class="tf-ems n' + Math.min(6, n) + '">' + it.cr.map(x => _tfEm(x, x.ok === "walk")).join("") + '</span><span class="tf-pl"><b>' + _cfEsc(it.who) + "</b><small>" + _tfWords(m, wk) + "</small></span>"; if (typeof _uniPic === "function") d.querySelector(".tf-pic").appendChild(_uniPic(it.f, "tf"));
+    d.innerHTML = '<i class="tf-glow"></i><span class="tf-pic"></span><span class="tf-ems n' + Math.min(6, n) + '">' + it.cr.map(x => _tfEm(x, x.ok === "walk")).join("") + '</span><span class="tf-pl"><b>' + _cfEsc(it.who) + "</b><small>" + _tfWords(wk ? 0 : m, wk) + "</small></span>"; if (typeof _uniPic === "function") d.querySelector(".tf-pic").appendChild(_uniPic(it.f, "tf"));
     return d;
 }
 // THE BAR over the cards: whose attacks they are, BACK to the other creatures, and NEXT or DONE once an attack is given (js/cardfan.js _cfLayout places it)
@@ -937,7 +937,7 @@ function _tfBar(el, top, x0, x1) {
     const f = targetFirstWho(), old = el.querySelector(".tf-bar"); if (!f || !_tf.list || !_tf.list.length || _tf.list[0].cr) { if (old) old.remove(); return; }
     const back = _tf.step === 1 && _tf.more > 0, next = _tf.step === 2, walks = !next && _tfWalks(_tf.list), key = [_tf.step, _tfName(f), back, _tf.more > 0, walks].join("|"); let b = old;
     if (!b || b.dataset.k !== key) { if (b) b.remove(); b = document.createElement("div"); b.className = "tf-bar"; b.dataset.k = key; const ar = n => '<i style="background-image:url(\'' + attackEmblemSrc(n) + "\')\"></i>";
-        b.innerHTML = (back ? '<button type="button" class="tf-b tf-back" aria-label="Back to your other creatures">' + ar("back") + "<b>BACK</b></button>" : "") + '<span class="tf-nm">' + _cfEsc(_tfName(f)) + (next ? "<small>ATTACK SET</small>" : walks ? '<small class="wk">MOVES IN FIRST</small>' : "") + "</span>" + (next ? '<button type="button" class="tf-b tf-next' + (_tf.more > 0 ? "" : " dn") + '" aria-label="' + (_tf.more > 0 ? "Next creature" : "Done") + '"><b>' + (_tf.more > 0 ? "NEXT" : "DONE") + "</b>" + ar(_tf.more > 0 ? "go" : "done") + "</button>" : "");
+        b.innerHTML = (back ? '<button type="button" class="tf-b tf-back" aria-label="Back to your other creatures">' + ar("back") + "<b>BACK</b></button>" : "") + '<span class="tf-nm">' + _cfEsc(_tfName(f)) + (next ? "<small>ATTACK SET</small>" : walks ? '<small class="wk">' + CB_TOO_FAR + "</small>" : "") + "</span>" + (next ? '<button type="button" class="tf-b tf-next' + (_tf.more > 0 ? "" : " dn") + '" aria-label="' + (_tf.more > 0 ? "Next creature" : "Done") + '"><b>' + (_tf.more > 0 ? "NEXT" : "DONE") + "</b>" + ar(_tf.more > 0 ? "go" : "done") + "</button>" : "");
         const on = (q, fn) => { const e = b.querySelector(q); if (e) e.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (typeof sfx === "function") sfx("select"); fn(); }); }; on(".tf-back", targetFirstBack); on(".tf-next", () => { targetFirstNext(); }); el.appendChild(b); }
     b.style.left = Math.round(x0) + "px"; b.style.width = Math.round(x1 - x0) + "px"; b.style.top = Math.round(top) + "px";
 }

@@ -5918,8 +5918,11 @@ function _cbDragAim(D, ev) {
 }
 // WHAT THE CARD WILL DO, SHOWN BEFORE IT IS LET GO (the owner, 2026-11-23: "wind up or you're not in position and the game still accepts that attack"; asked, "Show it before you drop"): while a card
 // is dragged over the fight, a word over it says what letting go there does, by the same rules cardBattlePlay follows, and nothing is played or changed: HITS NOW; CHARGES, LANDS IN n TURNS (a Mage's
-// cards, a Technician's second attack); MOVES IN FIRST (it cannot hit from its square: its turn is the walk, the card stays ready); or why nothing would be played (OUT OF ITS REACH, NO WAY THROUGH, the
+// cards, a Technician's second attack); TOO FAR: WALKS CLOSER (CB_TOO_FAR; it cannot hit from its square: its turn is the walk, the card stays ready); or why nothing would be played (OUT OF ITS REACH, NO WAY THROUGH, the
 // shape's own reason). It is still played the same as before. { text, ok: "now" | "later" | "walk" | "no" }, or null where nothing is said.
+// THE WORDS FOR AN ATTACK THAT ONLY WALKS (the owner, 2026-12-29: "When it says moves in first, it kind of sounds like it's going to attack first"; MOVES IN FIRST until then). Said everywhere the same: a card
+// dragged over an enemy, a creature dragged at one, and an enemy tapped (js/cardfan.js _tfWords). The words are the agent's, PROVISIONAL
+const CB_TOO_FAR = "TOO FAR: WALKS CLOSER";
 function cardBattlePreview(f, kind, id, target) {
     if (!cardBattleActive() || !f || kind === "pass" || kind === "serum") return null;
     if (kind === "energy") { const g = target && target !== true ? target : null, lab = typeof energyLabel === "function" ? energyLabel(id) : String(id).toUpperCase(); return g ? { text: lab + " \u2192 " + (typeof unitTypeLabel === "function" ? unitTypeLabel(g) : "IT") + (cardBattleStickOn() ? (typeof habitHolds === "function" && habitHolds(g) ? " \u00b7 KEPT" : "") : energyIs(id, g.element) ? " \u00b7 KEPT" : " \u00b7 THIS ROUND ONLY"), ok: "now" } : { text: "DROP IT ON ONE OF YOURS", ok: "no" }; }
@@ -5931,7 +5934,7 @@ function cardBattlePreview(f, kind, id, target) {
     if (kind === "team") return cardBattleTeamTell(id, target);   // (A TEAM CARD: every follower, wherever it is let go)
     if (kind === "option") return typeof cubeOptionTell === "function" ? cubeOptionTell(id, target) : null;
     if (typeof player !== "undefined" && f === player) return null;
-    if (target && target.isHazardTarget) return kind !== "basic" || !cardBattleFlask(f, target) ? null : !_cbCanHit(f, target, "basic", null) ? (_cb.lay && _cbWalkPath(f, target, "basic", null) ? { text: "MOVES IN FIRST", ok: "walk" } : { text: "NO WAY THROUGH", ok: "no" }) : { text: "SETS IT OFF \u00b7 ITS BLAST HURTS ALL WITHIN " + (typeof HAZARD !== "undefined" ? HAZARD.blastR : 2) + " TILES, YOURS TOO", ok: "now" };   // (A FLASK IN A BATTLE)
+    if (target && target.isHazardTarget) return kind !== "basic" || !cardBattleFlask(f, target) ? null : !_cbCanHit(f, target, "basic", null) ? (_cb.lay && _cbWalkPath(f, target, "basic", null) ? { text: CB_TOO_FAR, ok: "walk" } : { text: "NO WAY THROUGH", ok: "no" }) : { text: "SETS IT OFF \u00b7 ITS BLAST HURTS ALL WITHIN " + (typeof HAZARD !== "undefined" ? HAZARD.blastR : 2) + " TILES, YOURS TOO", ok: "now" };   // (A FLASK IN A BATTLE)
     if (kind === "block") return { text: "BLOCKS \u00b7 HALF DAMAGE", ok: "now" };   // (§2.83)
     const chanceP = kind === "chance" ? CARD_CHANCE[id] : null; if (kind === "chance" && !chanceP) return null;
     if (chanceP && (chanceP.self || chanceP.all)) return { text: chanceP.name, ok: "now" };
@@ -5952,7 +5955,7 @@ function cardBattlePreview(f, kind, id, target) {
     if (aimK === "foe") aim = foe;
     const reachT = aimK === "tile" ? aim : foe;
     if (kind !== "ult" && _cb.lay && aimK !== "any" && !_cbCanHit(f, reachT, kind, id)) { const wp = _cbWalkPath(f, reachT, kind, id);
-        return wp ? { text: "MOVES IN FIRST", ok: "walk" } : { text: "NO WAY THROUGH", ok: "no" }; }
+        return wp ? { text: CB_TOO_FAR, ok: "walk" } : { text: "NO WAY THROUGH", ok: "no" }; }
     const S = def && _cb.lay && typeof cardShapeFor === "function" ? cardShapeFor(f, kind, id, aimK === "any" ? null : aim) : null;
     if (S && !S.ok) return { text: S.why || "NOTHING TO HIT", ok: "no" };
     { const mt = kind === "move" && typeof metalClockTell === "function" ? metalClockTell(id) : null; if (mt) return mt; }   // (the METAL line's: js/metalmoves.js)
@@ -5964,14 +5967,14 @@ function cardBattlePreview(f, kind, id, target) {
     if (f._cbFocus > 1) return { text: "HITS NOW \u00b7 FOCUSED: TWICE", ok: "now" };   // (ENEMIES BLOCK TOO)
     return { text: "HITS NOW", ok: "now" };
 }
-// A MOVE OVER AN ENEMY SAYS WHAT LETTING GO DOES (2026-12-28): its basic attack's own words, ATTACKS \u00b7 HITS NOW, ATTACKS \u00b7 MOVES IN FIRST, or why it would be refused (NEEDS 1 ENERGY \u00b7 HAS 0). Till then OUT OF ITS REACH stood
+// A MOVE OVER AN ENEMY SAYS WHAT LETTING GO DOES (2026-12-28): its basic attack's own words, ATTACKS \u00b7 HITS NOW, TOO FAR: WALKS CLOSER, or why it would be refused (NEEDS 1 ENERGY \u00b7 HAS 0). Till then OUT OF ITS REACH stood
 // there in red over every enemy, for no one walks onto a hex another stands on, though letting go did attack it
 function _cbWalkOnTell(f, foe) {
     if (_cb.acted.has(f) && !_cbSecondOk(f)) return { text: _cbTurnSay(f), ok: "no" };
     if (cardBattleEnergyOn() && cardBattleCost(f, "basic", null) > _cbEnCount(f) + _cbEnHandCount("basic")) return { text: _cbEnWhy(f, "basic", null), ok: "no" };
     if (CARD_BATTLE.typed) { const W = _cbModsWaiting(f), k = Object.keys(W).find(q => q !== "basic"); if (k && !W.basic && _cbLastThing(f)) return { text: _cbModsSay(W, k) + " \u00b7 USE THAT ATTACK, OR UNDO", ok: "no" }; }
     { const c = cardBattleCards(f).find(x => x.kind === "basic"); if (c && !c.ready && !(c.queued && _cbSecondOk(f))) return { text: c.why || "IT CANNOT ATTACK NOW", ok: "no" }; }
-    const P = cardBattlePreview(f, "basic", null, foe); return P ? P.ok === "no" ? P : { text: "ATTACKS \u00b7 " + P.text, ok: P.ok } : null;
+    const P = cardBattlePreview(f, "basic", null, foe); return P ? P.ok === "no" || P.ok === "walk" ? P : { text: "ATTACKS \u00b7 " + P.text, ok: P.ok } : null;
 }
 const CARD_BATTLE_TELL = { now: "#3dffb0", later: "#ffe733", walk: "#7fd4ff", no: "#ff5a5a" };   // the word's colour for each (agent's choice, provisional)
 function _cbTellShow(D, ev) {
