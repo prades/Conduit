@@ -4,7 +4,7 @@
 //              its stage 4 (its deck; its forms at level 10 too, so the sides are even), with its own forms and brain. Every card in turn is the one under test ("a"); the other is drawn at random, six times in ten from the cards that work with it.
 //   YOUR SIDE  is played by a plain set of rules (`think` below), the same for every card: draw and set up first, a card only when its condition is met, a heal only on a hurt follower, a block card on
 //              a follower that is hurt or cannot strike. IT PLANS NO COMBOS: it thinks of this round
-//              only, so a card that wants setting up over rounds is measured lower than a good player would make it (tools/cardranks.js marks those cards and never lowers their price for it).
+//              only, so a card that wants setting up over rounds is measured lower than a good player would make it (tools/cardranks.js marks those cards' scores PRELIMINARY).
 //   A LINE     { s: seed, a, cards, forms, robot, eager, win, margin, rounds, played }. margin: your health left (a share of the whole squad's) less theirs, −1 to 1.
 // The decks are drawn at random, so a card's worth is read off by a regression over all the battles (tools/card-rank.js): how far ×6 of it in the deck moves the margin, every other card, form and robot held.
 // SIM_ONLY=card,card tests only those (the second round, on the best and the worst); SIM_SEED the first seed; SIM_WHY=1 keeps why a card was refused. One process a core; run again with the same file it carries on where it stopped. Not in the stamp or the test run.

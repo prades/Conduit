@@ -6,14 +6,14 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ROOT = path.join(__dirname, '..'), { scriptOrder, makeBrowserSandbox } = require(path.join(ROOT, 'tests/domstub.js')), rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const POINTS = 160, LOW = 500, HIGH = 1600;   // (THE AGENT'S, PROVISIONAL: 160 points a step, so the approved ban line, 1400, is two and a half steps above the average card)
-const LEAST_USED = 0.35;   // a card played in fewer of its battles than this was not fairly measured: it keeps the average rating, so its price stays as it was
-// NO COMBOS (the owner, 2026-12-29: "No combos note that"): the simulated player thinks of one round only. A card that lives on another card or on a set-up (tools/card-combos.json, or its own condition) is
-// marked COMBO on the page and is never rated under the average card, so a low score it did not deserve never lowers its price; a high one still counts.
-const PAIRS = JSON.parse(rd('tools/card-combos.json'));
-const ratingOf = (t, R, combo) => Math.max(combo ? 1000 : 0, rawRating(t, R)), rawRating = (t, R) => t.used / t.n < LEAST_USED ? 1000 : Math.max(LOW, Math.min(HIGH, Math.round((1000 + POINTS * (t.worth - R.mean) / R.tau) / 5) * 5));
+const LEAST_USED = 0.35;   // a card played in fewer of its battles than this was hardly tried
+// PRELIMINARY (the owner, 2026-12-29: "No combos note that", then "No they get a preliminary score no wasted credits"): the simulated player thinks of one round only, so a card that lives on another card or on a
+// set-up (tools/card-combos.json, or its own condition), or that was hardly ever played, still gets its score, its rank and its price, marked PRELIMINARY; the market moves it from there as it is really played
+const PAIRS = JSON.parse(rd('tools/card-combos.json')), prelim = (t, g) => !!(g && g.combo) || t.used / t.n < LEAST_USED;
+const ratingOf = (t, R) => Math.max(LOW, Math.min(HIGH, Math.round((1000 + POINTS * (t.worth - R.mean) / R.tau) / 5) * 5));
 const tierOf = r => r >= 1240 ? 'S' : r >= 1080 ? 'A' : r > 920 ? 'B' : r > 760 ? 'C' : 'D';
 
-function ratings(G) { const R = JSON.parse(rd('design/card-ranking.json')), L = R.cards.map(t => [t.id, ratingOf(t, R, !!G[t.id] && G[t.id].combo)]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+function ratings() { const R = JSON.parse(rd('design/card-ranking.json')), L = R.cards.map(t => [t.id, ratingOf(t, R)]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
     return `// MADE BY node tools/cardranks.js FROM design/card-ranking.json: never edited by hand. Each tactic card's STARTING RATING in the card market (js/cardmarket.js; docs/CARD-MARKET.md §2e): what ${R.battles} played-out battles
 // say it is worth, 1000 the average card. A card not in it starts at 1000.
 const CARD_RATING_START = {
@@ -28,10 +28,10 @@ async function game() {
 }
 function page(G) {
     const R = JSON.parse(rd('design/card-ranking.json')), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), top = Math.max(...R.cards.map(t => Math.abs(t.worth - R.mean))), cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
-    const WHO = { brawler: 'Brawlers only', sniper: 'Mages only', camper: 'Technicians only' }, rows = R.cards.filter(t => G[t.id]).map((t, i) => { const g = G[t.id], fair = t.used / t.n >= LEAST_USED, r = ratingOf(t, R, g.combo), d = t.worth - R.mean, w = Math.abs(d) / top * 50, tier = !fair || (g.combo && rawRating(t, R) < 920) ? '?' : tierOf(r), pc = Math.round((g.now / g.was - 1) * 100);
+    const WHO = { brawler: 'Brawlers only', sniper: 'Mages only', camper: 'Technicians only' }, rows = R.cards.filter(t => G[t.id]).map((t, i) => { const g = G[t.id], pre = prelim(t, g), r = ratingOf(t, R), d = t.worth - R.mean, w = Math.abs(d) / top * 50, tier = tierOf(r), pc = Math.round((g.now / g.was - 1) * 100);
         const tip = `${g.name}: ${d >= 0 ? '+' : ''}${(d * 100).toFixed(1)} health points against the average card, give or take ${(t.sd * 100).toFixed(1)}. ${t.n} battles.`;
-        return { tier, banned: g.banned, name: g.name, html: `<tr data-el="${g.el || 'none'}" data-t="${tier}"${g.banned ? ' data-ban="1"' : ''}><td class="n">${i + 1}</td><td class="nm"><b>${esc(g.name)}</b>${g.banned ? '<span class="ban">&#8856; BANNED</span>' : ''}${g.combo ? '<span class="cb">COMBO</span>' : ''}<small>${esc(g.text)}</small></td><td><span class="tier t${tier === '?' ? 'x' : tier}">${tier}</span></td><td>${cap(g.el || 'neutral')}<small>${cap(g.type)}${g.who ? ' &middot; ' + WHO[g.who] : ''}</small></td><td class="n">${g.cost}</td><td class="bar" data-v="${d.toFixed(4)}" title="${esc(tip)}"><i class="${d >= 0 ? 'up' : 'dn'}" style="width:${w.toFixed(1)}%"></i><em>${d >= 0 ? '+' : '&minus;'}${Math.abs(d * 100).toFixed(1)}</em></td><td class="n">${Math.round(t.won / t.n * 100)}%</td><td class="n">${Math.round(t.used / t.n * 100)}%</td><td class="n">${g.banned ? '<small>casino only</small>' : '&#9670;' + g.now + `<small>${pc ? 'was &#9670;' + g.was + ', ' + (pc > 0 ? '+' : '&minus;') + Math.abs(pc) + '%' : 'no change'}</small>`}</td></tr>` }; });
-    const els = [...new Set(R.cards.map(t => G[t.id] && (G[t.id].el || 'none')).filter(Boolean))].sort(), bans = rows.filter(r => r.banned).map(r => r.name), un = rows.filter(r => r.tier === '?').length;
+        return { tier, pre, banned: g.banned, name: g.name, html: `<tr data-el="${g.el || 'none'}" data-t="${tier}"${g.banned ? ' data-ban="1"' : ''}><td class="n">${i + 1}</td><td class="nm"><b>${esc(g.name)}</b>${g.banned ? '<span class="ban">&#8856; BANNED</span>' : ''}${pre ? '<span class="cb">PRELIMINARY</span>' : ''}<small>${esc(g.text)}</small></td><td><span class="tier t${tier}">${tier}</span></td><td>${cap(g.el || 'neutral')}<small>${cap(g.type)}${g.who ? ' &middot; ' + WHO[g.who] : ''}</small></td><td class="n">${g.cost}</td><td class="bar" data-v="${d.toFixed(4)}" title="${esc(tip)}"><i class="${d >= 0 ? 'up' : 'dn'}" style="width:${w.toFixed(1)}%"></i><em>${d >= 0 ? '+' : '&minus;'}${Math.abs(d * 100).toFixed(1)}</em></td><td class="n">${Math.round(t.won / t.n * 100)}%</td><td class="n">${Math.round(t.used / t.n * 100)}%</td><td class="n">${g.banned ? '<small>casino only</small>' : '&#9670;' + g.now + `<small>${pc ? 'was &#9670;' + g.was + ', ' + (pc > 0 ? '+' : '&minus;') + Math.abs(pc) + '%' : 'no change'}</small>`}</td></tr>` }; });
+    const els = [...new Set(R.cards.map(t => G[t.id] && (G[t.id].el || 'none')).filter(Boolean))].sort(), bans = rows.filter(r => r.banned).map(r => r.name), un = rows.filter(r => r.pre).length;
     return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Conduit: the card rankings</title><style>
 :root{color-scheme:light;--page:#f9f9f9;--sf:#fff;--ink:#191919;--ink2:#666;--line:#e7e7e7;--base:#c2c2c2;--up:#257de0;--dn:#dc3c3d;--bad:#dc3c3d}
@@ -47,21 +47,21 @@ td small{display:block;color:var(--ink2);font-size:12px;line-height:1.35}.nm{min
 <h1>The card rankings</h1>
 <p><b>${R.battles.toLocaleString('en-US')} full battles</b> played by the computer in the game's own rules, with every playable card tried in turn. ${rows.length} cards, best first.</p>
 <p><b>What it adds</b> is how much more of your team's health is left at the end, compared with an average card (100 would be a whole team). Blue is better than average, red is worse. Small differences are partly luck: hold a bar to see how sure it is.</p>
-<p><b>No combos.</b> The computer thinks about one round at a time. It never sets up a combo over several rounds, as you would. Cards marked COMBO need that, so a low score here is not a fair one: their price is never lowered for it.</p>
-<p><b>Banned:</b> ${bans.length ? bans.map(esc).join(', ') : 'none'}. A banned card can only be played in The Underground.${un ? ` <b>?</b> marks ${un} cards the computer could not judge fairly (it hardly ever got to play them, or they need a combo); their price is unchanged.` : ''}</p>
-<div class="f"><input id="q" type="search" placeholder="Find a card" aria-label="Find a card"><select id="el" aria-label="Element"><option value="">Every element</option>${els.map(e => `<option value="${e}">${e === 'none' ? 'Neutral' : cap(e)}</option>`).join('')}</select><select id="ti" aria-label="Tier"><option value="">Every tier</option>${['S', 'A', 'B', 'C', 'D', '?'].map(t => `<option>${t}</option>`).join('')}<option value="ban">Banned</option></select></div>
+<p><b>No combos.</b> The computer thinks about one round at a time. It never sets up a combo over several rounds, as you would. ${un} cards are marked PRELIMINARY: they need a combo, or the computer hardly got to play them. Their score and price are a first guess, and will move as they are really played.</p>
+<p><b>Banned:</b> ${bans.length ? bans.map(esc).join(', ') : 'none'}. A banned card can only be played in The Underground.</p>
+<div class="f"><input id="q" type="search" placeholder="Find a card" aria-label="Find a card"><select id="el" aria-label="Element"><option value="">Every element</option>${els.map(e => `<option value="${e}">${e === 'none' ? 'Neutral' : cap(e)}</option>`).join('')}</select><select id="ti" aria-label="Tier"><option value="">Every tier</option>${['S', 'A', 'B', 'C', 'D'].map(t => `<option>${t}</option>`).join('')}<option value="ban">Banned</option></select></div>
 <div class="wrap"><table><thead><tr><th class="n">Rank</th><th>Card</th><th>Tier</th><th>Element</th><th class="n">Energy</th><th>What it adds</th><th class="n">Battles won</th><th class="n">Got played</th><th class="n">Price</th></tr></thead><tbody>
 ${rows.map(r => r.html).join('\n')}
 </tbody></table></div></main><script>
 (function(){var B=document.querySelector('tbody'),R=[].slice.call(B.rows),q=document.getElementById('q'),e=document.getElementById('el'),t=document.getElementById('ti'),last=-1,dir=1;
 function f(){var s=q.value.toLowerCase();R.forEach(function(r){r.hidden=!((!s||r.cells[1].textContent.toLowerCase().indexOf(s)>=0)&&(!e.value||r.dataset.el===e.value)&&(!t.value||(t.value==='ban'?r.dataset.ban:r.dataset.t===t.value)))})}
-q.oninput=e.onchange=t.onchange=f;function v(r,i){var c=r.cells[i];if(c.dataset.v)return -c.dataset.v;if(i===2)return 'SABCD?'.indexOf(r.dataset.t);var x=c.textContent.replace(/^[^0-9A-Za-z]+/,'');return /^\\d/.test(x)?(i===0?1:-1)*parseFloat(x):x.toLowerCase()}
+q.oninput=e.onchange=t.onchange=f;function v(r,i){var c=r.cells[i];if(c.dataset.v)return -c.dataset.v;if(i===2)return 'SABCD'.indexOf(r.dataset.t);var x=c.textContent.replace(/^[^0-9A-Za-z]+/,'');return /^\\d/.test(x)?(i===0?1:-1)*parseFloat(x):x.toLowerCase()}
 [].forEach.call(document.querySelectorAll('th'),function(h,i){h.onclick=function(){dir=last===i?-dir:1;last=i;R.slice().sort(function(a,b){var x=v(a,i),y=v(b,i);if(typeof x!==typeof y)return typeof x==='number'?-1:1;return (x<y?-1:x>y?1:0)*dir}).forEach(function(r){B.appendChild(r)})}})})();
 </script></body></html>
 `;
 }
 module.exports = { game, ratings, page, ratingOf, tierOf, LEAST_USED };
 if (require.main === module) (async () => {
-    const chk = process.argv.includes('--check'), G = await game(), a = ratings(G); if (chk && rd('js/cardratings.js') !== a) { console.log('js/cardratings.js is stale'); process.exit(1); } if (!chk) fs.writeFileSync(path.join(ROOT, 'js/cardratings.js'), a);
+    const chk = process.argv.includes('--check'), G = await game(), a = ratings(); if (chk && rd('js/cardratings.js') !== a) { console.log('js/cardratings.js is stale'); process.exit(1); } if (!chk) fs.writeFileSync(path.join(ROOT, 'js/cardratings.js'), a);
     const h = page(chk ? G : await game()); if (chk) { const ok = rd('cardranks.html') === h; console.log(ok ? 'fresh' : 'cardranks.html is stale'); process.exit(ok ? 0 : 1); } fs.writeFileSync(path.join(ROOT, 'cardranks.html'), h); console.log('js/cardratings.js, cardranks.html'); process.exit(0);
 })();
