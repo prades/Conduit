@@ -15,21 +15,21 @@ function same(a, b, m) { const x = JSON.stringify(a), y = JSON.stringify(b); if 
     for (const f of scriptOrder()) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), context, { filename: f });
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    const SIX = ['grudge', 'motherwall', 'morewatt', 'kelvin', 'honeybane', 'elsewhere', 'newpeak'], G = m => m === 'newpeak' ? 'refined' : 'precision';   // (the seven since 2026-12-28, docs/CARD-REDESIGN.md §6.14; NEWPEAK has no PRECISION card yet)
+    const SIX = ['grudge', 'motherwall', 'morewatt', 'kelvin', 'honeybane', 'elsewhere', 'newpeak'], G = () => 'precision';   // (the seven since 2026-12-28, docs/CARD-REDESIGN.md §6.14; NEWPEAK's REFINED till its PRECISION card came, PASS IT ON, 2026-12-29, §6.15)
 
     group('WHAT A PACK DEALS');
-    check('seven packs, one a company (NEWPEAK, 2026-12-28), each found by its id; four cards and four energy cards for 100, one PRECISION or better always (the owner, 2026-11-09: "1 card guaranteed 3 rarity"), one REFINED or better in NEWPEAK\'s till it has a PRECISION card', () => {
+    check('seven packs, one a company (NEWPEAK, 2026-12-28), each found by its id; four cards and four energy cards for 100, one PRECISION or better always (the owner, 2026-11-09: "1 card guaranteed 3 rarity"), NEWPEAK\'s too since PASS IT ON, 2026-12-29', () => {
         same(J('EQUIP_PACKS_MAKER.map(p => [p.id, p.maker, p.price, p.size, p.energy, p.guaranteed.rarity, p.guaranteed.orHigher, equipPackById(p.id) === p])'), SIX.map(m => [m, m, 100, 4, 4, G(m), true, true]), 'the packs');
         same(J('EQUIP_PACKS_MAKER.map(p => p.name)'), SIX.map(m => run(`CARD_MAKERS.${m}.name.toUpperCase()`)), 'their names, the companies\'');
     });
     check('every card in a company\'s pack is that company\'s; the seven together deal every card PACK 1 and SERIES 2 did, each in one pack, and none that is banned or DOUBLE EIGHT\'s', () => {
         const by = J('EQUIP_PACKS_MAKER.map(p => equipPackTactics(p).map(c => c.tacticId || String(c.id || c).replace("tactic:", "")))'), all = [].concat(...by);
-        by.forEach((L, i) => { ok(L.length >= (SIX[i] === 'newpeak' ? 8 : 12), SIX[i] + ' has ' + L.length); same(L.filter(id => run(`cardMakerOf(${JSON.stringify(id)})`) !== SIX[i]), [], SIX[i] + '\'s with another\'s card'); });
+        by.forEach((L, i) => { ok(L.length >= 12, SIX[i] + ' has ' + L.length); same(L.filter(id => run(`cardMakerOf(${JSON.stringify(id)})`) !== SIX[i]), [], SIX[i] + '\'s with another\'s card'); });
         const old = J('[...new Set(equipPackTactics(EQUIP_PACK).concat(equipPackTactics(EQUIP_PACK2)).map(c => c.tacticId || String(c.id || c).replace("tactic:", "")))]');
         same(all.slice().sort(), old.slice().sort(), 'the cards the two dealt'); same(new Set(all).size, all.length, 'a card in two packs'); same(all.filter(id => run(`tacticBanned(${JSON.stringify(id)})`)), [], 'banned');
     });
-    check('three hundred of each: always four different cards, always one PRECISION or better (NEWPEAK\'s: REFINED), all of the company\'s own', () => {
-        const bad = J(`(() => { const bad = []; for (const p of EQUIP_PACKS_MAKER) for (let s = 1; s <= 300; s++) { const ids = equipPackRoll(s, p) || [], cs = ids.map(equipPackCard); if (ids.length !== 4 || new Set(ids).size !== 4 || !cs.some(c => ['precision', 'prototype'].concat(p.maker === 'newpeak' ? 'refined' : []).indexOf(c.rarity) >= 0) || cs.some(c => cardMakerOf(c.tacticId) !== p.maker)) bad.push([p.id, s, ids]); } return bad.slice(0, 3); })()`);
+    check('three hundred of each: always four different cards, always one PRECISION or better, all of the company\'s own', () => {
+        const bad = J(`(() => { const bad = []; for (const p of EQUIP_PACKS_MAKER) for (let s = 1; s <= 300; s++) { const ids = equipPackRoll(s, p) || [], cs = ids.map(equipPackCard); if (ids.length !== 4 || new Set(ids).size !== 4 || !cs.some(c => ['precision', 'prototype'].indexOf(c.rarity) >= 0) || cs.some(c => cardMakerOf(c.tacticId) !== p.maker)) bad.push([p.id, s, ids]); } return bad.slice(0, 3); })()`);
         same(bad, [], 'a bad pack');
     });
     check('a pack bought is paid for once, and its energy cards are printed by its company', () => {

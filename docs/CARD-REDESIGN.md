@@ -760,7 +760,31 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
   - **A moved card's product** wears its new company's name and colours (`design/cards/makers/studio/skins.js`); NEWPEAK's eight have no product, only its pyramid.
   - Tests: `tests/companypacks.js`, `tests/companies.js`, `tests/cardmakers.js`, and each element's own suite.
 - **More companies** (the owner: "Do you think we can make it to every combination of elements kits a company?"): about twenty would give any two elements a company in common; two or three at a time, on the owner's word.
-- **Open:** NEWPEAK's trait, and one PRECISION card for its pack (none of its eight is one; till then its pack promises one REFINED or better); gear is not in the plan (four pieces have an element).
+- **Open:** gear is not in the plan (four pieces have an element). *(NEWPEAK's trait and its PRECISION card: answered 2026-12-29, §6.15.)*
+
+### 6.15 NEWPEAK: STAYS FRESH, PASS IT ON, and four cards that poison your own creature (the owner, 2026-12-29; **Implemented**, build `2026-12-29p`, branch `claude/friendly-thompson-w581x0`, not on main)
+**The owner,** by question box: its trait **"STAYS FRESH"** ("A NEWPEAK card you didn't play stays in your hand for next round, while your other unplayed cards go back into the deck."); its PRECISION card **"PASS IT ON"** ("Every bad status on your squad jumps to one enemy."). Then, unasked: **"Should build cards that poison the user with that combo"**. Of the agent's four drafts: all of them; how long the poison lasts: **"2 turns"** ("Costs about 5 health if you never pass it on. You have a round or two to play PASS IT ON.").
+
+**The idea:** the cards that poison you are strong for their price, and the poison is the ammunition: PASS IT ON throws it at an enemy, BITTER END hits harder for holding it, and STAYS FRESH keeps either in your hand till the moment comes.
+
+| Card | Element | Cost | Rarity | What it does |
+|---|---|---|---|---|
+| PASS IT ON | TOXIC | 3 | PRECISION | its turn: every harmful status on your whole squad jumps to one enemy, at any distance |
+| DOUBLE DOSE | TOXIC | 1 | UNREFINED | on an attack: double damage, but your follower is POISONED 2 turns |
+| BITTER END | TOXIC | 2 | REFINED | on an attack: +50% damage for each different harmful status on your follower. A STACKER |
+| HEAD RUSH | FLUX | free | UNREFINED | draw 2 cards, and it can still act that round; but it is POISONED 2 turns |
+| COLD SWEAT | ICE | 1 | UNREFINED | on a block: the first hit does no damage, but your follower is POISONED 2 turns |
+
+**As built** (`js/cardburn.js` STAYS FRESH, SIDE EFFECTS AND PASS IT ON; `js/cardbattle.js`; `js/circuitcards.js`; tests `tests/newpeak.js`). *What the picks left open was settled by the agent; every line here is provisional.*
+- **STAYS FRESH** is all thirteen NEWPEAK cards', the eight it was given too. A card that stays takes no place of the new ones: the round's new cards are drawn as ever, while the hand has room (seven). One you DISCARD, or play, is gone as any other. Its energy cards do not stay (energy goes to the bank anyway). Not in the tutorial, whose hand is not dealt anew. The kept card says STAYS FRESH, and so does every NEWPEAK card's information.
+- **The poison** is the followers' own (health each turn, from its own strength, less for a follower with more defense, halved while it blocks), put on as the card is played. Take the card back, or UNDO, and the poison goes with it. Once the poison is washed off (CLEANSE and the like) or passed on, the card is used. HEAD RUSH, whose cards are drawn, cannot be taken back. A follower with SHUT LID is not poisoned; a poisoned SEEPER may vent it.
+- **On a robot's creature** the poison is what it is on any enemy: it hits 40% weaker, after the attack or block the card was for. You earn no Instinct for it: it did it to itself.
+- **PASS IT ON** gives each kind of status once, with the longest time left of it (a turn at least); BURNING, BLEEDING and POISONED hurt as much as they did on you, but POISONED on an enemy is hitting 40% weaker, as from any card. A FROZEN follower's passes on as SLOWED. It is refused, by name, with no harmful status on your squad. It is final.
+- **BITTER END** has no most: it counts kinds, so three is much, and says what it is worth as you lay it down.
+- **The pack:** NEWPEAK's now promises one PRECISION or better like every other, and PASS IT ON is its only one, so each of its packs holds one till it has more.
+- **The robots** play all five by the same rules: `FACILITY-CIRCUIT.md` §4.
+- **Not measured:** how much the five add over whole battles.
+- **Found with it, and fixed:** a poison's, burn's or wound's own damage used up a block card's one free hit (PERFECT BLOCK, BASTION, HUNKER and others) before anyone struck. It was so before these cards. A block card now waits for a real blow.
 
 ## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; of building the draft with the agent's three picks: "That sounds great."; **Implemented** in build `2026-11-17zn`, `js/habits.js`; as built, at the end)
 What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, provisional.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.

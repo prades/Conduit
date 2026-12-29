@@ -2,7 +2,7 @@
 // idea where they have like different suppliers, different manufacturers", and of the draft of seven: "I say cook. Don't make the cards that were removed") ──
 // Every deck card and every piece of gear in the game is a PRODUCT of one of rival companies. EACH WORKS IN TWO OR THREE ELEMENTS (`els`; the owner, 2026-12-28: "we need to hyper fix all the other companies to
 // focus on 2 to 3 elements"; docs/CARD-REDESIGN.md §6.14), and a card with no element is made by who does what it does: GRUDGE HEAVY hits hard, motherwall guards, MOREWATT! powers up, KELVIN+CROSS aims, Honeybane poisons and
-// heals, ELSEWHERE moves things, OFFBRAND cheats. The look changes no cost or number; a company's TRAIT (js/cardburn.js: OVERLOAD, WARRANTY, MULTIPACK, REFUND, REFILL, NEVER HERE) goes with this list. The card face (js/cardface.js cardFaceHTML) asks cardMakerOf whose a card is
+// heals, ELSEWHERE moves things, OFFBRAND cheats. The look changes no cost or number; a company's TRAIT (js/cardburn.js: OVERLOAD, WARRANTY, MULTIPACK, REFUND, REFILL, NEVER HERE, STAYS FRESH) goes with this list. The card face (js/cardface.js cardFaceHTML) asks cardMakerOf whose a card is
 // and draws it here (cardMakerFaceHTML): the maker's own frame (a baked picture), its product (a 3D model of its own, baked), its name in the maker's letters, and under them the same words from the same
 // model as before (the gem, the type, who, the target, the effect, the foot), each still its own element with the class name it had. A card with no maker (an attack card, an energy card, the 18 Player
 // cards out of the game for now) keeps the face it had.
@@ -37,9 +37,9 @@ const CARD_MAKERS = {   // name: as it signs its cards; does: what its cards do;
         W: [376,375,221,675,540,907,480,806,794,814,815,855,720,854,855,914,930,908,987,861,796,982,1033,391,691,931,816,1243,1040,1033,904,1033,924,845,781,997,902,1312,881,871,837] },
     // NEWPEAK (the owner, 2026-12-28: "a company who kind of resembles Newport [...] but their logo is a pyramid that has like stripes [...] toxic, flux, and one other element that fits"; "I'm not making actual
     // cigarettes, but I like the new peak idea"; "New peak doesn't have any like crystals or any decorations. It's just a flat pyramid shape."): no product picture on any card of it (`flat`), its pyramid only. Its line,
-    // what it does and ICE as the third element the agent's. NO TRAIT YET: owed to the owner, and a PRECISION card (docs/CARD-REDESIGN.md §6.14)
+    // what it does and ICE as the third element the agent's. Its trait STAYS FRESH, its PRECISION card PASS IT ON and four that poison your own follower (the owner, 2026-12-29: js/cardburn.js; docs/CARD-REDESIGN.md §6.15)
     newpeak: { name: "Newpeak", does: "SIDE EFFECTS", els: "toxic flux ice", flat: true, say: "Alive with side effects.", size: 23, room: 190, ls: -0.02, light: true, k: "#00795c", col: "#00795c",
-        deck: "hazmat reap_the_rot blindside res_warp_field cold_pack permafrost res_frosted_ground backlash",
+        deck: "hazmat reap_the_rot blindside res_warp_field cold_pack permafrost res_frosted_ground backlash pass_it_on double_dose bitter_end head_rush cold_sweat",
         gear: "",
         W: [230,326,287,640,400,655,430,597,567,645,587,593,573,610,593,749,614,729,711,586,564,727,748,305,587,718,553,868,773,797,625,797,663,600,614,700,750,1008,739,686,624,546,605,550,604,566,415,614,580,290,311,586,270,891,578,583,610,605,417,491,425,578,590,883,592,622,464] },
     // GLYPH (the owner's own company and logo, 2026-12-28: "Here is the logo for glyph a design I made this should be special in some way"; "Two in one"): it makes no deck card and no gear, only energy cards of TWO elements, each paying as
@@ -105,7 +105,7 @@ function cardLayoutOf(type) { return Object.prototype.hasOwnProperty.call(CARD_L
 // CARD_BACK_SAID: the few the rule cannot tell. The pictures: node tools/goods.js backs (every back a card uses, in its maker's frame and its type's layout)
 const CARD_BACK_SAID = { guard_break: "impact", flashpoint: "burn", dirty_work: "energy", splash: "soak", linger: "poison", res_ember_forge: "impact", res_crosscurrent: "impact", res_quarry: "impact", res_thin_air: "impact", res_open_circuit: "energy", hammered_in: "guard", res_assembly_line: "guard" };
 const CARD_BACK_GIVES = ["kindle", "conduit", "reap", "spare", "teamEnergy", "teamOverdraft", "openStance", "dig"], CARD_BACK_LESS = ["cover", "intercept", "wall", "firm", "teamShield", "teamSoft", "teamBlast"],
-    CARD_BACK_MORE = ["expire", "full", "feed", "pyre", "chain", "discharge", "snow", "iced", "egg", "bulk", "gold", "haul", "luck", "tag", "lateBloom", "handoff", "catchwire", "focus", "roll", "quake", "cave", "slide", "tide", "sure", "stalk", "petal", "ram", "teamFallen", "teamShoulder"];
+    CARD_BACK_MORE = ["expire", "full", "feed", "pyre", "chain", "discharge", "snow", "iced", "egg", "bulk", "gold", "haul", "luck", "tag", "lateBloom", "handoff", "catchwire", "focus", "roll", "quake", "cave", "slide", "tide", "sure", "stalk", "petal", "bitter", "ram", "teamFallen", "teamShoulder"];
 function cardBackOf(id) {
     if (Object.prototype.hasOwnProperty.call(CARD_BACK_SAID, id)) return CARD_BACK_SAID[id];
     const d = typeof CARD_CHANCE !== "undefined" && Object.prototype.hasOwnProperty.call(CARD_CHANCE, id) ? CARD_CHANCE[id] : null, has = L => L.some(k => d[k]); if (!d) return "";
