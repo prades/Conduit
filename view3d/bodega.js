@@ -1,18 +1,18 @@
 // THE CASINO, A BODEGA (docs/FACILITY-CIRCUIT.md §0, The Casino, the redesign; the owner, 2026-12-29: "Redesign the casino it looks bad"; by question box, in their own words: "Lucky 88 bodega"; seen from outside by a "huge neon
 // sign"; the extra, "moving lights"; the layout left open, "…"). Drafts 1 and 2 (stripes, lanterns, three coolers, coloured lino) refused: "too busy", "too cartoony"; the colours "mostly dark": grey and black everywhere, one colour of
 // neon doing all the work. So draft 3 is a shop that has seen better years, in a few strong pieces. The sign says 88 BODEGA, for LUCKY 88 is a slot machine's title (docs/CARD-MAKERS.md §2b). A look only: nothing stands where a body can,
-// the tables, JACKPOT and OUT OF OFFICE where they were. Run after the sewer look (view3d/sewerdress.js leaves this room bare of its pipes, lamps, plants and grates: CASINO_ROOM). The room as drawn in draft 3 and its red are the owner's pick; the sizes are the agent's.
+// the tables, ACE and OUT OF OFFICE where they were. Run after the sewer look (view3d/sewerdress.js leaves this room bare of its pipes, lamps, plants and grates: CASINO_ROOM). The room as drawn in draft 3 and its red are the owner's pick; the sizes are the agent's.
 //   the floor     worn black vinyl in the world's own hexes, barely seen (hexFloorUV); over it one sheet of wear for the whole room: stains, scuffs, wet patches
 //   the walls     the shop dug into dark rock: raw stone with a jagged skyline, slabs that jut (the owner, 2026-12-29: "more jagged walls like the arena"; the arena's rock is design/style-evolution/live/floor.js ROCK), and what is
 //                 left of its old grey tiles at the foot, broken off along the top
-//   the pieces    an 88 of neon tube on a rusted frame over JACKPOT, and its reflection on the wet floor; one old drinks cooler; a steel shutter; a wire shelf, half empty; a great extractor fan in the corner with the neon behind it
+//   the pieces    an 88 of neon tube on a rusted frame over the machines, and its reflection on the wet floor; one old drinks cooler; a steel shutter; a wire shelf, half empty; a great extractor fan in the corner with the neon behind it
 //   the machines  their red lacquer and brass gone black and dull, their lit faces dimmed
 //   moving        the fan turns, and its light over the floor with it; the cooler's tube fails now and then, so does the sign's: a few turns and colours a frame, nothing made anew (bodegaTick)
 function bodegaDress(w, lab) {
   const rec = lab.rooms.find(r => r.id === CASINO_ROOM), rm = rec && w.rooms[CASINO_ROOM]; if (!rec || !rm || !rm.floor) return null;
   const x0 = rec.bb[0], K = cellKey, cells = new Map(rec.cells.map(c => [K(c[0], c[1]), (c[2] || 0) / UH])), Y = Math.max(...cells.values()), WX = -250, WY = 250, g = new T.Group(), V = T.Vector3; rm.g.add(g);
   const NC = '#ff3a2a';   // the one neon's colour: red, the owner's pick (2026-12-29, of red, blue and violet)
-  // the machines, aged: a colour of theirs -> its dull one, the lit faces dimmed (JACKPOT's own faces are left: his mood is drawn on them)
+  // the machines, aged: a colour of theirs -> its dull one, the lit faces dimmed (ACE's board is view3d/ace.js's own)
   { const to = new Map([['#b3202a', '#23262a'], ['#6e1218', '#17191c'], ['#e0303a', '#3a3d40'], ['#d9b25a', '#6a6152'], ['#f2c84a', '#7a6c50'], ['#1f7a45', '#1d3a30'], ['#ffd77a', '#7d6844']].map(([k, v]) => [lin(k).getHexString(), v])), made = new Map();
     for (const id of Object.keys(w.props || {})) if (/^sd_casino_/.test(id)) w.props[id].g.traverse(o => { if (!o.isMesh) return; const one = m => { const v = m && m.color && to.get(m.color.getHexString()), dim = !v && m && m.map && m.isMeshBasicMaterial && !/jackpot/.test(id); if (!v && !dim) return m; let q = made.get(m); if (!q) { q = m.clone(); if (v) { q.color.copy(lin(v)); if (q.roughness != null) q.roughness = Math.max(q.roughness, 0.55); } else q.color.multiplyScalar(0.5); made.set(m, q); } return q; }; o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material); }); }
   const mats = new Map(), M = (c, ro) => { const k = c + ro; let m = mats.get(k); if (!m) mats.set(k, m = std(c, { roughness: ro == null ? 0.7 : ro })); return m; };
@@ -47,7 +47,7 @@ function bodegaDress(w, lab) {
   // flat, and it lies flat behind the shelf and the shutter. The two neons are in its colours (red where they reach it), so no light is added
   const noi = (x, k) => { const i = Math.floor(x), f = x - i; return hs(i, k) * (1 - f) + hs(i + 1, k) * f; }, corners = []; for (const q of rec.walls) if (Math.abs(q.b[0] - q.a[0]) > 1e-6 && Math.abs(q.b[1] - q.a[1]) > 1e-6) corners.push(q.a, q.b);
   const PAL = ['#2c2d30', '#3a3b3e', '#46474a', '#303134', '#505154', '#292a2d', '#3e3f42'].map(c => lin(c)), RC = lin('#ff3a2a'), rockM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, flatShading: true, side: T.DoubleSide, map: canvasTex(128, 128, (c, ww, hh) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, ww, hh); for (let i = 0; i < 70; i++) { c.fillStyle = 'rgba(20,18,18,' + (0.25 + hs(i, 3) * 0.4) + ')'; const q = 1 + hs(i, 4) * 3; c.fillRect(hs(i, 1) * ww, hs(i, 2) * hh, q * 1.6, q); } }, { repeat: true }) });
-  const lampsAt = [[WX + 8.5, Y + H + 0.9, WY + 4.9, 3.4], [WX + 2.7, Y + H * 0.56, WY + 5.7, 1.7]];
+  const lampsAt = [[WX + 13, Y + H + 0.9, WY + 4.9, 3.0], [WX + 8.5, Y + H + 0.4, WY + 4.9, 2.2], [WX + 2.7, Y + H * 0.56, WY + 5.7, 1.7]];
   const rockOn = (a, b, n, y) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, CO = Math.max(2, Math.round(L * 3)), RO = 7, pos = [], col = [], uv = [], P = [];
     const flat = (x, z) => { let k = 1; for (const c of corners) k = Math.min(k, Math.hypot(x - c[0], z - c[1]) / 0.5); if (Math.abs(z - WY - 4.5) < 0.1) { const u = x - WX; if ((u > 9.4 && u < 11.5) || (u > 5.6 && u < 7.4)) k = Math.min(k, 0.12); } if (Math.abs(x - WX - 1.5) < 0.1 && z - WY > 7.1 && z - WY < 9.6) k = Math.min(k, 0.3); if (Math.hypot(x - WX - 2.5, z - WY - 5.5) < 1.05) k = Math.min(k, 0.1); return Math.max(0, k); };
     const foot = t => 0.34 + 0.42 * noi(t * 1.7, 11) + 0.16 * noi(t * 4.3, 12), top = t => H + 0.1 + 0.34 * noi(t * 0.8, 21) + 0.5 * Math.pow(noi(t * 2.1, 22), 2);
@@ -81,17 +81,20 @@ function bodegaDress(w, lab) {
   const word = (s, x, y, h, wd, gap) => c => { let X = x; for (const ch of s) { bend(c, GL[ch], X, y, ch === 'I' ? wd * 0.4 : wd, h); X += (ch === 'I' ? wd * 0.4 : wd) + gap; } };
   const e88 = (ww, hh, k) => c => { const h = hh * k, wd = h * 0.62, gp = wd * 0.22, X = ww / 2 - wd - gp / 2; for (const q of [0, 1]) eight(c, X + q * (wd + gp), (hh - h) / 2, wd, h); };
   const sign = (par, wd, h, res, draw, x, y, z) => { const m = pic(wd, h, res, draw, { clear: true, add: true }); m.position.set(x, y, z); m.userData.noInk = true; m.renderOrder = 4; par.add(m); return m; };
-  // the 88 on its rusted frame over JACKPOT, and what the wet floor gives back of it
-  { const par = at(WX + 9, 0, WY + 5, -1), y = Y + H + 1.05; for (const s of [-1, 1]) bx(par, 0.08, 1.9, 0.08, RUST, WX + 8.5 + s * 1.15, y - 0.25, NZ + 0.36); for (const q of [-0.88, 0.88]) bx(par, 2.6, 0.08, 0.1, RUST, WX + 8.5, y + q, NZ + 0.36); bx(par, 2.24, 1.7, 0.05, M('#141618', 0.8), WX + 8.5, y, NZ + 0.35); }
+  const SX8 = 13.0;   // (it stood over the owner till his scoreboard came)
+  // the 88 on its rusted frame over the three machines, and what the wet floor gives back of it
+  { const par = at(WX + 13, 0, WY + 5, -1), y = Y + H + 1.05; for (const s of [-1, 1]) bx(par, 0.08, 1.9, 0.08, RUST, WX + SX8 + s * 1.15, y - 0.25, NZ + 0.36); for (const q of [-0.88, 0.88]) bx(par, 2.6, 0.08, 0.1, RUST, WX + SX8, y + q, NZ + 0.36); bx(par, 2.24, 1.7, 0.05, M('#141618', 0.8), WX + SX8, y, NZ + 0.35); }
   const flat = (wd, dp, map, k, x, z, col) => { const m = new T.Mesh(new T.PlaneGeometry(wd, dp), new T.MeshBasicMaterial({ map, color: col ? lin(col) : new T.Color(1, 1, 1), transparent: true, opacity: k, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })); m.rotation.x = -Math.PI / 2; m.position.set(x, Y + 0.018, z); m.userData.noInk = true; m.renderOrder = 4; return m; };
   g.add(flat(5.4, 5, spotT, 0.3, WX + 3.3, cz0, '#b9d4dc'));   // (the cooler's cold)
   // the mat at the top of the steps: black rubber, worn
   bx(g, 1.9, 0.02, 0.95, M('#121315', 0.95), WX + 10.5, Y + 0.012, WY + 10.85);
   // ── moving: apart from the room's own meshes (never merged) ──
   const mv = new T.Group(); mv.userData.dynamic = true; rm.g.add(mv); const front = new T.Group(), inside = new T.Group(); mv.add(front); mv.add(inside);
-  const s88 = sign(inside, 3, 1.9, 200, (c, ww, hh) => tube(c, 16, e88(ww, hh, 0.72)), WX + 8.5, Y + H + 1.05, NZ + 0.42);
+  const s88 = sign(inside, 3, 1.9, 200, (c, ww, hh) => tube(c, 16, e88(ww, hh, 0.72)), WX + SX8, Y + H + 1.05, NZ + 0.42);
   const mir = canvasTex(256, 384, (c, ww, hh) => { c.save(); c.translate(0, hh); c.scale(1, -1); tube(c, 15, e88(ww, hh, 0.62), true); c.restore(); c.globalCompositeOperation = 'destination-in'; const q = c.createLinearGradient(0, 0, 0, hh); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(0.12, 'rgba(0,0,0,0.95)'); q.addColorStop(0.9, 'rgba(0,0,0,0.05)'); q.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = q; c.fillRect(0, 0, ww, hh); const e = c.createLinearGradient(0, 0, ww, 0); e.addColorStop(0, 'rgba(0,0,0,0)'); e.addColorStop(0.16, '#000'); e.addColorStop(0.84, '#000'); e.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = e; c.fillRect(0, 0, ww, hh); }, { repeat: false });
-  const refl = flat(3.2, 4.2, mir, 0.4, WX + 8.5, WY + 7.9); const wash = flat(11, 7, spotT, 0.42, WX + 8.5, WY + 6.6, NC); inside.add(refl); inside.add(wash);
+  const refl = flat(3.2, 3.0, mir, 0.2, WX + SX8, WY + 7.6); const wash = flat(11, 7, spotT, 0.42, WX + 8.5, WY + 6.6, NC); inside.add(refl); inside.add(wash);
+  // ACE, the owner, on his chains over the counter, in the place of the old machine's body
+  const old = w.props && w.props.sd_casino_jackpot, bits = typeof view3dAce === 'function' && VIEW3D_GAME.aceBits(); let ace = null; if (bits) { ace = view3dAce(T, bits, {}); const k = 0.90; for (const q of [ace.g, ace.mv]) { q.position.set(WX + 8.5, Y, WY + 5.15); q.scale.setScalar(k); } if (old) for (const c of old.g.children.slice()) old.g.remove(c); g.add(ace.g); inside.add(ace.mv); }
   // the fan in the corner: a square housing, the neon behind it, four blades turning; its light on the floor turns with it
   const fan = new T.Group(); { const s = new T.Group(); s.position.set(WX + 2.6, Y + H * 0.56, WY + 5.6); s.rotation.y = Math.PI / 4; g.add(s); const R = 0.66; for (const q of [-1, 1]) { bx(s, 1.6, 0.13, 0.26, STEEL, 0, q * 0.735, 0.1); bx(s, 0.13, 1.6, 0.26, STEEL, q * 0.735, 0, 0.1); } const bk = new T.Mesh(new T.CircleGeometry(R, 24), new T.MeshBasicMaterial({ color: lin(NC).multiplyScalar(0.8), toneMapped: false })); bk.position.z = 0.02; bk.userData.noInk = true; s.add(bk);
     const ring = new T.Mesh(new T.RingGeometry(R, 0.98, 24), DARK); ring.position.z = 0.03; s.add(ring); for (const q of [-0.36, 0, 0.36]) { bx(s, 1.4, 0.022, 0.022, STEEL, 0, q, 0.24); bx(s, 0.022, 1.4, 0.022, STEEL, q, 0, 0.24); }
@@ -105,10 +108,11 @@ function bodegaDress(w, lab) {
   const big = sign(front, SW2, SH, 190, (c, ww, hh) => { tube(c, 15, x => { const h = hh * 0.5, wd = h * 0.72, gp = wd * 0.24; for (const q of [0, 1]) eight(x, ww / 2 - wd - gp / 2 + q * (wd + gp), hh * 0.08, wd, h); }); tube(c, 8, word('BODEGA', ww * 0.17, hh * 0.68, hh * 0.21, ww * 0.082, ww * 0.034)); }, BX, SY + SH / 2, SZ + 0.03);
   const out = flat(8, 5, spotT, 0.34, BX, SZ - 1.4, NC); front.add(out);
   for (const m of [s88, refl, wash, beam, big, out]) m.layers.set(2);
-  return (w.bodega = { mv, front, inside, big, out, s88, refl, wash, fan, beam, cold, o: [refl.material.opacity, wash.material.opacity, out.material.opacity], Y });
+  return (w.bodega = { ace, mv, front, inside, big, out, s88, refl, wash, fan, beam, cold, o: [refl.material.opacity, wash.material.opacity, out.material.opacity], Y });
 }
 // each frame (view3d/gameview.js): room, the room you are in. The shop's sign stands only for who is outside it, so it never hides you or a table
 function bodegaTick(B, f, room) {
+  if (B.ace && room === CASINO_ROOM) view3dAceTick(B.ace, f, VIEW3D_GAME.ace);
   B.front.visible = room !== CASINO_ROOM; const c = f % 760, k = c < 4 || (c > 9 && c < 12) || (c > 20 && c < 23) ? 0.3 : 1; B.s88.material.color.setScalar(k); B.refl.material.opacity = B.o[0] * k; B.wash.material.opacity = B.o[1] * k;
   const d = (f + 300) % 910, q = d < 5 || (d > 12 && d < 14) ? 0.3 : 1; B.big.material.color.setScalar(q); B.out.material.opacity = B.o[2] * q;
   B.fan.rotation.z = -f * 0.021; B.beam.rotation.z = -f * 0.021;
