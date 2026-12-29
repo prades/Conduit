@@ -29,11 +29,12 @@ This is the index for significant approved design and technical decisions. Detai
 - **Supersedes:** one battle track wherever the battle is (2026-12-28).
 - **The agent's, provisional:** its Ultimate's and win's sounds, how it builds, the muffling while you plan.
 
-## 2026-12-29 — The league's ring: done up by NO REFUNDS, "More slums"
+## 2026-12-29 — The league's ring: done up by NO REFUNDS: "More slums", then a neon grotto with a hologram beach
 - **The owner:** "Have it match the aesthetic of no refunds he will do the area when it's renovated"; then, shown it tidy, "More slums".
 - **By question box:** he does it all at once, when the third drain is cleared; his screen over the ring reacts to the fights (CHEERS on a win, DRINKING when it is close, THIRSTY on a loss).
-- **Supersedes:** the pink and green neon of the Floating Ring's draft; the ring's shape, out in the pool with a bridge, stands.
-- **Status:** drawn (`../design/league/ring-slum.jpg`), waiting for the owner's yes; nothing built. Rules in `FACILITY-CIRCUIT.md` §0.L.
+- **Then, shown the slum:** "No mote just seating like a coliseum, lucky 88 posters"; "Give it a grotto vibe like neon and palm trees"; "And the battle lights us the hologram beach setting, where it looks real"; "That's how they can hide traps in the sand of the hologram".
+- **Supersedes:** the Floating Ring's pool, bridge and pink and green neon signs.
+- **Status:** drawn (`../design/league/ring-grotto.jpg`), waiting for the owner's yes; nothing built. Rules in `FACILITY-CIRCUIT.md` §0.L.
 
 ## 2026-12-29 — SNARE's design: a tank in fake army camo with a mullet of silver ribbons
 
