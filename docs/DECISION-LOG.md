@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — DUSTJAW's redesign: a ground shark like a seal
+- **Decided by interview** (the owner): the worm goes; the GROUND Brawler is a shark that walks on his own fins, his mouth open and facing you, his four moves and his species (MOLLUSK) kept, his name to come once drawn. Of the first drafts: "No, I want a goofy smoother crust and more seal like".
+- **Status:** designed in part; round 2's three drafts to pick from; nothing built, the worm still in the game.
+- **Source:** `GROUND-LINE.md` §3.1.
+
 ### 2026-12-28 — OUT OF OFFICE, BLOOM's robot
 - **Decided by interview** (the owner): a gentle hula dancer, a hologram on a floating disc-shaped computer with a flower lei round it, hanging out in the Casino; she heals first and hits when her followers are well; beaten, she flickers and bows; the first win gives a BLOOM egg and a BLOOM energy card.
 - **Status:** designed in part; her body draft C, made of petals, and a little of an auto-reply in her voice (the owner, 2026-12-29); nothing built.
