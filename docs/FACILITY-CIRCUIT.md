@@ -362,6 +362,12 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 
 **The agent's, PROVISIONAL:** each drain has one of the ring's parts stuck in it (the Brawler's the lights, the Mage's the seats, the Technician's the gate); where the drains are; a warning before you walk out on a no, since it cannot be undone; SNARE lost to, a rematch any time; the crowd on the first day being BRAK and GRAVEL by the rail.
 
+**The ring, the crowd, a no and DOUBLE EIGHT (the owner, 2026-12-29, in question boxes; Decided, nothing built):**
+- **The ring is a secret neon club:** pink and green neon signs reflecting in the water, dark all around, a big glowing league sign (passed over: a junkyard arena, a battle bot cage, an old theater). **Three drafts of it to pick from** (2026-12-29; `../design/league/ring-drafts.jpg`, `ring-drafts.js`, `render-ring.js`), each in Round Junction as it is, a round fighting floor out in the middle of the pool with a bridge to the walkway: **A, THE FLOATING RING** (three neon ropes, spotlights, stools, the league's sign hung behind it); **B, THE STRIP** (a wall of neon signs, booths, a glass floor lit from under); **C, THE CURTAIN** (nearly black, a curtain of hanging neon tubes behind the ring, a round crest, the water lit green). The floor over the pool, the signs' words and every layout are the agent's; the MUD PUPS keep the water round it.
+- **The crowd grows as you climb:** nearly empty on opening night, more fans with every league win, the final packed (passed over: robots you have beaten, the MUD PUPS, packed at once).
+- **After a no, the league opens once you have won three more battles anywhere:** the next time you come down it is up and running (passed over: the very next visit; after a tournament win).
+- **DOUBLE EIGHT signs everyone,** ◆100, as the other companies do; a player who already has the Gambler earns its other rewards (passed over: only after a no).
+
 #### SNARE, THE DESIGN INTERVIEW (the owner, 2026-12-29: "Let's do snare now, I'm thinking battle bots"; three rounds of question boxes; **Designed in part, his body picked, nothing built**)
 
 - **Battle bots: his body only.** He is built like a robot-fighting machine; his followers still do the fighting (passed over: he fights too, his ring a battle bot box, the whole league rebuilt that way).
@@ -447,7 +453,7 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 | 4 | Land 28 attacks with our cards on them | Put 2 of our cards on one attack, 8 times | Win with nobody knocked out |
 | 5 | Play 88 of our cards | Knock out 28 enemies | Win 8 battles |
 
-**Open:** when the league opens after a no; who stands on the ladder and in what order, and what a rung and the championship pay; whether DOUBLE EIGHT's sponsorship is there for everyone or only after a no, whether its challenges pay shards and lower its prices as the others' do; whether SNARE still teaches TRIPWIRE and becomes an ally; SNARE's deck and TRIPWIRE in numbers (his design interview, above); the drains' exact places and looks (they are **spread out, one in each far corner**, the owner, 2026-12-29; passed over: near Round Junction, guarded by robots), the ring's look; the outfit's way of changing.
+**Open:** who stands on the ladder and in what order, and what a rung and the championship pay; whether DOUBLE EIGHT's challenges pay shards and lower its prices as the others' do; whether SNARE still teaches TRIPWIRE and becomes an ally; SNARE's deck and TRIPWIRE in numbers (his design interview, above); the drains' exact places and looks (they are **spread out, one in each far corner**, the owner, 2026-12-29; passed over: near Round Junction, guarded by robots), the ring's neon club drawn; the outfit's way of changing.
 
 ### 0.T THE TUTORIAL'S REDESIGN (the owner, 2026-12-26; **Open: an audit and an interview, nothing decided, nothing built**)
 The owner, told that the first lesson names a card that is not in sight on the uniform battle screen until a follower is picked: "Yeah, we're gonna need to redesign the tutorial so and make sure it incorporates some new features that card battles have evolved into."

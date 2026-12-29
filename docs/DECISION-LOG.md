@@ -15,6 +15,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-29 — The underground league begins with you, and the Gambler has two ways in
 - **The owner:** after SUDS's MUD PUP, Side Quest "asks you basically if you'll help him clean the sewers up and make a underground league"; helped, "you'll get the gambler outfit, or the gambler class"; declined, "and only if you leave the underground", you "complete the Lucky 88 sponsorship to get the gambler class", 100 shards.
 - **By question box:** three drains, one a class; the ring built as you go; opening night against SNARE, then the Gambler; the league a ladder; opened later without you after a no; SNARE a rival with no class; SURGE and GRAFT keep theirs, won in the league; every class kept, one worn; Side Quest comes in taking the credit.
+- **Later the same day, by question box:** Side Quest's voice, offer and the warning approved; the drains spread out in the far corners; the ring a secret neon club; the crowd grows as you climb; after a no the league opens once you have won three more battles; DOUBLE EIGHT signs everyone.
 - **Supersedes:** his recruiting you in the arena after your first tournament; SNARE holding the Gambler; one class at a time; DOUBLE EIGHT sponsoring nobody (once built).
 - **Status:** decided; the lines a draft; nothing built. `FACILITY-CIRCUIT.md` §0.L.
 

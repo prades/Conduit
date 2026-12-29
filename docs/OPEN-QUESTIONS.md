@@ -10,7 +10,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-29, SNARE** (`FACILITY-CIRCUIT.md` §0.L, his design interview): which side a tripped wire yanks a follower toward as he circles; his deck's cards; his level. He waits for Side Quest's lines and the cleanup.
 
-**Open 2026-12-29, the underground league and the Gambler** (`FACILITY-CIRCUIT.md` §0.L): DOUBLE EIGHT's fifteen challenges, to approve (Side Quest's lines answered 2026-12-29); when the league opens after a no; who is on the ladder, in what order, and what it pays; whether DOUBLE EIGHT's sponsorship is for everyone; SNARE's look, forms, deck and TRIPWIRE's numbers.
+**Open 2026-12-29, the underground league and the Gambler** (`FACILITY-CIRCUIT.md` §0.L): DOUBLE EIGHT's fifteen challenges, to approve (Side Quest's lines answered 2026-12-29); who is on the ladder, in what order, and what it pays; the ring's neon club, to draw; the drains' exact places.
 
 **Open 2026-12-29, SMOKE BOMB and the cards' colours** (`CARD-REDESIGN.md` §6.16, `CARD-MAKERS.md` §4g): the agent's choices to confirm: SMOKE BOMB costs 2, is ELSEWHERE's and FLUX, and is its follower's turn; it lies beside a RESONANCE; the Flux Carrier holds it. The shades of the seven archetypes, MOVE's orange among them; DOUBLE EIGHT's red cards of no archetype beside red ATTACK cards.
 
