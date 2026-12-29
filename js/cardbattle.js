@@ -377,7 +377,7 @@ function cardBattleTick() {
     if (typeof battleStageTick === "function") battleStageTick();   /* (THE BATTLE STAGE's flash fading: js/battlestage.js) */
     if (_cb.phase !== "off") {
         if (typeof forgeSweep === "function") forgeSweep();   /* (the PLATES of whoever is down, to its side's discard pile: js/forge.js) */ if (typeof habitSoakNow === "function") habitSoakNow();   /* (SOAK UP: what went back into a deck since the last frame, js/habits.js) */
-        _cbFitTick(); _cbIdleTick(); _cbBigTick();   // (THE IDLE CAMERA: in close on the creatures and pairings while you are idle; THE BIG MOMENTS: in close on one while a round plays out)
+        if (typeof circuitTalkTick === "function") circuitTalkTick();   /* (a robot's line, shown and passed: js/circuittalk.js) */ _cbFitTick(); _cbIdleTick(); _cbBigTick();   // (THE IDLE CAMERA: in close on the creatures and pairings while you are idle; THE BIG MOMENTS: in close on one while a round plays out)
         _cbKillText();   // (a creature of the battle down: its +N XP rises from it)
         const live = _cb.foes.some(_cbFoeIn);   // (one held inside one of yours is still in it: §2.64)
         if (cardBattleActive()) {
@@ -2658,6 +2658,7 @@ function _cbChargeFire() {   // the follower whose turn it is has its charge don
 }
 function _cbTurnTick() {
     if (_cb.phase !== "on") return;
+    if (typeof circuitTalkHolds === "function" && circuitTalkHolds()) return;   // (a robot that explains itself: the turns wait while its line waits for a tap, js/circuittalk.js)
     if (typeof cubeOptionsTick === "function") cubeOptionsTick();
     _cbStyleTick();   // (THE STYLE CARDS ON THE HAND: SECOND WIND, FINISHER)   // (THE CUBE'S OPTIONS: HOT STREAK's draws, ADAPT)
     if (_cb.intro) { if (_cbF() - _cb.intro.t0 < CARD_BATTLE.intro.frames) return; _cb.intro = null; }   /* (the attack's moment first: no turn begins and nobody is lined up till it is over) */
