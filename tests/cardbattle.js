@@ -3622,7 +3622,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.slowed, 'true,true,', 'one of yours slowed: all on it, no setter needed'); same(r.mark, true, 'MARK by the first in its order (a striker after it)');
         same(r.keep, 'false,false', 'under threat with 3 energy: HOLD THE LINE not played (its RIMESTAR\'s basic hit needs 1)'); same(r.threat + ':' + r.calm, 'false:false,false', 'none of yours near: HOLD THE LINE not played');
     });
-    check('BULWARK (the Core Carrier): its most hurt form blocks only while one of yours can come at it (HURT · BLOCKS, said in the banner at its slot), and comes off its block when none can; no other form blocks; no form steps more than 1 hex from the hex it began on (its walk cut there, or HOLDS THE LINE), so its forms stay side by side', () => {
+    check('BULWARK (the Core Carrier): its most hurt form blocks only while one of yours can come at it (HURT · BLOCKS, said in the banner at its slot), and comes off its block when none can; no other form blocks; no form steps more than 1 hex from its place on the line (its walk cut there, or HOLDS THE LINE), so its forms stay side by side', () => {
         const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_core'); const [J1, J2, J3] = L, [f, g, h] = followers; __clean(); CARD_BATTLE.foeBlock.on = true;   /* (the game's: enemies block) */
             __place(J1, c => c[0] > __X() - 1.6); __place(J2, c => _cbHexDist(J1, __at(c)) === 1); __place(J3, c => _cbHexDist(J1, __at(c)) === 1 && _cbHexDist(J2, __at(c)) === 1);
             for (const u of followers) { u.baseMoveSpeed = u.moveSpeed = 0.001; __place(u, c => L.every(a => _cbHexDist(a, __at(c)) >= 6)); }
@@ -3630,12 +3630,32 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const home = rob.home.get(J1), walk = _cbWalkPath(J1, f, 'basic'), cut = circuitWalkTrim(J1, walk); o.trim = [!!walk, !!cut && cut.every(c => _cbHexDist(__at(c), __at(home)) <= 1)].join();
             { const s = _cbSq(J1).slice(); __place(J1, c => _cbHexDist(__at(c), __at(home)) === 1 && _cbHexDist(__at(c), f) < _cbHexDist(__at(home), f)); const w2 = _cbWalkPath(J1, f, 'basic'); o.held = !!w2 && circuitWalkTrim(J1, w2) === null; _cb.slots.delete(J1); __put(J1, s); }
             __place(f, c => _cbHexDist(J1, __at(c)) === 1); __robPlan([], [], []); o.near = L.map(a => _cb.foePlan.get(a).u).join() + ':' + _cb.foePlan.get(J1).why;
-            for (const a of L) a.canAct = true; __robEmpty(rob); const starts = L.map(a => rob.home.get(a)); __spRound(); _cbOrder(g, 'block'); cardBattleEndTurn(); const out = __spOut();
+            for (const a of L) a.canAct = true; __robEmpty(rob); __spRound(); const starts = L.map(a => rob.home.get(a)); _cbOrder(g, 'block'); cardBattleEndTurn(); const out = __spOut();   /* (the line as this round began: it may have come up, below) */
             o.lost = out.lost.indexOf('HURT · BLOCKS') >= 0; o.line = L.every((a, i) => _cbHexDist(a, __at(starts[i])) <= 1); o.side = L.every(a => L.some(b => b !== a && _cbHexDist(a, b) <= 2));
             CARD_BATTLE.foeBlock.on = false; return o; })()`);
         same(r.calm, '1,1,1', 'hurt but none of yours can come at it: no block'); same(r.trim, 'true,true', 'its walk cut at its line (1 hex from where it began)'); same(r.held, true, 'a hex out already: no step left toward yours (it HOLDS THE LINE)');
         same(r.near, '-1,1,1:HURT · BLOCKS', 'one of yours beside it: the hurt one blocks, said; the others strike'); same(r.lost, true, 'played out: its slot a moment, HURT · BLOCKS');
-        same(r.line, true, 'every form within 1 hex of where it began'); same(r.side, true, 'side by side (each within 2 hexes of another)');
+        same(r.line, true, 'every form within 1 hex of its place on the line'); same(r.side, true, 'side by side (each within 2 hexes of another)');
+    });
+    check('THE LINE COMES UP (the owner, 2026-12-28: "Fix the Core Carrier sitting on its cards"): with yours standing off, half or more of its forms with none to strike from their line, the whole line comes up one hex a round, every form\'s place by the same hex; with most of them in reach it holds its ground, but a form that held last round and is stuck again brings it up, or steps past its place; a form goes for one of yours it can strike now before its striker out of its reach', () => {
+        const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_core'); const [J1, J2, J3] = L, [f, g, h] = followers; __clean(); CARD_BATTLE.foeBlock.on = false; for (const a of L) { a.health = a.maxHealth; a._ccHeldAt = 0; a._cbHitBy = null; }
+            __place(J1, c => c[0] > __X() - 1.6); __place(J2, c => _cbHexDist(J1, __at(c)) === 1); __place(J3, c => _cbHexDist(J1, __at(c)) === 1 && _cbHexDist(J2, __at(c)) === 1);
+            for (const u of followers) { u.baseMoveSpeed = u.moveSpeed = 0.001; __place(u, c => L.every(a => _cbHexDist(a, __at(c)) >= 6)); }
+            const homes = () => L.map(a => rob.home.get(a).slice()), reset = () => { rob.lineAt = 0; rob.home = new Map(); for (const a of L) { const q = _cbSq(a); rob.home.set(a, cardHex(q[0], q[1])); } }, step = (p, q) => L.map((a, i) => _cbHexDist(__at(p[i]), __at(q[i]))).join(), way = (p, q) => new Set(L.map((a, i) => (q[i][0] - p[i][0]).toFixed(2) + ',' + (q[i][1] - p[i][1]).toFixed(2))).size;
+            __robPlan([], [], []); reset(); const h0 = homes(); _cbFoePlan(); const h1 = homes(), F = rob.plan.focus; _cbFoePlan(); o.once = step(h1, homes()); o.up = step(h0, h1); o.same = way(h0, h1); o.nearer = h1.reduce((n, q) => n + _cbHexDist(__at(q), F), 0) < h0.reduce((n, q) => n + _cbHexDist(__at(q), F), 0);
+            /* two of the three in reach: it holds; one held last round and stuck again: it comes up */
+            __place(f, c => _cbHexDist(J1, __at(c)) === 1);
+            const F2 = f, N = (held) => { reset(); const M = { line: 1, focus: F2, block: new Set() }; for (const a of L) a._ccHeldAt = 0; const w = _cbCanHit, z = _cbHitsFrom; _cbCanHit = (a, t, k, i) => a !== J3 && (a === J1 || a === J2); _cbHitsFrom = (x, y, a) => a !== J3; try { if (held) J3._ccHeldAt = _ccHeldKey(_cb.round - 1); return _ccLineUp(rob, M, L, followers); } finally { _cbCanHit = w; _cbHitsFrom = z; } };
+            o.few = N(false); o.held = N(true);
+            /* held last round and the line already up to yours, unable to come on: one step of its own past its place */
+            reset(); { const s = _cbSq(J1).slice(); __place(f, c => _cbHexDist(J1, __at(c)) >= 6); __robPlan([], [], []); reset(); const H = rob.home.get(J1), w = _cbWalkPath(J1, f, 'basic').slice(0, 1); __put(J1, w[0]); const w2 = _cbWalkPath(J1, f, 'basic'); J1._ccHeldAt = 0; const no = circuitWalkTrim(J1, w2); J1._ccHeldAt = _ccHeldKey(_cb.round - 1); rob.lineAt = 0; const yes = circuitWalkTrim(J1, w2); o.own = [no === null, !!yes && yes.every(c => _cbHexDist(__at(c), __at(H)) <= 2)].join(); J1._ccHeldAt = 0; _cb.slots.delete(J1); __put(J1, s); }
+            __place(f, c => _cbHexDist(J1, __at(c)) === 1);
+            /* its striker far off, another of yours beside it: the one beside it; the striker beside it too: the striker */
+            reset(); J1._cbHitBy = g; __robPlan([], [], []); o.prey = _cb.foePlan.get(J1).prey === f; __place(g, c => _cbHexDist(J1, __at(c)) === 1); __robPlan([], [], []); o.back = _cb.foePlan.get(J1).prey === g; J1._cbHitBy = null; return o; })()`);
+        same(r.up, '1,1,1', 'yours six hexes off: every form\'s place one hex on'); same(r.once, '0,0,0', 'planned again in the same round: no further'); same(r.same, 1, 'all by the same hex'); same(r.nearer, true, 'towards yours');
+        same(r.few, false, 'two of three can strike: it holds its ground'); same(r.held, true, 'the third held last round and is stuck again: the line comes up');
+        same(r.own, 'true,true', 'at its line\'s end: it holds; held last round with no line to come up: one step past its place');
+        same(r.prey, true, 'its striker out of reach: the one beside it'); same(r.back, true, 'its striker in reach: struck back');
     });
     check('NEVER TWO ON ONE HEX (the owner, 2026-12-26: "you need to fix the thing where they land on the same hex rarely"): a BULWARK form with POURS THROUGH, its walk over one of yours cut at its line on that one\'s own hex, stops on a free hex before it or holds; a walk that ends free is not touched', () => {
         const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_core'); const J1 = L[0], [f, g, h] = followers; __clean(); CARD_BATTLE.dice = true; _cbDiceBegin(); diceBattleRound(_cb.round);
