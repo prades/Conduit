@@ -97,6 +97,9 @@ const CIRCUIT_TUTORIAL = {
             undoDone: "Good as new. Everything you order can be taken back until you END TURN. Now hit it!",
             free: "Move, attack, energy, and a clean save. That's a match! Finish it!",
             freeNoUndo: "Move, attack, energy. That's a match! Finish it!",   // (where lesson 7 is not taught, off the uniform screen or with no hex to move to: no "clean save" to speak of; the agent's cut of the approved line)
+            // LESSON 8b, TAP THE ENEMY (the owner, 2026-12-29, by question box: "First-battle hint": "The robot coaching your first battle says it in one line, and the enemy glows until you tap it."; the words
+            // THE AGENT'S, PROVISIONAL): after the line above, where picking the enemy first is on (js/cardfan.js targetFirstOn)
+            tap: "One more trick! Tap the egg itself, and every attack you've got for it comes up.",
             // THE REDESIGN, BATTLE 2 (the owner, 2026-12-26: "Looks good"; FACILITY-CIRCUIT.md 0.T, lessons 9 to 16): a goal each time, nothing refused
             plan: "Two followers, two orders. Pick one, give it a card; pick the other, give it a card. Then END TURN and watch them go.",
             // (lesson 10's line till JAB changed, approved 2026-12-26: "A gift for the show: a few cards from my own sleeve. See MODIFY in your hand? Drop one on an attack and it hits like it
@@ -108,7 +111,7 @@ const CIRCUIT_TUTORIAL = {
             instinct: "Feel that? Press forward and your Instinct climbs. Higher Instinct: more cards each turn, and a bigger bank.",
             finish: "Now finish the match! Give my crowd a knockout!",
         },
-        hints: { pick: "TAP YOUR FOLLOWER", move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE ONTO A LIT HEX", undo: "TAKE IT BACK: TAP UNDO", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
+        hints: { pick: "TAP YOUR FOLLOWER", move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE ONTO A LIT HEX", undo: "TAKE IT BACK: TAP UNDO", tap: "TAP THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
             plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH",
             lent: "DROP JAB ON A FOLLOWER", sets: "TAP A NAME ABOVE YOUR HAND", bank: "DRAG ENERGY ONTO YOUR BANK", dice: "OPEN ITS CARD · TAP DIE",
             finish: "KNOCK OUT THE EGGS" },   // (finish: it said TOASTY'S EGGS in the ice Carrier's match too)
@@ -719,6 +722,9 @@ function circuitTutorialLessonEnd() {
     const L = _ct.lesson; if (!L) return; _ct.lesson = null;
     if (typeof dialogueDismiss === "function") { dialogueDismiss("ctut:lesson"); dialogueDismiss("ctut:lesson:instinct"); }
 }
+// TAP THE ENEMY: asked for now (its glow, js/cardfan.js _tfHintDraw); one tapped: the hint and the glow go, for good
+function circuitTutorialTapHint() { return !!(_ct.lesson && _ct.lesson.tap); }
+function circuitTutorialTapped() { const L = _ct.lesson; if (!L || L.match !== "carrier") return; _ctLDone("tap"); if (L.tap) { L.tap = false; _ctLHint(""); } }
 // THE STEPS, in order: battle 1's by its rounds; battle 2's by what has happened
 function _ctLNext(L) {
     if (L.match === "carrier") { const order = ["move", "attack", "energy", "undo", "free"], off = s => s === "undo" && (!_ctLUndoOn() || (L.skip || []).indexOf("undo") >= 0), k = order.indexOf(L.step);   // (UNDO's lesson only where the button is: the uniform screen)
@@ -784,7 +790,7 @@ function circuitTutorialLessonRound() {
     if (L.match === "carrier") {
         if (step === "undo" && !(_ctLCan("walk") && (_ctLCan("basic") || _ctLCan("move")))) { (L.skip = L.skip || []).push("undo"); step = L.step = _ctLNext(L); }   // (no hex to move to, or no attack to make after: the lesson is not taught)
         if (step === "undo") { if (L.saidAt !== "undo") { L.saidAt = "undo"; _ctLSay("undoMove"); } _ctLHint("undoMove"); L.want = "walk"; }   // (lesson 7: MOVE it back, then UNDO, then hit: circuitTutorialLessonOrdered, _ctLUndone)
-        else if (step === "free") { if (!L.released) { L.released = true; _ctLSay(L.done.indexOf("undo") >= 0 ? "free" : "freeNoUndo"); } _ctLHint(""); }
+        else if (step === "free") { if (!L.released) { L.released = true; _ctLSay(L.done.indexOf("undo") >= 0 ? "free" : "freeNoUndo"); if (typeof targetFirstOn === "function" && targetFirstOn() && L.done.indexOf("tap") < 0) { L.tap = true; _ctLSay("tap"); } } _ctLHint(L.tap ? "tap" : ""); }   // (the enemy glows till it is tapped: circuitTutorialTapHint)
         else if (step === "move" && _ctLPickFirst(L)) { if (L.saidAt !== "pick") { L.saidAt = "pick"; _ctLSay("pick"); } _ctLHint("pick"); L.want = "pick"; }   // (lesson 1, PICK: nothing else till you have tapped your follower)
         else { if (L.saidAt !== step) { L.saidAt = step; _ctLSay(step); } _ctLHint(step); L.want = step === "move" ? "walk" : step === "attack" ? "basic" : "attach";
             if (!_ctLCan(L.want)) { _ctLDone(step); L.want = null; _ctLHint(""); } }   // (its card cannot be played now: the step is passed)
