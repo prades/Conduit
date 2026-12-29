@@ -31,11 +31,11 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-29 — NEWPEAK keeps its cards fresh, passes its poison on, and has four cards that poison your own creature
 - **The owner,** by question box: "STAYS FRESH", "PASS IT ON"; then "Should build cards that poison the user with that combo": of four drafts all four (DOUBLE DOSE, HEAD RUSH, COLD SWEAT, BITTER END), the poison "2 turns".
 - **Supersedes:** NEWPEAK's pack promising one REFINED or better (2026-12-28): it has a PRECISION card now, so one PRECISION or better like the rest.
-- **The agent's, provisional:** listed in `CARD-REDESIGN.md` §6.15. Build `2026-12-29p`, branch `claude/friendly-thompson-w581x0`, not on main.
+- **The agent's, provisional:** listed in `CARD-REDESIGN.md` §6.15. Build `2026-12-29q`, branch `claude/friendly-thompson-w581x0`, not on main.
 
 ### 2026-12-29 — QUILLSTONE burns and FROST MAW slows on one 15% chance, not two
 - **The owner,** by question box: "One chance, 15%": "like the everyday effects of your other creatures".
-- **Why:** their own effect and their element's were the same status, each rolling at 15%, so together about 28%. It completes the decision of 2026-12-18 (the elements at 15%), which had left the pair. `INSTINCT-BATTLES.md` §9.23 item 10; build `2026-12-29p`.
+- **Why:** their own effect and their element's were the same status, each rolling at 15%, so together about 28%. It completes the decision of 2026-12-18 (the elements at 15%), which had left the pair. `INSTINCT-BATTLES.md` §9.23 item 10; build `2026-12-29q`.
 
 ### 2026-12-29 — END TURN does nothing more by itself
 - **The owner,** by question box, of what it should do once nothing is left: "Nothing more": "It just gets big. You always tap it yourself, so you can still look around or undo first." As built in `2026-12-29l`.

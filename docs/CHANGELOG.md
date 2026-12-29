@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29p` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29m`; not on main) · NEWPEAK: STAYS FRESH, PASS IT ON AND FOUR POISON CARDS
+### Build `2026-12-29q` · branch `claude/friendly-thompson-w581x0` (first stamped `2026-12-29p` there, a name main took for another build; over main's `2026-12-29p`; not on main) · NEWPEAK: STAYS FRESH, PASS IT ON AND FOUR POISON CARDS
 - **The owner,** by question box: "STAYS FRESH", "PASS IT ON", "One chance, 15%", "Nothing more" (of END TURN); then "Should build cards that poison the user with that combo", and of four drafts all four, "2 turns".
 - **STAYS FRESH:** a NEWPEAK card you did not play stays in your hand for the next round, marked so, over the new cards you draw; the others go back into the deck as before.
 - **Five new cards, NEWPEAK's:** PASS IT ON (PRECISION, 3: every harmful status on your squad jumps to one enemy), DOUBLE DOSE (1: an attack doubled), BITTER END (2: +50% for each different harmful status on your follower), HEAD RUSH (free: draw 2, and still act), COLD SWEAT (1: a block's first hit does nothing). DOUBLE DOSE, HEAD RUSH and COLD SWEAT poison the follower that plays them for 2 turns; taken back, the poison goes too. 167 tactic cards now.
@@ -14,7 +14,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The robots** play by the same rules: the Toxic Carrier holds DOUBLE DOSE, BITTER END and PASS IT ON, the Flux Carrier HEAD RUSH, each deck as many cards as before.
 - **The agent's, PROVISIONAL:** `CARD-REDESIGN.md` §6.15.
 - **Files:** `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/elements.js`, `js/decks.js`, `js/cardmakers.js`, `js/cards.js`, `js/cardinfo.js`, `js/cardfan.js`, `js/cardicons.js`, `js/effectmarks.js`, `game.html`, `bible.html`; `tests/newpeak.js` (new), `tests/cardmakers.js`, `tests/companypacks.js`, `tests/companies.js`.
-- **Verified:** `newpeak` (new: the five cards, what stays, the poison and taking it back, PASS IT ON, the robots' side, the one chance) and the forty-odd suites the cards touch, each passing on its own; in a real browser, the five faces and a hand with two kept cards. The full run on this build: below, once done. **Not verified:** on an iPad; how much the five add over whole battles.
+- **Verified:** `newpeak` (new: the five cards, what stays, the poison and taking it back, PASS IT ON, the robots' side, the one chance) and the forty-odd suites the cards touch, each passing on its own; in a real browser, the five faces and a hand with two kept cards. The full run before the merge with main's `2026-12-29p` (commit `c9cb8401`, 183 suites, 22.8 min): all passing. **Not verified:** on an iPad; how much the five add over whole battles.
 
 ### Build `2026-12-29m` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29f`; to main on the owner's "Push yes", 2026-12-29) · CARDS SELL FOR 6%
 - **The owner:** "Push yes", asked whether the Carriers and the companies' challenges should go live with the selling price at 6%.
