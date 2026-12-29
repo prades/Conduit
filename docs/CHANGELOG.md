@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29w` · branch `claude/element-chart` (over main's `2026-12-29v`; not on main) · MEETING SUDS
+### Build `2026-12-29w` · branch `claude/element-chart` (on main since 2026-12-29, the owner's "Push") · MEETING SUDS
 - **The owner**, in three question boxes: "Interview me about when you get to two sudd's quest" (`FACILITY-CIRCUIT.md` §0, *Meeting SUDS*).
 - **SUDS asks for a battle first**, calm and polite; the MUD PUP mission opens only once you have beaten him, on your next visit. A little after you leave him he calls you back through the pipes, and the quest box says so.
 - **PUDDLES** is his pet name for the big MUD PUP, a dear friend. He stays in his chamber and speaks through the pipes: a lullaby in words while you wait at Round Junction, horror at the flask's bang (then he forgives you), and his thanks.
