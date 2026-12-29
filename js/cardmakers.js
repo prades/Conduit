@@ -114,8 +114,19 @@ function cardBackOf(id) {
     if (d.mult > 1 || (has(CARD_BACK_MORE) && d.sure !== true)) return "impact";
     return d.status || (d.contagion || d.cloud || d.virulent ? "poison" : d.sure === true ? "surge" : "");
 }
-function cardMakerFrame(m, type, back) { const ly = cardLayoutOf(type), f = "frame-" + m + (ly ? "-" + ly : ""), b = back ? "frame-" + m + "-" + (ly || type) + "-" + back : ""; return b && typeof IMG_GOODS !== "undefined" && IMG_GOODS[b] ? b : f; }   // (back: what it does, where its picture is made)
-function cardMakerFrameOf(id, m, type) { return cardMakerFrame(m, type, CARD_MAKERS[m].flat ? "" : cardBackOf(id)); }   // (NEWPEAK: its pyramid and nothing else)
+// IN THE COLOUR OF WHAT IT DOES (docs/CARD-MAKERS.md §4g; the owner, 2026-12-29: "Each of these company cards should be a different color for the different types of archetypes that it represents and [...] if it
+// doesn't specifically represent one individually, make it split colors or make it the company color"; of the pictures, "Every company"): a deck card's frame and its small words wear its archetype's colour
+// (js/cardbattle.js cardArchetypes; the same seven as its edge tab, INSTINCT_ARC.col), whoever made it: a card of two is cut in two; one of none, a piece of gear and an energy card keep their company's.
+// [light, strong, deep, dark]: strong is a frame's own; light its words' on a dark panel, deep on a light one. THE SHADES THE AGENT'S, PROVISIONAL. Painted: design/cards/makers/studio/arcs.js, node tools/goods.js backs
+const CARD_ARC_INK = { attack: ["#ff6a55", "#e6382a", "#a81c16", "#3a0c0a"], block: ["#6fd0ff", "#1b86dc", "#12579c", "#08213c"], move: ["#8dff9a", "#3aa935", "#1f6e22", "#0b2a10"], harvest: ["#ffd84a", "#e59a00", "#8f5900", "#372200"],
+    heal: ["#ff9bd4", "#e8479f", "#a3276d", "#3b0d28"], status: ["#c493ff", "#8443e6", "#5524a6", "#1e0e3c"], supply: ["#66ecdf", "#0ba3b4", "#07707e", "#042a30"] };
+function cardMakerArcs(id) { return typeof id === "string" && typeof cardArchetypes === "function" ? cardArchetypes(id).filter(a => CARD_ARC_INK[a]) : []; }
+function _cmArcVars(m, arcs) { const p = arcs.length ? CARD_ARC_INK[arcs[0]] : null, l = CARD_MAKERS[m].light; return p ? ";--t2:" + p[l ? 2 : 0] + ";--mk:" + p[l ? 1 : 0] + ";--ink:" + p[2] : ""; }   // (a card of two: its words in its first)
+// the frame's name: its layout's, with what it does (NEWPEAK: never, its pyramid and nothing else) and its archetypes; where a picture is not made yet, the nearest there is
+function _cmFrameName(m, type, back, arcs) { const ly = cardLayoutOf(type), x = (back ? "-" + back : "") + arcs.map(a => "-" + a).join(""); return "frame-" + m + (x ? "-" + (ly || type) + x : ly ? "-" + ly : ""); }
+function cardMakerFrame(m, type, back, arcs) { const A = arcs || [], has = n => typeof IMG_GOODS !== "undefined" && IMG_GOODS[n]; for (const n of [_cmFrameName(m, type, back, A), _cmFrameName(m, type, "", A), _cmFrameName(m, type, back, [])]) if (has(n)) return n; return _cmFrameName(m, type, "", []); }
+function cardMakerFrameWant(id, m, type) { return _cmFrameName(m, type, CARD_MAKERS[m].flat ? "" : cardBackOf(id), cardMakerArcs(id)); }   // (what its picture is called, made or not: node tools/goods.js backs, tests/cardmakers.js)
+function cardMakerFrameOf(id, m, type) { return cardMakerFrame(m, type, CARD_MAKERS[m].flat ? "" : cardBackOf(id), cardMakerArcs(id)); }
 // AN ENERGY CARD'S PICTURE (docs/CARD-MAKERS.md §4f; the owner, 2026-12-28: "I kind of just wanna make it to where each company makes their own energy symbol and card"; of flat drawings, "No, they need to have
 // actual artwork"): every company has a picture of its own for each of its elements, rendered in 3D (design/cards/makers/energy/blender), printed with its frame, its strip and its little logo in the element's
 // colour: img/goods/frame-<maker>-energy-<element>.webp (node tools/goods.js energy). DOUBLE EIGHT prints every element and NEUTRAL. The element's name on the strip is live, in these inks
@@ -139,12 +150,13 @@ function cardMakerFaceHTML(o, m, p) {
     if (m === "glyph") return cardGlyphHTML(typeof energyParts === "function" && energyParts(o.el) || [o.el, o.el], o.name);
     const M = CARD_MAKERS[m], name = String(o.name || ""), plain = cardFacePlain(o.fx), foot = _cfFoot(o.footL), note = foot || o.footR, fz = CARD_MAKER_FX.find(r => plain.length <= r[0])[1];
     const ec = o.el ? _cfElCol(o.el) : null, badge = ec && !o.own ? _cfElIcon(o.el, ec, 15) : "";   // (its element under the gem, or under the type when it costs nothing; not beside the coin, which shows it)
+    const arcs = cardMakerArcs(o.card);
     const both = (String(o.who || "") + String(o.target || "")).length + (o.role ? 3 : 0), long = both > 33 ? both > 40 && plain.length > 60 ? " long tight" : " long" : "",   // (who and at what on one line, smaller when they are long; on two when they do not fit, the words under them a little closer)
          shape = (CARD_FACE_SHAPES[o.shape] || CARD_FACE_SHAPES.one)("currentColor");
     const ly = cardLayoutOf(o.type), en = ly === "energy", src = goodsSrc(o.card);
     const pic = c => en || M.flat ? "" : '<img class="fc-prod' + (c ? " " + c : "") + '" alt="" draggable="false" loading="lazy" src="' + src + '">';   // (its product: twice on an ACT TWICE card, once a follower on a TEAM card)
     const who = '<div class="fc-who">' + (o.role ? '<svg class="fc-ri" viewBox="0 0 16 16"><polygon points="' + _CF_HEX + '" fill="' + (CARD_FACE_ROLE[o.role] || p.col) + '"/></svg>' : "") + _cfaceEsc(ly === "worn" ? String(o.who || "").replace(/^Worn by (.)/, (q, a) => a.toUpperCase()).replace(/ only$/, "").replace(/([A-Z]{2})s$/, "$1S") : o.who) + "</div>";
-    return '<div class="fc-card mk mk-' + m + (M.light ? " mk-light" : "") + (ly ? " ly-" + ly : "") + (!M.flat && cardBackOf(o.card) ? " bk" : "") + (p.cost ? "" : " no-cost") + '" style="' + p.vars + (en ? ";--ec:" + cardElInk(o.el) : "") + '"><div class="fc-face" style="background-image:url(\'' + goodsSrc(en ? cardEnergyFrame(m, o.el) : cardMakerFrameOf(o.card, m, o.type)) + '\')"></div>'
+    return '<div class="fc-card mk mk-' + m + (M.light ? " mk-light" : "") + (ly ? " ly-" + ly : "") + (!M.flat && cardBackOf(o.card) ? " bk" : "") + (p.cost ? "" : " no-cost") + '" style="' + p.vars + (en ? ";--ec:" + cardElInk(o.el) : _cmArcVars(m, arcs)) + '"><div class="fc-face" style="background-image:url(\'' + goodsSrc(en ? cardEnergyFrame(m, o.el) : cardMakerFrameOf(o.card, m, o.type)) + '\')"></div>'
         + '<div class="fc-art">' + (ly === "twice" ? pic("b") : ly === "team" ? pic("b") + pic("c") : "") + pic("") + (ly === "twice" ? '<i class="fc-no a">1</i><i class="fc-no b">2</i>' : "") + "</div>"
         + (ly === "worn" ? '<div class="fc-spec"><small>WORN BY</small>' + who + (o.rarityName ? "<small>RARITY</small><span>" + _cfaceEsc(o.rarityName) + "</span>" : "") + p.rar + "</div>" : p.rar)
         + '<div class="fc-kind' + (badge ? " el" : "") + '"' + (badge ? ' style="border-color:' + ec + '"' : "") + ">" + badge + _cfaceEsc(o.kind) + "</div>" + p.band + p.cost
@@ -154,7 +166,7 @@ function cardMakerFaceHTML(o, m, p) {
         + '<div class="fc-fx' + (o.target ? "" : " no-tgt") + '" style="font-size:' + fz + 'px">' + cardFaceFx(o.fx, c => _cmKey(M, c)) + "</div>"
         + '<div class="fc-foot"><span>' + foot + "</span><span>" + _cfFoot(o.footR) + "</span></div>"
         + (!note && ly !== "energy" && plain.length <= CARD_MAKER_SAY ? '<div class="fc-say">' + _cfaceEsc(M.say) + "</div>" : "") + "</div>"
-        + '<div class="fc-mkn"><b>' + _cfaceEsc(M.name) + "</b>" + cardMakerLogo(m) + '</div><div class="fc-frame"></div></div>';
+        + '<div class="fc-mkn"><b>' + _cfaceEsc(M.name) + "</b>" + cardMakerLogo(m, M.flat && arcs.length ? CARD_ARC_INK[arcs[0]][2] : null) + '</div><div class="fc-frame"></div></div>';
 }
 // THE PICTURES BEFORE THEY ARE ASKED FOR: the frames, the letters and these cards' products fetched ahead, each once (a battle's deck as it begins, js/cardfan.js; the frames as the Cards sheet
 // opens), so a dealt card is never a blank one
@@ -163,7 +175,6 @@ function _cmFrameOf(id) { const m = cardMakerOf(id); return m ? cardMakerFrameOf
 function cardMakersWarm(ids, frames) {   // (frames: only the frames these cards are printed in, not their products)
     if (typeof Image !== "function" || typeof document === "undefined") return 0; let n = 0;
     const get = k => { if (_cmWarm[k]) return; const im = new Image(); im.src = goodsSrc(k); _cmWarm[k] = /^frame-/.test(k) ? im : true; n++; };   // (the frames kept in hand: every card is drawn from them)
-    for (const m in CARD_MAKERS) if (CARD_MAKERS[m].deck) get("frame-" + m);
     for (const id of ids || []) if (cardMakerOf(id)) { get(_cmFrameOf(id)); if (!frames && !CARD_MAKERS[cardMakerOf(id)].flat) get(id); }
     if (typeof energyMakers !== "undefined") for (const el in energyMakers) for (const m in energyMakers[el]) if (energyMakerOk(m, el)) get(cardEnergyFrame(m, el));   // (the energy cards you hold, by who printed them)
     if (!_cmWarm.fonts && document.fonts && typeof document.fonts.load === "function") { _cmWarm.fonts = true; for (const f of ["MK Stencil", "MK Caprasimo", "MK Dela", "MK Michroma", "MK Bodoni", "MK Syncopate", "MK Figtree", "MK Marker", "MK Archivo"]) try { const r = document.fonts.load("16px '" + f + "'"); if (r && r.catch) r.catch(() => {}); } catch (e) { /* drawn in the fallback letters */ } }
