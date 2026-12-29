@@ -2,7 +2,7 @@
 #   python roster.py out.wav      48 bars, 105 s, goes round. Nothing is taken from the recording but its notes; every sound is made by syn.py and band.py.
 # Theirs: the chords, a step up a bar, C, D minor, E minor, F; the bass on every eighth, on the off beat of the beat's pump (C2, D2, E1, F1); the hook, the chord's fifth and third on sixteenths 7 9 11 13 and a long
 # one from 16, G E G E G, A F A F D, G E G E G, A F A F A; the kick on 1, 11, 15, the snare on 5 and 13, its fill in every fourth bar. The agent's: the climb carried on (C Dm Em F G Am), the hopeful chords
-# (F G Am C), the hook climbing over them, the break, the sounds, the order. Draft 5: the break has a hook and a bass line of its own, in the relative minor, and the build runs through without a stop.
+# (F G Am C), the hook climbing over them, the break, the sounds, the order. Draft 5: the break has a hook and a bass line of its own, in the relative minor, and the build runs through without a stop. Then toned down (TONE), and in the game.
 from band import *
 OUT=sys.argv[1]; S=Song(110,48,.0); i=S.i; put=S.put
 V={'C':('C2',['G3','C4','D4','E4']),'Dm':('D2',['F3','A3','C4','E4']),'Em':('E1',['G3','B3','D4','E4']),'F':('F1',['A3','C4','E4','G4']),'G':('G1',['G3','B3','D4','A4']),'Am':('A1',['A3','C4','E4','G4']),'C/E':('E2',['G3','C4','D4','G4'])}
@@ -122,4 +122,8 @@ x=B['lead']; P['lead']=fit(bw(x,300)+delay(x,d3,.34,4,600,5000)*.35+conv(bw(x,40
 f=B['fx']; P['fx']=f*db(-11)+conv(f,H)*db(-22)
 P={k:(shelf(v,3500,3.5) if k in('pluck','pad','stab','sing','keys') else v) for k,v in P.items()}
 P={k:(shelf(peak(v,105,2.5,.8),58,-4,False) if k in('kick','bass','fall') else shelf(v,4000,2.5)) for k,v in P.items()}      # (an iPad's own speaker plays little under 100: the weight moved up to where it does)
-if __name__=='__main__': finish(S,P,OUT,-16)
+# TONED DOWN (the owner, 2026-12-29: "Tone it down and push it"), to sit behind a menu: each part's trim in dB, the big part held back a little more, the bright edge off, the whole at -19
+TONE=dict(kick=-3,snap=-4,hat=-5,singB=-4,pluckB=-2.5,lead=-6,stab=-4,sing=-2,sing2=-2,bell=-2,run=-4,fx=-6,fall=-5,bass=-1)
+BIGV=np.interp((np.arange(S.B['kick'].shape[-1])/SR/S.bar),[0,31.6,32.2,43.8,44.3,60],[1,1,db(-1.8),db(-1.8),1,1])
+P={k:shelf(v*db(TONE.get(k,0)),5000,-2.5)*(BIGV if k!='bass' else 1) for k,v in P.items()}
+if __name__=='__main__': finish(S,P,OUT,-19)
