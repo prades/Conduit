@@ -153,7 +153,7 @@ Passed over: HONEYBANE healing with its poison, and all poison landing at once; 
 - **Shards for each challenge, by level:** 10, 20, 30, 40, 50. 450 a company, 2,700 in all.
 - **What counts:** every card battle against a robot, won or lost, except where it says "win". A FORFEIT counts for nothing. Not the tutorial's matches, not the test chamber. "Our cards" are the sponsor's. A count carries on from battle to battle.
 - **When:** done and paid as the battle ends, on its end screen; the next level's three start with the next battle. A sponsor can be changed any time out of battle; every company keeps its progress.
-- DOUBLE EIGHT sponsors nobody (it has no trait). The robots have no reputation: it is outside the battle, so nothing to match.
+- DOUBLE EIGHT sponsors nobody (it has no trait). *(The owner, 2026-12-29: it will, for ◆100, its ladder earning the Gambler: Decided, not built, `FACILITY-CIRCUIT.md` §0.L.)* The robots have no reputation: it is outside the battle, so nothing to match.
 
 - **GATHER** is energy harvested off a follower into the bank, or got from a card. **STOP** a hit: one of the company's guards is on when it lands. *(The agent's words.)*
 

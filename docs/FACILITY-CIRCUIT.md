@@ -176,7 +176,7 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 - **The story, the owner's interview (2026-12-05 and 06: "interview me about like how this place would play out like through the actual story"; each answer picked in a question box; nothing designed in detail, nothing built):**
   - **How you hear of it: Side Quest recruits you, right after the match** (round 5): he walks up to you in the arena as the crowd leaves and makes his offer face to face.
   - **When: after your first Beginner tournament**, win or lose.
-  - **Side Quest is an ex-champion who quit:** once the Crystal's star contestant, he left and went below. **Why he left, he does not explain** (the owner: "Not explaining"), **and the story never tells** (round 6: "Never"): a mystery for good. **He keeps his look, the void walker** (round 8). **His character** (round 16, the character development interview the owner asked for): **a showman**, a big, grand ringmaster's voice working the crowd; **all business with you**, a good bet and a draw for the crowd, nothing more (at first); **he runs the club for the bets**, taking a cut of every one; **bitter about the Crystal**, sharp and sarcastic whenever it comes up. **His habit: he calls the odds**, shouting them before every match and gloating about the house's cut (round 19). (His lines in today's game, the sewer quest line's, are nervous and gentle, `SEWER-QUEST.md`; they go with that quest line.)
+  - *(2026-12-29, §0.L: how he meets you, a club already running and one class at a time are superseded; his character stands.)* **Side Quest is an ex-champion who quit:** once the Crystal's star contestant, he left and went below. **Why he left, he does not explain** (the owner: "Not explaining"), **and the story never tells** (round 6: "Never"): a mystery for good. **He keeps his look, the void walker** (round 8). **His character** (round 16, the character development interview the owner asked for): **a showman**, a big, grand ringmaster's voice working the crowd; **all business with you**, a good bet and a draw for the crowd, nothing more (at first); **he runs the club for the bets**, taking a cut of every one; **bitter about the Crystal**, sharp and sarcastic whenever it comes up. **His habit: he calls the odds**, shouting them before every match and gloating about the house's cut (round 19). (His lines in today's game, the sewer quest line's, are nervous and gentle, `SEWER-QUEST.md`; they go with that quest line.)
   - **The way down: the arena's overflow grates** (round 5), the old way down to the Sewers; Side Quest shows you that a grate opens, and the club is below.
   - **Your first match there: an outlaw warm-up** (round 5): an ordinary outlaw contestant, so you learn the club's rules (betting, the crowd, dirty tricks) before you face a class holder.
   - **A shot at a holder is earned from the crowd** (round 6: "Win the crowd over"): the crowd has to want to see you fight one, won with big hits and dirty tricks in your matches. **You choose which holder** (round 6).
@@ -214,7 +214,7 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
     - **Open** (`OPEN-QUESTIONS.md` §2-trick): which junctions there are, and whether only in The Underground's sewer map or upstairs too; the tricks themselves and each one's Instinct cost; whether a trick card is used once or comes back each battle while the follower stays; whether the battle must be near the junction for its follower to act; how you get the follower back (FLUSH's guards its spot "till you come back for it"); the poison barrel as a new object (today's flasks are explosive and acid) and what sets it off once it is on the battlefield; whether the robots ever play trick cards (§4, stage RI).
   - **After your class: back up for the Expert tournament.** You return upstairs with your class; the club stays open for bets. **The club never reaches the story upstairs** (round 6: "Kept apart"): it is your secret.
 - **The holders** (round 9, 2026-12-06: picked by the owner from the agent's drafts, three offered for each class, the owner having asked "Draft them for me"; the words of the looks and tricks are the agent's). Each is **a robot**, as the Circuit's contestants are (§2.1), **banned from the Crystal's Circuit for the very trick it still fights with**:
-  - **Gambler: SNARE**, a squat trapper under a camouflage tarp, quiet, never looks at you; banned for rigging the arena floor; its trick **TRIPWIRE**, a hidden trap on a hex that roots the first of your followers to step on it.
+  - **Gambler: SNARE** (*Superseded 2026-12-29, §0.L: SNARE is a league rival and holds no class; the Gambler is Side Quest's to give, or DOUBLE EIGHT's sponsorship*), a squat trapper under a camouflage tarp, quiet, never looks at you; banned for rigging the arena floor; its trick **TRIPWIRE**, a hidden trap on a hex that roots the first of your followers to step on it.
   - **Technomancer: SURGE**, a jittery robot with a coil on its head, loud and reckless; banned for overloading the arena floor; its trick ~~**LIVE WIRE**, a row of hexes electrified, shocking whoever stands there (worse when soaked)~~ *(superseded 2026-12-07: **hidden mines**, the SURGE fight above)*.
   - **Mutator: GRAFT**, a patchwork robot of grafted creature parts, gleeful, collects pieces of beaten followers; banned for splicing a follower mid-match; its trick **SPLICE**, an upgrade taken off one of your followers onto one of its own.
   - **Round 10's rules** (2026-12-06): **the crowd's favour feeds your Instinct** (the squad's shared drive, `INSTINCT-BATTLES.md`), so cheers count in the match as well as earning a shot at a holder. **The bet: "Highest non deck/deck cards at random"** (the owner's words, typed); *the agent's reading:* each side's stake is drawn at random from its highest cards, whether in its deck or not. **"Highest" is the highest value** (the owner, 2026-12-06: "Highest value cards"). ~~*The agent's reading:* a card's value is its rarity (`EQUIP_RARITIES` in `js/cards.js`).~~ *(Superseded the same day.)* **A card's value is a new value system: its performance over time in a market, like a stock ticker** (the owner, 2026-12-06: "Oh yeah, we're going to have a new value system that is based on the card's performance over time in a market. Ticker type situation."). That market is `CARD-MARKET.md` (a card's price moved by its battles; built in part in another session the same day; this interview's answers on it are its §2c). How many of the highest a stake is drawn from is not decided. **Banned cards play here:** a card the market bans for being too strong is banned forever above ground and playable "underground only" (the owner, `CARD-MARKET.md` §2b), that is, in The Underground. **Class cards and learned tricks work only down there** (the owner: "Only down there"), not in the Crystal's Circuit upstairs; **confirmed for the class cards already built** (round 11: "Only in The Underground"): the Gunslinger's SHOOT and SMASH and the Mutator's HEALING SERUM (`CARD-BATTLES.md` §2.66 to §2.70) are to stop working upstairs, your cube playing only its other options there. Not changed in the game yet: today's game keeps them until The Underground is built. **The crowd: the club's robots and the sewer's wild creatures** too (the owner: "Creatures too"), hanging off pipes and ledges.
@@ -344,6 +344,86 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
   - **Open** (`OPEN-QUESTIONS.md` §2-gene).
 
 **Not decided (open, `OPEN-QUESTIONS.md`):** the tournament levels beyond beginner and expert, and what opens each; what a tournament's own rules can be (examples to be drafted for approval); the other cubes' and bosses' names and personalities; how the tutorial now runs, step by step (a script to be drafted for approval); what becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
+
+### 0.L THE UNDERGROUND LEAGUE AND THE GAMBLER: Side Quest's quest (the owner, 2026-12-29; **rules Decided, lines a draft to approve, nothing built**)
+**The owner:** "we're working on a quest for Suds, and he asked you to not kill a fish, but rescue a follower by battling a fish named Mudpup, and after you finish it, this is where side quest comes in, and he asks you basically if you'll help him clean the sewers up and make a underground league for the circuit fighting, or circuit battles. They're called circuit battles. And if you agree, once you've finished the quest with him, you'll get the gambler outfit, or the gambler class. And if you decline, and only if you leave the underground, then you'll have to, and you'll be required to complete the Lucky 88 sponsorship to get the gambler class, and you have to pay $100 or 100 shards to get that cool sponsorship." Then three question boxes the same day (the answers below). SUDS's own quest, the big MUD PUP, is above and is another session's work; this begins when the pup is beaten and the little follower is out.
+
+**The rules (the owner's):**
+1. **Side Quest comes in as the MUD PUP is beaten**, at Round Junction: **he takes the credit**, telling the crowd he set the fight up (passed over: a slow clap out of the dark; with SUDS; at the way out). He asks you to help him clean the sewers and make **the underground league**. The fights are called **circuit battles**.
+2. **Yes: the cleanup.** Two jobs in one (picked together): **unclog the drains** and **build the ring** (passed over: fighting the gunk, recruiting the fighters). **Three drains, one for each class:** a Brawler smashes one, a Mage blasts one, a Technician rigs one (passed over: by element, anyone with some faster, a puzzle each). You bring back the ring's parts (lights, seats, a gate) and Round Junction turns into the league's arena as you go.
+3. **Opening night is against SNARE** and his tripwires, Side Quest announcing (passed over: Side Quest himself, SUDS, no fight). **After it you get the Gambler: the outfit and the class.**
+4. **No, and only once you leave The Underground, his offer is over** (while you stay you can still say yes). Then the Gambler comes only through **the 88 company's sponsorship: ◆100 to sign, then its ladder of challenges**, like the other companies' (`CARD-REDESIGN.md` §5.2); the ladder finished, the Gambler is yours (passed over: wins with its cards, challenges of luck, the ◆100 alone). The company the owner calls Lucky 88 is **DOUBLE EIGHT** in the game (`CARD-MAKERS.md` §2b: LUCKY 88 is a slot machine's title).
+5. **The league opens later anyway if you said no:** he cleans up without you, a bit salty; you can fight in it, but he gives you no Gambler (passed over: pay to get in, never opens, he asks once more).
+6. **The league is a ladder:** a board of names from bottom to top; beat the one above you to take their place, up to champion (passed over: seasons, fight nights, king of the ring).
+7. **SNARE is a league rival** with his TRIPWIRE and gives no class (passed over: a third way to the Gambler, wrecking the cleanup, cut). **SURGE and GRAFT keep theirs:** beaten in the league, the Technomancer and the Mutator (passed over: a quest each, sponsorships only, later).
+8. **You keep every class you earn and wear one**, changing outfits between fights (passed over: one, swapped; the first one forever).
+
+**What this supersedes:** Side Quest recruiting you in the arena after your first Beginner tournament ("Old scene: replaced"), and with it a club already running when you come: you find The Underground yourself and the league begins with your yes; SNARE holding the Gambler; one class at a time, the old one traded away. *The agent's reading, to confirm:* the ladder also takes the place of the crowd's favour earning a shot at a holder of your choice: you meet SURGE and GRAFT when you have climbed to them. Unchanged: SURGE's mines and FLUSH, the betting, the casino.
+
+**The agent's, PROVISIONAL:** each drain has one of the ring's parts stuck in it (the Brawler's the lights, the Mage's the seats, the Technician's the gate); where the drains are; a warning before you walk out on a no, since it cannot be undone; SNARE lost to, a rematch any time; the crowd on the first day being BRAK and GRAVEL by the rail.
+
+**The lines (the agent's DRAFT, 2026-12-29, for the owner to change).** Side Quest: a showman, all business with you, calling the odds, bitter about the Crystal (rounds 16 and 19). SNARE: quiet, never looks at you, forever second (rounds 17 and 20).
+
+*The fish beaten.* He is up on the rail, his back to you, talking to the crowd:
+- SIDE QUEST: "The belly! The burp! The BIG WAVE! And who set that fight up? Go on. Who?"
+- SIDE QUEST: "ME! Thank you. Thank you both. Tell your friends."
+- SIDE QUEST, to you: "And you. You were fine. I had you at five to one, and the house did very well."
+- SIDE QUEST: "Look at this place. A round room, water on all sides, an echo like a stadium. And it stinks, because it's a drain."
+- SIDE QUEST: "So here's the deal. You help me clean it up, and I open a league. Circuit battles, underground rules. None of the Crystal's polite clapping."
+- SIDE QUEST: "You do the dirty work, I do the talking. And there's an outfit in it for you."
+- The choice: **HELP SIDE QUEST** (CLEAN UP, BUILD THE LEAGUE) / **NO THANKS** (YOU CAN CHANGE YOUR MIND UNTIL YOU LEAVE)
+
+*Yes:*
+- SIDE QUEST: "DEAL! No take-backs, the crowd heard you. Both of them."
+- SIDE QUEST: "Three drains are blocked. One wants a smash, one wants a blast, one wants somebody clever."
+
+*No:*
+- SIDE QUEST: "No? A NO, everybody! I had that at twenty to one."
+- SIDE QUEST: "Offer stands till you walk out of these sewers. Then it's gone, and so is the outfit."
+- Tapped again: "Back already? The odds said you would be." (the choice again)
+- At the way out: "LAST CALL! Walk out now and you can buy your sunglasses like everybody else!" The choice: **STAY** / **LEAVE** (SIDE QUEST'S OFFER ENDS)
+
+*The drains:*
+
+| | On finding it | Cleared | Its part brought to Round Junction |
+|---|---|---|---|
+| Brawler | "Solid rust. Somebody big, please." | "HEAR that? That's water going where water goes! One down!" | "Lights! Now they can see me." |
+| Mage | "That's grease. Old grease. Don't touch it. Blow it up." | "BOOM! They felt that upstairs. Good. Two down!" | "Seats! For everyone who pays." |
+| Technician | "The pump's jammed. Hitting it doesn't help. I've tried." | "It's humming! It has never hummed!" | "A gate! For everyone who doesn't." |
+
+(In whatever order; the count said is the count.) Without that class in your squad: "Wrong crew for this one. Bring me a BRAWLER." (or MAGE, or TECHNICIAN)
+- SUDS, once the water runs: "The filters are breathing! Oh, the little ones will love this."
+- SIDE QUEST, the ring done: "Look at it. LOOK at it. This was a drain this morning."
+
+*Opening night:*
+- SIDE QUEST: "Pipes and ledges, bolts and buckets! Welcome to the FIRST NIGHT of the UNDERGROUND LEAGUE!"
+- SIDE QUEST: "On that side, banned upstairs for rigging the floor, always second, never sorry: SNARE!"
+- SIDE QUEST: "And on this side, the one who unblocked the drains! Three to one, and I'm not saying which way."
+- SNARE, not looking at you: "...Mind your step."
+- The first tripwire: SIDE QUEST: "That's a WIRE! That's a dirty trick! That's perfectly legal down here!"
+- You win: SNARE: "...Second again." SIDE QUEST: "It's OVER! And the first name on the board is YOURS!"
+- You lose: SNARE: "...First. Huh." SIDE QUEST: "Down goes the plumber! Same odds, same wires, any time you like."
+
+*The Gambler:*
+- SIDE QUEST: "You did your half, and I pay what I owe. Don't tell anyone."
+- SIDE QUEST: "Sunglasses. The shirt. You're the GAMBLER now. Look like you've already won."
+- SIDE QUEST, of the ladder: "That board only goes up. Everyone above you thinks you're funny. Go and change that."
+
+*You said no, and left.* Your next time down, before the league opens: "Oh, it's the no. We're doing it without you. It's going great. It's going FINE." Once it is open: "The league's open. No hard feelings. Some feelings." Of the outfit: "You want the sunglasses? Go and see DOUBLE EIGHT. A hundred shards and they'll dress anybody."
+
+*DOUBLE EIGHT's sign-up,* in its packaging's voice: "LUCKY YOU! BE A DOUBLE EIGHT PLAYER! SIGN TODAY, ONLY ◆100! FREE OUTFIT!*" and under it, small: "*Outfit after 15 challenges." The ladder finished: "CONGRATULATIONS, LUCKY YOU! YOU ARE NOW A GAMBLER!"
+
+**DOUBLE EIGHT's ladder (the agent's DRAFT; the form, the 8 cards in the deck and the pay as the other companies'):** no challenge needs one particular card, since its cards come only in its packs.
+
+| Level | Three challenges | | |
+|---|---|---|---|
+| 1 | Play 5 of our cards | Land 3 attacks with our cards on them | Win a battle |
+| 2 | Land 8 attacks with our cards on them | Play 2 of our cards in one round | Put 2 of our cards on one attack |
+| 3 | Play 8 of our cards in one battle | Knock out 8 enemies | Win 3 battles |
+| 4 | Land 28 attacks with our cards on them | Put 2 of our cards on one attack, 8 times | Win with nobody knocked out |
+| 5 | Play 88 of our cards | Knock out 28 enemies | Win 8 battles |
+
+**Open:** the lines; when the league opens after a no; who stands on the ladder and in what order, and what a rung and the championship pay; whether DOUBLE EIGHT's sponsorship is there for everyone or only after a no, whether its challenges pay shards and lower its prices as the others' do; whether SNARE still teaches TRIPWIRE and becomes an ally; SNARE's look, his forms and deck, and TRIPWIRE in numbers (by the robots' rules, §4 stage RI); the drains' places and looks, the ring's look; the outfit's way of changing.
 
 ### 0.T THE TUTORIAL'S REDESIGN (the owner, 2026-12-26; **Open: an audit and an interview, nothing decided, nothing built**)
 The owner, told that the first lesson names a card that is not in sight on the uniform battle screen until a follower is picked: "Yeah, we're gonna need to redesign the tutorial so and make sure it incorporates some new features that card battles have evolved into."
