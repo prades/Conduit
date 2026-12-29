@@ -22,7 +22,7 @@ const BASE = -1.8, STEP = 0.4, DEEP = 2.0,   /* (DEEP: 0.9 till build 2026-11-17
 const FLIGHTS = [
   { id: 'channel_steps', rooms: ['channel_steps', 'channel_stair'], on: { x: [7.5, 7.5] }, zone: [7.5, 16.5, 11.5, 18.5], axis: 'x', steps: 8, wet: true },   /* (it runs along the bank, west and down, from its landing: "Rotate the stairs like this") */   // (THE FLOODED STAIRCASE: it runs down into the channel; nothing walks off its foot)
   { id: 'channel_steps_s', rooms: ['channel_steps_s', 'channel_stair_s'], on: { x: [14.5, 14.5] }, zone: [14.5, 19.5, 18.5, 21.5], axis: 'x', steps: 8, wet: true },   /* (the south bank's: "Stairs on both banks") */
-  { id: 'channel_steps3', rooms: ['channel_steps3', 'channel_stair3'], on: { x: [33.5, 33.5] }, zone: [33.5, 16.5, 37.5, 18.5], axis: 'x', steps: 8, wet: true },   /* (east of the bridge: the bed beyond it reached) */
+  { id: 'channel_steps3', rooms: ['channel_steps3', 'channel_stair3'], on: { x: [31.5, 31.5] }, zone: [31.5, 16.5, 35.5, 18.5], axis: 'x', steps: 8, wet: true },   /* (east of the bridge: the bed beyond it reached) */
   { id: 'ent_n1', rooms: ['west_walk_n', 'west_walk_n2'], on: null, zone: [18.5, 13.5, 20.5, 16.5], axis: 'x', steps: 3 },   // (THE ENTRANCE TUNNEL'S TWO FLIGHTS, on each bank)
   { id: 'ent_n2', rooms: ['west_walk_n2', 'west_walk_n3'], on: null, zone: [28.5, 13.5, 30.5, 16.5], axis: 'x', steps: 3 },
   { id: 'ent_s1', rooms: ['west_walk_s', 'west_walk_s2'], on: null, zone: [18.5, 21.5, 20.5, 24.5], axis: 'x', steps: 3 },
@@ -82,7 +82,7 @@ function build() {
     ramps.push({ id: 'r_' + P + f.id, rooms: f.rooms.map(x => P + x), shape: 'steps', between_levels: [hi, lo], descends_toward: P + f.rooms[1], position_status: 'placed', zone: { rect: [z[0] * G, z[1] * G, z[2] * G, z[3] * G].map(Math.round), axis: f.axis, c0: Math.round(c0), c1: Math.round(c1), steps: f.steps } });
     connections.push({ id: 'conn_' + P + 'flight_' + f.id, rooms: f.rooms.map(x => P + x), opening: 'open_' + P + 'flight_' + f.id, ramp: 'r_' + P + f.id }); }
   open('stair_foot', [9.5, 18.5], [11.5, 18.5], ['channel_stair', 'west_channel']); connections.push({ id: 'conn_' + P + 'stair_foot', rooms: [P + 'channel_stair', P + 'west_channel'], opening: 'open_' + P + 'stair_foot' });   // (the flooded staircase's foot: off its last two tiles onto the bed)
-  open('stair_foot3', [35.5, 18.5], [37.5, 18.5], ['channel_stair3', 'west_channel3']); connections.push({ id: 'conn_' + P + 'stair_foot3', rooms: [P + 'channel_stair3', P + 'west_channel3'], opening: 'open_' + P + 'stair_foot3' });
+  open('stair_foot3', [33.5, 18.5], [35.5, 18.5], ['channel_stair3', 'west_channel3']); connections.push({ id: 'conn_' + P + 'stair_foot3', rooms: [P + 'channel_stair3', P + 'west_channel3'], opening: 'open_' + P + 'stair_foot3' });
   open('stair_foot_s', [16.5, 19.5], [18.5, 19.5], ['channel_stair_s', 'west_channel']); connections.push({ id: 'conn_' + P + 'stair_foot_s', rooms: [P + 'channel_stair_s', P + 'west_channel'], opening: 'open_' + P + 'stair_foot_s' });
   // THE BOWL (the owner, 2026-11-22: "make the actual circular junction pool [...] have a large you know, bowl area"): a water piece with `bowl` has a bed that goes down from its rim (r0, the height of
   // the floor round it) to its flat middle (r1, its own depth), by how far from its centre (js/facility.js facilityHeightAt, a zone with `round`). Its radii are the agent's, provisional.

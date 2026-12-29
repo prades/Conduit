@@ -35714,7 +35714,7 @@ function sewerDress(w, lab) {
                     best = [dx, dy, d];
             } return best; };
     const railed = (x, y, dx, dy) => { const mx = x + dx * 0.5, my = y + dy * 0.5; return rails.some(r => { const ax = r.b[0] - r.a[0], ay = r.b[1] - r.a[1], L2 = ax * ax + ay * ay || 1, t = ((mx - r.a[0]) * ax + (my - r.a[1]) * ay) / L2; if (t < -0.01 || t > 1.01)
-        return false; return Math.hypot(r.a[0] + ax * t - mx, r.a[1] + ay * t - my) < 0.3; }); };
+        return false; return Math.hypot(r.a[0] + ax * t - mx, r.a[1] + ay * t - my) < (Math.min(Math.abs(ax), Math.abs(ay)) > 0.3 * Math.max(Math.abs(ax), Math.abs(ay)) ? 0.42 : 0.3); }); };
     const kit = new Set();
     for (const p of Object.values(w.props || {}))
         if (p && p.s && p.s.fam === 'sewer' && ids.has(p.s.room))
@@ -52067,7 +52067,23 @@ function view3dMudPups(T, o) {
         drops.push({ x: x + cos(a) * 0.2, y: y + 0.03, z: z + sin(a) * 0.2, vx: cos(a) * s, vz: sin(a) * s, vy: (0.03 + R() * 0.045) * v, r: 0.014 + R() * 0.024, wy: y });
     } for (let k = 0; k < 3; k++)
         ring(x, y, z, 0.35 + k * 0.4, 1 - k * 0.2); };
-    const K = (x, y) => x + ',' + y, V = new T.Vector3(), pods = [];
+    const K = (x, y) => x + ',' + y, V = new T.Vector3(), pods = [], RD = (o.world.sewer && o.world.sewer.round) || null, IN1 = 0.9, IN2 = 1.9;
+    let edge = 0;
+    const shore = wy => { let e = 0; for (let d = 0; d < RD.RI; d += 0.05)
+        if (RD.yAt(d) < wy)
+            e = d; return e; };
+    const SIDE = 1.45, RIM8 = Array.from({ length: 8 }, (_, i) => [cos(i * PI / 4) * SIDE, sin(i * PI / 4) * SIDE]);
+    function sea(L, small, large) { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const c of L) {
+        x0 = min(x0, c[0] - 1);
+        z0 = min(z0, c[1] - 1);
+        x1 = max(x1, c[0] + 1);
+        z1 = max(z1, c[1] + 1);
+    } const w = (x1 - x0) * 4 + 1, h = (z1 - z0) * 4 + 1, a = new Uint8Array(w * h); for (let j = 0; j < h; j++)
+        for (let i = 0; i < w; i++) {
+            const x = x0 + i / 4, z = z0 + j / 4;
+            a[j * w + i] = small(x, z) ? (large && !large(x, z) ? 1 : 2) : 0;
+        } return { a, w, h, x0, z0 }; }
+    const at = (P, x, z, big) => { const g = P.sea, i = Math.round((x - g.x0) * 4), j = Math.round((z - g.z0) * 4); return i >= 0 && j >= 0 && i < g.w && j < g.h && g.a[j * g.w + i] > (big ? 1 : 0); };
     for (const d of PODS) {
         const cells = new Map();
         let wy = null;
@@ -52088,8 +52104,13 @@ function view3dMudPups(T, o) {
         }
         if (wy === null || !cells.size)
             continue;
+        const bowl = RD && d.water === 'sd_junction_nest_water', inBowl = (c, m) => hypot(c[0] - RD.C[0], c[1] - RD.C[1]) <= edge - m;
+        if (bowl)
+            edge = shore(wy);
         const ok = new Map();
         for (const [k, c] of cells) {
+            if (bowl && !inBowl(c, IN1))
+                continue;
             let all = true;
             for (let i = -1; i < 2 && all; i++)
                 for (let j = -1; j < 2; j++)
@@ -52129,10 +52150,12 @@ function view3dMudPups(T, o) {
         let far = 0;
         for (const c of best)
             far = max(far, hypot(c[0] - mx, c[1] - mz));
-        pods.push({ d, wy, open, best, gaps, at: [mx, mz], far, goal: best[floor(R() * best.length)], till: 0, next: 420 + R() * 500, out: null, pups: [] });
+        pods.push({ d, wy, open, best, gaps, deep: bowl ? best.filter(c => inBowl(c, IN2)) : best, sea: bowl ? sea(best, (x, z) => inBowl([x, z], IN1), (x, z) => inBowl([x, z], IN2)) : sea(best, (x, z) => { for (const q of RIM8)
+                if (!cells.has(K(Math.round(x + q[0]), Math.round(z + q[1]))))
+                    return false; return cells.has(K(Math.round(x), Math.round(z))); }), at: [mx, mz], far, goal: best[floor(R() * best.length)], till: 0, next: 420 + R() * 500, out: null, pups: [] });
     }
-    const clear = (P, x0, z0, x1, z1) => { const n = Math.ceil(hypot(x1 - x0, z1 - z0) * 3) || 1; for (let i = 0; i <= n; i++)
-        if (!P.open.has(K(Math.round(x0 + (x1 - x0) * i / n), Math.round(z0 + (z1 - z0) * i / n))))
+    const clear = (P, x0, z0, x1, z1, big) => { const n = Math.ceil(hypot(x1 - x0, z1 - z0) * 3) || 1; for (let i = 0; i <= n; i++)
+        if (!at(P, x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, big))
             return false; return true; };
     function way(P, x, z, g) {
         const near = (a, b) => { let q = null, d = 1e9; for (const c of P.best) {
@@ -52156,21 +52179,54 @@ function view3dMudPups(T, o) {
         out.push(g);
         return out;
     }
-    pods.forEach((P, k) => SKINS.forEach((id, i) => { const c = P.best[floor(R() * P.best.length)]; P.pups.push({ id, P, b: null, x: c[0] + R() * 0.6 - 0.3, z: c[1] + R() * 0.6 - 0.3, a: R() * TAU, ph: R() * 9, ph2: R() * 9, sway: 0.1, stroke: 0.4, st: 'swim', t: 0, way: null, lane: i, dip: 300 + R() * 900, under: 0, wake: i * 12, y: 0, pitch: 0, tuck: 1, v: 1 }); }));
+    pods.forEach((P, k) => SKINS.forEach((id, i) => { const c = P.best[floor(R() * P.best.length)]; P.pups.push({ id, P, b: null, x: c[0], z: c[1], a: R() * TAU, ph: R() * 9, ph2: R() * 9, sway: 0.1, stroke: 0.4, st: 'swim', t: 0, way: null, lane: i, dip: 300 + R() * 900, under: 0, wake: i * 12, y: 0, pitch: 0, tuck: 1, v: 1 }); }));
+    const any1 = u => { const L = seas(u); return L[floor(R() * L.length)]; };
     const turn = (a, b, m) => { let d = (b - a) % TAU; if (d > PI)
         d -= TAU; if (d < -PI)
         d += TAU; return a + cl(d, -m, m); };
-    const steer = (u, gx, gz, k) => { let hx = gx - u.x, hz = gz - u.z; const l = hypot(hx, hz) || 1; hx /= l; hz /= l; for (const q of u.P.pups)
-        if (q !== u) {
-            const dx = u.x - q.x, dz = u.z - q.z, d = hypot(dx, dz);
-            if (d < 1.3 && d > 1e-3) {
-                hx += dx / d * (1.3 - d) * 1.5;
-                hz += dz / d * (1.3 - d) * 1.5;
+    const seas = u => (u.sc ? u.P.deep : u.P.best), wet1 = (u, x, z) => at(u.P, x, z, !!u.sc), nearest = (u, x, z) => { let q = null, d = 1e9; for (const c of seas(u)) {
+        const e = (c[0] - x) ** 2 + (c[1] - z) ** 2;
+        if (e < d) {
+            d = e;
+            q = c;
+        }
+    } return q; };
+    const steer = (u, gx, gz, k) => {
+        let hx = gx - u.x, hz = gz - u.z;
+        const l = hypot(hx, hz) || 1;
+        hx /= l;
+        hz /= l;
+        for (const q of u.P.pups)
+            if (q !== u) {
+                const dx = u.x - q.x, dz = u.z - q.z, d = hypot(dx, dz), w = 0.65 * ((u.sc || SIZE) + (q.sc || SIZE));
+                if (d < w && d > 1e-3) {
+                    hx += dx / d * (w - d) * 1.2;
+                    hz += dz / d * (w - d) * 1.2;
+                }
             }
-        } u.a = turn(u.a, atan2(hx, hz), 0.026 * k); const s = SPEED * k * u.v, nx = u.x + sin(u.a) * s, nz = u.z + cos(u.a) * s; if (u.st === 'bank' || u.P.open.has(K(Math.round(nx), Math.round(nz))) || !u.P.open.has(K(Math.round(u.x), Math.round(u.z)))) {
-        u.x = nx;
-        u.z = nz;
-    } return l; };
+        const free = u.st === 'bank' && u.gap && hypot(u.x - u.gap[0], u.z - u.gap[1]) < 2.8, s = SPEED * k * u.v;
+        if (!free && !wet1(u, u.x, u.z)) {
+            const c = nearest(u, u.x, u.z), d = hypot(c[0] - u.x, c[1] - u.z) || 1;
+            u.a = turn(u.a, atan2(c[0] - u.x, c[1] - u.z), 0.05 * k);
+            u.x += (c[0] - u.x) / d * s;
+            u.z += (c[1] - u.z) / d * s;
+            return l;
+        }
+        u.a = turn(u.a, atan2(hx, hz), 0.026 * k);
+        const dx = sin(u.a) * s, dz = cos(u.a) * s;
+        if (free || wet1(u, u.x + dx, u.z + dz)) {
+            u.x += dx;
+            u.z += dz;
+        }
+        else {
+            u.a = turn(u.a, atan2(gx - u.x, gz - u.z), 0.05 * k);
+            if (wet1(u, u.x + dx, u.z))
+                u.x += dx;
+            else if (wet1(u, u.x, u.z + dz))
+                u.z += dz;
+        }
+        return l;
+    };
     const UP = [[0, -1.25, 1, 0], [0.22, -0.98, 0.66, 0.55], [0.45, -0.68, 0.34, 0.95], [0.7, -0.2, 0.06, 0.62], [0.86, 0.35, 0, 0.18], [1, 0.95, 0, 0]], keyed = (Q, t) => { let i = 0; while (i < Q.length - 2 && t > Q[i + 1][0])
         i++; const a = Q[i], b = Q[i + 1], u = ss(0, 1, (t - a[0]) / (b[0] - a[0])) * 0.5 + cl((t - a[0]) / (b[0] - a[0]), 0, 1) * 0.5; return [1, 2, 3].map(k => mix(a[k], b[k], u)); };
     const put = (u, d, y, pitch) => { const g = u.gap; u.x = g[0] - g[2] * d; u.z = g[1] - g[3] * d; u.y = y; u.pitch = pitch; }, swimY = P => P.wy - 0.27;
@@ -52187,18 +52243,28 @@ function view3dMudPups(T, o) {
             u.stroke = mix(u.stroke, 0.5, 0.05 * k);
             u.pitch *= 1 - 0.06 * k;
             if (!u.way) {
-                const q = P.best[floor(R() * P.best.length)], c = hypot(q[0] - P.goal[0], q[1] - P.goal[1]) < 4 ? q : P.goal;
+                const q = any1(u), c = u.sc || hypot(q[0] - P.goal[0], q[1] - P.goal[1]) < 4 ? q : P.goal;
                 u.way = way(P, u.x, u.z, c);
-                u.v = 0.85 + R() * 0.35;
+                u.v = (u.sc ? 0.6 : 0.85) + R() * 0.35;
+            }
+            if ((u.look = (u.look || 0) - k) < 0) {
+                u.look = 120;
+                if (hypot(u.x - u.lx, u.z - u.lz) < 0.25) {
+                    u.way = way(P, u.x, u.z, u.st === 'bank' ? [g[0] + g[2] * 1.45, g[1] + g[3] * 1.45] : any1(u));
+                }
+                u.lx = u.x;
+                u.lz = u.z;
             }
             const W = u.way;
-            while (W.length > 2 && clear(P, u.x, u.z, W[1][0], W[1][1]))
+            while (W.length > 1 && clear(P, u.x, u.z, W[1][0], W[1][1], !!u.sc))
                 W.shift();
-            const to = W.length > 1 ? W[1] : W[0], l = steer(u, to[0], to[1], k);
-            if (l < 0.7 && W.length > 1)
-                W.shift();
-            else if (l < 0.7)
-                u.way = null;
+            const to = W[0], l = steer(u, to[0], to[1], k);
+            if (l < (W.length > 1 ? 0.35 : 0.7)) {
+                if (W.length > 1)
+                    W.shift();
+                else
+                    u.way = null;
+            }
             if (u.st === 'bank') {
                 u.under = mix(u.under, 0, 0.05 * k);
                 if (!u.way || W.length < 2 && l < 1.1) {
@@ -52455,17 +52521,11 @@ function view3dMudPups(T, o) {
         bigs.push([b.holder, W, wall, pud]);
         return { holder: b.holder, mud: W, pose, setFloor(y) { b.floor = y; } };
     }
-    const JP = pods.find(P => P.d.water === 'sd_junction_nest_water') || null, RD = JP && o.world.sewer && o.world.sewer.round, BX = -204, BIG = 1.75, WAY = { x: 0, y: 0, z: 0, ang: 0, pitch: 0 };
-    let edge = 0;
-    if (RD) {
-        for (let d = 0; d < RD.RI; d += 0.05)
-            if (RD.yAt(d) < JP.wy)
-                edge = d;
-    }
+    const JP = pods.find(P => P.d.water === 'sd_junction_nest_water') || null, BX = -204, BIG = 1.75, WAY = { x: 0, y: 0, z: 0, ang: 0, pitch: 0 };
     const DX = RD ? BX - RD.C[0] : 0, lane = edge > abs(DX) ? Math.sqrt(edge * edge - DX * DX) : edge;
     const floorAt = d => d < RD.RI ? RD.yAt(d) : RD.rim, under = z => floorAt(hypot(DX, max(0, z))), IN = lane - 2.4;
     function way2(a) {
-        if (!RD || a.st === 'down')
+        if (!RD || !JP || a.st === 'down')
             return null;
         const end = a.y - RD.C[1], t = a.st === 'out' ? 1 : a.t;
         let d = end, y, turned = 0, k = 1;
@@ -52516,7 +52576,7 @@ function view3dMudPups(T, o) {
     }
     let shade = null, sploshed = false, bub = 0, wet = '';
     function splosh() {
-        if (sploshed || !RD)
+        if (sploshed || !RD || !JP)
             return;
         sploshed = true;
         const P = [], I = [], C2 = [], dark = new T.Color(), H = (x, z) => floorAt(hypot(x - RD.C[0], z - RD.C[1])) + 0.022;
@@ -52574,7 +52634,7 @@ function view3dMudPups(T, o) {
     }
     const out3 = {};
     function lurk(q, k, f0) {
-        if (!RD)
+        if (!RD || !JP)
             return;
         splosh();
         if (!shade) {
@@ -52628,7 +52688,7 @@ function view3dMudPups(T, o) {
         if (!JP || !!on === JP.pups.some(u => u.sc))
             return;
         if (on) {
-            const c = JP.best[floor(R() * JP.best.length)];
+            const c = JP.deep[floor(R() * JP.deep.length)];
             JP.pups.push({ id: 'stripes', sc: BIG, P: JP, b: null, x: c[0], z: c[1], a: R() * TAU, ph: 0, ph2: 0, sway: 0.1, stroke: 0.4, st: 'swim', t: 0, way: null, lane: 3, dip: 900, under: 0, wake: 0, y: 0, pitch: 0, tuck: 1, v: 0.7 });
         }
         else
@@ -52640,11 +52700,11 @@ function view3dMudPups(T, o) {
         if (!JP || (JP.only || null) === L)
             return;
         if (!JP.all)
-            JP.all = { open: JP.open, best: JP.best, gaps: JP.gaps, at: JP.at, far: JP.far };
+            JP.all = { open: JP.open, best: JP.best, deep: JP.deep, sea: JP.sea, gaps: JP.gaps, at: JP.at, far: JP.far };
         JP.only = L;
         if (L) {
             const m = [0, 1].map(k => L.reduce((s, c) => s + c[k], 0) / L.length);
-            Object.assign(JP, { open: new Map(L.map(c => [K(c[0], c[1]), c])), best: L, gaps: [], at: m, far: Math.max(...L.map(c => hypot(c[0] - m[0], c[1] - m[1]))) });
+            Object.assign(JP, { open: new Map(L.map(c => [K(c[0], c[1]), c])), deep: L, sea: sea(L, (x, z) => L.some(c => c[0] === Math.round(x) && c[1] === Math.round(z))), best: L, gaps: [], at: m, far: Math.max(...L.map(c => hypot(c[0] - m[0], c[1] - m[1]))) });
         }
         else
             Object.assign(JP, JP.all);

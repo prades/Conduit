@@ -34,11 +34,11 @@ const SHAPES = [
   { id: 'west_channel2', lvl: -2, wl: 1, kind: 'water', p: [[18.5, 16.2], [22.5, 16.2], [22.5, 21.2], [18.5, 21.2]] },
   { id: 'west_bridge', lvl: 1, kind: 'bridge', p: [[22.5, 16.2], [24.5, 16.2], [24.5, 21.2], [22.5, 21.2]] },
   { id: 'west_channel2b', lvl: -2, wl: 1, kind: 'water', p: [[24.5, 16.2], [28.5, 16.2], [28.5, 21.2], [24.5, 21.2]] },
-  { id: 'west_channel3', lvl: -2, wl: 0, kind: 'water', p: [[28.5, 16.2], [31.5, 16.2], [31.5, 18.5], [37.2, 18.5], [37.2, 16.2], [40.4, 16.2], [40.4, 21.2], [37.2, 21.2], [28.5, 21.2]] },
+  { id: 'west_channel3', lvl: -2, wl: 0, kind: 'water', p: [[28.5, 16.2], [29.5, 16.2], [29.5, 18.5], [35.2, 18.5], [35.2, 16.2], [38.4, 16.2], [38.4, 21.2], [35.2, 21.2], [28.5, 21.2]] },
   // (A THIRD FLOODED STAIRCASE, east of THE BRIDGE: the bridge cuts the West Channel's bed in two, so a drained bed east of it (and the Central Channel's) would be reached by no flight. The same
   // staircase as the two west of it, on the north bank of the last stretch, from the walkway's edge down eastwards. The agent's, provisional, 2026-12-18.)
-  { id: 'channel_steps3', lvl: 0, kind: 'steps', p: [[31.5, 16.5], [33.5, 16.5], [33.5, 18.5], [31.5, 18.5]] },
-  { id: 'channel_stair3', lvl: -2, wl: 0, kind: 'steps', p: [[33.5, 16.5], [37.2, 16.5], [37.2, 18.5], [33.5, 18.5]] },   // (it runs on into the Central Channel: no walkway crosses its mouth. The owner, 2026-11-21, standing on the walkway that did: "This platform shouldn't exist, it should be cut off here")
+  { id: 'channel_steps3', lvl: 0, kind: 'steps', p: [[29.5, 16.5], [31.5, 16.5], [31.5, 18.5], [29.5, 18.5]] },
+  { id: 'channel_stair3', lvl: -2, wl: 0, kind: 'steps', p: [[31.5, 16.5], [35.2, 16.5], [35.2, 18.5], [31.5, 18.5]] },   // (it runs on into the Central Channel: no walkway crosses its mouth. The owner, 2026-11-21, standing on the walkway that did: "This platform shouldn't exist, it should be cut off here")
   // (TURNED TO RUN ALONG THE CHANNEL: the owner, 2026-11-22, circling the staircase where it stuck out into the channel and drawing its treads along the bank: "Rotate the stairs like this". A landing
   // on the walkway's edge, then one flight two tiles wide down the north bank westwards to the bed (a doorway a tile wide is not walked through: the game's own rule); how long it is is the agent's.)
   { id: 'channel_steps', lvl: 2, kind: 'steps', p: [[5.5, 16.5], [7.5, 16.5], [7.5, 18.5], [5.5, 18.5]] },   // (and turned end for end: the owner, of the flight going down westwards: "The other way 180". The landing is its west end, the flight goes down eastwards)
@@ -49,7 +49,9 @@ const SHAPES = [
   { id: 'channel_stair_s', lvl: -2, wl: 2, kind: 'steps', p: [[14.5, 19.5], [18.5, 19.5], [18.5, 21.5], [14.5, 21.5]] },   // (THE FLOODED STAIRCASE: steps from the north walkway down into the channel. The owner, 2026-11-21: "There should also be a flooded staircase that leads into the channel in the entrance tunnel"; where it stands is the picture's, the hatched block by the key)
   // (NO LANDING at the West Channel's head: the owner, 2026-11-22, of the culvert under it: "get rid of the walkway behind it and make this a proper pipe, water pipe". The channel ends against a
   // wall with its culvert in it; the two banks no longer meet there.)
-  { id: 'central_channel', lvl: -2, kind: 'water', p: [[40.4, 0], [46.2, 0], K.weA, OUTER[12], K.top, OUTER[11], K.wwB, [40.4, 21.2], [40.4, 16.2]] },
+  // (THE CENTRAL CHANNEL TWO TILES WIDER, 8 where it was 6: the owner, 2026-12-29: "Yeah the fish are getting stuck could you make the channel bigger". It grows to the west, its west walkway moving with it at its own width
+  // (3 tiles: "more walking space on these sidewalks") and the Northwest Wing behind that giving up two empty tiles of its east end; it narrows again before Round Junction, whose shape stays. How much and where: the agent's.)
+  { id: 'central_channel', lvl: -2, kind: 'water', p: [[38.4, 0], [46.2, 0], K.weA, OUTER[12], K.top, OUTER[11], K.wwB, [40.4, 31.5], [38.4, 29.5], [38.4, 21.2], [38.4, 16.2]] },
   // THE DRAIN TUNNEL AND ITS POOL (the owner, 2026-11-22: "the area right above the purification chamber is a another channel that goes into another room that's like a pool. And the player can drain
   // that pool and then walk around on the bottom part of it"): a side channel off the main one's east walkway into a pool room, both under water till they are drained, then floor (kind `drain`).
   // The pool's shape and size are the agent's; the picture's winding tunnel is a straight one now.
@@ -73,8 +75,8 @@ const SHAPES = [
   { id: 'drain_south', lvl: 0, kind: 'walk', p: [[57.5, 36.5], [79.5, 36.5], [79.5, 40.5], [57.5, 40.5]] },
   { id: 'low_drain', lvl: -1, kind: 'drain', p: [[57.5, 34.5], [69.5, 34.5], [69.5, 36.5], [57.5, 36.5]] },   // (its west end cut off: the owner, 2026-11-22, circling it on the plan: "Cut this out". It no longer reaches the main channel: the drain stands at its head)
   { id: 'drain_pool', lvl: -2, kind: 'drain', p: [[69.5, 26.5], [77.5, 26.5], [77.5, 36.5], [69.5, 36.5]] },
-  { id: 'central_walk_w', lvl: 0, kind: 'walk', p: [[37.2, 0], [40.4, 0], [40.4, 16.2], [37.2, 16.2]] },   // (north of the West Channel's mouth)
-  { id: 'central_walk_w_s', lvl: 0, kind: 'walk', p: [[37.2, 21.2], [40.4, 21.2], K.wwB, K.wwA] },   // (south of it)
+  { id: 'central_walk_w', lvl: 0, kind: 'walk', p: [[35.2, 0], [38.4, 0], [38.4, 16.2], [35.2, 16.2]] },   // (north of the West Channel's mouth)
+  { id: 'central_walk_w_s', lvl: 0, kind: 'walk', p: [[35.2, 21.2], [38.4, 21.2], [38.4, 29.5], [40.4, 31.5], K.wwB, K.wwA, [37.2, 32.8], [35.2, 30.8]] },   // (south of it)
   { id: 'central_walk_e', lvl: 0, kind: 'walk', p: [[46.2, 0], [49.6, 0], K.weB, K.weA] },
   // THE ENTRANCE TUNNEL COMES DOWN TWO FLIGHTS (the owner, 2026-11-21: "I want the entrance tunnel to have two sets of stairs before it reaches the main tunnel and channel"): each bank's walkway is
   // three stretches, the entrance's two flights up from the main tunnel's, a flight between each; where the flights stand along it is the agent's
@@ -83,15 +85,15 @@ const SHAPES = [
   // an alcove two tiles square off the north walkway's west end, beside the west culvert's button. Where it stands and its size are the agent's, provisional (the open question of where you arrive).
   { id: 'west_entrance', lvl: 2, kind: 'walk', p: [[0.5, 14.5], [2.5, 14.5], [2.5, 16.5], [0.5, 16.5]] },
   { id: 'west_walk_n2', lvl: 1, kind: 'walk', p: [[18.5, 13.4], [28.5, 13.4], [28.5, 16.2], [18.5, 16.2]] },
-  { id: 'west_walk_n3', lvl: 0, kind: 'walk', p: [[28.5, 13.4], [37.2, 13.4], [37.2, 16.2], [28.5, 16.2]] },
+  { id: 'west_walk_n3', lvl: 0, kind: 'walk', p: [[28.5, 13.4], [35.2, 13.4], [35.2, 16.2], [28.5, 16.2]] },
   { id: 'west_walk_s', lvl: 2, kind: 'walk', p: [[2.5, 21.2], [18.5, 21.2], [18.5, 24.4], [2.5, 24.4]] },
   { id: 'west_walk_s2', lvl: 1, kind: 'walk', p: [[18.5, 21.2], [28.5, 21.2], [28.5, 24.4], [18.5, 24.4]] },
-  { id: 'west_walk_s3', lvl: 0, kind: 'walk', p: [[28.5, 21.2], [37.2, 21.2], [37.2, 24.4], [28.5, 24.4]] },
+  { id: 'west_walk_s3', lvl: 0, kind: 'walk', p: [[28.5, 21.2], [35.2, 21.2], [35.2, 24.4], [28.5, 24.4]] },
   // THE CASINO (the owner, 2026-12-18: "beginning adding a casino in the room directly to the left of the main entrance"; asked which room, "A: Northwest Gallery"; asked how it fits, "Grow the
   // room north"): the gallery, a storey up off the north walkway by its flight, grown north into the empty ground above it, about 15 tiles by 9. Its new shape is the agent's, provisional.
   // (It was [[1.5, 12.2], [3, 10.8], [13.5, 10.8], [16.2, 12.6], [29.5, 12.6], [29.5, 13.4], [1.5, 13.4]]: three tiles deep.)
   { id: 'nw_gallery', lvl: 3, kind: 'floor', p: [[1.5, 13.4], [1.5, 6], [3, 4.5], [14, 4.5], [16, 6], [16, 12.6], [29.5, 12.6], [29.5, 13.4]] },
-  { id: 'nw_wing', lvl: 3, kind: 'floor', p: [[23.6, 4], [25.2, 2.5], [34.6, 2.5], [36.2, 4], [36.2, 5.4], [36.9, 5.9], [36.9, 7.9], [36.4, 9.6], [36.4, 13], [31, 13], [31, 11], [29.5, 11], [29.5, 11.5], [28.5, 11.5], [28.5, 12.6], [26.5, 12.6], [26.5, 11.5], [25, 11.5], [23.6, 11]] },
+  { id: 'nw_wing', lvl: 3, kind: 'floor', p: [[23.6, 4], [25.2, 2.5], [32.6, 2.5], [34.2, 4], [34.2, 5.4], [34.9, 5.9], [34.9, 7.9], [34.4, 9.6], [34.4, 13], [31, 13], [31, 11], [29.5, 11], [29.5, 11.5], [28.5, 11.5], [28.5, 12.6], [26.5, 12.6], [26.5, 11.5], [25, 11.5], [23.6, 11]] },
   { id: 'west_cell', lvl: -1, kind: 'floor', p: [[2.5, 25.4], [3.5, 24.4], [11.5, 24.4], [11.5, 30.5], [14, 30.5], [14, 33], [9, 33], [9, 26.5], [3.5, 26.5], [2.5, 26]] },   // (its passage to the West Hall one width, 2.5 tiles, square-cornered: as traced it was too thin to walk)
   { id: 'hall_stair', lvl: 2, kind: 'walk', p: [[14.5, 24.4], [16.5, 24.4], [16.5, 29.5], [14.5, 29.5]] },
   { id: 'west_hall', lvl: -1, kind: 'floor', p: [[14, 30.5], [15, 29.5], [27, 29.5], [27.5, 30], [27.5, 34], [26, 35.5], [15, 35.5], [14, 34.5]] },
@@ -155,8 +157,8 @@ const VALVES = [   // (THE KIT'S PIECES, placed: the owner, 2026-11-22, of the f
   // "Every channel end", an "Arch"; and of the gates: "Just forget about the thing that sits in the water [...] let's just make a button that closes the pipe or the door from inside"). A culvert is a
   // thin slab on the wall line the channel ends against, as wide as the channel; its button is the kit's sluice switch on a wall near it. The sluice gates are gone, and with them the cutoff at the
   // West Channel's mouth (no wall there to hold a culvert: ask). Where each button stands is the agent's.
-  { id: 'culvert_north', room: 'central_channel', kind: 'culvert', r: [40.5, 0.5, 46.5, 0.7], note: 'the Central Channel comes in here, at the map\'s north' },
-  { id: 'valve_north', room: 'central_walk_w', kind: 'sluice_switch_turned', r: [37.5, 0.5, 38.5, 1.5], note: 'the north culvert\'s button, on the walkway\'s wall' },
+  { id: 'culvert_north', room: 'central_channel', kind: 'culvert', r: [38.5, 0.5, 46.5, 0.7], note: 'the Central Channel comes in here, at the map\'s north' },
+  { id: 'valve_north', room: 'central_walk_w', kind: 'sluice_switch_turned', r: [35.5, 0.5, 36.5, 1.5], note: 'the north culvert\'s button, on the walkway\'s wall' },
   { id: 'culvert_west', room: 'west_channel', kind: 'culvert', r: [2.5, 16.5, 2.7, 21.5], note: 'the West Channel comes in here, under the entrance landing' },
   { id: 'valve_west', room: 'west_walk_n', kind: 'sluice_switch', r: [3.5, 13.5, 4.5, 14.5], note: 'the west culvert\'s button, on the north walkway\'s wall' },
   { id: 'culvert_drain', room: 'low_drain', kind: 'culvert', r: [57.5, 34.5, 57.7, 36.5], note: 'the small channel comes in here, in the pool room\'s west wall' },

@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Not stamped · branch `claude/sharp-meitner-whvn59` · THE CENTRAL CHANNEL WIDER, THE FISH NO LONGER STUCK
+- **The owner:** "Yeah the fish are getting stuck could you make the channel bigger and fix the spawn glitch".
+- **The Central Channel is 8 tiles wide** where it was 6. It grew to the west: its west walkway moved with it at its own 3 tiles, the West Channel's third flooded staircase with that, and the Northwest Wing gave up two empty tiles of its east end. It narrows again before Round Junction, whose shape stays.
+- **The spawn glitch:** Round Junction's fish were put anywhere in the round bowl, its dry stone rim too, and one put there never moved. They begin where the water is over them; so does the big one once you have beaten it.
+- **Stuck fish:** one that cut a corner pushed at the bank for ever (blocked in about 37,000 of 40,000 frames, measured in the game; now 17 to 264). They follow the water round corners, slide along a bank, keep a body's width off the stone, and one that has hardly moved in two seconds goes somewhere else.
+- **A chain fence no longer stands beside a slanted railing** (Round Junction's ring, the channel's new bend).
+- **The agent's, PROVISIONAL:** how much wider, to which side, where it narrows.
+- **A game saved** on the strip that is water now starts in the Main Hallway, as from any place you cannot stand on.
+- **Files:** `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js` (they make `js/sewerdungeonmap.js`), `view3d/mudpups.js`, `view3d/sewerdress.js`; `tests/mudpups.js`.
+
 ### Build `2026-12-29x` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29w`; to main on the owner's "Push", 2026-12-29) · SMOKE BOMB, TWO HUGE THIN SHEETS OF SMOKE
 - **The owner,** of SMOKE BOMB's small puffs: "Keep working on bomb aesthetic it should be a huge th[in] sheet maybe two".
 - **Two huge thin sheets of smoke lie over the whole field,** one at the ankles and one above it, drifting slowly each its own way. The second turn they are thinner and torn, the last turn one ragged sheet is left, then it clears. They open round every creature, you and the robot you play; lit tiles show through. The puffs are gone. The card's rule is the same.
