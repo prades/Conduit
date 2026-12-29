@@ -100,6 +100,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-12-29s` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-29r`; not on main) · THE ROSTER BUTTON'S ICON: FOUR PANES OF GLASS
+- **The owner:** "So the little roster icon looks like crap. We need to get that upgraded. Give me like 10 designs that fit my aesthetic."; of ten drafts: "Make it 4 squares close to the windows logo but couduit legal".
+- **The ROSTER button's icon** is four panes of violet glass, two by two, leaning with the interface's slant, round-cornered, the first lit (`js/icons.js` `ICONS.roster`; `UI-STYLE.md`). It was a round head with a visor and two eyes. A look only. Then "Maybe one box is cut away slightly": the last pane's outer corner is cut away; four takes on it, one pane picked out of the roster among them, wait for the owner's pick (`design/ui/roster-icon/four-panes-options.png`).
+- **Verified:** `index` (a new check: the roster's picture is the four panes), `glass`; seen in the real button in a real browser (`design/ui/roster-icon/four-panes.png`). **Not verified:** on an iPad.
+
 ### Build `2026-12-29r` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-29q`; on main on the owner's "Push", 2026-12-29, the full run after it) · FIX: A CREATURE WENT ON ATTACKING WHILE A ROBOT'S LINE WAITED
 - **The owner, of the live game:** "I got taken out by a creature when the chat box is up, and the creature just continues to attack while the chat box is up. It happened with Out of Office, and now it happened with Brack".
 - **The fault** (the agent's, in `2026-12-29n` and `q`): a line waiting for a tap held the battle's turns only. The creature whose turn it was stayed free, and its turn is ended by the turns' clock, so it struck again and again while the line was up. No check covered a line that comes up in the middle of a creature's own turn.

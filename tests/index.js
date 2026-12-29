@@ -55,6 +55,13 @@ const menu = HTML.slice(HTML.indexOf('<div id="controlsMenu">'), HTML.indexOf('<
             ok(opens === closes, id + ': ' + opens + ' open tags, ' + closes + ' closed');
         }
     });
+    await check('THE ROSTER BUTTON\'S ICON (the owner, 2026-12-29: "Make it 4 squares close to the windows logo but couduit legal"): four panes of glass, two by two, each a leaning parallelogram with round corners, the first lit; it is what the ROSTER button shows, in its violet', () => {
+        const s = run('iconSVG("roster", "#c9a8ff", 34)'), seats = (s.match(/fill="#070b18" stroke="#070b18"/g) || []).length;
+        ok(seats === 4, 'panes: ' + seats); ok((s.match(/fill="#ffffff" opacity="0\.62"/g) || []).length === 1, 'one pane lit'); ok(!/<circle|<ellipse/.test(s), 'nothing round in it: no head, no eyes');
+        const tops = (s.match(/d="M[\d.]+ [\d.]+ H[\d.]+ Q/g) || []).map(d => d.match(/M([\d.]+) ([\d.]+)/).slice(1).map(Number)), up = tops.filter(t => t[1] < 6).map(t => t[0]), down = tops.filter(t => t[1] > 6).map(t => t[0]);
+        ok(up.length && down.length && Math.min(...up) > Math.min(...down), 'the upper panes stand to the right of the lower ones: they lean (a level grid of squares would be the other logo)');
+        ok(/\["--ix-roster", "roster", "#c9a8ff"\]/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'icons.js'), 'utf8')), 'the button\'s picture');
+    });
     await check('THE ULTIMATES AND THE DICE\'S FIVE KINDS OF FACE (the owner, 2026-12-26: "We need to redo the ultimates icons to the new look [...] the same sort of free library"): every Ultimate has a symbol of its own from game-icons.net, used by no card and no other, credited; in the glass look a gem in its element\'s colour, without it the old line drawing', () => {
         const r = run(`(function(){ const on = GLASS.on, o = {}, U = Object.keys(FORM_ULTIMATES), K = ['aggression', 'escape', 'movement', 'brace', 'core']; const ids = U.map(k => 'ult:' + k).concat(K.map(k => 'dice:' + k)), src = ids.map(i => CARD_ICON_SOURCE[i]);
             o.n = U.length; o.none = ids.filter(i => !cardIconHas(i) || !CARD_ICON_SOURCE[i]).join(); o.twice = src.filter((s, i) => src.indexOf(s) !== i).join(); const other = Object.keys(CARD_ICON_SOURCE).filter(i => ids.indexOf(i) < 0).map(i => CARD_ICON_SOURCE[i]); o.shared = src.filter(s => other.indexOf(s) >= 0).join();
