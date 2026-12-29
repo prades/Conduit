@@ -8,7 +8,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-11-14, the balance targets** (build `2026-11-14t`; the owner: "Freeze the targets"): fixed at Brawler 79, Mage 44, Technician 35. Still open: SUNDEW at 69% of its target after its sting's buff, the Hornshell at 69%, the Rimestar and the Frost Maw at 74%, the Goo Proxy at 75% (the last three within a point or two of their bands). As it stood: **the balance targets move** (build `2026-11-14q`): a role's target is the middle score of its forms, so lifting some forms raises the target and others fall out of the band without changing (the Rimestar). The owner has not set fixed targets; until then a pass can chase its own tail. SUNDEW is at 55% of the Brawler target with its heal measured (about 8 a second): what lifts it is not decided.
 
-**Open 2026-12-29, tap an enemy, right for everyone** (`INSTINCT-BATTLES.md` "Pick the enemy first"; build `2026-12-29f`): the Crystal's line for it ("One more trick! Tap the egg itself, and every attack you've got for it comes up.", the agent's words, to approve); whether players already past battle 1 should be shown it once too; whether an energy card left in the hand should also keep END TURN small (it does not: it goes to the bank by itself); how the blink, the steel buttons and the "!" and "?" feel on an iPad.
+**Open 2026-12-29, tap an enemy, right for everyone** (`INSTINCT-BATTLES.md` "Pick the enemy first"; build `2026-12-29h`): the Crystal's line for it ("One more trick! Tap the egg itself, and every attack you've got for it comes up.", the agent's words, to approve); whether players already past battle 1 should be shown it once too; whether an energy card left in the hand should also keep END TURN small (it does not: it goes to the bank by itself); how the blink, the steel buttons and the "!" and "?" feel on an iPad.
 
 **Open 2026-12-29, tap an enemy, the second version** (`INSTINCT-BATTLES.md` "Pick the enemy first"; build `2026-12-29b`): how it feels on an iPad; whether it stays for good (it began as a trial); the agent's choices to confirm: no MODIFY card offered on an attack that only walks closer that round, those that can hit now standing first, the blue ring, the words said.
 
@@ -1905,6 +1905,8 @@ The word to build the nine moves and the eight new cards, and the open points th
 
 ## Archetypes: what is still the owner's to say (2026-12-29; `INSTINCT-BATTLES.md` §9.50)
 - Each card's archetypes: the list in §9.50 is the agent's sorting (HARVEST has 5 cards, MOVE 9).
-- The robots' Instinct after the chase: measured in §9.50; whether that is enough, and the chase's limit (one form a round gives up an attack).
+- Whether the quick cards and the variety bonus make the cards that do no damage enticing enough: to be played. Not measured.
+- ASH LEDGER's face does not say QUICK (its foot is its own "gone this battle" line); its pop-out does.
+- The robots' Instinct: left alone ("the robots are pretty tough"); the chase's limit (one form a round gives up an attack).
 - The marks' signs and colours (their look, the edge tab, is the owner's pick, "D").
 - A row on the battle screen of what is earned this round: "Not yet" (the tabs in the hand go grey instead).

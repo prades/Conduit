@@ -3207,13 +3207,13 @@ const CARD_CHANCE = {
     shove:         { name: "SHOVE", tc: 5, role: null, cost: 0, budget: true, attack: true, mult: 0.75, push: 1, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> [[PUSH]] each enemy hit {{1 hex}}. It does {{25%}} less damage." },
     lucky_swing:   { name: "LUCKY SWING", tc: 5, role: null, cost: 0, budget: true, attack: true, luck: [1.3, 0.9], tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> a coin flip: {{+30%}} damage, or {{10%}} less." },
     bulk_buy:      { name: "BULK BUY", tc: 5, role: null, cost: 0, budget: true, attack: true, bulk: 0.05, bulkMax: 0.25, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+5%}} damage per DOUBLE EIGHT card played this battle, up to {{+25%}}." },
-    snack:         { name: "SNACK", tc: 5, role: null, cost: 0, budget: true, self: true, now: true, snack: 0.1, tgt: "Itself", shape: "self", face: "It heals {{10%}} of its health." },
+    snack:         { name: "SNACK", tc: 5, quick: true, role: null, cost: 0, budget: true, self: true, now: true, snack: 0.1, tgt: "Itself", shape: "self", face: "It heals {{10%}} of its health." },
     huddle:        { name: "HUDDLE", tc: 5, team: true, role: null, cost: 0, budget: true, teamSoft: 0.75, tgt: "Every follower", shape: "all", face: "<<Until your next round:>> the next hit on each follower does {{25%}} less damage." },
-    spare_change:  { name: "SPARE CHANGE", tc: 5, role: null, cost: 0, budget: true, self: true, now: true, spare: 1, tgt: "Itself", shape: "self", face: "Put {{1}} NEUTRAL energy on it." },
-    rain_check:    { name: "RAIN CHECK", tc: 5, role: null, cost: 0, budget: true, self: true, now: true, rain: 1, tgt: "Itself", shape: "self", face: "Draw {{1}} card." },
+    spare_change:  { name: "SPARE CHANGE", tc: 5, quick: true, role: null, cost: 0, budget: true, self: true, now: true, spare: 1, tgt: "Itself", shape: "self", face: "Put {{1}} NEUTRAL energy on it." },
+    rain_check:    { name: "RAIN CHECK", tc: 5, quick: true, role: null, cost: 0, budget: true, self: true, now: true, rain: 1, tgt: "Itself", shape: "self", face: "Draw {{1}} card." },
     bastion:       { name: "BASTION", tc: 5, el: "core", role: null, cost: 3, own: true, self: true, guard: true, bastion: 2, tgt: "Its block", shape: "self", face: "<<This block:>> {{2}} hits do {{no}} damage. Attackers: [[SHREDDED]], [[BURN]] {{1}} card." },
-    mend:          { name: "MEND", tc: 5, el: "blossom", role: null, cost: 1, self: true, now: true, mend: 0.25, near: 3, tgt: "Most hurt ally", shape: "one", face: "Your most hurt follower within {{3 hexes}} heals {{25%}} health." },
-    cleanse:       { name: "CLEANSE", tc: 5, el: "blossom", role: null, cost: 1, self: true, now: true, cleanse: true, near: 3, tgt: "1 ally in 3 hexes", shape: "one", face: "Your follower within {{3 hexes}} with the most harmful statuses loses them all." },
+    mend:          { name: "MEND", tc: 5, quick: true, el: "blossom", role: null, cost: 1, self: true, now: true, mend: 0.25, near: 3, tgt: "Most hurt ally", shape: "one", face: "Your most hurt follower within {{3 hexes}} heals {{25%}} health." },
+    cleanse:       { name: "CLEANSE", tc: 5, quick: true, el: "blossom", role: null, cost: 1, self: true, now: true, cleanse: true, near: 3, tgt: "1 ally in 3 hexes", shape: "one", face: "Your follower within {{3 hexes}} with the most harmful statuses loses them all." },
     restore:       { name: "RESTORE", tc: 5, el: "blossom", role: null, cost: 2, self: true, now: true, restore: 0.1, tgt: "Every ally", shape: "all", face: "Your whole squad heals {{10%}} health. Each gains {{1}} energy of its element." },
     // BLOSSOM's two new cards (the owner, 2026-12-27: "build Blossom", of the agent's draft, docs/CARD-REDESIGN.md §6.8; js/cardburn.js "A RECYCLE YOU PICK, AND PERENNIAL"). The numbers THE AGENT'S, PROVISIONAL
     second_spring: { name: "SECOND SPRING", tc: 5, el: "blossom", role: null, cost: 1, self: true, pick: 3, burns: true, tgt: "Your discard pile", shape: "one", foot: "<b>BURNED</b> once used", face: "[[RECYCLE]] {{3}}: {{3}} cards of your discard pile that <<you pick>> go back into your deck." },
@@ -3268,7 +3268,7 @@ const CARD_CHANCE = {
     early_bloom:   { name: "EARLY BLOOM", tc: 5, el: "blossom", role: null, cost: 1, attack: true, mult: 0.75, earlyBloom: true, pick: 2, burns: true, onOnly: ["ult"], tgt: "Its Ultimate", shape: "attack", foot: "<b>BURNED</b> once used", face: "<<This Ultimate:>> {{2}} less energy, {{25%}} less damage. [[RECYCLE]] {{2}} cards <<you pick>>." },
     miswire:       { name: "MISWIRE", tc: 5, el: "electric", role: null, cost: 1, attack: true, mult: 1, miswire: true, onOnly: ["move", "ult"], tgt: "Secondary/Ultimate", shape: "attack", face: "<<This attack:>> all energy on it counts as its element. <<But:>> all of it is lost." },
     reap_the_rot:  { name: "REAP THE ROT", tc: 5, el: "toxic", role: null, cost: 1, target: true, reap: true, tgt: "1 enemy", shape: "one", face: "The enemy loses every harmful status. Each gives you {{1}} energy, up to {{3}}." },
-    ash_ledger:    { name: "ASH LEDGER", tc: 5, el: null, role: null, cost: 0, self: true, now: true, ash: true, tgt: "Itself", shape: "self", face: "Discard a card from your hand, then draw {{2}}. <<But:>> that card is gone this battle.", foot: "Then tap the card to discard" },
+    ash_ledger:    { name: "ASH LEDGER", tc: 5, quick: true, el: null, role: null, cost: 0, self: true, now: true, ash: true, tgt: "Itself", shape: "self", face: "Discard a card from your hand, then draw {{2}}. <<But:>> that card is gone this battle.", foot: "Then tap the card to discard" },
     field_rig:     { name: "FIELD RIG", tc: 5, el: "core", role: "camper", classCard: true, cost: 0, self: true, notTurn: true, mark: true, fieldRig: true, tgt: "An ally beside it", shape: "ring", face: "<<This round:>> an ally's Secondary costs {{1}} less. <<But:>> its own next costs {{1}} more." },
     sightline:     { name: "SIGHTLINE", tc: 5, el: "electric", role: "sniper", classCard: true, cost: 0, self: true, notTurn: true, mark: true, sightline: true, tgt: "Itself", shape: "self", face: "<<Basic hit this round:>> range {{+1 hex}}, only movers can dodge. <<But:>> next MOVE is {{0}}." },
     catchwire:     { name: "CATCHWIRE", tc: 5, el: "flux", role: null, cost: 1, self: true, guard: true, catchwire: true, tgt: "Its block", shape: "self", face: "<<This block:>> it hits the first enemy to pass beside it. <<But:>> it halves nothing." },
@@ -3306,11 +3306,11 @@ const CARD_CHANCE = {
     // MORE COMPANIES IN EVERY ELEMENT (the owner, 2026-12-28: "Company plan, build it all. Yes."; docs/CARD-REDESIGN.md §6.12; what each key does: js/cardburn.js, "THE COMPANY PLAN")
     firewall:      { name: "FIREWALL", tc: 5, el: "fire", role: null, cost: 1, self: true, guard: true, perfect: true, burnHand: true, firewall: 2, tgt: "Its block", shape: "self", face: "<<This block:>> [[BURN]] a card; the first hit does {{no}} damage, its attacker is [[BURNING]] {{2 turns}}." },
     heat_seeker:   { name: "HEAT SEEKER", tc: 5, el: "fire", role: null, cost: 1, attack: true, mult: 1.4, cond: "burned", seek: true, tgt: "One of its attacks", shape: "attack", face: "<<On a [[BURNING]] enemy:>> this attack cannot miss and does {{+40%}} damage." },
-    cauterize:     { name: "CAUTERIZE", tc: 5, el: "fire", role: null, cost: 1, self: true, now: true, burnHand: true, care: 0.25, careWash: true, tgt: "Itself", shape: "self", face: "[[BURN]] a card of your hand. It heals {{25%}} health and loses every harmful status." },
+    cauterize:     { name: "CAUTERIZE", tc: 5, quick: true, el: "fire", role: null, cost: 1, self: true, now: true, burnHand: true, care: 0.25, careWash: true, tgt: "Itself", shape: "self", face: "[[BURN]] a card of your hand. It heals {{25%}} health and loses every harmful status." },
     blindside:     { name: "BLINDSIDE", tc: 5, el: "flux", role: null, cost: 2, attack: true, mult: 1.6, cond: "shoved", tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+60%}} damage to an enemy pushed, pulled or swapped this round." },
     hazmat:        { name: "HAZMAT", tc: 5, el: "toxic", role: null, cost: 1, self: true, guard: true, hazmat: 2, tgt: "Its block", shape: "self", face: "<<This block:>> each attacker is [[POISONED]] for {{2 turns}}, and you [[DUMP]] {{1}} card of their deck." },
     breakwater:    { name: "BREAKWATER", tc: 5, el: "water", role: null, cost: 1, self: true, guard: true, breakwater: 3, tgt: "Its block", shape: "self", face: "<<This block:>> each hit it takes: [[RECYCLE]] {{1}} random card, up to {{3}}." },
-    cold_pack:     { name: "COLD PACK", tc: 5, el: "ice", role: null, cost: 1, self: true, now: true, ice: true, care: 0.2, tgt: "Itself", shape: "self", face: "Put a card of your hand [[ON ICE]]. It heals {{20%}} health." },
+    cold_pack:     { name: "COLD PACK", tc: 5, quick: true, el: "ice", role: null, cost: 1, self: true, now: true, ice: true, care: 0.2, tgt: "Itself", shape: "self", face: "Put a card of your hand [[ON ICE]]. It heals {{20%}} health." },
     heavy_petal:   { name: "HEAVY PETAL", tc: 5, el: "blossom", role: null, cost: 2, attack: true, mult: 1, petal: 0.08, petalMax: 0.8, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+8%}} damage per card that went back into your deck this battle, up to {{+80%}}." },
     res_quarry:          { name: "QUARRY", tc: 5, res: "quarry", el: "rock", role: null, cost: 2, self: true, now: true, resEach: 0.02, resMax: 0.3, line: "EVERY ATTACK +2% A CARD IN ITS OWN SIDE'S DISCARD PILE, UP TO +30%", tgt: "Both sides", shape: "all", face: "<<Both sides:>> attacks do {{+2%}} for each card in their own discard pile, up to {{+30%}}.", foot: "<b>All battle</b> \u00b7 one at a time" },
     // METAL'S NINE (the owner, 2026-12-28, card by card, then "METAL CARDS: build them now"; docs/CARD-REDESIGN.md §6.11; FORGE, the PLATES and what each key does: js/forge.js). In the test chamber alone till METAL is found (js/decks.js tacticFound)
@@ -3320,7 +3320,7 @@ const CARD_CHANCE = {
     shrapnel:        { name: "SHRAPNEL", tc: 5, el: "metal", role: null, cost: 2, self: true, now: true, shrap: 2, tide: 0.5, shrapEach: 0.25, turns: 2, shrapBurn: 1, tgt: "Enemies in 2 hexes", shape: "area", foot: "<b>Piercing</b> damage", face: "Its [[PLATES]] fly off: {{25%}} of a basic hit each. [[BLEEDING]] {{2 turns}}. [[BURN]] {{1}} card for each enemy." },
     precision_cut:   { name: "PRECISION CUT", tc: 5, el: "metal", role: null, cost: 1, attack: true, mult: 1, status: "bleed", turns: 3, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> each enemy hit is [[BLEEDING]] for {{3 turns}}." },
     blood_thinner:   { name: "BLOOD THINNER", tc: 5, el: "metal", role: null, cost: 1, self: true, now: true, thin: 2, tgt: "Every enemy that bleeds", shape: "all", face: "Every [[BLEEDING]] enemy bleeds {{2 turns}} longer." },
-    iron_supplement: { name: "IRON SUPPLEMENT", tc: 5, el: "metal", role: null, cost: 1, self: true, now: true, swallow: 1, iron: 0.3, tgt: "Itself", shape: "self", face: "It swallows {{1}} of its [[PLATES]] and heals {{30%}} health." },
+    iron_supplement: { name: "IRON SUPPLEMENT", tc: 5, quick: true, el: "metal", role: null, cost: 1, self: true, now: true, swallow: 1, iron: 0.3, tgt: "Itself", shape: "self", face: "It swallows {{1}} of its [[PLATES]] and heals {{30%}} health." },
     hand_me_down:    { name: "HAND-ME-DOWN", tc: 5, el: "metal", team: true, direct: true, role: null, cost: 0, teamPlates: true, tgt: "Two of yours", shape: "all", face: "Every [[PLATE]] on one of your followers goes to another.", foot: "Let go on one, then the other" },
     res_assembly_line:   { name: "ASSEMBLY LINE", tc: 5, res: "assembly_line", el: "metal", role: null, cost: 2, self: true, now: true, resPlate: 0.12, line: "EACH PLATE 12% LESS DAMAGE, NOT 8%", tgt: "Both sides", shape: "all", face: "<<Both sides:>> each [[PLATE]] takes {{12%}} off the damage, not {{8%}}.", foot: "<b>All battle</b> \u00b7 one at a time" },
     // THE PROS/CONS SET'S RESONANCE (2026-12-22, above): CROSSCURRENT and THIN AIR join electric and flux; OPEN CIRCUIT fills core's open slot. Both sides, robot forms too.
@@ -3378,7 +3378,7 @@ function _instArcSay(I) {   // a round's archetype count, for a test or a debug 
     const A = I && I.arc; if (!A) return ""; const sq = typeof _cbSquad === "function" ? _cbSquad() : [], who = f => sq.indexOf(f) >= 0 ? sq.indexOf(f) : _cb.foes && _cb.foes.indexOf(f) >= 0 ? "e" + _cb.foes.indexOf(f) : "?", out = [];
     if (A.cards.length) out.push("cards:" + A.cards.map(c => c.id + "@" + who(c.f) + (c.paid ? ">" + c.paid : "")).join(","));
     const acts = []; for (const [f, r] of A.acts) { const t = Object.keys(r).filter(k => r[k]).map(k => k + "=" + r[k]).join(","); if (t) acts.push(who(f) + ":" + t); } if (acts.length) out.push("acts:" + acts.sort().join(" "));
-    const paid = Object.keys(A.paid).filter(k => A.paid[k]).sort(); if (paid.length) out.push("paid:" + paid.join(",")); return out.join(" ");
+    const paid = Object.keys(A.paid).filter(k => A.paid[k]).sort(); if (paid.length) out.push("paid:" + paid.join(",")); if (A.variety) out.push("variety"); return out.join(" ");
 }
 function cardBattleInstinct() { const I = _cb.inst || _cbInstFresh(); return { on: instinctOn(), ticks: I.ticks, level: I.level, pending: I.pending, hand: I.hand, arc: _instArcSay(I), picks: I.picks.slice(), toNext: INSTINCT.perLevel }; }
 function instinctTick(n, at, why) {   // (why: the archetype it was earned by, said after the +1; js ARCHETYPES below)
@@ -3441,7 +3441,7 @@ function instinctTellDraw(V) {
 const INSTINCT_ARC = { tick: 1, kinds: ["attack", "block", "move", "harvest", "heal", "status", "supply"], order: ["attack", "block", "move"],
     label: { attack: "ATTACK", block: "BLOCK", move: "MOVE", harvest: "HARVEST", heal: "HEAL", status: "STATUS", supply: "SUPPLY" },
     col: { attack: "#ff5a4a", block: "#6fd0ff", move: "#7dff9a", harvest: "#ffd34a", heal: "#ff8fd0", status: "#c08bff", supply: "#5fe6d4" },
-    does: { attack: "attacks", block: "blocks", move: "moves" },
+    does: { attack: "attacks", block: "blocks", move: "moves" }, bonus: { at: 3, tick: 1, label: "3 ARCHETYPES" },   // (bonus: THE VARIETY BONUS, below)
     when: { harvest: "when it really gives you energy", heal: "when it really heals one of yours or clears a status", status: "when it really puts a status on an enemy, makes one longer, or dumps or burns their cards", supply: "when it really draws, recycles, ices or trades a card of yours", move: "when it really moves an enemy" } };
 // THE CARDS THAT ARE NOT ON AN ATTACK OR A BLOCK, by what they do: one archetype or two (THE AGENT'S SORTING, for the owner to correct; a card not here, and not on an attack or a block: none)
 const CARD_ARCS = {
@@ -3477,6 +3477,10 @@ function _instArcSettle(I, tick, untick, drop) {   // what no longer holds taken
     const A = I.arc; if (!A) return;
     for (const k in A.paid) { const c = A.paid[k]; if (c && (A.cards.indexOf(c) < 0 || !_instArcOk(A, c, k))) { A.paid[k] = null; c.paid = null; untick(INSTINCT_ARC.tick, drop); } }
     for (const c of A.cards) { if (c.paid) continue; for (const k of c.arcs) { if (A.paid[k] || !_instArcOk(A, c, k)) continue; A.paid[k] = c; c.paid = k; tick(INSTINCT_ARC.tick, c.f, k); break; } }   // (A CARD EARNS 1 AT MOST: the first of its archetypes)
+    // THE VARIETY BONUS (the owner, 2026-12-29: "Variety bonus for Instinct", "+1 at three archetypes"): the third different archetype paid in a round earns 1 more, once a round; taken back if a
+    // card taken back, or a blocked attack, leaves fewer than three paid
+    const B = INSTINCT_ARC.bonus, n = Object.keys(A.paid).filter(k => A.paid[k]).length;
+    if (n >= B.at && !A.variety) { A.variety = true; const c = A.cards.filter(x => x.paid).pop(); tick(B.tick, c ? c.f : null, "variety"); } else if (n < B.at && A.variety) { A.variety = false; untick(B.tick, drop); }
 }
 function _instResOf(X) { return X.instRes || (X.instRes = {}); }   // (what was caused while a card was placed or a turn played: the card that is placed there reads it)
 function _instArcCard(I, f, id, by) {   // a card played (by: 1) or taken back (-1)
@@ -3500,7 +3504,7 @@ function _instSide(H) {   // a side's Instinct and how it is paid: yours, or the
     if (H === _cb) return { I: _cb.inst, tick: _instArcTick, untick: instinctUntick };
     return H && H.inst && typeof circuitArcTick === "function" ? { I: H.inst, tick: circuitArcTick, untick: circuitInstUntick } : null;
 }
-function _instArcTick(n, f, k) { _instCtxUse(_cb); instinctTick(n, f || _cbSquad().find(_cbAlive) || null, INSTINCT_ARC.label[k]); }
+function _instArcTick(n, f, k) { _instCtxUse(_cb); instinctTick(n, f || _cbSquad().find(_cbAlive) || null, k === "variety" ? INSTINCT_ARC.bonus.label : INSTINCT_ARC.label[k]); if (k === "variety") _cbLogAdd(INSTINCT_ARC.bonus.label + " THIS ROUND \u00b7 +" + n + " INSTINCT", "you"); }
 function instinctAction(f, kind, id) {   // a card played or an order made in your round
     if (!instinctOn() || !f || (typeof player !== "undefined" && f === player)) return; const I = _cb.inst; if (!I.arc) I.arc = _instArcFresh();
     if (kind === "chance") { if (!_instArcCard(I, f, id, 1)) return; } else { const k = _instArcKind(kind, id); if (!k) return; _instArcAct(I, f, k, 1); }
@@ -5099,7 +5103,12 @@ function _cbTcStatus(t, kind, turns, src) {   // POISONED (an enemy's weakness, 
 }
 function _cbTcWash(t) { let n = 0; for (const k of _CB_HARM) if (t[k] > 0) { t[k] = 0; n++; } if (t.frozen) { t.frozen = false; n++; } if (t.toxicWeakenFactor) t.toxicWeakenFactor = 1; if (n) instinctHealed(t);   /* (ARCHETYPES: HEAL's result) */ return n; }   // (WASH AWAY: every harmful status off one of yours)
 function _cbRefreshMates(f) { return _cbSquad().filter(g => g && g !== f && _cbAlive(g) && _cbHexDist(f, g) <= 1 && Object.values(_cb.cd.get(g) || {}).some(n => n > 0)); }   // (REFRESH: the allies beside it whose Secondary cools down)
-function _cbActionCard(C) { return !!CARD_BATTLE.typed && !!C && !C.attack && !C.twice && !C.ap && !C.notTurn; }   // (CARD TYPES: an ACTION card is its follower's turn, as a block is)
+// QUICK CARDS (the owner, 2026-12-29: of what would make the cards that do no damage more enticing, "Small support cards don't cost the turn"; which, "The free ones, plus the 1-energy
+// heals": SNACK, RAIN CHECK, SPARE CHANGE, ASH LEDGER, MEND, CLEANSE, COLD PACK, CAUTERIZE, IRON SUPPLEMENT; KINDLE "keeps costing the turn"; how many, "One per follower a round"): a card
+// with `quick` is no follower's turn: its follower plays it and still attacks, blocks or moves that round; one quick card a follower a round. The robots' as yours (js/circuitcards.js).
+function _cbQuickKey() { return (_cb.fights || 0) * 1e4 + (_cb.round | 0); }
+function cardBattleQuickUsed(f) { return !!f && f._cbQuickAt === _cbQuickKey(); }   // (has it played its quick card this round?)
+function _cbActionCard(C) { return !!CARD_BATTLE.typed && !!C && !C.attack && !C.twice && !C.ap && !C.notTurn && !C.quick; }   // (CARD TYPES: an ACTION card is its follower's turn, as a block is)
 const _CB_ON_WORDS = { basic: "BASIC HIT", move: "SECONDARY", ult: "ULTIMATE", block: "BLOCK" };   // (BLOCK: a block card on it, §9.33)
 function _cbModsMerge(L, target, source, hit) {   // the MODIFY cards on one attack, as one twist on each of its blows: damage multiplied; each card's own effect after it (_cbModHitOne, as one twist's)
     const o = { attack: true, typed: true, mult: 1, push: 0, breaks: false, pierce: false, w: undefined, names: [], list: [] };
@@ -5166,6 +5175,7 @@ function _cbTcPlace0(f, id, target, on) {   // a tactic card of the hand placed 
     }
     if (C.guard && cardBattleBlockTired(f)) return say("BLOCKED LAST ROUND \u00b7 IT CANNOT BLOCK TWICE IN A ROW");
     const blockT = !!C.guard && _cbBlockTurn(f);   // (EVERY CREATURE BLOCKS, §9.33: a block card MODIFIES its block; on one whose turn is already its block it goes on that block, no turn more)
+    if (C.quick && cardBattleQuickUsed(f)) return say((typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ONE QUICK CARD A ROUND");   // (QUICK CARDS: one a follower a round)
     if ((C.guard || C.kindle || _cbActionCard(C)) && _cbSpent(f) && !blockT) return say(_cbTurnSay(f));   // (CARD TYPES: every ACTION card)   // (a block card is its follower's action; KINDLE costs its action point, the owner's edit)
     // THE NEXT SET: what a card needs before it is paid (said, nothing spent)
     if (C.kindle && !(typeof energyCardOk === "function" && energyCardOk(f.element))) return say("IT HAS NO ELEMENT OF ITS OWN");   // (NEUTRAL is a follower with no element's own, §9.31)
@@ -5276,7 +5286,7 @@ function _cbTcPlace0(f, id, target, on) {   // a tactic card of the hand placed 
     }
     if (C.way === "here" && !C.attack && !C.self) what += cardWaySay(C);   // (NEVER HERE: said of a card on an enemy too)
     if (_cbActionCard(C) && !C.guard && !C.kindle) { if (_cb.acted.has(f)) _cbSecondUse(f); _cb.acted.add(f); }   // (CARD TYPES: an ACTION card is its turn)
-    cardRoundPlayed(_cb, rnd, f, C, paid);   // (SAVE and WARRANTY: who played it, what it cost, whom it guards: js/cardburn.js)
+    if (C.quick) f._cbQuickAt = _cbQuickKey();   /* (QUICK CARDS: its one of the round) */ cardRoundPlayed(_cb, rnd, f, C, paid);   // (SAVE and WARRANTY: who played it, what it cost, whom it guards: js/cardburn.js)
     if (C.guard || C.kindle || _cbActionCard(C)) f._cbActWord = C.name;   // (its turn, by name: _cbTurnSay)
     if (keep) { keep.at = ++_cbSeq; _cb.tcPlaced.push(keep); } else _cbUndoNote("final", { name: C.name });   // (its place among the orders and cards given this round: RESET takes the newest back first)
     if (typeof tacticType === "function" && tacticType(id) === "modify") cardBattleSpark(f);   // (A MODIFY CARD'S SPARK on its follower's hex, as it lands: above)
