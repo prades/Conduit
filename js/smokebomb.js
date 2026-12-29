@@ -26,16 +26,13 @@ function cardHazeRound() {   // a round begins: thinner, or gone, and the log sa
     if (!_cb.haze) return; const h = cardHaze();
     if (!h) { _cb.haze = null; _cbLogAdd("THE SMOKE HAS CLEARED", "tactic"); } else if (h.turn > 1) _cbLogAdd("THE SMOKE THINS \u00b7 " + cardHazeSay(), "tactic");
 }
-// FOR THE 3D VIEW (view3d/gamemap.js battleSmoke): the turn it is in, who stands in it, and where a puff may stand: the corners round the field's edge, each once, with a number of its own from 0 to 1, spread evenly
-// (a turn shows those under its share, so as the smoke thins puffs only go, none come). Made once for a field; the same object each frame
-const _smkView = { cells: null, spots: [], out: { turn: 0, at: 0, spots: null, who: [] } };
+// FOR THE 3D VIEW (view3d/gamemap.js battleSmoke): the turn it is in, when it was thrown, the field's middle and how far the smoke reaches (a little past its edge), and who stands in it. Measured once for a field;
+// the same object each frame
+const _smkView = { cells: null, out: { turn: 0, at: 0, x: 0, y: 0, r: 0, who: [] } };
 function cardHazeView() {
-    const h = cardHaze(), H = h && typeof cardHexRoom === "function" ? cardHexRoom() : null, cells = H && H.cells; if (!cells || !cells.length) return null;
-    if (_smkView.cells !== cells) {
-        _smkView.cells = cells; const M = new Map(); let mx = 0, my = 0; for (const c of cells) { mx += c[0] / cells.length; my += c[1] / cells.length; }
-        for (const c of cells) for (const p of cardHexCorners(c[0], c[1], 0)) { const k = Math.round(p[0] * 50) + ":" + Math.round(p[1] * 50), q = M.get(k); if (q) q.n++; else M.set(k, { x: p[0], y: p[1], n: 1 }); }
-        _smkView.spots = [...M.values()].filter(q => q.n < 3).sort((a, b) => Math.atan2(a.y - my, a.x - mx) - Math.atan2(b.y - my, b.x - mx)).map((q, i) => [q.x, q.y, (i * 0.61803399 + 0.07) % 1]);   // (a corner of fewer than three hexes is on the edge)
-    }
-    const o = _smkView.out; o.turn = h.turn; o.at = h.at; o.spots = _smkView.spots;
-    o.who.length = 0; for (const u of _cb.foes) if (u && u.health > 0) o.who.push(u); for (const f of followers) if (f && f.health > 0 && _cbInBattle(f)) o.who.push(f); return o;   // (a puff is small beside whoever stands there)
+    const h = cardHaze(), H = h && typeof cardHexRoom === "function" ? cardHexRoom() : null, cells = H && H.cells, o = _smkView.out; if (!cells || !cells.length) return null;
+    if (_smkView.cells !== cells) { _smkView.cells = cells; let x = 0, y = 0, r = 0; for (const c of cells) { x += c[0] / cells.length; y += c[1] / cells.length; } for (const c of cells) r = Math.max(r, Math.hypot(c[0] - x, c[1] - y)); o.x = x; o.y = y; o.r = Math.min(7.6, r + 2.2); }
+    o.turn = h.turn; o.at = h.at;
+    o.who.length = 0; for (const u of _cb.foes) if (u && u.health > 0) o.who.push(u); for (const f of followers) if (f && f.health > 0 && _cbInBattle(f)) o.who.push(f);   // (the smoke opens round whoever stands there)
+    if (typeof player !== "undefined") o.who.push(player); const R = _cb.rob, B = R && typeof circuitRobots === "function" ? circuitRobots().find(r => r.id === R.id) : null; if (B) o.who.push(B); return o;   // (you and the robot you play, at the field's edge)
 }

@@ -47725,68 +47725,108 @@ function view3dTechMoves(K, FORMS) {
 ;
 /* view3d/attacks_smoke.js */
 function view3dSmokeBomb(K) {
-    const { T, GM, TAU, clamp, outC, H, floorY, solid, solidKind, hooks, stats } = K;
-    if (!solidKind || !hooks)
-        throw new Error('the smoke needs the kit\'s solids and its hooks');
-    const SHARE = [0.32, 0.18, 0.08], CAP = 48, BASE = [0.5, 0.49, 0.56], TOP = [0.6, 0.585, 0.68];
-    const PUFFS = (() => {
-        const L = [[-0.3, 0.14, 0.05, 0.22], [-0.06, 0.24, -0.07, 0.28], [0.2, 0.16, 0.07, 0.25], [0.02, 0.12, 0.27, 0.2], [0.06, 0.1, -0.28, 0.18]], pos = [], nor = [];
-        for (const [cx, cy, cz, r] of L) {
-            const g0 = new T.IcosahedronGeometry(r, 1), g = g0.index ? g0.toNonIndexed() : g0, P = g.attributes.position;
-            for (let i = 0; i < P.count; i++) {
-                const x = P.getX(i), y = P.getY(i), z = P.getZ(i), n = Math.hypot(x, y, z) || 1;
-                nor.push(x / n, y / n, z / n);
-                pos.push(cx + x, Math.max(0, cy + y), cz + z);
+    const { T, GM, env, clamp, low, floorY, hooks, stats } = K;
+    if (!env || !env.scene || !hooks)
+        throw new Error('the smoke needs the scene and the kit\'s hooks');
+    const HALF = 8, CELLS = 32, WHO = 10;
+    const SHEETS = [
+        { y: 0.2, scale: 0.085, dx: 0.0009, dz: 0.00035, a: [0.74, 0.68, 0.6], cut: [0.12, 0.34, 0.52], lo: [0.47, 0.44, 0.6], hi: [0.8, 0.77, 0.91] },
+        { y: 0.78, scale: 0.072, dx: -0.0006, dz: 0.0007, a: [0.5, 0.42, 0], cut: [0.42, 0.58, 0.8], lo: [0.66, 0.62, 0.8], hi: [0.94, 0.92, 0.99] }
+    ];
+    const PIC = (() => {
+        const N = 256, d = new Uint8Array(N * N * 4), h = (x, y, s) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); }, e = t => t * t * (3 - 2 * t);
+        const n = (u, v, f, s) => { const x = u * f, y = v * f, i = Math.floor(x), j = Math.floor(y), a = e(x - i), b = e(y - j), g = (p, q) => h((p + f) % f, (q + f) % f, s); return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b; };
+        for (let j = 0; j < N; j++)
+            for (let i = 0; i < N; i++) {
+                const u = i / N, v = j / N, w = n(u, v, 4, 1), k = Math.max(0, Math.min(1, (0.44 * n(u, v, 4, 2) + 0.29 * n(u, v, 8, 3) + 0.17 * n(u, v, 16, 4) + 0.1 * n(u, v, 32, 5) - 0.24) / 0.52)), o = (j * N + i) * 4;
+                d[o] = 255 * k;
+                d[o + 1] = 255 * w;
+                d[o + 2] = 255 * n(u, v, 8, 6);
+                d[o + 3] = 255;
             }
-        }
-        const g = new T.BufferGeometry();
-        g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-        const S = solidKind('smokecloud', g, CAP, (x, y) => y > 0.3 ? 1 : y > 0.14 ? 0.5 : 0, true);
-        S.m.geometry.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
-        return S;
+        const t = new T.DataTexture(d, N, N, T.RGBAFormat);
+        t.wrapS = t.wrapT = T.RepeatWrapping;
+        t.magFilter = T.LinearFilter;
+        t.minFilter = T.LinearMipmapLinearFilter;
+        t.generateMipmaps = true;
+        t.needsUpdate = true;
+        return t;
     })();
-    let spots = null, size = null, near = null, on = false, last = 0;
+    const VS = 'uniform vec3 uWho[' + WHO + ']; uniform float uT, uR, uScale; uniform vec2 uOff; varying vec2 vUv; varying float vEdge, vOpen; void main() { vec4 w = modelMatrix * vec4(position, 1.0); w.y += 0.07 * sin(w.x * 0.9 + uT * 0.021) + 0.05 * sin(w.z * 1.3 - uT * 0.017); vUv = w.xz * uScale + uOff; vEdge = length(position.xz) / uR; vOpen = 1.0; for (int i = 0; i < ' + WHO + '; i++) { vec3 q = uWho[i]; if (q.z > 0.0) vOpen = min(vOpen, smoothstep(0.35, 1.25, distance(w.xz, q.xy))); } gl_Position = projectionMatrix * viewMatrix * w; }';
+    const FS = 'uniform sampler2D uPic; uniform float uA, uCut; uniform vec2 uOff; uniform vec3 uLo, uHi; varying vec2 vUv; varying float vEdge, vOpen; void main() { vec2 bend = texture2D(uPic, vUv * 0.6 - uOff * 1.7).gb - 0.5; float k = texture2D(uPic, vUv + bend * 0.2).r; float body = smoothstep(uCut, uCut + 0.17, k); float edge = 1.0 - smoothstep(0.72, 1.0, vEdge + bend.x * 0.3); float a = uA * body * edge * mix(0.12, 1.0, vOpen); if (a < 0.01) discard; gl_FragColor = vec4(mix(uLo, uHi, smoothstep(uCut + 0.12, uCut + 0.24, k) * 0.55 + smoothstep(0.58, 0.72, k) * 0.45) * a, a); }';
+    const GEO = new T.PlaneGeometry(HALF * 2, HALF * 2, CELLS, CELLS).rotateX(-Math.PI / 2), who = Array.from({ length: WHO }, () => new T.Vector3());
+    const MADE = SHEETS.map((S, i) => {
+        const mat = new T.ShaderMaterial({ uniforms: { uPic: { value: PIC }, uWho: { value: who }, uT: { value: 0 }, uR: { value: 6 }, uScale: { value: S.scale }, uOff: { value: new T.Vector2() }, uA: { value: 0 }, uCut: { value: S.cut[0] }, uLo: { value: new T.Color(...S.lo) }, uHi: { value: new T.Color(...S.hi) } },
+            vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending });
+        mat.blendSrc = T.OneFactor;
+        mat.blendDst = T.OneMinusSrcAlphaFactor;
+        const m = new T.Mesh(GEO, mat);
+        m.frustumCulled = false;
+        m.layers.set(2);
+        m.renderOrder = -2 + i * 0.5;
+        m.userData.noInk = true;
+        m.userData.fx3d = true;
+        m.castShadow = m.receiveShadow = false;
+        m.visible = false;
+        env.scene.add(m);
+        return { m, u: mat.uniforms, a: 0, cut: S.cut[0] };
+    });
+    let on = false, last = 0;
     function begin() {
         const V = GM.battleSmoke;
-        stats.smokeClouds = 0;
+        stats.smokeSheets = 0;
         if (!V && !on)
             return;
-        if (V && V.spots !== spots) {
-            spots = V.spots;
-            last = GM.frame - 1;
-            size = new Float32Array(spots.length);
-            near = new Float32Array(spots.length).fill(1);
+        const t = GM.frame;
+        if (V && !on) {
+            last = t - 1;
+            for (let i = 0; i < MADE.length; i++)
+                MADE[i].cut = SHEETS[i].cut[Math.min(3, V.turn) - 1];
         }
-        const t = GM.frame, share = V ? SHARE[Math.min(SHARE.length, V.turn) - 1] : 0, dt = clamp(t - last, 0, 240), ease = 1 - Math.pow(0.95, dt), near1 = 1 - Math.pow(0.88, dt);
-        let n = 0;
+        const k = 1 - Math.pow(0.955, clamp(t - last, 0, 240));
         last = t;
         on = !!V;
-        {
-            const E = PUFFS.m.geometry.attributes.iEmis;
-            if (E && E !== PUFFS.em)
-                PUFFS.em = E;
-        }
-        for (let i = 0; i < spots.length; i++) {
-            const p = spots[i], due = !!V && p[2] < share, s0 = size[i] += ((due ? 1 : 0) - size[i]) * ease;
-            if (s0 < 0.02) {
+        if (V)
+            for (let i = 0; i < WHO; i++) {
+                const u = V.who[i], q = who[i];
+                if (!u) {
+                    q.z = 0;
+                    continue;
+                }
+                if (q.z > 0 && Math.hypot(q.x - u.x, q.y - u.y) < 3) {
+                    q.x += (u.x - q.x) * 0.5;
+                    q.y += (u.y - q.y) * 0.5;
+                }
+                else
+                    q.set(u.x, u.y, 1);
+            }
+        for (let i = 0; i < MADE.length; i++) {
+            const M = MADE[i], S = SHEETS[i], j = V ? Math.min(3, V.turn) - 1 : 2, due = V && !(i && low()) ? S.a[j] : 0;
+            M.a += (due - M.a) * k;
+            M.cut += (S.cut[j] - M.cut) * k;
+            const show = M.a > 0.012;
+            M.m.visible = show;
+            if (!show) {
                 if (!due)
-                    size[i] = 0;
+                    M.a = 0;
                 continue;
             }
             on = true;
             if (V) {
-                let d = 9;
-                for (const u of V.who)
-                    d = Math.min(d, Math.hypot(p[0] - u.x, p[1] - u.y));
-                near[i] += (0.45 + 0.55 * clamp((d - 0.62) / 0.5, 0, 1) - near[i]) * near1;
+                M.m.position.set(V.x, floorY(V.x, V.y) + S.y, V.y);
+                M.u.uR.value = V.r;
             }
-            const a = H(i, 3, 1) * TAU, x = p[0] + 0.1 * Math.sin(t * 0.009 + a), z = p[1] + 0.1 * Math.cos(t * 0.007 + a * 1.7), big = (0.6 + 0.3 * H(i, 3, 2)) * outC(clamp(s0, 0, 1)) * near[i];
-            solid(PUFFS, x, floorY(x, z), z, 0, 1, 0, a + t * 0.002 * (i % 2 ? 1 : -1), big * 0.75, big, BASE[0], BASE[1], BASE[2], TOP[0], TOP[1], TOP[2]);
-            n++;
+            M.u.uA.value = M.a;
+            M.u.uCut.value = M.cut;
+            M.u.uT.value = t;
+            M.u.uOff.value.set((t * S.dx) % 1000, (t * S.dz) % 1000);
+            stats.smokeSheets++;
         }
-        stats.smokeClouds = n;
     }
-    hooks.push({ begin, clear() { stats.smokeClouds = 0; } });
+    hooks.push({ begin, clear() { stats.smokeSheets = 0; for (const M of MADE) {
+            M.a = 0;
+            M.m.visible = false;
+        } on = false; } });
 }
 ;
 /* view3d/attacks.js */
