@@ -78,7 +78,7 @@ function diceKitRolled(u, face, lv) {
 function diceKitElement(source, element, target) {
     const s = _dkBy(source), st = _dkOn() ? _dkSt(s) : null; if (!st) return element;
     st.borrow = 0; if (_dkFace(s, "visitor") && st.lastEl && st.lastEl !== "none") { if (st.lastEl !== s.element) st.borrow = _dkUp(s, "visitor"); return st.lastEl; }
-    if (_dkFace(s, "ondisplay") && st.hitEl && st.hitEl !== "none" && target && target.element && getElementMultiplier(st.hitEl, target.element) > getElementMultiplier(element || s.element, target.element)) { st.borrow = _dkUp(s, "ondisplay"); return st.hitEl; }
+    if (_dkFace(s, "ondisplay") && st.hitEl && st.hitEl !== "none" && target && target.element && getElementMultiplier(st.hitEl, target.elements || target.element) > getElementMultiplier(element || s.element, target.elements || target.element)) { st.borrow = _dkUp(s, "ondisplay"); return st.hitEl; }
     return element;
 }
 function diceKitStrike(source, target) {   // every blow on another, before it can be dodged: whom this attack is on (ONE TRACK), and the kind the enemy will remember

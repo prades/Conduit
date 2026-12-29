@@ -14,6 +14,8 @@
 //                (it waits while anyone stands there). Nothing of this is saved: a loaded game has every container in place.
 // The numbers are the agent's, provisional (docs/OPEN-QUESTIONS.md).
 const HAZARD = {
+    afloatR: 9,         // tiles: how far off a Mage sent at a flask that floats shoots it (it cannot walk up to it)
+    afloat: { sd_pup_flask: -82 },   // a flask that floats: the height it is seen at, px, not its tile's floor's (Round Junction's pool: view3d/mudpups.js afloat)
     blastR: 2,          // tiles: the explosive one's blast reaches this far
     blastDmg: 30,       // its hit at the middle, falling to half at the edge (to creatures, followers and clones; the player loses a heart, as from any hit)
     chainDelay: 12,     // frames before a container caught in a blast goes off itself
@@ -58,7 +60,7 @@ function hazardTarget(s) {
     if (!hazardKind(s)) return null;
     const t0 = _hzTargets.get(s.id); if (t0 && t0.solid === s) return t0;
     const ex = s.kind === "hazard_explosive", t = {
-        isHazardTarget: true, solid: s, team: "hazard", speciesName: null, className: s.kind, element: null, level: null, health: 1, maxHealth: 1, dirX: 0, dirY: 1,
+        isHazardTarget: true, farR: s.id in HAZARD.afloat ? HAZARD.afloatR : 0, solid: s, team: "hazard", speciesName: null, className: s.kind, element: null, level: null, health: 1, maxHealth: 1, dirX: 0, dirY: 1,
         power: ex ? HAZARD.blastDmg : HAZARD.poolDmg, color: ex ? "#ff8a3a" : "#8cff3a", dimensions: { width: 18, height: 18 },
         get x() { const b = this.solid.bb; return (b[0] + b[2]) / 2; }, get y() { const b = this.solid.bb; return (b[1] + b[3]) / 2; },
         get visualX() { return this.x; }, get visualY() { return this.y; }, get dead() { return !!this.solid.open; },
@@ -72,7 +74,7 @@ function hazardTargetAtScreen(ex, ey) {
     let best = null, bd = typeof PICK_RADIUS !== "undefined" ? PICK_RADIUS : 44;
     for (const s of hazardSolids()) {
         if (s.open) continue; const [x, y] = hazardCentre(s);
-        const px = isoSX(x, y) + canvas.width / 2, py = isoSY(x, y) + canvas.height / 2 + TILE_H - (typeof facilityLiftRel === "function" ? facilityLiftRel(x, y) : 0);
+        const px = isoSX(x, y) + canvas.width / 2, py = isoSY(x, y) + canvas.height / 2 + TILE_H - (typeof facilityLiftRel === "function" ? facilityLiftRel(x, y) : 0) - (s.id in HAZARD.afloat && typeof facilityLiftPx === "function" ? HAZARD.afloat[s.id] - facilityLiftPx(x, y) : 0);
         const q = typeof bvZoomPt === "function" ? bvZoomPt(px, py - 30) : [px, py - 30], d = Math.hypot(ex - q[0], ey - q[1]);   // (the battle view's zoom: js/battleview.js)
         if (d < bd) { bd = d; best = s; }
     }
@@ -104,6 +106,7 @@ function _hzGoOff(s) {
     st.fuse = null; st.back = f + HAZARD.back;
     if (typeof facilitySolidSet === "function") facilitySolidSet(s.id, true); else s.open = true;
     _hz.blasts.push({ x: cx, y: cy, t0: f, kind: s.kind });
+    if (s.kind === "hazard_explosive" && typeof mudpupBlast === "function") mudpupBlast(cx, cy);   // (beside Round Junction's pool: the big MUD PUP comes up, js/mudpup.js)
     if (s.kind === "hazard_explosive") _hzBlast(cx, cy, s);
     else {
         const pool = { x: cx, y: cy, r: HAZARD.poolR, until: f + HAZARD.poolFrames, born: f }; _hz.pools.push(pool);

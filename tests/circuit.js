@@ -99,7 +99,7 @@ function onePage(query, post) {
         same(r.save, '["ground"]', 'kept with the save'); same(r.pool2, false, 'a save without it: none');
     });
 
-    check('SUDS, the WATER robot (the owner, 2026-12-23: in the Purification Chamber, purifying the water so the wildlife survives; beat him for a water energy card and water energy in the shop and packs; his insect quest pays a first-tier equipment card; equipment cards out of the packs): his three water forms at 7, no water energy dealt or sold before, the unlock and card on a win and again on a rematch, six insect kinds placed in wet rooms and caught by walking up, the reward choice granted once, no equipment card in any pack pool', () => {
+    check('SUDS, the WATER robot (the owner, 2026-12-23: in the Purification Chamber, purifying the water so the wildlife survives; beat him for a water energy card and water energy in the shop and packs; equipment cards out of the packs): his three water forms at 7, no water energy dealt or sold before, the unlock and card on a win and again on a rematch, his mission the big MUD PUP (js/mudpup.js; the insects went 2026-12-29)', () => {
         const r = HEX.J(`(function(){ circuitTick(); const o = {}; const q = circuitRobots().find(x => x.id === 'suds'); if (!q) return { none: true };
             o.room = partyRoomAt(Math.round(q.x), Math.round(q.y)) === 'sd_purification' || partyRoomCells('sd_purification').some(c => Math.hypot(c[0] - q.x, c[1] - q.y) < 0.8);
             o.forms = q.def.forms.join() + ':' + q.def.level; o.lines = ['hello', 'challenge', 'lose', 'win', 'energy', 'unlock', 'helloAgain'].every(k => !!CIRCUIT.lines.suds[k]);
@@ -112,19 +112,11 @@ function onePage(query, post) {
             o.packEquip = EQUIP_PACKS.map(P => equipPackPool(P).length + '/' + equipPackDeals(P).filter(c => !equipPackIsTactic(c.id)).length).join();
             o.packRoll = EQUIP_PACKS.map(P => { let bad = 0; for (let seed = 1; seed <= 300; seed++) for (const id of equipPackRoll(seed, P) || []) if (!equipPackIsTactic(id)) bad++; return bad; }).join();
             o.shopEquip = shopSinglesKeys().some(k => shopKind(k) === 'equip');
-            const Q = circuitInsectState(); Q.startedAt = 0; Q.caught = ''; Q.rewardAt = 0; Q.rewardCard = '';
-            o.offer = circuitSudsTalk(q); o.offerChoices = (dialogueLines().find(l => l.key === 'suds:quest:offer') || {}).choices;
-            o.start = circuitInsectStart(q); circuitInsectPlace();
-            o.placed = _fp.items.filter(i => i.fp === 'insect').map(i => i.insect + '@' + i.room).join();
-            o.objective = circuitInsectObjective() && circuitInsectObjective().title;
-            for (const k of CIRCUIT_INSECTS.slice()) { const it = _fp.items.find(i => i.fp === 'insect' && i.insect === k.id); if (it) { player.x = it.x; player.y = it.y; circuitInsectTick(); } }
-            o.caught = circuitInsectCount() + ':' + circuitInsectAll(); o.left = _fp.items.filter(i => i.fp === 'insect').length;
-            o.returnObjective = circuitInsectObjective() && circuitInsectObjective().title;
-            equipOwnedSet().delete('ember_plating');
-            o.reward = circuitInsectReward(q); o.rewardChoices = (dialogueLines().find(l => l.key === 'suds:quest:reward') || {}).choices;
-            o.choose = circuitInsectRewardChoose(q, 'ember_plating'); o.chooseAgain = circuitInsectRewardChoose(q, 'frost_lining');
-            o.rewardState = Q.rewardCard + ':' + equipOwns('ember_plating') + ':' + (Q.rewardAt > 0);
-            o.questSave = JSON.stringify(facilitySaveCollect().quests.suds);
+            const Q = mudpupState(); Q.startedAt = 0; Q.rewardAt = 0; Q.pupTook = 0; Q.pupAt = 0; Q.pupGot = '';
+            o.rest0 = mudpupResting() === null; o.offer = circuitSudsTalk(q); o.offerChoices = (dialogueLines().find(l => l.key === 'suds:quest:offer') || {}).choices;
+            o.start = mudpupStart(q); o.startAgain = mudpupStart(q); const s = mudpupSpot(); o.spot = [].concat(partyRoomCells('sd_junction_ring_e'), partyRoomCells('sd_junction_ring_w')).some(c => Math.hypot(c[0] - s[0], c[1] - s[1]) < 0.9) && !!mudpupResting(); o.objective = (mudpupObjective() || {}).title;
+            Q.pupTook = 0; Q.startedAt = 5; o.old = mudpupOn(); Q.rewardAt = 9; o.oldDone = mudpupOn(); Q.startedAt = 0; Q.rewardAt = 0; Q.pupTook = 1; o.questSave = JSON.stringify(facilitySaveCollect().quests.suds);
+            o.insects = _fp.items.filter(i => i.fp === 'insect').length + typeof CIRCUIT_INSECTS;
             elementsHad = new Set(); o.pool2 = energyPackPool().indexOf('water') >= 0;
             return o; })()`);
         ok(!r.none, 'Suds is on the floor'); same(r.room, true, 'in the Purification Chamber'); same(r.forms, 'hydrastone,tidestrider,divepod:7', 'his three water forms at 7'); same(r.lines, true, 'his lines, rematch and unlock among them');
@@ -134,13 +126,9 @@ function onePage(query, post) {
         same(r.win1, 'water:1', 'a win gives a water energy card'); same(r.win2, 'water:2', 'a rematch win gives another, no duplicate-unlock breakage');
         ok(/water/.test(r.save), 'the save keeps WATER had: ' + r.save); same(r.pool2, false, 'a save without it: none dealt');
         same(r.packEquip, '0/0,0/0,0/0', 'no equipment cards in any pack pool (DOUBLE EIGHT\'s pack the third, 2026-12-26)'); same(r.packRoll, '0,0,0', '300 rolls of each pack deal none'); same(r.shopEquip, true, 'the shop singles still sell equipment cards');
-        same(r.offer, true, 'he offers the quest in talk'); same((r.offerChoices || []).join(), 'HELP SUDS,NOT NOW', 'the offer choices'); same(r.start, true, 'the quest taken');
-        ok(r.placed.split(',').length === 6 && /filter_moth@sd_purification/.test(r.placed), 'six insect kinds placed in the wet rooms: ' + r.placed);
-        ok(/0\/6/.test(r.objective), 'the tracker counts: ' + r.objective); same(r.caught, '6:true', 'every kind caught by walking up'); same(r.left, 0, 'none left in the world');
-        ok(/6\/6/.test(r.returnObjective), 'the tracker says return: ' + r.returnObjective);
-        same(r.reward, true, 'the reward choice opens'); ok((r.rewardChoices || []).length >= 3, 'by sort first: ' + JSON.stringify(r.rewardChoices));
-        same(r.choose + ':' + r.chooseAgain, 'true:false', 'one first-tier card chosen, once'); same(r.rewardState, 'ember_plating:true:true', 'granted to the collection and recorded');
-        ok(/ember_plating/.test(r.questSave), 'the quest record is saved: ' + r.questSave);
+        same(r.offer + ':' + r.rest0, 'true:true', 'he offers the mission in talk, nothing lying there before'); same((r.offerChoices || []).join(), 'HELP SUDS,NOT NOW', 'the offer choices'); same(r.start + ':' + r.startAgain, 'true:false', 'taken, once');
+        same(r.spot, true, 'the big MUD PUP comes out on Round Junction\'s walkway'); ok(/BIG MUD PUP/.test(r.objective), 'the quest box: ' + r.objective);
+        same(r.old + ':' + r.oldDone, 'true:false', 'a save in the middle of the insects is on the new mission; one that had finished them is offered it'); ok(/pupTook/.test(r.questSave), 'saved: ' + r.questSave); same(r.insects, '0undefined', 'no insects');
     });
     check('THE CHALLENGE, TWO BARS (build 2026-11-17lg; the owner, 2026-12-18: "more like Pokémon [...] two different bars [...] the pictures of [...] the challengers"): the robot\'s bar (its picture, element and name; no line-up, prize or rating, the owner, 2026-12-18) and yours (the cube\'s picture, YOU, your squad), VS, nothing to press on them (the yes was given to its words: THE ROBOTS TALK FIRST, the owner, 2026-12-26: "already lock you into a fight"); a robot that led you out, CHALLENGES YOU!; shut, nothing up', () => {
         const r = HEX.J(`(function(){ const q = circuitRobots().find(x => x.id === 'carrier_fire'), o = {};

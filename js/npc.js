@@ -398,7 +398,7 @@ function updateRTSNPC(actor) {
 
                 // THE FORMATION (js/formation.js, build 2026-11-10b; the owner: "Fight from their places"): a Mage with its place behind you shoots from there, at an enemy it can see within
                 // FORMATION.mageRange; it moves only to see one (as before), keeps its place when one is farther, and goes back to it between shots. One sent at a creature fights as before.
-                const _fmSpot = !_ord && !_cbStand && typeof formationSpot === "function" ? formationSpot(actor) : null, _range = _fmSpot ? FORMATION.mageRange : SNIPER_PREFERRED;
+                const _fmSpot = !_ord && !_cbStand && typeof formationSpot === "function" ? formationSpot(actor) : null, _range = nearestEnemy.farR || (_fmSpot ? FORMATION.mageRange : SNIPER_PREFERRED);   // (farR: a flask afloat, shot at from the bank, js/hazards.js)
                 if (seen && dist < SNIPER_MIN && !_cbStand) {
                     actor.x-=(dx/dist)*actor.moveSpeed*1.2;
                     actor.y-=(dy/dist)*actor.moveSpeed*1.2;
