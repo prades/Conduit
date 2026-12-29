@@ -235,7 +235,31 @@ Passed over: HONEYBANE healing with its poison, and all poison landing at once; 
 | KELVIN+CROSS | 2, 2, 2, 2, 2 |
 | ELSEWHERE | 1, 1, 1, 1, 1 (two more pieces once WATER is found) |
 
-For a true pick of three at every level: about 3 new pieces for HONEYBANE, 5 for KELVIN+CROSS, 8 to 10 for ELSEWHERE. **Open:** the owner's word on drafting them.
+For a true pick of three at every level: about 3 new pieces for HONEYBANE, 5 for KELVIN+CROSS, 8 to 10 for ELSEWHERE. The owner, 2026-12-29, asked whether to draft them: "Sure go ahead". The drafts:
+
+**EIGHTEEN NEW PIECES (Proposed, 2026-12-29; none approved, nothing in the game).** Pictures on the game's own card faces: `../design/cards/gear/draft-1-elsewhere.png` and `draft-2-kelvin-honeybane.png` (made by `draft-products.js` then `draft-sheets.js` there; the products' models `products-draft.js`). Seven are ideas the owner had liked and that were never built (`DEALT-CARDS.md` §3.2, "I like all of your options"; `INSTINCT-BATTLES.md` §5, "Your suggestions are good"); their numbers, and all of the other eleven, are the agent's. With all of them each of the three companies has fifteen pieces it can offer: three at every level.
+| Company | Piece | Rarity | Worn by | What it does | From |
+|---|---|---|---|---|---|
+| ELSEWHERE | LONG STRIDE | Unrefined | anyone | Its MOVE goes 1 hex farther. | liked |
+| | SURE FOOTING | Unrefined | anyone | Nothing can push or pull it. | liked |
+| | RELAY | Refined | anyone | After its MOVE, the next ally to act gets a free step of 1 hex. | liked |
+| | RUNNING START | Refined | anyone | After its MOVE, +25% damage on its next attack. | new |
+| | HARD TO FIND | Precision | anyone | After its MOVE, attacks on it are 20% likelier to miss, until its next turn. | new |
+| | RETURN RECEIPT | Precision | anyone | The first MODIFY card on it each battle is back in your hand next round. | new |
+| | SPECIAL PICKUP | Precision | FLUX | Its basic hit pulls the enemy 1 hex closer. (The rework's proposal for VORTEX CORE, never answered.) | new |
+| | BODYGUARD | Prototype | anyone | Once a battle it takes the hit that would knock out an ally beside it. | liked |
+| | RETURN TO SENDER | Prototype | anyone | The first status put on it each battle goes back to the enemy who sent it. | new |
+| | NO SHOW | Lustrous | anyone | The first attack on it each battle misses. | new |
+| KELVIN+CROSS | LEVEL SIGHT | Unrefined | anyone | Its attacks are 10% likelier to hit. | new |
+| | PATIENT HUNTER | Refined | anyone | +30% damage to an enemy whose BLOCK just ended. | liked |
+| | REACH | Precision | anyone | Its basic attack reaches 1 hex farther. (Turned down as the Mage's class card; liked as gear anyone wears.) | liked |
+| | CHORUS | Prototype | anyone | Every ally already hit this enemy this round: +50% damage. | liked |
+| | ONE SHOT | Lustrous | anyone | Its first attack each battle cannot miss, and does +50% damage. | new |
+| HONEYBANE | BEDSIDE MANNER | Refined | anyone | Each turn the most hurt ally beside it heals 3%. | new |
+| | SLOW RELEASE | Precision | anyone | When it puts POISONED on an enemy, it lasts 1 turn longer. | new |
+| | SHARED REMEDY | Prototype | anyone | When it heals, allies beside it heal half as much. | new |
+
+If LONG STRIDE is approved, the rework's proposal that FLUX CELL become it (`EQUIP-CARDS-REWORK.md` §3.1) falls away; the same for BEDROCK MATRIX and SURE FOOTING.
 **Checked** by `tests/reputation.js` (GEAR FROM THE SPONSORS: every company's five picks, old saves, the save, the shop, the wards, and the screens in a real browser) and `tests/market.js`. The pages fit 14 iPad sizes, both ways up. **Not verified:** on a real iPad.
 **The robots** have nothing to match: it is all outside the battle.
 
