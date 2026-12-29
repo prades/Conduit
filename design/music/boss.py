@@ -11,6 +11,14 @@ TUNE={13:'4 C4 6',14:'0 B3 6',15:'0 G4 4,5 A3 6',16:'11 C4 5',17:'4 C5 3,8 C5 3,
  39:'4 E4 8',40:'11 C4 5',41:'4 C5 6,12 G4 4',42:'0 A4 6,6 G4 5,12 E4 4',43:'0 D4 5,6 E4 5,12 A4 7',44:'12 D4 4',45:'4 C5 7,12 G4 4',46:'0 A4 6,6 B4 6,13 G4 7',49:'0 C4 4,4 C5 3,8 C5 3,12 C5 3',50:'0 C5 3,4 C5 3,8 C5 4,12 B4 2,14 G4 5',51:'4 A4 8',52:'-.6 B3 .6,0 C4 8',
  53:'4 C5 3,8 C5 3,12 C5 3',54:'0 C5 3,4 C5 3,8 C5 4,12 B4 2,14 B4 5',55:'4 A4 8',56:'5 C4 8',57:'4 G4 7,12 C4 4',58:'0 D4 6,6 G4 8',59:'0 F4 6,6 E4 8',60:'12 C4 4',61:'4 G4 7,12 C4 4',62:'0 G4 6,6 F4 6,12 E4 10'}
 TUNE={b:[(float(a),n,float(l)) for a,n,l in(e.split() for e in v.split(','))] for b,v in TUNE.items()}
+# CLEANED AND FILLED (the owner, 2026-12-29: "Can you clean up the parts of my lead that were off key and fill it in a few more spots where a proper note would feel more elegant"). Above is what they played; here, what
+# changed. Cleaned: a B or a long E held over F, a B or an F over C. Filled, "+": the rests after a phrase, by step or by the chord's own notes, a little softer than theirs.
+EDIT={14:'0 D4 5,6 C4 8+',15:'0 G3 5,6 A3 8',16:'8 A3 3+,11 C4 3,14 G4 2+',19:'6 G4 3+,9 F4 6+',20:'0 C4 5,8 D4 5,14 G4 2+',23:'6 C5 3+,9 A4 3+,12 G4 4+',24:'0 C4 5,6 D4 5,12 F4 4',25:'0 E4 8+,12 C4 4',28:'0 A3 7,8 C4 3+,11 D4 2+,13 G4 3+',
+ 32:'4 A3 7,12 D4 4',33:'0 C4 7,8 E4 4+,12 C5 4',36:'6 C4 3+,9 D4 3+,12 F4 4',38:'4 E4 7,12 G4 4',39:'4 F4 5,10 A4 6+',40:'0 G4 5+,6 A4 4+,11 C4 3',43:'0 D4 5,6 F4 5,12 A4 4',44:'0 G4 5+,6 F4 5+,12 D4 4',46:'0 A4 6,6 C5 6,13 G4 7',
+ 47:'6 F4 5+,12 G4 4+',48:'0 A4 10+,12 G4 4+',51:'4 A4 7,12 G4 2+,14 F4 2+',52:'0 C4 8,10 D4 3+,13 G4 3+',54:'0 C5 3,4 C5 3,8 C5 4,12 B4 2,14 G4 5',55:'4 A4 7,12 C5 4+',56:'5 C4 5,10 D4 3+,13 F4 3+',57:'0 E4 4+,4 G4 7,12 C4 4',
+ 59:'0 F4 5,6 A4 5,12 G4 4+',60:'0 G4 5+,6 F4 5+,12 C4 4',62:'0 G4 6,6 F4 6,12 E4 4',63:'0 C4 14+'}
+PLAYED=TUNE; SOFT={(b,float(e.split()[0])) for b,v in EDIT.items() for e in v.split(',') if e.endswith('+')}
+TUNE={**TUNE,**{b:[(float(a),n,float(l)) for a,n,l in(e.rstrip('+').split() for e in v.split(','))] for b,v in EDIT.items()}}
 CH=[None,('A1',['A3','C4','E4','G4','B4']),('C2',['G3','C4','D4','E4','G4']),('F1',['A3','C4','E4','F4','G4']),('F1',['A3','C4','F4','G4'])]; STAB=[None,['E3','A3','B3'],['G3','C4','D4'],['C4','F3','G3'],['C4','F3','G3']]; HI=[None,['E4','A4','B4','C5'],['G4','C5','D5','E5'],['F4','G4','C5','E5'],['F4','G4','A4','C5']]
 q4=lambda b:(b-1)%4+1; turn=lambda b:b%8==0
 P1,P2=(1,4),(5,12); intro=lambda b:b<=4; roll=lambda b:5<=b<=12; first=lambda b:13<=b<=16; dropA=lambda b:17<=b<=32; brk=lambda b:33<=b<=40; dropB=lambda b:41<=b<=60; tail=lambda b:b>=61
@@ -69,7 +77,7 @@ def strings(b0,ev,g=1.0,bus='str'):
     for s,l,p in ev:
         n=int((l*st+.5)*SR); t=np.arange(n)/SR; f=float(hz(note(p)))*(1+.0035*np.sin(2*np.pi*5.6*t+rg.uniform(0,6))*np.clip(t/.3,0,1))
         for o_,v in((0,1),(-12,.6)): put(bus,i(b0,s),filt(supersaw(f*2**(o_/12),.15,7,1.0),5200,.7)*adsr(n,.05,1,1,.12,l*st),v*g)
-L1=[(0,24,'E5'),(24,8,'G5'),(32,16,'A5'),(48,8,'G5'),(56,8,'F5')]; L2=[(0,24,'A5'),(24,8,'B5'),(32,16,'C6'),(48,16,'A5')]; L3=[(0,12,'E5'),(12,12,'B5'),(24,8,'D6'),(32,24,'C6'),(56,8,'B5')]
+L1=[(0,24,'E5'),(24,8,'G5'),(32,16,'A5'),(48,8,'G5'),(56,8,'F5')]; L2=[(0,24,'A5'),(24,8,'B5'),(32,16,'C6'),(48,16,'A5')]; L3=[(0,12,'E5'),(12,12,'B5'),(24,8,'D6'),(32,24,'C6'),(56,8,'A5')]
 strings(37,L1,.8); strings(41,L1); strings(45,L2); strings(49,L2); strings(53,L3); strings(57,L1)
 # a quick run of light over the chords where the tune rests: the danger in it
 for b in range(5,65):
@@ -81,11 +89,11 @@ for b in range(5,65):
 # ── THE TUNE, theirs, on the new pluck ──
 for b,ev in TUNE.items():
     for s,p,l in ev:
-        m=note(p); v=(1.0 if s%4==0 else .9)*rg.uniform(.94,1.03); br=.62 if first(b) else .7 if brk(b) else 1.0 if dropA(b) else 1.12; at=i(b,0)+int((s*st+rg.uniform(0,.004))*SR)
+        m=note(p); v=(1.0 if s%4==0 else .9)*rg.uniform(.94,1.03)*(.80 if (b,s) in SOFT else 1); br=.62 if first(b) else .7 if brk(b) else 1.0 if dropA(b) else 1.12; at=i(b,0)+int((s*st+rg.uniform(0,.004))*SR)
         put('tune',at,lead(m,l*st,v,br),1); put('tune',at,lead(m+12,l*st,v*.64,br*1.1,'up'),1)                       # (an octave over it, as their own sound has)
-        MIN=[0,2,4,5,7,9,11]; k=m; c=0
-        if dropB(b):
-            while c<2: k-=1; c+=k%12 in MIN
+        if dropB(b):                # (the voice under it: the chord's own note, a third or more below)
+            c_={note(p)%12 for p in STAB[q4(b)]}; k=m-3
+            while k%12 not in c_: k-=1
             l>=3 and put('tune2',at,lead(k,l*st,v*.5,.85,'dn'),1)
 # ── into each part ──
 for b,sec,v in((5,1.4,.22),(13,1.5,.25),(17,2.8,.5),(41,5.6,.6),(49,1.4,.3)): r=riser(sec); put('fx',i(b)-r.shape[1],r,v*.32)
