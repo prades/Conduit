@@ -921,7 +921,7 @@ let _tfWarmAt = null; const _tfWarmed = new Set();
 function _tfWarm() {   // your squad's emblems fetched as the turn comes to you, so none is blank at the first tap
     if (typeof Image === "undefined" || _tfWarmAt === _cb.turn || !targetFirstMay()) return; _tfWarmAt = _cb.turn; try { const S = new Set(["ult", "up", "down", "go", "back", "done", "undo", "surrender", "endturn", "instinct", "noinstinct"]); for (const f of _cbSquad()) for (const c of cardBattleCards(f)) if (!c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")) S.add(attackEmblem(f, c).n); for (const n of S) if (!_tfWarmed.has(n)) { _tfWarmed.add(n); const i = new Image(); i.src = attackEmblemSrc(n); } } catch (e) {}
 }
-// THE MARKS over a card or a creature: STRONG or RESISTED against the enemy picked. A creature's: STRONG when one of its attacks is, RESISTED when all are. TOO FAR: WALKS CLOSER (js/cardbattle.js CB_TOO_FAR; MOVES IN FIRST till build 2026-12-29e) is said once: under a creature,
+// THE MARKS over a card or a creature: STRONG or RESISTED against the enemy picked. A creature's: STRONG when one of its attacks is, RESISTED when all are. TOO FAR: WALKS CLOSER (js/cardbattle.js CB_TOO_FAR; MOVES IN FIRST till build 2026-12-29f) is said once: under a creature,
 // in the bar over its attacks when all of them do (_tfWalks), and over the card itself only beside one that does not
 function _tfWalks(L) { return L.length > 0 && L.every(x => x.ok === "walk"); }
 function _tfWords(m, wk) { return (m > 0 ? '<b class="st">STRONG</b>' : m < 0 ? '<b class="rs">RESISTED</b>' : "") + (wk ? '<b class="wk">' + CB_TOO_FAR + "</b>" : ""); }

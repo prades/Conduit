@@ -69,7 +69,7 @@ const MOVES = {
     pressure_jet:      { id: "pressure_jet",      name: "PRESSURE JET",      windup: 2.5, fn: f => pressureJet(f) },     // the Divepod's (water, Piercing)
     // THE GROUND LINE'S SECOND ATTACKS (docs/GROUND-LINE.md §5.4; js/groundmoves.js; in real time too: the owner, 2026-12-12, "DUSTJAW: real-time fights too"). The name FROM UNDER is a
     // place-holder and its 2.5 s the agent's, provisional (the commonest Brawler's). In a card battle its card plays by its own rules (groundMoveFire), not by this row's `fn`.
-    from_under:        { id: "from_under",        name: "FROM UNDER",        windup: 2.5, fn: f => fromUnder(f) },       // DUSTJAW's (ground, Earthquake)
+    bulldoze:          { id: "bulldoze",          name: "BULLDOZE",          windup: 2.5, fn: f => bulldozeRush(f) },    // DUSTJAW's (ground, Crushing; it was FROM UNDER till 2026-12-29)
     tunnel:            { id: "tunnel",            name: "TUNNEL",            windup: 2.5, fn: f => tunnelDig(f) },       // DUST FEELER's (ground; docs/GROUND-LINE.md §5.6: the name a place-holder, its 2.5 s the Technicians' commonest, the agent's, provisional; it does no damage)
     // THE METAL LINE's (js/metalmoves.js; docs/METAL-LINE.md §6): made for the card battles; in real time a plain stand-in. Names place-holders, wind-ups the commonest, provisional
     chain_hook:        { id: "chain_hook",        name: "CHAIN HOOK",        windup: 2.5, fn: f => metalHookRt(f) },    // DEADWEIGHT's
@@ -129,6 +129,7 @@ function evoMoveOf(f, d) {
 // A saved choice of BASH on a form whose own second attack has replaced it since (build 2026-11-09c: the nine forms of "THE NINE SECOND ATTACKS"): the form's own, so a follower the player had locked on its
 // second attack stays on its second attack (js/facilitysave.js asks on load). Anything else is kept as it was.
 function moveAltCarried(f, alt) { const d = followerMoveDef(f); if (alt === "singularity_shot" && d && evoMoveIds(d).indexOf(alt) < 0 && evoMoveIds(d).indexOf("maelstrom") >= 0) return "maelstrom";   // (a Voidstar locked on SINGULARITY SHOT before build 2026-11-12r: on its MAELSTROM, which replaced it)
+    if (alt === "from_under") return "bulldoze";   // (a DUSTJAW saved with the worm's second attack)
     return alt === "bash" && d && !evoMoveAllowed(f, d, "bash") && evoMoveIds(d).length ? evoMoveIds(d)[0] : alt; }
 // BOTH (build 2026-11-11s; the owner: "We'll just make it to where you can select both of the moves and it will switch automatically"; asked first for a "switching" play style that "will
 // switch back on a repeated timer"; then "if a follower has an attack or a meter that fills up for a different charged attack or different special attack move, then it will have it permanently
@@ -175,7 +176,7 @@ const MOVE_REACH = { petal_blaze: () => BLOOM_RADIUS, quill_burst: () => QUILL_R
     static_vortex: () => VORTEX_RANGE, magma_vent: () => MAGMA_RANGE, rotten_decoy: () => ROT_RANGE, seedfall: () => SEEDFALL_RANGE, bash: () => BASH_RANGE, stake_ring: () => STAKE_RADIUS, zigzag_dash: () => ZIG_RANGE, wobble_slam: () => WOBBLE_RADIUS, icicle_volley: () => ICICLE_RANGE, echo_pulse: () => ECHO_RADIUS,
     shell_guard: () => GUARD_LURE, phase_swap: () => SWAP_RANGE, venom_bite: () => VENOM_RANGE, shock_zap: () => ZAP_RANGE, skate_charge: () => SKATE_RANGE, sweet_scent: () => SCENT_RADIUS, capacitor_discharge: () => CAP_REACH,
     ember_slash: () => EMBER_RANGE, rift_impale: () => RIFT_RANGE, blade_roll: () => ROLL_RANGE, briar_sweep: () => BRIAR_RADIUS, toxic_stomp: () => STOMP_RADIUS,
-    whirlpool: () => WHIRL.radius, bolt_barrage: () => BARRAGE.range, pressure_jet: () => PJET.range, from_under: () => GROUND_MOVES.under.len, boulder: () => GROUND_MOVES.boulder.reach, tunnel: () => GROUND_MOVES.tunnel.rt.reach,
+    whirlpool: () => WHIRL.radius, bolt_barrage: () => BARRAGE.range, pressure_jet: () => PJET.range, bulldoze: () => GROUND_MOVES.plow.len, boulder: () => GROUND_MOVES.boulder.reach, tunnel: () => GROUND_MOVES.tunnel.rt.reach,
     breathe_in: () => ROCK_MOVES.breath.len, stone_ring: () => 1.6, tongue_grab: () => ROCK_MOVES.grab.reach,
     chain_hook: () => METAL_MOVES.hook.reach, there_and_back: () => METAL_MOVES.line.len, fast_lane: () => METAL_MOVES.lane.long + 0.7 };
 function moveReach(id) { try { const r = MOVE_REACH[id] ? MOVE_REACH[id]() : 0; return r > 0 ? r : 5; } catch (e) { return 5; } }

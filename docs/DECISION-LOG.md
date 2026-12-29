@@ -20,11 +20,11 @@ This is the index for significant approved design and technical decisions. Detai
 - **The agent's, provisional:** the Crystal's words, the blink's look, the "!" gold and "?" steel, how long they stay. `INSTINCT-BATTLES.md` "Pick the enemy first"; `UI-STYLE.md`; `FACILITY-CIRCUIT.md` §0.T.
 
 ### 2026-12-29 — TOO FAR: WALKS CLOSER, not MOVES IN FIRST
-- **The owner:** "When it says moves in first, it kind of sounds like it's going to attack first." An attack out of reach only walks closer that round, so that is what it says, the same words everywhere (`js/cardbattle.js` `CB_TOO_FAR`). Build `2026-12-29e`. The words are the agent's, provisional; the rule is unchanged.
+- **The owner:** "When it says moves in first, it kind of sounds like it's going to attack first." An attack out of reach only walks closer that round, so that is what it says, the same words everywhere (`js/cardbattle.js` `CB_TOO_FAR`). Build `2026-12-29f`. The words are the agent's, provisional; the rule is unchanged.
 - **Supersedes:** MOVES IN FIRST (2026-12-05 on) and ATTACKS · MOVES IN FIRST (2026-12-28).
 
 ### 2026-12-29 — An emblem for each type of attack; BLOOM a flower, ROCK a stone pile, METAL ingots
-- **The owner:** "Now switch out those ugly buttons for some attack style iconography that's designed specifically for each type of attack"; "The icons for rock, metal and bloom all seem off to me", then of three ideas each "A: open flower", "C: stone pile", "B: ingots". Build `2026-12-29e`, branch `claude/friendly-thompson-w581x0`.
+- **The owner:** "Now switch out those ugly buttons for some attack style iconography that's designed specifically for each type of attack"; "The icons for rock, metal and bloom all seem off to me", then of three ideas each "A: open flower", "C: stone pile", "B: ingots". Build `2026-12-29f`, branch `claude/friendly-thompson-w581x0`.
 - **Supersedes:** the glass plates and boxed marks of build `2026-12-29b`; BLOOM's sign of three square crystals (approved 2026-11-08), ROCK's upside-down pyramid and METAL's diamond blade (the agent's, provisional).
 - **The agent's, provisional:** the emblems' shapes and look, that they take the element's light, which buttons were meant. `INSTINCT-BATTLES.md` "Pick the enemy first"; `UI-STYLE.md` "The glass icons".
 
@@ -34,6 +34,10 @@ This is the index for significant approved design and technical decisions. Detai
 - **Why:** three creatures beside an enemy made a row of nine cards nobody could read, and in round 1 there was mostly nothing to show. Whether pick the enemy first stays for good is still the owner's to say.
 - **The rule unchanged:** a creature too far away walks that round and does not hit (`INSTINCT-BATTLES.md`, "Attack if able, else a move"). `INSTINCT-BATTLES.md` "Pick the enemy first".
 
+### 2026-12-29 — DUSTJAW is a new creature
+- **Decision** (the owner, by interview and seventeen rounds of drafts): the worm is replaced by an insect of chipped grey rock with a car-hood head, SPINE-LEGGED; a Crushing hood chomp; a bulldoze that pushes 2 hexes and hurts more when stopped short; dug in, 30% less damage; SINKHOLE only a pit.
+- **Why:** "he's probably gonna get a re design"; "My followers dont have eyes"; no worm at all.
+- **Supersedes** the worm, FROM UNDER and ANCHORED (2026-12-11 and 12). `GROUND-LINE.md` §3.1, §5.10 (what is the agent's, provisional). In the players' game since build `2026-12-29e` ("Push dj too").
 ### 2026-12-29 — "Rising star" is the song of the roster and the card and deck menus
 - **Decision** (the owner): "For the roster music, make it a fuller sing with a mini bass drop and hopeful progression"; after five mixes: "Tone it down and push it"; "For card/deck menus too".
 - The card shop keeps "Thoughts" (the owner's pick for it, 2026-12-28); a battle keeps the battle track. `MUSIC.md`; build `2026-12-29c`.
@@ -42,6 +46,17 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decision** (the owner): "it should create a large transparent image of the creature that is selected right above the energy, and I can drag it to the creature image above the energy to attach it."
 - **Why:** "I hate dragging my finger cross my screen whenever I select energy from my hand."
 - The tap on it, the row when none is picked and the sizes are the agent's, provisional. Adds to ENERGY HELD (2026-12-27); replaces nothing. `UI-STYLE.md` (THE CREATURE OVER THE ENERGY); build `2026-12-28u`.
+### 2026-12-29 — DUSTJAW's redesign, and the Underground's fish, the MUD PUPS
+- **Decided by interview** (the owner): the worm goes; the GROUND Brawler is a shark that walks on his own fins, his mouth open and facing you, his four moves and his species (MOLLUSK) kept, his name to come once drawn. Of the first drafts: "No, I want a goofy smoother crust and more seal like". Then: his name MUD PUP, a chubby low body, no eyes, "No mouth", a manatee's head, then "More like a catfish", then no cracked earth, sharper fins, smaller whiskers and markings on his back. And of every follower: "My followers dont have eyes".
+- **Then:** "those are just gonna be the fish" in the Underground: the three catfish of round 5 are the MUD PUPS, scenery that swims and climbs out now and then; the GROUND follower starts fresh.
+- **Then:** the owner's sketch of a clawed digger: "an insect", "a broad segmented centipede looking creature", dark stone, a claw slash; SPINE-LEGGED; of round 1, "That looks like a demon grub", "It needs to looks like a stretched out tire", "Shape only".
+- **Status:** the fish designed, not built; the clawed digger keeps the name DUSTJAW, long and low with the car-hood head and congruent segments, round 5's B, seven arched; "make it look like a creature from Nintendo", "Those spikes can be crystals", then "No claws he needs little teeth", "more like an alien instead of Nintendo", "No long legs", quieter colors, no jaw or throat, flat underneath, "Less legs longer segs", four segments and eight legs in slate, "The crystals should be singular" (one on each segment), a bug's gripping pincers and no white teeth, chipped rock in grey dust ("E5 looks good"), a tapered last segment, tiny tucked pincers: his look approved, round 17's B ("B is perf"); a hood chomp for his everyday attack; a bulldoze in FROM UNDER's place, digging in (less damage in a round he did not move) in ANCHORED's; not built (of round 2: "B and c look closer"; of round 3: "The head is a flat car hood shape"); the worm still in the game.
+- **Source:** `GROUND-LINE.md` §3.1.
+
+### 2026-12-28 — OUT OF OFFICE, BLOOM's robot
+- **Decided by interview** (the owner): a gentle hula dancer, a hologram on a floating disc-shaped computer with a flower lei round it, hanging out in the Casino; she heals first and hits when her followers are well; beaten, she flickers and bows; the first win gives a BLOOM egg and a BLOOM energy card.
+- **Status:** designed in part; her body draft C, made of petals, and a little of an auto-reply in her voice (the owner, 2026-12-29); nothing built.
+- **Source:** `CONVERSION.md` §15.
 
 ### 2026-12-28 — GLYPH's cards: real ruins behind the gem, and the shape of a card
 - **Decision** (the owner): "Can we make the glyph cards have real pictures of ruins in the background"; "I don't like how they don't look like cards like they have like a thick order on the right side and I don't like how the top left has that hexagon there next to the logo that needs to be polished up to where it rests in a golden ratio like area"; of three frames, "B" circled.

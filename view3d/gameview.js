@@ -25,7 +25,7 @@ const GAMEVIEW = (function () {
   const GM = VIEW3D_GAME, game = opts.game, canvas = opts.canvas, TAU = Math.PI * 2, K = cellKey, JOBS = VIEW3D_JOBS;
   const q = String((typeof location !== 'undefined' && location.search) || ''), arg = (k, d) => { const m = new RegExp('[?&]' + k + '=([\\d.]+)').exec(q); return m ? parseFloat(m[1]) : d; };
   const state = { ink: arg('ink', 1) !== 0, shadows: arg('shadows', 1) !== 0, sharp: Math.max(1, Math.min(2, arg('sharp', 1))) };   // (?ink=0 ?shadows=0 ?sharp=1.5, as the test page; the game's own canvas is drawn at one pixel a point)
-  const CLAY = /[?&]clay(?:[=&]|$)/.test(q) && !/[?&]clay=0/.test(q) && typeof clayKit === 'function' ? { kit: null, ids: new Set(['dustjaw', 'adobe', 'dustfeeler', 'hydrastone', 'player', 'player_angry']) } : null;   // (?clay: THE CLAY LOOK, clayBody)
+  const CLAY = /[?&]clay(?:[=&]|$)/.test(q) && !/[?&]clay=0/.test(q) && typeof clayKit === 'function' ? { kit: null, ids: new Set(['adobe', 'dustfeeler', 'hydrastone', 'player', 'player_angry']) } : null;   // (?clay: THE CLAY LOOK, clayBody; DUSTJAW's was the worm's: the new one, 2026-12-29, has none)
   const SHADOWS = state.shadows; let lowWas = null;   // (?shadows=0 as the address asks; GRAPHICS: LOW takes them away too, gfxLow below)
   const CORE = view3dCore({ canvas, state, map, dK: 0.008 }), { scene, ctx: look, tagInk, mergeRigid, antBody } = CORE;
   const world = CORE.buildWorld(map.lab, { live: true });

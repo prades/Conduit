@@ -886,7 +886,7 @@ function measure(w, h) {
         globalThis.__seen = (fn) => { const hits = [], ad = applyDamage, keep = Math.random; Math.random = () => 0.99;   /* (no status, no critical hit: the plain hit) */
             applyDamage = function (t, amt, src, el, rf, fx, hit) { hits.push([src && src.evolved, el || (src && src.element) /* (a shot names no element: its source's, js/damage.js dmgApply) */, hit === DMG_HIT_MAIN ? 'main' : hit === DMG_HIT_SHOT ? 'shot' : 'other', src ? +(amt / (hit === DMG_HIT_SHOT ? src.stats.specialAttack : src.stats.attack)).toFixed(4) : 0, src ? dmgFormType(src, 'main') : null].join(':')); return ad.apply(this, arguments); };
             try { return fn(hits); } finally { applyDamage = ad; Math.random = keep; } };`);
-    check('BITE (DUSTJAW) and RUBBLE BLAST (DUST FEELER): the element\'s hit (js/elements.js ELEMENT_ATTACKS.ground), 0.55 and 0.45 of its attack, ground, its main hit (Piercing, Projectile); the bite\'s effect at the enemy and the blast\'s from it to the enemy, each with the earth\'s impact; an enemy out of reach is not touched', () => {
+    check('HOOD CHOMP (DUSTJAW) and RUBBLE BLAST (DUST FEELER): the element\'s hit (js/elements.js ELEMENT_ATTACKS.ground), 0.55 and 0.45 of its attack, ground, its main hit (Crushing, Projectile); the chomp\'s effect at the enemy and the blast\'s from it to the enemy, each with the earth\'s impact; an enemy out of reach is not touched', () => {
         const r = J(`__seen(function (hits) { __clear(); const o = {}, fx = t => elementEffects.filter(e => e.type === t);
             const j = __gnd('dustjaw'), a = __foe(j.x + 1, j.y), far = __foe(j.x + 6, j.y); ELEMENT_ATTACKS.ground.physical(j, a);
             o.bite = { dmg: __dmg(a) > 0, far: __dmg(far), fx: fx('dustbite').map(e => [e.x === a.x && e.y === a.y, e.fx === j.x && e.fy === j.y, e.by === j, e.element].join()), hit: fx('impact').map(e => [e.color, e.radius, e.x === a.x && e.y === a.y].join()), other: fx('rubbleblast').length };
@@ -895,7 +895,7 @@ function measure(w, h) {
             o.hits = hits; o.none = (ELEMENT_ATTACKS.ground.physical(d, null), ELEMENT_ATTACKS.ground.physical(d, Object.assign({}, b, { dead: true })), hits.length); return o; })`);
         same(JSON.stringify(r.bite), JSON.stringify({ dmg: true, far: 0, fx: ['true,true,true,ground'], hit: ['#b9925e,0.65,true'], other: 0 }), 'BITE');
         same(JSON.stringify(r.blast), JSON.stringify({ dmg: true, fx: ['true,true,true,ground'], hit: ['#b9925e,0.65,true'], other: 0 }), 'RUBBLE BLAST');
-        same(JSON.stringify(r.hits), JSON.stringify(['dustjaw:ground:main:0.55:piercing', 'dustfeeler:ground:main:0.45:projectile']), 'the two hits (who, the element, which hit, its share of the attack, its type)'); same(r.none, 2, 'no enemy, or a dead one: nothing done');
+        same(JSON.stringify(r.hits), JSON.stringify(['dustjaw:ground:main:0.55:crushing', 'dustfeeler:ground:main:0.45:projectile']), 'the two hits (who, the element, which hit, its share of the attack, its type)'); same(r.none, 2, 'no enemy, or a dead one: nothing done');
     });
     check('GRAVEL (ADOBE): the Mages\' shot (js/npc.js: SP.ATK x 0.5, its kind `gravel`, ground, Elemental), and where it lands gravel bursts up under the enemy (`gravelburst`, a look: no second hit); the rest after it is every Mage\'s', () => {
         const r = J(`__seen(function (hits) { __clear(); const f = __gnd('adobe'), a = __foe(f.x + 3, f.y), o = {}; f._shotTarget = a; _mageShotFire(f);

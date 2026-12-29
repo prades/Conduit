@@ -109,7 +109,7 @@ function unitsNear(x, r) {
 // singularity). They still take the damage and the slow; they just cannot be
 // dragged in and held.
 function vortexPullImmune(a) {
-    return !!a && (!!a.isBoss || (typeof groundFixed === "function" && groundFixed(a)) || (typeof diceKitStand === "function" && diceKitStand(a)));   // (ANCHORED DUSTJAW; a golem's STANDING ORDER: no pull)
+    return !!a && (!!a.isBoss || (typeof groundFixed === "function" && groundFixed(a)) || (typeof diceKitStand === "function" && diceKitStand(a)));   // (one held in a SINKHOLE in real time; a golem's STANDING ORDER: no pull)
 }
 
 function isNeutralBystander(a) {
@@ -340,7 +340,6 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (source && !isReflected && dmg > 0 && target.evolved === "hydrastone" && typeof soakAttackers === "function") soakAttackers(target, source);   // SOAKS ATTACKERS (the Hydra Stone's ability, js/evolution.js; docs/WATER-LINE.md stage 3): the enemy that hit it is SOAKED
     if (source && !isReflected && dmg > 0 && target.burning > 0 && source.evolved === "embercowl" && typeof passivesWildfire === "function") passivesWildfire(source, target);   // (WILDFIRE, EMBER HOOD's: a blow of its on one ALREADY BURNING, before this blow's own burn: js/passives.js)
     if (source && !isReflected && !fixed && dmg > 0 && hit && hit.which === "main" && source.isFollower && typeof primaryStatusOnHit === "function") primaryStatusOnHit(source, target);
-    if (source && !isReflected && dmg > 0 && hit && hit.which === "main" && source.evolved === "dustjaw" && target.health > 0 && typeof passivesNoMove === "function" && passivesNoMove(source) && typeof _cbTcStatus === "function") { _cbTcStatus(target, "slow", 1, source); if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(target) + " · ANCHORED AMBUSH · SLOWED", source.isRival ? "foe" : "you"); }   // (DUSTJAW no-move BITE slows)   // (a primary attack's status, js/combat.js)
     // ── BEETLE REFLECT — returns the same damage to attacker, no amplification ──
     if (target.reflectDamage && source && !source.dead && !isReflected) {
         applyDamage(source, dmg, target, null, true);

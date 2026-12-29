@@ -44,7 +44,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('forms map to families by body plan; an unevolved follower is UNFORMED', () => {
         same(run(`diceCoreOf({ evolved: 'hammerslug' }).family`), 'mollusk', 'Hammer Slug');
         for (const id of ['igloo','adobe','hydrastone','rotshard']) same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'golem', id + ' is golem (owner 2026-12-24)');
-        for (const id of ['sundew','voidstar','hornshell','dustjaw','hammerslug']) same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'mollusk', id + ' is mollusk d10 (real species table)');
+        for (const id of ['sundew','voidstar','hornshell','hammerslug']) same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'mollusk', id + ' is mollusk d10 (real species table)');
         same(run(`diceCoreOf({ evolved: 'coralcrab' }).family`), 'golem', 'Stonepetal moved spine-legged -> golem (owner 2026-12-24)');
         same(run(`diceCoreOf({ evolved: 'quillstone' }).family`), 'golem', 'Quillstone moved spine-legged -> golem (owner 2026-12-25)');
         same(run(`diceCoreOf({ evolved: 'hovershell' }).family`), 'jelly', 'Manta Ray moved mollusk -> jelly soft-gel d10 (owner 2026-12-24)');
@@ -52,7 +52,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const mismatch = J(`Object.entries(EQUIP_FORM_SUBCLASS).filter(([id, sub]) => DICE_FORM_FAMILY[id] !== (sub === 'spinelegged' ? 'spineleg' : sub)).map(([id]) => id)`);
         same(mismatch.join(), '', 'dice mapping follows real species table: ' + mismatch.join());
         const counts = J(`Object.values(EQUIP_FORM_SUBCLASS).reduce((n, s) => (n[s] = (n[s] || 0) + 1, n), {})`);
-        const so = o => JSON.stringify(Object.keys(o).sort().reduce((m, k) => (m[k] = o[k], m), {})); same(so(counts), so({ spinelegged: 6, drone: 6, jelly: 3, elemental: 6, mollusk: 6, golem: 7 }), 'species counts (Quillstone golem since 2026-12-25; Goo Proxy drone since 2026-12-26; GRINDSTONE, AMBERLASH and CAPSTONE, 2026-12-26; METAL\'s three, 2026-12-27)');
+        const so = o => JSON.stringify(Object.keys(o).sort().reduce((m, k) => (m[k] = o[k], m), {})); same(so(counts), so({ spinelegged: 7, drone: 6, jelly: 3, elemental: 6, mollusk: 5, golem: 7 }), 'species counts (DUSTJAW spine-legged since 2026-12-29; Quillstone golem since 2026-12-25; Goo Proxy drone since 2026-12-26; GRINDSTONE, AMBERLASH and CAPSTONE, 2026-12-26; METAL\'s three, 2026-12-27)');
         for (const id of ['staticorb','rimestar','divepod','thermite']) {
             same(run(`equipSubclassOf({ evolved: '${id}' })`), 'drone', id + ' is drone');
             same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'drone', id + ' drone d12'); }

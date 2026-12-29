@@ -17,6 +17,7 @@ You are working on **Conduit**, an evolving JavaScript game project. This file i
 - Prefer the simplest design that achieves the intended experience.
 - Inspect existing documentation and code before asking questions. Ask one focused question only when ambiguity blocks safe progress.
 - **A new creature starts with a deep interview** (the owner, 2026-12-11: "Deep interviews about design"; asked what they cover, the owner picked every choice, "A rule from now on" among them). Before a new creature is drawn or built, interview the owner in depth by question boxes, one creature at a time: its look, how it behaves, its attacks, its ability and its Ultimate. Write the answers into the line's document as they come (`docs/GROUND-LINE.md` §3.5 is the first). **Name the creature in every question and every option** (2026-12-11: a round asked about the worm was answered about the feelers' creature, and the worm was drawn with feathers the owner never gave it).
+- **Followers have no eyes** (the owner, 2026-12-29, of a draft drawn with them: "My followers dont have eyes"). Never draw eyes on a follower, and nothing that reads as eyes, unless the owner asks for them.
 
 ## Source-of-truth rules
 For current implementation, source code and tests are authoritative. For approved intended behavior, use current explicit GitHub feature/technical docs. Use changelog and decision records for history, checking branch/build applicability. Use Notion as supplementary long-term memory for original intent, discussion history, rationale, alternatives, preferences, and ideas.

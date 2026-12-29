@@ -74,10 +74,10 @@ const DMG_FORM = {
     hydrastone: { main: "crushing",   alt: "slashing" },
     tidestrider:{ main: "projectile", alt: "elemental" },
     divepod:    { main: "crushing",   alt: "piercing" },
-    // THE GROUND LINE (docs/GROUND-LINE.md §3.5, §5.2, stage 2; the owner, 2026-12-11): DUSTJAW's bite Piercing, ADOBE's gravel Elemental, DUST FEELER's rubble blast Projectile. No `alt`
+    // THE GROUND LINE (docs/GROUND-LINE.md §3.5, §5.2, stage 2; the owner, 2026-12-11): DUSTJAW's bite Piercing (its new hood chomp Crushing since 2026-12-29), ADOBE's gravel Elemental, DUST FEELER's rubble blast Projectile. No `alt`
     // yet (an alt reads as the main until stage 3 gives their second attacks: the owner's types for them are Earthquake for DUSTJAW's and round ADOBE's boulder). GROUND has no Slashing and
     // no Crushing attack: the owner's choice, an exception to "every element has the four" (docs/DECISION-LOG.md).
-    dustjaw:    { main: "piercing", alt: "earthquake" },   // (FROM UNDER, its second attack: "Damages enemies from under", Earthquake: the owner, 2026-12-11; js/groundmoves.js)
+    dustjaw:    { main: "crushing", alt: "crushing" },   // (HOOD CHOMP, "DUSTJAW: Crushing": the owner, 2026-12-29; the worm's bite was Piercing. BULLDOZE, its second attack: Crushing, THE AGENT'S, PROVISIONAL; FROM UNDER's was Earthquake)
     adobe:      { main: "elemental", alt: "earthquake" },   // (BOULDER, its second attack: "earthquake damage to tiles around it", the owner, 2026-12-11; js/groundmoves.js)
     dustfeeler: { main: "projectile" },
     // THE ROCK LINE (docs/ROCK-LINE.md; the owner, 2026-12-26): GRINDSTONE's grinding chew Crushing, CAPSTONE's crystal beam Elemental, AMBERLASH's tongue whip Slashing. No `alt` until their second
@@ -106,9 +106,9 @@ const DMG_ULT = {
 // a form's Ultimate's kinds of hit (a copy), or null for a form not in the table
 function dmgUltTypes(id) { id = id && DMG_RETIRED[id] || id; return id && DMG_ULT[id] ? DMG_ULT[id].slice() : null; }
 // THE FOUR TYPES PER ELEMENT (the owner, 2026-11-13: every element has Slashing, Piercing, Crushing and Elemental among its forms' attacks) has one exception, the owner's own (2026-12-11, asked with
-// the exception named in the option: docs/GROUND-LINE.md §3.5): GROUND has no Slashing and no Crushing attack. No rule of the game reads this: the balance page's coverage grid (tools/balance.js)
+// the exception named in the option: docs/GROUND-LINE.md §3.5): GROUND has no Slashing attack (it had no Crushing either till 2026-12-29, when DUSTJAW's bite, its only Piercing one, became a Crushing hood chomp: the owner's; so it has no Piercing now). No rule of the game reads this: the balance page's coverage grid (tools/balance.js)
 // and tests/damage.js do, so a cell left empty on purpose is not listed as one waiting for an attack.
-const DMG_NO_TYPE = { ground: ["slashing", "crushing"] };
+const DMG_NO_TYPE = { ground: ["slashing", "piercing"] };
 // The ten retired forms copy the form that replaced each (docs/COMBAT.md §7.8): attack types, lean and row. PETAL BLAZE, BUNKER BLOOM's own move, is Elemental.
 const DMG_RETIRED = { bloom: "quillstone", reaver: "thunderhead", serpent: "voidstar", warden: "jellyram", manta: "staticorb", prism: "staticorb", voltring: "staticorb", halo: "embercowl", caldera: "seeper", petal: "hornshell" };
 const DMG_RETIRED_ALT = { bloom: "elemental" };
@@ -264,7 +264,8 @@ function dmgApply(target, amount, source, element, hit) {
     if (phys > 0 && target.burning > 0 && typeof BURN_PHYSICAL !== "undefined" && BURN_PHYSICAL.types.indexOf(ptype) >= 0) { pm *= BURN_PHYSICAL.mult; if (typeof statusComboNote === "function") statusComboNote(target, "sears"); }   // (A COMBO: said if the hit lands, js/combat.js)
     { const sk = typeof soakedMult === "function" ? soakedMult(target, el) : 1; if (sk !== 1) { if (elem > 0 && !bare) em *= sk; if (player && phys > 0) whole *= sk; if (((elem > 0 && !bare) || (player && phys > 0)) && typeof statusComboNote === "function") statusComboNote(target, STATUS_COMBO_SOAK[el]); } }
     const bur = typeof groundBuriedMult === "function" ? groundBuriedMult(target, source) : 1;   // BURIED (DUST FEELER's ability: js/groundmoves.js): the whole hit ×DMG_RESIST from a striker not next to it
-    const total = Math.min((phys * pm + elem * em) * whole, (phys + elem) * DMG_ADV_CAP) * opp * bur, base = (phys * Math.min(pm, 1) + elem * emBase) * wholeBase * bur;
+    const dug = typeof groundDugMult === "function" ? groundDugMult(target) : 1;   // DIGS IN (DUSTJAW's ability: js/groundmoves.js): the whole hit, 30% less, on one that has not moved this round
+    const total = Math.min((phys * pm + elem * em) * whole, (phys + elem) * DMG_ADV_CAP) * opp * bur * dug, base = (phys * Math.min(pm, 1) + elem * emBase) * wholeBase * bur * dug;
     dmgBaseShare = total > 1e-9 && base < total - 1e-9 ? Math.max(0, base / total) : 1;
     { const raw = phys * pm + elem * em, free = bare ? (ptype === "earthquake" ? phys * pm : 0) : elType ? raw : (ptype === "earthquake" ? phys * pm : 0) + elem * em;   // (THE BLOCK RULE: its share no block touches)
       dmgFreeShare = raw > 1e-9 ? Math.max(0, Math.min(1, free / raw)) : (elType && !bare ? 1 : 0); }

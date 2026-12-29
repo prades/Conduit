@@ -15,7 +15,7 @@ function titleOn() { return TITLE.on; }
 
 // ── who stands together ──
 function _tiShuffle(a, rnd) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-const TITLE_AWAY = ["dustjaw"];      // not on the title (the owner, 2026-12-28: "Not the dustjaw lol, he's probably gonna get a re design"): take him out of this list when he has it
+const TITLE_AWAY = [];      // not on the title (DUSTJAW was, the owner, 2026-12-28: "Not the dustjaw lol, he's probably gonna get a re design"; he has had it since 2026-12-29)
 function titleShots(rnd) {
     rnd = rnd || Math.random; const kinds = typeof EQUIP_FORM_SUBCLASS !== "undefined" ? EQUIP_FORM_SUBCLASS : {}, colour = {}; for (const e of ELEMENTS) colour[e.id] = e.color;
     const all = Object.keys(EVOLUTIONS).map(k => EVOLUTIONS[k]).filter(d => d && !d.legacy && !d.aside && colour[d.element] && TITLE_AWAY.indexOf(d.id) < 0).map(d => ({ id: d.id, name: d.name, el: d.element, sp: kinds[d.id] || null, col: colour[d.element] }));
