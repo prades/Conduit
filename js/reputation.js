@@ -4,7 +4,8 @@
 //   SPONSOR    a deck names one company (js/decks.js `sponsor`, picked on the deck's own screen) and holds REP.need of its tactic cards at least: then that company's three challenges count in its battles
 //   LADDER     REP.levels levels a company, three challenges each; all three done, the next level's three begin with the next battle. The top reached, it is over; nothing is ever lost
 //   COUNTED    every card battle against a robot, won or lost; not a FORFEIT, not the Circuit's tutorial, not the test chamber, not the website's background. A count carries on from battle to battle
-//   PAID       each challenge pays its shards as the battle ends (REP.pay, by level); each level takes REP.off more off that company's single cards, gear, packs and boxes (js/cards.js shopPrice)
+//   PAID       each challenge pays its shards as the battle ends (REP.pay, by level); each level takes REP.off more off that company's single cards, packs and boxes (js/cards.js shopPrice), and gives you
+//              one of three of its GEAR cards (js/gear.js; the owner, 2026-12-29)
 // Outside the battle altogether, so a robot has nothing to match (docs/FACILITY-CIRCUIT.md §4). THE AGENT'S, PROVISIONAL: every number here but the levels and the three; every challenge's wording.
 // HOW IT COUNTS: the battle's code calls the notes below (repHit, repHeal, ...) as things happen; each adds to `_repB.n`, by the challenge's key; repBattleEnd settles it. Nothing is counted while you plan
 // that you could still take back: the cards placed are read at END TURN (repPlan), and only what can never be undone (a heal, a swap, an energy given) as it happens.
@@ -49,19 +50,19 @@ const REP_LADDER = {   // a company: what it cares about; its levels, three each
 };
 const REP_MAKERS = Object.keys(REP_LADDER);   // (DOUBLE EIGHT and OFFBRAND sponsor nobody)
 
-// ── WHERE YOU STAND ── { company: { l: the levels reached, p: its three counts, row: attacks landed in a row, who: the followers guarded } }; kept with your cards and decks (js/decks.js), a NEW GAME too
+// ── WHERE YOU STAND ── { company: { l: the levels reached, p: its three counts, row: attacks landed in a row, who: the followers guarded; t, g, o: its gear, js/gear.js } }; kept with your cards and decks (js/decks.js), a NEW GAME too
 let _rep = {}, _repB = null, _repNews = null;
-function _repOf(m) { return _rep[m] || (_rep[m] = { l: 0, p: [0, 0, 0], row: 0, who: [] }); }
-function repReset() { _rep = {}; _repB = null; _repNews = null; }
+function _repOf(m) { return _rep[m] || (_rep[m] = { l: 0, p: [0, 0, 0], row: 0, who: [], t: 0, g: [], o: [] }); }
+function repReset() { _rep = {}; _repB = null; _repNews = null; gearPageReset(); }
 function repIs(m) { return typeof m === "string" && Object.prototype.hasOwnProperty.call(REP_LADDER, m); }
 function repLevel(m) { return repIs(m) && _rep[m] ? _rep[m].l : 0; }
 function repSteps(m) { return repIs(m) ? REP_LADDER[m].steps[repLevel(m)] || null : null; }   // (null: its ladder is over)
 function repRows(m) { const L = repSteps(m), S = L && _repOf(m); return L ? L.map(([key, need, text], i) => ({ key, need, text, at: Math.min(need, S.p[i] | 0), done: (S.p[i] | 0) >= need, pay: REP.pay[S.l] })) : []; }
-function repSaveCollect() { const co = {}; for (const m in _rep) { const S = _rep[m]; if (S.l || S.row || S.p.some(Boolean)) co[m] = { l: S.l, p: S.p.slice(), row: S.row, who: S.who.slice() }; } return { v: 1, co }; }
+function repSaveCollect() { const co = {}; for (const m in _rep) { const S = _rep[m]; if (S.l || S.row || S.p.some(Boolean) || S.o.length) co[m] = gearSave(S, { l: S.l, p: S.p.slice(), row: S.row, who: S.who.slice() }); } return { v: 1, co }; }
 function repSaveApply(o) {   // (a game saved before it, or anything odd: from the start; a count past its goal is held to it)
     repReset(); if (!o || typeof o !== "object" || o.v !== 1 || !o.co || typeof o.co !== "object") return;
     const int = (v, most) => Number.isFinite(v) ? Math.max(0, Math.min(most, Math.floor(v))) : 0;
-    for (const m of REP_MAKERS) { const r = Object.prototype.hasOwnProperty.call(o.co, m) ? o.co[m] : null; if (!r || typeof r !== "object") continue; const S = _repOf(m); S.l = int(r.l, REP.levels); const L = REP_LADDER[m].steps[S.l]; if (!L) continue;
+    for (const m of REP_MAKERS) { const r = Object.prototype.hasOwnProperty.call(o.co, m) ? o.co[m] : null; if (!r || typeof r !== "object") continue; const S = _repOf(m); S.l = int(r.l, REP.levels); gearLoad(m, S, r); const L = REP_LADDER[m].steps[S.l]; if (!L) continue;
         S.p = L.map((c, i) => int(Array.isArray(r.p) ? r.p[i] : 0, c[1])); if (S.p.every((n, i) => n >= L[i][1])) { S.l++; S.p = [0, 0, 0]; continue; } S.row = int(r.row, 999); S.who = Array.isArray(r.who) ? r.who.filter(u => typeof u === "string" || typeof u === "number").slice(0, 12) : []; }
 }
 
@@ -189,7 +190,7 @@ function repSettle(B) {
     const rows = L.map(([key, need, text], i) => { const from = Math.min(need, S.p[i] | 0), n = Math.max(0, B.n[key] | 0), to = Math.min(need, from >= need ? need : key === "row" ? (B.best >= need ? need : B.row) : key === "who" ? B.who.size : from + n), pay = to >= need && from < need ? REP.pay[S.l] : 0; S.p[i] = to; return { text, need, from, to, pay }; });   // (in a row: the row as it stands now)
     const paid = rows.reduce((n, r) => n + r.pay, 0), up = rows.every(r => r.to >= r.need); if (paid && typeof shardCount === "number") shardCount += paid;
     if (up) { S.l++; S.p = [0, 0, 0]; S.who = []; }
-    if (up || rows.some(r => r.to !== r.from)) _repNews = { m: B.m, rows, paid, up: up ? S.l : 0 }; return rows;
+    if (up || rows.some(r => r.to !== r.from)) _repNews = { m: B.m, rows, paid, up: up ? S.l : 0, gear: gearOwed(B.m) > 0 }; return rows;
 }
 
 // ── ON THE SCREEN ──
@@ -206,25 +207,28 @@ function _repBar(r, at, from) {   // a challenge: its words, how far, its shards
 // the deck's own screen (js/cardsui.js _cdGdBuilder): a strip in the deck's column, the page it opens over your cards
 let _repPage = false;
 function repPageOpen() { return _repPage; }
-function repPageClose() { const was = _repPage; _repPage = false; return was; }
+function repPageClose() { const was = _repPage; _repPage = false; gearPageReset(); return was; }
+function repPageOpenAt() { gearPageReset(); _repPage = true; }
 function repStrip(d) {
-    const m = repSponsor(d), e = _repEl("button", "rp-s" + (m ? "" : " none")), top = _repEl("span", "rp-top"); e.type = "button"; if (m) _repTint(e, REP_LADDER[m].col);
+    const owed = gearOwedAt(repSponsor(d))[0], m = repSponsor(d), e = _repEl("button", "rp-s" + (m ? "" : " none")), top = _repEl("span", "rp-top"); e.type = "button"; if (m) _repTint(e, REP_LADDER[m].col);
     top.appendChild(_repEl("span", "", "SPONSOR")); top.appendChild(_repEl("span", "", _repPage ? "CLOSE \u2715" : m ? "OPEN \u25b8" : "PICK \u25b8")); e.appendChild(top);
-    if (!m) { e.appendChild(_repEl("b", "rp-n", "NO SPONSOR YET")); e.appendChild(_repEl("span", "rp-low", "A company's challenges pay shards and lower its prices.")); }
+    if (!m) { e.appendChild(_repEl("b", "rp-n", "NO SPONSOR YET")); e.appendChild(_repEl("span", "rp-low", "Do a company's challenges for its gear, shards and lower prices.")); }
     else { const n = repDeckN(d, m), l = _repEl("span", "rp-low"), done = repRows(m).filter(r => r.done).length; e.appendChild(_repBrand(m)); l.appendChild(_repEl("span", "", "LEVEL " + repLevel(m) + (repLevel(m) >= REP.levels ? " \u00b7 THE TOP" : " \u00b7 " + done + " OF 3 DONE"))); l.appendChild(_repEl("span", n >= REP.need ? "ok" : "bad", n >= REP.need ? n + " CARDS \u2713" : n + " OF " + REP.need + " CARDS")); e.appendChild(l); }
-    e.addEventListener("click", ev => { ev.stopPropagation(); _repPage = !_repPage; if (_repPage && typeof _cdDeckFull !== "undefined") _cdDeckFull = "coll";   /* (it lies over your cards, in full) */ if (typeof cardsRender === "function") cardsRender(true); }); return e;
+    if (owed && !_repPage) e.appendChild(_repEl("span", "rp-gear", "PICK YOUR GEAR \u25b8"));   // (a level's gear waits to be picked: js/gear.js)
+    e.addEventListener("click", ev => { ev.stopPropagation(); _repPage = !_repPage; gearPageReset(); if (_repPage && typeof _cdDeckFull !== "undefined") _cdDeckFull = "coll";   /* (it lies over your cards, in full) */ if (typeof cardsRender === "function") cardsRender(true); }); return e;
 }
 function repPage(i, d) {
+    if (gearPageUp(repSponsor(d))) return gearPage(repSponsor(d));   // (a pick waiting comes first: js/gear.js)
     const p = _repEl("div", "rp"), hd = _repEl("div", "rp-hd"), h = _repEl("div"), x = _repEl("button", "rp-x", "\u2715 DONE"), g = _repEl("div", "rp-co"), m = repSponsor(d), go = () => { if (typeof cardsRender === "function") cardsRender(true); }; x.type = "button"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "THIS DECK'S SPONSOR");
-    h.appendChild(_repEl("h2", "", "PICK THIS DECK'S SPONSOR")); h.appendChild(_repEl("div", "rp-sub", "Only its challenges count in battle. The deck needs " + REP.need + " of its cards.")); hd.appendChild(h); hd.appendChild(x); p.appendChild(hd); x.addEventListener("click", ev => { ev.stopPropagation(); _repPage = false; go(); });
+    h.appendChild(_repEl("h2", "", "PICK THIS DECK'S SPONSOR")); h.appendChild(_repEl("div", "rp-sub", "Only its challenges count in battle. The deck needs " + REP.need + " of its cards.")); hd.appendChild(h); hd.appendChild(x); p.appendChild(hd); x.addEventListener("click", ev => { ev.stopPropagation(); repPageClose(); go(); });
     for (const k of REP_MAKERS) { const b = _repEl("button", "rp-c" + (k === m ? " on" : "")), r = _repEl("span", "rp-r"), n = repDeckN(d, k); b.type = "button"; b.setAttribute("aria-pressed", k === m ? "true" : "false"); b.setAttribute("data-maker", k); _repTint(b, REP_LADDER[k].col); b.appendChild(_repBrand(k)); r.appendChild(_repPips(k)); r.appendChild(_repEl("span", n >= REP.need ? "ok" : "", n >= REP.need ? n + " cards \u2713" : n + " of " + REP.need + " cards")); b.appendChild(r);
         b.addEventListener("click", ev => { ev.stopPropagation(); if (repSponsorSet(i, k)) go(); }); g.appendChild(b); }
-    p.appendChild(g); if (!m) { p.appendChild(_repEl("div", "rp-none", "Tap a company to see what it wants. You can change it any time, and every company remembers how far you got.")); return p; }
+    p.appendChild(g); if (!m) { p.appendChild(_repEl("div", "rp-none", "Tap a company to see what it wants and the gear it gives. You can change it any time, and every company remembers how far you got.")); return p; }
     const s = _repEl("div", "rp-pg"), t = _repEl("div", "rp-ph"), a = _repEl("div"), c = _repEl("div", "rp-lv"), l = repLevel(m), top = l >= REP.levels, n = repDeckN(d, m); _repTint(s, REP_LADDER[m].col);
     a.appendChild(_repBrand(m, "big")); a.appendChild(_repEl("div", "rp-sub", "Cares about " + REP_LADDER[m].likes + ". " + (top ? "You are at the top: every challenge is done." : "Finish all 3 to reach level " + (l + 1) + ".")));
     { const r = _repEl("div"); r.appendChild(_repEl("b", "", "LEVEL " + l + " ")); r.appendChild(_repPips(m)); c.appendChild(r); c.appendChild(_repEl("div", "", "Its cards and packs: " + (l ? _repPct(m) + "% off" : "full price"))); if (!top) c.appendChild(_repEl("div", "", "Next level: " + Math.round((l + 1) * REP.off * 100) + "% off")); }
     t.appendChild(a); t.appendChild(c); s.appendChild(t); if (n < REP.need) s.appendChild(_repEl("div", "rp-warn", "NOT COUNTING YET \u00b7 " + n + " of its cards in this deck, it needs " + REP.need));
-    for (const r of repRows(m)) s.appendChild(_repBar(r, r.at)); p.appendChild(s); return p;
+    for (const r of repRows(m)) s.appendChild(_repBar(r, r.at)); { const g = gearNext(m); if (g) s.appendChild(g); } p.appendChild(s); return p;
 }
 // after a battle, once you can see it (js/circuit.js circuitTick): the three, how far each went, what was paid; a tap puts it away
 function repNewsTick() {
@@ -236,5 +240,6 @@ function repNewsShow(N) {
     const e = _repEl("div", ""), t = _repEl("div", "rp-ph"); e.id = "repNews"; e.setAttribute("role", "status"); _repTint(e, REP_LADDER[N.m].col); t.appendChild(_repBrand(N.m, "big")); t.appendChild(_repEl("div", "rp-lv", N.paid ? "+\u25c6" + N.paid + " SHARDS" : "CHALLENGES")); e.appendChild(t);
     for (const r of N.rows) e.appendChild(_repBar({ text: r.text, need: r.need, pay: r.pay }, r.to, r.from));
     if (N.up) e.appendChild(_repEl("div", "rp-up", "LEVEL " + N.up + " \u00b7 ITS CARDS AND PACKS " + Math.round(N.up * REP.off * 100) + "% OFF" + (N.up >= REP.levels ? " \u00b7 THE TOP" : " \u00b7 3 NEW CHALLENGES")));
-    const off = () => { if (e.remove) e.remove(); }; e.addEventListener("click", ev => { ev.stopPropagation(); off(); }); e.addEventListener("pointerdown", ev => ev.stopPropagation()); document.body.appendChild(e); if (typeof setTimeout === "function") setTimeout(off, REP.show); return e;
+    const off = () => { if (e.remove) e.remove(); }; if (N.gear) e.appendChild(_gearBtn("gp-go", "PICK YOUR GEAR \u25b8", () => { off(); gearGo(N.m); }));   // (it stays up till you tap it)
+     e.addEventListener("click", ev => { ev.stopPropagation(); off(); }); e.addEventListener("pointerdown", ev => ev.stopPropagation()); document.body.appendChild(e); if (typeof setTimeout === "function" && !N.gear) setTimeout(off, REP.show); return e;
 }

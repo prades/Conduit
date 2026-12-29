@@ -1263,7 +1263,7 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **Measured again with the chase and "it must connect" (2026-12-29; build `2026-12-29d`), your followers attacking when they can** (the trial above had them blocking every round, which now starves a robot: a blocked attack earns it nothing). Six battles a robot, 8 rounds, the robot's Instinct ticks after 8 rounds, before the archetypes (build `2026-12-28u`) then now: Fire Carrier 9.7, 4.3; Flux Carrier 15.0 (the top level), 5.5; Toxic Carrier 9.7, 4.3; Electric Carrier 10.7, 8.0. **The chase did not bring the robots' pace back:** they are at about 40% to 75% of it. Their decks hold few cards that are not ATTACK or BLOCK, each archetype pays once a round, and the element match paid a one-element squad for every attack. Whether that is wanted, or the robots are given Instinct another way, is the owner's.
 - **Verified:** `tests/archetypes.js` (21 checks), `tests/cardbattle.js`, `tests/cardinfo.js`, `tests/cardfan.js` (their checks of the element match and of a tick for each status rewritten). **Not verified:** in a real browser in a battle; on an iPad; by a person playing; your own Instinct's pace.
 
-### 9.51 A block draws a card (the owner, 2026-12-29; **Implemented**, build `2026-12-29ae` on the branch, not on main)
+### 9.51 A block draws a card (the owner, 2026-12-29; **Implemented**, build `2026-12-29ah` on the branch, not on main)
 
 **The owner:** "Blocking needs to be looked at.. is it cool to block? If I get cards or instinct it could be more engaging".
 

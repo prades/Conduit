@@ -71,9 +71,9 @@ async function boot(search, store) {
             equipPackOpen(4242, P, true, true); const L = equipPackLast; return { dupes: L.dupes.length, equip: __cards(L.ids).length, paid: L.paid, gained: L.ids.every(id => tacticOwned(deckKeyId(id)) === before[deckKeyId(id)] + 1) }; })()`);
         same(r.dupes, 0, 'an equipment duplicate'); same(r.equip, 0, 'an equipment card'); same(r.paid, 0, 'a duplicate paid'); same(r.gained, true, 'the copies were not kept');
     });
-    check('nothing to unlock: a card not yours says where it comes from (FROM THE CARD SHOP OR A QUEST; equipment cards in no pack since 2026-12-23); a card yours is worn with no hand; the 2D game still unlocks for ◆' + 1000, () => {
-        const r = NEW.J(`(function(){ const all = Object.keys(equipCards()); const no = all.find(id => !equipOwns(id)); const yes = all.find(id => equipOwns(id)); equipHand = []; equipFound = []; return { why: equipUnlockWhyNot(no), noUse: equipUsable(no), yesUse: equipUsable(yes) }; })()`);
-        same(r.why, 'FROM THE CARD SHOP OR A QUEST', 'the reason'); same(r.noUse, false, 'a card not yours worn'); same(r.yesUse, true, 'a card yours not worn');
+    check('nothing to unlock: a card not yours says where it comes from (gear since 2026-12-29, js/gear.js: its company\'s challenges, its element\'s robot, or the card shop for OFFBRAND\'s five; in no pack since 2026-12-23); a card yours is worn with no hand; the 2D game still unlocks for ◆' + 1000, () => {
+        const r = NEW.J(`(function(){ const all = Object.keys(equipCards()); const no = all.find(id => !equipOwns(id)); const yes = all.find(id => equipOwns(id)); equipHand = []; equipFound = []; return { why: ['ember_plating', 'ward_fire', 'gambler'].map(id => equipOwns(id) ? 'yours' : equipUnlockWhyNot(id)), noUse: equipUsable(no), yesUse: equipUsable(yes) }; })()`);
+        same(r.why.join(' | '), "FROM GRUDGE HEAVY'S CHALLENGES | BEAT FIRE'S ROBOT TO WIN IT | IN THE CARD SHOP \u00b7 SINGLES", 'the reasons'); same(r.noUse, false, 'a card not yours worn'); same(r.yesUse, true, 'a card yours not worn');
         const o = OLD.J(`(function(){ shardCount = 0; const no = Object.keys(equipCards()).find(id => !equipOwns(id)); return equipUnlockWhyNot(no); })()`);
         ok(/^NEED ◆/.test(o) || o === null, 'the 2D game\'s unlock: ' + o);
     });

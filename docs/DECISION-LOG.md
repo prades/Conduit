@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — GEAR comes from the sponsors' challenges, not from the card shop
+- **The owner:** "I'm completing the challenges with the sponsors is the way you get the equipped cards or what we're gonna call the gear cards". By question boxes: "Challenges only"; "Each level, pick 1 of 3"; "Gear and shards"; "Keep them from robots" (the wards); "It stays rare" (five picks a company); "The Casino" (OFFBRAND's five, in the card shop until it can give them); "Gone for this save" (the two you leave).
+- **Supersedes**, for gear, the card shop's "Any card at all" (2026-12-05) and the challenges paying shards and lower prices only (2026-12-28).
+- `CARD-REDESIGN.md` §5.3; build `2026-12-29ad`, branch `claude/friendly-thompson-w581x0`.
+
 ### 2026-12-29 — The Underground's bridges: the first one larger and finer, two makeshift, one built in
 - **The owner:** "I would like some makeshift bridges across the channel and maybe one more structurally fit or structurally incorporated one"; "Bad spot but god design" (the raft, moved); "Only spot I really need" (the raft and the stone one), "This too yes" (the planks); "Make the original bridge next to the entrance larger and more polished".
 - **So:** THE BRIDGE by the West Entrance four tiles wide in cut stone with lanterns; the planks, the raft over the West Channel's mouth and the stone arch; the scrap-iron one by Round Junction taken out.
@@ -37,7 +42,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **The owner:** "Make cards that provide energy but take your next turn, or cut your attack/hp stacker too"; "It's a good dynamic to be strong it's fun"; SNOOZE BUTTON: "Wait one turn get 2 energy wait the turn after", "Gets to move/attack that charged round". `CARD-REDESIGN.md` §6.17.
 - **The class cards are left out** of the ranking, its prices and future tests (the owner: "Class cards don't get the treatment, they're out of future tests").
 - **OVERDRAFT banned**, the fifth banned card, and BANNED stamped across every banned card's picture (the owner: "For banned cards they're used in the underground for now with banned slapped on the artwork. They're rules will be investigated").
-- Build `2026-12-29ad`, on main on the owner's "Push".
+- Build `2026-12-29ag`, on main on the owner's "Push".
 
 ### 2026-12-29 — SUDS's mission is one big MUD PUP that swallowed a little follower
 - **The owner:** "replace the mission that suds gives you to just find one mud, pup, and battle it and beat it"; by question boxes: belly flop; one big one; "Ground water and poison, unpredictable", all three at once with an attack of each ("classified as all of them"; "It shouldn't change colors"; the first build's change each round superseded the same day); burps up mud; a giant wave; the class you lack; "MUD PUP replaces them all".
