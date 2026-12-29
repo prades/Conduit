@@ -6,7 +6,7 @@
 //   DUSTJAW  (THE NEW ONE since 2026-12-29, docs/GROUND-LINE.md §3.1; until then a worm whose moves were FROM UNDER and ANCHORED: §5.4, history)
 //            HOOD CHOMP  its everyday hit, Crushing (the owner: "DUSTJAW: hood chomp", "DUSTJAW: Crushing"; js/elements.js ELEMENT_ATTACKS.ground).
 //            BULLDOZE    its second attack. The owner: "DUSTJAW: bulldoze": "hood down, he drives straight ahead and shoves whoever is in front of him back"; "DUSTJAW: 2 hexes"; one shoved into
-//                        a wall or another creature: "DUSTJAW: extra damage". The first enemy on its row takes a second attack's share of its basic hit (60%: js/cardbattle.js CARD_SPREAD),
+//                        a wall or another creature, it takes "DUSTJAW: extra damage". The first enemy on its row takes a second attack's share of its basic hit (60%: js/cardbattle.js CARD_SPREAD),
 //                        DUSTJAW comes to a stop on the free hex before it, and it is pushed 2 hexes on along the row (js/cardbattle.js cardBattlePush); stopped short, it takes a CRASH (groundCrash).
 //            DIGS IN     its ability. The owner: "DUSTJAW: digs in": "if he did not move this round, he takes less damage"; "DUSTJAW: 30% less" (groundDugMult, js/damage.js dmgApply). A round is a
 //                        card battle's: in a fight in real time it does nothing. Moved is off the hex it began the round on, its own step or a shove (js/passives.js _psMoved).
@@ -669,7 +669,7 @@ function groundMoveRows(id) {
     const P = GROUND_MOVES.plow, pc = Math.round(_gmShare() * 100);
     return [["REACH", "the nearest enemy it can see within " + P.len + " tiles"], ["WIND-UP", (typeof _uiSec === "function" ? _uiSec(moveWindupFrames(id)) : "2.5 s")],
         ["DAMAGE", pc + "% of its hood chomp (" + (typeof _uiX === "function" ? _uiX(Math.round(_gmBite() * _gmShare() * 100) / 100) : "0.33×") + " its attack), crushing"],
-        ["IN A CARD BATTLE", "the first enemy on a row of " + P.len + " hexes: " + pc + "% of its basic hit, and pushed " + P.push + " hexes. Stopped short by a wall or another creature: " + Math.round(P.crash * 100) + "% of its basic hit more. It ends beside where that enemy stood"],
+        ["IN A CARD BATTLE", "the first enemy on a row of " + P.len + " hexes: " + pc + "% of its basic hit, and pushed " + P.push + " hexes. Stopped short by a wall or another creature, it takes " + Math.round(P.crash * 100) + "% of its basic hit more. It ends beside where that enemy stood"],
         ["EFFECT", "Hood down, it drives straight ahead and shoves whoever is in front of it back"]];
 }
 function groundAbilityInfo(a) {

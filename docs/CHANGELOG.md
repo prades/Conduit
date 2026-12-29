@@ -4,11 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Not stamped · branch `claude/element-chart` (over main's `2026-12-28w`; not on main) · THE NEW DUSTJAW
+### Build `2026-12-29e` · branch `claude/element-chart` (merged with main's `2026-12-29d`; to main on the owner's "Push dj too", 2026-12-29) · THE NEW DUSTJAW
 - **The owner:** "B is perf"; "DUSTJAW: build him"; "DUSTJAW: Crushing"; "DUSTJAW: 2 hexes".
 - **DUSTJAW** is an insect of chipped grey rock in place of the worm, SPINE-LEGGED. HOOD CHOMP (Crushing); **BULLDOZE** in FROM UNDER's place (the first enemy in 3 hexes pushed 2, more damage when something stops it); **DIGS IN** in ANCHORED's (30% less damage while he has not moved this round); SINKHOLE a plain pit. A robot's plays by the same rules. He is on the title screen.
-- New BULLDOZE, MOVE and BLOCK card pictures (drafts, not approved), Ultimate, catalog and Bible pictures. What is the agent's: `GROUND-LINE.md` §5.10.
-- **The roster's song, a draft** (the owner: "For the roster music, make it a fuller sing with a mini bass drop and hopeful progression"): `design/music/roster.py`, from "Rising star". Not in the game: `MUSIC.md`.
+- New BULLDOZE, MOVE and BLOCK card pictures (sent to the owner, and live as they stood), Ultimate, catalog and Bible pictures. What is the agent's: `GROUND-LINE.md` §5.10.
+- **Verified:** @@V@@
+
 ### Build `2026-12-29c` · over main's `2026-12-29a` (to main on the owner's "Tone it down and push it", 2026-12-29) · THE ROSTER AND THE CARD MENUS HAVE A SONG
 - **The owner,** with a recording of theirs, "Rising star": "For the roster music, make it a fuller sing with a mini bass drop and hopeful progression"; of the fifth mix: "Tone it down and push it"; "For card/deck menus too".
 - **It plays** while the roster is open, and the CARDS menu: your cards, your decks, the deck builder. It comes in at once and goes on from its next part each time; the room's song is back when the menu is shut. The card shop keeps "Thoughts"; in a battle the battle track goes on.
@@ -29,6 +30,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Verified:** `cardbattle` (403 checks), `arenabots`, `circuit`, `circuittutorial`, `deck88`, `core`, `freshhand`, `metalcards`, `habits`, `companies`, `burn` pass. The full run before the merge (commit `692a086a`): all 178 suites pass. The full run on `2026-12-29a` (commit `18787a37`): 176 of 179 suites passed; the three that did not are chance in the tests, none of them this change: `clinic` (it failed on main too: its rival's knock-out blow, held to a third of a follower's health a hit, took three rounds, and now and then yours won first; the test fixed, 97 losses in a row since) and `freshhand` (its PERMAFROST check, now and then, on main too; not fixed) and `flux` (SUDS drew none of ELSEWHERE's WATER cards in its fights; ten runs of ten pass since, here and on main). Not played by a person, nor on an iPad.
 
 ## 2026-12-28
+
+### Build `2026-12-29d` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29c`; it was `2026-12-28x` on the branch; on main on the owner's "Push it now", 2026-12-29) · ARCHETYPES: IT MUST CONNECT, THE BLOCK'S CAP, THE TABS GO GREY, THE ROBOTS CHASE
+- **The owner:** "Interviews about the mechanics? Anything confusing?" The agent named what was confusing; by question box: "A miss earns nothing either"; "Cap it like attacks: 1 per blocker a round"; "Dim the tab on cards in hand"; "Only in the card's pop-out"; "Yes: it must block a hit"; "Make them chase archetypes"; "Hold it to 1". `INSTINCT-BATTLES.md` §9.50.
+- **An ATTACK card pays only as a blow of its attack lands on an enemy** (a miss earned it till now). **A BLOCK card pays only as its follower blocks a hit** (it paid as it was played).
+- **A block that holds: 1 once a blocker a round** (2 Spine-legged; it was that for every hit).
+- **A move that paid through its MOVE card earns no second tick for ending nearer.**
+- **The tab of an archetype paid this round goes grey on the cards of your hand.**
+- **The robots chase archetypes:** a card whose archetype is not paid yet is played whatever the robot's style; one form a round at most gives up an attack for it. `FACILITY-CIRCUIT.md` §4.
+- **Measured:** the robots' Instinct after 8 rounds, before the archetypes then now: Fire 9.7, 4.3; Flux 15.0, 5.5; Toxic 9.7, 4.3; Electric 10.7, 8.0. The chase did not bring their pace back (§9.50).
+- **Two robot checks steadied** (`tests/flux.js`): they are of a robot's cards, and hung on its Instinct's pace; each now starts the robot at level 4.
+- **Verified:** `archetypes` (21 checks), `cardbattle` (402), `cardinfo`, `cardfan`, `flux` (8 runs) and the battle suites. **The full run on it as `2026-12-28x`, before the merge** (179 suites, 18.3 min): all passing. The grey tab's rule seen in a real browser on a made-up hand (`design/battle/archetypes/tab-paid-grey.png`). **After the merge with `2026-12-29a`:** 31 affected suites, all passing but `arenabots`, one check of which (a Carrier that "played no card in 10 rounds") failed once; it fails by chance on main's `2026-12-29a` too (seen there with the Flux Carrier), so it is not this build's. **Not verified:** the grey tab in a battle; in a battle by hand; on an iPad.
 
 ### Build `2026-12-28w` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28u`; on main on the owner's "Push", 2026-12-29) · SEVEN ARCHETYPES: A CARD AND ITS ACTION EARN INSTINCT
 - **The owner:** "we need to make it to where there's archetypes within the cards like attacking, blocking, moving, and harvesting maybe, and you get instinct from using cards and performing the action"; "Should be more arc types interview me hard about it"; then "Interview me about what you've done and explain yourself." Eight rounds of question boxes in all; every answer word for word in `INSTINCT-BATTLES.md` §9.50.
