@@ -22960,11 +22960,96 @@ const STY = (function () {
         lever(g, W / 2 + 0.04, 0.08 + H * 0.5, 0.05);
         return { g };
     }
+    const ROCK = ['#3a3b40', '#4c4d53', '#5d5e65', '#424348', '#6a6b73'].map(c => S.std(c, 0, 0.95)), CUT = S.std('#85868d', 0, 0.8), BORE = S.std('#26272b', 0, 0.9), hs = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return q - Math.floor(q); };
+    function boulder(g, RX, RZ, p, y, N, seed) {
+        const rim = i => 0.105 + 0.05 * hs(i % N, seed + 7), lump = i => 0.5 + 0.5 * Math.sin(i / N * TAU * 3 + seed) * Math.cos(i / N * TAU * 5 + seed * 2), out = [[0, 0.16, 0.12], [0.16, 0.24, 0.12], [y * 0.5, 0.1, 0.15], [y * 0.8, 0.2, 0.13], [y + 0.07, 0.25, 0.1]];
+        const at2 = (i, d) => { const a = i / N * TAU, c = Math.cos(a), q = Math.sin(a), r = Math.pow(Math.pow(Math.abs(c), p) + Math.pow(Math.abs(q), p), -1 / p); return [(RX + d) * r * c, (RZ + d) * r * q]; };
+        const ring = [];
+        for (let i = 0; i < N; i++) {
+            const C = out.map(([h, d, n], r) => { const [x, z] = at2(i, d + n * (hs(i, seed + r) * 2 - 1) * 0.8 + 0.12 * (lump(i + r) - 0.5)); return [x, h + (r === 4 ? 0.13 * hs(i, seed + 24) * lump(i) : r ? 0.1 * (hs(i, seed + 20 + r) - 0.5) : 0), z]; });
+            let q = at2(i, 0.125 + 0.03 * hs(i, seed + 9));
+            C.push([q[0], y + rim(i), q[1]]);
+            q = at2(i, 0.015);
+            C.push([q[0], y + rim(i) - 0.012, q[1]]);
+            q = at2(i, -0.012);
+            C.push([q[0], y - 0.01, q[1]]);
+            ring.push(C);
+        }
+        const lots = new Map(), tri = (m, a, b, c) => { let L = lots.get(m); if (!L)
+            lots.set(m, L = []); L.push(...a, ...b, ...c); };
+        for (let i = 0; i < N; i++) {
+            const A = ring[i], B = ring[(i + 1) % N];
+            for (let r = 0; r < A.length - 1; r++) {
+                const pick = k => r === 5 ? CUT : r === 6 ? BORE : ROCK[Math.floor(hs(i * 2 + k, seed + r * 5) * ROCK.length)];
+                if ((i + r) % 2) {
+                    tri(pick(0), A[r], A[r + 1], B[r + 1]);
+                    tri(pick(1), A[r], B[r + 1], B[r]);
+                }
+                else {
+                    tri(pick(0), A[r], A[r + 1], B[r]);
+                    tri(pick(1), B[r], A[r + 1], B[r + 1]);
+                }
+            }
+        }
+        for (const [m, L] of lots) {
+            const q = new T.BufferGeometry();
+            q.setAttribute('position', new T.Float32BufferAttribute(L, 3));
+            q.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(L.length / 3 * 2), 2));
+            q.computeVertexNormals();
+            g.add(new T.Mesh(q, m));
+        }
+        return at2;
+    }
+    function cloth(g, at2, y, RX, RZ, N, draw) {
+        const c = document.createElement('canvas');
+        c.width = 1024;
+        c.height = Math.round(1024 * RZ / RX);
+        const x = c.getContext('2d'), w = c.width, h = c.height;
+        x.fillStyle = '#17583a';
+        x.fillRect(0, 0, w, h);
+        for (let i = 0; i < 5200; i++) {
+            const X = hs(i, 1) * w, Y = hs(i, 2) * h, l = 5 + hs(i, 3) * 13;
+            x.strokeStyle = hs(i, 4) > 0.5 ? 'rgba(120,220,160,0.05)' : 'rgba(0,14,6,0.10)';
+            x.lineWidth = 1.2;
+            x.beginPath();
+            x.moveTo(X, Y);
+            x.lineTo(X + l, Y + l * 0.35);
+            x.stroke();
+        }
+        x.save();
+        x.scale(1, h / w);
+        let q = x.createRadialGradient(w * 0.44, w * 0.42, w * 0.04, w / 2, w / 2, w * 0.56);
+        q.addColorStop(0, 'rgba(120,230,165,0.22)');
+        q.addColorStop(0.55, 'rgba(60,150,100,0.04)');
+        q.addColorStop(0.84, 'rgba(0,14,8,0.30)');
+        q.addColorStop(1, 'rgba(0,6,4,0.78)');
+        x.fillStyle = q;
+        x.fillRect(0, 0, w, w);
+        x.restore();
+        if (draw)
+            draw(x, w, h);
+        const t = new T.CanvasTexture(c);
+        t.encoding = T.sRGBEncoding;
+        t.anisotropy = 4;
+        const P = [0, y, 0], U = [0.5, 0.5], I = [], nn = [];
+        for (let i = 0; i < N; i++) {
+            const [a, b] = at2(i, 0);
+            P.push(a, y, b);
+            U.push(0.5 + a / RX / 2, 0.5 - b / RZ / 2);
+            I.push(0, 1 + (i + 1) % N, 1 + i);
+        }
+        for (let i = 0; i <= N; i++)
+            nn.push(0, 1, 0);
+        const ge = new T.BufferGeometry();
+        ge.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+        ge.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
+        ge.setAttribute('normal', new T.Float32BufferAttribute(nn, 3));
+        ge.setIndex(I);
+        g.add(new T.Mesh(ge, new T.MeshBasicMaterial({ map: t, toneMapped: false })));
+    }
     function roulette() {
-        const g = G(), L = 2.8, Wd = 1.7, Ht = px(30);
-        [[-1.15, -0.6], [1.15, -0.6], [-1.15, 0.6], [1.15, 0.6]].forEach(([x, z]) => g.add(at(BX(0.1, Ht - 0.08, 0.1, woodDk, 0.02), x, (Ht - 0.08) / 2, z)));
-        g.add(at(BX(L, 0.1, Wd, wood, 0.04), 0, Ht - 0.05, 0));
-        g.add(at(BX(L - 0.14, 0.02, Wd - 0.14, felt, 0.005), 0, Ht + 0.005, 0));
+        const g = G(), Ht = px(30), at2 = boulder(g, 1.36, 0.84, 4, Ht + 0.012, 36, 40);
+        cloth(g, at2, Ht + 0.012, 1.36, 0.84, 36);
         const grid = face(1.7, 1.2, (c, w, h) => { c.clearRect(0, 0, w, h); c.strokeStyle = '#e8c65a'; c.lineWidth = 4; const cols = 12, rows = 3; for (let i = 0; i < cols; i++)
             for (let j = 0; j < rows; j++) {
                 const n = i * 3 + (3 - j);
@@ -22976,8 +23061,9 @@ const STY = (function () {
             } c.strokeRect(2, h * 0.77, w - 4, h * 0.21); txt(c, '1st 12      2nd 12      3rd 12', w / 2, h * 0.875, 34, '#e8c65a'); }, 0.75);
         grid.material.transparent = true;
         grid.rotation.x = -PI / 2;
-        g.add(at(grid, 0.45, Ht + 0.018, 0));
-        const wx = -0.95, wy = Ht + 0.02;
+        grid.scale.setScalar(0.9);
+        g.add(at(grid, 0.46, Ht + 0.02, 0));
+        const wx = -0.84, wy = Ht + 0.02;
         g.add(at(cylM(0.42, 0.44, 0.1, woodDk, 32), wx, wy + 0.05, 0));
         const pockets = face(0.76, 0.76, (c, w, h) => { const n = 37; for (let i = 0; i < n; i++) {
             c.beginPath();
@@ -23098,21 +23184,8 @@ const STY = (function () {
     }
     function holdem() {
         const g = G(), Ht = px(30), RX = 1.82, RZ = 1.28;
-        const dark = S.std('#241a2e', 0.35, 0.45), railM = S.std('#1c0f0c', 0.35, 0.4);
-        [-1.05, 1.05].forEach(x => {
-            g.add(at(cylM(0.34, 0.5, Ht - 0.1, dark, 20), x, (Ht - 0.1) / 2, 0));
-            const foot = cylM(0.62, 0.68, 0.07, black, 24);
-            foot.scale.z = 0.72;
-            g.add(at(foot, x, 0.035, 0));
-            const collar = cylM(0.42, 0.42, 0.06, brass, 20);
-            g.add(at(collar, x, Ht - 0.16, 0));
-        });
-        const apron = cylM(1, 0.94, 0.14, woodDk, 48);
-        apron.scale.set(RX + 0.06, 1, RZ + 0.06);
-        g.add(at(apron, 0, Ht - 0.07, 0));
-        const feltTop = face(4, 4, (c, w, h) => {
-            c.fillStyle = '#06251a';
-            c.fillRect(0, 0, w, h);
+        const at2 = boulder(g, RX, RZ, 2, Ht + 0.037, 44, 3);
+        cloth(g, at2, Ht + 0.037, RX, RZ, 44, (c, w, h) => {
             const nx = 66, ny = 30, cw = w / nx, ch = h / ny, W = { H: ['#..#', '#..#', '####', '#..#', '#..#'], O: ['.##.', '#..#', '#..#', '#..#', '.##.'], L: ['#...', '#...', '#...', '#...', '####'], D: ['###.', '#..#', '#..#', '#..#', '###.'], "'": ['#', '#', '.', '.', '.'], E: ['####', '#...', '###.', '#...', '####'], M: ['#...#', '##.##', '#.#.#', '#...#', '#...#'] };
             const big = new Set(), word = [..."HOLD'EM"], wide = word.reduce((n, k) => n + W[k][0].length + 1, -1);
             let x0 = Math.round((nx - wide) / 2);
@@ -23126,65 +23199,23 @@ const STY = (function () {
             c.font = 'bold ' + Math.round(ch * 1.1) + 'px Menlo, "DejaVu Sans Mono", monospace';
             for (let j = 0; j < ny; j++)
                 for (let i = 0; i < nx; i++) {
-                    const u = (i + 0.5) / nx * 2 - 1, v = (j + 0.5) / ny * 2 - 1, r = Math.hypot(u, v);
-                    if (r > 1.02)
+                    const u = (i + 0.5) / nx * 2 - 1, v = (j + 0.5) / ny * 2 - 1, r = Math.hypot(u, v), b = big.has(i + ',' + j);
+                    if (!b && Math.abs(r - 0.83) >= 0.028)
                         continue;
-                    let q = '', col = '#2a9a62';
-                    if (big.has(i + ',' + j)) {
-                        q = '#';
-                        col = '#ffc46b';
-                    }
-                    else if (Math.abs(r - 0.83) < 0.028) {
-                        const a = Math.atan2(v / 1.28, u / 1.82), t = Math.abs(Math.sin(a));
-                        q = t > 0.86 ? '=' : t < 0.42 ? '|' : u * v > 0 ? '/' : '\\';
-                        col = '#5dff9a';
-                    }
-                    else if (r > 0.95) {
-                        q = ':';
-                        col = '#43c983';
-                    }
-                    else if ((i + j) % 2 === 0) {
-                        q = r > 0.86 ? ':' : '.';
-                    }
-                    if (!q)
-                        continue;
-                    c.save();
-                    c.translate((i + 0.5) * cw, (j + 0.5) * ch);
-                    c.scale(0.8, 1);
-                    c.fillStyle = col;
-                    c.fillText(q, 0, 0);
-                    if (col !== '#2a9a62') {
-                        c.fillText(q, 1.5, 0);
-                        c.fillText(q, 0, 1.5);
-                    }
-                    c.restore();
+                    const a = Math.atan2(v / 1.28, u / 1.82), t = Math.abs(Math.sin(a)), q = b ? '#' : t > 0.86 ? '=' : t < 0.42 ? '|' : u * v > 0 ? '/' : '\\';
+                    c.fillStyle = b ? '#ffc46b' : '#7dffb0';
+                    for (const [dx, dy] of [[0, 0], [1.5, 0], [0, 1.5]])
+                        c.fillText(q, (i + 0.5) * cw + dx, (j + 0.5) * ch + dy);
                 }
-        }, 0.95);
-        const feltM = cylM(1, 1, 0.05, felt, 48);
-        feltM.scale.set(RX, 1, RZ);
-        g.add(at(feltM, 0, Ht + 0.01, 0));
-        const top = new T.Mesh(new T.CircleGeometry(1, 48), feltTop.material);
-        top.scale.set(RX, RZ, 1);
-        top.rotation.x = -PI / 2;
-        g.add(at(top, 0, Ht + 0.037, 0));
-        const rail = new T.Mesh(new T.TorusGeometry(1, 0.075, 12, 64), railM);
-        rail.scale.set(RX + 0.05, RZ + 0.05, 1);
-        rail.rotation.x = PI / 2;
-        g.add(at(rail, 0, Ht + 0.045, 0));
-        for (let i = 0; i < 24; i++) {
-            const a = i / 24 * TAU;
-            g.add(at(new T.Mesh(new T.SphereGeometry(0.022, 8, 6), i % 2 ? brass : bulb), Math.cos(a) * (RX + 0.05), Ht + 0.115, Math.sin(a) * (RZ + 0.05)));
-        }
+        });
         const topG = G();
         topG.position.y = Ht + 0.04;
         g.add(topG);
         const cardBack = S.std('#6e1238', 0.2, 0.35);
-        const seats = [[0, 1], [-0.86, 0.42], [-0.62, -0.78], [0, -1], [0.62, -0.78], [0.86, 0.42]];
-        seats.forEach(([sx, sz]) => {
-            const a = Math.atan2(sz, sx), cx = Math.cos(a) * (RX + 0.05), cz = Math.sin(a) * (RZ + 0.05);
-            const cup = cylM(0.075, 0.06, 0.035, black, 16);
-            topG.add(at(cup, cx, 0.075, cz));
-        });
+        for (const k of [5, 13, 19, 27, 35, 41]) {
+            const [cx, cz] = at2(k, 0.068);
+            topG.add(at(cylM(0.05, 0.05, 0.03, S.std('#0c0c0e', 0, 0.9), 14), cx, 0.118, cz));
+        }
         const deck = BX(0.16, 0.06, 0.24, cardBack, 0.01);
         deck.rotation.y = 0.5;
         topG.add(at(deck, 1.38, 0.03, -0.72));
