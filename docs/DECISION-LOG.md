@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — "Rising star" is the song of the roster and the card and deck menus
+- **Decision** (the owner): "For the roster music, make it a fuller sing with a mini bass drop and hopeful progression"; after five mixes: "Tone it down and push it"; "For card/deck menus too".
+- The card shop keeps "Thoughts" (the owner's pick for it, 2026-12-28); a battle keeps the battle track. `MUSIC.md`; build `2026-12-29c`.
+
 ### 2026-12-28 — The picked creature stands over the energy you hold
 - **Decision** (the owner): "it should create a large transparent image of the creature that is selected right above the energy, and I can drag it to the creature image above the energy to attach it."
 - **Why:** "I hate dragging my finger cross my screen whenever I select energy from my hand."

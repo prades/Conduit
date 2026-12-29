@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Build `2026-12-29c` · over main's `2026-12-29a` (to main on the owner's "Tone it down and push it", 2026-12-29) · THE ROSTER AND THE CARD MENUS HAVE A SONG
+- **The owner,** with a recording of theirs, "Rising star": "For the roster music, make it a fuller sing with a mini bass drop and hopeful progression"; of the fifth mix: "Tone it down and push it"; "For card/deck menus too".
+- **It plays** while the roster is open, and the CARDS menu: your cards, your decks, the deck builder. It comes in at once and goes on from its next part each time; the room's song is back when the menu is shut. The card shop keeps "Thoughts"; in a battle the battle track goes on.
+- **The song:** the owner's loop, a hopeful part, a break in A minor with a hook and a bass line of its own, a build, a big part, and the loop again: 1:45, going round. Toned down after the fifth mix: softer drums, synths and hook, the whole a little quieter than the walking music.
+- **Kept light:** twelve pieces, 2 MB, fetched as they come up and only by who opens these menus.
+- **The agent's, PROVISIONAL:** how far it is toned down; every note that is not the owner's. `MUSIC.md`.
+- **Verified:** `music` (17 checks), `title`, `bundle`, `bible`, `images`, `catalog`, `balance`, `startup`, `sfx`, `engineplan`, `globals`, `foundation` pass; in a real browser the song came in and went out with the roster, the cards and the decks, the shop kept its own, no page error. **Not verified:** the full run (it follows the push); by ear, the toned-down mix; on an iPad.
+- **Files:** `js/music.js`, `audio/roster-*.mp3`, `design/music/roster.py`, `design/music/bake_places.py`, `tests/music.js` (THE ROSTER, new).
+
 ### Build `2026-12-29a` · branch `claude/sharp-meitner-whvn59` (stamped `2026-12-28s` on the branch, a letter main took for another build; merged with main's `2026-12-28w`; to main on the owner's "Push", 2026-12-29) · THE CORE CARRIER NO LONGER SITS ON ITS CARDS
 - **The owner:** "Fix the Core Carrier sitting on its cards".
 - **Why it did:** no creature of its stepped more than one hex from where it began. With yours standing back, they stood there (HOLDS THE LINE) round after round, most of their cards, made for an attack, unplayed. And one whose striker was out of reach held still with another of yours right beside it.
@@ -16,7 +25,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-29b` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29a`; it was `2026-12-28x` on the branch; on main on the owner's "Push it now", 2026-12-29) · ARCHETYPES: IT MUST CONNECT, THE BLOCK'S CAP, THE TABS GO GREY, THE ROBOTS CHASE
+### Build `2026-12-29d` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29c`; it was `2026-12-28x` on the branch; on main on the owner's "Push it now", 2026-12-29) · ARCHETYPES: IT MUST CONNECT, THE BLOCK'S CAP, THE TABS GO GREY, THE ROBOTS CHASE
 - **The owner:** "Interviews about the mechanics? Anything confusing?" The agent named what was confusing; by question box: "A miss earns nothing either"; "Cap it like attacks: 1 per blocker a round"; "Dim the tab on cards in hand"; "Only in the card's pop-out"; "Yes: it must block a hit"; "Make them chase archetypes"; "Hold it to 1". `INSTINCT-BATTLES.md` §9.50.
 - **An ATTACK card pays only as a blow of its attack lands on an enemy** (a miss earned it till now). **A BLOCK card pays only as its follower blocks a hit** (it paid as it was played).
 - **A block that holds: 1 once a blocker a round** (2 Spine-legged; it was that for every hit).
