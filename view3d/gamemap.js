@@ -28,6 +28,7 @@ const VIEW3D_GAME = (0, eval)(`({
   get noRefunds() { return typeof norefundsView === "function" ? norefundsView() : null; },   // (NO REFUNDS, the vending machine: how lit he is and his mood, js/norefunds.js)
   noRefundsBits() { return { src: nrSrc, moods: NR_MOODS, ticker: () => norefundsTicker(10), flavours: NR_CANS.map(c => c.concat(norefundsCanOut(c[0]))) }; },
   get league() { return typeof leagueView === "function" ? leagueView() : null; },   // (SIDE QUEST on the rail, the pieces, and whether Round Junction is the league's grotto: js/league.js, view3d/leaguering.js)
+  lairSrc(n) { const v = typeof IMG_LAIR !== "undefined" ? IMG_LAIR[n] : null; return "img/lair/" + n + ".webp" + (v ? "?v=" + v : ""); },   // (the lair's rock and flagstones, once the league is built: view3d/lair.js)
   get carrierDoor() { return typeof circuitDoor === "function" ? circuitDoor() : null; },   // (THE CARRIERS' DOOR: js/circuit.js)
   get pupFree() { return typeof mudpupFree === "function" && mudpupFree(); },   // (beaten: the big MUD PUP swims with the small ones)
   get mudpup() { return typeof mudpupResting === "function" ? mudpupResting() : null; },   // (THE BIG MUD PUP lying there, while SUDS's mission is on: js/mudpup.js)

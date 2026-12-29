@@ -30534,6 +30534,7 @@ const VIEW3D_GAME = (0, eval)(`({
   get noRefunds() { return typeof norefundsView === "function" ? norefundsView() : null; },   // (NO REFUNDS, the vending machine: how lit he is and his mood, js/norefunds.js)
   noRefundsBits() { return { src: nrSrc, moods: NR_MOODS, ticker: () => norefundsTicker(10), flavours: NR_CANS.map(c => c.concat(norefundsCanOut(c[0]))) }; },
   get league() { return typeof leagueView === "function" ? leagueView() : null; },   // (SIDE QUEST on the rail, the pieces, and whether Round Junction is the league's grotto: js/league.js, view3d/leaguering.js)
+  lairSrc(n) { const v = typeof IMG_LAIR !== "undefined" ? IMG_LAIR[n] : null; return "img/lair/" + n + ".webp" + (v ? "?v=" + v : ""); },   // (the lair's rock and flagstones, once the league is built: view3d/lair.js)
   get carrierDoor() { return typeof circuitDoor === "function" ? circuitDoor() : null; },   // (THE CARRIERS' DOOR: js/circuit.js)
   get pupFree() { return typeof mudpupFree === "function" && mudpupFree(); },   // (beaten: the big MUD PUP swims with the small ones)
   get mudpup() { return typeof mudpupResting === "function" ? mudpupResting() : null; },   // (THE BIG MUD PUP lying there, while SUDS's mission is on: js/mudpup.js)
@@ -36132,6 +36133,11 @@ function sewerDress(w, lab) {
         stubTop: new T.MeshStandardMaterial({ map: capTex, roughness: 0.9, vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }), capEdge: std('#aaa798', { roughness: 0.85 }), sdMass: std('#33332d', { roughness: 0.9 }), riser: new T.MeshStandardMaterial({ map: stubSideTex, roughness: 0.85, vertexColors: true }),
     };
     M.decal.userData.noInk = true;
+    M.floor.userData.lair = 'floor';
+    for (const k of ['bank', 'capT', 'stubSide', 'stubTop', 'riser'])
+        M[k].userData.lair = 'stone';
+    for (const k of ['cap', 'curb', 'capEdge', 'sdMass', 'stoneArch', 'stub'])
+        M[k].userData.lair = 'plain';
     const hex = m => m && m.color ? m.color.getHexString() : '';
     const RECOL = { '526377': M.iron, '0b0f15': M.rust, '05080b': M.iron, '400604': M.rustLt, 'e2700a': M.rustLt, '1e2126': M.stoneArch };
     const inP = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
@@ -37715,7 +37721,40 @@ function sewerDress(w, lab) {
     }
     checks.hexTiles = hexTiles;
     checks.bridges = bridges3;
-    return (w.sewerLook = { checks, rooms: [...ids], lamps: lamps.length, edges: edges.length, baked, groups: Gs.size, stubs: stubsMoved, standing, walk: (x, y) => walk(K(x, y)) });
+    let bricks = 0;
+    for (const G of Gs) {
+        const o = G.mesh;
+        if (!o || !Array.isArray(o.material))
+            continue;
+        const geo = o.geometry, g0 = geo.groups.filter(g => g.materialIndex === 0 && g.count), rest = geo.groups.filter(g => g.materialIndex !== 0 && g.count);
+        if (!g0.length || geo.index)
+            continue;
+        const bg = new T.BufferGeometry();
+        for (const n of Object.keys(geo.attributes)) {
+            const a = geo.attributes[n], k = a.itemSize, out = new Float32Array(g0.reduce((t, g) => t + g.count, 0) * k);
+            let at = 0;
+            for (const g of g0) {
+                out.set(a.array.subarray(g.start * k, (g.start + g.count) * k), at);
+                at += g.count * k;
+            }
+            bg.setAttribute(n, new T.BufferAttribute(out, k));
+        }
+        const m = new T.Mesh(bg, o.material[0]), h = new T.Group();
+        m.castShadow = o.castShadow;
+        m.receiveShadow = o.receiveShadow;
+        m.userData.inkKey = o.userData.inkKey;
+        m.position.copy(o.position);
+        h.add(m);
+        h.userData.dynamic = true;
+        G.g.add(h);
+        G.brick = h;
+        bricks++;
+        if (rest.length)
+            geo.groups = rest;
+        else
+            o.visible = false;
+    }
+    return (w.sewerLook = { bricks, light, lampsAt: lamps.map(L => [L.wx, L.wz]), checks, rooms: [...ids], lamps: lamps.length, edges: edges.length, baked, groups: Gs.size, stubs: stubsMoved, standing, walk: (x, y) => walk(K(x, y)) });
 }
 ;
 /* view3d/core.js */
@@ -37781,7 +37820,7 @@ function view3dCore(opts) {
                 where = '|' + Math.floor((v.x - (from ? from[0] : 0)) / chunk) + ',' + Math.floor((v.z - (from ? from[1] : 0)) / chunk);
             }
             for (const gr of groups) {
-                const mat = mats[gr.materialIndex] || mats[0], paint = plain(mat), k = (paint ? [mat.type, mat.side, mat.depthWrite, mat.toneMapped, mat.polygonOffset, mat.gradientMap ? mat.gradientMap.uuid : 0].join(',') : sig(mat)) + '|' + (ni ? 1 : 0) + (mask ? 1 : 0) + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + '|' + (o.renderOrder || 0) + where;
+                const mat = mats[gr.materialIndex] || mats[0], paint = plain(mat), k = (paint ? [mat.type, mat.side, mat.depthWrite, mat.toneMapped, mat.polygonOffset, mat.gradientMap ? mat.gradientMap.uuid : 0, mat.userData.lair || ''].join(',') : sig(mat)) + '|' + (ni ? 1 : 0) + (mask ? 1 : 0) + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + '|' + (o.renderOrder || 0) + where;
                 let b = buckets.get(k);
                 if (!b) {
                     let m2 = mat;
@@ -38096,8 +38135,11 @@ function view3dCore(opts) {
         built = countMeshes();
         for (const id of world.order)
             mergeStill(world.rooms[id].g, { chunk: CHUNK, from: world.rooms[id].rec.bb, copy: true });
-        for (const G of world.groups)
+        for (const G of world.groups) {
             mergeStill(G.g, { chunk: CHUNK * 2, copy: true });
+            if (G.brick)
+                mergeStill(G.brick, { chunk: CHUNK * 2, copy: true });
+        }
         for (const q of world.sentries)
             mergeStill(q.head);
         mergeStill(world.rest, { copy: true });
@@ -54433,6 +54475,264 @@ function leaguePower(f, on, calm) {
     return Math.max(0, Math.min(1, k));
 }
 ;
+/* view3d/lair.js */
+const LAIR3D = { rows: 0.4, deep: 0.3, jut: 0.55, sky: 0.3, lip: 0.42, crystals: 0.15, glow: 0.95, tall: 3.1, long: 9.7, slice: 14,
+    layers: ['#52477a', '#7c6ca8', '#9d8bc2', '#62538c', '#ad9acb', '#574a80', '#8876b2'], shard: 1.25 };
+function lairColumns(pos, nor) {
+    const by = new Map(), R = v => Math.round(v * 100) / 100;
+    for (let i = 0; i + 17 < pos.length; i += 18) {
+        let y0 = 1e9, y1 = -1e9;
+        for (let k = 1; k < 18; k += 3) {
+            y0 = Math.min(y0, pos[i + k]);
+            y1 = Math.max(y1, pos[i + k]);
+        }
+        if (y1 - y0 < 0.01)
+            continue;
+        const l = Math.hypot(nor[i], nor[i + 2]) || 1, n = [nor[i] / l, nor[i + 2] / l], r = [n[1], -n[0]];
+        let a = null, b = null, lo = 1e9, hi = -1e9;
+        for (let k = 0; k < 18; k += 3) {
+            const x = pos[i + k], z = pos[i + k + 2], s = x * r[0] + z * r[1];
+            if (s < lo) {
+                lo = s;
+                a = [x, z];
+            }
+            if (s > hi) {
+                hi = s;
+                b = [x, z];
+            }
+        }
+        if (hi - lo < 0.02)
+            continue;
+        const key = [R(a[0]), R(a[1]), R(b[0]), R(b[1]), R(n[0]), R(n[1])].join(',');
+        let q = by.get(key);
+        if (!q)
+            by.set(key, q = []);
+        q.push({ p: a, q: b, n, y0, y1 });
+    }
+    const out = [];
+    for (const q of by.values()) {
+        q.sort((a, b) => a.y0 - b.y0);
+        let c = null;
+        for (const e of q) {
+            if (c && e.y0 <= c.y1 + 0.03)
+                c.y1 = Math.max(c.y1, e.y1);
+            else
+                out.push(c = e);
+        }
+    }
+    return out;
+}
+function view3dLair(T, o) {
+    const W = o.world, L3 = LAIR3D, look = W.sewerLook, rnd = (x, z, k) => { const h = Math.sin(x * 12.9898 + z * 78.233 + (k || 0) * 37.719) * 43758.5453; return h - Math.floor(h); };
+    const swell = (x, z, y) => Math.sin(x * 1.31 + z * 0.73 + y * 1.9) * 0.5 + Math.sin(x * 0.37 - z * 1.13 + y * 0.81 + 1.3) * 0.35 + Math.sin(-x * 0.93 + z * 0.47 - y * 2.6 + 4.1) * 0.15, wave = (x, z) => Math.sin(x * 0.9 + z * 0.61) * 0.09 + Math.sin(x * 2.1 - z * 1.7 + 0.7) * 0.04;
+    const lin = h => new T.Color(h).convertSRGBToLinear(), PAL = L3.layers.map(lin), WHITE = new T.Color(1, 1, 1), BARE = [0.95, 0.03], K = p => Math.round(p[0] * 50) + ',' + Math.round(p[1] * 50);
+    let todo = null, made = [], tris = 0, shards = 0, on = false, mat = null, ends = null, mids = null, loaded = 0;
+    const maps = {}, pics = ['rock', 'rockglow', 'floor', 'floorglow'];
+    function start() {
+        todo = [];
+        ends = new Map();
+        mids = new Map();
+        for (const G of W.groups) {
+            if (!G.brick)
+                continue;
+            const cols = lairColumns(G.face.pos, G.face.nor);
+            if (!cols.length)
+                continue;
+            todo.push([G, cols]);
+            for (const c of cols) {
+                const mk = Math.round((c.p[0] + c.q[0]) / 2) + ',' + Math.round((c.p[1] + c.q[1]) / 2);
+                let mq = mids.get(mk);
+                if (!mq)
+                    mids.set(mk, mq = []);
+                mq.push(c);
+                for (const e of [c.p, c.q]) {
+                    const k = K(e);
+                    let q = ends.get(k);
+                    if (!q)
+                        ends.set(k, q = []);
+                    q.push(c);
+                }
+            }
+        }
+        for (const n of pics) {
+            const i = new Image();
+            i.onload = () => { const t = maps[n] = new T.Texture(i); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding; t.anisotropy = 2; t.needsUpdate = true; loaded++; };
+            i.src = o.src(n);
+        }
+    }
+    function thinOf(w) { if (w.thin !== undefined)
+        return w.thin; const n = w.n, mx = (w.p[0] + w.q[0]) / 2, mz = (w.p[1] + w.q[1]) / 2; w.thin = w.y1 - w.y0 < 0.5; if (!w.thin)
+        for (let a = -1; a <= 1 && !w.thin; a++)
+            for (let b = -1; b <= 1 && !w.thin; b++)
+                for (const e of mids.get(Math.round(mx) + a + ',' + (Math.round(mz) + b)) || []) {
+                    if (e === w || e.n[0] * n[0] + e.n[1] * n[1] > -0.9)
+                        continue;
+                    const bx = mx - (e.p[0] + e.q[0]) / 2, bz = mz - (e.p[1] + e.q[1]) / 2, d = bx * n[0] + bz * n[1];
+                    if (d > 0 && d < 0.4 && Math.abs(bx * n[1] - bz * n[0]) < 0.6) {
+                        w.thin = true;
+                        break;
+                    }
+                } return w.thin; }
+    function rock(G, cols) {
+        const top = cols.reduce((t, c) => Math.max(t, c.y1), -1e9), P = [], N = [], U = [], C = [], O = [], c = new T.Color();
+        const fold = y => { const m = ((y / L3.tall) % 2 + 2) % 2; return 0.075 + 0.915 * (m > 1 ? 2 - m : m); }, vat = look.light;
+        for (const w of cols) {
+            const { p, q, n, y0, y1 } = w, r = [n[1], -n[0]], len = Math.hypot(q[0] - p[0], q[1] - p[1]), H = y1 - y0, mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2;
+            const thin = thinOf(w), lampHere = look.lampsAt.some(l => Math.hypot(l[0] - mx, l[1] - mz) < 0.75), deep = thin ? 0 : L3.deep, deepAt = (x, z) => { let k = 1; for (const l of look.lampsAt)
+                k = Math.min(k, Math.max(0, (Math.hypot(l[0] - x, l[1] - z) - 0.4) / 0.8)); return deep * (0.25 + 0.75 * k); };
+            const on1 = e => { const k = ends.get(K(e)) || []; const m = k.find(b => b !== w && b.n[0] * n[0] + b.n[1] * n[1] > 0.85 && Math.abs(b.y0 - y0) < 0.05 && Math.abs(b.y1 - y1) < 0.05 && thinOf(b) === thin); return m || null; }, A = on1(p), B = on1(q);
+            const nA = A ? [(n[0] + A.n[0]) / 2, (n[1] + A.n[1]) / 2] : n, nB = B ? [(n[0] + B.n[0]) / 2, (n[1] + B.n[1]) / 2] : n, sky = y1 > top - 0.03 && !thin && H > 0.9 ? L3.sky : 0, skyAt = (x, z) => y1 + (sky ? 0.03 + sky * (0.5 + 0.5 * swell(x * 2.1, z * 2.1, 0)) + sky * 0.7 * rnd(Math.round(x * 20), Math.round(z * 20), 5) : 0);
+            const CO = len < 0.45 ? 1 : len < 1.15 ? 3 : 4;
+            const at = (s, y, d) => { const nx = n[0] + (s < 0.5 ? (nA[0] - n[0]) * (1 - 2 * s) : (nB[0] - n[0]) * (2 * s - 1)), nz = n[1] + (s < 0.5 ? (nA[1] - n[1]) * (1 - 2 * s) : (nB[1] - n[1]) * (2 * s - 1)); return [p[0] + (q[0] - p[0]) * s + nx * d, y, p[1] + (q[1] - p[1]) * s + nz * d]; };
+            const u0 = p[0] * r[0] + p[1] * r[1], tri = (a, b, e, col, uv, fade) => {
+                const ax = b[0] - a[0], ay = b[1] - a[1], az = b[2] - a[2], bx = e[0] - a[0], by = e[1] - a[1], bz = e[2] - a[2];
+                let x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx;
+                const l = Math.hypot(x, y, z);
+                if (l < 1e-7)
+                    return;
+                x /= l;
+                y /= l;
+                z /= l;
+                const cx = (a[0] + b[0] + e[0]) / 3, cy = (a[1] + b[1] + e[1]) / 3, cz = (a[2] + b[2] + e[2]) / 3, dd = (cx - p[0]) * n[0] + (cz - p[1]) * n[1], g = vat(cx + n[0] * (0.03 - dd), cy, cz + n[1] * (0.03 - dd), x, y, z);
+                for (const v of [a, b, e]) {
+                    const f = fade && fade.includes(v) ? 0.07 : 1;
+                    P.push(v[0], v[1], v[2]);
+                    N.push(x, y, z);
+                    C.push(col.r * g[0] * f, col.g * g[1] * f, col.b * g[2] * f);
+                    O.push(n[0], n[1]);
+                    if (uv)
+                        U.push(uv[0], uv[1]);
+                    else
+                        U.push((v[0] * r[0] + v[2] * r[1]) / L3.long, fold(v[1] + 2));
+                }
+                tris++;
+            };
+            const quad = (a, b, e, f, col) => { tri(a, b, e, col); tri(a, e, f, col); }, plain = (a, b, e, f, col) => { tri(a, b, e, col, BARE); tri(a, e, f, col, BARE); }, shade = (k, m) => { const q0 = PAL[((k % 7) + 7) % 7]; return c.setRGB(q0.r * m, q0.g * m, q0.b * m).clone(); };
+            const ys = [null];
+            let k0 = null;
+            for (let k = Math.ceil((y0 + 0.16) / L3.rows); k * L3.rows < y1 - 0.14; k++) {
+                if (k0 === null)
+                    k0 = k;
+                ys.push(k * L3.rows);
+            }
+            ys.push(null);
+            if (k0 === null)
+                k0 = Math.floor(y0 / L3.rows) + 1;
+            const RO = ys.length - 1, V = [];
+            const yAt = (j, s) => { if (j === 0)
+                return y0; const x = p[0] + (q[0] - p[0]) * s, z = p[1] + (q[1] - p[1]) * s; if (j === RO)
+                return skyAt(x, z); return ys[j] + (thin ? 0 : wave(x, z)); };
+            for (let j = 0; j <= RO; j++) {
+                const row = [];
+                for (let i = 0; i <= CO; i++) {
+                    const s = i / CO, y = yAt(j, s), x = p[0] + (q[0] - p[0]) * s, z = p[1] + (q[1] - p[1]) * s, edge = (i === 0 && !A) || (i === CO && !B), d = j === 0 || j === RO || edge ? 0 : -deepAt(x, z) * (0.55 + 0.45 * swell(x * 1.5, z * 1.5, y * 1.4));
+                    row.push(at(s, y, d));
+                }
+                V.push(row);
+            }
+            for (let j = 0; j < RO; j++) {
+                const col = shade(k0 - 1 + j, 1);
+                for (let i = 0; i < CO; i++)
+                    quad(V[j][i], V[j][i + 1], V[j + 1][i + 1], V[j + 1][i], col);
+            }
+            if (sky) {
+                const col = shade(k0 - 1 + RO, 1.05), D = L3.lip;
+                for (let i = 0; i < CO; i++) {
+                    const s = i / CO, s2 = (i + 1) / CO;
+                    const e = at(s2, y1 + 0.012, -D), f = at(s, y1 + 0.012, -D), top2 = [e, f];
+                    tri(V[RO][i], V[RO][i + 1], e, col, BARE, top2);
+                    tri(V[RO][i], e, f, col, BARE, top2);
+                }
+            }
+            if (!thin && !lampHere && len > 0.7)
+                for (let j = 1; j < RO - 1; j++) {
+                    if (rnd(mx * 3.1 + j, mz * 2.7 - j, 11) > L3.jut)
+                        continue;
+                    const s0 = 0.06 + rnd(mx, mz + j, 12) * 0.45, s1 = Math.min(0.94, s0 + 0.28 + rnd(mx + j, mz, 13) * 0.55), e = 0.05 - 0.12 * rnd(mx - j, mz, 14), h = k => rnd(mx + k, mz - k, j + 15) - 0.5, back = -deep - 0.06, col = shade(k0 - 1 + j, 1.08), hi = shade(k0 - 1 + j, 1.35), lo = shade(k0 - 1 + j, 0.62), sd = shade(k0 - 1 + j, 0.85);
+                    const yb0 = yAt(j, s0), yb1 = yAt(j, s1), yt0 = yAt(j + 1, s0), yt1 = yAt(j + 1, s1), b0 = at(s0, yb0, back), b1 = at(s1, yb1, back), t0 = at(s0, yt0, back), t1 = at(s1, yt1, back), f0 = at(s0, yb0 + h(1) * 0.05, e + h(2) * 0.06), f1 = at(s1, yb1 + h(3) * 0.05, e + h(4) * 0.06), g0 = at(s0, yt0 + h(5) * 0.05, e - 0.02 + h(6) * 0.05), g1 = at(s1, yt1 + h(7) * 0.05, e - 0.02 + h(8) * 0.05);
+                    quad(f0, f1, g1, g0, col);
+                    plain(g0, g1, t1, t0, hi);
+                    plain(b0, b1, f1, f0, lo);
+                    plain(b0, f0, g0, t0, sd);
+                    plain(f1, b1, t1, g1, sd);
+                }
+            if (!thin && !lampHere && H > 1.4 && len > 0.7 && rnd(mx * 1.7, mz * 2.3, 31) < L3.crystals) {
+                const yc = y0 + H * ((rnd(mx, mz, 32) < 0.5 ? 0.36 : 0.66) + 0.06 * rnd(mx, mz, 33)), hue = Math.floor(rnd(Math.floor(mx / 6), Math.floor(mz / 6), 34) * 3), num = 3 + Math.floor(rnd(mx, mz, 35) * 3);
+                for (let i = 0; i < num; i++) {
+                    const a = rnd(mx + i, mz, 36) * 2 - 1, up = -0.15 + 1.0 * rnd(mx, mz + i, 37), dir = [n[0] * 0.75 + r[0] * a * 0.75, up, n[1] * 0.75 + r[1] * a * 0.75], l = Math.hypot(...dir), D = dir.map(e => e / l), R1 = (0.045 + 0.05 * rnd(mx - i, mz, 38)) * L3.shard, L1 = (0.18 + 0.2 * rnd(mx, mz - i, 39)) * L3.shard;
+                    let S = [D[1] * n[1] - 0, D[2] * n[0] - D[0] * n[1], -D[1] * n[0]];
+                    {
+                        const q0 = Math.hypot(...S) || 1;
+                        S = S.map(e => e / q0);
+                    }
+                    const Q = [D[1] * S[2] - D[2] * S[1], D[2] * S[0] - D[0] * S[2], D[0] * S[1] - D[1] * S[0]], base = at(0.5 + a * 0.12, yc, -deep * 0.8), len2 = L1 + deep * 0.8, ring = (t, k) => { const e = []; for (let m = 0; m < 5; m++) {
+                        const g = m / 5 * Math.PI * 2 + i;
+                        e.push([0, 1, 2].map(x => base[x] + D[x] * t + (S[x] * Math.cos(g) + Q[x] * Math.sin(g)) * R1 * k));
+                    } return e; };
+                    const E0 = ring(0, 0.8), E1 = ring(len2 * 0.72, 1), tip = [0, 1, 2].map(x => base[x] + D[x] * len2), cell = m => [((hue + (i === 1 ? 1 : 0)) % 3 * 3 + m + 0.5) / 10, 0.03];
+                    for (let m = 0; m < 5; m++) {
+                        const m2 = (m + 1) % 5, tone = [0, 1, 2, 1, 1][m];
+                        tri(E0[m], E0[m2], E1[m2], WHITE, cell(tone));
+                        tri(E0[m], E1[m2], E1[m], WHITE, cell(tone));
+                        tri(E1[m], E1[m2], tip, WHITE, cell([0, 0, 1, 2, 1][m]));
+                    }
+                    shards++;
+                }
+            }
+        }
+        if (!P.length)
+            return;
+        const g = new T.BufferGeometry(), at2 = (n, a, k) => { const b = new T.Float32BufferAttribute(a, k); b.onUpload(function () { this.array = null; }); g.setAttribute(n, b); };
+        at2('position', P, 3);
+        at2('normal', N, 3);
+        at2('uv', U, 2);
+        at2('color', C, 3);
+        at2('wn', O, 2);
+        g.computeBoundingBox();
+        g.computeBoundingSphere();
+        if (!mat)
+            mat = new T.MeshStandardMaterial({ map: maps.rock, emissiveMap: maps.rockglow, emissive: new T.Color(1, 1, 1), emissiveIntensity: L3.glow, vertexColors: true, roughness: 0.9 });
+        const m = new T.Mesh(g, mat), h = new T.Group();
+        m.castShadow = m.receiveShadow = true;
+        m.userData.inkKey = 'wall';
+        h.add(m);
+        if (!mat.userData.toon) {
+            o.toon(h);
+            mat = m.material;
+            mat.userData.toon = true;
+            o.patch(mat);
+        }
+        o.tag(h);
+        if (o.wrap)
+            o.wrap(h);
+        h.visible = false;
+        G.g.add(h);
+        made.push([G, h]);
+    }
+    return { get on() { return on; }, get ready() { return !!todo && !todo.length && loaded === pics.length; }, get tris() { return tris; }, get shards() { return shards; }, get maps() { return maps; }, get made() { return made; }, get left() { return todo ? todo.length : -1; },
+        tick(deal, built) {
+            if (!todo && (deal || built))
+                start();
+            if (todo && todo.length && loaded === pics.length)
+                for (let i = 0; i < (built ? L3.slice * 3 : L3.slice) && todo.length; i++) {
+                    const [G, cols] = todo.pop();
+                    rock(G, cols);
+                }
+            const want = !!built && !!todo && !todo.length && loaded === pics.length;
+            if (want !== on) {
+                on = want;
+                for (const [G, h] of made)
+                    h.visible = on;
+                for (const G of W.groups)
+                    if (G.brick)
+                        G.brick.visible = !on;
+            }
+            return on;
+        } };
+}
+if (typeof module !== 'undefined')
+    module.exports = { LAIR3D, lairColumns, view3dLair };
+;
 /* view3d/dummy.js */
 function view3dDummy(T) {
     const std = (c, rough, metal) => new T.MeshStandardMaterial({ color: new T.Color(c), roughness: rough, metalness: metal || 0 });
@@ -56943,12 +57243,23 @@ const GAMEVIEW = (function () {
         for (const q of bub)
             q.b.position.y = span[0] + ((q.y - span[0] + f0 / 60 * q.v) % (span[1] - span[0]));
     }
+    const LAIRU = { lairOn: { value: 0 }, tLair: { value: null }, tLairG: { value: null } }, LAIRT = 'uniform float lairOn;\nvec3 lairTint(vec3 c, float k) { return mix(c, dot(c, vec3(0.34, 0.46, 0.2)) * vec3(0.94, 0.78, 1.36), k * lairOn); }\n';
+    function lairFloor(sh) {
+        lightPatch(sh);
+        Object.assign(sh.uniforms, LAIRU);
+        sh.vertexShader = 'varying vec2 vLF;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvLF = (modelMatrix * vec4(transformed, 1.0)).xz;');
+        sh.fragmentShader = 'uniform float lairOn; uniform sampler2D tLair; uniform sampler2D tLairG; varying vec2 vLF;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec2 lairUv = vec2(vLF.x / 9.7, -vLF.y / 4.85); if (lairOn > 0.5) diffuseColor.rgb *= sRGBToLinear(texture2D(tLair, lairUv)).rgb; else {\n#include <map_fragment>\n}').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (lairOn > 0.5) totalEmissiveRadiance += sRGBToLinear(texture2D(tLairG, lairUv)).rgb;');
+    }
+    function lairStone(sh) { lightPatch(sh); sh.uniforms.lairOn = LAIRU.lairOn; sh.fragmentShader = LAIRT + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = lairTint(diffuseColor.rgb, 0.92);'); }
+    function lairPlain(sh) { lightPatch(sh); sh.uniforms.lairOn = LAIRU.lairOn; sh.fragmentShader = LAIRT + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = lairTint(diffuseColor.rgb, 0.7);'); }
+    function lairRock(sh) { lightPatch(sh); sh.vertexShader = 'attribute vec2 wn;\n' + sh.vertexShader.replace('(mat3(modelMatrix) * normal).xz * 0.6', 'wn * 0.6'); }
+    const LAIRP = { floor: lairFloor, stone: lairStone, plain: lairPlain };
     const patched = new Set();
     world.g.traverse(o => { if (!o.isMesh)
         return; for (const m of [].concat(o.material))
         if (m && !m.isShaderMaterial && !patched.has(m)) {
             patched.add(m);
-            m.onBeforeCompile = lightPatch;
+            m.onBeforeCompile = LAIRP[m.userData.lair] || lightPatch;
         } });
     const STAGE = { sunk: false, floor: null, mats: new Map(), sets: new Map(), seen: -1, set: null, solids: null, broke: null, look: null, rim: undefined };
     function stageSolid(id) { if (!STAGE.solids) {
@@ -58173,6 +58484,34 @@ const GAMEVIEW = (function () {
                 console.warn('the 3D view draws no league: ' + ((e && e.message) || e));
         }
     }
+    let LAIR = null;
+    function lairTick(V) {
+        if (bad.has('lair') || !V || !world.sewerLook || !world.sewerLook.bricks)
+            return;
+        try {
+            if (!LAIR)
+                LAIR = view3dLair(T, { world, src: n => GM.lairSrc(n), toon: g => toonify(g, look.grad, { sat: 1.0 }), tag: tagInk, wrap: h => { if (LOW)
+                        LOW.wrap(h); }, patch: m => { m.onBeforeCompile = lairRock; } });
+            const on = LAIR.tick(!!V.deal, !!V.built);
+            if (on && !LAIRU.lairOn.value) {
+                LAIRU.tLair.value = LAIR.maps.floor;
+                LAIRU.tLairG.value = LAIR.maps.floorglow;
+            }
+            LAIRU.lairOn.value = on ? 1 : 0;
+        }
+        catch (e) {
+            bad.add('lair');
+            LAIRU.lairOn.value = 0;
+            for (const G of world.groups)
+                if (G.brick)
+                    G.brick.visible = true;
+            if (LAIR)
+                for (const [, h] of LAIR.made)
+                    h.visible = false;
+            if (typeof console !== 'undefined' && console.warn)
+                console.warn('the 3D view draws no lair: ' + ((e && e.stack) || e));
+        }
+    }
     const POWER = { was: null, on: null, calm: typeof matchMedia === 'function' && !!(matchMedia('(prefers-reduced-motion: reduce)') || {}).matches };
     function leaguePowerTick(V, f0) { const built = !!(V && V.built); if (built && POWER.was === false)
         POWER.on = f0; if (V)
@@ -58675,6 +59014,7 @@ const GAMEVIEW = (function () {
                         clinicBot(r);
             noRefunds(GM.noRefunds);
             leagueRing(GM.league, f0);
+            lairTick(GM.league);
             leaguePowerTick(GM.league, f0);
             mudPups(f0);
             const BP = GM.mudpup;
@@ -58908,7 +59248,7 @@ const GAMEVIEW = (function () {
         hides(x, y, up, rm) { if (!LOW || !LOW.k())
             return false; const h = GM.liftPx(x, y) / UPX; return LOW.below(x, h, y, up || 0) || LOW.far(x, y, rm) || lowOccluded(x, y, h + (up || 0)); },
         owns(o, k) { return ATT.owns(o, k); },
-        covers(id) { return !!world.rooms[id]; }, get pups() { return PUPS; }, get league() { return RING; }, get power() { return LU.power.value.z; }, darkAt, darkOf(u) { const b = live.get(u); return b && b.dark ? b.dark.value : null; },
+        covers(id) { return !!world.rooms[id]; }, get pups() { return PUPS; }, get league() { return RING; }, get power() { return LU.power.value.z; }, get lair() { return LAIR; }, darkAt, darkOf(u) { const b = live.get(u); return b && b.dark ? b.dark.value : null; },
         evolveRoom(cv) { return view3dEvolveRoom({ canvas: cv, JOBS, sharp: state.sharp }); },
         indexStage(cv) { return view3dIndexStage({ canvas: cv, JOBS, sharp: state.sharp }); },
         titleStage(cv) { return view3dTitleStage({ canvas: cv, JOBS, sharp: state.sharp }); },

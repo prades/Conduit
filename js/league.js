@@ -84,8 +84,8 @@ function _lgDoors() { for (const id of LEAGUE.order) if (_lgSolid(id) && typeof 
 // ── WHAT THE 3D VIEW DRAWS (view3d/gamemap.js `league`): him on the rail, the piece you carry, the pieces brought, the place done up ──
 function leagueView() {
     if (!leagueHere()) return null; const Q = leagueState(), R = LEAGUE.rail;
-    const V = _lg.view || (_lg.view = { sq: { id: "league_sq", x: R[0], y: R[1], up: R[2], dir: Math.PI / 2, talk: 0, hop: 0 }, carry: "", pieces: [], built: false, mood: "drinking" });
-    V.carry = Q.carry; V.pieces = _lgList(Q.brought); V.built = leagueBuilt(); return V;
+    const V = _lg.view || (_lg.view = { sq: { id: "league_sq", x: R[0], y: R[1], up: R[2], dir: Math.PI / 2, talk: 0, hop: 0 }, carry: "", pieces: [], built: false, mood: "drinking", deal: false });
+    V.deal = !!Q.yesAt || !!Q.builtAt; V.carry = Q.carry; V.pieces = _lgList(Q.brought); V.built = leagueBuilt(); return V;
 }
 // THE CROWD OF TWO (js/circuit.js _ciGlide): BRAK and GRAVEL by the rail while he talks; true while one of them is his
 function leagueWatching(r) { return _lg.crowd > 0 && !!LEAGUE.seats[r.id] && r._lgSeat === true; }

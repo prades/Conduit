@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — The Underground turns into a lair when the league is built
+- **The owner:** "The idea is to change the olive looking brick to something more a kin to secret underneath lair"; of three drafts, "A, CARVED OUT" (passed over: B, THE BASE; C, THE BACK ROOM), and "all of it, once the league is built" (passed over: Round Junction only; all of it from the start); then "Can you add the rock walls from the arena into the new walls".
+- **So:** an olive sewer until the league goes up, then the arena's rock in black-violet with glowing crystal on every wall, and flagstone floors.
+- **Status:** implemented on the branch `claude/sharp-meitner-whvn59`, not stamped. `FACILITY-CIRCUIT.md` §0.L.
+
 ### 2026-12-29 — The Underground's bridges: the first one larger and finer, two makeshift, one built in
 - **The owner:** "I would like some makeshift bridges across the channel and maybe one more structurally fit or structurally incorporated one"; "Bad spot but god design" (the raft, moved); "Only spot I really need" (the raft and the stone one), "This too yes" (the planks); "Make the original bridge next to the entrance larger and more polished".
 - **So:** THE BRIDGE by the West Entrance four tiles wide in cut stone with lanterns; the planks, the raft over the West Channel's mouth and the stone arch; the scrap-iron one by Round Junction taken out.

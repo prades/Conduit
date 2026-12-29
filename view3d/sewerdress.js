@@ -141,6 +141,8 @@ function sewerDress(w, lab) {
     stubTop: new T.MeshStandardMaterial({ map: capTex, roughness: 0.9, vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }), capEdge: std('#aaa798', { roughness: 0.85 }), sdMass: std('#33332d', { roughness: 0.9 }), riser: new T.MeshStandardMaterial({ map: stubSideTex, roughness: 0.85, vertexColors: true }),
   };
   M.decal.userData.noInk = true;
+  // (what each kind of stone turns into once the league is built, view3d/lair.js: the floor, the pictured stone, the plain stone; the walls' brick is taken out below)
+  M.floor.userData.lair = 'floor'; for (const k of ['bank', 'capT', 'stubSide', 'stubTop', 'riser']) M[k].userData.lair = 'stone'; for (const k of ['cap', 'curb', 'capEdge', 'sdMass', 'stoneArch', 'stub']) M[k].userData.lair = 'plain';
   const hex = m => m && m.color ? m.color.getHexString() : '';
   // the floor builder's own steel and amber (design/style-evolution/live/floor.js, in linear light), and the arch's dark: rusted iron and rusted steel, stone
   const RECOL = { '526377': M.iron, '0b0f15': M.rust, '05080b': M.iron, '400604': M.rustLt, 'e2700a': M.rustLt, '1e2126': M.stoneArch };
@@ -641,5 +643,9 @@ function sewerDress(w, lab) {
       const m = new T.Mesh(geo, mat); m.position.copy(f.position); m.rotation.copy(f.rotation); m.scale.copy(f.scale); m.userData.noInk = true; m.userData.hexTiles = true; m.renderOrder = 1; f.parent.add(m); hexTiles++; }
     for (const t of hexTops) { const geo = t.geometry.clone(), v = new T.Vector3(); t.updateWorldMatrix(true, false); for (let i = 0; i < geo.attributes.position.count; i++) { v.fromBufferAttribute(geo.attributes.position, i).applyMatrix4(t.matrixWorld); geo.attributes.uv.setXY(i, v.x, v.z / Math.sqrt(3)); } const m = new T.Mesh(geo, mat); m.userData.noInk = m.userData.hexTiles = true; m.renderOrder = 1; t.parent.add(m); } } }   // (the stone bridges' floors: the walkways' own hexes, by where they are on the map)
   checks.hexTiles = hexTiles; checks.bridges = bridges3;
-  return (w.sewerLook = { checks, rooms: [...ids], lamps: lamps.length, edges: edges.length, baked, groups: Gs.size, stubs: stubsMoved, standing, walk: (x, y) => walk(K(x, y)) });
+  // ── THE BRICK APART (view3d/lair.js): each wall group's faces a solid of their own on the same group, so they can go when the lair's rock takes their place (their tops and the filled space stay)
+  let bricks = 0; for (const G of Gs) { const o = G.mesh; if (!o || !Array.isArray(o.material)) continue; const geo = o.geometry, g0 = geo.groups.filter(g => g.materialIndex === 0 && g.count), rest = geo.groups.filter(g => g.materialIndex !== 0 && g.count); if (!g0.length || geo.index) continue;
+    const bg = new T.BufferGeometry(); for (const n of Object.keys(geo.attributes)) { const a = geo.attributes[n], k = a.itemSize, out = new Float32Array(g0.reduce((t, g) => t + g.count, 0) * k); let at = 0; for (const g of g0) { out.set(a.array.subarray(g.start * k, (g.start + g.count) * k), at); at += g.count * k; } bg.setAttribute(n, new T.BufferAttribute(out, k)); }
+    const m = new T.Mesh(bg, o.material[0]), h = new T.Group(); m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; m.userData.inkKey = o.userData.inkKey; m.position.copy(o.position); h.add(m); h.userData.dynamic = true; G.g.add(h); G.brick = h; bricks++; if (rest.length) geo.groups = rest; else o.visible = false; }
+  return (w.sewerLook = { bricks, light, lampsAt: lamps.map(L => [L.wx, L.wz]), checks, rooms: [...ids], lamps: lamps.length, edges: edges.length, baked, groups: Gs.size, stubs: stubsMoved, standing, walk: (x, y) => walk(K(x, y)) });
 }

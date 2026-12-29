@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Not stamped · branch `claude/sharp-meitner-whvn59` · THE UNDERGROUND BECOMES A LAIR
+- **The owner:** "The idea is to change the olive looking brick to something more a kin to secret underneath lair"; picked "A, CARVED OUT" and "all of it, once the league is built"; "Can you add the rock walls from the arena into the new walls".
+- **The day the league is built, every olive wall of The Underground is carved rock:** the arena's, its layers, its slabs that jut out and its broken tops, in black-violet, with pink and teal crystal glowing in the cracks. The floors are wet flagstones under the same hexes, the curbs, steps and banks violet to match. Until then it is the sewer it was.
+- **Nothing is in a new place:** the rock is cut into the walls, so pipes, lamps and people stand where they stood.
+- **Cost, measured in the test browser:** about a twentieth more draws a frame before the league is built, about a tenth after; four small pictures (about 100 KB), fetched only once SIDE QUEST's deal is on. Not measured on an iPad.
+- **The agent's, PROVISIONAL:** the colours, the crystals and every number (`FACILITY-CIRCUIT.md` §0.L; `view3d/lair.js`; `tests/lair.js`; `design/league/lair.jpg`, the three drafts `design/league/lair-drafts.jpg`).
+
 ### Not stamped · branch `claude/sharp-meitner-whvn59` · THE LEAGUE TAKES THE POWER
 - **The owner:** "When the new area is constructed, it draws so much power that the lights, dim and flicker in the underground all around except the New area"; "Now the robots need darker sprites for the dark areas".
 - **Once the league's grotto is up, The Underground's lights are low and flutter,** everywhere but Round Junction, which you can see glowing from the channel. As it comes on, the rest goes nearly black for a second, then struggles back.
