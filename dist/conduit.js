@@ -55640,7 +55640,7 @@ function _cfBuild(html) {
             if (tn)
                 r.setAttribute("data-n", String(tn));
             const un = typeof uniformOn === "function" && uniformOn() && typeof uniUndoFace === "function";
-            if (un && (c.classList.contains("held") || c.classList.contains("done"))) {
+            if (un && (c.classList.contains("held") || c.classList.contains("done")) && !uniStepLeft(f)) {
                 const s = document.createElement("span");
                 s.className = "un-slide";
                 s.innerHTML = uniSlideWords();
@@ -58748,8 +58748,8 @@ function _uniGemHold(ev, g, f) {
     window.addEventListener("pointerup", up, true);
     window.addEventListener("pointercancel", up, true);
 }
-function uniSpent(f) { return !!f && typeof _cfMayReset === "function" && _cfMayReset(f) && typeof _cbSpent === "function" && _cbSpent(f) && !_uniStep(f); }
-function _uniStep(f) { return typeof gearStep === "function" && gearStep(f) > 0; }
+function uniSpent(f) { return !!f && typeof _cfMayReset === "function" && _cfMayReset(f) && typeof _cbSpent === "function" && _cbSpent(f) && !uniStepLeft(f); }
+function uniStepLeft(f) { return typeof gearStep === "function" && gearStep(f) > 0; }
 const UNI_SLIDE = { go: 0.62, tile: 84, step: 55, burst: 260 };
 function uniSlideWords() { return '<i class="un-chv" aria-hidden="true"><b></b><b></b><b></b></i>SLIDE TO UNDO'; }
 let _uniSlideAt = 0;
@@ -58878,7 +58878,7 @@ function uniSlideTile(ev, f, ch, n) {
 function uniUndoFace() { return '<svg class="un-emb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UNI_EMB.cbUndo + "</svg><b>UNDO</b>"; }
 const UNI_EMB = { cbRun: '<path d="M6 21V4M6 5H18L15 9.5L18 14H6" fill="rgba(255,255,255,0.25)"/>', cbEnd: '<path d="M5 5L13 12L5 19Z" fill="rgba(255,255,255,0.25)"/><path d="M18 5V19"/>', cbUndo: '<path d="M8.5 4.5L4 9L8.5 13.5"/><path d="M4.5 9H14a5.5 5.5 0 0 1 0 11H9"/>' };
 const UNI_ACT = { cbUndo: ["undo", "UNDO"], cbRun: ["surrender", "SURRENDER"], cbEnd: ["endturn", "END TURN"] };
-function uniMovesLeft() { return typeof _cbSquad === "function" && typeof _cbSpent === "function" ? _cbSquad().filter(f => f && !f.dead && f.health > 0 && (!_cbSpent(f) || _uniStep(f))) : []; }
+function uniMovesLeft() { return typeof _cbSquad === "function" && typeof _cbSpent === "function" ? _cbSquad().filter(f => f && !f.dead && f.health > 0 && (!_cbSpent(f) || uniStepLeft(f))) : []; }
 let _uniCL = { at: -1e9, n: 0, k: "" };
 function uniCardsLeft() {
     const T = typeof _cb !== "undefined" ? _cb.tc : null;

@@ -10,10 +10,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **KELVIN+CROSS:** LEVEL SIGHT, PATIENT HUNTER, REACH, CHORUS, ONE SHOT.
 - **HONEYBANE:** BEDSIDE MANNER, SLOW RELEASE, SHARED REMEDY.
 - **Every company now has three pieces to pick from at each of its five levels.** What each does: `CARD-REDESIGN.md` §5.3a.
-- **On the battle screen:** no new button. RELAY lights the next creature's MOVE card again for a free hex; FREE STEP, NEXT ATTACK +25% and HARDER TO HIT are marks on a creature's card; the log says when a piece is used.
+- **On the battle screen:** no new button. RELAY lights the next creature's MOVE card again for a free hex, and its tile is not dulled till then; FREE STEP, NEXT ATTACK +25% and HARDER TO HIT are marks on a creature's card; the log says when a piece is used.
 - **The agent's, PROVISIONAL:** what the cards' few words left open (§5.3a).
-- **Files:** `js/gearpieces.js` (new), `js/cards.js`, `js/cardinfo.js`, `js/cardicons.js`, `js/cardmakers.js`, `js/cardbattle.js`, `js/helpers.js`, `js/combat.js`, `js/abilities.js`, `js/evolution.js`, `js/cardshapes.js`, `js/circuitcards.js`, `js/effectmarks.js`, `js/battleui.js`, `game.html`; `design/cards/makers/studio/elsewhere.js`, `kelvin.js`, `honeybane.js`; `img/goods/` (eighteen pictures); `tests/gearpieces.js` (new), `tests/cards.js`, `tests/packs.js`, `tests/cardmakers.js`, `tests/reputation.js`.
-- **Verified:** `gearpieces` (new: every piece in a real battle against a robot, what does not set it off, RELAY's step taken back and played out). **Not verified:** on an iPad.
+- **Files:** `js/gearpieces.js` (new), `js/cards.js`, `js/cardinfo.js`, `js/cardicons.js`, `js/cardmakers.js`, `js/cardbattle.js`, `js/helpers.js`, `js/combat.js`, `js/abilities.js`, `js/evolution.js`, `js/cardshapes.js`, `js/circuitcards.js`, `js/effectmarks.js`, `js/battleui.js`, `js/cardfan.js`, `game.html`; `design/cards/makers/studio/elsewhere.js`, `kelvin.js`, `honeybane.js`; `img/goods/` (eighteen pictures); `tests/gearpieces.js` (new), `tests/cards.js`, `tests/packs.js`, `tests/cardmakers.js`, `tests/reputation.js`, `tests/uniform.js`.
+- **Verified:** `uniform` (the tile with a free step); `gearpieces` (new: every piece in a real battle against a robot, what does not set it off, RELAY's step taken back and played out). **Not verified:** on an iPad.
 
 ### Build `2026-12-29af` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-29ae`; on main on the owner's "Push", 2026-12-29, a quick push: the full run after it) · THE TUTORIAL'S WORDS FOR A FIVE-YEAR-OLD
 - **The owner:** "Rerun the tutorial with dummy mode on, make it to where a 5 y/o can read and understand with the commands on screen".
