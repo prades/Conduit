@@ -113,7 +113,7 @@ function onePage(query, post) {
             o.packRoll = EQUIP_PACKS.map(P => { let bad = 0; for (let seed = 1; seed <= 300; seed++) for (const id of equipPackRoll(seed, P) || []) if (!equipPackIsTactic(id)) bad++; return bad; }).join();
             o.shopEquip = shopSinglesKeys().some(k => shopKind(k) === 'equip');
             const Q = mudpupState(); Q.startedAt = 0; Q.rewardAt = 0; Q.pupTook = 0; Q.pupAt = 0; Q.pupGot = '';
-            o.rest0 = mudpupResting() === null; o.offer = circuitSudsTalk(q); o.offerChoices = (dialogueLines().find(l => l.key === 'suds:quest:offer') || {}).choices;
+            o.rest0 = mudpupResting() === null; q.beaten = false; o.early = circuitSudsTalk(q); q.beaten = true; o.offer = circuitSudsTalk(q); o.offerChoices = (dialogueLines().find(l => l.key === 'suds:quest:offer') || {}).choices;
             o.start = mudpupStart(q); o.startAgain = mudpupStart(q); const s = mudpupSpot(); o.spot = [].concat(partyRoomCells('sd_junction_ring_e'), partyRoomCells('sd_junction_ring_w')).some(c => Math.hypot(c[0] - s[0], c[1] - s[1]) < 0.9) && !!mudpupResting(); o.objective = (mudpupObjective() || {}).title;
             Q.pupTook = 0; Q.startedAt = 5; o.old = mudpupOn(); Q.rewardAt = 9; o.oldDone = mudpupOn(); Q.startedAt = 0; Q.rewardAt = 0; Q.pupTook = 1; o.questSave = JSON.stringify(facilitySaveCollect().quests.suds);
             o.insects = _fp.items.filter(i => i.fp === 'insect').length + typeof CIRCUIT_INSECTS;
@@ -126,7 +126,7 @@ function onePage(query, post) {
         same(r.win1, 'water:1', 'a win gives a water energy card'); same(r.win2, 'water:2', 'a rematch win gives another, no duplicate-unlock breakage');
         ok(/water/.test(r.save), 'the save keeps WATER had: ' + r.save); same(r.pool2, false, 'a save without it: none dealt');
         same(r.packEquip, '0/0,0/0,0/0', 'no equipment cards in any pack pool (DOUBLE EIGHT\'s pack the third, 2026-12-26)'); same(r.packRoll, '0,0,0', '300 rolls of each pack deal none'); same(r.shopEquip, true, 'the shop singles still sell equipment cards');
-        same(r.offer + ':' + r.rest0, 'true:true', 'he offers the mission in talk, nothing lying there before'); same((r.offerChoices || []).join(), 'HELP SUDS,NOT NOW', 'the offer choices'); same(r.start + ':' + r.startAgain, 'true:false', 'taken, once');
+        same(r.early, false, 'not before you have beaten him: his hello, and a battle'); same(r.offer + ':' + r.rest0, 'true:true', 'he offers the mission in talk, nothing lying there before'); same((r.offerChoices || []).join(), 'HELP SUDS,NOT NOW', 'the offer choices'); same(r.start + ':' + r.startAgain, 'true:false', 'taken, once');
         same(r.spot, true, 'the big MUD PUP comes out on Round Junction\'s walkway'); ok(/BIG MUD PUP/.test(r.objective), 'the quest box: ' + r.objective);
         same(r.old + ':' + r.oldDone, 'true:false', 'a save in the middle of the insects is on the new mission; one that had finished them is offered it'); ok(/pupTook/.test(r.questSave), 'saved: ' + r.questSave); same(r.insects, '0undefined', 'no insects');
     });
