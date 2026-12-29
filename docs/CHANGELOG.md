@@ -4,12 +4,28 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29w` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29v`; not on main) · NO REFUNDS: DETAILS OF A CARD IN HIS GRID
+### Build `2026-12-29y` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29x`; it was `2026-12-29w` on the branch; on main on the owner's "Push", 2026-12-29, a quick push: the full run after it) · NO REFUNDS: DETAILS OF A CARD IN HIS GRID
 - **The owner:** "Should be able to see extra details of the cards that are in the grid whenever you're talking to refresh" (read as NO REFUNDS, who sells RE-FRESH).
 - **DETAILS**, by SELL once a card of his grid is picked: the card large over his sheet, and beside it what a battle's pop-out says (what it does, the ways to play it, GOOD TO KNOW, Instinct, when to play it), what you own, his price and the Card Shop's; ◀ ▶ through his grid; ✕, a tap away or Escape closes. Nothing is sold from it. `FACILITY-CIRCUIT.md` §0.
 - **Verified:** `norefunds` (its real-browser check at 1180 x 820 and 768 x 1024 now taps DETAILS: the card up large, the pane's words, the prices, all on the screen, buttons big enough, ▶ the grid's next card, both ways of closing, nothing sold); seen in a real browser (`design/norefunds/details.png`). **Not verified:** on an iPad.
 
 ### Build `2026-12-29v` · branch `claude/element-chart` (over main's `2026-12-29t`; to main on the owner's "Push", 2026-12-29) · THE MUD PUPS, AND SUDS'S NEW MISSION
+
+### Build `2026-12-29x` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29w`; to main on the owner's "Push", 2026-12-29) · SMOKE BOMB, TWO HUGE THIN SHEETS OF SMOKE
+- **The owner,** of SMOKE BOMB's small puffs: "Keep working on bomb aesthetic it should be a huge th[in] sheet maybe two".
+- **Two huge thin sheets of smoke lie over the whole field,** one at the ankles and one above it, drifting slowly each its own way. The second turn they are thinner and torn, the last turn one ragged sheet is left, then it clears. They open round every creature, you and the robot you play; lit tiles show through. The puffs are gone. The card's rule is the same.
+- **On LOW graphics** one sheet, for old iPads.
+- **The agent's, PROVISIONAL:** the smoke's tones, heights and strengths (`CARD-REDESIGN.md` §6.16).
+- **Files:** `view3d/attacks_smoke.js`, `js/smokebomb.js`; `tests/smokebomb.js`.
+- **Checked before the push:** the 12 suites it touches, all passing (`view3d` and `cardbattle` among them); the full run follows, a small look change.
+
+### Build `2026-12-29w` · branch `claude/element-chart` (on main since 2026-12-29, the owner's "Push") · MEETING SUDS
+- **The owner**, in three question boxes: "Interview me about when you get to two sudd's quest" (`FACILITY-CIRCUIT.md` §0, *Meeting SUDS*).
+- **SUDS asks for a battle first**, calm and polite; the MUD PUP mission opens only once you have beaten him, on your next visit. A little after you leave him he calls you back through the pipes, and the quest box says so.
+- **PUDDLES** is his pet name for the big MUD PUP, a dear friend. He stays in his chamber and speaks through the pipes: a lullaby in words while you wait at Round Junction, horror at the flask's bang (then he forgives you), and his thanks.
+- **Files:** `js/mudpup.js`, `js/quests.js` (`suds.pupCalled`, saved), `tests/mudpups.js`, `tests/circuit.js`. His words and the timings are provisional.
+
+### Build `2026-12-29v` · branch `claude/element-chart` (on main since 2026-12-29, the owner's "Push") · THE MUD PUPS, AND SUDS'S NEW MISSION
 - **The owner:** "add those weird little fish manatee things we designed into the sewers now"; "replace the mission that suds gives you to just find one mud, pup, and battle it and beat it and take it follower little uninvolved follower. It's been swallowed"; the fight by two question boxes (`FACILITY-CIRCUIT.md` §0).
 - **MUD PUPS** swim in The Underground's Central Channel and Round Junction's pool; in the channel one now and then climbs out through a broken railing, rests, and flops back in.
 - **SUDS's mission:** one big MUD PUP under Round Junction's pool has swallowed a little follower. Wait by the water where the railing is broken (a shape, then bubbles), or have a Mage shoot the explosive flask floating in the pool, and it climbs out across the walkway: tap it to battle, or it hops back in. Woken by the flask it is dizzy and misses its first turn. Beaten, it swims with the small ones. Beat it and the follower is yours, of the class you have fewest of. It is GROUND, WATER and TOXIC all at once (the owner: "one creature that uses all 3 attacks and is classified as all of them"), with an attack of each, and which comes nobody knows: BELLY FLOP (GROUND), MUD BURP (TOXIC), GIANT WAVE (WATER). Hit hard, it burps mud besides.

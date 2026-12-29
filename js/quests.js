@@ -45,7 +45,7 @@ const QUEST_FRESH = { purify: () => ({ discoveredAt: 0, puzzleAt: 0, puzzleHow: 
     // SUDS's insects (the owner, 2026-12-23; js/circuit.js CIRCUIT_INSECTS): startedAt, the kinds caught (`caught`, their ids comma-joined so the save's shape stays numbers and
     // strings), and the reward given (rewardAt, rewardCard: the first-tier equipment card chosen)
     // SINCE 2026-12-29 his mission is the big MUD PUP (js/mudpup.js): pupTook, pupAt (beaten), pupGot (the class of the follower it had swallowed); the insects' four are kept only to read an older save
-    suds: () => ({ startedAt: 0, caught: "", rewardAt: 0, rewardCard: "", pupTook: 0, pupAt: 0, pupGot: "" }) };   // (nestSeenAt: the first time you stood in the Nest, js/population.js; trioAt, trioKills, trioDeadAt, queenOutAt: the ambush, QUEST_PURIFY.trio)
+    suds: () => ({ startedAt: 0, caught: "", rewardAt: 0, rewardCard: "", pupCalled: 0, pupTook: 0, pupAt: 0, pupGot: "" }) };   // (nestSeenAt: the first time you stood in the Nest, js/population.js; trioAt, trioKills, trioDeadAt, queenOutAt: the ambush, QUEST_PURIFY.trio)
 
 function _questFrame() { return typeof frame !== "undefined" ? frame : 0; }
 function _questNow() { return typeof techClock === "number" ? techClock : _questFrame(); }   // the play clock (saved; nothing passes while the game is closed)
