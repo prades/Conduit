@@ -28,7 +28,7 @@ const GAMEVIEW = (function () {
   const CLAY = /[?&]clay(?:[=&]|$)/.test(q) && !/[?&]clay=0/.test(q) && typeof clayKit === 'function' ? { kit: null, ids: new Set(['adobe', 'dustfeeler', 'hydrastone', 'player', 'player_angry']) } : null;   // (?clay: THE CLAY LOOK, clayBody; DUSTJAW's was the worm's: the new one, 2026-12-29, has none)
   const SHADOWS = state.shadows; let lowWas = null;   // (?shadows=0 as the address asks; GRAPHICS: LOW takes them away too, gfxLow below)
   const CORE = view3dCore({ canvas, state, map, dK: 0.008 }), { scene, ctx: look, tagInk, mergeRigid, antBody } = CORE;
-  const world = CORE.buildWorld(map.lab, { live: true });
+  const world = CORE.buildWorld(map.lab, { live: true, railCuts: { sd_central_walk_e: [[8, 10], [25, 27]] } });
   // THE LOW CAMERA (view3d/lowcam.js; docs/VIEW-3D.md §8; the owner, 2026-11-23: "B"): with its switch (?cam=low), the camera is a perspective one behind and above the player and the ground bends
   // away; without it, null, and everything here is as it was
   const LOW = GM.camLow ? view3dLowCam() : null; if (LOW) { CORE.inkU.dK.value = LOWCAM.dK; LOW.wrapMat(CORE.idMat); }
@@ -600,6 +600,11 @@ const GAMEVIEW = (function () {
     try { const b = bodyFor(V, 'carrierdoor', () => { const C = view3dCarrierDoor(T); C.holder.userData.inkGroup = true; toonify(C.holder, look.grad, { sat: 1.0 }); for (const g of C.moving) g.userData.dynamic = true; for (const g of [C.holder].concat(C.moving)) CORE.mergeStill(g); tagInk(C.holder); C.holder.visible = false; scene.add(C.holder); if (LOW) LOW.wrap(C.holder); return { key: 'carrierdoor', holder: C.holder, C, ang: null }; }); if (!b) return;
       if (Math.cos(V.dir - (Math.PI / 4 - yaw)) < 0.05) return; b.ang = Math.atan2(Math.cos(V.dir), Math.sin(V.dir)); stand(b, V.x, V.y, 0, 1); b.C.tick(GM.frame, V.open); }
     catch (e) { bad.add('carrierdoor'); const b = live.get(V); if (b) { b.holder.visible = false; live.delete(V); } if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws no door for the Carriers: ' + ((e && e.message) || e)); } }
+  // THE MUD PUPS, the Underground's fish (view3d/mudpups.js): made the first time you are near their water; none in a battle; a failure leaves them out, and says so
+  let PUPS = null; const pupNear = (x, y, r) => { if (Math.hypot(GM.player.visualX - x, GM.player.visualY - y) < r) return true; for (const a of GM.actors) if (Math.hypot(a.x - x, a.y - y) < r) return true; const RB = GM.robots; if (RB) for (const q of RB) if (!q.in && Math.hypot(q.x - x, q.y - y) < r) return true; return false; }, pupYou = [0, 0];
+  function mudPups(f0) { if (bad.has('mudpups') || !world.rooms.sd_central_channel) return; const on = !battling() && !STAGE.sunk && roomWas && String(roomWas).slice(0, 3) === 'sd_'; if (!on) { if (PUPS) PUPS.hide(); return; }
+    try { if (!PUPS) PUPS = view3dMudPups(T, { scene, world, grad: look.grad, tag: tagInk, wrap: h => { if (LOW) LOW.wrap(h); }, near: pupNear, waterLow: id => GM.waterLow(id) }); pupYou[0] = GM.player.visualX; pupYou[1] = GM.player.visualY; stats.pups = PUPS.tick(f0, pupYou); }
+    catch (e) { bad.add('mudpups'); if (PUPS) { try { PUPS.hide(); } catch (e2) {} } if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws no MUD PUPS: ' + ((e && e.message) || e)); } }
   // NO REFUNDS (js/norefunds.js; view3d/norefundsbody.js): the light and the screen on his machine, only while he is lit
   function noRefunds(V) { if (!V || V.lit <= 0.02 || bad.has('norefunds') || !onWorld(V.x, V.y)) return;
     try { const b = bodyFor(V, 'norefunds', () => { const q = GM.noRefundsBits(), C = view3dNoRefunds(T, q.src, q.moods, q.ticker, q.flavours); C.holder.visible = false; scene.add(C.holder); return { key: 'norefunds', holder: C.holder, C, ang: 0 }; }); if (!b) return; b.ang = 0; stand(b, V.x, V.y, 0, 1); b.C.tick(V, GM.frame); }
@@ -773,7 +778,7 @@ const GAMEVIEW = (function () {
     heldNow = battling() ? GM.heldMove : null; if (inHand.size && !battling()) for (const u of [...inHand.keys()]) heldDrop(u, live.get(u)); ATT.begin(f0); shown.clear(); if (!GM.hidePlayer) cube(f0, dt);   // (the catalog's stage hides the cube: js/showcase.js)
     for (const a of GM.actors) { if (a._swallowedBy) { const hp = ATT.held(a); if (hp) { if (GM.dummy(a)) dummy(a, f0, hp); else follower(a, f0, dt, hp); } continue; }   // (swallowed: drawn only while it is pulled in, a robot's form too, since 2026-12-11)
       if (!GM.visible(a.x, a.y) || !onWorld(a.x, a.y) || !GM.shows(a)) continue; if (GM.dummy(a)) dummy(a, f0); else follower(a, f0, dt); }
-    { const RB = GM.robots; if (RB) for (const r of RB) if (!r.in && (r.pass || onWorld(r.x, r.y))) robot(r); carrierDoor(GM.carrierDoor); const CB = GM.clinic; if (CB) for (const r of CB) if (onWorld(r.x, r.y)) clinicBot(r); noRefunds(GM.noRefunds); }   // THE CIRCUIT's robots (js/circuit.js); HIT and STAND (js/clinic.js)
+    { const RB = GM.robots; if (RB) for (const r of RB) if (!r.in && (r.pass || onWorld(r.x, r.y))) robot(r); carrierDoor(GM.carrierDoor); const CB = GM.clinic; if (CB) for (const r of CB) if (onWorld(r.x, r.y)) clinicBot(r); noRefunds(GM.noRefunds); mudPups(f0); }   // THE CIRCUIT's robots (js/circuit.js); HIT and STAND (js/clinic.js)
     ATT.draw(f0, shown);   // (the attacks' effects of the forms drawn here: before the bodies not used this frame are put away, so their places are still known)
     for (const [u, b] of live) if (b.used !== stamp) { if (!faintStart(u, b, f0)) give(b); live.delete(u); }
     faintStep(f0);
@@ -841,7 +846,7 @@ const GAMEVIEW = (function () {
     // or behind a standing wall from the camera as the last frame placed it. False without the low camera or in a card battle (today's camera: the 2D as ever)
     hides(x, y, up, rm) { if (!LOW || !LOW.k()) return false; const h = GM.liftPx(x, y) / UPX; return LOW.below(x, h, y, up || 0) || LOW.far(x, y, rm) || lowOccluded(x, y, h + (up || 0)); },
     owns(o, k) { return ATT.owns(o, k); },   // (an effect of the game's this frame's picture draws in 3D: the game leaves out its 2D drawing of it, js/view3d.js view3dOwnsFx; k: a unit's own, by kind)
-    covers(id) { return !!world.rooms[id]; },
+    covers(id) { return !!world.rooms[id]; }, get pups() { return PUPS; },   // (pups: the MUD PUPS, for the tests)
     // THE EVOLVE ROOM (view3d/evolveroom.js; js/evolveroom.js): its 3D room, drawn by a core of its own on the canvas given; the game shuts it (close) when the room shuts
     evolveRoom(cv) { return view3dEvolveRoom({ canvas: cv, JOBS, sharp: state.sharp }); },
     // THE INDEX'S LIVING CREATURE (view3d/indexstage.js; js/unitinfo.js): its 3D stage, drawn by a core of its own on the canvas given; the game shuts it (close) when the pop-out shuts

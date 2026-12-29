@@ -174,7 +174,7 @@ function buildLabFloor(lab, P0, how) {
     let S = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; S += a[0] * b[1] - b[0] * a[1]; } return Math.abs(S) / 2 > 0.003 ? pts : null; };
 
   // the walls: a block a tile of the gap between rooms (band), or a thin wall on the line where two rooms touch (thin)
-  const band = new Map(), thin = [], thinSeen = new Set(), rails = [], spills = [];
+  const band = new Map(), thin = [], thinSeen = new Set(), rails = [], railGaps = [], spills = [];
   for (const rec of recs) { const R = rooms[rec.id].R; rec.walls.forEach((w0, wi) => { if (w0.kind === 'open') return; const w = R.WALLS[wi]; if (live && w0.kind === 'spill') { spills.push({ w, room: rec.id }); return; }   /* (a spill lip: the sewers' own, below) */ if (live && (w0.kind === 'deck_rail' || w0.kind === 'railing_wall')) { rails.push({ w, room: rec.id }); return; }
     if (live && slants(rec.id)) { if (!(w.L > 1e-6)) return; if (Math.abs(w.u[0]) > 1e-6 && Math.abs(w.u[1]) > 1e-6) { diag.push({ w, rec, wi }); return; } }   /* (a slanted wall: one straight wall, below) */
     if (live && roundBowl(rec) && w0.kind === 'rock' && w.L > 1e-6 && Math.abs(w.u[0]) > 1e-6 && Math.abs(w.u[1]) > 1e-6) { diag.push({ w, rec, wi, rock: true }); curved.add(rec.id); return; }   /* (THE ROUND ARENA's curved south wall, 2026-12-18: each slanted piece of it one straight wall of rock on its own line, below; the floor cut along it) */
@@ -527,8 +527,11 @@ function buildLabFloor(lab, P0, how) {
     for (let i = 0; i < n; i++) { const mx = w.a[0] + w.u[0] * (i + 0.5) * w.L / n, my = w.a[1] + w.u[1] * (i + 0.5) * w.L / n, ci = [Math.round(mx - w.n[0] * 0.5), Math.round(my - w.n[1] * 0.5)], co = [Math.round(mx + w.n[0] * 0.5), Math.round(my + w.n[1] * 0.5)];
       if (roomAt.has(K(ci[0], ci[1]))) zIn = Math.max(zIn, hAt(ci[0], ci[1])); if (roomAt.has(K(co[0], co[1]))) zOut = Math.max(zOut, hAt(co[0], co[1])); }
     const z = Math.max(zIn, zOut, -1e8) > -1e8 ? Math.max(zIn, zOut) : baseOf(r.room), sd = zOut > zIn + 0.05 ? 1 : -1;   // (on the higher floor beside it, on that floor's side of the line)
-    for (let i = 0; i <= n; i++) { const p = new T.Mesh(new T.BoxGeometry(0.06, RH, 0.06), P0.steelDk); p.position.set(w.a[0] + w.u[0] * w.L * i / n + sd * w.n[0] * 0.08, z + RH / 2, w.a[1] + w.u[1] * w.L * i / n + sd * w.n[1] * 0.08); gp.add(p); }
-    for (const [y, th] of [[RH, 0.05], [RH * 0.5, 0.03]]) { const b = new T.Mesh(new T.BoxGeometry(w.L, th, th), P0.frame); b.rotation.y = -Math.atan2(w.u[1], w.u[0]); b.position.set(w.mid[0] + sd * w.n[0] * 0.08, z + y, w.mid[1] + sd * w.n[1] * 0.08); gp.add(b); }   // (along the edge, whichever way it runs: a diagonal one, the sewer dungeon's ring, had been a flat slab L by L)
+    // (an opening in it, a stretch broken out, its rails' ends hanging: [from, to] in tiles along the line; where the Underground's MUD PUPS climb out, view3d/mudpups.js)
+    const cuts = (live && how.railCuts && how.railCuts[r.room]) || [], at = q => [w.a[0] + w.u[0] * q + sd * w.n[0] * 0.08, w.a[1] + w.u[1] * q + sd * w.n[1] * 0.08], spans = []; { let q = 0; for (const c of cuts) if (c[1] < w.L) { spans.push([q, c[0]]); q = c[1]; for (const [e, d] of [[c[0], 1], [c[1], -1]]) for (const [y, th] of [[RH, 0.05], [RH * 0.5, 0.03]]) { const L = 0.3 * (y === RH ? 1 : 0.7), [px, pz] = at(e + d * L * 0.42), b = new T.Mesh(new T.BoxGeometry(L, th, th), P0.frame); b.rotation.set(0, -Math.atan2(w.u[1], w.u[0]), -d * 0.75, 'YXZ'); b.position.set(px, z + y - L * 0.33, pz); gp.add(b); } } spans.push([q, w.L]); }
+    for (const c of cuts) if (c[1] < w.L) { const m = (c[0] + c[1]) / 2; railGaps.push([w.a[0] + w.u[0] * m, w.a[1] + w.u[1] * m, -sd * w.n[0], -sd * w.n[1], z, r.room]); }   // (where, which way the lower side is, the floor's height, its room)
+    for (let i = 0; i <= n; i++) { if (cuts.some(c => w.L * i / n > c[0] + 0.05 && w.L * i / n < c[1] - 0.05)) continue; const p = new T.Mesh(new T.BoxGeometry(0.06, RH, 0.06), P0.steelDk); p.position.set(w.a[0] + w.u[0] * w.L * i / n + sd * w.n[0] * 0.08, z + RH / 2, w.a[1] + w.u[1] * w.L * i / n + sd * w.n[1] * 0.08); gp.add(p); }
+    for (const [q0, q1] of spans) for (const [y, th] of [[RH, 0.05], [RH * 0.5, 0.03]]) { const b = new T.Mesh(new T.BoxGeometry(q1 - q0, th, th), P0.frame), [px, pz] = at((q0 + q1) / 2); b.rotation.y = -Math.atan2(w.u[1], w.u[0]); b.position.set(px, z + y, pz); gp.add(b); }   // (along the edge, whichever way it runs: a diagonal one, the sewer dungeon's ring, had been a flat slab L by L)
     gp.userData.inkKey = 'rail'; setShadows(gp); rooms[r.room].g.add(gp); }
 
   // each room's own things: its floor marks, wall fittings (which go with the wall they hang on) and props
@@ -731,7 +734,7 @@ function buildLabFloor(lab, P0, how) {
   let padR = 1.2; if (ch && ch.parts.pad) { const box = new T.Box3().setFromObject(ch.parts.pad); padR = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2; }
   if (crystal) for (let x = Math.floor(crystal[0] - padR); x <= Math.ceil(crystal[0] + padR); x++) for (let y = Math.floor(crystal[1] - padR); y <= Math.ceil(crystal[1] + padR); y++) if (Math.hypot(x - crystal[0], y - crystal[1]) < padR - 0.15) blocked.add(K(x, y));
 
-  return { g, rest, rooms, sewer, groundAt, curved: curvedOff, order: recs.map(r => r.id), parts: ch ? ch.parts : {}, props, sentries, doors, groups: [...groups.values()], band, aprons, stubs, crystal, padR, bb, roomAt: (x, y) => roomAt.get(K(Math.round(x), Math.round(y))) || null,
+  return { g, rest, rooms, railGaps, sewer, groundAt, curved: curvedOff, order: recs.map(r => r.id), parts: ch ? ch.parts : {}, props, sentries, doors, groups: [...groups.values()], band, aprons, stubs, crystal, padR, bb, roomAt: (x, y) => roomAt.get(K(Math.round(x), Math.round(y))) || null,
     blocked, edges, walkable: (x, y) => roomAt.has(K(x, y)) && !blocked.has(K(x, y)),
     // (after the look has changed the materials: the stubs' sides lie in the walls' faces, and give way to them)
     settle() { const m = stubs.material[0]; m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1; } };
