@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29ae` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29ad`; not on main) · A ROBOT'S QUESTION BOX GOES BY ITSELF
+### Build `2026-12-29ae` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29ad`; on main on the owner's "Push", 2026-12-29, a quick push: the full run after it) · A ROBOT'S QUESTION BOX GOES BY ITSELF
 - **The owner:** "whenever robot is talking to you the text box goes away after a few seconds because I'm in the casino and out of office text chat is blocking the poker game".
 - **A robot's question** (TAP TO FIGHT · OR WALK AWAY) stayed for as long as you stood near it. Now it goes 5 seconds after it is typed, and is not asked again until you have walked away and come back. A tap on the robot still starts the fight. The tutorial's Carriers keep theirs. `FACILITY-CIRCUIT.md` §2.15.
 - **Verified:** `circuit` (the check of the question box: it stays to be read, goes after its time, is not asked again while you stay, a tap on the robot is still the fight, away and back it asks again). **Not verified:** in the Casino on an iPad.
