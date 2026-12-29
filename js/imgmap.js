@@ -246,6 +246,7 @@ const IMG_MAP = {
     "img/hud/robot-carrier-toxic.png": "img/hud/robot-carrier-toxic.webp?v=ad38dd97",
     "img/hud/robot-gravel.png": "img/hud/robot-gravel.webp?v=0dd4bdf9",
     "img/hud/robot-hit.png": "img/hud/robot-hit.webp?v=00188c2b",
+    "img/hud/robot-outofoffice.png": "img/hud/robot-outofoffice.webp?v=bb1554a0",
     "img/hud/robot-salvage.png": "img/hud/robot-salvage.webp?v=9b410434",
     "img/hud/robot-stand.png": "img/hud/robot-stand.webp?v=155ac5f9",
     "img/hud/robot-suds.png": "img/hud/robot-suds.webp?v=7a086d82",

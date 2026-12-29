@@ -36,6 +36,7 @@ const CLINIC_LINES = {
         suds:   [["hit", "You lost to BATHWATER!"], ["stand", "Very clean bathwater."]],
         gravel: [["hit", "You got CHEWED! By ROCKS!"], ["stand", "I noticed. I am still sweeping up."]],
         salvage: [["hit", "You lost to a pile of SPARE PARTS!"], ["stand", "Very polite spare parts."]],
+        outofoffice: [["hit", "You lost to a VACATION MESSAGE!"], ["stand", "A very restful one."]],
         again:  [["hit", "{A}? {A} AGAIN?!"], ["stand", "Let our visitor sit down first. Then shout."]],
     },
     close: [["stand", "That is all of it. Forget any, and you can come back and hear it again."]],   // (after the first tips only)
@@ -84,6 +85,13 @@ const CLINIC_LINES = {
             stand: ["SILVERHOOD's knives go deeper into anyone who is bleeding. Keep the bleeding one far from SILVERHOOD.",
                     "ONE FOR EVERYONE is one knife each, wherever you stand. You can't hide from it. Have some health left.",
                     "Whoever starts next to ACCELERATOR BUG walks farther. They reach you sooner than you think. Stand farther back."] },
+        outofoffice: {   // (OUT OF OFFICE, 2026-12-29: the agent's lines, PROVISIONAL)
+            hit: ["{A} is all BLOOM! FIRE, ICE, TOXIC or METAL! Those go in HARD!",
+                  "They HEAL each other! So don't hit all THREE a little! Hit ONE! Till it's DOWN!",
+                  "WATER, ROCK and GROUND hit {A} SOFT! Leave them HOME!"],
+            stand: ["MEND costs them energy, not a turn. They can heal and strike in the same round. Don't count on a rest.",
+                    "PINK THICKET holds you in place, and it heals them with what it takes from you. Don't stand together for it.",
+                    "SUNDEW can swallow one of yours whole. Hit SUNDEW until it lets go."] },
     },
     credit: [   // (you beat a rival they had advised you on)
         [["hit", "You beat {A}! That was MY tip! MINE!"], ["stand", "You beat {A} because you were still standing. That was mine."], ["hit", "Nobody wins by STANDING!"], ["stand", "Everybody who won was standing."]],

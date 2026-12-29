@@ -4,15 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29j` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29f`; to main on the owner's "Push yes", 2026-12-29) · CARDS SELL FOR 6%
+### Build `2026-12-29k` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29f`; to main on the owner's "Push yes", 2026-12-29) · CARDS SELL FOR 6%
 - **The owner:** "Push yes", asked whether the Carriers and the companies' challenges should go live with the selling price at 6%.
 - **A card sells for 6% of its price of the day, not 10%** (`EQUIP_MARKET.sell`); a pack's duplicate pays the same, and NO REFUNDS' prices, which follow the shop's, come down with it. Buying is unchanged.
+- **A card the game has taken out** is paid back at its sale value, as before: that is 6% now too.
 - **Why:** a box sold card by card brought more than it cost, and a company's discount made it worse.
 - **Measured** (36 boxes of each of the ten packs, at the highest discount, every card sold): every one loses on average, ◆17 (MOREWATT!'s) to ◆300 (GLYPH's) a box. `tests/market.js` holds it.
 - **With it, live:** builds `2026-12-29g` (the Carriers, below) and `2026-11-17zz` of this branch (the companies' challenges).
 - **Verified:** @V2
 
-### Build `2026-12-29g` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29f`; to main with `2026-12-29j`) · THE CARRIERS COME OUT OF A DOOR, TWO AT A TIME, IN NEW BODIES
+### Build `2026-12-29g` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29f`; to main with `2026-12-29k`) · THE CARRIERS COME OUT OF A DOOR, TWO AT A TIME, IN NEW BODIES
 - **The owner:** "these carrier guys are going to be only in the main hallway but only intermittently [...] once you beat the two that are out they'll they'll go in one one after another after you defeat them and be replaced by the other one"; "each of the different elements needs to move around in a elemental way"; "just leave toasty alone".
 - **All six Carriers are in the Main Hallway now, two out at a time.** One you beat goes in by a new door on the way to the Observation Deck, where the owner circled the plan, and the next comes out. After the sixth it starts again. The arena, the Server Room and the Experiment Lab have none.
 - **Five new bodies:** ICE on a polished puck, CORE on six rover wheels, TOXIC on slime, ELECTRIC over its sparks, FLUX over a hole that bends the real floor. TOASTY is as he was.
@@ -24,6 +25,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Files:** `js/circuit.js`, `js/circuittutorial.js`, `js/battlestage.js`, `js/dialogue.js`, `view3d/robot.js`, `view3d/carrierdoor.js` (new), `view3d/core.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `tools/hexfloor.js`, `design/robots/render-carrier.js` (new), `img/hud/robot-carrier-*.png`, `tests/carriers.js` (new), `tests/arenabots.js` and the suites that fight a Carrier.
 - **With it on this branch, not live either:** the companies' challenges (first stamped `2026-11-17zz` here, a letter main has given another build).
 - **Verified:** the suites it touches, each on its own: `arenabots`, `carriers` (new), `circuit`, `circuittutorial`, `battlestage`, `cardbattle`, `hexfloor`, `clinic`, `core`, `deck88` and the other cards' suites; in a real browser (drawn by software): the door shut, open, a Carrier in and one out, each new body in a battle with a follower looking round. The full run on commit `6c529a0d`, before the door was set flat on its wall and before main's `2026-12-29f` was merged (181 suites, 28.7 min): 1 failing, `uniform`'s hand of eight, which passed twice run alone (the machine was busy with pictures at the time). The full run on the merged build, the door in its place (commit `125bdd64`, 181 suites, 27.3 min): all passing. **Not verified:** on an iPad, the look and the speed of FLUX's bent floor most of all.
+
+### Build `2026-12-29i` · branch `claude/element-chart` (merged with main's `2026-12-29f`; to main on the owner's "Push", 2026-12-29) · OUT OF OFFICE, BLOOM's ROBOT, IN THE CASINO
+- **The owner:** "OUT OF OFFICE: build her"; "level 7"; "shards instead"; "draft them".
+- **She is there:** a hula dancer made of pink light and petals on a floating disc with a lei round it, dancing in the Casino, then drifting to another spot. SUNDEW, THORNWHIP and STONEPETAL, level 7. She heals first and strikes when they are well. Beaten, her picture breaks up, comes back and bows.
+- **The first win:** a BLOOM egg, or 60 shards where you have BLOOM; a BLOOM energy card; BLOOM's ward. HIT and STAND have words and tips on her.
+- **A fault mended with her:** BLOOM's healing (each hit's MEND, SEEDFALL, SWEET SCENT, PINK THICKET, REEF PILLAR) healed your followers whoever cast it; it heals its caster's side now.
+- **The talking box and a robot's card** say BLOOM, not BLOSSOM.
+- What is the agent's, PROVISIONAL, and what is open: `CONVERSION.md` §15, *As built*.
+- **Files:** `view3d/hulabot.js`, `view3d/hulamesh.js` (made), `design/robots/bake-hula.js`, `design/robots/render-outofoffice.js`, `js/circuit.js`, `js/circuitcards.js`, `js/elements.js`, `js/evolution.js`, `js/cardults.js`, `js/techabilities.js`, `js/clinic.js`, `js/dialogue.js`, `js/cardfan.js`, `view3d/gameview.js`, `img/hud/robot-outofoffice.png`.
+- **Verified:** `circuit` (her body, her prize, her drifting, new), `cardbattle` (WARDEN, new), `clinic`, `deck88`, `arenabots`, `wards`, `metalcards`, `damage`, `infodex`, `images`, `bundle`, `engineplan` and others pass; seen in a real browser in the Casino and at the start of a battle, no page error. The full run on the build (commit `418a4f1d`, 180 suites): all pass but `blossom`, whose check still said no robot holds a BLOSSOM card; the check now says she does, and which of them no robot plays, and it passes. **Not verified:** a whole battle against her played by hand; on an iPad.
 
 ### Build `2026-12-29e` · branch `claude/element-chart` (merged with main's `2026-12-29d`; to main on the owner's "Push dj too", 2026-12-29) · THE NEW DUSTJAW
 - **The owner:** "B is perf"; "DUSTJAW: build him"; "DUSTJAW: Crushing"; "DUSTJAW: 2 hexes".

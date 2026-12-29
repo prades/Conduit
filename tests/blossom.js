@@ -117,7 +117,9 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         const r = J(`['second_spring', 'perennial'].map(id => [tacticIs(id), tacticType(id), cardMakerOf(id), !!CARD_INFO_TACTIC[id], !!IMG_GOODS[id], tacticCost(id), tacticElement(id), tacticStacker(id)].join('/')).join()`); same(r, 'true/action/honeybane/true/true/1/blossom/false,true/action/honeybane/true/true/2/blossom/true', 'new');
         same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'blossom' && CARD_CHANCE[k].burns).sort()`).join(), 'early_bloom,second_spring', 'burned'); same(J(`['second_spring', 'early_bloom', 'handoff'].map(id => cardInfo({ k: 'tactic', id }).words.map(w => w[0]).join('/'))`).join(), 'RECYCLE,RECYCLE,BURN', 'explained');
     });
-    check('no robot plays a BLOSSOM card (docs/FACILITY-CIRCUIT.md §4: the gap written there)', () => { same(J(`Object.keys(CIRCUIT_DECKS).filter(k => JSON.stringify(CIRCUIT_DECKS[k]).match(/"(second_spring|perennial|early_bloom|handoff|mend|cleanse|restore|bloom_burst|late_bloom)"/))`).join(), '', 'none'); });
+    check('BLOSSOM cards are in one robot\'s deck, OUT OF OFFICE\'s; the ones whose RECYCLE is picked or whose heal waits are in none (docs/FACILITY-CIRCUIT.md §4: the gap written there)', () => {
+        const who = re => J(`Object.keys(CIRCUIT_DECKS).filter(k => JSON.stringify(CIRCUIT_DECKS[k]).match(/"(${re})"/))`).join();
+        same(who('mend|cleanse|restore|bloom_burst'), 'outofoffice', 'hers'); same(who('second_spring|early_bloom|late_bloom'), '', 'the gap'); });
 
     group('ON THE SCREEN (a real browser)');
     for (const size of ['1180,820', '1024,768']) {

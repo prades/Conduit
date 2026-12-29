@@ -943,22 +943,24 @@ const FORM_ULTIMATES = {
 // BLOOM's MEND (docs/CONVERSION.md §2, "Its status, MEND"; build 2026-11-08i): every hit a BLOOM follower lands heals the most hurt of your followers within 4 tiles by 2% of that one's maximum
 // health (js/helpers.js applyDamage calls it). "The most hurt": the lowest share of its health left; the BLOOM follower itself counts, being one of yours (the agent's reading of the approved
 // words, confirmed by the owner 2026-11-08: "Your calls were correct"). A follower at full health is passed over; none hurt nearby, no heal.
+// WHO A HEAL OF `u`'s MAY REACH (2026-12-29, with OUT OF OFFICE, the first robot with BLOOM's creatures): one of a robot's forms heals the robot's forms, its battle's; everyone else, your followers
+function mendSide(u) { return u && u.isRival ? (typeof _ccForms === "function" ? _ccForms() : []) : typeof followers !== "undefined" ? followers.filter(a => a && a.team === "green") : []; }
 const ELEMENT_MEND = { radius: 4, share: 0.02 };
 // BLOOM's Pack 1 picks (build 2026-11-09a): SAP VEIN and NECTAR HEART make each MEND of the one wearing them heal more, and DEWBURST gives each its chance to heal three times as much, with a burst of pink
 // dew (their numbers: bloomMendMult). `opts`: { any } a MEND from one that is not BLOOM (EVERBLOOM CROWN's extra, HERBALIST's clone), { mult } a MEND made bigger (DEWBURST set by ATTUNED CORE).
 // The player's own hits in a BLOOM role's element (a round, ARC WARDEN's zap: their source is BLOOM and yours) MEND nothing by themselves: what a role mends is what its kit says (the roles' own code).
 function elementMend(src, opts) {
     const any = !!(opts && opts.any);
-    if (!src || src.dead || (!any && (src.element !== "blossom" || src.isPlayer)) || src.team !== "green" || typeof followers === "undefined") return 0;
+    if (!src || src.dead || (!any && (src.element !== "blossom" || src.isPlayer)) || !(src.team === "green" || src.isRival) || typeof followers === "undefined") return 0;
     let best = null, low = 1;
-    for (const a of followers) {
-        if (!a || a.dead || a.team !== "green" || !(a.maxHealth > 0) || !(a.health < a.maxHealth)) continue;
+    for (const a of mendSide(src)) {
+        if (!a || a.dead || !(a.maxHealth > 0) || !(a.health < a.maxHealth)) continue;
         if (Math.hypot(a.x - src.x, a.y - src.y) > ELEMENT_MEND.radius) continue;
         const k = a.health / a.maxHealth; if (k < low) { low = k; best = a; }
     }
     if (!best || typeof healUnit !== "function") return 0;
     let mult = (opts && opts.mult > 0) ? opts.mult : 1, dew = mult > 1;
-    if (!any && typeof bloomMendMult === "function") { const m = bloomMendMult(src); mult *= m.k; dew = dew || m.dew; }
+    if (!any && !src.isRival && typeof bloomMendMult === "function") { const m = bloomMendMult(src); mult *= m.k; dew = dew || m.dew; }
     if (dew && typeof elementEffects !== "undefined") elementEffects.push({ type: "impact", x: best.x, y: best.y, color: "#ffd3e8", radius: 0.8, life: 18 });   // (DEWBURST: a burst of pink dew)
     return healUnit(best, best.maxHealth * ELEMENT_MEND.share * mult, src);
 }
@@ -2399,7 +2401,7 @@ function thicketBeat(e) {
 // Your followers, not the player (as SEEDFALL's and MEND's: the owner's answer for SEEDFALL, 2026-11-08). Returns what it healed.
 function thicketHeal(e, amount) {
     if (typeof followers === "undefined" || typeof healUnit !== "function" || !(amount > 0)) return 0;
-    const r2 = e.radius * e.radius, hurt = followers.filter(a => a && !a.dead && a.team === "green" && a.maxHealth > 0 && a.health < a.maxHealth && (a.x - e.x) * (a.x - e.x) + (a.y - e.y) * (a.y - e.y) <= r2)
+    const r2 = e.radius * e.radius, hurt = mendSide(e.by).filter(a => a && !a.dead && a.maxHealth > 0 && a.health < a.maxHealth && (a.x - e.x) * (a.x - e.x) + (a.y - e.y) * (a.y - e.y) <= r2)
         .sort((a, b) => a.health / a.maxHealth - b.health / b.maxHealth);
     let left = amount, healed = 0;
     for (const a of hurt) { if (left <= 1e-9) break; const got = healUnit(a, Math.min(left, a.maxHealth - a.health), e.by || null); left -= got; healed += got; }
