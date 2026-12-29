@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29af` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-29ae`; not on main) · THE TUTORIAL'S WORDS FOR A FIVE-YEAR-OLD
+### Build `2026-12-29af` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-29ae`; on main on the owner's "Push", 2026-12-29, a quick push: the full run after it) · THE TUTORIAL'S WORDS FOR A FIVE-YEAR-OLD
 - **The owner:** "Rerun the tutorial with dummy mode on, make it to where a 5 y/o can read and understand with the commands on screen".
 - **Every word of the tutorial rewritten** (57 lines, and the quest box): the Crystal's lines, the commands on the screen in a battle and on the floor, the Carriers' readouts, the deck pick, the egg close-up. Short sentences, small words, one thing to do in a line, said as what your finger does, each button by the word on it. Before: "Now drag MOVE onto a lit hex and close in on that egg. Then END TURN." Now: "Drag the MOVE card to a glowing spot. Get close to the egg. Then tap END TURN." The table of every line: `FACILITY-CIRCUIT.md` 0.U.
 - **The lines approved before are superseded** by this ask and kept in that table. The new words are the agent's, provisional. Nothing but words changed.
