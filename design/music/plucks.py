@@ -58,3 +58,19 @@ def patch(m,l,v=1.0,br=1.0,bite=1.0,low=.3):
 def rack(x,st,H,ec=.34,hall=.12):      # its chain: a hard short press, edge, a tape's echo in eighths and a half, a small hall
     x=bw(x,120); x=comp(x*db(-14-lufs(x)),-16,3,14,80); x=np.tanh(x*1.7)/1.55; x=shelf(peak(peak(x,380,-2.5,.9),3200,2.8,.8),7000,4)
     e=pingpong(np.tanh(x*1.4),st*3,.40,5,600,4200)*ec; h=conv(bw(x+e*.5,500),H)*hall; return x+under(e,x,.65)+under(h,x,.5,300)
+# THE PIANO. The owner, 2026-12-29, of the modular lead on "Yo": "for the second song needs to sound more light and hopeful", "Tune to a piano". Made, as every sound here: each string's partials a little sharp of true
+# (they are stiff), three strings a note a hair apart, struck an eighth of the way along by a hammer that is brighter the harder it falls, dying fast and then slowly; the knock of the key; the wooden board round it.
+def piano(m,l,v=1.0,br=1.0,ring=.30):
+    m=float(m); f0=float(hz(m)); n=int((min(l,2.2)+1.5)*SR); t=np.arange(n)/SR; B=.00038*2**((m-60)/10); T=3.4*2**(-(m-60)/17); y=np.zeros((2,n)); hard=(.45+.55*v)*br; key=np.clip((m-66)/40,-.5,.5)
+    for h in range(1,46):
+        f=f0*h*np.sqrt(1+B*h*h)
+        if f>11500: break
+        a=abs(np.sin(np.pi*h*.122))**.8*h**-.55*np.exp(-f/(1500+3300*hard))*(1.0 if h>1 else 1.25); tau=T/(1+.16*h+.012*h*h); e=.72*np.exp(-t/(tau*.28))+.28*np.exp(-t/tau)
+        for k,c in enumerate((-.55,.08,.6)): ph=rg.uniform(-.5,.5); w=np.sin(2*np.pi*f*2**(c/1200)*t+ph)*e*a; p=key*.7+(-.35,.0,.35)[k]*(1 if h%2 else -1); y+=w*np.array([[np.cos((p+1)*np.pi/4)],[np.sin((p+1)*np.pi/4)]])
+    y*=np.minimum(1,t/(.0012+.0016*(1-hard)))*.30; nz=rg.standard_normal(n); y+=(bw(nz,90,420)*np.exp(-t/.022)*.20+bw(nz,1400,5200)*np.exp(-t/.0035)*.16*hard)[None]
+    k=int(l*SR)
+    if k<n: y[:,k:]*=np.exp(-(t[k:]-t[k])/ring)
+    y[:,-1500:]*=np.linspace(1,0,1500); return y*v
+def grand(x,st,H,ec=.20,hall=.30):       # its chain: the board, a gentle press, air on top, a quiet echo, a bright hall
+    x=bw(x,85); Bd=reverb_ir(.28,120,5200,.0015); x=x+conv(x,Bd)*.22; x=comp(x*db(-15-lufs(x)),-15,2.0,14,160); x=shelf(peak(peak(x,300,-2.5,.8),2800,2.0,.7),6500,4.0)
+    e=pingpong(x,st*3,.38,4,500,6500)*ec; h=conv(bw(x+e*.5,350),H)*hall; return x+under(e,x,.5)+under(h,x,.35,300)

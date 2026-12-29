@@ -1,11 +1,11 @@
 # THE BIG ROBOTS' BATTLE, from the owner's "Yo" (GarageBand, 159 beats a minute). The owner, 2026-12-29: it "becomes next level robot encounters, the ones above carriers, make the plucks sound quality like a Studio
-# quality with a more contemporary richer feel".     python boss.py out.wav - [bite]      64 bars, 96.6 s, goes round; its four layers (as the battle track's) are in out_parts.npz: mu, dr, sy, so
+# quality with a more contemporary richer feel".     python boss.py out.wav      64 bars, 96.6 s, goes round; its four layers (as the battle track's) are in out_parts.npz: mu, dr, sy, so
 # THEIRS, read off the recording: A minor 9, C with a ninth, F with a ninth twice; chords on every beat; kick 1, 11, 15, snare 5 and 13, hats on every eighth; and the whole plucked tune, bars 13 to 63, note for note, in
 # their order (their hand's small delays set on the grid). THE AGENT'S: every sound, the bass's line (G under the last half of every other fourth bar), the break in the middle, the strings, the choir, the fills.
 from plucks import *
-OUT=sys.argv[1]; BITE=float(sys.argv[3]) if len(sys.argv)>3 else 1.0; S=Song(159,64,.05); i=S.i; put=S.put; BAR=S.bar; st=S.st
-def lead(m,l,v,br,k=''): return patch(m,l,v*(.55 if k=='up' else 1),br*(.8 if k else 1),BITE*(.7 if k else 1),0 if k else .3)      # (up: the octave over the tune, dn: the voice under it)
-def chain(x): return rack(x,st,reverb_ir(1.5,400,9000,.018))
+OUT=sys.argv[1]; S=Song(159,64,.05); i=S.i; put=S.put; BAR=S.bar; st=S.st
+def lead(m,l,v,br,k=''): return piano(m,l*1.25,v*(1.15 if k=='up' else 1),min(1.15,.55+.5*br))       # (up: the octave over the tune, dn: the voice under it; the pedal holds each a little)
+def chain(x): return grand(x,st,H)
 TUNE={13:'4 C4 6',14:'0 B3 6',15:'0 G4 4,5 A3 6',16:'11 C4 5',17:'4 C5 3,8 C5 3,12 C5 3',18:'0 C5 3,4 C5 3,8 C5 4,12 G4 2,14 A4 5',20:'0 C4 5,8 D4 6',21:'4 C5 3,8 C5 3,12 C5 3',22:'0 C5 3,4 C5 3,8 C5 4,12 B4 2,14 A4 5',24:'0 C4 5,6 D4 5,12 E4 4',
  25:'12 C4 4',26:'0 D4 5,6 E4 6,12 D4 4',27:'0 C4 8',28:'0 A3 8',29:'4 C5 3,8 C5 4,12 C4 4',30:'0 G4 6,6 E4 5,12 D4 4',31:'0 C4 8',32:'4 A3 7,12 B3 4',33:'0 C4 7,12 C5 4',34:'0 C5 4,4 E4 7,12 D4 4',35:'0 G4 9',36:'12 B3 4',37:'4 A4 7,12 G4 5',38:'4 E4 7,12 F4 4',
  39:'4 E4 8',40:'11 C4 5',41:'4 C5 6,12 G4 4',42:'0 A4 6,6 G4 5,12 E4 4',43:'0 D4 5,6 E4 5,12 A4 7',44:'12 D4 4',45:'4 C5 7,12 G4 4',46:'0 A4 6,6 B4 6,13 G4 7',49:'0 C4 4,4 C5 3,8 C5 3,12 C5 3',50:'0 C5 3,4 C5 3,8 C5 4,12 B4 2,14 G4 5',51:'4 A4 8',52:'-.6 B3 .6,0 C4 8',
@@ -82,8 +82,8 @@ for b in range(5,65):
 for b,ev in TUNE.items():
     for s,p,l in ev:
         m=note(p); v=(1.0 if s%4==0 else .9)*rg.uniform(.94,1.03); br=.62 if first(b) else .7 if brk(b) else 1.0 if dropA(b) else 1.12; at=i(b,0)+int((s*st+rg.uniform(0,.004))*SR)
-        put('tune',at,lead(m,l*st,v,br),1); put('tune',at,lead(m+12,l*st,v*.42,br*1.1,'up'),1)                       # (an octave over it, as their own sound has)
-        if dropB(b): put('tune2',at,lead(m-12,l*st,v*.45,.7,'dn'),1); MIN=[0,2,4,5,7,9,11]; k=m; c=0
+        put('tune',at,lead(m,l*st,v,br),1); put('tune',at,lead(m+12,l*st,v*.64,br*1.1,'up'),1)                       # (an octave over it, as their own sound has)
+        MIN=[0,2,4,5,7,9,11]; k=m; c=0
         if dropB(b):
             while c<2: k-=1; c+=k%12 in MIN
             l>=3 and put('tune2',at,lead(k,l*st,v*.5,.85,'dn'),1)
