@@ -4,12 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29u` · branch `claude/element-chart` (not on main) · THE MUD PUPS, AND SUDS'S NEW MISSION
+### Build `2026-12-29v` · branch `claude/element-chart` (not on main) · THE MUD PUPS, AND SUDS'S NEW MISSION
 - **The owner:** "add those weird little fish manatee things we designed into the sewers now"; "replace the mission that suds gives you to just find one mud, pup, and battle it and beat it and take it follower little uninvolved follower. It's been swallowed"; the fight by two question boxes (`FACILITY-CIRCUIT.md` §0).
 - **MUD PUPS** swim in The Underground's Central Channel and Round Junction's pool; in the channel one now and then climbs out through a broken railing, rests, and flops back in.
 - **SUDS's mission:** one big MUD PUP under Round Junction's pool has swallowed a little follower. Wait by the water where the railing is broken (a shape, then bubbles), or have a Mage shoot the explosive flask floating in the pool, and it climbs out across the walkway: tap it to battle, or it hops back in. Woken by the flask it is dizzy and misses its first turn. Beaten, it swims with the small ones. Beat it and the follower is yours, of the class you have fewest of. It is GROUND, WATER and TOXIC all at once (the owner: "one creature that uses all 3 attacks and is classified as all of them"), with an attack of each, and which comes nobody knows: BELLY FLOP (GROUND), MUD BURP (TOXIC), GIANT WAVE (WATER). Hit hard, it burps mud besides.
 - **The follower it swallowed** has mud on its glass for good. A little more of Round Junction's railing is broken.
-- **THE VENDING MACHINE'S SONG** (the owner, with a recording, "Waterfall": "Here's the track to the vending machine"): it plays while NO REFUNDS's lights are on and at his sheet (`MUSIC.md`).
+- **THE VENDING MACHINE'S SONG** (the owner, with a recording, "Waterfall": "Here's the track to the vending machine"; then "a little more Poppy and more like Japanese city pop and hip-hop Lofi"): their recording with a band round it; it plays while NO REFUNDS's lights are on and at his sheet (`MUSIC.md`).
 - **Removed:** his six insects and the equipment card they paid. A game saved in the middle of them is on the new mission.
 - **Files:** `js/mudpup.js` (new), `view3d/mudpups.js`, `view3d/mudpupmesh.js` (new), `design/evolutions/ground/bake-mudpup.js` (new), `js/circuit.js`, `js/cardbattle.js`, `js/helpers.js`, `js/elements.js`, `js/damage.js`, `js/dicekits.js`, `js/battleui.js`, `js/quests.js`, `js/tutorial.js`, `js/facilityplay.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `design/style-evolution/live/floor.js`, `tests/mudpups.js` (new), `tests/circuit.js`. The provisional numbers: `FACILITY-CIRCUIT.md` §0.
 - **Not verified:** on an iPad; its strength against a real player's squad.

@@ -1,5 +1,5 @@
 # The places' songs as the game plays them (audio/under-*.mp3, shop-*.mp3, arena-*.mp3, roster-*.mp3): pieces of four bars, cut as bake.py cuts them (its note on the click in front of each piece).
-# vend: the owner's "Waterfall", as they made it (2026-12-29: "Here's the track to the vending machine"): 60 bars at 80, cut from the first sample after the encoder's 23 ms, nothing changed but its loudness.
+# vend: the owner's "Waterfall", with a band round it (waterfall.py; its rec.wav: the recording cut from the first sample after the encoder's 23 ms, 60 bars at 80).
 #   python bake_places.py <audio folder> under.wav shop.wav arena.wav roster.wav vend.wav      (a - for one that has not changed: its pieces stay) from lair.py, shop.py, arena_light.py, roster.py; the shop's is turned down to the walking music's own loudness. It prints MUSIC.v for js/music.js.
 import sys,os,subprocess,hashlib,numpy as np,soundfile as sf
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
