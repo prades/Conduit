@@ -72318,7 +72318,7 @@ const CIRCUIT = {
     prizes: { carrier_fire: { 3: "on_a_roll", 4: "inferno_lash" }, carrier_ice: { 3: "mark", 4: "shatter_tc" }, carrier_core: { 3: "quake", 4: "elem_block" }, carrier_toxic: { 3: "contagion", 4: "corrode" },
         carrier_electric: { 3: "static_field", 4: "amped" }, carrier_flux: { 3: "void_pull", 4: "phase_swap_tc" }, suds: { 3: "undertow", 4: "riptide" } },
     arena: { stages: 4, forms: [1, 2, 2, 3], levels: [4, 6, 8, 10], shards: [10, 20, 30, 40] },
-    hall: { area: "lab_hallway", out: 2, line: ["carrier_fire", "carrier_ice", "carrier_core", "carrier_toxic", "carrier_electric", "carrier_flux"], door: { x: 1.75, y: 30.75, dir: Math.PI / 6, deep: 0.8, front: 1.9 }, stay: 210, gap: 130, pace: 0.05 },
+    hall: { area: "lab_hallway", out: 2, line: ["carrier_fire", "carrier_ice", "carrier_core", "carrier_toxic", "carrier_electric", "carrier_flux"], door: { x: 1.1, y: 30.7, dir: Math.atan2(1, 3), deep: 0.8, front: 1.9 }, stay: 210, gap: 130, pace: 0.05 },
     colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff", ground: "#d2a86e", rock: "#e89a2c", metal: "#7d93b8" },
     room: 2.4,
     reach: 6,

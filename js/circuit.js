@@ -86,7 +86,8 @@ const CIRCUIT = {
     // be replaced by the other one"): `out` of them in the Main Hallway at a time, by `line`; one you beat goes to the back of the line, in by the door, and the first still waiting comes out by it. After the last,
     // round again (each at its own stage, as before). `door`: the middle of the door (tiles) and the way it faces: on the west wall of the Way to the Observation Deck, the spot the owner circled on the plan (2026-12-29; not the hallway's own corner by the pool, which they crossed out); `stay`: how long a beaten one stays before it
     // goes (frames; and never while it talks, or its egg waits for you); `gap`: between one gone in and the next out; `pace`: tiles a frame. The order and every number: THE AGENT'S, PROVISIONAL
-    hall: { area: "lab_hallway", out: 2, line: ["carrier_fire", "carrier_ice", "carrier_core", "carrier_toxic", "carrier_electric", "carrier_flux"], door: { x: 1.75, y: 30.75, dir: Math.PI / 6, deep: 0.8, front: 1.9 }, stay: 210, gap: 130, pace: 0.05 },
+    // (the door's x, y and dir lie on the wall AS THE GAME DRAWS IT, snapped to half tiles, [1.5, 29.5] to [0.5, 32.5]: not on the plan's own line, which runs at another angle; tests/arenabots.js holds it there)
+    hall: { area: "lab_hallway", out: 2, line: ["carrier_fire", "carrier_ice", "carrier_core", "carrier_toxic", "carrier_electric", "carrier_flux"], door: { x: 1.1, y: 30.7, dir: Math.atan2(1, 3), deep: 0.8, front: 1.9 }, stay: 210, gap: 130, pace: 0.05 },
     colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff", ground: "#d2a86e", rock: "#e89a2c", metal: "#7d93b8" },   // the style's colour (its band, eye, capsules)
     room: 2.4,              // tiles of open floor round a robot's spot
     reach: 6,               // how near you are to it for a tap to start the fight (tiles)

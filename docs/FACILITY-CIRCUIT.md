@@ -848,7 +848,7 @@ The owner's ask: "add the water robot in the purification chamber area of the se
 - **Unchanged:** the decks, levels, prizes, shards and stages (§2.12, §2.13). CORE, TOXIC, ELECTRIC and FLUX still share one stage and move up together; the notice now names them in place of THE ARENA.
 - **The agent's reading, PROVISIONAL:** the order; round again after the last; a rematch waits for its turn to come round; the pace and the waits.
 
-**The door** (`view3d/carrierdoor.js`): on the wall the owner circled, a white frame in the Carriers' shell with three small cups on top, a slatted shutter that rolls up, lamps that turn from teal to amber while somebody goes through. The palm that stood before it is one hex further along (`tools/hexfloor.js`). It is drawn by the 3D view only.
+**The door** (`view3d/carrierdoor.js`): on the wall the owner circled, flat against it as the game draws it (snapped to half tiles; the first try followed the plan's line and stood off it: "The door isn't quite fixed on the wall", the owner, 2026-12-29), a white frame in the Carriers' shell with three small cups on top, a slatted shutter that rolls up, lamps that turn from teal to amber while somebody goes through. The palm that stood before it is one hex further along (`tools/hexfloor.js`). It is drawn by the 3D view only.
 
 **The bodies** (`view3d/robot.js` `view3dCarrier`; the sheet `../design/robots/carriers.png`, made by `../design/robots/render-carrier.js`): one body for the five, with a claw arm, canisters, a dish, a pack and an antenna, its three cups topped by three followers; and a way of moving each:
 
