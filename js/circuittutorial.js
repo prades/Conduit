@@ -115,7 +115,7 @@ const CIRCUIT_TUTORIAL = {
             instinct: "Move up and attack to grow your Instinct. More Instinct gives you more cards!",
             finish: "Now win the battle! Knock out the eggs!",
         },
-        hints: { pick: "TAP YOUR FOLLOWER", move: "DRAG MOVE TO A GLOWING SPOT · THEN TAP END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE TO A GLOWING SPOT", undo: "TAP UNDO", tap: "TAP THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "DRAG {SECOND} ONTO THE EGG",
+        hints: { pick: "TAP YOUR FOLLOWER", pickOne: "TAP A FOLLOWER", end: "NOW TAP END TURN", move: "DRAG MOVE TO A GLOWING SPOT · THEN TAP END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE TO A GLOWING SPOT", undo: "TAP UNDO", tap: "TAP THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "DRAG {SECOND} ONTO THE EGG",
             plan: "GIVE EACH FOLLOWER A CARD · THEN TAP END TURN", wait: "GIVE EACH FOLLOWER A CARD",
             lent: "DRAG JAB ONTO A FOLLOWER", sets: "TAP A WORD ABOVE YOUR CARDS", bank: "DRAG AN ENERGY CARD ONTO YOUR BANK", dice: "TAP YOUR FOLLOWER'S CARD · THEN TAP DIE",
             finish: "KNOCK OUT THE EGGS" },   // (finish: it said TOASTY'S EGGS in the ice Carrier's match too)
@@ -703,7 +703,28 @@ function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, uid: (_ct.p
 //   two orders, then THE LENT CARDS, THE SETS, THE BANK (each the next at once when one is met), THE DICE in round 3 with the Instinct line, then the finish. Nothing is refused in battle 2.
 function _ctLX() { return CIRCUIT_TUTORIAL.lessons; }
 function circuitTutorialLesson() { const L = _ct.lesson; return L ? { match: L.match, step: L.step, round: L.round, evolved: L.evolved || 0, done: L.done.slice(), released: !!L.released, hint: L.hint, beeps: L.beeps.slice(), goal: L.cur || null, passed: (L.passed || []).slice() } : null; }
-function circuitTutorialLessonHint() { const L = _ct.lesson; if (L && L.want === "undo" && typeof _cb !== "undefined" && _cb.orders && !_cb.orders.some(o => o && o.kind === "walk")) _ctLUndone();   /* (lesson 7: the MOVE taken back, by UNDO, the slide or RESET) */ return L ? L.hint : ""; }
+function circuitTutorialLessonHint() { const L = _ct.lesson; if (L && L.want === "undo" && typeof _cb !== "undefined" && _cb.orders && !_cb.orders.some(o => o && o.kind === "walk")) _ctLUndone();   /* (lesson 7: the MOVE taken back, by UNDO, the slide or RESET) */ return L ? _ctLShown(L) : ""; }
+// THE COMMAND ON THE SCREEN NOW (the owner, 2026-12-29, of the tutorial: "I don't think it was just wording. Make sure all the tiles and elements move like the game wants"; found by playing
+// both battles with a real finger, doing only what the screen said): the step's command, L.hint, was true of the step but not always of the screen in front of you:
+//   · A NEW ROUND UNPICKS YOUR FOLLOWER (its cards go down: the uniform screen), yet round 2 said "DRAG BASIC ATTACK ONTO THE EGG" with no card of it in sight. While a command needs a
+//     follower's cards and none of yours is picked, the command is TAP YOUR FOLLOWER (the tutorial still does not pick it for you: the owner, 2026-12-26); picked, the step's own comes back.
+//   · ONCE ITS ORDER WAS GIVEN THE COMMAND WENT, and the banner fell back to the game's own words ("YOUR TURN · DRAG A CARD ONTO TH...", cut short); only MOVE's command said to end the turn.
+//     While every follower of yours has its order and nothing else is asked, the command is TAP END TURN.
+// Nothing of the lesson's steps changes: only which words stand in the banner. THE AGENT'S, PROVISIONAL.
+const _CTL_CARDS = { move: 1, attack: 1, undoMove: 1, energyThen: 1, finish: 1, plan: 1, wait: 1 }, _CTL_ORDER = { "": 1, move: 1, attack: 1, energyThen: 1, finish: 1, plan: 1, wait: 1 };
+function _ctLShown(L) {
+    const h = L.hint, X = _ctLX().hints, k = h ? L.hk || "?" : "";
+    try {
+        if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.turn || _cb.turn.who !== "you" || _cb.playing) return h;
+        if (L.want === "undo" || L.want === "pick" || L.tap) return h;   // (UNDO asked for, the first pick, the enemy to tap: theirs stands)
+        const sq = _ctLSquad(); if (!sq.length) return h;
+        const set = f => (_cb.orders || []).some(o => o && o.f === f) || (typeof _cbSpent === "function" && _cbSpent(f));
+        if (_CTL_ORDER[k] && sq.every(set)) return X.end;
+        const pk = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF : null, picked = !!pk && pk.isFollower === true && sq.indexOf(pk) >= 0;
+        if (_CTL_CARDS[k] && !picked && typeof uniformOn === "function" && uniformOn()) return sq.length > 1 ? X.pickOne : X.pick;
+    } catch (e) {}
+    return h;
+}
 // LESSON 7, UNDO: where the button is (the uniform battle screen, js/cardbattle.js cardBattleUndo); the MOVE taken back: the Crystal's second line, then a hit asked for; END TURN is refused till then
 function _ctLUndoOn() { return typeof cardBattleUndo === "function" && typeof uniformOn === "function" && uniformOn(); }
 function _ctLUndone() { const L = _ct.lesson; if (!L || L.step !== "undo" || L.want !== "undo") return; _ctLDone("undo"); _ctLSay("undoDone", null, true); _ctLHint("attack"); L.want = _ctLCan("basic") || _ctLCan("move") ? "hit" : null; if (!L.want) _ctLHint(""); }
@@ -715,7 +736,7 @@ function _ctLSquad() { return typeof _cbSquad === "function" ? _cbSquad().filter
 function _ctLRobot() { const L = _ct.lesson; return L ? _ctRobot(L.robot) : null; }
 function _ctBeep(k) { const r = _ctLRobot(), t = _ctLX().beeps[k]; if (_ct.lesson && t) _ct.lesson.beeps.push(t); if (!r || !t || typeof floatingTexts === "undefined") return; floatingTexts.push({ world: true, x: r.x, y: r.y, text: t, color: r.col || "#ffe733", size: 13, life: 110, vy: -0.03 }); }
 function _ctLSay(k, f, now, group) { const t = _ctLFill(_ctLX().lines[k], f); if (typeof dialogueSay === "function") dialogueSay("crystal", t, { key: "ctut:lesson:" + k + ":" + (_ct.lesson ? _ct.lesson.round : 0), group: group || "ctut:lesson", now: !!now }); return t; }
-function _ctLHint(k, f) { const L = _ct.lesson; if (!L) return; L.hint = k ? _ctLFill(_ctLX().hints[k], f) : ""; }
+function _ctLHint(k, f) { const L = _ct.lesson; if (!L) return; L.hk = k || ""; L.hint = k ? _ctLFill(_ctLX().hints[k], f) : ""; }
 // a Carrier's match begins with its cards (js/circuitcards.js circuitCardsBegin, a tutorial line-up): the lesson of that match
 function circuitTutorialLessonBegin(robotId) {
     const M = _ctMatch(_ct.beat); if (!M || M.robot !== robotId) { _ct.lesson = null; return null; }
