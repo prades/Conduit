@@ -2,6 +2,14 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-29
+
+### Not stamped · branch `claude/element-chart` (over main's `2026-12-28w`; not on main) · THE NEW DUSTJAW
+- **The owner:** "B is perf"; "DUSTJAW: build him"; "DUSTJAW: Crushing"; "DUSTJAW: 2 hexes".
+- **DUSTJAW** is an insect of chipped grey rock in place of the worm, SPINE-LEGGED. HOOD CHOMP (Crushing); **BULLDOZE** in FROM UNDER's place (the first enemy in 3 hexes pushed 2, more damage when something stops it); **DIGS IN** in ANCHORED's (30% less damage while he has not moved this round); SINKHOLE a plain pit. A robot's plays by the same rules. He is on the title screen.
+- New BULLDOZE, MOVE and BLOCK card pictures (drafts, not approved), Ultimate, catalog and Bible pictures. What is the agent's: `GROUND-LINE.md` §5.10.
+- **The roster's song, a draft** (the owner: "For the roster music, make it a fuller sing with a mini bass drop and hopeful progression"): `design/music/roster.py`, from "Rising star". Not in the game: `MUSIC.md`.
+
 ## 2026-12-28
 
 ### Build `2026-12-28w` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28u`; on main on the owner's "Push", 2026-12-29) · SEVEN ARCHETYPES: A CARD AND ITS ACTION EARN INSTINCT

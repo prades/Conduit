@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — DUSTJAW is a new creature
+- **Decision** (the owner, by interview and seventeen rounds of drafts): the worm is replaced by an insect of chipped grey rock with a car-hood head, SPINE-LEGGED; a Crushing hood chomp; a bulldoze that pushes 2 hexes and hurts more when stopped short; dug in, 30% less damage; SINKHOLE only a pit.
+- **Why:** "he's probably gonna get a re design"; "My followers dont have eyes"; no worm at all.
+- **Supersedes** the worm, FROM UNDER and ANCHORED (2026-12-11 and 12). `GROUND-LINE.md` §3.1, §5.10 (what is the agent's, provisional). Not on main.
+
 ### 2026-12-28 — The picked creature stands over the energy you hold
 - **Decision** (the owner): "it should create a large transparent image of the creature that is selected right above the energy, and I can drag it to the creature image above the energy to attach it."
 - **Why:** "I hate dragging my finger cross my screen whenever I select energy from my hand."
