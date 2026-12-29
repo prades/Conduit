@@ -254,7 +254,7 @@ function _tcHtml() {
         "<h3>ENEMIES</h3><p>A robot's side: up to " + TEST_CHAMBER.foesMax + " follower forms at the level you pick, sent out at the far end as a Circuit robot sends its own. They stand until you tap one, or its card, and the battle is with all of them.</p>" +
         TEST_CHAMBER.enemies.concat([{ form: "", level: null }, { form: "", level: null }, { form: "", level: null }]).slice(0, TEST_CHAMBER.foesMax).map((e, i) => _tcEnemyRow(i, e)).join("") +
         '<div class="tc-row"><button class="go" data-act="enemies">SEND THEM OUT</button><button class="warn" data-act="clear">CLEAR ENEMIES</button><span class="tc-say" data-say="enemies"></span></div>' +
-        "<h3>CARDS</h3><p>Every card in the game is yours here: " + TEST_CHAMBER.stock + " energy cards of every element, " + TEST_CHAMBER.tactics + " of every tactic card and every equip card. Build a deck or equip them on the cards screen, as in the game.</p>" +
+        "<h3>CARDS</h3><p>Every card in the game is yours here: " + TEST_CHAMBER.stock + " energy cards of every element, " + TEST_CHAMBER.tactics + " of every tactic card and every gear card. Build a deck or put them on on the cards screen, as in the game.</p>" +
         '<div class="tc-row"><button class="go" data-act="energy">FILL THE STOCK AGAIN</button><span class="tc-say" data-say="energy"></span></div>';
 }
 function _tcRead(row) { const o = {}; row.querySelectorAll("[data-k]").forEach(el => { o[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value; }); return o; }
@@ -278,7 +278,7 @@ function _tcClick(ev) {
     else if (t.dataset.act === "squad") { const list = []; P.querySelectorAll("[data-squad]").forEach(row => { const s = _tcRead(row); list.push({ element: s.element, role: s.role, evolved: !!s.evolved, level: _tcLevel(s.level, testChamberFollowerLevel()), cards: Number(s.cards) }); }); const made = testChamberSquadSet(list); _tcSay("squad", made.length + " MADE: " + made.map(f => (f.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[f.evolved] ? EVOLUTIONS[f.evolved].name : "UNEVOLVED") + " LV " + f.level).join(", ")); }
     else if (t.dataset.act === "enemies") { const list = []; P.querySelectorAll("[data-enemy]").forEach(row => { const e = _tcRead(row); list.push({ form: e.form, level: _tcLevel(e.level, testChamberFollowerLevel()) }); }); const made = testChamberEnemySet(list); _tcSay("enemies", made.length ? made.length + " SENT OUT: " + made.map(f => EVOLUTIONS[f.evolved].name + " " + f.level).join(", ") : "NOBODY SENT OUT"); }
     else if (t.dataset.act === "clear") _tcSay("enemies", testChamberClear() + " CLEARED");
-    else if (t.dataset.act === "energy") { const n = testChamberEnergy(), c = testChamberCards(); _tcSay("energy", n + " ELEMENTS FILLED TO " + TEST_CHAMBER.stock + ", " + c.tactics + " TACTIC CARDS TO " + TEST_CHAMBER.tactics + ", " + c.equips + " EQUIP CARDS"); }
+    else if (t.dataset.act === "energy") { const n = testChamberEnergy(), c = testChamberCards(); _tcSay("energy", n + " ELEMENTS FILLED TO " + TEST_CHAMBER.stock + ", " + c.tactics + " TACTIC CARDS TO " + TEST_CHAMBER.tactics + ", " + c.equips + " GEAR CARDS"); }
     _tcSync();
 }
 // the chip and the panel, made once, as this file loads (the page's body is there: the scripts are at its end); nothing without the flag

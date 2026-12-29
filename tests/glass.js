@@ -179,15 +179,15 @@ const SHOP_POST = `window.__errs = []; window.addEventListener('error', function
     out.singles = { equip: eq, slabs: QA('#cardsRoot .gs-grid .gs-slab').length, tags: QA('#cardsRoot .gs-grid .gs-tag').length, btns: QA('#cardsRoot .gs-grid .cd-btn').length, hint: T(Q('#cardsRoot .gs-detail .gs-hint')),
       side: R('#cardsRoot .gs-side'), main: R('#cardsRoot .gs-main'), wide: Q('#cardsRoot .cd-body').scrollWidth > Q('#cardsRoot .cd-body').clientWidth + 2 };
     click('#cardsRoot .gs-filter'); await pause(120); out.singles.drawer = Q('#cardsRoot .gs-drawer') ? { rar: QA('#cardsRoot .gs-drawer .cd-sort').length, fits: !!Q('#cardsRoot .gs-drawer .cd-fits') } : null; click('#cardsRoot .gs-filter'); await pause(100);
-    click('#cardsRoot .gs-slab[data-key="frost_lining"]'); await pause(120); var s0 = shardCount, bb = function () { return T(Q('#cardsRoot .gs-detail .gs-buy .cd-bl')); };
+    click('#cardsRoot .gs-slab[data-key="gambler"]'); await pause(120); var s0 = shardCount, bb = function () { return T(Q('#cardsRoot .gs-detail .gs-buy .cd-bl')); };
     out.buy = { key: Q('#cardsRoot .gs-detail').getAttribute('data-key'), btn: bb() }; click('#cardsRoot .gs-detail .gs-buy'); await pause(80); out.buy.armed = bb(); click('#cardsRoot .gs-detail .gs-buy'); await pause(120);
-    out.buy.spent = s0 - shardCount; out.buy.owns = equipOwns('frost_lining'); out.buy.after = (Q('#cardsRoot .gs-detail') || { getAttribute: function () { return null; } }).getAttribute('data-key');
+    out.buy.spent = s0 - shardCount; out.buy.owns = equipOwns('gambler'); out.buy.after = (Q('#cardsRoot .gs-detail') || { getAttribute: function () { return null; } }).getAttribute('data-key');
     click('#cardsRoot .cd-tab[data-shop="packs"]'); await pause(150); click('#cardsRoot .gs-mover'); await pause(150);
     out.mover = { tab: _cdShopTab, kind: _cdShopKind, key: (Q('#cardsRoot .gs-detail') || { getAttribute: function () { return null; } }).getAttribute('data-key') };
     click('#cardsRoot .cd-tab[data-shop="sell"]'); await pause(150); click('#cardsRoot .gs-tools [data-kind="equip"]'); await pause(120);
     out.sell = { slabs: QA('#cardsRoot .gs-grid .gs-slab').length, tags: QA('#cardsRoot .gs-grid .gs-tag.sell').length };
-    click('#cardsRoot .gs-slab[data-key="frost_lining"]'); await pause(120); var s1 = shardCount; out.sell.btn = bb(); click('#cardsRoot .gs-detail .gs-buy'); await pause(80); click('#cardsRoot .gs-detail .gs-buy'); await pause(120);
-    out.sell.got = shardCount - s1; out.sell.owns = equipOwns('frost_lining'); out.sell.shown = !!Q('#cardsRoot .gs-slab[data-key="frost_lining"]');
+    click('#cardsRoot .gs-slab[data-key="gambler"]'); await pause(120); var s1 = shardCount; out.sell.btn = bb(); click('#cardsRoot .gs-detail .gs-buy'); await pause(80); click('#cardsRoot .gs-detail .gs-buy'); await pause(120);
+    out.sell.got = shardCount - s1; out.sell.owns = equipOwns('gambler'); out.sell.shown = !!Q('#cardsRoot .gs-slab[data-key="gambler"]');
   } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
   out.errs = window.__errs; var pre = document.createElement('pre'); pre.id = '__gl'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre); })();
 })(0);`;
@@ -453,12 +453,12 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
         ok(G.side && G.main && G.side[0] >= G.main[2] - 1, 'the pane to the right of the grid: ' + G.side + ' / ' + G.main); same(G.wide, false, 'the sheet wider than the window');
         ok(G.drawer && G.drawer.rar >= 3 && G.drawer.fits, 'the drawer: ' + JSON.stringify(G.drawer));
     }));
-    check('a card tapped opens in the pane (its BUY ◆90); BUY then a second tap pays and it is yours, the pane still on it; a mover tapped opens SINGLES on it', shopRun(S => {
-        const B = S.buy; same(B.key, 'frost_lining', 'the card in the pane'); same(B.btn, 'BUY ◆90', 'its button'); same(B.armed, 'TAP AGAIN TO BUY', 'the first tap'); sameJ([B.spent, B.owns, B.after], [90, true, 'frost_lining'], 'the second');
+    check('a card tapped opens in the pane (its BUY ◆150); BUY then a second tap pays and it is yours, the pane still on it; a mover tapped opens SINGLES on it', shopRun(S => {
+        const B = S.buy; same(B.key, 'gambler', 'the card in the pane'); same(B.btn, 'BUY ◆150', 'its button (OFFBRAND\'s, the gear the shop still sells: js/gear.js, 2026-12-29)'); same(B.armed, 'TAP AGAIN TO BUY', 'the first tap'); sameJ([B.spent, B.owns, B.after], [150, true, 'gambler'], 'the second');
         sameJ(S.mover, { tab: 'singles', kind: 'tactic', key: 'tactic:pierce' }, 'PIERCE from TODAY\'S MOVERS');
     }));
     check('SELL: your cards with green SELL tags; one tapped opens in the pane, SELL then a second tap pays its share (6%) and it leaves the list', shopRun(S => {
-        const L = S.sell; ok(L.tags >= 1 && L.tags === L.slabs, 'the SELL tags: ' + L.tags + ' of ' + L.slabs); same(L.btn, 'SELL +◆5', 'FROST LINING\'s button'); sameJ([L.got, L.owns, L.shown], [5, false, false], 'sold');
+        const L = S.sell; ok(L.tags >= 1 && L.tags === L.slabs, 'the SELL tags: ' + L.tags + ' of ' + L.slabs); same(L.btn, 'SELL +◆9', 'GAMBLER\'s button'); sameJ([L.got, L.owns, L.shown], [9, false, false], 'sold');
     }));
 
     // THE DECK'S SHEET IN GLASS (docs/UI-STYLE.md "The deck's sheet in glass"; the owner, 2026-12-21: "Glass + easier", the builder "kind of like" a collection on the left and the deck a column of
