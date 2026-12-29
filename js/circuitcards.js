@@ -571,12 +571,14 @@ function _ccRoundPlan(R, forms, yours) {
         for (const a of forms) N.prey.set(a, okT(a, N.focus) ? N.focus : _ccHunt(ok(a)));
     } else if (P.prey === "avenge") {   // BULWARK: back at the one that struck it, else the nearest of yours to its line; its most hurt form blocks while threatened
         N.focus = _ccBest(order[0], yours, forms, nearest);
-        for (const a of forms) N.prey.set(a, _ccAvenge(a, yours) || (okT(a, N.focus) ? N.focus : null));
+        // (the one that struck it if it can strike that one now; else one of yours it can strike now, the weakest; else the one that struck it, else the focus, to walk at: until 2026-12-28 a form whose striker was out
+        // of reach held its line with another of yours beside it)
+        for (const a of forms) { const v = _ccAvenge(a, yours), hit = t => _cbCanHit(a, t, "basic"); N.prey.set(a, (v && hit(v) ? v : _ccBest(a, ok(a).filter(hit), forms, t => t.health)) || v || (okT(a, N.focus) ? N.focus : null)); }
         if (P.hurtBlocks) { const hurt = forms.length < 2 ? null : forms.filter(a => a.maxHealth > 0 && a.health < a.maxHealth * P.hurtBlocks && !cardBattleBlockTired(a) && _cbFoeBlockP(a) > 0 && _ccThreat(a, yours)).sort((p, q) => p.health / p.maxHealth - q.health / q.maxHealth)[0];
             if (hurt) { N.block.add(hurt); N.why.set(hurt, "HURT · BLOCKS"); }
             else if (P.guards) { const near = a => yours.filter(t => _ccThreat(a, [t])).length, g = forms.filter(a => !cardBattleBlockTired(a) && _cbFoeBlockP(a) > 0 && _ccGuardPick(R, a, yours).length && ((forms.length > 1 && near(a) >= 2) || (near(a) && !(N.prey.get(a) && _cbCanHit(a, N.prey.get(a), "basic"))))).sort((p, q) => near(q) - near(p) || p.health / p.maxHealth - q.health / q.maxHealth)[0];
                 if (g) { N.block.add(g); N.why.set(g, "ON GUARD · BLOCKS"); } } }
-        N.line = P.line;
+        N.line = P.line; _ccLineUp(R, N, forms, yours);
     } else if (P.prey === "spread") {   // BLIGHT: one status per one of yours this round, across its forms; then the weakest
         for (const a of order) { const L = ok(a).filter(t => !_cbHasStatus(t) && !N.claimed.has(t)); let t = L.length ? _ccNear(a, L) : null;
             if (t && _cbCanHit(a, t, "basic")) N.claimed.add(t); else if (!t) t = _ccBest(a, ok(a), forms, u => u.health / (u.maxHealth || 1)); N.prey.set(a, t); }
@@ -622,6 +624,21 @@ function _ccRoundPlan(R, forms, yours) {
                     .sort((p, q) => hits(q) - hits(p) || p.health / p.maxHealth - q.health / q.maxHealth)[0];
                 if (g) { N.block.add(g); N.why.set(g, "PERMAFROST \u00b7 BLOCKS"); N.frost = fid; } } } }
     return N;
+}
+// THE LINE COMES UP (the owner, 2026-12-28: "Fix the Core Carrier sitting on its cards"; the rule THE AGENT'S, PROVISIONAL): with yours standing off, its forms at their line's end did nothing round after
+// round (HOLDS THE LINE) and its cards, most of them for an attack, stayed unplayed. When half or more of its forms that do not block could strike none of yours from any free hex of their line, the whole
+// line comes up one hex towards the one it goes for, every form's place by the same hex, so they stay side by side; with fewer it holds its ground, but never two rounds running: a form that held its
+// line last round (HOLDS THE LINE) and is stuck again brings it up too
+function _ccHeldKey(r) { return (_cb.fights || 0) * 1e4 + r; }
+function _ccLineUp(R, N, forms, yours) {
+    if (!N.line || !N.focus || !R.home || R.lineAt === _ccHeldKey(_cb.round)) return false; const free = forms.filter(a => !N.block.has(a) && R.home.has(a)); if (!free.length) return false;
+    const stood = new Set(forms.concat(yours).map(u => { const q = _cbSq(u); return cardHexKey(q[0], q[1]); }));
+    const held = a => a._ccHeldAt === _ccHeldKey(_cb.round - 1), far = free.filter(a => { if (yours.some(t => _cbCanHit(a, t, "basic"))) return false; if (held(a)) return true; const h = R.home.get(a); return !cardHexDisc(h[0], h[1], N.line).some(c => !stood.has(cardHexKey(c[0], c[1])) && yours.some(t => _cbHitsFrom(c[0], c[1], a, t, "basic"))); }); if (!far.length || (far.length * 2 < free.length && !far.some(held))) return false;
+    if (far.filter(a => { if (held(a)) return false; const h = R.home.get(a); return _cbHexDist(a, N.focus) > _cbHexDist({ x: h[0], y: h[1] }, N.focus); }).length * 2 > far.length) return false;   // (most of those still walking up to their places, a block, a stun or a push behind them: it waits for them)
+    const at = h => ({ x: h[0], y: h[1] }), sum = L => L.reduce((n, h) => n + _cbHexDist(at(h), N.focus), 0), H = forms.filter(a => R.home.has(a)).map(a => R.home.get(a)), d0 = sum(H);
+    let best = null, bd = d0; for (const n of cardHexNb(H[0][0], H[0][1])) { const dx = n[0] - H[0][0], dy = n[1] - H[0][1], d = sum(H.map(h => [h[0] + dx, h[1] + dy])); if (d < bd - 1e-6) { bd = d; best = [dx, dy]; } }
+    if (!best) return false; R.lineAt = _ccHeldKey(_cb.round);   /* (once a round, however often it plans) */ for (const a of forms) { const h = R.home.get(a); if (h) R.home.set(a, cardHex(h[0] + best[0], h[1] + best[1])); }
+    return true;
 }
 function _ccPressed(forms, yours) { const th = forms.filter(a => _ccThreat(a, yours)); return th.some(a => a.health < a.maxHealth * CIRCUIT_PLAN.hurt) || th.length * 2 >= forms.length; }   // (a hurt form of its threatened, or half its forms)
 // a TEAM card (the robot plays it itself, paid from its hand alone): HOLD THE LINE only under threat (a form of its hurt and threatened, or half its forms threatened, 2026-12-20; it was whenever it
@@ -929,7 +946,10 @@ function _ccAway(a) {
 // BULWARK's line, at its walk (js/cardbattle.js _cbNextFoe): its walk cut where it would step more than `line` hexes from the hex it began on; null: no step left (it holds)
 function circuitWalkTrim(a, walk) {
     const R = _ccRob(); if (!R || !R.plan || !R.plan.line || !_ccMine(a) || !walk) return walk; const h = R.home && R.home.get(a); if (!h) return walk;
-    const out = [], H = { x: h[0], y: h[1] }; for (const c of walk) { if (_cbHexDist({ x: c[0], y: c[1] }, H) > R.plan.line) break; out.push(c); }   // (points, not fighters: _cbSq reads their x and y)
+    const out = [], H = { x: h[0], y: h[1] }; let lim = Math.max(R.plan.line, _cbHexDist(a, H)); const own = a._ccHeldAt === _ccHeldKey(_cb.round - 1) && R.lineAt !== _ccHeldKey(_cb.round); if (own) lim++;   // (it held last round and the line cannot come up, at yours already: one step of its own, past its place)
+    for (const c of walk) { const e = _cbHexDist({ x: c[0], y: c[1] }, H); if (e > lim) break; if (!own && e <= R.plan.line) lim = R.plan.line; out.push(c); }   // (one left behind its line, which came up while it blocked, walks back to it, round a friend in its way: no farther from its place than it stood)
+      // (points, not fighters: _cbSq reads their x and y)
+    if (!out.length) a._ccHeldAt = _ccHeldKey(_cb.round);   // (it holds this round: stuck again in the next, its line comes up, _ccLineUp)
     return out.length ? out : null;
 }
 // ── AT ITS SLOT (js/cardbattle.js _cbNextFoe, its prey chosen and not held): an ACTION card is its turn (a word, the turn lost to it); else its MODIFY cards go on the hit it is about to make ──
