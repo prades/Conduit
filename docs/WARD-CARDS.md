@@ -11,7 +11,7 @@ The owner, 2026-12-11: *"there should be equip cards that grant resistances to d
 |---|---|
 | How are the cards shaped? | **"One per element"**: one card for each element in the game, so you pick which threat to guard against. |
 | How strong? | **"×0.7, stacks"**: the game's own resistance number (a race's, `js/damage.js` `DMG_RESIST`), multiplied with the wheel. |
-| Where do they come from? | **"Both"**: in the packs like any equip card, and also a prize from the Circuit challenger of that element. |
+| Where do they come from? | **"Both"**: in the packs like any equip card, and also a prize from the Circuit challenger of that element. *(Since 2026-12-29 the robots alone: "Keep them from robots", `CARD-REDESIGN.md` §5.3; the packs have held none since 2026-12-23, and the shop sells none now.)* |
 
 ## 2. The rules (as built)
 

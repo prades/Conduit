@@ -30,7 +30,8 @@ const GAMEVIEW = (function () {
   const CORE = view3dCore({ canvas, state, map, dK: 0.008 }), { scene, ctx: look, tagInk, mergeRigid, antBody } = CORE;
   // Round Junction's railing, broken where the big MUD PUP climbs out, and a piece here and there (its centre -206.5, 297.5; its rail 9 tiles out; which, the agent's)
   const PUP_RING = [[-204.0, 306.1, 1.75], [-198.6, 302.1, 0.7], [-214.9, 301.2, 0.7], [-211.6, 290.0, 0.7]], PUP_HOLES = { sd_junction_ring_w: PUP_RING, sd_junction_ring_e: PUP_RING, sd_junction_nest: PUP_RING };
-  const world = CORE.buildWorld(map.lab, { live: true, railCuts: { sd_central_walk_e: [[8, 10], [25, 27]] }, railHoles: PUP_HOLES });
+  const world = CORE.buildWorld(map.lab, { live: true, railCuts: { sd_central_walk_e: [[-203.5, 275.5, -203.5, 277.5], [-203.5, 258.5, -203.5, 260.5]] }, railHoles: PUP_HOLES });
+  if (world.bodega) { tagInk(world.bodega.mv); if (world.bodega.ace) tagInk(world.bodega.ace.mv); }   // (THE CASINO's moving lights and its sign: view3d/bodega.js)
   // (Round Junction is one ring in two halves: the walls in front of either sink while you are in the other, so from its west side the bank where the big MUD PUP climbs out is seen)
   { const RW = 'sd_junction_ring_w', RE = 'sd_junction_ring_e'; for (const G of world.groups) for (const L of new Set([G.hide].concat(G.hides || []))) if (L && L.includes(RW) !== L.includes(RE)) L.push(L.includes(RW) ? RE : RW); }
   // THE LOW CAMERA (view3d/lowcam.js; docs/VIEW-3D.md §8; the owner, 2026-11-23: "B"): with its switch (?cam=low), the camera is a perspective one behind and above the player and the ground bends
@@ -312,54 +313,37 @@ const GAMEVIEW = (function () {
   // ── THE HOLD'EM TABLE IN THE WORLD (js/holdem.js heCam/heViewState; docs/FACILITY-CIRCUIT.md §0, The Casino; the owner, 2026-12-24: blackjack and
   // Hold'em use the actual game's engine and graphics, a literal camera zoom into the map table, and play there — no separate scene or renderer).
   // The camera is this view's own, eased in place() as a card battle's is (GM.holdemCam); what is added here is only what stands at the map table
-  // while it is zoomed in: five little grey shadow-ball robots at their seats (undesigned placeholders, the owner's direction), the cards dealt on
+  // while it is zoomed in: the five robots at their seats (heSitters: the game's own bodies, since 2026-12-29; grey shadow balls before), the cards dealt on
   // that table model's felt, the pot and the dealer button. Built once, kept, hidden on the map as usual; a failure here leaves the glass table
   // playing over the zoomed map and never stops the view. Sizes/places the agent's, provisional (the table model: design/props/models/casino.js
   // holdem_table.4x3, felt radii 1.82 x 1.28 tiles, its top 30px + the painted top over the floor).
-  const HE3 = { g: null, balls: [], cards: new Map(), tex: new Map(), pot: null, potAt: null, btn: null, ring: null, broke: null, flyN: 0 };
-  function he3Tex(key, draw) { let t = HE3.tex.get(key); if (t) return t;
-    const c = document.createElement('canvas'); c.width = 128; c.height = 176; draw(c.getContext('2d'), 128, 176);
+  const HE3 = { g: null, out: [0, 0, 0, 0, 0, 0], cards: new Map(), tex: new Map(), pot: null, potAt: null, btn: null, ring: null, broke: null, flyN: 0 };
+  // the cards and the chips in characters (the owner, 2026-12-29: "Make is ascii aesthetic")
+  const HE_FONT = 'px Menlo, Consolas, "DejaVu Sans Mono", monospace';
+  function he3Tex(key, draw, w, h) { let t = HE3.tex.get(key); if (t) return t;
+    const c = document.createElement('canvas'); c.width = w || 192; c.height = h || 264; const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle'; draw(x, c.width, c.height);
     t = new T.CanvasTexture(c); t.anisotropy = 4; if (T.sRGBEncoding) t.encoding = T.sRGBEncoding; HE3.tex.set(key, t); return t; }
+  function he3Edge(x, w, h, col) { x.fillStyle = col; x.font = 'bold 26' + HE_FONT; const nx = 9, ny = 10, at = (i, n, L) => 13 + (L - 26) * i / n; for (let i = 0; i <= nx; i++) for (const y of [13, h - 13]) x.fillText(i % nx ? '-' : '+', at(i, nx, w), y); for (let j = 1; j < ny; j++) for (const q of [13, w - 13]) x.fillText('|', q, at(j, ny, h)); }
   function he3Face(card) { return he3Tex('f' + card.r + card.s, (x, w, h) => {
-    x.fillStyle = '#0b1124'; x.fillRect(0, 0, w, h); x.strokeStyle = card.col; x.lineWidth = 9; x.strokeRect(6, 6, w - 12, h - 12);
-    x.fillStyle = '#ffffff'; x.font = 'italic 900 62px sans-serif'; x.textAlign = 'center'; x.fillText(card.label, w / 2, 92);
-    x.fillStyle = card.col; x.font = '900 21px sans-serif'; x.fillText(card.s.toUpperCase(), w / 2, 134); }); }
+    x.fillStyle = '#1b1b2a'; x.fillRect(0, 0, w, h); x.strokeStyle = card.col; x.lineWidth = 12; x.strokeRect(6, 6, w - 12, h - 12); x.fillStyle = '#ffffff'; x.font = 'bold 124' + HE_FONT; x.fillText(card.label, w / 2, 84);
+    x.fillStyle = card.col; x.font = 'bold 54' + HE_FONT; card.art.forEach((r, j) => { x.fillText(r, w / 2, 160 + j * 38); x.fillText(r, w / 2 + 2, 160 + j * 38); }); }); }
   function he3Back() { return he3Tex('back', (x, w, h) => {
-    x.fillStyle = '#4a0d2a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#ffcf3a'; x.lineWidth = 7; x.strokeRect(6, 6, w - 12, h - 12);
-    x.strokeStyle = 'rgba(255,207,58,0.35)'; x.lineWidth = 3;
-    for (let i = -4; i < 9; i++) { x.beginPath(); x.moveTo(i * 24, 0); x.lineTo(i * 24 + 70, h); x.stroke(); }
-    x.fillStyle = '#ffcf3a'; x.font = '900 52px sans-serif'; x.textAlign = 'center'; x.fillText('◆', w / 2, 110); }); }
+    x.fillStyle = '#1c0605'; x.fillRect(0, 0, w, h); x.font = 'bold 27' + HE_FONT; for (let j = 0; j < 8; j++) for (let i = 0; i < 7; i++) { x.fillStyle = (i + j) % 2 ? '#c03a2a' : '#ff6a4a'; x.fillText((i + j) % 2 ? '%' : '#', 42 + i * 18, 42 + j * 26); } he3Edge(x, w, h, '#ffc46b'); }); }
+  // CHIPS (the owner, of the table's polish: "table and cards"): what each at the table holds, in piles beside its cards, hundreds, twenty-fives and fives, and the pot's in the middle. One draw for them all
+  const HE_CHIP = { r: 0.078, h: 0.032, cap: 200, most: 12, of: [[100, 0xff4a36], [25, 0x45d987], [5, 0xffc46b]] };
+  function he3Chips(add, cap) { const mk = (key, draw) => he3Mat(new T.MeshStandardMaterial({ map: he3Tex(key, draw, 128, key === 'chipside' ? 16 : 128), roughness: 0.55, metalness: 0.05 }));
+    const top = mk('chiptop', (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#120806'; x.font = 'bold 70' + HE_FONT; x.fillText('$', w / 2, h / 2 + 4); x.font = 'bold 24' + HE_FONT; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; x.fillText('+', w / 2 + Math.cos(a) * 51, h / 2 + Math.sin(a) * 51); } }), side = mk('chipside', (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#2a1410'; for (let i = 0; i < 8; i++) x.fillRect(i * 16, 0, 7, h); });
+    const m = new T.InstancedMesh(new T.CylinderGeometry(HE_CHIP.r, HE_CHIP.r, HE_CHIP.h, 16), [side, top, top], cap); m.setColorAt(0, new T.Color(1, 1, 1)); m.count = 0; m.layers.set(2); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.userData.noInk = true; add.add(m); return m; }   // (its colours made before its count is 0, or there is room for none)
+  const he3M = new T.Matrix4(), he3C = new T.Color();
+  function he3Pile(m, n, x, z, ux, uz, y) { let k = 0; for (const [v, col] of HE_CHIP.of) { const c = Math.min(HE_CHIP.most, Math.floor(n / v)); n -= Math.floor(n / v) * v; if (!c) continue; he3C.setHex(col); if (he3C.convertSRGBToLinear) he3C.convertSRGBToLinear();
+    for (let j = 0; j < c && m.count < m.instanceMatrix.count; j++) { const w = ((j * 7 + k * 3) % 5 - 2) * 0.004; he3M.makeRotationY(j * 1.7 + k); he3M.setPosition(x + ux * k * 0.158 + w, y + HE_CHIP.h * (j + 0.5), z + uz * k * 0.158 - w); m.setMatrixAt(m.count, he3M); m.setColorAt(m.count, he3C); m.count++; } k++; } }
   function he3Mat(m) { if (!m.isShaderMaterial) m.onBeforeCompile = lightPatch; return m; }   // (lit as the room is, as everything built here is)
   function he3Build() {
     const g = HE3.g = new T.Group(); g.visible = false; g.userData.holdem = true; scene.add(g);
     const add = (parent, geo, mat, x, y, z) => { const o = new T.Mesh(geo, he3Mat(mat)); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
     HE3.add = add;
-    // the five shadow balls (seat 0 is you, in-world as yourself: no ball there, only the turn ring when it is yours)
-    for (let i = 1; i < 6; i++) {
-      const bot = new T.Group(); g.add(bot);
-      // its stool: a red cushion disc on a stem, blackjack's stools in miniature, so the ball reads seated, not a dome on a pedestal.
-      // 2026-12-24, the owner on build qz: Hold'em "looks really square and it doesn't look like my map... kind of like a mock version of it"
-      // (blackjack by then "kind of fixed") — its balls were huge grey domes (r 0.30) on pedestals where blackjack's are little (r 0.21);
-      // these now match that scale (r 0.22) and sit lower on smaller stools, so the table and the casino carry the frame, not the balls.
-      add(bot, new T.CylinderGeometry(0.20, 0.21, 0.08, 20), new T.MeshStandardMaterial({ color: 0x641826, roughness: 0.8, metalness: 0.08 }), 0, 0.30, 0);
-      add(bot, new T.CylinderGeometry(0.045, 0.045, 0.26, 12), new T.MeshStandardMaterial({ color: 0x1a2030, roughness: 0.45, metalness: 0.5 }), 0, 0.13, 0);
-      add(bot, new T.CylinderGeometry(0.14, 0.16, 0.04, 20), new T.MeshStandardMaterial({ color: 0x12182a, roughness: 0.55, metalness: 0.35 }), 0, 0.02, 0);
-      const blob = add(bot, new T.CircleGeometry(0.28, 24), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38, depthWrite: false }), 0, 0.015, 0);
-      blob.rotation.x = -Math.PI / 2; blob.castShadow = false;
-      const mat = new T.MeshStandardMaterial({ color: 0x39415a, roughness: 0.6, metalness: 0.08, transparent: true, opacity: 0.98, emissive: 0x05070c, emissiveIntensity: 0.55 });
-      const ball = add(bot, new T.SphereGeometry(0.22, 28, 22), mat, 0, 0.56, 0); ball.scale.y = 1.05;
-      const rim = new T.Mesh(new T.SphereGeometry(0.232, 28, 22), new T.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: 0.03, side: T.BackSide, depthWrite: false }));
-      rim.position.copy(ball.position); rim.scale.y = 1.05; rim.visible = false; bot.add(rim);   // (kept for the tell scale copy; drawn it read as a snow-globe dome)
-      const eyeM = new T.MeshStandardMaterial({ color: 0xeaf6ff, roughness: 0.25, metalness: 0.1, emissive: 0x8fb4ff, emissiveIntensity: 0.9 });
-      const eyes = [add(bot, new T.SphereGeometry(0.031, 10, 8), eyeM, -0.075, 0.60, 0.20), add(bot, new T.SphereGeometry(0.031, 10, 8), eyeM, 0.075, 0.60, 0.20)];
-      HE3.balls[i] = { bot, ball, rim, eyes };
-    }
-    // the pot: a little heap of chips on the felt, sliding to the winner
-    HE3.pot = new T.Group(); g.add(HE3.pot);
-    [0xff4a4a, 0x2f8cff, 0x2affd5, 0xffcf3a, 0xb78aff].forEach((col, j) => {
-      for (let n = 0; n < 3; n++) add(HE3.pot, new T.CylinderGeometry(0.065, 0.065, 0.022, 16),
-        new T.MeshStandardMaterial({ color: col, roughness: 0.4, metalness: 0.2 }), (j % 3 - 1) * 0.15, 0.012 + Math.floor(j / 3) * 0.024 + n * 0.004, (j % 2) * 0.12 - 0.06);
-    });
+    // the pot, sliding to the winner, and everyone's chips
+    HE3.pot = new T.Group(); g.add(HE3.pot); HE3.potM = he3Chips(HE3.pot, 40); HE3.stacks = he3Chips(g, HE_CHIP.cap); HE3.chipKey = '';
     HE3.btn = add(g, new T.CylinderGeometry(0.075, 0.075, 0.028, 18), new T.MeshStandardMaterial({ color: 0xf8f4e8, roughness: 0.3, metalness: 0.2 }), 0, 0, 0);   // the dealer button, at its seat
     HE3.ring = add(g, new T.TorusGeometry(0.37, 0.024, 8, 40), new T.MeshBasicMaterial({ color: 0xffcf3a, transparent: true, opacity: 0.9 }), 0, 0.03, 0);   // whose turn it is, round its seat
     HE3.ring.rotation.x = Math.PI / 2; HE3.ring.castShadow = false;
@@ -398,34 +382,9 @@ const GAMEVIEW = (function () {
       const floorY = GM.liftPx(S.x, S.y) / UPX, feltY = 30 / 73.48469228349533 + 0.055;   // (the table model's felt top, over its floor: px(30) and the painted top)
       g.position.set(S.x, floorY, S.y);
       const now = performance.now(), t = f0 / 60;
-      // the balls show up at their seats as the camera lands, staggered; a folded one sinks and dims; a tell is its motion
-      for (let i = 1; i < 6; i++) {
-        const B = HE3.balls[i], at = S.seatsAt[i], seat = S.seats[i];
-        const appear = Math.max(0, Math.min(1, (S.k - 0.22 - i * 0.07) / 0.24));
-        const pop = appear <= 0 ? 0.001 : 1 + Math.sin(appear * Math.PI) * 0.16;
-        B.bot.visible = appear > 0;
-        B.bot.position.set(at[0], (1 - appear) * 0.55, at[1]);
-        B.bot.rotation.y = Math.atan2(-at[0], -at[1]);   // eyes to the table
-        B.bot.scale.setScalar(Math.max(0.001, appear) * pop);
-        const folded = seat && seat.folded && !S.over;
-        B.ball.material.opacity = folded ? 0.88 : 0.98; B.ball.material.color.setHex(folded ? 0x272e42 : 0x39415a);
-        B.ball.scale.set(1, 1.05, 1); B.ball.position.y = 0.56 + Math.sin(t * 1.6 + i * 1.9) * 0.022 - (folded ? 0.06 : 0);
-        B.ball.rotation.z = 0;
-        if (S.winners.includes(i)) B.ball.position.y += Math.abs(Math.sin(t * 5)) * 0.10;
-        if (S.tellSeat === i) {   // its tell, each ball in its own way (the captions say it too: js/holdem.js)
-          const k = Math.sin(t * 22);
-          if (i === 1) B.ball.scale.set(1 - 0.15 * Math.abs(k), 1.05 + 0.10 * Math.abs(k), 1 - 0.15 * Math.abs(k));        // LEDGER: its shadow tightens
-          else if (i === 2) B.ball.position.y += Math.abs(k) * 0.14;                                                       // FIZZ: it bobs twice
-          else if (i === 3) B.ball.material.opacity = k > 0 ? 0.55 : 0.98;                                                  // ORB-9: its edges flicker
-          else if (i === 4) B.ball.rotation.z = k * 0.22;                                                                  // MULE-4: it wobbles side to side
-          else B.ball.scale.setScalar(1 + 0.16 * Math.abs(k));                                                             // REELDEAL: it pulses bigger
-        }
-        B.rim.position.y = B.ball.position.y; B.rim.scale.copy(B.ball.scale).multiplyScalar(1.05);
-        B.eyes.forEach((e, j) => { e.position.y = B.ball.position.y + 0.04; e.position.x = (j ? 0.075 : -0.075) * B.ball.scale.x; });
-      }
       // the cards on the felt: the board across the middle, each seat's two in front of it (backs for the bots till showdown)
       const want = new Set();
-      S.board.forEach((card, k) => { const key = 'b' + k; want.add(key); he3Card(key, card, true, (k - 2) * 0.47, -0.06, 0, 0.40, 0.56, feltY, now, S.instant); });
+      S.board.forEach((card, k) => { const key = 'b' + k; want.add(key); he3Card(key, card, true, (k - 2) * 0.48, -0.06, 0, 0.44, 0.61, feltY, now, S.instant); });
       S.seats.forEach((seat, i) => {
         if (!seat.hole.length || (seat.folded && !S.showdown)) return;
         const at = S.seatsAt[i], a = Math.atan2(at[1], at[0]);
@@ -438,6 +397,9 @@ const GAMEVIEW = (function () {
       });
       for (const [key, e] of HE3.cards) if (!want.has(key)) e.m.visible = false;
       if (!want.size) HE3.flyN = 0;
+      const ck = S.seats.map(q => q.stack).join() + '/' + S.pot; if (ck !== HE3.chipKey) { HE3.chipKey = ck; const m = HE3.stacks, p = HE3.potM; m.count = p.count = 0;
+        S.seats.forEach((q, i) => { const at = S.seatsAt[i], a = Math.atan2(at[1], at[0]), s0 = i === 0 || i === 5 ? 1 : -1, tx = -Math.sin(a) * s0, tz = Math.cos(a) * s0; he3Pile(m, q.stack, Math.cos(a) * 1.42 + tx * 0.42, Math.sin(a) * (i === 0 ? 0.86 : 0.96) + tz * 0.42, tx, tz, feltY - 0.012); });
+        if (S.pot) he3Pile(p, S.pot, -0.158, 0, 1, 0, 0); for (const q of [m, p]) { q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; } }
       // the pot, and the dealer button at its seat
       HE3.pot.visible = S.pot > 0 || S.over;
       const pw = S.over && S.winners.length ? S.seatsAt[S.winners[0]] : null;
@@ -453,6 +415,17 @@ const GAMEVIEW = (function () {
       if (turnAt) { HE3.ring.position.set(turnAt[0], 0.03, turnAt[1]); const p = 1 + Math.sin(t * 4) * 0.06; HE3.ring.scale.set(p, p, 1); }
     } catch (e) { HE3.broke = String((e && e.stack) || e); if (HE3.g) HE3.g.visible = false; if (typeof console !== 'undefined' && console.warn) console.warn('the hold\'em table in the world is off: ' + HE3.broke); }
   }
+
+  // WHO IS AT THE TABLE (js/holdem.js HE_BOTS; the owner, 2026-12-29: "real random bots even carriers that joined the table"): each in the body it has on the map (robot(), clinicBot()), coming to its seat as the
+  // camera lands, facing the table; one that folds backs away from it; a winner hops; a tell is its own way's motion. The numbers: the agent's, provisional
+  function heSitters(f0) { const S = HE3.broke ? null : GM.holdem; if (!S) { HE3.out.fill(0); return; } const t = f0 / 60;
+    for (let i = 1; i < 6; i++) { const seat = S.seats[i], r = seat && seat.body, at = S.seatsAt[i]; if (!r) continue; const come = Math.max(0, Math.min(1, (S.k - 0.22 - i * 0.07) / 0.24)); if (come <= 0) continue;
+      const fold = seat.folded && !S.over && S.pot > 0 ? 1 : 0; HE3.out[i] += (fold - HE3.out[i]) * 0.08; const L = Math.hypot(at[0], at[1]) || 1, e = 1 - Math.pow(1 - come, 3), out = 0.12 + (1 - e) * 1.1 + HE3.out[i] * 0.42;
+      r.x = S.x + at[0] + at[0] / L * out; r.y = S.y + at[1] + at[1] / L * out; r.dir = r.base = Math.atan2(-at[1], -at[0]); r.talk = S.turn === i ? 1 : 0; if (r.clinic) clinicBot(r); else robot(r);
+      const b = live.get(r); if (!b || b.used !== stamp) continue; const h = b.holder; if (come < 1) h.scale.multiplyScalar(0.6 + 0.4 * e); h.rotation.x = h.rotation.z = 0;
+      if (S.over && S.winners.includes(i)) h.position.y += Math.abs(Math.sin(t * 5)) * 0.12;
+      if (S.tellSeat === i) { const k = Math.sin(t * 22); if (seat.way === 'TIGHT') { h.scale.x *= 1 - 0.12 * Math.abs(k); h.scale.z *= 1 - 0.12 * Math.abs(k); } else if (seat.way === 'LOOSE') h.position.y += Math.abs(Math.sin(t * 7)) * 0.16; else if (seat.way === 'BLUFFER') h.position.x += k * 0.035;
+        else if (seat.way === 'CALLING STATION') h.rotation.z = Math.sin(t * 9) * 0.14; else { h.position.x -= at[0] / L * 0.2; h.position.z -= at[1] / L * 0.2; h.scale.multiplyScalar(1.06); } } } }
 
   // ── THE DOORS: each as open as the game's (js/facilitystyle.js facilityDoorsTick eases them) ──
   let doorItems = null; const doorSt = new Map();
@@ -622,7 +595,7 @@ const GAMEVIEW = (function () {
       let fx = Number.isFinite(a.dirX) ? a.dirX : 1, fy = Number.isFinite(a.dirY) ? a.dirY : 0; if (Math.hypot(fx, fy) < 1e-6) { fx = 1; fy = 0; } const to = Math.atan2(fx, fy); b.ang = b.ang === null ? to : b.ang + Math.atan2(Math.sin(to - b.ang), Math.cos(to - b.ang)) * 0.16;
       const W = a.resting ? PUPS.way(a) : null; if (W) b.ang = W.ang; b.B.setFloor(GM.liftPx(a.x, a.y) / UPX); stand(b, a.x, a.y, 0, PUP_BIG); const q = b.B.pose(a, f0); b.holder.position.y += q.up; if (W) { b.holder.position.set(W.x, W.y + q.up, W.z); b.holder.rotation.y = W.ang; } b.top = 74; if (!a.resting) shown.add(a); return true; }
     catch (e) { bad.add('bigpup'); const b = live.get(a); if (b) { b.holder.visible = false; live.delete(a); } if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws no big MUD PUP: ' + ((e && e.message) || e)); return false; } }
-  const pupsMake = () => { PUPS = view3dMudPups(T, { scene, world, grad: look.grad, tag: tagInk, wrap: h => { if (LOW) LOW.wrap(h); }, near: pupNear, waterLow: id => GM.waterLow(id) }); };
+  const pupsMake = () => { PUPS = view3dMudPups(T, { scene, world, grad: look.grad, tag: tagInk, wrap: h => { if (LOW) LOW.wrap(h); }, near: pupNear, waterLow: id => GM.waterLow(id), floats: Object.values(world.rooms).flatMap(r => (r.rec.decks || []).filter(d => d.kind === 'drums')) }); };
   let PUPS = null; const pupNear = (x, y, r) => { if (Math.hypot(GM.player.visualX - x, GM.player.visualY - y) < r) return true; for (const a of GM.actors) if (Math.hypot(a.x - x, a.y - y) < r) return true; const RB = GM.robots; if (RB) for (const q of RB) if (!q.in && Math.hypot(q.x - x, q.y - y) < r) return true; return false; }, pupYou = [0, 0];
   function mudPups(f0) { if (PUPS) PUPS.rest(); if (bad.has('mudpups') || !world.rooms.sd_central_channel) return; const on = !battling() && !STAGE.sunk && roomWas && String(roomWas).slice(0, 3) === 'sd_'; if (!on) { if (PUPS) PUPS.hide(); return; }
     try { if (!PUPS) pupsMake(); pupYou[0] = GM.player.visualX; pupYou[1] = GM.player.visualY; PUPS.free(GM.pupFree); PUPS.afloat(world.props && world.props.sd_pup_flask, f0); stats.pups = PUPS.tick(f0, pupYou, GM.mudpup); }
@@ -800,7 +773,7 @@ const GAMEVIEW = (function () {
     heldNow = battling() ? GM.heldMove : null; if (inHand.size && !battling()) for (const u of [...inHand.keys()]) heldDrop(u, live.get(u)); ATT.begin(f0); shown.clear(); if (!GM.hidePlayer) cube(f0, dt);   // (the catalog's stage hides the cube: js/showcase.js)
     for (const a of GM.actors) { if (a._swallowedBy) { const hp = ATT.held(a); if (hp) { if (GM.dummy(a)) dummy(a, f0, hp); else follower(a, f0, dt, hp); } continue; }   // (swallowed: drawn only while it is pulled in, a robot's form too, since 2026-12-11)
       if (!GM.visible(a.x, a.y) || !onWorld(a.x, a.y) || !GM.shows(a)) continue; if (GM.dummy(a)) dummy(a, f0); else if (a.mudpup && bigPup(a, f0)) continue; else follower(a, f0, dt); }
-    { const RB = GM.robots; if (RB) for (const r of RB) if (!r.in && (r.pass || onWorld(r.x, r.y))) robot(r); carrierDoor(GM.carrierDoor); const CB = GM.clinic; if (CB) for (const r of CB) if (onWorld(r.x, r.y)) clinicBot(r); noRefunds(GM.noRefunds); mudPups(f0); const BP = GM.mudpup; if (BP && BP.st !== 'down' && !battling() && onWorld(BP.x, BP.y)) bigPup(BP, f0); }   // THE CIRCUIT's robots (js/circuit.js); HIT and STAND (js/clinic.js)
+    { const RB = GM.robots; if (RB) for (const r of RB) if (!r.in && (r.pass || onWorld(r.x, r.y))) robot(r); carrierDoor(GM.carrierDoor); const CB = GM.clinic; if (CB) for (const r of CB) if (onWorld(r.x, r.y)) clinicBot(r); heSitters(f0); noRefunds(GM.noRefunds); mudPups(f0); if (world.bodega) bodegaTick(world.bodega, f0, roomWas); const BP = GM.mudpup; if (BP && BP.st !== 'down' && !battling() && onWorld(BP.x, BP.y)) bigPup(BP, f0); }   // THE CIRCUIT's robots (js/circuit.js); HIT and STAND (js/clinic.js)
     ATT.draw(f0, shown);   // (the attacks' effects of the forms drawn here: before the bodies not used this frame are put away, so their places are still known)
     for (const [u, b] of live) if (b.used !== stamp) { if (!faintStart(u, b, f0)) give(b); live.delete(u); }
     faintStep(f0);
@@ -934,7 +907,7 @@ const GAMEVIEW = (function () {
     heldInfo(u) { const S = inHand.get(u), b = live.get(u); return b ? { held: !!S, x: b.holder.position.x, y: b.holder.position.y, z: b.holder.position.z, tilt: Math.abs(b.holder.rotation.x) + Math.abs(b.holder.rotation.z), shadows: (() => { let n = 0; b.holder.traverse(o => { if (o.castShadow) n++; }); return n; })() } : null; },   // (THE CREATURE PICKED UP: for the tests)
     fainting() { return faints.length; },   // (how many bodies are fainting now: for the tests)
     holdemInfo() { holdemTick(GM.frame); const S = GM.holdem; return { on: !!S, k: S ? +S.k.toFixed(3) : 0, broke: HE3.broke,
-      balls: HE3.balls.filter(b => b && b.bot.visible).length, cards: [...HE3.cards.values()].filter(e => e.m.visible).length,
+      robots: S ? S.seats.filter(q => { const b = q.body && live.get(q.body); return b && b.used === stamp; }).length : 0, cards: [...HE3.cards.values()].filter(e => e.m.visible).length,
       at: HE3.g ? [+HE3.g.position.x.toFixed(2), +HE3.g.position.z.toFixed(2)] : null, cam: [+cam.position.x.toFixed(2), +cam.position.y.toFixed(2), +cam.position.z.toFixed(2)] }; },   // (THE HOLD'EM TABLE in the world: for the tests)
     seeDebug() { return { same: seeSame, broke: seeBroke, faded: faded.size, cut: cut.size, list: seeList ? seeList.length : 0, boxes: seeBoxes ? seeBoxes.length : 0, sets: seeSets ? seeSets.map(S => S.boxes.length) : [] }; },   // (for the tests)
     holds(u) { const b = live.get(u); return !!(b && b.holder && b.holder.visible && shown.has(u)); },   // (THE CREATURE PICKED UP: whether its body is this view's to lift, js/cardbattle.js _cbHoldSet)

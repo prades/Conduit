@@ -98,7 +98,10 @@ const CIRCUIT = {
     // THE ROBOTS TALK FIRST (the owner, 2026-12-26: "make the other robots not directly challenge you but talk to you when you're near and ask if you click the dialogue box or click the robot the vs
     // page will go off and already lock you into a fight, you can wal away from him before this and the dialogue will go away"): within `near` tiles it stops, turns to you and asks (its line
     // `hello`, or `again` once you have fought); a tap on its words or on it is a yes (circuitChallenge: the VS bars, no way out); past `reach` its words go, and come back when you do. `near` the agent's, provisional
-    ask: { near: 4, foot: "TAP TO FIGHT \u00b7 OR WALK AWAY" },
+    // ITS QUESTION GOES BY ITSELF (the owner, 2026-12-29: "whenever robot is talking to you the text box goes away after a few seconds because I'm in the casino and out of office text chat is
+    // blocking the poker game"): `life` frames after its words are typed (5 s; the number the agent's, PROVISIONAL) the box goes, and the robot asks no more until you have been away past `reach`
+    // and come back, as after a fight. A tap on the robot still starts the fight. The Circuit's tutorial's Carriers keep their readout up: it is how a new player learns to begin.
+    ask: { near: 4, foot: "TAP TO FIGHT \u00b7 OR WALK AWAY", life: 300 },
     talkLife: 180,          // ITS CHALLENGE LINE IN A CARD BATTLE, frames once typed (about 3 s; the owner, 2026-12-20: the speech box "out of the way", not staying through your turn; the number the agent's, PROVISIONAL). The other lines keep the reading pace (js/dialogue.js DIALOGUE.dwell)
     popOut: 1.6,            // how far in front of it its forms land (tiles), a hex apart
     popEvery: 14,           // frames between one form and the next popping out
@@ -354,7 +357,9 @@ function _ciAskTick() {
     if (_ci.active || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn())) { if (_ci.ask) _ciAskStop(); return; }   // (a fight, or on its stage: far from every robot, yet you have walked away from none)
     for (const r of _ci.robots) if ((r.hush || r.greeted) && away(r) > CIRCUIT.reach) { r.hush = false; if (r.greeted && r.id === "suds") dialogueDismiss("circuit:suds"); r.greeted = false; }   // (walked away from: its words go, SUDS's quest's among them, and it speaks again on your next visit)
     const cur = dialogueCurrent(), A = _ci.ask;
-    if (A) { if (away(A) > CIRCUIT.reach || _ciHeld(A) || A.lead || !cur || cur.group !== _CI_ASK || _dlgQueue.length) _ciAskStop(); return; }
+    if (A) { if (away(A) > CIRCUIT.reach || _ciHeld(A) || A.lead || !cur || cur.group !== _CI_ASK || _dlgQueue.length) _ciAskStop();
+        else if (CIRCUIT.ask.life > 0 && cur.t >= CIRCUIT.ask.life && !(typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(A))) { _ciAskStop(); A.hush = true; }   // (ITS QUESTION GOES BY ITSELF: read, and out of the way; cur.t: frames since its last page was typed, js/dialogue.js)
+        return; }
     if (cur || _dlgQueue.length || (typeof dialoguePaused === "function" && dialoguePaused())) return;
     let r = null, d = CIRCUIT.ask.near; for (const q of _ci.robots) { if (q.in || q.pass || q.hush || q.lead || _ciHeld(q)) continue; const e = away(q); if (e <= d) { d = e; r = q; } }
     if (!r) return;

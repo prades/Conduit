@@ -4,12 +4,59 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Build `2026-12-29ae` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29ad`; not on main) · A ROBOT'S QUESTION BOX GOES BY ITSELF
+- **The owner:** "whenever robot is talking to you the text box goes away after a few seconds because I'm in the casino and out of office text chat is blocking the poker game".
+- **A robot's question** (TAP TO FIGHT · OR WALK AWAY) stayed for as long as you stood near it. Now it goes 5 seconds after it is typed, and is not asked again until you have walked away and come back. A tap on the robot still starts the fight. The tutorial's Carriers keep theirs. `FACILITY-CIRCUIT.md` §2.15.
+- **Verified:** `circuit` (the check of the question box: it stays to be read, goes after its time, is not asked again while you stay, a tap on the robot is still the fight, away and back it asks again). **Not verified:** in the Casino on an iPad.
+
+### Build `2026-12-29ad` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-29aa`; it was `2026-12-29ac` on the branch, with its full run; to main on the owner's "Push", 2026-12-29) · GEAR FROM THE SPONSORS' CHALLENGES
+- **The owner:** "I'm completing the challenges with the sponsors is the way you get the equipped cards or what we're gonna call the gear cards"; seven answers by question box (`CARD-REDESIGN.md` §5.3).
+- **Equip cards are GEAR** on every screen.
+- **Every level you finish with a sponsor, you pick 1 of 3 of its gear.** The other two are gone for this save. Five picks a company. The shards and lower prices stay.
+- **The card shop no longer sells gear,** but for OFFBRAND's five until the Casino can give them. It still buys yours. A ward still comes from beating its robot.
+- **A save from before** is owed a pick for each level already reached; gear you own stays yours.
+- **Also:** the sponsor's page fits all at once on every iPad, both ways up; MOREWATT!'s WORN tag no longer covers a card's name.
+- **Files:** `js/gear.js` (new), `js/reputation.js`, `js/cards.js`, `js/cardsui.js`, `js/testchamber.js`, `game.html`; `tests/reputation.js`, `tests/market.js`, `tests/glass.js`, `tests/cardmakers.js`, `tests/cardinfo.js`.
+- **Known:** ELSEWHERE, KELVIN+CROSS and HONEYBANE have too little gear for three at every level (§5.3). **Not verified:** on an iPad.
+
+### Build `2026-12-29aa` · branch `claude/sharp-meitner-whvn59` (over main's `2026-12-29z`) · THE UNDERGROUND'S BRIDGES
+- **The owner:** "I would like some makeshift bridges across the channel and maybe one more structurally fit or structurally incorporated one"; of the raft's first place, "Bad spot but god design"; "Only spot I really need", "This too yes"; "Make the original bridge next to the entrance larger and more polished".
+- **THE BRIDGE by the West Entrance is four tiles wide** where it was two: a stone arch with a balustrade and four lit lanterns.
+- **Two makeshift ones over the Central Channel:** scaffold boards with an old door in them, by the outfall; a raft of pallets on oil drums over the West Channel's mouth, so the west bank can be walked from end to end.
+- **One built with the place:** a low stone arch, three tiles wide, that carries the West Channel's north walkway straight over.
+- **The water runs on under them.** The MUD PUPS swim through, dive under the raft, and still climb out where they did.
+- **Known limit:** with the water LOW (not in play today) a bed is not walked under a bridge.
+- **The agent's, PROVISIONAL:** sizes, materials, exact places (`SEWER-DUNGEON.md`, *The bridges*).
+- **Files:** `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js`, `js/facility.js`, `js/facilitymap.js`, `js/facilitygrow.js`, `js/facilityplay.js`, `view3d/channelbridges.js`, `view3d/sewerdress.js`, `view3d/gamemap.js`, `view3d/mudpups.js`, `view3d/gameview.js`, `design/style-evolution/live/floor.js`; `tests/bridges.js`, `tests/underground.js`, `tests/facility.js`, `tests/facilityplay.js`.
+
+### Build `2026-12-29aa` · branch `claude/sharp-meitner-whvn59` (over main's `2026-12-29z`) · THE CENTRAL CHANNEL WIDER, THE FISH NO LONGER STUCK
+- **The owner:** "Yeah the fish are getting stuck could you make the channel bigger and fix the spawn glitch".
+- **The Central Channel is 8 tiles wide** where it was 6. It grew to the west: its west walkway moved with it at its own 3 tiles, the West Channel's third flooded staircase with that, and the Northwest Wing gave up two empty tiles of its east end. It runs straight down to Round Junction, whose shape stays (it narrowed on a slant before it at first).
+- **Round Junction without its jagged edges** (the owner, 2026-12-29, circling two spots of it in a picture: "Two spots that need adjusting, jagged ugly"): the round outer wall is one smooth curve where square blocks stuck out through it, fold after fold; the channel's kinked corner before it is gone, the channel straight at its full width; and, the same fault round the rest of it, the teeth under the pool's railing and the flight of squares along the ring's near edge. The west walkway's three steps down to it moved with the channel. The ring's lamps hang on the curved wall itself. Before and after: `design/sewer-dungeon/round-junction.jpg`. Drawing only, but for the channel's shape.
+- **The spawn glitch:** Round Junction's fish were put anywhere in the round bowl, its dry stone rim too, and one put there never moved. They begin where the water is over them; so does the big one once you have beaten it.
+- **Stuck fish:** one that cut a corner pushed at the bank for ever (blocked in about 37,000 of 40,000 frames, measured in the game; now 17 to 264). They follow the water round corners, slide along a bank, keep a body's width off the stone, and one that has hardly moved in two seconds goes somewhere else.
+- **A chain fence no longer stands beside a slanted railing** (Round Junction's ring, the channel's new bend).
+- **The agent's, PROVISIONAL:** how much wider, to which side, where it narrows.
+- **A game saved** on the strip that is water now starts in the Main Hallway, as from any place you cannot stand on.
+- **Files:** `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js` (they make `js/sewerdungeonmap.js`), `view3d/mudpups.js`, `view3d/sewerdress.js`; `tests/mudpups.js`.
+
+### Build `2026-12-29z` · branch `claude/element-chart` (over main's `2026-12-29y`; not on main) · THE CASINO, A BODEGA, ACE, AND REAL ROBOTS AT THE POKER TABLE
+- **The owner:** "Redesign the casino it looks bad"; by question boxes and drafts: "Lucky 88 bodega", "mostly dark", one red neon, "more jagged walls like the arena" (`FACILITY-CIRCUIT.md` §0, *The redesign*).
+- **The Casino is a dark, worn shop dug into jagged rock:** black vinyl in faint hexes, broken grey tiles, a shelf, a shutter, an old drinks cooler, a great fan turning over red light, a red 88, and 88 BODEGA in neon outside.
+- **Its owner is ACE,** no longer JACKPOT: an old high school scoreboard, HOME OF THE ACES, flat on the wall behind his counter ("Put him straight on the wall"). His face is three big characters in bulbs that spin and land like reels. HOUSE is always 88; YOU is your casino credits. How a blackjack hand ends sets his mood, and he wears the same face at the table in place of the emoji.
+- **Hold'em has real robots:** five at random each visit, Carriers among them, in their own bodies, in place of the grey shadow balls. A broke one leaves and another sits down.
+- **The Hold'em and roulette tables are bored out of rock** ("A bored out rock based table with velt top"): a craggy boulder each, green cloth in the hollow.
+- **The lit floor round what you can use lies under it** ("the highlighted tiles need to go under the displays. This happens in a lot of places like the card shop"): with the 3D view a station's glow, a launcher site's dashed tile and FLUX MOVE's lit hexes were painted over the finished picture, across the table or shelf that stands there. They are now among the floor's own marks (`js/view3d.js` `_view3dRings`, `js/stations.js` `stationFloorMarks`, `js/techabilities.js` `techFloorMarks`), so whatever stands there covers them. The small arrow over a station stays. `tests/view3d.js`.
+- **The Hold'em table is in ASCII** ("Make is ascii aesthetic"): the cards, the suits, the felt; chips in piles for each player and the pot. No panel and no button shape ("No dos windows or button capsule"): bare words in three equal columns ("a triplet margin").
+- **Hold'em has the bar:** a raise is a small slide, as SLIDE TO UNDO is; a marker runs over it, and where it is when the knob is all the way across counts: the better your hand, the smaller the green. Miss, and one robot that would have folded and could still beat you stays in. Its numbers provisional (`FACILITY-CIRCUIT.md` §0).
+- **Otherwise a look only:** no stake or payout changed. The Gambler's card JACKPOT keeps its name.
+- **Files:** `view3d/bodega.js`, `view3d/ace.js` (new), `view3d/gamemap.js`, `view3d/core.js`, `view3d/gameview.js`, `view3d/sewerdress.js`, `js/casino.js`, `js/holdem.js`, `design/props/models/casino.js`, `design/sewer-dungeon/trace.js`, `tests/underground.js`, `tests/holdem.js`; the drafts `design/robots/jackpot/`.
+- **Not verified:** on an iPad.
+
 ### Build `2026-12-29y` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29x`; it was `2026-12-29w` on the branch; on main on the owner's "Push", 2026-12-29, a quick push: the full run after it) · NO REFUNDS: DETAILS OF A CARD IN HIS GRID
 - **The owner:** "Should be able to see extra details of the cards that are in the grid whenever you're talking to refresh" (read as NO REFUNDS, who sells RE-FRESH).
 - **DETAILS**, by SELL once a card of his grid is picked: the card large over his sheet, and beside it what a battle's pop-out says (what it does, the ways to play it, GOOD TO KNOW, Instinct, when to play it), what you own, his price and the Card Shop's; ◀ ▶ through his grid; ✕, a tap away or Escape closes. Nothing is sold from it. `FACILITY-CIRCUIT.md` §0.
 - **Verified:** `norefunds` (its real-browser check at 1180 x 820 and 768 x 1024 now taps DETAILS: the card up large, the pane's words, the prices, all on the screen, buttons big enough, ▶ the grid's next card, both ways of closing, nothing sold); seen in a real browser (`design/norefunds/details.png`). **The full run on `2026-12-29y` as pushed** (186 suites, 20.6 min): all passing. **Not verified:** on an iPad.
-
-### Build `2026-12-29v` · branch `claude/element-chart` (over main's `2026-12-29t`; to main on the owner's "Push", 2026-12-29) · THE MUD PUPS, AND SUDS'S NEW MISSION
 
 ### Build `2026-12-29x` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29w`; to main on the owner's "Push", 2026-12-29) · SMOKE BOMB, TWO HUGE THIN SHEETS OF SMOKE
 - **The owner,** of SMOKE BOMB's small puffs: "Keep working on bomb aesthetic it should be a huge th[in] sheet maybe two".
@@ -17,7 +64,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **On LOW graphics** one sheet, for old iPads.
 - **The agent's, PROVISIONAL:** the smoke's tones, heights and strengths (`CARD-REDESIGN.md` §6.16).
 - **Files:** `view3d/attacks_smoke.js`, `js/smokebomb.js`; `tests/smokebomb.js`.
-- **Checked before the push:** the 12 suites it touches, all passing (`view3d` and `cardbattle` among them); the full run follows, a small look change.
+- **Checked before the push:** the 12 suites it touches, all passing (`view3d` and `cardbattle` among them). **The full run on the build as pushed:** 186 suites, 24.1 min, 185 passing; `dig` failed on one check, a gap in the test and not in the game: Brak's BACKLASH is NEWPEAK's since `2026-12-29s`, so when his first hand held it, it STAYED FRESH over his next hand (8 cards, not 7). The check now sets his hand and holds both cases (after the push, on the branch); the suite passes, seven runs of seven.
 
 ### Build `2026-12-29w` · branch `claude/element-chart` (on main since 2026-12-29, the owner's "Push") · MEETING SUDS
 - **The owner**, in three question boxes: "Interview me about when you get to two sudd's quest" (`FACILITY-CIRCUIT.md` §0, *Meeting SUDS*).

@@ -115,7 +115,7 @@ check('a hand: blinds posted, the button moves, hole cards dealt, action starts 
     ok(run('heStartHand(rnd)').ok, 'the deal');
     same(run('_he.button'), 0, 'the button on you first');
     same(run('_he.seats[1].bet'), 5, 'small blind'); same(run('_he.seats[2].bet'), 10, 'big blind');
-    same(run('_he.hand.turn'), 3, 'ORB-9 first to act');
+    same(run('_he.hand.turn'), 3, 'seat 3 first to act');
     ok(run('_he.seats.every(s => s.hole.length === 2)'), 'two cards each');
     same(run('hePot()'), 15, 'the blinds in the pot');
     playOut(L => L.canCheck ? ['check'] : ['fold']);
@@ -141,7 +141,7 @@ check('everyone folds to the big blind: they win the blinds, chips conserved', (
     const before = run('heChips()');
     run('heAct(3, "fold"); heAct(4, "fold"); heAct(5, "fold"); heAct(0, "fold"); heAct(1, "fold")');
     ok(run('_he.hand.over'), 'the hand is over');
-    same(run('_he.seats[2].stack'), 505, 'FIZZ keeps the small blind');
+    same(run('_he.seats[2].stack'), 505, 'seat 2 keeps the small blind');
     same(run('heChips()'), before, 'no chip made or lost');
 });
 check('a split pot: identical straights split it, odd chip to the first seat after the button', () => {
@@ -239,7 +239,7 @@ function botFacing(seat, hole, raiseTo) {
     }
     same(run('_he.hand.turn'), seat, 'the bot is to act');
 }
-check('LEDGER (tight) folds trash to a big raise; MULE-4 (calling station) calls with the same trash far more often', () => {
+check('the TIGHT robot folds trash to a big raise; the CALLING STATION calls with the same trash far more often', () => {
     let tightFolds = 0, stationCalls = 0; const N = 14;
     for (let k = 0; k < N; k++) {
         ctx.rnd = seeded(1000 + k);
@@ -252,7 +252,7 @@ check('LEDGER (tight) folds trash to a big raise; MULE-4 (calling station) calls
     ok(tightFolds >= N - 2, 'tight folded ' + tightFolds + '/' + N);
     ok(stationCalls >= N / 2, 'the station called ' + stationCalls + '/' + N);
 });
-check('ORB-9 (bluffer) sometimes bluff-raises weak hands; LEDGER almost never does', () => {
+check('the BLUFFER sometimes bluff-raises weak hands; the TIGHT robot almost never does', () => {
     let bluffs = 0, tightBluffs = 0; const N = 40;
     for (let k = 0; k < N; k++) {
         // checked to them on the flop with nothing: seat the bot postflop by playing a rigged hand to the flop
@@ -304,13 +304,41 @@ check('no bot peeks: the same seed gives the same decision whatever your hole ca
     }
     same(decisions[0], decisions[1], 'the decision did not depend on your cards');
 });
-check("ORB-9's tell fires mostly when bluffing, LEDGER's mostly when strong (the rates in the table)", () => {
-    const bots = run('HE_BOTS.map(b => [b.name, b.tellBluff, b.tellValue])');
-    const orb = bots.find(b => b[0] === 'ORB-9'), ledger = bots.find(b => b[0] === 'LEDGER');
-    ok(orb[1] > orb[2] + 0.3, 'the bluffer tells on bluffs');
-    ok(ledger[2] > ledger[1] + 0.3, 'the tight bot tells on strength');
-    same(bots.map(b => b[0]).join(), 'LEDGER,FIZZ,ORB-9,MULE-4,REELDEAL', 'the five bots');
-    same(run('HE_BOTS.map(b => b.pers).join()'), 'TIGHT,LOOSE,BLUFFER,CALLING STATION,AGGRESSIVE', 'the five personalities');
+check("the BLUFFER's tell fires mostly when bluffing, the TIGHT robot's mostly when strong (the rates in the table)", () => {
+    const W = run('HE_WAYS');
+    ok(W.BLUFFER.tellBluff > W.BLUFFER.tellValue + 0.3, 'the bluffer tells on bluffs');
+    ok(W.TIGHT.tellValue > W.TIGHT.tellBluff + 0.3, 'the tight robot tells on strength');
+    same(run('_he = heNewTable(), _he.seats.slice(1).map(s => s.pers).join()'), 'TIGHT,LOOSE,BLUFFER,CALLING STATION,AGGRESSIVE', 'the five ways');
+});
+check('WHO SITS AT IT: five of the game\'s own robots, random, never one twice, one of each way of playing, Carriers among them; a broke one leaves and another sits', () => {
+    const ids = [...rd('js/circuit.js').matchAll(/\{ id: "(\w+)", style: "/g)].map(m => m[1]);
+    same(run('HE_BOTS').filter(b => !b.clinic && !ids.includes(b.id)).map(b => b.id).join(), '', 'every one a robot of the Circuit\'s, HIT or STAND');
+    const seen = new Set(); let carriers = 0;
+    for (let n = 0; n < 60; n++) { const T = run('heNewTable(rnd)').seats.slice(1); same(new Set(T.map(s => s.name)).size, 5, 'five different'); same(new Set(T.map(s => s.pers)).size, 5, 'one of each way'); for (const s of T) { seen.add(s.name); if (/CARRIER/.test(s.name)) carriers++; } }
+    same(seen.size, run('HE_BOTS.length'), 'all of them turn up'); ok(carriers > 20, 'Carriers join');
+    run('_he = heNewTable(rnd); heBuyIn(100)'); ctx.shardCount = 500; run('heBuyIn()'); const was = run('_he.seats[1].name'); run('_he.seats[1].stack = 0; heStartHand(rnd)');
+    ok(run('_he.seats[1].name') !== was, 'the broke one left'); ok(new RegExp(was + ' is broke').test(run('_he.log.join()')), 'and it is said'); same(new Set(run('_he.seats').map(s => s.name)).size, 6, 'still all different');
+});
+check('THE BAR: the better the hand, the smaller the target; it runs end to end and back; a tap in the target hits, out of it misses', () => {
+    ok(run('heBarWidth(0.3)') > run('heBarWidth(0.6)') && run('heBarWidth(0.6)') > run('heBarWidth(0.95)'), 'narrower for a better hand');
+    freshTable(1000); const width = (a, b) => { ctx.__deck = rigged([a, b]); run('_he.hand = null; heStartHand(null, __deck)'); const B = run('heBarMake(rnd, 0)'); return B.to - B.from; };
+    const aces = width(C(14), C(14, 'ice')), rags = width(C(7), C(2, 'ice')); ok(aces < rags - 1, 'aces ' + aces + ' characters against seven-two ' + rags);
+    const N = run('HE_BAR.n'), S = run('HE_BAR.sweep'); for (let i = 0; i < 60; i++) { const B = run('heBarMake(rnd, 0)'); ok(B.from >= 4 && B.to <= N - 1, 'the target is on the bar, off its start'); }
+    const stop = t => { ctx.__b = { at: 0, from: 12, to: 18, cell: 0, hit: null }; return run('heBarStop(__b, ' + S * t + ')'); };
+    same(run('heBarCell({ at: 0 }, ' + S * 0.999 + ')'), N - 1, 'at the far end'); same(run('heBarCell({ at: 0 }, ' + S * 1.5 + ')'), N / 2, 'and back');
+    same([0.39, 0.41, 0.59, 0.61, 1.45, 1.7].map(stop).join(), 'false,true,true,false,true,false', 'on the green, off it');
+});
+check('THE BAR: on a miss the raise goes in, and ONE robot that would have folded and can still beat you calls; on a hit, or if it cannot beat you, it folds', () => {
+    // seat 1 holds kings, you hold a pair of queens on a board with no help; the others are out. River, so who beats whom is certain
+    const play = (hit, bot1, bot2) => { freshTable(1000); const pop = [C(12), C(12, 'ice'), bot1[0], bot1[1], bot2[0], bot2[1], C(3), C(4, 'ice'), C(3, 'ice'), C(4), C(3, 'flux'), C(5, 'ice'), C(9), C(8, 'ice'), C(2, 'electric'), C(6, 'flux'), C(11, 'electric')];
+        ctx.__deck = rigged(pop); run('heStartHand(null, __deck)'); run('heAct(3, "fold"); heAct(4, "fold"); heAct(5, "fold"); heAct(0, "call"); heAct(1, "call"); heAct(2, "check")');
+        for (let st = 1; st < 3; st++) run('while (_he.hand.street === ' + st + ') heAct(_he.hand.turn, "check")'); run('while (_he.hand.turn !== 0) heAct(_he.hand.turn, "check")'); same(run('_he.hand.street'), 3, 'the river');
+        const keep = run('heBotDecide'); run('heBotDecide = () => ({ action: "fold", bluff: false, tell: false, equity: 0 })'); run('heBarRaise(300, ' + hit + '); heBotAct(1, rnd); if (!_he.hand.over && _he.hand.turn === 2) heBotAct(2, rnd)'); ctx.__k = keep; run('heBotDecide = __k');
+        ok(run('_he.hand.over'), 'the hand ended'); return run('_he.seats.map(s => s.folded ? "f" : "in").join()'); };
+    const K = [C(13), C(13, 'ice')], A = [C(14), C(14, 'ice')], low = [C(7), C(4, 'flux')];
+    same(play(false, K, A), 'in,in,f,f,f,f', 'one stays, only one'); same(run('_he.hand.winners[0].seat'), 1, 'and it beats you');
+    same(play(true, K, A), 'in,f,f,f,f,f', 'a hit: both fold'); same(play(false, low, low), 'in,f,f,f,f,f', 'a worse hand folds all the same'); same(play(false, low, A), 'in,f,in,f,f,f', 'the one that beats you is the one that stays');
+    const src = rd('js/holdem.js'); same((src.match(/heBarRaise\(/g) || []).length, 2, 'a raise of yours goes in through the bar alone'); ok(!/_hePlayerAct\("raise"/.test(src) && /k < HE_BAR\.full\) return;/.test(src), 'and only with the knob all the way across');
 });
 check('the station is registered and the table is placed in The Casino', () => {
     same(run('STATION_KINDS.holdem.name'), "THE HOLD'EM TABLE", 'its name');
@@ -322,14 +350,13 @@ check('the station is registered and the table is placed in The Casino', () => {
     const atlas = JSON.parse(rd('design/props/out/casino.json'));
     ok(!!atlas.cells['holdem_table.4x3'] && !atlas.cells['holdem_table.4x3'].edge, 'baked into the casino sheet, not clipped');
     const src = rd('js/holdem.js');
-    ok(/shadow/i.test(src), 'the robots are grey shadow balls');
+    ok(!/kind: "shadow"/.test(src), 'the grey shadow balls are gone');
     // THE LITERAL ZOOM (the owner, 2026-12-24): the actual game's engine/graphics, its map camera into the map table, play there — no separate scene/renderer
     ok(!/WebGLRenderer|new THREE\.Scene|requestAnimationFrame\(loop\)|camWide|camNear|he-stage/.test(src), 'holdem.js makes no renderer, scene or stage of its own');
     ok(/function heCam\(\)/.test(src) && /function heViewState\(\)/.test(src), 'it gives the view its camera and what stands at the table');
     const gv = rd('view3d/gameview.js'), gm = rd('view3d/gamemap.js');
-    ok(/GM\.battleCam \|\| GM\.holdemCam/.test(gv) && /function holdemTick/.test(gv), 'the view eases its own camera to the table and draws the balls/cards in its scene');
+    ok(/GM\.battleCam \|\| GM\.holdemCam/.test(gv) && /function holdemTick/.test(gv), 'the view eases its own camera to the table and draws the robots/cards in its scene');
     ok(/get holdemCam/.test(gm) && /get holdem\(\)/.test(gm), 'through the view bridge, as a card battle\'s camera is');
-    same(run('HE_BOTS.every(b => b.kind === "shadow")'), true, 'every bot is a shadow ball for now');
     ok(/js\/holdem\.js/.test(rd('game.html')), 'loaded by game.html');
 });
 
@@ -340,7 +367,7 @@ check("the camera: on the map as usual, eased into the table, back out on leavin
     same(run('heCam()'), null, 'at the map end of the zoom, the map camera as usual');
     run('_heCamTo(1, 0.58)');
     const mid = run('heCam()');
-    ok(mid && Math.abs(mid.k - 0.58) < 1e-9 && Math.abs(mid.x - -236.38) < 1e-9 && mid.zoom > 1 && mid.zoom < 1.6 && mid.dir === Math.PI / 4 && mid.side === true, 'mid-zoom: into the table from its south-east side, the map\'s own oblique as blackjack\'s camera (due south read square/mock, the owner 2026-12-24)');
+    ok(mid && Math.abs(mid.k - 0.58) < 1e-9 && Math.abs(mid.x - (-236.5 + run('HE_CAM.aimX'))) < 1e-9 && mid.zoom > 1 && mid.zoom < 1.6 && mid.dir === Math.PI / 4 && mid.side === true, 'mid-zoom: into the table from its south-east side, the map\'s own oblique as blackjack\'s camera (due south read square/mock, the owner 2026-12-24)');
     run('_heCamTo(1, 1)');
     same(run('heCam().k'), 1, 'landed on the table');
     const st = run('heViewState()');

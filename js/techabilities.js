@@ -1656,6 +1656,17 @@ function techDrawRubbleOn(it, f) {
     }
     ctx.restore();
 }
+// a launcher site's tile, its middle at (cx, cy): a faint dashed outline (subtle: no fill, no pulse)
+function _techSiteTile(g, cx, cy, a) { g.globalAlpha = a * 0.45; g.strokeStyle = "#ffe733"; g.lineWidth = 1.5; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(cx, cy - TILE_H); g.lineTo(cx + TILE_W, cy); g.lineTo(cx, cy + TILE_H); g.lineTo(cx - TILE_W, cy); g.closePath(); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+// WITH THE 3D VIEW, ON THE FLOOR AND UNDER WHAT STANDS THERE (the owner, 2026-12-29: "the highlighted tiles need to go under the displays"; js/view3d.js _view3dRings, into the layer the view lays on its floor): the launcher
+// sites' tiles, and FLUX MOVE's lit hexes (the overlay leaves them out: _techAimOnFloor). flat: THE LOW CAMERA's flat picture of the floor (FLUX MOVE's stay in the overlay with it, laid out through its camera)
+function _techAimOnFloor() { return typeof view3dFloorMarked === "function" && view3dFloorMarked() && !(typeof view3dLow === "function" && view3dLow()); }
+function techFloorMarks(flat) {
+    if (typeof _fp === "undefined" || !_fp) return; const g = ctx, T = TECH_AB.launch;
+    for (const s of _techSites()) { const d = Math.hypot(s.at[0] - player.visualX, s.at[1] - player.visualY); if (d > T.near || techLauncherAt(s.id)) continue;
+        g.save(); _techSiteTile(g, isoSX(s.at[0], s.at[1]) + canvas.width / 2, isoSY(s.at[0], s.at[1]) + canvas.height / 2 + TILE_H - (flat ? 0 : facilityLiftRel(s.at[0], s.at[1])), Math.min(1, (T.near - d) / 2)); g.restore(); }
+    const A = techAim; if (!flat && A && A.flux && typeof fluxDrawAim === "function") { g.save(); fluxDrawAim(g, A, _techFrame()); g.restore(); }
+}
 // ── on each floor tile (js/game.js draws it with the tile, like the serum's pools): the FROST PATCH's ice, the TOXIC PODS' fields ──
 function techDrawOnTile(tx, ty, px, py) {
     const FX = techAim && techAim.flux && techAim.flux.s && typeof fluxDrawOnTile === "function" ? techAim : null;   // FLUX MOVE's grid, on the floor (js/fluxmove.js): drawn last on the tile
@@ -1941,9 +1952,7 @@ function techDrawOverlay() {
         if (d > T.near) continue;
         if (typeof view3dHides === "function" && view3dHides(s.at[0], s.at[1], 0.05)) continue;   // (THE LOW CAMERA: a site's highlight not through a wall, js/view3d.js)
         const p = _techScr(s.at[0], s.at[1]), a = Math.min(1, (T.near - d) / 2), on = techLauncherAt(s.id);
-        if (!on) {   // the spot it can stand on: a faint dashed outline (subtle: no fill, no pulse)
-            g.globalAlpha = a * 0.45; g.strokeStyle = "#ffe733"; g.lineWidth = 1.5; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(p.x, p.y - TILE_H); g.lineTo(p.x + TILE_W, p.y); g.lineTo(p.x, p.y + TILE_H); g.lineTo(p.x - TILE_W, p.y); g.closePath(); g.stroke(); g.setLineDash([]);
-        }
+        if (!on && !(typeof view3dFloorMarked === "function" && view3dFloorMarked())) _techSiteTile(g, p.x, p.y, a);   // the spot it can stand on (with the 3D view it lies on the floor, under what stands there: techFloorMarks)
         const work = (typeof followers !== "undefined" ? followers : []).find(q => q && !q.dead && q._siteWork && q._siteWork.site === s.id && q._siteWork.workAt !== null);
         if (work) { const k = Math.min(1, (f0 - work._siteWork.workAt) / T.setup); g.globalAlpha = 1; g.strokeStyle = "#ffe733"; g.lineWidth = 4; g.beginPath(); g.arc(p.x, p.y - 30, 16, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); g.stroke(); }
         // its TAG: small and quiet (ASKED: "it should remain subtle and uninterruptive"); a tap on it is the only tap the site takes
@@ -1968,7 +1977,7 @@ function techDrawOverlay() {
         }
     }
     if (A && A.ab && A.ab.id === "faultline") _techDrawFaultStroke(g, A, f0);   // FAULTLINE's path as it is drawn
-    if (A && A.flux && typeof fluxDrawAim === "function") fluxDrawAim(g, A, f0);   // FLUX MOVE: the objects that move, then the picked one's grid and the place chosen (js/fluxmove.js)
+    if (A && A.flux && typeof fluxDrawAim === "function" && !_techAimOnFloor()) fluxDrawAim(g, A, f0);   // FLUX MOVE: the objects that move, then the picked one's grid and the place chosen (js/fluxmove.js)
     if (A && A.mode === "combat") {   // rings round the technician, and the follower picked to throw
         for (const u of [A.f, A.picks.follower]) { if (!u || u.dead) continue; const p = _techScr(u.x, u.y); g.strokeStyle = u === A.f ? "#ffe733" : "#ffffff"; g.lineWidth = 2; g.beginPath(); g.ellipse(p.x, p.y, 20, 9, 0, 0, Math.PI * 2); g.stroke(); }
     }

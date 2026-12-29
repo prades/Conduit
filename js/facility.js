@@ -84,6 +84,11 @@ function _facilityBuild(ex) {
             for (const seg of _facTrim(a, b, openings)) walls.push(Object.assign({ a: seg[0], b: seg[1], room: r.id, kind, arena: !!r.raw.boundary_blocks_movement }, low ? { low: true } : {}, face ? { face: true } : {}, rim.has(a.join()) && rim.has(b.join()) ? { over: true } : {}));
         }
     }
+    // DECKS (js/facilitymap.js `decks`): a bridge laid over a room's water. The water under it is floor at the deck's height (facilityDeckAt); its two long sides are edges nothing walks over, seen and shot
+    // over, no wall drawn (the 3D view draws the bridge: view3d/channelbridges.js)
+    const deckH = new Map((M.levels || []).map(l => [l.id, l.height || 0]));
+    const decks = (M.decks || []).filter(d => rooms.some(r => r.id === d.room)).map(d => { const p = _facP([d.rect[0], d.rect[1]]), q = _facP([d.rect[2], d.rect[3]]); return { id: d.id, room: d.room, kind: d.kind, axis: d.axis || "x", x0: Math.min(p[0], q[0]), y0: Math.min(p[1], q[1]), x1: Math.max(p[0], q[0]), y1: Math.max(p[1], q[1]), h: deckH.get(d.level) || 0, rise: d.rise || [[0, 0], [1, 0]] }; });
+    for (const d of decks) for (const [a, b] of d.axis === "x" ? [[[d.x0, d.y0], [d.x1, d.y0]], [[d.x0, d.y1], [d.x1, d.y1]]] : [[[d.x0, d.y0], [d.x0, d.y1]], [[d.x1, d.y0], [d.x1, d.y1]]]) walls.push({ a, b, room: d.room, kind: "open", arena: false, over: true, deck: d.id });
     // windows: glass stretches of wall. They stay in `walls` (solid to movement); a piece lying on a window is marked so that it is drawn as glass.
     const windows = (M.windows || []).map(w => ({ id: w.id, a: _facP(w.a), b: _facP(w.b), rooms: w.rooms || [], divider: !!w.divider }));   // (divider: a thin wall that is not glass, THE LOUNGE's south side: drawn solid, js/facilityplay.js)
     // Split any wall piece a window only partly covers, so the glass part is its own piece (a long wall can be glass along one stretch only).
@@ -128,7 +133,7 @@ function _facilityBuild(ex) {
     const portals = (M.portals || []).map(p => { const a = _facP([p.rect[0], p.rect[1]]), b = _facP([p.rect[2], p.rect[3]]); return { id: p.id, room: p.room, to: p.to, label: p.label || "", kind: p.kind || "stairs", rect: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])], arrive: rawP(p.arrive), well: !!p.well, within: !!p.within, shut: !!p.shut, rubble: p.rubble || null, needs: p.needs || null, note: p.note }; });   // (well: a stairwell in the floor, not an alcove; needs: what must be done before it opens, "junction": the electrical domain's)
     const interiors = (M.interiors || []).map(i => ({ id: i.id, under: i.under || null, offset: (i.offset || [0, 0]).slice() }));
     const outer = M.outer_path ? { id: M.outer_path.id, poly: _facPoly(M.outer_path.polygon), walkable: M.outer_path.walkable === true, navigation_link: M.outer_path.navigation_link === true } : null;
-    const conns = (M.connections || []).concat(ex.connections || []).filter(c => !c.opening || openings.some(o => o.id === c.opening)).map(c => ({ id: c.id, rooms: c.rooms, opening: c.opening || null, ramp: c.ramp || null, portal: c.portal || null, confirmed: true }));
+    const conns = (M.connections || []).concat(ex.connections || []).filter(c => !c.opening || openings.some(o => o.id === c.opening)).map(c => ({ id: c.id, rooms: c.rooms, opening: c.opening || null, ramp: c.ramp || null, portal: c.portal || null, deck: c.deck || null, confirmed: true }));
     const cands = ((M.candidates && M.candidates.connections) || []).map(c => ({ id: c.id, rooms: c.rooms, at: _facP(c.at), evidence: c.evidence, ramp: c.ramp_candidate || null, confirmed: false }));
     // heights: tiles above the ground floor, per level; a ramp's zone is where the floor slopes between the heights of the two levels it joins
     const levelH = new Map((M.levels || []).map(l => [l.id, l.height || 0]));
@@ -152,7 +157,7 @@ function _facilityBuild(ex) {
     if (outer) outer.bb = bbox(outer.poly);
     const b = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
     for (const poly of rooms.map(r => r.poly).concat(outer ? [outer.poly] : [])) for (const q of poly) { b.minX = Math.min(b.minX, q[0]); b.minY = Math.min(b.minY, q[1]); b.maxX = Math.max(b.maxX, q[0]); b.maxY = Math.max(b.maxY, q[1]); }
-    return { margin: ex.margin || FAC_WALL_MARGIN, snapped: !!ex.snap, levelH, rooms, walls, windows, fixtures, floors, decor, solids, pickups, launchSites, ledges, rubble, bridges, stations, relays, portals, interiors, outer, openings, connections: conns, candidates: cands, ramps, candidateRamps: candRamps, exits: (M.external_exits || []).map(e => Object.assign({}, e, { at: _facP(e.at) })), bounds: b, byId: new Map(rooms.map(r => [r.id, r])) };
+    return { margin: ex.margin || FAC_WALL_MARGIN, snapped: !!ex.snap, levelH, rooms, walls, windows, fixtures, floors, decor, solids, pickups, launchSites, ledges, rubble, bridges, decks, stations, relays, portals, interiors, outer, openings, connections: conns, candidates: cands, ramps, candidateRamps: candRamps, exits: (M.external_exits || []).map(e => Object.assign({}, e, { at: _facP(e.at) })), bounds: b, byId: new Map(rooms.map(r => [r.id, r])) };
 }
 // The compiled map of the authored data (built once, again if the data changes).
 function facilityGet() {
@@ -216,7 +221,7 @@ function facilityCanStep(x0, y0, x1, y1, F) {
                 if (s.shape === "circle") { if (_facSegPointDist(a, b, s.at[0], s.at[1]) < s.r) return false; }
                 else for (let i = 0; i < s.poly.length; i++) {
                     const c = s.poly[i], d = s.poly[(i + 1) % s.poly.length]; if (!facilitySegmentsCross(a, b, c, d)) continue;
-                    if (s.water && F.ice && F.ice.length) { const q = _facSegHit(a, b, c, d); if (q && facilityIced(F, q[0], q[1])) continue; }   // (onto the ice from the bank: water frozen there is floor)
+                    if (s.water && ((F.ice && F.ice.length) || F.decks.length)) { const q = _facSegHit(a, b, c, d); if (q && facilityIced(F, q[0], q[1])) continue; }   // (onto the ice from the bank: water frozen there is floor)
                     return false;
                 }
             }
@@ -226,7 +231,12 @@ function facilityCanStep(x0, y0, x1, y1, F) {
 }
 // ICE ON WATER (the ice technician's bridge, js/techabilities.js techIceBridge): rectangles [x0, y0, x1, y1] of frozen water, shared by the map and its planning copy (js/facilityplay.js facilityIceSet).
 // Water under them is floor: it is walked on (facilityWalkable, facilityCanStep) and nothing else changes (water is low: seen over, shot over). Gone when it thaws.
-function facilityIced(F, x, y) { const L = F && F.ice; if (!L || !L.length) return false; for (const r of L) if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return true; return false; }
+// A DECK OVER WATER (F.decks: the Underground's bridges over the Central Channel): the one at this point, or null. The water under it is floor as under ice, but always, and at the deck's own height.
+function facilityDeckAt(F, x, y, end) { const L = F && F.decks, e = 1e-6, g = end || e; if (L) for (const d of L) { const gx = d.axis === "x" ? g : e, gy = d.axis === "x" ? e : g; if (x >= d.x0 - gx && x <= d.x1 + gx && y >= d.y0 - gy && y <= d.y1 + gy) return d; } return null; }
+// (end: that far past its two ends too. A river's solid is put on whole tiles and its room on half ones, so it reaches half a tile in under the walkway to its east and south, unseen behind the railing; where a bridge lands the walkway is walked to its edge)
+const FAC_DECK_END = 0.6;
+function _facDeckH(d, x, y) { const t = Math.max(0, Math.min(1, d.axis === "x" ? (x - d.x0) / (d.x1 - d.x0) : (y - d.y0) / (d.y1 - d.y0))), R = d.rise; let i = 0; while (i < R.length - 2 && t > R[i + 1][0]) i++; const a = R[i], b = R[i + 1]; return d.h + a[1] + (b[1] - a[1]) * (t - a[0]) / ((b[0] - a[0]) || 1); }
+function facilityIced(F, x, y) { if (F && F.decks && F.decks.length && facilityDeckAt(F, x, y, FAC_DECK_END)) return true; const L = F && F.ice; if (!L || !L.length) return false; for (const r of L) if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return true; return false; }
 function _facSegHit(a, b, c, d) {   // where segment ab crosses segment cd, or null
     const rx = b[0] - a[0], ry = b[1] - a[1], sx = d[0] - c[0], sy = d[1] - c[1], den = rx * sy - ry * sx; if (!den) return null;
     const t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / den, u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / den;
@@ -293,8 +303,8 @@ function facilityMove(x, y, dx, dy, F) {
 }
 
 // HEIGHT: tiles above the ground floor at a point: the floor's level, or a slope between two levels inside a ramp's zone. (Drawing only: movement is flat.)
-function facilityHeightAt(x, y, F) {
-    F = F || facilityGet();
+function facilityHeightAt(x, y, F, under) {   // (under: the floor below a bridge, not the bridge)
+    F = F || facilityGet(); const deck = under ? null : facilityDeckAt(F, x, y); if (deck) return _facDeckH(deck, x, y);
     for (const r of F.ramps) {
         const z = r.zone; if (!z || x < z.x0 || x > z.x1 || y < z.y0 || y > z.y1 || (z.poly && !facilityPointInPoly(x, y, z.poly))) continue;
         if (z.bowl) { const B = z.bowl, cx = Math.max(B.x0 + B.r, Math.min(B.x1 - B.r, x)), cy = Math.max(B.y0 + B.r, Math.min(B.y1 - B.r, y)), d = B.r > 0 ? Math.max(0, Math.hypot(x - cx, y - cy) - B.r) : Math.max(Math.abs(x - cx), Math.abs(y - cy)), n = Math.max(1, z.steps || 1);   /* (r 0: square terraces, straight on the tiles) */   // (THE ARENA'S BOWL: flat inside its floor; a tile out of it, a terrace a drop up, and so on to the rim, the level above)
@@ -493,7 +503,7 @@ function facilityValidate(F) {
         if (!F.byId.has(c.rooms[0]) || !F.byId.has(c.rooms[1])) errors.push("connection " + c.id + " names a room that does not exist");
         if (c.opening && !F.openings.some(o => o.id === c.opening)) errors.push("connection " + c.id + " names an opening that does not exist");
         const A = F.byId.get(c.rooms[0]), B = F.byId.get(c.rooms[1]);
-        if (A && B && A.level !== B.level && !c.ramp && !c.portal) errors.push("connection " + c.id + " joins two levels with no ramp");
+        if (A && B && A.level !== B.level && !c.ramp && !c.portal && !(c.deck && F.decks.some(d => d.id === c.deck))) errors.push("connection " + c.id + " joins two levels with no ramp");
         if (c.portal && !F.portals.some(p => p.id === c.portal)) errors.push("connection " + c.id + " names a portal that does not exist");
         if (c.ramp && !F.ramps.some(r => r.id === c.ramp)) errors.push("connection " + c.id + " names a ramp that does not exist");
     }

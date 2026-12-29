@@ -141,13 +141,29 @@ function _stScreen(s) { return { x: isoSX(s.x, s.y) + canvas.width / 2, y: isoSY
 // where to walk to use it: the walkable tile round the prop nearest the player (js/facilityplay.js knows the walls)
 function _stApproach(s) { return typeof facilityApproachTile === "function" ? facilityApproachTile(s.bb, STATION_RANGE - 0.3) : null; }
 
-// the ring on the floor round a station: its class's colour and pulsing for the class that can use it, a dim grey for everyone else
-function _fpDrawStation(it) {
-    if (STATION_KINDS[it.kind].classes && !playerClassKey) return;   // (no ring: the tutorial has no classes)
-    const k = STATION_KINDS[it.kind], jx = typeof k.doneFn === "function" && k.doneFn(it), mine = playerClassKey && classAllows(k.classes), done = (k.once && (typeof classOwns === "function" ? classOwns(k.perk) : classHas(k.perk))) || jx, live = (mine || !k.classes) && !done, col = done ? (jx ? "#43e0a8" : "#5a6a8a") : !k.classes ? (it.kind === "junction" ? "#ffb347" : "#31e8ff") : mine ? classColour(k.classes[0]) : "#4a5675", f = _fpFrame(), pul = 0.6 + 0.4 * Math.sin(f * 0.07 + it.seed), b = it.bb, e = 0.12;
+// UNDER THE DISPLAYS (the owner, 2026-12-29: "the highlighted tiles need to go under the displays. This happens in a lot of places like the card shop"): with the 3D view the lit floor round a station was painted over the
+// finished picture, across the table or the shelf that stands on it. Now it is one of the floor's own marks (js/view3d.js _view3dFloorMarks calls stationFloorMarks): laid on the floor and nowhere else, so whatever stands there covers
+// it; so is the launcher sites' dashed tile (js/techabilities.js techFloorMarks). The arrow that hangs over a station is in the air, and stays over the picture. flat: THE LOW CAMERA's flat picture of the floor (no floor's lift in it)
+function stationFloorMarks(flat) {
+    if (!_fp || !_fp.items || typeof _fpP !== "function") return; const was = _fpBase;
+    try { for (const it of _fp.items) if (it.fp === "station" && visibleForDraw(it.x, it.y) && view3dKeeps(it)) { _fpBase = flat ? _fpCam : it.base || 0; _stRing(it); } } finally { _fpBase = was; }
+}
+function _stLook(it) {
+    const k = STATION_KINDS[it.kind], jx = typeof k.doneFn === "function" && k.doneFn(it), mine = playerClassKey && classAllows(k.classes), done = (k.once && (typeof classOwns === "function" ? classOwns(k.perk) : classHas(k.perk))) || jx;
+    return { live: (mine || !k.classes) && !done, col: done ? (jx ? "#43e0a8" : "#5a6a8a") : !k.classes ? (it.kind === "junction" ? "#ffb347" : "#31e8ff") : mine ? classColour(k.classes[0]) : "#4a5675" };
+}
+function _stRing(it) {
+    if (STATION_KINDS[it.kind].classes && !playerClassKey) return;
+    const { live, col } = _stLook(it), pul = 0.6 + 0.4 * Math.sin(_fpFrame() * 0.07 + it.seed), b = it.bb, e = 0.12;
     const pts = [_fpP(b[0] - e, b[1] - e, 0), _fpP(b[2] + e, b[1] - e, 0), _fpP(b[2] + e, b[3] + e, 0), _fpP(b[0] - e, b[3] + e, 0)];
     ctx.save(); ctx.lineJoin = "round"; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
     ctx.globalAlpha = (live ? 0.35 : 0.2) * (live ? pul : 1); ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = live ? 0.55 + 0.4 * pul : 0.5; ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+}
+// the ring on the floor round a station: its class's colour and pulsing for the class that can use it, a dim grey for everyone else
+function _fpDrawStation(it) {
+    if (STATION_KINDS[it.kind].classes && !playerClassKey) return;   // (no ring: the tutorial has no classes)
+    if (!(typeof view3dFloorMarked === "function" && view3dFloorMarked())) _stRing(it);
+    const { live, col } = _stLook(it), f = _fpFrame();
     if (live) { const c = _fpP(it.x, it.y, 74 + Math.sin(f * 0.08 + it.seed) * 3); ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = FP_PAL.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(c[0], c[1] + 8); ctx.lineTo(c[0] - 7, c[1] - 3); ctx.lineTo(c[0] + 7, c[1] - 3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); _fpGlow(c[0], c[1], 22, col, 0.3); }
 }
 

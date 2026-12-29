@@ -131,9 +131,9 @@ const MENU = body => `window.__errs = []; window.addEventListener('error', funct
     out.same = stock === JSON.stringify(tacticStock) && deck === JSON.stringify(deckList());`), '1180,820');
     if (!c) console.log('  (no Chromium: the collection is not checked)');
     else {
-        check('the collection opens on your decks\' cards, each one you own; EQUIP has the others, at the side as before', () => {
+        check('the collection opens on your decks\' cards, each one you own; GEAR has the others, at the side as before', () => {
             ok(!c.none, 'no result'); same(c.threw || '', '', 'threw'); same((c.errs || []).join(' | '), '', 'errors');
-            same(c.kinds.join(), 'CARDS*,EQUIP', 'the two buttons'); same(c.owned.length, c.have, 'the cards owned'); ok(c.owned.every(id => /^tactic:/.test(id)), c.owned.join()); same([c.look0, c.equip, c.side].join(), 'false,0,true', 'nothing up front, EQUIP\'s own, its side'); same(c.eqTac.join(), 'true,true,true', 'an EQUIP card of the tactic kind that is yours is yours, and opens at the side');
+            same(c.kinds.join(), 'CARDS*,GEAR', 'the two buttons'); same(c.owned.length, c.have, 'the cards owned'); ok(c.owned.every(id => /^tactic:/.test(id)), c.owned.join()); same([c.look0, c.equip, c.side].join(), 'false,0,true', 'nothing up front, EQUIP\'s own, its side'); same(c.eqTac.join(), 'true,true,true', 'an EQUIP card of the tactic kind that is yours is yours, and opens at the side');
         });
         check('a tap brings a card up with what a battle says beside it, whole on the screen; each way to play it is shown on its face; ◀ ▶ step, a tap away or ✕ closes; the deck builder\'s cards too; nothing owned or built is changed', () => {
             ok(/YOU OWN 2/.test(c.open.text) && /GOOD TO KNOW/.test(c.open.text) && /INSTINCT/.test(c.open.text) && /WHY IT IS A STACKEREach card you have burned/.test(c.open.text), c.open.text); same(c.open.ways.join(), 'NORMAL,CHEAP,OVERLOAD', 'the ways'); ok(c.open.box[0] >= 0 && c.open.box[1] >= 0 && c.open.box[2] <= c.open.win[0] && c.open.box[3] <= c.open.win[1], 'off the screen: ' + c.open.box.join());
