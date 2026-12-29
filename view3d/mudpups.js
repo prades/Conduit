@@ -122,6 +122,9 @@ function view3dMudPups(T, o) {
   // beaten, it swims with the small ones in the same pool
   function free(on) { if (!JP || !!on === JP.pups.some(u => u.sc)) return; if (on) { const c = JP.best[floor(R() * JP.best.length)]; JP.pups.push({ id: 'stripes', sc: BIG, P: JP, b: null, x: c[0], z: c[1], a: R() * TAU, ph: 0, ph2: 0, sway: 0.1, stroke: 0.4, st: 'swim', t: 0, way: null, lane: 3, dip: 900, under: 0, wake: 0, y: 0, pitch: 0, tuck: 1, v: 0.7 }); }
     else JP.pups = JP.pups.filter(u => { if (u.sc && u.b) u.b.holder.visible = false; return !u.sc; }); }
+  // THE LEAGUE'S GROTTO (view3d/leaguering.js; the owner, 2026-12-29: "MUD PUPS: waterfall pool"): L, the tiles of open water Round Junction's have now; null, all of it again
+  function pool(L) { L = L || null; if (!JP || (JP.only || null) === L) return; if (!JP.all) JP.all = { open: JP.open, best: JP.best, gaps: JP.gaps, at: JP.at, far: JP.far }; JP.only = L; if (L) { const m = [0, 1].map(k => L.reduce((s, c) => s + c[k], 0) / L.length); Object.assign(JP, { open: new Map(L.map(c => [K(c[0], c[1]), c])), best: L, gaps: [], at: m, far: Math.max(...L.map(c => hypot(c[0] - m[0], c[1] - m[1]))) }); } else Object.assign(JP, JP.all);
+    JP.goal = JP.best[0]; JP.out = null; for (const u of JP.pups) { const c = JP.best[floor(R() * JP.best.length)]; Object.assign(u, { x: c[0], z: c[1], st: 'swim', t: 0, way: null }); } }
   let was = null, showing = false; const hide = () => { if (!showing) return; showing = false; if (shade) shade.visible = false; for (const P of pods) for (const u of P.pups) if (u.b) u.b.holder.visible = false; ringM.count = dropM.count = 0; };
   function tick(f0, you, quest) { const k = was === null ? 1 : cl(f0 - was, 0, 4); was = f0; let any = false;
     for (const P of pods) { P.on = !!you && hypot(you[0] - P.at[0], you[1] - P.at[1]) < P.far + SEE && !(o.waterLow && o.waterLow(P.d.water)); if (P.on) any = true; } if (!any) { hide(); return 0; } showing = true; let n = 0; if (JP) lurk(quest, k, f0);
@@ -132,5 +135,5 @@ function view3dMudPups(T, o) {
     // the rings widen and fade, the drops fall
     let c = 0; for (let i = rings.length - 1; i >= 0; i--) { const q = rings[i]; q.a += k; if (q.a > 66) rings.splice(i, 1); } for (const q of rings) { const r = 0.12 + q.r * (1 - (1 - q.a / 66) ** 2), v = q.k * (1 - q.a / 66); M4.makeScale(r, 1, r); M4.setPosition(q.x, q.y, q.z); ringM.setMatrixAt(c, M4); ringM.setColorAt(c++, CC.setRGB(0.50 * v, 0.58 * v, 0.34 * v)); } ringM.count = c; ringM.instanceMatrix.needsUpdate = true; if (ringM.instanceColor) ringM.instanceColor.needsUpdate = true;
     c = 0; for (let i = drops.length - 1; i >= 0; i--) { const q = drops[i]; q.vy -= 0.0042 * k; q.x += q.vx * k; q.y += q.vy * k; q.z += q.vz * k; if (q.y < q.wy) drops.splice(i, 1); } for (const q of drops) { M4.makeScale(q.r, q.r * 1.25, q.r); M4.setPosition(q.x, q.y, q.z); dropM.setMatrixAt(c++, M4); } dropM.count = c; dropM.instanceMatrix.needsUpdate = true; return n; }
-  return { tick, pods, climb, hide, big, rest, free, afloat, get raft() { return raft; }, way: way2, quest: out3, get shade() { return shade; }, edge, tris: 3398 };
+  return { tick, pods, climb, hide, big, rest, free, afloat, pool, get raft() { return raft; }, way: way2, quest: out3, get shade() { return shade; }, edge, tris: 3398 };
 }

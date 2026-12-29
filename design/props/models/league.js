@@ -72,5 +72,6 @@
     return { g };
   }
   const MAKE = { 'league_rust.1x2.blocked': () => rust(false), 'league_rust.1x2.clear': () => rust(true), 'league_grease.2x1.blocked': () => greased(false), 'league_grease.2x1.clear': () => greased(true), 'league_pump.2x1.blocked': () => pump(false), 'league_pump.2x1.clear': () => pump(true) };
-  PROPS.league = { variants: Object.keys(MAKE), canvas: [900, 760], exposure: 1.0, build(name) { seed = 11; return Object.assign({ marks: {} }, MAKE[name]()); } };
+  PROPS.league = { piece: id => ({ smash: lamp, blast: seat, rig: gate })[id](),   /* (the ring's pieces by themselves: view3d/leaguering.js) */
+    variants: Object.keys(MAKE), canvas: [900, 760], exposure: 1.0, build(name) { seed = 11; return Object.assign({ marks: {} }, MAKE[name]()); } };
 })();

@@ -625,8 +625,14 @@ const GAMEVIEW = (function () {
   const pupsMake = () => { PUPS = view3dMudPups(T, { scene, world, grad: look.grad, tag: tagInk, wrap: h => { if (LOW) LOW.wrap(h); }, near: pupNear, waterLow: id => GM.waterLow(id) }); };
   let PUPS = null; const pupNear = (x, y, r) => { if (Math.hypot(GM.player.visualX - x, GM.player.visualY - y) < r) return true; for (const a of GM.actors) if (Math.hypot(a.x - x, a.y - y) < r) return true; const RB = GM.robots; if (RB) for (const q of RB) if (!q.in && Math.hypot(q.x - x, q.y - y) < r) return true; return false; }, pupYou = [0, 0];
   function mudPups(f0) { if (PUPS) PUPS.rest(); if (bad.has('mudpups') || !world.rooms.sd_central_channel) return; const on = !battling() && !STAGE.sunk && roomWas && String(roomWas).slice(0, 3) === 'sd_'; if (!on) { if (PUPS) PUPS.hide(); return; }
-    try { if (!PUPS) pupsMake(); pupYou[0] = GM.player.visualX; pupYou[1] = GM.player.visualY; PUPS.free(GM.pupFree); PUPS.afloat(world.props && world.props.sd_pup_flask, f0); stats.pups = PUPS.tick(f0, pupYou, GM.mudpup); }
+    try { if (!PUPS) pupsMake(); pupYou[0] = GM.player.visualX; pupYou[1] = GM.player.visualY; PUPS.free(GM.pupFree); PUPS.pool(RING && RING.built && GM.league && GM.league.built ? RING.pool : null); PUPS.afloat(world.props && world.props.sd_pup_flask, f0); stats.pups = PUPS.tick(f0, pupYou, GM.mudpup); }
     catch (e) { bad.add('mudpups'); if (PUPS) { try { PUPS.hide(); } catch (e2) {} } if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws no MUD PUPS: ' + ((e && e.message) || e)); } }
+  // THE UNDERGROUND LEAGUE AT ROUND JUNCTION (js/league.js; view3d/leaguering.js): SIDE QUEST on the rail, the pieces, the grotto. Its fault never stops the view
+  let RING = null; const ringYou = [0, 0, 0], ringCam = [0, 0];
+  function leagueRing(V, f0) { if (bad.has('league') || (!V && !RING) || !world.rooms.sd_junction_nest) return;
+    try { if (!RING) RING = view3dLeague(T, { world, scene, upx: UPX, grad: look.grad, toon: g => toonify(g, look.grad, { sat: 1.0 }), tag: tagInk, still: g => CORE.mergeStill(g), wrap: h => { if (LOW) LOW.wrap(h); }, body: id => formBody(id), bits: () => GM.noRefundsBits() });
+      const x = GM.player.visualX, y = GM.player.visualY, c = Math.PI / 4 - yaw; ringYou[0] = x; ringYou[1] = y; ringYou[2] = GM.liftPx(x, y) / UPX; ringCam[0] = Math.cos(c); ringCam[1] = Math.sin(c); RING.tick(V, f0, ringYou, ringCam, !battling() && !STAGE.sunk && !!roomWas && String(roomWas).slice(0, 3) === 'sd_'); }
+    catch (e) { bad.add('league'); if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws no league: ' + ((e && e.message) || e)); } }
   // NO REFUNDS (js/norefunds.js; view3d/norefundsbody.js): the light and the screen on his machine, only while he is lit
   function noRefunds(V) { if (!V || V.lit <= 0.02 || bad.has('norefunds') || !onWorld(V.x, V.y)) return;
     try { const b = bodyFor(V, 'norefunds', () => { const q = GM.noRefundsBits(), C = view3dNoRefunds(T, q.src, q.moods, q.ticker, q.flavours); C.holder.visible = false; scene.add(C.holder); return { key: 'norefunds', holder: C.holder, C, ang: 0 }; }); if (!b) return; b.ang = 0; stand(b, V.x, V.y, 0, 1); b.C.tick(V, GM.frame); }
@@ -800,7 +806,7 @@ const GAMEVIEW = (function () {
     heldNow = battling() ? GM.heldMove : null; if (inHand.size && !battling()) for (const u of [...inHand.keys()]) heldDrop(u, live.get(u)); ATT.begin(f0); shown.clear(); if (!GM.hidePlayer) cube(f0, dt);   // (the catalog's stage hides the cube: js/showcase.js)
     for (const a of GM.actors) { if (a._swallowedBy) { const hp = ATT.held(a); if (hp) { if (GM.dummy(a)) dummy(a, f0, hp); else follower(a, f0, dt, hp); } continue; }   // (swallowed: drawn only while it is pulled in, a robot's form too, since 2026-12-11)
       if (!GM.visible(a.x, a.y) || !onWorld(a.x, a.y) || !GM.shows(a)) continue; if (GM.dummy(a)) dummy(a, f0); else if (a.mudpup && bigPup(a, f0)) continue; else follower(a, f0, dt); }
-    { const RB = GM.robots; if (RB) for (const r of RB) if (!r.in && (r.pass || onWorld(r.x, r.y))) robot(r); carrierDoor(GM.carrierDoor); const CB = GM.clinic; if (CB) for (const r of CB) if (onWorld(r.x, r.y)) clinicBot(r); noRefunds(GM.noRefunds); mudPups(f0); const BP = GM.mudpup; if (BP && BP.st !== 'down' && !battling() && onWorld(BP.x, BP.y)) bigPup(BP, f0); }   // THE CIRCUIT's robots (js/circuit.js); HIT and STAND (js/clinic.js)
+    { const RB = GM.robots; if (RB) for (const r of RB) if (!r.in && (r.pass || onWorld(r.x, r.y))) robot(r); carrierDoor(GM.carrierDoor); const CB = GM.clinic; if (CB) for (const r of CB) if (onWorld(r.x, r.y)) clinicBot(r); noRefunds(GM.noRefunds); leagueRing(GM.league, f0); mudPups(f0); const BP = GM.mudpup; if (BP && BP.st !== 'down' && !battling() && onWorld(BP.x, BP.y)) bigPup(BP, f0); }   // THE CIRCUIT's robots (js/circuit.js); HIT and STAND (js/clinic.js)
     ATT.draw(f0, shown);   // (the attacks' effects of the forms drawn here: before the bodies not used this frame are put away, so their places are still known)
     for (const [u, b] of live) if (b.used !== stamp) { if (!faintStart(u, b, f0)) give(b); live.delete(u); }
     faintStep(f0);
@@ -868,7 +874,7 @@ const GAMEVIEW = (function () {
     // or behind a standing wall from the camera as the last frame placed it. False without the low camera or in a card battle (today's camera: the 2D as ever)
     hides(x, y, up, rm) { if (!LOW || !LOW.k()) return false; const h = GM.liftPx(x, y) / UPX; return LOW.below(x, h, y, up || 0) || LOW.far(x, y, rm) || lowOccluded(x, y, h + (up || 0)); },
     owns(o, k) { return ATT.owns(o, k); },   // (an effect of the game's this frame's picture draws in 3D: the game leaves out its 2D drawing of it, js/view3d.js view3dOwnsFx; k: a unit's own, by kind)
-    covers(id) { return !!world.rooms[id]; }, get pups() { return PUPS; },   // (pups: the MUD PUPS, for the tests)
+    covers(id) { return !!world.rooms[id]; }, get pups() { return PUPS; }, get league() { return RING; },   // (the MUD PUPS, the league at Round Junction: for the tests)
     // THE EVOLVE ROOM (view3d/evolveroom.js; js/evolveroom.js): its 3D room, drawn by a core of its own on the canvas given; the game shuts it (close) when the room shuts
     evolveRoom(cv) { return view3dEvolveRoom({ canvas: cv, JOBS, sharp: state.sharp }); },
     // THE INDEX'S LIVING CREATURE (view3d/indexstage.js; js/unitinfo.js): its 3D stage, drawn by a core of its own on the canvas given; the game shuts it (close) when the pop-out shuts
