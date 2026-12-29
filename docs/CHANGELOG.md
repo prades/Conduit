@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Build `2026-12-29af` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-29ae`; not on main) · THE TUTORIAL'S WORDS FOR A FIVE-YEAR-OLD
+- **The owner:** "Rerun the tutorial with dummy mode on, make it to where a 5 y/o can read and understand with the commands on screen".
+- **Every word of the tutorial rewritten** (57 lines, and the quest box): the Crystal's lines, the commands on the screen in a battle and on the floor, the Carriers' readouts, the deck pick, the egg close-up. Short sentences, small words, one thing to do in a line, said as what your finger does, each button by the word on it. Before: "Now drag MOVE onto a lit hex and close in on that egg. Then END TURN." Now: "Drag the MOVE card to a glowing spot. Get close to the egg. Then tap END TURN." The table of every line: `FACILITY-CIRCUIT.md` 0.U.
+- **The lines approved before are superseded** by this ask and kept in that table. The new words are the agent's, provisional. Nothing but words changed.
+- **Verified:** `circuittutorial` (53 checks); a new game in a real browser at two iPad sizes, every command of the strip measured on the screen. **Not verified:** on an iPad; by a five-year-old.
+
 ### Build `2026-12-29ae` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29ad`; on main on the owner's "Push", 2026-12-29, a quick push: the full run after it) · A ROBOT'S QUESTION BOX GOES BY ITSELF
 - **The owner:** "whenever robot is talking to you the text box goes away after a few seconds because I'm in the casino and out of office text chat is blocking the poker game".
 - **A robot's question** (TAP TO FIGHT · OR WALK AWAY) stayed for as long as you stood near it. Now it goes 5 seconds after it is typed, and is not asked again until you have walked away and come back. A tap on the robot still starts the fight. The tutorial's Carriers keep theirs. `FACILITY-CIRCUIT.md` §2.15.

@@ -19,7 +19,7 @@
 //                          from its round CIRCUIT_TUTORIAL.matches.next.evolveRound it evolves one of its eggs by an energy card (js/circuitcards.js _ccEvolve), and the Crystal says so.
 //   ITS EGG (beat "egg2")  its egg, your choice of class: follower 3.
 //   THE EVOLVE (beat "choose")   back at the Crystal: "Feed it this." with CHOOSE ITS EVOLUTION, which opens your first follower's roster card on CHOOSE ITS EVOLUTION (js/squadfly.js, build hi),
-//                          the Crystal's cards there, one of each element with a form for its class; the one chosen is given and spent; "Better. Now you look like a contestant." (beat "done").
+//                          the Crystal's cards there, one of each element with a form for its class; the one chosen is given and spent; "Better! Now you are ready." (beat "done"; "Better. Now you look like a contestant." till 2026-12-29).
 //   Feeding it is not a must (the owner, 2026-12-07): evolved any way before or at the beat, the beat is passed.
 //   WALKED AWAY FROM, IT CLOSES (the owner, 2026-12-11): a box that waits for you (a Carrier's eggs, the Crystal's CHOOSE ITS EVOLUTION) closes further than CIRCUIT_TUTORIAL.talk tiles from its
 //                          speaker; the quest box says GO TALK TO it; back within talk - talkBack the box comes up again (Side Quest's talk has done the same since it was built: js/sidequest.js).
@@ -41,29 +41,33 @@ const CIRCUIT_TUTORIAL = {
     // the second one evolves an egg on is the agent's, PROVISIONAL. The robots and their areas: js/circuit.js CIRCUIT.robots.
     matches: { carrier: { robot: "carrier_fire", vs: 1, egg: "egg1", room: "THE MAIN HALLWAY" }, next: { robot: "carrier_ice", vs: 2, egg: "egg2", room: "THE MAIN HALLWAY", evolveRound: 2 } },
     classes: ["brawler", "sniper", "camper"],   // an egg's class, your choice (the owner: "Your choice")
+    // EVERY WORD OF THE TUTORIAL FOR A FIVE-YEAR-OLD (the owner, 2026-12-29: "Rerun the tutorial with dummy mode on, make it to where a 5 y/o can read and understand with the commands on
+    // screen"; the agent's reading: gone through again as somebody who knows nothing, every line and every command on screen rewritten). The rule kept to: short sentences, small words, one
+    // thing to do in a line, said as what your finger does (TAP, DRAG), and a button called by the very word that is on it (MOVE, END TURN, UNDO, JAB, DIE, ENERGY). The lines before it, many of
+    // them approved word for word (2026-12-05, 12-12 and 12-26), are SUPERSEDED by that ask and kept in docs/FACILITY-CIRCUIT.md 0.U beside the new ones. THE NEW WORDS ARE THE AGENT'S,
+    // PROVISIONAL. "Feed it this." is as it was (short already).
     lines: {
-        // THE AGENT'S DRAFTS, for the owner's approval (the Crystal: a grand showman, warm, a fan of you; FACILITY-CIRCUIT.md §0)
-        open: ["...and THAT is why nobody sits in the front row! Oh? A new face!",
-               "Welcome, contestant, to my Circuit! I am the Crystal, and this whole facility is my stage.",
-               "Everyone here battles everyone, chasing the best deck and the best three followers. And you have... nothing. Come, step into the light."],
+        open: ["Oh! A new face! Hello!",
+               "I am the Crystal. This is my Circuit. We battle here!",
+               "You have no followers yet. Come into the light!"],
         you: "?",
-        three: "Three of my creations, fresh out of the Crystal. Hold still. You don't choose them. They choose you.",
-        go: "Your first match is waiting in the Main Hallway: Toasty, the fire Carrier. He is small, he is silent, and he is already hovering impatiently, flashing READY on his screen. Walk up and challenge him. Give my crowd a show!",
+        three: "Here are three. Stand still. One will pick you!",
+        go: "Now go to the Main Hallway. Find Toasty, the fire robot. Walk up to him to battle!",
         // THE AGENT'S DRAFTS, 2026-12-12 (the Carriers' eggs; listed for the owner line by line in FACILITY-CIRCUIT.md §0)
         // APPROVED word for word (the owner, 2026-12-12: lines 1, 2, 4, 5, 6 and 7 of FACILITY-CIRCUIT.md §0's draft lines; line 1 "Keep all 3 sentences"). Line 3 (the Crystal after the fire egg)
         // and line 10 (the refusing Crystal) were CUT the same day: after the fire egg no line, the quest box points the way
-        picked: "It picked you. Good instinct. But nobody walks onto my stage in their first form.",
-        evolving: "Watch that egg! One energy card, and it evolves. Your turn comes after this match.",
-        back: "Three followers! Now come back to my hall. Your first one has waited long enough.",
-        ready: "Two Carriers down. And nobody goes far in my Circuit in their first form.",
+        picked: "It picked you! It is your follower now.",
+        evolving: "Look! That egg got an energy card. It evolved! Yours will too, after this battle.",
+        back: "You have three followers! Now come back to me.",
+        ready: "You beat two robots! Now your first follower can evolve.",
         // THE CRYSTAL SAYS THE EGG LINES (the owner, 2026-12-26, asked what should happen with the Carriers' egg lines now that they are quiet: "The Crystal says it"; of the agent's two
         // versions: "Version A"): the Carriers' own (approved 2026-12-12: "A deal's a deal. One of my eggs is yours. Pick its class \u2014 Brawler, Mage, Technician. Quick, before I cool down!"
         // and "You cracked my eggs. Fair is fair: choose one, any class.") are SUPERSEDED: a Carrier says nothing at all in the tutorial
-        gift: { carrier_fire: "A deal's a deal, and Toasty pays up! One of his eggs is yours. Pick its class: Brawler, Mage or Technician.",
-                carrier_ice: "You cracked its eggs. Fair is fair: choose one, any class." },
+        gift: { carrier_fire: "You won! Toasty gives you an egg. Pick one: Brawler, Mage or Technician.",
+                carrier_ice: "You won again! Pick one more egg." },
         // APPROVED word for word (the owner, 2026-12-05: "Yes lines good"); their moment moved after battle 2 (the owner, 2026-12-06: "Move it after battle 2")
         feed: "Feed it this.",
-        better: "Better. Now you look like a contestant.",
+        better: "Better! Now you are ready.",
     },
     // HOLD UNTIL THE BEAT (the owner, 2026-12-12: "Hold until the beat"): in these beats no follower can be evolved, by any card or way, until the Crystal's evolve beat after battle 2 (circuitTutorialEvolveHold);
     // where you would try, this reason (the agent's words, PROVISIONAL)
@@ -79,43 +83,43 @@ const CIRCUIT_TUTORIAL = {
         lines: {
             // THE REDESIGN, BATTLE 1 (the owner, 2026-12-26, of the agent's draft of sixteen lessons, FACILITY-CIRCUIT.md 0.T: "Looks good"; the undo button "Called undo"). {BASIC} and {SECOND}: the
             // follower's own attacks' names. pick and card: on the uniform battle screen only, where a follower's cards come up when you pick it (the owner: "You get to pick it").
-            pick: "First rule of my stage: nobody moves until you point. Tap your follower!",
-            card: "There! Its card. Health up top, and that bar along the bottom is its energy. Remember that bar.",
-            move: "Now drag MOVE onto a lit hex and close in on that egg. Then END TURN.",
-            attack: "Closer! Drag {BASIC} onto the egg. One thing a turn for each follower: move, attack or play a card.",
-            energy: "See the card under ENERGY in your hand? Drag it onto your follower and watch its bar.",
-            energyThen: "The bar hit the 2ND mark! That attack is paid for. Drag {SECOND} onto the egg!",
+            pick: "Tap your follower!",
+            card: "This is its card. The top bar is its health. The bottom bar is its energy.",
+            move: "Drag the MOVE card to a glowing spot. Get close to the egg. Then tap END TURN.",
+            attack: "Now drag {BASIC} onto the egg. That is an attack! Each follower does one thing a turn.",
+            energy: "See the ENERGY card in your hand? Drag it onto your follower.",
+            energyThen: "Its energy bar filled up! Now drag {SECOND} onto the egg.",
             // (the approved line above is true only of a follower whose second attack costs energy. The tutorial's first follower is not evolved: its second attack is free and its bar has no
             // mark (found 2026-12-26). For it, the line below)
             // (THE OWNER'S, 2026-12-26, asked what the Crystal should say for it: "It should be like why haven't you evolved this already? He says act like it's evolved."; of the agent's three
             // wordings: "Version A". It SUPERSEDES the agent's "That's energy, riding on your follower. Once it evolves, its strong attacks will cost it. For now they're free: [...]")
-            energyThenFree: "Energy's on! ...Wait. Why haven't you evolved this already?! Never mind. Act like it's evolved: drag {SECOND} onto the egg!",
+            energyThenFree: "It has energy now! Time for a big attack. Drag {SECOND} onto the egg.",
             // LESSON 7, UNDO (the owner's idea, 2026-12-26: "Maybe you can write a tutorial about how you fudged up and you need to undo a move"; the line approved with the draft, "Looks good";
             // the button "Called undo"; built once UNDO was on main, build 2026-11-17wu). The approved line is one line, said in its two halves: the first before your MOVE, the second once it is ordered
-            undoMove: "Now MOVE it back a hex.",
-            undoTake: "...No, no, NO, what am I saying, the crowd wants a hit! Take that back: tap UNDO.",
-            undoDone: "Good as new. Everything you order can be taken back until you END TURN. Now hit it!",
-            free: "Move, attack, energy, and a clean save. That's a match! Finish it!",
-            freeNoUndo: "Move, attack, energy. That's a match! Finish it!",   // (where lesson 7 is not taught, off the uniform screen or with no hex to move to: no "clean save" to speak of; the agent's cut of the approved line)
+            undoMove: "Now drag MOVE to go back one spot.",
+            undoTake: "Oops! That was a bad move. Tap UNDO to take it back.",
+            undoDone: "All fixed! UNDO takes back what you did. It works until you tap END TURN. Now hit the egg!",
+            free: "You can move, attack, use energy and undo. Now win the battle!",
+            freeNoUndo: "You can move, attack and use energy. Now win the battle!",   // (where lesson 7 is not taught, off the uniform screen or with no hex to move to: no "clean save" to speak of; the agent's cut of the approved line)
             // LESSON 8b, TAP THE ENEMY (the owner, 2026-12-29, by question box: "First-battle hint": "The robot coaching your first battle says it in one line, and the enemy glows until you tap it."; the words
             // THE AGENT'S, PROVISIONAL): after the line above, where picking the enemy first is on (js/cardfan.js targetFirstOn)
-            tap: "One more trick! Tap the egg itself, and every attack you've got for it comes up.",
+            tap: "One more thing! Tap the egg. You will see your attacks for it.",
             // THE REDESIGN, BATTLE 2 (the owner, 2026-12-26: "Looks good"; FACILITY-CIRCUIT.md 0.T, lessons 9 to 16): a goal each time, nothing refused
-            plan: "Two followers, two orders. Pick one, give it a card; pick the other, give it a card. Then END TURN and watch them go.",
+            plan: "You have two followers now. Tap one and give it a card. Then do the other one. Then tap END TURN.",
             // (lesson 10's line till JAB changed, approved 2026-12-26: "A gift for the show: a few cards from my own sleeve. See MODIFY in your hand? Drop one on an attack and it hits like it
             // means it." SUPERSEDED: JAB is an ACT TWICE card now, the owner's the same day, and "three cards is enough": the lesson shows JAB. The line below THE AGENT'S, PROVISIONAL, to approve)
-            lent: "A gift for the show: a few cards from my own sleeve, yours to keep! See JAB in your hand? Drop it on a follower: two orders this round, each attack at half power.",
-            sets: "Crowded hand? Tap a name above your cards, ATTACKS, MODIFY, ENERGY, and it shows only those. Tap again for all of them.",
-            bank: "Full hand, nowhere to draw? Drag an energy card onto the bank on your tile. It waits there, it still pays, and your hand has room again.",
-            dice: "Round three! Every creature rolls its die. Open your follower's card and tap DIE: that's what the roll gives it, until the next one.",
-            instinct: "Feel that? Press forward and your Instinct climbs. Higher Instinct: more cards each turn, and a bigger bank.",
-            finish: "Now finish the match! Give my crowd a knockout!",
+            lent: "A gift! New cards, yours to keep. Find JAB in your hand. Drag it onto a follower. It gets two goes this round, but it hits softer.",
+            sets: "Too many cards? Tap a word above your cards, like ATTACKS. You see only those. Tap it again to see them all.",
+            bank: "Is your hand full? Drag an ENERGY card onto your bank. It is saved there. You can still use it.",
+            dice: "Round three! Every follower rolls a die. Tap your follower's card. Then tap DIE to see what it got.",
+            instinct: "Move up and attack to grow your Instinct. More Instinct gives you more cards!",
+            finish: "Now win the battle! Knock out the eggs!",
         },
-        hints: { pick: "TAP YOUR FOLLOWER", move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE ONTO A LIT HEX", undo: "TAKE IT BACK: TAP UNDO", tap: "TAP THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
-            plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH",
-            lent: "DROP JAB ON A FOLLOWER", sets: "TAP A NAME ABOVE YOUR HAND", bank: "DRAG ENERGY ONTO YOUR BANK", dice: "OPEN ITS CARD · TAP DIE",
+        hints: { pick: "TAP YOUR FOLLOWER", move: "DRAG MOVE TO A GLOWING SPOT · THEN TAP END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE TO A GLOWING SPOT", undo: "TAP UNDO", tap: "TAP THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "DRAG {SECOND} ONTO THE EGG",
+            plan: "GIVE EACH FOLLOWER A CARD · THEN TAP END TURN", wait: "GIVE EACH FOLLOWER A CARD",
+            lent: "DRAG JAB ONTO A FOLLOWER", sets: "TAP A WORD ABOVE YOUR CARDS", bank: "DRAG AN ENERGY CARD ONTO YOUR BANK", dice: "TAP YOUR FOLLOWER'S CARD · THEN TAP DIE",
             finish: "KNOCK OUT THE EGGS" },   // (finish: it said TOASTY'S EGGS in the ice Carrier's match too)
-        beeps: { ask: "READY", start: "READY · CHALLENGER DETECTED", evolve: "◆ ENERGY · EVOLVE", lost: "0:00 · I'M DONE" },   // (WHIRR · FULL POWER, BEEP? and ...BEEP? went with the freeze and the coaching, 2026-12-12)
+        beeps: { ask: "READY", start: "READY · LET'S BATTLE", evolve: "◆ ENERGY · EVOLVE", lost: "I LOST · YOU WIN" },   // (WHIRR · FULL POWER, BEEP? and ...BEEP? went with the freeze and the coaching, 2026-12-12)
         refuse: "\u25c6 FIRST: ",   // (an order the lesson does not want this turn: the banner says so, with the step's hint)
         finishBy: 7,                    // battle 2: the round the finish comes at the latest, whatever is still untaught (the agent's, PROVISIONAL; 4 till the redesign: its goals each get a round)
         // BATTLE 2'S GOALS, in order (lessons 10, 11, 12 and 14): each is the lesson of a round of yours till it is met, then the next comes at once; one not met in its round is passed, and one
@@ -126,13 +130,13 @@ const CIRCUIT_TUTORIAL = {
         // opens the Crystal gives you DOUBLE EIGHT's JAB, HUNKER and STEADY, two of each (js/decks.js starterPackGive), into your deck, and battle 2 is dealt from that deck of yours by the game's own
         // rule (the opening five, then your Instinct level a turn). They cost nothing, so no lesson's card is ever out of reach.
     },
-    hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE TOASTY IN THE MAIN HALLWAY", next: "CHALLENGE THE ICE CARRIER IN THE MAIN HALLWAY", back: "GO BACK TO THE CRYSTAL" },
+    hints: { walk: "TAP THE FLOOR TO WALK", carrier: "GO TO THE MAIN HALLWAY · WALK UP TO TOASTY", next: "GO TO THE MAIN HALLWAY · WALK UP TO THE ICE CARRIER", back: "GO BACK TO THE CRYSTAL" },
     types: ["brawler", "sniper", "camper"],   // the three: one of each class, in a random order
     // in order, saved by name. "evolve" (FEED IT before the first match) is SUPERSEDED: a game saved at it comes back on the way to the Fire Carrier. "won" was the end of the part built until
     // 2026-12-12: a game saved there stays passed (untouched). The Carriers' beats come after it; "done" is their end.
     beats: ["open", "three", "evolve", "carrier", "won", "egg1", "next", "egg2", "choose", "deck", "done"],   // ("deck", 2026-12-19: the pick of a starter deck, the last thing before you are let loose)
     // THE STARTER DECK'S PICK (the owner, 2026-12-19: "Pick 1 of 3 starters", "After the tutorial's eggs"; js/decks.js STARTERS). The Crystal's two lines and each choice's words THE AGENT'S, PROVISIONAL
-    deck: { ask: "One last thing before I let you loose: every contestant plays a deck. Three styles. Pick yours.", done: "A fine choice! Now go. My Circuit is yours!" },
+    deck: { ask: "One last thing! Pick a deck of cards. There are three.", done: "Good pick! Now go and play. Have fun!" },
     rnd: null,                      // the dice (Math.random unless a test sets them)
 };
 const _ct = { pickOpen: null, pickChip: null, pickEl: null, pickRows: null, pickShown: false, pickKey: "", lesson: null, beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hintEl: null, hintNow: "", hops: [], robotEvolved: null };
@@ -232,7 +236,7 @@ function _ctAway(was) { return typeof crystal !== "undefined" && !!crystal && _c
 // "Feed it this." (approved; moved after battle 2) with its button: CHOOSE ITS EVOLUTION, the Crystal's cards on your first follower's roster card
 function _ctFeedLine() {
     if (typeof dialogueSay !== "function" || !_ct.picked) return;
-    dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.feed, { key: "ctut:feed", group: "ctut:feed", hold: true, choices: [{ label: "CHOOSE ITS EVOLUTION", sub: "◆ THE CRYSTAL'S ENERGY CARD · ITS FORM YOUR CHOICE", col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialChoose() }] });
+    dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.feed, { key: "ctut:feed", group: "ctut:feed", hold: true, choices: [{ label: "CHOOSE ITS EVOLUTION", sub: "◆ PICK WHAT IT TURNS INTO", col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialChoose() }] });
 }
 // THE STARTER DECK'S PICK (beat "deck"): the Crystal's line in its box, held, and under it THE PICK'S PANEL with the three decks (js/decks.js); the one taken is given, its deck built and put in use.
 // Till 2026-12-20 the three were the dialogue box's own buttons (each NAME · STYLE · DIFFICULTY, its line, its four cards); THE PANEL (the owner, 2026-12-20, seeing that box: "it's not clear that the user
@@ -253,7 +257,7 @@ function circuitTutorialDeck(id) {
 }
 // ── THE PICK'S PANEL ──
 const CT_PICK = {
-    title: "CHOOSE YOUR STARTER DECK", sub: "EACH IS A DECK OF 25 CARDS. TAKE ONE AND ALL 25 ARE YOURS.",
+    title: "PICK YOUR FIRST DECK", sub: "EACH DECK HAS 25 CARDS. TAKE ONE. YOU KEEP ALL 25.",
     tag: n => "STARTER DECK \u00b7 " + n + " CARDS", show: "SHOW CARDS \u25be", hide: "HIDE CARDS \u25b4", take: name => "TAKE " + name,
     w: 720, gap: 14, edge: 16,   // its widest (CSS px); the gap under the dialogue box; the screen's gutter
     resCol: "#5ff3ff", typeCol: { action: "#ffe733", modify: "#ff9a3c", twice: "#c08aff", team: "#5cf2a6", resonance: "#5ff3ff" },   // (the marks: the card face's type bands, game.html .fc-band)
@@ -450,9 +454,9 @@ function _ctGiftLine() {
 // DRAFTS, PROVISIONAL, for the owner to edit; each line a fact of the game as built (a Mage's basic attack costs 1 energy, js/cardbattle.js MAGE_BASIC_COST; no elemental attack can be blocked,
 // docs/TECHNICIAN-SECONDARIES.md; a class card is free for its class, docs/TACTIC-VETTING.md; each Technician's Secondary is a support move).
 const EGG_LOOK = { ease: 7,
-    words: { brawler: ["Fights up close.", "Hits hard.", "BRAWLER cards are free for it."],
-        sniper: ["Strikes from far away with its element.", "Its basic attack costs 1 energy.", "Elemental attacks cannot be blocked."],
-        camper: ["Support.", "Its second attack is a tool, not a blow: walls, traps, healing.", "Its basic attack still hits."] } };
+    words: { brawler: ["Fights up close.", "Hits hard.", "BRAWLER cards cost it nothing."],
+        sniper: ["Hits from far away.", "Its attack costs 1 energy.", "Its element attacks cannot be blocked."],
+        camper: ["A helper.", "It makes walls and traps, and it heals.", "It can still hit."] } };
 const _egl = { on: false, o: null, role: null, forms: [], root: null, pane: null, room: null, raf: 0, at: 0, aim: 0, last: 0, err: null };
 function eggLookShown() { return _egl.on; }
 function eggLookRole() { return _egl.on ? _egl.role : null; }
@@ -665,18 +669,18 @@ function _ctHint(text) {
 function circuitTutorialObjective() {
     if (!circuitTutorialOn()) return null;
     const C = CIRCUIT_TUTORIAL, col = C.col, b = _ct.beat, T = "THE CIRCUIT · ";
-    if (b === "open") return { key: "ct:open", title: T + "STEP INTO THE LIGHT", body: "WALK TO THE LIT RING IN FRONT OF THE CRYSTAL.", hint: C.hints.walk, col };
-    if (b === "three") return { key: "ct:three", title: T + "YOUR FIRST FOLLOWER", body: "HOLD STILL. ONE OF THE CRYSTAL'S CREATURES WILL PICK YOU.", hint: "", col };
-    if (b === "carrier") return { key: "ct:carrier", title: T + "YOUR FIRST MATCH", body: "CHALLENGE TOASTY, THE FIRE CARRIER, IN THE MAIN HALLWAY.", hint: "ONE EGG AGAINST ONE. WALK UP TO HIM. WHEN HE ASKS, TAP HIS WORDS.", col };
-    if (b === "next") return { key: "ct:next", title: T + "YOUR SECOND MATCH", body: "CHALLENGE THE ICE CARRIER IN THE MAIN HALLWAY.", hint: "TWO EGGS AGAINST TWO. WALK UP TO IT. WHEN IT ASKS, TAP ITS WORDS.", col };
+    if (b === "open") return { key: "ct:open", title: T + "WALK TO THE LIGHT", body: "WALK TO THE GLOWING RING BY THE CRYSTAL.", hint: C.hints.walk, col };
+    if (b === "three") return { key: "ct:three", title: T + "YOUR FIRST FOLLOWER", body: "STAND STILL. ONE WILL PICK YOU.", hint: "", col };
+    if (b === "carrier") return { key: "ct:carrier", title: T + "YOUR FIRST BATTLE", body: "GO TO THE MAIN HALLWAY. FIND TOASTY, THE FIRE ROBOT.", hint: "WALK UP TO HIM. THEN TAP HIS WORDS.", col };
+    if (b === "next") return { key: "ct:next", title: T + "YOUR SECOND BATTLE", body: "GO TO THE MAIN HALLWAY. FIND THE ICE CARRIER.", hint: "WALK UP TO IT. THEN TAP ITS WORDS.", col };
     if (b === "egg1" || b === "egg2") {   // (walked away from the Carrier: GO TALK TO it, the owner, 2026-12-11)
         const M = _ctEggMatch(b), r = _ctRobot(M.robot), name = r ? r.def.name : "THE CARRIER", el = r ? r.def.style : "", lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
-        if (_ct.away) return { key: "ct:" + b + ":talk", title: T + "AN EGG FOR YOU", body: "GO TALK TO " + (M.robot === "carrier_fire" ? "" : "THE ") + name + ": IT HAS AN EGG FOR YOU.", hint: "IT WAITS WHERE YOU BEAT IT.", col };
-        return { key: "ct:" + b, title: T + "AN EGG FOR YOU", body: "CHOOSE YOUR " + lab + " EGG'S CLASS.", hint: "TAP BRAWLER, MAGE OR TECHNICIAN.", col };
+        if (_ct.away) return { key: "ct:" + b + ":talk", title: T + "AN EGG FOR YOU", body: "GO TALK TO " + (M.robot === "carrier_fire" ? "" : "THE ") + name + ". IT HAS AN EGG FOR YOU.", hint: "IT IS WHERE YOU WON.", col };
+        return { key: "ct:" + b, title: T + "AN EGG FOR YOU", body: "PICK YOUR " + lab + " EGG.", hint: "TAP BRAWLER, MAGE OR TECHNICIAN.", col };
     }
-    if (b === "choose" && _ct.away) return { key: "ct:choose:talk", title: T + "EVOLVE IT", body: "GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER.", hint: "OR EVOLVE IT WITH A CARD OF YOUR OWN, ON ITS ROSTER CARD.", col };
-    if (b === "deck") return { key: "ct:deck", title: T + "YOUR DECK", body: "PICK YOUR STARTER DECK: SPARK, SHELL OR SHIFT.", hint: "SHOW CARDS TO LOOK INSIDE. TAKE ONE: IT IS YOUR DECK.", col };
-    if (b === "choose") return { key: "ct:choose", title: T + "EVOLVE IT", body: "CHOOSE YOUR FIRST FOLLOWER'S EVOLUTION.", hint: "TAP CHOOSE ITS EVOLUTION, THEN A FORM.", col };
+    if (b === "choose" && _ct.away) return { key: "ct:choose:talk", title: T + "EVOLVE IT", body: "GO TALK TO THE CRYSTAL. IT HAS A CARD FOR YOUR FOLLOWER.", hint: "OR USE A CARD OF YOUR OWN ON ITS ROSTER CARD.", col };
+    if (b === "deck") return { key: "ct:deck", title: T + "YOUR DECK", body: "PICK YOUR FIRST DECK: SPARK, SHELL OR SHIFT.", hint: "TAP SHOW CARDS TO LOOK. TAP TAKE TO KEEP IT.", col };
+    if (b === "choose") return { key: "ct:choose", title: T + "EVOLVE IT", body: "PICK WHAT YOUR FIRST FOLLOWER TURNS INTO.", hint: "TAP CHOOSE ITS EVOLUTION. THEN TAP ONE.", col };
     return null;
 }
 // THE SAVE (js/facilitysave.js): the beat and who picked you; nothing when it is not running (a game without it has it passed)

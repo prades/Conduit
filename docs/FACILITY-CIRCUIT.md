@@ -461,6 +461,79 @@ The owner, told that the first lesson names a card that is not in sight on the u
 
 **Superseded:** the lessons' lines of 2026-12-12 (`js/circuittutorial.js` `lessons.lines`: move, attack, energy, energyThen, free, plan), of which "energy" says a thing no longer true.
 
+
+### 0.U THE TUTORIAL'S WORDS FOR A FIVE-YEAR-OLD (the owner, 2026-12-29; **Implemented**, build `2026-12-29af`)
+
+- **The owner:** "Rerun the tutorial with dummy mode on, make it to where a 5 y/o can read and understand with the commands on screen".
+- **The agent's reading** (not asked: the owner had said the same day "I can't babysit this anymore"): there is no "dummy mode" in the game; the tutorial was gone through again as somebody who knows nothing, and every line the Crystal says, every command on the screen (the strip at the top, in a battle and on the floor), the quest box, the Carriers' readouts, the deck pick and the egg close-up were rewritten.
+- **The rule kept to:** short sentences; small words; one thing to do in a line; said as what your finger does (TAP, DRAG); a button called by the very word that is on it (MOVE, END TURN, UNDO, JAB, DIE, ENERGY, SHOW CARDS, TAKE). "Match" is "battle", "challenge" is "walk up to", "a lit hex" is "a glowing spot", "an order" is "a card", "Carrier" is "robot" where it is first met. Moving is still taught by the command on screen only, as the owner had it.
+- **SUPERSEDED by this ask**, and kept here: the lines approved word for word before (2026-12-05 "Yes lines good"; 2026-12-12; 2026-12-26 "Looks good", "Version A", "The Crystal says it"), the owner's joke in `energyThenFree` ("Why haven't you evolved this already?") among them. "Feed it this." is as it was. **The new words are the agent's, provisional**, for the owner to edit. Nothing but words changed: no step, order, rule or timing of the tutorial.
+- **The quest box** too (`circuitTutorialObjective`): WALK TO THE LIGHT · "WALK TO THE GLOWING RING BY THE CRYSTAL."; "STAND STILL. ONE WILL PICK YOU."; YOUR FIRST BATTLE · "GO TO THE MAIN HALLWAY. FIND TOASTY, THE FIRE ROBOT." · "WALK UP TO HIM. THEN TAP HIS WORDS."; YOUR SECOND BATTLE likewise; "PICK YOUR FIRE EGG."; "GO TALK TO TOASTY. IT HAS AN EGG FOR YOU." · "IT IS WHERE YOU WON."; "PICK WHAT YOUR FIRST FOLLOWER TURNS INTO." · "TAP CHOOSE ITS EVOLUTION. THEN TAP ONE."; "PICK YOUR FIRST DECK: SPARK, SHELL OR SHIFT." · "TAP SHOW CARDS TO LOOK. TAP TAKE TO KEEP IT.". The evolve box's small line: "◆ PICK WHAT IT TURNS INTO".
+- **Every line, before and now** (`js/circuittutorial.js` `CIRCUIT_TUTORIAL`; `{BASIC}` and `{SECOND}`: the follower's own attacks' names):
+
+| Where | Before | Now |
+|---|---|---|
+| `the Crystal.open 1` | ...and THAT is why nobody sits in the front row! Oh? A new face! | **Oh! A new face! Hello!** |
+| `the Crystal.open 2` | Welcome, contestant, to my Circuit! I am the Crystal, and this whole facility is my stage. | **I am the Crystal. This is my Circuit. We battle here!** |
+| `the Crystal.open 3` | Everyone here battles everyone, chasing the best deck and the best three followers. And you have... nothing. Come, step into the light. | **You have no followers yet. Come into the light!** |
+| `the Crystal.three` | Three of my creations, fresh out of the Crystal. Hold still. You don't choose them. They choose you. | **Here are three. Stand still. One will pick you!** |
+| `the Crystal.go` | Your first match is waiting in the Main Hallway: Toasty, the fire Carrier. He is small, he is silent, and he is already hovering impatiently, flashing READY on his screen. Walk up and challenge him. Give my crowd a show! | **Now go to the Main Hallway. Find Toasty, the fire robot. Walk up to him to battle!** |
+| `the Crystal.picked` | It picked you. Good instinct. But nobody walks onto my stage in their first form. | **It picked you! It is your follower now.** |
+| `the Crystal.evolving` | Watch that egg! One energy card, and it evolves. Your turn comes after this match. | **Look! That egg got an energy card. It evolved! Yours will too, after this battle.** |
+| `the Crystal.back` | Three followers! Now come back to my hall. Your first one has waited long enough. | **You have three followers! Now come back to me.** |
+| `the Crystal.ready` | Two Carriers down. And nobody goes far in my Circuit in their first form. | **You beat two robots! Now your first follower can evolve.** |
+| `the Crystal.gift.carrier_fire` | A deal's a deal, and Toasty pays up! One of his eggs is yours. Pick its class: Brawler, Mage or Technician. | **You won! Toasty gives you an egg. Pick one: Brawler, Mage or Technician.** |
+| `the Crystal.gift.carrier_ice` | You cracked its eggs. Fair is fair: choose one, any class. | **You won again! Pick one more egg.** |
+| `the Crystal.better` | Better. Now you look like a contestant. | **Better! Now you are ready.** |
+| `a lesson.pick` | First rule of my stage: nobody moves until you point. Tap your follower! | **Tap your follower!** |
+| `a lesson.card` | There! Its card. Health up top, and that bar along the bottom is its energy. Remember that bar. | **This is its card. The top bar is its health. The bottom bar is its energy.** |
+| `a lesson.move` | Now drag MOVE onto a lit hex and close in on that egg. Then END TURN. | **Drag the MOVE card to a glowing spot. Get close to the egg. Then tap END TURN.** |
+| `a lesson.attack` | Closer! Drag {BASIC} onto the egg. One thing a turn for each follower: move, attack or play a card. | **Now drag {BASIC} onto the egg. That is an attack! Each follower does one thing a turn.** |
+| `a lesson.energy` | See the card under ENERGY in your hand? Drag it onto your follower and watch its bar. | **See the ENERGY card in your hand? Drag it onto your follower.** |
+| `a lesson.energyThen` | The bar hit the 2ND mark! That attack is paid for. Drag {SECOND} onto the egg! | **Its energy bar filled up! Now drag {SECOND} onto the egg.** |
+| `a lesson.energyThenFree` | Energy's on! ...Wait. Why haven't you evolved this already?! Never mind. Act like it's evolved: drag {SECOND} onto the egg! | **It has energy now! Time for a big attack. Drag {SECOND} onto the egg.** |
+| `a lesson.undoMove` | Now MOVE it back a hex. | **Now drag MOVE to go back one spot.** |
+| `a lesson.undoTake` | ...No, no, NO, what am I saying, the crowd wants a hit! Take that back: tap UNDO. | **Oops! That was a bad move. Tap UNDO to take it back.** |
+| `a lesson.undoDone` | Good as new. Everything you order can be taken back until you END TURN. Now hit it! | **All fixed! UNDO takes back what you did. It works until you tap END TURN. Now hit the egg!** |
+| `a lesson.free` | Move, attack, energy, and a clean save. That's a match! Finish it! | **You can move, attack, use energy and undo. Now win the battle!** |
+| `a lesson.freeNoUndo` | Move, attack, energy. That's a match! Finish it! | **You can move, attack and use energy. Now win the battle!** |
+| `a lesson.tap` | One more trick! Tap the egg itself, and every attack you've got for it comes up. | **One more thing! Tap the egg. You will see your attacks for it.** |
+| `a lesson.plan` | Two followers, two orders. Pick one, give it a card; pick the other, give it a card. Then END TURN and watch them go. | **You have two followers now. Tap one and give it a card. Then do the other one. Then tap END TURN.** |
+| `a lesson.lent` | A gift for the show: a few cards from my own sleeve, yours to keep! See JAB in your hand? Drop it on a follower: two orders this round, each attack at half power. | **A gift! New cards, yours to keep. Find JAB in your hand. Drag it onto a follower. It gets two goes this round, but it hits softer.** |
+| `a lesson.sets` | Crowded hand? Tap a name above your cards, ATTACKS, MODIFY, ENERGY, and it shows only those. Tap again for all of them. | **Too many cards? Tap a word above your cards, like ATTACKS. You see only those. Tap it again to see them all.** |
+| `a lesson.bank` | Full hand, nowhere to draw? Drag an energy card onto the bank on your tile. It waits there, it still pays, and your hand has room again. | **Is your hand full? Drag an ENERGY card onto your bank. It is saved there. You can still use it.** |
+| `a lesson.dice` | Round three! Every creature rolls its die. Open your follower's card and tap DIE: that's what the roll gives it, until the next one. | **Round three! Every follower rolls a die. Tap your follower's card. Then tap DIE to see what it got.** |
+| `a lesson.instinct` | Feel that? Press forward and your Instinct climbs. Higher Instinct: more cards each turn, and a bigger bank. | **Move up and attack to grow your Instinct. More Instinct gives you more cards!** |
+| `a lesson.finish` | Now finish the match! Give my crowd a knockout! | **Now win the battle! Knock out the eggs!** |
+| `a command in a battle.move` | DRAG MOVE ONTO A LIT HEX · END TURN | **DRAG MOVE TO A GLOWING SPOT · THEN TAP END TURN** |
+| `a command in a battle.undoMove` | DRAG MOVE ONTO A LIT HEX | **DRAG MOVE TO A GLOWING SPOT** |
+| `a command in a battle.undo` | TAKE IT BACK: TAP UNDO | **TAP UNDO** |
+| `a command in a battle.energyThen` | NOW DRAG {SECOND} ONTO THE EGG | **DRAG {SECOND} ONTO THE EGG** |
+| `a command in a battle.plan` | AN ORDER FOR EACH FOLLOWER · END TURN | **GIVE EACH FOLLOWER A CARD · THEN TAP END TURN** |
+| `a command in a battle.wait` | PLAN YOUR TURN · AN ORDER FOR EACH | **GIVE EACH FOLLOWER A CARD** |
+| `a command in a battle.lent` | DROP JAB ON A FOLLOWER | **DRAG JAB ONTO A FOLLOWER** |
+| `a command in a battle.sets` | TAP A NAME ABOVE YOUR HAND | **TAP A WORD ABOVE YOUR CARDS** |
+| `a command in a battle.bank` | DRAG ENERGY ONTO YOUR BANK | **DRAG AN ENERGY CARD ONTO YOUR BANK** |
+| `a command in a battle.dice` | OPEN ITS CARD · TAP DIE | **TAP YOUR FOLLOWER'S CARD · THEN TAP DIE** |
+| `a command on the floor.carrier` | CHALLENGE TOASTY IN THE MAIN HALLWAY | **GO TO THE MAIN HALLWAY · WALK UP TO TOASTY** |
+| `a command on the floor.next` | CHALLENGE THE ICE CARRIER IN THE MAIN HALLWAY | **GO TO THE MAIN HALLWAY · WALK UP TO THE ICE CARRIER** |
+| `a Carrier's readout.start` | READY · CHALLENGER DETECTED | **READY · LET'S BATTLE** |
+| `a Carrier's readout.lost` | 0:00 · I'M DONE | **I LOST · YOU WIN** |
+| `the deck pick.ask` | One last thing before I let you loose: every contestant plays a deck. Three styles. Pick yours. | **One last thing! Pick a deck of cards. There are three.** |
+| `the deck pick.done` | A fine choice! Now go. My Circuit is yours! | **Good pick! Now go and play. Have fun!** |
+| `the pick's panel.title` | CHOOSE YOUR STARTER DECK | **PICK YOUR FIRST DECK** |
+| `the pick's panel.sub` | EACH IS A DECK OF 25 CARDS. TAKE ONE AND ALL 25 ARE YOURS. | **EACH DECK HAS 25 CARDS. TAKE ONE. YOU KEEP ALL 25.** |
+| `an egg close up.brawler 3` | BRAWLER cards are free for it. | **BRAWLER cards cost it nothing.** |
+| `an egg close up.sniper 1` | Strikes from far away with its element. | **Hits from far away.** |
+| `an egg close up.sniper 2` | Its basic attack costs 1 energy. | **Its attack costs 1 energy.** |
+| `an egg close up.sniper 3` | Elemental attacks cannot be blocked. | **Its element attacks cannot be blocked.** |
+| `an egg close up.camper 1` | Support. | **A helper.** |
+| `an egg close up.camper 2` | Its second attack is a tool, not a blow: walls, traps, healing. | **It makes walls and traps, and it heals.** |
+| `an egg close up.camper 3` | Its basic attack still hits. | **It can still hit.** |
+
+- **Not changed, for the owner:** the three starter decks' own lines (the owner's words); the cards' own words; the robots' lines out of the tutorial; the words on buttons.
+- **Verified:** `tests/circuittutorial.js` (53 checks, its expected words brought up to date; every step of both battles still plays). In a real browser, a new game at 1180 x 820 and 768 x 1024: the opening, the pick, the way to Toasty and battle 1's first step read on the screen (`../design/tutorial/five-year-old/`), and all 19 commands of the strip, with the longest attack names in them, fit the screen at both sizes. **Not verified:** read by a five-year-old; on an iPad.
+
 ## 1. Intent
 The owner, 2026-12-04: **"I kind of want to make my game kind of like Yu-Gi-Oh! Battle City, where inside the facility you can go and battle different things to power up and earn packs and powerful cards. And I want to just make this part of the tutorial. So see if you can figure out a way to integrate this new understanding of the cards and fighting dynamics within the facility."**
 
