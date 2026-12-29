@@ -108,6 +108,7 @@ function view3dCore(opts) {
   // ── THE WORLD: rooms' records (round2/export.js's, or the game's own made the same way) built in the look, lit, and merged ──
   function buildWorld(lab, how) {
     const world = buildLabFloor(lab, P, how); if (how && how.live && typeof sewerDress === 'function') try { sewerDress(world, lab); } catch (e) { world.sewerLookError = String((e && e.stack) || e); if (typeof console !== 'undefined') console.error('the sewer look: ' + world.sewerLookError); }   // (THE SEWER LOOK, 1 FAITHFUL: the Sewers' and the sewer dungeon's rooms dressed, view3d/sewerdress.js; the test page has none)
+    if (how && how.live && typeof bodegaDress === 'function') try { bodegaDress(world, lab); } catch (e) { world.bodegaError = String((e && e.stack) || e); if (typeof console !== 'undefined') console.error('the casino: ' + world.bodegaError); }   // (THE CASINO's own look, over the sewer's: view3d/bodega.js)
     ctx.world = world; scene.add(world.g); S.world(world, scene, ctx); world.settle(); S.lights(scene, ctx);
     scene.traverse(o => { if (o.isDirectionalLight && o.castShadow) key = o; });
     // the glow round the Crystal: its soft disc from numbers, not from a canvas's gradient (an iPad's canvas dithers a gradient, and the glow drew as a ring of dots)

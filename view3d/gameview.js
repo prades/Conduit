@@ -31,6 +31,7 @@ const GAMEVIEW = (function () {
   // Round Junction's railing, broken where the big MUD PUP climbs out, and a piece here and there (its centre -206.5, 297.5; its rail 9 tiles out; which, the agent's)
   const PUP_RING = [[-204.0, 306.1, 1.75], [-198.6, 302.1, 0.7], [-214.9, 301.2, 0.7], [-211.6, 290.0, 0.7]], PUP_HOLES = { sd_junction_ring_w: PUP_RING, sd_junction_ring_e: PUP_RING, sd_junction_nest: PUP_RING };
   const world = CORE.buildWorld(map.lab, { live: true, railCuts: { sd_central_walk_e: [[8, 10], [25, 27]] }, railHoles: PUP_HOLES });
+  if (world.bodega) tagInk(world.bodega.mv);   // (THE CASINO's moving lights and its sign: view3d/bodega.js)
   // (Round Junction is one ring in two halves: the walls in front of either sink while you are in the other, so from its west side the bank where the big MUD PUP climbs out is seen)
   { const RW = 'sd_junction_ring_w', RE = 'sd_junction_ring_e'; for (const G of world.groups) for (const L of new Set([G.hide].concat(G.hides || []))) if (L && L.includes(RW) !== L.includes(RE)) L.push(L.includes(RW) ? RE : RW); }
   // THE LOW CAMERA (view3d/lowcam.js; docs/VIEW-3D.md §8; the owner, 2026-11-23: "B"): with its switch (?cam=low), the camera is a perspective one behind and above the player and the ground bends
@@ -800,7 +801,7 @@ const GAMEVIEW = (function () {
     heldNow = battling() ? GM.heldMove : null; if (inHand.size && !battling()) for (const u of [...inHand.keys()]) heldDrop(u, live.get(u)); ATT.begin(f0); shown.clear(); if (!GM.hidePlayer) cube(f0, dt);   // (the catalog's stage hides the cube: js/showcase.js)
     for (const a of GM.actors) { if (a._swallowedBy) { const hp = ATT.held(a); if (hp) { if (GM.dummy(a)) dummy(a, f0, hp); else follower(a, f0, dt, hp); } continue; }   // (swallowed: drawn only while it is pulled in, a robot's form too, since 2026-12-11)
       if (!GM.visible(a.x, a.y) || !onWorld(a.x, a.y) || !GM.shows(a)) continue; if (GM.dummy(a)) dummy(a, f0); else if (a.mudpup && bigPup(a, f0)) continue; else follower(a, f0, dt); }
-    { const RB = GM.robots; if (RB) for (const r of RB) if (!r.in && (r.pass || onWorld(r.x, r.y))) robot(r); carrierDoor(GM.carrierDoor); const CB = GM.clinic; if (CB) for (const r of CB) if (onWorld(r.x, r.y)) clinicBot(r); noRefunds(GM.noRefunds); mudPups(f0); const BP = GM.mudpup; if (BP && BP.st !== 'down' && !battling() && onWorld(BP.x, BP.y)) bigPup(BP, f0); }   // THE CIRCUIT's robots (js/circuit.js); HIT and STAND (js/clinic.js)
+    { const RB = GM.robots; if (RB) for (const r of RB) if (!r.in && (r.pass || onWorld(r.x, r.y))) robot(r); carrierDoor(GM.carrierDoor); const CB = GM.clinic; if (CB) for (const r of CB) if (onWorld(r.x, r.y)) clinicBot(r); noRefunds(GM.noRefunds); mudPups(f0); if (world.bodega) bodegaTick(world.bodega, f0, roomWas); const BP = GM.mudpup; if (BP && BP.st !== 'down' && !battling() && onWorld(BP.x, BP.y)) bigPup(BP, f0); }   // THE CIRCUIT's robots (js/circuit.js); HIT and STAND (js/clinic.js)
     ATT.draw(f0, shown);   // (the attacks' effects of the forms drawn here: before the bodies not used this frame are put away, so their places are still known)
     for (const [u, b] of live) if (b.used !== stamp) { if (!faintStart(u, b, f0)) give(b); live.delete(u); }
     faintStep(f0);
