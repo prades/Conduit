@@ -37,3 +37,10 @@
 - **The agent's, to approve or change:** every sound, the order of the parts, the arena's anthem and hum. The notes were read off the recordings; nothing else of them is used.
 - **THE ROSTER** (2026-12-29, in the game, toned down: `TONE` in the file), `roster.py`, 110, 48 bars: the owner's "Rising star", its rising chords, pumped bass, hook and drums, then hopeful chords with the hook climbing over them, a break with a hook and a bass line of its own, a build, the big part, and theirs again.
 - `band.py` is what they share. `python underground.py out.wav`, and the same for the others; `bake_places.py` cuts them into the game's pieces.
+
+## Two more of the owner's tunes (2026-12-29; drafts, not approved, not in the game)
+
+- **The owner,** with "Jump" and "Yo": "Catch the vibe of Jump and fill out the song with the pads and give it a true future funk vibe, and the second one becomes next level robot encounters, the ones above carriers, make the plucks sound quality like a Studio quality with a more contemporary richer feel".
+- **JUMP,** `jump.py`, 111 (or a speed you give it), 48 bars: their chords, plucked tune and high line; the pads, bass, guitar, strings, brass, sung chops and the middle eight are the agent's. Where it plays is not decided.
+- **YO,** `boss.py`, 159, 64 bars: the fights with the robots above the Carriers: their chords, drums and whole plucked tune, bars 13 to 63; the rest the agent's. It writes the battle track's four kinds of layer (`G`: mu, dr, sy, so).
+- `plucks.py` is what they share, the studio pluck first. Nothing of the recordings is used but the notes.
