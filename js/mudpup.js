@@ -10,7 +10,7 @@ const MUDPUP = { name: "MUD PUP", els: ["ground", "water", "toxic"], of: { flop:
     near: 8, wait: 600, out: 1500, up: 240, land: 150, back: 150, tapped: 10, blast: 8, fuse: 45,   // (frames and tiles: how near you wait and how long; how long it lies there; its climb, where in it it reaches the walkway, and its way back in; how near a tap; how near the flask, and how long after it)
    
     hp: 3.4, flop: 1.3, leap: 3, splash: 0.5, burp: 0.9, burpAt: 2, hard: 0.10, slow: 240, slowK: 0.5, waveAt: 3, waveRest: 2, wave: 0.7, push: 2, t: { dizzy: 60, flop: 66, land: 34, burp: 60, spew: 26, wave: 116, crest: 50, run: 60, beat: 26 } };
-const _mp = { foe: null, r: null, egg: null, over: 0, st: "down", t0: 0, w: 0, dizzy: false };   // (st: down in the water, up climbing out, out across the walkway, in going back; w: how long you have waited)
+const _mp = { foe: null, r: null, egg: null, over: 0, st: "down", t0: 0, w: 0, call: 0, near: false, dizzy: false };   // (st: down in the water, up climbing out, out across the walkway, in going back; w: how long you have waited)
 function _mpF() { return typeof frame !== "undefined" ? frame : 0; }
 // ── ITS BATTLE ──
 function mudpupIs(a) { return !!a && !!a.mudpup; }
@@ -103,7 +103,8 @@ function _mpBlock(on) {
 }
 function _mpGo(st) { _mp.st = st; _mp.t0 = _mpF(); if (st === "down") _mp.w = 0; if (st !== "out" && st !== "up") { _mpBlock(false); _mp.dizzy = false; if (typeof dialogueDismiss === "function") dialogueDismiss("suds:pup"); } }
 // THE FLASK went off near its pool (js/hazards.js): up it comes, dizzy
-function mudpupBlast(x, y) { const s = mudpupSpot(); if (!s || !mudpupOn() || _mp.foe || _mp.st !== "down" || Math.hypot(x - s[0], y - s[1]) > MUDPUP.blast) return false; _mp.dizzy = true; _mp.w = Math.max(_mp.w, MUDPUP.wait - MUDPUP.fuse); _mp.boom = true; return true; }
+function mudpupBlast(x, y) { const s = mudpupSpot(); if (!s || !mudpupOn() || _mp.foe || _mp.st !== "down" || Math.hypot(x - s[0], y - s[1]) > MUDPUP.blast) return false; _mp.dizzy = true; _mp.w = Math.max(_mp.w, MUDPUP.wait - MUDPUP.fuse); _mp.boom = true; if (typeof dialogueDismiss === "function") dialogueDismiss("suds:pipe");
+    _mpPipe(["WHAT was that BANG?!", "Oh, Puddles. I'm so sorry, dear. Well... it did get you up. I forgive you both."], { key: "suds:pipe:bang", group: "suds:pipe", now: true }); return true; }
 // A TAP on it while it lies there (js/targeting.js targetPress)
 function mudpupTap(ex, ey) {
     if (_mp.st !== "out" || !mudpupOn() || _mp.foe || _ci.active || typeof _ciScreen !== "function" || (typeof cardBattleActive === "function" && cardBattleActive())) return false; const s = mudpupSpot(); if (!s || Math.hypot(player.x - s[0], player.y - s[1]) > MUDPUP.tapped) return false;
@@ -111,29 +112,42 @@ function mudpupTap(ex, ey) {
 }
 function mudpupObjective() {
     const Q = mudpupState(), r = circuitSuds(); if (_mp.egg) return null;
-    if (mudpupOn()) return { key: "suds:pup", title: "SUDS \u00b7 THE BIG MUD PUP", body: _mp.st === "out" ? "IT'S OUT OF THE WATER! TAP IT TO BATTLE IT BEFORE IT HOPS BACK IN." : "IT SWALLOWED A LITTLE FOLLOWER. WAIT BY THE WATER, OR HAVE A MAGE SHOOT THE FLASK FLOATING IN THE POOL.", hint: "ROUND JUNCTION, WHERE THE RAILING IS BROKEN AND MUDDY.", col: "#4fb6ff" };
+    if (mudpupOn()) return { key: "suds:pup", title: "SUDS \u00b7 THE BIG MUD PUP", body: _mp.st === "out" ? "IT'S OUT OF THE WATER! TAP IT TO BATTLE IT BEFORE IT HOPS BACK IN." : "IT SWALLOWED A LITTLE FOLLOWER. WAIT BY THE WATER WHILE SUDS SINGS IT UP, OR HAVE A MAGE SHOOT THE FLASK FLOATING IN THE POOL.", hint: "ROUND JUNCTION, WHERE THE RAILING IS BROKEN AND MUDDY.", col: "#4fb6ff" };
     if (Q.pupAt) return null;
     const R = typeof facilityRoomAt === "function" && typeof _fp !== "undefined" && _fp && typeof player !== "undefined" ? facilityRoomAt(player.x, player.y, _fp.F) : null;   // (not taken yet: only while you are down in The Underground)
     if (!R || typeof R.id !== "string" || R.id.slice(0, 3) !== "sd_") return null; const beaten = r && r.beaten, had = typeof elementHad === "function" && elementHad("water");
-    return { key: "suds:find", title: "THE PURIFICATION CHAMBER", body: beaten || had ? "SUDS KEEPS THE WATER PURE THERE SO THE WILDLIFE SURVIVES. HE COULD USE A HAND." : "SUDS KEEPS THE WATER PURE THERE SO THE WILDLIFE SURVIVES. BEAT HIM FOR A WATER ENERGY CARD AND WATER ENERGY IN THE SHOP AND PACKS.", hint: "EAST OF ROUND JUNCTION.", col: "#4fb6ff" };
+    if (beaten && !Q.pupCalled) return null;   /* (beaten: nothing until he calls) */ return { key: beaten ? "suds:called" : "suds:find", title: "THE PURIFICATION CHAMBER", body: beaten ? "SUDS CALLED YOU THROUGH THE PIPES. SOMETHING HAS HAPPENED TO THE BIG MUD PUP. GO BACK AND SEE HIM." : had ? "SUDS KEEPS THE WATER PURE THERE SO THE WILDLIFE SURVIVES. HE WANTS A BATTLE." : "SUDS KEEPS THE WATER PURE THERE SO THE WILDLIFE SURVIVES. BEAT HIM FOR A WATER ENERGY CARD AND WATER ENERGY IN THE SHOP AND PACKS.", hint: "EAST OF ROUND JUNCTION.", col: "#4fb6ff" };
 }
-// SUDS talks on a visit (js/circuit.js circuitTick): the mission offered, or how it goes. True when he said something of it (else his hello)
+// MEETING SUDS (the owner, 2026-12-29, "Interview me about when you get to two sudd's quest"; three question boxes): calm and polite, he asks for a battle first, and you must win it; the mission waits for your NEXT VISIT, and a
+// little while after you have left him his voice comes out of the pipes, wherever you are in The Underground; he loves the big one, his pet name for it PUDDLES (the battle still says MUD PUP); he stays at his filters and sings it
+// up with a lullaby while you wait at Round Junction ("Just text"), the flask's bang horrifies him, then he forgives you; he thanks you through the pipes. THE AGENT'S, PROVISIONAL: every word he says, when he calls, the verses' timing.
+const _MP_PIPE = { call: 600, every: 15, verse: 200, life: 160, song: ["\u266a Hmm hm hmmm... hush now, Puddles, blow your bubbles slow... \u266a", "\u266a Down where it's dark and the little ones sleep... \u266a", "\u266a ...up you come, Puddles, up from the deep... \u266a"] };   // (frames: out of his reach before he calls, how often that is looked at; from one verse to the next, and how long each stays)
+function _mpPipe(text, o) { const r = circuitSuds(); return r && typeof dialogueSay === "function" ? dialogueSay(Object.assign({}, circuitSpeaker(r), { sub: "THROUGH THE PIPES" }), text, o) : null; }
+function mudpupReady() { const r = circuitSuds(), Q = mudpupState(); return !!(r && r.beaten && !Q.pupAt && !mudpupTaken()); }   // (you have beaten him: the mission is yours to be asked)
+function _mpCallTick() {
+    if (_mpF() % _MP_PIPE.every || !mudpupReady() || mudpupState().pupCalled || typeof facilityRoomAt !== "function" || !_fp || !_fp.F) return; const r = circuitSuds(), R = facilityRoomAt(player.x, player.y, _fp.F);
+    if (!R || typeof R.id !== "string" || R.id.slice(0, 3) !== "sd_" || Math.hypot(player.x - r.x, player.y - r.y) <= CIRCUIT.reach) return;
+    if ((_mp.call += _MP_PIPE.every) < _MP_PIPE.call || (typeof dialogueCurrent === "function" && dialogueCurrent())) return;
+    mudpupState().pupCalled = Math.max(1, typeof techClock === "number" ? techClock : _mpF()); _mpPipe("Hello? Excuse me? It's Suds, in the pipes. Could you come back to the chamber, please? Something's happened to Puddles.", { key: "suds:pipe:call", group: "suds:pipe" });
+    if (typeof facilitySaveWrite === "function") facilitySaveWrite();
+}
+// SUDS talks on a visit (js/circuit.js circuitTick): the mission offered once you have beaten him, or how it goes. True when he said something of it (else his hello, and his battle)
 function circuitSudsTalk(r) {
     if (typeof dialogueSay !== "function" || mudpupState().pupAt) return false;
-    if (!mudpupTaken()) { dialogueSay(circuitSpeaker(r), ["Oh! Hello. Mind the filters, please \u2014 I'm Suds. I keep this water pure so the little wildlife down here can survive.",
-            "But one of the MUD PUPS, the big one, has swallowed a little follower! It's gone to the bottom of Round Junction, just outside. Would you wait for it, beat it, and get the little one out?"],
+    if (!mudpupTaken()) { if (!r.beaten) return false; dialogueSay(circuitSpeaker(r), ["Oh, thank you for coming back. It's Puddles, the biggest of the MUD PUPS and a dear friend of mine. Puddles has swallowed a little follower!",
+            "They're at the bottom of Round Junction, just outside. I'll sing down the pipes; that always brings Puddles up. Would you wait there, battle gently, and get the little one out?"],
             { key: "suds:quest:offer", group: "circuit:suds", hold: true, choices: [{ label: "HELP SUDS", sub: "FIND THE BIG MUD PUP", col: r.col, fn: () => mudpupStart(r) }, { label: "NOT NOW", sub: "MAYBE LATER", col: "#8aa0c8", fn: () => dialogueDismiss("circuit:suds") }] }); return true; }
-    dialogueSay(circuitSpeaker(r), "Any luck? Look for the muddy splashes in Round Junction, where the railing's broken. Sit by the water a while, or give it a good loud bang.", { key: "suds:quest:progress", group: "circuit:suds" }); return true;
+    dialogueSay(circuitSpeaker(r), "Any luck? Wait in Round Junction, by the muddy splashes where the railing's broken, and I'll sing down the pipes. Puddles can't resist a lullaby.", { key: "suds:quest:progress", group: "circuit:suds" }); return true;
 }
 function mudpupStart(r) {
     if (mudpupTaken() || mudpupState().pupAt) return false; const Q = mudpupState(); Q.pupTook = Math.max(1, typeof techClock === "number" ? techClock : _mpF());
-    if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), "Thank you! It's mud, water and poison all at once, that one, and you never know which is coming. Mind the belly flop.", { key: "suds:quest:started", group: "circuit:suds", now: true });
+    if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), "Thank you! Puddles is mud, water and poison all at once, and you never know which is coming. Mind the belly flop, and please, be gentle.", { key: "suds:quest:started", group: "circuit:suds", now: true });
     if (typeof facilitySaveWrite === "function") facilitySaveWrite(); return true;
 }
 // tapped, you are asked; yes starts the battle
 function _mpAsk() {
     const r = circuitSuds(); if (!r || typeof dialogueSay !== "function") return;
-    dialogueSay(circuitSpeaker(r), "You found it! Look at its belly \u2014 the little one is still moving in there.", { key: "suds:pup:ask:" + _mpF(), group: "suds:pup", hold: true, now: true, choices: [{ label: "BATTLE THE MUD PUP", sub: "LEVEL " + mudpupLevel(), col: "#c9a26a", fn: mudpupChallenge }, { label: "NOT NOW", sub: "LET IT LIE", col: "#8aa0c8", fn: () => dialogueDismiss("suds:pup") }] });
+    _mpPipe("You found Puddles! Look at that belly \u2014 the little one is still moving in there. Gently, please.", { key: "suds:pup:ask:" + _mpF(), group: "suds:pup", hold: true, now: true, choices: [{ label: "BATTLE THE MUD PUP", sub: "LEVEL " + mudpupLevel(), col: "#c9a26a", fn: mudpupChallenge }, { label: "NOT NOW", sub: "LET IT LIE", col: "#8aa0c8", fn: () => dialogueDismiss("suds:pup") }] });
 }
 function mudpupLevel() { return circuitEggLevel(circuitSuds()); }   // (your followers' average)
 function mudpupChallenge() {
@@ -152,15 +166,16 @@ function mudpupTick() {
     const on = typeof cardBattleActive === "function" && cardBattleActive(), a = _mp.foe;
     if (a) { const Q = mudpupState();
         if (a.dead || !(a.health > 0)) { if (on) return; _mpGone(a); _mp.foe = null; Q.pupAt = Math.max(1, typeof techClock === "number" ? techClock : _mpF()); const f = _mpFree(), r = circuitSuds();
-            if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), "It coughed the little one up! " + (f ? "A " + (typeof roleLabel === "function" ? roleLabel(f.role) : f.role).toLowerCase() + ", and I think it wants to go with you. " : "") + "The big fellow will be fine. He's just embarrassed.", { key: "suds:pup:won", group: "suds:pup", now: true }); if (typeof leaguePupBeaten === "function") leaguePupBeaten();   /* (then SIDE QUEST has something to say: js/league.js) */
+            if (r) _mpPipe("It coughed the little one up! " + (f ? "A " + (typeof roleLabel === "function" ? roleLabel(f.role) : f.role).toLowerCase() + ", and I think it wants to go with you. " : "") + "Puddles will be fine, just embarrassed. Oh, thank you. Thank you both.", { key: "suds:pup:won", group: "suds:pup", now: true }); if (typeof leaguePupBeaten === "function") leaguePupBeaten();   /* (then SIDE QUEST has something to say: js/league.js) */
             if (typeof facilitySaveWrite === "function") facilitySaveWrite(); return; }
         if (!on && _mpF() - _mp.at > 30) { _mpGone(a); _mp.foe = null; }   // (you ran, or it won: it is back in the water)
         return; }
-    if (on || _ci.active || typeof player === "undefined" || !player) return; if (!mudpupOn()) { if (_mp.st !== "down") _mpGo("down"); return; } const s = mudpupSpot(); if (!s) return;
+    if (on || _ci.active || typeof player === "undefined" || !player) return; if (!mudpupOn()) { if (_mp.st !== "down") _mpGo("down"); _mpCallTick(); return; } const s = mudpupSpot(); if (!s) return;
     const C = MUDPUP, e = _mpF() - _mp.t0, near = Math.hypot(player.x - s[0], player.y - s[1]) < C.near;
-    if (_mp.st === "down") { if (near || _mp.boom) _mp.w++; if (_mp.w >= C.wait) { _mp.boom = false; _mpGo("up"); } }
+    if (_mp.st === "down") { if (near && !_mp.boom && _mp.w % _MP_PIPE.verse === 0 && _MP_PIPE.song[_mp.w / _MP_PIPE.verse]) _mpPipe(_MP_PIPE.song[_mp.w / _MP_PIPE.verse], { key: "suds:pipe:song:" + _mp.w / _MP_PIPE.verse, group: "suds:pipe", life: _MP_PIPE.life });
+        if (!near && _mp.near && !_mp.boom && typeof dialogueDismiss === "function") dialogueDismiss("suds:pipe");   /* (walked off: the song is heard no more) */ _mp.near = near; if (near || _mp.boom) _mp.w++; if (_mp.w >= C.wait) { _mp.boom = false; _mpGo("up"); } }
     else if (_mp.st === "up") { if (e === C.land || (e > C.land && !_mp.shut)) { _mp.shut = true; _mpBlock(true); if (typeof shake !== "undefined") shake = Math.max(shake || 0, 7); if (_mp.dizzy && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: s[0], y: s[1], text: "DIZZY", color: "#ffe14d", life: 90, vy: -0.03, size: 15 }); } if (e >= C.up) { _mp.shut = false; _mpGo("out"); } }
     else if (_mp.st === "out") { const cur = typeof dialogueCurrent === "function" ? dialogueCurrent() : null; if (e >= C.out && !(cur && cur.group === "suds:pup")) _mpGo("in"); }
     else if (e >= C.back) _mpGo("down");
 }
-function mudpupReset() { if (typeof leagueReset === "function") leagueReset(); _mp.foe = null; _mp.st = "down"; _mp.w = 0; _mp.t0 = 0; _mp.dizzy = _mp.shut = _mp.boom = false; }
+function mudpupReset() { if (typeof leagueReset === "function") leagueReset(); _mp.foe = null; _mp.st = "down"; _mp.w = 0; _mp.t0 = 0; _mp.call = 0; _mp.near = _mp.dizzy = _mp.shut = _mp.boom = false; }
