@@ -1,6 +1,6 @@
 // plays js/music.js itself, faster than real time, through the browser's own audio engine: a script of what the game is doing, second by second -> a wav
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-//   node capture.js <audio folder> <out, no ending> '<[[second, {battle, turn, playing, won, title}], ...]>' <seconds>      writes out.f32: 44100 a second, two channels, 32-bit floats
+//   node capture.js <audio folder> <out, no ending> '<[[second, {battle, turn, playing, won, title, room, rival}], ...]>' <seconds>      writes out.f32: 44100 a second, two channels, 32-bit floats
 const ROOT = path.join(__dirname, '../..'), AUD = path.resolve(process.argv[2]), OUT = process.argv[3], SCRIPT = JSON.parse(process.argv[4]), LEN = +process.argv[5];
 (async () => {
     const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', e => console.log('PAGEERROR', e.message)); p.on('console', m => console.log(m.text()));
@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, '../..'), AUD = path.resolve(process.argv[2]),
     await p.addScriptTag({ content: fs.readFileSync(ROOT + '/js/music.js', 'utf8') + '\n;window._mu=_mu;window.MUSIC=MUSIC;' });
     const r = await p.evaluate(async ({ SCRIPT, LEN }) => {
         musicWake(); const c = window.__c; let i = 0, most = 0; const wait = () => new Promise(f => { const g = () => __pend > 0 ? setTimeout(g, 4) : f(); setTimeout(g, 0); });
-        const step = async () => { const t = c.currentTime; while (i < SCRIPT.length && SCRIPT[i][0] <= t) { const a = SCRIPT[i++][1]; if ('won' in a) musicBattleEnd(a.won); if ('title' in a) __s.title = a.title; if ('battle' in a) { __s.battle = a.battle; } if ('turn' in a) _cb.turn = a.turn; if ('playing' in a) _cb.playing = a.playing; } musicTick(); await wait(); musicTick(); await wait(); most = Math.max(most, _mu.buf.size); };
+        const step = async () => { const t = c.currentTime; while (i < SCRIPT.length && SCRIPT[i][0] <= t) { const a = SCRIPT[i++][1]; if ('won' in a) musicBattleEnd(a.won); if ('title' in a) __s.title = a.title; if ('room' in a) { window.player = { x: 0, y: 0 }; window.facilityRoomIdAt = () => a.room; } if ('rival' in a) window._ci = { active: a.rival ? { r: { id: a.rival } } : null }; if ('battle' in a) { __s.battle = a.battle; } if ('turn' in a) _cb.turn = a.turn; if ('playing' in a) _cb.playing = a.playing; } musicTick(); await wait(); musicTick(); await wait(); most = Math.max(most, _mu.buf.size); };
         for (let t = 0.128; t < LEN - 0.3; t += 0.128) c.suspend(t).then(async () => { await step(); c.__go(); });
         await step(); const y = await c.startRendering(), a = y.getChannelData(0), b = y.getChannelData(1), o = new Int16Array(a.length * 2); let top = 0; const f = new Float32Array(a.length * 2); for (let k = 0; k < a.length; k++) { f[2 * k] = a[k]; f[2 * k + 1] = b[k]; top = Math.max(top, Math.abs(a[k]), Math.abs(b[k])); }
         let s = ''; const u = new Uint8Array(f.buffer); for (let k = 0; k < u.length; k += 32768) s += String.fromCharCode.apply(null, u.subarray(k, k + 32768)); return { log: _mu.log, top, most, b64: btoa(s) }; }, { SCRIPT, LEN });

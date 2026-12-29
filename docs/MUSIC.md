@@ -21,6 +21,7 @@
 | A battle, you plan | the battle track muffled, its drums light; the arpeggio and the solo are not muffled |
 | A battle, the round plays out | the whole track, let in on a beat with a hit |
 | An Ultimate, yours or the enemy's | the first track's tune and a choir over it for four bars |
+| A battle with a big robot (BRAK, SUDS, GRAVEL, SIR SALVAGE, OUT OF OFFICE: every challenger that is not a Carrier) | a song of its own by the same rules (below) |
 | Won | one last E and the tune on bells, then the walking music |
 | Lost or given up | the music fades into the walking music |
 
@@ -30,12 +31,20 @@
 - A hidden page (another tab, the iPad asleep) is silent, and goes on when it is shown again. The game's sound plays beside another app's, not in place of it.
 - None on the website's background (`?attract`) or the catalog's stage.
 
+## The big robots' song (2026-12-29)
+
+- **The owner,** with a recording of theirs, "Yo": it "becomes next level robot encounters, the ones above carriers"; after six drafts of it, "I like the music in [Duelists of the Roses], the piano solos [in] that are epic" (as heard by the iPad's dictation; taken as that game: its way of playing, none of its tunes), then "you'll need to really cook, and remove my lead"; of the new piece, "PEEERRRFEECTTTT".
+- **The song:** `design/music/duel.py`, 159 beats a minute, 64 bars, 96.6 s, going round: a rolling piano figure, a proud theme, a hopeful one, a cadenza, a piano solo, the proud theme again. The owner's in it: the drum pattern and the A minor, C, F it stands on; the rest is the agent's.
+- **In a fight:** it builds by itself for twelve seconds, the piano first, then drops; you plan: the band muffled, the piano not; the round plays: all of it. In place of the battle track's lift, Ultimate and win (they are in another key) it has none, `boss-ult` (a choir and horns on one note) and `boss-won` (its theme in the major). `MUSIC.boss`, `musicFight` in `js/music.js`; made by `bake_boss.py`.
+- **Fetched** only in The Underground, where those robots stand (5 MB, as it comes up).
+- **The agent's, PROVISIONAL:** the Ultimate's and the win's sounds; how it builds; the muffling while you plan (the battle track's own).
+
 ## How it is kept light
 
-- Each track is cut into pieces of four bars, fetched as they come up (`audio/`, 96 files, 16 MB in all; a place's song alone is 1.5 to 2 MB, fetched only by who goes there). Two pieces of each layer are decoded at a time: whole, the tracks would take about 220 MB of memory, too much for an old iPad. At most 13 pieces are kept decoded, 9 in a usual battle.
+- Each track is cut into pieces of four bars, fetched as they come up (`audio/`, 146 files, 21 MB in all; a place's song alone is 1.5 to 2 MB, fetched only by who goes there). Two pieces of each layer are decoded at a time: whole, the tracks would take about 220 MB of memory, too much for an old iPad. At most 13 pieces are kept decoded, 9 in a usual battle.
 - Every piece starts with a click nobody hears. It tells the code exactly where the first beat is, because browsers put different lengths of silence in front of an MP3.
 - Nothing runs in the game's own loop: a timer looks at the battle about eight times a second, and only reads.
-- **A new recording:** `bake.py` makes the pieces (`bake_places.py` the places' and the roster's) and prints `MUSIC.v`, their fingerprint, which goes in `js/music.js`; `tests/music.js` fails until it does.
+- **A new recording:** `bake.py` makes the pieces (`bake_places.py` the places' and the roster's, `bake_boss.py` the big robots') and prints `MUSIC.v`, their fingerprint, which goes in `js/music.js`; `tests/music.js` fails until it does.
 
 ## The agent's, PROVISIONAL
 
