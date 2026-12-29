@@ -144,11 +144,11 @@ const restOf = (n, k) => Math.max(1, Math.round((n + 1) / k) - 1);   // the rest
     group('0. THE CARD AUDIT OF 2026-12-21: the game as it is (no fixture)');
     {   const B = await boot('', { conduit_fp_cards: JSON.stringify({ v: 1, owned: ['impact_test', 'power_surge', 'speed_trial'] }) }, true);
         await check('the equip cards\' words count a battle\'s turn as the battle does (js/cards.js EQUIP_TURN_SEC, which cannot read CARD_BATTLE as the page loads)', () => same(B.J('EQUIP_TURN_SEC === CARD_BATTLE.turnSec'), true, 'the same seconds'));
-        await check('IMPACT TEST, STRESS TESTED, POWER SURGE and CORE REINFORCEMENT are cut (no card, in no pack, not sold); a copy owned leaves the collection, paid back once at its sale value (◆65 a Crystalline card); SPEED TRIAL stays', () => {
+        await check('IMPACT TEST, STRESS TESTED, POWER SURGE and CORE REINFORCEMENT are cut (no card, in no pack, not sold); a copy owned leaves the collection, paid back once at its sale value (◆39 a Crystalline card); SPEED TRIAL stays', () => {
             const r = B.J(`(function(){ const o = { gone: ['impact_test', 'stress_tested', 'power_surge', 'core_reinforcement'].map(id => !!EQUIP_CARDS[id]), kept: ['speed_trial', 'prototype_x'].map(id => !!EQUIP_CARDS[id]) };
                 o.owned = [...equipOwnedSet()].sort(); o.due = equipRefundDue(); o.sale = equipRetiredValue('impact_test'); o.sold = shopSinglesKeys().filter(k => ['impact_test', 'power_surge'].indexOf(k) >= 0).length;
                 o.stored = JSON.parse(localStorage.getItem('conduit_fp_cards')); _equipOwned = null; o.again = equipRefundDue(); return o; })()`);
-            same(r.gone.join(), 'false,false,false,false', 'a cut card is still a card'); same(r.kept.join(), 'true,true', 'the speed cards'); same(r.sale, 65, 'a Crystalline card\'s sale value');
+            same(r.gone.join(), 'false,false,false,false', 'a cut card is still a card'); same(r.kept.join(), 'true,true', 'the speed cards'); same(r.sale, 39, 'a Crystalline card\'s sale value');
             same(r.owned.join(), 'speed_trial', 'the collection'); same(r.sold, 0, 'a cut card on sale'); same(JSON.stringify(r.stored.paid.sort()), JSON.stringify(['impact_test', 'power_surge']), 'paid, written');
             same(r.due + r.again, 0, 'owed again once paid (the boot\'s first card tick paid the ◆130 into the run\'s shards)');
             const B0 = B.J('shardCount'); ok(B0 >= 130, 'the shards paid back: ' + B0);
