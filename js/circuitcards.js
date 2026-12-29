@@ -367,7 +367,7 @@ function _ccCast(R, a, play, prey, yours, kind, must, reach) {
 // what happens in the same moment as a card is told is taken for that card's doing. A TEAM card of its: nothing. A status put on one of yours or one of yours moved: 1 at most a turn of its
 // forms. In place of the element match (the second and each later of an element: gone).
 function _ccArc(R) { if (!R.inst.arc) R.inst.arc = _instArcFresh(); return R.inst; }
-function circuitArcTick(n, a, k) { const R = _ccRob(); if (R) _instCtxUse(R); circuitInstTick(n, a || _cb.foes.find(_cbFoeOk) || null); if (typeof circuitTalkInst === "function") circuitTalkInst(k);   /* (a robot that explains itself names the archetype, js/circuittalk.js) */ if (k === "variety" && R) _cbLogAdd(R.name + " \u00b7 " + INSTINCT_ARC.bonus.label + " THIS ROUND \u00b7 +" + n + " INSTINCT", "foe"); }   // (a match paid: its 1, and ONE TICK AN ATTACK OR A CARD marked, js/cardbattle.js)
+function circuitArcTick(n, a, k) { const R = _ccRob(); if (R) _instCtxUse(R); circuitInstTick(n, a || _cb.foes.find(_cbFoeOk) || null); if (typeof circuitTalkInst === "function") circuitTalkInst(k);   /* (a robot that explains itself names the archetype, js/circuittalk.js) */ if (k === "variety" && R) _cbLogAdd(R.name + " \u00b7 " + INSTINCT_ARC.bonus.label + " \u00b7 THREE ARCHETYPES IN ONE ROUND \u00b7 +" + n + " INSTINCT", "foe"); }   // (a match paid: its 1, and ONE TICK AN ATTACK OR A CARD marked, js/cardbattle.js)
 function circuitInstUntick(n, drop) { const R = _ccRob(); if (!R || !(n > 0)) return; const I = R.inst, P = INSTINCT.perLevel, S = INSTINCT.start, t = Math.max(0, (I.level - S) * P + I.ticks - n); I.level = Math.floor(t / P + 1e-9) + S; I.ticks = Math.max(0, t - (I.level - S) * P); }
 function circuitInstAct(a, k) { const R = _ccRob(); if (!R || !a || !k || (typeof instinctOn === "function" && !instinctOn())) return; const I = _ccArc(R); _instArcAct(I, a, k, 1); _instArcSettle(I, circuitArcTick, circuitInstUntick, false); }   // (a form's action: "attack", "block", "move")
 // THE NUDGE (the owner, 2026-12-29: "Teach robots to play for archetypes", "A light nudge"): among the cards a form would play anyway, one whose archetype is not paid yet this round first.
@@ -393,7 +393,7 @@ function circuitCastOff(a, prey, glitch) {
 function circuitInstTick(n, at) {
     const R = _ccRob(); if (!R || !(n > 0) || typeof instinctOn !== "function" || !instinctOn()) return; const I = R.inst; I.ticks += n;
     while (I.level < INSTINCT.top && I.ticks >= INSTINCT.perLevel - 1e-9) { I.ticks -= INSTINCT.perLevel; I.level++;   /* (2026-12-19: a level is one more card a round, off the top, as yours; no kind picked) */
-        _cbLogAdd(R.name + " · INSTINCT " + I.level + " · DRAWS " + I.level + " A ROUND", "foe"); }
+        _cbLogAdd(R.name + " · INSTINCT " + I.level + " · DRAWS " + I.level + " A ROUND", "foe"); if (typeof circuitTalkLevel === "function") circuitTalkLevel(I.level);   /* (a robot that explains itself: its catch phrase at each new level, js/circuittalk.js) */ }
     if (I.level >= INSTINCT.top) I.ticks = 0;
     if (at && typeof floatingTexts !== "undefined" && !(typeof cardBattleBigHides === "function" && cardBattleBigHides())) floatingTexts.push({ world: true, x: at.x, y: at.y, text: "+" + n + " INSTINCT", color: "#ff4a5a", size: 11, life: 50, vy: -0.04, inst: true });   // (whole ticks; no words in a zoom, js/cardbattle.js THE WORDS IN A ZOOM, 2026-12-20)
 }

@@ -3456,7 +3456,7 @@ function instinctTellDraw(V) {
 const INSTINCT_ARC = { tick: 1, kinds: ["attack", "block", "move", "harvest", "heal", "status", "supply"], order: ["attack", "block", "move"],
     label: { attack: "ATTACK", block: "BLOCK", move: "MOVE", harvest: "HARVEST", heal: "HEAL", status: "STATUS", supply: "SUPPLY" },
     col: { attack: "#ff5a4a", block: "#6fd0ff", move: "#ff9a45", harvest: "#ffd34a", heal: "#ff8fd0", status: "#c08bff", supply: "#5fe6d4" },
-    does: { attack: "attacks", block: "blocks", move: "moves" }, bonus: { at: 3, tick: 1, label: "3 ARCHETYPES" },   // (bonus: THE VARIETY BONUS, below)
+    does: { attack: "attacks", block: "blocks", move: "moves" }, bonus: { at: 3, tick: 1, label: "TRIPLE PLAY" },   // (bonus: THE VARIETY BONUS, below; ITS NAME, the owner, 2026-12-29: "This is call something very special", of four names "TRIPLE PLAY")
     when: { harvest: "when it really gives you energy", heal: "when it really heals one of yours or clears a status", status: "when it really puts a status on an enemy, makes one longer, or dumps or burns their cards", supply: "when it really draws, recycles, ices or trades a card of yours", move: "when it really moves an enemy" } };
 // THE CARDS THAT ARE NOT ON AN ATTACK OR A BLOCK, by what they do: one archetype or two (THE AGENT'S SORTING, for the owner to correct; a card not here, and not on an attack or a block: none)
 const CARD_ARCS = {
@@ -3519,7 +3519,7 @@ function _instSide(H) {   // a side's Instinct and how it is paid: yours, or the
     if (H === _cb) return { I: _cb.inst, tick: _instArcTick, untick: instinctUntick };
     return H && H.inst && typeof circuitArcTick === "function" ? { I: H.inst, tick: circuitArcTick, untick: circuitInstUntick } : null;
 }
-function _instArcTick(n, f, k) { _instCtxUse(_cb); instinctTick(n, f || _cbSquad().find(_cbAlive) || null, k === "variety" ? INSTINCT_ARC.bonus.label : INSTINCT_ARC.label[k]); if (k === "variety") _cbLogAdd(INSTINCT_ARC.bonus.label + " THIS ROUND \u00b7 +" + n + " INSTINCT", "you"); }
+function _instArcTick(n, f, k) { _instCtxUse(_cb); instinctTick(n, f || _cbSquad().find(_cbAlive) || null, k === "variety" ? INSTINCT_ARC.bonus.label : INSTINCT_ARC.label[k]); if (k === "variety") _cbLogAdd(INSTINCT_ARC.bonus.label + " \u00b7 THREE ARCHETYPES IN ONE ROUND \u00b7 +" + n + " INSTINCT", "you"); }
 function instinctAction(f, kind, id) {   // a card played or an order made in your round
     if (!instinctOn() || !f || (typeof player !== "undefined" && f === player)) return; const I = _cb.inst; if (!I.arc) I.arc = _instArcFresh();
     if (kind === "chance") { if (!_instArcCard(I, f, id, 1)) return; } else { const k = _instArcKind(kind, id); if (!k) return; _instArcAct(I, f, k, 1); }

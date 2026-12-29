@@ -13,121 +13,140 @@
 //   ONE BY ONE each is shown alone, in the robot's voice by its name under the turn's banner, its card beside it. THE FIRST TIME in a battle it is explained in full and the battle waits
 //              for a tap (anywhere); after that a short call, which passes by itself.
 //   OFF        `?talk=off`: no talk; `?talk=auto`: nothing waits. Nothing waits where no finger can tap (a test's page, an automated browser).
-// EVERY LINE IS THE AGENT'S DRAFT, PROVISIONAL, for the owner to edit. {T}: the one of yours it goes for; {N}: how many; {MOVE}: its attack's name; {ARC}: the archetype ({AN}: a or an before it); {COST}, {HAS}.
+// THE LINES: BRAK's the owner's picks in an interview, 2026-12-29 ("Must be cleverer witty stuff"), marked at his lines; then "You gotta do the rest of these by yourself": the rest
+// are the agent's, in that vein, each still saying what its card really does and why it was played. {T}: the one of yours it goes for; {N}: how many; {MOVE}: its attack's name; {ARC}: the archetype ({AN}: a or an before it, {An} with a capital); {COST}, {HAS}; {LV}: its new Instinct level.
 const CIRCUIT_TALK = {
     on: true, hold: 80,              // hold: frames a short call stays (it never waits)
     lines: {
+        // BRAK (QUAKE): blunt, heavy, dry. HIS PLAY STYLE, HIS SAVING AND SINKHOLE: the owner's "Keep the current line" (2026-12-29); whom he goes for, "Spring in its step"; a hurt one,
+        // "It's masonry"; on guard, "Two on one"; his Ultimate, "Rude to wait"; his Secondary, "Why hit one"; a tool, "Renovating"; his Instinct, "Pays me for it"; a card again, "You know
+        // this one"; three archetypes, "Who says I only dig"; PIERCE, "Hold that block"; HEAVY BLOW, "Further away"; GUARD BREAK, "I noticed"; his catch phrase, "Feel that rumble?"; the +1s
+        // between, "Ka Ching but not all the time". The rest the agent's, in that vein.
         brak: {
             style: "No secret to my game. I SLOW every one of yours first. Then the floor opens under whoever is bunched up.",
-            prey: "{T} isn't SLOWED yet. So {T} is next.",
-            hurt: "This one's hurt. It blocks, the others work.", guard: "Two of yours can reach this one. Guard up.",
+            prey: "{T}'s still got a spring in its step. I collect those.",
+            hurt: "Hurt ones block. It's not cowardice. It's masonry.", guard: "Two on one? Where I'm from that's called an invitation to block.",
             save: "I'm not spending this energy. SINKHOLE costs {COST}. I hold {HAS}.",
             sinkhole: "Two of yours close enough for one hole. That's what I saved for. SINKHOLE.",
-            ult: "{MOVE}. Paid for, and it catches {N} of yours. Now.", second: "{MOVE}. I can pay for it, and it takes in {N} of yours.", tool: "{MOVE}. A tool, not a blow. I can pay for it, so it goes down now.",
-            again: "{CARD}. Again.", plain: "{CARD}. {FACE}",
-            inst: "{ARC} card, and the deed to match. That's Instinct. Mine goes up, and more Instinct is more cards a round.", instAgain: "{ARC}. Instinct.", variety: "Three kinds of card in one round. Instinct again.",
+            ult: "{MOVE}. The bill's paid and {N} of you showed up. Be rude to wait.", second: "{MOVE}. Why hit one of you when {N} are lined up for it?", second1: "{MOVE}. I can pay for it, and {T} is standing right in it.", tool: "{MOVE}. It hurts no one. I'm renovating. You're in the way.",
+            again: "{CARD}. You know this one.", plain: "{CARD}. {FACE}",
+            inst: "See that? {An} {ARC} card, and then I actually did it. The game pays me for doing what I said I'd do. It's called Instinct. More of it, more cards.",
+            instAgain: ["{ARC}. Paid again.", "{ARC}. Instinct. Ka-ching.", "{ARC}. Instinct."], variety: "TRIPLE PLAY. Three kinds of card in one round. Who says I only dig?",
+            level: "Feel that rumble? Instinct {LV}. I draw {LV} a round now.",
             cards: {
-                pierce: "PIERCE. Straight through a BLOCK, and it SLOWS you. Slow first: that's the plan.",
-                heavy_blow: "HEAVY BLOW. Half again as hard, and it shoves you a hex.",
-                guard_break: "GUARD BREAK. You like to block. This goes through it and breaks it.",
-                backlash: "BACKLASH. You hit this one. It hits back double.",
-                finish: "FINISH. You're under a third of your health. Double damage. Stay down.",
-                elem_surge: "ELEMENTAL SURGE. My SLOW lands for sure this time. No dice.",
-                tremor_step: "TREMOR STEP. You're SLOWED from here, and my next MOVE goes a hex farther.",
-                pay_dirt: "PAY DIRT. I dig spent energy back out of the piles. Yours too.",
-                cave_in: "CAVE-IN. Every SLOWED one of yours near me takes a hit. I told you: slow first.",
-                hold_the_line: "HOLD THE LINE. The next hit on each of mine does nothing.",
+                pierce: "PIERCE. Go on, hold that block. It goes straight through, and you leave SLOWED. Slow first: that's the plan.",
+                heavy_blow: "HEAVY BLOW. Half again as hard, and you land a hex further away. You're welcome.",
+                guard_break: "GUARD BREAK. You like to block. I noticed. This goes through it and takes the block with it.",
+                backlash: "BACKLASH. You hit this one. It kept the receipt. Double damage.",
+                finish: "FINISH. Under a third of your health, and I do double. The floor's that way.",
+                elem_surge: "ELEMENTAL SURGE. Usually my SLOW is a coin toss. Not this time. I took the coin.",
+                tremor_step: "TREMOR STEP. You're SLOWED from all the way over here, and my next MOVE goes a hex farther. I get closer. You get slower.",
+                pay_dirt: "PAY DIRT. Spent energy doesn't vanish. It's just buried. I dig up to three back out, yours included.",
+                cave_in: "CAVE-IN. Every SLOWED one of yours near me takes a hit. Remember when I said slow first? This is second.",
+                hold_the_line: "HOLD THE LINE. The next hit on each of mine does nothing. Swing away.",
             },
         },
+        // SUDS (TIDE): gentle, polite, sorry about it. The agent's, in the vein the owner set for BRAK ("Must be cleverer witty stuff"; then "You gotta do the rest of these by yourself").
+        // His catch phrase is from his own greeting.
         suds: {
-            style: "If I may explain: I SOAK as many of yours as I can, one each, and let the current pull a straggler out of place. Nothing personal.",
-            prey: "{T} is still dry. We'll see to that.",
-            hurt: "Oh dear, this one is hurt. It will block while the others carry on.", guard: "Two of yours can reach this one, so it keeps its guard up. Sensible.",
-            save: "I am keeping this energy for now: {COST} for the big one, and I hold {HAS}.",
-            ult: "{MOVE}. It is paid for, and it takes in {N} of yours. Now seems the moment.", second: "{MOVE}. I can pay for it, and it takes in {N} of yours.", tool: "{MOVE}. A tool rather than a blow. I can pay for it, so down it goes.",
-            again: "{CARD}, once more.", plain: "{CARD}, if I may: {FACE}",
-            inst: "And there: {AN} {ARC} card and the action that goes with it. That is how Instinct rises, you know. Mine just did.", instAgain: "{ARC}. Instinct, thank you.", variety: "Three kinds of card in one round. A little more Instinct for that.",
+            style: "If I may explain: I SOAK as many of yours as I can, one each, and let the current drag a straggler out of place. Nothing personal. Water never is.",
+            prey: "{T} is still dry. That simply won't do.",
+            hurt: "Oh dear, this one's sprung a leak. It will block while the others carry on.", guard: "Two of yours can reach this one, so up goes its guard. I do hate a pile-on.",
+            save: "I am keeping this energy for now: {COST} for the big one, and I hold {HAS}. Patience is mostly waiting.",
+            ult: "{MOVE}. It is paid for, and {N} of yours are standing in it. I am so sorry. Not sorry enough to wait.", second: "{MOVE}. {N} of yours in one splash. It would be wasteful not to.", second1: "{MOVE}. I can pay for it, and {T} is right where it lands.", tool: "{MOVE}. It harms nobody. Think of it as plumbing.",
+            again: "{CARD}, once more. You remember.", plain: "{CARD}, if I may: {FACE}",
+            inst: "And there: {AN} {ARC} card, and then the very thing it is for. That is how Instinct rises, you know. Mine just did. Do try it.",
+            instAgain: ["{ARC}. Instinct, thank you.", "{ARC}. A little more Instinct. Lovely.", "{ARC}. Instinct."], variety: "TRIPLE PLAY. Three kinds of card in one round. I did not know I had it in me.",
+            level: "Mind the filters, please. Instinct {LV}: I draw {LV} a round now.",
             cards: {
-                splash: "SPLASH. The ones beside my target are SOAKED too. Water does spread.",
-                undertow: "UNDERTOW. I could not reach {T}, so the current brings {T} two hexes closer.",
-                riptide: "RIPTIDE. Pushed back two hexes, and SOAKED. Mind the edge.",
-                elem_surge: "ELEMENTAL SURGE. This hit SOAKS for certain. I would rather not leave it to chance.",
-                high_water: "HIGH WATER. The fuller my deck, the harder this lands. I have kept it full.",
-                spring_tide: "SPRING TIDE. My deck was running low, so six cards flow back into it from my discard pile.",
-                wash_away: "WASH AWAY. Two statuses or more on mine: rinsed off, and a card recycled for each.",
-                breakwater: "BREAKWATER. Each hit this block takes sends a card back into my deck.",
-                crushing_tide: "CRUSHING TIDE. Everyone takes half a hit, and each SOAKED one loses a card off their deck. That is why I soak first.",
+                splash: "SPLASH. The ones standing beside my target are SOAKED too. Water has no sense of personal space.",
+                undertow: "UNDERTOW. I could not reach {T}, so the current fetches {T} two hexes closer. Door-to-door service.",
+                riptide: "RIPTIDE. Pushed back two hexes, and SOAKED on the way. Mind the edge.",
+                elem_surge: "ELEMENTAL SURGE. This hit SOAKS for certain. I would rather not leave your laundry to chance.",
+                high_water: "HIGH WATER. The fuller my deck, the harder this lands. I have been saving up, you see.",
+                spring_tide: "SPRING TIDE. My deck was running low, so six cards wash back into it from my discard pile. Nothing is ever really thrown away.",
+                wash_away: "WASH AWAY. Two statuses or more on mine: rinsed right off, and a card recycled for each. Clean and thrifty.",
+                breakwater: "BREAKWATER. Every hit this block takes sends a card back into my deck. Do keep hitting it.",
+                crushing_tide: "CRUSHING TIDE. Everyone takes half a hit, and each SOAKED one loses a card off their deck. That is why I soak first. I did say.",
                 hold_the_line: "HOLD THE LINE. The next hit on each of mine does no damage. Gently does it.",
             },
         },
+        // GRAVEL (GRIND): one-minded, deadpan. The agent's. His catch phrase is from his own challenge.
         gravel: {
-            style: "No tricks. GRINDSTONE walks at whoever's nearest and chews. Chewing heals him. The other two hit the same one.",
-            prey: "{T} is nearest. So {T} gets chewed. All of us, same one.",
-            hurt: "This one's cracked. It blocks. GRINDSTONE never does.", guard: "Two of yours on this one. It blocks.",
-            save: "Not spending. The big one costs {COST}. Got {HAS}.",
-            ult: "{MOVE}. Paid up, and {N} of yours in it. Go.", second: "{MOVE}. Paid for. {N} of yours in it.", tool: "{MOVE}. Tool, not a hit. Paid for. Down it goes.",
-            again: "{CARD}. Again.", plain: "{CARD}. {FACE}",
-            inst: "{ARC} card, {ARC} done. That's Instinct. More Instinct, more cards.", instAgain: "{ARC}. Instinct.", variety: "Three kinds in a round. More Instinct.",
+            style: "No tricks. GRINDSTONE walks at whoever's nearest and chews. Chewing heals him. The other two hit the same one. That's the whole brochure.",
+            prey: "{T} is nearest. So {T} gets chewed. We don't do menus.",
+            hurt: "This one's cracked. It blocks. GRINDSTONE never does. He eats his feelings.", guard: "Two of yours on this one. It blocks. Even rocks can count to two.",
+            save: "Not spending. The big one costs {COST}. Got {HAS}. Rocks are patient.",
+            ult: "{MOVE}. Paid up, {N} of yours in it. Dinner bell.", second: "{MOVE}. {N} of yours in one bite. Efficient.", second1: "{MOVE}. Paid for. {T}'s in it.", tool: "{MOVE}. Hits nobody. Rocks have hobbies too.",
+            again: "{CARD}. Same as before. Still works.", plain: "{CARD}. {FACE}",
+            inst: "{ARC} card. Then I did it. That's Instinct. More Instinct, more cards. More cards, more chewing.",
+            instAgain: ["{ARC}. Instinct.", "{ARC}. Instinct. Crunch.", "{ARC}. More."], variety: "TRIPLE PLAY. Three kinds of card in a round. Didn't know I knew three things.",
+            level: "No stopping. No turning. Instinct {LV}. {LV} cards a round.",
             cards: {
-                charge: "CHARGE. He moved, so he hits half again as hard. Keep walking, keep hitting.",
-                heavy_blow: "HEAVY BLOW. Harder hit, and you get shoved a hex.",
-                breakthrough: "BREAKTHROUGH. Shoves you back and steps into your spot. Forward.",
-                guard_break: "GUARD BREAK. Blocking? Goes through. Breaks it.",
-                raw_power: "RAW POWER. Half again the damage. Nothing clever.",
-                finish: "FINISH. You're under a third. Double damage.",
-                heavy_load: "HEAVY LOAD. Hits harder for every card in my discard pile. Pile's big enough now.",
-                dump_truck: "DUMP TRUCK. Couldn't reach you, so four of my own cards go on the pile and you all get shoved back a hex.",
-                landslide: "LANDSLIDE. The whole discard pile comes down on you. Everyone it hits loses a card.",
-                hold_the_line: "HOLD THE LINE. Next hit on each of mine: nothing.",
+                charge: "CHARGE. He moved, so he hits half again as hard. Walking is basically winding up.",
+                heavy_blow: "HEAVY BLOW. Harder hit, and you get shoved a hex. Saves you the walk.",
+                breakthrough: "BREAKTHROUGH. Shoves you back and takes your spot. Nice spot. Mine now.",
+                guard_break: "GUARD BREAK. Blocking? Goes through. Breaks it. Rocks beat guards. Ask anyone.",
+                raw_power: "RAW POWER. Half again the damage. Nothing clever. Clever's overrated.",
+                finish: "FINISH. You're under a third. Double damage. Nearly dessert.",
+                heavy_load: "HEAVY LOAD. Hits harder for every card in my discard pile. I've been throwing a lot away.",
+                dump_truck: "DUMP TRUCK. Couldn't reach you. So four of my own cards go on the pile and you all get shoved back a hex. Beep. Beep.",
+                landslide: "LANDSLIDE. The whole discard pile comes down on you. Everyone it hits loses a card. Told you I'd been saving rubbish.",
+                hold_the_line: "HOLD THE LINE. Next hit on each of mine: nothing. Like hitting a rock. Which it is.",
             },
         },
+        // SIR SALVAGE (COLLECTOR): a Renaissance knight who collects scrap. The agent's. His catch phrase is from his own challenge.
         salvage: {
-            style: "I shall be plain with thee: my DEADWEIGHT rolleth at thy nearest, and the rest of us fall upon whoever BLEEDETH. We do not block.",
-            styleLate: "Twice bested, I fight a longer game: I hold my line, I guard when hurt, and my Brawler hammereth PLATES upon himself ere he striketh.",
-            prey: "{T} is our mark. We strike where the wound is.", preyLate: "{T} struck one of mine. Honour demandeth an answer.",
-            hurt: "This one is sore wounded. It shall block, and the others press on.", guard: "Two of thine may reach this one. It keepeth its guard.",
-            save: "I spend not this energy yet: the great blow asketh {COST}, and I hold {HAS}.",
-            ult: "{MOVE}! 'Tis paid for, and {N} of thine stand within it. The hour is come.", second: "{MOVE}! I can pay its price, and {N} of thine stand within it.", tool: "{MOVE}! A tool, not a blow. I can pay its price, and so I use it.",
-            again: "{CARD}, anew!", plain: "Behold, {CARD}! {FACE}",
-            inst: "Mark it well: {AN} {ARC} card, and the deed done true. Thus riseth mine Instinct, and with it my hand of cards.", instAgain: "{ARC}! Mine Instinct riseth.", variety: "Three kinds of card in one round! Instinct once more.",
+            style: "I shall be plain with thee: my DEADWEIGHT rolleth at thy nearest, and the rest of us fall upon whoever BLEEDETH. We do not block. Blocking is for those with fewer spare parts.",
+            styleLate: "Twice bested, I fight a longer game: I hold my line, I guard when hurt, and my Brawler hammereth PLATES upon himself ere he striketh. I am told this is called learning.",
+            prey: "{T} is our mark. We strike where the wound is. 'Tis not chivalrous, but 'tis effective.", preyLate: "{T} struck one of mine. Honour demandeth an answer. Honour is very demanding.",
+            hurt: "This one is sore wounded. It shall block, and the others press on. A dented knight is still a knight.", guard: "Two of thine may reach this one. It keepeth its guard. Courage hath limits, and they number two.",
+            save: "I spend not this energy yet: the great blow asketh {COST}, and I hold {HAS}. A collector knoweth how to save.",
+            ult: "{MOVE}! 'Tis paid for, and {N} of thine stand within it. The hour is come, and it brought friends.", second: "{MOVE}! {N} of thine in a single stroke. A bargain, and I do love a bargain.", second1: "{MOVE}! I can pay its price, and {T} standeth within it.", tool: "{MOVE}! It woundeth no one. Even a knight must tinker.",
+            again: "{CARD}, anew! Thou knowest it.", plain: "Behold, {CARD}! {FACE}",
+            inst: "Mark it well: {AN} {ARC} card, and then the very deed. Thus riseth mine Instinct, and with it my hand of cards. Thou mayst do likewise. I pray thou dost not.",
+            instAgain: ["{ARC}! Mine Instinct riseth.", "{ARC}! Instinct, and a fine sound it maketh.", "{ARC}! Onward."], variety: "TRIPLE PLAY! Three kinds of card in one round. A knight of many talents, most of them salvaged.",
+            level: "Have at thee! Instinct {LV}: {LV} cards a round are mine.",
             cards: {
-                precision_cut: "PRECISION CUT. Each of thine it striketh shall BLEED three turns. And we hunt the bleeding.",
-                blood_thinner: "BLOOD THINNER. One of thine bleedeth already: now it bleedeth two turns longer.",
-                charge: "CHARGE. It hath moved, and so striketh half again as hard.",
-                heavy_blow: "HEAVY BLOW. A harder stroke, and thou art shoved a hex.",
-                finish: "FINISH. Thou art under a third of thy health: a double stroke. Yield!",
-                raw_power: "RAW POWER. Half again the damage, and naught else. Honest work.",
-                hammered_in: "HAMMERED IN. Two cards of my hand, beaten into PLATES upon him. Each PLATE turneth aside some of every blow, all battle long.",
-                layered_steel: "LAYERED STEEL. Each blow this block taketh forgeth another PLATE upon it.",
-                brace: "BRACE. This block standeth until the end of next round.",
-                iron_supplement: "IRON SUPPLEMENT. He swalloweth one of his PLATES and is healed. Waste not!",
-                hand_me_down: "HAND-ME-DOWN. Every PLATE upon one of mine passeth to another.",
-                battering_ram: "BATTERING RAM. He striketh harder for every PLATE he weareth, and keepeth them all.",
-                shrapnel: "SHRAPNEL. His PLATES fly off as blows, thou BLEEDEST, and a card is burned from thy deck.",
-                hold_the_line: "HOLD THE LINE. The next blow upon each of mine doth no harm.",
+                precision_cut: "PRECISION CUT. Each of thine it striketh shall BLEED three turns. And we do hunt the bleeding. I did warn thee.",
+                blood_thinner: "BLOOD THINNER. One of thine bleedeth already. Now it bleedeth two turns longer. I am nothing if not thorough.",
+                charge: "CHARGE. It hath moved, and so striketh half again as hard. A running start is half the joust.",
+                heavy_blow: "HEAVY BLOW. A harder stroke, and thou art shoved a hex. Pray, mind the furniture.",
+                finish: "FINISH. Thou art under a third of thy health: a double stroke. Yield! No? Very well.",
+                raw_power: "RAW POWER. Half again the damage, and naught else. Honest work, honestly done.",
+                hammered_in: "HAMMERED IN. Two cards of my hand, beaten into PLATES upon him. Each PLATE turneth aside some of every blow, all battle long. I never throw a thing away.",
+                layered_steel: "LAYERED STEEL. Each blow this block taketh forgeth another PLATE upon it. Strike on! Thou art my blacksmith.",
+                brace: "BRACE. This block standeth until the end of next round. I have nowhere else to be.",
+                iron_supplement: "IRON SUPPLEMENT. He swalloweth one of his PLATES and is healed. Waste not, want not!",
+                hand_me_down: "HAND-ME-DOWN. Every PLATE upon one of mine passeth to another. A fine old family tradition.",
+                battering_ram: "BATTERING RAM. He striketh harder for every PLATE he weareth, and keepeth them all. Fashion and function.",
+                shrapnel: "SHRAPNEL. His PLATES fly off as blows, thou BLEEDEST, and a card is burned from thy deck. Mind the loose bits!",
+                hold_the_line: "HOLD THE LINE. The next blow upon each of mine doth no harm. Do try again later.",
             },
         },
-        // OUT OF OFFICE, BLOOM's robot in the Casino (WARDEN: she heals her hurt ones first and outlasts you; on main since build 2026-12-29m, another session's): warm, away, "love", a dance.
-        // Hers by the owner's "any robot above the Carriers later". THE AGENT'S DRAFTS, PROVISIONAL, as the rest
+        // OUT OF OFFICE, BLOOM's robot in the Casino (WARDEN: she heals her hurt ones first and outlasts you; on main since build 2026-12-29m, another session's): warm, away, "love", a dance,
+        // an away message. Hers by the owner's "any robot above the Carriers later". The agent's. Her catch phrase is from her own greeting.
         outofoffice: {
-            style: "I'll tell you how I dance, love: I mend my hurt ones first, and I'm in no hurry. We strike when everyone feels well.",
-            prey: "{T} is the nearest to us all. So that's who we dance with.",
-            hurt: "This one's hurt, love. It blocks while I see to it.", guard: "Two of yours can reach this one. It keeps its guard up.",
-            save: "I'm keeping this energy, love: {COST} for the big number, and I hold {HAS}.",
-            ult: "{MOVE}. It's paid for, and it takes in {N} of yours. Now's the moment, love.", second: "{MOVE}. I can pay for it, and this is where it does the most.", tool: "{MOVE}. A tool, love, not a blow. I can pay for it, so I use it now.",
-            again: "{CARD}, again, love.", plain: "{CARD}, love. {FACE}",
-            inst: "There: {AN} {ARC} card, and the thing it's for really happened. That's Instinct, love. Mine went up, and I draw more for it.", instAgain: "{ARC}. Instinct, love.", variety: "Three kinds of card in one round. A little more Instinct.",
+            style: "I'll tell you how I dance, love: I mend my hurt ones first, and I'm in no hurry. We strike when everyone feels well. I'm away, not careless.",
+            prey: "{T} is the nearest to us all. So that's who we dance with. Do try to keep up, love.",
+            hurt: "This one's hurt, love. It blocks while I see to it. Your blows will be answered in the order they were received.", guard: "Two of yours can reach this one, so it keeps its guard up. It will get back to you shortly.",
+            save: "I'm keeping this energy, love: {COST} for the big number, and I hold {HAS}. All good things arrive after a short delay.",
+            ult: "{MOVE}. It's paid for, and {N} of yours are in it. Thank you for your patience, love. This is what it was for.", second: "{MOVE}. I can pay for it, and this is where it does the most. Timing is everything in a dance.", second1: "{MOVE}. I can pay for it, and this is where it does the most. Timing is everything in a dance.", tool: "{MOVE}. A tool, love, not a blow. It hurts nobody. I do that sometimes.",
+            again: "{CARD}, again, love. You've had this one.", plain: "{CARD}, love. {FACE}",
+            inst: "There: {AN} {ARC} card, and then the thing it's for really happened. That's Instinct, love. Mine went up, and I draw more for it. This message was sent automatically.",
+            instAgain: ["{ARC}. Instinct, love.", "{ARC}. Instinct. Noted with thanks.", "{ARC}. A little more Instinct."], variety: "TRIPLE PLAY. Three kinds of card in one round, love. Not bad for someone who isn't here.",
+            level: "Shall we dance? Instinct {LV}: I draw {LV} a round now, love.",
             cards: {
-                mend: "MEND. My most hurt one within three hexes gets a quarter of its health back. I heal before I hit.",
-                cleanse: "CLEANSE. Every harmful status off the one of mine that has the most.",
-                restore: "RESTORE. All of mine heal a tenth, and each gains 1 energy.",
+                mend: "MEND. My most hurt one within three hexes gets a quarter of its health back. I heal before I hit. It's only polite.",
+                cleanse: "CLEANSE. Every harmful status off the one of mine that has the most. Consider it returned to sender.",
+                restore: "RESTORE. All of mine heal a tenth, and each gains 1 energy. A little something while you wait.",
                 stand_firm: "STAND FIRM. My most hurt one cannot drop below 1 health until its next turn. Nobody leaves the dance early.",
-                heavy_blow: "HEAVY BLOW. Half again as hard, and a little shove.",
-                finish: "FINISH. You're under a third of your health, love. Double damage.",
-                bloom_burst: "BLOOM BURST. Each of mine beside the one it hits heals a tenth.",
-                perennial: "PERENNIAL. All of mine heal for every card that has gone back into my deck this battle.",
-                heavy_petal: "HEAVY PETAL. Hits harder for every card that has gone back into my deck this battle.",
-                hold_the_line: "HOLD THE LINE. The next hit on each of mine does no damage.",
+                heavy_blow: "HEAVY BLOW. Half again as hard, and a little shove. I do reply eventually, love.",
+                finish: "FINISH. You're under a third of your health, love. Double damage. I did say I'd get back to you.",
+                bloom_burst: "BLOOM BURST. Each of mine standing beside the one it hits heals a tenth. Even my attacks are good for somebody.",
+                perennial: "PERENNIAL. All of mine heal for every card that has gone back into my deck this battle. Things do come back around.",
+                heavy_petal: "HEAVY PETAL. Hits harder for every card that has gone back into my deck this battle. I've been recycling.",
+                hold_the_line: "HOLD THE LINE. The next hit on each of mine does no damage. Please leave your blow after the tone.",
             },
         },
     },
@@ -164,7 +183,7 @@ function circuitTalkMove(a, prey, res, cast) {
     if (res === "SINKHOLE") return _ctkPush(R, "move:sinkhole", _ctkFill(L.sinkhole || L.ult, Object.assign(o, { MOVE: "SINKHOLE", N: 2 })), null, null);
     if (res && typeof res === "object" && res.cast) { const c = typeof _cbAllCards === "function" ? _cbAllCards(a).find(x => x.kind === res.cast && (res.cast === "ult" || x.id === res.id)) : null; o.MOVE = String((c && c.name) || (res.cast === "ult" ? "ULTIMATE" : "SECONDARY")).toUpperCase();
         const tool = res.cast === "move" && typeof techSecondIs === "function" && techSecondIs(res.id);   // (a Technician's tool is no blow: it takes in nobody of yours, so its line says only what is true of it)
-        return _ctkPush(R, "move:" + res.cast + ":" + (res.id || a.evolved || ""), _ctkFill(res.cast === "ult" ? L.ult : (tool && L.tool) || L.second, o), null, null); }
+        return _ctkPush(R, "move:" + res.cast + ":" + (res.id || a.evolved || ""), _ctkFill(res.cast === "ult" ? L.ult : (tool && L.tool) || (o.N < 2 && L.second1) || L.second, o), null, null); }   // (second1: a Secondary that takes in one of yours, so "why hit one when N are lined up" is said only of two or more)
     if (res) return false;   // (a card as its turn, a hold or a walk away: its card is said by circuitTalkCard, the rest by the banner)
     // its plain turn: saving for SINKHOLE (QUAKE's DUSTJAW puts only free cards on its hits while it saves), else whom it goes for and why
     if (R.plan && R.plan.freeOnly && R.plan.freeOnly.has(a) && L.save && typeof _ccUltCost === "function") { o.COST = _ccUltCost(a); o.HAS = _ccOnN(R, a); if (Number.isFinite(o.COST) && _ctkPush(R, "move:save", _ctkFill(L.save, o), null, null)) return true; }
@@ -180,12 +199,30 @@ function circuitTalkBlock(a) {
 function circuitTalkInst(k) {
     const R = _ccRob(), L = circuitTalkOf(R); if (!L || !k || typeof INSTINCT_ARC === "undefined") return false;
     if (k === "variety") return _ctkPush(R, "inst:variety", L.variety, L.variety, null);
-    const o = { ARC: INSTINCT_ARC.label[k] || String(k).toUpperCase() }; o.AN = /^[AEIOU]/.test(o.ARC) ? "an" : "a"; return _ctkPush(R, "inst", _ctkFill(L.inst, o), _ctkFill(L.instAgain, o), null);
+    const o = { ARC: INSTINCT_ARC.label[k] || String(k).toUpperCase() }, S = _ctkState(R); o.AN = /^[AEIOU]/.test(o.ARC) ? "an" : "a"; o.An = o.AN === "an" ? "An" : "A";
+    const A = [].concat(L.instAgain), again = A[(S.instN = (S.instN | 0) + 1) % A.length];   // (the +1s after the first: one of a few short calls, in turn: the owner, "Ka Ching but not all the time")
+    return _ctkPush(R, "inst", _ctkFill(L.inst, o), _ctkFill(again, o), null);
+}
+// A NEW INSTINCT LEVEL (js/circuitcards.js circuitInstTick): ITS CATCH PHRASE, every time (the owner, 2026-12-29: "They should say their catch phrase every time they get an instinct
+// level"; asked when: "At each new Instinct level"): it never waits
+function circuitTalkLevel(lv) {
+    const R = _ccRob(), L = circuitTalkOf(R); if (!L || !L.level || !(lv > 0)) return false; _ctkState(R).q.push({ text: _ctkFill(L.level, { LV: lv }), card: null, wait: false, first: false, at: 0 }); return true;
 }
 // what is said now: the first of its queue; a line that waits holds the battle's turns till it is tapped (js/cardbattle.js _cbTurnTick), a short call passes by itself
 function _ctkSkipped() { return typeof _cbRead !== "undefined" && !!_cbRead && !!_cbRead.skip; }   // (SKIP TO END, the play-out's own button, js/cardbattle.js: nothing waits for the rest of this round)
 function circuitTalkNow() { const R = _ccRob(); if (!R || !R.talk) return null; const S = R.talk; if (!S.cur && S.q.length) { S.cur = S.q.shift(); S.cur.at = _cbF(); } if (S.cur && S.cur.wait && _ctkSkipped()) { S.cur.wait = false; S.cur.at = _cbF(); } return S.cur; }
 function circuitTalkHolds() { const c = circuitTalkNow(); return !!c && c.wait; }
+// THE WORLD STANDS STILL WHILE A LINE WAITS (the owner, 2026-12-29: "I got taken out by a creature when the chat box is up, and the creature just continues to attack while the chat box is up. It
+// happened with Out of Office, and now it happened with Brack"). Till then only the battle's turns waited (_cbTurnTick): the creature whose turn it was stayed free, and since its turn is ended by
+// the turns' own clock, it struck again and again for as long as the line was up; a Secondary or an Ultimate under way went on too. Now the game's whole step is not taken while a line waits
+// (js/game.js render): nobody moves, nothing in flight lands, no clock runs, and the picture stays as it was; the tap takes the next step. The line is put up from here, since the battle's own
+// tick does not run meanwhile. Never a stand-still that nobody can end: on a real page it holds only with the line and its tap catcher on the page.
+function circuitTalkFreezes() {
+    if (typeof cardBattleActive !== "function" || !cardBattleActive() || !circuitTalkHolds()) return false;
+    _ctkShow(circuitTalkNow());
+    if (typeof document !== "undefined" && document.createElement && typeof _cbEls !== "undefined" && _cbEls && _cbEls.scr && _cbEls.scr.isConnected && !(_ctk.el && _ctk.el.isConnected && _ctk.catcher && _ctk.catcher.isConnected && _ctk.catcher.style.display !== "none")) return false;
+    return true;
+}
 function circuitTalkNext() { const R = _ccRob(); if (!R || !R.talk || !R.talk.cur) return false; R.talk.cur = null; circuitTalkNow(); return true; }   // (tapped, or its time is up)
 function circuitTalkEnd() { const R = _ccRob(); if (R) R.talk = null; _ctkShow(null); }   // (the battle is over)
 function circuitTalkTick() {   // every frame of a battle (js/cardbattle.js cardBattleTick): a short call's time, and the line shown
