@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Build `2026-12-29c` · branch `claude/friendly-thompson-w581x0` (not on main) · AN EMBLEM FOR EACH TYPE OF ATTACK; NEW SIGNS FOR BLOOM, ROCK AND METAL
+- **The owner:** "Now switch out those ugly buttons for some attack style iconography that's designed specifically for each type of attack".
+- **Tap an enemy:** no more boxes. Under each creature stand its attacks as real 3D emblems, one for each type of hit (claw marks, a spear, a shot, a hammer, stone out of the ground, the element itself), in its element's light, an Ultimate's on a gold burst; each attack card has its own over it. STRONG and RESISTED are a green chevron and a broken shield with the word beside. BACK and NEXT are forged arrows.
+- **The owner:** "The icons for rock, metal and bloom all seem off to me"; of three ideas each: "A: open flower", "C: stone pile", "B: ingots". Changed everywhere the elements' signs are drawn: the glass icons, the energy cards' flat symbols, the cards' emblems. They were three crystals, an upside-down pyramid and a hanging blade.
+- **Files:** `js/cardfan.js`, `js/icons.js`, `js/energy.js`, `js/cardart.js`, `game.html`, `tools/images.js` (`IMG_ATTACK`), `img/attack/` (77 pictures, about 0.8 MB in all, only your squad's fetched), `design/battle/attack-emblems/`, `design/ui/element-signs/`; `tests/targetfirst.js`.
+- **Verified:** VERIFIED_LINE **Not verified:** on an iPad.
+
 ### Build `2026-12-29b` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-28w`; not on main) · TAP AN ENEMY, SECOND VERSION: CREATURE FIRST, WALK-UPS, STRONG OR RESISTED, NEXT
 - **The owner:** "We made an update where you click on the enemy creature and cards and attacks relevant to attacking that creature appear. Let's work on that."; by question box: "Creature first", "Show walk-up attacks", "Strong or weak mark", "Continue with the next one".
 - **Tap an enemy:** each creature of yours that can attack it stands in the hand's place, its picture over its name; tap one and its attacks alone open, full size, with BACK. It was every creature's attacks in one row, up to nine, their names over each other.
