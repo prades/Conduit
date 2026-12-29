@@ -211,6 +211,9 @@ function _view3dBattleFloor(g) {
     try { cardBattleFloorDraw(VIEW3D.view); _v3bf = true; } catch (e) { /* the old way draws them this frame: never the view's failure */ } finally { ctx = keep; }
 }
 function view3dBattleFloorDrawn() { return _v3bf; }
+// THE LIT FLOOR ROUND WHAT YOU CAN USE, UNDER WHAT STANDS ON IT (the owner, 2026-12-29: js/stations.js stationFloorMarks). view3dFloorMarked: does the picture lay the floor's marks itself, so that nothing of them is drawn over it?
+function _view3dRings(flat) { if (typeof stationFloorMarks === "function") stationFloorMarks(flat); if (typeof techFloorMarks === "function") techFloorMarks(flat); }
+function view3dFloorMarked() { return !!(VIEW3D.showing && VIEW3D.view && VIEW3D.view.core && VIEW3D.view.core.floorOK && VIEW3D.view.core.floorOK()); }
 // The floor's marks on those tiles, as js/game.js draws them on its own floor (drawFloorTileMarks), drawn into the view's layer g: the game's drawing context is g meanwhile.
 function _view3dFloorMarks(g, tiles) {
     if (view3dLow()) return _view3dFloorMarksLow(g);
@@ -223,6 +226,7 @@ function _view3dFloorMarks(g, tiles) {
             const px = isoSX(t.x, t.y) + canvas.width / 2, py = isoSY(t.x, t.y) + canvas.height / 2 - facilityLiftRel(t.x, t.y);
             drawFloorTileMarks(t, px, py, true);
         }
+        _view3dRings(false);
     } finally { ctx = keep; _view3dZoomOff(g); }
 }
 // THE LOW CAMERA's floor marks: drawn as at the game's own angle unturned, no floor's lift, at the view's scale (VIEW3D.view.marksK) about the screen's middle: a flat picture of the floor
@@ -236,6 +240,7 @@ function _view3dFloorMarksLow(g) {
         g.setTransform(K, 0, 0, K, W * (1 - K), H * (1 - K));
         for (const t of tiles) { if (t.deck) continue; const px = isoSX(t.x, t.y), py = isoSY(t.x, t.y); if (Math.abs(px) > W / K + DRAW_CULL_SIDE || Math.abs(py) > H / K + DRAW_CULL_BOTTOM) continue;   // (the layer's own edges)
             drawFloorTileMarks(t, px + W, py + H, true); }
+        _view3dRings(true);
     } finally { ctx = keep; VIEW_TURN = turn; view3dFlat(false); g.setTransform(1, 0, 0, 1, 0, 0); }
 }
 // How far down the screen a unit's body is in the 3D view from where the 2D drawing puts its feet (px): the view stands it where the game has it, the middle of its tile; the 2D drawing put

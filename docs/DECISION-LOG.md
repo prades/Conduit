@@ -12,6 +12,22 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — Hold'em is played with the game's real robots, and every raise of yours goes through a timing bar
+- **The owner:** "real random bots even carriers that joined the table"; "a bar like in sports games where it goes back-and-forth and you have to hit it within a certain margin and the better hand is the harder is to hit that mark"; "every raise"; a miss: "Somebody who might have otherwise folded, who might beat you stays in"; "only me". `FACILITY-CIRCUIT.md` §0; build `2026-12-29z`.
+- **Then:** "make it a little sliding bar from the battle undo feature and when you fully click it is when you hit the button, keep the feature"; "Make is ascii aesthetic"; "Too much clutter try to revolve around a triplet margin"; "No dos windows or button capsule".
+- **The lit floor:** "the highlighted tiles need to go under the displays. This happens in a lot of places like the card shop": every one, under what stands there (`VIEW-3D.md` §4.4).
+- **The tables:** "A bored out rock based table with velt top"; the Hold'em and roulette tables.
+- **Supersedes:** the five grey shadow balls and their names (2026-12-24). The five ways of playing and the betting rules stand.
+
+### 2026-12-29 — The Casino is a dark bodega, and its owner is ACE, an old scoreboard on the wall
+- **The owner:** the room "Lucky 88 bodega", "mostly dark", red, "more jagged walls like the arena", "walls are good"; its owner "Maybe a hanging old scoreboard", "Old score board ascii", "A"; "His name isn't Jackpot. His name would be what a high school mascot would be and also a gamblers or a casinos term": ACE; "Put him straight on the wall". `FACILITY-CIRCUIT.md` §0, *The redesign*; build `2026-12-29z`.
+- **Supersedes:** the name JACKPOT, and his body, a slot machine bolted behind the counter (2026-12-12). His temper, his four moods and his jobs stand.
+
+### 2026-12-29 — Card prices start from tested battles; energy cards at a price
+- **The owner:** "a mathematical-based simulation of the battles [...] rank them and update the pricing on them"; "No combos note that"; "No they get a preliminary score no wasted credits". `CARD-MARKET.md` §2e.
+- **The owner:** "Make cards that provide energy but take your next turn, or cut your attack/hp stacker too"; "It's a good dynamic to be strong it's fun"; SNOOZE BUTTON: "Wait one turn get 2 energy wait the turn after", "Gets to move/attack that charged round". `CARD-REDESIGN.md` §6.17.
+- Build `2026-12-29aa`, on its branch.
+
 ### 2026-12-29 — SUDS's mission is one big MUD PUP that swallowed a little follower
 - **The owner:** "replace the mission that suds gives you to just find one mud, pup, and battle it and beat it"; by question boxes: belly flop; one big one; "Ground water and poison, unpredictable", all three at once with an attack of each ("classified as all of them"; "It shouldn't change colors"; the first build's change each round superseded the same day); burps up mud; a giant wave; the class you lack; "MUD PUP replaces them all".
 - **Supersedes** his six insects and their equipment card (2026-12-23). `FACILITY-CIRCUIT.md` §0 and §2.14; build `2026-12-29t`, on its branch.
