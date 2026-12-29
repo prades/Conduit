@@ -121,7 +121,7 @@ async function boot(store, search) {
         same(r.rails, 2, 'a rail on each water side'); same(r.ways, 'sd_west_walk_n2,sd_west_walk_s2', 'its ways off'); same(r.lv, 'high,high,high', 'the water');
         same(JSON.stringify(r.reach), '[true,true,true,true,true]', 'reached from the West Entrance'); same(r.bed, false, 'the bed beside it walked at HIGH');
     });
-    check('THE CASINO (the owner, 2026-12-18: the Northwest Gallery, "Grow the room north", "Room and scenery"): the gallery named The Casino, grown north; JACKPOT behind his counter, a roulette table and five slot machines on its north wall, each drawn from its casino model; reached from the West Entrance up its flight; JACKPOT\'s counter, the roulette table and the hold\'em table stations (his blackjack and the wheel, 2026-12-18; hold\'em, 2026-12-24), the slot machines scenery', () => {
+    check('THE CASINO (the owner, 2026-12-18: the Northwest Gallery, "Grow the room north", "Room and scenery"): the gallery named The Casino, grown north; ACE (his piece\'s kind still jackpot) behind his counter, a roulette table and five slot machines on its north wall, each drawn from its casino model; reached from the West Entrance up its flight; ACE\'s counter, the roulette table and the hold\'em table stations (his blackjack and the wheel, 2026-12-18; hold\'em, 2026-12-24), the slot machines scenery', () => {
         const r = G.J(`(function(){ undergroundPlace(); const room = FACILITY_MAP.rooms.find(x => x.id === 'sd_nw_gallery'), ys = room.polygon.map(q => q[1]), mine = FACILITY_MAP.props.filter(o => o.room === 'sd_nw_gallery' && /^sd_casino_/.test(o.id));
             return { label: room.label, deep: (Math.max(...ys) - Math.min(...ys)) / 20, kinds: mine.map(o => o.kind).sort().join(), fam: [...new Set(mine.map(o => PS_FAMILY[o.kind]))].join(), drawn: mine.every(o => typeof PROP_ATLAS !== 'undefined' && PROP_ATLAS.casino && Object.keys(PROP_ATLAS.casino.cells).some(n => n.split('.')[0] === o.kind)),
                 reach: __reach('sd_nw_gallery'), st: _fp.stations.filter(st => st.room === 'sd_nw_gallery').map(st => st.prop + ':' + st.kind).join() }; })()`);
@@ -129,7 +129,7 @@ async function boot(store, search) {
         same(r.kinds, 'casino_counter,holdem_table,jackpot,roulette_table,slot_machine,slot_machine,slot_machine,slot_machine,slot_machine', 'its pieces'); same(r.fam, 'casino', 'their sheet'); same(r.drawn, true, 'each drawn from its model');
         same(r.reach, true, 'reached from the West Entrance'); same(r.st, 'sd_casino_counter:blackjack,sd_casino_roulette:roulette,sd_casino_holdem:holdem', 'the stations in it');
     });
-    check('JACKPOT\'S BLACKJACK (the owner, 2026-12-18: "JACKPOT deals it", "Conduit-style deck", "Win credits, bet shards", "21 plus elements"): his counter opens the table; the deck is 1 to 11 in the six element suits; he hits to 17; a bust loses the bet, a win gives the shards back and pays credits, two-card 21 half as much again, one suit double, a tie the shards back; no bet without the shards; the credits saved', () => {
+    check('ACE\'S BLACKJACK (he was JACKPOT till 2026-12-29; the owner, 2026-12-18: "JACKPOT deals it", "Conduit-style deck", "Win credits, bet shards", "21 plus elements"): his counter opens the table; the deck is 1 to 11 in the six element suits; he hits to 17; a bust loses the bet, a win gives the shards back and pays credits, two-card 21 half as much again, one suit double, a tie the shards back; no bet without the shards; the credits saved', () => {
         const r = G.J(`(function(){ const o = {}; const d = bjDeck(); o.deck = [d.length, Math.min(...d.map(c => c.n)), Math.max(...d.map(c => c.n)), [...new Set(d.map(c => c.s))].sort().join()];
             const C = (n, s) => ({ n, s: s || 'fire' }), S = (y, h, b) => { const e = bjSettle(y, h, b); return [e.result, e.shards, e.credits].join(':'); };
             o.settle = [S([C(10), C(5), C(9)], [C(10), C(7)], 10), S([C(10, 'ice'), C(9)], [C(10), C(7)], 10), S([C(10, 'ice'), C(11)], [C(10), C(7)], 10), S([C(10), C(9)], [C(10, 'ice'), C(7)], 10), S([C(10, 'ice'), C(8)], [C(10), C(8)], 10), S([C(10, 'ice'), C(6)], [C(10), C(8)], 10), S([C(10, 'ice'), C(6)], [C(10), C(8), C(9)], 10)];
@@ -142,6 +142,13 @@ async function boot(store, search) {
         same(r.poor, false, 'a bet without the shards'); same(r.deal, true, 'a bet'); same(r.after, 75, 'the bet taken'); same(r.dealer && r.end && r.paid, true, 'he hits to 17, the hand settled and paid');
         same([r.saved, r.bad, r.load].join(), '42,0,9', 'the credits saved, a bad save read as none'); same(r.kind, 'PLAY BLACKJACK', 'its verb'); same(r.open, true, 'the counter opens the table'); same(r.shut, false, 'closed');
     });
+    check('ACE\'S FACE (the owner, 2026-12-29: "Old score board ascii", "A", three big characters; "His name isn\'t Jackpot", then ACE): every mood three characters of his bulbs, each seven bulbs wide and inside its reel; the table\'s four moods among them; a hand\'s end changes his mood once; no sign of his old name at the table', () => {
+        const r = G.J(`(function(){ const o = {}; o.moods = Object.keys(ACE_MOODS).length; o.short = Object.entries(ACE_MOODS).filter(q => q[1].length !== 3 || [...q[1]].some(c => !ACE_CH[c])).map(q => q[0]).join();
+            o.wide = Object.entries(ACE_CH).filter(q => q[1][1].some(w => w.length !== ACE_NX) || q[1][0] + q[1][1].length > ACE_NY).map(q => q[0]).join(); o.four = Object.values(BJ_MOODS).filter(m => !ACE_MOODS[m]).join();
+            shardCount = 100; const n = aceView().n; bjDeal(10, () => 0.3); const mid = aceView().n; if (!bjState().over) bjStand(); o.turn = [mid - n <= 1, aceView().n - n, aceView().mood === BJ_MOODS[bjState().mood], aceView().credits === casinoCredits].join();
+            o.name = STATION_KINDS.blackjack.name; o.why = bjSettle([{ n: 5, s: 'ice' }], [{ n: 10, s: 'ice' }], 10).why; return o; })()`);
+        same(r.moods, 14, 'his moods'); same(r.short, '', 'a mood without its three characters'); same(r.wide, '', 'a character too big for its reel'); same(r.four, '', 'a mood of the table he has not'); same(r.turn, 'true,1,true,true', 'his mood at a hand\'s end'); same(r.name, "ACE'S TABLE", 'his table'); same(r.why, 'ACE WINS', 'his win');
+    });
     check('THE ROULETTE WHEEL (the owner, 2026-12-18: "Elements", "Nobody", "Bet one element"): the table opens the wheel; its slots the six elements and HOUSE; a bet on one element; the ball landing on it gives the shards back and pays five times the bet in credits, elsewhere the bet is lost; no bet on HOUSE, on nothing, or without the shards', () => {
         const r = G.J(`(function(){ const o = { slots: rlSlots().join() }; shardCount = 100; casinoCredits = 0; const at = k => () => (k + 0.5) / 7;
             o.win = [rlSpin('ice', 10, at(rlSlots().indexOf('ice'))).win, shardCount, casinoCredits]; o.lose = [rlSpin('ice', 10, at(rlSlots().indexOf('house'))).land, shardCount, casinoCredits];
@@ -150,7 +157,7 @@ async function boot(store, search) {
         same(r.slots, 'fire,electric,ice,flux,core,toxic,house', 'the slots'); same(r.win.join(), 'true,100,50', 'a win'); same(r.lose.join(), 'house,90,50', 'a loss');
         same(r.no.join() + ',' + r.poor, 'false,false,false,false', 'bets refused'); same(r.verb, 'PLAY ROULETTE', 'its verb'); same(r.open, true, 'the table opens the wheel'); same(r.shut, false, 'closed');
     });
-    check('THE BANNED SHELF (the owner, 2026-12-19: "Pick any, fixed price", "~100 credits", "As many as you buy", "Deck refused"): JACKPOT\'s counter sells the four banned cards for 100 credits each, as many as you pay for; a deck holding one is refused by a robot upstairs, not in The Underground', () => {
+    check('THE BANNED SHELF (the owner, 2026-12-19: "Pick any, fixed price", "~100 credits", "As many as you buy", "Deck refused"): ACE\'s counter sells the four banned cards for 100 credits each, as many as you pay for; a deck holding one is refused by a robot upstairs, not in The Underground', () => {
         const r = G.J(`(function(){ const o = { shelf: casinoShelf().join() }; const id = 'house_rules', had = tacticOwned(id); casinoCredits = 50; o.poor = casinoBuy(id).why; casinoCredits = 250;
             o.buy = [casinoBuy(id).ok, casinoBuy(id).ok, casinoBuy(id).ok, tacticOwned(id) - had, casinoCredits].join(); o.not = casinoBuy('focus').why;
             const d = deckActive(), was = d.cards['tactic:' + id]; d.cards['tactic:' + id] = 1; undergroundPlace(); o.under = circuitDeckBanned();
@@ -235,6 +242,8 @@ async function boot(store, search) {
           var sd = _fp.F.rooms.filter(function (r) { return r.id.slice(0, 3) === 'sd_'; }); out.pieces = sd.filter(function (r) { return !r.raw.stage; }).length; out.unbuilt = sd.filter(function (r) { return !V.covers(r.id); }).map(function (r) { return r.id; });
           var L = V.world.sewerLook; out.lookErr = V.world.sewerLookError || null; out.hex = L ? L.checks.hexTiles : null;
           sewerDungeonCulvertToggle('sd_culvert_west'); step(3); out.low = undergroundWaterLevel('sd_culvert_west'); sewerDungeonCulvertToggle('sd_culvert_west'); step(3);
+          var c = partyRoomCells('sd_nw_gallery'), A = V.world.bodega && V.world.bodega.ace; out.bodega = V.world.bodegaError || null; out.ace = !!A;
+          if (A) { player.x = player.targetX = player.visualX = c[60][0]; player.y = player.targetY = player.visualY = c[60][1]; player.fpPath = null; casinoCredits = 64; step(110); aceFeel('angry'); step(4); out.turning = A.reels.map(function (q) { return q.blur.visible; }).join(); step(170); out.face = [A.mood, A.had(), A.reels.map(function (q) { return q.land.visible; }).join()].join(); }
         } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
         out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__ep'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
     })(0);`);
@@ -242,6 +251,10 @@ async function boot(store, search) {
         if (P === null) { console.log('       (no Chromium here: not run)'); return; }
         ok(!P.none, 'the page left no result'); same(P.threw || '', '', 'it threw'); same((P.errs || []).join(), '', 'page errors'); same(P.view, 'ready', 'the view'); same(P.lookErr, null, 'the sewer look failed');
         same(P.showing, true, 'the view is not showing in ' + P.room); same(P.pieces, 54, 'its pieces'); same(P.unbuilt.join(), '', 'pieces not built'); ok(P.hex >= 40, 'the hex tiles laid over ' + P.hex + ' floors'); same(P.low, 'low', 'the water');
+    });
+    check('THE CASINO, a bodega (view3d/bodega.js) and ACE\'s scoreboard over his counter (view3d/ace.js): built with no error; the table leaves him angry and his three reels turn, then land on it; YOU shows your credits', () => {
+        if (P === null) { console.log('       (no Chromium here: not run)'); return; }
+        same(P.bodega, null, 'the casino failed'); same(P.ace, true, 'no scoreboard'); same(P.turning, 'true,true,true', 'his reels turning'); same(P.face, 'ANGRY,64,true,true,true', 'his mood, your credits, the reels landed');
     });
 
     console.log('\n' + (failures ? failures + ' FAILING' : 'all passed'));

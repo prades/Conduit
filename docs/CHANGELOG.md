@@ -4,6 +4,26 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Build `2026-12-29z` · branch `claude/element-chart` (over main's `2026-12-29y`; not on main) · THE CASINO, A BODEGA, ACE, AND REAL ROBOTS AT THE POKER TABLE
+- **The owner:** "Redesign the casino it looks bad"; by question boxes and drafts: "Lucky 88 bodega", "mostly dark", one red neon, "more jagged walls like the arena" (`FACILITY-CIRCUIT.md` §0, *The redesign*).
+- **The Casino is a dark, worn shop dug into jagged rock:** black vinyl in faint hexes, broken grey tiles, a shelf, a shutter, an old drinks cooler, a great fan turning over red light, a red 88, and 88 BODEGA in neon outside.
+- **Its owner is ACE,** no longer JACKPOT: an old high school scoreboard, HOME OF THE ACES, flat on the wall behind his counter ("Put him straight on the wall"). His face is three big characters in bulbs that spin and land like reels. HOUSE is always 88; YOU is your casino credits. How a blackjack hand ends sets his mood, and he wears the same face at the table in place of the emoji.
+- **Hold'em has real robots:** five at random each visit, Carriers among them, in their own bodies, in place of the grey shadow balls. A broke one leaves and another sits down.
+- **The Hold'em and roulette tables are bored out of rock** ("A bored out rock based table with velt top"): a craggy boulder each, green cloth in the hollow.
+- **The lit floor round what you can use lies under it** ("the highlighted tiles need to go under the displays. This happens in a lot of places like the card shop"): with the 3D view a station's glow, a launcher site's dashed tile and FLUX MOVE's lit hexes were painted over the finished picture, across the table or shelf that stands there. They are now among the floor's own marks (`js/view3d.js` `_view3dRings`, `js/stations.js` `stationFloorMarks`, `js/techabilities.js` `techFloorMarks`), so whatever stands there covers them. The small arrow over a station stays. `tests/view3d.js`.
+- **The Hold'em table is in ASCII** ("Make is ascii aesthetic"): the cards, the suits, the felt; chips in piles for each player and the pot. No panel and no button shape ("No dos windows or button capsule"): bare words in three equal columns ("a triplet margin").
+- **Hold'em has the bar:** a raise is a small slide, as SLIDE TO UNDO is; a marker runs over it, and where it is when the knob is all the way across counts: the better your hand, the smaller the green. Miss, and one robot that would have folded and could still beat you stays in. Its numbers provisional (`FACILITY-CIRCUIT.md` §0).
+- **Otherwise a look only:** no stake or payout changed. The Gambler's card JACKPOT keeps its name.
+- **Files:** `view3d/bodega.js`, `view3d/ace.js` (new), `view3d/gamemap.js`, `view3d/core.js`, `view3d/gameview.js`, `view3d/sewerdress.js`, `js/casino.js`, `js/holdem.js`, `design/props/models/casino.js`, `design/sewer-dungeon/trace.js`, `tests/underground.js`, `tests/holdem.js`; the drafts `design/robots/jackpot/`.
+- **Not verified:** on an iPad.
+
+### Build `2026-12-29y` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29x`; it was `2026-12-29w` on the branch; on main on the owner's "Push", 2026-12-29, a quick push: the full run after it) · NO REFUNDS: DETAILS OF A CARD IN HIS GRID
+- **The owner:** "Should be able to see extra details of the cards that are in the grid whenever you're talking to refresh" (read as NO REFUNDS, who sells RE-FRESH).
+- **DETAILS**, by SELL once a card of his grid is picked: the card large over his sheet, and beside it what a battle's pop-out says (what it does, the ways to play it, GOOD TO KNOW, Instinct, when to play it), what you own, his price and the Card Shop's; ◀ ▶ through his grid; ✕, a tap away or Escape closes. Nothing is sold from it. `FACILITY-CIRCUIT.md` §0.
+- **Verified:** `norefunds` (its real-browser check at 1180 x 820 and 768 x 1024 now taps DETAILS: the card up large, the pane's words, the prices, all on the screen, buttons big enough, ▶ the grid's next card, both ways of closing, nothing sold); seen in a real browser (`design/norefunds/details.png`). **Not verified:** on an iPad.
+
+### Build `2026-12-29v` · branch `claude/element-chart` (over main's `2026-12-29t`; to main on the owner's "Push", 2026-12-29) · THE MUD PUPS, AND SUDS'S NEW MISSION
+
 ### Build `2026-12-29x` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29w`; to main on the owner's "Push", 2026-12-29) · SMOKE BOMB, TWO HUGE THIN SHEETS OF SMOKE
 - **The owner,** of SMOKE BOMB's small puffs: "Keep working on bomb aesthetic it should be a huge th[in] sheet maybe two".
 - **Two huge thin sheets of smoke lie over the whole field,** one at the ankles and one above it, drifting slowly each its own way. The second turn they are thinner and torn, the last turn one ragged sheet is left, then it clears. They open round every creature, you and the robot you play; lit tiles show through. The puffs are gone. The card's rule is the same.
@@ -31,7 +51,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner:** "So the little roster icon looks like crap. We need to get that upgraded. Give me like 10 designs that fit my aesthetic."; of ten drafts: "Make it 4 squares close to the windows logo but couduit legal".
 - Then: "Maybe one box is cut away slightly"; "Tell me how cool of an icon that would be like represents the squad or how you're selecting one out of the roster"; of four takes (`design/ui/roster-icon/four-panes-options.png`): "No dotted line".
 - **The ROSTER button's icon** is four panes of violet glass, leaning with the interface's slant, round-cornered: three in their places, the fourth lit and lifted out of its slot, the one you picked out of the roster; no dotted line round the empty slot (`js/icons.js` `ICONS.roster`; `UI-STYLE.md`). It was a round head with a visor and two eyes. A look only.
-- **Verified:** `index` (a new check: the roster's picture is the four panes, one lit and lifted out, no dotted line), `glass`; seen in the real button in a real browser (`design/ui/roster-icon/four-panes.png`). **Not verified:** on an iPad.
+- **Verified:** `index` (a new check: the roster's picture is the four panes, one lit and lifted out, no dotted line), `glass`; seen in the real button in a real browser (`design/ui/roster-icon/four-panes.png`). **The full run on `2026-12-29t` as pushed** (185 suites, 25.5 min): all passing. **Not verified:** on an iPad.
 
 ### Build `2026-12-29s` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29r`; to main on the owner's "Push", 2026-12-29) · CARDS IN THE COLOR OF WHAT THEY DO, AND SMOKE BOMB
 - **The owner:** "Each of these company cards should be a different color for the different types of archetypes that it represents and [...] if it doesn't specifically represent one individually, make it split colors or make it the company color"; "Every company"; "The green for movement looks toxic".
