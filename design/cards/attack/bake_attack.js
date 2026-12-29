@@ -503,6 +503,16 @@ const SAMPLES = {
     cam: { pos: [0.9, 3.0, 6.6], look: [-0.15, -0.1, 0.35], fov: 40, roll: -0.18 },
   },
   // ---------- FOLLOWERS, ROUND 12: THE GROUND LINE (Nos. 952 to 954: forms44.js; docs/GROUND-LINE.md §5.4 to §5.6), each in its role's approved style, its world the dry cracked plain (the drawing: fx_ground.js) ----------
+  // THE NEW DUSTJAW (No. 967, forms50.js; docs/GROUND-LINE.md §3.1) with BULLDOZE: the card's viewer is the enemy: he drives straight at the lens, the hood's edge down, dirt thrown up either side of him,
+  // the glass broken where the hood strikes. A draft for the owner.
+  dustjaw_bulldoze: {
+    style: 'brawler', form: 967, color: '#b9925e', rim: '#ffe0ae', fx: '#b9925e', world: 'ground', seed: 967,
+    pose: { t: 0.5, act: 0, v: { drive: 1, walk: 1, step: 0.9 } }, yaw: 0.3, hit: [0.55, 0.6], glass: 'slabs', pieces: 'clear', powder: 0, clear: [[240, 370, 215]], dirtK: 0.62, plow: true, out: [[240, 372, 225]],
+    lights: { hemi: [0xc8b490, 0x1a1008, 0.12], key: [0xfff0d6, 0.42], rim: 0.9, back: 0.7, low: [0xffd9a0, 0.15, 0.6, 2.5, 0.8] },
+    cam: { pos: [-0.35, 1.35, 4.5], look: [0.12, 0.5, 0.3], fov: 40, roll: -0.2 },
+    tone: { sky: '#1a1109', hz: ['rgba(122,88,51,0)', 'rgba(122,88,51,0.5)', '#7a5833'], hot: '255,232,186', halo: 'rgba(10,6,3,1)', chip: ['#c9a878', '#7d6040', '#33230f', 'rgba(40,24,10,0.45)'], vig: 'rgba(8,5,2,0.62)', foot: ['rgba(10,6,3,0)', 'rgba(10,6,3,0.7)'], glow: 0.25 },
+    rough: { scuffs: 12, scrapes: 3, singles: 12, longs: 1, grain: 6, specks: 0.0006, edgeSpecks: 0.005, dust: 20, chips: 14 },
+  },
   // DUSTJAW (No. 952) with FROM UNDER: it comes up out of the floor under its enemies: the card's viewer is the enemy, its mouth coming up at the lens and through the glass, the floor thrown open round it.
   dustjaw_fromunder: {
     style: 'brawler', form: 952, color: '#b9925e', rim: '#ffe0ae', fx: '#b9925e', world: 'ground', seed: 952,
@@ -756,6 +766,7 @@ function BRAWLER(o) {
   if (P.sting) STING_BURST({ g, W, H, R, cv, model, HIT, up, P, PI, TAU });   // (followers round 4, the Sundew: the flash, sparks, nectar and petals where its blade-leaf strikes)
   if (P.zig) ZIG_DASH({ g, W, H, R, cv, model, HIT, up, P, PI, TAU, pr: o.pr });   // (followers round 3, ZIGZAG DASH: its way behind it a zigzag of lightning, arcs off it, the strike's bolts at the lens)   // (followers round 2, TOXIC STOMP: goo flung out of its caldera, a splash of it where the foot lands)   // (followers round 1, EMBER SLASH: its dash's streak of fire behind it, its quills burning, flames bursting at the strike)
   if (o.SX) SECOND_FX(o, g, HIT);   // (followers round 14: QUILL BURST, ERUPTION, GRAVITY SLAM, fx_second.js)
+  if (P.plow) PLOW_FX(o, g, HIT);   // (the new DUSTJAW's BULLDOZE: the dirt and dust thrown up either side of its hood)
   if (P.burst) FROM_UNDER(o, g, HIT);   // (followers round 11, DUSTJAW: the dust and clods thrown up round it)
   const chip = (G, x, y, r, ang, alpha) => {   // a faceted chip of ice: a lit face and a shaded one, a white edge
     const n = 4 + Math.floor(R() * 3), pts = []; for (let i = 0; i < n; i++) { const a = ang + i / n * TAU + (R() - 0.5) * 0.6, rr = r * (0.55 + R() * 0.6) * (i % 2 ? 1 : 1.6); pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.75]); }
@@ -842,7 +853,7 @@ function BRAWLER(o) {
   g.restore();
   info.shards = shards.length; info.holes = holes.length;
   }
-  if (P.burst) UP_THROUGH(o, g);   // (followers round 11, DUSTJAW: its head and neck up through the broken glass)
+  if (P.burst || P.out) UP_THROUGH(o, g);   // (followers round 11, DUSTJAW: its head and neck up through the broken glass)
   if (P.through) { g.save(); g.beginPath(); g.arc(HIT[0], HIT[1], P.through, 0, TAU); g.clip(); g.drawImage(model, 0, 0); g.restore(); }   // (followers round 2: its foot punched through the glass: in the hole where the glass came out, the follower itself, unbroken)
 
   // ---------- 7. ROUGHED UP: scratches, scuffs, grit, dust, chipped edges ----------

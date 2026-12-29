@@ -52855,7 +52855,7 @@ const GAMEVIEW = (function () {
     const GM = VIEW3D_GAME, game = opts.game, canvas = opts.canvas, TAU = Math.PI * 2, K = cellKey, JOBS = VIEW3D_JOBS;
     const q = String((typeof location !== 'undefined' && location.search) || ''), arg = (k, d) => { const m = new RegExp('[?&]' + k + '=([\\d.]+)').exec(q); return m ? parseFloat(m[1]) : d; };
     const state = { ink: arg('ink', 1) !== 0, shadows: arg('shadows', 1) !== 0, sharp: Math.max(1, Math.min(2, arg('sharp', 1))) };
-    const CLAY = /[?&]clay(?:[=&]|$)/.test(q) && !/[?&]clay=0/.test(q) && typeof clayKit === 'function' ? { kit: null, ids: new Set(['dustjaw', 'adobe', 'dustfeeler', 'hydrastone', 'player', 'player_angry']) } : null;
+    const CLAY = /[?&]clay(?:[=&]|$)/.test(q) && !/[?&]clay=0/.test(q) && typeof clayKit === 'function' ? { kit: null, ids: new Set(['adobe', 'dustfeeler', 'hydrastone', 'player', 'player_angry']) } : null;
     const SHADOWS = state.shadows;
     let lowWas = null;
     const CORE = view3dCore({ canvas, state, map, dK: 0.008 }), { scene, ctx: look, tagInk, mergeRigid, antBody } = CORE;

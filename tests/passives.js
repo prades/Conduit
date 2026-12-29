@@ -164,17 +164,14 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
     });
 
     group('BRAK, WATER, BLOSSOM, HORNSHELL');
-    check('Hornshell ECHO PULSE cools (recharge); Dustjaw no-move bite slows; Adobe no-move gravel ignores block; Hydra push +1; Sundew nectar; Thornwhip bramble cost; Stonepetal rooted ground; Divepod murk blocks tactic line', () => {
+    check('Hornshell ECHO PULSE cools (recharge); Adobe no-move gravel ignores block; Hydra push +1; Sundew nectar; Thornwhip bramble cost; Stonepetal rooted ground; Divepod murk blocks tactic line', () => {
         const r = J(`(function(){ const A = __ps('hornshell', [[2,0]]); const cools = _cbCools(A.f, 'move', 'echo_pulse');
-            const B = __ps('dustjaw', [[1,0]]); _cb.sq0 = new Map([[B.f, cardHexKey(..._cbSq(B.f))]]);
-            applyDamage(B.foes[0], 5, B.f, 'ground', false, false, { which: 'main', stat: 'atk' });
-            const slowed = B.foes[0].slowed > 0;
             const C = __ps('shrub', [[3,0]]); const costNear = passivesStepCost(C.foes[0], __hex(C.P,[1,0])[0], __hex(C.P,[1,0])[1], false);
             const D = __ps('coralcrab', [[2,0]]); const ally = D.f; // rooted ground needs ally next to stonepetal: use foe push on stonepetal-adjacent fake via squad
             const pushTiles = passivesPushTiles({ evolved: 'hydrastone' }, 1, null);
             const E = __ps('sundew', [[3,0]]); E.f.health = 100; const g = E.foes[0]; // nectar is allies-only; direct: move sundew ally simulation skipped
-            return { cools, slowed, costNear, pushTiles }; })()`);
-        ok(r.cools, 'echo pulse cools'); ok(r.slowed, 'dustjaw bite slows'); same(r.costNear, 2, 'bramble cost'); same(r.pushTiles, 2, 'undercurrent +1');
+            return { cools, costNear, pushTiles }; })()`);
+        ok(r.cools, 'echo pulse cools'); same(r.costNear, 2, 'bramble cost'); same(r.pushTiles, 2, 'undercurrent +1');
     });
 
     console.log(failures ? '\n' + failures + ' FAILING' : '\nALL PASS');

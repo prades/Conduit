@@ -30,8 +30,8 @@ function ok(c, m) { if (!c) throw new Error(m); }
         const cells = (html.match(/<td class="n" title="(WILD|LOOSE|STEADY|NEVER MISSES)">\d+%<\/td>/g) || []).length; ok(cells === 34, 'a cell for each of the 34 forms: ' + cells); });
     check('the measured table is there and says which build it was run on', () => { ok(/Measured: what each mode did/.test(html), 'no measured table'); ok(/was run on build <b>20\d\d-\d\d-\d\d[a-z]+<\/b>/.test(html), 'no build named'); });
     check('the balance system is on it: the score and the role bands, the flagged list, and the coverage grid with its empty cells named', () => { ok(/points a second, and the role bands/.test(html), 'no score'); ok(/<th>Verdict<\/th>/.test(html), 'no verdict'); ok(/<h3>Flagged<\/h3>/.test(html), 'no flagged list'); ok(/The coverage grid/.test(html), 'no grid'); const n = (html.match(/<b class="flag">EMPTY<\/b>/g) || []).length, none = (html.match(/none, on purpose/g) || []).length;
-        // (nine elements since the GROUND line's stage 2; two of its 36 cells are left out on purpose, the owner's choice of 2026-12-11: GROUND has no Slashing and no Crushing attack, js/damage.js DMG_NO_TYPE)
+        // (nine elements since the GROUND line's stage 2; two of its 36 cells are left out on purpose, the owner's choice of 2026-12-11: GROUND has no Slashing attack, and no Piercing one since DUSTJAW's bite became a Crushing hood chomp, 2026-12-29, js/damage.js DMG_NO_TYPE)
         ok(/<b>\d+ of 42<\/b> are filled/.test(html), 'the count (eleven elements, ROCK since 2026-12-26, METAL since 2026-12-27; GROUND\'s two cells left out)'); ok(html.indexOf('<b>' + (42 - n) + ' of 42</b>') >= 0, 'the count and the empty cells disagree: ' + n);
-        ok(none === 2 && /2 more are left out on purpose \(ground slashing, ground crushing\)/.test(html), 'the cells left out on purpose: ' + none); });
+        ok(none === 2 && /2 more are left out on purpose \(ground slashing, ground piercing\)/.test(html), 'the cells left out on purpose: ' + none); });
     console.log(failures ? '\n' + failures + ' FAILING' : '\nall passing'); process.exit(failures ? 1 : 0);
 })();
