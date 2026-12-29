@@ -350,16 +350,20 @@ function _ccCast(R, a, play, prey, yours, kind, must, reach) {
     const paid = _ccPay(a, best.cost, null); if (!paid) return null; if (kind === "move" && a._cbCap > 0) { a._cbCap--; paid.cap = true; }   // (CAPACITOR's 1 less, spent, as yours)
     play.cast = best; play.castPaid = paid; return best;
 }
-// ARCHETYPES, ITS AS YOURS (js/cardbattle.js ARCHETYPES, the owner, 2026-12-28): the nine, each once a round for the robot: a form that plays an ATTACK, BLOCK or MOVE card and does that
-// action in the same round; a HEAL, STATUS, CONTROL, SUPPLY or SABOTAGE card and the thing happening for its side; a TEAM card of its when any form does the action; HARVEST as its round
-// begins. A status put on one of yours or one of yours moved: 1 at most a turn of its forms. In place of the element match (the second and each later of an element: gone).
-function _ccArc(R) { if (!R.inst.arc) R.inst.arc = _instArcFresh(_cbEnergyAll(R)); return R.inst; }
+// ARCHETYPES, ITS AS YOURS (js/cardbattle.js ARCHETYPES, the owner, 2026-12-28 and 29): the seven, each once a round for the robot, a card 1 at most: a form that plays an ATTACK, BLOCK
+// or MOVE card and does that action in the same round; a HARVEST, HEAL, STATUS or SUPPLY card (a MOVE card that pushes) that causes its thing. Its cards are told after their work is done, so
+// what happens in the same moment as a card is told is taken for that card's doing. A TEAM card of its: nothing. A status put on one of yours or one of yours moved: 1 at most a turn of its
+// forms. In place of the element match (the second and each later of an element: gone).
+function _ccArc(R) { if (!R.inst.arc) R.inst.arc = _instArcFresh(); return R.inst; }
 function circuitArcTick(n, a) { const R = _ccRob(); if (R) _instCtxUse(R); circuitInstTick(n, a || _cb.foes.find(_cbFoeOk) || null); }   // (a match paid: its 1, and ONE TICK AN ATTACK OR A CARD marked, js/cardbattle.js)
 function circuitInstUntick(n, drop) { const R = _ccRob(); if (!R || !(n > 0)) return; const I = R.inst, P = INSTINCT.perLevel, S = INSTINCT.start, t = Math.max(0, (I.level - S) * P + I.ticks - n); I.level = Math.floor(t / P + 1e-9) + S; I.ticks = Math.max(0, t - (I.level - S) * P); }
 function circuitInstAct(a, k) { const R = _ccRob(); if (!R || !a || !k || (typeof instinctOn === "function" && !instinctOn())) return; const I = _ccArc(R); _instArcAct(I, a, k, 1); _instArcSettle(I, circuitArcTick, circuitInstUntick, false); }   // (a form's action: "attack", "block", "move")
+// THE NUDGE (the owner, 2026-12-29: "Teach robots to play for archetypes", "A light nudge"): among the cards a form would play anyway, one whose archetype is not paid yet this round first
+function circuitArcWants(id) { const R = _ccRob(); if (!R || (typeof instinctOn === "function" && !instinctOn())) return false; const P = (R.inst.arc && R.inst.arc.paid) || {}; return cardArchetypes(id).some(k => !P[k]); }
+function circuitArcSort(L, idOf) { if (!L || L.length < 2) return L; const g = idOf || (x => x), yes = [], no = []; for (const x of L) (circuitArcWants(g(x)) ? yes : no).push(x); return yes.concat(no); }   // (a list of cards as it would take them, the unpaid archetypes' first, each part in its own order)
 function _ccInstEl(a, el) { circuitInstAct(a, "attack"); }   // (an attack of its forms: the ATTACK cards' action; the name from the element match it replaced)
 // js/cardbattle.js _cbNextFoe, its cast went off (circuitCastOn) or could not (circuitCastOff: its energy back; its turn as usual, with the MODIFY cards it put on, its Mage's basic paid as ever)
-function circuitCastOn(a, w) { const R = _ccRob(); if (!R || !w) return; if (typeof diceKitActed === "function") { const q = R.plays.get(a); diceKitActed(a, w.cast, (q && q.castPaid) || []); if (_cb.miss && _cb.miss.by === a && _cb.miss.whole) diceKitWasted(a); } R.played.push({ round: _cb.round, id: w.cast === "ult" ? "ultimate" : w.id, form: _cbLogName(a) }); _ccInstEl(a, a.element); }
+function circuitCastOn(a, w) { const R = _ccRob(); if (!R || !w) return; const tool = w.cast === "move" && typeof techSecondIs === "function" && techSecondIs(w.id);   /* (ARCHETYPES: a Technician's tool is no attack) */ if (typeof diceKitActed === "function") { const q = R.plays.get(a); diceKitActed(a, w.cast, (q && q.castPaid) || []); if (_cb.miss && _cb.miss.by === a && _cb.miss.whole) diceKitWasted(a); } R.played.push({ round: _cb.round, id: w.cast === "ult" ? "ultimate" : w.id, form: _cbLogName(a) }); if (!tool) _ccInstEl(a, a.element); }
 function circuitCastOff(a, prey, glitch) {
     const R = _ccRob(), play = R && R.plays.get(a); if (!play) return null; _ccBack(a, play.castPaid); play.castPaid = [];
     const can = !glitch && prey && _cbCanHit(a, prey, "basic"); if (!can) { a._cbModsOn = null; return null; }
@@ -381,11 +385,8 @@ function circuitBlockedTake(a, ids) {   // (ARCHETYPES: its attack and the cards
     const R = _ccRob(); if (!R || !a || typeof instinctOn !== "function" || !instinctOn()) return; const I = _ccArc(R);
     _instArcAct(I, a, "attack", -1); for (const id of ids || []) _instArcCard(I, a, id, -1); _instArcSettle(I, circuitArcTick, circuitInstUntick, true);
 }
-function _ccInstCard(a, id) { const R = _ccRob(); if (!R || !CARD_CHANCE[id] || (typeof instinctOn === "function" && !instinctOn())) return; const I = _ccArc(R); if (_instArcCard(I, a, id, 1)) _instArcSettle(I, circuitArcTick, circuitInstUntick, false); }   // (a card a form plays; a null: a TEAM card of its)
-function _ccArcRound(R) {   // its round begins (_ccDraw, before its draw): HARVEST settled, its round's count anew
-    const E = _cbEnergyAll(R), A = R.inst.arc; if (A && A.cards.harvest > 0 && E > A.e0 && typeof instinctOn === "function" && instinctOn()) { circuitInstTick(INSTINCT_ARC.tick, _cb.foes.find(_cbFoeOk) || null); _cbLogAdd(R.name + " \u00b7 HARVEST \u00b7 MORE ENERGY THAN IT BEGAN THE ROUND WITH \u00b7 +" + INSTINCT_ARC.tick + " INSTINCT", "foe"); }
-    R.inst.arc = _instArcFresh(E);
-}
+function _ccInstCard(a, id) { const R = _ccRob(); if (!R || !a || !CARD_CHANCE[id] || (typeof instinctOn === "function" && !instinctOn())) return; const I = _ccArc(R); if (_instArcCard(I, a, id, 1)) _instArcSettle(I, circuitArcTick, circuitInstUntick, false); }   // (a card a form plays)
+function _ccArcRound(R) { R.inst.arc = _instArcFresh(); }   // (its round begins, _ccDraw: its round's count anew)
 
 // ── THE ROUND BEGINS: its draw, then its plan (js/cardbattle.js _cbFoePlan: each form's prey and block roll are made first) ──
 function _ccDraw() {
@@ -437,7 +438,7 @@ function _ccFeedPick(R, id, n, keep, forms) {   // the card FEED THE FIRE burns:
 function _ccMult(R, C, a) { return C.ram ? forgeRamMult(C, a) : C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.expire ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(_cb)) : C.full ? 1 + Math.min(C.fullMax, C.full * cardFullN(R)) : C.chain ? 1 + Math.min(C.chainMax, C.chain * cardRound(R).length) : C.iced ? 1 + Math.min(C.icedMax, C.iced * cardIceWaited(R)) : C.snow ? 1 + Math.min(C.snowMax, C.snow * (R.tc.iced | 0)) : C.egg ? 1 + Math.min(C.eggMax, C.egg * _ccEggN(R)) : C.gold ? 1 + Math.min(C.goldMax, C.gold * cardDugN(R)) : C.haul ? 1 + Math.min(C.haulMax, C.haul * cardDiscardN(R)) : C.petal ? 1 + Math.min(C.petalMax, C.petal * cardHomeN(R)) : C.bottom && cardDeckEmpty(R) ? C.bottom : C.bulk ? 1 + Math.min(C.bulkMax, C.bulk * (cardD8N(R) + 1)) : C.luck ? (C.luck[0] + C.luck[1]) / 2 : C.here && R.tc.here && R.tc.here.some(id => CARD_CHANCE[id] === C) ? C.here.mult : C.mult || 1; }   // (what a MODIFY card's hit is worth, to put the best first)
 function _ccEggN(R) { return (R.tc.saved | 0) + (R.tc.saveAt === _cwRoundKey() ? 0 : 1); }   // (NEST EGG: what it will have saved as it lands: the egg itself is paid for, so this round saves one)
 function _ccUse(id, way, a, paid) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0) return false; if (way !== "here" && cardHereOnly(R, id)) way = "here"; R.tc.hand.splice(i, 1); if (way === "here") cardHereSpent(R, id); cardRoundPlayed(R, cardRoundAdd(R, id, 0), a || null, CARD_CHANCE[id], paid);   /* (SAVE, WARRANTY: who played it and what it cost) */ if (cardPlayBurns(id, way)) cardBurnAdd(R, id); else if (way === "refill") cardRefillIn(R, id); else R.tc.used.push(id); if (typeof _cbMarketUse === "function" && typeof marketTacticKey === "function") { try { _cbMarketUse(marketTacticKey(id), 1); } catch (e) {} } return true; }
-function _ccTell(a, id, what) { const R = _ccRob(), C = CARD_CHANCE[id]; if (!a && C && C.team) _ccInstCard(null, id);   /* (ARCHETYPES: a TEAM card of its, told with no form) */ R.played.push({ round: _cb.round, id, form: a ? _cbLogName(a) : null }); _cbLogAdd(R.name + " · " + C.name + (a ? " · " + _cbLogName(a) : "") + (what ? " · " + what : ""), "foe"); if (typeof cardBattleTacticPop === "function" && a) cardBattleTacticPop(a, id, true); }
+function _ccTell(a, id, what) { const R = _ccRob(), C = CARD_CHANCE[id]; R.played.push({ round: _cb.round, id, form: a ? _cbLogName(a) : null }); _cbLogAdd(R.name + " · " + C.name + (a ? " · " + _cbLogName(a) : "") + (what ? " · " + what : ""), "foe"); if (typeof cardBattleTacticPop === "function" && a) cardBattleTacticPop(a, id, true); }
 function circuitCardsPlan() { _ccPlan(); const R = _ccRob(); if (R) cardHereBack(R); _ccDull(); }   // (what it did not play out of its discard pile goes back)
 // NEVER HERE AND TRADE, ITS AS YOURS (2026-12-27, "Build"; WHICH AND WHEN THE AGENT'S, PROVISIONAL): as it plans, every ELSEWHERE card of its pile it could play stands with its hand (one it holds already does not,
 // but DEJA VU, better from there), and the first it plays sends the others back: one a round, as yours. A DEJA VU of its hand it throws away on purpose, to play it out of the pile a round later (_ccDull)
@@ -688,7 +689,7 @@ function _ccPlan() {
         if (_ccCare(R, N, a, play, reach, keep, forms, yours, afford)) continue;   // (CAUTERIZE and COLD PACK)
         if (R.P.stand && _ccStand(R, N, a, play, reach, forms, yours, afford)) continue;   // (BULWARK's QUAKE, SHIELD WALL and INTERCEPT)
         if (R.P.area || R.P.pull || R.P.tidePull) { let done = false;
-            for (const id of R.tc.hand.slice()) { const C = CARD_CHANCE[id]; if (!C || C.attack || C.team || (C.elOnly && C.elOnly !== a.element) || afford(id) < 0) continue; let tgt = null;
+            for (const id of circuitArcSort(R.tc.hand.slice())) {   /* (THE NUDGE: the cards of an archetype not paid yet this round are looked at first) */ const C = CARD_CHANCE[id]; if (!C || C.attack || C.team || (C.elOnly && C.elOnly !== a.element) || afford(id) < 0) continue; let tgt = null;
                 if (R.P.area && C.contagion) { tgt = yours.find(t => _ccPoisoned(t) && yours.some(u => u !== t && !_ccPoisoned(u) && _cbHexDist(u, t) <= 1)) || null; if (!tgt) continue; }
                 else if (R.P.area && C.dump && C.self) { if (reach || _cbPileLeft(_cb) < C.dump) continue; }   // (BAD BATCH: by a form that could only walk this round, while your deck has that many cards)
                 else if (R.P.tidePull && C.recycle && C.now) { if (cardRecyclable(R).length + cardHereN(R) < C.recycle || _cbPileLeft(R) > (reach ? CIRCUIT_PLAN.tideAt : CIRCUIT_PLAN.refillAt)) continue; }   // (SPRING TIDE: six cards to bring back and its deck low; by a form that could strike only when it is nearly out)

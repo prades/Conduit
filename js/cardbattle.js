@@ -3372,10 +3372,11 @@ const INSTINCT = { start: 1, perLevel: 3, top: 6, status: 1, energy: 25, hands: 
 function _cbInstFresh() { return { ticks: 0, level: INSTINCT.start, pending: 0, arc: null, hand: 0, picks: [], bonus: 0 }; }   // (arc: the round's archetype count, ARCHETYPES below; `el`, the element match's count, went with it 2026-12-28)   // (bonus: upgrades over the levels, EVOLVE's: each one more card a round)
 _cb.inst = _cbInstFresh();
 function instinctOn() { return CARD_BATTLE.instinct === true && _cb.phase === "on"; }
-function _instArcSay(I) {   // a round's archetype count, for a test or a debug line: "0:attack=1/1" (the follower's place in the squad, its cards / its actions), "team:block=1", "cards:heal=1", "res:heal=2", "paid:attack,heal"
-    const A = I && I.arc; if (!A) return ""; const sq = typeof _cbSquad === "function" ? _cbSquad() : [], out = [], kv = (o, eq) => Object.keys(o).sort().filter(k => o[k]).map(k => eq ? k + "=" + o[k] : k).join(",");
-    for (const [f, r] of A.by) { const t = Object.keys(r).sort().filter(k => r[k].c || r[k].a).map(k => k + "=" + r[k].c + "/" + r[k].a).join(","); if (t) out.push((sq.indexOf(f) >= 0 ? sq.indexOf(f) : _cb.foes ? "e" + _cb.foes.indexOf(f) : "?") + ":" + t); }
-    out.sort(); for (const [n, o, eq] of [["team", A.team, 1], ["cards", A.cards, 1], ["res", A.res, 1], ["paid", A.paid, 0]]) { const t = kv(o, eq); if (t) out.push(n + ":" + t); } return out.join(" ");
+function _instArcSay(I) {   // a round's archetype count, for a test or a debug line: "cards:fester@1>attack,rally@0" (the card, its follower's place, the archetype it earned by), "acts:1:attack=1", "paid:attack"
+    const A = I && I.arc; if (!A) return ""; const sq = typeof _cbSquad === "function" ? _cbSquad() : [], who = f => sq.indexOf(f) >= 0 ? sq.indexOf(f) : _cb.foes && _cb.foes.indexOf(f) >= 0 ? "e" + _cb.foes.indexOf(f) : "?", out = [];
+    if (A.cards.length) out.push("cards:" + A.cards.map(c => c.id + "@" + who(c.f) + (c.paid ? ">" + c.paid : "")).join(","));
+    const acts = []; for (const [f, r] of A.acts) { const t = Object.keys(r).filter(k => r[k]).map(k => k + "=" + r[k]).join(","); if (t) acts.push(who(f) + ":" + t); } if (acts.length) out.push("acts:" + acts.sort().join(" "));
+    const paid = Object.keys(A.paid).filter(k => A.paid[k]).sort(); if (paid.length) out.push("paid:" + paid.join(",")); return out.join(" ");
 }
 function cardBattleInstinct() { const I = _cb.inst || _cbInstFresh(); return { on: instinctOn(), ticks: I.ticks, level: I.level, pending: I.pending, hand: I.hand, arc: _instArcSay(I), picks: I.picks.slice(), toNext: INSTINCT.perLevel }; }
 function instinctTick(n, at, why) {   // (why: the archetype it was earned by, said after the +1; js ARCHETYPES below)
@@ -3397,105 +3398,104 @@ function instinctWalkEnd(T, u) { if (!instinctOn() || !u || !Number.isFinite(T.i
 // RESONANCE "Leave both out"; of the status ticks, "Im scared fire ramps up too fast, so consider that", then "Attack cards only 1 instinct tick max", its reach "Every attack and every card: 1
 // in total"; how much a round, "Each archetype once a round, squad-wide"; blocks and walks "Keep both as they are"; who acts, "Same follower, as you chose"; a row on the screen, "Not yet".
 // docs/INSTINCT-BATTLES.md §9.50.
-//   THE NINE   ATTACK, BLOCK, MOVE, HARVEST, HEAL, STATUS, CONTROL, SUPPLY, SABOTAGE. Every tactic card is of one, of two, or of none (cardArchetypes, below).
-//   AN ORDER'S (ATTACK, BLOCK, MOVE): a follower plays a card of it AND does that action in the same round: an ATTACK card and it attacks (basic attack, Secondary or Ultimate), a BLOCK card
-//              and it blocks, a MOVE card and it moves. The same follower's. A card that is the action itself counts as both. A TEAM card: when any follower of yours does the action.
-//   A RESULT'S (HEAL, STATUS, CONTROL, SUPPLY, SABOTAGE): a card of it played by anyone of yours AND the thing really happening that round: one of yours regains health or loses a harmful
-//              status; an enemy gets a new status; an enemy is pushed or pulled; a card of your own deck or hand moves by a card's effect (drawn, recycled, put on ice, traded, dumped from
-//              your own deck); a card of the enemy's deck is dumped or burned.
-//   HARVEST    a HARVEST card played, and more energy held (bank and creatures) as the round ends than as it began; settled as the next round begins.
-//   ONCE A ROUND, EACH ARCHETYPE, FOR THE WHOLE SQUAD: 1 Instinct. A card of two archetypes can pay for both.
+// THEN "Interview me about what you've done and explain yourself" (2026-12-29), and by question box, of what the agent had built: a card of two archetypes, "No, 1 in total"; the robots,
+// "Teach robots to play for archetypes", by "A light nudge"; SABOTAGE and CONTROL, thin, "Merge them into bigger archetypes" (CONTROL into MOVE, SABOTAGE into STATUS: seven); a result's
+// card, "The card itself must cause it"; the cards that cause nothing new, "My fix for each" (a status made longer counts, VIRULENCE back to ATTACK, LONG WINTER none); HARVEST, "Yes: pays
+// when the card really gives energy"; TEAM cards, "TEAM cards earn nothing"; a Technician's tool as an attack, "No, only real attacks"; the mark's look, "Show me options first".
+//   THE SEVEN  ATTACK, BLOCK, MOVE, HARVEST, HEAL, STATUS, SUPPLY. Every tactic card a follower plays is of one, of two, or of none (cardArchetypes, below). A TEAM card (you play it): none.
+//   AN ORDER'S (ATTACK, BLOCK, MOVE): a follower plays a card of it AND does that action in the same round: an ATTACK card and it attacks (its basic attack, its Ultimate, a Secondary that is
+//              a blow: not a Technician's tool), a BLOCK card and it blocks, a MOVE card and it moves. The same follower's. A card that is the action itself counts as both.
+//   A RESULT'S (HARVEST, HEAL, STATUS, SUPPLY, and MOVE for a card that pushes or pulls): THE CARD ITSELF MUST CAUSE IT: it really gives energy; it really heals one of yours or takes a
+//              harmful status off it; it really puts a status on an enemy, makes one longer, or dumps or burns a card of their deck; it really draws, recycles, ices or trades a card of yours,
+//              or dumps your own deck; it really moves an enemy.
+//   ONCE A ROUND, EACH ARCHETYPE, FOR THE WHOLE SQUAD: 1 Instinct. A CARD EARNS 1 AT MOST: one of two archetypes pays for the first of them that comes true and is not paid yet.
 //   ONE TICK AN ATTACK OR A CARD: the plain tick for a status put on or an enemy moved (1 for each enemy till now) is 1 at most for an attack or a card, and none where that attack or card
 //              has earned by an archetype (_instPlainOk). Walking nearer and a block that holds: as they were.
 //   IN PLACE OF THE ELEMENT MATCH: the second and each later card or attack of one element in a round earns nothing any more. A BLOCKED ATTACK still earns nothing: its match is taken back.
-//   THE ROBOTS by the same rule (js/circuitcards.js).
-// THE AGENT'S, PROVISIONAL: each card's archetypes; a result's card and its result need not be the same follower's; a TEAM card's rule; HARVEST's count; a two-mark card can earn 2 (the
-// owner's "1 in total" read as 1 for each archetype it bears); the signs and colours.
-const INSTINCT_ARC = { tick: 1, kinds: ["attack", "block", "move", "harvest", "heal", "status", "control", "supply", "sabotage"], order: ["attack", "block", "move"], result: ["heal", "status", "control", "supply", "sabotage"],
-    label: { attack: "ATTACK", block: "BLOCK", move: "MOVE", harvest: "HARVEST", heal: "HEAL", status: "STATUS", control: "CONTROL", supply: "SUPPLY", sabotage: "SABOTAGE" },
-    col: { attack: "#ff5a4a", block: "#6fd0ff", move: "#7dff9a", harvest: "#ffd34a", heal: "#ff8fd0", status: "#c08bff", control: "#ff9d3c", supply: "#5fe6d4", sabotage: "#e8e8f0" },
+//   THE ROBOTS by the same rule (js/circuitcards.js), and a nudge toward a card whose archetype is not paid yet.
+// THE AGENT'S, PROVISIONAL: each card's archetypes; the signs and colours.
+const INSTINCT_ARC = { tick: 1, kinds: ["attack", "block", "move", "harvest", "heal", "status", "supply"], order: ["attack", "block", "move"],
+    label: { attack: "ATTACK", block: "BLOCK", move: "MOVE", harvest: "HARVEST", heal: "HEAL", status: "STATUS", supply: "SUPPLY" },
+    col: { attack: "#ff5a4a", block: "#6fd0ff", move: "#7dff9a", harvest: "#ffd34a", heal: "#ff8fd0", status: "#c08bff", supply: "#5fe6d4" },
     does: { attack: "attacks", block: "blocks", move: "moves" },
-    when: { harvest: "if you end the round with more energy than you began it", heal: "when one of yours regains health or loses a status this round", status: "when an enemy gets a new status this round", control: "when an enemy is pushed or pulled this round", supply: "when a card effect draws, recycles, ices or trades a card of yours this round", sabotage: "when a card of the enemy's deck is dumped or burned this round" } };
+    when: { harvest: "when it really gives you energy", heal: "when it really heals one of yours or clears a status", status: "when it really puts a status on an enemy, makes one longer, or dumps or burns their cards", supply: "when it really draws, recycles, ices or trades a card of yours", move: "when it really moves an enemy" } };
 // THE CARDS THAT ARE NOT ON AN ATTACK OR A BLOCK, by what they do: one archetype or two (THE AGENT'S SORTING, for the owner to correct; a card not here, and not on an attack or a block: none)
 const CARD_ARCS = {
-    focus: ["attack"], steady: ["attack"], on_a_roll: ["attack"], sure_thing: ["attack"], late_bloom: ["attack"], hair_trigger: ["attack"], sightline: ["attack"], for_the_fallen: ["attack"], shoulder_to_shoulder: ["attack"],
+    focus: ["attack"], steady: ["attack"], on_a_roll: ["attack"], sure_thing: ["attack"], late_bloom: ["attack"], hair_trigger: ["attack"], sightline: ["attack"], virulence: ["attack"],
     crushing_tide: ["attack"], quake: ["attack"], cave_in: ["attack"], landslide: ["attack"], shrapnel: ["attack"],
-    cover: ["block"], intercept: ["block"], shield_wall: ["block"], stand_firm: ["block"], huddle: ["block"], hold_the_line: ["block"], blast_shield: ["block"], house_rules: ["block"],
-    stalk: ["move"], smoke_step: ["move"], overclock: ["move"], swap: ["move", "supply"], phase_swap_tc: ["move", "status"], tremor_step: ["status", "move"],
-    spare_change: ["harvest"], power_share: ["harvest"], overdraft: ["harvest"], cash_out: ["harvest"], pay_dirt: ["harvest"], reap_the_rot: ["harvest"], kindle: ["harvest", "supply"], restore: ["heal", "harvest"],
+    cover: ["block"], intercept: ["block"], shield_wall: ["block"], stand_firm: ["block"],
+    stalk: ["move"], smoke_step: ["move"], undertow: ["move"], swap: ["move", "supply"], phase_swap_tc: ["move", "status"], tremor_step: ["status", "move"], void_pull: ["move", "status"], tidal_surge: ["move", "status"], dump_truck: ["supply", "move"],
+    spare_change: ["harvest"], pay_dirt: ["harvest"], reap_the_rot: ["harvest"], kindle: ["harvest", "supply"], restore: ["heal", "harvest"],
     rally: ["heal"], snack: ["heal"], mend: ["heal"], cleanse: ["heal"], perennial: ["heal"], cauterize: ["heal"], iron_supplement: ["heal"], wash_away: ["heal", "supply"], cold_pack: ["heal", "supply"],
-    contagion: ["status"], noxious_cloud: ["status"], virulence: ["status"], bait: ["status"], blood_thinner: ["status"], linger: ["status", "sabotage"], static_field: ["status", "sabotage"], mark: ["status", "supply"],
-    undertow: ["control"], void_pull: ["control", "status"], tidal_surge: ["control", "status"], dump_truck: ["supply", "control"],
-    bad_batch: ["sabotage"],
-    spring_tide: ["supply"], second_spring: ["supply"], rain_check: ["supply"], capacitor: ["supply"], ash_ledger: ["supply"], cold_storage: ["supply"], flash_freeze: ["supply"], long_winter: ["supply"],
+    contagion: ["status"], noxious_cloud: ["status"], bait: ["status"], blood_thinner: ["status"], linger: ["status"], static_field: ["status"], bad_batch: ["status"], mark: ["status", "supply"],
+    spring_tide: ["supply"], second_spring: ["supply"], rain_check: ["supply"], capacitor: ["supply"], ash_ledger: ["supply"],
 };
 const _INST_NONE = [];
 function cardArchetypes(id) {   // a card's archetypes: none, one or two
     const C = typeof id === "string" ? CARD_CHANCE[id] : id; if (!C) return _INST_NONE; if (C.arc !== undefined) return C.arc ? [].concat(C.arc) : _INST_NONE;
+    if (C.team) return _INST_NONE;   // (a TEAM card, a DIRECT one too: you play it, no follower does: "TEAM cards earn nothing")
     const key = typeof id === "string" ? id : _cbChanceId(C), T = key ? CARD_ARCS[key] : null; if (T) return T;
-    if (C.res || C.direct || C.twice || C.ap || C.dice || C.team) return _INST_NONE;
+    if (C.res || C.direct || C.twice || C.ap || C.dice) return _INST_NONE;
     return C.guard ? ["block"] : C.attack ? ["attack"] : _INST_NONE;   // (a card on a BLOCK, a card on an attack: that and nothing more, "side effects don't count")
 }
 function cardArchetype(id) { return cardArchetypes(id)[0] || null; }   // (its first: what a list sorts it under)
 function _instArcSelf(C, k) { return k === "block" ? !!(C.guard || C.cover || C.intercept || C.wall || C.firm) : k === "attack" ? !!C.tide : k === "move" ? !!(C.swap || C.smoke || C.stalk || C.phase) : false; }   // (the card is the action itself)
 function _cbEnergyAll(H) { const E = H && H.en; if (!E) return 0; let n = (E.hand ? E.hand.length : 0) + _cbStoreOf(H).length; if (E.on) for (const L of E.on.values()) n += L ? L.length : 0; return n; }   // (all the energy a side holds: hand, bank, creatures)
-// a round's count: by follower { archetype: { c: its cards, a: its actions } } for an order's archetypes; team: the TEAM cards' of those; cards: the cards of a result's archetype and of
-// HARVEST; res: the results that happened; paid: the archetypes paid this round; e0: the energy carried in; ctx0: the round's own "one tick" mark, where nothing nearer is at hand
-function _instArcFresh(e0) { return { by: new Map(), team: {}, cards: {}, res: {}, paid: {}, e0: e0 | 0, ctx0: {} }; }
-function _instArcSlot(A, f, k) { let r = A.by.get(f); if (!r) { r = {}; A.by.set(f, r); } return r[k] || (r[k] = { c: 0, a: 0 }); }
-function _instArcOn(A, k) {   // is the archetype's match made this round? the follower to say it over, true, or null
-    if (INSTINCT_ARC.order.indexOf(k) >= 0) { let act = null; for (const [f, r] of A.by) { const q = r[k]; if (!q) continue; if (q.c > 0 && q.a > 0) return f; if (q.a > 0) act = f; } return A.team[k] > 0 && act ? act : null; }
-    return k !== "harvest" && A.cards[k] > 0 && A.res[k] > 0 ? true : null;
+// a round's count: cards: each card played { id, f, arcs, got: what it caused, paid: the archetype it earned by }; acts: by follower, its orders { attack, block, move }; paid: by
+// archetype, the card that earned it this round; res: what happened for a robot and when (its cards are told after their work is done); ctx0: the round's own "one tick" mark
+function _instArcFresh() { return { cards: [], acts: new Map(), paid: {}, res: [], ctx0: {} }; }
+function _instArcActs(A, f) { let r = A.acts.get(f); if (!r) { r = { attack: 0, block: 0, move: 0 }; A.acts.set(f, r); } return r; }
+function _instArcOk(A, c, k) {   // has this card's archetype come true? it caused its result; or it is the action itself; or its follower made the order
+    if (c.got[k]) return true; if (INSTINCT_ARC.order.indexOf(k) < 0) return false; if (c.self[k]) return true; const r = c.f && A.acts.get(c.f); return !!r && r[k] > 0;
 }
-function _instArcSettle(I, tick, untick, drop) {   // what is owed paid, what no longer holds taken back
+function _instArcSettle(I, tick, untick, drop) {   // what no longer holds taken back, what is owed paid
     const A = I.arc; if (!A) return;
-    for (const k of INSTINCT_ARC.kinds) { if (k === "harvest") continue; const on = _instArcOn(A, k); if (on && !A.paid[k]) { A.paid[k] = true; tick(INSTINCT_ARC.tick, on === true ? null : on, k); } else if (!on && A.paid[k]) { A.paid[k] = false; untick(INSTINCT_ARC.tick, drop); } }
+    for (const k in A.paid) { const c = A.paid[k]; if (c && (A.cards.indexOf(c) < 0 || !_instArcOk(A, c, k))) { A.paid[k] = null; c.paid = null; untick(INSTINCT_ARC.tick, drop); } }
+    for (const c of A.cards) { if (c.paid) continue; for (const k of c.arcs) { if (A.paid[k] || !_instArcOk(A, c, k)) continue; A.paid[k] = c; c.paid = k; tick(INSTINCT_ARC.tick, c.f, k); break; } }   // (A CARD EARNS 1 AT MOST: the first of its archetypes)
 }
-function _instArcCard(I, f, id, by) {   // a card played (by: 1) or taken back (-1); f null: a TEAM card
+function _instResOf(X) { return X.instRes || (X.instRes = {}); }   // (what was caused while a card was placed or a turn played: the card that is placed there reads it)
+function _instArcCard(I, f, id, by) {   // a card played (by: 1) or taken back (-1)
     const C = CARD_CHANCE[id], L = C ? cardArchetypes(id) : _INST_NONE; if (!L.length) return false; const A = I.arc;
-    for (const k of L) {
-        if (INSTINCT_ARC.order.indexOf(k) < 0) { A.cards[k] = Math.max(0, (A.cards[k] || 0) + by); continue; }
-        if (C.team || !f) { A.team[k] = Math.max(0, (A.team[k] || 0) + by); continue; }
-        const q = _instArcSlot(A, f, k); q.c = Math.max(0, q.c + by); if (_instArcSelf(C, k)) q.a = Math.max(0, q.a + by);
-    }
-    return true;
+    if (by < 0) { for (let i = A.cards.length - 1; i >= 0; i--) if (A.cards[i].id === id && A.cards[i].f === f) { A.cards.splice(i, 1); return true; } return false; }
+    const X = I === _cb.inst ? _cb.instCtx || _cb.turn || null : null, self = {}; for (const k of L) self[k] = _instArcSelf(C, k);
+    const c = { id, f, arcs: L, got: X ? _instResOf(X) : {}, self, paid: null, at: _cbF() }; if (!X) for (const r of A.res) if (r.at === c.at && L.indexOf(r.k) >= 0) c.got[r.k] = true;   // (a robot's: what happened this same moment is its doing)
+    A.cards.push(c); return true;
 }
-function _instArcAct(I, f, k, by) { const q = _instArcSlot(I.arc, f, k); q.a = Math.max(0, q.a + by); }
-function _instArcKind(kind) { return kind === "basic" || kind === "move" || kind === "ult" ? "attack" : kind === "block" ? "block" : kind === "walk" ? "move" : null; }   // (an order's action; "move" is the Secondary's name in the code, "walk" the MOVE card's)
+function _instArcAct(I, f, k, by) { const r = _instArcActs(I.arc, f); r[k] = Math.max(0, r[k] + by); }
+function _instArcKind(kind, id) { return kind === "basic" || kind === "ult" ? "attack" : kind === "move" ? (typeof techSecondIs === "function" && techSecondIs(id) ? null : "attack") : kind === "block" ? "block" : kind === "walk" ? "move" : null; }   // (an order's action; "move" is the Secondary's name in the code, "walk" the MOVE card's; a Technician's tool is no attack: "only real attacks")
 // ONE TICK AN ATTACK OR A CARD: what is at hand (a card being placed, else the turn being played, else the round's own) is marked once a side has earned in it
 function _instCtx(H) { const I = H === _cb ? _cb.inst : H && H.inst; return _cb.instCtx || _cb.turn || (I && I.arc && I.arc.ctx0) || null; }
 function _instCtxUse(H) { const X = _instCtx(H); if (X) X[H === _cb ? "instYou" : "instRob"] = true; }
-function _instPlainOk(H) { const X = _instCtx(H), k = H === _cb ? "instYou" : "instRob"; if (X && X[k]) return false; if (X) X[k] = true; return true; }   // (a plain tick: may it be earned here? once, and not after a match)
+function _instPlainOk(H) {   // a plain tick: may it be earned here? once, not after a match, and not by a card that can still earn by an archetype of its own this round (A CARD EARNS 1 AT MOST)
+    const X = _instCtx(H), k = H === _cb ? "instYou" : "instRob"; if (X && X[k]) return false;
+    if (H === _cb && X && X.card) { const P = (_cb.inst.arc && _cb.inst.arc.paid) || {}; if (cardArchetypes(X.card).some(a => !P[a])) return false; }
+    if (X) X[k] = true; return true;
+}
 function _instSide(H) {   // a side's Instinct and how it is paid: yours, or the robot's
     if (H === _cb) return { I: _cb.inst, tick: _instArcTick, untick: instinctUntick };
     return H && H.inst && typeof circuitArcTick === "function" ? { I: H.inst, tick: circuitArcTick, untick: circuitInstUntick } : null;
 }
 function _instArcTick(n, f, k) { _instCtxUse(_cb); instinctTick(n, f || _cbSquad().find(_cbAlive) || null, INSTINCT_ARC.label[k]); }
 function instinctAction(f, kind, id) {   // a card played or an order made in your round
-    if (!instinctOn() || !f || (typeof player !== "undefined" && f === player)) return; const I = _cb.inst; if (!I.arc) I.arc = _instArcFresh(_cbEnergyAll(_cb));
-    if (kind === "chance") { if (!_instArcCard(I, f, id, 1)) return; } else { const k = _instArcKind(kind); if (!k) return; _instArcAct(I, f, k, 1); }
+    if (!instinctOn() || !f || (typeof player !== "undefined" && f === player)) return; const I = _cb.inst; if (!I.arc) I.arc = _instArcFresh();
+    if (kind === "chance") { if (!_instArcCard(I, f, id, 1)) return; } else { const k = _instArcKind(kind, id); if (!k) return; _instArcAct(I, f, k, 1); }
     _instArcSettle(I, _instArcTick, instinctUntick, false);
 }
 function instinctUnaction(f, kind, id, drop) {   // a card taken back (TAKING A TACTIC CARD BACK), or an attack a block held against (drop: a level may be lost, A BLOCKED ATTACK)
     if (!instinctOn() || !f || (typeof player !== "undefined" && f === player)) return; const I = _cb.inst; if (!I.arc) return;
-    if (kind === "chance") { if (!_instArcCard(I, f, id, -1)) return; } else { const k = _instArcKind(kind); if (!k) return; _instArcAct(I, f, k, -1); }
+    if (kind === "chance") { if (!_instArcCard(I, f, id, -1)) return; } else { const k = _instArcKind(kind, id); if (!k) return; _instArcAct(I, f, k, -1); }
     _instArcSettle(I, _instArcTick, instinctUntick, !!drop);
 }
-function instinctTeamCard(id) {   // a TEAM card played by you (_cbTcSpend): its archetype waits for a follower's action, a result, or HARVEST's count
-    if (!instinctOn() || !CARD_CHANCE[id] || !CARD_CHANCE[id].team) return; const I = _cb.inst; if (!I.arc) I.arc = _instArcFresh(_cbEnergyAll(_cb));
-    if (_instArcCard(I, null, id, 1)) _instArcSettle(I, _instArcTick, instinctUntick, false);
-}
-function instinctResult(H, k) {   // a result happened for a side (H: _cb yours, _cb.rob the robot's): "heal", "status", "control", "supply", "sabotage"
-    if (!instinctOn() || !H || INSTINCT_ARC.result.indexOf(k) < 0) return; const S = _instSide(H); if (!S || !S.I) return; const A = S.I.arc || (S.I.arc = _instArcFresh(_cbEnergyAll(H)));
-    A.res[k] = (A.res[k] || 0) + 1; _instArcSettle(S.I, S.tick, S.untick, false);
+function instinctResult(H, k) {   // something was really caused for a side (H: _cb yours, _cb.rob the robot's): "harvest", "heal", "status", "supply", "move" (an enemy moved)
+    if (!instinctOn() || !H || INSTINCT_ARC.kinds.indexOf(k) < 0) return; const S = _instSide(H); if (!S || !S.I) return; const A = S.I.arc || (S.I.arc = _instArcFresh());
+    if (H === _cb) { const X = _cb.instCtx || _cb.turn; if (!X) return; _instResOf(X)[k] = true; }   // (yours: the card being placed, or played as this turn, caused it)
+    else { const at = _cbF(); A.res.push({ k, at }); for (const c of A.cards) if (c.at === at && c.arcs.indexOf(k) >= 0) c.got[k] = true; }   // (a robot's: the card it plays this same moment)
+    _instArcSettle(S.I, S.tick, S.untick, false);
 }
 function instinctHealed(t) { if (!t || typeof _cb === "undefined" || _cb.phase !== "on") return; const mine = _cbSquad().indexOf(t) >= 0, theirs = !mine && _cb.rob && _cb.foes.indexOf(t) >= 0; if (mine) instinctResult(_cb, "heal"); else if (theirs) instinctResult(_cb.rob, "heal"); }   // (js/combat.js healUnit, _cbTcWash: one of a side's really healed, or a harmful status off it)
 function _instOther(H) { return H === _cb ? _cb.rob || null : _cb; }   // (the other side's holder)
-function instinctRoundArc() {   // a round of yours begins (_cbYourTurn, before its draw): HARVEST settled, then the round's count anew
-    const I = _cb.inst; if (!I) return; const E = _cbEnergyAll(_cb), A = I.arc;
-    if (A && A.cards.harvest > 0 && E > A.e0 && instinctOn()) { const at = _cbSquad().find(_cbAlive) || null; instinctTick(INSTINCT_ARC.tick, at, INSTINCT_ARC.label.harvest); _cbLogAdd("HARVEST \u00b7 YOU END THE ROUND WITH MORE ENERGY THAN YOU BEGAN IT \u00b7 +" + INSTINCT_ARC.tick + " INSTINCT", "you"); }
-    I.arc = _instArcFresh(E);
-}
+function instinctCtxOf(X, fn) { const X0 = _cb.instCtx; _cb.instCtx = X || X0; try { return fn(); } finally { _cb.instCtx = X0; } }   // (a card's later half, a pick made after it was placed: js/cardburn.js: what it causes is still that card's)
+function instinctRoundArc() { const I = _cb.inst; if (I) I.arc = _instArcFresh(); }   // (a round of yours begins, _cbYourTurn: the round's count anew)
 function instinctUntick(n, drop) {   // ticks taken back (no lower than the levels already claimed; drop: down to the start, A BLOCKED ATTACK's)
     if (!instinctOn() || !(n > 0)) return;
     const I = _cb.inst, P = INSTINCT.perLevel, S = INSTINCT.start, t = Math.max(drop ? 0 : (I.level - S - I.pending) * P, (I.level - S) * P + I.ticks - n), L = Math.floor(t / P + 1e-9) + S; I.pending -= I.level - L; I.level = L; I.ticks = Math.max(0, t - (L - S) * P); _cbRefresh();
@@ -3549,7 +3549,7 @@ function instinctJellyPushed(t) {
     else if (by === "you" && _cb.rob && _cb.foes.indexOf(t) >= 0 && typeof circuitInstTick === "function") circuitInstTick(INSTINCT_JELLY, t);
 }
 function instinctStatus(t, kind) { if (!instinctOn() || !t || t.dead) return; if (t._cbBlock && _cb.turn && _cb.turn.blocked) return;   /* (A BLOCKED ATTACK: its status on the blocker earns nothing, 2026-12-20) */
-    const res = kind === "knockback" ? "control" : "status";   // (ARCHETYPES: an enemy moved is CONTROL's result, a status put on STATUS's; then the plain tick, ONE TICK AN ATTACK OR A CARD)
+    const res = kind === "knockback" ? "move" : "status";   // (ARCHETYPES: an enemy moved, a status put on: what the card being played caused; then the plain tick, ONE TICK AN ATTACK OR A CARD)
     if (_cb.foes.indexOf(t) >= 0) { instinctResult(_cb, res); if (_instPlainOk(_cb)) instinctTick(INSTINCT.status, t); }
     else if (_cb.rob && _cb.squad && _cb.squad.indexOf(t) >= 0) { instinctResult(_cb.rob, res); if (_instPlainOk(_cb.rob) && typeof circuitInstTick === "function") circuitInstTick(INSTINCT.status, t); } }   // (a harmful status on one of yours: a Circuit robot's Instinct)   // (a harmful status landed on an enemy of the battle: half)
 // THE CHOICE, after the enemies' phase (§2.5 rule 20): REMOVED 2026-12-19 (the owner: "No choice, just draw"): a level earned is only one more card a round, in the deck's order.
@@ -4708,7 +4708,7 @@ function cardBattlePiles() {   // your deck and discard pile, for the screen (js
 function _cbShuffleCheck() { const E = _cb.en, T = _cb.tc; if (!E || !T) return; if (cardBattleOneHand()) { if (T.hand.indexOf("shuffle") >= 0) T.hand = T.hand.filter(id => id !== "shuffle"); return; }   /* (no SHUFFLE card) */ const want = !E.pool.length && !T.pool.length && (E.pool.length + T.used.length > 0), has = T.hand.indexOf("shuffle") >= 0;   // (the SHUFFLE card is in the hand only once the deck is empty, both kinds, and something is used to bring back: the owner, 2026-12-20, "Only when the deck is empty"; it was, from 2026-12-05: while the hand held no other tactic card, "It only appears whenever you have no other tactic cards"; before that, once either kind's pool ran out)
     if (want && !has) T.hand.push("shuffle"); else if (!want && has) T.hand = T.hand.filter(id => id !== "shuffle"); }
 function _cbShuffleBack() { const E = _cb.en, T = _cb.tc; _cbEnUnmade(); _cbPileShuffle(_cb, E.pool, T.pool.concat(T.used)); E.used = []; T.used = []; T.hand = T.hand.filter(id => id !== "shuffle"); }   // (what was left in the deck and the used cards, together, shuffled; the energy paid is gone, ENERGY FROM INSTINCT, 2026-12-20)
-function _cbTcSpend(id, way, off) { const T = _cb.tc, i = T.hand.indexOf(id); if (i < 0) return false; T.hand.splice(i, 1); instinctTeamCard(id);   /* (ARCHETYPES: a TEAM card of yours) */ if (id !== "shuffle") { if (way === "here") cardHereSpent(_cb, id); if (cardPlayBurns(id, way)) cardBurnAdd(_cb, id); else if (way === "refill") (T.back = T.back || []).push(id); else T.used.push(id); cardRoundAdd(_cb, id, off); _cbShuffleCheck(); _cbMarketUse(marketTacticKey(id), 1); } return true; }   // (THE CARD MARKET: a tactic card played is used)   // (the last tactic card played: SHUFFLE comes at once)
+function _cbTcSpend(id, way, off) { const T = _cb.tc, i = T.hand.indexOf(id); if (i < 0) return false; T.hand.splice(i, 1); if (id !== "shuffle") { if (way === "here") cardHereSpent(_cb, id); if (cardPlayBurns(id, way)) cardBurnAdd(_cb, id); else if (way === "refill") (T.back = T.back || []).push(id); else T.used.push(id); cardRoundAdd(_cb, id, off); _cbShuffleCheck(); _cbMarketUse(marketTacticKey(id), 1); } return true; }   // (THE CARD MARKET: a tactic card played is used)   // (the last tactic card played: SHUFFLE comes at once)
 function _cbTcBack(id, way, rnd) { if (!id) return; const T = _cb.tc; cardRoundBack(_cb, id, rnd); if (cardPlayBurns(id, way)) cardBurnBack(_cb, id); else { const L = way === "refill" ? T.back || [] : T.used, i = L.lastIndexOf(id); if (i >= 0) L.splice(i, 1); } T.hand.push(id); if (way === "here") cardHereUnspent(_cb, id); _cbShuffleCheck(); if (id !== "shuffle") _cbMarketUse(marketTacticKey(id), -1); }   // (taken back: not used after all)   // (a card back in the hand: SHUFFLE goes)
 function _cbDeckCards(f, all) {   // its cards with the deck: its own (its BLOCK among them since 2026-12-11) and the hand's tactic cards, each with whether it can play it now and why not
     const acted = !!(_cb.turn && _cb.acted && _cbSpent(f)), yours = !!_cb.turn && (_cb.turn.who === "you" || _cb.turn.who === "act"), role = _cbRole(f), col = _cbCol(f), out = [], T = _cb.tc;
@@ -4886,7 +4886,7 @@ function _cbDischarge(f, t, m, raw) {
     return n;
 }
 // energy MADE by a card (KINDLE, RESTORE), not drawn from the deck: counted, so SHUFFLE never puts it in the deck (_cbShuffleBack)
-function _cbEnMake(f, el) { const E = _cb.en; if (!E || !f || typeof energyCardOk !== "function" || !energyCardOk(el)) return false;   /* (NEUTRAL too: a follower with no element's own, §9.31) */ let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } a.push(el); E.made[el] = (E.made[el] || 0) + 1; if (typeof diceKitEnergy === "function") diceKitEnergy(f, el); return true; }
+function _cbEnMake(f, el) { const E = _cb.en; if (!E || !f || typeof energyCardOk !== "function" || !energyCardOk(el)) return false; instinctResult(_cb, "harvest");   /* (ARCHETYPES: energy really made, HARVEST's) */   /* (NEUTRAL too: a follower with no element's own, §9.31) */ let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } a.push(el); E.made[el] = (E.made[el] || 0) + 1; if (typeof diceKitEnergy === "function") diceKitEnergy(f, el); return true; }
 function _cbEnUnmade() { const E = _cb.en; if (!E || !E.made) return; for (const el in E.made) { let n = E.made[el] | 0; for (let i = E.used.length - 1; i >= 0 && n > 0; i--) if (E.used[i] === el) { E.used.splice(i, 1); n--; } E.made[el] = n; } }
 // STALK: its next basic hit on that enemy this round, a quarter more (js/helpers.js applyDamage); spent by it
 function cardBattleStalk(s, t) { const k = s && s._cbStalk, T = _cb.turn; if (!k || _cb.dis || _cb.phase !== "on") return 1; if (!(k.r === _cb.round || (!!CARD_BATTLE.typed && k.r === _cb.round - 1)) || k.foe !== t || !(T && T.who === "act" && T.f === s && T.kind === "basic")) return 1; s._cbStalk = null; return k.bonus; }
@@ -5120,7 +5120,7 @@ function cardBattleAshPick(id, kind) {   // (kind "energy": an energy card of th
     _cbLogAdd(_cbLogName(f) + " \u00b7 ASH LEDGER \u00b7 " + gone + " GONE FOR THIS BATTLE \u00b7 DREW " + drew, "tactic", { fx: CARD_CHANCE.ash_ledger.fx });
     cardBattleTacticPop(f, "ash_ledger"); instinctAction(f, "chance", "ash_ledger"); _cbRefresh(); return true;
 }
-function _cbTcPlace(f, id, target, on) { const X0 = _cb.instCtx; _cb.instCtx = {}; try { return _cbTcPlace0(f, id, target, on); } finally { _cb.instCtx = X0; } }   // (ARCHETYPES, ONE TICK AN ATTACK OR A CARD: what this card earns, at most once)
+function _cbTcPlace(f, id, target, on) { const X0 = _cb.instCtx; _cb.instCtx = { card: id }; try { return _cbTcPlace0(f, id, target, on); } finally { _cb.instCtx = X0; } }   // (ARCHETYPES, ONE TICK AN ATTACK OR A CARD: what this card earns, at most once)
 function _cbTcPlace0(f, id, target, on) {   // a tactic card of the hand placed on `f` (dropped on it, or from its column on `target`): true when it was
     const way = cardWay(id), T0 = _cb.turn; let C = cardFeedCard(cardWayCard(id, way), _cb.feeding); if (!C || !T0 || T0.who !== "you" || !_cbAlive(f) || _cbSquad().indexOf(f) < 0) return false;
     const say = w => { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
@@ -5227,7 +5227,7 @@ function _cbTcPlace0(f, id, target, on) {   // a tactic card of the hand placed 
         what = C.name + " \u00b7 " + n + (n === 1 ? " ENEMY" : " ENEMIES") + (gone ? " \u00b7 " + gone + (gone === 1 ? " CARD" : " CARDS") + " BURNED" : "");
     } else if (pick) {   // a card on one enemy
         if (C.reap) { const n = _cbTcWash(pick), want = Math.min(3, n); let got = 0;   // (REAP THE ROT: every harmful status off it, 1 bank energy of the caster's element each, at most 3, within the cap)
-            for (let i = 0; i < want; i++) if (_cb.en.hand.length < cardBattleBankCap()) { _cb.en.hand.push(f.element); got++; }
+            for (let i = 0; i < want; i++) if (_cb.en.hand.length < cardBattleBankCap()) { _cb.en.hand.push(f.element); got++; } if (got) instinctResult(_cb, "harvest");   /* (ARCHETYPES: REAP THE ROT's energy) */
             what = C.name + " \u00b7 " + n + (n === 1 ? " STATUS" : " STATUSES") + " OFF \u00b7 +" + got + " ENERGY TO YOUR " + _cbEnWhere() + (got < want ? " \u00b7 " + (want - got) + " LOST: THE " + _cbEnWhere() + " IS FULL" : ""); word(pick, "REAPED", elCol); ring(pick, elCol); }
         else if (C.linger) { let n = 0; for (const k of _CB_HARM) if (pick[k] > 0) { pick[k] += N * C.linger; n++; } if (n) instinctResult(_cb, "status");   /* (ARCHETYPES: a status made longer is STATUS's result) */ const d = C.dump ? cardDump(f, Math.min(C.dump, n), C.name) : 0; what = "LINGER \u00b7 " + n + (n === 1 ? " STATUS" : " STATUSES") + " A TURN LONGER" + (d ? " \u00b7 " + d + (d === 1 ? " CARD" : " CARDS") + " DUMPED" : "") + cardWaySay(C); word(pick, "LINGER", elCol); }
         if (C.contagion) { let n = 0; for (const e of live) if (e !== pick && _cbHexDist(e, pick) <= 1) { _cbTcStatus(e, "poison", C.turns); n++; if (typeof statusComboSay === "function") statusComboSay(e, "contagion"); } what = "CONTAGION \u00b7 " + n + (n === 1 ? " ENEMY" : " ENEMIES") + " POISONED" + cardWaySay(C); }

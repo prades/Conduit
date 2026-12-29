@@ -355,7 +355,7 @@ function _ciAttack(f, kind, id) {
 const _CI_HARM = /\[\[(POISONED|SOAKED|BURNING|BLEEDING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|PUSH|PULL)\]\]/;
 function cardInfoArcs(c) {   // the archetypes a card is of, or the one a follower's own card is the action of
     if (c.k === "tactic") return typeof cardArchetypes === "function" ? cardArchetypes(c.id) : [];
-    if (c.k === "attack") { const k = typeof _instArcKind === "function" ? _instArcKind(c.kind) : null; return k ? [k] : []; }
+    if (c.k === "attack") { const k = typeof _instArcKind === "function" ? _instArcKind(c.kind, c.id) : null; return k ? [k] : []; }   // (a Technician's tool: no attack)
     return [];
 }
 // the statuses a card puts on enemies: each newly on one is +1 (js/cardbattle.js instinctStatus)
@@ -367,14 +367,15 @@ function _ciHarms(c, face) {
 }
 function _ciInstinct(c, face) {
     const d = c.k === "tactic" ? tacticDef(c.id) : null;
+    if (d && d.team) return "Does not count: you play it, not a follower.";
     if (c.k === "option") return "Does not count: the cube plays it.";
     if (c.k === "equip" || c.k === "energy") return "";
     const L = cardInfoArcs(c), A = typeof INSTINCT_ARC !== "undefined" ? INSTINCT_ARC : null, out = [], guard = (d && d.guard) || (c.k === "attack" && c.kind === "block");
     if (d && !L.length) out.push("No archetype: it earns no Instinct by itself.");
-    else if (d && A) for (const k of L) { const N = A.label[k];
-        out.push(A.when[k] ? N + " card: +1 " + A.when[k] + "." : d.team ? N + " card: +1 when one of your followers " + A.does[k] + " this round." : d.attack ? "ATTACK card: +1 with the attack it is on, unless that is blocked." : typeof _instArcSelf === "function" && _instArcSelf(d, k) ? N + " card: +1 as it is played. It is the action itself." : N + " card: +1 if its follower also " + A.does[k] + " this round."); }
+    else if (d && A) for (const k of L) { const N = A.label[k], self = typeof _instArcSelf === "function" && _instArcSelf(d, k);
+        out.push(d.attack ? "ATTACK card: +1 with the attack it is on, unless that is blocked." : self ? N + " card: +1 as it is played. It is the action itself." : k === "move" && (d.pull || d.push) ? "MOVE card: +1 " + A.when.move + "." : A.does[k] ? N + " card: +1 if its follower also " + A.does[k] + " this round." : N + " card: +1 " + A.when[k] + "."); }
     else if (c.k === "attack" && L.length && A) { if (c.kind === "walk") out.push("+1 when it ends nearer the closest enemy."); out.push("+1 with " + (L[0] === "attack" ? "an" : "a") + " " + A.label[L[0]] + " card on this follower this round."); }
-    if (d && L.length) out.push("Each archetype pays once a round.");
+    if (d && L.length) out.push((L.length > 1 ? "The card earns 1 at most. " : "") + "Each archetype pays once a round.");
     if (!d && _ciHarms(c, face)) out.push("+1 if it puts a new status on an enemy or moves one: 1 an attack at most.");   // (ONE TICK AN ATTACK OR A CARD; a card's own status earns through its archetype or not at all beyond that 1)
     if (guard) out.push("+1 for each hit it blocks" + (c.f && typeof equipSubclassOf === "function" && equipSubclassOf(c.f) === "spinelegged" ? ", 2 for this one." : " (2 if Spine-legged)."));
     return out.join(" ");
@@ -383,7 +384,7 @@ function _ciInstinct(c, face) {
 function _ciPairs(c) {
     if (typeof _cb === "undefined" || _cb.phase !== "on" || !(typeof instinctOn === "function" && instinctOn()) || typeof INSTINCT_ARC === "undefined") return "";
     const L = cardInfoArcs(c), A = _cb.inst && _cb.inst.arc; if (!L.length) return ""; const done = L.filter(k => A && A.paid[k]).map(k => INSTINCT_ARC.label[k]);
-    if (done.length) return _ciList(done, "and") + (done.length > 1 ? " are" : " is") + " earned already this round.";
+    if (done.length && (c.k === "attack" || done.length === L.length)) return _ciList(done, "and") + (done.length > 1 ? " are" : " is") + " earned already this round.";   // (a card of two with one still open can still earn)
     if (c.k !== "attack") return "";
     const out = [], hand = (_cb.tc && _cb.tc.hand) || [];
     for (const id of hand) { const d = tacticDef(id); if (d && !d.team && cardArchetypes(id).indexOf(L[0]) >= 0 && out.indexOf(d.name) < 0) out.push(d.name); }

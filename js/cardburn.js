@@ -76,7 +76,7 @@ function cardBurnBack(H, id) { const T = H.tc, i = (T.gone || []).lastIndexOf(id
 function cardBurnTop(H, n) {   // the top n cards of a deck burned, by the other side (energy or not); the cards, by name
     if (!H || !H.en || !H.tc || H.en.gives) return []; const P = _cbPileSync(H), out = [];
     for (let i = 0; i < n && P.length; i++) { const e = P.pop() === "e", id = e ? H.en.pool.pop() : H.tc.pool.pop(); (H.tc.gone = H.tc.gone || []).push(id); out.push(_cbDullName(e ? "energy" : "tactic", id)); }
-    if (out.length && typeof instinctResult === "function") instinctResult(_instOther(H), "sabotage");   // (ARCHETYPES, js/cardbattle.js: a card of a deck burned by the other side is that side's SABOTAGE)
+    if (out.length && typeof instinctResult === "function") instinctResult(_instOther(H), "status");   // (ARCHETYPES, js/cardbattle.js: a card of a deck burned by the other side is that side's STATUS, since SABOTAGE was merged into it)
     return out;
 }
 function cardBurnList(H) { const o = { energy: [], tactic: [] }; for (const id of (H && H.tc && H.tc.gone) || []) (typeof tacticIs === "function" && tacticIs(id) ? o.tactic : o.energy).push(id); return o; }
@@ -111,7 +111,7 @@ function cardDumpTop(H, n) {   // the top n cards of a deck to its discard pile;
 }
 function cardFoeDeck(u) { return !cardWaysOn() ? null : _cb.foes && _cb.foes.indexOf(u) >= 0 ? _cb : _cb.rob || null; }   // (the other side's cards, from one of a side's creatures; an enemy with no deck: null)
 function cardDump(source, n, name) {   // one of a side's makes the other side dump: said in the log, and over the one that did it; how many went
-    const H = cardFoeDeck(source), L = n > 0 ? cardDumpTop(H, n) : []; if (!L.length) return 0; if (typeof instinctResult === "function") instinctResult(_instOther(H), "sabotage");   /* (ARCHETYPES: SABOTAGE) */ const mine = H !== _cb, w = L.length + (L.length === 1 ? " CARD" : " CARDS");
+    const H = cardFoeDeck(source), L = n > 0 ? cardDumpTop(H, n) : []; if (!L.length) return 0; if (typeof instinctResult === "function") instinctResult(_instOther(H), "status");   /* (ARCHETYPES: a card dumped from the other side's deck is STATUS's) */ const mine = H !== _cb, w = L.length + (L.length === 1 ? " CARD" : " CARDS");
     _cbLogAdd(name + " \u00b7 " + w + " OF " + (mine ? H.name + "'S" : "YOUR") + " DECK DUMPED \u00b7 " + L.join(", "), mine ? "you" : "foe");
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: (mine ? "" : "YOUR DECK: ") + w + " DUMPED", color: "#a8ff4a", size: 14, life: 80, vy: -0.04 });
     return L.length;
@@ -241,11 +241,11 @@ function cardIceWhy(id) {   // why no card of yours can go on ice now ("" when o
     const n = cardIceN(_cb), cap = cardIceCap(_cb); if (n >= cap) return cap > 1 ? "THE ICE IS FULL \u00b7 " + n + " OF " + cap : "A CARD IS ON ICE ALREADY";
     if (cardIceBank(_cb) <= n) return "NEEDS " + (n ? "ANOTHER " : "") + "ICE ENERGY IN YOUR BANK"; return _cb.en.hand.length || cardFreeHand(_cb, id).length ? "" : "NO OTHER CARD TO PUT ON ICE";
 }
-function cardIceOffer(f, keep, draw) { if (!cardWaysOn() || cardIceWhy(null)) return ""; _cb.ashPick = { f, round: _cb.round, id: "on_ice", ice: true, keep: keep || null, draw: draw | 0 }; return " \u00b7 TAP ICE ON A CARD"; }   // (draw: FLASH FREEZE's card in its place)
+function cardIceOffer(f, keep, draw) { if (!cardWaysOn() || cardIceWhy(null)) return ""; _cb.ashPick = { f, round: _cb.round, id: "on_ice", ice: true, keep: keep || null, draw: draw | 0, instX: _cb.instCtx || null };   /* (instX: the card that offers it, ARCHETYPES: what the pick causes is that card's) */ return " \u00b7 TAP ICE ON A CARD"; }   // (draw: FLASH FREEZE's card in its place)
 function cardIcePicking() { const P = _cb.ashPick; return !!P && !!P.ice && P.round === _cb.round && _cwPlanning(); }
 function cardIceNone() { if (!cardIcePicking()) return false; _cb.ashPick = null; _cb.say = { text: "NO CARD PUT ON ICE", until: _cbF() + 90 }; _cbRefresh(); return true; }
 function cardIcePick(kind, id) {   // an ICE chip tapped
-    const P = _cb.ashPick; if (!cardIcePicking()) { _cb.ashPick = null; return false; } const c = cardIcePut(_cb, kind === "energy" ? "energy" : "tactic", id); if (!c) return false;
+    const P = _cb.ashPick; if (!cardIcePicking()) { _cb.ashPick = null; return false; } const c = instinctCtxOf(P.instX, () => cardIcePut(_cb, kind === "energy" ? "energy" : "tactic", id)); if (!c) return false;
     c.keep = P.keep; _cb.ashPick = null; _cbShuffleCheck(); const nm = _cbDullName(kind, id); let drew = "";
     if (P.draw > 0) { const by = _cbSquad().find(u => u && _cbAlive(u)) || null, k = by && typeof cardDraw === "function" ? cardDraw(by, P.draw, "FLASH FREEZE") : 0; drew = " \u00b7 " + (k ? k + " DRAWN" : "NOTHING TO DRAW"); _cbUndoNote("final", { name: "FLASH FREEZE" }); }   // (FLASH FREEZE: a card in its place; a card drawn is not taken back)
     else _cbUndoNote("iced", { rec: c, P });
@@ -316,7 +316,7 @@ function cardHereTake(id) {   // yours, tapped in the pile: it stands with the h
 function cardHerePut() { const id = (_cb.tc.here || [])[0]; if (!id || !_cwPlanning() || !cardHereBack(_cb)) return false; _cb.say = { text: _cbDullName("tactic", id) + " \u00b7 BACK IN YOUR DISCARD PILE", until: _cbF() + 90 }; _cbRefresh(); return true; }
 
 function cardTradeWhy(H, not) { return !cardFreeHand(H, not).length && !H.en.hand.length ? "NO OTHER CARD TO TRADE" : cardPileOld(H).length ? "" : cardDiscardN(H) ? "ONLY THIS ROUND'S CARDS ARE IN YOUR DISCARD PILE" : "YOUR DISCARD PILE IS EMPTY"; }   // (LOST AND FOUND with nothing to do: refused, never wasted)
-function cardTradeOffer(f, keep) { if (!cardWaysOn() || cardTradeWhy(_cb, null)) return ""; _cb.ashPick = { f, round: _cb.round, id: "trade", trade: true, keep: keep || null, give: null }; return " \u00b7 TAP GIVE ON A CARD TO TRADE"; }
+function cardTradeOffer(f, keep) { if (!cardWaysOn() || cardTradeWhy(_cb, null)) return ""; _cb.ashPick = { f, round: _cb.round, id: "trade", trade: true, keep: keep || null, give: null, instX: _cb.instCtx || null }; return " \u00b7 TAP GIVE ON A CARD TO TRADE"; }
 function cardTradePicking() { const P = _cb.ashPick; return !P || !P.trade || P.round !== _cb.round || !_cwPlanning() ? "" : P.give ? "take" : "give"; }   // (which half of it is waited for)
 function cardTradeNone() { if (!cardTradePicking()) return false; _cb.ashPick = null; _cb.say = { text: "NOTHING TRADED", until: _cbF() + 90 }; _cbRefresh(); return true; }
 function cardTradeGive(kind, id) {   // GIVE tapped: the card to give up; the pile opens to pick from (js/cardfan.js)
@@ -328,7 +328,7 @@ function cardTradeDo(H, give, got) {   // the two cards change places; true when
 }
 function cardTradeTake(kind, id) {   // a card of the pile tapped: the trade made
     const P = _cb.ashPick; if (cardTradePicking() !== "take") return false; const rec = { give: P.give, got: { kind: kind === "energy" ? "energy" : "tactic", id } };
-    if (!cardTradeDo(_cb, rec.give, rec.got)) { _cb.say = { text: _cbDullName(kind, id) + " \u00b7 IT WENT THERE THIS ROUND", until: _cbF() + 120 }; _cbRefresh(); return false; }
+    if (!instinctCtxOf(P.instX, () => cardTradeDo(_cb, rec.give, rec.got))) { _cb.say = { text: _cbDullName(kind, id) + " \u00b7 IT WENT THERE THIS ROUND", until: _cbF() + 120 }; _cbRefresh(); return false; }
     _cb.ashPick = null; if (P.keep) P.keep.traded = rec; _cbShuffleCheck(); _cbUndoNote("trade", { rec, P }); const a = _cbDullName(rec.give.kind, rec.give.id), b = _cbDullName(rec.got.kind, rec.got.id);
     _cb.say = { text: a + " TRADED FOR " + b, until: _cbF() + 120 }; _cbLogAdd("YOU TRADE " + a + " FOR " + b, "you"); _cbRefresh(); return true;
 }
@@ -348,7 +348,7 @@ function cardFluxUndo(u) {   // (a trade undone: the offer stands again)
 // No robot plays them (docs/FACILITY-CIRCUIT.md §4)
 function cardHomeN(H, own) { return H && H.tc ? Math.max(0, (H.tc.home | 0) + cardBackN(H) - (own ? 1 : 0)) : 0; }   // (own: PERENNIAL itself, played as REFILL)
 function cardSpringShare(C, H) { return Math.min(C.springMax, C.spring * cardHomeN(H, C.way === "refill")); }
-function cardPickOffer(f, keep, C) { if (!cardWaysOn() || !cardPileOld(_cb).length) return ""; (_cb.picks = _cb.picks || []).push({ f, round: _cb.round, n: C.pick, name: C.name, keep: keep || null, marks: [], fresh: true }); return " \u00b7 PICK UP TO " + C.pick; }
+function cardPickOffer(f, keep, C) { if (!cardWaysOn() || !cardPileOld(_cb).length) return ""; (_cb.picks = _cb.picks || []).push({ instX: _cb.instCtx || null, f, round: _cb.round, n: C.pick, name: C.name, keep: keep || null, marks: [], fresh: true }); return " \u00b7 PICK UP TO " + C.pick; }
 function cardPicking() { const P = (_cb.picks || [])[0]; return P && P.round === _cb.round && _cwPlanning() ? P : null; }   // (the offer that waits for its cards)
 function cardPickN(P, kind, id) { return P.marks.filter(m => m[0] === kind && m[1] === id).length; }
 function cardPickTap(kind, id) {   // a card of the pile tapped: marked, once more if there are more of it, else its marks off
@@ -370,8 +370,7 @@ function cardPickUndoLive(u) { const R = _cb.tc.rec || []; return u.rec.length >
 function cardPickUndo(u) { if (!cardPickUndoLive(u)) return false; _cwPickBack(u.rec); if (u.P.keep) u.P.keep.picked = null; u.P.fresh = true; (_cb.picks = _cb.picks || []).unshift(u.P); return true; }   // (the offer stands again, its marks as they were)
 function cardPickRefund(r) { _cb.picks = (_cb.picks || []).filter(P => P.keep !== r); if (r.picked && r.picked.length) _cwPickBack(r.picked); r.picked = null; }   // (its card taken back: js/cardbattle.js cardBattleTcRefund)
 function cardPickFlush() {   // your round plays out: what is marked taken, and all of it into the deck, said in the log
-    const T = _cb.tc; for (const P of (_cb.picks || []).slice()) if (P.round === _cb.round && T) _cwPickTake(P); _cb.picks = []; const L = T && T.rec; if (!L || !L.length) return 0; T.rec = [];
-    if (typeof instinctResult === "function") instinctResult(_cb, "supply");   /* (ARCHETYPES: SECOND SPRING's picks) */
+    const T = _cb.tc; for (const P of (_cb.picks || []).slice()) if (P.round === _cb.round && T) { const n0 = (T.rec || []).length; _cwPickTake(P); if ((T.rec || []).length > n0) instinctCtxOf(P.instX, () => instinctResult(_cb, "supply")); }   /* (ARCHETYPES: SECOND SPRING's picks are that card's doing) */ _cb.picks = []; const L = T && T.rec; if (!L || !L.length) return 0; T.rec = [];
     for (const m of L) cardDeckIn(_cb, m[0] === "energy" ? "e" : "t", m[1]); _cbLogAdd(_cwCards(L.length) + " YOU PICKED BACK INTO YOUR DECK \u00b7 " + L.map(m => _cbDullName(m[0], m[1])).join(", "), "you"); return L.length;
 }
 function cardTradeRefund(r) { const P = _cb.ashPick; if (P && P.trade && P.keep === r) _cb.ashPick = null; if (r.traded) { _cwTradeBack(r.traded); r.traded = null; } }   // (LOST AND FOUND taken back: js/cardbattle.js cardBattleTcRefund, which refuses first when it cannot be)
@@ -400,7 +399,7 @@ function _cwDigOut(H, c) {   // one leaves the pile it is in for H's: the newest
 }
 function cardDig(source, n, name) {   // one of a side's digs for its side: said in the log, and over it; how many came
     const H = _cbHolderOf(_cbFrom(source)), mine = H === _cb, now = mine && _cwPlanning(), L = cardDigList(H, now ? Math.min(n, _cbHandRoom(H)) : n), theirs = L.filter(c => c.H !== H).length; if (!L.length) return 0;
-    for (const c of L) { _cwDigOut(H, c); if (now) H.en.hand.push(c.el); else (H.tc.digs = H.tc.digs || []).push(c.el); } H.tc.dug = (H.tc.dug | 0) + L.length;
+    for (const c of L) { _cwDigOut(H, c); if (now) H.en.hand.push(c.el); else (H.tc.digs = H.tc.digs || []).push(c.el); } H.tc.dug = (H.tc.dug | 0) + L.length; if (typeof instinctResult === "function") instinctResult(H, "harvest");   /* (ARCHETYPES: energy dug is HARVEST's) */
     _cbLogAdd((mine ? "" : H.name + " \u00b7 ") + name + " \u00b7 " + L.length + " ENERGY DUG \u00b7 " + L.map(c => _cbDullName("energy", c.el)).join(", ") + (theirs ? " \u00b7 " + theirs + " FROM " + (mine ? _cb.rob.name + "'S" : "YOUR") + " PILE" : "") + (now ? " \u00b7 IN YOUR HAND" : " \u00b7 IN " + (mine ? "YOUR" : "ITS") + " NEXT HAND"), mine ? "you" : "foe");
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: "DUG +" + L.length + (theirs ? " \u00b7 " + theirs + (mine ? " OF THEIRS" : " OF YOURS") : ""), color: "#e0b070", size: 14, life: 80, vy: -0.04 });
     return L.length;
