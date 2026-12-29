@@ -1,9 +1,11 @@
 # THE BIG ROBOTS' BATTLE, written anew. The owner, 2026-12-29, of boss.py's sixth draft: "Not the right vibe, I think it could work but you'll need to really cook, and remove my lead"; before it: "the piano solos [...] are
-# epic" (The Duelists of the Roses: that way of playing, no tune of theirs).     python duel.py out.wav      159 a minute, 64 bars, 96.6 s, goes round; layers as boss.py's
+# epic" (The Duelists of the Roses: that way of playing, no tune of theirs).     python duel.py out.wav      159 a minute, 68 bars, 102.6 s, goes round; layers as boss.py's
+# THE OPENING (the owner, the same day, of the fight as the game plays it: "It starts fluttering in with that lead too fast [...] I like that that high hat ticks have that tick for a few seconds"): four bars of the hat's
+# ticks alone, bars -3 to 0; then the piano, three notes a bar, six, and the whole figure only from bar 5.
 # THE OWNER'S: the drums' pattern and the A minor, C, F it stands on. THE AGENT'S: everything else. Straight, not swung. The plan: a toccata figure whose top notes fall 3 3 2 (1-8, and home again 57-64); THEME A, proud, in
 # A minor closing on E major (9-16, with strings 17-24, whole 49-56); THEME B, hopeful, in C (25-32); a cadenza of sweeps round the fifths, the drums at half (33-40); the solo, the same round at full speed (41-48).
 from plucks import *
-OUT=sys.argv[1]; S=Song(159,64,0); i=S.i; put=S.put; BAR=S.bar; st=S.st
+OUT=sys.argv[1]; TICK=4; S=Song(159,64+TICK,0); i=lambda b,s=0:S.i(b+TICK,s); fit0=fit; fit=lambda x,t,s,w:fit0(x,t,s,[(a+TICK,b+TICK) for a,b in w]); put=S.put; BAR=S.bar; st=S.st
 Q={'Am':(33,[9,0,4],11),'C':(36,[0,4,7],2),'F':(29,[5,9,0],7),'E':(28,[4,8,11],2),'Dm':(38,[2,5,9],4),'G':(31,[7,11,2],9),'Em':(28,[4,7,11],6),'B0':(35,[11,2,5],9)}      # bass, the chord, a colour note for the pad
 PLAN='Am C F E Am C F E | Am C F E Am C Dm E | Am C F E Am C F G | F G Em Am F G C E | Am Dm G C F B0 E E | Am Dm G C F Dm E E | Am C F E Am C Dm E | Am C F E Am C F E'.replace('|',' ').split(); ch=lambda b:PLAN[(b-1)%64]
 sec=lambda b:(b-1)//8; RIFF,A1,A2,BB,CAD,SOLO,A3,END=range(8)
@@ -26,9 +28,11 @@ def tune(b,e,oct=True,v=1.0,br=1.05,chord=False):
 for b in range(1,65):
     c=ch(b); k8=(b-1)%8; q=sec(b); t=np.arange(16)
     if q in(RIFF,END):
-        tp=TOP[c].split(); tp=['C6','D6','E6','F6','E6','C6'] if k8==6 else tp; lv=.62+.05*k8 if q==RIFF else 1.0-.05*max(0,k8-3)
+        tp=TOP[c].split(); tp=['C6','D6','E6','F6','E6','C6'] if k8==6 else tp; lv=(.42,.48,.54,.60,.66,.76,.86,.96)[k8] if q==RIFF else 1.0-.05*max(0,k8-3)
+        now=(0,6,11) if b<=2 else ACC
         for s in range(16):
-            if s in ACC: j=ACC.index(s); P('tune',b,s,note(tp[j]),2.2,(1.0 if s in(0,8) else .9)*lv,.7+.35*lv,.14); q==END and k8<4 and P('tune',b,s,note(tp[j])-12,1.6,.5*lv,.9,.12)
+            if b<=4 and s not in now: continue
+            if s in ACC: j=ACC.index(s); P('tune',b,s,note(tp[j]),5 if b<=2 else 3 if b<=4 else 2.2,(1.0 if s in(0,8) else .9)*lv,.7+.35*lv,.14); q==END and k8<4 and P('tune',b,s,note(tp[j])-12,1.6,.5*lv,.9,.12)
             else: P('tune',b,s,note(FIL[c][s%2]),1.2,.50*lv,.8,.08)
     elif q==A1: tune(b,ev(TA[k8]),chord=True)
     elif q in(A2,A3): e=TA[k8]; e='0 A5 3,3 C6 3,6 A5 2,8 F6 3,11 E6 3,14 C6 2' if q==A2 and k8==6 else '0 D6 3,3 B5 3,6 G5 2,8 G5 2,10 A5 2,12 B5 2,14 G5 2' if q==A2 and k8==7 else e; tune(b,ev(e),v=1.0,br=1.1,chord=True)
@@ -51,7 +55,7 @@ for b in range(1,65):
         T=tones(c,57,74); T=T[:5]; [P('inner',b,s,T[(0,1,2,3,4,3,2,1)[s%8]%len(T)],1.6,.62+.12*(s%4==0),.75,.16) for s in range(16)]
     if q==BB: [P('left',b,s,m,7,.9,.8,.4) for s,m in((0,lo),(0,lo+7),(8,lo+12),(8,lo+7))]
     if q==SOLO: [P('left',b,s,m,1.8,.95 if s%8==0 else .7,.9,.14) for s in range(0,16,2) for m in((lo,) if s%4==0 else tones(c,lo+3,lo+16)[:2])]
-    if q in(RIFF,END): [P('left',b,s,m,l,(.55+.05*k8 if q==RIFF else .95),.85,.3) for s,l in((0,6),(6,2),(8,6),(14,2)) for m in(lo,lo-12 if lo-12>=33 else lo+7)]
+    if q in(RIFF,END): [P('left',b,s,m,l,(.55+.05*k8 if q==RIFF else .95),.85,.3) for s,l in(((0,15),) if b<=2 else ((0,8),(8,8)) if b<=4 else ((0,6),(6,2),(8,6),(14,2))) for m in(lo,lo-12 if lo-12>=33 else lo+7)]
 # ── drums: the owner's pattern, on the bigger kit ──
 KK=[kick(.17,52,1.1,2.6),kick(.14,54,.9,2.2)]; SN=snare(.9); CL=[hat(False,x) for x in(.96,1.03,1.1,1.16)]; OP=hat(True,1.05)
 def crack(v): n=int(.3*SR); t=np.arange(n)/SR; x=np.sin(2*np.pi*np.cumsum(219+160*np.exp(-t/.009))/SR)*np.exp(-t/.07)+.55*bw(rg.standard_normal(n),1800,9500)*np.exp(-t/.075)+.4*bw(rg.standard_normal(n),350,900)*np.exp(-t/.03); return np.tanh(x*1.9)*v
@@ -61,8 +65,8 @@ def K(b,s,v=1.0): put('kick',i(b,s),KK[0 if v>.85 else 1],v); S.K.append((i(b,s)
 def SNR(b,s,v): put('snare',i(b,s),crack(1),.95*v); put('snare',i(b,s),SN,.42*v,-.06); put('clap',i(b,s),snap(1),.8*v,.12)
 for b in range(1,65):
     q=sec(b); k8=(b-1)%8; f8=k8==7
-    if b<=4: continue
-    if q==RIFF:
+    if b<=4: pass
+    elif q==RIFF:
         K(b,0,.7); b>6 and K(b,10,.55)
         if b==8: [put('snare',i(b,s),crack(.12+.045*s),1,(-.15,.15)[int(s)%2]) for s in range(0,14)]; [put('tom',i(b,s),TM[m],v,p) for s,m,v,p in((8,50,.6,-.4),(10,45,.7,0),(12,41,.9,.3))]
     elif q==CAD:
@@ -73,12 +77,17 @@ for b in range(1,65):
         [K(b,s,v) for s,v in((0,1),(10,.95),(14,.8)) if not(f8 and s==14)]; q in(SOLO,A3) and k8%2 and K(b,6,.7); SNR(b,4,1); SNR(b,12,1)
         for s,v in((7,.20),(9,.26),(15,.16)) if b%2 else ((2,.12),(7,.24),(9,.2),(11,.13)): put('snare',i(b,s),crack(v*rg.uniform(.85,1.1)),1,.1)
         if f8: [put('snare',i(b,s),crack(v),1,p) for s,v,p in((10,.45,-.2),(13,.55,.2),(14,.7,-.1),(15,.85,.1))]; [put('tom',i(b,s),TM[m],.8,p) for s,m,p in((10,50,-.4),(11,50,-.4),(13,45,0),(14,41,.3),(15,38,.4))]
-    w={RIFF:.4,CAD:.35,BB:.8}.get(q,1.0)
+    w={RIFF:1.25,CAD:.35,BB:.8}.get(q,1.0)
     if b!=40:
         for s in range(16):
             if s%2==0: put('hat',i(b,s),CL[rg.integers(4)],(1,.72)[s%4//2]*w*rg.uniform(.85,1.08)*.8,.22)
             put('hat',i(b,s),shake((.20,.12,.30,.14)[s%4]*w,.02),1,-.42)
         if q in(A2,BB,SOLO,A3,END): [put('ride',i(b,s),ride(.34 if s%4 else .5),1,.35) for s in range(0,16,2)]
+for b in range(1-TICK,1):      # the ticks: the hat's eighths, a hair louder each bar, an open one at the end of every second; the sixteenths beside it only from the third
+    for s in range(16):
+        if s%2==0: put('hat',i(b,s),CL[rg.integers(4)],(1,.62,.82,.62)[s%8//2]*(.80+.05*(b+3))*rg.uniform(.9,1.05)*1.45,.22)
+        if b>=-1: put('hat',i(b,s),shake((.26,.15,.38,.18)[s%4],.02),1,-.42)
+    if b%2==0: put('hat',i(b,14),OP,.30,.12)
 # ── low ──
 for b in range(1,65):
     r=Q[ch(b)][0]; r=r-12 if r>36 else r; q=sec(b); k8=(b-1)%8
@@ -87,6 +96,7 @@ for b in range(1,65):
     if b in(39,40) or b==8: [put('sub',i(b,s),subb(28,1.7*st,.6),1) for s in range(0,16,2) if not(b in(8,40) and s>=14)]; continue
     for s,l,o,v in ((0,5.4,0,1),(6,1.6,12,.7),(8,1.6,0,.8),(10,3.6,0,1),(14,1.8,7,.8)) if b%2 else ((0,3.4,0,1),(4,1.6,12,.6),(6,3.4,0,.85),(10,2.6,0,1),(13,.9,12,.6),(14,1.8,7,.8)):
         r_=r if r>=28 else r+12; m=r_+o; put('sub',i(b,s),subb(m if m<41 else m-12,l*st,v*(.8 if q==RIFF else 1)),1); put('reese',i(b,s),reese(m+12,l*st,v*(.5 if q==RIFF else 1),150,{RIFF:600,BB:900,SOLO:1300,A3:1500}.get(q,1150),1/(l*st*(1 if l<3 else .66))),1)
+n=int(4*BAR*SR); t=np.arange(n)/SR; x=sum(supersaw(np.full(n,float(hz(p))),.14,7,1.0) for p in(45,52,57)); put('pad',i(-1),filt(x,220+520*(t/t[-1])**1.5,.8)*(t/t[-1])**1.6*np.minimum(1,(t[-1]-t)/.4),.8)      # (a low chord, coming from far off under the last ticks and the first notes)
 # ── strings: a wide bed; short bows that drive; a counter-tune; and the choir ──
 for b in range(1,65):
     c=ch(b); q=sec(b); k8=(b-1)%8; n=int((16*st+.9)*SR); t=np.arange(n)/SR; x=np.zeros((2,n)); o={RIFF:700+230*k8,A1:2800,A2:3200,BB:3600,CAD:900+260*k8,SOLO:3300,A3:4300,END:3600-330*k8}[q]
@@ -134,4 +144,5 @@ mid=1-np.clip(smooth(np.sqrt((M['tune']**2).mean(0)),co(6),co(180))/.12,0,1)*.36
 for k in('pad','str','choir','arp','bows','reese'): b_=bw(M[k],500,4500,1); M[k]=M[k]-b_*(1-mid)
 M={k:v*(hole if k!='fx' else 1) for k,v in M.items()}
 G=dict(mu=('sub','reese','pad','bows','choir'),dr=('kick','snare','clap','hat','ride','tom','fx'),sy=('arp','str'),so=('tune','tune2','left','inner'))
-if __name__=='__main__': finish(S,M,OUT,-13)
+if __name__=='__main__':        # (nothing rings past the end into the ticks: a fight begins on them, and must not begin on the last one's echo)
+    e=np.ones(S.L); k=int(.45*SR); e[-k:]=np.linspace(1,0,k)**.7; M={n:v[:,:S.L]*(1 if n=='hat' else e) for n,v in M.items()}; S.wrap=lambda x:x; finish(S,M,OUT,-13)

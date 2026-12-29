@@ -15,7 +15,7 @@
 //                   begins under it, low and dark, its drums faint ticks; each of its first eight bars opens it a little more, the last two under a lift; then its big part, open for sixteen beats, before
 //                   it goes under the planning's muffling. A round played before that opens it at once. _muMix.
 //   THE BIG ROBOTS  every robot above the Carriers has a song of its own (the owner, 2026-12-29: "next level robot encounters, the ones above carriers"; of design/music/duel.py's: "PEEERRRFEECTTTT"): MUSIC.boss, played by
-//                   the battle track's rules. It builds by itself, the piano first and never muffled, twelve seconds to its drop; its Ultimate and its win are its own, in its own key. musicFight.
+//                   the battle track's rules. It builds by itself: six seconds of the hat's ticks alone (the owner: "It starts fluttering in with that lead too fast [...] have that tick for a few seconds"), then the piano, never muffled, and at eighteen its drop; its Ultimate and its win are its own, in its own key. musicFight.
 //   YOU PLAN        the battle track muffled, its drums light; the arpeggio and the solo are not muffled with it, so they are always heard. (The track: the owner's, remixed, its second mix: "The second one is great", 2026-12-28.)
 //   A ROUND PLAYS   the whole track, on the next beat, with a hit.      AN ULTIMATE (either side's)   the first track's tune and a choir over it, four bars; the solo and the synth step back.
 //   WON             one last E, the tune on bells, then the walking music comes back up. A battle lost or given up: the music fades out into it (open: a sound of its own).
@@ -24,13 +24,13 @@
 // The pieces overlap by 12 ms, one fading out as the same sound fades in. Nothing runs in the game's own loop: a timer looks at the battle every MUSIC.tick ms, and only reads.
 // A browser lets sound start only from a tap (Apple's rule for every page): nothing is made or fetched before the first one. A hidden page is silent. MUSIC: ON / OFF is in SETTINGS and
 // the speaker on the battle screen; off, nothing is fetched. Not on the website's background (?attract), nor the catalog's stage (?showcase), nor where there is no Web Audio (the tests).
-const MUSIC = { v: "ebf166f2", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
+const MUSIC = { v: "041d36d6", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
     title: { bpm: 104, n: 12, from: 7, gain: 1, out: 1.6 }, walk: { bpm: 104, n: 10, gain: 1, back: 2.5 }, under: { bpm: 86, n: 8, gain: 1 }, shop: { bpm: 96, n: 10, gain: 1 }, arena: { bpm: 100, n: 12, gain: 1 }, roster: { bpm: 110, n: 12, gain: 1 }, stay: 1.5, swap: 1.4,      // (the places' songs, under their decks' names; stay: seconds in another place before its song comes; swap: how long the one fades into the other)
     battle: { bpm: 87, n: 8, from: 0, solo: [4, 5, 6, 7], 
         mix: { bars: 8, open: 16, close: 2.4, melt: 3, breath: 0.2, dull: 420, echo: 0.4, back: 0.55, grow: { muf: [0.66, 0.78, 0.82, 0.84, 0.86, 0.88, 0.9, 0.92], low: [230, 310, 400, 540, 780, 1150, 1800, 3200], drl: [0, 0.10, 0.20, 0.32, 0.44, 0.56, 0.68, 0.78], thin: [1800, 1300, 800, 450, 280, 170, 110, 70] } },
         muffle: 520, thin: 180, plan: { mu: 0, muf: 0.82, dr: 0, drl: 0.24, so: 0.62 }, fight: { mu: 1, muf: 0, dr: 1, drl: 0, so: 1 } },
-    boss: { bpm: 159, n: 16, from: 0, ult: { name: "boss-ult", gain: 0.95, bars: 8, under: 0.6, synth: 1 }, won: "boss-won",
-        mix: { bars: 8, open: 32, close: 2.4, melt: 3, breath: 0, dull: 420, echo: 0.4, sway: 1.5, own: true, grow: { muf: [0.7, 0.76, 0.81, 0.86, 0.9, 0.94, 0.97, 1], low: [700, 1000, 1500, 2200, 3200, 4800, 7500, 12000], drl: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], thin: [900, 700, 520, 380, 260, 170, 100, 50], so: [0.55, 0.65, 0.74, 0.82, 0.88, 0.93, 0.97, 1] } },      // (own: its lift and its breath are in the song)
+    boss: { bpm: 159, n: 17, from: 0, so: 1, ult: { name: "boss-ult", gain: 0.95, bars: 8, under: 0.6, synth: 1 }, won: "boss-won",
+        mix: { bars: 12, open: 32, close: 2.4, melt: 3, breath: 0, dull: 420, echo: 0.4, sway: 1.5, own: true, grow: { muf: [0.7, 0.76, 0.81, 0.86, 0.9, 0.94, 0.97, 1], low: [700, 1000, 1500, 2200, 3200, 4800, 7500, 12000], drl: [0.8, 0.84, 0.88, 0.91, 0.94, 0.96, 0.98, 1], thin: [900, 700, 520, 380, 260, 170, 100, 50], so: [0.55, 0.65, 0.74, 0.82, 0.88, 0.93, 0.97, 1] } },      // (own: its lift and its breath are in the song; so: the piano's first piece)
         muffle: 520, thin: 180, plan: { mu: 0, muf: 0.82, dr: 0, drl: 0.24, so: 0.62 }, fight: { mu: 1, muf: 0, dr: 1, drl: 0, so: 1 } },
     ult: { gain: 0.95, bars: 4, under: 0.15, synth: 0.4 }, hit: 0.9, won: { gain: 1, back: 5.5 } };
 const _mu = { ctx: null, on: true, raw: new Map(), buf: new Map(), decks: {}, mode: "off", place: "walk", room: "walk", fight: "battle", next: null, nextAt: 0, ultTurn: null, ultTill: 0, timer: 0, out: null, log: [] };
@@ -86,7 +86,7 @@ function _muMake(ctx) {      // the mixer: each layer to its open way and its mu
     const two = k => (k < 10 ? "0" : "") + k;
     _mu.decks = { title: { id: "title", len: 16 * 60 / MUSIC.title.bpm, n: MUSIC.title.n, k: MUSIC.title.from, at: 0, live: [], on: false, names: k => [["title-" + two(k), title]] },
         battle: { id: "battle", fight: true, len: 16 * 60 / M.bpm, n: M.n, k: 0, at: 0, live: [], on: false, names: k => [["battle-mu-" + k, mu], ["battle-dr-" + k, dr], ["battle-sy-" + k, sy]].concat(M.solo.indexOf(k) >= 0 ? [["battle-so-" + k, duck]] : []) },
-        boss: { id: "boss", fight: true, len: 16 * 60 / MUSIC.boss.bpm, n: MUSIC.boss.n, k: 0, at: 0, live: [], on: false, names: k => [["boss-mu-" + two(k), mu], ["boss-dr-" + two(k), dr], ["boss-so-" + two(k), duck]] } };
+        boss: { id: "boss", fight: true, len: 16 * 60 / MUSIC.boss.bpm, n: MUSIC.boss.n, k: 0, at: 0, live: [], on: false, names: k => [["boss-mu-" + two(k), mu], ["boss-dr-" + two(k), dr]].concat(k >= MUSIC.boss.so ? [["boss-so-" + two(k), duck]] : []) } };
     for (const id of ["walk", "under", "shop", "arena", "roster"]) { const D = _mu.decks[id] = { id, len: 16 * 60 / MUSIC[id].bpm, n: MUSIC[id].n, k: 0, at: 0, live: [], on: false, bus: null, to: dull, names: k => [[id + "-" + two(k), D.bus]] }; }      // (walking about: a song a place, each on a fader of its own, new each time it starts, so one coming back is not mixed with its own end)
     _mu.mode = "off";
 }
