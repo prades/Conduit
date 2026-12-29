@@ -3,7 +3,8 @@
 //   A BATTLE   your three followers (a Brawler, a Mage, a Technician, picked at random) at level 10 on the robots' own base with a deck of 24: 12 energy and TWO tactic cards ×6, against one of the Circuit's eleven robots at
 //              its stage 4 (its deck; its forms at level 10 too, so the sides are even), with its own forms and brain. Every card in turn is the one under test ("a"); the other is drawn at random, six times in ten from the cards that work with it.
 //   YOUR SIDE  is played by a plain set of rules (`think` below), the same for every card: draw and set up first, a card only when its condition is met, a heal only on a hurt follower, a block card on
-//              a follower that is hurt or cannot strike. It is no expert: a card that needs clever play is measured lower than a good player would make it.
+//              a follower that is hurt or cannot strike. IT PLANS NO COMBOS: it thinks of this round
+//              only, so a card that wants setting up over rounds is measured lower than a good player would make it (tools/cardranks.js marks those cards and never lowers their price for it).
 //   A LINE     { s: seed, a, cards, forms, robot, eager, win, margin, rounds, played }. margin: your health left (a share of the whole squad's) less theirs, −1 to 1.
 // The decks are drawn at random, so a card's worth is read off by a regression over all the battles (tools/card-rank.js): how far ×6 of it in the deck moves the margin, every other card, form and robot held.
 // SIM_ONLY=card,card tests only those (the second round, on the best and the worst); SIM_SEED the first seed; SIM_WHY=1 keeps why a card was refused. One process a core; run again with the same file it carries on where it stopped. Not in the stamp or the test run.
@@ -21,7 +22,7 @@ if (!Number.isFinite(K)) {   // the parent: one child a core, each its own share
     const c = vm.createContext(makeBrowserSandbox({}, '?engine=3d&battles=cards&instinct&uniform&tutorial=skip'));
     for (const f of scriptOrder()) { try { vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), c, { filename: f }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
-    vm.runInContext('globalThis.SIM_WHY = ' + (process.env.SIM_WHY ? 'true' : 'false') + '; globalThis.SIM_ONLY = ' + JSON.stringify((process.env.SIM_ONLY || '').split(',').filter(Boolean)) + '; (' + sim.toString() + ')()', c);
+    vm.runInContext('globalThis.SIM_WHY = ' + (process.env.SIM_WHY ? 'true' : 'false') + '; globalThis.SIM_PAIR = ' + fs.readFileSync(path.join(__dirname, 'card-combos.json'), 'utf8') + '; globalThis.SIM_ONLY = ' + JSON.stringify((process.env.SIM_ONLY || '').split(',').filter(Boolean)) + '; (' + sim.toString() + ')()', c);
     fs.writeFileSync(OUT, '');
     for (let i = K; i < N; i += JOBS) { let r; try { r = vm.runInContext('__battle(' + (S0 + i) + ')', c, { timeout: 120000 }); } catch (e) { r = JSON.stringify({ s: S0 + i, err: String(e.message).slice(0, 200) }); try { vm.runInContext('cardBattleReset()', c); } catch (x) {} } fs.appendFileSync(OUT, r + '\n'); }
     console.log = log; process.exit(0);
@@ -38,10 +39,7 @@ function sim() {   // runs inside the game's own page
     const CARDS = Object.keys(CARD_CHANCE).filter(id => tacticIs(id)).concat('-'),   // ('-': no card at all, a deck of six fewer: what a card is measured against)
          TEST = globalThis.SIM_ONLY.length ? globalThis.SIM_ONLY : CARDS, ROB = CIRCUIT.robots.map(r => r.id), FORMS = Object.values(EVOLUTIONS).filter(e => !e.legacy && !e.aside);
     // what a card that cannot work alone is always played with (a real deck would hold it): the plates' makers, the burners, the slowers, the movers...
-    const PAIR = { battering_ram: ['hammered_in', 'layered_steel'], shrapnel: ['hammered_in', 'layered_steel'], iron_supplement: ['hammered_in', 'layered_steel'], hand_me_down: ['hammered_in', 'layered_steel'], res_assembly_line: ['hammered_in', 'layered_steel'], blood_thinner: ['precision_cut'], cave_in: ['tremor_step', 'pierce'], dirty_work: ['tremor_step', 'pierce'], shatter_tc: ['tremor_step', 'pierce'],
-        flashpoint: ['inferno_lash', 'firewall'], heat_seeker: ['inferno_lash', 'firewall'], gold_rush: ['pay_dirt'], nothing_left_to_lose: ['feed_the_fire', 'firewall', 'second_spring'], snowball: ['cold_storage', 'flash_freeze', 'cold_case'], deep_freeze: ['cold_storage', 'flash_freeze'], permafrost: ['cold_storage', 'flash_freeze'], long_winter: ['cold_storage', 'flash_freeze'],
-        perennial: ['second_spring', 'spring_tide', 'breakwater'], heavy_petal: ['second_spring', 'spring_tide', 'breakwater'], blindside: ['undertow', 'void_pull', 'shove', 'swap'], contagion: ['noxious_cloud', 'seep', 'virulence'], linger: ['seep', 'noxious_cloud', 'mark'], reap_the_rot: ['seep', 'noxious_cloud', 'virulence'], fester: ['seep', 'mark', 'noxious_cloud'], expiration_date: ['bad_batch', 'seep'],
-        bulk_buy: ['poke', 'snack', 'rain_check', 'jab'], heavy_load: ['dump_truck', 'hurl'], landslide: ['dump_truck', 'hurl'], gabion: ['dump_truck', 'hurl'], wrecking_ball: ['dump_truck', 'hurl'], rock_bottom: ['dump_truck'], res_quarry: ['dump_truck', 'hurl'], nest_egg: ['steady', 'poke'], chain_reaction: ['kindle', 'poke', 'live_feed'] };
+    const PAIR = globalThis.SIM_PAIR;   // (tools/card-combos.json)
     let F9 = followers.slice(0, 3); const by = r => FORMS.filter(e => e.role === r), elOf = id => id === '-' ? null : CARD_CHANCE[id].elOnly || CARD_CHANCE[id].el || null, hp = u => u.health / u.maxHealth;
     const mine = () => cardBattleActive() && !!_cb.turn && (_cb.turn.who === 'you' || _cb.turn.who === 'pick') && !_cb.playing;
     const steps = (n, t) => { for (let i = 0; i < n; i++) { if (t()) return true; _simStep(false); } return t(); };
