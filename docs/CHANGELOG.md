@@ -4,12 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29y` · branch `claude/element-chart` (over main's `2026-12-29x`; not on main) · THE CASINO, A BODEGA, AND ACE
+### Build `2026-12-29y` · branch `claude/element-chart` (over main's `2026-12-29x`; not on main) · THE CASINO, A BODEGA, ACE, AND REAL ROBOTS AT THE POKER TABLE
 - **The owner:** "Redesign the casino it looks bad"; by question boxes and drafts: "Lucky 88 bodega", "mostly dark", one red neon, "more jagged walls like the arena" (`FACILITY-CIRCUIT.md` §0, *The redesign*).
 - **The Casino is a dark, worn shop dug into jagged rock:** black vinyl in faint hexes, broken grey tiles, a shelf, a shutter, an old drinks cooler, a great fan turning over red light, a red 88, and 88 BODEGA in neon outside.
 - **Its owner is ACE,** no longer JACKPOT: an old high school scoreboard, HOME OF THE ACES, flat on the wall behind his counter ("Put him straight on the wall"). His face is three big characters in bulbs that spin and land like reels. HOUSE is always 88; YOU is your casino credits. How a blackjack hand ends sets his mood, and he wears the same face at the table in place of the emoji.
-- **A look only:** no rule, stake or payout changed. The Gambler's card JACKPOT keeps its name.
-- **Files:** `view3d/bodega.js`, `view3d/ace.js` (new), `view3d/gamemap.js`, `view3d/core.js`, `view3d/gameview.js`, `view3d/sewerdress.js`, `js/casino.js`, `design/sewer-dungeon/trace.js`, `tests/underground.js`; the drafts `design/robots/jackpot/`.
+- **Hold'em has real robots:** five at random each visit, Carriers among them, in their own bodies, in place of the grey shadow balls. A broke one leaves and another sits down.
+- **Hold'em has the bar:** every raise of yours, stop the marker on the green; the better your hand, the smaller the green. Miss, and one robot that would have folded and could still beat you stays in. Its numbers provisional (`FACILITY-CIRCUIT.md` §0).
+- **Otherwise a look only:** no stake or payout changed. The Gambler's card JACKPOT keeps its name.
+- **Files:** `view3d/bodega.js`, `view3d/ace.js` (new), `view3d/gamemap.js`, `view3d/core.js`, `view3d/gameview.js`, `view3d/sewerdress.js`, `js/casino.js`, `js/holdem.js`, `design/sewer-dungeon/trace.js`, `tests/underground.js`, `tests/holdem.js`; the drafts `design/robots/jackpot/`.
 - **Not verified:** on an iPad.
 
 ### Build `2026-12-29x` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29w`; to main on the owner's "Push", 2026-12-29) · SMOKE BOMB, TWO HUGE THIN SHEETS OF SMOKE

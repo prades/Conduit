@@ -12,8 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-### 2026-12-29 — The Casino is a dark bodega, and its owner is ACE, a hanging scoreboard
-- **The owner:** the room "Lucky 88 bodega", "mostly dark", red, "more jagged walls like the arena", "walls are good"; its owner "Maybe a hanging old scoreboard", "Old score board ascii", "A"; "His name isn't Jackpot. His name would be what a high school mascot would be and also a gamblers or a casinos term": ACE. `FACILITY-CIRCUIT.md` §0, *The redesign*; build `2026-12-29y`.
+### 2026-12-29 — Hold'em is played with the game's real robots, and every raise of yours goes through a timing bar
+- **The owner:** "real random bots even carriers that joined the table"; "a bar like in sports games where it goes back-and-forth and you have to hit it within a certain margin and the better hand is the harder is to hit that mark"; "every raise"; a miss: "Somebody who might have otherwise folded, who might beat you stays in"; "only me". `FACILITY-CIRCUIT.md` §0; build `2026-12-29y`.
+- **Supersedes:** the five grey shadow balls and their names (2026-12-24). The five ways of playing and the betting rules stand.
+
+### 2026-12-29 — The Casino is a dark bodega, and its owner is ACE, an old scoreboard on the wall
+- **The owner:** the room "Lucky 88 bodega", "mostly dark", red, "more jagged walls like the arena", "walls are good"; its owner "Maybe a hanging old scoreboard", "Old score board ascii", "A"; "His name isn't Jackpot. His name would be what a high school mascot would be and also a gamblers or a casinos term": ACE; "Put him straight on the wall". `FACILITY-CIRCUIT.md` §0, *The redesign*; build `2026-12-29y`.
 - **Supersedes:** the name JACKPOT, and his body, a slot machine bolted behind the counter (2026-12-12). His temper, his four moods and his jobs stand.
 
 ### 2026-12-29 — SUDS's mission is one big MUD PUP that swallowed a little follower

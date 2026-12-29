@@ -56219,7 +56219,7 @@ const GAMEVIEW = (function () {
                 console.warn('the battle stage\'s look is off: ' + STAGE.broke);
         }
     }
-    const HE3 = { g: null, balls: [], cards: new Map(), tex: new Map(), pot: null, potAt: null, btn: null, ring: null, broke: null, flyN: 0 };
+    const HE3 = { g: null, out: [0, 0, 0, 0, 0, 0], cards: new Map(), tex: new Map(), pot: null, potAt: null, btn: null, ring: null, broke: null, flyN: 0 };
     function he3Tex(key, draw) {
         let t = HE3.tex.get(key);
         if (t)
@@ -56281,27 +56281,6 @@ const GAMEVIEW = (function () {
         scene.add(g);
         const add = (parent, geo, mat, x, y, z) => { const o = new T.Mesh(geo, he3Mat(mat)); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
         HE3.add = add;
-        for (let i = 1; i < 6; i++) {
-            const bot = new T.Group();
-            g.add(bot);
-            add(bot, new T.CylinderGeometry(0.20, 0.21, 0.08, 20), new T.MeshStandardMaterial({ color: 0x641826, roughness: 0.8, metalness: 0.08 }), 0, 0.30, 0);
-            add(bot, new T.CylinderGeometry(0.045, 0.045, 0.26, 12), new T.MeshStandardMaterial({ color: 0x1a2030, roughness: 0.45, metalness: 0.5 }), 0, 0.13, 0);
-            add(bot, new T.CylinderGeometry(0.14, 0.16, 0.04, 20), new T.MeshStandardMaterial({ color: 0x12182a, roughness: 0.55, metalness: 0.35 }), 0, 0.02, 0);
-            const blob = add(bot, new T.CircleGeometry(0.28, 24), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38, depthWrite: false }), 0, 0.015, 0);
-            blob.rotation.x = -Math.PI / 2;
-            blob.castShadow = false;
-            const mat = new T.MeshStandardMaterial({ color: 0x39415a, roughness: 0.6, metalness: 0.08, transparent: true, opacity: 0.98, emissive: 0x05070c, emissiveIntensity: 0.55 });
-            const ball = add(bot, new T.SphereGeometry(0.22, 28, 22), mat, 0, 0.56, 0);
-            ball.scale.y = 1.05;
-            const rim = new T.Mesh(new T.SphereGeometry(0.232, 28, 22), new T.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: 0.03, side: T.BackSide, depthWrite: false }));
-            rim.position.copy(ball.position);
-            rim.scale.y = 1.05;
-            rim.visible = false;
-            bot.add(rim);
-            const eyeM = new T.MeshStandardMaterial({ color: 0xeaf6ff, roughness: 0.25, metalness: 0.1, emissive: 0x8fb4ff, emissiveIntensity: 0.9 });
-            const eyes = [add(bot, new T.SphereGeometry(0.031, 10, 8), eyeM, -0.075, 0.60, 0.20), add(bot, new T.SphereGeometry(0.031, 10, 8), eyeM, 0.075, 0.60, 0.20)];
-            HE3.balls[i] = { bot, ball, rim, eyes };
-        }
         HE3.pot = new T.Group();
         g.add(HE3.pot);
         [0xff4a4a, 0x2f8cff, 0x2affd5, 0xffcf3a, 0xb78aff].forEach((col, j) => {
@@ -56359,39 +56338,6 @@ const GAMEVIEW = (function () {
             const floorY = GM.liftPx(S.x, S.y) / UPX, feltY = 30 / 73.48469228349533 + 0.055;
             g.position.set(S.x, floorY, S.y);
             const now = performance.now(), t = f0 / 60;
-            for (let i = 1; i < 6; i++) {
-                const B = HE3.balls[i], at = S.seatsAt[i], seat = S.seats[i];
-                const appear = Math.max(0, Math.min(1, (S.k - 0.22 - i * 0.07) / 0.24));
-                const pop = appear <= 0 ? 0.001 : 1 + Math.sin(appear * Math.PI) * 0.16;
-                B.bot.visible = appear > 0;
-                B.bot.position.set(at[0], (1 - appear) * 0.55, at[1]);
-                B.bot.rotation.y = Math.atan2(-at[0], -at[1]);
-                B.bot.scale.setScalar(Math.max(0.001, appear) * pop);
-                const folded = seat && seat.folded && !S.over;
-                B.ball.material.opacity = folded ? 0.88 : 0.98;
-                B.ball.material.color.setHex(folded ? 0x272e42 : 0x39415a);
-                B.ball.scale.set(1, 1.05, 1);
-                B.ball.position.y = 0.56 + Math.sin(t * 1.6 + i * 1.9) * 0.022 - (folded ? 0.06 : 0);
-                B.ball.rotation.z = 0;
-                if (S.winners.includes(i))
-                    B.ball.position.y += Math.abs(Math.sin(t * 5)) * 0.10;
-                if (S.tellSeat === i) {
-                    const k = Math.sin(t * 22);
-                    if (i === 1)
-                        B.ball.scale.set(1 - 0.15 * Math.abs(k), 1.05 + 0.10 * Math.abs(k), 1 - 0.15 * Math.abs(k));
-                    else if (i === 2)
-                        B.ball.position.y += Math.abs(k) * 0.14;
-                    else if (i === 3)
-                        B.ball.material.opacity = k > 0 ? 0.55 : 0.98;
-                    else if (i === 4)
-                        B.ball.rotation.z = k * 0.22;
-                    else
-                        B.ball.scale.setScalar(1 + 0.16 * Math.abs(k));
-                }
-                B.rim.position.y = B.ball.position.y;
-                B.rim.scale.copy(B.ball.scale).multiplyScalar(1.05);
-                B.eyes.forEach((e, j) => { e.position.y = B.ball.position.y + 0.04; e.position.x = (j ? 0.075 : -0.075) * B.ball.scale.x; });
-            }
             const want = new Set();
             S.board.forEach((card, k) => { const key = 'b' + k; want.add(key); he3Card(key, card, true, (k - 2) * 0.47, -0.06, 0, 0.40, 0.56, feltY, now, S.instant); });
             S.seats.forEach((seat, i) => {
@@ -56435,6 +56381,60 @@ const GAMEVIEW = (function () {
                 HE3.g.visible = false;
             if (typeof console !== 'undefined' && console.warn)
                 console.warn('the hold\'em table in the world is off: ' + HE3.broke);
+        }
+    }
+    function heSitters(f0) {
+        const S = HE3.broke ? null : GM.holdem;
+        if (!S) {
+            HE3.out.fill(0);
+            return;
+        }
+        const t = f0 / 60;
+        for (let i = 1; i < 6; i++) {
+            const seat = S.seats[i], r = seat && seat.body, at = S.seatsAt[i];
+            if (!r)
+                continue;
+            const come = Math.max(0, Math.min(1, (S.k - 0.22 - i * 0.07) / 0.24));
+            if (come <= 0)
+                continue;
+            const fold = seat.folded && !S.over && S.pot > 0 ? 1 : 0;
+            HE3.out[i] += (fold - HE3.out[i]) * 0.08;
+            const L = Math.hypot(at[0], at[1]) || 1, e = 1 - Math.pow(1 - come, 3), out = 0.12 + (1 - e) * 1.1 + HE3.out[i] * 0.42;
+            r.x = S.x + at[0] + at[0] / L * out;
+            r.y = S.y + at[1] + at[1] / L * out;
+            r.dir = r.base = Math.atan2(-at[1], -at[0]);
+            r.talk = S.turn === i ? 1 : 0;
+            if (r.clinic)
+                clinicBot(r);
+            else
+                robot(r);
+            const b = live.get(r);
+            if (!b || b.used !== stamp)
+                continue;
+            const h = b.holder;
+            if (come < 1)
+                h.scale.multiplyScalar(0.6 + 0.4 * e);
+            h.rotation.x = h.rotation.z = 0;
+            if (S.over && S.winners.includes(i))
+                h.position.y += Math.abs(Math.sin(t * 5)) * 0.12;
+            if (S.tellSeat === i) {
+                const k = Math.sin(t * 22);
+                if (seat.way === 'TIGHT') {
+                    h.scale.x *= 1 - 0.12 * Math.abs(k);
+                    h.scale.z *= 1 - 0.12 * Math.abs(k);
+                }
+                else if (seat.way === 'LOOSE')
+                    h.position.y += Math.abs(Math.sin(t * 7)) * 0.16;
+                else if (seat.way === 'BLUFFER')
+                    h.position.x += k * 0.035;
+                else if (seat.way === 'CALLING STATION')
+                    h.rotation.z = Math.sin(t * 9) * 0.14;
+                else {
+                    h.position.x -= at[0] / L * 0.2;
+                    h.position.z -= at[1] / L * 0.2;
+                    h.scale.multiplyScalar(1.06);
+                }
+            }
         }
     }
     let doorItems = null;
@@ -57612,6 +57612,7 @@ const GAMEVIEW = (function () {
                 for (const r of CB)
                     if (onWorld(r.x, r.y))
                         clinicBot(r);
+            heSitters(f0);
             noRefunds(GM.noRefunds);
             mudPups(f0);
             if (world.bodega)
@@ -58035,7 +58036,7 @@ const GAMEVIEW = (function () {
             holdemTick(GM.frame);
             const S = GM.holdem;
             return { on: !!S, k: S ? +S.k.toFixed(3) : 0, broke: HE3.broke,
-                balls: HE3.balls.filter(b => b && b.bot.visible).length, cards: [...HE3.cards.values()].filter(e => e.m.visible).length,
+                robots: S ? S.seats.filter(q => { const b = q.body && live.get(q.body); return b && b.used === stamp; }).length : 0, cards: [...HE3.cards.values()].filter(e => e.m.visible).length,
                 at: HE3.g ? [+HE3.g.position.x.toFixed(2), +HE3.g.position.z.toFixed(2)] : null, cam: [+cam.position.x.toFixed(2), +cam.position.y.toFixed(2), +cam.position.z.toFixed(2)] };
         },
         seeDebug() { return { same: seeSame, broke: seeBroke, faded: faded.size, cut: cut.size, list: seeList ? seeList.length : 0, boxes: seeBoxes ? seeBoxes.length : 0, sets: seeSets ? seeSets.map(S => S.boxes.length) : [] }; },

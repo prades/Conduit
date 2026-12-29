@@ -6,11 +6,11 @@
 // js/facilitygrow.js) and is a station: its use starts the game by zooming THE GAME'S OWN 3D MAP CAMERA (view3d/gameview.js place(), the card battles'
 // camera pattern: heCam() below, through view3d/gamemap.js holdemCam) into that same table in the same scene/renderer/world — no separate scene, renderer
 // or table copy (the owner's correction, 2026-12-24: blackjack and Hold'em use the actual game's engine and graphics, a literal camera zoom into the map
-// table, and play there). Five grey shadow-ball robots (undesigned placeholders, by the owner's direction) show up in-world at its seats, you sit in-world
+// table, and play there). Five of the game's robots (shadow balls till 2026-12-29) show up in-world at its seats, you sit in-world
 // at the south seat as yourself, and the cards are dealt on the map table's felt (view3d/gameview.js holdemTick, from heViewState() below); only the glass
 // nameplates/controls are a page overlay. Leaving zooms the same camera back out and restores your place and control. It shares no code with js/casino.js
 // beyond the shard purse (shardCount) and the station table (STATION_KINDS).
-//   THE OWNER'S RULES  real Texas Hold'em at the table on the map: the zoom-in, the shadow balls, the bots' personalities (tight / loose / bluffer, and two
+//   THE OWNER'S RULES  real Texas Hold'em at the table on the map: the zoom-in, the robots' personalities (tight / loose / bluffer, and two
 //                      more) and visible tells; betting is in shards (◆).
 //   THE AGENT'S, PROVISIONAL (docs/FACILITY-CIRCUIT.md §0, OPEN-QUESTIONS.md §2-casino): blinds ◆5/◆10, buy-in ◆500 from shardCount (a shorter purse buys in
 //                      for what it holds, down to the big blind), cash out between hands returns the stack to shards, leaving mid-hand folds and cashes out
@@ -24,13 +24,40 @@
 //                      is the game's either way; without the 3D view the glass still plays over the 2D map); ?holdem=map|zoom|table|flop|showdown stages
 //                      a seeded demo at the real casino table for screenshots (demo chips, no shards touched).
 const HE = { sb: 5, bb: 10, buyIn: 500, seats: 6, suits: ["fire", "ice", "electric", "flux"] };
-const HE_BOTS = [
-    { name: "LEDGER", kind: "shadow", pers: "TIGHT", color: 0x1e6f6a, css: "#2affd5", tell: "its shadow tightens", tellBluff: 0.18, tellValue: 0.72 },
-    { name: "FIZZ", kind: "shadow", pers: "LOOSE", color: 0x7a2a5e, css: "#ff7ab8", tell: "it bobs twice", tellBluff: 0.45, tellValue: 0.55 },
-    { name: "ORB-9", kind: "shadow", pers: "BLUFFER", color: 0x4a2a8a, css: "#b78aff", tell: "its edges flicker", tellBluff: 0.78, tellValue: 0.24 },
-    { name: "MULE-4", kind: "shadow", pers: "CALLING STATION", color: 0x3a6a2a, css: "#8aff6a", tell: "it wobbles side to side", tellBluff: 0.30, tellValue: 0.40 },
-    { name: "REELDEAL", kind: "shadow", pers: "AGGRESSIVE", color: 0x8a5a14, css: "#ffcf3a", tell: "it pulses bigger", tellBluff: 0.58, tellValue: 0.62 },
+// WHO SITS AT IT (the owner, 2026-12-29: "Now fix the tables with board out faces of the table and real random bots even carriers that joined the table"; read as the blurred-out faces): the grey shadow balls are gone; five of the
+// game's own robots, picked at random each time you come to the table, stand at its seats in their own bodies. Each always plays the same way, so you can learn one; the table always has one of each of the
+// five ways. One that goes broke leaves and another takes its seat. OUT OF OFFICE is dancing in the room and ACE is on its wall: neither plays. Which robot plays which way: THE AGENT'S, PROVISIONAL.
+const HE_WAYS = {
+    "TIGHT":           { tell: "pulls itself in", tellBluff: 0.18, tellValue: 0.72 },
+    "LOOSE":           { tell: "bobs twice", tellBluff: 0.45, tellValue: 0.55 },
+    "BLUFFER":         { tell: "starts to shiver", tellBluff: 0.78, tellValue: 0.24 },
+    "CALLING STATION": { tell: "rocks side to side", tellBluff: 0.30, tellValue: 0.40 },
+    "AGGRESSIVE":      { tell: "leans over the table", tellBluff: 0.58, tellValue: 0.62 },
+};
+const HE_BOTS = [   // (id: its id in js/circuit.js CIRCUIT.robots; clinic: HIT and STAND's, js/clinic.js; top: how high over the floor its plate stands, px)
+    { id: "salvage", name: "SIR SALVAGE", pers: "TIGHT", css: "#9fc4ff", top: 92 },
+    { id: "clinic_stand", clinic: "stand", name: "STAND", pers: "TIGHT", css: "#8fe0ff", top: 96 },
+    { id: "carrier_ice", name: "ICE CARRIER", pers: "TIGHT", css: "#99ddff", top: 78 },
+    { id: "carrier_fire", name: "TOASTY", pers: "LOOSE", css: "#ff8a4a", top: 90 },
+    { id: "suds", name: "SUDS", pers: "LOOSE", css: "#ffd84a", top: 78 },
+    { id: "carrier_core", name: "CORE CARRIER", pers: "LOOSE", css: "#ff9ad0", top: 78 },
+    { id: "carrier_flux", name: "FLUX CARRIER", pers: "BLUFFER", css: "#b78aff", top: 78 },
+    { id: "carrier_toxic", name: "TOXIC CARRIER", pers: "BLUFFER", css: "#8aff6a", top: 78 },
+    { id: "gravel", name: "GRAVEL", pers: "CALLING STATION", css: "#d8b98a", top: 88 },
+    { id: "brak", name: "BRAK", pers: "CALLING STATION", css: "#e0a060", top: 78 },
+    { id: "clinic_hit", clinic: "hit", name: "HIT", pers: "AGGRESSIVE", css: "#ff6a5a", top: 92 },
+    { id: "carrier_electric", name: "ELECTRIC CARRIER", pers: "AGGRESSIVE", css: "#ffee33", top: 78 },
 ];
+for (const b of HE_BOTS) Object.assign(b, HE_WAYS[b.pers]);
+// the robot at a seat: a random one of a way of playing that is not at the table already (with no rnd, the first: the tests and the staged pictures)
+function _heRobotFor(pers, seats, rnd) { const L = HE_BOTS.filter(b => b.pers === pers && !seats.some(s => s.bot === b)); return L.length ? L[rnd ? Math.floor(rnd() * L.length) : 0] : null; }
+function _heSeat(b) { return { name: b.name, kind: "robot", pers: b.pers, bot: b, stack: HE.buyIn, hole: [], folded: true, bet: 0, committed: 0, acted: false, last: "", tell: "", body: null }; }
+// its body for the 3D view, in the shape the view draws a robot of the map from (js/circuit.js circuitPlace, js/clinic.js clinicView): the seat's own, never one of the map's
+function _heBody(s) {
+    if (s.body && s.body.id === s.bot.id) return s.body;
+    const R = typeof CIRCUIT !== "undefined" ? CIRCUIT.robots.find(r => r.id === s.bot.id) : null, style = R ? R.style : "core";
+    return s.body = { id: s.bot.id, clinic: s.bot.clinic || null, def: R || { style, forms: [] }, x: 0, y: 0, dir: 0, base: 0, talk: 0, full: 3, col: typeof circuitColour === "function" ? circuitColour(style) : s.bot.css, table: true };
+}
 let heOpen = false, _he = null;   // _he: the table (seats, hand, purse bookkeeping); the page and the tests both play through the he* functions below
 
 // ── cards ──
@@ -74,10 +101,11 @@ function heEval(cs) {
 }
 
 // ── the table and the purse ──
-function heNewTable() {
+function heNewTable(rnd) {
     const seats = [{ name: "YOU", kind: "player", pers: "", stack: 0, hole: [], folded: true, bet: 0, committed: 0, acted: false, last: "", tell: "" }];
-    for (const b of HE_BOTS) seats.push({ name: b.name, kind: b.kind, pers: b.pers, bot: b, stack: HE.buyIn, hole: [], folded: true, bet: 0, committed: 0, acted: false, last: "", tell: "" });
-    return { seats, button: HE.seats - 1, hand: null, seated: false, demo: false, caption: "", log: [] };
+    const ways = Object.keys(HE_WAYS); if (rnd) for (let i = ways.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = ways[i]; ways[i] = ways[j]; ways[j] = t; }
+    for (const w of ways) seats.push(_heSeat(_heRobotFor(w, seats, rnd)));
+    return { seats, rnd: rnd || null, button: HE.seats - 1, hand: null, seated: false, demo: false, caption: "", log: [] };
 }
 function heState() { return _he; }
 function hePot() { if (!_he || !_he.hand) return 0; return _he.hand.pot + _he.seats.reduce((n, s) => n + s.bet, 0); }
@@ -117,17 +145,21 @@ function heStartHand(rnd, deck) {
     if (!_he) _he = heNewTable();
     if (!_he.seated) return { ok: false, why: "NOT SEATED" };
     if (_he.hand && !_he.hand.over) return { ok: false, why: "MID-HAND" };
-    for (let i = 1; i < HE.seats; i++) if (_he.seats[i].stack < HE.bb) _he.seats[i].stack = HE.buyIn;   // a broke bot rebuys between hands
+    let came = "";
+    for (let i = 1; i < HE.seats; i++) if (_he.seats[i].stack < HE.bb) {   // a broke robot leaves and another of its way of playing sits down (at a table with no dice, the tests', it buys in again)
+        const b = _he.rnd ? _heRobotFor(_he.seats[i].pers, _he.seats, _he.rnd) : null;
+        if (b) { came += _he.seats[i].name + " is broke and leaves · " + b.name + " sits down · "; _he.seats[i] = _heSeat(b); } else _he.seats[i].stack = HE.buyIn;
+    }
     if (_he.seats[0].stack < HE.bb) return { ok: false, why: "REBUY OR LEAVE" };
     _he.button = (_he.button + 1) % HE.seats;
     const d = deck ? deck.slice() : heDeck(rnd);
-    const h = _he.hand = { deck: d, board: [], pot: 0, street: 0, currentBet: 0, minRaise: HE.bb, turn: -1, over: false, winners: [], showdown: false, result: "", lastRaiser: -1 };
+    const h = _he.hand = { deck: d, board: [], pot: 0, street: 0, currentBet: 0, minRaise: HE.bb, turn: -1, over: false, winners: [], showdown: false, result: "", lastRaiser: -1, slip: -1 };
     for (const s of _he.seats) { s.hole = [d.pop(), d.pop()]; s.folded = false; s.bet = 0; s.committed = 0; s.acted = false; s.last = ""; s.tell = ""; }
     const sb = (_he.button + 1) % HE.seats, bb = (_he.button + 2) % HE.seats;
     _hePost(sb, HE.sb, "SMALL BLIND"); _hePost(bb, HE.bb, "BIG BLIND");
     h.currentBet = Math.max(..._he.seats.map(s => s.bet));
     h.turn = _heNextActor(bb);
-    _heLog("Hand dealt · blinds ◆" + HE.sb + "/◆" + HE.bb + " · " + _he.seats[_he.button].name + " on the button");
+    _heLog(came + "Hand dealt · blinds ◆" + HE.sb + "/◆" + HE.bb + " · " + _he.seats[_he.button].name + " on the button");
     if (h.turn < 0) _heAdvance();
     return { ok: true };
 }
@@ -236,12 +268,12 @@ function _heShowdown() {
 }
 
 // ── the bots: Monte Carlo equity from the cards the bot cannot see (never another seat's hole cards), bent by personality ──
-function heEquity(i, rnd, sims) {
+function heEquity(i, rnd, sims, against) {
     rnd = rnd || Math.random;
     const h = _he.hand, me = _he.seats[i];
     const seen = new Set(me.hole.concat(h.board).map(c => c.r + c.s));
     const rest = []; for (const s of HE.suits) for (let r = 2; r <= 14; r++) if (!seen.has(r + s)) rest.push({ r, s });
-    const opps = Math.max(1, _he.seats.filter((s, j) => j !== i && !s.folded).length);
+    const opps = against || Math.max(1, _he.seats.filter((s, j) => j !== i && !s.folded).length);
     const need = 5 - h.board.length, n = sims || (h.board.length ? 48 : 36);
     let score = 0;
     for (let t = 0; t < n; t++) {
@@ -297,11 +329,34 @@ function heBotDecide(i, rnd) {
     return { action: "fold", bluff: false, tell: false, equity: eq };
 }
 function heBotAct(i, rnd) {
-    const d = heBotDecide(i, rnd), s = _he.seats[i];
+    const d = heBotDecide(i, rnd), s = _he.seats[i], h = _he.hand;
     s.tell = d.tell && d.action === "raise" ? s.bot.tell : "";
+    if (d.action === "fold" && h.slip === h.street && h.lastRaiser === 0 && heMightBeatYou(i, rnd)) { d.action = "call"; d.stayed = true; h.slip = -1; }   // (you missed the bar: one that would have folded stays)
     const r = heAct(i, d.action, d.amount);
+    if (d.stayed) _heLog(s.name + " saw you slip and stays in · " + s.last.toLowerCase());
     if (s.tell) _heLog(s.name + " " + s.last.toLowerCase() + " — " + s.tell);
     return Object.assign({ ok: r.ok }, d);
+}
+
+// ── THE BAR (the owner, 2026-12-29: "make the poker game where it has a a bar like in sports games where it goes back-and-forth and you have to hit it within a certain margin and the better hand is the
+// harder is to hit that mark"; asked: "every raise"; a miss: "Somebody who might have otherwise folded, who might beat you stays in"; "only me", never the robots). Every bet or raise of yours brings it up:
+// a marker runs from end to end and back, a tap stops it. In the target, the raise is a raise. Out of it, the raise goes in all the same, but the first robot that would have folded to it and could still beat
+// you calls instead: one robot, in that round of betting. Could still beat you: on the river its hand does, before it in at least `chance` of the ways the board can end (the table looks, not the robot: its own
+// decision never sees your cards). THE AGENT'S, PROVISIONAL: every number here.
+const HE_BAR = { sweep: 1150, wide: 0.36, thin: 0.10, weak: 0.35, strong: 0.92, chance: 0.15, show: 650 };   // sweep: end to end, ms; wide/thin: the target's part of the bar for a weak and a strong hand; weak/strong: the hand's chance against one hand unknown
+let _heBar = null;   // { to, at, w, c, pos, hit }: hit null while it runs
+function heBarWidth(eq) { return HE_BAR.wide + (HE_BAR.thin - HE_BAR.wide) * Math.max(0, Math.min(1, (eq - HE_BAR.weak) / (HE_BAR.strong - HE_BAR.weak))); }
+function heBarPos(B, now) { const t = Math.max(0, now - B.at) / HE_BAR.sweep % 2; return t < 1 ? t : 2 - t; }
+function heBarMake(to, rnd, now) { rnd = rnd || Math.random; const w = heBarWidth(heEquity(0, rnd, 160, 1)), lo = w / 2 + 0.1; return { to, at: now, w, c: lo + rnd() * (0.96 - w / 2 - lo), pos: 0, hit: null }; }   // (never at the end it starts from)
+function heBarStop(B, now) { if (B.hit !== null) return B.hit; B.pos = heBarPos(B, now); return B.hit = Math.abs(B.pos - B.c) <= B.w / 2; }
+// your raise, with how the bar went
+function heBarRaise(to, hit) { const h = _he.hand, st = h.street, r = heAct(0, "raise", to); if (r.ok && _he.hand === h && h.street === st && !h.over) h.slip = hit ? -1 : st; return r; }
+function heMightBeatYou(i, rnd) {
+    rnd = rnd || Math.random; const h = _he.hand, a = _he.seats[0].hole, b = _he.seats[i].hole, need = 5 - h.board.length, beats = B => heCmpScore(heEval(b.concat(B)).score, heEval(a.concat(B)).score) > 0;
+    if (!need) return beats(h.board);
+    const seen = new Set(a.concat(b, h.board).map(c => c.r + c.s)), rest = []; for (const s of HE.suits) for (let r = 2; r <= 14; r++) if (!seen.has(r + s)) rest.push({ r, s });
+    let n = 0; for (let t = 0; t < 60; t++) { const pool = rest.slice(), B = h.board.slice(); for (let k = 0; k < need; k++) B.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]); if (beats(B)) n++; }
+    return n / 60 >= HE_BAR.chance;
 }
 
 // ── the station: the table in The Casino ──
@@ -311,7 +366,7 @@ if (typeof STATION_KINDS !== "undefined") STATION_KINDS.holdem = { name: "THE HO
 // ── the literal zoom: THE GAME'S OWN MAP CAMERA into the table on the map (view3d/gameview.js place(), as a card battle's camera is eased there:
 // cardBattleCam's shape { k, x, y, pitch, yaw, zoom, dir, side }, read through view3d/gamemap.js holdemCam). k eases 0 (the map as you left it: your
 // turn and zoom untouched underneath) to 1 (in on the table from its south-east side (the map's own oblique, as blackjack's camera), nearer and steeper so the felt reads); leaving eases it back
-// to 0, and only then are your place and control restored. The shadow balls and the cards on the felt are the view's, in its scene
+// to 0, and only then are your place and control restored. The robots and the cards on the felt are the view's, in its scene
 // (view3d/gameview.js holdemTick, from heViewState()); this file makes no renderer, scene or table of its own. Numbers the agent's, provisional.
 const HE_CAM = { zoom: 1.38, pitch: 37 * Math.PI / 180, dir: Math.PI / 4, aimX: 0.12, aimY: 0.07, inMs: 1900, outMs: 1500 };   // dir: the camera south-east of the table looking north-west, the map's own oblique side — blackjack's camera language (BJ_CAM, js/casino.js, build qy). 2026-12-24, the owner on build qz (dir pi/2 due south, zoom 1.84; blackjack by then "kind of fixed"): Hold'em "looks really square and it doesn't look like my map. Totally. It looks like kind of like a mock version of it" — due south the hex floor read as a flat square grid, the oval flat, the scenery cropped at the edges. So pi/4 like blackjack and the map itself: the floor runs diagonal/isometric, the table keeps its sides, and JACKPOT's counter and the casino behind it are in frame instead of cropped. Pitch stays 37 (the card battles' tilted oblique); zoom 1.38 (the oval and six seats are wider than blackjack's table) and aim a hair south-east of the middle (the nearest seat is the one that must clear the caption) so the whole oval, all five balls, you and the counter fit between the compact header and the controls with air round them. Numbers the agent's, provisional, tuned on the flop/showdown screenshots
 const HE_SEATS = [[0, 2.15], [-2.35, 0.95], [-1.55, -1.85], [0, -2.05], [1.55, -1.85], [2.02, 0.72]];   // each seat's spot from the table's middle, in tiles (you south; the five balls round the oval, clear of its 4x3 footprint; seat 5 pulled in toward the rail: at the symmetric south-east spot the casino's own south-east wall stood between the camera and its ball)
@@ -353,7 +408,7 @@ function heCam() {
     if (C.k <= 0.0001) return null;
     return { k: C.k, x: C.table.x + HE_CAM.aimX, y: C.table.y + HE_CAM.aimY, pitch: HE_CAM.pitch, yaw: 0, zoom: HE_CAM.zoom, dir: HE_CAM.dir, side: true };
 }
-// what the 3D view draws in its world (view3d/gameview.js holdemTick): the five shadow balls at their seats and the cards on the map table's felt.
+// what the 3D view draws in its world (view3d/gameview.js holdemTick): the five robots at their seats and the cards on the map table's felt.
 // A bot's hole cards are named here but drawn as backs until showdown; the view never shows a face the glass would not.
 function heViewState() {
     const C = _heCam, cam = heCam();
@@ -366,7 +421,7 @@ function heViewState() {
         board: h ? h.board.map(card) : [], showdown: !!(h && h.showdown), over: !!(h && h.over),
         turn: h && !h.over ? h.turn : -1, winners: h ? h.winners.map(w => w.seat) : [],
         tellSeat: _heNow() < _heTellUntil ? _heTellSeat : -1,
-        seats: _he.seats.map(s => ({ folded: !!s.folded, hole: s.hole.map(card) })) };
+        seats: _he.seats.map((s, i) => ({ folded: !!s.folded, hole: s.hole.map(card), body: i ? _heBody(s) : null, way: s.pers })) };
 }
 // you sit at the south seat, in-world as yourself; where you stood is kept and given back when the zoom out lands
 function _heSit() {
@@ -391,7 +446,7 @@ function _heCamDone() {
     if (root) { root.classList.remove("open"); root.classList.remove("zooming"); root.textContent = ""; }
 }
 
-// ── the glass over the world: nameplates (tracked to the balls), your cards and the controls. No stage, no backdrop: the game shows through ──
+// ── the glass over the world: nameplates (tracked to the robots), your cards and the controls. No stage, no backdrop: the game shows through ──
 let _heTimer = 0, _heRaiseTo = 0, _hePaused = false, _heSay = "", _heZoomFreeze = null, _hePlateRaf = 0;   // _heZoomFreeze: a demo stage holds the zoom part-way
 const HE_SEAT_POS = [[50, 86], [13, 46], [27, 17], [50, 12], [73, 17], [87, 46]];   // where a plate sits with no 3D view to track it by (the 2D fallback)
 function _heEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
@@ -405,7 +460,7 @@ function _heCardEl(c, hidden, big) {
     return e;
 }
 function _heBtn(text, fn, off, cls) { const b = _heEl("button", "he-btn" + (cls ? " " + cls : ""), text); b.disabled = !!off; if (off && typeof off === "string") b.title = off; b.addEventListener("click", fn); return b; }
-// a nameplate over its shadow ball, wherever the map camera has it this frame (the view's own projection: js/view3d.js screenNow)
+// a nameplate over its robot, wherever the map camera has it this frame (the view's own projection: js/view3d.js screenNow)
 function _hePlateTick() {
     _hePlateRaf = 0;
     const root = typeof document !== "undefined" && document.getElementById("heRoot");
@@ -419,17 +474,19 @@ function _hePlateTick() {
         root.querySelectorAll(".he-plate").forEach(plate => {
             const i = +plate.dataset.seat, at = HE_SEATS[i];
             if (!at) return;
-            const p = V.screenNow(C.table.x + at[0], C.table.y + at[1], lift + 54);   // over the ball's head
+            const p = V.screenNow(C.table.x + at[0], C.table.y + at[1], lift + (_he.seats[i] && _he.seats[i].bot ? _he.seats[i].bot.top : 80));   // over its head
             const dx = [0, -14, -10, 6, 14, 84][i] || 0, dy = [0, 0, 0, 0, 0, -22][i] || 0;   // plates nudged out off the felt, by where the seat falls under the south-east camera (seat 5's clear of its own cards at showdown)
             const x = Math.max(68, Math.min(innerWidth - 68, p[0] * sx + (r ? r.left : 0) + dx));
             const y = Math.max(150, Math.min(innerHeight - 120, p[1] * sy + (r ? r.top : 0)));   // (clear of the compact header, even for the far seats)
             plate.style.left = x + "px"; plate.style.top = (y + dy) + "px";
         });
     }
+    if (_heBar && _heBar.hit === null) _heBarDraw(root);
     if (heOpen || _heCam.closing) _hePlateRaf = requestAnimationFrame(_hePlateTick);
 }
 function heOpenTable(st) {
     if (typeof document === "undefined" || !document.body) return false;
+    if (st !== true && (!_he || !_he.seated)) _he = heNewTable(Math.random);   // (new robots at it each time you come)
     if (!_he) _he = heNewTable();
     if (st === true) _he.demo = true;
     let root = document.getElementById("heRoot");
@@ -449,7 +506,7 @@ function heOpenTable(st) {
     return true;
 }
 function heClose() {
-    clearTimeout(_heTimer);
+    clearTimeout(_heTimer); _heBar = null;
     if (_he && _he.seated) heCashOut();
     heOpen = false; _hePaused = false; _heZoomFreeze = null;
     // leaving zooms the same camera back out to the map; the glass goes at once, the overlay (and your place) stay till it lands
@@ -467,7 +524,22 @@ function _heDrive() {
     const turn = _he.hand.turn;
     if (turn > 0) _heTimer = setTimeout(() => { if (!heOpen) return; heBotAct(turn); heRender(); _heDrive(); }, 1050);
 }
+function _heBarDraw(root) { const m = root.querySelector(".he-mark"); if (m) m.style.transform = "translateX(" + (heBarPos(_heBar, _heNow()) * 100).toFixed(2) + "%)"; }
+function _heBarTap() {
+    const B = _heBar; if (!B || B.hit !== null) return; heBarStop(B, _heNow()); heRender();
+    clearTimeout(_heTimer); _heTimer = setTimeout(() => { if (!heOpen || _heBar !== B) return; _heBar = null; const r = heBarRaise(B.to, B.hit); _heSay = r.ok ? "" : r.why; heRender(); _heDrive(); }, HE_BAR.show);
+}
+function _heBarEl() {
+    const B = _heBar, box = _heEl("div", "he-timing glass" + (B.hit === null ? "" : B.hit ? " hit" : " miss")), tr = _heEl("div", "he-track"), z = _heEl("div", "he-zone"), rail = _heEl("div", "he-mark");
+    z.style.left = (B.c - B.w / 2) * 100 + "%"; z.style.width = B.w * 100 + "%"; rail.style.transform = "translateX(" + (B.hit === null ? heBarPos(B, _heNow()) : B.pos) * 100 + "%)"; rail.appendChild(_heEl("i"));
+    box.appendChild(_heEl("div", "he-timing-head", B.hit === null ? "STOP IT ON THE GREEN" : B.hit ? "STEADY HANDS" : "YOU SLIPPED"));
+    tr.appendChild(z); tr.appendChild(rail); box.appendChild(tr);
+    box.appendChild(_heEl("div", "he-timing-foot", B.hit === null ? "TAP ANYWHERE · THE BETTER YOUR HAND, THE SMALLER THE GREEN" : B.hit ? "YOUR RAISE TO ◆" + B.to + " GOES IN" : "YOUR RAISE GOES IN, BUT ONE THAT WOULD HAVE FOLDED MAY STAY"));
+    return box;
+}
 function _hePlayerAct(action, amount) {
+    if (_heBar) return;
+    if (action === "raise") { _heSay = ""; _heBar = heBarMake(amount, null, _heNow()); heRender(); return; }   // (every raise of yours: the bar first)
     const r = heAct(0, action, amount);
     _heSay = r.ok ? "" : r.why;
     heRender(); _heDrive();
@@ -494,13 +566,13 @@ function heRender() {
     head.appendChild(purse);
     head.appendChild(_heBtn(_he.seated ? "CASH OUT + LEAVE" : "LEAVE", heClose, false, "ghost"));
     over.appendChild(head);
-    // nameplates over the shadow balls (their cards are on the felt in-world; a showdown hand is named on its plate)
+    // nameplates over the robots (their cards are on the felt in-world; a showdown hand is named on its plate)
     _he.seats.forEach((s, i) => {
         if (i === 0) return;
         const [x, y] = HE_SEAT_POS[i];
         const plate = _heEl("div", "he-plate glass" + (s.folded && h && !h.over ? " folded" : "") + (h && h.turn === i ? " turn" : "") + (h && h.winners.some(w => w.seat === i) ? " winner" : ""));
         plate.dataset.seat = i;
-        plate.style.left = x + "%"; plate.style.top = y + "%";   // (tracked to the ball each frame: _hePlateTick; this is the no-view fallback)
+        plate.style.left = x + "%"; plate.style.top = y + "%";   // (tracked to the robot each frame: _hePlateTick; this is the no-view fallback)
         plate.style.setProperty("--c", s.bot.css);
         const nm = _heEl("div", "he-name", s.name + (_he.button === i && h ? "  Ⓓ" : ""));
         plate.appendChild(nm);
@@ -508,7 +580,7 @@ function heRender() {
         plate.appendChild(_heEl("div", "he-plate-stack", "◆" + s.stack + (s.bet ? "  ·  BET ◆" + s.bet : "")));
         if (s.last) plate.appendChild(_heEl("div", "he-last", s.last));
         if (h && h.showdown && !s.folded && s.hole.length) plate.appendChild(_heEl("div", "he-made", heEval(s.hole.concat(h.board)).name));
-        if (s.tell && h && !h.over) plate.appendChild(_heEl("div", "he-tell", "… " + s.tell));   // inside the plate: its cut corners clip anything hung below it
+        if (s.tell && h && !h.over) plate.appendChild(_heEl("div", "he-tell", s.tell));   // inside the plate: its cut corners clip anything hung below it
         over.appendChild(plate);
     });
     if (!h) { const centre = _heEl("div", "he-centre"); centre.appendChild(_heEl("div", "he-pot glass", "TAKE A SEAT — THE ROBOTS ARE WAITING")); over.appendChild(centre); }
@@ -517,14 +589,16 @@ function heRender() {
     if (cap) over.appendChild(_heEl("div", "he-caption glass", cap));
     // player cards
     if (h && me.hole.length) {
-        const mine = _heEl("div", "he-mine" + (me.folded && !h.over ? " folded" : ""));
+        const mine = _heEl("div", "he-mine" + (_heBar ? " up" : "") + (me.folded && !h.over ? " folded" : ""));
         const cs = _heEl("div", "he-hole big");
         me.hole.forEach(c => cs.appendChild(_heCardEl(c, false, true)));
         mine.appendChild(cs);
         const made = h.board.length >= 3 ? heEval(me.hole.concat(h.board)).name : me.hole.map(heCardLabel).join("  ");
-        mine.appendChild(_heEl("div", "he-mine-lab glass", "YOU" + (_he.button === 0 ? " Ⓓ" : "") + " · ◆" + me.stack + (me.bet ? " · BET ◆" + me.bet : "") + " · " + made + (me.last ? " · " + me.last : "")));
+        if (!_heBar) mine.appendChild(_heEl("div", "he-mine-lab glass", "YOU" + (_he.button === 0 ? " Ⓓ" : "") + " · ◆" + me.stack + (me.bet ? " · BET ◆" + me.bet : "") + " · " + made + (me.last ? " · " + me.last : "")));
         over.appendChild(mine);
     }
+    // the bar, over everything but the header: a tap anywhere stops it, on the way down (the finger's landing, not its lift)
+    if (_heBar) { const c = _heEl("div", "he-catch"); c.addEventListener("pointerdown", e => { if (e.preventDefault) e.preventDefault(); _heBarTap(); }); c.appendChild(_heBarEl()); over.insertBefore(c, over.firstChild); return; }
     // controls / lobby / between hands
     const bar = _heEl("div", "he-bar glass");
     if (!_he.seated) {
@@ -620,6 +694,14 @@ body.he-on :is(#squadBar, #mixTool, #coreHud, #btnPack, #kitCards, #topToggles, 
 #heRoot .he-btn.danger { background: linear-gradient(160deg, rgba(255,110,90,0.5), rgba(90,16,16,0.9)); border-color: rgba(255,150,130,0.6); }
 #heRoot .he-btn.ghost { min-height: 42px; font-size: 14px; }
 #heRoot .he-btn:disabled { opacity: 0.34; cursor: default; }
+#heRoot .he-mine.up { bottom: 128px; }
+#heRoot .he-catch { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
+#heRoot .he-timing { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(720px, 92vw); box-sizing: border-box; padding: 11px 22px 12px; text-align: center; clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); }
+#heRoot .he-timing-head { font-size: 19px; font-style: italic; font-weight: 900; letter-spacing: 0.05em; color: #fff; } #heRoot .he-timing.hit .he-timing-head { color: #2affd5; } #heRoot .he-timing.miss .he-timing-head { color: #ff7a66; }
+#heRoot .he-timing-foot { font-size: 11px; font-weight: 800; letter-spacing: 0.07em; color: #cfe2f4; }
+#heRoot .he-track { position: relative; height: 34px; margin: 8px 0 9px; background: rgba(4,8,18,0.85); border: 1px solid rgba(170,220,255,0.5); overflow: hidden; }
+#heRoot .he-zone { position: absolute; top: 0; bottom: 0; background: linear-gradient(180deg, #5dffb0, #0fa866); box-shadow: 0 0 18px rgba(60,255,170,0.8); } #heRoot .he-timing.miss .he-zone { opacity: 0.45; }
+#heRoot .he-mark { position: absolute; inset: 0; will-change: transform; } #heRoot .he-mark i { position: absolute; left: -3px; top: -2px; bottom: -2px; width: 6px; background: #fff; box-shadow: 0 0 10px #fff; } #heRoot .he-timing.miss .he-mark i { background: #ff5a44; }
 #heRoot .he-raise { display: flex; align-items: center; gap: 6px; padding-left: 10px; border-left: 1px solid rgba(170,220,255,0.35); }
 #heRoot .he-btn.preset, #heRoot .he-btn.step { min-height: 42px; padding: 0 10px; font-size: 13px; }
 #heRoot .he-btn.preset.on { background: linear-gradient(160deg, #2affd5, #0e8a74); color: #03231c; }
@@ -628,7 +710,7 @@ body.he-on :is(#squadBar, #mixTool, #coreHud, #btnPack, #kitCards, #topToggles, 
 }
 
 // ── a seeded demo at the real casino table for screenshots (?holdem=map|zoom|table|flop|showdown): you are put beside the table on the map
-// (map: standing there, the PLAY HOLD'EM prompt up; zoom: mid-zoom, balls showing up; the rest: in on the table), demo chips only, no shards
+// (map: standing there, the PLAY HOLD'EM prompt up; zoom: mid-zoom, robots showing up; the rest: in on the table), demo chips only, no shards
 // touched, the bots held still. It waits for the game and its 3D view, as the pictures are of the actual game. ──
 function _heDemoPlace(kind) {
     const t = _heTableSpot(null);
@@ -677,7 +759,7 @@ function heDemoStage(kind) {
         act(3, "raise", 40); act(4, "call"); act(5, "fold"); act(0, "call"); act(1, "call"); act(2, "fold");
         act(1, "raise", 60); act(3, "call"); act(4, "fold");
         _he.seats[3].tell = _he.seats[3].bot.tell;
-        _heLog("ORB-9 calls ◆60 — its edges flicker");
+        _heLog(_he.seats[3].name + " calls ◆60 — " + _he.seats[3].bot.tell);
         _hePaused = true;
     } else {
         let seed = 424242; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -689,7 +771,7 @@ function heDemoStage(kind) {
 }
 try {
     if (typeof window !== "undefined" && window.addEventListener) {
-        window.addEventListener("keydown", e => { if (e && e.key === "Escape" && heOpen) heClose(); });
+        window.addEventListener("keydown", e => { if (e && e.key === "Escape" && heOpen) heClose(); else if (e && _heBar && heOpen && (e.key === " " || e.key === "Enter")) { e.preventDefault(); _heBarTap(); } });
         const m = typeof location !== "undefined" && /[?&]holdem=(map|zoom|table|flop|showdown)\b/.exec(location.search || "");
         if (m) window.addEventListener("load", () => { let n = 0; const wait = () => {
             const ready = typeof _fp !== "undefined" && _fp && _fp.F && typeof player !== "undefined" && player
