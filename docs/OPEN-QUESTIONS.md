@@ -8,7 +8,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-11-14, the balance targets** (build `2026-11-14t`; the owner: "Freeze the targets"): fixed at Brawler 79, Mage 44, Technician 35. Still open: SUNDEW at 69% of its target after its sting's buff, the Hornshell at 69%, the Rimestar and the Frost Maw at 74%, the Goo Proxy at 75% (the last three within a point or two of their bands). As it stood: **the balance targets move** (build `2026-11-14q`): a role's target is the middle score of its forms, so lifting some forms raises the target and others fall out of the band without changing (the Rimestar). The owner has not set fixed targets; until then a pass can chase its own tail. SUNDEW is at 55% of the Brawler target with its heal measured (about 8 a second): what lifts it is not decided.
 
-**Open 2026-12-29, SNARE** (`FACILITY-CIRCUIT.md` §0.L, his design interview): which of the three drafted bodies; whether DEADWEIGHT's egg from him opens METAL before SIR SALVAGE is beaten; his deck and play style; his level; a tripwire's numbers.
+**Open 2026-12-29, SNARE** (`FACILITY-CIRCUIT.md` §0.L, his design interview): whether DEADWEIGHT's egg from him opens METAL before SIR SALVAGE is beaten; his deck and play style; his level; a tripwire's numbers.
 
 **Open 2026-12-29, the underground league and the Gambler** (`FACILITY-CIRCUIT.md` §0.L): the draft lines and DOUBLE EIGHT's fifteen challenges, to approve; when the league opens after a no; who is on the ladder, in what order, and what it pays; whether DOUBLE EIGHT's sponsorship is for everyone; SNARE's look, forms, deck and TRIPWIRE's numbers.
 
