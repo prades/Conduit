@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29v` · branch `claude/element-chart` (not on main) · THE MUD PUPS, AND SUDS'S NEW MISSION
+### Build `2026-12-29v` · branch `claude/element-chart` (over main's `2026-12-29t`; to main on the owner's "Push", 2026-12-29) · THE MUD PUPS, AND SUDS'S NEW MISSION
 - **The owner:** "add those weird little fish manatee things we designed into the sewers now"; "replace the mission that suds gives you to just find one mud, pup, and battle it and beat it and take it follower little uninvolved follower. It's been swallowed"; the fight by two question boxes (`FACILITY-CIRCUIT.md` §0).
 - **MUD PUPS** swim in The Underground's Central Channel and Round Junction's pool; in the channel one now and then climbs out through a broken railing, rests, and flops back in.
 - **SUDS's mission:** one big MUD PUP under Round Junction's pool has swallowed a little follower. Wait by the water where the railing is broken (a shape, then bubbles), or have a Mage shoot the explosive flask floating in the pool, and it climbs out across the walkway: tap it to battle, or it hops back in. Woken by the flask it is dizzy and misses its first turn. Beaten, it swims with the small ones. Beat it and the follower is yours, of the class you have fewest of. It is GROUND, WATER and TOXIC all at once (the owner: "one creature that uses all 3 attacks and is classified as all of them"), with an attack of each, and which comes nobody knows: BELLY FLOP (GROUND), MUD BURP (TOXIC), GIANT WAVE (WATER). Hit hard, it burps mud besides.
