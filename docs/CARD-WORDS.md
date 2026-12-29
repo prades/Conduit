@@ -37,7 +37,7 @@ The owner, while it was built: "it lets followers know about things that they mi
 
 - **How it is played**, one line by its type (an attack's own card has none: its cost and ACTION are on it).
 - **GOOD TO KNOW:** a rule of the game the card does not say. ATTUNE: "Brawlers hit half physical, half element. This brings out the element: three quarters of the hit, and no BLOCK stops that part."
-- **INSTINCT:** what earns a step with this card, made from the rule itself (`js/cardbattle.js` ARCHETYPES, since 2026-12-28, `INSTINCT-BATTLES.md` §9.50: "ATTACK card: +1 with the attack it is on, unless that is blocked."; till then the second card or attack of one element in your round), a status new on an enemy, an enemy moved, a hit blocked. In a battle it adds, in green, that its follower's +1 for that archetype is earned already, or for a follower's own card the cards of its archetype in your hand ("Pairs now with FESTER.").
+- **INSTINCT:** what earns a step with this card, made from the rule itself (`js/cardbattle.js` ARCHETYPES, since 2026-12-28, `INSTINCT-BATTLES.md` §9.50: "ATTACK card: +1 with the attack it is on, unless that is blocked."; till then the second card or attack of one element in your round), a status new on an enemy, an enemy moved, a hit blocked. In a battle it adds, in green, which of its archetypes are earned already this round ("ATTACK is earned already this round."), or for a follower's own card the cards of its archetype in your hand ("Pairs now with FESTER.").
 - **When it is good (✓) and when it is a waste (✕).**
 - **One or two statuses on it, explained** (`CARD_WORDS`, one list for every card).
 

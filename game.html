@@ -988,8 +988,9 @@
     .fc-art .fc-sym svg { width: 100%; height: 100%; }
     .fc-art .fc-typ { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border-radius: 50%; background: #070b16; border: 2px solid var(--c); display: flex; align-items: center; justify-content: center; color: #fff; z-index: 2; }
     .fc-art .fc-typ svg { width: 18px; height: 18px; }
-    /* THE ARCHETYPE'S MARK (js/cardface.js _cfaceArcIn, 2026-12-28): ATTACK, BLOCK, MOVE or HARVEST, a small dark plate over the picture's right edge, the same on every maker's card */
-    .fc-card .fc-arc { position: absolute; right: 8px; top: 46px; z-index: 4; display: flex; align-items: center; gap: 3px; height: 14px; padding: 0 5px 0 3px; border-radius: 3px; background: #070b16; border: 1.5px solid var(--ac); color: #fff; font: 800 8.5px/1 system-ui, -apple-system, sans-serif; letter-spacing: 0.06em; white-space: nowrap; pointer-events: none; }
+    /* THE ARCHETYPES' MARKS (js/cardface.js _cfaceArcIn, 2026-12-28): one of the nine, a small dark plate between the type's ribbon and the name, the same on every maker's card; two side by side for a card of two */
+    .fc-card .fc-arcs { position: absolute; right: 8px; top: 46px; z-index: 4; display: flex; gap: 3px; pointer-events: none; }
+    .fc-card .fc-arc { display: flex; align-items: center; gap: 3px; height: 14px; padding: 0 5px 0 3px; border-radius: 3px; background: #070b16; border: 1.5px solid var(--ac); color: #fff; font: 800 8.5px/1 system-ui, -apple-system, sans-serif; letter-spacing: 0.06em; white-space: nowrap; pointer-events: none; }
     .fc-card .fc-arc svg { width: 9.5px; height: 9.5px; fill: var(--ac); flex: none; }
     .fc-rar { right: 14px; top: 136px; display: flex; gap: 2px; z-index: 2; }
     .fc-rar i { width: 9px; height: 5px; background: #2a3354; } .fc-rar i.on { background: #19e6c1; box-shadow: 0 0 5px #19e6c1; }

@@ -97,15 +97,21 @@ function cardFaceHTML(o) {
         + '<div class="fc-foot"><span>' + _cfFoot(o.footL) + "</span><span>" + _cfFoot(o.footR) + "</span></div>"
         + '<div class="fc-frame"></div></div>', o);
 }
-// THE ARCHETYPE'S MARK (the owner, 2026-12-28: every card of an archetype, ATTACK, BLOCK, MOVE or HARVEST, "shown on the card"; js/cardbattle.js ARCHETYPES): a small plate with its sign and
-// its word, the same place on every maker's card, over the picture's corner. Its look THE AGENT'S, PROVISIONAL.
+// THE ARCHETYPES' MARKS (the owner, 2026-12-28: every card's archetype "shown on the card"; nine of them, a card of one, two or none; js/cardbattle.js ARCHETYPES): a small plate with the
+// archetype's sign and its word, between the type's ribbon and the name, the same place on every maker's card; two side by side for a card of two. Their look THE AGENT'S, PROVISIONAL.
 const _CF_ARC = {
     attack: '<path d="M13.2 1.2 14.8 2.8 7.6 10l1.3 1.3-1.2 1.2-1.6-1.6-2.6 2.6-1-1 2.6-2.6L3.5 8.3l1.2-1.2L6 8.4z"/>',
     block: '<path d="M8 1.2 14 3.4v4.3c0 3.3-2.4 5.9-6 7.1-3.6-1.2-6-3.8-6-7.1V3.4z"/>',
     move: '<path d="M1.5 6.6h7V3L14.7 8l-6.2 5V9.4h-7z"/>',
     harvest: '<path d="M9.4 1 3 9.2h4L6.2 15 13 6.6H8.8z"/>',
+    heal: '<path d="M6 1.5h4V6h4.5v4H10v4.5H6V10H1.5V6H6z"/>',
+    status: '<path d="M8 1.2c2.6 3.4 4.4 5.8 4.4 8.2A4.4 4.4 0 0 1 8 14.8a4.4 4.4 0 0 1-4.4-5.4C3.6 7 5.4 4.6 8 1.2z"/>',
+    control: '<path d="M1 8l4.2-4v2.6h5.6V4L15 8l-4.2 4V9.4H5.2V12z"/>',
+    supply: '<path d="M2 3.2h8.5a1.5 1.5 0 0 1 1.5 1.5v8.1H3.5A1.5 1.5 0 0 1 2 11.3zm3.2-2.2H13a1.5 1.5 0 0 1 1.5 1.5v7.7h-1.3V3.2a1 1 0 0 0-1-1H5.2z"/>',
+    sabotage: '<path d="M2.6 1.4 8 6.8l5.4-5.4 1.2 1.2L9.2 8l5.4 5.4-1.2 1.2L8 9.2l-5.4 5.4-1.2-1.2L6.8 8 1.4 2.6z"/>',
 };
 function _cfaceArcIn(html, o) {
-    const k = o && o.arc, A = typeof INSTINCT_ARC !== "undefined" ? INSTINCT_ARC : null; if (!k || !A || !_CF_ARC[k]) return html; const i = html.lastIndexOf("</div>"); if (i < 0) return html;
-    return html.slice(0, i) + '<span class="fc-arc" data-arc="' + k + '" style="--ac:' + A.col[k] + '"><svg viewBox="0 0 16 16" aria-hidden="true">' + _CF_ARC[k] + "</svg>" + A.label[k] + "</span>" + html.slice(i);
+    const L = o && o.arc ? [].concat(o.arc) : [], A = typeof INSTINCT_ARC !== "undefined" ? INSTINCT_ARC : null; if (!L.length || !A) return html; const i = html.lastIndexOf("</div>"); if (i < 0) return html;
+    const one = k => _CF_ARC[k] ? '<span class="fc-arc" data-arc="' + k + '" style="--ac:' + A.col[k] + '"><svg viewBox="0 0 16 16" aria-hidden="true">' + _CF_ARC[k] + "</svg>" + A.label[k] + "</span>" : "";
+    return html.slice(0, i) + '<span class="fc-arcs">' + L.map(one).join("") + "</span>" + html.slice(i);
 }

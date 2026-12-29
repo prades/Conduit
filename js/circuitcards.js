@@ -350,12 +350,13 @@ function _ccCast(R, a, play, prey, yours, kind, must, reach) {
     const paid = _ccPay(a, best.cost, null); if (!paid) return null; if (kind === "move" && a._cbCap > 0) { a._cbCap--; paid.cap = true; }   // (CAPACITOR's 1 less, spent, as yours)
     play.cast = best; play.castPaid = paid; return best;
 }
-// ARCHETYPES, ITS AS YOURS (js/cardbattle.js ARCHETYPES, the owner, 2026-12-28): a form that plays a card of an archetype and does its action in the same round earns the robot 1 Instinct, once a
-// form an archetype a round; a TEAM card of its pays when any form does the action; HARVEST as its round begins. In place of the element match (the second and each later of an element: gone).
+// ARCHETYPES, ITS AS YOURS (js/cardbattle.js ARCHETYPES, the owner, 2026-12-28): the nine, each once a round for the robot: a form that plays an ATTACK, BLOCK or MOVE card and does that
+// action in the same round; a HEAL, STATUS, CONTROL, SUPPLY or SABOTAGE card and the thing happening for its side; a TEAM card of its when any form does the action; HARVEST as its round
+// begins. A status put on one of yours or one of yours moved: 1 at most a turn of its forms. In place of the element match (the second and each later of an element: gone).
 function _ccArc(R) { if (!R.inst.arc) R.inst.arc = _instArcFresh(_cbEnergyAll(R)); return R.inst; }
-function _ccArcTick(n, a) { circuitInstTick(n, a); }
+function circuitArcTick(n, a) { const R = _ccRob(); if (R) _instCtxUse(R); circuitInstTick(n, a || _cb.foes.find(_cbFoeOk) || null); }   // (a match paid: its 1, and ONE TICK AN ATTACK OR A CARD marked, js/cardbattle.js)
 function circuitInstUntick(n, drop) { const R = _ccRob(); if (!R || !(n > 0)) return; const I = R.inst, P = INSTINCT.perLevel, S = INSTINCT.start, t = Math.max(0, (I.level - S) * P + I.ticks - n); I.level = Math.floor(t / P + 1e-9) + S; I.ticks = Math.max(0, t - (I.level - S) * P); }
-function circuitInstAct(a, k) { const R = _ccRob(); if (!R || !a || !k || (typeof instinctOn === "function" && !instinctOn())) return; const I = _ccArc(R); _instArcAct(I, a, k, 1); _instArcSettle(I, _ccArcTick, circuitInstUntick, false); }   // (a form's action: "attack", "block", "move")
+function circuitInstAct(a, k) { const R = _ccRob(); if (!R || !a || !k || (typeof instinctOn === "function" && !instinctOn())) return; const I = _ccArc(R); _instArcAct(I, a, k, 1); _instArcSettle(I, circuitArcTick, circuitInstUntick, false); }   // (a form's action: "attack", "block", "move")
 function _ccInstEl(a, el) { circuitInstAct(a, "attack"); }   // (an attack of its forms: the ATTACK cards' action; the name from the element match it replaced)
 // js/cardbattle.js _cbNextFoe, its cast went off (circuitCastOn) or could not (circuitCastOff: its energy back; its turn as usual, with the MODIFY cards it put on, its Mage's basic paid as ever)
 function circuitCastOn(a, w) { const R = _ccRob(); if (!R || !w) return; if (typeof diceKitActed === "function") { const q = R.plays.get(a); diceKitActed(a, w.cast, (q && q.castPaid) || []); if (_cb.miss && _cb.miss.by === a && _cb.miss.whole) diceKitWasted(a); } R.played.push({ round: _cb.round, id: w.cast === "ult" ? "ultimate" : w.id, form: _cbLogName(a) }); _ccInstEl(a, a.element); }
@@ -378,11 +379,11 @@ function circuitInstTick(n, at) {
 // MODIFY cards' counts for the round taken back, a level lost if it must be
 function circuitBlockedTake(a, ids) {   // (ARCHETYPES: its attack and the cards on it counted back; what they earned taken back, a level lost if it must be)
     const R = _ccRob(); if (!R || !a || typeof instinctOn !== "function" || !instinctOn()) return; const I = _ccArc(R);
-    _instArcAct(I, a, "attack", -1); for (const id of ids || []) _instArcCard(I, a, id, -1); _instArcSettle(I, _ccArcTick, circuitInstUntick, true);
+    _instArcAct(I, a, "attack", -1); for (const id of ids || []) _instArcCard(I, a, id, -1); _instArcSettle(I, circuitArcTick, circuitInstUntick, true);
 }
-function _ccInstCard(a, id) { const R = _ccRob(); if (!R || !CARD_CHANCE[id] || (typeof instinctOn === "function" && !instinctOn())) return; const I = _ccArc(R); if (_instArcCard(I, a, id, 1)) _instArcSettle(I, _ccArcTick, circuitInstUntick, false); }   // (a card a form plays; a null: a TEAM card of its)
+function _ccInstCard(a, id) { const R = _ccRob(); if (!R || !CARD_CHANCE[id] || (typeof instinctOn === "function" && !instinctOn())) return; const I = _ccArc(R); if (_instArcCard(I, a, id, 1)) _instArcSettle(I, circuitArcTick, circuitInstUntick, false); }   // (a card a form plays; a null: a TEAM card of its)
 function _ccArcRound(R) {   // its round begins (_ccDraw, before its draw): HARVEST settled, its round's count anew
-    const E = _cbEnergyAll(R), A = R.inst.arc; if (A && A.hv > 0 && E > A.e0 && typeof instinctOn === "function" && instinctOn()) { circuitInstTick(INSTINCT_ARC.tick, _cb.foes.find(_cbFoeOk) || null); _cbLogAdd(R.name + " \u00b7 HARVEST \u00b7 MORE ENERGY THAN IT BEGAN THE ROUND WITH \u00b7 +" + INSTINCT_ARC.tick + " INSTINCT", "foe"); }
+    const E = _cbEnergyAll(R), A = R.inst.arc; if (A && A.cards.harvest > 0 && E > A.e0 && typeof instinctOn === "function" && instinctOn()) { circuitInstTick(INSTINCT_ARC.tick, _cb.foes.find(_cbFoeOk) || null); _cbLogAdd(R.name + " \u00b7 HARVEST \u00b7 MORE ENERGY THAN IT BEGAN THE ROUND WITH \u00b7 +" + INSTINCT_ARC.tick + " INSTINCT", "foe"); }
     R.inst.arc = _instArcFresh(E);
 }
 

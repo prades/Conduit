@@ -1895,10 +1895,11 @@ The word to build the nine moves and the eight new cards, and the open points th
 ## A card that exchanges a stuck energy (2026-12-28; set aside by the owner)
 - The owner asked for it, answered one question ("Change its element") and set the rest aside ("Skip for now forget it", "Not now"). Still open when it is taken up again: one stuck energy or all of it; who plays it and what it costs; its company, element and name; whether the robots get it. `DECK-ECONOMY.md` §5b.
 
-## Archetypes: what the owner has not said yet (2026-12-28; `INSTINCT-BATTLES.md` §9.50)
-- How many times it pays in a round (built: once a follower, an archetype, a round).
-- Whether a TEAM card should pay at all (built: when any follower does its action).
-- HARVEST's count (built: the energy you carry out of a round against what you carried in).
-- Each card's archetype: the list in §9.50 is the agent's sorting. MOVE has 6 cards; whether the PUSH and PULL cards are MOVE.
-- 52 cards are of none (heals, statuses, draws, two orders, RESONANCE, DIRECT): whether there are more archetypes to come.
-- The mark's look on the card.
+## Archetypes: what is still the owner's to say (2026-12-29; `INSTINCT-BATTLES.md` §9.50)
+- Each card's archetypes: the list in §9.50 is the agent's sorting. SABOTAGE has 3 cards, CONTROL 4, MOVE 6.
+- A two-mark card can earn 2 (the agent's reading of "1 in total" beside "it can pay for both").
+- A HEAL, STATUS, CONTROL, SUPPLY or SABOTAGE card and its result need not be the same follower's.
+- A TEAM card pays when any follower does its action; HARVEST's count.
+- The robots' Instinct climbs about half as fast as before, and no robot plays for an archetype: whether the robots should be taught to, or given Instinct another way.
+- A row on the battle screen of what is earned this round: "Not yet".
+- The marks' look on the card.
