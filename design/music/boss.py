@@ -17,6 +17,10 @@ EDIT={14:'0 D4 5,6 C4 8+',15:'0 G3 5,6 A3 8',16:'8 A3 3+,11 C4 3,14 G4 2+',19:'6
  32:'4 A3 7,12 D4 4',33:'0 C4 7,8 E4 4+,12 C5 4',36:'6 C4 3+,9 D4 3+,12 F4 4',38:'4 E4 7,12 G4 4',39:'4 F4 5,10 A4 6+',40:'0 G4 5+,6 A4 4+,11 C4 3',43:'0 D4 5,6 F4 5,12 A4 4',44:'0 G4 5+,6 F4 5+,12 D4 4',46:'0 A4 6,6 C5 6,13 G4 7',
  47:'6 F4 5+,12 G4 4+',48:'0 A4 10+,12 G4 4+',51:'4 A4 7,12 G4 2+,14 F4 2+',52:'0 C4 8,10 D4 3+,13 G4 3+',54:'0 C5 3,4 C5 3,8 C5 4,12 B4 2,14 G4 5',55:'4 A4 7,12 C5 4+',56:'5 C4 5,10 D4 3+,13 F4 3+',57:'0 E4 4+,4 G4 7,12 C4 4',
  59:'0 F4 5,6 A4 5,12 G4 4+',60:'0 G4 5+,6 F4 5+,12 C4 4',62:'0 G4 6,6 F4 6,12 E4 4',63:'0 C4 14+'}
+# THE REPEATED NOTE GONE (the owner, the same day: "Perfect. Now get rid of that repeating note in that melody, and replace it with something a bit less repetitive"): the six C's in a row, four times over, are a line that
+# climbs, one that comes down, one that climbs higher and one that turns at the top; each still ends as theirs did.
+EDIT.update({17:'4 A4 4,8 B4 4,12 C5 4',18:'0 E5 6,6 D5 2,8 C5 4,12 G4 2,14 A4 5',21:'4 E5 4,8 D5 2,10 C5 2,12 B4 4',22:'0 C5 6,6 D5 2,8 C5 4,12 B4 2,14 A4 5',29:'4 C5 4,8 A4 4,12 C4 4',34:'0 D5 4,4 E4 7,12 D4 4',
+ 49:'0 C4 4,4 A4 4,8 C5 2,10 D5 2,12 E5 4',50:'0 G5 6,6 E5 2,8 D5 4,12 B4 2,14 G4 5',53:'4 E5 4,8 G5 4,12 E5 4',54:'0 D5 4,4 E5 2,6 D5 2,8 C5 4,12 B4 2,14 G4 5'})
 PLAYED=TUNE; SOFT={(b,float(e.split()[0])) for b,v in EDIT.items() for e in v.split(',') if e.endswith('+')}
 TUNE={**TUNE,**{b:[(float(a),n,float(l)) for a,n,l in(e.rstrip('+').split() for e in v.split(','))] for b,v in EDIT.items()}}
 CH=[None,('A1',['A3','C4','E4','G4','B4']),('C2',['G3','C4','D4','E4','G4']),('F1',['A3','C4','E4','F4','G4']),('F1',['A3','C4','F4','G4'])]; STAB=[None,['E3','A3','B3'],['G3','C4','D4'],['C4','F3','G3'],['C4','F3','G3']]; HI=[None,['E4','A4','B4','C5'],['G4','C5','D5','E5'],['F4','G4','C5','E5'],['F4','G4','A4','C5']]
