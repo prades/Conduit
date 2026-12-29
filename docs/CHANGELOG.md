@@ -100,7 +100,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-29q` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29p`; not on main) · THE ROBOTS' LINES MADE WITTY, THEIR CATCH PHRASES, TRIPLE PLAY
+### Build `2026-12-29q` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29p`; on main on the owner's "Push", 2026-12-29) · THE ROBOTS' LINES MADE WITTY, THEIR CATCH PHRASES, TRIPLE PLAY
 - **The owner's interview on the lines** ("Interview me about all of these interactions explain the set up and what he says"): BRAK's, one at a time, each with its setup: "Must be cleverer witty stuff"; his picks "Spring in its step", "It's masonry", "Two on one", "Rude to wait", "Why hit one", "Renovating", "Pays me for it", "You know this one", "Hold that block", "Further away", "I noticed", "Who says I only dig"; then "You gotta do the rest of these by yourself. I can't babysit this anymore." `FACILITY-CIRCUIT.md` §2.17.
 - **Every line rewritten in that vein** for BRAK, SUDS, GRAVEL, SIR SALVAGE and OUT OF OFFICE: BRAK's the owner's picks where the interview reached, the rest the agent's. Each still says what its card really does and why it was played.
 - **A catch phrase at every new Instinct level** (the owner: "They should say their catch phrase every time they get an instinct level"): BRAK's "Feel that rumble?", the owner's pick; SUDS "Mind the filters, please."; GRAVEL "No stopping. No turning."; SIR SALVAGE "Have at thee!"; OUT OF OFFICE "Shall we dance?" (the agent's, from their own lines). The +1s between: one of three short calls in turn ("Ka Ching but not all the time").
