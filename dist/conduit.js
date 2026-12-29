@@ -61365,10 +61365,29 @@ function facilityStationTap(ex, ey) {
 }
 function _stScreen(s) { return { x: isoSX(s.x, s.y) + canvas.width / 2, y: isoSY(s.x, s.y) + canvas.height / 2 - (typeof facilityLiftRel === "function" ? facilityLiftRel(s.x, s.y) : 0) - 18 }; }
 function _stApproach(s) { return typeof facilityApproachTile === "function" ? facilityApproachTile(s.bb, STATION_RANGE - 0.3) : null; }
-function _fpDrawStation(it) {
+function stationFloorMarks(flat) {
+    if (!_fp || !_fp.items || typeof _fpP !== "function")
+        return;
+    const was = _fpBase;
+    try {
+        for (const it of _fp.items)
+            if (it.fp === "station" && visibleForDraw(it.x, it.y) && view3dKeeps(it)) {
+                _fpBase = flat ? _fpCam : it.base || 0;
+                _stRing(it);
+            }
+    }
+    finally {
+        _fpBase = was;
+    }
+}
+function _stLook(it) {
+    const k = STATION_KINDS[it.kind], jx = typeof k.doneFn === "function" && k.doneFn(it), mine = playerClassKey && classAllows(k.classes), done = (k.once && (typeof classOwns === "function" ? classOwns(k.perk) : classHas(k.perk))) || jx;
+    return { live: (mine || !k.classes) && !done, col: done ? (jx ? "#43e0a8" : "#5a6a8a") : !k.classes ? (it.kind === "junction" ? "#ffb347" : "#31e8ff") : mine ? classColour(k.classes[0]) : "#4a5675" };
+}
+function _stRing(it) {
     if (STATION_KINDS[it.kind].classes && !playerClassKey)
         return;
-    const k = STATION_KINDS[it.kind], jx = typeof k.doneFn === "function" && k.doneFn(it), mine = playerClassKey && classAllows(k.classes), done = (k.once && (typeof classOwns === "function" ? classOwns(k.perk) : classHas(k.perk))) || jx, live = (mine || !k.classes) && !done, col = done ? (jx ? "#43e0a8" : "#5a6a8a") : !k.classes ? (it.kind === "junction" ? "#ffb347" : "#31e8ff") : mine ? classColour(k.classes[0]) : "#4a5675", f = _fpFrame(), pul = 0.6 + 0.4 * Math.sin(f * 0.07 + it.seed), b = it.bb, e = 0.12;
+    const { live, col } = _stLook(it), pul = 0.6 + 0.4 * Math.sin(_fpFrame() * 0.07 + it.seed), b = it.bb, e = 0.12;
     const pts = [_fpP(b[0] - e, b[1] - e, 0), _fpP(b[2] + e, b[1] - e, 0), _fpP(b[2] + e, b[3] + e, 0), _fpP(b[0] - e, b[3] + e, 0)];
     ctx.save();
     ctx.lineJoin = "round";
@@ -61383,6 +61402,13 @@ function _fpDrawStation(it) {
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.restore();
+}
+function _fpDrawStation(it) {
+    if (STATION_KINDS[it.kind].classes && !playerClassKey)
+        return;
+    if (!(typeof view3dFloorMarked === "function" && view3dFloorMarked()))
+        _stRing(it);
+    const { live, col } = _stLook(it), f = _fpFrame();
     if (live) {
         const c = _fpP(it.x, it.y, 74 + Math.sin(f * 0.08 + it.seed) * 3);
         ctx.save();
@@ -90482,6 +90508,27 @@ function techDrawRubbleOn(it, f) {
     }
     ctx.restore();
 }
+function _techSiteTile(g, cx, cy, a) { g.globalAlpha = a * 0.45; g.strokeStyle = "#ffe733"; g.lineWidth = 1.5; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(cx, cy - TILE_H); g.lineTo(cx + TILE_W, cy); g.lineTo(cx, cy + TILE_H); g.lineTo(cx - TILE_W, cy); g.closePath(); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+function _techAimOnFloor() { return typeof view3dFloorMarked === "function" && view3dFloorMarked() && !(typeof view3dLow === "function" && view3dLow()); }
+function techFloorMarks(flat) {
+    if (typeof _fp === "undefined" || !_fp)
+        return;
+    const g = ctx, T = TECH_AB.launch;
+    for (const s of _techSites()) {
+        const d = Math.hypot(s.at[0] - player.visualX, s.at[1] - player.visualY);
+        if (d > T.near || techLauncherAt(s.id))
+            continue;
+        g.save();
+        _techSiteTile(g, isoSX(s.at[0], s.at[1]) + canvas.width / 2, isoSY(s.at[0], s.at[1]) + canvas.height / 2 + TILE_H - (flat ? 0 : facilityLiftRel(s.at[0], s.at[1])), Math.min(1, (T.near - d) / 2));
+        g.restore();
+    }
+    const A = techAim;
+    if (!flat && A && A.flux && typeof fluxDrawAim === "function") {
+        g.save();
+        fluxDrawAim(g, A, _techFrame());
+        g.restore();
+    }
+}
 function techDrawOnTile(tx, ty, px, py) {
     const FX = techAim && techAim.flux && techAim.flux.s && typeof fluxDrawOnTile === "function" ? techAim : null;
     if (!techFrosts.length && !techPools.length && !techBridges.length && !techReefs.length) {
@@ -91130,20 +91177,8 @@ function techDrawOverlay() {
         if (typeof view3dHides === "function" && view3dHides(s.at[0], s.at[1], 0.05))
             continue;
         const p = _techScr(s.at[0], s.at[1]), a = Math.min(1, (T.near - d) / 2), on = techLauncherAt(s.id);
-        if (!on) {
-            g.globalAlpha = a * 0.45;
-            g.strokeStyle = "#ffe733";
-            g.lineWidth = 1.5;
-            g.setLineDash([5, 6]);
-            g.beginPath();
-            g.moveTo(p.x, p.y - TILE_H);
-            g.lineTo(p.x + TILE_W, p.y);
-            g.lineTo(p.x, p.y + TILE_H);
-            g.lineTo(p.x - TILE_W, p.y);
-            g.closePath();
-            g.stroke();
-            g.setLineDash([]);
-        }
+        if (!on && !(typeof view3dFloorMarked === "function" && view3dFloorMarked()))
+            _techSiteTile(g, p.x, p.y, a);
         const work = (typeof followers !== "undefined" ? followers : []).find(q => q && !q.dead && q._siteWork && q._siteWork.site === s.id && q._siteWork.workAt !== null);
         if (work) {
             const k = Math.min(1, (f0 - work._siteWork.workAt) / T.setup);
@@ -91204,7 +91239,7 @@ function techDrawOverlay() {
     }
     if (A && A.ab && A.ab.id === "faultline")
         _techDrawFaultStroke(g, A, f0);
-    if (A && A.flux && typeof fluxDrawAim === "function")
+    if (A && A.flux && typeof fluxDrawAim === "function" && !_techAimOnFloor())
         fluxDrawAim(g, A, f0);
     if (A && A.mode === "combat") {
         for (const u of [A.f, A.picks.follower]) {
@@ -99154,6 +99189,10 @@ function _view3dBattleFloor(g) {
     }
 }
 function view3dBattleFloorDrawn() { return _v3bf; }
+function _view3dRings(flat) { if (typeof stationFloorMarks === "function")
+    stationFloorMarks(flat); if (typeof techFloorMarks === "function")
+    techFloorMarks(flat); }
+function view3dFloorMarked() { return !!(VIEW3D.showing && VIEW3D.view && VIEW3D.view.core && VIEW3D.view.core.floorOK && VIEW3D.view.core.floorOK()); }
 function _view3dFloorMarks(g, tiles) {
     if (view3dLow())
         return _view3dFloorMarksLow(g);
@@ -99170,6 +99209,7 @@ function _view3dFloorMarks(g, tiles) {
             const px = isoSX(t.x, t.y) + canvas.width / 2, py = isoSY(t.x, t.y) + canvas.height / 2 - facilityLiftRel(t.x, t.y);
             drawFloorTileMarks(t, px, py, true);
         }
+        _view3dRings(false);
     }
     finally {
         ctx = keep;
@@ -99199,6 +99239,7 @@ function _view3dFloorMarksLow(g) {
                 continue;
             drawFloorTileMarks(t, px + W, py + H, true);
         }
+        _view3dRings(true);
     }
     finally {
         ctx = keep;

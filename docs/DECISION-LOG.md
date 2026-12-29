@@ -15,6 +15,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-29 — Hold'em is played with the game's real robots, and every raise of yours goes through a timing bar
 - **The owner:** "real random bots even carriers that joined the table"; "a bar like in sports games where it goes back-and-forth and you have to hit it within a certain margin and the better hand is the harder is to hit that mark"; "every raise"; a miss: "Somebody who might have otherwise folded, who might beat you stays in"; "only me". `FACILITY-CIRCUIT.md` §0; build `2026-12-29z`.
 - **Then:** "make it a little sliding bar from the battle undo feature and when you fully click it is when you hit the button, keep the feature"; "Make is ascii aesthetic"; "Too much clutter try to revolve around a triplet margin"; "No dos windows or button capsule".
+- **The lit floor:** "the highlighted tiles need to go under the displays. This happens in a lot of places like the card shop": every one, under what stands there (`VIEW-3D.md` §4.4).
 - **The tables:** "A bored out rock based table with velt top"; the Hold'em and roulette tables.
 - **Supersedes:** the five grey shadow balls and their names (2026-12-24). The five ways of playing and the betting rules stand.
 
