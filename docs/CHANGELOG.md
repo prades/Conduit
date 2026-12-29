@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-28w` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28u`; not on main) · SEVEN ARCHETYPES: A CARD AND ITS ACTION EARN INSTINCT
+### Build `2026-12-28w` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28u`; on main on the owner's "Push", 2026-12-29) · SEVEN ARCHETYPES: A CARD AND ITS ACTION EARN INSTINCT
 - **The owner:** "we need to make it to where there's archetypes within the cards like attacking, blocking, moving, and harvesting maybe, and you get instinct from using cards and performing the action"; "Should be more arc types interview me hard about it"; then "Interview me about what you've done and explain yourself." Eight rounds of question boxes in all; every answer word for word in `INSTINCT-BATTLES.md` §9.50.
 - **The rule:** seven archetypes, ATTACK, BLOCK, MOVE, HARVEST, HEAL, STATUS, SUPPLY. Each pays 1 Instinct once a round for the whole squad; a card earns 1 at most. ATTACK, BLOCK and MOVE: the same follower plays the card and makes the order (a Technician's tool is no attack). The others: the card itself must cause its thing (energy given, a heal, a status, a card of yours moved, an enemy pushed). A card on an attack is ATTACK only, a card on a block BLOCK only; a TEAM card earns nothing.
 - **One tick an attack or a card** (the owner: "Im scared fire ramps up too fast"; "Every attack and every card: 1 in total"): the plain tick for a status or a push is 1 at most for an attack or a card (it was 1 for each enemy).
@@ -13,7 +13,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The robots** by the same rule, with a nudge toward a card whose archetype is not paid yet (`FACILITY-CIRCUIT.md` §4). **Their Instinct, measured:** §9.50.
 - **The agent's, provisional:** each card's archetypes (71 ATTACK, 19 BLOCK, 9 MOVE, 5 HARVEST, 10 HEAL, 12 STATUS, 11 SUPPLY, 36 none, 11 of two); the signs and colours.
 - **Earlier builds of it, on the branch only, never on main:** `2026-12-28t` (four archetypes, once a follower), `2026-12-28v` (nine archetypes, a result anyone's on your side, a card of two worth 2, TEAM cards counted, HARVEST on the round's end): each changed by the owner's answers.
-- **Verified:** `archetypes` (18 checks), `cardbattle` (402), `cardinfo`, `cardfan` and the battle suites. **Not verified:** in a real browser in a battle; on an iPad; your own Instinct's pace.
+- **Verified:** `archetypes` (18 checks), `cardbattle` (402), `cardinfo`, `cardfan` and the battle suites. **The full run on `2026-12-28w` before the push** (179 suites, 19.4 min): all passing. **Not verified:** in a real browser in a battle; on an iPad; your own Instinct's pace.
 
 ### Build `2026-12-28u` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-28s`; on main on the owner's "Yes, put it live", 2026-12-28) · THE CREATURE OVER THE ENERGY; A CREATURE CAN ALWAYS BE SENT AT AN ENEMY
 - **The owner:** "I hate dragging my finger cross my screen whenever I select energy from my hand, it should create a large transparent image of the creature that is selected right above the energy, and I can drag it to the creature image above the energy to attach it."
