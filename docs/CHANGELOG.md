@@ -11,8 +11,8 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **It strikes the one beside it** when the one that hit it is out of reach.
 - **SIR SALVAGE's later game** stands on the same line and gains by both.
 - **No rule of a battle changed,** yours or a robot's: only what these two choose to do. The line's rule is the agent's, PROVISIONAL. `FACILITY-CIRCUIT.md`, BULWARK, with what was measured.
-- **Files:** `js/circuitcards.js`, `tests/cardbattle.js` (THE LINE COMES UP, new), `tests/arenabots.js` (the Core Carrier plays three cards or more in ten rounds).
-- **Verified:** `cardbattle` (403 checks), `arenabots`, `circuit`, `circuittutorial`, `deck88`, `core`, `freshhand`, `metalcards`, `habits`, `companies`, `burn` pass. The full run before the merge (commit `692a086a`): all 178 suites pass. The full run on `2026-12-29a`: under way as this was written. Not played by a person, nor on an iPad.
+- **Files:** `js/circuitcards.js`, `tests/cardbattle.js` (THE LINE COMES UP, new), `tests/arenabots.js` (the Core Carrier plays three cards or more in ten rounds), `tests/clinic.js` (its rival's knock-out blow, repeated till each is down).
+- **Verified:** `cardbattle` (403 checks), `arenabots`, `circuit`, `circuittutorial`, `deck88`, `core`, `freshhand`, `metalcards`, `habits`, `companies`, `burn` pass. The full run before the merge (commit `692a086a`): all 178 suites pass. The full run on `2026-12-29a` (commit `18787a37`): 176 of 179 suites passed; the three that did not are chance in the tests, none of them this change: `clinic` (it failed on main too: its rival's knock-out blow, held to a third of a follower's health a hit, took three rounds, and now and then yours won first; the test fixed, 97 losses in a row since) and `freshhand` (its PERMAFROST check, now and then, on main too; not fixed) and `flux` (SUDS drew none of ELSEWHERE's WATER cards in its fights; ten runs of ten pass since, here and on main). Not played by a person, nor on an iPad.
 
 ## 2026-12-28
 
