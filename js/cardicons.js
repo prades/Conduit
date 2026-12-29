@@ -151,11 +151,16 @@ const CARD_ICONS = {
 };
 // the colour of a tactic card's plate: what it rewards (blocking, position, combos, risk, momentum, the hand, the Ultimate, against blockers)
 const CARD_ICON_COL = { thorns: "#4fd8ff", spiked_plating: "#4fd8ff", braced: "#4fd8ff", bulwark: "#4fd8ff", shield_bash: "#4fd8ff", flanker: "#5dff9a", frontliner: "#5dff9a", hit_and_run: "#5dff9a", follow_up: "#c58bff", shatter: "#c58bff", berserk: "#ff7a4d", glass_cannon: "#ff7a4d", gambler: "#ff7a4d",
-    last_stand: "#ff5d8f", finisher: "#ff5d8f", lucky_draw: "#ffe733", sleight: "#ffe733", stacked_deck: "#ffe733", second_wind: "#ffe733", encore: "#ff9df0", showstopper: "#ff9df0", full_tank: "#4df0ff", sapper: "#ffb347" };
+    last_stand: "#ff5d8f", finisher: "#ff5d8f", lucky_draw: "#ffe733", sleight: "#ffe733", stacked_deck: "#ffe733", second_wind: "#ffe733", encore: "#ff9df0", showstopper: "#ff9df0", full_tank: "#4df0ff", sapper: "#ffb347",
+    long_stride: "#5dff9a", sure_footing: "#5dff9a", relay: "#5dff9a", running_start: "#5dff9a", hard_to_find: "#5dff9a", no_show: "#5dff9a", return_receipt: "#ffe733", bodyguard: "#4fd8ff", return_to_sender: "#4fd8ff",   // (js/gearpieces.js)
+    level_sight: "#c58bff", patient_hunter: "#ffb347", reach: "#5dff9a", chorus: "#c58bff", one_shot: "#ff7a4d", bedside_manner: "#ff9df0", slow_release: "#c58bff", shared_remedy: "#ff9df0" };
 const CARD_ICON_CHANCE = "#ffe733";   // (a chance card's plate: gold)
 // THE TACTIC CARDS OF STEP 5 (build 2026-11-17fw; js/cardbattle.js CARD_CHANCE, `tc: 5`; docs/INSTINCT-BATTLES.md §9.6) borrow a symbol the game already has, the nearest in meaning (no new art: §4 of that document; the owner may
 // pick others), and a dealt tactic card (its deck key, "tactic:<id>", js/decks.js tacticCardOf) shows the symbol of its card on the CARDS screen's slabs
 const CARD_ICON_BORROW = { current_rider: "quick_step", crashing_wave: "repulsor_pulse", riposte: "counter", dynamo: "charged_wiring", split_bolt: "elem_surge", ley_line: "focus", full_tank: "charged_wiring",   // (the equip cards of 2026-12-25)
+     // GEAR FOR THREE COMPANIES (docs/CARD-REDESIGN.md §5.3, 2026-12-29): borrowed as the others are; the agent's picks
+     long_stride: "quick_step", sure_footing: "bedrock_matrix", relay: "tag_team", running_start: "speed_trial", hard_to_find: "flux_cell", return_receipt: "encore", special_pickup: "vortex_core", bodyguard: "cover", return_to_sender: "counter", no_show: "hit_and_run",
+     level_sight: "hunter_optics", patient_hunter: "flanker", reach: "type:projectile", chorus: "follow_up", one_shot: "focus", bedside_manner: "sap_vein", slow_release: "venom_gland", shared_remedy: "regrowth_sac",
      crushing_tide: "type:crushing", seep: "venom_gland", fester: "mireblight", linger: "speed_trial", expiration_date: "speed_trial", bad_batch: "corrosive_reservoir", contagion: "siphon_slime", corrode: "corrosive_reservoir", virulence: "amorphous_body", noxious_cloud: "siphon_field",
     splash: "dewburst", undertow: "vortex_core", wash_away: "second_wind", spring_tide: "encore", high_water: "dewburst", riptide: "repulsor_pulse", elem_block: "perfect_block", tidal_surge: "siphon_field", double_time: "encore",
     // THE NEXT SET (docs/TACTIC-SET-2-DRAFT.md, built 2026-12-06): the nearest in meaning, borrowed as the step 5 cards' are (CONDUIT's and CAPACITOR's from equip cards listed to be cut: they stay while those are in the game)

@@ -225,19 +225,13 @@ Passed over: HONEYBANE healing with its poison, and all poison landing at once; 
 - **The card shop** opens on CARDS; its GEAR tab holds OFFBRAND's five and a line saying where the rest comes from.
 - **An older save** is owed a pick for each level it had already reached. Gear you already own stays yours.
 
-**The agent's, provisional:** a company's plainest gear is offered at the first levels and its rarest at the last, by chance among equals; a company with too little gear spreads what it has over the levels left; earned gear that you sell cannot be got back (the shop warns you); the screens and their words.
+**The agent's, provisional:** a company's plainest gear is offered at the first levels and its rarest at the last, by chance among equals; a company with too little gear left spreads what it has over the levels left; earned gear that you sell cannot be got back (the shop warns you); the screens and their words.
 
-**Not enough gear at three companies.** With nothing owned yet, each level offers:
-| Company | Level 1 to 5 |
-|---|---|
-| GRUDGE HEAVY, MOTHERWALL, MOREWATT! | 3, 3, 3, 3, 3 |
-| HONEYBANE | 3, 3, 2, 2, 2 |
-| KELVIN+CROSS | 2, 2, 2, 2, 2 |
-| ELSEWHERE | 1, 1, 1, 1, 1 (two more pieces once WATER is found) |
+**Three at every level.** With nothing owned yet, every company offers three pieces at each of its five levels, since the eighteen below. Until then HONEYBANE had 3, 3, 2, 2, 2, KELVIN+CROSS two and ELSEWHERE one at each; the owner, 2026-12-29, asked whether to draft more: "Sure go ahead".
 
-For a true pick of three at every level: about 3 new pieces for HONEYBANE, 5 for KELVIN+CROSS, 8 to 10 for ELSEWHERE. The owner, 2026-12-29, asked whether to draft them: "Sure go ahead". The drafts:
+#### 5.3a The eighteen pieces for ELSEWHERE, KELVIN+CROSS and HONEYBANE
 
-**EIGHTEEN NEW PIECES (Proposed, 2026-12-29; none approved, nothing in the game).** Pictures on the game's own card faces: `../design/cards/gear/draft-1-elsewhere.png` and `draft-2-kelvin-honeybane.png` (made by `draft-products.js` then `draft-sheets.js` there; the products' models `products-draft.js`). Seven are ideas the owner had liked and that were never built (`DEALT-CARDS.md` §3.2, "I like all of your options"; `INSTINCT-BATTLES.md` §5, "Your suggestions are good"); their numbers, and all of the other eleven, are the agent's. With all of them each of the three companies has fifteen pieces it can offer: three at every level.
+**Status: Implemented** (build `2026-12-29ag`, branch `claude/friendly-thompson-w581x0`; `js/gearpieces.js`, their rows and words in `js/cards.js`; tests `tests/gearpieces.js`). **Approved** by the owner by question box, 2026-12-29, from the drafts on the game's own card faces (`../design/cards/gear/draft-1-elsewhere.png`, `draft-2-kelvin-honeybane.png`): ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3" (passed over: "Only the ones I liked before" and "Keep all, but weaker" for ELSEWHERE, "Keep all, but weaker" for KELVIN+CROSS, "Keep all, but stronger" and "Draft different ones" for HONEYBANE). Seven are ideas the owner had liked and that were never built (`DEALT-CARDS.md` §3.2, "I like all of your options"; `INSTINCT-BATTLES.md` §5, "Your suggestions are good"); the other eleven were the agent's.
 | Company | Piece | Rarity | Worn by | What it does | From |
 |---|---|---|---|---|---|
 | ELSEWHERE | LONG STRIDE | Unrefined | anyone | Its MOVE goes 1 hex farther. | liked |
@@ -259,7 +253,26 @@ For a true pick of three at every level: about 3 new pieces for HONEYBANE, 5 for
 | | SLOW RELEASE | Precision | anyone | When it puts POISONED on an enemy, it lasts 1 turn longer. | new |
 | | SHARED REMEDY | Prototype | anyone | When it heals, allies beside it heal half as much. | new |
 
-If LONG STRIDE is approved, the rework's proposal that FLUX CELL become it (`EQUIP-CARDS-REWORK.md` §3.1) falls away; the same for BEDROCK MATRIX and SURE FOOTING.
+So the rework's proposals that FLUX CELL become LONG STRIDE, BEDROCK MATRIX become SURE FOOTING and VORTEX CORE pull (`EQUIP-CARDS-REWORK.md` §3.1) fall away: FLUX CELL, BEDROCK MATRIX and VORTEX CORE stay as they are.
+
+**What the words left open** (*the agent's, provisional; every line here may be changed by a word from the owner*):
+- **Its MOVE** is a walk on its own turn, an attack from too far away that only walks closer too; for RELAY it is its MOVE card, since the step is given as you plan. The step RELAY gives is not one: it sets off neither RUNNING START nor HARD TO FIND, nor another RELAY.
+- **RELAY:** the next ally to act is the next by speed after the wearer. Its MOVE card stays lit for a hex beside its own order, before it or after it, and its tile shows FREE STEP. If the wearer is your last to act, the first to act next round has the step. The first MOVE you give a wearer each round. Taking the wearer's MOVE back takes the step with it; a wearer that never gets to walk (stunned, knocked out) gives none.
+- **RUNNING START** is used up by its next attack, hit or miss. Its tile shows NEXT ATTACK +25%.
+- **HARD TO FIND** is felt by attacks aimed at one (those that roll ACCURACY) and by each link of a chain; not by an attack that rolls nothing.
+- **NO SHOW:** an attack that cannot miss (FOCUS, STEADY, ONE SHOT, HEAT SEEKER on a burning one) hits, and does not use it up. Of an attack that hits many, only its part on the wearer misses.
+- **RETURN RECEIPT:** not for a card that is BURNED. It comes back like a card that STAYS FRESH.
+- **SPECIAL PICKUP:** each enemy once an attack, never past the hex beside it. A GOLEM is pulled a hex less, as ever, so 1 hex does not move it.
+- **SURE FOOTING:** a swap is not a push: it still changes places.
+- **BODYGUARD** takes the hit as it was struck, with its own block and defense, and can fall to it.
+- **RETURN TO SENDER:** only a status an enemy's attack or card put on it; one from the floor, or your own card's, stays and does not use it up. It lasts as long on the enemy.
+- **LEVEL SIGHT** adds 10 points to ACCURACY and to INTELLIGENCE (an enemy that moved), on every screen that shows them.
+- **REACH** is the basic attack's only: a Brawler strikes from 2 hexes away.
+- **PATIENT HUNTER:** an enemy that blocked last round and blocks no more, or whose block was broken this round.
+- **CHORUS:** every other ally still standing, one at the least.
+- **ONE SHOT** is used up by the first attack that lands a blow, a Secondary or an Ultimate too.
+- **BEDSIDE MANNER** heals as your round begins, never itself; **SHARED REMEDY** does not go round between two that wear it.
+- **The robots' forms wear no gear,** so none of this is on their side yet; what a piece does is asked of whoever wears it, so it would work for them (RELAY and RETURN RECEIPT are of your plan and your hand).
 **Checked** by `tests/reputation.js` (GEAR FROM THE SPONSORS: every company's five picks, old saves, the save, the shop, the wards, and the screens in a real browser) and `tests/market.js`. The pages fit 14 iPad sizes, both ways up. **Not verified:** on a real iPad.
 **The robots** have nothing to match: it is all outside the battle.
 

@@ -660,7 +660,8 @@ function _uniGemHold(ev, g, f) {
 // SLIDE TO UNDO: the knob drawn to the left takes back all it was given this turn (cardBattleResetUnit, and what hung on it). Its tile on the roster is dull the same way and says the same: a finger
 // run across it undoes it too. The button beside a tile is for one not finished that has something to take back (energy put on it, a card waiting). THE AGENT'S, PROVISIONAL: the knob, how far it must go, and that its
 // weaknesses give the slide their place while it is grey
-function uniSpent(f) { return !!f && typeof _cfMayReset === "function" && _cfMayReset(f) && typeof _cbSpent === "function" && _cbSpent(f); }
+function uniSpent(f) { return !!f && typeof _cfMayReset === "function" && _cfMayReset(f) && typeof _cbSpent === "function" && _cbSpent(f) && !_uniStep(f); }
+function _uniStep(f) { return typeof gearStep === "function" && gearStep(f) > 0; }   // (a free step still to take, RELAY's: not finished, js/gearpieces.js)
 const UNI_SLIDE = { go: 0.62, tile: 84, step: 55, burst: 260 };   // how far along its track the knob must be let go; how far a finger runs across a tile, points; ms between two frames of the flicker; its burst when it is undone
 function uniSlideWords() { return '<i class="un-chv" aria-hidden="true"><b></b><b></b><b></b></i>SLIDE TO UNDO'; }
 let _uniSlideAt = 0;   // when a finger last moved on a slide; 0: none is
@@ -706,7 +707,7 @@ function uniSlideTile(ev, f, ch, n) {   // a tile of the roster (js/cardfan.js _
 function uniUndoFace() { return '<svg class="un-emb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UNI_EMB.cbUndo + "</svg><b>UNDO</b>"; }
 const UNI_EMB = { cbRun: '<path d="M6 21V4M6 5H18L15 9.5L18 14H6" fill="rgba(255,255,255,0.25)"/>', cbEnd: '<path d="M5 5L13 12L5 19Z" fill="rgba(255,255,255,0.25)"/><path d="M18 5V19"/>', cbUndo: '<path d="M8.5 4.5L4 9L8.5 13.5"/><path d="M4.5 9H14a5.5 5.5 0 0 1 0 11H9"/>' };
 const UNI_ACT = { cbUndo: ["undo", "UNDO"], cbRun: ["surrender", "SURRENDER"], cbEnd: ["endturn", "END TURN"] };   // (the three buttons at the right: picture, word)
-function uniMovesLeft() { return typeof _cbSquad === "function" && typeof _cbSpent === "function" ? _cbSquad().filter(f => f && !f.dead && f.health > 0 && !_cbSpent(f)) : []; }   // (your followers that still have a move to make)
+function uniMovesLeft() { return typeof _cbSquad === "function" && typeof _cbSpent === "function" ? _cbSquad().filter(f => f && !f.dead && f.health > 0 && (!_cbSpent(f) || _uniStep(f))) : []; }   // (your followers that still have a move to make)
 // END TURN EMPHASIZED ONLY WHEN NOTHING IS LEFT (the owner, 2026-12-29: "whenever you've completed actions for all your creatures and used up any free or usable cards"; "Not shining but emphasized"): large once every
 // creature's move is made AND no card of the hand could still be used; till then (2026-12-26: "If all the moves have been conducted") the moves alone. Usable is what the hand itself shows as usable for a
 // creature of yours (js/cardfan.js _cfMayPlay, js/cardburn.js cardWayCould) or, a TEAM card, for the cube. AN ENERGY CARD DOES NOT COUNT (the agent's, PROVISIONAL): at END TURN the hand's energy goes to your bank by itself
