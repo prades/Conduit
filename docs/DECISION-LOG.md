@@ -12,9 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-### 2026-12-29 — DUSTJAW's redesign: a ground shark like a seal
+### 2026-12-29 — DUSTJAW's redesign, and the Underground's fish, the MUD PUPS
 - **Decided by interview** (the owner): the worm goes; the GROUND Brawler is a shark that walks on his own fins, his mouth open and facing you, his four moves and his species (MOLLUSK) kept, his name to come once drawn. Of the first drafts: "No, I want a goofy smoother crust and more seal like". Then: his name MUD PUP, a chubby low body, no eyes, "No mouth", a manatee's head, then "More like a catfish", then no cracked earth, sharper fins, smaller whiskers and markings on his back. And of every follower: "My followers dont have eyes".
-- **Status:** designed in part; round 5's three drafts to pick from; nothing built, the worm still in the game.
+- **Then:** "those are just gonna be the fish" in the Underground: the three catfish of round 5 are the MUD PUPS, scenery that swims and climbs out now and then; the GROUND follower starts fresh.
+- **Status:** the fish designed, not built; the follower in interview; the worm still in the game.
 - **Source:** `GROUND-LINE.md` §3.1.
 
 ### 2026-12-28 — OUT OF OFFICE, BLOOM's robot
