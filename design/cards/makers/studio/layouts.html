@@ -98,7 +98,7 @@ const CO = {
         seam: d => svg(line(d, 18, 'rgba(20,8,2,.35)', 'transform="translate(0 3)"') + line(d, 15, '#b3b7bd') + line(d, 7, '#c4c8ce')), win: d => svg(line(d, 12, 'rgba(20,8,2,.4)', 'transform="translate(0 2)"') + line(d, 8, '#b3b7bd')), over: '', punch: '#7a1010',
     },
 };
-</script><script src="backs.js"></script><script src="symbols.js"></script><script src="../../../../js/cardmakers.js"></script><script>
+</script><script src="backs.js"></script><script src="symbols.js"></script><script src="../../../../js/cardmakers.js"></script><script src="arcs.js"></script><script>
 let uid = 0;
 // its little logo, its company's symbol in the element's colour, where a card's cost would be (NEWPEAK's whole card is its symbol: none)
 const COIN = { grudge: '#17191e', motherwall: '#3c4718', morewatt: '#1a0d3a', kelvin: '#0b1017', honeybane: '#faf4e2', elsewhere: '#f4eeff', double8: '#fff7dc' };
@@ -111,6 +111,8 @@ function framePic(m, t, b, el) {   // a company whose frames are pictures (mothe
     const K = CO[m].k[l], room = el ? img(`../energy/art/${m}-${el}.webp`, 0, -6, 360, 420) : K.map(([x, y, k], i) => clip(t === 'team' ? hexp(x, y, i === 2 ? 74 : 54) : t === 'twice' ? (i ? 'M240 0H360V284H133Z' : 'M0 0H240L133 284H0Z') : 'M10 10H350V494H10Z', img('motherwall-frames/room.webp', x - 180 * k, y - 301 * k, 360 * k, 504 * k), 'background:#33160a')).join('');
     return clip(rr(4, 4, 352, 496, 38), fill('#33160a', room)) + img(`motherwall-frames/${l}.webp`, 0, 0, 360, 504) + (b ? `<div class="l" style="clip-path:path(evenodd,'${cut}')">${bk}</div>` : '') + (el ? coin(m, el) : '');
 }
+// (arcs: the archetypes whose colours it wears, arcs.js; one, or two for a card cut in two. ACT: the ACTION frames painted that way, baked first by tools/goods.js)
+const ACT = window.ACT || {}, arcFrame = (m, t, b, arcs) => arcs.map(a => { let h = arcPaint(frame(m, t === 'action' && !b && CO[m].plain && !CO[m].pic ? 'plain' : t, b), m, a); if (m === 'motherwall') h = h.replace(/(<img src="motherwall-frames\/room\.webp"[^>]*>)/g, '$1' + arcTint(a)); return h.replace(`../../../../img/goods/frame-${m}.webp`, () => ACT[m + '-' + a]); }).reduce((h, k) => arcSplit(h, k));
 function frame(m, t, b, el) {   // (b: what the card does, behind its words: backs.js. ACTION's frame is the baked one, its back drawn over it; el: an energy card's element)
     if (CO[m].pic) { const k = ++uid; return framePic(m, t, b, el).replace(/id="(\w+)"/g, `id="$1_${k}"`).replace(/url\(#(\w+)\)/g, `url(#$1_${k})`); }
     if (t === 'action') { const C = CO[m], k = ++uid, h = `<img src="../../../../img/goods/frame-${m}.webp" style="left:0;top:0;width:360px;height:504px">` + clip(C.inn, backOf(m, t, b)); return h.replace(/id="(\w+)"/g, `id="$1_${k}"`).replace(/url\(#(\w+)\)/g, `url(#$1_${k})`); }
@@ -144,10 +146,10 @@ function glyphFrame(a, b) {
         + `<svg viewBox="29.8 2 140.4 196" style="left:${cx - lw / 2}px;top:${cy - lh / 2}px;width:${lw}px;height:${lh}px"><path fill="#fff" fill-rule="evenodd" d="${GLYPH_LOGO}"/></svg><svg viewBox="0 0 58 14" style="left:${cx - 35}px;top:460px;width:70px;height:16.9px"><path fill="#fff" fill-rule="evenodd" d="${GLYPH_WORD}"/></svg>`
         + `<div style="left:0;top:0;width:360px;height:504px;border-radius:22px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)"></div></div>`;
 }
-// ?only=grudge-modify,...: these alone; ?backs=grudge-modify-impact,...: these with what they do behind their words, and nothing else
+// ?only=grudge-modify,...: these alone; ?backs=grudge-modify-impact-attack,...: these with what they do behind their words (backs.js), in their archetypes' colours (arcs.js), either or both, and nothing else
 const Q = new URLSearchParams(location.search), want = Q.get('only'), show = (id, h) => { const d = document.createElement('div'); d.className = 'f'; d.id = id; d.innerHTML = h; document.body.appendChild(d); };
 if (Q.get('energy')) for (const id of Q.get('energy').split(',')) { const [m, e, e2] = id.split('-'); show(m + '-energy-' + e + (e2 ? '-' + e2 : ''), e2 ? glyphFrame(e, e2) : frame(m, 'energy', '', e)); }   // (?energy=grudge-fire,...: the energy cards)
 else if (Q.has('plain')) { for (const m in CO) if (CO[m].plain) show(m, frame(m, 'plain')); }   // (?plain: ACTION's, of the companies drawn here)
-else if (Q.get('backs')) for (const id of Q.get('backs').split(',')) show(id, frame(...id.split('-')));
+else if (Q.get('backs')) for (const id of Q.get('backs').split(',')) { const [m, t, ...r] = id.split('-'), arcs = r.filter(k => CARD_ARC_INK[k]), b = r.find(k => !CARD_ARC_INK[k]) || ''; show(id, arcs.length ? arcFrame(m, t, b, arcs) : frame(m, t, b)); }
 else for (const t in LAY) for (const m in CO) if (t !== 'plain' && t !== 'energy') { const id = m + '-' + t; if (!want || want.split(',').some(w => id.includes(w))) show(id, frame(m, t)); }
 </script>

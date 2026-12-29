@@ -75,4 +75,8 @@ const FRAMES = {
         <div class="rib">2-PACK!</div><div class="strip"></div><div class="tag"><i>${range(40).map(() => '88').join(' ')}</i></div><div class="shine"></div></div>`,
 };
 for (const k in FRAMES) { const d = document.createElement('div'); d.className = 'f ' + k; d.id = k; d.innerHTML = FRAMES[k]; document.body.appendChild(d); }
+</script><script src="../../../../js/cardmakers.js"></script><script src="arcs.js"></script><script>
+// one company's frame alone, in an archetype's colours (arcs.js): tools/goods.js takes each in turn, for the ACTION cards of layouts.html
+const FRAME_CSS = document.querySelector('style').textContent;
+function frameInArc(m, a) { document.querySelector('style').textContent = arcPaint(FRAME_CSS, m, a); document.body.innerHTML = `<div class="f ${m}" id="${m}">${arcPaint(FRAMES[m], m, a)}</div>`; }
 </script>

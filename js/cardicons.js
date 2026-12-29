@@ -184,7 +184,7 @@ const CARD_ICON_BORROW = { current_rider: "quick_step", crashing_wave: "repulsor
     // RESONANCE, the Mages' set (docs/FIELD-SPELLS-DRAFT.md, built 2026-12-07): the elements' SIGIL cards' symbol (one glyph for all of them), so it marks the type and the card's element colours it (water has no sigil card: core's)
     // THE PROS/CONS SET (2026-12-22): borrowed as the others are; the agent's picks
     overdraft: "double_cell", pace_trade: "swap", shoulder_to_shoulder: "tag_team", dead_reckoning: "hunter_optics", short_fuse: "overclock_chip",
-    open_stance: "cover", planted_feet: "bedrock_matrix", early_bloom: "regrowth_sac", miswire: "charged_wiring", reap_the_rot: "mireblight",
+    open_stance: "cover", planted_feet: "bedrock_matrix", early_bloom: "regrowth_sac", miswire: "charged_wiring", reap_the_rot: "mireblight", smoke_bomb: "hit_and_run", pass_it_on: "swap", double_dose: "venom_gland", bitter_end: "corrosive_reservoir", head_rush: "stacked_deck", cold_sweat: "perfect_block",
     ash_ledger: "stacked_deck", field_rig: "field_multitool", sightline: "hunter_optics", catchwire: "flux_cell", late_bloom: "sap_vein", hair_trigger: "quick_step",
     // THE STARTER PACK (2026-12-26): borrowed as the others are; the agent's picks
     jab: "quick_step", hunker: "perfect_block", steady: "focus",
