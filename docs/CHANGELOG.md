@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29o` · branch `claude/element-chart` (merged with main's `2026-12-29m`; first built on the branch as another `2026-12-29m` and `n`; not on main) · THE BIG ROBOTS' OWN BATTLE SONG
+### Build `2026-12-29o` · branch `claude/element-chart` (merged with main's `2026-12-29m`; first built on the branch as another `2026-12-29m` and `n`; to main on the owner's "Push", 2026-12-29) · THE BIG ROBOTS' OWN BATTLE SONG
 - **The owner:** with a recording, "Yo", it "becomes next level robot encounters, the ones above carriers"; "you'll need to really cook, and remove my lead"; of the new piano piece, "PEEERRRFEECTTTT"; of what it lacked, "a liquid digital" feel, "really really high hats", "mystique, elegance, and digital vibe"; of the liquid version, "Yes".
 - **BRAK, SUDS, GRAVEL, SIR SALVAGE and OUT OF OFFICE** fight to a song of their own, a piano piece with drums, strings and a choir; the Carriers and every other battle keep the battle track. It opens on six seconds of hi-hat ticks alone, the piano comes in sparse, and it drops at eighteen; while you plan the band is muffled and the piano is not; a round plays all of it. An Ultimate and a win sound in its own key.
 - Its files are fetched only in The Underground.
