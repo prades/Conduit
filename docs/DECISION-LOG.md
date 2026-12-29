@@ -29,6 +29,12 @@ This is the index for significant approved design and technical decisions. Detai
 - **Supersedes:** one battle track wherever the battle is (2026-12-28).
 - **The agent's, provisional:** its Ultimate's and win's sounds, how it builds, the muffling while you plan.
 
+## 2026-12-29 — The league's ring: done up by NO REFUNDS, "More slums"
+- **The owner:** "Have it match the aesthetic of no refunds he will do the area when it's renovated"; then, shown it tidy, "More slums".
+- **By question box:** he does it all at once, when the third drain is cleared; his screen over the ring reacts to the fights (CHEERS on a win, DRINKING when it is close, THIRSTY on a loss).
+- **Supersedes:** the pink and green neon of the Floating Ring's draft; the ring's shape, out in the pool with a bridge, stands.
+- **Status:** drawn (`../design/league/ring-slum.jpg`), waiting for the owner's yes; nothing built. Rules in `FACILITY-CIRCUIT.md` §0.L.
+
 ## 2026-12-29 — SNARE's design: a tank in fake army camo with a mullet of silver ribbons
 
 - **Intent, the owner's words:** "Let's do snare now, I'm thinking battle bots"; "Tank, military fake camo stuff"; "A mullet of silver ribbons bald".
