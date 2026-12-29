@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-12-28ZZ` · branch `claude/start-game-project-HSh7Z` (not on main) · ARCHETYPES: IT MUST CONNECT, THE BLOCK'S CAP, THE TABS GO GREY, THE ROBOTS CHASE
+- **The owner:** "Interviews about the mechanics? Anything confusing?" The agent named what was confusing; by question box: "A miss earns nothing either"; "Cap it like attacks: 1 per blocker a round"; "Dim the tab on cards in hand"; "Only in the card's pop-out"; "Yes: it must block a hit"; "Make them chase archetypes"; "Hold it to 1". `INSTINCT-BATTLES.md` §9.50.
+- **An ATTACK card pays only as a blow of its attack lands on an enemy** (a miss earned it till now). **A BLOCK card pays only as its follower blocks a hit** (it paid as it was played).
+- **A block that holds: 1 once a blocker a round** (2 Spine-legged; it was that for every hit).
+- **A move that paid through its MOVE card earns no second tick for ending nearer.**
+- **The tab of an archetype paid this round goes grey on the cards of your hand.**
+- **The robots chase archetypes:** a card whose archetype is not paid yet is played whatever the robot's style; one form a round at most gives up an attack for it. `FACILITY-CIRCUIT.md` §4.
+- **Two robot checks steadied** (`tests/flux.js`): they are of a robot's cards, and hung on its Instinct's pace; each now starts the robot at level 4.
+- **Verified:** `archetypes` (21 checks), `cardbattle` (402), `cardinfo`, `cardfan`, `flux` (8 runs) and the battle suites. **Not verified:** the grey tab in a real browser; in a battle by hand; on an iPad.
+
 ### Build `2026-12-28w` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28u`; on main on the owner's "Push", 2026-12-29) · SEVEN ARCHETYPES: A CARD AND ITS ACTION EARN INSTINCT
 - **The owner:** "we need to make it to where there's archetypes within the cards like attacking, blocking, moving, and harvesting maybe, and you get instinct from using cards and performing the action"; "Should be more arc types interview me hard about it"; then "Interview me about what you've done and explain yourself." Eight rounds of question boxes in all; every answer word for word in `INSTINCT-BATTLES.md` §9.50.
 - **The rule:** seven archetypes, ATTACK, BLOCK, MOVE, HARVEST, HEAL, STATUS, SUPPLY. Each pays 1 Instinct once a round for the whole squad; a card earns 1 at most. ATTACK, BLOCK and MOVE: the same follower plays the card and makes the order (a Technician's tool is no attack). The others: the card itself must cause its thing (energy given, a heal, a status, a card of yours moved, an enemy pushed). A card on an attack is ATTACK only, a card on a block BLOCK only; a TEAM card earns nothing.

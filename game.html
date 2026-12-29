@@ -992,6 +992,8 @@
     .fc-card .fc-arcs { position: absolute; right: 0; top: 66px; z-index: 4; display: flex; flex-direction: column; gap: 3px; pointer-events: none; }
     .fc-card .fc-arc { display: flex; align-items: center; justify-content: center; width: 22px; height: 26px; border-radius: 6px 0 0 6px; background: var(--ac); border: 2px solid #070b16; border-right: 0; font-size: 0; color: transparent; overflow: hidden; }
     .fc-card .fc-arc svg { width: 13px; height: 13px; fill: #070b16; flex: none; }
+    /* an archetype paid this round: its tab on the cards of your hand goes grey (js/cardfan.js cardFanArcPaid; the owner, 2026-12-29: "Dim the tab on cards in hand") */
+    #cbFan.ap-attack .fc-arc[data-arc="attack"], #cbFan.ap-block .fc-arc[data-arc="block"], #cbFan.ap-move .fc-arc[data-arc="move"], #cbFan.ap-harvest .fc-arc[data-arc="harvest"], #cbFan.ap-heal .fc-arc[data-arc="heal"], #cbFan.ap-status .fc-arc[data-arc="status"], #cbFan.ap-supply .fc-arc[data-arc="supply"] { background: #5d6376; }
     .fc-rar { right: 14px; top: 136px; display: flex; gap: 2px; z-index: 2; }
     .fc-rar i { width: 9px; height: 5px; background: #2a3354; } .fc-rar i.on { background: #19e6c1; box-shadow: 0 0 5px #19e6c1; }
     .fc-kind { left: 14px; top: 132px; font: italic 900 12px/1 "BV Barlow", var(--neo-font); letter-spacing: 0.1em; color: var(--c); text-shadow: 0 0 6px #000, 0 1px 2px #000; z-index: 2; }
