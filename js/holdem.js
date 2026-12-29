@@ -138,7 +138,7 @@ function heLeaveMidHand() {
     else if (_he.seats.filter(s => !s.folded).length === 1) _heAwardFold();
     return true;
 }
-function _heLog(line) { if (_he) { _he.log.push(line); if (_he.log.length > 40) _he.log.shift(); _he.caption = line; } }
+function _heLog(line) { if (_he) { line = line.replace(/^YOU (fold|check|call|bet|raise)s\b/, "YOU $1"); _he.log.push(line); if (_he.log.length > 40) _he.log.shift(); _he.caption = line; } }
 
 // ── a hand ──
 function heStartHand(rnd, deck) {
