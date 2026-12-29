@@ -318,29 +318,32 @@ const GAMEVIEW = (function () {
   // playing over the zoomed map and never stops the view. Sizes/places the agent's, provisional (the table model: design/props/models/casino.js
   // holdem_table.4x3, felt radii 1.82 x 1.28 tiles, its top 30px + the painted top over the floor).
   const HE3 = { g: null, out: [0, 0, 0, 0, 0, 0], cards: new Map(), tex: new Map(), pot: null, potAt: null, btn: null, ring: null, broke: null, flyN: 0 };
-  function he3Tex(key, draw) { let t = HE3.tex.get(key); if (t) return t;
-    const c = document.createElement('canvas'); c.width = 128; c.height = 176; draw(c.getContext('2d'), 128, 176);
+  // the cards and the chips in characters (the owner, 2026-12-29: "Make is ascii aesthetic")
+  const HE_FONT = 'px Menlo, Consolas, "DejaVu Sans Mono", monospace';
+  function he3Tex(key, draw, w, h) { let t = HE3.tex.get(key); if (t) return t;
+    const c = document.createElement('canvas'); c.width = w || 192; c.height = h || 264; const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle'; draw(x, c.width, c.height);
     t = new T.CanvasTexture(c); t.anisotropy = 4; if (T.sRGBEncoding) t.encoding = T.sRGBEncoding; HE3.tex.set(key, t); return t; }
+  function he3Edge(x, w, h, col) { x.fillStyle = col; x.font = 'bold 26' + HE_FONT; const nx = 9, ny = 10, at = (i, n, L) => 13 + (L - 26) * i / n; for (let i = 0; i <= nx; i++) for (const y of [13, h - 13]) x.fillText(i % nx ? '-' : '+', at(i, nx, w), y); for (let j = 1; j < ny; j++) for (const q of [13, w - 13]) x.fillText('|', q, at(j, ny, h)); }
   function he3Face(card) { return he3Tex('f' + card.r + card.s, (x, w, h) => {
-    x.fillStyle = '#0b1124'; x.fillRect(0, 0, w, h); x.strokeStyle = card.col; x.lineWidth = 9; x.strokeRect(6, 6, w - 12, h - 12);
-    x.fillStyle = '#ffffff'; x.font = 'italic 900 62px sans-serif'; x.textAlign = 'center'; x.fillText(card.label, w / 2, 92);
-    x.fillStyle = card.col; x.font = '900 21px sans-serif'; x.fillText(card.s.toUpperCase(), w / 2, 134); }); }
+    x.fillStyle = '#1b1b2a'; x.fillRect(0, 0, w, h); x.strokeStyle = card.col; x.lineWidth = 12; x.strokeRect(6, 6, w - 12, h - 12); x.fillStyle = '#ffffff'; x.font = 'bold 124' + HE_FONT; x.fillText(card.label, w / 2, 84);
+    x.fillStyle = card.col; x.font = 'bold 54' + HE_FONT; card.art.forEach((r, j) => { x.fillText(r, w / 2, 160 + j * 38); x.fillText(r, w / 2 + 2, 160 + j * 38); }); }); }
   function he3Back() { return he3Tex('back', (x, w, h) => {
-    x.fillStyle = '#4a0d2a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#ffcf3a'; x.lineWidth = 7; x.strokeRect(6, 6, w - 12, h - 12);
-    x.strokeStyle = 'rgba(255,207,58,0.35)'; x.lineWidth = 3;
-    for (let i = -4; i < 9; i++) { x.beginPath(); x.moveTo(i * 24, 0); x.lineTo(i * 24 + 70, h); x.stroke(); }
-    x.fillStyle = '#ffcf3a'; x.font = '900 52px sans-serif'; x.textAlign = 'center'; x.fillText('◆', w / 2, 110); }); }
+    x.fillStyle = '#1c0605'; x.fillRect(0, 0, w, h); x.font = 'bold 27' + HE_FONT; for (let j = 0; j < 8; j++) for (let i = 0; i < 7; i++) { x.fillStyle = (i + j) % 2 ? '#c03a2a' : '#ff6a4a'; x.fillText((i + j) % 2 ? '%' : '#', 42 + i * 18, 42 + j * 26); } he3Edge(x, w, h, '#ffc46b'); }); }
+  // CHIPS (the owner, of the table's polish: "table and cards"): what each at the table holds, in piles beside its cards, hundreds, twenty-fives and fives, and the pot's in the middle. One draw for them all
+  const HE_CHIP = { r: 0.078, h: 0.032, cap: 200, most: 12, of: [[100, 0xff4a36], [25, 0x45d987], [5, 0xffc46b]] };
+  function he3Chips(add, cap) { const mk = (key, draw) => he3Mat(new T.MeshStandardMaterial({ map: he3Tex(key, draw, 128, key === 'chipside' ? 16 : 128), roughness: 0.55, metalness: 0.05 }));
+    const top = mk('chiptop', (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#120806'; x.font = 'bold 70' + HE_FONT; x.fillText('$', w / 2, h / 2 + 4); x.font = 'bold 24' + HE_FONT; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; x.fillText('+', w / 2 + Math.cos(a) * 51, h / 2 + Math.sin(a) * 51); } }), side = mk('chipside', (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#2a1410'; for (let i = 0; i < 8; i++) x.fillRect(i * 16, 0, 7, h); });
+    const m = new T.InstancedMesh(new T.CylinderGeometry(HE_CHIP.r, HE_CHIP.r, HE_CHIP.h, 16), [side, top, top], cap); m.setColorAt(0, new T.Color(1, 1, 1)); m.count = 0; m.layers.set(2); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.userData.noInk = true; add.add(m); return m; }   // (its colours made before its count is 0, or there is room for none)
+  const he3M = new T.Matrix4(), he3C = new T.Color();
+  function he3Pile(m, n, x, z, ux, uz, y) { let k = 0; for (const [v, col] of HE_CHIP.of) { const c = Math.min(HE_CHIP.most, Math.floor(n / v)); n -= Math.floor(n / v) * v; if (!c) continue; he3C.setHex(col); if (he3C.convertSRGBToLinear) he3C.convertSRGBToLinear();
+    for (let j = 0; j < c && m.count < m.instanceMatrix.count; j++) { const w = ((j * 7 + k * 3) % 5 - 2) * 0.004; he3M.makeRotationY(j * 1.7 + k); he3M.setPosition(x + ux * k * 0.158 + w, y + HE_CHIP.h * (j + 0.5), z + uz * k * 0.158 - w); m.setMatrixAt(m.count, he3M); m.setColorAt(m.count, he3C); m.count++; } k++; } }
   function he3Mat(m) { if (!m.isShaderMaterial) m.onBeforeCompile = lightPatch; return m; }   // (lit as the room is, as everything built here is)
   function he3Build() {
     const g = HE3.g = new T.Group(); g.visible = false; g.userData.holdem = true; scene.add(g);
     const add = (parent, geo, mat, x, y, z) => { const o = new T.Mesh(geo, he3Mat(mat)); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
     HE3.add = add;
-    // the pot: a little heap of chips on the felt, sliding to the winner
-    HE3.pot = new T.Group(); g.add(HE3.pot);
-    [0xff4a4a, 0x2f8cff, 0x2affd5, 0xffcf3a, 0xb78aff].forEach((col, j) => {
-      for (let n = 0; n < 3; n++) add(HE3.pot, new T.CylinderGeometry(0.065, 0.065, 0.022, 16),
-        new T.MeshStandardMaterial({ color: col, roughness: 0.4, metalness: 0.2 }), (j % 3 - 1) * 0.15, 0.012 + Math.floor(j / 3) * 0.024 + n * 0.004, (j % 2) * 0.12 - 0.06);
-    });
+    // the pot, sliding to the winner, and everyone's chips
+    HE3.pot = new T.Group(); g.add(HE3.pot); HE3.potM = he3Chips(HE3.pot, 40); HE3.stacks = he3Chips(g, HE_CHIP.cap); HE3.chipKey = '';
     HE3.btn = add(g, new T.CylinderGeometry(0.075, 0.075, 0.028, 18), new T.MeshStandardMaterial({ color: 0xf8f4e8, roughness: 0.3, metalness: 0.2 }), 0, 0, 0);   // the dealer button, at its seat
     HE3.ring = add(g, new T.TorusGeometry(0.37, 0.024, 8, 40), new T.MeshBasicMaterial({ color: 0xffcf3a, transparent: true, opacity: 0.9 }), 0, 0.03, 0);   // whose turn it is, round its seat
     HE3.ring.rotation.x = Math.PI / 2; HE3.ring.castShadow = false;
@@ -381,7 +384,7 @@ const GAMEVIEW = (function () {
       const now = performance.now(), t = f0 / 60;
       // the cards on the felt: the board across the middle, each seat's two in front of it (backs for the bots till showdown)
       const want = new Set();
-      S.board.forEach((card, k) => { const key = 'b' + k; want.add(key); he3Card(key, card, true, (k - 2) * 0.47, -0.06, 0, 0.40, 0.56, feltY, now, S.instant); });
+      S.board.forEach((card, k) => { const key = 'b' + k; want.add(key); he3Card(key, card, true, (k - 2) * 0.48, -0.06, 0, 0.44, 0.61, feltY, now, S.instant); });
       S.seats.forEach((seat, i) => {
         if (!seat.hole.length || (seat.folded && !S.showdown)) return;
         const at = S.seatsAt[i], a = Math.atan2(at[1], at[0]);
@@ -394,6 +397,9 @@ const GAMEVIEW = (function () {
       });
       for (const [key, e] of HE3.cards) if (!want.has(key)) e.m.visible = false;
       if (!want.size) HE3.flyN = 0;
+      const ck = S.seats.map(q => q.stack).join() + '/' + S.pot; if (ck !== HE3.chipKey) { HE3.chipKey = ck; const m = HE3.stacks, p = HE3.potM; m.count = p.count = 0;
+        S.seats.forEach((q, i) => { const at = S.seatsAt[i], a = Math.atan2(at[1], at[0]), s0 = i === 0 || i === 5 ? 1 : -1, tx = -Math.sin(a) * s0, tz = Math.cos(a) * s0; he3Pile(m, q.stack, Math.cos(a) * 1.42 + tx * 0.42, Math.sin(a) * (i === 0 ? 0.86 : 0.96) + tz * 0.42, tx, tz, feltY - 0.012); });
+        if (S.pot) he3Pile(p, S.pot, -0.158, 0, 1, 0, 0); for (const q of [m, p]) { q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; } }
       // the pot, and the dealer button at its seat
       HE3.pot.visible = S.pot > 0 || S.over;
       const pw = S.over && S.winners.length ? S.seatsAt[S.winners[0]] : null;

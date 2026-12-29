@@ -321,12 +321,12 @@ check('WHO SITS AT IT: five of the game\'s own robots, random, never one twice, 
 });
 check('THE BAR: the better the hand, the smaller the target; it runs end to end and back; a tap in the target hits, out of it misses', () => {
     ok(run('heBarWidth(0.3)') > run('heBarWidth(0.6)') && run('heBarWidth(0.6)') > run('heBarWidth(0.95)'), 'narrower for a better hand');
-    freshTable(1000); const width = (a, b) => { ctx.__deck = rigged([a, b]); run('_he.hand = null; heStartHand(null, __deck)'); return run('heBarMake(40, rnd, 0).w'); };
-    const aces = width(C(14), C(14, 'ice')), rags = width(C(7), C(2, 'ice')); ok(aces < rags - 0.05, 'aces ' + aces.toFixed(2) + ' against seven-two ' + rags.toFixed(2));
-    for (let i = 0; i < 40; i++) { const B = run('heBarMake(40, rnd, 0)'); ok(B.c - B.w / 2 > 0.05 && B.c + B.w / 2 < 1, 'the target is on the bar, off its start'); }
-    ctx.__b = { at: 0, w: 0.2, c: 0.5, hit: null }; const S = run('HE_BAR.sweep');
-    same(run('heBarPos(__b, ' + S + ')'), 1, 'at the far end'); ok(Math.abs(run('heBarPos(__b, ' + S * 1.5 + ')') - 0.5) < 1e-9, 'and back');
-    same(run('heBarStop(__b, ' + S * 0.58 + ')'), true, 'in the target'); ctx.__b = { at: 0, w: 0.2, c: 0.5, hit: null }; same(run('heBarStop(__b, ' + S * 0.65 + ')'), false, 'out of it');
+    freshTable(1000); const width = (a, b) => { ctx.__deck = rigged([a, b]); run('_he.hand = null; heStartHand(null, __deck)'); const B = run('heBarMake(rnd, 0)'); return B.to - B.from; };
+    const aces = width(C(14), C(14, 'ice')), rags = width(C(7), C(2, 'ice')); ok(aces < rags - 2, 'aces ' + aces + ' characters against seven-two ' + rags);
+    const N = run('HE_BAR.n'), S = run('HE_BAR.sweep'); for (let i = 0; i < 60; i++) { const B = run('heBarMake(rnd, 0)'); ok(B.from >= 4 && B.to <= N - 1, 'the target is on the bar, off its start'); }
+    const stop = t => { ctx.__b = { at: 0, from: 16, to: 24, cell: 0, hit: null }; return run('heBarStop(__b, ' + S * t + ')'); };
+    same(run('heBarCell({ at: 0 }, ' + S * 0.999 + ')'), N - 1, 'at the far end'); same(run('heBarCell({ at: 0 }, ' + S * 1.5 + ')'), N / 2, 'and back');
+    same([0.39, 0.41, 0.59, 0.61, 1.45, 1.7].map(stop).join(), 'false,true,true,false,true,false', 'on the green, off it');
 });
 check('THE BAR: on a miss the raise goes in, and ONE robot that would have folded and can still beat you calls; on a hit, or if it cannot beat you, it folds', () => {
     // seat 1 holds kings, you hold a pair of queens on a board with no help; the others are out. River, so who beats whom is certain
@@ -338,7 +338,7 @@ check('THE BAR: on a miss the raise goes in, and ONE robot that would have folde
     const K = [C(13), C(13, 'ice')], A = [C(14), C(14, 'ice')], low = [C(7), C(4, 'flux')];
     same(play(false, K, A), 'in,in,f,f,f,f', 'one stays, only one'); same(run('_he.hand.winners[0].seat'), 1, 'and it beats you');
     same(play(true, K, A), 'in,f,f,f,f,f', 'a hit: both fold'); same(play(false, low, low), 'in,f,f,f,f,f', 'a worse hand folds all the same'); same(play(false, low, A), 'in,f,in,f,f,f', 'the one that beats you is the one that stays');
-    ok(/function _hePlayerAct[\s\S]{0,120}action === "raise"\)[^\n]*heBarMake/.test(rd('js/holdem.js')), 'every raise of yours on the page brings up the bar');
+    const src = rd('js/holdem.js'); same((src.match(/heBarRaise\(/g) || []).length, 2, 'a raise of yours goes in through the bar alone'); ok(!/_hePlayerAct\("raise"/.test(src) && /k < HE_BAR\.full\) return;/.test(src), 'and only with the knob all the way across');
 });
 check('the station is registered and the table is placed in The Casino', () => {
     same(run('STATION_KINDS.holdem.name'), "THE HOLD'EM TABLE", 'its name');
@@ -367,7 +367,7 @@ check("the camera: on the map as usual, eased into the table, back out on leavin
     same(run('heCam()'), null, 'at the map end of the zoom, the map camera as usual');
     run('_heCamTo(1, 0.58)');
     const mid = run('heCam()');
-    ok(mid && Math.abs(mid.k - 0.58) < 1e-9 && Math.abs(mid.x - -236.38) < 1e-9 && mid.zoom > 1 && mid.zoom < 1.6 && mid.dir === Math.PI / 4 && mid.side === true, 'mid-zoom: into the table from its south-east side, the map\'s own oblique as blackjack\'s camera (due south read square/mock, the owner 2026-12-24)');
+    ok(mid && Math.abs(mid.k - 0.58) < 1e-9 && Math.abs(mid.x - (-236.5 + run('HE_CAM.aimX'))) < 1e-9 && mid.zoom > 1 && mid.zoom < 1.6 && mid.dir === Math.PI / 4 && mid.side === true, 'mid-zoom: into the table from its south-east side, the map\'s own oblique as blackjack\'s camera (due south read square/mock, the owner 2026-12-24)');
     run('_heCamTo(1, 1)');
     same(run('heCam().k'), 1, 'landed on the table');
     const st = run('heViewState()');

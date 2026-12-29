@@ -10,7 +10,7 @@
 //                       (HAPPY here: the face at rest; the reel spinning and the other moods come with his talk, not built), a ring of bulbs, a lever arm, a coin tray (the owner: "Coins spill")
 //   casino_counter.4x1  his counter: a red lacquered front with a brass band and gold trim, a dark top with stacks of chips and a bell
 //   holdem_table.4x3    the hold'em table (the owner, 2026-12-24: a table on the map in the casino, and "you'll need to make the table the actual table that they use
-//                       for the game"): an oval green felt with a gold betting line and HOLD'EM on it, a padded dark rail with brass studs and cup holders, cup holders at the six
+//                       for the game"): an oval black felt with its betting line and HOLD'EM printed in characters, a padded dark rail with brass studs and cup holders, cup holders at the six
 //                       seats and the deck on its east rail (the felt otherwise bare for the live cards), on two pedestals — the same table js/holdem.js zooms into
 (function () {
   const S = STY, mt = S.mat;
@@ -133,7 +133,7 @@
   // ═════════ THE HOLD'EM TABLE (4 by 3): an oval poker table, the one js/holdem.js plays on ═════════
   function holdem() {
     const g = G(), Ht = px(30), RX = 1.82, RZ = 1.28;   // the felt's radii, inside the 4x3 footprint
-    const dark = S.std('#241a2e', 0.35, 0.45), railM = S.std('#3a1c10', 0.3, 0.35);
+    const dark = S.std('#241a2e', 0.35, 0.45), railM = S.std('#1c0f0c', 0.35, 0.4);
     // two pedestals with feet, and the apron under the felt
     [-1.05, 1.05].forEach(x => {
       g.add(at(cylM(0.34, 0.5, Ht - 0.1, dark, 20), x, (Ht - 0.1) / 2, 0));
@@ -141,17 +141,15 @@
       const collar = cylM(0.42, 0.42, 0.06, brass, 20); g.add(at(collar, x, Ht - 0.16, 0));
     });
     const apron = cylM(1, 0.94, 0.14, woodDk, 48); apron.scale.set(RX + 0.06, 1, RZ + 0.06); g.add(at(apron, 0, Ht - 0.07, 0));
-    // the felt: green, with the gold betting line, HOLD'EM and the six seat spots painted on
-    const feltTop = face(2, 2, (c, w, h) => {
-      const gr = c.createRadialGradient(w/2, h/2, 40, w/2, h/2, w/2);
-      gr.addColorStop(0, '#23834c'); gr.addColorStop(1, '#0e4d29'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
-      c.strokeStyle = 'rgba(232,198,90,0.85)'; c.lineWidth = 7;
-      c.beginPath(); c.ellipse(w/2, h/2, w*0.40, h*0.40, 0, 0, TAU); c.stroke();
-      c.strokeStyle = 'rgba(232,198,90,0.35)'; c.lineWidth = 3;
-      c.beginPath(); c.ellipse(w/2, h/2, w*0.465, h*0.465, 0, 0, TAU); c.stroke();
-      txt(c, "HOLD'EM", w/2, h*0.30, 54, 'rgba(255,233,168,0.9)', 'italic bold ');
-      txt(c, '◆', w/2, h*0.68, 44, 'rgba(255,233,168,0.55)');
-    }, 0.92);
+    // the felt, in characters (the owner, 2026-12-29: "Make is ascii aesthetic"): black cloth printed in green phosphor, dots for the cloth, the betting line in - / | \, HOLD'EM in blocks of #
+    const feltTop = face(4, 4, (c, w, h) => {
+      c.fillStyle = '#06251a'; c.fillRect(0, 0, w, h); const nx = 66, ny = 30, cw = w / nx, ch = h / ny, W = { H: ['#..#', '#..#', '####', '#..#', '#..#'], O: ['.##.', '#..#', '#..#', '#..#', '.##.'], L: ['#...', '#...', '#...', '#...', '####'], D: ['###.', '#..#', '#..#', '#..#', '###.'], "'": ['#', '#', '.', '.', '.'], E: ['####', '#...', '###.', '#...', '####'], M: ['#...#', '##.##', '#.#.#', '#...#', '#...#'] };
+      const big = new Set(), word = [..."HOLD'EM"], wide = word.reduce((n, k) => n + W[k][0].length + 1, -1); let x0 = Math.round((nx - wide) / 2); for (const k of word) { W[k].forEach((r, j) => [...r].forEach((q, i) => { if (q === '#') big.add((x0 + i) + ',' + (6 + j)); })); x0 += W[k][0].length + 1; }
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'bold ' + Math.round(ch * 1.1) + 'px Menlo, "DejaVu Sans Mono", monospace';
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const u = (i + 0.5) / nx * 2 - 1, v = (j + 0.5) / ny * 2 - 1, r = Math.hypot(u, v); if (r > 1.02) continue; let q = '', col = '#2a9a62';
+        if (big.has(i + ',' + j)) { q = '#'; col = '#ffc46b'; } else if (Math.abs(r - 0.83) < 0.028) { const a = Math.atan2(v / 1.28, u / 1.82), t = Math.abs(Math.sin(a)); q = t > 0.86 ? '=' : t < 0.42 ? '|' : u * v > 0 ? '/' : '\\'; col = '#5dff9a'; } else if (r > 0.95) { q = ':'; col = '#43c983'; } else if ((i + j) % 2 === 0) { q = r > 0.86 ? ':' : '.'; }
+        if (!q) continue; c.save(); c.translate((i + 0.5) * cw, (j + 0.5) * ch); c.scale(0.8, 1); c.fillStyle = col; c.fillText(q, 0, 0); if (col !== '#2a9a62') { c.fillText(q, 1.5, 0); c.fillText(q, 0, 1.5); } c.restore(); }
+    }, 0.95);
     const feltM = cylM(1, 1, 0.05, felt, 48); feltM.scale.set(RX, 1, RZ); g.add(at(feltM, 0, Ht + 0.01, 0));
     const top = new T.Mesh(new T.CircleGeometry(1, 48), feltTop.material);
     top.scale.set(RX, RZ, 1); top.rotation.x = -PI / 2; g.add(at(top, 0, Ht + 0.037, 0));

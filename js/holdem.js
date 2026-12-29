@@ -62,6 +62,8 @@ let heOpen = false, _he = null;   // _he: the table (seats, hand, purse bookkeep
 
 // ── cards ──
 function heRankLabel(r) { return r === 14 ? "A" : r === 13 ? "K" : r === 12 ? "Q" : r === 11 ? "J" : String(r); }
+// a suit drawn in characters, three rows of five: the cards on the felt and in your hand (THE AGENT'S, PROVISIONAL)
+const HE_ART = { fire: [" ( ) ", "( ) )", " \\_/ "], ice: [" \\|/ ", "--*--", " /|\\ "], electric: ["  __/", " /_  ", "  /  "], flux: [" /-\\ ", "<   >", " \\-/ "] };
 function heCardLabel(c) { return heRankLabel(c.r) + "·" + c.s.toUpperCase(); }
 function heDeck(rnd) {
     rnd = rnd || Math.random; const d = [];
@@ -339,16 +341,19 @@ function heBotAct(i, rnd) {
 }
 
 // ── THE BAR (the owner, 2026-12-29: "make the poker game where it has a a bar like in sports games where it goes back-and-forth and you have to hit it within a certain margin and the better hand is the
-// harder is to hit that mark"; asked: "every raise"; a miss: "Somebody who might have otherwise folded, who might beat you stays in"; "only me", never the robots). Every bet or raise of yours brings it up:
-// a marker runs from end to end and back, a tap stops it. In the target, the raise is a raise. Out of it, the raise goes in all the same, but the first robot that would have folded to it and could still beat
+// harder is to hit that mark"; asked: "every raise"; a miss: "Somebody who might have otherwise folded, who might beat you stays in"; "only me", never the robots). Every bet or raise of yours goes through it:
+// a marker runs from end to end and back, and you stop it. In the target, the raise is a raise. Out of it, the raise goes in all the same, but the first robot that would have folded to it and could still beat
 // you calls instead: one robot, in that round of betting. Could still beat you: on the river its hand does, before it in at least `chance` of the ways the board can end (the table looks, not the robot: its own
 // decision never sees your cards). THE AGENT'S, PROVISIONAL: every number here.
-const HE_BAR = { sweep: 1150, wide: 0.36, thin: 0.10, weak: 0.35, strong: 0.92, chance: 0.15, show: 650 };   // sweep: end to end, ms; wide/thin: the target's part of the bar for a weak and a strong hand; weak/strong: the hand's chance against one hand unknown
-let _heBar = null;   // { to, at, w, c, pos, hit }: hit null while it runs
+// ITS LOOK (the owner, later the same day: "make it a little sliding bar from the battle undo feature and when you fully click it is when you hit the button, keep the feature"; "Make is ascii aesthetic"): no
+// longer a screen of its own. The raise is a small slide, as SLIDE TO UNDO is (js/battleui.js): the knob drawn all the way across is the raise, and where the marker over it stands at that moment is the
+// hit or the miss. Let go before the end and nothing is raised. The bar is a row of characters and the marker goes a character at a time, so what you see is what is judged.
+const HE_BAR = { n: 40, sweep: 1300, wide: 0.40, thin: 0.15, weak: 0.35, strong: 0.92, chance: 0.15, show: 750, full: 0.97 };   // n: its characters; sweep: end to end, ms; wide/thin: the target's part of it for a weak and a strong hand; weak/strong: the hand's chance against one hand unknown; full: how far across is all the way
+let _heBar = null;   // { at, from, to, cell, hit }: the target's characters, from..to-1; hit null while it runs
 function heBarWidth(eq) { return HE_BAR.wide + (HE_BAR.thin - HE_BAR.wide) * Math.max(0, Math.min(1, (eq - HE_BAR.weak) / (HE_BAR.strong - HE_BAR.weak))); }
-function heBarPos(B, now) { const t = Math.max(0, now - B.at) / HE_BAR.sweep % 2; return t < 1 ? t : 2 - t; }
-function heBarMake(to, rnd, now) { rnd = rnd || Math.random; const w = heBarWidth(heEquity(0, rnd, 160, 1)), lo = w / 2 + 0.1; return { to, at: now, w, c: lo + rnd() * (0.96 - w / 2 - lo), pos: 0, hit: null }; }   // (never at the end it starts from)
-function heBarStop(B, now) { if (B.hit !== null) return B.hit; B.pos = heBarPos(B, now); return B.hit = Math.abs(B.pos - B.c) <= B.w / 2; }
+function heBarCell(B, now) { const t = Math.max(0, now - B.at) / HE_BAR.sweep % 2; return Math.min(HE_BAR.n - 1, Math.floor((t < 1 ? t : 2 - t) * HE_BAR.n)); }
+function heBarMake(rnd, now) { rnd = rnd || Math.random; const w = Math.round(heBarWidth(heEquity(0, rnd, 160, 1)) * HE_BAR.n), lo = 4, from = lo + Math.floor(rnd() * (HE_BAR.n - 2 - w - lo + 1)); return { at: now, from, to: from + w, cell: 0, hit: null }; }   // (never at the end it starts from)
+function heBarStop(B, now) { if (B.hit !== null) return B.hit; B.cell = heBarCell(B, now); return B.hit = B.cell >= B.from && B.cell < B.to; }
 // your raise, with how the bar went
 function heBarRaise(to, hit) { const h = _he.hand, st = h.street, r = heAct(0, "raise", to); if (r.ok && _he.hand === h && h.street === st && !h.over) h.slip = hit ? -1 : st; return r; }
 function heMightBeatYou(i, rnd) {
@@ -368,7 +373,7 @@ if (typeof STATION_KINDS !== "undefined") STATION_KINDS.holdem = { name: "THE HO
 // turn and zoom untouched underneath) to 1 (in on the table from its south-east side (the map's own oblique, as blackjack's camera), nearer and steeper so the felt reads); leaving eases it back
 // to 0, and only then are your place and control restored. The robots and the cards on the felt are the view's, in its scene
 // (view3d/gameview.js holdemTick, from heViewState()); this file makes no renderer, scene or table of its own. Numbers the agent's, provisional.
-const HE_CAM = { zoom: 1.38, pitch: 37 * Math.PI / 180, dir: Math.PI / 4, aimX: 0.12, aimY: 0.07, inMs: 1900, outMs: 1500 };   // dir: the camera south-east of the table looking north-west, the map's own oblique side — blackjack's camera language (BJ_CAM, js/casino.js, build qy). 2026-12-24, the owner on build qz (dir pi/2 due south, zoom 1.84; blackjack by then "kind of fixed"): Hold'em "looks really square and it doesn't look like my map. Totally. It looks like kind of like a mock version of it" — due south the hex floor read as a flat square grid, the oval flat, the scenery cropped at the edges. So pi/4 like blackjack and the map itself: the floor runs diagonal/isometric, the table keeps its sides, and JACKPOT's counter and the casino behind it are in frame instead of cropped. Pitch stays 37 (the card battles' tilted oblique); zoom 1.38 (the oval and six seats are wider than blackjack's table) and aim a hair south-east of the middle (the nearest seat is the one that must clear the caption) so the whole oval, all five balls, you and the counter fit between the compact header and the controls with air round them. Numbers the agent's, provisional, tuned on the flop/showdown screenshots
+const HE_CAM = { zoom: 1.38, pitch: 37 * Math.PI / 180, dir: Math.PI / 4, aimX: 0.55, aimY: 0.50, inMs: 1900, outMs: 1500 };   // dir: the camera south-east of the table looking north-west, the map's own oblique side — blackjack's camera language (BJ_CAM, js/casino.js, build qy). 2026-12-24, the owner on build qz (dir pi/2 due south, zoom 1.84; blackjack by then "kind of fixed"): Hold'em "looks really square and it doesn't look like my map. Totally. It looks like kind of like a mock version of it" — due south the hex floor read as a flat square grid, the oval flat, the scenery cropped at the edges. So pi/4 like blackjack and the map itself: the floor runs diagonal/isometric, the table keeps its sides, and JACKPOT's counter and the casino behind it are in frame instead of cropped. Pitch stays 37 (the card battles' tilted oblique); zoom 1.38 (the oval and six seats are wider than blackjack's table) and aim a hair south-east of the middle (the nearest seat is the one that must clear the caption) so the whole oval, all five balls, you and the counter fit between the compact header and the controls with air round them. Numbers the agent's, provisional, tuned on the flop/showdown screenshots
 const HE_SEATS = [[0, 2.15], [-2.35, 0.95], [-1.55, -1.85], [0, -2.05], [1.55, -1.85], [2.02, 0.72]];   // each seat's spot from the table's middle, in tiles (you south; the five balls round the oval, clear of its 4x3 footprint; seat 5 pulled in toward the rail: at the symmetric south-east spot the casino's own south-east wall stood between the camera and its ball)
 let _heCam = { k: 0, from: 0, target: 0, at: 0, freeze: null, table: null, orig: null, closing: false };
 let _heTellSeat = -1, _heTellUntil = 0, _heTellCaption = "";
@@ -416,12 +421,12 @@ function heViewState() {
     const h = _he.hand;
     const teller = _he.seats.findIndex((s, i) => i > 0 && s.tell);
     if (teller > 0 && _he.caption !== _heTellCaption) { _heTellCaption = _he.caption; _heTellSeat = teller; _heTellUntil = _heNow() + 1700; }
-    const card = c => ({ r: c.r, s: c.s, label: heRankLabel(c.r), col: _heSuitColor(c.s) });
+    const card = c => ({ r: c.r, s: c.s, label: heRankLabel(c.r), col: _heSuitColor(c.s), art: HE_ART[c.s] });
     return { k: cam.k, x: C.table.x, y: C.table.y, seatsAt: HE_SEATS, button: _he.button, pot: hePot(), instant: !!(_he.demo && _hePaused),   // (a staged demo's cards already landed, for the pictures)
         board: h ? h.board.map(card) : [], showdown: !!(h && h.showdown), over: !!(h && h.over),
         turn: h && !h.over ? h.turn : -1, winners: h ? h.winners.map(w => w.seat) : [],
         tellSeat: _heNow() < _heTellUntil ? _heTellSeat : -1,
-        seats: _he.seats.map((s, i) => ({ folded: !!s.folded, hole: s.hole.map(card), body: i ? _heBody(s) : null, way: s.pers })) };
+        seats: _he.seats.map((s, i) => ({ folded: !!s.folded, hole: s.hole.map(card), body: i ? _heBody(s) : null, way: s.pers, stack: s.stack })) };
 }
 // you sit at the south seat, in-world as yourself; where you stood is kept and given back when the zoom out lands
 function _heSit() {
@@ -451,15 +456,20 @@ let _heTimer = 0, _heRaiseTo = 0, _hePaused = false, _heSay = "", _heZoomFreeze 
 const HE_SEAT_POS = [[50, 86], [13, 46], [27, 17], [50, 12], [73, 17], [87, 46]];   // where a plate sits with no 3D view to track it by (the 2D fallback)
 function _heEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function _heSuitColor(s) { const el = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === s) : null; return el ? el.color : { fire: "#ff3300", ice: "#99ddff", electric: "#ffee33", flux: "#9933ff" }[s] || "#ccc"; }
-function _heCardEl(c, hidden, big) {
-    const e = _heEl("div", "he-card" + (hidden ? " back" : "") + (big ? " big" : ""));
-    if (hidden) { e.appendChild(_heEl("b", "", "◆")); return e; }
-    e.style.setProperty("--c", _heSuitColor(c.s));
-    e.appendChild(_heEl("b", "", heRankLabel(c.r)));
-    e.appendChild(_heEl("i", "", c.s.toUpperCase()));
+// ASCII (the owner, 2026-12-29: "Make is ascii aesthetic"): every panel a box of + - |, drawn in real characters round whatever is in it; its title in the top line
+function _heBox(cls, title) {
+    const e = _heEl("div", "asc " + cls), dash = "-".repeat(160);
+    for (const w of ["t", "b"]) { const l = _heEl("i", "ln " + w); l.setAttribute("aria-hidden", w === "b" ? "true" : "false"); l.appendChild(_heEl("b", "", w === "t" && title ? "+-" : "+")); if (w === "t" && title) l.appendChild(_heEl("em", "", title)); l.appendChild(_heEl("s", "", dash)); l.appendChild(_heEl("b", "", "+")); e.appendChild(l); }
     return e;
 }
-function _heBtn(text, fn, off, cls) { const b = _heEl("button", "he-btn" + (cls ? " " + cls : ""), text); b.disabled = !!off; if (off && typeof off === "string") b.title = off; b.addEventListener("click", fn); return b; }
+function _heCardEl(c, hidden, big) {
+    const e = _heBox("he-card" + (hidden ? " back" : "") + (big ? " big" : ""));
+    if (hidden) { e.appendChild(_heEl("pre", "", "%#%#%\n#%#%#\n%#%#%\n#%#%#")); return e; }
+    e.style.setProperty("--c", _heSuitColor(c.s)); e.setAttribute("aria-label", heCardLabel(c));
+    e.appendChild(_heEl("b", "", heRankLabel(c.r))); e.appendChild(_heEl("pre", "", HE_ART[c.s].join("\n"))); e.appendChild(_heEl("b", "r", heRankLabel(c.r)));
+    return e;
+}
+function _heBtn(text, fn, off, cls) { const b = _heEl("button", "he-btn" + (cls ? " " + cls : ""), "[ " + text + " ]"); b.disabled = !!off; if (off && typeof off === "string") b.title = off; b.addEventListener("click", fn); return b; }
 // a nameplate over its robot, wherever the map camera has it this frame (the view's own projection: js/view3d.js screenNow)
 function _hePlateTick() {
     _hePlateRaf = 0;
@@ -475,9 +485,9 @@ function _hePlateTick() {
             const i = +plate.dataset.seat, at = HE_SEATS[i];
             if (!at) return;
             const p = V.screenNow(C.table.x + at[0], C.table.y + at[1], lift + (_he.seats[i] && _he.seats[i].bot ? _he.seats[i].bot.top : 80));   // over its head
-            const dx = [0, -14, -10, 6, 14, 84][i] || 0, dy = [0, 0, 0, 0, 0, -22][i] || 0;   // plates nudged out off the felt, by where the seat falls under the south-east camera (seat 5's clear of its own cards at showdown)
+            const dx = [0, -26, -34, 0, 34, 92][i] || 0, dy = [0, 0, 0, 0, 0, -8][i] || 0;   // plates nudged out off the felt, by where the seat falls under the south-east camera (seat 5's clear of its own cards at showdown)
             const x = Math.max(68, Math.min(innerWidth - 68, p[0] * sx + (r ? r.left : 0) + dx));
-            const y = Math.max(150, Math.min(innerHeight - 120, p[1] * sy + (r ? r.top : 0)));   // (clear of the compact header, even for the far seats)
+            const y = Math.max(122, Math.min(innerHeight - 120, p[1] * sy + (r ? r.top : 0)));   // (clear of the compact header, even for the far seats)
             plate.style.left = x + "px"; plate.style.top = (y + dy) + "px";
         });
     }
@@ -524,22 +534,27 @@ function _heDrive() {
     const turn = _he.hand.turn;
     if (turn > 0) _heTimer = setTimeout(() => { if (!heOpen) return; heBotAct(turn); heRender(); _heDrive(); }, 1050);
 }
-function _heBarDraw(root) { const m = root.querySelector(".he-mark"); if (m) m.style.transform = "translateX(" + (heBarPos(_heBar, _heNow()) * 100).toFixed(2) + "%)"; }
-function _heBarTap() {
-    const B = _heBar; if (!B || B.hit !== null) return; heBarStop(B, _heNow()); heRender();
-    clearTimeout(_heTimer); _heTimer = setTimeout(() => { if (!heOpen || _heBar !== B) return; _heBar = null; const r = heBarRaise(B.to, B.hit); _heSay = r.ok ? "" : r.why; heRender(); _heDrive(); }, HE_BAR.show);
+function _heBarDraw(root) { const c = heBarCell(_heBar, _heNow()); if (c === _heBar.cell) return; _heBar.cell = c; const m = root.querySelector(".he-mark"); if (m) m.style.transform = "translateX(" + c + "ch)"; }
+// the knob is all the way across: the raise
+function _heBarGo() {
+    const B = _heBar, h = _he && _he.hand; if (!B || B.hit !== null || !h || h.turn !== 0) return; heBarStop(B, _heNow()); const to = _heRaiseTo; heRender();
+    clearTimeout(_heTimer); _heTimer = setTimeout(() => { if (!heOpen || _heBar !== B) return; _heBar = null; const r = heBarRaise(to, B.hit); _heSay = r.ok ? "" : r.why; heRender(); _heDrive(); }, HE_BAR.show);
 }
-function _heBarEl() {
-    const B = _heBar, box = _heEl("div", "he-timing glass" + (B.hit === null ? "" : B.hit ? " hit" : " miss")), tr = _heEl("div", "he-track"), z = _heEl("div", "he-zone"), rail = _heEl("div", "he-mark");
-    z.style.left = (B.c - B.w / 2) * 100 + "%"; z.style.width = B.w * 100 + "%"; rail.style.transform = "translateX(" + (B.hit === null ? heBarPos(B, _heNow()) : B.pos) * 100 + "%)"; rail.appendChild(_heEl("i"));
-    box.appendChild(_heEl("div", "he-timing-head", B.hit === null ? "STOP IT ON THE GREEN" : B.hit ? "STEADY HANDS" : "YOU SLIPPED"));
-    tr.appendChild(z); tr.appendChild(rail); box.appendChild(tr);
-    box.appendChild(_heEl("div", "he-timing-foot", B.hit === null ? "TAP ANYWHERE · THE BETTER YOUR HAND, THE SMALLER THE GREEN" : B.hit ? "YOUR RAISE TO ◆" + B.to + " GOES IN" : "YOUR RAISE GOES IN, BUT ONE THAT WOULD HAVE FOLDED MAY STAY"));
-    return box;
+function _heSlideEl(words) {
+    const B = _heBar, N = HE_BAR.n, done = B.hit !== null, sl = _heEl("div", "he-slide" + (done ? (B.hit ? " hit" : " miss") : "")), tim = _heEl("div", "he-tim"), run = _heEl("div", "he-run"), kn = _heEl("i", "he-knob", "[>>]");
+    sl.setAttribute("role", "button"); sl.setAttribute("tabindex", "0"); sl.setAttribute("aria-label", "Slide to " + words.toLowerCase());
+    tim.appendChild(_heEl("span", "", "-".repeat(B.from))); tim.appendChild(_heEl("u", "", "#".repeat(B.to - B.from))); tim.appendChild(_heEl("span", "", "-".repeat(N - B.to))); const mk = _heEl("i", "he-mark", "|"); mk.style.transform = "translateX(" + B.cell + "ch)"; tim.appendChild(mk);
+    run.appendChild(_heEl("span", "", done ? (B.hit ? "*** STEADY ***" : "!!! YOU SLIPPED !!!") : "SLIDE TO " + words + " >>>")); run.appendChild(kn); sl.appendChild(tim); sl.appendChild(run);
+    if (done) { kn.style.visibility = "hidden"; return sl; }
+    sl.addEventListener("pointerdown", ev => { if (ev.preventDefault) ev.preventDefault(); const far = Math.max(1, run.clientWidth - kn.offsetWidth), x0 = ev.clientX, id = ev.pointerId, evs = ["pointermove", "pointerup", "pointercancel"]; let over = false; sl.classList.add("held");
+        const at = e => { if (e.pointerId !== id || over) return; if (e.type === "pointermove") { if (e.preventDefault) e.preventDefault(); const k = Math.max(0, Math.min(1, (e.clientX - x0) / far)); kn.style.transform = "translateX(" + (k * far).toFixed(1) + "px)"; if (k < HE_BAR.full) return; }
+            over = true; for (const n of evs) window.removeEventListener(n, at, true); sl.classList.remove("held"); if (e.type === "pointermove") _heBarGo(); else kn.style.transform = ""; };
+        for (const n of evs) window.addEventListener(n, at, true); });
+    return sl;
 }
 function _hePlayerAct(action, amount) {
-    if (_heBar) return;
-    if (action === "raise") { _heSay = ""; _heBar = heBarMake(amount, null, _heNow()); heRender(); return; }   // (every raise of yours: the bar first)
+    if (_heBar && _heBar.hit !== null) return;   // (a raise of yours is going in)
+    _heBar = null;
     const r = heAct(0, action, amount);
     _heSay = r.ok ? "" : r.why;
     heRender(); _heDrive();
@@ -547,90 +562,64 @@ function _hePlayerAct(action, amount) {
 function heRender() {
     const root = typeof document !== "undefined" && document.getElementById("heRoot");
     if (!root || !heOpen) return;
-    const glassOff = typeof location !== "undefined" && /[?&]glass=off(&|$)/.test(location.search || "");
     let over = root.querySelector(".he-over");
     if (!over) { over = _heEl("div", "he-over"); root.appendChild(over); }
     over.textContent = "";
-    root.classList.toggle("plain", glassOff);
     const h = _he.hand, me = _he.seats[0];
-    // header
-    const head = _heEl("div", "he-head glass");
-    const tb = _heEl("div", "he-titlebox");
-    tb.appendChild(_heEl("div", "he-title", "THE HOLD'EM TABLE"));
-    tb.appendChild(_heEl("div", "he-sub", "TEXAS HOLD'EM · BLINDS ◆" + HE.sb + "/◆" + HE.bb + " · FIVE ROBOTS, FIVE TELLS"));
-    head.appendChild(tb);
-    if (h) head.appendChild(_heEl("div", "he-pot glass", h.over ? "WON ◆" + h.winners.reduce((n, w) => n + w.amount, 0) : "POT ◆" + hePot() + " · " + ["PRE-FLOP", "FLOP", "TURN", "RIVER"][h.street] + (h.currentBet ? " · BET ◆" + h.currentBet : "") + (h.board.length ? " · " + h.board.map(heCardLabel).join(" ") : "")));
-    const purse = _heEl("div", "he-purse");
-    purse.appendChild(_heEl("div", "", _he.demo ? "DEMO CHIPS" : "◆ " + (typeof shardCount === "number" ? shardCount : 0) + " SHARDS"));
-    purse.appendChild(_heEl("div", "he-stack", _he.seated ? "STACK ◆" + me.stack : "NOT SEATED"));
-    head.appendChild(purse);
-    head.appendChild(_heBtn(_he.seated ? "CASH OUT + LEAVE" : "LEAVE", heClose, false, "ghost"));
+    if (h && !h.over && h.turn === 0) { const L = heLegal(0); if (L && L.canRaise && !_heBar) _heBar = heBarMake(null, _heNow()); }
+    // the top: one thin strip
+    const head = _heBox("he-head", "THE HOLD'EM TABLE"), have = _he.demo ? HE.buyIn : (typeof shardCount === "number" ? shardCount : 0);
+    head.appendChild(_heEl("span", "", h ? (h.over ? "WON ◆" + h.winners.reduce((n, w) => n + w.amount, 0) : ["PRE-FLOP", "FLOP", "TURN", "RIVER"][h.street]) : "BLINDS ◆" + HE.sb + "/◆" + HE.bb));
+    if (h && !h.over) head.appendChild(_heEl("span", "he-pot", "POT ◆" + hePot()));
+    head.appendChild(_heEl("span", "dim", _he.demo ? "DEMO CHIPS" : "PURSE ◆" + have));
+    head.appendChild(_heBtn(_he.seated ? "CASH OUT + LEAVE" : "LEAVE", heClose, false));
     over.appendChild(head);
-    // nameplates over the robots (their cards are on the felt in-world; a showdown hand is named on its plate)
+    // a name tag over each robot, clear of its body: its name, what it holds, what it did last (its cards are on the felt; a showdown hand is named here)
     _he.seats.forEach((s, i) => {
         if (i === 0) return;
-        const [x, y] = HE_SEAT_POS[i];
-        const plate = _heEl("div", "he-plate glass" + (s.folded && h && !h.over ? " folded" : "") + (h && h.turn === i ? " turn" : "") + (h && h.winners.some(w => w.seat === i) ? " winner" : ""));
-        plate.dataset.seat = i;
-        plate.style.left = x + "%"; plate.style.top = y + "%";   // (tracked to the robot each frame: _hePlateTick; this is the no-view fallback)
-        plate.style.setProperty("--c", s.bot.css);
-        const nm = _heEl("div", "he-name", s.name + (_he.button === i && h ? "  Ⓓ" : ""));
-        plate.appendChild(nm);
-        plate.appendChild(_heEl("div", "he-pers", s.pers));
-        plate.appendChild(_heEl("div", "he-plate-stack", "◆" + s.stack + (s.bet ? "  ·  BET ◆" + s.bet : "")));
-        if (s.last) plate.appendChild(_heEl("div", "he-last", s.last));
-        if (h && h.showdown && !s.folded && s.hole.length) plate.appendChild(_heEl("div", "he-made", heEval(s.hole.concat(h.board)).name));
-        if (s.tell && h && !h.over) plate.appendChild(_heEl("div", "he-tell", s.tell));   // inside the plate: its cut corners clip anything hung below it
+        const [x, y] = HE_SEAT_POS[i], live = h && !h.over, won = !!(h && h.winners.some(w => w.seat === i));
+        const plate = _heBox("he-plate" + (s.folded && live ? " folded" : "") + (h && h.turn === i ? " turn" : "") + (won ? " winner" : ""), s.name);
+        plate.dataset.seat = i; plate.style.left = x + "%"; plate.style.top = y + "%"; plate.style.setProperty("--c", s.bot.css);   // (tracked to the robot each frame: _hePlateTick; this is the no-view fallback)
+        const top = _heEl("div", "he-row"); top.appendChild(_heEl("span", "", "◆" + s.stack)); top.appendChild(_heEl("span", "dim", s.pers === "CALLING STATION" ? "CALLER" : s.pers)); plate.appendChild(top);
+        const made = h && h.showdown && !s.folded && s.hole.length;
+        if (s.tell && live) plate.appendChild(_heEl("div", "he-tell", s.tell)); else if (made) plate.appendChild(_heEl("div", "he-made", heEval(s.hole.concat(h.board)).name)); else if (s.last) plate.appendChild(_heEl("div", "he-last", s.last.replace(" BLIND", "").replace("RAISES TO", "RAISES")));
         over.appendChild(plate);
     });
-    if (!h) { const centre = _heEl("div", "he-centre"); centre.appendChild(_heEl("div", "he-pot glass", "TAKE A SEAT — THE ROBOTS ARE WAITING")); over.appendChild(centre); }
-    // caption
-    const cap = _heSay || _he.caption;
-    if (cap) over.appendChild(_heEl("div", "he-caption glass", cap));
-    // player cards
+    // what just happened
+    const cap = _heSay || _he.caption || (h ? "" : "Take a seat. The robots are waiting");
+    if (cap) { const c = _heEl("div", "he-caption"); c.appendChild(_heEl("span", "", "> " + cap)); c.appendChild(_heEl("i", "he-cur", "_")); over.appendChild(c); }
+    // your cards
     if (h && me.hole.length) {
-        const mine = _heEl("div", "he-mine" + (_heBar ? " up" : "") + (me.folded && !h.over ? " folded" : ""));
-        const cs = _heEl("div", "he-hole big");
-        me.hole.forEach(c => cs.appendChild(_heCardEl(c, false, true)));
-        mine.appendChild(cs);
-        const made = h.board.length >= 3 ? heEval(me.hole.concat(h.board)).name : me.hole.map(heCardLabel).join("  ");
-        if (!_heBar) mine.appendChild(_heEl("div", "he-mine-lab glass", "YOU" + (_he.button === 0 ? " Ⓓ" : "") + " · ◆" + me.stack + (me.bet ? " · BET ◆" + me.bet : "") + " · " + made + (me.last ? " · " + me.last : "")));
-        over.appendChild(mine);
+        const mine = _heEl("div", "he-mine" + (h.over || h.turn !== 0 ? "" : " up") + (me.folded && !h.over ? " folded" : "")); me.hole.forEach(c => mine.appendChild(_heCardEl(c, false, true)));
+        const lab = _heEl("div", "he-mine-lab"); lab.appendChild(_heEl("span", "", "YOU" + (_he.button === 0 ? " (D)" : ""))); lab.appendChild(_heEl("b", "", "◆" + me.stack)); if (me.bet) lab.appendChild(_heEl("span", "", "IN ◆" + me.bet)); if (h.board.length >= 3) lab.appendChild(_heEl("u", "", heEval(me.hole.concat(h.board)).name));
+        mine.appendChild(lab); over.appendChild(mine);
     }
-    // the bar, over everything but the header: a tap anywhere stops it, on the way down (the finger's landing, not its lift)
-    if (_heBar) { const c = _heEl("div", "he-catch"); c.addEventListener("pointerdown", e => { if (e.preventDefault) e.preventDefault(); _heBarTap(); }); c.appendChild(_heBarEl()); over.insertBefore(c, over.firstChild); return; }
-    // controls / lobby / between hands
-    const bar = _heEl("div", "he-bar glass");
+    // your move / the lobby / between hands
+    const mv = h && !h.over && h.turn === 0, bar = _heBox("he-bar", !_he.seated ? "TAKE A SEAT" : !h || h.over ? "THE NEXT HAND" : mv ? "YOUR MOVE" : "");
     if (!_he.seated) {
-        const have = _he.demo ? HE.buyIn : (typeof shardCount === "number" ? shardCount : 0);
-        bar.appendChild(_heEl("div", "he-note", "BUY IN FOR ◆" + Math.min(HE.buyIn, have) + " — BLINDS ◆" + HE.sb + "/◆" + HE.bb + ", CASH OUT ANY TIME BETWEEN HANDS"));
-        bar.appendChild(_heBtn("SIT DOWN · ◆" + Math.min(HE.buyIn, have), () => { const r = heBuyIn(); _heSay = r.ok ? "" : r.why; heRender(); }, have < HE.bb ? "NEED ◆" + HE.bb + " TO SIT" : false, "gold"));
+        bar.appendChild(_heEl("div", "he-note", "CASH OUT ANY TIME BETWEEN HANDS"));
+        bar.appendChild(_heBtn("SIT DOWN ◆" + Math.min(HE.buyIn, have), () => { const r = heBuyIn(); _heSay = r.ok ? "" : r.why; heRender(); }, have < HE.bb ? "NEED ◆" + HE.bb + " TO SIT" : false, "gold"));
     } else if (!h || h.over) {
         if (h && h.result) bar.appendChild(_heEl("div", "he-result", h.result));
         if (me.stack < HE.bb) {
-            bar.appendChild(_heEl("div", "he-note", "YOUR STACK IS UNDER THE BIG BLIND — REBUY OR LEAVE"));
-            const have = _he.demo ? HE.buyIn : (typeof shardCount === "number" ? shardCount : 0);
+            bar.appendChild(_heEl("div", "he-note", "YOUR STACK IS UNDER THE BIG BLIND"));
             bar.appendChild(_heBtn("REBUY ◆" + Math.min(HE.buyIn, have), () => { const r = heBuyIn(); _heSay = r.ok ? "" : r.why; heRender(); }, have < HE.bb ? "NEED ◆" + HE.bb : false, "gold"));
         } else bar.appendChild(_heBtn(h ? "NEXT HAND" : "DEAL ME IN", () => { _hePaused = false; const r = heStartHand(); _heSay = r.ok ? "" : r.why; heRender(); _heDrive(); }, false, "gold"));
-        bar.appendChild(_heBtn("CASH OUT ◆" + me.stack, () => { heCashOut(); heRender(); }, false, "ghost"));
-    } else if (h.turn === 0) {
-        const L = heLegal(0);
+        bar.appendChild(_heBtn("CASH OUT ◆" + me.stack, () => { heCashOut(); heRender(); }, false));
+    } else if (mv) {
+        const L = heLegal(0), going = !!_heBar && _heBar.hit !== null; if (going) bar.classList.add("going");
         if (_heRaiseTo < L.minRaiseTo || _heRaiseTo > L.maxRaiseTo) _heRaiseTo = L.minRaiseTo;
-        bar.appendChild(_heBtn("FOLD", () => _hePlayerAct("fold"), false, "danger"));
-        bar.appendChild(_heBtn("CHECK", () => _hePlayerAct("check"), L.canCheck ? false : "◆" + L.toCall + " TO CALL FIRST"));
-        bar.appendChild(_heBtn("CALL ◆" + L.toCall, () => _hePlayerAct("call"), L.canCheck ? "NOTHING TO CALL — CHECK IS FREE" : false, "gold"));
-        const raiseBox = _heEl("div", "he-raise");
-        const presets = [["MIN", L.minRaiseTo], ["2×", Math.min(L.maxRaiseTo, Math.max(L.minRaiseTo, h.currentBet * 2 || HE.bb * 2))],
-            ["POT", Math.min(L.maxRaiseTo, Math.max(L.minRaiseTo, h.currentBet + hePot() + L.toCall))], ["ALL-IN", L.maxRaiseTo]];
-        for (const [label, v] of presets) raiseBox.appendChild(_heBtn(label, () => { _heRaiseTo = v; heRender(); }, L.canRaise ? false : "NO ONE LEFT TO RAISE", "preset" + (_heRaiseTo === v ? " on" : "")));
-        raiseBox.appendChild(_heBtn("−", () => { _heRaiseTo = Math.max(L.minRaiseTo, _heRaiseTo - HE.bb); heRender(); }, !L.canRaise || _heRaiseTo <= L.minRaiseTo ? "AT THE MINIMUM" : false, "step"));
-        raiseBox.appendChild(_heEl("div", "he-raise-to", "◆" + _heRaiseTo));
-        raiseBox.appendChild(_heBtn("+", () => { _heRaiseTo = Math.min(L.maxRaiseTo, _heRaiseTo + HE.bb); heRender(); }, !L.canRaise || _heRaiseTo >= L.maxRaiseTo ? "ALL-IN IS THE MOST" : false, "step"));
-        raiseBox.appendChild(_heBtn((h.currentBet ? "RAISE TO ◆" : "BET ◆") + _heRaiseTo, () => _hePlayerAct("raise", _heRaiseTo), L.canRaise ? false : "NO ONE LEFT TO RAISE", "gold"));
-        bar.appendChild(raiseBox);
+        bar.appendChild(_heBtn("FOLD", () => _hePlayerAct("fold"), going, "danger"));
+        bar.appendChild(L.canCheck ? _heBtn("CHECK", () => _hePlayerAct("check"), going, "gold") : _heBtn("CALL ◆" + L.toCall, () => _hePlayerAct("call"), going, "gold"));
+        if (L.canRaise) {
+            const box = _heEl("div", "he-raise"), amt = _heEl("div", "he-amt"), set = v => { _heRaiseTo = Math.max(L.minRaiseTo, Math.min(L.maxRaiseTo, v)); heRender(); };
+            amt.appendChild(_heBtn("-", () => set(_heRaiseTo - HE.bb), going || _heRaiseTo <= L.minRaiseTo, "step")); amt.appendChild(_heEl("div", "he-raise-to", "◆" + _heRaiseTo)); amt.appendChild(_heBtn("+", () => set(_heRaiseTo + HE.bb), going || _heRaiseTo >= L.maxRaiseTo, "step"));
+            amt.appendChild(_heBtn("POT", () => set(h.currentBet + hePot() + L.toCall), going, "step")); amt.appendChild(_heBtn("ALL IN", () => set(L.maxRaiseTo), going, "step"));
+            box.appendChild(amt); box.appendChild(_heSlideEl((h.currentBet ? "RAISE TO ◆" : "BET ◆") + _heRaiseTo)); bar.appendChild(box);
+        }
     } else {
-        bar.appendChild(_heEl("div", "he-note", me.folded ? "YOU FOLDED — WATCHING THE ROBOTS PLAY IT OUT" : "WAITING ON " + _he.seats[h.turn].name + "…"));
-        if (!me.folded) bar.appendChild(_heBtn("FOLD + LEAVE", heClose, false, "ghost"));
+        bar.appendChild(_heEl("div", "he-note", me.folded ? "YOU FOLDED. WATCHING" : _he.seats[h.turn] ? _he.seats[h.turn].name + " IS THINKING..." : ""));
+        if (!me.folded) bar.appendChild(_heBtn("FOLD + LEAVE", heClose, false));
     }
     over.appendChild(bar);
 }
@@ -638,74 +627,43 @@ function _heStyle() {
     if (document.getElementById("heStyle")) return;
     const st = document.createElement("style"); st.id = "heStyle";
     st.textContent = `
-#heRoot { display: none; position: fixed; inset: 0; z-index: 60; overflow: hidden; font-family: var(--neo-font, sans-serif); color: #fff; background: transparent; }
+#heRoot { display: none; position: fixed; inset: 0; z-index: 60; overflow: hidden; background: transparent; }
 #heRoot.open { display: block; }
 body.he-on :is(#squadBar, #mixTool, #coreHud, #btnPack, #kitCards, #topToggles, #squadFly, #zoneLine, #topHud) { visibility: hidden !important; }
 #heRoot .he-over { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.7s ease; }
 #heRoot.zooming .he-over { opacity: 0; }
-#heRoot .he-over button { pointer-events: auto; }
-#heRoot .glass { background: linear-gradient(155deg, rgba(190,225,255,0.17), rgba(10,18,38,0.48) 55%, rgba(6,10,24,0.64));
-  border: 1px solid rgba(170,220,255,0.45); border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.4);
-  backdrop-filter: blur(11px) saturate(1.35); -webkit-backdrop-filter: blur(11px) saturate(1.35); }
-#heRoot.plain .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(8,16,34,0.92); }
-#heRoot .he-head { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; align-items: center; gap: 14px; padding: 6px 13px; clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); }   /* compact, blackjack's in-world header (build qy): the casino shows over it, not behind a slab */
-#heRoot .he-titlebox { flex: 1 1 auto; min-width: 0; }
-#heRoot .he-title { font-size: 21px; font-style: italic; font-weight: 900; letter-spacing: 0.04em; color: #ffcf3a; text-shadow: 0 0 14px rgba(255,154,0,0.8); }
-#heRoot .he-titlebox { flex: 0 0 auto; } #heRoot .he-sub { white-space: nowrap; font-size: 10px; font-weight: 800; letter-spacing: 0.09em; color: #b9e6c8; }
-#heRoot .he-purse { text-align: right; font-weight: 900; font-size: 15px; } #heRoot .he-stack { font-size: 12px; color: #ffcf3a; letter-spacing: 0.05em; }
-#heRoot .he-plate { --c: #fff; position: absolute; transform: translate(-50%,-118%); width: 104px; box-sizing: border-box; padding: 5px 7px 6px; text-align: center;
-  border-top: 3px solid var(--c); clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); transition: box-shadow 0.25s, opacity 0.25s; }   /* smaller, cut corners, glassier: the qz plates read as big square mock cards (the owner, 2026-12-24) */
-#heRoot .he-plate.turn { box-shadow: 0 0 0 2px #ffcf3a, 0 0 26px rgba(255,207,58,0.75), 0 10px 28px rgba(0,0,0,0.55); }
-#heRoot .he-plate.winner { box-shadow: 0 0 0 2px #2affd5, 0 0 30px rgba(42,255,213,0.8); }
-#heRoot .he-plate.folded { opacity: 0.58; } #heRoot .he-mine.folded { opacity: 0.42; }
-#heRoot .he-name { font-size: 14px; font-weight: 900; font-style: italic; color: var(--c); letter-spacing: 0.04em; }
-#heRoot .he-pers { font-size: 9px; font-weight: 900; letter-spacing: 0.14em; color: #cfe3ff; }
-#heRoot .he-plate-stack { font-size: 12px; font-weight: 900; margin-top: 2px; }
-#heRoot .he-last { font-size: 10px; font-weight: 900; color: #ffcf3a; letter-spacing: 0.05em; margin-top: 2px; }
-#heRoot .he-made { font-size: 11px; font-weight: 900; color: #2affd5; letter-spacing: 0.05em; margin-top: 3px; }
-#heRoot .he-tell { margin: 4px -5px 0; white-space: nowrap; background: rgba(255, 233, 168, 0.92); color: #3a2c00; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 999px; }
-@keyframes hePop { from { transform: translateX(-50%) scale(0.7); opacity: 0; } }
-#heRoot .he-hole { display: flex; gap: 5px; justify-content: center; margin-top: 6px; }
-#heRoot .he-card { --c: #ccc; width: 40px; height: 56px; border-radius: 6px; border: 2px solid var(--c); box-sizing: border-box;
-  background: linear-gradient(160deg, #16224a, #05070f 70%); box-shadow: 0 0 10px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.25);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; animation: heFlip 0.45s ease-out; }
-#heRoot .he-card b { font-size: 21px; font-weight: 900; font-style: italic; line-height: 1; }
-#heRoot .he-card i { font-style: normal; font-size: 8px; font-weight: 900; letter-spacing: 0.08em; color: var(--c); }
-#heRoot .he-card.big { width: 62px; height: 88px; border-width: 3px; border-radius: 8px; }
-#heRoot .he-card.big b { font-size: 34px; } #heRoot .he-card.big i { font-size: 10px; }
-#heRoot .he-card.back { border-color: #ffcf3a; background: repeating-linear-gradient(45deg, #4a0d2a 0 7px, #6e1238 7px 14px); }
-#heRoot .he-card.back b { color: #ffcf3a; font-size: 18px; }
-#heRoot .he-card.slot { border-color: rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); box-shadow: none; animation: none; }
-@keyframes heFlip { from { transform: rotateY(90deg) translateY(-14px); opacity: 0; } }
-#heRoot .he-centre { position: absolute; left: 50%; top: 15%; transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; }
-#heRoot .he-pot { font-size: 14px; white-space: nowrap; font-weight: 900; font-style: italic; letter-spacing: 0.05em; color: #ffe9a8; padding: 5px 15px; border-radius: 999px; }
-#heRoot .he-caption { position: absolute; left: 50%; bottom: 212px; transform: translateX(-50%); max-width: 82%; text-align: center;
-  font-size: 16px; font-weight: 900; letter-spacing: 0.03em; padding: 7px 20px; border-radius: 999px; color: #eaf6ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#heRoot .he-mine { position: absolute; left: 50%; bottom: 86px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; }
-#heRoot .he-mine-lab { font-size: 13px; font-weight: 900; letter-spacing: 0.05em; padding: 4px 14px; border-radius: 999px; color: #ffe9a8; white-space: nowrap; }
-#heRoot .he-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
-  max-width: 96%; padding: 8px 14px; }
-#heRoot .he-note { font-size: 14px; font-weight: 900; letter-spacing: 0.05em; color: #d8f5e0; }
-#heRoot .he-result { font-size: 19px; font-weight: 900; font-style: italic; color: #ffcf3a; text-shadow: 0 0 12px rgba(255,154,0,0.7); }
-#heRoot .he-btn { min-height: 45px; padding: 0 15px; font: italic 900 16px var(--neo-font, sans-serif); letter-spacing: 0.03em; color: #eaf6ff;
-  background: linear-gradient(160deg, rgba(120,180,255,0.35), rgba(16,28,58,0.85)); border: 1px solid rgba(170,220,255,0.55); border-radius: 10px;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.4); cursor: pointer; touch-action: manipulation; }
-#heRoot .he-btn.gold { background: linear-gradient(160deg, #ffe27a, #f5a623); color: #231300; border-color: #fff0b8; }
-#heRoot .he-btn.danger { background: linear-gradient(160deg, rgba(255,110,90,0.5), rgba(90,16,16,0.9)); border-color: rgba(255,150,130,0.6); }
-#heRoot .he-btn.ghost { min-height: 42px; font-size: 14px; }
-#heRoot .he-btn:disabled { opacity: 0.34; cursor: default; }
-#heRoot .he-mine.up { bottom: 128px; }
-#heRoot .he-catch { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
-#heRoot .he-timing { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(720px, 92vw); box-sizing: border-box; padding: 11px 22px 12px; text-align: center; clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); }
-#heRoot .he-timing-head { font-size: 19px; font-style: italic; font-weight: 900; letter-spacing: 0.05em; color: #fff; } #heRoot .he-timing.hit .he-timing-head { color: #2affd5; } #heRoot .he-timing.miss .he-timing-head { color: #ff7a66; }
-#heRoot .he-timing-foot { font-size: 11px; font-weight: 800; letter-spacing: 0.07em; color: #cfe2f4; }
-#heRoot .he-track { position: relative; height: 34px; margin: 8px 0 9px; background: rgba(4,8,18,0.85); border: 1px solid rgba(170,220,255,0.5); overflow: hidden; }
-#heRoot .he-zone { position: absolute; top: 0; bottom: 0; background: linear-gradient(180deg, #5dffb0, #0fa866); box-shadow: 0 0 18px rgba(60,255,170,0.8); } #heRoot .he-timing.miss .he-zone { opacity: 0.45; }
-#heRoot .he-mark { position: absolute; inset: 0; will-change: transform; } #heRoot .he-mark i { position: absolute; left: -3px; top: -2px; bottom: -2px; width: 6px; background: #fff; box-shadow: 0 0 10px #fff; } #heRoot .he-timing.miss .he-mark i { background: #ff5a44; }
-#heRoot .he-raise { display: flex; align-items: center; gap: 6px; padding-left: 10px; border-left: 1px solid rgba(170,220,255,0.35); }
-#heRoot .he-btn.preset, #heRoot .he-btn.step { min-height: 42px; padding: 0 10px; font-size: 13px; }
-#heRoot .he-btn.preset.on { background: linear-gradient(160deg, #2affd5, #0e8a74); color: #03231c; }
-#heRoot .he-raise-to { min-width: 62px; text-align: center; font-size: 19px; font-weight: 900; color: #ffe9a8; }`;
+#heRoot .he-over button, #heRoot .he-slide { pointer-events: auto; }
+/* ASCII: one fixed-width face, amber on black, a green phosphor for you, red for danger; faint scan lines over every panel */
+#heRoot { --am: #ffc46b; --gr: #5dff9a; --rd: #ff5a44; --dm: #a98352; font: 700 14px/1.15 Menlo, Consolas, "DejaVu Sans Mono", "Courier New", monospace; color: var(--am); letter-spacing: 0; -webkit-user-select: none; user-select: none; }
+#heRoot pre, #heRoot button { font: inherit; margin: 0; } #heRoot i, #heRoot em, #heRoot s, #heRoot u { font-style: normal; text-decoration: none; } #heRoot .dim { color: var(--dm); }
+#heRoot .asc { position: absolute; box-sizing: border-box; padding: 1.05em 1.5ch 1.05em; background: repeating-linear-gradient(0deg, rgba(255,190,110,0.045) 0 1px, transparent 1px 3px), rgba(9,5,3,0.92); --ln: var(--dm); }
+#heRoot .asc > .ln { position: absolute; left: 0; right: 0; height: 1em; line-height: 1em; display: flex; color: var(--ln); overflow: hidden; white-space: pre; } #heRoot .asc > .ln.t { top: 0; } #heRoot .asc > .ln.b { bottom: 0; }
+#heRoot .asc > .ln b { font-weight: 700; flex: none; } #heRoot .asc > .ln s { flex: 1 1 0; min-width: 0; overflow: hidden; } #heRoot .asc > .ln em { flex: none; padding: 0 0.5ch; color: var(--c, var(--am)); }
+#heRoot .asc::before, #heRoot .asc::after { content: "|\\A|\\A|\\A|\\A|\\A|\\A|\\A|\\A|\\A|\\A|\\A|\\A"; position: absolute; top: 1em; bottom: 1em; left: 0; width: 1ch; overflow: hidden; white-space: pre; line-height: 1em; color: var(--ln); } #heRoot .asc::after { left: auto; right: 0; }
+#heRoot .he-head { top: 8px; left: 12px; right: 12px; display: flex; align-items: center; gap: 3ch; font-size: 15px; } #heRoot .he-head .he-pot { color: #fff0d2; font-size: 19px; } #heRoot .he-head .dim { margin-left: auto; }
+#heRoot .he-plate { transform: translate(-50%,-112%); min-width: 17ch; font-size: 12px; white-space: nowrap; transition: opacity 0.25s; } #heRoot .he-plate.folded { opacity: 0.5; }
+#heRoot .he-row { display: flex; justify-content: space-between; gap: 1.5ch; } #heRoot .he-last { color: #fff0d2; } #heRoot .he-made { color: var(--gr); }
+#heRoot .he-tell { background: var(--am); color: #160a02; padding: 0 0.5ch; margin: 0 -0.5ch; text-transform: uppercase; }
+#heRoot .he-plate.turn { --ln: var(--gr); } #heRoot .he-plate.turn > .ln { animation: heBlink 0.9s steps(2, jump-none) infinite; } #heRoot .he-plate.winner { --ln: var(--gr); --c: var(--gr); box-shadow: 0 0 22px rgba(93,255,154,0.45); }
+@keyframes heBlink { 0% { opacity: 1; } 100% { opacity: 0.35; } }
+#heRoot .he-caption { position: absolute; left: 50%; bottom: 304px; transform: translateX(-50%); max-width: 88%; font-size: 15px; color: #fff0d2; background: rgba(9,5,3,0.86); padding: 3px 1.5ch; white-space: nowrap; overflow: hidden; } #heRoot .he-cur { animation: heBlink 0.6s steps(2, jump-none) infinite; }
+#heRoot .he-mine { position: absolute; left: 50%; bottom: 122px; transform: translateX(-50%); display: flex; gap: 8px; align-items: flex-end; } #heRoot .he-mine.up { bottom: 166px; } #heRoot .he-mine.folded { opacity: 0.4; }
+#heRoot .he-mine-lab { position: absolute; left: calc(100% + 14px); bottom: 0; display: flex; flex-direction: column; gap: 4px; white-space: nowrap; color: var(--gr); background: rgba(9,5,3,0.86); padding: 6px 1.2ch; } #heRoot .he-mine-lab b { font-size: 21px; } #heRoot .he-mine-lab u { color: #160a02; background: var(--gr); padding: 1px 0.6ch; }
+#heRoot .he-card { --c: #ccc; --ln: var(--c); position: relative; color: var(--c); display: flex; flex-direction: column; background: #06060a; padding: 1em 1.6ch; font-size: 11px; } #heRoot .he-card > b { font-size: 1.9em; line-height: 1; color: #fff; } #heRoot .he-card > b.r { align-self: flex-end; } #heRoot .he-card pre { line-height: 1.05; font-size: 1.35em; text-align: center; margin: 0.1em 0; }
+#heRoot .he-card.big { font-size: 13px; box-shadow: 0 8px 22px rgba(0,0,0,0.7); animation: heDeal 0.3s steps(5) backwards; } @keyframes heDeal { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+#heRoot .he-bar { left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: 97%; display: flex; align-items: center; gap: 1.6ch; justify-content: center; font-size: 15px; padding-left: 2ch; padding-right: 2ch; }
+#heRoot .he-note { padding: 12px 0; } #heRoot .he-result { color: var(--gr); font-size: 16px; max-width: 62ch; }
+#heRoot .he-btn { min-height: 48px; padding: 0 0.8ch; background: none; border: 0; border-radius: 0; color: var(--am); cursor: pointer; touch-action: manipulation; white-space: pre; -webkit-tap-highlight-color: transparent; } #heRoot .he-btn:active { background: var(--am); color: #160a02; } #heRoot .he-btn:disabled { opacity: 0.35; cursor: default; background: none; }
+#heRoot .he-head .he-btn { min-height: 44px; margin: -11px 0; } #heRoot .he-bar > .he-btn { font-size: 19px; min-height: 62px; } #heRoot .he-btn.gold { background: var(--am); color: #160a02; } #heRoot .he-btn.gold:disabled { background: var(--am); } #heRoot .he-btn.danger { color: var(--rd); } #heRoot .he-btn.danger:active { background: var(--rd); color: #160a02; }
+#heRoot .he-raise { display: flex; flex-direction: column; gap: 2px; padding-left: 1.6ch; border-left: 1px dashed var(--dm); } #heRoot .he-amt { display: flex; align-items: center; justify-content: space-between; } #heRoot .he-btn.step { min-height: 40px; } #heRoot .he-raise-to { min-width: 6ch; text-align: center; font-size: 20px; color: #fff0d2; }
+/* the slide: the bar over it, the knob under a finger */
+#heRoot .he-slide { width: 40ch; cursor: grab; touch-action: none; outline: none; } #heRoot .he-tim { position: relative; white-space: pre; line-height: 1.25; color: var(--dm); } #heRoot .he-tim u { color: var(--gr); background: rgba(93,255,154,0.22); text-shadow: 0 0 8px var(--gr); }
+#heRoot .he-mark { position: absolute; left: 0; top: 0; width: 1ch; color: #160a02; background: #fff; will-change: transform; } #heRoot .he-slide.miss .he-mark { background: var(--rd); } #heRoot .he-slide.hit .he-mark { background: var(--gr); }
+#heRoot .he-run { position: relative; height: 40px; display: flex; align-items: center; justify-content: center; padding-left: 5ch; background: repeating-linear-gradient(0deg, rgba(255,190,110,0.07) 0 1px, transparent 1px 3px), rgba(0,0,0,0.75); box-shadow: inset 0 0 0 1px var(--dm); white-space: pre; } #heRoot .he-slide:focus-visible .he-run { box-shadow: inset 0 0 0 2px #fff; }
+#heRoot .he-knob { position: absolute; left: 0; top: 0; bottom: 0; width: 6ch; display: flex; align-items: center; justify-content: center; background: var(--am); color: #160a02; transition: transform 0.18s steps(6); } #heRoot .he-slide.held .he-knob { transition: none; background: #fff0d2; } #heRoot .he-slide.held .he-run > span { opacity: 0.35; }
+#heRoot .he-slide.hit .he-run { color: var(--gr); padding: 0; } #heRoot .he-slide.miss .he-run { color: var(--rd); padding: 0; }
+@media (max-width: 900px) { #heRoot .he-bar { gap: 0.8ch; font-size: 13px; } #heRoot .he-bar > .he-btn { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { #heRoot .he-cur, #heRoot .he-plate.turn > .ln, #heRoot .he-card.big { animation: none; } }`;
     document.head.appendChild(st);
 }
 
@@ -771,7 +729,7 @@ function heDemoStage(kind) {
 }
 try {
     if (typeof window !== "undefined" && window.addEventListener) {
-        window.addEventListener("keydown", e => { if (e && e.key === "Escape" && heOpen) heClose(); else if (e && _heBar && heOpen && (e.key === " " || e.key === "Enter")) { e.preventDefault(); _heBarTap(); } });
+        window.addEventListener("keydown", e => { if (e && e.key === "Escape" && heOpen) heClose(); else if (e && _heBar && heOpen && !(document.activeElement && document.activeElement.tagName === "BUTTON") && (e.key === " " || e.key === "Enter")) { e.preventDefault(); _heBarGo(); } });
         const m = typeof location !== "undefined" && /[?&]holdem=(map|zoom|table|flop|showdown)\b/.exec(location.search || "");
         if (m) window.addEventListener("load", () => { let n = 0; const wait = () => {
             const ready = typeof _fp !== "undefined" && _fp && _fp.F && typeof player !== "undefined" && player
