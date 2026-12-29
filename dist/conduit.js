@@ -548,8 +548,11 @@ const IMG_MAP = {
     "img/hud/icon_cog.png": "img/hud/icon_cog.webp?v=b0b37ead",
     "img/hud/icon_map.png": "img/hud/icon_map.webp?v=1a348b57",
     "img/hud/reef_tip_climb.png": "img/hud/reef_tip_climb.webp?v=b6d190ee",
-    "img/hud/robot-carrier-accent.png": "img/hud/robot-carrier-accent.webp?v=1b868338",
-    "img/hud/robot-carrier.png": "img/hud/robot-carrier.webp?v=7329053c",
+    "img/hud/robot-carrier-core.png": "img/hud/robot-carrier-core.webp?v=e37b11e0",
+    "img/hud/robot-carrier-electric.png": "img/hud/robot-carrier-electric.webp?v=3b8cafe1",
+    "img/hud/robot-carrier-flux.png": "img/hud/robot-carrier-flux.webp?v=84ef5deb",
+    "img/hud/robot-carrier-ice.png": "img/hud/robot-carrier-ice.webp?v=6c0c5ec3",
+    "img/hud/robot-carrier-toxic.png": "img/hud/robot-carrier-toxic.webp?v=36db89c8",
     "img/hud/robot-gravel.png": "img/hud/robot-gravel.webp?v=0dd4bdf9",
     "img/hud/robot-hit.png": "img/hud/robot-hit.webp?v=00188c2b",
     "img/hud/robot-salvage.png": "img/hud/robot-salvage.webp?v=9b410434",
@@ -62911,7 +62914,6 @@ function _dlgBodyPic(p) {
     _dlgSoft(cv);
     return (_dlgBodies[p] = cv);
 }
-const _dlgRobots = {};
 function _dlgRobotPic(col, id) {
     if (id === "carrier_fire")
         return _dlgToastyPic();
@@ -62923,26 +62925,8 @@ function _dlgRobotPic(col, id) {
         return _dlgBodyPic("img/hud/robot-salvage.png");
     if (id === "clinic_hit" || id === "clinic_stand")
         return _dlgBodyPic(id === "clinic_hit" ? "img/hud/robot-hit.png" : "img/hud/robot-stand.png");
-    if (_dlgRobots[col])
-        return _dlgRobots[col];
-    if (typeof document === "undefined" || !document.createElement)
-        return null;
-    const im = _dlgImg("img/hud/robot-carrier.png"), ac = _dlgImg("img/hud/robot-carrier-accent.png");
-    if (!im || !ac)
-        return null;
-    const cv = document.createElement("canvas"), t = document.createElement("canvas");
-    cv.width = cv.height = t.width = t.height = 320;
-    const g = cv.getContext("2d"), h = t.getContext("2d");
-    if (!g || !h)
-        return null;
-    g.drawImage(im, 0, 0, 320, 320);
-    h.drawImage(ac, 0, 0, 320, 320);
-    h.globalCompositeOperation = "source-in";
-    h.fillStyle = col;
-    h.fillRect(0, 0, 320, 320);
-    g.drawImage(t, 0, 0);
-    _dlgSoft(cv);
-    return (_dlgRobots[col] = cv);
+    const C = typeof CIRCUIT !== "undefined" ? CIRCUIT.robots.find(R => R.id === id) || CIRCUIT.robots.find(R => CIRCUIT.colours[R.style] === col) : null, st = C && /^(ice|core|toxic|electric|flux)$/.test(C.style) ? C.style : "ice";
+    return _dlgBodyPic("img/hud/robot-carrier-" + st + ".png");
 }
 const _dlgImgs = {};
 function _dlgImg(p) { if (typeof Image === "undefined")

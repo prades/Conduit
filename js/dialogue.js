@@ -207,7 +207,6 @@ function _dlgSudsPic() {
     if (_dlgSuds) return _dlgSuds; if (typeof document === "undefined" || !document.createElement) return null; const im = _dlgImg("img/hud/robot-suds.png"); if (!im) return null;
     const cv = document.createElement("canvas"); cv.width = cv.height = 320; const g = cv.getContext && cv.getContext("2d"); if (!g) return null; g.drawImage(im, 0, 0, 320, 320); _dlgSoft(cv); return (_dlgSuds = cv);
 }
-// A CIRCUIT ROBOT's picture: the Carrier (img/hud/robot-carrier.png, taken from its 3D body, view3d/robot.js view3dCarrier: node design/robots/render-carrier.js img/hud 4 portrait), its accents (robot-carrier-accent.png) washed in its style's colour; made once a colour
 // GRAVEL's picture (img/hud/robot-gravel.png, taken from his 3D body, view3d/robot.js view3dGravel: node design/robots/render-gravel.js img/hud 4 portrait)
 let _dlgGravel = null;
 function _dlgGravelPic() {
@@ -220,18 +219,14 @@ function _dlgBodyPic(p) {
     if (_dlgBodies[p]) return _dlgBodies[p]; if (typeof document === "undefined" || !document.createElement) return null; const im = _dlgImg(p); if (!im) return null;
     const cv = document.createElement("canvas"); cv.width = cv.height = 320; const g = cv.getContext && cv.getContext("2d"); if (!g) return null; g.drawImage(im, 0, 0, 320, 320); _dlgSoft(cv); return (_dlgBodies[p] = cv);
 }
-const _dlgRobots = {};
 function _dlgRobotPic(col, id) {
     if (id === "carrier_fire") return _dlgToastyPic();   // TOASTY (2026-12-23): his own picture, drawn below; the other robots keep the Carrier's
     if (id === "suds") return _dlgSudsPic();   // SUDS (2026-12-23; the submarine 2026-12-26): his own picture, taken from his 3D body
     if (id === "gravel") return _dlgGravelPic();   // GRAVEL (2026-12-26): his own, taken from his 3D body
     if (id === "salvage") return _dlgBodyPic("img/hud/robot-salvage.png");   // SIR SALVAGE (2026-12-28): his own, taken from his 3D body (view3d/salvagebot.js: node design/robots/render-salvage.js img/hud 4 portrait)
     if (id === "clinic_hit" || id === "clinic_stand") return _dlgBodyPic(id === "clinic_hit" ? "img/hud/robot-hit.png" : "img/hud/robot-stand.png");   // HIT AND STAND: their own, taken from their 3D bodies (js/clinic.js)
-    if (_dlgRobots[col]) return _dlgRobots[col]; if (typeof document === "undefined" || !document.createElement) return null;
-    const im = _dlgImg("img/hud/robot-carrier.png"), ac = _dlgImg("img/hud/robot-carrier-accent.png"); if (!im || !ac) return null;
-    const cv = document.createElement("canvas"), t = document.createElement("canvas"); cv.width = cv.height = t.width = t.height = 320; const g = cv.getContext("2d"), h = t.getContext("2d"); if (!g || !h) return null;
-    g.drawImage(im, 0, 0, 320, 320); h.drawImage(ac, 0, 0, 320, 320); h.globalCompositeOperation = "source-in"; h.fillStyle = col; h.fillRect(0, 0, 320, 320); g.drawImage(t, 0, 0); _dlgSoft(cv);
-    return (_dlgRobots[col] = cv);
+    const C = typeof CIRCUIT !== "undefined" ? CIRCUIT.robots.find(R => R.id === id) || CIRCUIT.robots.find(R => CIRCUIT.colours[R.style] === col) : null, st = C && /^(ice|core|toxic|electric|flux)$/.test(C.style) ? C.style : "ice";
+    return _dlgBodyPic("img/hud/robot-carrier-" + st + ".png");   // A CARRIER, each element's its own since 2026-12-29 (taken from its 3D body, view3d/robot.js view3dCarrier: node design/robots/render-carrier.js img/hud 4 portrait); one picture washed in its colour before
 }
 const _dlgImgs = {};
 function _dlgImg(p) { if (typeof Image === "undefined") return null; let im = _dlgImgs[p]; if (!im) { im = _dlgImgs[p] = new Image(); im.src = typeof imgSrc === "function" ? imgSrc(p) : p; } return im.complete && im.naturalWidth ? im : null; }

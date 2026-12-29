@@ -49182,155 +49182,329 @@ function view3dLowCam() {
 }
 ;
 /* view3d/robot.js */
-const CARRIER_NEST = { ring: 0.19, r: 0.142, rim: 0.7, egg: 0.33, sunk: 0.86 };
-function view3dCarrier(T, acc) {
-    const lin = hex => new T.Color(hex).convertSRGBToLinear(), PI = Math.PI, N = CARRIER_NEST;
-    const std = (hex, metal, rough) => { const m = new T.MeshStandardMaterial({ metalness: metal, roughness: rough }); m.color = lin(hex); return m; };
-    const glow = (hex, k) => { const m = new T.MeshBasicMaterial({ toneMapped: false }); m.color = lin(hex); if (k != null && k !== 1)
-        m.color.multiplyScalar(k); return m; };
-    const pale = std('#e6eef0', 0.05, 0.42), shade = std('#b3c0c7', 0.15, 0.5), graphite = std('#20252d', 0.6, 0.45), tread = std('#57606b', 0.35, 0.55), steel = std('#97a1ac', 0.55, 0.35), gold = std('#d8b26a', 0.35, 0.4), band = std(acc, 0.25, 0.42);
-    const glass = new T.MeshStandardMaterial({ color: 0xb4d8ff, transparent: true, opacity: 0.4, metalness: 0, roughness: 0.02, depthWrite: false }), shine = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false });
-    const lit = glow(acc, 1), dark = std('#39414b', 0.4, 0.6);
-    const at = (m, x, y, z) => { m.position.set(x, y, z); return m; }, noInk = m => { m.userData.noInk = true; return m; };
-    const cyl = (a, b, h, m, n) => new T.Mesh(new T.CylinderGeometry(a, b, h, n || 24), m), ring = (r, t, m, n) => new T.Mesh(new T.TorusGeometry(r, t, 8, n || 28), m), flat = o => { o.rotation.x = PI / 2; return o; };
-    const V = (x, y, z) => new T.Vector3(x, y, z), rod = (a, b, r, m) => { const d = V(...b).sub(V(...a)), o = cyl(r, r, d.length(), m, 8); o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return o; };
-    const holder = new T.Group(), rig = new T.Group(), axles = [], cores = [], lamps = [], rings = [], nests = [], cases = [];
-    holder.add(rig);
-    const WR = 0.105, WX = 0.385, ZS = [0.31, 0.005, -0.29];
-    for (const z of ZS) {
-        const ax = at(new T.Group(), 0, WR, z);
-        holder.add(ax);
-        axles.push(ax);
-        for (const s of [-1, 1]) {
-            const w = at(new T.Group(), s * WX, 0, 0);
-            ax.add(w);
-            const side = o => { o.rotation.z = PI / 2; return o; };
-            const tyre = new T.Mesh(new T.CylinderGeometry(WR - 0.007, WR - 0.007, 0.105, 22, 1, true), tread);
-            tyre.material.side = T.DoubleSide;
-            w.add(side(tyre));
-            for (let i = 0; i < 14; i++) {
-                const a = i / 14 * PI * 2, g = cbox(0.108, 0.012, 0.016, 0.003, graphite);
-                g.rotation.x = -a;
-                w.add(at(g, 0, Math.cos(a) * (WR - 0.005), -Math.sin(a) * (WR - 0.005)));
-            }
-            for (const e of [-1, 1]) {
-                const r = ring(WR - 0.009, 0.008, steel, 22);
-                r.rotation.y = PI / 2;
-                w.add(at(r, e * 0.05, 0, 0));
-            }
-            for (let i = 0; i < 5; i++) {
-                const a = i / 5 * PI * 2, sp = cbox(0.028, WR * 0.8, 0.022, 0.005, pale);
-                sp.rotation.x = a;
-                w.add(at(sp, s * 0.026, Math.cos(a) * WR * 0.45, Math.sin(a) * WR * 0.45));
-            }
-            w.add(at(side(cyl(0.034, 0.034, 0.07, band, 12)), s * 0.02, 0, 0));
-        }
-    }
-    for (const s of [-1, 1]) {
-        const X = s * 0.305, P = [X, 0.33, 0.06], Q = [X, 0.235, -0.14];
-        holder.add(rod(P, [X, 0.255, 0.27], 0.022, steel), rod([X, 0.255, 0.27], [X, WR, ZS[0]], 0.022, steel), rod(P, Q, 0.022, steel), rod(Q, [X, WR, ZS[1]], 0.019, steel), rod(Q, [X, WR, ZS[2]], 0.019, steel));
-        for (const [p, r] of [[P, 0.042], [Q, 0.034], [[X, 0.255, 0.27], 0.03]]) {
-            const j = cyl(r, r, 0.05, graphite, 12);
-            j.rotation.z = PI / 2;
-            holder.add(at(j, ...p));
-        }
+const CARRIER_NEST = { ring: 0.185, r: 0.148, rim: [0.675, 0.76, 0.76], egg: 0.345, sunk: 0.84 };
+function _carKit(T, acc) {
+    const K = { T, PI: Math.PI, acc }, PI = Math.PI, lin = hex => new T.Color(hex).convertSRGBToLinear();
+    K.lin = lin;
+    K.std = (hex, metal, rough, op) => { const m = new T.MeshStandardMaterial({ metalness: metal, roughness: rough }); m.color = lin(hex); if (op) {
+        m.transparent = true;
+        m.opacity = op;
+        m.depthWrite = false;
+    } return m; };
+    K.glow = (hex, k, op) => { const m = new T.MeshBasicMaterial({ toneMapped: false }); m.color = lin(hex); if (k)
+        m.color.multiplyScalar(k); if (op) {
+        m.transparent = true;
+        m.opacity = op;
+        m.depthWrite = false;
+    } return m; };
+    K.shade = (hex, k) => '#' + new T.Color(hex).lerp(new T.Color(k < 0 ? 0x101820 : 0xffffff), Math.abs(k)).getHexString();
+    K.pale = K.std('#eef3f5', 0.03, 0.4);
+    K.grey = K.std('#a9b6c0', 0.1, 0.5);
+    K.ink = K.std('#2b323d', 0.35, 0.5);
+    K.steel = K.std('#8b97a5', 0.45, 0.38);
+    K.gold = K.std('#dcb266', 0.3, 0.4);
+    K.band = K.std(acc, 0.12, 0.4);
+    K.deep = K.std(K.shade(acc, -0.42), 0.12, 0.45);
+    K.lit = K.glow(acc);
+    K.hot = K.glow(K.shade(acc, 0.6), 1.15);
+    K.at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
+    K.noInk = m => { m.userData.noInk = true; return m; };
+    K.V = (x, y, z) => new T.Vector3(x, y, z);
+    K.cyl = (a, b, h, m, n) => new T.Mesh(new T.CylinderGeometry(a, b, h, n || 28), m);
+    K.ball = (r, m, n) => new T.Mesh(new T.SphereGeometry(r, n || 18, Math.ceil((n || 18) * 0.7)), m);
+    K.ring = (r, t, m, n) => { const o = new T.Mesh(new T.TorusGeometry(r, t, 10, n || 40), m); o.rotation.x = PI / 2; return o; };
+    K.lathe = (pts, m, n) => new T.Mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), n || 44), m);
+    K.side = o => { o.rotation.z = PI / 2; return o; };
+    K.limb = (a, b, r0, r1, m) => { const d = K.V(...b).sub(K.V(...a)), o = K.cyl(r1, r0, d.length(), m, 14); o.position.copy(K.V(...a)).addScaledVector(d, 0.5); o.quaternion.setFromUnitVectors(K.V(0, 1, 0), d.normalize()); return o; };
+    K.arc = (a, w, y0, y1, r, t, m, bv) => {
+        bv = bv == null ? 0.007 : bv;
+        const s = new T.Shape(), g0 = PI / 2 - w / 2 + bv / r, g1 = PI / 2 + w / 2 - bv / r;
+        s.absarc(0, 0, r - bv, g0, g1, false);
+        s.absarc(0, 0, r - t, g1, g0, true);
+        s.closePath();
+        const g = new T.ExtrudeGeometry(s, { depth: Math.max(0.002, y1 - y0 - 2 * bv), bevelEnabled: bv > 0, bevelThickness: bv, bevelSize: bv, bevelSegments: 2, curveSegments: 12 });
+        g.rotateX(PI / 2);
+        g.translate(0, y1 - bv, 0);
+        const o = new T.Mesh(g, m);
+        o.rotation.y = a;
+        return o;
+    };
+    return K;
+}
+const CARRIER_GAIT = {
+    core(K, holder, rig) {
+        const { T, PI, at, cyl, limb, side, V } = K, WR = 0.135, WX = 0.395, ZS = [0.315, 0, -0.315], axles = [], tyre = K.std('#3b444f', 0.2, 0.7);
+        const tp = [[0.085, -0.072], [0.118, -0.072], [0.131, -0.058], [0.131, 0.058], [0.118, 0.072], [0.085, 0.072]];
         for (const z of ZS) {
-            const h = cyl(0.02, 0.02, 0.07, steel, 8);
-            h.rotation.z = PI / 2;
-            holder.add(at(h, s * 0.325, WR, z));
+            const ax = at(new T.Group(), 0, WR, z);
+            holder.add(ax);
+            axles.push(ax);
+            for (const s of [-1, 1]) {
+                const w = at(new T.Group(), s * WX, 0, 0);
+                ax.add(w);
+                w.add(side(K.lathe(tp, tyre, 28)));
+                for (let i = 0; i < 12; i++) {
+                    const a = i / 12 * PI * 2, g = cbox(0.146, 0.02, 0.032, 0.006, K.steel);
+                    g.rotation.x = -a;
+                    w.add(at(g, 0, Math.cos(a) * 0.13, -Math.sin(a) * 0.13));
+                }
+                w.add(at(side(K.lathe([[0, 0.02], [0.05, 0.02], [0.088, 0.045], [0.088, -0.045], [0, -0.045]].map(p => [p[0], -s * p[1]]), K.pale, 28)), 0, 0, 0));
+                w.add(at(side(cyl(0.038, 0.044, 0.05, K.band, 6)), s * 0.04, 0, 0));
+                for (let i = 0; i < 6; i++) {
+                    const a = i / 6 * PI * 2 + 0.26;
+                    w.add(at(side(cyl(0.008, 0.008, 0.02, K.ink, 8)), s * 0.043, Math.cos(a) * 0.063, Math.sin(a) * 0.063));
+                }
+            }
         }
+        for (const s of [-1, 1]) {
+            const X = s * 0.3, P = [X, 0.37, 0.03], F = [X, 0.31, 0.24], Q = [X, 0.265, -0.155], L = (a, b) => holder.add(limb(a, b, 0.026, 0.026, K.grey)), J = (p, r) => { const o = side(cyl(r, r, 0.07, K.ink, 18)); holder.add(at(o, ...p)); const c = side(cyl(r * 0.55, r * 0.55, 0.084, K.gold, 12)); holder.add(at(c, ...p)); };
+            L(P, F);
+            L(F, [X, WR, ZS[0]]);
+            L(P, Q);
+            L(Q, [X, WR, ZS[1]]);
+            L(Q, [X, WR, ZS[2]]);
+            J(P, 0.052);
+            J(F, 0.036);
+            J(Q, 0.042);
+            for (const z of ZS)
+                holder.add(at(side(cyl(0.03, 0.03, 0.08, K.steel, 14)), s * 0.325, WR, z));
+        }
+        return { moving: axles, tick(f, w, go) { for (const ax of axles)
+                ax.rotation.x = w / WR; rig.position.y = 0.035 + Math.abs(Math.sin(w * 5)) * 0.012 * go; rig.rotation.x = Math.sin(w * 5) * 0.016 * go; rig.rotation.z = Math.sin(w * 3.1) * 0.012 * go; } };
+    },
+    ice(K, holder, rig) {
+        const { T, PI, at, cyl } = K, clear = K.std('#7fd0f7', 0.05, 0.1, 0.82), heart = K.std('#c9f0ff', 0, 0.3), snow = K.std('#fbfeff', 0, 0.8), blue = K.std('#58b9ec', 0.05, 0.2), puck = new T.Group(), flecks = [];
+        clear.flatShading = blue.flatShading = heart.flatShading = true;
+        holder.add(puck);
+        puck.add(K.lathe([[0, 0.022], [0.4, 0.022], [0.468, 0.062], [0.468, 0.118], [0.405, 0.172], [0, 0.172]], clear, 11));
+        puck.add(K.lathe([[0, 0.012], [0.33, 0.012], [0.4, 0.05], [0.395, 0.1], [0.3, 0.14], [0, 0.14]], heart, 9));
+        {
+            const g = new T.LatheGeometry([[0.3, 0.16], [0.38, 0.166], [0.375, 0.182], [0.33, 0.2], [0.24, 0.21], [0, 0.212]].map(p => new T.Vector2(...p)), 44), P = g.attributes.position;
+            for (let i = 0; i < P.count; i++) {
+                const x = P.getX(i), z = P.getZ(i), a = Math.atan2(z, x), k = 1 + 0.05 * Math.sin(a * 4 + 0.7) + 0.035 * Math.sin(a * 7);
+                P.setX(i, x * k);
+                P.setZ(i, z * k);
+            }
+            g.computeVertexNormals();
+            puck.add(new T.Mesh(g, snow));
+        }
+        const gem = (r, h, m) => { const g = new T.Group(); g.add(at(cyl(r, r * 0.82, h * 0.68, m, 6), 0, h * 0.34, 0)); g.add(at(cyl(0, r, h * 0.32, m, 6), 0, h * 0.84, 0)); return g; };
+        [0.75, 2.0, 3.35, 4.55, 5.75].forEach((a, k) => { const G = at(new T.Group(), Math.sin(a) * 0.375, 0.15, Math.cos(a) * 0.375); G.rotation.y = a; puck.add(G); [[0, 0.05, 0.25, 0.3, 0], [0.066, 0.034, 0.16, 0.42, -0.4], [-0.06, 0.03, 0.13, 0.45, 0.45]].forEach(([x, r, h, tx, tz], i) => { const c = gem(r * (k % 2 ? 0.85 : 1), h * (k % 2 ? 0.8 : 1), i ? heart : blue); c.position.x = x; c.rotation.set(tx, i * 0.5, tz); G.add(c); }); });
+        holder.add(at(cyl(0.21, 0.24, 0.1, K.ink), 0, 0.235, 0));
+        for (let i = 0; i < 9; i++) {
+            const a = i / 9 * PI * 2 + 0.2, h = 0.05 + (i * 5 % 4) * 0.02, c = new T.Mesh(new T.ConeGeometry(0.022, h, 6), heart);
+            c.rotation.x = PI;
+            rig.add(at(c, Math.sin(a) * 0.275, 0.272 - h / 2, Math.cos(a) * 0.275));
+        }
+        const fm = K.glow('#ffffff', 1, 0.9);
+        for (let i = 0; i < 6; i++) {
+            const o = K.noInk(new T.Mesh(new T.OctahedronGeometry(0.02, 0), fm));
+            holder.add(o);
+            flecks.push(o);
+        }
+        return { moving: [puck].concat(flecks), tick(f, w, go) { puck.rotation.y = w * 1.3 + f / 800; puck.rotation.x = go * 0.03; rig.position.y = 0.055; rig.rotation.x = go * 0.11; rig.rotation.z = Math.sin(w * 1.7) * 0.06 * go; flecks.forEach((o, i) => { const u = ((f + i * 13) % 78) / 78; o.position.set(Math.sin(i * 2.6) * (0.36 + u * 0.12), 0.05 + Math.sin(u * PI) * 0.12, -0.42 - u * 0.34); o.scale.setScalar(go * (1 - u) + 0.001); }); } };
+    },
+    toxic(K, holder, rig) {
+        const { T, PI, at, ball } = K, goo = K.std('#5fd633', 0, 0.1), deep = K.std('#2f8f2a', 0, 0.2), shine = K.std(K.shade(K.acc, 0.55), 0, 0.05), foot = new T.Group(), bs = [];
+        holder.add(foot);
+        const blob = (pts, m, amp, tail) => { const g = new T.LatheGeometry(new T.SplineCurve(pts.map(p => new T.Vector2(...p))).getPoints(26), 56), P = g.attributes.position; for (let i = 0; i < P.count; i++) {
+            const x = P.getX(i), z = P.getZ(i), y = P.getY(i), a = Math.atan2(x, z), low = Math.max(0, 1 - y / 0.19), k = 1 + (Math.sin(a * 5 + 1.3) * 0.055 + Math.sin(a * 3 + 0.4) * 0.05) * amp * low;
+            P.setX(i, x * k * (z < 0 ? 1 + z * tail * 0.5 * low : 1));
+            P.setZ(i, z * k + (z < 0 ? z * tail * low : 0));
+        } g.computeVertexNormals(); return new T.Mesh(g, m); };
+        foot.add(blob([[0.46, 0.006], [0.48, 0.018], [0.47, 0.034], [0.43, 0.04], [0.38, 0.04]], deep, 1.1, 0.32));
+        foot.add(blob([[0.415, 0.012], [0.438, 0.04], [0.425, 0.078], [0.385, 0.115], [0.35, 0.155], [0.305, 0.205], [0.27, 0.25]], goo, 1, 0.3));
+        for (const [a, r, y, k] of [[0.5, 0.385, 0.1, 0.05], [0.85, 0.4, 0.07, 0.03], [-0.55, 0.41, 0.07, 0.04], [-1.5, 0.375, 0.11, 0.045], [1.75, 0.39, 0.09, 0.05], [2.6, 0.42, 0.08, 0.04]]) {
+            const b = ball(k, shine, 16);
+            b.scale.y = 0.8;
+            foot.add(at(b, Math.sin(a) * r, y, Math.cos(a) * r));
+        }
+        rig.add(K.lathe([[0.27, 0.215], [0.318, 0.222], [0.33, 0.245], [0.318, 0.268], [0.27, 0.275]], K.ink));
+        for (let i = 0; i < 10; i++) {
+            const a = i / 10 * PI * 2 + 0.31;
+            rig.add(at(ball(0.014, K.gold, 10), Math.sin(a) * 0.33, 0.245, Math.cos(a) * 0.33));
+        }
+        for (const [a, h] of [[0.36, 0.1], [0.62, 0.06], [-0.9, 0.09], [2.3, 0.1], [-2.3, 0.07]]) {
+            rig.add(K.arc(a, 0.15, 0.27 - h, 0.29, 0.348, 0.03, goo, 0.012));
+            const b = ball(0.034, goo, 14);
+            b.scale.y = 1.15;
+            rig.add(at(b, Math.sin(a) * 0.332, 0.27 - h, Math.cos(a) * 0.332));
+        }
+        for (let i = 0; i < 6; i++) {
+            const b = ball(0.03, i % 2 ? shine : goo, 12);
+            foot.add(b);
+            bs.push(b);
+        }
+        return { moving: [foot].concat(bs), tick(f, w, go) {
+                const s = Math.sin(w * 8) * go, b = Math.sin(f / 34) * 0.015;
+                foot.scale.set(1 - s * 0.06 + b, 1 + s * 0.12 - b, 1 + s * 0.12 + b);
+                rig.position.y = 0.03 + s * 0.02 - b * 0.4;
+                rig.rotation.x = s * 0.045;
+                rig.rotation.z = Math.sin(f / 47) * 0.012;
+                bs.forEach((o, i) => { const u = ((f + i * 41) % 240) / 240, a = i * 2.4 + 0.3, r = 0.405 - (i % 3) * 0.03; o.position.set(Math.sin(a) * r, 0.055 + u * 0.05, Math.cos(a) * r); o.scale.setScalar(u < 0.9 ? 0.25 + u : u < 0.95 ? 1.4 : 0.001); });
+            } };
+    },
+    electric(K, holder, rig) {
+        const { T, PI, at, cyl, ball, ring } = K, copper = K.std('#d5803a', 0.3, 0.35), wrap = K.std('#8f4a1c', 0.3, 0.45), coil = new T.Group(), spin = new T.Group(), bolts = [], edge = K.glow(K.shade(K.acc, -0.1)), white = K.glow('#fffbe0', 1.2);
+        rig.add(coil);
+        holder.add(spin);
+        coil.add(ring(0.268, 0.056, copper, 44));
+        coil.children[0].position.y = 0.205;
+        for (let i = 0; i < 18; i++) {
+            const a = i / 18 * PI * 2, o = new T.Mesh(new T.TorusGeometry(0.057, 0.009, 6, 14), wrap);
+            o.rotation.y = a;
+            coil.add(at(o, Math.cos(a) * 0.268, 0.205, -Math.sin(a) * 0.268));
+        }
+        coil.add(K.lathe([[0, 0.05], [0.05, 0.06], [0.075, 0.09], [0.13, 0.13], [0.2, 0.2], [0, 0.2]], K.ink));
+        coil.add(at(ball(0.062, white), 0, 0.045, 0));
+        for (let i = 0; i < 3; i++) {
+            const a = i * PI * 2 / 3 + PI / 3, u = [Math.sin(a), Math.cos(a)];
+            rig.add(K.limb([u[0] * 0.32, 0.3, u[1] * 0.32], [u[0] * 0.4, 0.2, u[1] * 0.4], 0.03, 0.026, K.pale));
+            rig.add(K.limb([u[0] * 0.4, 0.2, u[1] * 0.4], [u[0] * 0.38, 0.085, u[1] * 0.38], 0.026, 0.01, K.band));
+            rig.add(at(K.noInk(ball(0.024, white, 12)), u[0] * 0.38, 0.075, u[1] * 0.38));
+        }
+        const zig = [[0.03, 0], [-0.052, -0.17], [-0.008, -0.155], [-0.058, -0.34], [0.05, -0.12], [0.004, -0.135], [0.07, 0]], bolt = (k, m) => { const s = new T.Shape(); zig.forEach((p, i) => s[i ? 'lineTo' : 'moveTo'](p[0] * k + 0.0, p[1])); s.closePath(); m.side = T.DoubleSide; return K.noInk(new T.Mesh(new T.ShapeGeometry(s), m)); };
+        for (let i = 0; i < 7; i++) {
+            const a = i / 7 * PI * 2, G = at(new T.Group(), Math.sin(a) * 0.37, 0.36, Math.cos(a) * 0.37), b = bolt(1.7, edge), c = bolt(0.85, white);
+            c.position.set(0.004, -0.004, 0.006);
+            G.rotation.set(-0.22, a, i % 2 ? 0.16 : -0.16, 'YXZ');
+            G.add(b, c);
+            spin.add(G);
+            bolts.push(G);
+        }
+        const pool = K.glow(K.acc, 1, 0.3), p = K.noInk(new T.Mesh(new T.RingGeometry(0.36, 0.43, 40), pool));
+        p.rotation.x = -PI / 2;
+        holder.add(at(p, 0, 0.008, 0));
+        return { moving: [coil, spin, p].concat(bolts), tick(f, w, go) { rig.position.y = 0.17 + Math.sin(f / 23) * 0.018; rig.rotation.x = go * 0.09; rig.rotation.z = Math.sin(f / 37) * 0.02; const q = Math.floor(f / 6); spin.rotation.y = q * 2.3 + w; bolts.forEach((b, i) => { b.visible = (q * 5 + i * 3) % 7 < 4 + Math.round(go * 2); b.scale.setScalar(0.86 + ((q + i * 3) % 4) * 0.09); }); pool.opacity = 0.14 + 0.22 * Math.abs(Math.sin(q * 2.3)); coil.rotation.y = f / 60; } };
+    },
+    flux(K, holder, rig) {
+        const { T, PI, at, ring } = K, hole = new T.Group(), orbit = new T.Group(), bits = [];
+        holder.add(hole, orbit);
+        {
+            const R = 14, N = 72, pos = [], col = [], idx = [], c0 = new T.Color(0x0b0316), c1 = K.lin(K.acc), c2 = K.lin(K.shade(K.acc, 0.7)), c = new T.Color();
+            for (let j = 0; j <= R; j++)
+                for (let i = 0; i <= N; i++) {
+                    const u = j / R, a = i / N * PI * 2, r = 0.455 * u;
+                    pos.push(Math.cos(a) * r, 0, Math.sin(a) * r);
+                    const s = Math.pow(0.5 + 0.5 * Math.sin(a * 3 + Math.log(u + 0.08) * 5.2), 3) * Math.min(1, u * 1.5);
+                    c.copy(c0).lerp(c1, s * 0.9).lerp(c2, Math.pow(s, 6) * 0.6);
+                    if (u < 0.13)
+                        c.lerp(c2, 0.9);
+                    col.push(c.r, c.g, c.b);
+                }
+            for (let j = 0; j < R; j++)
+                for (let i = 0; i < N; i++) {
+                    const p = j * (N + 1) + i;
+                    idx.push(p, p + 1, p + N + 1, p + 1, p + N + 2, p + N + 1);
+                }
+            const g = new T.BufferGeometry();
+            g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+            g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+            g.setIndex(idx);
+            g.computeVertexNormals();
+            const m = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: T.DoubleSide });
+            hole.add(at(K.noInk(new T.Mesh(g, m)), 0, 0.014, 0));
+        }
+        const rim = K.noInk(ring(0.46, 0.026, K.lit, 56)), in2 = K.noInk(ring(0.46, 0.011, K.hot, 56));
+        hole.add(at(rim, 0, 0.026, 0), at(in2, 0, 0.05, 0));
+        const gem = new T.Group();
+        rig.add(gem);
+        gem.add(at(K.cyl(0.115, 0.004, 0.2, K.lit, 6), 0, 0.13, 0));
+        gem.add(at(K.cyl(0.15, 0.16, 0.05, K.ink, 6), 0, 0.25, 0));
+        for (let i = 0; i < 6; i++) {
+            const g = new T.Group(), o = K.arc(0, 0.62, -0.075 + (i % 2) * 0.02, 0.075, 0.4, 0.035, i % 3 === 1 ? K.band : K.pale, 0.009), e = K.arc(0, 0.6, -0.098 + (i % 2) * 0.02, -0.08 + (i % 2) * 0.02, 0.394, 0.022, K.lit, 0);
+            g.add(o, K.noInk(e));
+            const h = new T.Group();
+            h.rotation.y = i / 6 * PI * 2 + 0.3;
+            h.add(g);
+            orbit.add(h);
+            bits.push(g);
+        }
+        return { moving: [hole, orbit, gem].concat(bits), tick(f, w, go) {
+                hole.rotation.y = f / 55 + w * 2;
+                orbit.rotation.y = f / 160 + w * 0.8;
+                bits.forEach((b, i) => { b.position.y = 0.2 + Math.sin(f / 33 + i * 1.9) * 0.03; b.rotation.z = Math.sin(f / 41 + i * 2.3) * 0.1; b.position.z = Math.sin(f / 52 + i) * 0.015; });
+                gem.rotation.y = f / 40;
+                const t = f % 540, u = t < 16 ? Math.sin(t / 16 * PI) : 0;
+                rig.position.y = 0.14 + Math.sin(f / 29) * 0.022 + u * 0.05;
+                rig.scale.set(1 - u * 0.55, 1 + u * 0.16, 1 - u * 0.3);
+                rig.rotation.x = go * 0.08;
+                rig.rotation.y = u * 0.6;
+            } };
     }
-    rig.add(at(cyl(0.3, 0.24, 0.07, graphite), 0, 0.255, 0));
-    rig.add(at(cyl(0.315, 0.315, 0.035, band), 0, 0.305, 0));
-    rig.add(at(cyl(0.305, 0.305, 0.22, pale), 0, 0.43, 0));
-    rig.add(at(flat(ring(0.305, 0.011, shade)), 0, 0.54, 0));
-    {
-        const L = new T.Mesh(new T.LatheGeometry([[0.309, 0], [0.33, 0.012], [0.338, 0.04], [0.33, 0.066], [0.3, 0.082], [0, 0.082]].map(p => new T.Vector2(p[0], p[1])), 30), pale);
-        rig.add(at(L, 0, 0.548, 0));
-        rig.add(at(cyl(0.3, 0.3, 0.014, graphite), 0, 0.634, 0));
-    }
-    const panel = (a, y, w, h, m, r) => { const p = cbox(w, h, 0.02, 0.008, m); p.rotation.y = a; rig.add(at(p, Math.sin(a) * (r || 0.301), y, Math.cos(a) * (r || 0.301))); return p; };
-    for (const s of [-1, 1]) {
-        panel(s * 0.62, 0.43, 0.1, 0.17, band);
-        panel(s * 1.02, 0.465, 0.08, 0.1, shade);
-        for (const y of [0.36, 0.38])
-            panel(s * 1.02, y, 0.08, 0.008, graphite, 0.305);
-        panel(s * 2.2, 0.43, 0.12, 0.17, shade);
-        panel(s * 2.2, 0.46, 0.08, 0.05, band, 0.307);
-    }
-    panel(0, 0.47, 0.17, 0.09, graphite);
-    panel(0, 0.374, 0.13, 0.05, shade);
-    panel(0, 0.374, 0.05, 0.012, graphite, 0.309);
+};
+function view3dCarrier(T, acc, style) {
+    const K = _carKit(T, acc), { PI, at, noInk, cyl, ring, limb, arc, side, ball } = K, N = CARRIER_NEST;
+    const glass = new T.MeshStandardMaterial({ color: 0xb4d8ff, transparent: true, opacity: 0.4, metalness: 0, roughness: 0.02, depthWrite: false }), shine = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false }), dark = K.std('#46505c', 0.3, 0.6);
+    const holder = new T.Group(), rig = new T.Group(), cores = [], lamps = [], rings = [], nests = [], cases = [];
+    holder.add(rig);
+    const gait = (CARRIER_GAIT[style] || CARRIER_GAIT.core)(K, holder, rig), { lit } = K;
+    const R = 0.335;
+    rig.add(K.lathe([[0, 0.25], [0.22, 0.252], [0.29, 0.272], [0.322, 0.3], [0.322, 0.312]], K.ink));
+    rig.add(K.lathe([[0.31, 0.306], [0.334, 0.31], [0.341, 0.328], [0.336, 0.348], [0.31, 0.352]], K.band));
+    rig.add(K.lathe([[0.31, 0.356], [R - 0.004, 0.358], [R, 0.37], [R, 0.545], [0.326, 0.582], [0.304, 0.61], [0.268, 0.626], [0, 0.63]], K.pale, 52));
+    rig.add(at(ring(0.322, 0.005, K.grey), 0, 0.588, 0));
+    rig.add(arc(0, 0.62, 0.415, 0.535, R + 0.013, 0.03, K.ink));
     for (let i = 0; i < 3; i++) {
-        const l = noInk(cyl(0.018, 0.018, 0.012, lit, 10));
-        l.rotation.x = PI / 2;
-        rig.add(at(l, (i - 1) * 0.05, 0.47, 0.315));
+        const a = (i - 1) * 0.185, l = noInk(cyl(0.023, 0.023, 0.014, lit, 18));
+        l.rotation.set(PI / 2, 0, 0);
+        const h = new T.Group();
+        h.rotation.y = a;
+        h.add(at(l, 0, 0.475, R + 0.014));
+        rig.add(h);
         lamps.push(l);
     }
-    const arm = at(new T.Group(), -0.345, 0.5, 0.1), fore = new T.Group();
-    rig.add(arm);
-    {
-        const j = cyl(0.045, 0.045, 0.08, graphite, 14);
-        j.rotation.z = PI / 2;
-        arm.add(j);
-        arm.add(rod([-0.03, 0, 0], [-0.045, 0.03, -0.23], 0.024, pale));
-        fore.position.set(-0.045, 0.03, -0.23);
-        arm.add(fore);
-        const e = cyl(0.036, 0.036, 0.07, band, 12);
-        e.rotation.z = PI / 2;
-        fore.add(e);
-        fore.add(rod([-0.035, 0, 0], [-0.045, -0.035, 0.3], 0.02, pale));
-        const tu = cyl(0.05, 0.05, 0.075, graphite, 10);
-        tu.rotation.z = PI / 2;
-        fore.add(at(tu, -0.045, -0.04, 0.33));
-        const dr = cyl(0.004, 0.022, 0.1, gold, 8);
-        dr.rotation.x = PI / 2;
-        fore.add(at(dr, -0.045, -0.055, 0.42));
-        for (const s of [-1, 1])
-            fore.add(rod([-0.045 + s * 0.02, -0.005, 0.36], [-0.045 + s * 0.032, 0.02, 0.425], 0.009, steel));
+    for (const s of [-1, 1]) {
+        rig.add(arc(s * 0.62, 0.42, 0.392, 0.55, R + 0.01, 0.03, K.band));
+        rig.add(arc(s * 0.62, 0.26, 0.42, 0.436, R + 0.016, 0.02, K.deep, 0.003));
+        rig.add(arc(s * 2.35, 0.5, 0.392, 0.55, R + 0.008, 0.03, K.grey));
+        for (let i = 0; i < 3; i++)
+            rig.add(arc(s * 2.35, 0.32, 0.43 + i * 0.032, 0.443 + i * 0.032, R + 0.014, 0.02, K.ink, 0.002));
     }
-    const dish = at(new T.Group(), 0.325, 0.56, 0.12);
+    rig.add(arc(0, 0.3, 0.375, 0.39, R + 0.006, 0.02, K.grey, 0.003));
+    const arm = at(new T.Group(), -0.36, 0.47, 0.03), fore = at(new T.Group(), -0.05, 0.055, -0.2);
+    rig.add(arm);
+    arm.add(side(cyl(0.062, 0.062, 0.075, K.ink)));
+    arm.add(at(side(cyl(0.038, 0.038, 0.095, K.band)), -0.008, 0, 0));
+    arm.add(limb([-0.048, 0, 0], [-0.05, 0.055, -0.2], 0.04, 0.032, K.pale));
+    arm.add(fore);
+    fore.add(side(cyl(0.044, 0.044, 0.085, K.ink)));
+    fore.add(limb([-0.012, -0.004, 0.02], [-0.02, -0.075, 0.33], 0.036, 0.028, K.pale));
+    fore.add(at(ball(0.044, K.band), -0.02, -0.08, 0.35));
+    for (const s of [-1, 1]) {
+        fore.add(limb([-0.02 + s * 0.022, -0.085, 0.37], [-0.02 + s * 0.055, -0.095, 0.43], 0.016, 0.014, K.steel));
+        fore.add(limb([-0.02 + s * 0.055, -0.095, 0.43], [-0.02 + s * 0.016, -0.105, 0.485], 0.014, 0.006, K.steel));
+    }
+    rig.add(arc(PI / 2, 0.62, 0.385, 0.555, R + 0.012, 0.03, K.ink));
+    for (const s of [-1, 1]) {
+        const a = PI / 2 + s * 0.14, x = Math.sin(a) * 0.362, z = Math.cos(a) * 0.362;
+        rig.add(at(cyl(0.036, 0.036, 0.12, s < 0 ? K.band : K.gold, 20), x, 0.47, z));
+        for (const y of [0.4, 0.54])
+            rig.add(at(cyl(0.041, 0.041, 0.022, K.pale, 20), x, y, z));
+    }
+    const dish = at(new T.Group(), 0.292, 0.6, -0.13);
     rig.add(dish);
     {
-        dish.add(rod([0, 0, 0], [0.03, 0.1, 0], 0.013, steel));
-        const h = at(new T.Group(), 0.04, 0.125, 0);
-        h.rotation.set(0.6, 0.7, 0);
+        dish.add(limb([0, 0, 0], [0.03, 0.1, -0.01], 0.022, 0.015, K.steel));
+        const h = at(new T.Group(), 0.034, 0.125, -0.01);
+        h.rotation.set(-0.55, 0.75, 0, 'YXZ');
         dish.add(h);
-        const bowl = new T.Mesh(new T.LatheGeometry([[0, 0], [0.04, 0.006], [0.075, 0.024], [0.095, 0.05]].map(p => new T.Vector2(p[0], p[1])), 18), pale);
-        bowl.material = pale.clone();
-        bowl.material.side = T.DoubleSide;
+        const bm = K.std('#eef3f5', 0.03, 0.4);
+        bm.side = T.DoubleSide;
+        const bowl = K.lathe([[0, 0], [0.045, 0.006], [0.082, 0.024], [0.108, 0.052]], bm, 28);
         bowl.rotation.x = PI / 2;
         h.add(bowl);
-        h.add(at(ring(0.095, 0.007, band, 20), 0, 0, 0.05));
-        h.add(rod([0, 0, 0], [0, 0, 0.075], 0.006, steel));
-        h.add(at(noInk(new T.Mesh(new T.SphereGeometry(0.014, 8, 6), lit)), 0, 0, 0.08));
-    }
-    rig.add(at(cbox(0.05, 0.06, 0.24, 0.012, graphite), 0.33, 0.42, -0.1));
-    for (const [z, m] of [[-0.03, gold], [-0.115, steel]]) {
-        rig.add(at(cyl(0.033, 0.033, 0.15, m, 14), 0.372, 0.44, z));
-        rig.add(at(cyl(0.02, 0.026, 0.03, graphite, 12), 0.372, 0.53, z));
+        const e = new T.Mesh(new T.TorusGeometry(0.108, 0.01, 8, 30), K.band);
+        h.add(at(e, 0, 0, 0.052));
+        h.add(limb([0, 0, 0], [0, 0, 0.075], 0.008, 0.006, K.ink));
+        h.add(at(noInk(ball(0.019, lit, 12)), 0, 0, 0.082));
     }
     {
-        const w = at(new T.Group(), 0.372, 0.45, -0.195);
-        w.rotation.x = 0.12;
-        rig.add(w);
-        w.add(cbox(0.018, 0.2, 0.026, 0.006, steel));
-        const o = ring(0.026, 0.011, steel, 14);
-        o.rotation.y = PI / 2;
-        w.add(at(o, 0, 0.12, 0));
-    }
-    {
-        const p = at(new T.Group(), 0, 0.45, -0.33);
-        p.rotation.x = 0.35;
+        const p = at(new T.Group(), 0, 0.47, -0.365);
         rig.add(p);
-        const b = cyl(0.075, 0.075, 0.2, graphite, 14);
-        b.rotation.z = PI / 2;
-        p.add(b);
-        for (let i = 0; i < 5; i++) {
-            const f = cyl(0.1, 0.1, 0.012, i === 2 ? band : steel, 8);
-            f.rotation.z = PI / 2;
-            p.add(at(f, (i - 2) * 0.042, 0, 0));
-        }
+        p.add(cbox(0.24, 0.17, 0.12, 0.035, K.grey));
+        for (let i = 0; i < 4; i++)
+            p.add(at(cbox(0.026, 0.14, 0.06, 0.008, i % 3 ? K.ink : K.band), (i - 1.5) * 0.052, 0, -0.06));
     }
     const prof = [];
     for (let i = 0; i <= 14; i++) {
@@ -49338,45 +49512,41 @@ function view3dCarrier(T, acc) {
         prof.push(new T.Vector2(Math.sin(a) * (0.3 + 0.06 * Math.sin(a)), (0.5 - Math.cos(a) * 0.5) * 1.2));
     }
     for (let i = 0; i < 3; i++) {
-        const a = i * PI * 2 / 3 + PI / 2, x = Math.cos(a) * N.ring, z = Math.sin(a) * N.ring, c = at(new T.Group(), x, 0, z);
+        const a = i * PI * 2 / 3 + PI / 2, x = Math.cos(a) * N.ring, z = Math.sin(a) * N.ring, Y = N.rim[i], c = at(new T.Group(), x, 0, z);
         c.rotation.y = PI / 2 - a;
         rig.add(c);
-        c.add(at(new T.Mesh(new T.CylinderGeometry(N.r - 0.006, N.r + 0.012, N.rim - 0.63, 6, 1, true), pale), 0, (N.rim + 0.63) / 2, 0));
-        const lip = new T.Mesh(new T.RingGeometry(N.r - 0.036, N.r - 0.004, 6), band);
-        lip.rotation.set(-PI / 2, 0, PI / 6);
-        c.add(at(lip, 0, N.rim, 0));
-        const well = noInk(new T.Mesh(new T.CircleGeometry(N.r - 0.03, 6), lit));
-        well.rotation.set(-PI / 2, 0, PI / 6);
-        c.add(at(well, 0, N.rim - 0.03, 0));
+        c.add(K.lathe([[N.r + 0.012, 0.58], [N.r + 0.012, Y - 0.045], [N.r + 0.004, Y - 0.04]], K.pale, 36));
+        c.add(K.lathe([[N.r + 0.002, Y - 0.04], [N.r + 0.016, Y - 0.036], [N.r + 0.02, Y - 0.016], [N.r + 0.01, Y], [N.r - 0.012, Y], [N.r - 0.016, Y - 0.03]], K.band, 36));
+        const well = noInk(new T.Mesh(new T.CircleGeometry(N.r - 0.008, 30), lit));
+        well.rotation.x = -PI / 2;
+        c.add(at(well, 0, Y - 0.032, 0));
         rings.push(well);
-        const n = at(new T.Group(), 0, N.rim - N.sunk * N.egg, 0);
+        const n = at(new T.Group(), 0, Y - N.sunk * N.egg, 0);
         n.scale.setScalar(N.egg);
         c.add(n);
         nests.push(n);
-        const g = new T.Mesh(new T.LatheGeometry(prof, 20), glass);
+        const g = new T.Mesh(new T.LatheGeometry(prof, 22), glass);
         n.add(at(g, 0, 0.56, 0));
-        const hoop = noInk(ring(0.318, 0.014, lit, 18));
-        hoop.rotation.x = PI / 2;
+        const hoop = noInk(ring(0.318, 0.016, lit, 22));
         n.add(at(hoop, 0, 1.18, 0));
-        hoop.userData.of = i;
         const s1 = noInk(new T.Mesh(new T.SphereGeometry(1, 8, 6), shine));
         s1.scale.set(0.02, 0.25, 0.01);
         s1.position.set(-0.2, 1.2, 0.24);
         s1.rotation.set(0, 0.7, 0.12);
         n.add(s1);
-        n.add(at(cyl(0.07, 0.11, 0.05, graphite, 8), 0, 1.78, 0));
-        const core = noInk(new T.Mesh(new T.OctahedronGeometry(0.13, 0), lit));
+        n.add(at(cyl(0.07, 0.11, 0.05, K.ink, 8), 0, 1.78, 0));
+        const core = noInk(new T.Mesh(new T.OctahedronGeometry(0.14, 0), lit));
         core.scale.set(1, 1.7, 1);
         n.add(at(core, 0, 1.18, 0));
         cores.push(core);
         core.userData.hoop = hoop;
-        cases.push({ x, z, a, y: N.rim - N.sunk * N.egg, top: N.rim - 0.01 });
+        cases.push({ x, z, a, y: Y - N.sunk * N.egg, top: Y - 0.01 });
     }
-    rig.add(at(cyl(0.008, 0.012, 0.5, steel, 8), 0, 0.87, -0.02));
-    const tip = at(noInk(new T.Mesh(new T.SphereGeometry(0.026, 10, 8), lit)), 0, 1.13, -0.02);
+    rig.add(at(cyl(0.007, 0.013, 0.42, K.steel, 10), 0, 0.83, -0.29));
+    const tip = at(noInk(ball(0.028, lit, 12)), 0, 1.05, -0.29);
     rig.add(tip);
     holder.traverse(o => { if (o.isMesh) {
-        o.castShadow = !o.material.transparent;
+        o.castShadow = !o.material.transparent && !o.material.isMeshBasicMaterial;
         o.receiveShadow = true;
     } });
     let full = 3, P = null;
@@ -49385,12 +49555,12 @@ function view3dCarrier(T, acc) {
     const setFull = n => { full = n; for (let i = 0; i < 3; i++)
         show(i); }, peek = p => { P = p; for (let i = 0; i < 3; i++)
         show(i); };
+    let last = 0, go = 0;
     const tick = (f, walked) => {
-        const w = walked || 0;
-        for (const ax of axles)
-            ax.rotation.x = w / WR;
-        rig.position.y = Math.abs(Math.sin(w * 6)) * 0.01;
-        rig.rotation.x = Math.sin(w * 6) * 0.014;
+        const w = walked || 0, sp = Math.min(1, Math.max(0, w - last) / 0.012);
+        last = w;
+        go += (sp - go) * 0.08;
+        gait.tick(f, w, go);
         tip.scale.setScalar(1 + Math.max(0, Math.sin(f / 26)) * 0.25);
         const u = f % 420 / 60, tw = u < 1.6 ? Math.sin(u / 1.6 * PI) : 0;
         arm.rotation.x = tw * 0.22 + Math.sin(f / 70) * 0.02;
@@ -49401,7 +49571,7 @@ function view3dCarrier(T, acc) {
     };
     setFull(3);
     tick(0, 0);
-    return { holder, cores: cores.concat(hoops, lamps, rings), setFull, tick, moving: axles.concat([rig, tip, arm, fore, dish], nests), cases, peek };
+    return { holder, cores: cores.concat(hoops, lamps, rings), setFull, tick, moving: gait.moving.concat([rig, tip, arm, fore, dish], nests), cases, peek };
 }
 const PEEK = { first: 150, every: 860, spread: 240, open: 44, hop: 26, glances: 4, glance: 54, back: 32, settle: 26 };
 PEEK.len = PEEK.open + PEEK.hop + 12 + PEEK.glances * PEEK.glance + PEEK.back + PEEK.settle;
@@ -54369,7 +54539,7 @@ const GAMEVIEW = (function () {
         try {
             if (bad.has(badKey))
                 return false;
-            const key = badKey === 'carrier' ? 'carrier:' + r.col : badKey, b = bodyFor(r, key, () => { const C = toasty ? view3dToasty(T, r.col) : suds ? view3dSuds(T, r.col) : gravel ? view3dGravel(T, r.col) : salvage ? view3dSalvage(T, '#9fc4ff') : view3dCarrier(T, r.col); C.holder.userData.inkGroup = true; toonify(C.holder, look.grad, { sat: 1.0 }); if (C.moving) {
+            const key = badKey === 'carrier' ? 'carrier:' + r.def.style : badKey, b = bodyFor(r, key, () => { const C = toasty ? view3dToasty(T, r.col) : suds ? view3dSuds(T, r.col) : gravel ? view3dGravel(T, r.col) : salvage ? view3dSalvage(T, '#9fc4ff') : view3dCarrier(T, r.col, r.def.style); C.holder.userData.inkGroup = true; toonify(C.holder, look.grad, { sat: 1.0 }); if (C.moving) {
                 for (const g of C.moving.concat(C.cores))
                     g.userData.dynamic = true;
                 for (const g of [C.holder].concat(C.moving))

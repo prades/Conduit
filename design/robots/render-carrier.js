@@ -1,13 +1,13 @@
-// THE CARRIER, a review sheet of the game's own body (view3d/robot.js view3dCarrier; docs/FACILITY-CIRCUIT.md 2.1): from the front, both sides and behind, one hex tile under it, with the ink line the
+// THE CARRIER, a review sheet of the game's own body (view3d/robot.js view3dCarrier; docs/FACILITY-CIRCUIT.md 2.1): each element's, one hex tile under it, with the ink line the
 // game draws. Made from design/robots/render-subs.js.
 //   node design/robots/render-carrier.js <out-dir> [K]
-//   node design/robots/render-carrier.js img/hud 4 portrait   (its picture in the talking box and on the battle's plates: robot-carrier.png and its accents alone, robot-carrier-accent.png)
+//   node design/robots/render-carrier.js img/hud 4 portrait   (their pictures in the talking box and on the battle's plates, robot-carrier-<element>.png; TOASTY's is drawn: js/dialogue.js)
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/node22/lib/node_modules/playwright'); } })();
 const fs = require('fs'), path = require('path');
 const [OUTDIR, KARG, ROUND] = process.argv.slice(2), K = +KARG || 4, REPO = path.join(__dirname, '..', '..');
 const rd = f => fs.readFileSync(path.join(REPO, f), 'utf8');
 const PX = 60 / Math.sin(Math.PI / 4), UH = PX * Math.cos(Math.asin(0.5));
-const SHEETS = ROUND === 'portrait' ? 'portrait' : [{ file: 'carrier-rover.png', title: 'THE CARRIER: a little rover, a follower sat in each socket', shots: [['#8cff5a', 0.45, 'TOXIC \u00b7 front'], ['#7fd8ff', 1.75, 'ICE \u00b7 its right side'], ['#c27bff', -0.85, 'FLUX \u00b7 its left side'], ['#ffe733', 3.6, 'ELECTRIC \u00b7 behind']] }];
+const SHEETS = ROUND === 'portrait' ? 'portrait' : [{ file: 'carriers.png', title: 'THE CARRIERS: each moves in its element\'s own way', shots: [['#7fd8ff', 0.5, 'ICE \u00b7 a gliding puck of ice', 'ice'], ['#ffd27a', 0.5, 'CORE \u00b7 six heavy rover wheels', 'core'], ['#8cff5a', 0.5, 'TOXIC \u00b7 a foot of slime', 'toxic'], ['#ffe733', 0.5, 'ELECTRIC \u00b7 hangs over its sparks', 'electric'], ['#c07bff', 0.5, 'FLUX \u00b7 over a hole in space', 'flux']] }];
 const page = `<!doctype html><html><body style="margin:0;background:#10151d"><script src="three.min.js"></script><script>
 window.__render = async function (SHEETS, PX0, UH0, K) {
   const PX = PX0, UH = UH0;
@@ -44,31 +44,28 @@ window.__render = async function (SHEETS, PX0, UH0, K) {
   // the ink line, as the game's frame has it: each solid part again, a little fatter, seen from inside
   const INK = new T.ShaderMaterial({ side: T.BackSide, uniforms: { uW: { value: 0.0085 } }, vertexShader: 'uniform float uW; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); p.xyz += normalize(normalMatrix * normal) * uW; gl_Position = projectionMatrix * p; }', fragmentShader: 'void main(){ gl_FragColor = vec4(0.035, 0.07, 0.11, 1.0); }' });
   const inkOn = R => { const L = []; R.traverse(o => { if (o.isMesh && !o.userData.noInk && !o.material.transparent) L.push(o); }); for (const o of L) o.add(new T.Mesh(o.geometry, INK)); };
-  function shot(acc, turn, sh) { const zoom = sh.zoom; INK.uniforms.uW.value = sh.ink || 0.0085;
+  function shot(acc, turn, sh, style) { const zoom = sh.zoom; INK.uniforms.uW.value = sh.ink || 0.0085;
     const scene = new T.Scene(); scene.environment = env;
     scene.add(new T.HemisphereLight(0x7f8ea3, 0x050505, 0.5));
     const key = new T.DirectionalLight(0xfff1e2, 2.4); key.position.set(3, 6, 4); scene.add(key);
     const rim = new T.DirectionalLight(0x9fb4ff, 0.8); rim.position.set(-5, 1.2, 1.5); scene.add(rim);
     const back = new T.DirectionalLight(0x6c8cff, 0.6); back.position.set(2, 1, -5); scene.add(back);
-    const W0 = new T.Group(), B0 = view3dCarrier(T, acc), R = B0.holder; B0.setFull(3); B0.tick(118); R.rotation.y = turn; inkOn(R); W0.add(R); W0.add(floor(1)); scene.add(W0);
+    const W0 = new T.Group(), B0 = view3dCarrier(T, acc, style), R = B0.holder; B0.setFull(3); B0.tick(125); R.rotation.y = turn; inkOn(R); W0.add(R); W0.add(floor(1)); scene.add(W0);
     const k = 1.12 * (zoom || 1), cy = 0.5 - 0.09 * ((zoom || 1) - 1), cam = new T.OrthographicCamera(-CW / 2 / S / k, CW / 2 / S / k, CH / 2 / S / k, -CH / 2 / S / k, 0.1, 200);
     cam.position.set(D * Math.cos(elev) * Math.SQRT1_2, D * Math.sin(elev) + cy, D * Math.cos(elev) * Math.SQRT1_2); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix();
     renderer.render(scene, cam); const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; cv.getContext('2d').drawImage(renderer.domElement, 0, 0); return cv;
   }
   const out = {};
   if (SHEETS === 'portrait') { const N = 320, R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false }); R.setSize(N * 2, N * 2, false); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.62; R.setClearColor(0, 0);
-    const en = new T.PMREMGenerator(R).fromScene(es, 0.03).texture, take = acc => { const scene = new T.Scene(); scene.environment = en; scene.add(new T.HemisphereLight(0x8f9eb3, 0x101010, 0.6)); const key = new T.DirectionalLight(0xfff1e2, 2.4); key.position.set(2, 5, 6); scene.add(key); const rim = new T.DirectionalLight(0x6c8cff, 1.2); rim.position.set(-5, 1.5, 1); scene.add(rim);
-      const B0 = view3dCarrier(T, acc); B0.setFull(3); B0.tick(0, 0); B0.holder.rotation.y = 0.5; scene.add(B0.holder); const h = 0.74, cam = new T.OrthographicCamera(-h, h, h, -h, 0.1, 50); cam.position.set(0, 4.2, 9); cam.lookAt(0, 0.55, 0); R.render(scene, cam); const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(R.domElement, 0, 0, N, N); return cv; };
-    // its accents alone: what changes between a black accent and a white one, as a white picture that is as see-through as it changes little
-    const lo = take('#000000'), hi = take('#ffffff'), gl = lo.getContext('2d'), a = gl.getImageData(0, 0, N, N), b = hi.getContext('2d').getImageData(0, 0, N, N), m = document.createElement('canvas'); m.width = m.height = N; const gm = m.getContext('2d'), o = gm.createImageData(N, N);
-    for (let i = 0; i < o.data.length; i += 4) { const d = Math.max(0, b.data[i + 1] - a.data[i + 1]) * b.data[i + 3] / 255; o.data[i] = o.data[i + 1] = o.data[i + 2] = 255; o.data[i + 3] = d < 12 ? 0 : Math.min(255, d * 1.15); } gm.putImageData(o, 0, 0);
-    return { 'robot-carrier.png': lo.toDataURL('image/png'), 'robot-carrier-accent.png': m.toDataURL('image/png') }; }
+    const en = new T.PMREMGenerator(R).fromScene(es, 0.03).texture, take = (acc, style) => { const scene = new T.Scene(); scene.environment = en; scene.add(new T.HemisphereLight(0x8f9eb3, 0x101010, 0.6)); const key = new T.DirectionalLight(0xfff1e2, 2.4); key.position.set(2, 5, 6); scene.add(key); const rim = new T.DirectionalLight(0x6c8cff, 1.2); rim.position.set(-5, 1.5, 1); scene.add(rim);
+      const B0 = view3dCarrier(T, acc, style); B0.setFull(3); B0.tick(20, 0); B0.holder.rotation.y = 0.5; scene.add(B0.holder); const h = 0.72, cam = new T.OrthographicCamera(-h, h, h, -h, 0.1, 50); cam.position.set(0, 4.2, 9); cam.lookAt(0, 0.6, 0); R.render(scene, cam); const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(R.domElement, 0, 0, N, N); return cv.toDataURL('image/png'); };
+    const o = {}; for (const [st, c] of Object.entries({ ice: '#7fd8ff', core: '#ffd27a', toxic: '#8cff5a', electric: '#ffe733', flux: '#c07bff' })) o['robot-carrier-' + st + '.png'] = take(c, st); return o; }   // (the colours: js/circuit.js CIRCUIT.colours)
   for (const sh of SHEETS) {
     const cols = sh.shots.length, rows = 1, PAD = 24, TOP = 70, LAB = 34, W = PAD + cols * (CW + PAD), H = TOP + rows * (CH + LAB + PAD), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
     g.fillStyle = '#10151d'; g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff'; g.font = 'bold 30px DejaVu Sans, sans-serif'; g.fillText(sh.title, PAD, 46);
     sh.shots.forEach((p, i) => { for (let r = 0; r < rows; r++) { const x = PAD + i * (CW + PAD), y = TOP + r * (CH + LAB + PAD);
       g.fillStyle = '#161d28'; g.fillRect(x, y, CW, CH + LAB); g.strokeStyle = '#2a3546'; g.lineWidth = 2; g.strokeRect(x, y, CW, CH + LAB);
-      g.drawImage(shot(p[0], p[1], sh), x, y);
+      g.drawImage(shot(p[0], p[1], sh, p[3]), x, y);
       g.font = 'bold 20px DejaVu Sans, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffe37a'; g.fillText(p[2], x + CW / 2, y + CH + 22); g.textAlign = 'left'; } });
     out[sh.file] = cv.toDataURL('image/png');
   }
