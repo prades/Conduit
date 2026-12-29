@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29ac` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29z`; not on main) · EVERY CARD RANKED AND REPRICED, AND FOUR ENERGY CARDS AT A PRICE
+### Build `2026-12-29ad` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29aa`; to main on the owner's "Push", 2026-12-29) · EVERY CARD RANKED AND REPRICED, AND FOUR ENERGY CARDS AT A PRICE
 - **The owner:** "a mathematical-based simulation of the battles and a readout stat list of all the cards, playable cards, and we should rank them and update the pricing on them and ban any that are standouts" (`CARD-MARKET.md` §2e).
 - **The prices:** each tactic card but the class cards starts in the market where 12,573 battles played by the computer put it. 72 cost more, 82 less, 5 the same. The class cards are left out, now and in later tests (the owner: "Class cards don't get the treatment"). OVERDRAFT climbs the most (90 to 133); SMOKE BOMB (150 to 96) and COLD SWEAT fall the most. A save keeps what its own battles moved a card by. The list: `cardranks.html`.
 - **TODAY'S MOVERS** shows only what your battles moved, measured from each card's new starting price.
@@ -12,6 +12,27 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **ENERGY AT A PRICE** (the owner: "Make cards that provide energy but take your next turn, or cut your attack/hp stacker too"; `CARD-REDESIGN.md` §6.17), four free cards of MOREWATT!'s for any follower: **SNOOZE BUTTON** (it waits, wakes with 2 energy and can act, then waits a round), **BROWNOUT** (2 energy, its attacks 25% less this round and next), **PLASMA DRIVE** (2 energy for 15% of its health), **RUNNING TAB** (a STACKER: 1 energy, then 2, 3, 4, for 5% of its health each). The energy is harvested like any other. The robots play them by the same rules; the ELECTRIC Carrier holds PLASMA DRIVE.
 - **Files:** `js/loadedenergy.js`, `js/cardratings.js` (made), `js/cardmarket.js`, `js/norefunds.js`, `js/cardbattle.js`, `js/circuitcards.js`; `tools/card-sim.js`, `tools/card-rank.js`, `tools/cardranks.js`; `tests/loadedenergy.js`, `tests/cardranks.js`.
 - **The agent's, PROVISIONAL:** 160 points a step of strength; the four cards' names and numbers (SNOOZE BUTTON's rule is the owner's), and when a robot plays them. **Not verified:** on an iPad.
+
+### Build `2026-12-29aa` · branch `claude/sharp-meitner-whvn59` (over main's `2026-12-29z`) · THE UNDERGROUND'S BRIDGES
+- **The owner:** "I would like some makeshift bridges across the channel and maybe one more structurally fit or structurally incorporated one"; of the raft's first place, "Bad spot but god design"; "Only spot I really need", "This too yes"; "Make the original bridge next to the entrance larger and more polished".
+- **THE BRIDGE by the West Entrance is four tiles wide** where it was two: a stone arch with a balustrade and four lit lanterns.
+- **Two makeshift ones over the Central Channel:** scaffold boards with an old door in them, by the outfall; a raft of pallets on oil drums over the West Channel's mouth, so the west bank can be walked from end to end.
+- **One built with the place:** a low stone arch, three tiles wide, that carries the West Channel's north walkway straight over.
+- **The water runs on under them.** The MUD PUPS swim through, dive under the raft, and still climb out where they did.
+- **Known limit:** with the water LOW (not in play today) a bed is not walked under a bridge.
+- **The agent's, PROVISIONAL:** sizes, materials, exact places (`SEWER-DUNGEON.md`, *The bridges*).
+- **Files:** `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js`, `js/facility.js`, `js/facilitymap.js`, `js/facilitygrow.js`, `js/facilityplay.js`, `view3d/channelbridges.js`, `view3d/sewerdress.js`, `view3d/gamemap.js`, `view3d/mudpups.js`, `view3d/gameview.js`, `design/style-evolution/live/floor.js`; `tests/bridges.js`, `tests/underground.js`, `tests/facility.js`, `tests/facilityplay.js`.
+
+### Build `2026-12-29aa` · branch `claude/sharp-meitner-whvn59` (over main's `2026-12-29z`) · THE CENTRAL CHANNEL WIDER, THE FISH NO LONGER STUCK
+- **The owner:** "Yeah the fish are getting stuck could you make the channel bigger and fix the spawn glitch".
+- **The Central Channel is 8 tiles wide** where it was 6. It grew to the west: its west walkway moved with it at its own 3 tiles, the West Channel's third flooded staircase with that, and the Northwest Wing gave up two empty tiles of its east end. It runs straight down to Round Junction, whose shape stays (it narrowed on a slant before it at first).
+- **Round Junction without its jagged edges** (the owner, 2026-12-29, circling two spots of it in a picture: "Two spots that need adjusting, jagged ugly"): the round outer wall is one smooth curve where square blocks stuck out through it, fold after fold; the channel's kinked corner before it is gone, the channel straight at its full width; and, the same fault round the rest of it, the teeth under the pool's railing and the flight of squares along the ring's near edge. The west walkway's three steps down to it moved with the channel. The ring's lamps hang on the curved wall itself. Before and after: `design/sewer-dungeon/round-junction.jpg`. Drawing only, but for the channel's shape.
+- **The spawn glitch:** Round Junction's fish were put anywhere in the round bowl, its dry stone rim too, and one put there never moved. They begin where the water is over them; so does the big one once you have beaten it.
+- **Stuck fish:** one that cut a corner pushed at the bank for ever (blocked in about 37,000 of 40,000 frames, measured in the game; now 17 to 264). They follow the water round corners, slide along a bank, keep a body's width off the stone, and one that has hardly moved in two seconds goes somewhere else.
+- **A chain fence no longer stands beside a slanted railing** (Round Junction's ring, the channel's new bend).
+- **The agent's, PROVISIONAL:** how much wider, to which side, where it narrows.
+- **A game saved** on the strip that is water now starts in the Main Hallway, as from any place you cannot stand on.
+- **Files:** `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js` (they make `js/sewerdungeonmap.js`), `view3d/mudpups.js`, `view3d/sewerdress.js`; `tests/mudpups.js`.
 
 ### Build `2026-12-29z` · branch `claude/element-chart` (over main's `2026-12-29y`; not on main) · THE CASINO, A BODEGA, ACE, AND REAL ROBOTS AT THE POKER TABLE
 - **The owner:** "Redesign the casino it looks bad"; by question boxes and drafts: "Lucky 88 bodega", "mostly dark", one red neon, "more jagged walls like the arena" (`FACILITY-CIRCUIT.md` §0, *The redesign*).
@@ -30,8 +51,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner:** "Should be able to see extra details of the cards that are in the grid whenever you're talking to refresh" (read as NO REFUNDS, who sells RE-FRESH).
 - **DETAILS**, by SELL once a card of his grid is picked: the card large over his sheet, and beside it what a battle's pop-out says (what it does, the ways to play it, GOOD TO KNOW, Instinct, when to play it), what you own, his price and the Card Shop's; ◀ ▶ through his grid; ✕, a tap away or Escape closes. Nothing is sold from it. `FACILITY-CIRCUIT.md` §0.
 - **Verified:** `norefunds` (its real-browser check at 1180 x 820 and 768 x 1024 now taps DETAILS: the card up large, the pane's words, the prices, all on the screen, buttons big enough, ▶ the grid's next card, both ways of closing, nothing sold); seen in a real browser (`design/norefunds/details.png`). **Not verified:** on an iPad.
-
-### Build `2026-12-29v` · branch `claude/element-chart` (over main's `2026-12-29t`; to main on the owner's "Push", 2026-12-29) · THE MUD PUPS, AND SUDS'S NEW MISSION
 
 ### Build `2026-12-29x` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29w`; to main on the owner's "Push", 2026-12-29) · SMOKE BOMB, TWO HUGE THIN SHEETS OF SMOKE
 - **The owner,** of SMOKE BOMB's small puffs: "Keep working on bomb aesthetic it should be a huge th[in] sheet maybe two".

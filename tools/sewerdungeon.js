@@ -3,9 +3,9 @@
 // A traced piece is a room of its own (a room has one floor height); two that share a wall on one floor get a doorway its whole length (they read as one space); two on different floors
 // get a doorway and a flight only where FLIGHTS says the picture draws stairs. Tiles to the map's sketch pixels: 20 to a tile.
 const fs = require('fs'), path = require('path'), ROOT = path.resolve(__dirname, '..');
-const { SHAPES, snap, VALVES } = require(path.join(ROOT, 'design/sewer-dungeon/trace.js')), { joins } = require(path.join(ROOT, 'design/sewer-dungeon/joins.js'));
+const { SHAPES, snap, VALVES, BRIDGES } = require(path.join(ROOT, 'design/sewer-dungeon/trace.js')), { joins } = require(path.join(ROOT, 'design/sewer-dungeon/joins.js'));
 const G = 20, OFFSET = [-5000, 5000], P = 'sd_', px = p => [Math.round(p[0] * G), Math.round(p[1] * G)];
-const LABEL = { west_channel2: 'West Channel', west_channel2b: 'West Channel', west_bridge: 'West Channel', channel_steps3: 'West Channel', channel_stair3: 'West Channel', west_channel3: 'West Channel', channel_steps: 'West Channel', channel_stair: 'West Channel', channel_steps_s: 'West Channel', channel_stair_s: 'West Channel', west_walk_n: 'West Channel', west_walk_n2: 'West Channel', west_walk_n3: 'West Channel', west_walk_s: 'West Channel', west_walk_s2: 'West Channel', west_walk_s3: 'West Channel', central_walk_w: 'Central Channel', central_walk_w_s: 'Central Channel', central_walk_e: 'Central Channel', hall_stair: 'West Hall', hall_south: 'West Hall', pur_pass: 'Purification Chamber', hl_approach: 'High Ledge Room', er_approach: 'East Rubble', ne_door: 'The Clinic', ne_crack: 'The Clinic', subway_diag: 'Subway Exit',   /* (a walkway or a way in takes the name of the channel it runs along or the room it leads to: the agent's; the rest are 'The Underground') */
+const LABEL = { west_channel2: 'West Channel', channel_steps3: 'West Channel', channel_stair3: 'West Channel', west_channel3: 'West Channel', channel_steps: 'West Channel', channel_stair: 'West Channel', channel_steps_s: 'West Channel', channel_stair_s: 'West Channel', west_walk_n: 'West Channel', west_walk_n2: 'West Channel', west_walk_n3: 'West Channel', west_walk_s: 'West Channel', west_walk_s2: 'West Channel', west_walk_s3: 'West Channel', central_walk_w: 'Central Channel', central_walk_w_s: 'Central Channel', central_walk_e: 'Central Channel', hall_stair: 'West Hall', hall_south: 'West Hall', pur_pass: 'Purification Chamber', hl_approach: 'High Ledge Room', er_approach: 'East Rubble', ne_door: 'The Clinic', ne_crack: 'The Clinic', subway_diag: 'Subway Exit',   /* (a walkway or a way in takes the name of the channel it runs along or the room it leads to: the agent's; the rest are 'The Underground') */
   drain_west: 'Drain Hall', drain_north: 'Drain Hall', drain_walk: 'Drain Hall', drain_east: 'Drain Hall', drain_south: 'Drain Hall', drain_pool: 'Drain Pool', west_entrance: 'West Entrance', west_channel: 'West Channel', central_channel: 'Central Channel', low_drain: 'Low Drain Tunnel', nw_gallery: 'The Casino', nw_wing: 'Northwest Wing', west_cell: 'West Hall', west_hall: 'West Hall', sw_storage: 'Southwest Storage',
   subway_exit: 'Subway Exit', junction_ring_w: 'Round Junction', junction_ring_e: 'Round Junction', junction_nest: 'Round Junction', purification: 'Purification Chamber', ne_offices: 'The Clinic', high_ledge: 'High Ledge Room', hl_foot: 'High Ledge Room', east_rubble: 'East Rubble' };
 // THE UNDERGROUND (the owner, 2026-12-06: "It'll be renamed The Underground"; 2026-12-07: "Replace for everyone"): a piece with no place name of its own is called that. HEX TILES (the owner,
@@ -22,7 +22,7 @@ const BASE = -1.8, STEP = 0.4, DEEP = 2.0,   /* (DEEP: 0.9 till build 2026-11-17
 const FLIGHTS = [
   { id: 'channel_steps', rooms: ['channel_steps', 'channel_stair'], on: { x: [7.5, 7.5] }, zone: [7.5, 16.5, 11.5, 18.5], axis: 'x', steps: 8, wet: true },   /* (it runs along the bank, west and down, from its landing: "Rotate the stairs like this") */   // (THE FLOODED STAIRCASE: it runs down into the channel; nothing walks off its foot)
   { id: 'channel_steps_s', rooms: ['channel_steps_s', 'channel_stair_s'], on: { x: [14.5, 14.5] }, zone: [14.5, 19.5, 18.5, 21.5], axis: 'x', steps: 8, wet: true },   /* (the south bank's: "Stairs on both banks") */
-  { id: 'channel_steps3', rooms: ['channel_steps3', 'channel_stair3'], on: { x: [33.5, 33.5] }, zone: [33.5, 16.5, 37.5, 18.5], axis: 'x', steps: 8, wet: true },   /* (east of the bridge: the bed beyond it reached) */
+  { id: 'channel_steps3', rooms: ['channel_steps3', 'channel_stair3'], on: { x: [31.5, 31.5] }, zone: [31.5, 16.5, 35.5, 18.5], axis: 'x', steps: 8, wet: true },   /* (east of the bridge: the bed beyond it reached) */
   { id: 'ent_n1', rooms: ['west_walk_n', 'west_walk_n2'], on: null, zone: [18.5, 13.5, 20.5, 16.5], axis: 'x', steps: 3 },   // (THE ENTRANCE TUNNEL'S TWO FLIGHTS, on each bank)
   { id: 'ent_n2', rooms: ['west_walk_n2', 'west_walk_n3'], on: null, zone: [28.5, 13.5, 30.5, 16.5], axis: 'x', steps: 3 },
   { id: 'ent_s1', rooms: ['west_walk_s', 'west_walk_s2'], on: null, zone: [18.5, 21.5, 20.5, 24.5], axis: 'x', steps: 3 },
@@ -30,7 +30,7 @@ const FLIGHTS = [
   { id: 'gallery', rooms: ['nw_gallery', 'west_walk_n'], on: { x: [9.5, 11.5] }, zone: [9.5, 11.5, 11.5, 13.5], axis: 'y', steps: 3 },
   { id: 'cell', rooms: ['west_walk_s', 'west_cell'], on: { x: [4.5, 7.5] }, zone: [4.5, 24.4, 7, 26.4], axis: 'y', steps: 5 },   // (the owner, 2026-11-21: "The room right under the main entrance tunnel is inaccessible from it. It should have access from the main entrance.")
   { id: 'hall', rooms: ['hall_stair', 'west_hall'], on: null, zone: [14.5, 25.5, 16.5, 29.5], axis: 'y', steps: 7 },
-  { id: 'ring_w', rooms: ['central_walk_w_s', 'junction_ring_w'], on: null, zone: [37.2, 34.2, 40.4, 36.5], axis: 'y', steps: 3 },
+  { id: 'ring_w', rooms: ['central_walk_w_s', 'junction_ring_w'], on: null, zone: [35.2, 33.2, 38.4, 35.5], axis: 'y', steps: 3 },
   { id: 'ring_e', rooms: ['central_walk_e', 'junction_ring_e'], on: null, zone: [46.2, 34.2, 49.6, 36.4], axis: 'y', steps: 3 },
   { id: 'pur', rooms: ['pur_pass', 'junction_ring_e'], on: null, zone: [55, 44.8, 57.2, 49.2], axis: 'x', steps: 3, down: 'low' },
   { id: 'nest_w', rooms: ['junction_ring_w', 'junction_nest'], on: { x: [33.5, 33.5] }, zone: [33.5, 45.11, 35.6, 48.89], axis: 'x', steps: 3, flat: true },   /* (flat: a gap in the ring's rail and no flight: the bowl's own slope is the way down) */
@@ -82,8 +82,15 @@ function build() {
     ramps.push({ id: 'r_' + P + f.id, rooms: f.rooms.map(x => P + x), shape: 'steps', between_levels: [hi, lo], descends_toward: P + f.rooms[1], position_status: 'placed', zone: { rect: [z[0] * G, z[1] * G, z[2] * G, z[3] * G].map(Math.round), axis: f.axis, c0: Math.round(c0), c1: Math.round(c1), steps: f.steps } });
     connections.push({ id: 'conn_' + P + 'flight_' + f.id, rooms: f.rooms.map(x => P + x), opening: 'open_' + P + 'flight_' + f.id, ramp: 'r_' + P + f.id }); }
   open('stair_foot', [9.5, 18.5], [11.5, 18.5], ['channel_stair', 'west_channel']); connections.push({ id: 'conn_' + P + 'stair_foot', rooms: [P + 'channel_stair', P + 'west_channel'], opening: 'open_' + P + 'stair_foot' });   // (the flooded staircase's foot: off its last two tiles onto the bed)
-  open('stair_foot3', [35.5, 18.5], [37.5, 18.5], ['channel_stair3', 'west_channel3']); connections.push({ id: 'conn_' + P + 'stair_foot3', rooms: [P + 'channel_stair3', P + 'west_channel3'], opening: 'open_' + P + 'stair_foot3' });
+  open('stair_foot3', [33.5, 18.5], [35.5, 18.5], ['channel_stair3', 'west_channel3']); connections.push({ id: 'conn_' + P + 'stair_foot3', rooms: [P + 'channel_stair3', P + 'west_channel3'], opening: 'open_' + P + 'stair_foot3' });
   open('stair_foot_s', [16.5, 19.5], [18.5, 19.5], ['channel_stair_s', 'west_channel']); connections.push({ id: 'conn_' + P + 'stair_foot_s', rooms: [P + 'channel_stair_s', P + 'west_channel'], opening: 'open_' + P + 'stair_foot_s' });
+  // THE BRIDGES (trace.js BRIDGES): each a deck over the water (js/facility.js facilityDeckAt) and a gap in the railing at each end, on the walkway's edge
+  const decks = [];
+  for (const b of BRIDGES) { const [x0, y0, x1, y1] = b.r, wt = by[b.over]; if (!wt || !wet(b.over) || by[b.from].lvl !== by[b.to].lvl) throw new Error('the bridge ' + b.id + ' is not over water between two walkways of one height');
+    const Y = b.axis === 'y', k = Y ? 1 : 0, c0 = Y ? x0 : y0, c1 = Y ? x1 : y1;   // (k: which way it is walked; c0, c1: its two sides)
+    for (const [end, at, wk] of [[Y ? 'n' : 'w', Y ? y0 : x0, b.from], [Y ? 's' : 'e', Y ? y1 : x1, b.to]]) { const j = J.find(j => j.rooms.includes(b.over) && j.rooms.includes(wk) && Math.abs(snap(j.a)[k] - at) < 0.01 && Math.abs(snap(j.b)[k] - at) < 0.01 && Math.min(snap(j.a)[1 - k], snap(j.b)[1 - k]) <= c0 + 0.01 && Math.max(snap(j.a)[1 - k], snap(j.b)[1 - k]) >= c1 - 0.01); if (!j) throw new Error('the bridge ' + b.id + ' does not land on ' + wk);
+      open(b.id + '_' + end, Y ? [x0, at] : [at, y0], Y ? [x1, at] : [at, y1], [wk, b.over]); connections.push({ id: 'conn_' + P + b.id + '_' + end, rooms: [P + wk, P + b.over], opening: 'open_' + P + b.id + '_' + end, deck: P + b.id }); }
+    decks.push({ id: P + b.id, room: P + b.over, kind: b.kind, rect: b.r.map(v => Math.round(v * G)), axis: b.axis || 'x', level: LV(by[b.from].lvl), rise: b.rise, note: b.note }); }
   // THE BOWL (the owner, 2026-11-22: "make the actual circular junction pool [...] have a large you know, bowl area"): a water piece with `bowl` has a bed that goes down from its rim (r0, the height of
   // the floor round it) to its flat middle (r1, its own depth), by how far from its centre (js/facility.js facilityHeightAt, a zone with `round`). Its radii are the agent's, provisional.
   for (const s of S) if (s.bowl) { const xs = s.p.map(q => q[0]), ys = s.p.map(q => q[1]), c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2], rim = J.find(j => j.rooms.includes(s.id) && !wet(j.rooms[0] === s.id ? j.rooms[1] : j.rooms[0])), up = rim ? by[rim.rooms[0] === s.id ? rim.rooms[1] : rim.rooms[0]] : null; if (!up) continue;
@@ -91,7 +98,7 @@ function build() {
   // THE CHANNEL'S SHAPE: AN INVERTED TRAPEZOID (the owner, 2026-11-22: "The shape of the channel should be like a inverted trapezoid"): each side of a channel slopes in from its walkway's edge down to the
   // bed, BANK tiles across (the bed between them narrower than the top). A slope along every straight edge a walkway shares with its water, the ring's and the landing's too; not at the flooded steps.
   const BANK = 1.5; let nb = 0;
-  for (const j of J) { const w = wet(j.rooms[0]) ? j.rooms[0] : wet(j.rooms[1]) ? j.rooms[1] : null, d = w === j.rooms[0] ? j.rooms[1] : j.rooms[0]; if (!w || wet(d) || by[d].kind === 'steps' || by[d].kind === 'bridge' || j.len < 2 || by[w].bowl) continue;   /* (no bank under the bridge: its sides drop straight to the bed) */
+  for (const j of J) { const w = wet(j.rooms[0]) ? j.rooms[0] : wet(j.rooms[1]) ? j.rooms[1] : null, d = w === j.rooms[0] ? j.rooms[1] : j.rooms[0]; if (!w || wet(d) || by[d].kind === 'steps' || j.len < 2 || by[w].bowl) continue;
     const horiz = Math.abs(j.a[1] - j.b[1]) < 0.01, vert = Math.abs(j.a[0] - j.b[0]) < 0.01; if (!horiz && !vert) continue;
     // (no slope where a culvert stands: the channel's head under the entrance landing is a plain wall with the culvert in it. With a slope there the bed rose over the culvert's mouth and hid it:
     // the owner, 2026-11-22, circling that head: "I don't see the water pipe here")
@@ -125,10 +132,10 @@ function build() {
   // changes only by the FLOOD story (docs/FACILITY-CIRCUIT.md §0, not built). The water controls of 2026-12-07's first build (a Technomancer's mech charge a change) are gone.
   const stations = [];
   const levels = [{ id: BOWL_LV, label: 'sewer bowl', height: +(BASE - STEP - BOWL_DEEP).toFixed(2) }].concat([0, 1, 2].map(l => ({ id: WATER_LV(l), label: 'sewer channel ' + l, height: +(BASE + l * STEP - DEEP).toFixed(2) })).concat([-2, -1, 0, 1, 2, 3].map(l => ({ id: LV(l), label: 'sewer ' + l, height: +(BASE + l * STEP).toFixed(2) }))));
-  return { levels, rooms, interiors, portals, openings, connections, ramps, props, stations, floors, decor };
+  return { levels, rooms, interiors, portals, openings, connections, ramps, props, stations, floors, decor, decks };
 }
 function text() { const M = build(), line = o => '        ' + JSON.stringify(o);
   return '// GENERATED by tools/sewerdungeon.js from design/sewer-dungeon/trace.js (docs/SEWER-DUNGEON.md): the sewer dungeon\'s rooms, doorways, flights and water. Do not edit: change the trace and run the tool.\n'
     + 'const SEWER_DUNGEON_MAP = {\n' + Object.keys(M).map(k => '    ' + k + ': [\n' + M[k].map(line).join(',\n') + '\n    ]').join(',\n') + '\n};\n'; }
 module.exports = { build, text, OUT: 'js/sewerdungeonmap.js' };
-if (require.main === module) { const t = text(); fs.writeFileSync(path.join(ROOT, 'js/sewerdungeonmap.js'), t); const M = build(); console.log('js/sewerdungeonmap.js:', M.rooms.length, 'rooms,', M.portals.length, 'portals,', M.openings.length, 'doorways,', M.ramps.length, 'flights,', M.props.length, 'waters and valves,', M.decor.length, 'lights'); }
+if (require.main === module) { const t = text(); fs.writeFileSync(path.join(ROOT, 'js/sewerdungeonmap.js'), t); const M = build(); console.log('js/sewerdungeonmap.js:', M.rooms.length, 'rooms,', M.portals.length, 'portals,', M.openings.length, 'doorways,', M.ramps.length, 'flights,', M.props.length, 'waters and valves,', M.decor.length, 'lights,', M.decks.length, 'bridges'); }

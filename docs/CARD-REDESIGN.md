@@ -802,7 +802,7 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - **The robots** play it by the same rules: `FACILITY-CIRCUIT.md` §4.
 - **Not measured:** what it is worth over whole battles.
 
-### 6.17 ENERGY AT A PRICE: four cards that load a follower with energy to harvest (the owner, 2026-12-29; **Implemented**, build `2026-12-29ac` on the branch, not on main)
+### 6.17 ENERGY AT A PRICE: four cards that load a follower with energy to harvest (the owner, 2026-12-29; **Implemented**, build `2026-12-29ad`)
 **The owner:** "Make cards that provide energy but take your next turn, or cut your attack/hp stacker too"; of strong energy cards, "It's a good dynamic to be strong it's fun"; and "Harvesting energy is fun". Of SNOOZE BUTTON: **"Wait one turn get 2 energy wait the turn after"**, and of the round between, **"Gets to move/attack that charged round"**.
 
 | Card | What it gives | What it takes |
