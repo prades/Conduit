@@ -51961,7 +51961,6 @@ function view3dMudPups(T, o) {
             const y = S.P[i * 3 + 1], z = S.P[i * 3 + 2];
             belly[i] = S.fin[i] > 0 ? 0 : ss(0.46, 0.12, y) * ss(-0.62, -0.2, z) * ss(0.5, 0.14, z);
         }
-        m.color.setRGB(1, 0.8, 0.52);
         b.m.castShadow = true;
         const W = still(new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.86, toneMapped: false }), NW)), seeds = Array.from({ length: NW }, () => [R(), R(), R()]);
         const RW = 56, PR = [[-0.75, 0], [-0.55, 0.22], [-0.34, 0.5], [-0.12, 0.78], [0.10, 0.96], [0.32, 1.0], [0.50, 0.90], [0.56, 0.74], [0.44, 0.66], [0.26, 0.55], [0.20, 0.34], [0.30, 0.12], [0.46, 0]], WG = new T.BufferGeometry(), wp = new Float32Array((RW + 1) * PR.length * 3), wc = new Float32Array(wp.length), wi = [];
@@ -52002,8 +52001,8 @@ function view3dMudPups(T, o) {
             }
         } WG.attributes.position.needsUpdate = true; wall.position.set(x, y + 0.02, z); WG.attributes.color.needsUpdate = true; }
         function pose(u, f0) {
-            const P = u._pup, e = P ? f0 - P.t0 : 0, A = b.pos.array, H = HUE[u.element] || HUE.ground, burp = f0 - (Number.isFinite(u._pupBurp) ? u._pupBurp : -1e9);
-            let up = 0, pitch = 0, flat = 0, sway = 0.05, stroke = 0.25, sink = 0, wave = -1;
+            const P = u._pup, e = P ? f0 - P.t0 : 0, A = b.pos.array, H = HUE[P ? P.el : 'toxic'] || HUE.ground, burp = f0 - (Number.isFinite(u._pupBurp) ? u._pupBurp : -1e9);
+            let up = 0, pitch = 0, flat = 0, sway = 0.05, stroke = 0.25, sink = 0, wave = -1, swell = 0;
             if (u.resting) {
                 sway = 0.03;
                 stroke = 0;
@@ -52025,6 +52024,12 @@ function view3dMudPups(T, o) {
                     flat = 0.42 * Math.exp(-l / 9) * cos(l * 0.42);
                 }
             }
+            else if (P && P.kind === 'burp') {
+                const c = ss(0, 22, e) * (1 - ss(24, 34, e));
+                flat = -0.16 * c;
+                pitch = 0.42 * c - 0.3 * ss(24, 30, e) * (1 - ss(40, 58, e));
+                swell = c;
+            }
             else if (P && P.kind === 'wave') {
                 sink = e < 44 ? ss(6, 40, e) : 1 - ss(48, 62, e);
                 pitch = e < 44 ? -0.7 * ss(4, 30, e) : 0.75 * (1 - ss(60, 90, e));
@@ -52038,15 +52043,11 @@ function view3dMudPups(T, o) {
             const bu = burp >= 0 && burp < 40 ? Math.exp(-burp / 12) * sin(burp * 0.55) : 0, ph = f0 * (u.resting ? 0.03 : 0.06), cA = cos(ph * 1.4), sA = sin(ph * 1.4), kick = 0.5 + 0.5 * sin(f0 * 0.05) * sin(f0 * 0.021), px = 0.16 * sin(f0 * 0.017), pz = 0.12 * sin(f0 * 0.011) - 0.06;
             for (let i = 0, k = 0; k < A.length; i++, k += 3) {
                 const x = S.P[k], y = S.P[k + 1], z = S.P[k + 2], w = S.fin[i], t = S.tail[i], q = belly[i], sd = x > 0 ? 1 : -1, near = q * Math.exp(-((x - (x > 0 ? 0.24 : -0.24) - px * 0.2) ** 2 + (z - pz) ** 2) / 0.02) * kick * 0.07;
-                A[k] = x * (1 + 0.34 * q + 0.12 * bu * q + 0.35 * flat * (y < 0.4 ? 1 : 0.4)) + sway * t * sin(ph * 1.6 + z * 2.6) + sd * near;
+                A[k] = x * (1 + (0.34 + 0.35 * swell) * q + 0.12 * bu * q + 0.35 * flat * (y < 0.4 ? 1 : 0.4)) + sway * t * sin(ph * 1.6 + z * 2.6) + sd * near;
                 A[k + 1] = y * (1 - 0.42 * flat) + (w ? w * stroke * max(0, sA * sd) * 0.16 : 0) + 0.03 * bu * (z > 0.2 ? 1 : 0);
                 A[k + 2] = z * (1 + 0.06 * q) + (w ? w * stroke * cA * sd * 0.1 : 0);
             }
             b.pos.needsUpdate = true;
-            const g = 0.045;
-            m.color.r += (H[0] - m.color.r) * g * 2;
-            m.color.g += (H[1] - m.color.g) * g * 2;
-            m.color.b += (H[2] - m.color.b) * g * 2;
             let c = 0;
             const o3 = b.holder.position, put3 = (x, y, z, r) => { if (c >= NW || r <= 0.004)
                 return; M4.makeScale(r, r * 0.9, r); M4.setPosition(x, y, z); W.setMatrixAt(c, M4); const s = seeds[c][2] * 0.25 + 0.8; W.setColorAt(c++, CC.setRGB(0.42 * H[0] * s, 0.29 * H[1] * s, 0.17 * H[2] * s)); }, gy = u.resting ? 0 : b.floor || 0;
@@ -52065,6 +52066,10 @@ function view3dMudPups(T, o) {
             surge(o3.x, gy, o3.z, wave, H);
             if (wave >= 0 && wave <= 0.55)
                 gobs(wave / 0.55, 60, 3.2, 3.4, 0.11);
+            else if (P && P.kind === 'burp') {
+                if (e >= 26 && e < 58)
+                    gobs((e - 26) / 32, 90, 2.0, 2.6, 0.12);
+            }
             else if (burp >= 0 && burp < 34)
                 gobs(burp / 34, 26, 1.1, 2.4, 0.10);
             else if (P && P.kind === 'flop' && e >= 34 && e < 64)

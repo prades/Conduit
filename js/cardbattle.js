@@ -2253,7 +2253,6 @@ function _cbYourTurn() {
     if (CARD_BATTLE.dealt && !cardBattleDeckOn()) for (const f of _cbSquad()) _cbDeal(f);   // (THE DEAL: each of yours its three, docs/DEALT-CARDS.md; with THE DECK the hand is the squad's, below)
     if (typeof sonarPingRound === "function") sonarPingRound(_cbSquad(), _cb.round);   // (the Divepod's SONAR PING as your round begins, now and then: js/evolution.js; docs/WATER-LINE.md stage 3)
     _cb.sqAll = []; _cb.slot = null; _cb.miss = null; _cb.chain = null; _cb.pass = null; _cb.trail = null;
-    if (typeof mudpupRound === "function") mudpupRound();   // (THE BIG MUD PUP: what it is this round, seen before you plan: js/mudpup.js)
     if (_cbSpeedOn()) { _cbFoeBlockClear(true); _cbFoePlan(); }   // (BOTH SIDES PLAN: last round's enemy blocks are down; the enemies pick now, unseen, before you plan)
     _cb.turn = { who: "you", t0: _cbF() };
     if (typeof circuitTutorialLessonRound === "function") circuitTutorialLessonRound();   // (THE CIRCUIT'S TUTORIAL: a Carrier match's scripted lesson for this round, js/circuittutorial.js)

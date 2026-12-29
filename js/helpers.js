@@ -215,7 +215,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     let _free = 0;   // (THE BLOCK RULE, js/damage.js DMG_UNBLOCK: the share of this blow no block of a card battle touches; a blow with no hit of its own, by the element it is given)
     if (!fixed && !isReflected && source && typeof diceKitElement === "function") element = diceKitElement(source, element, target);   // (THE DICE, ANOTHER VISITOR and ON DISPLAY: the element its attack is of, js/dicekits.js)
     if (hit && !fixed && !isReflected && typeof dmgApply === "function") { amount = dmgApply(target, amount, source, element, hit); if (typeof dmgBaseShare === "number") _share = dmgBaseShare; if (typeof dmgFreeShare === "number") _free = dmgFreeShare; }
-    else { const _el = element || (source && source.element); _free = element && element !== "none" ? 1 : 0; if (_el && target.element) amount *= getElementMultiplier(_el, target.element); if (!fixed && !isReflected && typeof soakedMult === "function") { const _sk = soakedMult(target, _el); if (_sk !== 1) { amount *= _sk; if (typeof statusComboNote === "function") statusComboNote(target, STATUS_COMBO_SOAK[_el]); } } }   // (SOAKED: a plain electric, toxic or ice hit, all of it, js/combat.js)
+    else { const _el = element || (source && source.element); _free = element && element !== "none" ? 1 : 0; if (_el && target.element) amount *= getElementMultiplier(_el, target.elements || target.element); if (!fixed && !isReflected && typeof soakedMult === "function") { const _sk = soakedMult(target, _el); if (_sk !== 1) { amount *= _sk; if (typeof statusComboNote === "function") statusComboNote(target, STATUS_COMBO_SOAK[_el]); } } }   // (SOAKED: a plain electric, toxic or ice hit, all of it, js/combat.js)
     if (!target._cbBlock || isReflected || typeof DMG_UNBLOCK === "undefined" || !DMG_UNBLOCK.on) _free = 0;
     if (target.untargetable) return;   // underground: nothing reaches it
     if (target._consume && typeof consumeGuard === "function") amount = consumeGuard(target, amount);   // (SUNDEW holding a catch: 75% less, js/elements.js)
@@ -375,7 +375,7 @@ function applyElementalDamage(target, amount, source, element, hit) {
     if (target.isHazardTarget) { if (typeof hazardTargetHit === "function") hazardTargetHit(target); return; }   // a flask locked as a target (js/hazards.js): whatever hits it sets it off
     // A hit that says what it is (js/damage.js) gets a word for each of its parts there; one that does not keeps the old WEAK! / RESIST for the element.
     if (!hit) {
-        const mult = getElementMultiplier(element, target.element);
+        const mult = getElementMultiplier(element, target.elements || target.element);
         if (mult > 1) floatingTexts.push({world:true,x:target.x,y:target.y,text:'WEAK!',color:'#ffcc00',life:40,vy:-0.04});
         else if (mult < 1) floatingTexts.push({world:true,x:target.x,y:target.y,text:'RESIST',color:'#88aaff',life:40,vy:-0.04});
     }

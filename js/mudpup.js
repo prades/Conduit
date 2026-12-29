@@ -1,11 +1,13 @@
 // THE BIG MUD PUP AND SUDS'S MISSION (docs/FACILITY-CIRCUIT.md §0). The owner, 2026-12-29: "replace the mission that suds gives you to just find one mud, pup, and battle it and beat it and take it follower little
-// uninvolved follower. It's been swallowed." By question box: its attack a BELLY FLOP; ONE BIG ONE, alone; its element "Ground water and poison, unpredictable", changing at random every round, SEEN before you pick your
-// cards; hit hard, it BURPS UP MUD on the spaces round it, and followers there are slowed; its Ultimate a GIANT WAVE that hits your whole team and pushes everyone back; the follower it swallowed is of THE CLASS YOU LACK;
+// uninvolved follower. It's been swallowed." By question box: its attack a BELLY FLOP; ONE BIG ONE, alone; "Ground water and poison, unpredictable"; hit hard, it BURPS UP MUD on the spaces round it, and followers there are
+// slowed; its Ultimate a GIANT WAVE that hits your whole team and pushes everyone back; the follower it swallowed is of THE CLASS YOU LACK. The first build changed its element each round; the owner, the same day: "No, it was
+// supposed to be one creature that uses all 3 attacks and is classified as all of them": it IS GROUND, WATER and TOXIC, all three, always (`elements`: js/elements.js elementsNet), and each attack is one of them: the FLOP is
+// GROUND, the BURP is TOXIC, the WAVE is WATER; which it does next nobody knows.
 // it replaces the six insects (2026-12-23) and their equipment card altogether.
 // It is an animal: no robot, no deck, no cards. It takes an enemy's turn in the card battle like any other (js/cardbattle.js _cbNextFoe, BY SPEED), and what it does in that turn is here. The fish that swim are scenery
-// (view3d/mudpups.js); this one's body is theirs, bigger. THE AGENT'S, PROVISIONAL: every number below, its room, SUDS's words, the statuses its flop leaves, which class when two are equally few, the follower's having no element.
-const MUDPUP = { name: "MUD PUP", els: ["ground", "water", "toxic"], status: { ground: "slow", water: "soak", toxic: "poison" }, room: "sd_west_hall", at: [0.5, 0.5], near: 2.8, away: 5,
-    hp: 3.4, flop: 1.3, leap: 3, splash: 0.5, hard: 0.10, slow: 240, slowK: 0.5, waveAt: 3, waveEvery: 3, wave: 0.7, push: 2, t: { flop: 66, land: 34, wave: 116, crest: 50, run: 60, beat: 26 } };
+// (view3d/mudpups.js); this one's body is theirs, bigger. THE AGENT'S, PROVISIONAL: every number below, its room, SUDS's words, which attack is which element, the statuses they leave, which class when two are equally few, the follower's having no element.
+const MUDPUP = { name: "MUD PUP", els: ["ground", "water", "toxic"], of: { flop: "ground", burp: "toxic", wave: "water" }, names: { flop: "BELLY FLOP", burp: "MUD BURP", wave: "GIANT WAVE" }, status: { ground: "slow", water: "soak", toxic: "poison" }, room: "sd_west_hall", at: [0.5, 0.5], near: 2.8, away: 5,
+    hp: 3.4, flop: 1.3, leap: 3, splash: 0.5, burp: 0.9, burpAt: 2, hard: 0.10, slow: 240, slowK: 0.5, waveAt: 3, waveRest: 2, wave: 0.7, push: 2, t: { flop: 66, land: 34, burp: 60, spew: 26, wave: 116, crest: 50, run: 60, beat: 26 } };
 const _mp = { foe: null, r: null, asked: false, spot: undefined, egg: null, over: 0 };
 function _mpF() { return typeof frame !== "undefined" ? frame : 0; }
 // ── ITS BATTLE ──
@@ -15,22 +17,18 @@ function mudpupMake(level, at) {
     a.mudpup = true; a.nick = MUDPUP.name; a.role = "brawler"; a.evolved = null; a.post = null; a.stance = "hold"; a.returningToCrystal = false; a.provoked = true; a.level = Math.max(1, Math.round(level || 1));
     if (typeof CIRCUIT !== "undefined" && CIRCUIT.base) a.base = Object.assign({}, CIRCUIT.base);
     if (typeof xpForLevel === "function") a.xp = xpForLevel(a.level); if (typeof _applyFollowerLevel === "function") _applyFollowerLevel(a, true);
-    a.maxHealth = a.health = Math.round(a.maxHealth * MUDPUP.hp); a.ultimateCharge = 0; a._fpPath = null; if (at) { a.x = a.targetX = at[0]; a.y = a.targetY = at[1]; } a._pupBurp = -1e9; mudpupElement(a, "ground"); return a;
+    a.maxHealth = a.health = Math.round(a.maxHealth * MUDPUP.hp); a.ultimateCharge = 0; a._fpPath = null; if (at) { a.x = a.targetX = at[0]; a.y = a.targetY = at[1]; } a._pupBurp = -1e9; a._pupLast = null; a._pupWave = -1e9; a.element = "ground"; a.elements = MUDPUP.els.slice(); a.energy = []; return a;
 }
-// which it is this round: at random, never the same twice running, known before you plan (js/cardbattle.js _cbYourTurn)
-function mudpupElement(a, el) { a.element = el; a.energy = []; a.nick = MUDPUP.name; a._pupElAt = _mpF(); }
-function mudpupRound() {
-    const a = _mp.foe; if (!a || a.dead || typeof _cb === "undefined" || _cb.foes.indexOf(a) < 0) return null;
-    const L = MUDPUP.els.filter(e => e !== a.element || _cb.round <= 1), el = L[Math.min(L.length - 1, Math.floor(_cbRnd() * L.length))]; mudpupElement(a, el);
-    const lab = typeof energyLabel === "function" ? energyLabel(el) : el.toUpperCase(), col = typeof circuitColour === "function" ? circuitColour(el) : "#c9a26a";
-    _cbLogAdd(MUDPUP.name + " \u00b7 IT IS " + lab + " THIS ROUND", "foe"); if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y, text: lab, color: col, life: 90, vy: -0.04, size: 15 });
-    if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 1.3, color: col, life: 34 }); return el;
+// WHAT IT DOES THIS TURN: at random among what it can do: the flop within its leap, the burp with one of yours within 2 hexes, the wave from round 3 and never within two rounds of the last; not the same twice running if it can
+// do another; null: nothing reaches (it walks). `_cbRnd`: the battle's own luck
+function mudpupPick(a, prey) {
+    const can = []; if (_mpLand(a, prey)) can.push("flop"); if (_mpOurs().some(t => _cbHexDist(a, t) <= MUDPUP.burpAt)) can.push("burp"); if (_cb.round >= MUDPUP.waveAt && !(_cb.round - a._pupWave <= MUDPUP.waveRest)) can.push("wave");
+    const L = can.length > 1 ? can.filter(k => k !== a._pupLast) : can; return L.length ? L[Math.min(L.length - 1, Math.floor(_cbRnd() * L.length))] : null;
 }
-function mudpupWaves() { return _cb.round >= MUDPUP.waveAt && (_cb.round - MUDPUP.waveAt) % MUDPUP.waveEvery === 0; }
 function _mpAmt(a, k) { return (a.stats && a.stats.attack > 0 ? a.stats.attack : 10) * (typeof _gmBite === "function" ? _gmBite() : 0.55) * k; }
-function _mpHit(a, t, k) { if (t && !t.dead && t.health > 0) applyDamage(t, _mpAmt(a, k), a, a.element, false, false, { which: "alt", stat: "attack", type: "crushing" }); }
-function _mpStatus(a, t) {   // the flop's own status on the one it lands on, by what it is this round
-    const kind = MUDPUP.status[a.element], fx = typeof PRIMARY_STATUS_FX !== "undefined" ? PRIMARY_STATUS_FX[kind] : null; if (!fx || !t || t.dead || !(t.health > 0) || (typeof diceKitNoStatus === "function" && diceKitNoStatus(t))) return;
+function _mpHit(a, t, k, el) { if (t && !t.dead && t.health > 0) applyDamage(t, _mpAmt(a, k), a, el, false, false, { which: "alt", stat: "attack", type: "crushing", element: el }); }
+function _mpStatus(a, t, el) {   // the everyday status of the attack's element
+    const kind = MUDPUP.status[el], fx = typeof PRIMARY_STATUS_FX !== "undefined" ? PRIMARY_STATUS_FX[kind] : null; if (!fx || !t || t.dead || !(t.health > 0) || (typeof diceKitNoStatus === "function" && diceKitNoStatus(t))) return;
     if (kind === "slow") applySlow(t, fx.frames, fx.factor); else if (kind === "soak") applySoak(t, fx.frames); else applyFollowerPoison(t, (a.power || 0) * FOLLOWER_POISON.perTick, FOLLOWER_POISON.frames);
 }
 function _mpOurs() { return _cbSquad().filter(f => f && !f.dead && f.health > 0 && !f._swallowedBy && !f.untargetable); }
@@ -39,26 +37,26 @@ function _mpLand(a, prey) {
     const G = _cbGrid(a); if (!G) return null; if (_cbHexDist(a, prey) <= 1) return G.c0; if (_cbHexDist(a, prey) > MUDPUP.leap + 1) return null;
     const p = _cbSq(prey), at = cardHex(p[0], p[1]); let best = null, bd = Infinity; for (const c of cardHexNb(at[0], at[1])) { if (!G.open(at[0], at[1], c[0], c[1])) continue; const d = Math.hypot(c[0] - G.c0[0], c[1] - G.c0[1]); if (d < bd) { bd = d; best = c; } } return best;
 }
-// ITS TURN (js/cardbattle.js _cbNextFoe, after what holds it was asked): the wave on its rounds, else a flop on its prey; false: too far, or no room: it walks, as any enemy
+// ITS TURN (js/cardbattle.js _cbNextFoe, after what holds it was asked): one of its three attacks; false: nothing reaches: it walks, as any enemy
 function mudpupTurn(T, a, prey) {
-    if (!mudpupIs(a)) return false; const f0 = _mpF(); let P = null;
-    if (mudpupWaves()) P = { kind: "wave", t0: f0, x0: a.x, y0: a.y, x1: a.x, y1: a.y };
-    else { const c = _mpLand(a, prey); if (!c) return false; P = { kind: "flop", t0: f0, x0: a.x, y0: a.y, x1: c[0], y1: c[1], prey }; if (_cb.slots.has(a)) _cb.slots.set(a, { x: c[0], y: c[1] }); }
-    T.pup = a._pup = P; T.t0 = f0; T.hit = 0; T.said = null; a.currentTarget = prey; a._prey = prey; a._cbAtkRound = _cb.round; a.attackCooldown = 1e6;
+    if (!mudpupIs(a)) return false; const f0 = _mpF(), kind = mudpupPick(a, prey); if (!kind) return false; const P = { kind, el: MUDPUP.of[kind], t0: f0, x0: a.x, y0: a.y, x1: a.x, y1: a.y, prey };
+    if (kind === "flop") { const c = _mpLand(a, prey); P.x1 = c[0]; P.y1 = c[1]; if (_cb.slots.has(a)) _cb.slots.set(a, { x: c[0], y: c[1] }); } if (kind === "wave") a._pupWave = _cb.round;
+    a._pupLast = kind; T.pup = a._pup = P; T.t0 = f0; T.hit = 0; T.said = null; a.currentTarget = prey; a._prey = prey; a._cbAtkRound = _cb.round; a.attackCooldown = 1e6;
     a.dirX = prey.x - a.x; a.dirY = prey.y - a.y; { const d = Math.hypot(a.dirX, a.dirY) || 1; a.dirX /= d; a.dirY /= d; }
-    _cbLogAdd(MUDPUP.name + " \u00b7 " + (P.kind === "wave" ? "GIANT WAVE" : "BELLY FLOP \u2192 " + _cbLogName(prey)), "foe"); _cbRefresh(); return true;
+    _cbLogAdd(MUDPUP.name + " \u00b7 " + mudpupSays(T) + (kind === "flop" ? " \u2192 " + _cbLogName(prey) : ""), "foe"); _cbRefresh(); return true;
 }
-function mudpupSays(T) { return T && T.pup ? (T.pup.kind === "wave" ? "GIANT WAVE (ULTIMATE)" : "BELLY FLOP") : null; }
+function mudpupSays(T) { return T && T.pup ? MUDPUP.names[T.pup.kind] + " (" + (typeof energyLabel === "function" ? energyLabel(T.pup.el) : T.pup.el.toUpperCase()) + ")" : null; }
 function mudpupTurnTick(T, a, f0) {
-    const P = T.pup, C = MUDPUP.t, el = f0 - P.t0, len = P.kind === "wave" ? C.wave : C.flop, at = P.kind === "wave" ? C.crest : C.land;
+    const P = T.pup, C = MUDPUP.t, el = f0 - P.t0, len = C[P.kind], at = P.kind === "wave" ? C.crest : P.kind === "burp" ? C.spew : C.land;
     if (a && !a.dead) { const k = P.kind === "flop" ? Math.max(0, Math.min(1, (el - 10) / (C.land - 10))) : 1; a.x = a.targetX = P.x0 + (P.x1 - P.x0) * k; a.y = a.targetY = P.y0 + (P.y1 - P.y0) * k; if (Number.isFinite(a.visualX)) { a.visualX = a.x; a.visualY = a.y; } }
     // THE WAVE strikes each as it gets to them (its look: view3d/mudpups.js surge, out to 9.2 tiles in `run` frames)
-    if (P.kind === "wave" && el >= C.crest && a && !a.dead) { P.wet = P.wet || new Set(); const out = 0.9 + (el - C.crest) / C.run * 8.3; sideAct("red", () => { for (const t of _mpOurs()) { if (P.wet.has(t) || (Math.hypot(t.x - a.x, t.y - a.y) > out && el < len - 2)) continue; P.wet.add(t); _mpHit(a, t, MUDPUP.wave); if (!t.dead && t.health > 0) { const s = _cbSq(t); cardBattlePush(t, s[0] - a.x, s[1] - a.y, MUDPUP.push); } } }); }
+    if (P.kind === "wave" && el >= C.crest && a && !a.dead) { P.wet = P.wet || new Set(); const out = 0.9 + (el - C.crest) / C.run * 8.3; sideAct("red", () => { for (const t of _mpOurs()) { if (P.wet.has(t) || (Math.hypot(t.x - a.x, t.y - a.y) > out && el < len - 2)) continue; P.wet.add(t); _mpHit(a, t, MUDPUP.wave, P.el); _mpStatus(a, t, P.el); if (!t.dead && t.health > 0) { const s = _cbSq(t); cardBattlePush(t, s[0] - a.x, s[1] - a.y, MUDPUP.push); } } }); }
     if (!P.done && el >= at && a && !a.dead) { P.done = true; sideAct("red", () => {
-        const col = typeof circuitColour === "function" ? circuitColour(a.element) : "#c9a26a", ours = _mpOurs();
-        if (P.kind === "flop") { const q = P.prey; _mpHit(a, q, MUDPUP.flop); _mpStatus(a, q); for (const t of ours) if (t !== q && _cbHexDist(t, q) <= 1) _mpHit(a, t, MUDPUP.splash); if (typeof shake !== "undefined") shake = Math.max(shake || 0, 6); }
-        else { if (typeof shake !== "undefined") shake = Math.max(shake || 0, 10); }
-        if (typeof elementEffects !== "undefined") { elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: P.kind === "wave" ? 5 : 1.6, color: col, life: 36 }); elementEffects.push({ type: "impact", x: a.x, y: a.y, color: col, radius: 1.2, life: 24 }); } }); }
+        const col = typeof circuitColour === "function" ? circuitColour(P.el) : "#c9a26a", ours = _mpOurs();
+        if (P.kind === "flop") { const q = P.prey; _mpHit(a, q, MUDPUP.flop, P.el); _mpStatus(a, q, P.el); for (const t of ours) if (t !== q && _cbHexDist(t, q) <= 1) _mpHit(a, t, MUDPUP.splash, P.el); }
+        else if (P.kind === "burp") for (const t of ours) if (_cbHexDist(a, t) <= MUDPUP.burpAt) { _mpHit(a, t, MUDPUP.burp, P.el); _mpStatus(a, t, P.el); }
+        if (typeof shake !== "undefined") shake = Math.max(shake || 0, P.kind === "wave" ? 10 : 6);
+        if (typeof elementEffects !== "undefined") { elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: P.kind === "wave" ? 5 : P.kind === "burp" ? 2.4 : 1.6, color: col, life: 36 }); elementEffects.push({ type: "impact", x: a.x, y: a.y, color: col, radius: 1.2, life: 24 }); } }); }
     if (!a || a.dead || !(a.health > 0) || el >= len + C.beat || !_mpOurs().length) { T.pup = null; if (a) { a._pup = null; a.attackCooldown = 0; if (!a.dead) _cbResquare(a); } _cbNextFoe(); }
 }
 // HIT HARD, IT BURPS (js/helpers.js applyDamage): a blow of a tenth of its health or more: mud on the spaces round it; the followers standing there are slowed. Once a blow, not from inside its own turn
@@ -99,7 +97,7 @@ function circuitSudsTalk(r) {
 }
 function mudpupStart(r) {
     if (mudpupTaken() || mudpupState().pupAt) return false; const Q = mudpupState(); Q.pupTook = Math.max(1, typeof techClock === "number" ? techClock : _mpF());
-    if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), "Thank you! It changes in there: mud one moment, water the next, then something poisonous. Watch its colour. And mind the belly flop.", { key: "suds:quest:started", group: "circuit:suds", now: true });
+    if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), "Thank you! It's mud, water and poison all at once, that one, and you never know which is coming. Mind the belly flop.", { key: "suds:quest:started", group: "circuit:suds", now: true });
     if (typeof facilitySaveWrite === "function") facilitySaveWrite(); return true;
 }
 // beside it, you are asked; yes starts the battle

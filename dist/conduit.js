@@ -1535,9 +1535,19 @@ const ELEMENT_BEATS = {
 const ELEMENT_BEATEN_BY = {};
 Object.keys(ELEMENT_BEATS).forEach(e => { ELEMENT_BEATEN_BY[e] = Object.keys(ELEMENT_BEATS).filter(a => ELEMENT_BEATS[a].indexOf(e) >= 0); });
 const ELEMENT_ADV = 1.75, ELEMENT_DISADV = 0.7;
+function elementsNet(att, list) { let n = 0; for (const d of list) {
+    if ((ELEMENT_BEATS[att] || []).indexOf(d) >= 0)
+        n++;
+    if ((ELEMENT_BEATEN_BY[att] || []).indexOf(d) >= 0)
+        n--;
+} return n; }
 function getElementMultiplier(attackerElement, defenderElement) {
     if (!attackerElement || !defenderElement)
         return 1;
+    if (Array.isArray(defenderElement)) {
+        const n = elementsNet(attackerElement, defenderElement);
+        return n > 0 ? ELEMENT_ADV : n < 0 ? ELEMENT_DISADV : 1;
+    }
     const B = ELEMENT_BEATS[attackerElement];
     if (!B)
         return 1;
@@ -5945,7 +5955,7 @@ function dmgMatchMult(source, target, type, special) {
         return 1;
     const elm = type === "elemental", w = elm ? DMG_ELEMENTAL_W : DMG_PHYSICAL_W, st = source.stats || {}, A = st.attack > 0 ? st.attack : 1, S = st.specialAttack > 0 ? st.specialAttack : 1;
     const phys = (1 - w) * A, elem = w * S * (!special && typeof energyPower === "function" ? energyPower(source) : 1), row = dmgRow(target), el = source.element && source.element !== "none" ? source.element : null;
-    const pm = dmgRowMult(row, elm ? null : type), em = !el && source.element === "none" ? 1 : dmgRowMult(row, "elemental") * (el && target.element && typeof getElementMultiplier === "function" ? getElementMultiplier(el, target.element) : 1);
+    const pm = dmgRowMult(row, elm ? null : type), em = !el && source.element === "none" ? 1 : dmgRowMult(row, "elemental") * (el && target.element && typeof getElementMultiplier === "function" ? getElementMultiplier(el, target.elements || target.element) : 1);
     return phys + elem > 0 ? Math.min((phys * pm + elem * em) / (phys + elem), DMG_ADV_CAP) : 1;
 }
 function dmgMatch(source, target, types, special) {
@@ -6050,7 +6060,7 @@ function dmgApply(target, amount, source, element, hit) {
         em = dmgRowMult(row, "elemental");
         emBase = Math.min(em, 1);
         if (el && target.element && typeof getElementMultiplier === "function") {
-            const g = getElementMultiplier(el, target.element);
+            const g = getElementMultiplier(el, target.elements || target.element);
             em *= g;
             emBase *= Math.min(g, 1);
         }
@@ -6064,7 +6074,7 @@ function dmgApply(target, amount, source, element, hit) {
     }
     let whole = 1, opp = 1;
     if (player && phys > 0 && el && target.element && typeof getElementMultiplier === "function")
-        whole = getElementMultiplier(el, target.element);
+        whole = getElementMultiplier(el, target.elements || target.element);
     const wholeBase = Math.min(whole, 1);
     if (source && source.isFollower && source.cards && typeof equipOpportunity === "function") {
         const op = equipOpportunity(source);
@@ -6074,7 +6084,7 @@ function dmgApply(target, amount, source, element, hit) {
                 n++;
             if (elem > 0 && !bare && dmgRowMult(row, "elemental") > 1)
                 n++;
-            if (elem > 0 && el && target.element && typeof getElementMultiplier === "function" && getElementMultiplier(el, target.element) > 1)
+            if (elem > 0 && el && target.element && typeof getElementMultiplier === "function" && getElementMultiplier(el, target.elements || target.element) > 1)
                 n++;
             if (target.stunned > 0 || target.asleep > 0)
                 n++;
@@ -7251,7 +7261,7 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
         const _el = element || (source && source.element);
         _free = element && element !== "none" ? 1 : 0;
         if (_el && target.element)
-            amount *= getElementMultiplier(_el, target.element);
+            amount *= getElementMultiplier(_el, target.elements || target.element);
         if (!fixed && !isReflected && typeof soakedMult === "function") {
             const _sk = soakedMult(target, _el);
             if (_sk !== 1) {
@@ -7545,7 +7555,7 @@ function applyElementalDamage(target, amount, source, element, hit) {
         return;
     }
     if (!hit) {
-        const mult = getElementMultiplier(element, target.element);
+        const mult = getElementMultiplier(element, target.elements || target.element);
         if (mult > 1)
             floatingTexts.push({ world: true, x: target.x, y: target.y, text: 'WEAK!', color: '#ffcc00', life: 40, vy: -0.04 });
         else if (mult < 1)
@@ -27832,7 +27842,7 @@ function diceKitElement(source, element, target) {
             st.borrow = _dkUp(s, "visitor");
         return st.lastEl;
     }
-    if (_dkFace(s, "ondisplay") && st.hitEl && st.hitEl !== "none" && target && target.element && getElementMultiplier(st.hitEl, target.element) > getElementMultiplier(element || s.element, target.element)) {
+    if (_dkFace(s, "ondisplay") && st.hitEl && st.hitEl !== "none" && target && target.element && getElementMultiplier(st.hitEl, target.elements || target.element) > getElementMultiplier(element || s.element, target.elements || target.element)) {
         st.borrow = _dkUp(s, "ondisplay");
         return st.hitEl;
     }
@@ -37638,8 +37648,6 @@ function _cbYourTurn() {
     _cb.chain = null;
     _cb.pass = null;
     _cb.trail = null;
-    if (typeof mudpupRound === "function")
-        mudpupRound();
     if (_cbSpeedOn()) {
         _cbFoeBlockClear(true);
         _cbFoePlan();
@@ -57410,7 +57418,7 @@ function _uniUnitFill(box, first, u, foe) {
     if (P && P.el && P.el.style)
         P.el.style.setProperty("--el", col);
     const svg = (d, w) => '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="' + (w || 1.5) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>", gi = (map, k, c, px) => typeof iconSVG === "function" && map && map[k] ? iconSVG(map[k], c, px) : "";
-    const HEART = '<path d="M6 10.2C2.6 7.8 1.4 6.2 1.4 4.4A2.4 2.4 0 0 1 6 3.4A2.4 2.4 0 0 1 10.6 4.4C10.6 6.2 9.4 7.8 6 10.2Z" fill="currentColor"/>', elLab = u.element && u.element !== "none" && typeof energyLabel === "function" ? energyLabel(u.element) : "";
+    const HEART = '<path d="M6 10.2C2.6 7.8 1.4 6.2 1.4 4.4A2.4 2.4 0 0 1 6 3.4A2.4 2.4 0 0 1 10.6 4.4C10.6 6.2 9.4 7.8 6 10.2Z" fill="currentColor"/>', elLab = u.element && u.element !== "none" && typeof energyLabel === "function" ? (u.elements || [u.element]).map(energyLabel).join(" \u00b7 ") : "";
     const pcText = (t, before, html) => { const n = String(t || "").length + (before ? 26 : 0), fs = n <= 46 ? [16.5, 20] : n <= 78 ? [15, 18] : n <= 112 ? [13.5, 16.5] : [12.5, 15]; return '<div class="pc-dp"><i class="pc-wdl"></i><i class="pc-wdr"></i><i class="pc-sp"></i><div class="pc-dtxw">' + (before || "") + (t ? '<p class="pc-dtx" data-fs="' + fs[0] + '" style="font-size:' + fs[0] + "px;line-height:" + fs[1] + 'px">' + (html || _cfEsc(String(t))).replace(/ (\S{1,8})$/, "\u00a0$1") + "</p>" : "") + "</div></div>"; };
     const tab0 = P && P.tab ? P.tab : "die";
     let AT = null;
@@ -57450,7 +57458,7 @@ function _uniUnitFill(box, first, u, foe) {
         h += '<div class="pc-slide" role="button" tabindex="0" aria-label="Slide to undo ' + _cfEsc(_ulTitle(_cbLogName(u))) + '\'s turn"><i class="un-fill"></i><span>' + uniSlideWords() + '</span><i class="un-knob"><svg class="un-emb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UNI_EMB.cbUndo + "</svg></i></div>";
     if (!spent) {
         const row = typeof dmgRow === "function" ? dmgRow(u) : null, EI = typeof ELEMENT_ICON !== "undefined" ? ELEMENT_ICON : {}, el = u.element && u.element !== "none" ? u.element : null, has = e => !!EI[e] && e !== "none";
-        const wkE = el && typeof ELEMENT_BEATEN_BY !== "undefined" ? (ELEMENT_BEATEN_BY[el] || []).filter(has) : [], rsE = el && typeof ELEMENT_BEATS !== "undefined" ? (ELEMENT_BEATS[el] || []).filter(has) : [];
+        const many = u.elements && typeof elementsNet === "function" ? Object.keys(ELEMENT_BEATS).filter(has) : null, wkE = many ? many.filter(e => elementsNet(e, u.elements) > 0) : el && typeof ELEMENT_BEATEN_BY !== "undefined" ? (ELEMENT_BEATEN_BY[el] || []).filter(has) : [], rsE = many ? many.filter(e => elementsNet(e, u.elements) < 0) : el && typeof ELEMENT_BEATS !== "undefined" ? (ELEMENT_BEATS[el] || []).filter(has) : [];
         const ty = L => (L || []).map(t => '<i class="pc-wi ty" data-w="' + t + '" title="' + _cfEsc(tyNm0(t)) + '">' + (typeof cardIconSvg === "function" ? cardIconSvg("type:" + t) : "") + "</i>").join(""), tyNm0 = t => typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : String(t).toUpperCase();
         const es = L => L.map(e => '<i class="pc-wi el" data-w="' + e + '" title="' + _cfEsc(typeof energyLabel === "function" ? energyLabel(e) : e) + '">' + (typeof iconSVG === "function" ? iconSVG(EI[e], typeof energyColor === "function" ? energyColor(e) : "#fff", 12) : "") + "</i>").join("");
         const wk = ty(row && row.weak) + es(wkE), rs = ty(row && (row.resist || []).concat(row.immune || [])) + es(rsE);
@@ -79094,8 +79102,8 @@ function clinicApply(d) {
 }
 ;
 /* js/mudpup.js */
-const MUDPUP = { name: "MUD PUP", els: ["ground", "water", "toxic"], status: { ground: "slow", water: "soak", toxic: "poison" }, room: "sd_west_hall", at: [0.5, 0.5], near: 2.8, away: 5,
-    hp: 3.4, flop: 1.3, leap: 3, splash: 0.5, hard: 0.10, slow: 240, slowK: 0.5, waveAt: 3, waveEvery: 3, wave: 0.7, push: 2, t: { flop: 66, land: 34, wave: 116, crest: 50, run: 60, beat: 26 } };
+const MUDPUP = { name: "MUD PUP", els: ["ground", "water", "toxic"], of: { flop: "ground", burp: "toxic", wave: "water" }, names: { flop: "BELLY FLOP", burp: "MUD BURP", wave: "GIANT WAVE" }, status: { ground: "slow", water: "soak", toxic: "poison" }, room: "sd_west_hall", at: [0.5, 0.5], near: 2.8, away: 5,
+    hp: 3.4, flop: 1.3, leap: 3, splash: 0.5, burp: 0.9, burpAt: 2, hard: 0.10, slow: 240, slowK: 0.5, waveAt: 3, waveRest: 2, wave: 0.7, push: 2, t: { flop: 66, land: 34, burp: 60, spew: 26, wave: 116, crest: 50, run: 60, beat: 26 } };
 const _mp = { foe: null, r: null, asked: false, spot: undefined, egg: null, over: 0 };
 function _mpF() { return typeof frame !== "undefined" ? frame : 0; }
 function mudpupIs(a) { return !!a && !!a.mudpup; }
@@ -79126,30 +79134,29 @@ function mudpupMake(level, at) {
         a.y = a.targetY = at[1];
     }
     a._pupBurp = -1e9;
-    mudpupElement(a, "ground");
+    a._pupLast = null;
+    a._pupWave = -1e9;
+    a.element = "ground";
+    a.elements = MUDPUP.els.slice();
+    a.energy = [];
     return a;
 }
-function mudpupElement(a, el) { a.element = el; a.energy = []; a.nick = MUDPUP.name; a._pupElAt = _mpF(); }
-function mudpupRound() {
-    const a = _mp.foe;
-    if (!a || a.dead || typeof _cb === "undefined" || _cb.foes.indexOf(a) < 0)
-        return null;
-    const L = MUDPUP.els.filter(e => e !== a.element || _cb.round <= 1), el = L[Math.min(L.length - 1, Math.floor(_cbRnd() * L.length))];
-    mudpupElement(a, el);
-    const lab = typeof energyLabel === "function" ? energyLabel(el) : el.toUpperCase(), col = typeof circuitColour === "function" ? circuitColour(el) : "#c9a26a";
-    _cbLogAdd(MUDPUP.name + " \u00b7 IT IS " + lab + " THIS ROUND", "foe");
-    if (typeof floatingTexts !== "undefined")
-        floatingTexts.push({ world: true, x: a.x, y: a.y, text: lab, color: col, life: 90, vy: -0.04, size: 15 });
-    if (typeof elementEffects !== "undefined")
-        elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 1.3, color: col, life: 34 });
-    return el;
+function mudpupPick(a, prey) {
+    const can = [];
+    if (_mpLand(a, prey))
+        can.push("flop");
+    if (_mpOurs().some(t => _cbHexDist(a, t) <= MUDPUP.burpAt))
+        can.push("burp");
+    if (_cb.round >= MUDPUP.waveAt && !(_cb.round - a._pupWave <= MUDPUP.waveRest))
+        can.push("wave");
+    const L = can.length > 1 ? can.filter(k => k !== a._pupLast) : can;
+    return L.length ? L[Math.min(L.length - 1, Math.floor(_cbRnd() * L.length))] : null;
 }
-function mudpupWaves() { return _cb.round >= MUDPUP.waveAt && (_cb.round - MUDPUP.waveAt) % MUDPUP.waveEvery === 0; }
 function _mpAmt(a, k) { return (a.stats && a.stats.attack > 0 ? a.stats.attack : 10) * (typeof _gmBite === "function" ? _gmBite() : 0.55) * k; }
-function _mpHit(a, t, k) { if (t && !t.dead && t.health > 0)
-    applyDamage(t, _mpAmt(a, k), a, a.element, false, false, { which: "alt", stat: "attack", type: "crushing" }); }
-function _mpStatus(a, t) {
-    const kind = MUDPUP.status[a.element], fx = typeof PRIMARY_STATUS_FX !== "undefined" ? PRIMARY_STATUS_FX[kind] : null;
+function _mpHit(a, t, k, el) { if (t && !t.dead && t.health > 0)
+    applyDamage(t, _mpAmt(a, k), a, el, false, false, { which: "alt", stat: "attack", type: "crushing", element: el }); }
+function _mpStatus(a, t, el) {
+    const kind = MUDPUP.status[el], fx = typeof PRIMARY_STATUS_FX !== "undefined" ? PRIMARY_STATUS_FX[kind] : null;
     if (!fx || !t || t.dead || !(t.health > 0) || (typeof diceKitNoStatus === "function" && diceKitNoStatus(t)))
         return;
     if (kind === "slow")
@@ -79184,18 +79191,20 @@ function _mpLand(a, prey) {
 function mudpupTurn(T, a, prey) {
     if (!mudpupIs(a))
         return false;
-    const f0 = _mpF();
-    let P = null;
-    if (mudpupWaves())
-        P = { kind: "wave", t0: f0, x0: a.x, y0: a.y, x1: a.x, y1: a.y };
-    else {
+    const f0 = _mpF(), kind = mudpupPick(a, prey);
+    if (!kind)
+        return false;
+    const P = { kind, el: MUDPUP.of[kind], t0: f0, x0: a.x, y0: a.y, x1: a.x, y1: a.y, prey };
+    if (kind === "flop") {
         const c = _mpLand(a, prey);
-        if (!c)
-            return false;
-        P = { kind: "flop", t0: f0, x0: a.x, y0: a.y, x1: c[0], y1: c[1], prey };
+        P.x1 = c[0];
+        P.y1 = c[1];
         if (_cb.slots.has(a))
             _cb.slots.set(a, { x: c[0], y: c[1] });
     }
+    if (kind === "wave")
+        a._pupWave = _cb.round;
+    a._pupLast = kind;
     T.pup = a._pup = P;
     T.t0 = f0;
     T.hit = 0;
@@ -79211,13 +79220,13 @@ function mudpupTurn(T, a, prey) {
         a.dirX /= d;
         a.dirY /= d;
     }
-    _cbLogAdd(MUDPUP.name + " \u00b7 " + (P.kind === "wave" ? "GIANT WAVE" : "BELLY FLOP \u2192 " + _cbLogName(prey)), "foe");
+    _cbLogAdd(MUDPUP.name + " \u00b7 " + mudpupSays(T) + (kind === "flop" ? " \u2192 " + _cbLogName(prey) : ""), "foe");
     _cbRefresh();
     return true;
 }
-function mudpupSays(T) { return T && T.pup ? (T.pup.kind === "wave" ? "GIANT WAVE (ULTIMATE)" : "BELLY FLOP") : null; }
+function mudpupSays(T) { return T && T.pup ? MUDPUP.names[T.pup.kind] + " (" + (typeof energyLabel === "function" ? energyLabel(T.pup.el) : T.pup.el.toUpperCase()) + ")" : null; }
 function mudpupTurnTick(T, a, f0) {
-    const P = T.pup, C = MUDPUP.t, el = f0 - P.t0, len = P.kind === "wave" ? C.wave : C.flop, at = P.kind === "wave" ? C.crest : C.land;
+    const P = T.pup, C = MUDPUP.t, el = f0 - P.t0, len = C[P.kind], at = P.kind === "wave" ? C.crest : P.kind === "burp" ? C.spew : C.land;
     if (a && !a.dead) {
         const k = P.kind === "flop" ? Math.max(0, Math.min(1, (el - 10) / (C.land - 10))) : 1;
         a.x = a.targetX = P.x0 + (P.x1 - P.x0) * k;
@@ -79234,7 +79243,8 @@ function mudpupTurnTick(T, a, f0) {
             if (P.wet.has(t) || (Math.hypot(t.x - a.x, t.y - a.y) > out && el < len - 2))
                 continue;
             P.wet.add(t);
-            _mpHit(a, t, MUDPUP.wave);
+            _mpHit(a, t, MUDPUP.wave, P.el);
+            _mpStatus(a, t, P.el);
             if (!t.dead && t.health > 0) {
                 const s = _cbSq(t);
                 cardBattlePush(t, s[0] - a.x, s[1] - a.y, MUDPUP.push);
@@ -79244,23 +79254,25 @@ function mudpupTurnTick(T, a, f0) {
     if (!P.done && el >= at && a && !a.dead) {
         P.done = true;
         sideAct("red", () => {
-            const col = typeof circuitColour === "function" ? circuitColour(a.element) : "#c9a26a", ours = _mpOurs();
+            const col = typeof circuitColour === "function" ? circuitColour(P.el) : "#c9a26a", ours = _mpOurs();
             if (P.kind === "flop") {
                 const q = P.prey;
-                _mpHit(a, q, MUDPUP.flop);
-                _mpStatus(a, q);
+                _mpHit(a, q, MUDPUP.flop, P.el);
+                _mpStatus(a, q, P.el);
                 for (const t of ours)
                     if (t !== q && _cbHexDist(t, q) <= 1)
-                        _mpHit(a, t, MUDPUP.splash);
-                if (typeof shake !== "undefined")
-                    shake = Math.max(shake || 0, 6);
+                        _mpHit(a, t, MUDPUP.splash, P.el);
             }
-            else {
-                if (typeof shake !== "undefined")
-                    shake = Math.max(shake || 0, 10);
-            }
+            else if (P.kind === "burp")
+                for (const t of ours)
+                    if (_cbHexDist(a, t) <= MUDPUP.burpAt) {
+                        _mpHit(a, t, MUDPUP.burp, P.el);
+                        _mpStatus(a, t, P.el);
+                    }
+            if (typeof shake !== "undefined")
+                shake = Math.max(shake || 0, P.kind === "wave" ? 10 : 6);
             if (typeof elementEffects !== "undefined") {
-                elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: P.kind === "wave" ? 5 : 1.6, color: col, life: 36 });
+                elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: P.kind === "wave" ? 5 : P.kind === "burp" ? 2.4 : 1.6, color: col, life: 36 });
                 elementEffects.push({ type: "impact", x: a.x, y: a.y, color: col, radius: 1.2, life: 24 });
             }
         });
@@ -79357,7 +79369,7 @@ function mudpupStart(r) {
     const Q = mudpupState();
     Q.pupTook = Math.max(1, typeof techClock === "number" ? techClock : _mpF());
     if (r && typeof dialogueSay === "function")
-        dialogueSay(circuitSpeaker(r), "Thank you! It changes in there: mud one moment, water the next, then something poisonous. Watch its colour. And mind the belly flop.", { key: "suds:quest:started", group: "circuit:suds", now: true });
+        dialogueSay(circuitSpeaker(r), "Thank you! It's mud, water and poison all at once, that one, and you never know which is coming. Mind the belly flop.", { key: "suds:quest:started", group: "circuit:suds", now: true });
     if (typeof facilitySaveWrite === "function")
         facilitySaveWrite();
     return true;

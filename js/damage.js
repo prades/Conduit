@@ -158,7 +158,7 @@ const DMG_MATCH_STEP = 0.03;
 function dmgMatchMult(source, target, type, special) {
     if (!source || !target || !type) return 1; const elm = type === "elemental", w = elm ? DMG_ELEMENTAL_W : DMG_PHYSICAL_W, st = source.stats || {}, A = st.attack > 0 ? st.attack : 1, S = st.specialAttack > 0 ? st.specialAttack : 1;
     const phys = (1 - w) * A, elem = w * S * (!special && typeof energyPower === "function" ? energyPower(source) : 1), row = dmgRow(target), el = source.element && source.element !== "none" ? source.element : null;
-    const pm = dmgRowMult(row, elm ? null : type), em = !el && source.element === "none" ? 1 : dmgRowMult(row, "elemental") * (el && target.element && typeof getElementMultiplier === "function" ? getElementMultiplier(el, target.element) : 1);
+    const pm = dmgRowMult(row, elm ? null : type), em = !el && source.element === "none" ? 1 : dmgRowMult(row, "elemental") * (el && target.element && typeof getElementMultiplier === "function" ? getElementMultiplier(el, target.elements || target.element) : 1);
     return phys + elem > 0 ? Math.min((phys * pm + elem * em) / (phys + elem), DMG_ADV_CAP) : 1;
 }
 function dmgMatch(source, target, types, special) {
@@ -237,12 +237,12 @@ function dmgApply(target, amount, source, element, hit) {
     // a hit of NO ELEMENT: its elemental part meets nothing (no race's Elemental row, no triangle, no word): plain, ×1 against everything (docs/ENERGY-CARDS.md §11, the agent's reading)
     const bare = !el && !!source && source.element === "none";
     let em = 1, emBase = 1;   // (emBase: the same with no weakness or advantage in it, only what resists: dmgBaseShare)
-    if (elem > 0 && !bare) { em = dmgRowMult(row, "elemental"); emBase = Math.min(em, 1); if (el && target.element && typeof getElementMultiplier === "function") { const g = getElementMultiplier(el, target.element); em *= g; emBase *= Math.min(g, 1); } }
+    if (elem > 0 && !bare) { em = dmgRowMult(row, "elemental"); emBase = Math.min(em, 1); if (el && target.element && typeof getElementMultiplier === "function") { const g = getElementMultiplier(el, target.elements || target.element); em *= g; emBase *= Math.min(g, 1); } }
     // A WARD (js/cards.js EQUIP_WARDS, build 2026-11-17ju): a follower wearing the ward of the hit's element takes its element's part ×DMG_RESIST, on top of the wheel (the owner, 2026-12-11: "×0.7, stacks")
     if (elem > 0 && !bare && el && target.isFollower && typeof equipWardMult === "function") { const wm = equipWardMult(target, el); if (wm !== 1) { em *= wm; emBase *= wm; } }
     // a player's weapon with an element (the gun's round in the selected element, or a role's) still sets the triangle on the whole hit, as it did
     let whole = 1, opp = 1;   /* (opp: an Opportunity card's share, on top of the cap: the cap is on the advantages themselves) */
-    if (player && phys > 0 && el && target.element && typeof getElementMultiplier === "function") whole = getElementMultiplier(el, target.element);
+    if (player && phys > 0 && el && target.element && typeof getElementMultiplier === "function") whole = getElementMultiplier(el, target.elements || target.element);
     const wholeBase = Math.min(whole, 1);
     // OPPORTUNITY (a Brawler's cards, js/cards.js equipOpportunity; docs/UNIVERSAL-AND-PLAYER-CARDS.md): each weakness the hit exploits adds the card's share to the whole hit, the openings adding up (the owner, 2026-11-02).
     // The four: the target's race weak to the hit's physical type, weak to Elemental (both parts count), an element match-up (the triangle's ×1.3), a stunned or sleeping target (not a glitched one). On ice against core the
@@ -253,7 +253,7 @@ function dmgApply(target, amount, source, element, hit) {
             let n = 0;
             if (phys > 0 && pm > 1) n++;
             if (elem > 0 && !bare && dmgRowMult(row, "elemental") > 1) n++;
-            if (elem > 0 && el && target.element && typeof getElementMultiplier === "function" && getElementMultiplier(el, target.element) > 1) n++;
+            if (elem > 0 && el && target.element && typeof getElementMultiplier === "function" && getElementMultiplier(el, target.elements || target.element) > 1) n++;
             if (target.stunned > 0 || target.asleep > 0) n++;
             if (n) opp = 1 + op * n;
         }
