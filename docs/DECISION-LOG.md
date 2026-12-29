@@ -34,7 +34,8 @@ This is the index for significant approved design and technical decisions. Detai
 - **By question box:** he does it all at once, when the third drain is cleared; his screen over the ring reacts to the fights (CHEERS on a win, DRINKING when it is close, THIRSTY on a loss).
 - **Then, shown the slum:** "No mote just seating like a coliseum, lucky 88 posters"; "Give it a grotto vibe like neon and palm trees"; "And the battle lights us the hologram beach setting, where it looks real"; "That's how they can hide traps in the sand of the hologram".
 - **Supersedes:** the Floating Ring's pool, bridge and pink and green neon signs.
-- **Status:** drawn (`../design/league/ring-grotto.jpg`), waiting for the owner's yes; nothing built. Rules in `FACILITY-CIRCUIT.md` §0.L.
+- **Approved** (question box): the grotto as drawn; the beach over the whole cave while you fight; only SNARE hides traps in its sand; the MUD PUPS in the waterfall's pool.
+- **Status:** designed (`../design/league/ring-grotto.jpg`); nothing built. Rules in `FACILITY-CIRCUIT.md` §0.L.
 
 ## 2026-12-29 — SNARE's design: a tank in fake army camo with a mullet of silver ribbons
 
