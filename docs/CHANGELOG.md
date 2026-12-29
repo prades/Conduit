@@ -4,6 +4,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Build `@@` · branch `claude/zen-cerf-3m8mq5` (over main's `@M`; not on main) · THE CARRIERS COME OUT OF A DOOR, TWO AT A TIME, IN NEW BODIES
+- **The owner:** "these carrier guys are going to be only in the main hallway but only intermittently [...] once you beat the two that are out they'll they'll go in one one after another after you defeat them and be replaced by the other one"; "each of the different elements needs to move around in a elemental way"; "just leave toasty alone".
+- **All six Carriers are in the Main Hallway now, two out at a time.** One you beat goes in by a new door on the way to the Observation Deck, where the owner circled the plan, and the next comes out. After the sixth it starts again. The arena, the Server Room and the Experiment Lab have none.
+- **Five new bodies:** ICE on a polished puck, CORE on six rover wheels, TOXIC on slime, ELECTRIC over its sparks, FLUX over a hole that bends the real floor. TOASTY is as he was.
+- **Three followers are the tops of their cups.** In a battle one of them climbs out now and then, looks round, and climbs back.
+- **The robot in a battle** is no longer behind the furniture.
+- **Unchanged:** decks, levels, prizes, shards, stages. **The save** keeps whose turn it is.
+- **The tutorial's words** say THE MAIN HALLWAY for both matches.
+- **The agent's, PROVISIONAL:** the order, going round again, the pace and waits, the door's look. `FACILITY-CIRCUIT.md` §2.16.
+- **Files:** `js/circuit.js`, `js/circuittutorial.js`, `js/battlestage.js`, `js/dialogue.js`, `view3d/robot.js`, `view3d/carrierdoor.js` (new), `view3d/core.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `tools/hexfloor.js`, `design/robots/render-carrier.js` (new), `img/hud/robot-carrier-*.png`, `tests/carriers.js` (new), `tests/arenabots.js` and the suites that fight a Carrier.
+- **Verified:** @V
+
 ### Build `2026-12-29c` · over main's `2026-12-29a` (to main on the owner's "Tone it down and push it", 2026-12-29) · THE ROSTER AND THE CARD MENUS HAVE A SONG
 - **The owner,** with a recording of theirs, "Rising star": "For the roster music, make it a fuller sing with a mini bass drop and hopeful progression"; of the fifth mix: "Tone it down and push it"; "For card/deck menus too".
 - **It plays** while the roster is open, and the CARDS menu: your cards, your decks, the deck builder. It comes in at once and goes on from its next part each time; the room's song is back when the menu is shut. The card shop keeps "Thoughts"; in a battle the battle track goes on.

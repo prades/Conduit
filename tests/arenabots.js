@@ -1,8 +1,10 @@
 // THE ARENA'S ROBOTS, THE BASIC TIER (js/circuit.js, js/circuitcards.js; docs/FACILITY-CIRCUIT.md §2.12). ASKED (the owner, 2026-12-18): "create a basic tier of interactable, duelable robots
 // within the circuit and arena."; "One per missing element" (core BULWARK, toxic BLIGHT, electric CHANNELER, flux TRICKSTER); "Arena rim, they roam"; "Scalable they get tougher decks as you beat
 // them until they get final deck form 4 stages" ("Tougher deck", "Higher level", "More forms"); "When you beat all four"; "By stage: 10/20/30/40"; "Pack + ward, first win", "Shards on every win".
-// Checked: the four are in the arena in their styles; they roam its rim and stay on it (never the bowl, a prop, a doorway, a wall), stop for you, hold still while a panel is open, are no
-// obstacle; its challenge says the stage over its name (the shards no longer, 2026-12-18); a win pays the stage's shards every time and the pack and ward once; all four beaten moves all up, to 4 and no further; each
+// THE CARRIERS COME AND GO (the owner, 2026-12-29: "these carrier guys are going to be only in the main hallway but only intermittently [...] once you beat the two that are out they'll they'll go in one
+// one after another after you defeat them and be replaced by the other one"): the arena's rim walk went with it.
+// Checked: the four in their styles; two Carriers out in the Main Hallway at a time, the others behind their door; one beaten goes in and the next comes out, all round and round again; nobody moves while a
+// panel is open or a battle is on; the save keeps who is next; its challenge says the stage over its name (the shards no longer, 2026-12-18); a win pays the stage's shards every time and the pack and ward once; all four beaten moves all up, to 4 and no further; each
 // stage sends more forms at a higher level with a larger deck of cards the robots' side can play; the save keeps the stage and who is beaten (every robot's first win too: a reload pays no second
 // pack), an old save loads at stage 1; a duel is fought on the battle stage's round court and everyone comes back; each style plays its cards in a battle.
 const fs = require('fs');
@@ -35,7 +37,7 @@ async function boot(search, store, seed) {   // (seed: its dice fixed from the f
         globalThis.__bot = function (id) { return circuitRobots().find(q => q.id === id); };
         globalThis.__packs = 0; { const cr = circuitReward; circuitReward = function () { __packs++; return cr.apply(this, arguments); }; }
         globalThis.__pays = []; { const aw = circuitArenaWon; circuitArenaWon = function () { const n = aw.apply(this, arguments); if (n) __pays.push(n); return n; }; }   /* (a win's shards, as the arena pays them: a pack's duplicate cards pay shards of their own) */
-        globalThis.__challenge = function (id) { if (typeof dialogueClear === 'function') dialogueClear(); const r = __bot(id); __at([r.x + 1.2, r.y]); __tick(2); circuitChallenge(id); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); return r; };
+        globalThis.__challenge = function (id) { if (typeof dialogueClear === 'function') dialogueClear(); circuitHallPut(id); const r = __bot(id); __at([r.x + 1.2, r.y]); __tick(2); circuitChallenge(id); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); return r; };
         globalThis.__win = function (r) { r.forms.forEach(f => { f.health = 0; f.dead = true; }); __tick(5); cardBattleEnd(); __tick(CARD_BATTLE.easeOut + 8); };   // (every form of it down: the Circuit's win, then the battle ended)
         globalThis.__beat = function (id) { const r = __challenge(id); __win(r); return r; };
         globalThis.__step = function () { _simStep(false); };   /* (a step with no picture; your own Instinct level, when one is due, taken at once) */
@@ -48,54 +50,49 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
     const Q = '?hexfloor&tutorial=skip&battles=cards&instinct';
     const A = await boot(Q);
 
-    group('THE FOUR, IN THE ARENA, EACH IN ITS STYLE');
-    check('four Carriers of the arena: core, toxic, electric and flux, named as the Carriers are, each in its style\'s colour, three forms of its own element (a Brawler, a Mage, a Technician), a way of playing of its own, four lines', () => {
+    group('THE FOUR, EACH IN ITS STYLE');
+    check('the four Carriers that share a stage: core, toxic, electric and flux, named as the Carriers are, each in its style\'s colour, three forms of its own element (a Brawler, a Mage, a Technician), a way of playing of its own, four lines', () => {
         const r = A.J(`circuitArenaRobots().map(q => ({ id: q.id, name: q.def.name, style: q.def.style, room: facilityRoomIdAt(q.x, q.y), col: q.col === CIRCUIT.colours[q.def.style], els: q.def.forms.map(f => EVOLUTIONS[f] && !EVOLUTIONS[f].legacy ? EVOLUTIONS[f].element : '?').join(), roles: q.def.forms.map(f => EVOLUTIONS[f].role).join(), play: CIRCUIT_PLAY[q.def.style] ? CIRCUIT_PLAY[q.def.style].prey : null, lines: Object.keys(CIRCUIT.lines[q.id] || {}).join(), hp: 'health' in q, unit: actors.indexOf(q) >= 0 }))`);
         same(r.map(q => q.id).join(), IDS, 'the four'); same(r.map(q => q.name).join(), 'CORE CARRIER,TOXIC CARRIER,ELECTRIC CARRIER,FLUX CARRIER', 'their names');
         same(r.map(q => q.play).join(), 'avenge,spread,strong,stray', 'BULWARK, BLIGHT, CHANNELER, TRICKSTER: whom each goes for');
-        for (const q of r) { same(q.room, 'arena', q.id + ' is in'); ok(q.col, q.id + ': its style\'s colour'); same(q.els, [q.style, q.style, q.style].join(), q.id + ': its forms\' elements'); same(q.roles, 'brawler,sniper,camper', q.id + ': its forms\' classes'); same(q.lines, 'hello,helloAgain,challenge,lose,win,energy', q.id + ': its lines (energy: its line with a win\'s energy card, 2026-12-18)'); ok(!q.hp && !q.unit, q.id + ' has health or is a unit'); }
+        for (const q of r) { same(q.room, 'lab_hallway', q.id + ' is in'); ok(q.col, q.id + ': its style\'s colour'); same(q.els, [q.style, q.style, q.style].join(), q.id + ': its forms\' elements'); same(q.roles, 'brawler,sniper,camper', q.id + ': its forms\' classes'); same(q.lines, 'hello,helloAgain,challenge,lose,win,energy', q.id + ': its lines (energy: its line with a win\'s energy card, 2026-12-18)'); ok(!q.hp && !q.unit, q.id + ' has health or is a unit'); }
         same(A.J('circuitRobots().slice(0, 3).map(q => q.id).join()'), 'carrier_fire,carrier_ice,brak', 'the three there were, as they were');
     });
 
-    group('THEY ROAM THE RIM');
-    const walk = A.J(`(function(){ const G = circuitArenaRing(), R = circuitArenaRobots(), F = _fp.F, rp = F.ramps.find(q => q.id === 'r_arena_bowl').zone, r0 = (rp.x1 - rp.x0) / 2, doors = _fp.portals.filter(p => p.room === 'arena').map(p => [p.x, p.y]).concat(F.ledges.filter(l => l.toRoom === 'arena').map(l => l.to));
-        const p0 = [player.x, player.y], s0 = R.map(q => [q.x, q.y]), far = R.map(() => 0), bad = [], solids = F.solids.length; let minR = 1e9, maxR = 0, minDoor = 1e9, minGap = 1e9, steps = 0, maxStep = 0; __at([-999, -999]);
-        const t0 = Date.now();
-        for (let i = 0; i < 60000; i++) { const was = R.map(q => [q.x, q.y]); frame++; circuitTick();
-            R.forEach((q, k) => { const st = Math.hypot(q.x - was[k][0], q.y - was[k][1]); maxStep = Math.max(maxStep, st); if (st > 0) steps++; });
-            if (i % 4) continue;
-            R.forEach((q, k) => { const d = Math.hypot(q.x - G.cx, q.y - G.cy); minR = Math.min(minR, d); maxR = Math.max(maxR, d); far[k] = Math.max(far[k], Math.hypot(q.x - s0[k][0], q.y - s0[k][1]));
-                for (const D of doors) minDoor = Math.min(minDoor, Math.hypot(D[0] - q.x, D[1] - q.y));
-                for (const o of R) if (o !== q) minGap = Math.min(minGap, Math.hypot(o.x - q.x, o.y - q.y));
-                let why = facilityRoomIdAt(q.x, q.y) !== 'arena' ? 'out of the arena' : facilityHeightAt(q.x, q.y, F) < rp.hA - 0.01 ? 'down a terrace' : null;
-                for (let a = 0; a < 8 && !why; a++) { const x = q.x + Math.cos(a * Math.PI / 4) * 0.4, y = q.y + Math.sin(a * Math.PI / 4) * 0.4; if (!facilityStandOk(x, y)) why = 'by a wall'; else if (facilitySolidAt(x, y, F)) why = 'on a ' + facilitySolidAt(x, y, F).kind; }
-                if (why && bad.length < 6) bad.push(q.id + ' ' + why + ' at ' + q.x.toFixed(1) + ',' + q.y.toFixed(1)); }); }
-        const ms = Date.now() - t0;
-        const ports = _fp.portals.filter(p => p.room === 'arena'), ways = []; for (let i = 0; i < ports.length; i++) for (let j = i + 1; j < ports.length; j++) ways.push(!!facilityPath(ports[i].ax !== undefined ? ports[i].ax : ports[i].x, ports[i].ay !== undefined ? ports[i].ay : ports[i].y, ports[j].ax !== undefined ? ports[j].ax : ports[j].x, ports[j].ay !== undefined ? ports[j].ay : ports[j].y));
-        const o = { n: G.nodes.length, r0, minR, maxR, minDoor, minGap, far, bad, steps, maxStep, ms, ways: ways.join(), nPorts: ports.length, solidsSame: F.solids.length === solids, noSolid: R.every(q => !facilitySolidAt(q.x, q.y, F)), dirs: R.every(q => isFinite(q.dir)) };
-        /* near: it stops and faces you; the game stopped or a panel open: nobody moves; the test hook */
-        const q = R[0]; q.rim.rest = 0; __tick(30); const moving = Math.hypot(q.x - (o._x = q.x), 0) === 0; __at([q.x + 2, q.y]); const x0 = q.x, y0 = q.y; __tick(120); o.stops = Math.hypot(q.x - x0, q.y - y0) < 1e-9; o.faces = Math.abs(q.dir - Math.atan2(player.y - q.y, player.x - q.x)) < 1e-6; delete o._x;
-        __at([-999, -999]); for (const z of R) { z.rim.rest = 0; } const still = fn => { const b = R.map(z => [z.x, z.y]); fn(); __tick(300); return R.every((z, k) => z.x === b[k][0] && z.y === b[k][1]); };
-        o.moves = !still(() => {}); for (const z of R) z.rim.rest = 0;
-        invPanelOpen = true; o.panel = still(() => {}); invPanelOpen = false; gameState.running = false; o.stopped = still(() => {}); gameState.running = true;
-        circuitArenaFreeze(true); o.frozen = still(() => {}); circuitArenaFreeze(false); o.put = circuitArenaPut('carrier_flux', 0) && Math.hypot(__bot('carrier_flux').x - G.nodes[__bot('carrier_flux').rim.order[0]].x, 0) < 1e-9;
-        __at(p0); return o; })()`);
-    check('over 60000 steps with you away each of the four walks its own stretch of the rim: always the arena\'s floor at the rim\'s height (never down a terrace into the bowl), never on or against a lamp, boulder, drum, crate or wall, 3 tiles or more from every doorway and the ledge\'s landing, never on top of another robot', () => {
-        same(walk.bad.join(' | '), '', 'off the rim'); ok(walk.minR >= walk.r0 + 0.1 && walk.maxR <= walk.r0 + 3.6, 'tiles from the bowl\'s middle: ' + walk.minR.toFixed(2) + ' to ' + walk.maxR.toFixed(2) + ' (the terraces end at ' + walk.r0 + ')');
-        ok(walk.minDoor >= 3, 'nearest a doorway or the landing: ' + walk.minDoor.toFixed(2)); ok(walk.minGap >= 1.5, 'nearest two robots came: ' + walk.minGap.toFixed(2));
-        ok(walk.far.every(d => d > 2), 'how far each went from its start: ' + walk.far.map(d => d.toFixed(1)).join()); ok(walk.maxStep <= 0.0161, 'its pace, tiles a step: ' + walk.maxStep); ok(walk.dirs, 'a turn that is no number');
+    group('THE CARRIERS COME AND GO, TWO OUT AT A TIME, BY THEIR DOOR');
+    const HL = 'carrier_fire,carrier_ice,carrier_core,carrier_toxic,carrier_electric,carrier_flux';
+    const D = await boot(Q), go = D.J(`(function(){ const H = CIRCUIT.hall, F = _fp.F, C = circuitRobots().filter(q => q.def.hall), out = () => C.filter(q => !q.in).map(q => q.id).sort().join(), o = { ids: C.map(q => q.id).join(), start: out(), door: [facilityStandOk(..._ciHallAt(H.door.front)), !facilityStandOk(..._ciHallAt(-H.door.deep)), facilityZoneName && (__at(_ciHallAt(H.door.front)), facilityZoneName())] };
+        __at([-999, -999]); const Z = _ciZone('lab_hallway'), home = q => _ciIn(Z, q.homeX, q.homeY) && _ciClear(q.homeX, q.homeY) && _ciOpen(q.homeX, q.homeY, CIRCUIT.fightRoom); o.home = C.filter(q => !q.in).every(home); o.path = !!facilityPath(..._ciHallAt(H.door.front), 26, 31);
+        o.most = 0; o.step = 0; o.wall = []; o.shut = 0; o.turns = []; o.asksIn = 0; let wide = 0;
+        const run = (n, stop) => { for (let i = 0; i < n; i++) { const was = C.map(q => [q.x, q.y]); __tick(1); o.most = Math.max(o.most, C.filter(q => !q.in).length); wide = Math.max(wide, _ci.open);
+            C.forEach((q, k) => { o.step = Math.max(o.step, q.in ? 0 : Math.hypot(q.x - was[k][0], q.y - was[k][1])); const d = Math.hypot(q.x - H.door.x, q.y - H.door.y); if (!q.in && d > 1.1 && !facilityStandOk(q.x, q.y) && o.wall.length < 5) o.wall.push(q.id + ' ' + q.x.toFixed(1) + ',' + q.y.toFixed(1)); if (!q.in && d < 0.8 && Math.hypot(q.x - was[k][0], q.y - was[k][1]) > 0 && _ci.open < 0.7) o.shut++; }); if (stop && stop()) return i; } return -1; };
+        const beat = id => { const q = __bot(id); _ciHallBeaten(q); q.beaten = true; };
+        run(600); o.still = out();   /* (nobody beaten: the same two) */
+        for (const id of H.line.concat(H.line.slice(0, 1))) { beat(id); const n = run(9000, () => __bot(id).in && !C.some(q => q.pass) && C.filter(q => !q.in).length === 2); o.turns.push(id + '>' + (n < 0 ? 'NEVER' : out())); }
+        o.homes = C.filter(q => !q.in).every(home); o.wide = wide; run(400); o.closed = _ci.open; o.inPlace = C.filter(q => q.in).every(q => !facilityStandOk(q.x, q.y));
+        /* one behind the door is not asked, not challenged, not tapped */
+        const K = C.find(q => q.in), P = [player.x, player.y]; __at([K.x + 1, K.y + 0.6]); __tick(5); o.hidden = [circuitChallenge(K.id, true), circuitAsking() === K, circuitTap(..._ciScreen(K, 40))].join(); __at(P);
+        /* a panel open, the game stopped: nobody goes through */
+        beat(C.find(q => !q.in).id); run(CIRCUIT.hall.stay + 200, () => C.some(q => q.pass)); const w = C.find(q => q.pass), hold = () => { const x = w.x, y = w.y; __tick(120); return w.x === x && w.y === y; };
+        gameState.running = false; o.stopped = hold(); gameState.running = true; _ci.active = { r: null }; o.fight = (() => { const x = w.x, y = w.y; for (let i = 0; i < 60; i++) _ciHallTick(); return w.x === x && w.y === y; })(); _ci.active = null; o.on = !hold(); return o; })()`);
+    check('two in the Main Hallway from the start, TOASTY and the ICE CARRIER, each on a spot with room for a battle; the other four behind the door, on the wall of the way to the Observation Deck, whose front is open floor joined to the hallway', () => {
+        same(go.ids, HL, 'the six Carriers'); same(go.start, 'carrier_fire,carrier_ice', 'out at the start'); same(go.home, true, 'their spots'); same(JSON.stringify(go.door), '[true,true,"Way to the Observation Deck"]', 'before the door, behind it, where it is'); same(go.path, true, 'a way to the hallway'); same(go.still, go.start, 'nobody beaten: the same two');
     });
-    check('it is cheap: the rim\'s net is made once (' + walk.n + ' points), and 60000 steps of all four took ' + walk.ms + ' ms here', () => { ok(walk.n > 100, 'the net: ' + walk.n); ok(walk.ms < 20000, walk.ms + ' ms'); });
-    check('a robot is no obstacle and blocks no doorway: it adds no solid, where it stands is open floor, and there is a way between every two of the arena\'s doorways', () => {
-        ok(walk.solidsSame && walk.noSolid, 'a solid'); ok(walk.nPorts >= 3, 'the arena\'s doorways: ' + walk.nPorts); ok(walk.ways.split(',').every(w => w === 'true'), 'ways between doorways: ' + walk.ways);
+    check('one you beat goes in by the door and the next in the line comes out to a spot of its own, one after another through all six and round again; never more than two out; never through a wall but at the door, and that open', () => {
+        same(go.turns.join(' '), 'carrier_fire>carrier_core,carrier_ice carrier_ice>carrier_core,carrier_toxic carrier_core>carrier_electric,carrier_toxic carrier_toxic>carrier_electric,carrier_flux carrier_electric>carrier_fire,carrier_flux carrier_flux>carrier_fire,carrier_ice carrier_fire>carrier_core,carrier_ice', 'beaten > who is out then');
+        same(go.most, 2, 'the most out at once'); same(go.wall.join(' | '), '', 'in a wall'); same(go.shut, 0, 'steps through a shut door'); ok(go.wide > 0.95, 'the door opened: ' + go.wide); same(go.closed, 0, 'and shut again'); same(go.homes, true, 'their spots'); same(go.inPlace, true, 'the others behind the wall'); ok(go.step <= 0.0501, 'tiles a step: ' + go.step);
     });
-    check('with you near it stops and turns to you; while a panel is open or the game is stopped nobody moves; the test hook holds them and puts one on a point', () => {
-        same(JSON.stringify([walk.stops, walk.faces]), '[true,true]', 'near: stopped, facing you'); same(walk.moves, true, 'left alone they move');
-        same(JSON.stringify([walk.panel, walk.stopped, walk.frozen, walk.put]), '[true,true,true,true]', 'a panel, the game stopped, frozen, put');
+    check('one behind the door cannot be asked, challenged or tapped; nobody goes through it while a challenge is on or the game is stopped', () => { same(go.hidden, 'false,false,false', 'hidden'); same(JSON.stringify([go.stopped, go.fight, go.on]), '[true,true,true]', 'stopped, a fight, then on'); });
+    const S1 = await boot(Q); S1.run(`__beat('carrier_fire'); facilitySaveWrite();`);
+    const S2 = await boot(Q, snap(S1)), sv = S2.J(`({ line: circuitHallLine().join(), out: circuitRobots().filter(q => q.def.hall && !q.in).map(q => q.id).join(), at: circuitRobots().filter(q => q.def.hall && !q.in).every(q => facilityRoomIdAt(q.x, q.y) === 'lab_hallway' && !q.pass) })`);
+    const mal = JSON.parse(S1.store.getItem(SAVE)); mal.crob.line = ['carrier_flux', 'nobody', 7, 'carrier_flux', 'brak']; const S3 = await boot(Q, { [SAVE]: JSON.stringify(mal) });
+    check('the save keeps the line: loaded, the next two are out in the hallway at once; a malformed line: each Carrier once, what makes sense first', () => {
+        same(sv.line, 'carrier_ice,carrier_core,carrier_toxic,carrier_electric,carrier_flux,carrier_fire', 'the line'); same(sv.out + ':' + sv.at, 'carrier_ice,carrier_core:true', 'out');
+        same(S3.J('circuitHallLine().join()'), 'carrier_flux,' + HL.replace(',carrier_flux', ''), 'the malformed one');
     });
 
     group('THE CHALLENGE CARD, A WIN, THE STAGES');
-    const card = A.J(`(function(){ const q = __bot('carrier_core'); dialogueClear(); __at([q.x + 1.2, q.y]); __tick(2); const asks = () => circuitAsking() === q && dialogueLines().length === 1 && dialogueLines()[0].text === CIRCUIT.lines.carrier_core.hello, open = asks(); const x0 = q.x; __tick(600); const held = q.x === x0 && asks();
+    const card = A.J(`(function(){ circuitHallPut('carrier_core'); const q = __bot('carrier_core'); dialogueClear(); __at([q.x + 1.2, q.y]); __tick(2); const asks = () => circuitAsking() === q && dialogueLines().length === 1 && dialogueLines()[0].text === CIRCUIT.lines.carrier_core.hello, open = asks(); const x0 = q.x; __tick(600); const held = q.x === x0 && asks();
         const x1 = q.x + 30, y1 = q.y; __at([x1, y1]); __tick(3); const closed = !circuitAsking() && !dialogueLines().some(l => l.group === 'circuit:ask'), far = [circuitTap(..._ciScreen(q, 40)), circuitActive()].join(); __at([q.x + 1.2, q.y]); __tick(3); const back = circuitAsking() === q;
         const p = _ciScreen(q, 40), tap = circuitTap(p[0], p[1]), html = _ci.el ? String(_ci.el.innerHTML) : '', locked = [circuitActive(), _ci.prompt === q, !!circuitAsking()].join(); _ciRecall(q); _ci.active = null; _ciVsStop(); circuitPrompt(null); dialogueClear(); return { tap, open, html, held, closed, far, back, locked }; })()`);
     check('near one it asks and stands still, its words staying (THE ROBOTS TALK FIRST, the owner, 2026-12-26); they go when you walk off and come back with you; a tap on it from afar starts nothing; near, the fight: its VS bars with its name and STAGE 1 OF 4, no line-up or prize under it (the owner, 2026-12-18), nothing to press', () => {
@@ -103,32 +100,32 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         ok(/CORE \u00b7 CHALLENGER \u00b7 STAGE 1 OF 4<\/i><h3>CORE CARRIER</.test(card.html), 'its stage over its name (the challenge\'s two bars, build 2026-11-17lg): ' + card.html); ok(!/SENDS OUT|A WIN|SHARDS/.test(card.html), 'nothing under its name: ' + card.html);
         ok(!/<button/.test(card.html), 'no button on them');
     });
-    const duel = A.J(`(function(){ const q = __bot('carrier_core'), o = {}; circuitArenaPut('carrier_core', 0.5); const rx = q.x, ry = q.y; __at([q.x + 1.2, q.y]); __tick(2); const px = player.x, py = player.y, sq = followers.map(f => [f, f.x, f.y]), others = circuitArenaRobots().filter(z => z !== q).map(z => [z, z.x, z.y]);
-        const sh = shardCount; circuitChallenge('carrier_core'); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); __tick(30);
+    const duel = A.J(`(function(){ const q = __bot('carrier_core'), o = {}; circuitHallPut('carrier_core'); const rx = q.x, ry = q.y; __at([q.x + 1.2, q.y]); __tick(2); const px = player.x, py = player.y, sq = followers.map(f => [f, f.x, f.y]);
+        const sh = shardCount; circuitChallenge('carrier_core'); const others = circuitRobots().filter(z => z !== q && z.def.hall).map(z => [z, z.x, z.y, z.in]); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); __tick(30);
         o.battle = cardBattlePhase(); o.room = facilityRoomIdAt(player.x, player.y); const st = battleStageState(); o.look = st.look ? [st.look.room, st.look.bowl].join() : null; o.forms = q.forms.map(f => f.evolved + ':' + f.level).join(); o.robotOn = facilityRoomIdAt(q.x, q.y); o.rob = _cb.rob ? [_cb.rob.id, _cb.rob.style, _cb.rob.P.prey].join() : null;
         o.deck = _cb.rob ? (_cb.rob.en.pool.length + _cb.rob.en.hand.length + [..._cb.rob.en.on.values()].reduce((n, L) => n + L.length, 0)) + ':' + (_cb.rob.tc.pool.length + _cb.rob.tc.hand.length) : null;   /* (its energy, in its deck, its bank and on its forms, and its cards) */
-        o.othersStill = others.every(([z, x, y]) => z.x === x && z.y === y); o.ward0 = equipOwns('ward_core');
+        o.othersStill = others.every(([z, x, y, i]) => z.in === i && !z.pass && (z.id === 'carrier_fire' ? facilityRoomIdAt(z.x, z.y) === 'lab_hallway' : z.x === x && z.y === y)); o.ward0 = equipOwns('ward_core');
         __win(q); o.after = cardBattlePhase(); o.back = +Math.hypot(player.x - px, player.y - py).toFixed(4); o.robotBack = +Math.hypot(q.x - rx, q.y - ry).toFixed(4); o.squadBack = sq.every(([f, x, y]) => f.dead || Math.hypot(f.x - x, f.y - y) < 0.01);
         o.paid = __pays.join(); o.packs = __packs; o.ward = equipOwns('ward_core'); o.beaten = [q.beaten, circuitArenaBeat('carrier_core'), circuitArenaStage()].join(); o.notice = [floatingTexts.some(t => /\\+\\u25c610 SHARDS/.test(t.text)), (_ci.notes || []).some(t => /\\+\\u25c610 SHARDS \\u00b7 CORE CARRIER \\u00b7 STAGE 1 OF 4/.test(t.text))].join();   /* (it waits under the pack's reveal) */
         o.mk = marketRecord(marketRobotKey('carrier_core')); o.saved = JSON.parse(localStorage.getItem('${SAVE}')).crob;
-        __at([-999, -999]); q.rim.rest = 0; const x1 = q.x, y1 = q.y; __tick(200); o.reveal = [typeof cardsPanelOpen !== 'undefined' && !!cardsPanelOpen, q.x === x1 && q.y === y1].join(); cardsPanelOpen = false;   /* (the pack's reveal is a panel: nobody moves under it) */ __tick(2); o.said = floatingTexts.some(t => /\\+\\u25c610 SHARDS \\u00b7 CORE CARRIER/.test(t.text)); __tick(400); o.roamsOn = Math.hypot(q.x - x1, q.y - y1) > 0.5 && facilityRoomIdAt(q.x, q.y) === 'arena';
-        circuitArenaPut('carrier_core', 0.5); __pays.length = 0; __beat('carrier_core'); o.again = [__pays.join(), __packs, circuitArenaStage()].join();
+        __at([-999, -999]); const x1 = q.x, y1 = q.y; __tick(200); o.reveal = [typeof cardsPanelOpen !== 'undefined' && !!cardsPanelOpen, q.x === x1 && q.y === y1].join(); cardsPanelOpen = false;   /* (the pack's reveal is a panel: nobody moves under it) */ __tick(2); o.said = floatingTexts.some(t => /\\+\\u25c610 SHARDS \\u00b7 CORE CARRIER/.test(t.text)); __tick(CIRCUIT.hall.stay + 200); o.roamsOn = !!q.pass && !q.pass.out && Math.hypot(q.x - x1, q.y - y1) > 0.5;
+        circuitHallPut('carrier_core'); __pays.length = 0; __beat('carrier_core'); o.again = [__pays.join(), __packs, circuitArenaStage()].join();
         circuitPrompt(q); o.card2 = String(_ci.el.innerHTML); circuitPrompt(null); return o; })()`);
-    check('a duel with one is a card battle on the battle stage\'s round court (the arena\'s look), its one form out at level 4 with its stage 1 deck (10 energy, 10 tactic cards: rebuilt like the starters, 2026-12-20; it was 10 and 4), the robot on the stage, the other three held still; won, everyone is back where they stood and it roams on', () => {
-        same(JSON.stringify([duel.battle, duel.room, duel.look, duel.robotOn]), '["on","battle_stage","arena,true","battle_stage"]', 'on, on the stage, the arena\'s bowl look, the robot there');
-        same(duel.forms, 'jellyram:4', 'its form'); same(duel.rob, 'carrier_core,core,avenge', 'its cards\' side'); same(duel.deck, '10:10', 'its deck'); same(duel.othersStill, true, 'the others moved during the battle');
+    check('a duel with one is a card battle on the battle stage in the hallway\'s look (the arena\'s round court till 2026-12-29), its one form out at level 4 with its stage 1 deck (10 energy, 10 tactic cards: rebuilt like the starters, 2026-12-20; it was 10 and 4), the robot on the stage, nobody through the door meanwhile; won, everyone is back where they stood, and it goes in by its door', () => {
+        same(JSON.stringify([duel.battle, duel.room, duel.look, duel.robotOn]), '["on","battle_stage","lab_hallway,false","battle_stage"]', 'on, on the stage, the hallway\'s look, the robot there');
+        same(duel.forms, 'jellyram:4', 'its form'); same(duel.rob, 'carrier_core,core,avenge', 'its cards\' side'); same(duel.deck, '10:10', 'its deck'); same(duel.othersStill, true, 'who is out changed during the battle');
         same(JSON.stringify([duel.back, duel.robotBack, duel.squadBack, duel.reveal, duel.roamsOn]), '[0,0,true,"true,true",true]', 'you, it and your squad back; held while the pack\'s reveal is open; then it roams on');
     });
     check('the first win pays ◆10 (said on the screen), the booster pack and CORE\'s ward once, is kept in the save at once and rated by the card market; a rematch pays ◆10 again and nothing else, its challenge then says BEATEN', () => {
         same(JSON.stringify([duel.ward0, duel.paid, duel.packs, duel.ward, duel.beaten, duel.notice]), '[false,"10",1,true,"true,true,1","false,true"]', 'no ward before; 10 shards, one pack, the ward; beaten at stage 1; the notice waiting under the pack\'s reveal'); same(duel.said, true, 'the notice, once the reveal is closed');
-        same(JSON.stringify(duel.saved), JSON.stringify({ beaten: ['carrier_core'], stage: 1, beat: ['carrier_core'], stages: {}, prize: [] }), 'the save'); ok(duel.mk && duel.mk.l === 1, 'the market\'s record: ' + JSON.stringify(duel.mk));
+        same(JSON.stringify(duel.saved), JSON.stringify({ beaten: ['carrier_core'], stage: 1, beat: ['carrier_core'], stages: {}, prize: [], line: ['carrier_fire', 'carrier_ice', 'carrier_toxic', 'carrier_electric', 'carrier_flux', 'carrier_core'] }), 'the save'); ok(duel.mk && duel.mk.l === 1, 'the market\'s record: ' + JSON.stringify(duel.mk));
         same(duel.again, '10,1,1', 'the rematch: 10 shards, still one pack, still stage 1'); ok(/STAGE 1 OF 4 \u00b7 BEATEN</.test(duel.card2), 'its challenge after: ' + duel.card2);
     });
     const stages = A.J(`(function(){ const o = { rows: [] }, ids = '${IDS}'.split(',');
         const plain = () => { CIRCUIT_DECK88.on = true; const L = CIRCUIT.robots.map(r => circuitDeckOf(r.id).tactics.filter(cardIsD8).length >= 8); CIRCUIT_DECK88.on = false; return L.every(Boolean) ? 'all' : L.some(Boolean) ? 'some' : 'none'; };   /* (DOUBLE EIGHT till each of the four is beaten three times: eight or more of its fourteen cards the brand's, the rest its element's signature cards since 2026-12-28, tests/deck88.js) */
         const row = () => ({ plain: plain(), stage: circuitArenaStage(), pay: circuitArenaShards(), bots: ids.map(id => { const U = circuitLineup(__bot(id)), D = circuitDeckOf(id); return { n: U.forms.length, lv: U.level, forms: U.forms.join('+'), full: __bot(id).full, en: D.energy.length, tc: D.tactics.length, cards: D.tactics.slice().sort().join() }; }) });
         o.rows.push(row()); o.three = []; __beat('carrier_toxic'); __beat('carrier_electric'); o.three = [circuitArenaStage(), ids.map(circuitArenaBeat).join()];
-        __pays.length = 0; __beat('carrier_flux'); cardsPanelOpen = false; __tick(2); o.up = [circuitArenaStage(), ids.map(circuitArenaBeat).join(), __pays.join(), floatingTexts.some(t => /THE ARENA \\u00b7 STAGE 2 OF 4/.test(t.text))]; o.rows.push(row());
+        __pays.length = 0; __beat('carrier_flux'); cardsPanelOpen = false; __tick(2); o.up = [circuitArenaStage(), ids.map(circuitArenaBeat).join(), __pays.join(), floatingTexts.some(t => /CORE, TOXIC, ELECTRIC, FLUX \\u00b7 STAGE 2 OF 4/.test(t.text))]; o.rows.push(row());
         const q = __challenge('carrier_toxic'); o.s2 = q.forms.map(f => f.evolved + ':' + f.level).join(); o.s2deck = _cb.rob.tc.pool.length + _cb.rob.tc.hand.length; __win(q);
         __pays.length = 0; for (let s = 2; s <= 4; s++) { for (const id of ids) { if (circuitArenaBeat(id)) continue; __beat(id); } if (s < 4) o.rows.push(row()); } o.pays = __pays.slice(); o.packs = __packs; o.wards = ['core', 'toxic', 'electric', 'flux'].map(e => equipOwns('ward_' + e)).join();
         __pays.length = 0; for (const id of ids) __beat(id); o.last = [circuitArenaStage(), ids.map(circuitArenaBeat).join(), __pays.join('+'), __packs];
@@ -149,7 +146,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
     });
     check('wins at stage 2, 3 and 4 pay ◆20, ◆30 and ◆40; the pack and ward were paid once a robot (four packs, four wards); at stage 4 all four beaten again stay at stage 4, each win ◆40', () => {
         same(stages.pays.join(), '20,20,20,30,30,30,30,40,40,40,40', 'the wins\' shards (the Toxic Carrier\'s stage 2 win was the check above)'); same(stages.packs + '|' + stages.wards, '4|true,true,true,true', 'packs and wards');
-        same(JSON.stringify(stages.last), '[4,"true,true,true,true","40+40+40+40",4]', 'stage 4, all beaten, 160 shards, no more packs'); same(JSON.stringify(stages.saved), JSON.stringify({ beaten: IDS.split(','), stage: 4, beat: IDS.split(','), stages: {}, prize: IDS.split(',').map(id => id + ':3').concat(IDS.split(',').map(id => id + ':4')) }), 'the save');
+        same(JSON.stringify(stages.last), '[4,"true,true,true,true","40+40+40+40",4]', 'stage 4, all beaten, 160 shards, no more packs'); same(JSON.stringify(Object.assign({}, stages.saved, { line: undefined })), JSON.stringify({ beaten: IDS.split(','), stage: 4, beat: IDS.split(','), stages: {}, prize: IDS.split(',').map(id => id + ':3').concat(IDS.split(',').map(id => id + ':4')) }), 'the save');
     });
 
     group('THE SAVE');
@@ -159,8 +156,8 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
     const load = L.J(`(function(){ const o = { stage: circuitArenaStage(), beat: '${IDS}'.split(',').map(circuitArenaBeat).join(), beaten: circuitRobots().map(q => q.id + ':' + q.beaten).join(), n: circuitRobots().length };
         const r = __bot('carrier_fire'), b = __packs, w = equipOwns('ward_fire'); circuitChallenge('carrier_fire', true); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); __win(r); o.firePacks = __packs - b;
         __pays.length = 0; __beat('carrier_core'); o.core = [__packs - b, __pays.join()].join(); __beat('carrier_electric'); o.el = __packs - b; __beat('carrier_flux'); o.up = circuitArenaStage(); return o; })()`);
-    check('the save keeps every robot beaten once, the arena\'s stage and who is beaten at it, in one field (crob) of the game\'s own save (43 fields since the casino\'s credits, 2026-12-18)', () => {
-        same(JSON.stringify(fire.save), JSON.stringify({ beaten: ['carrier_core', 'carrier_toxic', 'carrier_fire'], stage: 1, beat: ['carrier_core', 'carrier_toxic'], stages: { carrier_fire: 2 }, prize: [] }), 'the save'); same(JSON.stringify([fire.packs, fire.beaten, fire.key, fire.fields]), '[1,true,true,45]', 'Toasty\'s first win, the key, the fields');
+    check('the save keeps every robot beaten once, the arena\'s stage and who is beaten at it, in one field (crob) of the game\'s own save (46 fields since the company challenges, 2026-12-28)', () => {
+        same(JSON.stringify(Object.assign({}, fire.save, { line: undefined })), JSON.stringify({ beaten: ['carrier_core', 'carrier_toxic', 'carrier_fire'], stage: 1, beat: ['carrier_core', 'carrier_toxic'], stages: { carrier_fire: 2 }, prize: [] }), 'the save'); same(JSON.stringify([fire.packs, fire.beaten, fire.key, fire.fields]), '[1,true,true,46]', 'Toasty\'s first win, the key, the fields');
     });
     check('loaded, the stage and the beaten are as they were; THE FIRST WIN IS NOT PAID TWICE (until 2026-12-18 a robot\'s `beaten` was not saved, and a reload paid its pack and ward again): Toasty and the Core Carrier, beaten again, give no pack, the Core Carrier its ◆10; the two not yet beaten give theirs, and the fourth moves all up', () => {
         same(JSON.stringify([load.n, load.stage, load.beat]), '[10,1,"true,true,false,false"]', 'loaded'); ok(/carrier_fire:true/.test(load.beaten) && /carrier_ice:false/.test(load.beaten) && /carrier_core:true/.test(load.beaten) && /carrier_flux:false/.test(load.beaten), 'beaten once: ' + load.beaten);
@@ -187,7 +184,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
     const Z = await boot(Q);
     const HOOK = `globalThis.__outs = []; globalThis.__given = {}; { const cw = circuitWon, ea = energyAdd; let inWon = false; energyAdd = function (el, n) { const ok = ea.apply(this, arguments); if (ok && inWon) __given[el] = (__given[el] || 0) + n; return ok; }; circuitWon = function () { inWon = true; try { const o = cw.apply(this, arguments); __outs.push(o); return o; } finally { inWon = false; } }; }   /* (__given: the energy cards the win itself gives; a first win's pack deals energy cards of its own) */`;
     Z.run(`${HOOK}
-        globalThis.__solo = function (id) { if (typeof dialogueClear === 'function') dialogueClear(); const r = __bot(id); __at([r.x + 1.2, r.y]); __tick(2); circuitChallenge(id, true); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1);
+        globalThis.__solo = function (id) { if (typeof dialogueClear === 'function') dialogueClear(); circuitHallPut(id); const r = __bot(id); __at([r.x + 1.2, r.y]); __tick(2); circuitChallenge(id, true); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1);
             const o = { forms: r.forms.map(f => f.evolved + ':' + f.level).join(), deck: _cb.rob ? _cb.rob.tc.pool.length + _cb.rob.tc.hand.length : null }; __outs.length = 0; __win(r); cardsPanelOpen = false; __tick(3); o.out = __outs[0] || null; return o; };`);
     const rew = Z.J(`(function(){ const o = {}, n0 = followers.length; followers.slice(1).forEach(f => { f.dead = true; f.deathProcessed = true; }); followers = followers.slice(0, 1);   /* (one follower: the old rule would have given an egg) */
         dialogueClear(); const a = __solo('carrier_core'); o.first = a.out; o.en = __given.core; o.line = [_dlgCur].concat(_dlgQueue).filter(Boolean).map(l => l.text || (l.pages && l.pages[0])).filter(t => /Try my element sometime/.test(t || '')).length;

@@ -113,7 +113,7 @@ function toPick(G, rnd) {
             opts: _sfEvolveOpts(f, energyHeldElements()).length, obj: objectiveCurrent().key, ob: [objectiveCurrent().body, objectiveCurrent().hint], hint: circuitTutorialHint(), save: facilitySaveCollect().ctut, uid: followerUid(f), stored: JSON.parse(localStorage.getItem('${SAVE}') || 'null') }; })()`);
         same(r.lines.join(' | '), 'crystal:' + L.picked + ' | crystal:' + L.go, 'the lines'); same(L.picked, 'It picked you. Good instinct. But nobody walks onto my stage in their first form.', 'the line at the pick (approved, the owner, 2026-12-12: "Keep all 3 sentences")');
         same(JSON.stringify([r.feed, r.ev, r.st, r.st1, r.gift, r.choose, r.opts]), '[false,null,0,0,0,false,0]', 'no box to feed it, its form, no card given, none after, the Crystal\'s cards, CHOOSE ITS EVOLUTION, its roster card\'s choices');
-        same(JSON.stringify([r.obj, r.hint]), '["ct:carrier","CHALLENGE TOASTY IN THE SERVER ROOM"]', 'the quest box, the hint'); same(r.ob.join(' / '), 'CHALLENGE TOASTY, THE FIRE CARRIER, IN THE SERVER ROOM. / ONE EGG AGAINST ONE. WALK UP TO HIM. WHEN HE ASKS, TAP HIS WORDS.', 'its words');
+        same(JSON.stringify([r.obj, r.hint]), '["ct:carrier","CHALLENGE TOASTY IN THE MAIN HALLWAY"]', 'the quest box, the hint'); same(r.ob.join(' / '), 'CHALLENGE TOASTY, THE FIRE CARRIER, IN THE MAIN HALLWAY. / ONE EGG AGAINST ONE. WALK UP TO HIM. WHEN HE ASKS, TAP HIS WORDS.', 'its words');
         same(JSON.stringify(r.save), JSON.stringify({ beat: 'carrier', uid: r.uid }), 'the save'); same(JSON.stringify(r.stored && r.stored.ctut), JSON.stringify(r.save), 'written to storage at the beat');
     });
     const storeCarrier = { [SAVE]: G.store.getItem(SAVE) };
@@ -166,8 +166,8 @@ function toPick(G, rnd) {
         ok(e1.d <= 2.6 && e1.stand, 'it landed ' + e1.d.toFixed(2) + ' tiles from you, standing: ' + e1.stand); same(JSON.stringify([e1.sac, e1.card]), '[true,1]', 'sacrifice on, its fire card');
     });
     check('then on to the next Carrier: the Crystal\'s line, the hint and quest box to the Ice Carrier in the Experiment Lab; Toasty\'s box gone and it free to stroll; saved at the beat, both followers in the save', () => {
-        same(e1.lines.join(' | '), '', 'no line (the Crystal\'s line 3 cut, the owner, 2026-12-12: the quest box points the way)'); same(L.next, undefined, 'the cut line is gone from the code'); same(JSON.stringify([e1.beat, e1.hint, e1.gift, e1.held, e1.save, e1.nsaved]), '["next","CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB",null,false,"next",2]', 'the beat, the hint, the box, the robot, the save');
-        same(e1.obj, 'ct:next / CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB. / TWO EGGS AGAINST TWO. WALK UP TO IT. WHEN IT ASKS, TAP ITS WORDS.', 'the quest box');
+        same(e1.lines.join(' | '), '', 'no line (the Crystal\'s line 3 cut, the owner, 2026-12-12: the quest box points the way)'); same(L.next, undefined, 'the cut line is gone from the code'); same(JSON.stringify([e1.beat, e1.hint, e1.gift, e1.held, e1.save, e1.nsaved]), '["next","CHALLENGE THE ICE CARRIER IN THE MAIN HALLWAY",null,false,"next",2]', 'the beat, the hint, the box, the robot, the save');
+        same(e1.obj, 'ct:next / CHALLENGE THE ICE CARRIER IN THE MAIN HALLWAY. / TWO EGGS AGAINST TWO. WALK UP TO IT. WHEN IT ASKS, TAP ITS WORDS.', 'the quest box');
     });
 
     group('BATTLE 2 · THE ICE CARRIER: EGGS, 2 AGAINST 2, ONE EVOLVED MID-FIGHT BY AN ENERGY CARD (the owner: "It spends an energy card")');
@@ -465,7 +465,7 @@ function toPick(G, rnd) {
         const g = LD.egg1.J(`(function(){ const r = circuitRobots().find(q => q.id === 'carrier_fire'); __at(_ctStand(r.x + 1.5, r.y)); __tick(1); const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:gift:carrier_fire'); return B ? B.choices.map(c => c.label).join() : null; })()`);
         const c = LD.choose.J(`(function(){ __at(circuitTutorialSpots().stage); __tick(1); const F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'); return F ? F.pages.join(' ') + '|' + F.choices[0].label : null; })()`);
         same(g, 'BRAWLER,MAGE,TECHNICIAN', 'the egg'); same(c, 'Feed it this.|CHOOSE ITS EVOLUTION', 'the evolve');
-        same([LD.carrier.J('circuitTutorialHint()'), LD.next.J('circuitTutorialHint()'), LD.done.J('circuitTutorialHint()')].join(' / '), 'CHALLENGE TOASTY IN THE SERVER ROOM / CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB / ', 'the hints');
+        same([LD.carrier.J('circuitTutorialHint()'), LD.next.J('circuitTutorialHint()'), LD.done.J('circuitTutorialHint()')].join(' / '), 'CHALLENGE TOASTY IN THE MAIN HALLWAY / CHALLENGE THE ICE CARRIER IN THE MAIN HALLWAY / ', 'the hints');
     });
     // A GAME THAT HAS THE OLD STARTER ALREADY (the owner, 2026-12-19: "Nothing changes for them"): saved at the evolve by a build before the three starters (its decks' record names no starter), it is offered no pick
     const oldChoose = JSON.parse(storeChoose[SAVE]); oldChoose.decks = { v: 1, tactics: Object.assign({}, G.J('TACTIC_START')), decks: [], use: 0 };
@@ -481,7 +481,7 @@ function toPick(G, rnd) {
     const LE = await boot('?hexfloor&engine=3d&battles=cards&instinct', { [SAVE]: JSON.stringify(oldEvolve) }), LW = await boot('?hexfloor&engine=3d&battles=cards&instinct', { [SAVE]: JSON.stringify(oldWon) });
     check('a game saved at the old evolve (FEED IT before the first match: superseded) comes back on the way to Toasty, its follower unevolved, no box; one saved at the old end ("won") stays passed (untouched)', () => {
         const e = LE.J(`({ beat: circuitTutorialBeat(), ev: followers.map(f => f.evolved || null).join(), feed: dialogueLines().some(l => /^ctut:feed/.test(l.key || '')), hint: circuitTutorialHint() })`), w = LW.J(q);
-        same(JSON.stringify(e), JSON.stringify({ beat: 'carrier', ev: '', feed: false, hint: 'CHALLENGE TOASTY IN THE SERVER ROOM' }), 'the old evolve');
+        same(JSON.stringify(e), JSON.stringify({ beat: 'carrier', ev: '', feed: false, hint: 'CHALLENGE TOASTY IN THE MAIN HALLWAY' }), 'the old evolve');
         same(JSON.stringify([w.beat, w.on, w.n, w.hint]), '["won",false,1,""]', 'the old end');
     });
     const OLD = JSON.parse(SKIP.J(`(function(){ facilitySaveWrite(); return localStorage.getItem('${SAVE}'); })()`) || 'null');
@@ -531,7 +531,7 @@ function toPick(G, rnd) {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         same(R.three, 'three', 'the beat at the ring'); ok(R.shown < 200, 'the three never landed'); same(R.drawn, 'true,true,true', 'drawn');
         ok(R.picked < 600, 'none picked you'); same(R.f, '8,,true,true,true', 'its level, form, in your squad, by you (' + R.d + ' tiles), drawn'); same(R.feed, false, 'no box to feed it');
-        same(R.after, 'carrier,false,CHALLENGE TOASTY IN THE SERVER ROOM', 'the beat, its form, the hint'); same(R.b1, ',8,quillstone,true|1', 'battle 1: its egg (form, level, what it grows into, drawn), your followers');
+        same(R.after, 'carrier,false,CHALLENGE TOASTY IN THE MAIN HALLWAY', 'the beat, its form, the hint'); same(R.b1, ',8,quillstone,true|1', 'battle 1: its egg (form, level, what it grows into, drawn), your followers');
     });
 
     // THE PICK'S PANEL IN A REAL BROWSER at 1024 x 768 (the owner, 2026-12-20: "show the cards within them in a small expandable format"): a new game put at the pick; the panel measured shut, a row

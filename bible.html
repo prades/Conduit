@@ -950,8 +950,8 @@
           <td><span class="n" data-k="circuitDeckOf(&quot;salvage&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;salvage&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;salvage&quot;, 1).tactics.length">10</span> tactic cards</td>
           <td><b>COLLECTOR.</b> Fast at first: its DEADWEIGHT rolls at the one of yours nearest it, the other two go for one that is BLEEDING, and nobody blocks. Once you have beaten him <b>twice</b> he plays a longer, defensive game (the owner, 2026-12-28: “after 2 wins”): each goes for the one of yours that struck it, none steps more than <span class="n" data-k="CIRCUIT_PLAY.metal.late.play.line">2</span> hexes from where it began, the hurt one blocks, and DEADWEIGHT hammers cards on as PLATES before it strikes. He stands in The Underground, next door to Brak. His first defeat gives a METAL egg and puts METAL's cards in the packs and the shop.</td></tr>
       </table></div>
-      <p><b>The arena's four</b> (the owner, 2026-12-18: “create a basic tier of interactable, duelable robots within the circuit and arena.”; “One per missing element”, “Arena rim, they roam”).
-        They roam the rim of <a href="#world-arena">the arena</a>'s bowl, each a stretch of its own. Their decks are the agent's, provisional; the owner plays them first.</p>
+      <p><b>The four that share a stage</b> (the owner, 2026-12-18: “create a basic tier of interactable, duelable robots within the circuit and arena.”; “One per missing element”, “Scalable they get tougher decks as you beat them”).
+        Beat all four at a stage and all four move up. Their decks are the agent's, provisional; the owner plays them first.</p>
       <div class="tw"><table>
         <tr><th>Robot</th><th>Element</th><th>Its three followers</th><th>Its style, as coded</th></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[6].name">CORE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[6].style)">CORE</span></td>
@@ -999,10 +999,10 @@
       <ol>
         <li><b>The opening.</b> A new game starts in the Crystal's great hall, the Crystal mid-speech. No dark screen, no follower. A small hint teaches moving: you walk to the lit ring.</li>
         <li><b>The pick.</b> Three creatures hop out of the Crystal, random each game; one hops over and picks you. It is yours, at level <span class="n" data-k="CIRCUIT_TUTORIAL.level">8</span>, in its first form.</li>
-        <li><b>Battle 1: the Fire Carrier</b>, in <span class="n" data-k="CIRCUIT_TUTORIAL.matches.carrier.room">THE SERVER ROOM</span>. Eggs,
+        <li><b>Battle 1: the Fire Carrier</b>, in <span class="n" data-k="CIRCUIT_TUTORIAL.matches.carrier.room">THE MAIN HALLWAY</span>. Eggs,
           <span class="n" data-k="CIRCUIT_TUTORIAL.matches.carrier.vs">1</span> against 1, at your follower's level. Its lesson: moving, attacking and energy.</li>
         <li><b>Its egg.</b> Beaten, it waits with one of its eggs: you choose its class, BRAWLER, MAGE or TECHNICIAN. A fire egg hops over. That is follower 2.</li>
-        <li><b>Battle 2: the Ice Carrier</b>, in <span class="n" data-k="CIRCUIT_TUTORIAL.matches.next.room">THE EXPERIMENT LAB</span>. Eggs,
+        <li><b>Battle 2: the Ice Carrier</b>, in <span class="n" data-k="CIRCUIT_TUTORIAL.matches.next.room">THE MAIN HALLWAY</span>. Eggs,
           <span class="n" data-k="CIRCUIT_TUTORIAL.matches.next.vs">2</span> against 2. Its lesson: planning a turn. From its round
           <span class="n" data-k="CIRCUIT_TUTORIAL.matches.next.evolveRound">2</span> it evolves one of its eggs with an energy card, and the Crystal says:
           “<span class="n" data-k="CIRCUIT_TUTORIAL.lines.evolving">Watch that egg! One energy card, and it evolves. Your turn comes after this match.</span>”</li>
@@ -1125,14 +1125,14 @@
       <div class="tw"><table>
         <tr><th>Area</th><th>What is there</th></tr>
         <tr><td>The Crystal Chamber</td><td>The Crystal on its hex, its consoles against the walls. The tutorial opens here; a squad that falls comes back here.</td></tr>
-        <tr><td>The Server Room</td><td>Three short rows of server racks. The Fire Carrier walks here. The main power junction stands lit, as decoration.</td></tr>
+        <tr><td>The Server Room</td><td>Three short rows of server racks. The main power junction stands lit, as decoration.</td></tr>
         <tr><td>The Card Shop</td><td>Shelves of booster packs, sealed boxes, cut-out displays, the counter and the Stocker (<a href="#cards-shop">the card shop</a>).</td></tr>
         <tr><td>Stairs Up</td><td>A grand stair along the walls. Scenery: there is no floor above yet.</td></tr>
-        <tr><td>The Main Hallway</td><td>The big middle of the floor. Your followers hang out here. Pools with gold kerbs and wall fountains stand on the floor; water is walkable only where frozen.</td></tr>
+        <tr><td>The Main Hallway</td><td>The big middle of the floor. Your followers hang out here. Pools with gold kerbs and wall fountains stand on the floor; water is walkable only where frozen. <b>The Carriers</b> are here, <span class="n" data-k="CIRCUIT.hall.out">2</span> out at a time: one you beat goes back in by its door, and the next comes out (the owner, 2026-12-29).</td></tr>
         <tr><td>The Lounge</td><td>Along the hallway's top wall: four couches facing out, a painting over each.</td></tr>
-        <tr><td>The Way to the Observation Deck</td><td>Joins the floor to the Observation Deck, which looks out over the arena, by a quarter pyramid of steps.</td></tr>
+        <tr><td>The Way to the Observation Deck</td><td>Joins the floor to the Observation Deck, which looks out over the arena, by a quarter pyramid of steps. <b>The Carriers' door</b> is on its west wall.</td></tr>
         <tr><td>The Stairs Hallway</td><td>The way down to the arena.</td></tr>
-        <tr><td>The Experiment Lab</td><td>A bay off the stairs hallway: the lab's stations and the mech bay. The Ice Carrier keeps to it.</td></tr>
+        <tr><td>The Experiment Lab</td><td>A bay off the stairs hallway: the lab's stations and the mech bay.</td></tr>
       </table></div>
       <p>On this floor the old opening is retired: no blackout, no relays to repair, no class picker. The floor is powered from the start. A loaded game starts where it was saved, else in the Main Hallway.</p>
       <p class="muted"><b>Not built:</b> the floor up the stairs; the doorways' exact widths are open. <code>docs/FACILITY.md</code> (“The hexagon ground floor”), <code>docs/HEXAGON-SWITCH-PLAN.md</code>.</p>
@@ -1148,8 +1148,6 @@
         <li><b>Stadium lamps and boulders</b> stand in a ring on the rim. The boulders are solid.</li>
         <li><b>Its doorways:</b> the steps down from the floor, the Armory's door in the west wall, the Cold Storage's freezer door, the catwalks' ledge, the culvert down to The Underground.</li>
         <li><b>A battle started here</b> is on the stage's round court (<a href="#battles-stage">the battle stage</a>).</li>
-        <li><b>Four Carriers roam its rim</b>: the Core, Toxic, Electric and Flux Carriers, each on a stretch of its own, clear of the lamps, boulders and doorways, never down a terrace. You walk
-          past them and through them (<a href="#circuit-robots">the robots</a>).</li>
         <li><b>No launcher. Removed</b> 2026-12-18 (the owner: “the kinetic launcher is just removed”): no launcher site stands anywhere. The catwalks over the arena are reached only by BLOOM's REEF climb.</li>
         <li><b>The bounce: Designed, not built.</b> The Hover Shell is the METAL Technician, a creature not made yet. It stands still near a ledge and bounces only you up; the catwalks are one of its
           new areas (the owner, 2026-12-18).</li>

@@ -30229,6 +30229,7 @@ const VIEW3D_GAME = (0, eval)(`({
   get hidePlayer() { return typeof showcaseOn === "function" && showcaseOn(); }, dummy(a) { return typeof showcaseDummy === "function" && showcaseDummy(a); }, get dummyHidden() { return typeof showcaseDummyHidden === "function" && showcaseDummyHidden(); }, get robots() { return typeof circuitView === "function" ? circuitView() : null; }, get robotOut() { return typeof circuitFoe === "function" ? circuitFoe() : null; },   // (THE CIRCUIT's robots: js/circuit.js)   // THE CATALOG'S STAGE (js/showcase.js): no cube; the practice dummy drawn in place of its unit
   get noRefunds() { return typeof norefundsView === "function" ? norefundsView() : null; },   // (NO REFUNDS, the vending machine: how lit he is and his mood, js/norefunds.js)
   noRefundsBits() { return { src: nrSrc, moods: NR_MOODS, ticker: () => norefundsTicker(10), flavours: NR_CANS.map(c => c.concat(norefundsCanOut(c[0]))) }; },
+  get carrierDoor() { return typeof circuitDoor === "function" ? circuitDoor() : null; },   // (THE CARRIERS' DOOR: js/circuit.js)
   get clinic() { return typeof clinicView === "function" ? clinicView() : null; },   // (HIT and STAND, the mechanic and the medic: js/clinic.js)
   fluxPlace(id) { const s = typeof fluxObject === "function" ? fluxObject(id) : null; return s && typeof fluxPlace === "function" ? fluxPlace(s) : null; }, get fluxStamp() { return typeof _fp !== "undefined" && _fp ? _fp.fluxStamp || 0 : 0; }, get fluxMoves() { return typeof _fp !== "undefined" && _fp && _fp.moved ? _fp.moved.length : 0; },   // FLUX MOVE ON THE HEXES (js/fluxmove.js): where a movable prop stands now, for the view to place it (view3d/gameview.js fluxSync)
   get focusSeen() { const f = typeof view3dFocusCam === "function" && view3dFocusCam() && typeof view3dFocusUnit === "function" ? view3dFocusUnit() : null; return f ? [f] : null; },   // THE FOLLOWER'S CLOSE-UP: the member watched, for the view to keep in sight (view3d/gameview.js seeThrough; 2026-11-27)
@@ -37272,11 +37273,18 @@ function view3dCore(opts) {
     const rtMain = target(), rtId = target();
     rtMain.texture.minFilter = rtMain.texture.magFilter = T.LinearFilter;
     rtMain.texture.encoding = T.sRGBEncoding;
-    const comp = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tMain: { value: rtMain.texture }, tId: { value: rtId.texture }, tDepth: { value: depthOK ? rtId.depthTexture : null }, res: { value: new T.Vector2(4, 4) }, ink: { value: new T.Color('#16303a') }, thick: { value: 1.6 }, near: { value: 1 }, far: { value: 100 }, dK: { value: opts.dK || 0.02 }, useDepth: { value: depthOK ? 1 : 0 }, isOrtho: { value: 0 }, tFx: { value: null }, useFx: { value: 0 }, floorId: { value: new T.Vector3() }, dOff: { value: 0 }, fxWorld: { value: 0 }, invPV: { value: new T.Matrix4() }, fxP: { value: new T.Vector2() }, fxS: { value: new T.Vector2() }, fxC: { value: new T.Vector2() }, tEdge: { value: null }, edgeK: { value: 0 }, edgeR: { value: new T.Vector2(0.28, 0.6) } },
+    const comp = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tMain: { value: rtMain.texture }, tId: { value: rtId.texture }, tDepth: { value: depthOK ? rtId.depthTexture : null }, res: { value: new T.Vector2(4, 4) }, ink: { value: new T.Color('#16303a') }, thick: { value: 1.6 }, near: { value: 1 }, far: { value: 100 }, dK: { value: opts.dK || 0.02 }, useDepth: { value: depthOK ? 1 : 0 }, isOrtho: { value: 0 }, tFx: { value: null }, useFx: { value: 0 }, floorId: { value: new T.Vector3() }, dOff: { value: 0 }, fxWorld: { value: 0 }, invPV: { value: new T.Matrix4() }, fxP: { value: new T.Vector2() }, fxS: { value: new T.Vector2() }, fxC: { value: new T.Vector2() }, tEdge: { value: null }, edgeK: { value: 0 }, edgeR: { value: new T.Vector2(0.28, 0.6) }, wAt: { value: new T.Vector4() }, wY: { value: 0 }, wT: { value: 0 }, wPV: { value: new T.Matrix4() }, wIn: { value: new T.Matrix4() }, wCol: { value: new T.Vector3() } },
         vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-        fragmentShader: `uniform sampler2D tMain, tId, tDepth, tFx, tEdge; uniform vec2 res, edgeR; uniform vec3 ink, floorId; uniform float thick, near, far, dK, useDepth, isOrtho, useFx, dOff, fxWorld, edgeK; uniform mat4 invPV; uniform vec2 fxP, fxS, fxC; varying vec2 vUv;
+        fragmentShader: `uniform sampler2D tMain, tId, tDepth, tFx, tEdge; uniform vec2 res, edgeR; uniform vec3 ink, floorId; uniform float thick, near, far, dK, useDepth, isOrtho, useFx, dOff, fxWorld, edgeK; uniform mat4 invPV; uniform vec2 fxP, fxS, fxC; uniform vec4 wAt; uniform float wY, wT; uniform mat4 wPV, wIn; uniform vec3 wCol; varying vec2 vUv;
+    float onFloor(vec2 uv) { return 1.0 - step(0.02, length(texture2D(tId, uv).rgb - floorId)); }
+    // THE FLOOR BENT DOWN INTO A HOLE (warp, below): where this dot of floor is, which part of the floor is drawn in to it (farther out and turned), and how deep down the well it lies
+    vec3 sink(vec3 c) { vec4 a = wIn * vec4(vUv * 2.0 - 1.0, -1.0, 1.0), b = wIn * vec4(vUv * 2.0 - 1.0, 1.0, 1.0); a.xyz /= a.w; b.xyz /= b.w; vec3 p = mix(a.xyz, b.xyz, (wY - a.y) / (b.y - a.y)); vec2 d = p.xz - wAt.xy; float r = length(d), u = r / wAt.z; if (u >= 1.0 || onFloor(vUv) < 0.5) return c;
+      float q = (1.0 - u) * wAt.w, m = q * q * (3.0 - 2.0 * q), s = mix(r, wAt.z * pow(u, 0.45), min(1.0, q * 2.2)), t = atan(d.y, d.x) + m * 2.3; vec3 o = c; float got = 0.0;
+      for (int i = 0; i < 4; i++) { if (got < 0.5) { float g = t + float(i) * 1.5708; vec4 h = wPV * vec4(wAt.x + cos(g) * s, wY, wAt.y + sin(g) * s, 1.0); vec2 v = h.xy / h.w * 0.5 + 0.5; if (v.x > 0.0 && v.y > 0.0 && v.x < 1.0 && v.y < 1.0 && onFloor(v) > 0.5) { o = texture2D(tMain, v).rgb; got = 1.0; } } }   // (a body stands on the part wanted: the same part a quarter turn on)
+      vec2 n = d / max(r, 0.001); vec3 f = normalize(b.xyz - a.xyz); float lee = dot(n, normalize(f.xz)); float wall = smoothstep(0.0, 0.55, q) * (1.0 - smoothstep(0.75, 1.0, q)); o *= 1.0 + lee * 0.38 * wall;   // (the well's far side lit, its near side in shade)
+      float ring = pow(0.5 + 0.5 * sin(log(u + 0.05) * 9.0 + wT), 10.0) * smoothstep(0.12, 0.5, q); o = mix(o, wCol * 0.55, smoothstep(0.35, 0.8, q) * 0.7); o = mix(o, wCol, ring * 0.55); return mix(o, vec3(0.045, 0.012, 0.09), smoothstep(0.7, 0.9, q)); }
     float lin(vec2 uv) { float z = texture2D(tDepth, uv).x; return isOrtho > 0.5 ? near + z * (far - near) : (2.0 * near * far) / (far + near - (z * 2.0 - 1.0) * (far - near)); }
-    void main() { vec2 e = thick / res, uA = vUv + e, uB = vUv - e, uC = vUv + e * vec2(1.0, -1.0), uD = vUv - e * vec2(1.0, -1.0); vec3 c = texture2D(tMain, vUv).rgb;
+    void main() { vec2 e = thick / res, uA = vUv + e, uB = vUv - e, uC = vUv + e * vec2(1.0, -1.0), uD = vUv - e * vec2(1.0, -1.0); vec3 c = texture2D(tMain, vUv).rgb; if (wAt.w > 0.0) c = sink(c);
       if (useFx > 0.5) { vec2 fu = vUv; if (fxWorld > 0.5) { vec4 wp = invPV * vec4(vUv * 2.0 - 1.0, texture2D(tDepth, vUv).x * 2.0 - 1.0, 1.0); vec2 dd = wp.xz / wp.w - fxP; fu = vec2(fxC.x + (dd.x - dd.y) * fxS.x, fxC.y - (dd.x + dd.y) * fxS.y); }
         vec4 f = texture2D(tFx, fu); float on = 1.0 - step(0.02, length(texture2D(tId, vUv).rgb - floorId)); c = mix(c, f.rgb, f.a * on); }
       float k = step(0.004, length(texture2D(tId, uA).rgb - texture2D(tId, uB).rgb) + length(texture2D(tId, uC).rgb - texture2D(tId, uD).rgb));
@@ -37323,6 +37331,8 @@ function view3dCore(opts) {
             times.shadow += now() - t;
         } };
     }
+    let warpK = 0;
+    function warp(x, y, z, r, k, col, t) { warpK = Math.max(0, Math.min(1, k)); const U = comp.uniforms; U.wAt.value.set(x, z, r, 0); U.wY.value = y; U.wT.value = t; U.wCol.value.copy(col); }
     function draw(camera, over, more) {
         const t0 = now();
         times.shadow = 0;
@@ -37360,7 +37370,14 @@ function view3dCore(opts) {
             const fx = more && more.fx && keyIds.floor ? more.fx : null;
             comp.uniforms.tFx.value = fx;
             comp.uniforms.useFx.value = fx ? 1 : 0;
-            if (fx) {
+            const wk = keyIds.floor ? warpK : 0;
+            warpK = 0;
+            comp.uniforms.wAt.value.w = wk;
+            if (wk > 0) {
+                comp.uniforms.wPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+                comp.uniforms.wIn.value.copy(comp.uniforms.wPV.value).invert();
+            }
+            if (fx || wk > 0) {
                 const c = idCol(keyIds.floor);
                 comp.uniforms.floorId.value.set(c[0], c[1], c[2]);
             }
@@ -37403,7 +37420,7 @@ function view3dCore(opts) {
     const size = () => ({ w: cssW, h: cssH, pxW, pxH });
     return { opts, state, renderer, scene, P, ctx, gl2, depthOK, SEE, mergeStill, tagInk, mergeRigid, Batch, antBody, idCol, newInk: () => ++idCount * 3, countMeshes, buildWorld, openRoom, aimLight, resize, size, draw,
         built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times, floorOK: () => !!keyIds.floor && state.ink,
-        edge(k) { edgeK = k > 0 ? Math.min(1, k) : 0; },
+        warp, edge(k) { edgeK = k > 0 ? Math.min(1, k) : 0; },
         idMat, inkU: comp.uniforms };
 }
 ;
@@ -49273,36 +49290,55 @@ const CARRIER_GAIT = {
                 ax.rotation.x = w / WR; rig.position.y = 0.035 + Math.abs(Math.sin(w * 5)) * 0.012 * go; rig.rotation.x = Math.sin(w * 5) * 0.016 * go; rig.rotation.z = Math.sin(w * 3.1) * 0.012 * go; } };
     },
     ice(K, holder, rig) {
-        const { T, PI, at, cyl } = K, clear = K.std('#7fd0f7', 0.05, 0.1, 0.82), heart = K.std('#c9f0ff', 0, 0.3), snow = K.std('#fbfeff', 0, 0.8), blue = K.std('#58b9ec', 0.05, 0.2), puck = new T.Group(), flecks = [];
-        clear.flatShading = blue.flatShading = heart.flatShading = true;
+        const { T, PI, at, cyl, ring, noInk } = K, deep = K.std('#3fa3e0', 0.05, 0.12), top = K.std('#a9e2fb', 0.03, 0.12), cut = K.std('#8bd3f8', 0.03, 0.2), white = K.glow('#ffffff', 1.05), puck = new T.Group(), flecks = [];
         holder.add(puck);
-        puck.add(K.lathe([[0, 0.022], [0.4, 0.022], [0.468, 0.062], [0.468, 0.118], [0.405, 0.172], [0, 0.172]], clear, 11));
-        puck.add(K.lathe([[0, 0.012], [0.33, 0.012], [0.4, 0.05], [0.395, 0.1], [0.3, 0.14], [0, 0.14]], heart, 9));
-        {
-            const g = new T.LatheGeometry([[0.3, 0.16], [0.38, 0.166], [0.375, 0.182], [0.33, 0.2], [0.24, 0.21], [0, 0.212]].map(p => new T.Vector2(...p)), 44), P = g.attributes.position;
-            for (let i = 0; i < P.count; i++) {
-                const x = P.getX(i), z = P.getZ(i), a = Math.atan2(z, x), k = 1 + 0.05 * Math.sin(a * 4 + 0.7) + 0.035 * Math.sin(a * 7);
-                P.setX(i, x * k);
-                P.setZ(i, z * k);
-            }
-            g.computeVertexNormals();
-            puck.add(new T.Mesh(g, snow));
+        puck.add(K.lathe([[0, 0.012], [0.41, 0.012], [0.455, 0.026], [0.474, 0.05], [0.474, 0.118], [0.456, 0.142], [0.425, 0.152]], deep, 60));
+        puck.add(K.lathe([[0.432, 0.15], [0.42, 0.158], [0.404, 0.154], [0.396, 0.15], [0, 0.15]], top, 60));
+        puck.add(at(noInk(ring(0.396, 0.006, white, 60)), 0, 0.151, 0));
+        for (let i = 0; i < 32; i++) {
+            const a = i / 32 * PI * 2, d = noInk(new T.Mesh(new T.OctahedronGeometry(1, 0), i % 2 ? cut : top));
+            d.scale.set(0.04, 0.03, 0.011);
+            d.rotation.y = a;
+            puck.add(at(d, Math.sin(a) * 0.472, 0.084, Math.cos(a) * 0.472));
         }
-        const gem = (r, h, m) => { const g = new T.Group(); g.add(at(cyl(r, r * 0.82, h * 0.68, m, 6), 0, h * 0.34, 0)); g.add(at(cyl(0, r, h * 0.32, m, 6), 0, h * 0.84, 0)); return g; };
-        [0.75, 2.0, 3.35, 4.55, 5.75].forEach((a, k) => { const G = at(new T.Group(), Math.sin(a) * 0.375, 0.15, Math.cos(a) * 0.375); G.rotation.y = a; puck.add(G); [[0, 0.05, 0.25, 0.3, 0], [0.066, 0.034, 0.16, 0.42, -0.4], [-0.06, 0.03, 0.13, 0.45, 0.45]].forEach(([x, r, h, tx, tz], i) => { const c = gem(r * (k % 2 ? 0.85 : 1), h * (k % 2 ? 0.8 : 1), i ? heart : blue); c.position.x = x; c.rotation.set(tx, i * 0.5, tz); G.add(c); }); });
-        holder.add(at(cyl(0.21, 0.24, 0.1, K.ink), 0, 0.235, 0));
-        for (let i = 0; i < 9; i++) {
-            const a = i / 9 * PI * 2 + 0.2, h = 0.05 + (i * 5 % 4) * 0.02, c = new T.Mesh(new T.ConeGeometry(0.022, h, 6), heart);
-            c.rotation.x = PI;
-            rig.add(at(c, Math.sin(a) * 0.275, 0.272 - h / 2, Math.cos(a) * 0.275));
-        }
-        const fm = K.glow('#ffffff', 1, 0.9);
+        const bar = (l, w, x, z, r, G) => { const o = noInk(new T.Mesh(new T.PlaneGeometry(w, l), white)); o.rotation.set(-PI / 2, 0, r); G.add(at(o, x, 0, z)); };
         for (let i = 0; i < 6; i++) {
-            const o = K.noInk(new T.Mesh(new T.OctahedronGeometry(0.02, 0), fm));
+            const G = at(new T.Group(), 0, 0.1535, 0);
+            G.rotation.y = i * PI / 3 + PI / 6;
+            puck.add(G);
+            bar(0.15, 0.014, 0, 0.305, 0, G);
+            for (const s of [-1, 1]) {
+                bar(0.05, 0.011, s * 0.019, 0.35, s * 0.8, G);
+                bar(0.07, 0.011, s * 0.026, 0.315, s * 0.8, G);
+            }
+        }
+        for (const [a, w] of [[-0.95, 1.1], [0.42, 0.26], [2.3, 0.7]]) {
+            const o = noInk(new T.Mesh(new T.TorusGeometry(0.459, 0.0085, 6, 24, w), white));
+            o.rotation.x = PI / 2;
+            const g = at(new T.Group(), 0, 0.139, 0);
+            g.rotation.y = a;
+            g.add(o);
+            holder.add(g);
+        }
+        {
+            const s = new T.Shape(), n = 60;
+            for (let i = 0; i <= n; i++) {
+                const a = i / n * PI * 2, r = i % 2 ? 0.485 : 0.545 + 0.055 * Math.sin(i * 1.7) + 0.04 * Math.sin(i * 0.83);
+                s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * (i === n ? 0.545 : r), Math.sin(a) * (i === n ? 0.545 : r));
+            }
+            const o = noInk(new T.Mesh(new T.ShapeGeometry(s), K.glow('#eaf9ff', 1, 0.5)));
+            o.rotation.x = -PI / 2;
+            puck.add(at(o, 0, 0.008, 0));
+        }
+        holder.add(at(cyl(0.225, 0.25, 0.1, K.ink), 0, 0.21, 0));
+        holder.add(at(noInk(ring(0.252, 0.012, K.lit, 44)), 0, 0.166, 0));
+        const fm = K.glow('#ffffff', 1, 0.9);
+        for (let i = 0; i < 8; i++) {
+            const o = noInk(new T.Mesh(new T.OctahedronGeometry(0.022, 0), fm));
             holder.add(o);
             flecks.push(o);
         }
-        return { moving: [puck].concat(flecks), tick(f, w, go) { puck.rotation.y = w * 1.3 + f / 800; puck.rotation.x = go * 0.03; rig.position.y = 0.055; rig.rotation.x = go * 0.11; rig.rotation.z = Math.sin(w * 1.7) * 0.06 * go; flecks.forEach((o, i) => { const u = ((f + i * 13) % 78) / 78; o.position.set(Math.sin(i * 2.6) * (0.36 + u * 0.12), 0.05 + Math.sin(u * PI) * 0.12, -0.42 - u * 0.34); o.scale.setScalar(go * (1 - u) + 0.001); }); } };
+        return { moving: [puck].concat(flecks), tick(f, w, go) { puck.rotation.y = w * 1.3 + f / 700; rig.position.y = 0.03; rig.rotation.x = go * 0.11; rig.rotation.z = Math.sin(w * 1.7) * 0.06 * go; flecks.forEach((o, i) => { const u = ((f + i * 11) % 88) / 88; o.position.set(Math.sin(i * 2.6) * (0.36 + u * 0.14), 0.05 + Math.sin(u * PI) * 0.13, -0.44 - u * 0.4); o.scale.setScalar(go * (1 - u) + 0.001); }); } };
     },
     toxic(K, holder, rig) {
         const { T, PI, at, ball } = K, goo = K.std('#5fd633', 0, 0.1), deep = K.std('#2f8f2a', 0, 0.2), shine = K.std(K.shade(K.acc, 0.55), 0, 0.05), foot = new T.Group(), bs = [];
@@ -49378,53 +49414,49 @@ const CARRIER_GAIT = {
         return { moving: [coil, spin, p].concat(bolts), tick(f, w, go) { rig.position.y = 0.17 + Math.sin(f / 23) * 0.018; rig.rotation.x = go * 0.09; rig.rotation.z = Math.sin(f / 37) * 0.02; const q = Math.floor(f / 6); spin.rotation.y = q * 2.3 + w; bolts.forEach((b, i) => { b.visible = (q * 5 + i * 3) % 7 < 4 + Math.round(go * 2); b.scale.setScalar(0.86 + ((q + i * 3) % 4) * 0.09); }); pool.opacity = 0.14 + 0.22 * Math.abs(Math.sin(q * 2.3)); coil.rotation.y = f / 60; } };
     },
     flux(K, holder, rig) {
-        const { T, PI, at, ring } = K, hole = new T.Group(), orbit = new T.Group(), bits = [];
-        holder.add(hole, orbit);
+        const { T, PI, at } = K, hole = new T.Group(), bits = [];
+        holder.add(hole);
         {
             const R = 14, N = 72, pos = [], col = [], idx = [], c0 = new T.Color(0x0b0316), c1 = K.lin(K.acc), c2 = K.lin(K.shade(K.acc, 0.7)), c = new T.Color();
             for (let j = 0; j <= R; j++)
                 for (let i = 0; i <= N; i++) {
-                    const u = j / R, a = i / N * PI * 2, r = 0.455 * u;
+                    const u = j / R, a = i / N * PI * 2, r = 0.3 * u;
                     pos.push(Math.cos(a) * r, 0, Math.sin(a) * r);
-                    const s = Math.pow(0.5 + 0.5 * Math.sin(a * 3 + Math.log(u + 0.08) * 5.2), 3) * Math.min(1, u * 1.5);
+                    const s = Math.pow(0.5 + 0.5 * Math.sin(a * 3 + Math.log(u + 0.08) * 5.2), 3) * Math.min(1, u * 1.6);
                     c.copy(c0).lerp(c1, s * 0.9).lerp(c2, Math.pow(s, 6) * 0.6);
-                    if (u < 0.13)
+                    if (u < 0.16)
                         c.lerp(c2, 0.9);
-                    col.push(c.r, c.g, c.b);
+                    col.push(c.r, c.g, c.b, u > 0.7 ? (1 - u) / 0.3 : 1);
                 }
             for (let j = 0; j < R; j++)
                 for (let i = 0; i < N; i++) {
                     const p = j * (N + 1) + i;
-                    idx.push(p, p + 1, p + N + 1, p + 1, p + N + 2, p + N + 1);
+                    idx.push(p, p + N + 1, p + 1, p + 1, p + N + 1, p + N + 2);
                 }
             const g = new T.BufferGeometry();
             g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-            g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+            g.setAttribute('color', new T.Float32BufferAttribute(col, 4));
             g.setIndex(idx);
             g.computeVertexNormals();
-            const m = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: T.DoubleSide });
+            const m = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true, side: T.DoubleSide, depthWrite: false });
             hole.add(at(K.noInk(new T.Mesh(g, m)), 0, 0.014, 0));
         }
-        const rim = K.noInk(ring(0.46, 0.026, K.lit, 56)), in2 = K.noInk(ring(0.46, 0.011, K.hot, 56));
-        hole.add(at(rim, 0, 0.026, 0), at(in2, 0, 0.05, 0));
         const gem = new T.Group();
         rig.add(gem);
-        gem.add(at(K.cyl(0.115, 0.004, 0.2, K.lit, 6), 0, 0.13, 0));
-        gem.add(at(K.cyl(0.15, 0.16, 0.05, K.ink, 6), 0, 0.25, 0));
+        gem.add(at(K.cyl(0.13, 0.004, 0.24, K.lit, 6), 0, 0.11, 0));
+        gem.add(at(K.cyl(0.17, 0.185, 0.05, K.ink, 6), 0, 0.245, 0));
+        const tile = K.std('#dfe7ec', 0.02, 0.5), side = K.std(K.shade(K.acc, -0.1), 0.1, 0.4);
         for (let i = 0; i < 6; i++) {
-            const g = new T.Group(), o = K.arc(0, 0.62, -0.075 + (i % 2) * 0.02, 0.075, 0.4, 0.035, i % 3 === 1 ? K.band : K.pale, 0.009), e = K.arc(0, 0.6, -0.098 + (i % 2) * 0.02, -0.08 + (i % 2) * 0.02, 0.394, 0.022, K.lit, 0);
-            g.add(o, K.noInk(e));
-            const h = new T.Group();
-            h.rotation.y = i / 6 * PI * 2 + 0.3;
-            h.add(g);
-            orbit.add(h);
+            const g = new T.Group();
+            g.add(at(K.cyl(0.1, 0.1, 0.018, tile, 6), 0, 0.012, 0));
+            g.add(K.cyl(0.092, 0.07, 0.03, side, 6));
+            holder.add(g);
             bits.push(g);
         }
-        return { moving: [hole, orbit, gem].concat(bits), tick(f, w, go) {
-                hole.rotation.y = f / 55 + w * 2;
-                orbit.rotation.y = f / 160 + w * 0.8;
-                bits.forEach((b, i) => { b.position.y = 0.2 + Math.sin(f / 33 + i * 1.9) * 0.03; b.rotation.z = Math.sin(f / 41 + i * 2.3) * 0.1; b.position.z = Math.sin(f / 52 + i) * 0.015; });
+        return { warp: { r: 1.5, k: 1 }, moving: [hole, gem].concat(bits), tick(f, w, go) {
+                hole.rotation.y = f / 38 + w * 2;
                 gem.rotation.y = f / 40;
+                bits.forEach((b, i) => { const u = ((f + i * 80) % 480) / 480, r = 0.74 * (1 - u * u) + 0.1, a = i * 1.05 + f / 90 + u * u * 5; b.position.set(Math.cos(a) * r, 0.05 + Math.sin(Math.min(1, u * 1.3) * PI) * 0.24, Math.sin(a) * r); b.rotation.set(Math.sin(f / 31 + i) * 0.5 * Math.min(1, u * 3), a, u * 1.4); b.scale.setScalar(Math.max(0.001, Math.min(1, u * 7) * Math.min(1, (1 - u) * 2.2))); });
                 const t = f % 540, u = t < 16 ? Math.sin(t / 16 * PI) : 0;
                 rig.position.y = 0.14 + Math.sin(f / 29) * 0.022 + u * 0.05;
                 rig.scale.set(1 - u * 0.55, 1 + u * 0.16, 1 - u * 0.3);
@@ -49489,7 +49521,7 @@ function view3dCarrier(T, acc, style) {
         const h = at(new T.Group(), 0.034, 0.125, -0.01);
         h.rotation.set(-0.55, 0.75, 0, 'YXZ');
         dish.add(h);
-        const bm = K.std('#eef3f5', 0.03, 0.4);
+        const bm = K.std('#c3ced7', 0.05, 0.45);
         bm.side = T.DoubleSide;
         const bowl = K.lathe([[0, 0], [0.045, 0.006], [0.082, 0.024], [0.108, 0.052]], bm, 28);
         bowl.rotation.x = PI / 2;
@@ -49571,7 +49603,7 @@ function view3dCarrier(T, acc, style) {
     };
     setFull(3);
     tick(0, 0);
-    return { holder, cores: cores.concat(hoops, lamps, rings), setFull, tick, moving: gait.moving.concat([rig, tip, arm, fore, dish], nests), cases, peek };
+    return { holder, cores: cores.concat(hoops, lamps, rings), setFull, tick, warp: gait.warp, moving: gait.moving.concat([rig, tip, arm, fore, dish], nests), cases, peek };
 }
 const PEEK = { first: 150, every: 860, spread: 240, open: 44, hop: 26, glances: 4, glance: 54, back: 32, settle: 26 };
 PEEK.len = PEEK.open + PEEK.hop + 12 + PEEK.glances * PEEK.glance + PEEK.back + PEEK.settle;
@@ -50616,6 +50648,78 @@ function view3dStand(T) {
         run.offset.x = (f / 150) % 1; };
     tick(0);
     return { holder, tick, moving: [hd, fore] };
+}
+;
+/* view3d/carrierdoor.js */
+function view3dCarrierDoor(T) {
+    const K = view3dClinicKit(T), { at, cyl, ball, rod, noInk, PI } = K, box = K.cbox, holder = new T.Group();
+    const W = 1.62, H = 1.3, D = 0.42, S = 0.2, shell = K.std('#e9e6de', 0.05, 0.45), dark = K.std('#262b33', 0.3, 0.55), steel = K.std('#8d97a1', 0.45, 0.4), slatM = K.std('#59636e', 0.4, 0.45), slatY = K.std('#e0a526', 0.2, 0.5);
+    const shut = new T.Group(), busy = [0, 1, 2].map(() => new T.Group()), teal = K.glow('#35d6c4', 1), amber = K.glow('#ffae34', 1.15);
+    holder.add(shut);
+    for (const g of busy)
+        holder.add(g);
+    const glass = new T.MeshStandardMaterial({ color: 0xcfeefa, metalness: 0.1, roughness: 0.12, transparent: true, opacity: 0.5 }), black = new T.MeshBasicMaterial({ color: 0x04070a });
+    holder.add(at(noInk(new T.Mesh(new T.PlaneGeometry(W, H), black)), 0, H / 2, 0.03));
+    const rail = K.glow('#1c6f78', 1);
+    for (const s of [-1, 1])
+        for (const k of [0, 1, 2]) {
+            const q = 1 - k * 0.24, r = noInk(new T.Mesh(new T.PlaneGeometry(0.022, H * 0.74 * q), rail));
+            holder.add(at(r, s * W * 0.4 * q, H * 0.44, 0.034));
+        }
+    for (const s of [-1, 1]) {
+        holder.add(at(box(S, H + 0.06, D, 0.05, shell), s * (W / 2 + S / 2), H / 2 + 0.03, D / 2));
+        holder.add(at(box(S + 0.05, 0.2, D + 0.05, 0.03, dark), s * (W / 2 + S / 2), 0.1, D / 2 + 0.005));
+        const lx = s * (W / 2 + S / 2);
+        shut.add(at(noInk(box(0.045, 0.72, 0.02, 0.008, teal)), lx, 0.68, D + 0.004));
+        for (let k = 0; k < 3; k++)
+            busy[k].add(at(noInk(box(0.05, 0.22, 0.02, 0.008, amber)), lx, 0.43 + k * 0.25, D + 0.005));
+        for (const y of [0.27, 1.09])
+            holder.add(at(ball(0.018, steel, 10), s * (W / 2 + S / 2), y, D));
+        holder.add(at(box(0.05, H, 0.07, 0.01, dark), s * (W / 2 - 0.02), H / 2, 0.24));
+    }
+    holder.add(at(box(W + S * 2 + 0.08, 0.27, D + 0.06, 0.06, shell), 0, H + 0.13, D / 2 + 0.01));
+    holder.add(at(box(W * 0.62, 0.13, 0.03, 0.015, dark), 0, H + 0.13, D + 0.035));
+    for (const k of [0, 1, 2])
+        for (const [g, m] of [[shut, teal], [busy[k], amber]]) {
+            const l = noInk(cyl(0.034, 0.034, 0.016, m, 18));
+            l.rotation.x = PI / 2;
+            g.add(at(l, (k - 1) * 0.24, H + 0.13, D + 0.054));
+        }
+    for (const k of [-1, 0, 1]) {
+        const y = H + 0.265, z = D * 0.5;
+        holder.add(at(cyl(0.12, 0.14, 0.07, dark, 24), k * 0.36, y + 0.03, z));
+        holder.add(at(cyl(0.125, 0.125, 0.02, steel, 24), k * 0.36, y + 0.07, z));
+        const d = new T.Mesh(new T.SphereGeometry(0.105, 20, 12, 0, PI * 2, 0, PI / 2), glass);
+        d.scale.y = 1.25;
+        holder.add(at(d, k * 0.36, y + 0.08, z));
+    }
+    holder.add(at(box(W + 0.1, 0.035, 0.5, 0.012, steel), 0, 0.018, 0.3));
+    for (let i = -3; i <= 3; i++) {
+        const c = noInk(box(0.09, 0.006, 0.13, 0.002, i % 2 ? dark : slatY));
+        holder.add(at(c, i * 0.22, 0.04, 0.47));
+    }
+    const N = 7, h = H / N, slats = [];
+    for (let i = 0; i < N; i++) {
+        const g = new T.Group();
+        g.add(box(W - 0.05, h * 0.94, 0.05, 0.014, i === 0 ? slatY : slatM));
+        g.add(at(box(W - 0.12, 0.022, 0.02, 0.006, dark), 0, 0, 0.026));
+        holder.add(at(g, 0, h * (i + 0.5), 0.24));
+        slats.push(g);
+    }
+    holder.traverse(o => { if (o.isMesh) {
+        o.castShadow = o.material !== glass && o.material !== black;
+        o.receiveShadow = true;
+    } });
+    return { holder, moving: slats.concat([shut], busy), tick(f, open) {
+            for (let i = 0; i < N; i++) {
+                const y = h * (i + 0.5) + open * (H + 0.02);
+                slats[i].position.y = Math.min(y, H + 0.13);
+                slats[i].visible = y < H + 0.1;
+            }
+            const on = open > 0.02;
+            shut.visible = !on;
+            busy.forEach((g, k) => { g.visible = on && (f / 9 | 0) % 4 >= k; });
+        } };
 }
 ;
 /* view3d/salvagebot.js */
@@ -54561,6 +54665,13 @@ const GAMEVIEW = (function () {
                 peeker(r, b);
             if (b.C.tick)
                 b.C.tick(GM.frame, b.walked);
+            if (b.C.warp && !LOW) {
+                if (!b.warpC) {
+                    const c = new T.Color(r.col);
+                    b.warpC = new T.Vector3(c.r, c.g, c.b);
+                }
+                CORE.warp(b.holder.position.x, b.holder.position.y, b.holder.position.z, b.C.warp.r, b.C.warp.k * (0.93 + 0.07 * Math.sin(GM.frame / 37)), b.warpC, GM.frame / 14);
+            }
             return true;
         }
         catch (e) {
@@ -54647,6 +54758,33 @@ const GAMEVIEW = (function () {
             }
             if (typeof console !== 'undefined' && console.warn)
                 console.warn('the 3D view draws no ' + key + ': ' + ((e && e.message) || e));
+        }
+    }
+    function carrierDoor(V) {
+        if (!V || bad.has('carrierdoor') || !onWorld(V.x + Math.cos(V.dir) * 0.6, V.y + Math.sin(V.dir) * 0.6))
+            return;
+        try {
+            const b = bodyFor(V, 'carrierdoor', () => { const C = view3dCarrierDoor(T); C.holder.userData.inkGroup = true; toonify(C.holder, look.grad, { sat: 1.0 }); for (const g of C.moving)
+                g.userData.dynamic = true; for (const g of [C.holder].concat(C.moving))
+                CORE.mergeStill(g); tagInk(C.holder); C.holder.visible = false; scene.add(C.holder); if (LOW)
+                LOW.wrap(C.holder); return { key: 'carrierdoor', holder: C.holder, C, ang: null }; });
+            if (!b)
+                return;
+            if (Math.cos(V.dir - (Math.PI / 4 - yaw)) < 0.05)
+                return;
+            b.ang = Math.atan2(Math.cos(V.dir), Math.sin(V.dir));
+            stand(b, V.x, V.y, 0, 1);
+            b.C.tick(GM.frame, V.open);
+        }
+        catch (e) {
+            bad.add('carrierdoor');
+            const b = live.get(V);
+            if (b) {
+                b.holder.visible = false;
+                live.delete(V);
+            }
+            if (typeof console !== 'undefined' && console.warn)
+                console.warn('the 3D view draws no door for the Carriers: ' + ((e && e.message) || e));
         }
     }
     function noRefunds(V) {
@@ -55134,8 +55272,9 @@ const GAMEVIEW = (function () {
             const RB = GM.robots;
             if (RB)
                 for (const r of RB)
-                    if (onWorld(r.x, r.y))
+                    if (!r.in && (r.pass || onWorld(r.x, r.y)))
                         robot(r);
+            carrierDoor(GM.carrierDoor);
             const CB = GM.clinic;
             if (CB)
                 for (const r of CB)

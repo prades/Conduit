@@ -27,9 +27,10 @@ const CIRCUIT = {
     // start on the hexagon floor it stands, the open tile nearest `dist` tiles that way with room round it)
     robots: [
         // `area`: the part of the hexagon floor it hangs out in (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab";
+        // (Toasty and the Ice Carrier till 2026-12-29; every Carrier is the Main Hallway's since: CIRCUIT.hall)
         // "Fire: Server Room"; of the tutorial's Main Hallway: "it starts in the server room and hang out there forever"), tools/hexfloor.js `zones`; `toward`/`dist` only where the area is missing
-        { id: "carrier_fire", style: "fire", name: "TOASTY", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6, area: "front_lobby", more: ["embercowl", "thermite"], grow: [1, 2, 2, 3] },   // TOASTY (the owner, 2026-12-23: first redesign robot, the fire carrier, a feisty hovering toaster, v2 by the evening interview; redo his lines too): the id stays carrier_fire (saves, decks, prizes untouched); the look is view3d/robot.js view3dToasty, his lines below. (`more`, `grow`: its stages 2 to 4, CIRCUIT.solo below)
-        { id: "carrier_ice", style: "ice", name: "ICE CARRIER", forms: ["maw", "rimestar"], level: 6, toward: [-1, -0.2], dist: 7, area: "hx_lab", more: ["igloo"], grow: [2, 2, 3, 3] },
+        { id: "carrier_fire", style: "fire", name: "TOASTY", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6, area: "lab_hallway", hall: true, more: ["embercowl", "thermite"], grow: [1, 2, 2, 3] },   // TOASTY (the owner, 2026-12-23: first redesign robot, the fire carrier, a feisty hovering toaster, v2 by the evening interview; redo his lines too): the id stays carrier_fire (saves, decks, prizes untouched); the look is view3d/robot.js view3dToasty, his lines below. (`more`, `grow`: its stages 2 to 4, CIRCUIT.solo below)
+        { id: "carrier_ice", style: "ice", name: "ICE CARRIER", forms: ["maw", "rimestar"], level: 6, toward: [-1, -0.2], dist: 7, area: "lab_hallway", hall: true, more: ["igloo"], grow: [2, 2, 3, 3] },
         // BRAK, the GROUND robot (docs/GROUND-LINE.md §5.9; the owner, 2026-12-13: "GROUND: yes, a new one", its name "Brak", "GROUND robot: the Underground", "GROUND robot: all three", "GROUND robot:
         // quake"): DUSTJAW, ADOBE and DUST FEELER; `room`: a room of the floor it keeps to (its own cells, not a sketch's area), `near` a buried spot of DUST FEELER's it stands by (js/groundmoves.js
         // GROUND_CACHES), never on it; `prize`: a GROUND egg for its first defeat in a save (circuitEggPrize). Its level the agent's, provisional ("a little above the Ice Carrier's 6")
@@ -49,22 +50,22 @@ const CIRCUIT = {
         // in a save, METAL's cards found from then on (js/config.js `cardsWait`). His spot (the west side of The Underground's square, the room next to Brak's: Southwest Storage has open floor for one robot), level
         // (Brak's 7) and lines: the agent's, PROVISIONAL. His look: view3d/salvagebot.js
         { id: "salvage", style: "metal", name: "SIR SALVAGE", forms: ["deadweight", "silverhood", "acceleratorbug"], level: 7, toward: [0, 1], dist: 7, room: "sd_sw_plaza", prize: { egg: "metal" } },
+        // IN THE MAIN HALLWAY SINCE 2026-12-29, two at a time (CIRCUIT.hall); `rim` now only marks these four, who share a stage, and their order. Till then:
         // THE ARENA'S ROBOTS, THE BASIC TIER (the owner, 2026-12-18: "create a basic tier of interactable, duelable robots within the circuit and arena."; asked: "One per missing element",
         // "Arena rim, they roam", "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; docs/FACILITY-CIRCUIT.md §2.12): four Carriers, one for each element
         // that had no robot and has its forms (core BULWARK, toxic BLIGHT, electric CHANNELER, flux TRICKSTER, §2.8's approved styles; water and blossom wait on their lines). `rim`: it roams the
         // rim of the arena's bowl (its place in the ring's order); `forms`: its three, of which a stage sends out the first so many (CIRCUIT.arena.forms), a Brawler, a Mage, a Technician, each
         // element's own; `level` only its stage 1's (a stage's level: CIRCUIT.arena.levels). Their names in the Carriers' pattern; which form of an element and their order: the agent's, PROVISIONAL
-        { id: "carrier_core", style: "core", name: "CORE CARRIER", forms: ["jellyram", "hornshell", "hammerslug"], level: 4, toward: [0, 1], dist: 0, room: "arena", rim: 0 },
-        { id: "carrier_toxic", style: "toxic", name: "TOXIC CARRIER", forms: ["seeper", "rotshard", "blightspider"], level: 4, toward: [0, 1], dist: 0, room: "arena", rim: 1 },
-        { id: "carrier_electric", style: "electric", name: "ELECTRIC CARRIER", forms: ["electroskink", "thunderhead", "hovershell"], level: 4, toward: [0, 1], dist: 0, room: "arena", rim: 2 },
-        { id: "carrier_flux", style: "flux", name: "FLUX CARRIER", forms: ["mimic", "voidstar", "gooproxy"], level: 4, toward: [0, 1], dist: 0, room: "arena", rim: 3 },
+        { id: "carrier_core", style: "core", name: "CORE CARRIER", forms: ["jellyram", "hornshell", "hammerslug"], level: 4, toward: [0, 1], dist: 0, area: "lab_hallway", hall: true, rim: 0 },
+        { id: "carrier_toxic", style: "toxic", name: "TOXIC CARRIER", forms: ["seeper", "rotshard", "blightspider"], level: 4, toward: [0, 1], dist: 0, area: "lab_hallway", hall: true, rim: 1 },
+        { id: "carrier_electric", style: "electric", name: "ELECTRIC CARRIER", forms: ["electroskink", "thunderhead", "hovershell"], level: 4, toward: [0, 1], dist: 0, area: "lab_hallway", hall: true, rim: 2 },
+        { id: "carrier_flux", style: "flux", name: "FLUX CARRIER", forms: ["mimic", "voidstar", "gooproxy"], level: 4, toward: [0, 1], dist: 0, area: "lab_hallway", hall: true, rim: 3 },
     ],
     // THE ARENA'S FOUR STAGES (the owner, 2026-12-18: "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; what changes: "Tougher deck", "Higher level",
     // "More forms"; when: "When you beat all four", all move up together, stage 4 the last; "By stage: 10/20/30/40" shards on every win, provisional until the crowd's purse is built).
     // `forms` and `levels`: how many forms a robot sends out and at what level, by stage (THE AGENT'S, PROVISIONAL: a ladder beside the Fire Carrier's one form at level 4, the Ice Carrier's two
-    // at 6 and Brak's three at 7); its deck by stage: js/circuitcards.js CIRCUIT_DECKS. `rim`: how they roam (all the agent's, provisional; _ciRimBuild below): the net of points they walk on,
-    // every `deg` degrees and every `ring` tiles from `in` to `out` tiles outside the terraces' edge, `clear` tiles of open floor round each, `door` tiles from a doorway, the ledge's landing and
-    // the stairs; `gap` angles left free at each end of a robot's stretch; its pace (tiles a frame), how long it pauses (frames), how many joins of the net a walk is; it stops while you are within `stopNear` tiles
+    // at 6 and Brak's three at 7); its deck by stage: js/circuitcards.js CIRCUIT_DECKS.
+    // (They roamed the rim of the arena's bowl till 2026-12-29: the Main Hallway's since, CIRCUIT.hall.)
     // THE ROBOTS' REWARDS AND EVERY ROBOT'S STAGES (the owner, 2026-12-18: "So, no, I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type and say
     // something like, encourage you to try out my element sometime. Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type. Tactic cards, modify cards.";
     // asked: "No Carrier, tutorial kept"; "Every win"; "Stages 3 and 4 only"; "Each on its own"; docs/FACILITY-CIRCUIT.md §2.13):
@@ -79,8 +80,13 @@ const CIRCUIT = {
     energy: { n: 1 },
     prizes: { carrier_fire: { 3: "on_a_roll", 4: "inferno_lash" }, carrier_ice: { 3: "mark", 4: "shatter_tc" }, carrier_core: { 3: "quake", 4: "elem_block" }, carrier_toxic: { 3: "contagion", 4: "corrode" },
         carrier_electric: { 3: "static_field", 4: "amped" }, carrier_flux: { 3: "void_pull", 4: "phase_swap_tc" }, suds: { 3: "undertow", 4: "riptide" } },   // (SUDS's stage cards, the agent's picks from his own deck, PROVISIONAL)
-    arena: { room: "arena", ramp: "r_arena_bowl", stages: 4, forms: [1, 2, 2, 3], levels: [4, 6, 8, 10], shards: [10, 20, 30, 40],
-        rim: { in: 0.2, out: 3.2, ring: 0.3, clear: 0.6, door: 3.5, deg: 4, gap: 2, pace: 0.016, waitMin: 150, waitMax: 420, legMin: 4, legMax: 12, stopNear: 4 } },
+    arena: { stages: 4, forms: [1, 2, 2, 3], levels: [4, 6, 8, 10], shards: [10, 20, 30, 40] },
+    // THE CARRIERS COME AND GO (the owner, 2026-12-29: "these carrier guys are going to be only in the main hallway but only intermittently so there's gonna be a doorway back near the observatory tower and that
+    // doorway is now going to be the entrance for these guys and they're gonna come out as you progress so once you beat the two that are out they'll they'll go in one one after another after you defeat them and
+    // be replaced by the other one"): `out` of them in the Main Hallway at a time, by `line`; one you beat goes to the back of the line, in by the door, and the first still waiting comes out by it. After the last,
+    // round again (each at its own stage, as before). `door`: the middle of the door (tiles) and the way it faces: on the west wall of the Way to the Observation Deck, the spot the owner circled on the plan (2026-12-29; not the hallway's own corner by the pool, which they crossed out); `stay`: how long a beaten one stays before it
+    // goes (frames; and never while it talks, or its egg waits for you); `gap`: between one gone in and the next out; `pace`: tiles a frame. The order and every number: THE AGENT'S, PROVISIONAL
+    hall: { area: "lab_hallway", out: 2, line: ["carrier_fire", "carrier_ice", "carrier_core", "carrier_toxic", "carrier_electric", "carrier_flux"], door: { x: 1.75, y: 30.75, dir: Math.PI / 6, deep: 0.8, front: 1.9 }, stay: 210, gap: 130, pace: 0.05 },
     colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff", ground: "#d2a86e", rock: "#e89a2c", metal: "#7d93b8" },   // the style's colour (its band, eye, capsules)
     room: 2.4,              // tiles of open floor round a robot's spot
     reach: 6,               // how near you are to it for a tap to start the fight (tiles)
@@ -147,7 +153,7 @@ const CIRCUIT = {
                                 challenge: "No haste this time. Come, break upon my armour!" } },
         // THE ARENA'S FOUR (2026-12-18), each in its style's voice (§2.8: core BULWARK holds the line, toxic BLIGHT wears down, electric CHANNELER saves up for a surge, flux TRICKSTER moves
         // you out of position): the agent's lines, few and plain, PROVISIONAL, for the owner to vet one by one
-        carrier_core:     { hello: "I hold this side of the rim. Do you want to try the wall?",
+        carrier_core:     { hello: "I hold this hallway. Do you want to try the wall?",
                             helloAgain: "The wall is still here. Do you want to try it again?",
                             challenge: "Hit me. Then I hit back.",
                             lose: "The wall broke. Take your shards.",
@@ -186,7 +192,7 @@ const CIRCUIT = {
     egg: { on: false, under: 3, classes: ["brawler", "sniper", "camper"], line: "One of my eggs is yours. Pick its class." },
     base: null,             // its forms' base stats: the catalog's and the balance page's when present (js/showcase.js SHOWCASE.base)
 };
-const _ci = { robots: [], placed: false, active: null, prompt: null, el: null, egg: null, hops: [], rec: { beaten: {}, stage: 1, beat: {}, stages: {}, prize: {} }, ring: null, frozen: false };   // (rec: what the save keeps of the robots, circuitSave below; ring: the arena's rim walk)
+const _ci = { robots: [], placed: false, active: null, prompt: null, el: null, egg: null, hops: [], rec: { beaten: {}, stage: 1, beat: {}, stages: {}, prize: {}, line: null }, open: 0, wait: 0 };   // (rec: what the save keeps of the robots, circuitSave below; open: how far the Carriers' door is open; wait: when the next may use it)
 function circuitOn() { return typeof HEX_FLOOR_ON !== "undefined" && !!HEX_FLOOR_ON && typeof facilityPlay !== "undefined" && !!facilityPlay; }
 function circuitRobots() { return _ci.robots; }
 function circuitActive() { return !!_ci.active; }   // (a challenge under way: its forms popping out or its battle on)
@@ -267,7 +273,7 @@ function _ciOpen(x, y, rad) {
 // THE AREAS (tools/hexfloor.js `zones`, sketch px → tiles as the floor's `hangout`, js/facilityplay.js)
 function _ciZone(id) {
     if (!id || typeof _fp === "undefined" || !_fp || !_fp.F || typeof facilityScale !== "function") return null;
-    for (const r of _fp.F.rooms) { const z = r.raw && r.raw.zones && r.raw.zones[id]; if (z) return z.map(q => [q[0] / facilityScale() + 0.5, q[1] / facilityScale() + 0.5]); }
+    for (const r of _fp.F.rooms) { const z = r.raw && r.raw.zones && r.raw.zones[id]; if (!z) { const A = (r.raw && r.raw.areas || []).find(a => a.id === id); if (A) return A.poly.map(q => [q[0] / facilityScale() + 0.5, q[1] / facilityScale() + 0.5]); }   /* (an area of the floor by its own outline: the Main Hallway) */ if (z) return z.map(q => [q[0] / facilityScale() + 0.5, q[1] / facilityScale() + 0.5]); }
     return null;
 }
 function _ciIn(Z, x, y) { let inside = false; for (let i = 0, j = Z.length - 1; i < Z.length; j = i++) { const a = Z[i], b = Z[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; } return inside; }
@@ -289,7 +295,7 @@ function circuitPlace(F) {
     const cs = partyRoomCells("lab_hallway"); if (!cs.length) return 0;
     const s = (typeof hexFloorHallSpot === "function" && hexFloorHallSpot()) || [player.x, player.y], taken = [];   // (from the Main Hallway's middle, where the hexagon floor starts you: the Circuit's tutorial starts you by the Crystal)
     for (const R of CIRCUIT.robots) {
-        if (R.rim !== undefined) continue;   // (THE ARENA'S ROBOTS: on the rim of its bowl, below)
+        if (R.hall) continue;   // (THE CARRIERS: _ciHallPlace, below)
         const Z = R.room ? _ciRoomZone(R.room) : _ciZone(R.area); if (R.room && !Z) continue;   /* (its room is not on this map: no robot) */ const zc = Z ? (_ciNearSpot(R) || _ciMid(Z)) : null;
         const L = Math.hypot(R.toward[0], R.toward[1]) || 1, ox = s[0] + R.toward[0] / L * R.dist, oy = s[1] + R.toward[1] / L * R.dist, wx = zc ? zc[0] : ox, wy = zc ? zc[1] : oy;
         let fight = null, fd = Infinity; for (const c of cs) { const d = Math.hypot(c[0] - ox, c[1] - oy); if (d < fd && _ciOpen(c[0], c[1])) { fd = d; fight = c; } }   // (its FIGHT SPOT: its old place in the Main Hallway, where its battles are laid out well: NOT IN HERE leads there)
@@ -301,7 +307,7 @@ function circuitPlace(F) {
         const h = typeof cardHex === "function" ? cardHex(best[0], best[1]) : best; taken.push(h);
         _ci.robots.push({ id: R.id, def: R, x: h[0], y: h[1], homeX: h[0], homeY: h[1], dir: Math.atan2(s[1] - h[1], s[0] - h[0]), homeDir: Math.atan2(s[1] - h[1], s[0] - h[0]), goal: null, zone: Z, fight, walk: null, rest: _ciF() + 120 + _ci.robots.length * 90, full: R.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(R.style) });
     }
-    _ciRimPlace(s);   // THE ARENA'S ROBOTS, on the rim of its bowl
+    _ciHallPlace(taken);   // THE CARRIERS, in the Main Hallway or behind their door
     for (const r of _ci.robots) { r.beaten = !!_ci.rec.beaten[r.id]; r.full = circuitLineup(r).forms.length; }   // (what the save kept: circuitApply)
     _ci.placed = true; return _ci.robots.length;
 }
@@ -312,7 +318,7 @@ function _ciScreen(r, up) {
 }
 function circuitRobotAtScreen(ex, ey) {
     let best = null, bd = 60;
-    for (const r of _ci.robots) { const p = _ciScreen(r, 40); if (!p) continue; const d = Math.hypot(ex - p[0], ey - p[1]); if (d < bd) { bd = d; best = r; } }
+    for (const r of _ci.robots) { if (r.in || r.pass) continue; const p = _ciScreen(r, 40); if (!p) continue; const d = Math.hypot(ex - p[0], ey - p[1]); if (d < bd) { bd = d; best = r; } }
     return best;
 }
 // A TAP (js/targeting.js targetPress, before a creature's): on a robot near you, a yes: the fight (the owner, 2026-12-26; until then its CHALLENGE? card). True when it was the robot's.
@@ -335,7 +341,7 @@ function _ciAskTick() {
     const cur = dialogueCurrent(), A = _ci.ask;
     if (A) { if (away(A) > CIRCUIT.reach || _ciHeld(A) || A.lead || !cur || cur.group !== _CI_ASK || _dlgQueue.length) _ciAskStop(); return; }
     if (cur || _dlgQueue.length || (typeof dialoguePaused === "function" && dialoguePaused())) return;
-    let r = null, d = CIRCUIT.ask.near; for (const q of _ci.robots) { if (q.hush || q.lead || _ciHeld(q)) continue; const e = away(q); if (e <= d) { d = e; r = q; } }
+    let r = null, d = CIRCUIT.ask.near; for (const q of _ci.robots) { if (q.in || q.pass || q.hush || q.lead || _ciHeld(q)) continue; const e = away(q); if (e <= d) { d = e; r = q; } }
     if (!r) return;
     if (!r.greeted) { r.greeted = true; if (r.id === "suds" && circuitSudsTalk(r)) return; }
     const L = CIRCUIT.lines[r.id], quiet = typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r), t = quiet ? circuitTutorialQuietAsk(r) : L && ((L.late && circuitPlayLate(r) && L.late.helloAgain) || ((r.wins || 0) + (r.losses || 0) > 0 || r.beaten) && L.helloAgain || L.hello); if (!t) return;   // (THE CIRCUIT'S TUTORIAL: its Carrier asks with a readout, not its words)
@@ -354,7 +360,7 @@ function circuitDeckBanned() {
     return !(R && typeof R.id === "string" && R.id.slice(0, 3) === "sd_");
 }
 function circuitChallenge(id, led) {
-    const r = _ci.robots.find(q => q.id === id); if (!r || _ci.active || !circuitOn() || r.lead) return false;
+    const r = _ci.robots.find(q => q.id === id); if (!r || _ci.active || !circuitOn() || r.lead || r.in || r.pass) return false;
     if (!led && Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) { _ciSay(r, "COME CLOSER TO TALK"); return false; }
     if (circuitDeckBanned()) { _ciSay(r, "YOUR DECK HOLDS A BANNED CARD · UNDERGROUND ONLY"); if (typeof invSay === "function") invSay("YOUR DECK HOLDS A BANNED CARD: PLAY IT IN THE UNDERGROUND, OR CHANGE DECKS", false); return false; }   // (THE CASINO'S BANNED CARDS: "Deck refused" upstairs, the owner 2026-12-19)
     if (!led && r.zone && !(typeof battleStageReady === "function" && battleStageReady()) && _ciSettle(r.zone) < CIRCUIT.fightRoom) {   /* (not with THE BATTLE STAGE: the battle has its own field, so no robot leads you out first; the owner, 2026-12-12: "Drop it") */ const way = _ciFightSpot(r); if (way) { circuitPrompt(null); r.walk = { pts: way, i: 0 }; r.lead = true; _ciSay(r, "NOT IN HERE! FOLLOW ME"); return true; } }   // (NOT IN HERE: it leads the way out, the battle at the end of it: circuitTick)
@@ -394,7 +400,8 @@ function _ciRecall(r) {
 function circuitTick() {
     if (!circuitOn()) return;
     if (!_ci.placed && _fp && _fp.F) circuitPlace(_fp.F);
-    for (const q of _ci.robots) { if (q.rim && !q.goal && q.x === q.homeX && q.y === q.homeY) _ciRoam(q); else { _ciStroll(q); _ciGlide(q); } }   // (a robot of the arena's rim roams it; stepped back for a battle, it comes back as any robot does)
+    for (const q of _ci.robots) { if (q.in || q.pass) continue; _ciStroll(q); _ciGlide(q); }
+    _ciHallTick();   // (THE CARRIERS COME AND GO, by their door)
     _ciAskTick();   // (THE ROBOTS TALK FIRST: the one you are near asks)
     _ciEggTick();   // (A WIN'S EGG: its box near the Carrier, its hop to you)
     if (typeof repNewsTick === "function") repNewsTick();   // (THE COMPANIES' CHALLENGES after a battle: js/reputation.js)
@@ -416,7 +423,7 @@ function circuitTick() {
     }
     const up = r.forms.filter(f => !f.dead && f.health > 0), on = typeof cardBattleActive === "function" && cardBattleActive();
     if (!up.length) {   // WON: every form of it down
-        const first = !r.beaten; r.beaten = true; r.wins++; r.forms = []; r.full = 0; _ci.active = null; r.goal = null;
+        const first = !r.beaten; _ciHallBeaten(r); r.beaten = true; r.wins++; r.forms = []; r.full = 0; _ci.active = null; r.goal = null;
         _ciSay(r, first ? r.def.name + " BEATEN" : "BEATEN AGAIN"); _ciTalk(r, "lose");
         circuitWaterUnlock(r);   // (SUDS beaten: WATER's cards are found in this save from now on, before the free pack and ward are dealt, so both can be WATER's; idempotent, so a save that somehow beat him without the flag is mended on the next win)
         const prizeEgg = circuitEggPrize(r); if (first) circuitReward(r);   // (a robot's own prize egg first, while one is owed: a GROUND egg makes GROUND's ward one a robot can give, js/config.js elementCardsFound)
@@ -453,7 +460,7 @@ function _ciStroll(r) {
     if (_ciHeld(r) || _ci.ask === r) return;   // (its egg waits for you, or its question: it stays)
     if (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= S.stopNear) return;   // (you are near: it stays for you)
     const cs = _ciCells(r.zone);
-    const ok = cs.filter(c => { const d = Math.hypot(c[0] - r.x, c[1] - r.y); return d >= S.near && d <= S.far && _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(r.zone)) && (typeof facilitySolidAt !== "function" || !facilitySolidAt(c[0], c[1], _fp.F)) && !_ci.robots.some(q => q !== r && Math.hypot(q.homeX - c[0], q.homeY - c[1]) < 3); });
+    const ok = cs.filter(c => { const d = Math.hypot(c[0] - r.x, c[1] - r.y); return d >= S.near && d <= S.far && _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(r.zone)) && (typeof facilitySolidAt !== "function" || !facilitySolidAt(c[0], c[1], _fp.F)) && !_ci.robots.some(q => q !== r && !q.in && Math.hypot(q.homeX - c[0], q.homeY - c[1]) < 3); });
     r.rest = f0 + S.waitMin + _ciPick(r, S.waitMax - S.waitMin);
     if (!ok.length) return;
     const c = ok[_ciPick(r, ok.length)], h = typeof cardHex === "function" ? cardHex(c[0], c[1]) : c;
@@ -591,7 +598,7 @@ function circuitEggApply(d) {
 // 10/20/30/40"): the first win over each its booster pack and its element's ward, as any Carrier's (circuitReward); every win, rematches too, the stage's shards (provisional, until the crowd's
 // purse is built: docs/CARD-MARKET.md §2d). An egg, while you own fewer than three followers, as any Carrier's (circuitEggWon: the rule is "All Carriers", and these are Carriers).
 // Every number, form, level, name, line and the way they roam: the agent's, PROVISIONAL.
-function circuitArenaIs(r) { return !!r && !!r.def && r.def.rim !== undefined; }
+function circuitArenaIs(r) {   /* (one of the four that share a stage: core, toxic, electric, flux) */ return !!r && !!r.def && r.def.rim !== undefined; }
 function circuitArenaRobots() { return _ci.robots.filter(circuitArenaIs); }
 function circuitArenaStage() { const n = _ci.rec.stage | 0; return Math.max(1, Math.min(CIRCUIT.arena.stages, n || 1)); }
 function circuitArenaBeat(id) { return !!_ci.rec.beat[id]; }   // (beaten at the stage the arena is on now)
@@ -614,7 +621,7 @@ function circuitArenaWon(r) {
     if (S < A.stages && all.every(R => _ci.rec.beat[R.id])) {
         _ci.rec.stage = S + 1; _ci.rec.beat = {};
         for (const q of circuitArenaRobots()) q.full = circuitLineup(q).forms.length;
-        _ciNotice("THE ARENA \u00b7 STAGE " + (S + 1) + " OF " + A.stages + " \u00b7 ITS ROBOTS GROW STRONGER", "#ffd27a", 34);
+        _ciNotice("CORE, TOXIC, ELECTRIC, FLUX \u00b7 STAGE " + (S + 1) + " OF " + A.stages + " \u00b7 THEY GROW STRONGER", "#ffd27a", 34);
     }
     r.full = circuitLineup(r).forms.length;   // (its capsules lit again: a robot of the arena can always be fought again)
     return pay;
@@ -639,103 +646,69 @@ function circuitWon(r, U) {
     if (id && !_ci.rec.prize[k] && typeof tacticAdd === "function" && tacticAdd(id, 1)) { _ci.rec.prize[k] = 1; out.card = id; const C = typeof tacticDef === "function" ? tacticDef(id) : null; _ciNotice("A CARD FOR STAGE " + S + " \u00b7 " + (C ? C.name : String(id).toUpperCase()), "#d9b8ff", 102); }
     return out;
 }
-// THE RIM WALK: where a robot of the arena may walk, made once a map: a net of points on the rim round the bowl. A point every `deg` degrees round the bowl's middle and every `ring` tiles out,
-// from `in` to `out` tiles outside the terraces' edge, kept where it is the arena's own floor at the rim's height (never a terrace), with `clear` tiles of open floor all round it (no lamp,
-// boulder, drum, crate or wall), `door` tiles from every doorway of the arena, the catwalks' ledge's landing and the stairs from the hallway. Two points next to each other (the next angle, no
-// more than two rings in or out; or the next ring at the same angle) are joined where the middle between them is open too. So a walk along the net weaves round the boulders and lamps, inside
-// them or outside, and the north side between the two doorways has no point at all.
-function _ciRimClear(x, y, rad) {   // open floor at the point and all round it at `rad` and half of it (twelve points each: _ciOpen's net is too wide for less than a tile)
-    const F = _fp.F, bad = (px, py) => !facilityStandOk(px, py) || (typeof facilitySolidAt === "function" && !!facilitySolidAt(px, py, F));
-    if (bad(x, y)) return false;
-    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, c = Math.cos(a), q = Math.sin(a); if (bad(x + c * rad, y + q * rad) || bad(x + c * rad / 2, y + q * rad / 2)) return false; }
-    return true;
+// ── THE CARRIERS COME AND GO (the owner, 2026-12-29: CIRCUIT.hall; docs/FACILITY-CIRCUIT.md §2.16) ── (the arena's rim walk was here till then)
+// THE LINE is the whole rule, and all the save keeps of it: the first `out` of it belong in the Main Hallway, the others behind the door. Each frame, one Carrier at a time at the door, whoever is on the wrong side
+// of it goes through: a beaten one in, after a moment and once nothing holds it; then the first waiting out, to a spot of its own. In the Circuit's tutorial nobody new comes out (its two matches are Toasty's and Ice's).
+// `in`: behind the door (not drawn, not asked, not tapped); `pass`: on its way through, { out, pts, i }.
+function circuitHallLine() { const L = CIRCUIT.hall.line, S = _ci.rec.line; if (!Array.isArray(S)) return (_ci.rec.line = L.slice()); return S; }
+function _ciHallMine(r) { return !!r && !!r.def && !!r.def.hall; }
+function _ciHallOut(r) { return circuitHallLine().indexOf(r.id) < CIRCUIT.hall.out || _ciHeld(r) || _ciHallWanted(r); }   // (it belongs in the hallway: in the first of the line, or its egg waits for you, or the tutorial's match is with it)
+function _ciHallWanted(r) { return typeof circuitTutorialWantsRobot === "function" && circuitTutorialWantsRobot(r); }
+function _ciHallAt(d) { const D = CIRCUIT.hall.door; return [D.x + Math.cos(D.dir) * d, D.y + Math.sin(D.dir) * d]; }
+function _ciHallBeaten(r) { if (!_ciHallMine(r)) return; const L = circuitHallLine(), i = L.indexOf(r.id); if (i < 0) return; L.splice(i, 1); L.push(r.id); r.left = _ciF(); }   // (to the back; the first waiting is now among the first `out`)
+// a spot of the hallway for one to settle on: open floor with a battle's room round it, by no stair, away from the other Carriers and from the door
+function _ciHallSpot(r, taken) {
+    const Z = r.zone; if (!Z) return null; const s = _ciHallAt(CIRCUIT.hall.door.front), far = (L, x, y, d) => !L.some(q => Math.hypot(q[0] - x, q[1] - y) < d), T = (taken || []).concat(_ci.robots.filter(q => q !== r && !q.in).map(q => [q.homeX, q.homeY]));
+    const ok = _ciCells(Z).filter(c => _ciClear(c[0], c[1]) && Math.hypot(c[0] - s[0], c[1] - s[1]) > 5 && far(T, c[0], c[1], 5) && _ciOpen(c[0], c[1], _ciSettle(Z))); if (!ok.length) return null;
+    const c = ok[_ciPick(r, ok.length)]; return typeof cardHex === "function" ? cardHex(c[0], c[1]) : c;
 }
-function _ciRimOk(x, y, clear, lev, keep) {
-    const A = CIRCUIT.arena;
-    if (typeof facilityRoomIdAt !== "function" || typeof facilityStandOk !== "function" || facilityRoomIdAt(x, y) !== A.room || !_ciRimClear(x, y, clear)) return false;
-    if (typeof facilityHeightAt === "function" && facilityHeightAt(x, y, _fp.F) < lev - 0.01) return false;   // (never down a terrace: the rim only)
-    for (const k of keep) if (Math.hypot(k[0] - x, k[1] - y) < k[2]) return false;
-    return true;
-}
-function _ciRimBuild() {
-    const A = CIRCUIT.arena, R = A.rim, F = typeof _fp !== "undefined" && _fp ? _fp.F : null, rp = F && F.ramps ? F.ramps.find(q => q.id === A.ramp) : null, B = rp && rp.zone && rp.zone.bowl;
-    if (!B || !B.round || !_fp.portals) return null;
-    const cx = B.cx, cy = B.cy, r0 = (rp.zone.x1 - rp.zone.x0) / 2, lev = rp.zone.hA, keep = [];
-    for (const p of _fp.portals) if (p.room === A.room) keep.push([p.x, p.y, R.door]);
-    for (const l of F.ledges || []) if (l.toRoom === A.room && l.to) keep.push([l.to[0], l.to[1], R.door]);
-    for (const q of F.ramps) if (q.shape === "steps" && q.rooms && q.rooms.indexOf(A.room) >= 0 && q.zone) keep.push([(q.zone.x0 + q.zone.x1) / 2, (q.zone.y0 + q.zone.y1) / 2, Math.hypot(q.zone.x1 - q.zone.x0, q.zone.y1 - q.zone.y0) / 2 + 1.5]);
-    const n = Math.round(360 / R.deg), m = Math.floor((R.out - R.in) / R.ring + 1e-6) + 1, at = new Map(), nodes = [];
-    for (let k = 0; k < n; k++) { const a = k * R.deg * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a);
-        for (let j = 0; j < m; j++) { const r = r0 + R.in + j * R.ring, x = cx + ux * r, y = cy + uy * r; if (!_ciRimOk(x, y, R.clear, lev, keep)) continue; at.set(k * 100 + j, nodes.length); nodes.push({ x, y, k, j, nb: [] }); } }
-    const join = (p, qi) => { if (qi === undefined) return; const q = nodes[qi]; if (_ciRimOk((p.x + q.x) / 2, (p.y + q.y) / 2, R.clear * 0.75, lev, keep)) { p.nb.push(qi); q.nb.push(nodes.indexOf(p)); } };
-    for (const p of nodes) { join(p, at.get(p.k * 100 + p.j + 1)); for (let dj = -2; dj <= 2; dj++) join(p, at.get(((p.k + 1) % n) * 100 + p.j + dj)); }
-    return nodes.length ? { cx, cy, r0, lev, n, nodes, keep } : null;
-}
-function circuitArenaRing() { return _ci.ring; }
-// each of the arena's robots has a stretch of the rim of its own: the angles that hold a point, in order from the north gap round, shared out in the robots' order; its ground is the largest
-// joined-up part of its stretch's points, and it starts in the middle of it, turned to the bowl
-function _ciRimPlace(s) {
-    _ci.ring = null; const L = CIRCUIT.robots.filter(R => R.rim !== undefined).sort((p, q) => p.rim - q.rim); if (!L.length) return 0;
-    const G = _ciRimBuild(), R = CIRCUIT.arena.rim; if (!G) return 0;
-    const has = new Array(G.n).fill(false); for (const p of G.nodes) has[p.k] = true;
-    let g0 = 0, gl = -1; for (let i = 0; i < G.n; i++) { if (has[i]) continue; let l = 1; while (l < G.n && !has[(i + l) % G.n]) l++; if (l > gl) { gl = l; g0 = i; } }   // (the widest gap: the north side, between the doorways)
-    const ks = []; for (let i = 0; i < G.n; i++) { const k = (g0 + Math.max(gl, 0) + i) % G.n; if (has[k]) ks.push(k); }
-    if (ks.length < L.length * (2 * R.gap + 3)) return 0;
-    _ci.ring = G; const per = ks.length / L.length;
-    L.forEach((D, i) => {
-        const mine = new Set(ks.slice(Math.round(i * per) + R.gap, Math.round((i + 1) * per) - R.gap)), idx = [];   /* (`gap` angles left free at each end: two robots never meet) */ G.nodes.forEach((p, q) => { if (mine.has(p.k)) idx.push(q); });
-        let best = [], seen = new Set();   // (the largest joined-up part of its stretch)
-        for (const q0 of idx) { if (seen.has(q0)) continue; const comp = [q0]; seen.add(q0); for (let h = 0; h < comp.length; h++) for (const nb of G.nodes[comp[h]].nb) if (mine.has(G.nodes[nb].k) && !seen.has(nb)) { seen.add(nb); comp.push(nb); } if (comp.length > best.length) best = comp; }
-        if (!best.length) return;
-        const order = best.slice().sort((p, q) => (ks.indexOf(G.nodes[p].k) - ks.indexOf(G.nodes[q].k)) || (G.nodes[p].j - G.nodes[q].j)), at = order[order.length >> 1], p = G.nodes[at], dir = Math.atan2(G.cy - p.y, G.cx - p.x);
-        _ci.robots.push({ id: D.id, def: D, x: p.x, y: p.y, homeX: p.x, homeY: p.y, dir, homeDir: dir, goal: null, zone: null, fight: null, walk: null, rest: 0, full: D.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(D.style),
-            rim: { own: new Set(best), order, at, path: [], rest: 60 + i * 75 } });
-    });
+function _ciHallPlace(taken) {
+    const H = CIRCUIT.hall, Z = _ciZone(H.area); if (!Z) return 0; const L = circuitHallLine(), D = H.door, back = _ciHallAt(-D.deep); _ci.open = 0; _ci.wait = 0;
+    for (const id of L) { const R = CIRCUIT.robots.find(q => q.id === id); if (!R) continue;
+        const r = { id, def: R, x: back[0], y: back[1], homeX: back[0], homeY: back[1], dir: D.dir, homeDir: D.dir, goal: null, zone: Z, fight: null, walk: null, rest: _ciF() + 120 + _ci.robots.length * 90, full: R.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(R.style), in: true, pass: null };
+        const at = L.indexOf(id) < H.out ? _ciHallSpot(r, taken) : null; if (at) { r.in = false; r.x = r.homeX = at[0]; r.y = r.homeY = at[1]; r.dir = r.homeDir = Math.PI / 4; taken.push(at); } _ci.robots.push(r); }
+    { const o = CIRCUIT.robots.map(R => R.id); _ci.robots.sort((a, b) => o.indexOf(a.id) - o.indexOf(b.id)); }   // (in the list's own order, whoever is out)
     return L.length;
 }
-// a walk for it: a point of its ground `legMin` to `legMax` joins away (the farthest it has, when its ground is smaller), picked by its own count (no dice), and the way there along the net
-function _ciRimWalk(r) {
-    const M = r.rim, G = _ci.ring, R = CIRCUIT.arena.rim, from = new Map([[M.at, -1]]), dist = new Map([[M.at, 0]]), q = [M.at], ok = [];
-    for (let h = 0; h < q.length; h++) { const c = q[h], d = dist.get(c); if (d >= R.legMax) continue; for (const nb of G.nodes[c].nb) if (M.own.has(nb) && !from.has(nb)) { from.set(nb, c); dist.set(nb, d + 1); q.push(nb); } }
-    let far = 0; for (const d of dist.values()) far = Math.max(far, d); const least = Math.min(R.legMin, far); if (far < 1) return false;
-    for (const [c, d] of dist) if (d >= least) ok.push(c);
-    ok.sort((a, b) => a - b); let c = ok[_ciPick(r, ok.length)]; const way = []; while (c !== M.at && c !== -1 && c !== undefined) { way.push(c); c = from.get(c); }
-    M.path = way; return way.length > 0;   // (the way, last point first: walked from its end)
+// THE LINE CHANGED UNDER THEM (a save put back after they were placed): each on its own side of the door at once, before anybody has seen them
+function _ciHallSort() { for (const r of _ci.robots) { if (!_ciHallMine(r)) continue; const out = _ciHallOut(r); r.pass = null; r.left = 0; if (out === !r.in) continue; const at = out ? _ciHallSpot(r) : _ciHallAt(-CIRCUIT.hall.door.deep); if (!at) continue; r.in = !out; r.walk = r.goal = null; r.x = r.homeX = at[0]; r.y = r.homeY = at[1]; } }
+function circuitHallPut(id) {   // (for the tests: this one out in the hallway now, first of the line; the second stays, the third goes in)
+    const r = _ci.robots.find(q => q.id === id), L = circuitHallLine(), i = L.indexOf(id); if (!r || i < 0) return false; if (!r.in && !r.pass && i < CIRCUIT.hall.out) return true;
+    L.splice(i, 1); L.unshift(id); _ciHallSort(); return !r.in; }
+function _ciHallHeld() { return !!_ci.active || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn()) || (typeof gameState !== "undefined" && gameState && gameState.running === false) || (typeof dialoguePaused === "function" && dialoguePaused()); }
+function _ciHallTick() {
+    const H = CIRCUIT.hall, D = H.door, f = _ciF(); if (_ciHallHeld()) return; let who = null; for (const r of _ci.robots) if (r.pass) who = r;
+    const near = who ? Math.hypot(who.x - D.x, who.y - D.y) : 99; _ci.open += ((near < 2.6 ? 1 : 0) - _ci.open) * 0.09; if (_ci.open < 0.004) _ci.open = 0;
+    if (who) { const P = who.pass, p = P.pts[P.i]; if (near < 1.7 && _ci.open < 0.75) return;   // (it waits for the door)
+        const dx = p[0] - who.x, dy = p[1] - who.y, d = Math.hypot(dx, dy); if (d > H.pace) { who.x += dx / d * H.pace; who.y += dy / d * H.pace; const t = Math.atan2(dy, dx) - who.dir; who.dir += Math.atan2(Math.sin(t), Math.cos(t)) * 0.14; return; }
+        who.x = p[0]; who.y = p[1]; if (++P.i < P.pts.length) return;
+        who.pass = null; who.homeX = who.x; who.homeY = who.y; who.homeDir = who.dir; if (P.out) { who.rest = f + CIRCUIT.stroll.waitMin; who.hush = who.greeted = false; } else { who.in = true; who.walk = null; _ci.wait = f + H.gap; } return; }
+    if (f < _ci.wait) return; const way = (a, b) => { const w = typeof facilityPath === "function" ? facilityPath(a[0], a[1], b[0], b[1]) : null; return w && w.length ? w : [b]; }, front = _ciHallAt(D.front), back = _ciHallAt(-D.deep);
+    for (const r of _ci.robots) { if (!_ciHallMine(r) || r.in || _ciHallOut(r)) continue;   // a beaten one, in
+        if (f - (r.left || 0) < H.stay || r.goal || _ciHeld(r) || _ci.ask === r || (typeof dialogueCurrent === "function" && dialogueCurrent())) return;
+        r.walk = null; r.pass = { out: false, pts: way([r.x, r.y], front).concat([back]), i: 0 }; return; }
+    if (typeof circuitTutorialOn === "function" && circuitTutorialOn() && !_ci.robots.some(r => r.in && _ciHallWanted(r))) return;
+    const tut = typeof circuitTutorialOn === "function" && circuitTutorialOn();
+    for (const id of circuitHallLine()) { const r = _ci.robots.find(q => q.id === id); if (!r || !r.in || !_ciHallOut(r) || (tut && !_ciHallWanted(r))) continue;   // the first waiting, out
+        const at = _ciHallSpot(r); if (!at) return; r.in = false; r.x = back[0]; r.y = back[1]; r.dir = D.dir; r.full = circuitLineup(r).forms.length; r.pass = { out: true, pts: [front].concat(way(front, at)), i: 0 }; return; }
 }
-// THEY ROAM (each frame, circuitTick; a few sums a robot, a walk looked for only as one begins): a slow walk along the net from point to point, then a pause, then another. It stands still and
-// turns to you while you are near or its CHALLENGE? card is open (the card closes when you walk off); it does not move during a challenge or a card battle, while a panel is open or the game is
-// stopped, or while its egg waits for you. Where it stands is its own spot (a battle sends it back there). A robot is no obstacle: you walk past it, and through it.
-function _ciRoamHeld() { return !!_ci.frozen || !!_ci.active || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof gameState !== "undefined" && gameState && gameState.running === false) || (typeof dialoguePaused === "function" && dialoguePaused()); }
-function _ciRoam(r) {
-    const M = r.rim, G = _ci.ring, R = CIRCUIT.arena.rim; if (!M || !G || _ciRoamHeld()) return;
-    const P = typeof player !== "undefined" ? player : null, d = P ? Math.hypot(P.x - r.x, P.y - r.y) : Infinity;
-    if (d <= R.stopNear || _ci.ask === r || _ciHeld(r)) { if (P) r.dir = r.homeDir = Math.atan2(P.y - r.y, P.x - r.x); return; }
-    if (M.rest > 0) { M.rest--; return; }
-    if (!M.path.length && !_ciRimWalk(r)) { M.rest = R.waitMax; return; }
-    const to = M.path[M.path.length - 1], p = G.nodes[to], dx = p.x - r.x, dy = p.y - r.y, L = Math.hypot(dx, dy);
-    if (L <= R.pace) { r.x = p.x; r.y = p.y; M.at = to; M.path.pop(); if (!M.path.length) M.rest = R.waitMin + _ciPick(r, R.waitMax - R.waitMin); }
-    else { r.x += dx / L * R.pace; r.y += dy / L * R.pace; r.dir = Math.atan2(dy, dx); }
-    r.homeX = r.x; r.homeY = r.y; r.homeDir = r.dir;
-}
-// FOR THE TESTS (and a picture): the roaming held or let go; a robot put on a point of its ground (0: its first, 1: its last, in the rim's order), its pause over
-function circuitArenaFreeze(on) { _ci.frozen = !!on; return _ci.frozen; }
-function circuitArenaPut(id, t) {
-    const r = _ci.robots.find(q => q.id === id), G = _ci.ring; if (!r || !r.rim || !G) return false;
-    const M = r.rim, at = M.order[Math.max(0, Math.min(M.order.length - 1, Math.round((M.order.length - 1) * Math.max(0, Math.min(1, t)))))], p = G.nodes[at];
-    M.at = at; M.path = []; M.rest = 0; r.x = r.homeX = p.x; r.y = r.homeY = p.y; r.goal = null; return true;
-}
+// the door for the 3D view (view3d/carrierdoor.js): where, which way it faces, how far open; none where the floor has none
+function circuitDoor() { return circuitOn() && _ci.placed && _ci.robots.some(_ciHallMine) ? _ciDoorV(CIRCUIT.hall.door) : null; }
+const _CI_DOOR = { x: 0, y: 0, dir: 0, open: 0 };
+function _ciDoorV(D) { _CI_DOOR.x = D.x; _CI_DOOR.y = D.y; _CI_DOOR.dir = D.dir; _CI_DOOR.open = _ci.open; return _CI_DOOR; }
 // THE SAVE (js/facilitysave.js `crob`): every robot beaten once (its first win's pack and ward are paid once a save: until 2026-12-18 this was not kept, and a reload paid them again), the arena's
 // stage and which of its robots are beaten at it. Put back after the robots are placed (js/facilityplay.js). A game saved before has no `crob`: stage 1, nothing beaten at it, and a robot the
 // card market's record says you have beaten (js/cardmarket.js: its losses) counts as beaten once. Anything malformed: as a game saved before.
 function circuitSave() {   // (since 2026-12-18 also `stages`: each other robot's own stage above 1; `prize`: the stage 3 and stage 4 cards given, "<robot>:<stage>")
     const st = {}; for (const id in _ci.rec.stages) if (_ci.rec.stages[id] > 1) st[id] = _ci.rec.stages[id];
-    return { beaten: Object.keys(_ci.rec.beaten).filter(id => _ci.rec.beaten[id]), stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).filter(id => _ci.rec.beat[id]), stages: st, prize: Object.keys(_ci.rec.prize).filter(k => _ci.rec.prize[k]) };
+    return { beaten: Object.keys(_ci.rec.beaten).filter(id => _ci.rec.beaten[id]), stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).filter(id => _ci.rec.beat[id]), stages: st, prize: Object.keys(_ci.rec.prize).filter(k => _ci.rec.prize[k]), line: circuitHallLine().slice() };   // (since 2026-12-29 `line`: THE CARRIERS' order, CIRCUIT.hall)
 }
 function circuitApply(d, saved) {
-    const ids = new Set(CIRCUIT.robots.map(R => R.id)), rim = new Set(CIRCUIT.robots.filter(R => R.rim !== undefined).map(R => R.id)), rec = { beaten: {}, stage: 1, beat: {}, stages: {}, prize: {} };
+    const ids = new Set(CIRCUIT.robots.map(R => R.id)), rim = new Set(CIRCUIT.robots.filter(R => R.rim !== undefined).map(R => R.id)), rec = { beaten: {}, stage: 1, beat: {}, stages: {}, prize: {}, line: CIRCUIT.hall.line.slice() };
     const list = (L, ok, into) => { if (Array.isArray(L)) for (const id of L) if (typeof id === "string" && ok.has(id)) into[id] = 1; };
     if (d && typeof d === "object" && !Array.isArray(d)) {
         list(d.beaten, ids, rec.beaten);
+        if (Array.isArray(d.line)) { const L = []; for (const id of d.line) if (rec.line.indexOf(id) >= 0 && L.indexOf(id) < 0) L.push(id); for (const id of rec.line) if (L.indexOf(id) < 0) L.push(id); rec.line = L; }   // (each Carrier once, whatever was kept)
         const n = Math.round(Number(d.stage)); if (n >= 1 && n <= CIRCUIT.arena.stages) rec.stage = n;
         list(d.beat, rim, rec.beat);
         if (d.stages && typeof d.stages === "object" && !Array.isArray(d.stages)) for (const id of ids) { const m = Math.round(Number(d.stages[id])); if (!rim.has(id) && m >= 2 && m <= CIRCUIT.arena.stages) rec.stages[id] = m; }
@@ -744,7 +717,7 @@ function circuitApply(d, saved) {
     } else if (saved && typeof marketRecord === "function" && typeof marketRobotKey === "function") {
         for (const id of ids) { let o = null; try { o = marketRecord(marketRobotKey(id)); } catch (e) { o = null; } if (o && o.l > 0) rec.beaten[id] = 1; }   // (a game saved before: the market's record of your wins over it)
     }
-    _ci.rec = rec; for (const r of _ci.robots) { r.beaten = !!rec.beaten[r.id]; if (!r.forms.length) r.full = circuitLineup(r).forms.length; }
+    _ci.rec = rec; _ciHallSort(); for (const r of _ci.robots) { r.beaten = !!rec.beaten[r.id]; if (!r.forms.length) r.full = circuitLineup(r).forms.length; }
     return rec;
 }
 

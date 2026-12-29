@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: the Carriers live in the Main Hallway, two out at a time, through a door of their own (2026-12-29, build `@@`)
+- **The owner:** "only in the main hallway but only intermittently"; "a doorway back near the observatory tower"; "once you beat the two that are out they'll they'll go in one one after another after you defeat them and be replaced by the other one". The door's spot: circled by them on the plan, the hallway's corner by the pool crossed out.
+- **And their bodies:** each moves in its element's own way; the unevolved followers are the tops of their cups and climb out to look round; TOASTY left alone.
+- **Superseded:** "Arena rim, they roam" (2026-12-18); "Fire: Server Room", the Ice Carrier in the Experiment Lab (2026-12-06).
+- **The agent's, provisional:** the order, round again after the sixth, the pace and waits. `FACILITY-CIRCUIT.md` §2.16.
+
 ## DECISION: company reputation is a ladder, worked on by a deck's sponsor (2026-12-28, build `2026-11-17zz`)
 - **The owner,** by question box: "A ladder", "Only your sponsor's", "On the deck screen"; and "All card packs are company packs, down stairs you can buy repackaged packs from a dealer underground".
 - **Passed over:** a board that refills, one big ask at a time; every company's challenges at once, the sponsor's paying double; a shop tab, a person from each company.
