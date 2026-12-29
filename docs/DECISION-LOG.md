@@ -28,6 +28,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 - **Intent, the owner's words:** "Let's do snare now, I'm thinking battle bots"; "Tank, military fake camo stuff"; "A mullet of silver ribbons bald".
 - **By question box:** a wire winch; a periscope that never points at you; he never served; he circles the ring during a fight; his followers DEADWEIGHT, AMBERLASH and VOIDSTAR; TRIPWIRE three hidden wires laid before the fight, which catch either side, so you beat them by pushing his followers on them; his mullet grows each time you beat him; the prize DEADWEIGHT's egg.
+- **After the pick:** the egg is owed until SIR SALVAGE is beaten; his style, drags you onto a wire, then hits whoever is stuck; a tripped wire yanks the follower a hex toward SNARE's side and holds it a turn; he is built after Side Quest's lines and the cleanup ("SNARE: wait").
 - **Supersedes:** the squat trapper under a camouflage tarp.
 - **Status:** Designed in part; his body picked, **B, THE WEDGE** (the owner: "B"; passed over: A, THE SURPLUS TANK; C, THE SERGEANT); nothing built. `FACILITY-CIRCUIT.md` §0.L.
 
