@@ -790,6 +790,7 @@ function render() {
     if (typeof ccPrune === "function" && typeof frame !== "undefined" && frame % 30 === 0) ccPrune();   // the dead leave the selection
     if (typeof checkVisibleArea === "function" && (typeof frame === "undefined" || frame % VISIBLE_AREA_POLL_FRAMES === 0)) checkVisibleArea();   // the browser's real visible size, polled (js/config.js)
     if (!gameState.running) { return; } // skip all logic while paused (game over)
+    if (typeof circuitTalkFreezes === "function" && circuitTalkFreezes()) return;   // (A ROBOT'S LINE WAITING FOR A TAP: the world stands still till it is tapped, nobody strikes meanwhile: js/circuittalk.js; the owner, 2026-12-29)
     perfFrameStart();
     if (!_simGhost) perfPartAdd("dom", _perfNow() - _domT0);
 
