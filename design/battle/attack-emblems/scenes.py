@@ -112,6 +112,31 @@ def _chev(k, x, m, g, sc=1):   # a forged arrowhead, pointing right (k 1) or lef
 def go(): st, g = steel(), G(8); _chev(1, .5, st, g); _chev(1, -.42, st, g, .82)
 def back(): st, g = steel(), G(5); _chev(-1, 0, st, g, 1.1)
 def done(): st, g = steel(), G(8); q = [[(-1.25, .05), (-.82, -.42), (-.3, .16), (.86, -1.02), (1.28, -.58), (-.28, 1.0)]]; slab(q, .16, st, b=.09, s=1, seg=2); slab(q, .06, g, b=.02, s=1, loc=(-.12, .2, -.1))
+def _ribbon(P, w):   # a flat band along points, w to each side
+    L, R = [], []
+    for i, (x, z) in enumerate(P):
+        a, b = P[max(0, i - 1)], P[min(len(P) - 1, i + 1)]; dx, dz = b[0] - a[0], b[1] - a[1]; d = max(1e-6, (dx * dx + dz * dz) ** .5); L.append((x - dz / d * w, z + dx / d * w)); R.append((x + dz / d * w, z - dx / d * w))
+    return L + R[::-1]
+def undo():   # the battle's UNDO: an arrow turned back on itself (slab's second number counts down)
+    st, g = steel(), G(6); c = [(.3 + .64 * cos(rad(t)), .2 + .64 * sin(rad(t))) for t in range(-90, 91, 9)]; P = [(-.42, -.44), (-.2, -.44)] + c + [(-.3, .84), (-.78, .84)]; q = _ribbon(P, .29); hd = [(-.32, -1.24), (-.32, .36), (-1.38, -.44)]
+    for d, m, y, b, dx in ((.16, st, 0, .08, 0), (.06, g, .2, .02, .12)): slab([[(x + dx, z) for x, z in q]], d, m, b=b, s=1, loc=(0, y, 0), seg=2); slab([[(x + dx, z) for x, z in hd]], d, m, b=b, s=1, loc=(0, y - (.03 if m is st else 0), 0), seg=2)
+def surrender():   # a flag on its pole, blown to the right
+    st, g, dk = steel(), G(6), dark(); w = lambda x: .12 * sin(x * 3.1 + .4); X = [-.8 + 2.15 * i / 24 for i in range(25)]; top = [(x, -1.2 + w(x)) for x in X]; bot = [(x, .3 + w(x)) for x in X]; q = top + [(.92, -.45 + w(.92))] + bot[::-1]
+    slab([q], .1, st, b=.07, s=1, seg=2); slab([[(x + .1, z + .1) for x, z in q]], .05, g, b=.02, s=1, loc=(0, .2, 0)); slab([[(-1.1, -1.25), (-.76, -1.25), (-.76, 1.35), (-1.1, 1.35)]], .16, dk, b=.07, s=1, seg=2, loc=(0, -.06, 0)); ball(.24, st, (-.93, -.06, 1.34), sub=4)
+def endturn():   # an arrow run up against its bar
+    st, g = steel(), G(8); q = [(-1.3, -.34), (-.42, -.34), (-.42, -1.02), (.66, 0), (-.42, 1.02), (-.42, .34), (-1.3, .34)]; bar = [(.86, -1.1), (1.26, -1.1), (1.26, 1.1), (.86, 1.1)]
+    for d, m, y, b, dx in ((.16, st, 0, .09, 0), (.06, g, .2, .02, -.12)): slab([[(x + dx, z) for x, z in q]], d, m, b=b, s=1, loc=(0, y, 0), seg=2); slab([[(x + dx, z) for x, z in bar]], d, m, b=b, s=1, loc=(0, y, 0), seg=2)
+def _round(x, z, r, n=20): return [(x + r * cos(rad(360 * i / n)), z + r * sin(rad(360 * i / n))) for i in range(n)]
+def _letter(P, g):   # a letter's pieces: steel behind, lit in front
+    st = steel()
+    for d, m, y, b, k in ((.2, st, 0, .1, 1), (.07, g, .24, .03, 0)): slab(P[k], d, m, b=b, s=1, loc=(0, y if k else -y, 0), seg=2)
+def instinct():   # "!" a MOVE that earns Instinct (over the creature moved)
+    f = lambda w: [[(-.3 - w, -1.3 - w), (.3 + w, -1.3 - w), (.14 + w, .4 + w), (-.14 - w, .4 + w)], _round(0, .98, .24 + w)]
+    _letter((f(0), f(.13)), G(9))
+def noinstinct():   # "?" one that earns none
+    c = [(.56 * cos(rad(t)), -.7 + .56 * sin(rad(t))) for t in range(170, 415, 10)] + [(.05, -.02), (0, .16), (0, .42)]
+    f = lambda w: [_ribbon([(c[0][0] + .0, c[0][1] + w)] + c[1:-1] + [(0, .42 + w)], .17 + w), _round(0, .98, .22 + w)]
+    _letter((f(0), f(.13)), G(6))
 def up():
     st, g = steel(), G(9)
     for z, sc in ((.42, 1), (-.52, .86)): q = [[(a * sc, b * sc) for a, b in ((-1.02, .5), (0, -.42), (1.02, .5), (1.02, 0), (0, -.98), (-1.02, 0))]]; slab(q, .16, g, b=.05, s=1, loc=(0, 0, z), seg=2)

@@ -317,7 +317,7 @@ const IMG_GOODS = { "all_nighter": "c6bf0e39", "amorphous_body": "370b7f93", "am
 const IMG_FORMCARDS = { "acceleratorbug-block": "2e11e2c4", "acceleratorbug-move": "d3b5fa45", "adobe-block": "65b1c685", "adobe-move": "a52eb984", "amberlash-block": "3e0736d4", "amberlash-move": "c5dcc49e", "blightspider-block": "dffdaf60", "blightspider-move": "ffff5fda", "capstone-block": "30f16b9b", "capstone-move": "05da015d", "coralcrab-block": "8b6c2a3f", "coralcrab-move": "0b73d655", "deadweight-block": "2b57d5b9", "deadweight-move": "c7495c25", "divepod-block": "dfb89e20", "divepod-move": "42ff8a10", "dustfeeler-block": "04a17309", "dustfeeler-move": "c788cd9e", "dustjaw-block": "4be8bc02", "dustjaw-move": "c86f3334", "electroskink-block": "37485fd0", "electroskink-move": "4b3bc0b1", "embercowl-block": "43254efa", "embercowl-move": "c1472dd0", "frame-drone-fire": "b9f58ad4", "frame-drone-flux": "6f962691", "frame-drone-ice": "f7d1d395", "frame-drone-metal": "3f402e9e", "frame-drone-water": "987ce359", "frame-elemental-blossom-plain": "c915c23f", "frame-elemental-blossom": "864021d4", "frame-elemental-electric-plain": "024d2655", "frame-elemental-electric": "cd85bb6a", "frame-elemental-fire-plain": "bcebb807", "frame-elemental-fire": "376af47f", "frame-elemental-ice-plain": "9cbad673", "frame-elemental-ice": "0fdd4ebf", "frame-elemental-metal-plain": "366c78ba", "frame-elemental-metal": "c027488c", "frame-elemental-rock-plain": "6de8ba3b", "frame-elemental-rock": "9f7ab65c", "frame-golem-blossom": "740273f3", "frame-golem-fire": "0e91eb92", "frame-golem-ground": "e9e4f81e", "frame-golem-ice": "3e82f77b", "frame-golem-rock": "5340a19f", "frame-golem-toxic": "83d39aa4", "frame-golem-water": "66290401", "frame-jelly-core": "6a1d3a94", "frame-jelly-electric": "6c170d5f", "frame-jelly-flux": "60a4b69f", "frame-mollusk-blossom": "1acfe103", "frame-mollusk-core": "827de873", "frame-mollusk-flux": "201c47a8", "frame-mollusk-ground": "fd7545d7", "frame-mollusk-rock": "de7ebb29", "frame-spineleg-electric": "02db943a", "frame-spineleg-ground": "8ae2fc92", "frame-spineleg-metal": "43d75e0a", "frame-spineleg-toxic": "48757891", "frame-spineleg-water": "dae57c1a", "fx-blossom": "b171d195", "fx-core": "999e77b3", "fx-electric": "88fd4dab", "fx-fire": "a98081c1", "fx-flux": "7f791089", "fx-ground": "6b19bacc", "fx-grudge-fire": "12b383da", "fx-ice": "f0f48ae3", "fx-kelvin-ice": "db1894a5", "fx-kelvin-plain": "eb7b0a6b", "fx-rock": "31f2085a", "fx-toxic": "af1b9b74", "fx-water": "f9d79146", "gooproxy-block": "57d50f45", "gooproxy-move": "34c7593c", "grindstone-block": "3715ea17", "grindstone-move": "f60fccb7", "hammerslug-block": "3661c658", "hammerslug-move": "a5d43d94", "hornshell-block": "493393ca", "hornshell-move": "0c2fe268", "hovershell-block": "a615ffcb", "hovershell-move": "e3666ace", "hydrastone-block": "40327c9d", "hydrastone-move": "136a48ae", "igloo-block": "91cc7a4b", "igloo-move": "253f1059", "jellyram-block": "38334aaa", "jellyram-move": "dfb74ba0", "maw-block": "e948dd8f", "maw-move": "666ec4c4", "mimic-block": "7e8af84d", "mimic-move": "195f2a6d", "quillstone-block": "1cfa6eac", "quillstone-move": "4f801130", "rimestar-block": "e664ad65", "rimestar-move": "32b74000", "rotshard-block": "19f79c60", "rotshard-move": "004ab669", "seeper-block": "e96840f5", "seeper-move": "8264cedd", "shrub-block": "99067ba1", "shrub-move": "8a4b8f22", "silverhood-block": "deec2dc9", "silverhood-move": "32605a0f", "sundew-block": "f7ace02f", "sundew-move": "63cf2e4d", "thermite-block": "73e1c689", "thermite-move": "b281be72", "thunderhead-block": "08aa8bf8", "thunderhead-move": "f5c955ed", "tidestrider-block": "ee7df890", "tidestrider-move": "40a95b11", "voidstar-block": "3a9bf23c", "voidstar-move": "4e705146" };
 const IMG_PACKS = { "back": "bf319f1e", "double8": "32dfcd1f", "elsewhere": "900e179a", "glyph": "cc0f0caa", "grudge": "62693114", "honeybane": "e2e388c5", "kelvin": "59e91e36", "morewatt": "793dc8be", "motherwall": "e50dab60", "newpeak": "13481a48", "pack1": "e2dc6c30", "series2": "f22f8636" };
 const IMG_NOREFUNDS = { "can_blossom": "2fa96585", "can_blossom_open": "2d83d0c8", "can_core": "92682803", "can_core_open": "d7677307", "can_electric": "aa6eb063", "can_electric_open": "bc4a94ef", "can_fire": "d0339d6e", "can_fire_open": "173e1da1", "can_flux": "5bbf10cf", "can_flux_open": "8a05e41f", "can_ground": "8ca800b1", "can_ground_open": "3c8901db", "can_ice": "f6a6c528", "can_ice_open": "9268f8ca", "can_metal": "1f12bd6e", "can_metal_open": "d27c3b39", "can_rock": "060842d1", "can_rock_open": "448c3277", "can_toxic": "17031eb6", "can_toxic_open": "9dc5af4d", "can_water": "48d65be6", "can_water_open": "5e5ffc47", "cheers": "918c6a9f", "drinking": "6569cbb4", "thirsty": "d936f7c9" };
-const IMG_ATTACK = { "back": "70783062", "crushing-blossom": "028176be", "crushing-core": "efcd7da7", "crushing-electric": "bf10c99d", "crushing-fire": "da503a7a", "crushing-flux": "e64944d5", "crushing-ground": "66993af0", "crushing-ice": "c23e1e19", "crushing-metal": "328b3aeb", "crushing-none": "c80dc8ff", "crushing-rock": "f3a1d0bf", "crushing-toxic": "096873ca", "crushing-water": "ab6f96b8", "done": "b01dc0b6", "down": "f4b74595", "earthquake-blossom": "8af0efbc", "earthquake-core": "4c86ab70", "earthquake-electric": "f432ad8b", "earthquake-fire": "7f8ea2eb", "earthquake-flux": "fe6557ee", "earthquake-ground": "226668a8", "earthquake-ice": "20e301f5", "earthquake-metal": "e56c0277", "earthquake-none": "c8b6c1cd", "earthquake-rock": "27d0824f", "earthquake-toxic": "b2aab06a", "earthquake-water": "9fe7e5f9", "elemental-blossom": "00623eea", "elemental-core": "9e97f9f2", "elemental-electric": "dec27480", "elemental-fire": "7fd0d633", "elemental-flux": "e73ea4fe", "elemental-ground": "5e05b420", "elemental-ice": "539c5655", "elemental-metal": "90c231c3", "elemental-rock": "66b27be2", "elemental-toxic": "6d1ea9b8", "elemental-water": "c924da38", "go": "7315340a", "piercing-blossom": "72803eef", "piercing-core": "e95947ba", "piercing-electric": "2fb6a99b", "piercing-fire": "586b8509", "piercing-flux": "448b1ba8", "piercing-ground": "ec1ba509", "piercing-ice": "0a9ec05a", "piercing-metal": "98ed292f", "piercing-none": "129d383f", "piercing-rock": "bbefdf6c", "piercing-toxic": "022438d6", "piercing-water": "7217266b", "projectile-blossom": "261c3d22", "projectile-core": "022a743d", "projectile-electric": "69e2f19b", "projectile-fire": "4fe99b36", "projectile-flux": "8c399ba7", "projectile-ground": "b46af35a", "projectile-ice": "b0a3368a", "projectile-metal": "0099f3a0", "projectile-none": "9735a638", "projectile-rock": "a3166a1e", "projectile-toxic": "0f132094", "projectile-water": "3122a423", "slashing-blossom": "0ebb0205", "slashing-core": "bf637b07", "slashing-electric": "d4ea1d46", "slashing-fire": "c783ad00", "slashing-flux": "41e6a638", "slashing-ground": "6bd271d7", "slashing-ice": "f4dd75ee", "slashing-metal": "285bc2ea", "slashing-none": "85b2f94d", "slashing-rock": "2f91c1fb", "slashing-toxic": "abbadb46", "slashing-water": "9b5a4d62", "ult": "05865b17", "up": "eced5045" };
+const IMG_ATTACK = { "back": "70783062", "crushing-blossom": "028176be", "crushing-core": "efcd7da7", "crushing-electric": "bf10c99d", "crushing-fire": "da503a7a", "crushing-flux": "e64944d5", "crushing-ground": "66993af0", "crushing-ice": "c23e1e19", "crushing-metal": "328b3aeb", "crushing-none": "c80dc8ff", "crushing-rock": "f3a1d0bf", "crushing-toxic": "096873ca", "crushing-water": "ab6f96b8", "done": "b01dc0b6", "down": "f4b74595", "earthquake-blossom": "8af0efbc", "earthquake-core": "4c86ab70", "earthquake-electric": "f432ad8b", "earthquake-fire": "7f8ea2eb", "earthquake-flux": "fe6557ee", "earthquake-ground": "226668a8", "earthquake-ice": "20e301f5", "earthquake-metal": "e56c0277", "earthquake-none": "c8b6c1cd", "earthquake-rock": "27d0824f", "earthquake-toxic": "b2aab06a", "earthquake-water": "9fe7e5f9", "elemental-blossom": "00623eea", "elemental-core": "9e97f9f2", "elemental-electric": "dec27480", "elemental-fire": "7fd0d633", "elemental-flux": "e73ea4fe", "elemental-ground": "5e05b420", "elemental-ice": "539c5655", "elemental-metal": "90c231c3", "elemental-rock": "66b27be2", "elemental-toxic": "6d1ea9b8", "elemental-water": "c924da38", "endturn": "94a6813a", "go": "7315340a", "instinct": "f34d3233", "noinstinct": "7b328857", "piercing-blossom": "72803eef", "piercing-core": "e95947ba", "piercing-electric": "2fb6a99b", "piercing-fire": "586b8509", "piercing-flux": "448b1ba8", "piercing-ground": "ec1ba509", "piercing-ice": "0a9ec05a", "piercing-metal": "98ed292f", "piercing-none": "129d383f", "piercing-rock": "bbefdf6c", "piercing-toxic": "022438d6", "piercing-water": "7217266b", "projectile-blossom": "261c3d22", "projectile-core": "022a743d", "projectile-electric": "69e2f19b", "projectile-fire": "4fe99b36", "projectile-flux": "8c399ba7", "projectile-ground": "b46af35a", "projectile-ice": "b0a3368a", "projectile-metal": "0099f3a0", "projectile-none": "9735a638", "projectile-rock": "a3166a1e", "projectile-toxic": "0f132094", "projectile-water": "3122a423", "slashing-blossom": "0ebb0205", "slashing-core": "bf637b07", "slashing-electric": "d4ea1d46", "slashing-fire": "c783ad00", "slashing-flux": "41e6a638", "slashing-ground": "6bd271d7", "slashing-ice": "f4dd75ee", "slashing-metal": "285bc2ea", "slashing-none": "85b2f94d", "slashing-rock": "2f91c1fb", "slashing-toxic": "abbadb46", "slashing-water": "9b5a4d62", "surrender": "79bd6fd9", "ult": "05865b17", "undo": "fc39d65d", "up": "eced5045" };
 const IMG_MAP = {
     "img/cards/amorphous_body.png": "img/cards/amorphous_body.webp?v=32b78058",
     "img/cards/arc_capacitor.png": "img/cards/arc_capacitor.webp?v=e03a6d7e",
@@ -6018,6 +6018,7 @@ function dmgNorm(f, stat, w) {
 }
 const DMG_UNBLOCK = { on: true };
 let dmgFreeShare = 0;
+let dmgHush = false;
 let dmgBaseShare = 1;
 function dmgApply(target, amount, source, element, hit) {
     let phys, elem, ptype, el, player = false, elType = false;
@@ -6133,7 +6134,7 @@ function dmgApply(target, amount, source, element, hit) {
     return total;
 }
 function _dmgWords(t, ptype, pm, el, em) {
-    if (typeof floatingTexts === "undefined" || (pm === 1 && (!el || em === 1)))
+    if (dmgHush || typeof floatingTexts === "undefined" || (pm === 1 && (!el || em === 1)))
         return;
     const f = typeof frame !== "undefined" ? frame : 0;
     if (t._dmgWordAt !== undefined && f - t._dmgWordAt < 12 && f >= t._dmgWordAt)
@@ -15641,7 +15642,7 @@ function equipTacticNote(source, target) {
     if (h.by.indexOf(source) < 0)
         h.by.push(source);
 }
-function equipTacticOut(source, target, amount) {
+function equipTacticOut(source, target, amount, ask) {
     if (!source || !Array.isArray(source.cards) || !target || source.team === target.team || !(amount > 0))
         return amount;
     let m = 1, t;
@@ -15668,7 +15669,7 @@ function equipTacticOut(source, target, amount) {
     if ((t = equipTactic(source, "glass_cannon")))
         m += t.bonus;
     if ((t = equipTactic(source, "gambler")))
-        m *= Math.random() < t.chance ? t.high : t.low;
+        m *= ask ? t.chance * t.high + (1 - t.chance) * t.low : Math.random() < t.chance ? t.high : t.low;
     if (_equipInBattle(source)) {
         const tl = equipBattle(source, "target_lock"), L = source._eqLock;
         if (tl && L && L.f === _equipFight() && typeof _cb !== "undefined" && (L.r === _cb.round ? L.prev : L.r === _cb.round - 1 ? L.now : []).indexOf(target) >= 0)
@@ -35722,6 +35723,8 @@ function cardBattleReticles() {
             _cbPinLabel(V, u);
         _cbPinQ.length = 0;
     }
+    if (V)
+        instinctTellDraw(V);
     ctx.restore();
     return true;
 }
@@ -39159,6 +39162,61 @@ function instinctWalkEnd(T, u) { if (!instinctOn() || !u || !Number.isFinite(T.i
     else
         instinctTick(1, u);
 } }
+function instinctMoveTell(f, x, y) {
+    const I = typeof _cb !== "undefined" ? _cb.inst : null;
+    if (!instinctOn() || !I || !f || _cbSquad().indexOf(f) < 0 || !Number.isFinite(x) || !Number.isFinite(y))
+        return null;
+    if (I.level >= INSTINCT.top)
+        return false;
+    const A = I.arc, P = A ? A.paid.move : null;
+    if (P && P.f === f)
+        return !P.got.move && !P.self.move;
+    if (A && !P && A.cards.some(c => c.f === f && !c.paid && c.arcs.indexOf("move") >= 0))
+        return true;
+    const n = _cbInstNear(f);
+    return !!n.at && Math.hypot(n.at[0] - x, n.at[1] - y) < n.d - 0.3;
+}
+const _cbITell = { f: null, x: 0, y: 0, on: false, at: 0, stay: 1600, im: {} };
+function _cbITellLeft(f, x, y) { const t = instinctMoveTell(f, x, y); _cbITell.f = t === null ? null : f; _cbITell.x = x; _cbITell.y = y; _cbITell.on = !!t; _cbITell.at = typeof performance !== "undefined" && performance.now ? performance.now() : 0; }
+function instinctTellNow() {
+    if (!cardBattleActive() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || typeof uniformOn !== "function" || !uniformOn())
+        return null;
+    const D = _cbDrag;
+    if (D && D.kind === "walk") {
+        if (!D.aim || D.foe || !D.tellP || D.tellP.ok !== "now" || !D.aim.tile)
+            return null;
+        const h = cardHex(D.aim.x, D.aim.y), t = instinctMoveTell(D.f, h[0], h[1]);
+        if (t === null)
+            return null;
+        const H = D.held ? cardBattleHeld() : null;
+        return { f: D.f, on: t, x: H ? H.x : h[0], y: H ? H.y : h[1], up: H ? 1 : 0, a: 1 };
+    }
+    const L = _cbITell;
+    if (D || !L.f)
+        return null;
+    const ms = (typeof performance !== "undefined" && performance.now ? performance.now() : 0) - L.at;
+    if (ms > L.stay || !_cb.orders.some(o => o.f === L.f && o.kind === "walk")) {
+        L.f = null;
+        return null;
+    }
+    return { f: L.f, on: L.on, x: L.x, y: L.y, up: 0, a: Math.min(1, (L.stay - ms) / 350) };
+}
+function instinctTellDraw(V) {
+    const m = instinctTellNow();
+    if (!m || typeof ctx === "undefined" || typeof Image === "undefined" || typeof attackEmblemSrc !== "function")
+        return;
+    const n = m.on ? "instinct" : "noinstinct", im = _cbITell.im[n] || (_cbITell.im[n] = (() => { const i = new Image(); i.src = attackEmblemSrc(n); return i; })());
+    if (!im.complete || !im.naturalWidth)
+        return;
+    const top = typeof V.top === "function" ? V.top(m.f) : 22, q = V.screenNow(m.x, m.y, cardBattleLift(m.x, m.y) + top + m.up * 16);
+    if (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1]))
+        return;
+    const k = typeof innerWidth === "number" && innerWidth ? canvas.width / innerWidth : 1, s = 54 * k;
+    ctx.save();
+    ctx.globalAlpha = m.a;
+    ctx.drawImage(im, q[0] - s / 2, q[1] - s - (m.up ? 44 : 10) * k, s, s);
+    ctx.restore();
+}
 const INSTINCT_ARC = { tick: 1, kinds: ["attack", "block", "move", "harvest", "heal", "status", "supply"], order: ["attack", "block", "move"],
     label: { attack: "ATTACK", block: "BLOCK", move: "MOVE", harvest: "HARVEST", heal: "HEAL", status: "STATUS", supply: "SUPPLY" },
     col: { attack: "#ff5a4a", block: "#6fd0ff", move: "#7dff9a", harvest: "#ffd34a", heal: "#ff8fd0", status: "#c08bff", supply: "#5fe6d4" },
@@ -44865,8 +44923,10 @@ function cardBattlePressUp(e, cancel) {
             }
         }
         const t = P.onTile;
-        if (t && _cbStepPath(f, t.x, t.y))
-            cardBattlePlay(f, "walk", null, t);
+        if (t && _cbStepPath(f, t.x, t.y) && cardBattlePlay(f, "walk", null, t)) {
+            const h = cardHex(t.x, t.y);
+            _cbITellLeft(f, h[0], h[1]);
+        }
         _cbRefresh();
         return true;
     }
@@ -45344,7 +45404,7 @@ function _cbTellShow(D, ev) {
     el.style.display = "";
     el.style.setProperty && el.style.setProperty("--t", CARD_BATTLE_TELL[P.ok] || "#fff");
     el.style.left = _cbTellX(el, ev.clientX) + "px";
-    el.style.top = (ev.clientY - D.dy * 2 - (CARD_BATTLE.dragUp || 0) - (!D.ball ? 8 : D.costEl && D.costEl.style.display !== "none" ? 36 : 10)) + "px";
+    el.style.top = (ev.clientY - D.dy * 2 - (CARD_BATTLE.dragUp || 0) - (!D.ball ? 8 : D.costEl && D.costEl.style.display !== "none" ? 36 : 10) - (D.held && P.ok === "now" && !D.foe && instinctTellNow() ? 46 : 0)) + "px";
 }
 function _cbTellX(el, x) { const w = el.offsetWidth || 0, W = typeof innerWidth === "number" ? innerWidth : 1024; return w ? Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, x)) : x; }
 function _cbChipAlly(ev) {
@@ -45544,6 +45604,10 @@ function _cbDragDrop(ev, hear) {
     }
     if (off || D.kind === "pass")
         hear(D.kind === "walk" || D.kind === "pass" ? "lower" : "modify", cardBattlePlay(D.f, D.kind, D.id, aim === true ? null : aim));
+    if (off && D.kind === "walk" && aim && aim.tile && _cb.orders.some(o => o.f === D.f && o.kind === "walk")) {
+        const h = cardHex(aim.x, aim.y);
+        _cbITellLeft(D.f, h[0], h[1]);
+    }
 }
 CARD_BATTLE.fit.wait = 30;
 function _cbDragCancel() {
@@ -54895,7 +54959,7 @@ function cardAuraDraw(V) {
     }
     ctx.restore();
 }
-const TARGET_FIRST = { long: 450, ring: "#ffd34a", dark: "rgba(40,24,0,0.5)", mine: "#6fe9ff", bar: 46, over: 58, least: 0.6, area: { decoy: 1, net: 1 }, areaId: { phase_field: 1 }, helps: { self: 1, fort: 1, tunnel: 1, network: 1 }, helpsId: { murk: 1, glacier_wall: 1, ion_orb: 1, fast_lane: 1 } };
+const TARGET_FIRST = { long: 450, ring: "#ffd34a", dark: "rgba(40,24,0,0.5)", mine: "#6fe9ff", bar: 46, over: 58, side: [244, 338], least: 0.6, area: { decoy: 1, net: 1 }, areaId: { phase_field: 1 }, helps: { self: 1, fort: 1, tunnel: 1, network: 1 }, helpsId: { murk: 1, glacier_wall: 1, ion_orb: 1, fast_lane: 1 } };
 const _tf = { foe: null, step: 0, who: null, f: null, kind: null, id: null, list: null, done: null };
 function targetFirstOn() { return typeof uniformOn === "function" && uniformOn() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]targetfirst=off(&|$)/.test(location.search || "")); }
 function _tfPlanning() { return typeof _cb !== "undefined" && typeof cardBattleActive === "function" && cardBattleActive() && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }
@@ -54926,6 +54990,8 @@ function _tfReaches(f, kind, id, foe, ok) {
     return !S || S.mask.indexOf(foe) >= 0;
 }
 function _tfTypes(f, c) {
+    if (c.kind === "move" && typeof techSecondIs === "function" && techSecondIs(c.id) && typeof ATTACK_GUESS !== "undefined" && ATTACK_GUESS.second[c.id] && !ATTACK_GUESS.second[c.id].length)
+        return [];
     if (c.kind === "ult")
         return typeof dmgUltTypes === "function" ? dmgUltTypes(f.evolved) || [] : [];
     if (c.kind === "move" && typeof cardShapeFace === "function") {
@@ -55045,6 +55111,8 @@ function targetFirstPick(foe) {
     _tf.done = new Set();
     if (typeof uniFoeClose === "function")
         uniFoeClose();
+    if (typeof circuitTutorialTapped === "function")
+        circuitTutorialTapped();
     _tfAsk();
     _tfRedo();
     return true;
@@ -55118,7 +55186,7 @@ function _tfWarm() {
         return;
     _tfWarmAt = _cb.turn;
     try {
-        const S = new Set(["ult", "up", "down", "go", "back", "done"]);
+        const S = new Set(["ult", "up", "down", "go", "back", "done", "undo", "surrender", "endturn", "instinct", "noinstinct"]);
         for (const f of _cbSquad())
             for (const c of cardBattleCards(f))
                 if (!c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult"))
@@ -55134,11 +55202,12 @@ function _tfWarm() {
 }
 function _tfWalks(L) { return L.length > 0 && L.every(x => x.ok === "walk"); }
 function _tfWords(m, wk) { return (m > 0 ? '<b class="st">STRONG</b>' : m < 0 ? '<b class="rs">RESISTED</b>' : "") + (wk ? '<b class="wk">' + CB_TOO_FAR + "</b>" : ""); }
+function attackEmblemName(f, c) { return _tfTypes(f, c).length ? (typeof DMG_LABEL !== "undefined" && DMG_LABEL[attackEmblem(f, c).type]) || attackEmblem(f, c).type.toUpperCase() : "NO DAMAGE"; }
 function _tfMarks(L, walk) {
     const st = L.some(x => x.mark > 0), rs = !st && L.every(x => x.mark < 0), wk = !!walk;
     const w = document.createElement("i");
-    w.className = "cf-tfwho";
-    w.innerHTML = _tfEm(L[0], wk) + '<span>' + _tfWords(st ? 1 : rs ? -1 : 0, wk).replace(": ", ":<br>") + "</span>";
+    w.className = "cf-tfwho" + (wk ? " walks" : "");
+    w.innerHTML = _tfEm(L[0], wk) + '<span><b class="ty">' + attackEmblemName(L[0].f, L[0].c) + "</b>" + _tfWords(st ? 1 : rs ? -1 : 0, wk).replace(": ", ":<br>") + "</span>";
     return w;
 }
 function _tfCreature(it) {
@@ -55154,6 +55223,8 @@ function _tfCreature(it) {
     return d;
 }
 function _tfBar(el, top, x0, x1) {
+    if (typeof innerWidth === "number" && top < innerHeight * 0.7 - 78)
+        x1 = Math.max(x0 + 260, Math.min(x1, innerWidth - 26 - TARGET_FIRST.side[typeof uniMovesLeft === "function" && !uniMovesLeft().length ? 1 : 0]));
     const f = targetFirstWho(), old = el.querySelector(".tf-bar");
     if (!f || !_tf.list || !_tf.list.length || _tf.list[0].cr) {
         if (old)
@@ -55183,12 +55254,27 @@ function _tfBar(el, top, x0, x1) {
 }
 function targetFirstDraw(V) {
     _tfWarm();
+    if (!_tf.foe)
+        _tfHintDraw(V);
     if (!_tf.foe || !V || typeof V.screenNow !== "function" || typeof ctx === "undefined" || !_tfPlanning() || !_cbFoeOk(_tf.foe))
         return;
     const w = targetFirstWho();
     if (w && _cbAlive(w))
         _tfRing(V, w, TARGET_FIRST.mine);
     _tfRing(V, _tf.foe, TARGET_FIRST.ring);
+}
+let _tfHintAt = null, _tfHintL = [];
+function _tfHintDraw(V) {
+    if (typeof circuitTutorialTapHint !== "function" || !circuitTutorialTapHint() || !V || typeof V.screenNow !== "function" || typeof ctx === "undefined" || !targetFirstMay())
+        return;
+    const k = _cb.round + "|" + _cb.orders.length + "|" + _cb.foes.length;
+    if (k !== _tfHintAt) {
+        _tfHintAt = k;
+        _tfHintL = _cb.foes.filter(a => _cbFoeOk(a) && targetFirstAttacks(a).length);
+    }
+    for (const a of _tfHintL)
+        if (_cbFoeOk(a))
+            _tfRing(V, a, TARGET_FIRST.ring);
 }
 function _tfRing(V, u, col) {
     const q = _cbSq(u), h = cardHex(q[0], q[1]), lift = cardBattleLift(h[0], h[1]), P = cardHexCorners(h[0], h[1], 0.04).map(c => V.screenNow(c[0], c[1], lift));
@@ -55220,6 +55306,234 @@ if (typeof window !== "undefined" && window.addEventListener)
     window.addEventListener("pointerdown", ev => { if (!_tf.foe)
         return; const t = ev.target; if (t && t.closest && t.closest(".cf-tf, .tf-bar"))
         return; targetFirstClose(); }, { capture: true, passive: true });
+;
+/* js/attackguess.js */
+const ATTACK_GUESS = {
+    basic: { quillstone: 0.4, thermite: 0.5, dustfeeler: 0.45, maw: 0.6875, blightspider: 0.4, grindstone: 0.55, staticorb: 0.35, hovershell: 0.35, electroskink: 0.35, igloo: 0.55, amberlash: 0.45, jellyram: 0.45, coralcrab: 0.45,
+        hydrastone: 0.55, deadweight: 0.55, seeper: 0.4, sundew: 0.63, mimic: 0.6, divepod: 0.45, acceleratorbug: 0.45, hammerslug: 0.45, dustjaw: 0.55, gooproxy: 0.6 },
+    second: { breathe_in: [1, 2 / 3], chain_hook: [1, 2 / 3], stone_ring: [1, 1], there_and_back: [7 / 12, 7 / 12], goo_roll: [5 / 6], thermal_vent: [5 / 6],
+        murk: [], taproot: [], seedfall: [], tunnel: [], phase_field: [], ion_orb: [], glacier_wall: [], toxic_thread: [], fast_lane: [], boulder: [] },
+    ult: { quillstone: [[1, 3, 0]], embercowl: [[0.3, 6, 0, "sp"]], thermite: [[0.5, 1, 0, "alt"]], rimestar: [[0.3, 4, 4]], grindstone: [[2, 1, 0, "crushing", "atk"]], staticorb: [[1, 1, 0, "crushing"], [1, 1, 0]], hornshell: [[0.8, 2, 0]],
+        hovershell: [[0.75, 1, 0, "slashing"], [0.75, 1, 0]], capstone: [[2, 1, 0, "elemental"]], electroskink: [[0.4, 4, 4]], rotshard: [[0.5, 4, 4]], igloo: [[0.25, 4, 4]], amberlash: [[2, 1, 0, "slashing", "atk"]], hydrastone: [[2, 1, 0]],
+        deadweight: [[2, 1, 0, "crushing", "atk"]], seeper: [[1.5, 1, 0]], sundew: [[0.5, 0, 2]], silverhood: [[1.2, 1, 0, "piercing"]], mimic: [[0.4, 4, 4, "crushing"]], shrub: [[0.3, 5, 4]], thunderhead: [[0.8, 4, 4]],
+        hammerslug: [[2, 1, 0]], dustjaw: [[2, 1, 0, "earthquake", "atk"]], voidstar: [[0.3, 4, 4, "crushing"]] },
+    blink: 900,
+};
+function _agBasic(f) {
+    const st = f.stats || {}, k = f.evolved ? ATTACK_GUESS.basic[f.evolved] : 0;
+    if (f.role === "sniper")
+        return { raw: (st.specialAttack || 10) * (typeof MAGE_SHOT_MULT !== "undefined" ? MAGE_SHOT_MULT : 0.5), stat: "sp" };
+    if (k)
+        return { raw: (st.attack || 10) * k, stat: "atk" };
+    if (f._cbBasicRaw > 0)
+        return { raw: f._cbBasicRaw, stat: (f._cbBasicHit && f._cbBasicHit.stat) || "atk" };
+    return { raw: (st.attack || 10) * (f.evolved ? 0.45 : 0.25), stat: "atk" };
+}
+function attackGuessBlows(f, kind, id) {
+    if (!f)
+        return [];
+    const B = _agBasic(f);
+    if (kind === "basic")
+        return [{ raw: B.raw, n: 1, hit: { which: "main", stat: B.stat } }];
+    if (kind === "move") {
+        const s = typeof cardBattleSpreadAmt === "function" ? cardBattleSpreadAmt(f) : { amount: B.raw * 0.6, hit: { which: "alt", stat: B.stat } };
+        return (ATTACK_GUESS.second[id] || [1]).map(k => ({ raw: s.amount * k, n: 1, hit: s.hit }));
+    }
+    const out = [];
+    if (kind === "ult")
+        for (const [k, now, late, type, stat] of ATTACK_GUESS.ult[f.evolved] || []) {
+            const alt = type === "alt", raw = (type === "sp" ? (f.stats && f.stats.specialAttack) || 10 : alt ? (f.stats && f.stats.attack) || 10 : f.power || 10) * k, hit = alt ? { which: "alt", stat: "atk" } : { which: "special", stat: stat || "sp", type: type === "sp" ? undefined : type };
+            if (now)
+                out.push({ raw, n: now, hit });
+            if (late)
+                out.push({ raw, n: late, late: true, hit });
+        }
+    return out;
+}
+function _agBlow(f, foe, b, kind, mods, first) {
+    let a = b.raw, fr = typeof frame !== "undefined" ? frame : 0;
+    const ult = kind === "ult";
+    if (f.damageMultiplier > 1)
+        a *= f.damageMultiplier;
+    if (foe._venomHits > 0 && fr < (foe._venomUntil || 0) && typeof VENOM_BONUS !== "undefined")
+        a *= 1 + VENOM_BONUS;
+    if (typeof passivesOutMult === "function")
+        a *= passivesOutMult(f, b.hit);
+    if (f.evolved === "silverhood" && typeof metalWoundMult === "function")
+        a *= metalWoundMult(f, foe);
+    if (f.evolved === "tidestrider" && foe.soaked > 0 && typeof RAIN_DANCER !== "undefined")
+        a *= RAIN_DANCER.mult;
+    if (f.cards && typeof equipMult === "function")
+        a *= equipMult(f, "damage");
+    const cm = typeof cardBattleMod === "function" && mods.length ? cardBattleMod(f, foe, b.hit) : null;
+    a = dmgApply(foe, a, f, null, b.hit);
+    if (ult && !b.late && b.hit.which !== "alt" && typeof cardBattleEnergyBoost === "function")
+        a *= cardBattleEnergyBoost(f, { which: "alt" });
+    if (f.cards && typeof equipTacticOut === "function")
+        a = equipTacticOut(f, foe, a, true);
+    if (f._braced && first && typeof equipTactic === "function") {
+        const t = equipTactic(f, "braced");
+        if (t)
+            a *= 1 + t.bonus;
+    }
+    if (f._cbFocus > 1 && typeof cardBattleFocus === "function")
+        a *= cardBattleFocus(f, foe);
+    if (f._cbJabR > 0 && typeof cardBattleJab === "function")
+        a *= cardBattleJab(f, foe);
+    {
+        const g = first && typeof cardBattleTagged === "function" ? cardBattleTagged(foe) : null;
+        if (g && g.mine && !g.turn)
+            a *= g.mult;
+    }
+    if (f._cbStalk && kind === "basic" && f._cbStalk.foe === foe && f._cbStalk.r >= _cb.round - 1)
+        a *= f._cbStalk.bonus;
+    if (typeof cardBattleResHit === "function")
+        a *= cardBattleResHit(f, foe);
+    if (typeof cubeAllIn === "function")
+        a *= cubeAllIn(f, foe);
+    if (kind === "basic" && f._cbAmp > 0 && typeof CARD_SET3 !== "undefined")
+        a *= 1 + CARD_SET3.amp;
+    if (f._cbRoll > 0 && f._cbRollN > 0)
+        a *= 1 + f._cbRoll * f._cbRollN;
+    if (typeof diceDamageMult === "function")
+        a *= diceDamageMult(f, foe);
+    if (cm && cm.mult > 0)
+        a *= cm.mult;
+    if (typeof shellGuardCut === "function")
+        a = shellGuardCut(foe, a);
+    if (typeof diceLiveFaces === "function" && typeof diceKitCut === "function")
+        for (const q of diceLiveFaces(foe)) {
+            if (q.face === "newcourse" || q.face === "dentslide")
+                continue;
+            const c = diceKitCut(q, foe, f);
+            if (c)
+                a *= Math.max(0.3, c);
+        }
+    if (typeof forgeMult === "function")
+        a *= forgeMult(foe);
+    if (foe.invulnerable > 0)
+        return 0;
+    if (foe.shielded && foe.shieldAmount > 0 && f.element !== "toxic")
+        a = f.element === "electric" ? Math.max(0, a * 2 - foe.shieldAmount) : 0;
+    if (foe.defenseShredded > 0)
+        a *= 1 / (foe.defenseShredFactor || 0.5);
+    if (typeof defenseMult === "function")
+        a *= defenseMult(foe, f);
+    if (typeof diceKitCap === "function")
+        a = diceKitCap(foe, a);
+    return a > 0 ? a : 0;
+}
+function attackGuess(f, kind, id, foe, mods, first) {
+    if (!f || !foe || typeof dmgApply !== "function" || typeof _cb === "undefined" || _cb.phase !== "on")
+        return 0;
+    const L = mods || [], was = { on: f._cbModsOn, mod: f._cbMod, p: foe._comboPend, v: foe._comboVal, b: dmgBaseShare, fr: dmgFreeShare };
+    let sum = 0;
+    const E = _cb.en && _cb.en.on, on = E ? E.get(f) : null, shed = !!on && on.length > 0 && typeof _hbIs === "function" && _hbIs(f, "spinelegged");
+    try {
+        dmgHush = true;
+        if (shed) {
+            const a = on.slice(), i = a.findIndex(el => !energyIs(el, f.element));
+            a.splice(Math.max(0, i), 1);
+            E.set(f, a);
+        }
+        f._cbModsOn = L.length ? L : null;
+        f._cbMod = null;
+        if (was.v)
+            foe._comboVal = Object.assign({}, was.v);
+        for (const b of attackGuessBlows(f, kind, id))
+            sum += b.n * _agBlow(f, foe, b, kind, L, first !== false);
+        if (shed)
+            sum *= HABIT.shed;
+    }
+    catch (e) {
+        sum = 0;
+    }
+    finally {
+        dmgHush = false;
+        if (shed)
+            E.set(f, on);
+        f._cbModsOn = was.on;
+        f._cbMod = was.mod;
+        foe._comboPend = was.p;
+        foe._comboVal = was.v;
+        dmgBaseShare = was.b;
+        dmgFreeShare = was.fr;
+    }
+    return sum;
+}
+function _agOn(o, foe) {
+    if (o.target === foe)
+        return o.inReach !== false;
+    if (o.target && o.target.isHazardTarget)
+        return false;
+    if (o.inReach === false && !(o.target && o.target.tile))
+        return false;
+    if (typeof cardShapeFor !== "function" || !_cb.lay)
+        return false;
+    {
+        const d = typeof cardShapeDef === "function" ? cardShapeDef(o.f, o.kind, o.id) : null;
+        if (d && d.kind === "decoy" && o.target && o.target.tile) {
+            const q = _cbSq(foe);
+            return Math.hypot(q[0] - o.target.x, q[1] - o.target.y) < 1.3;
+        }
+    }
+    let S = null;
+    try {
+        S = cardShapeFor(o.f, o.kind, o.id, o.target || null);
+    }
+    catch (e) {
+        S = null;
+    }
+    return !!S && S.mask.indexOf(foe) >= 0;
+}
+const _ag = { key: "", M: new Map(), at: -1 };
+function _agAttack(k) { return k === "basic" || k === "move" || k === "ult"; }
+function _agList() {
+    const L = (_cb.orders || []).filter(o => _agAttack(o.kind)).map(o => ({ f: o.f, kind: o.kind, id: o.id || null, target: o.target, inReach: o.inReach }));
+    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null;
+    if (D && _agAttack(D.kind) && D.aim && D.aim !== true && D.tellP && D.tellP.ok === "now" && !L.some(o => o.f === D.f && o.kind === D.kind))
+        L.push({ f: D.f, kind: D.kind, id: D.id || null, target: D.aim, inReach: true });
+    return L;
+}
+function attackGuessAll() {
+    if (typeof _tfPlanning !== "function" || !_tfPlanning() || typeof uniformOn !== "function" || !uniformOn()) {
+        if (_ag.M.size) {
+            _ag.M = new Map();
+            _ag.key = "";
+        }
+        return _ag.M;
+    }
+    const fr = typeof _cbF === "function" ? _cbF() : 0;
+    if (fr === _ag.at)
+        return _ag.M;
+    _ag.at = fr;
+    const L = _agList(), foes = _cb.foes || [], num = t => t ? (foes.indexOf(t) >= 0 ? foes.indexOf(t) : t.tile ? t.x.toFixed(1) + "," + t.y.toFixed(1) : "?") : "-";
+    const key = L.map(o => [o.f.id !== undefined ? o.f.id : (_cb.squad || []).indexOf(o.f), o.kind, o.id, num(o.target), o.inReach, (o.f._cbMods || []).map(m => m.on + (m.C && m.C.name)).join("+"), typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(o.f).join("") : "", o.f._cbFocus || 0, o.f._cbStalk ? 1 : 0].join(":")).join("|") + "#" + (L.length ? foes.map(a => [Math.round(a.health || 0), a.dead ? 1 : 0, a._cbTag ? 1 : 0, _cbSq(a).map(v => v.toFixed(1)).join(",")].join(":")).join("|") + "#" + _cb.round + "#" + ((_cb.tc && _cb.tc.used) || []).length + "/" + ((_cb.tc && _cb.tc.hand) || []).length : "");
+    if (key === _ag.key)
+        return _ag.M;
+    _ag.key = key;
+    const M = _ag.M = new Map();
+    if (!L.length)
+        return M;
+    for (const foe of foes) {
+        if (!_cbFoeOk(foe))
+            continue;
+        let s = 0, first = true;
+        for (const o of L)
+            if (_agOn(o, foe)) {
+                s += attackGuess(o.f, o.kind, o.id, foe, (o.f._cbMods || []).filter(m => m.on === o.kind).map(m => m.C), first);
+                first = false;
+            }
+        if (s > 0)
+            M.set(foe, s);
+    }
+    return M;
+}
+function attackGuessOn(foe) { return attackGuessAll().get(foe) || 0; }
+let _agStill = null;
+function attackGuessBlink() { if (_agStill === null)
+    _agStill = typeof matchMedia === "function" && !!(matchMedia("(prefers-reduced-motion: reduce)") || {}).matches; if (_agStill)
+    return 0.6; const t = typeof performance !== "undefined" && performance.now ? performance.now() : 0; return 0.5 + 0.5 * Math.cos(t / ATTACK_GUESS.blink * Math.PI * 2); }
 ;
 /* js/battleui.js */
 const UNIFORM = { lean: 9, hot: ["#6fd3ff", "#5fe3c0", "#ffd84a", "#ffa53d", "#ff6a3d", "#ff3d5a"], meter: ["#7fa6d9", "#ffd84a", "#ff8a3d"], words: ["LOW", "MEDIUM", "HIGH"] };
@@ -55337,7 +55651,7 @@ function uniPlate(c, ch, f) {
 }
 function uniBlock(c, f, name, foe, tags, tile) {
     const hp = typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1)), k = Math.max(0, Math.min(1, hp / mx)), tone = foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";
-    let h = '<i class="un-g"></i><i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm' + (String(name).length > 14 ? " long" : "") + '">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%"></u></i>' + uniMeterHTML(f, foe);
+    let h = '<i class="un-g"></i><i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm' + (String(name).length > 14 ? " long" : "") + '">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%">' + (foe ? '<s></s>' : "") + "</u></i>" + uniMeterHTML(f, foe);
     const wait = typeof fxUniMarks === "function" && tile !== 2 ? fxUniMarks(f, false).slice(0, 5) : [], ord = tags && tags.length && tags[0].ord ? tags[0] : null;
     if (ord)
         h += '<i class="un-tab ord">' + _cfEsc(ord.tag) + "</i>";
@@ -55449,12 +55763,34 @@ function uniFoes() {
         b.className = "un un-foe";
         b.style.setProperty("--k", a.element && a.element !== "none" && typeof energyColor === "function" ? energyColor(a.element) : "#ff8d7f");
         uniBlock(b, a, _cbLogName(a), true, null, 0);
+        b._uniOf = a;
         col.appendChild(b);
     }
     fan.appendChild(col);
     r.addEventListener("click", ev => { if (!_uniFoePop)
         return; ev.preventDefault(); ev.stopPropagation(); uniFoeClose(); });
     _uniFoeLean();
+}
+function _uniGuess() {
+    const C = _uniFoes && _uniFoes.el;
+    if (!C || !C.children || typeof attackGuessOn !== "function")
+        return;
+    for (const b of C.children) {
+        const a = b._uniOf;
+        if (!a)
+            continue;
+        const g = attackGuessOn(a), hp = Math.max(0, a.health || 0), k = g > 0 && hp > 0 ? Math.max(4, Math.round(Math.min(1, g / hp) * 100)) : 0;
+        if (b._uniG === k)
+            continue;
+        b._uniG = k;
+        const s = b.querySelector(".un-hp s"), t = typeof performance !== "undefined" && performance.now ? performance.now() : 0;
+        if (s && s.style) {
+            s.style.width = k + "%";
+            s.style.animationDelay = "-" + Math.round(t % ATTACK_GUESS.blink) + "ms";
+        }
+        if (b.classList)
+            b.classList.toggle("un-guess", k > 0);
+    }
 }
 function uniHeadBar(V, a) {
     const top = typeof V.top === "function" ? V.top(a) : 22, q = V.screenNow(a.x, a.y, cardBattleLift(a.x, a.y) + top);
@@ -55477,6 +55813,17 @@ function uniHeadBar(V, a) {
         bar(x0, w * f);
         ctx.fillStyle = "#ff5a48";
         ctx.fill();
+    }
+    {
+        const g = f > 0 && typeof attackGuessOn === "function" ? attackGuessOn(a) : 0;
+        if (g > 0) {
+            const p = Math.min(w * f, Math.max(3 * k, w * g / mx));
+            bar(x0 + w * f - p, p);
+            ctx.globalAlpha = 0.95 * attackGuessBlink();
+            ctx.fillStyle = "#fff6d8";
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
     }
     bar(x0, w);
     ctx.lineWidth = 1.5 * k;
@@ -56834,6 +57181,7 @@ function uniSlideTile(ev, f, ch, n) {
 }
 function uniUndoFace() { return '<svg class="un-emb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UNI_EMB.cbUndo + "</svg><b>UNDO</b>"; }
 const UNI_EMB = { cbRun: '<path d="M6 21V4M6 5H18L15 9.5L18 14H6" fill="rgba(255,255,255,0.25)"/>', cbEnd: '<path d="M5 5L13 12L5 19Z" fill="rgba(255,255,255,0.25)"/><path d="M18 5V19"/>', cbUndo: '<path d="M8.5 4.5L4 9L8.5 13.5"/><path d="M4.5 9H14a5.5 5.5 0 0 1 0 11H9"/>' };
+const UNI_ACT = { cbUndo: ["undo", "UNDO"], cbRun: ["surrender", "SURRENDER"], cbEnd: ["endturn", "END TURN"] };
 function uniMovesLeft() { return typeof _cbSquad === "function" && typeof _cbSpent === "function" ? _cbSquad().filter(f => f && !f.dead && f.health > 0 && !_cbSpent(f)) : []; }
 function _uniActsClick(ev) {
     if (!uniformOn())
@@ -56859,7 +57207,7 @@ function uniAsk(btn) {
         const names = left.length > 1 ? left.slice(0, -1).join(", ") + " and " + left[left.length - 1] : left[0] || "";
         const h = document.createElement("div");
         h.className = "un-askh";
-        h.textContent = run ? "FORFEIT THIS BATTLE?" : "END YOUR TURN?";
+        h.textContent = run ? "SURRENDER THIS BATTLE?" : "END YOUR TURN?";
         const p = document.createElement("div");
         p.className = "un-askp";
         p.textContent = run ? "The battle ends at once" + (I ? " and " + _ulTitle(I.name) + " wins by forfeit." : ".") : names + (left.length > 1 ? " still have" : " still has") + " a move to make.";
@@ -56869,7 +57217,7 @@ function uniAsk(btn) {
         yes.type = no.type = "button";
         yes.className = "un-popbtn yes" + (run ? " bad" : "");
         no.className = "un-popbtn";
-        yes.textContent = run ? "FORFEIT" : "END TURN";
+        yes.textContent = run ? "SURRENDER" : "END TURN";
         no.textContent = run ? "KEEP FIGHTING" : "KEEP PLAYING";
         yes.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); uniPopClose(); btn._uniGo = true; btn.click(); });
         no.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); uniPopClose(); });
@@ -56904,8 +57252,11 @@ function _uniActs() {
                 _cf.key = ""; });
         }
         for (const b of [E.run, E.end, E.undo])
-            if (b && UNI_EMB[b.id] && typeof b.insertAdjacentHTML === "function")
-                b.insertAdjacentHTML("afterbegin", '<svg class="un-emb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UNI_EMB[b.id] + "</svg>");
+            if (b && UNI_ACT[b.id] && typeof attackEmblemSrc === "function") {
+                b.innerHTML = '<i class="un-emb" aria-hidden="true" style="background-image:url(\'' + attackEmblemSrc(UNI_ACT[b.id][0]) + "\')\"></i><b>" + UNI_ACT[b.id][1] + "</b>";
+                if (b === E.run)
+                    b.setAttribute("aria-label", "Surrender the battle");
+            }
     }
     if (E.undo) {
         const on = !!(E.end && E.end._on), u = on ? cardBattleUndoLast() : null, say = u ? "Undo: " + _ulTitle(cardBattleUndoWords(u)) : "Nothing to undo";
@@ -56948,6 +57299,10 @@ function uniSync() {
         return;
     try {
         uniFoes();
+    }
+    catch (e) { }
+    try {
+        _uniGuess();
     }
     catch (e) { }
     try {
@@ -75829,6 +76184,7 @@ const CIRCUIT_TUTORIAL = {
             undoDone: "Good as new. Everything you order can be taken back until you END TURN. Now hit it!",
             free: "Move, attack, energy, and a clean save. That's a match! Finish it!",
             freeNoUndo: "Move, attack, energy. That's a match! Finish it!",
+            tap: "One more trick! Tap the egg itself, and every attack you've got for it comes up.",
             plan: "Two followers, two orders. Pick one, give it a card; pick the other, give it a card. Then END TURN and watch them go.",
             lent: "A gift for the show: a few cards from my own sleeve, yours to keep! See JAB in your hand? Drop it on a follower: two orders this round, each attack at half power.",
             sets: "Crowded hand? Tap a name above your cards, ATTACKS, MODIFY, ENERGY, and it shows only those. Tap again for all of them.",
@@ -75837,7 +76193,7 @@ const CIRCUIT_TUTORIAL = {
             instinct: "Feel that? Press forward and your Instinct climbs. Higher Instinct: more cards each turn, and a bigger bank.",
             finish: "Now finish the match! Give my crowd a knockout!",
         },
-        hints: { pick: "TAP YOUR FOLLOWER", move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE ONTO A LIT HEX", undo: "TAKE IT BACK: TAP UNDO", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
+        hints: { pick: "TAP YOUR FOLLOWER", move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE ONTO A LIT HEX", undo: "TAKE IT BACK: TAP UNDO", tap: "TAP THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
             plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH",
             lent: "DROP JAB ON A FOLLOWER", sets: "TAP A NAME ABOVE YOUR HAND", bank: "DRAG ENERGY ONTO YOUR BANK", dice: "OPEN ITS CARD · TAP DIE",
             finish: "KNOCK OUT THE EGGS" },
@@ -76867,6 +77223,12 @@ function circuitTutorialLessonEnd() {
         dialogueDismiss("ctut:lesson:instinct");
     }
 }
+function circuitTutorialTapHint() { return !!(_ct.lesson && _ct.lesson.tap); }
+function circuitTutorialTapped() { const L = _ct.lesson; if (!L || L.match !== "carrier")
+    return; _ctLDone("tap"); if (L.tap) {
+    L.tap = false;
+    _ctLHint("");
+} }
 function _ctLNext(L) {
     if (L.match === "carrier") {
         const order = ["move", "attack", "energy", "undo", "free"], off = s => s === "undo" && (!_ctLUndoOn() || (L.skip || []).indexOf("undo") >= 0), k = order.indexOf(L.step);
@@ -77029,8 +77391,12 @@ function circuitTutorialLessonRound() {
             if (!L.released) {
                 L.released = true;
                 _ctLSay(L.done.indexOf("undo") >= 0 ? "free" : "freeNoUndo");
+                if (typeof targetFirstOn === "function" && targetFirstOn() && L.done.indexOf("tap") < 0) {
+                    L.tap = true;
+                    _ctLSay("tap");
+                }
             }
-            _ctLHint("");
+            _ctLHint(L.tap ? "tap" : "");
         }
         else if (step === "move" && _ctLPickFirst(L)) {
             if (L.saidAt !== "pick") {

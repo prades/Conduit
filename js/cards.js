@@ -1221,7 +1221,7 @@ function equipTacticNote(source, target) {   // a follower's hit landed: who has
     }
     const k = _equipTacticKey(); let h = target._tacHits; if (!h || h.k !== k) h = target._tacHits = { k, by: [] }; if (h.by.indexOf(source) < 0) h.by.push(source);
 }
-function equipTacticOut(source, target, amount) {   // a wearer's blow on an enemy: what its tactic cards make of it
+function equipTacticOut(source, target, amount, ask) {   // a wearer's blow on an enemy: what its tactic cards make of it
     if (!source || !Array.isArray(source.cards) || !target || source.team === target.team || !(amount > 0)) return amount;
     let m = 1, t;
     if ((t = equipTactic(source, "flanker")) && typeof followers !== "undefined" && typeof followerNextTo === "function") { const sx = source.x - target.x, sy = source.y - target.y;
@@ -1230,7 +1230,7 @@ function equipTacticOut(source, target, amount) {   // a wearer's blow on an ene
     if ((t = equipTactic(source, "shatter")) && (target.slowed > 0 || target.stunned > 0)) { m += t.bonus; if (typeof statusComboNote === "function") statusComboNote(target, "shatter", t.bonus); }   // (A COMBO: js/combat.js)
     if ((t = equipTactic(source, "berserk")) && source.maxHealth > 0) m += t.max * Math.max(0, Math.min(1, 1 - source.health / source.maxHealth));
     if ((t = equipTactic(source, "glass_cannon"))) m += t.bonus;
-    if ((t = equipTactic(source, "gambler"))) m *= Math.random() < t.chance ? t.high : t.low;
+    if ((t = equipTactic(source, "gambler"))) m *= ask ? t.chance * t.high + (1 - t.chance) * t.low : Math.random() < t.chance ? t.high : t.low;   /* (ask: no dice thrown, its middle: js/attackguess.js) */
     if (_equipInBattle(source)) {   // (THE CARD AUDIT'S battle effects on its blow: TARGET LOCK, HUNTER OPTICS)
         const tl = equipBattle(source, "target_lock"), L = source._eqLock; if (tl && L && L.f === _equipFight() && typeof _cb !== "undefined" && (L.r === _cb.round ? L.prev : L.r === _cb.round - 1 ? L.now : []).indexOf(target) >= 0) m += tl.bonus;
         const iso = equipBattle(source, "isolated"); if (iso && !_equipFoeBeside(target)) m += iso.bonus;

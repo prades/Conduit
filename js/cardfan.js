@@ -839,7 +839,7 @@ function cardAuraDraw(V) {
 // another enemy and not this one (_tfReaches); before, the game's HITS NOW was taken for them.
 // The enemy's own card, which a tap opened till then, is a long press on it now (and its tile at the top right, as ever): js/effectmarks.js. The old ways (a creature's tile or the creature itself
 // tapped, a card dragged) are all still there. A TRIAL: ?targetfirst=off is the game without it. The rings, the words said, the marks' look and the long press's time are the agent's, PROVISIONAL.
-const TARGET_FIRST = { long: 450, ring: "#ffd34a", dark: "rgba(40,24,0,0.5)", mine: "#6fe9ff", bar: 46, over: 58, least: 0.6, area: { decoy: 1, net: 1 }, areaId: { phase_field: 1 }, helps: { self: 1, fort: 1, tunnel: 1, network: 1 }, helpsId: { murk: 1, glacier_wall: 1, ion_orb: 1, fast_lane: 1 } };
+const TARGET_FIRST = { long: 450, ring: "#ffd34a", dark: "rgba(40,24,0,0.5)", mine: "#6fe9ff", bar: 46, over: 58, side: [244, 338], least: 0.6, area: { decoy: 1, net: 1 }, areaId: { phase_field: 1 }, helps: { self: 1, fort: 1, tunnel: 1, network: 1 }, helpsId: { murk: 1, glacier_wall: 1, ion_orb: 1, fast_lane: 1 } };
 const _tf = { foe: null, step: 0, who: null, f: null, kind: null, id: null, list: null, done: null };   // step 1: whose attacks (`who` null: the creatures themselves), 2: the MODIFY cards for `f`'s attack; done: those that have their order on this enemy
 function targetFirstOn() { return typeof uniformOn === "function" && uniformOn() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]targetfirst=off(&|$)/.test(location.search || "")); }
 function _tfPlanning() { return typeof _cb !== "undefined" && typeof cardBattleActive === "function" && cardBattleActive() && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }
@@ -855,6 +855,7 @@ function _tfReaches(f, kind, id, foe, ok) {
 }
 // the kinds of hit an attack does, as its card says them ([]: no damage)
 function _tfTypes(f, c) {
+    if (c.kind === "move" && typeof techSecondIs === "function" && techSecondIs(c.id) && typeof ATTACK_GUESS !== "undefined" && ATTACK_GUESS.second[c.id] && !ATTACK_GUESS.second[c.id].length) return [];   // (a Technician's tool: TAPROOT, PHASE FIELD and their like take nothing off anyone)
     if (c.kind === "ult") return typeof dmgUltTypes === "function" ? dmgUltTypes(f.evolved) || [] : [];
     if (c.kind === "move" && typeof cardShapeFace === "function") { let F = null; try { F = cardShapeFace(f, "move", c.id); } catch (e) { F = null; } if (F && /\bno damage\b/i.test(String(F.fx))) return []; }
     return typeof dmgFormType === "function" ? [dmgFormType(f, c.kind === "basic" ? "main" : "alt")] : [];
@@ -891,7 +892,7 @@ function _tfAsk(again) { const L = targetFirstCards(); if (L) _tfSay(_tfName(_tf
 function targetFirstPick(foe) {
     if (!targetFirstMay() || !foe || !_cbFoeOk(foe)) return false; const L = targetFirstAttacks(foe);
     if (!L.length) { targetFirstClose(true); _tfSay(_tfName(foe) + " \u00b7 NOTHING OF YOURS CAN ATTACK IT NOW"); _tfRedo(); return false; }
-    _tf.foe = foe; _tf.step = 1; _tf.who = null; _tf.f = null; _tf.kind = null; _tf.id = null; _tf.list = null; _tf.done = new Set(); if (typeof uniFoeClose === "function") uniFoeClose();
+    _tf.foe = foe; _tf.step = 1; _tf.who = null; _tf.f = null; _tf.kind = null; _tf.id = null; _tf.list = null; _tf.done = new Set(); if (typeof uniFoeClose === "function") uniFoeClose(); if (typeof circuitTutorialTapped === "function") circuitTutorialTapped();
     _tfAsk(); _tfRedo(); return true;
 }
 function targetFirstChoose(k) {
@@ -918,15 +919,18 @@ function attackEmblem(f, c) {   // { n: its picture's name, type }
 function _tfEm(it, walk) { const E = attackEmblem(it.f, it.c), u = it.c.kind === "ult"; return '<i class="tf-em' + (u ? " u" : "") + (walk ? " w" : "") + '" data-t="' + E.type + '" style="background-image:url(\'' + attackEmblemSrc(E.n) + "\')" + (u ? ",url(\'" + attackEmblemSrc("ult") + "\')" : "") + '">' + (it.mark ? '<u style="background-image:url(\'' + attackEmblemSrc(it.mark > 0 ? "up" : "down") + "\')\"></u>" : "") + "</i>"; }
 let _tfWarmAt = null; const _tfWarmed = new Set();
 function _tfWarm() {   // your squad's emblems fetched as the turn comes to you, so none is blank at the first tap
-    if (typeof Image === "undefined" || _tfWarmAt === _cb.turn || !targetFirstMay()) return; _tfWarmAt = _cb.turn; try { const S = new Set(["ult", "up", "down", "go", "back", "done"]); for (const f of _cbSquad()) for (const c of cardBattleCards(f)) if (!c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")) S.add(attackEmblem(f, c).n); for (const n of S) if (!_tfWarmed.has(n)) { _tfWarmed.add(n); const i = new Image(); i.src = attackEmblemSrc(n); } } catch (e) {}
+    if (typeof Image === "undefined" || _tfWarmAt === _cb.turn || !targetFirstMay()) return; _tfWarmAt = _cb.turn; try { const S = new Set(["ult", "up", "down", "go", "back", "done", "undo", "surrender", "endturn", "instinct", "noinstinct"]); for (const f of _cbSquad()) for (const c of cardBattleCards(f)) if (!c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")) S.add(attackEmblem(f, c).n); for (const n of S) if (!_tfWarmed.has(n)) { _tfWarmed.add(n); const i = new Image(); i.src = attackEmblemSrc(n); } } catch (e) {}
 }
 // THE MARKS over a card or a creature: STRONG or RESISTED against the enemy picked. A creature's: STRONG when one of its attacks is, RESISTED when all are. TOO FAR: WALKS CLOSER (js/cardbattle.js CB_TOO_FAR; MOVES IN FIRST till build 2026-12-29e) is said once: under a creature,
 // in the bar over its attacks when all of them do (_tfWalks), and over the card itself only beside one that does not
 function _tfWalks(L) { return L.length > 0 && L.every(x => x.ok === "walk"); }
 function _tfWords(m, wk) { return (m > 0 ? '<b class="st">STRONG</b>' : m < 0 ? '<b class="rs">RESISTED</b>' : "") + (wk ? '<b class="wk">' + CB_TOO_FAR + "</b>" : ""); }
+// THE KIND OF HIT BY ITS NAME beside its emblem (the owner, 2026-12-29: "Name over the card": "Under the creatures it stays pictures only. Tap a creature, and each attack card shows its emblem with its name
+// beside it, like PIERCING."): its type's own word (js/damage.js DMG_LABEL); a move that does no damage says so. STRONG, RESISTED and TOO FAR stand under it
+function attackEmblemName(f, c) { return _tfTypes(f, c).length ? (typeof DMG_LABEL !== "undefined" && DMG_LABEL[attackEmblem(f, c).type]) || attackEmblem(f, c).type.toUpperCase() : "NO DAMAGE"; }
 function _tfMarks(L, walk) {
     const st = L.some(x => x.mark > 0), rs = !st && L.every(x => x.mark < 0), wk = !!walk;
-    const w = document.createElement("i"); w.className = "cf-tfwho"; w.innerHTML = _tfEm(L[0], wk) + '<span>' + _tfWords(st ? 1 : rs ? -1 : 0, wk).replace(": ", ":<br>") + "</span>"; return w;
+    const w = document.createElement("i"); w.className = "cf-tfwho" + (wk ? " walks" : ""); w.innerHTML = _tfEm(L[0], wk) + '<span><b class="ty">' + attackEmblemName(L[0].f, L[0].c) + "</b>" + _tfWords(st ? 1 : rs ? -1 : 0, wk).replace(": ", ":<br>") + "</span>"; return w;
 }
 // A CREATURE to pick, in the hand's place, a card wide: its picture (js/battleui.js _uniPic) standing on a glass plate with its name and how many attacks it has on that enemy
 function _tfCreature(it) {
@@ -937,6 +941,7 @@ function _tfCreature(it) {
 }
 // THE BAR over the cards: whose attacks they are, BACK to the other creatures, and NEXT or DONE once an attack is given (js/cardfan.js _cfLayout places it)
 function _tfBar(el, top, x0, x1) {
+    if (typeof innerWidth === "number" && top < innerHeight * 0.7 - 78) x1 = Math.max(x0 + 260, Math.min(x1, innerWidth - 26 - TARGET_FIRST.side[typeof uniMovesLeft === "function" && !uniMovesLeft().length ? 1 : 0]));   // (level with UNDO, SURRENDER and END TURN, on a small iPad on its side: it stops short of them, game.html .cb-acts)
     const f = targetFirstWho(), old = el.querySelector(".tf-bar"); if (!f || !_tf.list || !_tf.list.length || _tf.list[0].cr) { if (old) old.remove(); return; }
     const back = _tf.step === 1 && _tf.more > 0, next = _tf.step === 2, walks = !next && _tfWalks(_tf.list), key = [_tf.step, _tfName(f), back, _tf.more > 0, walks].join("|"); let b = old;
     if (!b || b.dataset.k !== key) { if (b) b.remove(); b = document.createElement("div"); b.className = "tf-bar"; b.dataset.k = key; const ar = n => '<i style="background-image:url(\'' + attackEmblemSrc(n) + "\')\"></i>";
@@ -946,8 +951,15 @@ function _tfBar(el, top, x0, x1) {
 }
 // the picked enemy's hex, ringed (drawn with the auras, under the bodies: cardAuraDraw)
 function targetFirstDraw(V) {
-    _tfWarm();
+    _tfWarm(); if (!_tf.foe) _tfHintDraw(V);
     if (!_tf.foe || !V || typeof V.screenNow !== "function" || typeof ctx === "undefined" || !_tfPlanning() || !_cbFoeOk(_tf.foe)) return; const w = targetFirstWho(); if (w && _cbAlive(w)) _tfRing(V, w, TARGET_FIRST.mine); _tfRing(V, _tf.foe, TARGET_FIRST.ring);   // (and the creature whose attacks are up, in blue)
+}
+// THE FIRST BATTLE'S HINT (the owner, 2026-12-29: "First-battle hint": "The robot coaching your first battle says it in one line, and the enemy glows until you tap it. It shows once and never comes back.";
+// js/circuittutorial.js circuitTutorialTapHint: the lesson that asks for it): each enemy something of yours can attack is ringed as a picked one is, till one is tapped
+let _tfHintAt = null, _tfHintL = [];
+function _tfHintDraw(V) {
+    if (typeof circuitTutorialTapHint !== "function" || !circuitTutorialTapHint() || !V || typeof V.screenNow !== "function" || typeof ctx === "undefined" || !targetFirstMay()) return;
+    const k = _cb.round + "|" + _cb.orders.length + "|" + _cb.foes.length; if (k !== _tfHintAt) { _tfHintAt = k; _tfHintL = _cb.foes.filter(a => _cbFoeOk(a) && targetFirstAttacks(a).length); } for (const a of _tfHintL) if (_cbFoeOk(a)) _tfRing(V, a, TARGET_FIRST.ring);
 }
 function _tfRing(V, u, col) {
     const q = _cbSq(u), h = cardHex(q[0], q[1]), lift = cardBattleLift(h[0], h[1]), P = cardHexCorners(h[0], h[1], 0.04).map(c => V.screenNow(c[0], c[1], lift)); if (!P.every(c => Number.isFinite(c[0]) && Number.isFinite(c[1]))) return;

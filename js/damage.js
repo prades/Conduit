@@ -205,6 +205,7 @@ function dmgNorm(f, stat, w) {
 // Earthquake one. A hit of no element (an unevolved follower without an energy card) is plain and blockable. Both sides' blocks
 const DMG_UNBLOCK = { on: true };
 let dmgFreeShare = 0;
+let dmgHush = false;   // (asked, not done: js/attackguess.js; no word said, nothing in the log)
 let dmgBaseShare = 1;   // THE BONUS IN A HIT (docs/BATTLE-LOOK.md §2, 11): the last hit's share with no weakness, advantage or Opportunity in it (resistances kept); the battle view lands the rest second
 function dmgApply(target, amount, source, element, hit) {
     let phys, elem, ptype, el, player = false, elType = false;
@@ -271,7 +272,7 @@ function dmgApply(target, amount, source, element, hit) {
 }
 // A word for each part that met a weakness or a resistance; one set a target every 12 frames, so a flurry does not stack them
 function _dmgWords(t, ptype, pm, el, em) {
-    if (typeof floatingTexts === "undefined" || (pm === 1 && (!el || em === 1))) return;
+    if (dmgHush || typeof floatingTexts === "undefined" || (pm === 1 && (!el || em === 1))) return;
     const f = typeof frame !== "undefined" ? frame : 0;
     if (t._dmgWordAt !== undefined && f - t._dmgWordAt < 12 && f >= t._dmgWordAt) return;
     t._dmgWordAt = f;

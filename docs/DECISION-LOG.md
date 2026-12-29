@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — Tap an enemy, right for everyone: a first-battle hint, names, a blinking health bar, steel buttons, and a creature that tells you about Instinct
+- **The owner** ("Interview me so this is right for everyone, loooks good so far"; four question boxes): "First-battle hint", "Name over the card", "Show it on their health", "Steel icons + words"; then of a MOVE: "your creature will tell you if you gain instinct by moving there by if they have question marks, they gain no instinct". Build `2026-12-29f`, branch `claude/friendly-thompson-w581x0`.
+- **Supersedes:** the glass boxes of UNDO, FORFEIT and END TURN (steel icons with words; the button says SURRENDER, as the page after it did already).
+- **Why:** a new player was never told an enemy can be tapped, nor what the emblems mean, nor what an attack is worth before END TURN.
+- **The rule unchanged:** the blink and the "!" and "?" only tell what the game's rules would do now. The blink is a best guess; it says nothing of a face-down card.
+- **The agent's, provisional:** the Crystal's words, the blink's look, the "!" gold and "?" steel, how long they stay. `INSTINCT-BATTLES.md` "Pick the enemy first"; `UI-STYLE.md`; `FACILITY-CIRCUIT.md` §0.T.
+
 ### 2026-12-29 — TOO FAR: WALKS CLOSER, not MOVES IN FIRST
 - **The owner:** "When it says moves in first, it kind of sounds like it's going to attack first." An attack out of reach only walks closer that round, so that is what it says, the same words everywhere (`js/cardbattle.js` `CB_TOO_FAR`). Build `2026-12-29e`. The words are the agent's, provisional; the rule is unchanged.
 - **Supersedes:** MOVES IN FIRST (2026-12-05 on) and ATTACKS · MOVES IN FIRST (2026-12-28).

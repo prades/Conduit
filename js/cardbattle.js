@@ -1666,6 +1666,7 @@ function cardBattleReticles() {
         if (V) _cbGroundBar(V, a);
     }
     if (_cbPinQ.length) { const y = u => { const p = V.screenNow(u.x, u.y, cardBattleLift(u.x, u.y)); return p ? p[1] : 0; }; _cbPinQ.sort((p, q) => y(p) - y(q)); for (const u of _cbPinQ) _cbPinLabel(V, u); _cbPinQ.length = 0; }   // (THE PINS' LABELS, far to near: a nearer one over a farther one, §2.96)
+    if (V) instinctTellDraw(V);   // (the creature a MOVE is dragged for: "!" or "?")
     ctx.restore(); return true;
 }
 // ITS HEALTH, A CALLOUT (the owner, 2026-11-18: first "the health bars are visible somehow on the ground near each enemy", then "a more 3D looking health bar that kind of like has a line drawn
@@ -3391,6 +3392,28 @@ function instinctTick(n, at, why) {   // (why: the archetype it was earned by, s
 function _cbInstNear(u) { let d = Infinity, at = null; for (const a of _cb.foes) if (_cbFoeOk(a)) { const k = Math.hypot(a.x - u.x, a.y - u.y); if (k < d) { d = k; at = [a.x, a.y]; } } return { d, at }; }   // (the nearest enemy standing: how far, and where)
 function instinctWalkStart(T, u) { if (instinctOn() && u && _cbSquad().indexOf(u) >= 0) { const n = _cbInstNear(u); T.instD0 = n.d; T.instAt = n.at; } else if (instinctOn() && u && _cb.rob && _cb.foes.indexOf(u) >= 0) { let d = Infinity, at = null; for (const g of _cbSquad()) { const k = Math.hypot(g.x - u.x, g.y - u.y); if (k < d) { d = k; at = [g.x, g.y]; } } T.instD0 = d; T.instAt = at; T.instRob = true; if (typeof circuitInstAct === "function") circuitInstAct(u, "move"); } }   // (A CIRCUIT ROBOT: its form's walk toward yours, for its own Instinct)   // (a follower's walk begins: how far the nearest enemy was, and where it stood then)
 function instinctWalkEnd(T, u) { if (!instinctOn() || !u || !Number.isFinite(T.instD0) || !T.instAt || T.instDone) return; T.instDone = true; const d = Math.hypot(T.instAt[0] - u.x, T.instAt[1] - u.y); if (d < T.instD0 - 0.3) { const I = T.instRob ? _cb.rob && _cb.rob.inst : _cb.inst, P = I && I.arc && I.arc.paid.move; if (P && P.f === u) return;   /* (HOLD IT TO 1, the owner, 2026-12-29: a move that paid through its MOVE card earns no second tick for ending nearer) */ if (T.instRob) { if (typeof circuitInstTick === "function") circuitInstTick(1, u); } else instinctTick(1, u); } }   // (its own walk brought it nearer where that enemy stood: 1; the enemy's own moves do not count against it)
+// THE CREATURE TELLS YOU (the owner, 2026-12-29: "I think a cool small detail could be if you move if you decide to move and turn your creature will tell you if you gain instinct by moving there by if they
+// have question marks, they gain no instinct"): while a MOVE is dragged, the creature held shows "!" over the hexes that earn Instinct and "?" over those that earn none; let go, its glass copy shows it a
+// moment more. By the rule above (nearer the nearest enemy where it stands now; a MOVE card on it, once a round), as things stand now: an enemy that moves before its walk can change it.
+// The marks' look (js/cardfan.js attackEmblemSrc) and how long it stays are the agent's, PROVISIONAL
+function instinctMoveTell(f, x, y) {   // true: that move earns Instinct; false: none; null: nothing to say
+    const I = typeof _cb !== "undefined" ? _cb.inst : null; if (!instinctOn() || !I || !f || _cbSquad().indexOf(f) < 0 || !Number.isFinite(x) || !Number.isFinite(y)) return null; if (I.level >= INSTINCT.top) return false;
+    const A = I.arc, P = A ? A.paid.move : null; if (P && P.f === f) return !P.got.move && !P.self.move;   // (its MOVE card pays through this very move; one that has paid already: no second)
+    if (A && !P && A.cards.some(c => c.f === f && !c.paid && c.arcs.indexOf("move") >= 0)) return true;
+    const n = _cbInstNear(f); return !!n.at && Math.hypot(n.at[0] - x, n.at[1] - y) < n.d - 0.3;
+}
+const _cbITell = { f: null, x: 0, y: 0, on: false, at: 0, stay: 1600, im: {} };   // (the last MOVE let go: whose, where, what it earns, when)
+function _cbITellLeft(f, x, y) { const t = instinctMoveTell(f, x, y); _cbITell.f = t === null ? null : f; _cbITell.x = x; _cbITell.y = y; _cbITell.on = !!t; _cbITell.at = typeof performance !== "undefined" && performance.now ? performance.now() : 0; }
+function instinctTellNow() {   // { on, x, y, up, a } the mark to draw now, or null
+    if (!cardBattleActive() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || typeof uniformOn !== "function" || !uniformOn()) return null; const D = _cbDrag;
+    if (D && D.kind === "walk") { if (!D.aim || D.foe || !D.tellP || D.tellP.ok !== "now" || !D.aim.tile) return null; const h = cardHex(D.aim.x, D.aim.y), t = instinctMoveTell(D.f, h[0], h[1]); if (t === null) return null; const H = D.held ? cardBattleHeld() : null; return { f: D.f, on: t, x: H ? H.x : h[0], y: H ? H.y : h[1], up: H ? 1 : 0, a: 1 }; }
+    const L = _cbITell; if (D || !L.f) return null; const ms = (typeof performance !== "undefined" && performance.now ? performance.now() : 0) - L.at; if (ms > L.stay || !_cb.orders.some(o => o.f === L.f && o.kind === "walk")) { L.f = null; return null; } return { f: L.f, on: L.on, x: L.x, y: L.y, up: 0, a: Math.min(1, (L.stay - ms) / 350) };
+}
+function instinctTellDraw(V) {
+    const m = instinctTellNow(); if (!m || typeof ctx === "undefined" || typeof Image === "undefined" || typeof attackEmblemSrc !== "function") return; const n = m.on ? "instinct" : "noinstinct", im = _cbITell.im[n] || (_cbITell.im[n] = (() => { const i = new Image(); i.src = attackEmblemSrc(n); return i; })()); if (!im.complete || !im.naturalWidth) return;
+    const top = typeof V.top === "function" ? V.top(m.f) : 22, q = V.screenNow(m.x, m.y, cardBattleLift(m.x, m.y) + top + m.up * 16); if (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1])) return;
+    const k = typeof innerWidth === "number" && innerWidth ? canvas.width / innerWidth : 1, s = 54 * k; ctx.save(); ctx.globalAlpha = m.a; ctx.drawImage(im, q[0] - s / 2, q[1] - s - (m.up ? 44 : 10) * k, s, s); ctx.restore();
+}
 // ── ARCHETYPES: A CARD AND ITS ACTION (the owner, 2026-12-28: "you get instinct level whenever you play a fire card with a fire follower attack, but we need to make it more. We need to make it
 // to where there's archetypes within the cards like attacking, blocking, moving, and harvesting maybe, and you get instinct from using cards and performing the action". Asked in question boxes:
 // when it pays, "Card plus the matching action"; added or in place of what earns today, "Replace the element match"; harvest, "Yes: only gaining new energy"; how the cards get theirs, "I tag by
@@ -5802,7 +5825,7 @@ function cardBattlePressUp(e, cancel) {
     if (P.long || cancel) { if (_cb.peek === P.f) _cb.peek = null; if (P.long && commandMode) { if (cancel) ringClose(); else commandPendingTap = true; } return true; }   // (A LONG PRESS: shown while it was held, nothing ordered)
     if (!P.f) { const f = _cb.sel; _cb.sel = null; if (P.moved || !f || !_cbMayHold(f)) return true;   // (a tap with one picked: on a lit hex, its MOVE order; elsewhere, it is put down)
         { const foe = P.onFoe && _cbFoeOk(P.onFoe) ? P.onFoe : null; if (foe) { cardBattlePlay(f, "basic", null, foe); _cbRefresh(); return true; } }   // (A MOVE ONTO AN ENEMY IS ITS BASIC ATTACK: the enemy tapped with one of yours picked, its hex or its body, _cbFoeMeant; a tap on the hex beside or behind it is that hex's, as ever. Where the finger went DOWN: the camera may have moved since, coming back from its idle shot)
-        const t = P.onTile; if (t && _cbStepPath(f, t.x, t.y)) cardBattlePlay(f, "walk", null, t); _cbRefresh(); return true; }
+        const t = P.onTile; if (t && _cbStepPath(f, t.x, t.y) && cardBattlePlay(f, "walk", null, t)) { const h = cardHex(t.x, t.y); _cbITellLeft(f, h[0], h[1]); } _cbRefresh(); return true; }
     if (P.moved) return true;
     cardBattleShowUnit(P.f);   // (ITS ATTACKS PULLED UP: a tap on it on the floor shows its cards, as a tap on its tile does)
     if (_cb.sel === P.f) { _cb.sel = null; _cbRefresh(); return true; }   // (tapped again: put down)
@@ -5994,7 +6017,7 @@ function _cbTellShow(D, ev) {
     if (!el && typeof document !== "undefined") { el = D.tell = document.createElement("div"); el.className = "cb-tell"; (_cbEls.scr || document.body).appendChild(el); }
     if (!el) return; D.tellP = P;
     if (el.textContent !== P.text) el.textContent = P.text; el.style.display = ""; el.style.setProperty && el.style.setProperty("--t", CARD_BATTLE_TELL[P.ok] || "#fff");
-    el.style.left = _cbTellX(el, ev.clientX) + "px"; el.style.top = (ev.clientY - D.dy * 2 - (CARD_BATTLE.dragUp || 0) - (!D.ball ? 8 : D.costEl && D.costEl.style.display !== "none" ? 36 : 10)) + "px";
+    el.style.left = _cbTellX(el, ev.clientX) + "px"; el.style.top = (ev.clientY - D.dy * 2 - (CARD_BATTLE.dragUp || 0) - (!D.ball ? 8 : D.costEl && D.costEl.style.display !== "none" ? 36 : 10) - (D.held && P.ok === "now" && !D.foe && instinctTellNow() ? 46 : 0)) + "px";   // (over the "!" or "?" of the creature in hand)
 }
 function _cbTellX(el, x) { const w = el.offsetWidth || 0, W = typeof innerWidth === "number" ? innerWidth : 1024; return w ? Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, x)) : x; }   // (its middle over the finger, kept on the screen: over the squad's plates at the left edge it was cut, 2026-12-19)
 // THE FOLLOWER A CARD GOES ONTO, LIT (the owner, 2026-12-18: "whenever you're applying the cards, like modify and everything, or the energy cards to the followers [...] you move the card
@@ -6085,6 +6108,7 @@ function _cbDragDrop(ev, hear) {
     // attack's own rules (in reach it strikes; out of reach it walks toward it, as that order always has; with no energy for it, said). Till then the hex was shown red and nothing was ordered.
     if (D.kind === "walk" && D.foe && off) { hear("modify", cardBattlePlay(D.f, "basic", null, D.foe)); return; }
     if (off || D.kind === "pass") hear(D.kind === "walk" || D.kind === "pass" ? "lower" : "modify", cardBattlePlay(D.f, D.kind, D.id, aim === true ? null : aim));   // (let go over the fight: on what is under it, else the nearest enemy to the follower: §11.4; HOLD FIRE, §2.66, is played by a tap too)
+    if (off && D.kind === "walk" && aim && aim.tile && _cb.orders.some(o => o.f === D.f && o.kind === "walk")) { const h = cardHex(aim.x, aim.y); _cbITellLeft(D.f, h[0], h[1]); }   // (its "!" or "?" a moment more)
 }
 CARD_BATTLE.fit.wait = 30;   // THE FIELD HOLDS STILL AFTER A DRAG (2026-12-28; frames): the hand takes a moment to slide back up, and the fit, asked at once, took the cards' low tops for the open screen's foot: the fight slid most of a hex down the screen and back up after every card or creature let go, under the next tap. It is asked again when the hand is home
 function _cbDragCancel() { const D = _cbDrag; if (!D) return; _cbDrag = null; _cbOntoMark(null, true); _cb.fitWait = _cbF() + CARD_BATTLE.fit.wait; _cb.openAt = null; if (typeof document !== "undefined" && document.getElementById) { const B = document.getElementById("cbBank"); if (B && B.classList) B.classList.remove("un-over"); }
