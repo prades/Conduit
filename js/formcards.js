@@ -39,7 +39,7 @@ function formCardOf(f, kind, tag) {
 function _fcWide(text) { let w = 0; for (const ch of String(text || "").toUpperCase()) { const i = FORM_CARDS.CHARS.indexOf(ch); w += (i >= 0 ? FORM_CARDS.W[i] : 700) / 1000; } return w; }   // (in times its letters' size)
 function formCardNameSize(name) { return Math.floor(Math.min(FORM_CARDS.name, FORM_CARDS.room / Math.max(0.5, _fcWide(name))) * 10) / 10; }
 function _fcKind(o, w) {   // the line under its name: what attack it is and the kind of its damage; how far it moves; what its block does
-    if (w.kind === "walk") return String(o.footL || "").replace(/<\/?b>/g, "").toUpperCase(); if (w.kind === "block") return "HALF PHYSICAL DAMAGE \u00b7 DRAW 1"; if (w.equip) return "CARD ATTACK";
+    if (w.kind === "walk") return String(o.footL || "").replace(/<\/?b>/g, "").toUpperCase(); if (w.kind === "block") return "HALF PHYSICAL DAMAGE"; if (w.equip) return "CARD ATTACK";
     const L = t => t === "elemental" ? (typeof energyLabel === "function" ? energyLabel(w.el) : w.el).toUpperCase() : (typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : t).toUpperCase();
     const none = w.kind === "move" && w.types.indexOf("elemental") < 0 && /\bno damage\b/i.test(cardFacePlain(o.fx));   // (its own words say it hurts no one: the ACCELERATOR BUG's FAST LANE, 2026-12-27; an Elemental one keeps its element's name, the BLIGHT SPIDER's TOXIC THREAD)
     return [FORM_CARDS.TYPE[w.kind], !none && w.types.length ? w.types.map(L).join(" + ") : w.kind === "ult" && FORM_CARDS.friends[w.form] ? "EACH FRIEND'S OWN HIT" : none || w.kind === "ult" ? "NO DAMAGE" : ""].filter(Boolean).join(" \u00b7 ");

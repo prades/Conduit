@@ -4,12 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29ah` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29ag`; not on main) · A BLOCK DRAWS A CARD
-- **The owner:** "is it cool to block? If I get cards or instinct it could be more engaging"; of three ways, "1": a block draws a card right away, hit or not.
-- **A follower given its BLOCK draws you a card,** once a blocker a round, to use that round. A block that holds still earns Instinct. Taken back, the card goes back on top of the deck.
+### Build `2026-12-29ah` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29ag`; not on main) · A BLOCK THAT STOPS A HIT DRAWS A CARD
+- **The owner:** "is it cool to block? If I get cards or instinct it could be more engaging"; then "no blocking shouldn't give the card immediately only when a successful".
+- **A block that stops a hit gives you 1 more card in your next round's hand,** once a blocker a round, on top of the Instinct it already earned. A block nobody hits gives nothing.
 - **The robots by the same rule.**
 - **Fixed:** a creature standing right behind an enemy can be dragged onto its body to attack; the enemy's upper half did nothing there, being drawn over your creature's own hex.
-- **Files:** `js/cardbattle.js`, `js/circuitcards.js`, `js/decks.js`, `js/cardinfo.js`, `js/formcards.js`; `tests/blockdraw.js` (new). The rule and its measure: `INSTINCT-BATTLES.md` §9.51.
+- **Files:** `js/cardbattle.js`, `js/decks.js`, `js/cardinfo.js`; `tests/blockdraw.js` (new), `tests/formcards.js`. The rule and its measure: `INSTINCT-BATTLES.md` §9.51.
 
 ### Build `2026-12-29ag` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29af`; to main on the owner's "Push", 2026-12-29) · EVERY CARD RANKED AND REPRICED, AND FOUR ENERGY CARDS AT A PRICE
 - **The owner:** "a mathematical-based simulation of the battles and a readout stat list of all the cards, playable cards, and we should rank them and update the pricing on them and ban any that are standouts" (`CARD-MARKET.md` §2e).

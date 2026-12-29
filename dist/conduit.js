@@ -13984,7 +13984,7 @@ function _fcKind(o, w) {
     if (w.kind === "walk")
         return String(o.footL || "").replace(/<\/?b>/g, "").toUpperCase();
     if (w.kind === "block")
-        return "HALF PHYSICAL DAMAGE \u00b7 DRAW 1";
+        return "HALF PHYSICAL DAMAGE";
     if (w.equip)
         return "CARD ATTACK";
     const L = t => t === "elemental" ? (typeof energyLabel === "function" ? energyLabel(w.el) : w.el).toUpperCase() : (typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : t).toUpperCase();
@@ -17778,7 +17778,7 @@ const TACTIC_COSTS = { guard_break: 1, quick_step: 1, heavy_blow: 2, tag_team: 2
 const TACTIC_CUT = { redraw: "unrefined", drench: "unrefined", backwash: "refined", block: "unrefined", dead_mans_switch: "unrefined", adrenaline: "prototype", affinity: "unrefined", conduit_tc: "unrefined" };
 let deckCutOwed = null;
 const TACTIC_OWN_AT = 3;
-const TACTIC_BLOCK = { name: "BLOCK", tag: "BLOCK", self: true, block: true, tgt: "Itself", shape: "self", face: "<<Until its next turn:>> every hit on it does {{half}} its physical damage. <<Now:>> draw {{1}} card." };
+const TACTIC_BLOCK = { name: "BLOCK", tag: "BLOCK", self: true, block: true, tgt: "Itself", shape: "self", face: "<<Until its next turn:>> every hit on it does {{half}} its physical damage. <<If it stops a hit:>> {{+1}} card next round." };
 TACTIC_BLOCK.fx = typeof cardFacePlain === "function" ? cardFacePlain(TACTIC_BLOCK.face) : TACTIC_BLOCK.face;
 const TACTIC_SHUFFLE = { name: "SHUFFLE", tag: "DECK", self: true, shuffle: true, fx: "Comes when you hold no other tactic card. Drop it anywhere: every used card goes back into the deck, dealt from next round. Energy spent stays gone. Your cube's option for the round." };
 let tacticStock = {};
@@ -35685,61 +35685,6 @@ CARD_BATTLE.foeBlock = { on: true, chance: { tank: 0.35, striker: 0.15, scout: 0
 function _cbFoeBlockP(a) { const B = CARD_BATTLE.foeBlock; if (!B.on || !a)
     return 0; return (B.chance[a.className] !== undefined ? B.chance[a.className] : B.other) - (typeof cubeFoeRollCut === "function" ? cubeFoeRollCut(a) : 0); }
 function _cbFoeBlocks(a) { const p = _cbFoeBlockP(a); return p > 0 && _cbRnd() < p; }
-CARD_BATTLE.blockDraw = 1;
-function _cbBlockDrawKey() { return (_cb.fights || 0) * 1e4 + _cb.round; }
-function cardBlockDraws(H, u) { return CARD_BATTLE.blockDraw > 0 && cardBattleDeckOn() && cardBattleOneHand() && !!H && !!H.en && !!H.tc && !H.en.gives && !!u && u._cbBlkDrew !== _cbBlockDrawKey(); }
-function cardBlockDraw(H, u) {
-    if (!cardBlockDraws(H, u))
-        return null;
-    const t = _cbPileTop(H);
-    if (!t || !_cbPileDraw(H, 1))
-        return null;
-    u._cbBlkDrew = _cbBlockDrawKey();
-    return { kind: t.kind, id: t.id };
-}
-function _cbBlockDrew(f) {
-    const got = cardBlockDraw(_cb, f);
-    if (!got)
-        return null;
-    const nm = _cbDullName(got.kind, got.id);
-    _cbLogAdd(_cbLogName(f) + " \u00b7 BLOCK \u00b7 1 CARD DRAWN \u00b7 " + nm, "you");
-    if (typeof floatingTexts !== "undefined")
-        floatingTexts.push({ world: true, x: f.x, y: f.y, text: "+1 CARD", color: "#ffe733", size: 14, life: 70, vy: -0.04 });
-    return got;
-}
-function _cbBlockHeld(got) { return (got.kind === "energy" ? _cb.en.hand : _cb.tc.hand).indexOf(got.id) >= 0; }
-function _cbBlockBack(f, got) {
-    if (!got || !f)
-        return false;
-    if (!_cbBlockHeld(got)) {
-        const i = got.kind === "energy" ? _cbUndoEnAt(f, got.id) : -1;
-        if (i < 0)
-            return false;
-        const a = _cb.en.on.get(f), fr = _cbEnNwOf(f);
-        a.splice(i, 1);
-        fr.splice(i, 1);
-        if (!a.length)
-            _cb.en.on.delete(f);
-        _cbEnNwSet(f, fr);
-        _cb.en.hand.push(got.id);
-    }
-    const P = _cbPileSync(_cb), E = got.kind === "energy", L = E ? _cb.en.hand : _cb.tc.hand;
-    L.splice(L.lastIndexOf(got.id), 1);
-    (E ? _cb.en.pool : _cb.tc.pool).push(got.id);
-    P.push(E ? "e" : "t");
-    f._cbBlkDrew = 0;
-    _cbLogAdd(_cbLogName(f) + " \u00b7 BLOCK TAKEN BACK \u00b7 " + _cbDullName(got.kind, got.id) + " BACK ON THE DECK", "you");
-    return true;
-}
-function _cbBlockUsed(f, r, all) {
-    const o = _cb.orders.find(x => x.f === f && x.drew), k = (_cb.tcPlaced || []).find(x => x.f === f && x.drew), got = o ? o.drew : k ? k.drew : null;
-    if (!got || _cbBlockHeld(got))
-        return null;
-    const own = x => (got.kind === "tactic" ? x.id === got.id : !!x.paid && ((x.paid.hand || []).indexOf(got.id) >= 0 || (x.paid.onNew || []).some((n, i) => n && x.paid[(x.paid.hand || []).length + i] === got.id)));
-    if ((r && own(r)) || (all && ((_cb.tcPlaced || []).some(x => x.f === f && own(x)) || _cb.orders.some(x => x.f === f && got.kind === "energy" && own(x)) || (got.kind === "energy" && _cbUndoEnAt(f, got.id) >= 0))))
-        return null;
-    return _cbDullName(got.kind, got.id) + ", WHICH ITS BLOCK DREW, IS IN USE: TAKE THAT BACK FIRST";
-}
 function _cbFoeBlockClear(round) {
     for (const a of _cb.foes || [])
         if (a) {
@@ -40460,6 +40405,16 @@ function instinctUntick(n, drop) {
     I.ticks = Math.max(0, t - (L - S) * P);
     _cbRefresh();
 }
+CARD_BATTLE.blockDraw = 1;
+function _cbBlockCard(H, t) {
+    if (!(CARD_BATTLE.blockDraw > 0) || !H || !H.en || !H.tc || H.en.gives || !cardBattleDeckOn() || !cardBattleOneHand())
+        return;
+    const n = CARD_BATTLE.blockDraw, w = n + (n === 1 ? " CARD" : " CARDS");
+    H.blkOwed = (H.blkOwed | 0) + n;
+    _cbLogAdd(_cbLogName(t) + " \u00b7 BLOCKED A HIT \u00b7 +" + w + (H === _cb ? "" : " FOR " + H.name) + " NEXT ROUND", H === _cb ? "you" : "foe");
+    if (typeof floatingTexts !== "undefined")
+        floatingTexts.push({ world: true, x: t.x, y: t.y, text: "+" + w, color: "#ffe733", size: 14, life: 70, vy: -0.04 });
+}
 const INSTINCT_BLOCK = { tick: 1, spine: 1 };
 function _cbInstBlockN(t) { return INSTINCT_BLOCK.tick + (typeof equipSubclassOf === "function" && equipSubclassOf(t) === "spinelegged" ? INSTINCT_BLOCK.spine : 0); }
 function instinctBlocked(t, src) {
@@ -40475,6 +40430,7 @@ function instinctBlocked(t, src) {
     if (t._instBlkAt === key)
         return;
     t._instBlkAt = key;
+    _cbBlockCard(rob ? _cb.rob : _cb, t);
     if (rob) {
         if (typeof circuitInstTick === "function")
             circuitInstTick(_cbInstBlockN(t), t);
@@ -40895,9 +40851,6 @@ function _cbOrder(f, kind, id, target) {
     }
     const lock = _cbSpeedOn() && aimK === "tile" && foe && !fl ? (() => { const q = _cbSq(foe), h = cardHex(q[0], q[1]); return { x: h[0], y: h[1], tile: true }; })() : null;
     _cb.orders.push({ f, kind, current: kind === "walk" && typeof passivesCurrent === "function" ? passivesCurrent(f) : 0, walkPath, walkFrom, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (lock || fl || foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc, free2, grab, at: ++_cbSeq });
-    const drew = kind === "block" ? _cbBlockDrew(f) : null;
-    if (drew)
-        _cb.orders[_cb.orders.length - 1].drew = drew;
     if (free2)
         f._cbFree2--;
     const second = _cb.acted.has(f);
@@ -40907,7 +40860,7 @@ function _cbOrder(f, kind, id, target) {
         _cbSecondUse(f);
     }
     _cb.acted.add(f);
-    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ORDER " + _cb.orders.length + " \u00b7 " + card.name + (drew ? " \u00b7 DRAWS " + _cbDullName(drew.kind, drew.id) : ""), until: _cbF() + 90 };
+    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ORDER " + _cb.orders.length + " \u00b7 " + card.name, until: _cbF() + 90 };
     if (kind === "walk" && !second && f._cbRideF !== (_cb.fights || 0) && typeof equipBattle === "function" && equipBattle(f, "ride")) {
         f._cbRideF = _cb.fights || 0;
         f._cbExtra = (f._cbExtra || 0) + 1;
@@ -40955,14 +40908,6 @@ function cardBattleUnorder(f) {
     if (i < 0)
         return false;
     const o = _cb.orders[i];
-    {
-        const w = o.drew ? _cbBlockUsed(f) : null;
-        if (w) {
-            _cb.say = { text: _cbLogName(f) + " \u00b7 " + w, until: _cbF() + 150 };
-            _cbRefresh();
-            return false;
-        }
-    }
     _cbBackToo = [];
     _cbBackHung(f, o.at || 0, _cbSpotOf(o), false);
     _cbDropOrder(o);
@@ -41008,23 +40953,8 @@ function _cbClashBack() {
 function cardBattleResetUnit(f) {
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || !f || !cardBattleResetCan(f))
         return false;
-    {
-        const w = _cbBlockUsed(f, null, true);
-        if (w) {
-            _cb.say = { text: _cbLogName(f) + " \u00b7 " + w, until: _cbF() + 150 };
-            _cbRefresh();
-            return false;
-        }
-    }
-    let walked = false, n = 0, held = null;
+    let walked = false, n = 0;
     _cbBackToo = [];
-    {
-        const x = _cb.orders.concat(_cb.tcPlaced).find(q => q.f === f && q.drew);
-        if (x) {
-            held = x.drew;
-            x.drew = null;
-        }
-    }
     {
         const mine = _cb.orders.filter(o => o.f === f), at = mine.map(o => o.at || 0).concat(_cb.tcPlaced.filter(q => q.f === f && !q.used).map(q => q.at || 0));
         if (at.length)
@@ -41054,8 +40984,6 @@ function cardBattleResetUnit(f) {
     if (walked)
         _cbClashBack();
     const too = _cbBackTooWords(f), en = _cbEnNwBack(f);
-    if (held)
-        _cbBlockBack(f, held);
     if (!n && !en)
         return false;
     _cb.popPick = f;
@@ -41072,8 +41000,6 @@ function _cbDropOrder(o) {
     _cb.orders.splice(i, 1);
     const f = o.f;
     _cbEnRefund(f, o.paid);
-    if (o.drew)
-        _cbBlockBack(f, o.drew);
     if (o.ride && f) {
         f._cbRideF = null;
         if (f._cbRide > 0) {
@@ -42058,6 +41984,7 @@ function _cbEnPool() {
 }
 function _cbEnBegin() {
     _cb.debt = 0;
+    _cb.blkOwed = 0;
     _cb.pace = [];
     _cb.pacePick = null;
     _cb.platePick = null;
@@ -43066,8 +42993,12 @@ function _cbOneDraw(H, T, level, less) {
         T.first = first;
         T.opened = true;
         _cbHandBack(H);
-        return _cbPileDraw(H, Math.max(0, level + _cbHandRaise(H) - (less || 0))) + cardDugIn(H);
+        const won = H.blkOwed | 0;
+        H.blkOwed = 0;
+        return _cbPileDraw(H, Math.max(0, level + won + _cbHandRaise(H) - (less || 0))) + cardDugIn(H);
     }
+    const won = H.blkOwed | 0;
+    H.blkOwed = 0;
     const first = !T.opened, rep = first ? 0 : _cbDullFlush(H, true);
     T.first = first;
     T.opened = true;
@@ -43076,7 +43007,7 @@ function _cbOneDraw(H, T, level, less) {
         const n = DECK_RULE.open + raise, e = _cbPileDraw(H, Math.min(n, DECK_RULE.openEnergy), "energy", true), t = _cbPileDraw(H, Math.min(n - e, DECK_RULE.openOther), "tactic", true);
         return e + t + _cbPileDraw(H, n - e - t);
     }
-    return _cbPileDraw(H, rep + Math.max(0, level + raise - (less || 0))) + cardDugIn(H);
+    return _cbPileDraw(H, rep + won + Math.max(0, level + raise - (less || 0))) + cardDugIn(H);
 }
 function _cbDeckEnergy(H, energy) { const n = {}; for (const el of energy)
     n[el] = (n[el] || 0) + 1; H.en.total = n; }
@@ -43102,7 +43033,7 @@ function cardBattlePiles() {
     if (!cardBattleDeckOn() || !cardBattleOneHand() || _cb.en.gives)
         return null;
     const D = _cbDiscardOf(_cb), deck = _cbPileLeft(_cb), raise = Math.max(0, _cb.tc.draw | 0) + (_cbHolderWorn(_cb, "sleight") ? 1 : 0), dull = _cb.tc.dull.length + _cb.en.dull.length, back = cardBackN(_cb);
-    const want = Math.max(0, _cbInstLevel() + raise - ((_cb.debt || 0) > 0 ? 1 : 0)) + dull;
+    const want = Math.max(0, _cbInstLevel() + raise - ((_cb.debt || 0) > 0 ? 1 : 0)) + (_cb.blkOwed | 0) + dull;
     return { deck: deck + back, discard: D.energy.length + D.tactic.length, energy: D.energy, tactic: D.tactic, here: _cwPlanning() ? cardHereList(_cb) : [], burned: cardBurnList(_cb), burnedN: (_cb.tc.gone || []).length, want, state: !(deck + back) ? "empty" : deck + back < want ? "low" : "ok", debt: _cb.debt || 0, hand: _cbPileHandN(_cb), max: _cbHandMax(_cb) };
 }
 function _cbShuffleCheck() {
@@ -44463,18 +44394,10 @@ function _cbTcPlace0(f, id, target, on) {
             const bo = _cb.orders.find(o => o.f === f && o.kind === "block");
             if (bo) {
                 _cb.orders.splice(_cb.orders.indexOf(bo), 1);
-                if (bo.drew && keep)
-                    keep.drew = bo.drew;
                 what = C.name + " \u00b7 ON ITS BLOCK";
             }
             else if (blockT)
                 what = C.name + " \u00b7 ON ITS BLOCK";
-            const drew = _cbBlockDrew(f);
-            if (drew) {
-                if (keep)
-                    keep.drew = drew;
-                what += " \u00b7 DRAWS " + _cbDullName(drew.kind, drew.id);
-            }
         }
         if (C.focus)
             word(f, "FOCUS");
@@ -45108,15 +45031,6 @@ function cardBattleTcRefund(f, id) {
             f._cbRigAlly._cbRigDiscR = 0;
         f._cbRigAlly = null;
     }
-    const kept = r.drew ? L.find(e => e !== r && e.f === f && e.C.guard && !e.used) : null;
-    if (r.drew && !kept) {
-        const w = _cbBlockUsed(f, r);
-        if (w) {
-            _cb.say = { text: lab + " \u00b7 " + w, until: _cbF() + 150 };
-            _cbRefresh();
-            return false;
-        }
-    }
     L.splice(i, 1);
     if (r.side)
         cardSideOff(f);
@@ -45172,12 +45086,6 @@ function cardBattleTcRefund(f, id) {
     if (C.pick)
         cardPickRefund(r);
     _cbTcBack(id, r.way, r.rnd);
-    if (r.drew) {
-        if (kept)
-            kept.drew = r.drew;
-        else
-            _cbBlockBack(f, r.drew);
-    }
     const packed = cardPackSettle(owes);
     if (r.wrecked)
         cardWreckBack(_cb, r.wrecked);
@@ -46410,7 +46318,7 @@ function cardBattlePreview(f, kind, id, target) {
     if (target && target.isHazardTarget)
         return kind !== "basic" || !cardBattleFlask(f, target) ? null : !_cbCanHit(f, target, "basic", null) ? (_cb.lay && _cbWalkPath(f, target, "basic", null) ? { text: CB_TOO_FAR, ok: "walk" } : { text: "NO WAY THROUGH", ok: "no" }) : { text: "SETS IT OFF \u00b7 ITS BLAST HURTS ALL WITHIN " + (typeof HAZARD !== "undefined" ? HAZARD.blastR : 2) + " TILES, YOURS TOO", ok: "now" };
     if (kind === "block")
-        return { text: "BLOCKS \u00b7 HALF DAMAGE" + (cardBlockDraws(_cb, f) ? " \u00b7 DRAWS A CARD" : ""), ok: "now" };
+        return { text: "BLOCKS \u00b7 HALF DAMAGE" + (CARD_BATTLE.blockDraw > 0 && cardBattleDeckOn() && cardBattleOneHand() && !_cb.en.gives ? " \u00b7 +1 CARD IF HIT" : ""), ok: "now" };
     const chanceP = kind === "chance" ? CARD_CHANCE[id] : null;
     if (kind === "chance" && !chanceP)
         return null;
@@ -59327,7 +59235,7 @@ const _CI_WORN = {
 function _ciAttack(f, kind, id) {
     const el = f && f.element && f.element !== "none" ? f.element : null, L = el ? _ciEl(el) : "", strong = el ? _ciStrong(el) : [], weak = el ? _ciWeak(el) : [];
     if (kind === "block")
-        return ["You draw a card right away, hit or not. Element and Earthquake damage still get through.", "Brawlers are about to hit it", "It blocked last round: never two in a row"];
+        return ["If it stops a hit, you draw 1 extra card next round. Element and Earthquake damage still get through.", "Brawlers are about to hit it", "It blocked last round: never two in a row"];
     if (kind === "walk")
         return ["An enemy may miss one that moved: it has to guess where it went.", "It is out of reach", "It can already attack"];
     let t = null;
@@ -76666,11 +76574,6 @@ function _ccPlan() {
             return;
         }
     }
-    for (const a of N.block) {
-        const got = typeof cardBlockDraw === "function" ? cardBlockDraw(R, a) : null;
-        if (got)
-            (R.blkDrew = R.blkDrew || new Map()).set(a, _cb.round);
-    }
     _ccTeam(R, N, forms, yours);
     for (const a of N.order) {
         const P = _cb.foePlan && _cb.foePlan.get(a), prey = P && P.prey;
@@ -77804,15 +77707,6 @@ const _CC_GUARD_SAY = C => C.soften ? "FIRST HIT " + Math.round((1 - C.soften) *
 function circuitCardsBlock(a) {
     if (typeof circuitTalkBlock === "function")
         circuitTalkBlock(a);
-    {
-        const Q = _ccRob();
-        if (Q && Q.blkDrew && Q.blkDrew.get(a) === _cb.round) {
-            Q.blkDrew.delete(a);
-            _cbLogAdd(_cbLogName(a) + " \u00b7 BLOCK \u00b7 " + Q.name + " DRAWS 1 CARD", "foe");
-            if (typeof floatingTexts !== "undefined")
-                floatingTexts.push({ world: true, x: a.x, y: a.y, text: "+1 CARD", color: "#ffe733", size: 14, life: 70, vy: -0.04 });
-        }
-    }
     const R = _ccRob(), play = R && R.plays.get(a), L = play && (play.guards || (play.guard ? [play.guard] : []));
     if (!L || !L.length)
         return;

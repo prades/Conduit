@@ -131,7 +131,7 @@ const SAMPLES = {
         same([h.cost, h.who, h.footL, h.role].join('|'), '0|BRAWLER class card|Other classes pay <b>3 energy</b>|brawler', 'HEAVY BLOW');
         same([t.cost, t.own, t.footL, t.type, t.target, t.shape].join('|'), '2|water|1 of the 2 must be <b>WATER</b>|action|Line of 4 hexes|line', 'TIDAL SURGE');
         same([r.who, r.footL].join('|'), 'BRAWLERs only|', 'RIPTIDE'); same(n.who, 'TOXIC followers only', 'NOXIOUS CLOUD'); same([s.who, s.cost, s.kind, s.rarity].join('|'), 'Any follower|1|TACTIC \u00b7 TOXIC|1', 'SEEP');
-        same(run('TACTIC_BLOCK.face'), '<<Until its next turn:>> every hit on it does {{half}} its physical damage. <<Now:>> draw {{1}} card.', 'BLOCK, each follower\'s own (no card since 2026-12-11)');
+        same(run('TACTIC_BLOCK.face'), '<<Until its next turn:>> every hit on it does {{half}} its physical damage. <<If it stops a hit:>> {{+1}} card next round.', 'BLOCK, each follower\'s own (no card since 2026-12-11)');
     });
     check('in the battle\'s hand a tactic card is a TACTIC card (never the old CHANCE tag)', () => {
         ok(!/tag: "CHANCE"|\|\| "CHANCE"/.test(rd('js/cardbattle.js')), 'a CHANCE tag left');

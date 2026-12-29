@@ -351,7 +351,7 @@ const _CI_WORN = {
 // what is good to know about an attack: its type's two halves, by the form's own row
 function _ciAttack(f, kind, id) {
     const el = f && f.element && f.element !== "none" ? f.element : null, L = el ? _ciEl(el) : "", strong = el ? _ciStrong(el) : [], weak = el ? _ciWeak(el) : [];
-    if (kind === "block") return ["You draw a card right away, hit or not. Element and Earthquake damage still get through.", "Brawlers are about to hit it", "It blocked last round: never two in a row"];
+    if (kind === "block") return ["If it stops a hit, you draw 1 extra card next round. Element and Earthquake damage still get through.", "Brawlers are about to hit it", "It blocked last round: never two in a row"];
     if (kind === "walk") return ["An enemy may miss one that moved: it has to guess where it went.", "It is out of reach", "It can already attack"];
     let t = null;
     if (kind === "ult") { const u = typeof dmgUltTypes === "function" ? dmgUltTypes(f && f.evolved) : null; t = u && u.length ? u[0] : "none"; }

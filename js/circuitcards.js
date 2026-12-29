@@ -697,7 +697,6 @@ function _ccPlan() {
     const N = R.plan = _ccRoundPlan(R, forms, yours);
     for (const a of forms) { const P = _cb.foePlan && _cb.foePlan.get(a); if (!P) continue; const q = N.prey.get(a); if (q) P.prey = q; P.u = N.block.has(a) ? -1 : 1; P.why = N.block.has(a) ? N.why.get(a) : null; }   // (P.u -1: its block; 1: none. Its plan's, never the dice's)
     { const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null; if (S && S.calm) { R.plan = null; for (const a of forms) { const P = _cb.foePlan && _cb.foePlan.get(a); if (P) { P.u = 1; P.why = null; } } return; } }   // (THE CIRCUIT'S TUTORIAL'S SCRIPT: battle 1's Carrier plays no card and holds no line while the Crystal teaches; its egg's plain hit, VANGUARD's: js/circuittutorial.js)
-    for (const a of N.block) { const got = typeof cardBlockDraw === "function" ? cardBlockDraw(R, a) : null; if (got) (R.blkDrew = R.blkDrew || new Map()).set(a, _cb.round); }   // (A BLOCK DRAWS A CARD, js/cardbattle.js: its own, as it plans, so it can play it this round as you can; said when the block goes up, not before)
     _ccTeam(R, N, forms, yours);
     // each form, in the order they will act: its attack (with MODIFY cards on it) or an ACTION card, or its block, hold or walk away; a Mage keeps 1 energy back for its basic hit
     for (const a of N.order) {
@@ -1101,7 +1100,6 @@ function circuitCardsAgain(a, prey, glitch) {
 const _CC_GUARD_SAY = C => C.soften ? "FIRST HIT " + Math.round((1 - C.soften) * 100) + "% LESS" : C.bastion ? "FIRST " + C.bastion + " HITS DO NOTHING" : C.firewall ? "FIRST HIT DOES NOTHING, ITS ATTACKER BURNS" : C.perfect ? "FIRST HIT DOES NOTHING" : C.pushback ? "PUSHES THE FIRST TO HIT IT" : C.brace ? "TILL NEXT ROUND'S END" : C.hazmat ? "POISONS EACH ATTACKER" : C.breakwater ? "EACH HIT RECYCLES A CARD" : C.layered ? "EACH HIT FORGES A CARD OF ITS DECK ONTO IT" : C.gabion ? "EACH HIT LESS FOR EVERY CARD IN ITS DISCARD PILE" : "";
 function circuitCardsBlock(a) {
     if (typeof circuitTalkBlock === "function") circuitTalkBlock(a);   // (a robot that explains itself: why this one blocks, js/circuittalk.js)
-    { const Q = _ccRob(); if (Q && Q.blkDrew && Q.blkDrew.get(a) === _cb.round) { Q.blkDrew.delete(a); _cbLogAdd(_cbLogName(a) + " \u00b7 BLOCK \u00b7 " + Q.name + " DRAWS 1 CARD", "foe"); if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y, text: "+1 CARD", color: "#ffe733", size: 14, life: 70, vy: -0.04 }); } }   // (A BLOCK DRAWS A CARD)
     const R = _ccRob(), play = R && R.plays.get(a), L = play && (play.guards || (play.guard ? [play.guard] : [])); if (!L || !L.length) return; play.guards = play.guard = null;
     for (const id of L) { const C = CARD_CHANCE[id]; if (!C) continue; _cbTcMarks(a, C, null); _ccTell(a, id, _CC_GUARD_SAY(C)); if (C.side) _ccSide(a, [C]); _ccInstCard(a, id); }
 }
