@@ -407,7 +407,7 @@ const ELEMENT_ATTACKS = {
     },
 
     // ── GROUND (docs/GROUND-LINE.md §5.2, stage 2; the owner, 2026-12-11) ─────
-    // The evolved Brawler's and Technician's everyday hit: DUSTJAW's BITE ("Lunges and bites": `bite` x its attack on the one it hits, Piercing) and DUST FEELER's RUBBLE BLAST ("A small rubble
+    // The evolved Brawler's and Technician's everyday hit: DUSTJAW's HOOD CHOMP ("DUSTJAW: hood chomp", 2026-12-29: `bite` x its attack on the one it hits, Crushing) and DUST FEELER's RUBBLE BLAST ("A small rubble
     // blast", "Small damage and may slow": `blast` x its attack, Projectile: js/damage.js DMG_FORM). One enemy each; each SLOWS a quarter of the time (js/combat.js PRIMARY_STATUS). Their looks:
     // a "dustbite" and a "rubbleblast" effect (drawn below in 2D, view3d/attacks_ground.js in 3D), and an "impact" of earth where it lands. ADOBE's everyday attack is the Mages' shot (js/npc.js;
     // js/evolution.js gravelBurst). THE NUMBERS ARE THE AGENT'S, PROVISIONAL: the bite the other Brawlers' (the Hydra Stone's splash, the ice Brawler's frost lance: 0.55), the blast the other
@@ -923,7 +923,7 @@ const FORM_ULTIMATES = {
     // the hole and stuck there for a while"; "Where you aim it"; "Attack but not move"; "One turn"; 2026-12-12: "DUSTJAW: holds every time", "DUSTJAW: Earthquake", "DUSTJAW: real-time fights
     // too"). In a fight in real time: sinkholeFire (js/groundmoves.js), under the nearest enemy it can see. In a card battle it is the card's (groundUltFire, from the card's shape: js/cardults.js
     // cardUltFire), so this does nothing there and keeps its charge.
-    dustjaw: { name: "Sinkhole", desc: "The ground caves in under an enemy and those touching it: they sink into the pit, hurt, with its teeth round them, and are held there for a turn, able to attack but not to move", execute(actor) { if (typeof sinkholeFire === "function") sinkholeFire(actor); } },
+    dustjaw: { name: "Sinkhole", desc: "The ground caves in under an enemy and those touching it: they sink into the pit, hurt, and are held there for a turn, able to attack but not to move", execute(actor) { if (typeof sinkholeFire === "function") sinkholeFire(actor); } },
     // ADOBE'S FORT (docs/GROUND-LINE.md §3.5, §5.5; the owner, 2026-12-11: "Builds a fort", "Across the field", "Everything, both ways", "Whichever comes first"; 2026-12-12: "ADOBE: the game places it";
     // the name a place-holder). In a fight in real time: fortFire (js/groundmoves.js). In a card battle it is the card's (groundUltFire), so this does nothing there and keeps its charge.
     // DUST FEELER'S TUNNEL NETWORK (docs/GROUND-LINE.md §3.5, §5.6; the owner, 2026-12-11: "for a few turns the whole squad travels through its tunnels and comes up anywhere"; 2026-12-12: "DUST FEELER:
@@ -1646,12 +1646,11 @@ function drawElementEffects() {
                 ctx.fillStyle = "#dcc8a6"; for (let i = 0; i < 4; i++) { const an = i * 1.6 + 0.4, d = 6 + 14 * ep; ctx.globalAlpha = alpha * 0.6 * (1 - ep); ctx.beginPath(); ctx.arc(px + Math.cos(an) * d, cy - 4 + Math.sin(an) * d * 0.5, 5 + 5 * ep, 0, Math.PI * 2); ctx.fill(); }   // (dust at its foot)
                 ctx.restore(); break;
             }
-            // THE GROUND LINE'S STAGE 3 IN 2D (docs/GROUND-LINE.md §5.4; js/groundmoves.js; the looks THE AGENT'S, PROVISIONAL; flat shapes only). FROM UNDER (DUSTJAW's): a hump of dirt running out
-            // along its row of hexes, clods thrown up and dust where each enemy on it stands. SINKHOLE (DUSTJAW's; the owner, 2026-12-12: "Sink enemies dust jaw is the teeth under them"): a pit
-            // opening over the enemy picked and the hexes touching it, DUSTJAW's mouth under it: its gums inside the rim, its throat dark in the middle, its ivory teeth up out of the rim and
-            // snapping shut; a crack ring round it, dust rising off its rim, clods sliding in. It stays open while it holds an enemy (js/groundmoves.js groundSinkTick), and the bodies in it
-            // are drawn sunk (js/evolution.js drawEvolvedFollower).
-            case "fromunder": {
+            // THE GROUND LINE'S STAGE 3 IN 2D (docs/GROUND-LINE.md §5.4; js/groundmoves.js; the looks THE AGENT'S, PROVISIONAL; flat shapes only). BULLDOZE (DUSTJAW's): dirt churned up
+            // along its row of hexes, stones thrown up and dust where it hits. SINKHOLE (DUSTJAW's; the owner, 2026-12-29: "just the pit"): a pit opening over the enemy picked and the hexes
+            // touching it, a crack ring round it, dust rising off its rim, clods sliding in; nothing else. It stays open while it holds an enemy (js/groundmoves.js groundSinkTick), and the
+            // bodies in it are drawn sunk (js/evolution.js drawEvolvedFollower).
+            case "bulldoze": {
                 const ep = Math.min(1, 1 - e.life / (e.maxLife || 34)), H = e.hexes || [], at = c => [isoSX(c[0], c[1]) + canvas.width / 2, isoSY(c[0], c[1]) + canvas.height / 2 + TILE_H * 0.6];
                 ctx.save();
                 for (let i = 0; i < H.length; i++) { const k = (ep - i * 0.12) / 0.45; if (k <= 0 || k >= 1) continue; const q = at(H[i]), up = Math.sin(Math.PI * k);   // (the hump, hex after hex)
@@ -1666,17 +1665,9 @@ function drawElementEffects() {
                 const L = e.maxLife || 70, age = L - e.life, ep = Math.min(1, age / L), cy = py + TILE_H * 0.6, R = (e.radius || 1.5) * TILE_W * 1.3, open = Math.min(1, age / 14), fade = e.life < 16 ? Math.max(0, e.life / 16) : 1, Ro = R * open;   // (R: its reach as the floor shows it, so every body it holds stands in it: a tile sideways is about 1.4 tiles' width on the screen)
                 ctx.save();
                 ctx.globalAlpha = alpha * 0.8 * fade; ctx.fillStyle = "#2a2018"; ctx.beginPath(); ctx.ellipse(px, cy, Ro, Ro * 0.5, 0, 0, Math.PI * 2); ctx.fill();   // (the pit: the earth fallen in)
-                ctx.fillStyle = "#5c2c24"; ctx.beginPath(); ctx.ellipse(px, cy, Ro * 0.86, Ro * 0.43, 0, 0, Math.PI * 2); ctx.fill();   // (its gums inside the rim)
-                ctx.globalAlpha = alpha * 0.9 * fade; ctx.fillStyle = "#150e09"; ctx.beginPath(); ctx.ellipse(px, cy, Ro * 0.6, Ro * 0.3, 0, 0, Math.PI * 2); ctx.fill();   // (its throat)
+                ctx.globalAlpha = alpha * 0.9 * fade; ctx.fillStyle = "#150e09"; ctx.beginPath(); ctx.ellipse(px, cy, Ro * 0.72, Ro * 0.36, 0, 0, Math.PI * 2); ctx.fill();   // (its dark)
                 ctx.strokeStyle = "#5c4733"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, cy, Ro * 1.04, Ro * 0.52, 0, 0, Math.PI * 2); ctx.stroke();   // (its cracked rim)
-                { const grow = Math.max(0, Math.min(1, (age - 5) / 8)) * fade, snap = Math.max(0, Math.min(1, (age - 13) / 4)), lean = -0.25 + 1.0 * snap * snap, sl = Math.sin(lean), cl = Math.cos(lean), len = 24 * grow, NT = 16;   // (its teeth: up out of the rim, leaning out; shut over them from frame 13)
-                    // its far teeth, then THE BODIES IT HOLDS, sunk in it, then its near teeth over them: the 2D frame draws its effects over the units, so the pit draws them again (js/evolution.js drawSunkBody)
-                    const teeth = near => { if (!(grow > 0)) return; ctx.globalAlpha = alpha * fade; ctx.fillStyle = "#ece2cb"; ctx.strokeStyle = "#5c4733"; ctx.lineWidth = 1;
-                        for (let i = 0; i < NT; i++) { const an = i / NT * Math.PI * 2 + 0.26, ca = Math.cos(an), sa = Math.sin(an); if ((sa >= 0) !== near) continue; const bx = px + ca * Ro * 0.96, by = cy + sa * Ro * 0.48, tx = bx - ca * sl * len, ty = by - sa * sl * len * 0.5 - cl * len;
-                            ctx.beginPath(); ctx.moveTo(bx - sa * 6, by + ca * 3); ctx.lineTo(tx, ty); ctx.lineTo(bx + sa * 6, by - ca * 3); ctx.closePath(); ctx.fill(); ctx.stroke(); } };
-                    teeth(false);
-                    if (e.sunk && typeof drawSunkBody === "function") { const k = typeof groundSinkDepth === "function" ? groundSinkDepth(e) : 0; ctx.globalAlpha = 1; if (k > 0) for (const a of e.sunk) drawSunkBody(a, k, ctx); }
-                    teeth(true); }
+                if (e.sunk && typeof drawSunkBody === "function") { const k = typeof groundSinkDepth === "function" ? groundSinkDepth(e) : 0; ctx.globalAlpha = 1; if (k > 0) for (const a of e.sunk) drawSunkBody(a, k, ctx); }   // (THE BODIES IT HOLDS, sunk in it: the 2D frame draws its effects over the units, so the pit draws them again: js/evolution.js drawSunkBody)
                 for (let i = 0; i < 10; i++) { const an = i * 0.63 + 0.2, k = Math.min(1, ep / 0.6), d = R * (1 - 0.55 * k); ctx.globalAlpha = alpha * (1 - k) * fade; ctx.fillStyle = i % 2 ? "#b9925e" : "#5c4733"; ctx.fillRect(px + Math.cos(an) * d - 2, cy + Math.sin(an) * d * 0.5 - 2 + 8 * k, 4, 4); }   // (clods sliding in)
                 ctx.fillStyle = "#dcc8a6"; for (let i = 0; i < 8; i++) { const an = i * 0.79 + 0.4, k = Math.min(1, ep / 0.7); ctx.globalAlpha = alpha * 0.55 * (1 - k); ctx.beginPath(); ctx.arc(px + Math.cos(an) * Ro, cy + Math.sin(an) * Ro * 0.5 - 10 * k, 6 + 7 * k, 0, Math.PI * 2); ctx.fill(); }   // (dust off its rim)
                 ctx.restore(); break;

@@ -1431,7 +1431,6 @@ function cardBattlePush(t, dx, dy, tiles, to, own) {   // (own: a step of its ow
     if (!own && typeof passivesPushRefuse === "function" && passivesPushRefuse(t, own)) { t.kbVX = 0; t.kbVY = 0; return true; }   // (JELLY BODY / ROOTED GROUND: not pushed, js/passives.js)
     if (t._cbBlock) return false;   // (BLOCKING, it holds its hex: §2.83)
     if (t._tsRoot) return false;   // (ROOTED, TAPROOT: it holds its hex, js/techsecond.js)
-    if (!own && typeof groundAnchored === "function" && groundAnchored(t)) { t.kbVX = 0; t.kbVY = 0; return true; }   // (ANCHORED, DUSTJAW: nothing pushes or pulls it; true: the battle has dealt with it, so no knock of the game's own follows, js/groundmoves.js)
     if (own && typeof diceKitHeld === "function" && diceKitHeld(t)) return false;   // (SHUTS ON IT holds it: no step of its own, js/dicekits.js)
     if (!own && typeof diceKitStand === "function" && diceKitStand(t)) { t.kbVX = 0; t.kbVY = 0; return true; }   // (a golem's STANDING ORDER: nothing pushes it)
     const less = !own && !t.isBoss && !(t.bodyR > 0) && (to || dx || dy) ? _cbSettled(t, tiles, to) : 0; if (less < 0) { t.kbVX = 0; t.kbVY = 0; return true; }   // (SETTLED WEIGHT: a GOLEM moved 1 hex less; nothing left, it holds, and no knockback for Instinct)
@@ -1472,7 +1471,7 @@ function _cbPushes() {
             const T = _cb.turn; if (T && (T.f === t || T.a === t) && T.anc) T.anc = [nx, ny];   // (in its own turn, a biter thrown off a jelly shield: held by its new square from now)
         }
     }
-    for (const q of Q) if (q.by && q.n > 0 && q.k < q.n && q.t && !q.t.dead && !_cb.out.has(q.t)) _cbCrash(q);   // (a push stopped short by a creature or a wall: CRASHING WAVE)
+    for (const q of Q) if (q.by && q.n > 0 && q.k < q.n && q.t && !q.t.dead && !_cb.out.has(q.t)) { if (q.plow && typeof groundCrash === "function") groundCrash(q); _cbCrash(q); }   // (a push stopped short by a creature or a wall: DUSTJAW's BULLDOZE, js/groundmoves.js; CRASHING WAVE)
     if (typeof repPushed === "function") repPushed(Q);   // (js/reputation.js)
 }
 // is `a` doing its card on its turn, from its square? (js/npc.js: a Mage then shoots from there, near or far, and never backs off or walks in)
@@ -3003,7 +3002,7 @@ for (const k of ["embercowl:hexfire", "maw:chomp", "hammerslug:shell_guard", "th
     "igloo:skate_charge", "rimestar:icicle_volley", "electroskink:zigzag_dash", "thermite:magma_vent", "mimic:rift_impale", "hornshell:echo_pulse", "staticorb:static_rush", "gooproxy:phase_swap", "gooproxy:phase_field",
     "shrub:briar_sweep", "sundew:sweet_scent", "rotshard:rotten_decoy", "jellyram:wobble_slam", "blightspider:venom_bite", "hovershell:shock_zap",
     "grindstone:breathe_in", "capstone:stone_ring", "amberlash:tongue_grab",
-    "hydrastone:whirlpool", "tidestrider:bolt_barrage", "dustjaw:from_under", "adobe:boulder", "dustfeeler:tunnel",
+    "hydrastone:whirlpool", "tidestrider:bolt_barrage", "dustjaw:bulldoze", "adobe:boulder", "dustfeeler:tunnel",
     "blightspider:toxic_thread", "thermite:thermal_vent", "hovershell:ion_orb", "igloo:glacier_wall", "hammerslug:goo_roll", "coralcrab:taproot", "divepod:murk",
     "deadweight:chain_hook", "silverhood:there_and_back", "acceleratorbug:fast_lane",
     "quillstone:quill_burst", "seeper:eruption", "mimic:gravity_slam", "shrub:seedfall"]) CARD_BATTLE_ART[k] = "img/cards/attack/" + k.replace(":", "_") + ".png";
@@ -4223,7 +4222,7 @@ const ENERGY_HAND = { draw: 1, max: 6, boost: 0.1 };   // (a card a round; the h
 // became 3, 7 and 8 became 4, 9 became 5 (from a deck of about 12). THEN 1 MORE EACH, 4 to 6 (the owner, the same day, asked of FULL TANK's 2 and the bank's 1 paying a 3 in round 1: "Increase ult cost"; the 1 the agent's). However many discounts it has, an Ultimate costs ULT_COST_LEAST at least (the agent's, PROVISIONAL: SHOWSTOPPER alone would make a 4 a 2).
 const ULT_COST_LEAST = 3;
 const ENERGY_COSTS = { quillstone: [2, 5], embercowl: [2, 6],   /* (EMBER HOOD's HEXFIRE: 1 till 2026-12-25; the owner, hit by one in round 1: "That move should cost more"; the 2 is the agent's, provisional: over the 1 energy a battle opens with) */  thermite: [1, 5], electroskink: [2, 5], staticorb: [3, 5], thunderhead: [2, 5], hovershell: [1, 4], maw: [1, 4],   /* (FROST MAW: [2, 9] till 2026-12-19; the owner, "slow, but he hits hard and he's cheap": "Ultimate 6, Secondary 1") */  rimestar: [2, 5], igloo: [2, 5], mimic: [3, 5], voidstar: [2, 6], gooproxy: [1, 4], jellyram: [2, 4], hornshell: [2, 5], hammerslug: [1, 5], seeper: [3, 5], rotshard: [1, 5], blightspider: [1, 5], sundew: [1, 5], shrub: [2, 4], coralcrab: [2, 4], hydrastone: [2, 6], tidestrider: [2, 5], divepod: [2, 5],
-    dustjaw: [2, 5], adobe: [2, 5], dustfeeler: [2, 5], grindstone: [2, 5], capstone: [2, 5], amberlash: [2, 5], deadweight: [2, 5], silverhood: [2, 5], acceleratorbug: [2, 5] };   // (THE METAL LINE, js/metalmoves.js: THE AGENT'S, PROVISIONAL, the same)   // (THE ROCK LINE, js/rockmoves.js: THE AGENT'S, PROVISIONAL, the commonest costs)   // (THE GROUND LINE, docs/GROUND-LINE.md §5.4 to §5.6: DUSTJAW's FROM UNDER and SINKHOLE, ADOBE's BOULDER and FORT, DUST FEELER's TUNNEL and TUNNEL NETWORK; THE AGENT'S, PROVISIONAL: DUSTJAW the commonest Brawler's costs, the Quillstone's and the Electro Skink's; ADOBE the Mages' Electro Skink's and Rimestar's; DUST FEELER the same)
+    dustjaw: [2, 5], adobe: [2, 5], dustfeeler: [2, 5], grindstone: [2, 5], capstone: [2, 5], amberlash: [2, 5], deadweight: [2, 5], silverhood: [2, 5], acceleratorbug: [2, 5] };   // (THE METAL LINE, js/metalmoves.js: THE AGENT'S, PROVISIONAL, the same)   // (THE ROCK LINE, js/rockmoves.js: THE AGENT'S, PROVISIONAL, the commonest costs)   // (THE GROUND LINE, docs/GROUND-LINE.md §5.4 to §5.6: DUSTJAW's BULLDOZE and SINKHOLE, ADOBE's BOULDER and FORT, DUST FEELER's TUNNEL and TUNNEL NETWORK; THE AGENT'S, PROVISIONAL: DUSTJAW the commonest Brawler's costs, the Quillstone's and the Electro Skink's; ADOBE the Mages' Electro Skink's and Rimestar's; DUST FEELER the same)
 function _cbEnFresh() { return { pool: [], used: [], hand: [], dull: [], on: new Map(), nw: new Map(), placed: false, draw: 0, made: {}, chips: [], order: [], at: 0 }; }   /* (with THE DECK, `hand` is THE ENERGY BANK and `order` your followers, who set its elements: ENERGY FROM INSTINCT, below) */   // (made: energy a card made, KINDLE, RESTORE: _cbEnMake; nw: THIS ROUND'S ENERGY, below)
 _cb.en = _cbEnFresh();
 function cardBattleEnergyOn() { return CARD_BATTLE.energy === true && _cb.phase === "on"; }

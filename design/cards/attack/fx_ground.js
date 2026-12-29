@@ -80,6 +80,7 @@ function GROUND_SCENE(o) {
   // the models' own dry dirt and bricks darkened (P.dirtK), as this baker's light is brighter than the game's (the Quillstone's stoneDark is the same step): this render only
   if (P.dirtK) { const seen = new Set(); B.g.traverse(m => { const mt = m.isMesh && m.material; if (!mt || seen.has(mt) || !mt.map || mt.roughness !== 0.97) return; seen.add(mt); mt.color.multiplyScalar(P.dirtK); }); }
 
+  if (P.plow) { const dv = Math.sin(P.yaw), dz = Math.cos(P.yaw), f = 1.25; for (const sd of [-1, 1]) for (const k of [0.35, -0.2, -0.8]) thrown(dv * f * k + dz * 1.35 * sd, dz * f * k - dv * 1.35 * sd, [16, 0.05, 0.62, 0.55 + 0.5 * Math.max(0, k), 0.075]); }   // (THE NEW DUSTJAW BULLDOZING: dirt thrown up along both sides of him)
   if (P.burst) {   // DUSTJAW COMING UP OUT OF THE FLOOR UNDER ITS ENEMIES (FROM UNDER): the viewer is the enemy it comes up under. Its own lunge (its action: straightened, stretched, its mouth open), its body
     // and head leaned back about the hole it comes out of so its mouth points up at the lens (P.burst.lean, radians; its ring of rubble stays flat on the floor); the floor thrown open round it.
     const Q = P.burst, b = B.g.children[0], L = new T.Group(), body = b.children.find(c => c.isMesh && c.material.vertexColors), head = b.children.find(c => c.isGroup); b.add(L); L.add(body, head); L.rotation.z = Q.lean; b.children.forEach(c => { if (c.isMesh && c.geometry.type === 'CircleGeometry') { c.material = c.material.clone(); c.material.color.multiplyScalar(0.15); } });   // (the dark of its own hole, darkened: this baker's light is brighter than the game's)
@@ -121,6 +122,18 @@ function GROUND_SCENE(o) {
       vis.forEach(([c, v]) => { c.visible = v; }); nearG.visible = false; return L; } };
 }
 
+// BULLDOZE (the new DUSTJAW, No. 967): light behind him, billows of dust off both sides of his hood, the clods thrown up over them, grit streaking at the lens
+function PLOW_FX(o, g, HIT) {
+  const { W, H, R, cv, model, pr, P, EARTH } = o, TAU = 2 * Math.PI, s = Math.sin(P.yaw), c = Math.cos(P.yaw), at = (f, d, y) => pr([s * f + c * d, y, c * f - s * d]);
+  GROUND_DIM(g, W, H, HIT[0], HIT[1], 150, 470);
+  { const b = cv(), G = b.getContext('2d'), m = at(-0.6, 0, 1.1); for (let i = 0; i < 46; i++) { const a = R() * TAU, w = 0.012 + 0.05 * R() * R(), L = 220 + R() * 330, gr = G.createRadialGradient(m[0], m[1], 50, m[0], m[1], L); gr.addColorStop(0, 'rgba(255,226,170,' + (0.1 + 0.22 * R()) + ')'); gr.addColorStop(1, 'rgba(226,178,110,0)'); G.fillStyle = gr; G.beginPath(); G.moveTo(m[0], m[1]); G.lineTo(m[0] + Math.cos(a - w) * L, m[1] + Math.sin(a - w) * L); G.lineTo(m[0] + Math.cos(a + w) * L, m[1] + Math.sin(a + w) * L); G.fill(); }
+    const gl = G.createRadialGradient(m[0], m[1], 30, m[0], m[1], 260); gl.addColorStop(0, 'rgba(255,224,164,0.55)'); gl.addColorStop(1, 'rgba(200,150,90,0)'); G.fillStyle = gl; G.fillRect(0, 0, W, H); G.globalCompositeOperation = 'destination-out'; G.drawImage(model, 0, 0); g.save(); g.globalCompositeOperation = 'lighter'; g.filter = 'blur(2px)'; g.drawImage(b, 0, 0); g.restore(); }
+  const du = cv(), d = du.getContext('2d'); for (let i = 0; i < 90; i++) { const sd = i % 2 ? 1 : -1, f = 1.5 - 3.2 * R(), q = at(f, sd * (0.75 + 0.5 * R() + 0.25 * Math.max(0, -f)), 0.05 + 0.75 * R() * R()); GROUND_PUFF(d, R, q[0], q[1], 16 + R() * 34, 0.3 * (0.5 + 0.8 * R()), GROUND_LIT, GROUND_DK); }
+  d.globalCompositeOperation = 'destination-out'; d.filter = 'blur(4px)'; d.drawImage(model, 0, 0); d.filter = 'none'; g.save(); g.filter = 'blur(1.2px)'; g.drawImage(du, 0, 0); g.restore();
+  if (EARTH.near) g.drawImage(EARTH.near, 0, 0);
+  const gr = cv(), G = gr.getContext('2d'); G.lineCap = 'round'; for (let i = 0; i < 90; i++) { const sd = R() < 0.5 ? -1 : 1, f = -0.6 + 2 * R(), dd = sd * (0.75 + 1.3 * R()), h = R() * 1.2, p = at(f + 0.35, dd * 1.15, h), q = at(f, dd, h * 0.75), z = G.createLinearGradient(p[0], p[1], q[0], q[1]); z.addColorStop(0, 'rgba(255,232,186,' + (0.4 + 0.5 * R()) + ')'); z.addColorStop(1, 'rgba(214,170,106,0)'); G.strokeStyle = z; G.lineWidth = 0.7 + R() * 1.6; G.beginPath(); G.moveTo(p[0], p[1]); G.lineTo(q[0], q[1]); G.stroke(); }
+  G.globalCompositeOperation = 'destination-out'; G.drawImage(model, 0, 0); g.drawImage(gr, 0, 0);
+}
 // A BILLOW OF DUST: lumps piled round a spot, each lit on the side the light comes from (up and to the right) and falling away to shade
 function GROUND_PUFF(G, R, x, y, r, a, lit, dk) {
   const n = 9; for (let i = 0; i < n; i++) { const t = R() * 2 * Math.PI, d = r * 0.6 * Math.sqrt(R()), q = r * (0.32 + 0.42 * R()), cx = x + Math.cos(t) * d, cy = y + Math.sin(t) * d * 0.72, gr = G.createRadialGradient(cx + q * 0.3, cy - q * 0.38, q * 0.05, cx, cy, q);
@@ -155,7 +168,7 @@ function FROM_UNDER(o, g, HIT) {
 // and after the glass has broken: its head and the bend of its neck are through it (P.burst.out: circles [x, y, r] on the picture, inside which the follower is drawn whole, over the glass), their
 // shadow falling on the glass behind them
 function UP_THROUGH(o, g) {
-  const { W, H, cv, model, P } = o, c = cv(), G = c.getContext('2d'); G.fillStyle = '#000'; P.burst.out.forEach(([x, y, r]) => { const gr = G.createRadialGradient(x, y, r * 0.92, x, y, r); gr.addColorStop(0, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)'); G.fillStyle = gr; G.beginPath(); G.arc(x, y, r, 0, 2 * Math.PI); G.fill(); });
+  const { W, H, cv, model, P } = o, c = cv(), G = c.getContext('2d'); G.fillStyle = '#000'; (P.out || P.burst.out).forEach(([x, y, r]) => { const gr = G.createRadialGradient(x, y, r * 0.92, x, y, r); gr.addColorStop(0, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)'); G.fillStyle = gr; G.beginPath(); G.arc(x, y, r, 0, 2 * Math.PI); G.fill(); });
   G.globalCompositeOperation = 'source-in'; G.drawImage(model, 0, 0); const s = cv(), S = s.getContext('2d'); S.filter = 'blur(13px)'; S.drawImage(c, 0, 0); S.filter = 'none'; S.globalCompositeOperation = 'source-in'; S.fillStyle = '#0a0603'; S.fillRect(0, 0, W, H);
   g.save(); g.globalAlpha = 0.85; g.drawImage(s, 4, 18); g.restore(); g.drawImage(c, 0, 0);
 }

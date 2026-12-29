@@ -596,7 +596,7 @@ The view's own part about halves, walking and in a battle (the "scene" share hol
 
 ## 10. The clay look behind a switch (`?clay`, 2026-12-18)
 
-With `?clay` in the address and the view on, the followers approved in clay (DUSTJAW, ADOBE, DUST FEELER, HYDRA STONE) and the cube are drawn in the clay style (`view3d/gameview.js` `clayBody`, from `design/clay/claypass.js`, the same code as the clay pictures). Nothing else changes; without the switch nothing of it is made. What it draws, what stands still and what was checked: `CLAY-STYLE.md` §9.
+With `?clay` in the address and the view on, the followers approved in clay (ADOBE, DUST FEELER, HYDRA STONE; DUSTJAW's was the worm's, gone 2026-12-29) and the cube are drawn in the clay style (`view3d/gameview.js` `clayBody`, from `design/clay/claypass.js`, the same code as the clay pictures). Nothing else changes; without the switch nothing of it is made. What it draws, what stands still and what was checked: `CLAY-STYLE.md` §9.
 
 ## 11. The evolve room's own core (2026-12-20; branch `claude/friendly-thompson-w581x0` over `2026-11-17lz`, not stamped)
 

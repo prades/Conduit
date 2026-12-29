@@ -342,11 +342,11 @@ const EVOLUTIONS = {
     // "Lunges and bites" (Piercing) and DUST FEELER kicks up "A small rubble blast" (Projectile), both js/elements.js ELEMENT_ATTACKS.ground; ADOBE's "Brick erupts where it is aimed", gravel
     // under the enemy (Elemental), the Mages' shot (js/npc.js, its kind `gravel`; where it lands, gravelBurst below). Each slows a quarter of the time (js/combat.js PRIMARY_STATUS).
     // THE ATTACKS' NAMES (BITE, GRAVEL, RUBBLE BLAST) ARE PLACE-HOLDERS, from the owner's words: the owner names them. STAGE 3, one creature at a time (js/groundmoves.js):
-    // DUSTJAW's second attack FROM UNDER (js/moves.js), its ability ANCHORED and its Ultimate SINKHOLE (js/elements.js FORM_ULTIMATES); ADOBE and DUST FEELER have their everyday attack only.
+    // DUSTJAW's second attack BULLDOZE (js/moves.js), its ability DIGS IN and its Ultimate SINKHOLE (js/elements.js FORM_ULTIMATES); ADOBE and DUST FEELER have their everyday attack only.
     // Their species: js/cards.js EQUIP_FORM_SUBCLASS (the owner's picks, 2026-12-12).
-    // DUSTJAW, the ground BRAWLER (No. 952: a smooth, bare, pink-brown worm standing out of a ring of rubble, a mouth in the end of its rounded tip).
-    dustjaw: { id: "dustjaw", name: "DUSTJAW", element: "ground", role: "brawler", hit: "BITE", move: "FROM UNDER", moves: ["from_under"], sheet: "img/evo/dustjaw.png",
-              cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its ring of rubble and its lunge)
+    // DUSTJAW, the ground BRAWLER (No. 967 since 2026-12-29, docs/GROUND-LINE.md §3.1: a low insect of chipped grey rock, a flat car-hood head, a crystal on each of four segments; it was No. 952, a worm).
+    dustjaw: { id: "dustjaw", name: "DUSTJAW", element: "ground", role: "brawler", hit: "HOOD CHOMP", move: "BULLDOZE", moves: ["bulldoze"], sheet: "img/evo/dustjaw.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its hood as it lifts)
     // ADOBE, the ground MAGE ("sniper" in the code; No. 953: a square bell built of grey bricks on four big square blocks, a pale brick a little way out of its face, its core's light between the bricks).
     adobe: { id: "adobe", name: "ADOBE", element: "ground", role: "sniper", shot: "GRAVEL", move: "BOULDER", moves: ["boulder"], sheet: "img/evo/adobe.png",
               cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its blocks and the light on the floor)
@@ -1810,9 +1810,7 @@ function drawSunkBody(a, k, g) {
 function drawEvolvedFollower(f, px, py, g) {
     const f0 = typeof frame !== "undefined" ? frame : 0;
     if ((f._fxHideUntil || 0) > f0) return true;   // (out of sight for a move's moment: RIFT IMPALE between its two places, BLADE ROLL while its ball is drawn; build 2026-11-14a)
-    // DUSTJAW's SINKHOLE (js/groundmoves.js groundSinkTick marks them each frame): DUSTJAW under the ground while its pit holds them in a card battle (a hole where it stands; it shows for
-    // a bite of its own); a body in the pit drawn sunk into it (what goes below its feet is not drawn)
-    if (f._gmUnderAt >= f0 - 1 && f.state !== "attack") { g.save(); g.fillStyle = "rgba(20,14,9,0.85)"; g.beginPath(); g.ellipse(px, py, 15, 7, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#5c4733"; g.lineWidth = 2; g.stroke(); g.restore(); return true; }
+    // DUSTJAW's SINKHOLE (js/groundmoves.js groundSinkTick marks them each frame): a body in the pit drawn sunk into it (what goes below its feet is not drawn)
     if (f._gmSunkAt >= f0 - 1 && f._gmSunk > 0) { let drawn = false; g.save(); g.beginPath(); g.rect(px - 90, py - 230, 180, 232); g.clip(); g.translate(0, f._gmSunk * GROUND_MOVES.sink.dip); try { drawn = _drawEvolvedBody(f, px, py, g); } finally { g.restore(); } return drawn; }
     const dep = typeof burrowerDepth === "function" ? burrowerDepth(f) : null;
     if (dep === null) return _drawEvolvedBody(f, px, py, g);

@@ -27,7 +27,7 @@ const FORM_PASSIVES = {
     seeper: [{ name: "PRESSURE VALVE", rule: "A second stack of a status it already has vents instead: enemies next to it gain that status for 1 turn, and it gains nothing." }],
     rotshard: [{ name: "DECOY BOMB", rule: "Its ROTTEN DECOY explodes at the end of the 3rd round after it is set: Ultimate-level damage (2x a basic hit) to enemies within 2 hexes. Destroying the decoy first stops the blast. The timer and blast ring show on the floor." }],
     blightspider: [{ name: "THREAD TRIP", rule: "It lays a poison thread on every hex it moves through (2 turns). An enemy crossing the thread is POISONED and SLOWED for 1 turn. Its TOXIC THREAD trail works the same way." }],
-    dustjaw: [{ name: "ANCHORED AMBUSH", rule: "Nothing can push or pull it. If it did not move this round, its BITE also applies SLOWED for 1 turn." }],
+    dustjaw: [{ name: "DIGS IN", rule: "While it has not moved this round, every hit on it does 30% less damage." }],
     adobe: [{ name: "BRICK ARMOUR · HIGH GROUND", rule: "Physical hits hurt it less. If it did not move this round, its GRAVEL ignores BLOCK's halving (the physical part)." }],
     dustfeeler: [{ name: "BURIED · TREMOR SENSE", rule: "Attacks from far away hurt it less. Enemies ending a MOVE within 2 hexes of it are SLOWED for 1 turn (once each a round)." }],
     hydrastone: [{ name: "SOAKS ATTACKERS · UNDERCURRENT", rule: "An enemy whose hit lands on it is SOAKED. Enemies it pushes move 1 extra hex if the landing hex is free." }],
@@ -184,7 +184,7 @@ function passivesBricks(u) {
 function passivesTemper(u) { return u && u.evolved === "quillstone" && u.maxHealth > 0 && _psOn() ? PASSIVES.temper * Math.max(0, Math.min(1, 1 - u.health / u.maxHealth)) : 0; }
 // outgoing damage (js/helpers.js applyDamage): JELLY BODY's round of +25%
 function passivesOutMult(src, hit) { if (src && src.evolved === "quillstone") return 1 + passivesTemper(src); if (src && src.evolved === "deadweight" && typeof metalOutMult === "function") return metalOutMult(src, hit); if (src && src.evolved === "capstone" && typeof rockOutMult === "function") return rockOutMult(src, hit); return src && src.evolved === "jellyram" && src._psJellyUntil >= _cb.round && _psOn() ? PASSIVES.jellyMult : 1; }
-// ADOBE HIGH GROUND / DUSTJAW AMBUSH read the round's movement
+// ADOBE HIGH GROUND / DUSTJAW DIGS IN read the round's movement
 function passivesNoMove(u) { return !!u && !_psMoved(u); }
 // CONDUCTIVE SKIN (js/cardbattle.js cardBattleEnergyBoost): electric counts as matching next to a Manta Ray
 function passivesConductive(f) { if (!f || f.element === "electric") return false; return _psAllies(f).some(a => a !== f && a.evolved === "hovershell" && _psAdj(a, f)); }
