@@ -31,7 +31,7 @@ function rank(rows) {
 module.exports = { rank };
 
 if (require.main === module) {
-    const rows = args.flatMap(f => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))).filter(r => !r.err && !r.bad), R = rank(rows), f2 = v => (v >= 0 ? '+' : '') + v.toFixed(3);
+    const seen = new Set(), rows = args.flatMap(f => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))).filter(r => !r.err && !r.bad).filter((r, i, L) => !seen.has(r.s) && seen.add(r.s)), R = rank(rows), f2 = v => (v >= 0 ? '+' : '') + v.toFixed(3);
     if (PICK) { console.log([...R.cards.slice(0, PICK), ...R.cards.slice(-PICK)].map(t => t.id).join(',')); process.exit(0); }
     console.log(R.battles + ' battles · average card ' + f2(R.mean) + ' · cards truly differ by ' + R.tau.toFixed(3) + ' · one battle varies by ' + R.sd.toFixed(2) + '\nrank card worth ± z sure battles won used plays');
     R.cards.forEach((t, i) => console.log([i + 1, t.id, f2(t.worth), t.sd.toFixed(3), t.z.toFixed(2), Math.round(t.sure * 100) + '%', t.n, Math.round(t.won / t.n * 100) + '%', Math.round(t.used / t.n * 100) + '%', (t.plays / t.n).toFixed(1)].join(' ')));

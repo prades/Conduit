@@ -6,15 +6,16 @@
 //              a follower that is hurt or cannot strike. It is no expert: a card that needs clever play is measured lower than a good player would make it.
 //   A LINE     { s: seed, a, cards, forms, robot, eager, win, margin, rounds, played }. margin: your health left (a share of the whole squad's) less theirs, −1 to 1.
 // The decks are drawn at random, so a card's worth is read off by a regression over all the battles (tools/card-rank.js): how far ×6 of it in the deck moves the margin, every other card, form and robot held.
-// SIM_ONLY=card,card tests only those (the second round, on the best and the worst); SIM_SEED the first seed; SIM_WHY=1 keeps why a card was refused. It runs one process a core. Not in the stamp or the test run.
+// SIM_ONLY=card,card tests only those (the second round, on the best and the worst); SIM_SEED the first seed; SIM_WHY=1 keeps why a card was refused. One process a core; run again with the same file it carries on where it stopped. Not in the stamp or the test run.
 const fs = require('fs'), vm = require('vm'), path = require('path'), os = require('os'), cp = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require(path.join(__dirname, '..', 'tests', 'domstub.js'));
 const N = +process.argv[2] || 40, OUT = process.argv[3] || path.join(ROOT, 'design', 'card-sim.jsonl'), K = +process.env.SIM_K, JOBS = +process.env.SIM_JOBS || Math.max(1, os.cpus().length), S0 = +process.env.SIM_SEED || 1;
 if (!Number.isFinite(K)) {   // the parent: one child a core, each its own share of the seeds
-    const t0 = Date.now(), parts = []; let left = JOBS;
-    for (let k = 0; k < JOBS; k++) { const f = OUT + '.' + k; parts.push(f); cp.spawn(process.execPath, [__filename, N, f], { env: Object.assign({}, process.env, { SIM_K: k, SIM_JOBS: JOBS }), stdio: 'inherit' }).on('exit', () => {
-        if (--left) return; const L = parts.map(p => fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '').join(''); fs.writeFileSync(OUT, L); for (const p of parts) if (fs.existsSync(p)) fs.unlinkSync(p);
-        const n = L.split('\n').filter(Boolean).length; console.log(n + ' battles in ' + Math.round((Date.now() - t0) / 1000) + ' s: ' + OUT); }); }
+    // the battles go out in lots of LOT, each to a new process (a page that has played hundreds of battles grows slow, and nothing may carry over); a lot already in OUT is not played again
+    const LOT = 40, t0 = Date.now(), had = new Set((fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '').split('\n').filter(Boolean).map(l => JSON.parse(l).s)), lots = []; for (let i = 0; i < N; i += LOT) { let n = 0; for (let j = i; j < Math.min(N, i + LOT); j++) if (had.has(S0 + j)) n++; if (n < Math.min(N, i + LOT) - i) lots.push(i); }
+    let on = 0; const next = () => { if (!lots.length) { if (!on) { const n = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8').split('\n').filter(Boolean).length : 0; console.log(n + ' battles in ' + Math.round((Date.now() - t0) / 1000) + ' s: ' + OUT); } return; } const i = lots.shift(), f = OUT + '.' + i; on++;
+        cp.spawn(process.execPath, [__filename, Math.min(LOT, N - i), f], { env: Object.assign({}, process.env, { SIM_K: 0, SIM_JOBS: 1, SIM_SEED: S0 + i }), stdio: ['ignore', 'ignore', 'inherit'] }).on('exit', () => { on--; if (fs.existsSync(f)) { fs.appendFileSync(OUT, fs.readFileSync(f, 'utf8')); fs.unlinkSync(f); } next(); }); };
+    for (let k = 0; k < JOBS; k++) next();
 } else (async () => {
     process.on('unhandledRejection', () => {}); const log = console.log; console.log = () => {};
     const c = vm.createContext(makeBrowserSandbox({}, '?engine=3d&battles=cards&instinct&uniform&tutorial=skip'));
@@ -41,7 +42,7 @@ function sim() {   // runs inside the game's own page
         flashpoint: ['inferno_lash', 'firewall'], heat_seeker: ['inferno_lash', 'firewall'], gold_rush: ['pay_dirt'], nothing_left_to_lose: ['feed_the_fire', 'firewall', 'second_spring'], snowball: ['cold_storage', 'flash_freeze', 'cold_case'], deep_freeze: ['cold_storage', 'flash_freeze'], permafrost: ['cold_storage', 'flash_freeze'], long_winter: ['cold_storage', 'flash_freeze'],
         perennial: ['second_spring', 'spring_tide', 'breakwater'], heavy_petal: ['second_spring', 'spring_tide', 'breakwater'], blindside: ['undertow', 'void_pull', 'shove', 'swap'], contagion: ['noxious_cloud', 'seep', 'virulence'], linger: ['seep', 'noxious_cloud', 'mark'], reap_the_rot: ['seep', 'noxious_cloud', 'virulence'], fester: ['seep', 'mark', 'noxious_cloud'], expiration_date: ['bad_batch', 'seep'],
         bulk_buy: ['poke', 'snack', 'rain_check', 'jab'], heavy_load: ['dump_truck', 'hurl'], landslide: ['dump_truck', 'hurl'], gabion: ['dump_truck', 'hurl'], wrecking_ball: ['dump_truck', 'hurl'], rock_bottom: ['dump_truck'], res_quarry: ['dump_truck', 'hurl'], nest_egg: ['steady', 'poke'], chain_reaction: ['kindle', 'poke', 'live_feed'] };
-    const by = r => FORMS.filter(e => e.role === r), F9 = followers.slice(0, 3), elOf = id => id === '-' ? null : CARD_CHANCE[id].elOnly || CARD_CHANCE[id].el || null, hp = u => u.health / u.maxHealth;
+    let F9 = followers.slice(0, 3); const by = r => FORMS.filter(e => e.role === r), elOf = id => id === '-' ? null : CARD_CHANCE[id].elOnly || CARD_CHANCE[id].el || null, hp = u => u.health / u.maxHealth;
     const mine = () => cardBattleActive() && !!_cb.turn && (_cb.turn.who === 'you' || _cb.turn.who === 'pick') && !_cb.playing;
     const steps = (n, t) => { for (let i = 0; i < n; i++) { if (t()) return true; _simStep(false); } return t(); };
     const quiet = f => { try { return f(); } catch (e) { return false; } };
@@ -100,7 +101,9 @@ function sim() {   // runs inside the game's own page
     globalThis.__battle = s => {
         seed = Math.imul(s, 2654435761) | 0; Math.random = rnd; played = {}; errs = {}; why = {}; shoved = -1; const a = TEST[s % TEST.length], A = CARD_CHANCE[a] || {}; eager = rnd() < 0.5;
         try {
-            if (cardBattleActive()) cardBattleReset(); quiet(() => { if (_ci.active) { _ciRecall(_ci.active.r); _ci.active = null; } }); for (const q of _ci.robots) { if (q.forms.length) _ciRecall(q); q.lead = q.walk = null; } followers.length = 0; for (const f of F9) { f.dead = false; f.deathProcessed = false; followers.push(f); } actors = actors.filter(x => F9.indexOf(x) >= 0 || !(x.isFollower || x.isRival)); for (const f of F9) if (actors.indexOf(f) < 0) actors.push(f); elementEffects.length = 0; floatingTexts.length = 0;
+            if (cardBattleActive()) cardBattleReset(); quiet(() => { if (_ci.active) { _ciRecall(_ci.active.r); _ci.active = null; } }); for (const q of _ci.robots) { if (q.forms.length) _ciRecall(q); q.lead = q.walk = null; } followers.length = 0; actors = actors.filter(x => !(x.isFollower || x.isRival));
+            // THREE NEW FOLLOWERS EVERY BATTLE: the same three used again kept something from an earlier battle, and a side that should win half won nine in ten (found 2026-12-29)
+            for (let i = 0; i < 3; i++) spawnFollowerAtCrystal('fire'); F9 = followers.slice(0, 3); F9.forEach((f, i) => { f.x = f.targetX = f.visualX = player.x + 0.6 * (i - 1); f.y = f.targetY = f.visualY = player.y + 1; }); elementEffects.length = 0; floatingTexts.length = 0;
             // the squad: any three, one a class; one of them the card's element four times in five
             const E = ['brawler', 'sniper', 'camper'].map(r => one(by(r))), el = elOf(a); if (el && (A.elOnly || rnd() < 0.8) && !E.some(e => e.element === el && (!A.role || e.role === A.role))) { const L = FORMS.filter(e => e.element === el && (!A.role || e.role === A.role)); const p = one(L), i = ['brawler', 'sniper', 'camper'].indexOf(p.role); E[i] = p; }
             if (A.cond === 'slash') { const L = FORMS.filter(e => quiet(() => dmgFormType({ isFollower: true, evolved: e.id, element: e.element, role: e.role }, 'main') === 'slashing')); if (L.length && !E.some(e => L.indexOf(e) >= 0)) { const p = one(L); E[['brawler', 'sniper', 'camper'].indexOf(p.role)] = p; } }   // (HONED EDGE: one that slashes)
