@@ -769,10 +769,11 @@ function _ccGuardPick(R, a, yours) {
 // BULWARK's THREE THAT ARE A TURN: QUAKE with two of yours within 2 hexes, or one when it cannot strike; for a form that cannot strike: SHIELD WALL with a friend beside it that yours can come at,
 // INTERCEPT for a more hurt friend within 2 hexes that they can. The last two do their work as the round plays out, before anyone acts (circuitCardsNow), as yours do.
 function _ccStand(R, N, a, play, reach, forms, yours, afford) {
-    for (const id of ["quake", "shield_wall", "intercept"]) { if (R.tc.hand.indexOf(id) < 0 || afford(id) < 0) continue; const C = CARD_CHANCE[id];
+    for (const id of ["quake", "shield_wall", "intercept", "snooze_button"]) { if (R.tc.hand.indexOf(id) < 0 || afford(id) < 0) continue; const C = CARD_CHANCE[id];
         if (C.quake) { if (_ccWithin(a, C.quake).length < (reach ? 2 : 1)) continue; }
+        else if (C.snooze) { if (reach) continue; }   // (SNOOZE BUTTON: only by a form that could strike nobody)
         else if (reach || !forms.some(b => b !== a && _ccThreat(b, yours) && !b._cbBlock && !N.block.has(b) && (C.wall ? _cbHexDist(a, b) <= 1 : _cbHexDist(a, b) <= C.intercept && b.health / b.maxHealth < a.health / a.maxHealth))) continue;
-        const way = C.quake ? _ccWay(id, 1, afford) : "", paid = way === null ? null : _ccWayPay(a, id, way); if (!paid) continue; _ccUse(id, way, a, paid); play.act = id; play.way = way; play.paid = paid; play.why = null; if (!C.quake) play.now = id; return true; }
+        const way = C.quake ? _ccWay(id, 1, afford) : "", paid = way === null ? null : _ccWayPay(a, id, way); if (!paid) continue; _ccUse(id, way, a, paid); play.act = id; play.way = way; play.paid = paid; play.why = null; if (!C.quake && !C.snooze) play.now = id; return true; }
     return false;
 }
 // GROUND'S THREE THAT ARE A TURN, ITS AS YOURS (2026-12-27, "build Ground"; docs/CARD-REDESIGN.md §6.9; WHICH AND WHEN THE AGENT'S, PROVISIONAL), never by a form saving its energy for SINKHOLE: CAVE-IN with two
@@ -885,11 +886,11 @@ function _ccSmall(R, a, play, reach, keep) {
     if (!id) return false; R.small = _cb.round; play.act = id; play.why = null; return true;
 }
 // ENERGY AT A PRICE, ITS AS YOURS (js/loadedenergy.js, 2026-12-29; WHEN THE AGENT'S, PROVISIONAL): when its energy would pay for a hit, a Secondary or an Ultimate it is short of. RUNNING TAB and PLASMA DRIVE while the form
-// keeps more than half its health; BROWNOUT and SNOOZE BUTTON by one that can strike none of yours this round, so what it loses costs its side least and its energy goes to the bank for the others
+// keeps more than half its health; BROWNOUT by one that can strike none of yours this round, so what it loses costs its side least and its energy goes to the bank for the others
 function _ccLoad(R, a, reach, costs) {
     const low = costs.filter(n => n > 0 && Number.isFinite(n) && !_ccCan(a, n, null)).sort((p, q) => p - q)[0]; if (!low) return null;
-    for (const id of ["running_tab", "plasma_drive", "brownout", "snooze_button"]) { if (R.tc.hand.indexOf(id) < 0) continue; const C = CARD_CHANCE[id], n = cardLoadN(C, R), hp = cardLoadHp(C, R);
-        if (!_ccCan(a, Math.max(0, low - n), null) || (hp > 0 && a.health - a.maxHealth * hp < a.maxHealth * 0.5) || ((C.nap || C.dim) && reach)) continue; if (_ccTake(R, a, id)) return id; }
+    for (const id of ["running_tab", "plasma_drive", "brownout"]) { if (R.tc.hand.indexOf(id) < 0) continue; const C = CARD_CHANCE[id], n = cardLoadN(C, R), hp = cardLoadHp(C, R);
+        if (!_ccCan(a, Math.max(0, low - n), null) || (hp > 0 && a.health - a.maxHealth * hp < a.maxHealth * 0.5) || (C.dim && reach)) continue; if (_ccTake(R, a, id)) return id; }
     return null;
 }
 // A DRONE'S FETCH, ITS AS YOURS (js/habits.js; WHEN AND WHICH THE AGENT'S, PROVISIONAL): by a DRONE that could only walk, or a Mage with no energy for its basic hit: the dearest old MODIFY card of its
@@ -1054,6 +1055,7 @@ function _ccSlot0(a, prey, glitch) {
         else if (C.wall || C.intercept || C.haze) return C.name;   // (SHIELD WALL, INTERCEPT, SMOKE BOMB: said and done as the round began to play out, circuitCardsNow; this is its turn)
         else if (C.cloud || C.field) { const st = C.status || "poison"; let n = 0; for (const u of _ccWithin(a, C.cloud || C.field)) { _cbTcStatus(u, st, C.turns, a); n++; } const b = C.fieldBurn ? cardFoeBurn(a, C.fieldBurn * n, C.name) : 0; what = n + " OF YOURS " + (st === "glitch" ? "GLITCHED" : "POISONED") + (b ? " · " + b + (b === 1 ? " CARD" : " CARDS") + " OF YOUR DECK BURNED" : ""); }
         else if (C.pull && C.target) { const t = play.tgt; if (t && !t.dead && t.health > 0 && _cbHexDist(a, t) <= C.range) { if (C.status) _cbTcStatus(t, C.status, C.turns, a); const q = _cbSq(a); cardBattlePull(t, q[0], q[1], C.pull); what = _cbLogName(t) + " PULLED " + C.pull + " HEXES"; } }
+        else if (C.snooze) { a._cbSnooze = _cb.round; what = cardSnoozeSay(C); }   // (SNOOZE BUTTON, as yours: js/loadedenergy.js)
         else if (C.steady) { a._cbSteady = true; what = "ITS NEXT ATTACK CANNOT MISS"; }   // (STEADY, as yours: spent on its next attack, circuitCardsSlotEnd)
         else if (C.forge) { what = forgeIn(a, play.forge || []); play.forge = null; }   // (METAL's, as yours: js/forge.js)
         else if (C.shrap || C.thin || C.swallow) what = forgeAct(C, a, _ccYours());
@@ -1065,7 +1067,7 @@ function _ccSlot0(a, prey, glitch) {
         else if (C.firm) { const b = _ccAlly(a, 0, _cbHurt); if (b) { b._cbFirm = true; b._cbFirmBy = a; } what = (b ? _cbLogName(b) : "IT") + " CANNOT FALL BELOW 1 HEALTH"; }
         else if (C.snack) { healUnit(a, a.maxHealth * C.snack, a); what = "HEALED " + Math.round(C.snack * 100) + "%"; }   // (SNACK, SPARE CHANGE, RAIN CHECK, as yours)
         else if (C.spare) { const k = circuitEnergyGive(a, ENERGY_NONE, C.spare); cardSpareOn(a, k); what = "+" + k + " NEUTRAL ENERGY"; }
-        else if (C.load) { if (cardLoadWhy(C, a, _ccRob())) what = "NOT ENOUGH HEALTH"; else what = cardLoadPlay(a, C); }   // (ENERGY AT A PRICE, as yours: js/loadedenergy.js)
+        else if (C.load && !C.snooze) { if (cardLoadWhy(C, a, _ccRob())) what = "NOT ENOUGH HEALTH"; else what = cardLoadPlay(a, C); }   // (ENERGY AT A PRICE, as yours: js/loadedenergy.js)
         else if (C.rain) { const k = cardDraw(a, C.rain, C.name); what = "DRAWS " + k; if (C.side) (a._cbSides = a._cbSides || []).push(C); }   // (HEAD RUSH: its side effect once its turn is over, circuitCardsSlotEnd)
         else if (C.pass) { const t = play.tgt && !play.tgt.dead && play.tgt.health > 0 ? play.tgt : _ccYours()[0], n = t ? cardPassOn(a, _ccForms(), t) : 0; what = n + (n === 1 ? " STATUS" : " STATUSES") + (t ? " TO " + _cbLogName(t) : ""); }   // (PASS IT ON, as yours: js/cardburn.js)
         else if (C.roll) { a._cbRoll = Math.max(a._cbRoll || 0, C.roll); a._cbRollN = a._cbRollN || 0; what = "EACH KNOCKOUT: ITS ATTACKS +" + Math.round(C.roll * 100) + "%"; }

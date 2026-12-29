@@ -219,7 +219,7 @@ const CARD_INFO_TACTIC = {
     overclock:     ["Walking nearer to an enemy earns Instinct, for each follower that does.", "In the first round, to reach them", "Everyone is in reach already"],
     blast_shield:  ["Every enemy Secondary counts as a spread attack. Earthquakes too.", "Your squad stands close together", "They have energy only for basic hits"],
     for_the_fallen:["With two lost, your last follower does +50% this round.", "The last one stands with a big attack", "Everyone still stands: it cannot be played"],
-    snooze_button: ["Harvest it: drag that energy into your bank for the others. It can still act this round, then sleeps through the next.", "One big Ultimate now, or it has nobody to hit next round", "You need it next round"],
+    snooze_button: ["When it wakes, spend that energy on a big move, or harvest it into your bank for the others.", "It cannot reach anyone this round", "You need it to block or strike in two rounds"],
     brownout:      ["Harvest it: drag that energy into your bank and let the others hit with it.", "It is blocking, healing or moving, not attacking", "It is your main attacker this round"],
     plasma_drive:  ["Harvest it: drag that energy into your bank for the others. It cannot take its last health.", "It is healthy, or a healer stands near", "It is hurt and enemies can reach it"],
     running_tab:   ["Harvest it: drag that energy into your bank. The 4th one gives 4 energy for 20% of its health.", "Your deck holds several of them", "You have only one"],
