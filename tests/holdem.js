@@ -322,9 +322,9 @@ check('WHO SITS AT IT: five of the game\'s own robots, random, never one twice, 
 check('THE BAR: the better the hand, the smaller the target; it runs end to end and back; a tap in the target hits, out of it misses', () => {
     ok(run('heBarWidth(0.3)') > run('heBarWidth(0.6)') && run('heBarWidth(0.6)') > run('heBarWidth(0.95)'), 'narrower for a better hand');
     freshTable(1000); const width = (a, b) => { ctx.__deck = rigged([a, b]); run('_he.hand = null; heStartHand(null, __deck)'); const B = run('heBarMake(rnd, 0)'); return B.to - B.from; };
-    const aces = width(C(14), C(14, 'ice')), rags = width(C(7), C(2, 'ice')); ok(aces < rags - 2, 'aces ' + aces + ' characters against seven-two ' + rags);
+    const aces = width(C(14), C(14, 'ice')), rags = width(C(7), C(2, 'ice')); ok(aces < rags - 1, 'aces ' + aces + ' characters against seven-two ' + rags);
     const N = run('HE_BAR.n'), S = run('HE_BAR.sweep'); for (let i = 0; i < 60; i++) { const B = run('heBarMake(rnd, 0)'); ok(B.from >= 4 && B.to <= N - 1, 'the target is on the bar, off its start'); }
-    const stop = t => { ctx.__b = { at: 0, from: 16, to: 24, cell: 0, hit: null }; return run('heBarStop(__b, ' + S * t + ')'); };
+    const stop = t => { ctx.__b = { at: 0, from: 12, to: 18, cell: 0, hit: null }; return run('heBarStop(__b, ' + S * t + ')'); };
     same(run('heBarCell({ at: 0 }, ' + S * 0.999 + ')'), N - 1, 'at the far end'); same(run('heBarCell({ at: 0 }, ' + S * 1.5 + ')'), N / 2, 'and back');
     same([0.39, 0.41, 0.59, 0.61, 1.45, 1.7].map(stop).join(), 'false,true,true,false,true,false', 'on the green, off it');
 });

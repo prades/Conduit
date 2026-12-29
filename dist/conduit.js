@@ -62565,13 +62565,15 @@ function heBotAct(i, rnd) {
         h.slip = -1;
     }
     const r = heAct(i, d.action, d.amount);
+    if (d.stayed && r.ok)
+        s.last = "SAW YOU SLIP";
     if (d.stayed)
-        _heLog(s.name + " saw you slip and stays in · " + s.last.toLowerCase());
+        _heLog(s.name + " saw you slip and stays in");
     if (s.tell)
         _heLog(s.name + " " + s.last.toLowerCase() + " — " + s.tell);
     return Object.assign({ ok: r.ok }, d);
 }
-const HE_BAR = { n: 40, sweep: 1300, wide: 0.40, thin: 0.15, weak: 0.35, strong: 0.92, chance: 0.15, show: 750, full: 0.97 };
+const HE_BAR = { n: 30, sweep: 1300, wide: 0.40, thin: 0.15, weak: 0.35, strong: 0.92, chance: 0.15, show: 750, full: 0.97 };
 let _heBar = null;
 function heBarWidth(eq) { return HE_BAR.wide + (HE_BAR.thin - HE_BAR.wide) * Math.max(0, Math.min(1, (eq - HE_BAR.weak) / (HE_BAR.strong - HE_BAR.weak))); }
 function heBarCell(B, now) { const t = Math.max(0, now - B.at) / HE_BAR.sweep % 2; return Math.min(HE_BAR.n - 1, Math.floor((t < 1 ? t : 2 - t) * HE_BAR.n)); }
@@ -62711,14 +62713,12 @@ function _heEl(tag, cls, text) { const e = document.createElement(tag); if (cls)
     e.className = cls; if (text !== undefined)
     e.textContent = text; return e; }
 function _heSuitColor(s) { const el = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === s) : null; return el ? el.color : { fire: "#ff3300", ice: "#99ddff", electric: "#ffee33", flux: "#9933ff" }[s] || "#ccc"; }
-function _heBox(cls, title) {
+function _heBox(cls) {
     const e = _heEl("div", "asc " + cls), dash = "-".repeat(160);
     for (const w of ["t", "b"]) {
         const l = _heEl("i", "ln " + w);
-        l.setAttribute("aria-hidden", w === "b" ? "true" : "false");
-        l.appendChild(_heEl("b", "", w === "t" && title ? "+-" : "+"));
-        if (w === "t" && title)
-            l.appendChild(_heEl("em", "", title));
+        l.setAttribute("aria-hidden", "true");
+        l.appendChild(_heEl("b", "", "+"));
         l.appendChild(_heEl("s", "", dash));
         l.appendChild(_heEl("b", "", "+"));
         e.appendChild(l);
@@ -62738,7 +62738,7 @@ function _heCardEl(c, hidden, big) {
     e.appendChild(_heEl("b", "r", heRankLabel(c.r)));
     return e;
 }
-function _heBtn(text, fn, off, cls) { const b = _heEl("button", "he-btn" + (cls ? " " + cls : ""), "[ " + text + " ]"); b.disabled = !!off; if (off && typeof off === "string")
+function _heBtn(text, fn, off, cls) { const b = _heEl("button", "he-btn" + (cls ? " " + cls : ""), text); b.disabled = !!off; if (off && typeof off === "string")
     b.title = off; b.addEventListener("click", fn); return b; }
 function _hePlateTick() {
     _hePlateRaf = 0;
@@ -62756,9 +62756,9 @@ function _hePlateTick() {
             if (!at)
                 return;
             const p = V.screenNow(C.table.x + at[0], C.table.y + at[1], lift + (_he.seats[i] && _he.seats[i].bot ? _he.seats[i].bot.top : 80));
-            const dx = [0, -26, -34, 0, 34, 92][i] || 0, dy = [0, 0, 0, 0, 0, -8][i] || 0;
+            const dx = i === 5 ? 34 : 0, dy = i === 5 ? 6 : -8;
             const x = Math.max(68, Math.min(innerWidth - 68, p[0] * sx + (r ? r.left : 0) + dx));
-            const y = Math.max(122, Math.min(innerHeight - 120, p[1] * sy + (r ? r.top : 0)));
+            const y = Math.max(104, Math.min(innerHeight - 120, p[1] * sy + (r ? r.top : 0)));
             plate.style.left = x + "px";
             plate.style.top = (y + dy) + "px";
         });
@@ -62851,7 +62851,7 @@ function _heBarGo() {
         return; _heBar = null; const r = heBarRaise(to, B.hit); _heSay = r.ok ? "" : r.why; heRender(); _heDrive(); }, HE_BAR.show);
 }
 function _heSlideEl(words) {
-    const B = _heBar, N = HE_BAR.n, done = B.hit !== null, sl = _heEl("div", "he-slide" + (done ? (B.hit ? " hit" : " miss") : "")), tim = _heEl("div", "he-tim"), run = _heEl("div", "he-run"), kn = _heEl("i", "he-knob", "[>>]");
+    const B = _heBar, N = HE_BAR.n, done = B.hit !== null, sl = _heEl("div", "he-slide" + (done ? (B.hit ? " hit" : " miss") : "")), tim = _heEl("div", "he-tim"), run = _heEl("div", "he-run"), kn = _heEl("i", "he-knob", ">>>");
     sl.setAttribute("role", "button");
     sl.setAttribute("tabindex", "0");
     sl.setAttribute("aria-label", "Slide to " + words.toLowerCase());
@@ -62861,7 +62861,7 @@ function _heSlideEl(words) {
     const mk = _heEl("i", "he-mark", "|");
     mk.style.transform = "translateX(" + B.cell + "ch)";
     tim.appendChild(mk);
-    run.appendChild(_heEl("span", "", done ? (B.hit ? "*** STEADY ***" : "!!! YOU SLIPPED !!!") : "SLIDE TO " + words + " >>>"));
+    run.appendChild(_heEl("span", "", done ? (B.hit ? "STEADY" : "YOU SLIPPED") : words));
     run.appendChild(kn);
     sl.appendChild(tim);
     sl.appendChild(run);
@@ -62925,97 +62925,62 @@ function heRender() {
         if (L && L.canRaise && !_heBar)
             _heBar = heBarMake(null, _heNow());
     }
-    const head = _heBox("he-head", "THE HOLD'EM TABLE"), have = _he.demo ? HE.buyIn : (typeof shardCount === "number" ? shardCount : 0);
-    head.appendChild(_heEl("span", "", h ? (h.over ? "WON ◆" + h.winners.reduce((n, w) => n + w.amount, 0) : ["PRE-FLOP", "FLOP", "TURN", "RIVER"][h.street]) : "BLINDS ◆" + HE.sb + "/◆" + HE.bb));
-    if (h && !h.over)
-        head.appendChild(_heEl("span", "he-pot", "POT ◆" + hePot()));
-    head.appendChild(_heEl("span", "dim", _he.demo ? "DEMO CHIPS" : "PURSE ◆" + have));
-    head.appendChild(_heBtn(_he.seated ? "CASH OUT + LEAVE" : "LEAVE", heClose, false));
-    over.appendChild(head);
+    const have = _he.demo ? HE.buyIn : (typeof shardCount === "number" ? shardCount : 0), live = !!h && !h.over, mv = live && h.turn === 0;
+    const three = (cls, L) => { const r = _heEl("div", "he-three " + cls); for (const e of L) {
+        const c = _heEl("div", "he-col");
+        if (e)
+            c.appendChild(typeof e === "string" ? _heEl("span", "", e) : e);
+        r.appendChild(c);
+    } over.appendChild(r); return r; };
+    three("he-head", [h ? (h.over ? "" : ["PRE-FLOP", "FLOP", "TURN", "RIVER"][h.street]) : "HOLD'EM", h ? "◆" + (h.over ? h.winners.reduce((n, w) => n + w.amount, 0) : hePot()) : "", _heBtn("LEAVE", heClose, false)]);
     _he.seats.forEach((s, i) => {
         if (i === 0)
             return;
-        const [x, y] = HE_SEAT_POS[i], live = h && !h.over, won = !!(h && h.winners.some(w => w.seat === i));
-        const plate = _heBox("he-plate" + (s.folded && live ? " folded" : "") + (h && h.turn === i ? " turn" : "") + (won ? " winner" : ""), s.name);
+        const [x, y] = HE_SEAT_POS[i], won = !!(h && h.winners.some(w => w.seat === i)), out = s.folded && live, made = h && h.showdown && !s.folded && s.hole.length;
+        const plate = _heEl("div", "he-plate" + (out ? " folded" : "") + (h && h.turn === i ? " turn" : "") + (won ? " winner" : ""));
         plate.dataset.seat = i;
         plate.style.left = x + "%";
         plate.style.top = y + "%";
         plate.style.setProperty("--c", s.bot.css);
-        const top = _heEl("div", "he-row");
-        top.appendChild(_heEl("span", "", "◆" + s.stack));
-        top.appendChild(_heEl("span", "dim", s.pers === "CALLING STATION" ? "CALLER" : s.pers));
-        plate.appendChild(top);
-        const made = h && h.showdown && !s.folded && s.hole.length;
-        if (s.tell && live)
-            plate.appendChild(_heEl("div", "he-tell", s.tell));
-        else if (made)
-            plate.appendChild(_heEl("div", "he-made", heEval(s.hole.concat(h.board)).name));
-        else if (s.last)
-            plate.appendChild(_heEl("div", "he-last", s.last.replace(" BLIND", "").replace("RAISES TO", "RAISES")));
+        plate.appendChild(_heEl("b", "", s.name));
+        const say = out ? "" : made ? heEval(s.hole.concat(h.board)).name : s.tell && live ? s.tell.toUpperCase() : s.last ? s.last.replace("SMALL BLIND ", "").replace("BIG BLIND ", "").replace("RAISES TO", "RAISES") : s.pers === "CALLING STATION" ? "CALLER" : s.pers;
+        if (say)
+            plate.appendChild(_heEl("span", s.tell && live && !made ? "he-tell" : "", say));
         over.appendChild(plate);
     });
-    const cap = _heSay || _he.caption || (h ? "" : "Take a seat. The robots are waiting");
-    if (cap) {
-        const c = _heEl("div", "he-caption");
-        c.appendChild(_heEl("span", "", "> " + cap));
-        c.appendChild(_heEl("i", "he-cur", "_"));
-        over.appendChild(c);
-    }
+    const cap = _heSay || (/is broke|saw you slip/.test(_he.caption) ? _he.caption.replace(/ · Hand dealt.*/, "") : "");
+    if (cap)
+        over.appendChild(_heEl("div", "he-caption", cap));
     if (h && me.hole.length) {
-        const mine = _heEl("div", "he-mine" + (h.over || h.turn !== 0 ? "" : " up") + (me.folded && !h.over ? " folded" : ""));
+        const mine = _heEl("div", "he-mine");
         me.hole.forEach(c => mine.appendChild(_heCardEl(c, false, true)));
-        const lab = _heEl("div", "he-mine-lab");
-        lab.appendChild(_heEl("span", "", "YOU" + (_he.button === 0 ? " (D)" : "")));
-        lab.appendChild(_heEl("b", "", "◆" + me.stack));
-        if (me.bet)
-            lab.appendChild(_heEl("span", "", "IN ◆" + me.bet));
-        if (h.board.length >= 3)
-            lab.appendChild(_heEl("u", "", heEval(me.hole.concat(h.board)).name));
-        mine.appendChild(lab);
-        over.appendChild(mine);
+        three("he-hand" + (me.folded && live ? " folded" : ""), ["◆" + me.stack, mine, h.board.length >= 3 ? heEval(me.hole.concat(h.board)).name : ""]);
     }
-    const mv = h && !h.over && h.turn === 0, bar = _heBox("he-bar", !_he.seated ? "TAKE A SEAT" : !h || h.over ? "THE NEXT HAND" : mv ? "YOUR MOVE" : "");
-    if (!_he.seated) {
-        bar.appendChild(_heEl("div", "he-note", "CASH OUT ANY TIME BETWEEN HANDS"));
-        bar.appendChild(_heBtn("SIT DOWN ◆" + Math.min(HE.buyIn, have), () => { const r = heBuyIn(); _heSay = r.ok ? "" : r.why; heRender(); }, have < HE.bb ? "NEED ◆" + HE.bb + " TO SIT" : false, "gold"));
-    }
-    else if (!h || h.over) {
-        if (h && h.result)
-            bar.appendChild(_heEl("div", "he-result", h.result));
-        if (me.stack < HE.bb) {
-            bar.appendChild(_heEl("div", "he-note", "YOUR STACK IS UNDER THE BIG BLIND"));
-            bar.appendChild(_heBtn("REBUY ◆" + Math.min(HE.buyIn, have), () => { const r = heBuyIn(); _heSay = r.ok ? "" : r.why; heRender(); }, have < HE.bb ? "NEED ◆" + HE.bb : false, "gold"));
-        }
-        else
-            bar.appendChild(_heBtn(h ? "NEXT HAND" : "DEAL ME IN", () => { _hePaused = false; const r = heStartHand(); _heSay = r.ok ? "" : r.why; heRender(); _heDrive(); }, false, "gold"));
-        bar.appendChild(_heBtn("CASH OUT ◆" + me.stack, () => { heCashOut(); heRender(); }, false));
-    }
+    const say = r => { _heSay = r.ok ? "" : r.why; };
+    const sit = w => _heBtn(w + " ◆" + Math.min(HE.buyIn, have), () => { say(heBuyIn()); heRender(); }, have < HE.bb ? "NEED ◆" + HE.bb : false, "main");
+    if (!_he.seated)
+        three("he-foot", ["", sit("SIT DOWN"), ""]);
+    else if (!live)
+        three("he-foot", [h && h.winners.length ? (h.winners.some(w => w.seat === 0) ? "YOU WIN" : _he.seats[h.winners[0].seat].name + " WINS") : "",
+            me.stack < HE.bb ? sit("REBUY") : _heBtn(h ? "NEXT HAND" : "DEAL", () => { _hePaused = false; say(heStartHand()); heRender(); _heDrive(); }, false, "main"), _heBtn("CASH OUT", () => { heCashOut(); heRender(); }, false)]);
     else if (mv) {
         const L = heLegal(0), going = !!_heBar && _heBar.hit !== null;
-        if (going)
-            bar.classList.add("going");
         if (_heRaiseTo < L.minRaiseTo || _heRaiseTo > L.maxRaiseTo)
             _heRaiseTo = L.minRaiseTo;
-        bar.appendChild(_heBtn("FOLD", () => _hePlayerAct("fold"), going, "danger"));
-        bar.appendChild(L.canCheck ? _heBtn("CHECK", () => _hePlayerAct("check"), going, "gold") : _heBtn("CALL ◆" + L.toCall, () => _hePlayerAct("call"), going, "gold"));
+        let box = null;
         if (L.canRaise) {
-            const box = _heEl("div", "he-raise"), amt = _heEl("div", "he-amt"), set = v => { _heRaiseTo = Math.max(L.minRaiseTo, Math.min(L.maxRaiseTo, v)); heRender(); };
-            amt.appendChild(_heBtn("-", () => set(_heRaiseTo - HE.bb), going || _heRaiseTo <= L.minRaiseTo, "step"));
-            amt.appendChild(_heEl("div", "he-raise-to", "◆" + _heRaiseTo));
-            amt.appendChild(_heBtn("+", () => set(_heRaiseTo + HE.bb), going || _heRaiseTo >= L.maxRaiseTo, "step"));
-            amt.appendChild(_heBtn("POT", () => set(h.currentBet + hePot() + L.toCall), going, "step"));
-            amt.appendChild(_heBtn("ALL IN", () => set(L.maxRaiseTo), going, "step"));
+            const set = v => { _heRaiseTo = Math.max(L.minRaiseTo, Math.min(L.maxRaiseTo, v)); heRender(); }, amt = _heEl("div", "he-amt"), up = Math.max(HE.bb, Math.round(hePot() / 4 / HE.bb) * HE.bb);
+            box = _heEl("div", "he-raise");
+            amt.appendChild(_heBtn("LESS", () => set(_heRaiseTo - up), going || _heRaiseTo <= L.minRaiseTo, "step"));
+            amt.appendChild(_heBtn("MORE", () => set(_heRaiseTo + up), going || _heRaiseTo >= L.maxRaiseTo, "step"));
+            amt.appendChild(_heBtn("ALL IN", () => set(L.maxRaiseTo), going || _heRaiseTo >= L.maxRaiseTo, "step"));
+            box.appendChild(_heSlideEl((h.currentBet ? "RAISE ◆" : "BET ◆") + _heRaiseTo));
             box.appendChild(amt);
-            box.appendChild(_heSlideEl((h.currentBet ? "RAISE TO ◆" : "BET ◆") + _heRaiseTo));
-            bar.appendChild(box);
         }
+        three("he-foot" + (going ? " going" : ""), [_heBtn("FOLD", () => _hePlayerAct("fold"), going, "danger"), L.canCheck ? _heBtn("CHECK", () => _hePlayerAct("check"), going, "main") : _heBtn("CALL ◆" + L.toCall, () => _hePlayerAct("call"), going, "main"), box]);
     }
-    else {
-        bar.appendChild(_heEl("div", "he-note", me.folded ? "YOU FOLDED. WATCHING" : _he.seats[h.turn] ? _he.seats[h.turn].name + " IS THINKING..." : ""));
-        if (!me.folded)
-            bar.appendChild(_heBtn("FOLD + LEAVE", heClose, false));
-    }
-    over.appendChild(bar);
+    else
+        three("he-foot", ["", _he.seats[h.turn] ? _he.seats[h.turn].name + "..." : "", ""]);
 }
 function _heStyle() {
     if (document.getElementById("heStyle"))
@@ -63029,37 +62994,31 @@ body.he-on :is(#squadBar, #mixTool, #coreHud, #btnPack, #kitCards, #topToggles, 
 #heRoot .he-over { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.7s ease; }
 #heRoot.zooming .he-over { opacity: 0; }
 #heRoot .he-over button, #heRoot .he-slide { pointer-events: auto; }
-/* ASCII: one fixed-width face, amber on black, a green phosphor for you, red for danger; faint scan lines over every panel */
-#heRoot { --am: #ffc46b; --gr: #5dff9a; --rd: #ff5a44; --dm: #a98352; font: 700 14px/1.15 Menlo, Consolas, "DejaVu Sans Mono", "Courier New", monospace; color: var(--am); letter-spacing: 0; -webkit-user-select: none; user-select: none; }
-#heRoot pre, #heRoot button { font: inherit; margin: 0; } #heRoot i, #heRoot em, #heRoot s, #heRoot u { font-style: normal; text-decoration: none; } #heRoot .dim { color: var(--dm); }
-#heRoot .asc { position: absolute; box-sizing: border-box; padding: 1.05em 1.5ch 1.05em; background: repeating-linear-gradient(0deg, rgba(255,190,110,0.045) 0 1px, transparent 1px 3px), rgba(9,5,3,0.92); --ln: var(--dm); }
-#heRoot .asc > .ln { position: absolute; left: 0; right: 0; height: 1em; line-height: 1em; display: flex; color: var(--ln); overflow: hidden; white-space: pre; } #heRoot .asc > .ln.t { top: 0; } #heRoot .asc > .ln.b { bottom: 0; }
-#heRoot .asc > .ln b { font-weight: 700; flex: none; } #heRoot .asc > .ln s { flex: 1 1 0; min-width: 0; overflow: hidden; } #heRoot .asc > .ln em { flex: none; padding: 0 0.5ch; color: var(--c, var(--am)); }
+/* ASCII, in threes, nothing round anything: one fixed-width face; --w the grid's width, --m its margin (outside and between the same), --col a column */
+#heRoot { --am: #ffd08a; --gr: #5dff9a; --rd: #ff7a62; --w: min(100vw, 1290px); --m: calc(var(--w) * 0.024); --col: calc((var(--w) - var(--m) * 4) / 3); font: 700 calc(var(--col) / 18.2)/1.15 Menlo, Consolas, "DejaVu Sans Mono", "Courier New", monospace; color: #fff0d2; letter-spacing: 0; -webkit-user-select: none; user-select: none; text-shadow: 0 0 3px #000, 0 0 9px #000, 0 1px 14px #000; }
+#heRoot pre, #heRoot button { font: inherit; margin: 0; } #heRoot i, #heRoot em, #heRoot s, #heRoot u { font-style: normal; text-decoration: none; }
+#heRoot .he-over::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(0deg, rgba(4,2,2,0.88), rgba(4,2,2,0.55) 50%, transparent); }
+#heRoot .he-three { position: absolute; left: 50%; transform: translateX(-50%); width: var(--w); box-sizing: border-box; padding: 0 var(--m); display: grid; grid-template-columns: repeat(3, var(--col)); column-gap: var(--m); align-items: center; }
+#heRoot .he-col { min-width: 0; display: flex; justify-content: center; text-align: center; } 
+#heRoot .he-head { top: calc(var(--m) * 0.7); } #heRoot .he-head .he-col:nth-child(2) { font-size: 1.5em; color: var(--am); }
+#heRoot .he-hand { bottom: calc(var(--m) + 7.2em); align-items: end; color: var(--gr); font-size: 1em; } #heRoot .he-hand .he-col:first-child { font-size: 1.5em; } #heRoot .he-hand.folded { opacity: 0.4; }
+#heRoot .he-foot { bottom: var(--m); height: 6.2em; color: var(--gr); }
+#heRoot .he-btn { min-height: 54px; padding: 0; background: none; border: 0; color: inherit; text-shadow: inherit; cursor: pointer; touch-action: manipulation; white-space: pre; -webkit-tap-highlight-color: transparent; } #heRoot .he-btn:active { color: #fff; } #heRoot .he-btn:disabled { opacity: 0.35; cursor: default; }
+#heRoot .he-foot > .he-col > .he-btn { width: 100%; height: 6.2em; font-size: 1em; } #heRoot .he-foot > .he-col > .he-btn { font-size: 1.45em; height: 4.2em; color: #fff0d2; } #heRoot .he-foot .he-btn.main { color: var(--am); } #heRoot .he-foot .he-btn.danger { color: var(--rd); }
+#heRoot .he-plate { position: absolute; transform: translate(-50%,-105%); display: flex; flex-direction: column; align-items: center; white-space: nowrap; font-size: 13px; transition: opacity 0.25s; } #heRoot .he-plate b { color: var(--c); } #heRoot .he-plate.folded { opacity: 0.6; }
+#heRoot .he-tell { color: var(--am); } #heRoot .he-plate.turn b { animation: heBlink 0.9s steps(2, jump-none) infinite; } #heRoot .he-plate.winner { color: var(--gr); font-size: 15px; } @keyframes heBlink { 0% { opacity: 1; } 100% { opacity: 0.35; } }
+#heRoot .he-caption { position: absolute; left: 50%; bottom: calc(var(--m) + 17.4em); transform: translateX(-50%); white-space: nowrap; color: var(--am); }
+#heRoot .he-mine { display: flex; gap: 10px; }
+#heRoot .asc { box-sizing: border-box; --ln: var(--c); } #heRoot .asc > .ln { position: absolute; left: 0; right: 0; height: 1em; line-height: 1em; display: flex; color: var(--ln); overflow: hidden; white-space: pre; } #heRoot .asc > .ln.t { top: 0; } #heRoot .asc > .ln.b { bottom: 0; } #heRoot .asc > .ln b { font-weight: 700; flex: none; } #heRoot .asc > .ln s { flex: 1 1 0; min-width: 0; overflow: hidden; }
 #heRoot .asc::before, #heRoot .asc::after { content: "|\\A|\\A|\\A|\\A|\\A|\\A|\\A|\\A|\\A|\\A|\\A|\\A"; position: absolute; top: 1em; bottom: 1em; left: 0; width: 1ch; overflow: hidden; white-space: pre; line-height: 1em; color: var(--ln); } #heRoot .asc::after { left: auto; right: 0; }
-#heRoot .he-head { top: 8px; left: 12px; right: 12px; display: flex; align-items: center; gap: 3ch; font-size: 15px; } #heRoot .he-head .he-pot { color: #fff0d2; font-size: 19px; } #heRoot .he-head .dim { margin-left: auto; }
-#heRoot .he-plate { transform: translate(-50%,-112%); min-width: 17ch; font-size: 12px; white-space: nowrap; transition: opacity 0.25s; } #heRoot .he-plate.folded { opacity: 0.5; }
-#heRoot .he-row { display: flex; justify-content: space-between; gap: 1.5ch; } #heRoot .he-last { color: #fff0d2; } #heRoot .he-made { color: var(--gr); }
-#heRoot .he-tell { background: var(--am); color: #160a02; padding: 0 0.5ch; margin: 0 -0.5ch; text-transform: uppercase; }
-#heRoot .he-plate.turn { --ln: var(--gr); } #heRoot .he-plate.turn > .ln { animation: heBlink 0.9s steps(2, jump-none) infinite; } #heRoot .he-plate.winner { --ln: var(--gr); --c: var(--gr); box-shadow: 0 0 22px rgba(93,255,154,0.45); }
-@keyframes heBlink { 0% { opacity: 1; } 100% { opacity: 0.35; } }
-#heRoot .he-caption { position: absolute; left: 50%; bottom: 304px; transform: translateX(-50%); max-width: 88%; font-size: 15px; color: #fff0d2; background: rgba(9,5,3,0.86); padding: 3px 1.5ch; white-space: nowrap; overflow: hidden; } #heRoot .he-cur { animation: heBlink 0.6s steps(2, jump-none) infinite; }
-#heRoot .he-mine { position: absolute; left: 50%; bottom: 122px; transform: translateX(-50%); display: flex; gap: 8px; align-items: flex-end; } #heRoot .he-mine.up { bottom: 166px; } #heRoot .he-mine.folded { opacity: 0.4; }
-#heRoot .he-mine-lab { position: absolute; left: calc(100% + 14px); bottom: 0; display: flex; flex-direction: column; gap: 4px; white-space: nowrap; color: var(--gr); background: rgba(9,5,3,0.86); padding: 6px 1.2ch; } #heRoot .he-mine-lab b { font-size: 21px; } #heRoot .he-mine-lab u { color: #160a02; background: var(--gr); padding: 1px 0.6ch; }
-#heRoot .he-card { --c: #ccc; --ln: var(--c); position: relative; color: var(--c); display: flex; flex-direction: column; background: #06060a; padding: 1em 1.6ch; font-size: 11px; } #heRoot .he-card > b { font-size: 1.9em; line-height: 1; color: #fff; } #heRoot .he-card > b.r { align-self: flex-end; } #heRoot .he-card pre { line-height: 1.05; font-size: 1.35em; text-align: center; margin: 0.1em 0; }
-#heRoot .he-card.big { font-size: 13px; box-shadow: 0 8px 22px rgba(0,0,0,0.7); animation: heDeal 0.3s steps(5) backwards; } @keyframes heDeal { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
-#heRoot .he-bar { left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: 97%; display: flex; align-items: center; gap: 1.6ch; justify-content: center; font-size: 15px; padding-left: 2ch; padding-right: 2ch; }
-#heRoot .he-note { padding: 12px 0; } #heRoot .he-result { color: var(--gr); font-size: 16px; max-width: 62ch; }
-#heRoot .he-btn { min-height: 48px; padding: 0 0.8ch; background: none; border: 0; border-radius: 0; color: var(--am); cursor: pointer; touch-action: manipulation; white-space: pre; -webkit-tap-highlight-color: transparent; } #heRoot .he-btn:active { background: var(--am); color: #160a02; } #heRoot .he-btn:disabled { opacity: 0.35; cursor: default; background: none; }
-#heRoot .he-head .he-btn { min-height: 44px; margin: -11px 0; } #heRoot .he-bar > .he-btn { font-size: 19px; min-height: 62px; } #heRoot .he-btn.gold { background: var(--am); color: #160a02; } #heRoot .he-btn.gold:disabled { background: var(--am); } #heRoot .he-btn.danger { color: var(--rd); } #heRoot .he-btn.danger:active { background: var(--rd); color: #160a02; }
-#heRoot .he-raise { display: flex; flex-direction: column; gap: 2px; padding-left: 1.6ch; border-left: 1px dashed var(--dm); } #heRoot .he-amt { display: flex; align-items: center; justify-content: space-between; } #heRoot .he-btn.step { min-height: 40px; } #heRoot .he-raise-to { min-width: 6ch; text-align: center; font-size: 20px; color: #fff0d2; }
-/* the slide: the bar over it, the knob under a finger */
-#heRoot .he-slide { width: 40ch; cursor: grab; touch-action: none; outline: none; } #heRoot .he-tim { position: relative; white-space: pre; line-height: 1.25; color: var(--dm); } #heRoot .he-tim u { color: var(--gr); background: rgba(93,255,154,0.22); text-shadow: 0 0 8px var(--gr); }
-#heRoot .he-mark { position: absolute; left: 0; top: 0; width: 1ch; color: #160a02; background: #fff; will-change: transform; } #heRoot .he-slide.miss .he-mark { background: var(--rd); } #heRoot .he-slide.hit .he-mark { background: var(--gr); }
-#heRoot .he-run { position: relative; height: 40px; display: flex; align-items: center; justify-content: center; padding-left: 5ch; background: repeating-linear-gradient(0deg, rgba(255,190,110,0.07) 0 1px, transparent 1px 3px), rgba(0,0,0,0.75); box-shadow: inset 0 0 0 1px var(--dm); white-space: pre; } #heRoot .he-slide:focus-visible .he-run { box-shadow: inset 0 0 0 2px #fff; }
-#heRoot .he-knob { position: absolute; left: 0; top: 0; bottom: 0; width: 6ch; display: flex; align-items: center; justify-content: center; background: var(--am); color: #160a02; transition: transform 0.18s steps(6); } #heRoot .he-slide.held .he-knob { transition: none; background: #fff0d2; } #heRoot .he-slide.held .he-run > span { opacity: 0.35; }
-#heRoot .he-slide.hit .he-run { color: var(--gr); padding: 0; } #heRoot .he-slide.miss .he-run { color: var(--rd); padding: 0; }
-@media (max-width: 900px) { #heRoot .he-bar { gap: 0.8ch; font-size: 13px; } #heRoot .he-bar > .he-btn { font-size: 15px; } }
-@media (prefers-reduced-motion: reduce) { #heRoot .he-cur, #heRoot .he-plate.turn > .ln, #heRoot .he-card.big { animation: none; } }`;
+#heRoot .he-card { --c: #ccc; position: relative; color: var(--c); display: flex; flex-direction: column; background: #06060a; padding: 1em 1.6ch; font-size: 13px; text-shadow: none; animation: heDeal 0.3s steps(5) backwards; } #heRoot .he-card > b { font-size: 1.9em; line-height: 1; color: #fff; align-self: flex-start; } #heRoot .he-card > b.r { align-self: flex-end; } #heRoot .he-card pre { line-height: 1.05; font-size: 1.35em; text-align: center; margin: 0.1em 0; } @keyframes heDeal { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+#heRoot .he-raise { width: 100%; display: flex; flex-direction: column; align-items: center; } #heRoot .he-amt { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); } #heRoot .he-btn.step { min-height: 40px; font-size: max(13px, 0.8em); color: #fff0d2; }
+/* the slide: the marker's line, and under it three arrows drawn across by a finger */
+#heRoot .he-slide { width: 30ch; cursor: grab; touch-action: none; outline: none; color: var(--am); } #heRoot .he-slide:focus-visible { color: #fff; } #heRoot .he-tim { position: relative; white-space: pre; text-align: left; line-height: 1.2; color: #b9a07a; } #heRoot .he-tim u { color: var(--gr); }
+#heRoot .he-mark { position: absolute; left: 0; top: 0; width: 1ch; color: #fff; -webkit-text-stroke: 2px #fff; transform-origin: 50% 50%; will-change: transform; } #heRoot .he-slide.miss .he-mark { color: var(--rd); -webkit-text-stroke-color: var(--rd); }
+#heRoot .he-run { position: relative; height: 48px; display: flex; align-items: center; justify-content: center; white-space: pre; font-size: 1.1em; } #heRoot .he-knob { position: absolute; left: 0; top: 0; bottom: 0; width: 3ch; display: flex; align-items: center; color: #fff; transition: transform 0.18s steps(6); } #heRoot .he-slide.held .he-knob { transition: none; } #heRoot .he-slide.held .he-run > span { opacity: 0.3; }
+#heRoot .he-slide.hit .he-run { color: var(--gr); } #heRoot .he-slide.miss .he-run { color: var(--rd); }
+@media (prefers-reduced-motion: reduce) { #heRoot .he-plate.turn b, #heRoot .he-card { animation: none; } }`;
     document.head.appendChild(st);
 }
 function _heDemoPlace(kind) {
