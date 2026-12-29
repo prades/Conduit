@@ -8,7 +8,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner:** "B is perf"; "DUSTJAW: build him"; "DUSTJAW: Crushing"; "DUSTJAW: 2 hexes".
 - **DUSTJAW** is an insect of chipped grey rock in place of the worm, SPINE-LEGGED. HOOD CHOMP (Crushing); **BULLDOZE** in FROM UNDER's place (the first enemy in 3 hexes pushed 2, more damage when something stops it); **DIGS IN** in ANCHORED's (30% less damage while he has not moved this round); SINKHOLE a plain pit. A robot's plays by the same rules. He is on the title screen.
 - New BULLDOZE, MOVE and BLOCK card pictures (sent to the owner, and live as they stood), Ultimate, catalog and Bible pictures. What is the agent's: `GROUND-LINE.md` §5.10.
-- **Verified:** @@V@@
+- **Verified:** the full run on `2026-12-29e` itself (commit `62cea297`), 179 suites, 22.5 min: all passing; then main's one later commit, to a test, merged in. **Not verified:** on an iPad.
 
 ### Build `2026-12-29c` · over main's `2026-12-29a` (to main on the owner's "Tone it down and push it", 2026-12-29) · THE ROSTER AND THE CARD MENUS HAVE A SONG
 - **The owner,** with a recording of theirs, "Rising star": "For the roster music, make it a fuller sing with a mini bass drop and hopeful progression"; of the fifth mix: "Tone it down and push it"; "For card/deck menus too".
