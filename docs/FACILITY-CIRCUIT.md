@@ -422,6 +422,8 @@ The owner, told that the first lesson names a card that is not in sight on the u
 - **END TURN is waited for** (UNDO's build): the game's own banner says YOUR TURN · PRESS END TURN once every follower has its order, so the lessons' lines stand as they are.
 - **NO DICE IN BATTLE 1** (found while building lesson 7: every die rolled in round 3 of battle 1 as in any battle, so the roll's show came up in the energy lesson's round, before the Crystal had spoken of the dice; the owner, 2026-12-26: "Keep the dice out of tutorial battle 1"; build `2026-11-17xd`, branch `claude/start-game-project-HSh7Z`, **on main** since the owner's "Push", 2026-12-26; `js/circuittutorial.js` `circuitTutorialNoDice`, `js/cardbattle.js` `_cbDiceRound`): no die rolls for either side in Toasty's lesson match. The first roll you see is battle 2's round 3, the Crystal's dice lesson. The robots' side: the same for Toasty's egg, so nothing owed (§4 RI).
 
+**BATTLE 1, LESSON 8b, TAP THE ENEMY** (the owner, 2026-12-29, by question box, of tap an enemy: "First-battle hint": "The robot coaching your first battle says it in one line, and the enemy glows until you tap it. It shows once and never comes back."; build `2026-12-29l`; `js/circuittutorial.js` `circuitTutorialTapHint`, `circuitTutorialTapped`; `tests/circuittutorial.js`): in the finish's round, after its line, the Crystal says **"One more trick! Tap the egg itself, and every attack you've got for it comes up."** (the words the agent's, **PROVISIONAL**, to approve); the banner says TAP THE EGG and the egg is ringed in gold till it is tapped. Nothing is refused. An egg tapped before then: never said. Only where tap an enemy is (`INSTINCT-BATTLES.md` "Pick the enemy first"). A player past battle 1 does not see it.
+
 **THE CARRIERS ARE QUIET IN THE TUTORIAL** (the owner, 2026-12-26, asked whether Toasty and the ice Carrier should stay quiet now that the robots talk first, main's `2026-11-17vz`: "Keep the robots quiet in the tutorial"; build `2026-11-17ws`, branch `claude/start-game-project-HSh7Z`, **on main** since the owner's "Push", 2026-12-26; `js/circuittutorial.js` `circuitTutorialQuiet`, `js/circuit.js` `_ciTalk`, `_ciAskTick`): while the tutorial is on, its two Carriers say none of their own lines (walked up to, challenged, beaten, winning, the energy card's). Walked up to, each still asks, so the match can be begun: its readout **READY** (the agent's, PROVISIONAL; the Crystal says Toasty is "flashing READY on his screen") over TAP TO FIGHT · OR WALK AWAY. **Not silenced:** the Carriers' egg lines ("A deal's a deal. One of my eggs is yours...", approved word for word 2026-12-12; they hold the choice of class): the owner's to say. The tutorial passed, they talk as any robot.
 
 **NEXT, the owner's answers of 2026-12-26 (evening), by question box; nothing of this built yet:**
@@ -573,7 +575,7 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
 | Electric | CHANNELER: energy, surges | Saves up for a turn or two, then a surge: second attacks and its Ultimate in one turn; stuns the strongest of yours first. |
 | Flux | TRICKSTER: position, disruption | Moves before it strikes: pulls one of yours away from the others and strikes the one out of position; slips away when hurt. |
 | Water | TIDE: pushes, the flow of the fight | Pushes yours apart and back, soaks them, washes off its own statuses; strikes after the push. |
-| Blossom | WARDEN: healing | Heals its hurt creatures first and outlasts you; strikes when they are well. |
+| Blossom (OUT OF OFFICE, build `2026-12-29i`: `CONVERSION.md` §15) | WARDEN: healing | Heals its hurt creatures first and outlasts you; strikes when they are well. As built (the agent's, provisional): `CONVERSION.md` §15, *As built*. |
 | Ground (Brak, since GROUND's stage 5, 2026-12-13) | QUAKE (the owner's word, "GROUND robot: quake"; GROUND's archetype name still open, "Decide later") | Slows all of your followers first, then sinkholes them while they're bunched up (the owner's). As built (the agent's rules, provisional): every form goes for one of yours not slowed, PIERCE first on it; its energy saved on its DUSTJAW, which plays SINKHOLE when its hole holds 2 or more of yours (`GROUND-LINE.md` §5.9). |
 | Metal (SIR SALVAGE, build `2026-11-17zs`: `METAL-LINE.md` §7) | COLLECTOR, then FORGE (approved 2026-12-04) | Fast at first; once you have beaten him twice, a longer, defensive game (the owner's). As built (the agent's, provisional): first DEADWEIGHT at the nearest, the others at whoever is BLEEDING, no blocks; then each at the one that struck it, 2 hexes from its place at most, blocks when hurt, PLATES hammered on before it strikes. The first robot whose way of playing changes (`js/circuitcards.js` `CIRCUIT_PLAY.metal.late`). |
 | Rock, metal, magnetic, light (to come) | BREAKER, FORGE, LODESTONE, BEACON (approved) | Their robots come with their forms. (MAGNETIC became GROUND, 2026-12-11; its robot is Brak, above.) |
@@ -593,7 +595,7 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
 - **CHANNELER (electric):** its energy saved on one form, its battery (the one nearest its Ultimate). The hand's leftover energy goes onto the battery as the round ends. While it saves: no card, no cast, and a Mage form that would pay for its basic hit from the saved energy holds (SAVING · SURGE IN n). Its surge comes once the battery can pay for its Ultimate, or after 3 rounds of saving: every card and cast at once. It goes for your strongest not stunned. (It surged every third round, whether it could pay or not.)
 - **TRICKSTER (flux):** its focus the one of yours farthest from its friends (the straggler). The first form in its order with VOID PULL pulls it (its setter): the straggler must be out of that form's reach within 4 hexes, and the pull must take it no nearer its friends. No push card goes on it after. A form under half its health that yours can come at walks away on its own move to the hex it can reach farthest from yours (HURT · SLIPS AWAY); nowhere farther, it fights.
 - **QUAKE (Brak, ground):** as before (slows first, PIERCE first on one not slowed, SINKHOLE on 2 or more bunched), and now **herding:** while yours are not bunched for SINKHOLE, its ADOBE drops its BOULDER on the hex of the one of yours farthest from the others (it is defeated if it stays; you choose where it goes). While one of yours is not slowed, its forms cast nothing else. Its DUSTJAW, saving for SINKHOLE, puts only free cards on its hits (it put none), its banner saying SAVING FOR SINKHOLE. **Since `2026-11-17zf`** also TREMOR STEP, PAY DIRT and CAVE-IN (`CARD-REDESIGN.md` §6.9).
-- **TIDE (water), WARDEN (blossom):** no robot yet; their plans come with their robots.
+- **TIDE (water), WARDEN (blossom):** no robot yet; their plans come with their robots. *(WARDEN's came with OUT OF OFFICE, 2026-12-29: `CONVERSION.md` §15.)*
 
 ### 2.9 The robots' decks (the owner, 2026-12-04: "Can you design some decks for the different different robots, and a starter deck for the player?"; **the agent's draft, not approved**)
 **How they are made** (all the agent's, provisional):
@@ -666,7 +668,7 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 ### 2.12 The arena's robots: the basic tier (the owner, 2026-12-18; **Implemented**, not stamped: branch `claude/start-game-project-HSh7Z` over `2026-11-17kz`)
 **The owner's words:** "create a basic tier of interactable, duelable robots within the circuit and arena." **Asked by question boxes, his answers:**
 - Which robots: **"One per missing element"**: four new Carriers, each in its approved style (§2.8): core BULWARK, toxic BLIGHT, electric CHANNELER, flux TRICKSTER. (Water and blossom wait on their lines.)
-- Where: **"Arena rim, they roam"**.
+- Where: **"Arena rim, they roam"**. *(Superseded 2026-12-29: §2.16.)*
 - Strength: **"Scalable they get tougher decks as you beat them until they get final deck form 4 stages"**.
 - What changes by stage: **"Tougher deck"**, **"Higher level"**, **"More forms"**.
 - When a robot moves up a stage: **"When you beat all four"**: beat every arena robot at the current stage and they all move up together; stage 4 is the last.
@@ -676,7 +678,7 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 
 **What is built** (`js/circuit.js`, `js/circuitcards.js`; checked by `tests/arenabots.js`):
 - **Four Carriers in the arena** (`CIRCUIT.robots`, `room: "arena"`): the CORE CARRIER, the TOXIC CARRIER, the ELECTRIC CARRIER and the FLUX CARRIER, each the Carrier body in its style's colour (drawn by the 3D view as every robot is: `view3d/gameview.js`; nothing new in the view), four lines each (hello, challenge, lose, win).
-- **They roam the rim of the bowl** (`_ciRimBuild`, `_ciRoam`). A net of points is made once a map on the rim round the bowl: the arena's own floor at the rim's height, outside the terraces, 0.6 tiles of open floor round each point (no lamp, boulder, drum, crate or wall), 3.5 tiles from each doorway, the catwalks' ledge's landing and the stairs. The north side, between the Cold Storage's door and the way down to the Underground, has no point. Each robot has a stretch of its own (the Core Carrier the east, the Toxic Carrier the south-east, the Electric Carrier the south-west, the Flux Carrier the west), so two never meet. A robot walks a few joins of the net at 0.016 tiles a step, pauses 150 to 420 steps (2.5 to 7 seconds), and walks on; it weaves inside or outside the boulders and lamps. It stops and turns to you while you are within 4 tiles or its CHALLENGE? card is open (the card closes when you walk 8 tiles off). It does not move during a challenge or a card battle, while a panel is open, while the game is stopped, or while its egg waits for you. A robot is no obstacle: you walk past it and through it, so it cannot block a doorway or trap you. Per step a robot costs a few sums; a walk is looked for only as one begins.
+- ***Superseded 2026-12-29:** every Carrier is in the Main Hallway, two out at a time (§2.16); the rim walk is gone from the code. What follows is history.* **They roam the rim of the bowl** (`_ciRimBuild`, `_ciRoam`). A net of points is made once a map on the rim round the bowl: the arena's own floor at the rim's height, outside the terraces, 0.6 tiles of open floor round each point (no lamp, boulder, drum, crate or wall), 3.5 tiles from each doorway, the catwalks' ledge's landing and the stairs. The north side, between the Cold Storage's door and the way down to the Underground, has no point. Each robot has a stretch of its own (the Core Carrier the east, the Toxic Carrier the south-east, the Electric Carrier the south-west, the Flux Carrier the west), so two never meet. A robot walks a few joins of the net at 0.016 tiles a step, pauses 150 to 420 steps (2.5 to 7 seconds), and walks on; it weaves inside or outside the boulders and lamps. It stops and turns to you while you are within 4 tiles or its CHALLENGE? card is open (the card closes when you walk 8 tiles off). It does not move during a challenge or a card battle, while a panel is open, while the game is stopped, or while its egg waits for you. A robot is no obstacle: you walk past it and through it, so it cannot block a doorway or trap you. Per step a robot costs a few sums; a walk is looked for only as one begins.
 - **The duel** is the challenge every robot has (it asks, you tap: §2.15; its forms pop out, a card battle): started in the arena it is fought on the battle stage's round court (`BATTLE-STAGE.md` §4b), the robot behind its forms; afterwards everyone is back where they stood and it roams on. Its challenge says **STAGE n OF 4** (and BEATEN, beaten at the stage the arena is on) over its name; until 2026-12-18 its card also said what it sends out and at what level, and the shards a win pays. *(Superseded 2026-12-18, build `2026-11-17lg`: the challenge is two VS bars, the robot's name and nothing under it, the owner: "don't need all that extra jazz"; §4 R2.)*
 - **Four stages, one stage for the whole arena.** When all four are beaten at the stage, all four move up together (a notice on the screen: THE ARENA · STAGE 2 OF 4 · ITS ROBOTS GROW STRONGER); at stage 4 they stay, and can be fought again for ever.
 - **A win pays**: the stage's shards every time (◆10, ◆20, ◆30, ◆40; a notice on the screen, said once the pack's reveal is closed); on the first win over each robot its booster pack and its element's ward, as any Carrier's (`circuitReward`: SHOCK PADDING, FILTER MASK, GROUNDING STRAP, PHASE ANCHOR).
@@ -779,6 +781,7 @@ Every deck keeps 10 energy of its element. The arena's four are as §2.12 (one s
 | SUDS (WATER) | BREAKWATER, WASH AWAY, SPRING TIDE, HIGH WATER |
 | GRAVEL (ROCK) | DUMP TRUCK, HEAVY LOAD, LANDSLIDE |
 | SIR SALVAGE (METAL) | HAMMERED IN, LAYERED STEEL, IRON SUPPLEMENT, HAND-ME-DOWN |
+| OUT OF OFFICE (BLOOM) | MEND, STAND FIRM, BLOOM BURST, RESTORE |
 | CORE CARRIER | BRACE, INTERCEPT, NEST EGG, PUSHBACK |
 | TOXIC CARRIER | HAZMAT, SEEP, EXPIRATION DATE, BAD BATCH |
 | ELECTRIC CARRIER | KINDLE, LIVE FEED, CAPACITOR, AMPED |
@@ -830,11 +833,46 @@ The owner's ask: "add the water robot in the purification chamber area of the se
 - **Code:** `js/circuit.js` `CIRCUIT.ask`, `_ciAskTick`, `circuitAsking`; the foot, `js/dialogue.js` `opts.foot`. The distances and words: the agent's, provisional.
 - **Checked:** `tests/circuit.js` THE ROBOTS TALK FIRST, `tests/arenabots.js`, `tests/healbay.js`.
 
-### 2.16 The robots above the Carriers explain themselves (the owner, 2026-12-29; **Implemented**, branch `claude/start-game-project-HSh7Z`, build `2026-12-29g`, not on main)
+### 2.16 The Carriers in the Main Hallway, their door and their new bodies (the owner, 2026-12-29; **Implemented**, branch `claude/zen-cerf-3m8mq5`, not on main)
+**The owner's words:**
+- "So in these carrier guys are going to be only in the main hallway but only intermittently so there's gonna be a doorway back near the observatory tower and that doorway is now going to be the entrance for these guys and they're gonna come out as you progress so once you beat the two that are out they'll they'll go in one one after another after you defeat them and be replaced by the other one".
+- On the plan of the floor they circled the west wall of the Way to the Observation Deck for the door, and crossed out the hallway's corner by the pool, where the agent had begun.
+- "They don't need to have faces, but they do need to have a unevolved follower pop out of his little 3 cases up top, and then kind of look, kind of squirm, not squirm, but investigate around curiously at the battle, and then hop back inside the thing." "The followers need to be the actual top of these little nodes that are on top of the robot".
+- "Like a Mars Rover [...] in the slightest sense [...] little tools and stuff on the sides maybe look a little bit like R2-D2"; then "scrap the only Mars Rover wheels idea each of the different elements needs to move around in a elemental way so the ice carrier is an elemental puck and the fire one is maybe like hovering jet".
+- "Just leave toasty alone and polished these." "I don't like the visual design of the ice puck, but I also don't like how you're skipping a cool design where the floor is warped in with the flux car".
+
+**Who is out** (`js/circuit.js` `CIRCUIT.hall`; `tests/arenabots.js`):
+- All six Carriers (TOASTY, ICE, CORE, TOXIC, ELECTRIC, FLUX) are the Main Hallway's, **two out at a time**; the others wait behind their door. The first two are TOASTY and the ICE CARRIER, whom the tutorial needs.
+- **One you beat** stays a few seconds, then goes in by the door, and the first still waiting comes out by it and settles on a spot of its own in the hallway. After the last, round again.
+- A loss, or RUN, changes nobody's place.
+- **On its way** a Carrier cannot be asked or challenged. Nobody goes through while a battle, a challenge, a panel or a line of dialogue is on.
+- **In the tutorial** nobody new comes out: only its two matches' Carriers. One whose egg waits for you stays out until you have chosen.
+- **The save** keeps the line (`crob.line`); loaded, whoever's turn it is stands in the hallway at once. An older save starts the line from TOASTY.
+- **Unchanged:** the decks, levels, prizes, shards and stages (§2.12, §2.13). CORE, TOXIC, ELECTRIC and FLUX still share one stage and move up together; the notice now names them in place of THE ARENA.
+- **The agent's reading, PROVISIONAL:** the order; round again after the last; a rematch waits for its turn to come round; the pace and the waits.
+
+**The door** (`view3d/carrierdoor.js`): on the wall the owner circled, flat against it as the game draws it (snapped to half tiles; the first try followed the plan's line and stood off it: "The door isn't quite fixed on the wall", the owner, 2026-12-29), a white frame in the Carriers' shell with three small cups on top, a slatted shutter that rolls up, lamps that turn from teal to amber while somebody goes through. The palm that stood before it is one hex further along (`tools/hexfloor.js`). It is drawn by the 3D view only.
+
+**The bodies** (`view3d/robot.js` `view3dCarrier`; the sheet `../design/robots/carriers.png`, made by `../design/robots/render-carrier.js`): one body for the five, with a claw arm, canisters, a dish, a pack and an antenna, its three cups topped by three followers; and a way of moving each:
+
+| Carrier | It moves on |
+|---|---|
+| ICE | a smooth, polished ice puck, frost spreading where it stands |
+| CORE | six heavy rover wheels |
+| TOXIC | a foot of slime |
+| ELECTRIC | nothing: a coil, over its own sparks |
+| FLUX | nothing: over a hole that bends the real floor in (`VIEW-3D.md`) |
+| TOASTY | his jets, as he was: his body was not touched |
+
+- **In a battle**, every fifteen seconds or so, one of its three wakes, climbs onto its cup's rim, looks round the fight four ways, once on its toes, and climbs back in (`view3dPeek`). It is only to look at: it changes nothing.
+- **Kept clear:** the robot's place on the battle's stage has no furniture on it (`BATTLE-STAGE.md`).
+
+**Superseded by this:** the arena's rim walk ("Arena rim, they roam", 2026-12-18, §2.12); "Fire: Server Room" and the Ice Carrier in the Experiment Lab (2026-12-06).
+### 2.17 The robots above the Carriers explain themselves (the owner, 2026-12-29; **Implemented**, branch `claude/start-game-project-HSh7Z`, build `2026-12-29n`, not on main)
 
 - **The owner:** "OK, I'm I'm going to have the robots that are not the carriers. The one above the ones above the carriers and these are like the more advanced robots. I want them to begin explaining their moves like with their cards and how their place style is in clever ways as they as you battle them whenever the battles play out the cards are revealed one by one if they trigger a instinct and mention instinct".
 - **Asked in question boxes, the owner's picks:**
-  - Which robots: **"Those four, and any robot above the Carriers later"** (BRAK, SUDS, GRAVEL, SIR SALVAGE; the Carriers stay quiet).
+  - Which robots: **"Those four, and any robot above the Carriers later"** (BRAK, SUDS, GRAVEL, SIR SALVAGE; the Carriers stay quiet). **OUT OF OFFICE**, BLOOM's robot in the Casino, came to main the same day (build `2026-12-29m`, another session's): she is a robot above the Carriers, so she has her lines too.
   - Where it shows: **"A speech line by the robot's name at the top"** (passed over: a bubble over the creature; the talk box at the bottom).
   - The pace of the reveal: **"Tap to continue"** (passed over: automatic with a short pause).
   - How much: **"Explain a card the first time, then keep it short"**.
@@ -844,7 +882,7 @@ The owner's ask: "add the water robot in the purification chamber area of the se
   - Of when it waits: **"I mean, it shouldn't just be cards. It should be like why they saved up for an attack or why now is the opportune time to use their ultimate"**: so its moves are explained too. When it waits was not answered: the agent's, provisional: it waits for a tap only the first time a thing is explained in a battle.
 - **What is built** (`js/circuittalk.js`; hooks in `js/circuitcards.js` and `js/cardbattle.js`):
   - **Who:** every robot of the Circuit that is not a Carrier and has its lines. Never in the tutorial's lesson matches.
-  - **What it says:** its play style, once, as its first creature acts; each card it plays, as it is played; whom it goes for and why; a block, hurt or on guard; its saving for SINKHOLE, with the real cost and what it holds; its Ultimate and its Secondary and why now (it can pay, and how many of yours it takes in: the rule its plan casts by); and its Instinct, as a card and its deed pay, the archetype named (and three archetypes in a round).
+  - **What it says:** its play style, once, as its first creature acts; each card it plays, as it is played; whom it goes for and why; a block, hurt or on guard; its saving for SINKHOLE, with the real cost and what it holds; its Ultimate and its Secondary and why now (it can pay, and how many of yours it takes in: the rule its plan casts by; a Technician's tool, which takes in nobody, is said as a tool); and its Instinct, as a card and its deed pay, the archetype named (and three archetypes in a round).
   - **True:** each line says what the card does, as its face says, and the reason the robot's plan really plays it for (the conditions in `js/circuitcards.js`). A card with no line of its own is said by its own face's words.
   - **One by one:** each is shown alone, in the robot's voice by its name under the turn's banner, its card beside it (`../design/battle/robottalk/`). The first time in a battle it is said in full and the battle's turns wait for a tap, anywhere; said again, it is a short call that passes by itself.
   - **SKIP TO END** (the play-out's own button) skips the talk for the rest of the round. `?talk=off`: no talk; `?talk=auto`: nothing waits. Nothing waits where no finger can tap (a test's page, an automated browser).
@@ -858,6 +896,7 @@ The owner's ask: "add the water robot in the purification chamber area of the se
     - SINKHOLE, and why now: "Two of yours close enough for one hole. That's what I saved for. SINKHOLE."
     - Its Ultimate, and why now: "{MOVE}. Paid for, and it catches {N} of yours. Now."
     - Its Secondary: "{MOVE}. I can pay for it, and it takes in {N} of yours."
+    - A Technician's tool: "{MOVE}. A tool, not a blow. I can pay for it, so it goes down now."
     - A card it has explained already: "{CARD}. Again."
     - A card with no line of its own: "{CARD}. {FACE}"
     - Its Instinct, the first time: "{ARC} card, and the deed to match. That's Instinct. Mine goes up, and more Instinct is more cards a round."
@@ -881,6 +920,7 @@ The owner's ask: "add the water robot in the purification chamber area of the se
     - Saving energy for its Ultimate: "I am keeping this energy for now: {COST} for the big one, and I hold {HAS}."
     - Its Ultimate, and why now: "{MOVE}. It is paid for, and it takes in {N} of yours. Now seems the moment."
     - Its Secondary: "{MOVE}. I can pay for it, and it takes in {N} of yours."
+    - A Technician's tool: "{MOVE}. A tool rather than a blow. I can pay for it, so down it goes."
     - A card it has explained already: "{CARD}, once more."
     - A card with no line of its own: "{CARD}, if I may: {FACE}"
     - Its Instinct, the first time: "And there: {AN} {ARC} card and the action that goes with it. That is how Instinct rises, you know. Mine just did."
@@ -904,6 +944,7 @@ The owner's ask: "add the water robot in the purification chamber area of the se
     - Saving energy for its Ultimate: "Not spending. The big one costs {COST}. Got {HAS}."
     - Its Ultimate, and why now: "{MOVE}. Paid up, and {N} of yours in it. Go."
     - Its Secondary: "{MOVE}. Paid for. {N} of yours in it."
+    - A Technician's tool: "{MOVE}. Tool, not a hit. Paid for. Down it goes."
     - A card it has explained already: "{CARD}. Again."
     - A card with no line of its own: "{CARD}. {FACE}"
     - Its Instinct, the first time: "{ARC} card, {ARC} done. That's Instinct. More Instinct, more cards."
@@ -929,6 +970,7 @@ The owner's ask: "add the water robot in the purification chamber area of the se
     - Saving energy for its Ultimate: "I spend not this energy yet: the great blow asketh {COST}, and I hold {HAS}."
     - Its Ultimate, and why now: "{MOVE}! 'Tis paid for, and {N} of thine stand within it. The hour is come."
     - Its Secondary: "{MOVE}! I can pay its price, and {N} of thine stand within it."
+    - A Technician's tool: "{MOVE}! A tool, not a blow. I can pay its price, and so I use it."
     - A card it has explained already: "{CARD}, anew!"
     - A card with no line of its own: "Behold, {CARD}! {FACE}"
     - Its Instinct, the first time: "Mark it well: {AN} {ARC} card, and the deed done true. Thus riseth mine Instinct, and with it my hand of cards."
@@ -948,8 +990,32 @@ The owner's ask: "add the water robot in the purification chamber area of the se
     - BATTERING RAM: "BATTERING RAM. He striketh harder for every PLATE he weareth, and keepeth them all."
     - SHRAPNEL: "SHRAPNEL. His PLATES fly off as blows, thou BLEEDEST, and a card is burned from thy deck."
     - HOLD THE LINE: "HOLD THE LINE. The next blow upon each of mine doth no harm."
+  - **OUT OF OFFICE**
+    - Its play style (once, as its first creature acts): "I'll tell you how I dance, love: I mend my hurt ones first, and I'm in no hurry. We strike when everyone feels well."
+    - Whom it goes for: "{T} is the nearest to us all. So that's who we dance with."
+    - A hurt creature blocks: "This one's hurt, love. It blocks while I see to it."
+    - A creature on guard blocks: "Two of yours can reach this one. It keeps its guard up."
+    - Saving energy for its Ultimate: "I'm keeping this energy, love: {COST} for the big number, and I hold {HAS}."
+    - Its Ultimate, and why now: "{MOVE}. It's paid for, and it takes in {N} of yours. Now's the moment, love."
+    - Its Secondary: "{MOVE}. I can pay for it, and this is where it does the most."
+    - A Technician's tool: "{MOVE}. A tool, love, not a blow. I can pay for it, so I use it now."
+    - A card it has explained already: "{CARD}, again, love."
+    - A card with no line of its own: "{CARD}, love. {FACE}"
+    - Its Instinct, the first time: "There: {AN} {ARC} card, and the thing it's for really happened. That's Instinct, love. Mine went up, and I draw more for it."
+    - Its Instinct after that: "{ARC}. Instinct, love."
+    - Three archetypes in a round: "Three kinds of card in one round. A little more Instinct."
+    - MEND: "MEND. My most hurt one within three hexes gets a quarter of its health back. I heal before I hit."
+    - CLEANSE: "CLEANSE. Every harmful status off the one of mine that has the most."
+    - RESTORE: "RESTORE. All of mine heal a tenth, and each gains 1 energy."
+    - STAND FIRM: "STAND FIRM. My most hurt one cannot drop below 1 health until its next turn. Nobody leaves the dance early."
+    - HEAVY BLOW: "HEAVY BLOW. Half again as hard, and a little shove."
+    - FINISH: "FINISH. You're under a third of your health, love. Double damage."
+    - BLOOM BURST: "BLOOM BURST. Each of mine beside the one it hits heals a tenth."
+    - PERENNIAL: "PERENNIAL. All of mine heal for every card that has gone back into my deck this battle."
+    - HEAVY PETAL: "HEAVY PETAL. Hits harder for every card that has gone back into my deck this battle."
+    - HOLD THE LINE: "HOLD THE LINE. The next hit on each of mine does no damage."
 - **Not built, for the owner:** a line for each form's Secondary and Ultimate by name (one line serves all of a robot's, with the attack's name in it; SINKHOLE has its own); GRAVEL's energy gathered on GRINDSTONE for FEEDING FRENZY is not said; the play-out's own captions beside it say the same card in plain words; the line is not spoken aloud.
-- **Verified:** `tests/circuittalk.js` (8 checks). In a real browser, a battle with BRAK: his style line under the banner, the battle held over 600 frames, a real tap anywhere bringing the next line, a card's line with its card beside it. **Not verified:** on an iPad; SUDS, GRAVEL and SIR SALVAGE in a browser (their lines read in a headless battle); how it feels over a whole fight.
+- **Verified:** `tests/circuittalk.js` (8 checks). In a real browser, a battle with BRAK: his style line under the banner, the battle held over 600 frames, a real tap anywhere bringing the next line, a card's line with its card beside it. **Not verified:** on an iPad; SUDS, GRAVEL, SIR SALVAGE and OUT OF OFFICE in a browser (their lines read in a headless battle); how it feels over a whole fight.
 
 ## 3. How it fits the new card system
 ### 2.11 The Challengers' own options (the agent's drafts, 2026-12-04; **approved as drafted by the owner the same day**: "Good as drafted", `DEALT-CARDS.md` §6.4.73; the numbers and the Instinct levels provisional; nothing built)
@@ -1050,7 +1116,7 @@ The owner's ask: "add the water robot in the purification chamber area of the se
 - **DRAW, MULTIPACK and the Electric cards** (the owner, 2026-12-26: "build Electric"; build `2026-11-17xp`, `CARD-REDESIGN.md` §6.4): **matched.** The Electric Carrier draws from its own deck with CAPACITOR, KINDLE, ATTUNE and LIVE FEED (the log says how many, not which), its second MOREWATT! card of a round costs 1 less (every robot's does, TEAM cards too), its CHAIN REACTION counts its own cards of the round. **When, the agent's, PROVISIONAL** (`js/circuitcards.js` `_ccGather`, `_ccMods`): in that section. Each stage holds as many cards as before. **The gap:** JOLT, as before: in no robot's deck, a GLITCH takes on none of your followers.
 - **SAVE, WARRANTY and the Core cards** (the owner, 2026-12-26: "build Core"; build `2026-11-17yk`, `CARD-REDESIGN.md` §6.6): **matched.** Every robot has SAVE and WARRANTY. The Core Carrier plays PUSHBACK, BRACE, ELEMENTAL BLOCK and BASTION on its forms' blocks (`_ccGuardPick`, `circuitCardsBlock`), SHIELD WALL and INTERCEPT before anyone acts (`circuitCardsNow`), QUAKE and NEST EGG. **Gaps:** no robot plays OPEN STANCE, CATCHWIRE, COUNTER, PERFECT BLOCK, COVER, STAND FIRM or OPEN CIRCUIT, and none has them in its deck.
 - **TRADE, NEVER HERE and the Flux cards** (the owner, 2026-12-27: "Build"; build `2026-11-17yr`, `CARD-REDESIGN.md` §6.7): **matched.** The Flux Carrier trades with LOST AND FOUND and SWAP, plays PHASE SWAP, and plays its cards out of its discard pile, one a round, DEJA VU thrown there on purpose; SUDS plays its ELSEWHERE cards from its pile too (`_ccHereUp`, `_ccTradePick`, `_ccSwapOut`). **Gaps:** no robot plays SMOKE STEP, BAIT, CATCHWIRE, WARP FIELD, THIN AIR or RIPTIDE CURRENT, and none has them in its deck.
-- **A RECYCLE you pick, PERENNIAL and REFILL on HONEYBANE's heals** (the owner, 2026-12-27: "build Blossom"; build `2026-11-17yw`, `CARD-REDESIGN.md` §6.8): **a gap, not built.** No robot has a BLOSSOM card in its deck, so none picks what goes back, heals by what went back, or REFILLs a heal. A robot's own deck does lose cards to your HANDOFF. A BLOOM robot (§2.8, WARDEN) is a character of its own, to be interviewed first; it would then be taught these.
+- **A RECYCLE you pick, PERENNIAL and REFILL on HONEYBANE's heals** (the owner, 2026-12-27: "build Blossom"; build `2026-11-17yw`, `CARD-REDESIGN.md` §6.8): **a gap, not built; in part closed 2026-12-29** (OUT OF OFFICE holds MEND, RESTORE, CLEANSE, STAND FIRM and others and heals by them; she does not pick what goes back into her deck, and SECOND SPRING, EARLY BLOOM and LATE BLOOM are in no robot's deck). *Before:* No robot has a BLOSSOM card in its deck, so none picks what goes back, heals by what went back, or REFILLs a heal. A robot's own deck does lose cards to your HANDOFF. A BLOOM robot (§2.8, WARDEN) is a character of its own, to be interviewed first; it would then be taught these.
 - **DIG and GROUND's cards** (the owner, 2026-12-27: "build Ground"; build `2026-11-17zf`, `CARD-REDESIGN.md` §6.9): **matched for Brak**, by the same code as yours: PAY DIRT (what he digs is in his next hand; since 2026-12-27 from both discard piles, yours too), TREMOR STEP, CAVE-IN, the OVERLOAD on it and on PLANTED FEET and UPHEAVAL. He plays CAVE-IN seldom (his energy is saved for SINKHOLE). **A gap:** no robot's deck holds DIRTY WORK, GOLD RUSH, UPHEAVAL or LOOSE EARTH; a robot would judge the first two rightly if it held them (`_ccMods`).
 - **SIR SALVAGE holds METAL's cards** (build `2026-11-17zs`): PRECISION CUT and BLOOD THINNER in his first two decks, all FORGE in his last two. **A gap:** ASSEMBLY LINE, a RESONANCE card, is in no robot's deck.
 - **METAL's nine cards** (the owner, 2026-12-28: "METAL CARDS: build them now"; build `2026-11-17zq`, `CARD-REDESIGN.md` §6.11): **matched in the rules**, by the same code as yours (`js/forge.js`): a robot's forms wear PLATES, seen on their labels. When each is played is the agent's, provisional: HAMMERED IN and BLOOD THINNER by a form that cannot strike; SHRAPNEL with three PLATES or more and two of yours near; IRON SUPPLEMENT when hurt; BATTERING RAM with two or more; HAND-ME-DOWN to a hurt form yours can come at. **A gap:** no robot holds them, which wait for SIR SALVAGE's decks, with his design; and no robot plays a RESONANCE card (as before), so none would play ASSEMBLY LINE, though yours counts for its PLATES too.
@@ -1167,6 +1233,7 @@ The owner's ask: "add the water robot in the purification chamber area of the se
 - **The tactic playtest's fixes** (2026-12-06, `TACTIC-PLAYTEST.md`, `INSTINCT-BATTLES.md` §9.26; the working tree after build `2026-11-17id`, not stamped): an ACTION card refused by name once its follower's turn is taken ("FOCUS IS ITS TURN"), a MODIFY card refused where it would be wasted, FOCUS and the other waiting effects shown on the plate and in a prompt, and four cards fixed for one thing a turn (TAG TEAM on a FOCUSED follower, VIRULENCE's three turns, CHARGE's walk, STALK's hit). **Nothing to match on the robots' side yet:** its forms play no tactic cards (the RI gap above); when they do, the same rules hold for them (one thing a turn, a waiting effect kept to its next turn).
 - **A MODIFY card's spark** (2026-12-19, build `2026-11-17lm`; `INSTINCT-BATTLES.md` §9.36, the owner: "I like the pixel dust"): **matched on the robots' side in the same work:** a robot's MODIFY cards go on its form's hit at its slot (`js/circuitcards.js` `circuitCardsSlot`), and that form's hex sparks then, as yours does when you lay one. Its plan sparks nothing (it is secret). `tests/cardbattle.js`.
 - **THE PROS/CONS SET** (the owner, 2026-12-22, `PROS-CONS-CARDS.md`; branch `pros-cons-cards`, not stamped): 19 drawback cards, **player pools only by the owner's direction — none is in a robot deck** (`CIRCUIT_DECKS`), so no robot plays one. **Matched where it bears on the robots' side:** the both-sides hooks read robot forms — CROSSCURRENT's +20% matching energy and both bank caps −1, THIN AIR's +15% damage and −10 single-target ACCURACY, OPEN CIRCUIT's bank cap +1 and hand cap −1 (the robot's holder reads `_cbBankCap` and `_cbHandMax`), MISWIRE/AFFINITY detection through a form's mods on it, and the shared rolls (`_cbRolls`). **The gap, by direction, not omission:** a robot never plays OVERDRAFT, PACE TRADE, SHOULDER TO SHOULDER, the markers, the block cards or the three RESONANCE cards, and its planner's hit-chance estimate does not yet read THIN AIR. **When the owner wants them on the robots' side:** the cards go into `CIRCUIT_DECKS` by style and the planner learns debt, order trades and the wire.
+- **The companies' challenges, nothing to match** (2026-12-28, build `2026-11-17zz`, `CARD-REDESIGN.md` §5.2): a sponsor, its challenges, shards and lower prices are the player's, outside the battle; no rule of a battle changed.
 - **RESONANCE, the Mages' set** (the owner, 2026-12-07: "I want resonance now"; `FIELD-SPELLS-DRAFT.md` As built, `INSTINCT-BATTLES.md` §9.28; the working tree after build `2026-11-17il`, not stamped): seven cards whose effect lasts the battle, for both sides, one on the field at a time. **Matched where it bears on the robots' side:** the field works on a robot's forms as on yours (EMBER FORGE's +35% on a fire form's blows, not a Brawler form's; GREENHOUSE's +35% on a heal on one of them), and the field's state names whose card it is (`cardBattleResonance().side`, "foe" for a card of theirs) and `cardBattleResonancePlay(by, id)` takes a form of theirs as the one who plays it. **The gap, still open:** a robot's forms play no tactic cards (stage RI), so no robot puts a resonance on the field yet, and the five discounts reach nobody of theirs (they pay no energy). **When they do:** a robot's Mage form plays its element's resonance by your rules (2 of its element; a form of another class 3, 2 of it and 1 any), it is that form's turn, and it replaces the one on the field, yours or theirs (and yours replaces theirs).
 
 ## 5. Open questions (for the owner)

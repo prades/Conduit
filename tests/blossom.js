@@ -35,7 +35,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         globalThis.__mine = () => cardBattleActive() && !!_cb.turn && _cb.turn.who === 'you' && !_cb.playing;
         /* a battle of cards with the TOXIC CARRIER (or the robot __who names), yours a Brawler, a Mage and a Technician, everyone hard to fell; on your first round */
         globalThis.__go = (deck) => { if (cardBattleActive()) cardBattleReset(); __forms(); if (deck) { deckReset(); energyReset(); const i = deckNew('T'); for (const k in deck) { if (deckKeyKind(k) === 'energy') energyAdd(deckKeyId(k), deck[k]); else tacticAdd(deckKeyId(k), deck[k]); for (let n = 0; n < deck[k]; n++) deckAdd(i, k); } deckUse(i); } __fight(globalThis.__who || 'carrier_flux'); for (const u of _cbSquad().concat(_cb.foes)) u.health = u.maxHealth = 1e6; return _cb; };
-        globalThis.__fight = id => { for (let k = 0; k < 4; k++) { if (circuitChallenge(id, true) && __steps(3000, __mine)) return true; __steps(400, () => false); } return false; };   /* (a robot just fought is not ready at once) */
+        globalThis.__fight = id => { for (let k = 0; k < 4; k++) { if ((circuitHallPut(id), circuitChallenge(id, true)) && __steps(3000, __mine)) return true; __steps(400, () => false); } return false; };   /* (a robot just fought is not ready at once) */
         globalThis.__forms = () => [['quillstone', 'fire', 'brawler'], ['rotshard', 'toxic', 'sniper'], ['igloo', 'ice', 'camper']].forEach(([e, el, r], i) => { const f = followers[i]; if (!f) return; f.role = r; f.evolved = e; f.element = el; f.dead = false; f.health = f.maxHealth = 1e6; });
         globalThis.__on = H => [...H.en.on.values()].reduce((n, L) => n + L.length, 0);
         globalThis.__all = H => { const D = _cbDiscardOf(H); return _cbPileLeft(H) + _cbPileHandN(H) + D.energy.length + D.tactic.length; };
@@ -117,14 +117,16 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         const r = J(`['second_spring', 'perennial'].map(id => [tacticIs(id), tacticType(id), cardMakerOf(id), !!CARD_INFO_TACTIC[id], !!IMG_GOODS[id], tacticCost(id), tacticElement(id), tacticStacker(id)].join('/')).join()`); same(r, 'true/action/honeybane/true/true/1/blossom/false,true/action/honeybane/true/true/2/blossom/true', 'new');
         same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'blossom' && CARD_CHANCE[k].burns).sort()`).join(), 'early_bloom,second_spring', 'burned'); same(J(`['second_spring', 'early_bloom', 'handoff'].map(id => cardInfo({ k: 'tactic', id }).words.map(w => w[0]).join('/'))`).join(), 'RECYCLE,RECYCLE,BURN', 'explained');
     });
-    check('no robot plays a BLOSSOM card (docs/FACILITY-CIRCUIT.md §4: the gap written there)', () => { same(J(`Object.keys(CIRCUIT_DECKS).filter(k => JSON.stringify(CIRCUIT_DECKS[k]).match(/"(second_spring|perennial|early_bloom|handoff|mend|cleanse|restore|bloom_burst|late_bloom)"/))`).join(), '', 'none'); });
+    check('BLOSSOM cards are in one robot\'s deck, OUT OF OFFICE\'s; the ones whose RECYCLE is picked or whose heal waits are in none (docs/FACILITY-CIRCUIT.md §4: the gap written there)', () => {
+        const who = re => J(`Object.keys(CIRCUIT_DECKS).filter(k => JSON.stringify(CIRCUIT_DECKS[k]).match(/"(${re})"/))`).join();
+        same(who('mend|cleanse|restore|bloom_burst'), 'outofoffice', 'hers'); same(who('second_spring|early_bloom|late_bloom'), '', 'the gap'); });
 
     group('ON THE SCREEN (a real browser)');
     for (const size of ['1180,820', '1024,768']) {
         const r = realPage(`(function () { var out = {}, Q = function (s) { return document.querySelector(s); }; function done() { var p = document.createElement('pre'); p.id = '__tc'; p.textContent = JSON.stringify(out); document.body.appendChild(p); }
  function step(n) { VIEW3D.view.dry(true); for (var i = 0; i < n; i++) _simStep(false); VIEW3D.view.dry(false); } function see() { if (_cf) { _cf.key = ''; _cf.up = null; } cardBattleScreen(); }
  function go() { try {
-    gameState.running = true; for (var i = 0; i < 2500 && !(cardBattleActive() && _cb.turn && _cb.turn.who === 'you'); i++) { if (i === 5) circuitChallenge('carrier_flux', true); if (i % 50 === 0) step(50); else _simStep(false); }
+    gameState.running = true; for (var i = 0; i < 2500 && !(cardBattleActive() && _cb.turn && _cb.turn.who === 'you'); i++) { if (i === 5) circuitHallPut('carrier_flux'), circuitChallenge('carrier_flux', true); if (i % 50 === 0) step(50); else _simStep(false); }
     out.on = cardBattleActive(); var f = _cbSquad()[0]; _cb.popPick = f; _cb.tc.hand = ['second_spring', 'perennial', 'early_bloom', 'handoff', 'mend', 'cleanse']; _cb.en.hand = []; _cb.en.on.set(f, ['blossom', 'blossom', 'blossom']); _cb.tc.used = ['finish', 'finish', 'mark', 'bait']; _cb.en.used = []; _cb.pile = []; _cbPileSync(_cb); cardPileMark(_cb); _cb.tc.home = 2; _cbRefresh(); see();
     function up(id) { if (_cf) { _cf.key = ''; _cf.up = null; } cardBattleScreen(); var c = Q('#cbFan .cf-card[data-id="' + id + '"]'); c.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 0, clientY: 0, pointerId: 1 })); window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 0, clientY: 0, pointerId: 1 })); cardBattleScreen(); return Q('#cbFan .cf-card[data-id="' + id + '"]'); }
     out.fit = _cb.tc.hand.map(function (id) { var x = Q('#cbFan .cf-card[data-id="' + id + '"] .fc-fx'); return id + ':' + (x.scrollHeight - x.clientHeight <= 1); }).join(' ');

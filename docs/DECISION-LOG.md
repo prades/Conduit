@@ -12,6 +12,45 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: a card sells for 6% of its price (2026-12-29, build `2026-12-29m`)
+- **The owner:** "Push yes", to the asked 6%. *Supersedes* the 10% of 2026-12-05 (the agent's, provisional).
+- **Why:** a box sold card by card paid for itself. `CARD-SHOP.md`, `CARD-MARKET.md` §4, `tests/market.js`.
+
+## DECISION: the Carriers live in the Main Hallway, two out at a time, through a door of their own (2026-12-29, build `2026-12-29g`)
+- **The owner:** "only in the main hallway but only intermittently"; "a doorway back near the observatory tower"; "once you beat the two that are out they'll they'll go in one one after another after you defeat them and be replaced by the other one". The door's spot: circled by them on the plan, the hallway's corner by the pool crossed out.
+- **And their bodies:** each moves in its element's own way; the unevolved followers are the tops of their cups and climb out to look round; TOASTY left alone.
+- **Superseded:** "Arena rim, they roam" (2026-12-18); "Fire: Server Room", the Ice Carrier in the Experiment Lab (2026-12-06).
+- **The agent's, provisional:** the order, round again after the sixth, the pace and waits. `FACILITY-CIRCUIT.md` §2.16.
+
+## DECISION: company reputation is a ladder, worked on by a deck's sponsor (2026-12-28, build `2026-11-17zz`)
+- **The owner,** by question box: "A ladder", "Only your sponsor's", "On the deck screen"; and "All card packs are company packs, down stairs you can buy repackaged packs from a dealer underground".
+- **Passed over:** a board that refills, one big ask at a time; every company's challenges at once, the sponsor's paying double; a shop tab, a person from each company.
+- **Then, of the first list:** "I think these are good challenges, but I would like something easier", healing with the company's cards and gathering energy the examples; of the second: "build the company challenges".
+- **The agent's, provisional:** the minimum of 8 cards, 5% a level, the shards, the words. `CARD-REDESIGN.md` §5.2.
+
+### 2026-12-29 — Tap an enemy, right for everyone: a first-battle hint, names, a blinking health bar, steel buttons, and a creature that tells you about Instinct
+- **The owner** ("Interview me so this is right for everyone, loooks good so far"; four question boxes): "First-battle hint", "Name over the card", "Show it on their health", "Steel icons + words"; then of a MOVE: "your creature will tell you if you gain instinct by moving there by if they have question marks, they gain no instinct". Build `2026-12-29l`, branch `claude/friendly-thompson-w581x0`.
+- **END TURN is emphasized only when nothing is left:** "whenever you've completed actions for all your creatures and used up any free or usable cards"; "Not shining but emphasized". Energy cards do not count (the agent's, provisional: they go to the bank by themselves).
+- **Supersedes:** the glass boxes of UNDO, FORFEIT and END TURN (steel icons with words; the button says SURRENDER, as the page after it did already); END TURN large as soon as every move is made (2026-12-26).
+- **Why:** a new player was never told an enemy can be tapped, nor what the emblems mean, nor what an attack is worth before END TURN.
+- **The rule unchanged:** the blink and the "!" and "?" only tell what the game's rules would do now. The blink is a best guess; it says nothing of a face-down card.
+- **The agent's, provisional:** the Crystal's words, the blink's look, the "!" gold and "?" steel, how long they stay. `INSTINCT-BATTLES.md` "Pick the enemy first"; `UI-STYLE.md`; `FACILITY-CIRCUIT.md` §0.T.
+
+### 2026-12-29 — TOO FAR: WALKS CLOSER, not MOVES IN FIRST
+- **The owner:** "When it says moves in first, it kind of sounds like it's going to attack first." An attack out of reach only walks closer that round, so that is what it says, the same words everywhere (`js/cardbattle.js` `CB_TOO_FAR`). Build `2026-12-29l`. The words are the agent's, provisional; the rule is unchanged.
+- **Supersedes:** MOVES IN FIRST (2026-12-05 on) and ATTACKS · MOVES IN FIRST (2026-12-28).
+
+### 2026-12-29 — An emblem for each type of attack; BLOOM a flower, ROCK a stone pile, METAL ingots
+- **The owner:** "Now switch out those ugly buttons for some attack style iconography that's designed specifically for each type of attack"; "The icons for rock, metal and bloom all seem off to me", then of three ideas each "A: open flower", "C: stone pile", "B: ingots". Build `2026-12-29l`, branch `claude/friendly-thompson-w581x0`.
+- **Supersedes:** the glass plates and boxed marks of build `2026-12-29b`; BLOOM's sign of three square crystals (approved 2026-11-08), ROCK's upside-down pyramid and METAL's diamond blade (the agent's, provisional).
+- **The agent's, provisional:** the emblems' shapes and look, that they take the element's light, which buttons were meant. `INSTINCT-BATTLES.md` "Pick the enemy first"; `UI-STYLE.md` "The glass icons".
+
+### 2026-12-29 — Tap an enemy: the creature first, walk-ups shown, strong or resisted, then the next creature
+- **The owner** ("Let's work on that", of pick the enemy first; four question boxes): "Creature first", "Show walk-up attacks", "Strong or weak mark", "Continue with the next one". Build `2026-12-29b`, branch `claude/friendly-thompson-w581x0`.
+- **Supersedes** two answers of 2026-12-28: "Only those that can hit it now" (attacks that must walk up are shown too; those that cost too much stay hidden) and the one row of every creature's attacks. Kept: "In the hand's place"; "Order given, then the modify cards".
+- **Why:** three creatures beside an enemy made a row of nine cards nobody could read, and in round 1 there was mostly nothing to show. Whether pick the enemy first stays for good is still the owner's to say.
+- **The rule unchanged:** a creature too far away walks that round and does not hit (`INSTINCT-BATTLES.md`, "Attack if able, else a move"). `INSTINCT-BATTLES.md` "Pick the enemy first".
+
 ### 2026-12-29 — DUSTJAW is a new creature
 - **Decision** (the owner, by interview and seventeen rounds of drafts): the worm is replaced by an insect of chipped grey rock with a car-hood head, SPINE-LEGGED; a Crushing hood chomp; a bulldoze that pushes 2 hexes and hurts more when stopped short; dug in, 30% less damage; SINKHOLE only a pit.
 - **Why:** "he's probably gonna get a re design"; "My followers dont have eyes"; no worm at all.
@@ -33,7 +72,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ### 2026-12-28 — OUT OF OFFICE, BLOOM's robot
 - **Decided by interview** (the owner): a gentle hula dancer, a hologram on a floating disc-shaped computer with a flower lei round it, hanging out in the Casino; she heals first and hits when her followers are well; beaten, she flickers and bows; the first win gives a BLOOM egg and a BLOOM energy card.
-- **Status:** designed in part; her body draft C, made of petals, and a little of an auto-reply in her voice (the owner, 2026-12-29); nothing built.
+- **Status:** designed in part; her body draft C, made of petals, and a little of an auto-reply in her voice (the owner, 2026-12-29). **In the players' game since build `2026-12-29i`** ("OUT OF OFFICE: build her"; shown her, "Push"), at level 7 ("OUT OF OFFICE: level 7"); a save that has BLOOM gets shards in place of the egg ("OUT OF OFFICE: shards instead"); her lines the agent's drafts ("OUT OF OFFICE: draft them").
 - **Source:** `CONVERSION.md` §15.
 
 ### 2026-12-28 — GLYPH's cards: real ruins behind the gem, and the shape of a card

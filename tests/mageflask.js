@@ -156,9 +156,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         o.steps = __steps(900, () => !_cb.turn || _cb.turn.f !== mage); o.open = !!s.open; o.nearer = d0 - Math.hypot(mage.x - c[0], mage.y - c[1]);
         o.round = __yourRound(); const card = cardBattleCards(mage).find(x => x.kind === 'basic'); o.ready = !!(card && card.ready);
         cardBattleReset(); return o; })()`);
-    check('a flask out of the Mage\'s sight: its card says MOVES IN FIRST and is its order; at END TURN its turn is the walk toward it, the flask untouched, and the card ready in the next round (the owner, 2026-12-06: "Walk toward it", as for an enemy out of reach, §2.39)', () => {
+    check('a flask out of the Mage\'s sight: its card says TOO FAR: WALKS CLOSER and is its order; at END TURN its turn is the walk toward it, the flask untouched, and the card ready in the next round (the owner, 2026-12-06: "Walk toward it", as for an enemy out of reach, §2.39)', () => {
         same(far.square, true, 'no square out of its sight in the arena'); same(far.can, false, 'it could shoot it from there');
-        ok(far.preview && far.preview.ok === 'walk' && /MOVES IN FIRST/.test(far.preview.text), 'the word: ' + JSON.stringify(far.preview)); same(far.aura, false, 'lit as a shot now');
+        ok(far.preview && far.preview.ok === 'walk' && /TOO FAR: WALKS CLOSER/.test(far.preview.text), 'the word: ' + JSON.stringify(far.preview)); same(far.aura, false, 'lit as a shot now');
         same(far.order, true, 'not ordered'); same(JSON.stringify(far.orders), '["basic:hazard_x1:false"]', 'the orders');
         same(far.end, true, 'END TURN'); same(far.mine, true, 'not its turn'); same(far.kind, 'basic', 'its turn'); same(far.walk, true, 'no walk');
         ok(far.steps < 900, 'its walk never ended'); same(far.open, false, 'the flask went off'); ok(far.nearer > 0.5, 'not nearer it: ' + far.nearer);

@@ -57,9 +57,9 @@ async function boot(search, store, bare) {
     const A = await boot('');
     const { run, J } = A;
     const B = await boot('', null, true);   // (the game as it is: no fixture)
-    check('THE CUT (2026-12-21): in the game the 21 auras are no cards (in no pack, not sold); each owned is paid back once at its sale value (◆15 Refined, ◆25 Precision, ◆35 Prototype); their plumbing stays, worn by no card', () => {
+    check('THE CUT (2026-12-21): in the game the 21 auras are no cards (in no pack, not sold); each owned is paid back once at its sale value (◆9 Refined, ◆15 Precision, ◆21 Prototype); their plumbing stays, worn by no card', () => {
         const r = B.J(`(function(){ const ids = EQUIP_AURAS.map(r => r[0]); return { cards: ids.filter(id => !!EQUIP_CARDS[id] || !!equipCard(id)).length, retired: ids.filter(id => EQUIP_RETIRED[id]).length, vals: ['kindling_band', 'hearth_sigil', 'inferno_crown'].map(equipRetiredValue), sold: shopSinglesKeys().filter(k => ids.indexOf(k) >= 0).length, code: typeof _equipAuraTick === 'function' && typeof equipAurasOf === 'function' }; })()`);
-        same(r.cards, 0, 'an aura is still a card'); same(r.retired, 21, 'retired with their rarity'); same(r.vals.join(), '15,25,35', 'their sale values'); same(r.sold, 0, 'an aura on sale'); same(r.code, true, 'the plumbing');
+        same(r.cards, 0, 'an aura is still a card'); same(r.retired, 21, 'retired with their rarity'); same(r.vals.join(), '9,15,21', 'their sale values'); same(r.sold, 0, 'an aura on sale'); same(r.code, true, 'the plumbing');
     });
 
     group('THE 21 NEW CARDS (their names approved: "Approve all 21")');
@@ -264,11 +264,11 @@ async function boot(search, store, bare) {
             localStorage.setItem(EQUIP.key, JSON.stringify({ v: 1, owned: ['channeling_rod'] })); equipDevSet('all'); shardCount = 0; equipTick(true); o.all = [shardCount, JSON.parse(localStorage.getItem(EQUIP.key)).owned.join()]; equipDevSet(''); return o; })()`);
         same(r.before.join(), '0,1000', 'before the run'); same(r.over, 0, 'with the run over'); same(r.paid, 1000, 'in play'); same(r.all.join(), '0,channeling_rod', '?cards=all');
     });
-    check('it is safe on malformed collections: a refund not a positive number is not believed, one above the most there could be (◆8,000 for the eight cut cards, and ◆105 for the three retired, 2026-12-11) is cut to it, a record not ours or not JSON is an empty collection; nothing throws', () => {
+    check('it is safe on malformed collections: a refund not a positive number is not believed, one above the most there could be (◆8,000 for the eight cut cards, and ◆63 for the three retired, 2026-12-11) is cut to it, a record not ours or not JSON is an empty collection; nothing throws', () => {
         const r = B.J(`(function(){ const o = {}; const due = d => { try { __coll(d); return equipRefundDue(); } catch (e) { return 'THREW ' + e.message; } };
             o.str = due({ v: 1, owned: [], refund: 'lots' }); o.neg = due({ v: 1, owned: [], refund: -5 }); o.huge = due({ v: 1, owned: ['knuckle_wraps'], refund: 1e12 }); o.frac = due({ v: 1, owned: [], refund: 1500.7 });
             o.v2 = due({ v: 2, owned: ['knuckle_wraps'], refund: 4000 }); o.junk = due('{not json'); o.mixed = due({ v: 1, owned: [7, null, 'focus_lens', { a: 1 }, 'focus_lens'] }); o.notArr = due({ v: 1, owned: 'focus_lens' }); o.nul = due('null'); return o; })()`);
-        same(r.str, 0, 'a string'); same(r.neg, 0, 'a negative'); same(r.huge, 8890, 'a huge one (and since 2026-12-21 the cut\'s 25 at their sale values: 4 × ◆65 and the 21 auras, ◆525)'); same(r.frac, 1500, 'a fraction'); same(r.v2, 0, 'not ours'); same(r.junk, 0, 'not JSON'); same(r.mixed, 1000, 'a mixed list (one cut card, twice)'); same(r.notArr, 0, 'owned not a list'); same(r.nul, 0, 'null');
+        same(r.str, 0, 'a string'); same(r.neg, 0, 'a negative'); same(r.huge, 8534, 'a huge one (and since 2026-12-21 the cut\'s 25 at their sale values: 4 × ◆39 and the 21 auras, ◆315)'); same(r.frac, 1500, 'a fraction'); same(r.v2, 0, 'not ours'); same(r.junk, 0, 'not JSON'); same(r.mixed, 1000, 'a mixed list (one cut card, twice)'); same(r.notArr, 0, 'owned not a list'); same(r.nul, 0, 'null');
     });
     check('a run\'s save holding cut cards loads without them: the hand, the cards found, the player\'s slots (an old market shelf in it read past), a follower\'s slots (its bonus gone at once, the slot empty after the tick); a cut card only found pays nothing', () => {
         const r = B.J(`(function(){ __coll({ v: 1, owned: ['ember_plating'] }); __fresh(); shardCount = 0; equipSaveApply({ hand: ['ember_plating', 'knuckle_wraps'], found: ['iron_guard', 'chitin_scale'], player: ['focus_lens', null], credits: 0, shelf: { ids: ['cleaver_arm', 'raw_shard'], left: 100 } });

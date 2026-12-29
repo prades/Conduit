@@ -1,12 +1,12 @@
 // THE CARD SHOP, STAGE 2: SHARDS ONLY, SINGLES, SELLING, THE BOX, THE COUNTER (js/cards.js EQUIP_MARKET and shop*, equipPackOpen's duplicates, equipCreditsTick; js/cardsui.js _cdShopBody, cardShopOpen;
 // js/stations.js STATION_KINDS.card_shop; js/facilitygrow.js hexFloorApply; docs/CARD-SHOP.md §2a and "Stage 2 answered").
-// The owner, 2026-12-06: "Draft it, no credits just shards"; "Sell for less" (buying keeps the market's values, now in shards, and a sale pays a share: 10%, the agent's, provisional); "Build it" (the box six for
+// The owner, 2026-12-06: "Draft it, no credits just shards"; "Sell for less" (buying keeps the market's values, now in shards, and a sale pays a share: 6% since 2026-12-29, the owner's yes; it was 10%); "Build it" (the box six for
 // five, duplicates kept as cards, the rotating shelf gone, the counter's PACKS, SINGLES and SELL); old credits paid out as shards one for one; the shop on the hexagon floor only, the CARDS sheet keeping its SHOP
 // tab without it. Until this stage this file held THE MARKET (◇ credits from a pack's duplicates, a rotating shelf of six): superseded, kept in git's history.
-//   THE NUMBERS   90 / 150 / 250 / 350 / 500 / 650 by rarity, an energy card 90, a tactic card by its rarity, a sale 10%, a box six packs for five
+//   THE NUMBERS   90 / 150 / 250 / 350 / 500 / 650 by rarity, an energy card 90, a tactic card by its rarity, a sale 6%, a box six packs for five
 //   DUPLICATES    an equip card you hold this run cannot be held twice: it pays its sale value in shards; energy and tactic cards are counted, so kept
 //   SINGLES       every card on sale; one bought costs its value in shards and is yours (an equip card kept for good and found; one more energy or tactic card); what cannot be bought
-//   SELLING       10% of its value; the card leaves you (an equip card off the collection, the hand, the found, whoever wore it); a card in a deck must be taken out first
+//   SELLING       6% of its value; the card leaves you (an equip card off the collection, the hand, the found, whoever wore it); a card in a deck must be taken out first
 //   THE BOX       six packs of one set for five's price, opened one after another
 //   OLD CREDITS   a save holding credits pays them out as shards one for one, once, with a line; anything odd is read past
 //   THE SCREENS   (real browser) on ?hexfloor the counter is a station that opens THE CARD SHOP (PACKS, SINGLES, SELL), buying and selling in two taps, the box's six reveals, and the CARDS sheet without a
@@ -130,19 +130,19 @@ function measure(w, h, query) {
     const G = await boot('', {}), run = G.run, J = G.J;
 
     group('1. THE NUMBERS: shards only');
-    await check('no credits and no shelf are left in the game; a card is worth 90 / 150 / 250 / 350 / 500 / 650 shards by rarity, an energy card 90, a tactic card its rarity\'s (BLOCK Unrefined 90, HEAVY BLOW Refined 150); a sale pays 10% (9 to 65); a box is six packs for five', () => {
+    await check('no credits and no shelf are left in the game; a card is worth 90 / 150 / 250 / 350 / 500 / 650 shards by rarity, an energy card 90, a tactic card its rarity\'s (BLOCK Unrefined 90, HEAVY BLOW Refined 150); a sale pays 6% (5 to 39); a box is six packs for five', () => {
         same(J('[typeof equipCredits, typeof equipShelf, typeof equipShelfDeal, typeof equipMarketBuy, typeof equipCreditsText, typeof EQUIP_MARKET.share, typeof EQUIP_MARKET.shelf]').join(), 'undefined,undefined,undefined,undefined,undefined,undefined,undefined', 'something of the market is left');
-        sameJ(J('EQUIP_MARKET.values'), { unrefined: 90, refined: 150, precision: 250, prototype: 350, lustrous: 500, crystalline: 650 }, 'the values'); same(J('EQUIP_MARKET.energy'), 90, 'an energy card'); same(J('EQUIP_MARKET.sell'), 0.1, 'the share a sale pays'); sameJ(J('EQUIP_MARKET.box'), { packs: 6, pays: 5 }, 'the box');
+        sameJ(J('EQUIP_MARKET.values'), { unrefined: 90, refined: 150, precision: 250, prototype: 350, lustrous: 500, crystalline: 650 }, 'the values'); same(J('EQUIP_MARKET.energy'), 90, 'an energy card'); same(J('EQUIP_MARKET.sell'), 0.06, 'the share a sale pays'); sameJ(J('EQUIP_MARKET.box'), { packs: 6, pays: 5 }, 'the box');
         sameJ(J('["ember_plating", "furnace_heart", "cinderbrand", "speed_trial", "energy:fire", "tactic:block", "tactic:heavy_blow", "nope", "energy:none", "tactic:shuffle"].map(shopValue)'), [90, 150, 250, 650, 90, 90, 150, 0, 0, 0], 'the values of each kind (SPEED TRIAL the Crystalline one: IMPACT TEST was cut, 2026-12-21)');
-        sameJ(J('["ember_plating", "furnace_heart", "cinderbrand", "speed_trial", "energy:fire", "tactic:heavy_blow"].map(shopSellPrice)'), [9, 15, 25, 65, 9, 15], 'what a sale pays');
+        sameJ(J('["ember_plating", "furnace_heart", "cinderbrand", "speed_trial", "energy:fire", "tactic:heavy_blow"].map(shopSellPrice)'), [5, 9, 15, 39, 5, 9], 'what a sale pays');
         sameJ(J('[shopBoxPrice(EQUIP_PACK), shopBoxPrice(EQUIP_PACK2)]'), [500, 750], 'the boxes\' prices');
     });
 
     group('2. DUPLICATES: kept as cards where they can be; an equip card held twice pays its sale value in shards');
-    await check('a pack\'s equip card already in the hand or found this run is not found again and pays 10% of its value in shards (9 + 15 + 25); a card new to you pays nothing and is found; the pack still costs ◆100', () => {
+    await check('a pack\'s equip card already in the hand or found this run is not found again and pays 6% of its value in shards (5 + 9 + 15); a card new to you pays nothing and is found; the pack still costs ◆100', () => {
         const o = J(`(function(){ __clean(); shardCount = 1000; equipOwnedSet().add('ember_plating'); equipHandAdd('ember_plating'); equipFound = ['furnace_heart', 'cinderbrand'];
             __deal(['ember_plating', 'furnace_heart', 'cinderbrand', 'venom_gland']); return { shards: shardCount, found: equipFound.slice(), last: { dupes: equipPackLast.dupes, fresh: equipPackLast.fresh, paid: equipPackLast.paid } }; })()`);
-        same(o.shards, 1000 - 100 + 9 + 15 + 25, 'the shards after'); sameJ(o.found, ['furnace_heart', 'cinderbrand', 'venom_gland'], 'what was found (only the new card)'); sameJ(o.last.dupes, ['ember_plating', 'furnace_heart', 'cinderbrand'], 'the duplicates'); sameJ(o.last.fresh, ['venom_gland'], 'the new card'); same(o.last.paid, 49, "the pack's duplicates' shards");
+        same(o.shards, 1000 - 100 + 5 + 9 + 15, 'the shards after'); sameJ(o.found, ['furnace_heart', 'cinderbrand', 'venom_gland'], 'what was found (only the new card)'); sameJ(o.last.dupes, ['ember_plating', 'furnace_heart', 'cinderbrand'], 'the duplicates'); sameJ(o.last.fresh, ['venom_gland'], 'the new card'); same(o.last.paid, 29, "the pack's duplicates' shards");
     });
     await check('energy and tactic cards are counted, so a pack\'s are always kept: the same pack twice owns its tactic cards twice and its energy cards are added each time', () => {
         const o = J(`(function(){ __clean(); deckReset(); let seed = 0; for (let s = 1; s <= 400 && !seed; s++) { const ids = equipPackRoll(s, EQUIP_PACK); if (ids && ids.some(equipPackIsTactic)) seed = s; }
@@ -180,22 +180,25 @@ function measure(w, h, query) {
         sameJ(o.none, ['NO SUCH CARD', 'NO SUCH CARD', 'NO SUCH CARD', 'NO SUCH CARD'], 'no card (a test card: only with ?cards, and never for sale)');
     });
 
-    group('4. SELLING: 10% of its value; a card in a deck must be taken out first');
-    await check('an equip card sells for 10% (◆25 for a Precision): it leaves the collection (written), the hand and the cards found, and comes off whoever wore it; nothing to sell says so', () => {
+    group('4. SELLING: 6% of its value; a card in a deck must be taken out first');
+    await check('no box pays for itself: every pack of the shop, bought by the box and every card in it sold, brings back less than it cost, with a company\'s highest discount too (the owner, 2026-12-29: 6%, not 10%)', () => {
+        const o = J(`(() => { const P = SHOP_MAKERS.concat(EQUIP_PACK, EQUIP_PACK3), out = []; for (const p of P) { let got = 0, cost = 0; for (let r = 0; r < 6; r++) { equipReset(); deckReset(); energyReset(); repReset(); if (p.maker && repIs(p.maker)) _repOf(p.maker).l = REP.levels; shardCount = 5000; for (let k = 0; k < 6; k++) { const c = shopBoxPrice(p); if (!shopBoxOpen(p, 1000 * r + 7 * k + 1)) break; cost += c; for (const key of shopSellKeys()) while (shopSell(key)); } got += shardCount - 5000; } out.push([p.id, cost, Math.round(got / 36)]); } equipReset(); deckReset(); energyReset(); repReset(); return out; })()`);
+        ok(o.length >= 9 && o.every(q => q[1] > 0), 'the packs bought: ' + JSON.stringify(o)); if (process.env.SHOW) console.log(JSON.stringify(o)); const bad = o.filter(q => !(q[2] < 0)); ok(!bad.length, 'ahead a box, by pack: ' + JSON.stringify(bad)); });
+    await check('an equip card sells for 6% (◆15 for a Precision): it leaves the collection (written), the hand and the cards found, and comes off whoever wore it; nothing to sell says so', () => {
         const o = J(`(function(){ __clean(); const f = __prep('fire', 'brawler'); equipOwnedSet().add('cinderbrand'); equipWriteOwned(); equipHandAdd('cinderbrand'); equipPut(f, 0, 'cinderbrand'); const s = shardCount;
             const out = { why: shopSellWhyNot('cinderbrand'), sold: shopSell('cinderbrand'), got: shardCount - s, owns: equipOwns('cinderbrand'), hand: equipInHand('cinderbrand'), written: JSON.parse(localStorage.getItem(EQUIP.key)).owned.indexOf('cinderbrand') >= 0, worn: equipSlots(f)[0] };
             equipFound = ['frost_lining']; const s2 = shardCount; out.found = [shopSell('frost_lining'), shardCount - s2, equipIsFound('frost_lining')]; out.none = [shopSellWhyNot('frost_lining'), shopSell('frost_lining'), shopSellWhyNot('nope')]; out.keys = shopSellKeys().filter(k => shopKind(k) === 'equip').length; return out; })()`);
-        same(o.why, null, 'why not'); same(o.sold, true, 'sold'); same(o.got, 25, 'the shards it paid'); same(o.owns, false, 'still in the collection'); same(o.hand, false, 'still in the hand'); same(o.written, false, 'still written'); same(o.worn, null, 'still worn');
-        sameJ(o.found, [true, 9, false], 'a card found this run'); sameJ(o.none, ['YOU HAVE NONE', false, 'NO SUCH CARD'], 'nothing to sell'); same(o.keys, 0, 'equip cards left to sell');
+        same(o.why, null, 'why not'); same(o.sold, true, 'sold'); same(o.got, 15, 'the shards it paid'); same(o.owns, false, 'still in the collection'); same(o.hand, false, 'still in the hand'); same(o.written, false, 'still written'); same(o.worn, null, 'still worn');
+        sameJ(o.found, [true, 5, false], 'a card found this run'); sameJ(o.none, ['YOU HAVE NONE', false, 'NO SUCH CARD'], 'nothing to sell'); same(o.keys, 0, 'equip cards left to sell');
     });
-    await check('an energy card sells for ◆9 and a tactic card for its share (one fewer); a card in one of your decks cannot be sold until taken out ("IN A DECK · TAKE IT OUT FIRST"), only the copies no deck holds; taken out, it sells', () => {
+    await check('an energy card sells for ◆5 and a tactic card for its share (one fewer); a card in one of your decks cannot be sold until taken out ("IN A DECK · TAKE IT OUT FIRST"), only the copies no deck holds; taken out, it sells', () => {
         const o = J(`(function(){ __clean(); deckReset(); deckSaveApply(null);   /* (the old starter: one HEAVY BLOW, as this check counts) */ energyAdd('ice', 2); const out = {}; let s = shardCount; out.energy = [shopSell('energy:ice'), shardCount - s, energyCount('ice')];
             const i = deckNew('T'); tacticAdd('focus', 1 - tacticOwned('focus')); deckAdd(i, 'tactic:focus'); out.inDeck = [shopInDecks('tactic:focus'), shopSellable('tactic:focus'), shopSellWhyNot('tactic:focus'), shopSell('tactic:focus'), tacticOwned('focus')];
             deckRemove(i, 'tactic:focus'); s = shardCount; out.out = [shopSellWhyNot('tactic:focus'), shopSell('tactic:focus'), shardCount - s === shopSellPrice('tactic:focus'), tacticOwned('focus')];
             tacticAdd('heavy_blow', 1); const j = deckNew('U'); deckAdd(j, 'tactic:heavy_blow'); out.tactic = [tacticOwned('heavy_blow'), shopSellable('tactic:heavy_blow')]; s = shardCount; out.tsold = [shopSell('tactic:heavy_blow'), shardCount - s, tacticOwned('heavy_blow'), shopSellWhyNot('tactic:heavy_blow')];
             return out; })()`);
-        sameJ(o.energy, [true, 9, 1], 'an energy card sold'); sameJ(o.inDeck, [1, 0, 'IN A DECK · TAKE IT OUT FIRST', false, 1], 'its last copy in a deck'); sameJ(o.out, [null, true, true, 0], 'taken out, sold');
-        sameJ(o.tactic, [2, 1], 'two owned, one in a deck'); sameJ(o.tsold, [true, 15, 1, 'IN A DECK · TAKE IT OUT FIRST'], 'the copy no deck holds sold, the other kept');
+        sameJ(o.energy, [true, 5, 1], 'an energy card sold'); sameJ(o.inDeck, [1, 0, 'IN A DECK · TAKE IT OUT FIRST', false, 1], 'its last copy in a deck'); sameJ(o.out, [null, true, true, 0], 'taken out, sold');
+        sameJ(o.tactic, [2, 1], 'two owned, one in a deck'); sameJ(o.tsold, [true, 9, 1, 'IN A DECK · TAKE IT OUT FIRST'], 'the copy no deck holds sold, the other kept');
     });
     await check('with ?cards=all (every card owned for the look of it) nothing is sold', async () => {
         const T = await boot('?cards=all', {}); same(T.J('shopSellWhyNot("ember_plating")'), 'NOT WITH ?cards=all', 'why not'); same(T.J('shopSell("ember_plating")'), false, 'sold');
@@ -244,8 +247,8 @@ function measure(w, h, query) {
                 sameJ(H.singles.ember, { label: 'BUY ◆90', sub: 'KEPT FOR GOOD, EVERY RUN', off: false, line: '' }, 'EMBER PLATING on sale (its price tag; nothing held)'); sameJ(H.armed, { spent: 0, label: 'TAP AGAIN TO BUY' }, 'the first tap');
                 sameJ([H.bought.spent, H.bought.owns, H.bought.found, H.bought.after.label, H.bought.after.sub, H.bought.after.off], [90, true, true, 'BUY ◆90', 'YOU HAVE IT', true], 'bought: ◆90, kept for good and found, then off'); sameJ([H.energyBought.spent, H.energyBought.more], [90, 1], 'an ICE ENERGY bought');
             });
-            await check('SELL: a card\'s sale price on it, SELL then a second tap pays 10% and it is gone; a tactic card in a deck says to take it out first and cannot be sold', () => {
-                sameJ(H.sellRead, { label: 'SELL +◆9', sub: 'IT LEAVES YOUR COLLECTION', off: false, line: 'YOURS' }, 'EMBER PLATING for sale'); sameJ(H.sold, { got: 9, owns: false, found: false, shown: false }, 'sold');
+            await check('SELL: a card\'s sale price on it, SELL then a second tap pays 6% and it is gone; a tactic card in a deck says to take it out first and cannot be sold', () => {
+                sameJ(H.sellRead, { label: 'SELL +◆5', sub: 'IT LEAVES YOUR COLLECTION', off: false, line: 'YOURS' }, 'EMBER PLATING for sale'); sameJ(H.sold, { got: 5, owns: false, found: false, shown: false }, 'sold');
                 same(H.blockRead.off, true, 'HEAVY BLOW (in the first deck) for sale'); same(H.blockRead.sub, 'IN A DECK · TAKE IT OUT FIRST', 'what it says'); ok(/IN A DECK$/.test(H.blockRead.line), 'its line: ' + H.blockRead.line); same(H.blockKept, true, 'HEAVY BLOW sold');
             });
             await check('THE BIG VIEW (CARD-SHOP.md §4, 2b; BROWSE merged into SINGLES, 2026-12-21): a tap on a card in SINGLES opens it big (its kind, name, words, what you hold and its BUY); ◀ ▶ step through and wrap round; ✕ BACK shuts it; in SINGLES the big view\'s BUY takes two taps as the tag does', () => {

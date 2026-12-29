@@ -30,7 +30,7 @@ function unitLagPct(a) {
 function healUnit(t, amount, source) {
     if (!t || t.dead || !(amount > 0) || !(t.maxHealth > 0)) return 0;
     if (typeof cardBattleResHeal === "function") amount *= cardBattleResHeal(t);   // (RESONANCE, GREENHOUSE on the field: every heal in the battle +35%, either side's: js/cardbattle.js)
-    const before = t.health; t.health = Math.min(t.maxHealth, t.health + amount); const got = t.health - before;
+    const before = t.health; t.health = Math.min(t.maxHealth, t.health + amount); const got = t.health - before; if (typeof repHeal === "function") repHeal(t, got, before);   // (js/reputation.js)
     if (got >= 0.5 && typeof instinctHealed === "function") instinctHealed(t);   // (ARCHETYPES, js/cardbattle.js: a creature of a card battle really healed is HEAL's result)
     if (got >= 0.5 && COMBAT.numbers.heal && typeof floatingTexts !== "undefined") { floatingTexts.push({ world: true, x: t.x, y: t.y, text: "+" + Math.round(got), color: "#7dff9a", size: 13, life: 40, vy: -0.035 }); if (typeof battleWordTag === "function") battleWordTag(floatingTexts[floatingTexts.length - 1], t); }   // (a follower's, in a fight, flies out of its card too: js/battleview.js)
     return got;

@@ -210,7 +210,7 @@ function _poEnd(P) {   // what to do next
     P.acts.textContent = "";
     if (more) { B("NEXT PACK · " + (box ? box.i + 1 + " OF " + box.n : more + " MORE"), () => _cdRevealClose(), true); if (box && box.all) B("OPEN THE REST", () => _poRest(P)); }
     else if (box && box.all && !rv.whole) { B("SEE ALL " + box.n + " PACKS", () => _poRest(P), true); B("DONE", () => _cdRevealClose()); }
-    else { if (rv.shop) { if (rv.whole) buy("OPEN ANOTHER BOX · ◆" + shopBoxPrice(pack), shopBoxWhyNot(pack), () => { _cdBuyBox(pack); cardsRender(true); }); else buy("OPEN ANOTHER · ◆" + pack.price, equipPackWhyNot(pack), () => { _cdBuyPack(pack); cardsRender(true); }); } B("DONE", () => _cdRevealClose(), !P.acts.firstChild); }
+    else { if (rv.shop) { if (rv.whole) buy("OPEN ANOTHER BOX · ◆" + shopBoxPrice(pack), shopBoxWhyNot(pack), () => { _cdBuyBox(pack); cardsRender(true); }); else buy("OPEN ANOTHER · ◆" + packPrice(pack), equipPackWhyNot(pack), () => { _cdBuyPack(pack); cardsRender(true); }); } B("DONE", () => _cdRevealClose(), !P.acts.firstChild); }
     P.acts.classList.remove("off");
 }
 function _poRest(P) { const b = P.rv.box; _cdRevealQueue = []; _cdReveal = { pack: P.rv.pack, ids: [].concat.apply([], b.all.map(r => r.ids)), energy: [].concat.apply([], b.all.map(r => r.energy)), fresh: [], dupes: [], box: b, whole: true, shop: P.rv.shop }; cardsRender(true); }   // (all of the box's packs in one view)

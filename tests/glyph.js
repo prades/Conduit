@@ -45,7 +45,7 @@ function same(a, b, m) { const x = JSON.stringify(a), y = JSON.stringify(b); if 
         same(J('SHOP_MAKERS.map(p => p.id)').slice(-2), ['newpeak', 'glyph'], 'the shelf'); same(J('[CHESTS.packs.indexOf("glyph"), EQUIP_PACKS_MAKER.some(p => p.id === "glyph"), equipPacksOpen().some(p => p.id === "glyph")]'), [-1, false, false], 'a prize');
     });
     check('one can be sold as an energy card is; it is no single: only its pack has it', () => {
-        same(J(`(() => { equipReset(); decks.length = 0; energyAdd("fire+ice", 2); shardCount = 0; const k = "energy:fire+ice", a = [shopSellKeys().indexOf(k) >= 0, shopSellPrice(k), shopSellWhyNot(k), shopSinglesKeys().indexOf(k) >= 0]; shopSell(k); shardCount = 999; return a.concat(energyCount("fire+ice"), shopBuyWhyNot(k), shopBuy(k)); })()`), [true, 9, null, false, 1, 'ONLY IN GLYPH\'S PACK', false], 'the shop');
+        same(J(`(() => { equipReset(); decks.length = 0; energyAdd("fire+ice", 2); shardCount = 0; const k = "energy:fire+ice", a = [shopSellKeys().indexOf(k) >= 0, shopSellPrice(k), shopSellWhyNot(k), shopSinglesKeys().indexOf(k) >= 0]; shopSell(k); shardCount = 999; return a.concat(energyCount("fire+ice"), shopBuyWhyNot(k), shopBuy(k)); })()`), [true, 5, null, false, 1, 'ONLY IN GLYPH\'S PACK', false], 'the shop');
     });
 
     group('HELD, SAVED, IN A DECK');
@@ -63,7 +63,7 @@ function same(a, b, m) { const x = JSON.stringify(a), y = JSON.stringify(b); if 
     run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; CARD_BATTLE.force3d = true; CARD_BATTLE.dice = false; CARD_BATTLE.diceShow = false;
         globalThis.__steps = (n, till) => { for (let i = 0; i < n; i++) { if (till()) return true; _simStep(false); } return till(); }; globalThis.__mine = () => cardBattleActive() && !!_cb.turn && _cb.turn.who === 'you' && !_cb.playing;
         [['quillstone', 'fire', 'brawler'], ['rotshard', 'toxic', 'sniper'], ['igloo', 'ice', 'camper']].forEach(([e, el, r], i) => { const f = followers[i]; if (!f) return; f.role = r; f.evolved = e; f.element = el; f.dead = false; f.health = f.maxHealth = 1e6; });
-        globalThis.__up = (() => { for (let k = 0; k < 4; k++) { if (circuitChallenge('carrier_fire', true) && __steps(3000, __mine)) return true; __steps(400, () => false); } return false; })();`);
+        globalThis.__up = (() => { for (let k = 0; k < 4; k++) { if ((circuitHallPut('carrier_fire'), circuitChallenge('carrier_fire', true)) && __steps(3000, __mine)) return true; __steps(400, () => false); } return false; })();`);
     check('the battle is up, with THE DECK', () => { ok(run('__up') && run('cardBattleDeckOn()') && run('cardBattleStoreOn()'), 'no battle'); });
     check('on a follower of either of its two it matches (+10%); with the bank nothing lapses, so nothing is said of that, and with that rule off it says KEPT there and THIS ROUND ONLY on any other', () => {
         const r = J(`(() => { const [q, r, g] = _cbSquad(); _cb.en.on.set(q, ["fire+ice", "fire", "toxic+core"]); _cb.en.on.set(g, ["fire+ice"]); _cb.en.on.set(r, ["fire+ice"]); const m = [q, r, g].map(_cbEnMatching), k = [q, r, g].map(f => cardSpareSplit(f, _cb.en.on.get(f))), say = () => [q, r].map(f => (/KEPT$|THIS ROUND ONLY$/.exec(cardBattlePreview(q, "energy", "fire+ice", f).text) || [""])[0]), w = say(), was = CARD_BATTLE.enStick; CARD_BATTLE.enStick = false; const old = say(); CARD_BATTLE.enStick = was; return [m, k, w, old]; })()`);

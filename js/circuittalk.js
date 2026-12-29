@@ -1,7 +1,7 @@
 // ── THE ROBOTS ABOVE THE CARRIERS EXPLAIN THEMSELVES (the owner, 2026-12-29: "I'm going to have the robots that are not the carriers [...] the ones above the carriers and these are like
 // the more advanced robots. I want them to begin explaining their moves like with their cards and how their place style is in clever ways as they as you battle them whenever the battles
 // play out the cards are revealed one by one if they trigger a instinct and mention instinct"). Asked in question boxes, the owner's picks: which robots, "Those four, and any robot above
-// the Carriers later" (BRAK, SUDS, GRAVEL, SIR SALVAGE); where, "A speech line by the robot's name at the top"; the pace of the reveal, "Tap to continue"; how much, "Explain a card the
+// the Carriers later" (BRAK, SUDS, GRAVEL, SIR SALVAGE; OUT OF OFFICE since she came, 2026-12-29); where, "A speech line by the robot's name at the top"; the pace of the reveal, "Tap to continue"; how much, "Explain a card the
 // first time, then keep it short"; the lines, "My drafts in each voice, you edit after"; what it explains, "What the card does and why now, truthfully"; Instinct, "The robot says it,
 // naming the archetype"; and of when it waits: "I mean, it shouldn't just be cards. It should be like why they saved up for an attack or why now is the opportune time to use their
 // ultimate". docs/FACILITY-CIRCUIT.md §2.14.
@@ -23,7 +23,7 @@ const CIRCUIT_TALK = {
             hurt: "This one's hurt. It blocks, the others work.", guard: "Two of yours can reach this one. Guard up.",
             save: "I'm not spending this energy. SINKHOLE costs {COST}. I hold {HAS}.",
             sinkhole: "Two of yours close enough for one hole. That's what I saved for. SINKHOLE.",
-            ult: "{MOVE}. Paid for, and it catches {N} of yours. Now.", second: "{MOVE}. I can pay for it, and it takes in {N} of yours.",
+            ult: "{MOVE}. Paid for, and it catches {N} of yours. Now.", second: "{MOVE}. I can pay for it, and it takes in {N} of yours.", tool: "{MOVE}. A tool, not a blow. I can pay for it, so it goes down now.",
             again: "{CARD}. Again.", plain: "{CARD}. {FACE}",
             inst: "{ARC} card, and the deed to match. That's Instinct. Mine goes up, and more Instinct is more cards a round.", instAgain: "{ARC}. Instinct.", variety: "Three kinds of card in one round. Instinct again.",
             cards: {
@@ -44,7 +44,7 @@ const CIRCUIT_TALK = {
             prey: "{T} is still dry. We'll see to that.",
             hurt: "Oh dear, this one is hurt. It will block while the others carry on.", guard: "Two of yours can reach this one, so it keeps its guard up. Sensible.",
             save: "I am keeping this energy for now: {COST} for the big one, and I hold {HAS}.",
-            ult: "{MOVE}. It is paid for, and it takes in {N} of yours. Now seems the moment.", second: "{MOVE}. I can pay for it, and it takes in {N} of yours.",
+            ult: "{MOVE}. It is paid for, and it takes in {N} of yours. Now seems the moment.", second: "{MOVE}. I can pay for it, and it takes in {N} of yours.", tool: "{MOVE}. A tool rather than a blow. I can pay for it, so down it goes.",
             again: "{CARD}, once more.", plain: "{CARD}, if I may: {FACE}",
             inst: "And there: {AN} {ARC} card and the action that goes with it. That is how Instinct rises, you know. Mine just did.", instAgain: "{ARC}. Instinct, thank you.", variety: "Three kinds of card in one round. A little more Instinct for that.",
             cards: {
@@ -65,7 +65,7 @@ const CIRCUIT_TALK = {
             prey: "{T} is nearest. So {T} gets chewed. All of us, same one.",
             hurt: "This one's cracked. It blocks. GRINDSTONE never does.", guard: "Two of yours on this one. It blocks.",
             save: "Not spending. The big one costs {COST}. Got {HAS}.",
-            ult: "{MOVE}. Paid up, and {N} of yours in it. Go.", second: "{MOVE}. Paid for. {N} of yours in it.",
+            ult: "{MOVE}. Paid up, and {N} of yours in it. Go.", second: "{MOVE}. Paid for. {N} of yours in it.", tool: "{MOVE}. Tool, not a hit. Paid for. Down it goes.",
             again: "{CARD}. Again.", plain: "{CARD}. {FACE}",
             inst: "{ARC} card, {ARC} done. That's Instinct. More Instinct, more cards.", instAgain: "{ARC}. Instinct.", variety: "Three kinds in a round. More Instinct.",
             cards: {
@@ -87,7 +87,7 @@ const CIRCUIT_TALK = {
             prey: "{T} is our mark. We strike where the wound is.", preyLate: "{T} struck one of mine. Honour demandeth an answer.",
             hurt: "This one is sore wounded. It shall block, and the others press on.", guard: "Two of thine may reach this one. It keepeth its guard.",
             save: "I spend not this energy yet: the great blow asketh {COST}, and I hold {HAS}.",
-            ult: "{MOVE}! 'Tis paid for, and {N} of thine stand within it. The hour is come.", second: "{MOVE}! I can pay its price, and {N} of thine stand within it.",
+            ult: "{MOVE}! 'Tis paid for, and {N} of thine stand within it. The hour is come.", second: "{MOVE}! I can pay its price, and {N} of thine stand within it.", tool: "{MOVE}! A tool, not a blow. I can pay its price, and so I use it.",
             again: "{CARD}, anew!", plain: "Behold, {CARD}! {FACE}",
             inst: "Mark it well: {AN} {ARC} card, and the deed done true. Thus riseth mine Instinct, and with it my hand of cards.", instAgain: "{ARC}! Mine Instinct riseth.", variety: "Three kinds of card in one round! Instinct once more.",
             cards: {
@@ -105,6 +105,29 @@ const CIRCUIT_TALK = {
                 battering_ram: "BATTERING RAM. He striketh harder for every PLATE he weareth, and keepeth them all.",
                 shrapnel: "SHRAPNEL. His PLATES fly off as blows, thou BLEEDEST, and a card is burned from thy deck.",
                 hold_the_line: "HOLD THE LINE. The next blow upon each of mine doth no harm.",
+            },
+        },
+        // OUT OF OFFICE, BLOOM's robot in the Casino (WARDEN: she heals her hurt ones first and outlasts you; on main since build 2026-12-29m, another session's): warm, away, "love", a dance.
+        // Hers by the owner's "any robot above the Carriers later". THE AGENT'S DRAFTS, PROVISIONAL, as the rest
+        outofoffice: {
+            style: "I'll tell you how I dance, love: I mend my hurt ones first, and I'm in no hurry. We strike when everyone feels well.",
+            prey: "{T} is the nearest to us all. So that's who we dance with.",
+            hurt: "This one's hurt, love. It blocks while I see to it.", guard: "Two of yours can reach this one. It keeps its guard up.",
+            save: "I'm keeping this energy, love: {COST} for the big number, and I hold {HAS}.",
+            ult: "{MOVE}. It's paid for, and it takes in {N} of yours. Now's the moment, love.", second: "{MOVE}. I can pay for it, and this is where it does the most.", tool: "{MOVE}. A tool, love, not a blow. I can pay for it, so I use it now.",
+            again: "{CARD}, again, love.", plain: "{CARD}, love. {FACE}",
+            inst: "There: {AN} {ARC} card, and the thing it's for really happened. That's Instinct, love. Mine went up, and I draw more for it.", instAgain: "{ARC}. Instinct, love.", variety: "Three kinds of card in one round. A little more Instinct.",
+            cards: {
+                mend: "MEND. My most hurt one within three hexes gets a quarter of its health back. I heal before I hit.",
+                cleanse: "CLEANSE. Every harmful status off the one of mine that has the most.",
+                restore: "RESTORE. All of mine heal a tenth, and each gains 1 energy.",
+                stand_firm: "STAND FIRM. My most hurt one cannot drop below 1 health until its next turn. Nobody leaves the dance early.",
+                heavy_blow: "HEAVY BLOW. Half again as hard, and a little shove.",
+                finish: "FINISH. You're under a third of your health, love. Double damage.",
+                bloom_burst: "BLOOM BURST. Each of mine beside the one it hits heals a tenth.",
+                perennial: "PERENNIAL. All of mine heal for every card that has gone back into my deck this battle.",
+                heavy_petal: "HEAVY PETAL. Hits harder for every card that has gone back into my deck this battle.",
+                hold_the_line: "HOLD THE LINE. The next hit on each of mine does no damage.",
             },
         },
     },
@@ -140,7 +163,8 @@ function circuitTalkMove(a, prey, res, cast) {
     const R = _ccRob(), L = circuitTalkOf(R); if (!L || !a) return false; _ctkStyle(R, L); const late = typeof circuitPlayLate === "function" && circuitPlayLate(R), o = { T: _ctkName(prey), N: cast && cast.n > 0 ? cast.n : 1 };
     if (res === "SINKHOLE") return _ctkPush(R, "move:sinkhole", _ctkFill(L.sinkhole || L.ult, Object.assign(o, { MOVE: "SINKHOLE", N: 2 })), null, null);
     if (res && typeof res === "object" && res.cast) { const c = typeof _cbAllCards === "function" ? _cbAllCards(a).find(x => x.kind === res.cast && (res.cast === "ult" || x.id === res.id)) : null; o.MOVE = String((c && c.name) || (res.cast === "ult" ? "ULTIMATE" : "SECONDARY")).toUpperCase();
-        return _ctkPush(R, "move:" + res.cast + ":" + (res.id || a.evolved || ""), _ctkFill(res.cast === "ult" ? L.ult : L.second, o), null, null); }
+        const tool = res.cast === "move" && typeof techSecondIs === "function" && techSecondIs(res.id);   // (a Technician's tool is no blow: it takes in nobody of yours, so its line says only what is true of it)
+        return _ctkPush(R, "move:" + res.cast + ":" + (res.id || a.evolved || ""), _ctkFill(res.cast === "ult" ? L.ult : (tool && L.tool) || L.second, o), null, null); }
     if (res) return false;   // (a card as its turn, a hold or a walk away: its card is said by circuitTalkCard, the rest by the banner)
     // its plain turn: saving for SINKHOLE (QUAKE's DUSTJAW puts only free cards on its hits while it saves), else whom it goes for and why
     if (R.plan && R.plan.freeOnly && R.plan.freeOnly.has(a) && L.save && typeof _ccUltCost === "function") { o.COST = _ccUltCost(a); o.HAS = _ccOnN(R, a); if (Number.isFinite(o.COST) && _ctkPush(R, "move:save", _ctkFill(L.save, o), null, null)) return true; }

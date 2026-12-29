@@ -176,7 +176,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     // spends effects or floating text on a hit that lands nowhere; this is the
     // chokepoint that catches the path nobody has thought of yet.
     if (isNeutralBystander(target)) return;
-    if (source && source.blinded > 0 && !isReflected && source !== target && !(source._cbFocus > 1 && typeof cardBattleFocus === "function" && cardBattleFocus(source, target) > 1) && Math.random() < BLIND_MISS) {   /* (FOCUS, 2026-12-19: its next attack cannot miss, a BLINDED one's either) */   // BLIND: this one misses
+    if (source && source.blinded > 0 && !isReflected && source !== target && !(source._cbFocus > 1 && typeof cardBattleFocus === "function" && cardBattleFocus(source, target) > 1) && Math.random() < BLIND_MISS) { if (typeof repMiss === "function") repMiss(source, target);   /* (FOCUS, 2026-12-19: its next attack cannot miss, a BLINDED one's either) */   // BLIND: this one misses
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "MISS", color: "#cfd8e3", life: 70, vy: -0.05, size: 11 });   /* (life 70: 40 till build 2026-11-17cx, gone before it was read) */
         return;
     }

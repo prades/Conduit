@@ -811,8 +811,8 @@ function seedfall(f) {
 // maximum health. Nothing hurts an enemy.
 function budsBeat(e) {
     if (typeof followers === "undefined" || typeof healUnit !== "function") return;
-    for (const a of followers) {
-        if (!a || a.dead || a.team !== "green" || !(a.maxHealth > 0) || !(a.health < a.maxHealth)) continue;
+    for (const a of mendSide(e.by)) {
+        if (!a || a.dead || !(a.maxHealth > 0) || !(a.health < a.maxHealth)) continue;
         if (Math.hypot(a.x - e.x, a.y - e.y) <= e.radius) healUnit(a, a.maxHealth * BUD_MEND, e.by || null);
     }
 }
@@ -820,8 +820,8 @@ function budsBeat(e) {
 function seedfallBeat(e) {
     fieldBite(e, "blossom");
     if (typeof followers === "undefined" || typeof healUnit !== "function") return;
-    for (const a of followers) {
-        if (!a || a.dead || a.team !== "green" || !(a.maxHealth > 0) || !(a.health < a.maxHealth)) continue;
+    for (const a of mendSide(e.by)) {
+        if (!a || a.dead || !(a.maxHealth > 0) || !(a.health < a.maxHealth)) continue;
         if (Math.hypot(a.x - e.x, a.y - e.y) <= e.radius) healUnit(a, a.maxHealth * SEEDFALL_MEND, e.by || null);
     }
 }
@@ -962,7 +962,7 @@ function sweetScent(f) {
         f._nectar = 0;
         const heal = a => { if (a && !a.dead && a.maxHealth > 0 && a.health < a.maxHealth && typeof healUnit === "function") healUnit(a, a.maxHealth * SCENT_HEAL, f); };
         heal(f);
-        if (typeof followers !== "undefined") for (const a of followers) if (a && a !== f && !a.dead && a.team === "green" && Math.hypot(a.x - f.x, a.y - f.y) <= SCENT_HEAL_R && _evoSees(f.x, f.y, a)) heal(a);
+        for (const a of mendSide(f)) if (a && a !== f && !a.dead && Math.hypot(a.x - f.x, a.y - f.y) <= SCENT_HEAL_R && _evoSees(f.x, f.y, a)) heal(a);
         if (typeof elementEffects !== "undefined") { elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: SCENT_HEAL_R, color: "#ff9ccc", life: 30 }); elementEffects.push({ type: "impact", x: f.x, y: f.y, color: "#ffd3e8", radius: 1.1, life: 24 }); }
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "SWEET SCENT · HEAL", color: "#ff9ccc", life: 60, vy: -0.06, size: 11 });
     } else {   // THE PUFF: the enemies near it come for it

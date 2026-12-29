@@ -1,6 +1,6 @@
 // THE CARD MARKET (js/cardmarket.js; docs/CARD-MARKET.md, "Build as drafted", 2026-12-06): ratings as in chess, moved by the card battles, and the tactic cards' price of the day.
 //   THE SUMS      an even win moves a card used +5, a loss −5 (K 10); an underdog's (E 0.25) win +7.5, its loss −2.5; a card used twice in a battle counts once; RUN moves nothing (logged)
-//   THE PRICE     base × rating / 1000, rounded, held between half and double; a sale pays 10% of the day's price; equip and energy cards stay at base
+//   THE PRICE     base × rating / 1000, rounded, held between half and double; a sale pays 6% of the day's price; equip and energy cards stay at base
 //   THE SAVE      the ratings, the records and the log (the last 200) round-trip through the facility's save; anything odd reads as 1000
 //   THE BATTLES   a real card battle won moves the played tactic card, the attack card, the squad's forms and the cube's class up and the enemy's forms down (by form: the owner, 2026-12-11); a Circuit battle
 //                 moves the robot and its forms
@@ -103,20 +103,20 @@ function realShop() {
     });
 
     group('2. THE PRICE OF THE DAY');
-    check('a tactic card: its base × rating / 1000, rounded, held between half and double; a sale pays 10% of the day\'s price', () => {
+    check('a tactic card: its base × rating / 1000, rounded, held between half and double; a sale pays 6% of the day\'s price', () => {
         const r = J(`(function(){ marketReset(); const k = 'tactic:heavy_blow', o = { base: shopBaseValue(k), at: shopValue(k) }; const at = v => { _mk.r[k] = v; return [shopValue(k), shopSellPrice(k)]; };
             o.up = at(1100); o.down = at(900); o.odd = at(1003); o.low = at(300); o.high = at(3000); marketReset(); return o; })()`);
-        same(r.base, 150, 'HEAVY BLOW, Refined'); same(r.at, 150, 'at 1000'); sameJ(r.up, [165, 17], 'at 1100 (a sale 16.5, rounded)'); sameJ(r.down, [135, 14], 'at 900'); sameJ(r.odd, [150, 15], 'at 1003 (150.45)');
-        sameJ(r.low, [75, 8], 'held at half'); sameJ(r.high, [300, 30], 'held at double');
+        same(r.base, 150, 'HEAVY BLOW, Refined'); same(r.at, 150, 'at 1000'); sameJ(r.up, [165, 10], 'at 1100 (a sale 9.9, rounded)'); sameJ(r.down, [135, 8], 'at 900'); sameJ(r.odd, [150, 9], 'at 1003 (150.45)');
+        sameJ(r.low, [75, 5], 'held at half'); sameJ(r.high, [300, 18], 'held at double');
     });
     check('equip and energy cards are never used: their price stays at base, whatever a rating under their key says', () => {
         const r = J(`(function(){ marketReset(); _mk.r['ember_plating'] = 2000; _mk.r['energy:fire'] = 2000; _mk.r['furnace_heart'] = 300; const o = ['ember_plating', 'energy:fire', 'furnace_heart'].map(shopValue).concat(['ember_plating', 'energy:fire'].map(shopSellPrice)); marketReset(); return o; })()`);
-        sameJ(r, [90, 90, 150, 9, 9], 'base values');
+        sameJ(r, [90, 90, 150, 5, 5], 'base values');
     });
-    check('buying a single pays the price of the day; selling pays 10% of it', () => {
+    check('buying a single pays the price of the day; selling pays 6% of it', () => {
         const r = J(`(function(){ marketReset(); _mk.r['tactic:heavy_blow'] = 1200; shardCount = 1000; const t0 = tacticOwned('heavy_blow'); const b = shopBuy('tactic:heavy_blow'), paid = 1000 - shardCount; const s0 = shardCount;
             const sold = shopSellable('tactic:heavy_blow') > 0 ? shopSell('tactic:heavy_blow') : null; const got = shardCount - s0; marketReset(); return { b, paid, sold, got, t: tacticOwned('heavy_blow') - t0 }; })()`);
-        same(r.b, true, 'bought'); same(r.paid, 180, 'paid 150 × 1.2'); same(r.sold, true, 'sold'); same(r.got, 18, 'a sale: 10% of 180'); same(r.t, 0, 'one in, one out');
+        same(r.b, true, 'bought'); same(r.paid, 180, 'paid 150 × 1.2'); same(r.sold, true, 'sold'); same(r.got, 11, 'a sale: 6% of 180'); same(r.t, 0, 'one in, one out');
     });
 
     group('3. THE SAVE');

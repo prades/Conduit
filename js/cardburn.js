@@ -111,7 +111,7 @@ function cardDumpTop(H, n) {   // the top n cards of a deck to its discard pile;
 }
 function cardFoeDeck(u) { return !cardWaysOn() ? null : _cb.foes && _cb.foes.indexOf(u) >= 0 ? _cb : _cb.rob || null; }   // (the other side's cards, from one of a side's creatures; an enemy with no deck: null)
 function cardDump(source, n, name) {   // one of a side's makes the other side dump: said in the log, and over the one that did it; how many went
-    const H = cardFoeDeck(source), L = n > 0 ? cardDumpTop(H, n) : []; if (!L.length) return 0; if (typeof instinctResult === "function") instinctResult(_instOther(H), "status");   /* (ARCHETYPES: a card dumped from the other side's deck is STATUS's) */ const mine = H !== _cb, w = L.length + (L.length === 1 ? " CARD" : " CARDS");
+    const H = cardFoeDeck(source), L = n > 0 ? cardDumpTop(H, n) : []; if (!L.length) return 0; if (typeof repDump === "function") repDump(source, L.length, name); if (typeof instinctResult === "function") instinctResult(_instOther(H), "status");   /* (ARCHETYPES: a card dumped from the other side's deck is STATUS's) */ const mine = H !== _cb, w = L.length + (L.length === 1 ? " CARD" : " CARDS");
     _cbLogAdd(name + " \u00b7 " + w + " OF " + (mine ? H.name + "'S" : "YOUR") + " DECK DUMPED \u00b7 " + L.join(", "), mine ? "you" : "foe");
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: (mine ? "" : "YOUR DECK: ") + w + " DUMPED", color: "#a8ff4a", size: 14, life: 80, vy: -0.04 });
     return L.length;
@@ -176,8 +176,8 @@ function cardPackSettle(d) {   // it is no longer the second: its 1 energy paid 
     return " \u00b7 " + CARD_CHANCE[d.id].name + " NOW COSTS ITS FULL PRICE: 1 ENERGY PAID";
 }
 function cardDraw(source, n, name) {   // one of a side's draws for its side: said in the log, and over it; how many came
-    const H = _cbHolderOf(_cbFrom(source)), mine = H === _cb, L = []; if (!(n > 0) || !cardBattleDeckOn() || !H.en || !H.tc || H.en.gives) return 0;
-    for (let i = 0; i < n; i++) { const t = _cbPileTop(H); if (!t || !_cbPileDraw(H, 1)) break; L.push(_cbDullName(t.kind, t.id)); } if (!L.length) return 0; if (typeof instinctResult === "function") instinctResult(H, "supply");   /* (ARCHETYPES: a card drawn by a card's effect is SUPPLY's result) */ const w = L.length + (L.length === 1 ? " CARD" : " CARDS");
+    const H = _cbHolderOf(_cbFrom(source)), mine = H === _cb, L = []; let en = 0; if (!(n > 0) || !cardBattleDeckOn() || !H.en || !H.tc || H.en.gives) return 0;
+    for (let i = 0; i < n; i++) { const t = _cbPileTop(H); if (!t || !_cbPileDraw(H, 1)) break; if (t.kind === "energy") en++; L.push(_cbDullName(t.kind, t.id)); } if (!L.length) return 0; if (typeof instinctResult === "function") instinctResult(H, "supply");   /* (ARCHETYPES: a card drawn by a card's effect is SUPPLY's result) */ const w = L.length + (L.length === 1 ? " CARD" : " CARDS"); if (typeof repDraw === "function") repDraw(source, L.length, en, name);
     _cbLogAdd(name + " \u00b7 " + (mine ? w + " DRAWN \u00b7 " + L.join(", ") : H.name + " DRAWS " + w), mine ? "you" : "foe");
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: "+" + w, color: "#ffe733", size: 14, life: 70, vy: -0.04 });
     return L.length;
@@ -272,7 +272,7 @@ function cardRefundHit(source, L) {   // (js/cardbattle.js _cbModHit, as the att
     const S = L.filter(C => C && C.refund), T = _cb.turn; if (!S.length || !source || (_cb.refundAt && _cb.refundAt.T === T && _cb.refundAt.u === source)) return 0; _cb.refundAt = { T, u: source };
     const H = _cbHolderOf(source); if (!H || !H.en || H.en.gives) return 0; for (const C of S) { const el = cardPaidBack(H, C.refund); if (!el) continue;
         _cbLogAdd(C.name + " \u00b7 REFUND \u00b7 1 " + _cbDullName("energy", el) + " BACK INTO " + (H === _cb ? "YOUR" : H.name + "'S") + " DECK", H === _cb ? "you" : "foe");
-        if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: "REFUND +1", color: "#8fdcff", size: 13, life: 70, vy: -0.04 }); return 1; }
+        if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: "REFUND +1", color: "#8fdcff", size: 13, life: 70, vy: -0.04 }); if (typeof repBack === "function") repBack(H, "refund", 1); return 1; }
     return 0;
 }
 function cardFellHit(source, L, target) {   // FINISH: an enemy its attack knocks out; each once an attack
@@ -329,11 +329,11 @@ function cardTradeDo(H, give, got) {   // the two cards change places; true when
 function cardTradeTake(kind, id) {   // a card of the pile tapped: the trade made
     const P = _cb.ashPick; if (cardTradePicking() !== "take") return false; const rec = { give: P.give, got: { kind: kind === "energy" ? "energy" : "tactic", id } };
     if (!instinctCtxOf(P.instX, () => cardTradeDo(_cb, rec.give, rec.got))) { _cb.say = { text: _cbDullName(kind, id) + " \u00b7 IT WENT THERE THIS ROUND", until: _cbF() + 120 }; _cbRefresh(); return false; }
-    _cb.ashPick = null; if (P.keep) P.keep.traded = rec; _cbShuffleCheck(); _cbUndoNote("trade", { rec, P }); const a = _cbDullName(rec.give.kind, rec.give.id), b = _cbDullName(rec.got.kind, rec.got.id);
+    _cb.ashPick = null; if (P.keep) P.keep.traded = rec; _cbShuffleCheck(); _cbUndoNote("trade", { rec, P }); if (typeof repBack === "function") repBack(_cb, "trade", 1); const a = _cbDullName(rec.give.kind, rec.give.id), b = _cbDullName(rec.got.kind, rec.got.id);
     _cb.say = { text: a + " TRADED FOR " + b, until: _cbF() + 120 }; _cbLogAdd("YOU TRADE " + a + " FOR " + b, "you"); _cbRefresh(); return true;
 }
 function cardTradeLive(rec) { return _cwHandOf(_cb, rec.got.kind).indexOf(rec.got.id) >= 0 && (rec.give.kind === "energy" ? _cb.en.used : _cb.tc.used).indexOf(rec.give.id) >= 0; }   // (both still where the trade put them)
-function _cwTradeBack(rec) { const L = _cwHandOf(_cb, rec.got.kind), U = rec.give.kind === "energy" ? _cb.en.used : _cb.tc.used; L.splice(L.lastIndexOf(rec.got.id), 1); U.splice(U.lastIndexOf(rec.give.id), 1); _cwPileIn(_cb, rec.got.kind, rec.got.id, true); _cwHandOf(_cb, rec.give.kind).push(rec.give.id); }
+function _cwTradeBack(rec) { if (typeof repBack === "function") repBack(_cb, "trade", -1); const L = _cwHandOf(_cb, rec.got.kind), U = rec.give.kind === "energy" ? _cb.en.used : _cb.tc.used; L.splice(L.lastIndexOf(rec.got.id), 1); U.splice(U.lastIndexOf(rec.give.id), 1); _cwPileIn(_cb, rec.got.kind, rec.got.id, true); _cwHandOf(_cb, rec.give.kind).push(rec.give.id); }
 function cardFluxUndoLive(u) { return u.k === "here" ? cardHereOut(_cb, u.id) : cardTradeLive(u.rec); }
 function cardFluxUndo(u) {   // (a trade undone: the offer stands again)
     if (!cardFluxUndoLive(u)) return false; if (u.k === "here") { cardHereBack(_cb); return true; } _cwTradeBack(u.rec); if (u.P.keep) u.P.keep.traded = null; _cb.ashPick = Object.assign({}, u.P, { give: null }); return true;
@@ -489,16 +489,16 @@ function cardGuarded(f, C) {   // whom a guard card guards, as it is played
     if (C.bait) { const L = S.filter(g => g !== f); return L.length ? L : null; }   // (BAIT: it draws the enemy off the others; alone, there is nobody to guard, so no WARRANTY)
     return C.wall ? S.filter(g => g === f || _cbHexDist(f, g) <= 1) : C.firm ? S.filter(g => g._cbFirm) : C.guard ? [f] : C.team ? S : [];   // (INTERCEPT, COVER: the one it takes a hit for, once it does: cardStepped)
 }
-function cardRoundPlayed(H, c, f, C, paid) { if (!c) return; c.f = f; c.paid = cardPaidNote(H, paid); if (cardIsWarranty(c.id)) { c.who = cardGuarded(f, C); c.until = (_cb.round | 0) + (C.brace ? 1 : 0); c.k = _cwRoundKey(); } }
-function cardStepped(g, t, key) { for (const H of [_cb, _cb.rob]) if (H && H.tc) for (const c of cardRound(H)) if (c.f === g && c.who && CARD_CHANCE[c.id][key]) c.who.push(t); }   // (js/cardbattle.js cardBattleCover: g took the hit for t)
+function cardRoundPlayed(H, c, f, C, paid) { if (!c) return; c.f = f; c.way = (C && C.way) || ""; c.paid = cardPaidNote(H, paid); if (cardIsWarranty(c.id)) { c.who = cardGuarded(f, C); c.until = (_cb.round | 0) + (C.brace ? 1 : 0); c.k = _cwRoundKey(); } }
+function cardStepped(g, t, key) { for (const H of [_cb, _cb.rob]) if (H && H.tc) for (const c of cardRound(H)) if (c.f === g && c.who && CARD_CHANCE[c.id][key]) { c.who.push(t); if (H === _cb && typeof repStepped === "function") repStepped(c, t); } }   // (js/cardbattle.js cardBattleCover: g took the hit for t)
 function cardHurt(t) { if (_cb.phase === "on" && t) t._cbHurtK = _cwRoundKey(); }   // (a hit landed on it: js/helpers.js applyDamage)
 function cardWarrantyBack(H) {   // your round begins (js/cardbattle.js _cbYourTurn), `_cb.round` still the one just played: the guard cards whose guard is over
     if (!H || !H.tc || !H.en || H.en.gives || !cardWaysOn()) return 0; const T = H.tc, L = (T.warr || []).concat(cardRound(H).filter(c => c.who && !c.warr)), out = []; T.warr = [];
     for (const c of L) { c.warr = true; if (c.until > _cb.round) { T.warr.push(c); continue; } if (c.who.some(u => !u || u.dead || !(u.health > 0) || u._cbHurtK >= c.k)) continue; const i = T.used.lastIndexOf(c.id); if (i < 0) continue; T.used.splice(i, 1); cardDeckIn(H, "t", c.id); out.push(c); }
-    if (!out.length) return 0; _cbLogAdd((H === _cb ? "" : H.name + " \u00b7 ") + "WARRANTY \u00b7 " + out.map(c => CARD_CHANCE[c.id].name).join(", ") + " BACK INTO " + (H === _cb ? "YOUR" : "ITS") + " DECK", H === _cb ? "you" : "foe");
+    if (!out.length) return 0; if (typeof repBack === "function") repBack(H, "warr", out.length); _cbLogAdd((H === _cb ? "" : H.name + " \u00b7 ") + "WARRANTY \u00b7 " + out.map(c => CARD_CHANCE[c.id].name).join(", ") + " BACK INTO " + (H === _cb ? "YOUR" : "ITS") + " DECK", H === _cb ? "you" : "foe");
     for (const c of out) if (c.f && !c.f.dead && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: c.f.x, y: c.f.y, text: "WARRANTY", color: "#5fe0d8", size: 13, life: 80, vy: -0.04 }); return out.length;
 }
-function cardRoundOver() { if (!(_cb.round > 0)) return; for (const H of [_cb, _cb.rob]) if (H) { cardOpenBack(H); cardWarrantyBack(H); } }   // (both sides)
+function cardRoundOver() { if (!(_cb.round > 0)) return; if (typeof repRoundOver === "function") repRoundOver(); for (const H of [_cb, _cb.rob]) if (H) { cardOpenBack(H); cardWarrantyBack(H); } }   // (both sides)
 
 // ── THE COMPANY PLAN: MORE COMPANIES IN EVERY ELEMENT (the owner, 2026-12-28: "Company plan, build it all. Yes."; docs/CARD-REDESIGN.md §6.12) ──
 //   (Superseded the same day by EACH COMPANY IN TWO OR THREE ELEMENTS, §6.14: whose each card is, js/cardmakers.js. The eight cards' own rules below stand)
