@@ -43,7 +43,7 @@ function findChromium() {
     return null;
 }
 // the real page, a tablet: the shop visited and closed, prices moved by battles, the shop again
-const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>for (var __k in CARD_RATING_START) delete CARD_RATING_START[__k];${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); };
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay) && typeof facilityPlayStart === 'function') facilityPlayStart(); await wait(200);

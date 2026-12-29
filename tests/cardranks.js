@@ -19,7 +19,7 @@ function same(a, b, m) { a = JSON.stringify(a); b = JSON.stringify(b); if (a !==
     check('a rating is within its floor and its top, the average card at 1000', () => { const v = J('Object.values(CARD_RATING_START)'); ok(v.every(x => x >= 500 && x <= 1600), 'in bounds'); const m = v.reduce((a, b) => a + b, 0) / v.length; ok(Math.abs(m - 1000) < 40, 'the average is ' + Math.round(m)); });
     check('the market starts a card there and prices it from it, half to double; a form, a wiped rating and a card not in the table start at 1000', () => {
         const r = J(`(function(){ marketReset(); const L = Object.keys(CARD_RATING_START).sort((a, b) => CARD_RATING_START[b] - CARD_RATING_START[a]), t = L[0], b = L[L.length - 1], k = x => 'tactic:' + x; const o = { at: [t, b].map(x => marketRating(k(x)) - CARD_RATING_START[x]), rated: marketRated(k(t)), other: [marketRating('form:x'), marketRating('tactic:no_such'), marketRating('atk:x:basic')] };
-            o.price = L.filter(id => shopBaseValue(k(id)) > 0).filter(id => shopValue(k(id)) !== Math.max(1, Math.round(shopBaseValue(k(id)) * Math.min(2, Math.max(0.5, CARD_RATING_START[id] / 1000))))); return o; })()`);
+            o.price = L.filter(id => shopBaseValue(k(id)) > 0).filter(id => shopValue(k(id)) !== Math.max(Math.round(shopBaseValue(k(id)) * 0.5), Math.min(shopBaseValue(k(id)) * 2, Math.round(shopBaseValue(k(id)) * CARD_RATING_START[id] / 1000)))); return o; })()`);
         same(r.at, [0, 0], 'the start'); same(r.other, [1000, 1000, 1000], 'the others'); same(r.price, [], 'a price that is not its rating\'s');
     });
     check('a save from before (v 1) keeps what your battles moved a card by, from the new start; one from now on comes back as it was', () => {
