@@ -13765,7 +13765,8 @@ const _CF_ARC = {
     status: '<path d="M8 1.2c2.6 3.4 4.4 5.8 4.4 8.2A4.4 4.4 0 0 1 8 14.8a4.4 4.4 0 0 1-4.4-5.4C3.6 7 5.4 4.6 8 1.2z"/>',
     supply: '<path d="M2 3.2h8.5a1.5 1.5 0 0 1 1.5 1.5v8.1H3.5A1.5 1.5 0 0 1 2 11.3zm3.2-2.2H13a1.5 1.5 0 0 1 1.5 1.5v7.7h-1.3V3.2a1 1 0 0 0-1-1H5.2z"/>',
 };
-function _cfaceArcIn(html, o) {
+function _cfaceArcIn(html, o) { return _cfaceArcs(o && o.banned ? html.replace(/<\/div>$/, '<span class="fc-banned"><b>BANNED</b></span></div>') : html, o); }
+function _cfaceArcs(html, o) {
     const L = o && o.arc ? [].concat(o.arc) : [], A = typeof INSTINCT_ARC !== "undefined" ? INSTINCT_ARC : null;
     if (!L.length || !A)
         return html;
@@ -17688,7 +17689,7 @@ function tacticFaceModel(id) {
     const who = d.banned ? "Underground only" : d.direct ? "No follower's turn" : d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";
     const footL = d.foot ? d.foot : d.quick ? "<b>QUICK</b>: uses no turn" : d.team && !(c > 0) ? "" : d.team ? "Any energy <b>in your hand</b>" : cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : d.res ? "Mages pay <b>" + c + "</b>, others <b>" + (c + RESONANCE_COST.other) + "</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
     return { card: id, type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : "") + (d.banned ? " \u00b7 BANNED" : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
-        role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id, tag: tacticStacker(id) ? "STACKER" : "", arc: typeof cardArchetypes === "function" ? cardArchetypes(id) : [] };
+        role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id, banned: !!d.banned, tag: tacticStacker(id) ? "STACKER" : "", arc: typeof cardArchetypes === "function" ? cardArchetypes(id) : [] };
 }
 const TACTIC_STACKERS = {
     chain_reaction: { by: "chain", most: "chainMax", each: "other tactic card you play this round", unit: "cards" },
@@ -18058,7 +18059,6 @@ const CARD_RATING_START = {
     mend: 1265,
     landslide: 1255,
     restore: 1240,
-    rally: 1205,
     rain_check: 1170,
     snack: 1170,
     huddle: 1165,
@@ -18077,7 +18077,6 @@ const CARD_RATING_START = {
     perennial: 1110,
     lost_and_found: 1105,
     quake: 1105,
-    elem_surge: 1095,
     finish: 1095,
     miswire: 1095,
     bulk_buy: 1090,
@@ -18089,7 +18088,6 @@ const CARD_RATING_START = {
     short_fuse: 1075,
     charge: 1070,
     heat_seeker: 1070,
-    quick_step: 1070,
     shatter_tc: 1070,
     hurl: 1065,
     deep_freeze: 1060,
@@ -18102,11 +18100,9 @@ const CARD_RATING_START = {
     amped: 1045,
     battering_ram: 1045,
     open_stance: 1045,
-    overcharge: 1045,
     sure_thing: 1045,
     cold_case: 1040,
     contagion: 1040,
-    tag_team: 1040,
     iron_supplement: 1035,
     live_feed: 1035,
     riptide: 1035,
@@ -18117,7 +18113,6 @@ const CARD_RATING_START = {
     inferno_lash: 1020,
     crushing_tide: 1015,
     hand_me_down: 1015,
-    heavy_blow: 1015,
     long_winter: 1015,
     shove: 1015,
     shrapnel: 1015,
@@ -18128,7 +18123,6 @@ const CARD_RATING_START = {
     cleanse: 1005,
     rock_bottom: 1005,
     splash: 1005,
-    counter: 1000,
     second_spring: 1000,
     hold_the_line: 995,
     pace_trade: 990,
@@ -18141,7 +18135,6 @@ const CARD_RATING_START = {
     blood_thinner: 975,
     pierce: 975,
     capacitor: 970,
-    guard_break: 970,
     jab: 970,
     cold_storage: 965,
     chain_reaction: 960,
@@ -18167,7 +18160,6 @@ const CARD_RATING_START = {
     res_crosscurrent: 925,
     steady: 925,
     swap: 925,
-    field_rig: 920,
     seep: 920,
     double_time: 915,
     gabion: 915,
@@ -18180,7 +18172,6 @@ const CARD_RATING_START = {
     linger: 895,
     overclock: 895,
     pushback: 895,
-    sightline: 885,
     bastion: 880,
     hunker: 880,
     res_thin_air: 880,
@@ -18191,10 +18182,8 @@ const CARD_RATING_START = {
     res_frosted_ground: 875,
     void_pull: 875,
     res_riptide_current: 870,
-    focus: 855,
     pass_it_on: 855,
     breakwater: 850,
-    cover: 850,
     mark: 845,
     ash_ledger: 840,
     temper: 840,
@@ -18203,7 +18192,6 @@ const CARD_RATING_START = {
     res_miasma: 815,
     res_static_field: 815,
     res_warp_field: 790,
-    perfect_block: 785,
     bad_batch: 755,
     catchwire: 750,
     intercept: 750,
@@ -39739,7 +39727,7 @@ const CARD_CHANCE = {
     brownout: { name: "BROWNOUT", tc: 5, quick: true, role: null, cost: 0, self: true, now: true, load: 2, dim: 0.25, tgt: "Itself", shape: "self", face: "Gain {{2}} energy of its element. <<But:>> its attacks do {{25%}} less damage this round and next." },
     plasma_drive: { name: "PLASMA DRIVE", tc: 5, quick: true, role: null, cost: 0, self: true, now: true, load: 2, bleedHp: 0.15, tgt: "Itself", shape: "self", face: "Gain {{2}} energy of its element. <<But:>> it loses {{15%}} of its health." },
     running_tab: { name: "RUNNING TAB", tc: 5, quick: true, role: null, cost: 0, self: true, now: true, load: 1, tab: 1, tabMax: 4, bleedHp: 0.05, tgt: "Itself", shape: "self", face: "Gain {{1}} energy, {{+1}} per RUNNING TAB played before, up to {{4}}. <<But:>> {{5%}} of its health for each." },
-    overdraft: { name: "OVERDRAFT", team: true, role: null, cost: 0, teamOverdraft: 2, tgt: "Your hand", shape: "all", face: "Gain {{2}} energy, even with a full hand. <<But:>> your next {{2}} draws are {{1}} card less.", foot: "Played by you · <b>DEBT</b>" },
+    overdraft: { name: "OVERDRAFT", banned: true, team: true, role: null, cost: 0, teamOverdraft: 2, tgt: "Your hand", shape: "all", face: "Gain {{2}} energy, even with a full hand. <<But:>> your next {{2}} draws are {{1}} card less.", foot: "Played by you · <b>DEBT</b>" },
     pace_trade: { name: "PACE TRADE", team: true, role: null, cost: 1, teamPace: true, tgt: "Two of yours", shape: "all", face: "<<This round:>> {{2}} followers swap places in the order. The later can still [[BLOCK]].", foot: "Let go on one, then the other" },
     shoulder_to_shoulder: { name: "SHOULDER TO SHOULDER", team: true, role: null, cost: 2, teamEl: "core", teamShoulder: 0.25, tgt: "Every follower", shape: "all", face: "<<This round:>> yours beside an ally do {{+25%}}. <<But:>> spread hits on yours do {{+25%}}.", foot: "<b>1 core</b> from your hand" },
     dead_reckoning: { name: "DEAD RECKONING", tc: 5, el: null, role: null, cost: 1, attack: true, mult: 1, deadReck: true, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> cannot be dodged by moving. <<But:>> ACCURACY is {{85%}} at most." },

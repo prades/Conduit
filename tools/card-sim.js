@@ -36,7 +36,8 @@ function sim() {   // runs inside the game's own page
     const BASE = CIRCUIT.base || SHOWCASE.base, LINE = circuitLineup; circuitLineup = r => { const U = LINE(r); U.level = 10; return U; }; diceRobotLevels = u => { u.diceLv = undefined; };
     const R0 = Math.random; let seed = 1; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const one = L => L[Math.floor(rnd() * L.length)], mix = L => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
-    const CARDS = Object.keys(CARD_CHANCE).filter(id => tacticIs(id)).concat('-'),   // ('-': no card at all, a deck of six fewer: what a card is measured against)
+    const CARDS = Object.keys(CARD_CHANCE).filter(id => tacticIs(id) && !tacticClassCard(id)).concat('-'),   // (no class card: the owner, 2026-12-29, "Class cards don't get the treatment, they're out of future tests")
+          // ('-': no card at all, a deck of six fewer: what a card is measured against)
          TEST = globalThis.SIM_ONLY.length ? globalThis.SIM_ONLY : CARDS, ROB = CIRCUIT.robots.map(r => r.id), FORMS = Object.values(EVOLUTIONS).filter(e => !e.legacy && !e.aside);
     // what a card that cannot work alone is always played with (a real deck would hold it): the plates' makers, the burners, the slowers, the movers...
     const PAIR = globalThis.SIM_PAIR;   // (tools/card-combos.json)

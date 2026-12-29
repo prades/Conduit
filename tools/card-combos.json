@@ -1,5 +1,5 @@
 {
-  "smoke_bomb": ["focus", "steady"],
+  "smoke_bomb": ["steady"],
   "battering_ram": ["hammered_in", "layered_steel"],
   "shrapnel": ["hammered_in", "layered_steel"],
   "iron_supplement": ["hammered_in", "layered_steel"],

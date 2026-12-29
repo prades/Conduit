@@ -4122,10 +4122,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ const o = {}; const ids = ['sure_thing', 'all_nighter', 'house_rules', 'cash_out'];
             o.t = ids.map(id => [tacticType(id), tacticCost(id), tacticBanned(id), tacticIs(id)].join(':')).join(' '); o.all = Object.keys(CARD_CHANCE).filter(tacticBanned).join();
             o.shop = ids.some(id => shopSinglesKeys().indexOf('tactic:' + id) >= 0); o.pack = equipPackTactics().some(c => ids.indexOf(c.tacticId) >= 0);
-            o.who = tacticFaceModel('sure_thing').who + '|' + tacticFaceModel('cash_out').who + '|' + /BANNED/.test(tacticFaceModel('house_rules').kind);
+            { const L = tacticIds().filter(id => tacticFaceModel(id) && /class="fc-banned"><b>BANNED</.test(cardFaceHTML(tacticFaceModel(id)))); o.stamp = [L.length, L.filter(tacticBanned).length]; } o.who = tacticFaceModel('sure_thing').who + '|' + tacticFaceModel('cash_out').who + '|' + /BANNED/.test(tacticFaceModel('house_rules').kind);
             for (const id of ids) tacticAdd(id, 1); const i = deckAuto('T'); o.auto = deckBanned(decks[i]).length; decks[i].cards['tactic:cash_out'] = 1; o.has = deckBanned(decks[i]).join(); decks.splice(i, 1);
             for (const id of ids) tacticAdd(id, -1); return o; })()`);
-        same(r.t, 'action:2:true:true twice:1:true:true team:3:true:true team:2:true:true', 'type, cost, banned, ownable'); same(r.all, 'sure_thing,all_nighter,house_rules,cash_out', 'the banned cards');
+        same(r.t, 'action:2:true:true twice:1:true:true team:3:true:true team:2:true:true', 'type, cost, banned, ownable'); same(r.all, 'overdraft,sure_thing,all_nighter,house_rules,cash_out', 'the banned cards (OVERDRAFT by the card ranking, 2026-12-29)'); same(r.stamp, [5, 5], 'BANNED across the picture of each, and of no other (the owner, 2026-12-29)');
         same(r.shop, false, 'in the card shop'); same(r.pack, false, 'in a pack'); same(r.who, 'Underground only|Underground only|true', 'their faces');
         same(r.auto, 0, 'a banned card put in a first deck'); same(r.has, 'cash_out', 'a deck holding one');
     });

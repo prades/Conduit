@@ -110,7 +110,10 @@ const _CF_ARC = {
     status: '<path d="M8 1.2c2.6 3.4 4.4 5.8 4.4 8.2A4.4 4.4 0 0 1 8 14.8a4.4 4.4 0 0 1-4.4-5.4C3.6 7 5.4 4.6 8 1.2z"/>',
     supply: '<path d="M2 3.2h8.5a1.5 1.5 0 0 1 1.5 1.5v8.1H3.5A1.5 1.5 0 0 1 2 11.3zm3.2-2.2H13a1.5 1.5 0 0 1 1.5 1.5v7.7h-1.3V3.2a1 1 0 0 0-1-1H5.2z"/>',
 };
-function _cfaceArcIn(html, o) {
+// BANNED, SLAPPED ON THE ARTWORK (the owner, 2026-12-29: "For banned cards they're used in the underground for now with banned slapped on the artwork"): a red rubber stamp across the picture of every card
+// tacticBanned says (js/decks.js), wherever its face is drawn (game.html .fc-banned). Its look THE AGENT'S, PROVISIONAL
+function _cfaceArcIn(html, o) { return _cfaceArcs(o && o.banned ? html.replace(/<\/div>$/, '<span class="fc-banned"><b>BANNED</b></span></div>') : html, o); }
+function _cfaceArcs(html, o) {
     const L = o && o.arc ? [].concat(o.arc) : [], A = typeof INSTINCT_ARC !== "undefined" ? INSTINCT_ARC : null; if (!L.length || !A) return html; const i = html.lastIndexOf("</div>"); if (i < 0) return html;
     const one = k => _CF_ARC[k] ? '<span class="fc-arc" data-arc="' + k + '" title="' + A.label[k] + '" style="--ac:' + A.col[k] + '"><svg viewBox="0 0 16 16" aria-hidden="true">' + _CF_ARC[k] + "</svg>" + A.label[k] + "</span>" : "";
     return html.slice(0, i) + '<span class="fc-arcs">' + L.map(one).join("") + "</span>" + html.slice(i);

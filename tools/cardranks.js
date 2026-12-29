@@ -13,7 +13,9 @@ const PAIRS = JSON.parse(rd('tools/card-combos.json')), prelim = (t, g) => !!(g 
 const ratingOf = (t, R) => Math.max(LOW, Math.min(HIGH, Math.round((1000 + POINTS * (t.worth - R.mean) / R.tau) / 5) * 5));
 const tierOf = r => r >= 1240 ? 'S' : r >= 1080 ? 'A' : r > 920 ? 'B' : r > 760 ? 'C' : 'D';
 
-function ratings() { const R = JSON.parse(rd('design/card-ranking.json')), L = R.cards.map(t => [t.id, ratingOf(t, R)]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+// THE CLASS CARDS ARE LEFT OUT (the owner, 2026-12-29: "Class cards don't get the treatment, they're out of future tests"): js/decks.js tacticClassCard's; no rating, no rank, their price as it was; tools/card-sim.js plays none
+const ranking = G => { const R = JSON.parse(rd('design/card-ranking.json')); R.cards = R.cards.filter(t => !(G[t.id] && G[t.id].cls)); return R; };
+function ratings(G) { const R = ranking(G), L = R.cards.map(t => [t.id, ratingOf(t, R)]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
     return `// MADE BY node tools/cardranks.js FROM design/card-ranking.json: never edited by hand. Each tactic card's STARTING RATING in the card market (js/cardmarket.js; docs/CARD-MARKET.md §2e): what ${R.battles} played-out battles
 // say it is worth, 1000 the average card. A card not in it starts at 1000.
 const CARD_RATING_START = {
@@ -24,10 +26,10 @@ async function game() {
     process.on('unhandledRejection', () => {}); const c = vm.createContext(makeBrowserSandbox({}));
     for (const f of scriptOrder()) { try { vm.runInContext(rd(f), c, { filename: f }); } catch (e) {} } for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const G = JSON.parse(vm.runInContext(`JSON.stringify((function(){ marketReset(); const o = {}; for (const id of tacticIds()) { if (!tacticIs(id)) continue; const C = CARD_CHANCE[id], F = tacticFaceModel(id), k = deckKeyTactic(id), m = typeof cardMakerOf === 'function' ? cardMakerOf(id) : null;
-        o[id] = { name: C.name, type: tacticType(id), cost: tacticCost(id), el: F.el || null, who: C.role || null, banned: tacticBanned(id), cond: !!(C.cond || C.linger), was: shopBaseValue(k), now: shopValue(k), text: String(F.face || F.does || C.face || '').replace(/<[^>]*>|<<|>>|\\[\\[|\\]\\]|\\{\\{|\\}\\}/g, '') }; } return o; })())`, c)); for (const id in G) G[id].combo = !!PAIRS[id] || G[id].cond; return G;
+        o[id] = { name: C.name, type: tacticType(id), cost: tacticCost(id), el: F.el || null, who: C.role || null, cls: tacticClassCard(id), banned: tacticBanned(id), cond: !!(C.cond || C.linger), was: shopBaseValue(k), now: shopValue(k), text: String(F.face || F.does || C.face || '').replace(/<[^>]*>|<<|>>|\\[\\[|\\]\\]|\\{\\{|\\}\\}/g, '') }; } return o; })())`, c)); for (const id in G) G[id].combo = !!PAIRS[id] || G[id].cond; return G;
 }
 function page(G) {
-    const R = JSON.parse(rd('design/card-ranking.json')), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), top = Math.max(...R.cards.map(t => Math.abs(t.worth - R.mean))), cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+    const R = ranking(G), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), top = Math.max(...R.cards.map(t => Math.abs(t.worth - R.mean))), cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
     const WHO = { brawler: 'Brawlers only', sniper: 'Mages only', camper: 'Technicians only' }, rows = R.cards.filter(t => G[t.id]).map((t, i) => { const g = G[t.id], pre = prelim(t, g), r = ratingOf(t, R), d = t.worth - R.mean, w = Math.abs(d) / top * 50, tier = tierOf(r), pc = Math.round((g.now / g.was - 1) * 100);
         const tip = `${g.name}: ${d >= 0 ? '+' : ''}${(d * 100).toFixed(1)} health points against the average card, give or take ${(t.sd * 100).toFixed(1)}. ${t.n} battles.`;
         return { tier, pre, banned: g.banned, name: g.name, html: `<tr data-el="${g.el || 'none'}" data-t="${tier}"${g.banned ? ' data-ban="1"' : ''}><td class="n">${i + 1}</td><td class="nm"><b>${esc(g.name)}</b>${g.banned ? '<span class="ban">&#8856; BANNED</span>' : ''}${pre ? '<span class="cb">PRELIMINARY</span>' : ''}<small>${esc(g.text)}</small></td><td><span class="tier t${tier}">${tier}</span></td><td>${cap(g.el || 'neutral')}<small>${cap(g.type)}${g.who ? ' &middot; ' + WHO[g.who] : ''}</small></td><td class="n">${g.cost}</td><td class="bar" data-v="${d.toFixed(4)}" title="${esc(tip)}"><i class="${d >= 0 ? 'up' : 'dn'}" style="width:${w.toFixed(1)}%"></i><em>${d >= 0 ? '+' : '&minus;'}${Math.abs(d * 100).toFixed(1)}</em></td><td class="n">${Math.round(t.won / t.n * 100)}%</td><td class="n">${Math.round(t.used / t.n * 100)}%</td><td class="n">${g.banned ? '<small>casino only</small>' : '&#9670;' + g.now + `<small>${pc ? 'was &#9670;' + g.was + ', ' + (pc > 0 ? '+' : '&minus;') + Math.abs(pc) + '%' : 'no change'}</small>`}</td></tr>` }; });
@@ -45,7 +47,7 @@ td small{display:block;color:var(--ink2);font-size:12px;line-height:1.35}.nm{min
 .bar i{position:absolute;top:50%;height:12px;margin-top:-6px}.bar i.up{left:50%;background:var(--up);border-radius:0 4px 4px 0}.bar i.dn{right:50%;background:var(--dn);border-radius:4px 0 0 4px}.bar em{position:absolute;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;font-variant-numeric:tabular-nums}.bar i.up+em{right:calc(50% + 6px)}.bar i.dn+em{left:calc(50% + 6px)}
 </style></head><body><main>
 <h1>The card rankings</h1>
-<p><b>${R.battles.toLocaleString('en-US')} full battles</b> played by the computer in the game's own rules, with every playable card tried in turn. ${rows.length} cards, best first.</p>
+<p><b>${R.battles.toLocaleString('en-US')} full battles</b> played by the computer in the game's own rules, with every card tried in turn. ${rows.length} cards, best first. The class cards are left out: they keep their own prices.</p>
 <p><b>What it adds</b> is how much more of your team's health is left at the end, compared with an average card (100 would be a whole team). Blue is better than average, red is worse. Small differences are partly luck: hold a bar to see how sure it is.</p>
 <p><b>No combos.</b> The computer thinks about one round at a time. It never sets up a combo over several rounds, as you would. ${un} cards are marked PRELIMINARY: they need a combo, or the computer hardly got to play them. Their score and price are a first guess, and will move as they are really played.</p>
 <p><b>Banned:</b> ${bans.length ? bans.map(esc).join(', ') : 'none'}. A banned card can only be played in The Underground.</p>
@@ -62,6 +64,6 @@ q.oninput=e.onchange=t.onchange=f;function v(r,i){var c=r.cells[i];if(c.dataset.
 }
 module.exports = { game, ratings, page, ratingOf, tierOf, LEAST_USED };
 if (require.main === module) (async () => {
-    const chk = process.argv.includes('--check'), G = await game(), a = ratings(); if (chk && rd('js/cardratings.js') !== a) { console.log('js/cardratings.js is stale'); process.exit(1); } if (!chk) fs.writeFileSync(path.join(ROOT, 'js/cardratings.js'), a);
+    const chk = process.argv.includes('--check'), G = await game(), a = ratings(G); if (chk && rd('js/cardratings.js') !== a) { console.log('js/cardratings.js is stale'); process.exit(1); } if (!chk) fs.writeFileSync(path.join(ROOT, 'js/cardratings.js'), a);
     const h = page(chk ? G : await game()); if (chk) { const ok = rd('cardranks.html') === h; console.log(ok ? 'fresh' : 'cardranks.html is stale'); process.exit(ok ? 0 : 1); } fs.writeFileSync(path.join(ROOT, 'cardranks.html'), h); console.log('js/cardratings.js, cardranks.html'); process.exit(0);
 })();
