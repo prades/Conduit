@@ -192,3 +192,19 @@ function view3dLeague(T, o) {
       const snap = turned === null; turned = cam; for (const e of tall) { const to = e.x * cam[0] + e.z * cam[1] > 0.86 ? 1 : 0; if (e.d !== to) e.d = snap ? to : Math.max(0, Math.min(1, e.d + (to > e.d ? 1 : -1) / 24)); const k = e.d * e.d * (3 - 2 * e.d); e.q.position.y = -k * (e.h + 0.4); e.q.visible = e.d < 1; } for (const [q, a, b] of lines) q.visible = a.visible && b.visible && a.position.y > -0.01 && b.position.y > -0.01;
     } };
 }
+
+// THE LEAGUE TAKES THE POWER (the owner, 2026-12-29: "When the new area is constructed, it draws so much power that the lights, dim and flicker in the underground all around except the New area"): once Round Junction is
+// done up, every room of the Underground is dimmer and flickers, all together (one main feeds them), and Round Junction is as bright as ever; its light runs out a little way into the channel. As it comes on, everything
+// goes nearly out, then struggles back. Laid on by the view's own light step (view3d/gameview.js lightPatch): one number a frame, nothing drawn or baked again. Gentle on the eyes: never more than two dips in any second;
+// with REDUCE MOTION it is only dimmer. A battle is lit as before (its place is not on the light's map). Every number is the agent's, PROVISIONAL
+// dim: how far towards the game's night, 0 to 1; sway: the slow breathing; every: frames from one flutter to the next, about; dip: how far a flutter goes; out: how far as it first comes on; near, far: tiles from the
+// middle of Round Junction, where the dimness begins and where it is whole
+const LEAGUE_POWER = { dim: 0.42, sway: 0.03, every: 340, dip: 0.72, out: 0.93, near: 13.9, far: 21 };
+function leaguePowerRoom(id) { return id.slice(0, 3) === 'sd_' && id.slice(0, 11) !== 'sd_junction' && id.slice(0, 8) !== 'sd_stage'; }
+// how far the lights are down at frame f. on: the frame it was switched on, seen by you (null: it was on already)
+function leaguePower(f, on, calm) {
+  const P = LEAGUE_POWER, r = n => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return s - Math.floor(s); }, dip = (t, a, h, b) => t < 0 ? 0 : t < a ? t / a : t < a + h ? 1 : t < a + h + b ? 1 - (t - a - h) / b : 0;   // (down in a frames, there for h, back in b)
+  if (calm) return P.dim; let k = P.dim + P.sway * Math.sin(f * 0.031) * Math.sin(f * 0.0173);
+  const n = Math.floor(f / P.every), t = f - n * P.every - Math.floor(r(n) * 170), deep = 0.55 + 0.45 * r(n + 0.3); k += (P.dip - P.dim) * deep * Math.max(dip(t, 4, 5, 12), 0.7 * dip(t - 34, 4, 3, 26), r(n + 0.7) > 0.6 ? 0.85 * dip(t - 92, 5, 26, 34) : 0);
+  if (on !== null && f >= on) { const e = f - on; if (e < 200) k = e < 8 ? P.out * e / 8 : e < 74 ? P.out : e < 96 ? P.out + (P.dim - P.out) * 0.6 * (e - 74) / 22 : e < 112 ? P.dim + (P.out - P.dim) * (0.4 + 0.35 * (e - 96) / 16) : P.dim + (P.out - P.dim) * 0.75 * Math.pow(1 - (e - 112) / 88, 2); }
+  return Math.max(0, Math.min(1, k)); }

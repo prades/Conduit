@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Not stamped · branch `claude/sharp-meitner-whvn59` · THE LEAGUE TAKES THE POWER
+- **The owner:** "When the new area is constructed, it draws so much power that the lights, dim and flicker in the underground all around except the New area"; "Now the robots need darker sprites for the dark areas".
+- **Once the league's grotto is up, The Underground's lights are low and flutter,** everywhere but Round Junction, which you can see glowing from the channel. As it comes on, the rest goes nearly black for a second, then struggles back.
+- **Robots are as dark as the floor they stand on,** there and in any dark room; their own lamps and screens glow on. The MUD PUPS darken with their water. Your followers stay bright. Battles are lit as before.
+- **Easy on the eyes:** never more than two dips in a second; with REDUCE MOTION, dim with no flicker.
+- **Brick teeth and lone brick squares in the dark gone:** the inside of the solid space behind The Underground's walls, seen when the piece in front sinks, is the same dark as its top.
+- **Cost:** one number a frame; nothing more is drawn. Not measured on an iPad.
+- **The agent's, PROVISIONAL:** `FACILITY-CIRCUIT.md` §0.L, *It takes everyone else's power*.
+- **Files:** `view3d/leaguering.js`, `view3d/gameview.js`, `view3d/mudpups.js`, `design/style-evolution/live/floor.js`; `tests/leaguepower.js`.
+
 ### Not stamped · branch `claude/sharp-meitner-whvn59` · SIDE QUEST'S OFFER, THE THREE DRAINS AND THE LEAGUE'S GROTTO
 - **The owner:** Side Quest "asks you basically if you'll help him clean the sewers up and make a underground league"; "GROTTO: yes, that's it"; "Maybe big fake crystal neon fixtures"; "I don't like the colored tiles down here and I don't like the soda cans"; "Sand is awesome".
 - **Beat the big MUD PUP and Side Quest is up on Round Junction's railing,** taking the credit and making his offer. Say no and it stands until you walk out; he calls after you at the door.

@@ -11,6 +11,7 @@ function view3dMudPups(T, o) {
   let seed = 20261229; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   // ── the bodies ──
   const raw = (s, C) => { const b = typeof atob === 'function' ? atob(s) : Buffer.from(s, 'base64').toString('binary'), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new C(a.buffer); }, mat = new T.MeshToonMaterial({ vertexColors: true, gradientMap: o.grad || null }), skins = {};
+  if (o.lit) mat.onBeforeCompile = o.lit;   // (as dark as the water they are in: view3d/gameview.js lightPatch, 2026-12-29)
   function skin(id) { if (skins[id]) return skins[id]; const [lo, sz, p, n, c, ix] = MUDPUP_MESH[id], q = raw(p, Uint16Array), P = new Float32Array(q.length), N = Float32Array.from(raw(n, Int8Array), v => v / 127), col = new T.Color(), K = Float32Array.from(raw(c, Uint8Array), v => v / 255); for (let i = 0; i < q.length; i++) P[i] = lo[i % 3] + q[i] / 65535 * sz[i % 3];
     for (let i = 0; i < K.length; i += 3) { col.setRGB(K[i], K[i + 1], K[i + 2]).convertSRGBToLinear(); K[i] = col.r; K[i + 1] = col.g; K[i + 2] = col.b; }
     const m = P.length / 3, tail = new Float32Array(m), fin = new Float32Array(m); for (let i = 0; i < m; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; tail[i] = cl((0.2 - z) / 1.12, 0, 1) ** 1.6; fin[i] = y < 0.3 ? (z > -0.2 ? ss(0.27, 0.46, abs(x)) : z > -0.62 ? ss(0.15, 0.32, abs(x)) * 0.6 : 0) : 0; }      // (how much of the tail's sway and of the fins' stroke each point has)

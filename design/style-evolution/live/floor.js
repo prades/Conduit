@@ -346,6 +346,9 @@ function buildLabFloor(lab, P0, how) {
       // (THE SEWER DUNGEON: a wall's side over empty space, where no room is, is the one dark colour of its top and of the ground, not stone: so the space behind the walls reads as one solid mass.
       // The owner, 2026-11-23: "all the empty spaces, like behind walls that don't have any rooms to it. You should make that completely solid color")
       if (!same && !rid && !nb && !b.rock && slants(b.own)) { sideQuad(G.sdCap || (G.sdCap = quads()), b.x, b.y, dx, dy, z + B0, top, WHITE, 0, 1); continue; }
+      // (and its side against another block of the solid space, seen when that one sinks: the inside of the mass, the same dark, not stone. Brick there stood out of the dark as teeth beside the Round Junction and as lone
+      // squares behind the walls: the owner, 2026-12-29: "jagged ugly")
+      if (!same && !rid && nb && !b.rock && !nb.rock && isSd(b.own) && (b.fill || nb.fill)) { sideQuad(G.sdCap || (G.sdCap = quads()), b.x, b.y, dx, dy, z + B0, top, WHITE, 0, 1); continue; }
       if (same) continue; if (!b.rock && hexIds.has(b.own) && z + B0 >= top - 0.01) continue;   /* (a tread higher than this wall's top beside it: no face) */ if (b.rock) { if (!(nb && nb.rock && nb.G === G)) rockFace(G, b, dx, dy, z + B0, z); continue; } face(G.face, b, dx, dy, z + B0, top, c, z, bodyOf(rid || b.own));
       if (!nb && rid && (live || dx === 1 || dy === 1)) { const s = new T.Mesh(new T.BoxGeometry(dx ? 0.03 : 1, 0.028, dy ? 0.03 : 1), seamOf(rid)); s.position.set(b.x + dx * 0.512, z + WALL_H * 0.2 + 0.012, b.y + dy * 0.512); s.userData.noInk = true; G.g.add(s); } } }   // (the neon seam, on the faces the camera sees)
 

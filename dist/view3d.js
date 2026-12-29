@@ -34043,6 +34043,10 @@ function buildLabFloor(lab, P0, how) {
                 sideQuad(G.sdCap || (G.sdCap = quads()), b.x, b.y, dx, dy, z + B0, top, WHITE, 0, 1);
                 continue;
             }
+            if (!same && !rid && nb && !b.rock && !nb.rock && isSd(b.own) && (b.fill || nb.fill)) {
+                sideQuad(G.sdCap || (G.sdCap = quads()), b.x, b.y, dx, dy, z + B0, top, WHITE, 0, 1);
+                continue;
+            }
             if (same)
                 continue;
             if (!b.rock && hexIds.has(b.own) && z + B0 >= top - 0.01)
@@ -52526,6 +52530,8 @@ function view3dMudPups(T, o) {
     const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const raw = (s, C) => { const b = typeof atob === 'function' ? atob(s) : Buffer.from(s, 'base64').toString('binary'), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++)
         a[i] = b.charCodeAt(i); return new C(a.buffer); }, mat = new T.MeshToonMaterial({ vertexColors: true, gradientMap: o.grad || null }), skins = {};
+    if (o.lit)
+        mat.onBeforeCompile = o.lit;
     function skin(id) {
         if (skins[id])
             return skins[id];
@@ -54409,6 +54415,22 @@ function view3dLeague(T, o) {
             for (const [q, a, b] of lines)
                 q.visible = a.visible && b.visible && a.position.y > -0.01 && b.position.y > -0.01;
         } };
+}
+const LEAGUE_POWER = { dim: 0.42, sway: 0.03, every: 340, dip: 0.72, out: 0.93, near: 13.9, far: 21 };
+function leaguePowerRoom(id) { return id.slice(0, 3) === 'sd_' && id.slice(0, 11) !== 'sd_junction' && id.slice(0, 8) !== 'sd_stage'; }
+function leaguePower(f, on, calm) {
+    const P = LEAGUE_POWER, r = n => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return s - Math.floor(s); }, dip = (t, a, h, b) => t < 0 ? 0 : t < a ? t / a : t < a + h ? 1 : t < a + h + b ? 1 - (t - a - h) / b : 0;
+    if (calm)
+        return P.dim;
+    let k = P.dim + P.sway * Math.sin(f * 0.031) * Math.sin(f * 0.0173);
+    const n = Math.floor(f / P.every), t = f - n * P.every - Math.floor(r(n) * 170), deep = 0.55 + 0.45 * r(n + 0.3);
+    k += (P.dip - P.dim) * deep * Math.max(dip(t, 4, 5, 12), 0.7 * dip(t - 34, 4, 3, 26), r(n + 0.7) > 0.6 ? 0.85 * dip(t - 92, 5, 26, 34) : 0);
+    if (on !== null && f >= on) {
+        const e = f - on;
+        if (e < 200)
+            k = e < 8 ? P.out * e / 8 : e < 74 ? P.out : e < 96 ? P.out + (P.dim - P.out) * 0.6 * (e - 74) / 22 : e < 112 ? P.dim + (P.out - P.dim) * (0.4 + 0.35 * (e - 96) / 16) : P.dim + (P.out - P.dim) * 0.75 * Math.pow(1 - (e - 112) / 88, 2);
+    }
+    return Math.max(0, Math.min(1, k));
 }
 ;
 /* view3d/dummy.js */
@@ -56769,7 +56791,7 @@ const GAMEVIEW = (function () {
     ltex.magFilter = ltex.minFilter = T.NearestFilter;
     ltex.generateMipmaps = false;
     ltex.needsUpdate = true;
-    const LU = { tLight: { value: ltex }, lightBox: { value: new T.Vector4(X0, Z0, 1 / LW, 1 / LH) }, nightCol: { value: new T.Vector3(6 / 255, 11 / 255, 22 / 255) } };
+    const LU = { tLight: { value: ltex }, lightBox: { value: new T.Vector4(X0, Z0, 1 / LW, 1 / LH) }, nightCol: { value: new T.Vector3(6 / 255, 11 / 255, 22 / 255) }, power: { value: new T.Vector4(LEAGUE3D.C[0], LEAGUE3D.C[1], 0, 0) } };
     const lit = [], wallLit = [], halo = new Map(), at4 = (x, y) => ((y - Z0) * LW + (x - X0)) * 4;
     for (const id of world.order)
         for (const c of world.rooms[id].rec.cells)
@@ -56787,6 +56809,25 @@ const GAMEVIEW = (function () {
                 halo.set(i, h = []);
             h.push(at4(b.x, b.y));
         }
+    for (const t of lit)
+        if (leaguePowerRoom(t.room))
+            ldata[t.i + 1] = 255;
+    for (const t of wallLit)
+        if (leaguePowerRoom(String(t.own)))
+            ldata[t.i + 1] = 255;
+    for (const [i, from] of halo)
+        if (from.some(j => ldata[j + 1]))
+            ldata[i + 1] = 255;
+    const newRoom = id => id.slice(0, 11) === 'sd_junction';
+    for (const t of lit)
+        if (newRoom(t.room))
+            ldata[t.i + 2] = 255;
+    for (const t of wallLit)
+        if (newRoom(String(t.own)))
+            ldata[t.i + 2] = 255;
+    for (const [i, from] of halo)
+        if (from.some(j => ldata[j + 2]))
+            ldata[i + 2] = 255;
     const lSnapN = [], lSnapR = [];
     let lSnapLen = -1;
     function lightSame(amt, L, bo) {
@@ -56848,8 +56889,29 @@ const GAMEVIEW = (function () {
     function lightPatch(sh) {
         Object.assign(sh.uniforms, LU);
         sh.vertexShader = 'varying vec2 vLW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 lw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nlw = instanceMatrix * lw;\n#endif\nlw = modelMatrix * lw; vLW = lw.xz + (mat3(modelMatrix) * normal).xz * 0.6; }');
-        sh.fragmentShader = 'uniform sampler2D tLight; uniform vec4 lightBox; uniform vec3 nightCol; varying vec2 vLW;\n' + sh.fragmentShader.replace('#include <fog_fragment>', '{ float dk = texture2D(tLight, (floor(vLW + 0.5) - lightBox.xy + 0.5) * lightBox.zw).r; gl_FragColor.rgb = mix(gl_FragColor.rgb, nightCol, dk); }\n#include <fog_fragment>');
+        sh.fragmentShader = 'uniform sampler2D tLight; uniform vec4 lightBox; uniform vec3 nightCol; uniform vec4 power; varying vec2 vLW;\n' + sh.fragmentShader.replace('#include <fog_fragment>', '{ vec4 lt = texture2D(tLight, (floor(vLW + 0.5) - lightBox.xy + 0.5) * lightBox.zw); float sag = lt.g * power.z; if (sag > 0.0) sag *= smoothstep(' + LEAGUE_POWER.near.toFixed(1) + ', ' + LEAGUE_POWER.far.toFixed(1) + ', distance(vLW, power.xy)); gl_FragColor.rgb = mix(gl_FragColor.rgb, nightCol, 1.0 - (1.0 - lt.r * (1.0 - lt.b * power.w)) * (1.0 - sag)); }\n#include <fog_fragment>');
     }
+    const DARKV = 'uniform float bodyDark;\n', DARKF = '{ gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(6.0, 11.0, 22.0) / 255.0, bodyDark); }\n#include <fog_fragment>';
+    function shaded(root) { const U = { value: 0 }, done = new Set(); root.traverse(o => { if (o.isMesh)
+        for (const m of [].concat(o.material))
+            if (m && !m.isMeshBasicMaterial && !m.isShaderMaterial && !done.has(m)) {
+                done.add(m);
+                m.onBeforeCompile = sh => { sh.uniforms.bodyDark = U; sh.fragmentShader = DARKV + sh.fragmentShader.replace('#include <fog_fragment>', DARKF); };
+            } }); return U; }
+    function darkAt(x, y) {
+        const tx = Math.round(x), ty = Math.round(y);
+        if (tx < X0 || ty < Z0 || tx >= X0 + LW || ty >= Z0 + LH)
+            return 0;
+        const i = at4(tx, ty), P = LEAGUE_POWER, k = LU.power.value.z;
+        let sag = 0;
+        if (k > 0 && ldata[i + 1]) {
+            const d = Math.max(0, Math.min(1, (Math.hypot(x - LEAGUE3D.C[0], y - LEAGUE3D.C[1]) - P.near) / (P.far - P.near)));
+            sag = k * d * d * (3 - 2 * d);
+        }
+        return 1 - (1 - ldata[i] / 255 * (1 - ldata[i + 2] / 255 * LU.power.value.w)) * (1 - sag);
+    }
+    function shade(b, x, y) { if (!b.dark)
+        return; const to = battling() || STAGE.sunk ? 0 : darkAt(x, y), at = b.dark.value; b.dark.value = b.shadeAt === stamp - 1 && Math.abs(to - at) > 0.002 ? at + (to - at) * 0.35 : to; b.shadeAt = stamp; }
     const pa = world.parts, gem = pa.gem || null, gy0 = gem ? gem.position.y : 0, span = pa.tankSpan || [0, 1], bub = (pa.bubbles || []).map((b, i) => ({ b, y: b.position.y, v: 0.16 + (i % 5) * 0.05 })), gemMats = [];
     if (gem)
         gem.traverse(o => { if (!o.isMesh)
@@ -57859,10 +57921,11 @@ const GAMEVIEW = (function () {
                     g.userData.dynamic = true;
                 for (const g of [C.holder].concat(C.moving))
                     CORE.mergeStill(g);
-            } tagInk(C.holder); C.holder.visible = false; scene.add(C.holder); if (LOW)
-                LOW.wrap(C.holder); return { key, holder: C.holder, C, ang: null }; });
+            } tagInk(C.holder); C.holder.visible = false; scene.add(C.holder); const dark = shaded(C.holder); if (LOW)
+                LOW.wrap(C.holder); return { key, holder: C.holder, C, dark, ang: null }; });
             if (!b)
                 return false;
+            shade(b, r.x, r.y);
             b.C.setFull(r.full);
             if (b.C.moving) {
                 const d = b.px == null ? 0 : Math.hypot(r.x - b.px, r.y - b.py);
@@ -57946,10 +58009,11 @@ const GAMEVIEW = (function () {
         try {
             const b = bodyFor(r, key, () => { const C = r.clinic === 'hit' ? view3dHit(T) : view3dStand(T); C.holder.userData.inkGroup = true; toonify(C.holder, look.grad, { sat: 1.0 }); for (const g of C.moving)
                 g.userData.dynamic = true; for (const g of [C.holder].concat(C.moving))
-                CORE.mergeStill(g); tagInk(C.holder); C.holder.visible = false; scene.add(C.holder); if (LOW)
-                LOW.wrap(C.holder); return { key, holder: C.holder, C, ang: null }; });
+                CORE.mergeStill(g); tagInk(C.holder); C.holder.visible = false; scene.add(C.holder); const dark = shaded(C.holder); if (LOW)
+                LOW.wrap(C.holder); return { key, holder: C.holder, C, dark, ang: null }; });
             if (!b)
                 return;
+            shade(b, r.x, r.y);
             const d = b.px == null ? 0 : Math.hypot(r.x - b.px, r.y - b.py);
             b.walked = (b.walked || 0) + (d < 1 ? d : 0);
             b.px = r.x;
@@ -58043,7 +58107,7 @@ const GAMEVIEW = (function () {
             return false;
         }
     }
-    const pupsMake = () => { PUPS = view3dMudPups(T, { scene, world, grad: look.grad, tag: tagInk, wrap: h => { if (LOW)
+    const pupsMake = () => { PUPS = view3dMudPups(T, { scene, world, lit: lightPatch, grad: look.grad, tag: tagInk, wrap: h => { if (LOW)
             LOW.wrap(h); }, near: pupNear, waterLow: id => GM.waterLow(id), floats: Object.values(world.rooms).flatMap(r => (r.rec.decks || []).filter(d => d.kind === 'drums')) }); };
     let PUPS = null;
     const pupNear = (x, y, r) => { if (Math.hypot(GM.player.visualX - x, GM.player.visualY - y) < r)
@@ -58109,6 +58173,11 @@ const GAMEVIEW = (function () {
                 console.warn('the 3D view draws no league: ' + ((e && e.message) || e));
         }
     }
+    const POWER = { was: null, on: null, calm: typeof matchMedia === 'function' && !!(matchMedia('(prefers-reduced-motion: reduce)') || {}).matches };
+    function leaguePowerTick(V, f0) { const built = !!(V && V.built); if (built && POWER.was === false)
+        POWER.on = f0; if (V)
+        POWER.was = built; if (!built || (POWER.on !== null && f0 < POWER.on))
+        POWER.on = null; LU.power.value.z = built ? leaguePower(f0, POWER.on, POWER.calm) : 0; LU.power.value.w = built ? 1 : 0; }
     function noRefunds(V) {
         if (!V || V.lit <= 0.02 || bad.has('norefunds') || !onWorld(V.x, V.y))
             return;
@@ -58606,6 +58675,7 @@ const GAMEVIEW = (function () {
                         clinicBot(r);
             noRefunds(GM.noRefunds);
             leagueRing(GM.league, f0);
+            leaguePowerTick(GM.league, f0);
             mudPups(f0);
             const BP = GM.mudpup;
             if (BP && BP.st !== 'down' && !battling() && onWorld(BP.x, BP.y))
@@ -58838,7 +58908,7 @@ const GAMEVIEW = (function () {
         hides(x, y, up, rm) { if (!LOW || !LOW.k())
             return false; const h = GM.liftPx(x, y) / UPX; return LOW.below(x, h, y, up || 0) || LOW.far(x, y, rm) || lowOccluded(x, y, h + (up || 0)); },
         owns(o, k) { return ATT.owns(o, k); },
-        covers(id) { return !!world.rooms[id]; }, get pups() { return PUPS; }, get league() { return RING; },
+        covers(id) { return !!world.rooms[id]; }, get pups() { return PUPS; }, get league() { return RING; }, get power() { return LU.power.value.z; }, darkAt, darkOf(u) { const b = live.get(u); return b && b.dark ? b.dark.value : null; },
         evolveRoom(cv) { return view3dEvolveRoom({ canvas: cv, JOBS, sharp: state.sharp }); },
         indexStage(cv) { return view3dIndexStage({ canvas: cv, JOBS, sharp: state.sharp }); },
         titleStage(cv) { return view3dTitleStage({ canvas: cv, JOBS, sharp: state.sharp }); },
