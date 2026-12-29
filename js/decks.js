@@ -169,6 +169,7 @@ const TACTIC_STACKERS = {
     heavy_petal: { by: "petal", most: "petalMax", each: "card that has gone back into your deck this battle", unit: "cards" },   // (2026-12-28, BLOSSOM's from GRUDGE HEAVY)
     battering_ram: { by: "ram", most: "ramMax", each: "PLATE on the follower", unit: "plates" },   // (2026-12-28, METAL's)
     gold_rush: { by: "gold", most: "goldMax", each: "energy you have dug this battle", unit: "dug" },   // (2026-12-27, GROUND's)
+    running_tab: { by: "tab", most: "tabMax", each: "RUNNING TAB you play this battle, this one too,", unit: "tabs", energy: true },   // (2026-12-29: `energy`, its steps are energy given, not damage)
     for_the_fallen: { by: "teamFallen", each: "follower you have lost", unit: "lost", steps: 2 },
     bitter_end: { by: "bitter", each: "different harmful status on your follower", unit: "statuses", steps: 3 },   // (2026-12-29, NEWPEAK's: no most)
     on_a_roll: { by: "roll", each: "enemy it knocks out", unit: "knockouts", steps: 4 },
@@ -177,9 +178,9 @@ function tacticStacker(id) { return Object.prototype.hasOwnProperty.call(TACTIC_
 // what it counts and its steps, played `way` (js/cardburn.js: OVERLOADED has numbers of its own): { each, unit, add, most, steps: [[how many, the bonus in %]] }, or null. Up to six steps are all shown, more by quarters
 function tacticStack(id, way) {
     const S = tacticStacker(id) ? TACTIC_STACKERS[id] : null, C = S ? (typeof cardWayCard === "function" ? cardWayCard(id, way || "") : tacticDef(id)) : null; if (!C || !(C[S.by] > 0)) return null;
-    const pc = v => Math.round(v * 100), most = S.most ? C[S.most] : 0, n = most ? Math.round(most / C[S.by]) : S.steps, k = most && n > 6 ? n / 4 : 1, steps = [];
+    const pc = v => S.energy ? v : Math.round(v * 100), most = S.most ? C[S.most] : 0, n = most ? Math.round(most / C[S.by]) : S.steps, k = most && n > 6 ? n / 4 : 1, steps = [];
     for (let i = k; i <= n + 1e-6; i += k) steps.push([Math.round(i), pc(most ? Math.min(most, Math.round(i) * C[S.by]) : Math.round(i) * C[S.by])]);   // (the last step never over the card's most: NEST EGG OVERLOADED, 4 at 40% and +150%)
-    return { each: S.each, unit: S.unit, heal: !!S.heal, add: pc(C[S.by]), most: pc(most), steps };
+    return { each: S.each, unit: S.unit, heal: !!S.heal, energy: !!S.energy, add: pc(C[S.by]), most: pc(most), steps };
 }
 function tacticRoleLabel(id) { const d = tacticDef(id); return d && d.role ? (typeof roleLabel === "function" ? roleLabel(d.role) : String(d.role).toUpperCase()) : "ANY"; }
 // the keys a deck counts: "energy:<element>" (js/energy.js energyCardOf's ids) and "tactic:<id>"

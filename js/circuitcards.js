@@ -111,8 +111,8 @@ const CIRCUIT_DECKS = {
     carrier_electric: { stages: [
         { energy: { electric: 10 }, tactics: { amped: 2, attune: 3, elem_surge: 2, capacitor: 1, chain_reaction: 1, heavy_blow: 1 } },
         { energy: { electric: 10 }, tactics: { amped: 2, attune: 3, elem_surge: 2, capacitor: 1, chain_reaction: 1, overcharge: 1, heavy_blow: 1 } },
-        { energy: { electric: 11 }, tactics: { amped: 2, attune: 3, elem_surge: 2, capacitor: 1, chain_reaction: 1, kindle: 1, overcharge: 1, heavy_blow: 1 } },
-        { energy: { electric: 12 }, tactics: { amped: 2, attune: 3, elem_surge: 2, capacitor: 1, chain_reaction: 1, kindle: 1, live_feed: 1, overcharge: 1, heavy_blow: 1 } } ] },   // (ELECTRIC's cards, 2026-12-26: AMPED, ELEMENTAL SURGE, OVERCHARGE and HEAVY BLOW made room; the counts kept)
+        { energy: { electric: 11 }, tactics: { amped: 2, attune: 3, elem_surge: 2, capacitor: 1, chain_reaction: 1, kindle: 1, overcharge: 1, plasma_drive: 1 } },   // (PLASMA DRIVE since 2026-12-29, for HEAVY BLOW, here and at stage 4: the agent's)
+        { energy: { electric: 12 }, tactics: { amped: 2, attune: 3, elem_surge: 2, capacitor: 1, chain_reaction: 1, kindle: 1, live_feed: 1, overcharge: 1, plasma_drive: 1 } } ] },   // (ELECTRIC's cards, 2026-12-26: AMPED, ELEMENTAL SURGE, OVERCHARGE and HEAVY BLOW made room; the counts kept)
     // FLUX · TRICKSTER (RIFT MIMIC a Brawler, VOIDSTAR a Mage, GOO PROXY a Technician): VOID PULL drags one of yours away from its friends, CHARGE after its own walk, TAG TEAM (free on its Brawler)
     // marks the one pulled for the next striker. HEAVY BLOW and BREAKTHROUGH TAKEN OUT 2026-12-20 (the owner: "remove it [what doesn't make sense]"): they pushed the one it had just pulled away
     // again; flux has no MODIFY card of its own, so TAG TEAM and, at stage 4, RAW POWER fill their places (the counts kept). It was: HEAVY BLOW ×3, CHARGE ×3, VOID PULL ×2, ELEMENTAL SURGE ×2, then
@@ -278,7 +278,7 @@ function _ccEvolve(R) {
     if (typeof circuitTutorialRobotBeep === "function") circuitTutorialRobotBeep("evolve");   // (and its readout over it: BZZT)
     return a;
 }
-function circuitCardsEnd() { if (typeof circuitTalkEnd === "function") circuitTalkEnd(); if (typeof circuitTutorialLessonEnd === "function") circuitTutorialLessonEnd(); const R = _ccRob(); if (!R) return; for (const a of _cb.foes || []) if (a) { a._cbModsOn = null; a._cbTeamShield = false; a._cbTeamSoft = 0; a._cbSpare = null; a._cbRoll = 0; a._cbRollN = 0; a._cbHitRound = 0; a._ccWhy = null; a._cbFirm = false; a._cbFirmBy = null; } _cb.rob = null; }
+function circuitCardsEnd() { if (typeof circuitTalkEnd === "function") circuitTalkEnd(); if (typeof circuitTutorialLessonEnd === "function") circuitTutorialLessonEnd(); const R = _ccRob(); if (!R) return; for (const a of _cb.foes || []) if (a) { a._cbModsOn = null; a._cbTeamShield = false; a._cbTeamSoft = 0; a._cbSpare = null; a._cbRoll = 0; a._cbRollN = 0; a._cbDim = null; a._cbRestBy = null; a._cbHitRound = 0; a._ccWhy = null; a._cbFirm = false; a._cbFirmBy = null; } _cb.rob = null; }
 
 // ── ITS ENERGY: on a form, in the hand; paying as yours pays (HAND FIRST, THEN THE RIGHT EDGE, the owner, 2026-12-19, js/cardbattle.js _cbEnPlan: the needed element from the hand if there,
 //    else the form's first of it; then the hand, another element's before the form's own; then the form's energy from its first. Before 2026-12-19: its energy first, then the hand) ──
@@ -881,8 +881,16 @@ function _ccSmall(R, a, play, reach, keep) {
     if (R.small > 0 && _cb.round - R.small < 2) return false;   // (a form that can strike plays them too since 2026-12-29: QUICK CARDS, they are no turn; every other round at most, as before)
     const short = n => n > 0 && Number.isFinite(n) && !_ccCan(a, n, null) && _ccCan(a, n - 1, null);
     const costs = () => [keep].concat(typeof _cbAllCards === "function" ? _cbAllCards(a).filter(c => c.kind === "move").map(c => cardBattleCost(a, "move", c.id)) : [], _ccUltCost(a));
-    const id = a.health <= a.maxHealth * (1 - CARD_CHANCE.snack.snack) && _ccTake(R, a, "snack") ? "snack" : costs().some(short) && _ccTake(R, a, "spare_change") ? "spare_change" : _cbPileLeft(R) >= CARD_CHANCE.head_rush.rain && _ccTake(R, a, "head_rush") ? "head_rush" : _cbPileLeft(R) > 0 && _ccTake(R, a, "rain_check") ? "rain_check" : null;
+    const id = a.health <= a.maxHealth * (1 - CARD_CHANCE.snack.snack) && _ccTake(R, a, "snack") ? "snack" : costs().some(short) && _ccTake(R, a, "spare_change") ? "spare_change" : _ccLoad(R, a, reach, costs()) || (_cbPileLeft(R) >= CARD_CHANCE.head_rush.rain && _ccTake(R, a, "head_rush") ? "head_rush" : _cbPileLeft(R) > 0 && _ccTake(R, a, "rain_check") ? "rain_check" : null);
     if (!id) return false; R.small = _cb.round; play.act = id; play.why = null; return true;
+}
+// ENERGY AT A PRICE, ITS AS YOURS (js/loadedenergy.js, 2026-12-29; WHEN THE AGENT'S, PROVISIONAL): when its energy would pay for a hit, a Secondary or an Ultimate it is short of. RUNNING TAB and PLASMA DRIVE while the form
+// keeps more than half its health; BROWNOUT and SNOOZE BUTTON by one that can strike none of yours this round, so what it loses costs its side least and its energy goes to the bank for the others
+function _ccLoad(R, a, reach, costs) {
+    const low = costs.filter(n => n > 0 && Number.isFinite(n) && !_ccCan(a, n, null)).sort((p, q) => p - q)[0]; if (!low) return null;
+    for (const id of ["running_tab", "plasma_drive", "brownout", "snooze_button"]) { if (R.tc.hand.indexOf(id) < 0) continue; const C = CARD_CHANCE[id], n = cardLoadN(C, R), hp = cardLoadHp(C, R);
+        if (!_ccCan(a, Math.max(0, low - n), null) || (hp > 0 && a.health - a.maxHealth * hp < a.maxHealth * 0.5) || ((C.nap || C.dim) && reach)) continue; if (_ccTake(R, a, id)) return id; }
+    return null;
 }
 // A DRONE'S FETCH, ITS AS YOURS (js/habits.js; WHEN AND WHICH THE AGENT'S, PROVISIONAL): by a DRONE that could only walk, or a Mage with no energy for its basic hit: the dearest old MODIFY card of its
 // discard pile that a form still to plan, with its prey in reach, may put on its hit and can pay for (its hand is made anew each round, so a card for nobody would only go back into the deck)
@@ -1057,6 +1065,7 @@ function _ccSlot0(a, prey, glitch) {
         else if (C.firm) { const b = _ccAlly(a, 0, _cbHurt); if (b) { b._cbFirm = true; b._cbFirmBy = a; } what = (b ? _cbLogName(b) : "IT") + " CANNOT FALL BELOW 1 HEALTH"; }
         else if (C.snack) { healUnit(a, a.maxHealth * C.snack, a); what = "HEALED " + Math.round(C.snack * 100) + "%"; }   // (SNACK, SPARE CHANGE, RAIN CHECK, as yours)
         else if (C.spare) { const k = circuitEnergyGive(a, ENERGY_NONE, C.spare); cardSpareOn(a, k); what = "+" + k + " NEUTRAL ENERGY"; }
+        else if (C.load) { if (cardLoadWhy(C, a, _ccRob())) what = "NOT ENOUGH HEALTH"; else what = cardLoadPlay(a, C); }   // (ENERGY AT A PRICE, as yours: js/loadedenergy.js)
         else if (C.rain) { const k = cardDraw(a, C.rain, C.name); what = "DRAWS " + k; if (C.side) (a._cbSides = a._cbSides || []).push(C); }   // (HEAD RUSH: its side effect once its turn is over, circuitCardsSlotEnd)
         else if (C.pass) { const t = play.tgt && !play.tgt.dead && play.tgt.health > 0 ? play.tgt : _ccYours()[0], n = t ? cardPassOn(a, _ccForms(), t) : 0; what = n + (n === 1 ? " STATUS" : " STATUSES") + (t ? " TO " + _cbLogName(t) : ""); }   // (PASS IT ON, as yours: js/cardburn.js)
         else if (C.roll) { a._cbRoll = Math.max(a._cbRoll || 0, C.roll); a._cbRollN = a._cbRollN || 0; what = "EACH KNOCKOUT: ITS ATTACKS +" + Math.round(C.roll * 100) + "%"; }

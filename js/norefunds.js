@@ -84,7 +84,7 @@ function norefundsApply(d) {
 
 // ── TODAY'S PRICES, along the bottom of his screen: the cards that moved most, then yours, then others: [name, arrow, price] ──
 function norefundsTicker(n) {
-    const all = tacticIds().filter(id => tacticFound(id) && !!tacticCardOf(id)), far = id => Math.abs((typeof marketRating === "function" ? marketRating(deckKeyTactic(id)) : 1000) - 1000), turn = _nr.sold * 7 % Math.max(1, all.length);
+    const all = tacticIds().filter(id => tacticFound(id) && !!tacticCardOf(id)), far = id => typeof marketRating === "function" ? Math.abs(marketRating(deckKeyTactic(id)) - marketStart(deckKeyTactic(id))) : 0, turn = _nr.sold * 7 % Math.max(1, all.length);
     return all.slice(turn).concat(all.slice(0, turn)).map((id, i) => [id, far(id) * 1000 + (tacticOwned(id) > 0 ? 500 : 0) - i]).sort((a, b) => b[1] - a[1]).slice(0, n || 10).map(([id]) => { const p = norefundsPrice(id, true); return [tacticCardOf(id).name, norefundsArrow(id, p), p]; });
 }
 function nrSrc(n) { const v = typeof IMG_NOREFUNDS !== "undefined" ? IMG_NOREFUNDS[n] : null; return "img/norefunds/" + n + ".webp" + (v ? "?v=" + v : ""); }

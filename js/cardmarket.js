@@ -17,6 +17,8 @@
 //              cards (equip and energy cards are never used, so stay at base). A sale pays EQUIP_MARKET.sell of the day's price.
 //   KEPT       in the save (js/facilitysave.js, its `market` block): the ratings, the records (wins and losses), the prices you last saw in the shop, and a log of the last LOG battles (who, the
 //              cards used, the result, the ratings before and after), for a shared market one day. NEW GAME starts it again. Anything odd in a save reads as 1000.
+//   THE START  (the owner, 2026-12-29: "a mathematical-based simulation of the battles [...] rank them and update the pricing on them"; docs/CARD-MARKET.md §2e) a tactic card starts where thousands of
+//              battles played by the computer put it (js/cardratings.js, made by tools/cardranks.js), not at 1000; everything else, and a card not in the table, at 1000. The battles really played move it from there.
 // Only the card battles move it (js/cardbattle.js cardBattleEnd): the real-time fights never do. Not in the test chamber nor on the website's background (nothing kept there).
 // The robots play no cards yet (docs/FACILITY-CIRCUIT.md §4, stage C): when they do, their cards are rated too.
 const CARD_MARKET = {
@@ -30,7 +32,8 @@ const CARD_MARKET = {
 let _mk = { r: {}, rec: {}, log: [], seen: null, used: null, n: 0 };
 function marketReset() { _mk = { r: {}, rec: {}, log: [], seen: null, used: null, n: 0 }; }
 function _mkOk(v) { return typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= CARD_MARKET.most; }
-function marketRating(key) { const v = _mk.r[key]; return _mkOk(v) ? v : CARD_MARKET.start; }
+function marketStart(key) { const v = typeof CARD_RATING_START === "object" && typeof key === "string" && key.indexOf("tactic:") === 0 && Object.prototype.hasOwnProperty.call(CARD_RATING_START, key.slice(7)) ? CARD_RATING_START[key.slice(7)] : null; return _mkOk(v) ? v : CARD_MARKET.start; }
+function marketRating(key) { const v = _mk.r[key]; return _mkOk(v) ? v : marketStart(key); }
 function marketRecord(key) { const o = _mk.rec[key]; return { w: o && o.w > 0 ? o.w | 0 : 0, l: o && o.l > 0 ? o.l | 0 : 0 }; }
 function marketRated(key) { return _mkOk(_mk.r[key]); }
 // the sums (pure): the expected result, and how far a rating moves
@@ -79,7 +82,7 @@ function marketLog() { return _mk.log.slice(); }
 
 // ── THE PRICE OF THE DAY (js/cards.js shopValue asks it) ──
 function marketPrice(key, base) {
-    if (!(base > 0)) return 0; if (!marketRated(key)) return base;
+    if (!(base > 0)) return 0;
     const p = Math.round(base * marketRating(key) / CARD_MARKET.start);
     return Math.max(Math.round(base * CARD_MARKET.low), Math.min(Math.round(base * CARD_MARKET.high), p));
 }
@@ -97,12 +100,12 @@ function marketPricedKeys() { return typeof tacticIds === "function" ? tacticIds
 function marketLine(key) { const r = marketRecord(key); return "RATED " + Math.round(marketRating(key)) + " · " + r.w + "-" + r.l; }
 
 // ── THE SAVE (js/facilitysave.js, its `market` block; NEW GAME throws the save away, so the market starts again) ──
-function marketSaveCollect() { return { v: 1, r: Object.assign({}, _mk.r), rec: JSON.parse(JSON.stringify(_mk.rec)), log: _mk.log.slice(-CARD_MARKET.log), seen: _mk.seen ? Object.assign({}, _mk.seen) : null, n: _mk.n }; }
+function marketSaveCollect() { return { v: 2, r: Object.assign({}, _mk.r), rec: JSON.parse(JSON.stringify(_mk.rec)), log: _mk.log.slice(-CARD_MARKET.log), seen: _mk.seen ? Object.assign({}, _mk.seen) : null, n: _mk.n }; }
 function marketSaveApply(o) {   // anything odd is read past: a rating not a number is the start
-    marketReset(); if (!o || typeof o !== "object" || o.v !== 1) return false;
+    marketReset(); if (!o || typeof o !== "object" || (o.v !== 1 && o.v !== 2)) return false;
     const plain = x => !!x && typeof x === "object" && !Array.isArray(x);
     const gone = k => /^wild:/.test(k);   // (the wild creatures' kinds, rated till the creatures went on 2026-12-11: read past)
-    if (plain(o.r)) for (const k in o.r) if (typeof k === "string" && !gone(k) && _mkOk(o.r[k])) _mk.r[k] = o.r[k];
+    if (plain(o.r)) for (const k in o.r) if (typeof k === "string" && !gone(k) && _mkOk(o.r[k])) _mk.r[k] = o.v === 1 ? Math.max(0, _mkRound(o.r[k] + marketStart(k) - CARD_MARKET.start)) : o.r[k];   // (v 1: from before the tested starts: what your battles moved it by, kept, from the new start)
     if (plain(o.rec)) for (const k in o.rec) { const q = o.rec[k]; if (!plain(q) || gone(k)) continue; const w = Number.isInteger(q.w) && q.w > 0 ? q.w : 0, l = Number.isInteger(q.l) && q.l > 0 ? q.l : 0; if (w || l) _mk.rec[k] = { w, l }; }
     if (Array.isArray(o.log)) _mk.log = o.log.filter(plain).slice(-CARD_MARKET.log);
     if (plain(o.seen)) { _mk.seen = {}; for (const k in o.seen) if (o.seen[k] > 0 && Number.isFinite(o.seen[k])) _mk.seen[k] = o.seen[k]; }
