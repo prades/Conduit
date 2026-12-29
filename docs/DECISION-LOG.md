@@ -16,6 +16,9 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decision** (the owner, by interview and seventeen rounds of drafts): the worm is replaced by an insect of chipped grey rock with a car-hood head, SPINE-LEGGED; a Crushing hood chomp; a bulldoze that pushes 2 hexes and hurts more when stopped short; dug in, 30% less damage; SINKHOLE only a pit.
 - **Why:** "he's probably gonna get a re design"; "My followers dont have eyes"; no worm at all.
 - **Supersedes** the worm, FROM UNDER and ANCHORED (2026-12-11 and 12). `GROUND-LINE.md` §3.1, §5.10 (what is the agent's, provisional). Not on main.
+### 2026-12-29 — "Rising star" is the song of the roster and the card and deck menus
+- **Decision** (the owner): "For the roster music, make it a fuller sing with a mini bass drop and hopeful progression"; after five mixes: "Tone it down and push it"; "For card/deck menus too".
+- The card shop keeps "Thoughts" (the owner's pick for it, 2026-12-28); a battle keeps the battle track. `MUSIC.md`; build `2026-12-29c`.
 
 ### 2026-12-28 — The picked creature stands over the energy you hold
 - **Decision** (the owner): "it should create a large transparent image of the creature that is selected right above the energy, and I can drag it to the creature image above the energy to attach it."
