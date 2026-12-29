@@ -868,7 +868,7 @@ The owner's ask: "add the water robot in the purification chamber area of the se
 - **Kept clear:** the robot's place on the battle's stage has no furniture on it (`BATTLE-STAGE.md`).
 
 **Superseded by this:** the arena's rim walk ("Arena rim, they roam", 2026-12-18, §2.12); "Fire: Server Room" and the Ice Carrier in the Experiment Lab (2026-12-06).
-### 2.17 The robots above the Carriers explain themselves (the owner, 2026-12-29; **Implemented**, branch `claude/start-game-project-HSh7Z`, build `2026-12-29n`, not on main)
+### 2.17 The robots above the Carriers explain themselves (the owner, 2026-12-29; **Implemented**, build `2026-12-29n`, on main on the owner's "Push" the same day)
 
 - **The owner:** "OK, I'm I'm going to have the robots that are not the carriers. The one above the ones above the carriers and these are like the more advanced robots. I want them to begin explaining their moves like with their cards and how their place style is in clever ways as they as you battle them whenever the battles play out the cards are revealed one by one if they trigger a instinct and mention instinct".
 - **Asked in question boxes, the owner's picks:**
