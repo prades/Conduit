@@ -9,6 +9,7 @@
 //   THREE PLACES' OWN  the owner, 2026-12-28, of three more recordings: "thoughts will be the song for the shop menu"; "For the arena"; and "Lair" for the Underground, "make it match the games vibe" (in place of a first one, tried and dropped); after
 //                   hearing them: the Underground's "needs to be like kind of in the background", the arena's "more subtle walking around background music". While you walk about there, or the shop's
 //                   sheet is up; the lobby, the hallways and the rest keep the light version; a battle is the battle track wherever it is. musicPlace, _muGo.
+//   THE ROSTER      the owner's "Rising star" (2026-12-29: "For the roster music"; "For card/deck menus too"; "Tone it down and push it"), while the roster, or the cards' sheet with your cards and decks, is up; the shop's counter keeps its own.
 //   INTO A BATTLE   mixed in, not cut to, and it builds (the owner, 2026-12-28: "can you make it to where it mixes when you get into a battle?"; of the first way, one bar's fill into the big part:
 //                   "kind of thrusted into the action of the music too fast. It needs to build up."). On the walking music's beat it begins to melt away, dulling, into its own echo; the battle track
 //                   begins under it, low and dark, its drums faint ticks; each of its first eight bars opens it a little more, the last two under a lift; then its big part, open for sixteen beats, before
@@ -21,8 +22,8 @@
 // The pieces overlap by 12 ms, one fading out as the same sound fades in. Nothing runs in the game's own loop: a timer looks at the battle every MUSIC.tick ms, and only reads.
 // A browser lets sound start only from a tap (Apple's rule for every page): nothing is made or fetched before the first one. A hidden page is silent. MUSIC: ON / OFF is in SETTINGS and
 // the speaker on the battle screen; off, nothing is fetched. Not on the website's background (?attract), nor the catalog's stage (?showcase), nor where there is no Web Audio (the tests).
-const MUSIC = { v: "210e290c", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
-    title: { bpm: 104, n: 12, from: 7, gain: 1, out: 1.6 }, walk: { bpm: 104, n: 10, gain: 1, back: 2.5 }, under: { bpm: 86, n: 8, gain: 1 }, shop: { bpm: 96, n: 10, gain: 1 }, arena: { bpm: 100, n: 12, gain: 1 }, stay: 1.5, swap: 1.4,      // (the places' songs, under their decks' names; stay: seconds in another place before its song comes; swap: how long the one fades into the other)
+const MUSIC = { v: "3393ec52", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
+    title: { bpm: 104, n: 12, from: 7, gain: 1, out: 1.6 }, walk: { bpm: 104, n: 10, gain: 1, back: 2.5 }, under: { bpm: 86, n: 8, gain: 1 }, shop: { bpm: 96, n: 10, gain: 1 }, arena: { bpm: 100, n: 12, gain: 1 }, roster: { bpm: 110, n: 12, gain: 1 }, stay: 1.5, swap: 1.4,      // (the places' songs, under their decks' names; stay: seconds in another place before its song comes; swap: how long the one fades into the other)
     battle: { bpm: 87, n: 8, from: 0, solo: [4, 5, 6, 7], 
         mix: { bars: 8, open: 16, close: 2.4, melt: 3, breath: 0.2, dull: 420, echo: 0.4, back: 0.55, grow: { muf: [0.66, 0.78, 0.82, 0.84, 0.86, 0.88, 0.9, 0.92], low: [230, 310, 400, 540, 780, 1150, 1800, 3200], drl: [0, 0.10, 0.20, 0.32, 0.44, 0.56, 0.68, 0.78], thin: [1800, 1300, 800, 450, 280, 170, 110, 70] } },
         muffle: 520, thin: 180, plan: { mu: 0, muf: 0.82, dr: 0, drl: 0.24, so: 0.62 }, fight: { mu: 1, muf: 0, dr: 1, drl: 0, so: 1 } },
@@ -45,11 +46,12 @@ function musicWants() {
     if (typeof cardBattleActive !== "function" || !cardBattleActive() || cardBattlePhase() === "walk") return "walk";
     const T = _cb.turn; return _cb.playing || (T && T.who && T.who !== "you") ? "fight" : "plan";
 }
-// whose song walking about has now: the shop's while its sheet is up, else the room's you are in (a doorway, and a battle's stage, keep the last): the Underground's rooms, the arena, or all the rest
+// whose song walking about has now: the shop's while its sheet is up, the roster's while the roster or your cards and decks are, else the room's you are in (a doorway, and a battle's stage, keep the last): the Underground's rooms, the arena, or all the rest
 function musicPlace() {
     const id = typeof facilityRoomIdAt === "function" && typeof player !== "undefined" && player ? facilityRoomIdAt(player.x, player.y) : null;
     if (id && id !== "battle_stage") _mu.room = id === "arena" ? "arena" : id.slice(0, 3) === "sd_" ? "under" : "walk";
-    return typeof cardShopIsOpen === "function" && cardShopIsOpen() ? "shop" : _mu.room;
+    if (typeof cardShopIsOpen === "function" && cardShopIsOpen()) return "shop";
+    return (typeof ccOpenTab !== "undefined" && ccOpenTab) || (typeof cardsPanelOpen !== "undefined" && cardsPanelOpen) ? "roster" : _mu.room;
 }
 function _muUltNow() { const T = typeof _cb !== "undefined" ? _cb.turn : null; return T && ((T.who === "act" && T.kind === "ult") || (T.who === "foe" && T.cast && T.cast.kind === "ult")) ? T : null; }
 // how the battle ended (js/cardbattle.js cardBattleEnd, before anything of it is let go)
@@ -77,7 +79,7 @@ function _muMake(ctx) {      // the mixer: each layer to its open way and its mu
     const two = k => (k < 10 ? "0" : "") + k;
     _mu.decks = { title: { id: "title", len: 16 * 60 / MUSIC.title.bpm, n: MUSIC.title.n, k: MUSIC.title.from, at: 0, live: [], on: false, names: k => [["title-" + two(k), title]] },
         battle: { id: "battle", len: 16 * 60 / M.bpm, n: M.n, k: 0, at: 0, live: [], on: false, names: k => [["battle-mu-" + k, mu], ["battle-dr-" + k, dr], ["battle-sy-" + k, sy]].concat(M.solo.indexOf(k) >= 0 ? [["battle-so-" + k, duck]] : []) } };
-    for (const id of ["walk", "under", "shop", "arena"]) { const D = _mu.decks[id] = { id, len: 16 * 60 / MUSIC[id].bpm, n: MUSIC[id].n, k: 0, at: 0, live: [], on: false, bus: null, to: dull, names: k => [[id + "-" + two(k), D.bus]] }; }      // (walking about: a song a place, each on a fader of its own, new each time it starts, so one coming back is not mixed with its own end)
+    for (const id of ["walk", "under", "shop", "arena", "roster"]) { const D = _mu.decks[id] = { id, len: 16 * 60 / MUSIC[id].bpm, n: MUSIC[id].n, k: 0, at: 0, live: [], on: false, bus: null, to: dull, names: k => [[id + "-" + two(k), D.bus]] }; }      // (walking about: a song a place, each on a fader of its own, new each time it starts, so one coming back is not mixed with its own end)
     _mu.mode = "off";
 }
 function _muTo(p, v, t, dur) { try { p.cancelScheduledValues(t); } catch (e) {} p.setTargetAtTime(v, t, Math.max(0.004, dur / 3)); }
@@ -152,11 +154,11 @@ function _muKeep() {      // let the decoded pieces go that are not near their t
 const MUSIC_FIRST = ["mix", "hit"].concat(["mu", "dr", "sy"].map(l => "battle-" + l + "-" + MUSIC.battle.from));      // what the mix into a battle needs, ready before it
 function _muNote(what, t) { _mu.log.push([what, Math.round(t * 1000) / 1000]); if (_mu.log.length > 60) _mu.log.shift(); }
 
-// ANOTHER PLACE, still walking about: its song comes up as the last one's goes down, once its first piece is here (till then the last plays on) and you have been there a moment (the shop's sheet: at once)
+// ANOTHER PLACE, still walking about: its song comes up as the last one's goes down, once its first piece is here (till then the last plays on) and you have been there a moment (a menu's: at once)
 function _muGo(now) {
     const p = musicPlace(), was = _mu.place; if (p === was) { _mu.next = null; return; }
     if (_mu.next !== p) { _mu.next = p; _mu.nextAt = now; }
-    const D = _mu.decks[p], L = _mu.decks[was]; if (p !== "shop" && was !== "shop" && now - _mu.nextAt < MUSIC.stay) return;
+    const D = _mu.decks[p], L = _mu.decks[was]; const menu = k => k === "shop" || k === "roster"; if (!menu(p) && !menu(was) && now - _mu.nextAt < MUSIC.stay) return;
     if (!_muLoad(D.names(D.k)[0][0], true)) return;
     if (L.bus) _muTo(L.bus.gain, 0, now, MUSIC.swap); _muStop(L, now + MUSIC.swap * 2); _mu.place = p; _mu.next = null; _muStart(D, D.k); D.bus.gain.value = 0; _muTo(D.bus.gain, MUSIC[p].gain, now, MUSIC.swap); _muNote(p, now);
 }

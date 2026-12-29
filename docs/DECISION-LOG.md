@@ -12,8 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — TOO FAR: WALKS CLOSER, not MOVES IN FIRST
+- **The owner:** "When it says moves in first, it kind of sounds like it's going to attack first." An attack out of reach only walks closer that round, so that is what it says, the same words everywhere (`js/cardbattle.js` `CB_TOO_FAR`). Build `2026-12-29e`. The words are the agent's, provisional; the rule is unchanged.
+- **Supersedes:** MOVES IN FIRST (2026-12-05 on) and ATTACKS · MOVES IN FIRST (2026-12-28).
+
 ### 2026-12-29 — An emblem for each type of attack; BLOOM a flower, ROCK a stone pile, METAL ingots
-- **The owner:** "Now switch out those ugly buttons for some attack style iconography that's designed specifically for each type of attack"; "The icons for rock, metal and bloom all seem off to me", then of three ideas each "A: open flower", "C: stone pile", "B: ingots". Build `2026-12-29c`, branch `claude/friendly-thompson-w581x0`.
+- **The owner:** "Now switch out those ugly buttons for some attack style iconography that's designed specifically for each type of attack"; "The icons for rock, metal and bloom all seem off to me", then of three ideas each "A: open flower", "C: stone pile", "B: ingots". Build `2026-12-29e`, branch `claude/friendly-thompson-w581x0`.
 - **Supersedes:** the glass plates and boxed marks of build `2026-12-29b`; BLOOM's sign of three square crystals (approved 2026-11-08), ROCK's upside-down pyramid and METAL's diamond blade (the agent's, provisional).
 - **The agent's, provisional:** the emblems' shapes and look, that they take the element's light, which buttons were meant. `INSTINCT-BATTLES.md` "Pick the enemy first"; `UI-STYLE.md` "The glass icons".
 
@@ -22,6 +26,10 @@ This is the index for significant approved design and technical decisions. Detai
 - **Supersedes** two answers of 2026-12-28: "Only those that can hit it now" (attacks that must walk up are shown too; those that cost too much stay hidden) and the one row of every creature's attacks. Kept: "In the hand's place"; "Order given, then the modify cards".
 - **Why:** three creatures beside an enemy made a row of nine cards nobody could read, and in round 1 there was mostly nothing to show. Whether pick the enemy first stays for good is still the owner's to say.
 - **The rule unchanged:** a creature too far away walks that round and does not hit (`INSTINCT-BATTLES.md`, "Attack if able, else a move"). `INSTINCT-BATTLES.md` "Pick the enemy first".
+
+### 2026-12-29 — "Rising star" is the song of the roster and the card and deck menus
+- **Decision** (the owner): "For the roster music, make it a fuller sing with a mini bass drop and hopeful progression"; after five mixes: "Tone it down and push it"; "For card/deck menus too".
+- The card shop keeps "Thoughts" (the owner's pick for it, 2026-12-28); a battle keeps the battle track. `MUSIC.md`; build `2026-12-29c`.
 
 ### 2026-12-28 — The picked creature stands over the energy you hold
 - **Decision** (the owner): "it should create a large transparent image of the creature that is selected right above the energy, and I can drag it to the creature image above the energy to attach it."

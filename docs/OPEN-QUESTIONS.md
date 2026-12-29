@@ -1900,7 +1900,7 @@ The word to build the nine moves and the eight new cards, and the open points th
 - The owner asked for it, answered one question ("Change its element") and set the rest aside ("Skip for now forget it", "Not now"). Still open when it is taken up again: one stuck energy or all of it; who plays it and what it costs; its company, element and name; whether the robots get it. `DECK-ECONOMY.md` §5b.
 
 ## Archetypes: what is still the owner's to say (2026-12-29; `INSTINCT-BATTLES.md` §9.50)
-- The marks' signs and colours (their look, the edge tab, is the owner's pick, "D").
 - Each card's archetypes: the list in §9.50 is the agent's sorting (HARVEST has 5 cards, MOVE 9).
-- The robots' Instinct after the nudge: measured in §9.50; whether that is enough.
-- A row on the battle screen of what is earned this round: "Not yet".
+- The robots' Instinct after the chase: measured in §9.50; whether that is enough, and the chase's limit (one form a round gives up an attack).
+- The marks' signs and colours (their look, the edge tab, is the owner's pick, "D").
+- A row on the battle screen of what is earned this round: "Not yet" (the tabs in the hand go grey instead).

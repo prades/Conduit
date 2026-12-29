@@ -373,11 +373,11 @@ function _ciInstinct(c, face) {
     const L = cardInfoArcs(c), A = typeof INSTINCT_ARC !== "undefined" ? INSTINCT_ARC : null, out = [], guard = (d && d.guard) || (c.k === "attack" && c.kind === "block");
     if (d && !L.length) out.push("No archetype: it earns no Instinct by itself.");
     else if (d && A) for (const k of L) { const N = A.label[k], self = typeof _instArcSelf === "function" && _instArcSelf(d, k);
-        out.push(d.attack ? "ATTACK card: +1 with the attack it is on, unless that is blocked." : self ? N + " card: +1 as it is played. It is the action itself." : k === "move" && (d.pull || d.push) ? "MOVE card: +1 " + A.when.move + "." : A.does[k] ? N + " card: +1 if its follower also " + A.does[k] + " this round." : N + " card: +1 " + A.when[k] + "."); }
-    else if (c.k === "attack" && L.length && A) { if (c.kind === "walk") out.push("+1 when it ends nearer the closest enemy."); out.push("+1 with " + (L[0] === "attack" ? "an" : "a") + " " + A.label[L[0]] + " card on this follower this round."); }
+        out.push(d.attack ? "ATTACK card: +1 when the attack it is on lands. A miss or a block earns nothing." : k === "attack" && d.tide ? "ATTACK card: +1 when its blow lands on an enemy." : k === "block" ? "BLOCK card: +1 when its follower blocks a hit this round." : self ? N + " card: +1 as it is played. It is the action itself." : k === "move" && (d.pull || d.push) ? "MOVE card: +1 " + A.when.move + "." : k === "attack" ? "ATTACK card: +1 if its follower also lands an attack this round." : A.does[k] ? N + " card: +1 if its follower also " + A.does[k] + " this round." : N + " card: +1 " + A.when[k] + "."); }
+    else if (c.k === "attack" && L.length && A) { out.push(L[0] === "attack" ? "+1 with an ATTACK card on this follower, if it lands." : L[0] === "block" ? "+1 with a BLOCK card on this follower, when it blocks a hit." : "+1 with a MOVE card on this follower this round. Without one: +1 when it ends nearer the closest enemy."); }
     if (d && L.length) out.push((L.length > 1 ? "The card earns 1 at most. " : "") + "Each archetype pays once a round.");
     if (!d && _ciHarms(c, face)) out.push("+1 if it puts a new status on an enemy or moves one: 1 an attack at most.");   // (ONE TICK AN ATTACK OR A CARD; a card's own status earns through its archetype or not at all beyond that 1)
-    if (guard) out.push("+1 for each hit it blocks" + (c.f && typeof equipSubclassOf === "function" && equipSubclassOf(c.f) === "spinelegged" ? ", 2 for this one." : " (2 if Spine-legged)."));
+    if (guard) out.push("+1 for the first hit it blocks each round" + (c.f && typeof equipSubclassOf === "function" && equipSubclassOf(c.f) === "spinelegged" ? ", 2 for this one." : " (2 if Spine-legged)."));
     return out.join(" ");
 }
 // WHAT IT PAIRS WITH NOW: in a battle, in your round: the archetypes of its that are earned already this round; for a follower's own card, the cards of its archetype in your hand
