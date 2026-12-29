@@ -24,6 +24,13 @@ This is the index for significant approved design and technical decisions. Detai
 - **Supersedes:** one battle track wherever the battle is (2026-12-28).
 - **The agent's, provisional:** its Ultimate's and win's sounds, how it builds, the muffling while you plan.
 
+## 2026-12-29 — SNARE's design: a tank in fake army camo with a mullet of silver ribbons
+
+- **Intent, the owner's words:** "Let's do snare now, I'm thinking battle bots"; "Tank, military fake camo stuff"; "A mullet of silver ribbons bald".
+- **By question box:** a wire winch; a periscope that never points at you; he never served; he circles the ring during a fight; his followers DEADWEIGHT, AMBERLASH and VOIDSTAR; TRIPWIRE three hidden wires laid before the fight, which catch either side, so you beat them by pushing his followers on them; his mullet grows each time you beat him; the prize DEADWEIGHT's egg.
+- **Supersedes:** the squat trapper under a camouflage tarp.
+- **Status:** Designed in part; his body in three drafts to pick from; nothing built. `FACILITY-CIRCUIT.md` §0.L.
+
 ## DECISION: a card sells for 6% of its price (2026-12-29, build `2026-12-29m`)
 - **The owner:** "Push yes", to the asked 6%. *Supersedes* the 10% of 2026-12-05 (the agent's, provisional).
 - **Why:** a box sold card by card paid for itself. `CARD-SHOP.md`, `CARD-MARKET.md` §4, `tests/market.js`.

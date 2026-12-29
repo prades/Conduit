@@ -36,14 +36,14 @@ Each is **a robot**, **banned from the Crystal's Circuit for the very trick it s
 
 | | SNARE | SURGE | GRAFT |
 |---|---|---|---|
-| **Class held** | Gambler | Technomancer | Mutator |
-| **Look** | a squat trapper under a camouflage tarp | a jittery robot with a coil on its head | a patchwork robot of grafted creature parts |
+| **Class held** | none (the Gambler until 2026-12-29) | Technomancer | Mutator |
+| **Look** | a tank in fake army camo, bald, with a mullet of silver ribbons and a periscope (2026-12-29; `FACILITY-CIRCUIT.md` §0.L) | a jittery robot with a coil on its head | a patchwork robot of grafted creature parts |
 | **Manner** | quiet, never looks at you | loud and reckless | gleeful; collects pieces of beaten followers |
 | **Wants** | "to win chips within the new league rules" | the crowd's love; every fight a show | to make the perfect creature |
 | **Habit** | none | sparks when excited: lights flicker, its coil crackles | keeps offering to "improve" your followers, a little too eagerly |
 | **Past** | forever the runner-up, until it rigged the floor | the arena's electrician, running its lights and power | a breeder for other contestants, until it started "improving" them |
 | **Banned for** | rigging the arena floor | overloading the arena floor | splicing a follower mid-match |
-| **Dirty trick** | **TRIPWIRE:** a hidden trap on a hex that roots the first of your followers to step on it | **Hidden mines** (§4; it replaced LIVE WIRE, 2026-12-07) | **SPLICE:** an upgrade taken off one of your followers onto one of its own |
+| **Dirty trick** | **TRIPWIRE:** three hidden wires, each rooting the first follower to step on it, yours or its own | **Hidden mines** (§4; it replaced LIVE WIRE, 2026-12-07) | **SPLICE:** an upgrade taken off one of your followers onto one of its own |
 
 ### HIT and STAND, the mechanic and the medic *(in the game since build `2026-11-17yf`)*
 Two robots who argue over every patient in their clinic, the old Northeast Offices, split down the middle by a strip of tape. **HIT**, a red toolbox on boots, short, wide and loud, always says hit harder. **STAND**, a drip stand with a heart monitor for a face, tall, stooped and tired, always says stay standing. **Lose a fight down there and you wake in their clinic**, your followers patched up beside you (the owner, 2026-12-27). Their door opens with your **first loss** and stays open. They tell you true things about the fight you lost and the rival who beat you, never about one you have not fought, and take the credit when you win. They work for nothing, by a vow. Each says in private that the other is a fraud; the truth is that they are **best friends** (*when you learn it is open*). WIRETAP will pay you to bug the place (*not built*).
