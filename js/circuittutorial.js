@@ -115,7 +115,7 @@ const CIRCUIT_TUTORIAL = {
             instinct: "Move up and attack to grow your Instinct. More Instinct gives you more cards!",
             finish: "Now win the battle! Knock out the eggs!",
         },
-        hints: { pick: "TAP YOUR FOLLOWER", pickOne: "TAP A FOLLOWER", end: "NOW TAP END TURN", move: "DRAG MOVE TO A GLOWING SPOT · THEN TAP END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE TO A GLOWING SPOT", undo: "TAP UNDO", tap: "TAP THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "DRAG {SECOND} ONTO THE EGG",
+        hints: { pick: "TAP YOUR FOLLOWER", pickOne: "TAP A FOLLOWER", pickNext: "NOW TAP YOUR OTHER FOLLOWER", end: "NOW TAP END TURN", move: "DRAG MOVE TO A GLOWING SPOT · THEN TAP END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE TO A GLOWING SPOT", undo: "TAP UNDO", tap: "TAP THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "DRAG {SECOND} ONTO THE EGG",
             plan: "GIVE EACH FOLLOWER A CARD · THEN TAP END TURN", wait: "GIVE EACH FOLLOWER A CARD",
             lent: "DRAG JAB ONTO A FOLLOWER", sets: "TAP A WORD ABOVE YOUR CARDS", bank: "DRAG AN ENERGY CARD ONTO YOUR BANK", dice: "TAP YOUR FOLLOWER'S CARD · THEN TAP DIE",
             finish: "KNOCK OUT THE EGGS" },   // (finish: it said TOASTY'S EGGS in the ice Carrier's match too)
@@ -710,8 +710,10 @@ function circuitTutorialLessonHint() { const L = _ct.lesson; if (L && L.want ===
 //     follower's cards and none of yours is picked, the command is TAP YOUR FOLLOWER (the tutorial still does not pick it for you: the owner, 2026-12-26); picked, the step's own comes back.
 //   · ONCE ITS ORDER WAS GIVEN THE COMMAND WENT, and the banner fell back to the game's own words ("YOUR TURN · DRAG A CARD ONTO TH...", cut short); only MOVE's command said to end the turn.
 //     While every follower of yours has its order and nothing else is asked, the command is TAP END TURN.
+//   · WITH TWO FOLLOWERS, ONE ORDERED AND STILL PICKED, nothing said to tap the other: NOW TAP YOUR OTHER FOLLOWER.
+//   · THE ROUNDS AFTER THE LESSONS HAD NO COMMAND AT ALL. They have the same three: TAP YOUR FOLLOWER, KNOCK OUT THE EGGS, NOW TAP END TURN.
 // Nothing of the lesson's steps changes: only which words stand in the banner. THE AGENT'S, PROVISIONAL.
-const _CTL_CARDS = { move: 1, attack: 1, undoMove: 1, energyThen: 1, finish: 1, plan: 1, wait: 1 }, _CTL_ORDER = { "": 1, move: 1, attack: 1, energyThen: 1, finish: 1, plan: 1, wait: 1 };
+const _CTL_CARDS = { "": 1, move: 1, attack: 1, undoMove: 1, energyThen: 1, finish: 1, plan: 1, wait: 1 }, _CTL_ORDER = { "": 1, move: 1, attack: 1, energyThen: 1, finish: 1, plan: 1, wait: 1 };
 function _ctLShown(L) {
     const h = L.hint, X = _ctLX().hints, k = h ? L.hk || "?" : "";
     try {
@@ -722,6 +724,8 @@ function _ctLShown(L) {
         if (_CTL_ORDER[k] && sq.every(set)) return X.end;
         const pk = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF : null, picked = !!pk && pk.isFollower === true && sq.indexOf(pk) >= 0;
         if (_CTL_CARDS[k] && !picked && typeof uniformOn === "function" && uniformOn()) return sq.length > 1 ? X.pickOne : X.pick;
+        if (_CTL_CARDS[k] && picked && set(pk) && sq.some(f => !set(f)) && typeof uniformOn === "function" && uniformOn()) return X.pickNext;   // (two followers: the one picked has its order, the other's cards are not up)
+        if (!h) return X.finish;   // (THE ROUNDS WITH NO LESSON, the match still on: the banner had the game's own words, "YOUR TURN · DRAG A CARD ONTO THE FIGHT"; the aim is said till it is won)
     } catch (e) {}
     return h;
 }
