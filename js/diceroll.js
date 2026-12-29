@@ -84,7 +84,7 @@ function diceRollShow(list, opt) {   // list: [[follower, face]], just rolled
 // THE CREATURE'S PICTURE (js/commandcenter.js _ccThumb, the whole of its frame): every one in the middle and as large as the others, whatever its own frame left round it (the owner's rule of one size)
 function _drPicture(u) {
     const cv = document.createElement("canvas"); cv.width = cv.height = 256; cv.className = "dr-pic"; const src = document.createElement("canvas"); src.width = src.height = 288; src._ccWhole = true; let n = 0;
-    const draw = () => { try { if (typeof _ccThumb === "function") _ccThumb(src, u); _drFit(src, cv); } catch (e) {} if (++n < 10) setTimeout(() => { if (cv.isConnected) draw(); }, 300); }; draw(); return cv;   // (again as its picture arrives)
+    const draw = () => { try { if (u && u.mudpup && typeof mudpupPic === "function") mudpupPic(src); else if (typeof _ccThumb === "function") _ccThumb(src, u); _drFit(src, cv); } catch (e) {} if (++n < 10) setTimeout(() => { if (cv.isConnected) draw(); }, 300); }; draw(); return cv;   // (again as its picture arrives)
 }
 function _drBounds(on, N) {   // the largest piece of an N by N grid of filled squares (a bubble or a spark beside it left out): [x0, y0, x1, y1], or null
     const seen = new Uint8Array(N * N); let best = null, most = 0;

@@ -421,7 +421,7 @@ function circuitTick() {
     _ciEggTick();   // (A WIN'S EGG: its box near the Carrier, its hop to you)
     if (typeof repNewsTick === "function") repNewsTick();   // (THE COMPANIES' CHALLENGES after a battle: js/reputation.js)
     _ciNotesTick();   // (THE ARENA's news: a win's shards, a new stage)
-    circuitInsectTick();   // (SUDS's insects: placed in the wet rooms, caught by walking up to one, once his quest is taken)
+    if (typeof mudpupTick === "function") mudpupTick();   // (SUDS's mission: the big MUD PUP, js/mudpup.js)
     const A = _ci.active; if (!A) return;
     const r = A.r, f0 = _ciF();
     if (!A.battle) {   // the forms popping out, then the battle
@@ -577,8 +577,15 @@ function _ciEggLine() {
 }
 // THE EGG CHOSEN: made as the tutorial's is (js/helpers.js spawnFollowerAtCrystal, of the Carrier's element and your class), levelled to your followers' average; it hops from the Carrier to you
 function circuitEggChoose(role) {
-    const r = _ciEggRobot(); if (!r || CIRCUIT.egg.classes.indexOf(role) < 0 || typeof spawnFollowerAtCrystal !== "function") return null;
-    const el = r.def.style, lv = circuitEggLevel(r), a = spawnFollowerAtCrystal(el, role); if (!a) return null;
+    const r = _ciEggRobot(); if (!r) return null; const a = circuitEggHop(r.def.style, role, circuitEggLevel(r), r); if (!a) return null;
+    _ci.egg = null; if (typeof dialogueDismiss === "function") dialogueDismiss("circuit:egg");
+    if (typeof facilitySaveWrite === "function") facilitySaveWrite();
+    return a;
+}
+// a young follower made at `r` ({ x, y, col }: a Carrier; the big MUD PUP, js/mudpup.js) and hopping to you
+function circuitEggHop(el, role, lv, r) {
+    if (CIRCUIT.egg.classes.indexOf(role) < 0 || typeof spawnFollowerAtCrystal !== "function") return null;
+    const a = spawnFollowerAtCrystal(el, role); if (!a) return null;
     a.level = lv; if (typeof xpForLevel === "function") a.xp = xpForLevel(lv); if (typeof _applyFollowerLevel === "function") _applyFollowerLevel(a, true); a.health = a.maxHealth;
     a.x = a.targetX = r.x; a.y = a.targetY = r.y; a._fpPath = null; a.stance = "follow";
     if (typeof _ctFly === "function" && typeof player !== "undefined" && player) {
@@ -587,8 +594,6 @@ function circuitEggChoose(role) {
     }
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(el) : el) + " " + (typeof roleLabel === "function" ? roleLabel(role) : role) + " EGG · LV " + lv, color: r.col, size: 14, life: 120, vy: -0.03 });
     if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: r.x, y: r.y, radius: 0.9, color: r.col, life: 30 });
-    _ci.egg = null; if (typeof dialogueDismiss === "function") dialogueDismiss("circuit:egg");
-    if (typeof facilitySaveWrite === "function") facilitySaveWrite();
     return a;
 }
 // each frame (circuitTick): the eggs on their hop land; the box closes when you walk away from the Carrier and comes back when you return (the tutorial's distances: CIRCUIT_TUTORIAL.talk)
@@ -842,22 +847,11 @@ function _ciVsLeave() {
 function circuitView() { return circuitOn() ? _ci.robots : null; }
 function circuitFoe() { const A = _ci.active; return A && A.battle && typeof _cb !== "undefined" && _cb.phase === "on" ? A.r : null; }   // (the robot you are battling now, or null: a Carrier's little one looks out only then, view3d/gameview.js peeker)
 
-// ── SUDS, WATER'S UNLOCK AND THE INSECTS (the owner, 2026-12-23) ──
+// ── SUDS AND WATER'S UNLOCK (the owner, 2026-12-23) ──
 // Beating SUDS gives a water energy card on every win (circuitWon, as every robot gives its element's) and the first win unlocks WATER energy in the card shop's singles and in
 // card packs: `hadFound` (js/config.js) with the save's `had` record, exactly GROUND's pattern from Brak's egg. Idempotent: a repeat win, or a save that already had WATER,
 // changes nothing and pays its normal prizes.
-// His quest: he purifies the chamber's water so the wildlife down here survives, and asks you to catch one of each of six kinds of insect in the wet rooms of The Underground.
-// They are collectibles, never creatures: no fight, no health, nothing hostile (the removed bugs/ants stay removed) — walk up to one and it is caught, gently, in a jar.
-// The quest's record is the quests' own (`suds` in _fp.quests, saved as `quests`: js/quests.js QUEST_FRESH); catching every kind and returning to him pays a choice of one
-// first-tier (UNREFINED) equipment card, granted to the collection (equipGrant). The kinds, rooms and words are the agent's, PROVISIONAL.
-const CIRCUIT_INSECTS = [
-    { id: "filter_moth",    name: "FILTER MOTH",    room: "sd_purification",   at: [0.78, 0.24], col: "#ffe9a8", wing: "#fff3cf", hint: "THE PURIFICATION CHAMBER, BY THE TANKS" },
-    { id: "drain_beetle",   name: "DRAIN BEETLE",   room: "sd_drain_south",    at: [0.24, 0.62], col: "#7fe0c3", wing: "#b9f4df", hint: "DRAIN HALL, ALONG THE SOUTH WALK" },
-    { id: "channel_skipper", name: "CHANNEL SKIPPER", room: "sd_west_walk_s",  at: [0.62, 0.5],  col: "#8fd0ff", wing: "#d8f1ff", hint: "THE WEST CHANNEL'S SOUTH WALK" },
-    { id: "junction_firefly", name: "JUNCTION FIREFLY", room: "sd_junction_ring_e", at: [0.5, 0.2], col: "#ffe733", wing: "#fff7b0", hint: "ROUND JUNCTION'S EAST RING" },
-    { id: "rubble_cricket", name: "RUBBLE CRICKET", room: "sd_east_rubble",    at: [0.7, 0.66], col: "#ffb37a", wing: "#ffd9b8", hint: "EAST RUBBLE, AMONG THE STONES" },
-    { id: "central_damselfly", name: "CENTRAL DAMSELFLY", room: "sd_central_walk_e", at: [0.5, 0.72], col: "#c09aff", wing: "#e4d6ff", hint: "THE CENTRAL CHANNEL'S EAST WALK" },
-];
+// His mission since 2026-12-29, the big MUD PUP and the follower it swallowed: js/mudpup.js (his six insects, 2026-12-23, and their equipment card went with it).
 function circuitSuds() { return _ci.robots.find(q => q.id === "suds") || null; }
 function circuitWaterUnlock(r) {
     if (!r || r.id !== "suds" || typeof elementHadAdd !== "function" || (typeof elementHad === "function" && elementHad("water"))) return false;
@@ -865,163 +859,4 @@ function circuitWaterUnlock(r) {
     _ciNotice("WATER ENERGY UNLOCKED · THE CARD SHOP AND CARD PACKS HAVE IT NOW", r.col, 102);
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y + 1.2, text: "WATER ENERGY UNLOCKED!", color: r.col, life: 150, vy: -0.03 });
     return true;
-}
-function circuitInsectState() { return typeof questState === "function" ? questState("suds") : { startedAt: 0, caught: "", rewardAt: 0, rewardCard: "" }; }
-function circuitInsectCaught() { const Q = circuitInsectState(); return String(Q.caught || "").split(",").filter(id => CIRCUIT_INSECTS.some(k => k.id === id)); }
-function circuitInsectCount() { return circuitInsectCaught().length; }
-function circuitInsectAll() { return circuitInsectCount() >= CIRCUIT_INSECTS.length; }
-function circuitInsectObjective() {
-    const Q = circuitInsectState(), n = circuitInsectCount(), total = CIRCUIT_INSECTS.length;
-    if (Q.startedAt && !Q.rewardAt) {
-        if (circuitInsectAll()) return { key: "suds:insects:return", title: "SUDS · THE INSECTS " + n + "/" + total, body: "EVERY KIND CAUGHT. TAKE THEM BACK TO SUDS IN THE PURIFICATION CHAMBER.", hint: "HE HAS A FIRST-TIER EQUIPMENT CARD FOR YOU TO CHOOSE.", col: "#4fb6ff" };
-        const left = CIRCUIT_INSECTS.filter(k => circuitInsectCaught().indexOf(k.id) < 0);
-        return { key: "suds:insects:" + n, title: "SUDS · THE INSECTS " + n + "/" + total, body: "CATCH ONE OF EACH KIND IN THE WET ROOMS, GENTLY: " + left.map(k => k.name).join(", ") + ".", hint: "NEXT: " + left[0].name + " — " + left[0].hint + ". WALK UP TO IT TO CATCH IT.", col: "#4fb6ff" };
-    }
-    // not taken yet: only while you are down in The Underground, so it never hijacks the objective upstairs
-    const R = typeof facilityRoomAt === "function" && typeof _fp !== "undefined" && _fp && typeof player !== "undefined" ? facilityRoomAt(player.x, player.y, _fp.F) : null;
-    if (!Q.rewardAt && R && typeof R.id === "string" && R.id.slice(0, 3) === "sd_") {
-        const beaten = circuitSuds() && circuitSuds().beaten, had = typeof elementHad === "function" && elementHad("water");
-        return { key: "suds:find", title: "THE PURIFICATION CHAMBER", body: beaten || had ? "SUDS KEEPS THE WATER PURE THERE SO THE WILDLIFE SURVIVES. HE COULD USE A HAND." : "SUDS KEEPS THE WATER PURE THERE SO THE WILDLIFE SURVIVES. BEAT HIM FOR A WATER ENERGY CARD AND WATER ENERGY IN THE SHOP AND PACKS.", hint: "EAST OF ROUND JUNCTION.", col: "#4fb6ff" };
-    }
-    return null;
-}
-// where an insect waits: a walkable cell of its room nearest its mark in the room's bounds, clear of doorways; made once a map and kept on the kind
-function _ciInsectSpot(k) {
-    if (k._spot !== undefined) return k._spot;
-    const cs = typeof partyRoomCells === "function" ? partyRoomCells(k.room) : []; if (!cs.length) return null;   // (not cached: the map may not be built yet)
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const c of cs) { x0 = Math.min(x0, c[0]); y0 = Math.min(y0, c[1]); x1 = Math.max(x1, c[0]); y1 = Math.max(y1, c[1]); }
-    const tx = x0 + (x1 - x0) * k.at[0], ty = y0 + (y1 - y0) * k.at[1];
-    let best = null, bd = Infinity;
-    for (const c of cs) { if (!_ciClear(c[0], c[1])) continue; const d = Math.hypot(c[0] - tx, c[1] - ty); if (d < bd) { bd = d; best = c; } }
-    if (!best) best = cs[0];
-    const h = typeof cardHex === "function" ? cardHex(best[0], best[1]) : best;
-    return (k._spot = [h[0], h[1]]);
-}
-// the insects in the world as items the facility draws (js/facilityplay.js drawFacilityItem asks circuitInsectDraw), put there once the quest is taken and taken away as caught
-function circuitInsectPlace() {
-    if (typeof _fp === "undefined" || !_fp || !_fp.items) return 0;
-    const Q = circuitInsectState(), caught = circuitInsectCaught();
-    _fp.items = _fp.items.filter(i => i.fp !== "insect" || (Q.startedAt && !Q.rewardAt && caught.indexOf(i.insect) < 0));
-    if (!Q.startedAt || Q.rewardAt) return 0;
-    let n = 0;
-    for (const k of CIRCUIT_INSECTS) {
-        if (caught.indexOf(k.id) >= 0 || _fp.items.some(i => i.fp === "insect" && i.insect === k.id)) continue;
-        const s = _ciInsectSpot(k); if (!s) continue;
-        _fp.items.push({ type: "fp", fp: "insect", id: "insect_" + k.id, insect: k.id, room: k.room, x: s[0], y: s[1], depth: s[0] + s[1] + 0.05, base: (typeof facilityRoomHeight === "function" ? facilityRoomHeight(k.room, _fp.F) : 0) * (typeof FP_ELEV_PX === "number" ? FP_ELEV_PX : 34), seed: k.id.length * 7 });
-        n++;
-    }
-    return n;
-}
-function circuitInsectTick() {
-    if (!circuitOn() || _ci.active || (typeof cardBattleActive === "function" && cardBattleActive())) return;
-    const Q = circuitInsectState(); if (!Q.startedAt || Q.rewardAt) return;
-    circuitInsectPlace();
-    if (typeof player === "undefined" || !player || !_fp || !_fp.items) return;
-    for (const it of _fp.items.slice()) {
-        if (it.fp !== "insect" || Math.hypot(it.x - player.x, it.y - player.y) > 1.35) continue;
-        circuitInsectCatch(it.insect);
-    }
-}
-function circuitInsectCatch(id) {
-    const k = CIRCUIT_INSECTS.find(q => q.id === id), Q = circuitInsectState(); if (!k || !Q.startedAt || Q.rewardAt) return false;
-    const caught = circuitInsectCaught(); if (caught.indexOf(id) >= 0) return false;
-    caught.push(id); Q.caught = caught.join(",");
-    if (typeof _fp !== "undefined" && _fp && _fp.items) _fp.items = _fp.items.filter(i => !(i.fp === "insect" && i.insect === id));
-    const n = caught.length, total = CIRCUIT_INSECTS.length;
-    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 100, text: "CAUGHT · " + k.name + " · " + n + "/" + total, color: k.col, life: 170, vy: -0.12, size: 15 });
-    if (typeof elementEffects !== "undefined" && typeof player !== "undefined" && player) elementEffects.push({ type: "ring", x: player.x, y: player.y, radius: 0.8, color: k.col, life: 28 });
-    const r = circuitSuds();
-    if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), circuitInsectAll()
-        ? "That's every kind! Oh, well done \u2014 bring them back to me in the Purification Chamber and I'll let you choose a first-tier equipment card."
-        : "A " + k.name.toLowerCase() + "! Gently now \u2014 " + n + " of " + total + " kinds. The water stays pure, and so do they.",
-        { key: "suds:insect:" + id, group: "suds:insects" });
-    if (typeof facilitySaveWrite === "function") facilitySaveWrite();
-    return true;
-}
-// SUDS talks on a visit (circuitTick): the quest offered, its progress, or its reward. True when he said something of the quest's (else his hello)
-function circuitSudsTalk(r) {
-    const Q = circuitInsectState(); if (typeof dialogueSay !== "function") return false;
-    if (!Q.startedAt) {
-        dialogueSay(circuitSpeaker(r), [
-            "Oh! Hello. Mind the filters, please \u2014 I'm Suds. I keep this water pure so the little wildlife down here can survive.",
-            "Would you help me check on them? Catch one of each of six kinds of insect in the wet rooms \u2014 gently, in a jar, no fighting. Bring them all back and you can choose a first-tier equipment card."],
-            { key: "suds:quest:offer", group: "circuit:suds", hold: true, choices: [
-                { label: "HELP SUDS", sub: "CATCH SIX KINDS OF INSECT", col: r.col, fn: () => circuitInsectStart(r) },
-                { label: "NOT NOW", sub: "MAYBE LATER", col: "#8aa0c8", fn: () => dialogueDismiss("circuit:suds") } ] });
-        return true;
-    }
-    if (!Q.rewardAt && circuitInsectAll()) { circuitInsectReward(r); return true; }
-    if (!Q.rewardAt) {
-        const n = circuitInsectCount(), left = CIRCUIT_INSECTS.filter(k => circuitInsectCaught().indexOf(k.id) < 0);
-        dialogueSay(circuitSpeaker(r), "How are they? " + n + " of " + CIRCUIT_INSECTS.length + " kinds so far. Still out there: " + left.map(k => k.name.toLowerCase()).join(", ") + ". Gently, now \u2014 walk right up to one and it'll hop in the jar.",
-            { key: "suds:quest:progress:" + n, group: "circuit:suds" });
-        return true;
-    }
-    return false;
-}
-function circuitInsectStart(r) {
-    const Q = circuitInsectState(); if (Q.startedAt) return false;
-    Q.startedAt = Math.max(1, typeof techClock === "number" ? techClock : (typeof frame === "number" ? frame : 1));
-    circuitInsectPlace();
-    if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), "Thank you! Six kinds, one of each: " + CIRCUIT_INSECTS.map(k => k.name.toLowerCase()).join(", ") + ". They're in the wet rooms \u2014 your quest box knows where. I'll keep the water pure while you look.",
-        { key: "suds:quest:started", group: "circuit:suds", now: true });
-    if (typeof facilitySaveWrite === "function") facilitySaveWrite();
-    return true;
-}
-// the reward: a choice of one first-tier (UNREFINED) equipment card, by kind first so the box stays readable, then the card itself
-function circuitInsectRewardCards(kind) {
-    if (typeof equipCards !== "function") return [];
-    return Object.values(equipCards()).filter(c => c && !c.test && c.rarity === "unrefined" && (!kind || c.kind === kind));
-}
-function circuitInsectReward(r, kind) {
-    const Q = circuitInsectState(); if (!Q.startedAt || Q.rewardAt || !circuitInsectAll() || typeof dialogueSay !== "function") return false;
-    r = r || circuitSuds(); if (!r) return false;
-    if (!kind) {
-        const kinds = [["element", "ELEMENT CARDS"], ["subclass", "SPECIES CARDS"], ["class", "CLASS CARDS"], ["tactic", "TACTIC EQUIPMENT"]];
-        dialogueSay(circuitSpeaker(r), "Every kind, safe and sound \u2014 look at them glow. The water's pure and the wildlife survives another day, thanks to you. Choose a first-tier equipment card: which sort?",
-            { key: "suds:quest:reward", group: "circuit:suds", hold: true, now: true, choices: kinds.filter(([k]) => circuitInsectRewardCards(k).length).map(([k, label]) => ({ label, sub: circuitInsectRewardCards(k).length + " FIRST-TIER CARDS", col: r.col, fn: () => circuitInsectReward(r, k) })) });
-        return true;
-    }
-    const cards = circuitInsectRewardCards(kind);
-    dialogueSay(circuitSpeaker(r), "One of these, then. Whichever you choose is yours for good.",
-        { key: "suds:quest:reward:" + kind, group: "circuit:suds", hold: true, now: true, perRow: 3, choices: cards.map(c => ({ label: c.name, sub: c.text, col: r.col, fn: () => circuitInsectRewardChoose(r, c.id) }))
-            .concat([{ label: "BACK", sub: "CHOOSE A SORT", col: "#8aa0c8", fn: () => circuitInsectReward(r) }]) });
-    return true;
-}
-function circuitInsectRewardChoose(r, id) {
-    const Q = circuitInsectState(), c = typeof equipCard === "function" ? equipCard(id) : null;
-    if (!Q.startedAt || Q.rewardAt || !circuitInsectAll() || !c || c.rarity !== "unrefined") return false;
-    Q.rewardAt = Math.max(1, typeof techClock === "number" ? techClock : (typeof frame === "number" ? frame : 1)); Q.rewardCard = id;
-    if (typeof equipGrant === "function") equipGrant(id);
-    circuitInsectPlace();
-    if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), c.name + " \u2014 a fine choice. It's in your collection now. Thank you for keeping them safe; I'll let them go by the clean water tonight.",
-        { key: "suds:quest:rewarded", group: "circuit:suds", now: true });
-    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 100, text: "EQUIPMENT CARD · " + c.name, color: "#d9b8ff", life: 180, vy: -0.12, size: 15 });
-    if (typeof facilitySaveWrite === "function") facilitySaveWrite();
-    return true;
-}
-// an insect drawn where it waits (js/facilityplay.js drawFacilityItem): a little glowing body, wings and legs, bobbing over the wet floor, its name when you are near
-function circuitInsectDraw(it) {
-    const k = CIRCUIT_INSECTS.find(q => q.id === it.insect); if (!k || typeof ctx === "undefined" || typeof _fpP !== "function") return;
-    const f = typeof frame === "number" ? frame : 0, bob = Math.sin(f * 0.09 + it.seed) * 3, c = _fpP(it.x, it.y, 16 + bob), g = _fpP(it.x, it.y, 2);
-    ctx.save();
-    ctx.fillStyle = "rgba(0,0,0,0.32)"; ctx.beginPath(); ctx.ellipse(g[0], g[1], 13, 5, 0, 0, 6.2832); ctx.fill();
-    if (typeof _fpGlow === "function") _fpGlow(c[0], c[1], 30 + Math.sin(f * 0.11 + it.seed) * 4, k.col, 0.4);
-    const flap = Math.sin(f * 0.55 + it.seed) * 0.45;
-    ctx.strokeStyle = "#14202a"; ctx.lineWidth = 2; ctx.lineCap = "round";
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(c[0] + s * 3, c[1] + 2 + i * 2); ctx.lineTo(c[0] + s * (10 + i * 2), c[1] + 7 + i * 3); ctx.stroke(); }
-    ctx.fillStyle = k.wing; ctx.globalAlpha = 0.78;
-    for (const s of [-1, 1]) { ctx.save(); ctx.translate(c[0], c[1] - 2); ctx.rotate(s * (0.65 + flap)); ctx.beginPath(); ctx.ellipse(s * 11, 0, 11, 4.5, 0, 0, 6.2832); ctx.fill(); ctx.restore(); }
-    ctx.globalAlpha = 1; ctx.fillStyle = k.col; ctx.strokeStyle = "#14202a"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(c[0], c[1], 7, 10, 0, 0, 6.2832); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(c[0], c[1] - 11, 5, 0, 6.2832); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = k.col; ctx.lineWidth = 2;
-    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(c[0] + s * 3, c[1] - 15); ctx.quadraticCurveTo(c[0] + s * 9, c[1] - 22, c[0] + s * 12, c[1] - 18); ctx.stroke(); }
-    ctx.fillStyle = "#14202a"; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(c[0] + s * 2.4, c[1] - 12, 1.5, 0, 6.2832); ctx.fill(); }
-    if (typeof player !== "undefined" && player && Math.hypot(it.x - player.x, it.y - player.y) <= 4.5) {
-        ctx.font = "900 11px " + (typeof UI_FONT !== "undefined" ? UI_FONT : "sans-serif"); ctx.textAlign = "center"; ctx.textBaseline = "bottom";
-        ctx.lineWidth = 4; ctx.strokeStyle = "rgba(4,10,16,0.85)"; ctx.strokeText(k.name, c[0], c[1] - 26); ctx.fillStyle = k.col; ctx.fillText(k.name, c[0], c[1] - 26);
-    }
-    ctx.restore();
 }

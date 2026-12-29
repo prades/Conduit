@@ -208,6 +208,10 @@ async function boot(store, search) {
         same(JSON.stringify(r.kept), JSON.stringify([5, 11, 900]), 'the record'); same(r.done, true, 'earned, not kept'); same(r.active2, false, 'a finished one under way'); same(JSON.stringify(r.kept2), JSON.stringify([5, 0, 900]), 'marked or run while put away');
         same(LO.errs.join(' | '), '', 'errors');
     });
+    check('the one afloat in Round Junction\'s pool (the owner, 2026-12-29: "The explosive flask is supposed to be floating in the water"): in the water, no FLUX MOVE; seen and shot over the railing from the walkway, which is still not walked through', () => {
+        const r = G.J(`(function(){ const F = _fp.F, s = F.solids.find(q => q.id === 'sd_pup_flask'), c = hazardCentre(s); return { room: s.room, flux: !!fluxObject(s.id), far: hazardTarget(s).farR, sees: facilitySees(-204, 308, c[0], c[1], F), shot: facilityShotReach(-204, 308, c[0], c[1], F) >= Math.hypot(-204 - c[0], 308 - c[1]) - 1, step: facilityCanStep(-204, 307.4, -204, 306, F) }; })()`);
+        same(JSON.stringify(r), JSON.stringify({ room: 'sd_junction_nest', flux: false, far: 9, sees: true, shot: true, step: false }), 'the floating flask');
+    });
     check('WHAT THE PURIFICATION OPENED, OPEN FROM THE START (the owner, 2026-12-07: "Open from the start"): in a new game Series 2 is on sale, BLOOM\'s cards and breeding are ready, Side Quest sells his toxic and BLOOM Player cards (the arena\'s tanks and the ant raids went with the creatures, 2026-12-11); with ?oldsewers they wait for the purification as before', () => {
         const q = `(function(){ return { pack2: equipPackLocked(EQUIP_PACK2), bloom: convertReady(), side: sqStock().length, lounge: sqSewersDone(), open: purifyOpen() }; })()`;
         const r = G.J(q);

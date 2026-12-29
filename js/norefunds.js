@@ -95,6 +95,7 @@ function norefundsView() {   // { x, y, lit (0 to 1), mood } or null
     if (!_nrv || _nrv.F !== _fp.F) { const s = _fp.F.solids.find(q => q.id === NOREFUNDS.machine); _nrv = { F: _fp.F, on: false, at: 0, left: -1e9, lit: 0, mood: "hello", x: s ? (s.bb[0] + s.bb[2]) / 2 : 0, y: s ? (s.bb[1] + s.bb[3]) / 2 : 0, none: !s, id: "norefunds" }; }
     return _nrv.none ? null : _nrv;
 }
+function norefundsAwake() { return !!(_nrv && _nrv.on); }   // (his lights are on: you are near him; his song, js/music.js)
 function _nrShout(V, text) { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: V.x + 1, y: V.y + 1, text, color: "#ffe14a", size: 17, life: 130, vy: -0.05 }); }
 function norefundsTick() {
     const V = typeof player !== "undefined" && player ? norefundsView() : null; if (!V) return; const f = typeof frame !== "undefined" ? frame : 0, near = typeof facilityRoomIdAt !== "function" || /^sd_/.test(facilityRoomIdAt(player.x, player.y) || "") ? Math.hypot(player.x - V.x, player.y - V.y) : 1e9, busy = typeof _cb !== "undefined" && _cb.phase === "on";

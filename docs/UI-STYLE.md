@@ -938,3 +938,13 @@ The owner, 2026-12-27: "somewhere on the left side [...] it shows the roster, I 
   - When the hand was drawn anew during a drag (the robot's cards changing), it came back up over the fight, and where a card may be let go changed with it. It stays down now (`js/cardfan.js` `_cfHeldAgain`).
   - The lit hexes and the floor's own were never apart in the game: the double lines in the pictures sent that day were the camera of the agent's test page, which held the floor still.
 - **Tests:** `tests/formcards.js`. **Not tried on a real iPad.**
+
+## The roster button's icon: four panes of glass, one picked out (2026-12-29, build `2026-12-29t`)
+
+**The owner:** "So the little roster icon looks like crap. We need to get that upgraded. Give me like 10 designs that fit my aesthetic." Of ten drafts in the glass-gem style (`../design/ui/roster-icon/drafts.png`): **"Make it 4 squares close to the windows logo but couduit legal"**.
+
+**Built** (`js/icons.js` `ICONS.roster`, put on the button by `hudGemsPut` through `--ix-roster`; `../design/ui/roster-icon/four-panes.png`): four panes of glass in the button's violet, three in their places and the fourth lit and lifted out of its slot, which stands empty: the one you picked out of the roster. **The game's own, not that logo:** the panes lean with the interface's own slant (9 degrees, each a parallelogram; that logo's panes are level squares, or drawn in perspective), their corners are round, each is a glass gem with a gloss, and one has left the grid. The drawing is the agent's, provisional.
+
+**How it came** (the owner, the same day): first four panes two by two, the first lit; then "Maybe one box is cut away slightly" and "Tell me how cool of an icon that would be like represents the squad or how you're selecting one out of the roster"; four takes drawn (`../design/ui/roster-icon/four-panes-options.png`: A a cut corner; B one pane lit and lifted out of its slot; C as B with a cut corner; D three lit panes for the squad of three); the owner, of them: **"No dotted line"**: built as B, the one picked out, without the dotted line that marked its empty slot (the agent's reading: B was the agent's pick, and B and C alone had the line).
+
+The icon before it was the `creature` gem: a round head with antennae, a visor and two eyes (against "My followers dont have eyes", `../AGENTS.md`). `creature` stays in the icon set; nothing else uses it now.

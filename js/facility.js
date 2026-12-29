@@ -76,12 +76,12 @@ function _facilityBuild(ex) {
     const widen = (o) => { const pa = _facP(o.a), pb = _facP(o.b), l = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]); if (_facSnap && l > 0 && l < 2) { pb[0] = pa[0] + (pb[0] - pa[0]) / l * 2; pb[1] = pa[1] + (pb[1] - pa[1]) / l * 2; } return [pa, pb]; };   // a door is at least two tiles wide on the grid
     const openings = (M.openings || []).concat(ex.openings || []).filter(o => !closed.some(id => (o.rooms || []).includes(id))).map(o => { const [wa, wb] = widen(o); return { id: o.id, a: wa, b: wb, rooms: o.rooms || [], door: ("door" in o) ? o.door : (M.door_type || "sliding_access_door"), cave: !!o.cave, open: !!o.open }; });   // (cave: a mouth in the rock, no frame; open: a whole side open onto the next room, no frame: the Lounge's, build 2026-11-13g)
     const rooms = M.rooms.map(r => ({ id: r.id, label: r.label, level: r.level, status: r.status, poly: _facPoly(r.polygon), edgeKinds: r.edge_kinds || null, boundary: r.boundary_type || null, objects: (r.objects || []).map(o => Object.assign({}, o, { at: _facP(o.at) })), raw: r }));
-    const walls = [];
+    const walls = [], rim = new Set([].concat(...rooms.filter(r => r.raw.rail_low).map(r => r.poly.map(q => q.join()))));   // (rail_low: a railing all round the room, walked into as a wall, seen over and shot over: the pool with the flask afloat, js/hazards.js)
     for (const r of rooms) {
         const p = r.poly;
         for (let i = 0; i < p.length; i++) {
             const a = p[i], b = p[(i + 1) % p.length], k0 = r.edgeKinds ? r.edgeKinds[i] : "wall", low = k0 === "rock_low" || k0 === "cliff", kind = low ? "rock" : k0, face = k0 === "cliff";   // (rock_low: a low rim of rock; cliff: one that is a raised floor's open face: build 2026-11-12a, the Nest's tunnels)
-            for (const seg of _facTrim(a, b, openings)) walls.push(Object.assign({ a: seg[0], b: seg[1], room: r.id, kind, arena: !!r.raw.boundary_blocks_movement }, low ? { low: true } : {}, face ? { face: true } : {}));
+            for (const seg of _facTrim(a, b, openings)) walls.push(Object.assign({ a: seg[0], b: seg[1], room: r.id, kind, arena: !!r.raw.boundary_blocks_movement }, low ? { low: true } : {}, face ? { face: true } : {}, rim.has(a.join()) && rim.has(b.join()) ? { over: true } : {}));
         }
     }
     // windows: glass stretches of wall. They stay in `walls` (solid to movement); a piece lying on a window is marked so that it is drawn as glass.
@@ -244,7 +244,7 @@ const FAC_LOW = new Set(["barrier", "crate", "barrel", "pump", "valve", "hazard_
 function _facWallCrossed(x0, y0, x1, y1, F) {
     const ix = _facIndex(F), B = FAC_BUCKET, a = [x0, y0], b = [x1, y1], seen = new Set();
     for (let by = Math.floor(Math.min(y0, y1) / B), y2 = Math.floor(Math.max(y0, y1) / B); by <= y2; by++) for (let bx = Math.floor(Math.min(x0, x1) / B), x2 = Math.floor(Math.max(x0, x1) / B); bx <= x2; bx++)
-        for (const w of ix.walls.get(ix.key(bx, by)) || _FAC_NONE) { if (seen.has(w)) continue; seen.add(w); if (facilitySegmentsCross(a, b, w.a, w.b)) return w; }
+        for (const w of ix.walls.get(ix.key(bx, by)) || _FAC_NONE) { if (w.over || seen.has(w)) continue; seen.add(w); if (facilitySegmentsCross(a, b, w.a, w.b)) return w; }
     return null;
 }
 // THE SIGHT LINE: can one see from (x0,y0) to (x1,y1)? Not through a wall, nor through a solid that is not LOW. A solid at either end is the one looking or the one looked at (a turret, a rubble pile being
