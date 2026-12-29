@@ -9,6 +9,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The day the league is built, every olive wall of The Underground is carved rock:** the arena's, its layers, its slabs that jut out and its broken tops, in black-violet, with pink and teal crystal glowing in the cracks. The floors are wet flagstones under the same hexes, the curbs, steps and banks violet to match. Until then it is the sewer it was.
 - **Nothing is in a new place:** the rock is cut into the walls, so pipes, lamps and people stand where they stood.
 - **Cost, measured in the test browser:** about a twentieth more draws a frame before the league is built, about a tenth after; four small pictures (about 100 KB), fetched only once SIDE QUEST's deal is on. Not measured on an iPad.
+- **Verified:** the full run with main's `2026-12-29aa` merged in, 191 suites: two failing, the start's (the league's sheet had no preload; fixed, `startup` passes) and `formcards` (now and then, in a battle rule older than this: `OPEN-QUESTIONS.md`, *What you drag in a battle*).
 - **The agent's, PROVISIONAL:** the colours, the crystals and every number (`FACILITY-CIRCUIT.md` §0.L; `view3d/lair.js`; `tests/lair.js`; `design/league/lair.jpg`, the three drafts `design/league/lair-drafts.jpg`).
 
 ### Not stamped · branch `claude/sharp-meitner-whvn59` · THE LEAGUE TAKES THE POWER
