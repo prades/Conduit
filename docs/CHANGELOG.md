@@ -11,7 +11,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Why:** a box sold card by card brought more than it cost, and a company's discount made it worse.
 - **Measured** (36 boxes of each of the ten packs, at the highest discount, every card sold): every one loses on average, ◆17 (MOREWATT!'s) to ◆300 (GLYPH's) a box. `tests/market.js` holds it.
 - **With it, live:** builds `2026-12-29g` (the Carriers, below) and `2026-11-17zz` of this branch (the companies' challenges).
-- **Verified:** @V2
+- **Verified:** the full run on the build itself, merged with main's `2026-12-29l` (commit `9972fc8d`, 182 suites, 24.2 min): all passing. **Not verified:** on an iPad.
 
 ### Build `2026-12-29g` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29f`; to main with `2026-12-29m`) · THE CARRIERS COME OUT OF A DOOR, TWO AT A TIME, IN NEW BODIES
 - **The owner:** "these carrier guys are going to be only in the main hallway but only intermittently [...] once you beat the two that are out they'll they'll go in one one after another after you defeat them and be replaced by the other one"; "each of the different elements needs to move around in a elemental way"; "just leave toasty alone".
