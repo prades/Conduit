@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Build `2026-12-29r` · branch `claude/element-chart` (not on main) · THE MUD PUPS, AND SUDS'S NEW MISSION
+- **The owner:** "add those weird little fish manatee things we designed into the sewers now"; "replace the mission that suds gives you to just find one mud, pup, and battle it and beat it and take it follower little uninvolved follower. It's been swallowed"; the fight by two question boxes (`FACILITY-CIRCUIT.md` §0).
+- **MUD PUPS** swim in The Underground's Central Channel and Round Junction's pool; in the channel one now and then climbs out through a broken railing, rests, and flops back in.
+- **SUDS's mission:** one big MUD PUP in the West Hall has swallowed a little follower. Beat it and the follower is yours, of the class you have fewest of. It changes between GROUND, WATER and TOXIC every round, its colour showing which; BELLY FLOP, GIANT WAVE on every third round, and mud burped up when it is hit hard.
+- **Removed:** his six insects and the equipment card they paid. A game saved in the middle of them is on the new mission.
+- **Files:** `js/mudpup.js` (new), `view3d/mudpups.js`, `view3d/mudpupmesh.js` (new), `design/evolutions/ground/bake-mudpup.js` (new), `js/circuit.js`, `js/cardbattle.js`, `js/helpers.js`, `js/quests.js`, `js/tutorial.js`, `js/facilityplay.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `design/style-evolution/live/floor.js`, `tests/mudpups.js` (new), `tests/circuit.js`. The provisional numbers: `FACILITY-CIRCUIT.md` §0.
+- **Not verified:** on an iPad; its strength against a real player's squad.
+
 ### Build `2026-12-29p` · branch `claude/element-chart` (merged with main's `2026-12-29n`; `2026-12-29o` on the branch; first built on the branch as another `2026-12-29m` and `n`; to main on the owner's "Push", 2026-12-29) · THE BIG ROBOTS' OWN BATTLE SONG
 - **The owner:** with a recording, "Yo", it "becomes next level robot encounters, the ones above carriers"; "you'll need to really cook, and remove my lead"; of the new piano piece, "PEEERRRFEECTTTT"; of what it lacked, "a liquid digital" feel, "really really high hats", "mystique, elegance, and digital vibe"; of the liquid version, "Yes".
 - **BRAK, SUDS, GRAVEL, SIR SALVAGE and OUT OF OFFICE** fight to a song of their own, a piano piece with drums, strings and a choir; the Carriers and every other battle keep the battle track. It opens on six seconds of hi-hat ticks alone, the piano comes in sparse, and it drops at eighteen; while you plan the band is muffled and the piano is not; a round plays all of it. An Ultimate and a win sound in its own key.

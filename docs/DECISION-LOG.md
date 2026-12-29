@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — SUDS's mission is one big MUD PUP that swallowed a little follower
+- **The owner:** "replace the mission that suds gives you to just find one mud, pup, and battle it and beat it"; by question boxes: belly flop; one big one; "Ground water and poison, unpredictable", changing each round and seen; burps up mud; a giant wave; the class you lack; "MUD PUP replaces them all".
+- **Supersedes** his six insects and their equipment card (2026-12-23). `FACILITY-CIRCUIT.md` §0 and §2.14; build `2026-12-29r`, on its branch.
+
 ### 2026-12-29 — The big robots have a battle song of their own
 - **The owner:** with a recording, "Yo", it "becomes next level robot encounters, the ones above carriers"; then "you'll need to really cook, and remove my lead"; of the new piano piece, "PEEERRRFEECTTTT"; of its start in a fight, "fluttering in with that lead too fast": the hi-hat ticks alone first; a cut-up, glitching break refused ("No"), a "liquid digital" one with very high hats, "mystique, elegance, and digital vibe", approved ("Yes"). Build `2026-12-29p`, branch `claude/element-chart`.
 - **The rule:** every challenger that is not a Carrier fights to it; all other battles keep the battle track. `MUSIC.md`, *The big robots' song*.

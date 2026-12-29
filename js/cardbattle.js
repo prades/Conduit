@@ -2253,6 +2253,7 @@ function _cbYourTurn() {
     if (CARD_BATTLE.dealt && !cardBattleDeckOn()) for (const f of _cbSquad()) _cbDeal(f);   // (THE DEAL: each of yours its three, docs/DEALT-CARDS.md; with THE DECK the hand is the squad's, below)
     if (typeof sonarPingRound === "function") sonarPingRound(_cbSquad(), _cb.round);   // (the Divepod's SONAR PING as your round begins, now and then: js/evolution.js; docs/WATER-LINE.md stage 3)
     _cb.sqAll = []; _cb.slot = null; _cb.miss = null; _cb.chain = null; _cb.pass = null; _cb.trail = null;
+    if (typeof mudpupRound === "function") mudpupRound();   // (THE BIG MUD PUP: what it is this round, seen before you plan: js/mudpup.js)
     if (_cbSpeedOn()) { _cbFoeBlockClear(true); _cbFoePlan(); }   // (BOTH SIDES PLAN: last round's enemy blocks are down; the enemies pick now, unseen, before you plan)
     _cb.turn = { who: "you", t0: _cbF() };
     if (typeof circuitTutorialLessonRound === "function") circuitTutorialLessonRound();   // (THE CIRCUIT'S TUTORIAL: a Carrier match's scripted lesson for this round, js/circuittutorial.js)
@@ -2555,6 +2556,7 @@ function _cbFoeSay(T, nm) {
     if (T.lost) return who + " \u00b7 " + T.lostWord;
     const prey = a._prey || a.currentTarget, at = prey && prey !== a && !prey.dead ? " \u2192 " + nm(prey) : "", why = a._ccWhy ? " \u00b7 " + a._ccWhy : "";   // (ITS REASON, a Circuit robot's form's: SAVING FOR SINKHOLE, SAVING · SURGE IN 2, HURT · SLIPS AWAY: js/circuitcards.js; what it is doing now, not what it will do)
     if (T.walk) return who + ": MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") + (a._ccWhy === "HURT \u00b7 SLIPS AWAY" ? "" : at) + why;
+    if (T.pup) return who + ": " + mudpupSays(T) + (T.pup.kind === "flop" ? at : "");
     const C = T.said, d = typeof evolvedDef === "function" ? evolvedDef(a) : null, u = C && C.kind === "ult" && typeof followerUltimate === "function" ? followerUltimate(a) : null, m = C && C.kind === "move" ? _cbMv(C.id) : null;
     const what = u && u.name ? String(u.name).toUpperCase() : C && C.kind === "ult" ? "ULTIMATE" : m && m.name ? String(m.name).toUpperCase() : d && (d.shot || d.hit) ? String(d.shot || d.hit).toUpperCase() : "BASIC ATTACK";   // (as its card is named: _cbAllCards)
     return who + ": " + what + (C && C.kind === "ult" ? " (ULTIMATE)" : "") + at + why;
@@ -2591,13 +2593,14 @@ function _cbNextFoe() {
         T.a = a; const live = ours.filter(ok), lure = !T.run ? _cbLure(a, live) : null, planned = !lure && P && P.prey && live.indexOf(P.prey) >= 0 ? P.prey : null, gr = !T.run && !lure && !planned ? _cbGrudge(a, live) : null;   // (DRAWN, §2.48: to the card that drew it (cards first: a lure or BAIT outranks its plan); else its plan's; else THE FOCUS, §2.46: whoever has hurt it most)
         const prey = lure || planned || gr || (!T.run && _cb.lay ? _cbFront(a, live) : ok(a.currentTarget) && ours.indexOf(a.currentTarget) >= 0 ? a.currentTarget : _cbNearest(a, live));   // (none: THE FRONT LINE, §2.40, the one in front of it; RUN's last hits as before, §2.16)
         if (!prey) continue;
-        T.walk = null; T.wi = 0; T.arrived = 0; T.sp = false; T.spOn = false; T.spEnd = 0; T.anc = null; T.lost = 0; T.pass = null; T.said = null;
+        T.walk = null; T.wi = 0; T.arrived = 0; T.sp = false; T.spOn = false; T.spEnd = 0; T.anc = null; T.lost = 0; T.pass = null; T.said = null; T.pup = null;
         // HELD BY A STATUS (§2.52): stunned, asleep or frozen, it loses its turn (RUN's last hit too); glitched, it may walk but neither bite nor start its special
         // SLOWED IS THE SAME FOR ENEMIES (build 2026-11-17gw; the owner, 2026-12-04, docs/FACILITY-CIRCUIT.md §5.11 item 8: "a creature is slowed, not frozen, and a slowed enemy loses an action for
         // a turn"): a slow that holds it back costs it one turn and is spent on it, as one of yours (_cbHeldSpend); an ice hit slows it in a battle, not freezes it (js/elements.js)
         const slowHeld = !CARD_BATTLE.noPoints && a.slowed > 0 && a.slowFactor < 1;   // (NO ACTION POINTS: a slowed one keeps its turn and walks fewer hexes)
         const held = _cbResting(a) ? "OVERCHARGED" : a.frozen ? "FROZEN" : a.asleep > 0 ? "ASLEEP" : a.stunned > 0 && !(typeof diceKitStand === "function" && diceKitStand(a)) ? "STUNNED" : slowHeld ? "SLOWED" : _cbSoakLoses(a) ? "SOAKED" : null, glitch = a.glitched > 0;   // (SOAKED: a chance, _cbSoakLoses)
         if (held) { if (second) continue; if (held === "SLOWED") a.slowed = 0; _cbLose(T, held); return; }
+        if (a.mudpup && !second && !glitch && typeof mudpupTurn === "function" && mudpupTurn(T, a, prey)) return;   // (THE BIG MUD PUP, js/mudpup.js; too far for its flop, it walks as any enemy)
         let away = null;   // (A CIRCUIT ROBOT's TRICKSTER slipping away on its own MOVE: its walk, js/circuitcards.js _ccAway)
         if (!T.run && !second && typeof circuitCardsSlot === "function") { const w = circuitCardsSlot(a, prey, glitch); if (w && w.walk) away = w; else if (w && w.cast) { if (_cbFoeCast(T, a, prey, w)) { if (typeof circuitCastOn === "function") circuitCastOn(a, w); return; } const w2 = typeof circuitCastOff === "function" ? circuitCastOff(a, prey, glitch) : null; if (w2) { _cbLose(T, w2); return; } } else if (w) { _cbLose(T, w); return; } }   // (R4: its Secondary or Ultimate, cast from where it stands; not castable now, its energy back and its turn as usual)   // (A CIRCUIT ROBOT: an ACTION card is its turn; its MODIFY cards on the hit it makes now)   // (SPEED: held, a FAST one's second go is lost without a second word; a slow, spent on its first go, leaves its second: "slowed no")
         if (jab && !(typeof circuitCardsAgain === "function" && circuitCardsAgain(a, prey, glitch))) continue;   // (JAB's second order: an attack from where it stands, never a second walk)
@@ -2703,6 +2706,7 @@ function _cbTurnTick() {
         const a = T.a;
         if (T.field) { if (f0 - T.field >= C.fieldMax || !(typeof cardUltLive === "function" && cardUltLive())) { T.field = 0; _cbNextFoe(); } return; }   // (THE FIELDS' TURN'S WORTH first, as the enemies' turn begins: §2.64)
         if (T.lost) { if (f0 - T.lost >= C.beat * 2) _cbNextFoe(); return; }   // (its turn lost to a status: the banner says so a moment, §2.52)
+        if (T.pup) { mudpupTurnTick(T, a, f0); return; }   // (THE BIG MUD PUP's flop or wave: js/mudpup.js)
         if (T.cast) { _cbFoeCastTick(T, a, f0); return; }   // (R4: a robot's form's Secondary or Ultimate under way)
         if (T.walk) { if (_cbWalkTick(T, a)) _cbNextFoe(); return; }
         if (T.pass) _cbPassTick(T, a, f0);   /* (PASSING BY: its blow is struck by the battle, from where it stands) */
