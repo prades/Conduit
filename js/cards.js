@@ -1612,7 +1612,7 @@ const EQUIP_PACKS = [EQUIP_PACK, EQUIP_PACK2, EQUIP_PACK3];
 // PRECISION OR BETTER always, as in the two before (the owner, 2026-11-09: "1 card guaranteed 3 rarity"): GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE
 // have one Precision card each, so it is in every pack of theirs till they have more; NEWPEAK has none yet, so its sure card is a REFINED one till the owner has seen its PRECISION card (docs/OPEN-QUESTIONS.md).
 const EQUIP_PACKS_MAKER = [["grudge", "GRUDGE HEAVY"], ["motherwall", "MOTHERWALL"], ["morewatt", "MOREWATT!"], ["kelvin", "KELVIN+CROSS"], ["honeybane", "HONEYBANE"], ["elsewhere", "ELSEWHERE"], ["newpeak", "NEWPEAK"]].map(([m, name]) => ({
-    id: m, maker: m, name, price: 100, size: 4, energy: 4, tactics: true, kinds: [], rarities: { unrefined: 60, refined: 30, precision: 10, prototype: 5 }, guaranteed: { rarity: m === "newpeak" ? "refined" : "precision", count: 1, orHigher: true }, keep: "run", unlockNeedsFind: true,
+    id: m, maker: m, name, price: 100, size: 4, energy: 4, tactics: true, kinds: [], rarities: { unrefined: 60, refined: 30, precision: 10, prototype: 5 }, guaranteed: { rarity: "precision", count: 1, orHigher: true }, keep: "run", unlockNeedsFind: true,
 }));
 // GLYPH'S PACK (the owner's own company; the owner, 2026-12-28, by question box: "Two in one", "Energy only", "Any two, by chance"; docs/CARD-MAKERS.md §4f): 4 TWO IN ONE energy cards, each any two of the
 // elements found, and nothing else (js/energy.js energyPairRoll). It takes its turn on the shelf with the seven. Not a prize of a chest's, Side Quest's or a robot's: those give a pack with cards for a deck

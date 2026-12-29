@@ -170,6 +170,7 @@ const TACTIC_STACKERS = {
     battering_ram: { by: "ram", most: "ramMax", each: "PLATE on the follower", unit: "plates" },   // (2026-12-28, METAL's)
     gold_rush: { by: "gold", most: "goldMax", each: "energy you have dug this battle", unit: "dug" },   // (2026-12-27, GROUND's)
     for_the_fallen: { by: "teamFallen", each: "follower you have lost", unit: "lost", steps: 2 },
+    bitter_end: { by: "bitter", each: "different harmful status on your follower", unit: "statuses", steps: 3 },   // (2026-12-29, NEWPEAK's: no most)
     on_a_roll: { by: "roll", each: "enemy it knocks out", unit: "knockouts", steps: 4 },
 };
 function tacticStacker(id) { return Object.prototype.hasOwnProperty.call(TACTIC_STACKERS, id); }
@@ -236,6 +237,7 @@ function _deckFitTags(id) {   // a tactic card's { makes, wants }: what it puts 
     if (d.cond === "moved") wants.push("move");                        // CHARGE
     if (d.push || d.pull || d.knock || d.pushback || d.phase || d.quake) makes.push("shove"); if (d.cond === "shoved") wants.push("shove");   // BLINDSIDE: what pushes, pulls or swaps an enemy
     if (d.petal || d.spring) wants.push("recycle"); if (d.breakwater || d.pick) makes.push("recycle"); if (d.firewall) makes.push("burn"); if (d.hazmat) makes.push("poison", "dump");   // (HEAVY PETAL and PERENNIAL count what goes back into the deck)
+    if (d.side) makes.push("side"); if (d.bitter || d.pass) wants.push("side");   // (SIDE EFFECTS: what poisons your own follower, with PASS IT ON and BITTER END)
     if (makes.indexOf("soak") >= 0) wants.push("poison"); if (makes.indexOf("poison") >= 0) wants.push("soak");   // SOAKED + POISON: the SEEPS combo
     return { makes, wants };
 }

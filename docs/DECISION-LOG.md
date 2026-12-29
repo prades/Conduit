@@ -34,6 +34,26 @@ This is the index for significant approved design and technical decisions. Detai
 - **Then, of the first list:** "I think these are good challenges, but I would like something easier", healing with the company's cards and gathering energy the examples; of the second: "build the company challenges".
 - **The agent's, provisional:** the minimum of 8 cards, 5% a level, the shards, the words. `CARD-REDESIGN.md` §5.2.
 
+### 2026-12-29 — SMOKE BOMB: smoke over the whole field for three turns, on both sides
+- **The owner:** "a smoke bomb card that lowers accuracy for a few terms"; by question box "The whole battlefield", "Everyone, both sides", "3 turns, thinning out", "30 less"; of its look, "It doesn't need a dramatic battle aesthetic".
+- **The agent's, provisional:** its cost, company and element, and the rest of `CARD-REDESIGN.md` §6.16.
+
+### 2026-12-29 — A deck card wears the colour of what it does
+- **The owner:** "Each of these company cards should be a different color for the different types of archetypes that it represents"; two archetypes "split colors", none "the company color"; "Every company"; then "The green for movement looks toxic".
+- **Supersedes:** a deck card's frame in its company's colour whatever it does (2026-12-25), and MOVE's green on the edge tab (2026-12-28): orange now. `CARD-MAKERS.md` §4g.
+
+### 2026-12-29 — NEWPEAK keeps its cards fresh, passes its poison on, and has four cards that poison your own creature
+- **The owner,** by question box: "STAYS FRESH", "PASS IT ON"; then "Should build cards that poison the user with that combo": of four drafts all four (DOUBLE DOSE, HEAD RUSH, COLD SWEAT, BITTER END), the poison "2 turns".
+- **Supersedes:** NEWPEAK's pack promising one REFINED or better (2026-12-28): it has a PRECISION card now, so one PRECISION or better like the rest.
+- **The agent's, provisional:** listed in `CARD-REDESIGN.md` §6.15. Build `2026-12-29q` on the branch, on main since build `2026-12-29s`.
+
+### 2026-12-29 — QUILLSTONE burns and FROST MAW slows on one 15% chance, not two
+- **The owner,** by question box: "One chance, 15%": "like the everyday effects of your other creatures".
+- **Why:** their own effect and their element's were the same status, each rolling at 15%, so together about 28%. It completes the decision of 2026-12-18 (the elements at 15%), which had left the pair. `INSTINCT-BATTLES.md` §9.23 item 10; build `2026-12-29q`.
+
+### 2026-12-29 — END TURN does nothing more by itself
+- **The owner,** by question box, of what it should do once nothing is left: "Nothing more": "It just gets big. You always tap it yourself, so you can still look around or undo first." As built in `2026-12-29l`.
+
 ### 2026-12-29 — Tap an enemy, right for everyone: a first-battle hint, names, a blinking health bar, steel buttons, and a creature that tells you about Instinct
 - **The owner** ("Interview me so this is right for everyone, loooks good so far"; four question boxes): "First-battle hint", "Name over the card", "Show it on their health", "Steel icons + words"; then of a MOVE: "your creature will tell you if you gain instinct by moving there by if they have question marks, they gain no instinct". Build `2026-12-29l`, branch `claude/friendly-thompson-w581x0`.
 - **END TURN is emphasized only when nothing is left:** "whenever you've completed actions for all your creatures and used up any free or usable cards"; "Not shining but emphasized". Energy cards do not count (the agent's, provisional: they go to the bank by themselves).

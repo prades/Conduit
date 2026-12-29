@@ -58,6 +58,8 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 - `js/cardsui.js` (`_cdCollTactics`, `_cdLook`), `js/cardinfo.js` (`cardInfoEl2`), `js/cardburn.js` (`cardWaysLookHTML`), `js/cardface.js` (`fc-tag`); `tests/cardinfo.js`. Pictures: `../design/cards/collection/`.
 - The layout, sizes, colours, the box, its bars and its words are the agent's, provisional.
 
+- **BITTER END** is a STACKER too, and every NEWPEAK card's information says STAYS FRESH (2026-12-29, `CARD-REDESIGN.md` §6.15); a card that harms its own follower says so on its face after **But:**, and in its information what the poison does to it.
+
 ## 5. Checked, and not
 
 - TEMPER's tip follows the dice's new start (round 3, build `2026-11-17ut`).

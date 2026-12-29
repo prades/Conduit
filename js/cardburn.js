@@ -280,6 +280,46 @@ function cardFellHit(source, L, target) {   // FINISH: an enemy its attack knock
     let F = _cb.fellAt; if (!F || F.T !== T || F.u !== source) F = _cb.fellAt = { T, u: source, hit: new Set() }; if (F.hit.has(target)) return 0; F.hit.add(target); return cardFoeBurn(source, n, L.find(C => C && C.fellBurn).name);
 }
 
+// ── STAYS FRESH, SIDE EFFECTS AND PASS IT ON (NEWPEAK; the owner, 2026-12-29, by question box: its trait "STAYS FRESH", "A NEWPEAK card you didn't play stays in your hand for next round, while your other unplayed cards go
+//    back into the deck"; its PRECISION card "PASS IT ON", "Every bad status on your squad jumps to one enemy"; then "Should build cards that poison the user with that combo"; docs/CARD-REDESIGN.md §6.15) ──
+//   STAYS FRESH    as a side's hand is made anew (js/cardbattle.js _cbHandBack) its NEWPEAK tactic cards stay in it, and its new cards are drawn as ever, over them, while the hand has room (seven). `tc.fresh`: those that stayed
+//   SIDE EFFECTS   `side`: the follower that plays the card is POISONED so many turns, as it is played: yours by the followers' own poison (js/combat.js applyFollowerPoison: health each turn), from its own strength; a robot's
+//                  form by an enemy's (it hits 40% weaker), once the attack the card is on is made. Taken back, the poison goes with the card (`_cb.sides`: what the follower carried before); once it is washed off or passed
+//                  on, the card is used. SHUT LID keeps it out; a SEEPER already poisoned vents it (PRESSURE VALVE)
+//   PASS IT ON     every kind of harmful status on the squad, once each, with the longest time left of it (a turn at least), off all of them and onto one enemy, as that side wears it: POISONED on an enemy is hitting 40% weaker
+//   BITTER END     `bitter`: that share of damage for each different harmful status on the attacker, as the blow lands
+// THE AGENT'S, PROVISIONAL: a card that stays takes no place of the new ones; energy cards do not stay (they go to the bank); a frozen one passes on as SLOWED; no most for BITTER END
+function cardIsFresh(id) { return typeof cardMakerOf === "function" && cardMakerOf(id) === "newpeak" && !!tacticIs(id); }
+function cardFreshHeld(H) { const T = H && H.tc, out = {}; if (!T || !T.fresh || !cardBattleRefresh(H)) return out; for (const id of T.fresh) if (T.hand.indexOf(id) >= 0) out[id] = (out[id] | 0) + 1; return out; }   // (the cards of its hand that stayed from last round, how many of each)
+function cardFreshFace(d, id, held) {   // a card of your hand that stayed: the mark that says why it is still here (not over another mark). `held`: cardFreshHeld's, counted down as they are drawn
+    if (!held || !(held[id] > 0) || !d.querySelector || d.querySelector(".cf-way")) return; held[id]--; d.classList.add("cf-way-fresh"); const t = document.createElement("i"); t.className = "cf-way"; t.textContent = "STAYS FRESH"; d.appendChild(t);
+}
+function cardSideOn(u, C, keep) {   // its side effect; what the banner adds
+    const n = _cbTurnFrames(C.side), say = " \u00b7 POISONED " + C.side + (C.side === 1 ? " TURN" : " TURNS"); if (!u || u.dead) return "";
+    if (typeof diceKitNoStatus === "function" && diceKitNoStatus(u)) return " \u00b7 SHUT LID KEEPS THE POISON OUT";
+    if (typeof passivesValve === "function" && passivesValve(u, "poison", u)) { if (keep) keep.used = true; return " \u00b7 POISON VENTED"; }   // (it is on the enemies beside it: no taking that back)
+    if (_cb.foes.indexOf(u) >= 0) { u.toxicWeakenFactor = Math.min(u.toxicWeakened > 0 && u.toxicWeakenFactor > 0 ? u.toxicWeakenFactor : 1, 0.6); u.toxicWeakened = Math.max(u.toxicWeakened || 0, n); return say; }   // (a robot's form; not applyWeaken, which would pay you Instinct for it)
+    const S = _cb.sides || (_cb.sides = new Map()), r = S.get(u) || { was: [u.poisoned || 0, u.poisonDamage || 0], n: 0 }; r.n++; S.set(u, r); if (keep) keep.side = true;
+    applyFollowerPoison(u, (u.power || 10) * FOLLOWER_POISON.perTick, n); return say;
+}
+function cardSideOff(u) { const S = _cb.sides, r = S && S.get(u); if (!r || --r.n > 0) return; u.poisoned = r.was[0]; u.poisonDamage = r.was[1]; S.delete(u); }   // (the last of its cards with a side effect taken back: as it was before the first)
+function cardSideGone(u) { const S = _cb.sides; if (!S || !S.has(u)) return; S.delete(u); for (const r of _cb.tcPlaced) if (r.f === u && r.side) { r.side = false; r.used = true; } }
+function cardBitterMult(C, source) { const u = _cbFrom(source); return C.bitter > 0 && u ? 1 + C.bitter * _cbHarmN(u) : 1; }
+function _cardHarms(L) {   // every kind of harmful status on them: { kind: its longest time }, and the hardest tick of a burn, a wound and a poison
+    const got = {}, tick = {}, one = _cbTurnFrames(1), put = (k, n) => { got[k] = Math.max(got[k] || 0, n, one); };
+    for (const g of L || []) { if (!g || g.dead || !(g.health > 0)) continue; for (const k of _CB_HARM) if (g[k] > 0) put(k === "toxicWeakened" ? "poisoned" : k, g[k]); if (g.frozen) put("slowed", one);
+        for (const [k, d] of [["burning", "burnDamage"], ["bleeding", "bleedDamage"], ["poisoned", "poisonDamage"]]) if (g[k] > 0) tick[d] = Math.max(tick[d] || 0, g[d] || 0); }
+    return { got, tick };
+}
+function cardPassN(L) { return Object.keys(_cardHarms(L).got).length; }
+const CARD_PASS_AS = { burning: "burn", bleeding: "bleed", poisoned: "poison", slowed: "slow", glitched: "glitch", soaked: "soak", blinded: "blind", defenseShredded: "shred" };   // (js/cardbattle.js _cbTcStatus's kinds; STUNNED, ASLEEP and DISORIENTED: below)
+function cardPassOn(by, L, e) {   // PASS IT ON, either side's: off all of L, onto e. How many went over
+    const H = _cardHarms(L), one = _cbTurnFrames(1), boss = !!(e.bossId || e.bossName || e.isBoss), ks = Object.keys(H.got); for (const g of L) if (g && !g.dead && g.health > 0) _cbTcWash(g);
+    for (const k of ks) { const n = H.got[k]; if (CARD_PASS_AS[k]) _cbTcStatus(e, CARD_PASS_AS[k], n / one, by); else { const was = _cb.tcFree; _cb.tcFree = true; try { if (k === "stunned") { if (!boss) applyStun(e, n); } else if (k === "asleep") { if (!boss) applySleep(e, n); } else e[k] = Math.max(e[k] || 0, n); } finally { _cb.tcFree = was; } } }
+    for (const [k, d] of [["burning", "burnDamage"], ["bleeding", "bleedDamage"], ["poisoned", "poisonDamage"]]) if (e[k] > 0 && H.tick[d] > (e[d] || 0)) e[d] = H.tick[d];   // (it hurts as much as it did)
+    return ks.length;
+}
+
 // ── TRADE AND NEVER HERE (FLUX and ELSEWHERE; the owner, 2026-12-27: "Build", of the agent's draft, docs/CARD-REDESIGN.md §6.7) ──
 //   THE PILE'S OLD CARDS  `tc.old` ({ energy, tactic }: how many of each were in the discard pile as the round began, its draw done): only those may be picked or played, never one that went there this round
 //   TRADE      a card of the hand for any old card of its own side's discard pile, energy or tactic: the one given goes to the pile, the one picked to the hand, ready this round. LOST AND FOUND and SWAP
