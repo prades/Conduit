@@ -13,7 +13,7 @@ This is the index for significant approved design and technical decisions. Detai
 ## Decisions
 
 ### 2026-12-29 — The big robots have a battle song of their own
-- **The owner:** with a recording, "Yo", it "becomes next level robot encounters, the ones above carriers"; then "you'll need to really cook, and remove my lead"; of the new piano piece, "PEEERRRFEECTTTT"; of its start in a fight, "fluttering in with that lead too fast": the hi-hat ticks alone first; a cut-up, glitching break refused ("No"), a "liquid digital" one with very high hats, "mystique, elegance, and digital vibe", approved ("Yes"). Build `2026-12-29o`, branch `claude/element-chart`.
+- **The owner:** with a recording, "Yo", it "becomes next level robot encounters, the ones above carriers"; then "you'll need to really cook, and remove my lead"; of the new piano piece, "PEEERRRFEECTTTT"; of its start in a fight, "fluttering in with that lead too fast": the hi-hat ticks alone first; a cut-up, glitching break refused ("No"), a "liquid digital" one with very high hats, "mystique, elegance, and digital vibe", approved ("Yes"). Build `2026-12-29p`, branch `claude/element-chart`.
 - **The rule:** every challenger that is not a Carrier fights to it; all other battles keep the battle track. `MUSIC.md`, *The big robots' song*.
 - **Supersedes:** one battle track wherever the battle is (2026-12-28).
 - **The agent's, provisional:** its Ultimate's and win's sounds, how it builds, the muffling while you plan.
