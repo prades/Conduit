@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — The Underground's bridges: the first one larger and finer, two makeshift, one built in
+- **The owner:** "I would like some makeshift bridges across the channel and maybe one more structurally fit or structurally incorporated one"; "Bad spot but god design" (the raft, moved); "Only spot I really need" (the raft and the stone one), "This too yes" (the planks); "Make the original bridge next to the entrance larger and more polished".
+- **So:** THE BRIDGE by the West Entrance four tiles wide in cut stone with lanterns; the planks, the raft over the West Channel's mouth and the stone arch; the scrap-iron one by Round Junction taken out.
+- **Rules and state:** `SEWER-DUNGEON.md`, *The bridges*. Build `2026-12-29aa`.
+
 ### 2026-12-29 — Hold'em is played with the game's real robots, and every raise of yours goes through a timing bar
 - **The owner:** "real random bots even carriers that joined the table"; "a bar like in sports games where it goes back-and-forth and you have to hit it within a certain margin and the better hand is the harder is to hit that mark"; "every raise"; a miss: "Somebody who might have otherwise folded, who might beat you stays in"; "only me". `FACILITY-CIRCUIT.md` §0; build `2026-12-29z`.
 - **Then:** "make it a little sliding bar from the battle undo feature and when you fully click it is when you hit the button, keep the feature"; "Make is ascii aesthetic"; "Too much clutter try to revolve around a triplet margin"; "No dos windows or button capsule".
