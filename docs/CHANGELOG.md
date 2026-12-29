@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Not stamped · branch `claude/sharp-meitner-whvn59` · SIDE QUEST'S OFFER, THE THREE DRAINS AND THE LEAGUE'S GROTTO
+- **The owner:** Side Quest "asks you basically if you'll help him clean the sewers up and make a underground league"; "GROTTO: yes, that's it"; "Maybe big fake crystal neon fixtures"; "I don't like the colored tiles down here and I don't like the soda cans"; "Sand is awesome".
+- **Beat the big MUD PUP and Side Quest is up on Round Junction's railing,** taking the credit and making his offer. Say no and it stands until you walk out; he calls after you at the door.
+- **Say yes and three drains are blocked,** one each for a Brawler, a Mage and a Technician, in three far rooms. Each gives you a piece of the league to carry back to him.
+- **The third drain cleared, Round Junction is the league's grotto:** stone seats all round a ring of raked sand with palm-trunk posts, a waterfall and a pool where the MUD PUPS live now, palms, neon, big fake crystals lit from inside, DOUBLE EIGHT's posters, NO REFUNDS's heap of TVs. It costs about as much to draw as the bowl it replaces.
+- **Not built:** opening night against SNARE, the Gambler, the ladder, the hologram beach, DOUBLE EIGHT's sponsorship. He says opening night is coming.
+- **The agent's, PROVISIONAL:** `FACILITY-CIRCUIT.md` §0.L, *As built*.
+- **A game saved** before this: the offer waits in Round Junction if you had beaten the big MUD PUP.
+- **Files:** `js/league.js`, `view3d/leaguering.js`, `design/props/models/league.js`, `js/quests.js`, `js/mudpup.js`, `view3d/mudpups.js`; `tests/league.js`, `tests/leaguering.js`.
+
 ### Not stamped · branch `claude/sharp-meitner-whvn59` · THE CENTRAL CHANNEL WIDER, THE FISH NO LONGER STUCK
 - **The owner:** "Yeah the fish are getting stuck could you make the channel bigger and fix the spawn glitch".
 - **The Central Channel is 8 tiles wide** where it was 6. It grew to the west: its west walkway moved with it at its own 3 tiles, the West Channel's third flooded staircase with that, and the Northwest Wing gave up two empty tiles of its east end. It narrows again before Round Junction, whose shape stays.

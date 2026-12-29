@@ -113,5 +113,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.same, true, 'the record'); same(r.st, 'clear,blocked,clear', 'drawn'); same(r.old, true, 'an older game'); same(r.st2, 'blocked,blocked,blocked', 'drawn again'); same(r.bad, 'true,true,true', 'a spoilt one');
     });
 
+    check('the flask that floated in the old pool: there till the place is done up, then gone for good, blown up just before or not, and after a load', () => {
+        const r = J(`(function(){ const o = {}, F = () => _fp.F.solids.find(s => s.id === 'sd_pup_flask'), S = () => !!F().open; facilitySolidSet('sd_pup_flask', false); __new(true, [-247, 266], { metAt: 1, yesAt: 2, cleared: 'smash,blast' }); __tick(3); o.before = S(); leagueState().builtAt = 5; __tick(1); o.gone = S();
+            __tick(HAZARD.back + 200); for (let i = 0; i < 5; i++) hazardsTick(); o.still = S(); facilitySolidSet('sd_pup_flask', false); leagueReset(); __tick(1); o.load = S();
+            __new(true, [-247, 266], { metAt: 1, yesAt: 2 }); facilitySolidSet('sd_pup_flask', false); hazardTrigger(F(), 0); hazardsTick(); o.blown = S(); leagueState().builtAt = 5; frame += HAZARD.back + 500; __tick(1); hazardsTick(); __tick(1); hazardsTick(); o.after = S(); o.never = hazardState('sd_pup_flask').back === null;
+            __new(true, [-247, 266], {}); facilitySolidSet('sd_pup_flask', false); return o; })()`);
+        same(JSON.stringify(r), JSON.stringify({ before: false, gone: true, still: true, load: true, blown: true, after: true, never: true }), 'the flask');
+    });
+
     console.log(failures ? '\n' + failures + ' FAILED' : '\nall passing'); failLoudExit ? failLoudExit(failures ? 1 : 0) : process.exit(failures ? 1 : 0);
 })().catch(typeof failLoudCatch === 'function' ? failLoudCatch : e => { console.log('FAIL ' + e.stack); process.exit(1); });

@@ -54,10 +54,10 @@ const LEAGUE = {
     },
     count: ["", "One", "Two", "Three"],
 };
-const _lg = { F: null, view: null, scene: null, spoke: false, asked: null, leave: false, work: null, crowd: 0, sudsSay: false, said: 0, down: null, tg: {} };   // (this moment's: nothing of it is saved)
+const _lg = { F: null, view: null, scene: null, spoke: false, asked: null, leave: false, work: null, crowd: 0, sudsSay: false, said: 0, down: null, flask: null, tg: {} };   // (this moment's: nothing of it is saved)
 function leagueState() { return questState("league"); }
 function leagueOn() { return typeof circuitOn === "function" && circuitOn() && typeof _fp !== "undefined" && !!_fp && !!_fp.F && typeof undergroundOn === "function" && undergroundOn() && typeof player !== "undefined" && !!player; }
-function leagueReset() { Object.assign(_lg, { F: null, view: null, scene: null, spoke: false, asked: null, leave: false, work: null, crowd: 0, sudsSay: false, said: 0, down: null, tg: {} }); }
+function leagueReset() { Object.assign(_lg, { F: null, view: null, scene: null, spoke: false, asked: null, leave: false, work: null, crowd: 0, sudsSay: false, said: 0, down: null, flask: null, tg: {} }); }
 function _lgF() { return typeof frame !== "undefined" ? frame : 0; }
 function _lgNow() { return Math.max(1, typeof techClock === "number" ? techClock : _lgF()); }
 function _lgList(s) { return String(s || "").split(",").filter(k => LEAGUE.drains[k]); }
@@ -70,6 +70,8 @@ function leagueRefused() { const Q = leagueState(); return Q.noAt > 0 && !Q.yesA
 function leagueCleared(id) { return _lgList(leagueState().cleared).indexOf(id) >= 0; }
 function leagueBrought(id) { return _lgList(leagueState().brought).indexOf(id) >= 0; }
 function leagueBuilt() { const Q = leagueState(); return Q.builtAt > 0 || Q.openAt > 0; }   // (Round Junction is the league's grotto)
+// THE FLASK that floated in the old pool (js/hazards.js, sd_pup_flask) is gone for good once the place is done up: the grotto's seats and ring stand where it was
+function _lgFlask() { if (!leagueBuilt()) return false; const s = _lg.flask || (_lg.flask = _fp.F.solids.find(q => q.id === "sd_pup_flask") || null); if (!s) return false; if (typeof hazardState === "function") { const st = hazardState(s.id); st.fuse = st.back = null; } return s.open ? false : facilitySolidSet(s.id, true); }
 function _lgRoom() { const r = typeof facilityRoomAt === "function" ? facilityRoomAt(player.x, player.y, _fp.F) : null; return r && r.id ? String(r.id) : ""; }
 function _lgDown() { return _lgRoom().slice(0, 3) === "sd_"; }
 function _lgBusy() { return !!(_ci && _ci.active) || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn()) || (typeof facilityPortalBusy === "function" && facilityPortalBusy()); }
@@ -191,7 +193,8 @@ function leagueTap(ex, ey) {
 // ── EACH FRAME (js/facilitytutorial.js facilityTutorialTick) ──
 function leagueTick() {
     if (!leagueHere() || typeof dialogueSay !== "function") { if (_lg.work) _lgWorkEnd(); return; }
-    const Q = leagueState(), R = LEAGUE.rail; if (_lg.F !== _fp.F) { _lg.F = _fp.F; _lg.down = null; _lgDoors(); }
+    const Q = leagueState(), R = LEAGUE.rail; if (_lg.F !== _fp.F) { _lg.F = _fp.F; _lg.down = null; _lg.flask = null; _lgDoors(); }
+    _lgFlask();
     if (_lgBusy()) { if (_lg.work) _lgWorkEnd(); return; }
     const down = _lgDown(), was = _lg.down; _lg.down = down;
     if (!down) { if (was) { dialogueDismiss("league"); _lg.spoke = false; if (_lg.crowd) _lgCrowd(false); } _lg.asked = null; _lg.leave = false; if (_lg.work) _lgWorkEnd(); return; }
@@ -203,7 +206,7 @@ function leagueTick() {
     if (!Q.metAt && !_lg.crowd && d > 14) _lgCrowd(true);   // (a game saved after the fish: they are there before you see the room)
     if (_lg.crowd && Q.metAt && (d > LEAGUE.leave || Q.yesAt || Q.noAt) && !(cur && cur.group === "league")) _lgCrowd(false);
     if (d > LEAGUE.leave) { if (_lg.spoke) { _lg.spoke = false; if (cur && cur.group === "league" && cur.hold) dialogueDismiss("league"); } }
-    if (_lg.sudsSay && !cur && _lgF() - _lg.said > 60) { _lg.sudsSay = false; const r = typeof circuitSuds === "function" ? circuitSuds() : null; if (r) dialogueSay(circuitSpeaker(r), LEAGUE.lines.suds, { key: "league:suds", group: "league" }); return; }
+    if (_lg.sudsSay && !cur && _lgF() - _lg.said > 60) { _lg.sudsSay = false; if (typeof _mpPipe === "function") _mpPipe(LEAGUE.lines.suds, { key: "league:suds", group: "league" }); return; }   // (his voice in the pipes, as since his own quest: js/mudpup.js)
     if (cur || (typeof dialoguePaused === "function" && dialoguePaused())) return;
     if (Q.carry && d <= LEAGUE.handIn) { _lgBring(); return; }
     if (d <= LEAGUE.near && !_lg.spoke) { if (!Q.metAt) { leagueMeet(); return; } if (!Q.yesAt || Q.leftAt || Q.openAt) { leagueTalk(); return; } _lg.spoke = true; }   // (by himself: the first time, and on each visit till you have said yes)

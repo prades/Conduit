@@ -17,7 +17,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **By question box:** three drains, one a class; the ring built as you go; opening night against SNARE, then the Gambler; the league a ladder; opened later without you after a no; SNARE a rival with no class; SURGE and GRAFT keep theirs, won in the league; every class kept, one worn; Side Quest comes in taking the credit.
 - **Later the same day, by question box:** Side Quest's voice, offer and the warning approved; the drains spread out in the far corners; the ring a secret neon club; the crowd grows as you climb; after a no the league opens once you have won three more battles; DOUBLE EIGHT signs everyone.
 - **Supersedes:** his recruiting you in the arena after your first tournament; SNARE holding the Gambler; one class at a time; DOUBLE EIGHT sponsoring nobody (once built).
-- **Status:** decided; the lines a draft; nothing built. `FACILITY-CIRCUIT.md` §0.L.
+- **Status:** decided; his offer and the three drains implemented 2026-12-29 on the branch `claude/sharp-meitner-whvn59`; opening night, the Gambler, the ladder and the sponsorship not built. `FACILITY-CIRCUIT.md` §0.L, *As built*.
 
 ### 2026-12-29 — SUDS's mission is one big MUD PUP that swallowed a little follower
 - **The owner:** "replace the mission that suds gives you to just find one mud, pup, and battle it and beat it"; by question boxes: belly flop; one big one; "Ground water and poison, unpredictable", all three at once with an attack of each ("classified as all of them"; "It shouldn't change colors"; the first build's change each round superseded the same day); burps up mud; a giant wave; the class you lack; "MUD PUP replaces them all".
@@ -35,7 +35,8 @@ This is the index for significant approved design and technical decisions. Detai
 - **Then, shown the slum:** "No mote just seating like a coliseum, lucky 88 posters"; "Give it a grotto vibe like neon and palm trees"; "And the battle lights us the hologram beach setting, where it looks real"; "That's how they can hide traps in the sand of the hologram".
 - **Supersedes:** the Floating Ring's pool, bridge and pink and green neon signs.
 - **Approved** (question box): the grotto as drawn; the beach over the whole cave while you fight; only SNARE hides traps in its sand; the MUD PUPS in the waterfall's pool.
-- **Status:** designed (`../design/league/ring-grotto.jpg`); nothing built. Rules in `FACILITY-CIRCUIT.md` §0.L.
+- **Then, of the place in 3D:** "Maybe big fake crystal neon fixtures"; "I don't like the colored tiles down here and I don't like the soda cans"; of three floors and posts, "Sand is awesome": **raked sand and palm-trunk posts** (over worn stone with crystal posts, black tiles with neon joints). It supersedes the patchwork of plates and his cans as posts.
+- **Status:** the grotto implemented 2026-12-29 on the branch `claude/sharp-meitner-whvn59` (`../design/league/ring-built.jpg`); the hologram beach, its traps and the screen's moods not built. `FACILITY-CIRCUIT.md` §0.L, *As built*.
 
 ## 2026-12-29 — SNARE's design: a tank in fake army camo with a mullet of silver ribbons
 
