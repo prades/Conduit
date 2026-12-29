@@ -1,2 +1,6 @@
 design/props/out/preview*.png
 design/props/out/preview.html
+
+# numba's cache of the music scripts
+*.nbc
+*.nbi

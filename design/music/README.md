@@ -35,4 +35,5 @@
 - **THE ARENA,** `arena_light.py`, 100, 48 bars: "Getting out", the same bars, chords, three-note hook, anthem, middle and drum figure as `arena.py`, the loud mix it reads them from, on clean strings, a round bass, brushes and a hum, the crowd down the hall. **`arena.py` is not in the game;** the owner called it "really good", so it is kept.
 - **Loudness:** the walking music is at -18.0 LUFS; the shop's is baked at -18, the arena's and the Underground's at -19.5.
 - **The agent's, to approve or change:** every sound, the order of the parts, the arena's anthem and hum. The notes were read off the recordings; nothing else of them is used.
-- `band.py` is what they share. `python underground.py out.wav`, and the same for the others; `bake_places.py` cuts the three into the game's pieces.
+- **THE ROSTER** (2026-12-29, in the game, toned down: `TONE` in the file), `roster.py`, 110, 48 bars: the owner's "Rising star", its rising chords, pumped bass, hook and drums, then hopeful chords with the hook climbing over them, a break with a hook and a bass line of its own, a build, the big part, and theirs again.
+- `band.py` is what they share. `python underground.py out.wav`, and the same for the others; `bake_places.py` cuts them into the game's pieces.

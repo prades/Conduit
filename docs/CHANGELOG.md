@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Build `2026-12-29c` · over main's `2026-12-29a` (to main on the owner's "Tone it down and push it", 2026-12-29) · THE ROSTER AND THE CARD MENUS HAVE A SONG
+- **The owner,** with a recording of theirs, "Rising star": "For the roster music, make it a fuller sing with a mini bass drop and hopeful progression"; of the fifth mix: "Tone it down and push it"; "For card/deck menus too".
+- **It plays** while the roster is open, and the CARDS menu: your cards, your decks, the deck builder. It comes in at once and goes on from its next part each time; the room's song is back when the menu is shut. The card shop keeps "Thoughts"; in a battle the battle track goes on.
+- **The song:** the owner's loop, a hopeful part, a break in A minor with a hook and a bass line of its own, a build, a big part, and the loop again: 1:45, going round. Toned down after the fifth mix: softer drums, synths and hook, the whole a little quieter than the walking music.
+- **Kept light:** twelve pieces, 2 MB, fetched as they come up and only by who opens these menus.
+- **The agent's, PROVISIONAL:** how far it is toned down; every note that is not the owner's. `MUSIC.md`.
+- **Verified:** `music` (17 checks), `title`, `bundle`, `bible`, `images`, `catalog`, `balance`, `startup`, `sfx`, `engineplan`, `globals`, `foundation` pass; in a real browser the song came in and went out with the roster, the cards and the decks, the shop kept its own, no page error. **Not verified:** the full run (it follows the push); by ear, the toned-down mix; on an iPad.
+- **Files:** `js/music.js`, `audio/roster-*.mp3`, `design/music/roster.py`, `design/music/bake_places.py`, `tests/music.js` (THE ROSTER, new).
+
 ### Build `2026-12-29a` · branch `claude/sharp-meitner-whvn59` (stamped `2026-12-28s` on the branch, a letter main took for another build; merged with main's `2026-12-28w`; to main on the owner's "Push", 2026-12-29) · THE CORE CARRIER NO LONGER SITS ON ITS CARDS
 - **The owner:** "Fix the Core Carrier sitting on its cards".
 - **Why it did:** no creature of its stepped more than one hex from where it began. With yours standing back, they stood there (HOLDS THE LINE) round after round, most of their cards, made for an attack, unplayed. And one whose striker was out of reach held still with another of yours right beside it.
