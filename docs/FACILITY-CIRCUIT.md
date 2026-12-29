@@ -868,6 +868,154 @@ The owner's ask: "add the water robot in the purification chamber area of the se
 - **Kept clear:** the robot's place on the battle's stage has no furniture on it (`BATTLE-STAGE.md`).
 
 **Superseded by this:** the arena's rim walk ("Arena rim, they roam", 2026-12-18, §2.12); "Fire: Server Room" and the Ice Carrier in the Experiment Lab (2026-12-06).
+### 2.17 The robots above the Carriers explain themselves (the owner, 2026-12-29; **Implemented**, build `2026-12-29n`, on main on the owner's "Push" the same day)
+
+- **The owner:** "OK, I'm I'm going to have the robots that are not the carriers. The one above the ones above the carriers and these are like the more advanced robots. I want them to begin explaining their moves like with their cards and how their place style is in clever ways as they as you battle them whenever the battles play out the cards are revealed one by one if they trigger a instinct and mention instinct".
+- **Asked in question boxes, the owner's picks:**
+  - Which robots: **"Those four, and any robot above the Carriers later"** (BRAK, SUDS, GRAVEL, SIR SALVAGE; the Carriers stay quiet). **OUT OF OFFICE**, BLOOM's robot in the Casino, came to main the same day (build `2026-12-29m`, another session's): she is a robot above the Carriers, so she has her lines too.
+  - Where it shows: **"A speech line by the robot's name at the top"** (passed over: a bubble over the creature; the talk box at the bottom).
+  - The pace of the reveal: **"Tap to continue"** (passed over: automatic with a short pause).
+  - How much: **"Explain a card the first time, then keep it short"**.
+  - The lines: **"My drafts in each voice, you edit after"**.
+  - What it explains: **"What the card does and why now, truthfully"**.
+  - Instinct: **"The robot says it, naming the archetype"**.
+  - Of when it waits: **"I mean, it shouldn't just be cards. It should be like why they saved up for an attack or why now is the opportune time to use their ultimate"**: so its moves are explained too. When it waits was not answered: the agent's, provisional: it waits for a tap only the first time a thing is explained in a battle.
+- **What is built** (`js/circuittalk.js`; hooks in `js/circuitcards.js` and `js/cardbattle.js`):
+  - **Who:** every robot of the Circuit that is not a Carrier and has its lines. Never in the tutorial's lesson matches.
+  - **What it says:** its play style, once, as its first creature acts; each card it plays, as it is played; whom it goes for and why; a block, hurt or on guard; its saving for SINKHOLE, with the real cost and what it holds; its Ultimate and its Secondary and why now (it can pay, and how many of yours it takes in: the rule its plan casts by; a Technician's tool, which takes in nobody, is said as a tool); and its Instinct, as a card and its deed pay, the archetype named (and three archetypes in a round).
+  - **True:** each line says what the card does, as its face says, and the reason the robot's plan really plays it for (the conditions in `js/circuitcards.js`). A card with no line of its own is said by its own face's words.
+  - **One by one:** each is shown alone, in the robot's voice by its name under the turn's banner, its card beside it (`../design/battle/robottalk/`). The first time in a battle it is said in full and the battle's turns wait for a tap, anywhere; said again, it is a short call that passes by itself.
+  - **SKIP TO END** (the play-out's own button) skips the talk for the rest of the round. `?talk=off`: no talk; `?talk=auto`: nothing waits. Nothing waits where no finger can tap (a test's page, an automated browser).
+- **Every line is the agent's draft, provisional, for the owner to edit** (`CIRCUIT_TALK.lines`; `{T}` the one of yours it goes for, `{N}` how many, `{MOVE}` its attack's name, `{ARC}` the archetype, `{AN}` a or an, `{COST}`, `{HAS}`, `{CARD}`, `{FACE}` the card's own words):
+  - **BRAK**
+    - Its play style (once, as its first creature acts): "No secret to my game. I SLOW every one of yours first. Then the floor opens under whoever is bunched up."
+    - Whom it goes for: "{T} isn't SLOWED yet. So {T} is next."
+    - A hurt creature blocks: "This one's hurt. It blocks, the others work."
+    - A creature on guard blocks: "Two of yours can reach this one. Guard up."
+    - Saving energy for its Ultimate: "I'm not spending this energy. SINKHOLE costs {COST}. I hold {HAS}."
+    - SINKHOLE, and why now: "Two of yours close enough for one hole. That's what I saved for. SINKHOLE."
+    - Its Ultimate, and why now: "{MOVE}. Paid for, and it catches {N} of yours. Now."
+    - Its Secondary: "{MOVE}. I can pay for it, and it takes in {N} of yours."
+    - A Technician's tool: "{MOVE}. A tool, not a blow. I can pay for it, so it goes down now."
+    - A card it has explained already: "{CARD}. Again."
+    - A card with no line of its own: "{CARD}. {FACE}"
+    - Its Instinct, the first time: "{ARC} card, and the deed to match. That's Instinct. Mine goes up, and more Instinct is more cards a round."
+    - Its Instinct after that: "{ARC}. Instinct."
+    - Three archetypes in a round: "Three kinds of card in one round. Instinct again."
+    - PIERCE: "PIERCE. Straight through a BLOCK, and it SLOWS you. Slow first: that's the plan."
+    - HEAVY BLOW: "HEAVY BLOW. Half again as hard, and it shoves you a hex."
+    - GUARD BREAK: "GUARD BREAK. You like to block. This goes through it and breaks it."
+    - BACKLASH: "BACKLASH. You hit this one. It hits back double."
+    - FINISH: "FINISH. You're under a third of your health. Double damage. Stay down."
+    - ELEMENTAL SURGE: "ELEMENTAL SURGE. My SLOW lands for sure this time. No dice."
+    - TREMOR STEP: "TREMOR STEP. You're SLOWED from here, and my next MOVE goes a hex farther."
+    - PAY DIRT: "PAY DIRT. I dig spent energy back out of the piles. Yours too."
+    - CAVE-IN: "CAVE-IN. Every SLOWED one of yours near me takes a hit. I told you: slow first."
+    - HOLD THE LINE: "HOLD THE LINE. The next hit on each of mine does nothing."
+  - **SUDS**
+    - Its play style (once, as its first creature acts): "If I may explain: I SOAK as many of yours as I can, one each, and let the current pull a straggler out of place. Nothing personal."
+    - Whom it goes for: "{T} is still dry. We'll see to that."
+    - A hurt creature blocks: "Oh dear, this one is hurt. It will block while the others carry on."
+    - A creature on guard blocks: "Two of yours can reach this one, so it keeps its guard up. Sensible."
+    - Saving energy for its Ultimate: "I am keeping this energy for now: {COST} for the big one, and I hold {HAS}."
+    - Its Ultimate, and why now: "{MOVE}. It is paid for, and it takes in {N} of yours. Now seems the moment."
+    - Its Secondary: "{MOVE}. I can pay for it, and it takes in {N} of yours."
+    - A Technician's tool: "{MOVE}. A tool rather than a blow. I can pay for it, so down it goes."
+    - A card it has explained already: "{CARD}, once more."
+    - A card with no line of its own: "{CARD}, if I may: {FACE}"
+    - Its Instinct, the first time: "And there: {AN} {ARC} card and the action that goes with it. That is how Instinct rises, you know. Mine just did."
+    - Its Instinct after that: "{ARC}. Instinct, thank you."
+    - Three archetypes in a round: "Three kinds of card in one round. A little more Instinct for that."
+    - SPLASH: "SPLASH. The ones beside my target are SOAKED too. Water does spread."
+    - UNDERTOW: "UNDERTOW. I could not reach {T}, so the current brings {T} two hexes closer."
+    - RIPTIDE: "RIPTIDE. Pushed back two hexes, and SOAKED. Mind the edge."
+    - ELEMENTAL SURGE: "ELEMENTAL SURGE. This hit SOAKS for certain. I would rather not leave it to chance."
+    - HIGH WATER: "HIGH WATER. The fuller my deck, the harder this lands. I have kept it full."
+    - SPRING TIDE: "SPRING TIDE. My deck was running low, so six cards flow back into it from my discard pile."
+    - WASH AWAY: "WASH AWAY. Two statuses or more on mine: rinsed off, and a card recycled for each."
+    - BREAKWATER: "BREAKWATER. Each hit this block takes sends a card back into my deck."
+    - CRUSHING TIDE: "CRUSHING TIDE. Everyone takes half a hit, and each SOAKED one loses a card off their deck. That is why I soak first."
+    - HOLD THE LINE: "HOLD THE LINE. The next hit on each of mine does no damage. Gently does it."
+  - **GRAVEL**
+    - Its play style (once, as its first creature acts): "No tricks. GRINDSTONE walks at whoever's nearest and chews. Chewing heals him. The other two hit the same one."
+    - Whom it goes for: "{T} is nearest. So {T} gets chewed. All of us, same one."
+    - A hurt creature blocks: "This one's cracked. It blocks. GRINDSTONE never does."
+    - A creature on guard blocks: "Two of yours on this one. It blocks."
+    - Saving energy for its Ultimate: "Not spending. The big one costs {COST}. Got {HAS}."
+    - Its Ultimate, and why now: "{MOVE}. Paid up, and {N} of yours in it. Go."
+    - Its Secondary: "{MOVE}. Paid for. {N} of yours in it."
+    - A Technician's tool: "{MOVE}. Tool, not a hit. Paid for. Down it goes."
+    - A card it has explained already: "{CARD}. Again."
+    - A card with no line of its own: "{CARD}. {FACE}"
+    - Its Instinct, the first time: "{ARC} card, {ARC} done. That's Instinct. More Instinct, more cards."
+    - Its Instinct after that: "{ARC}. Instinct."
+    - Three archetypes in a round: "Three kinds in a round. More Instinct."
+    - CHARGE: "CHARGE. He moved, so he hits half again as hard. Keep walking, keep hitting."
+    - HEAVY BLOW: "HEAVY BLOW. Harder hit, and you get shoved a hex."
+    - BREAKTHROUGH: "BREAKTHROUGH. Shoves you back and steps into your spot. Forward."
+    - GUARD BREAK: "GUARD BREAK. Blocking? Goes through. Breaks it."
+    - RAW POWER: "RAW POWER. Half again the damage. Nothing clever."
+    - FINISH: "FINISH. You're under a third. Double damage."
+    - HEAVY LOAD: "HEAVY LOAD. Hits harder for every card in my discard pile. Pile's big enough now."
+    - DUMP TRUCK: "DUMP TRUCK. Couldn't reach you, so four of my own cards go on the pile and you all get shoved back a hex."
+    - LANDSLIDE: "LANDSLIDE. The whole discard pile comes down on you. Everyone it hits loses a card."
+    - HOLD THE LINE: "HOLD THE LINE. Next hit on each of mine: nothing."
+  - **SIR SALVAGE**
+    - Its play style (once, as its first creature acts): "I shall be plain with thee: my DEADWEIGHT rolleth at thy nearest, and the rest of us fall upon whoever BLEEDETH. We do not block."
+    - Its play style once its play has changed: "Twice bested, I fight a longer game: I hold my line, I guard when hurt, and my Brawler hammereth PLATES upon himself ere he striketh."
+    - Whom it goes for: "{T} is our mark. We strike where the wound is."
+    - Whom it goes for, once its play has changed: "{T} struck one of mine. Honour demandeth an answer."
+    - A hurt creature blocks: "This one is sore wounded. It shall block, and the others press on."
+    - A creature on guard blocks: "Two of thine may reach this one. It keepeth its guard."
+    - Saving energy for its Ultimate: "I spend not this energy yet: the great blow asketh {COST}, and I hold {HAS}."
+    - Its Ultimate, and why now: "{MOVE}! 'Tis paid for, and {N} of thine stand within it. The hour is come."
+    - Its Secondary: "{MOVE}! I can pay its price, and {N} of thine stand within it."
+    - A Technician's tool: "{MOVE}! A tool, not a blow. I can pay its price, and so I use it."
+    - A card it has explained already: "{CARD}, anew!"
+    - A card with no line of its own: "Behold, {CARD}! {FACE}"
+    - Its Instinct, the first time: "Mark it well: {AN} {ARC} card, and the deed done true. Thus riseth mine Instinct, and with it my hand of cards."
+    - Its Instinct after that: "{ARC}! Mine Instinct riseth."
+    - Three archetypes in a round: "Three kinds of card in one round! Instinct once more."
+    - PRECISION CUT: "PRECISION CUT. Each of thine it striketh shall BLEED three turns. And we hunt the bleeding."
+    - BLOOD THINNER: "BLOOD THINNER. One of thine bleedeth already: now it bleedeth two turns longer."
+    - CHARGE: "CHARGE. It hath moved, and so striketh half again as hard."
+    - HEAVY BLOW: "HEAVY BLOW. A harder stroke, and thou art shoved a hex."
+    - FINISH: "FINISH. Thou art under a third of thy health: a double stroke. Yield!"
+    - RAW POWER: "RAW POWER. Half again the damage, and naught else. Honest work."
+    - HAMMERED IN: "HAMMERED IN. Two cards of my hand, beaten into PLATES upon him. Each PLATE turneth aside some of every blow, all battle long."
+    - LAYERED STEEL: "LAYERED STEEL. Each blow this block taketh forgeth another PLATE upon it."
+    - BRACE: "BRACE. This block standeth until the end of next round."
+    - IRON SUPPLEMENT: "IRON SUPPLEMENT. He swalloweth one of his PLATES and is healed. Waste not!"
+    - HAND-ME-DOWN: "HAND-ME-DOWN. Every PLATE upon one of mine passeth to another."
+    - BATTERING RAM: "BATTERING RAM. He striketh harder for every PLATE he weareth, and keepeth them all."
+    - SHRAPNEL: "SHRAPNEL. His PLATES fly off as blows, thou BLEEDEST, and a card is burned from thy deck."
+    - HOLD THE LINE: "HOLD THE LINE. The next blow upon each of mine doth no harm."
+  - **OUT OF OFFICE**
+    - Its play style (once, as its first creature acts): "I'll tell you how I dance, love: I mend my hurt ones first, and I'm in no hurry. We strike when everyone feels well."
+    - Whom it goes for: "{T} is the nearest to us all. So that's who we dance with."
+    - A hurt creature blocks: "This one's hurt, love. It blocks while I see to it."
+    - A creature on guard blocks: "Two of yours can reach this one. It keeps its guard up."
+    - Saving energy for its Ultimate: "I'm keeping this energy, love: {COST} for the big number, and I hold {HAS}."
+    - Its Ultimate, and why now: "{MOVE}. It's paid for, and it takes in {N} of yours. Now's the moment, love."
+    - Its Secondary: "{MOVE}. I can pay for it, and this is where it does the most."
+    - A Technician's tool: "{MOVE}. A tool, love, not a blow. I can pay for it, so I use it now."
+    - A card it has explained already: "{CARD}, again, love."
+    - A card with no line of its own: "{CARD}, love. {FACE}"
+    - Its Instinct, the first time: "There: {AN} {ARC} card, and the thing it's for really happened. That's Instinct, love. Mine went up, and I draw more for it."
+    - Its Instinct after that: "{ARC}. Instinct, love."
+    - Three archetypes in a round: "Three kinds of card in one round. A little more Instinct."
+    - MEND: "MEND. My most hurt one within three hexes gets a quarter of its health back. I heal before I hit."
+    - CLEANSE: "CLEANSE. Every harmful status off the one of mine that has the most."
+    - RESTORE: "RESTORE. All of mine heal a tenth, and each gains 1 energy."
+    - STAND FIRM: "STAND FIRM. My most hurt one cannot drop below 1 health until its next turn. Nobody leaves the dance early."
+    - HEAVY BLOW: "HEAVY BLOW. Half again as hard, and a little shove."
+    - FINISH: "FINISH. You're under a third of your health, love. Double damage."
+    - BLOOM BURST: "BLOOM BURST. Each of mine beside the one it hits heals a tenth."
+    - PERENNIAL: "PERENNIAL. All of mine heal for every card that has gone back into my deck this battle."
+    - HEAVY PETAL: "HEAVY PETAL. Hits harder for every card that has gone back into my deck this battle."
+    - HOLD THE LINE: "HOLD THE LINE. The next hit on each of mine does no damage."
+- **Not built, for the owner:** a line for each form's Secondary and Ultimate by name (one line serves all of a robot's, with the attack's name in it; SINKHOLE has its own); GRAVEL's energy gathered on GRINDSTONE for FEEDING FRENZY is not said; the play-out's own captions beside it say the same card in plain words; the line is not spoken aloud.
+- **Verified:** `tests/circuittalk.js` (8 checks). In a real browser, a battle with BRAK: his style line under the banner, the battle held over 600 frames, a real tap anywhere bringing the next line, a card's line with its card beside it. **Not verified:** on an iPad; SUDS, GRAVEL, SIR SALVAGE and OUT OF OFFICE in a browser (their lines read in a headless battle); how it feels over a whole fight.
 
 ## 3. How it fits the new card system
 ### 2.11 The Challengers' own options (the agent's drafts, 2026-12-04; **approved as drafted by the owner the same day**: "Good as drafted", `DEALT-CARDS.md` §6.4.73; the numbers and the Instinct levels provisional; nothing built)
