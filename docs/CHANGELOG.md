@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Build `2026-12-29x` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29w`; to main on the owner's "Push", 2026-12-29) · SMOKE BOMB, TWO HUGE THIN SHEETS OF SMOKE
+- **The owner,** of SMOKE BOMB's small puffs: "Keep working on bomb aesthetic it should be a huge th[in] sheet maybe two".
+- **Two huge thin sheets of smoke lie over the whole field,** one at the ankles and one above it, drifting slowly each its own way. The second turn they are thinner and torn, the last turn one ragged sheet is left, then it clears. They open round every creature, you and the robot you play; lit tiles show through. The puffs are gone. The card's rule is the same.
+- **On LOW graphics** one sheet, for old iPads.
+- **The agent's, PROVISIONAL:** the smoke's tones, heights and strengths (`CARD-REDESIGN.md` §6.16).
+- **Files:** `view3d/attacks_smoke.js`, `js/smokebomb.js`; `tests/smokebomb.js`.
+- **Checked before the push:** the 12 suites it touches, all passing (`view3d` and `cardbattle` among them); the full run follows, a small look change.
+
 ### Build `2026-12-29w` · branch `claude/element-chart` (on main since 2026-12-29, the owner's "Push") · MEETING SUDS
 - **The owner**, in three question boxes: "Interview me about when you get to two sudd's quest" (`FACILITY-CIRCUIT.md` §0, *Meeting SUDS*).
 - **SUDS asks for a battle first**, calm and polite; the MUD PUP mission opens only once you have beaten him, on your next visit. A little after you leave him he calls you back through the pipes, and the quest box says so.

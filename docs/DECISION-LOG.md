@@ -39,7 +39,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **The agent's, provisional:** the minimum of 8 cards, 5% a level, the shards, the words. `CARD-REDESIGN.md` §5.2.
 
 ### 2026-12-29 — SMOKE BOMB: smoke over the whole field for three turns, on both sides
-- **The owner:** "a smoke bomb card that lowers accuracy for a few terms"; by question box "The whole battlefield", "Everyone, both sides", "3 turns, thinning out", "30 less"; of its look, "It doesn't need a dramatic battle aesthetic".
+- **The owner:** "a smoke bomb card that lowers accuracy for a few terms"; by question box "The whole battlefield", "Everyone, both sides", "3 turns, thinning out", "30 less"; of its look, "It doesn't need a dramatic battle aesthetic", then "it should be a huge th[in] sheet maybe two": two thin sheets of smoke over the whole field, in place of the small puffs of build `2026-12-29s` (superseded).
 - **The agent's, provisional:** its cost, company and element, and the rest of `CARD-REDESIGN.md` §6.16.
 
 ### 2026-12-29 — A deck card wears the colour of what it does
