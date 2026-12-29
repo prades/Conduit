@@ -1428,7 +1428,6 @@ function cardBattlePush(t, dx, dy, tiles, to, own) {   // (own: a step of its ow
     if (!own && typeof passivesPushRefuse === "function" && passivesPushRefuse(t, own)) { t.kbVX = 0; t.kbVY = 0; return true; }   // (JELLY BODY / ROOTED GROUND: not pushed, js/passives.js)
     if (t._cbBlock) return false;   // (BLOCKING, it holds its hex: §2.83)
     if (t._tsRoot) return false;   // (ROOTED, TAPROOT: it holds its hex, js/techsecond.js)
-    if (!own && typeof groundAnchored === "function" && groundAnchored(t)) { t.kbVX = 0; t.kbVY = 0; return true; }   // (ANCHORED, DUSTJAW: nothing pushes or pulls it; true: the battle has dealt with it, so no knock of the game's own follows, js/groundmoves.js)
     if (own && typeof diceKitHeld === "function" && diceKitHeld(t)) return false;   // (SHUTS ON IT holds it: no step of its own, js/dicekits.js)
     if (!own && typeof diceKitStand === "function" && diceKitStand(t)) { t.kbVX = 0; t.kbVY = 0; return true; }   // (a golem's STANDING ORDER: nothing pushes it)
     const less = !own && !t.isBoss && !(t.bodyR > 0) && (to || dx || dy) ? _cbSettled(t, tiles, to) : 0; if (less < 0) { t.kbVX = 0; t.kbVY = 0; return true; }   // (SETTLED WEIGHT: a GOLEM moved 1 hex less; nothing left, it holds, and no knockback for Instinct)
@@ -1469,7 +1468,7 @@ function _cbPushes() {
             const T = _cb.turn; if (T && (T.f === t || T.a === t) && T.anc) T.anc = [nx, ny];   // (in its own turn, a biter thrown off a jelly shield: held by its new square from now)
         }
     }
-    for (const q of Q) if (q.by && q.n > 0 && q.k < q.n && q.t && !q.t.dead && !_cb.out.has(q.t)) _cbCrash(q);   // (a push stopped short by a creature or a wall: CRASHING WAVE)
+    for (const q of Q) if (q.by && q.n > 0 && q.k < q.n && q.t && !q.t.dead && !_cb.out.has(q.t)) { if (q.plow && typeof groundCrash === "function") groundCrash(q); _cbCrash(q); }   // (a push stopped short by a creature or a wall: DUSTJAW's BULLDOZE, js/groundmoves.js; CRASHING WAVE)
 }
 // is `a` doing its card on its turn, from its square? (js/npc.js: a Mage then shoots from there, near or far, and never backs off or walks in)
 function cardBattleStands(a) { const T = _cb.turn; return !!T && !!a && _cb.phase === "on" && !!_cb.lay && T.who === "act" && T.f === a && !T.walk; }
@@ -2999,7 +2998,7 @@ for (const k of ["embercowl:hexfire", "maw:chomp", "hammerslug:shell_guard", "th
     "igloo:skate_charge", "rimestar:icicle_volley", "electroskink:zigzag_dash", "thermite:magma_vent", "mimic:rift_impale", "hornshell:echo_pulse", "staticorb:static_rush", "gooproxy:phase_swap", "gooproxy:phase_field",
     "shrub:briar_sweep", "sundew:sweet_scent", "rotshard:rotten_decoy", "jellyram:wobble_slam", "blightspider:venom_bite", "hovershell:shock_zap",
     "grindstone:breathe_in", "capstone:stone_ring", "amberlash:tongue_grab",
-    "hydrastone:whirlpool", "tidestrider:bolt_barrage", "dustjaw:from_under", "adobe:boulder", "dustfeeler:tunnel",
+    "hydrastone:whirlpool", "tidestrider:bolt_barrage", "dustjaw:bulldoze", "adobe:boulder", "dustfeeler:tunnel",
     "blightspider:toxic_thread", "thermite:thermal_vent", "hovershell:ion_orb", "igloo:glacier_wall", "hammerslug:goo_roll", "coralcrab:taproot", "divepod:murk",
     "deadweight:chain_hook", "silverhood:there_and_back", "acceleratorbug:fast_lane",
     "quillstone:quill_burst", "seeper:eruption", "mimic:gravity_slam", "shrub:seedfall"]) CARD_BATTLE_ART[k] = "img/cards/attack/" + k.replace(":", "_") + ".png";

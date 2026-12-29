@@ -5,9 +5,9 @@
 // the game's is written.
 //   THE CLOCK    the approved models move slowly at rest (the worm "Sways, feeling the air"; ADOBE's "Bricks keep shifting"; the feelers "Twitch and test"), slower than a sheet's one-second
 //                idle loop can hold. Each model takes the view's clock, in seconds, as `ts` (design/evolutions/forms44.js); it is given here, every frame its body is shown.
-//   DUSTJAW      BITE (the game's 'dustbite' at the enemy, and the ground 'impact' with it; the owner: "Lunges and bites"): over its attack it straightens, stretches forward over the enemy and
-//                opens its mouth (the model's own action, played smoothly), and comes back. Where it bites: dirt shaken loose, a puff of dust, a few clods thrown off and falling, a crack
-//                ring on the floor.
+//   DUSTJAW      (the new one, 2026-12-29: design/evolutions/forms50.js) HOOD CHOMP (the game's 'dustbite' at the enemy, and the ground 'impact' with it; the owner: "DUSTJAW: hood chomp"):
+//                over its attack the whole hood lifts like a car's and slams shut on the enemy, the body pushed a little at it. Where it lands: a puff of dust, a few stones thrown off, a crack ring.
+//                Its legs step with the ground it covers; in a card battle, a round it has not moved in, it is DUG IN (js/groundmoves.js groundDug): settled onto the floor, its legs spread.
 //   ADOBE        GRAVEL (its shot, kind 'gravel', and the game's 'gravelburst' where it lands; the owner: "Brick erupts where it is aimed", "It's gravel for regular and elemental"): over
 //                the wind-up its brick slides out and its light swells (the model's own action), and settles back as the shot goes. NOTHING FLIES: the shot is drawn as a tremor running
 //                along the floor (a small hump of dust, a pebble or two hopping). Where it lands the ground cracks, its light shows from below for a moment, and grey gravel bursts up in
@@ -15,16 +15,11 @@
 //   DUST FEELER  RUBBLE BLAST (the game's 'rubbleblast' from it to the enemy, and the ground 'impact'; the owner: "A small rubble blast"): its feelers dip forward and its mounds heave (the
 //                model's own action); a puff of dust at its mounds, and chunks of rubble thrown in a low arc to the enemy, scattering off it, dust where they land.
 // STAGE 3 (docs/GROUND-LINE.md §5.4; js/groundmoves.js, in a card battle and in a fight in real time), DUSTJAW's:
-//   FROM UNDER   (the game's 'fromunder', its row of hexes and where each enemy on it stood; the owner: "DUSTJAW dives and tunnels straight ahead"): it drops into the ground and comes back up
-//                (its body sinks and rises over GROUND_MOVES.life.dive frames from f._gmDiveAt); a hump of earth runs out along its row, hex after hex, the floor cracking behind it; under
-//                each enemy on the row the ground bursts up: clods thrown high, a puff of dust, a crack ring. The blows are struck as the move is made; this is only their look.
-//   SINKHOLE     (the game's 'sinkhole' over the enemy picked; the owner: "the ground caves in under a group of enemies"; of the first pictures, 2026-12-12: "Sink enemies dust jaw is the
-//                teeth under them"): the floor cracks and drops away, and what is under it is DUSTJAW's mouth: a pit opening over its hexes, its gums inside the rim, its throat dark in the
-//                middle; THE ENEMIES IT HOLDS SINK INTO IT (the effect's `sunk`: their bodies lowered by SUNK of their height while it holds them); TWO ROWS OF ITS IVORY TEETH (its model's
-//                own: five-sided cones) come up out of the rim round them and snap shut, and stay shut while it holds them; clods break off the rim and slide in, dust rises off it. WHILE IT
-//                HOLDS THEM IN A CARD BATTLE DUSTJAW IS UNDER THE GROUND (the effect's `under`, kept fresh each frame by the game: js/groundmoves.js groundSinkTick): its body goes down as
-//                the pit opens and is not drawn, a hole in the floor where it stands; it comes back up when the pit lets go (`upAt`), and it shows for a bite of its own. The pit closes over
-//                in its last 16 frames, the enemies rising back out of it. THE AGENT'S READING of the owner's words, for the owner to see.
+//   BULLDOZE     (the game's 'bulldoze', its row of hexes and where the enemy it hit stood; the owner: "hood down, he drives straight ahead and shoves whoever is in front of him back"): its body
+//                drives from where it stood (f._gmDrive) with the hood's lip down, dirt churned up along the row behind it; dust and stones burst where it hits. The game moves the enemy itself.
+//   SINKHOLE     (the game's 'sinkhole' over the enemy picked; the owner, 2026-12-29: "DUSTJAW: just the pit"): it slams its hood on the floor (f._gmSlamAt); the floor cracks and drops away, a dark
+//                pit opening over its hexes; THE ENEMIES IT HOLDS SINK INTO IT (the effect's `sunk`: their bodies lowered by SUNK of their height while it holds them); clods break off the rim and
+//                slide in, dust rises off it. The pit closes over in its last 16 frames, the enemies rising back out of it. (Till then DUSTJAW was a worm under it, its teeth round them.)
 // STAGE 3, ADOBE's (docs/GROUND-LINE.md §5.5; js/groundmoves.js):
 //   BOULDER      (the game's 'boulder' on the hex or the spot it is dropped on; the owner: "A bolder drops from the sky and k/os anything", "End of next round"): ITS SHADOW FIRST, a dark round
 //                shadow on the floor with a faint ring over the ground round it that it will hurt, and grit trickling down onto it from above; darker and wider as it nears (in real time on
@@ -43,17 +38,12 @@ function view3dGroundForms(K) {
   const PI = Math.PI;
   // ── THE COLOURS (as the screen shows them): the dirt #b9925e, its dark, the pale dust, the gravel's greys, ADOBE's light #ffdf9a ──
   const DIRT = [0.73, 0.57, 0.37], DARK = [0.36, 0.28, 0.2], DUSTC = [0.86, 0.78, 0.65], GREY = [0.62, 0.62, 0.6], GREYD = [0.42, 0.42, 0.41], LIGHT = [1, 0.87, 0.6];
-  const IVORY = [0.925, 0.886, 0.796], GUM = [0.36, 0.17, 0.14];   // (DUSTJAW's teeth #ece2cb and its gums #5c2c24, its model's own: design/evolutions/forms44.js)
   // a chip of earth or stone: a lumpy little solid (its own kind: one draw for them all, none when there are none), with the look's ink line
   const CHIPS = (() => { const g = new T.IcosahedronGeometry(0.5, 0), P = g.attributes.position;
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 0.78 + 0.44 * H(Math.round(x * 7), Math.round(y * 7), Math.round(z * 7)); P.setXYZ(i, x * k, y * k * 0.8 + 0.5, z * k); }
     return solidKind('groundchip', g, (CAP && CAP.chip) || 48, () => 0, true); })();
   // one chip, s across, its middle at (x, y, z), tumbling by tm
   const chip = (x, y, z, s, tm, c) => solid(CHIPS, x, y - s * 0.5, z, Math.sin(tm * 1.3) * 0.7, 1, Math.cos(tm * 0.9) * 0.7, tm, s, s, c[0], c[1], c[2], 0, 0, 0);
-  // one of DUSTJAW's teeth: a five-sided ivory cone, as its model's are (its own kind: one draw for them all, none when there are none), with the look's ink line
-  const TEETH = (() => { const g = new T.ConeGeometry(0.5, 1, 5); g.translate(0, 0.5, 0); return solidKind('groundtooth', g, (CAP && CAP.tooth) || 48, () => 0, true); })();
-  // one tooth: its foot at (x, y, z), pointing along (dx, dy, dz), len long and wid across at its foot
-  const tooth = (x, y, z, dx, dy, dz, len, wid) => solid(TEETH, x, y, z, dx, dy, dz, 0, len, wid, IVORY[0], IVORY[1], IVORY[2], 0, 0, 0);
   const dust = (x, y, z, s, c, a) => put(SMOKE, x, y, z, c[0], c[1], c[2], a, s);     // (a round puff of dust with a darker rim)
   const haze = (x, y, z, s, c, a) => put(SMOKE, x, y, z, c[0], c[1], c[2], a, -s);    // (a soft haze)
   const glow = (x, y, z, s, c, a) => put(FIRE, x, y, z, c[0], c[1], c[2], a, -s);
@@ -70,64 +60,57 @@ function view3dGroundForms(K) {
     draw(m, age) { const X = m.x, Z = m.y, g = age - 5; if (g < 0 || g > 13) return; const u = g / 13; flat(RINGF, X, floorY(X, Z), Z, 0.18 + 0.5 * outC(u), DARK[0], DARK[1], DARK[2], 0.65 * (1 - u)); } };
 
   // ════════ DUSTJAW (id dustjaw) ════════
-  const DIVE = 22, RUN = 12;   // (frames: its dive, js/groundmoves.js GROUND_MOVES.life.dive; the hump's run along its row)
-  const UNDER = 6, RISE = 8, SUNK = 0.45;   // (SINKHOLE: frames it takes to go under and to come back up; how much of its height an enemy it holds sinks)
+  const DRIVE = 8, SLAM = 22, SUNK = 0.45;   // (frames: its drive, js/groundmoves.js GROUND_MOVES.life.drive; its hood's slam as a SINKHOLE opens; how much of its height an enemy it holds sinks)
+  const JP = { walk: 0, step: 0, dig: 0, drive: 0 };   // (the pose its model is given, written afresh each frame)
+  const lift = (u, up, down) => u < up ? ease(u / up) : u < down ? 1 - Math.pow((u - up) / (down - up), 2) : -0.05 * Math.sin(clamp((u - down) / (1 - down), 0, 1) * PI);   // (the hood: up, slammed down, a little give)
   // how far a body sinks to be under the floor: how tall it stands over its foot, in its holder's own units, and a little more (its bounding box, measured once: the view's own note on its body)
   const BOX = new T.Box3();
   const tallOf = b => { if (!(b.gmTall > 0)) { const h = b.holder; h.updateMatrixWorld(true); BOX.setFromObject(h); const t = (BOX.max.y - h.position.y) / (h.scale.y || 1); b.gmTall = (t > 0.2 && t < 40 ? t : 2) * 1.08; } return b.gmTall; };
-  // the hole it went down, its rubble pushed out round it (k of it showing)
-  const hole = (x, z, s, k) => { const Y = floorY(x, z); flat(DISCF, x, Y + 0.004, z, 0.24, 0.08, 0.06, 0.04, 0.9 * k); flat(RINGF, x, Y + 0.006, z, 0.3, DARK[0], DARK[1], DARK[2], 0.7 * k);
-    if (k > 0.3) for (let j = 0; j < (low() ? 4 : 7); j++) { const an = H(j, s, 11) * TAU; chip(x + Math.cos(an) * 0.3, Y + 0.05, z + Math.sin(an) * 0.3, 0.08 + 0.05 * H(j, s, 12), j * 2.1, j % 2 ? DIRT : DARK); } };
   const JAW = {
-    // ITS BODY. BITE: over the attack's 18 frames it lunges (straightens, stretches forward, its mouth opening) and comes back; it stays in its ring of rubble (nothing tilts or lifts it).
-    // FROM UNDER, and a SINKHOLE that holds no one or is cast in real time (js/groundmoves.js: f._gmDiveAt, the frame it was made): it drops straight down into the ground by its own height
-    // (the floor hides what is under it), is not drawn while its hump runs out, and comes back up. (Under the ground while its SINKHOLE holds them: the effect's own drawing, below.)
-    body(f, b, f0) { clock(b, f0); const dv = f._gmDiveAt !== undefined ? f0 - f._gmDiveAt : -1;
-      if (dv >= 0 && dv < DIVE) { const u = dv / DIVE, down = u < 0.25 ? ease(u / 0.25) : u > 0.7 ? 1 - ease((u - 0.7) / 0.3) : 1, h = b.holder;
-        if (down >= 0.999) { h.visible = false; return; }   // (down: not drawn, nor its shadow)
-        h.position.y -= tallOf(b) * (h.scale.y || 1) * down; return; }
-      const k = swing(f); if (k >= 0) act(b, k); },
+    // ITS BODY: its legs stepping by the ground it covers, dug in while it has not moved, HOOD CHOMP, BULLDOZE and SINKHOLE's slam (the header)
+    body(f, b, f0) { const h = b.holder, J = b.gmJaw || (b.gmJaw = { x: f.x, y: f.y, step: 0, walk: 0, dig: 0, f0: f0 });
+      const D = f._gmDrive, dv = D ? f0 - D.at : -1, sl = f._gmSlamAt !== undefined ? f0 - f._gmSlamAt : -1, sw = f.state === 'attack' ? clamp((f.attackAnim || 0) / PI, 0, 1) : -1, driving = dv >= 0 && dv < DRIVE + 10;
+      const dx = f.x - J.x, dy = f.y - J.y, far = Math.sqrt(dx * dx + dy * dy); J.x = f.x; J.y = f.y;
+      if (J.f0 !== f0) { const go = far > 0.002 && far < 0.5 ? 1 : 0; J.step += go ? far * 13 : 0; J.walk += ((dv >= 0 && dv < DRIVE ? 1 : go) - J.walk) * 0.25; if (dv >= 0 && dv < DRIVE) J.step += 0.9;
+        const dug = !go && !driving && typeof groundDug === 'function' && groundDug(f) ? 1 : 0; J.dig += (dug - J.dig) * 0.12; J.f0 = f0; }
+      let k = 0, push = 0; JP.walk = J.walk; JP.step = J.step; JP.dig = J.dig; JP.drive = 0;
+      if (sw >= 0) { k = 1.2 * lift(sw, 0.3, 0.42); push = 0.24 * (sw < 0.42 ? ease(sw / 0.42) : 1 - ease((sw - 0.42) / 0.58)); }
+      else if (sl >= 0 && sl < SLAM) k = lift(sl / SLAM, 0.5, 0.62);
+      if (driving) { JP.drive = dv < DRIVE ? 1 : 1 - (dv - DRIVE) / 10; k = 0; push = 0; if (dv < DRIVE) { const e = ease((dv + 1) / DRIVE), x = lerp(D.from[0], D.to[0], e), z = lerp(D.from[1], D.to[1], e); h.position.x = x; h.position.z = z; } }
+      if (push > 0) { h.position.x += Math.sin(h.rotation.y) * push; h.position.z += Math.cos(h.rotation.y) * push; }
+      b.B.update(f0 / 60, k, JP); for (const o of b.hidden) o.visible = false; },
     fx: {
-      // FROM UNDER: the hump of earth along its row, the floor cracking behind it; the ground bursting up under each enemy on the row as the hump reaches it
-      fromunder: { pre(e) { return e.type === 'fromunder'; }, claim(e, f) { return e.by === f; }, span: 40,
-        draw(m, age) { const o = m.o, s = m.seed, Hx = o.hexes || [], n = Hx.length; if (!n) return;
-          const X0 = o.x, Z0 = o.y, head = clamp(age / RUN, 0, 1) * n;   // (the hump's head: its n hexes in RUN frames)
-          if (age < DIVE) hole(X0, Z0, s, age < 4 ? age / 4 : age > DIVE - 5 ? Math.max(0, (DIVE - age) / 5) : 1);   // (the hole it went down, until it is back up)
-          for (let i = 0; i < n; i++) { const k = head - i; if (k <= 0) break; const c = Hx[i], fade = age < 22 ? 1 : Math.max(0, 1 - (age - 22) / 12); flat(RINGF, c[0], floorY(c[0], c[1]), c[1], 0.3, DARK[0], DARK[1], DARK[2], 0.5 * Math.min(1, k) * fade); }   // (the cracked track)
-          if (age <= RUN) { const i0 = Math.min(n - 1, Math.floor(head)), a = i0 ? Hx[i0 - 1] : [X0, Z0], c = Hx[i0], t = Math.min(1, head - i0), x = lerp(a[0], c[0], t), z = lerp(a[1], c[1], t), Yf = floorY(x, z);   // (the hump itself)
-            dust(x, Yf + 0.12, z, 0.36, DUSTC, 0.85); dust(x, Yf + 0.2, z, 0.24, DIRT, 0.8);
-            for (let j = 0; j < (low() ? 2 : 4); j++) { const hop = Math.abs(Math.sin(age * 0.9 + j * 1.7)); chip(x + (H(j, s, 1) - 0.5) * 0.3, Yf + 0.08 + 0.14 * hop, z + (H(j, s, 2) - 0.5) * 0.3, 0.07, age * 0.5 + j, j % 2 ? DIRT : DARK); } }
-          const hits = o.hits || [];
-          for (let q = 0; q < hits.length; q++) { const p = hits[q], g = age - Math.min(RUN, Math.hypot(p[0] - X0, p[1] - Z0) * (RUN / Math.max(1, n))); if (g < 0 || g > 26) continue; const Yf = floorY(p[0], p[1]), nn = low() ? 5 : 9;   // (up under an enemy as the hump reaches it)
+      // BULLDOZE: the dirt churned up along its row as it passes, and where it hits, dust and stones bursting
+      bulldoze: { pre(e) { return e.type === 'bulldoze'; }, claim(e, f) { return e.by === f; }, span: 40,
+        draw(m, age) { const o = m.o, s = m.seed, Hx = o.hexes || [], n = Hx.length; if (!n) return; const X0 = o.x, Z0 = o.y, head = clamp(age / DRIVE, 0, 1) * n;
+          for (let i = 0; i < n; i++) { const k = head - i; if (k <= 0) break; const c = Hx[i], a = i ? Hx[i - 1] : [X0, Z0], fade = age < 22 ? 1 : Math.max(0, 1 - (age - 22) / 12), g = age - i / n * DRIVE;
+            const parts = low() ? 4 : 8; for (let j = 0; j < parts; j++) { const w = (j + 0.5) / parts; if (w > k) break; const mx = lerp(a[0], c[0], w), mz = lerp(a[1], c[1], w);
+              for (const side of [-1, 1]) { const x = mx - (c[1] - a[1]) * 0.2 * side, z = mz + (c[0] - a[0]) * 0.2 * side, Y = floorY(x, z); flat(DISCF, x, Y, z, 0.13, DARK[0], DARK[1], DARK[2], (low() ? 0.42 : 0.26) * fade);   // (a furrow each side, one long mark)
+                if (fade > 0.05 && j % 2 === (side > 0 ? 0 : 1)) chip(x - (c[1] - a[1]) * 0.12 * side, Y + 0.03, z + (c[0] - a[0]) * 0.12 * side, (0.05 + 0.05 * H(i, s, j * 2 + side)) * fade, i * 3 + j * 1.7 + side, j % 4 < 2 ? DIRT : DARK); }   // (the dirt turned out of it)
+              if (j % 2 === 0) { const gj = age - (i + w) / n * DRIVE; if (gj >= 0 && gj < 18) { const u = gj / 18, sd = j % 4 ? 1 : -1; dust(mx - (c[1] - a[1]) * 0.26 * sd, floorY(mx, mz) + 0.12 + 0.24 * u, mz + (c[0] - a[0]) * 0.26 * sd, 0.24 + 0.24 * u, DUSTC, 0.7 * (1 - u)); } } } }
+          const hits = o.hits || []; for (let q = 0; q < hits.length; q++) { const p = hits[q], g = age - DRIVE + 1; if (g < 0 || g > 26) continue; const Yf = floorY(p[0], p[1]), nn = low() ? 5 : 9;
             if (g < 12) { const u = g / 12; flat(RINGF, p[0], Yf, p[1], 0.18 + 0.5 * outC(u), DARK[0], DARK[1], DARK[2], 0.7 * (1 - u)); }
-            for (let i = 0; i < nn; i++) { const an = H(i, s, q * 9 + 3) * TAU, v = 0.008 + 0.018 * H(i, s, q * 9 + 4), y = Yf + 0.04 + (0.07 + 0.045 * H(i, s, q * 9 + 5)) * g - 0.0045 * g * g; if (y < Yf + 0.01) continue;
-              chip(p[0] + Math.cos(an) * (0.08 + v * g), y, p[1] + Math.sin(an) * (0.08 + v * g), 0.07 + 0.06 * H(i, s, q * 9 + 6), g * 0.4 + i * 1.7, i % 2 ? DIRT : DARK); }
-            if (g < 16) { const u = g / 16; for (let i = 0; i < (low() ? 3 : 5); i++) { const an = H(i, s, q * 9 + 8) * TAU, dd = 0.1 + 0.34 * outC(u); dust(p[0] + Math.cos(an) * dd, Yf + 0.14 + 0.24 * u, p[1] + Math.sin(an) * dd, 0.22 + 0.2 * u, DUSTC, 0.75 * (1 - u)); } } } } },
-      // SINKHOLE: the ground caves in over the enemy picked and the hexes touching it, and under it is DUSTJAW's mouth (the header: the enemies it holds sunk into it, its teeth round them)
+            for (let i = 0; i < nn; i++) { const an = H(i, s, q * 9 + 3) * TAU, v = 0.012 + 0.024 * H(i, s, q * 9 + 4), y = Yf + 0.2 + (0.05 + 0.04 * H(i, s, q * 9 + 5)) * g - 0.0045 * g * g; if (y < Yf + 0.01) continue;
+              chip(p[0] + Math.cos(an) * (0.1 + v * g), y, p[1] + Math.sin(an) * (0.1 + v * g), 0.07 + 0.06 * H(i, s, q * 9 + 6), g * 0.4 + i * 1.7, i % 2 ? DIRT : DARK); }
+            if (g < 16) { const u = g / 16; for (let i = 0; i < (low() ? 3 : 5); i++) { const an = H(i, s, q * 9 + 8) * TAU, dd = 0.1 + 0.36 * outC(u); dust(p[0] + Math.cos(an) * dd, Yf + 0.2 + 0.2 * u, p[1] + Math.sin(an) * dd, 0.22 + 0.22 * u, DUSTC, 0.75 * (1 - u)); } } } } },
+      // SINKHOLE: the ground caves in over the enemy picked and the hexes touching it, and they sink into the pit (the header)
       sinkhole: { pre(e) { return e.type === 'sinkhole'; }, claim(e, f) { return e.by === f; }, span: 76,
-        draw(m, age, f0, b) { const o = m.o, s = m.seed, X = o.x, Z = o.y, Yf = floorY(X, Z), R = o.radius || 1.5, L = o.maxLife || 70, f = m.owner;
-          // DUSTJAW itself: under the ground while its pit holds them (a card battle), back up when it lets go; it shows for a bite of its own
-          if (b && b.holder && f) { const h = b.holder, under = !m.gone && !!o.under && o.tickAt >= f0 - 2, up = o.upAt !== undefined ? f0 - o.upAt : -1;
-            const d = under ? (f.state === 'attack' ? 0 : ease(clamp(age / UNDER, 0, 1))) : up >= 0 && up < RISE ? 1 - ease(up / RISE) : 0;
-            if (d > 0) { if (d >= 0.999) h.visible = false; else h.position.y -= tallOf(b) * (h.scale.y || 1) * d; hole(f.x, f.y, s, Math.min(1, d * 2)); } }
+        draw(m, age, f0, b) { const o = m.o, s = m.seed, X = o.x, Z = o.y, Yf = floorY(X, Z), R = o.radius || 1.5, L = o.maxLife || 70;
           const open = outC(clamp(age / 14, 0, 1)), close = age > L - 16 ? clamp((L - age) / 16, 0, 1) : 1, k = open * close; if (k <= 0) return;
           // the enemies it holds: sunk into the pit (their bodies were placed before this is drawn; lowered for this frame only)
           const S = o.sunk, dip = ease(clamp((age - 2) / 12, 0, 1)) * close;
           if (S && dip > 0) for (let i = 0; i < S.length; i++) { const a = S[i], wb = a && !a.dead ? env.bodyOf(a) : null; if (!wb || !wb.holder || !wb.holder.visible) continue; wb.holder.position.y -= tallOf(wb) * (wb.holder.scale.y || 1) * SUNK * dip; }
-          // the pit: the earth fallen in, its gums inside the rim, its throat dark in the middle, a cracked rim
-          flat(DISCF, X, Yf, Z, R * k, 0.1, 0.075, 0.05, 0.85 * close); flat(DISCF, X, Yf + 0.003, Z, R * 0.86 * k, GUM[0], GUM[1], GUM[2], 0.8 * close); flat(DISCF, X, Yf + 0.006, Z, R * 0.6 * k, 0.05, 0.03, 0.025, 0.92 * close);
+          // the pit: the earth fallen in, darker to its middle, a cracked rim
+          flat(DISCF, X, Yf, Z, R * k, 0.17, 0.125, 0.085, 0.85 * close); flat(DISCF, X, Yf + 0.003, Z, R * 0.86 * k, 0.1, 0.072, 0.05, 0.85 * close); flat(DISCF, X, Yf + 0.006, Z, R * 0.64 * k, 0.045, 0.032, 0.025, 0.92 * close);
           flat(RINGF, X, Yf + 0.009, Z, R * k * 1.04, DARK[0], DARK[1], DARK[2], 0.85 * close);
+          const by = o.by, bh = b && b.holder; if (bh && by && !by.dead) { const px = bh.position.x, pz = bh.position.z, dd = Math.hypot(px - X, pz - Z); if (dd < R + 0.3 && dd > 0.3) { flat(DISCF, px, Yf + 0.012, pz, 0.62 * k, 0.24, 0.18, 0.12, 0.95 * close); flat(DISCF, px, Yf + 0.015, pz, 0.55 * k, 0.5, 0.4, 0.28, 0.95 * close); } }   // (beside its own pit: the ledge of earth it stands on)
           if (age < 10) { const u = age / 10; flat(RINGF, X, Yf, Z, R * (0.4 + 0.9 * outC(u)), DARK[0], DARK[1], DARK[2], 0.6 * (1 - u)); }   // (the crack running out as the floor gives way)
-          // its teeth: two rows out of the rim, the long ones and the short ones between them; up as the pit opens, leaning out; they snap shut over the enemies (frames 13 to 17) and stay shut
-          { const grow = outC(clamp((age - 5) / 8, 0, 1)) * close, snap = clamp((age - 13) / 4, 0, 1), over = age > 17 && age < 24 ? 0.12 * Math.sin(PI * (age - 17) / 7) : 0, n = low() ? 8 : 12;
-            if (grow > 0) for (let row = 0; row < (low() ? 1 : 2); row++) for (let i = 0; i < n; i++) { const an = (i + row * 0.5) / n * TAU + 0.26, lean = lerp(-0.25, row ? 0.6 : 0.78, snap * snap) + over + 0.025 * Math.sin(f0 * 0.31 + i * 1.7 + row), rr = R * (row ? 0.9 : 0.96) * k, sl = Math.sin(lean), len = (row ? 0.3 : 0.5) * grow;
-              tooth(X + Math.cos(an) * rr, Yf + 0.01, Z + Math.sin(an) * rr, -Math.cos(an) * sl, Math.cos(lean), -Math.sin(an) * sl, len, (row ? 0.13 : 0.19) * Math.min(1, grow * 1.5)); }
-            if (age >= 13 && age < 25) { const u = (age - 13) / 12, nd = low() ? 5 : 9; for (let i = 0; i < nd; i++) { const an = H(i, s, 7) * TAU; dust(X + Math.cos(an) * R * 0.8, Yf + 0.2 + 0.3 * u, Z + Math.sin(an) * R * 0.8, 0.26 + 0.3 * u, DUSTC, 0.7 * (1 - u)); } } }   // (dust thrown up as they shut)
+          const nr = low() ? 8 : 14; for (let i = 0; i < nr; i++) { const an = (i + 0.6 * H(i, s, 8)) / nr * TAU, d = R * (1 + 0.06 * H(i, s, 9)) * k; chip(X + Math.cos(an) * d, Yf + 0.05, Z + Math.sin(an) * d, (0.1 + 0.08 * H(i, s, 10)) * k, i * 2.3, i % 2 ? DIRT : DARK); }   // (the broken edge)
           const nc = low() ? 8 : 16; for (let i = 0; i < nc; i++) { const t = age - H(i, s, 1) * 18; if (t < 0 || t > 26) continue; const an = H(i, s, 2) * TAU, u = t / 26, d = R * (1 - 0.7 * u * u);   // (clods breaking off its rim and sliding in)
             chip(X + Math.cos(an) * d, Yf + 0.12 - 0.1 * u, Z + Math.sin(an) * d, 0.08 + 0.07 * H(i, s, 3), t * 0.4 + i * 1.9, i % 2 ? DIRT : DARK); }
           const nd = low() ? 5 : 9; for (let i = 0; i < nd; i++) { const t = age - H(i, s, 4) * 10; if (t < 0 || t > 40) continue; const an = H(i, s, 5) * TAU, u = t / 40; dust(X + Math.cos(an) * R * 0.95, Yf + 0.16 + 0.5 * u, Z + Math.sin(an) * R * 0.95, 0.3 + 0.3 * u, DUSTC, 0.6 * (1 - u)); }   // (dust off its rim)
           if (age < 30) haze(X, Yf + 0.3, Z, R * 1.6, DUSTC, 0.22 * (1 - age / 30)); } },
-      // BITE, where it clamps on (the jaws are there about 6 frames in): dust shaken up, clods of dirt thrown off and falling
+      // HOOD CHOMP, where the hood comes down (about 6 frames in): dust shaken up, clods of dirt thrown off and falling
       dustbite: { pre(e) { return e.type === 'dustbite'; }, claim(e, f) { return e.by === f; }, span: 28,
         draw(m, age) { const s = m.seed, X = m.x, Z = m.y, Yf = floorY(X, Z), g = age - 6; if (g < 0) return;
           if (g < 14) { const u = g / 14, n = low() ? 3 : 5; for (let i = 0; i < n; i++) { const an = H(i, s, 1) * TAU, d = 0.1 + 0.32 * outC(u) * (0.5 + 0.5 * H(i, s, 2)); dust(X + Math.cos(an) * d, Yf + 0.2 + 0.22 * u + 0.12 * H(i, s, 3), Z + Math.sin(an) * d, 0.2 + 0.2 * u, DUSTC, 0.8 * (1 - u)); } }
