@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-28ZZ` · branch `claude/start-game-project-HSh7Z` (not on main) · SEVEN ARCHETYPES: A CARD AND ITS ACTION EARN INSTINCT
+### Build `2026-12-28w` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28u`; not on main) · SEVEN ARCHETYPES: A CARD AND ITS ACTION EARN INSTINCT
 - **The owner:** "we need to make it to where there's archetypes within the cards like attacking, blocking, moving, and harvesting maybe, and you get instinct from using cards and performing the action"; "Should be more arc types interview me hard about it"; then "Interview me about what you've done and explain yourself." Eight rounds of question boxes in all; every answer word for word in `INSTINCT-BATTLES.md` §9.50.
 - **The rule:** seven archetypes, ATTACK, BLOCK, MOVE, HARVEST, HEAL, STATUS, SUPPLY. Each pays 1 Instinct once a round for the whole squad; a card earns 1 at most. ATTACK, BLOCK and MOVE: the same follower plays the card and makes the order (a Technician's tool is no attack). The others: the card itself must cause its thing (energy given, a heal, a status, a card of yours moved, an enemy pushed). A card on an attack is ATTACK only, a card on a block BLOCK only; a TEAM card earns nothing.
 - **One tick an attack or a card** (the owner: "Im scared fire ramps up too fast"; "Every attack and every card: 1 in total"): the plain tick for a status or a push is 1 at most for an attack or a card (it was 1 for each enemy).
