@@ -6,7 +6,7 @@
 //   DUSTJAW  (THE NEW ONE since 2026-12-29, docs/GROUND-LINE.md §3.1; until then a worm whose moves were FROM UNDER and ANCHORED: §5.4, history)
 //            HOOD CHOMP  its everyday hit, Crushing (the owner: "DUSTJAW: hood chomp", "DUSTJAW: Crushing"; js/elements.js ELEMENT_ATTACKS.ground).
 //            BULLDOZE    its second attack. The owner: "DUSTJAW: bulldoze": "hood down, he drives straight ahead and shoves whoever is in front of him back"; "DUSTJAW: 2 hexes"; one shoved into
-//                        a wall or another creature, it takes "DUSTJAW: extra damage". The first enemy on its row takes a second attack's share of its basic hit (60%: js/cardbattle.js CARD_SPREAD),
+//                        a wall or another creature: "DUSTJAW: extra damage". The first enemy on its row takes a second attack's share of its basic hit (60%: js/cardbattle.js CARD_SPREAD),
 //                        DUSTJAW comes to a stop on the free hex before it, and it is pushed 2 hexes on along the row (js/cardbattle.js cardBattlePush); stopped short, it takes a CRASH (groundCrash).
 //            DIGS IN     its ability. The owner: "DUSTJAW: digs in": "if he did not move this round, he takes less damage"; "DUSTJAW: 30% less" (groundDugMult, js/damage.js dmgApply). A round is a
 //                        card battle's: in a fight in real time it does nothing. Moved is off the hex it began the round on, its own step or a shove (js/passives.js _psMoved).
