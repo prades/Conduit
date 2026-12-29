@@ -37012,8 +37012,8 @@ function view3dAce(T, B, o) {
         return t;
     };
     const mt = (hex, seed, rust, ro, me) => new T.MeshStandardMaterial({ map: worn(hex, seed, rust), roughness: ro, metalness: me }), paint = mt('#1f2a28', 1, 0.8, 0.6, 0.15), frame = mt('#33393a', 20, 1.0, 0.55, 0.3), rustM = mt('#3a3633', 40, 2.0, 0.85, 0.2), horn = mt('#6d706c', 60, 1, 0.55, 0.35), dark = new T.MeshStandardMaterial({ color: L('#0d0e10'), roughness: 0.85 }), chr = mt('#8f9496', 80, 0.5, 0.35, 0.7), gold = new T.MeshStandardMaterial({ color: L('#c0923c'), roughness: 0.4, metalness: 0.65 }), knob = new T.MeshStandardMaterial({ color: L('#7c1a16'), roughness: 0.4 });
-    const all = new T.Group(), g = new T.Group(), y0 = 2.35;
-    const hang = q => { q.position.set(0, y0, 0); q.rotation.order = 'YXZ'; q.rotation.y = 0.34; q.rotation.x = -0.22; return q; };
+    const all = new T.Group(), g = new T.Group(), y0 = 1.92;
+    const hang = q => { q.position.set(0, y0, 0); return q; };
     hang(g);
     all.add(g);
     const mv = new T.Group(), mg = hang(new T.Group());
@@ -37023,15 +37023,15 @@ function view3dAce(T, B, o) {
         U.setXY(i, k + (nx > 0.5 ? P.getZ(i) : P.getX(i)) / 1.5, k + (ny > 0.5 ? P.getZ(i) : P.getY(i)) / 1.5);
     } return new T.Mesh(e, m); }, cyl = (a, b, h, m, n, op) => new T.Mesh(new T.CylinderGeometry(a, b, h, n || 18, 1, !!op), m);
     const pic = (w, h, res, d, x, y, z, em, par) => { const t = cv(Math.round(w * res), Math.round(h * res), d), m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, roughness: 0.75, emissive: L('#ffffff'), emissiveMap: t, emissiveIntensity: em || 0 })); painted.push(t); return no(add(par || g, m, x, y, z)); };
-    const W = 2.9, H = 1.92, D = 0.46;
+    const W = 2.9, H = 1.92, D = 0.30;
     add(g, box(W, H, D, paint), 0, 0, 0);
     for (const s of [-1, 1]) {
-        add(g, box(W + 0.1, 0.09, D + 0.08, frame), 0, s * H / 2, 0);
-        add(g, box(0.09, H, D + 0.08, frame), s * W / 2, 0, 0);
+        add(g, box(W + 0.1, 0.09, D + 0.05, frame), 0, s * H / 2, 0);
+        add(g, box(0.09, H, D + 0.05, frame), s * W / 2, 0, 0);
     }
     for (const s of [-1, 1])
         for (let i = 0; i < 12; i++)
-            no(add(g, new T.Mesh(new T.SphereGeometry(0.018, 5, 4), chr), -W / 2 + 0.12 + i * (W - 0.24) / 11, s * H / 2, D / 2 + 0.05));
+            no(add(g, new T.Mesh(new T.SphereGeometry(0.018, 5, 4), chr), -W / 2 + 0.12 + i * (W - 0.24) / 11, s * H / 2, D / 2 + 0.03));
     pic(W - 0.14, 0.50, 360, (c, w, h) => {
         c.fillStyle = '#121817';
         c.fillRect(0, 0, w, h);
@@ -37103,7 +37103,7 @@ function view3dAce(T, B, o) {
         const geo = new T.PlaneGeometry(tw, th, 1, 18), P = geo.attributes.position, N = geo.attributes.normal, R = 0.80, col = [];
         for (let k = 0; k < P.count; k++) {
             const v = P.getY(k), a = v / th * 1.5, y = Math.sin(a) * R;
-            P.setXYZ(k, P.getX(k), y / Math.sin(0.75) / R * th / 2, (Math.cos(a) - 1) * R * 0.34 + 0.085);
+            P.setXYZ(k, P.getX(k), y / Math.sin(0.75) / R * th / 2, (Math.cos(a) - 1) * R * 0.16 + 0.034);
             N.setXYZ(k, 0, Math.sin(a), Math.cos(a));
             const l = Math.pow(Math.max(0, Math.cos(a * 1.22)), 0.7);
             col.push(l, l, l);
@@ -37118,11 +37118,11 @@ function view3dAce(T, B, o) {
                 U.setY(q, uv0[q * 2 + 1] * 1.4 + v); U.needsUpdate = true; } });
     }
     for (const k of [-0.5, 0.5])
-        add(g, box(0.034, CH, 0.10, chr), k * (tw + gp), cy, D / 2 + 0.055);
+        add(g, box(0.030, CH, 0.03, chr), k * (tw + gp), cy, D / 2 + 0.045);
     for (const s of [-1, 1])
-        add(g, box(0.05, CH + 0.08, 0.12, frame), s * (CW / 2 + 0.02), cy, D / 2 + 0.05);
-    add(g, box(CW + 0.1, 0.05, 0.17, frame), 0, cy + CH / 2 + 0.02, D / 2 + 0.075);
-    add(g, box(CW + 0.1, 0.05, 0.12, frame), 0, cy - CH / 2 - 0.02, D / 2 + 0.05);
+        add(g, box(0.05, CH + 0.08, 0.05, frame), s * (CW / 2 + 0.02), cy, D / 2 + 0.028);
+    add(g, box(CW + 0.1, 0.05, 0.08, frame), 0, cy + CH / 2 + 0.02, D / 2 + 0.04);
+    add(g, box(CW + 0.1, 0.05, 0.05, frame), 0, cy - CH / 2 - 0.02, D / 2 + 0.028);
     const DG = ['0111010001100011000110001100010111 0', '00100011000010000100001000010001110', '01110100010000100010001000100011111', '01110100010000100110000011000101110', '00010001100101010010111110001000010', '11111100001111000001000011000101110', '01110100001000011110100011000101110', '11111000010001000100010000100001000', '01110100011000101110100011000101110', '01110100011000101111000010000101110'].map(q => q.replace(/ /g, ''));
     const side = (word, n) => (c, w, h) => {
         c.fillStyle = '#121817';
@@ -37158,7 +37158,7 @@ function view3dAce(T, B, o) {
     const youT = pic(0.54, CH, 300, (c, w, h) => side('YOU', had)(c, w, h), 1.125, cy, D / 2 + 0.014, 0.62, mg).material.map;
     for (const s of [-1, 1]) {
         const q = new T.Group();
-        q.position.set(s * 0.62, H / 2 + 0.33, 0.06);
+        q.position.set(s * 1.02, H / 2 + 0.36, 0.02);
         q.rotation.set(0.10, s * 0.30, 0);
         q.scale.setScalar(1.12);
         g.add(q);
@@ -37167,8 +37167,8 @@ function view3dAce(T, B, o) {
         add(q, hn, 0, 0, 0, P2 / 2);
         add(q, cyl(0.075, 0.075, 0.14, dark), 0, 0, -0.32, P2 / 2);
         no(add(q, new T.Mesh(new T.CircleGeometry(0.09, 18), new T.MeshBasicMaterial({ color: L('#08080a') })), 0, 0, 0.0));
-        add(g, box(0.07, 0.24, 0.07, frame), s * 0.62, H / 2 + 0.14, -0.02);
-        add(g, box(0.24, 0.03, 0.18, frame), s * 0.62, H / 2 + 0.05, -0.02);
+        add(g, box(0.07, 0.24, 0.07, frame), s * 1.02, H / 2 + 0.15, -0.02);
+        add(g, box(0.24, 0.03, 0.18, frame), s * 1.02, H / 2 + 0.05, -0.02);
     }
     add(g, cyl(0.15, 0.15, 0.14, frame, 24), W / 2 + 0.1, -0.1, 0, 0, 0, P2 / 2);
     add(g, cyl(0.035, 0.045, 0.72, chr, 12), W / 2 + 0.2, 0.24, 0.06, 0.16, 0, -0.06);
@@ -37194,26 +37194,12 @@ function view3dAce(T, B, o) {
         c.rotation.x *= 0.3;
         c.rotation.z *= 0.3;
     }
-    const top = 4.1;
-    for (const [x, z] of [[-1.25, 0.16], [1.25, 0.16], [-1.25, -0.16], [1.25, -0.16]]) {
-        const A = new T.Vector3(x, H / 2 + 0.04, z).applyEuler(g.rotation).add(g.position), B = new T.Vector3(x * 0.96, top, z * 0.4), n = Math.round(A.distanceTo(B) / 0.085);
-        for (let i = 0; i <= n; i++) {
-            const p = A.clone().lerp(B, i / n), m = new T.Mesh(new T.TorusGeometry(0.042, 0.014, 5, 8), chr);
-            m.scale.y = 1.35;
-            key(m, 'aceChain');
-            add(all, m, p.x, p.y, p.z, 0, i % 2 ? P2 / 2 : 0, 0);
+    for (const x of [-1, 1])
+        for (const q of [-1, 1]) {
+            add(all, box(0.30, 0.16, 0.05, rustM), x * (W / 2 + 0.10), y0 + q * 0.62, -D / 2 + 0.03);
+            add(all, key(cyl(0.03, 0.03, 0.05, chr, 6), 'aceBolt'), x * (W / 2 + 0.18), y0 + q * 0.62, -D / 2 + 0.07, P2 / 2);
         }
-    }
-    for (const s of [-1, 1])
-        add(all, box(3.5, 0.05, 0.26, rustM), 0, top + 0.08 + s * 0.13, 0);
-    add(all, box(3.5, 0.24, 0.05, rustM), 0, top + 0.08, 0);
-    for (const s of [-1, 1]) {
-        add(all, box(0.13, top, 0.13, rustM), s * 1.62, top / 2, -0.5);
-        add(all, box(0.30, 0.05, 0.30, rustM), s * 1.62, 0.025, -0.5);
-        add(all, box(0.12, 0.12, 0.5, rustM), s * 1.62, top + 0.08, -0.28);
-    }
-    const cb = new T.CatmullRomCurve3([[0.1, H / 2 + y0 - 0.05, -0.12], [0.16, 3.55, -0.22], [-0.06, 3.8, -0.24], [-0.22, 3.95, -0.2], [-0.12, top, -0.05]].map(p => new T.Vector3(...p)));
-    add(all, new T.Mesh(new T.TubeGeometry(cb, 30, 0.035, 8), dark));
+    add(all, new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[-1.2, y0 - H / 2 + 0.1, -0.12], [-1.24, 0.72, -0.13], [-1.34, 0.45, -0.1], [-1.3, 0.02, -0.02]].map(p => new T.Vector3(...p))), 20, 0.035, 8), dark));
     const fresh = () => { for (const t of painted)
         t.userData.again(); };
     try {
@@ -37454,7 +37440,7 @@ function bodegaDress(w, lab) {
         const flat = (x, z) => { let k = 1; for (const c of corners)
             k = Math.min(k, Math.hypot(x - c[0], z - c[1]) / 0.5); if (Math.abs(z - WY - 4.5) < 0.1) {
             const u = x - WX;
-            if ((u > 9.4 && u < 11.5) || (u > 5.6 && u < 7.4))
+            if ((u > 6.95 && u < 11.5) || (u > 5.6 && u < 7.4))
                 k = Math.min(k, 0.12);
         } if (Math.abs(x - WX - 1.5) < 0.1 && z - WY > 7.1 && z - WY < 9.6)
             k = Math.min(k, 0.3); if (Math.hypot(x - WX - 2.5, z - WY - 5.5) < 1.05)
@@ -37699,14 +37685,19 @@ function bodegaDress(w, lab) {
         ace = view3dAce(T, bits, {});
         const k = 0.90;
         for (const q of [ace.g, ace.mv]) {
-            q.position.set(WX + 8.5, Y, WY + 5.15);
+            q.position.set(WX + 8.5, Y, NZ + 0.19);
             q.scale.setScalar(k);
         }
         if (old)
             for (const c of old.g.children.slice())
                 old.g.remove(c);
-        g.add(ace.g);
-        inside.add(ace.mv);
+        const par = at(WX + 9, 0, WY + 5, -1);
+        ace.mv.userData.dynamic = true;
+        par.add(ace.g);
+        par.add(ace.mv);
+        const bd = w.band.get(K(WX + 9, WY + 4));
+        if (bd && bd.G)
+            bd.G.sink = Math.max(bd.G.sink || 0, 3.4);
     }
     const fan = new T.Group();
     {
@@ -55421,8 +55412,11 @@ const GAMEVIEW = (function () {
     const CORE = view3dCore({ canvas, state, map, dK: 0.008 }), { scene, ctx: look, tagInk, mergeRigid, antBody } = CORE;
     const PUP_RING = [[-204.0, 306.1, 1.75], [-198.6, 302.1, 0.7], [-214.9, 301.2, 0.7], [-211.6, 290.0, 0.7]], PUP_HOLES = { sd_junction_ring_w: PUP_RING, sd_junction_ring_e: PUP_RING, sd_junction_nest: PUP_RING };
     const world = CORE.buildWorld(map.lab, { live: true, railCuts: { sd_central_walk_e: [[8, 10], [25, 27]] }, railHoles: PUP_HOLES });
-    if (world.bodega)
+    if (world.bodega) {
         tagInk(world.bodega.mv);
+        if (world.bodega.ace)
+            tagInk(world.bodega.ace.mv);
+    }
     {
         const RW = 'sd_junction_ring_w', RE = 'sd_junction_ring_e';
         for (const G of world.groups)

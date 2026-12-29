@@ -7,7 +7,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ### Build `2026-12-29y` · branch `claude/element-chart` (over main's `2026-12-29x`; not on main) · THE CASINO, A BODEGA, AND ACE
 - **The owner:** "Redesign the casino it looks bad"; by question boxes and drafts: "Lucky 88 bodega", "mostly dark", one red neon, "more jagged walls like the arena" (`FACILITY-CIRCUIT.md` §0, *The redesign*).
 - **The Casino is a dark, worn shop dug into jagged rock:** black vinyl in faint hexes, broken grey tiles, a shelf, a shutter, an old drinks cooler, a great fan turning over red light, a red 88, and 88 BODEGA in neon outside.
-- **Its owner is ACE,** no longer JACKPOT: an old high school scoreboard, HOME OF THE ACES, hung on chains over his counter. His face is three big characters in bulbs that spin and land like reels. HOUSE is always 88; YOU is your casino credits. How a blackjack hand ends sets his mood, and he wears the same face at the table in place of the emoji.
+- **Its owner is ACE,** no longer JACKPOT: an old high school scoreboard, HOME OF THE ACES, flat on the wall behind his counter ("Put him straight on the wall"). His face is three big characters in bulbs that spin and land like reels. HOUSE is always 88; YOU is your casino credits. How a blackjack hand ends sets his mood, and he wears the same face at the table in place of the emoji.
 - **A look only:** no rule, stake or payout changed. The Gambler's card JACKPOT keeps its name.
 - **Files:** `view3d/bodega.js`, `view3d/ace.js` (new), `view3d/gamemap.js`, `view3d/core.js`, `view3d/gameview.js`, `view3d/sewerdress.js`, `js/casino.js`, `design/sewer-dungeon/trace.js`, `tests/underground.js`; the drafts `design/robots/jackpot/`.
 - **Not verified:** on an iPad.

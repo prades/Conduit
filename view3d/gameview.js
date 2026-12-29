@@ -31,7 +31,7 @@ const GAMEVIEW = (function () {
   // Round Junction's railing, broken where the big MUD PUP climbs out, and a piece here and there (its centre -206.5, 297.5; its rail 9 tiles out; which, the agent's)
   const PUP_RING = [[-204.0, 306.1, 1.75], [-198.6, 302.1, 0.7], [-214.9, 301.2, 0.7], [-211.6, 290.0, 0.7]], PUP_HOLES = { sd_junction_ring_w: PUP_RING, sd_junction_ring_e: PUP_RING, sd_junction_nest: PUP_RING };
   const world = CORE.buildWorld(map.lab, { live: true, railCuts: { sd_central_walk_e: [[8, 10], [25, 27]] }, railHoles: PUP_HOLES });
-  if (world.bodega) tagInk(world.bodega.mv);   // (THE CASINO's moving lights and its sign: view3d/bodega.js)
+  if (world.bodega) { tagInk(world.bodega.mv); if (world.bodega.ace) tagInk(world.bodega.ace.mv); }   // (THE CASINO's moving lights and its sign: view3d/bodega.js)
   // (Round Junction is one ring in two halves: the walls in front of either sink while you are in the other, so from its west side the bank where the big MUD PUP climbs out is seen)
   { const RW = 'sd_junction_ring_w', RE = 'sd_junction_ring_e'; for (const G of world.groups) for (const L of new Set([G.hide].concat(G.hides || []))) if (L && L.includes(RW) !== L.includes(RE)) L.push(L.includes(RW) ? RE : RW); }
   // THE LOW CAMERA (view3d/lowcam.js; docs/VIEW-3D.md §8; the owner, 2026-11-23: "B"): with its switch (?cam=low), the camera is a perspective one behind and above the player and the ground bends
