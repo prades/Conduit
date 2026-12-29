@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-28 — The picked creature stands over the energy you hold
+- **Decision** (the owner): "it should create a large transparent image of the creature that is selected right above the energy, and I can drag it to the creature image above the energy to attach it."
+- **Why:** "I hate dragging my finger cross my screen whenever I select energy from my hand."
+- The tap on it, the row when none is picked and the sizes are the agent's, provisional. Adds to ENERGY HELD (2026-12-27); replaces nothing. `UI-STYLE.md` (THE CREATURE OVER THE ENERGY); build `2026-12-28u`.
+
 ### 2026-12-28 — GLYPH's cards: real ruins behind the gem, and the shape of a card
 - **Decision** (the owner): "Can we make the glyph cards have real pictures of ruins in the background"; "I don't like how they don't look like cards like they have like a thick order on the right side and I don't like how the top left has that hexagon there next to the logo that needs to be polished up to where it rests in a golden ratio like area"; of three frames, "B" circled.
 - **Supersedes** the black slab with a white side, the hexagon in the top left corner and the plain lit wall behind the gem. The gem and the logo are as they were.

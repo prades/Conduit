@@ -474,6 +474,6 @@ function _ciPlace(up, el) {   // beside the risen card, on the side with more ro
 }
 // TAP AWAY: a press anywhere but on a card of the fan lets the risen card down (the owner: "you can tap away to close the card"). The press still does what it does there
 if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("pointerdown", ev => {
-    if (!_cinfo || typeof _cf === "undefined" || !_cf || !_cf.up) return; const t = ev.target; if (t && t.closest && t.closest(".cf-card, .cf-chip, #cbBank, #cbInfo")) return;   // (on the pop-out itself: it stays, and what is under it is not pressed)
+    if (!_cinfo || typeof _cf === "undefined" || !_cf || !_cf.up) return; const t = ev.target; if (t && t.closest && t.closest(".cf-card, .cf-chip, #cbBank, #cbInfo, .un-gho")) return;   // (on the pop-out itself: it stays, and what is under it is not pressed)
     _cf.up = null; if (typeof _cfLayout === "function") _cfLayout();
 }, { capture: true, passive: true });

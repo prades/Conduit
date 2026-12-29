@@ -111,11 +111,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             __ticks(C.hold); o.next = _cb.idle.shot >= 1;
             _cbTouchAt = frame; __ticks(25); o.back = _cb.idle.a < 0.05;
             _cbTouchAt = frame - C.wait - 10; _cb.playing = true; __ticks(40); o.playing = _cb.idle.a; _cb.playing = false;
+            _cbTouchAt = frame - C.wait - 10; _cb.sel = f; __ticks(40); o.picked = _cb.idle.a; _cb.sel = null; __ticks(40); o.putDown = _cb.idle.a > 0.5;   /* (THE CAMERA WAITS WHILE YOU CHOOSE, 2026-12-28) */
             o.pitch = CARD_BATTLE.pitch; o.show = CARD_BATTLE.showcasePitch; cardBattleReset(); return o; })()`);
         same(/^(mine\+foe\d )+foe\d foe\d$/.test(r.shots), true, 'each of yours paired with an enemy, then the two enemies: ' + r.shots);
         same(r.pair, true, 'a follower ordered on an enemy (THE PLANNED TURN: held till END TURN) is paired with that enemy, not the nearest');
         same(r.early, 0, 'not before the wait'); same(r.on, true, 'after it, in close'); same(r.nearer, true, 'nearer than the battle\'s own camera'); same(r.low, true, 'and down near the ground ("near ground lvl cams")'); same(r.next, true, 'the next shot after a hold');
-        same(r.back, true, 'a touch brings it straight back'); same(r.playing, 0, 'never while the round plays out');
+        same(r.back, true, 'a touch brings it straight back'); same(r.playing, 0, 'never while the round plays out'); same(r.picked, 0, 'nor with one of yours picked, waiting for the tap that says where'); same(r.putDown, true, 'put down: in close again');
         same(r.pitch, 36, 'the battle camera at 36 degrees (50 before)'); same(r.show, 50, 'the catalog\'s stage keeps its own');
         same(/showcasePitch/.test(rd('js/showcase.js')), true, 'the catalog\'s stage reads its own angle');
     });
