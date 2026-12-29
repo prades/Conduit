@@ -4,7 +4,7 @@ import sys,os,subprocess,hashlib
 OUT,NPZ=sys.argv[1:3]; sys.argv=['x','x']
 from scipy.ndimage import minimum_filter1d as mf
 from plucks import *
-D=np.load(NPZ); G=dict(mu=('sub','reese','pad','bows','choir','arp','str','wind'),dr=('kick','snare','clap','hat','ride','tom','fx','brk','dub'),so=('tune','tune2','left','inner','atm')); assert set(sum(G.values(),()))==set(D.files); L={k:sum(D[p].astype(float) for p in v) for k,v in G.items()}
+D=np.load(NPZ); G=dict(mu=('sub','reese','pad','bows','choir','arp','str','wind'),dr=('kick','snare','clap','hat','ride','tom','fx','brk','dub','high'),so=('tune','tune2','left','inner','atm','water','glass')); assert set(sum(G.values(),()))==set(D.files); L={k:sum(D[p].astype(float) for p in v) for k,v in G.items()}
 BPM,N=159,17; N0=L['mu'].shape[1]; PRE=int(.03*SR); n1=int(.30*SR); jobs=[]
 def gains(s,target,ceil=.84):    # bake.py's: a light press, then nothing over the ceiling, as one gain a sample for every layer
     s3=[np.tile(bw(np.concatenate([q[:,-SR:],q,q[:,:SR]],1),28)[:,SR:-SR],1) for q in s]; x=np.tile(sum(s3),3); x0=db(-16-lufs(sum(s3))); y=x*x0; e=np.sqrt(smooth((y**2).mean(0),co(25),co(150))); c=db(-np.maximum(0,20*np.log10(e+1e-6)+13)*(1-1/1.6)); y=y*c; Q=x0*c; k=db(target-lufs(y)); n=int(.003*SR); w=np.hanning(n)/np.hanning(n).sum()

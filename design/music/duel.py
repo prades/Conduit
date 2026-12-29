@@ -2,8 +2,9 @@
 # epic" (The Duelists of the Roses: that way of playing, no tune of theirs).     python duel.py out.wav      159 a minute, 68 bars, 102.6 s, goes round; layers as boss.py's
 # THE OPENING (the owner, the same day, of the fight as the game plays it: "It starts fluttering in with that lead too fast [...] I like that that high hat ticks have that tick for a few seconds"): four bars of the hat's
 # ticks alone, bars -3 to 0; then the piano, three notes a bar, six, and the whole figure only from bar 5.
-# THE GLITCH AND THE AIR (the owner, the same day: "thought we had more of that glitchy drum and bass, like high speed, like atmospheric effect in the song, but it doesn't sound like there's much of that anymore"): a break of
-# our own, cut in sixteenths and put back in another order (CUT), turned round, stuttered, pitched; grains, wind and pianos played backwards behind it; the whole band caught in a loop for a moment, or stopped like a tape.
+# LIQUID (the owner, the same day: first "thought we had more of that glitchy drum and bass, like high speed, like atmospheric effect in the song"; of a cut-up, stuttering break, "No [...] the high-tech feel I was talking about
+# was like a liquid digital [feel], but I like how you have like really really high hats and stuff"; "we wanna have like mystique, elegance, and digital vibe"): a clean break that rolls and is never cut, very high hats in sixteenths, a digital water of small notes that runs through a
+# moving filter, drops, wind and pianos played backwards behind it, the bass round and smooth.
 # THE OWNER'S: the drums' pattern and the A minor, C, F it stands on. THE AGENT'S: everything else. Straight, not swung. The plan: a toccata figure whose top notes fall 3 3 2 (1-8, and home again 57-64); THEME A, proud, in
 # A minor closing on E major (9-16, with strings 17-24, whole 49-56); THEME B, hopeful, in C (25-32); a cadenza of sweeps round the fifths, the drums at half (33-40); the solo, the same round at full speed (41-48).
 from plucks import *
@@ -90,39 +91,36 @@ for b in range(1-TICK,1):      # the ticks: the hat's eighths, a hair louder eac
         if s%2==0: put('hat',i(b,s),CL[rg.integers(4)],(1,.62,.82,.62)[s%8//2]*(.80+.05*(b+3))*rg.uniform(.9,1.05)*1.45,.22)
         if b>=-1: put('hat',i(b,s),shake((.26,.15,.38,.18)[s%4],.02),1,-.42)
     if b%2==0: put('hat',i(b,14),OP,.30,.12)
-# ── the break: two bars of a small, hard kit in a room, worn a little, then cut ──
+# ── the break: two bars of a small, clean kit in a room, rolling ──
 d16=int(st*SR); BRK=np.zeros((2,32*d16+SR)); k_=kick(.085,64,1.2,2.8)
 def hit_(s,x,g,p=0): j=int(s*st*SR); y=pan(x,p)*g; m=min(y.shape[1],BRK.shape[1]-j); BRK[:,j:j+m]+=y[:,:m]
 def tight(v): n=int(.22*SR); t=np.arange(n)/SR; x=np.sin(2*np.pi*np.cumsum(262+210*np.exp(-t/.007))/SR)*np.exp(-t/.042)+.75*bw(rg.standard_normal(n),1500,10500)*np.exp(-t/.052)+.35*bw(rg.standard_normal(n),500,1300)*np.exp(-t/.02); return np.tanh(x*2.2)*v
 for o,KS,SS in((0,(0,2,10,11),((4,1),(7,.34),(9,.42),(12,1),(15,.36))),(16,(0,2,10),((4,1),(7,.36),(9,.40),(14,1),(15,.30)))):
     [hit_(o+a,k_,.85 if a in(0,10) else .6) for a in KS]; [hit_(o+a,tight(v),.9,.08) for a,v in SS]; [hit_(o+a,ride(.55 if a%4==0 else .34),.8,.25) for a in range(0,16,2)]; [hit_(o+a,CL[a%4],.30,-.2) for a in range(1,16,2)]
-BRK=BRK+conv(BRK,reverb_ir(.32,300,9000,.003))[:,:BRK.shape[1]]*.30; w_=np.repeat(BRK[:,::2],2,1)[:,:BRK.shape[1]]; BRK=np.tanh((BRK*.55+np.round(w_*48)/48*.45)*2.0)       # (half of it at half the rate and few steps: the grit)
-def cut(k,op):       # one slice, a sixteenth long: r backwards, s four quick repeats, t three, u and d another pitch
-    x=BRK[:,k*d16:(k+1)*d16+int(.004*SR)].copy()
-    if 'u' in op or 'd' in op: q=2**((5 if 'u' in op else -5)/12); g=np.arange(d16)*q; x=np.stack([np.interp(g,np.arange(d16*2),BRK[c,k*d16:k*d16+d16*2]) for c in(0,1)])
-    if 'r' in op: x=x[:,::-1].copy()
-    if 's' in op or 't' in op: m=4 if 's' in op else 3; g=d16//m; y=x[:,:g]*np.minimum(1,(g-np.arange(g))/80); x=np.concatenate([y*(.62+.38*j/(m-1)) for j in range(m)],1)
-    f=np.ones(x.shape[1]); f[:40]=np.linspace(0,1,40); f[-160:]=np.linspace(1,0,160); return x*f
-CUT=['0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15','0 1 2 3 4 5 2 7 4 9 10 11 12 13 10 15','16 17 26 3 4 7 6 7 0 25 10 4 12 13 14 15s','0 1 2 4 4 5 10 7 4r 9 10 11 12 7 12u 15','0 1 2 3 4 4s 4t 4 10 11 4r 4r 4s 4s 4u 4s','0 0 2 3 4 5 6 4 0s 9 10 10 12 4r 30 12t','0 - 0 - 4 - 4s 4s 10 4 10 4d 4t 4t 4u 4s','16 17 18 3 20 23 25 7 10 4d 10 11 30 31 12r 4s']
-ORD={RIFF:'00010124',A1:'01230214',A2:'12351726',BB:'01210135',CAD:'--------',SOLO:'53725176',A3:'13572356',END:'12351726'}
+BRK=BRK+conv(BRK,reverb_ir(.32,300,9000,.003))[:,:BRK.shape[1]]*.30; BRK=np.tanh(BRK*1.15)
 for b in range(1,65):
-    o=ORD[sec(b)][(b-1)%8]
-    if o=='-': continue
-    for s,e in enumerate(CUT[int(o)].split()):
-        if e=='-': continue
-        k=int(e.rstrip('rstud')); put('brk',i(b,s),cut(k,e[len(str(k)):]),(0,0,.25,.4,.5,.6,.75,.9)[b-1] if sec(b)==RIFF else 1.0)
-for b,s0,s1 in((-2,13,16),(0,8,16)):      # the ticks catch, once or twice, before the piano
-    for j,s in enumerate(np.arange(s0,s1,.25 if b else .5 )): put('brk',i(b,0)+int(s*st*SR),CL[(j//2)%4][:int(.03*SR)],.16+.012*j,(-.6,.6)[j%2])
-for b,s0,s1,k in((34,14,16,4),(36,12,16,12),(37,6,8,4),(38,10,16,20)):      # the cadenza: the break heard only in snatches, far off
-    for j,s in enumerate(np.arange(s0,s1,.5)): put('dub',i(b,0)+int(s*st*SR),cut(k,'sut'[j%3]),.26+.03*j,1)
-for b in range(4,65,4):
-    if sec(b) not in(RIFF,CAD): put('dub',i(b,12),cut(12,''),.9)
+    if sec(b)==CAD: continue
+    v=(0,0,.3,.45,.6,.7,.85,1)[b-1] if sec(b)==RIFF else 1.0; f=np.ones(16*d16+300); f[-300:]=np.linspace(1,0,300); f[:60]=np.linspace(0,1,60); a=16*d16*(b%2==0); put('brk',i(b),BRK[:,a:a+16*d16+300]*f,v)
+for b in range(4,65,4): put('dub',i(b,8 if sec(b)==CAD else 12),pan(tight(1),.1),.35 if sec(b)==CAD else .7)       # (one snare in four bars goes off into its echo)
+# the very high hats: sixteenths of glass, leaning on the off beats, a quick roll now and then
+def tick(v,tone,dec): n=int(.09*SR); t=np.arange(n)/SR; m=sum(np.sin(2*np.pi*f*tone*t+k) for k,f in enumerate((7900,9250,10700,12100,13900)))/5; y=bw(m*.55+rg.standard_normal(n)*.55,8800,None,2)*np.minimum(1,t/.0006)*np.exp(-t/dec); y[-100:]*=np.linspace(1,0,100); return y*v
+for b in range(1,65):
+    q=sec(b); w=(0,0,.35,.45,.6,.7,.85,1)[b-1] if q==RIFF else .55 if q==CAD else 1.0
+    for s in range(16):
+        put('high',i(b,s),tick((.42,.30,1,.38)[s%4]*w*rg.uniform(.82,1.08),rg.uniform(.97,1.04),(.012,.010,.030,.012)[s%4]),1,.5*np.sin(2*np.pi*(b*16+s)/22))
+    if b%4==2 and w>.5: [put('high',i(b,13)+int(z*.5*st*SR),tick((.3+.09*z)*w,1.06,.010),1,-.5+.2*z) for z in range(6)]
 # ── the air ──
 Hl=reverb_ir(5.5,350,7000,.05)
 def grain(m,sec_,v): n=int(sec_*SR); t=np.arange(n)/SR; f=float(hz(m)); return (np.sin(2*np.pi*f*t)+.5*np.sin(4.01*np.pi*f*t)+.25*saw(np.full(n,f),rg.random()))*np.hanning(n)*v
 for b in range(1,65):
     h=tones(ch(b),67,91,True); q=sec(b); N_={CAD:34,RIFF:16+2*((b-1)%8),BB:26}.get(q,20)
     for j in range(N_): s=rg.uniform(0,16); m=int(rg.choice(h)); g=rg.uniform(.05,.24); [put('atm',i(b,0)+int((s+z*.5)*st*SR),grain(m+(12 if z==2 else 0),g,rg.uniform(.3,1)*(.8**z)),1,rg.uniform(-1,1)) for z in range(int(rg.choice([1,1,1,3,4])))]
+# the digital water: small round notes running up and over the chord, each bent a little by another as it is struck
+FLOWS=((0,2,4,5,7,5,4,2),(0,3,5,7,8,7,5,3),(7,5,4,2,0,2,4,5),(0,4,2,5,4,7,5,8))
+for b in range(3,65):
+    h=tones(ch(b),62,95,True); q=sec(b); F_=FLOWS[(b-1)%4]; lv_=.4+.1*(b-3) if b<=8 else {CAD:.9,SOLO:.75}.get(q,1.0)
+    for s in range(16):
+        n=int(.55*SR); t=np.arange(n)/SR; f=float(hz(h[F_[s%8]%len(h)])); p_=2*np.pi*f*(t+.0022*np.exp(-t/.010)); x=np.sin(p_+(1.7*np.exp(-t/.045)+.25)*np.sin(2*p_))+.22*np.sin(3*p_)*np.exp(-t/.05); put('water',i(b,s),x*np.exp(-t/.13)*np.minimum(1,t/.002),lv_*(1 if s in ACC else .62)*rg.uniform(.9,1.05),(-.6,.6)[s%2])
 n=S.N; w=rg.standard_normal((2,n)); t=np.arange(n)/SR/BAR; put('wind',0,np.stack([filt(w[c],1500+800*np.sin(2*np.pi*t/8+c*1.3)+450*np.sin(2*np.pi*t/3.0+c),2.2) for c in(0,1)])*(.55+.45*np.sin(2*np.pi*t/8-1.6)))
 def back(b,v,bus='atm'):        # a piano chord played backwards, ending on the bar
     x=np.zeros((2,int(3.2*SR)))
@@ -136,7 +134,7 @@ for b in range(1,65):
     if q==CAD and k8<6: put('sub',i(b),subb(r if r>=28 else r+12,15*st,.8),1); put('reese',i(b),reese(r+12 if r>=28 else r+24,15.4*st,.5,110,380+60*k8,1/(2*BAR)),1); continue
     if b in(39,40) or b==8: [put('sub',i(b,s),subb(28,1.7*st,.6),1) for s in range(0,16,2) if not(b in(8,40) and s>=14)]; continue
     for s,l,o,v in ((0,5.4,0,1),(6,1.6,12,.7),(8,1.6,0,.8),(10,3.6,0,1),(14,1.8,7,.8)) if b%2 else ((0,3.4,0,1),(4,1.6,12,.6),(6,3.4,0,.85),(10,2.6,0,1),(13,.9,12,.6),(14,1.8,7,.8)):
-        r_=r if r>=28 else r+12; m=r_+o; put('sub',i(b,s),subb(m if m<41 else m-12,l*st,v*(.8 if q==RIFF else 1)),1); put('reese',i(b,s),reese(m+12,l*st,v*(.5 if q==RIFF else 1),150,{RIFF:600,BB:900,SOLO:1300,A3:1500}.get(q,1150),1/(l*st*(1 if l<3 else .66))),1)
+        r_=r if r>=28 else r+12; m=r_+o; put('sub',i(b,s),subb(m if m<41 else m-12,l*st,v*(.8 if q==RIFF else 1)),1); put('reese',i(b,s),reese(m+12,l*st,v*(.5 if q==RIFF else 1),150,{RIFF:420,BB:520,SOLO:760,A3:820}.get(q,640),1/(l*st*(1 if l<3 else .66))),1)
 n=int(4*BAR*SR); t=np.arange(n)/SR; x=sum(supersaw(np.full(n,float(hz(p))),.14,7,1.0) for p in(45,52,57)); put('pad',i(-1),filt(x,220+520*(t/t[-1])**1.5,.8)*(t/t[-1])**1.6*np.minimum(1,(t[-1]-t)/.4),.8)      # (a low chord, coming from far off under the last ticks and the first notes)
 # ── strings: a wide bed; short bows that drive; a counter-tune; and the choir ──
 for b in range(1,65):
@@ -158,6 +156,8 @@ strings(49,CA+[(96,8,'F5'),(104,8,'A5'),(112,16,'G#5')],1.15); strings(57,[(0,16
 for b in range(1,65):
     q=sec(b)
     if q in(BB,CAD,A3,END) and b<=62: [put('choir',i(b),voice(p,(13.4 if b==40 else 15.2)*st,.8,'ao'[b%2] if q==CAD else 'a',.10,.18),1) for p in tones(ch(b),64,76)[:3]]
+    if q in(A1,A2,SOLO): [put('choir',i(b),voice(p,15.2*st,.42,'uo'[b%2],.22,.25),1) for p in tones(ch(b),62,74)[:3]]
+    if b>2 and b<=62 and b%2: h_=tones(ch(b),83,96,True); s_=(6,10,4,12)[(b//2)%4]; put('glass',i(b,s_),bell(h_[(b*5)%len(h_)],.8,1.1),1,(-.5,.5)[b//2%2]); put('glass',i(b,s_+3),bell(h_[(b*5+2)%len(h_)],.5,1.1),1,(.5,-.5)[b//2%2])
 # a run of light over the hopeful part and the end: the modern gloss
 for b in range(5,65):
     q=sec(b)
@@ -177,23 +177,17 @@ B=S.B; Hl=reverb_ir(5.5,350,7000,.05); H=reverb_ir(2.6,280,8200,.028); Rm=reverb
 hole=np.ones(S.N)
 for b in(8,40): hole[i(b,14):i(b+1)-int(.010*SR)]=.06
 hole=smooth(hole,co(4),co(4))
-M['kick']=fit(shelf(peak(bw(B['kick'],30),95,2,.9),3500,3),-17.3,S,W); x=B['snare']; M['snare']=fit(shelf(x,5000,2)+conv(x,Rm)*.22+conv(x,H)*.06,-20,S,W); x=B['clap']; M['clap']=fit(x+conv(x,Rm)*.4,-27.5,S,W); M['hat']=fit(bw(B['hat'],3800),-25.5,S,W); M['ride']=fit(bw(B['ride'],3500),-30,S,W); x=B['tom']; M['tom']=fit(x+conv(x,H)*.2,-26,S,W)
-x=bw(B['brk'],120); x=x*db(-14-lufs(x[:,i(9):i(33)])); x=comp(x,-16,3,3,70); hp=S.curve([(0,2600),(5,2200),(9.6,900),(12.4,300),(12.9,130),(80,130)],25); lo_=np.stack([filt(c,hp,.7,2) if False else c-filt(c,hp,.7) for c in x]); M['brk']=fit(shelf(peak(lo_,240,2,.8),6000,2.5),-16.9,S,W)*(1-.25*kd)
-x=bw(B['dub'],350,6500); M['dub']=fit(x*.4+pingpong(x,st*3,.62,9)+conv(x,Hl)*.5,-27,S,W); x=bw(B['atm'],380); M['atm']=fit(x*.5+pingpong(x,st*3,.5,6)*.6+conv(x,Hl)*.9,-22.6,S,W)*(1-.45*kd); M['wind']=fit(bw(B['wind'],300),-33,S,W)*(1-.4*kd)
+M['kick']=fit(shelf(peak(bw(B['kick'],30),95,2,.9),3500,3),-17.3,S,W); x=B['snare']; M['snare']=fit(shelf(x,5000,2)+conv(x,Rm)*.22+conv(x,H)*.12,-21.5,S,W); x=B['clap']; M['clap']=fit(x+conv(x,Rm)*.4,-29,S,W); M['hat']=fit(bw(B['hat'],3800),-25.5,S,W); M['ride']=fit(bw(B['ride'],3500),-30,S,W); x=B['tom']; M['tom']=fit(x+conv(x,H)*.2,-30,S,W)
+x=bw(B['brk'],120); x=x*db(-14-lufs(x[:,i(9):i(33)])); x=comp(x,-16,3,3,70); hp=S.curve([(0,2600),(5,2200),(9.6,900),(12.4,300),(12.9,130),(80,130)],25); lo_=np.stack([c-filt(c,hp,.7) for c in x]); M['brk']=fit(shelf(peak(lo_,240,2,.8),6000,2.5),-18.2,S,W)*(1-.25*kd)
+x=bw(B['dub'],350,6500); M['dub']=fit(x*.4+pingpong(x,st*3,.62,9)+conv(x,Hl)*.5,-27,S,W); x=bw(B['atm'],380); M['atm']=fit(x*.5+pingpong(x,st*3,.5,6)*.6+conv(x,Hl)*.9,-25,S,W)*(1-.45*kd); x=bw(B['water'],300); sw=S.curve([(k*2+1,(1500,4200)[k%2]) for k in range(36)],400); x=np.stack([filt(c,sw*(1,1.25)[k],2.0) for k,c in enumerate(x)]); x=chorus(chorus(x,2.6,2.0,.17,.75),9,3,.31,.4); M['water']=fit(x+pingpong(x,st*3,.52,8)*.6+conv(x,Hl)*.35,-21.8,S,W)*(1-.4*kd); x=bw(B['high'],7500); M['high']=fit(x+conv(x,Rm)*.12,-26,S,W)
+x=bw(B['glass'],500); M['glass']=fit(x+pingpong(x,st*3,.55,8)*.7+conv(x,Hl)*.8,-28,S,W)*(1-.2*kd); M['wind']=fit(bw(B['wind'],300),-33,S,W)*(1-.4*kd)
 M['sub']=fit(bw(B['sub'],26,150),-19.3,S,W)*(1-.75*kd); x=bw(B['reese'],105); M['reese']=fit(peak(x,900,3,.7)+conv(bw(x,500),Rm)*.12,-20.6,S,W)*(1-.6*kd)
-x=bw(B['pad'],210); M['pad']=fit(shelf(x,2500,2)+conv(x,H)*.25,-24,S,W)*(1-.5*kd); x=bw(B['bows'],180); M['bows']=fit(x+conv(x,Rm)*.3+conv(x,H)*.22,-24.8,S,W)*(1-.3*kd)
-x=bw(B['choir'],240); M['choir']=fit(wide(x,11)+conv(x,H)*.7,-24.5,S,[(25,32),(49,56)])*(1-.3*kd); x=bw(B['str'],260); M['str']=fit(x+conv(x,H)*.45,-23.5,S,W)*(1-.25*kd); x=bw(B['arp'],320); M['arp']=fit(x+pingpong(x,st*3,.45,6)*.5+conv(x,H)*.2,-25.5,S,[(25,32),(49,56)])*(1-.35*kd)
-M['tune']=fit(grand(B['tune'],st,H,.12,.26),-16.6,S,W)*(1-.14*kd); M['tune2']=fit(grand(B['tune2'],st,H,.0,.3),-23,S,W)*(1-.2*kd); M['left']=fit(grand(B['left'],st,H,.0,.2),-21.5,S,W)*(1-.25*kd); M['inner']=fit(grand(B['inner'],st,H,.1,.25),-25.5,S,[(25,32),(49,56)])*(1-.2*kd); f=B['fx']; M['fx']=f*db(-10)+conv(f,H)*db(-20)
+x=bw(B['pad'],210); M['pad']=fit(chorus(shelf(x,2500,2),11,4,.21,.5)+conv(x,H)*.35,-21.6,S,W)*(1-.62*kd); x=bw(B['bows'],180); M['bows']=fit(x+conv(x,Rm)*.3+conv(x,H)*.22,-28,S,W)*(1-.3*kd)
+x=bw(B['choir'],240); M['choir']=fit(wide(x,11)+conv(x,H)*.7,-24.5,S,[(25,32),(49,56)])*(1-.3*kd); x=bw(B['str'],260); M['str']=fit(x+conv(x,H)*.7,-23,S,W)*(1-.25*kd); x=bw(B['arp'],320); M['arp']=fit(x+pingpong(x,st*3,.45,6)*.5+conv(x,H)*.2,-29,S,[(25,32),(49,56)])*(1-.35*kd)
+M['tune']=fit(grand(B['tune'],st,H,.16,.40),-16.6,S,W)*(1-.14*kd); M['tune2']=fit(grand(B['tune2'],st,H,.0,.3),-23,S,W)*(1-.2*kd); M['left']=fit(grand(B['left'],st,H,.0,.2),-21.5,S,W)*(1-.25*kd); M['inner']=fit(grand(B['inner'],st,H,.1,.25),-25.5,S,[(25,32),(49,56)])*(1-.2*kd); f=B['fx']; M['fx']=f*db(-10)+conv(f,H)*db(-20)
 mid=1-np.clip(smooth(np.sqrt((M['tune']**2).mean(0)),co(6),co(180))/.12,0,1)*.36
 for k in('pad','str','choir','arp','bows','reese'): b_=bw(M[k],500,4500,1); M[k]=M[k]-b_*(1-mid)
 M={k:v*(hole if k!='fx' else 1) for k,v in M.items()}
-def caught(x,b,s0,s1,div):       # the last sixteenth (or part of one) of everything, over and over
-    a=i(b,s0); z=i(b,s1); g=int(st*div*SR); f=np.ones(g); f[:60]=np.linspace(0,1,60); f[-90:]=np.linspace(1,0,90); y=x[:,a:a+g]*f; r=int(np.ceil((z-a)/g)); x[:,a:z]=np.concatenate([y*(1-.25*j/r) for j in range(r)],1)[:,:z-a]
-def tape(x,b,s0,s1):              # a tape stopped by hand
-    a=i(b,s0); z=i(b,s1); u=np.arange(z-a)/(z-a); p=a+(z-a)*(u-u*u/2); x[:,a:z]=np.stack([np.interp(p,np.arange(a,z),c[a:z]) for c in x])*(1-u**5)
-for k in M:
-    if k in('fx','atm','wind','dub'): continue
-    M[k]=M[k].copy(); caught(M[k],16,14,16,.5); caught(M[k],24,12,14,1); caught(M[k],24,14,16,.5); tape(M[k],32,11,16); caught(M[k],44,14,16,.5); caught(M[k],48,12,14,1); caught(M[k],48,14,15,.5); caught(M[k],48,15,16,.25); caught(M[k],56,14,16,.5)
-G=dict(mu=('sub','reese','pad','bows','choir','wind'),dr=('kick','snare','clap','hat','ride','tom','fx','brk','dub'),sy=('arp','str'),so=('tune','tune2','left','inner','atm'))
+G=dict(mu=('sub','reese','pad','bows','choir','wind'),dr=('kick','snare','clap','hat','ride','tom','fx','brk','dub','high'),sy=('arp','str'),so=('tune','tune2','left','inner','atm','water','glass'))
 if __name__=='__main__':        # (nothing rings past the end into the ticks: a fight begins on them, and must not begin on the last one's echo)
-    e=np.ones(S.L); k=int(.45*SR); e[-k:]=np.linspace(1,0,k)**.7; M={n:v[:,:S.L]*(1 if n in('hat','brk') else e) for n,v in M.items()}; S.wrap=lambda x:x; finish(S,M,OUT,-13)
+    e=np.ones(S.L); k=int(.45*SR); e[-k:]=np.linspace(1,0,k)**.7; M={n:v[:,:S.L]*(1 if n in('hat','brk','high') else e) for n,v in M.items()}; S.wrap=lambda x:x; finish(S,M,OUT,-13)
