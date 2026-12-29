@@ -1910,6 +1910,8 @@ The word to build the nine moves and the eight new cards, and the open points th
 
 ## Archetypes: what is still the owner's to say (2026-12-29; `INSTINCT-BATTLES.md` §9.50)
 - Each card's archetypes: the list in §9.50 is the agent's sorting (HARVEST has 5 cards, MOVE 9).
-- The robots' Instinct after the chase: measured in §9.50; whether that is enough, and the chase's limit (one form a round gives up an attack).
+- Whether the quick cards and the variety bonus make the cards that do no damage enticing enough: to be played. Not measured.
+- ASH LEDGER's face does not say QUICK (its foot is its own "gone this battle" line); its pop-out does.
+- The robots' Instinct: left alone ("the robots are pretty tough"); the chase's limit (one form a round gives up an attack).
 - The marks' signs and colours (their look, the edge tab, is the owner's pick, "D").
 - A row on the battle screen of what is earned this round: "Not yet" (the tabs in the hand go grey instead).

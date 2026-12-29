@@ -81,8 +81,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('POKE +10%; SHOVE a quarter less and a PUSH of 1; BULK BUY +5% for each DOUBLE EIGHT card played this battle, itself too (none: nothing; one: +5%; nine: +25% at most), a card taken back no longer counted; LUCKY SWING no flip while you plan, one flip an attack (+30% lucky, the same on its next blow, 10% less unlucky on the next attack)', () => {
         same(JSON.stringify([D.poke, D.shove]), '[1.1,[0.75,1]]', 'POKE, SHOVE'); same(JSON.stringify([D.play, D.d8, D.bulk, D.d8back]), '[true,1,[1,1.05,1.25],0]', 'BULK BUY'); same(JSON.stringify(D.luck), '[1,1.3,1.3,0.9]', 'LUCKY SWING');
     });
-    check('SNACK heals its follower a tenth and is its turn; SPARE CHANGE puts 1 NEUTRAL energy on its follower; RAIN CHECK draws the next card; HUDDLE (yours to play, no follower\'s turn): each follower\'s next enemy hit a quarter less, once, and not one of your own blows', () => {
-        same(JSON.stringify([D.snack, D.healed, D.spent]), '[true,10,true]', 'SNACK'); same(JSON.stringify([D.spare, D.en]), '[true,"none"]', 'SPARE CHANGE'); same(JSON.stringify([D.rain, D.drew]), '[true,[1,0,true]]', 'RAIN CHECK');
+    check('SNACK heals its follower a tenth and uses no turn (a quick card); SPARE CHANGE puts 1 NEUTRAL energy on its follower; RAIN CHECK draws the next card; HUDDLE (yours to play, no follower\'s turn): each follower\'s next enemy hit a quarter less, once, and not one of your own blows', () => {
+        same(JSON.stringify([D.snack, D.healed, D.spent]), '[true,10,false]', 'SNACK: healed a tenth, and no turn used (a QUICK CARD since 2026-12-29, the owner: "Small support cards don\'t cost the turn"; it was its follower\'s turn till then)'); same(JSON.stringify([D.spare, D.en]), '[true,"none"]', 'SPARE CHANGE'); same(JSON.stringify([D.rain, D.drew]), '[true,[1,0,true]]', 'RAIN CHECK');
         same(JSON.stringify([D.huddle, D.soft, D.hit, D.again]), '[true,"0.75,0.75,0.75",[0.75,1,1,0.75],false]', 'HUDDLE');
     });
 
