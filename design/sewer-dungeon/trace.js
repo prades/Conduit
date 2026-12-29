@@ -14,7 +14,7 @@ const ang = p => { const a = Math.atan2(p[1] - C[1], p[0] - C[0]); return a < 0 
 const side = k => [OUTER[(k + 15) % 16], OUTER[k % 16]];   // (side k: centred on angle k / 16 of a turn; 0 east, 4 south, 8 west, 12 north)
 const onSide = (k, t) => { const [a, b] = side(k); return [+(a[0] + (b[0] - a[0]) * t).toFixed(2), +(a[1] + (b[1] - a[1]) * t).toFixed(2)]; };
 const atX = (k, x) => { const [a, b] = side(k); return onSide(k, (x - a[0]) / (b[0] - a[0])); }, atY = (k, y) => { const [a, b] = side(k); return onSide(k, (y - a[1]) / (b[1] - a[1])); };
-const K = { wwA: atX(11, 37.5), wwB: atX(11, 40.5), top: [C[0], C[1] - RO], bot: [C[0], C[1] + RO], weA: atX(13, 46.5), weB: atX(13, 49.5), plA: atY(8, 44.5), plB: atY(8, 47.5), puA: atY(0, 44.5), puB: atY(0, 49.5),   // (cut on the game's half-tile lines, as what meets it is)
+const K = { wwA: atX(10, 35.5), wwB: [38.5, 35.5], top: [C[0], C[1] - RO], bot: [C[0], C[1] + RO], weA: atX(13, 46.5), weB: atX(13, 49.5), plA: atY(8, 44.5), plB: atY(8, 47.5), puA: atY(0, 44.5), puB: atY(0, 49.5),   // (cut on the game's half-tile lines, as what meets it is)
   sdA: onSide(6, 0.14), sdB: onSide(6, 0.86) };   // (the Subway passage: nearly the whole of the ring's south-west side, so it is wide enough to walk)
 // the outer edge from angle a0 to a1 (going round with the angle): its corners between, and the given points that lie on its sides, in order
 function outer(a0, a1, extra) { const span = a => { let d = a - a0; while (d < -1e-9) d += 2 * PI; return d; }, tot = span(a1) || 2 * PI;
@@ -29,16 +29,14 @@ const SHAPES = [
   // above the main channel's, a fall between each where the walkways' flights stand)
   { id: 'west_channel', lvl: -2, wl: 2, kind: 'water', p: [[2.5, 16.5], [5.5, 16.5], [5.5, 18.5], [11.5, 18.5], [11.5, 16.5], [18.5, 16.5], [18.5, 19.5], [12.5, 19.5], [12.5, 21.5], [2.5, 21.5]] },
   // THE BRIDGE (the owner, 2026-12-18: "We need to add a permanent bridge to help players cross the underground channel"; asked where, of three spots: "2: the middle"): a walkway two tiles wide
-  // straight across the West Channel's middle stretch, at its walkways' height, north bank to south bank, so the far side is reached with the water up. The stretch is cut in two either side of
-  // it (west_channel2, west_channel2b). Its width and exactly where along the stretch are the agent's, provisional.
-  { id: 'west_channel2', lvl: -2, wl: 1, kind: 'water', p: [[18.5, 16.2], [22.5, 16.2], [22.5, 21.2], [18.5, 21.2]] },
-  { id: 'west_bridge', lvl: 1, kind: 'bridge', p: [[22.5, 16.2], [24.5, 16.2], [24.5, 21.2], [22.5, 21.2]] },
-  { id: 'west_channel2b', lvl: -2, wl: 1, kind: 'water', p: [[24.5, 16.2], [28.5, 16.2], [28.5, 21.2], [24.5, 21.2]] },
-  { id: 'west_channel3', lvl: -2, wl: 0, kind: 'water', p: [[28.5, 16.2], [31.5, 16.2], [31.5, 18.5], [37.2, 18.5], [37.2, 16.2], [40.4, 16.2], [40.4, 21.2], [37.2, 21.2], [28.5, 21.2]] },
-  // (A THIRD FLOODED STAIRCASE, east of THE BRIDGE: the bridge cuts the West Channel's bed in two, so a drained bed east of it (and the Central Channel's) would be reached by no flight. The same
+  // straight across the West Channel's middle stretch, at its walkways' height, north bank to south bank, so the far side is reached with the water up. It was a piece of its own that cut the
+  // stretch in two; since 2026-12-29 (the owner: "Make the original bridge next to the entrance larger and more polished") it is laid over the water like the others, BRIDGES below, and the stretch is whole.
+  { id: 'west_channel2', lvl: -2, wl: 1, kind: 'water', p: [[18.5, 16.2], [28.5, 16.2], [28.5, 21.2], [18.5, 21.2]] },
+  { id: 'west_channel3', lvl: -2, wl: 0, kind: 'water', p: [[28.5, 16.2], [29.5, 16.2], [29.5, 18.5], [35.2, 18.5], [35.2, 16.2], [38.4, 16.2], [38.4, 21.2], [35.2, 21.2], [28.5, 21.2]] },
+  // (A THIRD FLOODED STAIRCASE, east of THE BRIDGE: the bridge cut the West Channel's bed in two till 2026-12-29, so a drained bed east of it (and the Central Channel's) would be reached by no flight. The same
   // staircase as the two west of it, on the north bank of the last stretch, from the walkway's edge down eastwards. The agent's, provisional, 2026-12-18.)
-  { id: 'channel_steps3', lvl: 0, kind: 'steps', p: [[31.5, 16.5], [33.5, 16.5], [33.5, 18.5], [31.5, 18.5]] },
-  { id: 'channel_stair3', lvl: -2, wl: 0, kind: 'steps', p: [[33.5, 16.5], [37.2, 16.5], [37.2, 18.5], [33.5, 18.5]] },   // (it runs on into the Central Channel: no walkway crosses its mouth. The owner, 2026-11-21, standing on the walkway that did: "This platform shouldn't exist, it should be cut off here")
+  { id: 'channel_steps3', lvl: 0, kind: 'steps', p: [[29.5, 16.5], [31.5, 16.5], [31.5, 18.5], [29.5, 18.5]] },
+  { id: 'channel_stair3', lvl: -2, wl: 0, kind: 'steps', p: [[31.5, 16.5], [35.2, 16.5], [35.2, 18.5], [31.5, 18.5]] },   // (it runs on into the Central Channel: no walkway crosses its mouth. The owner, 2026-11-21, standing on the walkway that did: "This platform shouldn't exist, it should be cut off here")
   // (TURNED TO RUN ALONG THE CHANNEL: the owner, 2026-11-22, circling the staircase where it stuck out into the channel and drawing its treads along the bank: "Rotate the stairs like this". A landing
   // on the walkway's edge, then one flight two tiles wide down the north bank westwards to the bed (a doorway a tile wide is not walked through: the game's own rule); how long it is is the agent's.)
   { id: 'channel_steps', lvl: 2, kind: 'steps', p: [[5.5, 16.5], [7.5, 16.5], [7.5, 18.5], [5.5, 18.5]] },   // (and turned end for end: the owner, of the flight going down westwards: "The other way 180". The landing is its west end, the flight goes down eastwards)
@@ -49,7 +47,9 @@ const SHAPES = [
   { id: 'channel_stair_s', lvl: -2, wl: 2, kind: 'steps', p: [[14.5, 19.5], [18.5, 19.5], [18.5, 21.5], [14.5, 21.5]] },   // (THE FLOODED STAIRCASE: steps from the north walkway down into the channel. The owner, 2026-11-21: "There should also be a flooded staircase that leads into the channel in the entrance tunnel"; where it stands is the picture's, the hatched block by the key)
   // (NO LANDING at the West Channel's head: the owner, 2026-11-22, of the culvert under it: "get rid of the walkway behind it and make this a proper pipe, water pipe". The channel ends against a
   // wall with its culvert in it; the two banks no longer meet there.)
-  { id: 'central_channel', lvl: -2, kind: 'water', p: [[40.4, 0], [46.2, 0], K.weA, OUTER[12], K.top, OUTER[11], K.wwB, [40.4, 21.2], [40.4, 16.2]] },
+  // (THE CENTRAL CHANNEL TWO TILES WIDER, 8 where it was 6: the owner, 2026-12-29: "Yeah the fish are getting stuck could you make the channel bigger". It grows to the west, its west walkway moving with it at its own width
+  // (3 tiles: "more walking space on these sidewalks") and the Northwest Wing behind that giving up two empty tiles of its east end; straight down to Round Junction, whose shape stays: it narrowed on a slant before it at first, a cliff from this camera; the owner, the same day, circling it: "jagged ugly". How much and where: the agent's.)
+  { id: 'central_channel', lvl: -2, kind: 'water', p: [[38.4, 0], [46.2, 0], K.weA, OUTER[12], K.top, OUTER[11], K.wwB, [38.4, 21.2], [38.4, 16.2]] },
   // THE DRAIN TUNNEL AND ITS POOL (the owner, 2026-11-22: "the area right above the purification chamber is a another channel that goes into another room that's like a pool. And the player can drain
   // that pool and then walk around on the bottom part of it"): a side channel off the main one's east walkway into a pool room, both under water till they are drained, then floor (kind `drain`).
   // The pool's shape and size are the agent's; the picture's winding tunnel is a straight one now.
@@ -73,8 +73,8 @@ const SHAPES = [
   { id: 'drain_south', lvl: 0, kind: 'walk', p: [[57.5, 36.5], [79.5, 36.5], [79.5, 40.5], [57.5, 40.5]] },
   { id: 'low_drain', lvl: -1, kind: 'drain', p: [[57.5, 34.5], [69.5, 34.5], [69.5, 36.5], [57.5, 36.5]] },   // (its west end cut off: the owner, 2026-11-22, circling it on the plan: "Cut this out". It no longer reaches the main channel: the drain stands at its head)
   { id: 'drain_pool', lvl: -2, kind: 'drain', p: [[69.5, 26.5], [77.5, 26.5], [77.5, 36.5], [69.5, 36.5]] },
-  { id: 'central_walk_w', lvl: 0, kind: 'walk', p: [[37.2, 0], [40.4, 0], [40.4, 16.2], [37.2, 16.2]] },   // (north of the West Channel's mouth)
-  { id: 'central_walk_w_s', lvl: 0, kind: 'walk', p: [[37.2, 21.2], [40.4, 21.2], K.wwB, K.wwA] },   // (south of it)
+  { id: 'central_walk_w', lvl: 0, kind: 'walk', p: [[35.2, 0], [38.4, 0], [38.4, 16.2], [35.2, 16.2]] },   // (north of the West Channel's mouth)
+  { id: 'central_walk_w_s', lvl: 0, kind: 'walk', p: [[35.2, 21.2], [38.4, 21.2], K.wwB, [35.2, 35.5]] },   // (south of it)
   { id: 'central_walk_e', lvl: 0, kind: 'walk', p: [[46.2, 0], [49.6, 0], K.weB, K.weA] },
   // THE ENTRANCE TUNNEL COMES DOWN TWO FLIGHTS (the owner, 2026-11-21: "I want the entrance tunnel to have two sets of stairs before it reaches the main tunnel and channel"): each bank's walkway is
   // three stretches, the entrance's two flights up from the main tunnel's, a flight between each; where the flights stand along it is the agent's
@@ -83,15 +83,15 @@ const SHAPES = [
   // an alcove two tiles square off the north walkway's west end, beside the west culvert's button. Where it stands and its size are the agent's, provisional (the open question of where you arrive).
   { id: 'west_entrance', lvl: 2, kind: 'walk', p: [[0.5, 14.5], [2.5, 14.5], [2.5, 16.5], [0.5, 16.5]] },
   { id: 'west_walk_n2', lvl: 1, kind: 'walk', p: [[18.5, 13.4], [28.5, 13.4], [28.5, 16.2], [18.5, 16.2]] },
-  { id: 'west_walk_n3', lvl: 0, kind: 'walk', p: [[28.5, 13.4], [37.2, 13.4], [37.2, 16.2], [28.5, 16.2]] },
+  { id: 'west_walk_n3', lvl: 0, kind: 'walk', p: [[28.5, 13.4], [35.2, 13.4], [35.2, 16.2], [28.5, 16.2]] },
   { id: 'west_walk_s', lvl: 2, kind: 'walk', p: [[2.5, 21.2], [18.5, 21.2], [18.5, 24.4], [2.5, 24.4]] },
   { id: 'west_walk_s2', lvl: 1, kind: 'walk', p: [[18.5, 21.2], [28.5, 21.2], [28.5, 24.4], [18.5, 24.4]] },
-  { id: 'west_walk_s3', lvl: 0, kind: 'walk', p: [[28.5, 21.2], [37.2, 21.2], [37.2, 24.4], [28.5, 24.4]] },
+  { id: 'west_walk_s3', lvl: 0, kind: 'walk', p: [[28.5, 21.2], [35.2, 21.2], [35.2, 24.4], [28.5, 24.4]] },
   // THE CASINO (the owner, 2026-12-18: "beginning adding a casino in the room directly to the left of the main entrance"; asked which room, "A: Northwest Gallery"; asked how it fits, "Grow the
   // room north"): the gallery, a storey up off the north walkway by its flight, grown north into the empty ground above it, about 15 tiles by 9. Its new shape is the agent's, provisional.
   // (It was [[1.5, 12.2], [3, 10.8], [13.5, 10.8], [16.2, 12.6], [29.5, 12.6], [29.5, 13.4], [1.5, 13.4]]: three tiles deep.)
   { id: 'nw_gallery', lvl: 3, kind: 'floor', p: [[1.5, 13.4], [1.5, 6], [3, 4.5], [14, 4.5], [16, 6], [16, 12.6], [29.5, 12.6], [29.5, 13.4]] },
-  { id: 'nw_wing', lvl: 3, kind: 'floor', p: [[23.6, 4], [25.2, 2.5], [34.6, 2.5], [36.2, 4], [36.2, 5.4], [36.9, 5.9], [36.9, 7.9], [36.4, 9.6], [36.4, 13], [31, 13], [31, 11], [29.5, 11], [29.5, 11.5], [28.5, 11.5], [28.5, 12.6], [26.5, 12.6], [26.5, 11.5], [25, 11.5], [23.6, 11]] },
+  { id: 'nw_wing', lvl: 3, kind: 'floor', p: [[23.6, 4], [25.2, 2.5], [32.6, 2.5], [34.2, 4], [34.2, 5.4], [34.9, 5.9], [34.9, 7.9], [34.4, 9.6], [34.4, 13], [31, 13], [31, 11], [29.5, 11], [29.5, 11.5], [28.5, 11.5], [28.5, 12.6], [26.5, 12.6], [26.5, 11.5], [25, 11.5], [23.6, 11]] },
   { id: 'west_cell', lvl: -1, kind: 'floor', p: [[2.5, 25.4], [3.5, 24.4], [11.5, 24.4], [11.5, 30.5], [14, 30.5], [14, 33], [9, 33], [9, 26.5], [3.5, 26.5], [2.5, 26]] },   // (its passage to the West Hall one width, 2.5 tiles, square-cornered: as traced it was too thin to walk)
   { id: 'hall_stair', lvl: 2, kind: 'walk', p: [[14.5, 24.4], [16.5, 24.4], [16.5, 29.5], [14.5, 29.5]] },
   { id: 'west_hall', lvl: -1, kind: 'floor', p: [[14, 30.5], [15, 29.5], [27, 29.5], [27.5, 30], [27.5, 34], [26, 35.5], [15, 35.5], [14, 34.5]] },
@@ -103,7 +103,7 @@ const SHAPES = [
   { id: 'south_loop', lvl: -1, kind: 'walk', p: [[24, 48], [26.5, 48], [26.5, 51.5], [28.5, 53.5], [28.5, 58], [26.5, 58], [26.5, 54.5], [24, 52]] },
   { id: 'subway_exit', lvl: -1, kind: 'floor', p: [[15, 61], [17, 59], [24, 59], [25, 58], [28.5, 58], [28.5, 64], [15.5, 64], [14.5, 63]] },
   { id: 'subway_diag', lvl: -1, kind: 'walk', p: [[28.5, +(K.sdB[1] + (K.sdB[0] - 28.5)).toFixed(2)], K.sdB, K.sdA, [28.5, +(K.sdA[1] + (K.sdA[0] - 28.5)).toFixed(2)]] },   // (straight south-west from the ring's side to the Subway Exit's east wall, one width all along: the owner, 2026-11-21, "I can't navigate through it")
-  { id: 'junction_ring_w', lvl: -1, kind: 'ring', p: [K.bot].concat(outer(PI / 2, PI * 1.5, [K.sdA, K.sdB, K.plA, K.plB, K.wwA, K.wwB]), [K.top], inner(PI * 1.5, PI / 2)) },
+  { id: 'junction_ring_w', lvl: -1, kind: 'ring', p: [K.bot].concat(outer(PI / 2, PI * 1.5, [K.sdA, K.sdB, K.plA, K.plB, K.wwA, [35.5, 35.5], K.wwB]).filter(q => q !== OUTER[10]), [K.top], inner(PI * 1.5, PI / 2)) },
   { id: 'junction_ring_e', lvl: -1, kind: 'ring', p: [K.top].concat(outer(PI * 1.5, PI / 2, [K.weA, K.weB, K.puA, K.puB]), [K.bot], inner(PI / 2, -PI / 2)) },
   // (A POOL, A BOWL: the owner, 2026-11-22: "can you make the actual circular junction pool, like actually make it have a large you know, bowl area?"; asked, "Water, drains to walk". The middle of the
   // Round Junction is a round pool, its bed a bowl; its water goes with the Central Channel's when the north culvert is shut, and the bowl is walked. It was the dry floor called the Toxic Nest.)
@@ -155,8 +155,8 @@ const VALVES = [   // (THE KIT'S PIECES, placed: the owner, 2026-11-22, of the f
   // "Every channel end", an "Arch"; and of the gates: "Just forget about the thing that sits in the water [...] let's just make a button that closes the pipe or the door from inside"). A culvert is a
   // thin slab on the wall line the channel ends against, as wide as the channel; its button is the kit's sluice switch on a wall near it. The sluice gates are gone, and with them the cutoff at the
   // West Channel's mouth (no wall there to hold a culvert: ask). Where each button stands is the agent's.
-  { id: 'culvert_north', room: 'central_channel', kind: 'culvert', r: [40.5, 0.5, 46.5, 0.7], note: 'the Central Channel comes in here, at the map\'s north' },
-  { id: 'valve_north', room: 'central_walk_w', kind: 'sluice_switch_turned', r: [37.5, 0.5, 38.5, 1.5], note: 'the north culvert\'s button, on the walkway\'s wall' },
+  { id: 'culvert_north', room: 'central_channel', kind: 'culvert', r: [38.5, 0.5, 46.5, 0.7], note: 'the Central Channel comes in here, at the map\'s north' },
+  { id: 'valve_north', room: 'central_walk_w', kind: 'sluice_switch_turned', r: [35.5, 0.5, 36.5, 1.5], note: 'the north culvert\'s button, on the walkway\'s wall' },
   { id: 'culvert_west', room: 'west_channel', kind: 'culvert', r: [2.5, 16.5, 2.7, 21.5], note: 'the West Channel comes in here, under the entrance landing' },
   { id: 'valve_west', room: 'west_walk_n', kind: 'sluice_switch', r: [3.5, 13.5, 4.5, 14.5], note: 'the west culvert\'s button, on the north walkway\'s wall' },
   { id: 'culvert_drain', room: 'low_drain', kind: 'culvert', r: [57.5, 34.5, 57.7, 36.5], note: 'the small channel comes in here, in the pool room\'s west wall' },
@@ -195,7 +195,19 @@ const VALVES = [   // (THE KIT'S PIECES, placed: the owner, 2026-11-22, of the f
   { id: 'pup_flask', room: 'junction_nest', kind: 'hazard_explosive', r: [41.5, 51.5, 42.5, 52.5], note: 'an explosive flask floating in the pool, near where the big MUD PUP climbs out' },
   { id: 'norefunds_crate', room: 'sw_storage', kind: 'crate', r: [17.5, 39.5, 18.5, 40.5], note: 'a crate beside him' },
 ];
-module.exports = { VALVES, snap, STAIRS, SHAPES, W: 80, H: 72, C, RO, RI };
+// THE BRIDGES (the owner, 2026-12-29: "I would like some makeshift bridges across the channel and maybe one more structurally fit or structurally incorporated one"; of four shown, the raft in its second
+// place and the stone one beside it: "Only spot I really need"; the planks: "This too yes"; the fourth, sheet iron by Round Junction, left out; then "Make the original bridge next to the entrance larger and
+// more polished"): decks laid over the water, not pieces of their own: a channel runs on whole under them, so the MUD PUPS swim through. r: the tiles walked on, bank to bank (along x, or along y with
+// axis: 'y'); from, to: the walkways they join; kind: how it is made (view3d/channelbridges.js); rise: how high the way over it lies against the walkways, [how far across, 0 to 1; how much higher, in the
+// map's heights], straight between. How wide, how high and what of: THE AGENT'S, PROVISIONAL. They keep clear of the two broken railings the MUD PUPS climb out by.
+const ARCH = h => [[0, 0], [0.08, 0.1], [0.2, 0.55], [0.35, 0.9], [0.5, 1], [0.65, 0.9], [0.8, 0.55], [0.92, 0.1], [1, 0]].map(([t, k]) => [t, +(k * h).toFixed(3)]);
+const BRIDGES = [
+  { id: 'west_bridge', kind: 'grand', over: 'west_channel2', axis: 'y', from: 'west_walk_n2', to: 'west_walk_s2', r: [21.5, 16.5, 25.5, 21.5], rise: ARCH(0.42), note: 'THE BRIDGE by the West Entrance: a stone arch with a balustrade and four lanterns; two tiles wide till 2026-12-29, four since' },
+  { id: 'bridge_planks', kind: 'planks', over: 'central_channel', from: 'central_walk_w', to: 'central_walk_e', r: [38.5, 3.5, 46.5, 5.5], rise: [[0, 0], [0.5, -0.16], [1, 0]], note: 'scaffold planks and an old door over two pipes, sagging in the middle' },
+  { id: 'bridge_stone', kind: 'stone', over: 'central_channel', from: 'central_walk_w', to: 'central_walk_e', r: [38.5, 13.5, 46.5, 16.5], rise: ARCH(0.4), note: 'the West Channel\'s north walkway carried on over the water: the one built with the place' },
+  { id: 'bridge_drums', kind: 'drums', over: 'west_channel3', axis: 'y', from: 'central_walk_w', to: 'central_walk_w_s', r: [36.5, 16.5, 38.5, 21.5], rise: [[0, 0], [0.04, 0], [0.26, -0.56], [0.74, -0.56], [0.96, 0], [1, 0]], note: 'pallets lashed on floating oil drums, a ramp down at each end; over the West Channel\'s mouth, where the west walkway breaks off, so that bank can be walked from end to end' },   // (first drawn straight across the channel at y 22.5, its end jammed in the corner by the West Channel: the owner, 2026-12-29: "Bad spot but god design")
+];
+module.exports = { VALVES, BRIDGES, snap, STAIRS, SHAPES, W: 80, H: 72, C, RO, RI };
 if (require.main === module) {
   const S = +(process.argv[2] || 3), T = 995 / 80 * S, COL = { water: '0,220,255', drain: '0,255,160', walk: '255,230,0', floor: '255,255,255', upper: '255,150,0', ring: '255,230,0', nest: '255,0,255' };
   const mid = p => [p.reduce((a, q) => a + q[0], 0) / p.length * T, p.reduce((a, q) => a + q[1], 0) / p.length * T];

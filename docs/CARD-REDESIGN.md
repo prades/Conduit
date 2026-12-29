@@ -202,7 +202,7 @@ Passed over: HONEYBANE healing with its poison, and all poison landing at once; 
 - **Checked** by `tests/reputation.js`: every one of the 90 has a count the code makes, each kind of count tried in battles of cards, a whole battle played to a win and paid, prices, the save, the screens in a real browser at 1180 by 820. A trial of 72 whole matches by a player that picks at random: level 1 took GRUDGE HEAVY and KELVIN+CROSS 2 matches, ELSEWHERE 4, MOREWATT! 5, HONEYBANE 8; MOTHERWALL's was not finished in 12 (that player seldom blocks). A person aims at them, so sooner. The higher levels were not played through.
 **Draft pictures:** `../design/cards/reputation/` (`1-sponsor-on-the-deck.jpg`, `2-the-sponsor-page.jpg`), drawn over the real deck screen.
 
-### 5.3 GEAR: what the challenges give you (the owner, 2026-12-29: "I'm completing the challenges with the sponsors is the way you get the equipped cards or what we're gonna call the gear cards"; **Implemented**, build `2026-12-29ac`, `js/gear.js`)
+### 5.3 GEAR: what the challenges give you (the owner, 2026-12-29: "I'm completing the challenges with the sponsors is the way you get the equipped cards or what we're gonna call the gear cards"; **Implemented**, build `2026-12-29ad`, `js/gear.js`)
 **GEAR is the name of the equip cards** on every screen from now on. The code and the older documents still say *equip*.
 
 **Decided** (question boxes, 2026-12-29):
