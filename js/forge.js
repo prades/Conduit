@@ -59,7 +59,7 @@ function forgeAct(C, f, foes) {   // what it did, in words; "" when it is none o
         for (const e of L) { applyDamage(e, Math.max(1, (f.power || 1) * C.tide * C.shrapEach * k), f, null, false, false, CARD_HIT_SHRAP); _cbTcStatus(e, "bleed", C.turns, f); }
         const b = cardFoeBurn(f, C.shrapBurn * L.length, C.name); return n(k, "PLATE", "PLATES") + " THROWN \u00b7 " + n(L.length, "ENEMY", "ENEMIES") + " HIT" + (b ? " \u00b7 " + n(b, "CARD", "CARDS") + " BURNED" : "");
     }
-    if (C.thin) { const L = forgeBleeders(foes); for (const e of L) e.bleeding += _cbTurnFrames(C.thin); return n(L.length, "ENEMY BLEEDS", "ENEMIES BLEED") + " " + C.thin + " TURNS LONGER"; }
+    if (C.thin) { const L = forgeBleeders(foes); for (const e of L) e.bleeding += _cbTurnFrames(C.thin); if (L.length && typeof instinctResult === "function") instinctResult(_cbHolderOf(f), "status");   /* (ARCHETYPES: a status made longer is STATUS's) */ return n(L.length, "ENEMY BLEEDS", "ENEMIES BLEED") + " " + C.thin + " TURNS LONGER"; }
     if (C.swallow) { const L = forgeOff(f, C.swallow); healUnit(f, f.maxHealth * C.iron, f); return _fgNames(L) + " SWALLOWED \u00b7 HEALED " + Math.round(C.iron * 100) + "%"; }
     return "";
 }

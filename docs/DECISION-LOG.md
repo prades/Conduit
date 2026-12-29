@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-28 — The picked creature stands over the energy you hold
+- **Decision** (the owner): "it should create a large transparent image of the creature that is selected right above the energy, and I can drag it to the creature image above the energy to attach it."
+- **Why:** "I hate dragging my finger cross my screen whenever I select energy from my hand."
+- The tap on it, the row when none is picked and the sizes are the agent's, provisional. Adds to ENERGY HELD (2026-12-27); replaces nothing. `UI-STYLE.md` (THE CREATURE OVER THE ENERGY); build `2026-12-28u`.
 ### 2026-12-29 — DUSTJAW's redesign, and the Underground's fish, the MUD PUPS
 - **Decided by interview** (the owner): the worm goes; the GROUND Brawler is a shark that walks on his own fins, his mouth open and facing you, his four moves and his species (MOLLUSK) kept, his name to come once drawn. Of the first drafts: "No, I want a goofy smoother crust and more seal like". Then: his name MUD PUP, a chubby low body, no eyes, "No mouth", a manatee's head, then "More like a catfish", then no cracked earth, sharper fins, smaller whiskers and markings on his back. And of every follower: "My followers dont have eyes".
 - **Then:** "those are just gonna be the fish" in the Underground: the three catfish of round 5 are the MUD PUPS, scenery that swims and climbs out now and then; the GROUND follower starts fresh.
