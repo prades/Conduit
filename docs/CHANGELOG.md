@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-28u` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-28s`; not on main) · THE CREATURE OVER THE ENERGY; A CREATURE CAN ALWAYS BE SENT AT AN ENEMY
+### Build `2026-12-28u` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-28s`; on main on the owner's "Yes, put it live", 2026-12-28) · THE CREATURE OVER THE ENERGY; A CREATURE CAN ALWAYS BE SENT AT AN ENEMY
 - **The owner:** "I hate dragging my finger cross my screen whenever I select energy from my hand, it should create a large transparent image of the creature that is selected right above the energy, and I can drag it to the creature image above the energy to attach it."
 - **An energy card held** (or tapped) has the picked creature, large and see-through, just over it: draw the energy up onto it, or tap the creature, and it is attached. With none picked, each of yours stands there side by side. The tiles, the open card, the floor and the bank take energy as before.
 - **The owner:** "whenever I'm in a battle, and I'm in maybe a menu where maybe I see my cards [...] I can't move my creature to attack another creature. Like I can't move my creature to the same tile to attack a creature."
@@ -12,6 +12,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Also:** with the same creature on both sides, your roster tile's picture was blank (the two shared one).
 - No rule, number or reach changed; the robots have nothing to match. `UI-STYLE.md` "What you drag in a battle".
 - **Files:** `js/battleui.js`, `js/cardbattle.js`, `js/cardfan.js`, `js/cardinfo.js`, `js/cardshapes.js`, `game.html`; `tests/uniform.js`, `tests/formcards.js`, `tests/cardbattle.js`.
+- **Verified:** the full run on the build itself (commit `114e6c22`), 178 suites, all passing; in a real browser with touches, energy held, dropped and tapped at 1180×820, 1024×768 and upright at 820×1180, and a creature sent at an enemy from some twenty states of the screen. **Not verified:** on an iPad.
 
 ### Build `2026-12-28s` · branch `claude/element-chart` (merged with main's `2026-12-28r`; not on main) · GLYPH'S CARDS: REAL RUINS BEHIND THE GEM, AND A CARD'S SHAPE
 - **The owner:** "Can we make the glyph cards have real pictures of ruins in the background"; then "I don't like how they don't look like cards like they have like a thick order on the right side and I don't like how the top left has that hexagon there next to the logo that needs to be polished up to where it rests in a golden ratio like area"; of three frames, "B" circled.
