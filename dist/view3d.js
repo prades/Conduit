@@ -36979,7 +36979,24 @@ function bodegaDress(w, lab) {
         return null;
     const x0 = rec.bb[0], K = cellKey, cells = new Map(rec.cells.map(c => [K(c[0], c[1]), (c[2] || 0) / UH])), Y = Math.max(...cells.values()), WX = -250, WY = 250, g = new T.Group(), V = T.Vector3;
     rm.g.add(g);
-    const J = '#2f7f6c', JD = '#1d5447', RED = '#c8171f', YEL = '#ffd21a', CRM = '#b59c66', F = '"Saira Condensed", "Arial Black", Impact, sans-serif';
+    const PALS = {
+        night: { a: '#3b2070', b: '#e0559f', ink: '#ffe6f6', plaster: '#26233c', t1: '#1d2747', t2: '#222e54', gr: '#0f1428', red: '#4a2a8a', dk: '#26144e', n88: '#ff3f9f', nOpen: '#2fe0ff', nBig: '#2fe0ff', nSub: '#ff7ac4', lant: '#ff5aa8', cool: '#4f7dff', warm: '#b03cff', sp: ['#ff2f92', '#5a5cff', '#1fc8ff'], goods: ['#e0559f', '#6a4fd0', '#f3e9ff', '#2f8fe0', '#28b7c8', '#8a3fc0', '#ff9ac8', '#3c4a9a'], fl: 'dark', f: ['#1b1f35', '#181b2f', '#0c0e1a'], wood: '#3a2f55' },
+        jade: { a: '#0e4a3b', b: '#c9a24c', ink: '#f4ead0', plaster: '#2c2f29', t1: '#123a30', t2: '#154237', gr: '#081c17', red: '#0f5a47', dk: '#07302a', n88: '#ffc04a', nOpen: '#39e8a4', nBig: '#ffc04a', nSub: '#39e8a4', lant: '#ffb03a', cool: '#7fe8c0', warm: '#ffb347', sp: ['#ffb83a', '#1fd68a', '#ffdf9a'], goods: ['#c9a24c', '#1f7a5c', '#efe6cc', '#7a5a2c', '#2f9a72', '#a8442e', '#e0c98a', '#28483c'], fl: 'line', f: ['#1d211e', '#a07c34', '#262b27'], wood: '#4a3420' },
+        pastel: { a: '#cf6f8c', b: '#f0dfc4', ink: '#5a2f45', plaster: '#b88f8c', t1: '#5f9f96', t2: '#6aaaa0', gr: '#3d6d68', red: '#b95673', dk: '#6d2f49', n88: '#ff5f9a', nOpen: '#5fe6ff', nBig: '#ffe39a', nSub: '#5fe6ff', lant: '#ff9ab0', cool: '#a8ecff', warm: '#ffc49a', sp: ['#ff8ab8', '#ffd08a', '#7fe6e0'], goods: ['#cf6f8c', '#f0dfc4', '#7fc4b8', '#8fa8e0', '#f0b070', '#b88fd0', '#f4a8b8', '#5f9f96'], fl: 'penny', f: ['#8d7f7a', '#867873', '#948681', '#4f8f88', '#b85a78', '#4a3e3c'], wood: '#8a6248' }
+    };
+    const C0 = PALS[(typeof location !== 'undefined' && (/[?&]bodega=(\w+)/.exec(location.search) || [])[1]) || 'night'] || PALS.night, J = C0.t1, RED = C0.a, YEL = C0.b, CRM = C0.plaster, F = '"Saira Condensed", "Arial Black", Impact, sans-serif';
+    {
+        const to = new Map([['#b3202a', C0.red], ['#6e1218', C0.dk], ['#e0303a', C0.b]].map(([k, v]) => [lin(k).getHexString(), v])), made = new Map();
+        for (const id of Object.keys(w.props || {}))
+            if (/^sd_casino_/.test(id))
+                w.props[id].g.traverse(o => { if (!o.isMesh)
+                    return; const one = m => { const v = m && m.color && to.get(m.color.getHexString()); if (!v)
+                    return m; let q = made.get(m); if (!q) {
+                    q = m.clone();
+                    q.color.copy(lin(v));
+                    made.set(m, q);
+                } return q; }; o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material); });
+    }
     const mats = new Map(), M = (c, ro) => { const k = c + ro; let m = mats.get(k); if (!m)
         mats.set(k, m = std(c, { roughness: ro == null ? 0.7 : ro })); return m; }, G0 = (c, k) => { const m = new T.MeshBasicMaterial({ color: lin(c), toneMapped: false }); if (k)
         m.color.multiplyScalar(k); return m; };
@@ -36987,30 +37004,41 @@ function bodegaDress(w, lab) {
     const pic = (wd, h, res, draw, o) => { const t = canvasTex(Math.round(wd * res), Math.round(h * res), draw, { repeat: false }); return new T.Mesh(new T.PlaneGeometry(wd, h), new T.MeshBasicMaterial(Object.assign({ map: t, toneMapped: false, transparent: !!(o && o.clear) }, o && o.add ? { blending: T.AdditiveBlending, depthWrite: false } : {}))); };
     const wall = (cx, cz, dx, dz) => { const b = w.band && w.band.get(K(cx + dx, cz + dz)); return b && b.G ? b.G.g : g; };
     {
-        const S = 128, tex = canvasTex(S * 3, Math.round(S * Math.sqrt(3)), (c, ww, hh) => {
-            const R = S / Math.sqrt(3) + 0.6;
-            c.fillStyle = '#3a3222';
-            c.fillRect(0, 0, ww, hh);
-            for (let r = -1; r <= 3; r++)
-                for (let q = -2; q <= 5; q++) {
-                    const cx = (q + (r & 1 ? 0.5 : 0)) * S, cy = r * S * Math.sqrt(3) / 2, ax = q - Math.floor(r / 2), k = ((ax - r) % 3 + 3) % 3;
+        const S = 256, HX = Math.sqrt(3), fc = C0.f;
+        const small = (c, ww, hh, n, gap, grout, paint) => { const s = ww / n, R = s / HX; c.fillStyle = grout; c.fillRect(0, 0, ww, hh); for (let r = -1; r <= 2 * n; r++)
+            for (let q = -1; q <= n; q++) {
+                const cx = (q + (r & 1 ? 0.5 : 0)) * s, cy = r * s * HX / 2, col = paint(((q % n) + n) % n, ((r % (2 * n)) + 2 * n) % (2 * n), cx / ww, cy / ww);
+                if (!col)
+                    continue;
+                c.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    const t = Math.PI / 6 + i * Math.PI / 3;
+                    c[i ? 'lineTo' : 'moveTo'](cx + Math.cos(t) * (R - gap), cy + Math.sin(t) * (R - gap));
+                }
+                c.closePath();
+                c.fillStyle = col;
+                c.fill();
+            } };
+        const mid = [[0, 0], [1, 0], [0, HX], [1, HX], [0.5, HX / 2]], near = (x, y) => Math.min(...mid.map(m => Math.hypot(m[0] - x, m[1] - y)));
+        const specks = (c, ww, hh, n, lt) => { for (let i = 0; i < n; i++) {
+            c.fillStyle = hs(i, 9) > 0.5 ? 'rgba(0,0,0,0.12)' : lt;
+            c.fillRect(hs(i, 1) * ww, hs(i, 2) * hh, 2 + hs(i, 3) * 6, 2);
+        } };
+        const LOOK = {
+            penny: { ro: 0.5, d: (c, ww, hh) => small(c, ww, hh, 6, 2, fc[5], (q, r, x, y) => { const d = near(x, y); return d < 0.02 ? fc[4] : d < 0.19 ? fc[3] : fc[Math.floor(hs(q + 1, r + 2) * 3)]; }) },
+            line: { ro: 0.35, d: (c, ww, hh) => { small(c, ww, hh, 1, 0, fc[0], (q, r) => [fc[0], fc[2]][r & 1]); specks(c, ww, hh, 500, 'rgba(230,220,190,0.05)'); for (const m of mid) {
                     c.beginPath();
                     for (let i = 0; i < 6; i++) {
-                        const a = Math.PI / 6 + i * Math.PI / 3;
-                        c[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * (R - 3), cy + Math.sin(a) * (R - 3));
+                        const t = Math.PI / 6 + i * Math.PI / 3;
+                        c[i ? 'lineTo' : 'moveTo'](m[0] * ww + Math.cos(t) * ww / HX, m[1] * ww + Math.sin(t) * ww / HX);
                     }
                     c.closePath();
-                    c.fillStyle = k === 0 ? '#1c4d43' : k === 1 ? '#85754d' : '#7b6b45';
-                    c.fill();
-                    c.save();
-                    c.clip();
-                    for (let i = 0; i < 26; i++) {
-                        c.fillStyle = hs(i + q, r) > 0.5 ? 'rgba(20,12,0,0.10)' : 'rgba(255,240,200,0.05)';
-                        c.fillRect(cx + (hs(i, r + 3) - 0.5) * S, cy + (hs(i, q + 7) - 0.5) * S * 1.15, 4 + hs(i, 5) * 22, 2 + hs(i, 6) * 5);
-                    }
-                    c.restore();
-                }
-        }, { repeat: true });
+                    c.strokeStyle = fc[1];
+                    c.lineWidth = 5;
+                    c.stroke();
+                } } },
+            dark: { ro: 0.25, d: (c, ww, hh) => { small(c, ww, hh, 1, 2.5, fc[2], (q, r) => [fc[0], fc[1]][r & 1]); specks(c, ww, hh, 700, 'rgba(190,200,255,0.04)'); } }
+        }, FL = LOOK[C0.fl], tex = canvasTex(S, Math.round(S * HX), FL.d, { repeat: true });
         const src = rm.floor.geometry, gr = src.groups && src.groups[0], P = src.attributes.position;
         if (gr && P) {
             const pos = new Float32Array(gr.count * 3), nor = new Float32Array(gr.count * 3);
@@ -37025,10 +37053,7 @@ function bodegaDress(w, lab) {
             geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
             geo.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(gr.count * 2), 2));
             hexFloorUV(geo);
-            const uv = geo.attributes.uv;
-            for (let i = 0; i < uv.count; i++)
-                uv.setX(i, uv.getX(i) / 3);
-            const m = new T.Mesh(geo, new T.MeshStandardMaterial({ map: tex, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+            const m = new T.Mesh(geo, new T.MeshStandardMaterial({ map: tex, roughness: FL.ro, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
             m.position.copy(rm.floor.position);
             m.receiveShadow = true;
             m.userData.noInk = true;
@@ -37047,9 +37072,9 @@ function bodegaDress(w, lab) {
         const n = 4, rh = h1 / 3;
         for (let r = 0; r < 3; r++)
             for (let q = 0; q < n; q++) {
-                c.fillStyle = '#143d34';
+                c.fillStyle = C0.gr;
                 c.fillRect(q * ww / n, y((r + 1) * rh), ww / n, hh * rh / H + 1);
-                c.fillStyle = hs(q, r) > 0.5 ? J : '#287262';
+                c.fillStyle = hs(q, r) > 0.5 ? J : C0.t2;
                 c.fillRect(q * ww / n + 2, y((r + 1) * rh) + 2, ww / n - 4, hh * rh / H - 4);
                 c.fillStyle = 'rgba(255,255,255,0.13)';
                 c.fillRect(q * ww / n + 5, y((r + 1) * rh) + 5, ww / n - 26, 5);
@@ -37086,8 +37111,8 @@ function bodegaDress(w, lab) {
             n = [-n[0], -n[1]];
         g.add(faceOn(q.a, q.b, n, Y));
     }
-    const COL = [RED, YEL, '#f4efe0', '#2b7fd4', '#f07a1c', '#38a05a', '#e85c8f', '#6a3fb0'];
-    const label = canvasTex(256, 64, (c) => { ['88', 'NEW!', '2-PACK', 'HOT'].forEach((s, i) => { c.fillStyle = [RED, YEL, '#fffdf2', '#f07a1c'][i]; c.fillRect(i * 64, 0, 64, 64); c.fillStyle = [YEL, RED, RED, '#fffdf2'][i]; c.font = '900 ' + (i === 0 ? 44 : 19) + 'px ' + F; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, i * 64 + 32, 34); }); }, { repeat: false }), labM = new T.MeshStandardMaterial({ map: label, roughness: 0.5 });
+    const COL = C0.goods;
+    const label = canvasTex(256, 64, (c) => { ['88', 'NEW!', '2-PACK', 'HOT'].forEach((s, i) => { c.fillStyle = [RED, YEL, C0.ink, YEL][i]; c.fillRect(i * 64, 0, 64, 64); c.fillStyle = [YEL, RED, RED, RED][i]; c.font = '900 ' + (i === 0 ? 44 : 19) + 'px ' + F; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, i * 64 + 32, 34); }); }, { repeat: false }), labM = new T.MeshStandardMaterial({ map: label, roughness: 0.5 });
     const shelf = (par, along, x, z, n, len, levels, y, dep) => {
         const s = new T.Group();
         s.position.set(x, y, z);
@@ -37095,7 +37120,7 @@ function bodegaDress(w, lab) {
         par.add(s);
         const top = levels.length;
         levels.forEach((h, li) => {
-            bx(s, len, 0.035, dep, M('#8a5a2e', 0.7), 0, h, dep / 2);
+            bx(s, len, 0.035, dep, M(C0.wood, 0.7), 0, h, dep / 2);
             bx(s, len, 0.07, 0.02, M(YEL, 0.5), 0, h - 0.01, dep + 0.01);
             let u = -len / 2 + 0.06, i = 0;
             while (u < len / 2 - 0.12) {
@@ -37181,7 +37206,7 @@ function bodegaDress(w, lab) {
             par.add(e);
         }
     }
-    const lant = new T.MeshStandardMaterial({ color: lin(RED), emissive: lin('#ff3a20'), emissiveIntensity: 0.75, roughness: 0.6 });
+    const lant = new T.MeshStandardMaterial({ color: lin(RED), emissive: lin(C0.lant), emissiveIntensity: 0.75, roughness: 0.6 });
     for (const u of [4.1, 6.5, 10.5, 13.9]) {
         const par = at(WX + Math.round(u), 0, WY + 5, -1), l = new T.Mesh(new T.SphereGeometry(0.17, 14, 10), lant);
         l.scale.set(1, 0.82, 1);
@@ -37212,7 +37237,7 @@ function bodegaDress(w, lab) {
         bx(par, 2.5, 1.25, 0.08, M('#1a1218', 0.6), WX + 8.5, Y + H + 0.95, NZ - 0.1);
         for (const s of [-1, 1])
             bx(par, 0.07, 0.6, 0.07, M('#3a3034', 0.5), WX + 8.5 + s, Y + H + 0.2, NZ - 0.1);
-        sign(par, 2.5, 1.25, 160, (c, ww, hh) => { neon(c, '88', ww / 2, hh * 0.5, hh * 0.86, '#ff2a3c'); }, WX + 8.5, Y + H + 0.95, NZ - 0.05);
+        sign(par, 2.5, 1.25, 160, (c, ww, hh) => { neon(c, '88', ww / 2, hh * 0.5, hh * 0.86, C0.n88); }, WX + 8.5, Y + H + 0.95, NZ - 0.05);
     }
     {
         const s = new T.Group();
@@ -37221,14 +37246,14 @@ function bodegaDress(w, lab) {
         g.add(s);
         shelf(s, 0, 0, 0, [0, 1], 2.3, [0.3, 0.7], 0, 0.24);
         bx(s, 2.3, 0.62, 0.05, M('#15161a', 0.6), 0, H * 0.76, 0.0);
-        sign(s, 2.2, 0.66, 170, (c, ww, hh) => { neon(c, 'OPEN 24 H', ww / 2, hh / 2, hh * 0.64, '#21e6c1'); }, 0, H * 0.76, 0.05);
+        sign(s, 2.2, 0.66, 170, (c, ww, hh) => { neon(c, 'OPEN 24 H', ww / 2, hh / 2, hh * 0.64, C0.nOpen); }, 0, H * 0.76, 0.05);
     }
     const pool = (wd, dp, c, k, x, z) => { const m = new T.Mesh(new T.PlaneGeometry(wd, dp), new T.MeshBasicMaterial({ map: spotT, color: lin(c), transparent: true, opacity: k, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 })); m.rotation.x = -Math.PI / 2; m.position.set(x, Y + 0.015, z); m.userData.noInk = true; m.renderOrder = 3; g.add(m); };
-    pool(4.4, 8, '#7fd8ff', 0.30, WX + 2.6, WY + 9.3);
+    pool(4.4, 8, C0.cool, 0.34, WX + 2.6, WY + 9.3);
     for (const u of [4.6, 8.5, 12.8])
-        pool(5.6, 4.4, '#ffb347', 0.34, WX + u, WY + 6.1);
+        pool(5.6, 4.4, C0.warm, 0.34, WX + u, WY + 6.1);
     {
-        const m = pic(1.9, 1.05, 130, (c, ww, hh) => { c.fillStyle = '#8f1118'; c.fillRect(0, 0, ww, hh); c.strokeStyle = '#d9a916'; c.lineWidth = 7; c.strokeRect(11, 11, ww - 22, hh - 22); c.fillStyle = '#d9a916'; c.font = '900 ' + hh * 0.62 + 'px ' + F; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('88', ww / 2, hh / 2 + 5); });
+        const m = pic(1.9, 1.05, 130, (c, ww, hh) => { c.fillStyle = RED; c.fillRect(0, 0, ww, hh); c.strokeStyle = YEL; c.lineWidth = 7; c.strokeRect(11, 11, ww - 22, hh - 22); c.fillStyle = YEL; c.font = '900 ' + hh * 0.62 + 'px ' + F; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('88', ww / 2, hh / 2 + 5); });
         Object.assign(m.material, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
         m.material.color.setScalar(0.8);
         m.rotation.x = -Math.PI / 2;
@@ -37248,7 +37273,7 @@ function bodegaDress(w, lab) {
     bx(front, SW2, SH, 0.14, M('#1a1218', 0.6), BX, SY + SH / 2, SZ - 0.05);
     bx(front, SW2 + 0.12, 0.09, 0.2, M(YEL, 0.45), BX, SY + SH + 0.03, SZ - 0.05);
     bx(front, SW2 + 0.12, 0.09, 0.2, M(YEL, 0.45), BX, SY - 0.03, SZ - 0.05);
-    const big = sign(front, SW2, SH, 150, (c, ww, hh) => { neon(c, '88', ww * 0.24, hh * 0.52, hh * 0.86, '#ff2a3c'); neon(c, 'BODEGA', ww * 0.67, hh * 0.4, hh * 0.44, '#ffd21a'); neon(c, 'CASINO', ww * 0.67, hh * 0.76, hh * 0.22, '#21e6c1'); }, BX, SY + SH / 2, SZ + 0.04);
+    const big = sign(front, SW2, SH, 150, (c, ww, hh) => { neon(c, '88', ww * 0.24, hh * 0.52, hh * 0.86, C0.n88); neon(c, 'BODEGA', ww * 0.67, hh * 0.4, hh * 0.44, C0.nBig); neon(c, 'CASINO', ww * 0.67, hh * 0.76, hh * 0.22, C0.nSub); }, BX, SY + SH / 2, SZ + 0.04);
     const dummy = new T.Object3D(), bulbSet = (pts, par, r) => [0, 1].map(k => { const L = pts.filter((p, i) => i % 2 === k), m = new T.InstancedMesh(new T.SphereGeometry(r, 6, 5), G0('#ffd98a', 1), L.length); L.forEach((p, i) => { dummy.position.set(p[0], p[1], p[2]); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); }); m.frustumCulled = false; m.userData.noInk = true; m.layers.set(2); par.add(m); return m.material; });
     const rim = (cx, cy, z, ww, hh, st) => { const L = []; for (let u = -ww / 2; u < ww / 2; u += st)
         L.push([cx + u, cy + hh / 2, z]); for (let v = hh / 2; v > -hh / 2; v -= st)
@@ -37263,7 +37288,7 @@ function bodegaDress(w, lab) {
         swag.push([WX + 3.8 + u * 10.4, Y + H - 0.16 - Math.sin(s * Math.PI) * 0.17, NZ + 0.66]);
     }
     const bulbs = [bulbSet(rim(BX, SY + SH / 2, SZ + 0.06, SW2 - 0.1, SH - 0.08, 0.2), front, 0.045), bulbSet(rim(WX + 8.5, Y + H + 0.95, NZ - 0.03, 2.44, 1.2, 0.17), inside, 0.04), bulbSet(swag, inside, 0.032)];
-    const spots = ['#ff3048', '#ffc21a', '#1fd6b0'].map(c => { const m = new T.Mesh(new T.PlaneGeometry(4.2, 4.2), new T.MeshBasicMaterial({ map: spotT, color: lin(c), transparent: true, opacity: 0.42, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 })); m.geometry.boundingBox = new T.Box3(new V(-8, -6, 0), new V(8, 6, 0)); m.rotation.x = -Math.PI / 2; m.position.set(WX + 8.5, Y + 0.02, WY + 9.6); m.userData.noInk = true; m.layers.set(2); m.renderOrder = 3; inside.add(m); return m; });
+    const spots = C0.sp.map(c => { const m = new T.Mesh(new T.PlaneGeometry(4.2, 4.2), new T.MeshBasicMaterial({ map: spotT, color: lin(c), transparent: true, opacity: 0.42, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 })); m.geometry.boundingBox = new T.Box3(new V(-8, -6, 0), new V(8, 6, 0)); m.rotation.x = -Math.PI / 2; m.position.set(WX + 8.5, Y + 0.02, WY + 9.6); m.userData.noInk = true; m.layers.set(2); m.renderOrder = 3; inside.add(m); return m; });
     return (w.bodega = { mv, front, inside, big, bulbs, spots, at: [WX + 8.5, WY + 9], Y, on: lin('#ffe2a0'), off: lin('#6b4a1c') });
 }
 function bodegaTick(B, f, room) {
