@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: a card sells for 6% of its price (2026-12-29, build `2026-12-29j`)
+- **The owner:** "Push yes", to the asked 6%. *Supersedes* the 10% of 2026-12-05 (the agent's, provisional).
+- **Why:** a box sold card by card paid for itself. `CARD-SHOP.md`, `CARD-MARKET.md` §4, `tests/market.js`.
+
 ## DECISION: the Carriers live in the Main Hallway, two out at a time, through a door of their own (2026-12-29, build `2026-12-29g`)
 - **The owner:** "only in the main hallway but only intermittently"; "a doorway back near the observatory tower"; "once you beat the two that are out they'll they'll go in one one after another after you defeat them and be replaced by the other one". The door's spot: circled by them on the plan, the hallway's corner by the pool crossed out.
 - **And their bodies:** each moves in its element's own way; the unevolved followers are the tops of their cups and climb out to look round; TOASTY left alone.

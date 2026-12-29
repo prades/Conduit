@@ -149,7 +149,7 @@ Passed over: HONEYBANE healing with its poison, and all poison landing at once; 
 
 **The rules, the agent's draft, built on the owner's word ("build the company challenges"); every number provisional:**
 - **The minimum: 8** of the sponsor's tactic cards in the deck, copies counted (SPARK holds 12 of GRUDGE HEAVY, SHELL 9 of MOTHERWALL, SHIFT 9 of ELSEWHERE). With fewer, nothing counts, and the screen says so.
-- **The discount: 5% a level, 25% at level 5** (asked; the answer was about packs, so not confirmed), on its single cards, gear, packs and boxes, over the day's market price. A sale still pays 10% of the undiscounted price.
+- **The discount: 5% a level, 25% at level 5** (asked; the answer was about packs, so not confirmed), on its single cards, gear, packs and boxes, over the day's market price. A sale pays 6% of the undiscounted price (10% until 2026-12-29, so that no box pays for itself, whatever the discount).
 - **Shards for each challenge, by level:** 10, 20, 30, 40, 50. 450 a company, 2,700 in all.
 - **What counts:** every card battle against a robot, won or lost, except where it says "win". A FORFEIT counts for nothing. Not the tutorial's matches, not the test chamber. "Our cards" are the sponsor's. A count carries on from battle to battle.
 - **When:** done and paid as the battle ends, on its end screen; the next level's three start with the next battle. A sponsor can be changed any time out of battle; every company keeps its progress.

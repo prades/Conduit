@@ -457,8 +457,8 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
         const B = S.buy; same(B.key, 'frost_lining', 'the card in the pane'); same(B.btn, 'BUY ◆90', 'its button'); same(B.armed, 'TAP AGAIN TO BUY', 'the first tap'); sameJ([B.spent, B.owns, B.after], [90, true, 'frost_lining'], 'the second');
         sameJ(S.mover, { tab: 'singles', kind: 'tactic', key: 'tactic:pierce' }, 'PIERCE from TODAY\'S MOVERS');
     }));
-    check('SELL: your cards with green SELL tags; one tapped opens in the pane, SELL then a second tap pays 10% and it leaves the list', shopRun(S => {
-        const L = S.sell; ok(L.tags >= 1 && L.tags === L.slabs, 'the SELL tags: ' + L.tags + ' of ' + L.slabs); same(L.btn, 'SELL +◆9', 'FROST LINING\'s button'); sameJ([L.got, L.owns, L.shown], [9, false, false], 'sold');
+    check('SELL: your cards with green SELL tags; one tapped opens in the pane, SELL then a second tap pays its share (6%) and it leaves the list', shopRun(S => {
+        const L = S.sell; ok(L.tags >= 1 && L.tags === L.slabs, 'the SELL tags: ' + L.tags + ' of ' + L.slabs); same(L.btn, 'SELL +◆5', 'FROST LINING\'s button'); sameJ([L.got, L.owns, L.shown], [5, false, false], 'sold');
     }));
 
     // THE DECK'S SHEET IN GLASS (docs/UI-STYLE.md "The deck's sheet in glass"; the owner, 2026-12-21: "Glass + easier", the builder "kind of like" a collection on the left and the deck a column of

@@ -4,7 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29g` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29f`; not on main) · THE CARRIERS COME OUT OF A DOOR, TWO AT A TIME, IN NEW BODIES
+### Build `2026-12-29j` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29f`; to main on the owner's "Push yes", 2026-12-29) · CARDS SELL FOR 6%
+- **The owner:** "Push yes", asked whether the Carriers and the companies' challenges should go live with the selling price at 6%.
+- **A card sells for 6% of its price of the day, not 10%** (`EQUIP_MARKET.sell`); a pack's duplicate pays the same, and NO REFUNDS' prices, which follow the shop's, come down with it. Buying is unchanged.
+- **Why:** a box sold card by card brought more than it cost, and a company's discount made it worse.
+- **Measured** (36 boxes of each of the ten packs, at the highest discount, every card sold): every one loses on average, ◆17 (MOREWATT!'s) to ◆300 (GLYPH's) a box. `tests/market.js` holds it.
+- **With it, live:** builds `2026-12-29g` (the Carriers, below) and `2026-11-17zz` of this branch (the companies' challenges).
+- **Verified:** @V2
+
+### Build `2026-12-29g` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29f`; to main with `2026-12-29j`) · THE CARRIERS COME OUT OF A DOOR, TWO AT A TIME, IN NEW BODIES
 - **The owner:** "these carrier guys are going to be only in the main hallway but only intermittently [...] once you beat the two that are out they'll they'll go in one one after another after you defeat them and be replaced by the other one"; "each of the different elements needs to move around in a elemental way"; "just leave toasty alone".
 - **All six Carriers are in the Main Hallway now, two out at a time.** One you beat goes in by a new door on the way to the Observation Deck, where the owner circled the plan, and the next comes out. After the sixth it starts again. The arena, the Server Room and the Experiment Lab have none.
 - **Five new bodies:** ICE on a polished puck, CORE on six rover wheels, TOXIC on slime, ELECTRIC over its sparks, FLUX over a hole that bends the real floor. TOASTY is as he was.

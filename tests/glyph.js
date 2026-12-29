@@ -45,7 +45,7 @@ function same(a, b, m) { const x = JSON.stringify(a), y = JSON.stringify(b); if 
         same(J('SHOP_MAKERS.map(p => p.id)').slice(-2), ['newpeak', 'glyph'], 'the shelf'); same(J('[CHESTS.packs.indexOf("glyph"), EQUIP_PACKS_MAKER.some(p => p.id === "glyph"), equipPacksOpen().some(p => p.id === "glyph")]'), [-1, false, false], 'a prize');
     });
     check('one can be sold as an energy card is; it is no single: only its pack has it', () => {
-        same(J(`(() => { equipReset(); decks.length = 0; energyAdd("fire+ice", 2); shardCount = 0; const k = "energy:fire+ice", a = [shopSellKeys().indexOf(k) >= 0, shopSellPrice(k), shopSellWhyNot(k), shopSinglesKeys().indexOf(k) >= 0]; shopSell(k); shardCount = 999; return a.concat(energyCount("fire+ice"), shopBuyWhyNot(k), shopBuy(k)); })()`), [true, 9, null, false, 1, 'ONLY IN GLYPH\'S PACK', false], 'the shop');
+        same(J(`(() => { equipReset(); decks.length = 0; energyAdd("fire+ice", 2); shardCount = 0; const k = "energy:fire+ice", a = [shopSellKeys().indexOf(k) >= 0, shopSellPrice(k), shopSellWhyNot(k), shopSinglesKeys().indexOf(k) >= 0]; shopSell(k); shardCount = 999; return a.concat(energyCount("fire+ice"), shopBuyWhyNot(k), shopBuy(k)); })()`), [true, 5, null, false, 1, 'ONLY IN GLYPH\'S PACK', false], 'the shop');
     });
 
     group('HELD, SAVED, IN A DECK');
