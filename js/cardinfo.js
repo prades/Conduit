@@ -375,7 +375,7 @@ function _ciInstinct(c, face) {
     else if (d && A) for (const k of L) { const N = A.label[k], self = typeof _instArcSelf === "function" && _instArcSelf(d, k);
         out.push(d.attack ? "ATTACK card: +1 when the attack it is on lands. A miss or a block earns nothing." : k === "attack" && d.tide ? "ATTACK card: +1 when its blow lands on an enemy." : k === "block" ? "BLOCK card: +1 when its follower blocks a hit this round." : self ? N + " card: +1 as it is played. It is the action itself." : k === "move" && (d.pull || d.push) ? "MOVE card: +1 " + A.when.move + "." : k === "attack" ? "ATTACK card: +1 if its follower also lands an attack this round." : A.does[k] ? N + " card: +1 if its follower also " + A.does[k] + " this round." : N + " card: +1 " + A.when[k] + "."); }
     else if (c.k === "attack" && L.length && A) { out.push(L[0] === "attack" ? "+1 with an ATTACK card on this follower, if it lands." : L[0] === "block" ? "+1 with a BLOCK card on this follower, when it blocks a hit." : "+1 with a MOVE card on this follower this round. Without one: +1 when it ends nearer the closest enemy."); }
-    if (d && L.length) out.push((L.length > 1 ? "The card earns 1 at most. " : "") + "Each archetype pays once a round.");
+    if (d && L.length) out.push((L.length > 1 ? "The card earns 1 at most. " : "") + "Each archetype pays once a round; three in a round, +1 more.");
     if (!d && _ciHarms(c, face)) out.push("+1 if it puts a new status on an enemy or moves one: 1 an attack at most.");   // (ONE TICK AN ATTACK OR A CARD; a card's own status earns through its archetype or not at all beyond that 1)
     if (guard) out.push("+1 for the first hit it blocks each round" + (c.f && typeof equipSubclassOf === "function" && equipSubclassOf(c.f) === "spinelegged" ? ", 2 for this one." : " (2 if Spine-legged)."));
     return out.join(" ");
@@ -394,7 +394,7 @@ function _ciPairs(c) {
 function _ciHow(c) {
     if (c.k === "tactic") { const d = tacticDef(c.id), t = tacticType(c.id);
         return t === "direct" ? "Played directly. It uses no follower's turn." : t === "team" ? "You play it. It uses no follower's turn." : t === "resonance" ? "Its whole turn. Stays all battle, until another one replaces it." : t === "twice" ? "Uses no turn: it gives one more."
-            : d.guard ? "Goes on its BLOCK, which is its turn." : d.attack ? "Goes on an attack, uses no turn." + (d.breaks || d.pierce || d.elem ? "" : " Lost if it is blocked.") : t === "modify" || d.notTurn ? "Uses no turn." : "Its whole turn. Works the moment you play it."; }
+            : d.guard ? "Goes on its BLOCK, which is its turn." : d.attack ? "Goes on an attack, uses no turn." + (d.breaks || d.pierce || d.elem ? "" : " Lost if it is blocked.") : d.quick ? "Quick: uses no turn. One quick card a follower a round." : t === "modify" || d.notTurn ? "Uses no turn." : "Its whole turn. Works the moment you play it."; }
     if (c.k === "attack") return c.kind === "block" ? "Free. Its whole turn. It is up before anyone attacks." : "";   // (its cost and ACTION are on its face)
     if (c.k === "option") { const O = typeof CUBE_OPTIONS !== "undefined" ? CUBE_OPTIONS[c.id] : null; return O && O.instinct ? "You play it. Paid with Instinct, not power." : "You play it with the cube's power. It uses no follower's turn."; }
     if (c.k === "energy") return "Goes in your deck. It pays for attacks and cards.";

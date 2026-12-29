@@ -33,7 +33,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ### 2026-12-28 — OUT OF OFFICE, BLOOM's robot
 - **Decided by interview** (the owner): a gentle hula dancer, a hologram on a floating disc-shaped computer with a flower lei round it, hanging out in the Casino; she heals first and hits when her followers are well; beaten, she flickers and bows; the first win gives a BLOOM egg and a BLOOM energy card.
-- **Status:** designed in part; her body draft C, made of petals, and a little of an auto-reply in her voice (the owner, 2026-12-29). **Built the same day on the branch, for the owner to see first** ("OUT OF OFFICE: build her"), at level 7 ("OUT OF OFFICE: level 7"); a save that has BLOOM gets shards in place of the egg ("OUT OF OFFICE: shards instead"); her lines the agent's drafts ("OUT OF OFFICE: draft them").
+- **Status:** designed in part; her body draft C, made of petals, and a little of an auto-reply in her voice (the owner, 2026-12-29). **In the players' game since build `2026-12-29i`** ("OUT OF OFFICE: build her"; shown her, "Push"), at level 7 ("OUT OF OFFICE: level 7"); a save that has BLOOM gets shards in place of the egg ("OUT OF OFFICE: shards instead"); her lines the agent's drafts ("OUT OF OFFICE: draft them").
 - **Source:** `CONVERSION.md` §15.
 
 ### 2026-12-28 — GLYPH's cards: real ruins behind the gem, and the shape of a card

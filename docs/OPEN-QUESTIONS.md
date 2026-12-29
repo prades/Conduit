@@ -14,7 +14,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-28, the title screen and the music** (`STARTUP.md`, `MUSIC.md`): whether both tracks are wholly the owner's own work (the repository and the game are public); a sound of its own for a loss; whether the small names at the title's bottom left stay; CHOMP's attack picture still has FROST MAW's old lighter mouth.
 
-**Open 2026-12-29, OUT OF OFFICE, BLOOM's robot** (built on the branch, not stamped; `CONVERSION.md` §15, *As built*): her lines and the clinic's about her (drafts); her decks and how readily she heals; the 60 shards; her spot; whether BLOOM's cards should wait for her win.
+**Open 2026-12-29, OUT OF OFFICE, BLOOM's robot** (in the players' game since build `2026-12-29i`; `CONVERSION.md` §15, *As built*): her lines and the clinic's about her (drafts); her decks and how readily she heals; the 60 shards; her spot; whether BLOOM's cards should wait for her win.
 
 **Open 2026-12-29, the new DUSTJAW** (`GROUND-LINE.md` §5.10; in the players' game since build `2026-12-29e`): the names HOOD CHOMP, BULLDOZE and DIGS IN; the provisional numbers listed there; whether he gets a map ability. *(Before: his redesign's interview, answered 2026-12-29, §3.1.)* **The roster's song** (`MUSIC.md`; live since build `2026-12-29c`): whether it is toned down enough, or too much.
 
@@ -255,7 +255,7 @@ The look and the species are **answered** and built. **Open:**
 - Does MEND coming back round after round make a fight drag? (Measured by script: no clear answer.) If so, REFILL comes off MEND first.
 - Does PERENNIAL come up late enough to be worth its 2 energy, and too much at 30%?
 - Is it clear that the pile waits for your taps, and that DONE ends it?
-- A BLOOM robot: interviewed 2026-12-28, OUT OF OFFICE, a hula hologram in the Casino (`CONVERSION.md` §15). Her body: draft C (2026-12-29). Built 2026-12-29 on the branch, level 7 (what is open now: the top of this page). Before: her lines, decks, level and spot, and what beating her does in a save that already has BLOOM.
+- A BLOOM robot: interviewed 2026-12-28, OUT OF OFFICE, a hula hologram in the Casino (`CONVERSION.md` §15). Her body: draft C (2026-12-29). Built in `2026-12-29i`, level 7 (what is open now: the top of this page). Before: her lines, decks, level and spot, and what beating her does in a save that already has BLOOM.
 
 ## FLUX's cards, TRADE and NEVER HERE (2026-12-27, build `2026-11-17yr`; `CARD-REDESIGN.md` §6.7)
 ~~The list; TRADE's cards BURNED; one card from the discard pile a round, at its full price; NEVER HERE on ELSEWHERE's WATER cards too.~~ **Answered 2026-12-27: "Build", approved as listed.** To see in play:
@@ -1903,6 +1903,8 @@ The word to build the nine moves and the eight new cards, and the open points th
 
 ## Archetypes: what is still the owner's to say (2026-12-29; `INSTINCT-BATTLES.md` §9.50)
 - Each card's archetypes: the list in §9.50 is the agent's sorting (HARVEST has 5 cards, MOVE 9).
-- The robots' Instinct after the chase: measured in §9.50; whether that is enough, and the chase's limit (one form a round gives up an attack).
+- Whether the quick cards and the variety bonus make the cards that do no damage enticing enough: to be played. Not measured.
+- ASH LEDGER's face does not say QUICK (its foot is its own "gone this battle" line); its pop-out does.
+- The robots' Instinct: left alone ("the robots are pretty tough"); the chase's limit (one form a round gives up an attack).
 - The marks' signs and colours (their look, the edge tab, is the owner's pick, "D").
 - A row on the battle screen of what is earned this round: "Not yet" (the tabs in the hand go grey instead).
