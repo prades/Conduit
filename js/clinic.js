@@ -89,7 +89,7 @@ const CLINIC_LINES = {
             hit: ["{A} is all BLOOM! FIRE, ICE, TOXIC or METAL! Those go in HARD!",
                   "They HEAL each other! So don't hit all THREE a little! Hit ONE! Till it's DOWN!",
                   "WATER, ROCK and GROUND hit {A} SOFT! Leave them HOME!"],
-            stand: ["They only strike while they are all well. A hurt one costs them a turn. That is a turn you are not being hit.",
+            stand: ["When one is hurt, another stops to heal it. That is one less hitting you. Keep one of them hurt.",
                     "PINK THICKET holds you in place, and it heals them with what it takes from you. Don't stand together for it.",
                     "SUNDEW can swallow one of yours whole. Hit SUNDEW until it lets go."] },
     },
