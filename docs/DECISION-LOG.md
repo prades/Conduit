@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — The big robots have a battle song of their own
+- **The owner:** with a recording, "Yo", it "becomes next level robot encounters, the ones above carriers"; then "you'll need to really cook, and remove my lead"; of the new piano piece, "PEEERRRFEECTTTT". Build `2026-12-29m`, branch `claude/element-chart`.
+- **The rule:** every challenger that is not a Carrier fights to it; all other battles keep the battle track. `MUSIC.md`, *The big robots' song*.
+- **Supersedes:** one battle track wherever the battle is (2026-12-28).
+- **The agent's, provisional:** its Ultimate's and win's sounds, how it builds, the muffling while you plan.
+
 ### 2026-12-29 — Tap an enemy, right for everyone: a first-battle hint, names, a blinking health bar, steel buttons, and a creature that tells you about Instinct
 - **The owner** ("Interview me so this is right for everyone, loooks good so far"; four question boxes): "First-battle hint", "Name over the card", "Show it on their health", "Steel icons + words"; then of a MOVE: "your creature will tell you if you gain instinct by moving there by if they have question marks, they gain no instinct". Build `2026-12-29l`, branch `claude/friendly-thompson-w581x0`.
 - **END TURN is emphasized only when nothing is left:** "whenever you've completed actions for all your creatures and used up any free or usable cards"; "Not shining but emphasized". Energy cards do not count (the agent's, provisional: they go to the bank by themselves).

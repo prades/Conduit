@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Build `2026-12-29m` · branch `claude/element-chart` (merged with main's `2026-12-29l`; not on main) · THE BIG ROBOTS' OWN BATTLE SONG
+- **The owner:** with a recording, "Yo", it "becomes next level robot encounters, the ones above carriers"; "you'll need to really cook, and remove my lead"; of the new piano piece, "PEEERRRFEECTTTT".
+- **BRAK, SUDS, GRAVEL, SIR SALVAGE and OUT OF OFFICE** fight to a song of their own, a piano piece with drums, strings and a choir; the Carriers and every other battle keep the battle track. It builds for twelve seconds and drops; while you plan the band is muffled and the piano is not; a round plays all of it. An Ultimate and a win sound in its own key.
+- Its files are fetched only in The Underground.
+- **Files:** `js/music.js`, `audio/boss-*.mp3` (50, 5.3 MB), `design/music/duel.py`, `plucks.py`, `bake_boss.py`, `capture.js`, `tests/music.js`, `docs/MUSIC.md`. What is the agent's, PROVISIONAL: `MUSIC.md`.
+- **Verified:** `music` (two new checks), `bundle`, `bible`, `catalog`, `balance`, `images`, `engineplan`, `title`, `startup`, `sfx`, `globals`, `foundation`, `circuit`, `arenabots`, `clinic` pass; a whole fight recorded through the game's own player; in a real browser SIR SALVAGE's fight plays the new song and the CORE CARRIER's the battle track. **Not verified:** the full run (going); by ear on an iPad.
+
 ### Build `2026-12-29l` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-29i`; `2026-12-29f`, then `2026-12-29h` on the branch; to main on the owner's "Push", 2026-12-29) · TAP AN ENEMY, RIGHT FOR EVERYONE
 - **The owner:** "Interview me so this is right for everyone, loooks good so far"; by question box: "First-battle hint", "Name over the card", "Show it on their health", "Steel icons + words"; then of a MOVE: "your creature will tell you if you gain instinct by moving there by if they have question marks, they gain no instinct".
 - **First battle:** in its last lesson the Crystal says once that the egg itself can be tapped, and the egg glows gold till it is (the words the agent's, provisional).

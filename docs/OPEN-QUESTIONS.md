@@ -16,6 +16,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-28, the menus' and cards' sounds** (`UI-STYLE.md` "Sounds"): which coin, disc and boot of the six each (1, 7 and 14 are the agent's), where each is heard, how loud over the music; whether a miss, a heal, the elements, the shop's buying, packs and evolving get sounds of their own (not asked for; attacks landing have theirs since `2026-12-28h`, Ultimates since `2026-12-28j`).
 
+**Open 2026-12-29, two songs** (`MUSIC.md`, `design/music/README.md`): where the owner's "Jump" plays (the agent suggests the Casino) and whether its lead stays the modular one; the big robots' song's own Ultimate and win, not yet heard by the owner apart from the recorded fight.
+
 **Open 2026-12-28, the title screen and the music** (`STARTUP.md`, `MUSIC.md`): whether both tracks are wholly the owner's own work (the repository and the game are public); a sound of its own for a loss; whether the small names at the title's bottom left stay; CHOMP's attack picture still has FROST MAW's old lighter mouth.
 
 **Open 2026-12-29, OUT OF OFFICE, BLOOM's robot** (in the players' game since build `2026-12-29i`; `CONVERSION.md` §15, *As built*): her lines and the clinic's about her (drafts); her decks and how readily she heals; the 60 shards; her spot; whether BLOOM's cards should wait for her win.
