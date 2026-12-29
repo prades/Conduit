@@ -39,3 +39,22 @@ def reese(m,l,v,lo,hi,rate,det=.22):     # a deep bass of two saws beating, its 
     x=np.tanh(x*.9); fc=lo+(hi-lo)*(.5-.5*np.cos(2*np.pi*rate*t)); x=two(x,fc,1.5); return np.tanh(x*1.3)*adsr(n,.006,1,1,.03,l)*v
 def subb(m,l,v): n=int((l+.10)*SR); t=np.arange(n)/SR; f=float(hz(m)); x=np.sin(2*np.pi*f*t)+.22*np.sin(4*np.pi*f*t)+.07*np.sin(6*np.pi*f*t); return np.tanh(x*1.15)*adsr(n,.005,1,1,.035,l)*v
 def wide(x,ms): return np.stack([x[0],np.roll(x[1],int(ms*SR/1000))])
+# THE MODULAR LEAD. The owner, 2026-12-29, of the first drafts: "I would change that to a more like edgy crisp maybe modular type", "Talking about the lead". One voice as a modular rack patches it: a triangle bent back on
+# itself by a folder (its folds open on the strike and close), a second oscillator forced to restart by the first, a little ring of metal, all through a low-pass gate, which shuts tone and loudness together. Each
+# note takes a random voltage of its own (tuning, folds, gate), so no two bite alike. Dry and in the middle: its room is its echo.
+def over(fn,n,k=4):      # worked out four times finer, so the folds do not ring false
+    from scipy.signal import resample_poly
+    return resample_poly(fn(np.arange(n*k)/(SR*k)),1,k)[:n]
+def patch(m,l,v=1.0,br=1.0,bite=1.0,low=.3):
+    n=int((min(l,1.0)+.75)*SR); f=float(hz(float(m)+rg.uniform(-.02,.02))); r1,r2=rg.uniform(.82,1.2,2); hi=np.clip(700/f,.45,1.15)
+    def osc(T):
+        p=f*(T+.0011*(1-np.exp(-T/.004))*2); tri=2/np.pi*np.arcsin(np.sin(2*np.pi*p)); g=.9+(4.6*bite*br*r1*hi)*np.exp(-T/.055)+1.1*br*hi*np.exp(-T/.32); fold=np.sin(np.pi/2*g*(tri+.13))
+        ratio=1.5+1.6*br*r2*hi*np.exp(-T/.07); syn=2*((p%1)*ratio%1)-1; ring=np.sin(2*np.pi*f*3.52*T)*np.sin(2*np.pi*p)*np.exp(-T/.03); return fold*.8+syn*.34*(.35+.65*np.exp(-T/.12))+ring*.45*bite
+    x=over(osc,n); t=np.arange(n)/SR; hold=np.clip(l,.12,.5)
+    gate=np.minimum(1,t/.0007)*(.62*np.exp(-t/.075)+.38*np.exp(-t/(.16+.45*hold))); k=int(max(.10,l)*SR)
+    if k<n: gate[k:]*=np.exp(-(t[k:]-t[k])/.05)
+    fc=np.clip(180+f*.8+(9800*br*r2*(.6+.4*v))*gate**1.35,0,15500); y=filt(filt(x,fc,.7),fc,1.7)*gate**.75
+    y=y+low*np.sin(2*np.pi*f*t)*gate+.22*bite*bw(rg.standard_normal(n),3500,12000)*np.exp(-t/.0022); y[-500:]*=np.linspace(1,0,500); y=np.tanh(y*1.7)/1.25; w=.10*rg.uniform(-1,1); return pan(y,w)*v
+def rack(x,st,H,ec=.34,hall=.12):      # its chain: a hard short press, edge, a tape's echo in eighths and a half, a small hall
+    x=bw(x,120); x=comp(x*db(-14-lufs(x)),-16,3,14,80); x=np.tanh(x*1.7)/1.55; x=shelf(peak(peak(x,380,-2.5,.9),3200,2.8,.8),7000,4)
+    e=pingpong(np.tanh(x*1.4),st*3,.40,5,600,4200)*ec; h=conv(bw(x+e*.5,500),H)*hall; return x+under(e,x,.65)+under(h,x,.5,300)

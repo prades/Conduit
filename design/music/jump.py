@@ -1,9 +1,11 @@
 # THE OWNER'S "JUMP" (GarageBand, 111 beats a minute, 32 bars) AS FUTURE FUNK. The owner, 2026-12-29: "Catch the vibe of Jump and fill out the song with the pads and give it a true future funk vibe [...] make the plucks sound
-# quality like a Studio quality with a more contemporary richer feel".     python jump.py out.wav [beats a minute]      48 bars, goes round
+# quality like a Studio quality with a more contemporary richer feel".     python jump.py out.wav [beats a minute] [bite]      48 bars, goes round
 # THEIRS, read off the recording: the chords, C F G F, each coming in two sixteenths early with a quick E minor on the way, struck 15 5 9 12; the plucked tune, C D E, F E F E, then C D F E G F E D; the high square line E, F C G,
 # E, F C D; a beat on every quarter, claps on 5 and 13, from the ninth bar. THE AGENT'S: the sevenths and ninths in the chords, the bass's octaves, the guitar, strings, brass and sung chops, the middle eight (F G Em Am), the order.
 from plucks import *
-OUT=sys.argv[1]; BPM=float(sys.argv[2]) if len(sys.argv)>2 else 111; S=Song(BPM,48,.17); i=S.i; put=S.put; BAR=S.bar; st=S.st
+OUT=sys.argv[1]; BPM=float(sys.argv[2]) if len(sys.argv)>2 else 111; BITE=float(sys.argv[3]) if len(sys.argv)>3 else 1.0; S=Song(BPM,48,.17); i=S.i; put=S.put; BAR=S.bar; st=S.st
+def lead(m,l,v,br,k=''): return patch(m,l,v*(.55 if k=='up' else 1),br*(.8 if k else 1),BITE*(.7 if k else 1),0 if k else .3)      # (up: the octave over the tune, dn: the voice under it)
+def chain(x): return rack(x,st,reverb_ir(1.5,400,9000,.018))
 V={'C':('C2',['E3','G3','B3','D4'],['G4','B4','E5']),'Em':('E2',['G3','B3','D4','F#4'],['B4','D5','G5']),'F':('F1',['A3','C4','E4','G4'],['A4','C5','E5']),'G':('G1',['F3','A3','C4','D4'],['A4','C5','D5']),'Am':('A1',['G3','B3','C4','E4'],['G4','C5','E5']),'G7':('G1',['F3','A3','B3','E4'],['A4','B4','E5'])}
 V['Em']=('E2',['G3','B3','D4','E4'],['G4','B4','D5'])
 mid8=lambda b:25<=b<=32; flt=lambda b:b<=8; grv=lambda b:9<=b<=16; full=lambda b:17<=b<=24; big=lambda b:33<=b<=44; end=lambda b:b>=45
@@ -83,8 +85,8 @@ for b in range(9,49):
 # ── THE TUNE, theirs, on the studio pluck; the high line, theirs, on glass ──
 T4={3:[(8,'C4',4),(12,'D4',2),(14,'E4',5)],4:[(4,'F4',2),(6,'E4',5),(12,'F4',2),(14,'E4',3)],7:[(8,'C4',4),(12,'D4',2),(14,'F4',3)],8:[(2,'E4',2),(4,'G4',6),(10,'F4',2),(12,'E4',2),(14,'D4',3)]}
 def pl(b,s,p,l,v=1.0,br=1.0):
-    m=note(p); a=at(b,s)+int(rg.uniform(0,.004)*SR); put('tune',a,rich(m,l*st,v,br),1); put('tune',a,rich(m+12,l*st,v*.5,br*1.1,0,.4,.9),1)
-    if big(b): put('tune',a,rich(m+24,l*st,v*.16,br,0,.3,1),1); put('tune2',a,rich(third(m),l*st,v*.6,.9,0,.6,.5),1)
+    m=note(p); a=at(b,s)+int(rg.uniform(0,.004)*SR); put('tune',a,lead(m,l*st,v,br),1); put('tune',a,lead(m+12,l*st,v*.5,br*1.1,'up'),1)
+    if big(b): put('tune',a,lead(m+24,l*st,v*.16,br,'up'),1); put('tune2',a,lead(third(m),l*st,v*.6,.9,'dn'),1)
 MA=[0,2,4,5,7,9,11]
 def third(m):
     k=m; c=0
@@ -116,7 +118,7 @@ fcut=S.curve([(1,420),(4,700),(5,800),(8.6,2600),(9,9000),(16,9000),(17,17000),(
 for k in('keys','stab','gtr','brass','pad','str'): P[k]=filt(P[k],fcut,res)*(1+.0*kd)
 pm=np.interp(np.arange(S.N)/SR/S.bar+1,[1,8,9,25,33,45,48],[1.35,1.2,1,1.3,1,1.1,1.35]); P['pad']=P['pad']*pm; P['pad2']=P['pad2']*np.interp(np.arange(S.N)/SR/S.bar+1,[1,8,9,16,17,24,25,32,33,44,48],[.75,.9,.75,.85,1,1,1.3,1.3,1,1,.75])
 x=bw(B['choir'],260); P['choir']=fit(wide(x,12)+conv(x,H)*.7,-26,S,[(25,44)])*(1-.6*kd); x=bw(B['chop'],260); x=np.tanh(x*db(-14-lufs(x))*1.2); P['chop']=fit(chorus(x,12,2,.6,.4)+pingpong(x,st*3,.4,5)*.4+conv(x,H)*.26,-25,S,W)*(1-.2*kd)
-P['tune']=fit(studio(B['tune'],st,H,.5,.3),-18.8,S,W)*(1-.15*kd); P['tune2']=fit(studio(B['tune2'],st,H,.4,.35),-26,S,[(33,44)])*(1-.2*kd); x=bw(B['glass'],300); P['glass']=fit(chorus(x,10,2.4,.4,.5)+pingpong(x,st*3,.4,5)*.35+conv(x,H)*.4,-26,S,W)*(1-.35*kd)
+P['tune']=fit(chain(B['tune']),-18.8,S,W)*(1-.15*kd); P['tune2']=fit(chain(B['tune2']),-26,S,[(33,44)])*(1-.2*kd); x=bw(B['glass'],300); P['glass']=fit(chorus(x,10,2.4,.4,.5)+pingpong(x,st*3,.4,5)*.35+conv(x,H)*.4,-26,S,W)*(1-.35*kd)
 f=B['fx']; P['fx']=f*db(-10)+conv(f,H)*db(-20)
 mid=1-np.clip(smooth(np.sqrt((P['tune']**2).mean(0)),co(6),co(180))/.10,0,1)*.32
 for k in('stab','keys','pad','pad2','str','brass'): b_=bw(P[k],500,4200,1); P[k]=P[k]-b_*(1-mid)

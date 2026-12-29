@@ -1,9 +1,11 @@
 # THE BIG ROBOTS' BATTLE, from the owner's "Yo" (GarageBand, 159 beats a minute). The owner, 2026-12-29: it "becomes next level robot encounters, the ones above carriers, make the plucks sound quality like a Studio
-# quality with a more contemporary richer feel".     python boss.py out.wav      64 bars, 96.6 s, goes round; its four layers (as the battle track's) are in out_parts.npz: mu, dr, sy, so
+# quality with a more contemporary richer feel".     python boss.py out.wav - [bite]      64 bars, 96.6 s, goes round; its four layers (as the battle track's) are in out_parts.npz: mu, dr, sy, so
 # THEIRS, read off the recording: A minor 9, C with a ninth, F with a ninth twice; chords on every beat; kick 1, 11, 15, snare 5 and 13, hats on every eighth; and the whole plucked tune, bars 13 to 63, note for note, in
 # their order (their hand's small delays set on the grid). THE AGENT'S: every sound, the bass's line (G under the last half of every other fourth bar), the break in the middle, the strings, the choir, the fills.
 from plucks import *
-OUT=sys.argv[1]; S=Song(159,64,.05); i=S.i; put=S.put; BAR=S.bar; st=S.st
+OUT=sys.argv[1]; BITE=float(sys.argv[3]) if len(sys.argv)>3 else 1.0; S=Song(159,64,.05); i=S.i; put=S.put; BAR=S.bar; st=S.st
+def lead(m,l,v,br,k=''): return patch(m,l,v*(.55 if k=='up' else 1),br*(.8 if k else 1),BITE*(.7 if k else 1),0 if k else .3)      # (up: the octave over the tune, dn: the voice under it)
+def chain(x): return rack(x,st,reverb_ir(1.5,400,9000,.018))
 TUNE={13:'4 C4 6',14:'0 B3 6',15:'0 G4 4,5 A3 6',16:'11 C4 5',17:'4 C5 3,8 C5 3,12 C5 3',18:'0 C5 3,4 C5 3,8 C5 4,12 G4 2,14 A4 5',20:'0 C4 5,8 D4 6',21:'4 C5 3,8 C5 3,12 C5 3',22:'0 C5 3,4 C5 3,8 C5 4,12 B4 2,14 A4 5',24:'0 C4 5,6 D4 5,12 E4 4',
  25:'12 C4 4',26:'0 D4 5,6 E4 6,12 D4 4',27:'0 C4 8',28:'0 A3 8',29:'4 C5 3,8 C5 4,12 C4 4',30:'0 G4 6,6 E4 5,12 D4 4',31:'0 C4 8',32:'4 A3 7,12 B3 4',33:'0 C4 7,12 C5 4',34:'0 C5 4,4 E4 7,12 D4 4',35:'0 G4 9',36:'12 B3 4',37:'4 A4 7,12 G4 5',38:'4 E4 7,12 F4 4',
  39:'4 E4 8',40:'11 C4 5',41:'4 C5 6,12 G4 4',42:'0 A4 6,6 G4 5,12 E4 4',43:'0 D4 5,6 E4 5,12 A4 7',44:'12 D4 4',45:'4 C5 7,12 G4 4',46:'0 A4 6,6 B4 6,13 G4 7',49:'0 C4 4,4 C5 3,8 C5 3,12 C5 3',50:'0 C5 3,4 C5 3,8 C5 4,12 B4 2,14 G4 5',51:'4 A4 8',52:'-.6 B3 .6,0 C4 8',
@@ -80,11 +82,11 @@ for b in range(5,65):
 for b,ev in TUNE.items():
     for s,p,l in ev:
         m=note(p); v=(1.0 if s%4==0 else .9)*rg.uniform(.94,1.03); br=.62 if first(b) else .7 if brk(b) else 1.0 if dropA(b) else 1.12; at=i(b,0)+int((s*st+rg.uniform(0,.004))*SR)
-        put('tune',at,rich(m,l*st,v,br),1); put('tune',at,rich(m+12,l*st,v*.42,br*1.1,0,.4,.8),1)                       # (an octave over it, as their own sound has)
-        if dropB(b): put('tune2',at,rich(m-12,l*st,v*.45,.7,0,.7,.2),1); MIN=[0,2,4,5,7,9,11]; k=m; c=0
+        put('tune',at,lead(m,l*st,v,br),1); put('tune',at,lead(m+12,l*st,v*.42,br*1.1,'up'),1)                       # (an octave over it, as their own sound has)
+        if dropB(b): put('tune2',at,lead(m-12,l*st,v*.45,.7,'dn'),1); MIN=[0,2,4,5,7,9,11]; k=m; c=0
         if dropB(b):
             while c<2: k-=1; c+=k%12 in MIN
-            l>=3 and put('tune2',at,rich(k,l*st,v*.5,.85,0,.6,.4),1)
+            l>=3 and put('tune2',at,lead(k,l*st,v*.5,.85,'dn'),1)
 # ── into each part ──
 for b,sec,v in((5,1.4,.22),(13,1.5,.25),(17,2.8,.5),(41,5.6,.6),(49,1.4,.3)): r=riser(sec); put('fx',i(b)-r.shape[1],r,v*.32)
 c=crash(1.5)[:,::-1]
@@ -99,7 +101,7 @@ P['sub']=fit(bw(B['sub'],26,150),-19,S,W)*(1-.75*kd); x=bw(B['reese'],105); P['r
 x=bw(B['stab'],170); P['stab']=fit(chorus(x,7,1.2,.4,.25)+pingpong(x,st*3,.3,3)*.22+conv(x,H)*.14,-21.8,S,W)*(1-.4*kd); x=bw(B['pad'],210); P['pad']=fit(shelf(x,2500,2)+conv(x,H)*.25,-22.3,S,W)*(1-.55*kd)
 x=bw(B['choir'],240); P['choir']=fit(wide(x,11)+conv(x,H)*.7,-24.5,S,[(49,60)])*(1-.3*kd); x=bw(B['str'],260); P['str']=fit(x+pingpong(x,st*3,.3,3)*.2+conv(x,H)*.45,-22.8,S,[(41,60)])*(1-.3*kd)
 x=bw(B['arp'],320); P['arp']=fit(x+pingpong(x,st*3,.45,6)*.6+conv(x,H)*.2,-24.5,S,W)*(1-.35*kd)
-P['tune']=fit(studio(B['tune'],st,H,.52,.36),-17.8,S,W)*(1-.16*kd); P['tune2']=fit(studio(B['tune2'],st,H,.4,.4),-24.5,S,[(41,60)])*(1-.25*kd); f=B['fx']; P['fx']=f*db(-10)+conv(f,H)*db(-20)
+P['tune']=fit(chain(B['tune']),-17.8,S,W)*(1-.16*kd); P['tune2']=fit(chain(B['tune2']),-24.5,S,[(41,60)])*(1-.25*kd); f=B['fx']; P['fx']=f*db(-10)+conv(f,H)*db(-20)
 mid=1-np.clip(smooth(np.sqrt((P['tune']**2).mean(0)),co(6),co(180))/.12,0,1)*.32       # (the chords and strings stand back a little where the tune is)
 for k in('stab','pad','str','choir','arp'): b_=bw(P[k],500,4200,1); P[k]=P[k]-b_*(1-mid)
 P={k:v*(hole if k!='fx' else 1) for k,v in P.items()}
