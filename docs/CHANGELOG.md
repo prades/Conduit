@@ -25,6 +25,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
+### Build `2026-12-29ZZ` · branch `claude/start-game-project-HSh7Z` (not on main) · QUICK CARDS AND THE VARIETY BONUS
+- **The owner:** "the robots are pretty tough. Maybe the cards just aren't strong enough what would make them more enticing? Should we Nerf the other cards that do damage?" No nerf; by question box: "Small support cards don't cost the turn", "Variety bonus for Instinct"; "The free ones, plus the 1-energy heals"; "No, KINDLE keeps costing the turn"; "One per follower a round"; "+1 at three archetypes". `INSTINCT-BATTLES.md` §9.50.
+- **Quick cards:** SNACK, RAIN CHECK, SPARE CHANGE, ASH LEDGER, MEND, CLEANSE, COLD PACK, CAUTERIZE and IRON SUPPLEMENT use no follower's turn: it plays one and still attacks, blocks or moves. One a follower a round. Each cost its follower's whole turn till now.
+- **The variety bonus:** the third different archetype paid in a round earns 1 more Instinct, once a round.
+- **The robots** the same (`FACILITY-CIRCUIT.md` §4).
+- **Verified:** VERIFYLINE **Not verified:** whether it makes those cards worth playing (not measured, not played); in a real browser; on an iPad.
+
 ### Build `2026-12-29d` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29c`; it was `2026-12-28x` on the branch; on main on the owner's "Push it now", 2026-12-29) · ARCHETYPES: IT MUST CONNECT, THE BLOCK'S CAP, THE TABS GO GREY, THE ROBOTS CHASE
 - **The owner:** "Interviews about the mechanics? Anything confusing?" The agent named what was confusing; by question box: "A miss earns nothing either"; "Cap it like attacks: 1 per blocker a round"; "Dim the tab on cards in hand"; "Only in the card's pop-out"; "Yes: it must block a hit"; "Make them chase archetypes"; "Hold it to 1". `INSTINCT-BATTLES.md` §9.50.
 - **An ATTACK card pays only as a blow of its attack lands on an enemy** (a miss earned it till now). **A BLOCK card pays only as its follower blocks a hit** (it paid as it was played).
