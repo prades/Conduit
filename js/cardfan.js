@@ -398,8 +398,8 @@ function _cfRobPlate() {
     const onDots = I.on.slice(0, 8).map(el => '<b style="--e:' + (typeof energyColor === "function" ? energyColor(el) : "#cfd8e3") + '"></b>').join("");
     const gem = (id, col, px, alt) => typeof iconSVG === "function" ? iconSVG(id, col, px) : alt, el = (I.style || "").toLowerCase(), elc = typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el === "bloom" ? "blossom" : el] ? gem(ELEMENT_ICON[el === "bloom" ? "blossom" : el], I.col, 15, "") : "";   // (THE GLASS GEMS, js/icons.js, 2026-12-25: a flat square and a triangle before)
     let h = '<i class="cf-pl"></i><i class="cf-rshine"></i>'
-        + '<section class="cf-rhero"><i class="cf-rportrait"><i class="cf-hex"><i class="cf-pic"></i></i><b class="cf-rteam">' + _cfEsc((I.style || "ROBOT").toUpperCase()) + '</b></i>'
-        + '<span class="cf-rtitle"><b class="cf-reye">ENEMY ROBOT</b><b class="cf-nm">' + _cfEsc(I.name) + '</b><i class="cf-rs">' + elc + _cfEsc((I.style ? I.style.toUpperCase() + " \u00b7 " : "") + "CHALLENGER") + '</i>'
+        + '<section class="cf-rhero"><i class="cf-rportrait"><i class="cf-hex"><i class="cf-pic"></i></i><b class="cf-rteam">' + _cfEsc(I.style ? energyLabel(I.style) : "ROBOT") + '</b></i>'
+        + '<span class="cf-rtitle"><b class="cf-reye">ENEMY ROBOT</b><b class="cf-nm">' + _cfEsc(I.name) + '</b><i class="cf-rs">' + elc + _cfEsc((I.style ? energyLabel(I.style) + " \u00b7 " : "") + "CHALLENGER") + '</i>'
         + '<b class="cf-rinstinct"><span>INSTINCT</span><strong>LV ' + I.level + '</strong><b class="cf-rticks">' + tickHtml + '</b><small>' + (I.level >= top ? "TOP" : ticks + "/" + per) + '</small></b></span></section>'
         + '<section class="cf-rgrid">'
         + '<i class="cf-rstat bank">' + bankDial() + '<b class="cf-rbank-words"><b class="cf-rlabel">ENERGY<br>' + (I.one ? "CARDS" : "BANK") + '</b><small>' + (I.one ? "IN ITS HAND" : I.bank > I.cap ? "+" + (I.bank - I.cap) + " EXTRA" : "MAX " + I.cap) + (I.left === null || I.left === undefined ? "" : "<br>" + I.left + " LEFT") + '</small></b></i>' 
@@ -921,7 +921,7 @@ let _tfWarmAt = null; const _tfWarmed = new Set();
 function _tfWarm() {   // your squad's emblems fetched as the turn comes to you, so none is blank at the first tap
     if (typeof Image === "undefined" || _tfWarmAt === _cb.turn || !targetFirstMay()) return; _tfWarmAt = _cb.turn; try { const S = new Set(["ult", "up", "down", "go", "back", "done", "undo", "surrender", "endturn", "instinct", "noinstinct"]); for (const f of _cbSquad()) for (const c of cardBattleCards(f)) if (!c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")) S.add(attackEmblem(f, c).n); for (const n of S) if (!_tfWarmed.has(n)) { _tfWarmed.add(n); const i = new Image(); i.src = attackEmblemSrc(n); } } catch (e) {}
 }
-// THE MARKS over a card or a creature: STRONG or RESISTED against the enemy picked. A creature's: STRONG when one of its attacks is, RESISTED when all are. TOO FAR: WALKS CLOSER (js/cardbattle.js CB_TOO_FAR; MOVES IN FIRST till build 2026-12-29h) is said once: under a creature,
+// THE MARKS over a card or a creature: STRONG or RESISTED against the enemy picked. A creature's: STRONG when one of its attacks is, RESISTED when all are. TOO FAR: WALKS CLOSER (js/cardbattle.js CB_TOO_FAR; MOVES IN FIRST till build 2026-12-29l) is said once: under a creature,
 // in the bar over its attacks when all of them do (_tfWalks), and over the card itself only beside one that does not
 function _tfWalks(L) { return L.length > 0 && L.every(x => x.ok === "walk"); }
 function _tfWords(m, wk) { return (m > 0 ? '<b class="st">STRONG</b>' : m < 0 ? '<b class="rs">RESISTED</b>' : "") + (wk ? '<b class="wk">' + CB_TOO_FAR + "</b>" : ""); }

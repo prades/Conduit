@@ -13,7 +13,7 @@ This is the index for significant approved design and technical decisions. Detai
 ## Decisions
 
 ### 2026-12-29 — Tap an enemy, right for everyone: a first-battle hint, names, a blinking health bar, steel buttons, and a creature that tells you about Instinct
-- **The owner** ("Interview me so this is right for everyone, loooks good so far"; four question boxes): "First-battle hint", "Name over the card", "Show it on their health", "Steel icons + words"; then of a MOVE: "your creature will tell you if you gain instinct by moving there by if they have question marks, they gain no instinct". Build `2026-12-29h`, branch `claude/friendly-thompson-w581x0`.
+- **The owner** ("Interview me so this is right for everyone, loooks good so far"; four question boxes): "First-battle hint", "Name over the card", "Show it on their health", "Steel icons + words"; then of a MOVE: "your creature will tell you if you gain instinct by moving there by if they have question marks, they gain no instinct". Build `2026-12-29l`, branch `claude/friendly-thompson-w581x0`.
 - **END TURN is emphasized only when nothing is left:** "whenever you've completed actions for all your creatures and used up any free or usable cards"; "Not shining but emphasized". Energy cards do not count (the agent's, provisional: they go to the bank by themselves).
 - **Supersedes:** the glass boxes of UNDO, FORFEIT and END TURN (steel icons with words; the button says SURRENDER, as the page after it did already); END TURN large as soon as every move is made (2026-12-26).
 - **Why:** a new player was never told an enemy can be tapped, nor what the emblems mean, nor what an attack is worth before END TURN.
@@ -21,11 +21,11 @@ This is the index for significant approved design and technical decisions. Detai
 - **The agent's, provisional:** the Crystal's words, the blink's look, the "!" gold and "?" steel, how long they stay. `INSTINCT-BATTLES.md` "Pick the enemy first"; `UI-STYLE.md`; `FACILITY-CIRCUIT.md` §0.T.
 
 ### 2026-12-29 — TOO FAR: WALKS CLOSER, not MOVES IN FIRST
-- **The owner:** "When it says moves in first, it kind of sounds like it's going to attack first." An attack out of reach only walks closer that round, so that is what it says, the same words everywhere (`js/cardbattle.js` `CB_TOO_FAR`). Build `2026-12-29h`. The words are the agent's, provisional; the rule is unchanged.
+- **The owner:** "When it says moves in first, it kind of sounds like it's going to attack first." An attack out of reach only walks closer that round, so that is what it says, the same words everywhere (`js/cardbattle.js` `CB_TOO_FAR`). Build `2026-12-29l`. The words are the agent's, provisional; the rule is unchanged.
 - **Supersedes:** MOVES IN FIRST (2026-12-05 on) and ATTACKS · MOVES IN FIRST (2026-12-28).
 
 ### 2026-12-29 — An emblem for each type of attack; BLOOM a flower, ROCK a stone pile, METAL ingots
-- **The owner:** "Now switch out those ugly buttons for some attack style iconography that's designed specifically for each type of attack"; "The icons for rock, metal and bloom all seem off to me", then of three ideas each "A: open flower", "C: stone pile", "B: ingots". Build `2026-12-29h`, branch `claude/friendly-thompson-w581x0`.
+- **The owner:** "Now switch out those ugly buttons for some attack style iconography that's designed specifically for each type of attack"; "The icons for rock, metal and bloom all seem off to me", then of three ideas each "A: open flower", "C: stone pile", "B: ingots". Build `2026-12-29l`, branch `claude/friendly-thompson-w581x0`.
 - **Supersedes:** the glass plates and boxed marks of build `2026-12-29b`; BLOOM's sign of three square crystals (approved 2026-11-08), ROCK's upside-down pyramid and METAL's diamond blade (the agent's, provisional).
 - **The agent's, provisional:** the emblems' shapes and look, that they take the element's light, which buttons were meant. `INSTINCT-BATTLES.md` "Pick the enemy first"; `UI-STYLE.md` "The glass icons".
 
@@ -56,7 +56,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ### 2026-12-28 — OUT OF OFFICE, BLOOM's robot
 - **Decided by interview** (the owner): a gentle hula dancer, a hologram on a floating disc-shaped computer with a flower lei round it, hanging out in the Casino; she heals first and hits when her followers are well; beaten, she flickers and bows; the first win gives a BLOOM egg and a BLOOM energy card.
-- **Status:** designed in part; her body draft C, made of petals, and a little of an auto-reply in her voice (the owner, 2026-12-29); nothing built.
+- **Status:** designed in part; her body draft C, made of petals, and a little of an auto-reply in her voice (the owner, 2026-12-29). **In the players' game since build `2026-12-29i`** ("OUT OF OFFICE: build her"; shown her, "Push"), at level 7 ("OUT OF OFFICE: level 7"); a save that has BLOOM gets shards in place of the egg ("OUT OF OFFICE: shards instead"); her lines the agent's drafts ("OUT OF OFFICE: draft them").
 - **Source:** `CONVERSION.md` §15.
 
 ### 2026-12-28 — GLYPH's cards: real ruins behind the gem, and the shape of a card

@@ -8,7 +8,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-11-14, the balance targets** (build `2026-11-14t`; the owner: "Freeze the targets"): fixed at Brawler 79, Mage 44, Technician 35. Still open: SUNDEW at 69% of its target after its sting's buff, the Hornshell at 69%, the Rimestar and the Frost Maw at 74%, the Goo Proxy at 75% (the last three within a point or two of their bands). As it stood: **the balance targets move** (build `2026-11-14q`): a role's target is the middle score of its forms, so lifting some forms raises the target and others fall out of the band without changing (the Rimestar). The owner has not set fixed targets; until then a pass can chase its own tail. SUNDEW is at 55% of the Brawler target with its heal measured (about 8 a second): what lifts it is not decided.
 
-**Open 2026-12-29, tap an enemy, right for everyone** (`INSTINCT-BATTLES.md` "Pick the enemy first"; build `2026-12-29h`): the Crystal's line for it ("One more trick! Tap the egg itself, and every attack you've got for it comes up.", the agent's words, to approve); whether players already past battle 1 should be shown it once too; whether an energy card left in the hand should also keep END TURN small (it does not: it goes to the bank by itself); how the blink, the steel buttons and the "!" and "?" feel on an iPad.
+**Open 2026-12-29, tap an enemy, right for everyone** (`INSTINCT-BATTLES.md` "Pick the enemy first"; build `2026-12-29l`): the Crystal's line for it ("One more trick! Tap the egg itself, and every attack you've got for it comes up.", the agent's words, to approve); whether players already past battle 1 should be shown it once too; whether an energy card left in the hand should also keep END TURN small (it does not: it goes to the bank by itself); how the blink, the steel buttons and the "!" and "?" feel on an iPad.
 
 **Open 2026-12-29, tap an enemy, the second version** (`INSTINCT-BATTLES.md` "Pick the enemy first"; build `2026-12-29b`): how it feels on an iPad; whether it stays for good (it began as a trial); the agent's choices to confirm: no MODIFY card offered on an attack that only walks closer that round, those that can hit now standing first, the blue ring, the words said.
 
@@ -17,6 +17,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 **Open 2026-12-28, the menus' and cards' sounds** (`UI-STYLE.md` "Sounds"): which coin, disc and boot of the six each (1, 7 and 14 are the agent's), where each is heard, how loud over the music; whether a miss, a heal, the elements, the shop's buying, packs and evolving get sounds of their own (not asked for; attacks landing have theirs since `2026-12-28h`, Ultimates since `2026-12-28j`).
 
 **Open 2026-12-28, the title screen and the music** (`STARTUP.md`, `MUSIC.md`): whether both tracks are wholly the owner's own work (the repository and the game are public); a sound of its own for a loss; whether the small names at the title's bottom left stay; CHOMP's attack picture still has FROST MAW's old lighter mouth.
+
+**Open 2026-12-29, OUT OF OFFICE, BLOOM's robot** (in the players' game since build `2026-12-29i`; `CONVERSION.md` §15, *As built*): her lines and the clinic's about her (drafts); her decks and how readily she heals; the 60 shards; her spot; whether BLOOM's cards should wait for her win.
 
 **Open 2026-12-29, the new DUSTJAW** (`GROUND-LINE.md` §5.10; in the players' game since build `2026-12-29e`): the names HOOD CHOMP, BULLDOZE and DIGS IN; the provisional numbers listed there; whether he gets a map ability. *(Before: his redesign's interview, answered 2026-12-29, §3.1.)* **The roster's song** (`MUSIC.md`; live since build `2026-12-29c`): whether it is toned down enough, or too much.
 
@@ -257,7 +259,7 @@ The look and the species are **answered** and built. **Open:**
 - Does MEND coming back round after round make a fight drag? (Measured by script: no clear answer.) If so, REFILL comes off MEND first.
 - Does PERENNIAL come up late enough to be worth its 2 energy, and too much at 30%?
 - Is it clear that the pile waits for your taps, and that DONE ends it?
-- A BLOOM robot: interviewed 2026-12-28, OUT OF OFFICE, a hula hologram in the Casino (`CONVERSION.md` §15). Her body: draft C (2026-12-29). Open: her lines, decks, level and spot, and what beating her does in a save that already has BLOOM.
+- A BLOOM robot: interviewed 2026-12-28, OUT OF OFFICE, a hula hologram in the Casino (`CONVERSION.md` §15). Her body: draft C (2026-12-29). Built in `2026-12-29i`, level 7 (what is open now: the top of this page). Before: her lines, decks, level and spot, and what beating her does in a save that already has BLOOM.
 
 ## FLUX's cards, TRADE and NEVER HERE (2026-12-27, build `2026-11-17yr`; `CARD-REDESIGN.md` §6.7)
 ~~The list; TRADE's cards BURNED; one card from the discard pile a round, at its full price; NEVER HERE on ELSEWHERE's WATER cards too.~~ **Answered 2026-12-27: "Build", approved as listed.** To see in play:
