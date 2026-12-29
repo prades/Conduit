@@ -207,7 +207,7 @@ function _dlgSudsPic() {
     if (_dlgSuds) return _dlgSuds; if (typeof document === "undefined" || !document.createElement) return null; const im = _dlgImg("img/hud/robot-suds.png"); if (!im) return null;
     const cv = document.createElement("canvas"); cv.width = cv.height = 320; const g = cv.getContext && cv.getContext("2d"); if (!g) return null; g.drawImage(im, 0, 0, 320, 320); _dlgSoft(cv); return (_dlgSuds = cv);
 }
-// A CIRCUIT ROBOT's picture: the Carrier (img/hud/robot-carrier.png, from the robots' review sheet, design/robots/robots-draft1.png), its accents (robot-carrier-accent.png) washed in its style's colour; made once a colour
+// A CIRCUIT ROBOT's picture: the Carrier (img/hud/robot-carrier.png, taken from its 3D body, view3d/robot.js view3dCarrier: node design/robots/render-carrier.js img/hud 4 portrait), its accents (robot-carrier-accent.png) washed in its style's colour; made once a colour
 // GRAVEL's picture (img/hud/robot-gravel.png, taken from his 3D body, view3d/robot.js view3dGravel: node design/robots/render-gravel.js img/hud 4 portrait)
 let _dlgGravel = null;
 function _dlgGravelPic() {
@@ -229,8 +229,8 @@ function _dlgRobotPic(col, id) {
     if (id === "clinic_hit" || id === "clinic_stand") return _dlgBodyPic(id === "clinic_hit" ? "img/hud/robot-hit.png" : "img/hud/robot-stand.png");   // HIT AND STAND: their own, taken from their 3D bodies (js/clinic.js)
     if (_dlgRobots[col]) return _dlgRobots[col]; if (typeof document === "undefined" || !document.createElement) return null;
     const im = _dlgImg("img/hud/robot-carrier.png"), ac = _dlgImg("img/hud/robot-carrier-accent.png"); if (!im || !ac) return null;
-    const cv = document.createElement("canvas"), t = document.createElement("canvas"); cv.width = cv.height = t.width = t.height = 160; const g = cv.getContext("2d"), h = t.getContext("2d"); if (!g || !h) return null;
-    g.drawImage(im, 0, 0, 160, 160); h.drawImage(ac, 0, 0, 160, 160); h.globalCompositeOperation = "source-in"; h.fillStyle = col; h.fillRect(0, 0, 160, 160); g.drawImage(t, 0, 0); _dlgSoft(cv);
+    const cv = document.createElement("canvas"), t = document.createElement("canvas"); cv.width = cv.height = t.width = t.height = 320; const g = cv.getContext("2d"), h = t.getContext("2d"); if (!g || !h) return null;
+    g.drawImage(im, 0, 0, 320, 320); h.drawImage(ac, 0, 0, 320, 320); h.globalCompositeOperation = "source-in"; h.fillStyle = col; h.fillRect(0, 0, 320, 320); g.drawImage(t, 0, 0); _dlgSoft(cv);
     return (_dlgRobots[col] = cv);
 }
 const _dlgImgs = {};

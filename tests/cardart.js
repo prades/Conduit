@@ -19,6 +19,7 @@ const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
 const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const FLAT_MAKERS = (M => Object.keys(M).filter(m => M[m].flat))(new Function(rd('js/cardmakers.js') + '\n;return CARD_MAKERS')());   // (the makers whose cards have no product: NEWPEAK)
 
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -79,7 +80,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
       var fc = el.querySelector('.cd-art > .fc-card'), nmEl = el.querySelector('.fc-name'), nm = nmEl ? nmEl.textContent : null, c = Object.values(equipCards()).filter(function(x){ return nm && x.name === nm; })[0], fa = el.querySelector('.fc-art'), band = el.querySelector('.fc-band');
       var enGem = el.querySelector('.fc-card.ly-energy > .fc-art > img.fc-prod'), enMo = el.querySelector('.fc-card > .cd-en > .ew-w > .ew-mo'), elMatch = (el.className.match(/\\bel-([a-z]+)\\b/) || [, null])[1];   // (its world and its 3D gem: js/energygem.js)
       var elFromName = ((nm || '').match(/^(FIRE|ELECTRIC|ICE|FLUX|CORE|TOXIC|BLOOM|WATER|GROUND|ROCK|METAL)(?:\\s+ENERGY)?$/i) || [,''])[1].toLowerCase().replace('bloom', 'blossom');   // (\\b and \\s: this is in a template string)
-      return { energy: el.classList.contains('en'), enLayer: !!el.querySelector('.fc-card.ly-energy > .fc-face'), enSeen: !!enGem && getComputedStyle(enGem.parentNode).display !== 'none' && enGem.offsetWidth > 0, enWorld: Array.prototype.map.call(el.querySelectorAll('.fc-card > .cd-en > .ew-w > *'), function(x){ return x.className; }).join('|'), enGemSrc: enGem ? enGem.getAttribute('src') : '', enAnim: [enGem, enMo].map(function(x){ return x ? getComputedStyle(x).animationName : ''; }).join(' '), enState: [enGem, enMo].map(function(x){ return x ? getComputedStyle(x).animationPlayState : ''; }).join(' '), crystal: fa ? getComputedStyle(fa).display : '', enCls: el.classList.contains('en'), enEl: elMatch, cardEl: (c && c.el) ? c.el : (elFromName || null),
+      return { energy: el.classList.contains('en'), enLayer: !!el.querySelector('.fc-card.ly-energy > .fc-face'), enPic: (function(){ var x = el.querySelector('.fc-card.ly-energy > .fc-face'); return x ? getComputedStyle(x).backgroundImage : ''; })(), enSeen: !!enGem && getComputedStyle(enGem.parentNode).display !== 'none' && enGem.offsetWidth > 0, enWorld: Array.prototype.map.call(el.querySelectorAll('.fc-card > .cd-en > .ew-w > *'), function(x){ return x.className; }).join('|'), enGemSrc: enGem ? enGem.getAttribute('src') : '', enAnim: [enGem, enMo].map(function(x){ return x ? getComputedStyle(x).animationName : ''; }).join(' '), enState: [enGem, enMo].map(function(x){ return x ? getComputedStyle(x).animationPlayState : ''; }).join(' '), crystal: fa ? getComputedStyle(fa).display : '', enCls: el.classList.contains('en'), enEl: elMatch, cardEl: (c && c.el) ? c.el : (elFromName || null),
         name: nm, kind: c ? c.kind : null, match: c ? c.match : null, aura: c && c.aura ? c.aura.el : null, face: !!fc, parts: ['.fc-face', '.fc-art', '.fc-kind', '.fc-band', '.fc-name', '.fc-who', '.fc-fx', '.fc-foot', '.fc-frame'].filter(function(s){ return !el.querySelector(s); }),
         names: el.querySelectorAll('.fc-name').length, kinds: el.querySelectorAll('.fc-kind').length, texts: el.querySelectorAll('.fc-fx').length, bands: el.querySelectorAll('.fc-band').length, flat: fc ? getComputedStyle(fc).transform : '', perspective: getComputedStyle(el.querySelector('.cd-art')).perspective,
         tex: art(fa), texBg: fa ? getComputedStyle(fa).backgroundImage.indexOf('data:image/svg+xml') >= 0 : false, sym: !!el.querySelector('.fc-art .fc-sym > svg'), maker: (((el.querySelector('.fc-card.mk') || {}).className || '').match(/mk-(\\w+)/) || [])[1] || '', good: (function (i) { return i ? i.getAttribute('src') : ''; })(el.querySelector('.fc-art img')), rar: el.querySelectorAll('.fc-rar i.on').length, state: ((band && band.querySelector('small')) || {}).textContent || '', cls: el.className,
@@ -95,7 +96,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     _cdReveal = { pack: equipPackLast.pack, ids: equipPackLast.ids.slice(), fresh: equipPackLast.fresh.slice(), energy: (equipPackLast.energy || []).slice() }; cardsRender(true); await wait(200);   // a pack's reveal: its cards are cards too (its two and, since build 2026-11-09s, its two energy cards)
     var rc = measureCards('#cardsRoot .cr-overlay .cd-card'); out.revealCards = rc.length; out.cards = out.cards.concat(rc);
     out.under = $$('#cardsRoot .cd-card.en').filter(function(x){ return !x.closest('.cr-overlay'); }).map(function(x){ return ['.ew-gem', '.ew-mo', '.ew-bo'].map(function(s){ var n = x.querySelector('.cd-en ' + s); return n ? getComputedStyle(n).animationPlayState : '-'; }).join(' '); });   // (the SHOP's energy cards, under the reveal) _cdReveal = null; cardsRender(true); await wait(60);
-    out.enGems = await Promise.all($$('#cardsRoot .ly-energy img.fc-prod').map(function(i){ return (i.complete ? Promise.resolve() : new Promise(function(r){ i.addEventListener('load', r); i.addEventListener('error', r); setTimeout(r, 4000); })).then(function(){ return [i.getAttribute('src'), i.naturalWidth]; }); }));   // (every energy card's gem is a picture that loads)
+    out.enGems = await Promise.all($$('#cardsRoot .fc-card.ly-energy > .fc-face').map(function(x){ return new Promise(function(r){ var m = /url\\("?([^")]+)/.exec(getComputedStyle(x).backgroundImage), i = new Image(); i.onload = i.onerror = function(){ r([i.src, i.naturalWidth]); }; setTimeout(function(){ r([i.src, 0]); }, 4000); i.src = m ? m[1] : ''; }); }));   // (every energy card's artwork is a picture that loads)
     // every picture is one the browser can draw (the nine card faces, the eighteen backdrops, the crystal in each colour and the cube)
     var urls = []; ['fire', 'electric', 'ice', 'flux', 'core', 'toxic', 'brawler', 'mage', 'technician', 'spinelegged', 'mollusk', 'elemental', 'drone', 'jelly'].forEach(function(k){ urls.push(['c:' + k, cardArtUrl('c:' + k, function(){ return cardArtFaceSvg(k); })]); });
     ['fire', 'electric', 'ice', 'flux', 'core', 'toxic'].forEach(function(e){ ['brawler', 'mage', 'technician'].forEach(function(c){ urls.push(['f:' + e + ':' + c, cardArtUrl('f:' + e + ':' + c, function(){ return cardArtMixSvg(e, c); })]); }); urls.push(['gem:' + e, 'data:image/svg+xml,' + encodeURIComponent(cardArtGemSvg(cardArtElementColour(e)))]); });
@@ -232,7 +233,7 @@ function measure(w, h) {
     });
     await check('on a card the item takes the crystal\'s place, stands in front of the tilted card and rises past its top, hovering; on the collection\'s stage it is blown up', () => {
         const html = rd('game.html'), ui = rd('js/cardsui.js');
-        ok(/:is\(#cardsRoot, #cardPick, #cbFan(?:, #cbPile)?\) \.cd-card\.itemed \.cd-gem \{ display: none; \}/.test(html), 'the crystal stays under the item'); ok(/:is\(#cardsRoot, #cardPick, #cbFan(?:, #cbPile)?\) \.cd-item \{[^}]*top: -16px[^}]*animation: cdHover/.test(html), 'the item does not rise past the top (16 px since build l: it was too big), hovering');
+        ok(/:is\(#cardsRoot, #cardPick, #cbFan(?:, #cbPile)?(?:, #nrRoot)?\) \.cd-card\.itemed \.cd-gem \{ display: none; \}/.test(html), 'the crystal stays under the item'); ok(/:is\(#cardsRoot, #cardPick, #cbFan(?:, #cbPile)?(?:, #nrRoot)?\) \.cd-item \{[^}]*top: -16px[^}]*animation: cdHover/.test(html), 'the item does not rise past the top (16 px since build l: it was too big), hovering');
         ok(/#cardsRoot \.cd-stage \.cd-item \{[^}]*cdBlowItem/.test(html), 'the stage does not blow it up'); ok(/cardArtItemUrl\(c\)/.test(ui) && /"cd-item"/.test(ui), 'the card does not ask for its item');
     });
 
@@ -241,8 +242,8 @@ function measure(w, h) {
         const html = rd('game.html'), order = scriptOrder();
         ok(order.indexOf('js/cardart.js') > order.indexOf('js/cards.js') && order.indexOf('js/cardart.js') < order.indexOf('js/cardsui.js') && order.indexOf('js/cardart.js') < order.indexOf('js/commandcenter.js') && order.indexOf('js/cardart.js') < order.indexOf('js/party.js'), 'the order');
         ok(/"js\/cardart\.js": "CARD_ART"/.test(html), 'the boot check');
-        ok(/:is\(#cardsRoot, #cardPick, #cbFan(?:, #cbPile)?\) \.cd-slab \{[^}]*transform: rotateX\(6deg\) rotateY\(-16deg\)/.test(html), 'the tilt'); ok(!/#cardsRoot \.cd-side/.test(html), 'a 3D edge is back (Chrome draws it wrong under the list\'s scrolling)');
-        ok(/:is\(#cardsRoot, #cardPick, #cbFan(?:, #cbPile)?\) \.cd-tex \{[^}]*linear-gradient\(180deg[^}]*var\(--tex, none\)/.test(html), 'the texture under its veil'); ok(/:is\(#cardsRoot, #cardPick, #cbFan(?:, #cbPile)?\) \.cd-holo\.ghost \{[^}]*blur/.test(html), 'the hologram\'s shadow');
+        ok(/:is\(#cardsRoot, #cardPick, #cbFan(?:, #cbPile)?(?:, #nrRoot)?\) \.cd-slab \{[^}]*transform: rotateX\(6deg\) rotateY\(-16deg\)/.test(html), 'the tilt'); ok(!/#cardsRoot \.cd-side/.test(html), 'a 3D edge is back (Chrome draws it wrong under the list\'s scrolling)');
+        ok(/:is\(#cardsRoot, #cardPick, #cbFan(?:, #cbPile)?(?:, #nrRoot)?\) \.cd-tex \{[^}]*linear-gradient\(180deg[^}]*var\(--tex, none\)/.test(html), 'the texture under its veil'); ok(/:is\(#cardsRoot, #cardPick, #cbFan(?:, #cbPile)?(?:, #nrRoot)?\) \.cd-holo\.ghost \{[^}]*blur/.test(html), 'the hologram\'s shadow');
         for (const sel of ['#ccRoot .cc-card {', '#ccRoot.carousel #ccGrid .cc-card::before', '#ccRoot.carousel .cf-card::before', '#ccRoot.carousel .cf-art {', ':is(#squadBar, #ccSquadBox) .sb-slot {', '#ccRoot.carousel #ccSquadBox .sb-slot::before', 'body.corners #squadBar .sb-slot::before', '#squadFly .sf-card::before', '#radialPanel .rp-card {'])
             ok(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^}]*var\\(--tex, none\\)').test(html), sel + ' has no backdrop');
         ok(/#unitInfo \.ui-art\[class\*="cat-f-"\] \{[^}]*var\(--tex\)/.test(html), 'the INFO\'s picture has no backdrop');
@@ -264,25 +265,25 @@ function measure(w, h) {
             same(T.slabs, 0, 'a tilted slab on the cards screens');
             for (const c of T.cards) { ok(c.face, c.name + ' has no face'); same(c.parts.join(), '', c.name + ' lacks'); same([c.names, c.kinds, c.bands, c.texts].join(), '1,1,1,1', c.name + '\'s name, kind, band and effect'); same(c.flat, 'none', c.name + ' is tilted'); same(c.perspective, 'none', c.name + ' is under a perspective'); }
         });
-        await check('AN ENERGY CARD\'S 3D GEM (build 2026-11-12q, the owner\'s baked gems) on the frame of the company that printed it (2026-12-28, docs/CARD-MAKERS.md §4b, in place of 2026-11-12q\'s moving world): every energy card shows its own element\'s gem, seen, in the ENERGY layout, and carries an el-<element> class to match; no other card does; every gem is a picture that loads', async () => {
+        await check('AN ENERGY CARD\'S ARTWORK (2026-12-28, docs/CARD-MAKERS.md §4f, the owner: "they need to have actual artwork", in place of the baked gem on its company\'s frame): every energy card is its company\'s own picture of its element, in the ENERGY layout, no gem over it, and carries an el-<element> class to match; no other card does; every picture loads', async () => {
             const en = T.cards.filter(c => c.energy), other = T.cards.filter(c => !c.energy);
             ok(en.length >= 2, 'no energy cards measured: ' + en.length);
             for (const c of en) {
-                ok(c.enLayer && c.enCls && c.enSeen, c.name + '\'s frame and gem: ' + JSON.stringify([c.enLayer, c.enCls, c.enSeen]));
+                ok(c.enLayer && c.enCls && !c.enSeen, c.name + '\'s frame, and no gem: ' + JSON.stringify([c.enLayer, c.enCls, c.enSeen]));
                 ok(['fire', 'ice', 'electric', 'flux', 'core', 'toxic', 'blossom', 'water', 'ground', 'rock', 'metal'].includes(c.cardEl), c.name + '\'s element is not read from its name: ' + c.cardEl);
                 same(c.enEl, c.cardEl, c.name + ' has no el-' + c.cardEl + ' class (reads "' + c.enEl + '")');
-                ok(new RegExp('^img/cards/energy_' + c.cardEl + '\\.(png|webp)(\\?v=[0-9a-f]+)?$').test(c.enGemSrc), c.name + '\'s gem is not its element\'s picture: ' + c.enGemSrc);
+                ok(new RegExp('img/goods/frame-[a-z0-9]+-energy-' + c.cardEl + '\\.webp\\?v=[0-9a-f]{8}').test(c.enPic), c.name + '\'s picture is not its element\'s: ' + c.enPic);
                 same(c.enWorld, '', c.name + ' has the old moving world under its frame');
             }
             for (const c of other) { ok(!c.enLayer && !c.enCls, c.name + ' (not an energy card) has an energy layer'); ok(c.crystal !== 'none', c.name + ' lost its symbol box'); }
-            ok(T.enGems.length >= 2 && T.enGems.every(g => g[1] > 0), 'an energy card\'s gem does not load: ' + JSON.stringify(T.enGems));
+            ok(T.enGems.length >= 2 && T.enGems.every(g => g[1] > 0), 'an energy card\'s picture does not load: ' + JSON.stringify(T.enGems));
         });
         await check('every card of the game shows its maker\'s product in its maker\'s frame (js/cardmakers.js, 2026-12-25; the element, class and species textures it had till then are not under it); a Player card (out for now) and a test card have no maker: the plain face, a Player card with its symbol', () => {
             for (const c of T.cards) {
                 if (c.energy) continue;   // (an energy card's world is its picture: the check above)
                 // (since build 2026-11-17fk every equip card shows its symbol, js/cardicons.js; the owner, 2026-12-04, "update all the artwork"; a test card has none)
-                const plain = c.kind === 'player' || /^TEST /.test(c.name || ''); same(!!c.maker, !plain, c.name + ' (' + c.kind + ')\'s maker'); same(!!c.good, !plain, c.name + '\'s product: ' + c.good);
-                if (c.maker) { same(c.tex, '', c.name + '\'s old texture'); ok(/^img\/goods\/\w+\.webp\?v=[0-9a-f]{8}$/.test(c.good), c.name + '\'s product: ' + c.good); } else if (!/^TEST /.test(c.name || '')) ok(c.sym, c.name + ' has no symbol');
+                const plain = c.kind === 'player' || /^TEST /.test(c.name || ''); same(!!c.maker, !plain, c.name + ' (' + c.kind + ')\'s maker'); const flat = FLAT_MAKERS.indexOf(c.maker) >= 0; same(!!c.good, !plain && !flat, c.name + '\'s product: ' + c.good);   // (NEWPEAK's cards have none: its flat pyramid, docs/CARD-MAKERS.md §2c)
+                if (c.maker) { same(c.tex, '', c.name + '\'s old texture'); ok(flat || /^img\/goods\/\w+\.webp\?v=[0-9a-f]{8}$/.test(c.good), c.name + '\'s product: ' + c.good); } else if (!/^TEST /.test(c.name || '')) ok(c.sym, c.name + ' has no symbol');
             }
             ok(T.cards.some(c => c.kind === 'element') && T.cards.some(c => c.kind === 'class' && !c.aura) && T.cards.some(c => c.kind === 'player') && T.cards.some(c => c.kind === 'subclass'), 'not every kind was shown');
         });

@@ -139,7 +139,8 @@ function _suWait(list) {
         STARTUP.wake();
     });
 }
-function _suGo() { gameLoopStart(); }
+// THE TITLE SCREEN (js/title.js; the players' game): the clock waits for PLAY; without a title it starts at once, as ever
+function _suGo() { const t = typeof titleBegin === "function" ? titleBegin(gameLoopStart) : null; if (t) return t; gameLoopStart(); }
 const _SU_STEPS = [_suInit, _suWorld, _suValidate, _suFirstPicture, _suAssets, _suGo];
 
 // ── the sequence ──

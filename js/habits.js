@@ -51,7 +51,7 @@ function habitBlocked(t, src) {   // a block of t's held against a blow of the o
 // ── SHED ── (js/cardbattle.js: as its attack begins, before anything is struck, yours and a robot's)
 function habitShed(f) {   // true when it dropped one
     const r = _hbIs(f, "spinelegged") ? _hbRec(f) : null; if (!r) return false; r.shed = null; const H = _cbHolderOf(f), a = H.en.on.get(f); if (!a || !a.length) return false;
-    let i = a.findIndex(el => el !== f.element); if (i < 0) i = 0; const fr = H === _cb ? _cbEnNwOf(f) : null, el = a.splice(i, 1)[0]; if (fr) fr.splice(i, 1); if (!a.length) H.en.on.delete(f); if (fr) _cbEnNwSet(f, fr); H.en.used.push(el);
+    let i = a.findIndex(el => !energyIs(el, f.element)); if (i < 0) i = 0; const fr = H === _cb ? _cbEnNwOf(f) : null, el = a.splice(i, 1)[0]; if (fr) fr.splice(i, 1); if (!a.length) H.en.on.delete(f); if (fr) _cbEnNwSet(f, fr); H.en.used.push(el);
     r.shed = { k: _cwRoundKey(), el }; _hbSay(f, "SHED \u00b7 1 " + _cbDullName("energy", el) + " \u00b7 +" + Math.round((HABIT.shed - 1) * 100) + "%", "SHED +" + Math.round((HABIT.shed - 1) * 100) + "%", "#ffb36b"); return true;
 }
 function habitShedBack(f) {   // the attack did not go off after all: what it shed back on it
@@ -66,7 +66,7 @@ function habitDamageMult(source) {   // its blow, in its own attack (js/helpers.
 function habitReturn(H) {   // END TURN, and a robot's again as the round is over: how many came home
     const S = habitsOn(H) && H.en.spent; if (!S || S.r !== _cwRoundKey()) return 0; let n = 0;
     for (const f of _hbSide(H)) { if (habitOf(f) !== "elemental" || !f.element || f.element === ENERGY_NONE) continue; const r = _hbRec(f), k = _cwRoundKey(); if (r.back === k) continue;
-        for (const paid of S.L) { if (paid.f !== f || paid._un || paid.indexOf(f.element) < 0) continue; const el = cardPaidBack(H, paid, f.element); if (!el) continue; r.back = k; n++; _hbSay(f, "RETURN \u00b7 1 " + _cbDullName("energy", el) + " BACK INTO " + _hbDeck(H), "RETURN +1", "#bfe6ff"); break; } }
+        for (const paid of S.L) { if (paid.f !== f || paid._un || !paid.some(el => energyIs(el, f.element))) continue; const el = cardPaidBack(H, paid, f.element); if (!el) continue; r.back = k; n++; _hbSay(f, "RETURN \u00b7 1 " + _cbDullName("energy", el) + " BACK INTO " + _hbDeck(H), "RETURN +1", "#bfe6ff"); break; } }
     return n;
 }
 
@@ -90,7 +90,7 @@ function habitRoundEnd(H) {   // the round over, before anything lapses or is pu
         if (!habitPearl(f)) { const el = a.find(x => was[x] > 0); if (el) { r.pearl = el; _hbSay(f, "PEARL \u00b7 ITS " + _cbDullName("energy", el) + " NOW PAYS FOR " + HABIT.pearl, "PEARL", "#f4ecff"); } } r.held = _hbCounts(H, f); }
 }
 function habitPearlPays(f, n, ask) {   // may the pearl pay for 2 of a cost of n? (ask: { el, k }, the element a card asks, js/cardbattle.js _cbOwnAsk)
-    const p = n >= HABIT.pearl ? habitPearl(f) : null; return p && (!ask || ask.el === p || n - HABIT.pearl >= ask.k) ? p : null;
+    const p = n >= HABIT.pearl ? habitPearl(f) : null; return p && (!ask || energyIs(p, ask.el) || n - HABIT.pearl >= ask.k) ? p : null;
 }
 
 // ── SOAK UP ──

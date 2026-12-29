@@ -178,7 +178,7 @@ const CIRCUIT = {
     // NOT IN HERE (the owner, 2026-12-06, of the Experiment Lab's bay, too small for a battle to be laid out: "Hangs out, fights outside"): challenged where there is not `fightRoom` tiles of
     // open floor round it, a robot says so and leads the way to the nearest spot that has, and the battle starts there; after it, it walks back. The agent's numbers, provisional
     fightRoom: 3.5, leadPace: 0.05,
-    reward: { pack: "company" },   // a first win's booster pack (opened free): one of the six companies', an even chance (js/cards.js equipPackPrize; PACK 1 till then), or a pack's id
+    reward: { pack: "company" },   // a first win's booster pack (opened free): one of the companies', an even chance (js/cards.js equipPackPrize; PACK 1 till then), or a pack's id
     // A WIN'S EGG (the owner, 2026-12-13: "Followers, under 3", "All Carriers"; circuitEggWon below): given while you own fewer than `under` followers; its class your choice of `classes`; `line` a
     // Carrier's words with its box when the tutorial has none for it (the agent's, PROVISIONAL)
     // SUPERSEDED 2026-12-18 (the owner: "I don't think the carriers should give followers or eggs"; "No Carrier, tutorial kept"): `on` false, no Carrier gives an egg after the tutorial
@@ -434,6 +434,7 @@ function circuitStageBack() { for (const r of _ci.robots) if (r._stageBack) { r.
 // IN THE BATTLE IT STANDS BACK (the owner, 2026-12-04: "move the robot back behind the fire brawler"): once the battle has laid its fighters out on the squares, the robot walks to a free
 // square behind its own forms, on the line's far side from yours, facing the fight; when the battle is over it walks home and turns back. (The robot has no health and takes no part: it commands.)
 function _ciBehind(r) {
+    { const S = typeof battleStageRobotAt === "function" ? battleStageRobotAt() : null; if (S) return S; }   // (on THE BATTLE STAGE its place is the stage's own, clear of the names at the screen's edge: js/battlestage.js)
     const L = _cb.lay, ux = L.ux, uy = L.uy, mine = r.forms.filter(f => !f.dead).map(f => _cb.slots.get(f) || { x: f.x, y: f.y });
     let far = 0; for (const q of mine) far = Math.max(far, (q.x - L.mx) * ux + (q.y - L.my) * uy);
     const taken = new Set([..._cb.slots.values()].map(q => typeof cardHexKey === "function" ? cardHexKey(q.x, q.y) : q.x + "," + q.y)), px = -uy, py = ux;
@@ -541,7 +542,7 @@ function _ciEggLine() {
     const r = _ciEggRobot(); if (!r || typeof dialogueSay !== "function") return;
     const el = r.def.style, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), lv = circuitEggLevel(r), G = typeof CIRCUIT_TUTORIAL !== "undefined" && CIRCUIT_TUTORIAL.lines && CIRCUIT_TUTORIAL.lines.gift;
     dialogueSay(circuitSpeaker(r), (G && G[r.id]) || CIRCUIT.egg.line, { key: "circuit:egg:" + r.id, group: "circuit:egg", hold: true,
-        choices: CIRCUIT.egg.classes.map(role => ({ label: typeof roleLabel === "function" ? roleLabel(role) : role, sub: "◆ " + lab + " EGG · LV " + lv, col: r.col, fn: () => circuitEggChoose(role) })) });
+        choices: CIRCUIT.egg.classes.map(role => ({ label: typeof roleLabel === "function" ? roleLabel(role) : role, sub: "◆ " + lab + " EGG · LV " + lv, col: r.col, fn: () => typeof eggLookOpen === "function" ? eggLookOpen({ el, col: r.col, lv, roles: CIRCUIT.egg.classes, role, choose: circuitEggChoose }) : circuitEggChoose(role) })) });   // (THE EGG'S CLASS, CLOSE UP: js/circuittutorial.js)
 }
 // THE EGG CHOSEN: made as the tutorial's is (js/helpers.js spawnFollowerAtCrystal, of the Carrier's element and your class), levelled to your followers' average; it hops from the Carrier to you
 function circuitEggChoose(role) {
@@ -842,6 +843,7 @@ function _ciVsLeave() {
 }
 // for the 3D view (view3d/gamemap.js): each robot's place, turn, colour and how many of its capsules are full
 function circuitView() { return circuitOn() ? _ci.robots : null; }
+function circuitFoe() { const A = _ci.active; return A && A.battle && typeof _cb !== "undefined" && _cb.phase === "on" ? A.r : null; }   // (the robot you are battling now, or null: a Carrier's little one looks out only then, view3d/gameview.js peeker)
 
 // ── SUDS, WATER'S UNLOCK AND THE INSECTS (the owner, 2026-12-23) ──
 // Beating SUDS gives a water energy card on every win (circuitWon, as every robot gives its element's) and the first win unlocks WATER energy in the card shop's singles and in

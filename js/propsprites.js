@@ -176,6 +176,8 @@ if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.giftshop) for (const n of Ob
 if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.casino) for (const n of Object.keys(PROP_ATLAS.casino.cells)) PS_FAMILY[n.split(".")[0]] = "casino";
 // HIT AND STAND'S CLINIC (design/props/models/clinic.js; js/clinic.js): its door, the one table on the taped line, the garage and the ward
 if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.clinic) for (const n of Object.keys(PROP_ATLAS.clinic.cells)) PS_FAMILY[n.split(".")[0]] = "clinic";
+// NO REFUNDS' MACHINE (design/props/models/norefunds.js; js/norefunds.js): the old vending machine in Southwest Storage
+if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.norefunds) for (const n of Object.keys(PROP_ATLAS.norefunds.cells)) PS_FAMILY[n.split(".")[0]] = "norefunds";
 const _psIndex = {};
 function _psNames(fam) {   // the variants of a sheet, parsed: { kind: [{ name, dims, state, style }] }
     if (_psIndex[fam]) return _psIndex[fam];

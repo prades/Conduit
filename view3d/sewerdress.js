@@ -321,7 +321,7 @@ function sewerDress(w, lab) {
   const LIT_R = 3.5, lampD = (x, y) => { let d = 1e9; for (const L of lamps) d = Math.min(d, Math.hypot(L.cx - x, L.cy - y)); return d; }, litK = (x, y) => { const d = lampD(x, y); return d <= 1.5 ? 1 : d <= LIT_R ? 1 - 0.6 * (d - 1.5) / (LIT_R - 1.5) : 0; };
   // the wall faces: every dry tile's side onto a wall (a block of the band that is not a room's), in runs along each line at one floor height
   // (none behind HIT and STAND's furniture, design/props/models/clinic.js: a pipe would run across the workbench's tools and the cabinet's bottles)
-  const bare = new Set(); for (const p of Object.values(w.props || {})) if (p && p.s && p.s.fam === 'clinic' && p.s.bb) { const bb = p.s.bb; for (let x = Math.ceil(bb[0]); x <= Math.floor(bb[2]); x++) for (let y = Math.ceil(bb[1]); y <= Math.floor(bb[3]); y++) bare.add(K(x, y)); }
+  const bare = new Set(); for (const p of Object.values(w.props || {})) if (p && p.s && (p.s.fam === 'clinic' || p.s.fam === 'norefunds') && p.s.bb) { const bb = p.s.bb; for (let x = Math.ceil(bb[0]); x <= Math.floor(bb[2]); x++) for (let y = Math.ceil(bb[1]); y <= Math.floor(bb[3]); y++) bare.add(K(x, y)); }
   const faces = new Map();
   for (const k of cellAt.keys()) { if (!dry(k) || bare.has(k)) continue; const [cx, cy] = k.split(',').map(Number), fy = floorY.get(k);
     for (const [dx, dy] of DIRS) { const nk = K(cx + dx, cy + dy), b = w.band.get(nk); if (!b || b.header || !b.G || cellAt.has(nk) || w.roomAt(cx + dx, cy + dy)) continue;
@@ -435,6 +435,7 @@ function sewerDress(w, lab) {
     kitN.bankPlants = (kitN.bankPlants || 0) + 1; }
   // floor grates: on the stone, away from the walls and the water, now and then
   const grates = []; for (const k of cellAt.keys()) { const [cx, cy] = k.split(',').map(Number); if (!dry(k) || hsh(cx, cy, 13) > 0.035 || nearW(cx, cy, 3) || DIRS.some(([dx, dy]) => !cellAt.has(K(cx + dx, cy + dy))) || grates.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 5)) continue; grates.push([cx, cy]); const y = floorY.get(k) + 0.004;   // (not in clusters: one in five tiles of another at most)
+    (w.sewer.grates = w.sewer.grates || []).push([cx, cy]);   // (where they lie: the battle area's steam comes up out of its own, view3d/undergroundstage.js)
     quadAt(addTo(cellAt.get(k)), M.grate, [[cx - 0.38, y, cy + 0.38], [cx + 0.38, y, cy + 0.38], [cx + 0.38, y, cy - 0.38], [cx - 0.38, y, cy - 0.38]]); }
   // the pumps' housings as rusty tanks, on their own footprints (two side by side on a long one); the game's housing hidden
   w.g.updateMatrixWorld(true);

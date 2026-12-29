@@ -68,6 +68,8 @@ function undergroundApply(M) {
     for (const r of M.relays || []) if (Array.isArray(r.powers) && r.powers.includes(OLD)) r.powers = r.powers.map(id => id === OLD ? "sd_west_walk_n" : id);
     // THE CASINO'S BLACKJACK (docs/FACILITY-CIRCUIT.md §0; the owner, 2026-12-18): JACKPOT's counter is a station (js/casino.js STATION_KINDS.blackjack)
     if (M.props.some(p => p.id === "sd_casino_counter") && !M.stations.some(s => s.id === "st_casino_blackjack")) M.stations.push({ id: "st_casino_blackjack", room: "sd_nw_gallery", prop: "sd_casino_counter", kind: "blackjack" });
+    // NO REFUNDS (docs/FACILITY-CIRCUIT.md §0; the owner, 2026-12-28): the vending machine in Southwest Storage is a station (js/norefunds.js STATION_KINDS.no_refunds)
+    if (M.props.some(p => p.id === "sd_norefunds") && !M.stations.some(s => s.id === "st_no_refunds")) M.stations.push({ id: "st_no_refunds", room: "sd_sw_storage", prop: "sd_norefunds", kind: "no_refunds" });
     if (M.props.some(p => p.id === "sd_casino_roulette") && !M.stations.some(s => s.id === "st_casino_roulette")) M.stations.push({ id: "st_casino_roulette", room: "sd_nw_gallery", prop: "sd_casino_roulette", kind: "roulette" });   // (its wheel: js/casino.js STATION_KINDS.roulette)
     // THE HOLD'EM TABLE (docs/FACILITY-CIRCUIT.md §0; the owner, 2026-12-24: a table on the map in the casino, the game zooms into it, and the table is "the
     // actual table that they use for the game"): its own oval poker-table model (design/props/models/casino.js holdem_table.4x3) east of JACKPOT's counter,
@@ -109,6 +111,9 @@ function undergroundApply(M) {
         const L = BATTLE_STAGE_MAP; M.rooms.push(Object.assign({}, L.room, { polygon: L.room.polygon.map(q => q.slice()) })); M.interiors.push(Object.assign({}, L.interior));
         for (const k of ["portals", "connections", "props", "pickups", "floors", "decor"]) for (const e of L[k]) M[k].push(Object.assign({}, e, e.at ? { at: e.at.slice() } : {}));
         M._battleStage = true;
+        // THE UNDERGROUND'S BATTLE AREA, with it, where The Underground is in the map (js/facilitymap.js UNDER_STAGE_MAP)
+        if (typeof UNDER_STAGE_MAP !== "undefined" && M.rooms.some(r => r.id === "sd_purification")) { const U = JSON.parse(JSON.stringify(UNDER_STAGE_MAP)); for (const r of U.rooms) { M.rooms.push(r); M.interiors.push({ id: r.id, under: "arena", offset: U.offset.slice() }); }
+            for (const k of ["ramps", "props", "floors", "decor"]) for (const e of U[k]) M[k].push(e); M._underStage = true; }
     }
 
     // how far each room slides, in tiles: [x, y]. The hallway, the Lounge (the old lab's room) and the passage hold their ground (the hub); the others move away from them. The Experiment Lab (build 2026-11-13a),

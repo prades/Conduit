@@ -31,6 +31,7 @@ function serve() { return new Promise(res => { const s = http.createServer((q, r
         if (!ready) { console.log(e.form + ': the stage did not make it'); continue; }
         await pg.waitForTimeout(ULT.settle);
         // (the stage tries the dummy only where the Ultimate reaches as a hit does, next to it for a Technician: REEF PILLAR's wall needs a hex between them, so it is tried 2 and 3 hexes off too)
+        await pg.evaluate(() => { CARD_BATTLE.dice = false; if (typeof _dkSay === 'function') _dkSay = () => {}; if (typeof diceBattleEnd === 'function') diceBattleEnd(); });   // (no dice in the picture: their words, CALM FIRST and the like, came over it)
         const played = await pg.evaluate(() => (showcaseSelect('ult') && showcasePlay('ult')) || (function () {
             const u = _sc.subj; if (!u || !showcaseIdle() || typeof cardShapeFor !== 'function') return false;
             _cb.acted.clear(); _cb.cd.clear(); if (_cb.charge) _cb.charge.clear(); u.health = u.maxHealth; u.ultimateCharge = 100;

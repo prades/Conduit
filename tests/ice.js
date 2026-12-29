@@ -113,9 +113,9 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         const r = J(`(function(){ const { f, a } = __el([], []), R = _cb.rob, C = CARD_CHANCE.finish, n = () => _cbPileLeft(R), L = []; let k = n(); _cb.turn = { who: 'act', f }; cardFellHit(f, [C], a); L.push(k - n()); a.health = 0; k = n(); cardFellHit(f, [C], a); cardFellHit(f, [C], a); L.push(k - n(), (R.tc.gone || []).length); a.health = 1e6; return L.join(); })()`);
         same(r, '0,3,3', 'burned');
     });
-    check('BACKLASH: OVERLOADED 2.5 times and gone; no CHEAP', () => {
-        const r = J(`(function(){ const W = CARD_WAYS.backlash, C = cardWayCard('backlash', 'over'); return [!!W.cheap, C.mult, C.cond, cardWayCard('backlash', 'normal').mult].join(); })()`);
-        same(r, 'false,2.5,hit,2', 'its ways');
+    check('BACKLASH: twice as hard, one way to play it (NEWPEAK\'s since 2026-12-28: OVERLOAD stayed with GRUDGE HEAVY)', () => {
+        const r = J(`(function(){ const C = cardWayCard('backlash', 'over'); return [!!CARD_WAYS.backlash, C.mult, C.cond, cardWayCard('backlash', 'normal').mult].join(); })()`);
+        same(r, 'false,2,hit,2', 'its ways');
     });
     check('the two new cards can be owned, each with a maker, words, marks and a picture', () => {
         same(J(`['cold_case', 'deep_freeze'].map(id => [tacticIs(id), tacticType(id), cardMakerOf(id), !!CARD_INFO_TACTIC[id], !!IMG_GOODS[id], tacticCost(id), tacticElement(id)].join('/'))`).join(), 'true/modify/kelvin/true/true/0/ice,true/modify/kelvin/true/true/2/ice', 'new');

@@ -323,7 +323,9 @@ const SEWER_DUNGEON_MAP = {
         {"id":"sd_clinic_bench","room":"sd_ne_offices","shape":"rect","rect":[1090,50,1150,70],"status":"placed","kind":"garage_bench","note":"HIT's workbench and its tools on the wall"},
         {"id":"sd_clinic_drums","room":"sd_ne_offices","shape":"rect","rect":[1050,90,1070,110],"status":"placed","kind":"garage_drums","note":"HIT's oil drums and tyres"},
         {"id":"sd_clinic_cabinet","room":"sd_ne_offices","shape":"rect","rect":[1190,50,1230,70],"status":"placed","kind":"ward_cabinet","note":"STAND's medicine cabinet"},
-        {"id":"sd_clinic_bed","room":"sd_ne_offices","shape":"rect","rect":[1250,50,1290,70],"status":"placed","kind":"ward_bed","note":"STAND's bed, made"}
+        {"id":"sd_clinic_bed","room":"sd_ne_offices","shape":"rect","rect":[1250,50,1290,70],"status":"placed","kind":"ward_bed","note":"STAND's bed, made"},
+        {"id":"sd_norefunds","room":"sd_sw_storage","shape":"rect","rect":[370,790,390,810],"status":"placed","kind":"refresh_machine","note":"NO REFUNDS, the canteen's old vending machine: buys your cards, sells RE-FRESH cans"},
+        {"id":"sd_norefunds_crate","room":"sd_sw_storage","shape":"rect","rect":[350,790,370,810],"status":"placed","kind":"crate","note":"a crate beside him"}
     ],
     stations: [
 

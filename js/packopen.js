@@ -12,7 +12,7 @@
 // pack of the players' game); else its row of cards rises as before. One overlay in #cardsRoot; its listeners are the overlay's own and go with it. While it is up the world behind rests (js/game.js menuRests).
 // The room, the times, the sizes, the lights' colours, the card's back and the wrappers' art are the agent's, PROVISIONAL.
 const PACK_OPEN = {
-    light: { pack1: "#2ff0dc", series2: "#b06bff", double8: "#ffcf1a", grudge: "#ff6a24", motherwall: "#4fe6dc", morewatt: "#ff4fc0", kelvin: "#8fdcff", honeybane: "#a6e84a", elsewhere: "#a35bff" },   // the room's light, by pack
+    light: { pack1: "#2ff0dc", series2: "#b06bff", double8: "#ffcf1a", grudge: "#ff6a24", motherwall: "#ffc861", morewatt: "#ff4fc0", kelvin: "#8fdcff", honeybane: "#a6e84a", elsewhere: "#a35bff", newpeak: "#3fe0ae", glyph: "#f2f4ff" },   // the room's light, by pack
     rarity: ["#c3d2ee", "#c3d2ee", "#4fd2ff", "#ffd23a", "#ff5ad6", "#a98bff", "#8ffcff"],   // a rarity's light, by its bars (1 to 6)
     hot: 3,          // from this many bars a card is a LAST CARD: PRECISION
     W: 340, H: 476,  // a card's own size here, px (its face 225 x 315 drawn at 340 / 225)
@@ -28,7 +28,7 @@ function packOpenUp() { return !!_po; }
 function packOpenWarm() { if (typeof Image === "undefined" || typeof IMG_PACKS === "undefined") return; for (const n in IMG_PACKS) if (!_poWarm[n]) { const i = _poWarm[n] = new Image(); i.src = packSrc(n); } }
 function packOpenCan(rv) {
     if (typeof glassOn !== "function" || !glassOn() || typeof Element === "undefined" || !Element.prototype || typeof Element.prototype.animate !== "function" || typeof Animation === "undefined" || !("finished" in Animation.prototype) || typeof Promise === "undefined") return false;
-    if (!packHasArt(rv.pack) || !rv.ids.length) return false;
+    if (!packHasArt(rv.pack) || !(rv.ids.length || (_poTwo(rv) && (rv.energy || []).length))) return false;
     return rv.ids.every(id => typeof equipPackIsTactic === "function" && equipPackIsTactic(id)) && (!(rv.energy || []).length || (typeof energySacrificeOn === "function" && energySacrificeOn()));   // (nothing to EQUIP NOW)
 }
 
@@ -80,6 +80,12 @@ function _poCards(rv, later) {
     return Array.from(by).map(([id, n]) => { let have = typeof tacticOwned === "function" ? tacticOwned(_poTid(id)) : n; for (const q of later || []) have -= q.ids.filter(x => x === id).length * k; const c = equipPackCard(id); return { id, c, n, have: Math.max(n, have), bars: equipRarityBars(c) }; }).filter(x => x.c).sort((a, b) => a.bars - b.bars);
 }
 function _poEnergy(list) { const n = {}; for (const el of list) n[el] = (n[el] || 0) + 1; return Object.entries(n).sort((a, b) => b[1] - a[1]); }
+// GLYPH'S PACK: nothing but its TWO IN ONE energy cards, so they are its cards: face down, flipped one by one (`col`: its light, its first element's)
+function _poTwo(rv) { const p = equipPackById(rv.pack); return !!(p && p.energyOnly); }
+function _poPairs(rv, later) {
+    const by = new Map(); for (const el of rv.energy || []) by.set(el, (by.get(el) || 0) + 1);
+    return Array.from(by).map(([el, n]) => { let have = energyCount(el); for (const q of later || []) have -= (q.energy || []).filter(x => x === el).length; return { id: "energy:" + el, c: energyCardOf(el), n, have: Math.max(n, have), bars: 1, word: energyParts(el) ? "TWO IN ONE" : "ENERGY", col: energyColor(el) }; }).filter(x => x.c);
+}
 const _poCol = bars => PACK_OPEN.rarity[_poClamp(bars, 0, 6)];
 
 function _poCard(P, it, lite) {   // a card: its real face (js/cardface.js), its back, its light, its words. lite: the face alone (a whole box's)
@@ -88,8 +94,8 @@ function _poCard(P, it, lite) {   // a card: its real face (js/cardface.js), its
     const f = _poEl("po-f", "", flip); if (it.n > 1) f.appendChild(_poFace(it.c, "two")); f.appendChild(_poFace(it.c, ""));
     if (!lite && it.bars >= 2) { const m = typeof _cmFrameOf === "function" ? _cmFrameOf(_poTid(it.id)) : "", h = _poEl("po-holo", "<i></i>", f); if (m && typeof goodsSrc === "function") h.style.webkitMaskImage = h.style.maskImage = 'url("' + goodsSrc(m) + '")'; e._holo = h; }
     if (it.n > 1) _poEl("po-x", "×" + it.n, f);
-    const t = _poEl("po-tag", "", e); e._low = it.n > 1 ? 36 : 14;   /* (its words under it; under both of a pair) */ t.style.marginTop = e._low + "px"; t.appendChild(_cdEl("span", "po-rar", equipRarityLabel(it.c))); t.appendChild(it.have > it.n ? _cdEl("span", "po-have", "YOU HAVE " + it.have) : _cdEl("span", "po-new", "NEW"));
-    e.style.setProperty("--rc", _poCol(it.bars)); e.setAttribute("data-id", it.id); e._it = it; e._tag = t; e._flip = flip; if (lite) e._up = true; P.stage.appendChild(e); P.items.push(e); return _poPut(e, {});
+    const t = _poEl("po-tag", "", e); e._low = it.n > 1 ? 36 : 14;   /* (its words under it; under both of a pair) */ t.style.marginTop = e._low + "px"; t.appendChild(_cdEl("span", "po-rar", it.word || equipRarityLabel(it.c))); t.appendChild(it.have > it.n ? _cdEl("span", "po-have", "YOU HAVE " + it.have) : _cdEl("span", "po-new", "NEW"));
+    e.style.setProperty("--rc", it.col || _poCol(it.bars)); e.setAttribute("data-id", it.id); e._it = it; e._tag = t; e._flip = flip; if (lite) e._up = true; P.stage.appendChild(e); P.items.push(e); return _poPut(e, {});
 }
 function _poFace(c, cls) { const s = _cdCard(c, ""); s.classList.add("po-face"); if (cls) { s.classList.add(cls); s.setAttribute("aria-hidden", "true"); } for (const i of Array.from(s.querySelectorAll("img"))) i.loading = "eager"; return s; }   // (never lazy: a card face down is not "in view")
 function _poChip(P, el, n) {
@@ -131,12 +137,15 @@ function _poByHand(P) {
         P.drag = { stop: () => no(_PO_STOP), done,
             down: e => { on = { x: at(e), dir: 0 }; },
             move: e => { if (!on) return; const x = at(e); if (!on.dir) { if (Math.abs(x - on.x) < 9) return; on.dir = K.t > 0.02 ? K.dir : Math.sign(x - on.x); away(); }
-                const t = _poClamp(on.dir > 0 ? x / K.w : 1 - x / K.w, 0, 1); if (t > K.t) { _poTear(K, t, on.dir); _poSpark(P, K.e._p.x - K.w / 2 + _poClamp(x, 0, K.w), K.e._p.y - K.h / 2 + K.cutY, 2, [K.light, "#ffffff"], { a: -1.57, w: 1.1, v: 260, l: 0.6, z: 0.7 }); } if (K.t > 0.82) done(); },
+                const t = _poClamp(on.dir > 0 ? x / K.w : 1 - x / K.w, 0, 1); if (t > K.t) { _poTear(K, t, on.dir); if (t > 0.02) _poRip(K); _poSpark(P, K.e._p.x - K.w / 2 + _poClamp(x, 0, K.w), K.e._p.y - K.h / 2 + K.cutY, 2, [K.light, "#ffffff"], { a: -1.57, w: 1.1, v: 260, l: 0.6, z: 0.7 }); } if (K.t > 0.82) done(); },
             up: tap => { const w = on; on = null; if ((w && !w.dir && tap) || K.t > 0.45) done(); } };
     });
 }
+// its sounds (js/sfx.js sfxPack); the foil's once a pack, as the cut begins
+function _poSfx(id) { if (typeof sfxPack === "function") sfxPack(id); }
+function _poRip(K) { if (K.heard) return; K.heard = true; _poSfx("tear"); }
 async function _poTorn(P) {
-    const K = P.pack, from = K.t, t0 = _cdNow(), ms = P.calm ? 40 : 260 * (1 - from) + 60;
+    _poRip(P.pack); const K = P.pack, from = K.t, t0 = _cdNow(), ms = P.calm ? 40 : 260 * (1 - from) + 60;
     await new Promise((ok, no) => { const f = () => { if (P.over) return no(_PO_STOP); const q = _poClamp((_cdNow() - t0) / ms, 0, 1); _poTear(K, from + (1 - from) * q, K.dir); if (q < 1) requestAnimationFrame(f); else ok(); }; f(); });
     const strip = _poEl("po-strip", "", K.e); strip.style.height = K.cutY + "px"; for (const s of K.segs) strip.appendChild(s); K.slit.style.opacity = 0; K.open = true;
     strip.animate([{ transform: "none", opacity: 1 }, { transform: "translate(" + K.dir * K.w * 0.7 + "px," + -K.h * 0.5 + "px) rotate(" + K.dir * 70 + "deg)", opacity: 0 }], { duration: P.calm ? 1 : 620, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" });
@@ -169,18 +178,18 @@ async function _poRun(P) {
     // its energy flies out first, and is counted along the foot
     const co = !!P.of.maker, row = _poChipRow(P, chips, P.h - (wide ? co ? 66 : 46 : co ? 68 : 56), wide ? 0.9 : 0.85);
     chips.forEach((c, i) => { _poPut(c, { x: P.w / 2 - c.offsetWidth / 2, y: top + 20, s: 0.4, o: 0 }); c.style.zIndex = 8;
-        out.push(_poGo(P, c, { x: P.w / 2 + (i - (chips.length - 1) / 2) * 120 - c.offsetWidth / 2, y: Math.max(40, top - 60 - 20 * (i % 2)), s: 1, o: 1 }, 340, { delay: i * 90 }).then(() => _poGo(P, c, row[i], 420, { easing: "cubic-bezier(.5,0,.2,1)" })).then(() => _poSpark(P, row[i].x + 40, row[i].y, 6, [c._c, "#ffffff"], { v: 200, l: 0.5 }))); });
+        out.push(_poGo(P, c, { x: P.w / 2 + (i - (chips.length - 1) / 2) * 120 - c.offsetWidth / 2, y: Math.max(40, top - 60 - 20 * (i % 2)), s: 1, o: 1 }, 340, { delay: i * 90 }).then(() => _poGo(P, c, row[i], 420, { easing: "cubic-bezier(.5,0,.2,1)" })).then(() => { _poSfx("energy"); _poSpark(P, row[i].x + 40, row[i].y, 6, [c._c, "#ffffff"], { v: 200, l: 0.5 }); })); });
     // its cards rise out of it; it drops away
     cards.forEach((c, i) => out.push(_poGo(P, c, { y: K.e._p.y - K.h * 0.24 }, 460, { delay: 120 }).then(() => _poGo(P, c, stack(i), 420))));
     out.push(_poWait(P, 420).then(() => _poGo(P, K.e, { y: P.h + K.h, r: 5 }, 480, { easing: "cubic-bezier(.6,0,.9,.4)" }))); await Promise.all(out); K.e.remove();
     const side = (P.w - O.W * big) / 2, ts = wide ? _poClamp((side - 60) / 2 / O.W, 0.18, 0.46) : 0.24, left = Math.ceil((n - 1) / 2), tray = i => wide ? { x: i < left ? side / 2 + (i - (left - 1) / 2) * (O.W * ts + 18) : P.w - side / 2 + (i - left - (n - 2 - left) / 2) * (O.W * ts + 18), y: mid.y, s: ts, r: 0 } : { x: P.w / 2 + (i - (n - 1) / 2) * O.W * ts * 1.16, y: P.h - 160, s: ts, r: 0 };
     for (let i = 0; i < n; i++) {
-        const c = cards[i], it = c._it, hot = i === n - 1 && it.bars >= O.hot, col = _poCol(it.bars), y = mid.y + big * O.H / 2;
+        const c = cards[i], it = c._it, hot = i === n - 1 && it.bars >= O.hot, col = it.col || _poCol(it.bars), y = mid.y + big * O.H / 2;
         P.at = "card" + i;
         if (hot) { P.ov.classList.add("tense"); c.classList.add("hot"); _poSay(P, "LAST CARD", "TAP TO FLIP IT", y + 12); } else if (!i) _poSay(P, "TAP TO FLIP", "", y + 12);
         if (!i || hot) await _poTap(P); _poSay(P); c.style.zIndex = 12;
         if (hot) { await _poGo(P, c, { x: mid.x, y: mid.y + 8, s: big * 0.86, r: 0 }, 240); c.classList.remove("hot"); P.ov.classList.remove("tense"); }
-        const f = _poFlip(P, c, hot ? 620 : 380, hot ? 204 : 192), g = _poGo(P, c, { x: mid.x, y: mid.y, s: big, r: 0 }, hot ? 560 : 340, { easing: "cubic-bezier(.2,1.5,.4,1)" }); await _poWait(P, hot ? 300 : 170);
+        _poSfx(hot ? "rare" : "flip"); const f = _poFlip(P, c, hot ? 620 : 380, hot ? 204 : 192), g = _poGo(P, c, { x: mid.x, y: mid.y, s: big, r: 0 }, hot ? 560 : 340, { easing: "cubic-bezier(.2,1.5,.4,1)" }); await _poWait(P, hot ? 300 : 170);
         _poSpark(P, mid.x, mid.y, 6 + (it.bars - 1) * 34, [col, "#ffffff"], { v: 120 + it.bars * 240, sx: O.W * big * 0.4, sy: O.H * big * 0.4, l: 0.6 + it.bars * 0.2 }); if (it.bars >= O.hot) { _poWave(P, mid.x, mid.y, col); _poWave(P, mid.x, mid.y, "#ffffff", 900, 8); }
         await Promise.all([f, g]); _poTagOn(P, c, 1 / big); _poShine(P, c); for (let j = i + 1; j < n; j++) _poLet(_poGo(P, cards[j], stack(j - i - 1), 260));
         if (!i && n > 1) _poSay(P, "", "TAP FOR THE NEXT CARD", y + 48 + c._low * big);
@@ -222,10 +231,10 @@ function _poStart(ov, rv, skip) {
     P.clock = _poEl("po-clock", "", stage); P.hint = _poEl("po-hint off", "", stage); P.scrim = _poEl("po-scrim", "", stage); P.acts = _poEl("po-acts off", "", stage);
     const cv = document.createElement("canvas"); cv.className = "po-fx"; stage.appendChild(cv); P.cx = cv.getContext && cv.getContext("2d");
     if (rv.box && !rv.whole) stage.appendChild(_cdEl("div", "po-left", pack.name + " · " + rv.box.i + " OF " + rv.box.n)); P.skip = _cdEl("button", "po-act po-skip", "SKIP"); P.skip.type = "button"; _cdClick(P.skip, () => _poSkip(P)); stage.appendChild(P.skip);
-    const its = _poCards(rv, rv.whole ? [] : _cdRevealQueue); if (rv.whole) its.sort((x, y) => y.bars - x.bars); const light = _poCol(Math.max.apply(null, its.map(i => i.bars)));
+    const two = _poTwo(rv), its = (two ? _poPairs : _poCards)(rv, rv.whole ? [] : _cdRevealQueue); if (rv.whole) its.sort((x, y) => y.bars - x.bars); const light = two ? a : _poCol(Math.max.apply(null, its.map(i => i.bars)));
     const begin = () => {
         const r = stage.getBoundingClientRect(); P.w = Math.round(r.width) || (typeof innerWidth === "number" ? innerWidth : 1180); P.h = Math.round(r.height) || (typeof innerHeight === "number" ? innerHeight : 820); P.ox = r.left; P.oy = r.top; P.K = Math.min(1.5, (typeof devicePixelRatio === "number" && devicePixelRatio) || 1); cv.width = P.w * P.K; cv.height = P.h * P.K;
-        P.cards = its.map(it => _poCard(P, it, rv.whole)); P.cards.slice().reverse().forEach(c => stage.insertBefore(c, P.hint)); P.chips = _poEnergy(rv.energy || []).map(([el, n]) => _poChip(P, el, n));
+        P.cards = its.map(it => _poCard(P, it, rv.whole)); P.cards.slice().reverse().forEach(c => stage.insertBefore(c, P.hint)); P.chips = (two ? [] : _poEnergy(rv.energy || [])).map(([el, n]) => _poChip(P, el, n));
         P.ready = Promise.race([Promise.all(Array.from(ov.querySelectorAll("img")).filter(i => !i.complete).map(i => new Promise(ok => { i.onload = i.onerror = ok; })).concat([pack.id, "back"].map(n => { packOpenWarm(); const i = _poWarm[n]; return !i || i.complete ? 0 : new Promise(ok => { i.addEventListener("load", ok); i.addEventListener("error", ok); }); }))), new Promise(ok => setTimeout(ok, 2500))]);   // (its pictures, two and a half seconds at most)
         P.cards.forEach(c => { _poPut(c, { x: P.w / 2, y: P.h * 0.42, s: 0.4, o: 0 }); c.style.visibility = "hidden"; }); P.chips.forEach(c => _poPut(c, { x: P.w / 2, y: P.h * 0.7, o: 0 }));
         const end = skip || rv.whole; if (!end) _poPack(P, pack.id, light); else P.skip.classList.add("off");

@@ -217,7 +217,7 @@ let ccOpenTab = null, ccFilter = { element: null, role: null, kind: null, squad:
 const _ccCards = new Map();   // unit → its card element (updated in place, so a click is never lost to a redraw)
 
 function _ccEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function _ccClick(el, fn) { el.addEventListener("click", ev => { ev.stopPropagation(); fn(ev); }); }
+function _ccClick(el, fn) { el.addEventListener("click", ev => { ev.stopPropagation(); if (typeof sfxTap === "function") sfxTap(); fn(ev); }); }
 function _ccColour(id) { const e = (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).find(x => x.id === id); return e ? e.color : "#8aa0c8"; }
 function _ccElLabel(id) { const e = (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).find(x => x.id === id); return e ? e.label : String(id || "").toUpperCase(); }
 
@@ -335,7 +335,7 @@ function _ccDragMove(ev) {
         if (D.hold && !D.held) { if (Math.hypot(dx, dy) <= CC_DRAG.cancel) return; if (_ccGridScrolls()) { _ccDragStop(); return; } D.held = true; }   // (a finger that moves at once is scrolling the grid; with every card in sight there is nothing to scroll, so it lifts the card)
         if (Math.abs(dx) > CC_DRAG.cancel && Math.abs(dx) >= Math.abs(dy) && !D.held) { _ccDragStop(); return; }   // (across: the strip's scroll)
         if (!D.held && !(dy < -CC_DRAG.start && Math.abs(dy) > Math.abs(dx) * CC_DRAG.ratio)) return;
-        D.on = true;
+        D.on = true; if (typeof sfx === "function") sfx("lift");
         const r = D.card.getBoundingClientRect(), g = D.card.cloneNode(true); g.classList.add("gl-ghost"); g.classList.remove("sel"); g._unit = null; D.card.classList.add("gl-src");   // (the copy first: the card itself dims)
         g.style.width = r.width + "px"; g.style.height = r.height + "px"; D.ox = D.x0 - r.left; D.oy = D.y0 - r.top;
         const src = D.card.querySelector("canvas"), dst = g.querySelector("canvas"); if (src && dst) { try { dst.getContext("2d").drawImage(src, 0, 0); } catch (e) { /* its picture comes back with the next redraw */ } }
@@ -353,7 +353,7 @@ function _ccDragBlock(ev) { if (_ccDrag && (_ccDrag.on || !_ccGridScrolls()) && 
 function _ccDragUp(ev) {
     const D = _ccDrag; if (!D || (D.id !== undefined && ev.pointerId !== D.id)) return;
     const on = D.on, u = D.u, i = D.slot; _ccDragStop();
-    if (on) { _ccDragEnd = Date.now(); if (i >= 0) ccPutInSlot(u, i); else if (ccOpenTab) ccRender(); }
+    if (on) { _ccDragEnd = Date.now(); if (typeof sfx === "function") sfx(i >= 0 ? "modify" : "back"); if (i >= 0) ccPutInSlot(u, i); else if (ccOpenTab) ccRender(); }
 }
 function _ccDragCancel(ev) { const D = _ccDrag; if (!D || (D.id !== undefined && ev.pointerId !== D.id)) return; const on = D.on; _ccDragStop(); if (on && ccOpenTab) ccRender(); }
 function _ccDragStop() {

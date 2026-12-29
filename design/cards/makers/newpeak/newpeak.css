@@ -1,0 +1,3 @@
+.mk-newpeak { --gx: 11px; --gy: 23px; --nx: 17px; --t: #13231e; --t2: #00795c; --mk: #00946f; --pip: #c3d9d1; } .mk-newpeak .fc-name, .mk-newpeak .fc-mkn b { font-family: "MK Figtree", var(--neo-font); font-weight: 900; letter-spacing: -0.02em; text-transform: none; } .mk-newpeak .fc-name { color: #00694f; top: 169px; }
+.mk-newpeak .fc-low { top: 199px; right: 15px; bottom: 29px; } .mk-newpeak .fc-rar { left: 18px; bottom: 15px; } .mk-newpeak .fc-mkn { right: 15px; bottom: 11px; } .mk-newpeak .fc-mkn b { font-size: 12.5px; color: #00795c; } .mk-newpeak .fc-prod { top: 14px; }
+.mk-newpeak.ly-modify { --gy: 20px; } .mk-newpeak.ly-energy .fc-name { top: 246px; left: 0; right: 0; text-align: center; }

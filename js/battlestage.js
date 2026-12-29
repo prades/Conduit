@@ -38,7 +38,12 @@ const BATTLE_STAGE = {
     // it, `step` tiles apart and `rise` tiles of height each (as a level's height is, js/facilitymap.js), the last one's top the rim, where the arena's lamps and boulders stand round the circle.
     // Whoever stands off the field there (a robot behind its forms) stands on the step under it: battleStageLift. The agent's, provisional.
     bowl: { court: 4.9, step: 0.55, steps: 3, rise: 0.65 },
+    under: "#7d8884",            // the field's concrete in THE UNDERGROUND'S BATTLE AREA (docs/BATTLE-STAGE.md §4c)
     slots: [38, 90, 142, 218, 270, 322, 62, 118, 242, 298].map(d => d * Math.PI / 180),   // the angles round the field a piece may stand at, from the battle's line, in the order filled: none at the line's two ends (0 and 180), where the sides stand and a robot behind its forms
+    // WHERE A CIRCUIT ROBOT STANDS (2026-12-29; the owner: a Carrier's little one looks out "curiously at the battle", and behind its forms on the screen's right the robot stood under the enemies' names):
+    // behind its forms, `at` tiles from the field's middle (by the side of the screen it is on); where the camera has its side on the right, `down` degrees round the field toward the camera, under those names. No furniture at `clear`
+    // (degrees round from the line, toward the camera) then, so nothing stands on it or in front of it. The agent's, provisional.
+    robot: { at: { right: 5.4, left: 5.1 }, down: 34, clear: { right: [38, 62], left: [38] } },
 };
 const _bs = { hex: null, back: null, look: null, furn: [], flash: 0, stamp: 0, fights: 0 };
 
@@ -86,14 +91,15 @@ function battleStageLook(x, y) {
     const fl = F && F.floors ? F.floors.find(f => f.room === room) : null, kind = fl && (fl.style === "wood" || fl.style === "grate" || fl.style === "dirt") ? fl.style : "plate", colour = room && room.slice(0, 3) === "sd_" && fl && fl.colour ? fl.colour : null;
     const ar = room ? _bsArea(room, x, y) : null, label = ar ? ar.label : room && typeof facilityRoomName === "function" ? facilityRoomName(room) : room;
     const bowl = !!(F && room && (F.ramps || []).some(r => r.zone && r.zone.bowl && (r.rooms || []).includes(room)));   // (THE ARENA'S BOWL: its look on the stage, a rim of its rock round the field, 2026-12-13)
-    return { key: [room, kind, st.fa, st.fb, colour || "", bowl ? "bowl" : ""].join("|"), room, area: ar ? ar.id : null, label: label || null, kind, fa: st.fa, fb: st.fb, colour, bowl };
+    const under = !!room && room.slice(0, 3) === "sd_";   // (THE UNDERGROUND'S BATTLE AREA, the owner, 2026-12-28: beside a channel, Side Quest at its side; its own rooms in the 3D view, js/facilitymap.js UNDER_STAGE_MAP)
+    return { key: [room, kind, st.fa, st.fb, colour || "", bowl ? "bowl" : ""].join("|") + (under ? "|under" : ""), room, area: ar ? ar.id : null, label: label || null, kind, fa: st.fa, fb: st.fb, colour: under ? BATTLE_STAGE.under : colour, bowl, under };
 }
 
 // THE FURNITURE: pieces of the place's own furniture (the props standing in its area of the room, else in its room) round the field, for looks only. Each kind in turn (the area's most varied
 // first), a piece no longer than BATTLE_STAGE.big; each at one of the slots round the field (BATTLE_STAGE.slots), as near the field as it may be with BATTLE_STAGE.gap of floor between, inside the
 // room, its front to the field's middle. [{ id (the piece it copies), kind, x, y, face (radians, as the 3D view turns a piece), r (its outline's radius) }]
 function battleStageFurniture(look, turn) {   // (turn: radians the slots are turned by, so none is at the ends of the battle's line: its way, js/cardbattle.js _cbLayout)
-    const H = battleStageHexes(), F = _fp && _fp.F, R = F && F.byId ? F.byId.get(BATTLE_STAGE.room) : null; if (!H || !R || !look || !look.room) return [];
+    const H = battleStageHexes(), F = _fp && _fp.F, R = F && F.byId ? F.byId.get(BATTLE_STAGE.room) : null; if (!H || !R || !look || !look.room || look.under) return [];
     if (look.area) _bsArea(look.room, NaN, NaN);   // (the room's areas made, if they were not)
     const src = F.byId.get(look.room), polys = look.area && src && src._bsAreas ? src._bsAreas.find(a => a.id === look.area) : null;
     const mid = s => s.shape === "circle" && s.at ? [s.at[0], s.at[1]] : s.bb ? [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2] : null;
@@ -104,7 +110,8 @@ function battleStageFurniture(look, turn) {   // (turn: radians the slots are tu
     const c = H.centre, bx0 = R.bb[0] + 0.1, by0 = R.bb[1] + 0.1, bx1 = R.bb[2] - 0.1, by1 = R.bb[3] - 0.1, out = [];
     const clearOfField = (x, y, r) => H.cells.every(h => Math.hypot(h[0] - x, h[1] - y) >= r + 0.5 + BATTLE_STAGE.gap - 1e-6);
     const clearOfOthers = (x, y, r) => out.every(p => Math.hypot(p.x - x, p.y - y) >= p.r + r + 0.2);
-    const slots = BATTLE_STAGE.slots.slice(); let slot = 0;
+    const RS = typeof _ci !== "undefined" && _ci.active ? _bsRobotSide() : null, open = RS ? BATTLE_STAGE.robot.clear[RS.right ? "right" : "left"].map(d => RS.near * d * Math.PI / 180) : [];   // (a robot's battle: its place, and the floor in front of it, left open)
+    const slots = BATTLE_STAGE.slots.filter(a => !open.some(q => Math.cos(a - q) > 0.999)); let slot = 0;
     for (const s of order) {
         if (out.length >= BATTLE_STAGE.pieces || slot >= slots.length) break;
         const z = size(s), r = Math.hypot(z[0], z[1]) / 2;
@@ -127,6 +134,19 @@ function battleStageLift(x, y) {
     const c = _bs.hex.centre, B = BATTLE_STAGE.bowl, d = Math.hypot(x - c[0], y - c[1]); if (d < B.court - 0.05 || d > 12) return 0;
     return Math.min(B.steps, 1 + Math.floor((d - B.court + 0.05) / B.step)) * B.rise;
 }
+// THE ROBOT'S PLACE (js/circuit.js _ciBehind): { x, y, dir (to the field's middle) } on the stage, or null. The camera's side is the view's: the nearer of the two ways it can look across the line,
+// unless the battle settled it (view3d/gameview.js acrossTurn); from the way js/cardbattle.js gives, the enemy's side is on the screen's right, from the other on its left
+function _bsRobotSide() {   // { u: the line's way to the robot's side, near: +1 or -1, the way round the field toward the camera, right: on the screen's right }
+    const L = typeof _cb !== "undefined" ? _cb.lay : null; if (!L || typeof _cbCamDir !== "function") return null;
+    const w = a => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))), d = _cbCamDir(L), a0 = Math.PI / 4 - (typeof VIEW_TURN !== "undefined" ? VIEW_TURN : 0) * Math.PI / 2, right = L.dir !== undefined || w(d - a0) <= w(d + Math.PI - a0);
+    return { u: Math.atan2(L.uy, L.ux), near: right ? 1 : -1, right };
+}
+function battleStageRobotAt() {
+    if (!_bs.back || !_bs.hex) return null; const S = _bsRobotSide(); if (!S) return null;
+    const R = BATTLE_STAGE.robot, c = _bs.hex.centre, a = S.u + (S.right ? S.near * R.down * Math.PI / 180 : 0), x = c[0] + Math.cos(a) * R.at[S.right ? "right" : "left"], y = c[1] + Math.sin(a) * R.at[S.right ? "right" : "left"];
+    if (typeof facilityStandOk === "function" && !facilityStandOk(x, y)) return null;
+    return { x, y, dir: Math.atan2(c[1] - y, c[0] - x) };
+}
 // put one where it is to be (the battle's own way: js/cardbattle.js _cbLand)
 function _bsPut(a, x, y) {
     if (!a) return; a.x = x; a.y = y; a.targetX = x; a.targetY = y; if ("visualX" in a || (typeof player !== "undefined" && a === player)) { a.visualX = x; a.visualY = y; }
@@ -147,6 +167,8 @@ function battleStageEnter() {
     if (!_cb.lay) { battleStageLeave(true); return false; }
     if (typeof _cbSnap === "function") _cbSnap();
     _bs.furn = battleStageFurniture(look, Math.atan2(_cb.lay.uy, _cb.lay.ux));   // (the furniture once the line is laid out: none at its two ends, where a robot stands behind its forms)
+    if (look.under && _cb.lay.dir === undefined) _cb.lay.dir = Math.atan2(_cb.lay.ux, -_cb.lay.uy);   // (the camera's side settled, not left to the nearer turn of the map as you had it: the channel is ahead in every battle there)
+    _bs.away = typeof _cbCamDir === "function" ? _cbCamDir(_cb.lay) + Math.PI : 0;   // (the way the camera looks as it opens: THE UNDERGROUND'S channel is laid on that side)
     _bs.flash = 1;
     return true;
 }
@@ -169,7 +191,10 @@ function battleStageTick() { if (_bs.flash > 0) _bs.flash = Math.max(0, _bs.flas
 // FOR THE 3D VIEW (view3d/gamemap.js VIEW3D_GAME.stage; view3d/gameview.js): while a battle is on the stage, its look and its furniture (stamp: new each cut), else null
 function battleStageView() {
     if (!_bs.back || !_bs.look) return null; const H = battleStageHexes();
-    return { stamp: _bs.stamp, look: _bs.look, furniture: _bs.furn, centre: H ? H.centre : null, cells: H ? H.cells : null, room: BATTLE_STAGE.room, bowl: _bs.look.bowl ? BATTLE_STAGE.bowl : null };   // (bowl: THE ROUND COURT's ring steps, for the view)
+    return { stamp: _bs.stamp, look: _bs.look, furniture: _bs.furn, centre: H ? H.centre : null, cells: H ? H.cells : null, room: BATTLE_STAGE.room, bowl: _bs.look.bowl ? BATTLE_STAGE.bowl : null, under: _bs.look.under ? { away: _bs.away || 0 } : null };   // (bowl: THE ROUND COURT's ring steps, for the view)
 }
+function battleStageUnder() { return !!(_bs.back && _bs.look && _bs.look.under); }   // a battle in THE UNDERGROUND'S BATTLE AREA
+// what Side Quest watches there: whoever acts, else null; hot while the camera is on a big moment (an Ultimate, a combo, a knockout)
+function battleStageWatch() { const T = typeof _cb !== "undefined" ? _cb.turn : null, a = T ? (T.who === "act" ? T.f : T.who === "foe" ? T.a : null) : null, G = typeof _cb !== "undefined" ? _cb.big : null; return { actor: a && Number.isFinite(a.x) ? a : null, hot: !!G && G.until > _bsF() }; }
 // for the tests: the stage's state
 function battleStageState() { return { on: !!_bs.back, look: _bs.look, furniture: _bs.furn.slice(), flash: _bs.flash, back: _bs.back ? [_bs.back.x, _bs.back.y] : null, fights: _bs.fights, field: battleStageHexes() ? battleStageHexes().cells.length : 0 }; }

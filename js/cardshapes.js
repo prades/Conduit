@@ -505,7 +505,7 @@ function _csDrawWalk(V, D) {
     const br = 0.85 + 0.15 * Math.sin((typeof _cbF === "function" ? _cbF() : 0) * 0.12);   // (DRAG THE ROSTER PLATE TO MOVE, the owner: "it will light up all the tiles that the creature can go to": lit plainly, breathing a little)
     for (const c of sq) { quad(c[0], c[1], 0.08); ctx.globalAlpha = 0.38 * br; ctx.fill(); ctx.globalAlpha = 0.25; ctx.lineWidth = 7; ctx.stroke(); ctx.globalAlpha = 0.95; ctx.lineWidth = 2.5; ctx.stroke(); }   // (a wide faint stroke under the line for its glow: no shadowBlur, too dear on an old iPad, tests/effectsplan.js)
     if (D.picked) { const s = typeof _cbSq === "function" ? _cbSq(D.f) : [D.f.x, D.f.y], h = typeof cardHex === "function" ? cardHex(s[0], s[1]) : s; ctx.globalAlpha = 1; ctx.strokeStyle = "#ffe733"; ctx.lineWidth = 3; quad(h[0], h[1], 0.02); ctx.stroke(); }   // (picked by a tap: its own hex ringed gold)
-    if (T) { const ok = sq.some(c => _csK(c[0], c[1]) === _csK(T[0], T[1])); ctx.globalAlpha = ok ? 1 : 0.55; ctx.strokeStyle = ok ? "#ffe733" : "#ff4a3a"; ctx.lineWidth = 3; quad(T[0], T[1], 0.02); ctx.stroke(); if (ok) { ctx.globalAlpha = 0.35; ctx.fillStyle = "#ffe733"; ctx.fill(); } }
+    if (T) { const ok = !!D.foe || sq.some(c => _csK(c[0], c[1]) === _csK(T[0], T[1]));   /* (D.foe: over an enemy, letting go attacks it) */ ctx.globalAlpha = ok ? 1 : 0.55; ctx.strokeStyle = ok ? "#ffe733" : "#ff4a3a"; ctx.lineWidth = 3; quad(T[0], T[1], 0.02); ctx.stroke(); if (ok) { ctx.globalAlpha = 0.35; ctx.fillStyle = "#ffe733"; ctx.fill(); } }
     ctx.restore();
 }
 // THE FOLLOWER A CARD GOES ONTO (js/cardbattle.js cardBattleOnto; the owner, 2026-12-18: "that creature tab or tile lights up"): its hex filled and outlined, gold when it can take the card, red

@@ -1,37 +1,96 @@
 // THE CIRCUIT'S ROBOT, THE CARRIER (view3d/robot.js; docs/FACILITY-CIRCUIT.md §2.1). The owner, 2026-12-04, of draft 1's four robots (design/robots/robots-draft1.png): "I like the carrier"; then
-// "All Carriers, each in its style's colour". A squat six-sided drum on four short legs, pale laminate, a band and an eye bar in its style's colour, its three hex capsules (what its creatures pop out
-// of) standing in a ring under a glass dome on its top, an antenna with a lit tip. Built as the draft built it (design/robots/robots-draft1.js carrier), with materials of its own here (the props' style
-// kit is not in the view's scope). A tile is 1; its front is +z; it stands on y = 0.
-//   view3dCarrier(T, accentHex) -> { holder, cores: [the three capsules' lit cores], setFull(n) (n of the three still holding a creature: the others' cores dark) }
+// "All Carriers, each in its style's colour". A LITTLE ROVER since 2026-12-29 (the owner: "I want to make the carriers polished up a little bit. They don't need to have faces"; "It needs to look like
+// a Mars Rover [...] in the slightest sense [...] little tools and stuff on the sides maybe look a little bit like R2-D2 I like the wheels that the Mars Rover has"; "the followers need to be the actual
+// top of these little nodes that are on top of the robot"): a round pale barrel with panels and a band in its style's colour, on six treaded wheels hung from two rocker arms; a folding arm with a drill
+// on its right, a small dish and a rack of tools on its left, a finned power pack behind; no face, a plate with three lamps. ON TOP, THREE SOCKETS, EACH WITH AN UNEVOLVED FOLLOWER SAT DOWN IN IT: the
+// follower's own glass is the top of the socket. It was a six-sided drum on four legs, an eye bar, three hex capsules under a dome. Every proportion the agent's, PROVISIONAL.
+// A tile is 1; its front is +z; it stands on y = 0.
+//   view3dCarrier(T, accentHex) -> { holder, cores, setFull(n) (n of the three whose fighting creature is still aboard: the others' lights dark), moving (kept apart when the view joins the rest),
+//     tick(frame, walked), cases: [{ x, z, y (where a follower's feet are, sat in its socket), top (its feet on the rim), a (the way outward) }], peek(p) (what view3dPeek says of this moment, or null) }
+const CARRIER_NEST = { ring: 0.19, r: 0.142, rim: 0.7, egg: 0.33, sunk: 0.86 };   // (its sockets: how far from the middle, their size, their rim's height; the followers' size, in the egg model's units, and how far its feet are under the rim when it sits)
 function view3dCarrier(T, acc) {
-  const lin = hex => new T.Color(hex).convertSRGBToLinear();
+  const lin = hex => new T.Color(hex).convertSRGBToLinear(), PI = Math.PI, N = CARRIER_NEST;
   const std = (hex, metal, rough) => { const m = new T.MeshStandardMaterial({ metalness: metal, roughness: rough }); m.color = lin(hex); return m; };
   const glow = (hex, k) => { const m = new T.MeshBasicMaterial({ toneMapped: false }); m.color = lin(hex); if (k != null && k !== 1) m.color.multiplyScalar(k); return m; };
-  const laminate = std('#dbeaee', 0.05, 0.45), graphite = std('#1c2027', 0.7, 0.45), rubber = std('#0c0e12', 0.1, 0.85), steel = std('#8a929e', 0.9, 0.35), band = std(acc, 0.3, 0.4);
-  const glass = new T.MeshStandardMaterial({ color: lin('#cfe6ff'), transparent: true, opacity: 0.28, metalness: 0, roughness: 0.04, depthWrite: false });
-  const glassTint = new T.MeshStandardMaterial({ color: lin('#8fe3f0'), transparent: true, opacity: 0.4, metalness: 0, roughness: 0.05, depthWrite: false });
-  const lit = glow(acc, 1), dark = std('#2a3038', 0.4, 0.6);
-  const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
-  const hexCyl = (r, h, m) => new T.Mesh(new T.CylinderGeometry(r, r, h, 6), m);
-  const holder = new T.Group(), cores = [];
-  for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2, x = Math.cos(a) * 0.3, z = Math.sin(a) * 0.3;   // its four short legs
-    const leg = cbox(0.07, 0.3, 0.07, 0.012, graphite); leg.rotation.z = -Math.cos(a) * 0.35; leg.rotation.x = Math.sin(a) * 0.35; holder.add(at(leg, x, 0.15, z));
-    holder.add(at(hexCyl(0.06, 0.04, rubber), x * 1.15, 0.02, z * 1.15)); }
-  holder.add(at(hexCyl(0.36, 0.28, laminate), 0, 0.42, 0));        // the drum
-  holder.add(at(hexCyl(0.37, 0.05, band), 0, 0.3, 0));             // its band, in its style's colour
-  holder.add(at(hexCyl(0.33, 0.04, graphite), 0, 0.58, 0));         // its top
-  for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + Math.PI / 6, k = 1.35, c = new T.Group();   // the three capsules
-    c.add(at(hexCyl(0.075 * k, 0.03 * k, graphite), 0, 0.115 * k, 0)); c.add(at(hexCyl(0.075 * k, 0.03 * k, graphite), 0, -0.115 * k, 0));
-    const gl = hexCyl(0.068 * k, 0.2 * k, glassTint); gl.userData.noInk = true; c.add(gl);
-    const core = new T.Mesh(new T.OctahedronGeometry(0.04 * k, 0), lit); core.scale.set(1, 1.5, 1); core.userData.noInk = true; c.add(core); cores.push(core);
-    holder.add(at(c, Math.cos(a) * 0.17, 0.72, Math.sin(a) * 0.17)); }
-  const dome = new T.Mesh(new T.SphereGeometry(0.3, 6, 6, 0, Math.PI * 2, 0, Math.PI / 2), glass); dome.userData.noInk = true; holder.add(at(dome, 0, 0.6, 0));
-  const eye = cbox(0.26, 0.05, 0.02, 0.006, lit); eye.userData.noInk = true; holder.add(at(eye, 0, 0.44, 0.32));
-  holder.add(at(new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.25, 6), steel), 0.18, 0.95, -0.12));   // its antenna
-  const tip = new T.Mesh(new T.SphereGeometry(0.025, 8, 6), lit); tip.userData.noInk = true; holder.add(at(tip, 0.18, 1.08, -0.12));
-  holder.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  const setFull = n => { cores.forEach((c, i) => { c.material = i < n ? lit : dark; }); };
-  return { holder, cores, setFull };
+  const pale = std('#e6eef0', 0.05, 0.42), shade = std('#b3c0c7', 0.15, 0.5), graphite = std('#20252d', 0.6, 0.45), tread = std('#57606b', 0.35, 0.55), steel = std('#97a1ac', 0.55, 0.35), gold = std('#d8b26a', 0.35, 0.4), band = std(acc, 0.25, 0.42);
+  const glass = new T.MeshStandardMaterial({ color: 0xb4d8ff, transparent: true, opacity: 0.4, metalness: 0, roughness: 0.02, depthWrite: false }), shine = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false });
+  const lit = glow(acc, 1), dark = std('#39414b', 0.4, 0.6);
+  const at = (m, x, y, z) => { m.position.set(x, y, z); return m; }, noInk = m => { m.userData.noInk = true; return m; };
+  const cyl = (a, b, h, m, n) => new T.Mesh(new T.CylinderGeometry(a, b, h, n || 24), m), ring = (r, t, m, n) => new T.Mesh(new T.TorusGeometry(r, t, 8, n || 28), m), flat = o => { o.rotation.x = PI / 2; return o; };
+  const V = (x, y, z) => new T.Vector3(x, y, z), rod = (a, b, r, m) => { const d = V(...b).sub(V(...a)), o = cyl(r, r, d.length(), m, 8); o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return o; };
+  const holder = new T.Group(), rig = new T.Group(), axles = [], cores = [], lamps = [], rings = [], nests = [], cases = []; holder.add(rig);
+  // THE WHEELS: six, wide and treaded, metal tyres round pale spokes; the two of a pair turn together. On each side a rocker arm from the body to the front wheel and to a second arm that carries the other two
+  const WR = 0.105, WX = 0.385, ZS = [0.31, 0.005, -0.29];
+  for (const z of ZS) { const ax = at(new T.Group(), 0, WR, z); holder.add(ax); axles.push(ax);
+    for (const s of [-1, 1]) { const w = at(new T.Group(), s * WX, 0, 0); ax.add(w); const side = o => { o.rotation.z = PI / 2; return o; };
+      const tyre = new T.Mesh(new T.CylinderGeometry(WR - 0.007, WR - 0.007, 0.105, 22, 1, true), tread); tyre.material.side = T.DoubleSide; w.add(side(tyre)); for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2, g = cbox(0.108, 0.012, 0.016, 0.003, graphite); g.rotation.x = -a; w.add(at(g, 0, Math.cos(a) * (WR - 0.005), -Math.sin(a) * (WR - 0.005))); }
+      for (const e of [-1, 1]) { const r = ring(WR - 0.009, 0.008, steel, 22); r.rotation.y = PI / 2; w.add(at(r, e * 0.05, 0, 0)); }
+      for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2, sp = cbox(0.028, WR * 0.8, 0.022, 0.005, pale); sp.rotation.x = a; w.add(at(sp, s * 0.026, Math.cos(a) * WR * 0.45, Math.sin(a) * WR * 0.45)); }
+      w.add(at(side(cyl(0.034, 0.034, 0.07, band, 12)), s * 0.02, 0, 0)); } }
+  for (const s of [-1, 1]) { const X = s * 0.305, P = [X, 0.33, 0.06], Q = [X, 0.235, -0.14]; holder.add(rod(P, [X, 0.255, 0.27], 0.022, steel), rod([X, 0.255, 0.27], [X, WR, ZS[0]], 0.022, steel), rod(P, Q, 0.022, steel), rod(Q, [X, WR, ZS[1]], 0.019, steel), rod(Q, [X, WR, ZS[2]], 0.019, steel));
+    for (const [p, r] of [[P, 0.042], [Q, 0.034], [[X, 0.255, 0.27], 0.03]]) { const j = cyl(r, r, 0.05, graphite, 12); j.rotation.z = PI / 2; holder.add(at(j, ...p)); } for (const z of ZS) { const h = cyl(0.02, 0.02, 0.07, steel, 8); h.rotation.z = PI / 2; holder.add(at(h, s * 0.325, WR, z)); } }
+  // THE BARREL: a dark belly, its colour's band, the pale body with panels let into it, a rounded shoulder and a dark deck
+  rig.add(at(cyl(0.3, 0.24, 0.07, graphite), 0, 0.255, 0)); rig.add(at(cyl(0.315, 0.315, 0.035, band), 0, 0.305, 0)); rig.add(at(cyl(0.305, 0.305, 0.22, pale), 0, 0.43, 0)); rig.add(at(flat(ring(0.305, 0.011, shade)), 0, 0.54, 0));
+  { const L = new T.Mesh(new T.LatheGeometry([[0.309, 0], [0.33, 0.012], [0.338, 0.04], [0.33, 0.066], [0.3, 0.082], [0, 0.082]].map(p => new T.Vector2(p[0], p[1])), 30), pale); rig.add(at(L, 0, 0.548, 0)); rig.add(at(cyl(0.3, 0.3, 0.014, graphite), 0, 0.634, 0)); }
+  const panel = (a, y, w, h, m, r) => { const p = cbox(w, h, 0.02, 0.008, m); p.rotation.y = a; rig.add(at(p, Math.sin(a) * (r || 0.301), y, Math.cos(a) * (r || 0.301))); return p; };
+  for (const s of [-1, 1]) { panel(s * 0.62, 0.43, 0.1, 0.17, band); panel(s * 1.02, 0.465, 0.08, 0.1, shade); for (const y of [0.36, 0.38]) panel(s * 1.02, y, 0.08, 0.008, graphite, 0.305); panel(s * 2.2, 0.43, 0.12, 0.17, shade); panel(s * 2.2, 0.46, 0.08, 0.05, band, 0.307); }
+  // its plate, no face: three lamps, one a socket, over a little hatch
+  panel(0, 0.47, 0.17, 0.09, graphite); panel(0, 0.374, 0.13, 0.05, shade); panel(0, 0.374, 0.05, 0.012, graphite, 0.309); for (let i = 0; i < 3; i++) { const l = noInk(cyl(0.018, 0.018, 0.012, lit, 10)); l.rotation.x = PI / 2; rig.add(at(l, (i - 1) * 0.05, 0.47, 0.315)); lamps.push(l); }
+  // THE ARM, folded at its right side: a shoulder, two bars, a turret with a drill and a claw (it fidgets: tick)
+  const arm = at(new T.Group(), -0.345, 0.5, 0.1), fore = new T.Group(); rig.add(arm); { const j = cyl(0.045, 0.045, 0.08, graphite, 14); j.rotation.z = PI / 2; arm.add(j); arm.add(rod([-0.03, 0, 0], [-0.045, 0.03, -0.23], 0.024, pale)); fore.position.set(-0.045, 0.03, -0.23); arm.add(fore);
+    const e = cyl(0.036, 0.036, 0.07, band, 12); e.rotation.z = PI / 2; fore.add(e); fore.add(rod([-0.035, 0, 0], [-0.045, -0.035, 0.3], 0.02, pale)); const tu = cyl(0.05, 0.05, 0.075, graphite, 10); tu.rotation.z = PI / 2; fore.add(at(tu, -0.045, -0.04, 0.33));
+    const dr = cyl(0.004, 0.022, 0.1, gold, 8); dr.rotation.x = PI / 2; fore.add(at(dr, -0.045, -0.055, 0.42)); for (const s of [-1, 1]) fore.add(rod([-0.045 + s * 0.02, -0.005, 0.36], [-0.045 + s * 0.032, 0.02, 0.425], 0.009, steel)); }
+  // its left side: a small dish on a post, a rack with two canisters and a long spanner
+  const dish = at(new T.Group(), 0.325, 0.56, 0.12); rig.add(dish); { dish.add(rod([0, 0, 0], [0.03, 0.1, 0], 0.013, steel)); const h = at(new T.Group(), 0.04, 0.125, 0); h.rotation.set(0.6, 0.7, 0); dish.add(h);
+    const bowl = new T.Mesh(new T.LatheGeometry([[0, 0], [0.04, 0.006], [0.075, 0.024], [0.095, 0.05]].map(p => new T.Vector2(p[0], p[1])), 18), pale); bowl.material = pale.clone(); bowl.material.side = T.DoubleSide; bowl.rotation.x = PI / 2; h.add(bowl); h.add(at(ring(0.095, 0.007, band, 20), 0, 0, 0.05)); h.add(rod([0, 0, 0], [0, 0, 0.075], 0.006, steel)); h.add(at(noInk(new T.Mesh(new T.SphereGeometry(0.014, 8, 6), lit)), 0, 0, 0.08)); }
+  rig.add(at(cbox(0.05, 0.06, 0.24, 0.012, graphite), 0.33, 0.42, -0.1)); for (const [z, m] of [[-0.03, gold], [-0.115, steel]]) { rig.add(at(cyl(0.033, 0.033, 0.15, m, 14), 0.372, 0.44, z)); rig.add(at(cyl(0.02, 0.026, 0.03, graphite, 12), 0.372, 0.53, z)); }
+  { const w = at(new T.Group(), 0.372, 0.45, -0.195); w.rotation.x = 0.12; rig.add(w); w.add(cbox(0.018, 0.2, 0.026, 0.006, steel)); const o = ring(0.026, 0.011, steel, 14); o.rotation.y = PI / 2; w.add(at(o, 0, 0.12, 0)); }
+  // behind: its power pack, canted up, with cooling fins
+  { const p = at(new T.Group(), 0, 0.45, -0.33); p.rotation.x = 0.35; rig.add(p); const b = cyl(0.075, 0.075, 0.2, graphite, 14); b.rotation.z = PI / 2; p.add(b); for (let i = 0; i < 5; i++) { const f = cyl(0.1, 0.1, 0.012, i === 2 ? band : steel, 8); f.rotation.z = PI / 2; p.add(at(f, (i - 2) * 0.042, 0, 0)); } }
+  // THE SOCKETS, one at the front and two behind, and THE FOLLOWER SAT IN EACH, its glass the socket's top: the egg's own shape (design/evolutions/forms29.js _eggG 'clear': the glass, the lit hoop, the
+  // crystal, the cap), here only what shows, so the real one takes its place unseen when it gets up (view3d/gameview.js peeker)
+  const prof = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * PI; prof.push(new T.Vector2(Math.sin(a) * (0.3 + 0.06 * Math.sin(a)), (0.5 - Math.cos(a) * 0.5) * 1.2)); }
+  for (let i = 0; i < 3; i++) { const a = i * PI * 2 / 3 + PI / 2, x = Math.cos(a) * N.ring, z = Math.sin(a) * N.ring, c = at(new T.Group(), x, 0, z); c.rotation.y = PI / 2 - a; rig.add(c);
+    c.add(at(new T.Mesh(new T.CylinderGeometry(N.r - 0.006, N.r + 0.012, N.rim - 0.63, 6, 1, true), pale), 0, (N.rim + 0.63) / 2, 0)); const lip = new T.Mesh(new T.RingGeometry(N.r - 0.036, N.r - 0.004, 6), band); lip.rotation.set(-PI / 2, 0, PI / 6); c.add(at(lip, 0, N.rim, 0)); const well = noInk(new T.Mesh(new T.CircleGeometry(N.r - 0.03, 6), lit)); well.rotation.set(-PI / 2, 0, PI / 6); c.add(at(well, 0, N.rim - 0.03, 0)); rings.push(well);
+    const n = at(new T.Group(), 0, N.rim - N.sunk * N.egg, 0); n.scale.setScalar(N.egg); c.add(n); nests.push(n); const g = new T.Mesh(new T.LatheGeometry(prof, 20), glass); n.add(at(g, 0, 0.56, 0)); const hoop = noInk(ring(0.318, 0.014, lit, 18)); hoop.rotation.x = PI / 2; n.add(at(hoop, 0, 1.18, 0)); hoop.userData.of = i;
+    const s1 = noInk(new T.Mesh(new T.SphereGeometry(1, 8, 6), shine)); s1.scale.set(0.02, 0.25, 0.01); s1.position.set(-0.2, 1.2, 0.24); s1.rotation.set(0, 0.7, 0.12); n.add(s1); n.add(at(cyl(0.07, 0.11, 0.05, graphite, 8), 0, 1.78, 0));
+    const core = noInk(new T.Mesh(new T.OctahedronGeometry(0.13, 0), lit)); core.scale.set(1, 1.7, 1); n.add(at(core, 0, 1.18, 0)); cores.push(core); core.userData.hoop = hoop;
+    cases.push({ x, z, a, y: N.rim - N.sunk * N.egg, top: N.rim - 0.01 }); }
+  rig.add(at(cyl(0.008, 0.012, 0.5, steel, 8), 0, 0.87, -0.02)); const tip = at(noInk(new T.Mesh(new T.SphereGeometry(0.026, 10, 8), lit)), 0, 1.13, -0.02); rig.add(tip);   // its antenna, up between them
+  holder.traverse(o => { if (o.isMesh) { o.castShadow = !o.material.transparent; o.receiveShadow = true; } });
+  let full = 3, P = null; const hoops = cores.map(c => c.userData.hoop);
+  const show = i => { const on = (P && P.i === i) || i < full, m = on ? lit : dark; nests[i].visible = !(P && P.i === i && P.out); cores[i].material = hoops[i].material = rings[i].material = lamps[i].material = m; };   // (awake, or its fighter still aboard: lit; else dozing, dark)
+  const setFull = n => { full = n; for (let i = 0; i < 3; i++) show(i); }, peek = p => { P = p; for (let i = 0; i < 3; i++) show(i); };
+  const tick = (f, walked) => { const w = walked || 0; for (const ax of axles) ax.rotation.x = w / WR; rig.position.y = Math.abs(Math.sin(w * 6)) * 0.01; rig.rotation.x = Math.sin(w * 6) * 0.014; tip.scale.setScalar(1 + Math.max(0, Math.sin(f / 26)) * 0.25);
+    const u = f % 420 / 60, tw = u < 1.6 ? Math.sin(u / 1.6 * PI) : 0; arm.rotation.x = tw * 0.22 + Math.sin(f / 70) * 0.02; fore.rotation.x = -tw * 0.35; dish.rotation.y = Math.sin(f / 95) * 0.5; for (const c of cores) c.rotation.y = f / 40; };   // (the arm flexes every seven seconds, the dish looks about)
+  setFull(3); tick(0, 0);
+  return { holder, cores: cores.concat(hoops, lamps, rings), setFull, tick, moving: axles.concat([rig, tip, arm, fore, dish], nests), cases, peek };
+}
+// A LITTLE ONE LOOKS OUT (the owner, 2026-12-29: "they do need to have a unevolved follower pop out of his little 3 cases up top, and then kind of look, [...] investigate around curiously at the battle,
+// and then hop back inside the thing"; "the followers need to actually pop out of the casings"): in a battle with a Carrier, every so often one of the three followers sat in its sockets wakes: its
+// crystal lights, it wobbles where it sits, gets up out of its socket onto the rim (the game's own egg of its element: view3d/gameview.js peeker), turns to one thing after another, leaning at it and
+// cocking over, stretches up once to see better, then hops back in, its glass the socket's top again.
+// LOOKS ONLY: it is nobody's creature, nothing of play reads it. Worked out from the frame alone: view3dPeek(frames since the battle began, a number for the robot) -> null (all dozing), or
+//   { i (which socket), n (which peek), out (the real one is drawn, not the socket's), up (0 sat in its socket, 1 its feet on the rim, more in the hop), squash (its height, 1 at rest),
+//     look (which glance, whole numbers), turn (0..1 of the way round to it), lean, cock (radians), rise (its stretch) }
+// Every number the agent's, PROVISIONAL. first: frames into the battle before the first; every: from one's start to the next's, about; glances, glance: how many things it looks at and for how long
+const PEEK = { first: 150, every: 860, spread: 240, open: 44, hop: 26, glances: 4, glance: 54, back: 32, settle: 26 };
+PEEK.len = PEEK.open + PEEK.hop + 12 + PEEK.glances * PEEK.glance + PEEK.back + PEEK.settle;
+function view3dPeek(f, seed) {
+  const C = PEEK, hash = k => { const s = Math.sin(k * 127.1 + (seed || 0) * 311.7) * 43758.5453; return s - Math.floor(s); };
+  if (!(f >= C.first)) return null; const n = Math.floor((f - C.first) / C.every), t = f - C.first - n * C.every - Math.floor(hash(n) * C.spread); if (t < 0 || t >= C.len) return null;
+  const ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, PI = Math.PI;
+  const P = { i: Math.floor(hash(n + 50) * 3) % 3, n, out: true, up: 0, squash: 1, look: 0, turn: 0, lean: 0, cock: 0, rise: 0 };
+  const a = C.open, b = a + C.hop, c = b + 12, d = c + C.glances * C.glance, e = d + C.back;
+  if (t < a) { const u = t / a; P.cock = u > 0.2 ? Math.sin(t * 0.62) * 0.1 * Math.sin((u - 0.2) / 0.8 * PI) : 0; P.up = u > 0.75 ? -0.12 * Math.sin((u - 0.75) * 4 * PI) : 0; return P; }   // it wakes: a wobble in its socket, then it ducks
+  if (t < b) { const u = (t - a) / C.hop; P.up = ease(u * 1.15) + Math.sin(u * PI) * 0.6; P.squash = 1 + 0.16 * Math.sin(u * PI); return P; }   // up and out
+  P.up = 1; if (t < c) { P.squash = 1 - 0.22 * Math.sin((t - b) / 12 * PI); return P; }   // it lands on the rim
+  if (t < d) { const k = Math.floor((t - c) / C.glance), u = (t - c) / C.glance - k, on = ease(u / 0.22) * (1 - ease((u - 0.84) / 0.16)); P.look = k; P.turn = ease(u / 0.26);   // a glance: round to it, a lean, held, back up
+    P.lean = on * (0.22 + 0.14 * hash(n * 7 + k)); P.cock = on * (hash(n * 5 + k + 90) < 0.5 ? -1 : 1) * 0.17 * (0.6 + 0.4 * Math.sin(u * 9)); P.squash = 1 + (u < 0.24 ? 0.05 * Math.sin(u / 0.24 * PI) : 0);
+    if (k === 2) { P.rise = Math.sin(Math.min(1, u * 1.1) * PI); P.squash += 0.12 * P.rise; P.lean *= 0.45; } return P; }   // (the third: up on its toes)
+  P.look = C.glances - 1; P.turn = 1;
+  if (t < e) { const u = (t - d) / C.back; if (u < 0.3) { P.squash = 1 - 0.2 * Math.sin(u / 0.3 * PI); return P; } const v = (u - 0.3) / 0.7; P.up = 1 - v * v + Math.sin(v * PI) * 0.45; P.squash = 1 + 0.12 * Math.sin(v * PI); return P; }   // it ducks, then in it goes
+  const u = (t - e) / C.settle; P.up = -0.14 * Math.sin(u * PI * 2) * (1 - u); P.cock = Math.sin(u * 14) * 0.06 * (1 - u); return P;   // it settles, the socket's top again
 }
 
 

@@ -91,9 +91,11 @@ const MENU = body => `window.__errs = []; window.addEventListener('error', funct
         same(J('Object.keys(CARD_INFO_TACTIC).filter(id => !tacticDef(id))').join(), '', 'tactic cards'); same(J('Object.keys(CARD_INFO_OPTION).filter(id => !CUBE_OPTIONS[id])').join(), '', 'class cards');
         same(J(`[...new Set(tacticIds().flatMap(id => [...(tacticDef(id).face || '').matchAll(/\\[\\[([^\\]]+)\\]\\]/g)].map(m => m[1])))].filter(w => !CARD_WORDS[w] && !ELEMENTS.some(e => e.id.toUpperCase() === w || energyLabel(e.id) === w))`).join(), '', 'a word on a card with no line of its own');
     });
-    check('the INSTINCT line is the rule\'s (js/cardbattle.js _cbInstEl): a card that counts for an element names it, one that counts for none promises no pair; TEAM and class cards say they do not count', () => {
-        const bad = J(`tacticIds().filter(id => { const d = tacticDef(id), t = cardInfo({ k: 'tactic', id }).inst, el = _cbInstEl({}, 'chance', id); return d.team ? !/Does not count/.test(t) : d.attune ? !/by itself/.test(t) : el ? t.indexOf(energyLabel(el)) < 0 : /another/.test(t); })`);
+    check('the INSTINCT line is the rule\'s (js/cardbattle.js ARCHETYPES, the owner, 2026-12-28 and 29): a card names each archetype of its and says when it pays; a card of two says it earns 1 at most; a card of none says it earns nothing by itself; TEAM and class cards say they do not count; no line speaks of an element pair, or of +1 for each enemy, any more', () => {
+        const bad = J(`tacticIds().filter(id => { const d = tacticDef(id), t = cardInfo({ k: 'tactic', id }).inst, L = cardArchetypes(id); if (/another [A-Z]+ card|pairs with nothing|counts as its follower's element|for each enemy/.test(t)) return true; if (d.team) return !/Does not count/.test(t);
+            return !L.length ? !/No archetype/.test(t) : L.some(k => t.indexOf(INSTINCT_ARC.label[k] + ' card: +1') < 0) || !/Each archetype pays once a round/.test(t) || (L.length > 1) !== /The card earns 1 at most/.test(t); })`);
         same(bad.join(), '', 'cards whose line is not the rule'); same(J(`Object.keys(CUBE_OPTIONS).filter(id => !/Does not count/.test(cardInfo({ k: 'option', id }).inst))`).join(), '', 'class cards');
+        same(J(`[cardInfo({ k: 'tactic', id: 'heavy_blow' }).inst, cardInfo({ k: 'tactic', id: 'cover' }).inst, cardInfo({ k: 'tactic', id: 'focus' }).inst, cardInfo({ k: 'tactic', id: 'restore' }).inst].join(' | ')`), 'ATTACK card: +1 when the attack it is on lands. A miss or a block earns nothing. Each archetype pays once a round. | BLOCK card: +1 when its follower blocks a hit this round. Each archetype pays once a round. | ATTACK card: +1 if its follower also lands an attack this round. Each archetype pays once a round. | HEAL card: +1 when it really heals one of yours or clears a status. HARVEST card: +1 when it really gives you energy. The card earns 1 at most. Each archetype pays once a round.', 'four of them, word for word');
     });
     check('ATTUNE says what the owner asked it to: a Brawler hits half with its element, ATTUNE brings the element out, no BLOCK stops that part', () => {
         const I = ALL['t-attune']; ok(/Brawlers hit half physical, half element/.test(I.know) && /three quarters/.test(I.know) && /no BLOCK/.test(I.know), I.know); same(run('DMG_PHYSICAL_W') + '|' + run('DMG_ELEMENTAL_W'), '0.5|0.75', 'the rule it tells');
@@ -110,7 +112,7 @@ const MENU = body => `window.__errs = []; window.addEventListener('error', funct
         for (const r of all) { const last = r.S.steps[r.S.steps.length - 1];
             const pl = r.S.heal ? '' : '+'; ok(r.face.indexOf(pl + r.S.add + '%') >= 0 && r.html.indexOf('Each ' + r.S.each) >= 0, r.id + ': ' + r.html); ok(r.S.steps.length >= 2 && r.S.steps.length <= 6, r.id + ' steps ' + JSON.stringify(r.S.steps));
             ok(r.S.steps.every(s => s[1] === Math.round(s[0] * r.by * 100)), r.id + ': a step is not the rule\'s ' + JSON.stringify(r.S.steps)); if (r.most) { same(last[1], Math.round(r.most * 100), r.id + '\'s last step is its most'); ok(r.face.indexOf(pl + last[1] + '%') >= 0, r.face); } }
-        same(J(`[tacticStack('on_a_roll', 'over').add, tacticStack('nothing_left_to_lose', 'over').steps.pop().join(), tacticStack('nest_egg', 'over').steps.pop().join()]`).join('|'), '40|6,90|4,150', 'overloaded');
+        same(J(`[tacticStack('on_a_roll', 'over').add, tacticStack('nothing_left_to_lose', 'over').steps.pop().join(), tacticStack('nest_egg', 'over').steps.pop().join()]`).join('|'), '40|6,90|4,100', 'overloaded (NEST EGG is MOREWATT!\'s since 2026-12-28: no OVERLOAD)');
     });
     const c = realPage('?dev&engine=3d&battles=cards&instinct&uniform&tutorial=skip', MENU(`
     var click = function (q) { var e = Q(q); if (!e) throw new Error('no ' + q); e.click(); }, T = function (q) { var e = Q(q); return e ? e.textContent : ''; };
@@ -149,7 +151,7 @@ const MENU = body => `window.__errs = []; window.addEventListener('error', funct
     ptr('pointerdown', [5, 5], document.body); ptr('pointerup', [5, 5], document.body); out.away = !I() && !_cf.up; out.hand = _cb.tc.hand.length;
     tap('focus'); out.second = I() ? I().textContent : ''; tap('perfect_block'); out.other = I() ? I().textContent : ''; tap('perfect_block'); out.again = !I();
     tap('seep'); var c = card('seep'), at = mid(c); ptr('pointerdown', at, c); ptr('pointermove', [at[0], at[1] - 150], document.body); out.drag = !I(); ptr('pointercancel', [at[0], at[1] - 150], document.body);
-    _cb.inst.el = { toxic: 1 }; _cf.up = null; _cfLayout(); tap('seep'); out.now = I() ? I().textContent : ''; _cb.popPick = _cbSquad()[0]; _cbRefresh(); cardBattleScreen(); step(1); cardBattleScreen();
+    _cb.inst.arc = _instArcFresh(); _cb.inst.arc.paid.attack = { id: 'fester' }; _cf.up = null; _cfLayout(); tap('seep'); out.now = I() ? I().textContent : ''; _cb.popPick = _cbSquad()[0]; _cbRefresh(); cardBattleScreen(); step(1); cardBattleScreen();
     var own = QA('#cbFan .cf-card').filter(function (c) { return c.dataset.kind === 'basic'; })[0]; if (own) { var p = mid(own); ptr('pointerdown', p, own); ptr('pointerup', p, document.body); out.own = I() ? I().textContent : ''; }
     cardBattleEnd(); step(2); cardBattleScreen(); out.end = !I();`), '1024,768');
     if (!r) console.log('  (no Chromium: the pop-out is not checked in a battle)');
@@ -163,7 +165,7 @@ const MENU = body => `window.__errs = []; window.addEventListener('error', funct
         check('a tap away closes it and lets the card down, still in the hand; a finger on the pane itself does not; a second tap on the card closes it too; another card\'s tap opens that one\'s; a drag puts it away; the battle\'s end takes it', () => {
             same([r.onIt, r.remade, r.away, r.hand, r.again, r.drag, r.end].join(), 'true,true,true,4,true,true,true', 'on it, kept, away, the hand, second tap, drag, the end'); ok(r.second && r.other && r.second !== r.other, 'one words for two cards');
         });
-        check('it says what pairs now: with a TOXIC card played this round already, SEEP is +1 now; a follower\'s own attack card has a pane too', () => { ok(/TOXIC was played already: this one is \+1 now/.test(r.now), r.now); ok(r.own === undefined || /GOOD TO KNOW/.test(r.own), 'own: ' + r.own); });
+        check('it says what pairs now (ARCHETYPES, 2026-12-28): with ATTACK earned this round already, SEEP, an ATTACK card, says so; a follower\'s own attack card has a pane too', () => { ok(/ATTACK is earned already this round/.test(r.now), r.now); ok(/ATTACK card: \+1 when the attack it is on lands/.test(r.now), 'its line: ' + r.now); ok(r.own === undefined || /GOOD TO KNOW/.test(r.own), 'own: ' + r.own); });
     }
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

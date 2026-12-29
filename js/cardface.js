@@ -85,15 +85,33 @@ function cardFaceHTML(o) {
     // (o.tag: what kind of card it is, in one word, STACKER, js/decks.js: THE SECOND HALF OF THE ONE RIBBON, after its type; the owner, 2026-12-27, of three drafts: "C, one ribbon")
     const tag = o.tag ? '<span class="fc-tag"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M0 9h4.5v5H0zM5.8 6h4.5v8H5.8zM11.6 3h4.5v11h-4.5zM17.4 0h4.5v14h-4.5z"/></svg>' + _cfaceEsc(o.tag) + "</span>" : "";
     const band = T ? '<div class="fc-band ' + T[1] + (tag ? " two" : "") + '">' + (_CF_GLYPH[T[1]] || "") + T[0] + (o.typeNote ? "<small>" + _cfaceEsc(o.typeNote) + "</small>" : "") + tag + "</div>" : "";
-    const mk = o.maker && typeof CARD_MAKERS !== "undefined" && CARD_MAKERS[o.maker] ? o.maker : o.card && typeof cardMakerOf === "function" ? cardMakerOf(o.card) : null; if (mk) return cardMakerFaceHTML(o, mk, { vars, col: c, rar, band, cost });   // (THE CARD MAKERS, 2026-12-25: a card of theirs in its maker's own frame, js/cardmakers.js)
+    const mk = o.maker && typeof CARD_MAKERS !== "undefined" && CARD_MAKERS[o.maker] ? o.maker : o.card && typeof cardMakerOf === "function" ? cardMakerOf(o.card) : null; if (mk) return _cfaceArcIn(cardMakerFaceHTML(o, mk, { vars, col: c, rar, band, cost }), o);   // (THE CARD MAKERS, 2026-12-25: a card of theirs in its maker's own frame, js/cardmakers.js)
     const shape = (CARD_FACE_SHAPES[o.shape] || CARD_FACE_SHAPES.one)(c);
     const name = String(o.name || "");
-    return '<div class="fc-card' + (o.cost === null || o.cost === undefined ? " no-cost" : "") + '" style="' + vars + '"><div class="fc-face"></div>' + art + rar
+    return _cfaceArcIn('<div class="fc-card' + (o.cost === null || o.cost === undefined ? " no-cost" : "") + '" style="' + vars + '"><div class="fc-face"></div>' + art + rar
         + '<div class="fc-kind">' + _cfaceEsc(o.kind) + "</div>" + band + cost
         + '<div class="fc-name' + (name.length > CARD_FACE.longName ? " long" : "") + '">' + _cfaceEsc(name) + "</div>"
         + '<div class="fc-who">' + (o.role ? '<svg class="fc-ri" viewBox="0 0 16 16"><polygon points="' + _CF_HEX + '" fill="' + (CARD_FACE_ROLE[o.role] || c) + '"/></svg>' : "") + _cfaceEsc(o.who) + "</div>"
         + (o.target ? '<div class="fc-tgt">' + shape + _cfaceEsc(o.target) + "</div>" : "")
         + '<div class="fc-fx' + (o.target ? "" : " no-tgt") + '">' + cardFaceFx(o.fx) + "</div>"
         + '<div class="fc-foot"><span>' + _cfFoot(o.footL) + "</span><span>" + _cfFoot(o.footR) + "</span></div>"
-        + '<div class="fc-frame"></div></div>';
+        + '<div class="fc-frame"></div></div>', o);
+}
+// THE ARCHETYPES' MARKS (the owner, 2026-12-28: every card's archetype "shown on the card"; seven of them, a card of one, two or none; js/cardbattle.js ARCHETYPES): a small plate with the
+// archetype's sign and its word, between the type's ribbon and the name, the same place on every maker's card; two side by side for a card of two (the first look). THE EDGE TAB since
+// 2026-12-29 (the owner, of four looks drawn, design/battle/archetypes/mark-options.png: "D"): a tab in the archetype's colour on the card's right edge, its sign on it, two one under the
+// other for a card of two; the word stays in the page, for a reader and the tests, not shown (game.html .fc-arc). The signs and colours THE AGENT'S, PROVISIONAL.
+const _CF_ARC = {
+    attack: '<path d="M13.2 1.2 14.8 2.8 7.6 10l1.3 1.3-1.2 1.2-1.6-1.6-2.6 2.6-1-1 2.6-2.6L3.5 8.3l1.2-1.2L6 8.4z"/>',
+    block: '<path d="M8 1.2 14 3.4v4.3c0 3.3-2.4 5.9-6 7.1-3.6-1.2-6-3.8-6-7.1V3.4z"/>',
+    move: '<path d="M1.5 6.6h7V3L14.7 8l-6.2 5V9.4h-7z"/>',
+    harvest: '<path d="M9.4 1 3 9.2h4L6.2 15 13 6.6H8.8z"/>',
+    heal: '<path d="M6 1.5h4V6h4.5v4H10v4.5H6V10H1.5V6H6z"/>',
+    status: '<path d="M8 1.2c2.6 3.4 4.4 5.8 4.4 8.2A4.4 4.4 0 0 1 8 14.8a4.4 4.4 0 0 1-4.4-5.4C3.6 7 5.4 4.6 8 1.2z"/>',
+    supply: '<path d="M2 3.2h8.5a1.5 1.5 0 0 1 1.5 1.5v8.1H3.5A1.5 1.5 0 0 1 2 11.3zm3.2-2.2H13a1.5 1.5 0 0 1 1.5 1.5v7.7h-1.3V3.2a1 1 0 0 0-1-1H5.2z"/>',
+};
+function _cfaceArcIn(html, o) {
+    const L = o && o.arc ? [].concat(o.arc) : [], A = typeof INSTINCT_ARC !== "undefined" ? INSTINCT_ARC : null; if (!L.length || !A) return html; const i = html.lastIndexOf("</div>"); if (i < 0) return html;
+    const one = k => _CF_ARC[k] ? '<span class="fc-arc" data-arc="' + k + '" title="' + A.label[k] + '" style="--ac:' + A.col[k] + '"><svg viewBox="0 0 16 16" aria-hidden="true">' + _CF_ARC[k] + "</svg>" + A.label[k] + "</span>" : "";
+    return html.slice(0, i) + '<span class="fc-arcs">' + L.map(one).join("") + "</span>" + html.slice(i);
 }

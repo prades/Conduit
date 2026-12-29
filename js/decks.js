@@ -150,7 +150,7 @@ function tacticFaceModel(id) {
     const who = d.banned ? "Underground only" : d.direct ? "No follower's turn" : d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";   // (a TEAM card: the cube's)
     const footL = d.foot ? d.foot : d.team && !(c > 0) ? "" : d.team ? "Any energy <b>in your hand</b>" :   /* (a TEAM card that costs nothing, HUDDLE: nothing to pay, no note) */ cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : d.res ? "Mages pay <b>" + c + "</b>, others <b>" + (c + RESONANCE_COST.other) + "</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
     return { card: id, type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : "") + (d.banned ? " \u00b7 BANNED" : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
-        role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id, tag: tacticStacker(id) ? "STACKER" : "" };
+        role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id, tag: tacticStacker(id) ? "STACKER" : "", arc: typeof cardArchetypes === "function" ? cardArchetypes(id) : [] };   // (arc: its archetypes, none, one or two of the seven, a mark each on its face: js/cardbattle.js ARCHETYPES, 2026-12-28)
 }
 // STACKER (the owner, 2026-12-27: "it'd be cool to have a name for the cards that have the multiplicative effects"; of four names "STACKER", for "The ones that grow"; ON A ROLL too, "Why not"; then
 // "Make the reason a stacker card is a stacker card obvious by explaining its effect"): a card whose bonus is so much for each of something. A NAME ONLY: no rule reads it. Its word is
@@ -247,22 +247,23 @@ function deckFitPair(a, b) {   // do two tactic cards (ids) work together, eithe
 function deckFitEquipEl(c) { return !c ? null : c.kind === "element" ? c.match || null : c.aura && c.aura.el ? c.aura.el : c.kit && c.kit.el ? c.kit.el : null; }   // (an equip card's element: js/cards.js)
 function deckElements(d) {   // the deck's element(s): most of its energy cards, else most of its tactic cards
     const by = {}; let top = 0;
-    if (d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "energy" && deckKeyId(key) !== "none") { const el = deckKeyId(key); by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); }   // (NEUTRAL is no element's: §9.31)
+    if (d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "energy") for (const el of energyIdElements(deckKeyId(key))) { by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); }   // (NEUTRAL is no element's: §9.31)
     if (!top && d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "tactic") { const el = tacticElement(deckKeyId(key)); if (el) { by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); } }
     return top ? Object.keys(by).filter(el => by[el] === top) : [];
 }
+function deckEnergyOf(d, el) { let n = 0; if (d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "energy" && energyIs(deckKeyId(key), el)) n += deckHas(d, key); return n; }   // (its energy cards of an element, the TWO IN ONES that hold it among them)
 function deckCanPay(d, key) {   // the gate: a tactic card's cost in energy cards in the deck, one of its own element when it asks one
     if (deckKeyKind(key) !== "tactic") return true; const id = deckKeyId(key), own = tacticNeedsOwn(id);
-    return deckCount(d, "energy") >= tacticCost(id) && (!own || deckHas(d, deckKeyEnergy(own)) > 0);
+    return deckCount(d, "energy") >= tacticCost(id) && (!own || deckEnergyOf(d, own) > 0);
 }
 function deckFitReasons(d, key) {   // why a card fits the deck: ["SAME ELEMENT", "WORKS WITH FESTER", "PAYS FOR VIRULENCE"], or [] (paying is deckCanPay)
     const out = [], k = deckKeyKind(key), els = deckElements(d), id = k ? deckKeyId(key) : null;
     const el = k === "energy" ? id : k === "tactic" ? tacticElement(id) : deckFitEquipEl(typeof equipCard === "function" ? equipCard(key) : null);
-    if (el && els.indexOf(el) >= 0) out.push("SAME ELEMENT");
+    if (el && els.some(x => energyIs(el, x))) out.push("SAME ELEMENT");
     if (d && d.cards) for (const other in d.cards) {
         if (other === key || deckKeyKind(other) !== "tactic" || !deckHas(d, other)) continue; const oid = deckKeyId(other), od = tacticDef(oid); if (!od) continue;
         if (k === "tactic" && deckFitPair(id, oid)) out.push("WORKS WITH " + od.name);
-        if (k === "energy" && tacticNeedsOwn(oid) === id) out.push("PAYS FOR " + od.name);
+        if (k === "energy" && tacticNeedsOwn(oid) && energyIs(id, tacticNeedsOwn(oid))) out.push("PAYS FOR " + od.name);
     }
     return out;
 }

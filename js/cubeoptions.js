@@ -34,7 +34,7 @@ const CUBE_OPTIONS = {
     // TECHNOMANCER
     transfer:      { cls: "technomancer", name: "CONVERTER", level: 1, cost: 1, aim: "ally", fx: "All the energy on one of yours turns into its own element." },   // (its id as it was; TRANSFER till 2026-12-28, the first's energy moved to the second: harvesting does that for free. The owner: "Change the element", "CONVERTER")
     backup:        { cls: "technomancer", name: "BACKUP", level: 2, cost: 1, aim: "none", fx: "The card you played last comes back to your hand." },
-    capacitor:     { cls: "technomancer", name: "HOLD CHARGE", level: 2, cost: 1, aim: "none", fx: "Energy on your followers does not lapse when this round ends." },
+    capacitor:     { cls: "technomancer", name: "HOLD CHARGE", level: 2, cost: 1, aim: "none", fx: "Energy on your followers stays on them, free, when this round ends." },   /* (the words since 2026-12-28, ENERGY ON A CREATURE, js/cardbattle.js: nothing lapses now; what it stops is the round's end sending their energy to your bank or sticking it. It was: "Energy on your followers does not lapse when this round ends." THE AGENT'S, PROVISIONAL) */
     salvage:       { cls: "technomancer", name: "SALVAGE", level: 2, cost: 1, aim: "ally", gain: 2, fx: "Discard a card from your hand: one of yours gains 2 energy of its own element." },
     grid_link:     { cls: "technomancer", name: "GRID LINK", level: 3, cost: 1, aim: "none", supply: 3, fx: "Each of your next 3 rounds starts with 1 more energy in your bank." },
     uplink:        { cls: "technomancer", name: "UPLINK", level: 4, cost: 2, aim: "none", fx: "For the rest of the battle your hand holds one more card and you draw one more each turn." },
@@ -174,9 +174,9 @@ function cubeOptionPlay(id, target) {
             if (three) { const need = typeof cardBattleCost === "function" ? cardBattleCost(g, "ult") : 0; while (on.length < need) on.push(g.element); word(g, "ULTIMATE READY"); } else word(g, "+" + k + " ENERGY"); ring(g, 0.8); }
         what = "JACKPOT \u00b7 " + reels.map(x => String(x).toUpperCase()).join(" \u00b7 ") + (three ? " \u00b7 THREE ALIKE!" : "");
     } else if (id === "transfer") {
-        const on = E.on.get(a) || [], own = a.element || ENERGY_NONE, lab = typeof energyLabel === "function" ? energyLabel(own) : String(own).toUpperCase(), n = on.filter(el => el !== own).length;
+        const on = E.on.get(a) || [], own = a.element || ENERGY_NONE, lab = typeof energyLabel === "function" ? energyLabel(own) : String(own).toUpperCase(), n = on.filter(el => !energyIs(el, own)).length;
         if (!on.length) return say(_cubeNm(a) + " HAS NO ENERGY TO CHANGE"); if (!n) return say("ALL ITS ENERGY IS " + lab + " ALREADY");
-        const fr = _cbEnNwOf(a); for (let i = 0; i < on.length; i++) { const el = on[i]; if (el === own) continue; if (E.total && E.total[el] > 0) { E.total[el]--; E.total[own] = (E.total[own] || 0) + 1; } on[i] = own; }   /* (its cards are the new element's for the rest of the battle: they are discarded, and dug up, as that) */
+        const fr = _cbEnNwOf(a); for (let i = 0; i < on.length; i++) { const el = on[i]; if (energyIs(el, own)) continue; if (E.total && E.total[el] > 0) { E.total[el]--; E.total[own] = (E.total[own] || 0) + 1; } on[i] = own; }   /* (its cards are the new element's for the rest of the battle: they are discarded, and dug up, as that) */
         _cbEnNwSet(a, fr); if (typeof habitConvert === "function") habitConvert(a, own); if (typeof diceKitEnergy === "function") diceKitEnergy(a, own); ring(a, 1); word(a, n + " NOW " + lab); what = "CONVERTER \u00b7 " + n + " ENERGY ON " + _cubeNm(a) + " NOW " + lab;
     } else if (id === "backup") {
         let i = -1; for (let k = T.used.length - 1; k >= 0; k--) if (T.used[k] !== "shuffle") { i = k; break; } if (i < 0) return say("NO CARD PLAYED YET");

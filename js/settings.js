@@ -20,14 +20,17 @@ function _spLayout() {
         ? [{ id: "yes", label: "YES — NEW GAME", sub: "the saved facility is thrown away", col: UI_RED, on: true }, { id: "cancel", label: "CANCEL", col: UI_TEAL }]
         : [{ id: "gfx", label: "GRAPHICS: " + (gfxLow ? "LOW" : "HIGH"), col: UI_GOLD, on: gfxLow },
            { id: "perf", label: "PERFORMANCE: " + (perfReadout ? "ON" : "OFF"), col: UI_ICE, on: perfReadout },
+           ...(typeof musicCan === "function" && musicCan() ? [{ id: "music", label: "MUSIC: " + (musicOn() ? "ON" : "OFF"), col: UI_TEAL, on: musicOn(), side: "l" }] : []),   // (js/music.js; docs/MUSIC.md)
+           ...(typeof sfxToggle === "function" ? [{ id: "sound", label: "SOUNDS: " + (sfxOn ? "ON" : "OFF"), col: UI_GOLD, on: sfxOn, side: "r" }] : []),   // (the menus' and the cards' sounds, js/sfx.js: beside MUSIC, in one row)
            ...(typeof FP_MOVE !== "undefined" ? [{ id: "step", label: "COMBAT STEP: " + (FP_MOVE.cap ? FP_MOVE.capTiles + " TILES" : "OFF"), sub: "an enemy near stops a run; then a tap goes this far", col: UI_TEAL, on: FP_MOVE.cap }] : []),   // (a prototype: js/facilityplay.js FP_MOVE)
            ...(typeof cardBattleModeSet === "function" && typeof view3dShowing === "function" && view3dShowing() ? [{ id: "cards", label: "CARD BATTLES: " + (CARD_BATTLE.on ? "ON" : "OFF"), sub: cardBattleActive() ? "not while a battle is on" : "fights as card battles, or in real time", col: UI_GOLD, on: !!CARD_BATTLE.on }] : []),   // (the switch, moved in from the top left: the owner, 2026-12-12: "Remove the card battles switch, maybe put in settings"; js/cardbattle.js cardBattleModeSet)
            { id: "guide", label: "? GAME INDEX", sub: "the controls, the squad, the facility", col: UI_ICE },   // (the ? button's, in here since build 2026-11-12i: the owner, "put the question mark inside the settings ... pop-up")
            { id: "reset", label: "NEW GAME", sub: "starts the facility again", col: UI_RED },
            { id: "close", label: "CLOSE", col: "#6a7aa0" }];
-    const w = Math.min(canvas.width - 24, 460), h = _SP_HEAD + rows.length * (_SP_ROW_H + _SP_ROW_GAP) + _SP_PAD - _SP_ROW_GAP + 8;
+    const pair = r => r && r.side === "r" && rows[rows.indexOf(r) - 1] && rows[rows.indexOf(r) - 1].side === "l"; let n = 0; for (const r of rows) r.k = pair(r) ? n - 1 : n++;   // (two that share a row)
+    const w = Math.min(canvas.width - 24, 460), h = _SP_HEAD + n * (_SP_ROW_H + _SP_ROW_GAP) + _SP_PAD - _SP_ROW_GAP + 8;
     const x = Math.round((canvas.width - w) / 2), top = uiTopSafe(), y = Math.max(top, Math.round((top + uiBottomSafe() - h) / 2));
-    rows.forEach((r, i) => { r.x = x + _SP_PAD; r.w = w - _SP_PAD * 2; r.y = y + _SP_HEAD + i * (_SP_ROW_H + _SP_ROW_GAP); r.h = _SP_ROW_H; });
+    rows.forEach(r => { r.x = x + _SP_PAD; r.w = w - _SP_PAD * 2; r.y = y + _SP_HEAD + r.k * (_SP_ROW_H + _SP_ROW_GAP); r.h = _SP_ROW_H; if (pair(r)) { const l = rows[rows.indexOf(r) - 1]; l.w = r.w = (r.w - _SP_ROW_GAP) / 2; r.x += r.w + _SP_ROW_GAP; } });
     return { x, y, w, h, rows, title: settingsResetConfirm ? "START AGAIN?" : "SETTINGS" };
 }
 function drawSettingsPanel() {
@@ -45,9 +48,12 @@ function _handleSettingsPanelTap(tx, ty) {
     if (tx < L.x || tx > L.x + L.w || ty < L.y || ty > L.y + L.h) { settingsPanelOpen = false; settingsResetConfirm = false; return true; }   // a tap outside closes it
     const hit = L.rows.find(r => tx >= r.x && tx <= r.x + r.w && ty >= r.y && ty < r.y + r.h);
     if (!hit) return true;   // (every tap on the panel is the panel's)
+    if (typeof sfxTap === "function" && hit.id !== "sound") sfxTap();
     switch (hit.id) {
         case "gfx":    toggleGfxLow(); break;
+        case "sound":  if (sfxToggle()) sfx("select"); break;
         case "perf":   togglePerfReadout(); break;
+        case "music":  if (typeof musicToggle === "function") musicToggle(); break;
         case "cards":  cardBattleModeSet(!CARD_BATTLE.on); break;
         case "step":   if (typeof facilityCombatStepToggle === "function") facilityCombatStepToggle(); break;
         case "guide":  settingsPanelOpen = false; settingsResetConfirm = false; if (typeof toggleControlsMenu === "function") toggleControlsMenu(); break;

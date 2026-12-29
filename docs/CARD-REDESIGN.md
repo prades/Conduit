@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: the companies' challenges, reputation and lower prices (§5.2, `2026-11-17zz`), FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`), FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) GROUND (§6.9, `2026-11-17zf`) ROCK (§6.10, `2026-11-17zk`), the species' habits (§7, `2026-11-17zn`), the company plan (§6.12, `2026-11-17zo`), the energy movers (§6.13, `2026-11-17zp`) and METAL, in the test chamber (§6.11, `2026-11-17zq`). Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: the companies' challenges, reputation and lower prices (§5.2, `2026-11-17zz`), FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`), ICE with REFUND (§6.5, `2026-11-17xq`), CORE with WARRANTY (§6.6, `2026-11-17yk`), FLUX with NEVER HERE (§6.7, `2026-11-17yr`), BLOSSOM (§6.8, `2026-11-17yw`) GROUND (§6.9, `2026-11-17zf`) ROCK (§6.10, `2026-11-17zk`), the species' habits (§7, `2026-11-17zn`), the company plan (§6.12, `2026-11-17zo`), the energy movers (§6.13, `2026-11-17zp`), every company in two or three elements (§6.14, 2026-12-28, on a branch) and METAL, in the test chamber (§6.11, `2026-11-17zq`). Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -669,7 +669,7 @@ On paper 5 PLATES and a BLOCK stop 70% of a physical hit (80% with ASSEMBLY LINE
 **In the players' game after SIR SALVAGE** (the owner, 2026-12-28: "METAL cards: after you beat him"; build `2026-11-17zs`): till he has been beaten the nine are in no pack, shop, market or collection (`js/decks.js` `tacticFound`, `js/config.js` `cardsWait`), only in the test chamber; from then on in all of them.
 **More companies in every element:** §6.12.
 
-### 6.12 More companies in every element (the Quests and Storyline session's plan; the owner, 2026-12-28: "Company plan, build it all. Yes."; **Implemented** in build `2026-11-17zo`, both sides; as built, below)
+### 6.12 More companies in every element (its goal, four companies in every element, **Superseded** 2026-12-28 by §6.14; the Quests and Storyline session's plan; the owner, 2026-12-28: "Company plan, build it all. Yes."; **Implemented** in build `2026-11-17zo`, both sides; as built, below)
 The owner: "more of the companies need to represent its archetype"; "we also need to figure out how the other corporations can touch the other element". Shown the plan and asked whether to send both steps here: "Yeah, yeah. Yep."; then, of building it: "Company plan, build it all. Yes." *The plan, names and numbers are that session's, provisional.*
 
 **The rule:** the element is the trick, the company is the job. A company in another element keeps its own job and does it with that element's trick. Goal: at least four companies in every element.
@@ -699,7 +699,7 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 | HAZMAT | TOXIC | MOTHERWALL | 1 | on a block: each attacker is POISONED 2 turns; DUMP 1 card of their deck |
 | BREAKWATER | WATER | MOTHERWALL | 1 | on a block: RECYCLE 1 random card for each hit it takes, up to 3 |
 | COLD PACK | ICE | HONEYBANE | 1 | its turn: a card of your hand goes ON ICE; it heals 20% |
-| HEAVY PETAL | BLOSSOM | GRUDGE HEAVY | 2 | this attack: +8% damage for each card that went back into your deck this battle, up to +80%. A STACKER |
+| HEAVY PETAL | BLOSSOM | GRUDGE HEAVY | 2 | this attack: +8% damage per card that went back into your deck this battle, up to +80%. A STACKER |
 
 **As built** (2026-12-28; `js/cardburn.js` THE COMPANY PLAN, `js/cardbattle.js`, `js/circuitcards.js`; tests `tests/companies.js`). *What the plan left open was settled by the agent; every line here is provisional.*
 - **OVERLOAD:** OVERCHARGE 2.5 times (was double); CORRODE SHREDDED 3 turns; CRUSHING TIDE 75% of a basic hit (was half); BLINDSIDE double; HEAVY PETAL 12% each, up to 120%; FIREWALL BURNING 3 turns; HEAT SEEKER +80%; CAUTERIZE 40%. CORRODE's REFILL is off. FIRE's three keep the element's own ways: HEAT SEEKER can also be CHEAP (each BURNED).
@@ -732,6 +732,35 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - **GRID LINK's energy** takes your followers' elements by turn, slot 1, 2, 3. It comes after the draw. With the bank full it goes to your hand; with that full too it is lost, and the log says so. Played again while it runs, it lasts 3 rounds more.
 - **FULL TANK:** the locked energy is spent before any other of that element, wears a small padlock on the follower's card, and is locked again if its cost is taken back. CONVERTER does not unlock it.
 - **The robots** have no class cards and wear no FULL TANK, and none held CONDUIT, so they need no match.
+
+### 6.14 Every company in two or three elements (the owner, 2026-12-28; approved "Yes," the same day; **Implemented**, branch `claude/friendly-thompson-w581x0`, not on main)
+**The ask:** "we need to hyper fix all the other companies to focus on 2 to 3 elements", the day NEWPEAK was asked for with three elements of its own (`CARD-MAKERS.md` §2c). It **supersedes** §6.12's goal of four companies in every element; §6.12's rule stands (the element is the trick, the company is the job).
+
+**The agent's plan, approved** (the owner: "Yes," to building the first seven companies into the game; picture: `../design/cards/makers/newpeak/2-company-elements.jpg`, counted from the code; the fewest moves that leave no card outside its company's elements: 35 of the 162 deck cards):
+
+| Company | Its elements (cards) | Cards that move to it |
+|---|---|---|
+| GRUDGE HEAVY | FIRE 13, ROCK 6, METAL 4 | ROCK BOTTOM, HURL, PRECISION CUT, BLOOD THINNER |
+| MOTHERWALL | CORE 11, METAL 5, ROCK 2 | ASSEMBLY LINE, HAND-ME-DOWN, IRON SUPPLEMENT, QUARRY, RALLY |
+| MOREWATT! | ELECTRIC 16, CORE 4, GROUND 3 | OVERCHARGE, MISWIRE, QUAKE, NEST EGG, DIRTY WORK |
+| KELVIN+CROSS | ICE 11, FIRE 3, ELECTRIC 2 | FIREWALL, CAUTERIZE |
+| HONEYBANE | TOXIC 10, BLOSSOM 12, WATER 2 | CORRODE, HEAVY PETAL, STAND FIRM, EARLY BLOOM, BREAKWATER |
+| ELSEWHERE | FLUX 9, WATER 8, GROUND 5 | CRUSHING TIDE, BAIT, PLANTED FEET, UPHEAVAL, CAVE-IN, LOOSE EARTH |
+| NEWPEAK | TOXIC 2, FLUX 2, ICE 4 | HAZMAT, REAP THE ROT, BLINDSIDE, WARP FIELD, COLD PACK, PERMAFROST, FROSTED GROUND, BACKLASH |
+
+- **METAL is not HONEYBANE's** (the owner, the same day, of the first plan, which had it there: "I don't like metal being in Honeywell or honeybee"). It is GRUDGE HEAVY's (the hits and BLEEDING) and MOTHERWALL's (the PLATES); HONEYBANE has WATER in its place, and GRUDGE HEAVY's GROUND goes to ELSEWHERE (footing and moving) and MOREWATT! (DIG, for energy).
+- Every element is made by two companies, but BLOSSOM (HONEYBANE alone): room for the next company.
+- A card with no element stays where it is; DOUBLE EIGHT (no element at all) and OFFBRAND's four are not touched.
+- **What changes for the player:** a moved card takes its new company's look and trait and loses the old one's (as §6.12's nine did); a company's pack deals energy of its own elements only.
+- **As built:** the 35 moved in `js/cardmakers.js` (`CARD_MAKERS`, each company's `els`, its elements). A trait that follows the company's list (MULTIPACK, REFUND, NEVER HERE, WARRANTY) moved by itself; OVERLOAD and REFILL are written card by card (`js/cardburn.js` `CARD_WAYS`):
+  - **OVERLOAD gained** (GRUDGE HEAVY's now): ROCK BOTTOM, HURL, PRECISION CUT, BLOOD THINNER. **Left behind:** BACKLASH, BLINDSIDE, CAVE-IN, CORRODE, CRUSHING TIDE, HEAVY PETAL, NEST EGG, OVERCHARGE, PLANTED FEET, QUAKE, UPHEAVAL. FIREWALL and CAUTERIZE keep theirs: it is FIRE's own way, not the company's.
+  - **REFILL gained** (HONEYBANE's now): CORRODE, HEAVY PETAL, STAND FIRM, BREAKWATER. **Left behind:** BLOOD THINNER, CAUTERIZE, COLD PACK, IRON SUPPLEMENT, RALLY. EARLY BLOOM has none: it is BURNED once used.
+  - **What the OVERLOADED numbers were** stays in the history of this page and of `js/cardburn.js`. *The new OVERLOADED and REFILL faces' numbers are the agent's, provisional.*
+  - **Packs:** a company's four energy cards are of its own elements, of those you have found; none of them found, of any you have found *(so, the agent's)*. PACK 1, SERIES 2 and DOUBLE EIGHT's are as they were.
+  - **A moved card's product** wears its new company's name and colours (`design/cards/makers/studio/skins.js`); NEWPEAK's eight have no product, only its pyramid.
+  - Tests: `tests/companypacks.js`, `tests/companies.js`, `tests/cardmakers.js`, and each element's own suite.
+- **More companies** (the owner: "Do you think we can make it to every combination of elements kits a company?"): about twenty would give any two elements a company in common; two or three at a time, on the owner's word.
+- **Open:** NEWPEAK's trait, and one PRECISION card for its pack (none of its eight is one; till then its pack promises one REFINED or better); gear is not in the plan (four pieces have an element).
 
 ## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; of building the draft with the agent's three picks: "That sounds great."; **Implemented** in build `2026-11-17zn`, `js/habits.js`; as built, at the end)
 What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, provisional.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.

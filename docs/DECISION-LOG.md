@@ -18,6 +18,80 @@ This is the index for significant approved design and technical decisions. Detai
 - **Then, of the first list:** "I think these are good challenges, but I would like something easier", healing with the company's cards and gathering energy the examples; of the second: "build the company challenges".
 - **The agent's, provisional:** the minimum of 8 cards, 5% a level, the shards, the words. `CARD-REDESIGN.md` §5.2.
 
+### 2026-12-29 — "Rising star" is the song of the roster and the card and deck menus
+- **Decision** (the owner): "For the roster music, make it a fuller sing with a mini bass drop and hopeful progression"; after five mixes: "Tone it down and push it"; "For card/deck menus too".
+- The card shop keeps "Thoughts" (the owner's pick for it, 2026-12-28); a battle keeps the battle track. `MUSIC.md`; build `2026-12-29c`.
+
+### 2026-12-28 — The picked creature stands over the energy you hold
+- **Decision** (the owner): "it should create a large transparent image of the creature that is selected right above the energy, and I can drag it to the creature image above the energy to attach it."
+- **Why:** "I hate dragging my finger cross my screen whenever I select energy from my hand."
+- The tap on it, the row when none is picked and the sizes are the agent's, provisional. Adds to ENERGY HELD (2026-12-27); replaces nothing. `UI-STYLE.md` (THE CREATURE OVER THE ENERGY); build `2026-12-28u`.
+
+### 2026-12-28 — GLYPH's cards: real ruins behind the gem, and the shape of a card
+- **Decision** (the owner): "Can we make the glyph cards have real pictures of ruins in the background"; "I don't like how they don't look like cards like they have like a thick order on the right side and I don't like how the top left has that hexagon there next to the logo that needs to be polished up to where it rests in a golden ratio like area"; of three frames, "B" circled.
+- **Supersedes** the black slab with a white side, the hexagon in the top left corner and the plain lit wall behind the gem. The gem and the logo are as they were.
+- **Source:** `CARD-MAKERS.md` §4f; build `2026-12-28s`.
+### 2026-12-28 — Songs of their own for the Underground, the card shop and the arena
+- **The owner:** recordings of theirs and where each goes: "thoughts will be the song for the shop menu" (its mix "pretty pretty good"); "For the arena", "more subtle walking around background music", its melody kept; "Lair" for the Underground, "Make it sweeter", then "It's kind of sounds like a love song now let's make it to where it just your ideas to make it match the games vibe", then "No, I don't like that either. Just make my song have more of the flow", in place of "Needs Beginning" ("Ok forget the underground track"). `MUSIC.md`.
+- **Supersedes,** for those three places, the first track's light version everywhere you walk about. The three as last heard: "All good". A fight in the arena keeps the battle track (asked with it; the agent's reading of the same answer).
+
+### 2026-12-28 — The Underground's battles have a place of their own, beside a channel
+- **Decision** (the owner): "We need a proper underground battle area, make it near a channel and spice it up a bit. Make sidequest hanging out on the side"; "Real underground textures please"; "Side quest [...] Only takes up 1 tile."; "I don't like the ring around the arena, add more spice"; "Yes, push it live once the tests pass".
+- **Supersedes,** for The Underground only, the battle stage in the look of the floor the fight started on; and the first draft, a drawn set (concrete, neon, fire barrels), never on main.
+- **Looks only:** the field and the rules are as they were.
+- **Source:** `BATTLE-STAGE.md` §4c; build `2026-12-28q`.
+
+### 2026-12-28 — GLYPH's energy card is THE SPLIT GEM, not the logo
+- **Decision** (the owner): "I don't like how glyph is just the whole card is the logo." Of three ideas in real 3D (A two carved stones, B a black block with a room for each element, C one gem in two halves, an element in each): **"C"**.
+- **Supersedes** GLYPH's card as its logo, its two windows lit (the entry below; the branch's build `2026-12-28m`, never on main). The logo stays its small mark, unaltered.
+- **Consequence:** 55 pictures, one a pair, each made of two halves; its foil pack shows the gem.
+- **Source:** `CARD-MAKERS.md` §4f.
+
+### 2026-12-28 — Every company in two or three elements; NEWPEAK; GLYPH, two in one; energy cards with real artwork
+- **Decision** (the owner): "we need to hyper fix all the other companies to focus on 2 to 3 elements"; the plan, 35 cards moved and NEWPEAK added (toxic, flux, ice), "Yes,"; "I don't like metal being in Honeywell or honeybee". **GLYPH**, the owner's own company and logo: "Two in one", "Energy only", "Any two, by chance". Every company its own energy card, in real renders ("they need to have actual artwork"; "Go ahead and use that tool for all of them redoing them all except for maybe polish new peak"; "None, make them all"). motherwall: "Fallout shelter", "A: the blast door". The type's tab in each company's make, one place: "Good".
+- **Supersedes** 2026-12-28's company plan (four companies or more in every element, `CARD-REDESIGN.md` §6.12), and an energy card's plain crystal (`CARD-MAKERS.md` §4b).
+- **Consequence:** a moved card has its new company's look and trait; a company's pack deals its own elements' energy.
+- **Open:** NEWPEAK's trait and PRECISION card; GLYPH's price; whether a two-in-one may evolve a follower.
+- **Source:** `CARD-REDESIGN.md` §6.14, `CARD-MAKERS.md` §2c and §4f, `CARD-SHOP.md` §5b.
+
+### 2026-12-28 — Sounds for Ultimates
+- **Decision** (the owner): "Do the sounds for Ultimates next"; "14, 17 three"; "14 yours, 17 enemy's": 3 fully charged (a follower has the energy for its Ultimate), 14 launch (yours strikes), 17 robot arm (the enemy's).
+- **The agent's, provisional:** that being ready has a sound, and when; the loudness.
+- **Spec:** `UI-STYLE.md` "Sounds"; changelog `2026-12-28j`.
+
+### 2026-12-28 — Sounds for attacks landing
+- **Decision** (the owner): "Do the sounds for attacks landing next"; "1691013172123", eight of twenty-four: 1 paper cutter (Slashing), 6 rivet (Piercing), 9 ball in the pocket (Projectile), 10 stamping press (Crushing), 13 floor drops (Earthquake), 17 short circuit (Elemental), 21 coin bounces off (blocked), 23 disc stops (knocked out).
+- **The agent's, provisional:** a sound a damage type; the loudness; many blows at once heard as one.
+- **Spec:** `UI-STYLE.md` "Sounds"; changelog `2026-12-28h`.
+
+### 2026-12-28 — Sounds for the menus and the cards
+- **Decision** (the owner): "Down click and the pips"; "like a coin going in a slot machine [...] or a track being selected out of a disk player"; "Disc booting sound"; then "Very good" and "Yes, push the new sounds live". Quiet, digital and plain; not loud, not chiptune, no chimes ("marimbas"), no sci-fi panels. On main in build `2026-12-28e`.
+- **The agent's, provisional:** which coin, disc and boot (1, 7, 14), where each is heard, the loudness over the music.
+- **Spec:** `UI-STYLE.md` "Sounds"; changelog `2026-12-28e`.
+
+### 2026-12-28 — The battle track remixed, and mixed into from the walking music
+- **Decision** (the owner): "I like the song muffled when I play I like the walking around music, I would like to remix the battle music to have better evolving drums and more synth to fill out the boring parts"; of two mixes, "The second one is great, can you make it to where it mixes when you get into a battle?".
+- **Then, of the first way into a battle** (one bar's fill, then the big part): "kind of thrusted into the action of the music too fast. It needs to build up"; it now builds for eight bars.
+- **Passed over:** the first mix, at one speed all the way.
+- **The agent's, provisional:** the new tune and every sound; how the mix goes (`MUSIC.md`).
+- **Canonical:** `MUSIC.md`; build `2026-12-28g`, branch `claude/friendly-thompson-w581x0`.
+
+### 2026-12-28 — A title screen on white tiles, and the owner's two tracks in the game
+- **Decision** (the owner): "Build the music into the game with the solo"; the first track's third version on the title, a lighter one for walking about, the battle track in battles; the title "white background white tiles and it zooms in on creatures or families of creatures". A dark picture of one creature an element: "That does not look great to me" (**Superseded**).
+- **Then, of its first film:** "They shouldn't be bouncing to the music"; of FROST MAW, "Should be underground" and his mouth "pretty dark in there"; "Not the dustjaw lol, he's probably gonna get a re design".
+- **The agent's, provisional:** `STARTUP.md` "The title screen" and `MUSIC.md` list them.
+- **Canonical:** `MUSIC.md`, `STARTUP.md`; branch `claude/friendly-thompson-w581x0`, build `2026-12-28c`.
+
+### 2026-12-28 — NO REFUNDS is built (build `2026-12-28a`)
+- **The owner** (question box): "NO REFUNDS mascot: good now", "ROCK flavour: ROCK BOTTOM", "NO REFUNDS: build him now", put as: his machine, the three adverts, selling him your cards, and RE-FRESH cans for ◆70; live only on "Push".
+- **The agent's, PROVISIONAL:** his price's sum, each swallowed copy halving the next, half the shop's price for his cans' own cards, a flavour's lean, his extra lines. `FACILITY-CIRCUIT.md` §0, "HE IS BUILT".
+
+### 2026-12-28 — NO REFUNDS' advert man is a cartoon mascot (a design draft, nothing in the game)
+- **Decision** (the owner): "Maybe you can make it like a cartoony looking mascot"; of three drafts, "The first one in the first shot is what I'm going for" (a 1980s fitness man in a teal and pink tracksuit).
+- **Passed over:** a living RE-FRESH can, a tanuki; before them, clay-like 1980s men and photographs of a real model (the photo sites' terms are a poor fit).
+- **His machine:** C, the patched-up blue one ("C, polish it tho"); passed over: A, the canteen original, and B, still on the trolley. **His flavours:** ten names stay, ROCK's becomes ROCK BOTTOM.
+- **Then:** the mascot "good now"; **"build him now"**. `FACILITY-CIRCUIT.md` §0.
+
 ### 2026-12-28 — What a card does is drawn behind its words, in its company's style
 - **Decision** (the owner, of the MODIFY cards): "an impact-like design in the back of these if they're extra damage, if they reduce damage and apply status make a different design"; energy cards' ground "that way" too. Then, of the first drafts: the gold crystals and the green drips refused ("I don't like these two"), and a soft glow on MOREWATT!'s flat cards refused ("Awkward look, mixing styles"); then VOID PULL's crossed eye and LINGER's pink splash ("Awkward"), and a comic burst on MOREWATT!'s and DOUBLE EIGHT's energy cards ("Not a fan"): a drawing keeps to its company's style, and is part of the panel, never an object on it (the second the agent's reading).
 - **The agent's, provisional:** every deck card, not MODIFY alone; which drawing a card with two effects shows; cards that move, heal, draw or trade left plain.
@@ -5588,6 +5662,8 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - **2026-12-28, SIR SALVAGE's body: draft C, THE WANDERING COLLECTOR** (the owner: "C"; over A, THE FOUND KNIGHT, and B, THE JUNKYARD KNIGHT; `design/robots/salvage-drafts.png`; nothing in the game yet). `METAL-LINE.md` §7.
 - **2026-12-28, SIR SALVAGE's last four answers** (question boxes): his defensive game **after two wins** over him (not from battle 3 win or lose, not mid-battle); **a METAL egg and a METAL energy card for the first win**, once a save; **METAL's cards out of the shop and the packs till he is beaten**; **build him now**. `METAL-LINE.md` §7.
 - **2026-12-28, SIR SALVAGE built** (build `2026-11-17zs`; the owner: "SIR SALVAGE: build him now"): the first robot whose way of playing changes with your wins over him, and the first element whose tactic cards wait for its robot. The agent's calls, to approve: his spot in The Underground's square (the storage room has floor for one robot), COLLECTOR's rules, his decks, his lines. He keeps the owner's rule that every robot plays the starter cards till the arena's four are done; whether he should is an open question. `METAL-LINE.md` §7.
+- **2026-12-28, NO REFUNDS sells cans** (question boxes, five rounds; nothing built): the owner's "repackaged packs from a dealer underground" are the black-market dealer's of 2026-12-19: RE-FRESH, a drink can of 4 cards of any company and 2 energy, a flavour an element, no sure good card, ◆70, no limit; you shake it and pull the tab. ◆70 and not cheaper because a can's cards sell upstairs for about ◆68. He is a 1980s fitness star on his machine's screen; to be drawn before he is built. `FACILITY-CIRCUIT.md` §0.
+- **2026-12-28, SIR SALVAGE keeps the starter-cards rule** (the owner: "SIR SALVAGE: keep the rule"): his METAL cards wait till the arena's four have each been beaten three times, as every robot's cards do. `METAL-LINE.md` §7.
 - **2026-12-28, METAL's loose ends** (answered with SIR SALVAGE): METAL ENERGY's and CHAINMAIL LINER's pictures stay as they are (**superseded the same day:** the hot bar, and CHAINMAIL LINER's links close, each the owner's pick of twenty, `METAL-LINE.md` §6); the MANTA RAY stays electric; every follower eases back to rest after an attack in a card battle, not METAL's three alone (not built yet).
 - **2026-12-28, more companies in every element** (build `2026-11-17zo`, branch `claude/zen-cerf-3m8mq5`): the owner: "Company plan, build it all. Yes." The element is the trick, the company is the job; nine cards change company and take its trait, eight new cards; what the plan left open (OVERLOADs, WARRANTY on BAIT, HAZMAT 1 an attacker, an empty hand) settled by the agent, provisional. Both sides. `CARD-REDESIGN.md` §6.12.
 - **2026-12-28, the species' habits** (build `2026-11-17zn`, branch `claude/zen-cerf-3m8mq5`): the owner: "Start on the species"; of building the draft with its three picks: "That sounds great." REBUILD (GOLEM), SHED (SPINE-LEG, by itself), RETURN (ELEMENTAL), HOLD and PEARL (MOLLUSK), SOAK UP (JELLY, every card that goes back into the deck), FETCH (DRONE); a GOLEM with no guard card in the pile gets its last energy back. Both sides. `CARD-REDESIGN.md` §7.
