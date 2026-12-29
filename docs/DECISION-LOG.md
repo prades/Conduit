@@ -28,6 +28,10 @@ This is the index for significant approved design and technical decisions. Detai
 - **The owner:** the room "Lucky 88 bodega", "mostly dark", red, "more jagged walls like the arena", "walls are good"; its owner "Maybe a hanging old scoreboard", "Old score board ascii", "A"; "His name isn't Jackpot. His name would be what a high school mascot would be and also a gamblers or a casinos term": ACE; "Put him straight on the wall". `FACILITY-CIRCUIT.md` §0, *The redesign*; build `2026-12-29z`.
 - **Supersedes:** the name JACKPOT, and his body, a slot machine bolted behind the counter (2026-12-12). His temper, his four moods and his jobs stand.
 
+### 2026-12-29 — A block draws a card
+- **The owner:** "is it cool to block? If I get cards or instinct it could be more engaging"; of the agent's three ways, "1": a block draws a card right away, hit or not, the Instinct of one that holds as before. `INSTINCT-BATTLES.md` §9.51.
+- **Not picked:** a card or an energy only when the block is hit; a stronger next attack when it is not.
+
 ### 2026-12-29 — Card prices start from tested battles; energy cards at a price
 - **The owner:** "a mathematical-based simulation of the battles [...] rank them and update the pricing on them"; "No combos note that"; "No they get a preliminary score no wasted credits". `CARD-MARKET.md` §2e.
 - **The owner:** "Make cards that provide energy but take your next turn, or cut your attack/hp stacker too"; "It's a good dynamic to be strong it's fun"; SNOOZE BUTTON: "Wait one turn get 2 energy wait the turn after", "Gets to move/attack that charged round". `CARD-REDESIGN.md` §6.17.

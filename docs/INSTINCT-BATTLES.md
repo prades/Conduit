@@ -1263,7 +1263,7 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **Measured again with the chase and "it must connect" (2026-12-29; build `2026-12-29d`), your followers attacking when they can** (the trial above had them blocking every round, which now starves a robot: a blocked attack earns it nothing). Six battles a robot, 8 rounds, the robot's Instinct ticks after 8 rounds, before the archetypes (build `2026-12-28u`) then now: Fire Carrier 9.7, 4.3; Flux Carrier 15.0 (the top level), 5.5; Toxic Carrier 9.7, 4.3; Electric Carrier 10.7, 8.0. **The chase did not bring the robots' pace back:** they are at about 40% to 75% of it. Their decks hold few cards that are not ATTACK or BLOCK, each archetype pays once a round, and the element match paid a one-element squad for every attack. Whether that is wanted, or the robots are given Instinct another way, is the owner's.
 - **Verified:** `tests/archetypes.js` (21 checks), `tests/cardbattle.js`, `tests/cardinfo.js`, `tests/cardfan.js` (their checks of the element match and of a tick for each status rewritten). **Not verified:** in a real browser in a battle; on an iPad; by a person playing; your own Instinct's pace.
 
-### 9.51 Blocking, to be made more engaging (the owner, 2026-12-29; **Open question**, nothing built)
+### 9.51 A block draws a card (the owner, 2026-12-29; **Implemented**, build `2026-12-29ae` on the branch, not on main)
 
 **The owner:** "Blocking needs to be looked at.. is it cool to block? If I get cards or instinct it could be more engaging".
 
@@ -1281,7 +1281,14 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - About two blocks in three are never hit, so the turn is spent for nothing.
 - Blocking more cost health (the margin fell 0.063, give or take 0.060). The card on a held block changed nothing that could be measured; the energy may have helped (0.046, give or take 0.060: not certain).
 
-**The agent's options** (proposed, none approved): (1) BLOCK draws a card at once, hit or not, and still earns its Instinct when it holds (recommended, not measured); (2) a block that holds gives a card or an energy, the player's pick; (3) a block that is never hit is kept as a stronger next attack. The robots by the same rule, whichever it is.
+**The owner's pick, "1"**, of the agent's three: (1) BLOCK draws a card at once, hit or not, and still earns its Instinct when it holds. Not picked: (2) a block that holds gives a card or an energy, the player's pick; (3) a block that is never hit is kept as a stronger next attack.
+
+**The rule as built** (`js/cardbattle.js` `cardBlockDraw`, `CARD_BATTLE.blockDraw`; `tests/blockdraw.js`):
+- As a follower is given its BLOCK, you draw the top card of your deck. Once a blocker a round. You can use the card this round.
+- A block that holds still earns its Instinct.
+- **Taken back** (UNDO, RESET, a tap), the card goes back on top of the deck, so blocking again draws the same one. If another follower is using it, that has to come back first; the battle says so.
+- **A Circuit robot's forms by the same rule:** its card is drawn as it plans, so it can play it that round; it is said when the block goes up, not before.
+- **The agent's readings, PROVISIONAL:** a block card (HUNKER, BRACE...) counts as the block and draws too, once; the draw is no card's effect, so it earns SUPPLY nothing; a full hand (7) or an empty deck draws nothing; blocks nobody ordered (DEEP BURROW, DRAGS THE HOUSE) draw nothing; none in the tutorial's lent battles; a drawn tactic card you do not play goes back into the deck at the round's end, as any other.
 
 ## 10. Verification record
 | Check | Result | Evidence / notes |

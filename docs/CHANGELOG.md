@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Build `2026-12-29ae` · branch `claude/zen-cerf-3m8mq5` (over `2026-12-29ad`; not on main) · A BLOCK DRAWS A CARD
+- **The owner:** "is it cool to block? If I get cards or instinct it could be more engaging"; of three ways, "1": a block draws a card right away, hit or not.
+- **A follower given its BLOCK draws you a card,** once a blocker a round, to use that round. A block that holds still earns Instinct. Taken back, the card goes back on top of the deck.
+- **The robots by the same rule.**
+- **Files:** `js/cardbattle.js`, `js/circuitcards.js`, `js/decks.js`, `js/cardinfo.js`, `js/formcards.js`; `tests/blockdraw.js` (new). The rule and its measure: `INSTINCT-BATTLES.md` §9.51.
+
 ### Build `2026-12-29ad` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29aa`; to main on the owner's "Push", 2026-12-29) · EVERY CARD RANKED AND REPRICED, AND FOUR ENERGY CARDS AT A PRICE
 - **The owner:** "a mathematical-based simulation of the battles and a readout stat list of all the cards, playable cards, and we should rank them and update the pricing on them and ban any that are standouts" (`CARD-MARKET.md` §2e).
 - **The prices:** each tactic card but the class cards starts in the market where 12,573 battles played by the computer put it. 72 cost more, 82 less, 5 the same. The class cards are left out, now and in later tests (the owner: "Class cards don't get the treatment"). OVERDRAFT climbs the most (90 to 133); SMOKE BOMB (150 to 96) and COLD SWEAT fall the most. A save keeps what its own battles moved a card by. The list: `cardranks.html`.

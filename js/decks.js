@@ -68,7 +68,7 @@ const TACTIC_COSTS = { guard_break: 1, quick_step: 1, heavy_blow: 2, tag_team: 2
 const TACTIC_CUT = { redraw: "unrefined", drench: "unrefined", backwash: "refined", block: "unrefined", dead_mans_switch: "unrefined", adrenaline: "prototype", affinity: "unrefined", conduit_tc: "unrefined" };
 let deckCutOwed = null;   // { id: how many } read from a save, until deckCutRefund pays them
 const TACTIC_OWN_AT = 3;   // a cost this high asks one card of the card's own element among it (§2.6: "only a really powerful card asks for its own element, and then only 1")
-const TACTIC_BLOCK = { name: "BLOCK", tag: "BLOCK", self: true, block: true, tgt: "Itself", shape: "self", face: "<<Until its next turn:>> every hit on it does {{half}} its physical damage." };
+const TACTIC_BLOCK = { name: "BLOCK", tag: "BLOCK", self: true, block: true, tgt: "Itself", shape: "self", face: "<<Until its next turn:>> every hit on it does {{half}} its physical damage. <<Now:>> draw {{1}} card." };
 TACTIC_BLOCK.fx = typeof cardFacePlain === "function" ? cardFacePlain(TACTIC_BLOCK.face) : TACTIC_BLOCK.face;   // (the words plain, as js/cardbattle.js makes CARD_CHANCE's)
 const TACTIC_SHUFFLE = { name: "SHUFFLE", tag: "DECK", self: true, shuffle: true, fx: "Comes when you hold no other tactic card. Drop it anywhere: every used card goes back into the deck, dealt from next round. Energy spent stays gone. Your cube's option for the round." };
 let tacticStock = {};   // the run's: tactic card id -> how many it owns
