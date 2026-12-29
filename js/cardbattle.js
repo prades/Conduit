@@ -229,7 +229,7 @@ function _cbDiceRound() {
 }
 function _cbBegin(foe, far) {
     _cb.mkRan = false; if (typeof marketBattleBegin === "function") marketBattleBegin();   // (THE CARD MARKET: what this battle uses, from nothing: js/cardmarket.js)
-    _cb.res = null; _cb.idle = null; _cb.big = null; _cb.fit = _cb.fitNow = _cb.fitJ = _cb.camLast = _cb.camDrawn = _cb.openAt = null; _cbPin.clear(); _cbPinAt = -1; _cb.inst = _cbInstFresh(); _cbDiceBegin(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear(); _cb.sparks = []; _cb.waves = [];   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
+    _cb.res = null; _cb.idle = null; _cb.big = null; _cb.fit = _cb.fitNow = _cb.fitJ = _cb.camLast = _cb.camDrawn = _cb.openAt = null; _cb.fitWait = 0; _cbPin.clear(); _cbPinAt = -1; _cb.inst = _cbInstFresh(); _cbDiceBegin(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear(); _cb.sparks = []; _cb.waves = [];   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
     _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.squad = _cbSquadNow(); _cb.out = new Set(); _cb.slots = new Map(); _cb.lay = null; _cb.snap = false; _cb.grudge = new Map(); _cb.pushQ = [];
     _cb.foes = _cbGroup(foe); _cb.target = foe; _cb.t = _cbF(); _cb.startHit = false; _cbCentre(); _cbSettle();
     if (typeof circuitCardsBegin === "function") circuitCardsBegin();   // (A CIRCUIT ROBOT'S CARDS: its deck, hand and Instinct, js/circuitcards.js)
@@ -2230,7 +2230,7 @@ function _cbSmashTick(T, f0) {
 }
 function _cbYourTurn() {
     cardRoundOver(); if (typeof habitSoakNow === "function") habitSoakNow();   // (OPEN CIRCUIT and WARRANTY: the round just played, before its cards are forgotten and the next draw: js/cardburn.js)
-    _cbTcPlacedClear(); _cb.acted.clear(); _cb.youActed = false; _cb.guarded = false; if (typeof cubeOptionsRound === "function") cubeOptionsRound(); _cb.tag = null; _cb.conduitPick = null; if (_cb.inst) _cb.inst.el = {}; _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cb.kindled = false; for (const a of _cb.foes || []) if (a) a._cbBait = null; for (const f of _cbSquad()) if (f) f._cbActWord = null; _cbBlockClear(true); _cb.instAp = 0;   /* (the top level's +1 action dropped, 2026-12-19: "Drop it") */ for (const f of _cbSquad()) if (f) f._cbInstAp = 0;   // (BLOCK lasts until that follower's next turn: §2.83; INSTINCT LEVEL 5: the squad's action point, _cbSecondOk)
+    _cbTcPlacedClear(); _cb.acted.clear(); _cb.youActed = false; _cb.guarded = false; if (typeof cubeOptionsRound === "function") cubeOptionsRound(); _cb.tag = null; _cb.conduitPick = null; if (_cb.inst) instinctRoundArc();   /* (ARCHETYPES: HARVEST settled, the round's count anew) */ _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cb.kindled = false; for (const a of _cb.foes || []) if (a) a._cbBait = null; for (const f of _cbSquad()) if (f) f._cbActWord = null; _cbBlockClear(true); _cb.instAp = 0;   /* (the top level's +1 action dropped, 2026-12-19: "Drop it") */ for (const f of _cbSquad()) if (f) f._cbInstAp = 0;   // (BLOCK lasts until that follower's next turn: §2.83; INSTINCT LEVEL 5: the squad's action point, _cbSecondOk)
     for (const [f, c] of _cb.charge) { if (!_cbAlive(f)) { _cb.charge.delete(f); continue; } c.left--; if (c.left > 0 && !CARD_BATTLE.showAll) _cb.acted.add(f); }   // (still charging: its turn is a moment of CHARGING, _cbWaitBeat; charged: it fires at its turn. It passed unseen before build 2026-11-17fb)
     _cb.round++; if (_cb.round === 1) _cb.log = []; _cbLogAdd("ROUND " + _cb.round, "round"); _cbDiceRound(); if (typeof passivesRoundStart === "function") passivesRoundStart();   // (PASSIVES: COLD SNAP snapshot, EVENT SHADOW, js/passives.js)
     _cbEquipRound();   // (REGROWTH SAC, DYNAMO: THE EQUIP CARDS IN A BATTLE)
@@ -2304,7 +2304,7 @@ function _cbFlaskPlay(f, t) {
     }
     const T = { who: "act", f, kind: "flask", id: null, target: t, t0: _cbF(), hit: 0, fired: false, saved: null };
     if (cardBattleEnergyOn() && !_cb.playing) { const p = _cbEnPay(f, "basic", null); if (p === null) return say(_cbEnWhy(f, "basic", null)); T.paid = p; }
-    _cb.turn = T; _cb.acted.add(f); instinctAction(f, "basic", null); _cbMarketUse(marketAttackKey(f, "basic", null), 1);
+    _cb.turn = T; _cb.acted.add(f); instinctAction(f, "basic", null); T.instK = T.instK || "basic";   /* (ARCHETYPES: its attack counted, taken back if a block holds against it) */ _cbMarketUse(marketAttackKey(f, "basic", null), 1);
     _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 SHOOTS THE FLASK", until: _cbF() + 120 }; _cbLogAdd(_cbLogName(f) + " \u00b7 SHOOTS THE FLASK", "you");   // (THE BATTLE LOG, build hn: its line; the blast's hits, cardBattleLogBlast)
     _cbRefresh(); return true;
 }
@@ -2385,7 +2385,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
     // BLOCK (§2.83): let go anywhere over the fight, it braces where it stands: its turn is over, and until its next turn it takes half damage and is not moved. With THE DECK it was a card of the hand
     // (§2.2 rule 5) till 2026-12-11; now every follower's own, as its Basic is (INSTINCT-BATTLES.md §9.33)
     if (kind === "block") {
-        f._cbBlock = true; f._blockUntil = 0; _cb.acted.add(f); _cbShieldBash(f);
+        f._cbBlock = true; f._blockUntil = 0; _cb.acted.add(f); instinctAction(f, "block", null);   /* (ARCHETYPES: a BLOCK is the BLOCK cards' action) */ _cbShieldBash(f);
         _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · BLOCKING · HALF DAMAGE TILL ITS NEXT TURN", until: _cbF() + 120 }; _cbLogAdd(_cbLogName(f) + " \u00b7 BLOCKS", "you");
         if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 0.8, color: CARD_BATTLE_BLOCK.col, life: 30 });
         _cbAfterAct(_cbF()); _cbRefresh(); return true;
@@ -2394,7 +2394,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
     if (kind === "walk") {
         const t = aimSq(dropped), walk = t && _cb.lay ? _cbStepPath(f, t[0], t[1]) : null, G = t && !walk ? _cbGrid(f) : null;
         if (!walk) return say(!t ? "DROP IT ON A HEX" : G && (G.taken.has(G.K(t[0], t[1])) || G.k0 === G.K(t[0], t[1])) ? "THAT HEX IS TAKEN" : "OUT OF ITS REACH");
-        _cb.turn = { who: "act", f, kind, id: null, target: null, t0: _cbF(), hit: 0, fired: false, saved: null, walk, wi: 0, arrived: 0 }; _cb.acted.add(f); instinctWalkStart(_cb.turn, f);
+        _cb.turn = { who: "act", f, kind, id: null, target: null, t0: _cbF(), hit: 0, fired: false, saved: null, walk, wi: 0, arrived: 0 }; _cb.acted.add(f); instinctWalkStart(_cb.turn, f); instinctAction(f, "walk", null);   /* (ARCHETYPES: a MOVE is the MOVE cards' action) */
         _cbRefresh(); return true;
     }
     // MOVE NOW, ATTACK LATER (§2.39): it cannot hit that enemy (or reach and see that square) from its square: its turn is a walk towards one it can (the card stays ready); no way nearer, nothing is
@@ -2437,7 +2437,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
     if (cardBattleEnergyOn() && !_cb.playing) { const p = _cbEnPay(f, payK, payId); if (p === null) return say(_cbEnWhy(f, payK, payId)); T.paid = p; }   // (ENERGY IN THE HAND: its cost, paid now when it was not held as an order; a tactic card's own, THE DECK)
     if (chance && !held && cardBattleDeckOn() && !_cb.playing) _cbTcSpend(T.chanceId);   // (THE DECK: the hand's card, spent)
     if ((kind === "basic" || kind === "move" || kind === "ult") && typeof habitShed === "function") habitShed(f);   // (A SPINE-LEG sheds 1 energy for this attack: js/habits.js)
-    _cb.turn = T; _cb.acted.add(f); instinctAction(f, payK, payId); T.instK = payK; T.instId = payId;   // (what it counted for Instinct: taken back if a block holds against it, cardBattleBlockedAttack)
+    _cb.turn = T; _cb.acted.add(f); instinctAction(f, payK, payId); if (payK === "chance") instinctAction(f, "basic", null);   /* (ARCHETYPES: a card played as the attack's own order is on an attack: its action counted too) */ T.instK = payK; T.instId = payId;   // (what it counted for Instinct: taken back if a block holds against it, cardBattleBlockedAttack)
     if (T.mods) for (const C of T.mods) { if (C.rest) _cbRestSet(f, C); if (C.amp) { f._cbAmp = C.amp; f._cbAmpSet = T; } }   // (AMPED: its next basic hits after this attack, cardBattleSet3Mult)   // (CARD TYPES: OVERCHARGE's round of rest, from the MODIFY cards on it; TAG TEAM marks the enemies it hits, _cbModHitOne)
     if (chance && chance.rest) _cbRestSet(f, chance);   // (OVERCHARGE in the old deal too)
     if (kind === "ult") {
@@ -2768,6 +2768,7 @@ let _cbTouchAt = 0;   // the frame of the last touch, key or wheel
 if (typeof window !== "undefined" && window.addEventListener) for (const n of ["pointerdown", "pointermove", "wheel", "keydown", "touchstart"]) window.addEventListener(n, () => { _cbTouchAt = _cbF(); }, { capture: true, passive: true });
 function _cbIdleOk() {   // your planning turn, the battle's camera in place, nothing risen or held
     const T = _cb.turn; if (_cb.phase !== "on" || !T || T.who !== "you" || _cb.playing || (_cb.intro && _cb.intro.foe) || _cbDrag || _cb.k < 0.99) return false;
+    if (_cb.sel || _cb.peek || _cbPress || (typeof uniBusy === "function" && uniBusy())) return false;   // (THE CAMERA WAITS WHILE YOU CHOOSE, 2026-12-28: one of yours picked or held, an enemy picked, its card, the log or a pile open, js/battleui.js uniBusy: it drifted in while they were read, and slid back under the finger that came next)
     return !(typeof _cf !== "undefined" && _cf && _cf.up);   // (a card risen to be read)
 }
 function cardBattleIdleShots() {   // [[follower, enemy], ..., [enemy], ...]
@@ -2893,7 +2894,7 @@ function _cbFitTick() {
     const L = _cb.lay, V = typeof VIEW3D !== "undefined" && VIEW3D.showing ? VIEW3D.view : null;
     if (!L || _cb.phase === "off") { _cb.fit = _cb.fitNow = _cb.fitJ = null; return; }
     const I = _cb.idle, cl = _cb.camDrawn, ok = V && cl && typeof V.screenNow === "function" && _cb.k >= 0.999 && !(I && I.a > 0) && !(_cb.intro && _cb.intro.foe) && !_cbDrag && !(typeof _cf !== "undefined" && _cf && _cf.up) && !_cb.playing && !(_cb.camA > 0.002);   // (not while a round plays out: the camera's draw toward the one acting is eased each time it is asked, so the picture lags what was asked)
-    if (ok) {
+    if (ok && _cbF() >= (_cb.fitWait || 0)) {
         const S = (x, y) => V.screenNow(x, y, cardBattleLift(x, y)), c = S(cl[0], cl[1]), e1 = S(cl[0] + 1, cl[1]), e2 = S(cl[0], cl[1] + 1);
         const n = c && e1 ? Math.hypot(e1[0] - c[0], e1[1] - c[1]) : 0, J = n > 1e-6 && e2 ? [(e1[0] - c[0]) / n, (e1[1] - c[1]) / n, (e2[0] - c[0]) / n, (e2[1] - c[1]) / n] : null;   // (the angle, whatever the nearness)
         const still = J && _cb.fitJ && J.every((v, i) => Math.abs(v - _cb.fitJ[i]) < 1e-4); _cb.fitJ = J;
@@ -3368,34 +3369,133 @@ CARD_BATTLE.instinct = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && EN
 // WHOLE TICKS (the owner, 2026-12-20: "I don't like have ticks on instinct. I just we just need to full ticks"; asked: a harmful status "1 tick each", a Spine-legged block "+1 (a block worth
 // 2)", a level "Keep 3 ticks a level"): nothing earns half a tick any more. A harmful status put on is 1 tick (½ from build 2026-11-17fn to 2026-12-20); INSTINCT_BLOCK below.
 const INSTINCT = { start: 1, perLevel: 3, top: 6, status: 1, energy: 25, hands: 3, archetype: { brawler: "fire", sniper: "electric", camper: "core" } };
-function _cbInstFresh() { return { ticks: 0, level: INSTINCT.start, pending: 0, el: {}, hand: 0, picks: [], bonus: 0 }; }   // (bonus: upgrades over the levels, EVOLVE's: each one more card a round)
+function _cbInstFresh() { return { ticks: 0, level: INSTINCT.start, pending: 0, arc: null, hand: 0, picks: [], bonus: 0 }; }   // (arc: the round's archetype count, ARCHETYPES below; `el`, the element match's count, went with it 2026-12-28)   // (bonus: upgrades over the levels, EVOLVE's: each one more card a round)
 _cb.inst = _cbInstFresh();
 function instinctOn() { return CARD_BATTLE.instinct === true && _cb.phase === "on"; }
-function cardBattleInstinct() { const I = _cb.inst || _cbInstFresh(); return { on: instinctOn(), ticks: I.ticks, level: I.level, pending: I.pending, hand: I.hand, el: Object.assign({}, I.el), picks: I.picks.slice(), toNext: INSTINCT.perLevel }; }
-function instinctTick(n, at) {
+function _instArcSay(I) {   // a round's archetype count, for a test or a debug line: "cards:fester@1>attack,rally@0" (the card, its follower's place, the archetype it earned by), "acts:1:attack=1", "paid:attack"
+    const A = I && I.arc; if (!A) return ""; const sq = typeof _cbSquad === "function" ? _cbSquad() : [], who = f => sq.indexOf(f) >= 0 ? sq.indexOf(f) : _cb.foes && _cb.foes.indexOf(f) >= 0 ? "e" + _cb.foes.indexOf(f) : "?", out = [];
+    if (A.cards.length) out.push("cards:" + A.cards.map(c => c.id + "@" + who(c.f) + (c.paid ? ">" + c.paid : "")).join(","));
+    const acts = []; for (const [f, r] of A.acts) { const t = Object.keys(r).filter(k => r[k]).map(k => k + "=" + r[k]).join(","); if (t) acts.push(who(f) + ":" + t); } if (acts.length) out.push("acts:" + acts.sort().join(" "));
+    const paid = Object.keys(A.paid).filter(k => A.paid[k]).sort(); if (paid.length) out.push("paid:" + paid.join(",")); return out.join(" ");
+}
+function cardBattleInstinct() { const I = _cb.inst || _cbInstFresh(); return { on: instinctOn(), ticks: I.ticks, level: I.level, pending: I.pending, hand: I.hand, arc: _instArcSay(I), picks: I.picks.slice(), toNext: INSTINCT.perLevel }; }
+function instinctTick(n, at, why) {   // (why: the archetype it was earned by, said after the +1; js ARCHETYPES below)
     if (!instinctOn() || !(n > 0)) return; const I = _cb.inst; I.ticks += n;
     while (I.level < INSTINCT.top && I.ticks >= INSTINCT.perLevel - 1e-9) { I.ticks -= INSTINCT.perLevel; I.level++; }   // (a level earned: one more card a round, nothing to choose, 2026-12-19)
     if (I.level >= INSTINCT.top) I.ticks = 0;   // (THE TOP LEVEL, 6 since 2026-12-19 (5 from build 2026-11-17gw, DEALT-CARDS.md §6.4.35): nothing earned past it)
-    if (at && typeof floatingTexts !== "undefined" && !cardBattleBigHides()) floatingTexts.push({ world: true, x: at.x, y: at.y, text: "+" + n + " INSTINCT", color: "#ffe733", size: 11, life: 50, vy: -0.04, inst: true });   // (no words in a zoom, THE WORDS IN A ZOOM; whole ticks only since 2026-12-20)
+    if (at && typeof floatingTexts !== "undefined" && !cardBattleBigHides()) floatingTexts.push({ world: true, x: at.x, y: at.y, text: "+" + n + " INSTINCT" + (why ? " \u00b7 " + why : ""), color: "#ffe733", size: 11, life: 50, vy: -0.04, inst: true });   // (no words in a zoom, THE WORDS IN A ZOOM; whole ticks only since 2026-12-20)
     _cbRefresh();
 }
 function _cbInstNear(u) { let d = Infinity, at = null; for (const a of _cb.foes) if (_cbFoeOk(a)) { const k = Math.hypot(a.x - u.x, a.y - u.y); if (k < d) { d = k; at = [a.x, a.y]; } } return { d, at }; }   // (the nearest enemy standing: how far, and where)
-function instinctWalkStart(T, u) { if (instinctOn() && u && _cbSquad().indexOf(u) >= 0) { const n = _cbInstNear(u); T.instD0 = n.d; T.instAt = n.at; } else if (instinctOn() && u && _cb.rob && _cb.foes.indexOf(u) >= 0) { let d = Infinity, at = null; for (const g of _cbSquad()) { const k = Math.hypot(g.x - u.x, g.y - u.y); if (k < d) { d = k; at = [g.x, g.y]; } } T.instD0 = d; T.instAt = at; T.instRob = true; } }   // (A CIRCUIT ROBOT: its form's walk toward yours, for its own Instinct)   // (a follower's walk begins: how far the nearest enemy was, and where it stood then)
+function instinctWalkStart(T, u) { if (instinctOn() && u && _cbSquad().indexOf(u) >= 0) { const n = _cbInstNear(u); T.instD0 = n.d; T.instAt = n.at; } else if (instinctOn() && u && _cb.rob && _cb.foes.indexOf(u) >= 0) { let d = Infinity, at = null; for (const g of _cbSquad()) { const k = Math.hypot(g.x - u.x, g.y - u.y); if (k < d) { d = k; at = [g.x, g.y]; } } T.instD0 = d; T.instAt = at; T.instRob = true; if (typeof circuitInstAct === "function") circuitInstAct(u, "move"); } }   // (A CIRCUIT ROBOT: its form's walk toward yours, for its own Instinct)   // (a follower's walk begins: how far the nearest enemy was, and where it stood then)
 function instinctWalkEnd(T, u) { if (!instinctOn() || !u || !Number.isFinite(T.instD0) || !T.instAt || T.instDone) return; T.instDone = true; const d = Math.hypot(T.instAt[0] - u.x, T.instAt[1] - u.y); if (d < T.instD0 - 0.3) { if (T.instRob) { if (typeof circuitInstTick === "function") circuitInstTick(1, u); } else instinctTick(1, u); } }   // (its own walk brought it nearer where that enemy stood: 1; the enemy's own moves do not count against it)
-function _cbInstEl(f, kind, id) {   // the element a card counts for Instinct: a tactic card's own (step 5), else its class's archetype's; ATTUNE its follower's (THE NEXT SET: "counts toward its element's combo")
-    const C = kind === "chance" ? CARD_CHANCE[id] : null; if (C && C.attune && typeof energyElementOk === "function" && energyElementOk(f.element)) return f.element;
-    return kind === "chance" ? (C ? C.el || INSTINCT.archetype[C.role] || null : null) : kind === "basic" || kind === "move" || kind === "ult" ? f.element : null;
+// ── ARCHETYPES: A CARD AND ITS ACTION (the owner, 2026-12-28: "you get instinct level whenever you play a fire card with a fire follower attack, but we need to make it more. We need to make it
+// to where there's archetypes within the cards like attacking, blocking, moving, and harvesting maybe, and you get instinct from using cards and performing the action". Asked in question boxes:
+// when it pays, "Card plus the matching action"; added or in place of what earns today, "Replace the element match"; harvest, "Yes: only gaining new energy"; how the cards get theirs, "I tag by
+// what each does, shown on the card"). THEN, the same day: "Should be more arc types interview me hard about it", and by question box: HEAL, STATUS, CONTROL (push and pull) and DECK, the last as
+// two, "Two: one for yours, one for theirs", named "SUPPLY and SABOTAGE"; their action "The result happening"; a card of two archetypes "Yes, and it can pay for both", but "No, side effects
+// don't count" (a card on an attack is ATTACK, a card on a block BLOCK, nothing more) and two marks "Yes, only those" (cards not on an attack or a block that do two main things); two orders and
+// RESONANCE "Leave both out"; of the status ticks, "Im scared fire ramps up too fast, so consider that", then "Attack cards only 1 instinct tick max", its reach "Every attack and every card: 1
+// in total"; how much a round, "Each archetype once a round, squad-wide"; blocks and walks "Keep both as they are"; who acts, "Same follower, as you chose"; a row on the screen, "Not yet".
+// docs/INSTINCT-BATTLES.md §9.50.
+// THEN "Interview me about what you've done and explain yourself" (2026-12-29), and by question box, of what the agent had built: a card of two archetypes, "No, 1 in total"; the robots,
+// "Teach robots to play for archetypes", by "A light nudge"; SABOTAGE and CONTROL, thin, "Merge them into bigger archetypes" (CONTROL into MOVE, SABOTAGE into STATUS: seven); a result's
+// card, "The card itself must cause it"; the cards that cause nothing new, "My fix for each" (a status made longer counts, VIRULENCE back to ATTACK, LONG WINTER none); HARVEST, "Yes: pays
+// when the card really gives energy"; TEAM cards, "TEAM cards earn nothing"; a Technician's tool as an attack, "No, only real attacks"; the mark's look, "Show me options first".
+//   THE SEVEN  ATTACK, BLOCK, MOVE, HARVEST, HEAL, STATUS, SUPPLY. Every tactic card a follower plays is of one, of two, or of none (cardArchetypes, below). A TEAM card (you play it): none.
+//   AN ORDER'S (ATTACK, BLOCK, MOVE): a follower plays a card of it AND does that action in the same round: an ATTACK card and it attacks (its basic attack, its Ultimate, a Secondary that is
+//              a blow: not a Technician's tool), a BLOCK card and it blocks, a MOVE card and it moves. The same follower's. A card that is the action itself counts as both.
+//   A RESULT'S (HARVEST, HEAL, STATUS, SUPPLY, and MOVE for a card that pushes or pulls): THE CARD ITSELF MUST CAUSE IT: it really gives energy; it really heals one of yours or takes a
+//              harmful status off it; it really puts a status on an enemy, makes one longer, or dumps or burns a card of their deck; it really draws, recycles, ices or trades a card of yours,
+//              or dumps your own deck; it really moves an enemy.
+//   ONCE A ROUND, EACH ARCHETYPE, FOR THE WHOLE SQUAD: 1 Instinct. A CARD EARNS 1 AT MOST: one of two archetypes pays for the first of them that comes true and is not paid yet.
+//   ONE TICK AN ATTACK OR A CARD: the plain tick for a status put on or an enemy moved (1 for each enemy till now) is 1 at most for an attack or a card, and none where that attack or card
+//              has earned by an archetype (_instPlainOk). Walking nearer and a block that holds: as they were.
+//   IN PLACE OF THE ELEMENT MATCH: the second and each later card or attack of one element in a round earns nothing any more. A BLOCKED ATTACK still earns nothing: its match is taken back.
+//   THE ROBOTS by the same rule (js/circuitcards.js), and a nudge toward a card whose archetype is not paid yet.
+// THE AGENT'S, PROVISIONAL: each card's archetypes; the signs and colours.
+const INSTINCT_ARC = { tick: 1, kinds: ["attack", "block", "move", "harvest", "heal", "status", "supply"], order: ["attack", "block", "move"],
+    label: { attack: "ATTACK", block: "BLOCK", move: "MOVE", harvest: "HARVEST", heal: "HEAL", status: "STATUS", supply: "SUPPLY" },
+    col: { attack: "#ff5a4a", block: "#6fd0ff", move: "#7dff9a", harvest: "#ffd34a", heal: "#ff8fd0", status: "#c08bff", supply: "#5fe6d4" },
+    does: { attack: "attacks", block: "blocks", move: "moves" },
+    when: { harvest: "when it really gives you energy", heal: "when it really heals one of yours or clears a status", status: "when it really puts a status on an enemy, makes one longer, or dumps or burns their cards", supply: "when it really draws, recycles, ices or trades a card of yours", move: "when it really moves an enemy" } };
+// THE CARDS THAT ARE NOT ON AN ATTACK OR A BLOCK, by what they do: one archetype or two (THE AGENT'S SORTING, for the owner to correct; a card not here, and not on an attack or a block: none)
+const CARD_ARCS = {
+    focus: ["attack"], steady: ["attack"], on_a_roll: ["attack"], sure_thing: ["attack"], late_bloom: ["attack"], hair_trigger: ["attack"], sightline: ["attack"], virulence: ["attack"],
+    crushing_tide: ["attack"], quake: ["attack"], cave_in: ["attack"], landslide: ["attack"], shrapnel: ["attack"],
+    cover: ["block"], intercept: ["block"], shield_wall: ["block"], stand_firm: ["block"],
+    stalk: ["move"], smoke_step: ["move"], undertow: ["move"], swap: ["move", "supply"], phase_swap_tc: ["move", "status"], tremor_step: ["status", "move"], void_pull: ["move", "status"], tidal_surge: ["move", "status"], dump_truck: ["supply", "move"],
+    spare_change: ["harvest"], pay_dirt: ["harvest"], reap_the_rot: ["harvest"], kindle: ["harvest", "supply"], restore: ["heal", "harvest"],
+    rally: ["heal"], snack: ["heal"], mend: ["heal"], cleanse: ["heal"], perennial: ["heal"], cauterize: ["heal"], iron_supplement: ["heal"], wash_away: ["heal", "supply"], cold_pack: ["heal", "supply"],
+    contagion: ["status"], noxious_cloud: ["status"], bait: ["status"], blood_thinner: ["status"], linger: ["status"], static_field: ["status"], bad_batch: ["status"], mark: ["status", "supply"],
+    spring_tide: ["supply"], second_spring: ["supply"], rain_check: ["supply"], capacitor: ["supply"], ash_ledger: ["supply"],
+};
+const _INST_NONE = [];
+function cardArchetypes(id) {   // a card's archetypes: none, one or two
+    const C = typeof id === "string" ? CARD_CHANCE[id] : id; if (!C) return _INST_NONE; if (C.arc !== undefined) return C.arc ? [].concat(C.arc) : _INST_NONE;
+    if (C.team) return _INST_NONE;   // (a TEAM card, a DIRECT one too: you play it, no follower does: "TEAM cards earn nothing")
+    const key = typeof id === "string" ? id : _cbChanceId(C), T = key ? CARD_ARCS[key] : null; if (T) return T;
+    if (C.res || C.direct || C.twice || C.ap || C.dice) return _INST_NONE;
+    return C.guard ? ["block"] : C.attack ? ["attack"] : _INST_NONE;   // (a card on a BLOCK, a card on an attack: that and nothing more, "side effects don't count")
 }
-function instinctAction(f, kind, id) {   // a card played in your round: its element's count this round
-    if (!instinctOn() || !f || (typeof player !== "undefined" && f === player)) return;
-    const el = _cbInstEl(f, kind, id); if (!el) return;   // (a tactic card's own element, step 5; else its class's archetype's)
-    const I = _cb.inst, n = (I.el[el] || 0) + 1; I.el[el] = n; if (n >= 2) { instinctTick(1, f); }
+function cardArchetype(id) { return cardArchetypes(id)[0] || null; }   // (its first: what a list sorts it under)
+function _instArcSelf(C, k) { return k === "block" ? !!(C.guard || C.cover || C.intercept || C.wall || C.firm) : k === "attack" ? !!C.tide : k === "move" ? !!(C.swap || C.smoke || C.stalk || C.phase) : false; }   // (the card is the action itself)
+function _cbEnergyAll(H) { const E = H && H.en; if (!E) return 0; let n = (E.hand ? E.hand.length : 0) + _cbStoreOf(H).length; if (E.on) for (const L of E.on.values()) n += L ? L.length : 0; return n; }   // (all the energy a side holds: hand, bank, creatures)
+// a round's count: cards: each card played { id, f, arcs, got: what it caused, paid: the archetype it earned by }; acts: by follower, its orders { attack, block, move }; paid: by
+// archetype, the card that earned it this round; res: what happened for a robot and when (its cards are told after their work is done); ctx0: the round's own "one tick" mark
+function _instArcFresh() { return { cards: [], acts: new Map(), paid: {}, res: [], ctx0: {} }; }
+function _instArcActs(A, f) { let r = A.acts.get(f); if (!r) { r = { attack: 0, block: 0, move: 0 }; A.acts.set(f, r); } return r; }
+function _instArcOk(A, c, k) {   // has this card's archetype come true? it caused its result; or it is the action itself; or its follower made the order
+    if (c.got[k]) return true; if (INSTINCT_ARC.order.indexOf(k) < 0) return false; if (c.self[k]) return true; const r = c.f && A.acts.get(c.f); return !!r && r[k] > 0;
 }
-function instinctUnaction(f, kind, id, drop) {   // a card taken back (TAKING A TACTIC CARD BACK): its count and what it earned, undone (the second card of an element on earns 1); drop: a level may be lost (A BLOCKED ATTACK)
-    if (!instinctOn() || !f || (typeof player !== "undefined" && f === player)) return;
-    const el = _cbInstEl(f, kind, id); if (!el) return;
-    const I = _cb.inst, n = I.el[el] || 0; if (n <= 0) return; if (n >= 2) instinctUntick(1, drop); I.el[el] = n - 1;
+function _instArcSettle(I, tick, untick, drop) {   // what no longer holds taken back, what is owed paid
+    const A = I.arc; if (!A) return;
+    for (const k in A.paid) { const c = A.paid[k]; if (c && (A.cards.indexOf(c) < 0 || !_instArcOk(A, c, k))) { A.paid[k] = null; c.paid = null; untick(INSTINCT_ARC.tick, drop); } }
+    for (const c of A.cards) { if (c.paid) continue; for (const k of c.arcs) { if (A.paid[k] || !_instArcOk(A, c, k)) continue; A.paid[k] = c; c.paid = k; tick(INSTINCT_ARC.tick, c.f, k); break; } }   // (A CARD EARNS 1 AT MOST: the first of its archetypes)
 }
+function _instResOf(X) { return X.instRes || (X.instRes = {}); }   // (what was caused while a card was placed or a turn played: the card that is placed there reads it)
+function _instArcCard(I, f, id, by) {   // a card played (by: 1) or taken back (-1)
+    const C = CARD_CHANCE[id], L = C ? cardArchetypes(id) : _INST_NONE; if (!L.length) return false; const A = I.arc;
+    if (by < 0) { for (let i = A.cards.length - 1; i >= 0; i--) if (A.cards[i].id === id && A.cards[i].f === f) { A.cards.splice(i, 1); return true; } return false; }
+    const X = I === _cb.inst ? _cb.instCtx || _cb.turn || null : null, self = {}; for (const k of L) self[k] = _instArcSelf(C, k);
+    const c = { id, f, arcs: L, got: X ? _instResOf(X) : {}, self, paid: null, at: _cbF() }; if (!X) for (const r of A.res) if (r.at === c.at && L.indexOf(r.k) >= 0) c.got[r.k] = true;   // (a robot's: what happened this same moment is its doing)
+    A.cards.push(c); return true;
+}
+function _instArcAct(I, f, k, by) { const r = _instArcActs(I.arc, f); r[k] = Math.max(0, r[k] + by); }
+function _instArcKind(kind, id) { return kind === "basic" || kind === "ult" ? "attack" : kind === "move" ? (typeof techSecondIs === "function" && techSecondIs(id) ? null : "attack") : kind === "block" ? "block" : kind === "walk" ? "move" : null; }   // (an order's action; "move" is the Secondary's name in the code, "walk" the MOVE card's; a Technician's tool is no attack: "only real attacks")
+// ONE TICK AN ATTACK OR A CARD: what is at hand (a card being placed, else the turn being played, else the round's own) is marked once a side has earned in it
+function _instCtx(H) { const I = H === _cb ? _cb.inst : H && H.inst; return _cb.instCtx || _cb.turn || (I && I.arc && I.arc.ctx0) || null; }
+function _instCtxUse(H) { const X = _instCtx(H); if (X) X[H === _cb ? "instYou" : "instRob"] = true; }
+function _instPlainOk(H) {   // a plain tick: may it be earned here? once, not after a match, and not by a card that can still earn by an archetype of its own this round (A CARD EARNS 1 AT MOST)
+    const X = _instCtx(H), k = H === _cb ? "instYou" : "instRob"; if (X && X[k]) return false;
+    if (H === _cb && X && X.card) { const P = (_cb.inst.arc && _cb.inst.arc.paid) || {}; if (cardArchetypes(X.card).some(a => !P[a])) return false; }
+    if (X) X[k] = true; return true;
+}
+function _instSide(H) {   // a side's Instinct and how it is paid: yours, or the robot's
+    if (H === _cb) return { I: _cb.inst, tick: _instArcTick, untick: instinctUntick };
+    return H && H.inst && typeof circuitArcTick === "function" ? { I: H.inst, tick: circuitArcTick, untick: circuitInstUntick } : null;
+}
+function _instArcTick(n, f, k) { _instCtxUse(_cb); instinctTick(n, f || _cbSquad().find(_cbAlive) || null, INSTINCT_ARC.label[k]); }
+function instinctAction(f, kind, id) {   // a card played or an order made in your round
+    if (!instinctOn() || !f || (typeof player !== "undefined" && f === player)) return; const I = _cb.inst; if (!I.arc) I.arc = _instArcFresh();
+    if (kind === "chance") { if (!_instArcCard(I, f, id, 1)) return; } else { const k = _instArcKind(kind, id); if (!k) return; _instArcAct(I, f, k, 1); }
+    _instArcSettle(I, _instArcTick, instinctUntick, false);
+}
+function instinctUnaction(f, kind, id, drop) {   // a card taken back (TAKING A TACTIC CARD BACK), or an attack a block held against (drop: a level may be lost, A BLOCKED ATTACK)
+    if (!instinctOn() || !f || (typeof player !== "undefined" && f === player)) return; const I = _cb.inst; if (!I.arc) return;
+    if (kind === "chance") { if (!_instArcCard(I, f, id, -1)) return; } else { const k = _instArcKind(kind, id); if (!k) return; _instArcAct(I, f, k, -1); }
+    _instArcSettle(I, _instArcTick, instinctUntick, !!drop);
+}
+function instinctResult(H, k) {   // something was really caused for a side (H: _cb yours, _cb.rob the robot's): "harvest", "heal", "status", "supply", "move" (an enemy moved)
+    if (!instinctOn() || !H || INSTINCT_ARC.kinds.indexOf(k) < 0) return; const S = _instSide(H); if (!S || !S.I) return; const A = S.I.arc || (S.I.arc = _instArcFresh());
+    if (H === _cb) { const X = _cb.instCtx || _cb.turn; if (!X) return; _instResOf(X)[k] = true; }   // (yours: the card being placed, or played as this turn, caused it)
+    else { const at = _cbF(); A.res.push({ k, at }); for (const c of A.cards) if (c.at === at && c.arcs.indexOf(k) >= 0) c.got[k] = true; }   // (a robot's: the card it plays this same moment)
+    _instArcSettle(S.I, S.tick, S.untick, false);
+}
+function instinctHealed(t) { if (!t || typeof _cb === "undefined" || _cb.phase !== "on") return; const mine = _cbSquad().indexOf(t) >= 0, theirs = !mine && _cb.rob && _cb.foes.indexOf(t) >= 0; if (mine) instinctResult(_cb, "heal"); else if (theirs) instinctResult(_cb.rob, "heal"); }   // (js/combat.js healUnit, _cbTcWash: one of a side's really healed, or a harmful status off it)
+function _instOther(H) { return H === _cb ? _cb.rob || null : _cb; }   // (the other side's holder)
+function instinctCtxOf(X, fn) { const X0 = _cb.instCtx; _cb.instCtx = X || X0; try { return fn(); } finally { _cb.instCtx = X0; } }   // (a card's later half, a pick made after it was placed: js/cardburn.js: what it causes is still that card's)
+function instinctRoundArc() { const I = _cb.inst; if (I) I.arc = _instArcFresh(); }   // (a round of yours begins, _cbYourTurn: the round's count anew)
 function instinctUntick(n, drop) {   // ticks taken back (no lower than the levels already claimed; drop: down to the start, A BLOCKED ATTACK's)
     if (!instinctOn() || !(n > 0)) return;
     const I = _cb.inst, P = INSTINCT.perLevel, S = INSTINCT.start, t = Math.max(drop ? 0 : (I.level - S - I.pending) * P, (I.level - S) * P + I.ticks - n), L = Math.floor(t / P + 1e-9) + S; I.pending -= I.level - L; I.level = L; I.ticks = Math.max(0, t - (L - S) * P); _cbRefresh();
@@ -3449,8 +3549,9 @@ function instinctJellyPushed(t) {
     else if (by === "you" && _cb.rob && _cb.foes.indexOf(t) >= 0 && typeof circuitInstTick === "function") circuitInstTick(INSTINCT_JELLY, t);
 }
 function instinctStatus(t, kind) { if (!instinctOn() || !t || t.dead) return; if (t._cbBlock && _cb.turn && _cb.turn.blocked) return;   /* (A BLOCKED ATTACK: its status on the blocker earns nothing, 2026-12-20) */
-    if (_cb.foes.indexOf(t) >= 0) { instinctTick(INSTINCT.status, t); }
-    else if (_cb.rob && _cb.squad && _cb.squad.indexOf(t) >= 0) { if (typeof circuitInstTick === "function") circuitInstTick(INSTINCT.status, t); } }   // (a harmful status on one of yours: a Circuit robot's Instinct)   // (a harmful status landed on an enemy of the battle: half)
+    const res = kind === "knockback" ? "move" : "status";   // (ARCHETYPES: an enemy moved, a status put on: what the card being played caused; then the plain tick, ONE TICK AN ATTACK OR A CARD)
+    if (_cb.foes.indexOf(t) >= 0) { instinctResult(_cb, res); if (_instPlainOk(_cb)) instinctTick(INSTINCT.status, t); }
+    else if (_cb.rob && _cb.squad && _cb.squad.indexOf(t) >= 0) { instinctResult(_cb.rob, res); if (_instPlainOk(_cb.rob) && typeof circuitInstTick === "function") circuitInstTick(INSTINCT.status, t); } }   // (a harmful status on one of yours: a Circuit robot's Instinct)   // (a harmful status landed on an enemy of the battle: half)
 // THE CHOICE, after the enemies' phase (§2.5 rule 20): REMOVED 2026-12-19 (the owner: "No choice, just draw"): a level earned is only one more card a round, in the deck's order.
 // THE PLANNED TURN, STEP 2 (build 2026-11-17fq; docs/INSTINCT-BATTLES.md §2.4, §2.15, §9 step 2; the owner, 2026-12-04: "Step 2"). With CARD_BATTLE.plan (the same ?instinct switch):
 //   ORDERS      in your round a card dropped on a follower is not played: it is HELD on that follower as its order (an attack, a MOVE, a BLOCK, a chance card), in any order of followers (one
@@ -3522,7 +3623,8 @@ function _cbTeamPay(n, must) {   // n energy cards from the hand, to the used pi
     const E = _cb.en, PL = _cbPool(), mine = _cbSquad().filter(_cbAlive).map(g => g.element), own = el => mine.some(m => energyIs(el, m)) ? 1 : 0, m0 = must ? _cbEnFind(PL, must) : -1, at = (m0 >= 0 ? [m0] : []).concat(PL.map((el, i) => i).filter(i => i !== m0).sort((i, j) => own(PL[i]) - own(PL[j]) || i - j)).slice(0, n);   // (THE BANK PAYS TOO: the hand's, then the bank's)
     const paid = at.map(i => PL[i]); for (const i of at.slice().sort((a, b) => b - a)) _cbPoolCut(i); for (const el of paid) E.used.push(el); return paid;
 }
-function cardBattleTeam(id, on) {   // the cube plays a TEAM card of the hand: true when played (`on`: the follower it was let go on, CASH OUT's)
+function cardBattleTeam(id, on) { const X0 = _cb.instCtx; _cb.instCtx = {}; try { return cardBattleTeam0(id, on); } finally { _cb.instCtx = X0; } }   // (ARCHETYPES, ONE TICK AN ATTACK OR A CARD)
+function cardBattleTeam0(id, on) {   // the cube plays a TEAM card of the hand: true when played (`on`: the follower it was let go on, CASH OUT's)
     const way = cardWay(id), C = cardWayCard(id, way), T0 = _cb.turn, say = w => { _cb.say = { text: "YOU \u00b7 " + (C ? C.name : "TEAM") + " \u00b7 " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
     if (!C || !C.team || !cardBattleDeckOn() || !cardBattleActive() || !T0 || T0.who !== "you" || _cb.playing) return false;
     if (_cb.tc.hand.indexOf(id) < 0) return say("NOT IN THE HAND");
@@ -4784,7 +4886,7 @@ function _cbDischarge(f, t, m, raw) {
     return n;
 }
 // energy MADE by a card (KINDLE, RESTORE), not drawn from the deck: counted, so SHUFFLE never puts it in the deck (_cbShuffleBack)
-function _cbEnMake(f, el) { const E = _cb.en; if (!E || !f || typeof energyCardOk !== "function" || !energyCardOk(el)) return false;   /* (NEUTRAL too: a follower with no element's own, §9.31) */ let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } a.push(el); E.made[el] = (E.made[el] || 0) + 1; if (typeof diceKitEnergy === "function") diceKitEnergy(f, el); return true; }
+function _cbEnMake(f, el) { const E = _cb.en; if (!E || !f || typeof energyCardOk !== "function" || !energyCardOk(el)) return false; instinctResult(_cb, "harvest");   /* (ARCHETYPES: energy really made, HARVEST's) */   /* (NEUTRAL too: a follower with no element's own, §9.31) */ let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } a.push(el); E.made[el] = (E.made[el] || 0) + 1; if (typeof diceKitEnergy === "function") diceKitEnergy(f, el); return true; }
 function _cbEnUnmade() { const E = _cb.en; if (!E || !E.made) return; for (const el in E.made) { let n = E.made[el] | 0; for (let i = E.used.length - 1; i >= 0 && n > 0; i--) if (E.used[i] === el) { E.used.splice(i, 1); n--; } E.made[el] = n; } }
 // STALK: its next basic hit on that enemy this round, a quarter more (js/helpers.js applyDamage); spent by it
 function cardBattleStalk(s, t) { const k = s && s._cbStalk, T = _cb.turn; if (!k || _cb.dis || _cb.phase !== "on") return 1; if (!(k.r === _cb.round || (!!CARD_BATTLE.typed && k.r === _cb.round - 1)) || k.foe !== t || !(T && T.who === "act" && T.f === s && T.kind === "basic")) return 1; s._cbStalk = null; return k.bonus; }
@@ -4969,7 +5071,7 @@ function _cbTcStatus(t, kind, turns, src) {   // POISONED (an enemy's weakness, 
     if (kind === "shred") { const fresh = !(t.defenseShredded > 0); t.defenseShredded = Math.max(t.defenseShredded || 0, n); t.defenseShredFactor = 0.8; if (fresh) instinctStatus(t, "shred"); return fresh; }
     return false;
 }
-function _cbTcWash(t) { let n = 0; for (const k of _CB_HARM) if (t[k] > 0) { t[k] = 0; n++; } if (t.frozen) { t.frozen = false; n++; } if (t.toxicWeakenFactor) t.toxicWeakenFactor = 1; return n; }   // (WASH AWAY: every harmful status off one of yours)
+function _cbTcWash(t) { let n = 0; for (const k of _CB_HARM) if (t[k] > 0) { t[k] = 0; n++; } if (t.frozen) { t.frozen = false; n++; } if (t.toxicWeakenFactor) t.toxicWeakenFactor = 1; if (n) instinctHealed(t);   /* (ARCHETYPES: HEAL's result) */ return n; }   // (WASH AWAY: every harmful status off one of yours)
 function _cbRefreshMates(f) { return _cbSquad().filter(g => g && g !== f && _cbAlive(g) && _cbHexDist(f, g) <= 1 && Object.values(_cb.cd.get(g) || {}).some(n => n > 0)); }   // (REFRESH: the allies beside it whose Secondary cools down)
 function _cbActionCard(C) { return !!CARD_BATTLE.typed && !!C && !C.attack && !C.twice && !C.ap && !C.notTurn; }   // (CARD TYPES: an ACTION card is its follower's turn, as a block is)
 const _CB_ON_WORDS = { basic: "BASIC HIT", move: "SECONDARY", ult: "ULTIMATE", block: "BLOCK" };   // (BLOCK: a block card on it, §9.33)
@@ -5018,7 +5120,8 @@ function cardBattleAshPick(id, kind) {   // (kind "energy": an energy card of th
     _cbLogAdd(_cbLogName(f) + " \u00b7 ASH LEDGER \u00b7 " + gone + " GONE FOR THIS BATTLE \u00b7 DREW " + drew, "tactic", { fx: CARD_CHANCE.ash_ledger.fx });
     cardBattleTacticPop(f, "ash_ledger"); instinctAction(f, "chance", "ash_ledger"); _cbRefresh(); return true;
 }
-function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed on `f` (dropped on it, or from its column on `target`): true when it was
+function _cbTcPlace(f, id, target, on) { const X0 = _cb.instCtx; _cb.instCtx = { card: id }; try { return _cbTcPlace0(f, id, target, on); } finally { _cb.instCtx = X0; } }   // (ARCHETYPES, ONE TICK AN ATTACK OR A CARD: what this card earns, at most once)
+function _cbTcPlace0(f, id, target, on) {   // a tactic card of the hand placed on `f` (dropped on it, or from its column on `target`): true when it was
     const way = cardWay(id), T0 = _cb.turn; let C = cardFeedCard(cardWayCard(id, way), _cb.feeding); if (!C || !T0 || T0.who !== "you" || !_cbAlive(f) || _cbSquad().indexOf(f) < 0) return false;
     const say = w => { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
     const card = cardBattleCards(f).find(c => c.kind === "chance" && c.id === id && c.hand); if (!card) return say("NOT IN THE HAND"); if (!card.ready) return card.why ? say(card.why) : false;
@@ -5124,9 +5227,9 @@ function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed o
         what = C.name + " \u00b7 " + n + (n === 1 ? " ENEMY" : " ENEMIES") + (gone ? " \u00b7 " + gone + (gone === 1 ? " CARD" : " CARDS") + " BURNED" : "");
     } else if (pick) {   // a card on one enemy
         if (C.reap) { const n = _cbTcWash(pick), want = Math.min(3, n); let got = 0;   // (REAP THE ROT: every harmful status off it, 1 bank energy of the caster's element each, at most 3, within the cap)
-            for (let i = 0; i < want; i++) if (_cb.en.hand.length < cardBattleBankCap()) { _cb.en.hand.push(f.element); got++; }
+            for (let i = 0; i < want; i++) if (_cb.en.hand.length < cardBattleBankCap()) { _cb.en.hand.push(f.element); got++; } if (got) instinctResult(_cb, "harvest");   /* (ARCHETYPES: REAP THE ROT's energy) */
             what = C.name + " \u00b7 " + n + (n === 1 ? " STATUS" : " STATUSES") + " OFF \u00b7 +" + got + " ENERGY TO YOUR " + _cbEnWhere() + (got < want ? " \u00b7 " + (want - got) + " LOST: THE " + _cbEnWhere() + " IS FULL" : ""); word(pick, "REAPED", elCol); ring(pick, elCol); }
-        else if (C.linger) { let n = 0; for (const k of _CB_HARM) if (pick[k] > 0) { pick[k] += N * C.linger; n++; } const d = C.dump ? cardDump(f, Math.min(C.dump, n), C.name) : 0; what = "LINGER \u00b7 " + n + (n === 1 ? " STATUS" : " STATUSES") + " A TURN LONGER" + (d ? " \u00b7 " + d + (d === 1 ? " CARD" : " CARDS") + " DUMPED" : "") + cardWaySay(C); word(pick, "LINGER", elCol); }
+        else if (C.linger) { let n = 0; for (const k of _CB_HARM) if (pick[k] > 0) { pick[k] += N * C.linger; n++; } if (n) instinctResult(_cb, "status");   /* (ARCHETYPES: a status made longer is STATUS's result) */ const d = C.dump ? cardDump(f, Math.min(C.dump, n), C.name) : 0; what = "LINGER \u00b7 " + n + (n === 1 ? " STATUS" : " STATUSES") + " A TURN LONGER" + (d ? " \u00b7 " + d + (d === 1 ? " CARD" : " CARDS") + " DUMPED" : "") + cardWaySay(C); word(pick, "LINGER", elCol); }
         if (C.contagion) { let n = 0; for (const e of live) if (e !== pick && _cbHexDist(e, pick) <= 1) { _cbTcStatus(e, "poison", C.turns); n++; if (typeof statusComboSay === "function") statusComboSay(e, "contagion"); } what = "CONTAGION \u00b7 " + n + (n === 1 ? " ENEMY" : " ENEMIES") + " POISONED" + cardWaySay(C); }
         if (C.line) { const d = Math.atan2(pick.y - f.y, pick.x - f.x); let n = 0; for (const e of live) { const a = Math.atan2(e.y - f.y, e.x - f.x), da = Math.abs(((a - d + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI); if (e === pick || (_cbHexDist(f, e) <= C.line && da <= Math.PI / 6)) { n++; _cbTcStatus(e, C.status, C.turns); cardBattlePush(e, e.x - f.x, e.y - f.y, C.push); ring(e, elCol); } } what = C.name + " \u00b7 " + n + (n === 1 ? " ENEMY" : " ENEMIES"); }
         else if (C.phase) {   // PHASE SWAP: it and the nearest other within 4 hexes trade hexes; both SHREDDED
@@ -5138,7 +5241,7 @@ function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed o
             if (C.stride) { f._cbStride = (f._cbStride || 0) + C.stride; what = C.name + " \u00b7 " + (typeof unitTypeLabel === "function" ? unitTypeLabel(pick) : "IT") + " SLOWED \u00b7 ITS NEXT MOVE +" + C.stride + " HEX"; }   // (TREMOR STEP)
             if (C.status) _cbTcStatus(pick, C.status, C.turns, f); if (C.pull) { const s = _cbSq(f); cardBattlePull(pick, s[0], s[1], C.pull); }
             if (C.stalk) { const s = _cbSq(pick); cardBattlePull(f, s[0], s[1], C.stalk, true); _cbMoved(f); f._cbStalk = { foe: pick, r: _cb.round, bonus: C.bonus }; what = C.name + " · ITS NEXT BASIC HIT ON IT A QUARTER MORE"; }   // (STALK: toward it, up to 2 hexes; the bonus this round)
-            if (C.bait) { pick._cbBait = f; pick._cbBaitR = _cb.round; what = C.name + " · IT GOES FOR " + lab + " ON ITS NEXT TURN"; }   // (BAIT: _cbLure)
+            if (C.bait) { instinctResult(_cb, "status");   /* (ARCHETYPES: BAIT's hold on it) */ pick._cbBait = f; pick._cbBaitR = _cb.round; what = C.name + " · IT GOES FOR " + lab + " ON ITS NEXT TURN"; }   // (BAIT: _cbLure)
             ring(pick, elCol); word(pick, C.name, elCol); }
     }
     if (C.way === "here" && !C.attack && !C.self) what += cardWaySay(C);   // (NEVER HERE: said of a card on an enemy too)
@@ -5618,7 +5721,7 @@ function _cbDragStart(ev) {
 // round, nothing being played out, the follower still with its action and a pace. The MOVE card itself is no longer shown in the fan (the order is the same).
 function cardBattleDragUnit(ev, f, el) {
     const T = _cb.turn; if (!T || T.who !== "you" || _cb.playing || !f || !_cbAlive(f) || _cbSquad().indexOf(f) < 0 || (typeof player !== "undefined" && f === player)) return false;
-    const mv = cardBattleCards(f).find(c => c.kind === "walk"); if (!mv || !mv.ready) return false;
+    const mv = cardBattleCards(f).find(c => c.kind === "walk"); if (!mv || !_cbMayHold(f)) return false;
     _cbDragCancel();
     const t = _cbTilePx(), w = Math.round(t * 1.1), h = w, g = document.createElement("div"); g.className = "cb-plate-ghost";   // (what is lifted: the follower's picture in a hexagon, as on its plate)
     { const src = el && el.querySelector ? el.querySelector(".cf-pic canvas, canvas") : null, cv = document.createElement("canvas"); cv.width = cv.height = 96; try { if (src) cv.getContext("2d").drawImage(src, 0, 0, 96, 96); } catch (e) {} g.appendChild(cv); }
@@ -5642,6 +5745,10 @@ const CARD_BATTLE_PRESS = { long: 450, slop: 12 };   // ms held still for a long
 let _cbPress = null;   // { f (null: a press while one is picked), pid, x0, y0, moved, long, timer }
 _cb.sel = null; _cb.peek = null;   // the follower picked to move (a tap); the one shown while a long press is held
 function _cbMayWalk(f) { const T = _cb.turn; if (!T || T.who !== "you" || _cb.playing || !f || !_cbConduitOk(f)) return false; const mv = cardBattleCards(f).find(c => c.kind === "walk"); return !!(mv && mv.ready); }
+// WHO MAY BE PICKED UP (2026-12-28, the owner: "I did something, but I can't move my creature to attack another creature"): one with anything left it can do by being moved: its MOVE, or its basic attack (A MOVE
+// ONTO AN ENEMY IS ITS BASIC ATTACK). Asked of its MOVE alone, one that had moved and still had a point (a FAST one, DOUBLE TIME, ADRENALINE), or that cannot walk this round, was not picked up, and nothing was said
+function _cbMayHold(f) { if (_cbMayWalk(f)) return true; const T = _cb.turn; if (!T || T.who !== "you" || _cb.playing || !f || !_cbConduitOk(f) || (typeof player !== "undefined" && f === player)) return false; if (_cb.acted.has(f) && !_cbSecondOk(f)) return false; return cardBattleCards(f).some(c => (c.kind === "basic" && c.ready) || (c.kind === "walk" && c.queued && c.tiles > 0)); }
+function _cbHoldWhy(f) { return _cbWalkWhy(f) + (_cbSpent(f) && typeof uniformOn === "function" && uniformOn() ? " \u00b7 UNDO TO CHANGE IT" : ""); }
 function _cbWalkWhy(f) { const mv = f ? cardBattleCards(f).find(c => c.kind === "walk") : null; return mv && mv.why ? mv.why : _cbSpent(f) ? _cbTurnSay(f) : "IT CANNOT MOVE NOW"; }
 function _cbOnMap(e) { const t = e && e.target; return typeof canvas !== "undefined" && !!canvas && !!t && (t === canvas || t.id === "view3dCanvas"); }
 function _cbPressStop(e) { if (e.stopImmediatePropagation) e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); }
@@ -5669,7 +5776,7 @@ function cardBattlePressDown(e) {   // (never on THE CATALOG'S STAGE: a tap ther
         if (_cbOnMap(e) && typeof toCanvas === "function") { const p = toCanvas(e.clientX, e.clientY); if (ringOver(p[0], p[1], 10)) return false; } ringClose(); }
     if (_cbPress || _cbDrag || (typeof showcaseOn === "function" && showcaseOn()) || !cardBattleActive() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !_cbOnMap(e) || e.isPrimary === false) return false;
     const foeAt = _cbPressOnFoe(e), f = foeAt ? null : _cbDragAlly(e);
-    if (!f) { if (!_cb.sel) return false; _cbPressStop(e); const P = _cbPress = { f: null, foe: null, pid: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, long: false, timer: null };   // (one is picked: this press is for its hex)
+    if (!f) { if (!_cb.sel) return false; const onFoe = _cbFoeMeant(e, _cb.sel), onTile = _cbPressTile(e); _cbPressStop(e); const P = _cbPress = { f: null, foe: null, onFoe, onTile, pid: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, long: false, timer: null };   // (one is picked: this press is for its hex)
         if (typeof findEnemyAtScreen === "function" && typeof toCanvas === "function") { const p = toCanvas(e.clientX, e.clientY); P.foe = findEnemyAtScreen(p[0], p[1]); if (P.foe && typeof setTimeout === "function") P.timer = setTimeout(() => _cbPressLong(P), CARD_BATTLE_PRESS.long); }   // (on an enemy, held: its INFO)
         return true; }
     _cbPressStop(e); const P = _cbPress = { f, pid: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, long: false, timer: null };
@@ -5681,27 +5788,28 @@ function cardBattlePressMove(e) {
     const P = _cbPress; if (!P || e.pointerId !== P.pid) return false; _cbPressStop(e);
     if (P.moved || Math.hypot(e.clientX - P.x0, e.clientY - P.y0) <= CARD_BATTLE_PRESS.slop) return true;
     P.moved = true; if (P.timer && typeof clearTimeout === "function") clearTimeout(P.timer); if (P.long) ringClose();   // (dragged after all: its INFO goes)
-    if (P.f && _cbMayWalk(P.f)) { const f = P.f, i = (_cb.squad || []).indexOf(f), el = typeof document !== "undefined" && document.querySelector ? document.querySelector('#cbFan .cf-chip[data-i="' + i + '"]') : null;
+    if (P.f && !_cbMayHold(P.f)) { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(P.f) : "IT") + " \u00b7 " + _cbHoldWhy(P.f), until: _cbF() + 150 }; if (typeof sfx === "function") sfx("deny"); _cbRefresh(); }   // (it cannot be picked up: why, said; until 2026-12-28 nothing was)
+    else if (P.f) { const f = P.f, i = (_cb.squad || []).indexOf(f), el = typeof document !== "undefined" && document.querySelector ? document.querySelector('#cbFan .cf-chip[data-i="' + i + '"]') : null;
         _cbPress = null; _cb.peek = null; _cb.sel = null; cardBattleDragUnit(e, f, el && el.nodeType === 1 ? el : null); }   // (A DRAG: its plate's drag takes over, the hexes lit, let go on one for its MOVE order)
     return true;
 }
 function cardBattlePressUp(e, cancel) {
     const P = _cbPress; if (!P || e.pointerId !== P.pid) return false; _cbPressStop(e); if (P.timer && typeof clearTimeout === "function") clearTimeout(P.timer); _cbPress = null;
     if (P.long || cancel) { if (_cb.peek === P.f) _cb.peek = null; if (P.long && commandMode) { if (cancel) ringClose(); else commandPendingTap = true; } return true; }   // (A LONG PRESS: shown while it was held, nothing ordered)
-    if (!P.f) { const f = _cb.sel; _cb.sel = null; if (P.moved || !f || !_cbMayWalk(f)) return true;   // (a tap with one picked: on a lit hex, its MOVE order; elsewhere, it is put down)
-        { const foe = typeof _cbFoeOnTileAt === "function" ? _cbFoeOnTileAt(e) : null; if (foe) { cardBattlePlay(f, "basic", null, foe); _cbRefresh(); return true; } }   // (A MOVE ONTO AN ENEMY IS ITS BASIC ATTACK: the enemy's OWN HEX tapped with one of yours picked, _cbDragEnd; a tap on the hex beside or behind it is that hex's, as ever)
-        const t = _cbPressTile(e); if (t && _cbStepPath(f, t.x, t.y)) cardBattlePlay(f, "walk", null, t); _cbRefresh(); return true; }
+    if (!P.f) { const f = _cb.sel; _cb.sel = null; if (P.moved || !f || !_cbMayHold(f)) return true;   // (a tap with one picked: on a lit hex, its MOVE order; elsewhere, it is put down)
+        { const foe = P.onFoe && _cbFoeOk(P.onFoe) ? P.onFoe : null; if (foe) { cardBattlePlay(f, "basic", null, foe); _cbRefresh(); return true; } }   // (A MOVE ONTO AN ENEMY IS ITS BASIC ATTACK: the enemy tapped with one of yours picked, its hex or its body, _cbFoeMeant; a tap on the hex beside or behind it is that hex's, as ever. Where the finger went DOWN: the camera may have moved since, coming back from its idle shot)
+        const t = P.onTile; if (t && _cbStepPath(f, t.x, t.y)) cardBattlePlay(f, "walk", null, t); _cbRefresh(); return true; }
     if (P.moved) return true;
     cardBattleShowUnit(P.f);   // (ITS ATTACKS PULLED UP: a tap on it on the floor shows its cards, as a tap on its tile does)
     if (_cb.sel === P.f) { _cb.sel = null; _cbRefresh(); return true; }   // (tapped again: put down)
-    if (!_cbMayWalk(P.f)) { _cb.sel = null; _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(P.f) : "IT") + " \u00b7 " + _cbWalkWhy(P.f), until: _cbF() + 120 }; _cbRefresh(); return true; }
-    _cb.sel = P.f; _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(P.f) : "IT") + " \u00b7 TAP A LIT HEX TO MOVE", until: _cbF() + 120 }; _cbRefresh(); return true;
+    if (!_cbMayHold(P.f)) { _cb.sel = null; _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(P.f) : "IT") + " \u00b7 " + _cbHoldWhy(P.f), until: _cbF() + 120 }; _cbRefresh(); return true; }
+    _cb.sel = P.f; _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(P.f) : "IT") + (_cbMayWalk(P.f) ? " \u00b7 TAP A LIT HEX OR AN ENEMY" : " \u00b7 TAP AN ENEMY TO ATTACK"), until: _cbF() + 120 }; _cbRefresh(); return true;
 }
 // what the floor shows for it now: { f, col, picked } while one is picked or a long press is held, else null (js/cardshapes.js cardShapeDraw)
 function cardBattleMapWalk() {
     const f = _cb.peek || _cb.sel; if (!f) return null;
     if (!cardBattleActive() || !_cbConduitOk(f) || !_cb.turn || _cb.turn.who !== "you" || _cb.playing) { _cb.sel = null; _cb.peek = null; return null; }
-    if (!_cb.peek && (_cb._selChk || 0) <= _cbF()) { _cb._selChk = _cbF() + 15; if (!_cbMayWalk(f)) { _cb.sel = null; return null; } }   // (picked: still free to move, looked at every 15 frames)
+    if (!_cb.peek && (_cb._selChk || 0) <= _cbF()) { _cb._selChk = _cbF() + 15; if (!_cbMayHold(f)) { _cb.sel = null; return null; } }   // (picked: still free to move, looked at every 15 frames)
     return { f, col: !f.element || f.element === "none" ? "#19e6c1" : _cbCol(f), aim: null, picked: f === _cb.sel };   // (a neutral one's grey is lost on the pale floor: teal)
 }
 if (typeof window !== "undefined" && window.addEventListener) {   // (capture, ahead of the canvas's own: js/input.js; only a press that is the battle's is taken)
@@ -5769,8 +5877,23 @@ function _cbFoeTileDraw(V) {   // (not while a card is over one of yours that ca
     path(); ctx.globalAlpha = 1; ctx.strokeStyle = "rgba(5,8,16,0.8)"; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = "#fff6b0"; ctx.lineWidth = 3; ctx.stroke();
     ctx.restore();
 }
+// THE ENEMY MEANT BY A FINGER WITH ONE OF YOURS IN HAND (2026-12-28; the owner: "I can't move my creature to the same tile to attack a creature"). A body stands up out of its hex: on the screen its middle is over the hex's far edge
+// and its head over the hex behind, so a finger on the creature itself was read as the hex behind it: nothing, OUT OF ITS REACH, or a walk round it. Now:
+//   its open card (the uniform screen) or its own hex under the finger: that enemy, as ever;
+//   its body under the finger (within 0.45 of a tile of its middle), and the hex there is not one `f` can walk to: that enemy;
+//   its body, and the hex there is one it can walk to: that hex, as the owner asked of the tiles (2026-12-26), unless the finger is right on the body's middle (0.24) and nearer to it than to the hex's.
+// Over f's own hex: nobody, it is being put back down. The two shares are the agent's, provisional
+CARD_BATTLE.meant = { body: 0.45, mid: 0.24 };
+function _cbFoeMeant(ev, f) {
+    { const u = typeof uniFoeHeld === "function" ? uniFoeHeld(ev) : null; if (u) return _cbFoeOk(u) ? u : null; }
+    const own = _cbFoeOnTileAt(ev); if (own) return own; const M = CARD_BATTLE.meant, b = f ? _cbDragFoe(ev, M.body) : null; if (!b) return null;
+    const t = _cbPressTile(ev); if (!t) return b; const q = _cbSq(f); if (cardHexKey(q[0], q[1]) === cardHexKey(t.x, t.y)) return null;
+    if (!_cb.lay || !_cbMayWalk(f) || !_cbStepPath(f, t.x, t.y)) return b; if (_cbDragFoe(ev, M.mid) !== b) return null;
+    const V = VIEW3D.view, p = toCanvas(ev.clientX, ev.clientY), s = V.screenOf(b.x, b.y, cardBattleLift(b.x, b.y) + CARD_BATTLE.pickH), h = V.screenOf(t.x, t.y, cardBattleLift(t.x, t.y));
+    return Math.hypot(s[0] - p[0], s[1] - p[1]) < Math.hypot(h[0] - p[0], h[1] - p[1]) ? b : null;
+}
 function _cbDragAim(D, ev) {
-    D.ally = null; if (D.kind === "energy") { D.foe = null; D.ally = _cbOverBand(ev) ? _cbBandAlly(ev) : _cbDragAlly(ev); return D.ally; }   /* (ENERGY IN THE HAND: let go on one of yours, in the fight or in the pop-up) */
+    D.ally = null; if (D.kind === "energy") { D.foe = null; D.ghost = !D.bank && typeof uniGhoAt === "function" ? uniGhoAt(ev, D) : null; D.ally = D.ghost ? D.ghost : _cbOverBand(ev) ? _cbBandAlly(ev) : _cbDragAlly(ev); return D.ally; }   /* (ENERGY IN THE HAND: let go on one of yours, in the fight or in the pop-up; THE CREATURE OVER THE ENERGY first, js/battleui.js) */
     if ((D.kind === "shuffle" || D.kind === "team") && cardBattleDeckOn()) { D.foe = null; return _cbOverBand(ev) ? null : true; }   // (SHUFFLE, nobody's card, and a TEAM card, the cube's: anywhere over the fight)
     if (cardBattleDeckOn() && (D.kind === "chance" || D.kind === "shuffle")) {   /* (THE DECK: a tactic card let go on one of yours is played by that one; on an enemy, by the one shown; BLOCK is each follower's own since 2026-12-11) */
         const ally = _cbOverBand(ev) ? _cbBandAlly(ev) : (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) ? null : _cbDragAlly(ev); if (ally && ally !== D.f) { D.foe = null; D.ally = ally; return ally; }
@@ -5780,7 +5903,7 @@ function _cbDragAim(D, ev) {
     if (D.kind === "option" && typeof CUBE_OPTIONS !== "undefined" && CUBE_OPTIONS[D.id]) { const aim = CUBE_OPTIONS[D.id].aim; if (aim === "ally") { D.foe = null; D.ally = _cbDragAlly(ev); return D.ally; } D.foe = aim === "foe" ? (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) : null; return aim === "foe" ? (D.foe || true) : true; }   /* (THE CUBE'S OPTIONS: on one of yours, on an enemy (let go elsewhere: the nearest), or anywhere) */
     if (D.kind === "conduit") { D.foe = null; D.ally = _cbDragAlly(ev); return D.ally; }   /* (a Conduit card is let go on one of yours: its hex lit) */   // (back over the cards: nothing aimed, no square lit)
     let foe = _cbDragFoe(ev) || _cbFoeOnTileAt(ev); const def = D.kind !== "walk" && typeof cardShapeDef === "function" ? cardShapeDef(D.f, D.kind === "chance" ? "basic" : D.kind, D.kind === "chance" ? null : D.id) : null, k = D.kind === "walk" ? "tile" : def ? cardShapeAim(def) : "foe";
-    if (k === "tile") foe = D.kind === "walk" ? _cbFoeOnTileAt(ev) : _cbFoeOnTileAt(ev) || _cbDragFoe(ev, 0.45);   /* (THE HEX UNDER THE FINGER, the owner, 2026-12-26: a card let go on a hex takes the one under the finger. An enemy within `pick` of it, nearly a hex off, drew the light onto its own: a blast only over the enemy's hex or its body. A MOVE: only the enemy whose OWN HEX is under the finger (A MOVE ONTO AN ENEMY IS ITS BASIC ATTACK, 2026-12-28, below), never one whose body is near: held on the hex beside or behind an enemy it keeps that hex, as before; with its body counted too, build 2026-12-28b, it jumped to the enemy's at one point in ten near one, found by tests/formcards.js in the full run) */   /* (THE HEX UNDER THE FINGER, the owner, 2026-12-26: a card let go on a hex takes the one under the finger. An enemy within `pick` of it, nearly a hex off, drew the light onto its own: a MOVE card never now, a blast only over the enemy's hex or its body) */
+    if (k === "tile") foe = D.kind === "walk" ? _cbFoeMeant(ev, D.f) : _cbFoeOnTileAt(ev) || _cbDragFoe(ev, 0.45);   /* (THE HEX UNDER THE FINGER, the owner, 2026-12-26: a card let go on a hex takes the one under the finger. An enemy within `pick` of it, nearly a hex off, drew the light onto its own: a blast only over the enemy's hex or its body. A MOVE: the enemy whose OWN HEX is under the finger, or its body where the hex there is no walk: _cbFoeMeant, A MOVE ONTO AN ENEMY IS ITS BASIC ATTACK, 2026-12-28, below) */
     if (D.kind === "basic" && !foe) { const fl = _cbDragFlask(ev, D.f); if (fl) { D.foe = fl; return fl; } }   /* (A FLASK IN A BATTLE: a Mage's basic card over an explosive flask, cardBattleFlask) */
     const CC = D.kind === "chance" ? CARD_CHANCE[D.id] : null; if (CC && CC.target && cardBattleDeckOn()) { D.foe = foe; return foe; }   /* (a tactic card on one enemy, step 5: the enemy under the finger) */
     const guardCard = D.kind === "block" || D.kind === "shuffle" || (CC && (CC.self || CC.all));
@@ -5821,7 +5944,7 @@ function cardBattlePreview(f, kind, id, target) {
     const live = _cb.foes.filter(_cbFoeOk); if (!live.length) return null;
     const def = typeof cardShapeDef === "function" ? cardShapeDef(f, kind, id) : null, aimK = kind === "walk" ? "tile" : def ? cardShapeAim(def) : "foe";
     const sq = t => t && t.tile && Number.isFinite(t.x) && Number.isFinite(t.y) ? cardHex(t.x, t.y) : null;
-    if (kind === "walk") { const t = sq(target); if (!t) return null; return _cb.lay && _cbStepPath(f, t[0], t[1]) ? { text: "MOVE HERE", ok: "now" } : { text: "OUT OF ITS REACH", ok: "no" }; }
+    if (kind === "walk") { const t = sq(target); if (!t) return null; const on = live.find(a => { const q = _cbSq(a); return cardHexKey(q[0], q[1]) === cardHexKey(t[0], t[1]); }); if (on) return _cbWalkOnTell(f, on); return _cb.lay && _cbStepPath(f, t[0], t[1]) ? { text: "MOVE HERE", ok: "now" } : { text: "OUT OF ITS REACH", ok: "no" }; }
     let foe = live.indexOf(target) >= 0 ? target : null, aim = null;
     if (aimK === "tile") { const h = sq(target); aim = h ? { x: h[0], y: h[1], tile: true } : null; }
     if (aimK === "foe" && !foe) return null;   /* (over no enemy: nothing said; let go there, it takes the nearest, as before) */
@@ -5841,12 +5964,22 @@ function cardBattlePreview(f, kind, id, target) {
     if (f._cbFocus > 1) return { text: "HITS NOW \u00b7 FOCUSED: TWICE", ok: "now" };   // (ENEMIES BLOCK TOO)
     return { text: "HITS NOW", ok: "now" };
 }
+// A MOVE OVER AN ENEMY SAYS WHAT LETTING GO DOES (2026-12-28): its basic attack's own words, ATTACKS \u00b7 HITS NOW, ATTACKS \u00b7 MOVES IN FIRST, or why it would be refused (NEEDS 1 ENERGY \u00b7 HAS 0). Till then OUT OF ITS REACH stood
+// there in red over every enemy, for no one walks onto a hex another stands on, though letting go did attack it
+function _cbWalkOnTell(f, foe) {
+    if (_cb.acted.has(f) && !_cbSecondOk(f)) return { text: _cbTurnSay(f), ok: "no" };
+    if (cardBattleEnergyOn() && cardBattleCost(f, "basic", null) > _cbEnCount(f) + _cbEnHandCount("basic")) return { text: _cbEnWhy(f, "basic", null), ok: "no" };
+    if (CARD_BATTLE.typed) { const W = _cbModsWaiting(f), k = Object.keys(W).find(q => q !== "basic"); if (k && !W.basic && _cbLastThing(f)) return { text: _cbModsSay(W, k) + " \u00b7 USE THAT ATTACK, OR UNDO", ok: "no" }; }
+    { const c = cardBattleCards(f).find(x => x.kind === "basic"); if (c && !c.ready && !(c.queued && _cbSecondOk(f))) return { text: c.why || "IT CANNOT ATTACK NOW", ok: "no" }; }
+    const P = cardBattlePreview(f, "basic", null, foe); return P ? P.ok === "no" ? P : { text: "ATTACKS \u00b7 " + P.text, ok: P.ok } : null;
+}
 const CARD_BATTLE_TELL = { now: "#3dffb0", later: "#ffe733", walk: "#7fd4ff", no: "#ff5a5a" };   // the word's colour for each (agent's choice, provisional)
 function _cbTellShow(D, ev) {
     let P = null; try { P = D.aim ? cardBattlePreview(D.f, D.kind, D.id, D.aim === true ? null : D.aim) : null; } catch (e) { P = null; }
     { const mk = _cbModAt(D, ev); if (mk) P = { text: CARD_CHANCE[D.id].name + " \u2192 ON ITS " + _CB_ON_WORDS[mk.on], ok: "now" }; }   // (CARD TYPES: over an attack card, it goes on that attack)
     if (!P && D.kind !== "energy" && typeof player !== "undefined" && D.f === player && cardBattleDeckOn() && !_cbOverBand(ev)) P = { text: "DROP IT ON ONE OF YOURS", ok: "no" };   // (a tactic card from your column over the fight: rule 13a)
     if (D.onto && D.ontoWhy) P = { text: D.ontoWhy, ok: "no" };   // (the follower it is over cannot take it: why, in red as its plate and hex)
+    if (D.ghost) P = null;   // (THE CREATURE OVER THE ENERGY says it itself: js/battleui.js)
     { const cw = typeof cardFanCostWords === "function" ? cardFanCostWords(D) : ""; let ce = D.costEl;   // (THE COST, LIT: what it would take and from where, under the line, js/cardfan.js)
       if (cw && !ce && typeof document !== "undefined") { ce = D.costEl = document.createElement("div"); ce.className = "cb-cost"; (_cbEls.scr || document.body).appendChild(ce); }
       if (ce) { ce.style.display = cw ? "" : "none"; if (cw) { if (ce.textContent !== cw) ce.textContent = cw; ce.style.left = _cbTellX(ce, ev.clientX) + "px"; ce.style.top = (ev.clientY - D.dy * 2 - (CARD_BATTLE.dragUp || 0) - (D.ball ? 32 : 4)) + "px"; } } }   // (over a spark ball, not on it)
@@ -5916,7 +6049,7 @@ function _cbDragMove(ev) {
     { const was = D.aim; D.aim = _cbDragAim(D, ev); if (typeof sfx === "function") { if (!D.heard && (D.sx === undefined || Math.hypot(ev.clientX - D.sx, ev.clientY - D.sy) > 8)) { D.heard = true; sfx("lift"); } else if (D.heard && D.aim && D.aim !== was && D.aim.maxHealth) sfx("over"); } }   // (js/sfx.js: picked up; over a creature it can go on. The floor's hexes are silent: a MOVE crosses many)
     D.g.classList.toggle("on", !!D.aim);   // (its squares are lit while it is over the fight: js/cardshapes.js cardShapeDraw)
     if (D.kind === "chance" && typeof cardFanTargets === "function") { const o = _cbOverBand(ev) ? _cbChipAlly(ev) : (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) ? null : _cbDragAlly(ev); if (o) cardFanTargets(o); }   // (A MODIFY CARD'S ATTACKS: those of the follower it is held over rise, to be let go on: js/cardfan.js)
-    if (D.kind === "energy" && !D.bank && typeof document !== "undefined" && document.getElementById) { const B = document.getElementById("cbBank"); if (B && B.classList) B.classList.toggle("un-over", cardBattleStoreOn() && _cbOverStore(ev, !(D.aim && D.aim !== true))); }   // (THE BANK IS EASY TO HIT: lit brighter where letting go stores it)
+    if (D.kind === "energy" && !D.bank && typeof document !== "undefined" && document.getElementById) { const B = document.getElementById("cbBank"); if (B && B.classList) B.classList.toggle("un-over", cardBattleStoreOn() && !D.ghost && _cbOverStore(ev, !(D.aim && D.aim !== true))); }   // (THE BANK IS EASY TO HIT: lit brighter where letting go stores it)
     _cbHoldSet(D, ev);   // (a MOVE: the creature itself in hand)
     _cbOntoSet(D, ev);   // (the follower it would go onto: its plate and its hex lit, gold or red)
     _cbTellShow(D, ev);   // (what letting go here does, said over the card)
@@ -5929,7 +6062,8 @@ function _cbDragEnd(ev) {
 function _cbDragDrop(ev, hear) {
     const D = _cbDrag; if (!D || (D.pid !== undefined && ev.pointerId !== D.pid)) return; ev.preventDefault(); ev.stopPropagation();
     const aim = _cbDragAim(D, ev), off = !_cbOverBand(ev), mk = _cbModAt(D, ev);   // (read before the hand comes back up: a MODIFY card's raised attack cards go with it, js/cardfan.js cardFanTargets)
-    const st = D.kind === "energy" && cardBattleStoreOn() ? _cbOverStore(ev, !(aim && aim !== true)) : null;   // (THE ENERGY BANK AS STORAGE: let go on the bank, or a gem of it let go over the hand)
+    const st = D.kind === "energy" && !D.ghost && cardBattleStoreOn() ? _cbOverStore(ev, !(aim && aim !== true)) : null;   // (THE ENERGY BANK AS STORAGE: let go on the bank, or a gem of it let go over the hand)
+    if (D.kind === "energy" && D.ghost && typeof uniGhoTake === "function") uniGhoTake(D.ghost);
     _cbDragCancel();
     if (D.kind === "energy" && st !== null) { if (!D.bank && st) { hear("energy", cardBattleStoreIn(D.id)); return; } if (D.bank && !st && !(aim && aim !== true) && !off) { hear("energy", cardBattleStoreOut(D.id)); return; } if (D.bank && st) return; }
     if (D.kind === "energy") { if (aim && aim !== true) hear("energy", cardBattleAttach(D.id, aim, D.bank ? "bank" : null)); return; }   // (ENERGY IN THE HAND: placed on the one it was let go on; elsewhere, nothing)
@@ -5945,7 +6079,8 @@ function _cbDragDrop(ev, hear) {
     if (D.kind === "walk" && D.foe && off) { hear("modify", cardBattlePlay(D.f, "basic", null, D.foe)); return; }
     if (off || D.kind === "pass") hear(D.kind === "walk" || D.kind === "pass" ? "lower" : "modify", cardBattlePlay(D.f, D.kind, D.id, aim === true ? null : aim));   // (let go over the fight: on what is under it, else the nearest enemy to the follower: §11.4; HOLD FIRE, §2.66, is played by a tap too)
 }
-function _cbDragCancel() { const D = _cbDrag; if (!D) return; _cbDrag = null; _cbOntoMark(null, true); if (typeof document !== "undefined" && document.getElementById) { const B = document.getElementById("cbBank"); if (B && B.classList) B.classList.remove("un-over"); }
+CARD_BATTLE.fit.wait = 30;   // THE FIELD HOLDS STILL AFTER A DRAG (2026-12-28; frames): the hand takes a moment to slide back up, and the fit, asked at once, took the cards' low tops for the open screen's foot: the fight slid most of a hex down the screen and back up after every card or creature let go, under the next tap. It is asked again when the hand is home
+function _cbDragCancel() { const D = _cbDrag; if (!D) return; _cbDrag = null; _cbOntoMark(null, true); _cb.fitWait = _cbF() + CARD_BATTLE.fit.wait; _cb.openAt = null; if (typeof document !== "undefined" && document.getElementById) { const B = document.getElementById("cbBank"); if (B && B.classList) B.classList.remove("un-over"); }
     if (typeof window !== "undefined" && window.removeEventListener) { window.removeEventListener("pointermove", _cbDragMove, true); window.removeEventListener("pointerup", _cbDragEnd, true); window.removeEventListener("pointercancel", _cbDragCancel, true); } if (D.g && D.g.remove) D.g.remove(); if (D.tell && D.tell.remove) D.tell.remove(); if (D.costEl && D.costEl.remove) D.costEl.remove(); if (D.card && D.card.classList) D.card.classList.remove("lifted"); if (typeof cardFanDragged === "function") cardFanDragged(); }   // (the hand back up: js/cardfan.js)
 // the cube's picture in its column's head: its monitor face in its class's colour (a small glyph: the 3D cube itself stands in the fight)
 function _cbYouThumb(cv, col) {

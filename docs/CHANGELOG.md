@@ -2,9 +2,9 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
-## 2026-12-28
+## 2026-12-29
 
-### Build `2026-12-28s` · branch `claude/sharp-meitner-whvn59` (merged with main's `2026-12-28r`; not on main) · THE CORE CARRIER NO LONGER SITS ON ITS CARDS
+### Build `2026-12-29a` · branch `claude/sharp-meitner-whvn59` (stamped `2026-12-28s` on the branch, a letter main took for another build; merged with main's `2026-12-28w`; to main on the owner's "Push", 2026-12-29) · THE CORE CARRIER NO LONGER SITS ON ITS CARDS
 - **The owner:** "Fix the Core Carrier sitting on its cards".
 - **Why it did:** no creature of its stepped more than one hex from where it began. With yours standing back, they stood there (HOLDS THE LINE) round after round, most of their cards, made for an attack, unplayed. And one whose striker was out of reach held still with another of yours right beside it.
 - **Its line comes up:** when half or more of its creatures have nobody to strike, or one held last round and is stuck again, the whole line steps one hex toward you, side by side. When most of them can reach you it holds its ground, as before.
@@ -12,14 +12,47 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **SIR SALVAGE's later game** stands on the same line and gains by both.
 - **No rule of a battle changed,** yours or a robot's: only what these two choose to do. The line's rule is the agent's, PROVISIONAL. `FACILITY-CIRCUIT.md`, BULWARK, with what was measured.
 - **Files:** `js/circuitcards.js`, `tests/cardbattle.js` (THE LINE COMES UP, new), `tests/arenabots.js` (the Core Carrier plays three cards or more in ten rounds).
-- **Verified:** `cardbattle` (403 checks), `arenabots`, `circuit`, `circuittutorial`, `deck88`, `core`, `freshhand`, `metalcards`, `habits`, `companies`, `burn` pass. The full run (commit `692a086a`): all 178 suites pass. Not played by a person, nor on an iPad.
+- **Verified:** `cardbattle` (403 checks), `arenabots`, `circuit`, `circuittutorial`, `deck88`, `core`, `freshhand`, `metalcards`, `habits`, `companies`, `burn` pass. The full run before the merge (commit `692a086a`): all 178 suites pass. The full run on `2026-12-29a`: under way as this was written. Not played by a person, nor on an iPad.
+
+## 2026-12-28
+
+### Build `2026-12-28w` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28u`; on main on the owner's "Push", 2026-12-29) · SEVEN ARCHETYPES: A CARD AND ITS ACTION EARN INSTINCT
+- **The owner:** "we need to make it to where there's archetypes within the cards like attacking, blocking, moving, and harvesting maybe, and you get instinct from using cards and performing the action"; "Should be more arc types interview me hard about it"; then "Interview me about what you've done and explain yourself." Eight rounds of question boxes in all; every answer word for word in `INSTINCT-BATTLES.md` §9.50.
+- **The rule:** seven archetypes, ATTACK, BLOCK, MOVE, HARVEST, HEAL, STATUS, SUPPLY. Each pays 1 Instinct once a round for the whole squad; a card earns 1 at most. ATTACK, BLOCK and MOVE: the same follower plays the card and makes the order (a Technician's tool is no attack). The others: the card itself must cause its thing (energy given, a heal, a status, a card of yours moved, an enemy pushed). A card on an attack is ATTACK only, a card on a block BLOCK only; a TEAM card earns nothing.
+- **One tick an attack or a card** (the owner: "Im scared fire ramps up too fast"; "Every attack and every card: 1 in total"): the plain tick for a status or a push is 1 at most for an attack or a card (it was 1 for each enemy).
+- **In place of the element match:** two cards or attacks of one element earn nothing any more.
+- **On the card:** each archetype's mark, two for a card of two: **the edge tab**, the owner's pick of four looks drawn ("D"; `design/battle/archetypes/mark-options.png`).
+- **The robots** by the same rule, with a nudge toward a card whose archetype is not paid yet (`FACILITY-CIRCUIT.md` §4). **Their Instinct, measured:** §9.50.
+- **The agent's, provisional:** each card's archetypes (71 ATTACK, 19 BLOCK, 9 MOVE, 5 HARVEST, 10 HEAL, 12 STATUS, 11 SUPPLY, 36 none, 11 of two); the signs and colours.
+- **Earlier builds of it, on the branch only, never on main:** `2026-12-28t` (four archetypes, once a follower), `2026-12-28v` (nine archetypes, a result anyone's on your side, a card of two worth 2, TEAM cards counted, HARVEST on the round's end): each changed by the owner's answers.
+- **Verified:** `archetypes` (18 checks), `cardbattle` (402), `cardinfo`, `cardfan` and the battle suites. **The full run on `2026-12-28w` before the push** (179 suites, 19.4 min): all passing. **Not verified:** in a real browser in a battle; on an iPad; your own Instinct's pace.
+
+### Build `2026-12-28u` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-28s`; on main on the owner's "Yes, put it live", 2026-12-28) · THE CREATURE OVER THE ENERGY; A CREATURE CAN ALWAYS BE SENT AT AN ENEMY
+- **The owner:** "I hate dragging my finger cross my screen whenever I select energy from my hand, it should create a large transparent image of the creature that is selected right above the energy, and I can drag it to the creature image above the energy to attach it."
+- **An energy card held** (or tapped) has the picked creature, large and see-through, just over it: draw the energy up onto it, or tap the creature, and it is attached. With none picked, each of yours stands there side by side. The tiles, the open card, the floor and the bank take energy as before.
+- **The owner:** "whenever I'm in a battle, and I'm in maybe a menu where maybe I see my cards [...] I can't move my creature to attack another creature. Like I can't move my creature to the same tile to attack a creature."
+- **Five faults, all fixed:** an enemy's upper body did not count, only the hex at its feet; the words over an enemy said OUT OF ITS REACH though it would attack; a creature that could still attack but not walk could not be picked up, and one that had spent its turn did not say so; the fight slid under the next tap after each card let go while a creature's card was open; the idle camera drifted in while you were choosing.
+- **Also:** with the same creature on both sides, your roster tile's picture was blank (the two shared one).
+- No rule, number or reach changed; the robots have nothing to match. `UI-STYLE.md` "What you drag in a battle".
+- **Files:** `js/battleui.js`, `js/cardbattle.js`, `js/cardfan.js`, `js/cardinfo.js`, `js/cardshapes.js`, `game.html`; `tests/uniform.js`, `tests/formcards.js`, `tests/cardbattle.js`.
+- **Verified:** the full run on the build itself (commit `114e6c22`), 178 suites, all passing; in a real browser with touches, energy held, dropped and tapped at 1180×820, 1024×768 and upright at 820×1180, and a creature sent at an enemy from some twenty states of the screen. **Not verified:** on an iPad.
+
+### Build `2026-12-28s` · branch `claude/element-chart` (merged with main's `2026-12-28r`; not on main) · GLYPH'S CARDS: REAL RUINS BEHIND THE GEM, AND A CARD'S SHAPE
+- **The owner:** "Can we make the glyph cards have real pictures of ruins in the background"; then "I don't like how they don't look like cards like they have like a thick order on the right side and I don't like how the top left has that hexagon there next to the logo that needs to be polished up to where it rests in a golden ratio like area"; of three frames, "B" circled.
+- **All 55 GLYPH cards:** a real photograph of a ruin behind the gem (seven places, Poly Haven, CC0), at dusk, lit in the two elements; round corners and an even edge, no white side; the hexagon in a rim of the two elements on the line under the picture, placed and sized by the golden ratio; the logo once, unaltered; the two names one over the other. `docs/CARD-MAKERS.md` §4f. Which pair stands in which place is the agent's, provisional.
+- **Files:** `design/cards/makers/energy/ruins/`, `design/cards/makers/studio/layouts.html` (`glyphFrame`), `tools/goods.js`, `img/goods/frame-glyph-energy-*.webp`, `js/cardmakers.js`, `game.html` (the names' and the tab's places).
+
+### Build `2026-12-28s` · branch `claude/element-chart` (merged with main's `2026-12-28r`; not on main) · A PACK OPENED HAS ITS SOUNDS
+- **The owner:** "Do the sounds for opening packs next"; of eighteen on a board (`design/sfx/packs.html`): "2 7 18".
+- **The foil torn:** crinkle and pull. **A card turned over:** a card's snap. **The last card, PRECISION or better:** a coin of its own, landing with its light. Each of the pack's energy landing: the energy coin. SKIP says none.
+- **Files:** `js/sfx.js`, `js/packopen.js`, `tests/sfx.js`, `tests/packopen.js`. `UI-STYLE.md` "Sounds".
 
 ### Build `2026-12-28r` · branch `claude/friendly-thompson-w581x0` (stamped `p` on the branch before main's `q`; merged with main's `2026-12-28q`; to main on the owner's "Push", 2026-12-28) · SONGS FOR THE UNDERGROUND, THE CARD SHOP AND THE ARENA
 - **The owner,** with three recordings: "needs beginning might be the underground song and thoughts will be the song for the shop menu"; "For the arena"; of the first mixes: the Underground's "way too loud [...] kind of in the background", the shop's "pretty pretty good", the arena's "really good. It's just too loud [...] more subtle walking around background music".
 - **The Underground's is "Lair"** (the owner: "Ok forget the underground track. I have another"), the recording itself, made to flow and go round, after two mixes played anew were refused ("kind of sounds like a love song"; "No, I don't like that either. Just make my song have more of the flow"). Approved, with the shop's and the arena's ("All good"). "Needs Beginning", tried in four mixes, is dropped.
 - **While you walk about there** each place plays its own, the shop while its sheet is up; one song fades into the other. The lobby, the hallways and the rest keep the first track's light version. A battle keeps the battle track wherever it is.
 - **Files:** `js/music.js` (`musicPlace`, `_muGo`), `audio/` (30 more pieces, 14 MB in all, fetched as they come up), `design/music/` (`lair.py`, `shop.py`, `arena_light.py`, `bake_places.py`), `docs/MUSIC.md`.
-- **Verified:** `tests/music.js` (two checks more: the places, a song not here yet, a battle begun in the arena); in a real browser each place's song started and faded, its loudness measured. The three songs heard and approved by the owner. The full run on the branch's `p` (commit `4ce0acd9`, over main's `o`), 178 suites, all passing; merged with main's `q`, the suites the two touch (`music`, `bundle`, `title`, `battlestage`, `underground`, `startup`, `catalog`, `balance`, `bible`) and the places' songs in a real browser again. **Not verified:** in the game on an iPad.
+- **Verified:** `tests/music.js` (two checks more: the places, a song not here yet, a battle begun in the arena); in a real browser each place's song started and faded, its loudness measured. The three songs heard and approved by the owner. The full run on the branch's `p` (commit `4ce0acd9`, over main's `o`), 178 suites, all passing; merged with main's `q`, the suites the two touch (`music`, `bundle`, `title`, `battlestage`, `underground`, `startup`, `catalog`, `balance`, `bible`) and the places' songs in a real browser again; after the push the full run on `r` as pushed (`f981755e`), 178 suites, all passing. **Not verified:** in the game on an iPad.
 
 ### Build `2026-12-28q` (stamped `o` on the branch, a letter main took for another build) · branch `claude/element-chart` (merged with main's `2026-12-28o`; on main on the owner's "Yes, push it live once the tests pass", 2026-12-28) · THE UNDERGROUND'S BATTLE AREA: beside a channel, Side Quest at its side
 - **The owner:** "We need a proper underground battle area, make it near a channel and spice it up a bit. Make sidequest hanging out on the side".
@@ -29,7 +62,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Of the third:** "I don't like the ring around the arena, add more spice": the line round the field is gone; round it now three pipe mouths pouring violet waste into the channel, junk on the current, a hissing main, steam from the drains, a slow fan's light over the floor, puddles and ferns.
 - **Also:** the network panel does not count the battle area's three rooms (nobody visits them), `js/facilitynet.js`.
 - **Files:** `js/facilitymap.js` (`UNDER_STAGE_MAP`), `js/facilitygrow.js`, `js/battlestage.js`, `js/cardbattle.js` (the camera a little further back there), `view3d/undergroundstage.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `view3d/sewerdress.js`.
-- **Verified:** the full run on the branch's `o` (commit `87d19a65`, over main's `n`), 178 suites, all passing; merged with main's `o`, the suites the two touch.
+- **Verified:** the full run on the branch's `o` (commit `87d19a65`, over main's `n`), 178 suites, all passing; merged with main's `o`, the suites the two touch. The full run on `q` itself: 178 suites, all passing.
 - **Not verified:** a real iPad (about 555 draws a frame there against about 400 in an ordinary battle); the glow and steam of a big moment seen in a fight.
 
 ### Build `2026-12-28o` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-28n`; on main on the owner's "Push", 2026-12-28) · A FAULT OF THE TUTORIAL FIXED: A MAGE COULD NOT MAKE ITS BASIC ATTACK

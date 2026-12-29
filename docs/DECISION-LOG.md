@@ -12,6 +12,15 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-28 — The picked creature stands over the energy you hold
+- **Decision** (the owner): "it should create a large transparent image of the creature that is selected right above the energy, and I can drag it to the creature image above the energy to attach it."
+- **Why:** "I hate dragging my finger cross my screen whenever I select energy from my hand."
+- The tap on it, the row when none is picked and the sizes are the agent's, provisional. Adds to ENERGY HELD (2026-12-27); replaces nothing. `UI-STYLE.md` (THE CREATURE OVER THE ENERGY); build `2026-12-28u`.
+
+### 2026-12-28 — GLYPH's cards: real ruins behind the gem, and the shape of a card
+- **Decision** (the owner): "Can we make the glyph cards have real pictures of ruins in the background"; "I don't like how they don't look like cards like they have like a thick order on the right side and I don't like how the top left has that hexagon there next to the logo that needs to be polished up to where it rests in a golden ratio like area"; of three frames, "B" circled.
+- **Supersedes** the black slab with a white side, the hexagon in the top left corner and the plain lit wall behind the gem. The gem and the logo are as they were.
+- **Source:** `CARD-MAKERS.md` §4f; build `2026-12-28s`.
 ### 2026-12-28 — Songs of their own for the Underground, the card shop and the arena
 - **The owner:** recordings of theirs and where each goes: "thoughts will be the song for the shop menu" (its mix "pretty pretty good"); "For the arena", "more subtle walking around background music", its melody kept; "Lair" for the Underground, "Make it sweeter", then "It's kind of sounds like a love song now let's make it to where it just your ideas to make it match the games vibe", then "No, I don't like that either. Just make my song have more of the flow", in place of "Needs Beginning" ("Ok forget the underground track"). `MUSIC.md`.
 - **Supersedes,** for those three places, the first track's light version everywhere you walk about. The three as last heard: "All good". A fight in the arena keeps the battle track (asked with it; the agent's reading of the same answer).

@@ -33,9 +33,9 @@ function uniEnergy(f, foe) {
     return { n, sec: K.sec, ult: K.ult, bars: Math.max(0, Math.min(5, Math.round(5 * v / ult))), lv: K.ult >= 1 && v >= K.ult ? 2 : (K.sec >= 1 ? v >= K.sec : v >= 1) ? 1 : 0 };
 }
 function uniMeterHTML(f, foe) { const E = uniEnergy(f, foe); let h = '<i class="un-em" data-lv="' + E.lv + '" style="--m:' + UNIFORM.meter[E.lv] + '">'; for (let i = 0; i < 5; i++) h += i < E.bars ? '<b class="on"></b>' : "<b></b>"; return h + "<span>" + UNIFORM.words[E.lv] + " ENERGY</span></i>"; }
-// a unit's picture for its block: whole, in the middle and as large as the others (js/diceroll.js _drPicture), drawn once and moved into each new plate
+// a unit's picture for its block: whole, in the middle and as large as the others (js/diceroll.js _drPicture), drawn once and moved into each new plate (its own by its uid: yours and a robot's of the same form shared one, and the first tile went blank, 2026-12-28)
 const _uniPics = new Map();
-function _uniPic(f, tile) { const key = (f.id || f.name || "") + "|" + (f.evolved || "") + "|" + (f.element || "") + "|" + (tile || 0); let cv = _uniPics.get(key); if (!cv) { cv = typeof _drPicture === "function" ? _drPicture(f) : document.createElement("canvas"); cv.className = ""; _uniPics.set(key, cv); if (_uniPics.size > 24) _uniPics.delete(_uniPics.keys().next().value); } return cv; }
+function _uniPic(f, tile) { const key = (f.uid || f.id || f.name || "") + "|" + (f.evolved || "") + "|" + (f.element || "") + "|" + (tile || 0); let cv = _uniPics.get(key); if (!cv) { cv = typeof _drPicture === "function" ? _drPicture(f) : document.createElement("canvas"); cv.className = ""; _uniPics.set(key, cv); if (_uniPics.size > 24) _uniPics.delete(_uniPics.keys().next().value); } return cv; }
 // THE SPEED ORDER (the owner, 2026-12-27: "a speed tier list. [...] they'll also be placed in the right order, descending order, who goes first, and maybe like a speed marks, like little notches on the
 // right side of the card or the tile"): your followers' tiles stand in the order they act in, the fastest at the top, with NOTCHES on the right edge, one SLOW in orange, two NORMAL in yellow, three FAST in
 // green (the owner: "make those little tabs or meters red, yellow, and green", "Or green yellow and orange"), SPEED written beside them in their colour ("you should have it say speed on there as well");
@@ -148,6 +148,8 @@ function _uniFoeLean() {
     const col = _uniFoes && _uniFoes.el; if (!col) return; const t = Math.tan(UNIFORM.lean * Math.PI / 180), P = _uniFoePop && _uniFoePop.el, H = P && P.isConnected && P._unFoot ? P._unFoot - col.getBoundingClientRect().top : col.offsetHeight || 0;
     for (const c of col.children) c.style.setProperty("--lean", (H ? (c.offsetTop + c.offsetHeight / 2 - H) * t : 0).toFixed(1) + "px");
 }
+// something of the battle screen is open to be read, or an enemy is picked: the idle camera waits (js/cardbattle.js _cbIdleOk). A follower's own card is not counted: one stands open most of your round
+function uniBusy() { return uniformOn() && (!!_uniFoePop || (!!_uniPop && !/^unit:m/.test(_uniPop.kind)) || (typeof targetFirstStep === "function" && targetFirstStep() > 0) || (typeof document !== "undefined" && !!document.getElementById && !!document.getElementById("cbPile"))); }
 function uniPopOpen() { return _uniPop ? _uniPop.kind : ""; }   // (the tests read it)
 function uniPopClose() { const was = _uniPop; if (_uniPop && _uniPop.el && _uniPop.el.isConnected) _uniPop.el.remove(); _uniPop = null; if (was && /^unit:m/.test(was.kind)) _uniHandLay(); if (typeof document !== "undefined" && document.querySelectorAll) for (const e of document.querySelectorAll("#cbFan .un-sel")) e.classList.remove("un-sel"); if (typeof document !== "undefined" && document.removeEventListener) document.removeEventListener("pointerdown", _uniPopAway, true); }
 function _uniPopAway(ev) { const t = ev && ev.target; if (_uniPop && /^unit:m/.test(_uniPop.kind)) return;   // (one of yours' portfolio stays while you play its cards: its pick puts it away)
@@ -321,7 +323,46 @@ function _uniPortLift() {
 // tile under the finger is bigger still and gold, and so is a follower's open card (js/cardbattle.js _cbOntoMark), for every card that goes onto a follower. The sizes the agent's, provisional
 const UNI_EN = { peek: 14 };   // (of each card's top left in sight, points; js/cardfan.js CARD_FAN.peek for any other card)
 function uniEnergyHeld() { const D = typeof _cbDrag !== "undefined" ? _cbDrag : null; return !!D && D.kind === "energy" && uniformOn(); }
-function uniEnergySync() { if (typeof document !== "undefined" && document.body && document.body.classList) document.body.classList.toggle("uni-en", uniEnergyHeld()); }   // (js/cardfan.js cardFanDragged: a drag begun, ended, or the hand made anew under it)
+function uniEnergySync() { if (typeof document !== "undefined" && document.body && document.body.classList) document.body.classList.toggle("uni-en", uniEnergyHeld()); uniGhoSync(); }   // (js/cardfan.js cardFanDragged: a drag begun, ended, or the hand made anew under it)
+// THE CREATURE OVER THE ENERGY (the owner, 2026-12-28: "I hate dragging my finger cross my screen whenever I select energy from my hand, it should create a large transparent image of the creature that is
+// selected right above the energy, and I can drag it to the creature image above the energy to attach it"): while an energy card of your hand is held, or stands risen after a tap, the creature whose cards
+// are shown stands large and see-through just over it. The energy let go on it is attached; so is a risen one when the creature over it is tapped. With no creature picked, each of yours stands there,
+// smaller, side by side. Its tile, its card, its body on the floor and the bank take energy as before. The words, the sizes, the tap and the row for no pick are the agent's, provisional
+// one, many: a creature's size, alone or in the row (points); lift: its foot this far over the finger that took the card, so the energy has a short way up to go; gap: over a risen card; top: never higher;
+// pad: round it, still on it; foot: the energy must be this far into it, so a card only nudged is not given
+const UNI_GHO = { one: 210, many: 136, lift: 88, gap: 8, top: 66, pad: 16, foot: 14 };
+let _uniGho = null;   // { el, key, how, took, L: [{ f, el, x, y, w }] } (x: its middle, y: its top)
+function _uniGhoWho() {   // the one picked, else each of yours, in the roster's order
+    const ok = f => !!f && (typeof player === "undefined" || f !== player) && _cbConduitOk(f), pf = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF : null; if (ok(pf)) return [pf]; if (ok(_cb.sel)) return [_cb.sel];
+    const L = (_uniSpd && _uniSpd.L ? _uniSpd.L : _cb.squad || []).filter(ok); return L.length ? L : (_cb.squad || []).filter(ok);
+}
+function _uniGhoWant() {   // { how, id, x, foot } the energy it stands over now, or null
+    if (!uniformOn() || typeof _tfPlanning !== "function" || !_tfPlanning() || typeof cardBattleEnergyOn !== "function" || !cardBattleEnergyOn() || typeof _cf === "undefined" || !_cf || !_cf.el) return null;
+    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null, H = innerHeight; if (D) return D.kind === "energy" && !D.bank && Number.isFinite(D.sx) ? { how: "held", id: D.id, x: D.sx, foot: Math.min(H - 100, D.sy - UNI_GHO.lift) } : null;
+    if (!_cf.up || _cf.lifting) return null; const c = [..._cf.el.children].find(q => q._cfKey === _cf.up); if (!c || !c.dataset || c.dataset.kind !== "energy" || !c.classList.contains("ready")) return null;
+    const m = /translate\(([-\d.]+)px, ?([-\d.]+)px\).*scale\(([\d.]+)\)/.exec(c.style.transform || ""); return m ? { how: "up", id: c.dataset.id, x: +m[1] + CARD_FAN.w / 2, foot: +m[2] + CARD_FAN.h * (1 - +m[3]) - UNI_GHO.gap } : null;
+}
+function uniGhoSync() {
+    if (typeof document === "undefined" || typeof _cbEls === "undefined" || !_cbEls || !_cbEls.scr || typeof _cb === "undefined") return; const M = _uniGhoWant(), who = M ? _uniGhoWho() : []; if (!who.length) return _uniGhoAway();
+    const key = who.map(f => (f.id || f.name || "") + (f.evolved || "")).join("|"); if (_uniGho && (_uniGho.key !== key || !_uniGho.el.isConnected)) _uniGhoAway(true);
+    if (!_uniGho) { const el = document.createElement("div"); el.className = "un-ghos"; _uniGho = { el, key, how: "", took: null, L: [] };
+        for (const f of who) { const g = document.createElement("div"); g.className = "un-gho"; g.setAttribute("role", "button"); const nm = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT"; g.setAttribute("aria-label", "Give it to " + nm); g.innerHTML = '<i class="un-ghg"></i><b class="un-ghp"></b><b class="un-ghn">' + _cfEsc(nm) + "</b>";
+            g.style.setProperty("--el", f.element && f.element !== "none" && typeof energyColor === "function" ? energyColor(f.element) : "#8fb4ff"); g.querySelector(".un-ghp").appendChild(_uniPic(f, "gho")); g.addEventListener("click", ev => { ev.stopPropagation(); _uniGhoTap(f); }); el.appendChild(g); _uniGho.L.push({ f, el: g, x: 0, y: 0, w: 0 }); }
+        _cbEls.scr.appendChild(el); }
+    const G = _uniGho, n = G.L.length, W = innerWidth, x0 = uniHandBounds().left - 30, x1 = W - 12, w = Math.min(n > 1 ? UNI_GHO.many : UNI_GHO.one, M.foot - UNI_GHO.top, (x1 - x0) / n); if (!(w > 60)) return _uniGhoAway(true);
+    const mid = Math.max(x0 + w * n / 2, Math.min(x1 - w * n / 2, M.x)), y = M.foot - w; G.how = M.how; G.id = M.id; G.el.classList.toggle("up", M.how === "up");
+    G.L.forEach((q, i) => { q.x = mid + (i - (n - 1) / 2) * w; q.y = y; q.w = w; q.el.style.cssText += ";left:" + Math.round(q.x - w / 2) + "px;top:" + Math.round(y) + "px;width:" + Math.round(w) + "px;height:" + Math.round(w) + "px"; });
+}
+function _uniGhoAway(now) { const G = _uniGho; if (!G) return; _uniGho = null; const t = G.took && !now ? G.L.find(q => q.f === G.took) : null; if (!t) { G.el.remove(); return; } for (const q of G.L) if (q !== t) q.el.remove(); t.el.classList.remove("on"); t.el.classList.add("took"); G.el.classList.remove("up"); setTimeout(() => G.el.remove(), 340); }   // (the one given it swells and fades)
+// the one the energy held is on (js/cardbattle.js _cbDragAim): the energy itself, which rides over the finger, or the finger
+function uniGhoAt(ev, D) {
+    const G = _uniGho; if (!G || G.how !== "held" || !ev || !D) return null; const P = UNI_GHO, by = ev.clientY - (D.up || 0), on = q => { const l = q.x - q.w / 2 - P.pad, r = q.x + q.w / 2 + P.pad, t = q.y - P.pad, b = q.y + q.w - P.foot, x = ev.clientX; return x >= l && x <= r && ((by >= t && by <= b) || (ev.clientY >= t && ev.clientY <= b)); };
+    let best = null; for (const q of G.L) if (on(q) && (!best || Math.abs(q.x - ev.clientX) < Math.abs(best.x - ev.clientX))) best = q; for (const q of G.L) q.el.classList.toggle("on", q === best); return best ? best.f : null;
+}
+function uniGhoTake(f) { if (_uniGho) _uniGho.took = f; }
+function _uniGhoTap(f) {   // a risen energy card, the creature over it tapped: given to it
+    const G = _uniGho; if (!G || G.how !== "up" || typeof cardBattleAttach !== "function") return; const did = cardBattleAttach(G.id, f, null); if (typeof sfx === "function") sfx(did ? "energy" : "deny"); if (!did) return; G.took = f; if (_cf) { _cf.up = null; _cf.key = ""; } _uniGhoAway(); if (typeof _cfLayout === "function") _cfLayout(); _cbRefresh();
+}
 function uniEnergyRoom(sq) {   // (the squad's tiles made: each one's place from the foot, and how many your own tile stands over, for game.html's steps)
     if (!uniformOn() || !sq || typeof document === "undefined" || !document.body || !document.body.style || typeof document.body.style.setProperty !== "function") return; const L = [...sq.querySelectorAll(".cf-chip.un:not(.un-you)")]; L.forEach((c, i) => c.style.setProperty("--j", String(L.length - 1 - i))); document.body.style.setProperty("--en-n", String(L.length));
 }
@@ -695,6 +736,7 @@ function uniSync() {
     try { if (_uniFoePop) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniFoeClose(); else _uniFoeSync(); } } catch (e) { /* an enemy creature's card */ }
     try { _uniPortfolio(); } catch (e) { /* the picked follower's portfolio */ }
     try { _uniPortLift(); } catch (e) { /* the roster away for it */ }
+    try { if (_uniGho) uniGhoSync(); } catch (e) { /* the creature over the energy */ }
     { const E = typeof _cbEls !== "undefined" ? _cbEls : null, P = E && E.peek; if (P && !P._uni && typeof P.addEventListener === "function") { P._uni = true; P.addEventListener("click", uniLogToggle); P.setAttribute("role", "button"); P.setAttribute("aria-label", "Battle log"); }   // (BATTLE LOG's block takes a tap)
       if (P && P.classList) P.classList.toggle("open", (!!_uniPop && _uniPop.kind === "log") || (typeof cardBattleLogFull === "function" && cardBattleLogFull()));   // (its arrow turns while its window is open)
       if (_uniPop && _uniPop.el.isConnected) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniPopClose(); else _uniPop.fill(_uniPop.el.querySelector(".un-popin"), false); } }

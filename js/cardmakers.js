@@ -124,14 +124,14 @@ function cardMakerEls(m) { return CARD_MAKERS[m] && CARD_MAKERS[m].els ? CARD_MA
 function cardElInk(el, light) { return (CARD_EL_INK[el] || CARD_EL_INK.none)[light ? 1 : 0]; }
 function cardEnergyFrame(m, el) { const f = "frame-" + m + "-energy-" + String(el).replace("+", "-"); return typeof IMG_GOODS === "undefined" || IMG_GOODS[f] ? f : "frame-" + m + "-energy"; }
 // GLYPH'S CARD: THE SPLIT GEM (the owner's pick, 2026-12-28, of three; until then the card was the logo, whole, its two windows lit: "I don't like how glyph is just the whole card is the logo"): one gem in two halves,
-// an element in each, baked for each of the 55 pairs (design/cards/makers/energy/blender/s_split.py: a half at a time, their light added); its frame a black slab with a white side; the logo, never altered, the little
-// mark in the corner and by the name. Live on it: the tab and the two elements' names. GLYPH_WORD: the company's name, in the logo's blocks
+// an element in each, baked for each of the 55 pairs (design/cards/makers/energy/blender/s_split.py: a half at a time, their light added), a real
+// photograph of ruins behind it (design/cards/makers/energy/ruins, their words the same day); the logo, never altered, in a hexagon on the line under the picture. Live on it: the tab and the two elements' names, one over the other. GLYPH_WORD: the company's name, in the logo's blocks
 const GLYPH_WORD = "M0 0H10V4H4V10H6.4V8.4H5.4V6H10V14H0ZM12 0H16V10H22V14H12ZM24 0H27.6V5H30.4V0H34V8.500H31V14H27V8.500H24ZM36 0H46V9H40V14H36ZM40 3.400V5.700H42.400V3.400ZM48 0H52V5H54V0H58V14H54V9H52V14H48Z";
 function cardGlyphHTML(els, name) {
-    const c = els.map(e => cardElInk(e)), n = els.map(e => typeof energyLabel === "function" ? energyLabel(e) : String(e).toUpperCase()), long = n.join("").length;
+    const c = els.map(e => cardElInk(e)), n = els.map(e => typeof energyLabel === "function" ? energyLabel(e) : String(e).toUpperCase());
     return '<div class="fc-card mk mk-glyph ly-energy no-cost" role="img" aria-label="' + _cfaceEsc(name || n.join(" OR ")) + '" style="--ec:' + c[0] + ";--e2:" + c[1] + '"><div class="fc-face" style="background-image:url(\'' + goodsSrc(cardEnergyFrame("glyph", els.join("+"))) + '\')"></div>'
         + '<div class="fc-band attach"><svg viewBox="0 0 16 16"><path d="M8 1V15L2 8Z" fill="' + c[0] + '" stroke="#0b0b0d"/><path d="M8 1V15L14 8Z" fill="' + c[1] + '" stroke="#0b0b0d"/></svg>ENERGY</div>'
-        + '<div class="fc-name" style="font-size:' + (long > 11 ? 17 : long > 9 ? 18.5 : 20) + 'px"><b style="color:' + c[0] + '">' + _cfaceEsc(n[0]) + '</b><i>+</i><b style="color:' + c[1] + '">' + _cfaceEsc(n[1]) + '</b></div><div class="fc-frame"></div></div>';
+        + '<div class="fc-name"><b style="color:' + c[0] + '">' + _cfaceEsc(n[0]) + '</b><i>+</i><b style="color:' + c[1] + '">' + _cfaceEsc(n[1]) + '</b></div><div class="fc-frame"></div></div>';
 }
 const CARD_LAYOUT_ROOM = { direct: 118 };   // (DIRECT's words' column: its name on two lines)
 // a card's face as its maker prints it (js/cardface.js cardFaceHTML's model; p: the parts it made, the gem and the type as they were)

@@ -8,6 +8,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-11-14, the balance targets** (build `2026-11-14t`; the owner: "Freeze the targets"): fixed at Brawler 79, Mage 44, Technician 35. Still open: SUNDEW at 69% of its target after its sting's buff, the Hornshell at 69%, the Rimestar and the Frost Maw at 74%, the Goo Proxy at 75% (the last three within a point or two of their bands). As it stood: **the balance targets move** (build `2026-11-14q`): a role's target is the middle score of its forms, so lifting some forms raises the target and others fall out of the band without changing (the Rimestar). The owner has not set fixed targets; until then a pass can chase its own tail. SUNDEW is at 55% of the Brawler target with its heal measured (about 8 a second): what lifts it is not decided.
 
+**Open 2026-12-28, the creature over the energy, and a creature sent at an enemy** (`UI-STYLE.md`; build `2026-12-28u`): how both feel on an iPad; the agent's choices to confirm: the tap on the creature that gives it a risen energy card, each of yours side by side when none is picked, the picture's size and how see-through, how much of an enemy's body counts as the enemy.
+
 **Open 2026-12-28, the menus' and cards' sounds** (`UI-STYLE.md` "Sounds"): which coin, disc and boot of the six each (1, 7 and 14 are the agent's), where each is heard, how loud over the music; whether a miss, a heal, the elements, the shop's buying, packs and evolving get sounds of their own (not asked for; attacks landing have theirs since `2026-12-28h`, Ultimates since `2026-12-28j`).
 
 **Open 2026-12-28, the title screen and the music** (`STARTUP.md`, `MUSIC.md`): whether both tracks are wholly the owner's own work (the repository and the game are public); a sound of its own for a loss; whether the small names at the title's bottom left stay; CHOMP's attack picture still has FROST MAW's old lighter mouth.
@@ -1894,3 +1896,9 @@ The word to build the nine moves and the eight new cards, and the open points th
 
 ## A card that exchanges a stuck energy (2026-12-28; set aside by the owner)
 - The owner asked for it, answered one question ("Change its element") and set the rest aside ("Skip for now forget it", "Not now"). Still open when it is taken up again: one stuck energy or all of it; who plays it and what it costs; its company, element and name; whether the robots get it. `DECK-ECONOMY.md` §5b.
+
+## Archetypes: what is still the owner's to say (2026-12-29; `INSTINCT-BATTLES.md` §9.50)
+- The marks' signs and colours (their look, the edge tab, is the owner's pick, "D").
+- Each card's archetypes: the list in §9.50 is the agent's sorting (HARVEST has 5 cards, MOVE 9).
+- The robots' Instinct after the nudge: measured in §9.50; whether that is enough.
+- A row on the battle screen of what is earned this round: "Not yet".
