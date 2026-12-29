@@ -81,9 +81,10 @@ function marketBattleEnd(b) {
 function marketLog() { return _mk.log.slice(); }
 
 // ── THE PRICE OF THE DAY (js/cards.js shopValue asks it) ──
-function marketPrice(key, base) {
+function marketPrice(key, base) { return marketPriceAt(marketRating(key), base); }
+function marketPriceAt(rating, base) {
     if (!(base > 0)) return 0;
-    const p = Math.round(base * marketRating(key) / CARD_MARKET.start);
+    const p = Math.round(base * rating / CARD_MARKET.start);
     return Math.max(Math.round(base * CARD_MARKET.low), Math.min(Math.round(base * CARD_MARKET.high), p));
 }
 // THE ARROW: the price you saw when you last left the shop; 1 (up), −1 (down) or 0

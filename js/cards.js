@@ -1764,6 +1764,11 @@ function shopValue(key) {
     const b = shopBaseValue(key);
     return b > 0 && shopKind(key) === "tactic" && typeof marketPrice === "function" ? marketPrice(key, b) : b;
 }
+// A CARD'S USUAL PRICE: the one it starts at, before your battles move it (js/cardmarket.js marketStart, the tested ratings of 2026-12-29); what TODAY'S MOVERS and "USUALLY" are measured from
+function shopUsualValue(key) {
+    const b = shopBaseValue(key);
+    return b > 0 && shopKind(key) === "tactic" && typeof marketPriceAt === "function" ? marketPriceAt(marketStart(key), b) : b;
+}
 function shopBaseValue(key) {   // a card's value before the market: EQUIP_MARKET's by its rarity (an energy card EQUIP_MARKET.energy)
     const k = shopKind(key);
     if (k === "equip") return equipMarketValue(equipCard(key));

@@ -448,10 +448,10 @@ function _cdShopBody(body, sec, inSheet) {
 let _cdGsFilter = false, _cdGsVisit = 0;   // (the FILTER drawer open; the visits, for the Stocker's line)
 function _cdGlassShop() { return !!_cdOpts.shop && typeof glassOn === "function" && glassOn(); }
 function _cdGsPane(cls, k) { const p = _cdEl("div", "gs-pane " + cls); if (k) p.style.setProperty("--k", k); return p; }
-// TODAY'S MOVERS: the cards on sale trading furthest from their base value (THE CARD MARKET: only the cards used in battles move), the furthest first; [{ key, v, b, d }]
+// TODAY'S MOVERS: the cards on sale trading furthest from their usual price (js/cards.js shopUsualValue; THE CARD MARKET: only the cards used in battles move), the furthest first; [{ key, v, b, d }]
 function cardShopMovers(n) {
     const out = []; if (typeof shopSinglesKeys !== "function") return out;
-    for (const k of shopSinglesKeys()) { const b = shopBaseValue(k), v = shopValue(k); if (b > 0 && v > 0 && v !== b) out.push({ key: k, v, b, d: (v - b) / b }); }
+    for (const k of shopSinglesKeys()) { const b = shopUsualValue(k), v = shopValue(k); if (b > 0 && v > 0 && v !== b) out.push({ key: k, v, b, d: (v - b) / b }); }
     out.sort((x, y) => Math.abs(y.d) - Math.abs(x.d) || (x.key < y.key ? -1 : 1)); return out.slice(0, n || 5);
 }
 // THE STOCKER'S LINE: by the tab, one after another with each visit (the agent's words, provisional; the numbers the game's)
@@ -528,7 +528,7 @@ function _cdGsDetail(mode) {
     pane.appendChild(cw);
     { const w = typeof cardInfoEl2 === "function" ? cardInfoEl2(c) : null; if (w) pane.appendChild(w); }   // (THE CARD POP-OUT's words, js/cardinfo.js)
     pane.appendChild(_cdEl("div", "gs-hold", _cdShopHold(key, true)));
-    const v = shopValue(key), b = shopBaseValue(key), dir = typeof marketArrow === "function" ? marketArrow(key, v) : 0;
+    const v = shopValue(key), b = shopUsualValue(key), dir = typeof marketArrow === "function" ? marketArrow(key, v) : 0;
     if (dir) pane.appendChild(_cdEl("div", "gs-move " + (dir > 0 ? "up" : "down"), (dir > 0 ? "\u25b2 UP ◆" : "\u25bc DOWN ◆") + Math.abs(v - marketSeenPrice(key)) + " SINCE YOUR LAST VISIT"));
     else if (b > 0 && v !== b) pane.appendChild(_cdEl("div", "gs-move " + (v > b ? "up" : "down"), "TRADING AT ◆" + v + " · USUALLY ◆" + b));
     { const m = shopMaker(key), off = mode === "buy" ? shopOff(m) : 0; if (off) pane.appendChild(_cdEl("div", "gs-move rep", off + "% OFF · YOU ARE LEVEL " + repLevel(m) + " WITH " + CARD_MAKERS[m].name.toUpperCase())); }
