@@ -43099,12 +43099,22 @@ function _cbTcPlace(f, id, target, on) { const X0 = _cb.instCtx; _cb.instCtx = {
 finally {
     _cb.instCtx = X0;
 } }
+function cardBattleMayPlace(f, id, on) { const was = _cb.asking; _cb.asking = true; try {
+    return !!_cbTcPlace0(f, id, null, on);
+}
+catch (e) {
+    return false;
+}
+finally {
+    _cb.asking = was;
+} }
 function _cbTcPlace0(f, id, target, on) {
     const way = cardWay(id), T0 = _cb.turn;
     let C = cardFeedCard(cardWayCard(id, way), _cb.feeding);
     if (!C || !T0 || T0.who !== "you" || !_cbAlive(f) || _cbSquad().indexOf(f) < 0)
         return false;
-    const say = w => { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
+    const say = w => { if (_cb.asking)
+        return false; _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
     const card = cardBattleCards(f).find(c => c.kind === "chance" && c.id === id && c.hand);
     if (!card)
         return say("NOT IN THE HAND");
@@ -43196,6 +43206,8 @@ function _cbTcPlace0(f, id, target, on) {
             return say(_cbTurnSay(f));
         if (!cardFreeHand(_cb).some(x => x !== "ash_ledger") && !(cardBattleOneHand() && _cb.en.hand.length))
             return say("NO OTHER CARD TO DISCARD");
+        if (_cb.asking)
+            return true;
         if (_cb.ashPick && !_cb.ashPick.id && _cb.ashPick.f === f && _cb.ashPick.round === _cb.round) {
             _cb.ashPick = null;
             return say("ASH LEDGER PUT AWAY");
@@ -43219,6 +43231,8 @@ function _cbTcPlace0(f, id, target, on) {
         if (foe ? !can(foe) : !live.some(can))
             return say(foe ? "OUT OF ITS REACH" : "NO ENEMY IN ITS REACH");
     }
+    if (_cb.asking)
+        return !!_cbEnPlan(f, "chance", id) && (!(C.feed || C.burnHand) || !!C.fed || cardFreeHand(_cb).some(x => x !== id) || !!_cb.en.hand.length);
     if ((C.feed || C.burnHand) && !C.fed) {
         if (!_cbEnPlan(f, "chance", id))
             return say(_cbEnWhy(f, "chance", id));
@@ -44531,7 +44545,7 @@ function cardBattleScreen() {
         const T = _cb.turn, nm = a => a ? (a === player ? "YOU" : typeof unitTypeLabel === "function" && _cbMine(a) ? unitTypeLabel(a) : typeof targetName === "function" ? targetName(a) : "") : "";
         const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";
         const lesson = typeof circuitTutorialLessonHint === "function" ? circuitTutorialLessonHint() : "";
-        const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : !n && cardBattleEndWaits() ? "PRESS END TURN" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "FORFEIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : _cbFoeSay(T, nm);
+        const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : !n && cardBattleEndWaits() ? (typeof uniCardsLeft === "function" && typeof uniformOn === "function" && uniformOn() && uniCardsLeft() ? uniCardsLeft() + (uniCardsLeft() > 1 ? " CARDS" : " CARD") + " STILL USABLE" : "PRESS END TURN") : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "FORFEIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : _cbFoeSay(T, nm);
         if (E.turn && E.turn._t !== txt) {
             E.turn._t = txt;
             _cbTurnSet(E.turn, txt, T);
@@ -54957,7 +54971,7 @@ function cardAuraDraw(V) {
     }
     ctx.restore();
 }
-const TARGET_FIRST = { long: 450, ring: "#ffd34a", dark: "rgba(40,24,0,0.5)", mine: "#6fe9ff", bar: 46, over: 58, side: [244, 338], least: 0.6, area: { decoy: 1, net: 1 }, areaId: { phase_field: 1 }, helps: { self: 1, fort: 1, tunnel: 1, network: 1 }, helpsId: { murk: 1, glacier_wall: 1, ion_orb: 1, fast_lane: 1 } };
+const TARGET_FIRST = { long: 450, ring: "#ffd34a", dark: "rgba(40,24,0,0.5)", mine: "#6fe9ff", bar: 46, over: 58, side: [244, 338], glow: [2, 1.75, 1.5, 1.25, 1], least: 0.6, area: { decoy: 1, net: 1 }, areaId: { phase_field: 1 }, helps: { self: 1, fort: 1, tunnel: 1, network: 1 }, helpsId: { murk: 1, glacier_wall: 1, ion_orb: 1, fast_lane: 1 } };
 const _tf = { foe: null, step: 0, who: null, f: null, kind: null, id: null, list: null, done: null };
 function targetFirstOn() { return typeof uniformOn === "function" && uniformOn() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]targetfirst=off(&|$)/.test(location.search || "")); }
 function _tfPlanning() { return typeof _cb !== "undefined" && typeof cardBattleActive === "function" && cardBattleActive() && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }
@@ -55222,7 +55236,7 @@ function _tfCreature(it) {
 }
 function _tfBar(el, top, x0, x1) {
     if (typeof innerWidth === "number" && top < innerHeight * 0.7 - 78)
-        x1 = Math.max(x0 + 260, Math.min(x1, innerWidth - 26 - TARGET_FIRST.side[typeof uniMovesLeft === "function" && !uniMovesLeft().length ? 1 : 0]));
+        x1 = Math.max(x0 + 260, Math.min(x1, innerWidth - 26 - TARGET_FIRST.side[typeof uniAllDone === "function" && uniAllDone() ? 1 : 0]));
     const f = targetFirstWho(), old = el.querySelector(".tf-bar");
     if (!f || !_tf.list || !_tf.list.length || _tf.list[0].cr) {
         if (old)
@@ -55271,8 +55285,32 @@ function _tfHintDraw(V) {
         _tfHintL = _cb.foes.filter(a => _cbFoeOk(a) && targetFirstAttacks(a).length);
     }
     for (const a of _tfHintL)
-        if (_cbFoeOk(a))
+        if (_cbFoeOk(a)) {
+            _tfGlow(V, a, TARGET_FIRST.ring);
             _tfRing(V, a, TARGET_FIRST.ring);
+        }
+}
+function _tfGlow(V, u, col) {
+    const q = _cbSq(u), h = cardHex(q[0], q[1]), lift = cardBattleLift(h[0], h[1]), C = cardHexCorners(h[0], h[1], 0.04), P = s => C.map(c => V.screenNow(h[0] + (c[0] - h[0]) * s, h[1] + (c[1] - h[1]) * s, lift)), t = typeof _cbF === "function" ? _cbF() : 0, w = (t % 90) / 90;
+    const path = L => { if (!L.every(c => Number.isFinite(c[0]) && Number.isFinite(c[1])))
+        return false; ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]); for (let i = 1; i < L.length; i++)
+        ctx.lineTo(L[i][0], L[i][1]); ctx.closePath(); return true; };
+    const r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.lineJoin = "round";
+    ctx.fillStyle = col;
+    ctx.globalAlpha = 0.17 + 0.05 * Math.sin(t * 0.07);
+    for (const s of TARGET_FIRST.glow)
+        if (path(P(s)))
+            ctx.fill();
+    if (path(P(1 + 1.3 * w))) {
+        ctx.globalAlpha = 0.9 * (1 - w);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 5 * k;
+        ctx.stroke();
+    }
+    ctx.restore();
 }
 function _tfRing(V, u, col) {
     const q = _cbSq(u), h = cardHex(q[0], q[1]), lift = cardBattleLift(h[0], h[1]), P = cardHexCorners(h[0], h[1], 0.04).map(c => V.screenNow(c[0], c[1], lift));
@@ -57181,6 +57219,55 @@ function uniUndoFace() { return '<svg class="un-emb" viewBox="0 0 24 24" fill="n
 const UNI_EMB = { cbRun: '<path d="M6 21V4M6 5H18L15 9.5L18 14H6" fill="rgba(255,255,255,0.25)"/>', cbEnd: '<path d="M5 5L13 12L5 19Z" fill="rgba(255,255,255,0.25)"/><path d="M18 5V19"/>', cbUndo: '<path d="M8.5 4.5L4 9L8.5 13.5"/><path d="M4.5 9H14a5.5 5.5 0 0 1 0 11H9"/>' };
 const UNI_ACT = { cbUndo: ["undo", "UNDO"], cbRun: ["surrender", "SURRENDER"], cbEnd: ["endturn", "END TURN"] };
 function uniMovesLeft() { return typeof _cbSquad === "function" && typeof _cbSpent === "function" ? _cbSquad().filter(f => f && !f.dead && f.health > 0 && !_cbSpent(f)) : []; }
+let _uniCL = { at: -1e9, n: 0, k: "" };
+function uniCardsLeft() {
+    const T = typeof _cb !== "undefined" ? _cb.tc : null;
+    if (!T || !T.hand || !T.hand.length || typeof cardBattleCards !== "function" || typeof _cfMayPlay !== "function" || typeof cardBattleMayPlace !== "function" || typeof _cbSquad !== "function")
+        return 0;
+    const fr = _cbF(), S = _cbSquad().filter(f => f && _cbAlive(f)), k = [_cb.round, _cb.orders.length, (_cb.tcPlaced || []).length, T.hand.join(), _cb.en ? _cb.en.hand.length : 0, _cb.ashPick ? 1 : 0, S.map(f => _cbEnCount(f)).join()].join("|");
+    if (k === _uniCL.k && fr >= _uniCL.at && fr - _uniCL.at < 90)
+        return _uniCL.n;
+    const ids = new Set(T.hand);
+    ids.delete("shuffle");
+    ids.delete("block");
+    const live = (_cb.foes || []).filter(_cbFoeOk), L = S.map(f => [f, cardBattleCards(f)]);
+    let n = 0;
+    const could = (f, id) => (CARD_CHANCE[id].attack ? ["basic", "move", "ult"] : [null]).some(on => cardBattleMayPlace(f, id, on));
+    for (const id of ids) {
+        const C = CARD_CHANCE[id];
+        if (!C)
+            continue;
+        if (C.team ? L.some(([f, own]) => own.some(c => c.kind === "team" && c.id === id && c.ready)) : L.some(([f, own]) => _cfMayPlay(f, "chance", id, live, own) && could(f, id))) {
+            n++;
+            continue;
+        }
+        if (!C.team && typeof cardWayCould === "function")
+            for (const [f] of L)
+                if (cardWayCould(f, id, live)) {
+                    if (!T.way)
+                        T.way = {};
+                    const was = T.way[id];
+                    T.way[id] = "cheap";
+                    let y = false;
+                    try {
+                        y = could(f, id);
+                    }
+                    finally {
+                        if (was === undefined)
+                            delete T.way[id];
+                        else
+                            T.way[id] = was;
+                    }
+                    if (y) {
+                        n++;
+                        break;
+                    }
+                }
+    }
+    _uniCL = { at: fr, n, k };
+    return n;
+}
+function uniAllDone() { return !uniMovesLeft().length && !uniCardsLeft(); }
 function _uniActsClick(ev) {
     if (!uniformOn())
         return;
@@ -57268,7 +57355,7 @@ function _uniActs() {
         }
     }
     if (E.end && E.end.classList) {
-        const wide = !!E.end._on && !uniMovesLeft().length;
+        const wide = !!E.end._on && uniAllDone();
         if (E.end._uniWide !== wide) {
             E.end._uniWide = wide;
             E.end.classList.toggle("un-wide", wide);

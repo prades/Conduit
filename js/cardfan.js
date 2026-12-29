@@ -839,7 +839,7 @@ function cardAuraDraw(V) {
 // another enemy and not this one (_tfReaches); before, the game's HITS NOW was taken for them.
 // The enemy's own card, which a tap opened till then, is a long press on it now (and its tile at the top right, as ever): js/effectmarks.js. The old ways (a creature's tile or the creature itself
 // tapped, a card dragged) are all still there. A TRIAL: ?targetfirst=off is the game without it. The rings, the words said, the marks' look and the long press's time are the agent's, PROVISIONAL.
-const TARGET_FIRST = { long: 450, ring: "#ffd34a", dark: "rgba(40,24,0,0.5)", mine: "#6fe9ff", bar: 46, over: 58, side: [244, 338], least: 0.6, area: { decoy: 1, net: 1 }, areaId: { phase_field: 1 }, helps: { self: 1, fort: 1, tunnel: 1, network: 1 }, helpsId: { murk: 1, glacier_wall: 1, ion_orb: 1, fast_lane: 1 } };
+const TARGET_FIRST = { long: 450, ring: "#ffd34a", dark: "rgba(40,24,0,0.5)", mine: "#6fe9ff", bar: 46, over: 58, side: [244, 338], glow: [2, 1.75, 1.5, 1.25, 1], least: 0.6, area: { decoy: 1, net: 1 }, areaId: { phase_field: 1 }, helps: { self: 1, fort: 1, tunnel: 1, network: 1 }, helpsId: { murk: 1, glacier_wall: 1, ion_orb: 1, fast_lane: 1 } };
 const _tf = { foe: null, step: 0, who: null, f: null, kind: null, id: null, list: null, done: null };   // step 1: whose attacks (`who` null: the creatures themselves), 2: the MODIFY cards for `f`'s attack; done: those that have their order on this enemy
 function targetFirstOn() { return typeof uniformOn === "function" && uniformOn() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]targetfirst=off(&|$)/.test(location.search || "")); }
 function _tfPlanning() { return typeof _cb !== "undefined" && typeof cardBattleActive === "function" && cardBattleActive() && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }
@@ -941,7 +941,7 @@ function _tfCreature(it) {
 }
 // THE BAR over the cards: whose attacks they are, BACK to the other creatures, and NEXT or DONE once an attack is given (js/cardfan.js _cfLayout places it)
 function _tfBar(el, top, x0, x1) {
-    if (typeof innerWidth === "number" && top < innerHeight * 0.7 - 78) x1 = Math.max(x0 + 260, Math.min(x1, innerWidth - 26 - TARGET_FIRST.side[typeof uniMovesLeft === "function" && !uniMovesLeft().length ? 1 : 0]));   // (level with UNDO, SURRENDER and END TURN, on a small iPad on its side: it stops short of them, game.html .cb-acts)
+    if (typeof innerWidth === "number" && top < innerHeight * 0.7 - 78) x1 = Math.max(x0 + 260, Math.min(x1, innerWidth - 26 - TARGET_FIRST.side[typeof uniAllDone === "function" && uniAllDone() ? 1 : 0]));   // (level with UNDO, SURRENDER and END TURN, on a small iPad on its side: it stops short of them, game.html .cb-acts)
     const f = targetFirstWho(), old = el.querySelector(".tf-bar"); if (!f || !_tf.list || !_tf.list.length || _tf.list[0].cr) { if (old) old.remove(); return; }
     const back = _tf.step === 1 && _tf.more > 0, next = _tf.step === 2, walks = !next && _tfWalks(_tf.list), key = [_tf.step, _tfName(f), back, _tf.more > 0, walks].join("|"); let b = old;
     if (!b || b.dataset.k !== key) { if (b) b.remove(); b = document.createElement("div"); b.className = "tf-bar"; b.dataset.k = key; const ar = n => '<i style="background-image:url(\'' + attackEmblemSrc(n) + "\')\"></i>";
@@ -959,7 +959,15 @@ function targetFirstDraw(V) {
 let _tfHintAt = null, _tfHintL = [];
 function _tfHintDraw(V) {
     if (typeof circuitTutorialTapHint !== "function" || !circuitTutorialTapHint() || !V || typeof V.screenNow !== "function" || typeof ctx === "undefined" || !targetFirstMay()) return;
-    const k = _cb.round + "|" + _cb.orders.length + "|" + _cb.foes.length; if (k !== _tfHintAt) { _tfHintAt = k; _tfHintL = _cb.foes.filter(a => _cbFoeOk(a) && targetFirstAttacks(a).length); } for (const a of _tfHintL) if (_cbFoeOk(a)) _tfRing(V, a, TARGET_FIRST.ring);
+    const k = _cb.round + "|" + _cb.orders.length + "|" + _cb.foes.length; if (k !== _tfHintAt) { _tfHintAt = k; _tfHintL = _cb.foes.filter(a => _cbFoeOk(a) && targetFirstAttacks(a).length); } for (const a of _tfHintL) if (_cbFoeOk(a)) { _tfGlow(V, a, TARGET_FIRST.ring); _tfRing(V, a, TARGET_FIRST.ring); }
+}
+// the glow: gold light on the floor round it, past its body (the ring alone lies under the creature, most of it hidden), and a ring going out from it, once a second and a half
+function _tfGlow(V, u, col) {
+    const q = _cbSq(u), h = cardHex(q[0], q[1]), lift = cardBattleLift(h[0], h[1]), C = cardHexCorners(h[0], h[1], 0.04), P = s => C.map(c => V.screenNow(h[0] + (c[0] - h[0]) * s, h[1] + (c[1] - h[1]) * s, lift)), t = typeof _cbF === "function" ? _cbF() : 0, w = (t % 90) / 90;
+    const path = L => { if (!L.every(c => Number.isFinite(c[0]) && Number.isFinite(c[1]))) return false; ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]); for (let i = 1; i < L.length; i++) ctx.lineTo(L[i][0], L[i][1]); ctx.closePath(); return true; };
+    const r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round"; ctx.fillStyle = col; ctx.globalAlpha = 0.17 + 0.05 * Math.sin(t * 0.07); for (const s of TARGET_FIRST.glow) if (path(P(s))) ctx.fill();
+    if (path(P(1 + 1.3 * w))) { ctx.globalAlpha = 0.9 * (1 - w); ctx.strokeStyle = col; ctx.lineWidth = 5 * k; ctx.stroke(); } ctx.restore();
 }
 function _tfRing(V, u, col) {
     const q = _cbSq(u), h = cardHex(q[0], q[1]), lift = cardBattleLift(h[0], h[1]), P = cardHexCorners(h[0], h[1], 0.04).map(c => V.screenNow(c[0], c[1], lift)); if (!P.every(c => Number.isFinite(c[0]) && Number.isFinite(c[1]))) return;

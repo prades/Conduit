@@ -706,6 +706,20 @@ function uniUndoFace() { return '<svg class="un-emb" viewBox="0 0 24 24" fill="n
 const UNI_EMB = { cbRun: '<path d="M6 21V4M6 5H18L15 9.5L18 14H6" fill="rgba(255,255,255,0.25)"/>', cbEnd: '<path d="M5 5L13 12L5 19Z" fill="rgba(255,255,255,0.25)"/><path d="M18 5V19"/>', cbUndo: '<path d="M8.5 4.5L4 9L8.5 13.5"/><path d="M4.5 9H14a5.5 5.5 0 0 1 0 11H9"/>' };
 const UNI_ACT = { cbUndo: ["undo", "UNDO"], cbRun: ["surrender", "SURRENDER"], cbEnd: ["endturn", "END TURN"] };   // (the three buttons at the right: picture, word)
 function uniMovesLeft() { return typeof _cbSquad === "function" && typeof _cbSpent === "function" ? _cbSquad().filter(f => f && !f.dead && f.health > 0 && !_cbSpent(f)) : []; }   // (your followers that still have a move to make)
+// END TURN EMPHASIZED ONLY WHEN NOTHING IS LEFT (the owner, 2026-12-29: "whenever you've completed actions for all your creatures and used up any free or usable cards"; "Not shining but emphasized"): large once every
+// creature's move is made AND no card of the hand could still be used; till then (2026-12-26: "If all the moves have been conducted") the moves alone. Usable is what the hand itself shows as usable for a
+// creature of yours (js/cardfan.js _cfMayPlay, js/cardburn.js cardWayCould) or, a TEAM card, for the cube. AN ENERGY CARD DOES NOT COUNT (the agent's, PROVISIONAL): at END TURN the hand's energy goes to your bank by itself
+let _uniCL = { at: -1e9, n: 0, k: "" };
+function uniCardsLeft() {   // how many different cards of the hand could still be used now; reckoned anew when something of it changes, and every second and a half
+    const T = typeof _cb !== "undefined" ? _cb.tc : null; if (!T || !T.hand || !T.hand.length || typeof cardBattleCards !== "function" || typeof _cfMayPlay !== "function" || typeof cardBattleMayPlace !== "function" || typeof _cbSquad !== "function") return 0;
+    const fr = _cbF(), S = _cbSquad().filter(f => f && _cbAlive(f)), k = [_cb.round, _cb.orders.length, (_cb.tcPlaced || []).length, T.hand.join(), _cb.en ? _cb.en.hand.length : 0, _cb.ashPick ? 1 : 0, S.map(f => _cbEnCount(f)).join()].join("|"); if (k === _uniCL.k && fr >= _uniCL.at && fr - _uniCL.at < 90) return _uniCL.n;
+    const ids = new Set(T.hand); ids.delete("shuffle"); ids.delete("block"); const live = (_cb.foes || []).filter(_cbFoeOk), L = S.map(f => [f, cardBattleCards(f)]); let n = 0;
+    const could = (f, id) => (CARD_CHANCE[id].attack ? ["basic", "move", "ult"] : [null]).some(on => cardBattleMayPlace(f, id, on));
+    for (const id of ids) { const C = CARD_CHANCE[id]; if (!C) continue; if (C.team ? L.some(([f, own]) => own.some(c => c.kind === "team" && c.id === id && c.ready)) : L.some(([f, own]) => _cfMayPlay(f, "chance", id, live, own) && could(f, id))) { n++; continue; }
+        if (!C.team && typeof cardWayCould === "function") for (const [f] of L) if (cardWayCould(f, id, live)) { if (!T.way) T.way = {}; const was = T.way[id]; T.way[id] = "cheap"; let y = false; try { y = could(f, id); } finally { if (was === undefined) delete T.way[id]; else T.way[id] = was; } if (y) { n++; break; } } }   // (CHEAP: js/cardburn.js)
+    _uniCL = { at: fr, n, k }; return n;
+}
+function uniAllDone() { return !uniMovesLeft().length && !uniCardsLeft(); }
 function _uniActsClick(ev) {
     if (!uniformOn()) return; const t = ev.target && ev.target.closest ? ev.target.closest("#cbRun, #cbEnd") : null; if (!t) return;
     if (t._uniGo) { t._uniGo = false; return; }   // (its pop-out's yes: through, as the button always went)
@@ -734,7 +748,7 @@ function _uniActs() {
         // attack emblems' (js/cardfan.js attackEmblemSrc; design/battle/attack-emblems)
         for (const b of [E.run, E.end, E.undo]) if (b && UNI_ACT[b.id] && typeof attackEmblemSrc === "function") { b.innerHTML = '<i class="un-emb" aria-hidden="true" style="background-image:url(\'' + attackEmblemSrc(UNI_ACT[b.id][0]) + "\')\"></i><b>" + UNI_ACT[b.id][1] + "</b>"; if (b === E.run) b.setAttribute("aria-label", "Surrender the battle"); } }
     if (E.undo) { const on = !!(E.end && E.end._on), u = on ? cardBattleUndoLast() : null, say = u ? "Undo: " + _ulTitle(cardBattleUndoWords(u)) : "Nothing to undo"; if (E.undo._say !== say || E.undo._vis !== on) { E.undo._say = say; E.undo._vis = on; E.undo.style.visibility = on ? "visible" : "hidden"; E.undo.classList.toggle("off", !u); E.undo.setAttribute("aria-label", say); E.undo.title = say; } }
-    if (E.end && E.end.classList) { const wide = !!E.end._on && !uniMovesLeft().length; if (E.end._uniWide !== wide) { E.end._uniWide = wide; E.end.classList.toggle("un-wide", wide); } }
+    if (E.end && E.end.classList) { const wide = !!E.end._on && uniAllDone(); if (E.end._uniWide !== wide) { E.end._uniWide = wide; E.end.classList.toggle("un-wide", wide); } }
     if (_uniPop && (_uniPop.kind === "askend" || _uniPop.kind === "askrun") && E.end && !E.end._on && _uniPop.kind === "askend") uniPopClose();   // (the turn went on without it)
 }
 // each frame the fan is synced (js/cardfan.js cardFanSync): the page's class, the soft hexagons' outlines (once), and your tile's counts and Instinct's meter when they change
