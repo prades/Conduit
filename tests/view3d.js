@@ -704,7 +704,7 @@ const TOX = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   R.ehit = { owned: !!ss && view3dOwnsFx(ss), body: V.has(se), same: same() }; pk(); step(44); elementEffects.length = 0; ants(); step(2);
   R.erupt = { fired: eruption(se) }; var er = of('ring'), ei = of('impact'); step(10); R.erupt.owned = !!er && view3dOwnsFx(er) && !!ei && view3dOwnsFx(ei); R.erupt.st = st(); R.erupt.same = same(); pk(); step(50); elementEffects.length = 0; ants(); step(2);
   R.stomp = { fired: toxicStomp(se) }; var ts = of('toxicstomp', 'by', se); step(16); R.stomp.owned = !!ts && view3dOwnsFx(ts); R.stomp.st = st(); R.stomp.same = same(); pk(); step(30); elementEffects.length = 0; ants(); step(2);
-  se.ultimateCharge = 100; R.under = { fired: followerUltFire(se) }; var ur = of('ring'); step(14); R.under.owned = !!ur && view3dOwnsFx(ur); R.under.st = st(); pk(); gfxLow = true; V.draw(null); R.under.low = st(); gfxLow = false; R.under.same = same(); step(50); elementEffects.length = 0; home(se, 13.4, 19.5); ants(); step(2);
+  se.ultimateCharge = 100; R.under = { fired: followerUltFire(se) }; var ur = of('ring'); step(14); R.under.owned = !!ur && view3dOwnsFx(ur); R.under.st = st(); pk(); gfxLow = true; V.draw(null); R.under.low = st(); gfxLow = false; R.plow.same = same(); step(50); elementEffects.length = 0; home(se, 13.4, 19.5); ants(); step(2);
   // THE ROTSHARD: CORRODE SHOT (its shot, kind soulblob, and its splat), ROTTEN DECOY (the lob, the black decoy, its shards when broken), TOXIC PUDDLE
   var sb = spawnFollowerProjectile(ro, ant, '#66ff66', 1, 5, function (a) { corrodeTouch(a); }, null, { kind: 'soulblob' }); step(3); R.shot = { owned: !!sb && view3dOwnsFx(sb), strands: A.stats.strands, solids: A.stats.solids, same: same() }; pk();
   var spl = null; for (var i = 0; i < 80 && !spl; i++) { step(1); spl = of('soulsplat'); } step(1); R.shot.splat = !!spl && view3dOwnsFx(spl); step(30); elementEffects.length = 0; ants(); step(2);
@@ -742,7 +742,7 @@ if (TOX !== null) {
     });
     check('THE BUDGET: at their busiest within it; DRAWING WRITES NOTHING (four more drawings of the same frame leave every unit, effect and shot as it was)', () => {
         const P = TOX.peak, C = TOX.cap; ok(P.strands <= C.strand && P.smoke <= C.smoke && P.puff <= C.puff && P.glint <= C.glint && P.models <= 6, 'over the budget: ' + JSON.stringify(P));
-        const R = TOX.r; same(JSON.stringify([R.shit.same, R.venom.same, R.net.same, R.ehit.same, R.erupt.same, R.stomp.same, R.under.same, R.shot.same, R.decoy.same, R.pud.same]), JSON.stringify(new Array(10).fill(true)), 'unchanged');
+        const R = TOX.r; same(JSON.stringify([R.shit.same, R.venom.same, R.net.same, R.ehit.same, R.erupt.same, R.stomp.same, R.plow.same, R.shot.same, R.decoy.same, R.pud.same]), JSON.stringify(new Array(10).fill(true)), 'unchanged');
     });
     check('A FAULT in one toxic form\'s 3D drawing: its effects go back to the game\'s 2D drawing, the view and the other bodies go on', () => {
         const F = TOX.fault; same(JSON.stringify([F.bad, F.owned, F.state, F.showing, F.body, F.others]), JSON.stringify([['seeper'], false, 'ready', true, true, true]), 'after the fault');
@@ -1163,7 +1163,7 @@ if (GRD !== null) {
         ok(R.low.solids > 0 && R.low.solids < R.blast.st.solids, 'LOW graphics: ' + R.low.solids + ' chunks of ' + R.blast.st.solids);
     });
     check('at rest and through each attack, drawing writes nothing of the game\'s (the models\' slow motion runs on the view\'s own clock)', () => {
-        const R = GRD.r; same(JSON.stringify([R.rest.same, R.bite.same, R.blast.same, R.gravel.same, R.burst.same, R.under.same, R.sink.same]), '[true,true,true,true,true,true,true]', 'unchanged');
+        const R = GRD.r; same(JSON.stringify([R.rest.same, R.bite.same, R.blast.same, R.gravel.same, R.burst.same, R.plow.same, R.sink.same]), '[true,true,true,true,true,true,true]', 'unchanged');
         same(JSON.stringify([R.boulder.same, R.boulder.same2, R.rtBoulder.same, R.fort.same, R.fort.same2, R.rtFort.same]), '[true,true,true,true,true,true]', 'unchanged by ADOBE\'s BOULDER and FORT (stage 3)');
         same(JSON.stringify([R.tunnel.same, R.rtTunnel.same, R.net.same, R.pop.same]), '[true,true,true,true]', 'unchanged by DUST FEELER\'s TUNNEL, its trips and TUNNEL NETWORK (stage 3)');
     });
