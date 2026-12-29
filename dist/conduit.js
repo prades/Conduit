@@ -576,6 +576,7 @@ const IMG_MAP = {
     "img/props/holdtank.png": "img/props/holdtank.webp?v=a6c8c68f",
     "img/props/itemicons.png": "img/props/itemicons.webp?v=9ed6c2a2",
     "img/props/lab.png": "img/props/lab.webp?v=bac30920",
+    "img/props/league.png": "img/props/league.webp?v=66018fc5",
     "img/props/lounge.png": "img/props/lounge.webp?v=483efecc",
     "img/props/norefunds.png": "img/props/norefunds.webp?v=7fd55238",
     "img/props/office.png": "img/props/office.webp?v=7c13ce7d",
@@ -19644,7 +19645,8 @@ function hazardTargetAtScreen(ex, ey) {
     }
     return best ? hazardTarget(best) : null;
 }
-function hazardTargetHit(t) { return !!(t && t.isHazardTarget && hazardTrigger(t.solid, 0)); }
+function hazardTargetHit(t) { if (t && t.league)
+    return false; return !!(t && t.isHazardTarget && hazardTrigger(t.solid, 0)); }
 function hazardTargetPicture(t) {
     const img = typeof _psImg === "function" ? _psImg("hazard") : null, A = typeof PROP_ATLAS !== "undefined" ? PROP_ATLAS.hazard : null, c = A && t && t.solid ? A.cells[t.solid.kind] : null;
     return img && c ? { img, sx: c.x, sy: c.y, sw: c.w, sh: c.h } : null;
@@ -33701,6 +33703,8 @@ function cardBattleEnd() {
         return false;
     if (typeof musicBattleEnd === "function")
         musicBattleEnd(!_cb.mkRan && _cb.foes.length > 0 && !_cb.foes.some(f => f && !f.dead && f.health > 0));
+    if (typeof leagueFightEnd === "function")
+        leagueFightEnd(!_cb.mkRan && _cb.foes.length > 0 && !_cb.foes.some(f => f && !f.dead && f.health > 0));
     if (typeof clinicFightEnd === "function")
         clinicFightEnd();
     if (typeof diceShowEnd === "function")
@@ -63099,7 +63103,7 @@ function facilityPortalTick() {
     if (P.phase === "idle") {
         if (f >= _fp.portalCool) {
             const p = facilityPortalAt(player.x, player.y);
-            if (p && !facilityPortalShut(p))
+            if (p && !facilityPortalShut(p) && !(typeof leagueLastCall === "function" && leagueLastCall(p)))
                 facilityPortalStart(p);
         }
     }
@@ -63437,6 +63441,9 @@ function objectiveCurrent() {
     const ci = typeof mudpupObjective === "function" ? mudpupObjective() : null;
     if (ci)
         return ci;
+    const lg = typeof leagueObjective === "function" ? leagueObjective() : null;
+    if (lg)
+        return lg;
     const S = _fp && _fp.tut && _fp.tut.script;
     if (!S)
         return null;
@@ -64241,6 +64248,11 @@ function questBoxSections() {
             const steps = QUEST_STEPS[id], cur = Math.min(steps.length, questStepIndex(id)), P = typeof QUEST_PURIFY !== "undefined" && QUEST_PURIFY.id === id ? QUEST_PURIFY : { title: String(id).toUpperCase(), col: "#8cff5a" };
             out.push({ id, title: P.title + "  ·  " + cur + "/" + steps.length, col: P.col, steps: steps.map((s, i) => ({ mark: mark(i, cur), text: s.title })) });
         }
+    {
+        const lg = typeof leagueSection === "function" ? leagueSection() : null;
+        if (lg)
+            out.push(lg);
+    }
     return out;
 }
 function _qbLayout() {
@@ -64710,6 +64722,9 @@ const SEWER_DUNGEON_MAP = {
         { "id": "sd_clinic_bed", "room": "sd_ne_offices", "shape": "rect", "rect": [1250, 50, 1290, 70], "status": "placed", "kind": "ward_bed", "note": "STAND's bed, made" },
         { "id": "sd_norefunds", "room": "sd_sw_storage", "shape": "rect", "rect": [370, 790, 390, 810], "status": "placed", "kind": "refresh_machine", "note": "NO REFUNDS, the canteen's old vending machine: buys your cards, sells RE-FRESH cans" },
         { "id": "sd_pup_flask", "room": "sd_junction_nest", "shape": "rect", "rect": [830, 1030, 850, 1050], "status": "placed", "kind": "hazard_explosive", "note": "an explosive flask floating in the pool, near where the big MUD PUP climbs out" },
+        { "id": "sd_league_rust", "room": "sd_west_cell", "shape": "rect", "rect": [50, 490, 70, 530], "status": "placed", "kind": "league_rust", "note": "a drain sealed with solid rust, for a Brawler to smash" },
+        { "id": "sd_league_grease", "room": "sd_high_ledge", "shape": "rect", "rect": [1050, 270, 1090, 290], "status": "placed", "kind": "league_grease", "note": "a drain stuffed with old grease, for a Mage to blast" },
+        { "id": "sd_league_pump", "room": "sd_drain_north", "shape": "rect", "rect": [1550, 490, 1590, 510], "status": "placed", "kind": "league_pump", "note": "a jammed pump, for a Technician to set going" },
         { "id": "sd_norefunds_crate", "room": "sd_sw_storage", "shape": "rect", "rect": [350, 790, 370, 810], "status": "placed", "kind": "crate", "note": "a crate beside him" }
     ],
     stations: [],
@@ -69603,6 +69618,8 @@ function facilityPlayStart() {
         circuitEggApply(saved.cegg);
     if (typeof norefundsApply === "function")
         norefundsApply(saved ? saved.norefunds : null);
+    if (typeof leagueReset === "function")
+        leagueReset();
     if (typeof clinicApply === "function")
         clinicApply(saved ? saved.clinic : null);
     if (typeof circuitApply === "function")
@@ -73975,6 +73992,8 @@ function _ciStroll(r) {
 }
 function _ciWait(r) { const w = (r.def && r.def.wait) || [CIRCUIT.stroll.waitMin, CIRCUIT.stroll.waitMax]; return w[0] + _ciPick(r, w[1] - w[0]); }
 function _ciGlide(r) {
+    if (typeof leagueWatching === "function" && leagueWatching(r))
+        return;
     if (!_ci.active && _ciHeld(r)) {
         r.walk = null;
         r.goal = null;
@@ -79815,6 +79834,8 @@ function mudpupTick() {
             const f = _mpFree(), r = circuitSuds();
             if (r && typeof dialogueSay === "function")
                 dialogueSay(circuitSpeaker(r), "It coughed the little one up! " + (f ? "A " + (typeof roleLabel === "function" ? roleLabel(f.role) : f.role).toLowerCase() + ", and I think it wants to go with you. " : "") + "The big fellow will be fine. He's just embarrassed.", { key: "suds:pup:won", group: "suds:pup", now: true });
+            if (typeof leaguePupBeaten === "function")
+                leaguePupBeaten();
             if (typeof facilitySaveWrite === "function")
                 facilitySaveWrite();
             return;
@@ -79866,7 +79887,513 @@ function mudpupTick() {
     else if (e >= C.back)
         _mpGo("down");
 }
-function mudpupReset() { _mp.foe = null; _mp.st = "down"; _mp.w = 0; _mp.t0 = 0; _mp.dizzy = _mp.shut = _mp.boom = false; }
+function mudpupReset() { if (typeof leagueReset === "function")
+    leagueReset(); _mp.foe = null; _mp.st = "down"; _mp.w = 0; _mp.t0 = 0; _mp.dizzy = _mp.shut = _mp.boom = false; }
+;
+/* js/league.js */
+const LEAGUE = {
+    rail: [-208.5, 306.35, 27],
+    seats: { brak: [-205.4, 307.4], gravel: [-211.6, 307.1] },
+    near: 8, leave: 12,
+    tap: 10, drainTap: 11, drainNear: 6.5,
+    handIn: 6,
+    giveUp: 1500,
+    lazy: 170,
+    rig: { near: 1.2, frames: 260, spark: 18 },
+    wins: 3,
+    col: "#b06cff",
+    order: ["smash", "blast", "rig"],
+    drains: {
+        smash: { prop: "sd_league_rust", role: "brawler", hits: 3, side: [1, 0], place: "THE WEST HALL", what: "SOLID RUST", part: "lights", got: "THE LIGHTS", col: "#ffb36a",
+            found: "Solid rust. Somebody big, please.", clear: "HEAR that? That's water going where water goes! {N} down!", brought: "Lights! Now they can see me." },
+        blast: { prop: "sd_league_grease", role: "sniper", hits: 2, side: [0, 1], place: "THE HIGH LEDGE ROOM", what: "OLD GREASE", part: "seats", got: "THE SEATS", col: "#ffd27a",
+            found: "That's grease. Old grease. Don't touch it. Blow it up.", clear: "BOOM! They felt that upstairs. Good. {N} down!", brought: "Seats! For everyone who pays." },
+        rig: { prop: "sd_league_pump", role: "camper", hits: 1, side: [0, 1], place: "THE DRAIN HALL", what: "A JAMMED PUMP", part: "gate", got: "THE GATE", col: "#8fe3ff",
+            found: "The pump's jammed. Hitting it doesn't help. I've tried.", clear: "It's humming! It has never hummed!", brought: "A gate! For everyone who doesn't." },
+    },
+    lines: {
+        scene: ["The belly! The burp! The BIG WAVE! And who set that fight up? Go on. Who?", "ME! Thank you. Thank you both. Tell your friends.",
+            "And you. You were fine. I had you at five to one, and the house did very well.", "Look at this place. A round room, water on all sides, an echo like a stadium. And it stinks, because it's a drain."],
+        deal: ["So here's the deal. You help me clean it up, and I open a league. Circuit battles, underground rules. None of the Crystal's polite clapping.", "You do the dirty work, I do the talking. And there's an outfit in it for you."],
+        yes: ["DEAL! No take-backs, the crowd heard you. Both of them.", "Three drains are blocked. One wants a smash, one wants a blast, one wants somebody clever."],
+        no: ["No? A NO, everybody! I had that at twenty to one.", "Offer stands till you walk out of these sewers. Then it's gone, and so is the outfit."],
+        again: "Back already? The odds said you would be.",
+        last: "LAST CALL! Walk out now and you can buy your sunglasses like everybody else!",
+        crew: "Wrong crew for this one. Bring me a {C}.",
+        full: "One piece at a time! Bring me {P} first.",
+        going: { smash: "One still wants a smash.", blast: "One still wants a blast.", rig: "One still wants somebody clever." },
+        carry: "Don't stand there holding it! Bring it here!",
+        suds: "The filters are breathing! Oh, the little ones will love this.",
+        done: "Look at it. LOOK at it. This was a drain this morning.",
+        soon: "Opening night's coming. I'm selling tickets to people who already have tickets.",
+        left: "Oh, it's the no. We're doing it without you. It's going great. It's going FINE.",
+        open: "The league's open. No hard feelings. Some feelings.",
+    },
+    count: ["", "One", "Two", "Three"],
+};
+const _lg = { F: null, view: null, scene: null, spoke: false, asked: null, leave: false, work: null, crowd: 0, sudsSay: false, said: 0, down: null, tg: {} };
+function leagueState() { return questState("league"); }
+function leagueOn() { return typeof circuitOn === "function" && circuitOn() && typeof _fp !== "undefined" && !!_fp && !!_fp.F && typeof undergroundOn === "function" && undergroundOn() && typeof player !== "undefined" && !!player; }
+function leagueReset() { Object.assign(_lg, { F: null, view: null, scene: null, spoke: false, asked: null, leave: false, work: null, crowd: 0, sudsSay: false, said: 0, down: null, tg: {} }); }
+function _lgF() { return typeof frame !== "undefined" ? frame : 0; }
+function _lgNow() { return Math.max(1, typeof techClock === "number" ? techClock : _lgF()); }
+function _lgList(s) { return String(s || "").split(",").filter(k => LEAGUE.drains[k]); }
+function _lgPut(Q, key, id) { const L = _lgList(Q[key]); if (L.indexOf(id) >= 0)
+    return false; L.push(id); Q[key] = L.join(","); return true; }
+function _lgSave() { if (typeof facilitySaveWrite === "function")
+    facilitySaveWrite(); }
+function leagueHere() { const P = questState("suds"); return leagueOn() && !!(P && P.pupAt > 0); }
+function leagueYes() { return leagueState().yesAt > 0; }
+function leagueRefused() { const Q = leagueState(); return Q.noAt > 0 && !Q.yesAt && !Q.leftAt; }
+function leagueCleared(id) { return _lgList(leagueState().cleared).indexOf(id) >= 0; }
+function leagueBrought(id) { return _lgList(leagueState().brought).indexOf(id) >= 0; }
+function leagueBuilt() { const Q = leagueState(); return Q.builtAt > 0 || Q.openAt > 0; }
+function _lgRoom() { const r = typeof facilityRoomAt === "function" ? facilityRoomAt(player.x, player.y, _fp.F) : null; return r && r.id ? String(r.id) : ""; }
+function _lgDown() { return _lgRoom().slice(0, 3) === "sd_"; }
+function _lgBusy() { return !!(_ci && _ci.active) || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn()) || (typeof facilityPortalBusy === "function" && facilityPortalBusy()); }
+function _lgAway(x, y) { return Math.hypot(player.x - x, player.y - y); }
+function _lgSolid(id) { return _fp.F.solids.find(s => s.id === LEAGUE.drains[id].prop) || null; }
+function leagueDrainAt(id, out) { const s = _lgSolid(id), d = LEAGUE.drains[id].side; if (!s)
+    return null; const b = s.bb, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, k = 0.45 + (out || 0); return [cx + d[0] * ((b[2] - b[0]) / 2 + k), cy + d[1] * ((b[3] - b[1]) / 2 + k)]; }
+function _lgDoors() { for (const id of LEAGUE.order)
+    if (_lgSolid(id) && typeof facilityPropStateSet === "function")
+        facilityPropStateSet(LEAGUE.drains[id].prop, leagueCleared(id) ? "clear" : "blocked"); }
+function leagueView() {
+    if (!leagueHere())
+        return null;
+    const Q = leagueState(), R = LEAGUE.rail;
+    const V = _lg.view || (_lg.view = { sq: { id: "league_sq", x: R[0], y: R[1], up: R[2], dir: Math.PI / 2, talk: 0, hop: 0 }, carry: "", pieces: [], built: false, mood: "drinking" });
+    V.carry = Q.carry;
+    V.pieces = _lgList(Q.brought);
+    V.built = leagueBuilt();
+    return V;
+}
+function leagueWatching(r) { return _lg.crowd > 0 && !!LEAGUE.seats[r.id] && r._lgSeat === true; }
+function _lgCrowd(on) {
+    if (typeof circuitRobots !== "function")
+        return;
+    for (const r of circuitRobots()) {
+        const s = LEAGUE.seats[r.id];
+        if (!s)
+            continue;
+        if (on && !r._lgSeat) {
+            if (_ci.active && _ci.active.r === r)
+                continue;
+            r._lgSeat = true;
+            r.goal = null;
+            r.walk = null;
+            r.hush = true;
+            r.x = s[0];
+            r.y = s[1];
+            r.dir = Math.atan2(LEAGUE.rail[1] - s[1], LEAGUE.rail[0] - s[0]);
+        }
+        else if (!on && r._lgSeat) {
+            r._lgSeat = false;
+            const way = typeof facilityPath === "function" ? facilityPath(r.x, r.y, r.homeX, r.homeY) : null;
+            r.walk = way && way.length ? { pts: way.concat([[r.homeX, r.homeY]]), i: 0 } : null;
+            if (!r.walk) {
+                r.x = r.homeX;
+                r.y = r.homeY;
+            }
+        }
+    }
+    _lg.crowd = on ? 1 : 0;
+}
+function leaguePupBeaten() { if (leagueHere() && !leagueState().metAt)
+    _lgCrowd(true); }
+function _lgSay(text, opts) { _lg.said = _lgF(); return typeof dialogueSay === "function" ? dialogueSay("sidequest", text, Object.assign({ key: "league:" + _lgF() + ":" + String([].concat(text)[0]).slice(0, 12), group: "league", now: true }, opts || {})) : null; }
+function _lgAsk(pages) {
+    return _lgSay(pages.concat(LEAGUE.lines.deal), { key: "league:deal", hold: true, choices: [{ label: "HELP SIDE QUEST", sub: "CLEAN UP, BUILD THE LEAGUE", col: LEAGUE.col, fn: leagueHelp }, { label: "NO THANKS", sub: "YOU CAN CHANGE YOUR MIND UNTIL YOU LEAVE", col: "#8aa0c8", fn: leagueNo }] });
+}
+function leagueMeet() { const Q = leagueState(); if (Q.metAt || Q.yesAt)
+    return false; Q.metAt = _lgNow(); if (!_lg.crowd)
+    _lgCrowd(true); _lgAsk(LEAGUE.lines.scene); _lg.spoke = true; _lgSave(); return true; }
+function leagueHelp() {
+    const Q = leagueState();
+    if (Q.yesAt || Q.leftAt || Q.openAt)
+        return false;
+    Q.yesAt = _lgNow();
+    if (!Q.metAt)
+        Q.metAt = Q.yesAt;
+    dialogueDismiss("league");
+    dialogueDismiss("league:last");
+    _lg.asked = null;
+    _lgSay(LEAGUE.lines.yes);
+    _lgSave();
+    return true;
+}
+function leagueNo() { const Q = leagueState(); if (Q.yesAt || Q.leftAt)
+    return false; if (!Q.noAt)
+    Q.noAt = _lgNow(); dialogueDismiss("league"); _lgSay(LEAGUE.lines.no); _lgSave(); return true; }
+function _lgLeft() { return LEAGUE.order.filter(id => !leagueCleared(id)); }
+function leagueTalk() {
+    const Q = leagueState(), L = LEAGUE.lines;
+    _lg.spoke = true;
+    if (Q.openAt)
+        return _lgSay(L.open);
+    if (Q.leftAt)
+        return _lgSay(L.left);
+    if (!Q.yesAt) {
+        if (!Q.metAt)
+            return leagueMeet();
+        return _lgAsk(Q.noAt ? [L.again] : []);
+    }
+    if (Q.doneAt)
+        return _lgSay(_lg.told ? L.soon : L.done) && (_lg.told = !_lg.told, true);
+    if (Q.carry)
+        return _lgSay(L.carry);
+    return _lgSay(_lgLeft().length === 3 ? L.yes[1] : _lgLeft().map(id => L.going[id]).join(" "));
+}
+function leagueLastCall(p) {
+    if (!p || String(p.room).slice(0, 3) !== "sd_" || !leagueHere() || !leagueRefused())
+        return false;
+    if (_lg.leave) {
+        const Q = leagueState();
+        Q.leftAt = _lgNow();
+        Q.wins = 0;
+        _lg.leave = false;
+        _lg.asked = null;
+        dialogueDismiss("league");
+        dialogueDismiss("league:last");
+        _lgSave();
+        return false;
+    }
+    if (_lg.asked === p.id)
+        return true;
+    _lg.asked = p.id;
+    player.fpPath = null;
+    player.targetX = player.x;
+    player.targetY = player.y;
+    dialogueDismiss("league");
+    _lgSay(LEAGUE.lines.last, { key: "league:last", group: "league:last", hold: true, choices: [{ label: "STAY", sub: "THE OFFER STANDS", col: LEAGUE.col, fn: () => { dialogueDismiss("league:last"); _lgStepBack(p); } }, { label: "LEAVE", sub: "SIDE QUEST'S OFFER ENDS", col: "#8aa0c8", fn: () => { _lg.leave = true; dialogueDismiss("league:last"); } }] });
+    return true;
+}
+function _lgStepBack(p) { const way = facilityPath(player.x, player.y, p.ax, p.ay); player.fpPath = way && way.length ? way : null; player.targetX = p.ax; player.targetY = p.ay; }
+function leagueFightEnd(won) { if (!won || typeof _fp === "undefined" || !_fp)
+    return 0; const Q = leagueState(); if (!Q || !Q.leftAt || Q.openAt)
+    return 0; return ++Q.wins; }
+function leagueTarget(id) {
+    if (_lg.tg[id])
+        return _lg.tg[id];
+    const D = LEAGUE.drains[id];
+    return (_lg.tg[id] = { isHazardTarget: true, league: id, farR: 0, get solid() { return _lgSolid(id); }, team: "hazard", speciesName: null, className: "drain", element: null, level: null, health: 1, maxHealth: 1, dirX: 0, dirY: 1, power: 0, color: D.col, dimensions: { width: 18, height: 18 },
+        get x() { const p = leagueDrainAt(id); return p ? p[0] : 0; }, get y() { const p = leagueDrainAt(id); return p ? p[1] : 0; }, get visualX() { return this.x; }, get visualY() { return this.y; }, get dead() { return leagueCleared(id) || !_lg.work || _lg.work.id !== id; } });
+}
+function _lgBlowTick(W) {
+    const f = W.f, D = LEAGUE.drains[W.id], t = _lgF(), a = leagueDrainAt(W.id), cd = f.attackCooldown || 0, mage = D.role === "sniper", d = Math.hypot(f.x - a[0], f.y - a[1]), there = mage ? d < 7 && facilitySeesFrom(f.x, f.y, a[0], a[1]) : d < 2.1;
+    if (!there) {
+        W.cd = cd;
+        W.idle = t;
+        return;
+    }
+    if (W.idle === undefined)
+        W.idle = t;
+    if (W.land === undefined && ((W.cd !== undefined && cd > W.cd + 4) || t - W.idle > LEAGUE.lazy)) {
+        W.land = t + (mage ? Math.round(10 + d * 5) : 6);
+        W.idle = t;
+    }
+    W.cd = cd;
+    if (W.land !== undefined && t >= W.land) {
+        W.land = undefined;
+        W.n++;
+        const last = W.n >= D.hits;
+        _lgThump(W.id, last);
+        if (last)
+            _lgClear(W.id);
+    }
+}
+function _lgThump(id, last) {
+    const p = leagueDrainAt(id), D = LEAGUE.drains[id];
+    if (!p)
+        return;
+    if (typeof shake !== "undefined")
+        shake = Math.max(shake || 0, last ? 12 : 5);
+    if (typeof elementEffects !== "undefined") {
+        elementEffects.push({ type: "impact", x: p[0], y: p[1], radius: last ? 1.6 : 0.8, color: D.col, life: last ? 34 : 20 });
+        if (last)
+            elementEffects.push({ type: "ring", x: p[0], y: p[1], radius: 2.4, color: "#8fe3ff", life: 40 });
+    }
+}
+function leagueCrew(id) { const p = leagueDrainAt(id), D = LEAGUE.drains[id]; return partyMembers().filter(f => (f.role === "hybrid" ? "brawler" : f.role) === D.role).sort((a, b) => Math.hypot(a.x - p[0], a.y - p[1]) - Math.hypot(b.x - p[0], b.y - p[1]))[0] || null; }
+function leagueWork(id) {
+    const Q = leagueState(), D = LEAGUE.drains[id];
+    if (!D || !leagueYes() || leagueCleared(id) || _lgBusy() || !_lgSolid(id))
+        return false;
+    if (_lg.work)
+        return _lg.work.id === id;
+    if (Q.carry) {
+        _lgSay(LEAGUE.lines.full.replace("{P}", LEAGUE.drains[Q.carry].got.toLowerCase()));
+        return false;
+    }
+    const f = leagueCrew(id);
+    if (!f) {
+        _lgSay(LEAGUE.lines.crew.replace("{C}", roleLabel(D.role)));
+        return false;
+    }
+    dialogueDismiss("league");
+    const W = _lg.work = { id, f, t0: _lgF(), n: 0, at: 0 };
+    f.retreatUntil = 0;
+    f._fpPath = null;
+    if (D.role === "camper") {
+        const p = leagueDrainAt(id, 0.15);
+        f.attackOrder = null;
+        f.job = { type: "move", target: { x: p[0], y: p[1] }, hex: true };
+        f.stance = "hold";
+    }
+    else {
+        if (f.job && f.job.type === "move")
+            f.job = null;
+        f.stance = "follow";
+        f.attackOrder = { target: leagueTarget(id), until: _lgF() + LEAGUE.giveUp };
+        f._nearestEnemy = leagueTarget(id);
+        f._enemyCacheFrame = _lgF();
+        f.attackCooldown = 0;
+    }
+    return true;
+}
+function _lgWorkEnd() { const W = _lg.work; if (!W)
+    return; const f = W.f; _lg.work = null; if (f && !f.dead) {
+    if (f.attackOrder && f.attackOrder.target && f.attackOrder.target.league)
+        f.attackOrder = null;
+    if (f._nearestEnemy && f._nearestEnemy.league)
+        f._nearestEnemy = null;
+    if (LEAGUE.drains[W.id].role === "camper")
+        f.job = null;
+    f.stance = "follow";
+    f._fpPath = null;
+} }
+function _lgWorkTick() {
+    const W = _lg.work;
+    if (!W)
+        return;
+    const f = W.f, D = LEAGUE.drains[W.id], t = _lgF();
+    if (t < W.t0)
+        W.t0 = t;
+    if (!f || f.dead || !partyIsMember(f) || _lgBusy() || t - W.t0 > LEAGUE.giveUp || !_lgDown()) {
+        _lgWorkEnd();
+        return;
+    }
+    {
+        const p = leagueDrainAt(W.id);
+        if (Math.hypot(f.x - p[0], f.y - p[1]) > 1.6)
+            f._hexStep = t + 1;
+    }
+    if (D.role !== "camper") {
+        if (!f.attackOrder || !f.attackOrder.target || f.attackOrder.target.league !== W.id)
+            _lgWorkEnd();
+        else
+            _lgBlowTick(W);
+        return;
+    }
+    if (!f.job || f.job.type !== "move") {
+        _lgWorkEnd();
+        return;
+    }
+    const p = leagueDrainAt(W.id, 0.15);
+    if (!W.at) {
+        if (Math.hypot(f.x - p[0], f.y - p[1]) <= LEAGUE.rig.near)
+            W.at = t;
+        return;
+    }
+    const e = t - W.at, s = leagueDrainAt(W.id);
+    f.dirX = -D.side[0];
+    f.dirY = -D.side[1];
+    if (e % LEAGUE.rig.spark === 0 && typeof elementEffects !== "undefined") {
+        const a = e * 1.7;
+        elementEffects.push({ type: "impact", x: s[0] + Math.sin(a) * 0.6, y: s[1], radius: 0.35, color: (e / LEAGUE.rig.spark) % 2 ? "#ffe14d" : "#8fe3ff", life: 14 });
+    }
+    if (e >= LEAGUE.rig.frames) {
+        _lgThump(W.id, true);
+        _lgClear(W.id);
+    }
+}
+function _lgClear(id) {
+    const Q = leagueState(), D = LEAGUE.drains[id];
+    if (!_lgPut(Q, "cleared", id))
+        return false;
+    const n = _lgList(Q.cleared).length;
+    Q.carry = id;
+    _lgWorkEnd();
+    _lgDoors();
+    _lgSay(D.clear.replace("{N}", LEAGUE.count[n]));
+    if (n === 1)
+        _lg.sudsSay = true;
+    if (n >= LEAGUE.order.length && !Q.builtAt)
+        Q.builtAt = _lgNow();
+    if (typeof floatingTexts !== "undefined")
+        floatingTexts.push({ world: true, x: player.x, y: player.y, text: "YOU HAVE " + D.got, color: D.col, life: 130, vy: -0.03, size: 15 });
+    _lgSave();
+    return true;
+}
+function _lgBring() {
+    const Q = leagueState(), id = Q.carry, D = LEAGUE.drains[id];
+    if (!D)
+        return false;
+    Q.carry = "";
+    _lgPut(Q, "brought", id);
+    const all = _lgList(Q.brought).length >= LEAGUE.order.length;
+    if (all && !Q.doneAt)
+        Q.doneAt = _lgNow();
+    _lg.told = all;
+    _lg.spoke = true;
+    _lgSay(all ? [D.brought, LEAGUE.lines.done] : D.brought);
+    if (typeof elementEffects !== "undefined")
+        elementEffects.push({ type: "ring", x: LEAGUE.rail[0], y: LEAGUE.rail[1] + 1, radius: 1.8, color: D.col, life: 40 });
+    _lgSave();
+    return true;
+}
+function leagueTap(ex, ey) {
+    if (!leagueHere() || _lgBusy() || !_lgDown() || typeof _ciScreen !== "function")
+        return false;
+    const R = LEAGUE.rail, Q = leagueState();
+    if (_lgAway(R[0], R[1]) <= LEAGUE.tap) {
+        const p = _ciScreen({ x: R[0], y: R[1] }, R[2] + 26);
+        if (p && Math.hypot(ex - p[0], ey - p[1]) <= 58) {
+            const c = dialogueCurrent();
+            if (!(c && c.group === "league" && c.choices))
+                leagueTalk();
+            return true;
+        }
+    }
+    if (!Q.yesAt)
+        return false;
+    for (const id of LEAGUE.order) {
+        if (leagueCleared(id))
+            continue;
+        const a = leagueDrainAt(id);
+        if (!a || _lgAway(a[0], a[1]) > LEAGUE.drainTap)
+            continue;
+        const s = LEAGUE.drains[id].side, p = _ciScreen({ x: a[0] - s[0] * 0.8, y: a[1] - s[1] * 0.8 }, 34);
+        if (!p || Math.hypot(ex - p[0], ey - p[1]) > 74)
+            continue;
+        leagueWork(id);
+        return true;
+    }
+    return false;
+}
+function leagueTick() {
+    if (!leagueHere() || typeof dialogueSay !== "function") {
+        if (_lg.work)
+            _lgWorkEnd();
+        return;
+    }
+    const Q = leagueState(), R = LEAGUE.rail;
+    if (_lg.F !== _fp.F) {
+        _lg.F = _fp.F;
+        _lg.down = null;
+        _lgDoors();
+    }
+    if (_lgBusy()) {
+        if (_lg.work)
+            _lgWorkEnd();
+        return;
+    }
+    const down = _lgDown(), was = _lg.down;
+    _lg.down = down;
+    if (!down) {
+        if (was) {
+            dialogueDismiss("league");
+            _lg.spoke = false;
+            if (_lg.crowd)
+                _lgCrowd(false);
+        }
+        _lg.asked = null;
+        _lg.leave = false;
+        if (_lg.work)
+            _lgWorkEnd();
+        return;
+    }
+    if (was === false && Q.leftAt && !Q.openAt && Q.wins >= LEAGUE.wins) {
+        Q.openAt = _lgNow();
+        _lgSave();
+    }
+    if (_lg.asked) {
+        const p = facilityPortal(_lg.asked);
+        if (!_lg.leave && (!p || !_pIn(player.x, player.y, p.rect))) {
+            _lg.asked = null;
+            dialogueDismiss("league:last");
+        }
+    }
+    const d = _lgAway(R[0], R[1]), cur = dialogueCurrent(), V = leagueView();
+    {
+        const S = V.sq, talk = !!cur && cur.id === "sidequest" && (cur.t || 0) < 6;
+        let a = !Q.metAt || (cur && cur.key === "league:deal" && cur.page < 2) ? -Math.PI / 2 : d < 16 ? Math.atan2(player.y - S.y, player.x - S.x) : Math.PI / 2 + 0.5 * Math.sin(_lgF() * 0.004), t = a - S.dir;
+        S.dir += Math.atan2(Math.sin(t), Math.cos(t)) * 0.07;
+        S.talk += ((talk ? 1 : 0) - S.talk) * 0.15;
+    }
+    if (_lg.work)
+        _lgWorkTick();
+    if (!Q.metAt && !_lg.crowd && d > 14)
+        _lgCrowd(true);
+    if (_lg.crowd && Q.metAt && (d > LEAGUE.leave || Q.yesAt || Q.noAt) && !(cur && cur.group === "league"))
+        _lgCrowd(false);
+    if (d > LEAGUE.leave) {
+        if (_lg.spoke) {
+            _lg.spoke = false;
+            if (cur && cur.group === "league" && cur.hold)
+                dialogueDismiss("league");
+        }
+    }
+    if (_lg.sudsSay && !cur && _lgF() - _lg.said > 60) {
+        _lg.sudsSay = false;
+        const r = typeof circuitSuds === "function" ? circuitSuds() : null;
+        if (r)
+            dialogueSay(circuitSpeaker(r), LEAGUE.lines.suds, { key: "league:suds", group: "league" });
+        return;
+    }
+    if (cur || (typeof dialoguePaused === "function" && dialoguePaused()))
+        return;
+    if (Q.carry && d <= LEAGUE.handIn) {
+        _lgBring();
+        return;
+    }
+    if (d <= LEAGUE.near && !_lg.spoke) {
+        if (!Q.metAt) {
+            leagueMeet();
+            return;
+        }
+        if (!Q.yesAt || Q.leftAt || Q.openAt) {
+            leagueTalk();
+            return;
+        }
+        _lg.spoke = true;
+    }
+    if (Q.yesAt && !Q.carry)
+        for (const id of LEAGUE.order) {
+            if (leagueCleared(id))
+                continue;
+            const a = leagueDrainAt(id);
+            if (!a || _lgAway(a[0], a[1]) > LEAGUE.drainNear)
+                continue;
+            if (_lgPut(Q, "found", id)) {
+                _lgSay(LEAGUE.drains[id].found);
+                return;
+            }
+            if (!_lg.work && _lgF() % 80 === 0 && typeof elementEffects !== "undefined")
+                elementEffects.push({ type: "ring", x: a[0], y: a[1], radius: 1.1, color: LEAGUE.drains[id].col, life: 44 });
+        }
+}
+function leagueObjective() {
+    if (!leagueHere())
+        return null;
+    const Q = leagueState(), T = "SIDE QUEST \u00b7 THE LEAGUE", col = LEAGUE.col;
+    if (Q.leftAt || Q.openAt || Q.doneAt)
+        return null;
+    if (!Q.yesAt)
+        return _lgDown() ? { key: "league:offer", title: "SIDE QUEST'S OFFER", body: !Q.metAt ? "SIDE QUEST IS UP ON THE RAIL, AND HE HAS SOMETHING TO SAY." : "HELP HIM CLEAN UP THE SEWERS AND OPEN AN UNDERGROUND LEAGUE? TAP HIM TO ANSWER. THE OFFER ENDS WHEN YOU SAY NO AND LEAVE.", hint: "ROUND JUNCTION.", col } : null;
+    if (Q.carry) {
+        const D = LEAGUE.drains[Q.carry];
+        return { key: "league:carry:" + Q.carry, title: T, body: "YOU HAVE " + D.got + ". BRING " + (Q.carry === "rig" ? "IT" : "THEM") + " TO SIDE QUEST.", hint: "ROUND JUNCTION.", col };
+    }
+    const L = _lgLeft();
+    return { key: "league:drains:" + L.length, title: T + "  \u00b7  " + (3 - L.length) + "/3", body: L.map(id => { const D = LEAGUE.drains[id]; return D.what + " IN " + D.place + ": A " + roleLabel(D.role) + "."; }).join(" "), hint: "TAP A BLOCKED DRAIN WITH THE RIGHT FOLLOWER IN YOUR SQUAD.", col };
+}
+function leagueSection() {
+    if (!leagueHere() || !leagueYes())
+        return null;
+    const Q = leagueState(), steps = LEAGUE.order.map(id => { const D = LEAGUE.drains[id]; return { mark: leagueBrought(id) ? "\u2713" : Q.carry === id || (!Q.carry && !leagueCleared(id)) ? "\u25b6" : "\u25cb", text: roleLabel(D.role) + ": " + D.what + ", " + D.place }; });
+    return { id: "league", title: "THE LEAGUE  \u00b7  " + _lgList(Q.brought).length + "/3", col: LEAGUE.col, steps };
+}
 ;
 /* js/norefunds.js */
 const NOREFUNDS = {
@@ -80548,7 +81075,7 @@ function _nrStyle() {
 }
 ;
 /* js/propatlas.js */
-const PROP_ATLAS = { "bridge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [411, 156], "cells": { "mid": { "x": 0, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false }, "tank": { "x": 137, "y": 0, "w": 137, "h": 156, "ax": 69, "ay": 260, "marks": { "deck": [69, 90] }, "edge": false }, "deck": { "x": 274, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false } } }, "cargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1432, 996], "cells": { "crate.s0": { "x": 0, "y": 0, "w": 108, "h": 93, "ax": 54, "ay": 66, "marks": {}, "edge": false }, "crate.s1": { "x": 108, "y": 0, "w": 108, "h": 97, "ax": 54, "ay": 70, "marks": {}, "edge": false }, "crate.s2": { "x": 216, "y": 0, "w": 108, "h": 89, "ax": 54, "ay": 62, "marks": {}, "edge": false }, "crate.s3": { "x": 324, "y": 0, "w": 108, "h": 99, "ax": 54, "ay": 72, "marks": {}, "edge": false }, "crate_stack.s0": { "x": 432, "y": 0, "w": 120, "h": 120, "ax": 60, "ay": 90, "marks": {}, "edge": false }, "crate_stack.s1": { "x": 552, "y": 0, "w": 120, "h": 113, "ax": 60, "ay": 83, "marks": {}, "edge": false }, "barrel.s0": { "x": 672, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s1": { "x": 740, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s2": { "x": 808, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s3": { "x": 876, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "floodlight": { "x": 944, "y": 0, "w": 110, "h": 186, "ax": 55, "ay": 157, "marks": {}, "edge": false }, "barrier": { "x": 1054, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "barrier.1x2": { "x": 1208, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "case": { "x": 1362, "y": 0, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "case.s1": { "x": 0, "y": 186, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "pallet_rack.1x3.s0": { "x": 70, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x3.s1": { "x": 308, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x4.s0": { "x": 546, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x4.s1": { "x": 844, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x5.s0": { "x": 0, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.1x5.s1": { "x": 358, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.3x1.s0": { "x": 716, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.3x1.s1": { "x": 954, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.4x1.s0": { "x": 0, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.4x1.s1": { "x": 298, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false } } }, "casino": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1105, 202], "cells": { "slot_machine": { "x": 0, "y": 0, "w": 75, "h": 129, "ax": 38, "ay": 109, "marks": {}, "edge": false }, "roulette_table.3x2": { "x": 75, "y": 0, "w": 270, "h": 156, "ax": 135, "ay": 99, "marks": {}, "edge": false }, "jackpot.2x1": { "x": 345, "y": 0, "w": 171, "h": 202, "ax": 91, "ay": 161, "marks": {}, "edge": false }, "casino_counter.4x1": { "x": 516, "y": 0, "w": 289, "h": 184, "ax": 145, "ay": 113, "marks": {}, "edge": false }, "holdem_table.4x3": { "x": 805, "y": 0, "w": 300, "h": 171, "ax": 150, "ay": 112, "marks": {}, "edge": false } } }, "chest": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [240, 81], "cells": { "chest": { "x": 0, "y": 0, "w": 80, "h": 57, "ax": 40, "ay": 38, "marks": { "lamp": [40, 38.3] }, "edge": false }, "chest.open": { "x": 80, "y": 0, "w": 80, "h": 81, "ax": 40, "ay": 62, "marks": { "lamp": [40, 62.3] }, "edge": false }, "chest.empty": { "x": 160, "y": 0, "w": 80, "h": 62, "ax": 40, "ay": 43, "marks": { "lamp": [40, 43.3] }, "edge": false } } }, "clinic": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1481, 214], "cells": { "clinic_door.1x3.shut": { "x": 0, "y": 0, "w": 212, "h": 181, "ax": 106, "ay": 127, "marks": {}, "edge": false }, "clinic_door.1x3.open": { "x": 212, "y": 0, "w": 212, "h": 181, "ax": 106, "ay": 127, "marks": {}, "edge": false }, "clinic_table.2x1": { "x": 424, "y": 0, "w": 422, "h": 214, "ax": 211, "ay": 108, "marks": {}, "edge": false }, "garage_bench.3x1": { "x": 846, "y": 0, "w": 236, "h": 176, "ax": 121, "ay": 127, "marks": {}, "edge": false }, "garage_drums": { "x": 1082, "y": 0, "w": 88, "h": 88, "ax": 59, "ay": 61, "marks": {}, "edge": false }, "ward_cabinet.2x1": { "x": 1170, "y": 0, "w": 143, "h": 136, "ax": 57, "ay": 110, "marks": {}, "edge": false }, "ward_bed.2x1": { "x": 1313, "y": 0, "w": 168, "h": 114, "ax": 84, "ay": 73, "marks": {}, "edge": false } } }, "cold": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1497, 484], "cells": { "freezer_bank.10x3": { "x": 0, "y": 0, "w": 769, "h": 484, "ax": 379, "ay": 296, "marks": {}, "edge": false }, "toppled_rack.s0": { "x": 769, "y": 0, "w": 364, "h": 180, "ax": 182, "ay": 102, "marks": {}, "edge": false }, "toppled_rack.s1": { "x": 1133, "y": 0, "w": 364, "h": 173, "ax": 182, "ay": 102, "marks": {}, "edge": false } } }, "crystalpad": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [662, 633], "cells": { "pad": { "x": 0, "y": 0, "w": 402, "h": 156, "ax": 201, "ay": 90, "marks": { "well": [201, 67], "tip": [201, 14] }, "edge": false }, "rig": { "x": 402, "y": 0, "w": 260, "h": 633, "ax": 130, "ay": 672, "marks": { "core": [130, 417] }, "edge": false } } }, "crystaltank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [200, 198], "cells": { "back": { "x": 0, "y": 0, "w": 100, "h": 198, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false }, "front": { "x": 100, "y": 0, "w": 100, "h": 178, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false } } }, "giftshop": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2638, 902], "cells": { "display_shelf.1x1": { "x": 0, "y": 0, "w": 121, "h": 148, "ax": 61, "ay": 118, "marks": {}, "edge": false }, "display_shelf.2x1": { "x": 121, "y": 0, "w": 181, "h": 178, "ax": 91, "ay": 133, "marks": {}, "edge": false }, "display_shelf.3x1": { "x": 302, "y": 0, "w": 241, "h": 208, "ax": 121, "ay": 148, "marks": {}, "edge": false }, "display_shelf.4x1": { "x": 543, "y": 0, "w": 301, "h": 238, "ax": 151, "ay": 163, "marks": {}, "edge": false }, "display_shelf.5x1": { "x": 844, "y": 0, "w": 361, "h": 268, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "display_shelf.6x1": { "x": 1205, "y": 0, "w": 421, "h": 298, "ax": 211, "ay": 193, "marks": {}, "edge": false }, "display_shelf.7x1": { "x": 1626, "y": 0, "w": 481, "h": 328, "ax": 241, "ay": 208, "marks": {}, "edge": false }, "display_shelf.8x1": { "x": 0, "y": 328, "w": 541, "h": 358, "ax": 271, "ay": 223, "marks": {}, "edge": false }, "display_shelf.9x1": { "x": 541, "y": 328, "w": 601, "h": 388, "ax": 301, "ay": 238, "marks": {}, "edge": false }, "display_shelf.10x1": { "x": 1142, "y": 328, "w": 661, "h": 418, "ax": 331, "ay": 253, "marks": {}, "edge": false }, "display_gondola.4x1": { "x": 1803, "y": 328, "w": 298, "h": 207, "ax": 149, "ay": 132, "marks": {}, "edge": false }, "display_gondola.3x1": { "x": 2101, "y": 328, "w": 238, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "pay_kiosk.2x1": { "x": 2339, "y": 328, "w": 175, "h": 149, "ax": 86, "ay": 107, "marks": {}, "edge": false }, "feature_display": { "x": 2514, "y": 328, "w": 124, "h": 130, "ax": 62, "ay": 98, "marks": {}, "edge": false }, "box_sealed": { "x": 0, "y": 746, "w": 80, "h": 71, "ax": 39, "ay": 47, "marks": {}, "edge": false }, "box_counter": { "x": 80, "y": 746, "w": 54, "h": 120, "ax": 27, "ay": 105, "marks": {}, "edge": false }, "box_case": { "x": 134, "y": 746, "w": 72, "h": 71, "ax": 36, "ay": 52, "marks": {}, "edge": false }, "cutout": { "x": 206, "y": 746, "w": 49, "h": 93, "ax": 23, "ay": 90, "marks": {}, "edge": false }, "stocker": { "x": 255, "y": 746, "w": 52, "h": 108, "ax": 28, "ay": 95, "marks": {}, "edge": false }, "display_corner.r60": { "x": 307, "y": 746, "w": 136, "h": 156, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r90": { "x": 443, "y": 746, "w": 85, "h": 131, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r120": { "x": 528, "y": 746, "w": 82, "h": 129, "ax": 16, "ay": 95, "marks": {}, "edge": false }, "display_corner.r150": { "x": 610, "y": 746, "w": 74, "h": 126, "ax": 15, "ay": 95, "marks": {}, "edge": false } } }, "hazard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [128, 87], "cells": { "hazard_explosive": { "x": 0, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false }, "hazard_corrosive": { "x": 64, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false } } }, "hexcargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [590, 220], "cells": { "hexcrate.s0": { "x": 0, "y": 0, "w": 92, "h": 84, "ax": 46, "ay": 61, "marks": {}, "edge": false }, "hexcrate.s1": { "x": 92, "y": 0, "w": 92, "h": 88, "ax": 46, "ay": 65, "marks": {}, "edge": false }, "hexcrate.s2": { "x": 184, "y": 0, "w": 92, "h": 80, "ax": 46, "ay": 57, "marks": {}, "edge": false }, "hexcrate.s3": { "x": 276, "y": 0, "w": 92, "h": 90, "ax": 46, "ay": 67, "marks": {}, "edge": false }, "hexbarrel.s0": { "x": 368, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s1": { "x": 442, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s2": { "x": 516, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s3": { "x": 0, "y": 90, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexcrate_stack.s0": { "x": 74, "y": 90, "w": 94, "h": 110, "ax": 47, "ay": 86, "marks": {}, "edge": false }, "hexcrate_stack.s1": { "x": 168, "y": 90, "w": 94, "h": 106, "ax": 47, "ay": 82, "marks": {}, "edge": false }, "hexbarrier": { "x": 262, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false }, "hexbarrier.1x2": { "x": 418, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false } } }, "hexequip": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3160, 1407], "cells": { "hexrack": { "x": 0, "y": 0, "w": 92, "h": 125, "ax": 46, "ay": 101, "marks": {}, "edge": false }, "hexpallet": { "x": 92, "y": 0, "w": 92, "h": 128, "ax": 46, "ay": 104, "marks": {}, "edge": false }, "hextable": { "x": 184, "y": 0, "w": 80, "h": 44, "ax": 40, "ay": 32, "marks": {}, "edge": false }, "hexcoffee": { "x": 264, "y": 0, "w": 92, "h": 97, "ax": 46, "ay": 74, "marks": {}, "edge": false }, "hexrail": { "x": 356, "y": 0, "w": 74, "h": 66, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "hexhatch": { "x": 430, "y": 0, "w": 88, "h": 89, "ax": 44, "ay": 66, "marks": {}, "edge": false }, "hexfountain": { "x": 518, "y": 0, "w": 97, "h": 180, "ax": 45, "ay": 157, "marks": {}, "edge": false }, "grandstair": { "x": 615, "y": 0, "w": 1071, "h": 715, "ax": 650, "ay": 479, "marks": {}, "edge": false }, "hexsofa.2x1": { "x": 1686, "y": 0, "w": 168, "h": 115, "ax": 86, "ay": 72, "marks": {}, "edge": false }, "hexbench.2x1": { "x": 1854, "y": 0, "w": 152, "h": 83, "ax": 76, "ay": 52, "marks": {}, "edge": false }, "hexstairs": { "x": 2006, "y": 0, "w": 206, "h": 175, "ax": 104, "ay": 122, "marks": {}, "edge": false }, "hexsofaart.s0": { "x": 2212, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s1": { "x": 2380, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s2": { "x": 2548, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "cascadewall.7x1": { "x": 2716, "y": 0, "w": 444, "h": 332, "ax": 216, "ay": 229, "marks": {}, "edge": false }, "cascadewall.19x1": { "x": 0, "y": 715, "w": 1164, "h": 692, "ax": 576, "ay": 409, "marks": {}, "edge": false }, "hexcool120r3": { "x": 1164, "y": 715, "w": 99, "h": 110, "ax": 50, "ay": 84, "marks": {}, "edge": false }, "hexcool120r7": { "x": 1263, "y": 715, "w": 134, "h": 100, "ax": 67, "ay": 79, "marks": {}, "edge": false } } }, "holdtank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [174, 278], "cells": { "holding_tank": { "x": 0, "y": 0, "w": 174, "h": 278, "ax": 88, "ay": 234, "marks": { "top": [88, 40], "mid": [88, 138.4] }, "edge": false } } }, "itemicons": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1505, 831], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 280, "h": 231, "ax": 135.4, "ay": 164.8, "marks": {}, "edge": false }, "repair_kit": { "x": 280, "y": 0, "w": 286, "h": 227, "ax": 143, "ay": 154.8, "marks": {}, "edge": false }, "flare": { "x": 566, "y": 0, "w": 303, "h": 235, "ax": 156.8, "ay": 174.7, "marks": {}, "edge": false }, "power_cell": { "x": 869, "y": 0, "w": 164, "h": 260, "ax": 82, "ay": 218.1, "marks": {}, "edge": false }, "mutagen_sample": { "x": 1033, "y": 0, "w": 192, "h": 262, "ax": 96, "ay": 213.3, "marks": {}, "edge": false }, "power_module": { "x": 1225, "y": 0, "w": 255, "h": 234, "ax": 124.7, "ay": 169.7, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 262, "w": 255, "h": 121, "ax": 113.6, "ay": 70.2, "marks": {}, "edge": false }, "mech_core": { "x": 255, "y": 262, "w": 314, "h": 203, "ax": 157, "ay": 124, "marks": {}, "edge": false }, "scrap_metal": { "x": 569, "y": 262, "w": 270, "h": 163, "ax": 134.4, "ay": 95.4, "marks": {}, "edge": false }, "fuel_cell": { "x": 839, "y": 262, "w": 210, "h": 261, "ax": 105, "ay": 207.5, "marks": {}, "edge": false }, "healing_serum": { "x": 1049, "y": 262, "w": 202, "h": 270, "ax": 101, "ay": 218.6, "marks": {}, "edge": false }, "rock": { "x": 0, "y": 532, "w": 385, "h": 265, "ax": 200.9, "ay": 173.7, "marks": {}, "edge": false }, "toxic_sample": { "x": 385, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "sewer_sample": { "x": 578, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "purification_module": { "x": 771, "y": 532, "w": 206, "h": 265, "ax": 106.1, "ay": 212.4, "marks": {}, "edge": false }, "sleeping_potion": { "x": 977, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 1207, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false } } }, "lab": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2362, 612], "cells": { "lab_bench.8x2.s0": { "x": 0, "y": 0, "w": 604, "h": 350, "ax": 302, "ay": 202, "marks": {}, "edge": false }, "lab_bench.8x2.s1": { "x": 604, "y": 0, "w": 604, "h": 351, "ax": 302, "ay": 203, "marks": {}, "edge": false }, "fume_hood": { "x": 1208, "y": 0, "w": 294, "h": 235, "ax": 147, "ay": 163, "marks": {}, "edge": false }, "test_chamber.r85": { "x": 1502, "y": 0, "w": 148, "h": 186, "ax": 74, "ay": 127, "marks": { "top": [74, 33] }, "edge": false }, "test_chamber.r75": { "x": 1650, "y": 0, "w": 132, "h": 177, "ax": 66, "ay": 123, "marks": { "top": [66, 29] }, "edge": false }, "cart.1x1": { "x": 1782, "y": 0, "w": 111, "h": 105, "ax": 60, "ay": 77, "marks": {}, "edge": false }, "cart.2x1": { "x": 1893, "y": 0, "w": 171, "h": 135, "ax": 90, "ay": 92, "marks": {}, "edge": false }, "generator.1x2": { "x": 2064, "y": 0, "w": 174, "h": 165, "ax": 86, "ay": 121, "marks": {}, "edge": false }, "generator.1x1": { "x": 2238, "y": 0, "w": 124, "h": 149, "ax": 69, "ay": 119, "marks": {}, "edge": false }, "toolbox": { "x": 0, "y": 351, "w": 94, "h": 96, "ax": 47, "ay": 75, "marks": {}, "edge": false }, "speaker": { "x": 94, "y": 351, "w": 85, "h": 169, "ax": 42, "ay": 146, "marks": {}, "edge": false }, "spool": { "x": 179, "y": 351, "w": 109, "h": 111, "ax": 61, "ay": 80, "marks": {}, "edge": false }, "lab_bench.5x2": { "x": 288, "y": 351, "w": 424, "h": 261, "ax": 212, "ay": 158, "marks": {}, "edge": false } } }, "lounge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1359, 339], "cells": { "couch.3x1.s0": { "x": 0, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.3x1.s1": { "x": 238, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s0": { "x": 476, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s1": { "x": 714, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "table": { "x": 952, "y": 0, "w": 172, "h": 105, "ax": 86, "ay": 65, "marks": {}, "edge": false }, "beanbag.s0": { "x": 1124, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s1": { "x": 1203, "y": 0, "w": 77, "h": 59, "ax": 41, "ay": 47, "marks": {}, "edge": false }, "beanbag.s2": { "x": 1280, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s3": { "x": 0, "y": 153, "w": 78, "h": 59, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "pingpong": { "x": 78, "y": 153, "w": 346, "h": 186, "ax": 173, "ay": 113, "marks": {}, "edge": false }, "vending.1x1.s0": { "x": 424, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s1": { "x": 533, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s2": { "x": 642, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.2x1": { "x": 751, "y": 153, "w": 171, "h": 155, "ax": 88, "ay": 116, "marks": {}, "edge": false }, "cooler": { "x": 922, "y": 153, "w": 71, "h": 94, "ax": 38, "ay": 77, "marks": {}, "edge": false }, "bin.s0": { "x": 993, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "bin.s1": { "x": 1070, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "chair": { "x": 1147, "y": 153, "w": 69, "h": 75, "ax": 35, "ay": 60, "marks": {}, "edge": false } } }, "norefunds": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [100, 190], "cells": { "refresh_machine": { "x": 0, "y": 0, "w": 100, "h": 190, "ax": 51, "ay": 149, "marks": {}, "edge": false } } }, "office": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3839, 817], "cells": { "reception_desk": { "x": 0, "y": 0, "w": 996, "h": 547, "ax": 493, "ay": 296, "marks": {}, "edge": false }, "computer_desk.5x1.s0": { "x": 996, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.5x1.s1": { "x": 1352, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.6x1": { "x": 1708, "y": 0, "w": 416, "h": 240, "ax": 208, "ay": 136, "marks": {}, "edge": false }, "computer_desk.4x1": { "x": 2124, "y": 0, "w": 296, "h": 180, "ax": 148, "ay": 106, "marks": {}, "edge": false }, "computer_desk.1x2": { "x": 2420, "y": 0, "w": 175, "h": 150, "ax": 87, "ay": 106, "marks": {}, "edge": false }, "desk": { "x": 2595, "y": 0, "w": 236, "h": 195, "ax": 118, "ay": 138, "marks": {}, "edge": false }, "console.1x3": { "x": 2831, "y": 0, "w": 237, "h": 235, "ax": 118, "ay": 175, "marks": {}, "edge": false }, "console.3x1.s0": { "x": 3068, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.3x1.s1": { "x": 3305, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.4x1": { "x": 3542, "y": 0, "w": 297, "h": 206, "ax": 149, "ay": 131, "marks": {}, "edge": false }, "server_rack.1x5": { "x": 0, "y": 547, "w": 362, "h": 270, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "server_rack.2x3": { "x": 362, "y": 547, "w": 269, "h": 262, "ax": 118, "ay": 185, "marks": {}, "edge": false } } }, "pickups": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [185, 103], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 34, "h": 29, "ax": 17, "ay": 21, "marks": {}, "edge": false }, "repair_kit": { "x": 34, "y": 0, "w": 32, "h": 28, "ax": 16, "ay": 19, "marks": {}, "edge": false }, "flare": { "x": 66, "y": 0, "w": 38, "h": 32, "ax": 19, "ay": 25, "marks": {}, "edge": false }, "power_cell": { "x": 104, "y": 0, "w": 20, "h": 34, "ax": 10, "ay": 28, "marks": {}, "edge": false }, "mutagen_sample": { "x": 124, "y": 0, "w": 24, "h": 33, "ax": 12, "ay": 26, "marks": {}, "edge": false }, "power_module": { "x": 148, "y": 0, "w": 37, "h": 33, "ax": 18, "ay": 24, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 34, "w": 49, "h": 17, "ax": 22, "ay": 12, "marks": {}, "edge": false }, "mech_core": { "x": 49, "y": 34, "w": 34, "h": 25, "ax": 17, "ay": 16, "marks": {}, "edge": false }, "scrap_metal": { "x": 83, "y": 34, "w": 47, "h": 30, "ax": 25, "ay": 18, "marks": {}, "edge": false }, "fuel_cell": { "x": 130, "y": 34, "w": 26, "h": 33, "ax": 13, "ay": 26, "marks": {}, "edge": false }, "healing_serum": { "x": 156, "y": 34, "w": 20, "h": 33, "ax": 10, "ay": 27, "marks": {}, "edge": false }, "rock": { "x": 40, "y": 67, "w": 23, "h": 19, "ax": 12, "ay": 15, "marks": {}, "edge": false }, "toxic_sample": { "x": 63, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "sewer_sample": { "x": 79, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "purification_module": { "x": 95, "y": 67, "w": 25, "h": 36, "ax": 13, "ay": 29, "marks": {}, "edge": false }, "sleeping_potion": { "x": 120, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 142, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false } } }, "plant": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [296, 184], "cells": { "p0": { "x": 0, "y": 0, "w": 86, "h": 89, "ax": 41, "ay": 79, "marks": {}, "edge": false }, "p1": { "x": 86, "y": 0, "w": 68, "h": 98, "ax": 34, "ay": 81, "marks": {}, "edge": false }, "p2": { "x": 154, "y": 0, "w": 64, "h": 105, "ax": 32, "ay": 89, "marks": {}, "edge": false }, "p3": { "x": 218, "y": 0, "w": 78, "h": 111, "ax": 40, "ay": 97, "marks": {}, "edge": false }, "d0": { "x": 0, "y": 111, "w": 75, "h": 54, "ax": 32, "ay": 39, "marks": {}, "edge": false }, "d1": { "x": 75, "y": 111, "w": 86, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false } } }, "reef": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1275, 975], "cells": { "s18": { "x": 0, "y": 0, "w": 235, "h": 196, "ax": 187, "ay": 98, "marks": { "lip": [187, 36.8], "toe": [60, 161.5] }, "edge": false }, "w18": { "x": 235, "y": 0, "w": 249, "h": 150, "ax": 194, "ay": 126, "marks": { "lip": [194, 64.8], "toe": [67, 62.5] }, "edge": false }, "e18": { "x": 484, "y": 0, "w": 249, "h": 178, "ax": 55, "ay": 89, "marks": { "lip": [55, 27.8], "toe": [182, 152.5] }, "edge": false }, "n18": { "x": 733, "y": 0, "w": 235, "h": 150, "ax": 48, "ay": 120, "marks": { "lip": [48, 58.8], "toe": [175, 56.5] }, "edge": false }, "s34": { "x": 968, "y": 0, "w": 296, "h": 282, "ax": 245, "ay": 151, "marks": { "lip": [245, 35.4], "toe": [69.2, 238.9] }, "edge": false }, "w34": { "x": 0, "y": 282, "w": 317, "h": 206, "ax": 260, "ay": 185, "marks": { "lip": [260, 69.4], "toe": [84.2, 97.1] }, "edge": false }, "e34": { "x": 317, "y": 282, "w": 317, "h": 265, "ax": 57, "ay": 141, "marks": { "lip": [57, 25.4], "toe": [232.8, 228.9] }, "edge": false }, "n34": { "x": 634, "y": 282, "w": 296, "h": 187, "ax": 51, "ay": 156, "marks": { "lip": [51, 40.4], "toe": [226.8, 68.1] }, "edge": false }, "s50": { "x": 930, "y": 282, "w": 345, "h": 349, "ax": 294, "ay": 194, "marks": { "lip": [294, 24], "toe": [69.3, 306.3] }, "edge": false }, "w50": { "x": 0, "y": 631, "w": 362, "h": 233, "ax": 309, "ay": 204, "marks": { "lip": [309, 34], "toe": [84.3, 91.7] }, "edge": false }, "e50": { "x": 362, "y": 631, "w": 362, "h": 344, "ax": 53, "ay": 196, "marks": { "lip": [53, 26], "toe": [277.7, 308.3] }, "edge": false }, "n50": { "x": 724, "y": 631, "w": 345, "h": 238, "ax": 51, "ay": 207, "marks": { "lip": [51, 37], "toe": [275.7, 94.7] }, "edge": false } } }, "sewer": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [723, 1083], "cells": { "drain_valve.shut": { "x": 0, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve.open": { "x": 80, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.shut": { "x": 160, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.open": { "x": 240, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "sluice_gate.2x1.open": { "x": 320, "y": 0, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.2x1.shut": { "x": 460, "y": 0, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_gate.1x2.open": { "x": 0, "y": 191, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.1x2.shut": { "x": 140, "y": 191, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_switch.up": { "x": 280, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch.thrown": { "x": 327, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.up": { "x": 374, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.thrown": { "x": 422, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "floor_drain": { "x": 470, "y": 191, "w": 114, "h": 63, "ax": 57, "ay": 33, "marks": {}, "edge": false }, "subway_door.2x1.locked": { "x": 584, "y": 191, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.2x1.open": { "x": 0, "y": 382, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.locked": { "x": 139, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.open": { "x": 278, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "shortcut_door.2x1.far": { "x": 417, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.near": { "x": 556, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.open": { "x": 0, "y": 531, "w": 171, "h": 161, "ax": 79, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.far": { "x": 171, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.near": { "x": 310, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.open": { "x": 449, "y": 531, "w": 182, "h": 161, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "rubble_heap.2x1.whole": { "x": 0, "y": 692, "w": 111, "h": 94, "ax": 53, "ay": 57, "marks": {}, "edge": false }, "rubble_heap.2x1.cleared": { "x": 111, "y": 692, "w": 146, "h": 90, "ax": 76, "ay": 58, "marks": {}, "edge": false }, "rubble_heap.1x2.whole": { "x": 257, "y": 692, "w": 137, "h": 82, "ax": 66, "ay": 54, "marks": {}, "edge": false }, "rubble_heap.1x2.cleared": { "x": 394, "y": 692, "w": 146, "h": 92, "ax": 80, "ay": 56, "marks": {}, "edge": false }, "secret_door.2x1.hidden": { "x": 540, "y": 692, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.2x1.open": { "x": 0, "y": 837, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.hidden": { "x": 139, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.open": { "x": 278, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "loose_slab.2x1": { "x": 417, "y": 837, "w": 162, "h": 102, "ax": 80, "ay": 60, "marks": {}, "edge": false }, "loose_slab.1x2": { "x": 0, "y": 982, "w": 163, "h": 101, "ax": 80, "ay": 60, "marks": {}, "edge": false } } }, "sewerfinds": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [130, 95], "cells": { "subway_key": { "x": 0, "y": 0, "w": 18, "h": 33, "ax": 3, "ay": 29, "marks": {}, "edge": false }, "module_canister": { "x": 18, "y": 0, "w": 28, "h": 35, "ax": 11, "ay": 28, "marks": {}, "edge": false }, "module_membranes": { "x": 46, "y": 0, "w": 23, "h": 28, "ax": 9, "ay": 22, "marks": {}, "edge": false }, "module_pump": { "x": 69, "y": 0, "w": 21, "h": 26, "ax": 8, "ay": 20, "marks": {}, "edge": false }, "battery_pack": { "x": 90, "y": 0, "w": 34, "h": 32, "ax": 15, "ay": 23, "marks": {}, "edge": false }, "energy_card.unknown": { "x": 0, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.fire": { "x": 26, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.electric": { "x": 52, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.ice": { "x": 78, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.flux": { "x": 104, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.core": { "x": 0, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.toxic": { "x": 26, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.blossom": { "x": 52, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false } } }, "tank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [594, 398], "cells": { "reserve": { "x": 0, "y": 0, "w": 382, "h": 398, "ax": 191, "ay": 298, "marks": { "top": [191, 128] }, "edge": false }, "lab": { "x": 382, "y": 0, "w": 212, "h": 182, "ax": 104, "ay": 129, "marks": { "top": [104, 49] }, "edge": false } } }, "tech": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [958, 740], "cells": { "teleporter.s0": { "x": 0, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "teleporter.s1": { "x": 90, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "charger.on": { "x": 180, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "charger.off": { "x": 270, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "relay.on": { "x": 360, "y": 0, "w": 89, "h": 133, "ax": 46, "ay": 111, "marks": {}, "edge": false }, "relay.off": { "x": 449, "y": 0, "w": 95, "h": 133, "ax": 52, "ay": 111, "marks": {}, "edge": false }, "mech_bay": { "x": 544, "y": 0, "w": 236, "h": 258, "ax": 118, "ay": 198, "marks": {}, "edge": false }, "locker.1x1.s0": { "x": 780, "y": 0, "w": 88, "h": 123, "ax": 44, "ay": 101, "marks": {}, "edge": false }, "locker.1x1.s1": { "x": 868, "y": 0, "w": 90, "h": 125, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "locker.4x1": { "x": 0, "y": 258, "w": 274, "h": 216, "ax": 137, "ay": 147, "marks": {}, "edge": false }, "cabinet.1x1": { "x": 274, "y": 258, "w": 96, "h": 102, "ax": 48, "ay": 77, "marks": {}, "edge": false }, "cabinet.1x2": { "x": 370, "y": 258, "w": 170, "h": 170, "ax": 85, "ay": 127, "marks": {}, "edge": false }, "display_case.s0": { "x": 540, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s1": { "x": 636, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s2": { "x": 732, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "telescope": { "x": 828, "y": 258, "w": 84, "h": 111, "ax": 38, "ay": 91, "marks": {}, "edge": false }, "junction.2x2.off": { "x": 0, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false }, "junction.2x2.on": { "x": 210, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false } } }, "truck": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [962, 588], "cells": { "truck": { "x": 0, "y": 0, "w": 962, "h": 588, "ax": 481, "ay": 347, "marks": {}, "edge": false } } }, "whiteboard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [206, 132], "cells": { "whiteboard_stand": { "x": 0, "y": 0, "w": 206, "h": 132, "ax": 103, "ay": 102, "marks": { "top": [103, 14] }, "edge": false } } } };
+const PROP_ATLAS = { "bridge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [411, 156], "cells": { "mid": { "x": 0, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false }, "tank": { "x": 137, "y": 0, "w": 137, "h": 156, "ax": 69, "ay": 260, "marks": { "deck": [69, 90] }, "edge": false }, "deck": { "x": 274, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false } } }, "cargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1432, 996], "cells": { "crate.s0": { "x": 0, "y": 0, "w": 108, "h": 93, "ax": 54, "ay": 66, "marks": {}, "edge": false }, "crate.s1": { "x": 108, "y": 0, "w": 108, "h": 97, "ax": 54, "ay": 70, "marks": {}, "edge": false }, "crate.s2": { "x": 216, "y": 0, "w": 108, "h": 89, "ax": 54, "ay": 62, "marks": {}, "edge": false }, "crate.s3": { "x": 324, "y": 0, "w": 108, "h": 99, "ax": 54, "ay": 72, "marks": {}, "edge": false }, "crate_stack.s0": { "x": 432, "y": 0, "w": 120, "h": 120, "ax": 60, "ay": 90, "marks": {}, "edge": false }, "crate_stack.s1": { "x": 552, "y": 0, "w": 120, "h": 113, "ax": 60, "ay": 83, "marks": {}, "edge": false }, "barrel.s0": { "x": 672, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s1": { "x": 740, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s2": { "x": 808, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s3": { "x": 876, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "floodlight": { "x": 944, "y": 0, "w": 110, "h": 186, "ax": 55, "ay": 157, "marks": {}, "edge": false }, "barrier": { "x": 1054, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "barrier.1x2": { "x": 1208, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "case": { "x": 1362, "y": 0, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "case.s1": { "x": 0, "y": 186, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "pallet_rack.1x3.s0": { "x": 70, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x3.s1": { "x": 308, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x4.s0": { "x": 546, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x4.s1": { "x": 844, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x5.s0": { "x": 0, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.1x5.s1": { "x": 358, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.3x1.s0": { "x": 716, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.3x1.s1": { "x": 954, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.4x1.s0": { "x": 0, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.4x1.s1": { "x": 298, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false } } }, "casino": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1105, 202], "cells": { "slot_machine": { "x": 0, "y": 0, "w": 75, "h": 129, "ax": 38, "ay": 109, "marks": {}, "edge": false }, "roulette_table.3x2": { "x": 75, "y": 0, "w": 270, "h": 156, "ax": 135, "ay": 99, "marks": {}, "edge": false }, "jackpot.2x1": { "x": 345, "y": 0, "w": 171, "h": 202, "ax": 91, "ay": 161, "marks": {}, "edge": false }, "casino_counter.4x1": { "x": 516, "y": 0, "w": 289, "h": 184, "ax": 145, "ay": 113, "marks": {}, "edge": false }, "holdem_table.4x3": { "x": 805, "y": 0, "w": 300, "h": 171, "ax": 150, "ay": 112, "marks": {}, "edge": false } } }, "chest": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [240, 81], "cells": { "chest": { "x": 0, "y": 0, "w": 80, "h": 57, "ax": 40, "ay": 38, "marks": { "lamp": [40, 38.3] }, "edge": false }, "chest.open": { "x": 80, "y": 0, "w": 80, "h": 81, "ax": 40, "ay": 62, "marks": { "lamp": [40, 62.3] }, "edge": false }, "chest.empty": { "x": 160, "y": 0, "w": 80, "h": 62, "ax": 40, "ay": 43, "marks": { "lamp": [40, 43.3] }, "edge": false } } }, "clinic": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1481, 214], "cells": { "clinic_door.1x3.shut": { "x": 0, "y": 0, "w": 212, "h": 181, "ax": 106, "ay": 127, "marks": {}, "edge": false }, "clinic_door.1x3.open": { "x": 212, "y": 0, "w": 212, "h": 181, "ax": 106, "ay": 127, "marks": {}, "edge": false }, "clinic_table.2x1": { "x": 424, "y": 0, "w": 422, "h": 214, "ax": 211, "ay": 108, "marks": {}, "edge": false }, "garage_bench.3x1": { "x": 846, "y": 0, "w": 236, "h": 176, "ax": 121, "ay": 127, "marks": {}, "edge": false }, "garage_drums": { "x": 1082, "y": 0, "w": 88, "h": 88, "ax": 59, "ay": 61, "marks": {}, "edge": false }, "ward_cabinet.2x1": { "x": 1170, "y": 0, "w": 143, "h": 136, "ax": 57, "ay": 110, "marks": {}, "edge": false }, "ward_bed.2x1": { "x": 1313, "y": 0, "w": 168, "h": 114, "ax": 84, "ay": 73, "marks": {}, "edge": false } } }, "cold": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1497, 484], "cells": { "freezer_bank.10x3": { "x": 0, "y": 0, "w": 769, "h": 484, "ax": 379, "ay": 296, "marks": {}, "edge": false }, "toppled_rack.s0": { "x": 769, "y": 0, "w": 364, "h": 180, "ax": 182, "ay": 102, "marks": {}, "edge": false }, "toppled_rack.s1": { "x": 1133, "y": 0, "w": 364, "h": 173, "ax": 182, "ay": 102, "marks": {}, "edge": false } } }, "crystalpad": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [662, 633], "cells": { "pad": { "x": 0, "y": 0, "w": 402, "h": 156, "ax": 201, "ay": 90, "marks": { "well": [201, 67], "tip": [201, 14] }, "edge": false }, "rig": { "x": 402, "y": 0, "w": 260, "h": 633, "ax": 130, "ay": 672, "marks": { "core": [130, 417] }, "edge": false } } }, "crystaltank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [200, 198], "cells": { "back": { "x": 0, "y": 0, "w": 100, "h": 198, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false }, "front": { "x": 100, "y": 0, "w": 100, "h": 178, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false } } }, "giftshop": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2638, 902], "cells": { "display_shelf.1x1": { "x": 0, "y": 0, "w": 121, "h": 148, "ax": 61, "ay": 118, "marks": {}, "edge": false }, "display_shelf.2x1": { "x": 121, "y": 0, "w": 181, "h": 178, "ax": 91, "ay": 133, "marks": {}, "edge": false }, "display_shelf.3x1": { "x": 302, "y": 0, "w": 241, "h": 208, "ax": 121, "ay": 148, "marks": {}, "edge": false }, "display_shelf.4x1": { "x": 543, "y": 0, "w": 301, "h": 238, "ax": 151, "ay": 163, "marks": {}, "edge": false }, "display_shelf.5x1": { "x": 844, "y": 0, "w": 361, "h": 268, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "display_shelf.6x1": { "x": 1205, "y": 0, "w": 421, "h": 298, "ax": 211, "ay": 193, "marks": {}, "edge": false }, "display_shelf.7x1": { "x": 1626, "y": 0, "w": 481, "h": 328, "ax": 241, "ay": 208, "marks": {}, "edge": false }, "display_shelf.8x1": { "x": 0, "y": 328, "w": 541, "h": 358, "ax": 271, "ay": 223, "marks": {}, "edge": false }, "display_shelf.9x1": { "x": 541, "y": 328, "w": 601, "h": 388, "ax": 301, "ay": 238, "marks": {}, "edge": false }, "display_shelf.10x1": { "x": 1142, "y": 328, "w": 661, "h": 418, "ax": 331, "ay": 253, "marks": {}, "edge": false }, "display_gondola.4x1": { "x": 1803, "y": 328, "w": 298, "h": 207, "ax": 149, "ay": 132, "marks": {}, "edge": false }, "display_gondola.3x1": { "x": 2101, "y": 328, "w": 238, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "pay_kiosk.2x1": { "x": 2339, "y": 328, "w": 175, "h": 149, "ax": 86, "ay": 107, "marks": {}, "edge": false }, "feature_display": { "x": 2514, "y": 328, "w": 124, "h": 130, "ax": 62, "ay": 98, "marks": {}, "edge": false }, "box_sealed": { "x": 0, "y": 746, "w": 80, "h": 71, "ax": 39, "ay": 47, "marks": {}, "edge": false }, "box_counter": { "x": 80, "y": 746, "w": 54, "h": 120, "ax": 27, "ay": 105, "marks": {}, "edge": false }, "box_case": { "x": 134, "y": 746, "w": 72, "h": 71, "ax": 36, "ay": 52, "marks": {}, "edge": false }, "cutout": { "x": 206, "y": 746, "w": 49, "h": 93, "ax": 23, "ay": 90, "marks": {}, "edge": false }, "stocker": { "x": 255, "y": 746, "w": 52, "h": 108, "ax": 28, "ay": 95, "marks": {}, "edge": false }, "display_corner.r60": { "x": 307, "y": 746, "w": 136, "h": 156, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r90": { "x": 443, "y": 746, "w": 85, "h": 131, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r120": { "x": 528, "y": 746, "w": 82, "h": 129, "ax": 16, "ay": 95, "marks": {}, "edge": false }, "display_corner.r150": { "x": 610, "y": 746, "w": 74, "h": 126, "ax": 15, "ay": 95, "marks": {}, "edge": false } } }, "hazard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [128, 87], "cells": { "hazard_explosive": { "x": 0, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false }, "hazard_corrosive": { "x": 64, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false } } }, "hexcargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [590, 220], "cells": { "hexcrate.s0": { "x": 0, "y": 0, "w": 92, "h": 84, "ax": 46, "ay": 61, "marks": {}, "edge": false }, "hexcrate.s1": { "x": 92, "y": 0, "w": 92, "h": 88, "ax": 46, "ay": 65, "marks": {}, "edge": false }, "hexcrate.s2": { "x": 184, "y": 0, "w": 92, "h": 80, "ax": 46, "ay": 57, "marks": {}, "edge": false }, "hexcrate.s3": { "x": 276, "y": 0, "w": 92, "h": 90, "ax": 46, "ay": 67, "marks": {}, "edge": false }, "hexbarrel.s0": { "x": 368, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s1": { "x": 442, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s2": { "x": 516, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s3": { "x": 0, "y": 90, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexcrate_stack.s0": { "x": 74, "y": 90, "w": 94, "h": 110, "ax": 47, "ay": 86, "marks": {}, "edge": false }, "hexcrate_stack.s1": { "x": 168, "y": 90, "w": 94, "h": 106, "ax": 47, "ay": 82, "marks": {}, "edge": false }, "hexbarrier": { "x": 262, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false }, "hexbarrier.1x2": { "x": 418, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false } } }, "hexequip": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3160, 1407], "cells": { "hexrack": { "x": 0, "y": 0, "w": 92, "h": 125, "ax": 46, "ay": 101, "marks": {}, "edge": false }, "hexpallet": { "x": 92, "y": 0, "w": 92, "h": 128, "ax": 46, "ay": 104, "marks": {}, "edge": false }, "hextable": { "x": 184, "y": 0, "w": 80, "h": 44, "ax": 40, "ay": 32, "marks": {}, "edge": false }, "hexcoffee": { "x": 264, "y": 0, "w": 92, "h": 97, "ax": 46, "ay": 74, "marks": {}, "edge": false }, "hexrail": { "x": 356, "y": 0, "w": 74, "h": 66, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "hexhatch": { "x": 430, "y": 0, "w": 88, "h": 89, "ax": 44, "ay": 66, "marks": {}, "edge": false }, "hexfountain": { "x": 518, "y": 0, "w": 97, "h": 180, "ax": 45, "ay": 157, "marks": {}, "edge": false }, "grandstair": { "x": 615, "y": 0, "w": 1071, "h": 715, "ax": 650, "ay": 479, "marks": {}, "edge": false }, "hexsofa.2x1": { "x": 1686, "y": 0, "w": 168, "h": 115, "ax": 86, "ay": 72, "marks": {}, "edge": false }, "hexbench.2x1": { "x": 1854, "y": 0, "w": 152, "h": 83, "ax": 76, "ay": 52, "marks": {}, "edge": false }, "hexstairs": { "x": 2006, "y": 0, "w": 206, "h": 175, "ax": 104, "ay": 122, "marks": {}, "edge": false }, "hexsofaart.s0": { "x": 2212, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s1": { "x": 2380, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s2": { "x": 2548, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "cascadewall.7x1": { "x": 2716, "y": 0, "w": 444, "h": 332, "ax": 216, "ay": 229, "marks": {}, "edge": false }, "cascadewall.19x1": { "x": 0, "y": 715, "w": 1164, "h": 692, "ax": 576, "ay": 409, "marks": {}, "edge": false }, "hexcool120r3": { "x": 1164, "y": 715, "w": 99, "h": 110, "ax": 50, "ay": 84, "marks": {}, "edge": false }, "hexcool120r7": { "x": 1263, "y": 715, "w": 134, "h": 100, "ax": 67, "ay": 79, "marks": {}, "edge": false } } }, "holdtank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [174, 278], "cells": { "holding_tank": { "x": 0, "y": 0, "w": 174, "h": 278, "ax": 88, "ay": 234, "marks": { "top": [88, 40], "mid": [88, 138.4] }, "edge": false } } }, "itemicons": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1505, 831], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 280, "h": 231, "ax": 135.4, "ay": 164.8, "marks": {}, "edge": false }, "repair_kit": { "x": 280, "y": 0, "w": 286, "h": 227, "ax": 143, "ay": 154.8, "marks": {}, "edge": false }, "flare": { "x": 566, "y": 0, "w": 303, "h": 235, "ax": 156.8, "ay": 174.7, "marks": {}, "edge": false }, "power_cell": { "x": 869, "y": 0, "w": 164, "h": 260, "ax": 82, "ay": 218.1, "marks": {}, "edge": false }, "mutagen_sample": { "x": 1033, "y": 0, "w": 192, "h": 262, "ax": 96, "ay": 213.3, "marks": {}, "edge": false }, "power_module": { "x": 1225, "y": 0, "w": 255, "h": 234, "ax": 124.7, "ay": 169.7, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 262, "w": 255, "h": 121, "ax": 113.6, "ay": 70.2, "marks": {}, "edge": false }, "mech_core": { "x": 255, "y": 262, "w": 314, "h": 203, "ax": 157, "ay": 124, "marks": {}, "edge": false }, "scrap_metal": { "x": 569, "y": 262, "w": 270, "h": 163, "ax": 134.4, "ay": 95.4, "marks": {}, "edge": false }, "fuel_cell": { "x": 839, "y": 262, "w": 210, "h": 261, "ax": 105, "ay": 207.5, "marks": {}, "edge": false }, "healing_serum": { "x": 1049, "y": 262, "w": 202, "h": 270, "ax": 101, "ay": 218.6, "marks": {}, "edge": false }, "rock": { "x": 0, "y": 532, "w": 385, "h": 265, "ax": 200.9, "ay": 173.7, "marks": {}, "edge": false }, "toxic_sample": { "x": 385, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "sewer_sample": { "x": 578, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "purification_module": { "x": 771, "y": 532, "w": 206, "h": 265, "ax": 106.1, "ay": 212.4, "marks": {}, "edge": false }, "sleeping_potion": { "x": 977, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 1207, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false } } }, "lab": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2362, 612], "cells": { "lab_bench.8x2.s0": { "x": 0, "y": 0, "w": 604, "h": 350, "ax": 302, "ay": 202, "marks": {}, "edge": false }, "lab_bench.8x2.s1": { "x": 604, "y": 0, "w": 604, "h": 351, "ax": 302, "ay": 203, "marks": {}, "edge": false }, "fume_hood": { "x": 1208, "y": 0, "w": 294, "h": 235, "ax": 147, "ay": 163, "marks": {}, "edge": false }, "test_chamber.r85": { "x": 1502, "y": 0, "w": 148, "h": 186, "ax": 74, "ay": 127, "marks": { "top": [74, 33] }, "edge": false }, "test_chamber.r75": { "x": 1650, "y": 0, "w": 132, "h": 177, "ax": 66, "ay": 123, "marks": { "top": [66, 29] }, "edge": false }, "cart.1x1": { "x": 1782, "y": 0, "w": 111, "h": 105, "ax": 60, "ay": 77, "marks": {}, "edge": false }, "cart.2x1": { "x": 1893, "y": 0, "w": 171, "h": 135, "ax": 90, "ay": 92, "marks": {}, "edge": false }, "generator.1x2": { "x": 2064, "y": 0, "w": 174, "h": 165, "ax": 86, "ay": 121, "marks": {}, "edge": false }, "generator.1x1": { "x": 2238, "y": 0, "w": 124, "h": 149, "ax": 69, "ay": 119, "marks": {}, "edge": false }, "toolbox": { "x": 0, "y": 351, "w": 94, "h": 96, "ax": 47, "ay": 75, "marks": {}, "edge": false }, "speaker": { "x": 94, "y": 351, "w": 85, "h": 169, "ax": 42, "ay": 146, "marks": {}, "edge": false }, "spool": { "x": 179, "y": 351, "w": 109, "h": 111, "ax": 61, "ay": 80, "marks": {}, "edge": false }, "lab_bench.5x2": { "x": 288, "y": 351, "w": 424, "h": 261, "ax": 212, "ay": 158, "marks": {}, "edge": false } } }, "league": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [654, 323], "cells": { "league_rust.1x2.blocked": { "x": 0, "y": 0, "w": 153, "h": 177, "ax": 89, "ay": 144, "marks": {}, "edge": false }, "league_rust.1x2.clear": { "x": 153, "y": 0, "w": 167, "h": 180, "ax": 89, "ay": 144, "marks": {}, "edge": false }, "league_grease.2x1.blocked": { "x": 320, "y": 0, "w": 167, "h": 163, "ax": 76, "ay": 124, "marks": {}, "edge": false }, "league_grease.2x1.clear": { "x": 487, "y": 0, "w": 167, "h": 163, "ax": 76, "ay": 124, "marks": {}, "edge": false }, "league_pump.2x1.blocked": { "x": 0, "y": 180, "w": 164, "h": 143, "ax": 82, "ay": 101, "marks": {}, "edge": false }, "league_pump.2x1.clear": { "x": 164, "y": 180, "w": 164, "h": 143, "ax": 82, "ay": 101, "marks": {}, "edge": false } } }, "lounge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1359, 339], "cells": { "couch.3x1.s0": { "x": 0, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.3x1.s1": { "x": 238, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s0": { "x": 476, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s1": { "x": 714, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "table": { "x": 952, "y": 0, "w": 172, "h": 105, "ax": 86, "ay": 65, "marks": {}, "edge": false }, "beanbag.s0": { "x": 1124, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s1": { "x": 1203, "y": 0, "w": 77, "h": 59, "ax": 41, "ay": 47, "marks": {}, "edge": false }, "beanbag.s2": { "x": 1280, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s3": { "x": 0, "y": 153, "w": 78, "h": 59, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "pingpong": { "x": 78, "y": 153, "w": 346, "h": 186, "ax": 173, "ay": 113, "marks": {}, "edge": false }, "vending.1x1.s0": { "x": 424, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s1": { "x": 533, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s2": { "x": 642, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.2x1": { "x": 751, "y": 153, "w": 171, "h": 155, "ax": 88, "ay": 116, "marks": {}, "edge": false }, "cooler": { "x": 922, "y": 153, "w": 71, "h": 94, "ax": 38, "ay": 77, "marks": {}, "edge": false }, "bin.s0": { "x": 993, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "bin.s1": { "x": 1070, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "chair": { "x": 1147, "y": 153, "w": 69, "h": 75, "ax": 35, "ay": 60, "marks": {}, "edge": false } } }, "norefunds": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [100, 190], "cells": { "refresh_machine": { "x": 0, "y": 0, "w": 100, "h": 190, "ax": 51, "ay": 149, "marks": {}, "edge": false } } }, "office": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3839, 817], "cells": { "reception_desk": { "x": 0, "y": 0, "w": 996, "h": 547, "ax": 493, "ay": 296, "marks": {}, "edge": false }, "computer_desk.5x1.s0": { "x": 996, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.5x1.s1": { "x": 1352, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.6x1": { "x": 1708, "y": 0, "w": 416, "h": 240, "ax": 208, "ay": 136, "marks": {}, "edge": false }, "computer_desk.4x1": { "x": 2124, "y": 0, "w": 296, "h": 180, "ax": 148, "ay": 106, "marks": {}, "edge": false }, "computer_desk.1x2": { "x": 2420, "y": 0, "w": 175, "h": 150, "ax": 87, "ay": 106, "marks": {}, "edge": false }, "desk": { "x": 2595, "y": 0, "w": 236, "h": 195, "ax": 118, "ay": 138, "marks": {}, "edge": false }, "console.1x3": { "x": 2831, "y": 0, "w": 237, "h": 235, "ax": 118, "ay": 175, "marks": {}, "edge": false }, "console.3x1.s0": { "x": 3068, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.3x1.s1": { "x": 3305, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.4x1": { "x": 3542, "y": 0, "w": 297, "h": 206, "ax": 149, "ay": 131, "marks": {}, "edge": false }, "server_rack.1x5": { "x": 0, "y": 547, "w": 362, "h": 270, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "server_rack.2x3": { "x": 362, "y": 547, "w": 269, "h": 262, "ax": 118, "ay": 185, "marks": {}, "edge": false } } }, "pickups": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [185, 103], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 34, "h": 29, "ax": 17, "ay": 21, "marks": {}, "edge": false }, "repair_kit": { "x": 34, "y": 0, "w": 32, "h": 28, "ax": 16, "ay": 19, "marks": {}, "edge": false }, "flare": { "x": 66, "y": 0, "w": 38, "h": 32, "ax": 19, "ay": 25, "marks": {}, "edge": false }, "power_cell": { "x": 104, "y": 0, "w": 20, "h": 34, "ax": 10, "ay": 28, "marks": {}, "edge": false }, "mutagen_sample": { "x": 124, "y": 0, "w": 24, "h": 33, "ax": 12, "ay": 26, "marks": {}, "edge": false }, "power_module": { "x": 148, "y": 0, "w": 37, "h": 33, "ax": 18, "ay": 24, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 34, "w": 49, "h": 17, "ax": 22, "ay": 12, "marks": {}, "edge": false }, "mech_core": { "x": 49, "y": 34, "w": 34, "h": 25, "ax": 17, "ay": 16, "marks": {}, "edge": false }, "scrap_metal": { "x": 83, "y": 34, "w": 47, "h": 30, "ax": 25, "ay": 18, "marks": {}, "edge": false }, "fuel_cell": { "x": 130, "y": 34, "w": 26, "h": 33, "ax": 13, "ay": 26, "marks": {}, "edge": false }, "healing_serum": { "x": 156, "y": 34, "w": 20, "h": 33, "ax": 10, "ay": 27, "marks": {}, "edge": false }, "rock": { "x": 40, "y": 67, "w": 23, "h": 19, "ax": 12, "ay": 15, "marks": {}, "edge": false }, "toxic_sample": { "x": 63, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "sewer_sample": { "x": 79, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "purification_module": { "x": 95, "y": 67, "w": 25, "h": 36, "ax": 13, "ay": 29, "marks": {}, "edge": false }, "sleeping_potion": { "x": 120, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 142, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false } } }, "plant": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [296, 184], "cells": { "p0": { "x": 0, "y": 0, "w": 86, "h": 89, "ax": 41, "ay": 79, "marks": {}, "edge": false }, "p1": { "x": 86, "y": 0, "w": 68, "h": 98, "ax": 34, "ay": 81, "marks": {}, "edge": false }, "p2": { "x": 154, "y": 0, "w": 64, "h": 105, "ax": 32, "ay": 89, "marks": {}, "edge": false }, "p3": { "x": 218, "y": 0, "w": 78, "h": 111, "ax": 40, "ay": 97, "marks": {}, "edge": false }, "d0": { "x": 0, "y": 111, "w": 75, "h": 54, "ax": 32, "ay": 39, "marks": {}, "edge": false }, "d1": { "x": 75, "y": 111, "w": 86, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false } } }, "reef": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1275, 975], "cells": { "s18": { "x": 0, "y": 0, "w": 235, "h": 196, "ax": 187, "ay": 98, "marks": { "lip": [187, 36.8], "toe": [60, 161.5] }, "edge": false }, "w18": { "x": 235, "y": 0, "w": 249, "h": 150, "ax": 194, "ay": 126, "marks": { "lip": [194, 64.8], "toe": [67, 62.5] }, "edge": false }, "e18": { "x": 484, "y": 0, "w": 249, "h": 178, "ax": 55, "ay": 89, "marks": { "lip": [55, 27.8], "toe": [182, 152.5] }, "edge": false }, "n18": { "x": 733, "y": 0, "w": 235, "h": 150, "ax": 48, "ay": 120, "marks": { "lip": [48, 58.8], "toe": [175, 56.5] }, "edge": false }, "s34": { "x": 968, "y": 0, "w": 296, "h": 282, "ax": 245, "ay": 151, "marks": { "lip": [245, 35.4], "toe": [69.2, 238.9] }, "edge": false }, "w34": { "x": 0, "y": 282, "w": 317, "h": 206, "ax": 260, "ay": 185, "marks": { "lip": [260, 69.4], "toe": [84.2, 97.1] }, "edge": false }, "e34": { "x": 317, "y": 282, "w": 317, "h": 265, "ax": 57, "ay": 141, "marks": { "lip": [57, 25.4], "toe": [232.8, 228.9] }, "edge": false }, "n34": { "x": 634, "y": 282, "w": 296, "h": 187, "ax": 51, "ay": 156, "marks": { "lip": [51, 40.4], "toe": [226.8, 68.1] }, "edge": false }, "s50": { "x": 930, "y": 282, "w": 345, "h": 349, "ax": 294, "ay": 194, "marks": { "lip": [294, 24], "toe": [69.3, 306.3] }, "edge": false }, "w50": { "x": 0, "y": 631, "w": 362, "h": 233, "ax": 309, "ay": 204, "marks": { "lip": [309, 34], "toe": [84.3, 91.7] }, "edge": false }, "e50": { "x": 362, "y": 631, "w": 362, "h": 344, "ax": 53, "ay": 196, "marks": { "lip": [53, 26], "toe": [277.7, 308.3] }, "edge": false }, "n50": { "x": 724, "y": 631, "w": 345, "h": 238, "ax": 51, "ay": 207, "marks": { "lip": [51, 37], "toe": [275.7, 94.7] }, "edge": false } } }, "sewer": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [723, 1083], "cells": { "drain_valve.shut": { "x": 0, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve.open": { "x": 80, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.shut": { "x": 160, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.open": { "x": 240, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "sluice_gate.2x1.open": { "x": 320, "y": 0, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.2x1.shut": { "x": 460, "y": 0, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_gate.1x2.open": { "x": 0, "y": 191, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.1x2.shut": { "x": 140, "y": 191, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_switch.up": { "x": 280, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch.thrown": { "x": 327, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.up": { "x": 374, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.thrown": { "x": 422, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "floor_drain": { "x": 470, "y": 191, "w": 114, "h": 63, "ax": 57, "ay": 33, "marks": {}, "edge": false }, "subway_door.2x1.locked": { "x": 584, "y": 191, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.2x1.open": { "x": 0, "y": 382, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.locked": { "x": 139, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.open": { "x": 278, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "shortcut_door.2x1.far": { "x": 417, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.near": { "x": 556, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.open": { "x": 0, "y": 531, "w": 171, "h": 161, "ax": 79, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.far": { "x": 171, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.near": { "x": 310, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.open": { "x": 449, "y": 531, "w": 182, "h": 161, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "rubble_heap.2x1.whole": { "x": 0, "y": 692, "w": 111, "h": 94, "ax": 53, "ay": 57, "marks": {}, "edge": false }, "rubble_heap.2x1.cleared": { "x": 111, "y": 692, "w": 146, "h": 90, "ax": 76, "ay": 58, "marks": {}, "edge": false }, "rubble_heap.1x2.whole": { "x": 257, "y": 692, "w": 137, "h": 82, "ax": 66, "ay": 54, "marks": {}, "edge": false }, "rubble_heap.1x2.cleared": { "x": 394, "y": 692, "w": 146, "h": 92, "ax": 80, "ay": 56, "marks": {}, "edge": false }, "secret_door.2x1.hidden": { "x": 540, "y": 692, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.2x1.open": { "x": 0, "y": 837, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.hidden": { "x": 139, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.open": { "x": 278, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "loose_slab.2x1": { "x": 417, "y": 837, "w": 162, "h": 102, "ax": 80, "ay": 60, "marks": {}, "edge": false }, "loose_slab.1x2": { "x": 0, "y": 982, "w": 163, "h": 101, "ax": 80, "ay": 60, "marks": {}, "edge": false } } }, "sewerfinds": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [130, 95], "cells": { "subway_key": { "x": 0, "y": 0, "w": 18, "h": 33, "ax": 3, "ay": 29, "marks": {}, "edge": false }, "module_canister": { "x": 18, "y": 0, "w": 28, "h": 35, "ax": 11, "ay": 28, "marks": {}, "edge": false }, "module_membranes": { "x": 46, "y": 0, "w": 23, "h": 28, "ax": 9, "ay": 22, "marks": {}, "edge": false }, "module_pump": { "x": 69, "y": 0, "w": 21, "h": 26, "ax": 8, "ay": 20, "marks": {}, "edge": false }, "battery_pack": { "x": 90, "y": 0, "w": 34, "h": 32, "ax": 15, "ay": 23, "marks": {}, "edge": false }, "energy_card.unknown": { "x": 0, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.fire": { "x": 26, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.electric": { "x": 52, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.ice": { "x": 78, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.flux": { "x": 104, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.core": { "x": 0, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.toxic": { "x": 26, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.blossom": { "x": 52, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false } } }, "tank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [594, 398], "cells": { "reserve": { "x": 0, "y": 0, "w": 382, "h": 398, "ax": 191, "ay": 298, "marks": { "top": [191, 128] }, "edge": false }, "lab": { "x": 382, "y": 0, "w": 212, "h": 182, "ax": 104, "ay": 129, "marks": { "top": [104, 49] }, "edge": false } } }, "tech": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [958, 740], "cells": { "teleporter.s0": { "x": 0, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "teleporter.s1": { "x": 90, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "charger.on": { "x": 180, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "charger.off": { "x": 270, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "relay.on": { "x": 360, "y": 0, "w": 89, "h": 133, "ax": 46, "ay": 111, "marks": {}, "edge": false }, "relay.off": { "x": 449, "y": 0, "w": 95, "h": 133, "ax": 52, "ay": 111, "marks": {}, "edge": false }, "mech_bay": { "x": 544, "y": 0, "w": 236, "h": 258, "ax": 118, "ay": 198, "marks": {}, "edge": false }, "locker.1x1.s0": { "x": 780, "y": 0, "w": 88, "h": 123, "ax": 44, "ay": 101, "marks": {}, "edge": false }, "locker.1x1.s1": { "x": 868, "y": 0, "w": 90, "h": 125, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "locker.4x1": { "x": 0, "y": 258, "w": 274, "h": 216, "ax": 137, "ay": 147, "marks": {}, "edge": false }, "cabinet.1x1": { "x": 274, "y": 258, "w": 96, "h": 102, "ax": 48, "ay": 77, "marks": {}, "edge": false }, "cabinet.1x2": { "x": 370, "y": 258, "w": 170, "h": 170, "ax": 85, "ay": 127, "marks": {}, "edge": false }, "display_case.s0": { "x": 540, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s1": { "x": 636, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s2": { "x": 732, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "telescope": { "x": 828, "y": 258, "w": 84, "h": 111, "ax": 38, "ay": 91, "marks": {}, "edge": false }, "junction.2x2.off": { "x": 0, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false }, "junction.2x2.on": { "x": 210, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false } } }, "truck": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [962, 588], "cells": { "truck": { "x": 0, "y": 0, "w": 962, "h": 588, "ax": 481, "ay": 347, "marks": {}, "edge": false } } }, "whiteboard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [206, 132], "cells": { "whiteboard_stand": { "x": 0, "y": 0, "w": 206, "h": 132, "ax": 103, "ay": 102, "marks": { "top": [103, 14] }, "edge": false } } } };
 ;
 /* js/propsprites.js */
 const PS = { dark: "#060b16" };
@@ -80836,6 +81363,9 @@ if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.casino)
 if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.clinic)
     for (const n of Object.keys(PROP_ATLAS.clinic.cells))
         PS_FAMILY[n.split(".")[0]] = "clinic";
+if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.league)
+    for (const n of Object.keys(PROP_ATLAS.league.cells))
+        PS_FAMILY[n.split(".")[0]] = "league";
 if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.norefunds)
     for (const n of Object.keys(PROP_ATLAS.norefunds.cells))
         PS_FAMILY[n.split(".")[0]] = "norefunds";
@@ -80878,7 +81408,7 @@ function _psHash(str) { let h = 7; for (let i = 0; i < str.length; i++)
 function _psStates(fam, kind, dims) { const out = []; for (const e of _psNames(fam)[kind] || [])
     if (e.state !== null && (e.dims === null || !dims || e.dims === dims) && out.indexOf(e.state) < 0)
         out.push(e.state); return out; }
-const PS_STATED = { sewer: 1, clinic: 1 };
+const PS_STATED = { sewer: 1, clinic: 1, league: 1 };
 function _psStateSolid(id) { const s = typeof _fp !== "undefined" && _fp && _fp.F ? _fp.F.solids.find(q => q.id === id) : null; return s && PS_STATED[PS_FAMILY[s.kind]] ? s : null; }
 function facilityPropStates(id) { const s = _psStateSolid(id), S = s ? _psSolid(id) : null; return s ? _psStates(PS_FAMILY[s.kind], s.kind, S ? S.dims : null) : []; }
 function facilityPropState(id) { const m = typeof _fp !== "undefined" && _fp ? _fp.propState : null; return (m && m[id]) || null; }
@@ -93025,7 +93555,8 @@ const QUEST_PURIFY = {
     gate: "sewer_gate_boss", sample: "pk_sewer_sample", puzzle: "sewer_sample", room: "sewers", outfall: "sewer_outfall",
 };
 const QUEST_FRESH = { purify: () => ({ discoveredAt: 0, puzzleAt: 0, puzzleHow: "", samplesAt: 0, turnedInAt: 0, moduleAt: 0, gateAt: 0, installedAt: 0, purifiedAt: 0, bossStartedAt: 0, bossResolvedAt: 0, bossOutcome: "", bossDefeated: 0, cycleLeft: 0, closeLeft: 0, drops: 0, antKills: 0, nestSeenAt: 0, trioAt: 0, trioKills: 0, trioDeadAt: 0, queenOutAt: 0 }),
-    suds: () => ({ startedAt: 0, caught: "", rewardAt: 0, rewardCard: "", pupTook: 0, pupAt: 0, pupGot: "" }) };
+    suds: () => ({ startedAt: 0, caught: "", rewardAt: 0, rewardCard: "", pupTook: 0, pupAt: 0, pupGot: "" }),
+    league: () => ({ metAt: 0, noAt: 0, yesAt: 0, leftAt: 0, wins: 0, openAt: 0, found: "", cleared: "", brought: "", carry: "", builtAt: 0, doneAt: 0 }) };
 function _questFrame() { return typeof frame !== "undefined" ? frame : 0; }
 function _questNow() { return typeof techClock === "number" ? techClock : _questFrame(); }
 function questState(id) {
@@ -94377,6 +94908,8 @@ function facilityTutorialTick() {
         circuitTick();
     if (typeof norefundsTick === "function")
         norefundsTick();
+    if (typeof leagueTick === "function")
+        leagueTick();
     if (typeof clinicTick === "function")
         clinicTick();
     if (typeof circuitTutorialTick === "function")
@@ -94874,6 +95407,11 @@ function targetPress(ex, ey) {
     if (!targetOn())
         return false;
     if (typeof mudpupTap === "function" && mudpupTap(ex, ey)) {
+        _tgBtnDown = null;
+        _targetPressed = true;
+        return true;
+    }
+    if (typeof leagueTap === "function" && leagueTap(ex, ey)) {
         _tgBtnDown = null;
         _targetPressed = true;
         return true;

@@ -193,6 +193,10 @@ const VALVES = [   // (THE KIT'S PIECES, placed: the owner, 2026-11-22, of the f
   // js/hazards.js; set off, the big MUD PUP comes up at once (js/mudpup.js). "The explosive flask is supposed to be floating in the water": it does
   // (view3d/mudpups.js afloat). FLUX MOVE does not reach it there. The tile is the agent's.
   { id: 'pup_flask', room: 'junction_nest', kind: 'hazard_explosive', r: [41.5, 51.5, 42.5, 52.5], note: 'an explosive flask floating in the pool, near where the big MUD PUP climbs out' },
+  // SIDE QUEST'S THREE BLOCKED DRAINS (the owner, 2026-12-29: "Drains: by class", "Drains: spread out", one in each far corner; js/league.js; models design/props/models/league.js). The tiles are the agent's.
+  { id: 'league_rust', room: 'west_cell', kind: 'league_rust', r: [2.5, 24.5, 3.5, 26.5], note: 'a drain sealed with solid rust, for a Brawler to smash' },
+  { id: 'league_grease', room: 'high_ledge', kind: 'league_grease', r: [52.5, 13.5, 54.5, 14.5], note: 'a drain stuffed with old grease, for a Mage to blast' },
+  { id: 'league_pump', room: 'drain_north', kind: 'league_pump', r: [77.5, 24.5, 79.5, 25.5], note: 'a jammed pump, for a Technician to set going' },
   { id: 'norefunds_crate', room: 'sw_storage', kind: 'crate', r: [17.5, 39.5, 18.5, 40.5], note: 'a crate beside him' },
 ];
 module.exports = { VALVES, snap, STAIRS, SHAPES, W: 80, H: 72, C, RO, RI };

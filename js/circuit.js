@@ -485,6 +485,7 @@ function _ciStroll(r) {
 }
 function _ciWait(r) { const w = (r.def && r.def.wait) || [CIRCUIT.stroll.waitMin, CIRCUIT.stroll.waitMax]; return w[0] + _ciPick(r, w[1] - w[0]); }   // (how long it stays in one spot; OUT OF OFFICE dances in hers longer)
 function _ciGlide(r) {
+    if (typeof leagueWatching === "function" && leagueWatching(r)) return;   // (one of Side Quest's crowd of two, at Round Junction: js/league.js)
     if (!_ci.active && _ciHeld(r)) { r.walk = null; r.goal = null; if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); return; }   // (THE CIRCUIT'S TUTORIAL: a Carrier whose egg waits for you stays where it is, so you can come back to it)
     if (r.walk && !r.goal) {   // STROLLING: along its waypoints; it stops while you are near; at the end the spot is its own (its home, where a battle sends it back). LEADING the way out: on, faster, and the challenge at the end
         if (r.lead) { const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.leadPace;
