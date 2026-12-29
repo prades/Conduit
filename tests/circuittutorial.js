@@ -77,7 +77,7 @@ function toPick(G, rnd) {
         const r = G.J(`({ lines: __ctLines(), hint: circuitTutorialHint(), obj: objectiveCurrent() })`);
         same(r.lines.join(' | '), ['crystal:' + L.open[0], 'player:' + L.you, 'crystal:' + L.open[1], 'crystal:' + L.open[2]].join(' | '), 'the lines');
         ok(!r.lines.some(l => /\b(tap|walk|move)\b/i.test(l)), 'a line speaks of moving'); same(r.hint, 'TAP THE FLOOR TO WALK', 'the hint');
-        same(r.obj && r.obj.key, 'ct:open', 'the quest box'); same(r.obj.title, 'THE CIRCUIT · STEP INTO THE LIGHT', 'its title');
+        same(r.obj && r.obj.key, 'ct:open', 'the quest box'); same(r.obj.title, 'THE CIRCUIT · WALK TO THE LIGHT', 'its title');
     });
     check('the lit ring: ripples spread from it again and again while you are away from it', () => {
         const r = G.J(`(function(){ const S = circuitTutorialSpots(), n0 = elementEffects.length; let k = 0; const push = elementEffects.push; elementEffects.push = function (e) { if (e && e.type === 'ring' && Math.hypot(e.x - S.stage[0], e.y - S.stage[1]) < 0.01) k++; return push.apply(this, arguments); };
@@ -111,9 +111,9 @@ function toPick(G, rnd) {
     check('NO EVOLVE BEFORE BATTLE 1 (the owner, 2026-12-06: "Move it after battle 2"): no "Feed it this.", no FEED IT, no card from the Crystal; the line at the pick, then the way to Toasty; it stays in its first form; the save holds the beat and who picked you', () => {
         const r = G.J(`(function(){ const f = circuitTutorialPicked(), st = energyHeldElements().length; __tick(120, true); return { lines: __ctLines(), feed: dialogueLines().some(l => /^ctut:feed/.test(l.key || '')), ev: f.evolved || null, st, st1: energyHeldElements().length, gift: circuitTutorialGift(f).length, choose: circuitTutorialChoose(),
             opts: _sfEvolveOpts(f, energyHeldElements()).length, obj: objectiveCurrent().key, ob: [objectiveCurrent().body, objectiveCurrent().hint], hint: circuitTutorialHint(), save: facilitySaveCollect().ctut, uid: followerUid(f), stored: JSON.parse(localStorage.getItem('${SAVE}') || 'null') }; })()`);
-        same(r.lines.join(' | '), 'crystal:' + L.picked + ' | crystal:' + L.go, 'the lines'); same(L.picked, 'It picked you. Good instinct. But nobody walks onto my stage in their first form.', 'the line at the pick (approved, the owner, 2026-12-12: "Keep all 3 sentences")');
+        same(r.lines.join(' | '), 'crystal:' + L.picked + ' | crystal:' + L.go, 'the lines'); same(L.picked, 'It picked you! It is your follower now.', 'the line at the pick (approved, the owner, 2026-12-12: "Keep all 3 sentences")');
         same(JSON.stringify([r.feed, r.ev, r.st, r.st1, r.gift, r.choose, r.opts]), '[false,null,0,0,0,false,0]', 'no box to feed it, its form, no card given, none after, the Crystal\'s cards, CHOOSE ITS EVOLUTION, its roster card\'s choices');
-        same(JSON.stringify([r.obj, r.hint]), '["ct:carrier","CHALLENGE TOASTY IN THE MAIN HALLWAY"]', 'the quest box, the hint'); same(r.ob.join(' / '), 'CHALLENGE TOASTY, THE FIRE CARRIER, IN THE MAIN HALLWAY. / ONE EGG AGAINST ONE. WALK UP TO HIM. WHEN HE ASKS, TAP HIS WORDS.', 'its words');
+        same(JSON.stringify([r.obj, r.hint]), '["ct:carrier","GO TO THE MAIN HALLWAY · WALK UP TO TOASTY"]', 'the quest box, the hint'); same(r.ob.join(' / '), 'GO TO THE MAIN HALLWAY. FIND TOASTY, THE FIRE ROBOT. / WALK UP TO HIM. THEN TAP HIS WORDS.', 'its words');
         same(JSON.stringify(r.save), JSON.stringify({ beat: 'carrier', uid: r.uid }), 'the save'); same(JSON.stringify(r.stored && r.stored.ctut), JSON.stringify(r.save), 'written to storage at the beat');
     });
     const storeCarrier = { [SAVE]: G.store.getItem(SAVE) };
@@ -135,9 +135,9 @@ function toPick(G, rnd) {
     const storeEgg1 = { [SAVE]: G.store.getItem(SAVE) };
     check('won: on to its egg; Toasty says nothing (the Carriers are quiet in the tutorial), the Crystal says the egg line (the owner, 2026-12-26: "The Crystal says it") over the box with BRAWLER, MAGE and TECHNICIAN, each a fire egg at level 8 (the owner: "Your choice"), waiting; it stays where it is; the quest box; saved at the beat', () => {
         same(JSON.stringify([w1.beat, w1.beaten, w1.save, w1.stored]), '["egg1",true,"egg1","egg1"]', 'the beat, beaten, the save, in storage');
-        same(JSON.stringify(w1.lines), '[]', 'no line of Toasty\'s'); ok(w1.crystal.indexOf("A deal's a deal, and Toasty pays up! One of his eggs is yours. Pick its class: Brawler, Mage or Technician.") >= 0, 'the Crystal\'s egg line: ' + JSON.stringify(w1.crystal));
+        same(JSON.stringify(w1.lines), '[]', 'no line of Toasty\'s'); ok(w1.crystal.indexOf("You won! Toasty gives you an egg. Pick one: Brawler, Mage or Technician.") >= 0, 'the Crystal\'s egg line: ' + JSON.stringify(w1.crystal));
         same(w1.ch, 'BRAWLER|◆ FIRE EGG · LV 8,MAGE|◆ FIRE EGG · LV 8,TECHNICIAN|◆ FIRE EGG · LV 8', 'the choices'); same(JSON.stringify([w1.hold, w1.who, w1.held]), '[true,"THE CRYSTAL",true]', 'it waits, its speaker (the Crystal), the Carrier held where it is');
-        same(w1.obj, "ct:egg1 / CHOOSE YOUR FIRE EGG'S CLASS. / TAP BRAWLER, MAGE OR TECHNICIAN.", 'the quest box');
+        same(w1.obj, "ct:egg1 / PICK YOUR FIRE EGG. / TAP BRAWLER, MAGE OR TECHNICIAN.", 'the quest box');
     });
     G.run(`globalThis.__gift = function () { const B = [_dlgCur].concat(_dlgQueue).find(l => l && /^ctut:gift/.test(l.key || '')); return B ? B.choices.map(c => c.label).join() : null; };
         globalThis.__ob = function () { const o = objectiveCurrent(); return [o.key, o.body, o.hint].join(' / '); };`);
@@ -145,7 +145,7 @@ function toPick(G, rnd) {
         const C = CIRCUIT_TUTORIAL, dx = back[0] - r.x, dy = back[1] - r.y, d = Math.hypot(dx, dy) || 1; __at([r.x + dx / d * (C.talk - C.talkBack / 2), r.y + dy / d * (C.talk - C.talkBack / 2)]); __tick(1); a.edge = __gift(); __at(back); __tick(1); a.back = __gift(); a.obBack = __ob(); return a; })()`);
     check('walked away from Toasty: its box closes, the quest box says GO TALK TO TOASTY; it does not stroll off (15 seconds); within the margin still closed; back by it the box comes up again', () => {
         same(JSON.stringify([wa.gift, wa.gone, wa.still]), '[null,null,true]', 'the box away, a while later, the robot where it was');
-        same(wa.ob, 'ct:egg1:talk / GO TALK TO TOASTY: IT HAS AN EGG FOR YOU. / IT WAITS WHERE YOU BEAT IT.', 'the quest box away');
+        same(wa.ob, 'ct:egg1:talk / GO TALK TO TOASTY. IT HAS AN EGG FOR YOU. / IT IS WHERE YOU WON.', 'the quest box away');
         same(JSON.stringify([wa.edge, wa.back]), '[null,"BRAWLER,MAGE,TECHNICIAN"]', 'at the edge, back'); same(wa.obBack, w1.obj, 'the quest box back');
     });
 
@@ -166,8 +166,8 @@ function toPick(G, rnd) {
         ok(e1.d <= 2.6 && e1.stand, 'it landed ' + e1.d.toFixed(2) + ' tiles from you, standing: ' + e1.stand); same(JSON.stringify([e1.sac, e1.card]), '[true,1]', 'sacrifice on, its fire card');
     });
     check('then on to the next Carrier: the Crystal\'s line, the hint and quest box to the Ice Carrier in the Experiment Lab; Toasty\'s box gone and it free to stroll; saved at the beat, both followers in the save', () => {
-        same(e1.lines.join(' | '), '', 'no line (the Crystal\'s line 3 cut, the owner, 2026-12-12: the quest box points the way)'); same(L.next, undefined, 'the cut line is gone from the code'); same(JSON.stringify([e1.beat, e1.hint, e1.gift, e1.held, e1.save, e1.nsaved]), '["next","CHALLENGE THE ICE CARRIER IN THE MAIN HALLWAY",null,false,"next",2]', 'the beat, the hint, the box, the robot, the save');
-        same(e1.obj, 'ct:next / CHALLENGE THE ICE CARRIER IN THE MAIN HALLWAY. / TWO EGGS AGAINST TWO. WALK UP TO IT. WHEN IT ASKS, TAP ITS WORDS.', 'the quest box');
+        same(e1.lines.join(' | '), '', 'no line (the Crystal\'s line 3 cut, the owner, 2026-12-12: the quest box points the way)'); same(L.next, undefined, 'the cut line is gone from the code'); same(JSON.stringify([e1.beat, e1.hint, e1.gift, e1.held, e1.save, e1.nsaved]), '["next","GO TO THE MAIN HALLWAY · WALK UP TO THE ICE CARRIER",null,false,"next",2]', 'the beat, the hint, the box, the robot, the save');
+        same(e1.obj, 'ct:next / GO TO THE MAIN HALLWAY. FIND THE ICE CARRIER. / WALK UP TO IT. THEN TAP ITS WORDS.', 'the quest box');
     });
 
     group('BATTLE 2 · THE ICE CARRIER: EGGS, 2 AGAINST 2, ONE EVOLVED MID-FIGHT BY AN ENERGY CARD (the owner: "It spends an energy card")');
@@ -194,7 +194,7 @@ function toPick(G, rnd) {
     const storeEgg2 = { [SAVE]: G.store.getItem(SAVE) };
     check('won: on to its egg; the Ice Carrier\'s box with the three classes, each an ice egg at level 8; saved at the beat', () => {
         same(JSON.stringify([w2.beat, w2.save, w2.who]), '["egg2","egg2","THE CRYSTAL"]', 'the beat, the save, its speaker (the Crystal)');
-        same(w2.ch, 'BRAWLER|◆ ICE EGG · LV 8,MAGE|◆ ICE EGG · LV 8,TECHNICIAN|◆ ICE EGG · LV 8', 'the choices'); same(w2.obj, "ct:egg2 / CHOOSE YOUR ICE EGG'S CLASS. / TAP BRAWLER, MAGE OR TECHNICIAN.", 'the quest box');
+        same(w2.ch, 'BRAWLER|◆ ICE EGG · LV 8,MAGE|◆ ICE EGG · LV 8,TECHNICIAN|◆ ICE EGG · LV 8', 'the choices'); same(w2.obj, "ct:egg2 / PICK YOUR ICE EGG. / TAP BRAWLER, MAGE OR TECHNICIAN.", 'the quest box');
     });
 
     group('ITS EGG (follower 3), THEN YOUR FIRST FOLLOWER EVOLVES, THE FORM YOUR CHOICE');
@@ -203,15 +203,15 @@ function toPick(G, rnd) {
     check('TECHNICIAN chosen: an ice egg, a Technician, level 8, in your squad (three followers); then the Crystal calls you back to its hall; away from it, the hint GO BACK TO THE CRYSTAL and the quest box GO TALK TO THE CRYSTAL; saved at the beat', () => {
         same(JSON.stringify([e2.n, e2.f, e2.card]), '[3,"camper,8,,true",1]', 'your followers, the egg, its ice card');
         same(e2.lines.join(' | '), 'crystal:' + L.back + ' | crystal:' + L.ready, 'the lines'); same(JSON.stringify([e2.beat, e2.hint, e2.save]), '["choose","GO BACK TO THE CRYSTAL","choose"]', 'the beat, the hint, the save');
-        same(e2.obj, 'ct:choose:talk / GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER. / OR EVOLVE IT WITH A CARD OF YOUR OWN, ON ITS ROSTER CARD.', 'the quest box');
+        same(e2.obj, 'ct:choose:talk / GO TALK TO THE CRYSTAL. IT HAS A CARD FOR YOUR FOLLOWER. / OR USE A CARD OF YOUR OWN ON ITS ROSTER CARD.', 'the quest box');
     });
     const ch = G.J(`(function(){ dialogueClear(); __at(circuitTutorialSpots().stage); __tick(1); const f = circuitTutorialPicked(), F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'), gift = circuitTutorialGift(f);
         const o = { lines: __ctLines(), ch: F && F.choices.map(c => c.label + '|' + c.sub).join(), hold: F && F.hold, obj: __ob(), hint: circuitTutorialHint(), gift, forms: gift.every(el => !!evolutionForElement(f, el)), all: elementsFound().filter(el => energyElementOk(el) && !!evolutionForElement(f, el)).join(),
             opts: _sfEvolveOpts(f, energyHeldElements()).filter(o => o.gift).map(o => o.el).join(), mine: _sfEvolveOpts(f, energyHeldElements()).filter(o => !o.gift && gift.indexOf(o.el) >= 0).length, twice: _sfEvolveOpts(f, energyHeldElements()).length - new Set(_sfEvolveOpts(f, energyHeldElements()).map(o => o.el)).size, other: circuitTutorialGift(followers.find(u => u !== f)).length, ready: !energyEvolveWhyNot(f, null) };
         __at(hexFloorHallSpot()); __tick(1); o.away = [!!dialogueLines().find(l => l.key === 'ctut:feed'), circuitTutorialGift(f).length, circuitTutorialHint()].join(); __at(circuitTutorialSpots().stage); __tick(1); o.back = !!dialogueLines().find(l => l.key === 'ctut:feed'); return o; })()`);
     check('back at the Crystal: "Feed it this." (approved, word for word, moved here) with CHOOSE ITS EVOLUTION; the quest box; the Crystal\'s cards on the follower\'s roster card (one of each element found with a form for its class, marked THE CRYSTAL\'S CARD), and on no one else\'s; away, the box closes and the cards go; back, the box again', () => {
-        same(ch.lines.join(' | '), 'crystal:Feed it this.', 'the line'); same(ch.ch, "CHOOSE ITS EVOLUTION|◆ THE CRYSTAL'S ENERGY CARD · ITS FORM YOUR CHOICE", 'the button'); same(ch.hold, true, 'it waits');
-        same(JSON.stringify([ch.obj, ch.hint]), JSON.stringify(['ct:choose / CHOOSE YOUR FIRST FOLLOWER\'S EVOLUTION. / TAP CHOOSE ITS EVOLUTION, THEN A FORM.', '']), 'the quest box, the hint');
+        same(ch.lines.join(' | '), 'crystal:Feed it this.', 'the line'); same(ch.ch, "CHOOSE ITS EVOLUTION|◆ PICK WHAT IT TURNS INTO", 'the button'); same(ch.hold, true, 'it waits');
+        same(JSON.stringify([ch.obj, ch.hint]), JSON.stringify(['ct:choose / PICK WHAT YOUR FIRST FOLLOWER TURNS INTO. / TAP CHOOSE ITS EVOLUTION. THEN TAP ONE.', '']), 'the quest box, the hint');
         same(ch.gift.join(), ch.all, 'the Crystal\'s cards: every element with a form for its class'); ok(ch.gift.length >= 2 && ch.forms, 'a choice: ' + ch.gift.join()); same(ch.opts, ch.all, 'on its roster card\'s CHOOSE ITS EVOLUTION');
         same(JSON.stringify([ch.mine, ch.twice]), '[0,0]', 'a card you hold of an element the Crystal offers is shown once, as the Crystal\'s'); same(JSON.stringify([ch.other, ch.ready]), '[0,true]', 'on another follower, ready');
         same(ch.away, 'false,0,GO BACK TO THE CRYSTAL', 'away: the box, the cards, the hint'); same(ch.back, true, 'back: the box');
@@ -231,7 +231,7 @@ function toPick(G, rnd) {
     check('THE STARTER DECK\'S PICK (2026-12-19): after the evolve the Crystal asks, a box with the three (SPARK, SHELL, SHIFT; renamed 2026-12-20), each NAME · STYLE · DIFFICULTY, its line in the owner\'s words and its four cards, waiting; till then your deck is the ten NEUTRAL energy cards (a Carrier\'s prize cards are yours, in no deck); the one tapped is given (its 12 tactic cards, its RESONANCE card, 6 energy of its element, 2026-12-20), its deck of 25 built and in use; then the end, the save says so and which; the other two not sold (the owner, 2026-12-19: free at RP 1100 and 1200 once RP is built)', () => {
         same(dk.box, 'null', 'the Crystal\'s box: its line, no buttons (the decks are the panel\'s since 2026-12-20)'); same(dk.hold, true, 'it waits');
         const ps = dk.ps0, sum = f => f.reduce((t, x) => t + Number(x.split('\u00d7')[1]), 0);
-        same([ps.title, ps.sub].join(' / '), 'CHOOSE YOUR STARTER DECK / EACH IS A DECK OF 25 CARDS. TAKE ONE AND ALL 25 ARE YOURS.', 'THE PICK\'S PANEL (the owner, 2026-12-20: "it\'s not clear that the user is receiving a deck"): its heading');
+        same([ps.title, ps.sub].join(' / '), 'PICK YOUR FIRST DECK / EACH DECK HAS 25 CARDS. TAKE ONE. YOU KEEP ALL 25.', 'THE PICK\'S PANEL (the owner, 2026-12-20: "it\'s not clear that the user is receiving a deck"): its heading');
         same(ps.rows.map(r => [r.head, r.tag, r.line, r.take, r.toggle].join('|')).join(' / '), 'SPARK \u00b7 ATTACK \u00b7 EASY|STARTER DECK \u00b7 25 CARDS|Hit first and hit hard. Push enemies back, break their blocks, and let one follower act twice.|TAKE SPARK|SHOW CARDS \u25be / SHELL \u00b7 DEFENSE \u00b7 EASY|STARTER DECK \u00b7 25 CARDS|Let them come to you. Block the hit, then strike back harder.|TAKE SHELL|SHOW CARDS \u25be / SHIFT \u00b7 CONTROL \u00b7 TRICKY|STARTER DECK \u00b7 25 CARDS|Move the fight. Pull, swap and shove enemies out of place, then hit them where they stand.|TAKE SHIFT|SHOW CARDS \u25be', 'each row a STARTER DECK of 25: NAME · STYLE · DIFFICULTY, its line (the owner\'s), TAKE, SHOW CARDS');
         same(ps.rows.map(r => r.strip.join(', ')).join(' / '), 'HEAVY BLOW \u00d73, GUARD BREAK \u00d73, QUICK STEP \u00d73, TAG TEAM \u00d73, WARP FIELD \u00d71, \u25c6 6 NEUTRAL, \u25c6 6 FLUX / PERFECT BLOCK \u00d73, COUNTER \u00d73, BRACE \u00d73, BACKLASH \u00d73, FROSTED GROUND \u00d71, \u25c6 6 NEUTRAL, \u25c6 6 ICE / UNDERTOW \u00d73, SWAP \u00d73, VOID PULL \u00d73, QUAKE \u00d73, RIPTIDE CURRENT \u00d71, \u25c6 6 NEUTRAL, \u25c6 6 WATER', 'collapsed, each row\'s strip: its four cards ×3, its RESONANCE card, its energy by element');
         same(JSON.stringify([ps.open, ps.chip, ps.rows.map(r => r.banners.length)]), '[null,null,[0,0,0]]', 'shut by default: no row open, no banners');
@@ -243,16 +243,16 @@ function toPick(G, rnd) {
         same(dk.chipShut, null, 'the row shut: no banner unfolded');
         dk.ps0.rows.forEach(r => same(r.strip.reduce((t, x) => t + Number(x.split(/[\u00d7 ]/).filter(Boolean).find(y => /^\d+$/.test(y))), 0), 25, r.id + '\'s strip counts 25'));
         same(JSON.stringify([dk.ps2.shown, dk.ps2.open, dk.ps2.chip]), '[false,null,null]', 'taken: the panel gone, no row open');
-        same(dk.obj, 'ct:deck / PICK YOUR STARTER DECK: SPARK, SHELL OR SHIFT. / SHOW CARDS TO LOOK INSIDE. TAKE ONE: IT IS YOUR DECK.', 'the quest box');
+        same(dk.obj, 'ct:deck / PICK YOUR FIRST DECK: SPARK, SHELL OR SHIFT. / TAP SHOW CARDS TO LOOK. TAP TAKE TO KEEP IT.', 'the quest box');
         same(JSON.stringify([dk.pend, dk.deck0, dk.shop0, dk.bad]), '[true,"6:10","undefined",false]', 'before: the pick owed, the deck ten energy cards and THE STARTER PACK\'s six cards (the Carriers\' prize cards, ' + dk.own0 + ' kinds, are owned and in no deck), none sold, a deck that is not one refused');
         same(dk.pick, true, 'TAKE SHELL'); same(dk.got, 'shell:SHELL:25:12:6:6:6:true/3,true/3,true/3,true/3:1:0:2', 'SHELL is yours: its deck of 25 in use (12 energy: 6 NEUTRAL, 6 ICE given with it, 2026-12-20), each of its four cards ×3 owned (a prize card more of one) and ×3 in it, FROSTED GROUND, none of SPARK\'s; two decks: SHELL, and your first deck kept with THE STARTER PACK\'s cards in it (the owner, 2026-12-26: "you keep those cards")');
         same(dk.after, 'done,false,,false,,false', 'the end: no beat running, no hint, no box, no quest, a second pick refused'); ok(dk.lines.some(l => l === 'crystal:' + dk.said), 'the Crystal\'s line: ' + dk.lines.join(' | '));
         same(JSON.stringify([dk.save.ctut.beat, dk.save.decks.starter, dk.save.decks.starters]), '["done","shell",["shell"]]', 'the save: the end, the starter picked'); same(dk.buy, 'true,false', 'SHELL is yours; SPARK is not, and no shop sells it (it will come free with RP, not built)');
     });
     const storeDone = { [SAVE]: G.store.getItem(SAVE) };
-    check('one chosen: it evolves into that element\'s form for its class, the Crystal\'s card given and spent, the others never given (your stock as it was); "Better. Now you look like a contestant." (approved); then the starter deck\'s pick (2026-12-19), the last beat before the end', () => {
+    check('one chosen: it evolves into that element\'s form for its class, the Crystal\'s card given and spent, the others never given (your stock as it was); "Better! Now you are ready." (approved); then the starter deck\'s pick (2026-12-19), the last beat before the end', () => {
         same(JSON.stringify([ev.choose, ev.done, ev.form === ev.want, ev.el, ev.s1 === ev.s0, ev.again]), '[true,true,true,true,true,false]', 'the choice showing, evolved, its form, its element, the stock, a second');
-        same(ev.lines.join(' | '), 'crystal:' + L.better + ' | crystal:' + dk.ask, 'the line, then the starter deck\'s pick asked (2026-12-19)'); same(L.better, 'Better. Now you look like a contestant.', 'the approved line');
+        same(ev.lines.join(' | '), 'crystal:' + L.better + ' | crystal:' + dk.ask, 'the line, then the starter deck\'s pick asked (2026-12-19)'); same(L.better, 'Better! Now you are ready.', 'the approved line');
         same(JSON.stringify([ev.beat, ev.on, ev.hint, ev.feed]), '["deck",true,"",false]', 'the beat (the starter deck\'s pick, the last before the end: 2026-12-19), running, the hint, the box'); same(ev.obj, 'ct:deck', 'the quest box'); same(ev.save && ev.save.beat, 'deck', 'the save');
     });
 
@@ -278,7 +278,7 @@ function toPick(G, rnd) {
         const r = P.J(`(function(){ const f = circuitTutorialPicked(); dialogueClear(); _ctGo('choose'); const why = energyEvolveWhyNot(f, 'fire'), hold = circuitTutorialEvolveHold(f), ev = energyEvolve(f, 'fire'); __tick(1);
             return { why, hold, ev, beat: circuitTutorialBeat(), lines: __ctLines(), after: circuitTutorialEvolveHold(followers[0]) }; })()`);
         same(JSON.stringify([r.why, r.hold, r.ev, r.beat, r.after]), '[null,null,true,"deck",null]', 'at the beat: no reason, evolved, on to the starter deck\'s pick (2026-12-19; it was the end), nothing held after');
-        ok(r.lines.some(l => /Better\. Now you look like a contestant\./.test(l)), 'the lines: ' + r.lines.join(' | '));
+        ok(r.lines.some(l => /Better! Now you are ready\./.test(l)), 'the lines: ' + r.lines.join(' | '));
     });
 
     group('BATTLE 2 PLAYED OUT: ROUND 1 FOUGHT, THE EGG EVOLVES AS ROUND 2 BEGINS');
@@ -408,7 +408,7 @@ function toPick(G, rnd) {
     check('round 2 · BASIC ATTACK on the egg; round 3 · the energy card: an attack refused till it is attached, then the Crystal names its second attack; round 4 · free ("finish it"), the egg no longer kept up', () => {
         same(JSON.stringify([l1.r2.step, l1.r2.lines.join(), l1.r2.hint, l1.att2]), JSON.stringify(['attack', LX.lines.attack.replace('{BASIC}', 'BASIC ATTACK'), LX.hints.attack.replace('{BASIC}', 'BASIC ATTACK'), true]), 'round 2 (its basic attack named: {BASIC})');
         same(JSON.stringify([l1.r3.step, l1.r3.lines.join(), l1.r3.hint]), JSON.stringify(['energy', LX.lines.energy, LX.hints.energy]), 'round 3'); same(JSON.stringify(l1.bas3), JSON.stringify([false, LX.refuse + LX.hints.energy]), 'an attack before the energy');
-        same(JSON.stringify([l1.att3, l1.then.done, l1.then.hint, l1.then.lines[0]]), JSON.stringify([true, 'move,attack,energy', 'NOW DRAG ' + l1.sec + ' ONTO THE EGG', LX.lines.energyThenFree.replace('{SECOND}', l1.sec)]), 'attached: the second attack named (a follower not evolved: its second attack is free, so the line that is true of it, not the one about the 2ND mark)'); same(l1.mv, true, 'its second attack ordered');
+        same(JSON.stringify([l1.att3, l1.then.done, l1.then.hint, l1.then.lines[0]]), JSON.stringify([true, 'move,attack,energy', 'DRAG ' + l1.sec + ' ONTO THE EGG', LX.lines.energyThenFree.replace('{SECOND}', l1.sec)]), 'attached: the second attack named (a follower not evolved: its second attack is free, so the line that is true of it, not the one about the 2ND mark)'); same(l1.mv, true, 'its second attack ordered');
         same(JSON.stringify([l1.r4.step, l1.r4.lines.join(), l1.r4.hint]), JSON.stringify(['free', LX.lines.freeNoUndo, '']), 'round 4 (till lesson 7, UNDO, is built: the line without its clean save)');
         const g4 = l1.link[3] ? l1.link[3].got : -1; same(JSON.stringify([l1.h1, l1.h2, l1.h3, l1.h4]), JSON.stringify(['0:0:0:DECK 1:true', '0:0:0', '1:0:0', g4 + ':0:0:true']), 'THE LESSON\'S HANDS AND BANK (ENERGY FROM INSTINCT, 2026-12-20; the agent\'s, provisional): the deck before the starter\'s pick is the ten NEUTRAL energy chips, so no card at all; the bank empty on the MOVE round and the BASIC ATTACK round (the MOVE round\'s end gains none), the one energy the BASIC ATTACK round\'s end brought on the energy round, then the energy round\'s end its Instinct level\'s');
     });
@@ -467,7 +467,7 @@ function toPick(G, rnd) {
         const g = LD.egg1.J(`(function(){ const r = circuitRobots().find(q => q.id === 'carrier_fire'); __at(_ctStand(r.x + 1.5, r.y)); __tick(1); const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:gift:carrier_fire'); return B ? B.choices.map(c => c.label).join() : null; })()`);
         const c = LD.choose.J(`(function(){ __at(circuitTutorialSpots().stage); __tick(1); const F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'); return F ? F.pages.join(' ') + '|' + F.choices[0].label : null; })()`);
         same(g, 'BRAWLER,MAGE,TECHNICIAN', 'the egg'); same(c, 'Feed it this.|CHOOSE ITS EVOLUTION', 'the evolve');
-        same([LD.carrier.J('circuitTutorialHint()'), LD.next.J('circuitTutorialHint()'), LD.done.J('circuitTutorialHint()')].join(' / '), 'CHALLENGE TOASTY IN THE MAIN HALLWAY / CHALLENGE THE ICE CARRIER IN THE MAIN HALLWAY / ', 'the hints');
+        same([LD.carrier.J('circuitTutorialHint()'), LD.next.J('circuitTutorialHint()'), LD.done.J('circuitTutorialHint()')].join(' / '), 'GO TO THE MAIN HALLWAY · WALK UP TO TOASTY / GO TO THE MAIN HALLWAY · WALK UP TO THE ICE CARRIER / ', 'the hints');
     });
     // A GAME THAT HAS THE OLD STARTER ALREADY (the owner, 2026-12-19: "Nothing changes for them"): saved at the evolve by a build before the three starters (its decks' record names no starter), it is offered no pick
     const oldChoose = JSON.parse(storeChoose[SAVE]); oldChoose.decks = { v: 1, tactics: Object.assign({}, G.J('TACTIC_START')), decks: [], use: 0 };
@@ -483,7 +483,7 @@ function toPick(G, rnd) {
     const LE = await boot('?hexfloor&engine=3d&battles=cards&instinct', { [SAVE]: JSON.stringify(oldEvolve) }), LW = await boot('?hexfloor&engine=3d&battles=cards&instinct', { [SAVE]: JSON.stringify(oldWon) });
     check('a game saved at the old evolve (FEED IT before the first match: superseded) comes back on the way to Toasty, its follower unevolved, no box; one saved at the old end ("won") stays passed (untouched)', () => {
         const e = LE.J(`({ beat: circuitTutorialBeat(), ev: followers.map(f => f.evolved || null).join(), feed: dialogueLines().some(l => /^ctut:feed/.test(l.key || '')), hint: circuitTutorialHint() })`), w = LW.J(q);
-        same(JSON.stringify(e), JSON.stringify({ beat: 'carrier', ev: '', feed: false, hint: 'CHALLENGE TOASTY IN THE MAIN HALLWAY' }), 'the old evolve');
+        same(JSON.stringify(e), JSON.stringify({ beat: 'carrier', ev: '', feed: false, hint: 'GO TO THE MAIN HALLWAY · WALK UP TO TOASTY' }), 'the old evolve');
         same(JSON.stringify([w.beat, w.on, w.n, w.hint]), '["won",false,1,""]', 'the old end');
     });
     const OLD = JSON.parse(SKIP.J(`(function(){ facilitySaveWrite(); return localStorage.getItem('${SAVE}'); })()`) || 'null');
@@ -533,7 +533,7 @@ function toPick(G, rnd) {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         same(R.three, 'three', 'the beat at the ring'); ok(R.shown < 200, 'the three never landed'); same(R.drawn, 'true,true,true', 'drawn');
         ok(R.picked < 600, 'none picked you'); same(R.f, '8,,true,true,true', 'its level, form, in your squad, by you (' + R.d + ' tiles), drawn'); same(R.feed, false, 'no box to feed it');
-        same(R.after, 'carrier,false,CHALLENGE TOASTY IN THE MAIN HALLWAY', 'the beat, its form, the hint'); same(R.b1, ',8,quillstone,true|1', 'battle 1: its egg (form, level, what it grows into, drawn), your followers');
+        same(R.after, 'carrier,false,GO TO THE MAIN HALLWAY · WALK UP TO TOASTY', 'the beat, its form, the hint'); same(R.b1, ',8,quillstone,true|1', 'battle 1: its egg (form, level, what it grows into, drawn), your followers');
     });
 
     // THE PICK'S PANEL IN A REAL BROWSER at 1024 x 768 (the owner, 2026-12-20: "show the cards within them in a small expandable format"): a new game put at the pick; the panel measured shut, a row
@@ -568,7 +568,7 @@ function toPick(G, rnd) {
     check('THE PICK\'S PANEL (2026-12-20): under the Crystal\'s line, on screen, shut by default; SHOW CARDS opens one deck on its banners, a kind of card each (one row at a time), a banner unfolding its effect, all on screen with no scrolling; shut again; TAKE SHIFT picks SHIFT and the panel goes', () => {
         if (PK === null) { console.log('       (no Chromium here: not run)'); return; }
         ok(!PK.none, 'the page left no result'); same(PK.threw || '', '', 'it threw'); same((PK.errs || []).join(), '', 'page errors'); same(PK.size, '1024x768', 'the window');
-        same(PK.shut, 'block|none,0,0,true|fits|CHOOSE YOUR STARTER DECK|STARTER DECK \u00b7 25 CARDS/STARTER DECK \u00b7 25 CARDS/STARTER DECK \u00b7 25 CARDS', 'shut: up, no row open, on screen with no scrolling, its heading, each a STARTER DECK of 25');
+        same(PK.shut, 'block|none,0,0,true|fits|PICK YOUR FIRST DECK|STARTER DECK \u00b7 25 CARDS/STARTER DECK \u00b7 25 CARDS/STARTER DECK \u00b7 25 CARDS', 'shut: up, no row open, on screen with no scrolling, its heading, each a STARTER DECK of 25');
         same(PK.spark, 'spark,7,25,true|fits|HIDE CARDS \u25b4|0', 'SPARK open: its seven banners, 25 cards, no card faces, on screen with no scrolling; not picked');
         same(PK.chip, '1|MODIFY \u00b7 FREE FOR BRAWLERS \u00b7 A|fits', 'HEAVY BLOW\'s banner tapped: its effect unfolded under it, still no scrolling'); same(PK.chipFold, '0,true', 'tapped again: folded; nothing picked');
         same(PK.shell, 'shell,7,25,true|fits', 'SHELL open, SPARK shut'); same(PK.shutAgain, 'none,0,0,true', 'shut again');
