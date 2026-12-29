@@ -100,7 +100,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-29r` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-29q`; not on main) · FIX: A CREATURE WENT ON ATTACKING WHILE A ROBOT'S LINE WAITED
+### Build `2026-12-29r` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-29q`; on main on the owner's "Push", 2026-12-29, the full run after it) · FIX: A CREATURE WENT ON ATTACKING WHILE A ROBOT'S LINE WAITED
 - **The owner, of the live game:** "I got taken out by a creature when the chat box is up, and the creature just continues to attack while the chat box is up. It happened with Out of Office, and now it happened with Brack".
 - **The fault** (the agent's, in `2026-12-29n` and `q`): a line waiting for a tap held the battle's turns only. The creature whose turn it was stayed free, and its turn is ended by the turns' clock, so it struck again and again while the line was up. No check covered a line that comes up in the middle of a creature's own turn.
 - **The fix:** while a line waits the game's whole step is not taken (`js/circuittalk.js` `circuitTalkFreezes`, `js/game.js`): nobody moves or strikes, nothing in flight lands, no clock runs; a tap goes on. `FACILITY-CIRCUIT.md` §2.17.
