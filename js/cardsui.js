@@ -31,7 +31,7 @@ let cardsPanelOpen = false, _cdOpts = {}, _cdSig = "", _cdTimer = 0, _cdArm = nu
 const CARDS_ARM_MS = 3000;
 // the menu shown ("cards" or "shop") and the collection's view ("owned" or "all"), kept between openings; _cdReveal: the pack whose cards are being revealed, or null
 let _cdBig = null;   // THE BIG VIEW (the owner, 2026-12-06: "a big view where you can look at the cards one by one, in a large view"): { keys, i, mode: "look" | "buy" | "sell" }, or null
-let _cdShopTab = "packs", _cdShopKind = "equip", _cdShopRar = "all", _cdRevealQueue = [];   // THE CARD SHOP's panel ("packs", "singles", "sell"), its filters (kind: "equip", "tactic", "energy"; rarity: "all" or a rarity), a box's packs still to reveal
+let _cdShopTab = "packs", _cdShopKind = "tactic", _cdShopRar = "all", _cdRevealQueue = [];   // THE CARD SHOP's panel ("packs", "singles", "sell"), its filters (kind: "equip", "tactic", "energy"; rarity: "all" or a rarity), a box's packs still to reveal
 // FIND AND FIT (the owner, 2026-12-07: "in the deck builder or the buying all the singles, whatever [...] search for key terms and find deck compatibility, make deck compatibility easier"; asked,
 // "Search box only" and "Filter only"): a SEARCH box over the shop's BROWSE, SINGLES and SELL and over the DECKS builder, every word typed found in a card's name, its words, its kind, rarity,
 // element, class and type (cardSearchMatch); a card that does not match is hidden as you type, the sheet not redrawn (so the iPad's keyboard stays up); and a FITS MY DECK button (FITS THIS DECK in
@@ -228,6 +228,7 @@ function _cdPackFrom(pack) { const el = typeof document !== "undefined" && docum
 function _cdBuyPack(pack) { const from = _cdPackFrom(pack); if (equipPackOpen(undefined, pack) && equipPackLast) _cdReveal = Object.assign(_cdRv(equipPackLast), { from }); }   // (its cards come out of it: _cdRevealBox; its ENERGY CARDS with them)
 function _cdBuyBox(pack) { const from = _cdPackFrom(pack), got = shopBoxOpen(pack); if (!got) return; const rv = got.map((L, i) => _cdRv(L, { i: i + 1, n: got.length, all: got })); rv[0].from = from; _cdReveal = rv.shift(); _cdRevealQueue = rv; }
 /* THE NEW GAME'S WORDS (the owner, 2026-12-18: the screen that asks for three cards to bring along "shouldn't exist right now"): every card is yours for good, so no hand, no run to find a card for and no ◆ to keep one are named. */
+function _cdAllSay(deckers) { return (deckers ? "EVERY CARD IN THE GAME · THEY COME FROM PACKS AND THE CARD SHOP" : "ALL THE GEAR IN THE GAME · IT COMES FROM YOUR SPONSORS' CHALLENGES"); }
 function _cdForGood() { return typeof equipAllForGood === "function" && equipAllForGood(); }
 function _cdNewTag() { return _cdForGood() ? "NEW · YOURS FOR GOOD" : "NEW · FOUND FOR THIS RUN"; }
 function _cdDupTag(c) { return "DUPLICATE · +◆" + equipSellPrice(c) + " SHARDS (YOU HAVE IT)"; }   // (a card the collection already holds pays its sale value: js/cards.js equipPackOpen)
@@ -313,7 +314,7 @@ function _cdFindApply() {
 }
 function _cdFitDeck() { return typeof decksInGame === "function" && decksInGame() && typeof deckAt === "function" ? deckAt(deckInUseIndex()) : null; }   // (the shop's: the deck in use; none outside the new game)
 // ── THE CARD SHOP'S PANELS (docs/CARD-SHOP.md, stage 2): PACKS, SINGLES and SELL; the rules are js/cards.js shop* ──
-const _CD_SHOP_TABS = [["packs", "PACKS"], ["singles", "SINGLES"], ["sell", "SELL"]], _CD_SHOP_KINDS = [["equip", "EQUIP"], ["tactic", "CARDS"], ["energy", "ENERGY CHIPS"]];   /* (ENERGY CHIPS AND CARDS, the owner, 2026-12-20: "DECK / ENERGY CHIPS / CARDS"; they read TACTIC and ENERGY) */
+const _CD_SHOP_TABS = [["packs", "PACKS"], ["singles", "SINGLES"], ["sell", "SELL"]], _CD_SHOP_KINDS = [["tactic", "CARDS"], ["equip", "GEAR"], ["energy", "ENERGY CHIPS"]];   /* (GEAR, the owner, 2026-12-29: "what we're gonna call the gear cards"; it read EQUIP and came first; ENERGY CHIPS AND CARDS, the owner, 2026-12-20: "DECK / ENERGY CHIPS / CARDS"; they read TACTIC and ENERGY) */
 function _cdShopSub(k) {   // what each panel holds, in a line (the shop's tabs)
     if (k === "packs") return shopShelf().map(p => p.name).join(" · ") + " · BOXES";
     if (k === "singles") return "BUY ANY CARD · " + shopSinglesKeys().length + " ON SALE";
@@ -357,7 +358,7 @@ function _cdShopAct(key, mode, big) {   // its price tag (the grid) or its butto
     const kd = shopKind(key), eq = kd === "equip", own = shopOwned(key), worn = eq && own ? equipWearers(key) : 0;
     if (mode === "sell") {
         const p = shopSellPrice(key), why = shopSellWhyNot(key), k = "sell:" + key, armed = _cdArmed(k);
-        const b = _cdBtn(armed ? "TAP AGAIN TO SELL" : "SELL +◆" + p, why || (armed ? "+◆" + p + " TO YOUR SHARDS" : eq ? "IT LEAVES YOUR COLLECTION" + (worn ? " · COMES OFF " + worn : "") : (shopSellable(key) < own ? shopSellable(key) + " NOT IN A DECK" : "ONE OF " + own)), "#ff8a5a", _cdTwoTaps(k, () => shopSell(key)), !!why);
+        const b = _cdBtn(armed ? "TAP AGAIN TO SELL" : "SELL +◆" + p, why || (armed ? "+◆" + p + " TO YOUR SHARDS" : eq ? (gearSold(key) ? "IT LEAVES YOUR COLLECTION" : "YOU CANNOT GET IT BACK") + (worn ? " · COMES OFF " + worn : "") : (shopSellable(key) < own ? shopSellable(key) + " NOT IN A DECK" : "ONE OF " + own)), "#ff8a5a", _cdTwoTaps(k, () => shopSell(key)), !!why);
         b.classList.add(big ? "cd-bigbtn" : "cd-price"); if (armed) b.classList.add("armed"); return b;
     }
     const v = shopPrice(key), why = shopBuyWhyNot(key), k = "buy:" + key, armed = _cdArmed(k);
@@ -394,7 +395,7 @@ function _cdBigBox() {
     let x0 = null; cw.addEventListener("pointerdown", e => { x0 = e.clientX; }); cw.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (n > 1 && Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); });   // (a swipe: left for the next)
     mid.appendChild(cw);
     const info = _cdEl("div", "cd-biginfo");
-    info.appendChild(_cdEl("div", "cd-bigkind", (kd === "equip" ? "EQUIP CARD" : kd === "tactic" ? "CARD" : "ENERGY CHIP") + (c.rarity ? " · " + equipRarityLabel(c) : "")));
+    info.appendChild(_cdEl("div", "cd-bigkind", (kd === "equip" ? "GEAR CARD" : kd === "tactic" ? "CARD" : "ENERGY CHIP") + (c.rarity ? " · " + equipRarityLabel(c) : "")));
     info.appendChild(_cdEl("div", "cd-bigname", c.name || ""));
     { const w = typeof cardInfoEl2 === "function" ? cardInfoEl2(c) : null; if (w) info.appendChild(w); else if (c.text) info.appendChild(_cdEl("div", "cd-bigtext", c.text)); }   // (THE CARD POP-OUT's words, js/cardinfo.js; what the card does is on its face)
     info.appendChild(_cdEl("div", "cd-bighold", _cdShopHold(key, true)));
@@ -458,7 +459,7 @@ function cardShopMovers(n) {
 function _cdGsLine() {
     const pct = Math.round(EQUIP_MARKET.sell * 100), B = EQUIP_MARKET.box;
     const L = { packs: ["NEW STOCK! MIND THE TOWER, MIND THE TOWER\u2014", "A BOX IS " + B.packs + " PACKS FOR THE PRICE OF " + B.pays + "! I'M PRACTICALLY GIVING THEM AWAY!", "FRESH PACKS! EVERY ONE SEALED. MOSTLY SEALED."],
-        singles: ["ANY CARD YOU LIKE! I THINK IT'S HERE. SOMEWHERE.", "PRICES MOVE WHEN CARDS WIN! I CAN'T KEEP UP!", "EVERY CARD IN THE GAME, ON ONE SHELF! WHICH SHELF? HOLD ON\u2014"],
+        singles: ["ANY CARD YOU LIKE! I THINK IT'S HERE. SOMEWHERE.", "PRICES MOVE WHEN CARDS WIN! I CAN'T KEEP UP!", "GEAR? THE COMPANIES HAND THAT OUT NOW! FINISH THEIR CHALLENGES!"],
         sell: ["SELLING? " + pct + "% OF ITS PRICE. NO HAGGLING, I'M BUSY!", "CARDS IN A DECK STAY IN THE DECK! TAKE THEM OUT FIRST!", "I'LL TAKE IT! WHERE DO I PUT IT? I'LL FIND SOMEWHERE."] }[_cdShopTab] || [""];
     return L[_cdGsVisit % L.length];
 }
@@ -496,6 +497,7 @@ function _cdGsTools(main, keys) {
         main.appendChild(dr);
     }
     if (_cdFits && F.D) main.appendChild(_cdFitLine(F.D, "YOUR DECK IN USE, " + F.D.name));
+    if (_cdShopTab === "singles" && _cdShopKind === "equip" && gearEarned()) main.appendChild(_cdEl("div", "gs-gearsay", "THE REST OF THE GEAR COMES FROM YOUR SPONSOR'S CHALLENGES \u00b7 PICK A SPONSOR ON YOUR DECK"));   // (js/gear.js)
     return _cdShopPass(S.list, F.D);
 }
 // a card in the glass grid: the whole card a tap (it opens in the pane), a small price tag on it (▲ ▼: its price since your last visit), a word on what you hold
@@ -686,7 +688,7 @@ function _cdDeckBox(list, view, nOwned, nAll, kinds) {
     if (!glass && !order.some(c => c.id === _cdSel)) _cdSel = order.length ? order[0].id : null;
     if (glass && _cdDetail && !order.some(c => c.id === _cdSel)) _cdDetail = false;   // (the card up on the side left the view shown: back to the full grid)
     const bar = _cdEl("div", "cd-deckbar" + (kinds ? " kinds" : ""));
-    if (kinds) [["tactic", "CARDS"], ["equip", "EQUIP"]].forEach(([k, t]) => { const b = _cdEl("button", "cd-view cd-kindb" + (_cdCollKind === k ? " on" : ""), t); b.setAttribute("data-kind", k); b.setAttribute("aria-pressed", _cdCollKind === k ? "true" : "false"); _cdClick(b, () => { if (_cdCollKind !== k) { _cdCollKind = k; _cdDetail = false; cardsRender(true); } }); bar.appendChild(b); });
+    if (kinds) [["tactic", "CARDS"], ["equip", "GEAR"]].forEach(([k, t]) => { const b = _cdEl("button", "cd-view cd-kindb" + (_cdCollKind === k ? " on" : ""), t); b.setAttribute("data-kind", k); b.setAttribute("aria-pressed", _cdCollKind === k ? "true" : "false"); _cdClick(b, () => { if (_cdCollKind !== k) { _cdCollKind = k; _cdDetail = false; cardsRender(true); } }); bar.appendChild(b); });
     bar.appendChild(_cdEl("span", "cd-dlab" + (kinds ? " sep" : ""), "SHOW"));
     [["owned", "OWNED " + nOwned, !nOwned], ["all", "ALL " + nAll, false]].forEach(([k, t, off]) => {
         const b = _cdEl("button", "cd-view" + (view === k ? " on" : ""), t); b.setAttribute("aria-pressed", view === k ? "true" : "false");
@@ -739,7 +741,7 @@ function _cdCollGrid(box, order, pos, kinds) {
         t.type = "button"; t._id = c.id; t.setAttribute("data-id", c.id); t.setAttribute("role", "option"); t.style.setProperty("--c", _cdKindCol(c));
         t.setAttribute("aria-label", c.name + " · " + equipKindLabel(c) + " · " + equipRarityLabel(c) + " · " + _CD_INFO_STATE[st]);
         t.appendChild(_cdCard(c, st));
-        const ft = _cdEl("span", "cd-tilefoot"), ig = st === "locked" ? _cdGem("lock", "#b9c8e8", 12) : st === "found" ? _cdGem("star", "#ffd84a", 12) : "", fs = _cdEl("span", null, st === "hand" ? "IN HAND ✓" : st === "found" ? "FOUND" : c.tacticId ? (st === "locked" ? "NOT YOURS" : "\u00d7" + tacticOwned(c.tacticId)) : st === "locked" ? "◆" + EQUIP.unlockCost : worn ? "WORN BY " + worn : "YOURS");
+        const ft = _cdEl("span", "cd-tilefoot"), ig = st === "locked" ? _cdGem("lock", "#b9c8e8", 12) : st === "found" ? _cdGem("star", "#ffd84a", 12) : "", fs = _cdEl("span", null, st === "hand" ? "IN HAND ✓" : st === "found" ? "FOUND" : c.tacticId ? (st === "locked" ? "NOT YOURS" : "\u00d7" + tacticOwned(c.tacticId)) : st === "locked" ? (_cdForGood() ? gearWhere(c.id) : "◆" + EQUIP.unlockCost) : worn ? "WORN BY " + worn : "YOURS");
         if (ig) fs.insertAdjacentHTML("afterbegin", ig); ft.appendChild(_cdEl("b", null, equipRarityLabel(c))); ft.appendChild(fs); t.appendChild(ft);   // (its rarity at the left, its state at the right with a lock: one line of both was cut)
         t._words = (c.name + " " + equipKindLabel(c) + " " + equipRarityLabel(c) + " " + (c.text || "") + (c.face && c.face.tag ? " " + c.face.tag : "")).toLowerCase();
         _cdClick(t, () => { if (c.tacticId) _cdLook(c.id, tiles.filter(x => x.style.display !== "none").map(x => x._id)); else pick(c.id); }); grid.appendChild(t); tiles.push(t);
@@ -905,9 +907,9 @@ function cardsRender(force) {
         if (start) body.appendChild(_cdEl("div", "cd-banner", "A NEW RUN · CHOOSE UP TO " + EQUIP.startPick + " CARDS TO TAKE WITH YOU, THEN START"));
         const kinds = tac.length > 0, deckers = kinds && _cdCollKind === "tactic", allK = deckers ? tac : all, mineK = deckers ? tacMine : mine;
         const view = _cdView === "owned" && mineK.length ? "owned" : "all";
-        sec("THE COLLECTION", _cdGlassCards() ? (view === "owned" ? (_cdForGood() ? "YOUR CARDS, YOURS FOR GOOD" : "YOUR CARDS: KEPT FOR GOOD, AND FOUND THIS RUN (★) · LIT GOLD: TAKEN INTO THE RUN") : (_cdForGood() ? "EVERY CARD IN THE GAME · THEY COME FROM PACKS AND THE CARD SHOP" : "EVERY CARD IN THE GAME · UNLOCK ONE FOR GOOD FROM HERE · LIT GOLD: TAKEN INTO THE RUN")) + (deckers ? " · TAP A CARD TO SEE IT AS IN A BATTLE" : " · TAP A CARD AND IT COMES UP ON THE SIDE")
+        sec("THE COLLECTION", _cdGlassCards() ? (view === "owned" ? (_cdForGood() ? "YOUR CARDS, YOURS FOR GOOD" : "YOUR CARDS: KEPT FOR GOOD, AND FOUND THIS RUN (★) · LIT GOLD: TAKEN INTO THE RUN") : (_cdForGood() ? _cdAllSay(deckers) : "EVERY CARD IN THE GAME · UNLOCK ONE FOR GOOD FROM HERE · LIT GOLD: TAKEN INTO THE RUN")) + (deckers ? " · TAP A CARD TO SEE IT AS IN A BATTLE" : " · TAP A CARD AND IT COMES UP ON THE SIDE")
                                                : view === "owned" ? (_cdForGood() ? "YOUR CARDS, YOURS FOR GOOD" : "YOUR CARDS: KEPT FOR GOOD, AND FOUND THIS RUN (★) · LIT GOLD: TAKEN INTO THE RUN") + " · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN · ALL SHOWS EVERY CARD IN THE GAME"
-                                               : (_cdForGood() ? "EVERY CARD IN THE GAME · THEY COME FROM PACKS AND THE CARD SHOP" : "EVERY CARD IN THE GAME · UNLOCK ONE FOR GOOD FROM HERE · LIT GOLD: TAKEN INTO THE RUN") + " · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN");
+                                               : (_cdForGood() ? _cdAllSay(deckers) : "EVERY CARD IN THE GAME · UNLOCK ONE FOR GOOD FROM HERE · LIT GOLD: TAKEN INTO THE RUN") + " · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN");
         if (allK.length) body.appendChild(_cdDeckBox(view === "owned" ? mineK : allK, view, mineK.length, allK.length, kinds));
         if (cardShopHere() && !start) { sec("REDEEM A CODE", _cdGlassCards() ? "" : "TYPE A CODE AND TAP REDEEM"); const h = body.lastChild, rb = _cdRedeemBox();
             if (_cdGlassCards()) { const bar = _cdEl("div", "cd-redeembar"); h.insertAdjacentHTML("afterbegin", _cdGem("star", "#ffd84a", 20)); if (h.firstChild !== h.lastChild) h.appendChild(h.firstChild); bar.appendChild(h); bar.appendChild(rb); body.appendChild(bar); } else body.appendChild(rb); }   // (on the hexagon floor it moved here from the SHOP, which is the counter's there: docs/CARD-SHOP.md, stage 2)

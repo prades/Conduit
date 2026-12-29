@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — GEAR comes from the sponsors' challenges, not from the card shop
+- **The owner:** "I'm completing the challenges with the sponsors is the way you get the equipped cards or what we're gonna call the gear cards". By question boxes: "Challenges only"; "Each level, pick 1 of 3"; "Gear and shards"; "Keep them from robots" (the wards); "It stays rare" (five picks a company); "The Casino" (OFFBRAND's five, in the card shop until it can give them); "Gone for this save" (the two you leave).
+- **Supersedes**, for gear, the card shop's "Any card at all" (2026-12-05) and the challenges paying shards and lower prices only (2026-12-28).
+- `CARD-REDESIGN.md` §5.3; build `2026-12-29ac`, branch `claude/friendly-thompson-w581x0`.
+
 ### 2026-12-29 — Hold'em is played with the game's real robots, and every raise of yours goes through a timing bar
 - **The owner:** "real random bots even carriers that joined the table"; "a bar like in sports games where it goes back-and-forth and you have to hit it within a certain margin and the better hand is the harder is to hit that mark"; "every raise"; a miss: "Somebody who might have otherwise folded, who might beat you stays in"; "only me". `FACILITY-CIRCUIT.md` §0; build `2026-12-29z`.
 - **Then:** "make it a little sliding bar from the battle undo feature and when you fully click it is when you hit the button, keep the feature"; "Make is ascii aesthetic"; "Too much clutter try to revolve around a triplet margin"; "No dos windows or button capsule".

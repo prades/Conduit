@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
+### Build `2026-12-29ac` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29z`; not on main) · GEAR FROM THE SPONSORS' CHALLENGES
+- **The owner:** "I'm completing the challenges with the sponsors is the way you get the equipped cards or what we're gonna call the gear cards"; seven answers by question box (`CARD-REDESIGN.md` §5.3).
+- **Equip cards are GEAR** on every screen.
+- **Every level you finish with a sponsor, you pick 1 of 3 of its gear.** The other two are gone for this save. Five picks a company. The shards and lower prices stay.
+- **The card shop no longer sells gear,** but for OFFBRAND's five until the Casino can give them. It still buys yours. A ward still comes from beating its robot.
+- **A save from before** is owed a pick for each level already reached; gear you own stays yours.
+- **Also:** the sponsor's page fits all at once on every iPad, both ways up; MOREWATT!'s WORN tag no longer covers a card's name.
+- **Files:** `js/gear.js` (new), `js/reputation.js`, `js/cards.js`, `js/cardsui.js`, `js/testchamber.js`, `game.html`; `tests/reputation.js`, `tests/market.js`, `tests/glass.js`, `tests/cardmakers.js`, `tests/cardinfo.js`.
+- **Known:** ELSEWHERE, KELVIN+CROSS and HONEYBANE have too little gear for three at every level (§5.3). **Not verified:** on an iPad.
+
 ### Build `2026-12-29z` · branch `claude/element-chart` (over main's `2026-12-29y`; not on main) · THE CASINO, A BODEGA, ACE, AND REAL ROBOTS AT THE POKER TABLE
 - **The owner:** "Redesign the casino it looks bad"; by question boxes and drafts: "Lucky 88 bodega", "mostly dark", one red neon, "more jagged walls like the arena" (`FACILITY-CIRCUIT.md` §0, *The redesign*).
 - **The Casino is a dark, worn shop dug into jagged rock:** black vinyl in faint hexes, broken grey tiles, a shelf, a shutter, an old drinks cooler, a great fan turning over red light, a red 88, and 88 BODEGA in neon outside.

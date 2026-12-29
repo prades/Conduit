@@ -1878,7 +1878,9 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 1. ~~The challenges, the minimum, the discount, the shards.~~ *Built as drafted on "build the company challenges"; the numbers are the agent's.* To feel in play: are 8 cards the right minimum; 5% a level; is level 1 a match or two and level 5 about ten; MOTHERWALL's and HONEYBANE's level 1 (the slowest in the trial).
 2. ~~**A box pays for itself.** Measured 2026-12-28 with the shop's own buying and selling: a company's box (◆500) sold card by card brings ◆60 to ◆105 more than it cost, on main now; PACK 1's box and DOUBLE EIGHT's did the same before (◆588 for ◆500, ◆216 for ◆200, the company packs' session's measure) (a pack's four energy cards and four cards sell for about ◆98); with level 5's 25% off, ◆185 to ◆240. A sale at 6% of a card's price, not 10%, ends it at every level. ~~ **Answered (the owner, 2026-12-29, "Push yes"): 6%.** Built in `2026-12-29m`.
 3. ~~The dealer underground with repackaged packs.~~ *Interviewed in the Quests and Storyline session 2026-12-28 (NO REFUNDS and his cans, RE-FRESH), on its branch `claude/sharp-meitner-whvn59`.*
-4. OFFBRAND's four cards: who takes them (§5.3)? It sponsors nobody.
+4. OFFBRAND's four cards: who takes them (§5.4)? It sponsors nobody.
+5. **GEAR from the challenges** (2026-12-29, `CARD-REDESIGN.md` §5.3): three companies have too little gear for a pick of three at every level: ELSEWHERE (one to a level), KELVIN+CROSS (two), HONEYBANE (three, then two). Draft new gear for them (about 9, 5 and 3 pieces)?
+6. **The Casino's way of giving OFFBRAND's five** (GAMBLER, LUCKY DRAW, SLEIGHT, STACKED DECK, PROTOTYPE X): decided that it is the Casino's, not how. The card shop sells them until then.
 
 ## METAL's cards (2026-12-28, build `2026-11-17zq`, in the test chamber; `CARD-REDESIGN.md` §6.11)
 1. PLATES with a BLOCK, measured: about half the damage over a fight, a third with ASSEMBLY LINE. Not lowered. Right in your hands?

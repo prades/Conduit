@@ -187,7 +187,7 @@
         <li><a href="#overview">01 · The game</a><ol><li><a href="#loop">How a game goes</a></li><li><a href="#addresses">What an address gets</a></li></ol></li>
         <li><a href="#story">02 · The story</a><ol><li><a href="#story-circuit">The Circuit: decided</a></li><li><a href="#story-underground">The Underground: decided in part, almost nothing built</a></li></ol></li>
         <li><a href="#battles">03 · Card battles</a><ol><li><a href="#battles-start">How a battle starts</a></li><li><a href="#battles-stage">The battle stage</a></li><li><a href="#battles-turn">A round</a></li><li><a href="#battles-hand">The hand, energy and what things cost</a></li><li><a href="#battles-instinct">Instinct</a></li><li><a href="#battles-status">Statuses and combos</a></li><li><a href="#battles-elements">The element chart</a></li><li><a href="#battles-block">Blocks, and what cannot be blocked</a></li><li><a href="#battles-end">Winning, losing and RUN</a></li><li><a href="#battles-cube">Your part: the cube's options</a></li><li><a href="#battles-robots">What the robots do</a></li></ol></li>
-        <li><a href="#cards">04 · The cards</a><ol><li><a href="#cards-energy">Energy cards</a></li><li><a href="#cards-attack">Attack cards: Basic, Secondary, Ultimate</a></li><li><a href="#cards-tactic">Tactic cards</a></li><li><a href="#cards-team">TEAM cards</a></li><li><a href="#cards-resonance">RESONANCE cards</a></li><li><a href="#cards-equip">Equip cards</a></li><li><a href="#cards-decks">Decks and the deck gauge</a></li><li><a href="#cards-packs">Booster packs</a></li><li><a href="#cards-shop">The card shop</a></li><li><a href="#cards-sponsor">A deck's sponsor</a></li><li><a href="#cards-market">The card market: ratings and prices</a></li></ol></li>
+        <li><a href="#cards">04 · The cards</a><ol><li><a href="#cards-energy">Energy cards</a></li><li><a href="#cards-attack">Attack cards: Basic, Secondary, Ultimate</a></li><li><a href="#cards-tactic">Tactic cards</a></li><li><a href="#cards-team">TEAM cards</a></li><li><a href="#cards-resonance">RESONANCE cards</a></li><li><a href="#cards-equip">Gear (equip cards)</a></li><li><a href="#cards-decks">Decks and the deck gauge</a></li><li><a href="#cards-packs">Booster packs</a></li><li><a href="#cards-shop">The card shop</a></li><li><a href="#cards-sponsor">A deck's sponsor</a></li><li><a href="#cards-market">The card market: ratings and prices</a></li></ol></li>
         <li><a href="#circuit">05 · The Circuit</a><ol><li><a href="#circuit-robots">The robots</a></li><li><a href="#circuit-tutorial">The tutorial, beat by beat</a></li><li><a href="#circuit-prizes">Prizes: packs, wards and eggs</a></li><li><a href="#circuit-brak">Brak and GROUND</a></li><li><a href="#circuit-underground">The Underground and Side Quest, as far as built</a></li><li><a href="#circuit-designed">The rest of the Circuit: Designed, not built</a></li></ol></li>
         <li><a href="#betting">06 · Betting and prediction</a><ol><li><a href="#betting-built">What is built</a></li><li><a href="#betting-designed">What is designed, not built</a></li></ol></li>
         <li><a href="#world">07 · The facility</a><ol><li><a href="#world-floor">The hexagon floor and its areas</a></li><li><a href="#world-arena">The arena</a></li><li><a href="#world-below">The rooms beyond the floor</a></li><li><a href="#world-save">What is saved</a></li></ol></li>
@@ -549,7 +549,7 @@
         <tr><td><a href="#cards-energy">Energy cards</a></td><td>One for each element, and NEUTRAL. They pay for everything else.</td><td>Packs, the shop, your starting NEUTRAL.</td><td>In your deck. Dragged from the hand onto a follower, free. Given up outside a battle to evolve a follower.</td></tr>
         <tr><td><a href="#cards-attack">Attack cards</a></td><td>Each follower's own: MOVE, BASIC, SECONDARY, ULTIMATE and BLOCK.</td><td>They come with the follower and its form.</td><td>Never in the deck. In the follower's row every round. Paid in energy.</td></tr>
         <tr><td><a href="#cards-tactic">Tactic cards</a></td><td>MODIFY, ACTION and ACT TWICE cards a follower plays; <a href="#cards-team">TEAM</a> cards you play; <a href="#cards-resonance">RESONANCE</a> cards that last the battle.</td><td>A new game's twelve, packs, the shop.</td><td>In your deck. Drawn one a round. Paid in energy from the follower or the hand.</td></tr>
-        <tr><td><a href="#cards-equip">Equip cards</a></td><td>Worn by a follower or by you. The <a href="#cards-wards">wards</a> are equip cards.</td><td>Packs, the shop, a robot's first defeat (its ward).</td><td>Never in the deck. Slotted on the roster, on one creature at a time; they work while worn.</td></tr>
+        <tr><td><a href="#cards-equip">Gear</a> (equip cards)</td><td>Worn by a follower or by you. The <a href="#cards-wards">wards</a> are gear.</td><td>A <a href="#cards-sponsor">sponsor's challenges</a>; a robot's first defeat (its ward); OFFBRAND's five in the shop.</td><td>Never in the deck. Slotted on the roster, on one creature at a time; they work while worn.</td></tr>
         <tr><td><a href="#battles-cube">The cube's options</a></td><td>Your class's four.</td><td>With a class.</td><td>The cube's power points, by Instinct level.</td></tr>
       </table></div>
       <p><b>One card face.</b> Every card is drawn on the same face, read top to bottom: its type in a band (ATTACH, MODIFY, ACTION, ACT TWICE, TEAM, RESONANCE, WORN), its cost in a gem, its picture,
@@ -784,8 +784,8 @@
       <p class="muted"><b>Designed, not built:</b> a core RESONANCE card (open); a Technician's kind, equipment put on the battlefield (not thought through yet, the owner). A Brawler's kind, a buff on
         itself, was <b>removed</b> on 2026-12-11 before it was built (<code>docs/FIELD-SPELLS-DRAFT.md</code>).</p>
 
-      <h3 id="cards-equip">Equip cards</h3>
-      <p>Cards a follower wears: <span class="n" data-k="EQUIP.followerSlots">2</span> slots each, and <span class="n" data-k="EQUIP.playerSlots">2</span> for you. They are slotted on the roster and
+      <h3 id="cards-equip">Gear (equip cards)</h3>
+      <p>GEAR is their name on every screen since 2026-12-29; the code says equip. Cards a follower wears: <span class="n" data-k="EQUIP.followerSlots">2</span> slots each, and <span class="n" data-k="EQUIP.playerSlots">2</span> for you. They are slotted on the roster and
         work while worn. They never go in a deck. The game has <span class="n" data-k="Object.keys(EQUIP_CARDS).length">112</span>, in six rarities
         (<span class="n" data-k="EQUIP_RARITIES.map(function (r) { return r.label; }).join(&quot;, &quot;)">UNREFINED, REFINED, PRECISION, PROTOTYPE, LUSTROUS, CRYSTALLINE</span>).</p>
       <div class="tw"><table>
@@ -805,9 +805,9 @@
       </ul></div>
 
       <h4 id="cards-wards">The wards</h4>
-      <p>Equip cards that resist an element (the owner, 2026-12-11: “there should be equip cards that grant resistances to different elements”; “One per element”, “×0.7, stacks”, “Both”). Any follower
+      <p>Gear (equip cards) that resists an element (the owner, 2026-12-11: “there should be equip cards that grant resistances to different elements”; “One per element”, “×0.7, stacks”, “Both”). Any follower
         wears one. The elemental part of a hit of that element on it does ×<span class="n" data-k="DMG_RESIST">0.7</span>, on top of the element chart. Each is
-        <span class="n" data-k="EQUIP_RARITIES.find(function (r) { return r.id === EQUIP_WARD.rarity; }).label">REFINED</span>. The shop sells them as singles, and a robot's first defeat gives its element's ward (no pack has an equip card since 2026-12-23).
+        <span class="n" data-k="EQUIP_RARITIES.find(function (r) { return r.id === EQUIP_WARD.rarity; }).label">REFINED</span>. A robot's first defeat gives its element's ward, the only way to get one (the owner, 2026-12-29: “Keep them from robots”).
         <b>Implemented</b> (<code>tests/wards.js</code>); the names are the agent's, provisional.</p>
       <div class="chips">
         <span class="chip" style="--c:var(--red)"><span class="n" data-k="EQUIP_WARDS[0][1]">HEAT SHIELD</span> · FIRE</span>
@@ -872,7 +872,7 @@
         <li><b>PACKS:</b> a pack or a box. No starter deck is sold (the owner, 2026-12-19: “Not at all yet”). The two you did not pick will come free with RP, at
           <span class="n" data-k="STARTER.rp[0]">1100</span> and <span class="n" data-k="STARTER.rp[1]">1200</span> (“Free with RP advancement”). <b>Designed, not built:</b> RP is not built yet.
           A game that bought one keeps it.</li>
-        <li><b>SINGLES:</b> any card at all, at its price. Base values by rarity: ◆<span class="n" data-k="EQUIP_MARKET.values.unrefined">90</span> Unrefined,
+        <li><b>SINGLES:</b> any deck card, at its price, and OFFBRAND's five pieces of gear; no other gear (it comes from a <a href="#cards-sponsor">sponsor's challenges</a>). Base values by rarity: ◆<span class="n" data-k="EQUIP_MARKET.values.unrefined">90</span> Unrefined,
           ◆<span class="n" data-k="EQUIP_MARKET.values.refined">150</span> Refined, ◆<span class="n" data-k="EQUIP_MARKET.values.precision">250</span> Precision,
           ◆<span class="n" data-k="EQUIP_MARKET.values.prototype">350</span> Prototype, ◆<span class="n" data-k="EQUIP_MARKET.values.lustrous">500</span> Lustrous,
           ◆<span class="n" data-k="EQUIP_MARKET.values.crystalline">650</span> Crystalline. A tactic card's price moves with the market.</li>
@@ -888,7 +888,8 @@
         <li><b>Three challenges at a time,</b> <span class="n" data-k="REP.levels">5</span> levels a company. All three done: the next level and its three.</li>
         <li><b>They count</b> in every card battle against a robot, won or lost, and carry on to the next one. A FORFEIT counts for nothing, nor do the tutorial's battles.</li>
         <li><b>Each pays shards</b> by its level: ◆<span class="n" data-k="REP.pay[0]">10</span>, <span class="n" data-k="REP.pay[1]">20</span>, <span class="n" data-k="REP.pay[2]">30</span>, <span class="n" data-k="REP.pay[3]">40</span>, <span class="n" data-k="REP.pay[4]">50</span>.</li>
-        <li><b>Each level takes <span class="n" data-k="REP.off" data-f="pct">5%</span> off</b> that company's cards, gear, packs and boxes in the shop. A sale pays the same. Reputation is never lost.</li>
+        <li><b>Each level takes <span class="n" data-k="REP.off" data-f="pct">5%</span> off</b> that company's cards, packs and boxes in the shop. A sale pays the same. Reputation is never lost.</li>
+        <li><b>Each level gives you gear</b> (the owner, 2026-12-29: “Each level, pick 1 of 3”): one of <span class="n" data-k="GEAR_PICK.of">3</span> of that company's, kept for good; the ones you leave are gone for this save. Five picks a company and no more. It is how you get gear: the shop sells only OFFBRAND's five, until the Casino gives them. A company short of gear offers fewer.</li>
       </ul>
       <h3 id="cards-market">The card market: ratings and prices</h3>
       <p>The owner, 2026-12-06: “every time a battle takes place, if a certain card is used and the battle is won, then that card gets a bump. And the same way, other way around”; “an open stock market
@@ -1436,7 +1437,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-12-29z</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-12-29ac</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1559,7 +1560,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-12-29z (29 December 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-12-29ac (29 December 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded
