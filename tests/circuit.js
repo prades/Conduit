@@ -114,7 +114,7 @@ function onePage(query, post) {
             o.shopEquip = shopSinglesKeys().some(k => shopKind(k) === 'equip');
             const Q = mudpupState(); Q.startedAt = 0; Q.rewardAt = 0; Q.pupTook = 0; Q.pupAt = 0; Q.pupGot = '';
             o.rest0 = mudpupResting() === null; o.offer = circuitSudsTalk(q); o.offerChoices = (dialogueLines().find(l => l.key === 'suds:quest:offer') || {}).choices;
-            o.start = mudpupStart(q); o.startAgain = mudpupStart(q); const s = mudpupSpot(); o.spot = partyRoomCells('sd_west_hall').some(c => Math.hypot(c[0] - s[0], c[1] - s[1]) < 0.9) && !!mudpupResting(); o.objective = (mudpupObjective() || {}).title;
+            o.start = mudpupStart(q); o.startAgain = mudpupStart(q); const s = mudpupSpot(); o.spot = [].concat(partyRoomCells('sd_junction_ring_e'), partyRoomCells('sd_junction_ring_w')).some(c => Math.hypot(c[0] - s[0], c[1] - s[1]) < 0.9) && !!mudpupResting(); o.objective = (mudpupObjective() || {}).title;
             Q.pupTook = 0; Q.startedAt = 5; o.old = mudpupOn(); Q.rewardAt = 9; o.oldDone = mudpupOn(); Q.startedAt = 0; Q.rewardAt = 0; Q.pupTook = 1; o.questSave = JSON.stringify(facilitySaveCollect().quests.suds);
             o.insects = _fp.items.filter(i => i.fp === 'insect').length + typeof CIRCUIT_INSECTS;
             elementsHad = new Set(); o.pool2 = energyPackPool().indexOf('water') >= 0;
@@ -127,7 +127,7 @@ function onePage(query, post) {
         ok(/water/.test(r.save), 'the save keeps WATER had: ' + r.save); same(r.pool2, false, 'a save without it: none dealt');
         same(r.packEquip, '0/0,0/0,0/0', 'no equipment cards in any pack pool (DOUBLE EIGHT\'s pack the third, 2026-12-26)'); same(r.packRoll, '0,0,0', '300 rolls of each pack deal none'); same(r.shopEquip, true, 'the shop singles still sell equipment cards');
         same(r.offer + ':' + r.rest0, 'true:true', 'he offers the mission in talk, nothing lying there before'); same((r.offerChoices || []).join(), 'HELP SUDS,NOT NOW', 'the offer choices'); same(r.start + ':' + r.startAgain, 'true:false', 'taken, once');
-        same(r.spot, true, 'the big MUD PUP lies in the West Hall'); ok(/BIG MUD PUP/.test(r.objective), 'the quest box: ' + r.objective);
+        same(r.spot, true, 'the big MUD PUP comes out on Round Junction\'s walkway'); ok(/BIG MUD PUP/.test(r.objective), 'the quest box: ' + r.objective);
         same(r.old + ':' + r.oldDone, 'true:false', 'a save in the middle of the insects is on the new mission; one that had finished them is offered it'); ok(/pupTook/.test(r.questSave), 'saved: ' + r.questSave); same(r.insects, '0undefined', 'no insects');
     });
     check('THE CHALLENGE, TWO BARS (build 2026-11-17lg; the owner, 2026-12-18: "more like Pokémon [...] two different bars [...] the pictures of [...] the challengers"): the robot\'s bar (its picture, element and name; no line-up, prize or rating, the owner, 2026-12-18) and yours (the cube\'s picture, YOU, your squad), VS, nothing to press on them (the yes was given to its words: THE ROBOTS TALK FIRST, the owner, 2026-12-26: "already lock you into a fight"); a robot that led you out, CHALLENGES YOU!; shut, nothing up', () => {

@@ -100,7 +100,7 @@ function build() {
     let rect, c0, c1; if (horiz) { const y = j.a[1], sg = cy > y ? 1 : -1; rect = [Math.min(j.a[0], j.b[0]), Math.min(y, y + sg * BANK), Math.max(j.a[0], j.b[0]), Math.max(y, y + sg * BANK)]; c0 = y; c1 = y + sg * BANK; }
     else { const x = j.a[0], sg = cx > x ? 1 : -1; rect = [Math.min(x, x + sg * BANK), Math.min(j.a[1], j.b[1]), Math.max(x, x + sg * BANK), Math.max(j.a[1], j.b[1])]; c0 = x; c1 = x + sg * BANK; }
     ramps.push({ id: 'r_' + P + 'bank_' + (++nb), rooms: [P + d, P + w], shape: 'slope', between_levels: [hi, lo], descends_toward: P + w, position_status: 'placed', zone: { rect: rect.map(v => Math.round(v * G)), axis: horiz ? 'y' : 'x', c0: Math.round(c0 * G), c1: Math.round(c1 * G) } }); }
-  for (const v of VALVES) props.push({ id: P + v.id, room: P + v.room, shape: 'rect', rect: v.r.map(t => Math.round(t * G)), status: 'placed', kind: v.kind, note: v.note });   // (a piece of the approved kit: js/propsprites.js PS_FAMILY, docs/SEWER-PROPS.md §10)
+  for (const v of VALVES) props.push({ id: P + v.id, room: P + v.room, shape: 'rect', rect: v.r.map(t => Math.round(t * G)), status: 'placed', kind: v.kind, ...(v.flux ? { flux: v.flux } : {}), note: v.note });   // (a piece of the approved kit: js/propsprites.js PS_FAMILY, docs/SEWER-PROPS.md §10)
   // THE LAMPS (the owner, 2026-11-22, of the dungeon in the Sewers' new look, which hangs a lamp where the map has a light: "Add the lights at least please"): a light a little inside every wall of
   // a walked room that is 4 tiles long or more, one every 7 tiles along it. The 3D look hangs its lamp on the wall nearest each (view3d/sewerdress.js); the 2D game draws the light's glow. How many,
   // how far apart and their colour are the agent's, provisional.

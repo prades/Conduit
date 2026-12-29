@@ -325,6 +325,7 @@ const SEWER_DUNGEON_MAP = {
         {"id":"sd_clinic_cabinet","room":"sd_ne_offices","shape":"rect","rect":[1190,50,1230,70],"status":"placed","kind":"ward_cabinet","note":"STAND's medicine cabinet"},
         {"id":"sd_clinic_bed","room":"sd_ne_offices","shape":"rect","rect":[1250,50,1290,70],"status":"placed","kind":"ward_bed","note":"STAND's bed, made"},
         {"id":"sd_norefunds","room":"sd_sw_storage","shape":"rect","rect":[370,790,390,810],"status":"placed","kind":"refresh_machine","note":"NO REFUNDS, the canteen's old vending machine: buys your cards, sells RE-FRESH cans"},
+        {"id":"sd_pup_flask","room":"sd_junction_ring_w","shape":"rect","rect":[850,1130,870,1150],"status":"placed","kind":"hazard_explosive","flux":{"range":2},"note":"an explosive flask beside the pool, where the big MUD PUP climbs out"},
         {"id":"sd_norefunds_crate","room":"sd_sw_storage","shape":"rect","rect":[350,790,370,810],"status":"placed","kind":"crate","note":"a crate beside him"}
     ],
     stations: [

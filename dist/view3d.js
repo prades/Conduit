@@ -30317,6 +30317,7 @@ const VIEW3D_GAME = (0, eval)(`({
   get noRefunds() { return typeof norefundsView === "function" ? norefundsView() : null; },   // (NO REFUNDS, the vending machine: how lit he is and his mood, js/norefunds.js)
   noRefundsBits() { return { src: nrSrc, moods: NR_MOODS, ticker: () => norefundsTicker(10), flavours: NR_CANS.map(c => c.concat(norefundsCanOut(c[0]))) }; },
   get carrierDoor() { return typeof circuitDoor === "function" ? circuitDoor() : null; },   // (THE CARRIERS' DOOR: js/circuit.js)
+  get pupFree() { return typeof mudpupFree === "function" && mudpupFree(); },   // (beaten: the big MUD PUP swims with the small ones)
   get mudpup() { return typeof mudpupResting === "function" ? mudpupResting() : null; },   // (THE BIG MUD PUP lying there, while SUDS's mission is on: js/mudpup.js)
   get clinic() { return typeof clinicView === "function" ? clinicView() : null; },   // (HIT and STAND, the mechanic and the medic: js/clinic.js)
   fluxPlace(id) { const s = typeof fluxObject === "function" ? fluxObject(id) : null; return s && typeof fluxPlace === "function" ? fluxPlace(s) : null; }, get fluxStamp() { return typeof _fp !== "undefined" && _fp ? _fp.fluxStamp || 0 : 0; }, get fluxMoves() { return typeof _fp !== "undefined" && _fp && _fp.moved ? _fp.moved.length : 0; },   // FLUX MOVE ON THE HEXES (js/fluxmove.js): where a movable prop stands now, for the view to place it (view3d/gameview.js fluxSync)
@@ -34428,6 +34429,9 @@ function buildLabFloor(lab, P0, how) {
                 lf.g.position.x = lf.s * k * lf.slide; };
     }
     for (const r of rails) {
+        const holes = (live && how.railHoles && how.railHoles[r.room]) || [], rmx = (r.w.a[0] + r.w.b[0]) / 2, rmy = (r.w.a[1] + r.w.b[1]) / 2;
+        if (r.w.L < 3 && holes.some(q => Math.hypot(rmx - q[0], rmy - q[1]) < q[2]))
+            continue;
         const w = r.w, gp = new T.Group(), RH = 0.62, n = Math.max(1, Math.round(w.L));
         let zIn = -1e9, zOut = -1e9;
         for (let i = 0; i < n; i++) {
@@ -34455,6 +34459,19 @@ function buildLabFloor(lab, P0, how) {
                 }
             spans.push([q, w.L]);
         }
+        if (w.L < 3)
+            for (const q of holes)
+                for (const [e, d] of [[0, -1], [w.L, 1]]) {
+                    const [ex, ey] = at(e);
+                    if (Math.hypot(ex - q[0], ey - q[1]) > q[2] + 0.55 || Math.hypot(ex - q[0], ey - q[1]) > Math.hypot(rmx - q[0], rmy - q[1]))
+                        continue;
+                    for (const [y, th] of [[RH, 0.05], [RH * 0.5, 0.03]]) {
+                        const L = y === RH ? 0.34 : 0.2, [px, pz] = at(e + d * L * 0.42), b = new T.Mesh(new T.BoxGeometry(L, th, th), P0.frame);
+                        b.rotation.set(0, -Math.atan2(w.u[1], w.u[0]), -d * 0.75, 'YXZ');
+                        b.position.set(px, z + y - L * 0.33, pz);
+                        gp.add(b);
+                    }
+                }
         for (const c of cuts)
             if (c[1] < w.L) {
                 const m = (c[0] + c[1]) / 2;
@@ -34687,6 +34704,7 @@ function buildLabFloor(lab, P0, how) {
                     bowl.userData.dynamic = true;
                     rooms[ROUND.nest].g.add(bowl);
                     sewer.bowl = bowl;
+                    sewer.round = { C: ROUND.C, RI: r0, rim, yAt };
                 }
             }
             for (const [room, q] of by2) {
@@ -51677,7 +51695,7 @@ function view3dMudPups(T, o) {
             o.wrap(holder);
         return { S, m, holder, pos };
     }
-    function bend(u) { const { S, pos } = u.b, A = pos.array, P = S.P, a = u.sway, f = u.stroke, br = 1 + 0.018 * sin(u.ph * 0.31), cA = cos(u.ph2), sA = sin(u.ph2), wl = (u.P.wy - u.y) / SIZE - 0.02, tuck = u.tuck; for (let i = 0, k = 0; k < A.length; i++, k += 3) {
+    function bend(u) { const { S, pos } = u.b, A = pos.array, P = S.P, a = u.sway, f = u.stroke, br = 1 + 0.018 * sin(u.ph * 0.31), cA = cos(u.ph2), sA = sin(u.ph2), wl = (u.P.wy - u.y) / (u.sc || SIZE) - 0.02, tuck = u.tuck; for (let i = 0, k = 0; k < A.length; i++, k += 3) {
         const x = P[k], y = P[k + 1], z = P[k + 2], w = S.fin[i], t = S.tail[i], sd = x > 0 ? 1 : -1;
         A[k] = x * br + a * t * sin(u.ph + z * 2.6) + 0.014 * a * 6 * (z > 0.2 ? sin(u.ph + 1.2) * (z - 0.2) : 0);
         A[k + 1] = y + (w ? w * f * max(0, sA * sd) * 0.16 : 0);
@@ -51863,12 +51881,12 @@ function view3dMudPups(T, o) {
                 u.under = mix(u.under, u.dip < 0 ? 1 : 0, 0.03 * k);
             }
             if (u.st !== 'up')
-                u.y = swimY(P) - 0.30 * u.under + 0.014 * sin(u.ph * 0.5);
+                u.y = P.wy - 0.257 * (u.sc || SIZE) - 0.30 * u.under * (u.sc ? 1.6 : 1) + 0.014 * sin(u.ph * 0.5);
             u.wake -= k * u.v;
             if (u.wake < 0) {
                 u.wake = 34;
                 if (u.under < 0.7)
-                    ring(u.x + sin(u.a) * 0.18, P.wy, u.z + cos(u.a) * 0.18, 0.62, 0.42);
+                    ring(u.x + sin(u.a) * 0.18, P.wy, u.z + cos(u.a) * 0.18, u.sc ? 1.0 : 0.62, 0.42);
             }
         }
         else if (u.st === 'up') {
@@ -52001,11 +52019,19 @@ function view3dMudPups(T, o) {
             }
         } WG.attributes.position.needsUpdate = true; wall.position.set(x, y + 0.02, z); WG.attributes.color.needsUpdate = true; }
         function pose(u, f0) {
-            const P = u._pup, e = P ? f0 - P.t0 : 0, A = b.pos.array, H = HUE[P ? P.el : 'toxic'] || HUE.ground, burp = f0 - (Number.isFinite(u._pupBurp) ? u._pupBurp : -1e9);
+            let P = u._pup;
+            if (P && P.kind === 'dizzy')
+                P = null;
+            const e = P ? f0 - P.t0 : 0, A = b.pos.array, H = HUE[P ? P.el : 'toxic'] || HUE.ground, burp = f0 - (Number.isFinite(u._pupBurp) ? u._pupBurp : -1e9);
             let up = 0, pitch = 0, flat = 0, sway = 0.05, stroke = 0.25, sink = 0, wave = -1, swell = 0;
             if (u.resting) {
                 sway = 0.03;
                 stroke = 0;
+                if (u.st === 'up' || u.st === 'in') {
+                    sway = 0.13;
+                    stroke = 1.5;
+                    pitch = WAY.pitch;
+                }
             }
             if (P && P.kind === 'flop') {
                 const c = ss(0, 10, e), a = cl((e - 10) / 24, 0, 1), l = e - 34;
@@ -52040,7 +52066,7 @@ function view3dMudPups(T, o) {
                 stroke = 1.6;
                 sway = 0.2;
             }
-            const bu = burp >= 0 && burp < 40 ? Math.exp(-burp / 12) * sin(burp * 0.55) : 0, ph = f0 * (u.resting ? 0.03 : 0.06), cA = cos(ph * 1.4), sA = sin(ph * 1.4), kick = 0.5 + 0.5 * sin(f0 * 0.05) * sin(f0 * 0.021), px = 0.16 * sin(f0 * 0.017), pz = 0.12 * sin(f0 * 0.011) - 0.06;
+            const bu = burp >= 0 && burp < 40 ? Math.exp(-burp / 12) * sin(burp * 0.55) : 0, ph = f0 * (u.resting ? (u.st === 'out' ? 0.03 : 0.1) : 0.06), cA = cos(ph * 1.4), sA = sin(ph * 1.4), kick = 0.5 + 0.5 * sin(f0 * 0.05) * sin(f0 * 0.021), px = 0.16 * sin(f0 * 0.017), pz = 0.12 * sin(f0 * 0.011) - 0.06;
             for (let i = 0, k = 0; k < A.length; i++, k += 3) {
                 const x = S.P[k], y = S.P[k + 1], z = S.P[k + 2], w = S.fin[i], t = S.tail[i], q = belly[i], sd = x > 0 ? 1 : -1, near = q * Math.exp(-((x - (x > 0 ? 0.24 : -0.24) - px * 0.2) ** 2 + (z - pz) ** 2) / 0.02) * kick * 0.07;
                 A[k] = x * (1 + (0.34 + 0.35 * swell) * q + 0.12 * bu * q + 0.35 * flat * (y < 0.4 ? 1 : 0.4)) + sway * t * sin(ph * 1.6 + z * 2.6) + sd * near;
@@ -52080,18 +52106,172 @@ function view3dMudPups(T, o) {
             if (W.instanceColor)
                 W.instanceColor.needsUpdate = true;
             b.holder.rotation.x = -pitch;
+            b.holder.rotation.z = u.dizzy || (u._pup && u._pup.kind === 'dizzy') || u._pupDizzy ? 0.16 * sin(f0 * 0.07) : 0;
             return { up: up - sink * 1.7, bu };
         }
         bigs.push([b.holder, W, wall, pud]);
         return { holder: b.holder, mud: W, pose, setFloor(y) { b.floor = y; } };
     }
+    const JP = pods.find(P => P.d.water === 'sd_junction_nest_water') || null, RD = JP && o.world.sewer && o.world.sewer.round, BX = -204, BIG = 1.75, WAY = { x: 0, y: 0, z: 0, ang: 0, pitch: 0 };
+    let edge = 0;
+    if (RD) {
+        for (let d = 0; d < RD.RI; d += 0.05)
+            if (RD.yAt(d) < JP.wy)
+                edge = d;
+    }
+    const DX = RD ? BX - RD.C[0] : 0, lane = edge > abs(DX) ? Math.sqrt(edge * edge - DX * DX) : edge;
+    const floorAt = d => d < RD.RI ? RD.yAt(d) : RD.rim, under = z => floorAt(hypot(DX, max(0, z))), IN = lane - 2.4;
+    function way2(a) {
+        if (!RD || a.st === 'down')
+            return null;
+        const end = a.y - RD.C[1], t = a.st === 'out' ? 1 : a.t;
+        let d = end, y, turned = 0, k = 1;
+        if (a.st === 'up') {
+            k = cl(t / 0.92, 0, 1);
+            k = cl(k - 0.7 * sin(k * 8 * PI) / (8 * PI), 0, 1);
+            d = mix(IN, end, k);
+        }
+        else if (a.st === 'in') {
+            turned = ss(0, 0.42, t);
+            const q = cl((t - 0.42) / 0.58, 0, 1);
+            d = mix(end, IN, q * q * (1.6 - 0.6 * q));
+        }
+        const lo = under(d), dip = JP.wy - 1.25, in2 = 1 - ss(IN, lane - 0.4, d);
+        y = mix(lo, min(lo, dip), in2);
+        const s = (under(d + 0.9) - under(d - 0.9)) / 1.8;
+        WAY.x = BX;
+        WAY.z = RD.C[1] + d;
+        WAY.y = y + 0.02;
+        WAY.ang = turned * PI;
+        WAY.pitch = Math.atan(s) * (turned > 0.5 ? -1 : 1) + (a.st === 'up' ? 0.12 * sin(t * 8 * PI) * (1 - t) : 0);
+        WAY.d = d;
+        return WAY;
+    }
+    let shade = null, sploshed = false, bub = 0, wet = '';
+    function splosh() {
+        if (sploshed || !RD)
+            return;
+        sploshed = true;
+        const P = [], I = [], C2 = [], dark = new T.Color(), H = (x, z) => floorAt(hypot(x - RD.C[0], z - RD.C[1])) + 0.022;
+        let s0 = 41;
+        const r = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;
+        const blot = (cx, cz, rx, rz, amp, c, up) => {
+            const A = 34, B = 7, b0 = P.length / 3, p1 = r() * 6, p2 = r() * 6, p3 = r() * 6;
+            for (let j = 0; j <= B; j++)
+                for (let i = 0; i < A; i++) {
+                    const a = i / A * TAU, w = 1 + amp * (0.5 * sin(a * 3 + p1) + 0.35 * sin(a * 7 + p2) + 0.3 * sin(a * 11 + p3)), k = j / B * w, x = cx + cos(a) * rx * k, z = cz + sin(a) * rz * k;
+                    P.push(x, H(x, z) + up, z);
+                    dark.set(c).multiplyScalar(0.9 + 0.2 * r()).convertSRGBToLinear();
+                    C2.push(dark.r, dark.g, dark.b);
+                }
+            for (let j = 0; j < B; j++)
+                for (let i = 0; i < A; i++) {
+                    const a = b0 + j * A + i, b = b0 + j * A + (i + 1) % A, c2 = a + A, d = b + A;
+                    I.push(a, b, c2, b, d, c2);
+                }
+        };
+        const z0 = RD.C[1];
+        blot(BX, z0 + (lane + 10.6) / 2, 1.4, (10.6 - lane) / 2, 0.32, '#4a3520', 0);
+        blot(BX, z0 + 10.2, 1.9, 1.05, 0.34, '#4a3520', 0.004);
+        for (const e of [-1, 1])
+            blot(BX + e * 0.7, z0 + (lane + 9.2) / 2, 0.15, (8.4 - lane) / 2, 0.3, '#33240f', 0.012);
+        blot(BX + 0.1, z0 + 10.2, 1.0, 0.5, 0.4, '#5f4728', 0.012);
+        for (let i = 0; i < 16; i++) {
+            const a = r() * TAU, d = 2.2 + r() * 1.7, x = BX + cos(a) * d, z = z0 + 9.6 + sin(a) * d * 0.7;
+            if (hypot(x - RD.C[0], z - z0) > 11.3 || hypot(x - RD.C[0], z - z0) < edge + 0.3)
+                continue;
+            const q = 0.08 + r() * 0.2;
+            blot(x, z, q * 1.2, q, 0.35, '#4a3520', 0.002);
+        }
+        const g = new T.BufferGeometry();
+        g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+        g.setAttribute('color', new T.Float32BufferAttribute(C2, 3));
+        g.setIndex(I);
+        g.computeVertexNormals();
+        {
+            const N = g.attributes.normal;
+            for (let i = 0; i < N.count; i++)
+                if (N.getY(i) < 0)
+                    N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i));
+        }
+        const m = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+        m.receiveShadow = true;
+        m.userData.noInk = true;
+        if (o.tag)
+            o.tag(m);
+        const room = o.world.rooms.sd_junction_nest;
+        (room && room.g ? room.g : o.scene).add(m);
+        if (o.wrap)
+            o.wrap(m);
+        out3.splosh = m;
+    }
+    const out3 = {};
+    function lurk(q, k, f0) {
+        if (!RD)
+            return;
+        splosh();
+        if (!shade) {
+            const g = new T.CircleGeometry(1, 32).rotateX(-PI / 2);
+            shade = new T.Mesh(g, new T.MeshBasicMaterial({ color: 0x04141a, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
+            shade.userData.noInk = true;
+            shade.renderOrder = 30;
+            if (o.tag)
+                o.tag(shade);
+            o.scene.add(shade);
+            if (o.wrap)
+                o.wrap(shade);
+        }
+        const on = !!q && q.st === 'down' && JP.on;
+        shade.visible = on;
+        if (on) {
+            const p = q.w, a = f0 * mix(0.008, 0.016, p), r = mix(edge * 0.45, 0.7, p), cz = RD.C[1] + mix(0, lane - 1.9, ss(0.1, 0.95, p)), x = mix(RD.C[0], BX, p) + cos(a) * r, z = cz + sin(a) * r * 0.8;
+            shade.position.set(x, JP.wy + 0.03, z);
+            shade.rotation.y = -a;
+            const s = mix(0.85, 1.25, p);
+            shade.scale.set(0.62 * s, 1, 1.45 * s);
+            shade.material.opacity = 0.22 + 0.36 * p;
+            bub -= k;
+            if (bub < 0) {
+                bub = mix(34, 5, p) * (0.6 + 0.8 * R());
+                const bx = x + (R() - 0.5) * 1.1, bz = z + (R() - 0.5) * 1.3;
+                ring(bx, JP.wy, bz, 0.12 + 0.34 * R(), 1.1);
+                if (R() < 0.35 + 0.5 * p && drops.length < ND)
+                    drops.push({ x: bx, y: JP.wy + 0.02, z: bz, vx: 0, vz: 0, vy: 0.012 + 0.02 * R(), r: 0.02 + 0.03 * R(), wy: JP.wy });
+            }
+        }
+        const st = q ? q.st : '';
+        if ((st === 'up' || st === 'in') && JP.on) {
+            const W = way2(q), key = st + q.t0;
+            const cross = st === 'up' ? W.d > lane - 1.6 : W.d < lane + 0.5 && q.t > 0.5;
+            if (cross && wet !== st) {
+                wet = st;
+                splash(BX, JP.wy, RD.C[1] + lane - 0.7, st === 'in' ? 34 : 26, 1.5);
+            }
+            if (R() < 0.12 * k)
+                ring(BX + (R() - 0.5) * 2, JP.wy, RD.C[1] + lane - 0.5 - R(), 0.6, 0.6);
+        }
+        else if (st !== 'up' && st !== 'in')
+            wet = '';
+    }
+    function free(on) {
+        if (!JP || !!on === JP.pups.some(u => u.sc))
+            return;
+        if (on) {
+            const c = JP.best[floor(R() * JP.best.length)];
+            JP.pups.push({ id: 'stripes', sc: BIG, P: JP, b: null, x: c[0], z: c[1], a: R() * TAU, ph: 0, ph2: 0, sway: 0.1, stroke: 0.4, st: 'swim', t: 0, way: null, lane: 3, dip: 900, under: 0, wake: 0, y: 0, pitch: 0, tuck: 1, v: 0.7 });
+        }
+        else
+            JP.pups = JP.pups.filter(u => { if (u.sc && u.b)
+                u.b.holder.visible = false; return !u.sc; });
+    }
     let was = null, showing = false;
     const hide = () => { if (!showing)
-        return; showing = false; for (const P of pods)
+        return; showing = false; if (shade)
+        shade.visible = false; for (const P of pods)
         for (const u of P.pups)
             if (u.b)
                 u.b.holder.visible = false; ringM.count = dropM.count = 0; };
-    function tick(f0, you) {
+    function tick(f0, you, quest) {
         const k = was === null ? 1 : cl(f0 - was, 0, 4);
         was = f0;
         let any = false;
@@ -52106,6 +52286,8 @@ function view3dMudPups(T, o) {
         }
         showing = true;
         let n = 0;
+        if (JP)
+            lurk(quest, k, f0);
         for (const P of pods) {
             if (P.on && k) {
                 P.till -= k;
@@ -52141,7 +52323,10 @@ function view3dMudPups(T, o) {
                 u.b.m.castShadow = land;
                 h.position.set(u.x, u.y, u.z);
                 h.rotation.set(-u.pitch, u.a, land ? 0 : 0.05 * sin(u.ph * 0.5));
-                h.scale.set(SIZE * (1 + 0.02 * u.sq), SIZE * (1 - 0.03 * u.sq), SIZE);
+                {
+                    const sc = u.sc || SIZE;
+                    h.scale.set(sc * (1 + 0.02 * u.sq), sc * (1 - 0.03 * u.sq), sc);
+                }
                 if (k)
                     bend(u);
             }
@@ -52183,7 +52368,7 @@ function view3dMudPups(T, o) {
         dropM.instanceMatrix.needsUpdate = true;
         return n;
     }
-    return { tick, pods, climb, hide, big, rest, tris: 3398 };
+    return { tick, pods, climb, hide, big, rest, free, way: way2, quest: out3, get shade() { return shade; }, edge, tris: 3398 };
 }
 ;
 /* view3d/norefundsbody.js */
@@ -54252,7 +54437,15 @@ const GAMEVIEW = (function () {
     const SHADOWS = state.shadows;
     let lowWas = null;
     const CORE = view3dCore({ canvas, state, map, dK: 0.008 }), { scene, ctx: look, tagInk, mergeRigid, antBody } = CORE;
-    const world = CORE.buildWorld(map.lab, { live: true, railCuts: { sd_central_walk_e: [[8, 10], [25, 27]] } });
+    const PUP_RING = [[-204.0, 306.1, 1.75], [-198.6, 302.1, 0.7], [-214.9, 301.2, 0.7], [-211.6, 290.0, 0.7]], PUP_HOLES = { sd_junction_ring_w: PUP_RING, sd_junction_ring_e: PUP_RING, sd_junction_nest: PUP_RING };
+    const world = CORE.buildWorld(map.lab, { live: true, railCuts: { sd_central_walk_e: [[8, 10], [25, 27]] }, railHoles: PUP_HOLES });
+    {
+        const RW = 'sd_junction_ring_w', RE = 'sd_junction_ring_e';
+        for (const G of world.groups)
+            for (const L of new Set([G.hide].concat(G.hides || [])))
+                if (L && L.includes(RW) !== L.includes(RE))
+                    L.push(L.includes(RW) ? RE : RW);
+    }
     const LOW = GM.camLow ? view3dLowCam() : null;
     if (LOW) {
         CORE.inkU.dK.value = LOWCAM.dK;
@@ -55554,6 +55747,7 @@ const GAMEVIEW = (function () {
             if (H)
                 heldPose(b, H);
             ATT.body(f, d.id, b, f0);
+            muddy(f, b);
             shown.add(f);
             return true;
         }
@@ -55580,8 +55774,90 @@ const GAMEVIEW = (function () {
             if (H)
                 heldPose(b, H);
         }
+        muddy(f, b);
         shown.add(f);
         return true;
+    }
+    let mudM = null;
+    function muddy(f, b) {
+        if (!f.muddy) {
+            if (b.mud)
+                for (const m of b.mud)
+                    m.visible = false;
+            return;
+        }
+        if (b.mud) {
+            for (const m of b.mud)
+                m.visible = true;
+            return;
+        }
+        b.mud = [];
+        if (!mudM) {
+            mudM = new T.MeshToonMaterial({ color: lin('#5a4026'), gradientMap: look.grad || null, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+        }
+        const h = b.holder;
+        h.updateMatrixWorld(true);
+        const parts = [];
+        h.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry.attributes.position)
+            return; for (let p = o; p && p !== h; p = p.parent)
+            if (!p.visible)
+                return; parts.push(o); });
+        const box = new T.Box3();
+        for (const o of parts)
+            box.expandByObject(o);
+        const c = box.getCenter(new T.Vector3()), s = box.getSize(new T.Vector3()), R = Math.max(s.x, s.y, s.z), ray = new T.Raycaster(), on = new Map(), N = new T.Vector3(), Z0 = new T.Vector3(0, 0, 1), Q = new T.Quaternion();
+        let seed = 77;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        for (let i = 0; i < 15; i++) {
+            const a = i * 2.4 + rnd() * 0.5, e = -0.05 + 0.85 * rnd(), dir = new T.Vector3(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e));
+            ray.set(c.clone().add(new T.Vector3(0, (rnd() - 0.35) * s.y * 0.35, 0)).addScaledVector(dir, R * 2), dir.clone().negate());
+            ray.far = R * 2.2;
+            const q = ray.intersectObjects(parts, false)[0];
+            if (!q || !q.face)
+                continue;
+            N.copy(q.face.normal).transformDirection(q.object.matrixWorld);
+            if (N.dot(dir) < 0)
+                N.negate();
+            const r = R * (0.055 + 0.065 * rnd()), n = 14, P = [], I = [], w1 = rnd() * 6, w2 = rnd() * 6;
+            P.push(0, 0, r * 0.16);
+            for (let j = 0; j < n; j++) {
+                const t = j / n * Math.PI * 2, k = r * (0.78 + 0.22 * Math.sin(t * 3 + w1) + 0.14 * Math.sin(t * 5 + w2));
+                P.push(Math.cos(t) * k, Math.sin(t) * k * 1.15, -r * 0.05);
+                I.push(0, 1 + j, 1 + (j + 1) % n);
+            }
+            const g = new T.BufferGeometry();
+            g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+            g.setIndex(I);
+            Q.setFromUnitVectors(Z0, N);
+            g.applyMatrix4(new T.Matrix4().compose(q.point.clone().addScaledVector(N, R * 0.006), Q, new T.Vector3(1, 1, 1)));
+            g.applyMatrix4(new T.Matrix4().copy(q.object.matrixWorld).invert());
+            g.computeVertexNormals();
+            if (!on.has(q.object))
+                on.set(q.object, []);
+            on.get(q.object).push(g);
+        }
+        for (const [o, L] of on) {
+            let nv = 0;
+            const P = [], NN = [], I = [];
+            for (const g of L) {
+                P.push(...g.attributes.position.array);
+                NN.push(...g.attributes.normal.array);
+                I.push(...Array.from(g.index.array, v => v + nv));
+                nv += g.attributes.position.count;
+            }
+            const G = new T.BufferGeometry();
+            G.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+            G.setAttribute('normal', new T.Float32BufferAttribute(NN, 3));
+            G.setIndex(I);
+            const m = new T.Mesh(G, mudM);
+            m.userData.noInk = true;
+            m.renderOrder = 3;
+            m.layers.mask = o.layers.mask;
+            o.add(m);
+            if (LOW)
+                LOW.wrap(m);
+            b.mud.push(m);
+        }
     }
     const DUMMY_SWAY = { amp: 0.3, ease: 16, rate: 0.42, frames: 70 };
     function dummy(a, f0, hp) { try {
@@ -55793,10 +56069,17 @@ const GAMEVIEW = (function () {
             }
             const to = Math.atan2(fx, fy);
             b.ang = b.ang === null ? to : b.ang + Math.atan2(Math.sin(to - b.ang), Math.cos(to - b.ang)) * 0.16;
+            const W = a.resting ? PUPS.way(a) : null;
+            if (W)
+                b.ang = W.ang;
             b.B.setFloor(GM.liftPx(a.x, a.y) / UPX);
             stand(b, a.x, a.y, 0, PUP_BIG);
             const q = b.B.pose(a, f0);
             b.holder.position.y += q.up;
+            if (W) {
+                b.holder.position.set(W.x, W.y + q.up, W.z);
+                b.holder.rotation.y = W.ang;
+            }
             b.top = 74;
             if (!a.resting)
                 shown.add(a);
@@ -55840,7 +56123,8 @@ const GAMEVIEW = (function () {
                 pupsMake();
             pupYou[0] = GM.player.visualX;
             pupYou[1] = GM.player.visualY;
-            stats.pups = PUPS.tick(f0, pupYou);
+            PUPS.free(GM.pupFree);
+            stats.pups = PUPS.tick(f0, pupYou, GM.mudpup);
         }
         catch (e) {
             bad.add('mudpups');
@@ -56352,7 +56636,7 @@ const GAMEVIEW = (function () {
             noRefunds(GM.noRefunds);
             mudPups(f0);
             const BP = GM.mudpup;
-            if (BP && onWorld(BP.x, BP.y))
+            if (BP && BP.st !== 'down' && !battling() && onWorld(BP.x, BP.y))
                 bigPup(BP, f0);
         }
         ATT.draw(f0, shown);

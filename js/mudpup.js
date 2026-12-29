@@ -5,10 +5,12 @@
 // GROUND, the BURP is TOXIC, the WAVE is WATER; which it does next nobody knows.
 // it replaces the six insects (2026-12-23) and their equipment card altogether.
 // It is an animal: no robot, no deck, no cards. It takes an enemy's turn in the card battle like any other (js/cardbattle.js _cbNextFoe, BY SPEED), and what it does in that turn is here. The fish that swim are scenery
-// (view3d/mudpups.js); this one's body is theirs, bigger. THE AGENT'S, PROVISIONAL: every number below, its room, SUDS's words, which attack is which element, the statuses they leave, which class when two are equally few, the follower's having no element.
-const MUDPUP = { name: "MUD PUP", els: ["ground", "water", "toxic"], of: { flop: "ground", burp: "toxic", wave: "water" }, names: { flop: "BELLY FLOP", burp: "MUD BURP", wave: "GIANT WAVE" }, status: { ground: "slow", water: "soak", toxic: "poison" }, room: "sd_west_hall", at: [0.5, 0.5], near: 2.8, away: 5,
-    hp: 3.4, flop: 1.3, leap: 3, splash: 0.5, burp: 0.9, burpAt: 2, hard: 0.10, slow: 240, slowK: 0.5, waveAt: 3, waveRest: 2, wave: 0.7, push: 2, t: { flop: 66, land: 34, burp: 60, spew: 26, wave: 116, crest: 50, run: 60, beat: 26 } };
-const _mp = { foe: null, r: null, asked: false, spot: undefined, egg: null, over: 0 };
+// (view3d/mudpups.js); this one's body is theirs, bigger. THE AGENT'S, PROVISIONAL: every number below, where it comes out, how long you wait and how long it lies there, SUDS's words, which attack is which element, the statuses they leave, which class when two are equally few, the follower's having no element.
+const MUDPUP = { name: "MUD PUP", els: ["ground", "water", "toxic"], of: { flop: "ground", burp: "toxic", wave: "water" }, names: { flop: "BELLY FLOP", burp: "MUD BURP", wave: "GIANT WAVE", dizzy: "DIZZY" }, status: { ground: "slow", water: "soak", toxic: "poison" }, spot: [-204, 308], bulk: [-205.5, 306.5, -202.5, 309.5],   // (where it lies out of the water, across Round Junction's south walkway, and the floor it blocks: tiles)
+    near: 8, wait: 600, out: 1500, up: 240, land: 150, back: 150, tapped: 10, blast: 6, fuse: 45,   // (frames and tiles: how near you wait and how long; how long it lies there; its climb, where in it it reaches the walkway, and its way back in; how near a tap; how near the flask, and how long after it)
+   
+    hp: 3.4, flop: 1.3, leap: 3, splash: 0.5, burp: 0.9, burpAt: 2, hard: 0.10, slow: 240, slowK: 0.5, waveAt: 3, waveRest: 2, wave: 0.7, push: 2, t: { dizzy: 60, flop: 66, land: 34, burp: 60, spew: 26, wave: 116, crest: 50, run: 60, beat: 26 } };
+const _mp = { foe: null, r: null, egg: null, over: 0, st: "down", t0: 0, w: 0, dizzy: false };   // (st: down in the water, up climbing out, out across the walkway, in going back; w: how long you have waited)
 function _mpF() { return typeof frame !== "undefined" ? frame : 0; }
 // ── ITS BATTLE ──
 function mudpupIs(a) { return !!a && !!a.mudpup; }
@@ -39,7 +41,12 @@ function _mpLand(a, prey) {
 }
 // ITS TURN (js/cardbattle.js _cbNextFoe, after what holds it was asked): one of its three attacks; false: nothing reaches: it walks, as any enemy
 function mudpupTurn(T, a, prey) {
-    if (!mudpupIs(a)) return false; const f0 = _mpF(), kind = mudpupPick(a, prey); if (!kind) return false; const P = { kind, el: MUDPUP.of[kind], t0: f0, x0: a.x, y0: a.y, x1: a.x, y1: a.y, prey };
+    if (!mudpupIs(a)) return false;
+    if (a._pupDizzy) {   // (THE FLASK set off beside its pool: "MUD PUP: dizzy at first", it misses its first turn)
+        a._pupDizzy = false; T.pup = a._pup = { kind: "dizzy", el: "ground", t0: _mpF(), x0: a.x, y0: a.y, x1: a.x, y1: a.y, prey, done: true }; a.attackCooldown = 1e6; T.t0 = _mpF(); a._cbAtkRound = _cb.round;
+        _cbLogAdd(MUDPUP.name + " \u00b7 DIZZY FROM THE BLAST \u00b7 MISSES ITS TURN", "foe"); if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y, text: "DIZZY", color: "#ffe14d", life: 80, vy: -0.04, size: 15 }); _cbRefresh(); return true;
+    }
+    const f0 = _mpF(), kind = mudpupPick(a, prey); if (!kind) return false; const P = { kind, el: MUDPUP.of[kind], t0: f0, x0: a.x, y0: a.y, x1: a.x, y1: a.y, prey };
     if (kind === "flop") { const c = _mpLand(a, prey); P.x1 = c[0]; P.y1 = c[1]; if (_cb.slots.has(a)) _cb.slots.set(a, { x: c[0], y: c[1] }); } if (kind === "wave") a._pupWave = _cb.round;
     a._pupLast = kind; T.pup = a._pup = P; T.t0 = f0; T.hit = 0; T.said = null; a.currentTarget = prey; a._prey = prey; a._cbAtkRound = _cb.round; a.attackCooldown = 1e6;
     a.dirX = prey.x - a.x; a.dirY = prey.y - a.y; { const d = Math.hypot(a.dirX, a.dirY) || 1; a.dirX /= d; a.dirY /= d; }
@@ -78,17 +85,33 @@ function mudpupRowsHTML() {
 function mudpupState() { return typeof questState === "function" ? questState("suds") : { startedAt: 0, caught: "", rewardAt: 0, rewardCard: "", pupAt: 0, pupGot: "" }; }
 function mudpupTaken() { const Q = mudpupState(); return !!Q.pupTook || !!(Q.startedAt && !Q.rewardAt); }
 function mudpupOn() { return mudpupTaken() && !mudpupState().pupAt; }   // (the mission is under way: the pup is out there)
-function mudpupSpot() {
-    if (_mp.spot !== undefined) return _mp.spot; const cs = typeof partyRoomCells === "function" ? partyRoomCells(MUDPUP.room) : []; if (!cs.length) return null;   // (not kept: the map may not be made yet)
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const c of cs) { x0 = Math.min(x0, c[0]); y0 = Math.min(y0, c[1]); x1 = Math.max(x1, c[0]); y1 = Math.max(y1, c[1]); }
-    const tx = x0 + (x1 - x0) * MUDPUP.at[0], ty = y0 + (y1 - y0) * MUDPUP.at[1]; let best = cs[0], bd = Infinity; for (const c of cs) { const d = Math.hypot(c[0] - tx, c[1] - ty); if (d < bd && _ciClear(c[0], c[1])) { bd = d; best = c; } }
-    const h = typeof cardHex === "function" ? cardHex(best[0], best[1]) : best; return (_mp.spot = [h[0], h[1]]);
+function mudpupSpot() { return typeof _fp !== "undefined" && _fp && _fp.F && _fp.F.rooms.some(r => r.id === "sd_junction_nest") ? MUDPUP.spot : null; }
+// THE BIG ONE AT ROUND JUNCTION (the owner, 2026-12-29: "You have sit at the bank and wait for a bit it will block the path until you click it or it hops back in later"; "bubbles and a shadow";
+// "Put an explosive barrel next to the area in the water that will automatically spawn it, or wait"; "MUD PUP: back in the water"). While the mission is on it is under the pool: wait near where the railing is
+// broken, or have a Mage set the flask off, and it hauls itself out across the walkway; tapped, you are asked; left alone, it goes back in, and the wait begins again. Beaten, it swims with the small ones.
+const _MP_VIEW = { x: 0, y: 0, dirX: 0, dirY: 1, element: "ground", mudpup: true, resting: true, st: "down", t: 0, w: 0, dizzy: false };
+function mudpupResting() {   // (for the 3D view, view3d/mudpups.js: which of its states, how far along it (0 to 1), how near it is to coming out)
+    const s = mudpupSpot(); if (!s || !mudpupOn() || (_mp.foe && !_mp.foe.dead)) return null; const C = MUDPUP, e = _mpF() - _mp.t0;
+    _MP_VIEW.x = s[0]; _MP_VIEW.y = s[1]; _MP_VIEW.st = _mp.st; _MP_VIEW.w = Math.min(1, _mp.w / C.wait); _MP_VIEW.dizzy = _mp.dizzy; _MP_VIEW.t = _mp.st === "up" ? Math.min(1, e / C.up) : _mp.st === "in" ? Math.min(1, e / C.back) : 0; return _MP_VIEW;
 }
-const _MP_VIEW = { x: 0, y: 0, dirX: -0.6, dirY: -0.8, element: "ground", mudpup: true, resting: true };
-function mudpupResting() { if (!mudpupOn() || (_mp.foe && !_mp.foe.dead)) return null; const s = mudpupSpot(); if (!s) return null; _MP_VIEW.x = s[0]; _MP_VIEW.y = s[1]; return _MP_VIEW; }   // (for the 3D view: the big one lying there, waiting)
+function mudpupFree() { return !!mudpupState().pupAt; }   // (beaten: it swims with the small ones, for the 3D view)
+// the walkway under it, shut and open again: an object of the map's own kind, there only while it lies there (js/facilityplay.js facilitySolidSet: anyone standing there is put beside it)
+function _mpBlock(on) {
+    if (typeof _fp === "undefined" || !_fp || !_fp.F || typeof facilitySolidSet !== "function") return false; const b = MUDPUP.bulk;
+    for (const M of [_fp.F, _fp.P]) if (M && !M.solids.some(q => q.id === "mudpup_bulk")) { M.solids.push({ id: "mudpup_bulk", kind: "mudpup_bulk", room: "sd_junction_ring_e", shape: "rect", bb: b.slice(), poly: [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]], open: true, away: true }); if (M._ix) M._ix = null; }
+    return facilitySolidSet("mudpup_bulk", !on);
+}
+function _mpGo(st) { _mp.st = st; _mp.t0 = _mpF(); if (st === "down") _mp.w = 0; if (st !== "out" && st !== "up") { _mpBlock(false); _mp.dizzy = false; if (typeof dialogueDismiss === "function") dialogueDismiss("suds:pup"); } }
+// THE FLASK went off near its pool (js/hazards.js): up it comes, dizzy
+function mudpupBlast(x, y) { const s = mudpupSpot(); if (!s || !mudpupOn() || _mp.foe || _mp.st !== "down" || Math.hypot(x - s[0], y - s[1]) > MUDPUP.blast) return false; _mp.dizzy = true; _mp.w = Math.max(_mp.w, MUDPUP.wait - MUDPUP.fuse); _mp.boom = true; return true; }
+// A TAP on it while it lies there (js/targeting.js targetPress)
+function mudpupTap(ex, ey) {
+    if (_mp.st !== "out" || !mudpupOn() || _mp.foe || _ci.active || typeof _ciScreen !== "function" || (typeof cardBattleActive === "function" && cardBattleActive())) return false; const s = mudpupSpot(); if (!s || Math.hypot(player.x - s[0], player.y - s[1]) > MUDPUP.tapped) return false;
+    const p = _ciScreen({ x: s[0], y: s[1] }, 30); if (!p || Math.hypot(ex - p[0], ey - p[1]) > 95) return false; _mpAsk(); return true;
+}
 function mudpupObjective() {
     const Q = mudpupState(), r = circuitSuds(); if (_mp.egg) return null;
-    if (mudpupOn()) return { key: "suds:pup", title: "SUDS \u00b7 THE BIG MUD PUP", body: "ONE OF THE MUD PUPS HAS SWALLOWED A LITTLE FOLLOWER. FIND IT AND BEAT IT.", hint: "THE BIG ONE, IN THE WEST HALL, SOUTH OF THE WEST CHANNEL.", col: "#4fb6ff" };
+    if (mudpupOn()) return { key: "suds:pup", title: "SUDS \u00b7 THE BIG MUD PUP", body: _mp.st === "out" ? "IT'S OUT OF THE WATER! TAP IT TO BATTLE IT BEFORE IT HOPS BACK IN." : "IT SWALLOWED A LITTLE FOLLOWER. WAIT BY THE WATER, OR HAVE A MAGE SHOOT THE FLASK BESIDE THE POOL.", hint: "ROUND JUNCTION, WHERE THE RAILING IS BROKEN AND MUDDY.", col: "#4fb6ff" };
     if (Q.pupAt) return null;
     const R = typeof facilityRoomAt === "function" && typeof _fp !== "undefined" && _fp && typeof player !== "undefined" ? facilityRoomAt(player.x, player.y, _fp.F) : null;   // (not taken yet: only while you are down in The Underground)
     if (!R || typeof R.id !== "string" || R.id.slice(0, 3) !== "sd_") return null; const beaten = r && r.beaten, had = typeof elementHad === "function" && elementHad("water");
@@ -98,31 +121,31 @@ function mudpupObjective() {
 function circuitSudsTalk(r) {
     if (typeof dialogueSay !== "function" || mudpupState().pupAt) return false;
     if (!mudpupTaken()) { dialogueSay(circuitSpeaker(r), ["Oh! Hello. Mind the filters, please \u2014 I'm Suds. I keep this water pure so the little wildlife down here can survive.",
-            "But one of the MUD PUPS, the big one, has swallowed a little follower! It's in the West Hall, sleeping it off. Would you find it, beat it, and get the little one out?"],
+            "But one of the MUD PUPS, the big one, has swallowed a little follower! It's gone to the bottom of Round Junction, just outside. Would you wait for it, beat it, and get the little one out?"],
             { key: "suds:quest:offer", group: "circuit:suds", hold: true, choices: [{ label: "HELP SUDS", sub: "FIND THE BIG MUD PUP", col: r.col, fn: () => mudpupStart(r) }, { label: "NOT NOW", sub: "MAYBE LATER", col: "#8aa0c8", fn: () => dialogueDismiss("circuit:suds") }] }); return true; }
-    dialogueSay(circuitSpeaker(r), "Any luck? It's the big one, in the West Hall. You can't miss it \u2014 its belly keeps moving.", { key: "suds:quest:progress", group: "circuit:suds" }); return true;
+    dialogueSay(circuitSpeaker(r), "Any luck? Look for the muddy splashes in Round Junction, where the railing's broken. Sit by the water a while, or give it a good loud bang.", { key: "suds:quest:progress", group: "circuit:suds" }); return true;
 }
 function mudpupStart(r) {
     if (mudpupTaken() || mudpupState().pupAt) return false; const Q = mudpupState(); Q.pupTook = Math.max(1, typeof techClock === "number" ? techClock : _mpF());
     if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), "Thank you! It's mud, water and poison all at once, that one, and you never know which is coming. Mind the belly flop.", { key: "suds:quest:started", group: "circuit:suds", now: true });
     if (typeof facilitySaveWrite === "function") facilitySaveWrite(); return true;
 }
-// beside it, you are asked; yes starts the battle
+// tapped, you are asked; yes starts the battle
 function _mpAsk() {
-    const r = circuitSuds(); if (!r || typeof dialogueSay !== "function") return; _mp.asked = true;
-    dialogueSay(circuitSpeaker(r), "You found it! Look at its belly \u2014 the little one is still moving in there.", { key: "suds:pup:ask:" + _mpF(), group: "suds:pup", hold: true, now: true, choices: [{ label: "BATTLE THE MUD PUP", sub: "LEVEL " + mudpupLevel(), col: "#c9a26a", fn: mudpupChallenge }, { label: "NOT NOW", sub: "LET IT SLEEP", col: "#8aa0c8", fn: () => dialogueDismiss("suds:pup") }] });
+    const r = circuitSuds(); if (!r || typeof dialogueSay !== "function") return;
+    dialogueSay(circuitSpeaker(r), "You found it! Look at its belly \u2014 the little one is still moving in there.", { key: "suds:pup:ask:" + _mpF(), group: "suds:pup", hold: true, now: true, choices: [{ label: "BATTLE THE MUD PUP", sub: "LEVEL " + mudpupLevel(), col: "#c9a26a", fn: mudpupChallenge }, { label: "NOT NOW", sub: "LET IT LIE", col: "#8aa0c8", fn: () => dialogueDismiss("suds:pup") }] });
 }
 function mudpupLevel() { return circuitEggLevel(circuitSuds()); }   // (your followers' average)
 function mudpupChallenge() {
     if (!mudpupOn() || _mp.foe || _ci.active || (typeof cardBattleActive === "function" && cardBattleActive())) return false; const s = mudpupSpot(); if (!s) return false;
-    if (typeof dialogueDismiss === "function") dialogueDismiss("suds:pup"); const a = mudpupMake(mudpupLevel(), s); if (!a) return false; _mp.foe = a; _mp.at = _mpF();
+    if (typeof dialogueDismiss === "function") dialogueDismiss("suds:pup"); const dizzy = _mp.dizzy; _mpGo("down");   /* (off the walkway, for the battle to be laid out; run or lost, it is back in the water) */ const a = mudpupMake(mudpupLevel(), s); if (!a) return false; _mp.foe = a; _mp.at = _mpF(); a._pupDizzy = dizzy;
     if (!cardBattleChoose(a)) { _mpGone(a); _mp.foe = null; return false; } return true;
 }
 function _mpGone(a) { a.dead = true; a.deathProcessed = true; a.progressCounted = true; a._xpGiven = true; if (typeof actors !== "undefined") actors = actors.filter(q => q !== a); }
 // THE CLASS YOU LACK: the one you have fewest followers of (as many: Brawler, Mage, Technician in that order)
 function mudpupClass() { const n = {}; for (const c of CIRCUIT.egg.classes) n[c] = 0; for (const f of circuitRoster()) if (n[f.role] !== undefined) n[f.role]++; return CIRCUIT.egg.classes.slice().sort((p, q) => (n[p] || 0) - (n[q] || 0))[0]; }
 function _mpFree() {   // it coughs the little one up: unevolved, with no element yet, at your followers' average level; it hops to you
-    const Q = mudpupState(), s = mudpupSpot() || [player.x, player.y]; if (Q.pupGot) return null; const role = mudpupClass(), a = circuitEggHop("none", role, mudpupLevel(), { x: s[0], y: s[1], col: "#c9a26a" }); if (!a) return null; Q.pupGot = role; return a;
+    const Q = mudpupState(), s = mudpupSpot() || [player.x, player.y]; if (Q.pupGot) return null; const role = mudpupClass(), a = circuitEggHop("none", role, mudpupLevel(), { x: s[0], y: s[1], col: "#c9a26a" }); if (!a) return null; a.muddy = true;   /* ("Swallowed follower: muddy look": mud on its glass, saved with it, view3d/gameview.js) */ Q.pupGot = role; return a;
 }
 // each frame (js/circuit.js circuitTick)
 function mudpupTick() {
@@ -131,9 +154,13 @@ function mudpupTick() {
         if (a.dead || !(a.health > 0)) { if (on) return; _mpGone(a); _mp.foe = null; Q.pupAt = Math.max(1, typeof techClock === "number" ? techClock : _mpF()); const f = _mpFree(), r = circuitSuds();
             if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), "It coughed the little one up! " + (f ? "A " + (typeof roleLabel === "function" ? roleLabel(f.role) : f.role).toLowerCase() + ", and I think it wants to go with you. " : "") + "The big fellow will be fine. He's just embarrassed.", { key: "suds:pup:won", group: "suds:pup", now: true });
             if (typeof facilitySaveWrite === "function") facilitySaveWrite(); return; }
-        if (!on && _mpF() - _mp.at > 30) { _mpGone(a); _mp.foe = null; _mp.asked = true; }   // (you ran, or it won: it lies down again where it was)
+        if (!on && _mpF() - _mp.at > 30) { _mpGone(a); _mp.foe = null; }   // (you ran, or it won: it is back in the water)
         return; }
-    if (on || _ci.active || !mudpupOn() || typeof player === "undefined" || !player) return; const s = mudpupSpot(); if (!s) return;
-    const d = Math.hypot(player.x - s[0], player.y - s[1]); if (d > MUDPUP.away) { if (_mp.asked) { _mp.asked = false; if (typeof dialogueDismiss === "function") dialogueDismiss("suds:pup"); } } else if (d < MUDPUP.near && !_mp.asked && !(typeof dialogueCurrent === "function" && dialogueCurrent())) _mpAsk();
+    if (on || _ci.active || typeof player === "undefined" || !player) return; if (!mudpupOn()) { if (_mp.st !== "down") _mpGo("down"); return; } const s = mudpupSpot(); if (!s) return;
+    const C = MUDPUP, e = _mpF() - _mp.t0, near = Math.hypot(player.x - s[0], player.y - s[1]) < C.near;
+    if (_mp.st === "down") { if (near || _mp.boom) _mp.w++; if (_mp.w >= C.wait) { _mp.boom = false; _mpGo("up"); } }
+    else if (_mp.st === "up") { if (e === C.land || (e > C.land && !_mp.shut)) { _mp.shut = true; _mpBlock(true); if (typeof shake !== "undefined") shake = Math.max(shake || 0, 7); if (_mp.dizzy && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: s[0], y: s[1], text: "DIZZY", color: "#ffe14d", life: 90, vy: -0.03, size: 15 }); } if (e >= C.up) { _mp.shut = false; _mpGo("out"); } }
+    else if (_mp.st === "out") { const cur = typeof dialogueCurrent === "function" ? dialogueCurrent() : null; if (e >= C.out && !(cur && cur.group === "suds:pup")) _mpGo("in"); }
+    else if (e >= C.back) _mpGo("down");
 }
-function mudpupReset() { _mp.foe = null; _mp.asked = false; _mp.spot = undefined; }
+function mudpupReset() { _mp.foe = null; _mp.st = "down"; _mp.w = 0; _mp.t0 = 0; _mp.dizzy = _mp.shut = _mp.boom = false; }

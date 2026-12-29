@@ -104,6 +104,7 @@ function _hzGoOff(s) {
     st.fuse = null; st.back = f + HAZARD.back;
     if (typeof facilitySolidSet === "function") facilitySolidSet(s.id, true); else s.open = true;
     _hz.blasts.push({ x: cx, y: cy, t0: f, kind: s.kind });
+    if (s.kind === "hazard_explosive" && typeof mudpupBlast === "function") mudpupBlast(cx, cy);   // (beside Round Junction's pool: the big MUD PUP comes up, js/mudpup.js)
     if (s.kind === "hazard_explosive") _hzBlast(cx, cy, s);
     else {
         const pool = { x: cx, y: cy, r: HAZARD.poolR, until: f + HAZARD.poolFrames, born: f }; _hz.pools.push(pool);
