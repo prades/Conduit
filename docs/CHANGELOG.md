@@ -4,13 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-28
 
-### Build `2026-12-28ZZ` · branch `claude/start-game-project-HSh7Z` (not on main) · ARCHETYPES: IT MUST CONNECT, THE BLOCK'S CAP, THE TABS GO GREY, THE ROBOTS CHASE
+### Build `2026-12-28x` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-28w`; not on main) · ARCHETYPES: IT MUST CONNECT, THE BLOCK'S CAP, THE TABS GO GREY, THE ROBOTS CHASE
 - **The owner:** "Interviews about the mechanics? Anything confusing?" The agent named what was confusing; by question box: "A miss earns nothing either"; "Cap it like attacks: 1 per blocker a round"; "Dim the tab on cards in hand"; "Only in the card's pop-out"; "Yes: it must block a hit"; "Make them chase archetypes"; "Hold it to 1". `INSTINCT-BATTLES.md` §9.50.
 - **An ATTACK card pays only as a blow of its attack lands on an enemy** (a miss earned it till now). **A BLOCK card pays only as its follower blocks a hit** (it paid as it was played).
 - **A block that holds: 1 once a blocker a round** (2 Spine-legged; it was that for every hit).
 - **A move that paid through its MOVE card earns no second tick for ending nearer.**
 - **The tab of an archetype paid this round goes grey on the cards of your hand.**
 - **The robots chase archetypes:** a card whose archetype is not paid yet is played whatever the robot's style; one form a round at most gives up an attack for it. `FACILITY-CIRCUIT.md` §4.
+- **Measured:** the robots' Instinct after 8 rounds, before the archetypes then now: Fire 9.7, 4.3; Flux 15.0, 5.5; Toxic 9.7, 4.3; Electric 10.7, 8.0. The chase did not bring their pace back (§9.50).
 - **Two robot checks steadied** (`tests/flux.js`): they are of a robot's cards, and hung on its Instinct's pace; each now starts the robot at level 4.
 - **Verified:** `archetypes` (21 checks), `cardbattle` (402), `cardinfo`, `cardfan`, `flux` (8 runs) and the battle suites. **Not verified:** the grey tab in a real browser; in a battle by hand; on an iPad.
 
