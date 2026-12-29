@@ -218,7 +218,7 @@ function sewerDress(w, lab) {
   const deepQ = new Map(), RISER_K = 1.7; let deepN = 0;
   const lowAt = n => Math.min(floorY.get(n), waterY.has(n) ? waterY.get(n) : Infinity);
   for (const k of cellAt.keys()) { if (!dry(k) && !deck.has(k)) continue; const [x, y] = k.split(',').map(Number), h = floorY.get(k);
-    for (const [dx, dy] of DIRS) { const n = K(x + dx, y + dy); if (!cellAt.has(n)) continue; const wy = lowAt(n), top = deck.has(k) ? h - 0.06 : h - 0.005; if (top - wy < (deck.has(k) ? 0.8 : 0.3)) continue;   // (a ledge's side over a lower floor or the water, where the game draws none: down past it)
+    for (const [dx, dy] of DIRS) { const n = K(x + dx, y + dy); if (!cellAt.has(n) || (/^sd_junction_ring_/.test(cellAt.get(k)) && cellAt.get(n) === 'sd_junction_nest')) continue;   /* (nor under the ring round the Round Junction's pool: the bowl is its bank, and round; a square tile's corner stuck out through it) */ const wy = lowAt(n), top = deck.has(k) ? h - 0.06 : h - 0.005; if (top - wy < (deck.has(k) ? 0.8 : 0.3)) continue;   // (a ledge's side over a lower floor or the water, where the game draws none: down past it)
       const room = cellAt.get(k); let q = deepQ.get(room); if (!q) deepQ.set(room, q = quads()); const cx = x + dx * 0.5, cz = y + dy * 0.5, rx = dy / 2, rz = -dx / 2, y0 = wy - 0.6, U = t => (cx + rx * t) * dy - (cz + rz * t) * dx;
       putQuad(q, [cx - rx, y0, cz - rz], [cx + rx, y0, cz + rz], [cx + rx, top, cz + rz], [cx - rx, top, cz - rz], [dx, 0, dy], [1, 1, 1], [[U(-1), y0 / WALL_H], [U(1), y0 / WALL_H], [U(1), top / WALL_H], [U(-1), top / WALL_H]]); deepN++; } }
   for (const [room, q] of deepQ) { const m = quadMesh([{ q, mat: M.riser }]); m.material = M.riser; m.receiveShadow = true; addTo(room).add(m); }

@@ -33430,6 +33430,7 @@ function buildLabFloor(lab, P0, how) {
     const B0 = live ? -0.5 : -0.12, cellH = new Map();
     g.add(rest);
     let ROUND = null;
+    const RINGS = new Set();
     if (live) {
         const RING = recs.filter(r => /^sd_junction_(ring_[we]|nest)$/.test(r.id) && r.poly), nest = RING.find(r => /nest$/.test(r.id));
         if (nest && RING.length > 1) {
@@ -33441,6 +33442,9 @@ function buildLabFloor(lab, P0, how) {
                     for (const p of r.poly)
                         shared.add(pk(p));
             const cls = p => Math.abs(dist(p) - RO) < 0.95 ? RO : Math.abs(dist(p) - RI) < 0.95 ? RI : 0, moved = new Map();
+            for (const r of RING)
+                r.poly.forEach((p, i, a) => { if (cls(p) && [a[(i + 1) % a.length], a[(i + a.length - 1) % a.length]].some(q => !cls(q)))
+                    shared.add(pk(p)); });
             const put = p => { const k = pk(p); if (moved.has(k))
                 return moved.get(k); const R = cls(p), d = dist(p), q = !R || shared.has(k) || d < 1e-6 ? p : [C[0] + (p[0] - C[0]) * R / d, C[1] + (p[1] - C[1]) * R / d]; moved.set(k, q); return q; };
             const arc = (a, b) => {
@@ -33476,8 +33480,10 @@ function buildLabFloor(lab, P0, how) {
                 }
                 r.poly = P;
                 r.walls = W;
+                if (r !== nest)
+                    RINGS.add(r.id);
             }
-            ROUND = { C, RI, nest: nest.id, ring: RING.find(r => r !== nest).id };
+            ROUND = { C, RI, RO, nest: nest.id, ring: RING.find(r => r !== nest).id };
         }
     }
     for (const rec of recs) {
@@ -33737,7 +33743,7 @@ function buildLabFloor(lab, P0, how) {
     const partFloor = new Map();
     if (live)
         for (const r of recs) {
-            if (!hexIds.has(r.id) || !r.poly)
+            if (!(hexIds.has(r.id) || RINGS.has(r.id)) || !r.poly)
                 continue;
             let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
             for (const q of r.poly) {
@@ -33759,7 +33765,7 @@ function buildLabFloor(lab, P0, how) {
                         const j = (i + 1) % q.length;
                         A2 += q[i][0] * q[j][1] - q[j][0] * q[i][1];
                     }
-                    if (Math.abs(A2) > 0.002)
+                    if (Math.abs(A2) > 0.002 && (!RINGS.has(r.id) || y > ROUND.C[1] + ROUND.RO * 0.4))
                         partFloor.set(k, r.id);
                 }
         }
@@ -33828,6 +33834,13 @@ function buildLabFloor(lab, P0, how) {
                         for (let y = Math.round(Math.min(a[1], b[1]) + 0.5); y <= Math.round(Math.max(a[1], b[1]) - 0.5); y++)
                             skip.add(K(x, y));
                 }
+                if (fam === isSd && ROUND && RINGS.has(r.id)) {
+                    const xs = P.map(q => q[0]), ys = P.map(q => q[1]);
+                    for (let x = Math.floor(Math.min(...xs)); x <= Math.ceil(Math.max(...xs)); x++)
+                        for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++)
+                            if (!roomAt.has(K(x, y)) && clipCell(P, x, y))
+                                skip.add(K(x, y));
+                }
             }
             bx = [bx[0] - 3, bx[1] - 3, bx[2] + 3, bx[3] + 3];
             let front = [...band.values()].filter(b => fam(b.own) && !b.header);
@@ -33861,6 +33874,15 @@ function buildLabFloor(lab, P0, how) {
                 front = next;
             }
         }
+    if (ROUND && live) {
+        const h0 = baseOf(ROUND.ring);
+        for (const b of band.values())
+            if (b.fill && b.y > ROUND.C[1] + ROUND.RO * 0.4 && Math.hypot(b.x - ROUND.C[0], b.y - ROUND.C[1]) < ROUND.RO + 6) {
+                b.lo = Math.min(b.lo, h0);
+                if (b.cutTop > h0 + SD_CUT)
+                    b.cutTop = h0 + SD_CUT;
+            }
+    }
     const oneFloor = live && hexIds.size > 0 && typeof VIEW3D_GAME !== 'undefined' && !!VIEW3D_GAME.camLow, ownKey = k => TURNS.map(() => [k]);
     const nearWall = b => {
         let best = null, bd = 5;
@@ -34063,13 +34085,15 @@ function buildLabFloor(lab, P0, how) {
             n = [-n[0], -n[1]];
         const far = roomAt.get(K(Math.round(w.mid[0] + n[0] * 0.6), Math.round(w.mid[1] + n[1] * 0.6)));
         let TH = isSd(rec.id) || rock ? 1 : far && far !== rec.id ? 0.12 : 2.5;
-        if (!isSd(rec.id) && TH > 0.12) {
-            const others = recs.filter(r => r.poly), N2 = Math.max(2, Math.ceil(w.L * 2));
+        if (RINGS.has(rec.id))
+            TH = 1.5;
+        if ((!isSd(rec.id) && TH > 0.12) || TH > 1.4) {
+            const least = isSd(rec.id) ? 1 : 0.12, others = recs.filter(r => r.poly && !(RINGS.has(rec.id) && RINGS.has(r.id))), N2 = Math.max(2, Math.ceil(w.L * 2));
             for (let i = 0; i <= N2; i++) {
                 const t = i / N2, px0 = w.a[0] + (w.b[0] - w.a[0]) * t, py0 = w.a[1] + (w.b[1] - w.a[1]) * t;
                 for (let d = 0.1; d < TH; d += 0.1)
                     if (others.some(r => inP(px0 + n[0] * d, py0 + n[1] * d, r.poly))) {
-                        TH = Math.max(0.12, d - 0.15);
+                        TH = Math.max(least, d - 0.15);
                         break;
                     }
             }
@@ -34349,12 +34373,53 @@ function buildLabFloor(lab, P0, how) {
                     for (let y = Math.round(Math.min(a[1], b[1]) + 0.5); y <= Math.round(Math.max(a[1], b[1]) - 0.5); y++)
                         cut.set(K(x, y), [x, y]);
             }
+            if (RINGS.has(rec.id)) {
+                const xs = P.map(q => q[0]), ys = P.map(q => q[1]);
+                for (let x = Math.floor(Math.min(...xs)); x <= Math.ceil(Math.max(...xs)); x++)
+                    for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) {
+                        const q = clipCell(P, x, y);
+                        if (!q) {
+                            if (roomAt.get(K(x, y)) === rec.id)
+                                cut.set(K(x, y), [x, y]);
+                            continue;
+                        }
+                        let A2 = 0;
+                        for (let i = 0; i < q.length; i++) {
+                            const r = q[(i + 1) % q.length];
+                            A2 += q[i][0] * r[1] - r[0] * q[i][1];
+                        }
+                        if (Math.abs(A2) < 1.998)
+                            cut.set(K(x, y), [x, y]);
+                    }
+            }
         }
+        const tidyCut = (q0, C) => {
+            const q = q0.filter((p, i) => { const o = q0[(i + 1) % q0.length]; return Math.hypot(p[0] - o[0], p[1] - o[1]) > 1e-6; });
+            for (let go = true; go && q.length >= 3;) {
+                go = false;
+                for (let i = 0; i < q.length; i++) {
+                    const a = q[(i + q.length - 1) % q.length], p = q[i], b = q[(i + 1) % q.length], u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]];
+                    if (Math.hypot(v[0], v[1]) < 1e-6 || (Math.abs(u[0] * v[1] - u[1] * v[0]) < 1e-9 && u[0] * v[0] + u[1] * v[1] < 0)) {
+                        q.splice(i, 1);
+                        go = true;
+                        break;
+                    }
+                }
+            }
+            if (q.length < 3)
+                return null;
+            const dC = p => Math.hypot(p[0] - C[0], p[1] - C[1]);
+            let s0 = 0;
+            for (let i = 1; i < q.length; i++)
+                if (dC(q[i]) > dC(q[s0]))
+                    s0 = i;
+            return q.slice(s0).concat(q.slice(0, s0));
+        };
         for (const [x, y] of cut.values()) {
             const kk = K(x, y), own = roomAt.get(kk) === rec.id;
             if (wet.has(kk) && own)
                 continue;
-            const pts = clipCell(rec.poly, x, y);
+            const pts0 = clipCell(rec.poly, x, y), pts = pts0 && RINGS.has(rec.id) ? tidyCut(pts0, ROUND.C) : pts0;
             if (!pts)
                 continue;
             let h = own ? hAt(x, y) : null;
@@ -36288,7 +36353,7 @@ function sewerDress(w, lab) {
         const [x, y] = k.split(',').map(Number), h = floorY.get(k);
         for (const [dx, dy] of DIRS) {
             const n = K(x + dx, y + dy);
-            if (!cellAt.has(n))
+            if (!cellAt.has(n) || (/^sd_junction_ring_/.test(cellAt.get(k)) && cellAt.get(n) === 'sd_junction_nest'))
                 continue;
             const wy = lowAt(n), top = deck.has(k) ? h - 0.06 : h - 0.005;
             if (top - wy < (deck.has(k) ? 0.8 : 0.3))

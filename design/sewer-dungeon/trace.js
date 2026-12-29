@@ -14,7 +14,7 @@ const ang = p => { const a = Math.atan2(p[1] - C[1], p[0] - C[0]); return a < 0 
 const side = k => [OUTER[(k + 15) % 16], OUTER[k % 16]];   // (side k: centred on angle k / 16 of a turn; 0 east, 4 south, 8 west, 12 north)
 const onSide = (k, t) => { const [a, b] = side(k); return [+(a[0] + (b[0] - a[0]) * t).toFixed(2), +(a[1] + (b[1] - a[1]) * t).toFixed(2)]; };
 const atX = (k, x) => { const [a, b] = side(k); return onSide(k, (x - a[0]) / (b[0] - a[0])); }, atY = (k, y) => { const [a, b] = side(k); return onSide(k, (y - a[1]) / (b[1] - a[1])); };
-const K = { wwA: atX(11, 37.5), wwB: atX(11, 40.5), top: [C[0], C[1] - RO], bot: [C[0], C[1] + RO], weA: atX(13, 46.5), weB: atX(13, 49.5), plA: atY(8, 44.5), plB: atY(8, 47.5), puA: atY(0, 44.5), puB: atY(0, 49.5),   // (cut on the game's half-tile lines, as what meets it is)
+const K = { wwA: atX(10, 35.5), wwB: [38.5, 35.5], top: [C[0], C[1] - RO], bot: [C[0], C[1] + RO], weA: atX(13, 46.5), weB: atX(13, 49.5), plA: atY(8, 44.5), plB: atY(8, 47.5), puA: atY(0, 44.5), puB: atY(0, 49.5),   // (cut on the game's half-tile lines, as what meets it is)
   sdA: onSide(6, 0.14), sdB: onSide(6, 0.86) };   // (the Subway passage: nearly the whole of the ring's south-west side, so it is wide enough to walk)
 // the outer edge from angle a0 to a1 (going round with the angle): its corners between, and the given points that lie on its sides, in order
 function outer(a0, a1, extra) { const span = a => { let d = a - a0; while (d < -1e-9) d += 2 * PI; return d; }, tot = span(a1) || 2 * PI;
@@ -48,8 +48,8 @@ const SHAPES = [
   // (NO LANDING at the West Channel's head: the owner, 2026-11-22, of the culvert under it: "get rid of the walkway behind it and make this a proper pipe, water pipe". The channel ends against a
   // wall with its culvert in it; the two banks no longer meet there.)
   // (THE CENTRAL CHANNEL TWO TILES WIDER, 8 where it was 6: the owner, 2026-12-29: "Yeah the fish are getting stuck could you make the channel bigger". It grows to the west, its west walkway moving with it at its own width
-  // (3 tiles: "more walking space on these sidewalks") and the Northwest Wing behind that giving up two empty tiles of its east end; it narrows again before Round Junction, whose shape stays. How much and where: the agent's.)
-  { id: 'central_channel', lvl: -2, kind: 'water', p: [[38.4, 0], [46.2, 0], K.weA, OUTER[12], K.top, OUTER[11], K.wwB, [40.4, 31.5], [38.4, 29.5], [38.4, 21.2], [38.4, 16.2]] },
+  // (3 tiles: "more walking space on these sidewalks") and the Northwest Wing behind that giving up two empty tiles of its east end; straight down to Round Junction, whose shape stays: it narrowed on a slant before it at first, a cliff from this camera; the owner, the same day, circling it: "jagged ugly". How much and where: the agent's.)
+  { id: 'central_channel', lvl: -2, kind: 'water', p: [[38.4, 0], [46.2, 0], K.weA, OUTER[12], K.top, OUTER[11], K.wwB, [38.4, 21.2], [38.4, 16.2]] },
   // THE DRAIN TUNNEL AND ITS POOL (the owner, 2026-11-22: "the area right above the purification chamber is a another channel that goes into another room that's like a pool. And the player can drain
   // that pool and then walk around on the bottom part of it"): a side channel off the main one's east walkway into a pool room, both under water till they are drained, then floor (kind `drain`).
   // The pool's shape and size are the agent's; the picture's winding tunnel is a straight one now.
@@ -74,7 +74,7 @@ const SHAPES = [
   { id: 'low_drain', lvl: -1, kind: 'drain', p: [[57.5, 34.5], [69.5, 34.5], [69.5, 36.5], [57.5, 36.5]] },   // (its west end cut off: the owner, 2026-11-22, circling it on the plan: "Cut this out". It no longer reaches the main channel: the drain stands at its head)
   { id: 'drain_pool', lvl: -2, kind: 'drain', p: [[69.5, 26.5], [77.5, 26.5], [77.5, 36.5], [69.5, 36.5]] },
   { id: 'central_walk_w', lvl: 0, kind: 'walk', p: [[35.2, 0], [38.4, 0], [38.4, 16.2], [35.2, 16.2]] },   // (north of the West Channel's mouth)
-  { id: 'central_walk_w_s', lvl: 0, kind: 'walk', p: [[35.2, 21.2], [38.4, 21.2], [38.4, 29.5], [40.4, 31.5], K.wwB, K.wwA, [37.2, 32.8], [35.2, 30.8]] },   // (south of it)
+  { id: 'central_walk_w_s', lvl: 0, kind: 'walk', p: [[35.2, 21.2], [38.4, 21.2], K.wwB, [35.2, 35.5]] },   // (south of it)
   { id: 'central_walk_e', lvl: 0, kind: 'walk', p: [[46.2, 0], [49.6, 0], K.weB, K.weA] },
   // THE ENTRANCE TUNNEL COMES DOWN TWO FLIGHTS (the owner, 2026-11-21: "I want the entrance tunnel to have two sets of stairs before it reaches the main tunnel and channel"): each bank's walkway is
   // three stretches, the entrance's two flights up from the main tunnel's, a flight between each; where the flights stand along it is the agent's
@@ -103,7 +103,7 @@ const SHAPES = [
   { id: 'south_loop', lvl: -1, kind: 'walk', p: [[24, 48], [26.5, 48], [26.5, 51.5], [28.5, 53.5], [28.5, 58], [26.5, 58], [26.5, 54.5], [24, 52]] },
   { id: 'subway_exit', lvl: -1, kind: 'floor', p: [[15, 61], [17, 59], [24, 59], [25, 58], [28.5, 58], [28.5, 64], [15.5, 64], [14.5, 63]] },
   { id: 'subway_diag', lvl: -1, kind: 'walk', p: [[28.5, +(K.sdB[1] + (K.sdB[0] - 28.5)).toFixed(2)], K.sdB, K.sdA, [28.5, +(K.sdA[1] + (K.sdA[0] - 28.5)).toFixed(2)]] },   // (straight south-west from the ring's side to the Subway Exit's east wall, one width all along: the owner, 2026-11-21, "I can't navigate through it")
-  { id: 'junction_ring_w', lvl: -1, kind: 'ring', p: [K.bot].concat(outer(PI / 2, PI * 1.5, [K.sdA, K.sdB, K.plA, K.plB, K.wwA, K.wwB]), [K.top], inner(PI * 1.5, PI / 2)) },
+  { id: 'junction_ring_w', lvl: -1, kind: 'ring', p: [K.bot].concat(outer(PI / 2, PI * 1.5, [K.sdA, K.sdB, K.plA, K.plB, K.wwA, [35.5, 35.5], K.wwB]).filter(q => q !== OUTER[10]), [K.top], inner(PI * 1.5, PI / 2)) },
   { id: 'junction_ring_e', lvl: -1, kind: 'ring', p: [K.top].concat(outer(PI * 1.5, PI / 2, [K.weA, K.weB, K.puA, K.puB]), [K.bot], inner(PI / 2, -PI / 2)) },
   // (A POOL, A BOWL: the owner, 2026-11-22: "can you make the actual circular junction pool, like actually make it have a large you know, bowl area?"; asked, "Water, drains to walk". The middle of the
   // Round Junction is a round pool, its bed a bowl; its water goes with the Central Channel's when the north culvert is shut, and the bowl is walked. It was the dry floor called the Toxic Nest.)
