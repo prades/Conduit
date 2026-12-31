@@ -2,6 +2,25 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-30
+
+### Build `2026-12-30c` · branch `cast-title-icon` · THE EXISTING GLACIER WALL ART IS THE ICON
+- **The owner,** of uploading cropped icon PNGs: "Use the existing sample".
+- **The icon:** apple-touch-icon, favicon and manifest now point straight at `img/cards/attack/igloo_glacier_wall.png`, already on main; the four cropped `img/icon-*.png` from `2026-12-30b` are removed, so the branch is text-only. The art is portrait 450x630; iOS square-crops it on the home screen.
+- **Not verified:** on an iPad (the installed home-screen icon especially); merge is the owner's separate call after screenshots.
+
+### Build `2026-12-30b` · branch `cast-title-icon` (local only, not pushed) · GLACIER WALL ON THE HOME SCREEN, NO HEXAGON
+- **The owner,** of build `2026-12-30a`'s Rift Mimic glass-hex icon: "No hexagon, and good idea well use the attack cards but that one's hard to read, how about glacier wall from igloo skater".
+- **The icon:** Igloo Skater's GLACIER WALL attack-card art, full-bleed square crop (skater beside the tall blue wall), no hexagon trim, no words; `img/icon-180/192/512.png`, maskable 512 inset on dark navy. Readable at 48px in the sizes sheet. Title, subtitle and manifest unchanged from `2026-12-30a`.
+- **Not verified:** on an iPad (the installed home-screen icon especially); push and merge are the owner's separate calls after screenshots.
+
+### Build `2026-12-30a` · branch `cast-title-icon` (over main's `2026-12-29ag`; local only, not pushed) · C.A.S.T. ON THE TITLE, RIFT MIMIC ON THE HOME SCREEN
+- **The owner:** CORE (Combat Operations Roguelite Evolution) no longer fits the game; he picked **CAST — Creature Arena Squad Tactics** for the type, CONDUIT staying the big title with the expansion as its subtitle, and asked to change the home-screen app icon to the flux Brawler.
+- **The subtitle:** CREATURE · ARENA · SQUAD · TACTICS under CONDUIT on the title screen; C.A.S.T. over those words on the loading screen, C.A.S.T. on the phone gate; the tab reads "Conduit · Creature Arena Squad Tactics". index.html still carries the old C.O.R.E. wording.
+- **The home-screen app:** `manifest.webmanifest` plus apple-touch-icon/icon/theme/app metas in game.html, so Add to Home Screen gets a real icon and the name Conduit, opening full-screen. The icon (`img/icon-180/192/512.png`, maskable 512) is Rift Mimic from its RIFT IMPALE art with a glass hex trim.
+- **Files:** `game.html`, `js/title.js`, `manifest.webmanifest` (new), `img/icon-*.png` (new), `docs/STARTUP.md`.
+- **Not verified:** on an iPad (the installed home-screen icon especially); push and merge are the owner's separate calls after screenshots.
+
 ## 2026-12-29
 
 ### Build `2026-12-29ag` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29af`; to main on the owner's "Push", 2026-12-29) · EVERY CARD RANKED AND REPRICED, AND FOUR ENERGY CARDS AT A PRICE
