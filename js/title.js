@@ -9,6 +9,8 @@
 //   A TAP    begins the song (a browser lets sound start only from a tap) and cuts to the next group on its first beat; PLAY comes up. PLAY: white, then the game, its own music coming in.
 //   WHO      from the game's own lists, so it cannot fall behind them: an element's three, a species' all, or two of nothing in common (the player among them); a new order each time.
 // It can never keep the player out: no 3D view, or any fault in here, and the game starts as it did. Every number is the agent's, PROVISIONAL.
+// THE WORDS UNDER THE NAME (the owner, 2026-12-30): CAST, Creature Arena Squad Tactics, picked over CORE (Combat Operations Roguelite Evolutions, superseded): CONDUIT
+//   stays the big pipe word, the subtitle under it is the expansion. The loading screen and phone gate in game.html say C.A.S.T. the same way (docs/STARTUP.md).
 const TITLE = { on: false, stage: null, state: "off", raf: 0, at: 0, mb: null, k0: 0, last: 0, shown: -1, shots: [], el: null, done: null, slow: 0, n: 0 };
 const TITLE_BPM = 104, TITLE_GROUP = 16;      // (beats a group is on for: four bars, a piece of the song)
 function titleOn() { return TITLE.on; }
@@ -40,7 +42,7 @@ function _tiLogo() {
 }
 function _tiBuild(host) {
     const el = document.createElement("div"); el.id = "titleScreen"; el.className = "wait";
-    el.innerHTML = '<canvas class="ti-world" aria-hidden="true"></canvas><div class="ti-head">' + _tiLogo() + '<div class="ti-words">COMBAT · OPERATIONS · ROGUELITE · EVOLUTIONS</div></div>' +
+    el.innerHTML = '<canvas class="ti-world" aria-hidden="true"></canvas><div class="ti-head">' + _tiLogo() + '<div class="ti-words">CREATURE · ARENA · SQUAD · TACTICS</div></div>' +
         '<div class="ti-who" aria-hidden="true"><i></i><span></span></div><button type="button" class="ti-tap"><span>TAP TO START</span></button><button type="button" class="ti-play"><span>PLAY</span></button><button type="button" class="ti-sound" data-music></button><div class="ti-white"></div>';
     host.appendChild(el); host.classList.add("title"); return el;
 }

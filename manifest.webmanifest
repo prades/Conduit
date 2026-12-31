@@ -1,0 +1,14 @@
+{
+  "name": "Conduit",
+  "short_name": "Conduit",
+  "description": "Conduit — Creature Arena Squad Tactics",
+  "start_url": "play.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050a12",
+  "theme_color": "#050a12",
+  "icons": [
+    { "src": "img/cards/attack/igloo_glacier_wall.png", "sizes": "450x630", "type": "image/png", "purpose": "any" }
+  ]
+}
