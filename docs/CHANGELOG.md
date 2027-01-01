@@ -4,6 +4,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Not stamped · branch `claude/element-chart` (not on main)
+
+**A card played, polished** (`BATTLE-LOOK.md` §14b). The player and every rival have two acts of their own, a strike and a gathering; the scenes behind move and answer the blow, GROUND a desert, ROCK a slate canyon, HARVEST a gem mine, TEAM a strip for each follower; beside them a live 3D picture at an angle shows what the card does with the battle's own creatures, and flips round on each beat. MOVE (your own) and SHOVE (the enemy's) told apart in the picture. Fixed: SIR SALVAGE's halberd coming off his hand as he comes in; no blur in the still scenes (`tests/effects.js`, a failure of build `2027-01-01l`'s full run).
+
 ### Build `2027-01-01l` · branch `claude/element-chart` (over main's `2027-01-01k`; to main on the owner's "Build them all", 2027-01-01)
 
 **A scene behind every card played.** The card's element is the scene (flames, slime, waves, blossom and so on, eleven) and its play style is what moves over it (crosses for HEAL, chevrons for MOVE, confetti for TEAM and so on, eight); a card with no element has its play style's own scene (`js/cardscene.js`, `docs/BATTLE-LOOK.md` §14a). The card's flash waits a moment for its picture if it has not arrived.

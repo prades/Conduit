@@ -1948,3 +1948,8 @@ The word to build the nine moves and the eight new cards, and the open points th
 
 ## A card played, and who plays it (2027-01-01, build `2027-01-01i`; `BATTLE-LOOK.md` §14)
 - The eleven rivals' poses are the agent's: any to change? Is a tap for every ACTION card, yours and theirs, too many over a long battle? How smooth is it on a real iPad?
+
+## A card played, polished (2027-01-01; `BATTLE-LOOK.md` §14b; on the branch, not stamped)
+- Should MOVE be two archetypes on the cards themselves too (MOVE your own, SHOVE the enemy's)? It would change the cards' frames and what earns Instinct; only the picture tells them apart now.
+- Should REFRESH, SMOKE BOMB and HAMMERED IN have a play style, and so a live picture?
+- Is it smooth on the owner's iPad: the living scene, the live picture and the robot at once?
