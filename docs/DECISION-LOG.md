@@ -25,7 +25,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **After a battle:** "2A: full page (Recommended)". **Supersedes** the 2026-11-18 answer against a panel with a CONTINUE button, which the question named.
 - **STACKER cards:** "A: picture fills (Recommended)". It settles where the gauge lives.
 - **The lesson on the tags:** "B: a small tip", with GOT IT and SHOW ME, not the Crystal's words.
-- **No rule changed.** **Status:** implemented in build `2027-01-01ab`, on the branch `claude/friendly-thompson-w581x0`. `UI-STYLE.md`, `CARD-WORDS.md` §4c.
+- **No rule changed.** **Status:** implemented in build `2027-01-01ab`, on main 2027-01-01 (the owner: "Push it once the tests pass"). `UI-STYLE.md`, `CARD-WORDS.md` §4c.
 
 ### 2027-01-01 — SNARE and opening night: how his wires, his fight and his rematches work
 - **By question box, four rounds** ("Interview me about SNARE"): a wire pulls toward him; his deck is cards the game has; level 8; his three walk round the wires; the yank a small hit; only DUST FEELER finds one; the wires move and his deck grows each rematch; cards bet in rematches only; one wire at a time; the full hologram beach, at sunset, a few things on the sand; told to Side Quest; lose and you wake in the clinic; SNARE first, the GAMBLER later; "SNARE: build him now".
