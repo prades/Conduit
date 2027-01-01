@@ -139,6 +139,7 @@ Passed over: HONEYBANE healing with its poison, and all poison landing at once; 
 
 ### 5.2 Outside the cards: challenges, reputation, shards (**Implemented**, 2026-12-28, build `2026-11-17zz`; the owner: "build the company challenges")
 **Decided** (the owner):
+- *(Since 2026-12-29 each level also gives a piece of gear, and the shop sells none: §5.3.)*
 - A higher reputation gives **lower prices** on that company's cards and packs, besides the challenges' shards; reputation is **never lost**, there are no rivals (2026-12-26; passed over: cards only that company sells, its look on the cube, shards alone).
 - **A ladder** (2026-12-28, by question box): five reputation levels a company, three challenges a level; all three done, the next level and its three. Fifteen a company, and it ends. (Passed over: a board that refills; one big ask at a time.)
 - **Only your sponsor's challenges count.** A deck has one sponsor and must hold a minimum of its cards. (Passed over: every company's; everyone's with the sponsor's paying double.)
@@ -201,8 +202,45 @@ Passed over: HONEYBANE healing with its poison, and all poison landing at once; 
 - **Checked** by `tests/reputation.js`: every one of the 90 has a count the code makes, each kind of count tried in battles of cards, a whole battle played to a win and paid, prices, the save, the screens in a real browser at 1180 by 820. A trial of 72 whole matches by a player that picks at random: level 1 took GRUDGE HEAVY and KELVIN+CROSS 2 matches, ELSEWHERE 4, MOREWATT! 5, HONEYBANE 8; MOTHERWALL's was not finished in 12 (that player seldom blocks). A person aims at them, so sooner. The higher levels were not played through.
 **Draft pictures:** `../design/cards/reputation/` (`1-sponsor-on-the-deck.jpg`, `2-the-sponsor-page.jpg`), drawn over the real deck screen.
 
-### 5.3 The rest
-**OFFBRAND's four cards, proposed:** SURE THING to KELVIN+CROSS; ALL-NIGHTER and CASH OUT to MOREWATT!; HOUSE RULES to MOTHERWALL. They stay the casino's banned cards. Its five gear cards: to sort.
+### 5.3 GEAR: what the challenges give you (the owner, 2026-12-29: "I'm completing the challenges with the sponsors is the way you get the equipped cards or what we're gonna call the gear cards"; **Implemented**, build `2026-12-29ad`, `js/gear.js`)
+**GEAR is the name of the equip cards** on every screen from now on. The code and the older documents still say *equip*.
+
+**Decided** (question boxes, 2026-12-29):
+| Asked | The owner's answer | Passed over |
+|---|---|---|
+| Does the card shop still sell gear? | **Challenges only.** The only way to get gear is from a sponsor. What you own can still be sold. | earn it or buy it; buy a company's once you have done some of its challenges |
+| How do the challenges give it? | **Each level, pick 1 of 3.** Finish a level's three challenges, then choose one of three of that company's gear. | one for each challenge; a set at each level |
+| And the shards and the lower prices? | **Gear and shards.** Both stay as they were (§5.2). | gear in place of the shards |
+| The wards? | **Keep them from robots.** A ward stays the prize of your first win over its element's robot (`WARD-CARDS.md`). | MOTHERWALL's challenges; both |
+| After level 5? | **It stays rare.** Five picks a company, and no more: "what you pick really matters", and nobody owns all of it in one save. | keep going, three new challenges at a time; the shop opens up after level 5 |
+| OFFBRAND's five (GAMBLER, LUCKY DRAW, SLEIGHT, STACKED DECK, PROTOTYPE X)? It sponsors nobody. | **The Casino.** Until the Casino has a way to give them, the card shop keeps selling just these five. | the card shop for good; split among the six sponsors |
+| The two you do not pick? | **Gone for this save.** Never offered again. | they can come back |
+
+**As built:**
+- **The sponsor's page** shows what the next level gives, three small tiles under the three challenges; a tap says what one does.
+- **A level reached** says so on the card after the battle, with PICK YOUR GEAR, which stays up until tapped. The deck's SPONSOR box shows PICK YOUR GEAR too, until the pick is made.
+- **The pick:** the three cards at full size. Tap one: it is lit, the others dim, and the bar says THE OTHER TWO ARE GONE FOR GOOD. TAKE IT, or LATER. Then PUT IT ON SOMEONE.
+- **The three are rolled once** and kept with the save, so leaving the page does not deal others. No pick in a battle.
+- **The collection** says where each piece you do not have comes from: a company, a robot, the card shop, or GONE.
+- **The card shop** opens on CARDS; its GEAR tab holds OFFBRAND's five and a line saying where the rest comes from.
+- **An older save** is owed a pick for each level it had already reached. Gear you already own stays yours.
+
+**The agent's, provisional:** a company's plainest gear is offered at the first levels and its rarest at the last, by chance among equals; a company with too little gear spreads what it has over the levels left; earned gear that you sell cannot be got back (the shop warns you); the screens and their words.
+
+**Not enough gear at three companies.** With nothing owned yet, each level offers:
+| Company | Level 1 to 5 |
+|---|---|
+| GRUDGE HEAVY, MOTHERWALL, MOREWATT! | 3, 3, 3, 3, 3 |
+| HONEYBANE | 3, 3, 2, 2, 2 |
+| KELVIN+CROSS | 2, 2, 2, 2, 2 |
+| ELSEWHERE | 1, 1, 1, 1, 1 (two more pieces once WATER is found) |
+
+For a true pick of three at every level: about 3 new pieces for HONEYBANE, 5 for KELVIN+CROSS, 8 to 10 for ELSEWHERE. **Open:** the owner's word on drafting them.
+**Checked** by `tests/reputation.js` (GEAR FROM THE SPONSORS: every company's five picks, old saves, the save, the shop, the wards, and the screens in a real browser) and `tests/market.js`. The pages fit 14 iPad sizes, both ways up. **Not verified:** on a real iPad.
+**The robots** have nothing to match: it is all outside the battle.
+
+### 5.4 The rest
+**OFFBRAND's four cards, proposed:** SURE THING to KELVIN+CROSS; ALL-NIGHTER and CASH OUT to MOREWATT!; HOUSE RULES to MOTHERWALL. They stay the casino's banned cards. Its five gear cards: the Casino's (the owner, 2026-12-29, §5.3).
 **The robots** play the effects on the cards by the same rule (AGENTS.md).
 **To watch:** four things now bring energy back (CORE, GROUND, KELVIN+CROSS, ELEMENTAL); a card may carry an element's effect, a brand's trait and its company's 2nd and 4th effects: the last are better read on a tap than printed on every card.
 
@@ -801,6 +839,22 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - **Its look, quiet on the owner's word:** a line at the top of the screen (ACCURACY −30 · 3 TURNS LEFT · BOTH SIDES) and, since the owner's "Keep working on bomb aesthetic it should be a huge th[in] sheet maybe two" (2026-12-29), **two huge thin sheets of smoke over the whole field**, one at the ankles and one above it, each drifting slowly its own way: whole the first turn, thinner and torn the second, one ragged sheet the last, then none. They open round whoever stands in them, you and the robot too; lit tiles show through. No flash, no wave. On LOW graphics one sheet. `view3d/attacks_smoke.js`; its tones, heights and strengths the agent's, provisional. (Before it, in build `2026-12-29s`: about eighteen small puffs round the field's edge, superseded.)
 - **The robots** play it by the same rules: `FACILITY-CIRCUIT.md` §4.
 - **Not measured:** what it is worth over whole battles.
+
+### 6.17 ENERGY AT A PRICE: four cards that load a follower with energy to harvest (the owner, 2026-12-29; **Implemented**, build `2026-12-29ag`)
+**The owner:** "Make cards that provide energy but take your next turn, or cut your attack/hp stacker too"; of strong energy cards, "It's a good dynamic to be strong it's fun"; and "Harvesting energy is fun". Of SNOOZE BUTTON: **"Wait one turn get 2 energy wait the turn after"**, and of the round between, **"Gets to move/attack that charged round"**.
+
+| Card | What it gives | What it takes |
+|---|---|---|
+| SNOOZE BUTTON (**the owner's rule**) | next round, 2 energy, and it can act that round | this round (it is its turn) and the round after the charged one |
+| BROWNOUT | 2 energy at once | its attacks do 25% less this round and next |
+| PLASMA DRIVE | 2 energy at once | 15% of its health; refused if that would be its last |
+| RUNNING TAB, a STACKER | 1 energy at once, 1 more for each RUNNING TAB played before it this battle, 4 at most | 5% of its health for each energy |
+
+**As built** (`js/loadedenergy.js`; tests `tests/loadedenergy.js`). *The names, the numbers but SNOOZE BUTTON's, and every line here are the agent's, PROVISIONAL.*
+- All four are free, for any follower, of no element, REFINED and MOREWATT!'s (so MULTIPACK is their trait), in the HARVEST archetype. **The energy is the follower's own element's** and is harvested into your bank like any other on it (`DECK-ECONOMY.md` §5b).
+- BROWNOUT, PLASMA DRIVE and RUNNING TAB are QUICK: no turn used, one QUICK card a follower a round, and not taken back once played (as SPARE CHANGE). SNOOZE BUTTON is an ACTION card and can be taken back until END TURN.
+- **The robots** play them by the same code: `FACILITY-CIRCUIT.md` §4.
+- **What they are worth:** measured with the rest, `CARD-MARKET.md` §2e.
 
 ## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; of building the draft with the agent's three picks: "That sounds great."; **Implemented** in build `2026-11-17zn`, `js/habits.js`; as built, at the end)
 What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, provisional.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.

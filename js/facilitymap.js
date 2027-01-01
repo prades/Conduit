@@ -565,6 +565,10 @@ const FACILITY_MAP = {
     // BRIDGES: a footbridge from a liquid tank's top to the catwalks' deck (js/propsprites.js draws it, in 3D, at the deck's height: it is decoration, not floor to walk on). `from` is a prop (a circle), `to` a room.
     // None now: the two from the arena's tanks (bridge_1 from arena_structure_01, bridge_2 from arena_structure_02) were taken out in build 2026-11-12v (the owner: "Remove the bridges ... to the tanks").
     bridges: [],
+    // DECKS OVER WATER (the owner, 2026-12-29: "I would like some makeshift bridges across the channel"): a way over a room's water at a height of its own, the water whole under it (js/facility.js facilityDeckAt)
+    decks: [
+        ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON && SEWER_DUNGEON_MAP.decks ? SEWER_DUNGEON_MAP.decks : []),
+    ],
 
     // STATIONS: a piece of furniture the player can USE (docs/TUTORIAL.md, phase 4). `prop` is the id of a prop above and `kind` a row of STATION_KINDS in js/stations.js (what it does, who may use it). Each class has one in the
     // rooms it works in: the Armory's locker and the Security Room's console for the Gunslinger, the console in Teleport Room 1 for the Technomancer, a test chamber in the lab for the Mutator.

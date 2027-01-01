@@ -823,7 +823,7 @@ function equipWriteOwned() {
 function equipUnlockWhyNot(id) {
     const c = equipCard(id); if (!c) return "NO SUCH CARD";
     if (equipOwns(id)) return "ALREADY UNLOCKED";
-    if (equipAllForGood()) return "FROM THE CARD SHOP OR A QUEST";   // (the new game: a card is yours for good when you get it; nothing to unlock; equipment cards are in no pack since 2026-12-23. The words the agent's)
+    if (equipAllForGood()) return gearFrom(id);   // (the new game: a card is yours for good when you get it; nothing to unlock; gear is in no pack since 2026-12-23 and comes from the sponsors since 2026-12-29: js/gear.js)
     // (equipment cards are in no pack since 2026-12-23, equipPackPool: no card has to be found in one before it can be kept)
     const have = typeof shardCount === "number" ? shardCount : 0;
     return have < EQUIP.unlockCost ? "NEED ◆" + (EQUIP.unlockCost - have) + " MORE" : null;
@@ -1764,6 +1764,11 @@ function shopValue(key) {
     const b = shopBaseValue(key);
     return b > 0 && shopKind(key) === "tactic" && typeof marketPrice === "function" ? marketPrice(key, b) : b;
 }
+// A CARD'S USUAL PRICE: the one it starts at, before your battles move it (js/cardmarket.js marketStart, the tested ratings of 2026-12-29); what TODAY'S MOVERS and "USUALLY" are measured from
+function shopUsualValue(key) {
+    const b = shopBaseValue(key);
+    return b > 0 && shopKind(key) === "tactic" && typeof marketPriceAt === "function" ? marketPriceAt(marketStart(key), b) : b;
+}
 function shopBaseValue(key) {   // a card's value before the market: EQUIP_MARKET's by its rarity (an energy card EQUIP_MARKET.energy)
     const k = shopKind(key);
     if (k === "equip") return equipMarketValue(equipCard(key));
@@ -1788,10 +1793,10 @@ function shopOwned(key) {
 }
 function shopInDecks(key) { let n = 0; if (shopKind(key) !== "equip" && typeof deckList === "function") for (const d of deckList()) n = Math.max(n, deckHas(d, key)); return n; }   // (the most any one deck holds: those copies must stay)
 function shopSellable(key) { return Math.max(0, shopOwned(key) - shopInDecks(key)); }
-// every card on sale as a single, in order: the equip cards (not the test cards; BLOOM's once its module has run), the tactic cards, the energy cards of the elements found
+// every card on sale as a single, in order: the gear on sale (OFFBRAND's five: js/gear.js gearSold; not the test cards; BLOOM's once its module has run), the tactic cards, the energy cards of the elements found
 function _shopByRarity(cards) { const r = c => EQUIP_RARITIES.findIndex(x => x.id === c.rarity); return cards.slice().sort((a, b) => r(a) - r(b)); }   // (the cheapest first; the registry's order within a rarity)
 function shopSinglesKeys() {
-    const eq = _shopByRarity(Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && equipMarketValue(c) > 0 && (c.kind !== "player" || equipPlayerLive()))).map(c => c.id);   // (no Player card while they are out for now, 2026-12-21)
+    const eq = _shopByRarity(Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && equipMarketValue(c) > 0 && (c.kind !== "player" || equipPlayerLive()) && gearSold(c.id))).map(c => c.id);   // (no Player card while they are out for now, 2026-12-21; no gear the sponsors give, js/gear.js)
     const tc = typeof tacticIds === "function" ? tacticIds().filter(id => tacticIs(id) && tacticFound(id) && !!tacticCardOf(id) && !(typeof tacticBanned === "function" && tacticBanned(id)) && !(typeof tacticD8 === "function" && tacticD8(id))).map(deckKeyTactic) : [];
     const en = typeof energyPackPool === "function" ? energyPackPool().map(deckKeyEnergy) : [];
     return eq.concat(tc, en);
@@ -1812,6 +1817,7 @@ function shopBuyWhyNot(key) {
         if (pk && !equipPackOnSale(pk)) return "NOT ON SALE YET";   // (a pack without its price or odds: its cards wait with it)
         if (pk && equipPackLocked(pk)) return pk.unlock === "purified" ? "UNLOCKS AFTER THE PURIFICATION" : "UNLOCKS AFTER THE FIRST BOSS";
         if (equipUsable(key)) return "YOU HAVE IT";
+        if (!gearSold(key)) return gearFrom(key);   // (the sponsors give it, or a robot: js/gear.js)
     }
     return _shopHave() < v ? "NEED ◆" + (v - _shopHave()) + " MORE" : null;
 }
