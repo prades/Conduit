@@ -34,9 +34,9 @@ const CIRCUIT_DECKS = {
     // (FIRE's cards redone, 2026-12-26, "build Fire": each stage keeps its count of cards; from stage 2 it burns: FEED THE FIRE, at 3 and 4 NOTHING LEFT TO LOSE in place of RAW POWER, js/cardburn.js)
     carrier_fire: { stages: [
         { energy: { fire: 8, none: 2 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1 } },
-        { energy: { fire: 8, none: 2 }, tactics: { heavy_blow: 1, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, hair_trigger: 1, on_a_roll: 1, flashpoint: 1, feed_the_fire: 1 } },
-        { energy: { fire: 8, none: 3 }, tactics: { heavy_blow: 1, guard_break: 1, charge: 1, hair_trigger: 1, inferno_lash: 2, heat_seeker: 1, breakthrough: 1, on_a_roll: 1, flashpoint: 1, feed_the_fire: 1, nothing_left_to_lose: 1 } },
-        { energy: { fire: 9, none: 3 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 1, hair_trigger: 1, inferno_lash: 2, heat_seeker: 1, breakthrough: 1, on_a_roll: 1, flashpoint: 1, feed_the_fire: 1, nothing_left_to_lose: 1 } } ] },
+        { energy: { fire: 8, none: 2 }, tactics: { heavy_blow: 1, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1, flashpoint: 1, feed_the_fire: 1 } },
+        { energy: { fire: 8, none: 3 }, tactics: { heavy_blow: 1, guard_break: 1, charge: 2, inferno_lash: 2, heat_seeker: 1, breakthrough: 1, on_a_roll: 1, flashpoint: 1, feed_the_fire: 1, nothing_left_to_lose: 1 } },
+        { energy: { fire: 9, none: 3 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, heat_seeker: 1, breakthrough: 1, on_a_roll: 1, flashpoint: 1, feed_the_fire: 1, nothing_left_to_lose: 1 } } ] },
     // the Ice Carrier (HUNTER; FROST MAW a Brawler, RIMESTAR a Mage): slows (PIERCE), then MARK, FINISH and SHATTER on the slowed or weakest; ELEMENTAL SURGE free on its Mage; HOLD THE LINE its TEAM card
     carrier_ice: { stages: [
         // (COLD STORAGE AND THE FOUR NEW ICE CARDS IN ITS DECKS: the owner, 2026-12-28, "Give the robots' decks COLD STORAGE and the new Ice cards". The Ice Carrier is the one robot with ICE creatures and
@@ -92,12 +92,12 @@ const CIRCUIT_DECKS = {
         { energy: { metal: 4, rock: 4, flux: 4 }, tactics: { void_pull: 3, undertow: 3, heavy_blow: 3, finish: 2, blindside: 1, hold_the_line: 1 } } ] },
     // OUT OF OFFICE (WARDEN; SUNDEW a Brawler, THORNWHIP a Mage, STONEPETAL a Technician; the owner, 2026-12-29): MEND first on whoever is hurt, CLEANSE, RESTORE for the whole side, STAND FIRM on one nearly
     // out; HEAVY BLOW and FINISH while they are well, BLOOM BURST (it heals as it hits) from her second stage, PERENNIAL and HEAVY PETAL at her last. Not SECOND SPRING or EARLY BLOOM (you pick their cards: no
-    // robot can: docs/FACILITY-CIRCUIT.md §4). LATE BLOOM from her second stage, in SETUP, since 2027-01-01. The agent's decks, PROVISIONAL.
+    // robot can: docs/FACILITY-CIRCUIT.md §4), nor LATE BLOOM. The agent's decks, PROVISIONAL.
     outofoffice: { stages: [
         { energy: { blossom: 10 }, tactics: { mend: 3, cleanse: 1, restore: 1, stand_firm: 1, heavy_blow: 2, finish: 1, hold_the_line: 1 } },
-        { energy: { blossom: 10 }, tactics: { mend: 3, cleanse: 1, restore: 1, stand_firm: 1, bloom_burst: 1, late_bloom: 1, heavy_blow: 1, finish: 1, hold_the_line: 1 } },
-        { energy: { blossom: 11 }, tactics: { mend: 2, late_bloom: 1, cleanse: 1, restore: 2, stand_firm: 1, bloom_burst: 2, heavy_blow: 1, finish: 1, hold_the_line: 1 } },
-        { energy: { blossom: 12 }, tactics: { mend: 2, late_bloom: 1, cleanse: 1, restore: 2, stand_firm: 2, bloom_burst: 2, perennial: 1, heavy_petal: 1, hold_the_line: 1 } } ] },
+        { energy: { blossom: 10 }, tactics: { mend: 3, cleanse: 1, restore: 1, stand_firm: 1, bloom_burst: 1, heavy_blow: 2, finish: 1, hold_the_line: 1 } },
+        { energy: { blossom: 11 }, tactics: { mend: 3, cleanse: 1, restore: 2, stand_firm: 1, bloom_burst: 2, heavy_blow: 1, finish: 1, hold_the_line: 1 } },
+        { energy: { blossom: 12 }, tactics: { mend: 3, cleanse: 1, restore: 2, stand_firm: 2, bloom_burst: 2, perennial: 1, heavy_petal: 1, hold_the_line: 1 } } ] },
     // THE ARENA'S FOUR, A DECK FOR EACH OF ITS FOUR STAGES (the owner, 2026-12-18: "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; "Build from the
     // drafts"; docs/FACILITY-CIRCUIT.md §2.12). Their cards are §2.9's draft (never approved) as nearly as today's cards and the robots' side allow: the draft's cards a robot cannot play yet
     // (a block card, a card that moves its own form, a second turn) and the ones the game has not are left out and listed in §4, stage RI; today's cards of the same archetype stand in.
@@ -118,8 +118,8 @@ const CIRCUIT_DECKS = {
     // applyGlitch, "Creatures only": §4, stage RI)
     // THE SET-UP CARDS (2027-01-01, "Make the robots plan around their combos"; docs/INSTINCT-BATTLES.md §9.53): a robot of one element has nobody to put on the status its combo finishes, so ELECTRIC holds RIPTIDE and SPLASH from stage 2
     // (at 1 it sends out one form), ICE RIPTIDE, METAL PIERCE and TREMOR STEP; WATER one BREAKWATER more at stages 1 and 2, TOXIC a third SEEP at 3 and 4. Each in one card's place, every deck the size it was. The agent's, PROVISIONAL
-    // CARDS FOR SETUP (2027-01-01, "more set of cards sounds good"; docs/INSTINCT-BATTLES.md §9.54; circuitSetupAlso, below): from stage 2, each in one card's place: HAIR TRIGGER for FIRE, LATE BLOOM for OUT OF OFFICE,
-    // OVERCLOCK here, PACE TRADE for FLUX. Every deck the size it was. The agent's, PROVISIONAL
+    // CARDS FOR SETUP (2027-01-01, "more set of cards sounds good"; docs/INSTINCT-BATTLES.md §9.54; circuitSetupAlso, below): OVERCLOCK here from stage 2, for one AMPED; the agent's, PROVISIONAL.
+    // HAIR TRIGGER, LATE BLOOM and PACE TRADE are in no robot's deck: the drawback cards are the player's only (the owner, 2026-12-22; docs/PROS-CONS-CARDS.md)
     carrier_electric: { stages: [
         { energy: { electric: 10 }, tactics: { amped: 2, attune: 3, elem_surge: 2, capacitor: 1, chain_reaction: 1, heavy_blow: 1 } },
         { energy: { electric: 10 }, tactics: { amped: 1, overclock: 1, attune: 2, elem_surge: 1, riptide: 1, splash: 1, capacitor: 1, chain_reaction: 1, overcharge: 1, heavy_blow: 1 } },
@@ -131,9 +131,9 @@ const CIRCUIT_DECKS = {
     // + BREAKTHROUGH, + VOID PULL, + BREAKTHROUGH
     carrier_flux: { stages: [
         { energy: { flux: 8, none: 2 }, tactics: { void_pull: 3, deja_vu: 2, lost_and_found: 1, phase_swap_tc: 1, charge: 1, elem_surge: 2 } },   // (FLUX's own cards since 2026-12-27, "Build": as many cards as before; which and when the agent's, PROVISIONAL. It was VOID PULL ×3, CHARGE ×3, ELEMENTAL SURGE ×2, TAG TEAM ×2, then more of the last two)
-        { energy: { flux: 8, none: 2 }, tactics: { void_pull: 3, deja_vu: 1, pace_trade: 1, lost_and_found: 1, phase_swap_tc: 1, swap: 1, blindside: 1, charge: 1, elem_surge: 1 } },
-        { energy: { flux: 8, none: 3 }, tactics: { void_pull: 3, deja_vu: 1, pace_trade: 1, lost_and_found: 1, phase_swap_tc: 1, swap: 1, blindside: 1, charge: 1, elem_surge: 1, smoke_bomb: 1 } },   // (SMOKE BOMB since 2026-12-29, for the third DEJA VU, here and at stage 4; the agent's)
-        { energy: { flux: 9, none: 3 }, tactics: { void_pull: 3, deja_vu: 1, pace_trade: 1, lost_and_found: 1, phase_swap_tc: 1, swap: 1, blindside: 1, elem_surge: 1, raw_power: 1, head_rush: 1, smoke_bomb: 1 } } ] },   // (NEWPEAK's HEAD RUSH since 2026-12-29, for the second LOST AND FOUND)
+        { energy: { flux: 8, none: 2 }, tactics: { void_pull: 3, deja_vu: 2, lost_and_found: 1, phase_swap_tc: 1, swap: 1, blindside: 1, charge: 1, elem_surge: 1 } },
+        { energy: { flux: 8, none: 3 }, tactics: { void_pull: 3, deja_vu: 2, lost_and_found: 1, phase_swap_tc: 1, swap: 1, blindside: 1, charge: 1, elem_surge: 1, smoke_bomb: 1 } },   // (SMOKE BOMB since 2026-12-29, for the third DEJA VU, here and at stage 4; the agent's)
+        { energy: { flux: 9, none: 3 }, tactics: { void_pull: 3, deja_vu: 2, lost_and_found: 1, phase_swap_tc: 1, swap: 1, blindside: 1, elem_surge: 1, raw_power: 1, head_rush: 1, smoke_bomb: 1 } } ] },   // (NEWPEAK's HEAD RUSH since 2026-12-29, for the second LOST AND FOUND)
 };
 // how each style chooses (docs/FACILITY-CIRCUIT.md §2.8, approved; the rules here the agent's, provisional; how each plans its round: _ccRoundPlan, below). The flags are its configuration:
 // blocks: whether its forms block at all (a form blocks by its plan, never by the dice since 2026-12-20: HURT · BLOCKS, below); prey: whom its forms go for ("nearest": one focus, the one of yours
@@ -231,13 +231,13 @@ const CIRCUIT_DECK88 = { on: true, energy: 4, lower: 4, tactics: { jab: 2, hunke
     // the arena's stages 1, 2, 3 (2, 3, 4 kinds; the first two twice, so 4, 5, 6 cards), the first of its `sig` list, each in place of one of `out` in order (the brand's whole-turn cards, which a
     // robot plays least: RAIN CHECK, SPARE CHANGE, SNACK, then HUDDLE, then the second STEADY and HUNKER), so the deck keeps its 14 cards and its 4 energy. `sig`: the cards that show the element's trick, the cheap ones first, every one a card of that robot's own deck:
     // FIRE burns, ICE puts a card on ice, GROUND digs, WATER recycles, ROCK fills its own discard pile, METAL forges, CORE holds, TOXIC dumps your deck, ELECTRIC draws, FLUX trades, BLOOM heals.
-    // (2027-01-01, "Make the robots plan around their combos": the third of ICE's, METAL's and ELECTRIC's is the card that sets its combo up, RIPTIDE, PIERCE, SPLASH; PERMAFROST, HAND-ME-DOWN and AMPED made room. The same day, "more set of cards sounds good": the card it plays in SETUP, HAIR TRIGGER, LATE BLOOM, OVERCLOCK fourth and FLUX's PACE TRADE third; FLASHPOINT, RESTORE, CAPACITOR and DEJA VU made room)
+    // (2027-01-01, "Make the robots plan around their combos": the third of ICE's, METAL's and ELECTRIC's is the card that sets its combo up, RIPTIDE, PIERCE, SPLASH; PERMAFROST, HAND-ME-DOWN and AMPED made room. The same day, "more set of cards sounds good": ELECTRIC's fourth is OVERCLOCK, which it plays in SETUP; CAPACITOR made room)
     // Not in the tutorial's battles (`tut`). The counts, the cards and their order, and what each replaces: THE AGENT'S, PROVISIONAL.
     own: [2, 3, 4], twice: 2, out: ["rain_check", "spare_change", "snack", "huddle", "steady", "hunker"],   // (`twice`: the first two of its list come twice, so they are met: with one of each, over sixty battles played out, a robot held one about once a battle and played almost none)
-    sig: { carrier_fire: ["heat_seeker", "feed_the_fire", "nothing_left_to_lose", "hair_trigger"], carrier_ice: ["cold_storage", "cold_case", "riptide", "snowball"], brak: ["tremor_step", "pay_dirt", "cave_in"],
-        suds: ["breakwater", "wash_away", "spring_tide", "high_water"], gravel: ["dump_truck", "heavy_load", "landslide"], salvage: ["hammered_in", "layered_steel", "pierce", "iron_supplement"], outofoffice: ["mend", "stand_firm", "bloom_burst", "late_bloom"],
+    sig: { carrier_fire: ["heat_seeker", "feed_the_fire", "nothing_left_to_lose", "flashpoint"], carrier_ice: ["cold_storage", "cold_case", "riptide", "snowball"], brak: ["tremor_step", "pay_dirt", "cave_in"],
+        suds: ["breakwater", "wash_away", "spring_tide", "high_water"], gravel: ["dump_truck", "heavy_load", "landslide"], salvage: ["hammered_in", "layered_steel", "pierce", "iron_supplement"], outofoffice: ["mend", "stand_firm", "bloom_burst", "restore"],
         carrier_core: ["brace", "intercept", "nest_egg", "pushback"], carrier_toxic: ["hazmat", "seep", "expiration_date", "bad_batch"], carrier_electric: ["kindle", "live_feed", "splash", "overclock"],
-        carrier_flux: ["lost_and_found", "swap", "pace_trade", "void_pull"] } };
+        carrier_flux: ["lost_and_found", "swap", "deja_vu", "void_pull"] } };
 // a robot's DOUBLE EIGHT deck at the arena's stage: the brand's cards with its element's signature cards in place of the first of `out` (above)
 function circuitDeck88Cards(id, tut) {
     const B = CIRCUIT_DECK88; if (tut) return B.tut; const t = Object.assign({}, B.tactics), n = B.own[(typeof circuitArenaStage === "function" ? circuitArenaStage() : 1) - 1] | 0, sig = (B.sig[id] || []).filter(c => typeof CARD_CHANCE === "undefined" || CARD_CHANCE[c]).slice(0, n);
@@ -1185,7 +1185,7 @@ function circuitSetupPick() {   // { a, id, way, tgt }, or null
 }
 // THE CARDS THAT MAY ALSO BE PLAYED IN SETUP, ITS (the owner, 2027-01-01: "Anything that way you can see which opponents to look out for"; "more set of cards sounds good"; docs/INSTINCT-BATTLES.md §9.54): with no field
 // card to play it may play one of these, so you see who of its acts first, or last and harder, before you plan. Its TREMOR STEP is its form's turn, as yours. In SETUP only, but TREMOR STEP (its plan's too).
-// WHICH AND WHEN THE AGENT'S, PROVISIONAL. Not STALK, SMOKE STEP or BAIT: no robot has one yet, and two of them would need rules on whom YOU may aim at (docs/FACILITY-CIRCUIT.md §4).
+// WHICH AND WHEN THE AGENT'S, PROVISIONAL. Of them a robot holds OVERCLOCK and TREMOR STEP; HAIR TRIGGER, LATE BLOOM and PACE TRADE are the player's only (the owner, 2026-12-22) and are played only if one is ever put in a robot's hand. Not STALK, SMOKE STEP or BAIT: no robot has one, and two of them would need rules on whom YOU may aim at (docs/FACILITY-CIRCUIT.md §4).
 const CIRCUIT_SETUP = { finish: 0.35, hurt: 0.5, well: 0.5 };
 function circuitSetupAlso() {   // the card played ({ name, id, u }), or null
     const R = _ccRob(); if (!R || !circuitCardsOn()) return null; const all = _ccForms(), forms = all.filter(a => !a.frozen && !(a.asleep > 0) && !(a.stunned > 0) && !(a.glitched > 0) && !_cbResting(a)), yours = _ccYours(); if (!forms.length || !yours.length) return null;

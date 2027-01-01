@@ -1,7 +1,7 @@
 // ── HOW EACH ELEMENT EARNS ITS ENERGY, SEEN ON THE BATTLE SCREEN (docs/UI-STYLE.md, each element on the battle screen; the owner, 2027-01-01) ──
 // "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI". Of the drafts (design/ui/element-materials/6-the-other-ten.jpg), by question box: "Yes, on every tile" (the tag),
 // "Only when it can happen" (the rest), "Build all ten", and a robot's side "Yes, the same" (what is in its hand stays hidden). NO RULE IS CHANGED HERE: the combos and the jobs are js/combos.js's, FREEZE js/freeze.js's.
-//   THE TAG     on every creature's tile, both sides, in the word SPEED's place (its notches stay): BURN, DUMP 0/2, RECYCLE, COMBO, FREEZE, BLOCK, MOVE ONE, HEAL, STAND, LOAD 0/2; lit white once what you planned
+//   THE TAG     on every creature's tile, both sides, in the word SPEED's place (its notches stay): BURN, DUMP, RECYCLE, COMBO, FREEZE, BLOCK, MOVE ONE, HEAL, STAND, LOAD 0/2; lit white once what you planned
 //               will do it, beating while a combo is there to make, dull and EARNED once it has
 //   THE CARDS   a tab on each card of your hand that would do it, played by a creature that may still earn: BURN, DUMP n, RECYCLE, MOVES, LOAD n (asked by the rules themselves: cardBattleMayPlace)
 //   THE PILES   slime in the other side's discard pile (TOXIC), water or stone in its own side's (WATER, ROCK), on the DISC chip; the slime and the stone rise with the count

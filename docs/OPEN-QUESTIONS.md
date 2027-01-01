@@ -238,7 +238,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 ## Each element's own dynamic on the battle screen (2027-01-01; **Proposed**, drafts only; `../design/ui/element-materials/`)
 The owner, 2027-01-01: "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI". What is on the screen today: words on the cards, small chips, the DISC count and lines in the log. The agent's drafts use the number each element already keeps (FIRE cards burned, TOXIC the enemy's discard pile, WATER your deck, ELECTRIC the cards played this round, ICE rounds on ice, CORE energy SAVED, FLUX a card played from the discard pile, BLOOM cards put back, GROUND energy DUG, ROCK your discard pile, METAL PLATES); no rule changes.
-1. **Where does the gauge live:** in the STACKER card's own picture (A, the agent's pick), on a creature's open card (B), a row over the hand (C), or more than one?
+1. **Where does the gauge live:** **answered 2027-01-01**, in the STACKER card's own picture ("A: picture fills (Recommended)"; `CARD-WORDS.md` §4c).
 2. **The moments** (a card burns to ash, freezes in a block, and so on): which are kept, which change, and how long one may take?
 3. **The enemy's side:** is the same seen on the robot's cards and tile?
 
@@ -1975,6 +1975,7 @@ The word to build the nine moves and the eight new cards, and the open points th
 - Should REFRESH, SMOKE BOMB and HAMMERED IN have a play style, and so a live picture?
 - Is it smooth on the owner's iPad: the living scene, the live picture and the robot at once?
 
-## More SETUP cards (2027-01-01, build `2027-01-01ac`; `INSTINCT-BATTLES.md` §9.54)
+## More SETUP cards (2027-01-01, build `2027-01-01ad`; `INSTINCT-BATTLES.md` §9.54)
+0. **HAIR TRIGGER, LATE BLOOM and PACE TRADE for the robots?** They are the player's only (the owner, 2026-12-22). Played by a robot in SETUP they would show you who of its acts first, or last and harder, before you plan. Built, and in no deck. Measured in the decks of the Fire Carrier, OUT OF OFFICE and the Flux Carrier, about 125 battles each way: you win 49% (42% without), 31% (34%), 49% (48%).
 1. **STALK, SMOKE STEP and BAIT for the robots:** SMOKE STEP would hide one of theirs from you unless you stand beside it, and BAIT would make one of yours go for theirs. Do you want either done to you?
 2. **The eight open no SETUP for you by themselves** (they wait until a card has been played in it), while a robot's may. To see in play.

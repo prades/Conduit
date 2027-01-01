@@ -4,7 +4,8 @@
 //                  back to your battle"). Each shows once, kept in this browser (BATTLE_GUIDE.key). It stands in nobody's way: the battle plays on under it, and it goes when its moment is over.
 // THE AGENT'S, PROVISIONAL: which things have a tip and their words; one tip a round at most; none while the Circuit's tutorial is teaching; a tip with no clip has GOT IT alone; the labels while a creature is picked.
 // The clips are this game's own pictures (video/tips/*.mp4, no sound), fetched only when SHOW ME is tapped. Only on the uniform battle screen.
-const BATTLE_GUIDE = { key: "conduit_fp_battletips", every: 200, settle: 900, edge: 12, gap: 10, tipW: 300, clips: { soaked: 1, bank: 1, freeze: 1, ult: 1, setup: 1, instinct: 1, sw: 1, burning: 1, poisoned: 1, slowed: 1, stunned: 1, glitched: 1, shredded: 1, blinded: 1, bleeding: 1 } };   // (every: ms between looks; settle: ms a thing has stood before its tip)
+const BATTLE_GUIDE = { key: "conduit_fp_battletips", every: 200, settle: 900, edge: 12, gap: 10, tipW: 300, clips: { soaked: 1, bank: 1, freeze: 1, ult: 1, setup: 1, instinct: 1, sw: 1, burning: 1, poisoned: 1, slowed: 1, stunned: 1, glitched: 1, shredded: 1, blinded: 1, bleeding: 1, el_fire: 1, el_toxic: 1, el_water: 1, el_electric: 1, el_core: 1, el_flux: 1, el_blossom: 1, el_ground: 1, el_rock: 1, el_metal: 1 },
+    earn: { fire: "burn a card", toxic: "put a card into the enemy\u2019s discard pile", water: "bring a card back from your discard pile", electric: "hit an enemy a teammate has SOAKED", core: "block a hit", flux: "push, pull or swap any creature", blossom: "heal a hurt teammate", ground: "take a hit and stay on its hex", rock: "put 2 cards into your own discard pile", metal: "hit an enemy a teammate has SLOWED" } };   // (every: ms between looks; settle: ms a thing has stood before its tip)
 let _bg = { open: null, tip: null, clip: null, seen: null, at: 0, round: null, want: null, wantAt: 0 };
 function battleGuideSeen() { if (!_bg.seen) { let L = []; try { L = JSON.parse(localStorage.getItem(BATTLE_GUIDE.key) || "[]"); } catch (e) {} _bg.seen = new Set(Array.isArray(L) ? L.filter(x => typeof x === "string") : []); } return _bg.seen; }
 function _bgMark(id) { const S = battleGuideSeen(); if (S.has(id)) return; S.add(id); try { localStorage.setItem(BATTLE_GUIDE.key, JSON.stringify([...S])); } catch (e) {} }
@@ -13,7 +14,7 @@ function battleGuideOpen() { return !!(_bg.open || _bg.clip); }   // (the camera
 function _bgYours() { return typeof _cb !== "undefined" && _cb.phase === "on" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing && !_cb.intro && !(typeof dialogueOn === "function" && dialogueOn()); }
 // where a thing is on the screen: an element's box, or a creature's own place on the field
 function _bgBox(at) {
-    if (!at) return null; if (typeof at === "string") at = document.querySelector(at); if (!at) return null;
+    if (typeof at === "function") at = at(); if (!at) return null; if (typeof at === "string") at = document.querySelector(at); if (!at) return null;
     if (typeof at.getBoundingClientRect === "function") { const r = at.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; }
     const V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.screenNow === "function" ? VIEW3D.view : null, c = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null; if (!V || !c || !(c.width > 0)) return null;
     const p = V.screenNow(at.x, at.y, cardBattleLift(at.x, at.y) + (typeof V.top === "function" ? V.top(at) * 0.55 : 12)), k = c.width / canvas.width; if (!p || !Number.isFinite(p[0] + p[1])) return null;
@@ -49,10 +50,19 @@ function battleGuideHide() { if (!_bg.open) return false; _bg.open.remove(); _bg
 // ── the tips ──
 // what is new on the screen now, the first of it: { id, t, w, at: an element or a creature, clip }
 function _bgName(u) { return typeof _ulTitle === "function" && typeof _cbLogName === "function" ? _ulTitle(_cbLogName(u)) : "Your follower"; }
+// HOW EACH OF YOURS EARNS ENERGY (the owner, 2027-01-01, of two drafts of how the first battles teach the tags: "B: a small tip (Recommended)", "A white tip by the tag, with GOT IT and a SHOW ME button that plays a short clip."):
+// the first battle with a follower of an element in it says what its tile's tag asks (js/elementseen.js), once an element; ICE's tag is the freezing's own tip. Before the statuses: it stands from the first round
+function _bgTag(fan, sq, seen) {
+    if (typeof elSeenOn !== "function" || !elSeenOn()) return null;
+    for (const f of sq) { const W = BATTLE_GUIDE.earn[f.element], id = "el_" + f.element; if (!W || seen.has(id)) continue; const at = () => { const c = [...fan.querySelectorAll(".cf-squad .cf-chip.un:not(.un-you)")].find(c => _cfChipUnit(c) === f); return c ? c.querySelector(".un-elt") : null; }; if (!_bgBox(at)) continue;
+        return { id, t: EL_SEEN.word[f.element], w: "How " + _bgName(f) + " earns energy: " + W + ", and it gets +1 " + (typeof energyLabel === "function" ? energyLabel(f.element).toLowerCase() : f.element) + " energy.", more: "Once a round." + (_ES_TABBED.indexOf(f.element) >= 0 ? " A card that can do it wears the same tag." : ""), at, edge: true }; }
+    return null;
+}
 function _bgNews() {
     const seen = battleGuideSeen(), fan = typeof _cf !== "undefined" && _cf ? _cf.el : null; if (!fan) return null; const sq = _cbSquad().filter(f => f && f.isFollower && _cbAlive(f)), foes = _cb.foes.filter(_cbFoeOk);
     const setup = typeof cardSetupYours === "function" && cardSetupYours(); if (setup) return seen.has("setup") ? null : { id: "setup", t: "SETUP", w: "Play cards that change the field, or tap END SETUP. Your turn comes after.", at: "#cbEnd" };
     if (!seen.has("sw")) { const s = fan.querySelector(".un-vw.sw i"); if (s && fan.querySelector(".cf-card.cf-stk")) return { id: "sw", t: "YOUR CARDS, TWO WAYS", w: "The small stack is your deck: tap it to open it. This button lays them all out in two rows.", at: s }; }
+    { const N = _bgTag(fan, sq, seen); if (N) return N; }
     if (typeof uniTxOf === "function") for (const [L, mine] of [[foes, false], [sq, true]]) for (const u of L) for (const s of uniTxOf(u)) { if (seen.has(s)) continue; const W = typeof CARD_WORDS !== "undefined" ? CARD_WORDS[s.toUpperCase()] : null; if (!W) continue;
         const P = !mine && typeof COMBO_PAIRS !== "undefined" && (typeof comboOn !== "function" || comboOn()) ? Object.keys(COMBO_PAIRS).filter(el => COMBO_PAIRS[el][0] === s && sq.some(f => f.element === el)) : []; return { id: s, t: s.toUpperCase(), w: P.length ? "Hit it with a teammate\u2019s " + P.join(" or ") + " for a combo." : W.charAt(0).toUpperCase() + W.slice(1), more: !P.length ? "" : "A combo does 25% more damage" + (P.every(el => el === "ice") && typeof freezeOn === "function" && freezeOn() ? "." : P.indexOf("ice") >= 0 && typeof freezeOn === "function" && freezeOn() ? ", and gives an electric attacker 1 energy." : " and gives the attacker 1 energy."), at: u }; }
     if (!seen.has("freeze")) { const s = fan.querySelector(".un-frs:not(.no)"); if (s) return { id: "freeze", t: "FREEZE A CARD", w: "Your ice creature can freeze one card a turn. Drag it here: it waits, and costs 1 less when you take it back.", more: "An ice energy in your bank holds it. Spend that energy and the card thaws.", at: s }; }
@@ -68,14 +78,15 @@ function _bgTipOff() { if (!_bg.tip) return; _bg.tip.el.remove(); _bg.tip.line.r
 function battleTipShow(N) {   // a tip's card: its words, SHOW ME (when there is a clip) and GOT IT
     _bgTipOff(); const E = typeof _cbEls !== "undefined" ? _cbEls : null, at = _bgBox(N.at); if (!E || !E.scr || !at) return false; const d = document.createElement("div"), l = document.createElement("div"), clip = !!BATTLE_GUIDE.clips[N.id]; d.className = "bg-tip"; l.className = "bg-tipl"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "New: " + N.t);
     d.innerHTML = "<b></b><span></span><div>" + (clip ? '<button type="button" class="bg-show">SHOW ME</button>' : "") + '<button type="button" class="bg-got">GOT IT</button></div>'; d.children[0].textContent = "NEW: " + N.t; d.children[1].textContent = N.w; d.addEventListener("pointerdown", ev => ev.stopPropagation());
-    E.scr.appendChild(l); E.scr.appendChild(d); _bg.tip = { id: N.id, el: d, line: l, at: N.at, round: _cb.round, fight: _cb.fights | 0 }; _bgTipAt(true); _bgMark(N.id);
+    E.scr.appendChild(l); E.scr.appendChild(d); _bg.tip = { id: N.id, el: d, line: l, at: N.at, edge: !!N.edge, round: _cb.round, fight: _cb.fights | 0 }; _bgTipAt(true); _bgMark(N.id);
     d.querySelector(".bg-got").addEventListener("click", ev => { ev.stopPropagation(); if (typeof sfx === "function") sfx("select"); _bgTipOff(); }); if (clip) d.querySelector(".bg-show").addEventListener("click", ev => { ev.stopPropagation(); if (typeof sfx === "function") sfx("select"); _bgTipOff(); battleClipShow(N); }); return true;
 }
 function _bgTipAt(first) {   // its place, chosen once; its line follows what it points at
     const T = _bg.tip, at = T && _bgBox(T.at); if (!T) return; if (!at) { T.line.innerHTML = ""; return; }
     if (first) { const w = T.el.offsetWidth, h = T.el.offsetHeight, keep = [".cf-squad", ".un-col", "#cbBank", ".un-pop", ".cb-turn", ".un-order.on", ".cb-acts", ".cf-card:not(.cf-mt)"].map(s => _bgBox(s)).filter(Boolean), hand = typeof _cf !== "undefined" && _cf && _cf.el ? [..._cf.el.querySelectorAll(".cf-card")].map(_bgBox).filter(Boolean) : [];
         for (const u of _cbSquad().concat(_cb.foes)) { const b = _bgBox(u); if (b && u !== T.at) keep.push({ l: b.l - 26, t: b.t - 30, r: b.r + 26, b: b.b + 26 }); } const p = _bgPlace(at, w, h, at.t > innerHeight * 0.55 ? "up" : "left", [], keep.concat(hand)); T.b = { l: p.l, t: p.t, r: p.l + w, b: p.t + h }; T.el.style.left = Math.round(p.l) + "px"; T.el.style.top = Math.round(p.t) + "px"; }
-    const s = _bgLine(at, T.b), k = [s.x1, s.y1].map(Math.round).join(); if (T.k !== k) { T.k = k; T.line.innerHTML = _bgSVG([s]); }
+    const s = _bgLine(at, T.b); if (T.edge) { const r = at.r <= T.b.l, l = at.l >= T.b.r; if (r || l) s.x1 = r ? at.r + 2 : at.l - 2; else s.y1 = at.b <= T.b.t ? at.b + 2 : at.t - 2; }   /* (the line ends at the tag's side: its word stays in sight) */
+    const k = [s.x1, s.y1].map(Math.round).join(); if (T.k !== k) { T.k = k; T.line.innerHTML = _bgSVG([s]); }
 }
 // ── SHOW ME: a few seconds of the game, over and over, till it is closed ──
 function battleClipShow(N) {

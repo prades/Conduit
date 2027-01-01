@@ -41,6 +41,8 @@ function _coPay(u, name, why, late) {
     _cbLogAdd(_cbLogName(u) + " \u00b7 " + name + " \u00b7 " + (why ? why + " \u00b7 " : "") + "+1 " + lab + " ENERGY", mine ? "you" : "foe");
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: u.x, y: u.y, text: "+1 " + lab + " ENERGY", color: typeof energyColor === "function" ? energyColor(el) : COMBO.col, size: 15, life: 80, vy: -0.03 });
     if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: u.x, y: u.y, radius: 0.9, color: typeof energyColor === "function" ? energyColor(el) : COMBO.col, life: 34 });
+    if (mine && typeof resultsEarned === "function") resultsEarned(u, name);   // (counted for the page after the battle: js/results.js)
+    if (typeof energyPaid === "function") energyPaid(u, el, 1);   // (seen coming in: the gem to its tile, js/energypay.js; a look only)
     return true;
 }
 function comboFreshAt(u, a) {   // (js/cardbattle.js _cbEnSettle) which of the energies on it, by index, were earned as this very round played out: they are left on it, neither banked nor stuck
