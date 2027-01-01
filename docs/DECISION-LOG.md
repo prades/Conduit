@@ -15,6 +15,12 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2027-01-01 — A card played, polished: two acts each, living scenes, a live picture that flips
 HARVEST's scene the gem mine (5 of ten), TEAM's the comic panels (1 of ten), GROUND a desert in the same colours, ROCK without crystals; the play styles told by a live 3D picture at an angle that flips, not by loose tiles at the edge (refused). MOVE and SHOVE two styles in the picture. The player's act: of five ideas, 4, the screen takeover (his monitor acts, his body nearly still), in place of his underside and wires thrown at the camera. `BATTLE-LOOK.md` §14b. On the branch, not stamped.
 
+### 2027-01-01 — Combos and jobs that pay energy: one way for each element
+- **Decided by question boxes:** three elements finish a teammate's status (ELECTRIC and ICE on SOAKED, METAL on SLOWED: 1 energy and +25%, the status used up); four work the discard piles (TOXIC, ROCK, FIRE, WATER); four harvest (BLOOM, GROUND, CORE, FLUX). A job pays "Only the energy", once a round. The robots too.
+- **GROUND must be hit too** (the agent's proposal after it measured 65% for standing still; the owner, 2027-01-01: "Sure"). Build `2027-01-01m`.
+- **Why not a combo for every element** (the owner): "I don't think every single element should be aggressive". **No new attack-boosting cards:** "each creature has their attack so you don't need to have the card that amplify the attacks necessarily".
+- **Canonical:** `INSTINCT-BATTLES.md` §9.53. Build `2027-01-01m`.
+
 ### 2027-01-01 — The scene behind a card played: its element, with its play style moving over it
 The owner asked for backgrounds by element or play style; of seventeen drafts "Build them all"; of a card with both "Mix the two" (over "Element first", the agent's recommendation, and "Play style first"). `BATTLE-LOOK.md` §14a. Build `2027-01-01l`.
 

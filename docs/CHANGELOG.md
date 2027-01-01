@@ -4,9 +4,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Not stamped · branch `claude/element-chart` (not on main)
+### Build `2027-01-01o` · branch `claude/element-chart` (over main's `2027-01-01m`; to main on the owner's "Push it once the tests pass", 2027-01-01)
 
 **A card played, polished** (`BATTLE-LOOK.md` §14b). Every rival has two acts of its own, a strike and a gathering; the player stays upright and nearly still while his screen types the card's name, shows the play style's symbol and, for an attack, makes red faces; the scenes behind move and answer the blow, GROUND a desert, ROCK a slate canyon, HARVEST a gem mine, TEAM a strip for each follower; beside them a live 3D picture at an angle shows what the card does with the battle's own creatures, and flips round on each beat. MOVE (your own) and SHOVE (the enemy's) told apart in the picture. Fixed: SIR SALVAGE's halberd coming off his hand as he comes in; no blur in the still scenes (`tests/effects.js`, a failure of build `2027-01-01l`'s full run).
+
+### Build `2027-01-01m` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01l`; it was `f` to `l` on the branch; to main on the owner's "Sure", 2027-01-01) · COMBOS AND JOBS THAT PAY ENERGY
+- **Each element has one way to earn 1 energy of its own** (the owner: "Combos that pay energy"; "I don't think every single element should be aggressive"), and it lands on the follower that earned it. `INSTINCT-BATTLES.md` §9.53.
+- **Combos** (+25% damage too, the status used up): ELECTRIC and ICE on an enemy a teammate made SOAKED, METAL on one a teammate made SLOWED (PINS, new).
+- **Jobs** (once a round): TOXIC puts 2 cards into their discard pile, ROCK 2 into its own side's, FIRE burns a card, WATER brings one back, BLOOM heals a hurt teammate, GROUND takes a hit and ends the round on the same hex, CORE blocks a hit, FLUX pushes, pulls or swaps.
+- **Shown while you plan:** the status's mark beats on the enemy, COMBO on the follower that can finish it; each follower's card tells its own.
+- **Fixed:** the line of portraits lay over a robot's opening words; it is away while somebody speaks.
+- **The robots** earn by the same rule.
+- **Files:** `js/combos.js` (new); `js/combat.js`, `js/helpers.js`, `js/attackguess.js`, `js/cardburn.js`, `js/cardbattle.js`, `js/cardshapes.js`, `js/circuitcards.js`, `js/battleui.js`, `view3d/statuses.js`, `game.html`; `tests/combos.js` (new).
 
 ### Build `2027-01-01l` · branch `claude/element-chart` (over main's `2027-01-01k`; to main on the owner's "Build them all", 2027-01-01)
 

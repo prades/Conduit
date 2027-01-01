@@ -236,6 +236,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (source && !isReflected && !fixed && typeof cardBattleResHit === "function") amount *= cardBattleResHit(source, target);   // (RESONANCE, EMBER FORGE on the field: a fire creature's blows +35%, either side's, not a Brawler's: js/cardbattle.js)
     if (source && !isReflected && typeof cubeAllIn === "function") amount *= cubeAllIn(source, target);
     if (source && !isReflected && typeof cardBattleSet3Mult === "function") amount *= cardBattleSet3Mult(source, target);
+    if (source && !isReflected && !fixed && typeof comboMult === "function") amount *= comboMult(source, target, hit);   // (PINS, METAL on a SLOWED one: js/combos.js)
     if (source && !isReflected && !fixed && typeof diceDamageMult === "function") amount = amount * diceDamageMult(source, target) * diceKitBonus(source, target) + diceKitAdd(source);
     if (source && !isReflected && !fixed && typeof habitDamageMult === "function") amount *= habitDamageMult(source);   // (SHED, a SPINE-LEG's habit: js/habits.js)
       // (DICE damage faces, both sides; DENT COMES BACK's share)   // (AMPED's next basic hits, ON A ROLL, FOR THE FALLEN: js/cardbattle.js)   // (ALL IN, the Gambler's option: this round every hit your squad lands, double: js/cubeoptions.js)
@@ -311,6 +312,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (typeof noteHit === "function") noteHit(target, _before);   // the bar's pale segment shows the hit's size (js/combat.js)
     if (source && !isReflected && dmg > 0 && source.element === "blossom" && typeof elementMend === "function") elementMend(source);   // BLOOM's MEND: the most hurt of yours nearby is healed a little (js/elements.js)
     if (source) target.lastAttacker = hitSource(source);   // (the player's hit: the player itself)
+    if (source && !isReflected && dmg > 0 && typeof comboHurt === "function") comboHurt(target, source);   // (GROUND's job, hit where it stands: js/combos.js)
     if (source && !isReflected && dmg > 0 && typeof cardHurt === "function") cardHurt(target);   // (WARRANTY: whoever a guard card guarded was hit, js/cardburn.js)
     if (source && !isReflected && dmg > 0 && typeof cardBattleOpenStance === "function") cardBattleOpenStance(target, source);   // (OPEN STANCE: each landed hit pays)
     if (source && !isReflected && dmg > 0 && typeof cardBattleHurt === "function") cardBattleHurt(target, source, dmg, element, hit);
