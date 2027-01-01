@@ -61702,7 +61702,7 @@ function uniSync() {
 }
 ;
 /* js/battleguide.js */
-const BATTLE_GUIDE = { key: "conduit_fp_battletips", every: 200, settle: 900, edge: 12, gap: 10, tipW: 300, clips: { soaked: 1, bank: 1, ult: 1, setup: 1, instinct: 1, sw: 1, burning: 1, poisoned: 1, slowed: 1, stunned: 1 } };
+const BATTLE_GUIDE = { key: "conduit_fp_battletips", every: 200, settle: 900, edge: 12, gap: 10, tipW: 300, clips: { soaked: 1, bank: 1, ult: 1, setup: 1, instinct: 1, sw: 1, burning: 1, poisoned: 1, slowed: 1, stunned: 1, glitched: 1, shredded: 1, blinded: 1, bleeding: 1 } };
 let _bg = { open: null, tip: null, clip: null, seen: null, at: 0, round: null, want: null, wantAt: 0 };
 function battleGuideSeen() { if (!_bg.seen) {
     let L = [];

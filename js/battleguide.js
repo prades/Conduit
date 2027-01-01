@@ -4,7 +4,7 @@
 //                  back to your battle"). Each shows once, kept in this browser (BATTLE_GUIDE.key). It stands in nobody's way: the battle plays on under it, and it goes when its moment is over.
 // THE AGENT'S, PROVISIONAL: which things have a tip and their words; one tip a round at most; none while the Circuit's tutorial is teaching; a tip with no clip has GOT IT alone; the labels while a creature is picked.
 // The clips are this game's own pictures (video/tips/*.mp4, no sound), fetched only when SHOW ME is tapped. Only on the uniform battle screen.
-const BATTLE_GUIDE = { key: "conduit_fp_battletips", every: 200, settle: 900, edge: 12, gap: 10, tipW: 300, clips: { soaked: 1, bank: 1, ult: 1, setup: 1, instinct: 1, sw: 1, burning: 1, poisoned: 1, slowed: 1, stunned: 1 } };   // (every: ms between looks; settle: ms a thing has stood before its tip)
+const BATTLE_GUIDE = { key: "conduit_fp_battletips", every: 200, settle: 900, edge: 12, gap: 10, tipW: 300, clips: { soaked: 1, bank: 1, ult: 1, setup: 1, instinct: 1, sw: 1, burning: 1, poisoned: 1, slowed: 1, stunned: 1, glitched: 1, shredded: 1, blinded: 1, bleeding: 1 } };   // (every: ms between looks; settle: ms a thing has stood before its tip)
 let _bg = { open: null, tip: null, clip: null, seen: null, at: 0, round: null, want: null, wantAt: 0 };
 function battleGuideSeen() { if (!_bg.seen) { let L = []; try { L = JSON.parse(localStorage.getItem(BATTLE_GUIDE.key) || "[]"); } catch (e) {} _bg.seen = new Set(Array.isArray(L) ? L.filter(x => typeof x === "string") : []); } return _bg.seen; }
 function _bgMark(id) { const S = battleGuideSeen(); if (S.has(id)) return; S.add(id); try { localStorage.setItem(BATTLE_GUIDE.key, JSON.stringify([...S])); } catch (e) {} }
