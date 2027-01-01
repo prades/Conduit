@@ -52203,7 +52203,18 @@ vec3 sc(vec2 p, vec2 q) { vec2 u = rt(-.42) * p; float pl2 = u.y * 5., id = floo
  for (int i = 0; i < 4; i++) { float k = float(i), z = fract((k + t * .34) / 4.), R1 = .1 + z * z * 1.25, n = 9., an = a + k * .4 + t * .14 * (mod(k, 2.) < .5 ? 1. : -1.), id = floor(an / (2. * PI) * n), f = (fract(an / (2. * PI) * n) - .5) * 2. * PI / n; vec2 u = vec2(sin(f) * r, cos(f) * r - R1); float s = .02 + .125 * z, d = bx(u, vec2(.7, 1.) * s, .12 * s), fd = sm(.02, .16, z) * sm(1., .85, z); if (d < .01) { vec3 m = mix(vec3(.05, .42, .45), vec3(.1, .68, .64), step(0., u.x + u.y)); m = mix(m, vec3(.9, 1., .98), sm(-.14 * s, -.1 * s, d)); float hh = abs(hx(u) - s * .36); m = mix(m, vec3(.7, 1., .95), sm(.06 * s, .03 * s, hh)); m = mix(m, vec3(1., .88, .35), step(.9, h1(vec2(id, k + floor((k + t * .34) / 4.) * 7.)))  * step(d, -.14 * s)); c = mix(c, mix(vec3(.01, .1, .12), m, sm(.006, .001, d)), fd); } } c += vec3(.5, 1., .92) * st(sm(.2, 0., r), 4.) * .6; return c; }`,
         team: `vec3 sc(vec2 p, vec2 q) { float n = max(num, 1.), sk = p.x + p.y * .28, x = (sk / 1.75 + .5) * n, id = clamp(floor(x), 0., n - 1.), f = clamp(x - id, 0., 1.), ca = hitn(id); vec3 k = id < .5 ? k0 : id < 1.5 ? k1 : id < 2.5 ? k2 : id < 3.5 ? k3 : k4; vec2 u = vec2((f - .5) * 1.75 / n, p.y); float dr = mod(id, 2.) < .5 ? 1. : -1.; vec3 dk = k * .2 + vec3(.02, .01, .06), md = k * .62, lt = mix(k, vec3(1.), .35); float sp = ns(vec2((u.x + id * 3.) * 42., u.y * 1.3 - dr * t * 2.6)) * .6 + ns(vec2((u.x + id * 3.) * 95., u.y * 2. - dr * t * 4.5)) * .4; float a = atan(u.x, u.y - .2), ry = step(.5, fract(a / PI * 7. + t * .1 * dr)), v = .2 + .25 * ry * sm(.05, .4, length(u - vec2(0., .2))) + .42 * sm(.5, .68, sp) + .5 * sm(.55, .0, length(u - vec2(0., .22))) + .4 * ca; vec3 c = r5(st(v, 7.), dk, mix(dk, md, .7), md, k, lt); vec2 dt = fract(rt(.78) * p * 34.) - .5; float ds = sm(.1, -.5, p.y) * .62; c = mix(c, c * .62, sm(ds + .06, ds - .06, length(dt) + .12)); float w = .012 + .006 * ca, e = min(f, 1. - f) * 1.75 / n; if (id < .5) e = (1. - f) * 1.75 / n; if (id > n - 1.5) e = min(e, f * 1.75 / n); if (n < 1.5) e = 1.; c = mix(vec3(1.), c, sm(w * .5, w * .5 + .003, e)); c = mix(mix(vec3(.03, .02, .08), c, sm(w, w + .003, e)), c, step(e, w * .5 + .001)); return c; }`
     };
-    let cv = null, gl = null, dead = false, prog = {}, cur = null, slow = 0, last = 0, scale = 1, kc = [];
+    let cv = null, gl = null, dead = false, prog = {}, cur = null, slow = 0, last = 0, scale = 1, kc = [], weak = null, turn = 0;
+    function soft() { if (weak !== null)
+        return weak; weak = false; try {
+        const g = document.createElement("canvas").getContext("webgl"), x = g && g.getExtension("WEBGL_debug_renderer_info");
+        weak = !g || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)));
+        const l = g && g.getExtension("WEBGL_lose_context");
+        if (l)
+            l.loseContext();
+    }
+    catch (e) {
+        weak = true;
+    } return weak; }
     function start() {
         if (gl || dead)
             return !!gl;
@@ -52255,14 +52266,14 @@ vec3 sc(vec2 p, vec2 q) { vec2 u = rt(-.42) * p; float pl2 = u.y * 5., id = floo
         }
         return prog[k];
     }
-    return { F, W, H, keys: Object.keys(F), ready(k) { return !!make(k); },
+    const api = { F, W, H, keys: Object.keys(F), force: false, soft: () => !api.force && soft(), ready(k) { return !api.soft() && !!make(k); },
         canvas(k, cols) { const P = make(k); if (!P || !gl)
             return null; cur = P; kc = cols && cols.length ? cols.slice(0, 5) : [[0.2, 0.5, 1], [0.3, 1, 0.8], [1, 0.8, 0.3]]; slow = 0; last = 0; return cv; },
         draw(t, hit, mood, now) {
             if (!cur || !gl)
                 return false;
-            if (last && now - last < 200) {
-                slow = slow * 0.9 + (now - last) * 0.1;
+            if (last && now - last < 1000) {
+                slow = slow * 0.9 + Math.min(200, now - last) * 0.1;
                 if (slow > SLOW && scale > 0.5 && t > 1) {
                     scale = scale > 0.8 ? 0.7 : 0.5;
                     cv.width = Math.round(W * scale);
@@ -52271,6 +52282,8 @@ vec3 sc(vec2 p, vec2 q) { vec2 u = rt(-.42) * p; float pl2 = u.y * 5., id = floo
                 }
             }
             last = now;
+            if (scale <= 0.5 && slow > SLOW * 1.4 && ++turn % 3)
+                return true;
             gl.viewport(0, 0, cv.width, cv.height);
             gl.useProgram(cur.p);
             gl.uniform2f(cur.u.R, cv.width, cv.height);
@@ -52286,6 +52299,7 @@ vec3 sc(vec2 p, vec2 q) { vec2 u = rt(-.42) * p; float pl2 = u.y * 5., id = floo
             gl.drawArrays(gl.TRIANGLES, 0, 3);
             return true;
         } };
+    return api;
 })();
 ;
 /* js/cardstory.js */
@@ -52823,7 +52837,7 @@ const CARD_STORY = (() => {
             const L = C.all, dt = now - (C.was || now);
             C.was = now;
             C.dt = (C.dt || 16) * 0.9 + Math.min(120, dt) * 0.1;
-            if (L.length && now - C.at > FILM * (C.dt > 30 ? 2.2 : 1) / Math.min(2, L.length)) {
+            if (L.length && now - C.at > FILM * (typeof CARD_SKY !== "undefined" && CARD_SKY.soft() ? 14 : C.dt > 60 ? 4 : C.dt > 30 ? 2.2 : 1) / Math.min(2, L.length)) {
                 C.at = now;
                 const q = L.find(q => !q.on) || L[C.i++ % L.length];
                 try {
