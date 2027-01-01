@@ -50,12 +50,13 @@ function cardSetupRefuse(f, kind, id) {   // (js/cardbattle.js cardBattlePlay) a
 }
 function cardSetupLight(cards) {   // (js/cardbattle.js cardBattleCards) which of a follower's cards are lit
     if (!cardSetupOn()) return; const yours = cardSetupYours() || !!(_cb.setup && _cb.setup.on === "you");
-    for (const c of cards) { if (c.queued || c.placed) continue; const s = c.kind === "chance" && c.hand && cardSetupCard(CARD_CHANCE[c.id]), w = yours ? (s ? "" : "AFTER SETUP") : s ? "ONLY IN SETUP, BEFORE YOU PLAN" : ""; if (w) { c.ready = false; c.why = c.st = w; if (yours) c.setupHide = true; } }   // (setupHide: not shown at all while it is your go in SETUP, below)
+    for (const c of cards) { if (c.queued || c.placed) continue; const s = c.kind === "chance" && c.hand && cardSetupCard(CARD_CHANCE[c.id]), w = yours ? (s ? "" : "AFTER SETUP") : s ? "ONLY IN SETUP, BEFORE YOU PLAN" : ""; if (w) { c.ready = false; c.why = c.st = w; if (yours) c.setupHide = true; } }   // (setupHide: tucked away while it is your go in SETUP, below)
 }
-// IN YOUR GO OF SETUP ONLY ITS CARDS ARE SHOWN (the owner, 2027-01-01, of SETUP as it was: "it's just confusing i get locked into just using the tactics and team cards and I can't select attacks";
-// asked what should be done: "1", picking an attack should not be a dead end; then "Attacks invisible", by question box "Hide attacks during SETUP"): a follower's attack, MOVE and BLOCK cards and the
-// hand's other cards were shown greyed, AFTER SETUP, and a tap on one was refused. They are not shown now (js/cardbattle.js lays a column's cards and the hand out without them): only the cards that
-// can be played in SETUP, and DONE. They are back the moment the planning begins. Nothing of the rules changes.
+// IN YOUR GO OF SETUP THE OTHER CARDS ARE TUCKED AWAY (the owner, 2027-01-01, of SETUP as it was: "it's just confusing i get locked into just using the tactics and team cards and I can't select attacks";
+// asked what should be done: "1", picking an attack should not be a dead end; then "Attacks invisible", by question box "Hide attacks during SETUP"; then, of them gone altogether: "On the set up,
+// phase should sort of tuck away the modify and other cards"): a follower's attack, MOVE and BLOCK cards and the hand's other cards were shown greyed, AFTER SETUP, as if they could be played. Each is
+// TUCKED now (its card carries `cb-tuck`, js/cardbattle.js; the page's style drops it most of the way below the screen's edge, small and dim, and it takes no finger): only the cards that can be played
+// in SETUP stand up. They rise again the moment the planning begins. Nothing of the rules changes. How far down, how small and how dim: the agent's, PROVISIONAL.
 function cardSetupShown(c) { return !(c && c.setupHide); }
 function cardSetupWords(T) {   // the banner's: "", or SETUP's
     const S = _cb.setup; if (!S || _cb.phase !== "on" || !T) return ""; const R = _cb.rob ? _cb.rob.name : "THE ENEMY";   // (short: the banner's line holds about 32 letters)
