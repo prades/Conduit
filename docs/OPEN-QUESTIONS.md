@@ -756,7 +756,7 @@ Every creature, the Ant Nest, the queens, the raids and the clone system are rem
 - **CORE and FIRE have one advantage in play each** (CORE beats FLUX, FIRE beats ICE); the same cause.
 
 ## 0. The Crystal's tournament (the new direction, 2026-12-05; `FACILITY-CIRCUIT.md` §0)
-- **2027-01-01: the quest line after the tutorial** is drafted (`QUEST-LINE.md`, TWO SHOWS); its nine questions are its §6 (the story itself, how many wins put you on the board, how you hear of The Underground, the top of the league's ladder, the board, Blaze's two lines, what lets you into the Expert tournament, the interviews owed, the champion's prize).
+- **2027-01-01: the quest line after the tutorial** (`QUEST-LINE.md`, TWO SHOWS): the story, four wins, no hint and building it now are answered; open: the board's look and spot, how you sign, Chapter 2's name, and the rest of its §6.
 - The tournament levels beyond beginner and expert, and what opens each.
 - What a tournament's own rules can be (the agent to draft examples for approval).
 - The other cubes' and the champion cubes' names and personalities (the agent to draft for approval; the interview's answers, `FACILITY-CIRCUIT.md` §0).

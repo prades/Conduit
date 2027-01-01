@@ -1,9 +1,14 @@
 # The quest line: TWO SHOWS (what happens after the tutorial)
 
-- **Status:** **Proposed** (the agent's draft, 2027-01-01). What the owner decided before is marked **Decided**, what the game has is marked **Built**; everything marked **Idea** is the agent's, for the owner to keep, change or cut. The title is the agent's too.
+- **Status:** the story **approved** in outline by the owner, 2027-01-01 ("STORY: yes, that's it"); stage S1 **in progress** ("QUEST LINE: build it now"). What the owner decided is marked **Decided**, what the game has is marked **Built**; everything marked **Idea** is the agent's, for the owner to keep, change or cut. The title is the agent's too.
 - **Owner:** User (creative direction); agent (the draft)
 - **Branch/build context:** branch `claude/sharp-meitner-whvn59` = main at build `2027-01-01z`.
 - **The owner, 2027-01-01:** "I need you to hone in and dedicate yourself to figuring out a quest and storyline that can be implemented into the game. The other quest system that follows the story as it is so far as it lets the player go after the tutorial."
+- **The owner's answers, by question box, 2027-01-01:**
+  - **"STORY: yes, that's it"**: two shows, one secret; at the very end you find the Crystal put its own name on the board on the first day and nobody ever asked it to play; you do.
+  - **"BOARD: four wins"**: CORE, TOXIC, ELECTRIC and FLUX CARRIER once each, then you can sign up for the Beginner tournament; the robots keep DOUBLE EIGHT's cheap cards until you WIN the Beginner tournament. *This replaces "three times" (2026-12-26).*
+  - **"UNDERGROUND: no hint"**: players find The Underground all by themselves, as now. The song in the drain is cut, and QUESTS says nothing of The Underground until the player has gone down.
+  - **"QUEST LINE: build it now"**: the board drawn for the owner to pick first, then Chapter 1 with its stamps, Chapter 2 up to opening night, and a QUESTS box that is never empty. BLAZE and the tournament after their interviews.
 - **Where the rules live:** this page holds the ORDER of the story and its quest steps. Each character's and place's rules stay in `FACILITY-CIRCUIT.md` §0 (the Crystal, the Carriers, The Underground, §0.L the league), `WORLD.md` (the stone), `CARD-MARKET.md` (bets, banned cards). Where they disagree with this page, they win.
 
 ## 1. The problem
@@ -16,16 +21,16 @@
 2. You are its newest contestant, and your name is not on its board yet. *(Decided in outline)*
 3. Under its floor its old champion is starting a louder show, and you help him build it. Upstairs never finds out. *(Decided; its start built)*
 4. What you win downstairs is what beats the upstairs, and it leads to the one thing the Crystal hid: bodies too strong for its own show. *(Decided)*
-5. The last name on the board is the Crystal's. It put its own name up on the first day, and nobody ever asked the host to play. You do. *(The final against the Crystal is Decided; that this is why, an Idea)*
+5. The last name on the board is the Crystal's. It put its own name up on the first day, and nobody ever asked the host to play. You do. *(Decided)*
 
-*The whole line in one picture: `../design/story/two-shows.jpg`.*
+*The whole line in one picture: `../design/story/two-shows.jpg` (drawn before the answers: its song in the drain is cut).*
 
 **Two shows, one contestant.** The chapters go up and down between them. Each time one show stops you, the other one has what you need.
 
 ### Three threads that run all the way (Ideas)
 | Thread | Starts | Pays off |
 |---|---|---|
-| **The top line of the board.** It is covered in dust. The Crystal: "The top one? Nobody asks about that one." | Chapter 1 | The final: you wipe it. It says THE CRYSTAL. |
+| **The top line of the board** (**Decided** with the story). It is covered in dust. The Crystal: "The top one? Nobody asks about that one." | Chapter 1 | The final: you wipe it. It says THE CRYSTAL. |
 | **The lights.** Side Quest's league takes everyone's power (Built, downstairs). Upstairs flickers a little too, and the Crystal blames TOASTY every time. Your secret is safe because of a toaster. | Chapter 2 | The final night upstairs is bright for once. Nobody says why. |
 | **The little grey one.** PUDDLES coughs up a follower with no element, and beating SUDS pays a WATER card (both Built). | Chapter 2 | Chapter 4: turned into a water follower, it is the one that survives the flood that beats SURGE. |
 
@@ -36,20 +41,20 @@
 
 | # | Step | It is done when | State |
 |---|---|---|---|
-| 1.1 | **LOOK AT THE BOARD.** The Crystal sends you to a big board on the hallway's wall. Your name is not on it | you have stood at it | The board **Decided**, not built (its look and place open) |
-| 1.2 | **BEAT THE FOUR NEW ROBOTS:** CORE, TOXIC, ELECTRIC and FLUX CARRIER. Each win stamps the board | all four beaten once | The fights **Built**; the stamps an **Idea** |
+| 1.1 | **LOOK AT THE BOARD.** The Crystal sends you to a big board on the hallway's wall. Your name is not on it | you have stood at it | The board **Decided**, not built; three looks drawn for it in the hallway, the owner to pick (`../design/story/board-drafts.jpg`, `board-looks.js`) |
+| 1.2 | **BEAT THE FOUR NEW ROBOTS:** CORE, TOXIC, ELECTRIC and FLUX CARRIER. Each win stamps the board | all four beaten once | The fights **Built**; once each **Decided**; the stamps in S1 |
 | 1.3 | **BLAZE cuts in** at the first pack you win after the tutorial, and gets a rule twist for it | his scene is over | **Decided**, lines approved; two of them no longer fit (§6) |
 | 1.4 | **WHO STANDS WHERE.** After the third stamp Blaze shows you formations | a formation is saved | **Decided**; the formations themselves **Built** |
 | 1.5 | **SIGN THE BOARD** | you have signed | **Decided**, not built |
 
 **What you get:** what those fights pay today (a pack and a ward for each first win, shards, an energy card). Nothing new.
 
-### CHAPTER 2 · SOMEBODY IS SINGING IN THE DRAIN *(downstairs; open beside Chapter 1)*
-**You want:** to find out who is singing. **Then:** to help.
+### CHAPTER 2 · *(its name open)* *(downstairs; open beside Chapter 1)*
+**You want:** to help the strange people under the floor. **It is not in QUESTS until you have gone down by yourself** (Decided: "no hint").
 
 | # | Step | It is done when | State |
 |---|---|---|---|
-| 2.1 | **FOLLOW THE SINGING.** After your second stamp, near the arena's drain door, SUDS's lullaby comes out of it. You still find the place yourself (the owner's rule); the song is only a thread to pull | you have gone down | **Idea**; the song's words are **Built** |
+| 2.1 | ~~FOLLOW THE SINGING~~ **Cut** (the owner: "UNDERGROUND: no hint"). You find the way down yourself | you have gone down | **Built** |
 | 2.2 | **BEAT SUDS** | he is beaten | **Built** |
 | 2.3 | **PUDDLES,** the big MUD PUP, has swallowed a little follower | it coughs it up | **Built** |
 | 2.4 | **SIDE QUEST'S OFFER:** yes or no | you answer, or leave on a no | **Built** |
@@ -67,7 +72,7 @@
 | 3.1 | **Match 1:** a Carrier you have beaten, who has been practising | **Idea**; the fight **Built** |
 | 3.2 | **Match 2: BLAZE.** "I'll see you in the bracket, and I won't go easy." | **Decided** that Blaze is in the bracket; the match an **Idea**; Blaze's body not drawn |
 | 3.3 | **The final: the Beginner champion,** a champion cube | **Decided** that one guards each level; who it is: open, an interview |
-| 3.4 | **Your name goes up.** From that night the robots stop using DOUBLE EIGHT's cheap cards and play their own | Their two decks are **Built**; that this win is the moment, an **Idea** (§6) |
+| 3.4 | **Your name goes up.** From that night the robots stop using DOUBLE EIGHT's cheap cards and play their own | Their two decks are **Built**; that this win is the moment, **Decided** (2027-01-01); built with the tournament, S2: until then they come off as today, after the four are beaten three times each |
 
 **Lose a match:** you try that match again, not the whole thing *(Idea)*.
 
@@ -124,7 +129,7 @@ Normal rules, until a gangster plays a class card on you. You have to take it. T
 ### What gets built, in order
 | Stage | What | Needs from the owner first |
 |---|---|---|
-| **S1** | The quest line itself: Chapter 1 with its stamps and the board, Chapter 2 up to opening night, QUESTS never empty, the song in the drain | The answers of §6 |
+| **S1** | The quest line itself: Chapter 1 with its stamps and the board, Chapter 2 up to opening night, QUESTS never empty | The board's look, its spot, how you sign, Chapter 2's name |
 | **S2** | The Beginner tournament, and Blaze's scenes | Blaze's look and the Beginner champion: two interviews |
 | **S3** | The Gambler from Side Quest | The Gambler's interview |
 | **S4** | The ladder, SURGE, the valve and FLUSH | SURGE's look and lines; the ladder's rungs |
@@ -145,8 +150,7 @@ Short, small words, one thing at a time (the owner's rule for the tutorial, 2026
 - **QUESTS:** CHAPTER 1 · GET ON THE BOARD. GO AND LOOK AT THE BIG BOARD. / BEAT THE FOUR ROBOTS. 2 OF 4. THEY WALK THE MAIN HALLWAY, TWO AT A TIME. / SIGN THE BOARD.
 
 **Chapter 2**
-- *By the drain door.* THROUGH THE PIPES: "♪ Hmm hm hmmm... hush now, Puddles, blow your bubbles slow... ♪" *(Built, his own)* You: "?"
-- **QUESTS:** CHAPTER 2 · SOMEBODY IS SINGING IN THE DRAIN. IT CAME FROM THE ARENA. Then SUDS's, Side Quest's and the league's own words, as built.
+- **QUESTS,** from the first time you go down: SUDS's, Side Quest's and the league's own words, as built.
 - *Back upstairs the first time after the lights downstairs come on.* The Crystal: "Who turned my lights down? TOASTY?" TOASTY: "Why is it ALWAYS me?!"
 
 **Chapter 3**
@@ -157,15 +161,16 @@ Short, small words, one thing at a time (the owner's rule for the tutorial, 2026
 - *Formations.* ~~"Three followers. So you actually begged the Crystal for them. Respect."~~ → "Three followers. And you WON them, off robots. Respect."
 
 ## 6. For the owner
-1. **The story:** two shows, and the host who never gets to play. Is that the one?
-2. **How many wins put you on the board?** The four once each (the draft). *It touches an earlier rule of the owner's (2026-12-26): the robots play DOUBLE EIGHT's cheap cards "until you get to the tournament arc, and you beat all of the followers in the arena, three times": twelve wins. If four wins are enough to sign, the cheap cards would stay on through the Beginner tournament and come off when you win it.*
-3. **How you hear of The Underground:** SUDS's song from the drain, or nothing at all.
+1. ~~The story~~ **Answered:** yes, that's it.
+2. ~~How many wins put you on the board~~ **Answered:** four, once each; the cheap cards stay until the Beginner is won.
+3. ~~How you hear of The Underground~~ **Answered:** no hint.
 4. **The top of the league's ladder:** Side Quest, or somebody else.
-5. **The board:** where it hangs and what it looks like (a draft to draw).
+5. **The board:** its look (A the marquee, B the flip board, C the carved stone: `../design/story/board-drafts.jpg`), its spot (the Main Hallway's north wall between the west pool and the first palm, the vending machine and the cooler moved along the wall), how you sign it, and Chapter 2's name.
 6. **Blaze's two changed lines** (§5).
 7. **What lets you into the Expert tournament.** It comes after you have won a class, but class cards do not work upstairs and nobody up there knows about them. The draft: winning the Beginner opens it, and without the clean cards you cannot win it.
 8. **The Beginner champion, Blaze's look, SURGE's look, the gang boss:** an interview each, when their stage comes.
 9. **The champion's prize.**
 
 ## History
+- 2027-01-01: the owner answered the first four questions (the top of this page): the story, four wins, no hint, build it now. Three looks of the board drawn.
 - 2027-01-01: drafted, from everything built at `2027-01-01z` and decided in `FACILITY-CIRCUIT.md` §0, `UNDERGROUND-STORY.md`, `WORLD.md` and `STORY-PLAN.md`.
