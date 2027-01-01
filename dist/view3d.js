@@ -24668,11 +24668,19 @@ const STY = (function () {
             const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.8 + 0.34 * R(Math.round(x / r * 4) + Math.round(y / r * 4) * 7.1 + Math.round(z / r * 4) * 13.7);
             p.setXYZ(i, x * k, y * k * (sy || 0.7), z * k);
         } q.computeVertexNormals(); return new T.Mesh(q, m || stoneM[(seed | 0) % 3]); };
-        const crown = (r, n, seed, hue) => { const g = new T.Group(), R = rnd(seed), d = ball(r * 0.86, M.heart, 10); d.scale.y = 0.86; g.add(d); for (let i = 0; i < n; i++) {
-            const up = 1 - 1.55 * (i + 0.5) / n, a = i * 2.39996 + R() * 0.5, c = Math.sqrt(Math.max(0, 1 - up * up)), l = turn(leaf(r * (0.4 + R() * 0.14), r * 0.17, 0.8, R() < 0.3 ? 'lime' : hue || 'green', { from: Math.acos(up) * 0.75 + 0.15, nu: 2, fold: 0.2 }), a);
-            l.position.set(Math.sin(a) * c * r * 0.72, up * r * 0.66, Math.cos(a) * c * r * 0.72);
-            g.add(l);
-        } return g; };
+        const spray = (len, n, size, hue, seed, droop) => {
+            const g = new T.Group(), R = rnd(seed), dr = droop == null ? 0.35 : droop, p = t => [0, 0.16 * len * Math.sin(t * PI) - dr * len * t * t, len * t];
+            const c = stalk([p(0), p(0.33), p(0.66), p(1)], 0.011, M.bark2);
+            c.userData.noInk = true;
+            g.add(c);
+            for (let i = 0; i < n; i++) {
+                const t = 0.16 + 0.84 * (i + 1) / n, e = i === n - 1 ? 0 : i % 2 ? 1 : -1, l = leaf(size * (1.05 - t * 0.3) * (0.8 + R() * 0.45), size * 0.3, 0.7, hue, { from: 0.95 + R() * 0.55, nu: 2, fold: 0.22 }), q = turn(l, e * (0.75 + R() * 0.55));
+                q.position.set(...p(t));
+                q.rotation.z = -e * (0.1 + R() * 0.45);
+                g.add(q);
+            }
+            return g;
+        };
         const vine = (pts, n, s, hue) => { const g = new T.Group(), c = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))); g.add(new T.Mesh(new T.TubeGeometry(c, n + 2, 0.008, 3), M.stem)); for (let i = 1; i <= n; i++) {
             const q = turn(leaf(0.06 * s, 0.026 * s, 0.7, hue || 'green', { from: 0.6, nu: 2 }), i * 2.4);
             q.position.copy(c.getPointAt(Math.min(1, i / n)));
@@ -24736,7 +24744,7 @@ const STY = (function () {
             g.scale.setScalar(s || 1);
             return g;
         };
-        return (KITS[key] = { leaf, soft, turn, petals, plant, vine, stone, crown, card, sprout, ball, stalk, solid, rnd, M, leafM, CRYSTAL, lin });
+        return (KITS[key] = { leaf, soft, turn, petals, plant, vine, stone, spray, card, sprout, ball, stalk, solid, rnd, M, leafM, CRYSTAL, lin });
     };
     const LET = { G: [[[0.86, 0.24], [0.55, 0.06], [0.16, 0.26], [0.1, 0.68], [0.42, 0.94], [0.82, 0.82], [0.84, 0.56], [0.56, 0.55]]], R: [[[0.16, 0.95], [0.18, 0.5], [0.16, 0.1]], [[0.16, 0.1], [0.66, 0.08], [0.82, 0.3], [0.6, 0.5], [0.2, 0.52]], [[0.44, 0.53], [0.66, 0.74], [0.92, 0.97]]], A: [[[0.06, 0.96], [0.26, 0.5], [0.48, 0.07], [0.72, 0.5], [0.92, 0.94]], [[0.24, 0.66], [0.74, 0.64]]], F: [[[0.18, 0.97], [0.16, 0.5], [0.18, 0.1]], [[0.18, 0.1], [0.55, 0.11], [0.92, 0.04]], [[0.18, 0.5], [0.72, 0.46]]], T: [[[0.05, 0.14], [0.5, 0.09], [0.96, 0.12]], [[0.5, 0.1], [0.54, 0.55], [0.47, 0.97]]] };
     const throwUp = (c, x, y, h, cols, o = {}) => {
@@ -25191,11 +25199,24 @@ const STY = (function () {
             }
         } q.computeVertexNormals(); g.add(new T.Mesh(q, m || M0.bark)); };
         const tx = C, tz = C;
-        limb([[tx, 0.3, tz], [tx + 0.02, 0.9, tz], [tx - 0.02, 1.5, tz + 0.01], [tx, 1.95, tz]], 0.17, 0.11);
-        for (const [a, l, y] of [[0.4, 0.62, 2.4], [2.3, 0.6, 2.35], [4.2, 0.62, 2.45], [5.4, 0.4, 2.7]])
-            limb([[tx, 1.55, tz], [tx + Math.cos(a) * l * 0.5, 1.95, tz + Math.sin(a) * l * 0.5], [tx + Math.cos(a) * l, y, tz + Math.sin(a) * l]], 0.09, 0.04);
-        for (const [x, y, z, r, n, s0] of [[0.6, 2.35, 0.25, 0.62, 58, 3], [-0.42, 2.3, 0.56, 0.6, 56, 4], [-0.55, 2.4, -0.5, 0.64, 56, 5], [0.42, 2.5, -0.55, 0.6, 52, 6], [0, 2.92, 0, 0.66, 62, 7]])
-            g.add(at(G0.crown(r, n, s0, s0 % 2 ? 'green' : 'dark'), tx + x, y, tz + z));
+        limb([[tx, 0.3, tz], [tx + 0.03, 0.9, tz - 0.01], [tx - 0.03, 1.4, tz + 0.02], [tx + 0.01, 1.8, tz]], 0.17, 0.115);
+        {
+            const Rt = G0.rnd(11), lobe = (a, u) => 0.86 + 0.2 * Math.sin(a * 2 + 0.7) + 0.13 * Math.sin(a * 3 + u * 4) + 0.1 * Math.sin(u * 7 + a);
+            const way = (a, u) => { const c = Math.sqrt(Math.max(0, 1 - u * u)), k = lobe(a, u); return [Math.sin(a) * c * 1.02 * k, 2.42 + u * 0.98 * (0.9 + 0.1 * k), Math.cos(a) * c * 1.02 * k]; };
+            for (const [a, u] of [[0.3, 0.1], [1.5, 0.3], [2.5, 0.0], [3.6, 0.35], [4.6, 0.05], [5.6, 0.4], [0.9, 0.85]]) {
+                const e = way(a, u);
+                limb([[tx, 1.6, tz], [tx + e[0] * 0.22, 1.6 + (e[1] - 1.6) * 0.42, tz + e[2] * 0.22], [tx + e[0] * 0.68, 1.6 + (e[1] - 1.6) * 0.8, tz + e[2] * 0.68]], 0.06, 0.016);
+            }
+            const N = 54;
+            for (let i = 0; i < N; i++) {
+                const u = 0.99 - 1.34 * (i + 0.5) / N, a = i * 2.39996 + Rt() * 0.6, e = way(a, u), inn = i % 4 === 3 ? 0.18 : 0.42 + Rt() * 0.16, h = G(), q = G0.spray(0.5 + Rt() * 0.16, 5, 0.35, i % 4 === 3 ? 'green' : u > 0.35 && i % 3 ? 'lime' : ['#3a8a3c', '#86c86a', '#cdf0a4'], 200 + i, 0.3 + 0.3 * (1 - u));
+                q.rotation.x = -Math.asin(Math.max(-0.5, Math.min(0.9, u * 0.95)));
+                h.add(q);
+                h.rotation.y = a;
+                h.position.set(tx + e[0] * inn, 2.42 + (e[1] - 2.42) * (inn + 0.1), tz + e[2] * inn);
+                g.add(h);
+            }
+        }
         for (let i = 0; i < 20; i++) {
             const a = i * 0.85, y = 0.55 + i * 0.066, q = new T.Mesh(new T.OctahedronGeometry(0.028, 0), bulb);
             q.userData.noInk = true;
