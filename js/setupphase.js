@@ -27,9 +27,12 @@ function cardSetupRule() { const v = CARD_BATTLE.setup; return v === true || (v 
 function cardSetupOn() { return cardSetupRule() && cardBattleDeckOn() && _cbSpeedOn() && !(typeof circuitTutorialLesson === "function" && circuitTutorialLesson()); }   // (is there a SETUP in this battle?)
 function cardSetupYours() { const S = _cb.setup; return !!S && S.on === "you" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }   // (your go in it)
 function cardSetupFirst() { return _cb.round % 2 ? "foe" : "you"; }
-function cardSetupMine() {   // the cards of yours that could be played in it now: of the hand, and ELSEWHERE's of the discard pile (NEVER HERE)
+// NO SETUP JUST FOR THEM (found by the full run before the push, 2027-01-01: with STALK or BAIT in the hand every round opened on a SETUP of your own that had to be ended by hand, and
+// the suites that play whole rounds stood still in it): a card that may ALSO be played in SETUP does not open one. You get a go in SETUP for a card that is SETUP's alone, as before; once a
+// card has been played in this SETUP, by either side, the cards that may also be played there are yours to answer with. `also`: count them too. The agent's, PROVISIONAL.
+function cardSetupMine(also) {   // the cards of yours that could be played in it now: of the hand, and ELSEWHERE's of the discard pile (NEVER HERE)
     const S0 = _cb.setup, T0 = _cb.turn, out = []; _cb.setup = Object.assign({}, S0, { on: "you" }); _cb.turn = { who: "you", t0: _cbF() };   // (asked as if it were your go: the robot's card may still be on the screen)
-    try { const sq = _cbSquad().filter(f => f && _cbAlive(f)); for (const id of new Set(_cb.tc.hand)) if ((cardSetupCard(CARD_CHANCE[id]) || cardSetupAlso(id)) && sq.some(f => cardBattleMayPlace(f, id, null))) out.push(id);
+    try { const sq = _cbSquad().filter(f => f && _cbAlive(f)); for (const id of new Set(_cb.tc.hand)) if ((cardSetupCard(CARD_CHANCE[id]) || (also && cardSetupAlso(id))) && sq.some(f => cardBattleMayPlace(f, id, null))) out.push(id);
         if (!out.length && typeof cardHereList === "function") for (const id of new Set(cardHereList(_cb))) { if (!cardSetupCard(CARD_CHANCE[id]) || !cardHereUp(_cb, id)) continue; try { if (sq.some(f => cardBattleMayPlace(f, id, null))) out.push(id); } finally { cardHereBack(_cb); } }
     } finally { _cb.setup = S0; _cb.turn = T0; } return out;
 }
@@ -40,7 +43,9 @@ function cardSetupBegin() {   // a round begins, both hands dealt (js/cardbattle
 function _cbSetupNext(quiet) {   // the next side with something to play; true when both have stopped, and the planning begins (quiet: the caller begins it)
     const S = _cb.setup; if (!S) return true;
     for (let k = 0; k < 4 && !(S.passed.you && S.passed.foe); k++) { const who = S.passed[S.next] ? (S.next === "you" ? "foe" : "you") : S.next, other = who === "you" ? "foe" : "you"; S.on = null; if (!_cb.foes.some(_cbFoeOk)) break;
-        if (who === "you") { if (S.n.you >= SETUP.most || !cardSetupMine().length) { S.passed.you = true; S.next = other; continue; }   // (nothing you could play: you have stopped)
+        if (who === "you") { const begun = S.n.you + S.n.foe > 0;
+            if (S.n.you < SETUP.most && !begun && !S.passed.foe && !cardSetupMine(false).length && cardSetupMine(true).length) { S.next = other; continue; }   // (only cards that may ALSO be played here, and nothing played yet: the robot's go first; you answer if it plays)
+            if (S.n.you >= SETUP.most || !cardSetupMine(begun).length) { S.passed.you = true; S.next = other; continue; }   // (nothing you could play: you have stopped)
             S.on = "you"; S.next = other; _cb.turn = { who: "you", t0: _cbF() }; if (typeof player !== "undefined" && player) _cb.popPick = player; _cbRefresh(); return false; }
         const P = S.n.foe < SETUP.most && typeof circuitSetupPlay === "function" ? circuitSetupPlay() : null; if (!P) { S.passed.foe = true; S.next = other; continue; }   // (nothing it would play: it has stopped)
         S.n.foe++; S.on = "foe"; S.next = other; S.card = P.name; S.by = "foe"; _cb.turn = { who: "setup", t0: _cbF(), until: _cbF() + SETUP.robot, mz: [P.u, P.id, "foe"] }; _cbRefresh(); return false; }

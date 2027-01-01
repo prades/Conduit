@@ -51113,14 +51113,14 @@ function cardSetupRule() { const v = CARD_BATTLE.setup; return v === true || (v 
 function cardSetupOn() { return cardSetupRule() && cardBattleDeckOn() && _cbSpeedOn() && !(typeof circuitTutorialLesson === "function" && circuitTutorialLesson()); }
 function cardSetupYours() { const S = _cb.setup; return !!S && S.on === "you" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }
 function cardSetupFirst() { return _cb.round % 2 ? "foe" : "you"; }
-function cardSetupMine() {
+function cardSetupMine(also) {
     const S0 = _cb.setup, T0 = _cb.turn, out = [];
     _cb.setup = Object.assign({}, S0, { on: "you" });
     _cb.turn = { who: "you", t0: _cbF() };
     try {
         const sq = _cbSquad().filter(f => f && _cbAlive(f));
         for (const id of new Set(_cb.tc.hand))
-            if ((cardSetupCard(CARD_CHANCE[id]) || cardSetupAlso(id)) && sq.some(f => cardBattleMayPlace(f, id, null)))
+            if ((cardSetupCard(CARD_CHANCE[id]) || (also && cardSetupAlso(id))) && sq.some(f => cardBattleMayPlace(f, id, null)))
                 out.push(id);
         if (!out.length && typeof cardHereList === "function")
             for (const id of new Set(cardHereList(_cb))) {
@@ -51162,7 +51162,12 @@ function _cbSetupNext(quiet) {
         if (!_cb.foes.some(_cbFoeOk))
             break;
         if (who === "you") {
-            if (S.n.you >= SETUP.most || !cardSetupMine().length) {
+            const begun = S.n.you + S.n.foe > 0;
+            if (S.n.you < SETUP.most && !begun && !S.passed.foe && !cardSetupMine(false).length && cardSetupMine(true).length) {
+                S.next = other;
+                continue;
+            }
+            if (S.n.you >= SETUP.most || !cardSetupMine(begun).length) {
                 S.passed.you = true;
                 S.next = other;
                 continue;
