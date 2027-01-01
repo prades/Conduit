@@ -48,7 +48,7 @@ const QUEST_FRESH = { purify: () => ({ discoveredAt: 0, puzzleAt: 0, puzzleHow: 
     suds: () => ({ startedAt: 0, caught: "", rewardAt: 0, rewardCard: "", pupCalled: 0, pupTook: 0, pupAt: 0, pupGot: "" }),
     // SIDE QUEST's offer (the owner, 2026-12-29; js/league.js): met, the no, the yes, left on a no and the battles won since, open without you; the drains found, cleared, their pieces brought (ids
     // comma-joined) and the one carried; the place done up, the last piece in
-    league: () => ({ metAt: 0, noAt: 0, yesAt: 0, leftAt: 0, wins: 0, openAt: 0, found: "", cleared: "", brought: "", carry: "", builtAt: 0, doneAt: 0 }) };   // (nestSeenAt: the first time you stood in the Nest, js/population.js; trioAt, trioKills, trioDeadAt, queenOutAt: the ambush, QUEST_PURIFY.trio)
+    league: () => ({ metAt: 0, noAt: 0, yesAt: 0, leftAt: 0, wins: 0, openAt: 0, found: "", cleared: "", brought: "", carry: "", builtAt: 0, doneAt: 0, nightAt: 0, snWins: 0, snLost: 0, egg: "" }) };   /* (since 2027-01-01, js/snare.js: opening night won, SNARE beaten and lost to, his egg "owed" or "paid") */   // (nestSeenAt: the first time you stood in the Nest, js/population.js; trioAt, trioKills, trioDeadAt, queenOutAt: the ambush, QUEST_PURIFY.trio)
 
 function _questFrame() { return typeof frame !== "undefined" ? frame : 0; }
 function _questNow() { return typeof techClock === "number" ? techClock : _questFrame(); }   // the play clock (saved; nothing passes while the game is closed)

@@ -1029,7 +1029,7 @@ An ICE creature's own ability, seen where it happens: a slot over the bank joine
 
 The icon before it was the `creature` gem: a round head with antennae, a visor and two eyes (against "My followers dont have eyes", `../AGENTS.md`). `creature` stays in the icon set; nothing else uses it now.
 
-### Every attack a dragged card can go on is lit (the owner, 2027-01-01; **Implemented**, build `2027-01-01z`)
+### Every attack a dragged card can go on is lit (the owner, 2027-01-01; **Implemented**, build `2027-01-01aa`)
 
 - **The owner:** "I tried to use a card powered up in attack and it wouldn't let me it doesn't highlight the actions that get modified only highlights the basic attack which is incorrect. It should show all the [attacks] that can be modified."
 - **Found:** with a follower picked, its own cards stand in the hand's row (BASIC ATTACK, its SECONDARY, its ULTIMATE, BLOCK, MOVE). The older way of raising a second set of its attack cards for a dragged MODIFY card was still at work: the copies came up over that row, the copy of BASIC ATTACK across the row's SECONDARY. Letting go on the SECONDARY did work, where it could be found.

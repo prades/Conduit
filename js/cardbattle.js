@@ -244,6 +244,7 @@ function _cbBegin(foe, far) {
     if (far && !staged) { _cb.phase = "walk"; if (typeof facilityWalkTo === "function") facilityWalkTo(foe.x, foe.y); }
     else _cb.phase = "on";
     _cbEquipBegin();   // (THE EQUIP CARDS IN A BATTLE: BATTERY's energy, below)
+    if (typeof snareBegin === "function") snareBegin();   // (SNARE's wires, palms and rocks: js/snare.js)
     _cb.ultHeard = null; if (typeof sfx === "function") sfx("boot");   // (a disc booting: js/sfx.js)
     _cbButtons();
     return true;
@@ -394,6 +395,7 @@ function cardBattleTick() {
             if (el >= CARD_BATTLE.blackIn + CARD_BATTLE.blackHold) { _cb.phase = "on"; _cb.t = f; }
         }
         if (_cb.phase === "on" && f % 10 === 0) { _cbKeepAtIt(); _cbCentre(); }
+        if (_cb.phase === "on" && typeof snareTick === "function") snareTick();   // (SNARE: he circles, his wires: js/snare.js)
         if (_cb.phase === "on") _cbTurnTick();
     }
     // the black: in during "black" (then held), out after it
@@ -449,7 +451,7 @@ function cardBattleSquadDownHome() {
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ x: typeof canvas !== "undefined" ? canvas.width / 2 : 0, y: typeof canvas !== "undefined" ? canvas.height / 2 - 60 : 0, text: "\u25c8 YOUR SQUAD IS DOWN \u00b7 " + (C ? "YOU WAKE IN THE CLINIC" : "BACK TO THE CRYSTAL"), color: "#ffaa33", life: 110, vy: -0.25, size: 14 });
     return true;
 }
-function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") return false; if (typeof musicBattleEnd === "function") musicBattleEnd(!_cb.mkRan && _cb.foes.length > 0 && !_cb.foes.some(f => f && !f.dead && f.health > 0));   /* (the music, js/music.js: won, or not) */ if (typeof leagueFightEnd === "function") leagueFightEnd(!_cb.mkRan && _cb.foes.length > 0 && !_cb.foes.some(f => f && !f.dead && f.health > 0));   /* (Side Quest's league opens after a few you win: js/league.js) */ if (typeof clinicFightEnd === "function") clinicFightEnd();   /* (HIT AND STAND read a fight you lost in The Underground, before anything of it is let go: js/clinic.js) */ if (typeof diceShowEnd === "function") diceShowEnd(); _cbMarketEnd(); if (typeof circuitCardsEnd === "function") circuitCardsEnd(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.intro = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear();   // (_cb.fights: the battles over, for SOAKED's roll, _cbSoakLoses)
+function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") return false; if (typeof musicBattleEnd === "function") musicBattleEnd(!_cb.mkRan && _cb.foes.length > 0 && !_cb.foes.some(f => f && !f.dead && f.health > 0));   /* (the music, js/music.js: won, or not) */ if (typeof leagueFightEnd === "function") leagueFightEnd(!_cb.mkRan && _cb.foes.length > 0 && !_cb.foes.some(f => f && !f.dead && f.health > 0));   /* (Side Quest's league opens after a few you win: js/league.js) */ if (typeof snareEnd === "function") snareEnd(); if (typeof clinicFightEnd === "function") clinicFightEnd();   /* (HIT AND STAND read a fight you lost in The Underground, before anything of it is let go: js/clinic.js) */ if (typeof diceShowEnd === "function") diceShowEnd(); _cbMarketEnd(); if (typeof circuitCardsEnd === "function") circuitCardsEnd(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.intro = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear();   // (_cb.fights: the battles over, for SOAKED's roll, _cbSoakLoses)
     _cbKillText();   // (the last kill's experience, as the battle ends)
     if (typeof cardShapeStays === "function") cardShapeStays("end");   // (the areas that stay close, and the draws and bracing end: §2.48)
     if (typeof cardUltEnd === "function") cardUltEnd();   // (and what the Ultimates left: §2.64)
@@ -658,7 +660,7 @@ function _cbSlide() {
         if (a === player) { player.targetX = s.x; player.targetY = s.y; player.fpPath = null; if (Number.isFinite(player.visualX)) { player.visualX = player.x; player.visualY = player.y; } continue; }
         if (Number.isFinite(a.visualX)) { a.visualX = a.x; a.visualY = a.y; }
         const mine = _cb.foes.indexOf(a) < 0, ox = mine ? L.ex : L.sx, oy = mine ? L.ey : L.sy;
-        if (d < 0.6 && typeof faceToward === "function") faceToward(a, ox, oy, 0.3);
+        if (d < 0.6 && typeof faceToward === "function") { const W = a._snFeel; if (W) faceToward(a, W[0], W[1], 0.3); else faceToward(a, ox, oy, 0.3); }   // (_snFeel: DUST FEELER, feeling one of SNARE's wires, turns to it: js/snare.js snareFeel)
     }
 }
 // ── MOVE NOW, ATTACK LATER (§2.39; the owner, 2026-11-17: "sometimes when I'm near objects, attacks won't go through. Like the followers will try to reposition and it'll get canceled and they'll lose
@@ -1146,7 +1148,7 @@ function _cbHexEdgeOk(x, y, nx, ny) { const k = cardHexKey(x, y) + ">" + cardHex
 // their teammates to avoid this conflict"): a walk once went through its own side's squares, and there the squad's spacing (js/game.js FOLLOWER_SEP) held it 0.75 tiles short of the square, so the
 // walk never got there and the battle stood still until its time ran out (600 frames). Every taken square stands in the way now, its own side's as the other's (and one the battle walks is not
 // jostled: cardBattleWalking).
-function _cbGrid(u) {
+function _cbGrid(u, pushed) {   // (pushed: for a push or a pull done to it, not its own walk: SNARE's three walk round his wires, js/snare.js, and are pushed onto them)
     if (typeof _fp === "undefined" || !_fp || !_fp.cellsP) return null;
     const L = _cb.lay, K = cardHexKey, H = L ? _cbHexesOf(L.room, L.mx, L.my) : null, cells = H && L.room ? H.cells : null, room = H ? H.keys : null;
     const taken = new Set();
@@ -1154,6 +1156,7 @@ function _cbGrid(u) {
     if (typeof rotDecoys !== "undefined") for (const d of rotDecoys) if (d && !d.dead && d !== u) taken.add(K(d.x, d.y));
     if (typeof cardUltWalls === "function") for (const c of cardUltWalls()) taken.add(K(c[0], c[1]));   // (REEF PILLAR's spikes: js/cardults.js)
     if (typeof techSecondWalls === "function") for (const c of techSecondWalls()) taken.add(K(c[0], c[1]));   // (GLACIER WALL: js/techsecond.js)
+    if (!pushed && typeof snareAvoid === "function") for (const c of snareAvoid(u)) taken.add(K(c[0], c[1]));
     { const T = _cb.turn, w = T && T.walk ? (T.who === "foe" ? T.a : T.f) : null; if (w && w !== u && _cb.playing) for (const c of T.walk) taken.add(K(c[0], c[1])); }   // (the way another is walking now: a pull still on is not dragged onto it, two on one hex, 2026-12-25)
     const s0 = _cbSq(u), c0 = cardHex(s0[0], s0[1]), k0 = K(c0[0], c0[1]);
     const open = (x, y, nx, ny) => { const nk = K(nx, ny); return !taken.has(nk) && (!room || room.has(nk)) && _cbHexEdgeOk(x, y, nx, ny); };
@@ -1403,7 +1406,7 @@ function _cbWalkTick(T, u) {
     if (T.arrived) return f0 - T.arrived >= CARD_BATTLE.stepBeat;
     const c = T.walk[T.wi]; if (!c || f0 - T.t0 > 600) { T.arrived = f0; return false; }
     const dx = c[0] - u.x, dy = c[1] - u.y, d = Math.hypot(dx, dy), sp = CARD_BATTLE.stepPace;
-    if (d <= sp || c.tunnel || c.hop) { if (c.tunnel && typeof groundTunnelPop === "function") groundTunnelPop(u, c); u.x = c[0]; u.y = c[1]; if (typeof cardUltStepOn === "function") cardUltStepOn(T, u, c); if (typeof techSecondStep === "function") techSecondStep(u, c); if (typeof passivesStep === "function") passivesStep(u, c); if (typeof metalWalked === "function") metalWalked(u); _cbTrailAdd(u, c[0], c[1]); if (++T.wi >= T.walk.length) { T.arrived = f0; if (typeof repWalk === "function") repWalk(u, T.walk.length); _cb.slots.set(u, { x: c[0], y: c[1] }); instinctWalkEnd(T, u); if (typeof diceKitWalkEnd === "function") diceKitWalkEnd(u, T); u._cbStride = 0;   /* (TREMOR STEP's hex: spent) */ if (u.isFollower) _cbMoved(u); if (typeof passivesMoveEnd === "function") passivesMoveEnd(u); if (typeof gearWalked === "function") gearWalked(u, T); } }   /* (_cbMoved: CHARGE) */   // (cardUltStepOn: across a strand of CONTAMINATION NETWORK, js/cardults.js)
+    if (d <= sp || c.tunnel || c.hop) { if (c.tunnel && typeof groundTunnelPop === "function") groundTunnelPop(u, c); u.x = c[0]; u.y = c[1]; if (typeof cardUltStepOn === "function") cardUltStepOn(T, u, c); if (typeof techSecondStep === "function") techSecondStep(u, c); if (typeof passivesStep === "function") passivesStep(u, c); if (typeof metalWalked === "function") metalWalked(u); if (typeof snareStep === "function" && snareStep(u, c)) T.walk.length = T.wi + 1;   /* (SNARE's wire: its walk ends on it, js/snare.js) */ _cbTrailAdd(u, c[0], c[1]); if (++T.wi >= T.walk.length) { T.arrived = f0; if (typeof repWalk === "function") repWalk(u, T.walk.length); _cb.slots.set(u, { x: c[0], y: c[1] }); instinctWalkEnd(T, u); if (typeof diceKitWalkEnd === "function") diceKitWalkEnd(u, T); u._cbStride = 0;   /* (TREMOR STEP's hex: spent) */ if (u.isFollower) _cbMoved(u); if (typeof passivesMoveEnd === "function") passivesMoveEnd(u); if (typeof gearWalked === "function") gearWalked(u, T); } }   /* (_cbMoved: CHARGE) */   // (cardUltStepOn: across a strand of CONTAMINATION NETWORK, js/cardults.js)
     else { u.x += dx / d * sp; u.y += dy / d * sp; u.dirX = dx / d; u.dirY = dy / d; }
     u.walkCycle = (u.walkCycle || 0) + sp * 40; u._fpPath = null; if (me) { u.fpPath = null; u.targetX = u.x; u.targetY = u.y; } if (Number.isFinite(u.visualX)) { u.visualX = u.x; u.visualY = u.y; }
     return false;
@@ -1471,10 +1474,10 @@ function _cbPushes() {
         moved = false;
         for (const q of Q) {
             const t = q.t; if (q.k >= q.n || !t || t.dead || _cb.out.has(t)) continue;
-            const G = _cbGrid(t); if (!G) continue;
+            const G = _cbGrid(t, true); if (!G) continue;
             let nx = q.x, ny = q.y, bd = -Infinity; if (q.to && cardHexKey(q.x, q.y) === cardHexKey(q.to[0], q.to[1])) { q.k = q.n; continue; }
             for (const c of cardHexNb(q.x, q.y)) { const v = q.to ? -Math.hypot(c[0] - q.to[0], c[1] - q.to[1]) : (c[0] - q.x) * q.sx + (c[1] - q.y) * q.sy; if (v > bd + 1e-9) { bd = v; nx = c[0]; ny = c[1]; } }   /* (a hex at a time: of the 6 round it, a push the one most along its line, a pull the one nearest the hex it is drawn to) */ if (!G.open(q.x, q.y, nx, ny)) continue;
-            q.x = nx; q.y = ny; q.k++; moved = true; if (!q.own) _cbShoved(t); _cb.slots.set(t, { x: nx, y: ny }); _cbTrailAdd(t, nx, ny); if (typeof techSecondStep === "function") techSecondStep(t, [nx, ny]); if (typeof passivesStep === "function") passivesStep(t, [nx, ny]);   // (a TOXIC THREAD's trail, an ION ORB, goo: js/techsecond.js)
+            q.x = nx; q.y = ny; q.k++; moved = true; if (!q.own) _cbShoved(t); _cb.slots.set(t, { x: nx, y: ny }); _cbTrailAdd(t, nx, ny); if (typeof techSecondStep === "function") techSecondStep(t, [nx, ny]); if (typeof passivesStep === "function") passivesStep(t, [nx, ny]); if (typeof snareStep === "function" && snareStep(t, [nx, ny])) q.k = q.n;   // (SNARE's wire: hooked there, js/snare.js)   // (a TOXIC THREAD's trail, an ION ORB, goo: js/techsecond.js)
             const T = _cb.turn; if (T && (T.f === t || T.a === t) && T.anc) T.anc = [nx, ny];   // (in its own turn, a biter thrown off a jelly shield: held by its new square from now)
         }
     }
@@ -1574,7 +1577,7 @@ function cardBattleFloorDraw(V) {
     if (!V || typeof V.screenNow !== "function" || typeof ctx === "undefined" || _cb.phase === "black") return;
     if (typeof cardAuraDraw === "function") cardAuraDraw(V);   // (THE AURAS, js/cardfan.js: the hex of each creature a card in sight can be used on, a soft light; the owner, 2026-12-05)
     if (typeof cardUltDraw === "function") cardUltDraw(V);   // (the squares of an Ultimate's field while it lasts, faint: §2.65)
-    if (typeof techSecondDraw === "function") techSecondDraw(V); if (typeof passivesDraw === "function") passivesDraw(V);   // (web thread, bomb ring; ember pickups till 2026-12-27)   // (the Technicians' zones: js/techsecond.js)
+    if (typeof techSecondDraw === "function") techSecondDraw(V); if (typeof passivesDraw === "function") passivesDraw(V); if (typeof snareDraw === "function") snareDraw(V);   // (web thread, bomb ring; ember pickups till 2026-12-27)   // (the Technicians' zones: js/techsecond.js)
     if (typeof cardShapeDraw === "function") cardShapeDraw(V);   // (a card being dragged: its squares lit on the floor, §2.48; where a follower picked can walk)
     _cbMovePreviewDraw(V);   // (THE MOVE PREVIEW: a declared MOVE's clean hologram ribbon, 2026-12-23; in 3D the view draws it in the scene)
     _cbFoeTileDraw(V);   // (the enemy a dragged card is over: its square lit)
@@ -6234,4 +6237,4 @@ function _cbYouThumb(cv, col) {
     g.fillStyle = "#3dffb0"; g.fillRect(w * 0.28, h * 0.42, w * 0.16, h * 0.07); g.fillRect(w * 0.56, h * 0.42, w * 0.16, h * 0.07);   // (its two eyes)
     g.fillStyle = col || "#ffb347"; g.fillRect(w * 0.4, h * 0.78, w * 0.2, h * 0.08);   // (its neck)
 }
-function cardBattleReset() { if (typeof diceShowEnd === "function") diceShowEnd(); if (typeof diceBattleEnd === "function") diceBattleEnd(); if (typeof passivesClear === "function") passivesClear(); _cb.big = null; _cb.sel = null; _cb.peek = null; if (_cbPress && _cbPress.timer && typeof clearTimeout === "function") clearTimeout(_cbPress.timer); _cbPress = null; if (typeof battleStageLeave === "function") battleStageLeave(true); _cbSpeedClear(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }
+function cardBattleReset() { if (typeof snareEnd === "function") snareEnd(); if (typeof diceShowEnd === "function") diceShowEnd(); if (typeof diceBattleEnd === "function") diceBattleEnd(); if (typeof passivesClear === "function") passivesClear(); _cb.big = null; _cb.sel = null; _cb.peek = null; if (_cbPress && _cbPress.timer && typeof clearTimeout === "function") clearTimeout(_cbPress.timer); _cbPress = null; if (typeof battleStageLeave === "function") battleStageLeave(true); _cbSpeedClear(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }

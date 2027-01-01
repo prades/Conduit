@@ -178,7 +178,9 @@ function view3dLeague(T, o) {
   // THE POOL, for the MUD PUPS (view3d/mudpups.js pool): the tiles of open water they have now
   const POOL = []; { const Q = L3.pool, [sx, , sz] = pol(L3.stack, 8.35, 0); for (let x = -10; x <= 10; x++) for (let z = -10; z <= 10; z++) { const r = hyp(x, z); let t = Math.atan2(x, z); if (t < 0) t += TP; if (r > Q.r0 + 0.75 && r < 8.75 && t > Q.a + 0.8 / r && t < Q.b - 0.8 / r && hyp(x - sx, z - sz) > 1.05) POOL.push([CX + x, CZ + z]); } }
   const nest = o.world.rooms.sd_junction_nest, near = [0, 0]; let turned = null;
-  return { get built() { return !!G; }, get G() { return G; }, get hung() { return hung; }, get tall() { return tall; }, get tris() { return Math.round(tris); }, get crystals() { return lit3; }, get host() { return host; }, pool: POOL,
+  // SNARE'S BATTLE IS ON THE RING (view3d/gameview.js stageBeach): the place is moved under the field and turned, so what stands tall is down on the side the battle's camera is (cam: the way to it, by the place's own compass)
+  function settle(cam) { if (!G) build(); if (nest) nest.g.visible = false; G.visible = true; for (const e of tall) { e.d = e.x * cam[0] + e.z * cam[1] > -0.2 ? 1 : 0; e.q.position.y = e.d ? -(e.h + 0.4) : 0; e.q.visible = !e.d; } for (const [q, a, b] of lines) q.visible = a.visible && b.visible; turned = null; }
+  return { settle, get built() { return !!G; }, get G() { return G; }, get hung() { return hung; }, get tall() { return tall; }, get tris() { return Math.round(tris); }, get crystals() { return lit3; }, get host() { return host; }, pool: POOL,
     // V: js/league.js leagueView (or null); you: the cube; cam: the way to the camera on the floor, [x, z]; shown: The Underground is on the screen, no battle
     tick(V, f0, you, cam, shown) {
       const on = !!V && shown, d = hyp(you[0] - CX, you[1] - CZ), here = on && d < L3.see; near[0] = you[0]; near[1] = you[1];

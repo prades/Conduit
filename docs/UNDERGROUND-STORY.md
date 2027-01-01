@@ -1,7 +1,7 @@
 # The Underground: the story so far
 
 - **What this is:** The Underground's story told start to finish, as the owner has decided it (2026-12-05 to 2026-12-07), in one place and in plain order. **A summary, not the rules:** the owner's own words, each answer and every number live in `FACILITY-CIRCUIT.md` §0 ("THE UNDERGROUND"), the betting board and FALSE SWIPE in `CARD-MARKET.md` §2d, the map in `SEWER-DUNGEON.md` §7. Where this page and those disagree, they win; fix this page.
-- **Status:** **the story is decided in part; almost none of it is built.** Built (build `2026-11-17iv`, on main): the map itself, THE UNDERGROUND, in place of the old Sewers for everyone, its water as found. Of the story below, SUDS's MUD PUP is in the game (2026-12-29), and Side Quest's offer, the three drains and the league's grotto are built on a branch, not on main (`FACILITY-CIRCUIT.md` §0.L, *As built*).
+- **Status:** **the story is decided in part; almost none of it is built.** Built (build `2026-11-17iv`, on main): the map itself, THE UNDERGROUND, in place of the old Sewers for everyone, its water as found. Of the story below, SUDS's MUD PUP is in the game (2026-12-29), Side Quest's offer, the three drains, the league's grotto and GRAFT's garden too (2027-01-01), and opening night against SNARE is in the game since build `2027-01-01z` (`FACILITY-CIRCUIT.md` §0.L, *As built: SNARE and opening night*).
 - *The agent's readings* (not yet confirmed by the owner) are marked in italics.
 
 ## 0. The new beginning (the owner, 2026-12-29; where §1 to §3 disagree, this wins)

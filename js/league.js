@@ -111,7 +111,7 @@ function leagueNo() { const Q = leagueState(); if (Q.yesAt || Q.leftAt) return f
 function _lgLeft() { return LEAGUE.order.filter(id => !leagueCleared(id)); }
 // a word with him, by where things stand
 function leagueTalk() {
-    const Q = leagueState(), L = LEAGUE.lines; _lg.spoke = true;
+    const Q = leagueState(), L = LEAGUE.lines; _lg.spoke = true; if (typeof snareLeague === "function" && snareLeague()) return snareOffer();   // (the ring is there: opening night, and the rematches, js/snare.js)
     if (Q.openAt) return _lgSay(L.open); if (Q.leftAt) return _lgSay(L.left);
     if (!Q.yesAt) { if (!Q.metAt) return leagueMeet(); return _lgAsk(Q.noAt ? [L.again] : []); }
     if (Q.doneAt) return _lgSay(_lg.told ? L.soon : L.done) && (_lg.told = !_lg.told, true);
@@ -194,7 +194,7 @@ function leagueTap(ex, ey) {
 function leagueTick() {
     if (!leagueHere() || typeof dialogueSay !== "function") { if (_lg.work) _lgWorkEnd(); return; }
     const Q = leagueState(), R = LEAGUE.rail; if (_lg.F !== _fp.F) { _lg.F = _fp.F; _lg.down = null; _lg.flask = null; _lgDoors(); }
-    _lgFlask();
+    _lgFlask(); if (typeof snareNightTick === "function") snareNightTick();   // (SNARE by the ring, and the night SIDE QUEST announces: js/snare.js)
     if (_lgBusy()) { if (_lg.work) _lgWorkEnd(); return; }
     const down = _lgDown(), was = _lg.down; _lg.down = down;
     if (!down) { if (was) { dialogueDismiss("league"); _lg.spoke = false; if (_lg.crowd) _lgCrowd(false); } _lg.asked = null; _lg.leave = false; if (_lg.work) _lgWorkEnd(); return; }
@@ -209,18 +209,19 @@ function leagueTick() {
     if (_lg.sudsSay && !cur && _lgF() - _lg.said > 60) { _lg.sudsSay = false; if (typeof _mpPipe === "function") _mpPipe(LEAGUE.lines.suds, { key: "league:suds", group: "league" }); return; }   // (his voice in the pipes, as since his own quest: js/mudpup.js)
     if (cur || (typeof dialoguePaused === "function" && dialoguePaused())) return;
     if (Q.carry && d <= LEAGUE.handIn) { _lgBring(); return; }
-    if (d <= LEAGUE.near && !_lg.spoke) { if (!Q.metAt) { leagueMeet(); return; } if (!Q.yesAt || Q.leftAt || Q.openAt) { leagueTalk(); return; } _lg.spoke = true; }   // (by himself: the first time, and on each visit till you have said yes)
+    if (d <= LEAGUE.near && !_lg.spoke) { if (!Q.metAt) { leagueMeet(); return; } if (!Q.yesAt || Q.leftAt || Q.openAt || Q.doneAt) { if (!Q.nightAt) { leagueTalk(); return; } } _lg.spoke = true; }   // (by himself: the first time, and on each visit till you have said yes)
     if (Q.yesAt && !Q.carry) for (const id of LEAGUE.order) { if (leagueCleared(id)) continue; const a = leagueDrainAt(id); if (!a || _lgAway(a[0], a[1]) > LEAGUE.drainNear) continue; if (_lgPut(Q, "found", id)) { _lgSay(LEAGUE.drains[id].found); return; } if (!_lg.work && _lgF() % 80 === 0 && typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: a[0], y: a[1], radius: 1.1, color: LEAGUE.drains[id].col, life: 44 }); }
 }
 
 // ── THE QUEST BOX (js/tutorial.js objectiveCurrent; js/questbox.js) ──
 function leagueObjective() {
-    if (!leagueHere()) return null; const Q = leagueState(), T = "SIDE QUEST \u00b7 THE LEAGUE", col = LEAGUE.col; if (Q.leftAt || Q.openAt || Q.doneAt) return null;
+    if (!leagueHere()) return null; const Q = leagueState(), T = "SIDE QUEST \u00b7 THE LEAGUE", col = LEAGUE.col; if (Q.openAt || Q.doneAt) return Q.nightAt || !_lgDown() ? null : { key: "league:night", title: "SIDE QUEST \u00b7 OPENING NIGHT", body: "SNARE IS WAITING AT THE RING. TELL SIDE QUEST YOU ARE READY.", hint: "ROUND JUNCTION.", col }; if (Q.leftAt) return null;
     if (!Q.yesAt) return _lgDown() ? { key: "league:offer", title: "SIDE QUEST'S OFFER", body: !Q.metAt ? "SIDE QUEST IS UP ON THE RAIL, AND HE HAS SOMETHING TO SAY." : "HELP HIM CLEAN UP THE SEWERS AND OPEN AN UNDERGROUND LEAGUE? TAP HIM TO ANSWER. THE OFFER ENDS WHEN YOU SAY NO AND LEAVE.", hint: "ROUND JUNCTION.", col } : null;
     if (Q.carry) { const D = LEAGUE.drains[Q.carry]; return { key: "league:carry:" + Q.carry, title: T, body: "YOU HAVE " + D.got + ". BRING " + (Q.carry === "rig" ? "IT" : "THEM") + " TO SIDE QUEST.", hint: "ROUND JUNCTION.", col }; }
     const L = _lgLeft(); return { key: "league:drains:" + L.length, title: T + "  \u00b7  " + (3 - L.length) + "/3", body: L.map(id => { const D = LEAGUE.drains[id]; return D.what + " IN " + D.place + ": A " + roleLabel(D.role) + "."; }).join(" "), hint: "TAP A BLOCKED DRAIN WITH THE RIGHT FOLLOWER IN YOUR SQUAD.", col };
 }
 function leagueSection() {   // (its steps, a mark each)
-    if (!leagueHere() || !leagueYes()) return null; const Q = leagueState(), steps = LEAGUE.order.map(id => { const D = LEAGUE.drains[id]; return { mark: leagueBrought(id) ? "\u2713" : Q.carry === id || (!Q.carry && !leagueCleared(id)) ? "\u25b6" : "\u25cb", text: roleLabel(D.role) + ": " + D.what + ", " + D.place }; });
+    if (!leagueHere()) return null; if (typeof snareLeague === "function" && snareLeague()) return { id: "league", title: "THE LEAGUE", col: LEAGUE.col, steps: [{ mark: leagueState().nightAt ? "\u2713" : "\u25b6", text: "OPENING NIGHT: BEAT SNARE" }] };
+    if (!leagueYes()) return null; const Q = leagueState(), steps = LEAGUE.order.map(id => { const D = LEAGUE.drains[id]; return { mark: leagueBrought(id) ? "\u2713" : Q.carry === id || (!Q.carry && !leagueCleared(id)) ? "\u25b6" : "\u25cb", text: roleLabel(D.role) + ": " + D.what + ", " + D.place }; });
     return { id: "league", title: "THE LEAGUE  \u00b7  " + _lgList(Q.brought).length + "/3", col: LEAGUE.col, steps };
 }

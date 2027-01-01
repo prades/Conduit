@@ -82,6 +82,14 @@ const CIRCUIT_DECKS = {
         { energy: { metal: 10 }, tactics: { precision_cut: 3, pierce: 1, tremor_step: 1, blood_thinner: 1, charge: 1, heavy_blow: 1, finish: 1, raw_power: 1, hold_the_line: 1 } },
         { energy: { metal: 11 }, tactics: { hammered_in: 2, layered_steel: 2, pierce: 1, tremor_step: 1, brace: 1, iron_supplement: 1, hand_me_down: 1, battering_ram: 1, precision_cut: 1, hold_the_line: 1 } },
         { energy: { metal: 12 }, tactics: { hammered_in: 2, layered_steel: 2, pierce: 1, tremor_step: 1, brace: 1, iron_supplement: 1, hand_me_down: 1, battering_ram: 2, shrapnel: 1, hold_the_line: 1 } } ] },
+    // SNARE (THE TRAPPER; DEADWEIGHT a Brawler, VOIDSTAR a Mage, AMBERLASH a Technician; the owner, 2027-01-01: "SNARE: cards you know", pulls, then hits; "SNARE: wires move, deck grows"; docs/FACILITY-CIRCUIT.md
+    // §0.L): VOID PULL and UNDERTOW drag you onto his wires, HEAVY BLOW and FINISH on whoever is stuck; BLINDSIDE, on one that was moved this round, from his second stage. His own deck from opening night (no DOUBLE
+    // EIGHT deck: circuitDeckOf), his creatures the 4 levels lower as every robot's till the arena's four are beaten. The counts, CHARGE, BLINDSIDE and HOLD THE LINE: THE AGENT'S, PROVISIONAL.
+    snare: { own: true, stages: [
+        { energy: { metal: 4, rock: 3, flux: 3 }, tactics: { void_pull: 2, undertow: 2, heavy_blow: 2, finish: 2, charge: 1, hold_the_line: 1 } },
+        { energy: { metal: 4, rock: 3, flux: 3 }, tactics: { void_pull: 2, undertow: 2, heavy_blow: 2, finish: 2, blindside: 1, charge: 1, hold_the_line: 1 } },
+        { energy: { metal: 4, rock: 3, flux: 4 }, tactics: { void_pull: 3, undertow: 2, heavy_blow: 2, finish: 2, blindside: 1, charge: 1, hold_the_line: 1 } },
+        { energy: { metal: 4, rock: 4, flux: 4 }, tactics: { void_pull: 3, undertow: 3, heavy_blow: 3, finish: 2, blindside: 1, hold_the_line: 1 } } ] },
     // OUT OF OFFICE (WARDEN; SUNDEW a Brawler, THORNWHIP a Mage, STONEPETAL a Technician; the owner, 2026-12-29): MEND first on whoever is hurt, CLEANSE, RESTORE for the whole side, STAND FIRM on one nearly
     // out; HEAVY BLOW and FINISH while they are well, BLOOM BURST (it heals as it hits) from her second stage, PERENNIAL and HEAVY PETAL at her last. Not SECOND SPRING or EARLY BLOOM (you pick their cards: no
     // robot can: docs/FACILITY-CIRCUIT.md §4), nor LATE BLOOM. The agent's decks, PROVISIONAL.
@@ -143,6 +151,9 @@ const CIRCUIT_PLAY = {
     // ahead with both"; `herd`): while yours are not bunched for SINKHOLE, its ADOBE drops its BOULDER on the one of yours farthest from the others, to drive it in; its other forms cast nothing
     // else while one of yours is not slowed. The rules the agent's, PROVISIONAL
     ground: { blocks: true, prey: "quake", sink: true, slowFirst: true, herd: true },
+    // THE TRAPPER (SNARE; the owner, 2026-12-29: "SNARE: drags, then hits"): one on the hook first; else one of yours one of his can drag over a wire, by that one; else the nearest (`trap`). His pulls in SETUP go for
+    // a wire on the way first (circuitSetupPick). When: THE AGENT'S, PROVISIONAL
+    trap: { blocks: true, prey: "trap", pull: true },
     // THE ARENA'S FOUR (2026-12-18; §2.8's approved styles, the rules here the agent's, PROVISIONAL; what each style asks that the robots' side cannot do yet: §4, stage RI)
     // BULWARK (core): "Holds its ground; a hurt creature blocks while the others strike; keeps its creatures side by side; strikes back at the one that hit it": its most hurt form under
     // `hurtBlocks` of its health blocks while one of yours can come at it this round (when another of its forms stands); no other form blocks; each form goes for the one of yours that struck it
@@ -182,8 +193,8 @@ const CIRCUIT_PLAY = {
     other: { blocks: true, prey: "front" },
 };
 // ITS PLAY AT THE STAGE IT IS ON: a style with a `late` changes to that from its stage on (SIR SALVAGE's, after two wins over him); every other style is the same at every stage. True of a robot whose play has changed (js/circuit.js: its words)
-function circuitPlayLate(r) { const D = r && (r.def || r), L = D && CIRCUIT_PLAY[D.style] ? CIRCUIT_PLAY[D.style].late : null; return !!L && typeof circuitStageOf === "function" && circuitStageOf(D.id) >= L.stage; }
-function circuitPlayOf(def) { const P = CIRCUIT_PLAY[def.style] || CIRCUIT_PLAY.other; return circuitPlayLate(def) ? P.late.play : P; }
+function circuitPlayLate(r) { const D = r && (r.def || r), W = D && CIRCUIT_PLAY[D.play || D.style], L = W ? W.late : null; return !!L && typeof circuitStageOf === "function" && circuitStageOf(D.id) >= L.stage; }
+function circuitPlayOf(def) { const P = CIRCUIT_PLAY[def.play || def.style] || CIRCUIT_PLAY.other;   /* (play: a robot whose way of playing is not its element's: SNARE) */ return circuitPlayLate(def) ? P.late.play : P; }
 // ONE DECK, A HAND OF SIX, THE DRAW BY INSTINCT (the owner, 2026-12-19, of the robots: "Yes, same rule"): its hand at most its own Instinct level, six at the top (2026-12-20, as yours,
 // js/cardbattle.js _cbHandMax; it was six at every level), its round's draw its own Instinct level (1 at the start, 6 at the top, off the top); its cards stay in its hand (DECK_RULE, _cbPile*).
 // THE HAND'S RAISES (2026-12-20, "Same rules if they hold one"): UPLINK, SLEIGHT and LUCKY DRAW raise its cap and draw as yours if its holder or forms carry one (none does today).
@@ -233,7 +244,7 @@ function circuitDeck88Cards(id, tut) {
 function circuitDeck88() { return CIRCUIT_DECK88.on && typeof circuitArenaStage === "function" && circuitArenaStage() < CIRCUIT.arena.stages; }
 function circuitDeckOf(id, stage, tut) {   // its deck at the stage it is on (`stages`, every robot's since 2026-12-20; a deck with `more`, the older shape, still read: its deck and, a stage at a time, `more`)
     let D = CIRCUIT_DECKS[id]; if (!D) return null; const S = stage || (typeof circuitStageOf === "function" ? circuitStageOf(id) : 1);
-    if (!stage && circuitDeck88()) D = { energy: { [Object.keys(D.stages[0].energy)[0]]: CIRCUIT_DECK88.energy }, tactics: circuitDeck88Cards(id, tut) };   /* (its 4 energy kept: 2 to 4 more were tried, 2026-12-28, and its signature cards were played no more often for it, while it hit a little harder) */
+    if (!stage && circuitDeck88() && !D.own) D = { energy: { [Object.keys(D.stages[0].energy)[0]]: CIRCUIT_DECK88.energy }, tactics: circuitDeck88Cards(id, tut) };   /* (its 4 energy kept: 2 to 4 more were tried, 2026-12-28, and its signature cards were played no more often for it, while it hit a little harder) */
     else if (D.stages) D = D.stages[Math.max(1, Math.min(D.stages.length, S)) - 1];
     else if (D.more && S > 1) { const t = Object.assign({}, D.tactics); for (let k = 0; k < S - 1 && k < D.more.length; k++) for (const c in D.more[k]) t[c] = (t[c] || 0) + D.more[k][c]; D = { tactics: t }; }
     const energy = [], tactics = []; for (const e in D.energy || {}) for (let i = 0; i < D.energy[e]; i++) energy.push(e); for (const t in D.tactics) for (let i = 0; i < D.tactics[t]; i++) tactics.push(t); return { energy, tactics }; }
@@ -571,7 +582,7 @@ function _ccSaveIn(R, B) {   // CHANNELER: the rounds it reckons till its surge 
 function _ccRoundPlan(R, forms, yours) {
     const P = R.P, ok = a => _ccOk(a, yours), okT = (a, t) => !!t && ok(a).indexOf(t) >= 0;
     const order = forms.slice().sort((p, q) => _ccSpeed(q) - _ccSpeed(p));
-    const N = { round: _cb.round, order, slot: new Map(order.map((a, i) => [a, i])), focus: null, prey: new Map(), why: new Map(), block: new Set(), hold: new Set(), retreat: new Set(), noCast: new Set(), freeOnly: new Set(), claimed: new Set(), setter: null, slowOn: null, pulled: null, herd: null, chewer: null, saving: false, surge: false };
+    const N = { round: _cb.round, order, slot: new Map(order.map((a, i) => [a, i])), focus: null, prey: new Map(), why: new Map(), block: new Set(), hold: new Set(), retreat: new Set(), noCast: new Set(), freeOnly: new Set(), claimed: new Set(), setter: null, slowOn: null, pulled: null, dragged: null, herd: null, chewer: null, saving: false, surge: false };
     const sp = a => Math.round(_ccSpeed(a) * 1e6) / 1e6; N.before = (s, a) => sp(s) > sp(a);   // (strictly faster: a tie is the battle's coin flip at END TURN, which the robot cannot know, so it counts on no setup across a tie)
     if (!R.home) R.home = new Map(); for (const a of forms) if (!R.home.has(a)) { const q = _cbSq(a); R.home.set(a, cardHex(q[0], q[1])); }   // (BULWARK's line: the hex each form began on)
     const nearest = t => Math.min(...forms.map(a => _cbHexDist(a, t)));
@@ -586,6 +597,11 @@ function _ccRoundPlan(R, forms, yours) {
         const lead = forms.find(a => a.role === "brawler") || order[0], cut = yours.filter(t => t.bleeding > 0);
         N.focus = _ccBest(lead, ok(lead), forms, t => _cbHexDist(lead, t));
         for (const a of forms) { const L = a === lead ? [] : ok(a).filter(t => cut.indexOf(t) >= 0), now = L.filter(t => _cbCanHit(a, t, "basic")); N.prey.set(a, L.length ? _ccBest(a, now.length ? now : L, forms, t => t.health) : okT(a, N.focus) ? N.focus : _ccBest(a, ok(a), forms, t => _cbHexDist(a, t))); }
+    } else if (P.prey === "trap") {   // SNARE: whoever is on the hook, the weakest of them; with none, the first of his that can drag one of yours over a wire does (its CHAIN HOOK or TONGUE GRAB), the rest on that one; else the nearest
+        const stuck = yours.filter(t => t._tsRoot); if (stuck.length) N.focus = _ccBest(order[0], stuck, forms, t => t.health);
+        else if (typeof snareDrag === "function") for (const a of order) { const id = (_cbAllCards(a).find(c => c.kind === "move") || {}).id; if (!id || _cbCdLeft(a, id) > 0 || !_ccCan(a, cardBattleCost(a, "move", id), null)) continue; const L = ok(a).filter(t => snareDrag(a, t) > 0); if (!L.length) continue; N.setter = a; N.focus = N.dragged = _ccBest(a, L, forms, t => t.health); N.why.set(a, null); break; }
+        if (!N.focus) N.focus = _ccBest(order[0], yours.filter(t => forms.some(a => okT(a, t))), forms, nearest);
+        for (const a of forms) N.prey.set(a, okT(a, N.focus) ? N.focus : _ccBest(a, ok(a), forms, t => _cbHexDist(a, t)));
     } else if (P.prey === "hunt") {   // HUNTER: slows first (its setter), then all on the slowed one or the weakest
         const slowed = yours.filter(_ccSlow);
         if (slowed.length) N.focus = _ccBest(order[0], slowed, forms, t => t.health);
@@ -717,7 +733,7 @@ function _ccPlan() {
         const afford = (id, way) => { const n = cardWayCost(way, _ccCost(a, id)), el = _ccOwn(id); return _ccCan(a, n, el, (reach && !play.cast ? keep : 0) + (id !== "pay_dirt" && _ccDirtDue(R, a, forms) ? 1 : 0) + (typeof comboHolds === "function" ? comboHolds(N, a) : 0)) ? n : -1; };   // (a cast is its turn: no basic hit's energy kept for it)
         const noCast = N.noCast.has(a);
         if (N.herd && N.herd.by === a && _ccCastAt(R, a, play, "move", "boulder", N.herd.aim)) continue;   // (QUAKE's HERDING: its ADOBE's BOULDER on the one of yours farthest out; no card on it)
-        const must = N.setter && N.setter !== a && N.before(N.setter, a) ? (N.slowOn || N.pulled) : null;   // (a striker after its setter: at the one set up)
+        const must = N.setter && N.setter !== a && N.before(N.setter, a) ? (N.slowOn || N.pulled || N.dragged) : null;   // (a striker after its setter: at the one set up)
         if (R.P.mend && _ccWarden(R, N, a, play, reach, forms, yours, afford) && !_ccQuickAct(play)) continue;   // (QUICK CARDS: MEND and CLEANSE are no turn)   // (WARDEN: the hurt first)
         if (!noCast) _ccCast(R, a, play, prey, yours, "ult", must || (N.combo && N.combo.by === a ? N.combo.hit : null), reach);   // (R4: its Ultimate first, when it is worth casting)
         if (!play.cast) {
@@ -1150,6 +1166,9 @@ function circuitSetupPick() {   // { a, id, way, tgt }, or null
     const way = (a, id) => _ccWay(id, 1, (x, w) => { const n = cardWayCost(w, _ccCost(a, x)); return _ccCan(a, n, _ccOwn(x), K) ? n : -1; }), hp = u => u.health / u.maxHealth, low = forms.slice().sort((p, q) => hp(p) - hp(q));
     if (has("swap")) for (const a of low) { const w = way(a, "swap"); if (w !== null && hp(a) < (typeof comboOwed === "function" && comboOwed(a, "flux") ? COMBO_PLAN.swap : 0.5) && _ccThreat(a, yours) && _ccSwapWith(a, all, CARD_CHANCE.swap.swap)) return { a, id: "swap", way: w, tgt: null }; }   // (one badly hurt that yours can come at: out of it, a friend in better health in its place)
     if (has("phase_swap_tc")) { const C = CARD_CHANCE.phase_swap_tc; for (const t of yours.slice().sort((p, q) => p.health - q.health)) for (const a of forms) { const w = way(a, "phase_swap_tc"), m = w !== null && _cbHexDist(a, t) <= C.range && _cbPhaseMate(a, t, yours); if (m && all.some(b => can(b, t) || can(b, m))) return { a, id: "phase_swap_tc", way: w, tgt: t }; } }   // (two of yours it can then strike, both SHREDDED)
+    if (typeof snareOn === "function" && snareOn()) { let best = null;   // (SNARE: one of yours pulled over one of his wires, the weakest it can be done to; else as any robot)
+        for (const id of ["void_pull", "undertow"]) if (has(id)) for (const a of forms) { const w = way(a, id); if (w === null) continue; const q = _cbSq(a); for (const t of yours) { const d = _cbHexDist(a, t); if (d <= 1 || d > CARD_CHANCE[id].range || !(snarePull(t, q[0], q[1], CARD_CHANCE[id].pull) > 0)) continue; if (!best || hp(t) < hp(best.tgt) - 1e-9) best = { a, id, way: w, tgt: t }; } }
+        if (best) return best; }
     for (const id of ["void_pull", "undertow"]) { if (!has(id)) continue; const C = CARD_CHANCE[id]; let best = null;   // (one of yours none of its forms can strike, or that this one cannot, pulled toward it; a Brawler of yours never to a form that is not one; by VOID PULL, no nearer its friends)
         for (const a of forms) { const w = way(a, id); if (w === null) continue; for (const t of yours) { const d = _cbHexDist(a, t); if (d > C.range || d <= 1 || can(a, t) || (a.role !== "brawler" && (_cbRole(t) === "brawler"))) continue; if (id === "void_pull" && yours.length > 1 && !_ccPullGain(a, t, yours, C.pull)) continue;
             const s = (d - C.pull <= Math.max(1, _cbReach(a, t, "basic")) ? 2 : 0) + (all.some(b => can(b, t)) ? 0 : 1) + (1 - hp(t)) + (id === "undertow" && !(t.soaked > 0) ? 0.5 : 0); if (s >= (typeof comboOwed === "function" && comboOwed(a, "flux") ? COMBO_PLAN.pull : 1) && (!best || s > best.s)) best = { s, a, id, way: w, tgt: t }; } } if (best) return best; }

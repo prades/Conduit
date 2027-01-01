@@ -174,7 +174,7 @@
     <h1>Conduit</h1>
     <div class="subtitle">The game bible</div>
     <p class="lede">The Crystal runs a tournament in its facility. Gather three followers, build a deck, and challenge its robots to card battles on a floor of hexagons.</p>
-    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">172</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">130</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">11</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">33</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">11</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.filter(function (r) { return !/^sd_stage/.test(r.id); }).length">64</span></b><span>rooms</span></div></div>
+    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">172</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">130</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">11</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">33</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">12</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.filter(function (r) { return !/^sd_stage/.test(r.id); }).length">64</span></b><span>rooms</span></div></div>
     <div class="meta">Rewritten 18 December 2026 for the card game · a number or word with a dotted underline is read from the code (hover or long-press it for where) and checked by <code>tests/bible.js</code></div>
   </div>
 </header>
@@ -919,7 +919,7 @@
         A loss costs nothing.</p>
 
       <h3 id="circuit-robots">The robots</h3>
-      <p><b>Implemented:</b> <span class="n" data-k="CIRCUIT.robots.length">11</span>. Their looks are the Carrier's, each in its style's colour. Every level, deck and place is the agent's, provisional.</p>
+      <p><b>Implemented:</b> <span class="n" data-k="CIRCUIT.robots.length">12</span>. Their looks are the Carrier's, each in its style's colour. Every level, deck and place is the agent's, provisional.</p>
       <p><b>Until the tournament they play the cheap brand</b> (the owner, 2026-12-26: “have the robots use these cards until you get to the tournament arc, and you beat all of the followers in the arena, three times”): until the arena's four have each been beaten three times, every robot's deck is
         <span class="n" data-k="CIRCUIT_DECK88.tactics.jab">2</span> JAB, <span class="n" data-k="CIRCUIT_DECK88.tactics.hunker">2</span> HUNKER, <span class="n" data-k="CIRCUIT_DECK88.tactics.steady">2</span> STEADY, one each of POKE, SHOVE, LUCKY SWING, BULK BUY, SNACK, HUDDLE, SPARE CHANGE and RAIN CHECK, and <span class="n" data-k="CIRCUIT_DECK88.energy">4</span> energy of its own element, and its creatures come <span class="n" data-k="CIRCUIT_DECK88.lower">4</span> levels lower, never under level 1 (the owner, 2026-12-27: “Make all the robots weaker”). The decks and levels in this table are theirs from then on.</p>
       <div class="tw"><table>
@@ -954,27 +954,32 @@
           <td class="num"><span class="n" data-k="CIRCUIT.robots[5].level">7</span></td>
           <td><span class="n" data-k="circuitDeckOf(&quot;salvage&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;salvage&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;salvage&quot;, 1).tactics.length">10</span> tactic cards</td>
           <td><b>COLLECTOR.</b> Fast at first: its DEADWEIGHT rolls at the one of yours nearest it, the other two go for one that is BLEEDING, and nobody blocks. Once you have beaten him <b>twice</b> he plays a longer, defensive game (the owner, 2026-12-28: “after 2 wins”): each goes for the one of yours that struck it, none steps more than <span class="n" data-k="CIRCUIT_PLAY.metal.late.play.line">2</span> hexes from where it began, the hurt one blocks, and DEADWEIGHT hammers cards on as PLATES before it strikes. He stands in The Underground, next door to Brak. His first defeat gives a METAL egg and puts METAL's cards in the packs and the shop.</td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[6].name">OUT OF OFFICE</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[6].style)">BLOOM</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[6].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">SUNDEW, THORNWHIP, STONEPETAL</span></td>
-          <td class="num"><span class="n" data-k="CIRCUIT.robots[6].level">7</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[6].name">SNARE</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[6].style)">METAL</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[6].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">DEADWEIGHT, AMBERLASH, VOIDSTAR</span></td>
+          <td class="num"><span class="n" data-k="CIRCUIT.robots[6].level">8</span></td>
+          <td><span class="n" data-k="circuitDeckOf(&quot;snare&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;snare&quot;, 1).energy.filter(function (e) { return e === &quot;metal&quot;; }).length">4</span> METAL, <span class="n" data-k="circuitDeckOf(&quot;snare&quot;, 1).energy.filter(function (e) { return e === &quot;rock&quot;; }).length">3</span> ROCK, <span class="n" data-k="circuitDeckOf(&quot;snare&quot;, 1).energy.filter(function (e) { return e === &quot;flux&quot;; }).length">3</span> FLUX), <span class="n" data-k="circuitDeckOf(&quot;snare&quot;, 1).tactics.length">10</span> tactic cards</td>
+          <td><b>TRAPPER.</b> SNARE, the underground league's opening night (tell Side Quest you are ready, by the ring). <span class="n" data-k="SNARE.wires">3</span> wires lie hidden under the sand of a hologram beach, somewhere new each fight: the first creature of either side onto one is pulled a hex toward him, hit for <span class="n" data-k="Math.round(SNARE.hurt * 100)">8</span>% of its health and held through its next turn. His three walk round them; they drag yours over them, then hit whoever is caught. In a rematch a card each is bet. His first defeat owes you DEADWEIGHT's egg, paid once METAL is yours.</td></tr>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[7].name">OUT OF OFFICE</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[7].style)">BLOOM</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[7].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">SUNDEW, THORNWHIP, STONEPETAL</span></td>
+          <td class="num"><span class="n" data-k="CIRCUIT.robots[7].level">7</span></td>
           <td><span class="n" data-k="circuitDeckOf(&quot;outofoffice&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;outofoffice&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;outofoffice&quot;, 1).tactics.length">10</span> tactic cards</td>
-          <td><b>WARDEN.</b> A hologram of a hula dancer on a floating disc. She heals her hurt followers first and strikes when they are well: MEND on one hurt, STAND FIRM on one nearly out, RESTORE when several are, and THORNWHIP's SEEDFALL round those that need it. She dances in the Casino and drifts from spot to spot. Her first defeat gives a BLOOM egg; if you have BLOOM already, <span class="n" data-k="CIRCUIT.robots[6].prize.shards">60</span> shards in its place.</td></tr>
+          <td><b>WARDEN.</b> A hologram of a hula dancer on a floating disc. She heals her hurt followers first and strikes when they are well: MEND on one hurt, STAND FIRM on one nearly out, RESTORE when several are, and THORNWHIP's SEEDFALL round those that need it. She dances in the Casino and drifts from spot to spot. Her first defeat gives a BLOOM egg; if you have BLOOM already, <span class="n" data-k="CIRCUIT.robots[7].prize.shards">60</span> shards in its place.</td></tr>
       </table></div>
       <p><b>The four that share a stage</b> (the owner, 2026-12-18: “create a basic tier of interactable, duelable robots within the circuit and arena.”; “One per missing element”, “Scalable they get tougher decks as you beat them”).
         Beat all four at a stage and all four move up. Their decks are the agent's, provisional; the owner plays them first.</p>
       <div class="tw"><table>
         <tr><th>Robot</th><th>Element</th><th>Its three followers</th><th>Its style, as coded</th></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[7].name">CORE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[7].style)">CORE</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[7].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">JELLY RAM, HORNSHELL, HAMMER SLUG</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[8].name">CORE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[8].style)">CORE</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[8].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">JELLY RAM, HORNSHELL, HAMMER SLUG</span></td>
           <td><b>BULWARK.</b> Each follower goes for the one of yours that struck it last. Its most hurt follower blocks while one of yours can reach it (HURT · BLOCKS), the others strike; none steps more than <span class="n" data-k="CIRCUIT_PLAY.core.line">1</span> hex from where it began (HOLDS THE LINE).</td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[8].name">TOXIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[8].style)">TOXIC</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[8].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">SEEPER, ROTSHARD, BLIGHT SPIDER</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[9].name">TOXIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[9].style)">TOXIC</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[9].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">SEEPER, ROTSHARD, BLIGHT SPIDER</span></td>
           <td><b>BLIGHT.</b> Each follower takes a different one of yours with no status, one status card a hit (SEEP, CONTAGION, NOXIOUS CLOUD); with all of yours poisoned, all on the weakest with FESTER.</td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[9].name">ELECTRIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[9].style)">ELECTRIC</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[9].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">ELECTRO SKINK, THUNDERHEAD, MANTA RAY</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[10].name">ELECTRIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[10].style)">ELECTRIC</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[10].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">ELECTRO SKINK, THUNDERHEAD, MANTA RAY</span></td>
           <td><b>CHANNELER.</b> It saves its energy on one follower, playing nothing (SAVING · SURGE IN n), until that one can pay for its Ultimate or <span class="n" data-k="CIRCUIT_PLAN.saveMax">3</span> rounds have passed; then every card and cast at once. It goes for your strongest.</td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[10].name">FLUX CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[10].style)">FLUX</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[10].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">RIFT MIMIC, VOIDSTAR, GOO PROXY</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[11].name">FLUX CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[11].style)">FLUX</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[11].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">RIFT MIMIC, VOIDSTAR, GOO PROXY</span></td>
           <td><b>TRICKSTER.</b> It goes for the one of yours farthest from the others; its first follower that can drags it farther out with VOID PULL, and nothing pushes it back after. A hurt follower walks away (HURT · SLIPS AWAY).</td></tr>
       </table></div>
       <p><b>Every robot plans its round</b> (the owner, 2026-12-20: “make sure that each of the opposing robots have a game plan and can plan out moves and work within the confines of the strategy”).
@@ -1436,7 +1441,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2027-01-01z</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2027-01-01aa</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1559,7 +1564,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2027-01-01z (1 January 2027) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2027-01-01aa (1 January 2027) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded
