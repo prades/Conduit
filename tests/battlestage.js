@@ -105,6 +105,7 @@ function arenaPage() { const one = () => { const bin = findChromium(); if (!bin)
         same(r.n, 61, 'hexes'); same(r.rows, '5,6,7,8,9,8,7,6,5', 'its rows'); same(r.open, true, 'each open floor of the stage'); same(r.keys, 61, 'keys'); same(r.viaRoom, true, 'the battle\'s hexes of the room are the field\'s');
     });
 
+    const NEARS = [];   // (what stands on the near side in each area: printed after)
     group('A BATTLE IN EACH AREA: on the stage, in its look and with its furniture; back where you stood');
     const AREAS = [['lab_hallway', 'Main Hallway'], ['front_lobby', 'Server Room'], ['hx_lab', 'Experiment Lab'], ['show_room', 'Card Shop'], ['lounge', 'Lounge'], ['crystal_chamber', 'Crystal Chamber']];
     for (const [id, label] of AREAS) {
@@ -115,10 +116,11 @@ function arenaPage() { const one = () => { const bin = findChromium(); if (!bin)
             o.look = [st.look.room, st.look.area, st.look.label, st.look.kind, st.look.fa, st.look.fb].join('|'); o.lookWant = [roomThere, '${id}', F.A.label, kind, S0.fa, S0.fb].join('|');
             const R = _fp.F.byId.get(BATTLE_STAGE.room), src = new Map(_fp.F.solids.map(s => [s.id, s])), mid = s => s.shape === 'circle' ? s.at : [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2];
             o.pieces = st.furniture.length; o.has = _fp.F.solids.filter(s => s.room === roomThere && !BATTLE_STAGE.skip.test(s.kind) && facilityPointInPoly(mid(s)[0], mid(s)[1], F.A.poly)).length;
-            o.theirs = st.furniture.every(p => { const s = src.get(p.id); return !!s && s.room === roomThere && facilityPointInPoly(mid(s)[0], mid(s)[1], F.A.poly); });
+            o.nearRoom = st.furniture.filter(p => p.near).every(p => { const s = src.get(p.id); return !!s && s.room === roomThere; }); o.nearMax = BATTLE_STAGE.near.pieces;
+            o.theirs = st.furniture.filter(p => !p.near).every(p => { const s = src.get(p.id); return !!s && s.room === roomThere && facilityPointInPoly(mid(s)[0], mid(s)[1], F.A.poly); });
             o.offField = st.furniture.every(p => H.cells.every(c => Math.hypot(c[0] - p.x, c[1] - p.y) >= p.r + 0.5));
             o.inRoom = st.furniture.every(p => p.x - p.r >= R.bb[0] && p.x + p.r <= R.bb[2] && p.y - p.r >= R.bb[1] && p.y + p.r <= R.bb[3]);
-            { const aw = _cbCamDir(_cb.lay) + (_bsRobotSide().right ? Math.PI : 0), c0 = H.centre;   /* (the camera looks across the line from the nearer side: _bsRobotSide) */ o.farSide = st.furniture.filter(p => (p.x - c0[0]) * Math.cos(aw) + (p.y - c0[1]) * Math.sin(aw) <= 0).length; }   /* (THE FAR SIDE, the owner, 2026-12-29: none between the camera and the field) */
+            { const aw = _cbCamDir(_cb.lay) + (_bsRobotSide().right ? Math.PI : 0), c0 = H.centre;   /* (the camera looks across the line from the nearer side: _bsRobotSide) */ const nearSide = p => (p.x - c0[0]) * Math.cos(aw) + (p.y - c0[1]) * Math.sin(aw) <= 0; o.farSide = st.furniture.filter(p => nearSide(p) && !p.near).length; o.nearOnes = st.furniture.filter(p => p.near); o.nearBad = o.nearOnes.filter(p => !nearSide(p) || !BATTLE_STAGE.near.kinds.test(p.kind)).map(p => p.kind).join(); o.nearN = o.nearOnes.length; o.nearKinds = o.nearOnes.map(p => p.kind).join(); }   /* (THE FAR SIDE, the owner, 2026-12-29: none between the camera and the field) */
             player.x -= 30; __ticks(400); o.stillOn = cardBattlePhase(); player.x += 30;   /* (nothing is "away" on the stage) */
             for (let i = 0; i < 200 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you' && !_cb.playing); i++) __ticks(1);
             o.ran = cardBattleRun(); for (let i = 0; i < 3000 && cardBattlePhase() === 'on'; i++) __ticks(1);
@@ -127,7 +129,7 @@ function arenaPage() { const one = () => { const bin = findChromium(); if (!bin)
         check('a battle in the ' + label + ': on the stage, everyone on a hex of its 61; the floor the place\'s, its furniture the area\'s and off the field; not "away"; RUN; back where you stood', () => {
             ok(!r.none, 'no spot in the area to start one'); same(r.label, label, 'the area'); same(JSON.stringify([r.chose, r.phase, r.room, r.lay, r.field, r.onField]), JSON.stringify([true, 'on', 'battle_stage', 'battle_stage', 61, true]), 'chosen, on, on the stage, its field, everyone on a hex of it');
             same(r.look, r.lookWant, 'the floor\'s look (the room\'s floor there, as the 3D view draws it)');
-            ok(r.has === 0 || r.pieces > 0, 'the area has ' + r.has + ' pieces of furniture, none brought'); same(JSON.stringify([r.theirs, r.offField, r.inRoom]), '[true,true,true]', 'its furniture: the area\'s own, off the field, inside the room'); same(r.farSide, 0, 'pieces on the camera\'s side of the field (the owner, 2026-12-29: "Put those those trees on the opposite side away from viewing the arena"; "Not just tutorial")');
+            ok(r.has === 0 || r.pieces > 0, 'the area has ' + r.has + ' pieces of furniture, none brought'); same(JSON.stringify([r.theirs, r.offField, r.inRoom]), '[true,true,true]', 'its furniture: the area\'s own, off the field, inside the room'); same(r.farSide, 0, 'tall pieces on the camera\'s side of the field (the owner, 2026-12-29: "Put those those trees on the opposite side away from viewing the arena"; "Not just tutorial")'); ok(r.nearN <= r.nearMax, 'on the near side, a few: ' + r.nearN); same(r.nearRoom, true, 'the near ones are the place\'s own (its area\'s, or its room\'s where the area has none so low)'); same(r.nearBad, '', 'on the near side, only the low kinds, and on that side (the owner: "a few things on the south side of the arena that will not cover up the arena like machines sofas anything that fits")'); NEARS.push(label + ': ' + (r.nearKinds || 'none'));
             same(r.stillOn, 'on', 'not ended as "away" (you set 30 tiles off for 400 steps)'); same(JSON.stringify([r.ran, r.end]), '[true,"end"]', 'RUN: ran, the battle over');
             same(JSON.stringify([r.back, r.squadBack, r.foeBack, r.mapAgain, r.off]), '[0,true,true,"lab_hallway","off"]', 'you, your squad and the enemy back where they stood, on the floor; then off');
         });
@@ -162,6 +164,7 @@ function arenaPage() { const one = () => { const bin = findChromium(); if (!bin)
         });
     }
 
+    console.log('       on the near side: ' + NEARS.join(' · '));
     group('THE CUT: a flash each way; the camera eases back where you stand');
     check('a flash at full as the battle is on the stage, gone in BATTLE_STAGE.flashOut steps; another as you are back; the camera\'s middle where you stand as it eases out, never on the stage', () => {
         const r = S.J(`(function(){ const F = __fight('lab_hallway'), x0 = player.x, y0 = player.y; cardBattleChoose(F.e); const o = { at: battleStageFlash() }; __ticks(BATTLE_STAGE.flashOut); o.gone = battleStageFlash();

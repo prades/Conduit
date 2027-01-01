@@ -53297,6 +53297,8 @@ const BATTLE_STAGE = {
     bowl: { court: 4.9, step: 0.55, steps: 3, rise: 0.65 },
     under: "#7d8884",
     far: [0, -38, 38, -19, 19, -57, 57, -74, 74], ends: 20,
+    near: { pieces: 3, at: [146, 214, 180, 120, 240], gap: 1.0, clear: 26, first: ["hexsofaart", "couch", "beanbag", "generator", "console", "computer_desk", "desk", "garage_bench", "cart"],
+        kinds: /^(couch|hexsofaart|beanbag|chair|crate|box_sealed|box_case|box_counter|chest|toolbox|bin|barrel|spool|generator|cart|computer_desk|desk|garage_bench|clinic_table|ward_bed|console|barrier|garage_drums|boulder)$/ },
     slots: [38, 90, 142, 218, 270, 322, 62, 118, 242, 298].map(d => d * Math.PI / 180),
     robot: { at: { right: 5.4, left: 5.1 }, down: 34, clear: { right: [38, 62], left: [38] } },
 };
@@ -53389,35 +53391,63 @@ function battleStageFurniture(look, turn) {
     const CS = typeof _cbCamDir === "function" && typeof _cb !== "undefined" && _cb.lay ? _bsRobotSide() : null, away = CS ? _cbCamDir(_cb.lay) + (CS.right ? Math.PI : 0) : null;
     const slots = away !== null ? BATTLE_STAGE.far.map(d => away + d * Math.PI / 180 - (turn || 0)).filter(a => Math.abs(Math.cos(a)) < Math.cos(BATTLE_STAGE.ends * Math.PI / 180))
         : BATTLE_STAGE.slots.filter(a => !open.some(q => Math.cos(a - q) > 0.999));
-    let slot = 0;
-    for (const s of order) {
-        if (out.length >= BATTLE_STAGE.pieces || slot >= slots.length)
-            break;
-        const z = size(s), r = Math.hypot(z[0], z[1]) / 2;
-        for (let tries = 0; tries < slots.length - slot; tries++) {
-            const a = slots[slot + tries] + (turn || 0), ux = Math.cos(a), uy = Math.sin(a);
-            let put = null;
-            const d0 = look.bowl ? BATTLE_STAGE.bowl.court + (BATTLE_STAGE.bowl.steps - 1) * BATTLE_STAGE.bowl.step + 0.1 + r * 0.6 : BATTLE_STAGE.fieldR + BATTLE_STAGE.gap + r * 0.6;
-            for (let d = d0; d <= 9; d += 0.25) {
-                const x = c[0] + ux * d, y = c[1] + uy * d;
-                if (x - r < bx0 || x + r > bx1 || y - r < by0 || y + r > by1)
-                    break;
-                if (clearOfField(x, y, r) && clearOfOthers(x, y, r)) {
-                    put = [x, y];
-                    break;
+    const fill = (order, slots, most, gap, near) => {
+        let slot = 0, n = 0;
+        for (const s of order) {
+            if (n >= most || slot >= slots.length)
+                break;
+            const z = size(s), r = Math.hypot(z[0], z[1]) / 2;
+            for (let tries = 0; tries < slots.length - slot; tries++) {
+                const a = slots[slot + tries] + (turn || 0), ux = Math.cos(a), uy = Math.sin(a);
+                let put = null;
+                const d0 = look.bowl ? BATTLE_STAGE.bowl.court + (BATTLE_STAGE.bowl.steps - 1) * BATTLE_STAGE.bowl.step + 0.1 + r * 0.6 : BATTLE_STAGE.fieldR + gap + r * 0.6;
+                for (let d = d0; d <= 9; d += 0.25) {
+                    const x = c[0] + ux * d, y = c[1] + uy * d;
+                    if (x - r < bx0 || x + r > bx1 || y - r < by0 || y + r > by1)
+                        break;
+                    if (clearOfField(x, y, r) && clearOfOthers(x, y, r)) {
+                        put = [x, y];
+                        break;
+                    }
                 }
+                if (!put)
+                    continue;
+                if (tries) {
+                    const t = slots[slot + tries];
+                    slots.splice(slot + tries, 1);
+                    slots.splice(slot, 0, t);
+                }
+                out.push(Object.assign({ id: s.id, kind: s.kind, x: put[0], y: put[1], face: Math.atan2(c[0] - put[0], c[1] - put[1]), r }, near ? { near: true } : null));
+                slot++;
+                n++;
+                break;
             }
-            if (!put)
-                continue;
-            if (tries) {
-                const t = slots[slot + tries];
-                slots.splice(slot + tries, 1);
-                slots.splice(slot, 0, t);
-            }
-            out.push({ id: s.id, kind: s.kind, x: put[0], y: put[1], face: Math.atan2(c[0] - put[0], c[1] - put[1]), r });
-            slot++;
-            break;
         }
+    };
+    fill(order, slots, BATTLE_STAGE.pieces, BATTLE_STAGE.gap, false);
+    if (away !== null && BATTLE_STAGE.near.pieces > 0) {
+        const N = BATTLE_STAGE.near, low = s => N.kinds.test(s.kind) && !s.mast && !out.some(p => p.id === s.id), rad = d => d * Math.PI / 180;
+        const byId = (a, b) => String(a.id) < String(b.id) ? -1 : 1, lows = pool.filter(low).sort(byId);
+        if (polys)
+            for (const s of (F.solids || []).filter(s => { if (!s || s.room !== look.room || !s.kind || BATTLE_STAGE.skip.test(s.kind))
+                return false; const m = mid(s), z = size(s); return !!m && Math.max(z[0], z[1]) <= BATTLE_STAGE.big && low(s); }).sort(byId))
+                if (lows.indexOf(s) < 0)
+                    lows.push(s);
+        const kinds = new Map();
+        for (const s of lows) {
+            if (!kinds.has(s.kind))
+                kinds.set(s.kind, []);
+            kinds.get(s.kind).push(s);
+        }
+        const rank = k => { const i = N.first.indexOf(k); return i < 0 ? N.first.length : i; }, ll = [...kinds.entries()].sort((a, b) => rank(a[0]) - rank(b[0])).map(e => e[1]);
+        const lorder = [];
+        for (let i = 0; lorder.length < N.pieces * 3 && ll.some(l => l.length > i); i++)
+            for (const l of ll)
+                if (l[i])
+                    lorder.push(l[i]);
+        const bot = CS && typeof _ci !== "undefined" && _ci.active ? (CS.right ? CS.near * rad(BATTLE_STAGE.robot.down) : 0) : null;
+        const nslots = N.at.map(d => away + rad(d) - (turn || 0)).filter(a => Math.abs(Math.cos(a)) < Math.cos(rad(BATTLE_STAGE.ends)) && (bot === null || Math.cos(a - bot) < Math.cos(rad(N.clear))));
+        fill(lorder, nslots, N.pieces, N.gap, true);
     }
     return out;
 }

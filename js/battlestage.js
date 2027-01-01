@@ -44,6 +44,12 @@ const BATTLE_STAGE = {
     // piece may stand at, in degrees off the way the camera looks, in the order filled; one within `ends` degrees of the battle's line's two ends is left out (the sides stand there, a robot
     // behind its forms). Every battle on the stage, the arena's round court too. Where the camera's way is not known, `slots` as before. The agent's numbers, PROVISIONAL.
     far: [0, -38, 38, -19, 19, -57, 57, -74, 74], ends: 20,
+    // A FEW LOW THINGS ON THE NEAR SIDE (the owner, 2026-12-29, of the floor left bare in front once the rest stood beyond the field: "I just need a few things on the south side of the arena that
+    // will not cover up the arena like machines sofas anything that fits"): up to `near.pieces` more pieces on the camera's side, only of the kinds in `near.kinds`, the ones that stand no higher
+    // than a creature's middle (sofas and seats, boxes and crates, low machines and desks), at `near.at` (degrees off the way the camera looks: 180 is straight toward it), `near.gap` tiles of
+    // floor between the field and them. The place's own (its area's; if that has none so low, its room's). Which kinds count as low, and the numbers, are the agent's, PROVISIONAL.
+    near: { pieces: 3, at: [146, 214, 180, 120, 240], gap: 1.0, clear: 26, first: ["hexsofaart", "couch", "beanbag", "generator", "console", "computer_desk", "desk", "garage_bench", "cart"],   // (first: the kinds taken before the rest, a sofa then a machine: "machines sofas")
+        kinds: /^(couch|hexsofaart|beanbag|chair|crate|box_sealed|box_case|box_counter|chest|toolbox|bin|barrel|spool|generator|cart|computer_desk|desk|garage_bench|clinic_table|ward_bed|console|barrier|garage_drums|boulder)$/ },
     slots: [38, 90, 142, 218, 270, 322, 62, 118, 242, 298].map(d => d * Math.PI / 180),   // the angles round the field a piece may stand at, from the battle's line, in the order filled: none at the line's two ends (0 and 180), where the sides stand and a robot behind its forms
     // WHERE A CIRCUIT ROBOT STANDS (2026-12-29; the owner: a Carrier's little one looks out "curiously at the battle", and behind its forms on the screen's right the robot stood under the enemies' names):
     // behind its forms, `at` tiles from the field's middle (by the side of the screen it is on); where the camera has its side on the right, `down` degrees round the field toward the camera, under those names. No furniture at `clear`
@@ -118,18 +124,31 @@ function battleStageFurniture(look, turn) {   // (turn: radians the slots are tu
     const RS = typeof _ci !== "undefined" && _ci.active ? _bsRobotSide() : null, open = RS ? BATTLE_STAGE.robot.clear[RS.right ? "right" : "left"].map(d => RS.near * d * Math.PI / 180) : [];   // (a robot's battle: its place, and the floor in front of it, left open)
     const CS = typeof _cbCamDir === "function" && typeof _cb !== "undefined" && _cb.lay ? _bsRobotSide() : null, away = CS ? _cbCamDir(_cb.lay) + (CS.right ? Math.PI : 0) : null;   // (the way the camera looks as the battle opens: it looks across the line from the nearer of the two sides to the turn you had, _bsRobotSide's `right`; found wrong at first, 2026-12-29: with the other side the pieces all stood in front)
     const slots = away !== null ? BATTLE_STAGE.far.map(d => away + d * Math.PI / 180 - (turn || 0)).filter(a => Math.abs(Math.cos(a)) < Math.cos(BATTLE_STAGE.ends * Math.PI / 180))   /* (THE FAR SIDE: as angles from the battle's line, like `slots`) */
-        : BATTLE_STAGE.slots.filter(a => !open.some(q => Math.cos(a - q) > 0.999)); let slot = 0;
-    for (const s of order) {
-        if (out.length >= BATTLE_STAGE.pieces || slot >= slots.length) break;
-        const z = size(s), r = Math.hypot(z[0], z[1]) / 2;
-        for (let tries = 0; tries < slots.length - slot; tries++) {
-            const a = slots[slot + tries] + (turn || 0), ux = Math.cos(a), uy = Math.sin(a); let put = null;
-            const d0 = look.bowl ? BATTLE_STAGE.bowl.court + (BATTLE_STAGE.bowl.steps - 1) * BATTLE_STAGE.bowl.step + 0.1 + r * 0.6 : BATTLE_STAGE.fieldR + BATTLE_STAGE.gap + r * 0.6;   // (THE ROUND COURT: on the rim, past the last ring step, so the pieces stand round the circle)
-            for (let d = d0; d <= 9; d += 0.25) { const x = c[0] + ux * d, y = c[1] + uy * d; if (x - r < bx0 || x + r > bx1 || y - r < by0 || y + r > by1) break; if (clearOfField(x, y, r) && clearOfOthers(x, y, r)) { put = [x, y]; break; } }
-            if (!put) continue;
-            if (tries) { const t = slots[slot + tries]; slots.splice(slot + tries, 1); slots.splice(slot, 0, t); }   // (the slot used goes first: the next piece tries the rest)
-            out.push({ id: s.id, kind: s.kind, x: put[0], y: put[1], face: Math.atan2(c[0] - put[0], c[1] - put[1]), r }); slot++; break;
-        }
+        : BATTLE_STAGE.slots.filter(a => !open.some(q => Math.cos(a - q) > 0.999));
+    const fill = (order, slots, most, gap, near) => { let slot = 0, n = 0;
+        for (const s of order) {
+            if (n >= most || slot >= slots.length) break;
+            const z = size(s), r = Math.hypot(z[0], z[1]) / 2;
+            for (let tries = 0; tries < slots.length - slot; tries++) {
+                const a = slots[slot + tries] + (turn || 0), ux = Math.cos(a), uy = Math.sin(a); let put = null;
+                const d0 = look.bowl ? BATTLE_STAGE.bowl.court + (BATTLE_STAGE.bowl.steps - 1) * BATTLE_STAGE.bowl.step + 0.1 + r * 0.6 : BATTLE_STAGE.fieldR + gap + r * 0.6;   // (THE ROUND COURT: on the rim, past the last ring step, so the pieces stand round the circle)
+                for (let d = d0; d <= 9; d += 0.25) { const x = c[0] + ux * d, y = c[1] + uy * d; if (x - r < bx0 || x + r > bx1 || y - r < by0 || y + r > by1) break; if (clearOfField(x, y, r) && clearOfOthers(x, y, r)) { put = [x, y]; break; } }
+                if (!put) continue;
+                if (tries) { const t = slots[slot + tries]; slots.splice(slot + tries, 1); slots.splice(slot, 0, t); }   // (the slot used goes first: the next piece tries the rest)
+                out.push(Object.assign({ id: s.id, kind: s.kind, x: put[0], y: put[1], face: Math.atan2(c[0] - put[0], c[1] - put[1]), r }, near ? { near: true } : null)); slot++; n++; break;
+            }
+        } };
+    fill(order, slots, BATTLE_STAGE.pieces, BATTLE_STAGE.gap, false);
+    if (away !== null && BATTLE_STAGE.near.pieces > 0) {   // A FEW LOW THINGS ON THE NEAR SIDE
+        const N = BATTLE_STAGE.near, low = s => N.kinds.test(s.kind) && !s.mast && !out.some(p => p.id === s.id), rad = d => d * Math.PI / 180;
+        const byId = (a, b) => String(a.id) < String(b.id) ? -1 : 1, lows = pool.filter(low).sort(byId);
+        if (polys) for (const s of (F.solids || []).filter(s => { if (!s || s.room !== look.room || !s.kind || BATTLE_STAGE.skip.test(s.kind)) return false; const m = mid(s), z = size(s); return !!m && Math.max(z[0], z[1]) <= BATTLE_STAGE.big && low(s); }).sort(byId)) if (lows.indexOf(s) < 0) lows.push(s);   // (its area's first, then its room's)
+        const kinds = new Map(); for (const s of lows) { if (!kinds.has(s.kind)) kinds.set(s.kind, []); kinds.get(s.kind).push(s); }
+        const rank = k => { const i = N.first.indexOf(k); return i < 0 ? N.first.length : i; }, ll = [...kinds.entries()].sort((a, b) => rank(a[0]) - rank(b[0])).map(e => e[1]);   // (a sofa, a machine, then the rest: a kind each)
+        const lorder = []; for (let i = 0; lorder.length < N.pieces * 3 && ll.some(l => l.length > i); i++) for (const l of ll) if (l[i]) lorder.push(l[i]);
+        const bot = CS && typeof _ci !== "undefined" && _ci.active ? (CS.right ? CS.near * rad(BATTLE_STAGE.robot.down) : 0) : null;   // (a robot's place, from the line: nothing stands on it or by it)
+        const nslots = N.at.map(d => away + rad(d) - (turn || 0)).filter(a => Math.abs(Math.cos(a)) < Math.cos(rad(BATTLE_STAGE.ends)) && (bot === null || Math.cos(a - bot) < Math.cos(rad(N.clear))));
+        fill(lorder, nslots, N.pieces, N.gap, true);
     }
     return out;
 }
