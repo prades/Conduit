@@ -41,8 +41,8 @@ Each is **a robot**, **banned from the Crystal's Circuit for the very trick it s
 | **Manner** | quiet, never looks at you | loud and reckless | cool, outgoing, an open book; collects burned-out cards from the channel (2027-01-01) |
 | **Wants** | "to win chips within the new league rules" | the crowd's love; every fight a show | to learn how to grow followers to their max potential |
 | **Habit** | none | sparks when excited: lights flicker, its coil crackles | keeps offering to "improve" your followers, a little too eagerly |
-| **Past** | forever the runner-up, until it rigged the floor | the arena's electrician, running its lights and power | open since 2027-01-01 ("Change grafts story") |
-| **Banned for** | rigging the arena floor | overloading the arena floor | open since 2027-01-01 |
+| **Past** | forever the runner-up, until it rigged the floor | the arena's electrician, running its lights and power | has always lived in the Underground, never been upstairs (2027-01-01) |
+| **Banned for** | rigging the arena floor | overloading the arena floor | not banned at all: it is damp, the plants love it, the burned-out cards wash up here (2027-01-01) |
 | **Dirty trick** | **TRIPWIRE:** three hidden wires, each rooting the first follower to step on it, yours or its own | **Hidden mines** (§4; it replaced LIVE WIRE, 2026-12-07) | eggs that evolve during the battle (2027-01-01; it replaced SPLICE) |
 
 ### HIT and STAND, the mechanic and the medic *(in the game since build `2026-11-17yf`)*

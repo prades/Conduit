@@ -1377,7 +1377,7 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 8. **The robots do not weigh it** when picking a target (`FACILITY-CIRCUIT.md` §4, RI).
 
 ### 2-graftlab. GRAFT's lab (the owner, 2026-12-11: "And graft has a lab in the sewers"; `FACILITY-CIRCUIT.md` §0, The Underground): decided in part, not built
-*GRAFT's story changed 2027-01-01 (`FACILITY-CIRCUIT.md` §0): open now are who GRAFT was before, why GRAFT is banned upstairs, and whether the five marks and the wait for the Expert tournament stand.*
+*GRAFT's story changed 2027-01-01 (`FACILITY-CIRCUIT.md` §0): always lived here, not banned, five burned-out cards at a Mutator card each, the vial still after the Expert tournament. Open now: where GRAFT's eggs come from (bodies are made in the Circuit, `WORLD.md`), how GRAFT knows of the hidden body, which Mutator cards, its lines, deck and level.*
 1. ~~**Where:**~~ **Answered 2026-12-18: the Purification Chamber.**
 2. **What it is for:** GRAFT "improving" your followers (splicing), the place you fight GRAFT, a quest of its own, or something else? **Answered in part 2026-12-18:** you help GRAFT get materials, and GRAFT then gives you things freely (GRAFT wants to learn to grow followers to their full potential). Materials a mix (scrap, found, bought or won); GRAFT gives cards and eventually a processor gene. Open: each material and where; which cards; the processor gene from GRAFT against the one vial won in the Circuit (§2-gene).
 3. **When:** open to you before you beat GRAFT, only after, or both in different ways?
