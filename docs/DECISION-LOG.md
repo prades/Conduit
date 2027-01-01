@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — A creature's battle tile wears its statuses, and they stack
+- **The owner:** "you need to have textures on the [roster] tiles [...] they need to work together if you're like poisoned and frozen, they need to not match, but they need to fix on top of each other"; "This direction" (slime, and ice in cut facets); "Eww" (ice in planks: not used); "Push".
+- **Built as:** one material and one place for each of the ten statuses, laid in one order; poisoned and slowed freezes the slime. "Frozen" is the game's SLOWED, its ice status. Build `2027-01-01k`; `UI-STYLE.md`, "A status on its tile". The eight other materials are the agent's, provisional.
+
 ### 2027-01-01 — Wherever a card or a piece of gear is gotten, it can be used right there
 - **The owner:** "I need every single time you get a new card or a piece of equipment. There's a few places like in the shop when you open a pack when you win a battle when you also gotta take a look, I need to need it to be like equipped now or edit deck and or insert now if the deck is empty".
 - **Built as:** EQUIP NOW for gear; INSERT NOW for a deck's card while the deck in use has an empty place; EDIT DECK always. What a battle won has a screen of its own instead of words over the floor.

@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `2027-01-01k` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01j`; to main on the owner's "Push", 2027-01-01) · A STATUS ON ITS TILE
+- **The owner:** "you need to have textures on the [roster] tiles [...] if there's a status on it and they need to work together if you're like poisoned and frozen, they need to not match, but they need to fix on top of each other"; of the slime and the faceted ice, "This direction".
+- **A creature's battle tile, yours and the enemy's, wears its statuses:** slime, ice, coals and flames, water, lightning, claws, cuts, night, smoke, a glitch. Each has a place of its own, so they stack; poisoned and slowed, the slime's drips freeze. `UI-STYLE.md`, "A status on its tile".
+- **A look only:** no rule changes. Names and SPEED have a darker edge over a texture.
+- **Files:** `js/battleui.js`, `js/cardbattle.js`, `game.html`, `tools/images.js` (`IMG_STATUS`), `img/status/` (14 pictures, new), `design/battle/status-tiles/` (new), `tests/statustiles.js` (new).
+- **Verified:** `statustiles` (every status has its picture; the order; growing in once; a real battle's tiles on both sides as statuses come and go), and the suites it touches. **Not verified:** a real iPad.
+
 ### Build `2027-01-01j` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01i`; it was `2027-01-01g` on the branch; on main on the owner's "Yes, put it live", 2027-01-01) · A NEW CARD, USED RIGHT AWAY: EQUIP NOW, INSERT NOW, EDIT DECK
 - **The owner:** "I need every single time you get a new card or a piece of equipment. There's a few places like in the shop when you open a pack when you win a battle when you also gotta take a look, I need to need it to be like equipped now or edit deck and or insert now if the deck is empty".
 - **Gear has EQUIP NOW; a card or an energy card has INSERT NOW** while your deck has an empty place, then IN YOUR DECK (a tap takes it out again); **EDIT DECK** is beside them with what the deck holds, and opens it with the new cards marked NEW.
