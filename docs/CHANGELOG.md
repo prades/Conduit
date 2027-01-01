@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01b` · branch `claude/friendly-thompson-w581x0` (over the icon's `2027-01-01a` and main's `2026-12-29ah`; it was `2026-12-29ag` on the branch, a name main has since used; not on main) · EIGHTEEN NEW PIECES OF GEAR
+### Build `2027-01-01b` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01a`; it was `2026-12-29ag` on the branch, a name main has since used; not on main) · EIGHTEEN NEW PIECES OF GEAR
 - **The owner:** "Sure go ahead" (to drafting gear for the three companies short of it), then of the drafts: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
 - **ELSEWHERE:** LONG STRIDE, SURE FOOTING, RELAY, RUNNING START, HARD TO FIND, RETURN RECEIPT, SPECIAL PICKUP (FLUX only), BODYGUARD, RETURN TO SENDER, NO SHOW.
 - **KELVIN+CROSS:** LEVEL SIGHT, PATIENT HUNTER, REACH, CHORUS, ONE SHOT.
@@ -15,7 +15,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Files:** `js/gearpieces.js` (new), `js/cards.js`, `js/cardinfo.js`, `js/cardicons.js`, `js/cardmakers.js`, `js/cardbattle.js`, `js/helpers.js`, `js/combat.js`, `js/abilities.js`, `js/evolution.js`, `js/cardshapes.js`, `js/circuitcards.js`, `js/effectmarks.js`, `js/battleui.js`, `js/cardfan.js`, `game.html`; `design/cards/makers/studio/elsewhere.js`, `kelvin.js`, `honeybane.js`; `img/goods/` (eighteen pictures); `tests/gearpieces.js` (new), `tests/cards.js`, `tests/packs.js`, `tests/cardmakers.js`, `tests/reputation.js`, `tests/uniform.js`, `tests/cardbattle.js`, `tests/series2.js`, `tests/series2abilities.js`, `tests/cardart.js`.
 - **Verified:** `uniform` (the tile with a free step); `gearpieces` (new: every piece in a real battle against a robot, what does not set it off, RELAY's step taken back and played out). **Not verified:** on an iPad.
 
-### Build `2027-01-01a` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29ah`; not on main) · AN ICON FOR THE HOLIDAYS
+### Build `2027-01-01a` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29ah`; on main on the owner's "Push", 2027-01-01, a quick push: the icon alone) · AN ICON FOR THE HOLIDAYS
 - **The owner:** "Can we change the icon for my game [...] for the holidays. I wanna make it the glacier wall glue skaters attack card. I wanna make a square of that little desktop icon."
 - **The game and the home page have a home screen icon:** IGLOO SKATER's GLACIER WALL card, cut square. Neither had one before. Nothing in the game itself changes.
 - **Files:** `img/icon/` (new), `game.html`, `index.html`; `tests/images.js`. Notes and how to take it off: `WEBSITE.md` §5.
