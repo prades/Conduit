@@ -8,6 +8,8 @@ const IMG_FORMCARDS = {"acceleratorbug-block":"2e11e2c4","acceleratorbug-move":"
 const IMG_PACKS = {"back":"bf319f1e","double8":"32dfcd1f","elsewhere":"900e179a","glyph":"cc0f0caa","grudge":"62693114","honeybane":"e2e388c5","kelvin":"59e91e36","morewatt":"793dc8be","motherwall":"e50dab60","newpeak":"13481a48","pack1":"e2dc6c30","series2":"f22f8636"};
 // IMG_NOREFUNDS: NO REFUNDS' adverts and the RE-FRESH cans (img/norefunds/*.webp, baked by design/robots/render-norefunds.js), the same way (js/norefunds.js nrSrc).
 const IMG_NOREFUNDS = {"can_blossom":"2fa96585","can_blossom_open":"2d83d0c8","can_core":"92682803","can_core_open":"d7677307","can_electric":"aa6eb063","can_electric_open":"bc4a94ef","can_fire":"d0339d6e","can_fire_open":"173e1da1","can_flux":"5bbf10cf","can_flux_open":"8a05e41f","can_ground":"8ca800b1","can_ground_open":"3c8901db","can_ice":"f6a6c528","can_ice_open":"9268f8ca","can_metal":"1f12bd6e","can_metal_open":"d27c3b39","can_rock":"060842d1","can_rock_open":"448c3277","can_toxic":"17031eb6","can_toxic_open":"9dc5af4d","can_water":"48d65be6","can_water_open":"5e5ffc47","cheers":"918c6a9f","drinking":"6569cbb4","thirsty":"d936f7c9"};
+// IMG_LAIR: the lair's rock and flagstones, once the league is built (img/lair/*.webp, baked by design/league/lair-bake.js), the same way (view3d/gamemap.js lairSrc).
+const IMG_LAIR = {"floor":"22b1101a","floorglow":"d00374e5","rock":"5f01791b","rockglow":"698b63e4"};
 // IMG_ATTACK: the attack emblems (img/attack/*.webp, baked by design/battle/attack-emblems/bake.py: docs/INSTINCT-BATTLES.md "Pick the enemy first"), the same way (js/cardfan.js attackEmblemSrc).
 const IMG_ATTACK = {"back":"70783062","crushing-blossom":"028176be","crushing-core":"efcd7da7","crushing-electric":"bf10c99d","crushing-fire":"da503a7a","crushing-flux":"e64944d5","crushing-ground":"66993af0","crushing-ice":"c23e1e19","crushing-metal":"328b3aeb","crushing-none":"c80dc8ff","crushing-rock":"f3a1d0bf","crushing-toxic":"096873ca","crushing-water":"ab6f96b8","done":"b01dc0b6","down":"f4b74595","earthquake-blossom":"8af0efbc","earthquake-core":"4c86ab70","earthquake-electric":"f432ad8b","earthquake-fire":"7f8ea2eb","earthquake-flux":"fe6557ee","earthquake-ground":"226668a8","earthquake-ice":"20e301f5","earthquake-metal":"e56c0277","earthquake-none":"c8b6c1cd","earthquake-rock":"27d0824f","earthquake-toxic":"b2aab06a","earthquake-water":"9fe7e5f9","elemental-blossom":"00623eea","elemental-core":"9e97f9f2","elemental-electric":"dec27480","elemental-fire":"7fd0d633","elemental-flux":"e73ea4fe","elemental-ground":"5e05b420","elemental-ice":"539c5655","elemental-metal":"90c231c3","elemental-rock":"66b27be2","elemental-toxic":"6d1ea9b8","elemental-water":"c924da38","endturn":"94a6813a","go":"7315340a","instinct":"f34d3233","noinstinct":"7b328857","piercing-blossom":"72803eef","piercing-core":"e95947ba","piercing-electric":"2fb6a99b","piercing-fire":"586b8509","piercing-flux":"448b1ba8","piercing-ground":"ec1ba509","piercing-ice":"0a9ec05a","piercing-metal":"98ed292f","piercing-none":"129d383f","piercing-rock":"bbefdf6c","piercing-toxic":"022438d6","piercing-water":"7217266b","projectile-blossom":"261c3d22","projectile-core":"022a743d","projectile-electric":"69e2f19b","projectile-fire":"4fe99b36","projectile-flux":"8c399ba7","projectile-ground":"b46af35a","projectile-ice":"b0a3368a","projectile-metal":"0099f3a0","projectile-none":"9735a638","projectile-rock":"a3166a1e","projectile-toxic":"0f132094","projectile-water":"3122a423","slashing-blossom":"0ebb0205","slashing-core":"bf637b07","slashing-electric":"d4ea1d46","slashing-fire":"c783ad00","slashing-flux":"41e6a638","slashing-ground":"6bd271d7","slashing-ice":"f4dd75ee","slashing-metal":"285bc2ea","slashing-none":"85b2f94d","slashing-rock":"2f91c1fb","slashing-toxic":"abbadb46","slashing-water":"9b5a4d62","surrender":"79bd6fd9","switch":"84027e0d","ult":"05865b17","undo":"fc39d65d","up":"eced5045"};
 // IMG_STATUS: a battle tile's status textures (img/status/*.webp, baked by design/battle/status-tiles/bake.py: docs/UI-STYLE.md "A status on its tile"), the same way (js/battleui.js uniTxSrc).
@@ -250,6 +252,7 @@ const IMG_MAP = {
     "img/hud/robot-carrier-flux.png": "img/hud/robot-carrier-flux.webp?v=0a2af55f",
     "img/hud/robot-carrier-ice.png": "img/hud/robot-carrier-ice.webp?v=c4d3ef90",
     "img/hud/robot-carrier-toxic.png": "img/hud/robot-carrier-toxic.webp?v=ad38dd97",
+    "img/hud/robot-graft.png": "img/hud/robot-graft.webp?v=d391ad5a",
     "img/hud/robot-gravel.png": "img/hud/robot-gravel.webp?v=0dd4bdf9",
     "img/hud/robot-hit.png": "img/hud/robot-hit.webp?v=00188c2b",
     "img/hud/robot-outofoffice.png": "img/hud/robot-outofoffice.webp?v=bb1554a0",
@@ -265,12 +268,14 @@ const IMG_MAP = {
     "img/props/crystalpad.png": "img/props/crystalpad.webp?v=a50a5231",
     "img/props/crystaltank.png": "img/props/crystaltank.webp?v=3eb79cad",
     "img/props/giftshop.png": "img/props/giftshop.webp?v=97ba6940",
+    "img/props/graftlab.png": "img/props/graftlab.webp?v=85f093a6",
     "img/props/hazard.png": "img/props/hazard.webp?v=f80c76fb",
     "img/props/hexcargo.png": "img/props/hexcargo.webp?v=7e4f0347",
     "img/props/hexequip.png": "img/props/hexequip.webp?v=89560eee",
     "img/props/holdtank.png": "img/props/holdtank.webp?v=a6c8c68f",
     "img/props/itemicons.png": "img/props/itemicons.webp?v=9ed6c2a2",
     "img/props/lab.png": "img/props/lab.webp?v=bac30920",
+    "img/props/league.png": "img/props/league.webp?v=66018fc5",
     "img/props/lounge.png": "img/props/lounge.webp?v=483efecc",
     "img/props/norefunds.png": "img/props/norefunds.webp?v=7fd55238",
     "img/props/office.png": "img/props/office.webp?v=7c13ce7d",

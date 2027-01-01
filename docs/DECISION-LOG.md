@@ -16,7 +16,43 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decided by question box:** "Lose the energy only"; "Once a turn, free"; "Yes, build it"; "Only ICE" (the other ten elements keep their way of earning energy).
 - **Why:** the owner's idea of ICE is keeping a card, paid for by ICE energy in the bank, not making energy.
 - **Replaces** ICE's line of the combos that pay energy (2027-01-01, `INSTINCT-BATTLES.md` §9.53).
-- **Status:** implemented in build `2027-01-01w`, on main. `CARD-REDESIGN.md` §6.5a.
+- **Status:** implemented in build `2027-01-01x`, on main. `CARD-REDESIGN.md` §6.5a.
+
+### 2027-01-01 — GRAFT's garden, beside the Casino
+- **The owner:** "Yes, build GRAFT and his greenhouse lab"; then "You should have the room right next to the casino and we should have that room accessible because it's currently not accessible and it should be open. It should be like a mall corner where like it has an open floor and everybody anybody could just step right into is lavish underground garden."
+- **Decision:** his lab is the old Northwest Wing, brought down to the walkways' height and open on two sides; its secret door gone.
+- **Its look (the owner, of three drawings in the game the same day):** "Too Japanese, I want urban" (the lily pond, lanterns and glowing mushrooms went); "Less vibrant not sunflower" (worn colours, no sunflowers); a painting of a crystal and a hopscotch crossed out on a picture; "Tree balls", the street tree's round top circled (redrawn as open branches and sprays).
+- **Supersedes:** the Purification Chamber as his lab (2026-12-18).
+- **The agent's, provisional:** the sign's name, his words, the layout.
+- **Status:** implemented in build `2027-01-01v`. `FACILITY-CIRCUIT.md` §0, GRAFT AS BUILT; `SEWER-DUNGEON.md` §2.
+
+### 2027-01-01 — GRAFT's story changed; the lair's crystals are fakes
+- **The owner:** of the lair's glowing crystals, "Those are fake crystals lol"; of GRAFT's, "Change grafts story".
+- **By question box:** GRAFT a walking greenhouse; burned-out cards from the channel in place of crystals; the one vial made from them; no secret; a fight whose eggs evolve mid-battle.
+- **Then, by question box:** GRAFT has always lived in the Underground and was never banned; five burned-out cards, a Mutator card for each; the vial still after the Expert tournament.
+- **His followers (the owner): "He collected cards and crafted followers without shells":** no eggs; a bare crystal in the soil, a follower sprouting from it. The hidden body found by accident: one just kept growing. His fight left for its own interview.
+- **The body:** "C", THE SNAIL, of three drafts (`../design/robots/graft-drafts.png`).
+- **Refused:** GRAFT as the Crystal's old designer, thrown out ("drop it graph did not do that").
+- **Supersedes:** the patchwork look, the channel crystals and their secret, SPLICE, the breeder's past.
+- **Status:** decided in part; his garden built the same day (above), his job, vial and fight not. `FACILITY-CIRCUIT.md` §0, GRAFT'S STORY CHANGED.
+
+### 2027-01-01 — What the cards, the followers and the elements are in the world
+- **The owner:** cards "like computer programs", some that "work themselves to influence the battlefield", some that bring out a follower's "untapped potential"; a crystal that "can convert light into fire ice and all the other different elements", in followers and cards, "not necessarily the computer or robots".
+- **By question box, six rounds:** every stone grows off the Crystal and keeps the first element it learns; a card is a chip or disk powered by it; it makes the real thing out of light, or teaches a follower a trick for the battle; robots and the cube are machines with none; the followers are the Crystal's own designs, made for the show; a second, too strong body is hidden in each; told by hints only.
+- **Supersedes in part:** the followers as offspring of the Crystal's frequencies that gather their own shells (2026-11-02).
+- **Status:** decided; story only, nothing built. Every pick and what was passed over: `WORLD.md`.
+
+### 2026-12-29 — The Underground turns into a lair when the league is built
+- **The owner:** "The idea is to change the olive looking brick to something more a kin to secret underneath lair"; of three drafts, "A, CARVED OUT" (passed over: B, THE BASE; C, THE BACK ROOM), and "all of it, once the league is built" (passed over: Round Junction only; all of it from the start); then "Can you add the rock walls from the arena into the new walls".
+- **So:** an olive sewer until the league goes up, then the arena's rock in black-violet with glowing crystal on every wall, and flagstone floors.
+- **Status:** implemented in build `2027-01-01v`. `FACILITY-CIRCUIT.md` §0.L.
+
+### 2026-12-29 — The underground league begins with you, and the Gambler has two ways in
+- **The owner:** after SUDS's MUD PUP, Side Quest "asks you basically if you'll help him clean the sewers up and make a underground league"; helped, "you'll get the gambler outfit, or the gambler class"; declined, "and only if you leave the underground", you "complete the Lucky 88 sponsorship to get the gambler class", 100 shards.
+- **By question box:** three drains, one a class; the ring built as you go; opening night against SNARE, then the Gambler; the league a ladder; opened later without you after a no; SNARE a rival with no class; SURGE and GRAFT keep theirs, won in the league; every class kept, one worn; Side Quest comes in taking the credit.
+- **Later the same day, by question box:** Side Quest's voice, offer and the warning approved; the drains spread out in the far corners; the ring a secret neon club; the crowd grows as you climb; after a no the league opens once you have won three more battles; DOUBLE EIGHT signs everyone.
+- **Supersedes:** his recruiting you in the arena after your first tournament; SNARE holding the Gambler; one class at a time; DOUBLE EIGHT sponsoring nobody (once built).
+- **Status:** decided; his offer and the three drains implemented 2026-12-29 on the branch `claude/sharp-meitner-whvn59`; opening night, the Gambler, the ladder and the sponsorship not built. `FACILITY-CIRCUIT.md` §0.L, *As built*.
 
 ### 2027-01-01 — The battle's hand two ways, bigger tiles, the ? button and first-time tips
 - **Decided by ticked drawings and question boxes:** both drawn hands kept, with SWITCH between them, the side stack first and the last one used remembered; "Bigger tiles, everything grows"; "Tap ? and the screen explains itself", all the labels at once; "A small tip, the first time something new happens", its SHOW ME a short clip.
@@ -111,6 +147,23 @@ The owner, by question box and of two filmed drafts: "You and every rival"; "Kee
 - **The rule:** every challenger that is not a Carrier fights to it; all other battles keep the battle track. `MUSIC.md`, *The big robots' song*.
 - **Supersedes:** one battle track wherever the battle is (2026-12-28).
 - **The agent's, provisional:** its Ultimate's and win's sounds, how it builds, the muffling while you plan.
+
+## 2026-12-29 — The league's ring: done up by NO REFUNDS: "More slums", then a neon grotto with a hologram beach
+- **The owner:** "Have it match the aesthetic of no refunds he will do the area when it's renovated"; then, shown it tidy, "More slums".
+- **By question box:** he does it all at once, when the third drain is cleared; his screen over the ring reacts to the fights (CHEERS on a win, DRINKING when it is close, THIRSTY on a loss).
+- **Then, shown the slum:** "No mote just seating like a coliseum, lucky 88 posters"; "Give it a grotto vibe like neon and palm trees"; "And the battle lights us the hologram beach setting, where it looks real"; "That's how they can hide traps in the sand of the hologram".
+- **Supersedes:** the Floating Ring's pool, bridge and pink and green neon signs.
+- **Approved** (question box): the grotto as drawn; the beach over the whole cave while you fight; only SNARE hides traps in its sand; the MUD PUPS in the waterfall's pool.
+- **Then, of the place in 3D:** "Maybe big fake crystal neon fixtures"; "I don't like the colored tiles down here and I don't like the soda cans"; of three floors and posts, "Sand is awesome": **raked sand and palm-trunk posts** (over worn stone with crystal posts, black tiles with neon joints). It supersedes the patchwork of plates and his cans as posts.
+- **Status:** the grotto implemented 2026-12-29 on the branch `claude/sharp-meitner-whvn59` (`../design/league/ring-built.jpg`); the hologram beach, its traps and the screen's moods not built. `FACILITY-CIRCUIT.md` §0.L, *As built*.
+
+## 2026-12-29 — SNARE's design: a tank in fake army camo with a mullet of silver ribbons
+
+- **Intent, the owner's words:** "Let's do snare now, I'm thinking battle bots"; "Tank, military fake camo stuff"; "A mullet of silver ribbons bald".
+- **By question box:** a wire winch; a periscope that never points at you; he never served; he circles the ring during a fight; his followers DEADWEIGHT, AMBERLASH and VOIDSTAR; TRIPWIRE three hidden wires laid before the fight, which catch either side, so you beat them by pushing his followers on them; his mullet grows each time you beat him; the prize DEADWEIGHT's egg.
+- **After the pick:** the egg is owed until SIR SALVAGE is beaten; his style, drags you onto a wire, then hits whoever is stuck; a tripped wire yanks the follower a hex toward SNARE's side and holds it a turn; he is built after Side Quest's lines and the cleanup ("SNARE: wait").
+- **Supersedes:** the squat trapper under a camouflage tarp.
+- **Status:** Designed in part; his body picked, **B, THE WEDGE** (the owner: "B"; passed over: A, THE SURPLUS TANK; C, THE SERGEANT); nothing built. `FACILITY-CIRCUIT.md` §0.L.
 
 ## DECISION: a card sells for 6% of its price (2026-12-29, build `2026-12-29m`)
 - **The owner:** "Push yes", to the asked 6%. *Supersedes* the 10% of 2026-12-05 (the agent's, provisional).

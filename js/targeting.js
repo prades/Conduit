@@ -86,6 +86,8 @@ function _tgOnInfo(ex, ey) { const d = _tgDial; return !!d && Math.hypot(ex - d.
 function targetPress(ex, ey) {
     if (!targetOn()) return false;
     if (typeof mudpupTap === "function" && mudpupTap(ex, ey)) { _tgBtnDown = null; _targetPressed = true; return true; }   // THE BIG MUD PUP, out across the walkway: battle it? (js/mudpup.js)
+    if (typeof leagueTap === "function" && leagueTap(ex, ey)) { _tgBtnDown = null; _targetPressed = true; return true; }   // SIDE QUEST on the rail at Round Junction, and his three drains (js/league.js)
+    if (typeof graftTap === "function" && graftTap(ex, ey)) { _tgBtnDown = null; _targetPressed = true; return true; }   // GRAFT: a word with him in his garden (js/graft.js)
     if (typeof clinicTap === "function" && clinicTap(ex, ey)) { _tgBtnDown = null; _targetPressed = true; return true; }   // HIT AND STAND: a word in private with one of them (js/clinic.js)
     if (typeof circuitTap === "function" && circuitTap(ex, ey)) { _tgBtnDown = null; _targetPressed = true; return true; }   // THE CIRCUIT: a tap on a robot asks CHALLENGE? (js/circuit.js)
     if (typeof cardBattleTap === "function" && cardBattleTap(ex, ey)) { _tgBtnDown = null; _targetPressed = true; return true; }   // CARD BATTLES (?cards with ?engine=3d): a tap on a creature starts a battle with it (js/cardbattle.js)

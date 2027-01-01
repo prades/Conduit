@@ -59,20 +59,26 @@ function view3dUnderSpice(T, o) {
   let run = 0; return { g, tick(f, hot) { U.t.value = f; U.hot.value = hot; run += 0.022 + 0.03 * hot; streak.offset.y = run % 1; glow.material.opacity = 0.46 + 0.05 * Math.sin(f * 0.05) + 0.4 * hot; sweep.rotation.z = -f * 0.0045;
     for (const m of junk) { const d = m.userData, k = (f * 0.00042 + d.ph) % 1; m.position.set(-10 + 19 * k, WY + 0.03 + 0.045 * Math.sin(f * 0.04 + d.ph * 20), d.z + 0.12 * Math.sin(f * 0.011 + d.ph * 9)); m.rotation.set(0.12 * Math.sin(f * 0.037 + d.ph * 5), 0.35 * Math.sin(f * 0.006 + d.ph * 30), 0.1 * Math.sin(f * 0.031 + d.ph * 3)); } } };
 }
-function view3dSideQuest(T, o) {
-  const g = new T.Group(), TAU = Math.PI * 2, Q = Object.assign({ scale: 1 }, UNDER_SQ), sq = o.body('hauler'), spice = view3dUnderSpice(T, o); g.add(spice.g); if (!sq) return { g, sq: null, tick(f, V) { spice.tick(f, (V && V.hot) || 0); } };
+// HIS BODY, standing: the ringside's, and the one on Round Junction's rail (view3d/leaguering.js). sq: his model (view3d/gameview.js formBody('hauler')) -> { h, r: how far his feet reach, chase(c): his rim lights }
+function view3dSqBody(T, o, sq) { const TAU = Math.PI * 2;
   // (his body in one piece, standing, so it is a few draws and not a hundred and forty: his legs do not step here; his rim lights, two on and two off, chase round it as his own do)
   const h = sq.holder; h.visible = true; h.traverse(m => { m.userData.dynamic = false; if (m.isMesh) for (const q of [].concat(m.material)) if (!q.isMeshBasicMaterial && q.color && q.color.r + q.color.g + q.color.b < 0.12) q.color.set('#3c3a44').convertSRGBToLinear(); });   // (his black lifted a little, so the light finds his shape)
   sq.B.update(0, 0); for (const q of sq.hidden) q.visible = false; try { o.mergeStill(h); } catch (e) { if (typeof console !== 'undefined' && console.warn) console.warn('Side Quest at the ringside, unmerged: ' + ((e && e.message) || e)); }
   const dot = new T.SphereGeometry(0.085, 6, 5).toNonIndexed(), A = dot.attributes.position, sets = [[], [], [], []];
   for (let i = 0; i < 16; i++) { const a = i * TAU / 16, b = a + TAU / 32; sets[i % 4].push([Math.sin(a) * 0.96, 0.95, Math.cos(a) * 0.96]); sets[(i + 3) % 4].push([Math.sin(b) * 0.89, 0.78, Math.cos(b) * 0.89]); }
   const rim = sets.map(L => { const P = []; for (const l of L) for (let i = 0; i < A.count; i++) P.push(A.getX(i) + l[0], A.getY(i) + l[1], A.getZ(i) + l[2]); const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); const m = new T.Mesh(G, new T.MeshBasicMaterial({ color: '#b06cff', toneMapped: false })); m.userData.noInk = true; m.userData.dynamic = true; h.add(m); o.tagInk(m); return m; });
+  let r = 0; { h.updateMatrixWorld(true); const v = new T.Vector3(); h.traverse(m => { const P = m.isMesh && m.visible && m.geometry.attributes.position; if (P && P.array) for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); r = Math.max(r, Math.hypot(v.x, v.z)); } }); }   // (as wide as his feet reach, whichever way he turns)
+  const on = new T.Color('#b06cff'), off = new T.Color('#3d2260'); return { h, r: r || 1.3, chase(c) { c = Math.floor(c); for (let i = 0; i < 4; i++) rim[i].material.color.copy((i + c) % 4 < 2 ? on : off); } };
+}
+function view3dSideQuest(T, o) {
+  const g = new T.Group(), Q = Object.assign({ scale: 1 }, UNDER_SQ), sq = o.body('hauler'), spice = view3dUnderSpice(T, o); g.add(spice.g); if (!sq) return { g, sq: null, tick(f, V) { spice.tick(f, (V && V.hot) || 0); } };
+  const S = view3dSqBody(T, o, sq), h = S.h;
   // (warm light on the floor, as The Underground's lamps lay it, over the field, on him and at the far end: the place's own lamps are on its walls)
   const cv = document.createElement('canvas'); cv.width = cv.height = 128; { const c = cv.getContext('2d'), G = c.createRadialGradient(64, 64, 0, 64, 64, 64); G.addColorStop(0, 'rgba(255,255,255,1)'); G.addColorStop(0.45, 'rgba(255,255,255,0.42)'); G.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = G; c.fillRect(0, 0, 128, 128); } const soft = new T.CanvasTexture(cv);
   for (const [x, z, w, k] of [[0, 0.4, 13, 0.2], [Q.x, Q.z + 0.2, 4, 0.34], [6.2, -2.6, 5, 0.26]]) { const m = new T.Mesh(new T.PlaneGeometry(w, w), new T.MeshBasicMaterial({ map: soft, color: '#ffcf8a', transparent: true, opacity: k, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.022, z); m.userData.noInk = true; m.userData.dynamic = true; g.add(m); o.tagInk(m); }
-  { h.updateMatrixWorld(true); const v = new T.Vector3(); let r = 0; h.traverse(m => { const P = m.isMesh && m.visible && m.geometry.attributes.position; if (P && P.array) for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); r = Math.max(r, Math.hypot(v.x, v.z)); } }); Q.scale = Q.span / 2 / (r || 1.3); }   // (as wide as his feet reach, whichever way he turns)
-  const on = new T.Color('#b06cff'), off = new T.Color('#3d2260'); h.position.set(Q.x, 0, Q.z); h.scale.setScalar(Q.scale); g.add(h); let face = 0.8, hot = 0, chase = 0;
+  Q.scale = Q.span / 2 / S.r;
+  h.position.set(Q.x, 0, Q.z); h.scale.setScalar(Q.scale); g.add(h); let face = 0.8, hot = 0, chase = 0;
   return { g, sq: h, tick(f, V) { hot += (((V && V.hot) || 0) - hot) * 0.12; spice.tick(f, hot); const a = V && V.actor, to = a ? Math.atan2(a[0] - Q.x, a[1] - Q.z) : 0.95 + 0.3 * Math.sin(f * 0.006), d = Math.atan2(Math.sin(to - face), Math.cos(to - face)); face += d * 0.05;
     h.rotation.y = face; h.position.y = 0.16 * hot * Math.abs(Math.sin(f * 0.13)); h.scale.y = Q.scale * (1 + 0.018 * Math.sin(f * 0.045));   // (he turns to whoever acts, and breathes; a big moment has him hopping, his lights racing)
-    chase += 0.11 + 0.3 * hot; const c = Math.floor(chase); for (let i = 0; i < 4; i++) rim[i].material.color.copy((i + c) % 4 < 2 ? on : off); } };
+    chase += 0.11 + 0.3 * hot; S.chase(chase); } };
 }

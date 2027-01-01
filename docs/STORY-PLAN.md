@@ -25,6 +25,7 @@ What is built: beats 1 and 2 behind `?hexfloor` (`js/circuittutorial.js`). What 
 Done when: every line of the tutorial from the opening to the sign-up board is written in `FACILITY-CIRCUIT.md` §0, each marked approved, in the new order. Then the beats can be built one by one ("Beat by beat").
 
 ## Track 2 · The Underground: the character interview
+*2026-12-29: the arc begins with SUDS and Side Quest's cleanup now, and its first lines are drafted: `FACILITY-CIRCUIT.md` §0.L. SNARE holds no class.*
 The owner's rule: "more character interview before any lines". The holders' wants, habits and pasts are answered (rounds 17 to 20).
 
 | # | Step | What the owner decides |
