@@ -103,7 +103,7 @@ Superseded on 2026-12-25, kept in the code behind `CARD_BATTLE.oneHand: false` f
 ## 7. Where it lives
 `js/cardbattle.js` (ONE HAND: `cardBattleOneHand`, `_cbOneDraw`, `_cbDiscardOf`, `cardBattlePiles`; `DECK_RULE`), `js/circuitcards.js` (the robots), `js/cardfan.js` (`_cfPiles`, `_cfPileOpen`, `_cfLayout`), game.html (`#cbBank.piles`, `#cbPile`). Tests: `tests/onehand.js` (the rules, ten rounds in which every card of both sides is counted, the robots, both iPad sizes in a real browser). Not verified on an iPad.
 
-## 8. The free five in every starter deck (the owner, 2026-12-29; **Implemented**, build `BUILDZZ`)
+## 8. The free five in every starter deck (the owner, 2026-12-29; **Implemented**, build `2027-01-01m`)
 
 - **The owner:** "Tell you what there needs to be a lot more cards that are cheap to play that get the ball rolling".
 - **Asked in question boxes, the owner's picks:**

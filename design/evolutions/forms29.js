@@ -175,7 +175,8 @@ function _playerHD(angry, opts) {
     A.position.needsUpdate = A.normal.needsUpdate = true; };
   lay(0);
   // tick: the game's own clock (seconds), so the signals run on without a jump; until it is first given (a sheet, a picture) they run on the pose's time
-  return { g, b, core: cy, tick(t) { own = true; lay(t); _plShow(S, t, opts.faces === false || walk, rest); }, update(t, act) { walk = _isWalk(act); ph = _walkPh(act);
+  // (wires: a clock of their own for the wires, faster while he plays a card; plain: no face, his dashes only: view3d/gameview.js actor)
+  return { g, b, core: cy, tick(t, wires, plain) { own = true; lay(wires === undefined ? t : wires); _plShow(S, t, opts.faces === false || walk || !!plain, rest); }, update(t, act) { walk = _isWalk(act); ph = _walkPh(act);
     // a hover, not a step: it rises and sinks slowly and LEANS into the move
     b.position.y = bob(t, 0, 0.07) + (walk ? Math.sin(ph) * 0.015 : 0);
     const lean = walk ? 0.11 : 0.0; b.rotation.x = lean; b.position.z = -Math.sin(lean) * cy;

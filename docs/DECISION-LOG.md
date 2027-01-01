@@ -12,6 +12,21 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — The scene behind a card played: its element, with its play style moving over it
+The owner asked for backgrounds by element or play style; of seventeen drafts "Build them all"; of a card with both "Mix the two" (over "Element first", the agent's recommendation, and "Play style first"). `BATTLE-LOOK.md` §14a. Build `2027-01-01l`.
+
+### 2027-01-01 — A creature's battle tile wears its statuses, and they stack
+- **The owner:** "you need to have textures on the [roster] tiles [...] they need to work together if you're like poisoned and frozen, they need to not match, but they need to fix on top of each other"; "This direction" (slime, and ice in cut facets); "Eww" (ice in planks: not used); "Push".
+- **Built as:** one material and one place for each of the ten statuses, laid in one order; poisoned and slowed freezes the slime. "Frozen" is the game's SLOWED, its ice status. Build `2027-01-01k`; `UI-STYLE.md`, "A status on its tile". The eight other materials are the agent's, provisional.
+
+### 2027-01-01 — Wherever a card or a piece of gear is gotten, it can be used right there
+- **The owner:** "I need every single time you get a new card or a piece of equipment. There's a few places like in the shop when you open a pack when you win a battle when you also gotta take a look, I need to need it to be like equipped now or edit deck and or insert now if the deck is empty".
+- **Built as:** EQUIP NOW for gear; INSERT NOW for a deck's card while the deck in use has an empty place; EDIT DECK always. What a battle won has a screen of its own instead of words over the floor.
+- **Read by the agent:** "if the deck is empty" as "has an empty place" (fewer than 30). **The agent's, provisional:** nothing is put in by itself; a banned card says why it is not put in.
+- **Supersedes** PUT IT ON SOMEONE at the sponsor's gear pick, and a win's cards told only in floating words. `UI-STYLE.md`, "A new card, used right away"; build `2027-01-01j`, branch `claude/friendly-thompson-w581x0`.
+### 2027-01-01 — Whoever plays a card rises before it, until a tap
+The owner, by question box and of two filmed drafts: "You and every rival"; "Keep the rules, show it for all" (SETUP, TEAM and ACTION cards); "make them play until tap anywhere"; the player shows his undercarriage, his own face, his wires in their own shape only faster, then stands head forward. "It looks great." It replaces the creature's montage for SETUP cards. Specification: `BATTLE-LOOK.md` §14. Build `2027-01-01i`.
+
 ### 2027-01-01 — SETUP before the planning; the order shown; a montage for the biggest plays; combo damage left as it is
 - **SETUP** (the owner: "That way they're not planning something and then it gets immediately disrupted by a push or a pull card"). Answers: "Everything that changes the field"; "Take turns going first"; "No, but one card per side" (energy, no turn); "No, setup only". `INSTINCT-BATTLES.md` §9.52.
 - **The turn order:** "A: line of portraits"; "Yes, show the order". No numbers. **Supersedes** the 2026-12-07 answer that passed over the speed order (§9.29), for the order alone: what the enemy will do stays unseen.

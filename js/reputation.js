@@ -232,7 +232,7 @@ function repPage(i, d) {
 }
 // after a battle, once you can see it (js/circuit.js circuitTick): the three, how far each went, what was paid; a tap puts it away
 function repNewsTick() {
-    const N = _repNews; if (!N || (typeof dialoguePaused === "function" && dialoguePaused()) || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn()) || (typeof cardBattleSurrenderOn === "function" && cardBattleSurrenderOn())) return false;
+    const N = _repNews; if (!N || newCardsWaiting() || cardsPanelOpen || (typeof dialoguePaused === "function" && dialoguePaused()) || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn()) || (typeof cardBattleSurrenderOn === "function" && cardBattleSurrenderOn())) return false;
     _repNews = null; repNewsShow(N); return true;
 }
 function repNewsShow(N) {

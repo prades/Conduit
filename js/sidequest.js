@@ -263,7 +263,7 @@ function sqCardWhyNot(id) {
 // buy one: the price from the run's shards; the card kept for good and found; what happened is said (js/inventory.js invSay)
 function sqCardBuy(id) {
     const why = sqCardWhyNot(id); if (why) { if (typeof invSay === "function") invSay(why, false); return { ok: false, why }; }
-    const c = equipCard(id); shardCount -= SIDEQUEST.cardPrice; equipGrant(id);
+    const c = equipCard(id); shardCount -= SIDEQUEST.cardPrice; equipGrant(id); newCardWon(id, 1, "YOURS");
     const msg = c.name + " — ◆" + SIDEQUEST.cardPrice + ". KEPT FOR GOOD: YOUR SLOTS CAN TAKE IT NOW";
     if (typeof invSay === "function") invSay(msg, true);
     return { ok: true, id, price: SIDEQUEST.cardPrice, msg };

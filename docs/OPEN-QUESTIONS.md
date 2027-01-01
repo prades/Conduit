@@ -1945,3 +1945,6 @@ The word to build the nine moves and the eight new cards, and the open points th
 - The other four robots' catch phrases are the agent's picks, from their own greeting or challenge lines.
 - When it waits for a tap was not answered: built as only the first time a thing is explained in a battle.
 - A line of its own for each creature's Secondary and Ultimate; GRAVEL's saving for FEEDING FRENZY; whether the play-out's own captions should be quiet while a robot talks.
+
+## A card played, and who plays it (2027-01-01, build `2027-01-01i`; `BATTLE-LOOK.md` §14)
+- The eleven rivals' poses are the agent's: any to change? Is a tap for every ACTION card, yours and theirs, too many over a long battle? How smooth is it on a real iPad?

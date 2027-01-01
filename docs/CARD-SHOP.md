@@ -97,6 +97,8 @@ As it was built:
 - *The agent's, provisional:* the Stocker's lines, the movers' rule (the furthest from the usual price, five), the pack tiles' colours (the reveal's pack edge stays yellow and violet), every size, the drawer.
 - **Checked:** `tests/glass.js` (new, in a real browser at 1180 × 820: the tabs, the tiles, YOUR CARDS, the movers in order, the Stocker; SINGLES's toolbar, tags, no buttons in the grid, the pane to the right, the drawer; a buy in two taps from the pane; a mover opening SINGLES; SELL's tags and a sale), `tests/market.js` (BROWSE's check now the big view from SINGLES), `tests/cards.js` (the SHOP tab's three panels). Seen in a real browser at 1180 × 820 and 820 × 1180. Not tried on an iPad.
 
+**Bought, and used right away** (build `2027-01-01j`; the owner, 2027-01-01): INSERT NOW or EQUIP NOW, and EDIT DECK, over BUY in the pane beside the cards; BUY itself always in sight. `UI-STYLE.md`, "A new card, used right away".
+
 ## 5a. The foil packs on the shelf, and a pack torn open (the owner, 2026-12-27: "Tear and flip, and put the foil packs in the shop"; build `2026-11-17yo`)
 - **Each pack is a thing now:** a 3D foil pack with its own art, two of it on its tile in place of the two flat coloured cards: PACK 1 teal with the electric crystal, SERIES 2 violet with the flux crystal, DOUBLE EIGHT red and yellow with the 88 glove. The pack you buy is the pack you tear.
 - **Opening it:** `UI-STYLE.md`, "A pack opened". Prices, odds, what a pack holds and the box are unchanged.

@@ -77,10 +77,25 @@ function uniPlate(c, ch, f) {
     if (ch.hasAttribute("data-ord")) tags = [{ tag: ch.getAttribute("data-ord"), line: null, ord: true }].concat(tags);
     uniBlock(c, f, name, false, tags, ch.getAttribute("data-n") === "2" ? 2 : 0);
 }
+// A STATUS ON ITS TILE (the owner, 2027-01-01: "you need to have textures on the [roster] tiles [...] if there's a status on it and they need to work together if you're like poisoned and frozen, they need to not match, but they need to
+// fix on top of each other"; docs/UI-STYLE.md): each status a material of its own in a place of its own, img/status/ (baked by design/battle/status-tiles/bake.py), laid over the tile's glass and under its words in this order, so
+// any of them stack. Poisoned and slowed, the cold one, the slime's drips are frozen. burning, stunned and glitched have a second picture they move between. A new one grows in once (its time is kept, so a tile made again goes on)
+const UNI_TX = { order: ["soaked", "asleep", "blinded", "burning", "poisoned", "slowed", "glitched", "shredded", "bleeding", "stunned"], two: { burning: 1, stunned: 1, glitched: 1 }, grow: 620 };
+const _uniTx = new WeakMap(); let _uniTxWarm = false;
+function uniTxSrc(n) { const v = typeof IMG_STATUS !== "undefined" ? IMG_STATUS[n] : null; return "img/status/" + n + ".webp?v=" + (v || (typeof BUILD_VERSION !== "undefined" ? BUILD_VERSION : "")); }
+function uniTxOf(u) { const m = u && typeof statusLookMask === "function" ? statusLookMask(u) : 0; return m ? UNI_TX.order.filter(s => m & (1 << STATUS_LOOKS.indexOf(s))) : []; }   // the statuses it has, bottom to top
+function uniTxSig(u) { return typeof uniformOn === "function" && uniformOn() ? uniTxOf(u).join("+") : ""; }
+function uniTxHTML(u) {
+    const L = uniTxOf(u), now = typeof performance !== "undefined" ? performance.now() : 0; let T = _uniTx.get(u); if (!T) _uniTx.set(u, T = {}); for (const s in T) if (L.indexOf(s) < 0) delete T[s]; if (!L.length) return "";
+    const calm = _uniFlyCalm(), cold = L.indexOf("slowed") >= 0, pic = (s, n, c) => '<b data-s="' + s + '"' + (c ? ' class="' + c + '"' : "") + ' style="background-image:url(' + uniTxSrc(n) + ')' + (c ? ";animation-delay:" + (c === "new" ? Math.round(T[s] - now) : -Math.round(now)) + "ms" : "") + '"></b>';
+    return '<i class="un-tx" aria-hidden="true">' + L.map(s => { if (T[s] === undefined) T[s] = now; const fresh = !calm && now - T[s] < UNI_TX.grow, two = UNI_TX.two[s] && !calm && !fresh;
+        return pic(s, s === "poisoned" && cold ? "poisoned-iced" : s, fresh ? "new" : two ? "a" : "") + (two ? pic(s, s + "-2", "b") : ""); }).join("") + "</i>";
+}
+function uniTxWarm() { if (_uniTxWarm || typeof Image === "undefined" || typeof IMG_STATUS === "undefined") return; _uniTxWarm = true; for (const n in IMG_STATUS) { const im = new Image(); im.src = uniTxSrc(n); } }   // (about 230 KB, asked for at the first battle's first tile)
 // A BLOCK'S BODY, the same for one of yours and for an enemy creature: its glass, its stripe, its picture, its name, its die, its health, its energy's meter, what waits on it
 function uniBlock(c, f, name, foe, tags, tile) {
     const hp = typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1)), k = Math.max(0, Math.min(1, hp / mx)), tone = foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";
-    let h = '<i class="un-g"></i><i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm' + (String(name).length > 14 ? " long" : "") + '">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%">' + (foe ? '<s></s>' : "") + "</u></i>" + (f.mudpup ? "" : uniMeterHTML(f, foe));   // (the big MUD PUP has no energy)
+    uniTxWarm(); let h = '<i class="un-g"></i>' + uniTxHTML(f) + '<i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm' + (String(name).length > 14 ? " long" : "") + '">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%">' + (foe ? '<s></s>' : "") + "</u></i>" + (f.mudpup ? "" : uniMeterHTML(f, foe));   // (the big MUD PUP has no energy)
     // its tile's order on the tab at its top's right, as before; WHAT WAITS ON IT by its marks (js/effectmarks.js) on a tab of their own over its name, clear of the energy meter that hangs from the block
     // above (of an enemy, what is seen alone). Where each comes from is on its card, a tap on its block away
     const wait = typeof fxUniMarks === "function" && tile !== 2 ? fxUniMarks(f, false).slice(0, 5) : [], ord = tags && tags.length && tags[0].ord ? tags[0] : null;
@@ -115,7 +130,7 @@ function uniFoes() {
     if (!I && !wild) { if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected) _uniFoes.el.remove(); _uniFoes = null; return; }
     const L = _uniFoeList(), en = a => typeof circuitEnergyOf === "function" ? circuitEnergyOf(a) : [], live = a => { const f = typeof diceLiveFaces === "function" ? diceLiveFaces(a)[0] : null; return f ? f.face : ""; }, wait = a => { try { return typeof cardBattleCharged === "function" ? cardBattleCharged(a) : []; } catch (e) { return []; } };
     const RS = I && typeof cardBattleStoreOn === "function" && cardBattleStoreOn() ? { en: _cbStoreOf(_cb.rob), cap: _cbStoreCap(_cb.rob) } : null;   // (THE ENERGY BANK AS STORAGE: the robot's strip is its bank, as yours)
-    const key = (I ? _cfRobKey() + "|" + _cb.rob.en.hand.join("") : "wild") + "|" + (RS ? RS.en.join("") + "/" + RS.cap : "") + "|" + L.map(a => [_cbLogName(a), Math.round(a.health || 0), Math.round(a.maxHealth || 0), en(a).length, live(a), wait(a).map(t => t.tag).join("+"), typeof fxSig === "function" ? fxSig(a) : "", (s => s ? s.tier + "." + s.up : "")(uniFoeSpeed(a))].join(":")).join("|") + "|" + (typeof innerWidth === "number" ? innerWidth : 0);
+    const key = (I ? _cfRobKey() + "|" + _cb.rob.en.hand.join("") : "wild") + "|" + (RS ? RS.en.join("") + "/" + RS.cap : "") + "|" + L.map(a => [_cbLogName(a), Math.round(a.health || 0), Math.round(a.maxHealth || 0), en(a).length, live(a), wait(a).map(t => t.tag).join("+"), typeof fxSig === "function" ? fxSig(a) : "", uniTxSig(a), (s => s ? s.tier + "." + s.up : "")(uniFoeSpeed(a))].join(":")).join("|") + "|" + (typeof innerWidth === "number" ? innerWidth : 0);
     if (_uniFoes && _uniFoes.el.isConnected && _uniFoes.key === key) return;
     if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected) _uniFoes.el.remove();
     const col = document.createElement("div"); col.className = "un-col"; _uniFoes = { el: col, key };
