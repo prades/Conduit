@@ -16,6 +16,8 @@
 //                   it goes under the planning's muffling. A round played before that opens it at once. _muMix.
 //   THE BIG ROBOTS  every robot above the Carriers has a song of its own (the owner, 2026-12-29: "next level robot encounters, the ones above carriers"; of design/music/duel.py's: "PEEERRRFEECTTTT"): MUSIC.boss, played by
 //                   the battle track's rules. It builds by itself: six seconds of the hat's ticks alone (the owner: "It starts fluttering in with that lead too fast [...] have that tick for a few seconds"), then the piano, never muffled, and at eighteen its drop; its Ultimate and its win are its own, in its own key. musicFight.
+//   THEIR STAGES    the owner, 2027-01-01, of their recordings "Puzzling" and "Unstoppable": "Both are great, save unstoppable for epic boss fight later and add puzzling to the fights with named robots in the underground lvl 2-3 the original
+//                   song is stage 4": MUSIC.big. Stage 1 was not said: the battle track, the agent's, so the music climbs with them. MUSIC.puzzle ("Puzzling") goes by MUSIC.boss's rules; the plucked clock in it is never muffled. Unstoppable: design/music/saved/.
 //   YOU PLAN        the battle track muffled, its drums light; the arpeggio and the solo are not muffled with it, so they are always heard. (The track: the owner's, remixed, its second mix: "The second one is great", 2026-12-28.)
 //   A ROUND PLAYS   the whole track, on the next beat, with a hit.      AN ULTIMATE (either side's)   the first track's tune and a choir over it, four bars; the solo and the synth step back.
 //   WON             one last E, the tune on bells, then the walking music comes back up. A battle lost or given up: the music fades out into it (open: a sound of its own).
@@ -24,7 +26,7 @@
 // The pieces overlap by 12 ms, one fading out as the same sound fades in. Nothing runs in the game's own loop: a timer looks at the battle every MUSIC.tick ms, and only reads.
 // A browser lets sound start only from a tap (Apple's rule for every page): nothing is made or fetched before the first one. A hidden page is silent. MUSIC: ON / OFF is in SETTINGS and
 // the speaker on the battle screen; off, nothing is fetched. Not on the website's background (?attract), nor the catalog's stage (?showcase), nor where there is no Web Audio (the tests).
-const MUSIC = { v: "9770d510", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
+const MUSIC = { v: "70d28a20", dir: "audio/", key: "conduit_fp_music", tick: 120, vol: 0.75, ahead: 4, lead: 0.2, cross: 0.006, from: 0.24,
     title: { bpm: 104, n: 12, from: 7, gain: 1, out: 1.6 }, walk: { bpm: 104, n: 10, gain: 1, back: 2.5 }, under: { bpm: 86, n: 8, gain: 1 }, shop: { bpm: 96, n: 10, gain: 1 }, arena: { bpm: 100, n: 12, gain: 1 }, roster: { bpm: 110, n: 12, gain: 1 }, vend: { bpm: 80, n: 15, from: 1, gain: 1 }, stay: 1.5, swap: 1.4,      // (the places' songs, under their decks' names; stay: seconds in another place before its song comes; swap: how long the one fades into the other)
     battle: { bpm: 87, n: 8, from: 0, solo: [4, 5, 6, 7], 
         mix: { bars: 8, open: 16, close: 2.4, melt: 3, breath: 0.2, dull: 420, echo: 0.4, back: 0.55, grow: { muf: [0.66, 0.78, 0.82, 0.84, 0.86, 0.88, 0.9, 0.92], low: [230, 310, 400, 540, 780, 1150, 1800, 3200], drl: [0, 0.10, 0.20, 0.32, 0.44, 0.56, 0.68, 0.78], thin: [1800, 1300, 800, 450, 280, 170, 110, 70] } },
@@ -32,6 +34,10 @@ const MUSIC = { v: "9770d510", dir: "audio/", key: "conduit_fp_music", tick: 120
     boss: { bpm: 159, n: 17, from: 0, so: 1, ult: { name: "boss-ult", gain: 0.95, bars: 8, under: 0.6, synth: 1 }, won: "boss-won",
         mix: { bars: 12, open: 32, close: 2.4, melt: 3, breath: 0, dull: 420, echo: 0.4, sway: 1.5, own: true, grow: { muf: [0.7, 0.76, 0.81, 0.86, 0.9, 0.94, 0.97, 1], low: [700, 1000, 1500, 2200, 3200, 4800, 7500, 12000], drl: [0.8, 0.84, 0.88, 0.91, 0.94, 0.96, 0.98, 1], thin: [900, 700, 520, 380, 260, 170, 100, 50], so: [0.55, 0.65, 0.74, 0.82, 0.88, 0.93, 0.97, 1] } },      // (own: its lift and its breath are in the song; so: the piano's first piece)
         muffle: 520, thin: 180, plan: { mu: 0, muf: 0.82, dr: 0, drl: 0.24, so: 0.62 }, fight: { mu: 1, muf: 0, dr: 1, drl: 0, so: 1 } },
+    puzzle: { bpm: 109, n: 16, from: 0, so: 0, ult: { name: "puzzle-ult", gain: 0.95, bars: 4, under: 0.5, synth: 1 }, won: "puzzle-won",
+        mix: { bars: 8, open: 24, close: 2.4, melt: 3, breath: 0, dull: 420, echo: 0.4, own: true, grow: { muf: [0.7, 0.76, 0.81, 0.86, 0.9, 0.94, 0.97, 1], low: [700, 1000, 1500, 2200, 3200, 4800, 7500, 12000], drl: [0.8, 0.84, 0.88, 0.91, 0.94, 0.96, 0.98, 1], thin: [900, 700, 520, 380, 260, 170, 100, 50], so: [0.55, 0.65, 0.74, 0.82, 0.88, 0.93, 0.97, 1] } },
+        muffle: 520, thin: 180, plan: { mu: 0, muf: 0.82, dr: 0, drl: 0.24, so: 0.62 }, fight: { mu: 1, muf: 0, dr: 1, drl: 0, so: 1 } },
+    big: ["battle", "puzzle", "puzzle", "boss"],      // the big robots' song at their stage 1, 2, 3 and 4 (stage 1's the agent's, PROVISIONAL)
     ult: { gain: 0.95, bars: 4, under: 0.15, synth: 0.4 }, hit: 0.9, won: { gain: 1, back: 5.5 } };
 const _mu = { ctx: null, on: true, raw: new Map(), buf: new Map(), decks: {}, mode: "off", place: "walk", room: "walk", fight: "battle", next: null, nextAt: 0, ultTurn: null, ultTill: 0, timer: 0, out: null, log: [] };
 try { _mu.on = localStorage.getItem(MUSIC.key) !== "0"; } catch (e) {}
@@ -59,8 +65,9 @@ function musicPlace() {
     if (typeof nrOpen !== "undefined" && nrOpen) return "vend";
     return (typeof ccOpenTab !== "undefined" && ccOpenTab) || (typeof cardsPanelOpen !== "undefined" && cardsPanelOpen) ? "roster" : _mu.room === "under" && typeof norefundsAwake === "function" && norefundsAwake() ? "vend" : _mu.room;      // (NO REFUNDS, the vending machine: the owner's "Waterfall" while his lights are on and at his sheet, from its fifth bar, where the drums come in; its quiet beginning comes when it goes round)
 }
-// which song a battle has: the big robots' (any challenger that is not a Carrier), else the battle track; chosen as the battle begins
-function musicFight() { const A = typeof _ci !== "undefined" && _ci ? _ci.active : null; return A && A.r && !/^carrier_/.test(A.r.id) ? "boss" : "battle"; }
+// which song a battle has: a big robot's (any challenger that is not a Carrier) by the stage it is on, else the battle track; chosen as the battle begins
+function _muBig(r) { return MUSIC.big[circuitStageOf(r) - 1] || "boss"; }
+function musicFight() { const A = typeof _ci !== "undefined" && _ci ? _ci.active : null; return A && A.r && !/^carrier_/.test(A.r.id) ? _muBig(A.r) : "battle"; }
 function _muUltNow() { const T = typeof _cb !== "undefined" ? _cb.turn : null; return T && ((T.who === "act" && T.kind === "ult") || (T.who === "foe" && T.cast && T.cast.kind === "ult")) ? T : null; }
 // how the battle ended (js/cardbattle.js cardBattleEnd, before anything of it is let go)
 function musicBattleEnd(won) { _mu.won = !!won; }
@@ -87,13 +94,14 @@ function _muMake(ctx) {      // the mixer: each layer to its open way and its mu
     const two = k => (k < 10 ? "0" : "") + k;
     _mu.decks = { title: { id: "title", len: 16 * 60 / MUSIC.title.bpm, n: MUSIC.title.n, k: MUSIC.title.from, at: 0, live: [], on: false, names: k => [["title-" + two(k), title]] },
         battle: { id: "battle", fight: true, len: 16 * 60 / M.bpm, n: M.n, k: 0, at: 0, live: [], on: false, names: k => [["battle-mu-" + k, mu], ["battle-dr-" + k, dr], ["battle-sy-" + k, sy]].concat(M.solo.indexOf(k) >= 0 ? [["battle-so-" + k, duck]] : []) },
-        boss: { id: "boss", fight: true, len: 16 * 60 / MUSIC.boss.bpm, n: MUSIC.boss.n, k: 0, at: 0, live: [], on: false, names: k => [["boss-mu-" + two(k), mu], ["boss-dr-" + two(k), dr]].concat(k >= MUSIC.boss.so ? [["boss-so-" + two(k), duck]] : []) } };
+    };
+    for (const id of ["boss", "puzzle"]) _mu.decks[id] = { id, fight: true, len: 16 * 60 / MUSIC[id].bpm, n: MUSIC[id].n, k: 0, at: 0, live: [], on: false, names: k => [[id + "-mu-" + two(k), mu], [id + "-dr-" + two(k), dr]].concat(k >= MUSIC[id].so ? [[id + "-so-" + two(k), duck]] : []) };
     for (const id of ["walk", "under", "shop", "arena", "roster", "vend"]) { const D = _mu.decks[id] = { id, len: 16 * 60 / MUSIC[id].bpm, n: MUSIC[id].n, k: MUSIC[id].from || 0, at: 0, live: [], on: false, bus: null, to: dull, names: k => [[id + "-" + two(k), D.bus]] }; }      // (walking about: a song a place, each on a fader of its own, new each time it starts, so one coming back is not mixed with its own end)
     _mu.mode = "off";
 }
 function _muTo(p, v, t, dur) { try { p.cancelScheduledValues(t); } catch (e) {} p.setTargetAtTime(v, t, Math.max(0.004, dur / 3)); }
 
-// THE FILES: fetched once and kept as they came (24 MB for all of it, most of it only where it is played); decoded when their turn is near, let go after it
+// THE FILES: fetched once and kept as they came (32 MB for all of it, most of it only where it is played); decoded when their turn is near, let go after it
 function _muLoad(name, need) {
     const have = _mu.buf.get(name); if (have) return have.b || null;
     const raw = _mu.raw.get(name);
@@ -161,8 +169,11 @@ function _muKeep() {      // let the decoded pieces go that are not near their t
     for (const n of _mu.buf.keys()) if (!keep.has(n) && _mu.buf.get(n).b) _mu.buf.delete(n);      // (one still playing keeps its own sound)
 }
 function _muShot(k) { const R = MUSIC[_mu.fight]; return k === "ult" ? (R.ult ? R.ult.name : "ult") : R.won || "won"; }      // the fight's own Ultimate and win
-function _muFirst(id) { const D = _mu.decks[id]; return (MUSIC[id].mix.own ? ["hit"] : ["mix", "hit"]).concat(D ? D.names(MUSIC[id].from).map(n => n[0]).filter(n => n.indexOf("-so-") < 0 || id === "boss") : []); }      // what the mix into a battle needs, ready before it
-function _muNear() { return (_mu.room === "under" ? _muFirst("boss") : []).concat(_muFirst("battle"), ["ult", "won"]); }      // what to have ready while you walk (the big robots stand in The Underground: their song's first bars only there)
+function _muFirst(id) { const D = _mu.decks[id]; return (MUSIC[id].mix.own ? ["hit"] : ["mix", "hit"]).concat(D ? D.names(MUSIC[id].from).map(n => n[0]).filter(n => n.indexOf("-so-") < 0 || MUSIC[id].mix.own) : []); }      // what the mix into a battle needs, ready before it
+function _muNear() {      // what to have ready while you walk (the big robots stand in The Underground: only there, the first bars of the songs their stages call for)
+    const L = _muFirst("battle").concat(["ult", "won"]); if (_mu.room !== "under" || typeof CIRCUIT === "undefined") return L;
+    for (const R of CIRCUIT.robots) { if (/^carrier_/.test(R.id)) continue; const s = _muBig(R); if (s !== "battle" && L.indexOf(s + "-mu-00") < 0) L.unshift(..._muFirst(s)); } return L;
+}
 function _muNote(what, t) { _mu.log.push([what, Math.round(t * 1000) / 1000]); if (_mu.log.length > 60) _mu.log.shift(); }
 
 // ANOTHER PLACE, still walking about: its song comes up as the last one's goes down, once its first piece is here (till then the last plays on) and you have been there a moment (a menu's: at once)
@@ -204,7 +215,7 @@ function musicTick() {
         O.ult.gain.cancelScheduledValues(0); O.ult.gain.setValueAtTime(Y.gain, t); _mu.shotU = _muPlay(_muShot("ult"), O.ult, t); _muTo(O.duck.gain, Y.under, t, 0.2); O.duck.gain.setTargetAtTime(1, end, 0.4); _muTo(O.sy.gain, Y.synth, t, 0.2); O.sy.gain.setTargetAtTime(1, end, 0.4); _mu.ultTill = end; _muNote("ult", t);
     }
     if (U) _mu.ultTurn = U; else if (want !== "fight") _mu.ultTurn = null;
-    _muDeck(S, now); _muDeck(W, now); _muDeck(_mu.decks.battle, now); _muDeck(_mu.decks.boss, now);
+    _muDeck(S, now); _muDeck(W, now); _muDeck(_mu.decks.battle, now); _muDeck(_mu.decks.boss, now); _muDeck(_mu.decks.puzzle, now);
     if (B.on && B.live.length) for (const k of ["ult", "won"]) _muLoad(_muShot(k), true);
     if (S.on && S.live.length) _muLoad("walk-00", true);      // (what comes when play begins, ready before it)
     if (W.on && W.live.length) for (const n of _muNear()) if (!_muLoad(n, true) && _mu.raw.get(n) && _mu.raw.get(n).wait) break;      // (a battle's first bars, ready before it; one after another)

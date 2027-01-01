@@ -19,6 +19,16 @@ This is the index for significant approved design and technical decisions. Detai
 - **Attack cards that multiply** (DOUBLE DOSE with LATE BLOOM and WRECKING BALL, ×6): "Leave it as it is".
 - Build `2027-01-01d`, on the branch, not on main.
 
+### 2027-01-01 — The big robots' music climbs with their stage: "Puzzling" at 2 and 3, the piano song at 4
+- **The owner:** "Both are great, save unstoppable for epic boss fight later and add puzzling to the fights with named robots in the underground lvl 2-3 the original song is stage 4".
+- **Read by the agent:** "named robots" as BRAK, SUDS, GRAVEL, SIR SALVAGE and OUT OF OFFICE, "lvl" as the robot's stage, "the original song" as the piano song they had. **Stage 1 was not said:** the battle track (the agent's, provisional; `MUSIC.big[0]`).
+- **"Unstoppable":** approved, kept in `design/music/saved/` for an epic boss not yet designed. Where: `MUSIC.md`.
+
+### 2027-01-01 — The home screen's icon for the holidays is IGLOO SKATER's GLACIER WALL card
+- **The owner:** "I wanna change it to for the holidays. I wanna make it the glacier wall glue skaters attack card. I wanna make a square of that little desktop icon."
+- `WEBSITE.md` §5; build `2027-01-01a`, branch `claude/friendly-thompson-w581x0`. What it is the rest of the year: open.
+
+
 ### 2026-12-29 — GEAR comes from the sponsors' challenges, not from the card shop
 - **The owner:** "I'm completing the challenges with the sponsors is the way you get the equipped cards or what we're gonna call the gear cards". By question boxes: "Challenges only"; "Each level, pick 1 of 3"; "Gear and shards"; "Keep them from robots" (the wards); "It stays rare" (five picks a company); "The Casino" (OFFBRAND's five, in the card shop until it can give them); "Gone for this save" (the two you leave).
 - **Supersedes**, for gear, the card shop's "Any card at all" (2026-12-05) and the challenges paying shards and lower prices only (2026-12-28).
