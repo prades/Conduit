@@ -862,6 +862,7 @@ function uniSync() {
     try { _uniOrder(); } catch (e) { /* the round's order */ }
     try { _uniCombo(); } catch (e) { /* the combos there are to make */ }
     try { if (typeof elSeenSync === "function") elSeenSync(); } catch (e) { /* how each element earns (js/elementseen.js) */ }
+    try { if (typeof cardFillSync === "function") cardFillSync(); } catch (e) { /* a card that grows, its picture filling (js/cardfill.js) */ }
     try { if (typeof energyPaySync === "function") energyPaySync(); } catch (e) { /* energy earned, seen coming in (js/energypay.js) */ }
     try { _uniActs(); } catch (e) { /* the two emblems */ }
     try { if (typeof battleGuideSync === "function") battleGuideSync(); } catch (e) { /* the ? button and the first-time tips (js/battleguide.js) */ }

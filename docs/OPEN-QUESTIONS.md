@@ -238,7 +238,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 ## Each element's own dynamic on the battle screen (2027-01-01; **Proposed**, drafts only; `../design/ui/element-materials/`)
 The owner, 2027-01-01: "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI". What is on the screen today: words on the cards, small chips, the DISC count and lines in the log. The agent's drafts use the number each element already keeps (FIRE cards burned, TOXIC the enemy's discard pile, WATER your deck, ELECTRIC the cards played this round, ICE rounds on ice, CORE energy SAVED, FLUX a card played from the discard pile, BLOOM cards put back, GROUND energy DUG, ROCK your discard pile, METAL PLATES); no rule changes.
-1. **Where does the gauge live:** in the STACKER card's own picture (A, the agent's pick), on a creature's open card (B), a row over the hand (C), or more than one?
+1. **Where does the gauge live:** **answered 2027-01-01**, in the STACKER card's own picture ("A: picture fills (Recommended)"; `CARD-WORDS.md` §4c).
 2. **The moments** (a card burns to ash, freezes in a block, and so on): which are kept, which change, and how long one may take?
 3. **The enemy's side:** is the same seen on the robot's cards and tile?
 

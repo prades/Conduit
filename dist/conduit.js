@@ -320,6 +320,7 @@ const IMG_NOREFUNDS = { "can_blossom": "2fa96585", "can_blossom_open": "2d83d0c8
 const IMG_LAIR = { "floor": "22b1101a", "floorglow": "d00374e5", "rock": "5f01791b", "rockglow": "698b63e4" };
 const IMG_ATTACK = { "back": "70783062", "crushing-blossom": "028176be", "crushing-core": "efcd7da7", "crushing-electric": "bf10c99d", "crushing-fire": "da503a7a", "crushing-flux": "e64944d5", "crushing-ground": "66993af0", "crushing-ice": "c23e1e19", "crushing-metal": "328b3aeb", "crushing-none": "c80dc8ff", "crushing-rock": "f3a1d0bf", "crushing-toxic": "096873ca", "crushing-water": "ab6f96b8", "done": "b01dc0b6", "down": "f4b74595", "earthquake-blossom": "8af0efbc", "earthquake-core": "4c86ab70", "earthquake-electric": "f432ad8b", "earthquake-fire": "7f8ea2eb", "earthquake-flux": "fe6557ee", "earthquake-ground": "226668a8", "earthquake-ice": "20e301f5", "earthquake-metal": "e56c0277", "earthquake-none": "c8b6c1cd", "earthquake-rock": "27d0824f", "earthquake-toxic": "b2aab06a", "earthquake-water": "9fe7e5f9", "elemental-blossom": "00623eea", "elemental-core": "9e97f9f2", "elemental-electric": "dec27480", "elemental-fire": "7fd0d633", "elemental-flux": "e73ea4fe", "elemental-ground": "5e05b420", "elemental-ice": "539c5655", "elemental-metal": "90c231c3", "elemental-rock": "66b27be2", "elemental-toxic": "6d1ea9b8", "elemental-water": "c924da38", "endturn": "94a6813a", "go": "7315340a", "instinct": "f34d3233", "noinstinct": "7b328857", "piercing-blossom": "72803eef", "piercing-core": "e95947ba", "piercing-electric": "2fb6a99b", "piercing-fire": "586b8509", "piercing-flux": "448b1ba8", "piercing-ground": "ec1ba509", "piercing-ice": "0a9ec05a", "piercing-metal": "98ed292f", "piercing-none": "129d383f", "piercing-rock": "bbefdf6c", "piercing-toxic": "022438d6", "piercing-water": "7217266b", "projectile-blossom": "261c3d22", "projectile-core": "022a743d", "projectile-electric": "69e2f19b", "projectile-fire": "4fe99b36", "projectile-flux": "8c399ba7", "projectile-ground": "b46af35a", "projectile-ice": "b0a3368a", "projectile-metal": "0099f3a0", "projectile-none": "9735a638", "projectile-rock": "a3166a1e", "projectile-toxic": "0f132094", "projectile-water": "3122a423", "slashing-blossom": "0ebb0205", "slashing-core": "bf637b07", "slashing-electric": "d4ea1d46", "slashing-fire": "c783ad00", "slashing-flux": "41e6a638", "slashing-ground": "6bd271d7", "slashing-ice": "f4dd75ee", "slashing-metal": "285bc2ea", "slashing-none": "85b2f94d", "slashing-rock": "2f91c1fb", "slashing-toxic": "abbadb46", "slashing-water": "9b5a4d62", "surrender": "79bd6fd9", "switch": "84027e0d", "ult": "05865b17", "undo": "fc39d65d", "up": "eced5045" };
 const IMG_STATUS = { "asleep": "d98a60b1", "bleeding": "68445e25", "blinded": "5f879f40", "burning-2": "18af072b", "burning": "14ef9fc7", "glitched-2": "19d59c3d", "glitched": "9fa30983", "poisoned-iced": "04de371f", "poisoned": "66761167", "shredded": "bb938308", "slowed": "64d5f2e2", "soaked": "8534b0a8", "stunned-2": "4a24ae69", "stunned": "faa38f56" };
+const IMG_CARDFILL = { "bloom": "89921c00", "chips": "d0f4d9bc", "core": "acfc6f31", "electric": "439c4888", "fire": "9502f28a", "ground": "dce70e71", "ice": "5fdcbfc0", "metal": "ca457266", "rocks": "84bc4586", "toxic": "0a6357be", "water": "fd3bef42" };
 const IMG_MAP = {
     "img/cards/amorphous_body.png": "img/cards/amorphous_body.webp?v=32b78058",
     "img/cards/arc_capacitor.png": "img/cards/arc_capacitor.webp?v=e03a6d7e",
@@ -62831,6 +62832,11 @@ function uniSync() {
     }
     catch (e) { }
     try {
+        if (typeof cardFillSync === "function")
+            cardFillSync();
+    }
+    catch (e) { }
+    try {
         if (typeof energyPaySync === "function")
             energyPaySync();
     }
@@ -62966,7 +62972,8 @@ function uniSync() {
 }
 ;
 /* js/battleguide.js */
-const BATTLE_GUIDE = { key: "conduit_fp_battletips", every: 200, settle: 900, edge: 12, gap: 10, tipW: 300, clips: { soaked: 1, bank: 1, freeze: 1, ult: 1, setup: 1, instinct: 1, sw: 1, burning: 1, poisoned: 1, slowed: 1, stunned: 1, glitched: 1, shredded: 1, blinded: 1, bleeding: 1 } };
+const BATTLE_GUIDE = { key: "conduit_fp_battletips", every: 200, settle: 900, edge: 12, gap: 10, tipW: 300, clips: { soaked: 1, bank: 1, freeze: 1, ult: 1, setup: 1, instinct: 1, sw: 1, burning: 1, poisoned: 1, slowed: 1, stunned: 1, glitched: 1, shredded: 1, blinded: 1, bleeding: 1, el_fire: 1, el_toxic: 1, el_water: 1, el_electric: 1, el_core: 1, el_flux: 1, el_blossom: 1, el_ground: 1, el_rock: 1, el_metal: 1 },
+    earn: { fire: "burn a card", toxic: "put 2 cards into the enemy\u2019s discard pile", water: "bring a card back from your discard pile", electric: "hit an enemy a teammate has SOAKED", core: "block a hit", flux: "push, pull or swap any creature", blossom: "heal a hurt teammate", ground: "take a hit and stay on its hex", rock: "put 2 cards into your own discard pile", metal: "hit an enemy a teammate has SLOWED" } };
 let _bg = { open: null, tip: null, clip: null, seen: null, at: 0, round: null, want: null, wantAt: 0 };
 function battleGuideSeen() { if (!_bg.seen) {
     let L = [];
@@ -62985,6 +62992,8 @@ function battleGuideOn() { return typeof uniformOn === "function" && uniformOn()
 function battleGuideOpen() { return !!(_bg.open || _bg.clip); }
 function _bgYours() { return typeof _cb !== "undefined" && _cb.phase === "on" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing && !_cb.intro && !(typeof dialogueOn === "function" && dialogueOn()); }
 function _bgBox(at) {
+    if (typeof at === "function")
+        at = at();
     if (!at)
         return null;
     if (typeof at === "string")
@@ -63095,6 +63104,20 @@ function battleGuideShow() {
 function battleGuideHide() { if (!_bg.open)
     return false; _bg.open.remove(); _bg.open = null; return true; }
 function _bgName(u) { return typeof _ulTitle === "function" && typeof _cbLogName === "function" ? _ulTitle(_cbLogName(u)) : "Your follower"; }
+function _bgTag(fan, sq, seen) {
+    if (typeof elSeenOn !== "function" || !elSeenOn())
+        return null;
+    for (const f of sq) {
+        const W = BATTLE_GUIDE.earn[f.element], id = "el_" + f.element;
+        if (!W || seen.has(id))
+            continue;
+        const at = () => { const c = [...fan.querySelectorAll(".cf-squad .cf-chip.un:not(.un-you)")].find(c => _cfChipUnit(c) === f); return c ? c.querySelector(".un-elt") : null; };
+        if (!_bgBox(at))
+            continue;
+        return { id, t: EL_SEEN.word[f.element], w: "How " + _bgName(f) + " earns energy: " + W + ", and it gets +1 " + (typeof energyLabel === "function" ? energyLabel(f.element).toLowerCase() : f.element) + " energy.", more: "Once a round." + (_ES_TABBED.indexOf(f.element) >= 0 ? " A card that can do it wears the same tag." : ""), at, edge: true };
+    }
+    return null;
+}
 function _bgNews() {
     const seen = battleGuideSeen(), fan = typeof _cf !== "undefined" && _cf ? _cf.el : null;
     if (!fan)
@@ -63107,6 +63130,11 @@ function _bgNews() {
         const s = fan.querySelector(".un-vw.sw i");
         if (s && fan.querySelector(".cf-card.cf-stk"))
             return { id: "sw", t: "YOUR CARDS, TWO WAYS", w: "The small stack is your deck: tap it to open it. This button lays them all out in two rows.", at: s };
+    }
+    {
+        const N = _bgTag(fan, sq, seen);
+        if (N)
+            return N;
     }
     if (typeof uniTxOf === "function")
         for (const [L, mine] of [[foes, false], [sq, true]])
@@ -63161,7 +63189,7 @@ function battleTipShow(N) {
     d.addEventListener("pointerdown", ev => ev.stopPropagation());
     E.scr.appendChild(l);
     E.scr.appendChild(d);
-    _bg.tip = { id: N.id, el: d, line: l, at: N.at, round: _cb.round, fight: _cb.fights | 0 };
+    _bg.tip = { id: N.id, el: d, line: l, at: N.at, edge: !!N.edge, round: _cb.round, fight: _cb.fights | 0 };
     _bgTipAt(true);
     _bgMark(N.id);
     d.querySelector(".bg-got").addEventListener("click", ev => { ev.stopPropagation(); if (typeof sfx === "function")
@@ -63191,7 +63219,15 @@ function _bgTipAt(first) {
         T.el.style.left = Math.round(p.l) + "px";
         T.el.style.top = Math.round(p.t) + "px";
     }
-    const s = _bgLine(at, T.b), k = [s.x1, s.y1].map(Math.round).join();
+    const s = _bgLine(at, T.b);
+    if (T.edge) {
+        const r = at.r <= T.b.l, l = at.l >= T.b.r;
+        if (r || l)
+            s.x1 = r ? at.r + 2 : at.l - 2;
+        else
+            s.y1 = at.b <= T.b.t ? at.b + 2 : at.t - 2;
+    }
+    const k = [s.x1, s.y1].map(Math.round).join();
     if (T.k !== k) {
         T.k = k;
         T.line.innerHTML = _bgSVG([s]);
@@ -64194,6 +64230,113 @@ function energyPaySync() {
     _epShow(any);
 }
 ;
+/* js/cardfill.js */
+const CARD_FILL = {
+    stuff: { rock: "rocks", blossom: "bloom" }, none: { for_the_fallen: "rocks" }, plain: "chips",
+    low: 0.08, front: 0.42, every: 6,
+    win: {
+        modify: { foot: 287, high: 93, x: [5, 220], tab: [10, 200] },
+        "modify:grudge": { foot: 287, high: 93, x: [6, 219], tab: [11, 206] }, "modify:elsewhere": { foot: 287, high: 93, x: [13, 219], tab: [17, 200] }, "modify:newpeak": { foot: 288, high: 92, x: [6, 219], tab: [11, 200] },
+        action: { foot: 162, high: 92, x: [5, 220], tab: [10, 126] },
+        "action:honeybane": { foot: 163, high: 94, x: [4, 221], tab: [10, 126] }, "action:morewatt": { foot: 161, high: 86, cut: [5, 105, 40, 94, 52, 52, 220, 50, 220, 145.5, 5, 161], tab: [10, 120] },
+        "action:grudge": { foot: 152, high: 88, cut: [6, 40, 219, 40, 219, 125, 213, 132, 213, 152, 13, 152, 13, 132, 6, 125], tab: [13, 116] },
+        team: { foot: 135, high: 72, cut: [13, 82, 42, 66, 71, 82, 75, 71, 112, 50, 149, 71, 154, 82, 182, 66, 211, 82, 211, 115, 182, 132, 154, 115, 149, 113, 112, 134, 75, 113, 71, 115, 42, 132, 13, 115], tab: [61, 110] },
+    },
+};
+const _fl = { at: -1, was: {}, warm: {} };
+function cardFillSrc(n) { const v = typeof IMG_CARDFILL !== "undefined" ? IMG_CARDFILL[n] : null; return "img/cardfill/" + n + ".webp?v=" + (v || (typeof BUILD_VERSION !== "undefined" ? BUILD_VERSION : "")); }
+function cardFillStuff(id) { const el = tacticDef(id).el; return el ? CARD_FILL.stuff[el] || el : CARD_FILL.none[id] || CARD_FILL.plain; }
+function cardFillWin(id) { const W = CARD_FILL.win, t = tacticType(id), m = typeof cardMakerOf === "function" ? cardMakerOf(id) : null; return W[t + ":" + m] || W[t] || null; }
+function cardFillOf(id) {
+    if (typeof tacticStacker !== "function" || !tacticStacker(id))
+        return null;
+    const S = tacticStack(id, typeof cardWay === "function" ? cardWay(id) : ""), n = S ? _ciStackNow(id) : -1;
+    if (!S || !(n >= 0) || !S.steps.length)
+        return null;
+    const b = S.most ? Math.min(S.most, n * S.add) : n * S.add, full = S.most || S.steps[S.steps.length - 1][1];
+    return { now: n, v: Math.max(0, Math.min(1, b / full)), say: S.heal ? "HEALS " + b + "%" : "+" + b + (S.energy ? " ENERGY" : "%") };
+}
+function _flFlat(c, front) { return "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 126" preserveAspectRatio="none"><path d="M0 14C22 4 43 4 65 14S108 24 130 14 173 4 195 14 238 24 260 14V126H0z" fill="' + (front ? c[1] : c[0]) + '"/></svg>') + "\")"; }
+function cardFillPut(d, id, F) {
+    const c = d.querySelector(".fc-card"), art = c && c.querySelector(".fc-art"), W = art && cardFillWin(id);
+    if (!W)
+        return false;
+    const flat = typeof cardMakerOf === "function" && cardMakerOf(id) === "newpeak", el = tacticDef(id).el, col = el && EL_SEEN.col[el] || "#ffe08a";
+    let L = c.querySelectorAll(":scope > .fc-fill:not(.fc-peak)"), t = c.querySelector(":scope > .fc-now");
+    const h = k => { const up = W.high * (CARD_FILL.low + (1 - CARD_FILL.low) * F.v) * (k ? CARD_FILL.front : 1); return "translateY(" + (F.v > 0 ? W.high - up : W.high + 14).toFixed(1) + "px)" + (k ? " scaleX(-1)" : ""); };
+    if (L.length !== 2) {
+        c.querySelectorAll(":scope > .fc-fill").forEach(e => e.remove());
+        if (t)
+            t.remove();
+        const top = W.foot - W.high, X = W.x || [0, 225], poly = W.cut ? "polygon(" + W.cut.map((q, j) => j % 2 ? (q - top) + "px" : (j ? "," : "") + q + "px ").join("") + ")" : "", src = flat ? null : "url(" + cardFillSrc(cardFillStuff(id)) + ")", mk = k => {
+            const e = document.createElement("div"), i = document.createElement("i");
+            e.className = "fc-fill" + (k ? " fr" : "");
+            e.style.cssText = "left:" + X[0] + "px;width:" + (X[1] - X[0]) + "px;top:" + top + "px;height:" + W.high + "px;";
+            if (W.cut)
+                e.style.clipPath = e.style.webkitClipPath = poly;
+            i.style.backgroundImage = src || _flFlat(["#3fae2a", "#2c8a1c"], k);
+            e.appendChild(i);
+            return e;
+        };
+        const a = mk(0), b = mk(1);
+        c.insertBefore(a, art);
+        c.insertBefore(b, art.nextSibling);
+        if (flat) {
+            const y = document.createElement("div");
+            y.className = "fc-fill fc-peak";
+            y.innerHTML = cardMakerLogo("newpeak", "#fff");
+            c.insertBefore(y, b);
+        }
+        t = document.createElement("div");
+        t.className = "fc-now";
+        t.style.cssText = "left:" + W.tab[0] + "px;top:" + W.tab[1] + "px;--k:" + col;
+        c.appendChild(t);
+        L = [a, b];
+        const w = _fl.was[id];
+        if (w !== undefined && w !== F.v) {
+            const v = F.v;
+            F.v = w;
+            L.forEach((e, k) => { e.firstChild.style.transform = h(k); });
+            F.v = v;
+            void c.offsetWidth;
+        }
+    }
+    L.forEach((e, k) => { e.firstChild.style.transform = h(k); });
+    const s = (el ? _esIcon(el, 19) : "") + "<b>" + F.say + "</b> <small>NOW</small>";
+    if (t._s !== s) {
+        t.innerHTML = s;
+        t._s = s;
+    }
+    _fl.was[id] = F.v;
+    return true;
+}
+function cardFillOff(d) { d.querySelectorAll(".fc-fill, .fc-now").forEach(e => e.remove()); }
+function cardFillSync() {
+    if (!_cf || !_cf.el || !_cf.el.querySelectorAll || !elSeenOn())
+        return;
+    const fr = typeof _cbF === "function" ? _cbF() : 0;
+    if (_fl.at >= 0 && fr >= _fl.at && fr - _fl.at < CARD_FILL.every)
+        return;
+    _fl.at = fr;
+    if (_fl.cb !== _cb.fights) {
+        _fl.cb = _cb.fights;
+        _fl.was = {};
+    }
+    for (const d of _cf.el.querySelectorAll('.cf-card.cf-hand[data-kind="chance"]')) {
+        const id = d.dataset.id;
+        if (!id || !tacticStacker(id))
+            continue;
+        const F = cardFillOf(id), k = F ? F.say + "|" + F.v.toFixed(3) : "";
+        if (d._flK === k && (!k || d.querySelector(".fc-now")))
+            continue;
+        d._flK = k;
+        if (F)
+            cardFillPut(d, id, F);
+        else
+            cardFillOff(d);
+    }
+}
+;
 /* js/results.js */
 const RESULTS = { on: true, wait: 26, most: 90, stats: [["DAMAGE", "burst", "#ff7a5a", "dmg"], ["BLOCKED", "shield", "#3fe0cf", "blocked"], ["ENERGY EARNED", "power", "#ffe45a", "energy"]] };
 let _rs = { key: null, by: new Map(), end: null, won: null, after: [], el: null, open: false, big: null };
@@ -65010,7 +65153,7 @@ function cardInfo(c) {
 function _ciStackNow(id) {
     if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || !cardBattleDeckOn())
         return -1;
-    return id === "chain_reaction" ? cardRound(_cb).length : id === "nothing_left_to_lose" ? cardBurned(_cb) : id === "deep_freeze" ? cardIceWaited(_cb) : id === "high_water" ? cardFullN(_cb) : id === "expiration_date" ? (_cb.rob ? cardDiscardN(_cb.rob) : -1) : id === "nest_egg" ? cardSavedN(_cb) : id === "perennial" ? cardHomeN(_cb) : id === "gold_rush" ? cardDugN(_cb) : id === "heavy_load" ? cardDiscardN(_cb) : id === "heavy_petal" ? cardHomeN(_cb) : id === "bitter_end" ? (_cb.popPick && _cb.popPick.isFollower ? _cbHarmN(_cb.popPick) : -1) : id === "bulk_buy" ? cardD8N(_cb) + 1 : id === "running_tab" ? cardTabN(_cb) + 1 : id === "for_the_fallen" ? _cbFallenN() : -1;
+    return id === "chain_reaction" ? cardRound(_cb).length : id === "nothing_left_to_lose" ? cardBurned(_cb) : id === "deep_freeze" ? cardIceWaited(_cb) : id === "high_water" ? cardFullN(_cb) : id === "expiration_date" ? (_cb.rob ? cardDiscardN(_cb.rob) : -1) : id === "nest_egg" ? cardSavedN(_cb) : id === "perennial" ? cardHomeN(_cb) : id === "gold_rush" ? cardDugN(_cb) : id === "heavy_load" ? cardDiscardN(_cb) : id === "heavy_petal" ? cardHomeN(_cb) : id === "bitter_end" ? (_cb.popPick && _cb.popPick.isFollower ? _cbHarmN(_cb.popPick) : -1) : id === "battering_ram" ? (_cb.popPick && _cb.popPick.isFollower ? forgeN(_cb.popPick) : -1) : id === "bulk_buy" ? cardD8N(_cb) + 1 : id === "running_tab" ? cardTabN(_cb) + 1 : id === "for_the_fallen" ? _cbFallenN() : -1;
 }
 function cardStackHTML(id, way) {
     const S = typeof tacticStack === "function" ? tacticStack(id, way) : null;

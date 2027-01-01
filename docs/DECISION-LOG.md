@@ -12,6 +12,14 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — The next four: energy seen coming in, a page after a battle, cards that fill up, a tip on each element's tag
+- **Asked for:** of a list of twelve, "All first 4". **Decided by question box, each with a picture** (`../design/ui/next-four/`):
+- **Energy earned:** neither draft as drawn; "take more of a direct route and it kind of lights up the tile and then it lights up the energy bar and fills it up", in the element's colours.
+- **After a battle:** "2A: full page (Recommended)". **Supersedes** the 2026-11-18 answer against a panel with a CONTINUE button, which the question named.
+- **STACKER cards:** "A: picture fills (Recommended)". It settles where the gauge lives.
+- **The lesson on the tags:** "B: a small tip", with GOT IT and SHOW ME, not the Crystal's words.
+- **No rule changed.** **Status:** implemented in build `2027-01-01aa`, on the branch `claude/friendly-thompson-w581x0`. `UI-STYLE.md`, `CARD-WORDS.md` §4c.
+
 ### 2027-01-01 — How each of the other ten elements earns its energy is shown on the battle screen
 - **Decided by question box, of the second drafts:** "Yes, on every tile" (a tag in the word SPEED's place); "Only when it can happen" (the changes on the screen); "Build all ten"; the robots' side "Yes, the same", what is in a robot's hand staying hidden.
 - **Why:** the owner: "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI".
