@@ -10,7 +10,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2027-01-01, the PLAYTEST codes** (`CODES.md`; build `2027-01-01p`): their squads and cards (the agent's picks); whether they are taken out, or locked, before strangers play (their cards can be sold and had again).
 
-**Open 2027-01-01, combos and jobs that pay energy** (`INSTINCT-BATTLES.md` §9.53; build `2027-01-01m`): GROUND's job since `2027-01-01m` is a hit taken and the same hex kept (23% of its rounds measured, every other element 0 to 8%, by simulated players who plan for none of it): still too easy? The names (PINS, UNMOVED and the rest); what FIRE's job counts, no card burning out of the pile but WRECKING BALL; earned energy staying on its follower for one more planning. **The robots plan for theirs since `2027-01-01r`** (`FACILITY-CIRCUIT.md` §4): are they a fair fight now, and is it clear when one sets a combo up? The cards each robot got for it, and when it leans to its job, are the agent's. **TOXIC's job** all but never pays, for either side: one card dumped in place of two (about 10% of its rounds, by the robot's count)? **The Fire Carrier** may now be too hard (29% of 40 simulated battles won, 51% before).
+**Open 2027-01-01, combos and jobs that pay energy** (`INSTINCT-BATTLES.md` §9.53; build `2027-01-01m`): GROUND's job since `2027-01-01m` is a hit taken and the same hex kept (23% of its rounds measured, every other element 0 to 8%, by simulated players who plan for none of it): still too easy? The names (PINS, UNMOVED and the rest); what FIRE's job counts, no card burning out of the pile but WRECKING BALL; earned energy staying on its follower for one more planning. **The robots plan for theirs since `2027-01-01t`** (`FACILITY-CIRCUIT.md` §4): are they a fair fight now, and is it clear when one sets a combo up? The cards each robot got for it, and when it leans to its job, are the agent's. **TOXIC's job** all but never pays, for either side: one card dumped in place of two (about 10% of its rounds, by the robot's count)? **The Fire Carrier** may now be too hard (29% of 40 simulated battles won, 51% before).
 
 **Open 2027-01-01, SETUP and the montage** (`INSTINCT-BATTLES.md` §9.52, `BATTLE-LOOK.md` §13; build `2027-01-01e`): the agent's choices to confirm: the robot goes first in round 1; QUAKE, CRUSHING TIDE, TREMOR STEP, STALK and SMOKE STEP stay in the planning; a SETUP card cannot be taken back; no SETUP in the two taught battles; the montage's times and looks. To see on an iPad: whether it stays smooth, and whether two seconds is right after a few battles. Cards' prices were not measured again under SETUP.
 
@@ -1952,3 +1952,8 @@ The word to build the nine moves and the eight new cards, and the open points th
 
 ## A card played, and who plays it (2027-01-01, build `2027-01-01i`; `BATTLE-LOOK.md` §14)
 - The eleven rivals' poses are the agent's: any to change? Is a tap for every ACTION card, yours and theirs, too many over a long battle? How smooth is it on a real iPad?
+
+## A card played, polished (2027-01-01; `BATTLE-LOOK.md` §14b; on the branch, not stamped)
+- Should MOVE be two archetypes on the cards themselves too (MOVE your own, SHOVE the enemy's)? It would change the cards' frames and what earns Instinct; only the picture tells them apart now.
+- Should REFRESH, SMOKE BOMB and HAMMERED IN have a play style, and so a live picture?
+- Is it smooth on the owner's iPad: the living scene, the live picture and the robot at once?

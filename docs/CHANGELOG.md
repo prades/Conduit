@@ -4,13 +4,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01r` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01p`; not on main) · THE ROBOTS PLAN AROUND THEIR COMBOS
+### Build `2027-01-01t` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01q`; it was `r` on the branch; not on main) · THE ROBOTS PLAN AROUND THEIR COMBOS
 - **The owner:** "Make the robots plan around their combos". Until now a robot earned energy from a combo or a job only by accident.
 - **ELECTRIC, ICE and METAL** finish a combo that is ready first, and set one up when none is: one form puts SOAKED or SLOWED on, a teammate goes for the same target. The banner says SETS UP CONDUCTS (CHILLS, PINS) as it strikes. Nobody on their side could put that status on, so each got a card that does (RIPTIDE, SPLASH, PIERCE, TREMOR STEP), one for one, in the DOUBLE EIGHT deck too from the arena's second stage.
 - **The others lean to their job:** FIRE burns the card it plays, BLOOM heals a teammate sooner, CORE blocks with a form that can strike nobody, GROUND stands its ground under a hit, ROCK puts two cards on one form, FLUX pulls, swaps and shoves sooner, TOXIC pairs its dumping cards, WATER brings cards back sooner. Each robot keeps its own style.
 - **A fault mended:** the game forgot how a robot played a card, so FIRE's burned cards never paid it, and ROCK's burned ones did.
 - **Measured** over 660 simulated battles before and after: you win 51.7%, then 50.9%. `INSTINCT-BATTLES.md` §9.53.
 - `js/combos.js` `COMBO_PLAN`, `js/circuitcards.js`; `tests/combos.js` (the robots' group). When each robot does what, and its cards, are the agent's, provisional. `FACILITY-CIRCUIT.md` §4.
+
+### Build `2027-01-01q` · branch `claude/element-chart` (over main's `2027-01-01p`; to main on the owner's "Push it once the tests pass", 2027-01-01)
+
+**A card played, polished** (`BATTLE-LOOK.md` §14b). Every rival has two acts of its own, a strike and a gathering; the player stays upright and nearly still while his screen types the card's name, shows the play style's symbol and, for an attack, makes red faces; the scenes behind move and answer the blow, GROUND a desert, ROCK a slate canyon, HARVEST a gem mine, TEAM a strip for each follower; beside them a live 3D picture at an angle shows what the card does with the battle's own creatures, and flips round on each beat. MOVE (your own) and SHOVE (the enemy's) told apart in the picture. Fixed: SIR SALVAGE's halberd coming off his hand as he comes in; no blur in the still scenes (`tests/effects.js`, a failure of build `2027-01-01l`'s full run).
 
 ### Build `2027-01-01p` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01n`; it was `n` on the branch) · THE PLAYTEST CODES: A SQUAD AND A DECK TO TEST WITH
 - **Type PLAYTEST** in REDEEM A CODE on the cards screen: three evolved followers join your squad and **TEST DECK**, 30 cards made for them, is put in use. **PLAYTEST 2, 3 and 4** give the other three squads; between them every element is there (the owner, 2027-01-01: "Make a code that I can redeem that gives me a deck [...]"; "Give me some followers that also are added to my roster and onto my squad").
