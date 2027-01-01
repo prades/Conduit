@@ -475,7 +475,9 @@ function techRubbleApply(o) {
     for (const r of _techRubbles()) { const n = o && Number.isFinite(o[r.id]) ? Math.max(0, Math.min(TECH_AB.drill.hits, o[r.id] | 0)) : 0; if (n) _fp.rubbleHits[r.id] = n; if (n >= TECH_AB.drill.hits) { _techChokeOpen(r); _techRocksOut(r, true); } }
 }
 // a CHOKE drilled through (rubble with a `solid`): the solid that filled the passage's mouth is taken out of the way for good (js/facilityplay.js facilitySolidOpen); nothing for rubble against a wall
-function _techChokeOpen(r) { return !!(r && r.solid && typeof facilitySolidOpen === "function" && facilitySolidOpen(r.solid)); }
+function _techChokeOpen(r) { const was = !!(r && r.solid && typeof facilitySolidOpen === "function" && facilitySolidOpen(r.solid)); _techChokeLook(r); return was; }
+// its look once open, where the solid is a prop with states (THE SEWER KIT's rubble heap, the Underground's: `cleared`): a prop's state is not saved (js/propsprites.js), so it is set again whenever it is not
+function _techChokeLook(r) { if (!r || !r.solid || typeof facilityPropStates !== "function" || typeof facilityPropStateSet !== "function") return false; if (facilityPropStates(r.solid).indexOf("cleared") < 0 || facilityPropState(r.solid) === "cleared") return false; return facilityPropStateSet(r.solid, "cleared"); }
 // can this technician get to the rubble's work spot from where it stands? A choke drilled from INSIDE has its work spot in the pocket: from the ledge the order is refused, and says how to get in
 function _techCanReach(f, r) { const wc = _techComp(r.work[0], r.work[1]), fc = _techComp(f.x, f.y); return wc === undefined || fc === wc; }
 // where its rocks lie: in front of it, round the spot the technician drills from
@@ -592,6 +594,7 @@ function _techRubbleNotices() {
     if (typeof player === "undefined") return;
     if (!_fp.rubbleNear) _fp.rubbleNear = new Set();
     for (const r of _techRubbles()) {
+        if (r.solid && techRubbleOpen(r)) _techChokeLook(r);   /* (an open choke's heap shown cleared: above) */
         const near = Math.hypot(r.at[0] - player.x, r.at[1] - player.y) <= TECH_AB.drill.near;
         if (near && !_fp.rubbleNear.has(r.id)) { _fp.rubbleNear.add(r.id); if (!techRubbleOpen(r)) _techSay(r.say ? "✹ " + r.say : r.inside ? "✹ A COLLAPSED TUNNEL · ITS CHOKE IS DRILLED FROM INSIDE: A FIRE TECHNICIAN LAUNCHED IN CAN OPEN IT" : r.solid ? "✹ A COLLAPSED TUNNEL, CHOKED WITH RUBBLE · A FIRE TECHNICIAN CAN DRILL IT THROUGH FROM HERE: PRESS AND HOLD IT" : "✹ RUBBLE IN THE ROCK · A FIRE TECHNICIAN CAN DRILL IT: PRESS AND HOLD IT", "#ff9a4a"); }
         else if (!near) _fp.rubbleNear.delete(r.id);
