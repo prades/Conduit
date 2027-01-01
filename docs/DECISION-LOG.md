@@ -15,6 +15,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2027-01-01 — GRAFT's story changed; the lair's crystals are fakes
 - **The owner:** of the lair's glowing crystals, "Those are fake crystals lol"; of GRAFT's, "Change grafts story".
 - **By question box:** GRAFT a walking greenhouse; burned-out cards from the channel in place of crystals; the one vial made from them; no secret; a fight whose eggs evolve mid-battle.
+- **The body:** "C", THE SNAIL, of three drafts (`../design/robots/graft-drafts.png`).
 - **Refused:** GRAFT as the Crystal's old designer, thrown out ("drop it graph did not do that").
 - **Supersedes:** the patchwork look, the channel crystals and their secret, SPLICE, the breeder's past.
 - **Status:** decided in part, nothing built. `FACILITY-CIRCUIT.md` §0, GRAFT'S STORY CHANGED.

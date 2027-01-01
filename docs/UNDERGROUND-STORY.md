@@ -37,7 +37,7 @@ Each is **a robot**, **banned from the Crystal's Circuit for the very trick it s
 | | SNARE | SURGE | GRAFT |
 |---|---|---|---|
 | **Class held** | none (the Gambler until 2026-12-29) | Technomancer | Mutator |
-| **Look** | a tank in fake army camo, bald, with a mullet of silver ribbons and a periscope (2026-12-29; `FACILITY-CIRCUIT.md` §0.L) | a jittery robot with a coil on its head | a walking greenhouse: a glass dome of plants and eggs on its back, always misting (2027-01-01; it was a patchwork of creature parts) |
+| **Look** | a tank in fake army camo, bald, with a mullet of silver ribbons and a periscope (2026-12-29; `FACILITY-CIRCUIT.md` §0.L) | a jittery robot with a coil on its head | a walking greenhouse, a snail whose shell is a glass dome of plants and eggs, two shower heads for feelers, always misting (the owner picked C of three drafts, `../design/robots/graft-drafts.png`; 2027-01-01; it was a patchwork of creature parts) |
 | **Manner** | quiet, never looks at you | loud and reckless | cool, outgoing, an open book; collects burned-out cards from the channel (2027-01-01) |
 | **Wants** | "to win chips within the new league rules" | the crowd's love; every fight a show | to learn how to grow followers to their max potential |
 | **Habit** | none | sparks when excited: lights flicker, its coil crackles | keeps offering to "improve" your followers, a little too eagerly |
