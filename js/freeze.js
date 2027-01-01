@@ -84,7 +84,7 @@ function _fzTies(R) {
         h += '<path d="M' + [(a.left + a.width / 2 - r0.left) / z, (a.bottom - r0.top) / z - 2].map(v => v.toFixed(1)).join() + "L" + [(b.left + b.width / 2 - r0.left) / z, (b.top - r0.top + up) / z + 2].map(v => v.toFixed(1)).join() + '"/>'; });
     R.insertAdjacentHTML("beforeend", '<svg class="fz-tie" aria-hidden="true">' + h + "</svg>");
 }
-function _fzTiles(on) {   // FREEZE on the tile of each ICE creature of yours that may still freeze one
-    if (!_cf || !_cf.el) return; for (const c of _cf.el.querySelectorAll(".cf-squad .cf-chip.un:not(.un-you)")) { const u = _cfChipUnit(c), may = on && !!u && u.element === "ice" && _cbAlive(u) && !freezeUsed(u); let b = c.querySelector(":scope > .un-frb");
+function _fzTiles(on) {   // FREEZE on the tile of each ICE creature of yours that may still freeze one (every element has its tag there now, js/elementseen.js, and ICE's is one of them: this one only without it)
+    if (!_cf || !_cf.el) return; if (typeof elSeenOn === "function" && elSeenOn()) on = false; for (const c of _cf.el.querySelectorAll(".cf-squad .cf-chip.un:not(.un-you)")) { const u = _cfChipUnit(c), may = on && !!u && u.element === "ice" && _cbAlive(u) && !freezeUsed(u); let b = c.querySelector(":scope > .un-frb");
         if (!may) { if (b) b.remove(); continue; } if (b) continue; b = document.createElement("i"); b.className = "un-frb"; b.innerHTML = (typeof iconSVG === "function" ? iconSVG("ice", "#04324a", 11) : "") + "<b>FREEZE</b>"; c.appendChild(b); }
 }

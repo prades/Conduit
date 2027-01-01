@@ -4,6 +4,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `2027-01-01y` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01x`; not on main) · HOW EACH ELEMENT EARNS ITS ENERGY, ON THE SCREEN
+- **The owner:** "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI"; of the second drafts: "Yes, on every tile", "Only when it can happen", "Build all ten", the robots' side "Yes, the same". No rule changed.
+- **A tag on every creature's tile**, both sides, where the word SPEED was (the green, yellow and orange notches stay): BURN, DUMP 0/2, RECYCLE, LOAD 0/2, COMBO, BLOCK, STAND, MOVE ONE, HEAL, FREEZE. It counts as you plan, beats when a combo is ready, and says EARNED once it has paid this round.
+- **On your cards:** a tab on each card that would do it for a creature that may still earn.
+- **On the discard piles:** slime in the enemy's (TOXIC), water or stone in your own (WATER, ROCK).
+- **On the health bars:** flowers over how much a BLOOM creature must heal.
+- **On the field, in 3D:** a round shield about a CORE creature that blocks, cracked ground under a GROUND one that stays, nails round a SLOWED enemy, a live wire to a SOAKED one, and a hole where a FLUX push will land, with what each pays in words while you plan.
+- **The ? button** has a label for the tags: EARN ENERGY.
+- **Files:** `js/elementseen.js`, `view3d/elementmarks.js` (new), `js/battleui.js`, `js/combos.js` (`comboCardN`), `js/cardbattle.js`, `js/freeze.js`, `js/battleguide.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `tools/view3d.js`, `game.html`, `img/fx/pile-*.png`, `design/ui/element-materials/bake-piles.js`; `tests/elementseen.js` (new), `tests/freeze.js`.
+- **Verified:** the 21 suites this touches, all passing (`tests/uniform.js` now measures a name's letters against the tag that stands where the word SPEED did); real screens looked at in both iPad sizes. The full run had not finished when this was written. **Not verified:** a real iPad.
+
 ### Build `2027-01-01x` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01v`; it was `v`, then `w` on the branch; on main on the owner's "Push", 2027-01-01) · ICE CREATURES FREEZE A CARD
 - **FREEZE** (the owner: "ice followers in general could just be able to freeze a card and they don't have that energy creation ability"): each ICE creature standing puts one card of your hand on ice a turn, free, and still moves and attacks. Each frozen card is held by its own ICE energy in your bank; from the next turn it comes back for 1 less. Before, only cards (COLD CASE and the like) could do it.
 - **CHILLS pays no energy** ("Lose the energy only"): ICE on a SOAKED enemy still hits 25% harder and uses the status up.

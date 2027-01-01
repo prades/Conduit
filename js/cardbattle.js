@@ -1660,6 +1660,7 @@ function cardBattleReticles() {
     const V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.screenNow === "function" ? VIEW3D.view : null, pulse = 3 * Math.sin(_cbF() * 0.15);
     if (V && !(typeof view3dBattleFloorDrawn === "function" && view3dBattleFloorDrawn())) cardBattleFloorDraw(V);   // (the floor's lit hexes: in the 3D view's floor layer, under the bodies, js/view3d.js; here over the picture only where it could not)
     _cbStateDraw(V);   // (who blocks, who charges: on their bodies, every frame of the battle)
+    if (typeof elSeenDraw === "function") elSeenDraw(V);   // (what each element's mark on the field is worth, in words: js/elementseen.js)
     _cbMoveGhostFallbackDraw(V);   // (THE MOVE PREVIEW's glass silhouette where the view has no body to ghost, 2026-12-23)
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = "#ff4a3a"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.globalAlpha = 0.9;
     for (const a of _cb.foes) {

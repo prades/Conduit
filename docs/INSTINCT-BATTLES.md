@@ -1333,6 +1333,8 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 "I don't think every single element should be aggressive"; of the split: "There should also be some that are like it's about putting cards in your enemies discard or your discard and then it's about attacking or it's about harvesting
 and then it's about attacking [...] you don't need to have the card that amplify the attacks necessarily". The plan picked: "More discard elements", and for a job "Only the energy".
 
+**On the screen since build `2027-01-01y`:** each element's way is a tag on its creature's tile, and a change where it happens (`UI-STYLE.md`, each element on the battle screen).
+
 **The rules.** Each element has **one** way to earn **1 energy of its own element**, which lands on the follower that earned it:
 
 | | Element | What it does |

@@ -78,18 +78,20 @@ function comboJob(u, key, n, late) {   // u did `n` of its element's job
 }
 function comboJobBy(u, key, n) { return comboJob((typeof _cbFrom === "function" && _cbFrom(u)) || u, key, n); }
 function comboHeal(t, got, source) { const u = source && source.isPlayer ? null : source; if (!(got > 0) || !u || u === t || typeof u !== "object" || u.element !== "blossom" || !(t.maxHealth > 0) || _cb.phase !== "on" || _coMine(u) !== _coMine(t)) return; comboJob(u, "heal", got / t.maxHealth / COMBO.heal); }   // (js/combat.js healUnit)
-function comboPush(q) { const u = q && q.job; if (u && u !== q.t && q.k > 0) comboJob(u, "move", 1); }   // (js/cardbattle.js _cbPushes: one that really moved)
+function comboPush(q) { const u = q && q.job; if (u && u !== q.t && q.k > 0) { if (typeof elSeenHole === "function") elSeenHole(u, q.x, q.y); comboJob(u, "move", 1); } }   // (js/cardbattle.js _cbPushes: one that really moved)
 function comboWho() { const T = _cb.turn; return _cb.jobBy || (T ? (T.who === "act" ? T.f : T.who === "foe" ? T.a : null) : null) || null; }   // (whose doing a push is, as it is asked for)
 function comboCard(f, fn) {   // a card played on f does its work (js/cardbattle.js _cbTcPlace; js/circuitcards.js circuitSetupPlay, _ccSlot0): whose it is, and who trades places by it
     const was = _cb.jobBy, at = f && f.element === "flux" && comboOn() && !_cb.asking ? new Map(_cb.slots) : null; _cb.jobBy = f || null; let out; try { out = fn(); } finally { _cb.jobBy = was; }
-    if (at && _cb.phase === "on") for (const [u, q] of _cb.slots) { const p = at.get(u); if (p && u !== f && (Math.abs(p.x - q.x) > 1e-6 || Math.abs(p.y - q.y) > 1e-6)) { comboJob(f, "move", 1); break; } }   // (SWAP, PHASE SWAP: they stand elsewhere at once)
+    if (at && _cb.phase === "on") for (const [u, q] of _cb.slots) { const p = at.get(u); if (p && u !== f && (Math.abs(p.x - q.x) > 1e-6 || Math.abs(p.y - q.y) > 1e-6)) { if (typeof elSeenHole === "function") elSeenHole(f, q.x, q.y); comboJob(f, "move", 1); break; } }   // (SWAP, PHASE SWAP: they stand elsewhere at once)
     return out;
 }
 function comboPlayed() {   // END TURN (js/cardbattle.js _cbSpeedStart): the cards placed and staying, yours and the robot's, before anybody acts: what ROCK put in the pile, what FIRE burned
     const P = _cb.coPicked || []; _cb.coPicked = null; if (!comboOn()) return; for (const f of P) comboJob(f, "back", 1);   // (a card it RECYCLED, picked by hand)
-    for (const H of [_cb, _cb.rob]) if (H && H.tc) for (const c of cardRound(H).slice()) { const f = c.f, C = CARD_CHANCE[c.id]; if (!f || !C || (f.element !== "rock" && f.element !== "fire")) continue;
-        const gone = cardPlayBurns(c.id, c.way), fed = C.feed || C.burnHand ? 1 : 0;
-        if (f.element === "rock") comboJob(f, "pile", (gone || c.way === "refill" ? 0 : 1) + (fed && C.toPile ? 1 : 0)); else comboJob(f, "burn", (gone ? 1 : 0) + (fed && !C.toPile ? 1 : 0) + (C.wreck ? 1 : 0)); }
+    for (const H of [_cb, _cb.rob]) if (H && H.tc) for (const c of cardRound(H).slice()) { const f = c.f; if (!f || !CARD_CHANCE[c.id] || (f.element !== "rock" && f.element !== "fire")) continue; comboJob(f, f.element === "rock" ? "pile" : "burn", comboCardN(f.element, c.id, c.way)); }
+}
+function comboCardN(el, id, way) {   // what one card played counts for, of ROCK's job or FIRE's: what it puts in the pile, what it burns (js/elementseen.js tells it beforehand)
+    const C = CARD_CHANCE[id]; if (!C) return 0; const gone = cardPlayBurns(id, way), fed = C.feed || C.burnHand ? 1 : 0;
+    return el === "rock" ? (gone || way === "refill" ? 0 : 1) + (fed && C.toPile ? 1 : 0) : el === "fire" ? (gone ? 1 : 0) + (fed && !C.toPile ? 1 : 0) + (C.wreck ? 1 : 0) : 0;
 }
 function comboRoundStart() { _cb.combo = null; _cb.stood = new Map(); _cb.stoodHit = new Set(); for (const u of _cbSquad().concat(_cb.foes || [])) { const s = u && u.element === "ground" ? _cb.slots.get(u) : null; if (s) _cb.stood.set(u, s.x + "," + s.y); } }   // (a round begins: where each GROUND one stands)
 function comboHurt(t, src) { if (!_cb.stoodHit || !t || t.element !== "ground" || _cb.phase !== "on") return; const s = typeof hitSource === "function" ? hitSource(src) : src; if (s && s !== t && _coMine(t) !== (_coMine(s) || s === player)) _cb.stoodHit.add(t); }   // (js/helpers.js applyDamage: an enemy's hit that did damage)

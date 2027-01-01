@@ -513,6 +513,7 @@ const GAMEVIEW = (function () {
   const HITS = battleImpactsMake(scene, (x, y) => GM.liftPx(x, y) / UPX);   // (A BLOW LANDS, SEEN: view3d/impacts.js)
   const PINS = battlePinsMake(scene, (x, y) => GM.liftPx(x, y) / UPX), pinShown = u => shown.has(u);   // (AN ENEMY'S PIN, rising from behind it to its label: view3d/fields.js battlePinsMake)
   const LOOKS = statusLooksMake(scene, (x, z) => GM.liftPx(x, z) / UPX, LOW ? h => LOW.wrap(h) : null), looksMask = u => GM.statusMask(u), looksBody = u => live.get(u);   // (STATUS LOOKS: each status a body carries, drawn on it, in a battle or out of one: view3d/statuses.js; docs/EFFECTS.md §3b)
+  const ELM = elementMarksMake(scene, (x, z) => GM.liftPx(x, z) / UPX, b => LOOKS.sizeOf(b));   // (HOW EACH ELEMENT EARNS, on the field: a blocking CORE creature's shield, nails, a live wire, cracked ground, a hole: view3d/elementmarks.js)
   // DIM EVERYTHING ELSE (js/montage.js battleSpot: the attacker, the one it strikes, how dark): where the two stand in the picture, given to the pass over the screen
   const SP = new T.Vector3(); function spotStep() { const S = battling() ? GM.battleSpot : null; if (!S) { CORE.dim(null); return; }
     const at = (q, up) => { SP.set(q.x, GM.liftPx(q.x, q.y) / UPX + up, q.y).project(cam); return [(SP.x + 1) / 2, (SP.y + 1) / 2]; }, a = at(S.a, 0.45), b = at(S.b, 0.45), c = at(S.b, 1.45); CORE.dim(a, b, Math.max(0.05, Math.abs(c[1] - b[1]) * S.r), S.k); }
@@ -875,6 +876,7 @@ const GAMEVIEW = (function () {
     stats.ghosts = moveGhosts(battling() ? GM.movePreviews : null, f0);   // THE MOVE PREVIEW's hologram ribbon + glass ghost on their destination hexes (above)
     stats.pins = PINS.step(battling() ? GM.battlePins : null, pinShown);   // (each enemy's pin, from behind it up to its name and health: view3d/fields.js battlePinsMake; js/cardbattle.js cardBattlePins)
     stats.statuses = LOOKS.step(shown, looksMask, looksBody, f0, cam, GM.comboFlashes);   // (the statuses on their bodies: view3d/statuses.js; after the faints, so a body put away this frame is its own colour again)
+    stats.elements = ELM.step(battling() ? GM.elementMarks : null, f0, looksBody, cam);   // (view3d/elementmarks.js)
     if (noPic) { cullStep(); stale = true; snap = false; stats.frames++; stats.dry = (stats.dry || 0) + 1; stats.bodies = shown.size; stats.fx3d = ATT.stats; stats.ms = performance.now() - t0; dryParts(); return; }   // (a frame with no picture: above)
     if (LOW && stats.frames % 30 === 0) LOW.wrap(scene);   // (THE LOW CAMERA: whatever was made since, an attack's effect, bent too)
     const bat = battling() || holding(), fx = bat ? (CORE.floorOK() ? marks(floorMarks, true) : null) : turning() || (LOW && !CORE.depthOK) ? null : marks(floorMarks, false); stats.bfloor = bat && CORE.floorOK();   // (a battle's: laid as the screen is, the camera turning or not; THE LOW CAMERA too, its picture where screenNow has it)
@@ -929,7 +931,7 @@ const GAMEVIEW = (function () {
       for (const e of L) { if (!e.G.g.visible) continue; if (ry < e.top + e.G.g.position.y - dr - 0.02) return true; } }
     return false; }
   return {
-    stats, state, world, camera: cam, core: CORE, attacks: ATT, looks: LOOKS, low: LOW, marksK: LOW ? MARKS_K : 1, lowCut: LOW_CUT,
+    stats, state, world, camera: cam, core: CORE, attacks: ATT, looks: LOOKS, elements: ELM, low: LOW, marksK: LOW ? MARKS_K : 1, lowCut: LOW_CUT,
     // THE LOW CAMERA: is a thing at (x, y) of the world, up tiles over its floor, of room rm (or null), not to be drawn in 2D? Under the horizon, past the visible distance (another room's sooner),
     // or behind a standing wall from the camera as the last frame placed it. False without the low camera or in a card battle (today's camera: the 2D as ever)
     hides(x, y, up, rm) { if (!LOW || !LOW.k()) return false; const h = GM.liftPx(x, y) / UPX; return LOW.below(x, h, y, up || 0) || LOW.far(x, y, rm) || lowOccluded(x, y, h + (up || 0)); },
