@@ -115,7 +115,7 @@ function view3dCarrier(T, acc, style) {
   let last = 0, go = 0; const tick = (f, walked) => { const w = walked || 0, sp = Math.min(1, Math.max(0, w - last) / 0.012); last = w; go += (sp - go) * 0.08; gait.tick(f, w, go); tip.scale.setScalar(1 + Math.max(0, Math.sin(f / 26)) * 0.25);
     const u = f % 420 / 60, tw = u < 1.6 ? Math.sin(u / 1.6 * PI) : 0; arm.rotation.x = tw * 0.22 + Math.sin(f / 70) * 0.02; fore.rotation.x = -tw * 0.35; dish.rotation.y = Math.sin(f / 95) * 0.5; for (const c of cores) c.rotation.y = f / 40; };   // (the arm flexes every seven seconds, the dish looks about)
   setFull(3); tick(0, 0);
-  return { holder, cores: cores.concat(hoops, lamps, rings), setFull, tick, warp: gait.warp, moving: gait.moving.concat([rig, tip, arm, fore, dish], nests), cases, peek };
+  return { holder, cores: cores.concat(hoops, lamps, rings), setFull, tick, warp: gait.warp, moving: gait.moving.concat([rig, tip, arm, fore, dish], nests), cases, peek, parts: { arm, fore, dish, n0: nests[0], n1: nests[1], n2: nests[2] } };   // (parts: its joints by name, js/cardacts.js)
 }
 // A LITTLE ONE LOOKS OUT (the owner, 2026-12-29: "they do need to have a unevolved follower pop out of his little 3 cases up top, and then kind of look, [...] investigate around curiously at the battle,
 // and then hop back inside the thing"; "the followers need to actually pop out of the casings"): in a battle with a Carrier, every so often one of the three followers sat in its sockets wakes: its
@@ -255,7 +255,7 @@ function view3dToasty(T, acc) {
       p.position.set((i - 1) * 0.13 + Math.sin((f + i * 30) / 16) * 0.03, 0.66 + st * 0.3, -0.05 + i * 0.08);
       const sc = 0.5 + st * 1.0; p.scale.set(sc, sc * 0.8, sc); p.material.opacity = 0.2 * (1 - st); }); };
   tick(0);
-  return { holder, cores, setFull, tick };
+  return { holder, cores, setFull, tick, parts: { lever } };
 }
 
 // SUDS, THE WATER ROBOT, A SUBMARINE (the owner, 2026-12-26: "suds is the scariest thing I've ever seen in my life. Can you please change him and make him look really cool? [...] he needs to look like something from
@@ -311,7 +311,7 @@ function view3dSuds(T, acc) {
   const setFull = n => { for (const c of cores) c.material = n > 0 ? warm : off; };
   const tick = f => { b.position.y = 0.43 + Math.sin(f / 34) * 0.018; b.rotation.z = Math.sin(f / 47) * 0.02; pr.rotation.z = f * 0.2; peri.rotation.y = Math.sin(f / 60) * 0.9; arm.rotation.y = Math.sin(f / 41) * 0.2; bub(f); };
   tick(0);
-  return { holder, cores, setFull, tick, moving };
+  return { holder, cores, setFull, tick, moving, parts: { arm, peri, prop: pr } };
 }
 
 // GRAVEL, THE ROCK ROBOT (docs/ROCK-LINE.md §9; the owner, 2026-12-26: "ROCK Carrier: a body of his own"; "industrial beaten look", "no eyes", "too cartoony", "not rocky enough" of the first drafts; round 3's
@@ -370,5 +370,5 @@ function view3dGravel(T, acc) {   // (its colours lighter than the draft's: the 
   let last = null, go = 0; const tick = (f, walked) => { const w = walked || 0, moved = last != null && Math.abs(w - last) > 1e-4; last = w; go += ((moved ? 1 : 0) - go) * 0.15; const st = Math.sin(w * 5.2) * go, t = f / 46, chew = f % 320 < 170, sh = chew ? Math.sin(f * 1.9) * 0.0035 : 0;
     body.position.y = 0.34 - Math.abs(Math.sin(t)) * 0.012 + sh - Math.abs(st) * 0.012; body.rotation.z = Math.sin(t) * 0.022 * (1 - go) + st * 0.045; body.rotation.x = Math.sin(t * 0.5) * 0.015; legs.forEach((g, i) => { const q = i ? st : -st; g.rotation.x = q * 0.32; g.position.y = 0.31 + Math.max(0, q) * 0.035; });
     arms.forEach((g, i) => { g.rotation.x = (i ? 0.12 : -0.05) + Math.sin(t + i * 1.4) * 0.07 + (i ? -st : st) * 0.2; }); const turn = chew ? (f % 320) * 0.08 : 0; R.forEach((g, i) => { g.rotation.x = (i ? -1 : 1) * turn; }); };
-  tick(0); return { holder, cores, setFull, tick, moving: [body, ...legs, ...arms, ...R] };
+  tick(0); return { holder, cores, setFull, tick, moving: [body, ...legs, ...arms, ...R], parts: { armL: arms[0], armR: arms[1], legL: legs[0], legR: legs[1], m0: R[0], m1: R[1] } };
 }

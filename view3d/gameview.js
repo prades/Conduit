@@ -518,20 +518,22 @@ const GAMEVIEW = (function () {
   // wires (the player's wires' own clock). False: no such body now.
   const acQ = new T.Quaternion(), acE = new T.Euler(0, 0, 0, 'YXZ'), acP = new T.Vector3(), acS = new T.Vector3(), acQ0 = new T.Quaternion(), acV = new T.Vector3();
   const AC_LIT = { gain: 2.0, ink: '#6fc3ff' };   // (the player, dark grey, lit off the dark picture)
-  function actor(u, o) { const b = live.get(u); if (!b || !b.holder || !b.holder.parent) return false; const h = b.holder, hid = [], was = h.visible, you = u === GM.player;
+  function actor(u, o) { const b = live.get(u); if (!b || !b.holder || !b.holder.parent) return false; const h = b.holder, hid = [], moved = [], was = h.visible, you = u === GM.player;
     const keep = c => { if (c === h || c.isLight || c.isCamera) return; if (c.visible) { hid.push(c); c.visible = false; } };
     for (const c of h.parent.children) keep(c); if (h.parent !== scene) for (const c of scene.children) if (c !== h.parent) keep(c);
     if (!b._acAdd) { b._acAdd = []; h.traverse(o => { if (o.material && o.material.blending === T.AdditiveBlending) b._acAdd.push(o); }); } for (const o of b._acAdd) keep(o);   // (light added to a picture: over nothing it is black, OUT OF OFFICE's beam)
     acP.copy(h.position); acS.copy(h.scale); acQ0.copy(h.quaternion);
     try { h.visible = true; const sz = b._acSz || (b._acSz = (() => { if (you) return { c: 2.02, r: 2.35 }; const q = LOOKS.sizeOf(b); return { c: q.h * 0.5, r: Math.max(q.h, q.hl * 2.2, q.hw * 2.2) }; })()), k = acS.x || 1, S = CORE.size(), asp = S.w / Math.max(1, S.h), sq = o.sq || 1;
-      if (you) { pose(b, 0, (o.t || 0) * 8 % 8); if (b.B && b.B.tick) b.B.tick(o.t || 0, o.wires, true); } else if (b.C && b.C.tick) b.C.tick((o.t || 0) * 60, b.walked || 0, u);
+      if (you) { pose(b, 0, (o.t || 0) * 8 % 8); if (b.B && b.B.tick) b.B.tick(o.t || 0, o.wires, true, o.reach, o.screen); } else if (b.C && b.C.tick) b.C.tick((o.t || 0) * 60, b.walked || 0, u);
+      if (b.C && b.C.act && o.dance) b.C.act(o.dance[0], o.dance[1], o.dance[2], o.hips || 0);
+      if (o.j && b.C && b.C.parts) for (const k in o.j) { const p = b.C.parts[k], q = o.j[k]; if (!p) continue; moved.push(p, p.position.x, p.position.y, p.position.z, p.rotation.x, p.rotation.y, p.rotation.z, p.scale.x, p.scale.y, p.scale.z); p.position.x += q.x || 0; p.position.y += q.y || 0; p.position.z += q.z || 0; if (q.at) { acV.fromArray(q.at).applyEuler(p.rotation); p.position.add(acV); } p.rotation.x += q.rx || 0; p.rotation.y += q.ry || 0; p.rotation.z += q.rz || 0; if (q.at) { acV.fromArray(q.at).applyEuler(p.rotation); p.position.sub(acV); } if (q.s) p.scale.multiplyScalar(1 + q.s); }   // (ITS JOINTS, js/cardacts.js: put back after)
       const way = Math.PI / 4 - yaw, cw = Math.atan2(Math.cos(way), Math.sin(way)), cy = acP.y + sz.c * k; acE.set(o.pitch || 0, cw + (o.yaw || 0), o.roll || 0); acQ.setFromEuler(acE); h.quaternion.copy(acQ); h.scale.set(k / Math.sqrt(sq), k * sq, k / Math.sqrt(sq));
       acV.set(0, sz.c * k * sq, 0).applyQuaternion(acQ); h.position.set(acP.x - acV.x, cy + (o.up || 0) - acV.y, acP.z - acV.z);
       const fov = o.fov || 26, low = o.low || 0, d = sz.r * k / (2 * Math.tan(fov / 2 * Math.PI / 180)) * 1.5 / Math.max(0.2, o.z || 1) * Math.max(1, 1 / asp);
       mzCam.fov = fov; mzCam.aspect = asp; mzCam.near = Math.max(0.02, d * 0.06); mzCam.far = d * 6; mzCam.position.set(acP.x + Math.sin(cw) * Math.cos(low) * d, cy - Math.sin(low) * d, acP.z + Math.cos(cw) * Math.cos(low) * d); mzCam.lookAt(acP.x, cy, acP.z);
       mzCam.setViewOffset(S.w, S.h, -(o.x || 0) * S.w / 2, (o.y || 0) * S.h / 2, S.w, S.h); mzCam.updateProjectionMatrix(); mzCam.updateMatrixWorld(true);
       CORE.cutDraw(mzCam, 0.012, you ? AC_LIT : null); stale = true; snap = true; return true;
-    } finally { mzCam.fov = 26; h.position.copy(acP); h.scale.copy(acS); h.quaternion.copy(acQ0); for (const c of hid) c.visible = true; h.visible = was; } }
+    } finally { for (let i = 0; i < moved.length; i += 10) { const p = moved[i]; p.position.set(moved[i + 1], moved[i + 2], moved[i + 3]); p.rotation.set(moved[i + 4], moved[i + 5], moved[i + 6]); p.scale.set(moved[i + 7], moved[i + 8], moved[i + 9]); } mzCam.fov = 26; h.position.copy(acP); h.scale.copy(acS); h.quaternion.copy(acQ0); for (const c of hid) c.visible = true; h.visible = was; } }
   const FAINT = 62, faints = [];
   function faintStart(u, b, f0) { if (!u || !u.dead || !battling() || !b.holder.visible || faints.length >= 12) return false;
     const h = b.holder; faints.push({ b, t0: f0, y: h.position.y, sc: h.scale.x }); return true; }

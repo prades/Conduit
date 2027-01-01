@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01q` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01p`; not on main) · THE WAY TO GRAVEL, SETUP MADE PLAIN
+### Build `2027-01-01r` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01q`; it was `2027-01-01q` on the branch, the letter a card played took; on main on the owner's "Push", 2027-01-01) · THE WAY TO GRAVEL, SETUP MADE PLAIN
 - **The owner:** "Gravel needs yo be accessible thermite borrower doesn't work".
 - **Found:** nobody could reach GRAVEL. The rubble heap across the way into the Underground's East Rubble closed his room, with no way round and nothing to open it.
 - **Fixed:** the heap is rubble a fire Technician drills (THERMITE BURROWER's THERMITE DRILL): walk up to it, DRILL THROUGH on its plate (TAP OR PRESS E), six hits, the way is open for good and the heap shown cleared. `ROCK-LINE.md` §9.
@@ -15,6 +15,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The far haze set aside** (the owner, of seeing far across the map: "It's no big deal"): nothing of it in the game; its notes `design/view3d/far-haze/`.
 - **The full run on `2027-01-01n` as pushed** (198 suites, 32.2 min): 1 failing, `effects` ("no shadowBlur": `js/cardscene.js`, main's own, not this work's).
 - **Verified:** `gravelway` (4 checks, new), `circuittalk` (11), `underground`, `facility`, `facilityplay`, `techlevel1`, `techabilities`, `sewerkit`, `rock`, `circuit` and more, all passing; the plate and the drill with a real pointer in a browser. **Not verified:** on an iPad; a save that was already down there; the black battle seen again in a browser (its cause read from the code and the owner's picture; its fix held by a check of the rule).
+
+### Build `2027-01-01q` · branch `claude/element-chart` (over main's `2027-01-01p`; to main on the owner's "Push it once the tests pass", 2027-01-01)
+
+**A card played, polished** (`BATTLE-LOOK.md` §14b). Every rival has two acts of its own, a strike and a gathering; the player stays upright and nearly still while his screen types the card's name, shows the play style's symbol and, for an attack, makes red faces; the scenes behind move and answer the blow, GROUND a desert, ROCK a slate canyon, HARVEST a gem mine, TEAM a strip for each follower; beside them a live 3D picture at an angle shows what the card does with the battle's own creatures, and flips round on each beat. MOVE (your own) and SHOVE (the enemy's) told apart in the picture. Fixed: SIR SALVAGE's halberd coming off his hand as he comes in; no blur in the still scenes (`tests/effects.js`, a failure of build `2027-01-01l`'s full run).
 
 ### Build `2027-01-01p` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01n`; it was `n` on the branch) · THE PLAYTEST CODES: A SQUAD AND A DECK TO TEST WITH
 - **Type PLAYTEST** in REDEEM A CODE on the cards screen: three evolved followers join your squad and **TEST DECK**, 30 cards made for them, is put in use. **PLAYTEST 2, 3 and 4** give the other three squads; between them every element is there (the owner, 2027-01-01: "Make a code that I can redeem that gives me a deck [...]"; "Give me some followers that also are added to my roster and onto my squad").

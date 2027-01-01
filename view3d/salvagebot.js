@@ -98,5 +98,5 @@ function view3dSalvage(T, acc) {   // (its colours lighter than the draft's: the
   // standing, he breathes, looks about, the lantern sways; walking, he steps, leans on his staff and all he owns swings
   let last = null, go = 0; const tick = (f, walked) => { const w = walked || 0, moved = last != null && Math.abs(w - last) > 1e-4; last = w; go += ((moved ? 1 : 0) - go) * 0.15; const st = Math.sin(w * 5) * go; b.position.y = Math.sin(f / 30) * 0.005 - Math.abs(st) * 0.012; b.rotation.z = st * 0.025; b.rotation.x = go * 0.03;
     hd.rotation.x = Math.sin(f / 43) * 0.03; hd.rotation.y = Math.sin(f / 97) * 0.22 * (1 - go); ln.rotation.z = Math.sin(f / 26) * 0.09 + st * 0.2; ln.rotation.x = -b.rotation.x; fl.scale.x = 1 + Math.sin(f / 5) * 0.06; legs.forEach((g, i) => { g.rotation.x = (i ? st : -st) * 0.42; }); hb.rotation.x = -0.02 + Math.max(0, st) * 0.12; hb.position.y = Math.max(0, st) * 0.05; };
-  tick(0); return { holder, cores, setFull, tick, moving: [b, hd, ln, hb, ...legs] };
+  tick(0); return { holder, cores, setFull, tick, moving: [b, hd, ln, hb, ...legs], parts: { head: hd, lantern: ln, halberd: hb, legL: legs[0], legR: legs[1] } };
 }
