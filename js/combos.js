@@ -95,6 +95,52 @@ function comboRoundStart() { _cb.combo = null; _cb.stood = new Map(); _cb.stoodH
 function comboHurt(t, src) { if (!_cb.stoodHit || !t || t.element !== "ground" || _cb.phase !== "on") return; const s = typeof hitSource === "function" ? hitSource(src) : src; if (s && s !== t && _coMine(t) !== (_coMine(s) || s === player)) _cb.stoodHit.add(t); }   // (js/helpers.js applyDamage: an enemy's hit that did damage)
 function comboRoundEnd() { comboSpend(); if (!comboOn() || !_cb.stood) return; for (const [u, at] of _cb.stood) { const s = _cb.slots.get(u); if (s && s.x + "," + s.y === at && _cb.stoodHit && _cb.stoodHit.has(u)) comboJob(u, "stay", 1, true); } }   // (js/cardbattle.js _cbSpeedEnd, before the energy settles)
 
+// ── A ROBOT PLANS FOR IT (the owner, 2027-01-01: "Make the robots plan around their combos"; docs/INSTINCT-BATTLES.md §9.53) ── until then a robot earned only by accident. Read by its planner (js/circuitcards.js),
+// each robot still in its own style: this only leans a choice the style leaves open, and a robot knows no more than you could see. WHICH AND WHEN THE AGENT'S, PROVISIONAL:
+//   A COMBO READY   a form of ELECTRIC, ICE or METAL goes for the one of yours already carrying its status, when it can strike that one now (each such one of yours by one form: the status is used up)
+//   A COMBO SET UP  none ready: a form that acts for sure before a teammate that can finish puts the status on first (RIPTIDE or PIERCE on the one it hits, SPLASH on the one beside), and that teammate
+//                   goes for it; a status that lasts two turns is put on for the next round when nobody can finish it in this one
+//   A JOB           FIRE: its card OVERLOADED, or CHEAP, so it burns. TOXIC: a second dumping card on the same attack; BAD BATCH by its Technician. WATER: SPRING TIDE and WASH AWAY sooner, by its Technician.
+//                   BLOOM: a teammate healed sooner. CORE: a form that can strike nobody blocks. GROUND: a form that could only walk, and that yours can come at, stands its ground, never two rounds running.
+//                   FLUX: pulls and swaps sooner in SETUP, and SHOVES. ROCK: DUMP TRUCK with nobody to push; two cards on one form, neither burned
+const COMBO_PLAN = { on: true, deck: 6, heal: 0.12, swap: 0.75, pull: 0.5, truck: 3 };   // (deck: cards left in its deck under which FIRE burns no more for the job's sake; heal: what a teammate lacks; swap: the health under which a form swaps out; pull: how good a pull must be, else 1; truck: times DUMP TRUCK's cards its deck must hold)
+function comboPlanOn() { return COMBO_PLAN.on && !!_cb.rob && comboOn(); }
+function comboOwed(a, el) { return comboPlanOn() && !!a && a.element === el && !!COMBO_JOBS[el] && _coFoe(a) && !_coRec(a).paid; }   // (its job, not done yet this round)
+function comboSets(C) { return C && C.attack ? (C.status === "soak" || C.splash ? "soaked" : C.status === "slow" ? "slowed" : null) : null; }   // (the status a card on an attack leaves that a combo finishes)
+function comboAim(R, N, forms, yours) {   // (js/circuitcards.js _ccRoundPlan, its preys chosen, before its blocks)
+    N.finish = new Map(); N.combo = null; if (!comboPlanOn()) return;
+    const can = (a, t) => _cbCanHit(a, t, "basic"), out = a => N.block.has(a) || N.retreat.has(a) || a.stunned > 0 || !!a.frozen || a.asleep > 0, ok = (a, t) => _ccOk(a, yours).indexOf(t) >= 0, own = a => a.role === "sniper" && typeof MAGE_BASIC_COST !== "undefined" ? MAGE_BASIC_COST : 0;   // (own: a Mage pays for its basic hit)
+    const F = N.order.filter(a => COMBO_PAIRS[a.element] && !out(a)), taken = new Set();
+    for (const a of F) { if (N.setter === a || !_ccCan(a, own(a), null)) continue; const L = yours.filter(t => !taken.has(t) && ok(a, t) && comboReady(a, t) && can(a, t)); if (!L.length) continue; const q = N.prey.get(a), t = L.indexOf(q) >= 0 ? q : _ccBest(a, L, forms, u => u.health); taken.add(t); N.finish.set(a, t); N.prey.set(a, t); if (N.hold.delete(a)) N.why.delete(a); }   // (CHANNELER's Mage, holding its saved energy: the hit it pays for pays it back)
+    if (N.saving) return; const hand = R.tc.hand.filter((id, i, H) => comboSets(CARD_CHANCE[id]) && H.indexOf(id) === i); let best = null;
+    for (const a of N.order) { if (out(a) || N.finish.has(a) || N.setter === a) continue;
+        for (const id of hand) { const C = CARD_CHANCE[id], st = comboSets(C); if (!_ccCan(a, _ccCost(a, id), _ccOwn(id), own(a))) continue;
+            for (const b of F) { if (b === a || COMBO_PAIRS[b.element][0] !== st) continue; const now = !N.finish.has(b) && N.setter !== b && N.before(a, b); if (!now && !(C.turns >= 2)) continue;   // (now: strictly faster, no setup counted on across a tie; else a status that lasts is there for the next round)
+                for (const p of yours) { if (!ok(a, p) || !can(a, p)) continue; const hp = _ccHitP(a, p, forms); if (hp < CIRCUIT_PLAN.modP) continue;
+                    for (const t of C.splash ? yours.filter(u => u !== p && _cbHexDist(u, p) <= 1) : [p]) { if (!ok(b, t) || comboReady(b, t)) continue; const fin = now && can(b, t) && _ccCan(a, _ccCost(a, id), _ccOwn(id), own(a) + own(b)) && !(C.push && _cbHexDist(b, t) + C.push > _cbReach(b, t, "basic") + 0.05); if (!fin && !(C.turns >= 2)) continue;   // (pushed, it must still be in the finisher's reach)
+                        const s = (fin ? 0.5 : 0) + hp * _ccHitP(b, t, forms) - _ccCost(a, id) * 0.15 + (N.prey.get(a) === p ? 0.3 : 0) + (N.prey.get(b) === t ? 0.3 : 0) + 0.2 * (1 - t.health / t.maxHealth); if (!best || s > best.s) best = { s, by: a, id, st, hit: p, on: t, fin: b, now: fin }; } } } } }
+    if (!best) return; N.combo = best; N.prey.set(best.by, best.hit); if (best.now) { N.finish.set(best.fin, best.on); N.prey.set(best.fin, best.on); }
+}
+function comboHolds(N, a) { const B = N && N.combo; return B && B.now && B.fin !== a && B.fin.role === "sniper" && typeof MAGE_BASIC_COST !== "undefined" && _ccRob().plays && !_ccRob().plays.has(B.fin) ? MAGE_BASIC_COST : 0; }   // (energy kept for its finisher's hit, a Mage's, till that one plans)
+function comboKeeps(N, a, id, hand) { const B = N && N.combo; return !!B && !B.done && B.id === id && B.by !== a && hand.filter(x => x === id).length < 2; }   // (its setter's card: no other form takes the only one)
+function comboBurnWay(a, id, way, N, afford, play) {   // FIRE: the way that burns the card, once a round for each form that owes it; ROCK: not burned, when it goes beside another card on this form
+    if (way === "over" && play && comboOwed(a, "rock") && (play.mods.some(m => !m.burnt) || _cb.rob.tc.hand.filter(x => x !== id && CARD_CHANCE[x] && CARD_CHANCE[x].attack && _ccCan(a, _ccCost(a, id) + _ccCost(a, x), _ccOwn(x))).length)) return "";
+    const W = typeof cardWays === "function" ? cardWays(id) : null; if (!W || way === null || way === "here" || cardPlayBurns(id, way) || !comboOwed(a, "fire") || (N.fed && N.fed.has(a)) || _cbPileLeft(_cb.rob) < COMBO_PLAN.deck) return way;
+    return W.over && afford(id) >= 0 ? "over" : W.cheap && afford(id, "cheap") >= 0 ? "cheap" : way;
+}
+function comboDumps(a, id, play, hand) {   // TOXIC: this dumping card, on an attack that has one already, or with a second in the hand, does the job
+    const C = CARD_CHANCE[id]; if (!C || !(C.dump > 0) || !C.attack || !comboOwed(a, "toxic")) return false; const had = play.mods.reduce((n, m) => n + (m.C.dump | 0), 0); if (had >= COMBO_JOBS.toxic.n) return false; if (had + C.dump >= COMBO_JOBS.toxic.n) return true;
+    const i = hand.indexOf(id), more = hand.filter((x, k) => k !== i && CARD_CHANCE[x] && CARD_CHANCE[x].attack && CARD_CHANCE[x].dump > 0); return more.length > 0 && _ccCan(a, _ccCost(a, id) + Math.min(...more.map(x => _ccCost(a, x))), _ccOwn(id));
+}
+function comboShoves(N, a, t) { return comboOwed(a, "flux") && !!N.order && N.order.every(b => b === a || N.prey.get(b) !== t || N.before(b, a)); }   // FLUX: a push costs its side nothing once everybody else who goes for that one has struck
+function comboStands(a, yours) {   // GROUND: it could only walk this round, and one of yours can come at it: it stays where it is for the hit, never two rounds running
+    if (!comboOwed(a, "ground") || a._coStood === _coKey() - 1 || a.health < a.maxHealth * CIRCUIT_PLAN.hurt || !yours.some(t => _cbCanHit(t, a, "basic"))) return false; a._coStood = _coKey(); return true;
+}
+function comboGuard(N, forms, yours) {   // CORE: with no block planned, a form that can strike nobody and that a blow a block can stop can reach
+    if (N.block.size || forms.length < 2) return null; const at = a => yours.filter(t => _ccThreat(a, [t]) && !/^(elemental|earthquake)$/.test(dmgFormType(t, "main") || "")).length;
+    return forms.filter(a => comboOwed(a, "core") && !cardBattleBlockTired(a) && _cbFoeBlockP(a) > 0 && !yours.some(t => _cbCanHit(a, t, "basic")) && at(a) > 0).sort((p, q) => at(q) - at(p))[0] || null;
+}
+
 // ── SEEN WHILE YOU PLAN ("Glow on both") ── the enemies that carry a status one of yours can finish, and who can
 let _coHot = { at: -1, foes: new Map(), mine: new Set() };
 function comboHot() {   // { foes: enemy → status, mine: yours that can finish one }: once a frame

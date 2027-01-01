@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01u` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-01t`; to main on the owner's "Push", 2027-01-01) · GRAFT'S GARDEN
+### Build `2027-01-01v` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-01u`; to main on the owner's "Push", 2027-01-01) · GRAFT'S GARDEN
 - **The owner:** "Yes, build GRAFT and his greenhouse lab"; of its place, "the room right next to the casino [...] it should be open. It should be like a mall corner [...] anybody could just step right into is lavish underground garden".
 - **The room beside the Casino is open:** down at the walkways' height, no wall, door or step on its east side and its south-east side, wide steps where THE BRIDGE lands. Its secret door is gone, and the Casino's ledge that led to it. A game saved in the old room loads in the garden.
 - **A garden in it, urban and worn:** a street tree in a concrete planter, a dumpster full of water, beds of crystals sprouting under grow lights on scaffold poles, the rewired console with a boombox on it, an oil drum for a humidifier, his name sprayed on the wall, ivy, a street lamp, bulbs on wires, mist. Drawn three times in a day: "Too Japanese, I want urban" of the first, "Less vibrant not sunflower" of the second, its crystal painting and its hopscotch crossed out by the owner; then "Tree balls": the street tree's round top redrawn as open branches and leaves.
@@ -12,6 +12,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Not built:** his burned-out cards, the vial, his fight.
 - **Files:** `js/graft.js`, `view3d/graftlab.js`, `design/props/models/graftlab.js`, `tests/graft.js` (new); `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js`, `js/facilityplay.js`, `js/facilitysave.js` (a field, `graft`), the view's files. `FACILITY-CIRCUIT.md` §0, GRAFT AS BUILT.
 - **Verified:** `tests/graft.js` (new: every tile of the open sides stepped over both ways, a way in from everywhere near, his whole round, what he says and when, the save and saves from the old room, his body and the pieces light enough), 33 suites it touches, and pictures in a real browser. The garden's room is about 120,000 triangles, the copies for its ink line and shadow counted; a whole frame there is 540,000 to 640,000, against 457,000 in Round Junction. **Not verified:** a real iPad.
+### Build `2027-01-01u` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01t`; it was `r`, then `t` on the branch; on main on the owner's "Push", 2027-01-01) · THE ROBOTS PLAN AROUND THEIR COMBOS
+- **The owner:** "Make the robots plan around their combos". Until now a robot earned energy from a combo or a job only by accident.
+- **ELECTRIC, ICE and METAL** finish a combo that is ready first, and set one up when none is: one form puts SOAKED or SLOWED on, a teammate goes for the same target. The banner says SETS UP CONDUCTS (CHILLS, PINS) as it strikes. Nobody on their side could put that status on, so each got a card that does (RIPTIDE, SPLASH, PIERCE, TREMOR STEP), one for one, in the DOUBLE EIGHT deck too from the arena's second stage.
+- **The others lean to their job:** FIRE burns the card it plays, BLOOM heals a teammate sooner, CORE blocks with a form that can strike nobody, GROUND stands its ground under a hit, ROCK puts two cards on one form, FLUX pulls, swaps and shoves sooner, TOXIC pairs its dumping cards, WATER brings cards back sooner. Each robot keeps its own style.
+- **A fault mended:** the game forgot how a robot played a card, so FIRE's burned cards never paid it, and ROCK's burned ones did.
+- **Measured** over 660 simulated battles before and after: you win 51.7%, then 50.5%. `INSTINCT-BATTLES.md` §9.53.
+- **The full run** (as `r`, before main's `q` was merged: 198 suites, 25.2 min): 4 failing, three of them this build's own deck changes (two deck counts the tests name, and two cards of SIR SALVAGE's with no spoken line: he has one for each now), and `effects`, main's own, gone with `q`. **Merged over main's `q`, as `t`:** the 60 suites it touches, all passing; over main's `t`, as `u`, the touched suites again.
+- `js/combos.js` `COMBO_PLAN`, `js/circuitcards.js`; `tests/combos.js` (the robots' group). When each robot does what, and its cards, are the agent's, provisional. `FACILITY-CIRCUIT.md` §4.
 
 ### Build `2027-01-01t` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01s`; it was `2027-01-01q`, then `r` on the branch; on main on the owner's "Push", 2027-01-01) · THE WAY TO GRAVEL, SETUP MADE PLAIN
 - **The owner:** "Gravel needs yo be accessible thermite borrower doesn't work".
@@ -136,7 +144,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2027-01-01u` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-01t`; to main on the owner's "Push", 2027-01-01) · THE UNDERGROUND BECOMES A LAIR
+### Build `2027-01-01v` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-01u`; to main on the owner's "Push", 2027-01-01) · THE UNDERGROUND BECOMES A LAIR
 - **The owner:** "The idea is to change the olive looking brick to something more a kin to secret underneath lair"; picked "A, CARVED OUT" and "all of it, once the league is built"; "Can you add the rock walls from the arena into the new walls".
 - **The day the league is built, every olive wall of The Underground is carved rock:** the arena's, its layers, its slabs that jut out and its broken tops, in black-violet, with pink and teal crystal glowing in the cracks. The floors are wet flagstones under the same hexes, the curbs, steps and banks violet to match. Until then it is the sewer it was.
 - **Nothing is in a new place:** the rock is cut into the walls, so pipes, lamps and people stand where they stood.
@@ -144,7 +152,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Verified:** the full run with main's `2026-12-29aa` merged in, 191 suites: two failing, the start's (the league's sheet had no preload; fixed, `startup` passes) and `formcards` (now and then, in a battle rule older than this: `OPEN-QUESTIONS.md`, *What you drag in a battle*).
 - **The agent's, PROVISIONAL:** the colours, the crystals and every number (`FACILITY-CIRCUIT.md` §0.L; `view3d/lair.js`; `tests/lair.js`; `design/league/lair.jpg`, the three drafts `design/league/lair-drafts.jpg`).
 
-### Build `2027-01-01u` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-01t`; to main on the owner's "Push", 2027-01-01) · THE LEAGUE TAKES THE POWER
+### Build `2027-01-01v` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-01u`; to main on the owner's "Push", 2027-01-01) · THE LEAGUE TAKES THE POWER
 - **The owner:** "When the new area is constructed, it draws so much power that the lights, dim and flicker in the underground all around except the New area"; "Now the robots need darker sprites for the dark areas".
 - **Once the league's grotto is up, The Underground's lights are low and flutter,** everywhere but Round Junction, which you can see glowing from the channel. As it comes on, the rest goes nearly black for a second, then struggles back.
 - **Robots are as dark as the floor they stand on,** there and in any dark room; their own lamps and screens glow on. The MUD PUPS darken with their water. Your followers stay bright. Battles are lit as before.
@@ -154,7 +162,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The agent's, PROVISIONAL:** `FACILITY-CIRCUIT.md` §0.L, *It takes everyone else's power*.
 - **Files:** `view3d/leaguering.js`, `view3d/gameview.js`, `view3d/mudpups.js`, `design/style-evolution/live/floor.js`; `tests/leaguepower.js`.
 
-### Build `2027-01-01u` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-01t`; to main on the owner's "Push", 2027-01-01) · SIDE QUEST'S OFFER, THE THREE DRAINS AND THE LEAGUE'S GROTTO
+### Build `2027-01-01v` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-01u`; to main on the owner's "Push", 2027-01-01) · SIDE QUEST'S OFFER, THE THREE DRAINS AND THE LEAGUE'S GROTTO
 - **The owner:** Side Quest "asks you basically if you'll help him clean the sewers up and make a underground league"; "GROTTO: yes, that's it"; "Maybe big fake crystal neon fixtures"; "I don't like the colored tiles down here and I don't like the soda cans"; "Sand is awesome".
 - **Beat the big MUD PUP and Side Quest is up on Round Junction's railing,** taking the credit and making his offer. Say no and it stands until you walk out; he calls after you at the door.
 - **Say yes and three drains are blocked,** one each for a Brawler, a Mage and a Technician, in three far rooms. Each gives you a piece of the league to carry back to him.

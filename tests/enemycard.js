@@ -126,7 +126,7 @@ function measure(w, h) {
             return followers; };
         globalThis.__tick = () => { frame = Math.ceil((frame + 1) / TARGET.every) * TARGET.every; targetTick(); };
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };`);
-    ok(run('!!__open'), 'no open spot inside one room (what stands in the next room is not shown, so never aimed at: facilityShowsActor) in the facility to test in');
+    ok(run('!!__open'), 'no open spot inside one room (what stands in the next room is not shown, so never aimed at: facilityShowsActor)');
 
     group('THE TOOL IN THE FACILITY: no ELEMENTS tab');
     check('the tool is the battle controls only: no tab row, no honeycomb, no ELEMENTS (nothing to bring online: every element is); WHO has ALL and the six elements (a phone\'s row; the corners layout has the one ALL button: tests/squadfly.js), then RETREAT, HOLD and COME; on a phone a title and a close button, and a BATTLE pod', () => {

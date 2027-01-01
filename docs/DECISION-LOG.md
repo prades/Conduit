@@ -18,7 +18,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Its look (the owner, of three drawings in the game the same day):** "Too Japanese, I want urban" (the lily pond, lanterns and glowing mushrooms went); "Less vibrant not sunflower" (worn colours, no sunflowers); a painting of a crystal and a hopscotch crossed out on a picture; "Tree balls", the street tree's round top circled (redrawn as open branches and sprays).
 - **Supersedes:** the Purification Chamber as his lab (2026-12-18).
 - **The agent's, provisional:** the sign's name, his words, the layout.
-- **Status:** implemented in build `2027-01-01u`. `FACILITY-CIRCUIT.md` §0, GRAFT AS BUILT; `SEWER-DUNGEON.md` §2.
+- **Status:** implemented in build `2027-01-01v`. `FACILITY-CIRCUIT.md` §0, GRAFT AS BUILT; `SEWER-DUNGEON.md` §2.
 
 ### 2027-01-01 — GRAFT's story changed; the lair's crystals are fakes
 - **The owner:** of the lair's glowing crystals, "Those are fake crystals lol"; of GRAFT's, "Change grafts story".
@@ -39,7 +39,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-29 — The Underground turns into a lair when the league is built
 - **The owner:** "The idea is to change the olive looking brick to something more a kin to secret underneath lair"; of three drafts, "A, CARVED OUT" (passed over: B, THE BASE; C, THE BACK ROOM), and "all of it, once the league is built" (passed over: Round Junction only; all of it from the start); then "Can you add the rock walls from the arena into the new walls".
 - **So:** an olive sewer until the league goes up, then the arena's rock in black-violet with glowing crystal on every wall, and flagstone floors.
-- **Status:** implemented in build `2027-01-01u`. `FACILITY-CIRCUIT.md` §0.L.
+- **Status:** implemented in build `2027-01-01v`. `FACILITY-CIRCUIT.md` §0.L.
 
 ### 2026-12-29 — The underground league begins with you, and the Gambler has two ways in
 - **The owner:** after SUDS's MUD PUP, Side Quest "asks you basically if you'll help him clean the sewers up and make a underground league"; helped, "you'll get the gambler outfit, or the gambler class"; declined, "and only if you leave the underground", you "complete the Lucky 88 sponsorship to get the gambler class", 100 shards.
@@ -61,6 +61,7 @@ HARVEST's scene the gem mine (5 of ten), TEAM's the comic panels (1 of ten), GRO
 - **GROUND must be hit too** (the agent's proposal after it measured 65% for standing still; the owner, 2027-01-01: "Sure"). Build `2027-01-01m`.
 - **Why not a combo for every element** (the owner): "I don't think every single element should be aggressive". **No new attack-boosting cards:** "each creature has their attack so you don't need to have the card that amplify the attacks necessarily".
 - **Canonical:** `INSTINCT-BATTLES.md` §9.53. Build `2027-01-01m`.
+- **The robots plan for theirs** (the owner, 2027-01-01: "Make the robots plan around their combos"). How, and the cards they got for it, the agent's, provisional: `FACILITY-CIRCUIT.md` §4. Build `2027-01-01u`.
 
 ### 2027-01-01 — The scene behind a card played: its element, with its play style moving over it
 The owner asked for backgrounds by element or play style; of seventeen drafts "Build them all"; of a card with both "Mix the two" (over "Element first", the agent's recommendation, and "Play style first"). `BATTLE-LOOK.md` §14a. Build `2027-01-01l`.
