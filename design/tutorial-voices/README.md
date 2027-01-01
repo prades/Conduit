@@ -7,7 +7,7 @@ Status: **the ten character voices refused** (the owner, the same day: "I don't 
 The ten, kept as history: drafts on a private listening page; every line and name is the agent's. The film itself ("Conduit: how battles work", nineteen chapters) is not in this repository.
 
 - `cast.py`: the ten, their lines and how each is made. `raw.py`: the words spoken. `fx.py`: the stone, glass and halls, the entrances, and each scene put together (`out/*.mp3`).
-- The voices are synthetic (Kokoro, `kokoro-onnx`, its model and voices from that project's releases, put in `dl/`; neither is kept here). The narrator matches the film's sentence times as `af_sarah` at speed 0.92.
+- The voices are synthetic (Kokoro, `kokoro-onnx`, its model and voices from that project's releases, put in `dl/`; neither is kept here). The narrator was guessed as `af_sarah` from the film's sentence times: **wrong**, she is `af_heart` at speed 0.95 (the film's own recipe, `design/tutorial-film/` on the branch `claude/friendly-thompson-w581x0`).
 - To make them: `python raw.py af_sarah 0.92 0 1`, then `python fx.py 0 1`.
 
 ## The conversation (round 3, proposed)
@@ -18,4 +18,4 @@ The owner, of `duo.py`'s four: "I like what they're saying I just need more infl
 
 ## The hosts are two of the game's robots (the owner, 2027-01-01)
 
-"out of office will be the voice of the girl and then [Toasty] will be the voice of the guy": OUT OF OFFICE speaks with `af_sarah`, TOASTY with `bm_george`. **Decided:** who they are, that Toasty swears mildly (hell, a burning inferno), that the introduction has her explain herself and her strategy and ask him his. **Drafted:** every new line (`SCRIPT.md`, `script3.py`, `jokes2.py`). `build3.py` makes the test page: both robots' own bodies (`view3d/hulabot.js`, `view3d/robot.js`) live beside the recording. **Open:** TOASTY is "silent, screen only" in the game by the owner's interview of 2026-12-23 (`docs/FACILITY-CIRCUIT.md` §2.1); whether he speaks there too, or only in the film.
+"out of office will be the voice of the girl and then [Toasty] will be the voice of the guy": OUT OF OFFICE speaks with `af_heart`, the film's own narrator (`h_act.py`, `h_mix.py`; the drafts before her used `af_sarah`), TOASTY with `bm_george`. **Decided:** who they are, that Toasty swears mildly (hell, a burning inferno), that the introduction has her explain herself and her strategy and ask him his. **Drafted:** every new line (`SCRIPT.md`, `script3.py`, `jokes2.py`). `build3.py` makes the test page: both robots' own bodies (`view3d/hulabot.js`, `view3d/robot.js`) live beside the recording. **Open:** TOASTY is "silent, screen only" in the game by the owner's interview of 2026-12-23 (`docs/FACILITY-CIRCUIT.md` §2.1); whether he speaks there too, or only in the film.
