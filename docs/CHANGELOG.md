@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `2027-01-01e` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01d`; it was `2027-01-01d` on the branch, the letter the gear took; to main on the owner's "Push", 2027-01-01) · SETUP, THE LINE OF PORTRAITS, AND THE MONTAGE
+- **SETUP** (the owner: "a preliminary phase before you start planning out your attacks"): before anybody plans, each side may play one card that changes the field (UNDERTOW, VOID PULL, TIDAL SURGE, SWAP, PHASE SWAP, DUMP TRUCK, SMOKE BOMB, any RESONANCE). It costs energy and no turn. Who goes first changes each round. Nobody with such a card: the phase skips itself. In the planning those cards wait. The robots by the same rule. `INSTINCT-BATTLES.md` §9.52.
+- **Who goes before whom** ("A: line of portraits"; "Yes, show the order"): a line of both sides' creatures under the banner, the first the biggest. `UI-STYLE.md`.
+- **The montage** ("Yu-Gi-Oh! style montage style zoom in on the creature and the cards that they play"): about two seconds for Ultimates, SETUP cards and attacks boosted to double or more, both sides'; a tap skips it. `BATTLE-LOOK.md` §13.
+- **Blows that read:** the game freezes a split second as a blow lands, with a burst in its element's colour; the rest of the field is dimmed; a creature with cards on its attack glows until it strikes.
+- **Fixed:** with one enemy right behind another, a creature dragged onto the front one's body attacked the one behind; the nearer of the two is meant now.
+- **No change** to attack cards that multiply together (the owner: "Leave it as it is").
+- **Files:** `js/setupphase.js`, `js/montage.js`, `view3d/impacts.js` (new); `js/cardbattle.js`, `js/battleui.js`, `js/circuitcards.js`, `js/game.js`, `js/helpers.js`, `js/decks.js`, `js/cardface.js`, `js/cardinfo.js`, `view3d/core.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `view3d/fields.js`, `game.html`, `tools/card-sim.js`; `tests/setupphase.js`, `tests/montage.js` (new).
+
 ### Build `2027-01-01d` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01c`; it was `2026-12-29ag`, then `2027-01-01b`, on the branch, names other builds have since used; not on main) · EIGHTEEN NEW PIECES OF GEAR
 - **The owner:** "Sure go ahead" (to drafting gear for the three companies short of it), then of the drafts: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
 - **ELSEWHERE:** LONG STRIDE, SURE FOOTING, RELAY, RUNNING START, HARD TO FIND, RETURN RECEIPT, SPECIAL PICKUP (FLUX only), BODYGUARD, RETURN TO SENDER, NO SHOW.
@@ -28,9 +37,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Files:** `img/icon/` (new), `game.html`, `index.html`; `tests/images.js`. Notes and how to take it off: `WEBSITE.md` §5.
 - **Verified:** `images` (the links the same on the three pages, the files square and their size). **Not verified:** on an iPad's home screen.
 
+
 ## 2026-12-29
 
-### Build `2026-12-29ah` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29ag`; not on main) · A BLOCK THAT STOPS A HIT DRAWS A CARD
+### Build `2026-12-29ah` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29ag`; to main on the owner's "Push", 2026-12-29) · A BLOCK THAT STOPS A HIT DRAWS A CARD
 - **The owner:** "is it cool to block? If I get cards or instinct it could be more engaging"; then "no blocking shouldn't give the card immediately only when a successful".
 - **A block that stops a hit gives you 1 more card in your next round's hand,** once a blocker a round, on top of the Instinct it already earned. A block nobody hits gives nothing.
 - **The robots by the same rule.**

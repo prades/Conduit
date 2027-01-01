@@ -425,6 +425,7 @@ function _ciPairs(c) {
 // HOW IT IS PLAYED: one line, by its type
 function _ciHow(c) {
     if (c.k === "tactic") { const d = tacticDef(c.id), t = tacticType(c.id);
+        if (typeof cardSetupCard === "function" && cardSetupCard(d) && cardSetupRule()) return "Played in SETUP, before anyone plans. It uses no turn. One SETUP card a side each round." + (d.res ? " Stays all battle, until another one replaces it." : "");
         return t === "direct" ? "Played directly. It uses no follower's turn." : t === "team" ? "You play it. It uses no follower's turn." : t === "resonance" ? "Its whole turn. Stays all battle, until another one replaces it." : t === "twice" ? "Uses no turn: it gives one more."
             : d.guard ? "Goes on its BLOCK, which is its turn." : d.attack ? "Goes on an attack, uses no turn." + (d.breaks || d.pierce || d.elem ? "" : " Lost if it is blocked.") : d.quick ? "Quick: uses no turn. One quick card a follower a round." : t === "modify" || d.notTurn ? "Uses no turn." : "Its whole turn. Works the moment you play it."; }
     if (c.k === "attack") return c.kind === "block" ? "Free. Its whole turn. It is up before anyone attacks." : "";   // (its cost and ACTION are on its face)

@@ -394,7 +394,7 @@ function uniHandBounds() {
 // tacticType). AND ENERGY (the owner, 2026-12-26, asked whether to show the bank's energy as cards in the hand again: "Yes, add an energy bracket"): a card for each energy in the bank, the
 // game's own energy cards (js/cardbattle.js, hidden from the fan since 2026-12-20), dragged onto a follower as the bank's are; the bank on your tile stays. The sets' order and the names
 // MOVE · BLOCK and CLASS are the agent's, PROVISIONAL.
-const UNI_SETS = ["attack", "order", "option", "modify", "action", "twice", "team", "direct", "resonance", "energy", "other"];   /* (direct: DIRECT cards, 2026-12-27, js/decks.js) */
+const UNI_SETS = ["setup", "attack", "order", "option", "modify", "action", "twice", "team", "direct", "resonance", "energy", "other"];   /* (direct: DIRECT cards, 2026-12-27, js/decks.js) */
 let _uniHandCat = null, _uniHandWho = null;
 function uniHandCatOf(c) {
     const k = c.dataset ? c.dataset.kind || "" : ""; if (c.classList.contains("cf-own")) return k === "basic" || k === "move" || k === "ult" ? "attack" : k === "option" ? "option" : "order";
@@ -725,6 +725,7 @@ function uniAllDone() { return !uniMovesLeft().length && !uniCardsLeft(); }
 function _uniActsClick(ev) {
     if (!uniformOn()) return; const t = ev.target && ev.target.closest ? ev.target.closest("#cbRun, #cbEnd") : null; if (!t) return;
     if (t._uniGo) { t._uniGo = false; return; }   // (its pop-out's yes: through, as the button always went)
+    if (t.id === "cbEnd" && typeof cardSetupYours === "function" && cardSetupYours()) return;   // (SETUP: DONE asks nothing)
     if (t.id === "cbEnd" && !uniMovesLeft().length) return;   // (every move made: END TURN goes straight through)
     ev.preventDefault(); ev.stopPropagation(); uniAsk(t);
 }
@@ -750,8 +751,22 @@ function _uniActs() {
         // attack emblems' (js/cardfan.js attackEmblemSrc; design/battle/attack-emblems)
         for (const b of [E.run, E.end, E.undo]) if (b && UNI_ACT[b.id] && typeof attackEmblemSrc === "function") { b.innerHTML = '<i class="un-emb" aria-hidden="true" style="background-image:url(\'' + attackEmblemSrc(UNI_ACT[b.id][0]) + "\')\"></i><b>" + UNI_ACT[b.id][1] + "</b>"; if (b === E.run) b.setAttribute("aria-label", "Surrender the battle"); } }
     if (E.undo) { const on = !!(E.end && E.end._on), u = on ? cardBattleUndoLast() : null, say = u ? "Undo: " + _ulTitle(cardBattleUndoWords(u)) : "Nothing to undo"; if (E.undo._say !== say || E.undo._vis !== on) { E.undo._say = say; E.undo._vis = on; E.undo.style.visibility = on ? "visible" : "hidden"; E.undo.classList.toggle("off", !u); E.undo.setAttribute("aria-label", say); E.undo.title = say; } }
-    if (E.end && E.end.classList) { const wide = !!E.end._on && uniAllDone(); if (E.end._uniWide !== wide) { E.end._uniWide = wide; E.end.classList.toggle("un-wide", wide); } }
+    if (E.end && E.end.classList) { const setup = typeof cardSetupYours === "function" && cardSetupYours(), word = setup ? "DONE" : "END TURN", b = E.end.querySelector && E.end.querySelector("b"); if (b && b.textContent !== word) { b.textContent = word; E.end.setAttribute("aria-label", setup ? "Done with setup: on to your planning" : "End your turn: the orders play out"); }
+        const wide = !!E.end._on && !setup && uniAllDone(); if (E.end._uniWide !== wide) { E.end._uniWide = wide; E.end.classList.toggle("un-wide", wide); } }
     if (_uniPop && (_uniPop.kind === "askend" || _uniPop.kind === "askrun") && E.end && !E.end._on && _uniPop.kind === "askend") uniPopClose();   // (the turn went on without it)
+}
+// THE ROUND'S ORDER, AS A LINE OF PORTRAITS (the owner, 2027-01-01: "easier to understand who is going first in the battle and who goes after who"; "I wouldn't want a straight number system"; of three drafts,
+// "A: line of portraits"; the enemy's places too: "Yes, show the order"; docs/UI-STYLE.md, the order's line): under the turn's tag, both sides in one line, the biggest the next to go, an arrow to the one after it;
+// two in a tie side by side with no arrow (the coin is tossed as the round plays out). As the round plays out each one done leaves and the line moves up. The sizes and words are the agent's, PROVISIONAL
+const UNI_ORDER = [50, 42, 37, 33, 30, 28, 27, 26];   // (px wide, by place)
+function _uniOrder() {
+    const E = typeof _cbEls !== "undefined" ? _cbEls : null; if (!E || !E.scr || typeof cardBattleRoundOrder !== "function") return; let el = E.order; if (!el) { el = E.order = document.createElement("div"); el.className = "un-order"; E.scr.appendChild(el); }
+    const play = typeof cardBattlePlaying === "function" && cardBattlePlaying(), all = cardBattleRoundOrder().filter(s => !s.done || s.now), at = all.findIndex(s => s.now), L = at > 0 ? all.slice(at) : all, on = L.length > 0;
+    const sig = on ? (play ? "p" : "") + L.map(s => (s.u.uid || s.u.id || _cbLogName(s.u)) + ":" + (s.u.evolved || "") + (s.same ? "=" : ">")).join("") + (at >= 0) : ""; if (el._sig === sig) return; el._sig = sig; el.classList.toggle("on", on); el.textContent = ""; if (!on) return;
+    L.forEach((s, i) => { if (i) { const a = document.createElement("b"); a.className = s.same ? "ut" : "ua"; if (s.same) a.textContent = "="; el.appendChild(a); }
+        const c = document.createElement("div"), h = document.createElement("i"), p = document.createElement("span"); c.className = "uo " + s.side + (i ? "" : " now"); c.style.setProperty("--w", UNI_ORDER[Math.min(i, UNI_ORDER.length - 1)] + "px"); p.appendChild(_fxFace(s.u)); h.appendChild(p); c.appendChild(h);
+        if (!i) { const w = document.createElement("em"); w.textContent = play && at >= 0 ? "GOES NOW" : L[1] && L[1].same ? "TIED FOR FIRST" : play ? "NEXT" : "GOES FIRST"; c.appendChild(w); } el.appendChild(c); });
+    el.setAttribute("role", "img"); el.setAttribute("aria-label", "The order of the round: " + L.map(s => (s.side === "foe" ? "enemy " : "your ") + _ulTitle(_cbLogName(s.u))).join(", "));
 }
 // each frame the fan is synced (js/cardfan.js cardFanSync): the page's class, the soft hexagons' outlines (once), and your tile's counts and Instinct's meter when they change
 function uniSync() {
@@ -760,6 +775,7 @@ function uniSync() {
     if (!on || typeof _cf === "undefined" || !_cf || !_cf.el || typeof _cf.el.querySelector !== "function") return;
     try { uniFoes(); } catch (e) { /* the enemy's side: never the battle's fall */ }
     try { _uniGuess(); } catch (e) { /* what your attacks would take off them */ }
+    try { _uniOrder(); } catch (e) { /* the round's order */ }
     try { _uniActs(); } catch (e) { /* the two emblems */ }
     try { if (_uniFoePop) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniFoeClose(); else _uniFoeSync(); } } catch (e) { /* an enemy creature's card */ }
     try { _uniPortfolio(); } catch (e) { /* the picked follower's portfolio */ }

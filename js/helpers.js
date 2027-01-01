@@ -313,7 +313,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (source) target.lastAttacker = hitSource(source);   // (the player's hit: the player itself)
     if (source && !isReflected && dmg > 0 && typeof cardHurt === "function") cardHurt(target);   // (WARRANTY: whoever a guard card guarded was hit, js/cardburn.js)
     if (source && !isReflected && dmg > 0 && typeof cardBattleOpenStance === "function") cardBattleOpenStance(target, source);   // (OPEN STANCE: each landed hit pays)
-    if (source && !isReflected && dmg > 0 && typeof cardBattleHurt === "function") cardBattleHurt(target, source, dmg);
+    if (source && !isReflected && dmg > 0 && typeof cardBattleHurt === "function") cardBattleHurt(target, source, dmg, element, hit);
     if (source && !isReflected && dmg > 0 && typeof cardBattleLogHit === "function") cardBattleLogHit(target, source, dmg);   // CARD BATTLES: THE BATTLE LOG (js/cardbattle.js)   // CARD BATTLES: each creature's tally of who has hurt it most (js/cardbattle.js §2.46)
     if (source && source.isFollower === true && !isReflected && dmg > 0 && source.team !== target.team && typeof equipTacticNote === "function") equipTacticNote(source, target);   // (who has hit it this round: FOLLOW-UP)
     if (source && !isReflected && !fixed && dmg > 0 && typeof diceKitHurt === "function") diceKitHurt(target, source, dmg, _raw, element, hit);   // (THE DICE KITS: what a blow that landed sets off, js/dicekits.js)

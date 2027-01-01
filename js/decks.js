@@ -86,8 +86,8 @@ function tacticIds() { const ids = Object.keys(TACTIC_START); return typeof CARD
 // DIRECT (the owner, 2026-12-27, of COLD STORAGE shown with TEAM on its face: "cards that you play yourself should have their own category, like tag [...] on the top of the card, and it should not
 // be yourself or you or own"; asked its name: "DIRECT"; asked of the TEAM cards: "TEAM stays TEAM"): a card you play directly, no follower's turn, that is not a TEAM card (`direct` on the card,
 // js/cardbattle.js CARD_CHANCE; it is played as a TEAM card is, `team`). Its colour and its glyph: THE AGENT'S, PROVISIONAL.
-const TACTIC_TYPE_WORDS = { modify: "MODIFY", action: "ACTION", twice: "ACT TWICE", resonance: "RESONANCE", team: "TEAM", direct: "DIRECT" };
-function tacticType(id) { const d = tacticDef(id); if (!d || id === "shuffle") return null; return d.direct ? "direct" : d.team ? "team" : d.res ? "resonance" : d.attack || d.guard || d.mark ? "modify" : d.twice || d.ap ? "twice" : "action"; }   // (a block card MODIFIES its follower's own block, §9.33)
+const TACTIC_TYPE_WORDS = { modify: "MODIFY", action: "ACTION", twice: "ACT TWICE", resonance: "RESONANCE", team: "TEAM", direct: "DIRECT", setup: "SETUP" };
+function tacticType(id) { const d = tacticDef(id); if (!d || id === "shuffle") return null; return d.direct ? "direct" : d.team ? "team" : d.res ? "resonance" : typeof cardSetupCard === "function" && cardSetupCard(d) && cardSetupRule() ? "setup" : d.attack || d.guard || d.mark ? "modify" : d.twice || d.ap ? "twice" : "action"; }   // (a block card MODIFIES its follower's own block, §9.33)
 function tacticTeam(id) { const d = tacticDef(id); return !!d && !!d.team; }   // (a TEAM card: the cube's, paid by any energy in the hand, docs/TEAM-CARDS.md)
 function tacticDef(id) { if (id === "block") return TACTIC_BLOCK; if (id === "shuffle") return TACTIC_SHUFFLE; return typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[id] ? CARD_CHANCE[id] : null; }
 function tacticIs(id) { return typeof CARD_CHANCE !== "undefined" && !!CARD_CHANCE[id]; }   // (a card a run can own: a chance card; never SHUFFLE, nor BLOCK since 2026-12-11)
