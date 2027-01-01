@@ -1,4 +1,4 @@
-# Voices for the Crystal (drafts, the owner's pick waited for)
+# The tutorial film's two hosts: OUT OF OFFICE and TOASTY (begun as voices for the Crystal)
 
 The owner, 2027-01-01: "I would like to remake the tutorial video with a little bit of comedy [...] have the crystal come in and interject and interrupt the lady who's doing a great job explaining the rules [...] give me like 10 game master elemental voices or golem voices that have charisma."
 
@@ -18,4 +18,14 @@ The owner, of `duo.py`'s four: "I like what they're saying I just need more infl
 
 ## The hosts are two of the game's robots (the owner, 2027-01-01)
 
-"out of office will be the voice of the girl and then [Toasty] will be the voice of the guy": OUT OF OFFICE speaks with `af_heart`, the film's own narrator (`h_act.py`, `h_mix.py`; the drafts before her used `af_sarah`), TOASTY with `bm_george`. **Decided:** who they are, that Toasty swears mildly (hell, a burning inferno), that the introduction has her explain herself and her strategy and ask him his. **Drafted:** every new line (`SCRIPT.md`, `script3.py`, `jokes2.py`). `build3.py` makes the test page: both robots' own bodies (`view3d/hulabot.js`, `view3d/robot.js`) live beside the recording. **Open:** TOASTY is "silent, screen only" in the game by the owner's interview of 2026-12-23 (`docs/FACILITY-CIRCUIT.md` §2.1); whether he speaks there too, or only in the film.
+"out of office will be the voice of the girl and then [Toasty] will be the voice of the guy": OUT OF OFFICE speaks with `af_heart`, the film's own narrator (`h_act.py`, `h_mix.py`; the drafts before her used `af_sarah`), TOASTY with `bm_george`. **Decided:** who they are, that Toasty swears mildly (hell, a burning inferno), that the introduction has her explain herself and her strategy and ask him his. **Approved:** the dialogue (`SCRIPT.md`, `script3.py`, `jokes2.py`; the owner, 2027-01-01: "I really like their dialogue"). `build3.py` makes the test page: both robots' own bodies (`view3d/hulabot.js`, `view3d/robot.js`) live beside the recording. **Open:** TOASTY is "silent, screen only" in the game by the owner's interview of 2026-12-23 (`docs/FACILITY-CIRCUIT.md` §2.1); whether he speaks there too, or only in the film.
+
+## The film remade (the owner, 2027-01-01: "just make it happen")
+
+The owner, of the voices: "they sound a little too robotic, but I mean if you wanna if you can't figure that out, don't hyper fix on it just make it happen."
+
+- **The voices:** the buzz was put down to the step that rebuilt each voice from scratch (WORLD, `act.py`). `psola.py` keeps the speaker's own clean recording and only leans its melody and pace toward the livelier take (Praat's overlap-add, `praat-parselmouth`).
+- **The film:** a private page of the owner's, twenty chapters, 16.9 minutes: "Your hosts" first, then the film's nineteen with their pictures as they were. Where the two talk, the picture holds and dims and both robots come up live in 3D. The sound is new: her narration spoken again from the film's own recipe (the same words at the same moments), their talk, the owner's own music.
+- **Order:** `script4.py` (every line but the ones she already says in the film), `f_takes.py 0..3 4 5`, `f_pick.py 0..3 4`, `psola.py 0..3 4`, `narr.py 0..3 4`, `cut4.py` (the sound, and where the picture holds: `film/page.json`), `build4.py` (the page). `timing.json`, `chapters.json` and `music.py` come from `design/tutorial-film/` on the branch `claude/friendly-thompson-w581x0`.
+- **Checked:** all 95 lines by a word check; the joins in four chapters; the page in a browser with stand-in pictures (the sound and the picture kept together, no errors, no sideways scrolling); one real chapter's narration against the new one (5 thousandths of a second apart). **Not checked:** by ear, or on an iPad.
+- **Out of date in the pictures, as in the first film:** the battle hand (before build `2027-01-01s`) and ICE before its creatures could freeze a card (`2027-01-01x`).

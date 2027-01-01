@@ -1,6 +1,6 @@
-# OUT OF OFFICE and TOASTY host the tutorial film (drafts, the owner's yes waited for)
+# OUT OF OFFICE and TOASTY host the tutorial film (approved by the owner, 2027-01-01)
 
-The owner, 2027-01-01: "out of office will be the voice of the girl and then [Toasty] will be the voice of the guy and toasty isn't afraid to say hell or burning hell or send my opponents to a burning inferno"; in the introduction she explains her character and her strategy, asks him his, "and he just says send enemies to a burning Inferno". The film's own words stay hers; quoted words are what she has just said. Every new line is the agent's draft.
+The owner, 2027-01-01: "out of office will be the voice of the girl and then [Toasty] will be the voice of the guy and toasty isn't afraid to say hell or burning hell or send my opponents to a burning inferno"; in the introduction she explains her character and her strategy, asks him his, "and he just says send enemies to a burning Inferno". The film's own words stay hers; quoted words are what she has just said. Every new line was the agent's draft; the owner, 2027-01-01: "I really like their dialogue".
 
 ## 1. Welcome
 
