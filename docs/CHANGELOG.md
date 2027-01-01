@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01d` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01c`; it was `2026-12-29ag`, then `2027-01-01b`, on the branch, names other builds have since used; not on main) · EIGHTEEN NEW PIECES OF GEAR
+### Build `2027-01-01d` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01c`; it was `2026-12-29ag`, then `2027-01-01b`, on the branch, names other builds have since used; on main on the owner's "Push", 2027-01-01) · EIGHTEEN NEW PIECES OF GEAR
 - **The owner:** "Sure go ahead" (to drafting gear for the three companies short of it), then of the drafts: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
 - **ELSEWHERE:** LONG STRIDE, SURE FOOTING, RELAY, RUNNING START, HARD TO FIND, RETURN RECEIPT, SPECIAL PICKUP (FLUX only), BODYGUARD, RETURN TO SENDER, NO SHOW.
 - **KELVIN+CROSS:** LEVEL SIGHT, PATIENT HUNTER, REACH, CHORUS, ONE SHOT.
