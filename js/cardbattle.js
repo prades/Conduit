@@ -5996,8 +5996,9 @@ function _cbFoeTileDraw(V) {   // (not while a card is over one of yours that ca
 CARD_BATTLE.meant = { body: 0.45, mid: 0.24 };
 function _cbFoeMeant(ev, f) {
     { const u = typeof uniFoeHeld === "function" ? uniFoeHeld(ev) : null; if (u) return _cbFoeOk(u) ? u : null; }
-    const own = _cbFoeOnTileAt(ev); if (own) return own; const M = CARD_BATTLE.meant, b = f ? _cbDragFoe(ev, M.body) : null; if (!b) return null;
+    const own = _cbFoeOnTileAt(ev), M = CARD_BATTLE.meant, b = f ? _cbDragFoe(ev, own ? M.mid : M.body) : null; if (!b || b === own) return own;
     const t = _cbPressTile(ev); if (!t) return b; const q = _cbSq(f), near = () => { const V = VIEW3D.view, p = toCanvas(ev.clientX, ev.clientY), s = V.screenOf(b.x, b.y, cardBattleLift(b.x, b.y) + CARD_BATTLE.pickH), h = V.screenOf(t.x, t.y, cardBattleLift(t.x, t.y)); return Math.hypot(s[0] - p[0], s[1] - p[1]) < Math.hypot(h[0] - p[0], h[1] - p[1]) ? b : null; };
+    if (own) return near() || own;   // (two enemies, one right behind the other, 2027-01-01: the finger on the front one's body is over the other's hex: the nearer of that body and the middle of that hex)
     if (cardHexKey(q[0], q[1]) === cardHexKey(t.x, t.y)) return near();
     if (!_cb.lay || !_cbMayWalk(f) || !_cbStepPath(f, t.x, t.y)) return b; return _cbDragFoe(ev, M.mid) === b ? near() : null;
 }

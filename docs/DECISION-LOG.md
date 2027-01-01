@@ -17,7 +17,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **The turn order:** "A: line of portraits"; "Yes, show the order". No numbers. **Supersedes** the 2026-12-07 answer that passed over the speed order (§9.29), for the order alone: what the enemy will do stays unseen.
 - **The montage and the blows:** "Only the biggest plays"; "About 2 seconds"; "Yes, both sides"; "Freeze when it hits", "Bigger attack effects", "Dim everything else", "Glow from its cards". `BATTLE-LOOK.md` §13.
 - **Attack cards that multiply** (DOUBLE DOSE with LATE BLOOM and WRECKING BALL, ×6): "Leave it as it is".
-- Build `2027-01-01c`, on the branch, not on main.
+- Build `2027-01-01d`, on the branch, not on main.
 
 ### 2026-12-29 — GEAR comes from the sponsors' challenges, not from the card shop
 - **The owner:** "I'm completing the challenges with the sponsors is the way you get the equipped cards or what we're gonna call the gear cards". By question boxes: "Challenges only"; "Each level, pick 1 of 3"; "Gear and shards"; "Keep them from robots" (the wards); "It stays rare" (five picks a company); "The Casino" (OFFBRAND's five, in the card shop until it can give them); "Gone for this save" (the two you leave).
