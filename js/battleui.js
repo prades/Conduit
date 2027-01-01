@@ -40,7 +40,7 @@ function uniSoftHex(w, h, r) {
 // screen too"): THE EFFECT MARKS, js/effectmarks.js, in place of this screen's own shorthand (eleven small symbols, each with a number): the die's beside its face's name, the cards' on the tab
 // A FOLLOWER'S ENERGY, as the meter reads it: { n (it holds), sec, ult (its prices, its equip cards' cuts counted: js/cardfan.js _cfCubs), bars (of five), lv (0 LOW, 1 MEDIUM, 2 HIGH) }
 function uniEnergy(f, foe) {
-    const n = !f ? 0 : foe ? (typeof circuitEnergyOf === "function" ? circuitEnergyOf(f).length : 0) : typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0, K = typeof _cfCubs === "function" ? _cfCubs(f, n) : { sec: 0, ult: 0 }, ult = Math.max(1, K.ult || 0), v = f && n && typeof habitPearl === "function" && habitPearl(f) ? n + HABIT.pearl - 1 : n;   // (v: what it pays for, a MOLLUSK's pearl for 2)
+    const n = !f ? 0 : Math.max(0, (foe ? (typeof circuitEnergyOf === "function" ? circuitEnergyOf(f).length : 0) : typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0) - (typeof energyPayHeld === "function" ? energyPayHeld(f) : 0)), K = typeof _cfCubs === "function" ? _cfCubs(f, n) : { sec: 0, ult: 0 }, ult = Math.max(1, K.ult || 0), v = f && n && typeof habitPearl === "function" && habitPearl(f) ? n + HABIT.pearl - 1 : n;   // (v: what it pays for, a MOLLUSK's pearl for 2)
     return { n, sec: K.sec, ult: K.ult, bars: Math.max(0, Math.min(5, Math.round(5 * v / ult))), lv: K.ult >= 1 && v >= K.ult ? 2 : (K.sec >= 1 ? v >= K.sec : v >= 1) ? 1 : 0 };
 }
 function uniMeterHTML(f, foe) { const E = uniEnergy(f, foe); let h = '<i class="un-em" data-lv="' + E.lv + '" style="--m:' + UNIFORM.meter[E.lv] + '">'; for (let i = 0; i < 5; i++) h += i < E.bars ? '<b class="on"></b>' : "<b></b>"; return h + "<span>" + UNIFORM.words[E.lv] + " ENERGY</span></i>"; }
@@ -862,6 +862,8 @@ function uniSync() {
     try { _uniOrder(); } catch (e) { /* the round's order */ }
     try { _uniCombo(); } catch (e) { /* the combos there are to make */ }
     try { if (typeof elSeenSync === "function") elSeenSync(); } catch (e) { /* how each element earns (js/elementseen.js) */ }
+    try { if (typeof cardFillSync === "function") cardFillSync(); } catch (e) { /* a card that grows, its picture filling (js/cardfill.js) */ }
+    try { if (typeof energyPaySync === "function") energyPaySync(); } catch (e) { /* energy earned, seen coming in (js/energypay.js) */ }
     try { _uniActs(); } catch (e) { /* the two emblems */ }
     try { if (typeof battleGuideSync === "function") battleGuideSync(); } catch (e) { /* the ? button and the first-time tips (js/battleguide.js) */ }
     try { if (_uniFoePop) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniFoeClose(); else _uniFoeSync(); } } catch (e) { /* an enemy creature's card */ }

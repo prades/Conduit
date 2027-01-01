@@ -950,8 +950,9 @@ The owner, 2027-01-01: "easier to understand who is going first in the battle an
 **The ? button** (`js/battleguide.js`; "Tap ? and the screen explains itself"; "A: all at once"): by BATTLE LOG, on your turn. The screen dims and a short label points at each part, none over another; one tap anywhere closes them. With a creature picked they are that screen's: ITS CARDS, SWITCH, YOUR DECK.
 
 **First-time tips** ("A small tip, the first time something new happens"; "Play a short clip"): a small card with a line to the thing, GOT IT and SHOW ME, a few seconds of the game over and over with no sound, then BACK TO THE BATTLE. Each comes once, kept in the browser (`conduit_fp_battletips`).
+- **Each element's tag** (build `2027-01-01ab`; the owner, 2027-01-01, of the lesson on the tags: **"B: a small tip"**): the first battle with a follower of an element in it says how that one earns, by its tag: "NEW: BURN. How Quillstone earns energy: burn a card, and it gets +1 fire energy.", with a clip. Once an element, one a round. ICE has none: the freezing's own tip covers it. Ten more clips (`../video/tips/el_*.mp4`).
 - Tips for: SETUP, the two layouts, each status (SOAKED's says to hit it with a teammate's electric or ice), freezing a card (build `2027-01-01x`), the bank, an Instinct level, an Ultimate that is ready.
-- The clips are the real game, recorded (`../video/tips/`, 15 of 80 to 600 KB), fetched only when SHOW ME is tapped.
+- The clips are the real game, recorded (`../video/tips/`, 15 then, 80 to 600 KB each), fetched only when SHOW ME is tapped.
 - **The agent's, provisional:** which things have a tip and their words; one tip a round at most; none while the Circuit's tutorial is teaching.
 
 **Tests:** `tests/battleguide.js`. **Not tried on a real iPad.**
@@ -986,6 +987,23 @@ An ICE creature's own ability, seen where it happens: a slot over the bank joine
 - `CARD_BATTLE.seen = false`: none of it, as before. `bake-piles.js` bakes the slime, water and stone (`../img/fx/pile-*.png`). Calm motion holds the wire and the beats still.
 
 **Tests:** `tests/elementseen.js`. Checked at 1180 by 820 and 1024 by 768; **not tried on a real iPad**.
+
+### Energy earned, seen coming in (**Implemented**, build `2027-01-01ab`; `js/energypay.js`)
+**The owner,** of a draft whose gem flew in an arc to the tile and then into the energy bar (2027-01-01): "I'd rather it [...] take more of a direct route and it kind of lights up the tile and then it lights up the energy bar and fills it up, using the colors of the attributed the circumstance".
+- When a creature earns energy by a combo or its job (`INSTINCT-BATTLES.md` §9.53), a gem of it bursts from the creature on the field and goes **straight** to its tile. The tile lights, then its energy bar lights and fills, all in the element's colour.
+- Your tiles are put away while a round plays out, so that creature's tile slides in for it and leaves again. The robot's side is the same, under the play-out's panel.
+- **A look only:** the energy is on the creature at once, and only the bar waits for the gem. SKIP TO END, or less motion asked for, gets no flight: the tile lights when it comes back.
+- **The agent's, provisional:** the times, the sizes, four tiles in at once at most, the sound. **Tests:** `tests/energypay.js`.
+
+### After a battle: the results page (**Implemented**, build `2027-01-01ab`; `js/results.js`)
+**The owner** (2027-01-01, by question box, which said that a panel with a CONTINUE button had been turned down in November): **"2A: full page (Recommended)"**. It supersedes that part of `CARD-BATTLES.md` item 59; the XP still rises from each fall.
+- **Three big cards, one a follower:** its picture, a ribbon for what it was best at, DAMAGE, BLOCKED and ENERGY EARNED with a bar against the others', and its XP. Along the bottom, what you won, with INSERT NOW and EDIT DECK. One tap on CONTINUE closes it.
+- **What waited goes on after it:** a robot's words, a first win's pack, a sponsor's news.
+- **It counts, and no rule reads it.** DAMAGE is health taken off the other side, never past nothing; a burn's or a poison's own ticks belong to nobody. BLOCKED is what blows would have taken off it, less what they did. ENERGY EARNED is what its combos and jobs paid.
+- **The agent's, provisional:** a page for a loss too (YOU LOST, NOTHING LOST; a card bet on SNARE's fight and lost, SNARE TOOK IT, the card and the deck it came out of); none after a FORFEIT (it has its own), in the Circuit's tutorial or in the test chamber; the ribbons (MOST DAMAGE, BEST DEFENSE, COMBOS, MOST ENERGY, KNOCKOUTS, NEVER HIT) and every other word. **Tests:** `tests/results.js`.
+
+### Cards that fill up
+A STACKER's picture fills as its bonus grows: `CARD-WORDS.md` §4c.
 
 ## What you drag in a battle: the spark ball, the creature itself, the tile under the finger (2026-12-26; build `2026-11-17xn`; the uniform battle screen)
 - **THE SPARK BALL.** The owner, of the small card under the finger: "This part should not be a card because it ends up being two big and covers up a lot so what I'd like is to have like it turned into a kind of translucent digital ball spark Sparky"; of four ways to write its name on it (`../design/ui/spark-ball-options.jpg`): "I like D here though wrapped around style".
@@ -1029,7 +1047,7 @@ An ICE creature's own ability, seen where it happens: a slot over the bank joine
 
 The icon before it was the `creature` gem: a round head with antennae, a visor and two eyes (against "My followers dont have eyes", `../AGENTS.md`). `creature` stays in the icon set; nothing else uses it now.
 
-### Every attack a dragged card can go on is lit (the owner, 2027-01-01; **Implemented**, build `2027-01-01aa`)
+### Every attack a dragged card can go on is lit (the owner, 2027-01-01; **Implemented**, build `2027-01-01ac`)
 
 - **The owner:** "I tried to use a card powered up in attack and it wouldn't let me it doesn't highlight the actions that get modified only highlights the basic attack which is incorrect. It should show all the [attacks] that can be modified."
 - **Found:** with a follower picked, its own cards stand in the hand's row (BASIC ATTACK, its SECONDARY, its ULTIMATE, BLOCK, MOVE). The older way of raising a second set of its attack cards for a dragged MODIFY card was still at work: the copies came up over that row, the copy of BASIC ATTACK across the row's SECONDARY. Letting go on the SECONDARY did work, where it could be found.

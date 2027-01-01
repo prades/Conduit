@@ -185,7 +185,7 @@ function _snLose(id) {
 function snareSettle(won) {   // the bet paid, once
     const B = _sn.bet; _sn.bet = null; if (!B) return null; const r = snareRobot(), col = r ? r.col : SNARE.col;
     if (won) { tacticAdd(B.his, 1); if (!(typeof newCardWon === "function" && newCardWon(deckKeyTactic(B.his), 1, "YOU WON"))) _ciNotice("YOU KEEP " + _snName(B.yours) + " AND TAKE " + _snName(B.his), col, 136); return { won, id: B.his }; }
-    const decks = _snLose(B.yours) || []; _ciNotice("SNARE TAKES YOUR " + _snName(B.yours) + (decks.length ? " \u00b7 OUT OF " + decks.map(d => d.name + (d.short ? " (TOO FEW CARDS NOW)" : "")).join(", ") : ""), col, 0); return { won, id: B.yours, decks };
+    const decks = _snLose(B.yours) || []; if (!(typeof resultsTook === "function" && resultsTook(r && r.def ? r.def.name : "SNARE", deckKeyTactic(B.yours), decks))) _ciNotice("SNARE TAKES YOUR " + _snName(B.yours) + (decks.length ? " \u00b7 OUT OF " + decks.map(d => d.name + (d.short ? " (TOO FEW CARDS NOW)" : "")).join(", ") : ""), col, 0); return { won, id: B.yours, decks };
 }
 // ── SIDE QUEST ASKS ── (js/league.js leagueTalk, once there is a ring)
 function snareOffer() {

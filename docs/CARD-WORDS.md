@@ -61,6 +61,14 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 - **RUNNING TAB** is a STACKER whose steps are energy, not damage (2026-12-29, `CARD-REDESIGN.md` §6.17): the box says "+1 energy" and its bars +1 to +4.
 - **BITTER END** is a STACKER too, and every NEWPEAK card's information says STAYS FRESH (2026-12-29, `CARD-REDESIGN.md` §6.15); a card that harms its own follower says so on its face after **But:**, and in its information what the poison does to it.
 
+## 4c. A card that grows fills up (2027-01-01; **Implemented**, build `2027-01-01ab`)
+**The owner,** of three drafts (`../design/ui/next-four/3-cards-fill-up.jpg`): **"A: picture fills (Recommended)"**. It answers where the gauge lives (`OPEN-QUESTIONS.md`).
+- **In your hand in a battle,** a STACKER's picture fills as high as its bonus is now, some of it behind the product and some before it, and a tab says it: +40% NOW, HEALS 12% NOW, +3 ENERGY NOW.
+- **With its element's own stuff:** slime, water, rubble, shards of ice, coals, sparks, glass cells, petals, clods, steel plates. A card of no element fills with energy chips, FOR THE FALLEN with stones. NEWPEAK's cards are flat, so theirs is a flat wave behind the pyramid.
+- **The same count as the card's own note** (`js/cardinfo.js` `_ciStackNow`); no rule reads it. BITTER END and BATTERING RAM count something of a creature, so they fill once one is picked. ON A ROLL starts to count when it is played, so it never fills in the hand.
+- In the side stack only each card's top shows, so its picture and its tab are seen once the stack is opened.
+- `js/cardfill.js`; the pictures `../img/cardfill/`, baked by `../design/cards/fills/bake.py`, then `node tools/images.js`. **The agent's, provisional:** the stuffs, the heights, the tab's words. **Tests:** `tests/cardfill.js`.
+
 ## 5. Checked, and not
 
 - TEMPER's tip follows the dice's new start (round 3, build `2026-11-17ut`).

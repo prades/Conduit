@@ -100,6 +100,7 @@ function newCardWon(key, n, title) {
     if (!newCardsCan() || (typeof circuitTutorialOn === "function" && circuitTutorialOn()) || (!newCardGear(key) && newCardDeck() < 0)) return false;
     const was = _ncWon.find(x => x.key === key); if (was) was.n += n || 1; else _ncWon.push({ key, n: n || 1, title: title || "NEW" }); _ncAt = 0; return true;
 }
+function newCardsTake(title) { const L = _ncWon.filter(x => x.title === title); _ncWon = _ncWon.filter(x => x.title !== title); return L; }   // (js/results.js: a won battle's, for the page after it)
 function newCardsWaiting() { return _ncWon.length > 0; }
 function newCardsReset() { _ncWon = []; _ncAt = 0; }
 function newCardsTick() {
