@@ -382,7 +382,7 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 
 **Not decided (open, `OPEN-QUESTIONS.md`):** the tournament levels beyond beginner and expert, and what opens each; what a tournament's own rules can be (examples to be drafted for approval); the other cubes' and bosses' names and personalities; how the tutorial now runs, step by step (a script to be drafted for approval); what becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
 
-### 0.L THE UNDERGROUND LEAGUE AND THE GAMBLER: Side Quest's quest (the owner, 2026-12-29; **rules Decided; his offer, the drains and the grotto Implemented, on main since `2027-01-01v`; opening night against SNARE Implemented on the test branch, `2027-01-01z`; the rest not built: the two *As built*, below**)
+### 0.L THE UNDERGROUND LEAGUE AND THE GAMBLER: Side Quest's quest (the owner, 2026-12-29; **rules Decided; his offer, the drains and the grotto Implemented, on main since `2027-01-01v`; opening night against SNARE Implemented, on main since `2027-01-01z`; the rest not built: the two *As built*, below**)
 **The owner:** "we're working on a quest for Suds, and he asked you to not kill a fish, but rescue a follower by battling a fish named Mudpup, and after you finish it, this is where side quest comes in, and he asks you basically if you'll help him clean the sewers up and make a underground league for the circuit fighting, or circuit battles. They're called circuit battles. And if you agree, once you've finished the quest with him, you'll get the gambler outfit, or the gambler class. And if you decline, and only if you leave the underground, then you'll have to, and you'll be required to complete the Lucky 88 sponsorship to get the gambler class, and you have to pay $100 or 100 shards to get that cool sponsorship." Then three question boxes the same day (the answers below). SUDS's own quest, the big MUD PUP, is above and is another session's work; this begins when the pup is beaten and the little follower is out.
 
 **The rules (the owner's):**
@@ -416,7 +416,7 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 - **After a no, the league opens once you have won three more battles anywhere:** the next time you come down it is up and running (passed over: the very next visit; after a tournament win).
 - **DOUBLE EIGHT signs everyone,** ◆100, as the other companies do; a player who already has the Gambler earns its other rewards (passed over: only after a no).
 
-#### SNARE, THE DESIGN INTERVIEW (the owner, 2026-12-29: "Let's do snare now, I'm thinking battle bots"; three rounds of question boxes; **Implemented 2027-01-01, build `2027-01-01z`, on the test branch: *As built: SNARE and opening night*, below**)
+#### SNARE, THE DESIGN INTERVIEW (the owner, 2026-12-29: "Let's do snare now, I'm thinking battle bots"; three rounds of question boxes; **Implemented 2027-01-01, build `2027-01-01z`, on main: *As built: SNARE and opening night*, below**)
 
 - **Battle bots: his body only.** He is built like a robot-fighting machine; his followers still do the fighting (passed over: he fights too, his ring a battle bot box, the whole league rebuilt that way).
 - **His shape, the owner's own words: "Tank, military fake camo stuff".** Replaces the squat trapper under a camouflage tarp (passed over: a bear trap on wheels, a low wedge with a tarp, a box on treads, a spider of cables).
@@ -438,7 +438,7 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 - **A tripped wire: hook and yank.** The winch reels in hard and drags the follower a hex toward SNARE's side, then holds it there for a turn (passed over: a net of cable springing up, cans rattling).
 - **When: "SNARE: wait".** He stays on paper; Side Quest's lines and the cleanup come first (passed over: his fight in the test room now; a spot in The Underground now).
 
-**SNARE, the second interview (the owner, 2027-01-01: "Interview me about SNARE"; question boxes; Decided; **Implemented** the same day, build `2027-01-01z`, on the test branch):**
+**SNARE, the second interview (the owner, 2027-01-01: "Interview me about SNARE"; question boxes; Decided; **Implemented** the same day, build `2027-01-01z`, on main):**
 - **The wires pull toward him:** a tripped wire drags the follower one hex toward wherever SNARE is on the edge at that moment, so you can see it coming and plan for it (passed over: toward his nearest follower, toward the middle of the ring).
 - **His deck is cards the game has:** pulls (VOID PULL, UNDERTOW), then hits (HEAVY BLOW, FINISH) (passed over: a few new trap cards of his own, new trap cards you can win from him).
 - **Level 8,** one above The Underground's other robots (passed over: 7 as they are, your strongest follower's level).
@@ -541,7 +541,7 @@ The code: `js/league.js` (the rules), `view3d/leaguering.js` (the grotto), `desi
 
 **Gap with the robots' side (stage RI):** none; nothing here is a card battle rule.
 
-#### As built: SNARE and opening night (2027-01-01, build `2027-01-01z`, on the test branch; **Implemented**)
+#### As built: SNARE and opening night (2027-01-01, build `2027-01-01z`, on main; **Implemented**)
 
 The code: `js/snare.js` (his wires, his lap, the night, the bet, the egg), `view3d/snarebot.js` (his body), `view3d/beachstage.js` (the beach), `js/circuitcards.js` (his deck, what his three do). The tests: `tests/snare.js`. A picture: `../design/league/snare-beach.jpg`.
 

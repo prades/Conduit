@@ -15,7 +15,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2027-01-01 — SNARE and opening night: how his wires, his fight and his rematches work
 - **By question box, four rounds** ("Interview me about SNARE"): a wire pulls toward him; his deck is cards the game has; level 8; his three walk round the wires; the yank a small hit; only DUST FEELER finds one; the wires move and his deck grows each rematch; cards bet in rematches only; one wire at a time; the full hologram beach, at sunset, a few things on the sand; told to Side Quest; lose and you wake in the clinic; SNARE first, the GAMBLER later; "SNARE: build him now".
 - **Of the beach, in the game:** "Move this tree and that looks really good": both palms stand on the far side, by the water.
-- **Status:** implemented in build `2027-01-01z`, on the test branch. `FACILITY-CIRCUIT.md` §0.L, *As built: SNARE and opening night*; `BATTLE-STAGE.md` §4e.
+- **Status:** implemented in build `2027-01-01z`, on main (the owner's "Push", 2027-01-01). `FACILITY-CIRCUIT.md` §0.L, *As built: SNARE and opening night*; `BATTLE-STAGE.md` §4e.
 
 ### 2027-01-01 — How each of the other ten elements earns its energy is shown on the battle screen
 - **Decided by question box, of the second drafts:** "Yes, on every tile" (a tag in the word SPEED's place); "Only when it can happen" (the changes on the screen); "Build all ten"; the robots' side "Yes, the same", what is in a robot's hand staying hidden.

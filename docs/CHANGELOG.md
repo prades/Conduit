@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01z` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01y`; not on main) · SNARE, HIS WIRES, AND OPENING NIGHT ON THE BEACH
+### Build `2027-01-01z` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01y`; to main on the owner's "Push", 2027-01-01) · SNARE, HIS WIRES, AND OPENING NIGHT ON THE BEACH
 - **The owner:** "SNARE: build him now", after four rounds of question boxes; of the beach in the game, "Move this tree and that looks really good".
 - **Opening night:** once Round Junction has its ring, tell Side Quest you are ready. He announces you both, the lights drop, and a hologram beach at sunset comes on over the whole cave.
 - **SNARE** is a low steel wedge in printed camo with a winch as big as he is, a periscope that never looks at you and a mullet of silver ribbons: one more each time you beat him. He goes round the field all fight, winding wire, saying nothing.
