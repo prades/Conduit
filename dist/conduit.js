@@ -60649,7 +60649,7 @@ function _uniOrder() {
         el.className = "un-order";
         E.scr.appendChild(el);
     }
-    const play = typeof cardBattlePlaying === "function" && cardBattlePlaying(), all = cardBattleRoundOrder().filter(s => !s.done || s.now), at = all.findIndex(s => s.now), L = at > 0 ? all.slice(at) : all, on = L.length > 0;
+    const play = typeof cardBattlePlaying === "function" && cardBattlePlaying(), all = cardBattleRoundOrder().filter(s => !s.done || s.now), at = all.findIndex(s => s.now), L = at > 0 ? all.slice(at) : all, on = L.length > 0 && !(typeof dialogueOn === "function" && dialogueOn());
     const sig = on ? (play ? "p" : "") + L.map(s => (s.u.uid || s.u.id || _cbLogName(s.u)) + ":" + (s.u.evolved || "") + (s.same ? "=" : ">")).join("") + (at >= 0) : "";
     if (el._sig === sig)
         return;
