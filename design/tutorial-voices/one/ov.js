@@ -1,0 +1,9 @@
+// the two beside the film, as clips: colour above, see-through below. node ov2.js <part> <of>
+const L=require('./lib.js'),fs=require('fs'),{spawn}=require('child_process');const E=JSON.parse(fs.readFileSync('ev2.json')),[P,N]=process.argv.slice(2,4).map(Number);
+(async()=>{fs.mkdirSync('ov2',{recursive:true});const {p,end}=await L.open('hosts.html');const jobs=[];E.forEach((e,i)=>{if(!i)return;const a=Math.round(e.t0*30),n=Math.ceil(e.t1*30)-a;const m=Math.ceil(n/180);for(let q=0;q<m;q++)jobs.push([i,a,Math.round(n*q/m),Math.round(n*(q+1)/m)])});
+ for(const [k,[i,A,a,b]] of jobs.entries()){const f='ov2/'+String(A+a).padStart(5,'0')+'-'+(b-a)+'.mkv',c='ov2/c'+(A+a);if(fs.existsSync(f))continue;try{fs.mkdirSync(c)}catch(e){continue}
+  const R=await p.evaluate(([E,A,a,b])=>{const r=[];for(let k=a;k<b;k++)r.push(rect(E,(A+k)/30).r);return r},[E[i],A,a,b]);fs.writeFileSync(f.replace('.mkv','.json'),JSON.stringify(R));
+  const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','30','-c:v','png','-i','-','-filter_complex','[0]format=rgba,split[a][b];[a]premultiply=inplace=1,format=gbrp[c];[b]alphaextract,format=gray,format=gbrp[d];[c][d]vstack,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','ultrafast','-crf','11','-threads','1','tmp'+P+'.mkv'],{stdio:['pipe','inherit','inherit']});const t0=Date.now();
+  for(let k=a;k<b;k++){const d=await p.evaluate(([E,A,k])=>{frame({...E,t0:A/30},k,null);return o.toDataURL('image/png').split(',')[1]},[E[i],A,k]);if(!ff.stdin.write(Buffer.from(d,'base64')))await new Promise(r=>ff.stdin.once('drain',r))}
+  ff.stdin.end();await new Promise(r=>ff.on('close',r));fs.renameSync('tmp'+P+'.mkv',f);fs.rmdirSync(c);console.log(k+1+'/'+jobs.length,b-a,Math.round((Date.now()-t0)/(b-a))+'ms')}
+ await end();console.log('done')})()

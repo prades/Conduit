@@ -1,0 +1,4 @@
+// the card-play moments as clear clips: node cmw.js <part> <of>
+const L=require('./lib.js'),fs=require('fs'),{spawn}=require('child_process');const [P,N]=process.argv.slice(2,4).map(Number);
+(async()=>{fs.mkdirSync('cw',{recursive:true});const {p,end}=await L.open('cmw.html');for(const [q,n] of fs.readdirSync('cm').sort().entries()){if(q%N!==P)continue;const foe=/reso|fire|core|toxic|rock|water|bloom|metal/.test(n);await p.evaluate(n=>load(n),n);const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','30','-c:v','png','-i','-','-c','copy','cw/'+n+'.mkv'],{stdio:['pipe','inherit','inherit']});
+ for(let k=0;k<79;k++){const d=await p.evaluate(([k,f])=>{wipe(k,f);return o.toDataURL('image/png').split(',')[1]},[k,foe]);if(!ff.stdin.write(Buffer.from(d,'base64')))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();await new Promise(r=>ff.on('close',r));console.log(n)}await end()})()
