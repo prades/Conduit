@@ -116,7 +116,7 @@ function battleStageFurniture(look, turn) {   // (turn: radians the slots are tu
     const clearOfField = (x, y, r) => H.cells.every(h => Math.hypot(h[0] - x, h[1] - y) >= r + 0.5 + BATTLE_STAGE.gap - 1e-6);
     const clearOfOthers = (x, y, r) => out.every(p => Math.hypot(p.x - x, p.y - y) >= p.r + r + 0.2);
     const RS = typeof _ci !== "undefined" && _ci.active ? _bsRobotSide() : null, open = RS ? BATTLE_STAGE.robot.clear[RS.right ? "right" : "left"].map(d => RS.near * d * Math.PI / 180) : [];   // (a robot's battle: its place, and the floor in front of it, left open)
-    const away = typeof _cbCamDir === "function" && typeof _cb !== "undefined" && _cb.lay ? _cbCamDir(_cb.lay) + Math.PI : null;   // (the way the camera looks as the battle opens: battleStageEnter's `away`)
+    const CS = typeof _cbCamDir === "function" && typeof _cb !== "undefined" && _cb.lay ? _bsRobotSide() : null, away = CS ? _cbCamDir(_cb.lay) + (CS.right ? Math.PI : 0) : null;   // (the way the camera looks as the battle opens: it looks across the line from the nearer of the two sides to the turn you had, _bsRobotSide's `right`; found wrong at first, 2026-12-29: with the other side the pieces all stood in front)
     const slots = away !== null ? BATTLE_STAGE.far.map(d => away + d * Math.PI / 180 - (turn || 0)).filter(a => Math.abs(Math.cos(a)) < Math.cos(BATTLE_STAGE.ends * Math.PI / 180))   /* (THE FAR SIDE: as angles from the battle's line, like `slots`) */
         : BATTLE_STAGE.slots.filter(a => !open.some(q => Math.cos(a - q) > 0.999)); let slot = 0;
     for (const s of order) {

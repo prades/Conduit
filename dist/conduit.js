@@ -53386,7 +53386,7 @@ function battleStageFurniture(look, turn) {
     const clearOfField = (x, y, r) => H.cells.every(h => Math.hypot(h[0] - x, h[1] - y) >= r + 0.5 + BATTLE_STAGE.gap - 1e-6);
     const clearOfOthers = (x, y, r) => out.every(p => Math.hypot(p.x - x, p.y - y) >= p.r + r + 0.2);
     const RS = typeof _ci !== "undefined" && _ci.active ? _bsRobotSide() : null, open = RS ? BATTLE_STAGE.robot.clear[RS.right ? "right" : "left"].map(d => RS.near * d * Math.PI / 180) : [];
-    const away = typeof _cbCamDir === "function" && typeof _cb !== "undefined" && _cb.lay ? _cbCamDir(_cb.lay) + Math.PI : null;
+    const CS = typeof _cbCamDir === "function" && typeof _cb !== "undefined" && _cb.lay ? _bsRobotSide() : null, away = CS ? _cbCamDir(_cb.lay) + (CS.right ? Math.PI : 0) : null;
     const slots = away !== null ? BATTLE_STAGE.far.map(d => away + d * Math.PI / 180 - (turn || 0)).filter(a => Math.abs(Math.cos(a)) < Math.cos(BATTLE_STAGE.ends * Math.PI / 180))
         : BATTLE_STAGE.slots.filter(a => !open.some(q => Math.cos(a - q) > 0.999));
     let slot = 0;

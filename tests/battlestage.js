@@ -118,7 +118,7 @@ function arenaPage() { const one = () => { const bin = findChromium(); if (!bin)
             o.theirs = st.furniture.every(p => { const s = src.get(p.id); return !!s && s.room === roomThere && facilityPointInPoly(mid(s)[0], mid(s)[1], F.A.poly); });
             o.offField = st.furniture.every(p => H.cells.every(c => Math.hypot(c[0] - p.x, c[1] - p.y) >= p.r + 0.5));
             o.inRoom = st.furniture.every(p => p.x - p.r >= R.bb[0] && p.x + p.r <= R.bb[2] && p.y - p.r >= R.bb[1] && p.y + p.r <= R.bb[3]);
-            { const aw = _cbCamDir(_cb.lay) + Math.PI, c0 = H.centre; o.farSide = st.furniture.filter(p => (p.x - c0[0]) * Math.cos(aw) + (p.y - c0[1]) * Math.sin(aw) <= 0).length; }   /* (THE FAR SIDE, the owner, 2026-12-29: none between the camera and the field) */
+            { const aw = _cbCamDir(_cb.lay) + (_bsRobotSide().right ? Math.PI : 0), c0 = H.centre;   /* (the camera looks across the line from the nearer side: _bsRobotSide) */ o.farSide = st.furniture.filter(p => (p.x - c0[0]) * Math.cos(aw) + (p.y - c0[1]) * Math.sin(aw) <= 0).length; }   /* (THE FAR SIDE, the owner, 2026-12-29: none between the camera and the field) */
             player.x -= 30; __ticks(400); o.stillOn = cardBattlePhase(); player.x += 30;   /* (nothing is "away" on the stage) */
             for (let i = 0; i < 200 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you' && !_cb.playing); i++) __ticks(1);
             o.ran = cardBattleRun(); for (let i = 0; i < 3000 && cardBattlePhase() === 'on'; i++) __ticks(1);
