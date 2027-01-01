@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — GRAFT's garden, beside the Casino
+- **The owner:** "Yes, build GRAFT and his greenhouse lab"; then "You should have the room right next to the casino and we should have that room accessible because it's currently not accessible and it should be open. It should be like a mall corner where like it has an open floor and everybody anybody could just step right into is lavish underground garden."
+- **Decision:** his lab is the old Northwest Wing, brought down to the walkways' height and open on two sides; its secret door gone.
+- **Supersedes:** the Purification Chamber as his lab (2026-12-18).
+- **The agent's, provisional:** the sign's name, his words, the layout.
+- **Status:** implemented on `claude/sharp-meitner-whvn59`, not stamped. `FACILITY-CIRCUIT.md` §0, GRAFT AS BUILT; `SEWER-DUNGEON.md` §2.
+
 ### 2027-01-01 — GRAFT's story changed; the lair's crystals are fakes
 - **The owner:** of the lair's glowing crystals, "Those are fake crystals lol"; of GRAFT's, "Change grafts story".
 - **By question box:** GRAFT a walking greenhouse; burned-out cards from the channel in place of crystals; the one vial made from them; no secret; a fight whose eggs evolve mid-battle.
@@ -20,7 +27,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **The body:** "C", THE SNAIL, of three drafts (`../design/robots/graft-drafts.png`).
 - **Refused:** GRAFT as the Crystal's old designer, thrown out ("drop it graph did not do that").
 - **Supersedes:** the patchwork look, the channel crystals and their secret, SPLICE, the breeder's past.
-- **Status:** decided in part, nothing built. `FACILITY-CIRCUIT.md` §0, GRAFT'S STORY CHANGED.
+- **Status:** decided in part; his garden built the same day (above), his job, vial and fight not. `FACILITY-CIRCUIT.md` §0, GRAFT'S STORY CHANGED.
 
 ### 2027-01-01 — What the cards, the followers and the elements are in the world
 - **The owner:** cards "like computer programs", some that "work themselves to influence the battlefield", some that bring out a follower's "untapped potential"; a crystal that "can convert light into fire ice and all the other different elements", in followers and cards, "not necessarily the computer or robots".

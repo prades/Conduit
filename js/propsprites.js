@@ -180,6 +180,8 @@ if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.clinic) for (const n of Obje
 if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.league) for (const n of Object.keys(PROP_ATLAS.league.cells)) PS_FAMILY[n.split(".")[0]] = "league";
 // NO REFUNDS' MACHINE (design/props/models/norefunds.js; js/norefunds.js): the old vending machine in Southwest Storage
 if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.norefunds) for (const n of Object.keys(PROP_ATLAS.norefunds.cells)) PS_FAMILY[n.split(".")[0]] = "norefunds";
+// GRAFT'S GARDEN (design/props/models/graftlab.js; js/graft.js): its tree, its pond, its beds, the old console and the humidifier
+if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.graftlab) for (const n of Object.keys(PROP_ATLAS.graftlab.cells)) PS_FAMILY[n.split(".")[0]] = "graftlab";
 const _psIndex = {};
 function _psNames(fam) {   // the variants of a sheet, parsed: { kind: [{ name, dims, state, style }] }
     if (_psIndex[fam]) return _psIndex[fam];

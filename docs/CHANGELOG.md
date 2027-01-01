@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Not stamped · branch `claude/sharp-meitner-whvn59` · GRAFT'S GARDEN
+- **The owner:** "Yes, build GRAFT and his greenhouse lab"; of its place, "the room right next to the casino [...] it should be open. It should be like a mall corner [...] anybody could just step right into is lavish underground garden".
+- **The room beside the Casino is open:** down at the walkways' height, no wall, door or step on its east side and its south-east side, wide steps where THE BRIDGE lands. Its secret door is gone, and the Casino's ledge that led to it. A game saved in the old room loads in the garden.
+- **A garden in it:** an old tree, a lily pond, beds of crystals sprouting under heat lamps, the rewired console, giant glowing mushrooms, vines, moss, mist.
+- **GRAFT lives there:** the snail with a greenhouse for a shell. He goes round watering, says hello when you come in, and has something new to say each visit. His words and the garden's name are the agent's, provisional.
+- **Not built:** his burned-out cards, the vial, his fight.
+- **Files:** `js/graft.js`, `view3d/graftlab.js`, `design/props/models/graftlab.js`, `tests/graft.js` (new); `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js`, `js/facilityplay.js`, `js/facilitysave.js` (a field, `graft`), the view's files. `FACILITY-CIRCUIT.md` §0, GRAFT AS BUILT.
+- **Verified:** `tests/graft.js` (new: every tile of the open sides stepped over both ways, a way in from everywhere near, his whole round, what he says and when, the save and saves from the old room, his body and the pieces light enough), 33 suites it touches, and pictures in a real browser. The garden's room is about 120,000 triangles, the copies for its ink line and shadow counted; a whole frame there is 540,000 to 640,000, against 457,000 in Round Junction. **Not verified:** a real iPad.
+
 ### Build `2027-01-01l` · branch `claude/element-chart` (over main's `2027-01-01k`; to main on the owner's "Build them all", 2027-01-01)
 
 **A scene behind every card played.** The card's element is the scene (flames, slime, waves, blossom and so on, eleven) and its play style is what moves over it (crosses for HEAL, chevrons for MOVE, confetti for TEAM and so on, eight); a card with no element has its play style's own scene (`js/cardscene.js`, `docs/BATTLE-LOOK.md` §14a). The card's flash waits a moment for its picture if it has not arrived.
