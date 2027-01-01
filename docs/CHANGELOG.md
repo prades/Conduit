@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `BUILDZZ` · branch `claude/start-game-project-HSh7Z` (not on main) · LIGHTER PALMS
+- **The owner:** "the game is really having to try hard to to load these graphics and stuff. Is there anything we could do to optimize?"; "Start the order,".
+- **Measured:** the Main Hallway alone was 928,000 triangles of the world's 3.3 million, over half of it its eight palms (33,000 each). `VIEW-3D.md`, Lighter palms.
+- **Done:** a palm's crown with half the pieces, the same look: the Main Hallway 928,000 to 653,000 triangles, a frame in the Lounge about a fifth lighter.
+- **Not done:** the 29 picture sheets fetched up front; the world's 7 s of building; a phone layout and an application (the owner's, for later).
+- **Verified:** the 3D view's suite and nine more that know the models (below, in the handoff); seen in a real browser before and after (`design/view3d/lighter/palms-before-after.png`). **Not verified:** the frame rate on an iPad.
+
 ### Build `2027-01-01ac` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01ab`; it was `2027-01-01z`, then `aa` on the branch; on main on the owner's "Push when it's clean", 2027-01-01) · A CARD SET ON A CREATURE: THE TILE UNDER IT; SETUP, AS MANY AS YOU CAN PAY FOR; A CARD'S SHOW ONCE; EVERY ATTACK A CARD CAN GO ON LIT
 - **The owner:** "I want it to be where you play your cards on the creatures and then [...] you can see the cards were played on those creatures and then whenever they attack those cards are revealed"; "maybe like a digital tile under them". Then "Interview me about the new idea": three rounds, `INSTINCT-BATTLES.md` §9.54.
 - **Built, step 1:** a tile of digital static under any creature with a card on its attack or block (the owner, of a first one with circuit traces: "I need a real digital tile like you know sort of static he maybe glitchy but not to be confused with the glitch status"): cyan under yours, red under the robot's, no count, no name. The robot's show while you plan; each goes dark as its cards are told. No rule changed.
