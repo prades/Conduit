@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — Combos and jobs that pay energy: one way for each element
+- **Decided by question boxes:** three elements finish a teammate's status (ELECTRIC and ICE on SOAKED, METAL on SLOWED: 1 energy and +25%, the status used up); four work the discard piles (TOXIC, ROCK, FIRE, WATER); four harvest (BLOOM, GROUND, CORE, FLUX). A job pays "Only the energy", once a round. The robots too.
+- **Why not a combo for every element** (the owner): "I don't think every single element should be aggressive". **No new attack-boosting cards:** "each creature has their attack so you don't need to have the card that amplify the attacks necessarily".
+- **Canonical:** `INSTINCT-BATTLES.md` §9.53. Build `2027-01-01f`.
+
 ### 2027-01-01 — SETUP before the planning; the order shown; a montage for the biggest plays; combo damage left as it is
 - **SETUP** (the owner: "That way they're not planning something and then it gets immediately disrupted by a push or a pull card"). Answers: "Everything that changes the field"; "Take turns going first"; "No, but one card per side" (energy, no turn); "No, setup only". `INSTINCT-BATTLES.md` §9.52.
 - **The turn order:** "A: line of portraits"; "Yes, show the order". No numbers. **Supersedes** the 2026-12-07 answer that passed over the speed order (§9.29), for the order alone: what the enemy will do stays unseen.

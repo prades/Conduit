@@ -87,7 +87,7 @@ function uniBlock(c, f, name, foe, tags, tile) {
     if (ord) h += '<i class="un-tab ord">' + _cfEsc(ord.tag) + "</i>";
     h += uniSpeedHTML(f, foe);
     if (wait.length) h += '<i class="un-fx" aria-label="' + _cfEsc("On it: " + wait.map(m => m.w).join(", ")) + '">' + fxUniHTML(wait, f, 92, 13, 5) + "</i>";
-    c.innerHTML = h;
+    c.innerHTML = h; c._coOf = f;
     const pic = c.querySelector(".un-pic"); if (pic) pic.appendChild(_uniPic(f, tile || 0));
     if (foe) { c.classList.add("un-tap"); c.addEventListener("click", ev => { if (ev.target && ev.target.closest && ev.target.closest(".dice-chip")) return; ev.preventDefault(); ev.stopPropagation(); uniUnitPop(f, true); }); }   // (an enemy creature's card: a tap anywhere on its block)
     else c.addEventListener("click", ev => { if (ev.target && ev.target.closest && ev.target.closest(".dice-chip, .cf-reset")) return; const was = _uniPicked; setTimeout(() => { if (was === f) uniPortfolioTap(f); }, 0); });   // (one of yours: its tile's tap picks it, the game's, and its card opens with the pick, _uniPortfolio; picked already, the tap opens or shuts its card)
@@ -148,6 +148,16 @@ function uniHeadBar(V, a) {
     ctx.save(); ctx.globalAlpha = 1; ctx.lineJoin = "round"; bar(x0, w); ctx.fillStyle = "rgba(4,9,22,0.72)"; ctx.fill(); if (c > f) { bar(x0, w * c); ctx.fillStyle = "#ffe6dc"; ctx.fill(); } if (f > 0) { bar(x0, w * f); ctx.fillStyle = "#ff5a48"; ctx.fill(); }
     { const g = f > 0 && typeof attackGuessOn === "function" ? attackGuessOn(a) : 0; if (g > 0) { const p = Math.min(w * f, Math.max(3 * k, w * g / mx)); bar(x0 + w * f - p, p); ctx.globalAlpha = 0.95 * attackGuessBlink(); ctx.fillStyle = "#fff6d8"; ctx.fill(); ctx.globalAlpha = 1; } }   // (what your attacks would take)
     bar(x0, w); ctx.lineWidth = 1.5 * k; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.stroke(); ctx.restore();
+    const st = typeof comboHot === "function" ? comboHot().foes.get(a) : null, M = st ? _fxPin(st) : null; if (!M) return;   // (A COMBO THERE IS TO MAKE, js/combos.js: the status one of yours can finish, beating beside its bar)
+    const b = comboBeat(), r = (8.5 + 2 * b) * k, cx = x0 - 13 * k, cy = y0 + hh / 2, ic = M[2] ? _cbPinIcon(M[2]) : null; ctx.save(); ctx.globalAlpha = 0.35 + 0.35 * b; _cbHexPath(cx, cy, r * (1.25 + 0.3 * b)); ctx.fillStyle = M[1]; ctx.fill(); ctx.globalAlpha = 1;
+    _cbHexPath(cx, cy, r * 1.14); ctx.fillStyle = "rgba(4,9,22,0.9)"; ctx.fill(); _cbHexPath(cx, cy, r); ctx.fillStyle = M[1]; ctx.fill(); if (ic) ctx.drawImage(ic, cx - r * 0.72, cy - r * 0.72, r * 1.44, r * 1.44); ctx.restore();
+}
+// A COMBO THERE IS TO MAKE (js/combos.js; the owner, 2027-01-01: "Glow on both"): on the tile of the enemy that carries the status, and on the tile of each of yours that can finish it, that status's mark beating
+function _uniCombo() {
+    if (typeof comboHot !== "function" || !_cf || !_cf.el || !_cf.el.querySelectorAll) return; const H = comboHot(), L = [..._cf.el.querySelectorAll(".cf-squad .cf-chip.un, .un-col > .un-foe")];
+    for (const c of L) { const u = c._coOf, foe = c.classList.contains("un-foe"), st = !u ? null : foe ? H.foes.get(u) || null : H.mine.has(u) && !(typeof _cbSpent === "function" && _cbSpent(u)) ? (COMBO_PAIRS[u.element] || [])[0] : null; if ((c._coSt || null) === st && (!st || c.querySelector(".un-co"))) continue; c._coSt = st;
+        const was = c.querySelector(".un-co"); if (was) was.remove(); c.classList.toggle("un-hot", !!st); if (!st) continue; const e = document.createElement("i"), M = _fxPin(st); e.className = "un-co"; e.style.setProperty("--s", M ? M[1] : "#fff"); e.innerHTML = fxGem("st_" + st, u, foe ? 15 : 13) + (foe ? "" : "<b>COMBO</b>");
+        e.setAttribute("aria-label", foe ? st + ": one of yours can finish it for energy" : "It can finish a combo on a " + st + " enemy"); c.appendChild(e); }
 }
 const UNI_LOG = { pop: 4 };   // (the pop-out's entries: the agent's; about two turns show, the rest by a scroll)
 // A POP-OUT: one at a time. { kind, el, key, fill }
@@ -488,7 +498,7 @@ function _uniUnitFill(box, first, u, foe) {
     const en = foe ? (typeof circuitEnergyOf === "function" ? circuitEnergyOf(u) : []) : typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(u) : [], fresh = !foe && typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(u) : [], K = typeof _cfCubs === "function" ? _cfCubs(u, en.length) : { sec: 0, ult: 0 }, pearlAt = typeof habitPearlAt === "function" ? habitPearlAt(u) : -1, enV = en.length + (pearlAt >= 0 ? HABIT.pearl - 1 : 0);   // (enV: what its energy pays for: a MOLLUSK's pearl for 2, drawn two places wide)
     const live = typeof diceLiveFaces === "function" ? diceLiveFaces(u)[0] : null, hp = typeof _cbHpShown === "function" && !foe ? _cbHpShown(u.health) : Math.max(0, Math.round(u.health || 0)), mx = Math.max(1, Math.round(u.maxHealth || 1)), may = !foe && typeof _cfOrbMay === "function" && _cfOrbMay(u);
     let own = []; if (!foe) { try { own = (typeof cardBattleCards === "function" ? cardBattleCards(u) : []).filter(c => c && !c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")); } catch (e) { own = []; } }
-    const key = [hp, mx, typeof habitSig === "function" ? habitSig(u) : "", en.join(""), fresh.join(""), !foe && typeof cardBattleLockedAt === "function" ? cardBattleLockedAt(u).join("") : "", K.sec, K.ult, live ? live.face : "", typeof _fxPopSig === "function" ? _fxPopSig(u) : "", may ? 1 : 0, own.map(c => c.kind + (c.ready ? 1 : 0)).join(""), !foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? 1 : 0, !foe && uniSpent(u) ? 1 : 0, P && P.tab ? P.tab : ""].join("|"), blk = _uniUnitEl(u, foe);
+    const key = [hp, mx, typeof habitSig === "function" ? habitSig(u) : "", typeof comboSig === "function" ? comboSig(u) : "", en.join(""), fresh.join(""), !foe && typeof cardBattleLockedAt === "function" ? cardBattleLockedAt(u).join("") : "", K.sec, K.ult, live ? live.face : "", typeof _fxPopSig === "function" ? _fxPopSig(u) : "", may ? 1 : 0, own.map(c => c.kind + (c.ready ? 1 : 0)).join(""), !foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? 1 : 0, !foe && uniSpent(u) ? 1 : 0, P && P.tab ? P.tab : ""].join("|"), blk = _uniUnitEl(u, foe);
     if (blk && blk.classList && !blk.classList.contains("un-sel")) blk.classList.add("un-sel");
     if (!first && P && P.key === key) { const d0 = box.querySelector(".pc-die"); if (d0 && box._unFitH !== d0.offsetHeight) _uniPcFit(box); return; }   // (nothing new to show; its words set again if its panel's size has changed since they were: it is first filled before it has its place)
     if (!first && !foe && uniSlideHeld()) return;   // (a slide under a finger)
@@ -519,7 +529,7 @@ function _uniUnitFill(box, first, u, foe) {
         // tabs to be inside of this new player or creature roster card"): js/effectmarks.js fxRows: its die's face first, then each card on it, then what has been done to an enemy; each with its picture, its
         // symbols and its words in full. The tiles share the panel and fill it, their words as large as fit (_uniPcFit); more than fit are drawn up with a finger, the card's size the same
         const rows = typeof fxRows === "function" ? fxRows(u, true) : "";
-        h += '<div class="pc-die pc-onit"><div class="pc-tiles">' + (u.mudpup && typeof mudpupRowsHTML === "function" ? mudpupRowsHTML() + (rows || "") : rows || '<div class="fx-r" style="--c:#8fb4ff"><i class="fx-p" data-die="' + _cfEsc(typeof diceCoreOf === "function" ? diceCoreOf(u).fam.signature : "") + '"></i><div class="fx-w"><b>NO ROLL YET</b></div><p>Its die rolls with everyone\'s from\u00a0round\u00a03.</p></div>') + (typeof habitRowHTML === "function" ? habitRowHTML(u) : "") + "</div></div>";   // (its species' HABIT under it: js/habits.js)
+        h += '<div class="pc-die pc-onit"><div class="pc-tiles">' + (u.mudpup && typeof mudpupRowsHTML === "function" ? mudpupRowsHTML() + (rows || "") : rows || '<div class="fx-r" style="--c:#8fb4ff"><i class="fx-p" data-die="' + _cfEsc(typeof diceCoreOf === "function" ? diceCoreOf(u).fam.signature : "") + '"></i><div class="fx-w"><b>NO ROLL YET</b></div><p>Its die rolls with everyone\'s from\u00a0round\u00a03.</p></div>') + (typeof comboRowHTML === "function" ? comboRowHTML(u) : "") + (typeof habitRowHTML === "function" ? habitRowHTML(u) : "") + "</div></div>";   // (its species' HABIT under it: js/habits.js)
     } else {   // AN ATTACK'S TAB: how it works and what it does, in the game's own words (js/evolveroom.js _erAtks: its name, its kind of damage, whom it reaches with its shape's icon, what it does), over its picture where it has one
         const tI = t => t && typeof cardIconSvg === "function" ? cardIconSvg("type:" + t) : "", tN = t => typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : String(t).toUpperCase(), tys = tab === "ult" ? (atk.ultTypes || []) : atk.type ? [atk.type] : [];
         const pic = tab === "ult" ? (u.evolved && typeof _erUltPic === "function" ? _erUltPic(u.evolved) : null) : (typeof CARD_BATTLE_ART !== "undefined" && u.evolved && atk.id && CARD_BATTLE_ART[u.evolved + ":" + atk.id] ? (typeof imgSrc === "function" ? imgSrc(CARD_BATTLE_ART[u.evolved + ":" + atk.id]) : CARD_BATTLE_ART[u.evolved + ":" + atk.id]) : null);
@@ -776,6 +786,7 @@ function uniSync() {
     try { uniFoes(); } catch (e) { /* the enemy's side: never the battle's fall */ }
     try { _uniGuess(); } catch (e) { /* what your attacks would take off them */ }
     try { _uniOrder(); } catch (e) { /* the round's order */ }
+    try { _uniCombo(); } catch (e) { /* the combos there are to make */ }
     try { _uniActs(); } catch (e) { /* the two emblems */ }
     try { if (_uniFoePop) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniFoeClose(); else _uniFoeSync(); } } catch (e) { /* an enemy creature's card */ }
     try { _uniPortfolio(); } catch (e) { /* the picked follower's portfolio */ }

@@ -1440,7 +1440,7 @@ function cardBattlePush(t, dx, dy, tiles, to, own) {   // (own: a step of its ow
     if (!own && typeof diceKitStand === "function" && diceKitStand(t)) { t.kbVX = 0; t.kbVY = 0; return true; }   // (a golem's STANDING ORDER: nothing pushes it)
     if (!own && typeof gearFirm === "function" && gearFirm(t)) { t.kbVX = 0; t.kbVY = 0; return true; }   // (SURE FOOTING, gear: js/gearpieces.js)
     const less = !own && !t.isBoss && !(t.bodyR > 0) && (to || dx || dy) ? _cbSettled(t, tiles, to) : 0; if (less < 0) { t.kbVX = 0; t.kbVY = 0; return true; }   // (SETTLED WEIGHT: a GOLEM moved 1 hex less; nothing left, it holds, and no knockback for Instinct)
-    if (!t.isBoss && !(t.bodyR > 0) && (to || dx || dy)) { const T0 = _cb.turn; (_cb.pushQ || (_cb.pushQ = [])).push({ rep: typeof repPushTag === "function" ? repPushTag() : null, t, dx, dy, less, own: !!own, n: Math.max(1, Math.ceil((typeof passivesPushTiles === "function" ? passivesPushTiles(_cb.turn && (_cb.turn.f || _cb.turn.a), tiles, to) : tiles) - 1e-6)), to: to ? cardHex(to[0], to[1]) : null, k: 0, by: own || !T0 ? null : T0.who === "act" ? T0.f : T0.who === "foe" ? T0.a : null });   /* (by: who pushes, for CRASHING WAVE) */ if (!own && (!to || t._cbPullAt !== _cb.turn)) { if (to) t._cbPullAt = _cb.turn; if (!_cbPushOwnSide(t)) instinctStatus(t, "knockback"); instinctJellyPushed(t); } }   /* (a step of its own is no knockback: no Instinct for anyone, 2026-12-20; it gave the other side a tick till then) */   // (a drag, a field's pull each frame of its turn, counts once a turn for Instinct: R4)
+    if (!t.isBoss && !(t.bodyR > 0) && (to || dx || dy)) { const T0 = _cb.turn; (_cb.pushQ || (_cb.pushQ = [])).push({ rep: typeof repPushTag === "function" ? repPushTag() : null, job: !own && typeof comboWho === "function" ? comboWho() : null, t, dx, dy, less, own: !!own, n: Math.max(1, Math.ceil((typeof passivesPushTiles === "function" ? passivesPushTiles(_cb.turn && (_cb.turn.f || _cb.turn.a), tiles, to) : tiles) - 1e-6)), to: to ? cardHex(to[0], to[1]) : null, k: 0, by: own || !T0 ? null : T0.who === "act" ? T0.f : T0.who === "foe" ? T0.a : null });   /* (by: who pushes, for CRASHING WAVE) */ if (!own && (!to || t._cbPullAt !== _cb.turn)) { if (to) t._cbPullAt = _cb.turn; if (!_cbPushOwnSide(t)) instinctStatus(t, "knockback"); instinctJellyPushed(t); } }   /* (a step of its own is no knockback: no Instinct for anyone, 2026-12-20; it gave the other side a tick till then) */   // (a drag, a field's pull each frame of its turn, counts once a turn for Instinct: R4)
     t.kbVX = 0; t.kbVY = 0; return true;
 }
 function cardBattlePull(t, x, y, tiles, own) { return cardBattlePush(t, 0, 0, tiles, [x, y], own); }
@@ -1478,6 +1478,7 @@ function _cbPushes() {
         }
     }
     for (const q of Q) if (q.by && q.n > 0 && q.k < q.n && q.t && !q.t.dead && !_cb.out.has(q.t)) { if (q.plow && typeof groundCrash === "function") groundCrash(q); _cbCrash(q); }   // (a push stopped short by a creature or a wall: DUSTJAW's BULLDOZE, js/groundmoves.js; CRASHING WAVE)
+    if (typeof comboPush === "function") for (const q of Q) comboPush(q);   // (FLUX's job: js/combos.js)
     if (typeof repPushed === "function") repPushed(Q);   // (js/reputation.js)
 }
 // is `a` doing its card on its turn, from its square? (js/npc.js: a Mage then shoots from there, near or far, and never backs off or walks in)
@@ -2245,7 +2246,7 @@ function _cbYourTurn() {
     for (const [f, c] of _cb.charge) { if (!_cbAlive(f)) { _cb.charge.delete(f); continue; } c.left--; if (c.left > 0 && !CARD_BATTLE.showAll) _cb.acted.add(f); }   // (still charging: its turn is a moment of CHARGING, _cbWaitBeat; charged: it fires at its turn. It passed unseen before build 2026-11-17fb)
     _cb.round++; if (_cb.round === 1) _cb.log = []; _cbLogAdd("ROUND " + _cb.round, "round"); _cbDiceRound(); if (typeof passivesRoundStart === "function") passivesRoundStart();   // (PASSIVES: COLD SNAP snapshot, EVENT SHADOW, js/passives.js)
     _cbEquipRound();   // (REGROWTH SAC, DYNAMO: THE EQUIP CARDS IN A BATTLE)
-    if (typeof cardHazeRound === "function") cardHazeRound();   // (SMOKE BOMB: thinner, or gone)
+    if (typeof comboRoundStart === "function") comboRoundStart(); if (typeof cardHazeRound === "function") cardHazeRound();   // (SMOKE BOMB: thinner, or gone)
     if (_cb.res && _cb.res.round < _cb.round) cardBattleRoundWave();   // (THE RESONANCE WAVE: a smaller one each round while it lasts)
     for (const f of _cbSquad()) if (f) _cbSureArm(f, false);   // (SURE THING placed in a round its follower did not attack: its ×3 waits on the next attack)
     for (const f of _cbSquad()) if (f) { f._cbSpeedPt = !CARD_BATTLE.noPoints && cardBattleFast(f, true); f._cbAtk = 0; if (f._cbSpeedPt) f._cbExtra = (f._cbExtra || 0) + 1; }   // (SPEED: a FAST one's second action point this round)
@@ -2690,6 +2691,7 @@ function _cbTurnTick() {
         if (!_cb.lay) { _cbLayout(); if (_cbOutside()) { _cb.phase = "black"; _cb.t = f0; _cb.snap = true; return; } }   // (one of yours in another room: the black, and all on their squares in it)
         _cbYourTurn(); _cbRefresh(); return;
     }
+    if (typeof comboTick === "function") comboTick(T);   // (a combo's attack over: its status used up, js/combos.js)
     _cbPushes();   // (the pushes and pulls of this frame, on the squares: §2.63)
     if (typeof diceKitTick === "function") diceKitTick();   // (CLAW AND CARAPACE's block, once its step is taken)
     _cbSlide();
@@ -3586,6 +3588,7 @@ const INSTINCT_BLOCK = { tick: 1, spine: 1 };
 function _cbInstBlockN(t) { return INSTINCT_BLOCK.tick + (typeof equipSubclassOf === "function" && equipSubclassOf(t) === "spinelegged" ? INSTINCT_BLOCK.spine : 0); }
 function instinctBlocked(t, src) {   // (ONCE A BLOCKER A ROUND, the owner, 2026-12-29: "Cap it like attacks: 1 per blocker a round": the tick for a hit blocked is its first of the round's, 2 for a Spine-legged one; it was 1 for every hit. And the block that held is the BLOCK cards' action: _instBlockDid)
     if (typeof repBlocked === "function") repBlocked(t, src);   // (js/reputation.js)
+    if (typeof comboJob === "function" && src && src !== t && t && t._cbBlock) comboJob(t, "block", 1);   // (CORE's job: js/combos.js)
     if (!instinctOn() || !t || !t._cbBlock || t.dead || !src || src === t) return; const rob = typeof circuitStruck === "function" && circuitStruck(_cbFrom(src), t), mine = !rob && _cb.foes.indexOf(src) >= 0 && _cbSquad().indexOf(t) >= 0; if (!rob && !mine) return;
     _instBlockDid(t); const key = (_cb.fights || 0) * 1e4 + _cb.round; if (t._instBlkAt === key) return; t._instBlkAt = key; _cbBlockCard(rob ? _cb.rob : _cb, t);
     if (rob) { if (typeof circuitInstTick === "function") circuitInstTick(_cbInstBlockN(t), t); } else instinctTick(_cbInstBlockN(t), t);
@@ -3627,7 +3630,7 @@ function instinctJellyPushed(t) {
     if (by === "foe" && _cbSquad().indexOf(t) >= 0) instinctTick(INSTINCT_JELLY, t);
     else if (by === "you" && _cb.rob && _cb.foes.indexOf(t) >= 0 && typeof circuitInstTick === "function") circuitInstTick(INSTINCT_JELLY, t);
 }
-function instinctStatus(t, kind) { if (typeof repStatus === "function") repStatus(t, kind); if (!instinctOn() || !t || t.dead) return; if (t._cbBlock && _cb.turn && _cb.turn.blocked) return;   /* (A BLOCKED ATTACK: its status on the blocker earns nothing, 2026-12-20) */
+function instinctStatus(t, kind) { if (typeof repStatus === "function") repStatus(t, kind); if (typeof comboStatus === "function") comboStatus(t, kind); if (!instinctOn() || !t || t.dead) return; if (t._cbBlock && _cb.turn && _cb.turn.blocked) return;   /* (A BLOCKED ATTACK: its status on the blocker earns nothing, 2026-12-20) */
     const res = kind === "knockback" ? "move" : "status";   // (ARCHETYPES: an enemy moved, a status put on: what the card being played caused; then the plain tick, ONE TICK AN ATTACK OR A CARD)
     if (_cb.foes.indexOf(t) >= 0) { instinctResult(_cb, res); if (_instPlainOk(_cb)) instinctTick(INSTINCT.status, t); }
     else if (_cb.rob && _cb.squad && _cb.squad.indexOf(t) >= 0) { instinctResult(_cb.rob, res); if (_instPlainOk(_cb.rob) && typeof circuitInstTick === "function") circuitInstTick(INSTINCT.status, t); } }   // (a harmful status on one of yours: a Circuit robot's Instinct)   // (a harmful status landed on an enemy of the battle: half)
@@ -4139,7 +4142,7 @@ function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
     if (typeof repPlan === "function") repPlan();   // (the cards placed, before SAVE and REFILL move them: js/reputation.js)
     if (typeof habitPlanOver === "function") habitPlanOver(_cb); _cb.fetch = null; _cbBankEnd(); _cbEndStore(); if (typeof gearReceipt === "function") gearReceipt();   /* (RETURN RECEIPT, gear: js/gearpieces.js) */ _cbTcPlacedClear(); cardSave(_cb); if (_cb.rob) cardSave(_cb.rob); if (typeof habitReturn === "function") { habitReturn(_cb); if (_cb.rob) habitReturn(_cb.rob); habitSoakNow(); }   /* (THE SPECIES' HABITS: js/habits.js) */   // (SAVE: js/cardburn.js; A FRESH HAND EVERY ROUND: your hand's energy to your bank)   // (as END TURN before: ENERGY FROM INSTINCT into the bank, the link shown; a placed tactic card can no longer be taken back)
     if (typeof diceKitPlan === "function") diceKitPlan();   // (each one's kind of order this round: STANDING ORDER, SHUT LID, CALM FIRST)
-    _cb.moveWait = []; _cb.playing = true; _cbReadPhase("CARDS"); _cbReadFacePlanning(); for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.playLoop = true;
+    _cb.moveWait = []; _cb.playing = true; if (typeof comboPlayed === "function") comboPlayed(); _cbReadPhase("CARDS"); _cbReadFacePlanning(); for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.playLoop = true;
     for (const o of _cb.orders.slice()) {   // CARDS FIRST: every BLOCK ordered (a guard card of the old deal too) is up now
         const C = o.kind === "chance" ? CARD_CHANCE[o.id] : null; if (!(o.kind === "block" || (C && C.self && C.guard))) continue;
         _cb.orders.splice(_cb.orders.indexOf(o), 1); const f = o.f; if (!_cbAlive(f) || _cb.out.has(f)) { _cbEnRefundOnce(f, o.paid); continue; }
@@ -4290,7 +4293,7 @@ function _cbSpeedEnd() { _cb.moveWait = []; _cbReadPhase("UPKEEP");   // THE ROU
     if (!_cb.foes.some(_cbFoeIn)) { _cbRefresh(); return; }
     const all = _cbFighters(); _cbStatusTick(all.filter(a => !_cb.ticked.has(a)), "act"); _cbStatusTick(all, "take"); _cb.ticked = new Set();
     if (typeof cardShapeBuds === "function") cardShapeBuds(Math.round(CARD_BATTLE.turnSec * 60));   // (SEEDFALL's buds)
-    _cbHandDiscard(); if (typeof passivesRoundEnd === "function") passivesRoundEnd(); if (typeof diceKitRoundEnd === "function") diceKitRoundEnd(); _cbEnLapse(); _cbSerumDose(); if (typeof circuitCardsRoundEnd === "function") circuitCardsRoundEnd();   // (and a Circuit robot's hand and energy)
+    _cbHandDiscard(); if (typeof passivesRoundEnd === "function") passivesRoundEnd(); if (typeof diceKitRoundEnd === "function") diceKitRoundEnd(); if (typeof comboRoundEnd === "function") comboRoundEnd();   /* (GROUND's job, before the energy settles: js/combos.js) */ _cbEnLapse(); _cbSerumDose(); if (typeof circuitCardsRoundEnd === "function") circuitCardsRoundEnd();   // (and a Circuit robot's hand and energy)
     if (typeof cardShapeStays === "function") cardShapeStays("foes");   // (each area that stays bites what stands in it)
     if (typeof cardUltWindow === "function" && cardUltWindow()) { _cb.turn = { who: "foe", a: null, t0: _cbF(), hit: 0, queue: [], run: false, speed: true, end: true, field: _cbF() }; _cbRefresh(); return; }   // (an Ultimate's field, its turn's worth)
     _cbSpeedFinish();
@@ -4387,8 +4390,8 @@ function _cbEnSettleN(H) {   // how many energies on H's creatures would go to i
 function _cbEnSettle(H, units) {
     if (!cardBattleStickOn() || !H || !H.en) return [0, 0]; const E = H.en, B = _cbStoreOf(H), cap = _cbStoreCap(H), mine = H === _cb; let banked = 0, stuck = 0; const moved = [];
     for (const f of units) { if (!f) continue; const a = E.on.get(f); if (!a || !a.length || !_cbAlive(f)) { f._cbStuck = null; continue; }   /* (none left on it: none stuck) */ if (typeof habitHolds === "function" && habitHolds(f)) continue;   /* (A MOLLUSK HOLDS) */
-        const was = cardBattleStuckAt(f, a), tank = mine ? cardBattleTankLocked(f) : [], keep = [], K = {}, pearl = typeof habitPearlAt === "function" ? habitPearlAt(f) : -1;   /* (K, counted anew: what was stuck and is still on it, then what sticks now; a stuck energy spent is stuck no more) */
-        a.forEach((el, i) => { if (was.indexOf(i) >= 0) { keep.push(el); K[el] = (K[el] | 0) + 1; return; } if (tank.indexOf(i) >= 0 || i === pearl) { keep.push(el); return; } if (B.length < cap) { B.push(el); banked++; moved.push(el); return; } keep.push(el); K[el] = (K[el] | 0) + 1; stuck++; });   /* (FULL TANK's starting energy and a MOLLUSK's pearl stay as they are: js/habits.js) */
+        const was = cardBattleStuckAt(f, a), won = typeof comboFreshAt === "function" ? comboFreshAt(f, a) : [], tank = mine ? cardBattleTankLocked(f) : [], keep = [], K = {}, pearl = typeof habitPearlAt === "function" ? habitPearlAt(f) : -1;   /* (K, counted anew: what was stuck and is still on it, then what sticks now; a stuck energy spent is stuck no more) */
+        a.forEach((el, i) => { if (was.indexOf(i) >= 0) { keep.push(el); K[el] = (K[el] | 0) + 1; return; } if (tank.indexOf(i) >= 0 || i === pearl || won.indexOf(i) >= 0) { keep.push(el); return; } if (B.length < cap) { B.push(el); banked++; moved.push(el); return; } keep.push(el); K[el] = (K[el] | 0) + 1; stuck++; });   /* (FULL TANK's starting energy and a MOLLUSK's pearl stay as they are: js/habits.js) */
         if (pearl >= 0 && typeof habitPearlSet === "function") { const el = a[pearl], at = keep.indexOf(el); habitPearlSet(f, at >= 0 ? at : null); }
         f._cbStuck = Object.keys(K).length ? K : null; if (keep.length) E.on.set(f, keep); else E.on.delete(f); if (mine && typeof _cbEnNwSet === "function") _cbEnNwSet(f, []); }
     if (banked || stuck) _cbLogAdd((mine ? "YOUR CREATURES' ENERGY" : H.name + "'S CREATURES' ENERGY") + (banked ? " \u00b7 " + banked + " TO " + (mine ? "YOUR" : "ITS") + " BANK " + B.length + "/" + cap : "") + (stuck ? " \u00b7 " + stuck + " STUCK ON " + (stuck === 1 ? "ITS CREATURE" : "THEM") : ""), mine ? "you" : "foe");
@@ -5229,7 +5232,7 @@ function cardBattleAshPick(id, kind) {   // (kind "energy": an energy card of th
     _cbLogAdd(_cbLogName(f) + " \u00b7 ASH LEDGER \u00b7 " + gone + " GONE FOR THIS BATTLE \u00b7 DREW " + drew, "tactic", { fx: CARD_CHANCE.ash_ledger.fx });
     cardBattleTacticPop(f, "ash_ledger"); instinctAction(f, "chance", "ash_ledger"); _cbRefresh(); return true;
 }
-function _cbTcPlace(f, id, target, on) { const X0 = _cb.instCtx; _cb.instCtx = { card: id }; try { return typeof repCard === "function" ? repCard(id, () => _cbTcPlace0(f, id, target, on)) : _cbTcPlace0(f, id, target, on); } finally { _cb.instCtx = X0; } }   // (ARCHETYPES, ONE TICK AN ATTACK OR A CARD: what this card earns, at most once; what it heals, gives or moves at once is that card's doing: js/reputation.js)
+function _cbTcPlace(f, id, target, on) { const X0 = _cb.instCtx, go = () => typeof comboCard === "function" ? comboCard(f, () => _cbTcPlace0(f, id, target, on)) : _cbTcPlace0(f, id, target, on); _cb.instCtx = { card: id }; try { return typeof repCard === "function" ? repCard(id, go) : go(); } finally { _cb.instCtx = X0; } }   // (ARCHETYPES, ONE TICK AN ATTACK OR A CARD: what this card earns, at most once; what it heals, gives or moves at once is that card's doing: js/reputation.js)
 // COULD IT BE PLAYED: a tactic card of the hand on f (a MODIFY card: on its attack `on`), asked by the very rules below and not done: nothing said, paid or moved (js/battleui.js uniCardsLeft)
 function cardBattleMayPlace(f, id, on) { const was = _cb.asking; _cb.asking = true; try { return !!_cbTcPlace0(f, id, null, on); } catch (e) { return false; } finally { _cb.asking = was; } }
 function _cbTcPlace0(f, id, target, on) {   // a tactic card of the hand placed on `f` (dropped on it, or from its column on `target`): true when it was

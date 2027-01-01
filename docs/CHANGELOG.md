@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `2027-01-01f` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01e`; not on main) · COMBOS AND JOBS THAT PAY ENERGY
+- **Each element has one way to earn 1 energy of its own** (the owner: "Combos that pay energy"; "I don't think every single element should be aggressive"), and it lands on the follower that earned it. `INSTINCT-BATTLES.md` §9.53.
+- **Combos** (+25% damage too, the status used up): ELECTRIC and ICE on an enemy a teammate made SOAKED, METAL on one a teammate made SLOWED (PINS, new).
+- **Jobs** (once a round): TOXIC puts 2 cards into their discard pile, ROCK 2 into its own side's, FIRE burns a card, WATER brings one back, BLOOM heals a hurt teammate, GROUND stays on its hex, CORE blocks a hit, FLUX pushes, pulls or swaps.
+- **Shown while you plan:** the status's mark beats on the enemy, COMBO on the follower that can finish it; each follower's card tells its own.
+- **The robots** earn by the same rule.
+- **Files:** `js/combos.js` (new); `js/combat.js`, `js/helpers.js`, `js/attackguess.js`, `js/cardburn.js`, `js/cardbattle.js`, `js/cardshapes.js`, `js/circuitcards.js`, `js/battleui.js`, `view3d/statuses.js`, `game.html`; `tests/combos.js` (new).
+
 ### Build `2027-01-01e` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01d`; it was `2027-01-01d` on the branch, the letter the gear took; to main on the owner's "Push", 2027-01-01) · SETUP, THE LINE OF PORTRAITS, AND THE MONTAGE
 - **SETUP** (the owner: "a preliminary phase before you start planning out your attacks"): before anybody plans, each side may play one card that changes the field (UNDERTOW, VOID PULL, TIDAL SURGE, SWAP, PHASE SWAP, DUMP TRUCK, SMOKE BOMB, any RESONANCE). It costs energy and no turn. Who goes first changes each round. Nobody with such a card: the phase skips itself. In the planning those cards wait. The robots by the same rule. `INSTINCT-BATTLES.md` §9.52.
 - **Who goes before whom** ("A: line of portraits"; "Yes, show the order"): a line of both sides' creatures under the banner, the first the biggest. `UI-STYLE.md`.
