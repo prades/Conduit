@@ -37,20 +37,28 @@ function cardSetupTick(T, f0) {   // (js/cardbattle.js _cbTurnTick) true while S
     const S = _cb.setup; if (!S || _cb.playing) return false; if (T.who === "setup") { if (T.mz) { const m = T.mz; T.mz = null; if (typeof montageSetup === "function" && montageSetup(m[0], m[1], m[2])) T.until = Math.min(T.until, f0 + SETUP.seen); }   // (its card's montage: js/montage.js)
         if (f0 >= T.until) _cbSetupNext(); return true; } return S.on === "you";
 }
-function cardSetupDone() { if (!cardSetupYours()) return false; if (typeof cardHereBack === "function") cardHereBack(_cb); _cb.say = null; _cbSetupNext(); return true; }   // (DONE: nothing more from you)
+// END SETUP IS NOT END TURN (the owner, 2027-01-01: "make it clear that it is the set up that you're not ending your turn whenever you hit" it): the button reads END SETUP in your go of SETUP (it read DONE,
+// on END TURN's own button: js/battleui.js), the banner under SETUP says BEFORE YOUR TURN and what the button does, and as it is pressed the banner says that your turn now begins. The words the agent's, PROVISIONAL.
+function cardSetupDone() { if (!cardSetupYours()) return false; if (typeof cardHereBack === "function") cardHereBack(_cb); _cb.say = null; _cbSetupNext(); if (!_cb.setup && _cb.turn && _cb.turn.who === "you") { _cb.say = { text: "SETUP ENDED \u00b7 NOW PLAN YOUR TURN", until: _cbF() + 150 }; _cbRefresh(); } return true; }   // (END SETUP: nothing more from you)
 function cardSetupPlayed(C, f, id) {   // your card has done its work (js/cardbattle.js _cbTcPlace0)
     if (!cardSetupYours() || !cardSetupCard(C)) return; const S = _cb.setup; S.on = "after"; S.card = C.name; S.by = "you";
     _cb.tcPlaced = _cb.tcPlaced.filter(r => !cardSetupCard(r.C)); _cb.undo = (_cb.undo || []).filter(u => u.k !== "final"); _cb.turn = { who: "setup", t0: _cbF(), until: _cbF() + SETUP.after, mz: [f, id, "you"] };   // (not taken back; what you did with your energy still is)
 }
 function cardSetupRefuse(f, kind, id) {   // (js/cardbattle.js cardBattlePlay) anything else waits for the planning
     if (!cardSetupYours() || (kind === "chance" && cardSetupCard(CARD_CHANCE[id]))) return false;
-    _cb.say = { text: "SETUP \u00b7 THAT WAITS FOR YOUR PLANNING: TAP DONE", until: _cbF() + 120 }; _cbRefresh(); return true;
+    _cb.say = { text: "SETUP \u00b7 THAT COMES AFTER: TAP END SETUP", until: _cbF() + 120 }; _cbRefresh(); return true;
 }
 function cardSetupLight(cards) {   // (js/cardbattle.js cardBattleCards) which of a follower's cards are lit
     if (!cardSetupOn()) return; const yours = cardSetupYours() || !!(_cb.setup && _cb.setup.on === "you");
-    for (const c of cards) { if (c.queued || c.placed) continue; const s = c.kind === "chance" && c.hand && cardSetupCard(CARD_CHANCE[c.id]), w = yours ? (s ? "" : "AFTER SETUP") : s ? "ONLY IN SETUP, BEFORE YOU PLAN" : ""; if (w) { c.ready = false; c.why = c.st = w; } }
+    for (const c of cards) { if (c.queued || c.placed) continue; const s = c.kind === "chance" && c.hand && cardSetupCard(CARD_CHANCE[c.id]), w = yours ? (s ? "" : "AFTER SETUP") : s ? "ONLY IN SETUP, BEFORE YOU PLAN" : ""; if (w) { c.ready = false; c.why = c.st = w; if (yours) c.setupHide = true; } }   // (setupHide: tucked away while it is your go in SETUP, below)
 }
+// IN YOUR GO OF SETUP THE OTHER CARDS ARE TUCKED AWAY (the owner, 2027-01-01, of SETUP as it was: "it's just confusing i get locked into just using the tactics and team cards and I can't select attacks";
+// asked what should be done: "1", picking an attack should not be a dead end; then "Attacks invisible", by question box "Hide attacks during SETUP"; then, of them gone altogether: "On the set up,
+// phase should sort of tuck away the modify and other cards"): a follower's attack, MOVE and BLOCK cards and the hand's other cards were shown greyed, AFTER SETUP, as if they could be played. Each is
+// TUCKED now (its card carries `cb-tuck`, js/cardbattle.js; the page's style drops it most of the way below the screen's edge, small and dim, and it takes no finger): only the cards that can be played
+// in SETUP stand up. They rise again the moment the planning begins. Nothing of the rules changes. How far down, how small and how dim: the agent's, PROVISIONAL.
+function cardSetupShown(c) { return !(c && c.setupHide); }
 function cardSetupWords(T) {   // the banner's: "", or SETUP's
-    const S = _cb.setup; if (!S || _cb.phase !== "on" || !T) return ""; const R = _cb.rob ? _cb.rob.name : "THE ENEMY", first = S.first === "you" ? "YOU GO FIRST" : "THEY WENT FIRST";   // (short: the banner's line holds about 32 letters)
-    if (T.who === "setup") return "SETUP \u00b7 " + (S.by === "foe" ? R : "YOU") + " \u00b7 " + S.card; return S.on === "you" ? "SETUP \u00b7 " + first + " \u00b7 1 CARD OR DONE" : "";
+    const S = _cb.setup; if (!S || _cb.phase !== "on" || !T) return ""; const R = _cb.rob ? _cb.rob.name : "THE ENEMY";   // (short: the banner's line holds about 32 letters)
+    if (T.who === "setup") return "SETUP \u00b7 " + (S.by === "foe" ? R : "YOU") + " \u00b7 " + S.card; return S.on === "you" ? "SETUP \u00b7 1 FIELD CARD, OR END SETUP" : "";   /* (first, who went first, is told by whose card was shown: the line has room for what to do) */
 }
