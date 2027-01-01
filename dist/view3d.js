@@ -13190,8 +13190,7 @@ const _PL_BIG = (() => {
     return {
         mad: (x, y) => eye((u, v) => u >= 3 && u <= 13 && v >= 7 + (u - 3) * 0.55 && v <= 16)(x, y) || (y >= 23 && y <= 25 && x >= 9 && x <= 22), narrow: (x, y) => eye((u, v) => u >= 2 && u <= 13 && v >= 11 + (u - 2) * 0.3 && v <= 15.5)(x, y) || (y >= 23 && y <= 26 && x >= 7 && x <= 24 && (y < 24 || y > 25 || x % 3 === 0)),
         roar: (x, y) => eye((u, v) => u >= 2 && u <= 14 && v >= 4 + (u - 2) * 0.62 && v <= 14)(x, y) || (y >= 18 && y <= 29 && x >= 6 && x <= 25 && !(y <= 21 && (x - 6) % 5 > y - 18 && (x - 6) % 5 < 5 - (y - 18) + 1) && !(y >= 27 && (x - 6) % 5 > 28 - y + 1)),
-        glad: (x, y) => eye((u, v) => v <= 15 && r(u, v, 8, 15) <= 6.4 && r(u, v, 8, 15) >= 3.9)(x, y) || (y >= 21 && r(x, y, 15.5, 17) <= 9 && r(x, y, 15.5, 17) >= 6.6), wide: (x, y) => [8, 23].some(a => r(x, y, a, 12) <= 5.8 && r(x, y, a + 2, 9.8) > 1.8) || (r(x, y, 15.5, 24) <= 3.2 && r(x, y, 15.5, 24) >= 1.4),
-        laugh: (x, y) => eye((u, v) => v <= 13 && r(u, v, 8, 13) <= 6.6 && r(u, v, 8, 13) >= 3.9)(x, y) || (y >= 18 && r(x, y, 15.5, 18) <= 10.2 && !(y >= 25 && r(x, y, 15.5, 29) < 5)),
+        snarl: (x, y) => { const k = 20 + Math.abs((x - 5) % 6 - 3) * 1.5; return eye((u, v) => u >= 2 && u <= 14 && v >= 4 + (u - 2) * 0.62 && v <= 14)(x, y) || (x >= 5 && x <= 26 && y >= k && y <= k + 2.6); },
         attack: (x, y) => (Math.abs(x + y - 31) <= 2 && x >= 11 && x <= 28 && y >= 3) || (Math.abs(x - y + 10) <= 1.5 && Math.abs(x + y - 31) <= 9) || (Math.abs(x + y - 31) <= 1 && x >= 4 && x <= 11), block: (x, y) => { const w = y < 16 ? 11.5 : 11.5 - (y - 16) * 0.95, u = Math.abs(x - 15.5); return y >= 4 && y <= 28 && u <= w && !(u <= w - 3 && y >= 7 && y <= 24 && !(u < 1.6 || Math.abs(y - 13) < 1.6)); },
         move: (x, y) => [3, 13].some(a => { const d = x - a - (12 - Math.abs(y - 15.5)) * 0.95; return d >= 0 && d <= 5 && Math.abs(y - 15.5) <= 11.5; }), shove: (x, y) => (x >= 25 && x <= 28 && y >= 4 && y <= 27) || (Math.abs(y - 15.5) <= 2 && x >= 3 && x <= 15) || (x >= 13 && x <= 23 && Math.abs(y - 15.5) <= (23 - x) * 0.95),
         harvest: (x, y) => { const u = Math.abs(x - 15.5) / 11, v = (y - 12) / (y < 12 ? 8 : 16), d = u + Math.abs(v); return (y < 12 ? y >= 5 && u <= 0.62 + (y - 5) * 0.055 : d <= 1) && !(y === 12) && !(y > 12 && Math.abs(u - 0.38 * (1 - v)) < 0.05); }, heal: (x, y) => (Math.abs(x - 15.5) <= 4 && y >= 4 && y <= 27) || (Math.abs(y - 15.5) <= 4 && x >= 4 && x <= 27),
@@ -13251,7 +13250,7 @@ function _plCard() {
                     x.fillRect(Math.min(cx, 236 - 4 * d), cy, 4 * d, 7 * d);
             }
             else {
-                const f = _PL_BIG[o.as === 'icon' ? o.icon : o.face] || _PL_BIG.glad;
+                const f = _PL_BIG[o.as === 'icon' ? o.icon : o.face] || _PL_BIG.mad;
                 for (let j = 0; j < 32; j++) {
                     const off = o.tear && (j + o.f * 5) % 32 < 4 ? 3 : 0;
                     for (let i = 0; i < 32; i++)

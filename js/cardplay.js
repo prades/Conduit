@@ -20,12 +20,13 @@ function _cpWith(P, A, h, side) {   // the act, as far as it is held
     if (o.j) { P.j = o.j; if (h < 1) for (const k in o.j) for (const n in o.j[k]) if (n !== "at") o.j[k][n] *= h; } if (o.reach) { P.reach = o.reach; for (const r of P.reach) { r.k *= h; r.l = 1 + (r.l - 1) * h; } } if (o.dance) { P.dance = o.dance; P.hips = o.hips; } if (o.pace) P.pace = o.pace; return P; }
 const CARD_PLAY_WAY = { carrier_core: { from: 1.5 }, gravel: { from: 1.6 }, salvage: { z: 1.3 }, outofoffice: { z: 1.12 } };   // (from: where it comes in from, below the picture or above it; z: how near)
 
-// WHAT HIS SCREEN SHOWS (t ms since the picture came, A the act now): his own prompt, snow as the card flashes, its name typed out, then a face for each part of the act, the play style's symbol on its blow. A strike's are red
+// WHAT HIS SCREEN SHOWS (t ms since the picture came, A the act now): his own prompt, snow as the card flashes, its name typed out, then the play style's symbol on each blow and, for a strike, a red face for each part of the act; a gathering's has his own green dashes
 const _cpScr = { as: "boot", name: "", n: 0, face: "", icon: "", red: false, inv: false, tear: false, f: 0 };
 function cardPlayScreen(t, A, style, name, mood) { const O = _cpScr, c = t - CARD_PLAY.card, len = name.length, typed = 170 + 42 * len, show = typed + 650, red = mood === "strike", e = (A.u - A.at + 1) % 1 * A.per; O.f = Math.floor(t / 60); O.name = name; O.red = O.inv = O.tear = false; O.n = len;
     if (c < -90) { O.as = "boot"; return O; } if (c < 170) { O.as = "snow"; return O; } if (c < show) { O.as = "name"; O.n = Math.min(len, Math.floor((c - 170) / 42)); return O; } O.red = red; if (c < show + 130) { O.as = "snow"; return O; }
     const icon = CARD_STORY.LABEL[style] || style === "team"; if (icon && e < 620) { O.as = "icon"; O.icon = style; O.inv = e < 110 || (e > 170 && e < 240); return O; } if (icon && e < 690) { O.as = "snow"; return O; }
-    O.as = "face"; const left = A.per - e; O.face = e < (icon ? 1350 : 700) ? (red ? "roar" : "laugh") : left < 620 ? (red ? "narrow" : "wide") : red ? "mad" : "glad"; O.tear = red && left < 200; return O; }
+    if (!red) { O.as = "boot"; return O; }   // (a gathering's: no face, his own two dashes)
+    O.as = "face"; const left = A.per - e, n = A.u < A.at ? A.n - 1 : A.n; O.face = e < (icon ? 1350 : 700) ? (n & 1 ? "snarl" : "roar") : left < 620 ? "narrow" : "mad"; O.tear = left < 200; return O; }
 
 // ── WHICH CARD, AND WHEN ── each waits its turn for the game's own running loop (js/game.js gameLoop asks battleHolds): a test that steps the game by hand, or a page with no picture, counts it and goes on
 function cardPlayed(id, side, by) {   // a card has done its work: TEAM and ACTION cards here (js/cardbattle.js _cbTcPlace0, cardBattleTeam0; the robot's, js/circuitcards.js _ccTell); a SETUP card by montageSetup

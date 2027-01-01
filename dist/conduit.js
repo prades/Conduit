@@ -52932,10 +52932,14 @@ function cardPlayScreen(t, A, style, name, mood) {
         O.as = "snow";
         return O;
     }
+    if (!red) {
+        O.as = "boot";
+        return O;
+    }
     O.as = "face";
-    const left = A.per - e;
-    O.face = e < (icon ? 1350 : 700) ? (red ? "roar" : "laugh") : left < 620 ? (red ? "narrow" : "wide") : red ? "mad" : "glad";
-    O.tear = red && left < 200;
+    const left = A.per - e, n = A.u < A.at ? A.n - 1 : A.n;
+    O.face = e < (icon ? 1350 : 700) ? (n & 1 ? "snarl" : "roar") : left < 620 ? "narrow" : "mad";
+    O.tear = left < 200;
     return O;
 }
 function cardPlayed(id, side, by) {
