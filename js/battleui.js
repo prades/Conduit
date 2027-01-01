@@ -183,7 +183,7 @@ function _uniCombo() {
     if (typeof comboHot !== "function" || !_cf || !_cf.el || !_cf.el.querySelectorAll) return; const H = comboHot(), L = [..._cf.el.querySelectorAll(".cf-squad .cf-chip.un, .un-col > .un-foe")];
     for (const c of L) { const u = c._coOf, foe = c.classList.contains("un-foe"), st = !u ? null : foe ? H.foes.get(u) || null : H.mine.has(u) && !(typeof _cbSpent === "function" && _cbSpent(u)) ? (COMBO_PAIRS[u.element] || [])[0] : null; if ((c._coSt || null) === st && (!st || c.querySelector(".un-co"))) continue; c._coSt = st;
         const was = c.querySelector(".un-co"); if (was) was.remove(); c.classList.toggle("un-hot", !!st); if (!st) continue; const e = document.createElement("i"), M = _fxPin(st); e.className = "un-co"; e.style.setProperty("--s", M ? M[1] : "#fff"); e.innerHTML = fxGem("st_" + st, u, foe ? 15 : 13) + (foe ? "" : "<b>COMBO</b>");
-        e.setAttribute("aria-label", foe ? st + ": one of yours can finish it for energy" : "It can finish a combo on a " + st + " enemy"); c.appendChild(e); }
+        e.setAttribute("aria-label", foe ? st + ": one of yours can finish it for a combo" : "It can finish a combo on a " + st + " enemy"); c.appendChild(e); }
 }
 const UNI_LOG = { pop: 4 };   // (the pop-out's entries: the agent's; about two turns show, the rest by a scroll)
 // A POP-OUT: one at a time. { kind, el, key, fill }
@@ -548,6 +548,7 @@ function _uniStore() {
 // it comes back to your hand). While a card is being picked for it, the strip asks for it, and a tap on it means none. Nothing on ice: no strip. The look the agent's, PROVISIONAL
 function _uniIce(you) {
     const c = typeof cardIce === "function" ? cardIce(_cb) : null, trade = typeof cardTradePicking === "function" && !!cardTradePicking(), back = !trade && typeof cardPicking === "function" ? cardPicking() : null, pick = trade || !!back || (typeof cardIcePicking === "function" && cardIcePicking()); let b = you.querySelector(":scope > .un-ice");
+    if (typeof freezeSync === "function") { freezeSync(you, pick); if (!pick) { if (b) b.remove(); return; } }   // (FREEZE, 2027-01-01, js/freeze.js: the cards on ice stand in the ice over your bank, each joined to the ICE energy that holds it; the strip only asks now)
     if (!c && !pick) { if (b) b.remove(); return; } if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "un-ice"; b._k = ""; b.addEventListener("pointerdown", ev => ev.stopPropagation());
         b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (cardTradePicking()) cardTradeNone(); else if (cardPicking()) { if (cardFanPileOpen()) _cfPileClose(); else _cfPileOpen(); return; } else if (cardIcePicking()) cardIceNone(); else cardIceTake(); if (typeof _cf !== "undefined" && _cf) { _cf.key = ""; _cf.up = null; } if (typeof cardBattleScreen === "function") cardBattleScreen(); }); you.appendChild(b); }
     const more = typeof cardIceN === "function" ? Math.max(0, cardIceN(_cb) - 1) : 0;   /* (more than one on ice, with ICE creatures: the oldest is named, the rest counted; a tap takes the oldest) */

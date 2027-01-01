@@ -1325,7 +1325,7 @@ and then it's about attacking [...] you don't need to have the card that amplify
 | | Element | What it does |
 |---|---|---|
 | **Set up, then attack** (a COMBO; the hit does +25% too, the status is used up) | ELECTRIC | hits an enemy a teammate made SOAKED (CONDUCTS) |
-| | ICE | hits an enemy a teammate made SOAKED (CHILLS) |
+| | ICE | *(Superseded 2027-01-01, build `2027-01-01v`: "Lose the energy only". CHILLS keeps its +25% and pays no energy; ICE creatures freeze a card instead, `CARD-REDESIGN.md` §6.5a)* hits an enemy a teammate made SOAKED (CHILLS) |
 | | METAL | hits an enemy a teammate made SLOWED (**PINS**, new) |
 | **Work the piles, then attack** | TOXIC | puts 2 cards into the enemy's discard pile |
 | | ROCK | puts 2 cards into its own side's |

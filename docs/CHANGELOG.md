@@ -4,7 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01q`; not on main) · THE HAND TWO WAYS, BIGGER TILES, AND A BATTLE THAT EXPLAINS ITSELF
+### Build `2027-01-01v` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01s`; not on main) · ICE CREATURES FREEZE A CARD
+- **FREEZE** (the owner: "ice followers in general could just be able to freeze a card and they don't have that energy creation ability"): each ICE creature standing puts one card of your hand on ice a turn, free, and still moves and attacks. Each frozen card is held by its own ICE energy in your bank; from the next turn it comes back for 1 less. Before, only cards (COLD CASE and the like) could do it.
+- **CHILLS pays no energy** ("Lose the energy only"): ICE on a SOAKED enemy still hits 25% harder and uses the status up.
+- **On the screen:** a slot over the bank joined to the ICE energy that would hold the card; a dragged card frosts over, and stands in its block of ice until you tap it back. NEEDS ICE ENERGY when the bank has none. FREEZE on the tile of each creature that can do it, a sound, a first-time tip with its clip, two ? labels.
+- **The robots** freeze by the same rule.
+- **Files:** `js/freeze.js` (new), `js/cardbattle.js`, `js/battleui.js`, `js/combos.js`, `js/cardburn.js`, `js/circuitcards.js`, `js/battleguide.js`, `js/sfx.js`, `game.html`, `img/fx/iceblock.png`, `video/tips/freeze.mp4`; `tests/freeze.js` (new). `CARD-REDESIGN.md` §6.5a.
+
+### Build `2027-01-01s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01q`; on main 2027-01-01) · THE HAND TWO WAYS, BIGGER TILES, AND A BATTLE THAT EXPLAINS ITSELF
 - **A picked creature's hand, two ways:** its own cards open with your deck in a small stack at the side, or two rows. A picture button over the first card goes between them, and the last one used is kept (the owner: "Side stack" first; "Please make it just an icon and make it recognizable").
 - **No TEAM, RESONANCE or SETUP card** in a picked creature's hand (the owner). In SETUP it held all three kinds.
 - **Bigger tiles:** yours, the bank and the enemy's, up to 1.22 of their size ("Bigger tiles, everything grows").

@@ -202,6 +202,7 @@ const IMG_MAP = {
     "img/fx/bigseed.png": "img/fx/bigseed.webp?v=fa0706d5",
     "img/fx/goocopy.png": "img/fx/goocopy.webp?v=8ccf9c7e",
     "img/fx/goosplash.png": "img/fx/goosplash.webp?v=7c26611b",
+    "img/fx/iceblock.png": "img/fx/iceblock.webp?v=4e8998f1",
     "img/fx/icicle.png": "img/fx/icicle.webp?v=7e979080",
     "img/fx/meteorcrater.png": "img/fx/meteorcrater.webp?v=75bb8328",
     "img/fx/meteorrock.png": "img/fx/meteorrock.webp?v=6a0b2164",

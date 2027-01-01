@@ -5837,7 +5837,8 @@ function _cbDragStart(ev) {
     const card = ev.target && ev.target.closest ? ev.target.closest(".cb-card, .cbk-orb") : null, col = card && card.closest(".cb-col"), orb = !!card && card.classList.contains("cbk-orb"), f = (col && col._f) || (typeof cardFanUnit === "function" ? cardFanUnit(card) : null) || (orb ? (_cbEls && _cbEls.popF) || (typeof player !== "undefined" ? player : null) || _cbSquad()[0] : null), T = _cb.turn;   // (a card of THE FAN, js/cardfan.js, is the one shown's; an orb of THE ENERGY BANK, js/cardfan.js _cfBank, is energy, whoever is shown)
     if (card && f && T && T.who === "you" && card.classList.contains("queued")) { ev.preventDefault(); ev.stopPropagation(); if (cardBattleUnorder(f) && typeof sfx === "function") sfx("undo"); return; }   // (THE PLANNED TURN: its order taken back)
     if (card && f && T && T.who === "you" && card.classList.contains("placed")) { ev.preventDefault(); ev.stopPropagation(); if (cardBattleTcRefund(f, card.dataset.id || null) && typeof sfx === "function") sfx("undo"); return; }   // (TAKING A TACTIC CARD BACK)
-    if (!card || !f || !T || T.who !== "you" || !card.classList.contains("ready")) return;
+    const cold = !!card && !card.classList.contains("ready");   // (FREEZE, js/freeze.js: with an ICE creature that can freeze one, a card that cannot be played now is lifted too, for the ice alone)
+    if (!card || !f || !T || T.who !== "you" || (cold && !(typeof freezeHold === "function" && freezeHold(card)))) return;
     ev.preventDefault(); ev.stopPropagation(); _cbDragCancel(); _cb.sel = null;   // (a card picked up: the follower picked to move put down)
     // (the owner, 2026-11-17: "the cards that get dragged need to get smaller and tile sized": picked up, it shrinks to a floor tile as the picture shows one, under the finger)
     const r = card.getBoundingClientRect(), g = card.cloneNode(true), t = _cbTilePx(), ball = typeof cardOrbGhost === "function" && cardOrbGhost(g, f, card.dataset.kind, card.dataset.id || null, card, t), w = orb && !ball ? Math.round(t * 0.7) : t, h = orb || ball ? w : Math.round(t * 1.3); if (!ball) g.classList.add(orb ? "cbk-ghost" : "cb-ghost");   // (ball: on the uniform screen a spark ball with its name round it, js/cardorb.js) (an orb of the bank: picked up, a glowing orb)
@@ -5846,7 +5847,7 @@ function _cbDragStart(ev) {
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(shrink); else setTimeout(shrink, 0);   // (it is seen shrinking from the card to a tile)
     (_cbEls.scr || document.body).appendChild(g); card.classList.add("lifted");   // (in the battle screen, so it keeps the card's look)
     _cbDrag = { f, kind: card.dataset.kind, id: card.dataset.id || null, g, card, ball, dx: w / 2, dy: h / 2, up: h / 2 + CARD_BATTLE.dragUp, foe: null, aim: null, col: (card.style.getPropertyValue ? card.style.getPropertyValue("--k") : "") || "#19e6c1" };
-    _cbDrag.pid = ev.pointerId; _cbDrag.sx = ev.clientX; _cbDrag.sy = ev.clientY; _cbDrag.bank = !!(card.getAttribute && card.getAttribute("data-from") === "bank");   /* (a gem of THE ENERGY BANK AS STORAGE) */ if (typeof cardFanDragged === "function") cardFanDragged();   // (A CARD DRAGGED: the hand slides down out of the fight, js/cardfan.js)
+    _cbDrag.cold = cold; _cbDrag.pid = ev.pointerId; _cbDrag.sx = ev.clientX; _cbDrag.sy = ev.clientY; _cbDrag.bank = !!(card.getAttribute && card.getAttribute("data-from") === "bank");   /* (a gem of THE ENERGY BANK AS STORAGE) */ if (typeof cardFanDragged === "function") cardFanDragged();   // (A CARD DRAGGED: the hand slides down out of the fight, js/cardfan.js)
     if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("pointermove", _cbDragMove, true); window.addEventListener("pointerup", _cbDragEnd, true); window.addEventListener("pointercancel", _cbDragCancel, true); }
 }
 // DRAG THE ROSTER PLATE TO MOVE (the owner, 2026-12-05: "whenever you want to move your creature, it's all you have to do is drag the roster card to the tile that you want it to go, and it will
@@ -6028,6 +6029,7 @@ function _cbFoeMeant(ev, f) {
     if (!_cb.lay || !_cbMayWalk(f) || !_cbStepPath(f, t.x, t.y)) return b; return _cbDragFoe(ev, M.mid) === b ? near() : null;
 }
 function _cbDragAim(D, ev) {
+    if ((typeof freezeAt === "function" && freezeAt(D, ev)) || D.cold) { D.foe = D.ally = null; return null; }   // (FREEZE: over the slot of the ice, it goes nowhere else)
     D.ally = null; if (D.kind === "energy") { D.foe = null; D.ghost = !D.bank && typeof uniGhoAt === "function" ? uniGhoAt(ev, D) : null; D.ally = D.ghost ? D.ghost : _cbOverBand(ev) ? _cbBandAlly(ev) : _cbDragAlly(ev); return D.ally; }   /* (ENERGY IN THE HAND: let go on one of yours, in the fight or in the pop-up; THE CREATURE OVER THE ENERGY first, js/battleui.js) */
     if ((D.kind === "shuffle" || D.kind === "team") && cardBattleDeckOn()) { D.foe = null; return _cbOverBand(ev) ? null : true; }   // (SHUFFLE, nobody's card, and a TEAM card, the cube's: anywhere over the fight)
     if (cardBattleDeckOn() && (D.kind === "chance" || D.kind === "shuffle")) {   /* (THE DECK: a tactic card let go on one of yours is played by that one; on an enemy, by the one shown; BLOCK is each follower's own since 2026-12-11) */
@@ -6114,9 +6116,10 @@ function _cbWalkOnTell(f, foe) {
 const CARD_BATTLE_TELL = { now: "#3dffb0", later: "#ffe733", walk: "#7fd4ff", no: "#ff5a5a" };   // the word's colour for each (agent's choice, provisional)
 function _cbTellShow(D, ev) {
     let P = null; try { P = D.aim ? cardBattlePreview(D.f, D.kind, D.id, D.aim === true ? null : D.aim) : null; } catch (e) { P = null; }
-    { const mk = _cbModAt(D, ev); if (mk) P = { text: CARD_CHANCE[D.id].name + " \u2192 ON ITS " + _CB_ON_WORDS[mk.on], ok: "now" }; }   // (CARD TYPES: over an attack card, it goes on that attack)
+    { const mk = D.cold || D.frz ? null : _cbModAt(D, ev); if (mk) P = { text: CARD_CHANCE[D.id].name + " \u2192 ON ITS " + _CB_ON_WORDS[mk.on], ok: "now" }; }   // (CARD TYPES: over an attack card, it goes on that attack)
     if (!P && D.kind !== "energy" && typeof player !== "undefined" && D.f === player && cardBattleDeckOn() && !_cbOverBand(ev)) P = { text: "DROP IT ON ONE OF YOURS", ok: "no" };   // (a tactic card from your column over the fight: rule 13a)
     if (D.onto && D.ontoWhy) P = { text: D.ontoWhy, ok: "no" };   // (the follower it is over cannot take it: why, in red as its plate and hex)
+    { const fz = typeof freezeTell === "function" ? freezeTell(D) : null; if (fz) P = fz; }   // (FREEZE: js/freeze.js)
     if (D.ghost) P = null;   // (THE CREATURE OVER THE ENERGY says it itself: js/battleui.js)
     { const cw = typeof cardFanCostWords === "function" ? cardFanCostWords(D) : ""; let ce = D.costEl;   // (THE COST, LIT: what it would take and from where, under the line, js/cardfan.js)
       if (cw && !ce && typeof document !== "undefined") { ce = D.costEl = document.createElement("div"); ce.className = "cb-cost"; (_cbEls.scr || document.body).appendChild(ce); }
@@ -6148,7 +6151,7 @@ function _cbOntoOf(D, ev) {   // { f, why } the follower the dragged card would 
     if (!f) return null;
     const c = cardBattleCards(f).find(x => x.kind === "chance" && x.id === D.id && x.hand); return T(f, !c ? "NOT IN THE HAND" : c.ready ? null : (c.why || c.st || "NOT NOW"));
 }
-function _cbOntoSet(D, ev) { let o = null; try { o = _cbOntoOf(D, ev); } catch (e) { o = null; } D.onto = o ? o.f : null; D.ontoWhy = o ? o.why : null; _cbOntoMark(D.onto, !D.ontoWhy); }
+function _cbOntoSet(D, ev) { let o = null; try { o = D.cold || D.frz ? null : _cbOntoOf(D, ev); } catch (e) { o = null; } D.onto = o ? o.f : null; D.ontoWhy = o ? o.why : null; _cbOntoMark(D.onto, !D.ontoWhy); }
 let _cbOntoK = null;   // the plate lit now (its follower and gold or red), so the page is touched only when it changes
 function _cbOntoMark(f, ok) {
     const k = f ? (_cb.squad || []).indexOf(f) + (ok ? "+" : "-") : null; if (k === null && _cbOntoK === null) return; _cbOntoK = k; if (typeof document === "undefined" || !document.querySelectorAll) return;   // (done again on each move while one is lit: the fan may have been made anew under it)
@@ -6186,7 +6189,8 @@ function _cbDragMove(ev) {
     D.g.style.left = (ev.clientX - D.dx) + "px"; D.g.style.top = (ev.clientY - D.dy - (D.up || 0)) + "px";   /* (it rides just above the finger: the enemy and its lit square under the finger stay in sight) */ D.g.style.width = (D.dx * 2) + "px"; D.g.style.height = (D.dy * 2) + "px";
     { const was = D.aim; D.aim = _cbDragAim(D, ev); if (typeof sfx === "function") { if (!D.heard && (D.sx === undefined || Math.hypot(ev.clientX - D.sx, ev.clientY - D.sy) > 8)) { D.heard = true; sfx("lift"); } else if (D.heard && D.aim && D.aim !== was && D.aim.maxHealth) sfx("over"); } }   // (js/sfx.js: picked up; over a creature it can go on. The floor's hexes are silent: a MOVE crosses many)
     D.g.classList.toggle("on", !!D.aim);   // (its squares are lit while it is over the fight: js/cardshapes.js cardShapeDraw)
-    if (D.kind === "chance" && typeof cardFanTargets === "function") { const o = _cbOverBand(ev) ? _cbChipAlly(ev) : (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) ? null : _cbDragAlly(ev); if (o) cardFanTargets(o); }   // (A MODIFY CARD'S ATTACKS: those of the follower it is held over rise, to be let go on: js/cardfan.js)
+    if (D.fz > 0 || (D.g.querySelector && D.g.querySelector(".fz-held"))) freezeDrag(D);   // (it frosts over as it nears the ice: js/freeze.js)
+    if (D.kind === "chance" && !D.cold && !D.frz && typeof cardFanTargets === "function") { const o = _cbOverBand(ev) ? _cbChipAlly(ev) : (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) ? null : _cbDragAlly(ev); if (o) cardFanTargets(o); }   // (A MODIFY CARD'S ATTACKS: those of the follower it is held over rise, to be let go on: js/cardfan.js)
     if (D.kind === "energy" && !D.bank && typeof document !== "undefined" && document.getElementById) { const B = document.getElementById("cbBank"); if (B && B.classList) B.classList.toggle("un-over", cardBattleStoreOn() && !D.ghost && _cbOverStore(ev, !(D.aim && D.aim !== true))); }   // (THE BANK IS EASY TO HIT: lit brighter where letting go stores it)
     _cbHoldSet(D, ev);   // (a MOVE: the creature itself in hand)
     _cbOntoSet(D, ev);   // (the follower it would go onto: its plate and its hex lit, gold or red)
@@ -6199,10 +6203,10 @@ function _cbDragEnd(ev) {
 }
 function _cbDragDrop(ev, hear) {
     const D = _cbDrag; if (!D || (D.pid !== undefined && ev.pointerId !== D.pid)) return; ev.preventDefault(); ev.stopPropagation();
-    const aim = _cbDragAim(D, ev), off = !_cbOverBand(ev), mk = _cbModAt(D, ev);   // (read before the hand comes back up: a MODIFY card's raised attack cards go with it, js/cardfan.js cardFanTargets)
+    const aim = _cbDragAim(D, ev), off = !_cbOverBand(ev), mk = D.cold || D.frz ? null : _cbModAt(D, ev);   // (read before the hand comes back up: a MODIFY card's raised attack cards go with it, js/cardfan.js cardFanTargets)
     const st = D.kind === "energy" && !D.ghost && cardBattleStoreOn() ? _cbOverStore(ev, !(aim && aim !== true)) : null;   // (THE ENERGY BANK AS STORAGE: let go on the bank, or a gem of it let go over the hand)
     if (D.kind === "energy" && D.ghost && typeof uniGhoTake === "function") uniGhoTake(D.ghost);
-    _cbDragCancel();
+    _cbDragCancel(); if (D.frz) { hear("freeze", freezeDo(D.id)); return; } if (D.cold) return;   // (FREEZE: let go in the slot; a card lifted for the ice alone, let go elsewhere, goes back)
     if (D.kind === "energy" && st !== null) { if (!D.bank && st) { hear("energy", cardBattleStoreIn(D.id)); return; } if (D.bank && !st && !(aim && aim !== true) && !off) { hear("energy", cardBattleStoreOut(D.id)); return; } if (D.bank && st) return; }
     if (D.kind === "energy") { if (aim && aim !== true) hear("energy", cardBattleAttach(D.id, aim, D.bank ? "bank" : null)); return; }   // (ENERGY IN THE HAND: placed on the one it was let go on; elsewhere, nothing)
     if (D.kind === "option") { if (off && typeof player !== "undefined") hear("modify", cardBattlePlay(player, "option", D.id, aim === true ? null : aim)); return; }   // (THE CUBE'S OPTIONS: the cube plays it, on the enemy or the one of yours it was let go on, or anywhere)

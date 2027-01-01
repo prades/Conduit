@@ -509,6 +509,7 @@ const IMG_MAP = {
     "img/fx/bigseed.png": "img/fx/bigseed.webp?v=fa0706d5",
     "img/fx/goocopy.png": "img/fx/goocopy.webp?v=8ccf9c7e",
     "img/fx/goosplash.png": "img/fx/goosplash.webp?v=7c26611b",
+    "img/fx/iceblock.png": "img/fx/iceblock.webp?v=4e8998f1",
     "img/fx/icicle.png": "img/fx/icicle.webp?v=7e979080",
     "img/fx/meteorcrater.png": "img/fx/meteorcrater.webp?v=75bb8328",
     "img/fx/meteorrock.png": "img/fx/meteorrock.webp?v=6a0b2164",
@@ -46477,7 +46478,8 @@ function _cbDragStart(ev) {
             sfx("undo");
         return;
     }
-    if (!card || !f || !T || T.who !== "you" || !card.classList.contains("ready"))
+    const cold = !!card && !card.classList.contains("ready");
+    if (!card || !f || !T || T.who !== "you" || (cold && !(typeof freezeHold === "function" && freezeHold(card))))
         return;
     ev.preventDefault();
     ev.stopPropagation();
@@ -46496,6 +46498,7 @@ function _cbDragStart(ev) {
     (_cbEls.scr || document.body).appendChild(g);
     card.classList.add("lifted");
     _cbDrag = { f, kind: card.dataset.kind, id: card.dataset.id || null, g, card, ball, dx: w / 2, dy: h / 2, up: h / 2 + CARD_BATTLE.dragUp, foe: null, aim: null, col: (card.style.getPropertyValue ? card.style.getPropertyValue("--k") : "") || "#19e6c1" };
+    _cbDrag.cold = cold;
     _cbDrag.pid = ev.pointerId;
     _cbDrag.sx = ev.clientX;
     _cbDrag.sy = ev.clientY;
@@ -46902,6 +46905,10 @@ function _cbFoeMeant(ev, f) {
     return _cbDragFoe(ev, M.mid) === b ? near() : null;
 }
 function _cbDragAim(D, ev) {
+    if ((typeof freezeAt === "function" && freezeAt(D, ev)) || D.cold) {
+        D.foe = D.ally = null;
+        return null;
+    }
     D.ally = null;
     if (D.kind === "energy") {
         D.foe = null;
@@ -47124,7 +47131,7 @@ function _cbTellShow(D, ev) {
         P = null;
     }
     {
-        const mk = _cbModAt(D, ev);
+        const mk = D.cold || D.frz ? null : _cbModAt(D, ev);
         if (mk)
             P = { text: CARD_CHANCE[D.id].name + " \u2192 ON ITS " + _CB_ON_WORDS[mk.on], ok: "now" };
     }
@@ -47132,6 +47139,11 @@ function _cbTellShow(D, ev) {
         P = { text: "DROP IT ON ONE OF YOURS", ok: "no" };
     if (D.onto && D.ontoWhy)
         P = { text: D.ontoWhy, ok: "no" };
+    {
+        const fz = typeof freezeTell === "function" ? freezeTell(D) : null;
+        if (fz)
+            P = fz;
+    }
     if (D.ghost)
         P = null;
     {
@@ -47208,7 +47220,7 @@ function _cbOntoOf(D, ev) {
     return T(f, !c ? "NOT IN THE HAND" : c.ready ? null : (c.why || c.st || "NOT NOW"));
 }
 function _cbOntoSet(D, ev) { let o = null; try {
-    o = _cbOntoOf(D, ev);
+    o = D.cold || D.frz ? null : _cbOntoOf(D, ev);
 }
 catch (e) {
     o = null;
@@ -47292,7 +47304,9 @@ function _cbDragMove(ev) {
         }
     }
     D.g.classList.toggle("on", !!D.aim);
-    if (D.kind === "chance" && typeof cardFanTargets === "function") {
+    if (D.fz > 0 || (D.g.querySelector && D.g.querySelector(".fz-held")))
+        freezeDrag(D);
+    if (D.kind === "chance" && !D.cold && !D.frz && typeof cardFanTargets === "function") {
         const o = _cbOverBand(ev) ? _cbChipAlly(ev) : (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) ? null : _cbDragAlly(ev);
         if (o)
             cardFanTargets(o);
@@ -47319,11 +47333,17 @@ function _cbDragDrop(ev, hear) {
         return;
     ev.preventDefault();
     ev.stopPropagation();
-    const aim = _cbDragAim(D, ev), off = !_cbOverBand(ev), mk = _cbModAt(D, ev);
+    const aim = _cbDragAim(D, ev), off = !_cbOverBand(ev), mk = D.cold || D.frz ? null : _cbModAt(D, ev);
     const st = D.kind === "energy" && !D.ghost && cardBattleStoreOn() ? _cbOverStore(ev, !(aim && aim !== true)) : null;
     if (D.kind === "energy" && D.ghost && typeof uniGhoTake === "function")
         uniGhoTake(D.ghost);
     _cbDragCancel();
+    if (D.frz) {
+        hear("freeze", freezeDo(D.id));
+        return;
+    }
+    if (D.cold)
+        return;
     if (D.kind === "energy" && st !== null) {
         if (!D.bank && st) {
             hear("energy", cardBattleStoreIn(D.id));
@@ -49579,6 +49599,8 @@ function cardIceUndo(u) {
     if (u.k === "iced") {
         cardIceBack(_cb, c);
         _cb.ashPick = u.P;
+        if (typeof freezeBack === "function")
+            freezeBack(c);
         return true;
     }
     const L = _cwHandOf(_cb, c.kind);
@@ -53783,7 +53805,8 @@ function comboLanded(t, id, src) {
     S.add(st);
     if (!C.paid) {
         C.paid = true;
-        _coPay(u, "COMBO", id === "pins" ? "PINS" : id === "chills" ? "CHILLS" : "CONDUCTS");
+        if (!(id === "chills" && freezeOn()))
+            _coPay(u, "COMBO", id === "pins" ? "PINS" : id === "chills" ? "CHILLS" : "CONDUCTS");
     }
     return true;
 }
@@ -53904,6 +53927,8 @@ function comboTell(u) {
     if (!comboOn() || !_coIn(u))
         return null;
     const P = COMBO_PAIRS[u.element], J = COMBO_JOBS[u.element], mine = _coMine(u), lab = typeof energyLabel === "function" ? energyLabel(u.element) : String(u.element).toUpperCase();
+    if (u.element === "ice" && freezeOn())
+        return { name: "FREEZE", who: "ICE'S ABILITY", rule: (mine ? "Once a turn, drag a card of your hand into the ice: it waits there and costs <<1 less>>. An <<ice energy>> in your bank holds it." : "Once a turn, freezes a card of its side's hand. An <<ice energy>> in its bank holds it.") + " Also +25% on a <<SOAKED>> enemy.".replace("enemy", mine ? "enemy" : "follower"), short: "FREEZE A CARD", done: freezeUsed(u) };
     if (P) {
         const S = STATUS_COMBOS[P[1]], n = P[1].toUpperCase();
         return S ? { name: n, who: lab + "'S COMBO", rule: "Hit " + (mine ? "an enemy" : "one of yours") + " a <<teammate>> made <<" + P[0].toUpperCase() + ">>: +25% damage and +1 " + lab.toLowerCase() + " energy. The status is used up.", short: P[0].toUpperCase() + " \u2192 +1 ENERGY", done: false } : null;
@@ -61812,6 +61837,14 @@ function _uniStore() {
 function _uniIce(you) {
     const c = typeof cardIce === "function" ? cardIce(_cb) : null, trade = typeof cardTradePicking === "function" && !!cardTradePicking(), back = !trade && typeof cardPicking === "function" ? cardPicking() : null, pick = trade || !!back || (typeof cardIcePicking === "function" && cardIcePicking());
     let b = you.querySelector(":scope > .un-ice");
+    if (typeof freezeSync === "function") {
+        freezeSync(you, pick);
+        if (!pick) {
+            if (b)
+                b.remove();
+            return;
+        }
+    }
     if (!c && !pick) {
         if (b)
             b.remove();
@@ -62818,6 +62851,8 @@ function battleGuideLabels() {
         put("foe", "THE ENEMY", "Tap one to see who can hit it", F[F.length - 1], "down");
     }
     put("bank", "BANK", "Saved energy. Drag it onto a follower", typeof cardFanBank === "function" ? cardFanBank() : null, "right");
+    put("frz", "FREEZE", "Drag a card here to keep it for later", q(".un-frs:not(.no)"), "right");
+    put("frc", "FROZEN CARD", "Tap it to take it back", q(".un-frc"), "right");
     put("inst", "INSTINCT", "Fill it for a bigger hand", q(".cf-chip.un-you .un-inst"), "right");
     if (own.length) {
         put("own", "ITS CARDS", "Drag one onto an enemy to attack", mid(own), "up");
@@ -62913,8 +62948,13 @@ function _bgNews() {
                     if (!W)
                         continue;
                     const P = !mine && typeof COMBO_PAIRS !== "undefined" && (typeof comboOn !== "function" || comboOn()) ? Object.keys(COMBO_PAIRS).filter(el => COMBO_PAIRS[el][0] === s && sq.some(f => f.element === el)) : [];
-                    return { id: s, t: s.toUpperCase(), w: P.length ? "Hit it with a teammate\u2019s " + P.join(" or ") + " for a combo." : W.charAt(0).toUpperCase() + W.slice(1), more: P.length ? "A combo does 25% more damage and gives the attacker 1 energy." : "", at: u };
+                    return { id: s, t: s.toUpperCase(), w: P.length ? "Hit it with a teammate\u2019s " + P.join(" or ") + " for a combo." : W.charAt(0).toUpperCase() + W.slice(1), more: !P.length ? "" : "A combo does 25% more damage" + (P.every(el => el === "ice") && typeof freezeOn === "function" && freezeOn() ? "." : P.indexOf("ice") >= 0 && typeof freezeOn === "function" && freezeOn() ? ", and gives an electric attacker 1 energy." : " and gives the attacker 1 energy."), at: u };
                 }
+    if (!seen.has("freeze")) {
+        const s = fan.querySelector(".un-frs:not(.no)");
+        if (s)
+            return { id: "freeze", t: "FREEZE A CARD", w: "Your ice creature can freeze one card a turn. Drag it here: it waits, and costs 1 less when you take it back.", more: "An ice energy in your bank holds it. Spend that energy and the card thaws.", at: s };
+    }
     if (!seen.has("bank") && typeof cardBattleStore === "function" && cardBattleStore().energy.length)
         return { id: "bank", t: "YOUR BANK", w: "Energy you did not use waits here. Drag it onto a follower.", at: cardFanBank() };
     if (!seen.has("instinct") && _cb.inst && _cb.inst.level > 1) {
@@ -63090,6 +63130,214 @@ function battleGuideSync() {
     if (battleTipShow(N))
         _bg.round = key;
     _bg.want = null;
+}
+;
+/* js/freeze.js */
+CARD_BATTLE.freeze = true;
+const FREEZE = { w: 61, h: 85, pad: 18, near: 170, held: 104 };
+function freezeOn() { return CARD_BATTLE.freeze !== false && typeof comboOn === "function" && comboOn() && cardWaysOn(); }
+function _fzSide(H) { return H === _cb ? _cbSquad().filter(u => u && u.isFollower && _cbAlive(u)) : (_cb.foes || []).filter(a => a && !a.dead && a.health > 0); }
+function freezeUsed(u) { return !!u && u._cbFrz === _coKey(); }
+function freezeWho(H) { return freezeOn() && H && H.tc ? _fzSide(H).find(u => u.element === "ice" && !freezeUsed(u)) || null : null; }
+function _fzPicking() { return !!_cb.ashPick && _cb.ashPick.round === _cb.round; }
+function freezeMay() { return !!freezeWho(_cb) && _cwPlanning() && !_fzPicking() && !(typeof cardSetupYours === "function" && cardSetupYours()); }
+function freezeWhy() {
+    if (!freezeMay())
+        return "NO ICE CREATURE CAN FREEZE A CARD NOW";
+    const n = cardIceN(_cb);
+    if (n >= cardIceCap(_cb))
+        return "THE ICE IS FULL";
+    return cardIceBank(_cb) <= n ? "NEEDS " + (n ? "ANOTHER " : "") + "ICE ENERGY IN YOUR BANK" : "";
+}
+function freezeCard(kind, id) { return (kind === "chance" || kind === "team") && !!id && !!_cb.tc && _cb.tc.hand.indexOf(id) >= 0 && !cardHereOut(_cb, id); }
+function freezeDo(id) {
+    const u = freezeWho(_cb), w = freezeWhy();
+    if (w || !freezeCard("chance", id)) {
+        _cb.say = { text: w || "NOT A CARD OF YOUR HAND", until: _cbF() + 120 };
+        _cbRefresh();
+        return false;
+    }
+    const c = cardIcePut(_cb, "tactic", id);
+    if (!c)
+        return false;
+    c.by = u;
+    u._cbFrz = _coKey();
+    _cbShuffleCheck();
+    _cbUndoNote("iced", { rec: c, P: null });
+    const nm = _cbDullName("tactic", id);
+    _cb.say = { text: nm + " \u00b7 FROZEN \u00b7 BACK FROM NEXT ROUND" + (tacticCost(id) > 0 ? ", 1 LESS" : ""), until: _cbF() + 120 };
+    _cbLogAdd(_cbLogName(u) + " FREEZES " + nm, "you");
+    _cbRefresh();
+    return true;
+}
+function freezeBack(c) { if (c && c.by && c.by._cbFrz === _coKey() && c.r === (_cb.round | 0))
+    c.by._cbFrz = null; }
+function freezeTap(i) {
+    const c = cardIceList(_cb)[i | 0];
+    if (!c)
+        return false;
+    if (c.by && c.r === (_cb.round | 0) && _cwPlanning()) {
+        if (!cardIceBack(_cb, c))
+            return false;
+        freezeBack(c);
+        _cb.undo = (_cb.undo || []).filter(u => u.rec !== c);
+        _cb.say = { text: _cbDullName(c.kind, c.id) + " \u00b7 BACK IN YOUR HAND", until: _cbF() + 120 };
+        _cbRefresh();
+        return true;
+    }
+    return cardIceTake(i);
+}
+function freezeRob() {
+    const R = typeof _ccRob === "function" ? _ccRob() : null;
+    if (!R || !freezeOn())
+        return 0;
+    let n = 0;
+    for (let k = 0; k < 8; k++) {
+        const u = freezeWho(R);
+        if (!u || cardIceRoom(R) < 1)
+            break;
+        const id = _ccIcePick(R, _ccForms(), _ccYours(), null), c = id ? cardIcePut(R, "tactic", id) : null;
+        if (!c)
+            break;
+        c.by = u;
+        u._cbFrz = _coKey();
+        _cbLogAdd(_cbLogName(u) + " FREEZES A CARD OF " + R.name + "'S HAND", "foe");
+        n++;
+    }
+    return n;
+}
+function freezeHold(card) { return !!card && !!card.dataset && !!freezeWho(_cb) && freezeCard(card.dataset.kind, card.dataset.id); }
+function _fzSlot() { const s = typeof _cf !== "undefined" && _cf && _cf.el && _cf.el.querySelector ? _cf.el.querySelector(".un-frs") : null, r = s && s.getBoundingClientRect ? s.getBoundingClientRect() : null; return r && r.width > 0 ? r : null; }
+function _fzFar(r, x, y) { return Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); }
+function freezeAt(D, ev) {
+    D.frz = false;
+    D.fz = 0;
+    if (!D || !freezeMay() || !freezeCard(D.kind, D.id))
+        return false;
+    const r = _fzSlot();
+    if (!r)
+        return false;
+    const g = { x: ev.clientX, y: ev.clientY - (D.up || 0) }, d = Math.min(_fzFar(r, ev.clientX, ev.clientY), _fzFar(r, g.x, g.y));
+    D.fz = Math.max(0, Math.min(1, 1 - d / FREEZE.near));
+    return D.frz = d <= FREEZE.pad;
+}
+function freezeDrag(D) {
+    const g = D.g;
+    if (!g || !g.querySelector)
+        return;
+    const k = D.fz || 0;
+    let f = g.querySelector(":scope > .fz-held");
+    if (!f && k <= 0)
+        return;
+    if (!f) {
+        f = document.createElement("div");
+        f.className = "fz-held";
+        f.style.width = FREEZE.held + "px";
+        f.style.height = FREEZE.held * 1.4 + "px";
+        f.innerHTML = _fzFace("tactic", D.id, FREEZE.held);
+        g.appendChild(f);
+    }
+    f.style.opacity = Math.min(1, k * 2.2).toFixed(2);
+    const b = g.querySelector(".co-ball"), i = f.querySelector(".fz-ice");
+    if (b)
+        b.style.opacity = (1 - Math.min(1, k * 2.2)).toFixed(2);
+    if (i)
+        i.style.opacity = (D.frz ? 1 : k * 0.8).toFixed(2);
+    const s = _cf && _cf.el ? _cf.el.querySelector(".un-frs") : null;
+    if (s)
+        s.classList.toggle("hot", !!D.frz);
+}
+function freezeTell(D) {
+    if (!D)
+        return null;
+    if (D.frz) {
+        const w = freezeWhy();
+        return { text: w || "LET GO TO FREEZE IT", ok: w ? "no" : "now" };
+    }
+    return D.cold ? { text: "CANNOT BE PLAYED NOW \u00b7 " + (freezeWhy() || "DRAG IT TO THE ICE TO KEEP IT"), ok: "walk" } : null;
+}
+function _fzFace(kind, id, w) {
+    const o = typeof _cfCardOf === "function" ? _cfCardOf(kind === "energy" ? "energy" : "chance", id) : null, m = o && typeof _cdFaceModel === "function" ? _cdFaceModel(o, "") : null;
+    return '<span class="fz-c" style="transform:scale(' + (w / 225).toFixed(4) + ')">' + (m && typeof cardFaceHTML === "function" ? cardFaceHTML(m) : "") + '</span><i class="fz-ice" style="background-image:url(' + imgSrc("img/fx/iceblock.png") + ')"></i>';
+}
+function _fzSay(c) {
+    const now = _cwPlanning(), less = c.kind !== "energy" && tacticCost(c.id) > 0 ? cardIceCheap(_cb, c) : 0;
+    if (cardIceWaitedOf(c) < 1)
+        return c.by && now ? "TAP TO UNDO" : "NEXT ROUND";
+    return now && _cbHandRoom(_cb) < 1 ? "HAND FULL" : less ? "COSTS " + less + " LESS" : "TAP TO TAKE";
+}
+function freezeSync(you, pick) {
+    let R = you.querySelector(":scope > .un-frz");
+    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null, held = !!D && freezeCard(D.kind, D.id), L = pick ? [] : cardIceList(_cb), w = pick || !freezeMay() ? "-" : freezeWhy(), slot = w === "" ? "on" : w !== "-" && held && w !== "THE ICE IS FULL" ? "no" : "";
+    _fzTiles(w === "");
+    if (!L.length && !slot) {
+        if (R)
+            R.remove();
+        _fzTies(null);
+        return;
+    }
+    const S = _cbStoreOf(_cb), key = [L.map(c => c.kind + c.id + _fzSay(c)).join(), slot, S.join(), innerWidth, innerHeight, document.body.classList.contains("uni-port") ? 1 : 0].join("|");
+    if (!R) {
+        R = document.createElement("div");
+        R.className = "un-frz";
+        R._k = "";
+        R.addEventListener("pointerdown", ev => ev.stopPropagation());
+        R.addEventListener("click", ev => { const b = ev.target && ev.target.closest ? ev.target.closest(".un-frc") : null; ev.preventDefault(); ev.stopPropagation(); if (!b)
+            return; const ok = freezeTap(+b.dataset.at); if (typeof sfx === "function")
+            sfx(ok ? "undo" : "deny"); if (typeof _cf !== "undefined" && _cf) {
+            _cf.key = "";
+            _cf.up = null;
+        } if (typeof cardBattleScreen === "function")
+            cardBattleScreen(); });
+        you.appendChild(R);
+    }
+    if (R._k === key)
+        return;
+    const was = R._ids || [];
+    R._k = key;
+    R._ids = L.map(c => c.id);
+    R.innerHTML = L.map((c, i) => { const nm = _cbDullName(c.kind, c.id), say = _fzSay(c), n = cardIceWaitedOf(c); return '<button type="button" class="un-frc' + (i >= was.length ? " in" : "") + '" data-at="' + i + '" aria-label="' + _cfEsc(nm + ", frozen" + (n ? " for " + n + (n === 1 ? " round" : " rounds") : "") + ". " + say) + '">' + _fzFace(c.kind, c.id, FREEZE.w) + '<span class="fz-nm' + (nm.length > 13 ? " long" : "") + '"><b>' + _cfEsc(nm) + "</b><small>" + say + "</small></span></button>"; }).join("")
+        + (slot ? '<div class="un-frs' + (slot === "no" ? " no" : "") + '" aria-label="' + (slot === "no" ? w : "Drag a card here to freeze it") + '">' + (typeof iconSVG === "function" ? iconSVG("ice", "#eefbff", 22) : "") + "<b>" + (slot === "no" ? "NEEDS ICE ENERGY" : "FREEZE HERE") + "</b></div>" : "");
+    _fzTies(R);
+}
+function _fzTies(R) {
+    const B = typeof cardFanBank === "function" ? cardFanBank() : null, orbs = B && B.querySelectorAll ? [...B.querySelectorAll(".cbk-orb[data-id]")] : [];
+    for (const o of orbs)
+        o.classList.remove("fz-by");
+    if (!R)
+        return;
+    const ice = orbs.filter(o => energyIs(o.dataset.id, "ice")), P = [...R.querySelectorAll(".un-frc, .un-frs:not(.no)")], r0 = R.getBoundingClientRect(), z = R.offsetWidth ? r0.width / R.offsetWidth : 1;
+    let h = "";
+    P.forEach((p, i) => {
+        const o = ice[i];
+        if (!o)
+            return;
+        o.classList.add("fz-by");
+        const a = p.getBoundingClientRect(), b = o.getBoundingClientRect();
+        if (!(a.width > 0) || !(b.width > 0))
+            return;
+        h += '<path d="M' + [(a.left + a.width / 2 - r0.left) / z, (a.bottom - r0.top) / z - 2].map(v => v.toFixed(1)).join() + "L" + [(b.left + b.width / 2 - r0.left) / z, (b.top - r0.top) / z + 2].map(v => v.toFixed(1)).join() + '"/>';
+    });
+    R.insertAdjacentHTML("beforeend", '<svg class="fz-tie" aria-hidden="true">' + h + "</svg>");
+}
+function _fzTiles(on) {
+    if (!_cf || !_cf.el)
+        return;
+    for (const c of _cf.el.querySelectorAll(".cf-squad .cf-chip.un:not(.un-you)")) {
+        const u = _cfChipUnit(c), may = on && !!u && u.element === "ice" && _cbAlive(u) && !freezeUsed(u);
+        let b = c.querySelector(":scope > .un-frb");
+        if (!may) {
+            if (b)
+                b.remove();
+            continue;
+        }
+        if (b)
+            continue;
+        b = document.createElement("i");
+        b.className = "un-frb";
+        b.innerHTML = (typeof iconSVG === "function" ? iconSVG("ice", "#04324a", 11) : "") + "<b>FREEZE A CARD</b>";
+        c.appendChild(b);
+    }
 }
 ;
 /* js/cardinfo.js */
@@ -80263,7 +80511,8 @@ function circuitCardsPlan() { _ccPlan(); const R = _ccRob(); if (R) {
         R.aside = null;
     }
     cardHereBack(R);
-} _ccDull(); }
+} if (typeof freezeRob === "function")
+    freezeRob(); _ccDull(); }
 function _ccHereUp(R, setup) { for (const id of cardHereList(R))
     if (!(typeof cardSetupOn === "function" && cardSetupOn()) || cardSetupCard(CARD_CHANCE[id]) === !!setup)
         if (R.tc.hand.indexOf(id) < 0 || CARD_CHANCE[id].here)
