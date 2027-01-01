@@ -1338,7 +1338,7 @@ and then it's about attacking [...] you don't need to have the card that amplify
 | | Element | What it does |
 |---|---|---|
 | **Set up, then attack** (a COMBO; the hit does +25% too, the status is used up) | ELECTRIC | hits an enemy a teammate made SOAKED (CONDUCTS) |
-| | ICE | *(Superseded 2027-01-01, build `2027-01-01v`: "Lose the energy only". CHILLS keeps its +25% and pays no energy; ICE creatures freeze a card instead, `CARD-REDESIGN.md` §6.5a)* hits an enemy a teammate made SOAKED (CHILLS) |
+| | ICE | *(Superseded 2027-01-01, build `2027-01-01w`: "Lose the energy only". CHILLS keeps its +25% and pays no energy; ICE creatures freeze a card instead, `CARD-REDESIGN.md` §6.5a)* hits an enemy a teammate made SOAKED (CHILLS) |
 | | METAL | hits an enemy a teammate made SLOWED (**PINS**, new) |
 | **Work the piles, then attack** | TOXIC | puts 2 cards into the enemy's discard pile |
 | | ROCK | puts 2 cards into its own side's |
@@ -1351,7 +1351,10 @@ and then it's about attacking [...] you don't need to have the card that amplify
 
 - A combo pays **once an attack**, however many enemies it catches; each of them takes the +25%. Whoever put the status on cannot finish it alone. A job pays **once a round for each follower**, and adds no damage.
 - SEEPS (TOXIC on SOAKED) keeps its +25% and pays nothing. SEARS, SHATTER, FESTERS and CONTAGION are as they were. No new card.
-- **The robots** earn by the same rule. They do not plan for it (`FACILITY-CIRCUIT.md` §4).
+- **The robots** earn by the same rule, and **plan for it** since build `2027-01-01u` (the owner, 2027-01-01: "Make the robots plan around their combos"): they finish a combo that is ready, set one up, and lean to their element's job, each in its own style; ELECTRIC, ICE and METAL
+  hold cards that put on the status they finish (nobody on their side did). What each does, and its deck's changes: `FACILITY-CIRCUIT.md` §4. **Measured** (660 simulated battles before and after, the same seeds, every robot at its last stage; your side plays by plain rules and plans no combo): you win 51.7% before, 50.5% after, so
+  the robots as a whole are no harder. The Fire Carrier, 240 battles each way: 46%, then 40% (within chance's reach). How often a form of theirs earns in a round: FIRE 0.6% → 17.5% (a fault mended besides: `FACILITY-CIRCUIT.md` §4), METAL 0 → 2.4%, ELECTRIC and ICE 0 → 1.1% (a combo planned
+  in 8 to 13% of their rounds; yours move away, block, or fall first), BLOOM 6 → 9%, GROUND, CORE, FLUX and WATER within about a point or two of before, ROCK 7.1% → 5.5%, TOXIC 0.5%, as before: two cards dumped in one round by one creature is dear, for you too (0.1 to 0.3%).
 
 **The agent's, provisional:** PINS's name and the jobs' names (POISON THE WELL, LOAD UP, FUEL, TIDE COMES IN, TEND, UNMOVED, STONEWALL, REARRANGE). Energy earned as a round plays out **stays on its follower through your next planning** (it can be
 harvested by hand), and goes to the bank or sticks when that round ends. ROCK counts a card played on it that goes to the pile (an energy card does not count). FIRE counts a card burned to play it cheaper, FEED THE FIRE's and WRECKING BALL's (no card burns

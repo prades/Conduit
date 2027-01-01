@@ -1,12 +1,12 @@
 # Each element's own dynamic, on the screen: drafts (2027-01-01)
 
-The owner: "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI". **Proposed**, all but `4-freeze.jpg`, which is in the game since build `2027-01-01v` (`docs/CARD-REDESIGN.md` §6.5a).
+The owner: "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI". **Proposed**, all but `4-freeze.jpg`, which is in the game since build `2027-01-01w` (`docs/CARD-REDESIGN.md` §6.5a).
 
 - `1-cards-fill-up.jpg`: the real card of each element whose worth grows with a number the battle already keeps, its picture filling with the element's own material behind the product, and what it is worth now.
 - `2-where-it-lives.jpg`: three places on the same real battle: A in the card, B a gauge on a creature's open card, C a row over the hand.
 - `3-the-moments.mp4`: what is seen as each element does its thing (BURN, DUMP, RECYCLE, DRAW, ON ICE, SAVE, TRADE, PUT BACK, DIG, PILE UP, FORGE).
 - `4-freeze.jpg`: an ICE creature freezing a card of your hand: the slot grows out of the ICE energy in the bank that holds it (the owner's idea; built, `js/freeze.js`). `bake-ice.js` bakes its block of ice, `img/fx/iceblock.png`.
-- `5-freeze-in-the-game.jpg`: the same as built, from the real battle screen (build `2027-01-01v`).
+- `5-freeze-in-the-game.jpg`: the same as built, from the real battle screen (build `2027-01-01w`).
 - `materials.js` draws the eleven materials and the gauge; `moments.js` the eleven moments, over a card's picture (it reads `materials.js`).
 
 The materials, the numbers shown (examples) and the words are the agent's. The rules are `docs/CARD-REDESIGN.md` §6, unchanged.

@@ -4,12 +4,21 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01v` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01t`; not on main) · ICE CREATURES FREEZE A CARD
+### Build `2027-01-01w` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01u`; on main on the owner's "Push", 2027-01-01) · ICE CREATURES FREEZE A CARD
 - **FREEZE** (the owner: "ice followers in general could just be able to freeze a card and they don't have that energy creation ability"): each ICE creature standing puts one card of your hand on ice a turn, free, and still moves and attacks. Each frozen card is held by its own ICE energy in your bank; from the next turn it comes back for 1 less. Before, only cards (COLD CASE and the like) could do it.
 - **CHILLS pays no energy** ("Lose the energy only"): ICE on a SOAKED enemy still hits 25% harder and uses the status up.
 - **On the screen:** a slot over the bank joined to the ICE energy that would hold the card; a dragged card frosts over, and stands in its block of ice until you tap it back. NEEDS ICE ENERGY when the bank has none. FREEZE on the tile of each creature that can do it, a sound, a first-time tip with its clip, two ? labels.
 - **The robots** freeze by the same rule.
 - **Files:** `js/freeze.js` (new), `js/cardbattle.js`, `js/battleui.js`, `js/combos.js`, `js/cardburn.js`, `js/circuitcards.js`, `js/battleguide.js`, `js/sfx.js`, `game.html`, `img/fx/iceblock.png`, `video/tips/freeze.mp4`; `tests/freeze.js` (new). `CARD-REDESIGN.md` §6.5a.
+
+### Build `2027-01-01u` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01t`; it was `r`, then `t` on the branch; on main on the owner's "Push", 2027-01-01) · THE ROBOTS PLAN AROUND THEIR COMBOS
+- **The owner:** "Make the robots plan around their combos". Until now a robot earned energy from a combo or a job only by accident.
+- **ELECTRIC, ICE and METAL** finish a combo that is ready first, and set one up when none is: one form puts SOAKED or SLOWED on, a teammate goes for the same target. The banner says SETS UP CONDUCTS (CHILLS, PINS) as it strikes. Nobody on their side could put that status on, so each got a card that does (RIPTIDE, SPLASH, PIERCE, TREMOR STEP), one for one, in the DOUBLE EIGHT deck too from the arena's second stage.
+- **The others lean to their job:** FIRE burns the card it plays, BLOOM heals a teammate sooner, CORE blocks with a form that can strike nobody, GROUND stands its ground under a hit, ROCK puts two cards on one form, FLUX pulls, swaps and shoves sooner, TOXIC pairs its dumping cards, WATER brings cards back sooner. Each robot keeps its own style.
+- **A fault mended:** the game forgot how a robot played a card, so FIRE's burned cards never paid it, and ROCK's burned ones did.
+- **Measured** over 660 simulated battles before and after: you win 51.7%, then 50.5%. `INSTINCT-BATTLES.md` §9.53.
+- **The full run** (as `r`, before main's `q` was merged: 198 suites, 25.2 min): 4 failing, three of them this build's own deck changes (two deck counts the tests name, and two cards of SIR SALVAGE's with no spoken line: he has one for each now), and `effects`, main's own, gone with `q`. **Merged over main's `q`, as `t`:** the 60 suites it touches, all passing; over main's `t`, as `u`, the touched suites again.
+- `js/combos.js` `COMBO_PLAN`, `js/circuitcards.js`; `tests/combos.js` (the robots' group). When each robot does what, and its cards, are the agent's, provisional. `FACILITY-CIRCUIT.md` §4.
 
 ### Build `2027-01-01t` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01s`; it was `2027-01-01q`, then `r` on the branch; on main on the owner's "Push", 2027-01-01) · THE WAY TO GRAVEL, SETUP MADE PLAIN
 - **The owner:** "Gravel needs yo be accessible thermite borrower doesn't work".

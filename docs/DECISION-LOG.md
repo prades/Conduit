@@ -16,7 +16,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decided by question box:** "Lose the energy only"; "Once a turn, free"; "Yes, build it"; "Only ICE" (the other ten elements keep their way of earning energy).
 - **Why:** the owner's idea of ICE is keeping a card, paid for by ICE energy in the bank, not making energy.
 - **Replaces** ICE's line of the combos that pay energy (2027-01-01, `INSTINCT-BATTLES.md` §9.53).
-- **Status:** implemented in build `2027-01-01v`, on its branch. `CARD-REDESIGN.md` §6.5a.
+- **Status:** implemented in build `2027-01-01w`, on main. `CARD-REDESIGN.md` §6.5a.
 
 ### 2027-01-01 — The battle's hand two ways, bigger tiles, the ? button and first-time tips
 - **Decided by ticked drawings and question boxes:** both drawn hands kept, with SWITCH between them, the side stack first and the last one used remembered; "Bigger tiles, everything grows"; "Tap ? and the screen explains itself", all the labels at once; "A small tip, the first time something new happens", its SHOW ME a short clip.
@@ -31,6 +31,7 @@ HARVEST's scene the gem mine (5 of ten), TEAM's the comic panels (1 of ten), GRO
 - **GROUND must be hit too** (the agent's proposal after it measured 65% for standing still; the owner, 2027-01-01: "Sure"). Build `2027-01-01m`.
 - **Why not a combo for every element** (the owner): "I don't think every single element should be aggressive". **No new attack-boosting cards:** "each creature has their attack so you don't need to have the card that amplify the attacks necessarily".
 - **Canonical:** `INSTINCT-BATTLES.md` §9.53. Build `2027-01-01m`.
+- **The robots plan for theirs** (the owner, 2027-01-01: "Make the robots plan around their combos"). How, and the cards they got for it, the agent's, provisional: `FACILITY-CIRCUIT.md` §4. Build `2027-01-01u`.
 
 ### 2027-01-01 — The scene behind a card played: its element, with its play style moving over it
 The owner asked for backgrounds by element or play style; of seventeen drafts "Build them all"; of a card with both "Mix the two" (over "Element first", the agent's recommendation, and "Play style first"). `BATTLE-LOOK.md` §14a. Build `2027-01-01l`.

@@ -950,13 +950,13 @@ The owner, 2027-01-01: "easier to understand who is going first in the battle an
 **The ? button** (`js/battleguide.js`; "Tap ? and the screen explains itself"; "A: all at once"): by BATTLE LOG, on your turn. The screen dims and a short label points at each part, none over another; one tap anywhere closes them. With a creature picked they are that screen's: ITS CARDS, SWITCH, YOUR DECK.
 
 **First-time tips** ("A small tip, the first time something new happens"; "Play a short clip"): a small card with a line to the thing, GOT IT and SHOW ME, a few seconds of the game over and over with no sound, then BACK TO THE BATTLE. Each comes once, kept in the browser (`conduit_fp_battletips`).
-- Tips for: SETUP, the two layouts, each status (SOAKED's says to hit it with a teammate's electric or ice), freezing a card (build `2027-01-01v`), the bank, an Instinct level, an Ultimate that is ready.
+- Tips for: SETUP, the two layouts, each status (SOAKED's says to hit it with a teammate's electric or ice), freezing a card (build `2027-01-01w`), the bank, an Instinct level, an Ultimate that is ready.
 - The clips are the real game, recorded (`../video/tips/`, 15 of 80 to 600 KB), fetched only when SHOW ME is tapped.
 - **The agent's, provisional:** which things have a tip and their words; one tip a round at most; none while the Circuit's tutorial is teaching.
 
 **Tests:** `tests/battleguide.js`. **Not tried on a real iPad.**
 
-### The ice over the bank (**Implemented**, build `2027-01-01v`; `js/freeze.js`; `CARD-REDESIGN.md` §6.5a)
+### The ice over the bank (**Implemented**, build `2027-01-01w`; `js/freeze.js`; `CARD-REDESIGN.md` §6.5a)
 An ICE creature's own ability, seen where it happens: a slot over the bank joined to the ICE energy that would hold the card, a card frosting over in hand as it nears, then standing in its block of ice (`../img/fx/iceblock.png`, baked by `../design/ui/element-materials/bake-ice.js`). FREEZE takes SPEED's place on the tile of each creature that can still do it. The energy that holds a card stands bigger in the bank. The first of the eleven elements' own dynamics on the screen; the rest: `OPEN-QUESTIONS.md`. Checked at 1180 by 820 and 1024 by 768; **not tried on a real iPad**.
 
 ## What you drag in a battle: the spark ball, the creature itself, the tile under the finger (2026-12-26; build `2026-11-17xn`; the uniform battle screen)

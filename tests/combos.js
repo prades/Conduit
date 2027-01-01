@@ -78,5 +78,59 @@ function same(a, b, m) { a = typeof a === 'object' ? JSON.stringify(a) : a; b = 
     check('every element in the game has one thing to do, and its tile says it', () => {
         const r = J(`ELEMENTS.filter(e => !e.none).map(e => { const u = __u('brawler'), w = u.element; u.element = e.id; const D = comboTell(u), h = comboRowHTML(u); u.element = w; return [e.id, !!D && (e.id === 'ice' ? /ice energy/ : /\\+1/).test(D.rule) && h.includes(D.name), (!!COMBO_PAIRS[e.id]) + (!!COMBO_JOBS[e.id])]; })`); for (const [id, t, n] of r) if (id !== 'light') ok(t && n === 1, id + ' ' + t + ' ' + n);
     });
+    group('A ROBOT PLANS FOR IT (the owner, 2027-01-01: "Make the robots plan around their combos")');
+    // one plan of a robot's at its last stage: its hand and its bank given, everybody in everybody's reach unless `reach` says who cannot, its forms acting in the order of `pace`; what it plans, told
+    run(`globalThis.__stage = [circuitStageOf, circuitArenaStage, circuitDeckBanned]; circuitStageOf = () => 4; circuitArenaStage = () => 4; CIRCUIT_DECK88.on = false; globalThis.__who = null;
+        globalThis.__plan = (id, hand, en, before, reach) => { if (__who !== id) { if (!__go(id)) return null; __who = id; } __clean(); const R = _cb.rob, H = _cbCanHit, D = _cbHexDist, S = cardBattleSpeedOf, F = _cb.foes.filter(_cbFoeOk), Y = _cbSquad().filter(f => f !== player && f.health > 0);
+            for (const u of F.concat(Y)) { u.health = u.maxHealth; u._cbHitBy = null; } R.tc.hand = hand.slice(); R.tc.pool = Array(12).fill('mark'); R.tc.used = []; R.tc.rnd = null; R.tc.here = []; R.en.on.clear(); R.en.hand = en.slice(); _cbStoreOf(R).length = 0; R.save = null; R.chased = 0; R.aside = null; R.drawnAt = _ccHeldKey(_cb.round);
+            const b = r => F.find(f => f.role === r), X = { R, F, Y, b, y: r => Y.find(f => f.role === r) }, far = {}; if (before) before(X);
+            _cbCanHit = (a, t, k, i) => reach ? !!reach(a, t, X) : true; _cbHexDist = () => 1; cardBattleSpeedOf = u => u.role === 'brawler' ? 3 : u.role === 'sniper' ? 2 : 1;
+            try { circuitCardsPlan(); } finally { _cbCanHit = H; _cbHexDist = D; cardBattleSpeedOf = S; }
+            const N = R.plan, row = a => { const p = R.plays.get(a) || {}, q = _cb.foePlan.get(a); return { on: q && q.prey ? q.prey.role : null, mods: (p.mods || []).map(m => m.id), way: cardRound(R).filter(c => c.f === a).map(c => c.way), act: p.act || null, hold: p.hold || null, why: p.why || null, block: !!(N && N.block.has(a)), link: p.link ? p.link.role : null }; };
+            return { br: row(b('brawler')), sn: b('sniper') ? row(b('sniper')) : null, ca: b('camper') ? row(b('camper')) : null, combo: N && N.combo ? [N.combo.id, N.combo.by.role, N.combo.on.role, N.combo.fin.role, N.combo.now] : null, en: R.en.hand.length }; };`);
+    const plan = (...a) => J('__plan(' + a.join(',') + ')');
+    check('METAL: PIERCE by the fastest on the one a teammate after it can pin, and that teammate goes for the same one; a link and the reason said', () => {
+        const r = plan(`'salvage'`, `['pierce']`, `['metal', 'metal', 'metal', 'metal']`); ok(r && r.combo, 'no combo planned ' + JSON.stringify(r)); same(r.combo[1], 'brawler', 'who sets up'); same(r.combo[4], true, 'finished this round'); ok(r.br.mods.includes('pierce'), 'PIERCE not on it'); same(r.br.on, r.combo[2], 'the setter\'s target'); same(r[r.combo[3] === 'sniper' ? 'sn' : 'ca'].on, r.combo[2], 'the finisher\'s target'); same([r.br.why, r.br.link], ['SETS UP PINS', r.combo[2]], 'the reason and the link');
+        const c = plan(`'salvage'`, `['pierce']`, `['metal', 'metal', 'metal', 'metal']`, `X => { COMBO_PLAN.on = false; }`); run('COMBO_PLAN.on = true'); same([c.combo, c.br.why], [null, null], 'its switch off');
+    });
+    check('a combo ready comes first: the one of yours already carrying the status, not the nearest; not by the form that put it on; one form each', () => {
+        const r = plan(`'salvage'`, `[]`, `['metal', 'metal', 'metal']`, `X => { const t = X.y('camper'); t.slowed = 400; t.slowFactor = 0.5; t._cbSetBy = { slowed: X.b('brawler') }; }`); same([r.sn, r.ca].filter(x => x.on === 'camper').length >= 1, true, 'nobody finishes it ' + JSON.stringify(r)); same(r.combo, null, 'it sets up another as well');
+        const own = J(`(function(){ const a = _cb.foes.find(f => f.role === 'brawler'), t = _cbSquad().find(f => f.role === 'camper'); return [!!comboReady(a, t), !!comboReady(_cb.foes.find(f => f.role === 'sniper'), t)]; })()`); same(own, [false, true], 'its own set-up');
+    });
+    check('ELECTRIC: RIPTIDE for the next round when nobody can finish it in this one, never on one already ready; its Mage\'s energy for the finishing hit is kept', () => {
+        const surge = `X => { X.R.save = { form: X.b('brawler'), since: _cb.round - 9 }; }`, r = plan(`'carrier_electric'`, `['riptide']`, `Array(3).fill('electric')`, surge); ok(r && r.combo && r.combo[0] === 'riptide', 'no RIPTIDE ' + JSON.stringify(r)); ok(r.br.mods.concat(r.sn.mods, r.ca.mods).includes('riptide'), 'RIPTIDE not played ' + JSON.stringify(r));
+        const late = plan(`'carrier_electric'`, `['splash']`, `Array(2).fill('electric')`, surge, `(a, t, X) => a.role !== 'sniper' && a.role !== 'brawler' || !X.F.includes(a)`); ok(late.combo && late.combo[1] === 'camper' && late.combo[4] === false, 'the slowest form does not set up for the next round ' + JSON.stringify(late));
+        const held = J(`[comboHolds({ combo: { now: true, fin: { role: 'sniper' } } }, {}), comboHolds({ combo: { now: false, fin: { role: 'sniper' } } }, {}), comboHolds({ combo: { now: true, fin: { role: 'camper' } } }, {}), comboHolds(null, {})]`); same(held, [1, 0, 0, 0], 'the energy kept');
+    });
+    check('ELECTRIC\'s Mage, holding its energy for the surge, lets it go for a combo that is ready', () => {
+        const hold = plan(`'carrier_electric'`, `[]`, `['electric', 'electric']`); ok(hold.sn.hold, 'it does not hold ' + JSON.stringify(hold.sn)); const r = plan(`'carrier_electric'`, `[]`, `['electric', 'electric']`, `X => { const t = X.y('sniper'); t.soaked = 400; t._cbSetBy = { soaked: X.b('camper') }; X.b('brawler').stunned = 99; }`); run(`for (const f of _cb.foes) f.stunned = 0`); same([r.sn.hold, r.sn.on], [null, 'sniper'], 'it still holds');
+    });
+    check('FIRE: the card it plays is burned (OVERLOADED, or CHEAP), and the game remembers how a robot played it, so FUEL pays', () => {
+        const r = plan(`'carrier_fire'`, `['inferno_lash']`, `['fire', 'fire', 'fire', 'fire']`); const L = [r.br, r.sn, r.ca].filter(Boolean).find(x => x.mods.includes('inferno_lash')); ok(L && ['over', 'cheap'].includes(L.way[0]), 'not burned ' + JSON.stringify(r));
+        same(J(`(function(){ const n = _cb.foes.reduce((k, f) => k + __on(f).length, 0); comboPlayed(); return _cb.foes.reduce((k, f) => k + __on(f).length, 0) > n; })()`), true, 'FUEL not paid');
+        same(J(`[comboBurnWay(_cb.foes[0], 'inferno_lash', '', { fed: new Set([_cb.foes[0]]) }, () => 1), comboBurnWay(_cb.foes[0], 'mark', '', {}, () => 1)]`), ['', ''], 'twice, or a card with no such way');
+    });
+    check('TOXIC: a second SEEP on the same hit does the job; one alone is not put on one already POISONED', () => {
+        const wet = `X => { for (const t of X.Y) { t.poisoned = 400; } }`, two = plan(`'carrier_toxic'`, `['seep', 'seep']`, `Array(6).fill('toxic')`, wet), one = plan(`'carrier_toxic'`, `['seep']`, `Array(6).fill('toxic')`, wet); const n = r => Math.max(...[r.br, r.sn, r.ca].map(x => x.mods.filter(m => m === 'seep').length)); same([n(two), n(one)], [2, 0], 'SEEPs on one attack');
+    });
+    check('ROCK: two cards on one form, neither burned, so LOAD UP pays; FLUX: the last of its side to strike SHOVES', () => {
+        const r = plan(`'gravel'`, `['raw_power', 'heavy_load']`, `Array(8).fill('rock')`, `X => { X.R.tc.used = Array(9).fill('mark'); }`), L = [r.br, r.sn, r.ca].filter(x => x && x.mods.length); ok(L.length && L.every(x => x.mods.length < 2 || x.way.filter(w => w === 'over').length < 2), 'both burned ' + JSON.stringify(r));
+        same(J(`(function(){ const a = _cb.foes.find(f => f.element === 'rock'), W = (mods, hand) => { const h = _cb.rob.tc.hand; _cb.rob.tc.hand = hand; a._cbJob = null; const w = comboBurnWay(a, 'raw_power', 'over', {}, () => 1, { mods }); _cb.rob.tc.hand = h; return w; }; return [W([], []), W([{ burnt: false }], []), W([{ burnt: true }], [])]; })()`), ['over', '', 'over'], 'alone it is OVERLOADED, beside another it is not');
+        const f = plan(`'carrier_flux'`, `['shove', 'shove', 'shove']`, `['flux', 'flux', 'flux']`), off = plan(`'carrier_flux'`, `['shove', 'shove', 'shove']`, `['flux', 'flux', 'flux']`, `X => { COMBO_PLAN.on = false; }`); run('COMBO_PLAN.on = true');
+        const S = r => [r.br, r.sn, r.ca].map(x => x.mods.includes('shove')); same(S(f).slice(0, 2), S(off).slice(0, 2), 'one that others still go for'); ok(S(f)[2], 'the last to act does not SHOVE ' + JSON.stringify(f));
+    });
+    check('CORE: a form that can strike nobody blocks though it holds no card for it; GROUND: one that could only walk stands its ground under a hit, never two rounds running', () => {
+        const no = `(a, t, X) => !X.F.includes(a)`, c = plan(`'carrier_core'`, `[]`, `['core']`, `null`, no); same([c.br, c.sn, c.ca].filter(x => x.block).length, 1, 'one blocks');
+        const g = plan(`'brak'`, `[]`, `['ground']`, `X => { for (const f of X.F) f._coStood = null; }`, no); same([g.br, g.sn, g.ca].filter(x => x.hold === 'STANDS ITS GROUND').length, 3, 'they stand'); same(plan(`'brak'`, `[]`, `['ground']`, `X => { for (const f of X.F) f._coStood = _coKey() - 1; }`, no).br.hold, null, 'two rounds running');
+    });
+    check('BLOOM: a teammate that lacks a little is healed, itself only when it lacks a lot', () => {
+        const r = plan(`'outofoffice'`, `['mend']`, `Array(4).fill('blossom')`, `X => { const t = X.b('camper'); t.health = t.maxHealth * 0.85; }`), L = [r.br, r.sn]; ok(L.some(x => x.act === 'mend'), 'nobody heals it ' + JSON.stringify(r)); const s = plan(`'outofoffice'`, `['mend']`, `Array(4).fill('blossom')`, `X => { for (const f of X.F) if (f.role !== 'brawler') { f.health = 0; f.dead = true; } const t = X.b('brawler'); t.health = t.maxHealth * 0.85; }`); same(s.br.act, null, 'itself');
+        run(`for (const f of _cb.foes) { f.dead = false; f.health = f.maxHealth; }`);
+    });
+    check('each robot that finishes a combo holds a card that sets one up from the stage it sends out two forms, its deck the size it was', () => {
+        const r = J(`[['carrier_electric', 2], ['carrier_ice', 1], ['salvage', 1]].map(([id, from]) => [1, 2, 3, 4].filter(s => s >= from).every(s => circuitDeckOf(id, s).tactics.some(x => { const C = CARD_CHANCE[x]; return comboSets(C) === (id === 'salvage' ? 'slowed' : 'soaked'); }))).concat([1, 2, 3, 4].map(s => ['carrier_electric', 'carrier_ice', 'salvage', 'suds', 'carrier_toxic'].map(id => circuitDeckOf(id, s).tactics.length).join()))`);
+        same(r.slice(0, 3), [true, true, true], 'the card'); same(r.slice(3), ['10,10,10,10,10', '11,11,11,11,11', '12,12,12,12,12', '13,13,13,13,13'], 'the decks\' sizes');
+    });
+    run(`[circuitStageOf, circuitArenaStage, circuitDeckBanned] = __stage; CIRCUIT_DECK88.on = true;`);
     if (failures) { console.log('\n' + failures + ' failing'); failLoudExit(1); } else { console.log('\nall passing'); failLoudExit(0); }
 })().catch(failLoudCatch);
