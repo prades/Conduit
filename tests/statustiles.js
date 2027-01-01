@@ -73,7 +73,7 @@ async function main() {
     if (!r) console.log('  (no Chromium here: the tiles themselves not checked)');
     else check('the tiles in a real battle, yours and theirs: made again as a status comes and goes, the textures past the tile\'s edges by what the pictures have, under its words; every picture loads; no error', () => {
         ok(!r.none && !r.threw && r.started, JSON.stringify(r).slice(0, 600)); same(r.nil, ['', '', ''], 'nothing on them'); same(r.on, ['poisoned-iced,slowed', 'bleeding', 'burning,slowed'], 'with statuses'); same(r.less, ['poisoned', ''], 'one gone'); same(r.off, ['', ''], 'all gone');
-        same([r.z[0], r.z[1]], ['-1', 'none'], 'under the words, no tap of its own'); same(r.over, [14, 12, 8, 8], 'past its edges (its size ' + r.size + ')'); same(r.bad, [], 'the pictures'); same(r.errs, [], 'errors');
+        same([r.z[0], r.z[1]], ['-1', 'none'], 'under the words, no tap of its own'); same(r.over, [17, 15, 10, 10], 'past its edges, as much bigger as the tiles (14, 12, 8, 8 at their first size; its size ' + r.size + ')'); same(r.bad, [], 'the pictures'); same(r.errs, [], 'errors');
     });
     console.log(failures ? failures + ' FAILING' : 'all passing'); failLoudExit(failures);
 }

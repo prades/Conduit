@@ -104,6 +104,7 @@ const SUITES = [
     ['dice core roster panel',   'dicecore.js'],
     ['the dice, thrown',         'diceroll.js'],
     ['the uniform battle screen', 'uniform.js'],
+    ['the battle explains itself (js/battleguide.js) and the hand two ways, in a real browser: the side stack, two rows, SWITCH; no TEAM, RESONANCE or SETUP card in a picked creature\'s hand; the bigger tiles; the ? button\'s labels; the first-time tips and their clips', 'battleguide.js'],
     ['the effect marks (js/effectmarks.js, docs/EFFECT-MARKS.md): a symbol and short words for what each die face and card does, on the squad\'s plates, the enemies\' labels and the battle log', 'effectmarks.js'],
     ['INFO panel + ring',        'infodex.js'],
     ['the long press in the players\' game, in a real browser: INFO opens the creature\'s page, POSITION and CALL BACK, only INFO in a battle (2026-12-27)', 'ring.js'],
