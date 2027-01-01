@@ -17,6 +17,7 @@
 function applySlow(actor, frames, factor) {
     if (!actor || actor.dead) return;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(actor)) return;   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
+    if (typeof gearReturn === "function" && gearReturn(actor, "slow", frames)) return;   // (RETURN TO SENDER, gear: js/gearpieces.js)
     const fresh = !(actor.slowed > 0);
     actor.slowFactor = Math.max(0, factor);
     actor.slowed     = Math.max(actor.slowed || 0, frames);

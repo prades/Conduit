@@ -4,6 +4,19 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `2027-01-01d` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01c`; it was `2026-12-29ag`, then `2027-01-01b`, on the branch, names other builds have since used; not on main) · EIGHTEEN NEW PIECES OF GEAR
+- **The owner:** "Sure go ahead" (to drafting gear for the three companies short of it), then of the drafts: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
+- **ELSEWHERE:** LONG STRIDE, SURE FOOTING, RELAY, RUNNING START, HARD TO FIND, RETURN RECEIPT, SPECIAL PICKUP (FLUX only), BODYGUARD, RETURN TO SENDER, NO SHOW.
+- **KELVIN+CROSS:** LEVEL SIGHT, PATIENT HUNTER, REACH, CHORUS, ONE SHOT.
+- **HONEYBANE:** BEDSIDE MANNER, SLOW RELEASE, SHARED REMEDY.
+- **Every company now has three pieces to pick from at each of its five levels.** What each does: `CARD-REDESIGN.md` §5.3a.
+- **On the battle screen:** no new button. RELAY lights the next creature's MOVE card again for a free hex, and its tile is not dulled till then; FREE STEP, NEXT ATTACK +25% and HARDER TO HIT are marks on a creature's card; the log says when a piece is used.
+- **The agent's, PROVISIONAL:** what the cards' few words left open (§5.3a).
+- **Files:** `js/gearpieces.js` (new), `js/cards.js`, `js/cardinfo.js`, `js/cardicons.js`, `js/cardmakers.js`, `js/cardbattle.js`, `js/helpers.js`, `js/combat.js`, `js/abilities.js`, `js/evolution.js`, `js/cardshapes.js`, `js/circuitcards.js`, `js/effectmarks.js`, `js/battleui.js`, `js/cardfan.js`, `game.html`; `design/cards/makers/studio/elsewhere.js`, `kelvin.js`, `honeybane.js`; `img/goods/` (eighteen pictures); `tests/gearpieces.js` (new), `tests/cards.js`, `tests/packs.js`, `tests/cardmakers.js`, `tests/reputation.js`, `tests/uniform.js`, `tests/cardbattle.js`, `tests/series2.js`, `tests/series2abilities.js`, `tests/cardart.js`.
+- **Verified:** `uniform` (the tile with a free step); `gearpieces` (new: every piece in a real battle against a robot, what does not set it off, RELAY's step taken back and played out). **Not verified:** on an iPad.
+
+### Build `2027-01-01c` · branch `claude/element-chart` (over main's `2027-01-01a`; not on main) · "PUZZLING", THE BIG ROBOTS' SONG AT STAGES 2 AND 3
+
 ### Build `2027-01-01c` · branch `claude/element-chart` (over main's `2027-01-01a`; to main on the owner's "Push it once the tests pass", 2027-01-01) · "PUZZLING", THE BIG ROBOTS' SONG AT STAGES 2 AND 3
 - **The owner,** of their two recordings as battle songs: "Both are great, save unstoppable for epic boss fight later and add puzzling to the fights with named robots in the underground lvl 2-3 the original song is stage 4" (`MUSIC.md`).
 - **A fight with BRAK, SUDS, GRAVEL, SIR SALVAGE or OUT OF OFFICE has its song by the robot's stage:** 2 and 3, "Puzzling", a technical duel that builds for eighteen seconds, its plucked clock heard while you plan; 4, the piano song, which until now played at every stage. Stage 1, not said by the owner, has the battle track: the agent's, provisional.
@@ -11,7 +24,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **"Unstoppable" is kept, not in the game:** `design/music/saved/`, for a boss not yet designed.
 - Tests: `tests/music.js`.
 
-### Build `2027-01-01a` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29ah`; not on main) · AN ICON FOR THE HOLIDAYS
+### Build `2027-01-01a` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29ah`; on main on the owner's "Push", 2027-01-01, a quick push: the icon alone) · AN ICON FOR THE HOLIDAYS
 - **The owner:** "Can we change the icon for my game [...] for the holidays. I wanna make it the glacier wall glue skaters attack card. I wanna make a square of that little desktop icon."
 - **The game and the home page have a home screen icon:** IGLOO SKATER's GLACIER WALL card, cut square. Neither had one before. Nothing in the game itself changes.
 - **Files:** `img/icon/` (new), `game.html`, `index.html`; `tests/images.js`. Notes and how to take it off: `WEBSITE.md` §5.

@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-29 — Eighteen new pieces of gear, so that every company offers three at every level
+- **The owner:** "Sure go ahead" (to drafting them); of the drafts, by question box: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
+- **Supersedes** the equip cards' rework where it made FLUX CELL into LONG STRIDE, BEDROCK MATRIX into SURE FOOTING and gave VORTEX CORE a pull (`EQUIP-CARDS-REWORK.md` §3.1, never built): each is a piece of its own.
+- `CARD-REDESIGN.md` §5.3a, with the agent's provisional readings of their words; build `2027-01-01d`, branch `claude/friendly-thompson-w581x0`.
+
 ### 2027-01-01 — The big robots' music climbs with their stage: "Puzzling" at 2 and 3, the piano song at 4
 - **The owner:** "Both are great, save unstoppable for epic boss fight later and add puzzling to the fights with named robots in the underground lvl 2-3 the original song is stage 4".
 - **Read by the agent:** "named robots" as BRAK, SUDS, GRAVEL, SIR SALVAGE and OUT OF OFFICE, "lvl" as the robot's stage, "the original song" as the piano song they had. **Stage 1 was not said:** the battle track (the agent's, provisional; `MUSIC.big[0]`).
