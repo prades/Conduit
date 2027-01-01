@@ -64376,13 +64376,14 @@ function facilityStationsStart(F) {
             continue;
         const s = { id: st.id, kind: st.kind, room: st.room, prop: st.prop, bb: pr.bb.slice(), x: (pr.bb[0] + pr.bb[2]) / 2, y: (pr.bb[1] + pr.bb[3]) / 2 };
         _fp.stations.push(s);
-        _fp.items.push({ type: "fp", fp: "station", id: st.id, kind: st.kind, room: st.room, bb: s.bb, x: s.x, y: s.y, depth: s.bb[2] + s.bb[3] - 0.45, base: facilityRoomHeight(st.room, F) * FP_ELEV_PX, seed: _fpHash(Math.round(s.x * 3), Math.round(s.y * 7)) });
+        _fp.items.push({ type: "fp", fp: "station", id: st.id, kind: st.kind, room: st.room, prop: st.prop, bb: s.bb, x: s.x, y: s.y, depth: s.bb[2] + s.bb[3] - 0.45, base: facilityRoomHeight(st.room, F) * FP_ELEV_PX, seed: _fpHash(Math.round(s.x * 3), Math.round(s.y * 7)) });
     }
     facilityRelaysStart(F);
 }
 function stationDist(s) { const dx = Math.max(s.bb[0] - player.visualX, 0, player.visualX - s.bb[2]), dy = Math.max(s.bb[1] - player.visualY, 0, player.visualY - s.bb[3]); return Math.hypot(dx, dy); }
+function stationGone(s) { const k = s && STATION_KINDS[s.kind]; return !!(k && typeof k.gone === "function" && k.gone(s)); }
 function stationNearest() { let best = null, bd = STATION_RANGE; for (const s of (_fp && _fp.stations) || []) {
-    if (STATION_KINDS[s.kind].classes && !playerClassKey)
+    if ((STATION_KINDS[s.kind].classes && !playerClassKey) || stationGone(s))
         continue;
     const d = stationDist(s);
     if (d < bd) {
@@ -64481,7 +64482,7 @@ function facilityStationTap(ex, ey) {
         return true;
     }
     for (const s of _fp.stations) {
-        if (STATION_KINDS[s.kind].classes && !playerClassKey)
+        if ((STATION_KINDS[s.kind].classes && !playerClassKey) || stationGone(s))
             continue;
         const p = _stScreen(s);
         if (Math.hypot(ex - p.x, ey - p.y) > 46)
@@ -64521,7 +64522,7 @@ function _stLook(it) {
     return { live: (mine || !k.classes) && !done, col: done ? (jx ? "#43e0a8" : "#5a6a8a") : !k.classes ? (it.kind === "junction" ? "#ffb347" : "#31e8ff") : mine ? classColour(k.classes[0]) : "#4a5675" };
 }
 function _stRing(it) {
-    if (STATION_KINDS[it.kind].classes && !playerClassKey)
+    if ((STATION_KINDS[it.kind].classes && !playerClassKey) || stationGone(it))
         return;
     const { live, col } = _stLook(it), pul = 0.6 + 0.4 * Math.sin(_fpFrame() * 0.07 + it.seed), b = it.bb, e = 0.12;
     const pts = [_fpP(b[0] - e, b[1] - e, 0), _fpP(b[2] + e, b[1] - e, 0), _fpP(b[2] + e, b[3] + e, 0), _fpP(b[0] - e, b[3] + e, 0)];
@@ -64540,7 +64541,7 @@ function _stRing(it) {
     ctx.restore();
 }
 function _fpDrawStation(it) {
-    if (STATION_KINDS[it.kind].classes && !playerClassKey)
+    if ((STATION_KINDS[it.kind].classes && !playerClassKey) || stationGone(it))
         return;
     if (!(typeof view3dFloorMarked === "function" && view3dFloorMarked()))
         _stRing(it);
@@ -68666,7 +68667,7 @@ const FACILITY_MAP = {
     ],
     rubble: [
         ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON ? [{ id: "rubble_ug_east", room: "sd_er_approach", label: "Rubble", a: [1050, 530], b: [1050, 570], work: [1040, 540], solid: "sd_rubble_east",
-                say: "RUBBLE BLOCKS THE WAY \u00b7 A FIRE TECHNICIAN CAN DRILL IT THROUGH: PRESS AND HOLD IT", note: "The rubble heap across the way to the East Rubble, where GRAVEL stands: drilled through by a fire Technician, and open for good." }] : []),
+                say: "RUBBLE BLOCKS THE WAY \u00b7 A FIRE TECHNICIAN CAN DRILL IT THROUGH", note: "The rubble heap across the way to the East Rubble, where GRAVEL stands: drilled through by a fire Technician, and open for good." }] : []),
         { id: "rubble_arena_south", room: "arena", label: "Rubble", a: [610, 1190], b: [650, 1190], work: [630, 1160],
             note: "In the arena's south rock (straight since build 2026-11-16e; since 2026-12-18 the flat foot of the curved south wall, the rubble two tiles east on it), west of its middle, the red banner (banner_4) beside it to the east. Behind it was the tunnel down to the Ant Nest (build 2026-11-07ll to 2026-12-11, its doorway `portal_arena_nest`): the Nest went with the creatures, and the hole leads nowhere again." },
         { id: "rubble_sewer_gate", room: "sewers", label: "Rubble", a: [1060, 1020], b: [1060, 1080], work: [1036, 1050], solid: "sewer_gate_boss",
@@ -69451,6 +69452,8 @@ function undergroundApply(M) {
     for (const r of M.relays || [])
         if (Array.isArray(r.powers) && r.powers.includes(OLD))
             r.powers = r.powers.map(id => id === OLD ? "sd_west_walk_n" : id);
+    if (M.props.some(p => p.id === "sd_rubble_east") && !M.stations.some(s => s.id === "st_ug_rubble"))
+        M.stations.push({ id: "st_ug_rubble", room: "sd_er_approach", prop: "sd_rubble_east", kind: "rubble" });
     if (M.props.some(p => p.id === "sd_casino_counter") && !M.stations.some(s => s.id === "st_casino_blackjack"))
         M.stations.push({ id: "st_casino_blackjack", room: "sd_nw_gallery", prop: "sd_casino_counter", kind: "blackjack" });
     if (M.props.some(p => p.id === "sd_norefunds") && !M.stations.some(s => s.id === "st_no_refunds"))
@@ -80891,6 +80894,11 @@ function circuitTalkFreezes() {
     _ctkShow(circuitTalkNow());
     if (typeof document !== "undefined" && document.createElement && typeof _cbEls !== "undefined" && _cbEls && _cbEls.scr && _cbEls.scr.isConnected && !(_ctk.el && _ctk.el.isConnected && _ctk.catcher && _ctk.catcher.isConnected && _ctk.catcher.style.display !== "none"))
         return false;
+    const shows = (_cb.cardPlays | 0) + (_cb.montages | 0), busy = (typeof cardPlayHolds === "function" && cardPlayHolds()) || !!(_cb.cpq && _cb.cpq.length);
+    if (shows !== _ctk.shows && !busy) {
+        _ctk.shows = shows;
+        return false;
+    }
     return true;
 }
 function circuitTalkNext() { const R = _ccRob(); if (!R || !R.talk || !R.talk.cur)
@@ -92021,7 +92029,12 @@ function _techDrillTick(f, f0) {
         if (H[r.id] >= T.hits) {
             const opened = _techChokeOpen(r), n = _techRocksOut(r, false);
             _techDrillStop(f, null);
-            _techSay(opened ? "✹ THE CHOKE IS DRILLED THROUGH · THE TUNNEL IS OPEN" + (n ? " · " + n + " ROCKS" : "") : "✹ THE RUBBLE IS DRILLED THROUGH · A DARK HOLE" + (n ? " · " + n + " ROCKS" : ""), "#ff9a4a");
+            if (opened && _techRubbleStation(r)) {
+                if (typeof invSay === "function")
+                    invSay("THE RUBBLE IS DRILLED THROUGH \u00b7 THE WAY IS OPEN", true);
+            }
+            else
+                _techSay(opened ? "✹ THE CHOKE IS DRILLED THROUGH · THE TUNNEL IS OPEN" + (n ? " · " + n + " ROCKS" : "") : "✹ THE RUBBLE IS DRILLED THROUGH · A DARK HOLE" + (n ? " · " + n + " ROCKS" : ""), "#ff9a4a");
             if (typeof shake !== "undefined")
                 shake = Math.max(shake || 0, 7);
             if (typeof elementEffects !== "undefined")
@@ -92071,6 +92084,24 @@ function techRingAct(r, act) {
     _techSay(res.ok ? "✹ " + _techName(res.tech) + " GOES TO DRILL THE RUBBLE" : res.why, res.ok ? "#ff9a4a" : "#ff8a6a");
     return res;
 }
+function _techRubbleStation(r) { return !!(r && r.solid && typeof _fp !== "undefined" && _fp && _fp.stations && _fp.stations.some(s => s.kind === "rubble" && s.prop === r.solid)); }
+function _techRubbleOfStation(s) { return s ? _techRubbles().find(r => r.solid === s.prop) || null : null; }
+if (typeof STATION_KINDS !== "undefined")
+    STATION_KINDS.rubble = { name: "RUBBLE", verb: "DRILL THROUGH", classes: null,
+        gone: s => { const r = _techRubbleOfStation(s); return !r || techRubbleOpen(r); },
+        canFn: s => {
+            const r = _techRubbleOfStation(s);
+            if (!r)
+                return { ok: false, why: "NOTHING TO DRILL" };
+            if (_techDrilling(r))
+                return { ok: false, why: "BEING DRILLED \u00b7 " + techRubbleLeft(r) + " TO GO" };
+            const techs = _techFireTechs();
+            if (!techs.length)
+                return { ok: false, why: "NEEDS A FIRE TECHNICIAN IN YOUR SQUAD" };
+            const t = techs.find(f => techAbilityCan(f).ok);
+            return t ? { ok: true } : { ok: false, why: techAbilityCan(techs[0]).why || "ITS DRILL IS NOT READY" };
+        },
+        use: s => { const res = techRubbleDrill(_techRubbleOfStation(s)); return res.ok ? { ok: true, msg: _techName(res.tech) + " GOES TO DRILL THE RUBBLE" } : { ok: false, why: res.why || "NOT NOW" }; } };
 function techRubbleAtScreen(ex, ey) {
     if (typeof bvUnzoom === "function")
         [ex, ey] = bvUnzoom(ex, ey);
@@ -92078,7 +92109,7 @@ function techRubbleAtScreen(ex, ey) {
         return null;
     let best = null;
     for (const r of _techRubbles()) {
-        if (techRubbleOpen(r))
+        if (techRubbleOpen(r) || _techRubbleStation(r))
             continue;
         const p = _techScr(r.at[0], r.at[1]), d = Math.hypot(ex - p.x, ey - (p.y + TILE_H - 14));
         if (d < 64 && (!best || d < best.d))
@@ -92097,7 +92128,7 @@ function _techRubbleNotices() {
         const near = Math.hypot(r.at[0] - player.x, r.at[1] - player.y) <= TECH_AB.drill.near;
         if (near && !_fp.rubbleNear.has(r.id)) {
             _fp.rubbleNear.add(r.id);
-            if (!techRubbleOpen(r))
+            if (!techRubbleOpen(r) && !_techRubbleStation(r))
                 _techSay(r.say ? "✹ " + r.say : r.inside ? "✹ A COLLAPSED TUNNEL · ITS CHOKE IS DRILLED FROM INSIDE: A FIRE TECHNICIAN LAUNCHED IN CAN OPEN IT" : r.solid ? "✹ A COLLAPSED TUNNEL, CHOKED WITH RUBBLE · A FIRE TECHNICIAN CAN DRILL IT THROUGH FROM HERE: PRESS AND HOLD IT" : "✹ RUBBLE IN THE ROCK · A FIRE TECHNICIAN CAN DRILL IT: PRESS AND HOLD IT", "#ff9a4a");
         }
         else if (!near)
@@ -94685,6 +94716,8 @@ function techDrawOverlay() {
     for (const r of _techRubbles()) {
         const d = Math.hypot(r.at[0] - player.visualX, r.at[1] - player.visualY);
         if (d > TECH_AB.drill.near)
+            continue;
+        if (_techRubbleStation(r))
             continue;
         const a = Math.min(1, (TECH_AB.drill.near - d) / 2), open = techRubbleOpen(r), p = rP(r, 0);
         if (open && !r.solid && _fp && (_fp.portals || []).some(q => q.rubble === r.id))
