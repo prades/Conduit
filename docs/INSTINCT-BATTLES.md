@@ -1363,7 +1363,7 @@ out of the pile otherwise). BLOOM's heal must come to 5% of the other's health i
 
 **Code:** `js/combos.js` (the rule switch `CARD_BATTLE.combo`), `js/combat.js` (`STATUS_COMBOS.pins`), `js/helpers.js`, `js/attackguess.js`, `js/cardburn.js`, `js/cardbattle.js` (`_cbEnSettle` leaves it on them), `js/cardshapes.js`, `js/circuitcards.js`, `js/battleui.js`, `view3d/statuses.js`. **Tests:** `tests/combos.js`.
 
-### 9.54 Cards face-down on a creature, and more of SETUP (the owner, 2027-01-01; **Designed by interview, nothing built**)
+### 9.54 Cards face-down on a creature, and more of SETUP (the owner, 2027-01-01; **Designed by interview; step 1, the tile, implemented**)
 
 **The owner:** "I want it to be where you play your cards on the creatures and then they're like you can see that you can see the cards were played on those creatures and then whenever they attack those cards are revealed." Before it, of a sign on them: "maybe like a digital tile under them"; and of what SETUP is for: "Anything that way you can see which opponents to look out for." Then: "Interview me about the new idea." Three rounds of question boxes the same day; each answer as given, what was passed over in brackets.
 
@@ -1382,6 +1382,8 @@ out of the pile otherwise). BLOOM's heal must come to 5% of the other's health i
 - **A card that is a follower's turn today, played in SETUP** (STALK): "It still uses its turn" (passed over: no turn for 1 more energy; no turn, same cost). No card grows stronger.
 - **How many a side in SETUP:** "As many as you can pay for" (passed over: keep one a side; two a side). The sides take turns until both stop. *This replaces §9.52's "one card per side".*
 - **Cards played while the fight plays out** (§9.52's quick helps, protect and aim cards): "No: everything is played before the fight" (passed over: a pause before each of my creatures acts; any moment; decide later). **Dropped:** SETUP, then planning with cards face-down, then the fight plays out by itself.
+
+**Step 1, the tile: Implemented** (`js/cardtiles.js`, drawn with the floor's lit hexes by `cardBattleFloorDraw`; build `BUILDZZ`, on its branch): a glowing circuit hex under a creature that has a card on its attack or its block, cyan under yours, red under the robot's, with no count and no name. A robot's is lit while you plan (its plan is made before yours) and goes dark as its cards are told; yours is lit from the moment a MODIFY card is laid and goes dark as your follower's turn comes in the play-out; a block's card has it while the block is up. **Not yet as decided:** a block's card of yours is not held back till the first hit lands, and a robot's block cards are told when its block is. Colours, pattern and numbers are the agent's, provisional. Verified: `tests/cardtiles.js` (4 checks).
 
 **To build, in this order** (the agent's plan): 1. the tile under a creature with a card on its attack or block, both sides, the robot's seen while you plan, the cards told only as the creature acts or is first hit; 2. SETUP with as many as you can pay for, the sides in turn; 3. the eight cards in SETUP or planning, a turn's card still a turn. The robots by the same rules at each step (`FACILITY-CIRCUIT.md` §4, stage RI).
 

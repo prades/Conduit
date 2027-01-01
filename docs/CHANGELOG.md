@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `BUILDZZ` · branch `claude/start-game-project-HSh7Z` (not on main) · A CARD SET ON A CREATURE: THE TILE UNDER IT
+- **The owner:** "I want it to be where you play your cards on the creatures and then [...] you can see the cards were played on those creatures and then whenever they attack those cards are revealed"; "maybe like a digital tile under them". Then "Interview me about the new idea": three rounds, `INSTINCT-BATTLES.md` §9.54.
+- **Built, step 1:** a glowing circuit hex under any creature with a card on its attack or block: cyan under yours, red under the robot's, no count, no name. The robot's show while you plan; each goes dark as its cards are told. No rule changed.
+- **Decided, not built:** SETUP with as many cards as you can pay for, the sides in turn; eight more cards playable in SETUP or planning (a turn's card still a turn); a block's card held back till the first hit. Dropped by the owner: cards played while the fight plays out.
+- **The full run on `2027-01-01t` as pushed:** its result is in the next entry's handoff.
+- **Verified:** `cardtiles` (4 checks, new). **Not verified:** on an iPad.
+
 ### Build `2027-01-01t` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01s`; it was `2027-01-01q`, then `r` on the branch; on main on the owner's "Push", 2027-01-01) · THE WAY TO GRAVEL, SETUP MADE PLAIN
 - **The owner:** "Gravel needs yo be accessible thermite borrower doesn't work".
 - **Found:** nobody could reach GRAVEL. The rubble heap across the way into the Underground's East Rubble closed his room, with no way round and nothing to open it.

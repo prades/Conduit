@@ -1578,6 +1578,7 @@ function cardBattleFloorDraw(V) {
     if (typeof cardShapeDraw === "function") cardShapeDraw(V);   // (a card being dragged: its squares lit on the floor, §2.48; where a follower picked can walk)
     _cbMovePreviewDraw(V);   // (THE MOVE PREVIEW: a declared MOVE's clean hologram ribbon, 2026-12-23; in 3D the view draws it in the scene)
     _cbFoeTileDraw(V);   // (the enemy a dragged card is over: its square lit)
+    if (typeof cardTileDraw === "function") cardTileDraw(V);   // (A CARD SET ON A CREATURE: the tile under it, both sides: js/cardtiles.js)
     _cbSparkDraw(V);   // (a MODIFY card's spark on its follower's hex: below)
     _cbWaveDraw(V);   // (a RESONANCE card's wave over the field: below)
 }
