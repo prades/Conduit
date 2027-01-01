@@ -15,6 +15,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2027-01-01 — GRAFT's garden, beside the Casino
 - **The owner:** "Yes, build GRAFT and his greenhouse lab"; then "You should have the room right next to the casino and we should have that room accessible because it's currently not accessible and it should be open. It should be like a mall corner where like it has an open floor and everybody anybody could just step right into is lavish underground garden."
 - **Decision:** his lab is the old Northwest Wing, brought down to the walkways' height and open on two sides; its secret door gone.
+- **Its look (the owner, of three drawings in the game the same day):** "Too Japanese, I want urban" (the lily pond, lanterns and glowing mushrooms went); "Less vibrant not sunflower" (worn colours, no sunflowers); a painting of a crystal and a hopscotch crossed out on a picture.
 - **Supersedes:** the Purification Chamber as his lab (2026-12-18).
 - **The agent's, provisional:** the sign's name, his words, the layout.
 - **Status:** implemented on `claude/sharp-meitner-whvn59`, not stamped. `FACILITY-CIRCUIT.md` §0, GRAFT AS BUILT; `SEWER-DUNGEON.md` §2.

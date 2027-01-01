@@ -178,7 +178,7 @@ const VALVES = [   // (THE KIT'S PIECES, placed: the owner, 2026-11-22, of the f
   { id: 'graft_planter', room: 'nw_wing', kind: 'graft_planter', r: [28.5, 12.5, 30.5, 13.5], note: 'a low box of flowers beside the steps' },
   { id: 'graft_console', room: 'nw_wing', kind: 'graft_console', r: [30.5, 2.5, 33.5, 3.5], note: 'the old purification console, a gene sequencer now' },
   { id: 'graft_mister', room: 'nw_wing', kind: 'graft_mister', r: [33.5, 2.5, 34.5, 3.5], note: 'the humidifier' },
-  { id: 'graft_bed_w', room: 'nw_wing', kind: 'graft_bed', r: [19.5, 7.5, 20.5, 10.5], note: 'a planting bed under heat lamps, at the west wall' },
+  { id: 'graft_bed_w', room: 'nw_wing', kind: 'graft_bed', r: [19.5, 7.5, 20.5, 10.5], note: 'a planting bed under grow lights, at the west wall' },
   { id: 'graft_bed_c', room: 'nw_wing', kind: 'graft_bed', r: [25.5, 8.5, 28.5, 9.5], note: 'a planting bed in the middle, before the steps' },
   { id: 'graft_bed_e', room: 'nw_wing', kind: 'graft_bed', r: [31.5, 6.5, 32.5, 9.5], note: 'a planting bed on the open side' },
   { id: 'floor_drain_1', room: 'drain_pool', kind: 'floor_drain', r: [71.5, 29.5, 72.5, 30.5], note: 'a floor drain in the pool\'s bed' },

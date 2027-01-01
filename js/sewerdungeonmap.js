@@ -320,7 +320,7 @@ const SEWER_DUNGEON_MAP = {
         {"id":"sd_graft_planter","room":"sd_nw_wing","shape":"rect","rect":[570,250,610,270],"status":"placed","kind":"graft_planter","note":"a low box of flowers beside the steps"},
         {"id":"sd_graft_console","room":"sd_nw_wing","shape":"rect","rect":[610,50,670,70],"status":"placed","kind":"graft_console","note":"the old purification console, a gene sequencer now"},
         {"id":"sd_graft_mister","room":"sd_nw_wing","shape":"rect","rect":[670,50,690,70],"status":"placed","kind":"graft_mister","note":"the humidifier"},
-        {"id":"sd_graft_bed_w","room":"sd_nw_wing","shape":"rect","rect":[390,150,410,210],"status":"placed","kind":"graft_bed","note":"a planting bed under heat lamps, at the west wall"},
+        {"id":"sd_graft_bed_w","room":"sd_nw_wing","shape":"rect","rect":[390,150,410,210],"status":"placed","kind":"graft_bed","note":"a planting bed under grow lights, at the west wall"},
         {"id":"sd_graft_bed_c","room":"sd_nw_wing","shape":"rect","rect":[510,170,570,190],"status":"placed","kind":"graft_bed","note":"a planting bed in the middle, before the steps"},
         {"id":"sd_graft_bed_e","room":"sd_nw_wing","shape":"rect","rect":[630,130,650,190],"status":"placed","kind":"graft_bed","note":"a planting bed on the open side"},
         {"id":"sd_floor_drain_1","room":"sd_drain_pool","shape":"rect","rect":[1430,590,1450,610],"status":"placed","kind":"floor_drain","note":"a floor drain in the pool's bed"},
