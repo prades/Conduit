@@ -4,9 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-
-
-### Build `BUILDZZ` · branch `claude/start-game-project-HSh7Z` (not on main) · THE WAY TO GRAVEL
+### Build `2027-01-01q` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01p`; not on main) · THE WAY TO GRAVEL
 - **The owner:** "Gravel needs yo be accessible thermite borrower doesn't work".
 - **Found:** nobody could reach GRAVEL. The rubble heap across the way into the Underground's East Rubble closed his room, with no way round and nothing to open it.
 - **Fixed:** the heap is rubble a fire Technician drills (THERMITE BURROWER's THERMITE DRILL): press and hold it, six hits, the way is open for good and the heap shown cleared. `ROCK-LINE.md` §9.
@@ -14,6 +12,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The far haze set aside** (the owner, of seeing far across the map: "It's no big deal"): nothing of it in the game; its notes `design/view3d/far-haze/`.
 - **The full run on `2027-01-01n` as pushed** (198 suites, 32.2 min): 1 failing, `effects` ("no shadowBlur": `js/cardscene.js`, main's own, not this work's).
 - **Verified:** `gravelway` (4 checks, new), `underground`, `facility`, `facilityplay`, `techlevel1`, `techabilities`, `sewerkit`, `rock`, `circuit` and 5 more, all passing; the press, the ring and the drill with a real pointer in a browser, at two zooms. **Not verified:** on an iPad; a save that was already down there.
+
+### Build `2027-01-01p` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01n`; it was `n` on the branch) · THE PLAYTEST CODES: A SQUAD AND A DECK TO TEST WITH
+- **Type PLAYTEST** in REDEEM A CODE on the cards screen: three evolved followers join your squad and **TEST DECK**, 30 cards made for them, is put in use. **PLAYTEST 2, 3 and 4** give the other three squads; between them every element is there (the owner, 2027-01-01: "Make a code that I can redeem that gives me a deck [...]"; "Give me some followers that also are added to my roster and onto my squad").
+- Who was in your squad waits at the Crystal, on the roster as ever. A form you have already is called in, not made twice; a new one comes at your best follower's level (8 at least). Nothing is unlocked by it.
+- The deck's 18 tactic cards set up the combos, do the jobs, and try SETUP, blocking, energy at a price and the biggest hits; its 12 energy are your squad's elements. **TEST DECK** typed as a code makes the deck alone, for a squad of your own. Your other decks stay as they are.
+- `js/redeem.js` `TEST_SQUADS`, `TEST_DECK`; `tests/redeem.js`. The words, the squads and the cards are the agent's, provisional. `CODES.md`.
 
 ### Build `2027-01-01n` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01m`; it was `2027-01-01m` on the branch; on main on the owner's "Push", 2027-01-01) · THE FREE FIVE IN EVERY STARTER DECK
 - **The owner:** "there needs to be a lot more cards that are cheap to play that get the ball rolling"; by question box: "Give energy early, Build Instinct faster, Cheap attack and move boosts"; "Existing cards, in more hands"; "Free only"; "Into every starter deck"; "Gift them, and add to the deck if it has room". `DECK-ECONOMY.md` §8.
