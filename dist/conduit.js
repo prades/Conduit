@@ -51068,9 +51068,11 @@ function cardHazeView() {
 }
 ;
 /* js/setupphase.js */
-const SETUP = { robot: 120, seen: 70, after: 55 };
+const SETUP = { robot: 120, seen: 70, after: 55, most: 6 };
 _cb.setup = null;
 function cardSetupCard(C) { return !!C && !C.attack && !C.guard && !C.team && !!(C.res || C.haze || C.truck || C.phase || C.swap || (C.target && (C.pull || (C.line && C.push)))); }
+const SETUP_ALSO = { stalk: 1, smoke_step: 1, tremor_step: 1, hair_trigger: 1, late_bloom: 1, bait: 1 };
+function cardSetupAlso(id) { return !!SETUP_ALSO[id]; }
 function cardSetupRule() { const v = CARD_BATTLE.setup; return v === true || (v === "uniform" && typeof uniformOn === "function" && uniformOn()); }
 function cardSetupOn() { return cardSetupRule() && cardBattleDeckOn() && _cbSpeedOn() && !(typeof circuitTutorialLesson === "function" && circuitTutorialLesson()); }
 function cardSetupYours() { const S = _cb.setup; return !!S && S.on === "you" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }
@@ -51082,7 +51084,7 @@ function cardSetupMine() {
     try {
         const sq = _cbSquad().filter(f => f && _cbAlive(f));
         for (const id of new Set(_cb.tc.hand))
-            if (cardSetupCard(CARD_CHANCE[id]) && sq.some(f => cardBattleMayPlace(f, id, null)))
+            if ((cardSetupCard(CARD_CHANCE[id]) || cardSetupAlso(id)) && sq.some(f => cardBattleMayPlace(f, id, null)))
                 out.push(id);
         if (!out.length && typeof cardHereList === "function")
             for (const id of new Set(cardHereList(_cb))) {
@@ -51111,32 +51113,41 @@ function cardSetupBegin() {
     if (typeof circuitSetupDraw === "function")
         circuitSetupDraw();
     const first = cardSetupFirst();
-    _cb.setup = { round: _cb.round, first, left: first === "you" ? ["you", "foe"] : ["foe", "you"], on: null, card: null, by: null };
+    _cb.setup = { round: _cb.round, first, next: first, passed: { you: false, foe: false }, n: { you: 0, foe: 0 }, on: null, card: null, by: null };
     return !_cbSetupNext(true);
 }
 function _cbSetupNext(quiet) {
     const S = _cb.setup;
     if (!S)
         return true;
-    while (S.left.length) {
-        const who = S.left.shift();
+    for (let k = 0; k < 4 && !(S.passed.you && S.passed.foe); k++) {
+        const who = S.passed[S.next] ? (S.next === "you" ? "foe" : "you") : S.next, other = who === "you" ? "foe" : "you";
         S.on = null;
         if (!_cb.foes.some(_cbFoeOk))
             break;
         if (who === "you") {
-            if (!cardSetupMine().length)
+            if (S.n.you >= SETUP.most || !cardSetupMine().length) {
+                S.passed.you = true;
+                S.next = other;
                 continue;
+            }
             S.on = "you";
+            S.next = other;
             _cb.turn = { who: "you", t0: _cbF() };
             if (typeof player !== "undefined" && player)
                 _cb.popPick = player;
             _cbRefresh();
             return false;
         }
-        const P = typeof circuitSetupPlay === "function" ? circuitSetupPlay() : null;
-        if (!P)
+        const P = S.n.foe < SETUP.most && typeof circuitSetupPlay === "function" ? circuitSetupPlay() : null;
+        if (!P) {
+            S.passed.foe = true;
+            S.next = other;
             continue;
+        }
+        S.n.foe++;
         S.on = "foe";
+        S.next = other;
         S.card = P.name;
         S.by = "foe";
         _cb.turn = { who: "setup", t0: _cbF(), until: _cbF() + SETUP.robot, mz: [P.u, P.id, "foe"] };
@@ -51170,23 +51181,24 @@ function cardSetupTick(T, f0) {
 }
 function cardSetupDone() { if (!cardSetupYours())
     return false; if (typeof cardHereBack === "function")
-    cardHereBack(_cb); _cb.say = null; _cbSetupNext(); if (!_cb.setup && _cb.turn && _cb.turn.who === "you") {
+    cardHereBack(_cb); _cb.say = null; _cb.setup.passed.you = true; _cbSetupNext(); if (!_cb.setup && _cb.turn && _cb.turn.who === "you") {
     _cb.say = { text: "SETUP ENDED \u00b7 NOW PLAN YOUR TURN", until: _cbF() + 150 };
     _cbRefresh();
 } return true; }
 function cardSetupPlayed(C, f, id) {
-    if (!cardSetupYours() || !cardSetupCard(C))
+    if (!cardSetupYours() || !(cardSetupCard(C) || cardSetupAlso(id)))
         return;
     const S = _cb.setup;
     S.on = "after";
     S.card = C.name;
     S.by = "you";
-    _cb.tcPlaced = _cb.tcPlaced.filter(r => !cardSetupCard(r.C));
+    S.n.you++;
+    _cb.tcPlaced = _cb.tcPlaced.filter(r => !cardSetupCard(r.C) && !cardSetupAlso(r.id));
     _cb.undo = (_cb.undo || []).filter(u => u.k !== "final");
     _cb.turn = { who: "setup", t0: _cbF(), until: _cbF() + SETUP.after, mz: [f, id, "you"] };
 }
 function cardSetupRefuse(f, kind, id) {
-    if (!cardSetupYours() || (kind === "chance" && cardSetupCard(CARD_CHANCE[id])))
+    if (!cardSetupYours() || (kind === "chance" && (cardSetupCard(CARD_CHANCE[id]) || cardSetupAlso(id))))
         return false;
     _cb.say = { text: "SETUP \u00b7 THAT COMES AFTER: TAP END SETUP", until: _cbF() + 120 };
     _cbRefresh();
@@ -51199,7 +51211,7 @@ function cardSetupLight(cards) {
     for (const c of cards) {
         if (c.queued || c.placed)
             continue;
-        const s = c.kind === "chance" && c.hand && cardSetupCard(CARD_CHANCE[c.id]), w = yours ? (s ? "" : "AFTER SETUP") : s ? "ONLY IN SETUP, BEFORE YOU PLAN" : "";
+        const s = c.kind === "chance" && c.hand && cardSetupCard(CARD_CHANCE[c.id]), also = c.kind === "chance" && c.hand && cardSetupAlso(c.id), w = yours ? (s || also ? "" : "AFTER SETUP") : s ? "ONLY IN SETUP, BEFORE YOU PLAN" : "";
         if (w) {
             c.ready = false;
             c.why = c.st = w;
@@ -51216,7 +51228,7 @@ function cardSetupWords(T) {
     const R = _cb.rob ? _cb.rob.name : "THE ENEMY";
     if (T.who === "setup")
         return "SETUP \u00b7 " + (S.by === "foe" ? R : "YOU") + " \u00b7 " + S.card;
-    return S.on === "you" ? "SETUP \u00b7 1 FIELD CARD, OR END SETUP" : "";
+    return S.on === "you" ? "SETUP \u00b7 PLAY FIELD CARDS, OR END SETUP" : "";
 }
 ;
 /* js/cardtiles.js */
@@ -63014,7 +63026,7 @@ function _bgNews() {
     const sq = _cbSquad().filter(f => f && f.isFollower && _cbAlive(f)), foes = _cb.foes.filter(_cbFoeOk);
     const setup = typeof cardSetupYours === "function" && cardSetupYours();
     if (setup)
-        return seen.has("setup") ? null : { id: "setup", t: "SETUP", w: "Play one card that changes the field, or tap END SETUP. Your turn comes after.", at: "#cbEnd" };
+        return seen.has("setup") ? null : { id: "setup", t: "SETUP", w: "Play cards that change the field, or tap END SETUP. Your turn comes after.", at: "#cbEnd" };
     if (!seen.has("sw")) {
         const s = fan.querySelector(".un-vw.sw i");
         if (s && fan.querySelector(".cf-card.cf-stk"))
