@@ -1,4 +1,4 @@
-// THE HOLOGRAM BEACH (js/snare.js; docs/FACILITY-CIRCUIT.md §0.L, docs/BATTLE-STAGE.md §4d). The owner, 2026-12-29: "And the battle lights us the hologram beach setting, where it looks real"; "That's how they can hide
+// THE HOLOGRAM BEACH (js/snare.js; docs/FACILITY-CIRCUIT.md §0.L, docs/BATTLE-STAGE.md §4e). The owner, 2026-12-29: "And the battle lights us the hologram beach setting, where it looks real"; "That's how they can hide
 // traps in the sand of the hologram"; "BEACH: the whole cave"; 2027-01-01: "SNARE's fight: full beach", "SNARE's beach: sunset" (orange and pink sky, long shadows, a low sun on the water), "a few things" (a couple of
 // palms and rocks). SNARE's battle is on a beach laid over the whole of Round Junction: raked sand and the field's hexes pressed in it, surf along one side, the sun going down over it, two palms and two rocks
 // on hexes of the field (they block: js/snare.js). It comes on over the dark grotto line by line, drops out to it for a blink now and then, and goes off as the fight ends (`holo`, js/snare.js snareHolo). Everything of it is
