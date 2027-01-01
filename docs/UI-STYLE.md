@@ -565,6 +565,7 @@ The owner: "make it to where the items in the shop are in a new menu on the card
 - **A banned card** (the casino's) has no INSERT NOW: a deck with one is refused outside The Underground, so the game never puts one in for you. In its place, A DECK WITH IT IS REFUSED UPSTAIRS, and EDIT DECK. A deck that holds one already takes another.
 - **EQUIP NOW's pop-out is in glass** with the card's real face (it was the old neon box; `?glass=off` keeps it).
 - **The iPad turned with a pack open** brought up the red crash page, in the game since build `2026-11-17yo`'s packs: the pack laid itself out again from inside the browser's own look at sizes. It waits for that look to end now, and the browser's notice about sizes is no longer taken for a crash (game.html `window.onerror`).
+- **With `?glass=off`** (the look before the glass) a pack's end has none of these buttons and what you won is told in words, as before; the shop's pane has them.
 - *The agent's, provisional:* the words, the sizes, the waits, the reading of "empty", and that nothing is put in by itself. A new place that gives cards: its file joins the list in `tests/newcards.js`, with its buttons.
 
 **A pack opened, before that** (`_cdRevealBox`; still what `?glass=off` shows, and a pack that holds a card to EQUIP NOW, which no pack sold does since 2026-12-23): an overlay over the sheet, which shows through it, blurred.

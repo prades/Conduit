@@ -72,9 +72,10 @@ function newCardBoughtBox(key) {
 const _ncOf = P => (P.cards || []).map(c => ({ e: c, key: c._it.id, n: c._it.n })).concat((P.chips || []).map(c => ({ e: c, key: deckKeyEnergy(c.getAttribute("data-el")), n: c._n || 1, chip: true })));
 function newCardsUnder(P) {
     const many = P.cards.length > PACK_OPEN.many, top = P.stage.getBoundingClientRect().top; for (const b of P.use || []) b.remove(); P.use = []; const R = P.rv || P.r || {}, used = R.used = R.used || {};   // (what was put in, kept when the iPad is turned and all is laid out again)
+    const row = {}, foot = o => { const t = !o.chip && o.e._tag ? o.e._tag.getBoundingClientRect() : null; return t && t.height ? t.bottom - top : 0; }; for (const o of _ncOf(P)) if (!many && !o.chip) { const y = Math.round(o.e._p.y); row[y] = Math.max(row[y] || 0, foot(o)); }   // (one line of buttons under a row of cards, whatever their labels' heights)
     for (const o of _ncOf(P)) {
         o.e._nc = used[o.key] = used[o.key] || { key: o.key, n: o.n, in: 0 }; if (many) continue;   // (a whole box: on a card lifted up)
-        const b = newCardBtn(o.e._nc), p = o.e._p, t = o.e._tag ? o.e._tag.getBoundingClientRect() : null; b.classList.add("under"); b.style.left = (o.chip ? p.x + o.e.offsetWidth / 2 : p.x) + "px"; b.style.top = (o.chip ? p.y + 32 * p.s + 7 : t && t.height ? t.bottom - top + 7 : p.y + PACK_OPEN.H * p.s / 2 + (o.n > 1 ? 66 : 42)) + "px"; P.stage.appendChild(b); P.use.push(b);
+        const b = newCardBtn(o.e._nc), p = o.e._p, t = o.chip ? 0 : row[Math.round(p.y)]; b.classList.add("under"); b.style.left = (o.chip ? p.x + o.e.offsetWidth / 2 : p.x) + "px"; b.style.top = (o.chip ? p.y + 32 * p.s + 7 : t ? t + 7 : p.y + PACK_OPEN.H * p.s / 2 + (o.n > 1 ? 66 : 42)) + "px"; P.stage.appendChild(b); P.use.push(b);
     }
     newCardsFresh();
 }
