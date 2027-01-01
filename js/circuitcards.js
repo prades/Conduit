@@ -689,7 +689,7 @@ function _ccCastAt(R, a, play, kind, id, t) {
     play.cast = { kind, id, aim, cost, n: S.mask.filter(u => _ccYours().indexOf(u) >= 0).length, herd: t }; play.castPaid = paid; return play.cast;
 }
 function _ccPlan() {
-    const R = _ccRob(); if (!circuitCardsOn()) return; const drawn = R.drawnAt === _ccHeldKey(_cb.round); if (!drawn) { _ccDraw(); R.links = []; } R.plays = new Map(); R.plan = null;   // (drawn: as SETUP began, circuitSetupDraw)
+    const R = _ccRob(); if (!circuitCardsOn()) return; const drawn = R.drawnAt === _ccHeldKey(_cb.round); R.drawnAt = null; if (!drawn) { _ccDraw(); R.links = []; } R.plays = new Map(); R.plan = null;   // (drawn: as SETUP began, circuitSetupDraw)
     if (!drawn) _ccEvolve(R);   // (an egg it evolves this round: before it plans, so its new form plans as itself)
     const forms = _ccForms().filter(a => !(a._cbRest > 0 && a._cbRest === _cb.round)), yours = _ccYours(); if (!forms.length) return;   // (OVERCHARGE reworked, 2026-12-19: a form that struck with it last round gets no order this round, js/cardbattle.js _cbResting)
     if (!drawn) _ccIceRound(R, forms, yours);   // (ON ICE: a card whose time has come, back in its hand)
@@ -1148,8 +1148,8 @@ function circuitSetupPick() {   // { a, id, way, tgt }, or null
         const at = yours.filter(t => cardBattleSingle(t, "basic", null) && all.some(b => _ccThreat(b, [t]))).length, own = all.filter(b => cardBattleSingle(b, "basic", null) && yours.some(t => can(b, t))).length; if (a && at >= 2 && at > own) return { a, id: "smoke_bomb", way: way(a, "smoke_bomb"), tgt: null }; }
     return null;
 }
-function circuitSetupPlay() {   // its go: the name of the card it played, or "" (nothing to play)
-    const R = _ccRob(), P = circuitSetupPick(); let paid = null; if (P) paid = _ccWayPay(P.a, P.id, P.way); if (!P || !paid) { if (R) cardHereBack(R); return ""; }
+function circuitSetupPlay() {   // its go: the card it played ({ name, id, u: its form }), or null (nothing to play)
+    const R = _ccRob(), P = circuitSetupPick(); let paid = null; if (P) paid = _ccWayPay(P.a, P.id, P.way); if (!P || !paid) { if (R) cardHereBack(R); return null; }
     const C = CARD_CHANCE[P.id], play = { mods: [], act: P.id, way: P.way, tgt: P.tgt, paid, why: null, link: C.pull ? P.tgt : null }; _ccUse(P.id, P.way, P.a, paid); cardHereBack(R); R.plays = new Map([[P.a, play]]);
-    if (C.haze) { play.act = null; play.now = P.id; circuitCardsNow(); } else _ccSlot0(P.a, P.tgt, false); if (C.swap) _ccTrade(R, _ccForms()); R.plays = new Map(); P.a._ccWhy = null; return C.name;
+    if (C.haze) { play.act = null; play.now = P.id; circuitCardsNow(); } else _ccSlot0(P.a, P.tgt, false); if (C.swap) _ccTrade(R, _ccForms()); R.plays = new Map(); P.a._ccWhy = null; return { name: C.name, id: P.id, u: P.a };
 }

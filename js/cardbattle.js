@@ -1367,7 +1367,8 @@ function _cbLure(a, live) {
     return d && !d.dead && (!L || !L.room || typeof facilityRoomIdAt !== "function" || facilityRoomIdAt(d.x, d.y) === L.room) ? d : null;
 }
 // a blow landed on `target` by `source`, `dmg` of its health (js/helpers.js applyDamage, after every cut): in a battle, a creature of it hurt by one of yours remembers how much
-function cardBattleHurt(target, source, dmg) {
+function cardBattleHurt(target, source, dmg, element, hit) {
+    if (typeof battleBlow === "function") battleBlow(target, source, dmg, element, hit);   // (the game held still as it lands, its burst: js/montage.js)
     if (cardBattleActive() && dmg > 0 && target && target.maxHealth > 0 && dmg >= CARD_BATTLE.bigCam.big * target.maxHealth && target.health > 0) _cbBigAt("hit", target, source ? hitSource(source) : null);   // (THE BIG MOMENTS: a big hit; one that fells it is a knockout, cardBattleFelled)
     if (!cardBattleActive() || !(dmg > 0) || _cb.foes.indexOf(target) < 0) return;
     const src = hitSource(source); if (!_cbMine(src)) return; if (typeof repHit === "function") repHit(target, src, dmg);
@@ -1516,6 +1517,7 @@ function cardBattleStateMarks() {
     for (const a of _cb.foes) if (_cbFoeOk(a) && !a._cbBlock && a._cbTeamShield) out.push({ u: a, kind: "shield", col: CARD_STATE_MARKS.team, perfect: true, mine: false, team: true });   // (a Circuit robot's HOLD THE LINE: its forms SHIELDED, as yours are shown, till its next round; 2026-12-20)
     for (const a of _cb.foes) if (_cbFoeOk(a) && cardBattleTagged(a)) out.push({ u: a, kind: "aura", col: CARD_TAG.col, left: 0, mine: false, tag: true });   // (TAG TEAM's mark: FOCUS's aura in its own colour, round the enemy)
     for (const f of _cbSquad()) if (f && !f.dead && cardBattleTagged(f) && !out.some(m => m.u === f && m.kind === "aura")) out.push({ u: f, kind: "aura", col: CARD_TAG.col, left: 0, mine: true, tag: true });   // (a robot's TAG TEAM on one of yours)
+    if (typeof battleGlow === "function") for (const g of battleGlow()) { const i = out.findIndex(m => m.u === g.u && m.kind === "aura"); if (i >= 0) out.splice(i, 1); out.push({ u: g.u, kind: "aura", col: g.col, left: 0, mine: g.mine, cards: true }); }   // (GLOW FROM ITS CARDS: js/montage.js)
     for (const L of cardBattleCoverLinks()) out.push({ u: L.from, to: L.to, kind: "link", col: CARD_STATE_MARKS.shield, hit: !!L.hit, mine: true });   // (COVER: a line from the one covering to each ally beside it)
     if (typeof circuitCardsLinks === "function") for (const L of circuitCardsLinks()) out.push({ u: L.from, to: L.to, kind: "link", col: CARD_STATE_MARKS.foe, hit: false, mine: false, setup: true });   // (A CIRCUIT ROBOT'S SETUP, 2026-12-20: its setter to the one it slowed, marked or pulled, from its turn to the round's end)
     // a shield faces its nearest opponent (in the world: the 3D view stands it on that side, view3d/fields.js)
@@ -2688,6 +2690,7 @@ function _cbTurnTick() {
     _cbSlide();
     _cbHoldUntil();   // (the statuses kept as an end time do not run out in real time: §2.52)
     if (_cbReadWaits()) return;   // (THE CAPTIONS ARE BEING READ: the round's next slot, or its end, waits for them, js/cardbattle.js _cbReadTick; nothing else may take the turn meanwhile. Until 2026-12-25 the lines below took the wait for a round with nobody left to act, gave the enemies a turn of the old kind and threw the orders away)
+    if (typeof montageTurn === "function") montageTurn(T);   // (ITS BIGGEST PLAYS: js/montage.js)
     if (typeof cardSetupTick === "function" && cardSetupTick(T, f0)) return;   // (SETUP: js/setupphase.js)
     if (T.who === "you" && _cbWaitBeat()) return;   // (a follower with nothing to play: its turn is seen, a moment)
     if (T.who === "you" && _cbChargeFire()) return;   // (a charged attack fires at its follower's turn)
@@ -5354,7 +5357,7 @@ function _cbTcPlace0(f, id, target, on) {   // a tactic card of the hand placed 
     if (typeof tacticType === "function" && tacticType(id) === "modify") cardBattleSpark(f);   // (A MODIFY CARD'S SPARK on its follower's hex, as it lands: above)
     if (typeof circuitTutorialLessonTactic === "function") circuitTutorialLessonTactic(id, f);   // (THE CIRCUIT'S TUTORIAL: battle 2's lesson of the lent cards)
     instinctAction(f, "chance", id); const iceSay = C.ice ? cardIceOffer(f, keep) : C.trade ? cardTradeOffer(f, keep) : C.pick ? cardPickOffer(f, keep, C) : "";   // (COLD CASE, MARK: a card of the hand to put ON ICE, js/cardburn.js)
-    _cb.say = { text: iceSay ? lab + " \u00b7 " + C.name + iceSay : lab + " \u00b7 " + what, until: _cbF() + 120 }; if (!C.attack) { _cbLogAdd(_cbLogName(f) + " \u00b7 " + what, "tactic", C.fx ? { fx: C.fx } : null); cardBattleTacticPop(f, id); } if (typeof cardSetupPlayed === "function") cardSetupPlayed(C); _cbRefresh(); return true;   // (an attack card: its line and its symbol as its hit plays out, cardBattlePlay)
+    _cb.say = { text: iceSay ? lab + " \u00b7 " + C.name + iceSay : lab + " \u00b7 " + what, until: _cbF() + 120 }; if (!C.attack) { _cbLogAdd(_cbLogName(f) + " \u00b7 " + what, "tactic", C.fx ? { fx: C.fx } : null); cardBattleTacticPop(f, id); } if (typeof cardSetupPlayed === "function") cardSetupPlayed(C, f, id); _cbRefresh(); return true;   // (an attack card: its line and its symbol as its hit plays out, cardBattlePlay)
 }
 // ── RESONANCE, THE MAGES' SET (docs/FIELD-SPELLS-DRAFT.md, its AS BUILT; docs/INSTINCT-BATTLES.md §9.28; the owner, 2026-12-06: "Both sides, as drafted", "One; a new one replaces it", "Yes, it's the
 // follower's turn"; 2026-12-07: "I want resonance now"). The card on the field (_cb.res) lasts the battle and works for both sides: your followers and every enemy (a robot's form too). EMBER FORGE: a fire

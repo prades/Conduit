@@ -250,3 +250,24 @@ The drafts (2026-11-11) were made in the real game in a test browser. The look w
 - Then the first drafts. The owner added objects becoming invisible in the battle phase, and chose from options: only those that hide a fighter, still counting, with a faint outline. The zoom was approved as drafted.
 - Decision record: `DECISION-LOG.md`, "The battle look".
 - 2026-12-12 (build `2026-11-17kf`): the owner, of a picture of this look: "I want this in the players game", "It's the text and health bars". The card battles in the 3D view now draw its floor bar (with the level and the element's tag), its number faces and its floor words, through the same functions (`js/battleview.js` `battleFloorBar`, `battleFloorText`): `CARD-BATTLES.md` §2.93.
+
+- 2027-01-01: the montage and the blows (§13).
+
+## 13. The montage, and blows that read (the owner, 2027-01-01; **Implemented**, build `2027-01-01c` on the branch, not on main)
+
+**The owner:** "a new Yu-Gi-Oh! style montage style zoom in on the creature and the cards that they play and then how it zooms in on the creature buffed now with the cards and with the card in the background and then it goes into the normal battle screen with an inflection on the attacks we might need to increase that style on the attacks so that readable in the battlefield".
+
+**Answered (question boxes):** when, **"Only the biggest plays"**: Ultimates, SETUP cards (`INSTINCT-BATTLES.md` §9.52) and attacks their cards make hit for double or more; **"About 2 seconds"**, a tap skips it; **"Yes, both sides"**; and for the attacks all four: **"Freeze when it hits", "Bigger attack effects", "Dim everything else", "Glow from its cards"**.
+
+**The montage** (`js/montage.js`): the creature stands large, its cards slam down beside it one after another (four at most), then the picture goes close to the creature with its biggest card as the wall behind, the play's name and, for a boost, its "×6 DAMAGE"; a flash, and the battle goes on. Yours stands at the left, an enemy's is mirrored.
+- **The battle stands still under it:** `gameLoop` asks `battleHolds` and steps nothing. So no rule, timer or roll changes.
+- **The creature is the game's own 3D one,** drawn by the view's own renderer, cut out of its room (`view3d/core.js` `cutDraw`), the canvas lifted over the cards. No second 3D picture is made, for an iPad's memory.
+- Not shown while you skip the play-out, nor with the device's reduced motion on. `?montage=off` turns all of this section off.
+
+**The blows:**
+- **Freeze:** the game stops 75 to 205 ms as a blow lands, longer for a bigger one, with a shake; three times a turn at most.
+- **Bigger effects** (`view3d/impacts.js`): a burst on the struck body in the attack's element colour, its shape its kind of damage (two cuts for SLASHING, a lance for PIERCING, rings and shards for CRUSHING, bolts for electric, spikes for ice...), its size the share of health it took. Drawn as solid ink with a dark edge: light added to the lab's pale floor is only white.
+- **Dim:** the rest of the field is darker and greyer while an attack plays; the attacker and its target stay lit.
+- **Glow:** a creature with a card on its attack wears a tall aura from the play-out's start until its blow lands, either side's. Nothing of it while you plan, so an enemy's cards stay unseen.
+
+**The agent's, provisional:** every time, size and colour (`MONTAGE`, `HIT_STOP`, `BATTLE_SPOT`). **Tests:** `tests/montage.js`, in real battles and in a real browser. **Not known:** how smooth it is on a real iPad.

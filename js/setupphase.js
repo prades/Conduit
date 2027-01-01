@@ -1,4 +1,4 @@
-// ── SETUP (docs/INSTINCT-BATTLES.md §9.52; the owner, 2026-12-29: "a preliminary phase before you start planning out your attacks, so that both players have an opportunity to use cards that modify the
+// ── SETUP (docs/INSTINCT-BATTLES.md §9.52; the owner, 2027-01-01: "a preliminary phase before you start planning out your attacks, so that both players have an opportunity to use cards that modify the
 // battlefield. That way they're not planning something and then it gets immediately disrupted by a push or a pull card") ──
 // A ROUND IS NOW   both hands are drawn, SETUP, both sides plan, the fight plays out.
 // ITS CARDS        "Everything that changes the field": the cards that push, pull or swap creatures by themselves (UNDERTOW, VOID PULL, TIDAL SURGE, SWAP, PHASE SWAP, DUMP TRUCK), SMOKE BOMB and every RESONANCE.
@@ -9,7 +9,7 @@
 // THE AGENT'S, PROVISIONAL: the robot goes first in round 1; how long its card is shown; a card that is an attack of its own (QUAKE, CRUSHING TIDE, TREMOR STEP's slow) and one that moves only its own creature
 // (STALK, SMOKE STEP) stay in the planning; your SETUP card cannot be taken back (the other side has answered it); not in the Circuit tutorial's two taught battles, whose rounds are scripted, where such a card plays as before;
 // only on the uniform battle screen, the players' ("uniform"; true: everywhere; false: nowhere).
-const SETUP = { robot: 120, after: 55 };   // frames: the robot's card is seen; yours, before what comes next
+const SETUP = { robot: 120, seen: 70, after: 55 };   // frames: the robot's card is seen (after a montage, less); yours, before what comes next
 _cb.setup = null;   // { round, first: "you" | "foe", left: [sides still to come], on: whose go it is, card: the card last played in it, by }
 function cardSetupCard(C) { return !!C && !C.attack && !C.guard && !C.team && !!(C.res || C.haze || C.truck || C.phase || C.swap || (C.target && (C.pull || (C.line && C.push)))); }
 function cardSetupRule() { const v = CARD_BATTLE.setup; return v === true || (v === "uniform" && typeof uniformOn === "function" && uniformOn()); }
@@ -17,10 +17,10 @@ function cardSetupOn() { return cardSetupRule() && cardBattleDeckOn() && _cbSpee
 function cardSetupYours() { const S = _cb.setup; return !!S && S.on === "you" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }   // (your go in it)
 function cardSetupFirst() { return _cb.round % 2 ? "foe" : "you"; }
 function cardSetupMine() {   // the cards of yours that could be played in it now: of the hand, and ELSEWHERE's of the discard pile (NEVER HERE)
-    const S0 = _cb.setup, out = []; _cb.setup = Object.assign({}, S0, { on: "you" });
+    const S0 = _cb.setup, T0 = _cb.turn, out = []; _cb.setup = Object.assign({}, S0, { on: "you" }); _cb.turn = { who: "you", t0: _cbF() };   // (asked as if it were your go: the robot's card may still be on the screen)
     try { const sq = _cbSquad().filter(f => f && _cbAlive(f)); for (const id of new Set(_cb.tc.hand)) if (cardSetupCard(CARD_CHANCE[id]) && sq.some(f => cardBattleMayPlace(f, id, null))) out.push(id);
         if (!out.length && typeof cardHereList === "function") for (const id of new Set(cardHereList(_cb))) { if (!cardSetupCard(CARD_CHANCE[id]) || !cardHereUp(_cb, id)) continue; try { if (sq.some(f => cardBattleMayPlace(f, id, null))) out.push(id); } finally { cardHereBack(_cb); } }
-    } finally { _cb.setup = S0; } return out;
+    } finally { _cb.setup = S0; _cb.turn = T0; } return out;
 }
 function cardSetupBegin() {   // a round begins, both hands dealt (js/cardbattle.js _cbYourTurn): true while SETUP holds the planning back
     _cb.setup = null; if (!cardSetupOn()) return false; _cb.foePlan = new Map(); if (typeof circuitSetupDraw === "function") circuitSetupDraw();
@@ -30,16 +30,17 @@ function _cbSetupNext(quiet) {   // the next side with something to play; true w
     const S = _cb.setup; if (!S) return true;
     while (S.left.length) { const who = S.left.shift(); S.on = null; if (!_cb.foes.some(_cbFoeOk)) break;
         if (who === "you") { if (!cardSetupMine().length) continue; S.on = "you"; _cb.turn = { who: "you", t0: _cbF() }; if (typeof player !== "undefined" && player) _cb.popPick = player; _cbRefresh(); return false; }
-        const name = typeof circuitSetupPlay === "function" ? circuitSetupPlay() : ""; if (!name) continue; S.on = "foe"; S.card = name; S.by = "foe"; _cb.turn = { who: "setup", t0: _cbF(), until: _cbF() + SETUP.robot }; _cbRefresh(); return false; }
+        const P = typeof circuitSetupPlay === "function" ? circuitSetupPlay() : null; if (!P) continue; S.on = "foe"; S.card = P.name; S.by = "foe"; _cb.turn = { who: "setup", t0: _cbF(), until: _cbF() + SETUP.robot, mz: [P.u, P.id, "foe"] }; _cbRefresh(); return false; }
     _cb.setup = null; _cb.turn = { who: "you", t0: _cbF() }; if (!quiet) { _cbPlanBegin(); _cbRefresh(); } return true;
 }
 function cardSetupTick(T, f0) {   // (js/cardbattle.js _cbTurnTick) true while SETUP holds the turn
-    const S = _cb.setup; if (!S || _cb.playing) return false; if (T.who === "setup") { if (f0 >= T.until) _cbSetupNext(); return true; } return S.on === "you";
+    const S = _cb.setup; if (!S || _cb.playing) return false; if (T.who === "setup") { if (T.mz) { const m = T.mz; T.mz = null; if (typeof montageSetup === "function" && montageSetup(m[0], m[1], m[2])) T.until = Math.min(T.until, f0 + SETUP.seen); }   // (its card's montage: js/montage.js)
+        if (f0 >= T.until) _cbSetupNext(); return true; } return S.on === "you";
 }
 function cardSetupDone() { if (!cardSetupYours()) return false; if (typeof cardHereBack === "function") cardHereBack(_cb); _cb.say = null; _cbSetupNext(); return true; }   // (DONE: nothing more from you)
-function cardSetupPlayed(C) {   // your card has done its work (js/cardbattle.js _cbTcPlace0)
+function cardSetupPlayed(C, f, id) {   // your card has done its work (js/cardbattle.js _cbTcPlace0)
     if (!cardSetupYours() || !cardSetupCard(C)) return; const S = _cb.setup; S.on = "after"; S.card = C.name; S.by = "you";
-    _cb.tcPlaced = _cb.tcPlaced.filter(r => !cardSetupCard(r.C)); _cb.undo = (_cb.undo || []).filter(u => u.k !== "final"); _cb.turn = { who: "setup", t0: _cbF(), until: _cbF() + SETUP.after };   // (not taken back; what you did with your energy still is)
+    _cb.tcPlaced = _cb.tcPlaced.filter(r => !cardSetupCard(r.C)); _cb.undo = (_cb.undo || []).filter(u => u.k !== "final"); _cb.turn = { who: "setup", t0: _cbF(), until: _cbF() + SETUP.after, mz: [f, id, "you"] };   // (not taken back; what you did with your energy still is)
 }
 function cardSetupRefuse(f, kind, id) {   // (js/cardbattle.js cardBattlePlay) anything else waits for the planning
     if (!cardSetupYours() || (kind === "chance" && cardSetupCard(CARD_CHANCE[id]))) return false;
@@ -50,6 +51,6 @@ function cardSetupLight(cards) {   // (js/cardbattle.js cardBattleCards) which o
     for (const c of cards) { if (c.queued || c.placed) continue; const s = c.kind === "chance" && c.hand && cardSetupCard(CARD_CHANCE[c.id]), w = yours ? (s ? "" : "AFTER SETUP") : s ? "ONLY IN SETUP, BEFORE YOU PLAN" : ""; if (w) { c.ready = false; c.why = c.st = w; } }
 }
 function cardSetupWords(T) {   // the banner's: "", or SETUP's
-    const S = _cb.setup; if (!S || _cb.phase !== "on" || !T) return ""; const R = _cb.rob ? _cb.rob.name : "THE ENEMY", first = _cb.rob ? (S.first === "you" ? "YOU GO FIRST" : R + " WENT FIRST") : "ROUND " + S.round;
-    if (T.who === "setup") return "SETUP \u00b7 " + (S.by === "foe" ? R : "YOU") + " \u00b7 " + S.card; return S.on === "you" ? "SETUP \u00b7 " + first + " \u00b7 PLAY A FIELD CARD OR TAP DONE" : "";
+    const S = _cb.setup; if (!S || _cb.phase !== "on" || !T) return ""; const R = _cb.rob ? _cb.rob.name : "THE ENEMY", first = S.first === "you" ? "YOU GO FIRST" : "THEY WENT FIRST";   // (short: the banner's line holds about 32 letters)
+    if (T.who === "setup") return "SETUP \u00b7 " + (S.by === "foe" ? R : "YOU") + " \u00b7 " + S.card; return S.on === "you" ? "SETUP \u00b7 " + first + " \u00b7 1 CARD OR DONE" : "";
 }

@@ -613,3 +613,9 @@ The owner, 2026-12-25: "whenever I backed out of it, it crashed the game and it 
 - **Under a menu** (`js/game.js` `menuRests`): with the roster or the equip library over the world, its picture is drawn one step in `MENU_REST` (6, provisional): the glass over it blurs it again each time it is drawn.
 - **A view holds nothing of its own that the game needs:** props' states, the battle's stage, the camera's place are read from the game each time. Keep it so, or a view built again would not be the same one.
 - **Tests:** `tests/view3dlost.js`: the world the same after, draw for draw and triangle for triangle; a battle the same after; the 2D game if it cannot. **Not known:** how long it takes on an iPad, and whether this is what the owner's iPad did (made to happen in Chromium, it looks the same).
+
+## 13. One body cut out, and the battle's dim (2027-01-01; build `2027-01-01c`)
+For the montage and the blows (`BATTLE-LOOK.md` §13).
+- **The canvas can be see-through** (`alpha: true`, `view3d/core.js`). A usual frame still fills every pixel; `cutDraw` draws one body alone on nothing, for the montage.
+- **`dim`** darkens and greys the finished frame away from two points on the floor (the attacker and its target), in the same last pass: no extra draw.
+- **`view3d/impacts.js`:** the bursts, a pool of six, made at the first blow. **Tests:** `tests/montage.js`.

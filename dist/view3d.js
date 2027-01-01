@@ -30395,6 +30395,7 @@ const VIEW3D_GAME = (0, eval)(`({
   get battleFields() { return typeof cardUltFields === "function" ? cardUltFields() : null; },   // CARD BATTLES: the fields the Ultimates left, for the view to draw (view3d/fields.js)
   get battleSmoke() { return typeof cardHazeView === "function" ? cardHazeView() : null; },   // CARD BATTLES: SMOKE BOMB's smoke on the field, for the view to draw (js/smokebomb.js; view3d/attacks_smoke.js)
   get battleActor() { return typeof _cb !== "undefined" && _cb.phase === "on" && _cb.turn && _cb.turn.who === "act" ? _cb.turn.f || null : null; },   // CARD BATTLES: the one whose card is playing out now (its Ultimate's bursts are its: view3d/fields.js)
+  get battleImpacts() { return typeof battleImpacts === "function" ? battleImpacts() : null; }, get battleSpot() { return typeof battleSpot === "function" ? battleSpot() : null; },   // (js/montage.js: the blows that burst now; the attacker and the one it strikes, the rest dimmed)
   ultHidden(e) { return !!e && !!e._cbUlt && typeof cardUltShown === "function" && !cardUltShown(e); },   // CARD BATTLES: an Ultimate's field not seen now, outside its caster's turn (docs/CARD-BATTLES.md §2.68): the attacks' registry leaves it out then, as view3d/fields.js does
   get focusCam() { return typeof view3dFocusCam === "function" ? view3dFocusCam() : null; },   // THE FOLLOWER'S CLOSE-UP (js/view3d.js): the camera on a squad member, or null
   get battleCam() { return typeof cardBattleCam === "function" ? cardBattleCam(true) : null; },   // CARD BATTLES (js/cardbattle.js): the battle's camera, or null (true: asked by the view, which draws with it: its fit and idle camera read the picture as drawn with that)
@@ -38380,7 +38381,7 @@ function bodegaTick(B, f, room) {
 /* view3d/core.js */
 function view3dCore(opts) {
     const S = STYLES.lab, canvas = opts.canvas, state = opts.state || { ink: true, shadows: true, sharp: 1.5 };
-    const renderer = new (opts.gl1 ? T.WebGL1Renderer : T.WebGLRenderer)({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    const renderer = new (opts.gl1 ? T.WebGL1Renderer : T.WebGLRenderer)({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     const gl2 = renderer.capabilities.isWebGL2, depthOK = gl2 || !!renderer.extensions.get('WEBGL_depth_texture');
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.toneMapping = T.NoToneMapping;
@@ -38827,9 +38828,9 @@ function view3dCore(opts) {
     const rtMain = target(), rtId = target();
     rtMain.texture.minFilter = rtMain.texture.magFilter = T.LinearFilter;
     rtMain.texture.encoding = T.sRGBEncoding;
-    const comp = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tMain: { value: rtMain.texture }, tId: { value: rtId.texture }, tDepth: { value: depthOK ? rtId.depthTexture : null }, res: { value: new T.Vector2(4, 4) }, ink: { value: new T.Color('#16303a') }, thick: { value: 1.6 }, near: { value: 1 }, far: { value: 100 }, dK: { value: opts.dK || 0.02 }, useDepth: { value: depthOK ? 1 : 0 }, isOrtho: { value: 0 }, tFx: { value: null }, useFx: { value: 0 }, floorId: { value: new T.Vector3() }, dOff: { value: 0 }, fxWorld: { value: 0 }, invPV: { value: new T.Matrix4() }, fxP: { value: new T.Vector2() }, fxS: { value: new T.Vector2() }, fxC: { value: new T.Vector2() }, tEdge: { value: null }, edgeK: { value: 0 }, edgeR: { value: new T.Vector2(0.28, 0.6) }, wAt: { value: new T.Vector4() }, wY: { value: 0 }, wT: { value: 0 }, wPV: { value: new T.Matrix4() }, wIn: { value: new T.Matrix4() }, wCol: { value: new T.Vector3() } },
+    const comp = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tMain: { value: rtMain.texture }, tId: { value: rtId.texture }, tDepth: { value: depthOK ? rtId.depthTexture : null }, res: { value: new T.Vector2(4, 4) }, ink: { value: new T.Color('#16303a') }, thick: { value: 1.6 }, near: { value: 1 }, far: { value: 100 }, dK: { value: opts.dK || 0.02 }, useDepth: { value: depthOK ? 1 : 0 }, isOrtho: { value: 0 }, tFx: { value: null }, useFx: { value: 0 }, floorId: { value: new T.Vector3() }, dOff: { value: 0 }, fxWorld: { value: 0 }, invPV: { value: new T.Matrix4() }, fxP: { value: new T.Vector2() }, fxS: { value: new T.Vector2() }, fxC: { value: new T.Vector2() }, tEdge: { value: null }, edgeK: { value: 0 }, edgeR: { value: new T.Vector2(0.28, 0.6) }, wAt: { value: new T.Vector4() }, wY: { value: 0 }, wT: { value: 0 }, cut: { value: 0 }, dimL: { value: new T.Vector4() }, dimK: { value: new T.Vector3() }, wPV: { value: new T.Matrix4() }, wIn: { value: new T.Matrix4() }, wCol: { value: new T.Vector3() } },
         vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-        fragmentShader: `uniform sampler2D tMain, tId, tDepth, tFx, tEdge; uniform vec2 res, edgeR; uniform vec3 ink, floorId; uniform float thick, near, far, dK, useDepth, isOrtho, useFx, dOff, fxWorld, edgeK; uniform mat4 invPV; uniform vec2 fxP, fxS, fxC; uniform vec4 wAt; uniform float wY, wT; uniform mat4 wPV, wIn; uniform vec3 wCol; varying vec2 vUv;
+        fragmentShader: `uniform sampler2D tMain, tId, tDepth, tFx, tEdge; uniform vec2 res, edgeR; uniform vec3 ink, floorId; uniform float thick, near, far, dK, useDepth, isOrtho, useFx, dOff, fxWorld, edgeK; uniform mat4 invPV; uniform vec2 fxP, fxS, fxC; uniform vec4 wAt; uniform float wY, wT; uniform mat4 wPV, wIn; uniform vec3 wCol; uniform float cut; uniform vec4 dimL; uniform vec3 dimK; varying vec2 vUv;
     float onFloor(vec2 uv) { return 1.0 - step(0.02, length(texture2D(tId, uv).rgb - floorId)); }
     // THE FLOOR BENT DOWN INTO A HOLE (warp, below): where this dot of floor is, which part of the floor is drawn in to it (farther out and turned), and how deep down the well it lies
     vec3 sink(vec3 c) { vec4 a = wIn * vec4(vUv * 2.0 - 1.0, -1.0, 1.0), b = wIn * vec4(vUv * 2.0 - 1.0, 1.0, 1.0); a.xyz /= a.w; b.xyz /= b.w; vec3 p = mix(a.xyz, b.xyz, (wY - a.y) / (b.y - a.y)); vec2 d = p.xz - wAt.xy; float r = length(d), u = r / wAt.z; if (u >= 1.0 || onFloor(vUv) < 0.5) return c;
@@ -38844,7 +38845,9 @@ function view3dCore(opts) {
       float k = step(0.004, length(texture2D(tId, uA).rgb - texture2D(tId, uB).rgb) + length(texture2D(tId, uC).rgb - texture2D(tId, uD).rgb));
       if (useDepth > 0.5 && length(texture2D(tId, vUv).rgb - vec3(1.0, 0.0, 1.0)) > 0.01) { float dA = lin(uA) - dOff, dB = lin(uB) - dOff, dC = lin(uC) - dOff, dD = lin(uD) - dOff; k = max(k, smoothstep(dK, dK * 2.2, (abs(dA - dB) + abs(dC - dD)) / min(min(dA, dB), min(dC, dD)))); }   // (the sentinel is an inkMask solid: no depth line inside it, its silhouette line above still stands)
       c = mix(c, ink, k); if (edgeK > 0.0) { float r = length(vUv - 0.5); c = mix(c, texture2D(tEdge, vUv).rgb, edgeK * clamp((r - edgeR.x) / (edgeR.y - edgeR.x), 0.0, 1.0)); }
-      gl_FragColor = vec4(c, 1.0); }` });
+      // DIM EVERYTHING ELSE (js/montage.js battleSpot): while an attack plays, the picture away from the line between the attacker and the one it strikes is darker and greyer, and the floor is under the two of them as well, so light shows on a pale one (dimL: the two, across and up the picture; dimK: how wide the lit part, the picture's shape, how dark)
+      if (dimK.z > 0.0) { vec2 q = vec2(vUv.x * dimK.y, vUv.y), a = vec2(dimL.x * dimK.y, dimL.y), b = vec2(dimL.z * dimK.y, dimL.w) - a; float h = clamp(dot(q - a, b) / max(dot(b, b), 0.00001), 0.0, 1.0), far = max(smoothstep(dimK.x, dimK.x * 2.1, length(q - a - b * h)), useFx * onFloor(vUv) * 0.62) * dimK.z; c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))) * vec3(0.8, 0.9, 1.15), far * 0.6) * (1.0 - far); }
+      gl_FragColor = vec4(c, cut > 0.5 ? max(texture2D(tMain, vUv).a, k) : 1.0); }` });
     const quadScene = new T.Scene(), quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.Mesh(new T.PlaneGeometry(2, 2), comp);
     quad.frustumCulled = false;
     quadScene.add(quad);
@@ -38887,6 +38890,33 @@ function view3dCore(opts) {
     }
     let warpK = 0;
     function warp(x, y, z, r, k, col, t) { warpK = Math.max(0, Math.min(1, k)); const U = comp.uniforms; U.wAt.value.set(x, z, r, 0); U.wY.value = y; U.wT.value = t; U.wCol.value.copy(col); }
+    function dim(a, b, r, k) { const U = comp.uniforms; if (!(k > 0) || !a || !b) {
+        U.dimK.value.z = 0;
+        return;
+    } U.dimL.value.set(a[0], a[1], b[0], b[1]); U.dimK.value.set(r, cssW / Math.max(1, cssH), Math.min(0.9, k)); }
+    const CUT0 = new T.Color();
+    function cutDraw(camera, dK) {
+        const bg = scene.background, sh = state.shadows, k0 = comp.uniforms.dK.value, off = comp.uniforms.dOff.value, dz = comp.uniforms.dimK.value.z, ek = edgeK;
+        scene.background = null;
+        comp.uniforms.cut.value = 1;
+        comp.uniforms.dK.value = dK || 0.01;
+        comp.uniforms.dOff.value = 0;
+        comp.uniforms.dimK.value.z = 0;
+        edgeK = 0;
+        renderer.setClearColor(CUT0, 0);
+        try {
+            draw(camera, null, { still: true });
+        }
+        finally {
+            scene.background = bg;
+            state.shadows = sh;
+            comp.uniforms.cut.value = 0;
+            comp.uniforms.dK.value = k0;
+            comp.uniforms.dOff.value = off;
+            comp.uniforms.dimK.value.z = dz;
+            edgeK = ek;
+        }
+    }
     function draw(camera, over, more) {
         const t0 = now();
         times.shadow = 0;
@@ -38901,7 +38931,7 @@ function view3dCore(opts) {
             renderer.shadowMap.enabled = state.shadows;
             back = state.shadows;
         }
-        renderer.shadowMap.needsUpdate = !!key && state.shadows && (drawn++ % 2 === 0 || back || !!opts.test || !!(more && more.fresh));
+        renderer.shadowMap.needsUpdate = !!key && state.shadows && !(more && more.still) && (drawn++ % 2 === 0 || back || !!opts.test || !!(more && more.fresh));
         if (state.ink) {
             SEE(cam);
             renderer.setRenderTarget(rtMain);
@@ -38949,6 +38979,8 @@ function view3dCore(opts) {
                 comp.uniforms.tEdge.value = rtE2.texture;
                 comp.uniforms.edgeK.value = ek;
             }
+            if (comp.uniforms.cut.value)
+                renderer.setClearColor(CUT0, 0);
             renderer.setRenderTarget(null);
             renderer.render(quadScene, quadCam);
             comp.uniforms.edgeK.value = 0;
@@ -38974,7 +39006,7 @@ function view3dCore(opts) {
     const size = () => ({ w: cssW, h: cssH, pxW, pxH });
     return { opts, state, renderer, scene, P, ctx, gl2, depthOK, SEE, mergeStill, tagInk, mergeRigid, Batch, antBody, idCol, newInk: () => ++idCount * 3, countMeshes, buildWorld, openRoom, aimLight, resize, size, draw,
         built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times, floorOK: () => !!keyIds.floor && state.ink,
-        warp, edge(k) { edgeK = k > 0 ? Math.min(1, k) : 0; },
+        warp, dim, cutDraw, edge(k) { edgeK = k > 0 ? Math.min(1, k) : 0; },
         idMat, inkU: comp.uniforms };
 }
 ;
@@ -55062,15 +55094,15 @@ function battleMarksMake(scene, liftAt) {
     };
     const GA = { streak: new T.CylinderGeometry(0.004, 0.03, 1, 5, 1, true), glow: new T.RingGeometry(0.2, 0.62, 28), core: new T.CircleGeometry(0.3, 20) };
     const aura = m => {
-        const g = new T.Group(), N = 18, S = [];
+        const g = new T.Group(), N = m.cards ? 30 : 18, S = [], W = m.cards ? 2.1 : 1;
         for (let i = 0; i < N; i++) {
-            const piv = new T.Group(), st = new T.Mesh(GA.streak, mat(m.col, 0.95, true));
+            const piv = new T.Group(), st = new T.Mesh(GA.streak, mat(m.cards && i % 3 === 0 ? '#ffffff' : m.col, 0.95, !m.cards));
             st.position.y = 0.5;
             piv.add(st);
             g.add(piv);
             S.push({ piv, st, an: i * 2.39996 + (i % 3) * 0.4, sp: 0.016 + ((i * 7) % 5) * 0.0025, ph: (i * 0.618) % 1, len: 0.45 + ((i * 5) % 7) / 7 * 0.45, r: 0.3 + ((i * 3) % 4) * 0.045 });
         }
-        const glow = new T.Mesh(GA.glow, mat(m.col, 0.5, true));
+        const glow = new T.Mesh(GA.glow, mat(m.col, m.cards ? 0.7 : 0.5, !m.cards));
         glow.rotation.x = -Math.PI / 2;
         glow.position.y = 0.03;
         g.add(glow);
@@ -55078,20 +55110,20 @@ function battleMarksMake(scene, liftAt) {
         core.rotation.x = -Math.PI / 2;
         core.position.y = 0.028;
         g.add(core);
-        return { g, col: m.col, step(m, f0, H) {
-                const h = Math.max(0.8, H * 1.2);
+        return { g, col: m.col, cards: !!m.cards, step(m, f0, H) {
+                const h = Math.max(0.8, H * 1.2) * (m.cards ? 1.35 : 1);
                 for (const s of S) {
                     const t = (f0 * s.sp + s.ph) % 1, rad = s.r + t * 0.16, L = h * s.len * (0.35 + 0.65 * Math.sin(Math.min(1, t * 1.6) * Math.PI / 2));
                     s.piv.position.set(Math.cos(s.an) * rad, t * h * 0.95, Math.sin(s.an) * rad);
                     s.piv.rotation.set(0, -s.an, 0);
                     s.piv.rotateZ(-0.16 - 0.1 * t);
-                    s.piv.scale.set(1, L, 1);
+                    s.piv.scale.set(W, L, W);
                     s.st.material.opacity = s.st.material.userData.op * Math.sin(Math.PI * Math.min(1, t * 1.15)) * (1 - t * 0.35);
                 }
                 const p = 0.8 + 0.2 * Math.sin(f0 * 0.2);
                 glow.material.opacity = glow.material.userData.op * p;
                 core.material.opacity = core.material.userData.op * p;
-                glow.scale.setScalar(1 + 0.06 * Math.sin(f0 * 0.13));
+                glow.scale.setScalar((m.cards ? 1.5 : 1) * (1 + 0.06 * Math.sin(f0 * 0.13)));
             } };
     };
     const drop = (live, u, o) => { scene.remove(o.g); o.g.traverse(x => { if (x.isMesh)
@@ -55107,7 +55139,7 @@ function battleMarksMake(scene, liftAt) {
                 if (!live || !u || !Number.isFinite(u.x) || !Number.isFinite(u.y))
                     continue;
                 let o = live.get(u);
-                if (o && (o.col !== m.col || (m.kind === 'shield' && o.perfect !== !!m.perfect))) {
+                if (o && (o.col !== m.col || (m.kind === 'shield' ? o.perfect !== !!m.perfect : o.cards !== !!m.cards))) {
                     drop(live, u, o);
                     o = null;
                 }
@@ -55173,6 +55205,172 @@ function battlePinsMake(scene, liftAt) {
         return live.size;
     }
     return { step, get size() { return live.size; } };
+}
+;
+/* view3d/impacts.js */
+function battleImpactsMake(scene, liftAt) {
+    const MOST = 6, LIFE = 30, TAU = Math.PI * 2;
+    const tex = (w, h, f) => {
+        const d = new Uint8Array(w * h * 4);
+        for (let y = 0; y < h; y++)
+            for (let x = 0; x < w; x++) {
+                const i = (y * w + x) * 4;
+                d[i] = d[i + 1] = d[i + 2] = 255;
+                d[i + 3] = Math.round(255 * Math.max(0, Math.min(1, f((x + 0.5) / w * 2 - 1, (y + 0.5) / h * 2 - 1))));
+            }
+        const t = new T.DataTexture(d, w, h, T.RGBAFormat);
+        t.magFilter = t.minFilter = T.LinearFilter;
+        t.needsUpdate = true;
+        return t;
+    };
+    const TX = {
+        glow: tex(48, 48, (x, y) => { const r = Math.hypot(x, y); return r < 1 ? Math.pow(1 - r, 1.8) : 0; }),
+        star: tex(96, 96, (x, y) => { const r = Math.hypot(x, y), a = Math.atan2(y, x), p = Math.pow(Math.abs(Math.cos(a * 4)), 5) * 0.62 + Math.pow(Math.abs(Math.cos(a * 2 + 0.4)), 14) * 0.36 + 0.2; return r < p ? Math.min(1, (p - r) * 5) : 0; }),
+        cut: tex(128, 32, (x, y) => { const w = Math.pow(1 - x * x, 0.8) * 0.85, d = Math.abs(y + 0.35 * x * x - 0.17); return x * x < 1 && d < w ? Math.min(1, (w - d) * 2.6) : 0; }),
+        ring: tex(96, 96, (x, y) => { const r = Math.hypot(x, y); return r > 0.66 && r < 1 ? Math.pow(Math.sin((r - 0.66) / 0.34 * Math.PI), 0.8) : 0; })
+    };
+    const mat = (map, op, light) => { const m = new T.MeshBasicMaterial({ map: map || null, transparent: true, opacity: op, depthWrite: false, depthTest: false, side: T.DoubleSide, blending: light ? T.AdditiveBlending : T.NormalBlending }); m.userData.noInk = true; return m; };
+    const G = { q: new T.PlaneGeometry(1, 1), shard: new T.ConeGeometry(0.5, 1, 4, 1) };
+    G.shard.translate(0, 0.5, 0);
+    const add = (g, geo, m) => { const o = new T.Mesh(geo, m); o.layers.set(2); o.renderOrder = 30; o.frustumCulled = false; o.userData.noInk = true; g.add(o); return o; };
+    const pool = [];
+    let made = 0;
+    function make() {
+        const g = new T.Group();
+        g.visible = false;
+        scene.add(g);
+        made++;
+        const o = { g, key: null, glow: add(g, G.q, mat(TX.glow, 1)), dark: add(g, G.q, mat(TX.star, 1)), star: add(g, G.q, mat(TX.star, 1)), rings: [], shards: [], cuts: [], bolts: [], core: null };
+        for (let i = 0; i < 6; i++)
+            o.cuts.push(add(g, G.q, mat(TX.cut, 1)));
+        for (let i = 0; i < 3; i++) {
+            const r = add(g, G.q, mat(TX.ring, 1));
+            r.rotation.x = -Math.PI / 2;
+            r.material.depthTest = true;
+            o.rings.push(r);
+        }
+        for (let i = 0; i < 10; i++)
+            o.shards.push(add(g, G.shard, mat(null, 0.9)));
+        for (let i = 0; i < 24; i++)
+            o.bolts.push(add(g, G.q, mat(TX.cut, 1)));
+        o.core = add(g, G.q, mat(TX.star, 1));
+        g.children.forEach((c, i) => { c.renderOrder = 30 + i * 0.01; });
+        return o;
+    }
+    const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+    const C = new T.Color(), HOT = new T.Color(), DK = new T.Color(), Z = new T.Vector3(0, 0, 1), UP = new T.Vector3(0, 1, 0), D = new T.Vector3(), Q = new T.Quaternion(), R = new T.Vector3(), U = new T.Vector3();
+    const KIND = { slashing: 'cut', piercing: 'lance', projectile: 'shot', crushing: 'crush', earthquake: 'quake' }, EL = { electric: 'bolt', ice: 'spike', metal: 'spike', rock: 'crush', ground: 'quake' };
+    function step(list, f0, cam) {
+        for (const o of pool)
+            o.seen = false;
+        let n = 0;
+        if (list)
+            for (const m of list.slice(-MOST)) {
+                const e = (f0 - m.at) / LIFE;
+                if (!(e >= 0 && e < 1))
+                    continue;
+                let o = pool.find(q => q.key === m.id) || pool.find(q => !q.key && !q.seen);
+                if (!o) {
+                    if (pool.length >= MOST)
+                        continue;
+                    pool.push(o = make());
+                }
+                o.key = m.id;
+                o.seen = true;
+                n++;
+                draw(o, m, e, cam);
+            }
+        for (const o of pool) {
+            if (!o.seen)
+                o.key = null;
+            o.g.visible = o.seen;
+        }
+        return n;
+    }
+    function draw(o, m, e, cam) {
+        const s = (0.95 + 1.25 * Math.min(1, m.k || 0)) * (m.small ? 0.7 : 1), H = Math.max(0.35, (m.h || 0.7) * 0.5), y = liftAt(m.x, m.y) + H, out = 1 - Math.pow(1 - e, 3), fade = e < 0.35 ? 1 : 1 - (e - 0.35) / 0.65, sd = m.id || 1;
+        C.copy(lin(m.col || '#ffffff'));
+        HOT.setRGB(1, 1, 1).lerp(C, 0.08);
+        DK.copy(C).multiplyScalar(0.12);
+        o.g.position.set(m.x, y, m.y);
+        R.set(1, 0, 0).applyQuaternion(cam.quaternion);
+        U.set(0, 1, 0).applyQuaternion(cam.quaternion);
+        const kind = m.type === 'elemental' || !KIND[m.type] ? EL[m.el] || 'flame' : KIND[m.type];
+        const face = (q, w, h, roll, op, col) => { q.visible = op > 0.004; q.quaternion.copy(cam.quaternion); q.rotateZ(roll); q.scale.set(w, h, 1); q.material.opacity = Math.min(1, op); q.material.color.copy(col); };
+        face(o.glow, s * (1.9 + out), s * (1.9 + out), 0, 0.8 * fade * fade, C);
+        {
+            const z = s * (1.25 + 1.35 * out), ro = hash(sd, 1) * TAU + e * 0.5, op = e < 0.3 ? 1 : Math.max(0, 1 - (e - 0.3) / 0.35);
+            face(o.dark, z * 1.16, z * 1.16, ro, op * 0.85, DK);
+            face(o.star, z, z, ro, op, C);
+        }
+        face(o.core, s * (1.15 - 0.9 * e), s * (1.15 - 0.9 * e), hash(sd, 1) * TAU + e * 0.5, e < 0.5 ? 1 : 0, HOT);
+        D.set(m.dx || 0, 0, m.dy || 0);
+        const way = D.lengthSq() > 1e-6 ? Math.atan2(D.dot(U), D.dot(R)) : 0;
+        const sweep = Math.min(1, e / 0.16), thin = e < 0.2 ? 1 : Math.max(0, 1 - (e - 0.2) / 0.45);
+        for (let j = 0; j < 6; j++) {
+            const q = o.cuts[j], i = j >> 1, hot = j & 1, on = kind === 'cut' ? i < 2 : kind === 'lance' ? i < 1 : false;
+            if (!on) {
+                q.visible = false;
+                continue;
+            }
+            const wait = kind === 'cut' && i ? 0.08 : 0, g = Math.max(0, Math.min(1, (e - wait) / 0.16)), w = hot ? 0.42 : 1;
+            if (kind === 'lance')
+                face(q, s * (hot ? 3.5 : 4.1) * sweep, s * 0.62 * w * (0.3 + 0.7 * thin), way, Math.min(1, thin * 1.6), hot ? HOT : C);
+            else
+                face(q, s * (hot ? 2.9 : 3.4) * g, s * 0.85 * w * (0.25 + 0.75 * thin), (i ? -0.72 : 0.72) + (hash(sd, 3) - 0.5) * 0.5, g > 0 ? Math.min(1, thin * 1.6) : 0, hot ? HOT : C);
+        }
+        const rings = kind === 'quake' ? 3 : kind === 'crush' ? 2 : 1;
+        for (let i = 0; i < 3; i++) {
+            const q = o.rings[i], g = Math.max(0, Math.min(1, (e - i * 0.13) / (1 - i * 0.13)));
+            q.visible = i < rings && g > 0;
+            if (!q.visible)
+                continue;
+            const r = s * (0.5 + (kind === 'quake' ? 3.6 : 2.6) * (1 - Math.pow(1 - g, 2.4)));
+            q.position.y = -H + 0.05 + i * 0.01;
+            q.scale.set(r, r, 1);
+            q.material.opacity = Math.min(1, (1 - g) * 1.5);
+            q.material.color.copy(C);
+        }
+        const shards = kind === 'bolt' ? 0 : kind === 'cut' ? 5 : kind === 'lance' ? 4 : 10;
+        for (let i = 0; i < o.shards.length; i++) {
+            const q = o.shards[i];
+            q.visible = i < shards && fade > 0.01;
+            if (!q.visible)
+                continue;
+            const a = i / shards * TAU + hash(sd, i) * 0.9, h1 = hash(sd + 7, i);
+            if (kind === 'flame') {
+                D.set(Math.cos(a) * 0.55, 0.9 + h1 * 0.7, Math.sin(a) * 0.55);
+            }
+            else if (kind === 'quake')
+                D.set(Math.cos(a) * 0.5, 1.2, Math.sin(a) * 0.5);
+            else if (kind === 'shot')
+                D.set((m.dx || 0) * 1.5 + Math.cos(a) * 0.7, 0.35 * h1, (m.dy || 0) * 1.5 + Math.sin(a) * 0.7);
+            else
+                D.set(Math.cos(a), 0.25 + 0.5 * h1, Math.sin(a));
+            D.normalize();
+            Q.setFromUnitVectors(UP, D);
+            q.quaternion.copy(Q);
+            const far = kind === 'spike' ? 0.1 : s * (0.25 + (0.8 + 0.7 * h1) * out), len = kind === 'spike' ? s * (0.95 + 0.6 * h1) * Math.min(1, e / 0.12) * (0.4 + 0.6 * fade) : s * (0.5 + 0.35 * h1) * fade, w = s * (kind === 'crush' || kind === 'quake' ? 0.2 : kind === 'spike' ? 0.19 : 0.12) * (0.5 + 0.5 * fade);
+            q.position.copy(D).multiplyScalar(far);
+            if (kind === 'quake')
+                q.position.y -= H * 0.8;
+            q.scale.set(w, len, w);
+            q.material.opacity = 0.95 * fade;
+            q.material.color.copy(i % 3 ? C : HOT);
+        }
+        const jag = Math.floor(e * LIFE / 4);
+        for (let j = 0; j < o.bolts.length; j++) {
+            const q = o.bolts[j], i = j % 12, hot = j >= 12;
+            q.visible = kind === 'bolt' && e < 0.72;
+            if (!q.visible)
+                continue;
+            const b = Math.floor(i / 4), k = i % 4, L = s * 2.1, ba = (b - 1) * 1.15 + (hash(sd + b, jag) - 0.5) * 0.7 + Math.PI / 2;
+            const pt = j => { const u = j / 4, off = j === 0 ? 0 : (hash(sd + b * 9 + j, jag + 3) - 0.5) * 0.6 * s; return [Math.cos(ba) * L * u - Math.sin(ba) * off, Math.sin(ba) * L * u + Math.cos(ba) * off]; }, p = pt(k), p2 = pt(k + 1), dx = p2[0] - p[0], dy = p2[1] - p[1];
+            q.position.set(0, 0, 0).addScaledVector(R, (p[0] + p2[0]) / 2).addScaledVector(U, (p[1] + p2[1]) / 2);
+            face(q, Math.hypot(dx, dy) * 1.35, s * (hot ? 0.15 : 0.42), Math.atan2(dy, dx), e < 0.5 ? 1 : 1 - (e - 0.5) / 0.22, hot ? HOT : C);
+        }
+    }
+    return { step, get made() { return made; }, life: LIFE };
 }
 ;
 /* view3d/evolveroom.js */
@@ -57312,8 +57510,79 @@ const GAMEVIEW = (function () {
     const FIELDS = battleFieldsMake(scene, (x, y) => GM.liftPx(x, y) / UPX, e => { if (ATT.owns(e))
         return true; const f = casterOf(e); return !!(f && ATT.covers(f.evolved)); });
     const MARKS = battleMarksMake(scene, (x, y) => GM.liftPx(x, y) / UPX);
+    const HITS = battleImpactsMake(scene, (x, y) => GM.liftPx(x, y) / UPX);
     const PINS = battlePinsMake(scene, (x, y) => GM.liftPx(x, y) / UPX), pinShown = u => shown.has(u);
     const LOOKS = statusLooksMake(scene, (x, z) => GM.liftPx(x, z) / UPX, LOW ? h => LOW.wrap(h) : null), looksMask = u => GM.statusMask(u), looksBody = u => live.get(u);
+    const SP = new T.Vector3();
+    function spotStep() {
+        const S = battling() ? GM.battleSpot : null;
+        if (!S) {
+            CORE.dim(null);
+            return;
+        }
+        const at = (q, up) => { SP.set(q.x, GM.liftPx(q.x, q.y) / UPX + up, q.y).project(cam); return [(SP.x + 1) / 2, (SP.y + 1) / 2]; }, a = at(S.a, 0.45), b = at(S.b, 0.45), c = at(S.b, 1.45);
+        CORE.dim(a, b, Math.max(0.05, Math.abs(c[1] - b[1]) * S.r), S.k);
+    }
+    const mzCam = new T.PerspectiveCamera(26, 1, 0.05, 90);
+    CORE.SEE(mzCam);
+    let mzWas = null;
+    function montage(u, o) {
+        const b = live.get(u);
+        if (!b || !b.holder || !b.holder.parent)
+            return false;
+        const h = b.holder, hid = [], was = h.visible;
+        if (mzWas !== b) {
+            mzWas = b;
+            b._mzSz = null;
+        }
+        const keep = c => { if (c === h || c.isLight || c.isCamera)
+            return; if (c.visible) {
+            hid.push(c);
+            c.visible = false;
+        } };
+        for (const c of h.parent.children)
+            keep(c);
+        if (h.parent !== scene)
+            for (const c of scene.children)
+                if (c !== h.parent)
+                    keep(c);
+        try {
+            h.visible = true;
+            if (b.job && b.B) {
+                try {
+                    if (o.act > 0) {
+                        const i = o.act * 7;
+                        b.B.update(1.0 + i * 0.06, actOf(b.job, i));
+                        for (const x of b.hidden)
+                            x.visible = false;
+                    }
+                    else
+                        pose(b, 0, (o.t || 0) * 1.3 % 8);
+                }
+                catch (e) { }
+            }
+            const sz = b._mzSz || (b._mzSz = (() => { const q = LOOKS.sizeOf(b); return { h: q.h, r: Math.max(q.h, q.hl * 2.2, q.hw * 2.2), cx: q.cx, cz: q.cz }; })()), k = h.scale.x || 1, R = sz.r * k, S = CORE.size(), asp = S.w / Math.max(1, S.h);
+            const a = h.rotation.y, c = Math.cos(a), sn = Math.sin(a), cx = h.position.x + (sz.cx * c + sz.cz * sn) * k, cz = h.position.z + (-sz.cx * sn + sz.cz * c) * k, cy = h.position.y + sz.h * k * 0.5;
+            const yaw = a - Math.PI / 2 + (o.side || 1) * (0.62 + (o.turn || 0)), low = 0.12 + (o.low || 0), d = R / (2 * Math.tan(13 * Math.PI / 180)) * 1.5 / Math.max(0.2, o.z || 1) * Math.max(1, 1 / asp);
+            mzCam.aspect = asp;
+            mzCam.near = Math.max(0.02, d * 0.1);
+            mzCam.far = d * 6;
+            mzCam.position.set(cx + Math.cos(yaw) * Math.cos(low) * d, cy + Math.sin(low) * d, cz - Math.sin(yaw) * Math.cos(low) * d);
+            mzCam.lookAt(cx, cy, cz);
+            mzCam.setViewOffset(S.w, S.h, -(o.x || 0) * S.w / 2, (o.y || 0) * S.h / 2, S.w, S.h);
+            mzCam.updateProjectionMatrix();
+            mzCam.updateMatrixWorld(true);
+            CORE.cutDraw(mzCam, 0.012);
+            stale = true;
+            snap = true;
+            return true;
+        }
+        finally {
+            for (const c of hid)
+                c.visible = true;
+            h.visible = was;
+        }
+    }
     const FAINT = 62, faints = [];
     function faintStart(u, b, f0) {
         if (!u || !u.dead || !battling() || !b.holder.visible || faints.length >= 12)
@@ -58346,6 +58615,8 @@ const GAMEVIEW = (function () {
         faintStep(f0);
         stats.fields = FIELDS.step(battling() ? GM.battleFields : null, f0, GM.meteor);
         stats.marks = MARKS.step(battling() ? GM.battleMarks : null, f0, u => { const b = live.get(u); return ((b && b.top) || 22) / UPX; }, cam);
+        stats.hits = HITS.step(battling() ? GM.battleImpacts : null, f0, cam);
+        spotStep();
         stats.ghosts = moveGhosts(battling() ? GM.movePreviews : null, f0);
         stats.pins = PINS.step(battling() ? GM.battlePins : null, pinShown);
         stats.statuses = LOOKS.step(shown, looksMask, looksBody, f0, cam, GM.comboFlashes);
@@ -58568,6 +58839,7 @@ const GAMEVIEW = (function () {
         indexStage(cv) { return view3dIndexStage({ canvas: cv, JOBS, sharp: state.sharp }); },
         titleStage(cv) { return view3dTitleStage({ canvas: cv, JOBS, sharp: state.sharp }); },
         edge(k) { CORE.edge(k); },
+        montage(u, o) { return montage(u, o); }, get hits() { return HITS; },
         gfxLow(on) { on = !!on; if (on === lowWas)
             return; lowWas = on; state.shadows = SHADOWS && !on; },
         show(on) { canvas.style.display = on ? 'block' : 'none'; if (on) {
