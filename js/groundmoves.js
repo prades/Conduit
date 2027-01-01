@@ -764,7 +764,7 @@ function groundCacheDig(s, f) {
     _gmFx({ type: "tunnelpop", by: f, who: f, x: s.at[0], y: s.at[1], color: GROUND_MOVES.col.dust, radius: 0.5, life: 26, maxLife: 26, element: "ground" });   // (the spot broken open)
     _gmCaches.dug.add(s.id); _gmCaches.felt = null;
     const lab = typeof energyLabel === "function" ? energyLabel(el) : el, col = typeof energyColor === "function" ? energyColor(el) : GROUND_MOVES.col.dust;
-    _gmWord({ x: s.at[0], y: s.at[1] }, "DUG UP: +" + n + " " + lab + " ENERGY", col);
+    _gmWord({ x: s.at[0], y: s.at[1] }, "DUG UP: +" + n + " " + lab + " ENERGY", col); newCardWon(deckKeyEnergy(el), n, "DUG UP");   // (its screen: js/newcards.js)
     if (typeof facilitySaveWrite === "function") facilitySaveWrite();   // (once only: kept at once)
     return true;
 }

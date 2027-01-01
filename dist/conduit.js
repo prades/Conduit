@@ -14650,7 +14650,7 @@ function repPage(i, d) {
 }
 function repNewsTick() {
     const N = _repNews;
-    if (!N || (typeof dialoguePaused === "function" && dialoguePaused()) || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn()) || (typeof cardBattleSurrenderOn === "function" && cardBattleSurrenderOn()))
+    if (!N || newCardsWaiting() || cardsPanelOpen || (typeof dialoguePaused === "function" && dialoguePaused()) || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn()) || (typeof cardBattleSurrenderOn === "function" && cardBattleSurrenderOn()))
         return false;
     _repNews = null;
     repNewsShow(N);
@@ -14797,7 +14797,7 @@ function gearPage(first) {
         w.appendChild(_repEl("b", "", equipCard(got.id).name));
         w.appendChild(_repEl("span", "", "It is in your cards, under GEAR."));
         if (typeof equipNowOpen === "function")
-            bar.appendChild(_gearBtn("gp-go", "PUT IT ON SOMEONE", () => equipNowOpen(got.id)));
+            bar.appendChild(_gearBtn("gp-go", "EQUIP NOW", () => equipNowOpen(got.id)));
     }
     else if (sel) {
         const n = L.length - 1;
@@ -23220,6 +23220,8 @@ function packOpenWarm() { if (typeof Image === "undefined" || typeof IMG_PACKS =
 function packOpenCan(rv) {
     if (typeof glassOn !== "function" || !glassOn() || typeof Element === "undefined" || !Element.prototype || typeof Element.prototype.animate !== "function" || typeof Animation === "undefined" || !("finished" in Animation.prototype) || typeof Promise === "undefined")
         return false;
+    if (rv.got)
+        return rv.got.length > 0;
     if (!packHasArt(rv.pack) || !(rv.ids.length || (_poTwo(rv) && (rv.energy || []).length)))
         return false;
     return rv.ids.every(id => typeof equipPackIsTactic === "function" && equipPackIsTactic(id)) && (!(rv.energy || []).length || (typeof energySacrificeOn === "function" && energySacrificeOn()));
@@ -23373,6 +23375,7 @@ function _poChip(P, el, n) {
         k.firstChild.appendChild(_poFace(c, ""));
         k.children[1].textContent = "×" + n;
         k.children[2].textContent = energyLabel(el);
+        k._n = n;
         k._c = _cdKindCol(c);
         k.style.setProperty("--c", k._c);
         k.setAttribute("data-el", el);
@@ -23383,6 +23386,7 @@ function _poChip(P, el, n) {
     e.firstChild.src = typeof imgSrc === "function" ? imgSrc(src) : src;
     e.children[1].textContent = "×" + n;
     e.children[2].textContent = energyLabel(el);
+    e._n = n;
     e._c = _cdKindCol(c);
     e.style.setProperty("--c", e._c);
     e.setAttribute("data-el", el);
@@ -23505,7 +23509,7 @@ async function _poTorn(P) {
 }
 const _poWide = P => P.w > P.h * 1.05;
 function _poGrid(P, n, y0, y1, two) {
-    const O = PACK_OPEN, gap = Math.max(14, P.w * 0.02) + (two ? 26 : 0), tag = n > O.many ? 36 : two ? 74 : 50;
+    const O = PACK_OPEN, gap = Math.max(14, P.w * 0.02) + (two ? 26 : 0), tag = n > O.many ? 36 : (two ? 74 : 50) + 46;
     let b = null;
     for (let c = 1; c <= n; c++) {
         const r = Math.ceil(n / c), s = Math.min((P.w - 32 - gap * (c - 1)) / c / O.W, ((y1 - y0) / r - tag) / O.H, 0.98);
@@ -23612,7 +23616,7 @@ async function _poSpread(P, ms) {
     P.ov.classList.remove("tense");
     P.skip.classList.add("off");
     _poSay(P);
-    const O = PACK_OPEN, cards = P.cards, chips = P.chips, row = chips.length ? P.of.maker ? 124 : 78 : 0, g = _poGrid(P, cards.length, 8, P.h - 88 - row, cards.some(c => c._it.n > 1)), at = _poChipRow(P, chips, P.h - 88 - row / 2 + 2, 1), done = [];
+    const O = PACK_OPEN, cards = P.cards, chips = P.chips, use = chips.length && cards.length <= O.many ? 50 : 0, row = chips.length ? P.of.maker ? 124 : 78 : 0, g = _poGrid(P, cards.length, P.rv.got ? 64 : 8, P.h - 88 - row - use, cards.some(c => c._it.n > 1)), at = _poChipRow(P, chips, P.h - 88 - use - row / 2 + 2, 1), done = [];
     P.ov.classList.toggle("many", cards.length > O.many);
     cards.forEach((c, i) => { c.style.visibility = ""; c.style.zIndex = 5; c.classList.remove("hot"); _poFaceUp(c); _poTagOn(P, c, _poClamp(0.74 / g[i].s, 0.8, 2.2)); done.push(_poGo(P, c, g[i], ms || 520, { delay: i * 40 })); });
     chips.forEach((c, i) => done.push(_poGo(P, c, at[i], ms || 480, { delay: i * 40 })));
@@ -23650,6 +23654,14 @@ function _poEnd(P) {
         }
         B("DONE", () => _cdRevealClose(), !P.acts.firstChild);
     }
+    if (!more) {
+        const e = newCardsKeys(P).some(k => deckKeyKind(k)) ? newCardEditBtn("po-act", () => newCardsKeys(P)) : null;
+        if (e)
+            P.acts.insertBefore(e, P.acts.lastChild);
+    }
+    newCardsUnder(P);
+    if (rv.title)
+        _poSay(P, rv.title, "", 10);
     P.acts.classList.remove("off");
 }
 function _poRest(P) { const b = P.rv.box; _cdRevealQueue = []; _cdReveal = { pack: P.rv.pack, ids: [].concat.apply([], b.all.map(r => r.ids)), energy: [].concat.apply([], b.all.map(r => r.energy)), fresh: [], dupes: [], box: b, whole: true, shop: P.rv.shop }; cardsRender(true); }
@@ -23657,9 +23669,11 @@ async function _poZoom(P, c) {
     if (P.up) {
         const z = P.up;
         P.up = null;
+        newCardsLift(P, null);
         P.scrim.classList.remove("on");
         P.acts.classList.remove("off");
         P.ov.classList.toggle("many", P.cards.length > PACK_OPEN.many);
+        z._tag.style.setProperty("--ts", z._ts || "1");
         await _poGo(P, z, z._home, 220);
         z.style.zIndex = 5;
         return;
@@ -23667,12 +23681,15 @@ async function _poZoom(P, c) {
     if (!c)
         return;
     P.up = c;
+    newCardsLift(P, c);
     c._home = Object.assign({}, c._p);
+    c._ts = c._tag.style.getPropertyValue("--ts");
+    c._tag.style.setProperty("--ts", "0.8");
     c.style.zIndex = 26;
     P.scrim.classList.add("on");
     P.acts.classList.add("off");
     P.ov.classList.remove("many");
-    await _poGo(P, c, { x: P.w / 2, y: P.h / 2 - 16, s: Math.min(1.25, (P.h - 110) / PACK_OPEN.H, (P.w - 40) / PACK_OPEN.W), r: 0 }, 260);
+    await _poGo(P, c, { x: P.w / 2, y: P.h / 2 - 52, s: Math.min(1.25, (P.h - 158) / PACK_OPEN.H, (P.w - 40) / PACK_OPEN.W), r: 0 }, 260);
 }
 function _poSkip(P) {
     if (P.over || P.done || P.at === "spread")
@@ -23682,7 +23699,7 @@ function _poSkip(P) {
 }
 function _poStart(ov, rv, skip) {
     packOpenStop();
-    const pack = equipPackById(rv.pack) || EQUIP_PACK, calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches, a = PACK_OPEN.light[pack.id] || "#7fd8ff";
+    const pack = rv.got ? { id: "", name: rv.title, maker: "" } : equipPackById(rv.pack) || EQUIP_PACK, calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches, a = PACK_OPEN.light[pack.id] || "#7fd8ff";
     ov.textContent = "";
     ov.className = "cr-overlay po";
     ov.style.setProperty("--a", a);
@@ -23703,7 +23720,7 @@ function _poStart(ov, rv, skip) {
     P.skip.type = "button";
     _cdClick(P.skip, () => _poSkip(P));
     stage.appendChild(P.skip);
-    const two = _poTwo(rv), its = (two ? _poPairs : _poCards)(rv, rv.whole ? [] : _cdRevealQueue);
+    const two = !rv.got && _poTwo(rv), its = rv.got ? rv.got.map(newCardItem).filter(Boolean).sort((a, b) => b.bars - a.bars) : (two ? _poPairs : _poCards)(rv, rv.whole ? [] : _cdRevealQueue);
     if (rv.whole)
         its.sort((x, y) => y.bars - x.bars);
     const light = two ? a : _poCol(Math.max.apply(null, its.map(i => i.bars)));
@@ -23722,7 +23739,7 @@ function _poStart(ov, rv, skip) {
         P.ready = Promise.race([Promise.all(Array.from(ov.querySelectorAll("img")).filter(i => !i.complete).map(i => new Promise(ok => { i.onload = i.onerror = ok; })).concat([pack.id, "back"].map(n => { packOpenWarm(); const i = _poWarm[n]; return !i || i.complete ? 0 : new Promise(ok => { i.addEventListener("load", ok); i.addEventListener("error", ok); }); }))), new Promise(ok => setTimeout(ok, 2500))]);
         P.cards.forEach(c => { _poPut(c, { x: P.w / 2, y: P.h * 0.42, s: 0.4, o: 0 }); c.style.visibility = "hidden"; });
         P.chips.forEach(c => _poPut(c, { x: P.w / 2, y: P.h * 0.7, o: 0 }));
-        const end = skip || rv.whole;
+        const end = skip || rv.whole || rv.got;
         if (!end)
             _poPack(P, pack.id, light);
         else
@@ -23739,14 +23756,14 @@ function _poStart(ov, rv, skip) {
         Promise.resolve().then(() => { if (!P.over)
             begin(); });
     if (typeof ResizeObserver !== "undefined") {
-        P.ro = new ResizeObserver(() => {
-            if (P.over || !P.w)
+        P.ro = new ResizeObserver(() => setTimeout(() => {
+            if (P.over || !P.w || !stage.isConnected)
                 return;
             const r = stage.getBoundingClientRect();
             if (Math.abs(r.width - P.w) < P.w * 0.1 && Math.abs(r.height - P.h) < P.h * 0.15)
                 return;
             _poStart(ov, rv, P.at !== "in" && P.at !== "pack");
-        });
+        }, 0));
         P.ro.observe(stage);
     }
     return P;
@@ -23822,6 +23839,221 @@ function packOpenTap(x, y) {
     return true;
 }
 ;
+/* js/newcards.js */
+const NEW_CARDS = { settle: 40, patience: 360 };
+let _ncWon = [], _ncAt = 0, _ncMark = new Set(), _ncShop = null, _ncBought = null;
+function newCardGear(key) { return !deckKeyKind(key) && typeof equipCard === "function" && !!equipCard(key); }
+function newCardDeck() { const i = typeof decksInGame === "function" && decksInGame() ? deckInUseIndex() : -1; return deckAt(i) ? i : -1; }
+function newCardFull() { const d = deckAt(newCardDeck()); return !!d && deckCount(d) >= DECKS.size; }
+function newCardRoom(key, n) {
+    const d = deckAt(newCardDeck());
+    if (!d || !deckKeyOk(key))
+        return 0;
+    if (deckKeyKind(key) === "tactic" && tacticBanned(deckKeyId(key)) && !deckBanned(d).length)
+        return 0;
+    return Math.max(0, Math.min(n, DECKS.size - deckCount(d), deckKeyOwned(key) - deckHas(d, key)));
+}
+function _ncKeep() { if (typeof facilitySaveWrite === "function" && !(typeof cardBattleActive === "function" && cardBattleActive()))
+    facilitySaveWrite(); }
+function newCardPut(key, n) { const i = newCardDeck(), k = newCardRoom(key, n); let put = 0; while (put < k && deckAdd(i, key))
+    put++; if (put)
+    _ncKeep(); return put; }
+function newCardOut(key, n) { const i = newCardDeck(); let out = 0; while (out < n && deckRemove(i, key))
+    out++; if (out)
+    _ncKeep(); return out; }
+function newCardSays(it) {
+    if (newCardGear(it.key)) {
+        const w = typeof equipWearer === "function" ? equipWearer(it.key) : null;
+        return w ? { t: "ON " + _cpWho(w), cls: "in", do: "equip" } : { t: "EQUIP NOW", cls: "", do: "equip" };
+    }
+    if (it.in > 0)
+        return { t: "IN YOUR DECK" + (it.n > 1 && it.in < it.n ? " \u00b7 " + it.in + " OF " + it.n : ""), cls: "in", do: "out" };
+    if (deckAt(newCardDeck()) && deckKeyKind(it.key) === "tactic" && tacticBanned(deckKeyId(it.key)) && !deckBanned(deckAt(newCardDeck())).length)
+        return { t: "A DECK WITH IT IS REFUSED UPSTAIRS", cls: "note", do: "" };
+    const k = newCardRoom(it.key, it.n);
+    return k ? { t: k < it.n ? "INSERT " + k + " OF " + it.n : it.n > 1 ? "INSERT ALL " + it.n : "INSERT NOW", cls: "", do: "in" } : null;
+}
+function newCardDo(it, then) {
+    const S = newCardSays(it);
+    if (!S || !S.do)
+        return false;
+    if (S.do === "equip")
+        return equipNowOpen(it.key);
+    it.in = S.do === "in" ? newCardPut(it.key, it.n) : (newCardOut(it.key, it.in), 0);
+    if (then)
+        then();
+    return true;
+}
+function newCardBtn(it, then) {
+    const b = _cdEl("button", "nc-b");
+    b.type = "button";
+    b._nc = it;
+    b.setAttribute("data-key", it.key);
+    _cdClick(b, () => { newCardDo(it, then); newCardsFresh(); });
+    _ncSay(b);
+    return b;
+}
+function _ncSay(b) { const S = newCardSays(b._nc); b.hidden = !S; if (!S)
+    return; b.textContent = S.t; b.classList.toggle("in", S.cls === "in"); b.classList.toggle("note", S.cls === "note"); b.disabled = !S.do; if (S.do === "out")
+    b.setAttribute("aria-label", S.t + ", TAP TO TAKE IT OUT");
+else
+    b.removeAttribute("aria-label"); }
+function newCardEditBtn(cls, keys) {
+    if (newCardDeck() < 0 || (typeof circuitTutorialOn === "function" && circuitTutorialOn()))
+        return null;
+    const b = _cdEl("button", cls + " nc-edit");
+    b.type = "button";
+    b._ncEdit = cls;
+    _cdClick(b, () => newCardEdit(keys()));
+    _ncEditSay(b);
+    return b;
+}
+function _ncEditSay(b) { const d = deckAt(newCardDeck()); if (!d)
+    return; const n = deckCount(d) + " OF " + DECKS.size; if (b._ncEdit === "nc-e") {
+    b.textContent = "EDIT DECK";
+    b.appendChild(_cdEl("small", null, n));
+}
+else
+    b.textContent = "EDIT DECK \u00b7 " + n; b.classList.toggle("full", newCardFull()); }
+function newCardsFresh() { if (typeof document === "undefined" || !document.querySelectorAll)
+    return; for (const b of document.querySelectorAll(".nc-b"))
+    if (b._nc)
+        _ncSay(b); for (const b of document.querySelectorAll(".nc-edit"))
+    _ncEditSay(b); }
+function newCardEdit(keys) {
+    const i = newCardDeck();
+    if (i < 0)
+        return false;
+    const shop = cardShopIsOpen() ? { tab: _cdShopTab, big: _cdBig } : null;
+    if (typeof packOpenStop === "function")
+        packOpenStop();
+    if (!cardsOpen())
+        return false;
+    _ncMark = new Set((keys || []).filter(k => deckKeyKind(k)));
+    _ncShop = shop;
+    _ncBought = null;
+    _cdTab = "decks";
+    _cdDeckEdit = i;
+    _cdDeckFull = "coll";
+    if (typeof repPageClose === "function")
+        repPageClose();
+    cardsRender(true);
+    const c = document.querySelector("#cardsRoot .gd-cell.nc-new");
+    if (c && c.scrollIntoView)
+        c.scrollIntoView({ block: "center" });
+    return true;
+}
+function newCardMark(key, cell) { if (_ncMark.has(key)) {
+    cell.classList.add("nc-new");
+    if (deckKeyKind(key) === "tactic")
+        cell.appendChild(_cdEl("i", "nc-flag", "NEW"));
+} return cell; }
+function newCardBack() { return _ncShop && !_cdOpts.shop ? "\u25c2 BACK TO THE SHOP" : ""; }
+function newCardLeave() { const S = newCardBack() ? _ncShop : null; cardsClose(); if (S && cardShopOpen()) {
+    _cdShopTab = S.tab;
+    _cdBig = S.big;
+    cardsRender(true);
+} }
+function newCardsClosed() { _ncMark = new Set(); _ncShop = null; _ncBought = null; }
+function newCardBought(key) { if (_ncBought && _ncBought.key === key && !_ncBought.in)
+    _ncBought.n++;
+else
+    _ncBought = { key, n: 1, in: 0 }; }
+function newCardBoughtBox(key) {
+    const it = _ncBought && _ncBought.key === key ? _ncBought : null;
+    if (!it)
+        return null;
+    const box = _cdEl("div", "nc-bought");
+    box.appendChild(_cdEl("div", "nc-t", it.n > 1 ? "YOU BOUGHT " + it.n : "YOU BOUGHT IT"));
+    const row = _cdEl("div", "nc-row"), e = newCardGear(key) ? null : newCardEditBtn("nc-e", () => [key]);
+    row.appendChild(newCardBtn(it));
+    if (e)
+        row.appendChild(e);
+    box.appendChild(row);
+    return box;
+}
+const _ncOf = P => (P.cards || []).map(c => ({ e: c, key: c._it.id, n: c._it.n })).concat((P.chips || []).map(c => ({ e: c, key: deckKeyEnergy(c.getAttribute("data-el")), n: c._n || 1, chip: true })));
+function newCardsUnder(P) {
+    const many = P.cards.length > PACK_OPEN.many, top = P.stage.getBoundingClientRect().top;
+    for (const b of P.use || [])
+        b.remove();
+    P.use = [];
+    const R = P.rv || P.r || {}, used = R.used = R.used || {};
+    for (const o of _ncOf(P)) {
+        o.e._nc = used[o.key] = used[o.key] || { key: o.key, n: o.n, in: 0 };
+        if (many)
+            continue;
+        const b = newCardBtn(o.e._nc), p = o.e._p, t = o.e._tag ? o.e._tag.getBoundingClientRect() : null;
+        b.classList.add("under");
+        b.style.left = (o.chip ? p.x + o.e.offsetWidth / 2 : p.x) + "px";
+        b.style.top = (o.chip ? p.y + 32 * p.s + 7 : t && t.height ? t.bottom - top + 7 : p.y + PACK_OPEN.H * p.s / 2 + (o.n > 1 ? 66 : 42)) + "px";
+        P.stage.appendChild(b);
+        P.use.push(b);
+    }
+    newCardsFresh();
+}
+function newCardsKeys(P) { return _ncOf(P).map(o => o.key); }
+function newCardsLift(P, c) {
+    if (P.lift) {
+        P.lift.remove();
+        P.lift = null;
+    }
+    P.ov.classList.toggle("lifted", !!c);
+    if (!c)
+        return;
+    if (!c._nc)
+        c._nc = { key: c._it.id, n: c._it.n, in: 0 };
+    const bar = P.lift = _cdEl("div", "po-acts nc-lift"), e = newCardGear(c._nc.key) || (_cdRevealQueue.length && _cdReveal) ? null : newCardEditBtn("po-act", () => newCardsKeys(P));
+    bar.appendChild(newCardBtn(c._nc));
+    if (e)
+        bar.appendChild(e);
+    P.stage.appendChild(bar);
+}
+function newCardsCan() { return typeof packOpenCan === "function" && typeof cardsOpen === "function" && packOpenCan({ got: [1] }); }
+function newCardsShow(list, title) {
+    if (!newCardsCan() || !list.length)
+        return false;
+    if (!cardsOpen({ found: true }))
+        return false;
+    _cdReveal = { pack: "", ids: [], energy: [], fresh: [], dupes: [], got: list.map(x => ({ key: x.key, n: x.n || 1 })), title: title || "NEW" };
+    cardsRender(true);
+    return true;
+}
+function newCardItem(x) {
+    const gear = newCardGear(x.key), el = deckKeyKind(x.key) === "energy" ? deckKeyId(x.key) : null, c = gear ? equipCard(x.key) : el ? energyCardOf(el) : tacticCardOf(deckKeyId(x.key));
+    if (!c)
+        return null;
+    return { id: x.key, c, n: x.n, have: gear ? 1 : Math.max(x.n, deckKeyOwned(x.key)), bars: el ? 1 : equipRarityBars(c), word: el ? "ENERGY" : gear ? "GEAR" : undefined, col: el ? energyColor(el) : undefined };
+}
+function newCardWon(key, n, title) {
+    if (!newCardsCan() || (typeof circuitTutorialOn === "function" && circuitTutorialOn()) || (!newCardGear(key) && newCardDeck() < 0))
+        return false;
+    const was = _ncWon.find(x => x.key === key);
+    if (was)
+        was.n += n || 1;
+    else
+        _ncWon.push({ key, n: n || 1, title: title || "NEW" });
+    _ncAt = 0;
+    return true;
+}
+function newCardsWaiting() { return _ncWon.length > 0; }
+function newCardsReset() { _ncWon = []; _ncAt = 0; }
+function newCardsTick() {
+    if (!_ncWon.length)
+        return false;
+    const on = f => typeof f === "function" && f(), busy = on(typeof dialoguePaused === "undefined" ? 0 : dialoguePaused) || on(typeof cardBattleActive === "undefined" ? 0 : cardBattleActive) || on(typeof battleStageOn === "undefined" ? 0 : battleStageOn) || on(typeof cardBattleSurrenderOn === "undefined" ? 0 : cardBattleSurrenderOn)
+        || cardsPanelOpen || (typeof ccOpenTab !== "undefined" && !!ccOpenTab) || (typeof nrOpen !== "undefined" && nrOpen) || (typeof bjOpen !== "undefined" && bjOpen) || (typeof rlOpen !== "undefined" && rlOpen);
+    if (busy) {
+        _ncAt = 0;
+        return false;
+    }
+    if (++_ncAt < NEW_CARDS.settle || (_ncAt < NEW_CARDS.patience && typeof dialogueCurrent === "function" && dialogueCurrent()))
+        return false;
+    const L = _ncWon;
+    newCardsReset();
+    return newCardsShow(L, L[0].title);
+}
+;
 /* js/cardsui.js */
 let cardsPanelOpen = false, _cdOpts = {}, _cdSig = "", _cdTimer = 0, _cdArm = null;
 const CARDS_ARM_MS = 3000;
@@ -23880,6 +24112,7 @@ function cardsOpen(opts) {
     if (_cdOpts.start)
         _cdTab = "cards";
     root.classList.add("open");
+    root.classList.toggle("nc-over", (typeof nrOpen !== "undefined" && nrOpen) || (typeof bjOpen !== "undefined" && bjOpen));
     if (document.body)
         document.body.classList.add("cardsOpen");
     clearInterval(_cdTimer);
@@ -23898,6 +24131,7 @@ function cardsClose() {
     _cdMkVisit = false;
     if (typeof packOpenStop === "function")
         packOpenStop();
+    newCardsClosed();
     cardsPanelOpen = false;
     _cdOpts = {};
     _cdArm = null;
@@ -24396,7 +24630,8 @@ function _cdShopAct(key, mode, big) {
         return b;
     }
     const v = shopPrice(key), why = shopBuyWhyNot(key), k = "buy:" + key, armed = _cdArmed(k);
-    const b = _cdBtn(armed ? "TAP AGAIN TO BUY" : "BUY ◆" + v, why || (armed ? "◆" + v + " OF YOUR SHARDS" : eq ? (_cdForGood() ? "YOURS FOR GOOD" : equipOwns(key) ? "FOUND FOR THIS RUN" : "KEPT FOR GOOD, EVERY RUN") : kd === "energy" ? "ONE MORE FOR YOUR STOCK" : "ONE MORE FOR YOUR DECKS"), "#ffe733", _cdTwoTaps(k, () => shopBuy(key)), !!why);
+    const b = _cdBtn(armed ? "TAP AGAIN TO BUY" : "BUY ◆" + v, why || (armed ? "◆" + v + " OF YOUR SHARDS" : eq ? (_cdForGood() ? "YOURS FOR GOOD" : equipOwns(key) ? "FOUND FOR THIS RUN" : "KEPT FOR GOOD, EVERY RUN") : kd === "energy" ? "ONE MORE FOR YOUR STOCK" : "ONE MORE FOR YOUR DECKS"), "#ffe733", _cdTwoTaps(k, () => { if (shopBuy(key))
+        newCardBought(key); }), !!why);
     b.classList.add(big ? "cd-bigbtn" : "cd-price");
     if (armed)
         b.classList.add("armed");
@@ -24679,28 +24914,37 @@ function _cdGsDetail(mode) {
     cw.addEventListener("pointerup", e => { if (x0 === null)
         return; const dx = e.clientX - x0; x0 = null; if (n > 1 && Math.abs(dx) > 40)
         step(dx < 0 ? 1 : -1); });
-    pane.appendChild(cw);
+    const mid = _cdEl("div", "gs-mid");
+    mid.setAttribute("data-keep", "mid:" + key);
+    pane.appendChild(mid);
+    mid.appendChild(cw);
     {
         const w = typeof cardInfoEl2 === "function" ? cardInfoEl2(c) : null;
         if (w)
-            pane.appendChild(w);
+            mid.appendChild(w);
     }
-    pane.appendChild(_cdEl("div", "gs-hold", _cdShopHold(key, true)));
+    mid.appendChild(_cdEl("div", "gs-hold", _cdShopHold(key, true)));
     const v = shopValue(key), b = shopUsualValue(key), dir = typeof marketArrow === "function" ? marketArrow(key, v) : 0;
     if (dir)
-        pane.appendChild(_cdEl("div", "gs-move " + (dir > 0 ? "up" : "down"), (dir > 0 ? "\u25b2 UP ◆" : "\u25bc DOWN ◆") + Math.abs(v - marketSeenPrice(key)) + " SINCE YOUR LAST VISIT"));
+        mid.appendChild(_cdEl("div", "gs-move " + (dir > 0 ? "up" : "down"), (dir > 0 ? "\u25b2 UP ◆" : "\u25bc DOWN ◆") + Math.abs(v - marketSeenPrice(key)) + " SINCE YOUR LAST VISIT"));
     else if (b > 0 && v !== b)
-        pane.appendChild(_cdEl("div", "gs-move " + (v > b ? "up" : "down"), "TRADING AT ◆" + v + " · USUALLY ◆" + b));
+        mid.appendChild(_cdEl("div", "gs-move " + (v > b ? "up" : "down"), "TRADING AT ◆" + v + " · USUALLY ◆" + b));
     {
         const m = shopMaker(key), off = mode === "buy" ? shopOff(m) : 0;
         if (off)
-            pane.appendChild(_cdEl("div", "gs-move rep", off + "% OFF · YOU ARE LEVEL " + repLevel(m) + " WITH " + CARD_MAKERS[m].name.toUpperCase()));
+            mid.appendChild(_cdEl("div", "gs-move rep", off + "% OFF · YOU ARE LEVEL " + repLevel(m) + " WITH " + CARD_MAKERS[m].name.toUpperCase()));
     }
     const act = _cdShopAct(key, mode, true);
     act.classList.add("gs-buy");
     if (mode === "sell")
         act.classList.add("sell");
-    pane.appendChild(act);
+    {
+        const foot = _cdEl("div", "nc-foot"), got = mode === "buy" ? newCardBoughtBox(key) : null;
+        if (got)
+            foot.appendChild(got);
+        foot.appendChild(act);
+        pane.appendChild(foot);
+    }
     return pane;
 }
 function _cdGsPacks(body) {
@@ -25361,6 +25605,7 @@ function cardsRender(force) {
         root.classList.toggle("cd-gshop", _cdGlassShop());
         root.classList.toggle("cd-gdeck", _cdGlassDeck());
         root.classList.toggle("cd-gcards", _cdGlassCards());
+        root.classList.toggle("nc-marks", _ncMark.size > 0);
     }
     const owned = equipOwnedList().length, all = Object.values(equipCards()), start = !!_cdOpts.start, mine = _cdOwnedCards(), tac = _cdCollTactics(), tacMine = tac.filter(c => tacticOwned(c.tacticId) > 0);
     const head = _cdEl("div", "cd-head"), tb = _cdEl("div", "cd-titlebox");
@@ -25381,8 +25626,8 @@ function cardsRender(force) {
     }
     sb.appendChild(_cdEl("div", "cd-sh-c", _cdOpts.shop ? "YOUR SHARDS · EVERYTHING HERE IS PAID IN SHARDS" : _cdForGood() ? "YOUR SHARDS" : "YOUR SHARDS · A CARD COSTS ◆" + EQUIP.unlockCost));
     head.appendChild(sb);
-    const x = _cdEl("button", "cd-close", start ? "START THE RUN ▸" : "✕ CLOSE");
-    _cdClick(x, cardsClose);
+    const x = _cdEl("button", "cd-close", start ? "START THE RUN ▸" : newCardBack() || "✕ CLOSE");
+    _cdClick(x, newCardLeave);
     head.appendChild(x);
     root.appendChild(head);
     root.appendChild(_cdTabs(mine.length + tacMine.length));
@@ -25437,6 +25682,11 @@ function cardsRender(force) {
     root.appendChild(body);
     body.scrollTop = keep;
     root._tab = pane;
+    {
+        const det = root.querySelector ? root.querySelector(".gs-detail") : null, b = root.querySelector ? root.querySelector(".cd-body") : null;
+        if (det && b && b.clientHeight > 300)
+            det.style.maxHeight = b.clientHeight + "px";
+    }
     if (root.querySelectorAll)
         Array.prototype.forEach.call(root.querySelectorAll("[data-keep]"), e => { const k = e.getAttribute("data-keep"); if (k in keepS)
             e.scrollTop = keepS[k]; });
@@ -25627,7 +25877,7 @@ function _cdGdChips(i, d) {
         c.appendChild(minus);
         c.appendChild(mid);
         c.appendChild(plus);
-        g.appendChild(c);
+        g.appendChild(newCardMark(key, c));
     }
     if (!g.children.length)
         g.appendChild(_cdEl("div", "gd-none", "NO ENERGY CHIPS IN YOUR STOCK \u00b7 PACKS AND THE WORLD BRING THEM"));
@@ -25673,7 +25923,7 @@ function _cdGdCell(d, id) {
             pips.appendChild(_cdEl("i", p >= own ? "short" : p < k ? "on" : ""));
     pips.appendChild(_cdEl("span", null, k > own ? (k - own) + " NOT OWNED NOW" : k >= own ? "ALL " + own + " IN" : k + " OF " + own + " IN"));
     c.appendChild(pips);
-    return c;
+    return newCardMark(key, c);
 }
 function _cdGdStack(d, id) {
     const key = deckKeyTactic(id), n = deckHas(d, key), own = tacticOwned(id), c = _cdEl("div", "gd-cell gd-stack" + (n > own ? " short" : ""));
@@ -26423,6 +26673,7 @@ function equipNowClose() {
             root.classList.remove("open");
         root.textContent = "";
     }
+    newCardsFresh();
 }
 function _ceWho(c) {
     if (c.kind === "player")
@@ -26569,7 +26820,16 @@ function _ceRender(root, first) {
     pic.classList.add("ce-card");
     if (en)
         pic.classList.remove("locked");
-    head.appendChild(pic);
+    {
+        const big = typeof glassOn === "function" && glassOn() && !en ? _cdCard(c, "") : null, art = big && big.querySelector ? big.querySelector(".cd-art") : null;
+        if (art) {
+            const h = _cdEl("span", "ce-big");
+            h.appendChild(art);
+            head.appendChild(h);
+        }
+        else
+            head.appendChild(pic);
+    }
     hl.appendChild(_cdEl("div", "cp-title", "EQUIP NOW · " + c.name));
     hl.appendChild(_cdEl("div", "cp-sub", en ? "ENERGY CHIP · YOU HOLD " + energyCount(c.el) + " · " + c.text : equipKindLabel(c) + " · " + equipShortText(c)));
     const who = _ceWho(c), n = who.length;
@@ -52573,6 +52833,7 @@ function groundCacheDig(s, f) {
     _gmCaches.felt = null;
     const lab = typeof energyLabel === "function" ? energyLabel(el) : el, col = typeof energyColor === "function" ? energyColor(el) : GROUND_MOVES.col.dust;
     _gmWord({ x: s.at[0], y: s.at[1] }, "DUG UP: +" + n + " " + lab + " ENERGY", col);
+    newCardWon(deckKeyEnergy(el), n, "DUG UP");
     if (typeof facilitySaveWrite === "function")
         facilitySaveWrite();
     return true;
@@ -62948,7 +63209,8 @@ function _bjShelfBody() {
         c.appendChild(_bjEl("div", "bj-scn", d.name));
         c.appendChild(_bjEl("div", "bj-scf", _bjPlain(d.face)));
         c.appendChild(_bjEl("div", "bj-scc", (d.team ? cost + " ENERGY FROM YOUR HAND" : cost + " ENERGY") + " · YOU OWN " + (typeof tacticOwned === "function" ? tacticOwned(id) : 0)));
-        c.appendChild(_bjBtn("BUY · " + CASINO_SHELF.price, () => { const r = casinoBuy(id); _bjShelfSay = r.ok ? d.name + " IS YOURS · PUT IT IN A DECK" : r.why; }, casinoCredits < CASINO_SHELF.price));
+        c.appendChild(_bjBtn("BUY · " + CASINO_SHELF.price, () => { const r = casinoBuy(id); _bjShelfSay = r.ok ? d.name + " IS YOURS · PUT IT IN A DECK" : r.why; if (r.ok)
+            newCardsShow([{ key: deckKeyTactic(id) }], "YOURS"); }, casinoCredits < CASINO_SHELF.price));
         row.appendChild(c);
     }
     box.appendChild(row);
@@ -75078,6 +75340,7 @@ function circuitTick() {
     if (typeof repNewsTick === "function")
         repNewsTick();
     _ciNotesTick();
+    newCardsTick();
     if (typeof mudpupTick === "function")
         mudpupTick();
     const A = _ci.active;
@@ -75338,6 +75601,8 @@ function circuitWardPrize(r) {
     if (!c || (typeof equipWardReady === "function" && !equipWardReady(c)) || typeof equipGrant !== "function")
         return null;
     equipGrant(id);
+    if (newCardWon(id, 1, "YOU WON"))
+        return id;
     if (typeof floatingTexts !== "undefined")
         floatingTexts.push({ world: true, x: r.x, y: r.y + 0.6, text: "AND " + c.name + "!", color: circuitColour(r.def.style), life: 130, vy: -0.03 });
     return id;
@@ -75528,7 +75793,8 @@ function circuitWon(r, U) {
     const S = circuitStageOf(r), out = { stage: S, shards: circuitArenaIs(r) ? circuitArenaWon(r) : _ciSoloWon(r), energy: null, card: null }, el = r.def.style;
     if (typeof energyAdd === "function" && energyAdd(el, CIRCUIT.energy.n)) {
         out.energy = el;
-        _ciNotice("+" + CIRCUIT.energy.n + " " + (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY CARD", r.col, 68);
+        if (!newCardWon(deckKeyEnergy(el), CIRCUIT.energy.n, "YOU WON"))
+            _ciNotice("+" + CIRCUIT.energy.n + " " + (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY CARD", r.col, 68);
         const L = CIRCUIT.lines[r.id], t = L && (r._waterJustUnlocked && L.unlock ? L.unlock : L.energy);
         r._waterJustUnlocked = false;
         if (t && typeof dialogueSay === "function" && !(typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r)))
@@ -75539,7 +75805,8 @@ function circuitWon(r, U) {
         _ci.rec.prize[k] = 1;
         out.card = id;
         const C = typeof tacticDef === "function" ? tacticDef(id) : null;
-        _ciNotice("A CARD FOR STAGE " + S + " \u00b7 " + (C ? C.name : String(id).toUpperCase()), "#d9b8ff", 102);
+        if (!newCardWon(deckKeyTactic(id), 1, "YOU WON"))
+            _ciNotice("A CARD FOR STAGE " + S + " \u00b7 " + (C ? C.name : String(id).toUpperCase()), "#d9b8ff", 102);
     }
     return out;
 }
@@ -81826,14 +82093,15 @@ async function _nrDeal(P, ms) {
         b[1].textContent = W[1];
         ad.querySelector(".nr-flat").textContent = "THANK YOU.";
     }
-    const top = mh + 30, g = _poGrid(P, P.cards.length, top, P.h - 170), done = [];
+    const top = mh + 30, g = _poGrid(P, P.cards.length, top, P.h - 216), done = [];
     P.can.classList.add("gone");
     P.stage.appendChild(man);
     if (man.animate && !P.calm)
         man.animate([{ transform: "translate(-50%,-130%) rotate(-8deg)" }, { transform: "translate(-50%,0) rotate(-2deg)" }], { duration: 480, easing: "cubic-bezier(.2,1.5,.4,1)" });
     P.cards.forEach((c, i) => done.push(_poGo(P, c, { x: P.w / 2 + (i - (P.cards.length - 1) / 2) * P.w * 0.17, y: P.h * 0.2, s: 0.4, o: 1, r: (i - 1.5) * 16 }, ms * 0.7, { delay: P.calm ? 0 : i * 70 }).then(() => _poGo(P, c, g[i], ms, { easing: "cubic-bezier(.3,1.35,.5,1)" })).then(() => { _poTagOn(P, c, _poClamp(0.74 / g[i].s, 0.8, 2.2)); _poShine(P, c); const n = c._it.bars; _poSpark(P, g[i].x, g[i].y, 6 + (n - 1) * 26, [_poCol(n), "#ffffff"], { v: 160 + n * 160, sx: 340 * g[i].s * 0.4, sy: 476 * g[i].s * 0.4 }); if (n >= PACK_OPEN.hot)
         _poWave(P, g[i].x, g[i].y, _poCol(n)); })));
-    const at = _poChipRow(P, [chip], P.h - 118, 0.95)[0];
+    const at = _poChipRow(P, [chip], P.h - 164, 0.95)[0];
+    P.chips = [chip];
     done.push(_poGo(P, chip, at, ms * 1.4));
     await Promise.all(done);
     clearTimeout(P.guard);
@@ -81851,7 +82119,13 @@ async function _nrDeal(P, ms) {
         if (typeof shardMarks === "function")
             shardMarks(b);
     }
+    {
+        const e = newCardEditBtn("po-act", () => newCardsKeys(P));
+        if (e)
+            P.acts.appendChild(e);
+    }
     P.acts.appendChild(_nrB("po-act" + (why ? " main" : ""), "DONE", _nrCanDone));
+    newCardsUnder(P);
     P.acts.classList.remove("off");
 }
 function _nrStyle() {
@@ -95202,6 +95476,7 @@ function sqCardBuy(id) {
     const c = equipCard(id);
     shardCount -= SIDEQUEST.cardPrice;
     equipGrant(id);
+    newCardWon(id, 1, "YOURS");
     const msg = c.name + " — ◆" + SIDEQUEST.cardPrice + ". KEPT FOR GOOD: YOUR SLOTS CAN TAKE IT NOW";
     if (typeof invSay === "function")
         invSay(msg, true);

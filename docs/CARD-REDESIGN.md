@@ -219,7 +219,7 @@ Passed over: HONEYBANE healing with its poison, and all poison landing at once; 
 **As built:**
 - **The sponsor's page** shows what the next level gives, three small tiles under the three challenges; a tap says what one does.
 - **A level reached** says so on the card after the battle, with PICK YOUR GEAR, which stays up until tapped. The deck's SPONSOR box shows PICK YOUR GEAR too, until the pick is made.
-- **The pick:** the three cards at full size. Tap one: it is lit, the others dim, and the bar says THE OTHER TWO ARE GONE FOR GOOD. TAKE IT, or LATER. Then PUT IT ON SOMEONE.
+- **The pick:** the three cards at full size. Tap one: it is lit, the others dim, and the bar says THE OTHER TWO ARE GONE FOR GOOD. TAKE IT, or LATER. Then EQUIP NOW (it said PUT IT ON SOMEONE till build `2027-01-01g`: `UI-STYLE.md`, "A new card, used right away").
 - **The three are rolled once** and kept with the save, so leaving the page does not deal others. No pick in a battle.
 - **The collection** says where each piece you do not have comes from: a company, a robot, the card shop, or GONE.
 - **The card shop** opens on CARDS; its GEAR tab holds OFFBRAND's five and a line saying where the rest comes from.

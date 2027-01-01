@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — Wherever a card or a piece of gear is gotten, it can be used right there
+- **The owner:** "I need every single time you get a new card or a piece of equipment. There's a few places like in the shop when you open a pack when you win a battle when you also gotta take a look, I need to need it to be like equipped now or edit deck and or insert now if the deck is empty".
+- **Built as:** EQUIP NOW for gear; INSERT NOW for a deck's card while the deck in use has an empty place; EDIT DECK always. What a battle won has a screen of its own instead of words over the floor.
+- **Read by the agent:** "if the deck is empty" as "has an empty place" (fewer than 30). **The agent's, provisional:** nothing is put in by itself; a banned card says why it is not put in.
+- **Supersedes** PUT IT ON SOMEONE at the sponsor's gear pick, and a win's cards told only in floating words. `UI-STYLE.md`, "A new card, used right away"; build `2027-01-01g`, branch `claude/friendly-thompson-w581x0`.
+
 ### 2026-12-29 — Eighteen new pieces of gear, so that every company offers three at every level
 - **The owner:** "Sure go ahead" (to drafting them); of the drafts, by question box: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
 - **Supersedes** the equip cards' rework where it made FLUX CELL into LONG STRIDE, BEDROCK MATRIX into SURE FOOTING and gave VORTEX CORE a pull (`EQUIP-CARDS-REWORK.md` §3.1, never built): each is a piece of its own.

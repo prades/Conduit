@@ -4,6 +4,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `2027-01-01g` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01d`; not on main) · A NEW CARD, USED RIGHT AWAY: EQUIP NOW, INSERT NOW, EDIT DECK
+- **The owner:** "I need every single time you get a new card or a piece of equipment. There's a few places like in the shop when you open a pack when you win a battle when you also gotta take a look, I need to need it to be like equipped now or edit deck and or insert now if the deck is empty".
+- **Gear has EQUIP NOW; a card or an energy card has INSERT NOW** while your deck has an empty place, then IN YOUR DECK (a tap takes it out again); **EDIT DECK** is beside them with what the deck holds, and opens it with the new cards marked NEW.
+- **Where:** a pack's end and a whole box, a card bought in the shop, a can of NO REFUNDS's, the sponsor's gear pick.
+- **What you won now has a screen:** a won battle's energy card, prize card and ward were words over the floor; so were DUST FEELER's finds. The casino's cards have it too.
+- **The shop:** BUY is always in sight; only the card and its words scroll. EQUIP NOW's pop-out is in glass.
+- **Fixed, in the game since the packs of `2026-11-17yo`:** turning the iPad with a pack open brought up the red crash page.
+- **The agent's, PROVISIONAL:** "if the deck is empty" read as "has an empty place"; the words, sizes and waits; a banned card is not put in for you (`UI-STYLE.md`, "A new card, used right away").
+- **Files:** `js/newcards.js` (new), `js/packopen.js`, `js/cardsui.js`, `js/circuit.js`, `js/norefunds.js`, `js/casino.js`, `js/sidequest.js`, `js/groundmoves.js`, `js/gear.js`, `js/reputation.js`, `game.html`; `tests/newcards.js` (new), `tests/packopen.js`, `tests/norefunds.js`, `tests/run.js`.
+- **Verified:** `newcards` (new: the rules; every place that gives a card; the players' game in a real browser), `packopen`, `norefunds`. **Not verified:** on an iPad.
+
 ### Build `2027-01-01d` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01c`; it was `2026-12-29ag`, then `2027-01-01b`, on the branch, names other builds have since used; on main on the owner's "Push", 2027-01-01) · EIGHTEEN NEW PIECES OF GEAR
 - **The owner:** "Sure go ahead" (to drafting gear for the three companies short of it), then of the drafts: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
 - **ELSEWHERE:** LONG STRIDE, SURE FOOTING, RELAY, RUNNING START, HARD TO FIND, RETURN RECEIPT, SPECIAL PICKUP (FLUX only), BODYGUARD, RETURN TO SENDER, NO SHOW.
