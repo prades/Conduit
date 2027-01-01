@@ -12,6 +12,9 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — The scene behind a card played: its element, with its play style moving over it
+The owner asked for backgrounds by element or play style; of seventeen drafts "Build them all"; of a card with both "Mix the two" (over "Element first", the agent's recommendation, and "Play style first"). `BATTLE-LOOK.md` §14a. Build `2027-01-01j`.
+
 ### 2027-01-01 — Whoever plays a card rises before it, until a tap
 The owner, by question box and of two filmed drafts: "You and every rival"; "Keep the rules, show it for all" (SETUP, TEAM and ACTION cards); "make them play until tap anywhere"; the player shows his undercarriage, his own face, his wires in their own shape only faster, then stands head forward. "It looks great." It replaces the creature's montage for SETUP cards. Specification: `BATTLE-LOOK.md` §14. Build `2027-01-01i`.
 

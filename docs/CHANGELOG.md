@@ -4,6 +4,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `2027-01-01j` · branch `claude/element-chart` (over main's `2027-01-01i`; to main on the owner's "Build them all", 2027-01-01)
+
+**A scene behind every card played.** The card's element is the scene (flames, slime, waves, blossom and so on, eleven) and its play style is what moves over it (crosses for HEAL, chevrons for MOVE, confetti for TEAM and so on, eight); a card with no element has its play style's own scene (`js/cardscene.js`, `docs/BATTLE-LOOK.md` §14a). The card's flash waits a moment for its picture if it has not arrived.
+
 ### Build `2027-01-01i` · branch `claude/element-chart` (over main's `2027-01-01f`; to main on the owner's "It looks great, dude just go ahead and push that", 2027-01-01)
 
 **A card played, and who plays it.**

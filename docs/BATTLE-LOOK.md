@@ -285,3 +285,11 @@ The drafts (2026-11-11) were made in the real game in a test browser. The look w
 - **No rule changes:** the game stands still under it. Not shown while a round is skipped, nor with reduced motion on; `?montage=off` turns it off.
 
 **The agent's, provisional:** every time, angle and size, and all eleven rivals' poses. Only the style is a nod: no name, mark, frame or character of another game is used. **Tests:** `tests/cardplay.js`. **Not known:** how smooth it is on a real iPad; whether a tap for every ACTION card of a long battle is too many.
+
+### 14a. The scene behind it (the owner, 2027-01-01; **Implemented**, build `2027-01-01j`, to main on the owner's "Build them all")
+
+**The owner:** "we're gonna have different backgrounds that will be associated with the different elements or the different types of play style". Of seventeen drafts (a question box): **"Build them all"**; of a card with both an element and a play style: **"Mix the two"**.
+
+**What is built** (`js/cardscene.js`): the card's **element is the scene** (FIRE flames, ELECTRIC bolts, ICE spikes, TOXIC slime, FLUX a tunnel, CORE hexes, BLOOM blossom, WATER waves, GROUND cracked layers, ROCK slabs, METAL plates) and its **play style is what moves over it** (ATTACK streaks, BLOCK rings, MOVE chevrons, HARVEST gold hexes, HEAL crosses, STATUS drops and swirls, SUPPLY arrows, TEAM confetti). No element: the play style's own scene (ATTACK cuts, BLOCK shields, HARVEST wheat, HEAL a pulse line, SUPPLY cards, TEAM a stadium). No play style (most RESONANCE cards): the element's own pieces (embers, bubbles, petals). A card of two play styles moves its first. A rival's is mirrored.
+- Drawn by code, no picture to fetch: a scene is painted once as the card is played, its pieces once, slid or turned each frame. The card's flash waits up to 0.9 s for the card's own picture to arrive.
+- **The agent's, provisional:** every drawing as the owner saw it, its speeds, and MOVE's and STATUS's pieces, drawn after the drafts (every MOVE or STATUS card has an element, so neither has a scene of its own). **Tests:** `tests/cardplay.js`.
