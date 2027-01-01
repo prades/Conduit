@@ -933,6 +933,29 @@ The owner, 2027-01-01: "easier to understand who is going first in the battle an
 - **As the round plays out** the one acting is the big one, and those who have gone are faded.
 - **Code:** `js/battleui.js` `_uniOrder`, `js/cardbattle.js` `cardBattleRoundOrder`. **Tests:** `tests/setupphase.js`, `tests/montage.js`.
 
+### The hand two ways, bigger tiles, and the battle that explains itself (**Implemented**, build `2027-01-01s`; the uniform battle screen)
+
+**How it was asked** (2027-01-01): four drawn questions, which the owner ticked and wrote on, then question boxes.
+
+**A picked creature's hand, two ways** (`js/battleui.js` `UNI_VIEW`, `uniHandSplit`, `uniHandPlace`; both drawings circled, "SWITCH VIEWER" written between them; "A: the layout"; first seen "Side stack"):
+- **The side stack:** the creature's own cards open, whole and one size; your deck's cards in a small stack at the right, tagged YOUR DECK and how many. A tap on the stack trades the two (ITS CARDS then); a drag still takes a card straight off it.
+- **Two rows:** the creature's own cards in front, your deck's behind them, their tops showing; a tap raises one.
+- **SWITCH** goes between them, and the one you used last is kept in the browser (`conduit_fp_handview`). It is a picture with no word: two cards trading places (`img/attack/switch.webp`, a steel emblem from `../design/battle/attack-emblems/`), over the first card. The owner, of the first one, which said SWITCH: "Please make it just an icon and make it recognizable".
+- **When a card asks for one of your deck's cards** (to burn, ice, give, discard or forge), those come to the front by themselves, whole, in either layout, till it is picked; their buttons are 42 points tall before the card's own size (the agent's, provisional).
+- **With an enemy's card open** the hand is no higher than that card's foot; the card keeps its height.
+- **No TEAM, RESONANCE or SETUP card in a picked creature's hand** (`js/cardfan.js` `_cfWholeSquads`; the owner: "You should not have cards like team cards or residence cards or cards that would be played during the set up phase"). They are the whole side's: with nobody picked they are in the hand as before. In a battle with no SETUP (the tutorial's taught ones) such a card is its follower's to play, and stays.
+
+**Bigger tiles** (`UNI_ZOOM`, `uniZoom()`, `--uz` in `../game.html`; "Bigger tiles, everything grows"): your tiles, the bank and the enemy's column up to 1.22 of their size, as far as there is room above the buttons and beside the turn bar. With an iPad upright the turn bar stands beside the log (`body.uni-tall`).
+
+**The ? button** (`js/battleguide.js`; "Tap ? and the screen explains itself"; "A: all at once"): by BATTLE LOG, on your turn. The screen dims and a short label points at each part, none over another; one tap anywhere closes them. With a creature picked they are that screen's: ITS CARDS, SWITCH, YOUR DECK.
+
+**First-time tips** ("A small tip, the first time something new happens"; "Play a short clip"): a small card with a line to the thing, GOT IT and SHOW ME, a few seconds of the game over and over with no sound, then BACK TO THE BATTLE. Each comes once, kept in the browser (`conduit_fp_battletips`).
+- Tips for: SETUP, the two layouts, each status (SOAKED's says to hit it with a teammate's electric or ice), the bank, an Instinct level, an Ultimate that is ready.
+- The clips are the real game, recorded (`../video/tips/`, 14 of 80 to 600 KB), fetched only when SHOW ME is tapped.
+- **The agent's, provisional:** which things have a tip and their words; one tip a round at most; none while the Circuit's tutorial is teaching.
+
+**Tests:** `tests/battleguide.js`. **Not tried on a real iPad.**
+
 ## What you drag in a battle: the spark ball, the creature itself, the tile under the finger (2026-12-26; build `2026-11-17xn`; the uniform battle screen)
 - **THE SPARK BALL.** The owner, of the small card under the finger: "This part should not be a card because it ends up being two big and covers up a lot so what I'd like is to have like it turned into a kind of translucent digital ball spark Sparky"; of four ways to write its name on it (`../design/ui/spark-ball-options.jpg`): "I like D here though wrapped around style".
   - A dragged card is a see-through ball in its element's colour, sparks round it, its picture inside and its name wrapped round its side. An attack's picture is its element, or its damage kind when it is physical; a tactic card's is its product; energy's its crystal; MOVE's and BLOCK's their signs. What letting go does (HITS NOW, OUT OF ITS REACH) and the cost stand over it, smaller than they were.

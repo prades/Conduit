@@ -740,7 +740,7 @@ function _caHeld() {
 // A PICKED CREATURE'S CARDS ARE WHAT IT CAN DO (the owner, 2027-01-01: "Whenever you're selecting or have a creature selected and you're looking through it's attack. You should not have cards like team cards or
 // residence cards or cards that would be played during the set up phase"): TEAM cards, RESONANCE cards and every card of SETUP are out of its hand, marked to DISCARD or not. They are in the hand with nobody picked,
 // where they are played from. (FEED THE FIRE's and ON ICE's picks still show every card: any of them can be burnt.)
-function _cfWholeSquads(s) { if (s.dataset.kind === "team") return true; const C = s.dataset.kind === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[s.dataset.id] : null; return !!C && !!(C.team || C.res || (typeof cardSetupCard === "function" && cardSetupCard(C))); }
+function _cfWholeSquads(s) { if (s.dataset.kind === "team") return true; const C = s.dataset.kind === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[s.dataset.id] : null; return !!C && !!(C.team || C.res || (typeof cardSetupCard === "function" && cardSetupCard(C) && cardSetupOn())); }
 function _cfMayPlay(f, kind, id, live, list) {
     if (!f || (kind !== "chance" && kind !== "block") || typeof cardBattleCards !== "function") return false;
     const C = kind === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[id] : null, need = !!C && (!!C.target || !!C.attack);

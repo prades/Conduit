@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — The battle's hand two ways, bigger tiles, the ? button and first-time tips
+- **Decided by ticked drawings and question boxes:** both drawn hands kept, with SWITCH between them, the side stack first and the last one used remembered; "Bigger tiles, everything grows"; "Tap ? and the screen explains itself", all the labels at once; "A small tip, the first time something new happens", its SHOW ME a short clip.
+- **By word:** SWITCH a picture with no word on it; no TEAM, RESONANCE or SETUP card in a picked creature's hand.
+- **Status:** implemented in build `2027-01-01s`, on its branch. `UI-STYLE.md`, The hand two ways, bigger tiles, and the battle that explains itself.
+
 ### 2027-01-01 — Combos and jobs that pay energy: one way for each element
 - **Decided by question boxes:** three elements finish a teammate's status (ELECTRIC and ICE on SOAKED, METAL on SLOWED: 1 energy and +25%, the status used up); four work the discard piles (TOXIC, ROCK, FIRE, WATER); four harvest (BLOOM, GROUND, CORE, FLUX). A job pays "Only the energy", once a round. The robots too.
 - **GROUND must be hit too** (the agent's proposal after it measured 65% for standing still; the owner, 2027-01-01: "Sure"). Build `2027-01-01m`.

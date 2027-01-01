@@ -4,6 +4,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `2027-01-01s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01p`; not on main) · THE HAND TWO WAYS, BIGGER TILES, AND A BATTLE THAT EXPLAINS ITSELF
+- **A picked creature's hand, two ways:** its own cards open with your deck in a small stack at the side, or two rows. A picture button over the first card goes between them, and the last one used is kept (the owner: "Side stack" first; "Please make it just an icon and make it recognizable").
+- **No TEAM, RESONANCE or SETUP card** in a picked creature's hand (the owner). In SETUP it held all three kinds.
+- **Bigger tiles:** yours, the bank and the enemy's, up to 1.22 of their size ("Bigger tiles, everything grows").
+- **The ? button:** a tap labels every part of the screen at once; a tap anywhere closes them.
+- **First-time tips:** a small card the first time a thing happens, GOT IT and SHOW ME, a few seconds of the real game. One a round at most, each once.
+- **A card that asks for one of yours** (to burn, ice, give, discard or forge) brings your deck's cards to the front by itself, its buttons big enough for a finger.
+- **With an enemy's card open** the hand stays under it, in either layout.
+- **Fixed:** the DECKS tab said "0 OF 130 CARDS YOURS" with a deck full of cards: it counts your deck cards as the other tabs do. The Bible said a deck holds no energy cards.
+- **Files:** `js/battleguide.js` (new), `js/battleui.js`, `js/cardfan.js`, `js/cardsui.js`, `game.html`, `img/attack/switch.webp`, `video/tips/`, `design/battle/attack-emblems/`; `tests/battleguide.js` (new). `UI-STYLE.md`, The hand two ways.
+- **Not verified:** on a real iPad.
+
 ### Build `2027-01-01p` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01n`; it was `n` on the branch) · THE PLAYTEST CODES: A SQUAD AND A DECK TO TEST WITH
 - **Type PLAYTEST** in REDEEM A CODE on the cards screen: three evolved followers join your squad and **TEST DECK**, 30 cards made for them, is put in use. **PLAYTEST 2, 3 and 4** give the other three squads; between them every element is there (the owner, 2027-01-01: "Make a code that I can redeem that gives me a deck [...]"; "Give me some followers that also are added to my roster and onto my squad").
 - Who was in your squad waits at the Crystal, on the roster as ever. A form you have already is called in, not made twice; a new one comes at your best follower's level (8 at least). Nothing is unlocked by it.

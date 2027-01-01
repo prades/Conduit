@@ -58686,7 +58686,7 @@ function _caHeld() {
     return null;
 }
 function _cfWholeSquads(s) { if (s.dataset.kind === "team")
-    return true; const C = s.dataset.kind === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[s.dataset.id] : null; return !!C && !!(C.team || C.res || (typeof cardSetupCard === "function" && cardSetupCard(C))); }
+    return true; const C = s.dataset.kind === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[s.dataset.id] : null; return !!C && !!(C.team || C.res || (typeof cardSetupCard === "function" && cardSetupCard(C) && cardSetupOn())); }
 function _cfMayPlay(f, kind, id, live, list) {
     if (!f || (kind !== "chance" && kind !== "block") || typeof cardBattleCards !== "function")
         return false;
@@ -60307,7 +60307,7 @@ function _uniPortLift() {
     B._uniPortKey = key;
     B.classList.toggle("uni-port", on);
     {
-        const cur = parseFloat(B.style.getPropertyValue("--un-lift")) || 0, you = sq ? sq.querySelector(".cf-chip.un-you") : null, yb = you ? you.getBoundingClientRect().bottom + cur : 0, want = innerHeight - UNI_FOOT - UNI_UNIT.h - 30;
+        const you = sq ? sq.querySelector(".cf-chip.un-you") : null, yb = you ? innerHeight - UNI_FOOT - (sq.offsetHeight - you.offsetTop - you.offsetHeight) * uniZoom() : 0, want = innerHeight - UNI_FOOT - UNI_UNIT.h - 30;
         if (on && you && yb > want)
             B.style.setProperty("--un-lift", Math.round(yb - want) + "px");
         else
@@ -60565,7 +60565,7 @@ function uniHandBrackets(el, cs, cw, top, x0, low) {
         if (!used.has(k))
             b.remove();
 }
-const UNI_VIEW = { key: "conduit_fp_handview", least: 3, foot: 8, share: 0.36, sink: 0.34, back: 0.88, over: 0.06, stack: 0.44, step: 36, room: 0.33, gap: 16, sw: 60, top: 26 };
+const UNI_VIEW = { key: "conduit_fp_handview", least: 3, foot: 8, share: 0.36, sink: 0.34, back: 0.88, over: 0.06, stack: 0.44, step: 36, room: 0.33, gap: 16, sw: 60, top: 26, sinkFoe: 0.2, clear: 10 };
 let _uniView = null, _uniStackOpen = false, _uniStackWho;
 function uniHandView() { if (_uniView === null) {
     let v = null;
@@ -60594,11 +60594,12 @@ function uniHandSplit(cs) {
         _uniStackWho = _cf.who;
         _uniStackOpen = false;
     }
-    return { own, deck, view: uniHandView() };
+    return { own, deck, view: uniHandView(), ask: deck.some(c => c.querySelector(".cf-dull.burn")) };
 }
+function _uniHandCap(H, foot) { const e = _uniFoePop && _uniFoePop.el; return e && e.isConnected && e._unFoot ? Math.max(H * 0.2, foot - e._unFoot - UNI_VIEW.clear) : Infinity; }
 function uniHandPlace(el, S, B) {
-    const F = CARD_FAN, V = UNI_VIEW, side = S.view === "side", front = side && _uniStackOpen ? S.deck : S.own, rest = front === S.own ? S.deck : S.own, foot = B.H - V.foot, fit = (w, n) => w / (F.w * (1 + (n - 1) * (1 - V.over)));
-    const rowsS = Math.max(0.5, Math.min(B.sc, B.H * V.share / (F.h * (1 + V.sink * V.back)), fit(B.x1 - B.x0, Math.max(S.own.length, 5)))), rowsTop = foot - F.h * rowsS * (1 + V.sink * V.back);
+    const F = CARD_FAN, V = UNI_VIEW, side = S.view === "side", front = S.ask || (side && _uniStackOpen) ? S.deck : S.own, rest = front === S.own ? S.deck : S.own, foot = B.H - V.foot, fit = (w, n) => w / (F.w * (1 + (n - 1) * (1 - V.over))), cap = _uniHandCap(B.H, foot), tall = Math.min(B.H * V.share, cap), sink = tall < B.H * V.share ? V.sinkFoe : V.sink;
+    const rowsS = Math.max(0.5, Math.min(B.sc, tall / (F.h * (1 + sink * V.back)), fit(B.x1 - B.x0, Math.max(front.length, 5)))), rowsTop = foot - F.h * rowsS * (1 + sink * V.back);
     const ks = Math.min(V.stack, B.sc * 0.6), sw = F.w * ks, x1 = side ? B.x1 - sw - V.gap : B.x1, av = x1 - B.x0, fs = side ? Math.max(0.5, Math.min(B.sc, fit(av, Math.max(front.length, 5)))) : rowsS;
     const put = (c, i, x, ft, s, z) => {
         const low = !!B.D && !_cfKeep(c, B.D), up = !low && !!_cf.up && c._cfKey === _cf.up, k = up ? Math.max(s, B.sc) * F.up : s, mx = up ? Math.max(F.w * k / 2 + 8, Math.min(x, B.W - F.w * k / 2 - 8)) : x, f = low ? B.H - B.peek + F.h * k : up ? B.H - F.raise : ft;
@@ -60609,7 +60610,7 @@ function uniHandPlace(el, S, B) {
     };
     const row = (L, s, ft, z) => { const w = F.w * s, n = L.length, st = n > 1 ? Math.min(w + 8, (av - w) / (n - 1)) : 0; L.forEach((c, i) => { c.classList.remove("cf-stk"); put(c, i, B.x0 + w / 2 + i * st, ft, s, z); }); };
     if (side) {
-        const n = rest.length, h = F.h * ks, st = n > 1 ? Math.min(V.step, (B.H * V.room - h) / (n - 1)) : 0;
+        const n = rest.length, h = F.h * ks, st = n > 1 ? Math.max(0, Math.min(V.step, (Math.min(B.H * V.room, cap - V.top) - h) / (n - 1))) : 0;
         row(front, fs, foot, 20);
         rest.forEach((c, i) => { c.classList.add("cf-stk"); put(c, i, B.x1 - sw / 2, foot - (n - 1 - i) * st, ks, 30); });
         _uniViewTag(el, "stk", !B.D, B.x1 - sw, foot - h - (n - 1) * st - V.top, sw, (rest === S.deck ? "YOUR DECK " : "ITS CARDS ") + n, rest === S.deck ? "Open your deck's cards" : "Open its own cards");
