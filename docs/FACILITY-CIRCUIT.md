@@ -382,7 +382,7 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 
 **Not decided (open, `OPEN-QUESTIONS.md`):** the tournament levels beyond beginner and expert, and what opens each; what a tournament's own rules can be (examples to be drafted for approval); the other cubes' and bosses' names and personalities; how the tutorial now runs, step by step (a script to be drafted for approval); what becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
 
-### 0.L THE UNDERGROUND LEAGUE AND THE GAMBLER: Side Quest's quest (the owner, 2026-12-29; **rules Decided; his offer, the drains and the grotto Implemented on a branch, the rest not built: *As built*, below**)
+### 0.L THE UNDERGROUND LEAGUE AND THE GAMBLER: Side Quest's quest (the owner, 2026-12-29; **rules Decided; his offer, the drains and the grotto Implemented, on main since `2027-01-01v`; opening night against SNARE Implemented, on main since `2027-01-01z`; the rest not built: the two *As built*, below**)
 **The owner:** "we're working on a quest for Suds, and he asked you to not kill a fish, but rescue a follower by battling a fish named Mudpup, and after you finish it, this is where side quest comes in, and he asks you basically if you'll help him clean the sewers up and make a underground league for the circuit fighting, or circuit battles. They're called circuit battles. And if you agree, once you've finished the quest with him, you'll get the gambler outfit, or the gambler class. And if you decline, and only if you leave the underground, then you'll have to, and you'll be required to complete the Lucky 88 sponsorship to get the gambler class, and you have to pay $100 or 100 shards to get that cool sponsorship." Then three question boxes the same day (the answers below). SUDS's own quest, the big MUD PUP, is above and is another session's work; this begins when the pup is beaten and the little follower is out.
 
 **The rules (the owner's):**
@@ -416,7 +416,7 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 - **After a no, the league opens once you have won three more battles anywhere:** the next time you come down it is up and running (passed over: the very next visit; after a tournament win).
 - **DOUBLE EIGHT signs everyone,** ◆100, as the other companies do; a player who already has the Gambler earns its other rewards (passed over: only after a no).
 
-#### SNARE, THE DESIGN INTERVIEW (the owner, 2026-12-29: "Let's do snare now, I'm thinking battle bots"; three rounds of question boxes; **Designed in part, his body picked, nothing built**)
+#### SNARE, THE DESIGN INTERVIEW (the owner, 2026-12-29: "Let's do snare now, I'm thinking battle bots"; three rounds of question boxes; **Implemented 2027-01-01, build `2027-01-01z`, on main: *As built: SNARE and opening night*, below**)
 
 - **Battle bots: his body only.** He is built like a robot-fighting machine; his followers still do the fighting (passed over: he fights too, his ring a battle bot box, the whole league rebuilt that way).
 - **His shape, the owner's own words: "Tank, military fake camo stuff".** Replaces the squat trapper under a camouflage tarp (passed over: a bear trap on wheels, a low wedge with a tarp, a box on treads, a spider of cables).
@@ -438,7 +438,25 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 - **A tripped wire: hook and yank.** The winch reels in hard and drags the follower a hex toward SNARE's side, then holds it there for a turn (passed over: a net of cable springing up, cans rattling).
 - **When: "SNARE: wait".** He stays on paper; Side Quest's lines and the cleanup come first (passed over: his fight in the test room now; a spot in The Underground now).
 
-**The agent's, PROVISIONAL, for when he is built:** held by a wire is ROOTED as it is now (no MOVE; it can still attack); a follower that cannot be pulled (DUSTJAW's ANCHORED, a hex that is taken) is held where it stands; the three are never on a hex a follower starts on; a sprung wire is seen by everyone. **Open:** how often DEADWEIGHT's egg is given (once, on the first win, as the other robots' eggs, is the agent's reading); "SNARE's side", as he circles the ring (the edge nearest to where he is, or his followers' end); his deck's cards; his level; whether he bets cards.
+**SNARE, the second interview (the owner, 2027-01-01: "Interview me about SNARE"; question boxes; Decided; **Implemented** the same day, build `2027-01-01z`, on main):**
+- **The wires pull toward him:** a tripped wire drags the follower one hex toward wherever SNARE is on the edge at that moment, so you can see it coming and plan for it (passed over: toward his nearest follower, toward the middle of the ring).
+- **His deck is cards the game has:** pulls (VOID PULL, UNDERTOW), then hits (HEAVY BLOW, FINISH) (passed over: a few new trap cards of his own, new trap cards you can win from him).
+- **Level 8,** one above The Underground's other robots (passed over: 7 as they are, your strongest follower's level).
+- **His followers know where the wires are** and never step on one by themselves; only your push or pull puts them on one (passed over: they blunder onto them, they wait beside them as bait).
+- **The yank does a little damage** (passed over: none, a big hit).
+- **Only DUST FEELER can find a wire:** its feelers point at one that is close, as they do at what is buried (§5.7 of `GROUND-LINE.md`) (passed over: a glint after round 3, a tip sold by WIRETAP, nothing).
+- **Rematches: the wires move and his deck grows,** new hiding places every fight and the four stages the other robots have (passed over: more wires each time, only the wires moving).
+- **He bets cards in rematches only;** opening night is free (passed over: always, not yet).
+- **One wire at a time:** a follower already on the hook cannot trip another wire that turn (passed over: a chain).
+- **The full hologram beach comes with his fight:** sand, sea and sky over the whole cave, his wires under the sand (passed over: the cave as it is first, the beach later).
+- **SNARE first, the GAMBLER later:** you win opening night and Side Quest owes you the outfit until the next update (passed over: both in one update).
+- **Lose to him and you wake in the clinic,** as after any loss down there, HIT and STAND with their tips on him (passed over: by the ring, healed).
+- **The beach at sunset:** orange and pink sky, long shadows, a low sun on the water (passed over: bright day, night).
+- **A few things stand on the sand,** a couple of palms and rocks to hide behind, block a shot with or be pulled around (passed over: wide open).
+- **You tell Side Quest you are ready:** he waits by the ring, announces you both, the lights drop and the beach comes on (passed over: tapping SNARE, walking into the ring).
+- **"SNARE: build him now".**
+
+**The agent's, PROVISIONAL, for when he is built:** held by a wire is ROOTED as it is now (no MOVE; it can still attack); a follower that cannot be pulled (DUSTJAW's ANCHORED, a hex that is taken) is held where it stands; the three are never on a hex a follower starts on; a sprung wire is seen by everyone. **Open:** how often DEADWEIGHT's egg is given (once, on the first win, as the other robots' eggs, is the agent's reading). (The rest answered in the second interview, above.)
 
 **The lines (written by the agent; Side Quest's voice, his offer and the warning approved by the owner in question boxes, 2026-12-29).** "Side Quest: just right" (passed over: louder and funnier, shadier, fewer words); "Offer: yes, like that", hinting at an outfit and not naming the Gambler (passed over: naming it, keeping it secret); "Warning: keep it", STAY or LEAVE at the way out (passed over: a shout and no menu, no warning). The owner was shown those lines in the questions and has the rest in this list. Side Quest: a showman, all business with you, calling the odds, bitter about the Crystal (rounds 16 and 19). SNARE: quiet, never looks at you, forever second (rounds 17 and 20).
 
@@ -501,7 +519,7 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 | 4 | Land 28 attacks with our cards on them | Put 2 of our cards on one attack, 8 times | Win with nobody knocked out |
 | 5 | Play 88 of our cards | Knock out 28 enemies | Win 8 battles |
 
-**Open:** who stands on the ladder and in what order, and what a rung and the championship pay; whether DOUBLE EIGHT's challenges pay shards and lower its prices as the others' do; whether SNARE still teaches TRIPWIRE and becomes an ally; SNARE's deck and TRIPWIRE in numbers (his design interview, above); the drains' places and looks (built, the agent's, to approve; they are **spread out, one in each far corner**, the owner, 2026-12-29; passed over: near Round Junction, guarded by robots), the ring's neon club drawn; the outfit's way of changing.
+**Open:** who stands on the ladder and in what order, and what a rung and the championship pay; whether DOUBLE EIGHT's challenges pay shards and lower its prices as the others' do; whether SNARE still teaches TRIPWIRE and becomes an ally; SNARE's numbers (as built, below, to approve); the drains' places and looks (built, the agent's, to approve; they are **spread out, one in each far corner**, the owner, 2026-12-29; passed over: near Round Junction, guarded by robots), the ring's neon club drawn; the outfit's way of changing.
 
 #### As built: his offer, the three drains, the grotto (2026-12-29, build `2027-01-01v`; **Implemented** up to opening night)
 
@@ -519,9 +537,31 @@ The code: `js/league.js` (the rules), `view3d/leaguering.js` (the grotto), `desi
 
 **The agent's, PROVISIONAL, to approve:** which rooms the drains are in; how many blows and how long the pump takes; five lines the draft did not have (hands full, carrying a piece, which drains are left, the ring done and opening night not yet: they are marked in `js/league.js`); every size, place and colour in the grotto; Side Quest drawn in slate there, as in his portrait, not black.
 
-**Not built:** opening night with SNARE, the Gambler's outfit and class, the ladder, the crowd that grows, the hologram beach in the fights and SNARE's traps in its sand, his screen reacting to a fight, DOUBLE EIGHT's sponsorship. **So a yes is not paid yet:** he promises an outfit and says opening night is coming.
+**Not built** (when this was written; **opening night, SNARE, his traps and the beach since build `2027-01-01z`, below**): opening night with SNARE, the Gambler's outfit and class, the ladder, the crowd that grows, the hologram beach in the fights and SNARE's traps in its sand, his screen reacting to a fight, DOUBLE EIGHT's sponsorship. **So a yes is not paid yet:** he promises an outfit and says opening night is coming.
 
 **Gap with the robots' side (stage RI):** none; nothing here is a card battle rule.
+
+#### As built: SNARE and opening night (2027-01-01, build `2027-01-01z`, on main; **Implemented**)
+
+The code: `js/snare.js` (his wires, his lap, the night, the bet, the egg), `view3d/snarebot.js` (his body), `view3d/beachstage.js` (the beach), `js/circuitcards.js` (his deck, what his three do). The tests: `tests/snare.js`. A picture: `../design/league/snare-beach.jpg`.
+
+- **How it starts:** once the league has its ring, SNARE stands by it and asks nothing. Tell Side Quest you are ready (I'M READY, or NOT YET); he announces you both, the lights drop, and the beach comes on line by line. Walk off while he talks and there is no fight.
+- **The wires:** three, under the sand, none on a hex anyone starts on, two hexes apart at the least, across the middle where both sides come through; somewhere new each fight. The first creature of either side onto one (a walk, a push, a pull, a swap) is hooked: pulled one hex toward wherever SNARE is at that moment, 8% of its full health (never its last point), held through its next turn (it can attack and block, not MOVE). One that cannot be pulled (a GOLEM's weight, ANCHORED, one blocking, a taken hex) is held where it stands. One on the hook trips no other. A sprung wire is seen and spent.
+- **His three never walk onto one;** your push or pull puts them there. **DUST FEELER** within two hexes turns its feelers to a wire, and the hex is marked for you from then on.
+- **What they do:** the one on the hook first, the weakest of them; else whoever can be dragged over a wire, by the one that can (CHAIN HOOK, TONGUE GRAB), and VOID PULL or UNDERTOW in SETUP when one of yours would cross a wire.
+- **His deck** is his own from the start (never DOUBLE EIGHT's): VOID PULL, UNDERTOW, HEAVY BLOW, FINISH, CHARGE, HOLD THE LINE, and BLINDSIDE later; four stages, as the other robots'.
+- **The beach at sunset:** raked sand, the field's hexes pressed in it, the sea and a low sun on the far side, long shadows; two palms and two rocks on hexes of the field that nobody walks onto, nothing is pushed through and no attack passes. **Both palms stand on the far side, by the water** (the owner, 2027-01-01, of the one that stood on the near side over the creatures: "Move this tree and that looks really good"). About every 25 seconds it flickers to the dark cave and back. A palm turns half see-through while somebody stands behind it, for when you turn the camera.
+- **SNARE goes round the field** the whole fight, a lap in 70 seconds, winding wire, his periscope never on you, saying nothing.
+- **You win:** the first name on the board; his mullet has one more ribbon for each win (eight more are drawn at the most); DEADWEIGHT's egg, owed until METAL is yours through SIR SALVAGE, then paid the next time you are down there, once. Side Quest's outfit is still owed: the GAMBLER is the next update.
+- **You lose:** you wake in the clinic, HIT and STAND with tips on him.
+- **Rematches:** the wires move, his deck grows, and a card each is bet: one drawn at random from each side's six dearest tactic cards at the market's prices, both shown before you say yes, the same two if you ask again. The winner keeps both. A card lost leaves any deck that needed it. Giving up is a loss, and costs the card.
+- **How hard he is** (160 and then 120 battles played out by a plain set of rules, every form at level 10, `tools/card-sim.js`'s way): you win 61 in 100 against SNARE, 54 against BRAK and against GRAVEL, 85 against SIR SALVAGE; one of yours is hooked about once a battle, one of his about once in five. The plain rules never push his three onto his wires on purpose; a person does better. (40 battles each for the others: give or take 8 in 100.)
+
+**The agent's, PROVISIONAL, to approve:** every number above; opening night staying open, and free, until you first beat him; his level shown as 4 until the tournament (the four less every robot has till then), 8 after; someone who turned Side Quest down gets opening night too, once the league is open; the egg as the game gives eggs, a Brawler's with no element yet and one METAL energy card beside it; the usual booster pack and shards of a robot's first defeat as well; Side Quest's words for asking, the rematches and the egg; SNARE's "Take the METAL. It was surplus."; HIT's and STAND's six lines on him.
+
+**Gaps with the robots' side (stage RI):** the wires are SNARE's alone, so there is nothing to match; his three use them by a rule of their own (`js/circuitcards.js`, `snareDrag`, `snarePull`). They do not hide behind the rocks or the palms on purpose.
+
+**Not built:** the Gambler's outfit and class, the ladder, the crowd that grows, NO REFUNDS's screen reacting to a fight, DOUBLE EIGHT's sponsorship.
 
 ### 0.T THE TUTORIAL'S REDESIGN (the owner, 2026-12-26; **Open: an audit and an interview, nothing decided, nothing built**)
 The owner, told that the first lesson names a card that is not in sight on the uniform battle screen until a follower is picked: "Yeah, we're gonna need to redesign the tutorial so and make sure it incorporates some new features that card battles have evolved into."

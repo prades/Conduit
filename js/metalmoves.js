@@ -158,7 +158,7 @@ function _mlForget(a) { a._mlNearR = a._mlFastR = a._mlRollR = undefined; a._mlR
 function metalTurn(at) { if (at === "end" && typeof _cb !== "undefined") for (const a of (_cb.squad || []).concat(_cb.foes || [])) if (a) _mlForget(a); }   // (js/cardshapes.js cardShapeStays: the battle over)
 
 // ── AN ULTIMATE PLAYED (js/cardults.js cardUltFire); true when it went off (its meter spent) ──
-function _mlPut(a, c) { _cb.slots.set(a, { x: c[0], y: c[1] }); a.x = c[0]; a.y = c[1]; if (Number.isFinite(a.visualX)) { a.visualX = a.x; a.visualY = a.y; } if (typeof techSecondStep === "function") techSecondStep(a, c); if (typeof passivesStep === "function") passivesStep(a, c); }
+function _mlPut(a, c) { _cb.slots.set(a, { x: c[0], y: c[1] }); a.x = c[0]; a.y = c[1]; if (Number.isFinite(a.visualX)) { a.visualX = a.x; a.visualY = a.y; } if (typeof techSecondStep === "function") techSecondStep(a, c); if (typeof passivesStep === "function") passivesStep(a, c); }   // (one of SNARE's wires under it: js/snare.js snareTick)
 function metalUltFire(f, S) {
     if (!f || !S || !S.ok || !_mlOn() || !(f.ultimateCharge >= 100) || !metalUltIs(f)) return false;
     const k = METAL_MOVES.ult[f.evolved], C = METAL_MOVES[k], L = METAL_MOVES.life[k], hit = S.mask.filter(cardBattleStrikeOk), amt = (f.power || 10) * C.mult, x0 = f.x, y0 = f.y, at = hit.map(a => [a.x, a.y]); if (!hit.length) return false;

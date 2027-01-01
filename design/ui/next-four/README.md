@@ -1,6 +1,6 @@
 # The next four (drafts, 2027-01-01)
 
-The owner, of a list of twelve: "All first 4". Drafts over the real game (build `2027-01-01y`). **The owner's picks, 2027-01-01:** 1, neither: a more direct route, then the tile lights, then its energy bar lights and fills; 2, **2A, the full page**; 3, **A, the picture fills**; 4, **B, a small tip**. Built in `2027-01-01aa` (`docs/UI-STYLE.md`, `docs/CARD-WORDS.md` §4c); these stay as the drafts they were. Every number and name of a robot in the pictures is made up for the drawing.
+The owner, of a list of twelve: "All first 4". Drafts over the real game (build `2027-01-01y`). **The owner's picks, 2027-01-01:** 1, neither: a more direct route, then the tile lights, then its energy bar lights and fills; 2, **2A, the full page**; 3, **A, the picture fills**; 4, **B, a small tip**. Built in `2027-01-01ab` (`docs/UI-STYLE.md`, `docs/CARD-WORDS.md` §4c); these stay as the drafts they were. Every number and name of a robot in the pictures is made up for the drawing.
 
 | Picture | What |
 |---|---|

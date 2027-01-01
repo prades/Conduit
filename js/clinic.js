@@ -36,6 +36,7 @@ const CLINIC_LINES = {
         suds:   [["hit", "You lost to BATHWATER!"], ["stand", "Very clean bathwater."]],
         gravel: [["hit", "You got CHEWED! By ROCKS!"], ["stand", "I noticed. I am still sweeping up."]],
         salvage: [["hit", "You lost to a pile of SPARE PARTS!"], ["stand", "Very polite spare parts."]],
+        snare: [["hit", "You tripped on a STRING! A piece of STRING!"], ["stand", "Three pieces."]],
         outofoffice: [["hit", "You lost to a VACATION MESSAGE!"], ["stand", "A very restful one."]],
         again:  [["hit", "{A}? {A} AGAIN?!"], ["stand", "Let our visitor sit down first. Then shout."]],
     },
@@ -85,6 +86,13 @@ const CLINIC_LINES = {
             stand: ["SILVERHOOD's knives go deeper into anyone who is bleeding. Keep the bleeding one far from SILVERHOOD.",
                     "ONE FOR EVERYONE is one knife each, wherever you stand. You can't hide from it. Have some health left.",
                     "Whoever starts next to ACCELERATOR BUG walks farther. They reach you sooner than you think. Stand farther back."] },
+        snare: {   // (SNARE, 2027-01-01: the agent's lines, PROVISIONAL. Three elements, so no "is all")
+            hit: ["{A} brings THREE kinds! ELECTRIC for DEADWEIGHT! WATER for AMBERLASH! CORE for VOIDSTAR! Those go in HARD!",
+                  "His three won't STEP on his wires! So PUSH them on! Onto HIS OWN WIRES! HA!",
+                  "BLOOM hits AMBERLASH HARD and DEADWEIGHT SOFT! So LOOK who you're hitting!"],
+            stand: ["Three wires under the sand, somewhere new each time. Each one works once. After the third, walk where you like.",
+                    "One of yours on the hook can't walk, but it can still hit and it can still block. Don't waste its turn waiting.",
+                    "DUST FEELER feels a wire from two hexes away and points at it. Bring DUST FEELER."] },
         outofoffice: {   // (OUT OF OFFICE, 2026-12-29: the agent's lines, PROVISIONAL)
             hit: ["{A} is all BLOOM! FIRE, ICE, TOXIC or METAL! Those go in HARD!",
                   "They HEAL each other! So don't hit all THREE a little! Hit ONE! Till it's DOWN!",
@@ -292,7 +300,7 @@ function clinicTick() {
         if (_clv.talk && !dialogueLines().some(l => l.group === _CL_GROUP)) _clNext();   // (another voice took the box, or it was let go: the line again)
         return;
     }
-    if (d <= CLINIC.near && room === CLINIC.room && !dialogueCurrent() && !(typeof dialoguePaused === "function" && dialoguePaused())) {
+    if (d <= CLINIC.near && room === CLINIC.room && !dialogueLines().length && !(typeof dialoguePaused === "function" && dialoguePaused())) {
         _clv.visit = true; _clv.lastWord = null; const fresh = _cl.n > _cl.heard || _cl.credit.length > 0; if (!_clv.talk) _clv.talk = { lines: clinicVisit(), i: 0, idle: !fresh }; _clNext(); return;
     }
     if (_clv.lastWord) _clLastTick(); else if (_cl.n > _cl.heard && room !== CLINIC.room) _clHall();

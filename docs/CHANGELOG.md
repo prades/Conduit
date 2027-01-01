@@ -4,15 +4,28 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01aa` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01y`; not on main) · ENERGY SEEN COMING IN, A PAGE AFTER A BATTLE, CARDS THAT FILL UP, A TIP ON EACH ELEMENT
+### Build `2027-01-01ab` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01z`; it was `aa` on the branch) · ENERGY SEEN COMING IN, A PAGE AFTER A BATTLE, CARDS THAT FILL UP, A TIP ON EACH ELEMENT
 - **The owner,** of a list of twelve: "All first 4", then a pick of each from its picture.
 - **Energy earned:** a gem of it goes straight from the creature on the field to its tile; the tile lights, then its energy bar lights and fills, in the element's colour. While a round plays out that one tile slides in for it. Both sides.
-- **After a battle, a full page:** three big cards, one a follower, each with what it was best at, DAMAGE, BLOCKED, ENERGY EARNED and its XP; what you won along the bottom with INSERT NOW and EDIT DECK; CONTINUE. It supersedes the answer of 2026-11-18 against such a panel.
+- **After a battle, a full page:** three big cards, one a follower, each with what it was best at, DAMAGE, BLOCKED, ENERGY EARNED and its XP; what you won along the bottom with INSERT NOW and EDIT DECK; CONTINUE. It supersedes the answer of 2026-11-18 against such a panel. A card bet on SNARE's fight and lost: SNARE TOOK, the card, and the deck it came out of.
 - **STACKER cards fill up** in your hand with their element's own stuff as high as their bonus is now, with a tab that says it (+40% NOW).
 - **A small tip by each element's tag,** the first battle you have a follower of it: how it earns energy, GOT IT, and SHOW ME, a short clip. Ten clips.
 - **No rule changed.**
 - **Files:** `js/energypay.js`, `js/results.js`, `js/cardfill.js` (new), `js/battleguide.js`, `js/battleui.js`, `js/combos.js`, `js/helpers.js`, `js/cardbattle.js`, `js/circuit.js`, `js/dialogue.js`, `js/newcards.js`, `js/cardinfo.js`, `tools/images.js`, `game.html`, `img/cardfill/`, `video/tips/el_*.mp4`, `design/cards/fills/`; `tests/energypay.js`, `tests/results.js`, `tests/cardfill.js` (new), `tests/battleguide.js`, `tests/cardmakers.js`. Also `design/tutorial-film/`, the battle film's recipe.
 - **Verified:** VERIFIED_HERE **Not verified:** a real iPad.
+
+### Build `2027-01-01z` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01y`; to main on the owner's "Push", 2027-01-01) · SNARE, HIS WIRES, AND OPENING NIGHT ON THE BEACH
+- **The owner:** "SNARE: build him now", after four rounds of question boxes; of the beach in the game, "Move this tree and that looks really good".
+- **Opening night:** once Round Junction has its ring, tell Side Quest you are ready. He announces you both, the lights drop, and a hologram beach at sunset comes on over the whole cave.
+- **SNARE** is a low steel wedge in printed camo with a winch as big as he is, a periscope that never looks at you and a mullet of silver ribbons: one more each time you beat him. He goes round the field all fight, winding wire, saying nothing.
+- **Three hidden wires** under the sand, somewhere new each fight. The first creature of either side onto one is hooked: a hex toward SNARE, a small hit, held through its next turn. His three walk round them; push or pull them on. DUST FEELER feels one from two hexes away.
+- **His three** are DEADWEIGHT, AMBERLASH and VOIDSTAR at level 8 (four less until the tournament, as every robot), with a deck of pulls then hits that grows with each stage.
+- **Two palms and two rocks** on the field block walking, pushes and attacks. Both palms stand on the far side, by the water.
+- **Win** and you are owed DEADWEIGHT's egg, paid once SIR SALVAGE's METAL is yours. **Lose** and you wake in the clinic, with tips on him. **Rematches** bet a card each, drawn from each side's dearest, shown before you say yes.
+- **Fixed on the way:** Side Quest's last word is heard before HIT starts talking in the clinic.
+- **Not built:** the GAMBLER (Side Quest still owes you the outfit), the ladder, the crowd, NO REFUNDS's screen reacting.
+- **Files:** `js/snare.js`, `view3d/snarebot.js`, `view3d/beachstage.js`, `img/hud/robot-snare.png` (new); `js/league.js`, `js/circuit.js`, `js/circuitcards.js`, `js/cardbattle.js`, `js/battlestage.js`, `js/cardacts.js`, `js/clinic.js`, `js/dialogue.js`, `js/elementseen.js`, `js/metalmoves.js`, `js/techsecond.js`, `js/quests.js`, `view3d/gameview.js`, `view3d/core.js`, `view3d/gamemap.js`, `view3d/leaguering.js`; `tests/snare.js` (new). `FACILITY-CIRCUIT.md` §0.L, `BATTLE-STAGE.md` §4e.
+- **Verified:** the full run: 208 suites, 205 passing. The three failing were lists that did not know SNARE yet (the Bible's table of robots, now with his row; the wards' list of robots; the list of files that give cards); mended, and those three passing after it with `snare`, `bundle`, `loadorder` and `catalog`. No game code changed after the full run. Real screens looked at, 280 battles played out to measure how hard he is (`FACILITY-CIRCUIT.md` §0.L). **Not verified:** a real iPad, its frame rate with the beach on most of all.
 
 ### Build `2027-01-01y` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01x`; to main on the owner's "Push", 2027-01-01) · HOW EACH ELEMENT EARNS ITS ENERGY, ON THE SCREEN
 - **The owner:** "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI"; of the second drafts: "Yes, on every tile", "Only when it can happen", "Build all ten", the robots' side "Yes, the same". No rule changed.

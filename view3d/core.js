@@ -133,7 +133,8 @@ function view3dCore(opts) {
 
   // the light goes with the camera, a whole dot of its shadow at a time (so a shadow's edge does not crawl), and reaches farther when the camera is far
   let Ld = null, Lz = null, Lx = null, Ly = null, shadowSize = 0;
-  function aimLight(tx, tz, reach) { if (!key) return; if (!Ld) { Ld = new T.Vector3(8, 14, 3); Lz = Ld.clone().normalize(); Lx = new T.Vector3().crossVectors(UP, Lz).normalize(); Ly = new T.Vector3().crossVectors(Lz, Lx); } const s = clamp(Math.round(reach / 2) * 2, 11, 34); if (s !== shadowSize) { shadowSize = s; Object.assign(key.shadow.camera, { left: -s, right: s, top: s, bottom: -s }); key.shadow.camera.updateProjectionMatrix(); }
+  function sun(x, y, z) { Ld = new T.Vector3(x, y, z); Lz = Ld.clone().normalize(); Lx = new T.Vector3().crossVectors(UP, Lz).normalize(); Ly = new T.Vector3().crossVectors(Lz, Lx); }   // (the light from elsewhere: a sunset, view3d/gameview.js moodTick; 8, 14, 3 is the game's own)
+  function aimLight(tx, tz, reach) { if (!key) return; if (!Ld) sun(8, 14, 3); const s = clamp(Math.round(reach / 2) * 2, 11, 34); if (s !== shadowSize) { shadowSize = s; Object.assign(key.shadow.camera, { left: -s, right: s, top: s, bottom: -s }); key.shadow.camera.updateProjectionMatrix(); }
     const tex = 2 * s / key.shadow.mapSize.x, p = tmpV.set(tx, 0, tz), a = Math.round(p.dot(Lx) / tex) * tex, b = Math.round(p.dot(Ly) / tex) * tex, c = p.dot(Lz); p.set(0, 0, 0).addScaledVector(Lx, a).addScaledVector(Ly, b).addScaledVector(Lz, c);
     key.target.position.copy(p); key.position.copy(p).add(Ld); key.target.updateMatrixWorld(); key.updateMatrixWorld(); }
 
@@ -204,7 +205,7 @@ function view3dCore(opts) {
     if (over) { cam.layers.set(0); renderer.autoClear = false; renderer.render(over, cam); renderer.autoClear = true; } SEE(cam);
     const t3 = now(); times.scene = Math.max(0, t1 - t0 - times.shadow); times.ink = t2 - t1; times.comp = t3 - t2; }
   const size = () => ({ w: cssW, h: cssH, pxW, pxH });
-  return { opts, state, renderer, scene, P, ctx, gl2, depthOK, SEE, mergeStill, tagInk, mergeRigid, Batch, antBody, idCol, newInk: () => ++idCount * 3, countMeshes, buildWorld, openRoom, aimLight, resize, size, draw,
+  return { opts, state, renderer, scene, P, ctx, gl2, depthOK, SEE, mergeStill, tagInk, mergeRigid, Batch, antBody, idCol, newInk: () => ++idCount * 3, countMeshes, buildWorld, openRoom, aimLight, sun, resize, size, draw,
     built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times, floorOK: () => !!keyIds.floor && state.ink,   // (floorOK: more.fx can be laid on the floor alone now: the ink line's pass is on and the floor has its colour there)
     warp, dim, cutDraw, edge(k) { edgeK = k > 0 ? Math.min(1, k) : 0; },
     idMat, inkU: comp.uniforms };   // (THE LOW CAMERA's, view3d/lowcam.js: the ink line's drawing bent too; its edges by depth told the floor is seen at a slant; dOff: depth counted from there, a long lens's)

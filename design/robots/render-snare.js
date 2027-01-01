@@ -1,12 +1,13 @@
 // SNARE'S DRAFTS (design/robots/snare-drafts.js), a review sheet: each body on a hex tile, from the front and from behind, with the ink line the game draws. Made from design/robots/render-salvage.js.
-//   node design/robots/render-snare.js <out-dir> [K] [only: one draft's id, for a quick look]
+//   node design/robots/render-snare.js <out-dir> [K] [only: one draft's id, for a quick look; game: the game's own body, view3d/snarebot.js, beside the draft it was made from]
+//   node design/robots/render-snare.js img/hud 4 portrait   (his picture in the talking box and on the VS page, img/hud/robot-snare.png, from the game's own body)
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/node22/lib/node_modules/playwright'); } })();
 const fs = require('fs'), path = require('path');
 const [OUTDIR, KARG, ONLY] = process.argv.slice(2), K = +KARG || 4, REPO = path.join(__dirname, '..', '..');
 const rd = f => fs.readFileSync(path.join(REPO, f), 'utf8');
 const PX = 60 / Math.sin(Math.PI / 4), UH = PX * Math.cos(Math.asin(0.5));
-const SHOTS = [['surplus', 'A \u00b7 THE SURPLUS TANK'], ['wedge', 'B \u00b7 THE WEDGE'], ['sergeant', 'C \u00b7 THE SERGEANT']].filter(p => !ONLY || p[0] === ONLY);
-const SHEET = { file: ONLY ? 'snare-' + ONLY + '.png' : 'snare-drafts.png', title: 'SNARE, the trapper: three bodies to pick from', shots: SHOTS };
+const SHOTS = ONLY === 'game' ? [['wedge', 'THE DRAFT'], ['game', 'IN THE GAME'], ['beaten', 'BEATEN THREE TIMES']] : [['surplus', 'A \u00b7 THE SURPLUS TANK'], ['wedge', 'B \u00b7 THE WEDGE'], ['sergeant', 'C \u00b7 THE SERGEANT']].filter(p => !ONLY || ONLY === 'portrait' || p[0] === ONLY);
+const SHEET = { file: ONLY ? 'snare-' + ONLY + '.png' : 'snare-drafts.png', title: ONLY === 'game' ? 'SNARE, the trapper: the draft picked, and as built' : 'SNARE, the trapper: three bodies to pick from', shots: SHOTS };
 const page = `<!doctype html><html><body style="margin:0;background:#10151d"><script src="three.min.js"></script><script>
 window.__render = async function (SHEETS, PX0, UH0, K) {
   const PX = PX0, UH = UH0;
@@ -20,6 +21,10 @@ window.__render = async function (SHEETS, PX0, UH0, K) {
   ${rd('design/robots/hitstand-drafts.js')}
   ${rd('design/robots/salvage-drafts.js')}
   ${rd('design/robots/snare-drafts.js')}
+  ${rd('view3d/clinicbots.js')}
+  ${rd('view3d/salvagebot.js')}
+  ${rd('view3d/snarebot.js')}
+  SNARE_DRAFTS.game = view3dSnare; SNARE_DRAFTS.beaten = (T, a) => { const B = view3dSnare(T, a), t = B.tick; B.tick = f => t(f, 0, { ribbons: 3, away: 0 }); return B; };
   const elev = Math.asin(0.5), D = 40, CW = 164 * K, CH = 190 * K, S = PX * K;
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false });
   renderer.setPixelRatio(1); renderer.setSize(CW, CH, false); renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.6; renderer.setClearColor(0x000000, 0);
@@ -58,6 +63,11 @@ window.__render = async function (SHEETS, PX0, UH0, K) {
     cam.position.set(D * Math.cos(elev) * Math.SQRT1_2, D * Math.sin(elev) + cy, D * Math.cos(elev) * Math.SQRT1_2); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix();
     renderer.render(scene, cam); const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; cv.getContext('2d').drawImage(renderer.domElement, 0, 0); return cv;
   }
+  if (${ONLY === 'portrait'}) { const N = 320, B0 = view3dSnare(T, '#9fc4ff'), scene = new T.Scene(), R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false }); R.setSize(N * 2, N * 2, false); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.55; R.setClearColor(0, 0);
+    let tris = 0, parts = 0; B0.holder.traverse(o => { if (o.isMesh) { parts++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } }); console.log('triangles ' + tris + ', parts ' + parts);
+    const env2 = new T.PMREMGenerator(R).fromScene(es, 0.03).texture; scene.environment = env2; scene.add(new T.HemisphereLight(0x9fb0c6, 0x141414, 0.7)); const key = new T.DirectionalLight(0xfff1e2, 2.4); key.position.set(2.5, 4, 5); scene.add(key); const rim = new T.DirectionalLight(0x9fb4ff, 1.1); rim.position.set(-5, 2, -1); scene.add(rim);
+    B0.setFull(3); for (let f = 0; f < 219; f++) B0.tick(f, 0, { away: -1.1 - PI }); INK.uniforms.uW.value = 0.004; inkOn(B0.holder); const W0 = new T.Group(); W0.add(B0.holder); W0.rotation.y = -0.55; scene.add(W0); const h = 0.68, cam = new T.OrthographicCamera(-h, h, h, -h, 0.1, 50); cam.position.set(0, 2.6, 6); cam.lookAt(0.02, 0.46, 0); cam.updateProjectionMatrix(); R.render(scene, cam);
+    const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(R.domElement, 0, 0, N, N); return { 'robot-snare.png': cv.toDataURL('image/png') }; }
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; const out = {}, sh = SHEETS, PAD = 24, TOP = 76, LAB = 44, n = sh.shots.length, W = PAD + n * (CW + PAD), H = TOP + 2 * (CH + LAB + PAD), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
   g.fillStyle = '#10151d'; g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff'; g.font = 'bold ' + (n > 1 ? 38 : 20) + 'px DejaVu Sans, sans-serif'; g.fillText(sh.title, PAD, 52);
   sh.shots.forEach((p, c) => { for (let i = 0; i < 2; i++) { const x = PAD + c * (CW + PAD), y = TOP + i * (CH + LAB + PAD); g.fillStyle = '#161d28'; g.fillRect(x, y, CW, CH + LAB); g.strokeStyle = '#2a3546'; g.lineWidth = 2; g.strokeRect(x, y, CW, CH + LAB); g.drawImage(shot(p[0], i ? 0.35 + PI : 0.12), x, y); g.font = 'bold 24px DejaVu Sans, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffe37a'; g.fillText(p[1] + (i ? ' \u00b7 back' : ' \u00b7 front'), x + CW / 2, y + CH + 26); g.textAlign = 'left'; } });

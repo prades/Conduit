@@ -18,7 +18,12 @@ This is the index for significant approved design and technical decisions. Detai
 - **After a battle:** "2A: full page (Recommended)". **Supersedes** the 2026-11-18 answer against a panel with a CONTINUE button, which the question named.
 - **STACKER cards:** "A: picture fills (Recommended)". It settles where the gauge lives.
 - **The lesson on the tags:** "B: a small tip", with GOT IT and SHOW ME, not the Crystal's words.
-- **No rule changed.** **Status:** implemented in build `2027-01-01aa`, on the branch `claude/friendly-thompson-w581x0`. `UI-STYLE.md`, `CARD-WORDS.md` §4c.
+- **No rule changed.** **Status:** implemented in build `2027-01-01ab`, on the branch `claude/friendly-thompson-w581x0`. `UI-STYLE.md`, `CARD-WORDS.md` §4c.
+
+### 2027-01-01 — SNARE and opening night: how his wires, his fight and his rematches work
+- **By question box, four rounds** ("Interview me about SNARE"): a wire pulls toward him; his deck is cards the game has; level 8; his three walk round the wires; the yank a small hit; only DUST FEELER finds one; the wires move and his deck grows each rematch; cards bet in rematches only; one wire at a time; the full hologram beach, at sunset, a few things on the sand; told to Side Quest; lose and you wake in the clinic; SNARE first, the GAMBLER later; "SNARE: build him now".
+- **Of the beach, in the game:** "Move this tree and that looks really good": both palms stand on the far side, by the water.
+- **Status:** implemented in build `2027-01-01z`, on main (the owner's "Push", 2027-01-01). `FACILITY-CIRCUIT.md` §0.L, *As built: SNARE and opening night*; `BATTLE-STAGE.md` §4e.
 
 ### 2027-01-01 — How each of the other ten elements earns its energy is shown on the battle screen
 - **Decided by question box, of the second drafts:** "Yes, on every tile" (a tag in the word SPEED's place); "Only when it can happen" (the changes on the screen); "Build all ten"; the robots' side "Yes, the same", what is in a robot's hand staying hidden.
@@ -177,7 +182,7 @@ The owner, by question box and of two filmed drafts: "You and every rival"; "Kee
 - **By question box:** a wire winch; a periscope that never points at you; he never served; he circles the ring during a fight; his followers DEADWEIGHT, AMBERLASH and VOIDSTAR; TRIPWIRE three hidden wires laid before the fight, which catch either side, so you beat them by pushing his followers on them; his mullet grows each time you beat him; the prize DEADWEIGHT's egg.
 - **After the pick:** the egg is owed until SIR SALVAGE is beaten; his style, drags you onto a wire, then hits whoever is stuck; a tripped wire yanks the follower a hex toward SNARE's side and holds it a turn; he is built after Side Quest's lines and the cleanup ("SNARE: wait").
 - **Supersedes:** the squat trapper under a camouflage tarp.
-- **Status:** Designed in part; his body picked, **B, THE WEDGE** (the owner: "B"; passed over: A, THE SURPLUS TANK; C, THE SERGEANT); nothing built. `FACILITY-CIRCUIT.md` §0.L.
+- **Status:** Designed in part; his body picked, **B, THE WEDGE** (the owner: "B"; passed over: A, THE SURPLUS TANK; C, THE SERGEANT); built 2027-01-01 (above). `FACILITY-CIRCUIT.md` §0.L.
 
 ## DECISION: a card sells for 6% of its price (2026-12-29, build `2026-12-29m`)
 - **The owner:** "Push yes", to the asked 6%. *Supersedes* the 10% of 2026-12-05 (the agent's, provisional).
