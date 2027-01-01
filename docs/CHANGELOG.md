@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01y` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01x`; not on main) · HOW EACH ELEMENT EARNS ITS ENERGY, ON THE SCREEN
+### Build `2027-01-01y` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01x`; to main on the owner's "Push", 2027-01-01) · HOW EACH ELEMENT EARNS ITS ENERGY, ON THE SCREEN
 - **The owner:** "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI"; of the second drafts: "Yes, on every tile", "Only when it can happen", "Build all ten", the robots' side "Yes, the same". No rule changed.
 - **A tag on every creature's tile**, both sides, where the word SPEED was (the green, yellow and orange notches stay): BURN, DUMP 0/2, RECYCLE, LOAD 0/2, COMBO, BLOCK, STAND, MOVE ONE, HEAL, FREEZE. It counts as you plan, beats when a combo is ready, and says EARNED once it has paid this round.
 - **On your cards:** a tab on each card that would do it for a creature that may still earn.

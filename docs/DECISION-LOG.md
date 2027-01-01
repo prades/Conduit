@@ -16,7 +16,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decided by question box, of the second drafts:** "Yes, on every tile" (a tag in the word SPEED's place); "Only when it can happen" (the changes on the screen); "Build all ten"; the robots' side "Yes, the same", what is in a robot's hand staying hidden.
 - **Why:** the owner: "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI".
 - **No rule changed.** The COMBO badge on your own creatures' tiles ("Glow on both") went into the tag; the enemy's tile keeps its mark.
-- **Status:** implemented in build `2027-01-01y`, on the branch `claude/friendly-thompson-w581x0`. `UI-STYLE.md`, each element on the battle screen.
+- **Status:** implemented in build `2027-01-01y`, on main (the owner's "Push", 2027-01-01). `UI-STYLE.md`, each element on the battle screen.
 
 ### 2027-01-01 — ICE creatures freeze a card by themselves, and CHILLS pays no energy
 - **Decided by question box:** "Lose the energy only"; "Once a turn, free"; "Yes, build it"; "Only ICE" (the other ten elements keep their way of earning energy).
