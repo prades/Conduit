@@ -82,6 +82,32 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(!r.found && !r.pool && !r.pack && r.unfound, JSON.stringify(r));
     });
 
+    group('THE PLAYTEST CODE (the owner, 2027-01-01: "a code that I can redeem that gives me a deck"), in the players\' game');
+    const c2 = vm.createContext(makeBrowserSandbox({}, '?engine=3d&battles=cards&instinct&uniform&tutorial=skip'));
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), c2, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, c2); } catch (e) {}
+    for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
+    const J2 = s => JSON.parse(vm.runInContext('JSON.stringify(' + s + ')', c2)), sameJ = (a, b, m) => same(JSON.stringify(a), JSON.stringify(b), m);
+    vm.runInContext(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; CARD_BATTLE.force3d = true; CARD_BATTLE.dice = false; CARD_BATTLE.diceShow = false;
+        globalThis.__steps = (n, till) => { for (let i = 0; i < n; i++) { if (till()) return true; _simStep(false); } return till(); };
+        globalThis.__forms = L => L.forEach(([e, el, r], i) => { const f = followers[i]; if (!f) return; f.role = r; f.evolved = e; f.element = el; f.dead = false; f.power = 10; f.health = f.maxHealth = 1000; f.cards = [null, null]; });
+        globalThis.__td = () => { const d = deckActive(); return { name: d.name, n: deckCount(d), energy: deckCount(d, 'energy'), els: Object.keys(d.cards).filter(k => deckKeyKind(k) === 'energy').map(k => deckKeyId(k) + d.cards[k]).sort(), short: deckShort(d), banned: deckBanned(d) }; };`, c2);
+    check('"PLAYTEST" makes a full deck, TEST DECK, puts it in use and leaves the others; its energy is the squad\'s elements; typed again for another squad it is the same deck anew, and the cards it still holds are not given again', () => {
+        const r = J2(`(function(){ const o = {}; starterGive('spark'); __forms([['quillstone', 'fire', 'brawler'], ['rotshard', 'toxic', 'sniper'], ['igloo', 'ice', 'camper']]); const was = JSON.stringify(deckList()), n0 = deckList().length; const a = redeemTry(' PlayTest '); o.a = [a.ok, a.say]; o.d = __td(); o.others = JSON.stringify(deckList().slice(0, n0)) === was; o.more = deckList().length - n0;
+            const held = JSON.stringify([tacticStock, energyStock]); o.again = redeemTry('play test').say; o.same = JSON.stringify([tacticStock, energyStock]) === held; __forms([['thunderhead', 'electric', 'brawler'], ['rotshard', 'toxic', 'sniper'], ['igloo', 'toxic', 'camper']]); redeemTry('playtest'); o.e = __td(); o.count = deckList().length - n0;
+            deckUse(0); while (deckNew('X') >= 0); deckDelete(deckList().findIndex(d => d.name === 'TEST DECK')); deckNew('Y'); const f = redeemTry('playtest'); o.full = [f.ok, f.why, deckList().length]; const own = redeemTry('constructor'); o.odd = own.ok; return o; })()`);
+        same(r.a[0], true, 'it did not work'); ok(/TEST DECK ADDED AND IN USE/.test(r.a[1]) && /FIRE, TOXIC, ICE/.test(r.a[1]), r.a[1]); sameJ(r.d, { name: 'TEST DECK', n: 30, energy: 12, els: ['fire4', 'ice4', 'toxic4'], short: [], banned: [] }, 'the deck'); same(r.others && r.more === 1, true, 'the other decks');
+        ok(/MADE AGAIN/.test(r.again) && r.same, 'typed again: ' + r.again); sameJ([r.e.els, r.e.short, r.e.n, r.count], [['electric6', 'toxic6'], [], 30, 1], 'another squad'); ok(!r.full[0] && /DELETE ONE/.test(r.full[1]) && r.full[2] === 5, 'five decks already: ' + JSON.stringify(r.full)); same(r.odd, false, 'an odd word');
+    });
+    check('every card of it is dealt and can be played in real battles, by a squad of any elements', () => {
+        const r = J2(`(function(){ deckReset(); energyReset(); starterGive('spark'); __forms([['thunderhead', 'electric', 'brawler'], ['rotshard', 'toxic', 'sniper'], ['igloo', 'ice', 'camper']]); redeemTry('playtest'); const want = Object.keys(TEST_DECK.cards), did = {}, why = {}, turn = () => cardBattleActive() && !!_cb.turn && _cb.turn.who === 'you' && !_cb.playing; let fights = 0, rounds = 0;
+            for (let g = 0; g < 8 && want.some(k => !did[k]); g++) { if (cardBattleActive()) cardBattleReset(); let on = false; for (let k = 0; k < 4 && !on; k++) { circuitHallPut('carrier_fire'); on = circuitChallenge('carrier_fire', true) && __steps(3000, turn); } if (!on) continue; fights++; for (const u of _cbSquad().concat(_cb.foes)) if (u) u.health = u.maxHealth = 1e6;
+                for (let q = 0; q < 14 && cardBattleActive() && want.some(k => !did[k]); q++) { rounds++; _cb.inst.level = 7; const S = _cbSquad(), F = _cb.foes.filter(_cbFoeOk); S[0].health = 5e5;
+                    for (const phase of [0, 1]) { for (const id of _cb.tc.hand.slice()) { if (did[id]) continue; const C = CARD_CHANCE[id]; for (const f of S) { if (did[id]) break; for (const t of C.target || C.attack ? F : [null]) if (cardBattlePlay(f, 'chance', id, t)) { did[id] = 1; break; } else why[id] = _cb.say && _cb.say.text; } if (cardPicking()) cardPickFlush(); } if (!phase) { if (cardSetupYours()) cardSetupDone(); __steps(600, () => turn() && !_cb.setup); } }
+                    const n = _cb.round; if (!_cb.orders.length) cardBattlePlay(S[2], 'block'); cardBattleEndTurn(); __steps(6000, () => !cardBattleActive() || (turn() && _cb.round > n)); } }
+            return { no: want.filter(k => !did[k]).map(k => k + ': ' + why[k]), fights, rounds, kinds: want.length }; })()`);
+        sameJ(r.no, [], 'never played in ' + r.rounds + ' rounds of ' + r.fights + ' battles'); same(r.kinds, 17, 'kinds of card');
+    });
+
     group('THE CARDS SHEET');
     check('the shop tab has a REDEEM A CODE box with an input and a button, wired to the code module', () => {
         const src = rd('js/cardsui.js');

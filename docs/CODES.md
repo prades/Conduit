@@ -18,6 +18,12 @@
 - **A clone already out refuses it** (one at a time, the Mutator's rule: *DISMISS YOURS FIRST, THEN TYPE THE CODE AGAIN*), and so does a try before a run has started. An unknown or empty code says so and gives nothing.
 - **The name** (the naming system): any unit may carry `nick`; `unitTypeLabel` (`js/levels.js`) shows it wherever the unit's name is shown, in capitals, instead of its kind ("MANTIS CLONE"). `unitSetNick` cleans it: trimmed, 24 characters at most, no control characters. A clone's **save record, its fallen body and its place in the respawn queue keep it**.
 
+## PLAYTEST: a deck for testing (Implemented, build `2027-01-01n`; the owner, 2027-01-01)
+- **The ask:** "Make a code that I can redeem that gives me a deck that would allow me to test wide variety of things that need to be tested".
+- **What it does:** "PLAYTEST" or "PLAY TEST", any case, builds **TEST DECK** and puts it in use. Typed again it makes the same deck anew, for the squad you have then. The other decks stay as they are; with five decks it asks you to delete one; before the starter pick it asks you to pick first.
+- **Its 30 cards** (`js/redeem.js` `TEST_DECK`; the agent's, PROVISIONAL; none a class's or one element's alone): SPLASH and TREMOR STEP (SOAKED and SLOWED, for the combos); SEEP ×2, DUMP TRUCK, FEED THE FIRE, SPRING TIDE, MEND, UNDERTOW, BRACE, ELEMENTAL BLOCK (the jobs and blocking); GREENHOUSE, SMOKE BOMB (SETUP, with UNDERTOW and DUMP TRUCK); SNOOZE BUTTON, PLASMA DRIVE, POWER SHARE (energy); DOUBLE DOSE, WRECKING BALL (the montage); 12 energy, shared out over your squad's elements.
+- **Only what is missing is given:** cards you own count. **Open:** sold and typed again, they are given again, and any player who knows the word can use it: take it out, or lock it, before the game is given to strangers.
+
 ## The agent's readings (PROVISIONAL; the owner's answer to "who may redeem it, and with a clone out" was the message above, not a rule)
 1. **Any class may redeem it** (a gift is not growing a clone). It is the Mutator's primary clone only for a Mutator; for another class it is an ordinary clone (it comes back at the Crystal if it falls).
 2. **Either code gives the gift, every time.**
