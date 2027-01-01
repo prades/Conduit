@@ -29,7 +29,7 @@ function _epTiles(u) { return [..._cf.el.querySelectorAll(".cf-squad .cf-chip.un
 // the tile a gem goes to: on the shelf while it is up; while it is away, one of its own, slid in at its side
 function _epTile(j, make) {
     const away = _epAway(), L = _epTiles(j.u); if (!away) { const c = L.find(c => !c.closest(".un-paybox")); return c || null; }
-    const k = j.mine ? "you" : "foe"; let B = _ep.box[k]; const has = B && B.isConnected ? [...B.children].find(c => c._coOf === j.u && !c._epOut) : null; if (has || !make) return has || null;
+    const k = j.mine ? "you" : "foe"; let B = _ep.box[k]; if (B && !B.isConnected && make) _cf.el.appendChild(B);   /* (the shelf was drawn anew while it was in: back it goes, its tiles with it, and no second one) */ const has = B && B.isConnected ? [...B.children].find(c => c._coOf === j.u && !c._epOut) : null; if (has || !make) return has || null;
     if (!B || !B.isConnected) { if (!B) { B = document.createElement("div"); B.className = (j.mine ? "cf-squad" : "un-col") + " un-paybox"; _ep.box[k] = B; } _cf.el.appendChild(B); } if (B.children.length >= ENERGY_PAY.most) return null;
     const c = document.createElement("div"), col = typeof energyColor === "function" && j.u.element && j.u.element !== "none" ? energyColor(j.u.element) : "#9fc4ff"; c.className = j.mine ? "cf-chip un un-payin" : "un un-foe un-payin"; c.style.setProperty("--k", col); c.style.setProperty("--c", col);
     uniBlock(c, j.u, _cbLogName(j.u), !j.mine, null, 3); B.appendChild(c); if (!j.mine) _epUnder(B); return c;   // (3: its picture is its own, so the shelf's tile keeps its own)

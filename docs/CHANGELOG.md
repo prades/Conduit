@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `2027-01-01aa` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01y`; not on main) · ENERGY SEEN COMING IN, A PAGE AFTER A BATTLE, CARDS THAT FILL UP, A TIP ON EACH ELEMENT
+- **The owner,** of a list of twelve: "All first 4", then a pick of each from its picture.
+- **Energy earned:** a gem of it goes straight from the creature on the field to its tile; the tile lights, then its energy bar lights and fills, in the element's colour. While a round plays out that one tile slides in for it. Both sides.
+- **After a battle, a full page:** three big cards, one a follower, each with what it was best at, DAMAGE, BLOCKED, ENERGY EARNED and its XP; what you won along the bottom with INSERT NOW and EDIT DECK; CONTINUE. It supersedes the answer of 2026-11-18 against such a panel.
+- **STACKER cards fill up** in your hand with their element's own stuff as high as their bonus is now, with a tab that says it (+40% NOW).
+- **A small tip by each element's tag,** the first battle you have a follower of it: how it earns energy, GOT IT, and SHOW ME, a short clip. Ten clips.
+- **No rule changed.**
+- **Files:** `js/energypay.js`, `js/results.js`, `js/cardfill.js` (new), `js/battleguide.js`, `js/battleui.js`, `js/combos.js`, `js/helpers.js`, `js/cardbattle.js`, `js/circuit.js`, `js/dialogue.js`, `js/newcards.js`, `js/cardinfo.js`, `tools/images.js`, `game.html`, `img/cardfill/`, `video/tips/el_*.mp4`, `design/cards/fills/`; `tests/energypay.js`, `tests/results.js`, `tests/cardfill.js` (new), `tests/battleguide.js`, `tests/cardmakers.js`. Also `design/tutorial-film/`, the battle film's recipe.
+- **Verified:** VERIFIED_HERE **Not verified:** a real iPad.
+
 ### Build `2027-01-01y` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01x`; to main on the owner's "Push", 2027-01-01) · HOW EACH ELEMENT EARNS ITS ENERGY, ON THE SCREEN
 - **The owner:** "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI"; of the second drafts: "Yes, on every tile", "Only when it can happen", "Build all ten", the robots' side "Yes, the same". No rule changed.
 - **A tag on every creature's tile**, both sides, where the word SPEED was (the green, yellow and orange notches stay): BURN, DUMP 0/2, RECYCLE, LOAD 0/2, COMBO, BLOCK, STAND, MOVE ONE, HEAL, FREEZE. It counts as you plan, beats when a combo is ready, and says EARNED once it has paid this round.
