@@ -21,6 +21,7 @@
 const CARD_BATTLE = {
     on: typeof ENGINE_PLAN !== "undefined" && ENGINE_PLAN.cards === true,   // (js/config.js enginePlan: the players' game over the web; else ?cards or ?battles=cards with the 3D view)
     force3d: false,             // (the tests: as if the 3D view were drawing the room)
+    setup: "uniform",   // SETUP (the owner, 2026-12-29: "a preliminary phase before you start planning"; js/setupphase.js, docs/INSTINCT-BATTLES.md §9.52): "uniform" the players' screen, true everywhere, false nowhere
     endWaits: "uniform", store: "uniform",           // THE ENERGY BANK AS STORAGE (the owner, 2026-12-26; cardBattleStoreOn): energy of the hand put by in a bank that holds your Instinct level, out of the hand's count. "uniform": only with the uniform battle screen (?uniform, js/battleui.js), which alone shows the bank, until that screen is the game's; true: everywhere; false: off
     oneHand: true,              // ONE HAND, A DISCARD PILE, NO SHUFFLE (the owner, 2026-12-25, docs/DECK-ECONOMY.md; cardBattleOneHand): energy and tactic cards drawn from one deck into one hand; false: the bank before it
     supply: true,               // ENERGY FROM THE DECK (the owner, 2026-12-25; _cbSupplySet): the deck's energy is the battle's, and spent it is gone; false: the followers' elements without end
@@ -775,9 +776,9 @@ function _cbTurnSet(el, txt, T) {
 // ahead, a glass band with YOUR TURN and the round springs across the middle, holds a moment and shrinks up into the tag (game.html .cb-sweep, about 1.25 s). Only your turn's (the agent's,
 // provisional)
 function _cbSweep(E, T) {
-    const el = E.sweep; if (!el) return; const yours = !!T && T.who === "you" && planOn() && !_cb.playing, was = E.sweepWho; E.sweepWho = yours;   // (sweepWho: your planning was up last time)
-    if (!yours || was === true || !(typeof glassOn === "function" && glassOn()) || !el.classList) return;
-    const r = el.querySelector ? el.querySelector("i") : null; if (r) r.textContent = _cb.round > 0 ? "ROUND " + _cb.round : "";
+    const el = E.sweep; if (!el) return; const yours = !T || T.who !== "you" || !planOn() || _cb.playing ? false : typeof cardSetupYours === "function" && cardSetupYours() ? "setup" : true, was = E.sweepWho; E.sweepWho = yours;   // (sweepWho: your planning was up last time)
+    if (!yours || was === yours || !(typeof glassOn === "function" && glassOn()) || !el.classList) return;
+    const r = el.querySelector ? el.querySelector("i") : null; if (r) r.textContent = _cb.round > 0 ? "ROUND " + _cb.round : ""; { const h = el.querySelector ? el.querySelector("b") : null, w = typeof cardSetupYours === "function" && cardSetupYours() ? "SETUP" : "YOUR TURN"; if (h && h.textContent !== w) h.textContent = w; }
     el.classList.remove("go"); void el.offsetWidth; el.classList.add("go");
     if (typeof setTimeout === "function") { if (el._t) clearTimeout(el._t); el._t = setTimeout(() => { el._t = 0; el.classList.remove("go"); }, 1400); }
 }
@@ -2256,8 +2257,13 @@ function _cbYourTurn() {
     if (CARD_BATTLE.dealt && !cardBattleDeckOn()) for (const f of _cbSquad()) _cbDeal(f);   // (THE DEAL: each of yours its three, docs/DEALT-CARDS.md; with THE DECK the hand is the squad's, below)
     if (typeof sonarPingRound === "function") sonarPingRound(_cbSquad(), _cb.round);   // (the Divepod's SONAR PING as your round begins, now and then: js/evolution.js; docs/WATER-LINE.md stage 3)
     _cb.sqAll = []; _cb.slot = null; _cb.miss = null; _cb.chain = null; _cb.pass = null; _cb.trail = null;
-    if (_cbSpeedOn()) { _cbFoeBlockClear(true); _cbFoePlan(); }   // (BOTH SIDES PLAN: last round's enemy blocks are down; the enemies pick now, unseen, before you plan)
+    if (_cbSpeedOn()) _cbFoeBlockClear(true);
     _cb.turn = { who: "you", t0: _cbF() };
+    if (typeof cardSetupBegin === "function" && cardSetupBegin()) return;   // (SETUP: the field changes first, each side one card; the enemies plan, and the round goes on as below, once it is over: js/setupphase.js)
+    _cbPlanBegin();
+}
+function _cbPlanBegin() {   // YOUR PLANNING BEGINS: at once, or as SETUP ends
+    if (_cbSpeedOn()) _cbFoePlan();   // (BOTH SIDES PLAN: last round's enemy blocks are down; the enemies pick now, unseen, before you plan)
     if (typeof circuitTutorialLessonRound === "function") circuitTutorialLessonRound();   // (THE CIRCUIT'S TUTORIAL: a Carrier match's scripted lesson for this round, js/circuittutorial.js)
 }
 // PLAY A CARD (the drag, §2.17; the tests call it too): `f` a member of the squad still up, `kind` "basic", "move" (with its `id`) or "ult", `target` the enemy it was dropped on (another
@@ -2333,6 +2339,7 @@ function _cbFlaskTick(T, f0) {
 }
 function cardBattlePlay(f, kind, id, target, fire) {
     const T0 = _cb.turn, dropped = target; if (!cardBattleActive() || !T0 || T0.who !== "you") return false;
+    if (typeof cardSetupRefuse === "function" && !_cb.playing && cardSetupRefuse(f, kind, id)) return false;   // (SETUP: only a card that changes the field, js/setupphase.js)
     if (kind === "shuffle" && cardBattleDeckOn() && !_cb.playing) return cardBattleShuffle();   // (SHUFFLE: nobody's card, whoever it was dropped on or dragged from)
     if ((kind === "team" || (kind === "chance" && CARD_CHANCE[id] && CARD_CHANCE[id].team)) && cardBattleDeckOn() && !_cb.playing) return cardBattleTeam(id, target && target !== true && _cbSquad().indexOf(target) >= 0 ? target : f);   // (A TEAM CARD: the cube's, whoever it was dropped on; CASH OUT: on that one)
     if (typeof player !== "undefined" && f === player && kind === "option") return typeof cubeOptionPlay === "function" ? cubeOptionPlay(id, target) : false;   // (THE CUBE'S OPTIONS: at any time in your round, once a round)
@@ -2681,6 +2688,7 @@ function _cbTurnTick() {
     _cbSlide();
     _cbHoldUntil();   // (the statuses kept as an end time do not run out in real time: §2.52)
     if (_cbReadWaits()) return;   // (THE CAPTIONS ARE BEING READ: the round's next slot, or its end, waits for them, js/cardbattle.js _cbReadTick; nothing else may take the turn meanwhile. Until 2026-12-25 the lines below took the wait for a round with nobody left to act, gave the enemies a turn of the old kind and threw the orders away)
+    if (typeof cardSetupTick === "function" && cardSetupTick(T, f0)) return;   // (SETUP: js/setupphase.js)
     if (T.who === "you" && _cbWaitBeat()) return;   // (a follower with nothing to play: its turn is seen, a moment)
     if (T.who === "you" && _cbChargeFire()) return;   // (a charged attack fires at its follower's turn)
     if (T.who === "you" && !_cb.foes.some(_cbFoeOk) && _cb.foes.some(_cbFoeIn)) {   // (every enemy left is held inside one of yours, ABSOLUTE ZERO, CONSUME: nothing to strike; your squad waits a moment, said in the banner, and the round passes)
@@ -3855,6 +3863,7 @@ function _cbPlanClash(w) { const k = cardHexKey(w.target.x, w.target.y), path = 
 // itself. On the uniform battle screen, the players' ("uniform"; true: everywhere); the screen before it plays out at once, as it did (docs/INSTINCT-BATTLES.md §9.2)
 function cardBattleEndWaits() { const v = CARD_BATTLE.endWaits; return v === true || (v === "uniform" && typeof uniformOn === "function" && uniformOn()); }
 function cardBattleEndTurn() {   // END TURN: the orders play out, in the order given
+    if (typeof cardSetupYours === "function" && cardSetupYours()) return cardSetupDone();   // (SETUP: DONE, on to the planning: js/setupphase.js)
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled && !(typeof habitFetchedAny === "function" && habitFetchedAny()) && !_cbSquad().some(cardBattleBlockTired) && _cbSquad().some(f => cardBattleCards(f).some(c => c.ready && !c.hand)))) return false;   /* (nothing left that any of yours could do, all held inside a FROST MAW, or one that cannot block again: the turn can end all the same, 2026-12-25) */   // (nothing ordered: nothing to play out; a turn is not skipped)
     { const g = typeof circuitTutorialLessonEndGate === "function" ? circuitTutorialLessonEndGate() : null; if (g) { _cb.say = { text: g, until: _cbF() + 150 }; _cbRefresh(); return false; } }   // (THE CIRCUIT'S TUTORIAL: battle 1's lesson of UNDO asks for the MOVE back first)
     if (_cbSpeedOn()) return _cbSpeedStart();   // (BOTH SIDES PLAN: cards first, then both sides by speed)
@@ -4073,7 +4082,18 @@ function cardBattleSquadOrder() {
     } else for (const [a, b] of (_cb.pace || [])) { const i = at(a), j = at(b); if (i >= 0 && j >= 0 && i !== j && acts(a) && acts(b)) swap(i, j); }   // (PACE TRADE, placed: the two trade places)
     return L.map(s => ({ u: s.u, n: s.n, same: s.same, tier: s.tier, up: s.up }));
 }
-function _cbSpeedClear() { _cb.moveWait = []; _cb.foePlan = new Map(); _cb.sq = []; _cb.sqAll = []; _cb.slot = null; _cb.sq0 = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.trail = null; _cb.pass = null; }
+function _cbSpeedClear() { _cb.setup = null; _cb.moveWait = []; _cb.foePlan = new Map(); _cb.sq = []; _cb.sqAll = []; _cb.slot = null; _cb.sq0 = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.trail = null; _cb.pass = null; }
+// THE ROUND'S ORDER, BOTH SIDES (the owner, 2027-01-01: "easier to understand who is going first in the battle and who goes after who"; asked whether the enemy's places show while you plan: "Yes, show the order";
+// this replaces §9.29's "nothing of the opponent's plan is shown" for the ORDER alone: what each enemy will do stays secret): everyone still up, first to act first: { u, side, same (a tie with the one before it:
+// the coin is tossed as the round plays out), now, done }. While it plays out, the round's own places. It only reads
+function cardBattleRoundOrder() {
+    if (!_cb || _cb.phase !== "on" || !_cbSpeedOn()) return [];
+    if (_cb.playing && _cb.sqAll.length) return _cb.sqAll.map(s => ({ u: s.u, side: s.side, same: false, now: s === _cb.slot, done: !!s.done || (s.side === "foe" ? !_cbFoeOk(s.u) : !_cbAlive(s.u)) }));
+    const L = _cbSquad().filter(f => f && _cbAlive(f)).map(u => _cbSpeedKey({ u, side: "you" })).concat(_cb.foes.filter(a => _cbFoeOk(a) && !a.showcaseDummy).map(u => _cbSpeedKey({ u, side: "foe" }))); L.sort(_cbSpeedCmp);
+    const at = u => L.findIndex(s => s.u === u), acts = u => _cb.orders.some(o => o.f === u && o.kind !== "block"), out = L.map((s, i) => ({ u: s.u, side: s.side, same: i > 0 && !_cbSpeedCmp(L[i - 1], s), now: false, done: false }));
+    for (const [a, b] of (_cb.pace || [])) { const i = at(a), j = at(b); if (i >= 0 && j >= 0 && i !== j && acts(a) && acts(b)) { const u = out[i].u; out[i].u = out[j].u; out[j].u = u; const s = L[i]; L[i] = L[j]; L[j] = s; } }   // (PACE TRADE, placed)
+    return out;
+}
 function _cbFoePreyOk(a, t) { return !!t && !t.dead && !(t.health <= 0) && !t._swallowedBy && !t.untargetable && !(typeof rockHid === "function" && rockHid(t)) && (typeof circuitFoePrey !== "function" || circuitFoePrey(a, t)) && _cbSmokeOk(a, t); }
 // NONE HELD (2026-12-21; the owner: in a fight with the ICE CARRIER "it'll like freeze up [...] the turns are skipping"): one of yours held inside a robot's form (its FROST MAW's ABSOLUTE ZERO, a
 // CONSUME) or out of reach of a blow (untargetable) is no prey: a form that went for it waited out its whole turn, foeMax, 3.5 s of nothing, its blow never landing (docs/CARD-BATTLES.md §2.52)
@@ -4806,6 +4826,7 @@ function _cbDeckCards(f, all) {   // its cards with the deck: its own (its BLOCK
         else if ((c.kind === "basic" || c.kind === "move" || c.kind === "ult") && f._cbMods && f._cbMods.length) { const n = f._cbMods.filter(m => m.on === c.kind).map(m => m.C.name); if (n.length) c.mods = n; }
         else if (c.kind === "block" && !c.hand) { const n = (_cb.tcPlaced || []).filter(r => r.f === f && r.C && r.C.guard).map(r => r.C.name); if (n.length) c.mods = n; } }   // (its block's cards, §9.33)
     if (cardBattleBlockTired(f)) for (const c of out) if (!c.queued && !c.placed && (c.kind === "block" || (c.kind === "chance" && CARD_CHANCE[c.id] && CARD_CHANCE[c.id].guard))) { c.ready = false; c.why = c.st = "BLOCKED LAST ROUND"; }   // (NO BLOCK TWICE IN A ROW)
+    if (typeof cardSetupLight === "function") cardSetupLight(out);   // (SETUP: only its cards in it, none of them after it: js/setupphase.js)
     const mv = out.findIndex(c => c.kind === "walk"); if (mv >= 0 && mv !== out.length - 1) out.push(out.splice(mv, 1)[0]);   // (MOVE last, as before)
     return out;
 }
@@ -5144,7 +5165,7 @@ function _cbRefreshMates(f) { return _cbSquad().filter(g => g && g !== f && _cbA
 // with `quick` is no follower's turn: its follower plays it and still attacks, blocks or moves that round; one quick card a follower a round. The robots' as yours (js/circuitcards.js).
 function _cbQuickKey() { return (_cb.fights || 0) * 1e4 + (_cb.round | 0); }
 function cardBattleQuickUsed(f) { return !!f && f._cbQuickAt === _cbQuickKey(); }   // (has it played its quick card this round?)
-function _cbActionCard(C) { return !!CARD_BATTLE.typed && !!C && !C.attack && !C.twice && !C.ap && !C.notTurn && !C.quick; }   // (CARD TYPES: an ACTION card is its follower's turn, as a block is)
+function _cbActionCard(C) { return !!CARD_BATTLE.typed && !!C && !C.attack && !C.twice && !C.ap && !C.notTurn && !C.quick && !(typeof cardSetupCard === "function" && cardSetupCard(C) && cardSetupOn()); }   // (CARD TYPES: an ACTION card is its follower's turn, as a block is)
 const _CB_ON_WORDS = { basic: "BASIC HIT", move: "SECONDARY", ult: "ULTIMATE", block: "BLOCK" };   // (BLOCK: a block card on it, §9.33)
 function _cbModsMerge(L, target, source, hit) {   // the MODIFY cards on one attack, as one twist on each of its blows: damage multiplied; each card's own effect after it (_cbModHitOne, as one twist's)
     const o = { attack: true, typed: true, mult: 1, push: 0, breaks: false, pierce: false, w: undefined, names: [], list: [] };
@@ -5333,7 +5354,7 @@ function _cbTcPlace0(f, id, target, on) {   // a tactic card of the hand placed 
     if (typeof tacticType === "function" && tacticType(id) === "modify") cardBattleSpark(f);   // (A MODIFY CARD'S SPARK on its follower's hex, as it lands: above)
     if (typeof circuitTutorialLessonTactic === "function") circuitTutorialLessonTactic(id, f);   // (THE CIRCUIT'S TUTORIAL: battle 2's lesson of the lent cards)
     instinctAction(f, "chance", id); const iceSay = C.ice ? cardIceOffer(f, keep) : C.trade ? cardTradeOffer(f, keep) : C.pick ? cardPickOffer(f, keep, C) : "";   // (COLD CASE, MARK: a card of the hand to put ON ICE, js/cardburn.js)
-    _cb.say = { text: iceSay ? lab + " \u00b7 " + C.name + iceSay : lab + " \u00b7 " + what, until: _cbF() + 120 }; if (!C.attack) { _cbLogAdd(_cbLogName(f) + " \u00b7 " + what, "tactic", C.fx ? { fx: C.fx } : null); cardBattleTacticPop(f, id); } _cbRefresh(); return true;   // (an attack card: its line and its symbol as its hit plays out, cardBattlePlay)
+    _cb.say = { text: iceSay ? lab + " \u00b7 " + C.name + iceSay : lab + " \u00b7 " + what, until: _cbF() + 120 }; if (!C.attack) { _cbLogAdd(_cbLogName(f) + " \u00b7 " + what, "tactic", C.fx ? { fx: C.fx } : null); cardBattleTacticPop(f, id); } if (typeof cardSetupPlayed === "function") cardSetupPlayed(C); _cbRefresh(); return true;   // (an attack card: its line and its symbol as its hit plays out, cardBattlePlay)
 }
 // ── RESONANCE, THE MAGES' SET (docs/FIELD-SPELLS-DRAFT.md, its AS BUILT; docs/INSTINCT-BATTLES.md §9.28; the owner, 2026-12-06: "Both sides, as drafted", "One; a new one replaces it", "Yes, it's the
 // follower's turn"; 2026-12-07: "I want resonance now"). The card on the field (_cb.res) lasts the battle and works for both sides: your followers and every enemy (a robot's form too). EMBER FORGE: a fire
@@ -5357,7 +5378,7 @@ function _cbResCut(kind, id) {   // the field's discount on a card: 1 or 0
     if (k === "static_field") return kind === "move" && !(typeof equipCardAtkIs === "function" && equipCardAtkIs(id)) ? 1 : 0;   // (a card attack is no Secondary, 2026-12-21)
     if (kind !== "chance") return 0; const C = CARD_CHANCE[id]; if (!C || C.res) return 0;
     if (k === "frosted_ground") return RESONANCE.guards.indexOf(id) >= 0 ? 1 : 0;
-    if (k === "warp_field") return typeof tacticType === "function" && tacticType(id) === "action" ? 1 : 0;
+    if (k === "warp_field") return typeof tacticType === "function" && /^(action|setup)$/.test(tacticType(id)) ? 1 : 0;
     if (k === "miasma") return (typeof tacticElement === "function" ? tacticElement(id) : C.el) === "toxic" ? 1 : 0;
     if (k === "riptide_current") return C.push || C.pull || C.knock || C.quake ? 1 : 0;
     return 0;
@@ -5752,7 +5773,8 @@ function cardBattleScreen() {
     { const T = _cb.turn, nm = a => a ? (a === player ? "YOU" : typeof unitTypeLabel === "function" && _cbMine(a) ? unitTypeLabel(a) : typeof targetName === "function" ? targetName(a) : "") : "";
       const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";   // (a walk instead of its card or its bite: §2.39; a turn lost to a status: §2.52)
       const lesson = typeof circuitTutorialLessonHint === "function" ? circuitTutorialLessonHint() : "";   // (THE CIRCUIT'S TUTORIAL: the lesson's hint, the card the Crystal names, in the banner in your round: js/circuittutorial.js)
-      const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : !n && cardBattleEndWaits() ? (typeof uniCardsLeft === "function" && typeof uniformOn === "function" && uniformOn() && uniCardsLeft() ? uniCardsLeft() + (uniCardsLeft() > 1 ? " CARDS" : " CARD") + " STILL USABLE" : "PRESS END TURN") : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "FORFEIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : _cbFoeSay(T, nm);
+      const setup = typeof cardSetupWords === "function" ? cardSetupWords(T) : "";   // (SETUP: js/setupphase.js)
+      const txt = !T ? "" : setup ? (T.who === "you" && _cb.say && _cbF() < _cb.say.until ? _cb.say.text : setup) : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : !n && cardBattleEndWaits() ? (typeof uniCardsLeft === "function" && typeof uniformOn === "function" && uniformOn() && uniCardsLeft() ? uniCardsLeft() + (uniCardsLeft() > 1 ? " CARDS" : " CARD") + " STILL USABLE" : "PRESS END TURN") : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "FORFEIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : _cbFoeSay(T, nm);
       if (E.turn && E.turn._t !== txt) { E.turn._t = txt; _cbTurnSet(E.turn, txt, T); if (E.turn.classList) E.turn.classList.toggle("yours", !!T && T.who === "you"); }
       _cbSweep(E, T);   // (THE GLASS LOOK: your turn's band)
       if (E.end) { const on = planOn() && !_cb.playing && !!T && T.who === "you"; if (E.end._on !== on) { E.end._on = on; E.end.style.visibility = on ? "visible" : "hidden"; } }   // (away, its place kept: RUN over it does not move, game.html .cb-acts)
