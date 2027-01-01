@@ -51220,7 +51220,7 @@ function cardSetupWords(T) {
 }
 ;
 /* js/cardtiles.js */
-const CARD_TILE = { you: "#3ff5ff", foe: "#ff5a6a", dark: "#06283a", fill: 0.26, glow: 0.36, rim: 0.95, run: 90 };
+const CARD_TILE = { you: "#3ff5ff", foe: "#ff5a6a", dark: "#071a24", wash: 0.5, tint: 0.2, rim: 0.95, cols: 15, flick: 3, empty: 0.5, tearEvery: 14, tearOdds: 0.3 };
 _cb.tileSeen = null;
 function cardTileOn(u) {
     if (!u || typeof _cb === "undefined" || _cb.phase !== "on" || u.dead)
@@ -51259,76 +51259,70 @@ function cardTiles() {
     }
     return out;
 }
+function _ctHash(a, b, c) { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return v - Math.floor(v); }
 function cardTileDraw(V) {
     const L = cardTiles();
     if (!L.length || !V || typeof V.screenNow !== "function" || typeof ctx === "undefined")
         return;
-    const f0 = _cbF(), K = CARD_TILE;
+    const f0 = _cbF(), K = CARD_TILE, tick = Math.floor(f0 / K.flick);
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.lineJoin = "round";
-    ctx.lineCap = "round";
     for (const t of L) {
         const q = _cbSq(t.u), h = cardHex(q[0], q[1]);
         if (!h || !Number.isFinite(h[0]) || !Number.isFinite(h[1]))
             continue;
-        const lift = cardBattleLift(h[0], h[1]), P = cardHexCorners(h[0], h[1], 0.05).map(c => V.screenNow(c[0], c[1], lift)), C = V.screenNow(h[0], h[1], lift);
+        const lift = cardBattleLift(h[0], h[1]), P = cardHexCorners(h[0], h[1], 0.04).map(c => V.screenNow(c[0], c[1], lift)), C = V.screenNow(h[0], h[1], lift);
         if (!C || !P.every(c => c && Number.isFinite(c[0]) && Number.isFinite(c[1])))
             continue;
-        let R = 0;
-        for (const c of P)
-            R = Math.max(R, Math.hypot(c[0] - C[0], c[1] - C[1]));
-        if (!(R > 2))
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        for (const c of P) {
+            x0 = Math.min(x0, c[0]);
+            x1 = Math.max(x1, c[0]);
+            y0 = Math.min(y0, c[1]);
+            y1 = Math.max(y1, c[1]);
+        }
+        const W = x1 - x0, H = y1 - y0;
+        if (!(W > 6 && H > 4))
             continue;
-        const col = t.side === "foe" ? K.foe : K.you, seed = Math.round(h[0] * 13 + h[1] * 7), pul = 0.72 + 0.28 * Math.sin(f0 * 0.09 + seed), at = (a, i) => [C[0] + (P[i % 6][0] - C[0]) * a, C[1] + (P[i % 6][1] - C[1]) * a];
-        const hex = () => { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < 6; i++)
+        const col = t.side === "foe" ? K.foe : K.you, seed = Math.round(h[0] * 13 + h[1] * 7), hex = () => { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < 6; i++)
             ctx.lineTo(P[i][0], P[i][1]); ctx.closePath(); };
+        ctx.save();
         hex();
-        ctx.globalAlpha = K.fill * pul;
+        ctx.clip();
+        ctx.globalAlpha = K.wash;
+        ctx.fillStyle = K.dark;
+        ctx.fillRect(x0, y0, W, H);
+        ctx.globalAlpha = K.tint;
         ctx.fillStyle = col;
-        ctx.fill();
-        ctx.globalAlpha = K.glow * pul;
-        ctx.strokeStyle = col;
-        ctx.lineWidth = Math.max(5, R * 0.2);
-        ctx.stroke();
-        ctx.globalAlpha = 0.55;
-        ctx.strokeStyle = K.dark;
-        ctx.lineWidth = Math.max(2.5, R * 0.07);
-        ctx.stroke();
-        ctx.globalAlpha = K.rim * pul;
-        ctx.strokeStyle = col;
-        ctx.lineWidth = Math.max(1.5, R * 0.04);
-        ctx.stroke();
-        const w = Math.max(1.6, R * 0.05), nd = Math.max(2.4, R * 0.085), run = (f0 % K.run) / K.run;
-        for (let i = 0; i < 6; i++) {
-            const a = at(0.9, i), b = at(i % 2 ? 0.62 : 0.5, i), m = at(i % 2 ? 0.62 : 0.5, i + 1), c = [(b[0] + m[0]) / 2, (b[1] + m[1]) / 2];
-            ctx.globalAlpha = 0.5;
-            ctx.strokeStyle = K.dark;
-            ctx.lineWidth = w * 2.2;
-            ctx.beginPath();
-            ctx.moveTo(a[0], a[1]);
-            ctx.lineTo(b[0], b[1]);
-            ctx.lineTo(c[0], c[1]);
-            ctx.stroke();
-            ctx.globalAlpha = 0.8 * pul;
-            ctx.strokeStyle = col;
-            ctx.lineWidth = w;
-            ctx.beginPath();
-            ctx.moveTo(a[0], a[1]);
-            ctx.lineTo(b[0], b[1]);
-            ctx.lineTo(c[0], c[1]);
-            ctx.stroke();
-            ctx.globalAlpha = 0.95;
-            ctx.fillStyle = col;
-            ctx.fillRect(c[0] - nd / 2, c[1] - nd / 2, nd, nd);
-            const k = (run * 6 - i + 6) % 6;
-            if (k < 1) {
-                const x = k < 0.5 ? a[0] + (b[0] - a[0]) * k * 2 : b[0] + (c[0] - b[0]) * (k - 0.5) * 2, y = k < 0.5 ? a[1] + (b[1] - a[1]) * k * 2 : b[1] + (c[1] - b[1]) * (k - 0.5) * 2;
-                ctx.globalAlpha = 1;
-                ctx.fillStyle = "#ffffff";
-                ctx.fillRect(x - nd * 0.7, y - nd * 0.7, nd * 1.4, nd * 1.4);
+        ctx.fillRect(x0, y0, W, H);
+        const g = Math.max(3, W / K.cols), rows = Math.ceil(H / g), cols = Math.ceil(W / g), tear = _ctHash(seed, Math.floor(f0 / K.tearEvery), 7) < K.tearOdds ? Math.floor(_ctHash(seed, Math.floor(f0 / K.tearEvery), 3) * rows) : -9, shift = g * (1.5 + 2 * _ctHash(seed, tick, 11)) * (_ctHash(seed, tick, 5) < 0.5 ? -1 : 1);
+        for (let r = 0; r < rows; r++) {
+            const dx = r === tear || r === tear + 1 ? shift : 0, y = y0 + r * g;
+            for (let c = 0; c < cols; c++) {
+                const n = _ctHash(c + seed, r, tick);
+                if (n < K.empty)
+                    continue;
+                const k = _ctHash(c, r + seed, tick + 17);
+                ctx.globalAlpha = 0.35 + 0.6 * n;
+                ctx.fillStyle = k < 0.16 ? "#ffffff" : k < 0.3 ? K.dark : col;
+                ctx.fillRect(x0 + c * g + dx, y, g * 0.86, g * 0.86);
             }
         }
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = K.dark;
+        for (let y = y0 + ((f0 * 0.25) % (g * 0.9)); y < y1; y += g * 0.9)
+            ctx.fillRect(x0, y, W, Math.max(1, g * 0.18));
+        ctx.restore();
+        hex();
+        ctx.globalAlpha = 0.6;
+        ctx.strokeStyle = K.dark;
+        ctx.lineWidth = Math.max(2.5, W * 0.035);
+        ctx.stroke();
+        ctx.globalAlpha = K.rim;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = Math.max(1.5, W * 0.02);
+        ctx.stroke();
     }
     ctx.restore();
 }
