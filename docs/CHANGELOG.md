@@ -5,7 +5,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ## 2027-01-01
 
 ### Build `BUILDZZ` · branch `claude/start-game-project-HSh7Z` (not on main) · THE FREE FIVE IN EVERY STARTER DECK
-- **The owner:** "there needs to be a lot more cards that are cheap to play that get the ball rolling"; by question box: "Give energy early, Build Instinct faster, Cheap attack and move boosts"; "Existing cards, in more hands"; "Free only"; "Into every starter deck"; "Gift them, and add to the deck if it has room". `DECK-ECONOMY.md` §7.
+- **The owner:** "there needs to be a lot more cards that are cheap to play that get the ball rolling"; by question box: "Give energy early, Build Instinct faster, Cheap attack and move boosts"; "Existing cards, in more hands"; "Free only"; "Into every starter deck"; "Gift them, and add to the deck if it has room". `DECK-ECONOMY.md` §8.
 - **SPARK, SHELL and SHIFT each hold five more cards, all free:** SPARE CHANGE x2, POKE x2, JAB x1: 30 cards, a deck's most. The pick's panel says so.
 - **A game that already has one of the three** is given them once as it loads, into its deck while there is room, with a line saying so. The old starter's games are as they were.
 - **The full run on `2027-01-01f` as pushed** (194 suites, 26.8 min): all passing.
