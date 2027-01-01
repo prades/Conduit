@@ -907,7 +907,7 @@ The owner, 2026-12-27: "somewhere on the left side [...] it shows the roster, I 
 - **The enemy's creatures have the notches too** (the owner, the same day: "Add the speed notches to the enemy tiles too"; build `2026-11-17zd`): SPEED and its notches on each one's tile, as yours. Its tile keeps its place in the column: how fast it is, is told; where it comes in the round is not, while you plan (the owner, 2026-12-07: nothing of the opponent's plan is shown). `js/battleui.js` `uniFoeSpeed`. (FROST MAW reads its pace's word, often FAST: the owner's "slow" for it, 2026-12-19, is a MOVE of 1 hex fewer, its place in the round unchanged, `COMBAT.md` §12.1.)
 - **The agent's, provisional:** where the notches stand, three of them (the tiers) and not a finer scale, the roster's distances. **Code:** `js/battleui.js` `uniSpeedSort`, `uniSpeedHTML`, `uniSpeedGlide`; `game.html` THE SPEED ORDER. **Tests:** `tests/uniform.js` (THE SPEED ORDER), `tests/cardbattle.js` (YOUR SQUAD'S ORDER: twelve rounds, what it says against what the round does).
 
-### The line of portraits: who goes before whom (build `2027-01-01d`; the uniform battle screen)
+### The line of portraits: who goes before whom (build `2027-01-01e`; the uniform battle screen)
 The owner, 2027-01-01: "easier to understand who is going first in the battle and who goes after who"; "I wouldn't want a straight number system"; of the drafts, "A: line of portraits" (passed over: a spotlight on the floor). The rule: `INSTINCT-BATTLES.md` §9.52.
 - **Under the banner,** one picture for each creature still up on both sides, arrows between them, the first the biggest with GOES FIRST under it. Yours are ringed in gold, theirs in red.
 - **Two as fast** have an equals sign between them: a coin decides.

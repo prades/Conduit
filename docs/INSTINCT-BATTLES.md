@@ -1291,7 +1291,7 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **The agent's readings, PROVISIONAL:** block cards (HUNKER, BRACE...) and blocks nobody ordered (DEEP BURROW...) count, as they do for Instinct; the hand still stops at 7, so a card over it is lost; it earns SUPPLY nothing; none in the tutorial's lent battles.
 - **Measured above** ("a block that holds draws a card"): no change to who wins that could be told apart from chance.
 
-### 9.52 SETUP, and the turn order shown (the owner, 2027-01-01; **Implemented**, build `2027-01-01d` on the branch, not on main)
+### 9.52 SETUP, and the turn order shown (the owner, 2027-01-01; **Implemented**, build `2027-01-01e`, to main on the owner's "Push", 2027-01-01)
 
 **The owner, of SETUP:** "a preliminary phase before you start planning out your attacks, so that both players have an opportunity to use cards that modify the battlefield. That way they're not planning something and then it gets immediately disrupted by a push or a pull card that activates first before all the creatures execute their attacks."
 

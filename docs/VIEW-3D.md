@@ -614,7 +614,7 @@ The owner, 2026-12-25: "whenever I backed out of it, it crashed the game and it 
 - **A view holds nothing of its own that the game needs:** props' states, the battle's stage, the camera's place are read from the game each time. Keep it so, or a view built again would not be the same one.
 - **Tests:** `tests/view3dlost.js`: the world the same after, draw for draw and triangle for triangle; a battle the same after; the 2D game if it cannot. **Not known:** how long it takes on an iPad, and whether this is what the owner's iPad did (made to happen in Chromium, it looks the same).
 
-## 13. One body cut out, and the battle's dim (2027-01-01; build `2027-01-01d`)
+## 13. One body cut out, and the battle's dim (2027-01-01; build `2027-01-01e`)
 For the montage and the blows (`BATTLE-LOOK.md` §13).
 - **The canvas can be see-through** (`alpha: true`, `view3d/core.js`). A usual frame still fills every pixel; `cutDraw` draws one body alone on nothing, for the montage.
 - **`dim`** darkens and greys the finished frame away from two points on the floor (the attacker and its target), in the same last pass: no extra draw.

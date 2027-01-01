@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01d` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01c`; not on main) · SETUP, THE LINE OF PORTRAITS, AND THE MONTAGE
+### Build `2027-01-01e` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01d`; it was `2027-01-01d` on the branch, the letter the gear took; to main on the owner's "Push", 2027-01-01) · SETUP, THE LINE OF PORTRAITS, AND THE MONTAGE
 - **SETUP** (the owner: "a preliminary phase before you start planning out your attacks"): before anybody plans, each side may play one card that changes the field (UNDERTOW, VOID PULL, TIDAL SURGE, SWAP, PHASE SWAP, DUMP TRUCK, SMOKE BOMB, any RESONANCE). It costs energy and no turn. Who goes first changes each round. Nobody with such a card: the phase skips itself. In the planning those cards wait. The robots by the same rule. `INSTINCT-BATTLES.md` §9.52.
 - **Who goes before whom** ("A: line of portraits"; "Yes, show the order"): a line of both sides' creatures under the banner, the first the biggest. `UI-STYLE.md`.
 - **The montage** ("Yu-Gi-Oh! style montage style zoom in on the creature and the cards that they play"): about two seconds for Ultimates, SETUP cards and attacks boosted to double or more, both sides'; a tap skips it. `BATTLE-LOOK.md` §13.
@@ -13,6 +13,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **No change** to attack cards that multiply together (the owner: "Leave it as it is").
 - **Files:** `js/setupphase.js`, `js/montage.js`, `view3d/impacts.js` (new); `js/cardbattle.js`, `js/battleui.js`, `js/circuitcards.js`, `js/game.js`, `js/helpers.js`, `js/decks.js`, `js/cardface.js`, `js/cardinfo.js`, `view3d/core.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `view3d/fields.js`, `game.html`, `tools/card-sim.js`; `tests/setupphase.js`, `tests/montage.js` (new).
 
+### Build `2027-01-01d` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01c`; it was `2026-12-29ag`, then `2027-01-01b`, on the branch, names other builds have since used; not on main) · EIGHTEEN NEW PIECES OF GEAR
+- **The owner:** "Sure go ahead" (to drafting gear for the three companies short of it), then of the drafts: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
+- **ELSEWHERE:** LONG STRIDE, SURE FOOTING, RELAY, RUNNING START, HARD TO FIND, RETURN RECEIPT, SPECIAL PICKUP (FLUX only), BODYGUARD, RETURN TO SENDER, NO SHOW.
+- **KELVIN+CROSS:** LEVEL SIGHT, PATIENT HUNTER, REACH, CHORUS, ONE SHOT.
+- **HONEYBANE:** BEDSIDE MANNER, SLOW RELEASE, SHARED REMEDY.
+- **Every company now has three pieces to pick from at each of its five levels.** What each does: `CARD-REDESIGN.md` §5.3a.
+- **On the battle screen:** no new button. RELAY lights the next creature's MOVE card again for a free hex, and its tile is not dulled till then; FREE STEP, NEXT ATTACK +25% and HARDER TO HIT are marks on a creature's card; the log says when a piece is used.
+- **The agent's, PROVISIONAL:** what the cards' few words left open (§5.3a).
+- **Files:** `js/gearpieces.js` (new), `js/cards.js`, `js/cardinfo.js`, `js/cardicons.js`, `js/cardmakers.js`, `js/cardbattle.js`, `js/helpers.js`, `js/combat.js`, `js/abilities.js`, `js/evolution.js`, `js/cardshapes.js`, `js/circuitcards.js`, `js/effectmarks.js`, `js/battleui.js`, `js/cardfan.js`, `game.html`; `design/cards/makers/studio/elsewhere.js`, `kelvin.js`, `honeybane.js`; `img/goods/` (eighteen pictures); `tests/gearpieces.js` (new), `tests/cards.js`, `tests/packs.js`, `tests/cardmakers.js`, `tests/reputation.js`, `tests/uniform.js`, `tests/cardbattle.js`, `tests/series2.js`, `tests/series2abilities.js`, `tests/cardart.js`.
+- **Verified:** `uniform` (the tile with a free step); `gearpieces` (new: every piece in a real battle against a robot, what does not set it off, RELAY's step taken back and played out). **Not verified:** on an iPad.
+
 ### Build `2027-01-01c` · branch `claude/element-chart` (over main's `2027-01-01a`; not on main) · "PUZZLING", THE BIG ROBOTS' SONG AT STAGES 2 AND 3
 - **The owner,** of their two recordings as battle songs: "Both are great, save unstoppable for epic boss fight later and add puzzling to the fights with named robots in the underground lvl 2-3 the original song is stage 4" (`MUSIC.md`).
 - **A fight with BRAK, SUDS, GRAVEL, SIR SALVAGE or OUT OF OFFICE has its song by the robot's stage:** 2 and 3, "Puzzling", a technical duel that builds for eighteen seconds, its plucked clock heard while you plan; 4, the piano song, which until now played at every stage. Stage 1, not said by the owner, has the battle track: the agent's, provisional.
@@ -20,7 +31,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **"Unstoppable" is kept, not in the game:** `design/music/saved/`, for a boss not yet designed.
 - Tests: `tests/music.js`.
 
-### Build `2027-01-01a` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29ah`; not on main) · AN ICON FOR THE HOLIDAYS
+### Build `2027-01-01a` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29ah`; on main on the owner's "Push", 2027-01-01, a quick push: the icon alone) · AN ICON FOR THE HOLIDAYS
 - **The owner:** "Can we change the icon for my game [...] for the holidays. I wanna make it the glacier wall glue skaters attack card. I wanna make a square of that little desktop icon."
 - **The game and the home page have a home screen icon:** IGLOO SKATER's GLACIER WALL card, cut square. Neither had one before. Nothing in the game itself changes.
 - **Files:** `img/icon/` (new), `game.html`, `index.html`; `tests/images.js`. Notes and how to take it off: `WEBSITE.md` §5.

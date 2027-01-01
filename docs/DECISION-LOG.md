@@ -17,7 +17,12 @@ This is the index for significant approved design and technical decisions. Detai
 - **The turn order:** "A: line of portraits"; "Yes, show the order". No numbers. **Supersedes** the 2026-12-07 answer that passed over the speed order (§9.29), for the order alone: what the enemy will do stays unseen.
 - **The montage and the blows:** "Only the biggest plays"; "About 2 seconds"; "Yes, both sides"; "Freeze when it hits", "Bigger attack effects", "Dim everything else", "Glow from its cards". `BATTLE-LOOK.md` §13.
 - **Attack cards that multiply** (DOUBLE DOSE with LATE BLOOM and WRECKING BALL, ×6): "Leave it as it is".
-- Build `2027-01-01d`, on the branch, not on main.
+- Build `2027-01-01e`, to main on the owner's "Push", 2027-01-01.
+
+### 2026-12-29 — Eighteen new pieces of gear, so that every company offers three at every level
+- **The owner:** "Sure go ahead" (to drafting them); of the drafts, by question box: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
+- **Supersedes** the equip cards' rework where it made FLUX CELL into LONG STRIDE, BEDROCK MATRIX into SURE FOOTING and gave VORTEX CORE a pull (`EQUIP-CARDS-REWORK.md` §3.1, never built): each is a piece of its own.
+- `CARD-REDESIGN.md` §5.3a, with the agent's provisional readings of their words; build `2027-01-01d`, branch `claude/friendly-thompson-w581x0`.
 
 ### 2027-01-01 — The big robots' music climbs with their stage: "Puzzling" at 2 and 3, the piano song at 4
 - **The owner:** "Both are great, save unstoppable for epic boss fight later and add puzzling to the fights with named robots in the underground lvl 2-3 the original song is stage 4".

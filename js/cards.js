@@ -156,7 +156,24 @@ function equipEffectText(fx) {
             : t.kind === "showstopper" ? "TACTIC: ITS ULTIMATE COSTS " + t.ult + " ENERGY LESS"
             : t.kind === "full_tank" ? "TACTIC: IT STARTS EVERY BATTLE WITH " + t.n + " ENERGY OF ITS ELEMENT ON IT, WHICH CANNOT GO TO YOUR BANK. IT TAKES " + _equipPct(t.hurt) + " MORE DAMAGE FOR EACH ENERGY ON IT"
             : t.kind === "sapper" ? "TACTIC: ITS HIT ON A BLOCKING ENEMY ENDS THAT BLOCK"
-            : t.kind === "shield_bash" ? "TACTIC: WHEN IT BLOCKS IN A CARD BATTLE, THE ENEMIES BESIDE IT ARE PUSHED A HEX AWAY" : ""; }
+            : t.kind === "shield_bash" ? "TACTIC: WHEN IT BLOCKS IN A CARD BATTLE, THE ENEMIES BESIDE IT ARE PUSHED A HEX AWAY"
+            : t.kind === "long_stride" ? "TACTIC: ITS MOVE GOES " + _equipHexes(t.hexes) + " FARTHER"
+            : t.kind === "sure_footing" ? "TACTIC: NOTHING CAN PUSH OR PULL IT"
+            : t.kind === "relay" ? "TACTIC: AFTER ITS MOVE, THE NEXT ALLY TO ACT GETS A FREE STEP OF " + _equipHexes(t.hexes)
+            : t.kind === "running_start" ? "TACTIC: AFTER ITS MOVE, +" + _equipPct(t.bonus) + " DAMAGE ON ITS NEXT ATTACK"
+            : t.kind === "hard_to_find" ? "TACTIC: AFTER ITS MOVE, ATTACKS ON IT ARE " + _equipPct(t.miss) + " LIKELIER TO MISS, UNTIL ITS NEXT TURN"
+            : t.kind === "return_receipt" ? "TACTIC: THE FIRST MODIFY CARD ON IT EACH BATTLE IS BACK IN YOUR HAND NEXT ROUND"
+            : t.kind === "bodyguard" ? "TACTIC: ONCE A BATTLE, IT TAKES THE HIT THAT WOULD KNOCK OUT AN ALLY BESIDE IT"
+            : t.kind === "return_to_sender" ? "TACTIC: THE FIRST STATUS PUT ON IT EACH BATTLE GOES BACK TO THE ENEMY WHO SENT IT"
+            : t.kind === "no_show" ? "TACTIC: THE FIRST ATTACK ON IT EACH BATTLE MISSES"
+            : t.kind === "level_sight" ? "TACTIC: ITS ATTACKS ARE " + _equipPct(t.hit) + " LIKELIER TO HIT"
+            : t.kind === "patient_hunter" ? "TACTIC: +" + _equipPct(t.bonus) + " DAMAGE TO AN ENEMY WHOSE BLOCK JUST ENDED"
+            : t.kind === "reach" ? "TACTIC: ITS BASIC ATTACK REACHES " + _equipHexes(t.hexes) + " FARTHER"
+            : t.kind === "chorus" ? "TACTIC: +" + _equipPct(t.bonus) + " DAMAGE TO AN ENEMY EVERY ALLY HAS ALREADY HIT THIS ROUND"
+            : t.kind === "one_shot" ? "TACTIC: ITS FIRST ATTACK EACH BATTLE CANNOT MISS, AND DOES +" + _equipPct(t.bonus) + " DAMAGE"
+            : t.kind === "bedside_manner" ? "TACTIC: EACH TURN, THE MOST HURT ALLY BESIDE IT HEALS " + _equipPct(t.share)
+            : t.kind === "slow_release" ? "TACTIC: WHEN IT PUTS POISONED ON AN ENEMY, IT LASTS " + _equipTurns(t.turns) + " LONGER"
+            : t.kind === "shared_remedy" ? "TACTIC: WHEN IT HEALS, ALLIES BESIDE IT HEAL " + (t.share === 0.5 ? "HALF" : _equipPct(t.share)) + " AS MUCH" : ""; }
     if (fx && fx.opportunity) return "OPPORTUNITY: +" + _equipPct(fx.opportunity) + " ON A HIT FOR EACH WEAKNESS IT EXPLOITS: AN ELEMENT MATCH-UP, A RACE WEAK TO ITS TYPE, A RACE WEAK TO ELEMENTAL, A STUNNED OR SLEEPING TARGET";
     const p = fx && fx.proc; if (!p) return "";
     if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS OWN ELEMENT'S STATUS (FIRE BURNING, TOXIC POISONED, ELECTRIC GLITCHED, ICE SLOWED, FLUX A SIPHON, CORE A PUSH, GROUND SLOWED, WATER SOAKED, BLOOM A BIG MEND)";
@@ -173,6 +190,7 @@ function equipEffectText(fx) {
 //   ride         once a battle, its MOVE used, it gets another MOVE                         crash { share }: a push it makes stopped by a creature or a wall: that share of its basic hit, Crushing, to both
 //   riposte      a hit it blocks: its basic hit back at the striker, once a turn            dynamo { n }: n energy of its element as each of its turns begins
 //   split        { share }: its basic hit also strikes one more enemy beside its target, for that share
+function _equipHexes(n) { return n + (n === 1 ? " HEX" : " HEXES"); }
 function equipBattleText(b) {
     if (!b) return "";
     const en = n => n + " ENERGY";
@@ -189,6 +207,7 @@ function equipBattleText(b) {
     case "crash": return "CRASHING WAVE: AN ENEMY IT PUSHES INTO ANOTHER CREATURE OR A WALL TAKES " + (b.share === 0.5 ? "HALF" : _equipPct(b.share) + " OF") + " ITS BASIC HIT AS CRUSHING, AND SO DOES AN ENEMY IT HIT";
     case "riposte": return "RIPOSTE: WHEN IT BLOCKS A HIT, IT STRIKES BACK WITH ITS BASIC HIT, ONCE A TURN";
     case "dynamo": return "DYNAMO: AS EACH OF ITS TURNS BEGINS, IT GAINS " + en(b.n) + " OF ITS ELEMENT";
+    case "pickup": return "SPECIAL PICKUP: ITS BASIC HIT PULLS THE ENEMY " + _equipHexes(b.hexes) + " CLOSER";
     case "split": return "SPLIT BOLT: ITS BASIC HIT ALSO STRIKES ONE MORE ENEMY BESIDE ITS TARGET, FOR " + (b.share === 0.5 ? "HALF" : _equipPct(b.share));
     }
     return "";
@@ -208,6 +227,7 @@ function _equipBattleShort(b) {
     case "crash": return "PUSHED INTO SOMETHING: CRUSHED";
     case "riposte": return "BLOCK: STRIKES BACK";
     case "dynamo": return "+" + b.n + " ENERGY EACH TURN";
+    case "pickup": return "ITS BASIC HIT PULLS " + _equipHexes(b.hexes);
     case "split": return "ITS BASIC HIT SPLITS";
     }
     return "";
@@ -218,6 +238,7 @@ for (const id of ["speed_trial", "prototype_x"]) EQUIP_CARDS[id].text = equipEff
 // game (equipWardReady, as its ward's). The tiers and CRASHING WAVE's half a basic hit are the agent's, PROVISIONAL.
 [   ["current_rider", "CURRENT RIDER", "water", "unrefined", { battle: { kind: "ride" } }],
     ["crashing_wave", "CRASHING WAVE", "water", "refined",   { battle: { kind: "crash", share: 0.5 } }],
+    ["special_pickup", "SPECIAL PICKUP", "flux", "precision", { battle: { kind: "pickup", hexes: 1 } }],   // (FLUX's, ELSEWHERE's gear: the owner, 2026-12-29, js/gearpieces.js)
 ].forEach(([id, name, element, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "element", match: element, rarity, text: equipEffectText(fx), pack: "pack1" }, fx); });
 // THE WARDS, the resistance cards (build 2026-11-17ju; the owner, 2026-12-11: "there should be equip cards that grant resistances to different elements"; asked, "One per element", "×0.7, stacks",
 // and of where they come from, "Both": in the packs, and a Circuit challenger's prize, the ward of its own element, docs/WARD-CARDS.md). A new kind, "ward": ANY follower wears one, whatever its
@@ -460,6 +481,25 @@ const EQUIP_TACTICS = [
     ["full_tank",    "FULL TANK",    "precision", { tactic: { kind: "full_tank", n: 2, hurt: 0.10 } }],
     ["sapper",       "SAPPER",       "unrefined", { tactic: { kind: "sapper" } }],
     ["shield_bash",  "SHIELD BASH",  "refined",   { tactic: { kind: "shield_bash", hexes: 1 } }],
+    // GEAR FOR ELSEWHERE, KELVIN+CROSS AND HONEYBANE (the owner, 2026-12-29: "Sure go ahead", then of the eighteen drafts, by question box: "Keep all 10", "Keep all 5", "Keep all 3"; docs/CARD-REDESIGN.md
+    // §5.3), so each has three to offer at every level of its challenges (js/gear.js). Anyone wears them; the eighteenth, FLUX's SPECIAL PICKUP, is with the element cards above. What each does: js/gearpieces.js
+    ["long_stride",      "LONG STRIDE",      "unrefined", { tactic: { kind: "long_stride", hexes: 1 } }],
+    ["sure_footing",     "SURE FOOTING",     "unrefined", { tactic: { kind: "sure_footing" } }],
+    ["relay",            "RELAY",            "refined",   { tactic: { kind: "relay", hexes: 1 } }],
+    ["running_start",    "RUNNING START",    "refined",   { tactic: { kind: "running_start", bonus: 0.25 } }],
+    ["hard_to_find",     "HARD TO FIND",     "precision", { tactic: { kind: "hard_to_find", miss: 0.20 } }],
+    ["return_receipt",   "RETURN RECEIPT",   "precision", { tactic: { kind: "return_receipt" } }],
+    ["bodyguard",        "BODYGUARD",        "prototype", { tactic: { kind: "bodyguard" } }],
+    ["return_to_sender", "RETURN TO SENDER", "prototype", { tactic: { kind: "return_to_sender" } }],
+    ["no_show",          "NO SHOW",          "lustrous",  { tactic: { kind: "no_show" } }],
+    ["level_sight",      "LEVEL SIGHT",      "unrefined", { tactic: { kind: "level_sight", hit: 0.10 } }],
+    ["patient_hunter",   "PATIENT HUNTER",   "refined",   { tactic: { kind: "patient_hunter", bonus: 0.30 } }],
+    ["reach",            "REACH",            "precision", { tactic: { kind: "reach", hexes: 1 } }],
+    ["chorus",           "CHORUS",           "prototype", { tactic: { kind: "chorus", bonus: 0.50 } }],
+    ["one_shot",         "ONE SHOT",         "lustrous",  { tactic: { kind: "one_shot", bonus: 0.50 } }],
+    ["bedside_manner",   "BEDSIDE MANNER",   "refined",   { tactic: { kind: "bedside_manner", share: 0.03 } }],
+    ["slow_release",     "SLOW RELEASE",     "precision", { tactic: { kind: "slow_release", turns: 1 } }],
+    ["shared_remedy",    "SHARED REMEDY",    "prototype", { tactic: { kind: "shared_remedy", share: 0.5 } }],
 ];
 EQUIP_TACTICS.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "tactic", match: null, rarity, pack: "series2" }, fx); Object.defineProperty(EQUIP_CARDS[id], "text", { get: () => equipEffectText(fx), enumerable: true, configurable: true }); });   // (its words read when shown: the Instinct game's for the STYLE cards on the hand, js/cardbattle.js)
 EQUIP_OPPORTUNITY.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "class", match: "brawler", rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
@@ -585,6 +625,7 @@ function _equipFace(c) {
         case "crash": return W("Pushing an enemy into anything", (b.share === 0.5 ? N("half") : N(pct(b.share)) + " of") + " its basic hit, to both, Crushing.");
         case "riposte": return W("When it blocks a hit", "it hits back, once a turn.");
         case "dynamo": return W("Each turn", "gain " + N(b.n) + " energy " + els + ".");
+        case "pickup": return "Its basic hit pulls the enemy " + H(b.hexes) + " closer.";
         case "split": return "Its basic hit also strikes " + N(1) + " enemy beside the target, for " + (b.share === 0.5 ? N("half") : N(pct(b.share))) + ".";
         }
         return "";
@@ -632,6 +673,23 @@ function _equipFace(c) {
         case "full_tank": return W("Battle start", N(t.n) + " energy, locked out of your bank. <<But:>> it takes " + N("+" + pct(t.hurt)) + " damage for each energy on it.");
         case "sapper": return "Its hit ends an enemy's [[BLOCK]].";
         case "shield_bash": return W("When it blocks", K("PUSH") + " enemies beside it " + H(t.hexes) + ".");
+        case "long_stride": return "Its MOVE goes " + H(t.hexes) + " farther.";
+        case "sure_footing": return "Nothing can push or pull it.";
+        case "relay": return W("After its MOVE", "the next ally to act gets a free step of " + H(t.hexes) + ".");
+        case "running_start": return W("After its MOVE", N("+" + pct(t.bonus)) + " damage on its next attack.");
+        case "hard_to_find": return W("After its MOVE", "attacks on it are " + N(pct(t.miss)) + " likelier to miss, until its next turn.");
+        case "return_receipt": return W("First MODIFY card on it each battle", "back in your hand next round.");
+        case "bodyguard": return W("Once a battle", "it takes the hit that would knock out an ally beside it.");
+        case "return_to_sender": return W("First status put on it each battle", "goes back to the enemy who sent it.");
+        case "no_show": return "The " + N("first") + " attack on it each battle misses.";
+        case "level_sight": return "Its attacks are " + N(pct(t.hit)) + " likelier to hit.";
+        case "patient_hunter": return N("+" + pct(t.bonus)) + " damage to an enemy whose [[BLOCK]] just ended.";
+        case "reach": return "Its basic attack reaches " + H(t.hexes) + " farther.";
+        case "chorus": return W("Every ally already hit this enemy this round", N("+" + pct(t.bonus)) + " damage.");
+        case "one_shot": return W("First attack each battle", "it cannot miss, and does " + N("+" + pct(t.bonus)) + " damage.");
+        case "bedside_manner": return W("Each turn", "the most hurt ally beside it heals " + N(pct(t.share)) + ".");
+        case "slow_release": return "When it puts [[POISONED]] on an enemy, it lasts " + T(t.turns) + " longer.";
+        case "shared_remedy": return W("When it heals", "allies beside it heal " + (t.share === 0.5 ? N("half") : N(pct(t.share))) + " as much.");
         default: return "";
     }
     const p = c.proc;
@@ -641,6 +699,28 @@ function _equipFace(c) {
         if (p.kind === "knockback") return W("Each hit", ch + "to [[PUSH]] the enemy.");
         if (p.kind === "dewburst") return W("Each hit", ch + "its MEND heals " + (p.mult === 3 ? N("triple") : N(p.mult + " times")) + ".");
         const w = _EQUIP_FACE_STATUS[p.kind]; return w ? W("Each hit", ch + "the enemy is " + K(w) + (p.kind === "glitch" ? "" : " for " + T(p.turns)) + ".") : ""; }
+    return "";
+}
+function _equipPieceShort(t) {   // (the gear of js/gearpieces.js, in a few words)
+    switch (t.kind) {
+    case "long_stride": return "MOVE +" + _equipHexes(t.hexes);
+    case "sure_footing": return "NEVER PUSHED OR PULLED";
+    case "relay": return "AFTER ITS MOVE: AN ALLY STEPS " + _equipHexes(t.hexes);
+    case "running_start": return "AFTER ITS MOVE: +" + _equipPct(t.bonus) + " DAMAGE";
+    case "hard_to_find": return "AFTER ITS MOVE: " + _equipPct(t.miss) + " HARDER TO HIT";
+    case "return_receipt": return "ITS FIRST MODIFY CARD COMES BACK";
+    case "bodyguard": return "ONCE: TAKES AN ALLY'S LAST HIT";
+    case "return_to_sender": return "FIRST STATUS GOES BACK";
+    case "no_show": return "FIRST ATTACK ON IT MISSES";
+    case "level_sight": return "+" + _equipPct(t.hit) + " TO HIT";
+    case "patient_hunter": return "AFTER THEIR BLOCK: +" + _equipPct(t.bonus) + " DAMAGE";
+    case "reach": return "BASIC ATTACK +" + _equipHexes(t.hexes) + " REACH";
+    case "chorus": return "AFTER EVERY ALLY'S HIT: +" + _equipPct(t.bonus);
+    case "one_shot": return "FIRST ATTACK: SURE, +" + _equipPct(t.bonus);
+    case "bedside_manner": return "HEALS AN ALLY " + _equipPct(t.share) + " A TURN";
+    case "slow_release": return "ITS POISON LASTS +" + _equipTurns(t.turns);
+    case "shared_remedy": return "ITS HEALING SHARED: " + (t.share === 0.5 ? "HALF" : _equipPct(t.share));
+    }
     return "";
 }
 function _equipShort(c) {
@@ -680,7 +760,7 @@ function _equipShort(c) {
         : t.kind === "lucky_draw" ? (_eqHand() ? "FIRST TURN: +1 HAND" : "ONE MORE CHANCE CARD") : t.kind === "sleight" ? (_eqHand() ? "+1 HAND, +1 DRAW" : "A HAND OF " + (3 + t.extra)) : t.kind === "stacked_deck" ? (_eqHand() ? "SEE YOUR DECK'S TOP CARD" : "FIRST HAND: A CHANCE CARD") : t.kind === "second_wind" ? "LOW HEALTH: A PERFECT BLOCK"
         : t.kind === "full_tank" ? "+" + t.n + " ENERGY, LOCKED. HURT +" + _equipPct(t.hurt) + " FOR EACH"
         : t.kind === "finisher" ? (_eqHand() ? "A KILL: DRAW A CARD" : "A KILL: AN EXTRA CHANCE CARD") : t.kind === "encore" || t.kind === "showstopper" ? "ULTIMATE \u2212" + t.ult + " ENERGY"
-        : t.kind === "sapper" ? "ITS HIT ENDS AN ENEMY'S BLOCK" : t.kind === "shield_bash" ? "BLOCK: PUSHES ENEMIES BESIDE IT" : ""; }
+        : t.kind === "sapper" ? "ITS HIT ENDS AN ENEMY'S BLOCK" : t.kind === "shield_bash" ? "BLOCK: PUSHES ENEMIES BESIDE IT" : _equipPieceShort(t); }
     const p = c.proc;
     if (p) { if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS ELEMENT'S STATUS"; const w = _EQUIP_STATUS_WORDS[p.kind]; return w ? _equipPct(p.chance) + ": " + w + (p.turns > 0 && p.kind !== "glitch" ? " " + _equipTurns(p.turns) : p.kind === "glitch" ? ", LOSES AN ATTACK" : "") : ""; }
     return "";
@@ -1160,7 +1240,7 @@ function equipOnHit(src, target, dealt) {
         const tp = _equipAttunedProc(a.el); if (tp) _equipProc(src, target, tp, dealt);
     }
     if (worn) _equipAbilitiesOnHit(src, target, dealt);
-    if (worn && _equipInBattle(src)) _equipSplit(src, target, dealt);
+    if (worn && _equipInBattle(src)) { _equipSplit(src, target, dealt); if (typeof gearPickup === "function") gearPickup(src, target, dealt); }   // (SPECIAL PICKUP: js/gearpieces.js)
 }
 // SPLIT BOLT (the Mage's Refined class card, 2026-12-21): its basic hit in its turn also strikes the nearest other enemy beside the target, for `share` of what the hit did, once a turn (an ECHO: no card answers it)
 function _equipSplit(src, target, dealt) {
@@ -1234,6 +1314,7 @@ function equipTacticOut(source, target, amount, ask) {   // a wearer's blow on a
     if (_equipInBattle(source)) {   // (THE CARD AUDIT'S battle effects on its blow: TARGET LOCK, HUNTER OPTICS)
         const tl = equipBattle(source, "target_lock"), L = source._eqLock; if (tl && L && L.f === _equipFight() && typeof _cb !== "undefined" && (L.r === _cb.round ? L.prev : L.r === _cb.round - 1 ? L.now : []).indexOf(target) >= 0) m += tl.bonus;
         const iso = equipBattle(source, "isolated"); if (iso && !_equipFoeBeside(target)) m += iso.bonus;
+        if (typeof gearMult === "function") m += gearMult(source, target, ask);   // (RUNNING START, ONE SHOT, PATIENT HUNTER, CHORUS: js/gearpieces.js)
     }
     return amount * m;
 }

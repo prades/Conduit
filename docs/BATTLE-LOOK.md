@@ -253,7 +253,7 @@ The drafts (2026-11-11) were made in the real game in a test browser. The look w
 
 - 2027-01-01: the montage and the blows (§13).
 
-## 13. The montage, and blows that read (the owner, 2027-01-01; **Implemented**, build `2027-01-01d` on the branch, not on main)
+## 13. The montage, and blows that read (the owner, 2027-01-01; **Implemented**, build `2027-01-01e`, to main on the owner's "Push", 2027-01-01)
 
 **The owner:** "a new Yu-Gi-Oh! style montage style zoom in on the creature and the cards that they play and then how it zooms in on the creature buffed now with the cards and with the card in the background and then it goes into the normal battle screen with an inflection on the attacks we might need to increase that style on the attacks so that readable in the battlefield".
 

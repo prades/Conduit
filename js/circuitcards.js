@@ -543,7 +543,7 @@ function _ccMoves(t, forms) { return !_ccHeld(t) && !forms.some(b => _cbCanHit(t
 function _ccHitP(a, t, forms, kind, id) {   // the chance its attack lands on t, by your rules' rolls
     if (a._cbSteady) return 1;   // (STEADY: it cannot miss)
     const single = typeof cardBattleSingle === "function" && cardBattleSingle(a, kind || "basic", id || null); let p = 1; if (single && typeof cardBattleAcc === "function") p *= cardBattleAcc(a);
-    if (single) p = Math.max(0, p - (typeof cardHazeCut === "function" ? cardHazeCut() : 0));   // (SMOKE BOMB)
+    if (single) p = Math.max(0, p - (typeof cardHazeCut === "function" ? cardHazeCut() : 0) - (typeof gearHideCut === "function" ? gearHideCut(t) : 0));   // (SMOKE BOMB; HARD TO FIND, on one of yours that moved)
     if (_ccMoves(t, forms || _ccForms()) && typeof cardBattleIntel === "function") p *= cardBattleIntel(a); return p;
 }
 function _ccThreat(a, yours) { return yours.some(t => _cbCanHit(t, a, "basic") || _cbHexDist(t, a) <= (typeof _cbTiles === "function" ? _cbTiles(t) || 0 : 2) + Math.max(1, Math.floor(_cbReach(t, a, "basic") + 0.05))); }   // (one of yours can come at it this round)
