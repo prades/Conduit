@@ -262,7 +262,7 @@ function circuitTutorialDeck(id) {
 }
 // ── THE PICK'S PANEL ──
 const CT_PICK = {
-    title: "PICK YOUR FIRST DECK", sub: "EACH DECK HAS 30 CARDS. TAKE ONE. YOU KEEP ALL 30.",
+    title: "PICK YOUR FIRST DECK", sub: "EACH DECK HAS 28 CARDS. TAKE ONE. YOU KEEP ALL 28.",
     tag: n => "STARTER DECK \u00b7 " + n + " CARDS", show: "SHOW CARDS \u25be", hide: "HIDE CARDS \u25b4", take: name => "TAKE " + name,
     freeWord: "FREE CARDS", freeCol: "#63ff8d",   // (the strip's one chip for the free five; its banners say each)
     w: 720, gap: 14, edge: 16,   // its widest (CSS px); the gap under the dialogue box; the screen's gutter
@@ -276,7 +276,7 @@ function circuitTutorialPickRows() {
     return starterIds().map(id => {
         const S = starterDef(id), n = starterCards(id), cards = [];
         for (const c of S.cards.concat([S.res])) { const d = tacticDef(c); cards.push({ key: deckKeyTactic(c), id: c, kind: c === S.res ? "resonance" : "tactic", type: typeof tacticType === "function" ? tacticType(c) : "action", name: d ? d.name : c.toUpperCase(), n: n[deckKeyTactic(c)] || 0 }); }
-        for (const c in (typeof STARTER !== "undefined" && STARTER.free) || {}) { const d = tacticDef(c); cards.push({ key: deckKeyTactic(c), id: c, kind: "tactic", type: typeof tacticType === "function" ? tacticType(c) : "action", name: d ? d.name : c.toUpperCase(), n: STARTER.free[c], free: true }); }   // (THE FREE FIVE, in every starter deck: js/decks.js STARTER.free)
+        for (const c in (typeof STARTER !== "undefined" && STARTER.freeIn) || {}) { const d = tacticDef(c); cards.push({ key: deckKeyTactic(c), id: c, kind: "tactic", type: typeof tacticType === "function" ? tacticType(c) : "action", name: d ? d.name : c.toUpperCase(), n: STARTER.freeIn[c], free: true }); }   // (THE FREE CARDS in every starter deck, one of each: js/decks.js STARTER.freeIn)
         for (const el of ["none", S.el]) cards.push({ key: deckKeyEnergy(el), id: el, kind: "energy", type: "attach", name: lab(el) + " ENERGY", short: lab(el), n: n[deckKeyEnergy(el)] || 0 });
         return { id, name: S.name, head: starterHead(id), line: S.line, col: S.col, total: cards.reduce((t, c) => t + c.n, 0), cards };
     });
@@ -369,7 +369,7 @@ function _ctPickMake() {
         const strip = _ctPickEl("div", "ctp-strip"), list = _ctPickEl("div", "ctp-list"), bans = {};
         r.cards.forEach((c, i) => {
             const k = _ctPickCol(c);
-            // (THE FREE FIVE, js/decks.js STARTER.free: one chip for them all in the strip, FREE CARDS ×5, so the shut panel is no taller than it was; each has its own banner when the deck is opened)
+            // (THE FREE CARDS, js/decks.js STARTER.freeIn: one chip for them all in the strip, FREE CARDS ×3, so the shut panel is no taller than it was; each has its own banner when the deck is opened)
             if (!c.free || !r.cards.slice(0, i).some(q => q.free)) { const chip = _ctPickEl("span", "ctp-chip" + (c.free ? " free" : "")); _ctPickVar(chip, "--k", c.free ? CT_PICK.freeCol : k);
                 chip.appendChild(_ctPickEl("span", "", c.free ? CT_PICK.freeWord : c.kind === "energy" ? "\u25c6 " + c.short : c.name)); chip.appendChild(_ctPickEl("i", "", "\u00d7" + (c.free ? r.cards.filter(q => q.free).reduce((t, q) => t + q.n, 0) : c.n))); strip.appendChild(chip); }
             // THE BANNER: its place in the two columns set (row 2j+1), its effect's place the row under its pair (2j+2), so an unfolded one opens right under it, across both

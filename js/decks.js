@@ -35,8 +35,11 @@ const STARTER_OLD_NAME = { spark: "RUSH", shell: "GUARD", shift: "CONTROL" };   
 // they should do, "Give energy early, Build Instinct faster, Cheap attack and move boosts"; where from, "Existing cards, in more hands" (passed over: new cards; both); how cheap, "Free only";
 // where they go, "Into every starter deck" (passed over: a bigger gift before battle 2; both); players who already have a starter, "Gift them, and add to the deck if it has room").
 // `free`: the cards every starter deck now holds beside its own, each costing nothing: SPARE CHANGE (1 energy on a follower, uses no turn: HARVEST), POKE (+10% on an attack: ATTACK), JAB (two
-// orders in a round); five cards, so a starter deck is 30, a deck's most. Which three, and how many of each, are the agent's, PROVISIONAL.
-const STARTER = { copies: 3, neutral: 6, own: 6, byDefault: "spark", rp: [1100, 1200], free: { spare_change: 2, poke: 2, jab: 1 } };   // (each tactic card's copies; its NEUTRAL and its own element's energy; the one given where no pick comes; the RP the two not picked will come free at, DESIGNED, NOT BUILT)
+// orders in a round). Which three, and how many of each, are the agent's, PROVISIONAL.
+// THREE IN THE DECK, TWO PLACES LEFT (the owner, the same day, once the five had filled a starter deck to its 30 and INSERT NOW, js/newcards.js, which needs a place free in the deck, was never
+// offered to a new player: "Three in the deck, two places left"; passed over: all five and a deck's most raised to 35; all five and the deck full): `freeIn`, one of each in the deck, 28 cards;
+// `free`, what you own: the second SPARE CHANGE and POKE are yours, outside the deck.
+const STARTER = { copies: 3, neutral: 6, own: 6, byDefault: "spark", rp: [1100, 1200], free: { spare_change: 2, poke: 2, jab: 1 }, freeIn: { spare_change: 1, poke: 1, jab: 1 } };   // (each tactic card's copies; its NEUTRAL and its own element's energy; the one given where no pick comes; the RP the two not picked will come free at, DESIGNED, NOT BUILT)
 let deckStarter = null;     // the run's: the starter picked ("spark", "shell", "shift"), "old" (a game with the old starter), or null (none yet: the pick is owed)
 let deckFreeHad = false, deckFreeGift = null;   // the run's: the free five had (with a starter, or gifted on loading); what a gift on loading gave, to be said (deckFreeSay)
 let deckStartersHad = [];   // the run's: every starter picked, given or bought (a save from before 2026-12-19's sale was removed)
@@ -47,9 +50,9 @@ function starterHead(id) { const S = starterDef(id); return S ? S.name + " \u00b
 function starterPicked() { return deckStarter; }
 function starterPending() { return deckStarter === null; }
 function starterHas(id) { return deckStartersHad.indexOf(id) >= 0; }
-function starterCards(id) {   // its 30 cards as deck keys -> how many (25 till the free five, 2026-12-29)
+function starterCards(id) {   // its 28 cards as deck keys -> how many (25, and one each of the three free cards: STARTER.freeIn)
     const S = starterDef(id), out = {}; if (!S) return out;
-    for (const c of S.cards) out[deckKeyTactic(c)] = STARTER.copies; out[deckKeyTactic(S.res)] = 1; for (const c in STARTER.free) out[deckKeyTactic(c)] = (out[deckKeyTactic(c)] | 0) + STARTER.free[c]; out[deckKeyEnergy("none")] = STARTER.neutral; out[deckKeyEnergy(S.el)] = STARTER.own; return out;
+    for (const c of S.cards) out[deckKeyTactic(c)] = STARTER.copies; out[deckKeyTactic(S.res)] = 1; for (const c in STARTER.freeIn) out[deckKeyTactic(c)] = (out[deckKeyTactic(c)] | 0) + STARTER.freeIn[c]; out[deckKeyEnergy("none")] = STARTER.neutral; out[deckKeyEnergy(S.el)] = STARTER.own; return out;
 }
 function starterCardNames(id) { const S = starterDef(id); return S ? S.cards.map(c => tacticDef(c) ? tacticDef(c).name : c.toUpperCase()) : []; }
 function starterWords(id) { const S = starterDef(id); if (!S) return ""; const r = tacticDef(S.res), lab = typeof energyLabel === "function" ? energyLabel(S.el) : S.el.toUpperCase(); return starterCardNames(id).join(" \u00b7 ") + " \u00b7 " + (r ? r.name : "") +  " \u00b7 " + (STARTER.neutral + STARTER.own) + " ENERGY (" + STARTER.neutral + " NEUTRAL, " + STARTER.own + " " + lab + ")"; }
@@ -322,11 +325,11 @@ function deckSaveApply(o) {   // a run saved before the decks (the owner, §6.4.
     if (typeof formationApply === "function") formationApply(o.formations);   // (FORMATIONS, js/battleformations.js; a record without them: all three empty)
 }
 // THE FREE FIVE FOR A GAME THAT ALREADY HAS A STARTER (the owner, 2026-12-29: "Gift them, and add to the deck if it has room"): once, on loading: the same cards are yours, and they go into
-// the deck in use while it has room (30 cards, and a card's own most: deckAdd refuses the rest, which stay yours to build with). A game whose pick is still owed gets them with its starter.
+// the deck in use, one of each as a new starter deck has, while it has room (30 cards: deckAdd refuses past that; the rest stay yours to build with). A game whose pick is still owed gets them with its starter.
 // Asked of "players who already picked a starter deck": SPARK, SHELL or SHIFT. A game with the old starter (saved before 2026-12-19) is not given them.
 function starterFreeGift() {
     if (deckFreeHad || !starterDef(deckStarter)) return false; deckFreeHad = true;   /* (one of the three starters: a game with the OLD starter is as it was, "Nothing changes for them", the owner's rule for those saves) */ const i = decks.length ? deckInUseIndex() : -1; let owned = 0, put = 0;
-    for (const c in STARTER.free) { const n = STARTER.free[c]; if (!tacticIs(c) || !tacticAdd(c, n)) continue; owned += n; if (i >= 0) for (let k = 0; k < n; k++) if (deckAdd(i, deckKeyTactic(c))) put++; }
+    for (const c in STARTER.free) { const n = STARTER.free[c]; if (!tacticIs(c) || !tacticAdd(c, n)) continue; owned += n; if (i >= 0) for (let k = 0; k < (STARTER.freeIn[c] | 0); k++) if (deckAdd(i, deckKeyTactic(c))) put++; }   // (into the deck: one of each, as a new starter deck has)
     deckFreeGift = owned ? { owned, put, deck: i >= 0 && decks[i] ? decks[i].name : "" } : null; return owned > 0;
 }
 // said once the game is up (js/facilitysave.js, with the cut cards' line): what was given and where it went

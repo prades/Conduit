@@ -4,14 +4,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01m` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01l`; not on main) · THE FREE FIVE IN EVERY STARTER DECK
-- **The owner:** "there needs to be a lot more cards that are cheap to play that get the ball rolling"; by question box: "Give energy early, Build Instinct faster, Cheap attack and move boosts"; "Existing cards, in more hands"; "Free only"; "Into every starter deck"; "Gift them, and add to the deck if it has room". `DECK-ECONOMY.md` §8.
-- **SPARK, SHELL and SHIFT each hold five more cards, all free:** SPARE CHANGE x2, POKE x2, JAB x1: 30 cards, a deck's most. The pick's panel says so.
-- **A game that already has one of the three** is given them once as it loads, into its deck while there is room, with a line saying so. The old starter's games are as they were.
-- **The full run on `2027-01-01f` as pushed** (194 suites, 26.8 min): all passing.
-- **A starter deck is now full** (30 of 30): a card of your own goes in only once one comes out. The deck builder's checks (`glass`) keep their decks at 25, with room to drag a card in.
-- **Verified:** `startercards` (13 checks), `circuittutorial` (53), `cardbattle` (404), `glass` (36) and 19 more of the affected suites. `deck88` fails about one run in six on two different checks (BULK BUY, RAIN CHECK), and as often on main's own files (2 runs of 6 there, 1 of 6 here): not this change's; left. **Not verified:** by hand in a battle; on an iPad.
-
 ### Build `2027-01-01l` · branch `claude/element-chart` (over main's `2027-01-01k`; to main on the owner's "Build them all", 2027-01-01)
 
 **A scene behind every card played.** The card's element is the scene (flames, slime, waves, blossom and so on, eleven) and its play style is what moves over it (crosses for HEAL, chevrons for MOVE, confetti for TEAM and so on, eight); a card with no element has its play style's own scene (`js/cardscene.js`, `docs/BATTLE-LOOK.md` §14a). The card's flash waits a moment for its picture if it has not arrived.
