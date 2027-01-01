@@ -438,6 +438,24 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 - **A tripped wire: hook and yank.** The winch reels in hard and drags the follower a hex toward SNARE's side, then holds it there for a turn (passed over: a net of cable springing up, cans rattling).
 - **When: "SNARE: wait".** He stays on paper; Side Quest's lines and the cleanup come first (passed over: his fight in the test room now; a spot in The Underground now).
 
+**SNARE, the second interview (the owner, 2027-01-01: "Interview me about SNARE"; question boxes; Decided, nothing built):**
+- **The wires pull toward him:** a tripped wire drags the follower one hex toward wherever SNARE is on the edge at that moment, so you can see it coming and plan for it (passed over: toward his nearest follower, toward the middle of the ring).
+- **His deck is cards the game has:** pulls (VOID PULL, UNDERTOW), then hits (HEAVY BLOW, FINISH) (passed over: a few new trap cards of his own, new trap cards you can win from him).
+- **Level 8,** one above The Underground's other robots (passed over: 7 as they are, your strongest follower's level).
+- **His followers know where the wires are** and never step on one by themselves; only your push or pull puts them on one (passed over: they blunder onto them, they wait beside them as bait).
+- **The yank does a little damage** (passed over: none, a big hit).
+- **Only DUST FEELER can find a wire:** its feelers point at one that is close, as they do at what is buried (§5.7 of `GROUND-LINE.md`) (passed over: a glint after round 3, a tip sold by WIRETAP, nothing).
+- **Rematches: the wires move and his deck grows,** new hiding places every fight and the four stages the other robots have (passed over: more wires each time, only the wires moving).
+- **He bets cards in rematches only;** opening night is free (passed over: always, not yet).
+- **One wire at a time:** a follower already on the hook cannot trip another wire that turn (passed over: a chain).
+- **The full hologram beach comes with his fight:** sand, sea and sky over the whole cave, his wires under the sand (passed over: the cave as it is first, the beach later).
+- **SNARE first, the GAMBLER later:** you win opening night and Side Quest owes you the outfit until the next update (passed over: both in one update).
+- **Lose to him and you wake in the clinic,** as after any loss down there, HIT and STAND with their tips on him (passed over: by the ring, healed).
+- **The beach at sunset:** orange and pink sky, long shadows, a low sun on the water (passed over: bright day, night).
+- **A few things stand on the sand,** a couple of palms and rocks to hide behind, block a shot with or be pulled around (passed over: wide open).
+- **You tell Side Quest you are ready:** he waits by the ring, announces you both, the lights drop and the beach comes on (passed over: tapping SNARE, walking into the ring).
+- **"SNARE: build him now".**
+
 **The agent's, PROVISIONAL, for when he is built:** held by a wire is ROOTED as it is now (no MOVE; it can still attack); a follower that cannot be pulled (DUSTJAW's ANCHORED, a hex that is taken) is held where it stands; the three are never on a hex a follower starts on; a sprung wire is seen by everyone. **Open:** how often DEADWEIGHT's egg is given (once, on the first win, as the other robots' eggs, is the agent's reading); "SNARE's side", as he circles the ring (the edge nearest to where he is, or his followers' end); his deck's cards; his level; whether he bets cards.
 
 **The lines (written by the agent; Side Quest's voice, his offer and the warning approved by the owner in question boxes, 2026-12-29).** "Side Quest: just right" (passed over: louder and funnier, shadier, fewer words); "Offer: yes, like that", hinting at an outfit and not naming the Gambler (passed over: naming it, keeping it secret); "Warning: keep it", STAY or LEAVE at the way out (passed over: a shout and no menu, no warning). The owner was shown those lines in the questions and has the rest in this list. Side Quest: a showman, all business with you, calling the odds, bitter about the Crystal (rounds 16 and 19). SNARE: quiet, never looks at you, forever second (rounds 17 and 20).
