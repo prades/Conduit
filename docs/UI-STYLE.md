@@ -1000,7 +1000,7 @@ An ICE creature's own ability, seen where it happens: a slot over the bank joine
 - **Three big cards, one a follower:** its picture, a ribbon for what it was best at, DAMAGE, BLOCKED and ENERGY EARNED with a bar against the others', and its XP. Along the bottom, what you won, with INSERT NOW and EDIT DECK. One tap on CONTINUE closes it.
 - **What waited goes on after it:** a robot's words, a first win's pack, a sponsor's news.
 - **It counts, and no rule reads it.** DAMAGE is health taken off the other side, never past nothing; a burn's or a poison's own ticks belong to nobody. BLOCKED is what blows would have taken off it, less what they did. ENERGY EARNED is what its combos and jobs paid.
-- **The agent's, provisional:** a page for a loss too (YOU LOST, NOTHING LOST; a card bet on SNARE's fight and lost, SNARE TOOK, the card and the deck it came out of); none after a FORFEIT (it has its own), in the Circuit's tutorial or in the test chamber; the ribbons (MOST DAMAGE, BEST DEFENSE, COMBOS, MOST ENERGY, KNOCKOUTS, NEVER HIT) and every other word. **Tests:** `tests/results.js`.
+- **The agent's, provisional:** a page for a loss too (YOU LOST, NOTHING LOST; a card bet on SNARE's fight and lost, SNARE TOOK IT, the card and the deck it came out of); none after a FORFEIT (it has its own), in the Circuit's tutorial or in the test chamber; the ribbons (MOST DAMAGE, BEST DEFENSE, COMBOS, MOST ENERGY, KNOCKOUTS, NEVER HIT) and every other word. **Tests:** `tests/results.js`.
 
 ### Cards that fill up
 A STACKER's picture fills as its bonus grows: `CARD-WORDS.md` §4c.

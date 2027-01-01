@@ -64587,10 +64587,11 @@ function resultsShow(E, won, cards, pack, took) {
         const d = _rsDiv("rs-it rs-cd");
         d.setAttribute("data-key", took.key);
         d.appendChild(_rsFace(took.key, 118));
-        d.appendChild(_rsDiv("rs-from", _rsEsc(took.decks.length ? "OUT OF " + took.decks.join(", ") : "OUT OF YOUR COLLECTION")));
+        d.appendChild(_rsDiv("rs-from", "<b>" + _rsEsc(took.who) + " TOOK IT</b>" + _rsEsc(took.decks.length ? "OUT OF " + took.decks.join(", ") : "OUT OF YOUR COLLECTION")));
         has.push(d);
     }
-    S.appendChild(_rsDiv("rs-h3", E.won ? "YOU GET" : took ? _rsEsc(took.who) + " TOOK" : "NOTHING LOST"));
+    if (E.won || !took)
+        S.appendChild(_rsDiv("rs-h3", E.won ? "YOU GET" : "NOTHING LOST"));
     if (has.length) {
         for (const h of has)
             row.appendChild(h);

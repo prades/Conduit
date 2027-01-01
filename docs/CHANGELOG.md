@@ -7,7 +7,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ### Build `2027-01-01ab` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01z`; it was `aa` on the branch) · ENERGY SEEN COMING IN, A PAGE AFTER A BATTLE, CARDS THAT FILL UP, A TIP ON EACH ELEMENT
 - **The owner,** of a list of twelve: "All first 4", then a pick of each from its picture.
 - **Energy earned:** a gem of it goes straight from the creature on the field to its tile; the tile lights, then its energy bar lights and fills, in the element's colour. While a round plays out that one tile slides in for it. Both sides.
-- **After a battle, a full page:** three big cards, one a follower, each with what it was best at, DAMAGE, BLOCKED, ENERGY EARNED and its XP; what you won along the bottom with INSERT NOW and EDIT DECK; CONTINUE. It supersedes the answer of 2026-11-18 against such a panel. A card bet on SNARE's fight and lost: SNARE TOOK, the card, and the deck it came out of.
+- **After a battle, a full page:** three big cards, one a follower, each with what it was best at, DAMAGE, BLOCKED, ENERGY EARNED and its XP; what you won along the bottom with INSERT NOW and EDIT DECK; CONTINUE. It supersedes the answer of 2026-11-18 against such a panel. A card bet on SNARE's fight and lost: SNARE TOOK IT, with the card and the deck it came out of.
 - **STACKER cards fill up** in your hand with their element's own stuff as high as their bonus is now, with a tab that says it (+40% NOW).
 - **A small tip by each element's tag,** the first battle you have a follower of it: how it earns energy, GOT IT, and SHOW ME, a short clip. Ten clips.
 - **No rule changed.**
