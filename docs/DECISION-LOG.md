@@ -13,8 +13,13 @@ This is the index for significant approved design and technical decisions. Detai
 ## Decisions
 
 ### 2027-01-01 — The scene behind a card played: its element, with its play style moving over it
-The owner asked for backgrounds by element or play style; of seventeen drafts "Build them all"; of a card with both "Mix the two" (over "Element first", the agent's recommendation, and "Play style first"). `BATTLE-LOOK.md` §14a. Build `2027-01-01j`.
+The owner asked for backgrounds by element or play style; of seventeen drafts "Build them all"; of a card with both "Mix the two" (over "Element first", the agent's recommendation, and "Play style first"). `BATTLE-LOOK.md` §14a. Build `2027-01-01k`.
 
+### 2027-01-01 — Wherever a card or a piece of gear is gotten, it can be used right there
+- **The owner:** "I need every single time you get a new card or a piece of equipment. There's a few places like in the shop when you open a pack when you win a battle when you also gotta take a look, I need to need it to be like equipped now or edit deck and or insert now if the deck is empty".
+- **Built as:** EQUIP NOW for gear; INSERT NOW for a deck's card while the deck in use has an empty place; EDIT DECK always. What a battle won has a screen of its own instead of words over the floor.
+- **Read by the agent:** "if the deck is empty" as "has an empty place" (fewer than 30). **The agent's, provisional:** nothing is put in by itself; a banned card says why it is not put in.
+- **Supersedes** PUT IT ON SOMEONE at the sponsor's gear pick, and a win's cards told only in floating words. `UI-STYLE.md`, "A new card, used right away"; build `2027-01-01j`, branch `claude/friendly-thompson-w581x0`.
 ### 2027-01-01 — Whoever plays a card rises before it, until a tap
 The owner, by question box and of two filmed drafts: "You and every rival"; "Keep the rules, show it for all" (SETUP, TEAM and ACTION cards); "make them play until tap anywhere"; the player shows his undercarriage, his own face, his wires in their own shape only faster, then stands head forward. "It looks great." It replaces the creature's montage for SETUP cards. Specification: `BATTLE-LOOK.md` §14. Build `2027-01-01i`.
 

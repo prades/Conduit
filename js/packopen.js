@@ -28,6 +28,7 @@ function packOpenUp() { return !!_po; }
 function packOpenWarm() { if (typeof Image === "undefined" || typeof IMG_PACKS === "undefined") return; for (const n in IMG_PACKS) if (!_poWarm[n]) { const i = _poWarm[n] = new Image(); i.src = packSrc(n); } }
 function packOpenCan(rv) {
     if (typeof glassOn !== "function" || !glassOn() || typeof Element === "undefined" || !Element.prototype || typeof Element.prototype.animate !== "function" || typeof Animation === "undefined" || !("finished" in Animation.prototype) || typeof Promise === "undefined") return false;
+    if (rv.got) return rv.got.length > 0;   // (THE NEW CARDS' SCREEN, no pack: js/newcards.js)
     if (!packHasArt(rv.pack) || !(rv.ids.length || (_poTwo(rv) && (rv.energy || []).length))) return false;
     return rv.ids.every(id => typeof equipPackIsTactic === "function" && equipPackIsTactic(id)) && (!(rv.energy || []).length || (typeof energySacrificeOn === "function" && energySacrificeOn()));   // (nothing to EQUIP NOW)
 }
@@ -101,10 +102,10 @@ function _poFace(c, cls) { const s = _cdCard(c, ""); s.classList.add("po-face");
 function _poChip(P, el, n) {
     const co = P.of && P.of.maker, c = energyCardOf(el, co || "");
     if (co) {   // (a company's: the energy card it printed, small, standing on its count: docs/CARD-MAKERS.md §4b)
-        const k = _poEl("po-it po-chip po-chipc", "<i></i><b></b><span></span>", P.stage); k.firstChild.appendChild(_poFace(c, "")); k.children[1].textContent = "×" + n; k.children[2].textContent = energyLabel(el); k._c = _cdKindCol(c); k.style.setProperty("--c", k._c); k.setAttribute("data-el", el); P.items.push(k); return _poPut(k, { o: 0 });
+        const k = _poEl("po-it po-chip po-chipc", "<i></i><b></b><span></span>", P.stage); k.firstChild.appendChild(_poFace(c, "")); k.children[1].textContent = "×" + n; k.children[2].textContent = energyLabel(el); k._n = n; k._c = _cdKindCol(c); k.style.setProperty("--c", k._c); k.setAttribute("data-el", el); P.items.push(k); return _poPut(k, { o: 0 });
     }
     const src = "img/cards/energy_" + el + ".png", e = _poEl("po-it po-chip", '<img alt="" draggable="false"><b></b><span></span>', P.stage); e.firstChild.src = typeof imgSrc === "function" ? imgSrc(src) : src;
-    e.children[1].textContent = "×" + n; e.children[2].textContent = energyLabel(el); e._c = _cdKindCol(c); e.style.setProperty("--c", e._c); e.setAttribute("data-el", el); P.items.push(e); return _poPut(e, { o: 0 });
+    e.children[1].textContent = "×" + n; e.children[2].textContent = energyLabel(el); e._n = n; e._c = _cdKindCol(c); e.style.setProperty("--c", e._c); e.setAttribute("data-el", el); P.items.push(e); return _poPut(e, { o: 0 });
 }
 function _poTagOn(P, c, k) { c._tag.style.setProperty("--ts", (k || 1).toFixed(3)); if (c._tagged) return; c._tagged = true; const a = c._tag.animate([{ opacity: 0, marginTop: c._low + 16 + "px" }, { opacity: 1, marginTop: c._low + "px" }], { duration: P.calm ? 1 : 260, easing: "ease-out" }); c._tag.style.opacity = 1; return a; }
 function _poShine(P, c) { const h = c._holo; if (!h || P.calm) return; const twice = c._it.bars >= PACK_OPEN.hot; h.style.opacity = 1; h.firstChild.animate([{ transform: "translateX(-42%)" }, { transform: "translateX(42%)" }], { duration: 1100, easing: "ease-in-out", iterations: twice ? 2 : 1 }).onfinish = () => { h.style.opacity = 0; }; }
@@ -154,8 +155,8 @@ async function _poTorn(P) {
 
 // ── where things go ──
 const _poWide = P => P.w > P.h * 1.05;
-function _poGrid(P, n, y0, y1, two) {   // n cards as big as fit between y0 and y1, a line of words under each
-    const O = PACK_OPEN, gap = Math.max(14, P.w * 0.02) + (two ? 26 : 0), tag = n > O.many ? 36 : two ? 74 : 50; let b = null;
+function _poGrid(P, n, y0, y1, two) {   // n cards as big as fit between y0 and y1, a line of words under each and its button (js/newcards.js)
+    const O = PACK_OPEN, gap = Math.max(14, P.w * 0.02) + (two ? 26 : 0), tag = n > O.many ? 36 : (two ? 74 : 50) + 46; let b = null;
     for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), s = Math.min((P.w - 32 - gap * (c - 1)) / c / O.W, ((y1 - y0) / r - tag) / O.H, 0.98); if (!b || s > b.s + 0.004) b = { s, c, r }; }
     const out = [], rh = b.s * O.H + tag, y = (y0 + y1) / 2 - rh * b.r / 2; for (let i = 0; i < n; i++) { const row = Math.floor(i / b.c), inRow = Math.min(b.c, n - row * b.c); out.push({ x: P.w / 2 + (i % b.c - (inRow - 1) / 2) * (b.s * O.W + gap), y: y + row * rh + b.s * O.H / 2, s: b.s, r: 0, o: 1 }); } return out;
 }
@@ -199,7 +200,7 @@ async function _poRun(P) {
 }
 // the end: every card big, the energy under them
 async function _poSpread(P, ms) {
-    P.at = "spread"; P.ov.classList.remove("tense"); P.skip.classList.add("off"); _poSay(P); const O = PACK_OPEN, cards = P.cards, chips = P.chips, row = chips.length ? P.of.maker ? 124 : 78 : 0, g = _poGrid(P, cards.length, 8, P.h - 88 - row, cards.some(c => c._it.n > 1)), at = _poChipRow(P, chips, P.h - 88 - row / 2 + 2, 1), done = [];
+    P.at = "spread"; P.ov.classList.remove("tense"); P.skip.classList.add("off"); _poSay(P); const O = PACK_OPEN, cards = P.cards, chips = P.chips, use = chips.length && cards.length <= O.many ? 50 : 0, row = chips.length ? P.of.maker ? 124 : 78 : 0, g = _poGrid(P, cards.length, P.rv.got ? 64 : 8, P.h - 88 - row - use, cards.some(c => c._it.n > 1)), at = _poChipRow(P, chips, P.h - 88 - use - row / 2 + 2, 1), done = [];
     P.ov.classList.toggle("many", cards.length > O.many);
     cards.forEach((c, i) => { c.style.visibility = ""; c.style.zIndex = 5; c.classList.remove("hot"); _poFaceUp(c); _poTagOn(P, c, _poClamp(0.74 / g[i].s, 0.8, 2.2)); done.push(_poGo(P, c, g[i], ms || 520, { delay: i * 40 })); });
     chips.forEach((c, i) => done.push(_poGo(P, c, at[i], ms || 480, { delay: i * 40 }))); await Promise.all(done); cards.forEach(c => _poShine(P, c)); P.at = "end"; P.done = true; _poEnd(P);
@@ -211,12 +212,14 @@ function _poEnd(P) {   // what to do next
     if (more) { B("NEXT PACK · " + (box ? box.i + 1 + " OF " + box.n : more + " MORE"), () => _cdRevealClose(), true); if (box && box.all) B("OPEN THE REST", () => _poRest(P)); }
     else if (box && box.all && !rv.whole) { B("SEE ALL " + box.n + " PACKS", () => _poRest(P), true); B("DONE", () => _cdRevealClose()); }
     else { if (rv.shop) { if (rv.whole) buy("OPEN ANOTHER BOX · ◆" + shopBoxPrice(pack), shopBoxWhyNot(pack), () => { _cdBuyBox(pack); cardsRender(true); }); else buy("OPEN ANOTHER · ◆" + packPrice(pack), equipPackWhyNot(pack), () => { _cdBuyPack(pack); cardsRender(true); }); } B("DONE", () => _cdRevealClose(), !P.acts.firstChild); }
+    if (!more) { const e = newCardsKeys(P).some(k => deckKeyKind(k)) ? newCardEditBtn("po-act", () => newCardsKeys(P)) : null; if (e) P.acts.insertBefore(e, P.acts.lastChild); }   // (EDIT DECK, before DONE; not with a pack of a box still shut)
+    newCardsUnder(P); if (rv.title) _poSay(P, rv.title, "", 10);
     P.acts.classList.remove("off");
 }
 function _poRest(P) { const b = P.rv.box; _cdRevealQueue = []; _cdReveal = { pack: P.rv.pack, ids: [].concat.apply([], b.all.map(r => r.ids)), energy: [].concat.apply([], b.all.map(r => r.energy)), fresh: [], dupes: [], box: b, whole: true, shop: P.rv.shop }; cardsRender(true); }   // (all of the box's packs in one view)
 async function _poZoom(P, c) {
-    if (P.up) { const z = P.up; P.up = null; P.scrim.classList.remove("on"); P.acts.classList.remove("off"); P.ov.classList.toggle("many", P.cards.length > PACK_OPEN.many); await _poGo(P, z, z._home, 220); z.style.zIndex = 5; return; }
-    if (!c) return; P.up = c; c._home = Object.assign({}, c._p); c.style.zIndex = 26; P.scrim.classList.add("on"); P.acts.classList.add("off"); P.ov.classList.remove("many"); await _poGo(P, c, { x: P.w / 2, y: P.h / 2 - 16, s: Math.min(1.25, (P.h - 110) / PACK_OPEN.H, (P.w - 40) / PACK_OPEN.W), r: 0 }, 260);
+    if (P.up) { const z = P.up; P.up = null; newCardsLift(P, null); P.scrim.classList.remove("on"); P.acts.classList.remove("off"); P.ov.classList.toggle("many", P.cards.length > PACK_OPEN.many); z._tag.style.setProperty("--ts", z._ts || "1"); await _poGo(P, z, z._home, 220); z.style.zIndex = 5; return; }
+    if (!c) return; P.up = c; newCardsLift(P, c); c._home = Object.assign({}, c._p); c._ts = c._tag.style.getPropertyValue("--ts"); c._tag.style.setProperty("--ts", "0.8"); c.style.zIndex = 26; P.scrim.classList.add("on"); P.acts.classList.add("off"); P.ov.classList.remove("many"); await _poGo(P, c, { x: P.w / 2, y: P.h / 2 - 52, s: Math.min(1.25, (P.h - 158) / PACK_OPEN.H, (P.w - 40) / PACK_OPEN.W), r: 0 }, 260);   // (over its buttons: js/newcards.js newCardsLift)
 }
 function _poSkip(P) {   // straight to the end: what was moving is let go, and the cards go to their places
     if (P.over || P.done || P.at === "spread") return; const Q = _poStart(P.ov, P.rv, true); return Q;
@@ -224,25 +227,25 @@ function _poSkip(P) {   // straight to the end: what was moving is let go, and t
 
 // one opening begun in the overlay (skip: at its end); the one before it is stopped
 function _poStart(ov, rv, skip) {
-    packOpenStop(); const pack = equipPackById(rv.pack) || EQUIP_PACK, calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches, a = PACK_OPEN.light[pack.id] || "#7fd8ff";
+    packOpenStop(); const pack = rv.got ? { id: "", name: rv.title, maker: "" } : equipPackById(rv.pack) || EQUIP_PACK, calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches, a = PACK_OPEN.light[pack.id] || "#7fd8ff";
     ov.textContent = ""; ov.className = "cr-overlay po"; ov.style.setProperty("--a", a);
     _poEl("po-room", '<div class="po-beam"></div><div class="po-floor"></div><div class="po-dark"></div>', ov).setAttribute("aria-hidden", "true");
     const stage = _poEl("po-stage", "", ov), P = { ov, stage, rv, of: pack, a, calm, live: new Set(), items: [], sparks: [], dots: {}, raf: 0, over: false, tap: null, drag: null, up: null, done: false, at: "in", w: 0, h: 0, ox: 0, oy: 0 }; _po = P;
     P.clock = _poEl("po-clock", "", stage); P.hint = _poEl("po-hint off", "", stage); P.scrim = _poEl("po-scrim", "", stage); P.acts = _poEl("po-acts off", "", stage);
     const cv = document.createElement("canvas"); cv.className = "po-fx"; stage.appendChild(cv); P.cx = cv.getContext && cv.getContext("2d");
     if (rv.box && !rv.whole) stage.appendChild(_cdEl("div", "po-left", pack.name + " · " + rv.box.i + " OF " + rv.box.n)); P.skip = _cdEl("button", "po-act po-skip", "SKIP"); P.skip.type = "button"; _cdClick(P.skip, () => _poSkip(P)); stage.appendChild(P.skip);
-    const two = _poTwo(rv), its = (two ? _poPairs : _poCards)(rv, rv.whole ? [] : _cdRevealQueue); if (rv.whole) its.sort((x, y) => y.bars - x.bars); const light = two ? a : _poCol(Math.max.apply(null, its.map(i => i.bars)));
+    const two = !rv.got && _poTwo(rv), its = rv.got ? rv.got.map(newCardItem).filter(Boolean).sort((a, b) => b.bars - a.bars) : (two ? _poPairs : _poCards)(rv, rv.whole ? [] : _cdRevealQueue); if (rv.whole) its.sort((x, y) => y.bars - x.bars); const light = two ? a : _poCol(Math.max.apply(null, its.map(i => i.bars)));
     const begin = () => {
         const r = stage.getBoundingClientRect(); P.w = Math.round(r.width) || (typeof innerWidth === "number" ? innerWidth : 1180); P.h = Math.round(r.height) || (typeof innerHeight === "number" ? innerHeight : 820); P.ox = r.left; P.oy = r.top; P.K = Math.min(1.5, (typeof devicePixelRatio === "number" && devicePixelRatio) || 1); cv.width = P.w * P.K; cv.height = P.h * P.K;
         P.cards = its.map(it => _poCard(P, it, rv.whole)); P.cards.slice().reverse().forEach(c => stage.insertBefore(c, P.hint)); P.chips = (two ? [] : _poEnergy(rv.energy || [])).map(([el, n]) => _poChip(P, el, n));
         P.ready = Promise.race([Promise.all(Array.from(ov.querySelectorAll("img")).filter(i => !i.complete).map(i => new Promise(ok => { i.onload = i.onerror = ok; })).concat([pack.id, "back"].map(n => { packOpenWarm(); const i = _poWarm[n]; return !i || i.complete ? 0 : new Promise(ok => { i.addEventListener("load", ok); i.addEventListener("error", ok); }); }))), new Promise(ok => setTimeout(ok, 2500))]);   // (its pictures, two and a half seconds at most)
         P.cards.forEach(c => { _poPut(c, { x: P.w / 2, y: P.h * 0.42, s: 0.4, o: 0 }); c.style.visibility = "hidden"; }); P.chips.forEach(c => _poPut(c, { x: P.w / 2, y: P.h * 0.7, o: 0 }));
-        const end = skip || rv.whole; if (!end) _poPack(P, pack.id, light); else P.skip.classList.add("off");
+        const end = skip || rv.whole || rv.got; if (!end) _poPack(P, pack.id, light); else P.skip.classList.add("off");
         (end ? P.ready.then(() => { if (P.over) throw _PO_STOP; return _poSpread(P, 280); }) : _poRun(P)).catch(e => { if (e === _PO_STOP || P.over) return; console.error("the pack's opening stopped", e); if (!end) _poStart(ov, rv, true); });   // (a fault never leaves you with nothing: its cards, at once)
     };
     P.begin = begin; if (ov.isConnected) begin(); else Promise.resolve().then(() => { if (!P.over) begin(); });   // (laid out once it is on the page: js/cardsui.js puts it there right after)
-    if (typeof ResizeObserver !== "undefined") { P.ro = new ResizeObserver(() => { if (P.over || !P.w) return; const r = stage.getBoundingClientRect(); if (Math.abs(r.width - P.w) < P.w * 0.1 && Math.abs(r.height - P.h) < P.h * 0.15) return;   // (a bar of the browser's come or gone moves nothing)
-         _poStart(ov, rv, P.at !== "in" && P.at !== "pack"); }); P.ro.observe(stage); }   // (the iPad turned: laid out again, from where you were: the pack still shut, or its cards)
+    if (typeof ResizeObserver !== "undefined") { P.ro = new ResizeObserver(() => setTimeout(() => { if (P.over || !P.w || !stage.isConnected) return; const r = stage.getBoundingClientRect(); if (Math.abs(r.width - P.w) < P.w * 0.1 && Math.abs(r.height - P.h) < P.h * 0.15) return;   // (a bar of the browser's come or gone moves nothing)
+         _poStart(ov, rv, P.at !== "in" && P.at !== "pack"); }, 0)); P.ro.observe(stage); }   // (the iPad turned: laid out again, from where you were: the pack still shut, or its cards. After the observer, never inside it: begun again there, it told the browser of a new size without end, which the page took for a crash; 2027-01-01)
     return P;
 }
 function packOpenStop() {

@@ -309,7 +309,7 @@ function _ciClear(x, y) { return !(typeof _fp !== "undefined" && _fp && _fp.port
 function _ciSettle(Z) { if (!Z) return CIRCUIT.room; if (Z._settle) return Z._settle; Z._settle = _ciCells(Z).some(c => _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], CIRCUIT.fightRoom)) ? CIRCUIT.fightRoom : CIRCUIT.room; return Z._settle; }   // (the room it keeps round the spots it settles on: a battle's where its area has such spots (the Server Room), else a little (the Experiment Lab's bay: NOT IN HERE))
 function _ciMid(Z) { let x = 0, y = 0; for (const q of Z) { x += q[0]; y += q[1]; } return [x / Z.length, y / Z.length]; }
 function circuitPlace(F) {
-    _ci.robots = []; _ci.active = null; _ci.placed = false; if (!circuitOn() || !_fp || !_fp.cellsP || typeof partyRoomCells !== "function") return 0;
+    _ci.robots = []; _ci.active = null; _ci.placed = false; newCardsReset(); if (!circuitOn() || !_fp || !_fp.cellsP || typeof partyRoomCells !== "function") return 0;
     const cs = partyRoomCells("lab_hallway"); if (!cs.length) return 0;
     const s = (typeof hexFloorHallSpot === "function" && hexFloorHallSpot()) || [player.x, player.y], taken = [];   // (from the Main Hallway's middle, where the hexagon floor starts you: the Circuit's tutorial starts you by the Crystal)
     for (const R of CIRCUIT.robots) {
@@ -426,6 +426,7 @@ function circuitTick() {
     _ciEggTick();   // (A WIN'S EGG: its box near the Carrier, its hop to you)
     if (typeof repNewsTick === "function") repNewsTick();   // (THE COMPANIES' CHALLENGES after a battle: js/reputation.js)
     _ciNotesTick();   // (THE ARENA's news: a win's shards, a new stage)
+    newCardsTick();   // (A WIN'S CARDS, with EQUIP NOW, INSERT NOW and EDIT DECK: js/newcards.js)
     if (typeof mudpupTick === "function") mudpupTick();   // (SUDS's mission: the big MUD PUP, js/mudpup.js)
     const A = _ci.active; if (!A) return;
     const r = A.r, f0 = _ciF();
@@ -538,7 +539,7 @@ function circuitPrizeShards(r) {
 function circuitWardPrize(r) {
     const id = r && r.def ? "ward_" + r.def.style : null, c = id && typeof equipCard === "function" ? equipCard(id) : null;
     if (!c || (typeof equipWardReady === "function" && !equipWardReady(c)) || typeof equipGrant !== "function") return null;
-    equipGrant(id);
+    equipGrant(id); if (newCardWon(id, 1, "YOU WON")) return id;   // (its screen says it: js/newcards.js)
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y + 0.6, text: "AND " + c.name + "!", color: circuitColour(r.def.style), life: 130, vy: -0.03 });
     return id;
 }
@@ -672,12 +673,12 @@ function circuitWon(r, U) {
     if (!r || !r.def || (U && U.tut) || (typeof circuitTutorialOn === "function" && circuitTutorialOn())) return null;   // (the tutorial's matches pay what they paid)
     const S = circuitStageOf(r), out = { stage: S, shards: circuitArenaIs(r) ? circuitArenaWon(r) : _ciSoloWon(r), energy: null, card: null }, el = r.def.style;
     if (typeof energyAdd === "function" && energyAdd(el, CIRCUIT.energy.n)) {   // (an element whose cards are not found in the save yet gives none: GROUND before Brak's egg)
-        out.energy = el; _ciNotice("+" + CIRCUIT.energy.n + " " + (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY CARD", r.col, 68);
+        out.energy = el; if (!newCardWon(deckKeyEnergy(el), CIRCUIT.energy.n, "YOU WON")) _ciNotice("+" + CIRCUIT.energy.n + " " + (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY CARD", r.col, 68);
         const L = CIRCUIT.lines[r.id], t = L && (r._waterJustUnlocked && L.unlock ? L.unlock : L.energy); r._waterJustUnlocked = false;
         if (t && typeof dialogueSay === "function" && !(typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r))) dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":energy:" + (r.wins || 0), group: "circuit:energy:" + r.id });   // (after its line for losing, not in its place; SUDS's first win says the shop and packs have water energy now)
     }
     const id = S >= 3 && CIRCUIT.prizes[r.id] ? CIRCUIT.prizes[r.id][S] : null, k = r.id + ":" + S;
-    if (id && !_ci.rec.prize[k] && typeof tacticAdd === "function" && tacticAdd(id, 1)) { _ci.rec.prize[k] = 1; out.card = id; const C = typeof tacticDef === "function" ? tacticDef(id) : null; _ciNotice("A CARD FOR STAGE " + S + " \u00b7 " + (C ? C.name : String(id).toUpperCase()), "#d9b8ff", 102); }
+    if (id && !_ci.rec.prize[k] && typeof tacticAdd === "function" && tacticAdd(id, 1)) { _ci.rec.prize[k] = 1; out.card = id; const C = typeof tacticDef === "function" ? tacticDef(id) : null; if (!newCardWon(deckKeyTactic(id), 1, "YOU WON")) _ciNotice("A CARD FOR STAGE " + S + " \u00b7 " + (C ? C.name : String(id).toUpperCase()), "#d9b8ff", 102); }
     return out;
 }
 // ── THE CARRIERS COME AND GO (the owner, 2026-12-29: CIRCUIT.hall; docs/FACILITY-CIRCUIT.md §2.16) ── (the arena's rim walk was here till then)

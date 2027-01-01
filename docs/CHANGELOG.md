@@ -4,10 +4,20 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01j` · branch `claude/element-chart` (over main's `2027-01-01i`; to main on the owner's "Build them all", 2027-01-01)
+### Build `2027-01-01k` · branch `claude/element-chart` (over main's `2027-01-01j`; to main on the owner's "Build them all", 2027-01-01)
 
 **A scene behind every card played.** The card's element is the scene (flames, slime, waves, blossom and so on, eleven) and its play style is what moves over it (crosses for HEAL, chevrons for MOVE, confetti for TEAM and so on, eight); a card with no element has its play style's own scene (`js/cardscene.js`, `docs/BATTLE-LOOK.md` §14a). The card's flash waits a moment for its picture if it has not arrived.
 
+### Build `2027-01-01j` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01i`; it was `2027-01-01g` on the branch; on main on the owner's "Yes, put it live", 2027-01-01) · A NEW CARD, USED RIGHT AWAY: EQUIP NOW, INSERT NOW, EDIT DECK
+- **The owner:** "I need every single time you get a new card or a piece of equipment. There's a few places like in the shop when you open a pack when you win a battle when you also gotta take a look, I need to need it to be like equipped now or edit deck and or insert now if the deck is empty".
+- **Gear has EQUIP NOW; a card or an energy card has INSERT NOW** while your deck has an empty place, then IN YOUR DECK (a tap takes it out again); **EDIT DECK** is beside them with what the deck holds, and opens it with the new cards marked NEW.
+- **Where:** a pack's end and a whole box, a card bought in the shop, a can of NO REFUNDS's, the sponsor's gear pick.
+- **What you won now has a screen:** a won battle's energy card, prize card and ward were words over the floor; so were DUST FEELER's finds. The casino's cards have it too.
+- **The shop:** BUY is always in sight; only the card and its words scroll. EQUIP NOW's pop-out is in glass.
+- **Fixed, in the game since the packs of `2026-11-17yo`:** turning the iPad with a pack open brought up the red crash page.
+- **The agent's, PROVISIONAL:** "if the deck is empty" read as "has an empty place"; the words, sizes and waits; a banned card is not put in for you (`UI-STYLE.md`, "A new card, used right away").
+- **Files:** `js/newcards.js` (new), `js/packopen.js`, `js/cardsui.js`, `js/circuit.js`, `js/norefunds.js`, `js/casino.js`, `js/sidequest.js`, `js/groundmoves.js`, `js/gear.js`, `js/reputation.js`, `game.html`; `tests/newcards.js` (new), `tests/packopen.js`, `tests/norefunds.js`, `tests/run.js`.
+- **Verified:** `newcards` (new: the rules; every place that gives a card; the players' game in a real browser), `packopen`, `norefunds`. **Not verified:** on an iPad. **The full run, on `2027-01-01g`** (194 suites, 26.6 min): three failing, all of them the tests' own: `cardart` and `cardfan` held the styles to the old list of screens with a card's face, `rock` to a robot that had played no card yet; each fixed and passing. Joined with main's `2027-01-01i` after it.
 ### Build `2027-01-01i` · branch `claude/element-chart` (over main's `2027-01-01f`; to main on the owner's "It looks great, dude just go ahead and push that", 2027-01-01)
 
 **A card played, and who plays it.**
@@ -22,8 +32,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **THE STAGE'S FURNITURE ON THE FAR SIDE, in every battle** (the owner: "Put those those trees on the opposite side away from viewing the arena"; "Not just tutorial"): the palms and the rest stood all round the field, some in front of the creatures; every piece now stands beyond the field as the camera looks. `BATTLE-STAGE.md` §4d; `battlestage` (a new check in each area). Then ("I just need a few things on the south side of the arena that will not cover up the arena like machines sofas anything that fits"): up to three LOW pieces of the place's own on the near side (a sofa, a machine, a box), none covering the field. Then ("Those trees look really uniform. Can we give them variance?"): the stage's palms each take another of the three palm models in turn, a size of its own (0.7 to 1.22) and a turn of its own.
 - **Verified:** `tutorialplay` (new, 5 checks), `circuittutorial` (53); the chess-piece MOVE and attack with a real pointer in battle 1 (`design/tutorial/real-finger/chess-move.png`, `chess-attack.png`). **Not verified:** battle 2 with a real finger; on an iPad.
 - **The full run before the push** (on it as `2027-01-01e`, before main's SETUP phase was merged in: 192 suites, 31.4 min): 2 failing. `circuittutorial`: the new check of THE FINISH took round 5's blow to land, and a blow can miss: the check now plays on to the first blow that lands (passed 4 runs of 4 after). `formcards` ("A CREATURE SENT AT AN ENEMY"): not this work's; it fails now and then on main's own files too (seen 2026-12-29). After the merge with main's `2027-01-01e` (SETUP, the line of portraits, the montage): `circuittutorial`, `tutorialplay`, `setupphase`, `cardbattle`, `battlestage` and 20 more of the affected suites, all passing; the full run on the merged build follows the push.
-
-### Build `2027-01-01a` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29ah`; not on main) · AN ICON FOR THE HOLIDAYS
 
 ### Build `2027-01-01e` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01d`; it was `2027-01-01d` on the branch, the letter the gear took; to main on the owner's "Push", 2027-01-01) · SETUP, THE LINE OF PORTRAITS, AND THE MONTAGE
 - **SETUP** (the owner: "a preliminary phase before you start planning out your attacks"): before anybody plans, each side may play one card that changes the field (UNDERTOW, VOID PULL, TIDAL SURGE, SWAP, PHASE SWAP, DUMP TRUCK, SMOKE BOMB, any RESONANCE). It costs energy and no turn. Who goes first changes each round. Nobody with such a card: the phase skips itself. In the planning those cards wait. The robots by the same rule. `INSTINCT-BATTLES.md` §9.52.
