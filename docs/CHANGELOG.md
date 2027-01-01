@@ -2,9 +2,9 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
-## 2026-12-29
+## 2027-01-01
 
-### Build `2026-12-29ag` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29af`; not on main) · EIGHTEEN NEW PIECES OF GEAR
+### Build `2027-01-01b` · branch `claude/friendly-thompson-w581x0` (over the icon's `2027-01-01a` and main's `2026-12-29ah`; it was `2026-12-29ag` on the branch, a name main has since used; not on main) · EIGHTEEN NEW PIECES OF GEAR
 - **The owner:** "Sure go ahead" (to drafting gear for the three companies short of it), then of the drafts: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
 - **ELSEWHERE:** LONG STRIDE, SURE FOOTING, RELAY, RUNNING START, HARD TO FIND, RETURN RECEIPT, SPECIAL PICKUP (FLUX only), BODYGUARD, RETURN TO SENDER, NO SHOW.
 - **KELVIN+CROSS:** LEVEL SIGHT, PATIENT HUNTER, REACH, CHORUS, ONE SHOT.
@@ -14,6 +14,30 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The agent's, PROVISIONAL:** what the cards' few words left open (§5.3a).
 - **Files:** `js/gearpieces.js` (new), `js/cards.js`, `js/cardinfo.js`, `js/cardicons.js`, `js/cardmakers.js`, `js/cardbattle.js`, `js/helpers.js`, `js/combat.js`, `js/abilities.js`, `js/evolution.js`, `js/cardshapes.js`, `js/circuitcards.js`, `js/effectmarks.js`, `js/battleui.js`, `js/cardfan.js`, `game.html`; `design/cards/makers/studio/elsewhere.js`, `kelvin.js`, `honeybane.js`; `img/goods/` (eighteen pictures); `tests/gearpieces.js` (new), `tests/cards.js`, `tests/packs.js`, `tests/cardmakers.js`, `tests/reputation.js`, `tests/uniform.js`.
 - **Verified:** `uniform` (the tile with a free step); `gearpieces` (new: every piece in a real battle against a robot, what does not set it off, RELAY's step taken back and played out). **Not verified:** on an iPad.
+
+### Build `2027-01-01a` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29ah`; not on main) · AN ICON FOR THE HOLIDAYS
+- **The owner:** "Can we change the icon for my game [...] for the holidays. I wanna make it the glacier wall glue skaters attack card. I wanna make a square of that little desktop icon."
+- **The game and the home page have a home screen icon:** IGLOO SKATER's GLACIER WALL card, cut square. Neither had one before. Nothing in the game itself changes.
+- **Files:** `img/icon/` (new), `game.html`, `index.html`; `tests/images.js`. Notes and how to take it off: `WEBSITE.md` §5.
+- **Verified:** `images` (the links the same on the three pages, the files square and their size). **Not verified:** on an iPad's home screen.
+
+## 2026-12-29
+
+### Build `2026-12-29ah` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29ag`; not on main) · A BLOCK THAT STOPS A HIT DRAWS A CARD
+- **The owner:** "is it cool to block? If I get cards or instinct it could be more engaging"; then "no blocking shouldn't give the card immediately only when a successful".
+- **A block that stops a hit gives you 1 more card in your next round's hand,** once a blocker a round, on top of the Instinct it already earned. A block nobody hits gives nothing.
+- **The robots by the same rule.**
+- **Fixed:** a creature standing right behind an enemy can be dragged onto its body to attack; the enemy's upper half did nothing there, being drawn over your creature's own hex.
+- **Files:** `js/cardbattle.js`, `js/decks.js`, `js/cardinfo.js`; `tests/blockdraw.js` (new), `tests/formcards.js`. The rule and its measure: `INSTINCT-BATTLES.md` §9.51.
+
+### Build `2026-12-29ag` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29af`; to main on the owner's "Push", 2026-12-29) · EVERY CARD RANKED AND REPRICED, AND FOUR ENERGY CARDS AT A PRICE
+- **The owner:** "a mathematical-based simulation of the battles and a readout stat list of all the cards, playable cards, and we should rank them and update the pricing on them and ban any that are standouts" (`CARD-MARKET.md` §2e).
+- **The prices:** each tactic card but the class cards starts in the market where 12,573 battles played by the computer put it. 72 cost more, 82 less, 5 the same. The class cards are left out, now and in later tests (the owner: "Class cards don't get the treatment"). OVERDRAFT climbs the most (90 to 133); SMOKE BOMB (150 to 96) and COLD SWEAT fall the most. A save keeps what its own battles moved a card by. The list: `cardranks.html`.
+- **TODAY'S MOVERS** shows only what your battles moved, measured from each card's new starting price.
+- **OVERDRAFT IS BANNED,** the one card over the line: out of the packs and the card shop, on ACE's shelf, played only in The Underground. The owner: "For banned cards they're used in the underground for now with banned slapped on the artwork." **BANNED is stamped in red across the picture** of all five banned cards.
+- **ENERGY AT A PRICE** (the owner: "Make cards that provide energy but take your next turn, or cut your attack/hp stacker too"; `CARD-REDESIGN.md` §6.17), four free cards of MOREWATT!'s for any follower: **SNOOZE BUTTON** (it waits, wakes with 2 energy and can act, then waits a round), **BROWNOUT** (2 energy, its attacks 25% less this round and next), **PLASMA DRIVE** (2 energy for 15% of its health), **RUNNING TAB** (a STACKER: 1 energy, then 2, 3, 4, for 5% of its health each). The energy is harvested like any other. The robots play them by the same rules; the ELECTRIC Carrier holds PLASMA DRIVE.
+- **Files:** `js/loadedenergy.js`, `js/cardratings.js` (made), `js/cardmarket.js`, `js/norefunds.js`, `js/cardbattle.js`, `js/circuitcards.js`; `tools/card-sim.js`, `tools/card-rank.js`, `tools/cardranks.js`; `tests/loadedenergy.js`, `tests/cardranks.js`.
+- **The agent's, PROVISIONAL:** 160 points a step of strength; the four cards' names and numbers (SNOOZE BUTTON's rule is the owner's), and when a robot plays them. **Not verified:** on an iPad.
 
 ### Build `2026-12-29af` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-29ae`; on main on the owner's "Push", 2026-12-29, a quick push: the full run after it) · THE TUTORIAL'S WORDS FOR A FIVE-YEAR-OLD
 - **The owner:** "Rerun the tutorial with dummy mode on, make it to where a 5 y/o can read and understand with the commands on screen".

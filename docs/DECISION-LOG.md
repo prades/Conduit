@@ -15,7 +15,11 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-29 — Eighteen new pieces of gear, so that every company offers three at every level
 - **The owner:** "Sure go ahead" (to drafting them); of the drafts, by question box: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
 - **Supersedes** the equip cards' rework where it made FLUX CELL into LONG STRIDE, BEDROCK MATRIX into SURE FOOTING and gave VORTEX CORE a pull (`EQUIP-CARDS-REWORK.md` §3.1, never built): each is a piece of its own.
-- `CARD-REDESIGN.md` §5.3a, with the agent's provisional readings of their words; build `2026-12-29ag`, branch `claude/friendly-thompson-w581x0`.
+- `CARD-REDESIGN.md` §5.3a, with the agent's provisional readings of their words; build `2027-01-01b`, branch `claude/friendly-thompson-w581x0`.
+
+### 2027-01-01 — The home screen's icon for the holidays is IGLOO SKATER's GLACIER WALL card
+- **The owner:** "I wanna change it to for the holidays. I wanna make it the glacier wall glue skaters attack card. I wanna make a square of that little desktop icon."
+- `WEBSITE.md` §5; build `2027-01-01a`, branch `claude/friendly-thompson-w581x0`. What it is the rest of the year: open.
 
 ### 2026-12-29 — GEAR comes from the sponsors' challenges, not from the card shop
 - **The owner:** "I'm completing the challenges with the sponsors is the way you get the equipped cards or what we're gonna call the gear cards". By question boxes: "Challenges only"; "Each level, pick 1 of 3"; "Gear and shards"; "Keep them from robots" (the wards); "It stays rare" (five picks a company); "The Casino" (OFFBRAND's five, in the card shop until it can give them); "Gone for this save" (the two you leave).
@@ -37,6 +41,17 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-29 — The Casino is a dark bodega, and its owner is ACE, an old scoreboard on the wall
 - **The owner:** the room "Lucky 88 bodega", "mostly dark", red, "more jagged walls like the arena", "walls are good"; its owner "Maybe a hanging old scoreboard", "Old score board ascii", "A"; "His name isn't Jackpot. His name would be what a high school mascot would be and also a gamblers or a casinos term": ACE; "Put him straight on the wall". `FACILITY-CIRCUIT.md` §0, *The redesign*; build `2026-12-29z`.
 - **Supersedes:** the name JACKPOT, and his body, a slot machine bolted behind the counter (2026-12-12). His temper, his four moods and his jobs stand.
+
+### 2026-12-29 — A block that stops a hit draws a card next round
+- **The owner:** "is it cool to block? If I get cards or instinct it could be more engaging"; first "1" (a card at once, hit or not; superseded the same day), then "no blocking shouldn't give the card immediately only when a successful". `INSTINCT-BATTLES.md` §9.51.
+- Build `2026-12-29ah`, on the branch, not on main.
+
+### 2026-12-29 — Card prices start from tested battles; energy cards at a price
+- **The owner:** "a mathematical-based simulation of the battles [...] rank them and update the pricing on them"; "No combos note that"; "No they get a preliminary score no wasted credits". `CARD-MARKET.md` §2e.
+- **The owner:** "Make cards that provide energy but take your next turn, or cut your attack/hp stacker too"; "It's a good dynamic to be strong it's fun"; SNOOZE BUTTON: "Wait one turn get 2 energy wait the turn after", "Gets to move/attack that charged round". `CARD-REDESIGN.md` §6.17.
+- **The class cards are left out** of the ranking, its prices and future tests (the owner: "Class cards don't get the treatment, they're out of future tests").
+- **OVERDRAFT banned**, the fifth banned card, and BANNED stamped across every banned card's picture (the owner: "For banned cards they're used in the underground for now with banned slapped on the artwork. They're rules will be investigated").
+- Build `2026-12-29ag`, on main on the owner's "Push".
 
 ### 2026-12-29 — SUDS's mission is one big MUD PUP that swallowed a little follower
 - **The owner:** "replace the mission that suds gives you to just find one mud, pup, and battle it and beat it"; by question boxes: belly flop; one big one; "Ground water and poison, unpredictable", all three at once with an attack of each ("classified as all of them"; "It shouldn't change colors"; the first build's change each round superseded the same day); burps up mud; a giant wave; the class you lack; "MUD PUP replaces them all".
