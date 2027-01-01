@@ -77,10 +77,25 @@ function uniPlate(c, ch, f) {
     if (ch.hasAttribute("data-ord")) tags = [{ tag: ch.getAttribute("data-ord"), line: null, ord: true }].concat(tags);
     uniBlock(c, f, name, false, tags, ch.getAttribute("data-n") === "2" ? 2 : 0);
 }
+// A STATUS ON ITS TILE (the owner, 2027-01-01: "you need to have textures on the [roster] tiles [...] if there's a status on it and they need to work together if you're like poisoned and frozen, they need to not match, but they need to
+// fix on top of each other"; docs/UI-STYLE.md): each status a material of its own in a place of its own, img/status/ (baked by design/battle/status-tiles/bake.py), laid over the tile's glass and under its words in this order, so
+// any of them stack. Poisoned and slowed, the cold one, the slime's drips are frozen. burning, stunned and glitched have a second picture they move between. A new one grows in once (its time is kept, so a tile made again goes on)
+const UNI_TX = { order: ["soaked", "asleep", "blinded", "burning", "poisoned", "slowed", "glitched", "shredded", "bleeding", "stunned"], two: { burning: 1, stunned: 1, glitched: 1 }, grow: 620 };
+const _uniTx = new WeakMap(); let _uniTxWarm = false;
+function uniTxSrc(n) { const v = typeof IMG_STATUS !== "undefined" ? IMG_STATUS[n] : null; return "img/status/" + n + ".webp?v=" + (v || (typeof BUILD_VERSION !== "undefined" ? BUILD_VERSION : "")); }
+function uniTxOf(u) { const m = u && typeof statusLookMask === "function" ? statusLookMask(u) : 0; return m ? UNI_TX.order.filter(s => m & (1 << STATUS_LOOKS.indexOf(s))) : []; }   // the statuses it has, bottom to top
+function uniTxSig(u) { return typeof uniformOn === "function" && uniformOn() ? uniTxOf(u).join("+") : ""; }
+function uniTxHTML(u) {
+    const L = uniTxOf(u), now = typeof performance !== "undefined" ? performance.now() : 0; let T = _uniTx.get(u); if (!T) _uniTx.set(u, T = {}); for (const s in T) if (L.indexOf(s) < 0) delete T[s]; if (!L.length) return "";
+    const calm = _uniFlyCalm(), cold = L.indexOf("slowed") >= 0, pic = (s, n, c) => '<b data-s="' + s + '"' + (c ? ' class="' + c + '"' : "") + ' style="background-image:url(' + uniTxSrc(n) + ')' + (c ? ";animation-delay:" + (c === "new" ? Math.round(T[s] - now) : -Math.round(now)) + "ms" : "") + '"></b>';
+    return '<i class="un-tx" aria-hidden="true">' + L.map(s => { if (T[s] === undefined) T[s] = now; const fresh = !calm && now - T[s] < UNI_TX.grow, two = UNI_TX.two[s] && !calm && !fresh;
+        return pic(s, s === "poisoned" && cold ? "poisoned-iced" : s, fresh ? "new" : two ? "a" : "") + (two ? pic(s, s + "-2", "b") : ""); }).join("") + "</i>";
+}
+function uniTxWarm() { if (_uniTxWarm || typeof Image === "undefined" || typeof IMG_STATUS === "undefined") return; _uniTxWarm = true; for (const n in IMG_STATUS) { const im = new Image(); im.src = uniTxSrc(n); } }   // (about 230 KB, asked for at the first battle's first tile)
 // A BLOCK'S BODY, the same for one of yours and for an enemy creature: its glass, its stripe, its picture, its name, its die, its health, its energy's meter, what waits on it
 function uniBlock(c, f, name, foe, tags, tile) {
     const hp = typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1)), k = Math.max(0, Math.min(1, hp / mx)), tone = foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";
-    let h = '<i class="un-g"></i><i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm' + (String(name).length > 14 ? " long" : "") + '">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%">' + (foe ? '<s></s>' : "") + "</u></i>" + (f.mudpup ? "" : uniMeterHTML(f, foe));   // (the big MUD PUP has no energy)
+    uniTxWarm(); let h = '<i class="un-g"></i>' + uniTxHTML(f) + '<i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm' + (String(name).length > 14 ? " long" : "") + '">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%">' + (foe ? '<s></s>' : "") + "</u></i>" + (f.mudpup ? "" : uniMeterHTML(f, foe));   // (the big MUD PUP has no energy)
     // its tile's order on the tab at its top's right, as before; WHAT WAITS ON IT by its marks (js/effectmarks.js) on a tab of their own over its name, clear of the energy meter that hangs from the block
     // above (of an enemy, what is seen alone). Where each comes from is on its card, a tap on its block away
     const wait = typeof fxUniMarks === "function" && tile !== 2 ? fxUniMarks(f, false).slice(0, 5) : [], ord = tags && tags.length && tags[0].ord ? tags[0] : null;
@@ -115,7 +130,7 @@ function uniFoes() {
     if (!I && !wild) { if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected) _uniFoes.el.remove(); _uniFoes = null; return; }
     const L = _uniFoeList(), en = a => typeof circuitEnergyOf === "function" ? circuitEnergyOf(a) : [], live = a => { const f = typeof diceLiveFaces === "function" ? diceLiveFaces(a)[0] : null; return f ? f.face : ""; }, wait = a => { try { return typeof cardBattleCharged === "function" ? cardBattleCharged(a) : []; } catch (e) { return []; } };
     const RS = I && typeof cardBattleStoreOn === "function" && cardBattleStoreOn() ? { en: _cbStoreOf(_cb.rob), cap: _cbStoreCap(_cb.rob) } : null;   // (THE ENERGY BANK AS STORAGE: the robot's strip is its bank, as yours)
-    const key = (I ? _cfRobKey() + "|" + _cb.rob.en.hand.join("") : "wild") + "|" + (RS ? RS.en.join("") + "/" + RS.cap : "") + "|" + L.map(a => [_cbLogName(a), Math.round(a.health || 0), Math.round(a.maxHealth || 0), en(a).length, live(a), wait(a).map(t => t.tag).join("+"), typeof fxSig === "function" ? fxSig(a) : "", (s => s ? s.tier + "." + s.up : "")(uniFoeSpeed(a))].join(":")).join("|") + "|" + (typeof innerWidth === "number" ? innerWidth : 0);
+    const key = (I ? _cfRobKey() + "|" + _cb.rob.en.hand.join("") : "wild") + "|" + (RS ? RS.en.join("") + "/" + RS.cap : "") + "|" + L.map(a => [_cbLogName(a), Math.round(a.health || 0), Math.round(a.maxHealth || 0), en(a).length, live(a), wait(a).map(t => t.tag).join("+"), typeof fxSig === "function" ? fxSig(a) : "", uniTxSig(a), (s => s ? s.tier + "." + s.up : "")(uniFoeSpeed(a))].join(":")).join("|") + "|" + (typeof innerWidth === "number" ? innerWidth : 0);
     if (_uniFoes && _uniFoes.el.isConnected && _uniFoes.key === key) return;
     if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected) _uniFoes.el.remove();
     const col = document.createElement("div"); col.className = "un-col"; _uniFoes = { el: col, key };
@@ -394,7 +409,7 @@ function uniHandBounds() {
 // tacticType). AND ENERGY (the owner, 2026-12-26, asked whether to show the bank's energy as cards in the hand again: "Yes, add an energy bracket"): a card for each energy in the bank, the
 // game's own energy cards (js/cardbattle.js, hidden from the fan since 2026-12-20), dragged onto a follower as the bank's are; the bank on your tile stays. The sets' order and the names
 // MOVE · BLOCK and CLASS are the agent's, PROVISIONAL.
-const UNI_SETS = ["attack", "order", "option", "modify", "action", "twice", "team", "direct", "resonance", "energy", "other"];   /* (direct: DIRECT cards, 2026-12-27, js/decks.js) */
+const UNI_SETS = ["setup", "attack", "order", "option", "modify", "action", "twice", "team", "direct", "resonance", "energy", "other"];   /* (direct: DIRECT cards, 2026-12-27, js/decks.js) */
 let _uniHandCat = null, _uniHandWho = null;
 function uniHandCatOf(c) {
     const k = c.dataset ? c.dataset.kind || "" : ""; if (c.classList.contains("cf-own")) return k === "basic" || k === "move" || k === "ult" ? "attack" : k === "option" ? "option" : "order";
@@ -660,7 +675,8 @@ function _uniGemHold(ev, g, f) {
 // SLIDE TO UNDO: the knob drawn to the left takes back all it was given this turn (cardBattleResetUnit, and what hung on it). Its tile on the roster is dull the same way and says the same: a finger
 // run across it undoes it too. The button beside a tile is for one not finished that has something to take back (energy put on it, a card waiting). THE AGENT'S, PROVISIONAL: the knob, how far it must go, and that its
 // weaknesses give the slide their place while it is grey
-function uniSpent(f) { return !!f && typeof _cfMayReset === "function" && _cfMayReset(f) && typeof _cbSpent === "function" && _cbSpent(f); }
+function uniSpent(f) { return !!f && typeof _cfMayReset === "function" && _cfMayReset(f) && typeof _cbSpent === "function" && _cbSpent(f) && !uniStepLeft(f); }
+function uniStepLeft(f) { return typeof gearStep === "function" && gearStep(f) > 0; }   // (a free step still to take, RELAY's: not finished, js/gearpieces.js)
 const UNI_SLIDE = { go: 0.62, tile: 84, step: 55, burst: 260 };   // how far along its track the knob must be let go; how far a finger runs across a tile, points; ms between two frames of the flicker; its burst when it is undone
 function uniSlideWords() { return '<i class="un-chv" aria-hidden="true"><b></b><b></b><b></b></i>SLIDE TO UNDO'; }
 let _uniSlideAt = 0;   // when a finger last moved on a slide; 0: none is
@@ -706,7 +722,7 @@ function uniSlideTile(ev, f, ch, n) {   // a tile of the roster (js/cardfan.js _
 function uniUndoFace() { return '<svg class="un-emb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UNI_EMB.cbUndo + "</svg><b>UNDO</b>"; }
 const UNI_EMB = { cbRun: '<path d="M6 21V4M6 5H18L15 9.5L18 14H6" fill="rgba(255,255,255,0.25)"/>', cbEnd: '<path d="M5 5L13 12L5 19Z" fill="rgba(255,255,255,0.25)"/><path d="M18 5V19"/>', cbUndo: '<path d="M8.5 4.5L4 9L8.5 13.5"/><path d="M4.5 9H14a5.5 5.5 0 0 1 0 11H9"/>' };
 const UNI_ACT = { cbUndo: ["undo", "UNDO"], cbRun: ["surrender", "SURRENDER"], cbEnd: ["endturn", "END TURN"] };   // (the three buttons at the right: picture, word)
-function uniMovesLeft() { return typeof _cbSquad === "function" && typeof _cbSpent === "function" ? _cbSquad().filter(f => f && !f.dead && f.health > 0 && !_cbSpent(f)) : []; }   // (your followers that still have a move to make)
+function uniMovesLeft() { return typeof _cbSquad === "function" && typeof _cbSpent === "function" ? _cbSquad().filter(f => f && !f.dead && f.health > 0 && (!_cbSpent(f) || uniStepLeft(f))) : []; }   // (your followers that still have a move to make)
 // END TURN EMPHASIZED ONLY WHEN NOTHING IS LEFT (the owner, 2026-12-29: "whenever you've completed actions for all your creatures and used up any free or usable cards"; "Not shining but emphasized"): large once every
 // creature's move is made AND no card of the hand could still be used; till then (2026-12-26: "If all the moves have been conducted") the moves alone. Usable is what the hand itself shows as usable for a
 // creature of yours (js/cardfan.js _cfMayPlay, js/cardburn.js cardWayCould) or, a TEAM card, for the cube. AN ENERGY CARD DOES NOT COUNT (the agent's, PROVISIONAL): at END TURN the hand's energy goes to your bank by itself
@@ -724,6 +740,7 @@ function uniAllDone() { return !uniMovesLeft().length && !uniCardsLeft(); }
 function _uniActsClick(ev) {
     if (!uniformOn()) return; const t = ev.target && ev.target.closest ? ev.target.closest("#cbRun, #cbEnd") : null; if (!t) return;
     if (t._uniGo) { t._uniGo = false; return; }   // (its pop-out's yes: through, as the button always went)
+    if (t.id === "cbEnd" && typeof cardSetupYours === "function" && cardSetupYours()) return;   // (SETUP: DONE asks nothing)
     if (t.id === "cbEnd" && !uniMovesLeft().length) return;   // (every move made: END TURN goes straight through)
     ev.preventDefault(); ev.stopPropagation(); uniAsk(t);
 }
@@ -749,8 +766,22 @@ function _uniActs() {
         // attack emblems' (js/cardfan.js attackEmblemSrc; design/battle/attack-emblems)
         for (const b of [E.run, E.end, E.undo]) if (b && UNI_ACT[b.id] && typeof attackEmblemSrc === "function") { b.innerHTML = '<i class="un-emb" aria-hidden="true" style="background-image:url(\'' + attackEmblemSrc(UNI_ACT[b.id][0]) + "\')\"></i><b>" + UNI_ACT[b.id][1] + "</b>"; if (b === E.run) b.setAttribute("aria-label", "Surrender the battle"); } }
     if (E.undo) { const on = !!(E.end && E.end._on), u = on ? cardBattleUndoLast() : null, say = u ? "Undo: " + _ulTitle(cardBattleUndoWords(u)) : "Nothing to undo"; if (E.undo._say !== say || E.undo._vis !== on) { E.undo._say = say; E.undo._vis = on; E.undo.style.visibility = on ? "visible" : "hidden"; E.undo.classList.toggle("off", !u); E.undo.setAttribute("aria-label", say); E.undo.title = say; } }
-    if (E.end && E.end.classList) { const wide = !!E.end._on && uniAllDone(); if (E.end._uniWide !== wide) { E.end._uniWide = wide; E.end.classList.toggle("un-wide", wide); } }
+    if (E.end && E.end.classList) { const setup = typeof cardSetupYours === "function" && cardSetupYours(), word = setup ? "DONE" : "END TURN", b = E.end.querySelector && E.end.querySelector("b"); if (b && b.textContent !== word) { b.textContent = word; E.end.setAttribute("aria-label", setup ? "Done with setup: on to your planning" : "End your turn: the orders play out"); }
+        const wide = !!E.end._on && !setup && uniAllDone(); if (E.end._uniWide !== wide) { E.end._uniWide = wide; E.end.classList.toggle("un-wide", wide); } }
     if (_uniPop && (_uniPop.kind === "askend" || _uniPop.kind === "askrun") && E.end && !E.end._on && _uniPop.kind === "askend") uniPopClose();   // (the turn went on without it)
+}
+// THE ROUND'S ORDER, AS A LINE OF PORTRAITS (the owner, 2027-01-01: "easier to understand who is going first in the battle and who goes after who"; "I wouldn't want a straight number system"; of three drafts,
+// "A: line of portraits"; the enemy's places too: "Yes, show the order"; docs/UI-STYLE.md, the order's line): under the turn's tag, both sides in one line, the biggest the next to go, an arrow to the one after it;
+// two in a tie side by side with no arrow (the coin is tossed as the round plays out). As the round plays out each one done leaves and the line moves up. The sizes and words are the agent's, PROVISIONAL
+const UNI_ORDER = [50, 42, 37, 33, 30, 28, 27, 26];   // (px wide, by place)
+function _uniOrder() {
+    const E = typeof _cbEls !== "undefined" ? _cbEls : null; if (!E || !E.scr || typeof cardBattleRoundOrder !== "function") return; let el = E.order; if (!el) { el = E.order = document.createElement("div"); el.className = "un-order"; E.scr.appendChild(el); }
+    const play = typeof cardBattlePlaying === "function" && cardBattlePlaying(), all = cardBattleRoundOrder().filter(s => !s.done || s.now), at = all.findIndex(s => s.now), L = at > 0 ? all.slice(at) : all, on = L.length > 0;
+    const sig = on ? (play ? "p" : "") + L.map(s => (s.u.uid || s.u.id || _cbLogName(s.u)) + ":" + (s.u.evolved || "") + (s.same ? "=" : ">")).join("") + (at >= 0) : ""; if (el._sig === sig) return; el._sig = sig; el.classList.toggle("on", on); el.textContent = ""; if (!on) return;
+    L.forEach((s, i) => { if (i) { const a = document.createElement("b"); a.className = s.same ? "ut" : "ua"; if (s.same) a.textContent = "="; el.appendChild(a); }
+        const c = document.createElement("div"), h = document.createElement("i"), p = document.createElement("span"); c.className = "uo " + s.side + (i ? "" : " now"); c.style.setProperty("--w", UNI_ORDER[Math.min(i, UNI_ORDER.length - 1)] + "px"); p.appendChild(_fxFace(s.u)); h.appendChild(p); c.appendChild(h);
+        if (!i) { const w = document.createElement("em"); w.textContent = play && at >= 0 ? "GOES NOW" : L[1] && L[1].same ? "TIED FOR FIRST" : play ? "NEXT" : "GOES FIRST"; c.appendChild(w); } el.appendChild(c); });
+    el.setAttribute("role", "img"); el.setAttribute("aria-label", "The order of the round: " + L.map(s => (s.side === "foe" ? "enemy " : "your ") + _ulTitle(_cbLogName(s.u))).join(", "));
 }
 // each frame the fan is synced (js/cardfan.js cardFanSync): the page's class, the soft hexagons' outlines (once), and your tile's counts and Instinct's meter when they change
 function uniSync() {
@@ -759,6 +790,7 @@ function uniSync() {
     if (!on || typeof _cf === "undefined" || !_cf || !_cf.el || typeof _cf.el.querySelector !== "function") return;
     try { uniFoes(); } catch (e) { /* the enemy's side: never the battle's fall */ }
     try { _uniGuess(); } catch (e) { /* what your attacks would take off them */ }
+    try { _uniOrder(); } catch (e) { /* the round's order */ }
     try { _uniActs(); } catch (e) { /* the two emblems */ }
     try { if (_uniFoePop) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniFoeClose(); else _uniFoeSync(); } } catch (e) { /* an enemy creature's card */ }
     try { _uniPortfolio(); } catch (e) { /* the picked follower's portfolio */ }

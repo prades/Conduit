@@ -12,7 +12,7 @@
 // Colours are worked out here, not with CSS color-mix, which old iPads' Safari lacks. The look is the mock's (design/cards/readability/mock.html), made the game's: its CSS is game.html's ".fc-".
 const CARD_FACE = { w: 225, h: 315, longName: 14 };
 const CARD_FACE_TYPES = {   // the band's word, its glyph and its class (game.html .fc-band.<cls>)
-    modify: ["MODIFY", "modify"], action: ["ACTION", "action"], twice: ["ACT TWICE", "twice"], team: ["TEAM", "team"], direct: ["DIRECT", "direct"], undecided: ["TYPE ?", "undecided"], worn: ["WORN", "worn"], attach: ["ATTACH", "attach"], energy: ["ENERGY", "attach"],   // (energy: an energy card a company printed, js/energy.js energyMakers)
+    modify: ["MODIFY", "modify"], action: ["ACTION", "action"], setup: ["SETUP", "setup"], twice: ["ACT TWICE", "twice"], team: ["TEAM", "team"], direct: ["DIRECT", "direct"], undecided: ["TYPE ?", "undecided"], worn: ["WORN", "worn"], attach: ["ATTACH", "attach"], energy: ["ENERGY", "attach"],   // (energy: an energy card a company printed, js/energy.js energyMakers)
     resonance: ["RESONANCE", "resonance"],   // (the RESONANCE cards' own type, cyan as their tag in the battle, js/decks.js tacticType; given its band in build 2026-11-17ja: it had none)
 };
 // the statuses' colours: js/combat.js PRIMARY_STATUS_FX's where it has one (the 3D view's look, docs/EFFECTS.md §3b); SHREDDED and ASLEEP the readability agent's
@@ -21,6 +21,7 @@ const CARD_FACE_ROLE = { brawler: "#ff7a4a", sniper: "#c58bff", camper: "#5ff0ff
 // the glyphs (the readability agent's drawings): the band's, and the target's shapes (in a dark disc, the mark in its band's own colour: it was the band's dark words' colour, dark on dark, until 2026-12-25)
 const _CF_GLYPH = {
     action: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><path d="M5.5 4 L12 8 L5.5 12 Z" fill="#ffe733"/></svg>',
+    setup: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><path d="M8 2.8 L12.5 5.4 L12.5 10.6 L8 13.2 L3.5 10.6 L3.5 5.4 Z" fill="none" stroke="#ff6b5e" stroke-width="1.7"/><circle cx="8" cy="8" r="1.8" fill="#ff6b5e"/></svg>',
     twice: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><path d="M3.5 4.5 L8 8 L3.5 11.5 Z M8.5 4.5 L13 8 L8.5 11.5 Z" fill="#c08aff"/></svg>',
     resonance: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2" fill="currentColor"/><circle cx="8" cy="8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.7"/></svg>',
     modify: '<svg viewBox="0 0 16 16"><path d="M8 1 V5 M8 11 V15 M1 8 H5 M11 8 H15" stroke="currentColor" stroke-width="2.4"/><circle cx="8" cy="8" r="2.4" fill="currentColor"/></svg>',
@@ -110,7 +111,10 @@ const _CF_ARC = {
     status: '<path d="M8 1.2c2.6 3.4 4.4 5.8 4.4 8.2A4.4 4.4 0 0 1 8 14.8a4.4 4.4 0 0 1-4.4-5.4C3.6 7 5.4 4.6 8 1.2z"/>',
     supply: '<path d="M2 3.2h8.5a1.5 1.5 0 0 1 1.5 1.5v8.1H3.5A1.5 1.5 0 0 1 2 11.3zm3.2-2.2H13a1.5 1.5 0 0 1 1.5 1.5v7.7h-1.3V3.2a1 1 0 0 0-1-1H5.2z"/>',
 };
-function _cfaceArcIn(html, o) {
+// BANNED, SLAPPED ON THE ARTWORK (the owner, 2026-12-29: "For banned cards they're used in the underground for now with banned slapped on the artwork"): a red rubber stamp across the picture of every card
+// tacticBanned says (js/decks.js), wherever its face is drawn (game.html .fc-banned). Its look THE AGENT'S, PROVISIONAL
+function _cfaceArcIn(html, o) { return _cfaceArcs(o && o.banned ? html.replace(/<\/div>$/, '<span class="fc-banned"><b>BANNED</b></span></div>') : html, o); }
+function _cfaceArcs(html, o) {
     const L = o && o.arc ? [].concat(o.arc) : [], A = typeof INSTINCT_ARC !== "undefined" ? INSTINCT_ARC : null; if (!L.length || !A) return html; const i = html.lastIndexOf("</div>"); if (i < 0) return html;
     const one = k => _CF_ARC[k] ? '<span class="fc-arc" data-arc="' + k + '" title="' + A.label[k] + '" style="--ac:' + A.col[k] + '"><svg viewBox="0 0 16 16" aria-hidden="true">' + _CF_ARC[k] + "</svg>" + A.label[k] + "</span>" : "";
     return html.slice(0, i) + '<span class="fc-arcs">' + L.map(one).join("") + "</span>" + html.slice(i);

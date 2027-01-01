@@ -2,6 +2,78 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2027-01-01
+
+### Build `2027-01-01l` · branch `claude/element-chart` (over main's `2027-01-01k`; to main on the owner's "Build them all", 2027-01-01)
+
+**A scene behind every card played.** The card's element is the scene (flames, slime, waves, blossom and so on, eleven) and its play style is what moves over it (crosses for HEAL, chevrons for MOVE, confetti for TEAM and so on, eight); a card with no element has its play style's own scene (`js/cardscene.js`, `docs/BATTLE-LOOK.md` §14a). The card's flash waits a moment for its picture if it has not arrived.
+
+### Build `2027-01-01k` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01j`; to main on the owner's "Push", 2027-01-01) · A STATUS ON ITS TILE
+- **The owner:** "you need to have textures on the [roster] tiles [...] if there's a status on it and they need to work together if you're like poisoned and frozen, they need to not match, but they need to fix on top of each other"; of the slime and the faceted ice, "This direction".
+- **A creature's battle tile, yours and the enemy's, wears its statuses:** slime, ice, coals and flames, water, lightning, claws, cuts, night, smoke, a glitch. Each has a place of its own, so they stack; poisoned and slowed, the slime's drips freeze. `UI-STYLE.md`, "A status on its tile".
+- **A look only:** no rule changes. Names and SPEED have a darker edge over a texture.
+- **Files:** `js/battleui.js`, `js/cardbattle.js`, `game.html`, `tools/images.js` (`IMG_STATUS`), `img/status/` (14 pictures, new), `design/battle/status-tiles/` (new), `tests/statustiles.js` (new).
+- **Verified:** `statustiles` (every status has its picture; the order; growing in once; a real battle's tiles on both sides as statuses come and go), and the suites it touches. **Not verified:** a real iPad.
+
+### Build `2027-01-01j` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01i`; it was `2027-01-01g` on the branch; on main on the owner's "Yes, put it live", 2027-01-01) · A NEW CARD, USED RIGHT AWAY: EQUIP NOW, INSERT NOW, EDIT DECK
+- **The owner:** "I need every single time you get a new card or a piece of equipment. There's a few places like in the shop when you open a pack when you win a battle when you also gotta take a look, I need to need it to be like equipped now or edit deck and or insert now if the deck is empty".
+- **Gear has EQUIP NOW; a card or an energy card has INSERT NOW** while your deck has an empty place, then IN YOUR DECK (a tap takes it out again); **EDIT DECK** is beside them with what the deck holds, and opens it with the new cards marked NEW.
+- **Where:** a pack's end and a whole box, a card bought in the shop, a can of NO REFUNDS's, the sponsor's gear pick.
+- **What you won now has a screen:** a won battle's energy card, prize card and ward were words over the floor; so were DUST FEELER's finds. The casino's cards have it too.
+- **The shop:** BUY is always in sight; only the card and its words scroll. EQUIP NOW's pop-out is in glass.
+- **Fixed, in the game since the packs of `2026-11-17yo`:** turning the iPad with a pack open brought up the red crash page.
+- **The agent's, PROVISIONAL:** "if the deck is empty" read as "has an empty place"; the words, sizes and waits; a banned card is not put in for you (`UI-STYLE.md`, "A new card, used right away").
+- **Files:** `js/newcards.js` (new), `js/packopen.js`, `js/cardsui.js`, `js/circuit.js`, `js/norefunds.js`, `js/casino.js`, `js/sidequest.js`, `js/groundmoves.js`, `js/gear.js`, `js/reputation.js`, `game.html`; `tests/newcards.js` (new), `tests/packopen.js`, `tests/norefunds.js`, `tests/run.js`.
+- **Verified:** `newcards` (new: the rules; every place that gives a card; the players' game in a real browser), `packopen`, `norefunds`. **Not verified:** on an iPad. **The full run, on `2027-01-01g`** (194 suites, 26.6 min): three failing, all of them the tests' own: `cardart` and `cardfan` held the styles to the old list of screens with a card's face, `rock` to a robot that had played no card yet; each fixed and passing. Joined with main's `2027-01-01i` after it.
+### Build `2027-01-01i` · branch `claude/element-chart` (over main's `2027-01-01f`; to main on the owner's "It looks great, dude just go ahead and push that", 2027-01-01)
+
+**A card played, and who plays it.**
+- When you or a rival plays a SETUP, TEAM or ACTION card, the robot who played it rises with the card flashing up behind, and holds until you tap anywhere. You tip back and show your underside, your three wires going fast; each of the eleven rivals has a pose of its own. After your first card you stand head forward for the rest of the battle. A SETUP card's creature montage gives way to this; no rule changes (`js/cardplay.js`, `docs/BATTLE-LOOK.md` §14, `tests/cardplay.js`).
+
+### Build `2027-01-01f` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29ah`; it was `2026-12-29ah`, `ai`, `aj`, `2027-01-01b`, then `e` on the branch; on main on the owner's "Push", 2027-01-01) · THE TUTORIAL PLAYED WITH A REAL FINGER: THE COMMANDS TRUE OF THE SCREEN, THE MATCHES END, AND LIKE A CHESS PIECE
+- **The owner**, of the tutorial's new words: "I don't think it was just wording. Make sure all the tiles and elements move like the game wants". Played in a real browser with real taps and drags, doing only what the screen said. `FACILITY-CIRCUIT.md` 0.V.
+- **Right as it was:** the walk to the ring, picking your follower, the MOVE drag (the creature lifted, MOVE HERE, the spots lit), the attack and energy drags, UNDO, the tap on the egg, END TURN.
+- **Changed:** the banner always has a command and it is true of the screen: TAP YOUR FOLLOWER while its cards are down (each new round), NOW TAP YOUR OTHER FOLLOWER, NOW TAP END TURN once its order is given, KNOCK OUT THE EGGS in the rounds after the lessons. END TURN with nothing ordered now says FIRST: and what to do (every battle; it did nothing, silently).
+- **The matches end** (the one change to what happens): measured, battle 1 was not won after 14 rounds (a hit of 2 against 23 health) nor battle 2 after 20; once a lesson match's lessons are taught, a blow that lands on its egg knocks it out. The two lesson matches only. The agent's, provisional.
+- **LIKE A CHESS PIECE** (the owner, 2026-12-29: "Give players a little hint or lesson on how to move their player like a chess piece and attack like a chess piece"): battle 1's MOVE and ATTACK lessons now teach it: "Hold your follower and drag it to a glowing spot. It moves like a chess piece!" and "Now drag your follower onto the egg. It attacks, like a chess piece taking another!"; the commands HOLD YOUR FOLLOWER · DRAG IT TO A GLOWING SPOT and DRAG YOUR FOLLOWER ONTO THE EGG. The cards still do the same and the lessons take either; the energy card and the second attack stay lessons of the cards. Tried with a real pointer: both are taken, the attack with no follower picked first. And a lesson's line now goes once what it asks is done (the Crystal's box was a step behind the banner).
+- **THE STAGE'S FURNITURE ON THE FAR SIDE, in every battle** (the owner: "Put those those trees on the opposite side away from viewing the arena"; "Not just tutorial"): the palms and the rest stood all round the field, some in front of the creatures; every piece now stands beyond the field as the camera looks. `BATTLE-STAGE.md` §4d; `battlestage` (a new check in each area). Then ("I just need a few things on the south side of the arena that will not cover up the arena like machines sofas anything that fits"): up to three LOW pieces of the place's own on the near side (a sofa, a machine, a box), none covering the field. Then ("Those trees look really uniform. Can we give them variance?"): the stage's palms each take another of the three palm models in turn, a size of its own (0.7 to 1.22) and a turn of its own.
+- **Verified:** `tutorialplay` (new, 5 checks), `circuittutorial` (53); the chess-piece MOVE and attack with a real pointer in battle 1 (`design/tutorial/real-finger/chess-move.png`, `chess-attack.png`). **Not verified:** battle 2 with a real finger; on an iPad.
+- **The full run before the push** (on it as `2027-01-01e`, before main's SETUP phase was merged in: 192 suites, 31.4 min): 2 failing. `circuittutorial`: the new check of THE FINISH took round 5's blow to land, and a blow can miss: the check now plays on to the first blow that lands (passed 4 runs of 4 after). `formcards` ("A CREATURE SENT AT AN ENEMY"): not this work's; it fails now and then on main's own files too (seen 2026-12-29). After the merge with main's `2027-01-01e` (SETUP, the line of portraits, the montage): `circuittutorial`, `tutorialplay`, `setupphase`, `cardbattle`, `battlestage` and 20 more of the affected suites, all passing; the full run on the merged build follows the push.
+
+### Build `2027-01-01e` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01d`; it was `2027-01-01d` on the branch, the letter the gear took; to main on the owner's "Push", 2027-01-01) · SETUP, THE LINE OF PORTRAITS, AND THE MONTAGE
+- **SETUP** (the owner: "a preliminary phase before you start planning out your attacks"): before anybody plans, each side may play one card that changes the field (UNDERTOW, VOID PULL, TIDAL SURGE, SWAP, PHASE SWAP, DUMP TRUCK, SMOKE BOMB, any RESONANCE). It costs energy and no turn. Who goes first changes each round. Nobody with such a card: the phase skips itself. In the planning those cards wait. The robots by the same rule. `INSTINCT-BATTLES.md` §9.52.
+- **Who goes before whom** ("A: line of portraits"; "Yes, show the order"): a line of both sides' creatures under the banner, the first the biggest. `UI-STYLE.md`.
+- **The montage** ("Yu-Gi-Oh! style montage style zoom in on the creature and the cards that they play"): about two seconds for Ultimates, SETUP cards and attacks boosted to double or more, both sides'; a tap skips it. `BATTLE-LOOK.md` §13.
+- **Blows that read:** the game freezes a split second as a blow lands, with a burst in its element's colour; the rest of the field is dimmed; a creature with cards on its attack glows until it strikes.
+- **Fixed:** with one enemy right behind another, a creature dragged onto the front one's body attacked the one behind; the nearer of the two is meant now.
+- **No change** to attack cards that multiply together (the owner: "Leave it as it is").
+- **Files:** `js/setupphase.js`, `js/montage.js`, `view3d/impacts.js` (new); `js/cardbattle.js`, `js/battleui.js`, `js/circuitcards.js`, `js/game.js`, `js/helpers.js`, `js/decks.js`, `js/cardface.js`, `js/cardinfo.js`, `view3d/core.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `view3d/fields.js`, `game.html`, `tools/card-sim.js`; `tests/setupphase.js`, `tests/montage.js` (new).
+
+### Build `2027-01-01d` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01c`; it was `2026-12-29ag`, then `2027-01-01b`, on the branch, names other builds have since used; not on main) · EIGHTEEN NEW PIECES OF GEAR
+- **The owner:** "Sure go ahead" (to drafting gear for the three companies short of it), then of the drafts: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
+- **ELSEWHERE:** LONG STRIDE, SURE FOOTING, RELAY, RUNNING START, HARD TO FIND, RETURN RECEIPT, SPECIAL PICKUP (FLUX only), BODYGUARD, RETURN TO SENDER, NO SHOW.
+- **KELVIN+CROSS:** LEVEL SIGHT, PATIENT HUNTER, REACH, CHORUS, ONE SHOT.
+- **HONEYBANE:** BEDSIDE MANNER, SLOW RELEASE, SHARED REMEDY.
+- **Every company now has three pieces to pick from at each of its five levels.** What each does: `CARD-REDESIGN.md` §5.3a.
+- **On the battle screen:** no new button. RELAY lights the next creature's MOVE card again for a free hex, and its tile is not dulled till then; FREE STEP, NEXT ATTACK +25% and HARDER TO HIT are marks on a creature's card; the log says when a piece is used.
+- **The agent's, PROVISIONAL:** what the cards' few words left open (§5.3a).
+- **Files:** `js/gearpieces.js` (new), `js/cards.js`, `js/cardinfo.js`, `js/cardicons.js`, `js/cardmakers.js`, `js/cardbattle.js`, `js/helpers.js`, `js/combat.js`, `js/abilities.js`, `js/evolution.js`, `js/cardshapes.js`, `js/circuitcards.js`, `js/effectmarks.js`, `js/battleui.js`, `js/cardfan.js`, `game.html`; `design/cards/makers/studio/elsewhere.js`, `kelvin.js`, `honeybane.js`; `img/goods/` (eighteen pictures); `tests/gearpieces.js` (new), `tests/cards.js`, `tests/packs.js`, `tests/cardmakers.js`, `tests/reputation.js`, `tests/uniform.js`, `tests/cardbattle.js`, `tests/series2.js`, `tests/series2abilities.js`, `tests/cardart.js`.
+- **Verified:** `uniform` (the tile with a free step); `gearpieces` (new: every piece in a real battle against a robot, what does not set it off, RELAY's step taken back and played out). **Not verified:** on an iPad.
+
+### Build `2027-01-01c` · branch `claude/element-chart` (over main's `2027-01-01a`; to main on the owner's "Push it once the tests pass", 2027-01-01) · "PUZZLING", THE BIG ROBOTS' SONG AT STAGES 2 AND 3
+- **The owner,** of their two recordings as battle songs: "Both are great, save unstoppable for epic boss fight later and add puzzling to the fights with named robots in the underground lvl 2-3 the original song is stage 4" (`MUSIC.md`).
+- **A fight with BRAK, SUDS, GRAVEL, SIR SALVAGE or OUT OF OFFICE has its song by the robot's stage:** 2 and 3, "Puzzling", a technical duel that builds for eighteen seconds, its plucked clock heard while you plan; 4, the piano song, which until now played at every stage. Stage 1, not said by the owner, has the battle track: the agent's, provisional.
+- **"Puzzling" has an Ultimate's and a win's sound of its own,** the agent's, provisional. 7.4 MB more in `audio/`, fetched only in The Underground and only once a robot there is at stage 2 or 3.
+- **"Unstoppable" is kept, not in the game:** `design/music/saved/`, for a boss not yet designed.
+- Tests: `tests/music.js`.
+
+### Build `2027-01-01a` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29ah`; on main on the owner's "Push", 2027-01-01, a quick push: the icon alone) · AN ICON FOR THE HOLIDAYS
+- **The owner:** "Can we change the icon for my game [...] for the holidays. I wanna make it the glacier wall glue skaters attack card. I wanna make a square of that little desktop icon."
+- **The game and the home page have a home screen icon:** IGLOO SKATER's GLACIER WALL card, cut square. Neither had one before. Nothing in the game itself changes.
+- **Files:** `img/icon/` (new), `game.html`, `index.html`; `tests/images.js`. Notes and how to take it off: `WEBSITE.md` §5.
+- **Verified:** `images` (the links the same on the three pages, the files square and their size). **Not verified:** on an iPad's home screen.
+
+
 ## 2026-12-29
 
 ### Not stamped · branch `claude/sharp-meitner-whvn59` · THE UNDERGROUND BECOMES A LAIR
@@ -31,6 +103,43 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The agent's, PROVISIONAL:** `FACILITY-CIRCUIT.md` §0.L, *As built*.
 - **A game saved** before this: the offer waits in Round Junction if you had beaten the big MUD PUP.
 - **Files:** `js/league.js`, `view3d/leaguering.js`, `design/props/models/league.js`, `js/quests.js`, `js/mudpup.js`, `view3d/mudpups.js`; `tests/league.js`, `tests/leaguering.js`.
+
+### Build `2026-12-29ah` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29ag`; to main on the owner's "Push", 2026-12-29) · A BLOCK THAT STOPS A HIT DRAWS A CARD
+- **The owner:** "is it cool to block? If I get cards or instinct it could be more engaging"; then "no blocking shouldn't give the card immediately only when a successful".
+- **A block that stops a hit gives you 1 more card in your next round's hand,** once a blocker a round, on top of the Instinct it already earned. A block nobody hits gives nothing.
+- **The robots by the same rule.**
+- **Fixed:** a creature standing right behind an enemy can be dragged onto its body to attack; the enemy's upper half did nothing there, being drawn over your creature's own hex.
+- **Files:** `js/cardbattle.js`, `js/decks.js`, `js/cardinfo.js`; `tests/blockdraw.js` (new), `tests/formcards.js`. The rule and its measure: `INSTINCT-BATTLES.md` §9.51.
+
+### Build `2026-12-29ag` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29af`; to main on the owner's "Push", 2026-12-29) · EVERY CARD RANKED AND REPRICED, AND FOUR ENERGY CARDS AT A PRICE
+- **The owner:** "a mathematical-based simulation of the battles and a readout stat list of all the cards, playable cards, and we should rank them and update the pricing on them and ban any that are standouts" (`CARD-MARKET.md` §2e).
+- **The prices:** each tactic card but the class cards starts in the market where 12,573 battles played by the computer put it. 72 cost more, 82 less, 5 the same. The class cards are left out, now and in later tests (the owner: "Class cards don't get the treatment"). OVERDRAFT climbs the most (90 to 133); SMOKE BOMB (150 to 96) and COLD SWEAT fall the most. A save keeps what its own battles moved a card by. The list: `cardranks.html`.
+- **TODAY'S MOVERS** shows only what your battles moved, measured from each card's new starting price.
+- **OVERDRAFT IS BANNED,** the one card over the line: out of the packs and the card shop, on ACE's shelf, played only in The Underground. The owner: "For banned cards they're used in the underground for now with banned slapped on the artwork." **BANNED is stamped in red across the picture** of all five banned cards.
+- **ENERGY AT A PRICE** (the owner: "Make cards that provide energy but take your next turn, or cut your attack/hp stacker too"; `CARD-REDESIGN.md` §6.17), four free cards of MOREWATT!'s for any follower: **SNOOZE BUTTON** (it waits, wakes with 2 energy and can act, then waits a round), **BROWNOUT** (2 energy, its attacks 25% less this round and next), **PLASMA DRIVE** (2 energy for 15% of its health), **RUNNING TAB** (a STACKER: 1 energy, then 2, 3, 4, for 5% of its health each). The energy is harvested like any other. The robots play them by the same rules; the ELECTRIC Carrier holds PLASMA DRIVE.
+- **Files:** `js/loadedenergy.js`, `js/cardratings.js` (made), `js/cardmarket.js`, `js/norefunds.js`, `js/cardbattle.js`, `js/circuitcards.js`; `tools/card-sim.js`, `tools/card-rank.js`, `tools/cardranks.js`; `tests/loadedenergy.js`, `tests/cardranks.js`.
+- **The agent's, PROVISIONAL:** 160 points a step of strength; the four cards' names and numbers (SNOOZE BUTTON's rule is the owner's), and when a robot plays them. **Not verified:** on an iPad.
+
+### Build `2026-12-29af` · branch `claude/start-game-project-HSh7Z` (over main's `2026-12-29ae`; on main on the owner's "Push", 2026-12-29, a quick push: the full run after it) · THE TUTORIAL'S WORDS FOR A FIVE-YEAR-OLD
+- **The owner:** "Rerun the tutorial with dummy mode on, make it to where a 5 y/o can read and understand with the commands on screen".
+- **Every word of the tutorial rewritten** (57 lines, and the quest box): the Crystal's lines, the commands on the screen in a battle and on the floor, the Carriers' readouts, the deck pick, the egg close-up. Short sentences, small words, one thing to do in a line, said as what your finger does, each button by the word on it. Before: "Now drag MOVE onto a lit hex and close in on that egg. Then END TURN." Now: "Drag the MOVE card to a glowing spot. Get close to the egg. Then tap END TURN." The table of every line: `FACILITY-CIRCUIT.md` 0.U.
+- **The lines approved before are superseded** by this ask and kept in that table. The new words are the agent's, provisional. Nothing but words changed.
+- **Verified:** `circuittutorial` (53 checks); a new game in a real browser at two iPad sizes, every command of the strip measured on the screen. **Not verified:** on an iPad; by a five-year-old.
+
+### Build `2026-12-29ae` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29ad`; on main on the owner's "Push", 2026-12-29, a quick push: the full run after it) · A ROBOT'S QUESTION BOX GOES BY ITSELF
+- **The owner:** "whenever robot is talking to you the text box goes away after a few seconds because I'm in the casino and out of office text chat is blocking the poker game".
+- **A robot's question** (TAP TO FIGHT · OR WALK AWAY) stayed for as long as you stood near it. Now it goes 5 seconds after it is typed, and is not asked again until you have walked away and come back. A tap on the robot still starts the fight. The tutorial's Carriers keep theirs. `FACILITY-CIRCUIT.md` §2.15.
+- **Verified:** `circuit` (the check of the question box: it stays to be read, goes after its time, is not asked again while you stay, a tap on the robot is still the fight, away and back it asks again). **Not verified:** in the Casino on an iPad.
+
+### Build `2026-12-29ad` · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-12-29aa`; it was `2026-12-29ac` on the branch, with its full run; to main on the owner's "Push", 2026-12-29) · GEAR FROM THE SPONSORS' CHALLENGES
+- **The owner:** "I'm completing the challenges with the sponsors is the way you get the equipped cards or what we're gonna call the gear cards"; seven answers by question box (`CARD-REDESIGN.md` §5.3).
+- **Equip cards are GEAR** on every screen.
+- **Every level you finish with a sponsor, you pick 1 of 3 of its gear.** The other two are gone for this save. Five picks a company. The shards and lower prices stay.
+- **The card shop no longer sells gear,** but for OFFBRAND's five until the Casino can give them. It still buys yours. A ward still comes from beating its robot.
+- **A save from before** is owed a pick for each level already reached; gear you own stays yours.
+- **Also:** the sponsor's page fits all at once on every iPad, both ways up; MOREWATT!'s WORN tag no longer covers a card's name.
+- **Files:** `js/gear.js` (new), `js/reputation.js`, `js/cards.js`, `js/cardsui.js`, `js/testchamber.js`, `game.html`; `tests/reputation.js`, `tests/market.js`, `tests/glass.js`, `tests/cardmakers.js`, `tests/cardinfo.js`.
+- **Known:** ELSEWHERE, KELVIN+CROSS and HONEYBANE have too little gear for three at every level (§5.3). **Not verified:** on an iPad.
 
 ### Build `2026-12-29aa` · branch `claude/sharp-meitner-whvn59` (over main's `2026-12-29z`) · THE UNDERGROUND'S BRIDGES
 - **The owner:** "I would like some makeshift bridges across the channel and maybe one more structurally fit or structurally incorporated one"; of the raft's first place, "Bad spot but god design"; "Only spot I really need", "This too yes"; "Make the original bridge next to the entrance larger and more polished".
@@ -69,7 +178,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ### Build `2026-12-29y` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29x`; it was `2026-12-29w` on the branch; on main on the owner's "Push", 2026-12-29, a quick push: the full run after it) · NO REFUNDS: DETAILS OF A CARD IN HIS GRID
 - **The owner:** "Should be able to see extra details of the cards that are in the grid whenever you're talking to refresh" (read as NO REFUNDS, who sells RE-FRESH).
 - **DETAILS**, by SELL once a card of his grid is picked: the card large over his sheet, and beside it what a battle's pop-out says (what it does, the ways to play it, GOOD TO KNOW, Instinct, when to play it), what you own, his price and the Card Shop's; ◀ ▶ through his grid; ✕, a tap away or Escape closes. Nothing is sold from it. `FACILITY-CIRCUIT.md` §0.
-- **Verified:** `norefunds` (its real-browser check at 1180 x 820 and 768 x 1024 now taps DETAILS: the card up large, the pane's words, the prices, all on the screen, buttons big enough, ▶ the grid's next card, both ways of closing, nothing sold); seen in a real browser (`design/norefunds/details.png`). **Not verified:** on an iPad.
+- **Verified:** `norefunds` (its real-browser check at 1180 x 820 and 768 x 1024 now taps DETAILS: the card up large, the pane's words, the prices, all on the screen, buttons big enough, ▶ the grid's next card, both ways of closing, nothing sold); seen in a real browser (`design/norefunds/details.png`). **The full run on `2026-12-29y` as pushed** (186 suites, 20.6 min): all passing. **Not verified:** on an iPad.
 
 ### Build `2026-12-29x` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29w`; to main on the owner's "Push", 2026-12-29) · SMOKE BOMB, TWO HUGE THIN SHEETS OF SMOKE
 - **The owner,** of SMOKE BOMB's small puffs: "Keep working on bomb aesthetic it should be a huge th[in] sheet maybe two".
@@ -77,7 +186,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **On LOW graphics** one sheet, for old iPads.
 - **The agent's, PROVISIONAL:** the smoke's tones, heights and strengths (`CARD-REDESIGN.md` §6.16).
 - **Files:** `view3d/attacks_smoke.js`, `js/smokebomb.js`; `tests/smokebomb.js`.
-- **Checked before the push:** the 12 suites it touches, all passing (`view3d` and `cardbattle` among them); the full run follows, a small look change.
+- **Checked before the push:** the 12 suites it touches, all passing (`view3d` and `cardbattle` among them). **The full run on the build as pushed:** 186 suites, 24.1 min, 185 passing; `dig` failed on one check, a gap in the test and not in the game: Brak's BACKLASH is NEWPEAK's since `2026-12-29s`, so when his first hand held it, it STAYED FRESH over his next hand (8 cards, not 7). The check now sets his hand and holds both cases (after the push, on the branch); the suite passes, seven runs of seven.
 
 ### Build `2026-12-29w` · branch `claude/element-chart` (on main since 2026-12-29, the owner's "Push") · MEETING SUDS
 - **The owner**, in three question boxes: "Interview me about when you get to two sudd's quest" (`FACILITY-CIRCUIT.md` §0, *Meeting SUDS*).

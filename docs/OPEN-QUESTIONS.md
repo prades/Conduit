@@ -12,6 +12,10 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-29, the underground league and the Gambler** (`FACILITY-CIRCUIT.md` §0.L): DOUBLE EIGHT's fifteen challenges, to approve (Side Quest's lines answered 2026-12-29); who is on the ladder, in what order, and what it pays; the drains' rooms, the five added lines and the grotto's details as built (*As built* there), to approve; whether his offer goes to players before opening night and the Gambler are built, since a yes is not paid till then.
 
+**Open 2027-01-01, SETUP and the montage** (`INSTINCT-BATTLES.md` §9.52, `BATTLE-LOOK.md` §13; build `2027-01-01e`): the agent's choices to confirm: the robot goes first in round 1; QUAKE, CRUSHING TIDE, TREMOR STEP, STALK and SMOKE STEP stay in the planning; a SETUP card cannot be taken back; no SETUP in the two taught battles; the montage's times and looks. To see on an iPad: whether it stays smooth, and whether two seconds is right after a few battles. Cards' prices were not measured again under SETUP.
+
+**Open 2026-12-29, the card rankings and ENERGY AT A PRICE** (`CARD-MARKET.md` §2e, `CARD-REDESIGN.md` §6.17; build `2026-12-29ag`): the banned cards' rules, to be investigated (the owner's word; HOUSE RULES and ALL-NIGHTER measured ordinary); combo play and fun ways to collect energy, the next optimizations' aim; whether a block that stops a hit drawing a card next round (built, `INSTINCT-BATTLES.md` §9.51) feels good to play; the four new cards' names and numbers (all four measured among the eight strongest); SNOOZE BUTTON, BROWNOUT and RUNNING TAB in no robot's deck yet.
+
 **Open 2026-12-29, SMOKE BOMB and the cards' colours** (`CARD-REDESIGN.md` §6.16, `CARD-MAKERS.md` §4g): the agent's choices to confirm: SMOKE BOMB costs 2, is ELSEWHERE's and FLUX, and is its follower's turn; it lies beside a RESONANCE; the Flux Carrier holds it. The shades of the seven archetypes, MOVE's orange among them; DOUBLE EIGHT's red cards of no archetype beside red ATTACK cards.
 
 **Open 2026-12-29, NEWPEAK's five cards** (`CARD-REDESIGN.md` §6.15; build `2026-12-29q`): the agent's choices to confirm: a card that stays takes no place of a new one; BITTER END has no most; PASS IT ON is the creature's turn and reaches any enemy; a robot's creature is weakened by its own poison, as your poison weakens it. Its packs each hold PASS IT ON, its only PRECISION card, till it has more. COLD SWEAT for the Ice Carrier? How the poison feels to play on an iPad.
@@ -25,6 +29,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 **Open 2026-12-28, the creature over the energy, and a creature sent at an enemy** (`UI-STYLE.md`; build `2026-12-28u`): how both feel on an iPad; the agent's choices to confirm: the tap on the creature that gives it a risen energy card, each of yours side by side when none is picked, the picture's size and how see-through, how much of an enemy's body counts as the enemy.
 
 **Open 2026-12-28, the menus' and cards' sounds** (`UI-STYLE.md` "Sounds"): which coin, disc and boot of the six each (1, 7 and 14 are the agent's), where each is heard, how loud over the music; whether a miss, a heal, the elements, the shop's buying, packs and evolving get sounds of their own (not asked for; attacks landing have theirs since `2026-12-28h`, Ultimates since `2026-12-28j`).
+
+**Open 2027-01-01, the two battle songs** (`MUSIC.md`): what a big robot's fight has at its stage 1 (the battle track now, the agent's); "Puzzling"'s own Ultimate and win sounds, the agent's; which epic boss gets "Unstoppable".
 
 **Open 2026-12-29, two songs** (`MUSIC.md`, `design/music/README.md`): where the owner's "Jump" plays (the agent suggests the Casino) and whether its lead stays the modular one; the big robots' song's own Ultimate and win, not yet heard by the owner apart from the recorded fight.
 
@@ -1889,7 +1895,9 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 1. ~~The challenges, the minimum, the discount, the shards.~~ *Built as drafted on "build the company challenges"; the numbers are the agent's.* To feel in play: are 8 cards the right minimum; 5% a level; is level 1 a match or two and level 5 about ten; MOTHERWALL's and HONEYBANE's level 1 (the slowest in the trial).
 2. ~~**A box pays for itself.** Measured 2026-12-28 with the shop's own buying and selling: a company's box (◆500) sold card by card brings ◆60 to ◆105 more than it cost, on main now; PACK 1's box and DOUBLE EIGHT's did the same before (◆588 for ◆500, ◆216 for ◆200, the company packs' session's measure) (a pack's four energy cards and four cards sell for about ◆98); with level 5's 25% off, ◆185 to ◆240. A sale at 6% of a card's price, not 10%, ends it at every level. ~~ **Answered (the owner, 2026-12-29, "Push yes"): 6%.** Built in `2026-12-29m`.
 3. ~~The dealer underground with repackaged packs.~~ *Interviewed in the Quests and Storyline session 2026-12-28 (NO REFUNDS and his cans, RE-FRESH), on its branch `claude/sharp-meitner-whvn59`.*
-4. OFFBRAND's four cards: who takes them (§5.3)? It sponsors nobody.
+4. OFFBRAND's four cards: who takes them (§5.4)? It sponsors nobody.
+5. **GEAR from the challenges** (2026-12-29, `CARD-REDESIGN.md` §5.3): three companies have too little gear for a pick of three at every level: ELSEWHERE (one to a level), KELVIN+CROSS (two), HONEYBANE (three, then two). ~~Draft new gear for them (about 9, 5 and 3 pieces)?~~ Drafted (the owner, 2026-12-29: "Sure go ahead"): eighteen pieces with their pictures. **Resolved** (the owner, 2026-12-29: "Keep all 10", "Keep all 5", "Keep all 3"): built, §5.3a; three at every level everywhere. The agent's readings of their words, listed there, are provisional.
+6. **The Casino's way of giving OFFBRAND's five** (GAMBLER, LUCKY DRAW, SLEIGHT, STACKED DECK, PROTOTYPE X): decided that it is the Casino's, not how. The card shop sells them until then.
 
 ## METAL's cards (2026-12-28, build `2026-11-17zq`, in the test chamber; `CARD-REDESIGN.md` §6.11)
 1. PLATES with a BLOCK, measured: about half the damage over a fight, a third with ASSEMBLY LINE. Not lowered. Right in your hands?
@@ -1947,3 +1955,6 @@ The word to build the nine moves and the eight new cards, and the open points th
 - The other four robots' catch phrases are the agent's picks, from their own greeting or challenge lines.
 - When it waits for a tap was not answered: built as only the first time a thing is explained in a battle.
 - A line of its own for each creature's Secondary and Ultimate; GRAVEL's saving for FEEDING FRENZY; whether the play-out's own captions should be quiet while a robot talks.
+
+## A card played, and who plays it (2027-01-01, build `2027-01-01i`; `BATTLE-LOOK.md` §14)
+- The eleven rivals' poses are the agent's: any to change? Is a tap for every ACTION card, yours and theirs, too many over a long battle? How smooth is it on a real iPad?

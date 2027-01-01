@@ -30,7 +30,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; CARD_BATTLE.force3d = true; CIRCUIT_DECK88.on = false; /* (the robots on their own decks, whose cards this suite checks; what they play until the tournament: tests/deck88.js) */ CARD_BATTLE.dice = false; CARD_BATTLE.diceShow = false;
+    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; CARD_BATTLE.force3d = true; CARD_BATTLE.setup = false; /* (the cards themselves, in any part of a round; when SETUP takes them: tests/setupphase.js) */ CIRCUIT_DECK88.on = false; /* (the robots on their own decks, whose cards this suite checks; what they play until the tournament: tests/deck88.js) */ CARD_BATTLE.dice = false; CARD_BATTLE.diceShow = false;
         globalThis.__steps = (n, till) => { for (let i = 0; i < n; i++) { if (till()) return true; _simStep(false); } return till(); };
         globalThis.__mine = () => cardBattleActive() && !!_cb.turn && _cb.turn.who === 'you' && !_cb.playing;
         /* a battle of cards with the TOXIC CARRIER (or the robot __who names), yours a Brawler, a Mage and a Technician, everyone hard to fell; on your first round */
@@ -80,7 +80,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
 
     group('ROCK: WHAT YOU THREW AWAY IS WEIGHT');
     check('HEAVY LOAD: +6% for each card in your own discard pile, energy and tactic, 90% at most, itself and what it cost in it; OVERLOADED 8%, 120%; a STACKER; their pile does not count', () => {
-        const r = J(`(function(){ const o = {}; const { f, a } = __rock(); const m = (C, e, t) => { _cb.en.used = __rep('rock', e); _cb.tc.used = __rep('jab', t); return __mult(__strike(f, a, C)); }, C = CARD_CHANCE.heavy_load, V = cardWayCard('heavy_load', 'over'); o.m = [m(C, 0, 0), m(C, 1, 0), m(C, 3, 2), m(C, 10, 5), m(C, 15, 15)].join(); o.v = [m(V, 3, 2), m(V, 10, 5), m(V, 20, 5)].join(); _cb.rob.en.used = __rep('rock', 9); o.their = m(C, 1, 0); o.foe = (() => { const L = _cb.turn; const x = __mult(cardRockMult(C, _cb.foes.filter(_cbFoeOk)[0])); return x; })();
+        const r = J(`(function(){ const o = {}; const { f, a } = __rock(); const m = (C, e, t) => { _cb.en.used = __rep('rock', e); _cb.tc.used = __rep('jab', t); return __mult(__strike(f, a, C)); }, C = CARD_CHANCE.heavy_load, V = cardWayCard('heavy_load', 'over'); o.m = [m(C, 0, 0), m(C, 1, 0), m(C, 3, 2), m(C, 10, 5), m(C, 15, 15)].join(); o.v = [m(V, 3, 2), m(V, 10, 5), m(V, 20, 5)].join(); _cb.rob.en.used = __rep('rock', 9); _cb.rob.tc.used = []; /* (now and then it has played one of its own by here) */ o.their = m(C, 1, 0); o.foe = (() => { const L = _cb.turn; const x = __mult(cardRockMult(C, _cb.foes.filter(_cbFoeOk)[0])); return x; })();
             const w = __rock(['heavy_load'], ['rock', 'rock'], ['fire', 'fire'], ['jab']); o.play = cardBattlePlay(w.f, 'chance', 'heavy_load', w.a, null) + ':' + __say(); o.n = cardDiscardN(_cb); o.st = tacticStack('heavy_load', '').steps.length + ':' + cardStackHTML('heavy_load', '').includes('card in your discard pile'); return o; })()`);
         same(r.m, '1,1.06,1.3,1.9,1.9', 'by how many'); same(r.v, '1.4,2.2,2.2', 'OVERLOADED'); same(r.their, 1.06, 'theirs is theirs'); same(r.foe, 1.54, 'an enemy\'s by its own side\'s pile'); ok(/^true:.*HEAVY LOAD \u00b7 \+36% NOW/.test(r.play), r.play); same(r.n, 6, 'three, two paid and itself'); ok(/^\d+:true$/.test(r.st), r.st);
     });
@@ -147,7 +147,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
 
     group('ON THE SCREEN (a real browser)');
     for (const size of ['1180,820', '1024,768']) {
-        const r = realPage(`(function () { var out = {}, Q = function (s) { return document.querySelector(s); }; function done() { var p = document.createElement('pre'); p.id = '__tc'; p.textContent = JSON.stringify(out); document.body.appendChild(p); }
+        const r = realPage(`CARD_BATTLE.setup = false; (function () { var out = {}, Q = function (s) { return document.querySelector(s); }; function done() { var p = document.createElement('pre'); p.id = '__tc'; p.textContent = JSON.stringify(out); document.body.appendChild(p); }
  function step(n) { VIEW3D.view.dry(true); for (var i = 0; i < n; i++) _simStep(false); VIEW3D.view.dry(false); }
  function go() { try {
     gameState.running = true; for (var i = 0; i < 2500 && !(cardBattleActive() && _cb.turn && _cb.turn.who === 'you'); i++) { if (i === 5) circuitHallPut('carrier_flux'), circuitChallenge('carrier_flux', true); if (i % 50 === 0) step(50); else _simStep(false); }

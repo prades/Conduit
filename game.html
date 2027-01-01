@@ -35,6 +35,10 @@
     })();
     </script>
     <title>Conduit · C.O.R.E. Strategy</title>
+    <!-- THE HOME SCREEN'S ICON (the owner, 2027-01-01, for the holidays): IGLOO SKATER's GLACIER WALL card, cut square (img/icon/, docs/WEBSITE.md "The home screen's icon") -->
+    <link rel="apple-touch-icon" sizes="180x180" href="img/icon/home-180.png?v=dead5636">
+    <link rel="icon" type="image/png" sizes="192x192" href="img/icon/home-192.png?v=dead5636">
+    <link rel="icon" type="image/png" sizes="440x440" href="img/icon/home-440.png?v=dead5636">
     <!-- THE PROPS SHEETS THE START WAITS FOR (js/init.js, docs/STARTUP.md) begin to download with the page, alongside the scripts, instead of once the world is built: measured on a slow link (2x CPU, 60 ms, 15 Mbit/s), the start is about half a second sooner (4.1 s to 3.5 s for a new player, 6.4 s to 5.9 s for a returning one).
          They are the addresses the loader asks for (js/config.js imgSrc: each sheet's lossless WebP with a fingerprint of the picture, written here by tools/images.js), so its own requests are answered from these (tests/startup.js checks both).
          Not here: the player's sheet (the website's background, ?attract, draws no player), the eggs and the evolved forms (which of them the first picture draws depends on the saved game): the start asks for those itself. -->
@@ -774,6 +778,21 @@
     #cardEquip .ce-en-n { margin-top: 4px; font: 700 9px/1.3 monospace; color: #9fb2d8; letter-spacing: 0.04em; text-align: center; }
     #cardEquip .cp-note.said { color: var(--neo-gold); }
     #cardsRoot .cr-slot > .cd-btn.cr-eq { margin-top: 6px; width: 225px; align-items: center; }
+    /* EQUIP NOW in glass (js/newcards.js brings it up wherever gear is gotten; 2027-01-01): the same pop-up, its panel, tiles and slots in the glass look; ?glass=off: as above */
+    body:not(.noglass) #cardEquip .cp-box { position: relative; isolation: isolate; border: 0; background: none; box-shadow: none; padding: 20px 30px 16px; font-family: var(--gl-ff); text-shadow: var(--gl-txt); }
+    body:not(.noglass) #cardEquip .cp-box::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 14px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04) 26%, transparent 60%), rgba(20, 34, 68, 0.99); box-shadow: var(--gl-lip), 0 18px 50px rgba(0, 0, 0, 0.5); }
+    body:not(.noglass) #cardEquip .cp-box::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 14px; padding: 2px; background: linear-gradient(155deg, #fff 0%, #ffd84a 30%, #ffd84a 62%, rgba(255, 255, 255, 0.4) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+    body:not(.noglass) #cardEquip .cp-title { font: italic 900 26px/1.1 var(--gl-ff); color: #fff; text-shadow: var(--gl-txt); } body:not(.noglass) #cardEquip .cp-sub { margin-top: 5px; font: 600 14px/1.25 var(--gl-ff); letter-spacing: 0.04em; color: #cfe0f8; }
+    body:not(.noglass) #cardEquip :is(.cp-x, .cp-arrow) { width: 46px; height: 46px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 700 20px/1 var(--gl-ff); background: var(--gl-gloss), rgba(30, 50, 90, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 1.5px rgba(255, 255, 255, 0.6); } body:not(.noglass) #cardEquip .cp-arrow { font-size: 27px; }
+    body:not(.noglass) #cardEquip .ce-big { flex: none; width: 90px; height: 126px; position: relative; } body:not(.noglass) #cardEquip .ce-big > .cd-art { position: absolute; left: 0; top: 0; margin: 0; transform: scale(0.4); transform-origin: 0 0; pointer-events: none; }
+    body:not(.noglass) #cardEquip .ce-tile { padding: 12px 10px; gap: 4px; border: 0; border-radius: 12px; background: linear-gradient(180deg, rgba(10, 18, 40, 0.2), rgba(8, 14, 32, 0.82) 46%), var(--tex, none) center top / cover no-repeat, rgba(28, 46, 84, 0.9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 0 1.5px var(--c); }
+    body:not(.noglass) #cardEquip .ce-nm { font: italic 900 18px/1.1 var(--gl-ff); text-shadow: var(--gl-txt); } body:not(.noglass) #cardEquip .ce-sub { font: 600 12.5px/1.2 var(--gl-ff); color: #d6e4fa; }
+    body:not(.noglass) #cardEquip .ce-slot { padding: 8px 4px 9px; border: 0; border-radius: 9px; background: rgba(8, 15, 34, 0.72); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35); touch-action: manipulation; } body:not(.noglass) #cardEquip .ce-sk { font: 700 12px/1 var(--gl-ff); color: #cfe0f8; }
+    body:not(.noglass) #cardEquip .ce-empty { border: 2px dashed rgba(255, 255, 255, 0.38); border-radius: 7px; background: rgba(255, 255, 255, 0.05); font: 700 13px/1 var(--gl-ff); color: #c3d4ef; } body:not(.noglass) #cardEquip .ce-do { font: italic 900 14px/1.1 var(--gl-ff); color: #ffe95c; }
+    body:not(.noglass) #cardEquip .ce-slot.open { box-shadow: 0 0 0 2px #ffd84a; } body:not(.noglass) #cardEquip .ce-slot.full { box-shadow: 0 0 0 2px #ff9a3c; } body:not(.noglass) #cardEquip .ce-slot.full .ce-do { color: #ffb978; }
+    body:not(.noglass) #cardEquip .ce-slot.worn { background: rgba(47, 208, 138, 0.16); box-shadow: 0 0 0 2px #2fd08a; } body:not(.noglass) #cardEquip .ce-slot.worn .ce-do { color: #b6ffdc; } body:not(.noglass) #cardEquip .ce-slot.off .ce-do { font: 600 11.5px/1.2 var(--gl-ff); color: #ffab90; }
+    body:not(.noglass) #cardEquip .ce-slot:is(.open, .full):hover { background: rgba(255, 216, 74, 0.14); } body:not(.noglass) #cardEquip .cp-note { padding-top: 6px; font: 600 13px/1.3 var(--gl-ff); letter-spacing: 0.04em; color: #cfe0f8; } body:not(.noglass) #cardEquip .cp-note.said { font-size: 15px; font-weight: 800; color: #b6ffdc; }
+    body:not(.noglass) #cardEquip .ce-none { font: 600 15px/1.4 var(--gl-ff); color: #cfe0f8; }
     @media (max-width: 700px) { #cardEquip .cp-title { font-size: 18px; } #cardEquip .cp-arrow { display: none; } #cardEquip .cp-rail { padding: 12px 8px 8px; } }
     /* THE CONVERSION at the purification module (js/conversion.js; docs/CONVERSION.md): pop-up 1 a roster strip of the toxic followers there, pop-up 2 the preview */
     #convPanel { display: none; position: fixed; inset: 0; z-index: 70; align-items: center; justify-content: center; background: rgba(2,4,10,0.6); font-family: var(--neo-font); color: #fff; }
@@ -863,30 +882,30 @@
     .cd-chip.en { visibility: hidden; }   /* (an ENERGY CARD has no rarity: js/cardsui.js _cdChip) */
     /* AN ENERGY CARD'S TAB (build 2026-11-13n; js/cardsui.js _cdChip): ENERGY on a slanted tab in the card's element colour, inside the card in the rarity chip's place and standing a little off its right
        edge; the small ENERGY at the card's top left gives way to it */
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-face > .cd-chip.en.tab { visibility: visible; right: -14px; top: 46px; display: block; padding: 5px 14px 5px 12px; clip-path: none; border: 2px solid var(--c); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, #0b1124), #05070f); transform: skewX(-12deg); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 60%, transparent), 3px 3px 0 rgba(0,0,0,0.55); animation: none; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-face > .cd-chip.en.tab b { display: block; transform: skewX(12deg); font: italic 900 13px/1 var(--neo-font); letter-spacing: 0.08em; color: #fff; text-shadow: 0 0 8px var(--c), 0 1px 2px #05070f; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.en .cd-top .cd-rar { visibility: hidden; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-face > .cd-chip.en.tab { visibility: visible; right: -14px; top: 46px; display: block; padding: 5px 14px 5px 12px; clip-path: none; border: 2px solid var(--c); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, #0b1124), #05070f); transform: skewX(-12deg); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 60%, transparent), 3px 3px 0 rgba(0,0,0,0.55); animation: none; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-face > .cd-chip.en.tab b { display: block; transform: skewX(12deg); font: italic 900 13px/1 var(--neo-font); letter-spacing: 0.08em; color: #fff; text-shadow: 0 0 8px var(--c), 0 1px 2px #05070f; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.en .cd-top .cd-rar { visibility: hidden; }
     /* AN ENERGY CARD SAYS ITS NAME ONLY (build 2026-11-13o; the owner: "no need for the text below the icon. The toxic energy is enough"): its kind and its text (and their shadows) are not shown on it */
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.en :is(.cd-kind, .cd-text, .cd-gk, .cd-gt) { display: none; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.en :is(.cd-kind, .cd-text, .cd-gk, .cd-gt) { display: none; }
     /* AN ENERGY CARD'S WORLD AND ITS 3D GEM (js/energygem.js; docs/ENERGY-CARDS.md §9; build 2026-11-12q, the owner's "B world", replacing build 2026-11-12n's SVG gems, which replaced 2026-11-09nn's plasma):
        .ew-w is its element's world, under the mask that fades it under the text: .ew-bg its scene, .ew-bo the storm's lightning (it flickers), .ew-mo its motes (a layer twice the card's height,
        two equal tiles, drifting one tile and starting again: embers, bubbles and the reactor's sparks rise; snow, sparks, stars and petals fall). .ew-gem is its baked 3D gem
        (img/cards/energy_<element>.png) where the card's crystal was (hidden), hovering, glowing in its colour. Only transform and opacity move. A pack's reveal holds the cards outside it still
        (as the plasma did) and reduced motion holds every card still. The agent's, provisional: the drift's speeds, the flicker, the hover. */
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.en .cd-gem { display: none; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.en .cd-en { position: absolute; inset: 0; pointer-events: none; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.en .ew-w { position: absolute; inset: 0; overflow: hidden; -webkit-mask: linear-gradient(180deg, #000 0%, #000 48%, rgba(0,0,0,0.4) 72%, rgba(0,0,0,0.22) 100%); mask: linear-gradient(180deg, #000 0%, #000 48%, rgba(0,0,0,0.4) 72%, rgba(0,0,0,0.22) 100%); }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.en :is(.ew-bg, .ew-bo) { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.en .ew-bo { animation: ewFlicker 3.1s steps(1, end) infinite; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.en .ew-mo { position: absolute; left: 0; right: 0; top: -100%; height: 200%; background: 0 0 / 100% 50% repeat-y; animation: ewDrift 20s linear infinite; will-change: transform; }   /* (its time: js/energygem.js ENERGY_WORLD) */
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.en .ew-mo.up { animation-direction: reverse; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.en .ew-gem { position: absolute; left: 10.4%; top: 1.9%; width: 79.1%; height: 51.4%; object-fit: contain; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c) 75%, transparent)) drop-shadow(0 6px 6px rgba(0,0,0,0.55)); animation: ewHover 3.4s ease-in-out infinite; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.en .cd-gem { display: none; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.en .cd-en { position: absolute; inset: 0; pointer-events: none; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.en .ew-w { position: absolute; inset: 0; overflow: hidden; -webkit-mask: linear-gradient(180deg, #000 0%, #000 48%, rgba(0,0,0,0.4) 72%, rgba(0,0,0,0.22) 100%); mask: linear-gradient(180deg, #000 0%, #000 48%, rgba(0,0,0,0.4) 72%, rgba(0,0,0,0.22) 100%); }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.en :is(.ew-bg, .ew-bo) { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.en .ew-bo { animation: ewFlicker 3.1s steps(1, end) infinite; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.en .ew-mo { position: absolute; left: 0; right: 0; top: -100%; height: 200%; background: 0 0 / 100% 50% repeat-y; animation: ewDrift 20s linear infinite; will-change: transform; }   /* (its time: js/energygem.js ENERGY_WORLD) */
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.en .ew-mo.up { animation-direction: reverse; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.en .ew-gem { position: absolute; left: 10.4%; top: 1.9%; width: 79.1%; height: 51.4%; object-fit: contain; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c) 75%, transparent)) drop-shadow(0 6px 6px rgba(0,0,0,0.55)); animation: ewHover 3.4s ease-in-out infinite; }
     @keyframes ewDrift   { from { transform: translateY(0); } to { transform: translateY(50%); } }
     @keyframes ewFlicker { 0% { opacity: 1; } 9% { opacity: 0.2; } 11% { opacity: 1; } 47% { opacity: 0.08; } 49% { opacity: 0.85; } 51% { opacity: 0.15; } 54% { opacity: 1; } 82% { opacity: 0.5; } 85% { opacity: 1; } }
     @keyframes ewHover   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
     #cardsRoot:has(.cr-overlay) .cd-card.en :is(.ew-bo, .ew-mo, .ew-gem) { animation-play-state: paused; }
     #cardsRoot .cr-overlay .cd-card.en :is(.ew-bo, .ew-mo, .ew-gem) { animation-play-state: running; }
-    @media (prefers-reduced-motion: reduce) { :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.en :is(.ew-bo, .ew-mo, .ew-gem) { animation: none !important; } }
+    @media (prefers-reduced-motion: reduce) { :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.en :is(.ew-bo, .ew-mo, .ew-gem) { animation: none !important; } }
     /* ITS ENERGY SLOTS (js/cardsui.js energyRow; docs/ENERGY-CARDS.md): one row, a chip a slot in its card's colour (an empty one dashed), a line under it */
     #ccRoot :is(.cc-en, .cf-en) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     #ccRoot .cc-en { padding: 2px 0 8px; } #ccRoot .cc-en .cc-en-k { flex: none; width: 112px; font: 800 11px monospace; color: #ffcc44; letter-spacing: 0.4px; }
@@ -927,30 +946,30 @@
        The sizes are the canvas's 300 x 420 card at three quarters (225 x 315). The card is ONE flat layer, tilted: its thickness is a back plate showing along its right edge and its foot (a real
        edge turned 90 degrees, as the canvas had, is drawn wrong by Chrome once the list's scrolling cuts the card: part of the face goes dark). */
     #cardsRoot .cd-row, #cardsRoot .cd-grid { display: grid; grid-template-columns: repeat(auto-fill, 236px); justify-content: start; gap: 16px 14px; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card { --c: #8fe3ff; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 236px; box-sizing: border-box; padding: 0 0 4px; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-art { position: relative; flex: none; width: 225px; height: 315px; margin: 6px 0 10px; perspective: 825px; perspective-origin: 50% 38%; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-slab { position: absolute; inset: 0; transform: rotateX(6deg) rotateY(-16deg); transition: transform 0.25s ease; }
-    @media (hover: hover) { :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card:hover .cd-slab { transform: rotateX(4deg) rotateY(-8deg); } }   /* (a mouse over it turns it a little toward you) */
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-back { position: absolute; inset: 0; transform: translate(4px, 3px); background: linear-gradient(180deg, #141d3a, #090d1c); border-right: 1px solid rgba(255,255,255,0.09); box-shadow: 0 26px 50px rgba(0,0,0,0.65); }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-face { position: absolute; inset: 0; background: #0b1226; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 44%, rgba(255,255,255,0.05) 50%, transparent 56%); pointer-events: none; }   /* (a sheen across the glass) */
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-tex { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,22,46,0.26) 0%, rgba(10,16,34,0.56) 46%, rgba(8,12,26,0.9) 70%, rgba(8,12,26,0.97) 100%), var(--tex, none) center / 100% 100% no-repeat; }   /* the texture, under the veil that keeps it subtle */
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-frame { position: absolute; inset: 7px 9px; border: 2px solid var(--c); transform: skewX(-6deg); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 45%, transparent), inset 0 0 18px rgba(0,0,0,0.45); pointer-events: none; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-frame::before { content: ""; position: absolute; inset: -6px; border: 5px solid var(--c); opacity: 0.14; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-top { position: absolute; left: 27px; right: 36px; top: 18px; display: flex; justify-content: space-between; gap: 6px; } :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-rar, :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-state { font: 800 8.5px/1 monospace; letter-spacing: 0.1em; color: #9fb0d0; white-space: nowrap; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card { --c: #8fe3ff; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 236px; box-sizing: border-box; padding: 0 0 4px; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-art { position: relative; flex: none; width: 225px; height: 315px; margin: 6px 0 10px; perspective: 825px; perspective-origin: 50% 38%; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-slab { position: absolute; inset: 0; transform: rotateX(6deg) rotateY(-16deg); transition: transform 0.25s ease; }
+    @media (hover: hover) { :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card:hover .cd-slab { transform: rotateX(4deg) rotateY(-8deg); } }   /* (a mouse over it turns it a little toward you) */
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-back { position: absolute; inset: 0; transform: translate(4px, 3px); background: linear-gradient(180deg, #141d3a, #090d1c); border-right: 1px solid rgba(255,255,255,0.09); box-shadow: 0 26px 50px rgba(0,0,0,0.65); }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-face { position: absolute; inset: 0; background: #0b1226; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 44%, rgba(255,255,255,0.05) 50%, transparent 56%); pointer-events: none; }   /* (a sheen across the glass) */
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-tex { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,22,46,0.26) 0%, rgba(10,16,34,0.56) 46%, rgba(8,12,26,0.9) 70%, rgba(8,12,26,0.97) 100%), var(--tex, none) center / 100% 100% no-repeat; }   /* the texture, under the veil that keeps it subtle */
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-frame { position: absolute; inset: 7px 9px; border: 2px solid var(--c); transform: skewX(-6deg); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 45%, transparent), inset 0 0 18px rgba(0,0,0,0.45); pointer-events: none; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-frame::before { content: ""; position: absolute; inset: -6px; border: 5px solid var(--c); opacity: 0.14; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-top { position: absolute; left: 27px; right: 36px; top: 18px; display: flex; justify-content: space-between; gap: 6px; } :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-rar, :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-state { font: 800 8.5px/1 monospace; letter-spacing: 0.1em; color: #9fb0d0; white-space: nowrap; }
     #cardsRoot .cd-state { color: var(--neo-teal); } #cardsRoot .cd-card.hand .cd-state { color: var(--neo-gold); text-shadow: 0 0 6px rgba(255,231,51,0.6); } #cardsRoot .cd-card.locked .cd-state { color: #6d7fa6; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-glow { position: absolute; left: 69px; top: 70px; width: 87px; height: 87px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 50%, transparent), transparent 70%); filter: blur(3px); }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-shadow { position: absolute; left: 78px; top: 150px; width: 69px; height: 16px; border-radius: 50%; background: rgba(0,0,0,0.6); filter: blur(4px); }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-gem { position: absolute; left: 52px; top: 52px; width: 121px; height: 121px; background: var(--gem, none) center / auto no-repeat; }   /* (the crystal or the cube: js/cardart.js draws it at the card's size, round the middle of this box) */
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-holo { position: absolute; left: 20px; right: 20px; top: 178px; bottom: 24px; box-sizing: border-box; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 11%, transparent), transparent 85%); border-top: 1px solid color-mix(in srgb, var(--c) 65%, transparent); }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-holo::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 3px); pointer-events: none; }   /* (scan lines) */
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-holo.ghost { transform: translate(5px, 8px); filter: blur(2px); opacity: 0.3; border-top-color: transparent; background: none; pointer-events: none; } :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-holo.ghost::after { display: none; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) :is(.cd-name, .cd-gn) { font-size: 16px; font-style: italic; font-weight: 900; line-height: 1.02; letter-spacing: 0.3px; color: #fff; text-shadow: 0 0 8px var(--c), 1.2px 0 0 rgba(255,70,70,0.5), -1.2px 0 0 rgba(70,220,255,0.5); overflow-wrap: anywhere; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) :is(.cd-name, .cd-gn).long { font-size: 13px; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) :is(.cd-kind, .cd-gk) { font: 700 9.5px/1.3 monospace; color: var(--c); letter-spacing: 0.5px; text-shadow: 0 0 6px var(--c); }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) :is(.cd-text, .cd-gt) { font: 700 9.5px/1.4 monospace; color: #d4deff; text-shadow: 0 0 6px rgba(159,176,208,0.55); }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-holo.ghost > * { color: var(--c); text-shadow: none; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-emit { position: absolute; bottom: 20px; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px var(--c), 0 0 16px var(--c); } :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-emit.l { left: 24px; } :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-emit.r { right: 24px; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-glow { position: absolute; left: 69px; top: 70px; width: 87px; height: 87px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 50%, transparent), transparent 70%); filter: blur(3px); }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-shadow { position: absolute; left: 78px; top: 150px; width: 69px; height: 16px; border-radius: 50%; background: rgba(0,0,0,0.6); filter: blur(4px); }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-gem { position: absolute; left: 52px; top: 52px; width: 121px; height: 121px; background: var(--gem, none) center / auto no-repeat; }   /* (the crystal or the cube: js/cardart.js draws it at the card's size, round the middle of this box) */
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-holo { position: absolute; left: 20px; right: 20px; top: 178px; bottom: 24px; box-sizing: border-box; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 11%, transparent), transparent 85%); border-top: 1px solid color-mix(in srgb, var(--c) 65%, transparent); }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-holo::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 3px); pointer-events: none; }   /* (scan lines) */
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-holo.ghost { transform: translate(5px, 8px); filter: blur(2px); opacity: 0.3; border-top-color: transparent; background: none; pointer-events: none; } :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-holo.ghost::after { display: none; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) :is(.cd-name, .cd-gn) { font-size: 16px; font-style: italic; font-weight: 900; line-height: 1.02; letter-spacing: 0.3px; color: #fff; text-shadow: 0 0 8px var(--c), 1.2px 0 0 rgba(255,70,70,0.5), -1.2px 0 0 rgba(70,220,255,0.5); overflow-wrap: anywhere; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) :is(.cd-name, .cd-gn).long { font-size: 13px; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) :is(.cd-kind, .cd-gk) { font: 700 9.5px/1.3 monospace; color: var(--c); letter-spacing: 0.5px; text-shadow: 0 0 6px var(--c); }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) :is(.cd-text, .cd-gt) { font: 700 9.5px/1.4 monospace; color: #d4deff; text-shadow: 0 0 6px rgba(159,176,208,0.55); }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-holo.ghost > * { color: var(--c); text-shadow: none; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-emit { position: absolute; bottom: 20px; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px var(--c), 0 0 16px var(--c); } :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-emit.l { left: 24px; } :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-emit.r { right: 24px; }
     /* ONE CARD FACE (js/cardface.js cardFaceHTML; docs/CARD-READABILITY.md §4, build plan step 1; the owner, 2026-12-06, of the readability boards: "I like that mock-up version"): 225 x 315, flat;
        the type band across the top, the cost gem, the picture, kind and rarity, the name, who, the target, the effect (an upright sans, 15 px), the foot. The colours come in as variables
        (--c and its shades, worked out in the script: old iPads' Safari has no color-mix). Nothing draws it yet. */
@@ -974,6 +993,22 @@
     .fc-band.action { background: #ffe733; color: #070b16; }
     .fc-band.modify { background: #ff9a3c; color: #070b16; }
     .fc-band.twice { background: #c08aff; color: #070b16; }
+    /* THE MONTAGE (js/montage.js; the owner, 2027-01-01, "a new Yu-Gi-Oh! style montage"): the sky, its rays and the wall of a card under the 3D picture's cut-out creature (#view3dCanvas, lifted to 9001 meanwhile); the cards that come down, the words and the flash over it */
+    .mz { position: fixed; inset: 0; overflow: hidden; pointer-events: none; --mz: #dfe8ff; font-family: "BV Barlow", var(--neo-font); } .mz-back { z-index: 9000; } .mz-front { z-index: 9002; pointer-events: auto; touch-action: none; }
+    .mz > div { position: absolute; } .mz-sky { inset: 0; background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--mz) 55%, #0b1230) 0%, color-mix(in srgb, var(--mz) 22%, #070b1c) 48%, #04060f 100%); }
+    .mz-rays { inset: 0; } .mz-rays i { position: absolute; left: 50%; top: 52%; width: 190vmax; height: 190vmax; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--mz) 70%, #fff) 0deg 2.2deg, transparent 3.4deg 9deg, color-mix(in srgb, var(--mz) 80%, transparent) 10deg 10.9deg, transparent 11.7deg 17deg); -webkit-mask: radial-gradient(circle, transparent 9%, #000 46%); mask: radial-gradient(circle, transparent 9%, #000 46%); opacity: 0.6; will-change: transform; }
+    .mz-wall, .mz-cards { inset: 0; } .mz-card { position: absolute; left: 0; top: 0; width: 225px; height: 315px; transform-origin: 0 0; opacity: 0; will-change: transform; } .mz-card > .fc-card { position: absolute; left: 0; top: 0; }
+    .mz-wall .mz-card { filter: brightness(0.72) saturate(1.15); } .mz-cards .mz-card { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 16px var(--mz)); } .mz-plain { width: 225px; height: 315px; border-radius: 12px; border: 4px solid var(--mz); box-sizing: border-box; background: #0b1024 center / cover; }
+    .mz-halo { left: 0; top: 0; width: 92vmin; height: 92vmin; border-radius: 50%; background: radial-gradient(circle, #fff 0%, color-mix(in srgb, var(--mz) 85%, #fff) 16%, color-mix(in srgb, var(--mz) 55%, transparent) 42%, transparent 68%); mix-blend-mode: screen; opacity: 0; }
+    .mz-txt { left: 0; right: 0; bottom: 7.5%; padding: 14px 6% 16px; box-sizing: border-box; display: flex; flex-direction: column; opacity: 0; background: linear-gradient(90deg, rgba(4, 7, 18, 0.9), rgba(4, 7, 18, 0.72) 55%, transparent); border-top: 3px solid var(--mz); border-bottom: 3px solid var(--mz); color: #fff; }
+    .mz.foe .mz-txt { align-items: flex-end; text-align: right; background: linear-gradient(270deg, rgba(4, 7, 18, 0.9), rgba(4, 7, 18, 0.72) 55%, transparent); }
+    .mz-txt small { font: italic 800 20px/1.1 "BV Barlow", var(--neo-font); letter-spacing: 0.08em; color: color-mix(in srgb, var(--mz) 55%, #fff); } .mz-txt b { font: italic 900 74px/0.98 "BV Barlow", var(--neo-font); letter-spacing: 0.01em; text-shadow: 0 0 26px var(--mz), 0 3px 0 rgba(0, 0, 0, 0.55); } .mz-txt b.long { font-size: 50px; }
+    .mz-txt em { font: italic 900 42px/1.05 "BV Barlow", var(--neo-font); color: #ffe733; text-shadow: 0 0 16px rgba(255, 180, 0, 0.7), 0 2px 0 rgba(0, 0, 0, 0.6); } .mz-flash { inset: 0; background: linear-gradient(105deg, #fff 30%, color-mix(in srgb, var(--mz) 35%, #fff)); opacity: 0; }
+    /* A CARD PLAYED, AND WHO PLAYS IT (js/cardplay.js): the montage's pieces; its card unshaded, the word TAP */
+    .cp .mz-sky { will-change: transform; } .cp .mz-sky > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .cp .mz-wall .mz-card { filter: drop-shadow(0 0 22px var(--mz)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55)); } .cp .mz-txt > i { position: absolute; right: 6%; bottom: 18px; font: italic 900 26px/1 "BV Barlow", var(--neo-font); letter-spacing: 0.12em; color: #fff; } .cp.foe .mz-txt > i { right: auto; left: 6%; }
+    .mz-hit { position: fixed; inset: 0; z-index: 29; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.12) 60%, transparent); animation: mzHit 240ms ease-out forwards; } @keyframes mzHit { to { opacity: 0; } }
+    .fc-band.setup { background: #ff6b5e; color: #070b16; }   /* (SETUP, 2027-01-01, js/setupphase.js: the agent's colour) */
     .fc-band.direct { background: #ff8fc7; color: #070b16; }   /* (DIRECT, 2026-12-27, js/decks.js: the agent's colour) */
     .fc-band.team { background: #5cf2a6; color: #070b16; }   /* (TEAM, docs/TEAM-CARDS.md: the agent's colour, js/cardbattle.js CARD_BATTLE_TEAM) */
     .fc-band.resonance { background: #5ff3ff; color: #070b16; }   /* (RESONANCE, the cyan of its battle tag, .ct-resonance .cd-ctype) */
@@ -990,6 +1025,9 @@
     .fc-art .fc-typ { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border-radius: 50%; background: #070b16; border: 2px solid var(--c); display: flex; align-items: center; justify-content: center; color: #fff; z-index: 2; }
     .fc-art .fc-typ svg { width: 18px; height: 18px; }
     /* THE ARCHETYPES' MARKS (js/cardface.js _cfaceArcIn, 2026-12-28): one of the seven on a card, two for a card of two. THE EDGE TAB (the owner, 2026-12-29, of four looks drawn, design/battle/archetypes/mark-options.png: "D"): a tab in the archetype's colour on the card's right edge with its sign, the same on every maker's card; its word is in the page for a reader, not shown */
+    /* BANNED, a red rubber stamp across the picture (js/cardface.js; the owner, 2026-12-29: "banned slapped on the artwork") */
+    .fc-card .fc-banned { position: absolute; left: 0; right: 0; top: 76px; z-index: 5; display: flex; justify-content: center; pointer-events: none; }
+    .fc-card .fc-banned b { font: 400 37px/1 "MK Stencil", var(--neo-font); letter-spacing: 0.03em; color: #f0142f; padding: 5px 9px 4px; border: 4px solid #f0142f; border-radius: 5px; background: rgba(12,6,10,0.42); box-shadow: 0 0 0 2px #fff6ec, inset 0 0 0 1.5px #fff6ec; text-shadow: 1.5px 0 #fff6ec, -1.5px 0 #fff6ec, 0 1.5px #fff6ec, 0 -1.5px #fff6ec; transform: rotate(-11deg); }
     .fc-card .fc-arcs { position: absolute; right: 0; top: 66px; z-index: 4; display: flex; flex-direction: column; gap: 3px; pointer-events: none; }
     .fc-card .fc-arc { display: flex; align-items: center; justify-content: center; width: 22px; height: 26px; border-radius: 6px 0 0 6px; background: var(--ac); border: 2px solid #070b16; border-right: 0; font-size: 0; color: transparent; overflow: hidden; }
     .fc-card .fc-arc svg { width: 13px; height: 13px; fill: #070b16; flex: none; }
@@ -1065,7 +1103,7 @@
        place so it's easy to recognize"; the drafts, "Good"): 56 px in, 21 down, 23 high on every card of every company; its colour the type's (--tb), its shape and letters the company's (below) */
     .mk .fc-band { left: 56px; right: auto; top: 21px; height: 23px; padding: 0 11px 0 7px; gap: 5px; font-size: 16px; font-style: normal; font-weight: 400; letter-spacing: 0; white-space: nowrap; color: var(--tk); background: var(--tb); box-shadow: none; clip-path: none; }
     .mk .fc-band svg { width: 13px; height: 13px; } .mk .fc-band small { margin-left: 4px; max-width: none; font-size: 9px; }
-    .mk .fc-band.action { --tb: #ffe733; } .mk .fc-band.modify { --tb: #ff9a3c; } .mk .fc-band.twice { --tb: #c08aff; } .mk .fc-band.direct { --tb: #ff8fc7; } .mk .fc-band.team { --tb: #5cf2a6; } .mk .fc-band.resonance { --tb: #5ff3ff; } .mk .fc-band.attach { --tb: var(--ec, var(--c)); } .mk .fc-band.worn { --tb: #c8d4ee; }
+    .mk .fc-band.action { --tb: #ffe733; } .mk .fc-band.modify { --tb: #ff9a3c; } .mk .fc-band.twice { --tb: #c08aff; } .mk .fc-band.direct { --tb: #ff8fc7; } .mk .fc-band.setup { --tb: #ff6b5e; } .mk .fc-band.team { --tb: #5cf2a6; } .mk .fc-band.resonance { --tb: #5ff3ff; } .mk .fc-band.attach { --tb: var(--ec, var(--c)); } .mk .fc-band.worn { --tb: #c8d4ee; }
     .mk-grudge .fc-band { font: 400 15.5px/1 "MK Stencil", var(--neo-font); padding: 0 17px 0 13px; clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); background: radial-gradient(circle at 7px 50%, #0b0d16 1.6px, transparent 2.1px), radial-gradient(circle at calc(100% - 8px) 50%, #0b0d16 1.6px, transparent 2.1px), linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0) 40%, rgba(0,0,0,0.22)), var(--tb); }   /* (a riveted plate) */
     .mk-motherwall .fc-band { font: 400 14.5px/1 "MK Caprasimo", var(--neo-font); letter-spacing: 0; text-transform: lowercase; border-radius: 7px; padding: 0 11px 1px 8px; box-sizing: border-box; background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0) 45%, rgba(0,0,0,0.16)), var(--tb); box-shadow: 0 0 0 2px #2a310f, 0 0 0 3px rgba(255,255,255,0.18); }   /* (an enamel door plate) */
     .mk-morewatt .fc-band { font: 400 14.5px/1 "MK Dela", var(--neo-font); --tk: #1a0d3a; border: 2.5px solid #1a0d3a; box-shadow: 3px 3px 0 #1a0d3a; transform: rotate(-3.4deg) skewX(-10deg); box-sizing: border-box; height: 25px; }   /* (a burst sticker) */
@@ -1153,12 +1191,13 @@
     /* GEAR: a shop tag, its picture in a window beside who wears it */
     .mk.ly-worn .fc-art { left: 16px; top: 75px; right: auto; width: 109px; height: 98px; } .mk.ly-worn .fc-prod { left: -8px; top: 2px; width: 124px; height: 93px; }
     .mk.ly-worn .fc-name { top: calc(var(--gy) + 28px); } .mk.ly-worn .fc-spec { position: absolute; left: 136px; right: 10px; top: 78px; font: 700 12px/1.15 "MK Archivo", system-ui, sans-serif; color: var(--t); } .mk.ly-worn .fc-spec small { display: block; font: 800 8.5px/1 "MK Archivo", system-ui, sans-serif; letter-spacing: .08em; color: var(--t2); margin: 0 0 3px; } .mk.ly-worn .fc-spec > * + small { margin-top: 9px; }
+    .mk-morewatt.ly-worn .fc-band { top: 19px; height: 21px; font-size: 12px; } .mk-morewatt.ly-worn .fc-name { top: calc(var(--gy) + 34px); }   /* (its tag clear of the name) */
     .mk.ly-worn .fc-low { top: 184px; border-top: 1.5px solid var(--mk); padding-top: 4px; } .mk.ly-worn .fc-low .fc-line { display: none; } .mk.ly-worn .fc-kind { display: none; } .mk.ly-worn .fc-spec .fc-rar { position: static; } .mk.ly-worn .fc-spec .fc-who { display: block; height: auto; font: inherit; white-space: normal; letter-spacing: 0; line-height: 1.15; color: inherit; } .mk.ly-worn .fc-spec .fc-ri { display: none; } .mk.ly-worn .fc-kind.el { display: flex; left: 108px; top: 155px; z-index: 2; }
     /* THE CARD FACE ON THE CARDS SCREENS (CARD-READABILITY.md §9 step 3, build 2026-11-17ix; the owner: "A: Flat"): js/cardsui.js _cdCard. Flat, the state a glow; an energy card's world in the picture's place */
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-fcard .cd-art { perspective: none; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-fcard .fc-art[class*="cat-c-"] { background: linear-gradient(180deg, rgba(8,12,26,0.3), rgba(8,12,26,0.62)), var(--tex, none) center 30% / cover no-repeat; }   /* its texture behind its symbol (THE 3D CARDS' textures, kept on the flat face) */
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-fcard.en .fc-card:not(.mk) .fc-art { display: none; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-fcard.en .fc-card > .cd-en { top: 31px; bottom: auto; height: 240px; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-fcard .cd-art { perspective: none; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-fcard .fc-art[class*="cat-c-"] { background: linear-gradient(180deg, rgba(8,12,26,0.3), rgba(8,12,26,0.62)), var(--tex, none) center 30% / cover no-repeat; }   /* its texture behind its symbol (THE 3D CARDS' textures, kept on the flat face) */
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-fcard.en .fc-card:not(.mk) .fc-art { display: none; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-fcard.en .fc-card > .cd-en { top: 31px; bottom: auto; height: 240px; }
     #cardsRoot .cd-fcard.hand .fc-card { filter: drop-shadow(0 0 9px rgba(255,231,51,0.75)); }
     #cardsRoot .cd-fcard.found .fc-card { filter: drop-shadow(0 0 8px rgba(25,230,193,0.7)); }
     #cardsRoot .cd-fcard.locked .fc-card { opacity: 0.84; filter: saturate(0.35) brightness(0.8); }
@@ -1179,14 +1218,14 @@
     /* THE CARD'S ITEM (js/cardart.js CARD_ITEMS, js/cardsui.js _cdSlab; ASKED 2026-11-01: "the item itself needs to be a 3D object that hovers out of the picture of the card itself"): the card's own object, baked
        in 3D (design/cards), in place of the crystal: it stands in front of the tilted card, over its picture, and rises past its top edge, hovering; its shadow on the card breathes with it. Build 2026-11-01m (the owner:
        "They're a little bit too big. They're blocking the buttons above it for sorting"): 140 × 176 (it was 168 × 212), rising 16 px past the top edge (it was 48), blown up on the stage to 1.06 (it was 1.2). */
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.itemed .cd-art { margin-top: 28px; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.itemed .cd-gem { display: none; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-item { position: absolute; left: 50%; top: -16px; width: 140px; height: 176px; margin-left: -74px; background: center bottom / contain no-repeat; filter: drop-shadow(0 16px 12px rgba(0,0,0,0.55)) drop-shadow(0 0 14px color-mix(in srgb, var(--c) 30%, transparent)); pointer-events: none; z-index: 3; animation: cdHover 3.4s ease-in-out infinite; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.itemed .cd-shadow { left: 66px; top: 156px; width: 84px; height: 16px; animation: cdHoverShadow 3.4s ease-in-out infinite; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.itemed .cd-art { margin-top: 28px; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.itemed .cd-gem { display: none; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-item { position: absolute; left: 50%; top: -16px; width: 140px; height: 176px; margin-left: -74px; background: center bottom / contain no-repeat; filter: drop-shadow(0 16px 12px rgba(0,0,0,0.55)) drop-shadow(0 0 14px color-mix(in srgb, var(--c) 30%, transparent)); pointer-events: none; z-index: 3; animation: cdHover 3.4s ease-in-out infinite; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.itemed .cd-shadow { left: 66px; top: 156px; width: 84px; height: 16px; animation: cdHoverShadow 3.4s ease-in-out infinite; }
     #cardsRoot .cd-card.locked .cd-item { filter: saturate(0.35) brightness(0.7) drop-shadow(0 16px 12px rgba(0,0,0,0.55)); }
     @keyframes cdHover { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
     @keyframes cdHoverShadow { 0%, 100% { opacity: 0.75; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.86); } }
-    @media (prefers-reduced-motion: reduce) { :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-item, :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-card.itemed .cd-shadow { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-item, :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-card.itemed .cd-shadow { animation: none; } }
     /* THE COLLECTION (js/cardsui.js _cdDeckBox; ASKED 2026-11-01: sortable by rarity or element, slid through; then "the cards at the bottom in the slider to be mini cards that the player can slide through, and
        the main card that would be in the middle of the slider is the card that is displayed at the top ... its description and card elements are labeled on the side of the card, and the card itself
        actually changes form and blows up the image and the rarity meters highlight"). THE STAGE: the selected card, which grows out of a mini card as it arrives (cdMorph), its picture blown up and kept so
@@ -1324,6 +1363,12 @@
     .po-hint { position: absolute; left: 0; right: 0; z-index: 34; text-align: center; font-weight: 800; font-style: italic; font-size: 24px; text-shadow: 0 2px 6px #000, 0 0 2px #000; pointer-events: none; transition: opacity 0.25s; } .po-hint small { display: block; font-weight: 500; font-style: normal; font-size: 16px; color: #b9c8e6; }
     .po-left { position: absolute; left: 18px; bottom: 30px; z-index: 36; font-weight: 800; font-size: 18px; text-shadow: 0 2px 4px #000; }
     .po-acts { position: absolute; left: 0; right: 0; bottom: 16px; z-index: 36; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; padding: 0 12px; transition: opacity 0.25s; } .po .off { opacity: 0; pointer-events: none; }
+    /* A NEW CARD, USED RIGHT AWAY (js/newcards.js; docs/UI-STYLE.md "A new card"): one button, the same under every new card: INSERT NOW or EQUIP NOW, green once it is in; EDIT DECK with what the deck holds */
+    :is(#cardsRoot, #nrRoot) .nc-b { box-sizing: border-box; min-height: 40px; padding: 0 16px; border: 0; border-radius: 9px; cursor: pointer; white-space: nowrap; font: italic 900 16px/1 var(--gl-ff); letter-spacing: 0.02em; color: #ffe95c; text-shadow: var(--gl-txt); background: var(--gl-gloss), rgba(22, 36, 70, 0.86); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 2px #ffd84a; touch-action: manipulation; }
+    :is(#cardsRoot, #nrRoot) .nc-b.in { color: #b6ffdc; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 2px #2fd08a; } :is(#cardsRoot, #nrRoot) .nc-b.note { background: none; box-shadow: none; cursor: default; font: 700 15px/1 var(--gl-ff); letter-spacing: 0.03em; color: #ffb9a6; } :is(#cardsRoot, #nrRoot) .nc-b[hidden] { display: none; } :is(#cardsRoot, #nrRoot) .nc-b:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    :is(#cardsRoot, #nrRoot) .nc-b.under { position: absolute; z-index: 9; transform: translateX(-50%); } .po.lifted .nc-b.under { visibility: hidden; } :is(#cardsRoot, #nrRoot) .nc-lift .nc-b { min-height: 54px; padding: 0 28px; font-size: 19px; }
+    :is(#cardsRoot, #nrRoot) .nc-edit.full { color: #241800; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); background: var(--gl-gold); box-shadow: var(--gl-goldr); } #cardsRoot.nc-over { z-index: 70; }
+    #cardsRoot .nc-flag { position: absolute; left: 6px; top: -8px; z-index: 6; padding: 3px 10px; font: italic 900 13px/1 var(--gl-ff); color: #1a1200; background: linear-gradient(180deg, #fff7a8, #ffd400); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); pointer-events: none; } #cardsRoot.cd-gdeck.nc-marks .gd-grid { padding-top: 12px; } #cardsRoot.cd-gdeck .gd-cell.nc-new { content-visibility: visible; } #cardsRoot.cd-gdeck .gd-chip.nc-new { box-shadow: inset 0 0 0 2px #ffd84a; }
     :is(#cardsRoot, #nrRoot) .po-act { min-height: 54px; padding: 0 28px; border: 0; cursor: pointer; font: italic 900 19px/1.1 var(--gl-ff); color: #fff; text-shadow: var(--gl-txt); transform: skewX(var(--gl-sk)); border-radius: 9px; background: var(--gl-gloss), var(--gl-rc), rgba(22, 36, 70, 0.72); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 0 1.5px rgba(191, 230, 255, 0.6); touch-action: manipulation; }
     :is(#cardsRoot, #nrRoot) .po-act.main { color: #241800; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); background: var(--gl-gold); box-shadow: var(--gl-goldr); } :is(#cardsRoot, #nrRoot) .po-act.armed { color: #fff; text-shadow: var(--gl-txt); background: linear-gradient(180deg, #ff9a3c, #e0571a); } :is(#cardsRoot, #nrRoot) .po-act:focus-visible { outline: 3px solid #fff; outline-offset: 3px; } #cardsRoot .po-skip { position: absolute; right: 22px; bottom: 20px; z-index: 36; min-height: 46px; font-size: 16px; }
     .po-scrim { position: absolute; inset: -14px 0 0; background: rgba(3, 6, 16, 0.78); z-index: 25; opacity: 0; pointer-events: none; transition: opacity 0.2s; } .po-scrim.on { opacity: 1; }
@@ -1334,7 +1379,7 @@
     .cd-chip { display: flex; flex-direction: column-reverse; gap: 3px; box-sizing: border-box; padding: 6px 5px 6px 8px; background: #05070f; border: 2px solid var(--c, #8fe3ff); border-right: 0; box-shadow: 0 0 8px color-mix(in srgb, var(--c, #8fe3ff) 45%, transparent); clip-path: polygon(0 7px, 7px 0, 100% 0, 100% 100%, 7px 100%, 0 calc(100% - 7px)); }
     .cd-chip i { display: block; width: 16px; height: 7px; background: #1a2238; } .cd-chip i.on { background: var(--neo-teal); box-shadow: 0 0 7px var(--neo-teal), 0 0 2px #fff; }
     .cd-chip.mini { flex: none; flex-direction: row; gap: 2px; padding: 3px 5px; border: 1px solid var(--c, #8fe3ff); box-shadow: none; clip-path: polygon(0 4px, 4px 0, 100% 0, 100% 100%, 4px 100%, 0 calc(100% - 4px)); } .cd-chip.mini i { width: 6px; height: 11px; }
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-face > .cd-chip { position: absolute; right: -4px; top: 48px; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-face > .cd-chip { position: absolute; right: -4px; top: 48px; }
     #ccRoot.carousel .cc-dd > .cd-chip.mini { position: absolute; right: 42px; top: 50%; transform: translateY(-50%); } #ccRoot.carousel .cc-dd.chipped .cc-dd-v { padding-right: 76px; } #ccRoot .cc-btn.chipped { position: relative; padding-right: 64px; } #ccRoot .cc-btn.chipped > .cd-chip.mini { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
     #cardsRoot .cd-worn { color: #8aa0c8; font: 800 11px monospace; letter-spacing: 0.06em; }
     #cardsRoot .cd-pack { display: flex; flex-direction: column; gap: 10px; } #cardsRoot .cd-pack > .cd-btn { max-width: 340px; }
@@ -1737,6 +1782,15 @@
     body.uni:not(.noglass):not(.noblur) #cbScreen #cbFan .un-g::before { -webkit-backdrop-filter: blur(7px) saturate(1.8) brightness(0.9); backdrop-filter: blur(7px) saturate(1.8) brightness(0.9); }
     body.uni:not(.noglass).noblur #cbScreen #cbFan .un-g::before { background: var(--gl-gloss), rgba(14, 22, 44, 0.9); }
     body.uni:not(.noglass) #cbScreen #cbFan .un-g::after { content: ""; position: absolute; inset: 0; transform: skewX(var(--gl-sk)); border-radius: 9px; padding: 2px; background: linear-gradient(155deg, #ffffff 0%, var(--ge) 22%, var(--ge) 62%, var(--ge2) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+    /* A STATUS ON ITS TILE (the owner, 2027-01-01; docs/UI-STYLE.md; js/battleui.js uniTxHTML): over the glass, under the words and the picture; past the tile's edges by what the pictures have (250 x 64 about 228 x 44) */
+    body.uni:not(.noglass) #cbScreen #cbFan .un-tx { position: absolute; left: -14px; right: -8px; top: -12px; bottom: -8px; z-index: -1; pointer-events: none; }
+    body.uni:not(.noglass) #cbScreen #cbFan .un-tx > b { position: absolute; inset: 0; background: no-repeat 0 0 / 100% 100%; }
+    body.uni:not(.noglass) #cbScreen #cbFan .un-tx > .new { animation: unTxIn 0.62s cubic-bezier(.2, .7, .3, 1) both; } body.uni:not(.noglass) #cbScreen #cbFan .un-tx > .new[data-s="poisoned"] { animation-name: unTxDown; } body.uni:not(.noglass) #cbScreen #cbFan .un-tx > .new[data-s="burning"] { animation-name: unTxUp; } body.uni:not(.noglass) #cbScreen #cbFan .un-tx > .new[data-s="slowed"] { animation-name: unTxSet; }
+    body.uni:not(.noglass) #cbScreen #cbFan .un-tx ~ .un-nm, body.uni:not(.noglass) #cbScreen #cbFan .un-tx ~ .un-spd em { text-shadow: 0 1px 2px #060a16, 0 0 3px #060a16, 0 0 5px #060a16, 0 0 9px rgba(6, 10, 22, 0.85); }   /* (its words read over any of them) */
+    @keyframes unTxIn { from { opacity: 0; } } @keyframes unTxDown { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } } @keyframes unTxUp { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } } @keyframes unTxSet { from { opacity: 0; transform: scale(1.1, 1.3); } }
+    body.uni:not(.noglass) #cbScreen #cbFan .un-tx > .b { animation: unTxB 1.9s ease-in-out infinite; } body.uni:not(.noglass) #cbScreen #cbFan .un-tx > .a { animation: unTxA 1.9s ease-in-out infinite; } body.uni:not(.noglass) #cbScreen #cbFan .un-tx > .a:is([data-s="stunned"], [data-s="glitched"]) { animation-timing-function: steps(1, end); } body.uni:not(.noglass) #cbScreen #cbFan .un-tx > .b:is([data-s="stunned"], [data-s="glitched"]) { animation-timing-function: steps(1, end); }
+    @keyframes unTxA { 0%, 100% { opacity: 1; } 50% { opacity: 0; } } @keyframes unTxB { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    body.uni:not(.noglass) #cbScreen #cbFan .cf-chip.un.un-spent:not(.un-flick) .un-tx { opacity: 0.55; }   /* (its move picked: dull, still told) */
     body.uni:not(.noglass) #cbScreen #cbFan .cf-chip.un.now .un-g::before { box-shadow: var(--gl-lip), 0 0 14px rgba(255, 210, 31, 0.55); }
     body.uni:not(.noglass) #cbScreen #cbFan .un-stripe { position: absolute; left: 50px; right: 12px; top: 3px; height: 2px; border-radius: 1px; transform: translateX(-3px); background: linear-gradient(90deg, var(--k), transparent 85%); pointer-events: none; }
     /* its picture: a hexagon with soft corners, out of the top left corner */
@@ -2827,7 +2881,7 @@
        a band across the top of a tactic card's face (js/cardsui.js _cdSlab, wherever a card is drawn: the hand, the shop, the decks), the battle's own card its tag; an attack card names the MODIFY cards on it */
     :is(#cardsRoot, #cardPick, #cbFan, #cbScreen) .cd-ctype { position: absolute; top: 34px; left: 6px; z-index: 4; padding: 3px 14px 2px; font: italic 900 13px/1 var(--neo-font); letter-spacing: 0.1em; color: #0b0700; background: #ff8a2a; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); pointer-events: none; white-space: nowrap; }
     :is(#cardsRoot, #cardPick, #cbFan, #cbScreen) .ct-action .cd-ctype { background: #ffd23a; } :is(#cardsRoot, #cardPick, #cbFan, #cbScreen) .ct-twice .cd-ctype { background: #c08aff; } :is(#cardsRoot, #cardPick, #cbFan, #cbScreen) .ct-resonance .cd-ctype { background: #5ff3ff; } :is(#cardsRoot, #cardPick, #cbFan, #cbScreen) .ct-team .cd-ctype { background: #5cf2a6; } :is(#cardsRoot, #cardPick, #cbFan, #cbScreen) .ct-direct .cd-ctype { background: #ff8fc7; }
-    #cbScreen .cb-card.tt-modify .cb-tag { color: #ff8a2a; } #cbScreen .cb-card.tt-action .cb-tag { color: #ffd23a; } #cbScreen .cb-card.tt-twice .cb-tag { color: #c08aff; } #cbScreen .cb-card.tt-resonance .cb-tag { color: #5ff3ff; } #cbScreen .cb-card.tt-team .cb-tag { color: #5cf2a6; } #cbScreen .cb-card.tt-direct .cb-tag { color: #ff8fc7; }
+    #cbScreen .cb-card.tt-modify .cb-tag { color: #ff8a2a; } #cbScreen .cb-card.tt-action .cb-tag { color: #ffd23a; } #cbScreen .cb-card.tt-twice .cb-tag { color: #c08aff; } #cbScreen .cb-card.tt-resonance .cb-tag { color: #5ff3ff; } #cbScreen .cb-card.tt-team .cb-tag { color: #5cf2a6; } #cbScreen .cb-card.tt-direct .cb-tag { color: #ff8fc7; } #cbScreen .cb-card.tt-setup .cb-tag { color: #ff6b5e; }
     /* THE LIQUID BORDER (js/cardbattle.js _CB_LIQUID; the owner, 2026-12-07: "a border that has a liquid background", "A: always MODIFY orange"): an attack card with a MODIFY card on it, ringed by
        flowing orange liquid (a turning swirl of two oranges, soft highlights drifting, a glint going round) cut to a 6 px ring by a mask; only transforms are animated (old iPads) */
     #cbScreen .cb-card.modded { border-color: #ff9a3c; }
@@ -2858,6 +2912,13 @@
     /* STEP 3, THE TURNS (build 2026-11-17p): whose turn it is, across the top; on yours, the ready cards are pressed and dragged onto an enemy (the copy that follows the finger lights up over one); out of
        your turn the cards dim and RUN waits. Sizes and colours are the agent's. */
     #cbScreen .cb-turn { position: absolute; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translateX(-50%) skewX(-12deg); padding: 7px 18px; background: rgba(7,11,22,0.9); border: 2px solid #ff8a6a; font: italic 900 16px/1 var(--neo-font); letter-spacing: 0.08em; white-space: nowrap; color: #ffd2c2; }
+    /* THE ROUND'S ORDER (the owner, 2027-01-01, of three drafts: "A: line of portraits"; no numbers; js/battleui.js _uniOrder): under the turn's tag, everyone of both sides, the biggest first, yours ringed gold and theirs red */
+    #cbScreen .un-order { position: absolute; left: 50%; top: calc(61px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 6; display: none; align-items: center; height: 66px; padding: 0 14px 0 8px; pointer-events: none; white-space: nowrap; border-radius: 12px 12px 20px 20px; border: 2px solid #9fd0ff; background: linear-gradient(180deg, rgba(26,34,54,0.84), rgba(10,14,26,0.9)); font: italic 800 9px/10px var(--gl-ff); letter-spacing: 0.06em; color: #ffd84a; }
+    #cbScreen .un-order.on { display: flex; } #cbScreen .un-order .uo { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; } #cbScreen .un-order .uo > em { font-style: italic; margin-top: 1px; text-shadow: 0 1px 2px #000; }
+    #cbScreen .un-order .uo > i { display: block; position: relative; width: var(--w); height: calc(var(--w) * 0.9); background: #ffd84a; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); } #cbScreen .un-order .uo.foe > i { background: #ff5d5d; }
+    #cbScreen .un-order .uo > i > span { position: absolute; inset: 2.5px; clip-path: inherit; background: radial-gradient(circle at 50% 35%, #2b3f7c, #121a38); overflow: hidden; } #cbScreen .un-order .uo canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } #cbScreen .un-order .uo .fx-f { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; background: none; box-shadow: none; clip-path: none; }
+    #cbScreen .un-order .uo.now > i { filter: brightness(1.15); } #cbScreen .un-order .uo.now { filter: drop-shadow(0 0 7px rgba(255, 216, 74, 0.85)); } #cbScreen .un-order .uo.now.foe { filter: drop-shadow(0 0 7px rgba(255, 93, 93, 0.9)); } #cbScreen .un-order .uo.now.foe > em { color: #ffb0a6; }
+    #cbScreen .un-order .ua { flex: none; width: 13px; height: 16px; margin: 0 3px; background: #8fb4dd; clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%, 50% 50%); } #cbScreen .un-order .ut { flex: none; margin: 0 2px; font-size: 15px; line-height: 16px; color: #cfe4ff; }   /* (ut: a tie, side by side) */
     #cbScreen .cb-turn:empty { display: none; } #cbScreen .cb-turn.yours { border-color: #19e6c1; color: #c9fff4; }
     /* INSTINCT (build 2026-11-17fn; js/cardbattle.js; docs/INSTINCT-BATTLES.md): the strip under the turn's banner, and the choice after the enemies' phase */
     #cbScreen .cb-inst { position: absolute; left: 50%; top: calc(52px + env(safe-area-inset-top, 0px)); transform: translateX(-50%) skewX(-12deg); padding: 3px 14px; font: italic 800 12px/1.2 var(--neo-font); letter-spacing: 0.12em; color: #ffe733; background: rgba(5, 8, 16, 0.82); border: 1.5px solid #ffe733; white-space: nowrap; pointer-events: none; }
@@ -4260,7 +4321,7 @@
     #cbScreen .cb-type { position: absolute; right: 4px; top: 4px; z-index: 2; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(5,8,16,0.82); border: 1.5px solid var(--k); border-radius: 50%; }
     #cbScreen .cb-type svg { width: 68%; height: 68%; }
     #cbScreen .cb-card.typed:not(.art) .cb-nm { margin-right: 22px; }   /* (its name clear of the badge) */
-    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot) .cd-credit { display: block; margin: 10px 0 2px; font: 600 9px/1.2 monospace; letter-spacing: 0.1em; color: #6f83a8; text-align: right; }
+    :is(#cardsRoot, #cardPick, #cbFan, #cbPile, #nrRoot, #cardEquip) .cd-credit { display: block; margin: 10px 0 2px; font: 600 9px/1.2 monospace; letter-spacing: 0.1em; color: #6f83a8; text-align: right; }
     #cbScreen .cb-card.art .cb-art { position: absolute; inset: 0; background-size: cover; background-position: center; }
     #cbScreen .cb-card.art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 58%; background: linear-gradient(to bottom, transparent, rgba(5,8,16,0.92) 62%); pointer-events: none; }
     #cbScreen .cb-card.art :is(.cb-fx, .cb-rc) { display: none; }
@@ -4749,6 +4810,9 @@
     #cardsRoot.cd-gshop .gs-slab .gs-note { font-size: 9px; letter-spacing: 0.06em; color: #ffb347; white-space: nowrap; }   /* (the tag and the word under the card, never over its words) */
     #cardsRoot.cd-gshop .gs-slab.gs-on .cd-art { outline: 3px solid #ffe95c; outline-offset: 3px; }
     #cardsRoot.cd-gshop .gs-detail { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 16px 16px; }
+    #cardsRoot.cd-gshop .gs-mid { align-self: stretch; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 2px; } #cardsRoot.cd-gshop .gs-mid > * { flex: none; }
+    #cardsRoot.cd-gshop .nc-foot { align-self: stretch; flex: none; } #cardsRoot.cd-gshop .nc-bought { padding: 9px 0 6px; border-top: 1px solid rgba(255, 255, 255, 0.28); } #cardsRoot.cd-gshop .nc-e small { display: block; margin-top: 2px; font: 700 12px/1 var(--gl-ff); opacity: 0.85; } #cardsRoot.cd-gshop .nc-t { margin: 0 0 7px; font: 800 13px/1 var(--gl-ff); letter-spacing: 0.1em; color: #b6ffdc; } #cardsRoot.cd-gshop .nc-row { display: flex; gap: 8px; } #cardsRoot.cd-gshop .nc-row > * { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0 6px; }
+    #cardsRoot.cd-gshop .nc-e { border: 0; border-radius: 9px; cursor: pointer; font: italic 900 14px/1.1 var(--gl-ff); color: #fff; text-shadow: var(--gl-txt); background: var(--gl-gloss), rgba(22, 36, 70, 0.86); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 1.5px rgba(191, 230, 255, 0.6); touch-action: manipulation; }   /* (what you just bought, used: js/newcards.js) */
     #cardsRoot.cd-gshop .gs-detail.empty { min-height: 160px; justify-content: center; text-align: center; }
     #cardsRoot.cd-gshop .gs-dtop { align-self: stretch; display: flex; align-items: center; gap: 8px; }
     #cardsRoot.cd-gshop :is(.gs-arrow, .gs-dx) { min-width: 40px; min-height: 36px; font: 800 15px var(--gl-ff); color: #fff; background: var(--gl-rc); border: 0; box-shadow: var(--gl-rcs); cursor: pointer; touch-action: manipulation; text-shadow: var(--gl-txt); }
@@ -4811,7 +4875,24 @@
     .rp-k { text-align: right; font: 500 12.5px/1.2 var(--gl-ff, sans-serif); color: #dce6f5; } .rp-b { height: 8px; margin-top: 4px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.17); } .rp-b i { display: block; height: 100%; background: var(--c); } .rp-p { text-align: right; color: #ffe95c; font-weight: 800; }
     #repNews { position: fixed; left: 50%; top: calc(18px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 9000; box-sizing: border-box; width: min(620px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 13px; border: 1.5px solid var(--c); background: linear-gradient(170deg, rgba(28, 40, 64, 0.96), rgba(12, 18, 34, 0.96)); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5); cursor: pointer; animation: repIn 0.35s ease-out; }
     #repNews .rp-lv { color: #ffe95c; font-weight: 800; font-size: 17px; } .rp-up { text-align: center; padding: 8px; border-radius: 8px; background: color-mix(in srgb, var(--c) 30%, transparent); font: 800 15px/1.3 var(--gl-ff, sans-serif); }
+    /* GEAR FROM THE SPONSORS (js/gear.js; docs/CARD-REDESIGN.md §5.3): the pick, up to three real cards and one bar under them; the next level's as small tiles under the challenges; a pick waiting in gold on the strip and the news */
+    .gp h2 { margin-top: 4px; } .gp .rp-n.big { font-size: 25px; color: var(--c); } .gp-row { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: center; gap: clamp(8px, 2vw, 26px); }
+    #cardsRoot .gp-c { flex: none; padding: 6px; border: 3px solid transparent; border-radius: 16px; background: none; color: inherit; cursor: pointer; clip-path: none; box-shadow: none; transition: transform 0.15s ease-out, opacity 0.15s; } #cardsRoot .gp-c.on { border-color: #ffe95c; background: rgba(255, 233, 92, 0.12); transform: translateY(-4px); } #cardsRoot .gp-c.off { opacity: 0.55; } #cardsRoot div.gp-c { cursor: default; }
+    .gp-row { --k: 1; } #cardsRoot .gp-c .cd-card { width: 225px; height: 315px; margin: 0 calc(225px * (var(--k) - 1)) calc(315px * (var(--k) - 1)) 0; padding: 0; transform: scale(var(--k)); transform-origin: 0 0; pointer-events: none; }
+    @media (max-width: 1179px) { .gp-row { --k: 0.86; } } @media (max-width: 1059px) { .gp-row { --k: 0.78; } } @media (max-width: 900px) { .gp-row { --k: 0.8; flex-wrap: wrap; align-content: center; } }   /* (a smaller iPad; upright, two over one) */
+    .gp-bar { flex: none; box-sizing: border-box; height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 10px 8px 16px; border-radius: 11px; border: 1.5px solid var(--c); background: rgba(8, 12, 24, 0.6); }
+    .gp-say { min-width: 0; display: flex; flex-direction: column; gap: 2px; } .gp-say b { font: 800 18px/1.2 var(--gl-ff, sans-serif); } .gp-say span { font: 500 14px/1.3 var(--gl-ff, sans-serif); color: #c8d5ea; }
+    :is(#cardsRoot, #repNews) .gp-go { flex: none; min-height: 52px; padding: 0 24px; border: 0; border-radius: 10px; background: #ffe95c; color: #1a1405; font: 800 17px/1.1 var(--gl-ff, sans-serif); cursor: pointer; clip-path: none; box-shadow: none; text-shadow: none; }
+    #cardsRoot .rp-s .rp-gear { justify-content: center; margin-top: 3px; padding: 6px 0; border-radius: 7px; background: #ffe95c; color: #1a1405; font: 800 13.5px/1.2 var(--gl-ff, sans-serif); }
+    .gp-next { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; margin-top: 2px; padding-top: 9px; border-top: 1.5px solid rgba(255, 255, 255, 0.16); } .gp-nt { display: flex; align-items: baseline; gap: 12px; min-width: 0; } .gp-nt b { flex: none; font: 800 13.5px/1.3 var(--gl-ff, sans-serif); color: #ffe95c; } .gp-nt span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 13.5px/1.3 var(--gl-ff, sans-serif); color: #dce6f5; }
+    .gp-nr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    #cardsRoot .gp-t { min-height: 58px; padding: 4px 10px 4px 5px; display: flex; align-items: center; gap: 9px; border: 1.5px solid rgba(255, 255, 255, 0.2); border-radius: 9px; background: rgba(255, 255, 255, 0.05); color: #fff; text-align: left; cursor: pointer; clip-path: none; box-shadow: none; } #cardsRoot .gp-t.on { border-color: #ffe95c; }
+    .gp-t img { flex: none; width: 48px; height: 48px; object-fit: contain; } .gp-t span { min-width: 0; font: 700 13.5px/1.15 var(--gl-ff, sans-serif); } .gp-t small { display: block; margin-top: 3px; font: 500 11.5px/1.1 var(--gl-ff, sans-serif); color: #c8d5ea; }
+    @media (max-height: 840px) { .rp { padding: 9px 14px; gap: 7px; } .rp-warn { padding: 4px 12px; } .rp .rp-lv { line-height: 1.32; } #cardsRoot .rp-c { min-height: 50px; padding: 6px 11px; } .rp-pg { padding: 9px 14px; gap: 6px; } .rp-q { padding: 6px 12px; } .gp-next { padding-top: 6px; gap: 5px; } #cardsRoot .gp-t { min-height: 50px; } .gp-t img { width: 42px; height: 42px; } }   /* (a smaller iPad: all of the page at once) */
+    @media (max-width: 800px) and (max-height: 1060px) { .rp { padding: 9px 12px; gap: 6px; } .rp .rp-co { gap: 6px; } #cardsRoot .rp .rp-c { min-height: 46px; padding: 5px 10px; } .rp .rp-pg { gap: 6px; } .rp .rp-q { padding: 6px 9px; } }
+    @media (max-width: 900px) { .rp .rp-ph { flex-wrap: wrap; gap: 6px 12px; } .rp .rp-pg { padding: 11px 12px; } .rp .rp-q { grid-template-columns: 26px minmax(0, 1fr) 84px 46px; gap: 8px; padding: 9px; } #cardsRoot .rp .gp-t { flex-direction: column; text-align: center; gap: 4px; padding: 5px; } .rp-co { grid-template-columns: repeat(2, minmax(0, 1fr)); } }   /* (upright: no company's name cut off) */
     @keyframes repIn { from { opacity: 0; transform: translate(-50%, -14px); } } @media (prefers-reduced-motion: reduce) { #repNews { animation: none; } }
+    #cardsRoot .gs-gearsay { margin: 2px 0 8px; padding: 8px 12px; border-radius: 8px; background: rgba(255, 233, 92, 0.12); color: #ffe95c; font: 600 13px/1.3 var(--gl-ff, sans-serif); letter-spacing: 0.02em; }
     #cardsRoot .gs-off { margin-left: 5px; font-size: 0.78em; font-weight: 700; color: #0b5a31; } #cardsRoot .gs-move.rep { color: #8dffb9; }
     #cardsRoot.cd-gdeck .gd-split { flex: 1; min-height: 0; display: flex; gap: 12px; }
     #cardsRoot.cd-gdeck .gd-split > .gs-pane { min-height: 0; display: flex; flex-direction: column; padding: 14px 14px 12px; }
@@ -5790,13 +5871,14 @@ function _showError(msg) {
 // an old cached js/config.js ("Attempted to assign to readonly property").
 // Change this, the ?v= on every script tag and BUILD_VERSION in js/config.js
 // together (tests/boot.js checks they agree): `node tools/stamp.js <build>`.
-window.__PAGE_BUILD = "2026-12-29aa";
+window.__PAGE_BUILD = "2027-01-01l";
 window.__bootFailed = [];
 window.addEventListener("error", function (e) {
     var t = e && e.target;
     if (t && t.tagName === "SCRIPT" && t.src) window.__bootFailed.push(t.src.replace(/^.*\/(js\/)/, "$1"));
 }, true);
 window.onerror = function(msg, src, line, col, err) {
+    if (/^ResizeObserver loop/.test(String(msg))) return;   // (the browser saying a size is told a frame later: nothing of the game's failed)
     // A file that does not parse (or will not run at all) is a boot failure too.
     if (!window.__bootDone && src && /\/js\//.test(src) && /SyntaxError/.test(String(msg))) window.__bootFailed.push(src.replace(/^.*\/(js\/)/, "$1") + " (" + msg + ")");
     _showError("CRASH\n\n" + msg + "\nLine:" + line + (src ? "  " + src.replace(/^.*\/(js\/)/, "$1") : "") +
@@ -5826,150 +5908,159 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 </script>
 
 <!-- Game scripts — load order matters (globals first, logic last) -->
-<script src="js/config.js?v=2026-12-29aa"></script>
-<script src="js/imgmap.js?v=2026-12-29aa"></script>
-<script src="js/icons.js?v=2026-12-29aa"></script>
-<script src="js/uikit.js?v=2026-12-29aa"></script>
-<script src="js/sfx.js?v=2026-12-29aa"></script>
-<script src="js/traits.js?v=2026-12-29aa"></script>
-<script src="js/elements.js?v=2026-12-29aa"></script>
-<script src="js/damage.js?v=2026-12-29aa"></script>
-<script src="js/combat.js?v=2026-12-29aa"></script>
-<script src="js/species.js?v=2026-12-29aa"></script>
-<script src="js/levels.js?v=2026-12-29aa"></script>
-<script src="js/status.js?v=2026-12-29aa"></script>
-<script src="js/helpers.js?v=2026-12-29aa"></script>
-<script src="js/abilities.js?v=2026-12-29aa"></script>
-<script src="js/commands.js?v=2026-12-29aa"></script>
-<script src="js/npc.js?v=2026-12-29aa"></script>
-<script src="js/formation.js?v=2026-12-29aa"></script>
-<script src="js/draw.js?v=2026-12-29aa"></script>
-<script src="js/settings.js?v=2026-12-29aa"></script>
-<script src="js/drops.js?v=2026-12-29aa"></script>
-<script src="js/recruit.js?v=2026-12-29aa"></script>
-<script src="js/bonds.js?v=2026-12-29aa"></script>
-<script src="js/evopack.js?v=2026-12-29aa"></script>
-<script src="js/evolution.js?v=2026-12-29aa"></script>
-<script src="js/cardicons.js?v=2026-12-29aa"></script>
-<script src="js/cardface.js?v=2026-12-29aa"></script>
-<script src="js/cardmakers.js?v=2026-12-29aa"></script>
-<script src="js/formcards.js?v=2026-12-29aa"></script>
-<script src="js/reputation.js?v=2026-12-29aa"></script>
-<script src="js/cardorb.js?v=2026-12-29aa"></script>
-<script src="js/cards.js?v=2026-12-29aa"></script>
-<script src="js/energy.js?v=2026-12-29aa"></script>
-<script src="js/decks.js?v=2026-12-29aa"></script>
-<script src="js/cardmarket.js?v=2026-12-29aa"></script>
-<script src="js/golemstone.js?v=2026-12-29aa"></script>
-<script src="js/cardart.js?v=2026-12-29aa"></script>
-<script src="js/hdsprites.js?v=2026-12-29aa"></script>
-<script src="js/fx3d.js?v=2026-12-29aa"></script>
-<script src="js/firebombs.js?v=2026-12-29aa"></script>
-<script src="js/hazards.js?v=2026-12-29aa"></script>
-<script src="js/moves.js?v=2026-12-29aa"></script>
-<script src="js/hudgems.js?v=2026-12-29aa"></script>
-<script src="js/commandcenter.js?v=2026-12-29aa"></script>
-<script src="js/energygem.js?v=2026-12-29aa"></script>
-<script src="js/packopen.js?v=2026-12-29aa"></script>
-<script src="js/cardsui.js?v=2026-12-29aa"></script>
-<script src="js/dicecore.js?v=2026-12-29aa"></script>
-<script src="js/dicekits.js?v=2026-12-29aa"></script>
-<script src="js/diceroll.js?v=2026-12-29aa"></script>
-<script src="js/unitinfo.js?v=2026-12-29aa"></script>
-<script src="js/infodex.js?v=2026-12-29aa"></script>
-<script src="js/classes.js?v=2026-12-29aa"></script>
-<script src="js/playergear.js?v=2026-12-29aa"></script>
-<script src="js/inventory.js?v=2026-12-29aa"></script>
-<script src="js/weapons.js?v=2026-12-29aa"></script>
-<script src="js/redeem.js?v=2026-12-29aa"></script>
-<script src="js/serum.js?v=2026-12-29aa"></script>
-<script src="js/potion.js?v=2026-12-29aa"></script>
-<script src="js/playercombat.js?v=2026-12-29aa"></script>
-<script src="js/battleview.js?v=2026-12-29aa"></script>
-<script src="js/cardbattle.js?v=2026-12-29aa"></script>
-<script src="js/cardshapes.js?v=2026-12-29aa"></script>
-<script src="js/cardults.js?v=2026-12-29aa"></script>
-<script src="js/cardburn.js?v=2026-12-29aa"></script>
-<script src="js/cardbudget.js?v=2026-12-29aa"></script>
-<script src="js/habits.js?v=2026-12-29aa"></script>
-<script src="js/forge.js?v=2026-12-29aa"></script>
-<script src="js/smokebomb.js?v=2026-12-29aa"></script>
-<script src="js/techsecond.js?v=2026-12-29aa"></script>
-<script src="js/groundmoves.js?v=2026-12-29aa"></script>
-<script src="js/rockmoves.js?v=2026-12-29aa"></script>
-<script src="js/metalmoves.js?v=2026-12-29aa"></script>
-<script src="js/passives.js?v=2026-12-29aa"></script>
-<script src="js/battlestage.js?v=2026-12-29aa"></script>
-<script src="js/cubeoptions.js?v=2026-12-29aa"></script>
-<script src="js/battleformations.js?v=2026-12-29aa"></script>
-<script src="js/cardfan.js?v=2026-12-29aa"></script>
-<script src="js/attackguess.js?v=2026-12-29aa"></script>
-<script src="js/battleui.js?v=2026-12-29aa"></script>
-<script src="js/cardinfo.js?v=2026-12-29aa"></script>
-<script src="js/effectmarks.js?v=2026-12-29aa"></script>
-<script src="js/coreframes.js?v=2026-12-29aa"></script>
-<script src="js/corehud.js?v=2026-12-29aa"></script>
-<script src="js/technomancer.js?v=2026-12-29aa"></script>
-<script src="js/playercards.js?v=2026-12-29aa"></script>
-<script src="js/stations.js?v=2026-12-29aa"></script>
-<script src="js/casino.js?v=2026-12-29aa"></script>
-<script src="js/holdem.js?v=2026-12-29aa"></script>
-<script src="js/facilityportals.js?v=2026-12-29aa"></script>
-<script src="js/tutorial.js?v=2026-12-29aa"></script>
-<script src="js/dialogue.js?v=2026-12-29aa"></script>
-<script src="js/questbox.js?v=2026-12-29aa"></script>
-<script src="js/sewerdungeonmap.js?v=2026-12-29aa"></script>
-<script src="js/hexfloormap.js?v=2026-12-29aa"></script>
-<script src="js/facilitymap.js?v=2026-12-29aa"></script>
-<script src="js/facilitygrow.js?v=2026-12-29aa"></script>
-<script src="js/facility.js?v=2026-12-29aa"></script>
-<script src="js/attract.js?v=2026-12-29aa"></script>
-<script src="js/facilitysave.js?v=2026-12-29aa"></script>
-<script src="js/facilityplay.js?v=2026-12-29aa"></script>
-<script src="js/facilitydecor.js?v=2026-12-29aa"></script>
-<script src="js/chests.js?v=2026-12-29aa"></script>
-<script src="js/circuit.js?v=2026-12-29aa"></script>
-<script src="js/circuitcards.js?v=2026-12-29aa"></script>
-<script src="js/circuittalk.js?v=2026-12-29aa"></script>
-<script src="js/circuittutorial.js?v=2026-12-29aa"></script>
-<script src="js/clinic.js?v=2026-12-29aa"></script>
-<script src="js/mudpup.js?v=2026-12-29aa"></script>
-<script src="js/league.js?v=2026-12-29aa"></script>
-<script src="js/norefunds.js?v=2026-12-29aa"></script>
-<script src="js/propatlas.js?v=2026-12-29aa"></script>
-<script src="js/propsprites.js?v=2026-12-29aa"></script>
-<script src="js/caveatlas.js?v=2026-12-29aa"></script>
-<script src="js/caverubble.js?v=2026-12-29aa"></script>
-<script src="js/cavewalls.js?v=2026-12-29aa"></script>
-<script src="js/facilitystyle.js?v=2026-12-29aa"></script>
-<script src="js/facilitystyleall.js?v=2026-12-29aa"></script>
-<script src="js/facilitysewers.js?v=2026-12-29aa"></script>
-<script src="js/facilitynet.js?v=2026-12-29aa"></script>
-<script src="js/crystalpower.js?v=2026-12-29aa"></script>
-<script src="js/breeding.js?v=2026-12-29aa"></script>
-<script src="js/party.js?v=2026-12-29aa"></script>
-<script src="js/squadfly.js?v=2026-12-29aa"></script>
-<script src="js/techabilities.js?v=2026-12-29aa"></script>
-<script src="js/fluxmove.js?v=2026-12-29aa"></script>
-<script src="js/fluxlab.js?v=2026-12-29aa"></script>
-<script src="js/testchamber.js?v=2026-12-29aa"></script>
-<script src="js/showcase.js?v=2026-12-29aa"></script>
-<script src="js/puzzles.js?v=2026-12-29aa"></script>
-<script src="js/quests.js?v=2026-12-29aa"></script>
-<script src="js/conversion.js?v=2026-12-29aa"></script>
-<script src="js/sidequest.js?v=2026-12-29aa"></script>
-<script src="js/facilitytutorial.js?v=2026-12-29aa"></script>
-<script src="js/gunfire.js?v=2026-12-29aa"></script>
-<script src="js/targeting.js?v=2026-12-29aa"></script>
-<script src="js/toolbox.js?v=2026-12-29aa"></script>
-<script src="js/mixtool.js?v=2026-12-29aa"></script>
-<script src="js/radialmenu.js?v=2026-12-29aa"></script>
-<script src="js/input.js?v=2026-12-29aa"></script>
-<script src="js/game.js?v=2026-12-29aa"></script>
-<script src="js/view3d.js?v=2026-12-29aa"></script>
-<script src="js/evolveroom.js?v=2026-12-29aa"></script>
-<script src="js/music.js?v=2026-12-29aa"></script>
-<script src="js/title.js?v=2026-12-29aa"></script>
+<script src="js/config.js?v=2027-01-01l"></script>
+<script src="js/imgmap.js?v=2027-01-01l"></script>
+<script src="js/icons.js?v=2027-01-01l"></script>
+<script src="js/uikit.js?v=2027-01-01l"></script>
+<script src="js/sfx.js?v=2027-01-01l"></script>
+<script src="js/traits.js?v=2027-01-01l"></script>
+<script src="js/elements.js?v=2027-01-01l"></script>
+<script src="js/damage.js?v=2027-01-01l"></script>
+<script src="js/combat.js?v=2027-01-01l"></script>
+<script src="js/species.js?v=2027-01-01l"></script>
+<script src="js/levels.js?v=2027-01-01l"></script>
+<script src="js/status.js?v=2027-01-01l"></script>
+<script src="js/helpers.js?v=2027-01-01l"></script>
+<script src="js/abilities.js?v=2027-01-01l"></script>
+<script src="js/commands.js?v=2027-01-01l"></script>
+<script src="js/npc.js?v=2027-01-01l"></script>
+<script src="js/formation.js?v=2027-01-01l"></script>
+<script src="js/draw.js?v=2027-01-01l"></script>
+<script src="js/settings.js?v=2027-01-01l"></script>
+<script src="js/drops.js?v=2027-01-01l"></script>
+<script src="js/recruit.js?v=2027-01-01l"></script>
+<script src="js/bonds.js?v=2027-01-01l"></script>
+<script src="js/evopack.js?v=2027-01-01l"></script>
+<script src="js/evolution.js?v=2027-01-01l"></script>
+<script src="js/cardicons.js?v=2027-01-01l"></script>
+<script src="js/cardface.js?v=2027-01-01l"></script>
+<script src="js/cardmakers.js?v=2027-01-01l"></script>
+<script src="js/formcards.js?v=2027-01-01l"></script>
+<script src="js/reputation.js?v=2027-01-01l"></script>
+<script src="js/gear.js?v=2027-01-01l"></script>
+<script src="js/cardorb.js?v=2027-01-01l"></script>
+<script src="js/cards.js?v=2027-01-01l"></script>
+<script src="js/energy.js?v=2027-01-01l"></script>
+<script src="js/decks.js?v=2027-01-01l"></script>
+<script src="js/cardratings.js?v=2027-01-01l"></script>
+<script src="js/cardmarket.js?v=2027-01-01l"></script>
+<script src="js/golemstone.js?v=2027-01-01l"></script>
+<script src="js/cardart.js?v=2027-01-01l"></script>
+<script src="js/hdsprites.js?v=2027-01-01l"></script>
+<script src="js/fx3d.js?v=2027-01-01l"></script>
+<script src="js/firebombs.js?v=2027-01-01l"></script>
+<script src="js/hazards.js?v=2027-01-01l"></script>
+<script src="js/moves.js?v=2027-01-01l"></script>
+<script src="js/hudgems.js?v=2027-01-01l"></script>
+<script src="js/commandcenter.js?v=2027-01-01l"></script>
+<script src="js/energygem.js?v=2027-01-01l"></script>
+<script src="js/packopen.js?v=2027-01-01l"></script>
+<script src="js/newcards.js?v=2027-01-01l"></script>
+<script src="js/cardsui.js?v=2027-01-01l"></script>
+<script src="js/dicecore.js?v=2027-01-01l"></script>
+<script src="js/dicekits.js?v=2027-01-01l"></script>
+<script src="js/diceroll.js?v=2027-01-01l"></script>
+<script src="js/unitinfo.js?v=2027-01-01l"></script>
+<script src="js/infodex.js?v=2027-01-01l"></script>
+<script src="js/classes.js?v=2027-01-01l"></script>
+<script src="js/playergear.js?v=2027-01-01l"></script>
+<script src="js/inventory.js?v=2027-01-01l"></script>
+<script src="js/weapons.js?v=2027-01-01l"></script>
+<script src="js/redeem.js?v=2027-01-01l"></script>
+<script src="js/serum.js?v=2027-01-01l"></script>
+<script src="js/potion.js?v=2027-01-01l"></script>
+<script src="js/playercombat.js?v=2027-01-01l"></script>
+<script src="js/battleview.js?v=2027-01-01l"></script>
+<script src="js/cardbattle.js?v=2027-01-01l"></script>
+<script src="js/cardshapes.js?v=2027-01-01l"></script>
+<script src="js/cardults.js?v=2027-01-01l"></script>
+<script src="js/cardburn.js?v=2027-01-01l"></script>
+<script src="js/cardbudget.js?v=2027-01-01l"></script>
+<script src="js/habits.js?v=2027-01-01l"></script>
+<script src="js/forge.js?v=2027-01-01l"></script>
+<script src="js/smokebomb.js?v=2027-01-01l"></script>
+<script src="js/setupphase.js?v=2027-01-01l"></script>
+<script src="js/montage.js?v=2027-01-01l"></script>
+<script src="js/cardscene.js?v=2027-01-01l"></script>
+<script src="js/cardplay.js?v=2027-01-01l"></script>
+<script src="js/gearpieces.js?v=2027-01-01l"></script>
+<script src="js/loadedenergy.js?v=2027-01-01l"></script>
+<script src="js/techsecond.js?v=2027-01-01l"></script>
+<script src="js/groundmoves.js?v=2027-01-01l"></script>
+<script src="js/rockmoves.js?v=2027-01-01l"></script>
+<script src="js/metalmoves.js?v=2027-01-01l"></script>
+<script src="js/passives.js?v=2027-01-01l"></script>
+<script src="js/battlestage.js?v=2027-01-01l"></script>
+<script src="js/cubeoptions.js?v=2027-01-01l"></script>
+<script src="js/battleformations.js?v=2027-01-01l"></script>
+<script src="js/cardfan.js?v=2027-01-01l"></script>
+<script src="js/attackguess.js?v=2027-01-01l"></script>
+<script src="js/battleui.js?v=2027-01-01l"></script>
+<script src="js/cardinfo.js?v=2027-01-01l"></script>
+<script src="js/effectmarks.js?v=2027-01-01l"></script>
+<script src="js/coreframes.js?v=2027-01-01l"></script>
+<script src="js/corehud.js?v=2027-01-01l"></script>
+<script src="js/technomancer.js?v=2027-01-01l"></script>
+<script src="js/playercards.js?v=2027-01-01l"></script>
+<script src="js/stations.js?v=2027-01-01l"></script>
+<script src="js/casino.js?v=2027-01-01l"></script>
+<script src="js/holdem.js?v=2027-01-01l"></script>
+<script src="js/facilityportals.js?v=2027-01-01l"></script>
+<script src="js/tutorial.js?v=2027-01-01l"></script>
+<script src="js/dialogue.js?v=2027-01-01l"></script>
+<script src="js/questbox.js?v=2027-01-01l"></script>
+<script src="js/sewerdungeonmap.js?v=2027-01-01l"></script>
+<script src="js/hexfloormap.js?v=2027-01-01l"></script>
+<script src="js/facilitymap.js?v=2027-01-01l"></script>
+<script src="js/facilitygrow.js?v=2027-01-01l"></script>
+<script src="js/facility.js?v=2027-01-01l"></script>
+<script src="js/attract.js?v=2027-01-01l"></script>
+<script src="js/facilitysave.js?v=2027-01-01l"></script>
+<script src="js/facilityplay.js?v=2027-01-01l"></script>
+<script src="js/facilitydecor.js?v=2027-01-01l"></script>
+<script src="js/chests.js?v=2027-01-01l"></script>
+<script src="js/circuit.js?v=2027-01-01l"></script>
+<script src="js/circuitcards.js?v=2027-01-01l"></script>
+<script src="js/circuittalk.js?v=2027-01-01l"></script>
+<script src="js/circuittutorial.js?v=2027-01-01l"></script>
+<script src="js/clinic.js?v=2027-01-01l"></script>
+<script src="js/mudpup.js?v=2027-01-01l"></script>
+<script src="js/league.js?v=2027-01-01l"></script>
+<script src="js/norefunds.js?v=2027-01-01l"></script>
+<script src="js/propatlas.js?v=2027-01-01l"></script>
+<script src="js/propsprites.js?v=2027-01-01l"></script>
+<script src="js/caveatlas.js?v=2027-01-01l"></script>
+<script src="js/caverubble.js?v=2027-01-01l"></script>
+<script src="js/cavewalls.js?v=2027-01-01l"></script>
+<script src="js/facilitystyle.js?v=2027-01-01l"></script>
+<script src="js/facilitystyleall.js?v=2027-01-01l"></script>
+<script src="js/facilitysewers.js?v=2027-01-01l"></script>
+<script src="js/facilitynet.js?v=2027-01-01l"></script>
+<script src="js/crystalpower.js?v=2027-01-01l"></script>
+<script src="js/breeding.js?v=2027-01-01l"></script>
+<script src="js/party.js?v=2027-01-01l"></script>
+<script src="js/squadfly.js?v=2027-01-01l"></script>
+<script src="js/techabilities.js?v=2027-01-01l"></script>
+<script src="js/fluxmove.js?v=2027-01-01l"></script>
+<script src="js/fluxlab.js?v=2027-01-01l"></script>
+<script src="js/testchamber.js?v=2027-01-01l"></script>
+<script src="js/showcase.js?v=2027-01-01l"></script>
+<script src="js/puzzles.js?v=2027-01-01l"></script>
+<script src="js/quests.js?v=2027-01-01l"></script>
+<script src="js/conversion.js?v=2027-01-01l"></script>
+<script src="js/sidequest.js?v=2027-01-01l"></script>
+<script src="js/facilitytutorial.js?v=2027-01-01l"></script>
+<script src="js/gunfire.js?v=2027-01-01l"></script>
+<script src="js/targeting.js?v=2027-01-01l"></script>
+<script src="js/toolbox.js?v=2027-01-01l"></script>
+<script src="js/mixtool.js?v=2027-01-01l"></script>
+<script src="js/radialmenu.js?v=2027-01-01l"></script>
+<script src="js/input.js?v=2027-01-01l"></script>
+<script src="js/game.js?v=2027-01-01l"></script>
+<script src="js/view3d.js?v=2027-01-01l"></script>
+<script src="js/evolveroom.js?v=2027-01-01l"></script>
+<script src="js/music.js?v=2027-01-01l"></script>
+<script src="js/title.js?v=2027-01-01l"></script>
 <script>
 // ── BOOT CHECK ────────────────────────────────────────────
 // Every file above must have arrived and run before init.js starts the game.
@@ -5979,7 +6070,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 (function () {
     var need = { "js/config.js": "ELEMENTS", "js/icons.js": "iconSVG", "js/uikit.js": "uiWrap", "js/species.js": "FOLLOWER_TYPES", "js/recruit.js": "recruitFollower", "js/elements.js": "getElementMultiplier", "js/damage.js": "dmgApply",
                  "js/commands.js": "openInfoPanel", "js/draw.js": "drawNPC", "js/view3d.js": "VIEW3D", "js/evolveroom.js": "EVOROOM", "js/music.js": "MUSIC", "js/title.js": "TITLE", "js/levels.js": "levelFactor", "js/evopack.js": "EVO_PACK", "js/evolution.js": "evolutionTick",
-                 "js/battleview.js": "BATTLE_VIEW", "js/cardbattle.js": "CARD_BATTLE", "js/passives.js": "FORM_PASSIVES", "js/attackguess.js": "ATTACK_GUESS", "js/cardshapes.js": "CARD_SHAPES", "js/cardburn.js": "CARD_WAYS", "js/habits.js": "HABITS", "js/forge.js": "FORGE", "js/smokebomb.js": "SMOKE_BOMB", "js/battlestage.js": "BATTLE_STAGE", "js/effectmarks.js": "FX_MARKS", "js/cardults.js": "CARD_ULTS", "js/sewerdungeonmap.js": "SEWER_DUNGEON_MAP", "js/hexfloormap.js": "HEX_FLOOR_MAP", "js/redeem.js": "redeemTry", "js/commandcenter.js": "ccOpen", "js/cards.js": "EQUIP", "js/reputation.js": "REP", "js/energy.js": "ENERGY", "js/energygem.js": "ENERGY_WORLD", "js/cardart.js": "CARD_ART", "js/fx3d.js": "FX3D", "js/caveatlas.js": "CAVE_ATLAS", "js/caverubble.js": "CAVE_RUBBLE", "js/cavewalls.js": "caveWallDraw", "js/packopen.js": "PACK_OPEN", "js/cardsui.js": "cardsOpen", "js/infodex.js": "infoEntries", "js/classes.js": "CLASSES", "js/inventory.js": "invToggle", "js/weapons.js": "WEAPONS", "js/serum.js": "SERUM", "js/playercombat.js": "PLAYER_COMBAT", "js/technomancer.js": "TECHNO", "js/playercards.js": "playerRoundHit",
+                 "js/newcards.js": "NEW_CARDS", "js/battleview.js": "BATTLE_VIEW", "js/cardbattle.js": "CARD_BATTLE", "js/passives.js": "FORM_PASSIVES", "js/attackguess.js": "ATTACK_GUESS", "js/cardshapes.js": "CARD_SHAPES", "js/cardburn.js": "CARD_WAYS", "js/habits.js": "HABITS", "js/forge.js": "FORGE", "js/smokebomb.js": "SMOKE_BOMB", "js/gearpieces.js": "GEAR_PIECES", "js/setupphase.js": "SETUP", "js/montage.js": "MONTAGE", "js/cardscene.js": "CARD_SCENE", "js/cardplay.js": "CARD_PLAY", "js/loadedenergy.js": "LOADED_ENERGY", "js/cardratings.js": "CARD_RATING_START", "js/battlestage.js": "BATTLE_STAGE", "js/effectmarks.js": "FX_MARKS", "js/cardults.js": "CARD_ULTS", "js/sewerdungeonmap.js": "SEWER_DUNGEON_MAP", "js/hexfloormap.js": "HEX_FLOOR_MAP", "js/redeem.js": "redeemTry", "js/commandcenter.js": "ccOpen", "js/cards.js": "EQUIP", "js/reputation.js": "REP", "js/gear.js": "GEAR_PICK", "js/energy.js": "ENERGY", "js/energygem.js": "ENERGY_WORLD", "js/cardart.js": "CARD_ART", "js/fx3d.js": "FX3D", "js/caveatlas.js": "CAVE_ATLAS", "js/caverubble.js": "CAVE_RUBBLE", "js/cavewalls.js": "caveWallDraw", "js/packopen.js": "PACK_OPEN", "js/cardsui.js": "cardsOpen", "js/infodex.js": "infoEntries", "js/classes.js": "CLASSES", "js/inventory.js": "invToggle", "js/weapons.js": "WEAPONS", "js/serum.js": "SERUM", "js/playercombat.js": "PLAYER_COMBAT", "js/technomancer.js": "TECHNO", "js/playercards.js": "playerRoundHit",
                  "js/chests.js": "CHESTS", "js/conversion.js": "convertOpen", "js/stations.js": "facilityStationsStart", "js/casino.js": "bjDeal", "js/holdem.js": "heOpenTable", "js/tutorial.js": "TUT", "js/dialogue.js": "DIALOGUE", "js/questbox.js": "QUESTBOX", "js/facilitymap.js": "FACILITY_MAP", "js/facility.js": "facilityValidate", "js/facilityplay.js": "facilityPlayStart",
                  "js/facilitynet.js": "facilityNetState", "js/crystalpower.js": "CRYSTAL_POWER", "js/party.js": "PARTY", "js/techabilities.js": "TECH_AB", "js/fluxmove.js": "FLUX", "js/fluxlab.js": "FLUX_LAB", "js/circuit.js": "CIRCUIT", "js/circuittutorial.js": "CIRCUIT_TUTORIAL", "js/mudpup.js": "MUDPUP", "js/league.js": "LEAGUE", "js/clinic.js": "CLINIC", "js/norefunds.js": "NOREFUNDS", "js/testchamber.js": "TEST_CHAMBER", "js/showcase.js": "SHOWCASE", "js/puzzles.js": "PUZZLES", "js/quests.js": "QUEST_PURIFY", "js/potion.js": "POTION", "js/sidequest.js": "SIDEQUEST", "js/breeding.js": "BREED", "js/mixtool.js": "mixToolRender", "js/targeting.js": "TARGET", "js/game.js": "render" };
     var missing = (window.__bootFailed || []).slice();
@@ -6024,7 +6115,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
     document.body.appendChild(d);
 })();
 </script>
-<script src="js/init.js?v=2026-12-29aa"></script>
+<script src="js/init.js?v=2027-01-01l"></script>
 
 </body>
 </html>

@@ -250,3 +250,46 @@ The drafts (2026-11-11) were made in the real game in a test browser. The look w
 - Then the first drafts. The owner added objects becoming invisible in the battle phase, and chose from options: only those that hide a fighter, still counting, with a faint outline. The zoom was approved as drafted.
 - Decision record: `DECISION-LOG.md`, "The battle look".
 - 2026-12-12 (build `2026-11-17kf`): the owner, of a picture of this look: "I want this in the players game", "It's the text and health bars". The card battles in the 3D view now draw its floor bar (with the level and the element's tag), its number faces and its floor words, through the same functions (`js/battleview.js` `battleFloorBar`, `battleFloorText`): `CARD-BATTLES.md` §2.93.
+
+- 2027-01-01: the montage and the blows (§13).
+
+## 13. The montage, and blows that read (the owner, 2027-01-01; **Implemented**, build `2027-01-01e`, to main on the owner's "Push", 2027-01-01)
+
+**The owner:** "a new Yu-Gi-Oh! style montage style zoom in on the creature and the cards that they play and then how it zooms in on the creature buffed now with the cards and with the card in the background and then it goes into the normal battle screen with an inflection on the attacks we might need to increase that style on the attacks so that readable in the battlefield".
+
+**Answered (question boxes):** when, **"Only the biggest plays"**: Ultimates, SETUP cards (`INSTINCT-BATTLES.md` §9.52) and attacks their cards make hit for double or more; **"About 2 seconds"**, a tap skips it; **"Yes, both sides"**; and for the attacks all four: **"Freeze when it hits", "Bigger attack effects", "Dim everything else", "Glow from its cards"**.
+
+**The montage** (`js/montage.js`): the creature stands large, its cards slam down beside it one after another (four at most), then the picture goes close to the creature with its biggest card as the wall behind, the play's name and, for a boost, its "×6 DAMAGE"; a flash, and the battle goes on. Yours stands at the left, an enemy's is mirrored.
+- **The battle stands still under it:** `gameLoop` asks `battleHolds` and steps nothing. So no rule, timer or roll changes.
+- **The creature is the game's own 3D one,** drawn by the view's own renderer, cut out of its room (`view3d/core.js` `cutDraw`), the canvas lifted over the cards. No second 3D picture is made, for an iPad's memory.
+- Not shown while you skip the play-out, nor with the device's reduced motion on. `?montage=off` turns all of this section off.
+
+**The blows:**
+- **Freeze:** the game stops 75 to 205 ms as a blow lands, longer for a bigger one, with a shake; three times a turn at most.
+- **Bigger effects** (`view3d/impacts.js`): a burst on the struck body in the attack's element colour, its shape its kind of damage (two cuts for SLASHING, a lance for PIERCING, rings and shards for CRUSHING, bolts for electric, spikes for ice...), its size the share of health it took. Drawn as solid ink with a dark edge: light added to the lab's pale floor is only white.
+- **Dim:** the rest of the field is darker and greyer while an attack plays; the attacker and its target stay lit.
+- **Glow:** a creature with a card on its attack wears a tall aura from the play-out's start until its blow lands, either side's. Nothing of it while you plan, so an enemy's cards stay unseen.
+
+**The agent's, provisional:** every time, size and colour (`MONTAGE`, `HIT_STOP`, `BATTLE_SPOT`). **Tests:** `tests/montage.js`, in real battles and in a real browser. **Not known:** how smooth it is on a real iPad.
+
+## 14. A card played, and who plays it (the owner, 2027-01-01; **Implemented**, build `2027-01-01i`, to main on the owner's "It looks great, dude just go ahead and push that")
+
+**The owner:** "reminiscent of Yu-Gi-Oh! [...] the card flashes behind the robot and the robot does like an animation"; of the player, "he like kind of elevates and then angles his tentacles at the camera and shifts back to a head forward stance instead of a neutral", "the tentacles like really fester". Of the first draft: "His face looks really weird and goofy. The orientation is not right kind of wanna show like the under carriage [...] the tentacles need to keep their sort of shape and they just need to move faster". Of the second: "It looks great".
+
+**Answered (question boxes):** who, **"You and every rival"**; which cards, **"Keep the rules, show it for all"**: SETUP cards, TEAM cards and ACTION cards; how long, **"make them play until tap anywhere"**.
+
+**What is built** (`js/cardplay.js`; `view3d/gameview.js` `actor`): whoever played the card rises, cut out of the room as the montage's creature is (§13); its card flashes up behind, with its name; it holds, alive, until a tap anywhere; then it swings forward as the card flies past, a flash, and the battle goes on.
+- **The player** tips back so his underside and three wires face you, his own two dashes on his screen; the wires keep their shape, their clock five times as fast. From his first card of a battle on he stands **head forward** in the field.
+- **The rivals** each have a pose of their own (`CARD_PLAY_POSE`).
+- **It takes the place of the creature's montage for a SETUP card** (§13); Ultimates and attacks of double or more keep theirs. A battle with no robot to show (the big MUD PUP's) keeps the creature's montage for a SETUP card.
+- **No rule changes:** the game stands still under it. Not shown while a round is skipped, nor with reduced motion on; `?montage=off` turns it off.
+
+**The agent's, provisional:** every time, angle and size, and all eleven rivals' poses. Only the style is a nod: no name, mark, frame or character of another game is used. **Tests:** `tests/cardplay.js`. **Not known:** how smooth it is on a real iPad; whether a tap for every ACTION card of a long battle is too many.
+
+### 14a. The scene behind it (the owner, 2027-01-01; **Implemented**, build `2027-01-01l`, to main on the owner's "Build them all")
+
+**The owner:** "we're gonna have different backgrounds that will be associated with the different elements or the different types of play style". Of seventeen drafts (a question box): **"Build them all"**; of a card with both an element and a play style: **"Mix the two"**.
+
+**What is built** (`js/cardscene.js`): the card's **element is the scene** (FIRE flames, ELECTRIC bolts, ICE spikes, TOXIC slime, FLUX a tunnel, CORE hexes, BLOOM blossom, WATER waves, GROUND cracked layers, ROCK slabs, METAL plates) and its **play style is what moves over it** (ATTACK streaks, BLOCK rings, MOVE chevrons, HARVEST gold hexes, HEAL crosses, STATUS drops and swirls, SUPPLY arrows, TEAM confetti). No element: the play style's own scene (ATTACK cuts, BLOCK shields, HARVEST wheat, HEAL a pulse line, SUPPLY cards, TEAM a stadium). No play style (most RESONANCE cards): the element's own pieces (embers, bubbles, petals). A card of two play styles moves its first. A rival's is mirrored.
+- Drawn by code, no picture to fetch: a scene is painted once as the card is played, its pieces once, slid or turned each frame. The card's flash waits up to 0.9 s for the card's own picture to arrive.
+- **The agent's, provisional:** every drawing as the owner saw it, its speeds, and MOVE's and STATUS's pieces, drawn after the drafts (every MOVE or STATUS card has an element, so neither has a scene of its own). **Tests:** `tests/cardplay.js`.

@@ -219,6 +219,10 @@ const CARD_INFO_TACTIC = {
     overclock:     ["Walking nearer to an enemy earns Instinct, for each follower that does.", "In the first round, to reach them", "Everyone is in reach already"],
     blast_shield:  ["Every enemy Secondary counts as a spread attack. Earthquakes too.", "Your squad stands close together", "They have energy only for basic hits"],
     for_the_fallen:["With two lost, your last follower does +50% this round.", "The last one stands with a big attack", "Everyone still stands: it cannot be played"],
+    snooze_button: ["When it wakes, spend that energy on a big move, or harvest it into your bank for the others.", "It cannot reach anyone this round", "You need it to block or strike in two rounds"],
+    brownout:      ["Harvest it: drag that energy into your bank and let the others hit with it.", "It is blocking, healing or moving, not attacking", "It is your main attacker this round"],
+    plasma_drive:  ["Harvest it: drag that energy into your bank for the others. It cannot take its last health.", "It is healthy, or a healer stands near", "It is hurt and enemies can reach it"],
+    running_tab:   ["Harvest it: drag that energy into your bank. The 4th one gives 4 energy for 20% of its health.", "Your deck holds several of them", "You have only one"],
     overdraft:     ["Those 2 energy come now and are paid back 1 at a time.", "2 energy now wins the round", "You are in no hurry"],
     pace_trade:    ["The one that sets up can go before the one that pays off.", "A slow one should strike first", "The order does not matter"],
     shoulder_to_shoulder: ["It lifts all three at once when they stand in a bunch.", "All of yours stand side by side", "Enemies are about to use spread attacks"],
@@ -330,6 +334,24 @@ const _CI_WORN = {
     full_tank: ["Its starting energy cannot go to your bank. Spend it fast: the extra damage goes with it.", "A follower that attacks at once", "One that saves up"],
     sapper: ["Its hit is still blocked, but the next one lands in full.", "A fast opener", "One that attacks last"],
     shield_bash: ["Each enemy pushed is +1 Instinct.", "Your front blocker", "One that never BLOCKS"],
+    long_stride: ["A walk of 2 hexes or more earns more Instinct.", "Brawlers that start far away", "One that never MOVES"],
+    sure_footing: ["It keeps its place even when a big hit lands.", "Your front blocker", ""],
+    relay: ["The step is free: the ally still has its whole turn.", "A fast mover, first in the order", "One that acts last"],
+    running_start: ["It waits for the next attack, this round or a later one.", "One that MOVES one round and strikes the next", "Mages who stay put"],
+    hard_to_find: ["It counts against attacks aimed at it alone, not ones that hit many.", "Fast followers: they are hidden sooner", "One that never MOVES"],
+    return_receipt: ["Your best MODIFY card, twice.", "Your strongest attacker", "Cards that are BURNED: they do not come back"],
+    bodyguard: ["It has to stand beside the ally as the hit lands.", "A tough follower next to a fragile one", "One that fights alone"],
+    return_to_sender: ["The sender gets it for just as long.", "Whoever is attacked first", ""],
+    no_show: ["Nothing of that attack lands: no damage, no status, no PUSH.", "Whoever is attacked first", "One nobody attacks"],
+    level_sight: ["It helps against enemies that move or pass by too.", "One that misses often", "One that never misses"],
+    patient_hunter: ["Nobody can BLOCK twice in a row, so its turn always comes.", "One that waits out a BLOCK", "Enemies that never BLOCK"],
+    reach: ["A Brawler can hit over a friend, or from safety.", "Brawlers behind the front", ""],
+    chorus: ["It has to act last. LATE BLOOM can put it there.", "Your slowest, strongest follower", "Your fastest"],
+    one_shot: ["Save it for a big attack: a Secondary or an Ultimate counts.", "Your hardest hitter", ""],
+    bedside_manner: ["It heals even while it attacks or BLOCKS.", "One that stays beside your front follower", "One that stands apart"],
+    slow_release: ["POISONED enemies hit 40% weaker, so a longer poison is a longer shield.", "TOXIC followers", "One that never poisons"],
+    shared_remedy: ["Any heal on it counts: a card, a MEND, REGROWTH SAC.", "One you heal often, in a tight squad", "One that stands apart"],
+    pickup: ["It pulls the enemy next to your Brawlers.", "FLUX Mages", "One already beside its enemy"],
     shellBlock: ["It needs no BLOCK and no turn. A small hit uses it up too.", "Whoever is hit first", "One that is never hit"],
     regrowth: ["It heals even while it attacks.", "Long battles", "Short ones"],
     nova: ["Attacks that hit many enemies count up faster.", "Followers with spread attacks", ""],
@@ -347,7 +369,7 @@ const _CI_WORN = {
 // what is good to know about an attack: its type's two halves, by the form's own row
 function _ciAttack(f, kind, id) {
     const el = f && f.element && f.element !== "none" ? f.element : null, L = el ? _ciEl(el) : "", strong = el ? _ciStrong(el) : [], weak = el ? _ciWeak(el) : [];
-    if (kind === "block") return ["Element and Earthquake damage get through a BLOCK. It halves the physical part.", "Brawlers are about to hit it", "It blocked last round: never two in a row"];
+    if (kind === "block") return ["If it stops a hit, you draw 1 extra card next round. Element and Earthquake damage still get through.", "Brawlers are about to hit it", "It blocked last round: never two in a row"];
     if (kind === "walk") return ["An enemy may miss one that moved: it has to guess where it went.", "It is out of reach", "It can already attack"];
     let t = null;
     if (kind === "ult") { const u = typeof dmgUltTypes === "function" ? dmgUltTypes(f && f.evolved) : null; t = u && u.length ? u[0] : "none"; }
@@ -403,6 +425,7 @@ function _ciPairs(c) {
 // HOW IT IS PLAYED: one line, by its type
 function _ciHow(c) {
     if (c.k === "tactic") { const d = tacticDef(c.id), t = tacticType(c.id);
+        if (typeof cardSetupCard === "function" && cardSetupCard(d) && cardSetupRule()) return "Played in SETUP, before anyone plans. It uses no turn. One SETUP card a side each round." + (d.res ? " Stays all battle, until another one replaces it." : "");
         return t === "direct" ? "Played directly. It uses no follower's turn." : t === "team" ? "You play it. It uses no follower's turn." : t === "resonance" ? "Its whole turn. Stays all battle, until another one replaces it." : t === "twice" ? "Uses no turn: it gives one more."
             : d.guard ? "Goes on its BLOCK, which is its turn." : d.attack ? "Goes on an attack, uses no turn." + (d.breaks || d.pierce || d.elem ? "" : " Lost if it is blocked.") : d.quick ? "Quick: uses no turn. One quick card a follower a round." : t === "modify" || d.notTurn ? "Uses no turn." : "Its whole turn. Works the moment you play it."; }
     if (c.k === "attack") return c.kind === "block" ? "Free. Its whole turn. It is up before anyone attacks." : "";   // (its cost and ACTION are on its face)
@@ -435,12 +458,12 @@ function cardInfo(c) {
 // tacticStack, the card's own numbers); in a battle the steps it has reached by now are lit
 function _ciStackNow(id) {   // how many it would count now, in your battle; -1: not known
     if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.tc || !cardBattleDeckOn()) return -1;
-    return id === "chain_reaction" ? cardRound(_cb).length : id === "nothing_left_to_lose" ? cardBurned(_cb) : id === "deep_freeze" ? cardIceWaited(_cb) : id === "high_water" ? cardFullN(_cb) : id === "expiration_date" ? (_cb.rob ? cardDiscardN(_cb.rob) : -1) : id === "nest_egg" ? cardSavedN(_cb) : id === "perennial" ? cardHomeN(_cb) : id === "gold_rush" ? cardDugN(_cb) : id === "heavy_load" ? cardDiscardN(_cb) : id === "heavy_petal" ? cardHomeN(_cb) : id === "bitter_end" ? (_cb.popPick && _cb.popPick.isFollower ? _cbHarmN(_cb.popPick) : -1) : id === "bulk_buy" ? cardD8N(_cb) + 1 : id === "for_the_fallen" ? _cbFallenN() : -1;
+    return id === "chain_reaction" ? cardRound(_cb).length : id === "nothing_left_to_lose" ? cardBurned(_cb) : id === "deep_freeze" ? cardIceWaited(_cb) : id === "high_water" ? cardFullN(_cb) : id === "expiration_date" ? (_cb.rob ? cardDiscardN(_cb.rob) : -1) : id === "nest_egg" ? cardSavedN(_cb) : id === "perennial" ? cardHomeN(_cb) : id === "gold_rush" ? cardDugN(_cb) : id === "heavy_load" ? cardDiscardN(_cb) : id === "heavy_petal" ? cardHomeN(_cb) : id === "bitter_end" ? (_cb.popPick && _cb.popPick.isFollower ? _cbHarmN(_cb.popPick) : -1) : id === "bulk_buy" ? cardD8N(_cb) + 1 : id === "running_tab" ? cardTabN(_cb) + 1 : id === "for_the_fallen" ? _cbFallenN() : -1;
 }
 function cardStackHTML(id, way) {
-    const S = typeof tacticStack === "function" ? tacticStack(id, way) : null; if (!S) return ""; const now = _ciStackNow(id), top = S.steps.length, pc = now * S.add, pl = S.heal ? "" : "+";
-    return '<div class="ci-stack"><i>WHY IT IS A STACKER</i><p>Each ' + _ciEsc(S.each) + " " + (S.heal ? "heals <b>" + S.add + "%</b> more." : "adds <b>+" + S.add + "%</b> damage.") + (S.most ? " The most is <b>" + (S.heal ? "" : "+") + S.most + "%</b>." : id === "on_a_roll" ? " There is no limit." : "") + "</p>"
-        + '<div class="ci-steps" role="img" aria-label="' + S.steps.map(s => s[0] + " " + S.unit + ": " + pl + s[1] + "%").join(", ") + '">' + S.steps.map((s, i) => '<span class="' + (now >= s[0] ? "on" : "") + '"><b>' + pl + s[1] + '%</b><em style="height:' + Math.round(7 + 17 * (i + 1) / top) + 'px"></em><u>' + s[0] + (!S.most && id === "on_a_roll" && i === top - 1 ? "\u2026" : "") + "</u></span>").join("") + "</div><small>" + (now >= 0 ? "Now " + now + " " + _ciEsc(now === 1 ? S.unit.replace(/s$/, "") : S.unit) + ": " + pl + (S.most ? Math.min(S.most, pc) : pc) + "%" : _ciEsc(S.unit)) + "</small></div>";
+    const S = typeof tacticStack === "function" ? tacticStack(id, way) : null; if (!S) return ""; const now = _ciStackNow(id), top = S.steps.length, pc = now * S.add, pl = S.heal ? "" : "+", u = S.energy ? "" : "%";
+    return '<div class="ci-stack"><i>WHY IT IS A STACKER</i><p>Each ' + _ciEsc(S.each) + " " + (S.heal ? "heals <b>" + S.add + "%</b> more." : S.energy ? "adds <b>+" + S.add + "</b> energy." : "adds <b>+" + S.add + "%</b> damage.") + (S.most ? " The most is <b>" + (S.heal ? "" : "+") + S.most + u + "</b>." : id === "on_a_roll" ? " There is no limit." : "") + "</p>"
+        + '<div class="ci-steps" role="img" aria-label="' + S.steps.map(s => s[0] + " " + S.unit + ": " + pl + s[1] + u).join(", ") + '">' + S.steps.map((s, i) => '<span class="' + (now >= s[0] ? "on" : "") + '"><b>' + pl + s[1] + u + '</b><em style="height:' + Math.round(7 + 17 * (i + 1) / top) + 'px"></em><u>' + s[0] + (!S.most && id === "on_a_roll" && i === top - 1 ? "\u2026" : "") + "</u></span>").join("") + "</div><small>" + (now >= 0 ? "Now " + now + " " + _ciEsc(now === 1 ? S.unit.replace(/s$/, "") : S.unit) + ": " + pl + (S.most ? Math.min(S.most, pc) : pc) + u : _ciEsc(S.unit)) + "</small></div>";
 }
 // the pane's insides. `pairs`: the battle's own line
 function _ciEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }

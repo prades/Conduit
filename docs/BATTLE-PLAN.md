@@ -48,7 +48,7 @@ The biggest gap: every battle rule since build `2026-11-17fn` is on your side on
 |---|---|---|
 | The 33-card cut (attack-speed, cooldown cards, the Mage auras) | Decided, not built | `INSTINCT-BATTLES.md` §2.8 |
 | Every kept element and species card's battle effect | Shape approved, numbers the agent's, not built | `EQUIP-CARDS-REWORK.md` |
-| The worn STYLE cards (DYNAMO, LONG STRIDE, BATTERY, SCAVENGER, RESONANCE, REACH, SURE FOOTING, RIPOSTE, EARLY BIRD) | Liked, names and numbers provisional | `INSTINCT-BATTLES.md` §5 |
+| The worn STYLE cards (DYNAMO, LONG STRIDE, BATTERY, SCAVENGER, RESONANCE, REACH, SURE FOOTING, RIPOSTE, EARLY BIRD) | Liked, names and numbers provisional; LONG STRIDE, REACH and SURE FOOTING built 2026-12-29 (`CARD-REDESIGN.md` §5.3a) | `INSTINCT-BATTLES.md` §5 |
 | Phase A's dead cards, whatever was decided for them | | |
 
 ### Phase E · New cards and systems

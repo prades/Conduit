@@ -717,12 +717,14 @@ function _simStep(draw) {
     try { render(); }
     finally { _simGhost = false; if (swapped) ctx = keep; }
 }
+let _simLive = false;
 function gameLoop() {
-    requestAnimationFrame(gameLoop); // schedule next frame first so the loop never stops
+    _simLive = false; requestAnimationFrame(gameLoop); // schedule next frame first so the loop never stops
     const now = _perfNow();
     let dt = _simLast ? now - _simLast : SIM_STEP_MS;
     _simLast = now;
     if (typeof view3dAway === "function" && view3dAway()) { _simDebt = 0; return; }   // (THE 3D VIEW's graphics taken away: the game holds where it is while the view is built again, js/view3d.js)
+    if (typeof battleHolds === "function" && battleHolds(now)) { _simDebt = 0; return; }   // (A BATTLE'S BIGGEST PLAYS and its blows: the game stands still a moment, js/montage.js)
     // Paused (buy screen, game over), or back from another tab: no debt.
     if (!gameState.running || dt > 1000) { _simDebt = 0; render(); return; }
     _simDebt += dt;
@@ -733,6 +735,7 @@ function gameLoop() {
     if (steps < 1) return;                 // a 120 Hz refresh between steps
     if (steps > SIM_MAX_STEPS) { steps = SIM_MAX_STEPS; _simDebt = 0; }
     else _simDebt -= steps * SIM_STEP_MS;
+    _simLive = true;   // (the game's own steps, in real time: a montage may hold them, js/montage.js)
     for (let i = 1; i < steps; i++) {
         _simStep(false);
         _simStepsCount++;
@@ -740,7 +743,7 @@ function gameLoop() {
         if (_perfNow() - now > SIM_BUDGET_MS) { _simDebt = 0; break; }
     }
     _perf.ghost += (Math.max(0, _perfNow() - now) - _perf.ghost) * 0.05;   // (the readout's 'catch-up': the steps with no picture that this refresh owed)
-    _simStep(!menuRests());
+    _simStep(!menuRests()); _simLive = false;
     _simStepsCount++;
     if (now - _simStepsAt >= 1000) { _simStepsShown = Math.round(_simStepsCount * 1000 / Math.max(1, now - _simStepsAt)); _simStepsCount = 0; _simStepsAt = now; }
 }

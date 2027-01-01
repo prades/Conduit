@@ -84,7 +84,7 @@ function norefundsApply(d) {
 
 // ── TODAY'S PRICES, along the bottom of his screen: the cards that moved most, then yours, then others: [name, arrow, price] ──
 function norefundsTicker(n) {
-    const all = tacticIds().filter(id => tacticFound(id) && !!tacticCardOf(id)), far = id => Math.abs((typeof marketRating === "function" ? marketRating(deckKeyTactic(id)) : 1000) - 1000), turn = _nr.sold * 7 % Math.max(1, all.length);
+    const all = tacticIds().filter(id => tacticFound(id) && !!tacticCardOf(id)), far = id => typeof marketRating === "function" ? Math.abs(marketRating(deckKeyTactic(id)) - marketStart(deckKeyTactic(id))) : 0, turn = _nr.sold * 7 % Math.max(1, all.length);
     return all.slice(turn).concat(all.slice(0, turn)).map((id, i) => [id, far(id) * 1000 + (tacticOwned(id) > 0 ? 500 : 0) - i]).sort((a, b) => b[1] - a[1]).slice(0, n || 10).map(([id]) => { const p = norefundsPrice(id, true); return [tacticCardOf(id).name, norefundsArrow(id, p), p]; });
 }
 function nrSrc(n) { const v = typeof IMG_NOREFUNDS !== "undefined" ? IMG_NOREFUNDS[n] : null; return "img/norefunds/" + n + ".webp" + (v ? "?v=" + v : ""); }
@@ -237,11 +237,12 @@ async function _nrDeal(P, ms) {
     const r = P.r, its = r.ids.map(id => ({ id: deckKeyTactic(id), c: tacticCardOf(id), n: 1, have: tacticOwned(id), bars: equipRarityBars(tacticCardOf(id)) })).sort((a, b) => a.bars - b.bars), x = P.w / 2, y = P.h * 0.44 - P.can.offsetHeight * 0.4;
     P.cards = its.map(it => _poCard(P, it)); P.cards.forEach(c => { _poFaceUp(c); _poPut(c, { x, y, s: 0.12, o: 0, r: _poRnd(-40, 40) }); c.style.zIndex = 8; }); const chip = _poChip(P, r.el, r.energy); _poPut(chip, { x: x - 60, y, s: 0.3, o: 0 });
     const tall = P.h > P.w, man = _nrE("div", "nr-toast"), mh = tall ? 250 : 170; man.style.height = mh + "px"; man.appendChild(_nrAdvert("mini")); { const ad = man.firstChild, W = P.cards.some(c => c._it.bars >= 3) ? ["WHOA!", "NO REFUNDS!"] : ["CHEERS!", "NO REFUNDS!"]; ad.setAttribute("data-mood", "cheers"); const b = ad.querySelectorAll(".nr-slogan b"); b[0].textContent = W[0]; b[1].textContent = W[1]; ad.querySelector(".nr-flat").textContent = "THANK YOU."; }
-    const top = mh + 30, g = _poGrid(P, P.cards.length, top, P.h - 170), done = []; P.can.classList.add("gone"); P.stage.appendChild(man); if (man.animate && !P.calm) man.animate([{ transform: "translate(-50%,-130%) rotate(-8deg)" }, { transform: "translate(-50%,0) rotate(-2deg)" }], { duration: 480, easing: "cubic-bezier(.2,1.5,.4,1)" });
+    const top = mh + 30, g = _poGrid(P, P.cards.length, top, P.h - 216), done = []; P.can.classList.add("gone"); P.stage.appendChild(man); if (man.animate && !P.calm) man.animate([{ transform: "translate(-50%,-130%) rotate(-8deg)" }, { transform: "translate(-50%,0) rotate(-2deg)" }], { duration: 480, easing: "cubic-bezier(.2,1.5,.4,1)" });
     P.cards.forEach((c, i) => done.push(_poGo(P, c, { x: P.w / 2 + (i - (P.cards.length - 1) / 2) * P.w * 0.17, y: P.h * 0.2, s: 0.4, o: 1, r: (i - 1.5) * 16 }, ms * 0.7, { delay: P.calm ? 0 : i * 70 }).then(() => _poGo(P, c, g[i], ms, { easing: "cubic-bezier(.3,1.35,.5,1)" })).then(() => { _poTagOn(P, c, _poClamp(0.74 / g[i].s, 0.8, 2.2)); _poShine(P, c); const n = c._it.bars; _poSpark(P, g[i].x, g[i].y, 6 + (n - 1) * 26, [_poCol(n), "#ffffff"], { v: 160 + n * 160, sx: 340 * g[i].s * 0.4, sy: 476 * g[i].s * 0.4 }); if (n >= PACK_OPEN.hot) _poWave(P, g[i].x, g[i].y, _poCol(n)); })));
-    const at = _poChipRow(P, [chip], P.h - 118, 0.95)[0]; done.push(_poGo(P, chip, at, ms * 1.4)); await Promise.all(done); clearTimeout(P.guard); P.done = true; P.acts.textContent = "";
+    const at = _poChipRow(P, [chip], P.h - 164, 0.95)[0]; P.chips = [chip]; done.push(_poGo(P, chip, at, ms * 1.4)); await Promise.all(done); clearTimeout(P.guard); P.done = true; P.acts.textContent = "";
     const el = r.el, why = norefundsCanWhyNot(el); if (!why) { let armed = 0; const b = _nrB("po-act main", "ANOTHER ◆" + NOREFUNDS.can.price, () => { if (_cdNow() < armed) { _nrBuy(el); return; } armed = _cdNow() + NOREFUNDS.arm; b.textContent = "TAP AGAIN ◆" + NOREFUNDS.can.price; b.classList.add("armed"); if (typeof shardMarks === "function") shardMarks(b); }); P.acts.appendChild(b); if (typeof shardMarks === "function") shardMarks(b); }
-    P.acts.appendChild(_nrB("po-act" + (why ? " main" : ""), "DONE", _nrCanDone)); P.acts.classList.remove("off");
+    { const e = newCardEditBtn("po-act", () => newCardsKeys(P)); if (e) P.acts.appendChild(e); }   // (INSERT NOW under each, EDIT DECK: js/newcards.js)
+    P.acts.appendChild(_nrB("po-act" + (why ? " main" : ""), "DONE", _nrCanDone)); newCardsUnder(P); P.acts.classList.remove("off");
 }
 
 function _nrStyle() {

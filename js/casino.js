@@ -191,7 +191,7 @@ function _bjShelfBody() {
         c.appendChild(_bjEl("div", "bj-scn", d.name));
         c.appendChild(_bjEl("div", "bj-scf", _bjPlain(d.face)));
         c.appendChild(_bjEl("div", "bj-scc", (d.team ? cost + " ENERGY FROM YOUR HAND" : cost + " ENERGY") + " · YOU OWN " + (typeof tacticOwned === "function" ? tacticOwned(id) : 0)));
-        c.appendChild(_bjBtn("BUY · " + CASINO_SHELF.price, () => { const r = casinoBuy(id); _bjShelfSay = r.ok ? d.name + " IS YOURS · PUT IT IN A DECK" : r.why; }, casinoCredits < CASINO_SHELF.price));
+        c.appendChild(_bjBtn("BUY · " + CASINO_SHELF.price, () => { const r = casinoBuy(id); _bjShelfSay = r.ok ? d.name + " IS YOURS · PUT IT IN A DECK" : r.why; if (r.ok) newCardsShow([{ key: deckKeyTactic(id) }], "YOURS"); }, casinoCredits < CASINO_SHELF.price));
         row.appendChild(c);
     }
     box.appendChild(row); return box;

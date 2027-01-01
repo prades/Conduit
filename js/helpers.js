@@ -176,7 +176,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     // spends effects or floating text on a hit that lands nowhere; this is the
     // chokepoint that catches the path nobody has thought of yet.
     if (isNeutralBystander(target)) return;
-    if (source && source.blinded > 0 && !isReflected && source !== target && !(source._cbFocus > 1 && typeof cardBattleFocus === "function" && cardBattleFocus(source, target) > 1) && Math.random() < BLIND_MISS) { if (typeof repMiss === "function") repMiss(source, target);   /* (FOCUS, 2026-12-19: its next attack cannot miss, a BLINDED one's either) */   // BLIND: this one misses
+    if (source && source.blinded > 0 && !isReflected && source !== target && !(source._cbFocus > 1 && typeof cardBattleFocus === "function" && cardBattleFocus(source, target) > 1) && !(typeof gearSure === "function" && gearSure(source)) && Math.random() < BLIND_MISS) { if (typeof repMiss === "function") repMiss(source, target);   /* (FOCUS, 2026-12-19: its next attack cannot miss, a BLINDED one's either) */   // BLIND: this one misses
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "MISS", color: "#cfd8e3", life: 70, vy: -0.05, size: 11 });   /* (life 70: 40 till build 2026-11-17cx, gone before it was read) */
         return;
     }
@@ -303,6 +303,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (target._cbFirm && typeof cardBattleFirm === "function") dmg = cardBattleFirm(target, dmg);   // (STAND FIRM: not below 1)
     if (target.isFollower === true && typeof cubeInsured === "function") dmg = cubeInsured(target, dmg);
     if (typeof circuitTutorialSpare === "function") dmg = circuitTutorialSpare(target, dmg);   // (THE CIRCUIT'S TUTORIAL: nobody of yours falls in a Carrier's lesson match, nor its last egg before the lesson is taught: js/circuittutorial.js)   // (INSURANCE, the Gambler's option: this round it is left at 1 health instead of falling: js/cubeoptions.js)
+    if (source && !isReflected && !fixed && typeof gearGuard === "function") { const _g = gearGuard(target, source, dmg); if (_g) { gearGuarded(_g, () => applyDamage(_g, _raw, source, element, isReflected, fixed, hit)); return; } }   // (BODYGUARD, gear: the one beside it takes the hit that would knock it out, js/gearpieces.js)
     const _before = target.health;
     if (source && !isReflected && !_held && amount > 0 && typeof sfxHit === "function") { if (dmg > 0) sfxHit(source, element, hit); else sfxStopped(); }   // (AN ATTACK LANDS: its sound, js/sfx.js)
     target.health -= dmg;
@@ -312,7 +313,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (source) target.lastAttacker = hitSource(source);   // (the player's hit: the player itself)
     if (source && !isReflected && dmg > 0 && typeof cardHurt === "function") cardHurt(target);   // (WARRANTY: whoever a guard card guarded was hit, js/cardburn.js)
     if (source && !isReflected && dmg > 0 && typeof cardBattleOpenStance === "function") cardBattleOpenStance(target, source);   // (OPEN STANCE: each landed hit pays)
-    if (source && !isReflected && dmg > 0 && typeof cardBattleHurt === "function") cardBattleHurt(target, source, dmg);
+    if (source && !isReflected && dmg > 0 && typeof cardBattleHurt === "function") cardBattleHurt(target, source, dmg, element, hit);
     if (source && !isReflected && dmg > 0 && typeof cardBattleLogHit === "function") cardBattleLogHit(target, source, dmg);   // CARD BATTLES: THE BATTLE LOG (js/cardbattle.js)   // CARD BATTLES: each creature's tally of who has hurt it most (js/cardbattle.js §2.46)
     if (source && source.isFollower === true && !isReflected && dmg > 0 && source.team !== target.team && typeof equipTacticNote === "function") equipTacticNote(source, target);   // (who has hit it this round: FOLLOW-UP)
     if (source && !isReflected && !fixed && dmg > 0 && typeof diceKitHurt === "function") diceKitHurt(target, source, dmg, _raw, element, hit);   // (THE DICE KITS: what a blow that landed sets off, js/dicekits.js)

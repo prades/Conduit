@@ -28,7 +28,7 @@ const near = (a, b, m) => { if (!(Math.abs(a - b) < 1e-6)) throw new Error(`${m}
 async function boot(search) {
     const sb = makeBrowserSandbox({}); sb.location.search = search || '';
     const ctx = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, ctx); } catch (e) {}
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, ctx); } catch (e) {} try { vm.runInContext('for (const k in CARD_RATING_START) delete CARD_RATING_START[k]', ctx); } catch (e) {}   // (every card from 1000 here: the tested starts are tests/cardranks.js)
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, ctx), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;');
@@ -43,7 +43,7 @@ function findChromium() {
     return null;
 }
 // the real page, a tablet: the shop visited and closed, prices moved by battles, the shop again
-const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>for (var __k in CARD_RATING_START) delete CARD_RATING_START[__k];${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); };
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay) && typeof facilityPlayStart === 'function') facilityPlayStart(); await wait(200);
@@ -131,7 +131,7 @@ function realShop() {
     });
     check('a save with no market, or a malformed one, reads as everyone at 1000 (and anything odd in one is read past)', () => {
         const r = J(`(function(){ const o = []; const probe = () => ['tactic:focus', 'form:a', 'form:x'].map(marketRating).join();
-            for (const bad of [undefined, null, 'junk', 7, [], { v: 2, r: { 'tactic:focus': 1200 } }, { v: 1, r: 'x', rec: 5, log: 'x', seen: 3 }, { v: 1, r: { 'tactic:focus': 'x', 'form:a': -5, 'form:x': 1e9 }, rec: { 'tactic:focus': { w: 'x', l: -1 }, 'form:a': 3 }, log: [1, null, 'x'] }]) { _mk.r['tactic:focus'] = 1300; marketSaveApply(bad); o.push(probe() + '|' + JSON.stringify(marketRecord('tactic:focus')) + '|' + marketLog().length); }
+            for (const bad of [undefined, null, 'junk', 7, [], { v: 3, r: { 'tactic:focus': 1200 } }, { v: 1, r: 'x', rec: 5, log: 'x', seen: 3 }, { v: 1, r: { 'tactic:focus': 'x', 'form:a': -5, 'form:x': 1e9 }, rec: { 'tactic:focus': { w: 'x', l: -1 }, 'form:a': 3 }, log: [1, null, 'x'] }]) { _mk.r['tactic:focus'] = 1300; marketSaveApply(bad); o.push(probe() + '|' + JSON.stringify(marketRecord('tactic:focus')) + '|' + marketLog().length); }
             marketSaveApply({ v: 1, r: { 'tactic:focus': 1100, 'form:a': NaN }, rec: { 'tactic:focus': { w: 2, l: 1 } } }); o.push(probe() + '|' + JSON.stringify(marketRecord('tactic:focus')));
             marketSaveApply({ v: 1, r: { 'wild:ant:scout': 1200, 'form:x': 1050 }, rec: { 'wild:ant:scout': { w: 3, l: 0 } } }); o.push(Object.keys(_mk.r).join() + '|' + Object.keys(_mk.rec).join());
             marketReset(); return o; })()`);

@@ -26,7 +26,7 @@
 | A battle, you plan | the battle track muffled, its drums light; the arpeggio and the solo are not muffled |
 | A battle, the round plays out | the whole track, let in on a beat with a hit |
 | An Ultimate, yours or the enemy's | the first track's tune and a choir over it for four bars |
-| A battle with a big robot (BRAK, SUDS, GRAVEL, SIR SALVAGE, OUT OF OFFICE: every challenger that is not a Carrier) | a song of its own by the same rules (below) |
+| A battle with a big robot (BRAK, SUDS, GRAVEL, SIR SALVAGE, OUT OF OFFICE: every challenger that is not a Carrier) | by the stage it is on: **1** the battle track (the agent's, PROVISIONAL), **2 and 3** "Puzzling", **4** the big robots' song, each by the same rules (below) |
 | Won | one last E and the tune on bells, then the walking music |
 | Lost or given up | the music fades into the walking music |
 
@@ -44,6 +44,14 @@
 - **Fetched** only in The Underground, where those robots stand (5 MB, as it comes up).
 - **The agent's, PROVISIONAL:** the Ultimate's and the win's sounds; how it builds; the muffling while you plan (the battle track's own).
 
+## "Puzzling" and "Unstoppable" (2027-01-01)
+
+- **The owner,** with two recordings: "they're both more akin to battle tracks and for different scenarios. One would be like a technical [...] the genre for that do list of the roses game [The Duelists of the Roses] [...] the one called unstoppable would be a one we use for later for a big boss fight a boss fight that seems unbeatable [...] make them a lot more contemporary have flow and make them have a little bit more elements and I tried to chop up them so that you could splice them up individually". Of the first draft of each: **"Both are great, save unstoppable for epic boss fight later and add puzzling to the fights with named robots in the underground lvl 2-3 the original song is stage 4"**.
+- **"Puzzling"** (implemented; build in the changelog): `design/music/puzzling.py`, 109 beats a minute, 64 bars, 2:21, going round. The owner's, cut out of the recording: the cloudy chords, the plucked D G C G, the bass and its kick, the hats. The agent's: a piano tune in their rhythm (3 3 4 3 3), vibes in the gaps it leaves, a harpsichord, strings, a middle part on other chords; no tune of the named game's.
+  - **When:** a fight with a big robot at its stage 2 or 3 (`MUSIC.big`, `_muBig`; the stage it is on as the fight begins, `circuitStageOf`). At stage 4, their piano song. **Stage 1 was not said:** the battle track, the agent's, PROVISIONAL (until then the piano song played at every stage).
+  - **In the fight:** the big robots' song's rules: it builds by itself for eight bars, 17.6 seconds, then drops; you plan: the band muffled, the piano and the plucked clock not. Its Ultimate (`puzzle-ult`: a choir on G, the harpsichord on the clock's notes) and its win (`puzzle-won`) are the agent's, PROVISIONAL. Made by `bake_puzzle.py`. Fetched only in The Underground, once a robot there is at stage 2 or 3 (7.4 MB, as it comes up).
+- **"Unstoppable"** (approved; **not in the game**, kept for an epic boss not yet designed): `design/music/unstoppable.py`, 88 (the drums at 176 from bar 17), 48 bars, 2:11, going round. The owner's recording round and round but for a hopeful part and a breath; the agent's brass, organ, chanting choir, piano, a tone that rises for ever. Kept whole and in three layers, made from the recording, which is not in the repository: `design/music/saved/`.
+
 ## SUDS's mission's song (draft 1, 2026-12-29; not in the game)
 
 - **The owner,** with a recording, "Good bass": "Here's the song for when you get sent on a mission underground"; "I definitely need you to use music theory and make that song a really good background track for a mission".
@@ -51,10 +59,10 @@
 
 ## How it is kept light
 
-- Each track is cut into pieces of four bars, fetched as they come up (`audio/`, 163 files, 24 MB in all; a place's song alone is 1.5 to 2 MB, fetched only by who goes there). Two pieces of each layer are decoded at a time: whole, the tracks would take about 220 MB of memory, too much for an old iPad. At most 13 pieces are kept decoded, 9 in a usual battle.
+- Each track is cut into pieces of four bars, fetched as they come up (`audio/`, 213 files, 32 MB in all; a place's song alone is 1.5 to 2 MB, fetched only by who goes there). Two pieces of each layer are decoded at a time: whole, the tracks would take about 220 MB of memory, too much for an old iPad. At most 13 pieces are kept decoded, 9 in a usual battle.
 - Every piece starts with a click nobody hears. It tells the code exactly where the first beat is, because browsers put different lengths of silence in front of an MP3.
 - Nothing runs in the game's own loop: a timer looks at the battle about eight times a second, and only reads.
-- **A new recording:** `bake.py` makes the pieces (`bake_places.py` the places' and the roster's, `bake_boss.py` the big robots') and prints `MUSIC.v`, their fingerprint, which goes in `js/music.js`; `tests/music.js` fails until it does.
+- **A new recording:** `bake.py` makes the pieces (`bake_places.py` the places' and the roster's, `bake_boss.py` the big robots', `bake_puzzle.py` "Puzzling") and prints `MUSIC.v`, their fingerprint, which goes in `js/music.js`; `tests/music.js` fails until it does.
 
 ## The agent's, PROVISIONAL
 

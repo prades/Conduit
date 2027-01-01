@@ -191,21 +191,22 @@ function battleMarksMake(scene, liftAt) {
   // emerging from the ground outward, but mostly vertical"): streaks of light coming up out of the floor round its creature, nearly upright, leaning out a little as they climb and
   // thinning to nothing; a glow on the floor they come from. No rings.
   const GA = { streak: new T.CylinderGeometry(0.004, 0.03, 1, 5, 1, true), glow: new T.RingGeometry(0.2, 0.62, 28), core: new T.CircleGeometry(0.3, 20) };
-  const aura = m => { const g = new T.Group(), N = 18, S = [];
-    for (let i = 0; i < N; i++) { const piv = new T.Group(), st = new T.Mesh(GA.streak, mat(m.col, 0.95, true)); st.position.y = 0.5; piv.add(st); g.add(piv); S.push({ piv, st, an: i * 2.39996 + (i % 3) * 0.4, sp: 0.016 + ((i * 7) % 5) * 0.0025, ph: (i * 0.618) % 1, len: 0.45 + ((i * 5) % 7) / 7 * 0.45, r: 0.3 + ((i * 3) % 4) * 0.045 }); }
-    const glow = new T.Mesh(GA.glow, mat(m.col, 0.5, true)); glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03; g.add(glow);
+  // (m.cards, 2027-01-01: one with cards on its attack, "Glow from its cards", js/montage.js: the same aura, taller, thicker and brighter, till its attack lands)
+  const aura = m => { const g = new T.Group(), N = m.cards ? 30 : 18, S = [], W = m.cards ? 2.1 : 1;
+    for (let i = 0; i < N; i++) { const piv = new T.Group(), st = new T.Mesh(GA.streak, mat(m.cards && i % 3 === 0 ? '#ffffff' : m.col, 0.95, !m.cards));   /* (its cards' glow in solid colour, not light: light on a pale floor is only white) */  st.position.y = 0.5; piv.add(st); g.add(piv); S.push({ piv, st, an: i * 2.39996 + (i % 3) * 0.4, sp: 0.016 + ((i * 7) % 5) * 0.0025, ph: (i * 0.618) % 1, len: 0.45 + ((i * 5) % 7) / 7 * 0.45, r: 0.3 + ((i * 3) % 4) * 0.045 }); }
+    const glow = new T.Mesh(GA.glow, mat(m.col, m.cards ? 0.7 : 0.5, !m.cards)); glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03; g.add(glow);
     const core = new T.Mesh(GA.core, mat(m.col, 0.22, true)); core.rotation.x = -Math.PI / 2; core.position.y = 0.028; g.add(core);
-    return { g, col: m.col, step(m, f0, H) { const h = Math.max(0.8, H * 1.2);
+    return { g, col: m.col, cards: !!m.cards, step(m, f0, H) { const h = Math.max(0.8, H * 1.2) * (m.cards ? 1.35 : 1);
       for (const s of S) { const t = (f0 * s.sp + s.ph) % 1, rad = s.r + t * 0.16, L = h * s.len * (0.35 + 0.65 * Math.sin(Math.min(1, t * 1.6) * Math.PI / 2));   // (it comes up out of the floor: short at first, then its length)
         s.piv.position.set(Math.cos(s.an) * rad, t * h * 0.95, Math.sin(s.an) * rad); s.piv.rotation.set(0, -s.an, 0); s.piv.rotateZ(-0.16 - 0.1 * t);   // (leaning out from the middle a little, more as it climbs)
-        s.piv.scale.set(1, L, 1); s.st.material.opacity = s.st.material.userData.op * Math.sin(Math.PI * Math.min(1, t * 1.15)) * (1 - t * 0.35); }
-      const p = 0.8 + 0.2 * Math.sin(f0 * 0.2); glow.material.opacity = glow.material.userData.op * p; core.material.opacity = core.material.userData.op * p; glow.scale.setScalar(1 + 0.06 * Math.sin(f0 * 0.13)); } }; };
+        s.piv.scale.set(W, L, W); s.st.material.opacity = s.st.material.userData.op * Math.sin(Math.PI * Math.min(1, t * 1.15)) * (1 - t * 0.35); }
+      const p = 0.8 + 0.2 * Math.sin(f0 * 0.2); glow.material.opacity = glow.material.userData.op * p; core.material.opacity = core.material.userData.op * p; glow.scale.setScalar((m.cards ? 1.5 : 1) * (1 + 0.06 * Math.sin(f0 * 0.13))); } }; };
   const drop = (live, u, o) => { scene.remove(o.g); o.g.traverse(x => { if (x.isMesh) x.material.dispose(); }); live.delete(u); };
   // ONE FRAME: `list` the battle's marks (or null: none are shown), f0 the game's frame
   function step(list, f0, topOf, cam) {
     for (const o of liveS.values()) o.seen = false; for (const o of liveA.values()) o.seen = false;
     if (list) for (const m of list) { const live = m.kind === 'shield' ? liveS : m.kind === 'aura' ? liveA : null, u = m.u; if (!live || !u || !Number.isFinite(u.x) || !Number.isFinite(u.y)) continue;
-      let o = live.get(u); if (o && (o.col !== m.col || (m.kind === 'shield' && o.perfect !== !!m.perfect))) { drop(live, u, o); o = null; }
+      let o = live.get(u); if (o && (o.col !== m.col || (m.kind === 'shield' ? o.perfect !== !!m.perfect : o.cards !== !!m.cards))) { drop(live, u, o); o = null; }
       if (!o) { o = (m.kind === 'shield' ? shield : aura)(m); if (m.kind === 'aura') o.g.traverse(x => { if (x.isMesh) x.layers.set(2); }); scene.add(o.g); live.set(u, o); }   /* (light: off the ink line's pass, as the fields are) */
       o.seen = true; const H = topOf ? topOf(u) : 0.6, lift = liftAt(u.x, u.y);
       if (m.kind === 'shield') { const dx = m.dx || 0, dy = m.dy || 0, d = Math.hypot(dx, dy) || 1, off = m.off > 0 ? m.off : 0.55; o.g.position.set(u.x + dx / d * off, lift, u.y + dy / d * off); o.g.rotation.y = Math.atan2(dx / d, dy / d); }   // (in front of it, on the side its nearest opponent is, AND FACING THAT WAY: the owner, 2026-11-30, of one turned to the camera, "It needs to face towards the enemy or the direction that it's looking")

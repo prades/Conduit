@@ -211,6 +211,8 @@ The agent's pick for the next piece (the owner, 2026-11-09: "You pick"). The des
 
 ## 3b. Status looks (the owner, 2026-12-06: "should create different animations for the different status effects on the creatures to make combos more readable"): layers 1 and 3 built in `2026-11-17hv`
 
+(The same statuses on a creature's battle tile, build `2027-01-01k`: `UI-STYLE.md`, "A status on its tile".)
+
 - **Status: Implemented** (build `2026-11-17hv`, branch `claude/friendly-thompson-w581x0`, on main since 2026-12-06); verified by `tests/statuslooks.js` (14 checks, a real browser for the 3D ones) and by pictures taken in the 3D game. Not seen on an iPad.
 - **The owner's picks** (2026-12-06, of the four layers drafted below): **"Looks on the body, Combo flash + word"** (layers 1 and 3; the icons with turns left and the card's word before you play it are not built); the combo word **"Names + multiplier"**; **"Followers too (Recommended)"**.
 - **What is built:**
@@ -262,6 +264,9 @@ The agent's pick for the next piece (the owner, 2026-11-09: "You pick"). The des
 - **The robots** (`FACILITY-CIRCUIT.md` §4): drawing only. No robot plays a Secondary yet (stage R4); when one does, through `techSecondFire`, it gets the same look.
 - **Limits, as built:** the damage number of BLADE ROLL and the POISONED word of TOXIC THREAD come at once, before the ball or the blob arrives; a zone's 3D look stops if its Technician dies before the zone ends (the hexes lit on the floor, `techSecondDraw`, stay); no casting motion of the Technician's body for the six new ones; the goo of BLADE ROLL has no 3D look (its hexes lit on the floor only); the murk's clouds can hide the lower half of a body standing in it; in the showcase (`?showcase`) ION ORB and GLACIER WALL are aimed at the dummy's hex, which they refuse, so the stage cannot play them (the pictures were taken by aiming at a free hex).
 - **The pictures** (2026-12-11, for the owner): taken with the showcase at `?dev&testchamber&showcase&engine=3d&battles=cards`, each frame held still.
+
+## 3d. A blow's burst on the body it strikes (2027-01-01)
+In the attack's element colour and the shape of its kind of damage: `BATTLE-LOOK.md` §13, `view3d/impacts.js`.
 
 ## 4. Open questions
 

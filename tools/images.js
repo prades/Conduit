@@ -38,6 +38,7 @@ function norefunds() { const o = {}, d = path.join(ROOT, 'img/norefunds'); if (f
 // the lair's rock and flagstones (design/league/lair-bake.js), the same way
 function lair() { const o = {}, d = path.join(ROOT, 'img/lair'); if (fs.existsSync(d)) for (const n of fs.readdirSync(d).sort()) if (/\.webp$/.test(n)) o[n.replace(/\.webp$/, '')] = print('img/lair/' + n); return o; }
 // the attack emblems (design/battle/attack-emblems/bake.py), the same way
+function statuses() { const o = {}, d = path.join(ROOT, 'img/status'); if (fs.existsSync(d)) for (const n of fs.readdirSync(d).sort()) if (/\.webp$/.test(n)) o[n.replace(/\.webp$/, '')] = print('img/status/' + n); return o; }
 function attacks() { const o = {}, d = path.join(ROOT, 'img/attack'); if (fs.existsSync(d)) for (const n of fs.readdirSync(d).sort()) if (/\.webp$/.test(n)) o[n.replace(/\.webp$/, '')] = print('img/attack/' + n); return o; }
 function text(map) {
     const keys = Object.keys(map).sort();
@@ -55,6 +56,8 @@ function text(map) {
         + 'const IMG_LAIR = ' + JSON.stringify(lair()) + ';\n'
         + '// IMG_ATTACK: the attack emblems (img/attack/*.webp, baked by design/battle/attack-emblems/bake.py: docs/INSTINCT-BATTLES.md "Pick the enemy first"), the same way (js/cardfan.js attackEmblemSrc).\n'
         + 'const IMG_ATTACK = ' + JSON.stringify(attacks()) + ';\n'
+        + '// IMG_STATUS: a battle tile\'s status textures (img/status/*.webp, baked by design/battle/status-tiles/bake.py: docs/UI-STYLE.md "A status on its tile"), the same way (js/battleui.js uniTxSrc).\n'
+        + 'const IMG_STATUS = ' + JSON.stringify(statuses()) + ';\n'
         + 'const IMG_MAP = {\n' + keys.map((k, i) => '    ' + JSON.stringify(k) + ': ' + JSON.stringify(map[k]) + (i < keys.length - 1 ? ',' : '')).join('\n') + '\n};\n';
 }
 // game.html with each image preload at the map's address (an error: a preload of a picture the map does not have)

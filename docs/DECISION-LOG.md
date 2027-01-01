@@ -40,6 +40,48 @@ This is the index for significant approved design and technical decisions. Detai
 - **Supersedes:** his recruiting you in the arena after your first tournament; SNARE holding the Gambler; one class at a time; DOUBLE EIGHT sponsoring nobody (once built).
 - **Status:** decided; his offer and the three drains implemented 2026-12-29 on the branch `claude/sharp-meitner-whvn59`; opening night, the Gambler, the ladder and the sponsorship not built. `FACILITY-CIRCUIT.md` §0.L, *As built*.
 
+### 2027-01-01 — The scene behind a card played: its element, with its play style moving over it
+The owner asked for backgrounds by element or play style; of seventeen drafts "Build them all"; of a card with both "Mix the two" (over "Element first", the agent's recommendation, and "Play style first"). `BATTLE-LOOK.md` §14a. Build `2027-01-01l`.
+
+### 2027-01-01 — A creature's battle tile wears its statuses, and they stack
+- **The owner:** "you need to have textures on the [roster] tiles [...] they need to work together if you're like poisoned and frozen, they need to not match, but they need to fix on top of each other"; "This direction" (slime, and ice in cut facets); "Eww" (ice in planks: not used); "Push".
+- **Built as:** one material and one place for each of the ten statuses, laid in one order; poisoned and slowed freezes the slime. "Frozen" is the game's SLOWED, its ice status. Build `2027-01-01k`; `UI-STYLE.md`, "A status on its tile". The eight other materials are the agent's, provisional.
+
+### 2027-01-01 — Wherever a card or a piece of gear is gotten, it can be used right there
+- **The owner:** "I need every single time you get a new card or a piece of equipment. There's a few places like in the shop when you open a pack when you win a battle when you also gotta take a look, I need to need it to be like equipped now or edit deck and or insert now if the deck is empty".
+- **Built as:** EQUIP NOW for gear; INSERT NOW for a deck's card while the deck in use has an empty place; EDIT DECK always. What a battle won has a screen of its own instead of words over the floor.
+- **Read by the agent:** "if the deck is empty" as "has an empty place" (fewer than 30). **The agent's, provisional:** nothing is put in by itself; a banned card says why it is not put in.
+- **Supersedes** PUT IT ON SOMEONE at the sponsor's gear pick, and a win's cards told only in floating words. `UI-STYLE.md`, "A new card, used right away"; build `2027-01-01j`, branch `claude/friendly-thompson-w581x0`.
+### 2027-01-01 — Whoever plays a card rises before it, until a tap
+The owner, by question box and of two filmed drafts: "You and every rival"; "Keep the rules, show it for all" (SETUP, TEAM and ACTION cards); "make them play until tap anywhere"; the player shows his undercarriage, his own face, his wires in their own shape only faster, then stands head forward. "It looks great." It replaces the creature's montage for SETUP cards. Specification: `BATTLE-LOOK.md` §14. Build `2027-01-01i`.
+
+### 2027-01-01 — SETUP before the planning; the order shown; a montage for the biggest plays; combo damage left as it is
+- **SETUP** (the owner: "That way they're not planning something and then it gets immediately disrupted by a push or a pull card"). Answers: "Everything that changes the field"; "Take turns going first"; "No, but one card per side" (energy, no turn); "No, setup only". `INSTINCT-BATTLES.md` §9.52.
+- **The turn order:** "A: line of portraits"; "Yes, show the order". No numbers. **Supersedes** the 2026-12-07 answer that passed over the speed order (§9.29), for the order alone: what the enemy will do stays unseen.
+- **The montage and the blows:** "Only the biggest plays"; "About 2 seconds"; "Yes, both sides"; "Freeze when it hits", "Bigger attack effects", "Dim everything else", "Glow from its cards". `BATTLE-LOOK.md` §13.
+- **Attack cards that multiply** (DOUBLE DOSE with LATE BLOOM and WRECKING BALL, ×6): "Leave it as it is".
+- Build `2027-01-01e`, to main on the owner's "Push", 2027-01-01.
+
+### 2026-12-29 — Eighteen new pieces of gear, so that every company offers three at every level
+- **The owner:** "Sure go ahead" (to drafting them); of the drafts, by question box: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
+- **Supersedes** the equip cards' rework where it made FLUX CELL into LONG STRIDE, BEDROCK MATRIX into SURE FOOTING and gave VORTEX CORE a pull (`EQUIP-CARDS-REWORK.md` §3.1, never built): each is a piece of its own.
+- `CARD-REDESIGN.md` §5.3a, with the agent's provisional readings of their words; build `2027-01-01d`, branch `claude/friendly-thompson-w581x0`.
+
+### 2027-01-01 — The big robots' music climbs with their stage: "Puzzling" at 2 and 3, the piano song at 4
+- **The owner:** "Both are great, save unstoppable for epic boss fight later and add puzzling to the fights with named robots in the underground lvl 2-3 the original song is stage 4".
+- **Read by the agent:** "named robots" as BRAK, SUDS, GRAVEL, SIR SALVAGE and OUT OF OFFICE, "lvl" as the robot's stage, "the original song" as the piano song they had. **Stage 1 was not said:** the battle track (the agent's, provisional; `MUSIC.big[0]`).
+- **"Unstoppable":** approved, kept in `design/music/saved/` for an epic boss not yet designed. Where: `MUSIC.md`.
+
+### 2027-01-01 — The home screen's icon for the holidays is IGLOO SKATER's GLACIER WALL card
+- **The owner:** "I wanna change it to for the holidays. I wanna make it the glacier wall glue skaters attack card. I wanna make a square of that little desktop icon."
+- `WEBSITE.md` §5; build `2027-01-01a`, branch `claude/friendly-thompson-w581x0`. What it is the rest of the year: open.
+
+
+### 2026-12-29 — GEAR comes from the sponsors' challenges, not from the card shop
+- **The owner:** "I'm completing the challenges with the sponsors is the way you get the equipped cards or what we're gonna call the gear cards". By question boxes: "Challenges only"; "Each level, pick 1 of 3"; "Gear and shards"; "Keep them from robots" (the wards); "It stays rare" (five picks a company); "The Casino" (OFFBRAND's five, in the card shop until it can give them); "Gone for this save" (the two you leave).
+- **Supersedes**, for gear, the card shop's "Any card at all" (2026-12-05) and the challenges paying shards and lower prices only (2026-12-28).
+- `CARD-REDESIGN.md` §5.3; build `2026-12-29ad`, branch `claude/friendly-thompson-w581x0`.
+
 ### 2026-12-29 — The Underground's bridges: the first one larger and finer, two makeshift, one built in
 - **The owner:** "I would like some makeshift bridges across the channel and maybe one more structurally fit or structurally incorporated one"; "Bad spot but god design" (the raft, moved); "Only spot I really need" (the raft and the stone one), "This too yes" (the planks); "Make the original bridge next to the entrance larger and more polished".
 - **So:** THE BRIDGE by the West Entrance four tiles wide in cut stone with lanterns; the planks, the raft over the West Channel's mouth and the stone arch; the scrap-iron one by Round Junction taken out.
@@ -55,6 +97,17 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-29 — The Casino is a dark bodega, and its owner is ACE, an old scoreboard on the wall
 - **The owner:** the room "Lucky 88 bodega", "mostly dark", red, "more jagged walls like the arena", "walls are good"; its owner "Maybe a hanging old scoreboard", "Old score board ascii", "A"; "His name isn't Jackpot. His name would be what a high school mascot would be and also a gamblers or a casinos term": ACE; "Put him straight on the wall". `FACILITY-CIRCUIT.md` §0, *The redesign*; build `2026-12-29z`.
 - **Supersedes:** the name JACKPOT, and his body, a slot machine bolted behind the counter (2026-12-12). His temper, his four moods and his jobs stand.
+
+### 2026-12-29 — A block that stops a hit draws a card next round
+- **The owner:** "is it cool to block? If I get cards or instinct it could be more engaging"; first "1" (a card at once, hit or not; superseded the same day), then "no blocking shouldn't give the card immediately only when a successful". `INSTINCT-BATTLES.md` §9.51.
+- Build `2026-12-29ah`, on main since 2026-12-29.
+
+### 2026-12-29 — Card prices start from tested battles; energy cards at a price
+- **The owner:** "a mathematical-based simulation of the battles [...] rank them and update the pricing on them"; "No combos note that"; "No they get a preliminary score no wasted credits". `CARD-MARKET.md` §2e.
+- **The owner:** "Make cards that provide energy but take your next turn, or cut your attack/hp stacker too"; "It's a good dynamic to be strong it's fun"; SNOOZE BUTTON: "Wait one turn get 2 energy wait the turn after", "Gets to move/attack that charged round". `CARD-REDESIGN.md` §6.17.
+- **The class cards are left out** of the ranking, its prices and future tests (the owner: "Class cards don't get the treatment, they're out of future tests").
+- **OVERDRAFT banned**, the fifth banned card, and BANNED stamped across every banned card's picture (the owner: "For banned cards they're used in the underground for now with banned slapped on the artwork. They're rules will be investigated").
+- Build `2026-12-29ag`, on main on the owner's "Push".
 
 ### 2026-12-29 — SUDS's mission is one big MUD PUP that swallowed a little follower
 - **The owner:** "replace the mission that suds gives you to just find one mud, pup, and battle it and beat it"; by question boxes: belly flop; one big one; "Ground water and poison, unpredictable", all three at once with an attack of each ("classified as all of them"; "It shouldn't change colors"; the first build's change each round superseded the same day); burps up mud; a giant wave; the class you lack; "MUD PUP replaces them all".
