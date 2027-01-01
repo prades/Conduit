@@ -29599,8 +29599,9 @@ const NOREFUNDS_AT = { W: 0.90, H: 1.62, D: 0.60, lean: -0.034, up: 0.085, scree
         const V = (x, y, z) => [x, y, z], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
         const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
         const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+        const PALM_LEAF = 2, PALM_STEM = [5, 4];
         function leaflet(base, dir, L, W, droop, cBase, cTip) {
-            const side = norm(cross(dir, V(0, 1, 0))), SEG = 4, rows = [], tc = new T.Color();
+            const side = norm(cross(dir, V(0, 1, 0))), SEG = PALM_LEAF, rows = [], tc = new T.Color();
             for (let i = 0; i <= SEG; i++) {
                 const t = i / SEG, w = W * (1 - t * 0.8) * (0.55 + 0.45 * Math.min(1, t * 4)) / 2;
                 const c = add(add(base, mul(dir, L * t)), V(0, -droop * L * t * t, 0)), fold = 0.16 * W * (1 - t);
@@ -29624,7 +29625,7 @@ const NOREFUNDS_AT = { W: 0.90, H: 1.62, D: 0.60, lean: -0.034, up: 0.085, scree
             const u = V(Math.cos(az), 0, Math.sin(az)), side = V(-Math.sin(az), 0, Math.cos(az));
             const at = t => add(add(crown, mul(u, reach * Math.pow(t, 1.12))), V(0, rise * t - droop * t * t, 0));
             const tan = t => { const a = at(Math.max(0, t - 0.02)), b = at(Math.min(1, t + 0.02)); return norm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]); };
-            const SEG = 10, RAD = 6, rings = [];
+            const SEG = PALM_STEM[0], RAD = PALM_STEM[1], rings = [];
             for (let i = 0; i <= SEG; i++) {
                 const t = i / SEG, c = at(t), r = 0.02 * (1 - t * 0.75), tn = tan(t), s1 = norm(cross(tn, V(0, 1, 0))), s2 = cross(tn, s1), ring = [];
                 for (let j = 0; j < RAD; j++) {
