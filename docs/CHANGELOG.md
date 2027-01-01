@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01p`; not on main) · THE HAND TWO WAYS, BIGGER TILES, AND A BATTLE THAT EXPLAINS ITSELF
+### Build `2027-01-01s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01q`; not on main) · THE HAND TWO WAYS, BIGGER TILES, AND A BATTLE THAT EXPLAINS ITSELF
 - **A picked creature's hand, two ways:** its own cards open with your deck in a small stack at the side, or two rows. A picture button over the first card goes between them, and the last one used is kept (the owner: "Side stack" first; "Please make it just an icon and make it recognizable").
 - **No TEAM, RESONANCE or SETUP card** in a picked creature's hand (the owner). In SETUP it held all three kinds.
 - **Bigger tiles:** yours, the bank and the enemy's, up to 1.22 of their size ("Bigger tiles, everything grows").
@@ -15,6 +15,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Fixed:** the DECKS tab said "0 OF 130 CARDS YOURS" with a deck full of cards: it counts your deck cards as the other tabs do. The Bible said a deck holds no energy cards.
 - **Files:** `js/battleguide.js` (new), `js/battleui.js`, `js/cardfan.js`, `js/cardsui.js`, `game.html`, `img/attack/switch.webp`, `video/tips/`, `design/battle/attack-emblems/`; `tests/battleguide.js` (new). `UI-STYLE.md`, The hand two ways.
 - **Not verified:** on a real iPad.
+
+### Build `2027-01-01q` · branch `claude/element-chart` (over main's `2027-01-01p`; to main on the owner's "Push it once the tests pass", 2027-01-01)
+
+**A card played, polished** (`BATTLE-LOOK.md` §14b). Every rival has two acts of its own, a strike and a gathering; the player stays upright and nearly still while his screen types the card's name, shows the play style's symbol and, for an attack, makes red faces; the scenes behind move and answer the blow, GROUND a desert, ROCK a slate canyon, HARVEST a gem mine, TEAM a strip for each follower; beside them a live 3D picture at an angle shows what the card does with the battle's own creatures, and flips round on each beat. MOVE (your own) and SHOVE (the enemy's) told apart in the picture. Fixed: SIR SALVAGE's halberd coming off his hand as he comes in; no blur in the still scenes (`tests/effects.js`, a failure of build `2027-01-01l`'s full run).
 
 ### Build `2027-01-01p` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01n`; it was `n` on the branch) · THE PLAYTEST CODES: A SQUAD AND A DECK TO TEST WITH
 - **Type PLAYTEST** in REDEEM A CODE on the cards screen: three evolved followers join your squad and **TEST DECK**, 30 cards made for them, is put in use. **PLAYTEST 2, 3 and 4** give the other three squads; between them every element is there (the owner, 2027-01-01: "Make a code that I can redeem that gives me a deck [...]"; "Give me some followers that also are added to my roster and onto my squad").

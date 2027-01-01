@@ -17,6 +17,9 @@ This is the index for significant approved design and technical decisions. Detai
 - **By word:** SWITCH a picture with no word on it; no TEAM, RESONANCE or SETUP card in a picked creature's hand.
 - **Status:** implemented in build `2027-01-01s`, on its branch. `UI-STYLE.md`, The hand two ways, bigger tiles, and the battle that explains itself.
 
+### 2027-01-01 — A card played, polished: two acts each, living scenes, a live picture that flips
+HARVEST's scene the gem mine (5 of ten), TEAM's the comic panels (1 of ten), GROUND a desert in the same colours, ROCK without crystals; the play styles told by a live 3D picture at an angle that flips, not by loose tiles at the edge (refused). MOVE and SHOVE two styles in the picture. The player's act: of five ideas, 4, the screen takeover (his monitor acts, his body nearly still), in place of his underside and wires thrown at the camera. `BATTLE-LOOK.md` §14b. On the branch, not stamped.
+
 ### 2027-01-01 — Combos and jobs that pay energy: one way for each element
 - **Decided by question boxes:** three elements finish a teammate's status (ELECTRIC and ICE on SOAKED, METAL on SLOWED: 1 energy and +25%, the status used up); four work the discard piles (TOXIC, ROCK, FIRE, WATER); four harvest (BLOOM, GROUND, CORE, FLUX). A job pays "Only the energy", once a round. The robots too.
 - **GROUND must be hit too** (the agent's proposal after it measured 65% for standing still; the owner, 2027-01-01: "Sure"). Build `2027-01-01m`.
