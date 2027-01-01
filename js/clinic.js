@@ -300,7 +300,7 @@ function clinicTick() {
         if (_clv.talk && !dialogueLines().some(l => l.group === _CL_GROUP)) _clNext();   // (another voice took the box, or it was let go: the line again)
         return;
     }
-    if (d <= CLINIC.near && room === CLINIC.room && !dialogueCurrent() && !(typeof dialoguePaused === "function" && dialoguePaused())) {
+    if (d <= CLINIC.near && room === CLINIC.room && !dialogueLines().length && !(typeof dialoguePaused === "function" && dialoguePaused())) {
         _clv.visit = true; _clv.lastWord = null; const fresh = _cl.n > _cl.heard || _cl.credit.length > 0; if (!_clv.talk) _clv.talk = { lines: clinicVisit(), i: 0, idle: !fresh }; _clNext(); return;
     }
     if (_clv.lastWord) _clLastTick(); else if (_cl.n > _cl.heard && room !== CLINIC.room) _clHall();

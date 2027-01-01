@@ -660,7 +660,7 @@ function _cbSlide() {
         if (a === player) { player.targetX = s.x; player.targetY = s.y; player.fpPath = null; if (Number.isFinite(player.visualX)) { player.visualX = player.x; player.visualY = player.y; } continue; }
         if (Number.isFinite(a.visualX)) { a.visualX = a.x; a.visualY = a.y; }
         const mine = _cb.foes.indexOf(a) < 0, ox = mine ? L.ex : L.sx, oy = mine ? L.ey : L.sy;
-        if (d < 0.6 && typeof faceToward === "function") faceToward(a, ox, oy, 0.3);
+        if (d < 0.6 && typeof faceToward === "function") { const W = a._snFeel; if (W) faceToward(a, W[0], W[1], 0.3); else faceToward(a, ox, oy, 0.3); }   // (_snFeel: DUST FEELER, feeling one of SNARE's wires, turns to it: js/snare.js snareFeel)
     }
 }
 // ── MOVE NOW, ATTACK LATER (§2.39; the owner, 2026-11-17: "sometimes when I'm near objects, attacks won't go through. Like the followers will try to reposition and it'll get canceled and they'll lose

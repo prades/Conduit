@@ -69,7 +69,7 @@ function view3dSnare(T, acc) {
   K.finish(holder);
   let full = -1, n0 = -1; const moving = [winch, head, mane, ...belts, ...extra], setFull = n => { n |= 0; if (n === full) return; full = n; cores.forEach((c, i) => { c.material = i < n ? M.lit : M.off; }); };
   // he rolls: the belts shown in turn by how far he has gone, the winch winding; he does not look at you, ever: `r.away`, where you are from his front, keeps the periscope off you
-  return { holder, cores, setFull, moving, ribbons: () => n0, tick(f, walked, r) {
+  return { holder, cores, setFull, moving, parts: { winch, peri: head, mane, ends }, ribbons: () => n0, tick(f, walked, r) {
     const w = walked || 0, k = Math.floor(((w / pit) % 1 + 1) % 1 * 3) % 3; belts.forEach((g, i) => { g.visible = i === k; }); const go = r && r.spool ? 1 : 0; winch.rotation.x = f / 150 + w * 3.2 + (go ? f / 16 : 0); b.position.y = 0.0016 * Math.sin(f / 7) + (k === 1 ? 0.003 : 0);
     const n = Math.max(0, Math.min(SNARE_BOT.extra, (r && r.ribbons) | 0)); if (n !== n0) { n0 = n; extra.forEach((g, i) => { g.visible = i < n; }); } const sway = Math.sin(f / 46) * 0.035; mane.rotation.x = sway * 0.6; ends.rotation.x = sway; ends.rotation.y = Math.sin(f / 71) * 0.03;
     const you = r && Number.isFinite(r.away) ? r.away : 0, want = you + PI + Math.sin(f / 90) * 0.5, d = Math.atan2(Math.sin(want - head.rotation.y), Math.cos(want - head.rotation.y)); head.rotation.y += d * 0.05; } };

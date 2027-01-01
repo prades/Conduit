@@ -16,7 +16,7 @@
 const SNARE = {
     id: "snare", wires: 3,
     apart: 2,                       // hexes between two wires, at the least
-    band: 2.6,                      // hexes from the field's middle, along the battle's line, a wire may lie at: where both sides come through
+    band: 2.1, wide: 2.3,           // hexes from the field's middle a wire may lie at, along the battle's line and across it: where both sides come through (measured by battles played out, tools/card-sim.js's way: 0.7 of yours hooked a battle at 2.6 and any width, 1.0 here)
     hurt: 0.08,                     // the yank's hit, a share of the hooked one's full health; it never takes the last point
     lap: 4200,                      // frames he takes to go once round the field (70 s)
     ring: 5.55,                     // tiles from the field's middle he circles at
@@ -44,12 +44,12 @@ function snareBegin() {
     _sn.on = true; _sn.f0 = _snF(); _sn.offAt = 0; _sn.said = false; _sn.wires = []; _sn.sand = []; _sn.hooks = []; _sn.fx = [];
     for (const [k, al, ac] of SNARE.sand) { const h = near(c[0] + L.ux * al + px * ac, c[1] + L.uy * al + py * ac, q => start.has(_snKey(q)) || _sn.sand.some(s => _snKey(s.hex) === _snKey(q) || Math.hypot(s.hex[0] - q[0], s.hex[1] - q[1]) < 1.05)); if (h) _sn.sand.push({ k, hex: [h[0], h[1]] }); }
     if (typeof _tsZone === "function" && _sn.sand.length) _tsZone("wall", _sn.sand.map(s => s.hex), null, Infinity, { solid: true, hp: new Map() });   // (as a wall is: js/techsecond.js; never struck down, never drawn as ice)
-    const taken = new Set(_sn.sand.map(s => _snKey(s.hex))), pool = cells.filter(h => !start.has(_snKey(h)) && !taken.has(_snKey(h)) && Math.abs((h[0] - c[0]) * L.ux + (h[1] - c[1]) * L.uy) <= SNARE.band);
+    const taken = new Set(_sn.sand.map(s => _snKey(s.hex))), pool = cells.filter(h => !start.has(_snKey(h)) && !taken.has(_snKey(h)) && Math.abs((h[0] - c[0]) * L.ux + (h[1] - c[1]) * L.uy) <= SNARE.band && Math.abs((h[0] - c[0]) * px + (h[1] - c[1]) * py) <= SNARE.wide);
     while (_sn.wires.length < SNARE.wires && pool.length) { const h = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; if (_sn.wires.some(w => Math.hypot(w.hex[0] - h[0], w.hex[1] - h[1]) < SNARE.apart - 0.05)) continue; _sn.wires.push({ hex: [h[0], h[1]], sprung: null, felt: false }); }
     const r = snareRobot(); _sn.a0 = r ? Math.atan2(r.y - c[1], r.x - c[0]) : Math.atan2(L.uy, L.ux); _sn.dir = _sn.a0 === _sn.a0 ? 1 : 1;
     return true;
 }
-function snareEnd() { const was = _sn.on; if (was && typeof _ts !== "undefined") _ts.zones = _ts.zones.filter(Z => !Z.solid); for (const [u] of _sn.hooks.map(q => [q.u])) if (u) u._snSkip = false; _sn.on = false; _sn.wires = []; _sn.sand = []; _sn.hooks = []; _sn.fx = []; return was; }
+function snareEnd() { const was = _sn.on; if (was && typeof _ts !== "undefined") _ts.zones = _ts.zones.filter(Z => !Z.solid); for (const [u] of _sn.hooks.map(q => [q.u])) if (u) u._snSkip = false; if (was && typeof followers !== "undefined") for (const f of followers) if (f) f._snFeel = null; _sn.on = false; _sn.wires = []; _sn.sand = []; _sn.hooks = []; _sn.fx = []; return was; }
 
 // ── A WIRE ──
 function _snWire(k) { return _sn.wires.find(w => !w.sprung && _snKey(w.hex) === k) || null; }
@@ -109,7 +109,7 @@ function snareCircle() {
 function snareFeel() {
     const sq = typeof _cbSquad === "function" ? _cbSquad() : []; for (const f of sq) { if (!f || f.evolved !== "dustfeeler" || f.dead || !(f.health > 0) || _cb.out.has(f)) continue; const s = _cb.slots.get(f); if (!s) continue;
         let n = null, nd = SNARE.feel + 0.05; for (const w of _sn.wires) { if (w.sprung) continue; const d = Math.hypot(w.hex[0] - s.x, w.hex[1] - s.y); if (d > SNARE.feel + 0.05) continue; if (!w.felt) { w.felt = true; if (typeof _tsWord === "function") _tsWord(f, "IT FEELS A WIRE", SNARE.col); if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(f) + " \u00b7 FEELS A WIRE UNDER THE SAND", "you"); } if (d <= nd) { nd = d; n = w; } }
-        f._snFeel = n ? n.hex : null; }
+        f._snFeel = n ? n.hex : null; }   // (it turns to it, its feelers leaning forward: js/cardbattle.js)
 }
 
 // ── WHAT HIS THREE ARE AFTER (js/circuitcards.js): a wire on the way of a pull or a push ──
@@ -143,9 +143,9 @@ function snareHolo() {
     const u = (t - Z.wait - Z.on) % Z.every, n = Math.floor((t - Z.wait - Z.on) / Z.every); return n > 0 && u < Z.blink ? 1 - Math.sin(Math.PI * u / Z.blink) : 1;
 }
 // WHAT THE 3D VIEW DRAWS OF HIM (view3d/gamemap.js): on: his battle; ribbons: his mullet's; dark: the lights are to be down (they are told he is coming, or his fight is on and the beach is not); holo: the beach
-const _snV = { on: false, f0: 0, sand: null, wires: null, fx: null, taut: 0, robot: null, ribbons: 0, dark: false, holo: 0, a0: 0, a: 0 };
+const _snV = { on: false, f0: 0, sand: null, wires: null, fx: null, taut: 0, robot: null, ribbons: 0, dark: false, holo: 0, a0: 0, a: 0, at: [] };
 function snareView() {
-    const V = _snV, r = snareRobot(); V.on = _sn.on; V.f0 = _sn.f0; V.sand = _sn.sand; V.wires = _sn.wires; V.fx = _sn.fx; V.taut = SNARE.taut; V.robot = r; V.a0 = _sn.a0; V.a = _sn.ang; V.holo = snareHolo();
+    const V = _snV, r = snareRobot(); V.on = _sn.on; V.f0 = _sn.f0; V.sand = _sn.sand; V.wires = _sn.wires; V.fx = _sn.fx; V.taut = SNARE.taut; V.robot = r; V.a0 = _sn.a0; V.a = _sn.ang; V.holo = snareHolo(); V.at.length = 0; if (_sn.on && _cb.slots) for (const [u, s] of _cb.slots) if (u && !u.dead) V.at.push([s.x, s.y]);   // (at: who stands where, for a palm to thin out in front of them)
     V.ribbons = r && !r.in && typeof leagueState === "function" ? snareRibbons() : 0; V.dark = !!_sn.night || (snareFight() && V.holo < 0.5); return V;
 }
 
