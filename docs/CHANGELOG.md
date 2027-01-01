@@ -2,6 +2,14 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2027-01-01
+
+### Build `2027-01-01a` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29ah`; not on main) · AN ICON FOR THE HOLIDAYS
+- **The owner:** "Can we change the icon for my game [...] for the holidays. I wanna make it the glacier wall glue skaters attack card. I wanna make a square of that little desktop icon."
+- **The game and the home page have a home screen icon:** IGLOO SKATER's GLACIER WALL card, cut square. Neither had one before. Nothing in the game itself changes.
+- **Files:** `img/icon/` (new), `game.html`, `index.html`; `tests/images.js`. Notes and how to take it off: `WEBSITE.md` §5.
+- **Verified:** `images` (the links the same on the three pages, the files square and their size). **Not verified:** on an iPad's home screen.
+
 ## 2026-12-29
 
 ### Build `2026-12-29ah` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29ag`; not on main) · A BLOCK THAT STOPS A HIT DRAWS A CARD
