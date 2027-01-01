@@ -13,14 +13,12 @@ const CARD_ACT = (() => {
     const K = (u, P) => { if (u <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (u <= P[i][0]) { const a = P[i - 1], b = P[i], x = (u - a[0]) / Math.max(1e-6, b[0] - a[0]), e = b[2]; return a[1] + (b[1] - a[1]) * (e === "h" ? x * x * x : e === "o" ? 1 - Math.pow(1 - x, 3) : e === "b" ? 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2) : sm(x)); } return P[P.length - 1][1]; };
     const after = (u, h, d) => u < h ? 0 : Math.exp(-(u - h) / d), shake = (u, h, d, f) => after(u, h, d) * S((u - h) * f);   // (what is left of a blow)
     const D = {
-        // THE PLAYER: his underside to you. STRIKE: he coils, then throws his three wires at you one, two, three. GATHER: they open wide, sweep round and pull in under him, and he swells with what they bring
+        // THE PLAYER: his screen to you. STRIKE: he draws back a little and leans in on the blow. GATHER: he sinks a little and floats up
+        // (he barely moves: of a first pair, wires lashing and his underside to the camera, the owner, 2027-01-01: "the robot, is going crazy [...] He's going up too far, and his tentacles, they look weird"; of five ideas,
+        // 4, "The screen takeover": his monitor does the acting, design/evolutions/forms29.js _plCard, js/cardplay.js cardPlayScreen)
         you: {
-            strike: { per: 2300, hit: 0.42, f(u, T) { const c = K(u, [[0, 0], [0.26, 1], [0.4, 0, "h"], [1, 0]]), g = K(u, [[0, 0], [0.3, 0], [0.42, 1, "h"], [0.66, 0.8], [1, 0]]), w = [0.36, 0.44, 0.52].map(h => K(u, [[0, 0.3], [0.22, 0], [h - 0.07, 0], [h, 1, "h"], [h + 0.12, 0.85], [0.92, 0.3], [1, 0.3]]));
-                return { pitch: 0.34 * c - 0.1 * g, yaw: -0.3 * c + 0.14 * g, roll: -0.2 * c + 0.1 * g + 0.05 * shake(u, 0.42, 0.1, 60), y: -0.12 * c + 0.05 * g, z: -0.1 * c + 0.2 * g, fov: 8 * g, sq: 1 - 0.09 * c + 0.05 * g, pace: 1 + 2 * c,
-                    reach: w.map((k, i) => ({ k: 0.35 * c + k, x: [-0.5, 0.05, 0.55][i] * (1 - 0.3 * k), y: -0.5 + 0.35 * k, z: k > 0.02 ? 1 : -1, l: 1 + 1.7 * k - 0.3 * c })) }; } },
-            gather: { per: 3200, hit: 0.62, f(u, T) { const o = K(u, [[0, 0], [0.3, 1], [0.5, 1], [0.62, 0, "h"], [1, 0]]), p = K(u, [[0, 0], [0.5, 0], [0.62, 1, "h"], [0.84, 0.7], [1, 0]]), a = T * 2.1;
-                return { pitch: -0.1 * o + 0.1 * p, yaw: 0.2 * S(u * 2 * PI), roll: 0.1 * S(u * 2 * PI + 1), y: 0.07 * o - 0.03 * p, z: 0.06 * p, sq: 1 - 0.05 * o + 0.12 * p * (0.7 + 0.3 * S((u - 0.62) * 44)),
-                    reach: [0, 1, 2].map(i => { const q = a + i * 2.1; return { k: 0.25 + 0.75 * Math.max(o, p), x: Math.cos(q) * (1.2 * o + 0.3) - p * [-0.9, 0, 0.9][i], y: -0.45 * o + 0.9 * p - 0.25, z: S(q) * (0.9 * o + 0.3) + 0.6 * p, l: 1 + 1.5 * o + 0.8 * p }; }) }; } } },
+            strike: { per: 2300, hit: 0.5, f(u) { const c = K(u, [[0, 0], [0.34, 1], [0.44, 1], [0.5, 0, "h"], [1, 0]]), g = K(u, [[0, 0], [0.44, 0], [0.5, 1, "h"], [0.72, 0.35], [1, 0]]); return { pitch: -0.05 * c + 0.11 * g, y: -0.015 * c, z: 0.05 * g, yaw: 0.05 * c - 0.05 * g, sq: 1 - 0.02 * c + 0.015 * g }; } },
+            gather: { per: 3200, hit: 0.55, f(u) { const c = K(u, [[0, 0], [0.42, 1], [0.55, 0.3], [1, 0]]), g = K(u, [[0, 0], [0.45, 0], [0.57, 1, "b"], [0.8, 0.6], [1, 0]]); return { pitch: 0.03 * c - 0.05 * g, y: -0.015 * c + 0.03 * g, roll: 0.035 * S(u * 2 * PI), yaw: 0.04 * S(u * 2 * PI + 1), sq: 1 - 0.015 * c + 0.02 * g }; } } },
         // TOASTY, a toaster with no patience. STRIKE: he squats, his lever slams, and he goes off like toast, twice. GATHER: the lever down and down, humming as he warms; DING, a hop
         carrier_fire: {
             strike: { per: 1500, hit: 0.5, f(u) { const c = K(u, [[0, 0], [0.24, 1], [0.32, 0, "h"], [1, 0]]), up = u > 0.3 && u < 0.5 ? S((u - 0.3) / 0.2 * PI) : 0, l = after(u, 0.5, 0.09), b = u > 0.62 && u < 0.78 ? S((u - 0.62) / 0.16 * PI) : 0;

@@ -13183,6 +13183,99 @@ function _plScreen(angry) {
             tex.needsUpdate = true;
         } };
 }
+const _PL_ABC = { A: '0e11111f111111', B: '1e11111e11111e', C: '0e11101010110e', D: '1e11111111111e', E: '1f10101e10101f', F: '1f10101e101010', G: '0e11101711110f', H: '1111111f111111', I: '0e04040404040e', J: '0702020202120c', K: '11121418141211', L: '1010101010101f', M: '111b1515111111', N: '11191513111111', O: '0e11111111110e', P: '1e11111e101010', Q: '0e11111115120d', R: '1e11111e141211', S: '0f10100e01011e', T: '1f040404040404', U: '1111111111110e', V: '11111111110a04', W: '1111111515150a', X: '11110a040a1111', Y: '1111110a040404', Z: '1f01020408101f',
+    0: '0e11131519110e', 1: '040c040404040e', 2: '0e11010204081f', 3: '1f02040201110e', 4: '02060a121f0202', 5: '1f101e0101110e', 6: '0608101e11110e', 7: '1f010204080808', 8: '0e11110e11110e', 9: '0e11110f01020c', "'": '04040800000000', '-': '0000001f000000', '&': '0c12140815120d', '!': '04040404040004', '.': '00000000000c0c', '?': '0e110102040004', '+': '0004041f040400', ':': '00040400040400' };
+const _PL_BIG = (() => {
+    const m = x => x > 15 ? 31 - x : x, r = (x, y, a, b) => Math.hypot(x - a, y - b), eye = f => (x, y) => f(m(x), y);
+    return {
+        mad: (x, y) => eye((u, v) => u >= 3 && u <= 13 && v >= 7 + (u - 3) * 0.55 && v <= 16)(x, y) || (y >= 23 && y <= 25 && x >= 9 && x <= 22), narrow: (x, y) => eye((u, v) => u >= 2 && u <= 13 && v >= 11 + (u - 2) * 0.3 && v <= 15.5)(x, y) || (y >= 23 && y <= 26 && x >= 7 && x <= 24 && (y < 24 || y > 25 || x % 3 === 0)),
+        roar: (x, y) => eye((u, v) => u >= 2 && u <= 14 && v >= 4 + (u - 2) * 0.62 && v <= 14)(x, y) || (y >= 18 && y <= 29 && x >= 6 && x <= 25 && !(y <= 21 && (x - 6) % 5 > y - 18 && (x - 6) % 5 < 5 - (y - 18) + 1) && !(y >= 27 && (x - 6) % 5 > 28 - y + 1)),
+        glad: (x, y) => eye((u, v) => v <= 15 && r(u, v, 8, 15) <= 6.4 && r(u, v, 8, 15) >= 3.9)(x, y) || (y >= 21 && r(x, y, 15.5, 17) <= 9 && r(x, y, 15.5, 17) >= 6.6), wide: (x, y) => [8, 23].some(a => r(x, y, a, 12) <= 5.8 && r(x, y, a + 2, 9.8) > 1.8) || (r(x, y, 15.5, 24) <= 3.2 && r(x, y, 15.5, 24) >= 1.4),
+        laugh: (x, y) => eye((u, v) => v <= 13 && r(u, v, 8, 13) <= 6.6 && r(u, v, 8, 13) >= 3.9)(x, y) || (y >= 18 && r(x, y, 15.5, 18) <= 10.2 && !(y >= 25 && r(x, y, 15.5, 29) < 5)),
+        attack: (x, y) => (Math.abs(x + y - 31) <= 2 && x >= 11 && x <= 28 && y >= 3) || (Math.abs(x - y + 10) <= 1.5 && Math.abs(x + y - 31) <= 9) || (Math.abs(x + y - 31) <= 1 && x >= 4 && x <= 11), block: (x, y) => { const w = y < 16 ? 11.5 : 11.5 - (y - 16) * 0.95, u = Math.abs(x - 15.5); return y >= 4 && y <= 28 && u <= w && !(u <= w - 3 && y >= 7 && y <= 24 && !(u < 1.6 || Math.abs(y - 13) < 1.6)); },
+        move: (x, y) => [3, 13].some(a => { const d = x - a - (12 - Math.abs(y - 15.5)) * 0.95; return d >= 0 && d <= 5 && Math.abs(y - 15.5) <= 11.5; }), shove: (x, y) => (x >= 25 && x <= 28 && y >= 4 && y <= 27) || (Math.abs(y - 15.5) <= 2 && x >= 3 && x <= 15) || (x >= 13 && x <= 23 && Math.abs(y - 15.5) <= (23 - x) * 0.95),
+        harvest: (x, y) => { const u = Math.abs(x - 15.5) / 11, v = (y - 12) / (y < 12 ? 8 : 16), d = u + Math.abs(v); return (y < 12 ? y >= 5 && u <= 0.62 + (y - 5) * 0.055 : d <= 1) && !(y === 12) && !(y > 12 && Math.abs(u - 0.38 * (1 - v)) < 0.05); }, heal: (x, y) => (Math.abs(x - 15.5) <= 4 && y >= 4 && y <= 27) || (Math.abs(y - 15.5) <= 4 && x >= 4 && x <= 27),
+        status: (x, y) => (r(x, y, 15.5, 19) <= 8.6 || (y < 19 && y >= 3 && Math.abs(x - 15.5) <= (y - 3) * 0.5)) && r(x, y, 12, 20) > 2.2, supply: (x, y) => (x >= 4 && x <= 17 && y >= 8 && y <= 27 && !(x >= 7 && x <= 14 && y >= 11 && y <= 17)) || (x >= 13 && x <= 27 && y >= 3 && y <= 22 && x > 19) || (y >= 3 && y <= 5 && x >= 13 && x <= 27),
+        team: (x, y) => { const mid = (x - 15.5) * (x - 15.5), M = Math.hypot(x - 15.5, y - 8) <= 4.3 || (y >= 14 && y <= 27 && Math.abs(x - 15.5) <= 5.6 - Math.max(0, 16 - y)), near = mid < 60 && y >= 12; return M || (!near && [5, 26].some(a => r(x, y, a, 12.5) <= 3.1 || (y >= 17 && y <= 27 && Math.abs(x - a) <= 4 - Math.max(0, 18 - y)))); }
+    };
+})();
+function _plCard() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const x = c.getContext('2d'), tex = new T.CanvasTexture(c);
+    tex.encoding = T.sRGBEncoding;
+    tex.anisotropy = 4;
+    let was = '';
+    const ground = (a, b2, e) => { const g = x.createRadialGradient(128, 120, 16, 128, 128, 176); g.addColorStop(0, a); g.addColorStop(0.65, b2); g.addColorStop(1, e); return g; }, GR = [ground('#14472f', '#061a11', '#010503'), ground('#4a1010', '#1c0606', '#050101')];
+    const word = (s, px, py, d) => { for (let i = 0; i < s.length; i++) {
+        const h = _PL_ABC[s[i]] || _PL_FONT[s[i]];
+        if (!h)
+            continue;
+        for (let j = 0; j < 7; j++) {
+            const row = parseInt(h.substr(j * 2, 2), 16);
+            for (let k = 0; k < 5; k++)
+                if (row >> (4 - k) & 1)
+                    x.fillRect(px + (i * 6 + k) * d, py + j * d, d - 0.5, d - 0.5);
+        }
+    } };
+    return { tex, draw(o) {
+            const key = [o.as, o.n, o.face, o.icon, !!o.red, !!o.inv, o.as === 'snow' ? o.f : o.as === 'name' ? o.f % 8 < 4 : 0, o.tear ? o.f : 0].join();
+            if (key === was)
+                return;
+            was = key;
+            const ink = o.red ? '#ff4a3a' : '#19ff9a', dark = o.red ? '#1c0404' : '#03150c';
+            x.fillStyle = o.inv ? ink : GR[o.red ? 1 : 0];
+            x.fillRect(0, 0, 256, 256);
+            x.fillStyle = o.inv ? dark : ink;
+            if (o.as === 'snow') {
+                for (let j = 0; j < 32; j++) {
+                    const band = (j * 7 + o.f * 11) % 32 < 7;
+                    for (let i = 0; i < 32; i++) {
+                        const q = Math.sin(i * 12.9 + j * 78.2 + o.f * 37.7) * 43758.5, v = q - Math.floor(q);
+                        if (v > (band ? 0.35 : 0.72)) {
+                            x.globalAlpha = 0.35 + 0.65 * v;
+                            x.fillRect(i * 8, j * 8, 8, 7);
+                        }
+                    }
+                }
+                x.globalAlpha = 1;
+            }
+            else if (o.as === 'name') {
+                word('C:\\>', 20, 18, 3);
+                const W2 = String(o.name || '').toUpperCase().split(/\s+/).filter(Boolean).slice(0, 4), big = Math.max(4, ...W2.map(w => w.length)), d = Math.min(8, Math.floor(226 / (big * 6)), Math.floor(188 / (W2.length * 9.5 - 2.5))), lh = 9.5 * d, top = 52 + Math.max(0, (184 - lh * W2.length + 2.5 * d) / 2);
+                let left = o.n, cx = 16, cy = top;
+                W2.forEach((w, i) => { if (left < 0)
+                    return; const s = w.slice(0, left); left -= w.length; word(s, 16, top + i * lh, d); cx = 16 + s.length * 6 * d; cy = top + i * lh; if (left >= 0)
+                    left--; });
+                if (o.f % 8 < 4)
+                    x.fillRect(Math.min(cx, 236 - 4 * d), cy, 4 * d, 7 * d);
+            }
+            else {
+                const f = _PL_BIG[o.as === 'icon' ? o.icon : o.face] || _PL_BIG.glad;
+                for (let j = 0; j < 32; j++) {
+                    const off = o.tear && (j + o.f * 5) % 32 < 4 ? 3 : 0;
+                    for (let i = 0; i < 32; i++)
+                        if (f(i, j))
+                            x.fillRect((i + off) * 8 + 0.5, j * 8 + 0.5, 7, 7);
+                }
+            }
+            x.strokeStyle = 'rgba(0,8,4,0.26)';
+            x.lineWidth = 2.4;
+            for (let y = -12; y < 272; y += 8) {
+                x.beginPath();
+                x.moveTo(-8, y);
+                x.quadraticCurveTo(128, y + (y - 128) * 0.32, 264, y);
+                x.stroke();
+            }
+            x.strokeStyle = 'rgba(214,255,236,0.32)';
+            x.lineWidth = 10;
+            x.lineCap = 'round';
+            x.beginPath();
+            x.arc(128, 148, 132, -1.05, -0.5);
+            x.stroke();
+            tex.needsUpdate = true;
+        } };
+}
 function _plShow(S, t, plain, rest) { const n = Math.floor(t / 5), u = t - n * 5, f = _PL_FACES[(n * 5 + 3) % _PL_FACES.length]; S.draw(rest !== 'angry' && !plain && u > 2.6 && u < 4.3 ? f : rest === 'angry' ? ['slant_l', '', 'slant_r'] : u > 1.5 && u < 1.62 ? ['shut', '', 'shut'] : ['dash', '', 'dash'], t % 1 < 0.55); }
 function _plCrt(w, h, z, m) { const g = new T.PlaneGeometry(w, h, 18, 16), a = g.attributes.position; for (let i = 0; i < a.count; i++) {
     const u = a.getX(i) / w * 2, v = a.getY(i) / h * 2, c = 1 - 0.07 * Math.pow(u * v, 4);
@@ -13317,11 +13410,21 @@ function _playerHD(angry, opts) {
         });
         A.position.needsUpdate = A.normal.needsUpdate = true;
     };
+    let S2 = null;
+    const show = (t, plain, scr) => { if (scr && scr.as !== 'boot') {
+        S2 = S2 || _plCard();
+        S2.draw(scr);
+        crt.material.map = S2.tex;
+    }
+    else {
+        crt.material.map = S.tex;
+        _plShow(S, t, plain, rest);
+    } };
     lay(0);
-    return { g, b, core: cy, tick(t, wires, plain, reach) { own = true; if (reach)
+    return { g, b, core: cy, tick(t, wires, plain, reach, scr) { own = true; if (reach)
             layTo(wires, reach);
         else
-            lay(wires === undefined ? t : wires); _plShow(S, t, opts.faces === false || walk || !!plain, rest); }, update(t, act) {
+            lay(wires === undefined ? t : wires); show(t, opts.faces === false || walk || !!plain, scr); }, update(t, act) {
             walk = _isWalk(act);
             ph = _walkPh(act);
             b.position.y = bob(t, 0, 0.07) + (walk ? Math.sin(ph) * 0.015 : 0);
@@ -57694,7 +57797,7 @@ const GAMEVIEW = (function () {
             if (you) {
                 pose(b, 0, (o.t || 0) * 8 % 8);
                 if (b.B && b.B.tick)
-                    b.B.tick(o.t || 0, o.wires, true, o.reach);
+                    b.B.tick(o.t || 0, o.wires, true, o.reach, o.screen);
             }
             else if (b.C && b.C.tick)
                 b.C.tick((o.t || 0) * 60, b.walked || 0, u);

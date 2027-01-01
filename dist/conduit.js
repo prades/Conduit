@@ -51950,16 +51950,8 @@ const CARD_ACT = (() => {
     const after = (u, h, d) => u < h ? 0 : Math.exp(-(u - h) / d), shake = (u, h, d, f) => after(u, h, d) * S((u - h) * f);
     const D = {
         you: {
-            strike: { per: 2300, hit: 0.42, f(u, T) {
-                    const c = K(u, [[0, 0], [0.26, 1], [0.4, 0, "h"], [1, 0]]), g = K(u, [[0, 0], [0.3, 0], [0.42, 1, "h"], [0.66, 0.8], [1, 0]]), w = [0.36, 0.44, 0.52].map(h => K(u, [[0, 0.3], [0.22, 0], [h - 0.07, 0], [h, 1, "h"], [h + 0.12, 0.85], [0.92, 0.3], [1, 0.3]]));
-                    return { pitch: 0.34 * c - 0.1 * g, yaw: -0.3 * c + 0.14 * g, roll: -0.2 * c + 0.1 * g + 0.05 * shake(u, 0.42, 0.1, 60), y: -0.12 * c + 0.05 * g, z: -0.1 * c + 0.2 * g, fov: 8 * g, sq: 1 - 0.09 * c + 0.05 * g, pace: 1 + 2 * c,
-                        reach: w.map((k, i) => ({ k: 0.35 * c + k, x: [-0.5, 0.05, 0.55][i] * (1 - 0.3 * k), y: -0.5 + 0.35 * k, z: k > 0.02 ? 1 : -1, l: 1 + 1.7 * k - 0.3 * c })) };
-                } },
-            gather: { per: 3200, hit: 0.62, f(u, T) {
-                    const o = K(u, [[0, 0], [0.3, 1], [0.5, 1], [0.62, 0, "h"], [1, 0]]), p = K(u, [[0, 0], [0.5, 0], [0.62, 1, "h"], [0.84, 0.7], [1, 0]]), a = T * 2.1;
-                    return { pitch: -0.1 * o + 0.1 * p, yaw: 0.2 * S(u * 2 * PI), roll: 0.1 * S(u * 2 * PI + 1), y: 0.07 * o - 0.03 * p, z: 0.06 * p, sq: 1 - 0.05 * o + 0.12 * p * (0.7 + 0.3 * S((u - 0.62) * 44)),
-                        reach: [0, 1, 2].map(i => { const q = a + i * 2.1; return { k: 0.25 + 0.75 * Math.max(o, p), x: Math.cos(q) * (1.2 * o + 0.3) - p * [-0.9, 0, 0.9][i], y: -0.45 * o + 0.9 * p - 0.25, z: S(q) * (0.9 * o + 0.3) + 0.6 * p, l: 1 + 1.5 * o + 0.8 * p }; }) };
-                } }
+            strike: { per: 2300, hit: 0.5, f(u) { const c = K(u, [[0, 0], [0.34, 1], [0.44, 1], [0.5, 0, "h"], [1, 0]]), g = K(u, [[0, 0], [0.44, 0], [0.5, 1, "h"], [0.72, 0.35], [1, 0]]); return { pitch: -0.05 * c + 0.11 * g, y: -0.015 * c, z: 0.05 * g, yaw: 0.05 * c - 0.05 * g, sq: 1 - 0.02 * c + 0.015 * g }; } },
+            gather: { per: 3200, hit: 0.55, f(u) { const c = K(u, [[0, 0], [0.42, 1], [0.55, 0.3], [1, 0]]), g = K(u, [[0, 0], [0.45, 0], [0.57, 1, "b"], [0.8, 0.6], [1, 0]]); return { pitch: 0.03 * c - 0.05 * g, y: -0.015 * c + 0.03 * g, roll: 0.035 * S(u * 2 * PI), yaw: 0.04 * S(u * 2 * PI + 1), sq: 1 - 0.015 * c + 0.02 * g }; } }
         },
         carrier_fire: {
             strike: { per: 1500, hit: 0.5, f(u) {
@@ -52860,9 +52852,9 @@ let _cp = null;
 const _cpE = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a))), _cpO = x => 1 - Math.pow(1 - x, 3), _cpS = x => x * x * (3 - 2 * x), _cpB = x => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
 const CARD_PLAY_POSE = {
     you(t, q, s, A) {
-        const r = _cpO(_cpE(t, CARD_PLAY.rise, 520)), b = _cpB(_cpE(t, CARD_PLAY.tip, 760)), a = q < 0 ? 0 : _cpS(_cpE(q, 0, CARD_PLAY.swing)), h = b * (1 - a), w = s * 1000;
-        return _cpWith({ up: 0, pitch: -0.86 * h + 0.62 * a, yaw: 0.34 * h - 0.2 * a + 0.1 * (1 - b), roll: 0.16 * h + 0.03 * Math.sin(w / 900) * h, sq: 1 + 0.08 * Math.sin(Math.PI * _cpE(t, CARD_PLAY.rise, 520)), low: 0.1 + 0.14 * h - 0.35 * a, fov: 26 + 34 * h + 20 * a, z: 0.8 + 0.12 * h + 0.45 * a,
-            x: -0.34 + 0.06 * a, y: -1.5 * (1 - r) + 0.02 + 0.2 * h + 0.02 * Math.sin(w / 800) * h - 0.1 * a }, A, h, 1);
+        const r = _cpO(_cpE(t, CARD_PLAY.rise, 520)), b = _cpS(_cpE(t, CARD_PLAY.tip, 760)), a = q < 0 ? 0 : _cpS(_cpE(q, 0, CARD_PLAY.swing)), h = b * (1 - a), w = s * 1000;
+        return _cpWith({ up: 0, pitch: -0.05 * h + 0.16 * a, yaw: 0.16 * h, roll: 0.02 * Math.sin(w / 1100) * h, sq: 1, low: 0.07 + 0.03 * h, fov: 26 + 4 * h, z: 0.84 + 0.24 * h + 0.16 * a,
+            x: -0.34 + 0.04 * a, y: -1.5 * (1 - r) + 0.1 + 0.07 * h + 0.012 * Math.sin(w / 900) * h, pace: 0.4 }, A, h, 1);
     },
     any(t, q, s, A, W) {
         const r = _cpO(_cpE(t, CARD_PLAY.rise, 520)), b = _cpS(_cpE(t, 200, 620)), a = q < 0 ? 0 : _cpS(_cpE(q, 0, CARD_PLAY.swing)), h = b * (1 - a);
@@ -52899,10 +52891,53 @@ function _cpWith(P, A, h, side) {
         P.dance = o.dance;
         P.hips = o.hips;
     }
-    P.pace = o.pace;
+    if (o.pace)
+        P.pace = o.pace;
     return P;
 }
 const CARD_PLAY_WAY = { carrier_core: { from: 1.5 }, gravel: { from: 1.6 }, salvage: { z: 1.3 }, outofoffice: { z: 1.12 } };
+const _cpScr = { as: "boot", name: "", n: 0, face: "", icon: "", red: false, inv: false, tear: false, f: 0 };
+function cardPlayScreen(t, A, style, name, mood) {
+    const O = _cpScr, c = t - CARD_PLAY.card, len = name.length, typed = 170 + 42 * len, show = typed + 650, red = mood === "strike", e = (A.u - A.at + 1) % 1 * A.per;
+    O.f = Math.floor(t / 60);
+    O.name = name;
+    O.red = O.inv = O.tear = false;
+    O.n = len;
+    if (c < -90) {
+        O.as = "boot";
+        return O;
+    }
+    if (c < 170) {
+        O.as = "snow";
+        return O;
+    }
+    if (c < show) {
+        O.as = "name";
+        O.n = Math.min(len, Math.floor((c - 170) / 42));
+        return O;
+    }
+    O.red = red;
+    if (c < show + 130) {
+        O.as = "snow";
+        return O;
+    }
+    const icon = CARD_STORY.LABEL[style] || style === "team";
+    if (icon && e < 620) {
+        O.as = "icon";
+        O.icon = style;
+        O.inv = e < 110 || (e > 170 && e < 240);
+        return O;
+    }
+    if (icon && e < 690) {
+        O.as = "snow";
+        return O;
+    }
+    O.as = "face";
+    const left = A.per - e;
+    O.face = e < (icon ? 1350 : 700) ? (red ? "roar" : "laugh") : left < 620 ? (red ? "narrow" : "wide") : red ? "mad" : "glad";
+    O.tear = red && left < 200;
+    return O;
+}
 function cardPlayed(id, side, by) {
     const C = typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[id] : null, k = C && typeof tacticType === "function" ? tacticType(id) : null;
     if (!C || !(C.team || k === "action" || k === "resonance" || (k === "setup" && !cardSetupOn())))
@@ -53107,6 +53142,8 @@ function cardPlayDraw(now) {
         Z.wt = T;
         o.t = T;
         o.wires = Z.wc;
+        if (Z.who === "you")
+            o.screen = cardPlayScreen(t, A, Z.style, (CARD_CHANCE[Z.id] && CARD_CHANCE[Z.id].name) || "", Z.mood);
         if (!Z.V.actor(Z.u, o) && !Z.seen) {
             cardPlayEnd();
             return false;
