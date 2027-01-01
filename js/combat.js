@@ -33,6 +33,7 @@ function healUnit(t, amount, source) {
     const before = t.health; t.health = Math.min(t.maxHealth, t.health + amount); const got = t.health - before; if (typeof repHeal === "function") repHeal(t, got, before);   // (js/reputation.js)
     if (got >= 0.5 && typeof instinctHealed === "function") instinctHealed(t);   // (ARCHETYPES, js/cardbattle.js: a creature of a card battle really healed is HEAL's result)
     if (got >= 0.5 && COMBAT.numbers.heal && typeof floatingTexts !== "undefined") { floatingTexts.push({ world: true, x: t.x, y: t.y, text: "+" + Math.round(got), color: "#7dff9a", size: 13, life: 40, vy: -0.035 }); if (typeof battleWordTag === "function") battleWordTag(floatingTexts[floatingTexts.length - 1], t); }   // (a follower's, in a fight, flies out of its card too: js/battleview.js)
+    if (got > 0 && Array.isArray(t.cards) && typeof gearRemedy === "function") gearRemedy(t, got);   // (SHARED REMEDY, gear: js/gearpieces.js)
     return got;
 }
 // ─────────────────────────────────────────────────────────
@@ -45,6 +46,7 @@ const DOT_TICK = 20;   // frames between the damage ticks of a burn (three a sec
 function applyBurn(t, perTick, frames) {   // `perTick`: the damage of one tick
     if (!t || t.dead || !(frames > 0)) return false;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t)) return false;   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
+    if (typeof gearReturn === "function" && gearReturn(t, "burn", frames)) return false;   // (RETURN TO SENDER, gear: js/gearpieces.js)
     const fresh = !(t.burning > 0);
     t.burnDamage = fresh ? perTick : Math.max(t.burnDamage || 0, perTick);   // (one that had run out starts clean: its old tick is not carried over)
     t.burning = Math.max(t.burning || 0, frames);
@@ -57,6 +59,7 @@ function applyBurn(t, perTick, frames) {   // `perTick`: the damage of one tick
 function applyBleed(t, perTick, frames) {
     if (!t || t.dead || !(frames > 0) || !(perTick > 0)) return false;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t)) return false;
+    if (typeof gearReturn === "function" && gearReturn(t, "bleed", frames)) return false;   // (RETURN TO SENDER, gear: js/gearpieces.js)
     const fresh = !(t.bleeding > 0);
     if (fresh) t.bleedDamage = perTick;
     t.bleeding = Math.max(t.bleeding || 0, frames);
@@ -91,6 +94,7 @@ function soakedMult(t, el) { return t && t.soaked > 0 && el && SOAKED.elements.i
 function applySoak(t, frames) {
     if (!t || t.dead || !(frames > 0)) return false;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t)) return false;   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
+    if (typeof gearReturn === "function" && gearReturn(t, "soak", frames)) return false;   // (RETURN TO SENDER, gear: js/gearpieces.js)
     const fresh = !(t.soaked > 0);
     t.soaked = Math.max(t.soaked || 0, frames);
     if (fresh && typeof instinctStatus === "function") instinctStatus(t, "soak");   // (INSTINCT)
@@ -157,11 +161,11 @@ function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit 
     if (!src || !src.isFollower || !(src.team === "green" || rival) || !t || t.dead || !(t.health > 0) || (rival ? t.team !== "green" : t.team === "green")) return null;
     const kind = primaryStatusOf(src); if (!kind || (typeof diceKitNoStatus === "function" && diceKitNoStatus(t))) return null; if (typeof passivesValve === "function" && passivesValve(t, kind, src)) return kind;   // (PRESSURE VALVE)
     { const odds = primaryStatusOdds(src) - (rival && typeof cubeFoeRollCut === "function" ? cubeFoeRollCut(src) : 0); if (((rnd || Math.random)()) >= odds && !(kind === "bleed" && t.bleeding > 0)) return null; }   /* (an everyday METAL hit on one already BLEEDING always starts its time over: the agent's reading of "the timer restarts") */   // (HOUSE EDGE, the Gambler's option: a robot's form's roll less likely this round, js/cubeoptions.js)
-    const fx = PRIMARY_STATUS_FX[kind], boss = !!(t.bossId || t.bossName || t.isBoss); let fresh = false;
+    const fx = PRIMARY_STATUS_FX[kind], boss = !!(t.bossId || t.bossName || t.isBoss); let fresh = false; if (typeof gearReturn === "function" && gearReturn(t, kind, fx.frames, src)) return null;   // (RETURN TO SENDER, gear: js/gearpieces.js)
     if (kind === "stun") { if (boss) return null; fresh = applyStun(t, fx.frames); }
     else if (kind === "blind") { if (boss) return null; fresh = !(t.blinded > 0); t.blinded = Math.max(t.blinded || 0, fx.frames); if (fresh && typeof instinctStatus === "function") instinctStatus(t, "blind"); }
     else if (kind === "slow") { fresh = !(t.slowed > 0); applySlow(t, fx.frames, fx.factor); }
-    else if (kind === "poison") fresh = rival ? applyFollowerPoison(t, (src.power || 0) * FOLLOWER_POISON.perTick, FOLLOWER_POISON.frames) : applyWeaken(t, fx.frames, fx.factor);   // (on yours, a robot's form's poison is the followers' own, damage each turn: the owner, 2026-12-04, "Damage each turn"; a creature's is the weakness)
+    else if (kind === "poison") fresh = rival ? applyFollowerPoison(t, (src.power || 0) * FOLLOWER_POISON.perTick, FOLLOWER_POISON.frames) : applyWeaken(t, fx.frames, fx.factor, src);   // (on yours, a robot's form's poison is the followers' own, damage each turn: the owner, 2026-12-04, "Damage each turn"; a creature's is the weakness)
     else if (kind === "glitch") fresh = applyGlitch(t, fx.frames);
     else if (kind === "burn") fresh = applyBurn(t, (src.power || 10) * fx.tick, fx.frames);
     else if (kind === "bleed") fresh = applyBleed(t, (src.power || 10) * fx.tick, fx.frames);
@@ -175,6 +179,7 @@ function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit 
 const FOLLOWER_POISON = { frames: 180, perTick: 0.06, col: "#8cff5a" };
 function applyFollowerPoison(t, perTick, frames) {
     if (!t || t.dead || !t.isFollower || t.team !== "green" || !(frames > 0) || !(perTick > 0) || (typeof diceKitNoStatus === "function" && diceKitNoStatus(t))) return false;   // (SHUT LID)
+    if (typeof gearReturn === "function" && gearReturn(t, "poison", frames)) return false;   // (RETURN TO SENDER, gear: js/gearpieces.js)
     const fresh = !(t.poisoned > 0);
     t.poisonDamage = fresh ? perTick : Math.max(t.poisonDamage || 0, perTick);
     t.poisoned = Math.max(t.poisoned || 0, frames);
@@ -193,9 +198,11 @@ function drawFollowerPoisonMarks() {
     ctx.globalAlpha = 1;
 }
 // WEAKNESS (the toxic cards' poison: no damage, it only makes the creature weak): its bite lands for `factor` of its power (0.6: the smoke bomb's, js/elements.js) for `frames`. The stronger weakness it has is kept.
-function applyWeaken(t, frames, factor) {
+function applyWeaken(t, frames, factor, src) {   // (src: who puts it on, where it is known)
     if (!t || t.dead || t.team === "green" || !(frames > 0)) return false;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t)) return false;   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
+    if (typeof gearReturn === "function" && gearReturn(t, "poison", frames)) return false;   // (RETURN TO SENDER, gear: js/gearpieces.js)
+    if (typeof gearSlowRelease === "function") frames += gearSlowRelease(t, src);   // (SLOW RELEASE, gear)
     const fresh = !(t.toxicWeakened > 0), f = factor > 0 && factor < 1 ? factor : 0.6;
     t.toxicWeakenFactor = fresh ? f : Math.min(t.toxicWeakenFactor || 1, f);
     t.toxicWeakened = Math.max(t.toxicWeakened || 0, frames);
@@ -208,6 +215,7 @@ function applyWeaken(t, frames, factor) {
 function applyStun(t, frames) {
     if (!t || t.dead || (t.team === "green" && t.isFollower !== true) || (typeof player !== "undefined" && t === player) || !(frames > 0)) return false;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t)) return false;   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
+    if (typeof gearReturn === "function" && gearReturn(t, "stun", frames)) return false;   // (RETURN TO SENDER, gear: js/gearpieces.js)
     const fresh = !(t.stunned > 0);
     t.stunned = Math.max(t.stunned || 0, frames);
     if (t.attackWindup > 0) { t.attackWindup = 0; t.biteTarget = null; t.attackAnim = 0; t.attackCooldown = Math.max(t.attackCooldown || 0, frames); }
@@ -218,6 +226,7 @@ function applyStun(t, frames) {
 function applyGlitch(t, frames) {
     if (!t || t.dead || t.team === "green" || !(frames > 0)) return false;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t)) return false;   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
+    if (typeof gearReturn === "function" && gearReturn(t, "glitch", frames)) return false;   // (RETURN TO SENDER, gear: js/gearpieces.js)
     const fresh = !(t.glitched > 0);
     t.glitched = Math.max(t.glitched || 0, frames);
     if (t.attackWindup > 0) { t.attackWindup = 0; t.biteTarget = null; t.attackAnim = 0; }

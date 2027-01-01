@@ -45,11 +45,11 @@ The effects use these words:
 | Ice | Unrefined | FROST LINING | +5% defense | Its BLOCK cuts 60% of a hit, not 50%. | A TANK's block, the same. |
 | Ice | Refined | PERMAFROST SHELL | +10% defense | After it blocks a hit, its next hit SLOWS the enemy for 1 turn (it loses its next turn). | A 2 s slow after a block. |
 | Ice | Precision | RIME SNARE | 20% a hit to slow 25%, 2 s | Its hit on an enemy that has an ally of yours beside it SLOWS the enemy for 1 turn. | A 2 s slow on a flanked creature. |
-| Flux | Unrefined | FLUX CELL | +5% maximum HP | **LONG STRIDE:** its MOVE goes 1 hex farther. | Nothing. |
-| Flux | Refined | VORTEX CORE | +10% maximum HP | Its hit pulls the enemy 1 hex toward it. | A pull on every hit (as RIFT RUNNER's). |
+| Flux | Unrefined | FLUX CELL | +5% maximum HP | ~~**LONG STRIDE:** its MOVE goes 1 hex farther.~~ Superseded 2026-12-29: LONG STRIDE is a piece of its own (`CARD-REDESIGN.md` §5.3a). | Nothing. |
+| Flux | Refined | VORTEX CORE | +10% maximum HP | ~~Its hit pulls the enemy 1 hex toward it.~~ Superseded 2026-12-29: SPECIAL PICKUP does (`CARD-REDESIGN.md` §5.3a). | A pull on every hit (as RIFT RUNNER's). |
 | Flux | Precision | SIPHON FIELD | 15% a hit to heal 10% of the damage | It heals 20% of the damage its hits deal. | The same, every hit. |
 | Core | Unrefined | IMPACT STUDS | +5% damage dealt | Its hit pushes the enemy 1 hex away. | A knockback on every hit. |
-| Core | Refined | BEDROCK MATRIX | +10% damage dealt | **SURE FOOTING:** it cannot be pushed or pulled, and the first hit on it each round does 15% less. | Not knocked back. |
+| Core | Refined | BEDROCK MATRIX | +10% damage dealt | ~~**SURE FOOTING:** it cannot be pushed or pulled, and the first hit on it each round does 15% less.~~ Superseded 2026-12-29: SURE FOOTING is a piece of its own (`CARD-REDESIGN.md` §5.3a). | Not knocked back. |
 | Core | Precision | REPULSOR PULSE | 15% a hit to knock back | Its hit pushes the enemy 1 hex; a push stopped by a wall, an object or another enemy makes the hit +25%. | A knockback on every hit. |
 | Blossom | Unrefined | SAP VEIN | +25% to what its MEND heals | Its hit MENDS the most hurt ally within 2 hexes for 15% of the damage. | The same within 2 tiles. |
 | Blossom | Refined | NECTAR HEART | +50% to what its MEND heals | At the start of each of its turns, the allies beside it heal 5% of their health. | Every 2 s, within 1 tile. |

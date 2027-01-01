@@ -407,8 +407,9 @@ for (const k in EVOLUTIONS) { const t = INTELLIGENCE.forms[k] || INTELLIGENCE.ot
 // a body's INTELLIGENCE, 0..1: its form's; with no form (an egg, an unevolved follower) the egg's; nothing that is no follower has one (null)
 function intelligenceOf(f) {
     if (!f || f.isFollower !== true) return null;
-    const d = f.evolved ? EVOLUTIONS[f.evolved] : null; return d && d.intelligence > 0 ? d.intelligence : INTELLIGENCE.tiers[INTELLIGENCE.egg];
+    const d = f.evolved ? EVOLUTIONS[f.evolved] : null; return _evoSure(f, d && d.intelligence > 0 ? d.intelligence : INTELLIGENCE.tiers[INTELLIGENCE.egg]);
 }
+function _evoSure(f, v) { const k = f.cards && typeof gearSight === "function" ? gearSight(f) : 0; return k ? Math.min(1, Math.round((v + k) * 100) / 100) : v; }   // (LEVEL SIGHT, a piece of gear: its attacks likelier to hit, js/gearpieces.js)
 function intelligencePct(f) { const v = intelligenceOf(f); return v === null ? null : Math.round(v * 100); }
 // ACCURACY (the owner, 2026-12-19: "I think that accuracy and intelligence can be both incorporated. Accuracy being rolled every time an attack is hit or used, and intelligence being calculated when
 // a character moves."; asked: from "A tier per form" (not the old per-follower stats.accuracy, which only the real-time game reads: the INFO card calls it AIM (REAL-TIME)); a target that stood still
@@ -437,7 +438,7 @@ for (const k in EVOLUTIONS) { const t = ACCURACY.forms[k] || ACCURACY.other; EVO
 // a body's ACCURACY, 0..1: its form's; with no form (an egg, an unevolved follower) the egg's; nothing that is no follower has one (null: never rolled)
 function accuracyOf(f) {
     if (!f || f.isFollower !== true) return null;
-    const d = f.evolved ? EVOLUTIONS[f.evolved] : null; return d && d.accuracy > 0 ? d.accuracy : ACCURACY.tiers[ACCURACY.egg];
+    const d = f.evolved ? EVOLUTIONS[f.evolved] : null; return _evoSure(f, d && d.accuracy > 0 ? d.accuracy : ACCURACY.tiers[ACCURACY.egg]);
 }
 function accuracyPct(f) { const v = accuracyOf(f); return v === null ? null : Math.round(v * 100); }
 // Which egg grows into which machine.

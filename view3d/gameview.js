@@ -249,11 +249,17 @@ const GAMEVIEW = (function () {
     const fp = [], R = 1 / H3; for (const c of S.cells) for (let i = 0; i < 6; i++) { const a0 = Math.PI / 6 + i * Math.PI / 3, a1 = a0 + Math.PI / 3; fp.push(c[0], 0, c[1], c[0] + Math.cos(a1) * R, 0, c[1] + Math.sin(a1) * R, c[0] + Math.cos(a0) * R, 0, c[1] + Math.sin(a0) * R); }   // (a hex's corners as the battle's: js/cardbattle.js cardHexCorners)
     const L0 = { key: 'stage', kind: 'plate', fa: '#d6e0e3', fb: '#b2c2c8' };
     STAGE.floor = { apron: mesh(ap, 0.004, stageMat(L0, true)), field: mesh(fp, 0.008, stageMat(L0)) }; return STAGE.floor; }
+  const STAGE_PALM = { kinds: ['palm1', 'palm2', 'palm0'], size: [1.16, 0.74, 1.0, 1.22, 0.84, 1.08, 0.7], turn: 2.4 };   // (the tallest model first and a short one after it; the turn: radians more for each palm in turn)
   function stageSet(S) { const key = S.furniture.map(p => p.id + '@' + p.x.toFixed(2) + ',' + p.y.toFixed(2)).join(';'); let G = STAGE.sets.get(key); if (G) return G;
     G = new T.Group(); G.userData.stageSet = key; G.visible = false;
+    // THE STAGE'S PALMS ARE NOT ALL ALIKE (the owner, 2026-12-29, of the palms standing in a row beyond the field: "Those trees look really uniform. Can we give them variance?"): the pieces are
+    // copies of the place's own, and its palms are three models nearly of a height, all turned to the field's middle. On the stage each palm in turn takes another of the three (STAGE_PALM.kinds),
+    // its own size (STAGE_PALM.size: from under three quarters to a fifth over) and its own turn, so its lean and its crown fall another way. The same every time for the same stage. A look
+    // only; the numbers the agent's, PROVISIONAL.
+    let palmN = 0;
     for (const p of S.furniture) { const s = stageSolid(p.id), fam = s && PROPS[s.fam]; if (!fam) continue;
-      try { const B = fam.build(s.variant); B.g.traverse(o => { if (o.isSprite) o.visible = false; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); if (typeof s.stretch === 'number') B.g.scale.x = s.stretch;
-        const H = new T.Group(); H.add(B.g); H.position.set(p.x, GM.liftPx(p.x, p.y) / UPX, p.y);   /* (THE ROUND COURT: the game's own lift has the ring step it stands on, js/battlestage.js battleStageLift) */ H.rotation.y = p.face; H.userData.inkGroup = true; H.userData.stagePiece = p.id; toonify(H, look.grad); tagInk(H);
+      try { const palm = /^palm\d$/.test(String(s.variant)), pn = palm ? palmN++ : 0, B = fam.build(palm ? STAGE_PALM.kinds[pn % STAGE_PALM.kinds.length] : s.variant); B.g.traverse(o => { if (o.isSprite) o.visible = false; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); if (typeof s.stretch === 'number') B.g.scale.x = s.stretch;
+        const H = new T.Group(); H.add(B.g); H.position.set(p.x, GM.liftPx(p.x, p.y) / UPX, p.y);   /* (THE ROUND COURT: the game's own lift has the ring step it stands on, js/battlestage.js battleStageLift) */ H.rotation.y = palm ? p.face + pn * STAGE_PALM.turn : p.face; if (palm) H.scale.setScalar(STAGE_PALM.size[pn % STAGE_PALM.size.length]); H.userData.inkGroup = true; H.userData.stagePiece = p.id; if (palm) H.userData.stagePalm = pn; toonify(H, look.grad); tagInk(H);
         H.traverse(o => { if (o.isMesh) for (const mm of [].concat(o.material)) if (mm && !mm.isShaderMaterial) mm.onBeforeCompile = lightPatch; }); G.add(H); } catch (e) { /* one piece that will not build is left out */ } }
     // the set's still meshes merged as a room's are (one mesh a material, one plain copy for the ink line and the shadows; each piece keeps its own ink colour): a battle drew some 520 draws
     // against 310 walking, most of them these pieces' parts (2026-12-13, the owner: "Yes, do it next"; docs/VIEW-3D.md §9.8). A failure leaves the pieces as they were built

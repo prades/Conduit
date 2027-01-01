@@ -24,6 +24,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-28, the menus' and cards' sounds** (`UI-STYLE.md` "Sounds"): which coin, disc and boot of the six each (1, 7 and 14 are the agent's), where each is heard, how loud over the music; whether a miss, a heal, the elements, the shop's buying, packs and evolving get sounds of their own (not asked for; attacks landing have theirs since `2026-12-28h`, Ultimates since `2026-12-28j`).
 
+**Open 2027-01-01, the two battle songs** (`MUSIC.md`): what a big robot's fight has at its stage 1 (the battle track now, the agent's); "Puzzling"'s own Ultimate and win sounds, the agent's; which epic boss gets "Unstoppable".
+
 **Open 2026-12-29, two songs** (`MUSIC.md`, `design/music/README.md`): where the owner's "Jump" plays (the agent suggests the Casino) and whether its lead stays the modular one; the big robots' song's own Ultimate and win, not yet heard by the owner apart from the recorded fight.
 
 **Open 2026-12-28, the title screen and the music** (`STARTUP.md`, `MUSIC.md`): whether both tracks are wholly the owner's own work (the repository and the game are public); a sound of its own for a loss; whether the small names at the title's bottom left stay; CHOMP's attack picture still has FROST MAW's old lighter mouth.
@@ -1882,7 +1884,7 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 2. ~~**A box pays for itself.** Measured 2026-12-28 with the shop's own buying and selling: a company's box (◆500) sold card by card brings ◆60 to ◆105 more than it cost, on main now; PACK 1's box and DOUBLE EIGHT's did the same before (◆588 for ◆500, ◆216 for ◆200, the company packs' session's measure) (a pack's four energy cards and four cards sell for about ◆98); with level 5's 25% off, ◆185 to ◆240. A sale at 6% of a card's price, not 10%, ends it at every level. ~~ **Answered (the owner, 2026-12-29, "Push yes"): 6%.** Built in `2026-12-29m`.
 3. ~~The dealer underground with repackaged packs.~~ *Interviewed in the Quests and Storyline session 2026-12-28 (NO REFUNDS and his cans, RE-FRESH), on its branch `claude/sharp-meitner-whvn59`.*
 4. OFFBRAND's four cards: who takes them (§5.4)? It sponsors nobody.
-5. **GEAR from the challenges** (2026-12-29, `CARD-REDESIGN.md` §5.3): three companies have too little gear for a pick of three at every level: ELSEWHERE (one to a level), KELVIN+CROSS (two), HONEYBANE (three, then two). Draft new gear for them (about 9, 5 and 3 pieces)?
+5. **GEAR from the challenges** (2026-12-29, `CARD-REDESIGN.md` §5.3): three companies have too little gear for a pick of three at every level: ELSEWHERE (one to a level), KELVIN+CROSS (two), HONEYBANE (three, then two). ~~Draft new gear for them (about 9, 5 and 3 pieces)?~~ Drafted (the owner, 2026-12-29: "Sure go ahead"): eighteen pieces with their pictures. **Resolved** (the owner, 2026-12-29: "Keep all 10", "Keep all 5", "Keep all 3"): built, §5.3a; three at every level everywhere. The agent's readings of their words, listed there, are provisional.
 6. **The Casino's way of giving OFFBRAND's five** (GAMBLER, LUCKY DRAW, SLEIGHT, STACKED DECK, PROTOTYPE X): decided that it is the Casino's, not how. The card shop sells them until then.
 
 ## METAL's cards (2026-12-28, build `2026-11-17zq`, in the test chamber; `CARD-REDESIGN.md` §6.11)

@@ -164,6 +164,12 @@ function arenaPage() { const one = () => { const bin = findChromium(); if (!bin)
         });
     }
 
+    check('THE STAGE\'S PALMS ARE NOT ALL ALIKE (the owner, 2026-12-29: "Those trees look really uniform. Can we give them variance?"): in the 3D view each palm of the stage in turn takes another of the three models, a size and a turn of its own; the view\'s built file has it', () => {
+        const V = fs.readFileSync(path.join(ROOT, 'view3d', 'gameview.js'), 'utf8'), D = fs.readFileSync(path.join(ROOT, 'dist', 'view3d.js'), 'utf8'), m = /STAGE_PALM = \{ kinds: \[([^\]]+)\], size: \[([^\]]+)\], turn: ([\d.]+) \}/.exec(V);
+        ok(m, 'STAGE_PALM in the view'); const kinds = m[1].split(',').map(x => x.trim()), size = m[2].split(',').map(Number);
+        ok(new Set(kinds).size === 3 && kinds.every(k => /^'palm[012]'$/.test(k)), 'the three models, each once: ' + kinds.join()); ok(new Set(size).size >= 5 && Math.min(...size) <= 0.75 && Math.max(...size) >= 1.2 && Math.max(...size) <= 1.3, 'sizes of their own, from under three quarters to a fifth over: ' + size.join()); ok(+m[3] > 0.5, 'a turn for each');
+        ok(/STAGE_PALM\.kinds\[pn % STAGE_PALM\.kinds\.length\]/.test(V) && /H\.scale\.setScalar\(STAGE_PALM\.size\[pn % STAGE_PALM\.size\.length\]\)/.test(V) && /p\.face \+ pn \* STAGE_PALM\.turn/.test(V), 'used on each palm in turn'); ok(/STAGE_PALM/.test(D), 'in dist/view3d.js');
+    });
     console.log('       on the near side: ' + NEARS.join(' · '));
     group('THE CUT: a flash each way; the camera eases back where you stand');
     check('a flash at full as the battle is on the stage, gone in BATTLE_STAGE.flashOut steps; another as you are back; the camera\'s middle where you stand as it eases out, never on the stage', () => {
