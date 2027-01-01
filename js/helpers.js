@@ -312,6 +312,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (typeof noteHit === "function") noteHit(target, _before);   // the bar's pale segment shows the hit's size (js/combat.js)
     if (source && !isReflected && dmg > 0 && source.element === "blossom" && typeof elementMend === "function") elementMend(source);   // BLOOM's MEND: the most hurt of yours nearby is healed a little (js/elements.js)
     if (source) target.lastAttacker = hitSource(source);   // (the player's hit: the player itself)
+    if (source && !isReflected && dmg > 0 && typeof comboHurt === "function") comboHurt(target, source);   // (GROUND's job, hit where it stands: js/combos.js)
     if (source && !isReflected && dmg > 0 && typeof cardHurt === "function") cardHurt(target);   // (WARRANTY: whoever a guard card guarded was hit, js/cardburn.js)
     if (source && !isReflected && dmg > 0 && typeof cardBattleOpenStance === "function") cardBattleOpenStance(target, source);   // (OPEN STANCE: each landed hit pays)
     if (source && !isReflected && dmg > 0 && typeof cardBattleHurt === "function") cardBattleHurt(target, source, dmg, element, hit);

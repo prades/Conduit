@@ -4,7 +4,8 @@
 //   SET UP, THEN ATTACK            a COMBO: one follower puts the status on, a TEAMMATE of its finishes it. ELECTRIC on SOAKED (CONDUCTS), ICE on SOAKED (CHILLS), METAL on SLOWED (PINS). The hit does +25% too (the
 //                                  first two had it: js/combat.js SOAKED), once an attack however many enemies it catches, and the status is USED UP as the attack ends
 //   WORK THE PILES, THEN ATTACK    TOXIC: 2 cards into THEIR discard pile. ROCK: 2 cards into ITS OWN side's. FIRE: a card of its own side burned. WATER: a card brought back from the pile
-//   HARVEST, THEN ATTACK           BLOOM: heals a hurt teammate. GROUND: stands on one hex all round. CORE: blocks a hit. FLUX: pushes, pulls or swaps any creature
+//   HARVEST, THEN ATTACK           BLOOM: heals a hurt teammate. GROUND: is hit, and ends the round on the hex it began on (the
+//                                  hit added 2027-01-01, "Sure": standing still alone paid on 65% of its rounds). CORE: blocks a hit. FLUX: pushes, pulls or swaps any creature
 // "1 energy and +25% damage" (a combo), "Only the energy" (a job), "1 per attack", "It's used up", "On the finisher", "Glow on both", "Each its own way" (once a round for each follower). The robots: "Yes, same rule".
 // WHERE IT LANDS  on the follower that earned it, to be harvested by hand: so what is earned as a round plays out is left on it through your next planning, and only then goes to the bank or sticks (js/cardbattle.js
 //                 _cbEnSettle, ENERGY ON A CREATURE). THE AGENT'S, PROVISIONAL: that; PINS's name; what counts as each job (a heal of `heal` of the other's health in the round; a card played on ROCK that goes to the
@@ -19,8 +20,8 @@ const COMBO_JOBS = {   // an element → what it must do, how many, how the card
     fire: { key: "burn", n: 1, name: "FUEL", rule: "<<Burn>> one of your own cards.", foe: "<<Burns>> one of its own side's cards.", word: "A CARD BURNED" },
     water: { key: "back", n: 1, name: "TIDE COMES IN", rule: "<<Recycle>> a card from your discard pile.", foe: "<<Recycles>> a card from its side's discard pile.", word: "A CARD BROUGHT BACK" },
     blossom: { key: "heal", n: 1, name: "TEND", rule: "<<Heal>> a hurt teammate.", foe: "<<Heals>> a hurt teammate.", word: "A TEAMMATE HEALED" },
-    ground: { key: "stay", n: 1, name: "STAND FIRM", rule: "Stay on <<one hex>> all round.", foe: "Stays on <<one hex>> all round.", word: "STOOD ITS GROUND" },
-    core: { key: "block", n: 1, name: "HOLD", rule: "<<Block>> a hit.", foe: "<<Blocks>> a hit.", word: "A HIT BLOCKED" },
+    ground: { key: "stay", n: 1, name: "UNMOVED", rule: "Take a <<hit>> and still be on the <<same hex>> as the round ends.", foe: "Takes a <<hit>> and is still on the <<same hex>> as the round ends.", word: "HIT, AND STOOD ITS GROUND" },
+    core: { key: "block", n: 1, name: "STONEWALL", rule: "<<Block>> a hit.", foe: "<<Blocks>> a hit.", word: "A HIT BLOCKED" },
     flux: { key: "move", n: 1, name: "REARRANGE", rule: "<<Push, pull or swap>> any creature.", foe: "<<Pushes, pulls or swaps>> any creature.", word: "A CREATURE MOVED" } };
 
 function comboRule() { const v = CARD_BATTLE.combo; return v === true || (v === "uniform" && typeof uniformOn === "function" && uniformOn()); }
@@ -90,8 +91,9 @@ function comboPlayed() {   // END TURN (js/cardbattle.js _cbSpeedStart): the car
         const gone = cardPlayBurns(c.id, c.way), fed = C.feed || C.burnHand ? 1 : 0;
         if (f.element === "rock") comboJob(f, "pile", (gone || c.way === "refill" ? 0 : 1) + (fed && C.toPile ? 1 : 0)); else comboJob(f, "burn", (gone ? 1 : 0) + (fed && !C.toPile ? 1 : 0) + (C.wreck ? 1 : 0)); }
 }
-function comboRoundStart() { _cb.combo = null; _cb.stood = new Map(); for (const u of _cbSquad().concat(_cb.foes || [])) { const s = u && u.element === "ground" ? _cb.slots.get(u) : null; if (s) _cb.stood.set(u, s.x + "," + s.y); } }   // (a round begins: where each GROUND one stands)
-function comboRoundEnd() { comboSpend(); if (!comboOn() || !_cb.stood) return; for (const [u, at] of _cb.stood) { const s = _cb.slots.get(u); if (s && s.x + "," + s.y === at) comboJob(u, "stay", 1, true); } }   // (js/cardbattle.js _cbSpeedEnd, before the energy settles)
+function comboRoundStart() { _cb.combo = null; _cb.stood = new Map(); _cb.stoodHit = new Set(); for (const u of _cbSquad().concat(_cb.foes || [])) { const s = u && u.element === "ground" ? _cb.slots.get(u) : null; if (s) _cb.stood.set(u, s.x + "," + s.y); } }   // (a round begins: where each GROUND one stands)
+function comboHurt(t, src) { if (!_cb.stoodHit || !t || t.element !== "ground" || _cb.phase !== "on") return; const s = typeof hitSource === "function" ? hitSource(src) : src; if (s && s !== t && _coMine(t) !== (_coMine(s) || s === player)) _cb.stoodHit.add(t); }   // (js/helpers.js applyDamage: an enemy's hit that did damage)
+function comboRoundEnd() { comboSpend(); if (!comboOn() || !_cb.stood) return; for (const [u, at] of _cb.stood) { const s = _cb.slots.get(u); if (s && s.x + "," + s.y === at && _cb.stoodHit && _cb.stoodHit.has(u)) comboJob(u, "stay", 1, true); } }   // (js/cardbattle.js _cbSpeedEnd, before the energy settles)
 
 // ── SEEN WHILE YOU PLAN ("Glow on both") ── the enemies that carry a status one of yours can finish, and who can
 let _coHot = { at: -1, foes: new Map(), mine: new Set() };

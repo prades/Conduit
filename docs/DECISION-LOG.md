@@ -14,6 +14,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ### 2027-01-01 — Combos and jobs that pay energy: one way for each element
 - **Decided by question boxes:** three elements finish a teammate's status (ELECTRIC and ICE on SOAKED, METAL on SLOWED: 1 energy and +25%, the status used up); four work the discard piles (TOXIC, ROCK, FIRE, WATER); four harvest (BLOOM, GROUND, CORE, FLUX). A job pays "Only the energy", once a round. The robots too.
+- **GROUND must be hit too** (the agent's proposal after it measured 65% for standing still; the owner, 2027-01-01: "Sure"). Build `2027-01-01g`.
 - **Why not a combo for every element** (the owner): "I don't think every single element should be aggressive". **No new attack-boosting cards:** "each creature has their attack so you don't need to have the card that amplify the attacks necessarily".
 - **Canonical:** `INSTINCT-BATTLES.md` §9.53. Build `2027-01-01f`.
 

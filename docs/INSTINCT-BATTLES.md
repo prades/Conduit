@@ -1313,7 +1313,7 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 
 **Tests:** `tests/setupphase.js`. **Not known:** whether one card a side is enough, and how it feels on an iPad.
 
-### 9.53 Combos and jobs that pay energy (the owner, 2027-01-01; **Implemented**, build `2027-01-01f`, on its branch)
+### 9.53 Combos and jobs that pay energy (the owner, 2027-01-01; **Implemented**, build `2027-01-01f`, GROUND's hit in `g`; to main on the owner's "Sure", 2027-01-01)
 **The wish.** 2026-12-29: "later optimizations will emphasize combo play, fun ways to collect energy". 2027-01-01, of what to build next: "Combos that pay energy".
 
 **Answered (question boxes, 2027-01-01):** "Named pairs"; "On the finisher"; "It's used up"; "Yes, same rule" (the robots); "1 energy and +25% damage"; "1 per attack"; "Glow on both"; "Each its own way". Of a combo for every element:
@@ -1332,7 +1332,7 @@ and then it's about attacking [...] you don't need to have the card that amplify
 | | FIRE | burns a card of its own side |
 | | WATER | brings a card back (RECYCLE) |
 | **Harvest, then attack** | BLOOM | heals a hurt teammate |
-| | GROUND | stays on one hex all round |
+| | GROUND | takes a hit, and ends the round on the hex it began on |
 | | CORE | blocks a hit |
 | | FLUX | pushes, pulls or swaps any creature |
 
@@ -1340,13 +1340,13 @@ and then it's about attacking [...] you don't need to have the card that amplify
 - SEEPS (TOXIC on SOAKED) keeps its +25% and pays nothing. SEARS, SHATTER, FESTERS and CONTAGION are as they were. No new card.
 - **The robots** earn by the same rule. They do not plan for it (`FACILITY-CIRCUIT.md` §4).
 
-**The agent's, provisional:** PINS's name and the jobs' names (POISON THE WELL, LOAD UP, FUEL, TIDE COMES IN, TEND, STAND FIRM, HOLD, REARRANGE). Energy earned as a round plays out **stays on its follower through your next planning** (it can be
+**The agent's, provisional:** PINS's name and the jobs' names (POISON THE WELL, LOAD UP, FUEL, TIDE COMES IN, TEND, UNMOVED, STONEWALL, REARRANGE). Energy earned as a round plays out **stays on its follower through your next planning** (it can be
 harvested by hand), and goes to the bank or sticks when that round ends. ROCK counts a card played on it that goes to the pile (an energy card does not count). FIRE counts a card burned to play it cheaper, FEED THE FIRE's and WRECKING BALL's (no card burns
 out of the pile otherwise). BLOOM's heal must come to 5% of the other's health in the round, so MEND's trickle alone does not pay. It pays no Instinct. Off in the Circuit tutorial's taught battles.
 
 **Shown.** While you plan: the status's mark beats beside that enemy's health bar and on its tile, and COMBO beats on the tile of each of yours that can finish it. Each follower's own card has a tile for its combo or job, pale once it is done for the round.
 
-**Measured** (60 simulated whole battles, players that plan for none of it): a follower earned on 0 to 7% of its rounds, **GROUND on about 65%**, for standing still. Whether GROUND needs a harder job is the owner's question (`OPEN-QUESTIONS.md`).
+**Measured** (60 simulated whole battles, players that plan for none of it): a follower earned on 0 to 7% of its rounds, **GROUND on about 65%**, for standing still. Asked whether it should have to take a hit too (the agent's proposal), the owner: "Sure" (2027-01-01, the one word also answering whether to put the build live): since build `2027-01-01g` an enemy's hit that does damage, and the hex it began the round on; measured again, 23%.
 
 **Code:** `js/combos.js` (the rule switch `CARD_BATTLE.combo`), `js/combat.js` (`STATUS_COMBOS.pins`), `js/helpers.js`, `js/attackguess.js`, `js/cardburn.js`, `js/cardbattle.js` (`_cbEnSettle` leaves it on them), `js/cardshapes.js`, `js/circuitcards.js`, `js/battleui.js`, `view3d/statuses.js`. **Tests:** `tests/combos.js`.
 

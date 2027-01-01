@@ -4,10 +4,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01f` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01e`; not on main) · COMBOS AND JOBS THAT PAY ENERGY
+### Build `2027-01-01g` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01e`; `2027-01-01f` was it before GROUND's change; to main on the owner's "Sure", 2027-01-01) · COMBOS AND JOBS THAT PAY ENERGY
 - **Each element has one way to earn 1 energy of its own** (the owner: "Combos that pay energy"; "I don't think every single element should be aggressive"), and it lands on the follower that earned it. `INSTINCT-BATTLES.md` §9.53.
 - **Combos** (+25% damage too, the status used up): ELECTRIC and ICE on an enemy a teammate made SOAKED, METAL on one a teammate made SLOWED (PINS, new).
-- **Jobs** (once a round): TOXIC puts 2 cards into their discard pile, ROCK 2 into its own side's, FIRE burns a card, WATER brings one back, BLOOM heals a hurt teammate, GROUND stays on its hex, CORE blocks a hit, FLUX pushes, pulls or swaps.
+- **Jobs** (once a round): TOXIC puts 2 cards into their discard pile, ROCK 2 into its own side's, FIRE burns a card, WATER brings one back, BLOOM heals a hurt teammate, GROUND takes a hit and ends the round on the same hex, CORE blocks a hit, FLUX pushes, pulls or swaps.
 - **Shown while you plan:** the status's mark beats on the enemy, COMBO on the follower that can finish it; each follower's card tells its own.
 - **The robots** earn by the same rule.
 - **Files:** `js/combos.js` (new); `js/combat.js`, `js/helpers.js`, `js/attackguess.js`, `js/cardburn.js`, `js/cardbattle.js`, `js/cardshapes.js`, `js/circuitcards.js`, `js/battleui.js`, `view3d/statuses.js`, `game.html`; `tests/combos.js` (new).
