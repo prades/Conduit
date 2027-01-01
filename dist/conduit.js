@@ -7376,7 +7376,10 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
                 floatingTexts.push({ world: true, x: target.x, y: target.y, text: "GUARD BROKEN", color: "#ffb347", size: 13, life: 50, vy: -0.04 });
         }
     }
+    const _open = amount;
     if (target._cbTeamShield && !isReflected && typeof cardBattleTeamShield === "function" && cardBattleTeamShield(target, source, amount)) {
+        if (source && typeof resultsBlow === "function")
+            resultsBlow(target, source, 0, _open, fixed);
         if (source && typeof sfxStopped === "function")
             sfxStopped();
         return;
@@ -7386,6 +7389,8 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
     if (source && !isReflected && !fixed && typeof cardBattleShoulderIn === "function")
         amount *= cardBattleShoulderIn(target, source, hit);
     if (!isReflected && source && typeof cardBattleBlastShield === "function" && cardBattleBlastShield(target, source, hit)) {
+        if (typeof resultsBlow === "function")
+            resultsBlow(target, source, 0, _open, fixed);
         if (typeof sfxStopped === "function")
             sfxStopped();
         return;
@@ -7410,8 +7415,11 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
     if (target._cbBlock && (target._cbPerfect || target._cbCounter || target._cbBast || target._cbPushback || target._cbGabion || target._cbHazmat || target._cbBreakwater || target._cbLayered || (target._cbSoften > 0 && target._cbSoften < 1)) && _free < 1 && typeof cardBattleGuard === "function") {
         const _fr = amount * _free;
         amount = cardBattleGuard(target, source, amount - _fr) + _fr;
-        if (!(amount > 0))
+        if (!(amount > 0)) {
+            if (!isReflected && source && typeof resultsBlow === "function")
+                resultsBlow(target, source, 0, _open, fixed);
             return;
+        }
     }
     {
         const _a0 = amount;
@@ -7521,6 +7529,8 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
         cardHurt(target);
     if (source && !isReflected && dmg > 0 && typeof cardBattleOpenStance === "function")
         cardBattleOpenStance(target, source);
+    if (source && !isReflected && typeof resultsBlow === "function")
+        resultsBlow(target, source, dmg, _open, fixed);
     if (source && !isReflected && dmg > 0 && typeof cardBattleHurt === "function")
         cardBattleHurt(target, source, dmg, element, hit);
     if (source && !isReflected && dmg > 0 && typeof cardBattleLogHit === "function")
@@ -24100,6 +24110,7 @@ function newCardWon(key, n, title) {
     _ncAt = 0;
     return true;
 }
+function newCardsTake(title) { const L = _ncWon.filter(x => x.title === title); _ncWon = _ncWon.filter(x => x.title !== title); return L; }
 function newCardsWaiting() { return _ncWon.length > 0; }
 function newCardsReset() { _ncWon = []; _ncAt = 0; }
 function newCardsTick() {
@@ -34455,6 +34466,8 @@ function cardBattleTick() {
         _cbModeButton();
     if (typeof battleStageTick === "function")
         battleStageTick();
+    if (typeof resultsTick === "function")
+        resultsTick();
     if (_cb.phase !== "off") {
         if (typeof forgeSweep === "function")
             forgeSweep();
@@ -34602,6 +34615,8 @@ function cardBattleSquadDownHome() {
 function cardBattleEnd() {
     if (_cb.phase === "off" || _cb.phase === "end")
         return false;
+    if (typeof resultsEnd === "function")
+        resultsEnd();
     if (typeof musicBattleEnd === "function")
         musicBattleEnd(!_cb.mkRan && _cb.foes.length > 0 && !_cb.foes.some(f => f && !f.dead && f.health > 0));
     if (typeof leagueFightEnd === "function")
@@ -53774,6 +53789,10 @@ function _coPay(u, name, why, late) {
         floatingTexts.push({ world: true, x: u.x, y: u.y, text: "+1 " + lab + " ENERGY", color: typeof energyColor === "function" ? energyColor(el) : COMBO.col, size: 15, life: 80, vy: -0.03 });
     if (typeof elementEffects !== "undefined")
         elementEffects.push({ type: "ring", x: u.x, y: u.y, radius: 0.9, color: typeof energyColor === "function" ? energyColor(el) : COMBO.col, life: 34 });
+    if (mine && typeof resultsEarned === "function")
+        resultsEarned(u, name);
+    if (typeof energyPaid === "function")
+        energyPaid(u, el, 1);
     return true;
 }
 function comboFreshAt(u, a) {
@@ -60753,7 +60772,7 @@ function uniSoftHex(w, h, r) {
     return "polygon(" + out.join(",") + ")";
 }
 function uniEnergy(f, foe) {
-    const n = !f ? 0 : foe ? (typeof circuitEnergyOf === "function" ? circuitEnergyOf(f).length : 0) : typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0, K = typeof _cfCubs === "function" ? _cfCubs(f, n) : { sec: 0, ult: 0 }, ult = Math.max(1, K.ult || 0), v = f && n && typeof habitPearl === "function" && habitPearl(f) ? n + HABIT.pearl - 1 : n;
+    const n = !f ? 0 : Math.max(0, (foe ? (typeof circuitEnergyOf === "function" ? circuitEnergyOf(f).length : 0) : typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0) - (typeof energyPayHeld === "function" ? energyPayHeld(f) : 0)), K = typeof _cfCubs === "function" ? _cfCubs(f, n) : { sec: 0, ult: 0 }, ult = Math.max(1, K.ult || 0), v = f && n && typeof habitPearl === "function" && habitPearl(f) ? n + HABIT.pearl - 1 : n;
     return { n, sec: K.sec, ult: K.ult, bars: Math.max(0, Math.min(5, Math.round(5 * v / ult))), lv: K.ult >= 1 && v >= K.ult ? 2 : (K.sec >= 1 ? v >= K.sec : v >= 1) ? 1 : 0 };
 }
 function uniMeterHTML(f, foe) { const E = uniEnergy(f, foe); let h = '<i class="un-em" data-lv="' + E.lv + '" style="--m:' + UNIFORM.meter[E.lv] + '">'; for (let i = 0; i < 5; i++)
@@ -62812,6 +62831,11 @@ function uniSync() {
     }
     catch (e) { }
     try {
+        if (typeof energyPaySync === "function")
+            energyPaySync();
+    }
+    catch (e) { }
+    try {
         _uniActs();
     }
     catch (e) { }
@@ -63890,6 +63914,571 @@ function elSeenDraw(V) {
         [[W[0], 13, EL_SEEN.col[el]], [W[1], 10.5, "#ffffff"]].forEach(([w, s, col], i) => { ctx.font = "italic 900 " + Math.round(s * k) + "px " + face; ctx.lineWidth = 4 * k; ctx.strokeStyle = "rgba(6,10,22,0.92)"; ctx.fillStyle = col; const yy = py + i * 15 * k; ctx.strokeText(w, px, yy); ctx.fillText(w, px, yy); });
     }
     ctx.restore();
+}
+;
+/* js/energypay.js */
+const ENERGY_PAY = { on: true, slide: 200, pop: 300, fly: 300, glow: 170, fill: 480, rest: 620, keep: 20000, most: 4, gem: 34 };
+let _ep = { jobs: [], lay: null, box: { you: null, foe: null }, seen: 0 };
+function energyPayOn() { return ENERGY_PAY.on && typeof document !== "undefined" && !!document.body && typeof uniformOn === "function" && uniformOn() && typeof _cf !== "undefined" && !!_cf && !!_cf.el && typeof _cf.el.querySelectorAll === "function" && !(typeof circuitTutorialLesson === "function" && circuitTutorialLesson()); }
+function _epStill() { return (typeof _uniFlyCalm === "function" && _uniFlyCalm()) || (typeof _cbRead !== "undefined" && !!_cbRead && !!_cbRead.skip); }
+function _epAway() { return !!_cf.el.classList && _cf.el.classList.contains("away"); }
+function energyPaid(u, el, n) {
+    try {
+        if (!u || !el || !energyPayOn() || (typeof _uniNow !== "function"))
+            return false;
+        const now = _uniNow(), mine = typeof _coMine === "function" ? _coMine(u) : !!u.isFollower, still = _epStill(), was = _ep.jobs.find(j => j.u === u && j.el === el && j.st === 0);
+        if (was) {
+            was.n += n || 1;
+            return true;
+        }
+        const j = { u, el, n: n || 1, mine, t: now, st: still ? 2 : 0, go: 0, land: 0, still };
+        _ep.jobs.push(j);
+        if (!still) {
+            j.go = now + ENERGY_PAY.pop + (_epAway() ? ENERGY_PAY.slide * 0.5 : 0);
+            j.land = j.go + ENERGY_PAY.fly;
+        }
+        return true;
+    }
+    catch (e) {
+        return false;
+    }
+}
+function energyPayHeld(u) { let n = 0; if (_ep.jobs.length) {
+    const now = _uniNow();
+    for (const j of _ep.jobs)
+        if (j.u === u && !j.still && j.st < 2 && now < j.land + 400)
+            n += j.n;
+} return n; }
+function energyPayReset() { _ep.jobs = []; for (const k of ["you", "foe"]) {
+    if (_ep.box[k])
+        _ep.box[k].remove();
+    _ep.box[k] = null;
+} if (_ep.lay)
+    _ep.lay.remove(); _ep.lay = null; if (typeof _cf !== "undefined" && _cf && _cf.el && _cf.el.classList)
+    _epShow(false); }
+function _epShow(on) {
+    const el = _cf.el;
+    if (el.classList.contains("cf-pay") === on)
+        return;
+    el.style.transition = "none";
+    el.classList.toggle("cf-pay", on);
+    void el.offsetWidth;
+    if (typeof requestAnimationFrame === "function")
+        requestAnimationFrame(() => { if (el.style)
+            el.style.transition = ""; });
+    else
+        el.style.transition = "";
+}
+function _epLay() { const E = typeof _cbEls !== "undefined" ? _cbEls : null; if (!E || !E.scr)
+    return null; if (!_ep.lay || !_ep.lay.isConnected) {
+    const d = document.createElement("div");
+    d.id = "cbPay";
+    d.setAttribute("aria-hidden", "true");
+    E.scr.appendChild(d);
+    _ep.lay = d;
+} return _ep.lay; }
+function _epTiles(u) { return [..._cf.el.querySelectorAll(".cf-squad .cf-chip.un:not(.un-you), .un-col > .un-foe")].filter(c => c._coOf === u); }
+function _epTile(j, make) {
+    const away = _epAway(), L = _epTiles(j.u);
+    if (!away) {
+        const c = L.find(c => !c.closest(".un-paybox"));
+        return c || null;
+    }
+    const k = j.mine ? "you" : "foe";
+    let B = _ep.box[k];
+    const has = B && B.isConnected ? [...B.children].find(c => c._coOf === j.u && !c._epOut) : null;
+    if (has || !make)
+        return has || null;
+    if (!B || !B.isConnected) {
+        if (!B) {
+            B = document.createElement("div");
+            B.className = (j.mine ? "cf-squad" : "un-col") + " un-paybox";
+            _ep.box[k] = B;
+        }
+        _cf.el.appendChild(B);
+    }
+    if (B.children.length >= ENERGY_PAY.most)
+        return null;
+    const c = document.createElement("div"), col = typeof energyColor === "function" && j.u.element && j.u.element !== "none" ? energyColor(j.u.element) : "#9fc4ff";
+    c.className = j.mine ? "cf-chip un un-payin" : "un un-foe un-payin";
+    c.style.setProperty("--k", col);
+    c.style.setProperty("--c", col);
+    uniBlock(c, j.u, _cbLogName(j.u), !j.mine, null, 3);
+    B.appendChild(c);
+    if (!j.mine)
+        _epUnder(B);
+    return c;
+}
+function _epUnder(B) {
+    const E = _cbEls, p = E.scr.querySelector(".cb-read"), r = p && p.getBoundingClientRect(), s = E.scr.getBoundingClientRect();
+    B.style.top = (r && r.height > 0 && r.width > 0 ? Math.round(r.bottom - s.top + 12) : 64) + "px";
+}
+function _epBox(e, sk) { const r = e.getBoundingClientRect(), s = _ep.lay.getBoundingClientRect(), d = r.height * sk; return { l: r.left - s.left + d / 2, t: r.top - s.top, w: Math.max(4, r.width - d), h: r.height }; }
+function _epPut(cls, b, col) { const d = document.createElement("i"); d.className = cls; d.style.cssText = "left:" + b.l.toFixed(1) + "px;top:" + b.t.toFixed(1) + "px;width:" + b.w.toFixed(1) + "px;height:" + b.h.toFixed(1) + "px"; d.style.setProperty("--e", col); _ep.lay.appendChild(d); return d; }
+function _epRun(el, frames, o, then) { const done = () => { if (then)
+    then(); if (el.parentNode)
+    el.remove(); }; if (typeof el.animate !== "function") {
+    setTimeout(done, o.duration);
+    return;
+} const a = el.animate(frames, Object.assign({ fill: "both" }, o)); a.onfinish = done; setTimeout(() => { if (el.parentNode)
+    el.remove(); }, (o.delay || 0) + o.duration + 1200); }
+function _epCol(el) { return typeof energyColor === "function" ? energyColor(el) : "#8fe8ff"; }
+function _epGem(j) {
+    const L = _epLay(), b = typeof _bgBox === "function" ? _bgBox(j.u) : null;
+    if (!L || !b)
+        return null;
+    const s = L.getBoundingClientRect(), x = (b.l + b.r) / 2 - s.left, y = (b.t + b.b) / 2 - s.top, g = document.createElement("i");
+    g.className = "ep-gem";
+    g.style.setProperty("--e", _epCol(j.el));
+    g.style.setProperty("--g", ENERGY_PAY.gem + "px");
+    g.style.left = x + "px";
+    g.style.top = y + "px";
+    g.innerHTML = '<s></s><b>' + (typeof _cfBankIcon === "function" ? _cfBankIcon(j.el, Math.round(ENERGY_PAY.gem * 0.58)) : "") + "</b>";
+    L.appendChild(g);
+    j.gem = g;
+    j.at = [x, y];
+    if (typeof g.animate === "function")
+        g.firstChild.nextSibling.animate([{ transform: "scale(0.2)", opacity: 0 }, { transform: "scale(1.45)", opacity: 1, offset: 0.55 }, { transform: "scale(1)", opacity: 1 }], { duration: ENERGY_PAY.pop, easing: "ease-out", fill: "both" });
+    return g;
+}
+function _epFly(j, c) {
+    const g = j.gem, m = c && c.querySelector(".un-em");
+    if (!g || !m) {
+        if (g)
+            g.remove();
+        j.gem = null;
+        return;
+    }
+    const r = m.getBoundingClientRect(), s = _ep.lay.getBoundingClientRect(), dx = r.left - s.left + r.width * 0.12 - j.at[0], dy = r.top - s.top + r.height / 2 - j.at[1], far = Math.hypot(dx, dy), t = g.querySelector("s");
+    if (t) {
+        t.style.width = Math.min(260, far * 0.55).toFixed(0) + "px";
+        const a = "rotate(" + (Math.atan2(-dy, -dx) * 180 / Math.PI).toFixed(1) + "deg)";
+        t.style.transform = a;
+        if (typeof t.animate === "function")
+            t.animate([{ transform: a + " scaleX(0)" }, { transform: a + " scaleX(1)", offset: 0.6 }, { transform: a + " scaleX(0.35)" }], { duration: ENERGY_PAY.fly, fill: "both" });
+    }
+    g.classList.add("go");
+    const ms = Math.max(80, j.land - _uniNow());
+    _epRun(g, [{ transform: "translate(0,0) scale(1)" }, { transform: "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(0.72)" }], { duration: ms, easing: "cubic-bezier(.45,.05,.75,.6)" });
+    j.gem = null;
+}
+function _epLand(j, c) {
+    _epLay();
+    const g = c.querySelector(".un-g") || c, b = _epBox(g, 0.158), col = _epCol(j.el), d = _epPut("ep-tile", b, col);
+    d.innerHTML = "<b></b>";
+    _epRun(d, [{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }], { duration: ENERGY_PAY.glow + ENERGY_PAY.fill + ENERGY_PAY.rest * 0.7 });
+    if (!_epStill() && d.firstChild && typeof d.firstChild.animate === "function")
+        d.firstChild.animate([{ transform: "translateX(-110%)" }, { transform: "translateX(110%)" }], { duration: ENERGY_PAY.glow + 260, easing: "ease-out", fill: "both" });
+    const n = document.createElement("i");
+    n.className = "ep-n";
+    n.textContent = "+" + j.n;
+    n.style.setProperty("--e", col);
+    n.style.top = (b.t + b.h / 2).toFixed(1) + "px";
+    n.style.left = (j.mine ? b.l + b.w + 46 : b.l - 34).toFixed(1) + "px";
+    _ep.lay.appendChild(n);
+    _epRun(n, [{ transform: "translate(-50%,-50%) scale(0.5)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.25)", opacity: 1, offset: 0.14 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.24 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.8 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], { duration: ENERGY_PAY.glow + ENERGY_PAY.fill + ENERGY_PAY.rest });
+}
+function _epFill(j, c) {
+    for (const e of _epTiles(j.u)) {
+        const m = e.querySelector(".un-em");
+        if (!m)
+            continue;
+        const t = document.createElement("div");
+        t.innerHTML = uniMeterHTML(j.u, !j.mine);
+        if (t.firstChild)
+            m.replaceWith(t.firstChild);
+    }
+    const m = c.querySelector(".un-em");
+    if (!m)
+        return;
+    _epLay();
+    const E = uniEnergy(j.u, !j.mine), b = _epBox(m, 0.158), d = _epPut("ep-bar", b, _epCol(j.el)), k = Math.max(0.2, E.bars / 5);
+    d.innerHTML = '<u style="width:' + Math.round(k * 100) + '%"><b></b></u>';
+    const u = d.firstChild, hold = ENERGY_PAY.fill + ENERGY_PAY.rest * 0.6;
+    _epRun(d, [{ opacity: 1 }, { opacity: 1, offset: 0.72 }, { opacity: 0 }], { duration: hold });
+    if (!_epStill() && typeof u.animate === "function")
+        u.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: ENERGY_PAY.fill, easing: "cubic-bezier(.2,.7,.25,1)", fill: "both" });
+    if (typeof sfx === "function" && j.mine)
+        sfx("tab", 0.7);
+}
+function energyPaySync() {
+    const Q = _ep.jobs;
+    if (!Q.length && !_ep.box.you && !_ep.box.foe)
+        return;
+    if (!energyPayOn() || typeof cardBattleActive !== "function" || !cardBattleActive()) {
+        energyPayReset();
+        return;
+    }
+    const now = _uniNow(), away = _epAway();
+    for (const j of Q) {
+        if (j.st === 0) {
+            if (!j.gem && !j.at) {
+                _epGem(j);
+                if (!j.at)
+                    j.at = [0, 0];
+            }
+            if (now > j.t + 60) {
+                const c = _epTile(j, true);
+                if (now >= j.go) {
+                    if (!c) {
+                        if (j.gem)
+                            j.gem.remove();
+                        j.gem = null;
+                        j.still = true;
+                        j.st = 2;
+                    }
+                    else {
+                        j.st = 1;
+                        _epFly(j, c);
+                    }
+                }
+            }
+            continue;
+        }
+        if (j.st === 1 && now >= j.land) {
+            j.st = 2;
+            j.still = false;
+        }
+        if (j.st === 2) {
+            const c = j.still && away ? null : _epTile(j, !j.still);
+            if (!c || (j.still && _epStill() && away)) {
+                if (now - j.t > ENERGY_PAY.keep)
+                    j.st = 9;
+                continue;
+            }
+            j.st = 3;
+            j.lit = now;
+            _epLand(j, c);
+            continue;
+        }
+        if (j.st === 3 && now >= j.lit + ENERGY_PAY.glow) {
+            const c = _epTile(j, false);
+            j.st = 4;
+            if (c)
+                _epFill(j, c);
+            continue;
+        }
+        if (j.st === 4 && now >= j.lit + ENERGY_PAY.glow + ENERGY_PAY.fill + ENERGY_PAY.rest)
+            j.st = 9;
+    }
+    _ep.jobs = Q.filter(j => j.st !== 9 && !(j.u.dead && j.st < 2));
+    let any = false;
+    for (const k of ["you", "foe"]) {
+        const B = _ep.box[k];
+        if (!B)
+            continue;
+        if (!away) {
+            B.remove();
+            _ep.box[k] = null;
+            continue;
+        }
+        if (!B.isConnected)
+            _cf.el.appendChild(B);
+        for (const c of [...B.children]) {
+            if (_ep.jobs.some(j => j.u === c._coOf && !(j.still && j.st === 2)))
+                continue;
+            if (!c._epOut) {
+                c._epOut = now;
+                c.classList.add("out");
+            }
+            else if (now - c._epOut > ENERGY_PAY.slide)
+                c.remove();
+        }
+        if (B.children.length)
+            any = true;
+        else {
+            B.remove();
+            _ep.box[k] = null;
+        }
+    }
+    _epShow(any);
+}
+;
+/* js/results.js */
+const RESULTS = { on: true, wait: 26, most: 90, stats: [["DAMAGE", "burst", "#ff7a5a", "dmg"], ["BLOCKED", "shield", "#3fe0cf", "blocked"], ["ENERGY EARNED", "power", "#ffe45a", "energy"]] };
+let _rs = { key: null, by: new Map(), end: null, won: null, after: [], el: null, open: false, big: null };
+function resultsCan() { return RESULTS.on && typeof uniformOn === "function" && uniformOn() && typeof document !== "undefined" && !!document.body && typeof Element !== "undefined" && !!Element.prototype && typeof Element.prototype.animate === "function" && !(typeof circuitTutorialOn === "function" && circuitTutorialOn()) && !(typeof testChamberOn === "function" && testChamberOn()) && !(typeof attractOn === "function" && attractOn()) && !(typeof showcaseOn === "function" && showcaseOn()); }
+function resultsOn() { return _rs.open || !!_rs.end; }
+function resultsComing() { return resultsCan() && (!!_rs.end || (typeof cardBattleActive === "function" && cardBattleActive() && _rs.key !== null)); }
+function _rsOf(u) {
+    if (typeof _cb === "undefined" || _cb.phase !== "on" || !u || !u.isFollower)
+        return null;
+    const k = _cb.fights || 0;
+    if (_rs.key !== k) {
+        _rs.key = k;
+        _rs.by = new Map();
+        for (const f of _cb.squad || [])
+            if (f && f.isFollower)
+                _rs.by.set(f, { dmg: 0, blocked: 0, energy: 0, combos: 0, kos: 0, hurt: 0, level: f.level, xp: Number.isFinite(f.xp) ? f.xp : null });
+    }
+    return _rs.by.get(u) || null;
+}
+function resultsBlow(t, source, dmg, open, fixed) {
+    if (typeof _cb === "undefined" || _cb.phase !== "on" || !RESULTS.on || !t)
+        return;
+    const src = typeof hitSource === "function" ? hitSource(source) : source;
+    if ((_cb.foes || []).indexOf(t) >= 0) {
+        const S = _rsOf(src);
+        if (S && dmg > 0) {
+            S.dmg += Math.max(0, dmg + Math.min(0, t.health));
+            if (!(t.health > 0) && !t._rsDown) {
+                t._rsDown = true;
+                S.kos++;
+            }
+        }
+        return;
+    }
+    const S = _rsOf(t);
+    if (!S)
+        return;
+    if (dmg > 0)
+        S.hurt += dmg;
+    if (fixed || !(open > 0) || (_cb.foes || []).indexOf(src) < 0)
+        return;
+    let full = open * (typeof defenseMult === "function" ? defenseMult(t, source) : 1);
+    if (typeof COMBAT !== "undefined" && COMBAT.hitCap > 0)
+        full = Math.min(full, (t.maxHealth || 20) * COMBAT.hitCap);
+    if (full - dmg >= 0.5)
+        S.blocked += full - Math.max(0, dmg);
+}
+function resultsEarned(u, name) { const S = RESULTS.on ? _rsOf(u) : null; if (S) {
+    S.energy++;
+    if (name === "COMBO")
+        S.combos++;
+} }
+function resultsEnd() {
+    if (_cb.phase !== "on")
+        return null;
+    _rsOf((_cb.squad || []).find(f => f && f.isFollower));
+    const foes = (_cb.foes || []).filter(Boolean), up = a => !a.dead && a.health > 0, won = foes.length > 0 && !foes.some(up), you = typeof _cbSquad === "function" ? _cbSquad().length : 0, lost = !won && (!you || (typeof player !== "undefined" && !!player && (player.dead || player.health <= 0)));
+    for (const a of foes)
+        a._rsDown = false;
+    if (_cb.mkRan || (!won && !lost) || !resultsCan() || !_rs.by.size) {
+        _rs.key = null;
+        return null;
+    }
+    const a = foes.find(f => f.circuitRobot), r = a && typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === a.circuitRobot) : null;
+    return (_rs.end = { won, at: _cbF(), rounds: Math.max(1, _cb.round | 0), name: r && r.def ? r.def.name : foes[0] && typeof targetName === "function" ? String(targetName(foes[0])).toUpperCase() : "", robot: r ? r.id : null, stage: r && typeof circuitStageOf === "function" ? circuitStageOf(r) : 0, by: _rs.by });
+}
+function resultsWon(r, out, more) { if (!resultsComing())
+    return false; _rs.won = { robot: r ? r.id : null, shards: out && out.shards > 0 ? out.shards : 0, stage: out ? out.stage : 0, egg: more && more.egg || null }; return true; }
+function resultsPack(pack, show) { if (!resultsComing())
+    return false; _rs.after.push(show); _rs.pack = pack; return true; }
+function resultsRibbons(by) {
+    const L = [...by.entries()].map(([u, S]) => ({ u, S })), out = new Map(), top = k => { let b = null; for (const q of L)
+        if (q.S[k] >= 1 && (!b || Math.round(q.S[k]) > Math.round(b.S[k])))
+            b = q; return b; };
+    const give = (q, w) => { if (q && !out.has(q.u))
+        out.set(q.u, w); };
+    if (L.length > 1) {
+        give(top("dmg"), "MOST DAMAGE");
+        give(top("blocked"), "BEST DEFENSE");
+    }
+    const c = top("combos");
+    if (c)
+        give(c, c.S.combos + (c.S.combos > 1 ? " COMBOS" : " COMBO"));
+    else if (L.length > 1)
+        give(top("energy"), "MOST ENERGY");
+    for (const q of L)
+        if (!out.has(q.u)) {
+            if (q.S.kos > 0)
+                out.set(q.u, q.S.kos + (q.S.kos > 1 ? " KNOCKOUTS" : " KNOCKOUT"));
+            else if (!(q.S.hurt > 0))
+                out.set(q.u, "NEVER HIT");
+        }
+    return out;
+}
+function resultsXp(u, S) {
+    const P = typeof xpProgress === "function" ? xpProgress(u) : null, cap = typeof LEVEL_CAP === "number" ? LEVEL_CAP : 99, lv = u.level || 1;
+    if (!(lv < cap))
+        return { lv, got: 0, up: 0, max: true, a: 1, b: 1 };
+    const lo = xpForLevel(lv), hi = xpForLevel(lv + 1), at = x => Math.max(0, Math.min(1, (x - lo) / Math.max(1, hi - lo))), now = Number.isFinite(u.xp) ? u.xp : lo, was = S.xp === null ? xpForLevel(S.level || lv) : S.xp;
+    return { lv, got: Math.max(0, Math.round(now - was)), up: Math.max(0, lv - (S.level || lv)), max: false, a: lv > (S.level || lv) ? 0 : at(was), b: at(now), p: P };
+}
+function _rsDiv(cls, html) { const d = document.createElement("div"); d.className = cls; if (html !== undefined)
+    d.innerHTML = html; return d; }
+const _rsEsc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function _rsFit() { const s = _rs.el && _rs.el.querySelector(".rs-page"); if (s)
+    s.style.transform = "translate(-50%,-50%) scale(" + Math.min(innerWidth / 1180, innerHeight / 800).toFixed(4) + ")"; }
+function _rsMon(u, S, rib, most, i) {
+    const col = typeof energyColor === "function" && u.element && u.element !== "none" ? energyColor(u.element) : "#9fc4ff", X = resultsXp(u, S), nm = typeof targetName === "function" ? String(targetName(u)).toUpperCase() : "", d = _rsDiv("rs-gl rs-mon");
+    d.style.setProperty("--c", col);
+    d.style.setProperty("--i", i);
+    d.innerHTML = '<div class="rs-ray"></div><div class="rs-pic"></div>' + (rib ? '<i class="rs-rib">' + _rsEsc(rib) + "</i>" : "") + '<h2>' + _rsEsc(nm) + "</h2>" + RESULTS.stats.map(([w, ic, k, f], j) => {
+        const n = Math.round(S[f]), v = most[f] > 0 ? Math.max(n > 0 ? 0.04 : 0, S[f] / most[f]) : 0;
+        return '<div class="rs-st" style="top:' + (238 + j * 42) + "px;--k:" + k + '"><span>' + (typeof iconSVG === "function" ? iconSVG(ic, k, 26) : "") + "</span><span>" + w + "</span><em>" + n + '</em><u><s style="width:' + (v * 100).toFixed(1) + '%"></s></u></div>';
+    }).join("")
+        + '<div class="rs-xp' + (X.up ? " up" : "") + '"><span><b>LV ' + X.lv + "</b><b>" + (X.max ? "MAX LEVEL" : X.up ? "LEVEL UP!" : "+" + X.got + " XP") + '</b></span><u><s style="width:' + (X.a * 100).toFixed(1) + '%"></s><s class="n" style="width:' + ((X.b - (X.max ? 1 : X.a)) * 100).toFixed(1) + '%"></s></u></div>';
+    const p = d.querySelector(".rs-pic");
+    if (typeof _drPicture === "function")
+        p.appendChild(_drPicture(u));
+    return d;
+}
+function _rsFace(key, w) {
+    const gear = typeof newCardGear === "function" && newCardGear(key), c = gear ? equipCard(key) : deckKeyKind(key) === "energy" ? energyCardOf(deckKeyId(key)) : tacticCardOf(deckKeyId(key)), h = _rsDiv("rs-face"), e = c ? _cdCard(c, "") : null;
+    if (!e)
+        return h;
+    h.style.width = w + "px";
+    h.style.height = Math.round(w * 1.4) + "px";
+    e.style.cssText += ";position:absolute;left:0;top:0;margin:0;width:225px;height:315px;max-width:none;transform-origin:0 0;transform:scale(" + (w / 225).toFixed(4) + ")";
+    h.appendChild(e);
+    return h;
+}
+function _rsLift(key) { if (_rs.big) {
+    _rs.big.remove();
+    _rs.big = null;
+} if (!key || !_rs.el)
+    return; const b = _rsDiv("rs-big"); b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "The card, close up. Tap to put it back"); b.appendChild(_rsFace(key, 380)); _rs.el.appendChild(b); _rs.big = b; }
+function resultsShow(E, won, cards, pack) {
+    if (typeof _cbMake === "function")
+        _cbMake();
+    if (!_rs.el) {
+        const el = document.createElement("div");
+        el.id = "battleResults";
+        el.setAttribute("role", "dialog");
+        el.setAttribute("aria-label", "After the battle");
+        document.body.appendChild(el);
+        _rs.el = el;
+        el.addEventListener("pointerdown", ev => ev.stopPropagation());
+        el.addEventListener("click", ev => { ev.stopPropagation(); if (_rs.big) {
+            _rsLift(null);
+            return;
+        } const t = ev.target && ev.target.closest ? ev.target : null, c = t && t.closest(".rs-cd .rs-face"); if (t && t.closest(".rs-go"))
+            resultsClose();
+        else if (c)
+            _rsLift(c.parentNode.getAttribute("data-key")); });
+        window.addEventListener("resize", () => { if (_rs.open)
+            _rsFit(); });
+        window.addEventListener("keydown", ev => { if (!_rs.open || (typeof cardsPanelOpen !== "undefined" && cardsPanelOpen))
+            return; if (ev.key === "Enter" || ev.key === "Escape") {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (_rs.big)
+                _rsLift(null);
+            else if (!(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("nc-b")))
+                resultsClose();
+            else
+                document.activeElement.click();
+        } }, true);
+    }
+    const el = _rs.el, L = [...E.by.entries()].filter(([u]) => u), rib = resultsRibbons(E.by), most = {};
+    for (const s of RESULTS.stats)
+        most[s[3]] = Math.max(0, ...L.map(q => q[1][s[3]]));
+    _rsLift(null);
+    const n = (typeof CIRCUIT !== "undefined" && CIRCUIT.arena && CIRCUIT.arena.stages) || 4;
+    el.className = (E.won ? "won" : "lost") + " open";
+    el.innerHTML = '<div class="rs-dim"></div>';
+    const P = _rsDiv("rs-page");
+    el.appendChild(P);
+    P.appendChild(_rsDiv("rs-gl rs-hd", "<h1>" + (E.won ? "YOU WON" : "YOU LOST") + "</h1><p>" + _rsEsc(E.name) + "<small>" + (E.stage ? "STAGE " + E.stage + " OF " + n + " \u00b7 " : "") + E.rounds + (E.rounds > 1 ? " ROUNDS" : " ROUND") + "</small></p>"));
+    const W = 322, G = 46, x0 = 590 - (L.length * W + (L.length - 1) * G) / 2;
+    L.slice(0, 3).forEach(([u, S], i) => { const m = _rsMon(u, S, rib.get(u), most, i); m.style.left = x0 + i * (W + G) + "px"; P.appendChild(m); });
+    const S = _rsDiv("rs-gl rs-win"), row = _rsDiv("rs-row"), has = [];
+    if (E.won) {
+        if (won && won.shards > 0)
+            has.push(_rsDiv("rs-it rs-sh", (typeof iconSVG === "function" ? iconSVG("shard", "#ffe45a", 54) : "") + "<b>+" + won.shards + "</b><i>SHARDS</i>"));
+        if (pack && typeof packHasArt === "function" && packHasArt(pack))
+            has.push(_rsDiv("rs-it rs-pk", '<img alt="" src="' + packSrc(pack) + '"><i>A PACK</i>'));
+        if (won && won.egg) {
+            const d = _rsDiv("rs-it rs-egg");
+            d.appendChild(_drPicture(won.egg));
+            d.appendChild(_rsDiv("", "<i>" + _rsEsc((typeof energyLabel === "function" ? energyLabel(won.egg.element) : String(won.egg.element).toUpperCase()) + " EGG") + "</i>"));
+            has.push(d);
+        }
+        for (const c of cards) {
+            const d = _rsDiv("rs-it rs-cd"), it = { key: c.key, n: c.n || 1, in: 0 }, b = _rsDiv("rs-bt"), ed = newCardGear(c.key) ? null : newCardEditBtn("nc-e", () => cards.map(q => q.key));
+            d.setAttribute("data-key", c.key);
+            d.appendChild(_rsFace(c.key, 118));
+            if (it.n > 1)
+                d.appendChild(_rsDiv("rs-n", "\u00d7" + it.n));
+            b.appendChild(newCardBtn(it));
+            if (ed) {
+                ed.addEventListener("click", () => resultsClose(true), true);
+                b.appendChild(ed);
+            }
+            d.appendChild(b);
+            has.push(d);
+        }
+    }
+    S.appendChild(_rsDiv("rs-h3", E.won ? "YOU GET" : "NOTHING LOST"));
+    if (has.length) {
+        for (const h of has)
+            row.appendChild(h);
+        S.appendChild(row);
+    }
+    else
+        S.appendChild(_rsDiv("rs-line", E.won ? "" : "FIGHT " + _rsEsc(E.name || "IT") + " AGAIN WHEN YOU ARE READY"));
+    if (has.length || !E.won)
+        P.appendChild(S);
+    const go = document.createElement("button");
+    go.type = "button";
+    go.className = "rs-go";
+    go.innerHTML = '<i style="background-image:url(' + (typeof attackEmblemSrc === "function" ? attackEmblemSrc("endturn") : "") + ')"></i>CONTINUE';
+    P.appendChild(go);
+    _rs.open = true;
+    _rsFit();
+    if (row.parentNode && row.scrollWidth > row.clientWidth + 1)
+        row.style.zoom = (row.clientWidth / row.scrollWidth).toFixed(3);
+    return true;
+}
+function resultsClose(now) {
+    if (!_rs.open)
+        return false;
+    _rs.open = false;
+    _rsLift(null);
+    const el = _rs.el;
+    el.classList.add("leave");
+    const off = () => { if (!_rs.open) {
+        el.className = "";
+        el.innerHTML = "";
+    } };
+    if (now)
+        off();
+    else
+        setTimeout(off, 240);
+    return true;
+}
+function resultsReset() { _rs.end = _rs.won = _rs.pack = null; _rs.after = []; _rs.key = null; if (_rs.open)
+    resultsClose(true); }
+function resultsTick() {
+    const E = _rs.end;
+    if (!E && !_rs.after.length)
+        return;
+    const up = typeof cardsPanelOpen !== "undefined" && cardsPanelOpen;
+    if (E) {
+        const f = _cbF() - E.at;
+        if (f < 0 || f > RESULTS.most * 20) {
+            resultsReset();
+            return;
+        }
+        if (cardBattleActive() || (typeof battleStageOn === "function" && battleStageOn()) || up || f < RESULTS.wait || (E.won && E.robot && !_rs.won && f < RESULTS.most))
+            return;
+        const W = _rs.won && (!_rs.won.robot || _rs.won.robot === E.robot) ? _rs.won : null, C = typeof newCardsTake === "function" ? newCardsTake("YOU WON") : [], pack = _rs.pack || null;
+        _rs.end = _rs.won = _rs.pack = null;
+        _rs.key = null;
+        try {
+            resultsShow(E, W, C, pack);
+        }
+        catch (e) {
+            _rs.open = false;
+            if (_rs.el)
+                _rs.el.className = "";
+            for (const c of C)
+                newCardWon(c.key, c.n, "YOU WON");
+            if (typeof console !== "undefined")
+                console.error(e);
+        }
+        return;
+    }
+    if (!_rs.open && !up) {
+        const L = _rs.after;
+        _rs.after = [];
+        for (const f of L)
+            try {
+                f();
+            }
+            catch (e) { }
+    }
 }
 ;
 /* js/cardinfo.js */
@@ -69217,7 +69806,7 @@ function dialoguePaused() {
     return !!((typeof classPickerOpen !== "undefined" && classPickerOpen) || (typeof invPanelOpen !== "undefined" && invPanelOpen) || (typeof settingsPanelOpen !== "undefined" && settingsPanelOpen)
         || (typeof infoPanelOpen !== "undefined" && infoPanelOpen) || (typeof armoryPanelOpen !== "undefined" && armoryPanelOpen)
         || (typeof cardsPanelOpen !== "undefined" && cardsPanelOpen) || (typeof ccOpenTab !== "undefined" && ccOpenTab) || (typeof questBoxOpen !== "undefined" && questBoxOpen)
-        || (typeof attractOn === "function" && attractOn()) || (typeof evolveRoomShown === "function" && evolveRoomShown()));
+        || (typeof attractOn === "function" && attractOn()) || (typeof evolveRoomShown === "function" && evolveRoomShown()) || (typeof resultsOn === "function" && resultsOn()));
 }
 function _dlgRect(id) {
     try {
@@ -79650,7 +80239,11 @@ function circuitTick() {
         if (!tut && !prizeEgg)
             circuitEggWon(r, A.lineup || null);
         _ci.rec.beaten[r.id] = 1;
-        circuitWon(r, A.lineup || null);
+        {
+            const W = circuitWon(r, A.lineup || null);
+            if (W && typeof resultsWon === "function")
+                resultsWon(r, W, { egg: prizeEgg || null });
+        }
         if (typeof clinicWon === "function")
             clinicWon(r);
         if (typeof facilitySaveWrite === "function")
@@ -79807,7 +80400,7 @@ function circuitReward(r) {
     let shown = false;
     if (ids && typeof cardsRevealFound === "function")
         try {
-            shown = cardsRevealFound();
+            shown = typeof resultsPack === "function" && resultsPack(pack.id, cardsRevealFound) ? true : cardsRevealFound();
         }
         catch (e) {
             shown = false;
@@ -80017,7 +80610,8 @@ function circuitArenaWon(r) {
     const A = CIRCUIT.arena, S = circuitArenaStage(), pay = circuitArenaShards(S);
     if (pay > 0 && typeof shardCount === "number") {
         shardCount += pay;
-        _ciNotice("+\u25c6" + pay + " SHARDS \u00b7 " + r.def.name + " \u00b7 STAGE " + S + " OF " + A.stages, r.col);
+        if (!(typeof resultsComing === "function" && resultsComing()))
+            _ciNotice("+\u25c6" + pay + " SHARDS \u00b7 " + r.def.name + " \u00b7 STAGE " + S + " OF " + A.stages, r.col);
     }
     _ci.rec.beat[r.id] = 1;
     const all = CIRCUIT.robots.filter(R => R.rim !== undefined);
@@ -80035,7 +80629,8 @@ function _ciSoloWon(r) {
     const A = CIRCUIT.arena, S = circuitStageOf(r), pay = circuitArenaShards(S);
     if (pay > 0 && typeof shardCount === "number") {
         shardCount += pay;
-        _ciNotice("+\u25c6" + pay + " SHARDS \u00b7 " + r.def.name + " \u00b7 STAGE " + S + " OF " + A.stages, r.col);
+        if (!(typeof resultsComing === "function" && resultsComing()))
+            _ciNotice("+\u25c6" + pay + " SHARDS \u00b7 " + r.def.name + " \u00b7 STAGE " + S + " OF " + A.stages, r.col);
     }
     if (S < A.stages) {
         _ci.rec.stages[r.id] = S + 1;
