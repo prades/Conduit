@@ -102,3 +102,20 @@ Superseded on 2026-12-25, kept in the code behind `CARD_BATTLE.oneHand: false` f
 
 ## 7. Where it lives
 `js/cardbattle.js` (ONE HAND: `cardBattleOneHand`, `_cbOneDraw`, `_cbDiscardOf`, `cardBattlePiles`; `DECK_RULE`), `js/circuitcards.js` (the robots), `js/cardfan.js` (`_cfPiles`, `_cfPileOpen`, `_cfLayout`), game.html (`#cbBank.piles`, `#cbPile`). Tests: `tests/onehand.js` (the rules, ten rounds in which every card of both sides is counted, the robots, both iPad sizes in a real browser). Not verified on an iPad.
+
+## 7. The free five in every starter deck (the owner, 2026-12-29; **Implemented**, build `BUILDZZ`)
+
+- **The owner:** "Tell you what there needs to be a lot more cards that are cheap to play that get the ball rolling".
+- **Asked in question boxes, the owner's picks:**
+  - What they should do in a battle's first rounds: **"Give energy early, Build Instinct faster, Cheap attack and move boosts"** (not picked: draw more cards).
+  - Where they come from: **"Existing cards, in more hands"** (passed over: new cards; both). The facts put to the owner: 98 of the game's 172 tactic cards cost 0 or 1 (31 free, 67 at 1), yet each starter deck held only four kinds of card.
+  - How cheap: **"Free only"** (passed over: free and 1 energy; free with a small drawback).
+  - Where they go: **"Into every starter deck"** (passed over: a bigger gift before battle 2; both).
+  - Players who already picked a starter: **"Gift them, and add to the deck if it has room"** (passed over: gift only; new games only).
+- **What is built** (`js/decks.js` `STARTER.free`, `starterFreeGift`, `deckFreeSay`; the pick's panel, `js/circuittutorial.js`):
+  - **Every starter deck (SPARK, SHELL, SHIFT) holds five more cards, all free:** SPARE CHANGE x2 (1 NEUTRAL energy on a follower, uses no turn; a HARVEST card), POKE x2 (+10% on an attack; an ATTACK card), JAB x1 (two orders in a round). A starter deck is 30 cards, a deck's most (it was 25). The pick's panel says 30, lists them when a deck is opened, and shows them as one chip, FREE CARDS x5, while shut.
+  - **A game that already had one of the three starters** is given them once as it loads: it owns them, and they go into the deck in use while it has room (a full deck is not touched: they are in your cards); a line says so ("FREE CARDS · SPARE CHANGE x2, POKE x2, JAB · IN SHELL"). Marked in the save, and in the cards kept for a new game, so it happens once.
+  - **A game with the old starter** (saved before 2026-12-19) is as it was (the owner's earlier rule for those saves: "Nothing changes for them"). A game whose pick is still owed gets them with its starter.
+- **What each does for the owner's three aims:** energy early, SPARE CHANGE; Instinct faster, SPARE CHANGE and POKE each pay their archetype when they do their work (JAB earns none of its own: the agent said otherwise in the question, wrongly); attack boosts, POKE and JAB. No free card moves a follower farther: none exists.
+- **Which three cards and how many of each are the agent's, provisional.** Not done: the cheap cards in the shop's early packs; the robots' decks are as they were.
+- **Verified:** `tests/startercards.js` (two new checks: in all three decks, free, 30 cards; a new game's; the gift once, into a deck with room, a full deck untouched, the old starter and an owed pick not given), `tests/circuittutorial.js` (the panel: 30 cards, shut without scrolling at 1024 x 768, ten banners opened), `tests/cardbattle.js`. **Not verified:** in a battle by hand; on an iPad.

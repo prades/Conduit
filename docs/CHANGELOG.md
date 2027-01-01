@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `BUILDZZ` · branch `claude/start-game-project-HSh7Z` (not on main) · THE FREE FIVE IN EVERY STARTER DECK
+- **The owner:** "there needs to be a lot more cards that are cheap to play that get the ball rolling"; by question box: "Give energy early, Build Instinct faster, Cheap attack and move boosts"; "Existing cards, in more hands"; "Free only"; "Into every starter deck"; "Gift them, and add to the deck if it has room". `DECK-ECONOMY.md` §7.
+- **SPARK, SHELL and SHIFT each hold five more cards, all free:** SPARE CHANGE x2, POKE x2, JAB x1: 30 cards, a deck's most. The pick's panel says so.
+- **A game that already has one of the three** is given them once as it loads, into its deck while there is room, with a line saying so. The old starter's games are as they were.
+- **The full run on `2027-01-01f` as pushed** (194 suites, 26.8 min): all passing.
+- **Verified:** `startercards` (13 checks), `circuittutorial`, `cardbattle`. **Not verified:** by hand in a battle; on an iPad.
+
 ### Build `2027-01-01f` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29ah`; it was `2026-12-29ah`, `ai`, `aj`, `2027-01-01b`, then `e` on the branch; on main on the owner's "Push", 2027-01-01) · THE TUTORIAL PLAYED WITH A REAL FINGER: THE COMMANDS TRUE OF THE SCREEN, THE MATCHES END, AND LIKE A CHESS PIECE
 - **The owner**, of the tutorial's new words: "I don't think it was just wording. Make sure all the tiles and elements move like the game wants". Played in a real browser with real taps and drags, doing only what the screen said. `FACILITY-CIRCUIT.md` 0.V.
 - **Right as it was:** the walk to the ring, picking your follower, the MOVE drag (the creature lifted, MOVE HERE, the spots lit), the attack and energy drags, UNDO, the tap on the egg, END TURN.
