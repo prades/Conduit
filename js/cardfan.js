@@ -521,7 +521,15 @@ function _cfKeep(c, D) {
     return C.guard ? k === "block" : !!C.attack && (k === "basic" || k === "move" || k === "ult");
 }
 function cardFanDragged() { if (typeof uniEnergySync === "function") uniEnergySync(); if (!_cf || !_cf.el) return; const D = cardFanLow(); _cf.el.classList.toggle("cf-dragging", !!D);
-    const shown = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF || null : null; _cf.mt = undefined; cardFanTargets(D && shown && !(typeof player !== "undefined" && shown === player) ? shown : null); }
+    const shown = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF || null : null; _cf.mt = undefined; cardFanTargets(D && shown && !(typeof player !== "undefined" && shown === player) ? shown : null); _cfTakes(); }
+// EVERY ATTACK A DRAGGED CARD CAN GO ON IS LIT (the owner, 2027-01-01: "I tried to use a card powered up in attack and it wouldn't let me it doesn't highlight the actions that get modified only
+// highlights the basic attack which is incorrect. It should show all the [attacks] that can be modified"). With a follower picked its own cards stand in the hand's row (BASIC ATTACK, its
+// SECONDARY, its ULTIMATE, BLOCK, MOVE: js/battleui.js, the hand two ways), and the older way of raising a second set of its attack cards for a MODIFY card (_cfMtMake) put copies over that
+// row: the copy of BASIC ATTACK lay across the row's SECONDARY, so only one looked like a place to let go. Now, where the row shows its attacks, no copies are made: each card of the row the
+// dragged card can go on (_cfKeep: its basic, SECONDARY and ULTIMATE for a MODIFY card; its BLOCK for a block card) is marked `cf-takes`, ringed and pulsing, ready or not (a MODIFY card may be
+// laid before its attack can be paid for), and the rest go down as before. The ring's look: the agent's, PROVISIONAL.
+function _cfOwnRow(f) { const el = _cf && _cf.el; if (!el || !f || typeof _cbEls === "undefined" || !_cbEls || _cbEls.popF !== f) return false; return [...el.children].some(c => c.classList && c.classList.contains("cf-own") && !c.classList.contains("cf-mt") && c.dataset && (c.dataset.kind === "basic" || c.dataset.kind === "move" || c.dataset.kind === "ult")); }
+function _cfTakes() { const el = _cf && _cf.el; if (!el) return; const D = cardFanLow(); for (const c of el.children) if (c.classList && c.classList.contains("cf-card")) c.classList.toggle("cf-takes", !!D && D.card !== c && !c.classList.contains("lifted") && _cfKeep(c, D)); }
 // A MODIFY CARD'S ATTACKS (the owner, 2026-12-20: "I can't play the card Affinity on my Manta Ray creature. I don't know why."): while a MODIFY card is dragged, one follower's attack cards
 // (its basic, SECONDARY and ULTIMATE) rise where the hand stood, to be let go on (js/cardbattle.js _cbModAt, "a MODIFY card keeps a follower's attack cards up"): dragged from a follower's TACTIC
 // CARDS, that follower's; from the cube's hand, those of the follower it was last held over (its plate, its chip or its body), js/cardbattle.js _cbDragMove. Before, no view of the hand had an
@@ -536,6 +544,7 @@ function cardFanTargetUnit() { return _cf && _cf.mt ? _cf.mt : null; }   // (the
 function _cfMtMake() {
     const el = _cf && _cf.el; if (!el) return; for (const c of [...el.querySelectorAll(".cf-mt")]) c.remove(); const f = _cf.mt;
     if (!f || typeof cardBattleCards !== "function" || typeof _cbCardHTML !== "function" || typeof document === "undefined") return;
+    if (_cfOwnRow(f)) return;   // (its own attack cards already stand in the hand's row: they are lit there, no second set over them, below)
     const box = document.createElement("div"); box.innerHTML = cardBattleCards(f).filter(c => !c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")).map(_cbCardHTML).join("");
     const cs = [...box.children], art = cs.map(s => s.querySelector(".cb-art")).filter(Boolean)[0], pic = art && art.style ? art.style.backgroundImage : "";   // (the creature's picture: one of its attacks', as its ATTACK MOVES have it)
     for (const d of cs) { d.classList.add("cf-card", "cf-own", "cf-mt"); d._cfKey = "t|" + d.dataset.kind; d._cfU = f;
@@ -554,7 +563,7 @@ function cardFanHolds(ev) {
 // your next round: the hand's own class, ap-<archetype>, and game.html's rule for a tab under it. Nothing is drawn anew: the cards' faces are as they were made.
 function cardFanArcPaid() { const el = _cf && _cf.el; if (!el || !el.classList || typeof INSTINCT_ARC === "undefined") return; const P = (typeof _cb !== "undefined" && _cb.inst && _cb.inst.arc && _cb.inst.arc.paid) || {}; for (const k of INSTINCT_ARC.kinds) el.classList.toggle("ap-" + k, !!P[k]); }
 function _cfLayout() {
-    cardFanArcPaid(); const el = _cf && _cf.el; if (!el) return; const all = [...el.children].filter(c => c.classList && c.classList.contains("cf-card")), cs = all.filter(c => !c.classList.contains("cf-mt")), mt = all.filter(c => c.classList.contains("cf-mt")), n = cs.length; if (!n && !mt.length) return;
+    cardFanArcPaid(); _cfTakes(); const el = _cf && _cf.el; if (!el) return; const all = [...el.children].filter(c => c.classList && c.classList.contains("cf-card")), cs = all.filter(c => !c.classList.contains("cf-mt")), mt = all.filter(c => c.classList.contains("cf-mt")), n = cs.length; if (!n && !mt.length) return;
     if (_cf.deal) { const since = (typeof performance !== "undefined" ? performance.now() : 0) - _cf.popAt; cs.forEach((c, j) => { if (!c.classList.contains("cf-deal")) return; const left = j * CARD_FAN.pop + 360 - since; if (left > 0) c.style.setProperty("--d", Math.round(left - 360) + "ms"); else c.classList.remove("cf-deal"); }); }   // (A NEW ROUND'S HAND: in from the right in the order they stand, the leftmost first, whatever order they were made in)
     const F = CARD_FAN, W = typeof innerWidth === "number" ? innerWidth : 1024, H = typeof innerHeight === "number" ? innerHeight : 768;
     const UL = typeof uniformOn === "function" && uniformOn() ? uniHandBounds() : null;   // (THE UNIFORM BATTLE SCREEN, step 6, js/battleui.js: the hand from your column to the screen's right edge, side by side while there is room and pressed together when it is long, a slight fan)

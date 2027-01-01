@@ -109,5 +109,13 @@ function same(a, b, m) { a = typeof a === 'object' ? JSON.stringify(a) : a; b = 
         same([r.played, r.n], [true, 1], 'played in SETUP, counted'); same([r.moved, r.turn, r.block], [true, true, false], 'it moved, it was its turn, no order for it in the planning');
         same(r.later && r.later[0], [true, ''], 'kept: ready in the planning'); same(r.planPlay, true, 'and played there');
     });
+    check('A CARD PLAYED IN SETUP IS SHOWN ONCE (the owner, 2027-01-01: "the card montage [...] pops up twice"): a RESONANCE card, which is a SETUP card and a card with a show of its own, is queued for its show once, by SETUP; so is STALK played in SETUP (an ACTION card played in the planning: once, by its own play, as before)', () => {
+        const r = J(`(function(){ const o = {}, f = _cb.foes.filter(_cbFoeOk), q = _cbSquad()[0]; const rule = montageRule(); o.rule = rule; const shows = () => (_cb.cardPlays | 0);
+            __place(q, f[0], 2); __open(['res_warp_field', 'snack'], [], 2, ['flux', 'flux', 'flux']); const a = _cbSquad().find(u => cardBattleMayPlace(u, 'res_warp_field', null)); let n0 = shows(); o.res = !!a && cardBattlePlay(a, 'chance', 'res_warp_field', null); __steps(600, () => !_cb.setup && __mine()); o.resShows = shows() - n0;
+            __place(q, f[0], 4); __open(['stalk', 'snack'], [], 2, ['ice', 'ice', 'ice']); const b = _cbSquad().find(u => cardBattleMayPlace(u, 'stalk', null)); n0 = shows(); o.stalk = !!b && cardBattlePlay(b, 'chance', 'stalk', f[0]); __steps(600, () => !_cb.setup && __mine()); o.stalkShows = shows() - n0;
+            o.src = /if \\(_cb\\.setup && typeof cardSetupCard === "function" && \\(cardSetupCard\\(C\\) \\|\\| \\(typeof cardSetupAlso === "function" && cardSetupAlso\\(id\\)\\)\\)\\) return false;/.test(String(cardPlayed)); return o; })()`);
+        same(r.src, true, 'cardPlayed leaves SETUP\'s cards to SETUP'); same([r.res, r.stalk], [true, true], 'the two plays');
+        if (r.rule) { same(r.resShows, 1, 'a RESONANCE card in SETUP'); same(r.stalkShows, 1, 'STALK in SETUP'); } else console.log('       (the shows are off here: the rule is held by the code check)');
+    });
     console.log(failures ? '\n' + failures + ' FAILED' : '\nall passing'); failLoudExit(failures);
 })().catch(failLoudCatch);

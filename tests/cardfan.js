@@ -56,6 +56,12 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
 
 (async () => {
     group('THE CODE');
+    check('EVERY ATTACK A DRAGGED CARD CAN GO ON IS LIT (the owner, 2027-01-01: "It should show all the [attacks] that can be modified"): the hand marks each card a dragged card can be let go on (a MODIFY card: the basic attack, the SECONDARY and the ULTIMATE; a block card: BLOCK), ready or not, and rings it; where a picked follower\'s own attacks stand in the row no second set is raised over them', () => {
+        const c = rd('js/cardfan.js'), g = rd('game.html');
+        if (!/return C\.guard \? k === "block" : !!C\.attack && \(k === "basic" \|\| k === "move" \|\| k === "ult"\);/.test(c)) throw new Error('what a dragged card can go on');
+        if (!/c\.classList\.toggle\("cf-takes", !!D && D\.card !== c && !c\.classList\.contains\("lifted"\) && _cfKeep\(c, D\)\)/.test(c) || /cf-takes[^;]*\.ready/.test(c)) throw new Error('each is marked, ready or not');
+        if (!/if \(_cfOwnRow\(f\)\) return;/.test(c)) throw new Error('no second set over the row'); if (!/#cbScreen #cbFan \.cf-card\.cf-takes \{ outline: \d+px solid #[0-9a-f]{6};/.test(g)) throw new Error('the ring in the page');
+    });
     check('js/cardfan.js is loaded after the battle\'s code; cardBattleScreen hands it the column it made and whether it is away; a card of the fan is the one shown\'s when it is lifted', () => {
         const h = rd('game.html'), c = rd('js/cardbattle.js'), f = rd('js/cardfan.js');
         ok(h.indexOf('src="js/cardfan.js') > h.indexOf('src="js/cardbattle.js') && h.indexOf('src="js/cardfan.js') > h.indexOf('src="js/cardsui.js'), 'the load order');

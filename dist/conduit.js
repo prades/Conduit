@@ -53296,6 +53296,8 @@ function cardPlayed(id, side, by) {
     const C = typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[id] : null, k = C && typeof tacticType === "function" ? tacticType(id) : null;
     if (!C || !(C.team || k === "action" || k === "resonance" || (k === "setup" && !cardSetupOn())))
         return false;
+    if (_cb.setup && typeof cardSetupCard === "function" && (cardSetupCard(C) || (typeof cardSetupAlso === "function" && cardSetupAlso(id))))
+        return false;
     return cardPlayQueue(id, side, null, by);
 }
 function cardPlayQueue(id, side, M, by) {
@@ -59519,7 +59521,14 @@ function cardFanDragged() {
     const shown = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF || null : null;
     _cf.mt = undefined;
     cardFanTargets(D && shown && !(typeof player !== "undefined" && shown === player) ? shown : null);
+    _cfTakes();
 }
+function _cfOwnRow(f) { const el = _cf && _cf.el; if (!el || !f || typeof _cbEls === "undefined" || !_cbEls || _cbEls.popF !== f)
+    return false; return [...el.children].some(c => c.classList && c.classList.contains("cf-own") && !c.classList.contains("cf-mt") && c.dataset && (c.dataset.kind === "basic" || c.dataset.kind === "move" || c.dataset.kind === "ult")); }
+function _cfTakes() { const el = _cf && _cf.el; if (!el)
+    return; const D = cardFanLow(); for (const c of el.children)
+    if (c.classList && c.classList.contains("cf-card"))
+        c.classList.toggle("cf-takes", !!D && D.card !== c && !c.classList.contains("lifted") && _cfKeep(c, D)); }
 function _cfMtOn(D) { const C = D && D.kind === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[D.id] : null; return !!C && !!C.attack && typeof CARD_BATTLE !== "undefined" && !!CARD_BATTLE.typed && typeof cardBattleDeckOn === "function" && cardBattleDeckOn(); }
 function cardFanTargets(f) {
     if (!_cf || !_cf.el)
@@ -59543,6 +59552,8 @@ function _cfMtMake() {
         c.remove();
     const f = _cf.mt;
     if (!f || typeof cardBattleCards !== "function" || typeof _cbCardHTML !== "function" || typeof document === "undefined")
+        return;
+    if (_cfOwnRow(f))
         return;
     const box = document.createElement("div");
     box.innerHTML = cardBattleCards(f).filter(c => !c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")).map(_cbCardHTML).join("");
@@ -59583,6 +59594,7 @@ function cardFanArcPaid() { const el = _cf && _cf.el; if (!el || !el.classList |
     el.classList.toggle("ap-" + k, !!P[k]); }
 function _cfLayout() {
     cardFanArcPaid();
+    _cfTakes();
     const el = _cf && _cf.el;
     if (!el)
         return;
