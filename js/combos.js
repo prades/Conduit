@@ -2,7 +2,7 @@
 // "later optimizations will emphasize combo play, fun ways to collect energy" (2026-12-29); "I don't think every single element should be aggressive"; "some that are like it's about putting cards in your enemies discard or
 // your discard and then it's about attacking or it's about harvesting and then it's about attacking". Every element has one thing to do first, and doing it puts 1 ENERGY OF ITS OWN ELEMENT on it:
 //   SET UP, THEN ATTACK            a COMBO: one follower puts the status on, a TEAMMATE of its finishes it. ELECTRIC on SOAKED (CONDUCTS), ICE on SOAKED (CHILLS), METAL on SLOWED (PINS). The hit does +25% too (the
-//                                  first two had it: js/combat.js SOAKED), once an attack however many enemies it catches, and the status is USED UP as the attack ends
+//                                  first two had it: js/combat.js SOAKED; since 2027-01-01 CHILLS pays no energy, "Lose the energy only": ICE creatures FREEZE a card instead, js/freeze.js), once an attack however many enemies it catches, and the status is USED UP as the attack ends
 //   WORK THE PILES, THEN ATTACK    TOXIC: 2 cards into THEIR discard pile. ROCK: 2 cards into ITS OWN side's. FIRE: a card of its own side burned. WATER: a card brought back from the pile
 //   HARVEST, THEN ATTACK           BLOOM: heals a hurt teammate. GROUND: is hit, and ends the round on the hex it began on (the
 //                                  hit added 2027-01-01, "Sure": standing still alone paid on 65% of its rounds). CORE: blocks a hit. FLUX: pushes, pulls or swaps any creature
@@ -64,7 +64,7 @@ function comboLanded(t, id, src) {   // (js/combat.js statusComboLand) a combo's
     if (!src || !comboOn()) return false; const u = typeof hitSource === "function" ? hitSource(src) : src, T = _cb.turn, st = id === "conducts" || id === "chills" ? "soaked" : id === "pins" ? "slowed" : null;
     if (!st || !_coIn(u) || !T || (T.who === "act" ? T.f : T.who === "foe" ? T.a : null) !== u || _coMine(u) === _coMine(t) || (t._cbSetBy && t._cbSetBy[st] === u)) return false;
     const C = _cb.combo && _cb.combo.T === T ? _cb.combo : (comboSpend(), _cb.combo = { T, u, spent: new Map(), paid: false }); let S = C.spent.get(t); if (!S) C.spent.set(t, S = new Set()); S.add(st);
-    if (!C.paid) { C.paid = true; _coPay(u, "COMBO", id === "pins" ? "PINS" : id === "chills" ? "CHILLS" : "CONDUCTS"); } return true;
+    if (!C.paid) { C.paid = true; if (!(id === "chills" && freezeOn())) _coPay(u, "COMBO", id === "pins" ? "PINS" : id === "chills" ? "CHILLS" : "CONDUCTS"); } return true;
 }
 function comboSpend() {   // the attack is over: what it finished is used up
     const C = _cb.combo; _cb.combo = null; if (!C) return; for (const [t, S] of C.spent) if (t && !t.dead) for (const st of S) { t[st] = 0; if (t._cbSetBy) t._cbSetBy[st] = null; }
@@ -78,18 +78,20 @@ function comboJob(u, key, n, late) {   // u did `n` of its element's job
 }
 function comboJobBy(u, key, n) { return comboJob((typeof _cbFrom === "function" && _cbFrom(u)) || u, key, n); }
 function comboHeal(t, got, source) { const u = source && source.isPlayer ? null : source; if (!(got > 0) || !u || u === t || typeof u !== "object" || u.element !== "blossom" || !(t.maxHealth > 0) || _cb.phase !== "on" || _coMine(u) !== _coMine(t)) return; comboJob(u, "heal", got / t.maxHealth / COMBO.heal); }   // (js/combat.js healUnit)
-function comboPush(q) { const u = q && q.job; if (u && u !== q.t && q.k > 0) comboJob(u, "move", 1); }   // (js/cardbattle.js _cbPushes: one that really moved)
+function comboPush(q) { const u = q && q.job; if (u && u !== q.t && q.k > 0) { if (typeof elSeenHole === "function") elSeenHole(u, q.x, q.y); comboJob(u, "move", 1); } }   // (js/cardbattle.js _cbPushes: one that really moved)
 function comboWho() { const T = _cb.turn; return _cb.jobBy || (T ? (T.who === "act" ? T.f : T.who === "foe" ? T.a : null) : null) || null; }   // (whose doing a push is, as it is asked for)
 function comboCard(f, fn) {   // a card played on f does its work (js/cardbattle.js _cbTcPlace; js/circuitcards.js circuitSetupPlay, _ccSlot0): whose it is, and who trades places by it
     const was = _cb.jobBy, at = f && f.element === "flux" && comboOn() && !_cb.asking ? new Map(_cb.slots) : null; _cb.jobBy = f || null; let out; try { out = fn(); } finally { _cb.jobBy = was; }
-    if (at && _cb.phase === "on") for (const [u, q] of _cb.slots) { const p = at.get(u); if (p && u !== f && (Math.abs(p.x - q.x) > 1e-6 || Math.abs(p.y - q.y) > 1e-6)) { comboJob(f, "move", 1); break; } }   // (SWAP, PHASE SWAP: they stand elsewhere at once)
+    if (at && _cb.phase === "on") for (const [u, q] of _cb.slots) { const p = at.get(u); if (p && u !== f && (Math.abs(p.x - q.x) > 1e-6 || Math.abs(p.y - q.y) > 1e-6)) { if (typeof elSeenHole === "function") elSeenHole(f, q.x, q.y); comboJob(f, "move", 1); break; } }   // (SWAP, PHASE SWAP: they stand elsewhere at once)
     return out;
 }
 function comboPlayed() {   // END TURN (js/cardbattle.js _cbSpeedStart): the cards placed and staying, yours and the robot's, before anybody acts: what ROCK put in the pile, what FIRE burned
     const P = _cb.coPicked || []; _cb.coPicked = null; if (!comboOn()) return; for (const f of P) comboJob(f, "back", 1);   // (a card it RECYCLED, picked by hand)
-    for (const H of [_cb, _cb.rob]) if (H && H.tc) for (const c of cardRound(H).slice()) { const f = c.f, C = CARD_CHANCE[c.id]; if (!f || !C || (f.element !== "rock" && f.element !== "fire")) continue;
-        const gone = cardPlayBurns(c.id, c.way), fed = C.feed || C.burnHand ? 1 : 0;
-        if (f.element === "rock") comboJob(f, "pile", (gone || c.way === "refill" ? 0 : 1) + (fed && C.toPile ? 1 : 0)); else comboJob(f, "burn", (gone ? 1 : 0) + (fed && !C.toPile ? 1 : 0) + (C.wreck ? 1 : 0)); }
+    for (const H of [_cb, _cb.rob]) if (H && H.tc) for (const c of cardRound(H).slice()) { const f = c.f; if (!f || !CARD_CHANCE[c.id] || (f.element !== "rock" && f.element !== "fire")) continue; comboJob(f, f.element === "rock" ? "pile" : "burn", comboCardN(f.element, c.id, c.way)); }
+}
+function comboCardN(el, id, way) {   // what one card played counts for, of ROCK's job or FIRE's: what it puts in the pile, what it burns (js/elementseen.js tells it beforehand)
+    const C = CARD_CHANCE[id]; if (!C) return 0; const gone = cardPlayBurns(id, way), fed = C.feed || C.burnHand ? 1 : 0;
+    return el === "rock" ? (gone || way === "refill" ? 0 : 1) + (fed && C.toPile ? 1 : 0) : el === "fire" ? (gone ? 1 : 0) + (fed && !C.toPile ? 1 : 0) + (C.wreck ? 1 : 0) : 0;
 }
 function comboRoundStart() { _cb.combo = null; _cb.stood = new Map(); _cb.stoodHit = new Set(); for (const u of _cbSquad().concat(_cb.foes || [])) { const s = u && u.element === "ground" ? _cb.slots.get(u) : null; if (s) _cb.stood.set(u, s.x + "," + s.y); } }   // (a round begins: where each GROUND one stands)
 function comboHurt(t, src) { if (!_cb.stoodHit || !t || t.element !== "ground" || _cb.phase !== "on") return; const s = typeof hitSource === "function" ? hitSource(src) : src; if (s && s !== t && _coMine(t) !== (_coMine(s) || s === player)) _cb.stoodHit.add(t); }   // (js/helpers.js applyDamage: an enemy's hit that did damage)
@@ -151,6 +153,7 @@ function comboHot() {   // { foes: enemy → status, mine: yours that can finish
 function comboBeat() { const t = typeof performance !== "undefined" && performance.now ? performance.now() : 0; return 0.5 + 0.5 * Math.sin(t / COMBO.pulse * Math.PI * 2); }
 function comboTell(u) {   // its own card's tile: { name, who, rule, short, done } or null
     if (!comboOn() || !_coIn(u)) return null; const P = COMBO_PAIRS[u.element], J = COMBO_JOBS[u.element], mine = _coMine(u), lab = typeof energyLabel === "function" ? energyLabel(u.element) : String(u.element).toUpperCase();
+    if (u.element === "ice" && freezeOn()) return { name: "FREEZE", who: "ICE'S ABILITY", rule: (mine ? "Once a turn, drag a card of your hand into the ice: it waits there and costs <<1 less>>. An <<ice energy>> in your bank holds it." : "Once a turn, freezes a card of its side's hand. An <<ice energy>> in its bank holds it.") + " Also +25% on a <<SOAKED>> enemy.".replace("enemy", mine ? "enemy" : "follower"), short: "FREEZE A CARD", done: freezeUsed(u) };   // (FREEZE, js/freeze.js: in place of CHILLS's energy)
     if (P) { const S = STATUS_COMBOS[P[1]], n = P[1].toUpperCase(); return S ? { name: n, who: lab + "'S COMBO", rule: "Hit " + (mine ? "an enemy" : "one of yours") + " a <<teammate>> made <<" + P[0].toUpperCase() + ">>: +25% damage and +1 " + lab.toLowerCase() + " energy. The status is used up.", short: P[0].toUpperCase() + " \u2192 +1 ENERGY", done: false } : null; }
     return J ? { name: J.name, who: lab + "'S JOB", rule: (mine ? J.rule : J.foe) + " +1 " + lab.toLowerCase() + " energy, once a round.", short: "+1 ENERGY", done: !!(u._cbJob && u._cbJob.k === _coKey() && u._cbJob.paid) } : null;
 }

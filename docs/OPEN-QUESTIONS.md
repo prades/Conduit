@@ -236,6 +236,14 @@ The first version of this file listed fifteen choices I had made that the briefs
 4. With two or three cards on ice your tile names the oldest and counts the rest; a tap takes the oldest. A strip for each?
 5. Your bank holds your Instinct level, so at level 1 it holds one energy: one card on ice then fills it.
 
+## Each element's own dynamic on the battle screen (2027-01-01; **Proposed**, drafts only; `../design/ui/element-materials/`)
+The owner, 2027-01-01: "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI". What is on the screen today: words on the cards, small chips, the DISC count and lines in the log. The agent's drafts use the number each element already keeps (FIRE cards burned, TOXIC the enemy's discard pile, WATER your deck, ELECTRIC the cards played this round, ICE rounds on ice, CORE energy SAVED, FLUX a card played from the discard pile, BLOOM cards put back, GROUND energy DUG, ROCK your discard pile, METAL PLATES); no rule changes.
+1. **Where does the gauge live:** in the STACKER card's own picture (A, the agent's pick), on a creature's open card (B), a row over the hand (C), or more than one?
+2. **The moments** (a card burns to ash, freezes in a block, and so on): which are kept, which change, and how long one may take?
+3. **The enemy's side:** is the same seen on the robot's cards and tile?
+
+**ICE's creatures freezing a card themselves**: *answered 2027-01-01 and built in `2027-01-01x`* (`CARD-REDESIGN.md` §6.5a): CHILLS loses its energy only; once a turn, free; the slot in the ice; only ICE. **The other ten**: *answered 2027-01-01 and built in `2027-01-01y`* (`UI-STYLE.md`, each element on the battle screen): a tag on every tile, the rest only when it can happen, all ten, the robots' side the same. For the owner on the iPad: are the tags and the card tabs big enough to read, and do the words under the marks on the field help or crowd it? For the owner on the iPad: is the slot easy to hit, and is the ice clear enough to read the card in it?
+
 ## The robots and DOUBLE EIGHT, the brand 88 (2026-12-26; `FACILITY-CIRCUIT.md` §2.13; built in `2026-11-17xv`)
 1. *(Answered 2026-12-27: "Make all the robots weaker Suds and Gravel and brak are a lil harder": every robot, and their creatures 4 levels lower until the tournament.)* "Beat all of the followers in the arena, three times": the arena's four robots, three times each (the agent's reading, built so).
 2. For the owner on the iPad: weak enough, or too weak now; the deck's counts, the 4 levels and when a robot plays each card (the agent's).

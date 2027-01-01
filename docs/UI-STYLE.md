@@ -950,11 +950,42 @@ The owner, 2027-01-01: "easier to understand who is going first in the battle an
 **The ? button** (`js/battleguide.js`; "Tap ? and the screen explains itself"; "A: all at once"): by BATTLE LOG, on your turn. The screen dims and a short label points at each part, none over another; one tap anywhere closes them. With a creature picked they are that screen's: ITS CARDS, SWITCH, YOUR DECK.
 
 **First-time tips** ("A small tip, the first time something new happens"; "Play a short clip"): a small card with a line to the thing, GOT IT and SHOW ME, a few seconds of the game over and over with no sound, then BACK TO THE BATTLE. Each comes once, kept in the browser (`conduit_fp_battletips`).
-- Tips for: SETUP, the two layouts, each status (SOAKED's says to hit it with a teammate's electric or ice), the bank, an Instinct level, an Ultimate that is ready.
-- The clips are the real game, recorded (`../video/tips/`, 14 of 80 to 600 KB), fetched only when SHOW ME is tapped.
+- Tips for: SETUP, the two layouts, each status (SOAKED's says to hit it with a teammate's electric or ice), freezing a card (build `2027-01-01x`), the bank, an Instinct level, an Ultimate that is ready.
+- The clips are the real game, recorded (`../video/tips/`, 15 of 80 to 600 KB), fetched only when SHOW ME is tapped.
 - **The agent's, provisional:** which things have a tip and their words; one tip a round at most; none while the Circuit's tutorial is teaching.
 
 **Tests:** `tests/battleguide.js`. **Not tried on a real iPad.**
+
+### The ice over the bank (**Implemented**, build `2027-01-01x`; `js/freeze.js`; `CARD-REDESIGN.md` §6.5a)
+An ICE creature's own ability, seen where it happens: a slot over the bank joined to the ICE energy that would hold the card, a card frosting over in hand as it nears, then standing in its block of ice (`../img/fx/iceblock.png`, baked by `../design/ui/element-materials/bake-ice.js`). FREEZE takes SPEED's place on the tile of each creature that can still do it. The energy that holds a card stands bigger in the bank. The first of the eleven elements' own dynamics on the screen; the rest: below. Checked at 1180 by 820 and 1024 by 768; **not tried on a real iPad**.
+
+### Each element on the battle screen (**Implemented**, build `2027-01-01y`; `js/elementseen.js`, `view3d/elementmarks.js`)
+**The owner:** "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI" (2027-01-01). Of the second drafts (`../design/ui/element-materials/6-the-other-ten.jpg`), by question box the same day: **"Yes, on every tile"** (the tag), **"Only when it can happen"** (everything else), **"Build all ten"**, and the robots' side **"Yes, the same"**. **No rule changed**: how each element earns its 1 energy is `INSTINCT-BATTLES.md` §9.53, FREEZE is `CARD-REDESIGN.md` §6.5a.
+
+**The tag**, on every creature's tile, both sides, in the word SPEED's place (its notches stay):
+
+| Element | Its tag | What shows besides, only while it can happen |
+|---|---|---|
+| FIRE | BURN | a BURN tab on each card of your hand that would be burned |
+| TOXIC | DUMP 0/2 | slime in the other side's discard pile, rising with the count; DUMP 1 on the cards |
+| WATER | RECYCLE | water in its own side's pile while a card is there to bring back; RECYCLE on the cards |
+| ROCK | LOAD 0/2 | stone in its own side's pile, rising with the count; LOAD 1 on the cards |
+| ELECTRIC | COMBO | a live wire to the SOAKED enemy it can finish |
+| METAL | COMBO | steel nails round the SLOWED enemy it can finish |
+| CORE | BLOCK | a round shield of glass cells about it while it blocks |
+| GROUND | STAND | the ground cracked under it until it is told to move, lit once it held a hit |
+| FLUX | MOVE ONE | a turning hole where its push or pull will land; MOVES on the cards |
+| BLOOM | HEAL | flowers on a hurt teammate's health bar: how much must come back, then how much did |
+| ICE | FREEZE | the slot over the bank (above) |
+
+- **The tag's states:** its element's colour; lit white once what you planned will do it (2/2); beating while a combo is ready, a block is up or a hit was held (the COMBO badge on your own tiles went into it; the enemy's tile keeps its mark); dull and **EARNED** once it has paid this round (ICE: **FROZEN**).
+- **The cards' tabs** are asked of the rules themselves (`cardBattleMayPlace`), so a card that creature could not play now has none. With one of yours picked, its element's alone. In the side stack they stand out at the card's left.
+- **The words under each mark on the field**, yours only, while you plan: what to do and what it pays (BLOCK A HIT, +1 CORE ENERGY).
+- **A robot's side** shows what anyone can see; what is in its hand changes nothing on the screen.
+- **The agent's, provisional:** the words, colours, shapes, sizes and speeds; two tabs at most on a card, LOAD the last; the robot's slime in your pile stands as long as its TOXIC creature may still earn. Where a push lands is worked out from where everyone stands as you plan: an enemy that walks off or blocks first is not pushed there.
+- `CARD_BATTLE.seen = false`: none of it, as before. `bake-piles.js` bakes the slime, water and stone (`../img/fx/pile-*.png`). Calm motion holds the wire and the beats still.
+
+**Tests:** `tests/elementseen.js`. Checked at 1180 by 820 and 1024 by 768; **not tried on a real iPad**.
 
 ## What you drag in a battle: the spark ball, the creature itself, the tile under the finger (2026-12-26; build `2026-11-17xn`; the uniform battle screen)
 - **THE SPARK BALL.** The owner, of the small card under the finger: "This part should not be a card because it ends up being two big and covers up a lot so what I'd like is to have like it turned into a kind of translucent digital ball spark Sparky"; of four ways to write its name on it (`../design/ui/spark-ball-options.jpg`): "I like D here though wrapped around style".

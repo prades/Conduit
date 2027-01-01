@@ -12,6 +12,18 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — How each of the other ten elements earns its energy is shown on the battle screen
+- **Decided by question box, of the second drafts:** "Yes, on every tile" (a tag in the word SPEED's place); "Only when it can happen" (the changes on the screen); "Build all ten"; the robots' side "Yes, the same", what is in a robot's hand staying hidden.
+- **Why:** the owner: "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI".
+- **No rule changed.** The COMBO badge on your own creatures' tiles ("Glow on both") went into the tag; the enemy's tile keeps its mark.
+- **Status:** implemented in build `2027-01-01y`, on main (the owner's "Push", 2027-01-01). `UI-STYLE.md`, each element on the battle screen.
+
+### 2027-01-01 — ICE creatures freeze a card by themselves, and CHILLS pays no energy
+- **Decided by question box:** "Lose the energy only"; "Once a turn, free"; "Yes, build it"; "Only ICE" (the other ten elements keep their way of earning energy).
+- **Why:** the owner's idea of ICE is keeping a card, paid for by ICE energy in the bank, not making energy.
+- **Replaces** ICE's line of the combos that pay energy (2027-01-01, `INSTINCT-BATTLES.md` §9.53).
+- **Status:** implemented in build `2027-01-01x`, on main. `CARD-REDESIGN.md` §6.5a.
+
 ### 2027-01-01 — GRAFT's garden, beside the Casino
 - **The owner:** "Yes, build GRAFT and his greenhouse lab"; then "You should have the room right next to the casino and we should have that room accessible because it's currently not accessible and it should be open. It should be like a mall corner where like it has an open floor and everybody anybody could just step right into is lavish underground garden."
 - **Decision:** his lab is the old Northwest Wing, brought down to the walkways' height and open on two sides; its secret door gone.
@@ -51,7 +63,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2027-01-01 — The battle's hand two ways, bigger tiles, the ? button and first-time tips
 - **Decided by ticked drawings and question boxes:** both drawn hands kept, with SWITCH between them, the side stack first and the last one used remembered; "Bigger tiles, everything grows"; "Tap ? and the screen explains itself", all the labels at once; "A small tip, the first time something new happens", its SHOW ME a short clip.
 - **By word:** SWITCH a picture with no word on it; no TEAM, RESONANCE or SETUP card in a picked creature's hand.
-- **Status:** implemented in build `2027-01-01s`, on its branch. `UI-STYLE.md`, The hand two ways, bigger tiles, and the battle that explains itself.
+- **Status:** implemented in build `2027-01-01s`, on main. `UI-STYLE.md`, The hand two ways, bigger tiles, and the battle that explains itself.
 
 ### 2027-01-01 — A card played, polished: two acts each, living scenes, a live picture that flips
 HARVEST's scene the gem mine (5 of ten), TEAM's the comic panels (1 of ten), GROUND a desert in the same colours, ROCK without crystals; the play styles told by a live 3D picture at an angle that flips, not by loose tiles at the edge (refused). MOVE and SHOVE two styles in the picture. The player's act: of five ideas, 4, the screen takeover (his monitor acts, his body nearly still), in place of his underside and wires thrown at the camera. `BATTLE-LOOK.md` §14b. On the branch, not stamped.

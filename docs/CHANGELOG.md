@@ -4,6 +4,25 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `2027-01-01y` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01x`; to main on the owner's "Push", 2027-01-01) · HOW EACH ELEMENT EARNS ITS ENERGY, ON THE SCREEN
+- **The owner:** "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI"; of the second drafts: "Yes, on every tile", "Only when it can happen", "Build all ten", the robots' side "Yes, the same". No rule changed.
+- **A tag on every creature's tile**, both sides, where the word SPEED was (the green, yellow and orange notches stay): BURN, DUMP 0/2, RECYCLE, LOAD 0/2, COMBO, BLOCK, STAND, MOVE ONE, HEAL, FREEZE. It counts as you plan, beats when a combo is ready, and says EARNED once it has paid this round.
+- **On your cards:** a tab on each card that would do it for a creature that may still earn.
+- **On the discard piles:** slime in the enemy's (TOXIC), water or stone in your own (WATER, ROCK).
+- **On the health bars:** flowers over how much a BLOOM creature must heal.
+- **On the field, in 3D:** a round shield about a CORE creature that blocks, cracked ground under a GROUND one that stays, nails round a SLOWED enemy, a live wire to a SOAKED one, and a hole where a FLUX push will land, with what each pays in words while you plan.
+- **The ? button** has a label for the tags: EARN ENERGY.
+- **Files:** `js/elementseen.js`, `view3d/elementmarks.js` (new), `js/battleui.js`, `js/combos.js` (`comboCardN`), `js/cardbattle.js`, `js/freeze.js`, `js/battleguide.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `tools/view3d.js`, `game.html`, `img/fx/pile-*.png`, `design/ui/element-materials/bake-piles.js`; `tests/elementseen.js` (new), `tests/freeze.js`.
+- **Verified:** the 21 suites this touches, all passing (`tests/uniform.js` now measures a name's letters against the tag that stands where the word SPEED did); real screens looked at in both iPad sizes. The full run: 207 suites, 206 passing; the one failing (`tests/statuslooks.js`, which wants the 3D view's status and field files listed side by side) fixed by moving `view3d/elementmarks.js` one place down the list, its suite and the five others that touches passing after it. **Not verified:** a real iPad.
+
+### Build `2027-01-01x` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01v`; it was `v`, then `w` on the branch; on main on the owner's "Push", 2027-01-01) · ICE CREATURES FREEZE A CARD
+- **FREEZE** (the owner: "ice followers in general could just be able to freeze a card and they don't have that energy creation ability"): each ICE creature standing puts one card of your hand on ice a turn, free, and still moves and attacks. Each frozen card is held by its own ICE energy in your bank; from the next turn it comes back for 1 less. Before, only cards (COLD CASE and the like) could do it.
+- **CHILLS pays no energy** ("Lose the energy only"): ICE on a SOAKED enemy still hits 25% harder and uses the status up.
+- **On the screen:** a slot over the bank joined to the ICE energy that would hold the card; a dragged card frosts over, and stands in its block of ice until you tap it back. NEEDS ICE ENERGY when the bank has none. FREEZE on the tile of each creature that can do it, a sound, a first-time tip with its clip, two ? labels.
+- **The robots** freeze by the same rule.
+- **Files:** `js/freeze.js` (new), `js/cardbattle.js`, `js/battleui.js`, `js/combos.js`, `js/cardburn.js`, `js/circuitcards.js`, `js/battleguide.js`, `js/sfx.js`, `game.html`, `img/fx/iceblock.png`, `video/tips/freeze.mp4`; `tests/freeze.js` (new). `CARD-REDESIGN.md` §6.5a.
+- **Verified:** the full run as `w` (over main's `u`): 201 suites, all passing. Then main's `v` was merged in, the 22 suites the two share run before the push, and the full run as `x` after it: 206 suites, all passing. **Not verified:** a real iPad.
+
 ### Build `2027-01-01v` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-01u`; to main on the owner's "Push", 2027-01-01) · GRAFT'S GARDEN
 - **The owner:** "Yes, build GRAFT and his greenhouse lab"; of its place, "the room right next to the casino [...] it should be open. It should be like a mall corner [...] anybody could just step right into is lavish underground garden".
 - **The room beside the Casino is open:** down at the walkways' height, no wall, door or step on its east side and its south-east side, wide steps where THE BRIDGE lands. Its secret door is gone, and the Casino's ledge that led to it. A game saved in the old room loads in the garden.
@@ -33,7 +52,8 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The full run on `2027-01-01n` as pushed** (198 suites, 32.2 min): 1 failing, `effects` ("no shadowBlur": `js/cardscene.js`, main's own, not this work's).
 - **Verified:** `gravelway` (4 checks, new), `circuittalk` (11), `underground`, `facility`, `facilityplay`, `techlevel1`, `techabilities`, `sewerkit`, `rock`, `circuit` and more, all passing; the plate and the drill with a real pointer in a browser. **Not verified:** on an iPad; a save that was already down there; the black battle seen again in a browser (its cause read from the code and the owner's picture; its fix held by a check of the rule).
 - **The full run before the push** (as `2027-01-01r`, before the cards were tucked rather than taken off and before main's `2027-01-01s` was merged in: 199 suites, 31.1 min): all passing. After both: the SETUP's tuck seen in a real browser (`design/battle/setup/setup-cards-tucked.png`), and the affected suites run again (below the build's name in the handoff); the full run on the merged build follows the push.
-### Build `2027-01-01s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01q`; not on main) · THE HAND TWO WAYS, BIGGER TILES, AND A BATTLE THAT EXPLAINS ITSELF
+
+### Build `2027-01-01s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01q`; on main 2027-01-01) · THE HAND TWO WAYS, BIGGER TILES, AND A BATTLE THAT EXPLAINS ITSELF
 - **A picked creature's hand, two ways:** its own cards open with your deck in a small stack at the side, or two rows. A picture button over the first card goes between them, and the last one used is kept (the owner: "Side stack" first; "Please make it just an icon and make it recognizable").
 - **No TEAM, RESONANCE or SETUP card** in a picked creature's hand (the owner). In SETUP it held all three kinds.
 - **Bigger tiles:** yours, the bank and the enemy's, up to 1.22 of their size ("Bigger tiles, everything grows").

@@ -39,11 +39,11 @@ function same(a, b, m) { a = typeof a === 'object' ? JSON.stringify(a) : a; b = 
     check('on in a battle with a deck and the bank, for both sides; off by its switch', () => {
         same(J(`[__go('carrier_flux'), comboOn(), (CARD_BATTLE.combo = false, comboOn()), (CARD_BATTLE.combo = 'uniform', comboOn())]`), [true, true, false, true], 'the rule');
     });
-    for (const [el, form, st, fr] of [['electric', 'thunderhead', 'soaked', 400], ['ice', 'maw', 'soaked', 400], ['metal', 'acceleratorbug', 'slowed', 400]]) check(`${el} on an enemy a teammate made ${st}: 1 ${el} energy on it, the status used up; its own set-up pays nothing and is not used up`, () => {
+    for (const [el, form, st, fr] of [['electric', 'thunderhead', 'soaked', 400], ['ice', 'maw', 'soaked', 400], ['metal', 'acceleratorbug', 'slowed', 400]]) check(`${el} on an enemy a teammate made ${st}: ${el === 'ice' ? 'harder, and no energy (the owner, 2027-01-01: "Lose the energy only")' : '1 ' + el + ' energy on it'}, the status used up; its own set-up pays nothing and is not used up`, () => {
         const r = J(`(function(){ __clean(); const u = __as('brawler', '${form}', '${el}'), m = __as('sniper', 'rotshard', 'toxic'), t = _cb.foes.find(_cbFoeOk), o = {}; t.element = 'none'; t.elements = null;
             const plain = __blow(u, [t])[0]; o.none = __on(u); __clean(); const put = by => { _cb.turn = { who: 'act', f: by }; ${st === 'soaked' ? `applySoak(t, ${fr})` : `applySlow(t, ${fr}, 0.5)`}; _cb.turn = { who: 'you', t0: _cbF() }; };
             put(u); o.self = [!!comboReady(u, t), __blow(u, [t]).length, __on(u).length, t.${st} > 0]; __clean(); put(m); o.ready = comboReady(u, t); o.hot = [comboHot().foes.size, comboHot().mine.has(u)]; const hit = __blow(u, [t])[0]; o.pay = __on(u); o.up = t.${st}; o.more = hit > plain * 1.05; o.k = hit / plain; o.again = (__blow(u, [t]), __on(u).length); return o; })()`);
-        same(r.none, [], 'a plain hit paid'); same([r.self[2], r.self[3]], [0, true], 'its own set-up'); ok(r.ready, 'not ready'); same(r.pay, [el], 'the energy'); same(r.up, 0, 'the status stays'); ok(r.more, 'no more damage: ×' + r.k); same(r.again, 1, 'a second hit paid with no status');
+        same(r.none, [], 'a plain hit paid'); same([r.self[2], r.self[3]], [0, true], 'its own set-up'); ok(r.ready, 'not ready'); same(r.pay, el === 'ice' ? [] : [el], 'the energy'); same(r.up, 0, 'the status stays'); ok(r.more, 'no more damage: ×' + r.k); same(r.again, el === 'ice' ? 0 : 1, 'a second hit paid with no status');
         if (el === 'metal') ok(r.k > 1.2 && r.k < 1.3, 'PINS is not ×1.25: ' + r.k);
     });
     check('an attack that catches several: each takes the combo, the energy once', () => {
@@ -76,7 +76,7 @@ function same(a, b, m) { a = typeof a === 'object' ? JSON.stringify(a) : a; b = 
         ok(r && r.e1 && r.e2, 'the rounds were not played ' + JSON.stringify(r)); ok(r.n >= 1, 'nothing on it ' + JSON.stringify(r)); same(r.o0, [0, 0], 'paid without an enemy\'s hit'); same(r.stuck, null, 'stuck'); ok(r.log >= 1, 'not in the log'); same(r.tell.name, 'UNMOVED', 'its tile'); ok(r.bank + (r.stuck2.ground | 0) >= 1, 'the first one went nowhere ' + JSON.stringify(r)); same(r.on2 - (r.stuck2.ground | 0), 1, 'the new one');
     });
     check('every element in the game has one thing to do, and its tile says it', () => {
-        const r = J(`ELEMENTS.filter(e => !e.none).map(e => { const u = __u('brawler'), w = u.element; u.element = e.id; const D = comboTell(u), h = comboRowHTML(u); u.element = w; return [e.id, !!D && /\\+1/.test(D.rule) && h.includes(D.name), (!!COMBO_PAIRS[e.id]) + (!!COMBO_JOBS[e.id])]; })`); for (const [id, t, n] of r) if (id !== 'light') ok(t && n === 1, id + ' ' + t + ' ' + n);
+        const r = J(`ELEMENTS.filter(e => !e.none).map(e => { const u = __u('brawler'), w = u.element; u.element = e.id; const D = comboTell(u), h = comboRowHTML(u); u.element = w; return [e.id, !!D && (e.id === 'ice' ? /ice energy/ : /\\+1/).test(D.rule) && h.includes(D.name), (!!COMBO_PAIRS[e.id]) + (!!COMBO_JOBS[e.id])]; })`); for (const [id, t, n] of r) if (id !== 'light') ok(t && n === 1, id + ' ' + t + ' ' + n);
     });
     group('A ROBOT PLANS FOR IT (the owner, 2027-01-01: "Make the robots plan around their combos")');
     // one plan of a robot's at its last stage: its hand and its bank given, everybody in everybody's reach unless `reach` says who cannot, its forms acting in the order of `pace`; what it plans, told
