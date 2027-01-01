@@ -4,13 +4,24 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01g` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01e`; `2027-01-01f` was it before GROUND's change; to main on the owner's "Sure", 2027-01-01) · COMBOS AND JOBS THAT PAY ENERGY
+### Build `2027-01-01h` · branch `claude/zen-cerf-3m8mq5` (over `2027-01-01g`, the new cards used where you get them; it was `f` and, with GROUND's change, `g` on the branch; to main on the owner's "Sure", 2027-01-01) · COMBOS AND JOBS THAT PAY ENERGY
 - **Each element has one way to earn 1 energy of its own** (the owner: "Combos that pay energy"; "I don't think every single element should be aggressive"), and it lands on the follower that earned it. `INSTINCT-BATTLES.md` §9.53.
 - **Combos** (+25% damage too, the status used up): ELECTRIC and ICE on an enemy a teammate made SOAKED, METAL on one a teammate made SLOWED (PINS, new).
 - **Jobs** (once a round): TOXIC puts 2 cards into their discard pile, ROCK 2 into its own side's, FIRE burns a card, WATER brings one back, BLOOM heals a hurt teammate, GROUND takes a hit and ends the round on the same hex, CORE blocks a hit, FLUX pushes, pulls or swaps.
 - **Shown while you plan:** the status's mark beats on the enemy, COMBO on the follower that can finish it; each follower's card tells its own.
 - **The robots** earn by the same rule.
 - **Files:** `js/combos.js` (new); `js/combat.js`, `js/helpers.js`, `js/attackguess.js`, `js/cardburn.js`, `js/cardbattle.js`, `js/cardshapes.js`, `js/circuitcards.js`, `js/battleui.js`, `view3d/statuses.js`, `game.html`; `tests/combos.js` (new).
+
+### Build `2027-01-01g` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01e`; not on main) · A NEW CARD, USED RIGHT AWAY: EQUIP NOW, INSERT NOW, EDIT DECK
+- **The owner:** "I need every single time you get a new card or a piece of equipment. There's a few places like in the shop when you open a pack when you win a battle when you also gotta take a look, I need to need it to be like equipped now or edit deck and or insert now if the deck is empty".
+- **Gear has EQUIP NOW; a card or an energy card has INSERT NOW** while your deck has an empty place, then IN YOUR DECK (a tap takes it out again); **EDIT DECK** is beside them with what the deck holds, and opens it with the new cards marked NEW.
+- **Where:** a pack's end and a whole box, a card bought in the shop, a can of NO REFUNDS's, the sponsor's gear pick.
+- **What you won now has a screen:** a won battle's energy card, prize card and ward were words over the floor; so were DUST FEELER's finds. The casino's cards have it too.
+- **The shop:** BUY is always in sight; only the card and its words scroll. EQUIP NOW's pop-out is in glass.
+- **Fixed, in the game since the packs of `2026-11-17yo`:** turning the iPad with a pack open brought up the red crash page.
+- **The agent's, PROVISIONAL:** "if the deck is empty" read as "has an empty place"; the words, sizes and waits; a banned card is not put in for you (`UI-STYLE.md`, "A new card, used right away").
+- **Files:** `js/newcards.js` (new), `js/packopen.js`, `js/cardsui.js`, `js/circuit.js`, `js/norefunds.js`, `js/casino.js`, `js/sidequest.js`, `js/groundmoves.js`, `js/gear.js`, `js/reputation.js`, `game.html`; `tests/newcards.js` (new), `tests/packopen.js`, `tests/norefunds.js`, `tests/run.js`.
+- **Verified:** `newcards` (new: the rules; every place that gives a card; the players' game in a real browser), `packopen`, `norefunds`. **Not verified:** on an iPad.
 
 ### Build `2027-01-01e` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01d`; it was `2027-01-01d` on the branch, the letter the gear took; to main on the owner's "Push", 2027-01-01) · SETUP, THE LINE OF PORTRAITS, AND THE MONTAGE
 - **SETUP** (the owner: "a preliminary phase before you start planning out your attacks"): before anybody plans, each side may play one card that changes the field (UNDERTOW, VOID PULL, TIDAL SURGE, SWAP, PHASE SWAP, DUMP TRUCK, SMOKE BOMB, any RESONANCE). It costs energy and no turn. Who goes first changes each round. Nobody with such a card: the phase skips itself. In the planning those cards wait. The robots by the same rule. `INSTINCT-BATTLES.md` §9.52.
