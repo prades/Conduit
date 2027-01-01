@@ -4,14 +4,38 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01t` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01q`; it was `r` on the branch; not on main) · THE ROBOTS PLAN AROUND THEIR COMBOS
+### Build `2027-01-01u` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01t`; it was `r`, then `t` on the branch; on main on the owner's "Push", 2027-01-01) · THE ROBOTS PLAN AROUND THEIR COMBOS
 - **The owner:** "Make the robots plan around their combos". Until now a robot earned energy from a combo or a job only by accident.
 - **ELECTRIC, ICE and METAL** finish a combo that is ready first, and set one up when none is: one form puts SOAKED or SLOWED on, a teammate goes for the same target. The banner says SETS UP CONDUCTS (CHILLS, PINS) as it strikes. Nobody on their side could put that status on, so each got a card that does (RIPTIDE, SPLASH, PIERCE, TREMOR STEP), one for one, in the DOUBLE EIGHT deck too from the arena's second stage.
 - **The others lean to their job:** FIRE burns the card it plays, BLOOM heals a teammate sooner, CORE blocks with a form that can strike nobody, GROUND stands its ground under a hit, ROCK puts two cards on one form, FLUX pulls, swaps and shoves sooner, TOXIC pairs its dumping cards, WATER brings cards back sooner. Each robot keeps its own style.
 - **A fault mended:** the game forgot how a robot played a card, so FIRE's burned cards never paid it, and ROCK's burned ones did.
 - **Measured** over 660 simulated battles before and after: you win 51.7%, then 50.5%. `INSTINCT-BATTLES.md` §9.53.
-- **The full run** (as `r`, before main's `q` was merged: 198 suites, 25.2 min): 4 failing, three of them this build's own deck changes (two deck counts the tests name, and two cards of SIR SALVAGE's with no spoken line: he has one for each now), and `effects`, main's own, gone with `q`. **Merged, as `t`:** the 60 suites it touches, all passing; no full run of `t`.
+- **The full run** (as `r`, before main's `q` was merged: 198 suites, 25.2 min): 4 failing, three of them this build's own deck changes (two deck counts the tests name, and two cards of SIR SALVAGE's with no spoken line: he has one for each now), and `effects`, main's own, gone with `q`. **Merged over main's `q`, as `t`:** the 60 suites it touches, all passing; over main's `t`, as `u`, the touched suites again.
 - `js/combos.js` `COMBO_PLAN`, `js/circuitcards.js`; `tests/combos.js` (the robots' group). When each robot does what, and its cards, are the agent's, provisional. `FACILITY-CIRCUIT.md` §4.
+
+### Build `2027-01-01t` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01s`; it was `2027-01-01q`, then `r` on the branch; on main on the owner's "Push", 2027-01-01) · THE WAY TO GRAVEL, SETUP MADE PLAIN
+- **The owner:** "Gravel needs yo be accessible thermite borrower doesn't work".
+- **Found:** nobody could reach GRAVEL. The rubble heap across the way into the Underground's East Rubble closed his room, with no way round and nothing to open it.
+- **Fixed:** the heap is rubble a fire Technician drills (THERMITE BURROWER's THERMITE DRILL): walk up to it, DRILL THROUGH on its plate (TAP OR PRESS E), six hits, the way is open for good and the heap shown cleared. `ROCK-LINE.md` §9.
+- **By the game's own plate, not the old ring** (the owner, shown the press-and-hold ring it was first built with: "It's using that old style [...] I'm mad if I see that in my game"): the heap is a station; no ring, no orange label, no floating words of the old kind.
+- **A black battle under a robot's waiting line** (the owner, with a picture of OUT OF OFFICE's line on STEADY over a black screen: "it just lapsed that needed one tap"): a card played is shown with its player alone before it (`js/cardplay.js`), which leaves the 3D picture with that body only, for the next frame to draw the battle again; with a line waiting no frame was drawn. One frame is let through after each such show now (`js/circuittalk.js` `circuitTalkFreezes`).
+- **Still shut** for a squad with no fire Technician: the owner's to say whether he should be open to everyone.
+- **SETUP made plain** (the owner: "it's just confusing i get locked into just using the tactics and team cards and I can't select attacks"; "Hide attacks during SETUP"; "make it clear that it is the set up that you're not ending your turn"): in your go of SETUP only the cards that can be played in it stand up; the attacks, BLOCK, MOVE and the hand's other cards are tucked away below the edge, small and dim, till the planning ("should sort of tuck away the modify and other cards"), and its button reads END SETUP, with BEFORE YOUR TURN under SETUP's name. No rule changed. `INSTINCT-BATTLES.md` §9.52.
+- **The far haze set aside** (the owner, of seeing far across the map: "It's no big deal"): nothing of it in the game; its notes `design/view3d/far-haze/`.
+- **The full run on `2027-01-01n` as pushed** (198 suites, 32.2 min): 1 failing, `effects` ("no shadowBlur": `js/cardscene.js`, main's own, not this work's).
+- **Verified:** `gravelway` (4 checks, new), `circuittalk` (11), `underground`, `facility`, `facilityplay`, `techlevel1`, `techabilities`, `sewerkit`, `rock`, `circuit` and more, all passing; the plate and the drill with a real pointer in a browser. **Not verified:** on an iPad; a save that was already down there; the black battle seen again in a browser (its cause read from the code and the owner's picture; its fix held by a check of the rule).
+- **The full run before the push** (as `2027-01-01r`, before the cards were tucked rather than taken off and before main's `2027-01-01s` was merged in: 199 suites, 31.1 min): all passing. After both: the SETUP's tuck seen in a real browser (`design/battle/setup/setup-cards-tucked.png`), and the affected suites run again (below the build's name in the handoff); the full run on the merged build follows the push.
+### Build `2027-01-01s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01q`; not on main) · THE HAND TWO WAYS, BIGGER TILES, AND A BATTLE THAT EXPLAINS ITSELF
+- **A picked creature's hand, two ways:** its own cards open with your deck in a small stack at the side, or two rows. A picture button over the first card goes between them, and the last one used is kept (the owner: "Side stack" first; "Please make it just an icon and make it recognizable").
+- **No TEAM, RESONANCE or SETUP card** in a picked creature's hand (the owner). In SETUP it held all three kinds.
+- **Bigger tiles:** yours, the bank and the enemy's, up to 1.22 of their size ("Bigger tiles, everything grows").
+- **The ? button:** a tap labels every part of the screen at once; a tap anywhere closes them.
+- **First-time tips:** a small card the first time a thing happens, GOT IT and SHOW ME, a few seconds of the real game. One a round at most, each once.
+- **A card that asks for one of yours** (to burn, ice, give, discard or forge) brings your deck's cards to the front by itself, its buttons big enough for a finger.
+- **With an enemy's card open** the hand stays under it, in either layout.
+- **Fixed:** the DECKS tab said "0 OF 130 CARDS YOURS" with a deck full of cards: it counts your deck cards as the other tabs do. The Bible said a deck holds no energy cards.
+- **Files:** `js/battleguide.js` (new), `js/battleui.js`, `js/cardfan.js`, `js/cardsui.js`, `game.html`, `img/attack/switch.webp`, `video/tips/`, `design/battle/attack-emblems/`; `tests/battleguide.js` (new). `UI-STYLE.md`, The hand two ways.
+- **Not verified:** on a real iPad.
 
 ### Build `2027-01-01q` · branch `claude/element-chart` (over main's `2027-01-01p`; to main on the owner's "Push it once the tests pass", 2027-01-01)
 

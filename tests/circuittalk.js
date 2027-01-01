@@ -104,5 +104,12 @@ async function boot(q) {
         ok(/circuitTalkCard\(a, id, what\)/.test(C) && /circuitTalkMove\(a, prey, res, cast\)/.test(C) && /circuitTalkBlock\(a\)/.test(C) && /circuitTalkInst\(k\)/.test(C) && /circuitTalkEnd\(\)/.test(C), 'the robots\' side'); ok(/if \(typeof circuitTalkHolds === "function" && circuitTalkHolds\(\)\) return;/.test(M) && /circuitTalkTick\(\)/.test(M), 'the battle'); ok(/circuitTalkFreezes\(\)\) return;/.test(rd('js/game.js')), 'the game\'s step'); ok(/#cbTalk \{[^}]*position: absolute/.test(H) && /#cbTalkTap \{[^}]*pointer-events: auto/.test(H) && /js\/circuittalk\.js\?v=/.test(H), 'the page');
     });
 
+    check('THE BATTLE\'S PICTURE UNDER A WAITING LINE (the owner, 2027-01-01, OUT OF OFFICE\'s line on STEADY over a black screen: "it just lapsed that needed one tap"): after a card played has been shown with its player alone, or a montage, one frame of the game is let through before the world stands still again, and only one', () => {
+        const r = J(`(function(){ const R = __go('brak'); if (!R) return { none: true }; const o = {}, doc = document; R.talk = { seen: {}, q: [], cur: { text: 'A line that waits.', card: null, wait: true, first: true, at: _cbF() }, style: true };
+            /* a real page's line and its tap catcher, as the freeze asks of a real page: stood in for here */ const holds = () => circuitTalkHolds(), fz = () => circuitTalkFreezes();
+            _cb.cardPlays = 0; _cb.montages = 0; _cb.cpq = []; o.first = [fz(), fz()];   /* (the count is met once, then it holds) */
+            _cb.cardPlays = 1; o.afterShow = [fz(), fz(), fz()]; _cb.montages = 1; o.afterMontage = [fz(), fz()]; _cb.cardPlays = 2; _cb.cpq = [{ id: 'steady' }]; o.pending = fz(); _cb.cpq = []; o.then = [fz(), fz()]; o.holds = holds(); R.talk = null; return o; })()`);
+        ok(!r.none, 'no battle'); same(JSON.stringify(r.afterShow), '[false,true,true]', 'after a card\'s show: one frame through, then still'); same(JSON.stringify(r.afterMontage), '[false,true]', 'after a montage'); same(r.pending, true, 'with a show still to come: still (its frame comes after it)'); same(JSON.stringify(r.then), '[false,true]', 'once it has been'); same(r.holds, true, 'the line waits all the while');
+    });
     console.log(failures ? '\n' + failures + ' FAILING' : '\nall passing'); failLoudExit(failures);
 })().catch(failLoudCatch);

@@ -67,6 +67,8 @@ function undergroundApply(M) {
     for (const p of M.portals) { if (p.id === "portal_arena_sewers") { p.to = "portal_underground_arena"; p.label = "THE UNDERGROUND"; } if (p.id === "portal_subway_sewers") { p.to = "portal_underground_subway"; p.label = "THE UNDERGROUND"; } }
     for (const r of M.relays || []) if (Array.isArray(r.powers) && r.powers.includes(OLD)) r.powers = r.powers.map(id => id === OLD ? "sd_west_walk_n" : id);
     // THE CASINO'S BLACKJACK (docs/FACILITY-CIRCUIT.md §0; the owner, 2026-12-18): JACKPOT's counter is a station (js/casino.js STATION_KINDS.blackjack)
+    // THE RUBBLE IN THE WAY TO GRAVEL is used as a station is (js/techabilities.js STATION_KINDS.rubble; the owner, 2027-01-01, of the old press-and-hold ring on it: "It's using that old style [...] I'm mad if I see that in my game")
+    if (M.props.some(p => p.id === "sd_rubble_east") && !M.stations.some(s => s.id === "st_ug_rubble")) M.stations.push({ id: "st_ug_rubble", room: "sd_er_approach", prop: "sd_rubble_east", kind: "rubble" });
     if (M.props.some(p => p.id === "sd_casino_counter") && !M.stations.some(s => s.id === "st_casino_blackjack")) M.stations.push({ id: "st_casino_blackjack", room: "sd_nw_gallery", prop: "sd_casino_counter", kind: "blackjack" });
     // NO REFUNDS (docs/FACILITY-CIRCUIT.md §0; the owner, 2026-12-28): the vending machine in Southwest Storage is a station (js/norefunds.js STATION_KINDS.no_refunds)
     if (M.props.some(p => p.id === "sd_norefunds") && !M.stations.some(s => s.id === "st_no_refunds")) M.stations.push({ id: "st_no_refunds", room: "sd_sw_storage", prop: "sd_norefunds", kind: "no_refunds" });

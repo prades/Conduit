@@ -75,12 +75,14 @@ function facilityStationsStart(F) {
         const pr = F.solids.find(p => p.id === st.prop), k = STATION_KINDS[st.kind]; if (!pr || !k) continue;
         const s = { id: st.id, kind: st.kind, room: st.room, prop: st.prop, bb: pr.bb.slice(), x: (pr.bb[0] + pr.bb[2]) / 2, y: (pr.bb[1] + pr.bb[3]) / 2 };
         _fp.stations.push(s);
-        _fp.items.push({ type: "fp", fp: "station", id: st.id, kind: st.kind, room: st.room, bb: s.bb, x: s.x, y: s.y, depth: s.bb[2] + s.bb[3] - 0.45, base: facilityRoomHeight(st.room, F) * FP_ELEV_PX, seed: _fpHash(Math.round(s.x * 3), Math.round(s.y * 7)) });
+        _fp.items.push({ type: "fp", fp: "station", id: st.id, kind: st.kind, room: st.room, prop: st.prop, bb: s.bb, x: s.x, y: s.y, depth: s.bb[2] + s.bb[3] - 0.45, base: facilityRoomHeight(st.room, F) * FP_ELEV_PX, seed: _fpHash(Math.round(s.x * 3), Math.round(s.y * 7)) });
     }
     facilityRelaysStart(F);
 }
 function stationDist(s) { const dx = Math.max(s.bb[0] - player.visualX, 0, player.visualX - s.bb[2]), dy = Math.max(s.bb[1] - player.visualY, 0, player.visualY - s.bb[3]); return Math.hypot(dx, dy); }
-function stationNearest() { let best = null, bd = STATION_RANGE; for (const s of (_fp && _fp.stations) || []) { if (STATION_KINDS[s.kind].classes && !playerClassKey) continue; const d = stationDist(s); if (d < bd) { bd = d; best = s; } } return best; }
+// a station that is no longer there to use (`gone`: the rubble drilled through, js/techabilities.js): no ring, no arrow, no plate, no tap
+function stationGone(s) { const k = s && STATION_KINDS[s.kind]; return !!(k && typeof k.gone === "function" && k.gone(s)); }
+function stationNearest() { let best = null, bd = STATION_RANGE; for (const s of (_fp && _fp.stations) || []) { if ((STATION_KINDS[s.kind].classes && !playerClassKey) || stationGone(s)) continue; const d = stationDist(s); if (d < bd) { bd = d; best = s; } } return best; }
 
 // can the player use it now? { ok, why }
 function stationCan(s) {
@@ -129,7 +131,7 @@ function facilityStationTap(ex, ey) {
     const r = _stPlate();
     if (_fp.stationNear && r && ex >= r.x && ex <= r.x + r.w && ey >= r.y && ey <= r.y + r.h) { stationUse(_fp.stationNear); return true; }
     for (const s of _fp.stations) {
-        if (STATION_KINDS[s.kind].classes && !playerClassKey) continue;   // (a class's station is not there for you until you have a class)
+        if ((STATION_KINDS[s.kind].classes && !playerClassKey) || stationGone(s)) continue;   // (a class's station is not there for you until you have a class; a station gone is not there at all)
         const p = _stScreen(s); if (Math.hypot(ex - p.x, ey - p.y) > 46) continue;
         if (stationDist(s) <= STATION_RANGE) stationUse(s);
         else { const g = _stApproach(s); if (g && typeof facilityWalkTo === "function") { facilityWalkTo(g[0], g[1]); _fp.stationGoal = s.id; } }
@@ -153,7 +155,7 @@ function _stLook(it) {
     return { live: (mine || !k.classes) && !done, col: done ? (jx ? "#43e0a8" : "#5a6a8a") : !k.classes ? (it.kind === "junction" ? "#ffb347" : "#31e8ff") : mine ? classColour(k.classes[0]) : "#4a5675" };
 }
 function _stRing(it) {
-    if (STATION_KINDS[it.kind].classes && !playerClassKey) return;
+    if ((STATION_KINDS[it.kind].classes && !playerClassKey) || stationGone(it)) return;
     const { live, col } = _stLook(it), pul = 0.6 + 0.4 * Math.sin(_fpFrame() * 0.07 + it.seed), b = it.bb, e = 0.12;
     const pts = [_fpP(b[0] - e, b[1] - e, 0), _fpP(b[2] + e, b[1] - e, 0), _fpP(b[2] + e, b[3] + e, 0), _fpP(b[0] - e, b[3] + e, 0)];
     ctx.save(); ctx.lineJoin = "round"; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
@@ -161,7 +163,7 @@ function _stRing(it) {
 }
 // the ring on the floor round a station: its class's colour and pulsing for the class that can use it, a dim grey for everyone else
 function _fpDrawStation(it) {
-    if (STATION_KINDS[it.kind].classes && !playerClassKey) return;   // (no ring: the tutorial has no classes)
+    if ((STATION_KINDS[it.kind].classes && !playerClassKey) || stationGone(it)) return;   // (no ring: the tutorial has no classes; or the station is gone)
     if (!(typeof view3dFloorMarked === "function" && view3dFloorMarked())) _stRing(it);
     const { live, col } = _stLook(it), f = _fpFrame();
     if (live) { const c = _fpP(it.x, it.y, 74 + Math.sin(f * 0.08 + it.seed) * 3); ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = FP_PAL.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(c[0], c[1] + 8); ctx.lineTo(c[0] - 7, c[1] - 3); ctx.lineTo(c[0] + 7, c[1] - 3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); _fpGlow(c[0], c[1], 22, col, 0.3); }

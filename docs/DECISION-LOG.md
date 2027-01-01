@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — The battle's hand two ways, bigger tiles, the ? button and first-time tips
+- **Decided by ticked drawings and question boxes:** both drawn hands kept, with SWITCH between them, the side stack first and the last one used remembered; "Bigger tiles, everything grows"; "Tap ? and the screen explains itself", all the labels at once; "A small tip, the first time something new happens", its SHOW ME a short clip.
+- **By word:** SWITCH a picture with no word on it; no TEAM, RESONANCE or SETUP card in a picked creature's hand.
+- **Status:** implemented in build `2027-01-01s`, on its branch. `UI-STYLE.md`, The hand two ways, bigger tiles, and the battle that explains itself.
+
 ### 2027-01-01 — A card played, polished: two acts each, living scenes, a live picture that flips
 HARVEST's scene the gem mine (5 of ten), TEAM's the comic panels (1 of ten), GROUND a desert in the same colours, ROCK without crystals; the play styles told by a live 3D picture at an angle that flips, not by loose tiles at the edge (refused). MOVE and SHOVE two styles in the picture. The player's act: of five ideas, 4, the screen takeover (his monitor acts, his body nearly still), in place of his underside and wires thrown at the camera. `BATTLE-LOOK.md` §14b. On the branch, not stamped.
 
@@ -20,7 +25,7 @@ HARVEST's scene the gem mine (5 of ten), TEAM's the comic panels (1 of ten), GRO
 - **GROUND must be hit too** (the agent's proposal after it measured 65% for standing still; the owner, 2027-01-01: "Sure"). Build `2027-01-01m`.
 - **Why not a combo for every element** (the owner): "I don't think every single element should be aggressive". **No new attack-boosting cards:** "each creature has their attack so you don't need to have the card that amplify the attacks necessarily".
 - **Canonical:** `INSTINCT-BATTLES.md` §9.53. Build `2027-01-01m`.
-- **The robots plan for theirs** (the owner, 2027-01-01: "Make the robots plan around their combos"). How, and the cards they got for it, the agent's, provisional: `FACILITY-CIRCUIT.md` §4. Build `2027-01-01t`.
+- **The robots plan for theirs** (the owner, 2027-01-01: "Make the robots plan around their combos"). How, and the cards they got for it, the agent's, provisional: `FACILITY-CIRCUIT.md` §4. Build `2027-01-01u`.
 
 ### 2027-01-01 — The scene behind a card played: its element, with its play style moving over it
 The owner asked for backgrounds by element or play style; of seventeen drafts "Build them all"; of a card with both "Mix the two" (over "Element first", the agent's recommendation, and "Play style first"). `BATTLE-LOOK.md` §14a. Build `2027-01-01l`.
