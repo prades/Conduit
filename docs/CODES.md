@@ -18,11 +18,23 @@
 - **A clone already out refuses it** (one at a time, the Mutator's rule: *DISMISS YOURS FIRST, THEN TYPE THE CODE AGAIN*), and so does a try before a run has started. An unknown or empty code says so and gives nothing.
 - **The name** (the naming system): any unit may carry `nick`; `unitTypeLabel` (`js/levels.js`) shows it wherever the unit's name is shown, in capitals, instead of its kind ("MANTIS CLONE"). `unitSetNick` cleans it: trimmed, 24 characters at most, no control characters. A clone's **save record, its fallen body and its place in the respawn queue keep it**.
 
-## PLAYTEST: a deck for testing (Implemented, build `2027-01-01n`; the owner, 2027-01-01)
-- **The ask:** "Make a code that I can redeem that gives me a deck that would allow me to test wide variety of things that need to be tested".
-- **What it does:** "PLAYTEST" or "PLAY TEST", any case, builds **TEST DECK** and puts it in use. Typed again it makes the same deck anew, for the squad you have then. The other decks stay as they are; with five decks it asks you to delete one; before the starter pick it asks you to pick first.
-- **Its 30 cards** (`js/redeem.js` `TEST_DECK`; the agent's, PROVISIONAL; none a class's or one element's alone): SPLASH and TREMOR STEP (SOAKED and SLOWED, for the combos); SEEP ×2, DUMP TRUCK, FEED THE FIRE, SPRING TIDE, MEND, UNDERTOW, BRACE, ELEMENTAL BLOCK (the jobs and blocking); GREENHOUSE, SMOKE BOMB (SETUP, with UNDERTOW and DUMP TRUCK); SNOOZE BUTTON, PLASMA DRIVE, POWER SHARE (energy); DOUBLE DOSE, WRECKING BALL (the montage); 12 energy, shared out over your squad's elements.
-- **Only what is missing is given:** cards you own count. **Open:** sold and typed again, they are given again, and any player who knows the word can use it: take it out, or lock it, before the game is given to strangers.
+## PLAYTEST: squads and a deck for testing (Implemented, build `2027-01-01n`; the owner, 2027-01-01)
+- **The asks:** "Make a code that I can redeem that gives me a deck that would allow me to test wide variety of things that need to be tested"; then "Give me some followers that also are added to my roster and onto my squad [...] They will go with this deck".
+- **The codes** (any case, with or without spaces; `js/redeem.js` `TEST_SQUADS`, `TEST_DECK`; the picks the agent's, PROVISIONAL):
+
+| Code | Brawler, Mage, Technician | To try |
+|---|---|---|
+| PLAYTEST | ELECTRO SKINK, SILVERHOOD, IGLOO SKATER | the three combos: ELECTRIC and ICE on SOAKED, METAL on SLOWED |
+| PLAYTEST 2 | QUILLSTONE, ROTSHARD, AMBERLASH | the discard piles: FIRE, TOXIC, ROCK |
+| PLAYTEST 3 | DUSTJAW, VOIDSTAR, HAMMER SLUG | holding ground, pushing, blocking: GROUND, FLUX, CORE |
+| PLAYTEST 4 | HYDRA STONE, THORNWHIP, MANTA RAY | bringing cards back and healing: WATER, BLOOM, with ELECTRIC |
+| TEST DECK | (the squad you have) | the deck alone |
+
+- **The followers:** evolved, at the level of your best follower (`EVOLVE_LEVEL` at least), healed. A form you have already is the one called; none is made twice. Who was in the squad waits at the Crystal. They are ordinary followers, saved as any.
+- **The deck, TEST DECK, 30 cards**, made anew each time and put in use: SPLASH and TREMOR STEP (SOAKED and SLOWED); SEEP ×2, DUMP TRUCK, FEED THE FIRE, SPRING TIDE, MEND, UNDERTOW, BRACE, ELEMENTAL BLOCK (the jobs and blocking); GREENHOUSE, SMOKE BOMB (SETUP, with UNDERTOW and DUMP TRUCK); SNOOZE BUTTON, PLASMA DRIVE, POWER SHARE (energy); DOUBLE DOSE, WRECKING BALL (the montage); 12 energy, shared out over the squad's elements. Only what you are short of is given. The other decks stay as they are.
+- **Refused, saying why:** in a battle; before the starter pick; a squad during the tutorial; with five decks and no TEST DECK among them.
+- **What owning them changes:** no element is marked as found by the code (`elementHadAdd`), but PLAYTEST 4's two are read elsewhere: a save that holds a WATER follower counts as having had WATER when it is next loaded (`js/facilitysave.js`), and OUT OF OFFICE pays shards in its egg's place to who has a BLOOM follower (`circuitPrizeShards`).
+- **Open:** cards sold and the code typed again, they are given again, and any player who knows the word can use it: take the codes out, or lock them, before the game is given to strangers.
 
 ## The agent's readings (PROVISIONAL; the owner's answer to "who may redeem it, and with a clone out" was the message above, not a rule)
 1. **Any class may redeem it** (a gift is not growing a clone). It is the Mutator's primary clone only for a Mutator; for another class it is an ordinary clone (it comes back at the Crystal if it falls).

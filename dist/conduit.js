@@ -31956,6 +31956,12 @@ try {
 catch (e) { }
 ;
 /* js/redeem.js */
+const TEST_SQUADS = [
+    ["electroskink", "silverhood", "igloo"],
+    ["quillstone", "rotshard", "amberlash"],
+    ["dustjaw", "voidstar", "hammerslug"],
+    ["hydrastone", "shrub", "hovershell"],
+];
 const TEST_DECK = { name: "TEST DECK", energy: 12, cards: {
         splash: 1, tremor_step: 1,
         seep: 2, dump_truck: 1, feed_the_fire: 1, spring_tide: 1, mend: 1,
@@ -31964,14 +31970,14 @@ const TEST_DECK = { name: "TEST DECK", energy: 12, cards: {
         snooze_button: 1, plasma_drive: 1, power_share: 1,
         double_dose: 1, wrecking_ball: 1
     } };
-const REDEEM_CODES = { kylie: "emotional_support", frommatt: "emotional_support", water: "water_egg", playtest: "test_deck", "play test": "test_deck" };
+const REDEEM_CODES = { kylie: "emotional_support", frommatt: "emotional_support", water: "water_egg", testdeck: "test_deck", playtest: "test_squad_1", playtest1: "test_squad_1", playtest2: "test_squad_2", playtest3: "test_squad_3", playtest4: "test_squad_4" };
 const REDEEM_GIFTS = {
     emotional_support: { none: true, why: "THIS CODE GIVES NOTHING FOR NOW" },
     water_egg: { egg: "water", say: "A WATER EGG JOINS YOUR SQUAD" },
-    test_deck: { deck: TEST_DECK },
+    test_deck: { deck: TEST_DECK }, test_squad_1: { deck: TEST_DECK, squad: 0 }, test_squad_2: { deck: TEST_DECK, squad: 1 }, test_squad_3: { deck: TEST_DECK, squad: 2 }, test_squad_4: { deck: TEST_DECK, squad: 3 },
 };
 const REDEEM_NAME_MAX = 24;
-function redeemNorm(code) { return String(code == null ? "" : code).trim().toLowerCase(); }
+function redeemNorm(code) { return String(code == null ? "" : code).replace(/\s+/g, "").toLowerCase(); }
 function unitSetNick(u, name) {
     if (!u || typeof u !== "object")
         return false;
@@ -31987,18 +31993,63 @@ function unitSetNick(u, name) {
     u.nick = n;
     return true;
 }
-function redeemDeck(T) {
+function redeemDeckWhyNot(T) {
     if (typeof decksInGame !== "function" || !decksInGame())
-        return { ok: false, why: "DECKS ARE NOT IN THIS GAME" };
+        return "DECKS ARE NOT IN THIS GAME";
+    if (typeof cardBattleActive === "function" && cardBattleActive())
+        return "FINISH THE BATTLE FIRST, THEN TYPE THE CODE AGAIN";
     deckEnsure();
     if (starterPending())
-        return { ok: false, why: "PICK YOUR STARTER DECK FIRST, THEN TYPE THE CODE AGAIN" };
+        return "PICK YOUR STARTER DECK FIRST, THEN TYPE THE CODE AGAIN";
+    return deckList().some(d => d.name === T.name) || deckList().length < DECKS.most ? "" : "YOU HAVE " + DECKS.most + " DECKS: DELETE ONE, THEN TYPE THE CODE AGAIN";
+}
+function redeemSquad(forms) {
+    const best = Math.max(EVOLVE_LEVEL, ...followers.filter(f => f && !f.dead && f.isFollower && f.team === "green").map(f => f.level || 1)), home = partyCrystalRoom(), out = [];
+    const yours = forms.map(id => followers.filter(f => f && !f.dead && f.isFollower && f.team === "green" && f.evolved === id).sort((a, b) => (b.level || 1) - (a.level || 1))[0] || null);
+    for (const m of partyMembers())
+        if (!yours.includes(m)) {
+            partyPost(m, home, true);
+            m.x = crystal.x;
+            m.y = crystal.y;
+            m.returningToCrystal = false;
+        }
+    forms.forEach((id, i) => {
+        const d = EVOLUTIONS[id];
+        let f = yours[i];
+        if (!f) {
+            f = spawnFollowerAtCrystal(ENERGY_NONE, d.role);
+            if (!f)
+                return;
+            f.role = d.role;
+            f.level = best;
+            f.xp = xpForLevel(best);
+            energySetElement(f, d.element);
+            evoApply(f, d);
+            if (energySacrificeOn())
+                f.energy = [];
+            f._moltAt = -1e9;
+            _applyFollowerLevel(f, true);
+        }
+        f.fell = null;
+        f.returningToCrystal = false;
+        if (f.post)
+            partyCall(f, true);
+        partyPutInSlot(f, i);
+        f.health = f.maxHealth;
+        f.x = player.x;
+        f.y = player.y;
+        f._fpPath = null;
+        if (partyIsMember(f))
+            out.push(d.name);
+    });
+    partyBarRender(true);
+    return out.length === forms.length ? out : null;
+}
+function redeemDeck(T) {
     let i = deckList().findIndex(d => d.name === T.name);
     const again = i >= 0;
     if (!again)
         i = deckNew(T.name);
-    if (i < 0)
-        return { ok: false, why: "YOU HAVE " + DECKS.most + " DECKS: DELETE ONE, THEN TYPE THE CODE AGAIN" };
     const els = [...new Set((typeof partyMembers === "function" ? partyMembers() : []).filter(f => f && energyElementOk(f.element)).map(f => f.element))], cards = {};
     if (!els.length)
         els.push(ENERGY_NONE);
@@ -32014,7 +32065,7 @@ function redeemDeck(T) {
         energyAdd(el, Math.max(0, cards[deckKeyEnergy(el)] - energyCount(el)));
     deckAt(i).cards = cards;
     deckUse(i);
-    return { ok: true, say: T.name + (again ? " MADE AGAIN" : " ADDED") + " AND IN USE \u00b7 ENERGY: " + els.map(el => el === ENERGY_NONE ? "NEUTRAL" : energyLabel(el)).join(", ") };
+    return T.name + (again ? " MADE AGAIN" : " ADDED") + " AND IN USE \u00b7 ENERGY: " + els.map(el => el === ENERGY_NONE ? "NEUTRAL" : energyLabel(el)).join(", ");
 }
 function redeemTry(code) {
     const id = Object.prototype.hasOwnProperty.call(REDEEM_CODES, redeemNorm(code)) ? REDEEM_CODES[redeemNorm(code)] : null;
@@ -32027,8 +32078,18 @@ function redeemTry(code) {
         return { ok: false, why: g.why };
     if (typeof gameState === "undefined" || !gameState.running || typeof crystal === "undefined")
         return { ok: false, why: "START A RUN FIRST: THE GIFT COMES TO THE CRYSTAL" };
-    if (g.deck)
-        return redeemDeck(g.deck);
+    if (g.deck) {
+        const why = redeemDeckWhyNot(g.deck) || (g.squad !== undefined && typeof circuitTutorialOn === "function" && circuitTutorialOn() ? "FINISH THE TUTORIAL FIRST, THEN TYPE THE CODE AGAIN" : "");
+        if (why)
+            return { ok: false, why };
+        const names = g.squad === undefined ? null : redeemSquad(TEST_SQUADS[g.squad]);
+        if (g.squad !== undefined && !names)
+            return { ok: false, why: "THE SQUAD COULD NOT BE MADE" };
+        const said = redeemDeck(g.deck), say = names ? "IN YOUR SQUAD: " + names.join(", ") + " \u00b7 " + g.deck.name + " IN USE" : said;
+        if (typeof facilitySaveWrite === "function")
+            facilitySaveWrite();
+        return { ok: true, say };
+    }
     if (g.egg) {
         const e = typeof spawnFollowerAtCrystal === "function" ? spawnFollowerAtCrystal(g.egg) : null;
         if (!e)

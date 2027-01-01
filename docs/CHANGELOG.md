@@ -4,10 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01n` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01m`; not on main) · THE PLAYTEST CODE
-- **Type PLAYTEST** (or PLAY TEST) in REDEEM A CODE on the cards screen: **TEST DECK**, 30 cards, is made and put in use (the owner, 2027-01-01: "Make a code that I can redeem that gives me a deck that would allow me to test wide variety of things that need to be tested").
-- Its 18 tactic cards set up the combos, do the jobs, and try SETUP, blocking, energy at a price and the biggest hits; its 12 energy are the elements of the squad with you. Typed again it is made anew for the squad you have then. Your other decks stay as they are.
-- `js/redeem.js` `TEST_DECK`; `tests/redeem.js`. Its word and its cards are the agent's, provisional. `CODES.md`.
+### Build `2027-01-01n` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01m`; not on main) · THE PLAYTEST CODES: A SQUAD AND A DECK TO TEST WITH
+- **Type PLAYTEST** in REDEEM A CODE on the cards screen: three evolved followers join your squad and **TEST DECK**, 30 cards made for them, is put in use. **PLAYTEST 2, 3 and 4** give the other three squads; between them every element is there (the owner, 2027-01-01: "Make a code that I can redeem that gives me a deck [...]"; "Give me some followers that also are added to my roster and onto my squad").
+- Who was in your squad waits at the Crystal, on the roster as ever. A form you have already is called in, not made twice; a new one comes at your best follower's level (8 at least). Nothing is unlocked by it.
+- The deck's 18 tactic cards set up the combos, do the jobs, and try SETUP, blocking, energy at a price and the biggest hits; its 12 energy are your squad's elements. **TEST DECK** typed as a code makes the deck alone, for a squad of your own. Your other decks stay as they are.
+- `js/redeem.js` `TEST_SQUADS`, `TEST_DECK`; `tests/redeem.js`. The words, the squads and the cards are the agent's, provisional. `CODES.md`.
 
 ### Build `2027-01-01m` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01l`; it was `f` to `l` on the branch; to main on the owner's "Sure", 2027-01-01) · COMBOS AND JOBS THAT PAY ENERGY
 - **Each element has one way to earn 1 energy of its own** (the owner: "Combos that pay energy"; "I don't think every single element should be aggressive"), and it lands on the follower that earned it. `INSTINCT-BATTLES.md` §9.53.
