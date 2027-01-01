@@ -286,7 +286,7 @@ The drafts (2026-11-11) were made in the real game in a test browser. The look w
 
 **The agent's, provisional:** every time, angle and size, and all eleven rivals' poses. Only the style is a nod: no name, mark, frame or character of another game is used. **Tests:** `tests/cardplay.js`. **Not known:** how smooth it is on a real iPad; whether a tap for every ACTION card of a long battle is too many.
 
-### 14a. The scene behind it (the owner, 2027-01-01; **Implemented**, build `2027-01-01k`, to main on the owner's "Build them all")
+### 14a. The scene behind it (the owner, 2027-01-01; **Implemented**, build `2027-01-01l`, to main on the owner's "Build them all")
 
 **The owner:** "we're gonna have different backgrounds that will be associated with the different elements or the different types of play style". Of seventeen drafts (a question box): **"Build them all"**; of a card with both an element and a play style: **"Mix the two"**.
 
