@@ -475,7 +475,9 @@ function techRubbleApply(o) {
     for (const r of _techRubbles()) { const n = o && Number.isFinite(o[r.id]) ? Math.max(0, Math.min(TECH_AB.drill.hits, o[r.id] | 0)) : 0; if (n) _fp.rubbleHits[r.id] = n; if (n >= TECH_AB.drill.hits) { _techChokeOpen(r); _techRocksOut(r, true); } }
 }
 // a CHOKE drilled through (rubble with a `solid`): the solid that filled the passage's mouth is taken out of the way for good (js/facilityplay.js facilitySolidOpen); nothing for rubble against a wall
-function _techChokeOpen(r) { return !!(r && r.solid && typeof facilitySolidOpen === "function" && facilitySolidOpen(r.solid)); }
+function _techChokeOpen(r) { const was = !!(r && r.solid && typeof facilitySolidOpen === "function" && facilitySolidOpen(r.solid)); _techChokeLook(r); return was; }
+// its look once open, where the solid is a prop with states (THE SEWER KIT's rubble heap, the Underground's: `cleared`): a prop's state is not saved (js/propsprites.js), so it is set again whenever it is not
+function _techChokeLook(r) { if (!r || !r.solid || typeof facilityPropStates !== "function" || typeof facilityPropStateSet !== "function") return false; if (facilityPropStates(r.solid).indexOf("cleared") < 0 || facilityPropState(r.solid) === "cleared") return false; return facilityPropStateSet(r.solid, "cleared"); }
 // can this technician get to the rubble's work spot from where it stands? A choke drilled from INSIDE has its work spot in the pocket: from the ledge the order is refused, and says how to get in
 function _techCanReach(f, r) { const wc = _techComp(r.work[0], r.work[1]), fc = _techComp(f.x, f.y); return wc === undefined || fc === wc; }
 // where its rocks lie: in front of it, round the spot the technician drills from
@@ -547,7 +549,8 @@ function _techDrillTick(f, f0) {
         _techDrillFx(r.at[0], r.at[1]);
         if (H[r.id] >= T.hits) {
             const opened = _techChokeOpen(r), n = _techRocksOut(r, false); _techDrillStop(f, null);
-            _techSay(opened ? "✹ THE CHOKE IS DRILLED THROUGH · THE TUNNEL IS OPEN" + (n ? " · " + n + " ROCKS" : "") : "✹ THE RUBBLE IS DRILLED THROUGH · A DARK HOLE" + (n ? " · " + n + " ROCKS" : ""), "#ff9a4a");
+            if (opened && _techRubbleStation(r)) { if (typeof invSay === "function") invSay("THE RUBBLE IS DRILLED THROUGH \u00b7 THE WAY IS OPEN", true); }   /* (said as a station says its piece) */
+            else _techSay(opened ? "✹ THE CHOKE IS DRILLED THROUGH · THE TUNNEL IS OPEN" + (n ? " · " + n + " ROCKS" : "") : "✹ THE RUBBLE IS DRILLED THROUGH · A DARK HOLE" + (n ? " · " + n + " ROCKS" : ""), "#ff9a4a");
             if (typeof shake !== "undefined") shake = Math.max(shake || 0, 7);
             if (typeof elementEffects !== "undefined") elementEffects.push({ type: "impact", x: r.at[0], y: r.at[1], color: "#ffb070", radius: 1.4, life: 30 });
         }
@@ -581,19 +584,30 @@ function techRingAct(r, act) {
     _techSay(res.ok ? "✹ " + _techName(res.tech) + " GOES TO DRILL THE RUBBLE" : res.why, res.ok ? "#ff9a4a" : "#ff8a6a");
     return res;
 }
+// RUBBLE USED AS A STATION IS (the Underground's heap in the way to GRAVEL; the owner, 2027-01-01, shown the old press-and-hold ring on it: "It's using that old style [...] I'm mad if I see that in my
+// game"): the heap is a station (js/facilitygrow.js `st_ug_rubble`), so it has the lit floor, the arrow and the plate every station has (DRILL THROUGH · RUBBLE · TAP OR PRESS E), a tap on it walks you
+// there and uses it, and the plate says why not when it cannot be drilled. No ring for it (techRubbleAtScreen). Once drilled through the station is gone. The words the agent's, PROVISIONAL.
+function _techRubbleStation(r) { return !!(r && r.solid && typeof _fp !== "undefined" && _fp && _fp.stations && _fp.stations.some(s => s.kind === "rubble" && s.prop === r.solid)); }
+function _techRubbleOfStation(s) { return s ? _techRubbles().find(r => r.solid === s.prop) || null : null; }
+if (typeof STATION_KINDS !== "undefined") STATION_KINDS.rubble = { name: "RUBBLE", verb: "DRILL THROUGH", classes: null,
+    gone: s => { const r = _techRubbleOfStation(s); return !r || techRubbleOpen(r); },
+    canFn: s => { const r = _techRubbleOfStation(s); if (!r) return { ok: false, why: "NOTHING TO DRILL" }; if (_techDrilling(r)) return { ok: false, why: "BEING DRILLED \u00b7 " + techRubbleLeft(r) + " TO GO" };
+        const techs = _techFireTechs(); if (!techs.length) return { ok: false, why: "NEEDS A FIRE TECHNICIAN IN YOUR SQUAD" }; const t = techs.find(f => techAbilityCan(f).ok); return t ? { ok: true } : { ok: false, why: techAbilityCan(techs[0]).why || "ITS DRILL IS NOT READY" }; },
+    use: s => { const res = techRubbleDrill(_techRubbleOfStation(s)); return res.ok ? { ok: true, msg: _techName(res.tech) + " GOES TO DRILL THE RUBBLE" } : { ok: false, why: res.why || "NOT NOW" }; } };
 // the rubble under a press on the screen (js/input.js handleLongHold): { r, d } or null; a hole has no ring
 function techRubbleAtScreen(ex, ey) {
     if (typeof bvUnzoom === "function") [ex, ey] = bvUnzoom(ex, ey);   // (the battle view's zoom: js/battleview.js)
     if (typeof _fp === "undefined" || !_fp || typeof player === "undefined") return null;
-    let best = null; for (const r of _techRubbles()) { if (techRubbleOpen(r)) continue; const p = _techScr(r.at[0], r.at[1]), d = Math.hypot(ex - p.x, ey - (p.y + TILE_H - 14)); if (d < 64 && (!best || d < best.d)) best = { r, d }; }
+    let best = null; for (const r of _techRubbles()) { if (techRubbleOpen(r) || _techRubbleStation(r)) continue;   /* (rubble used as a station has no ring: below) */ const p = _techScr(r.at[0], r.at[1]), d = Math.hypot(ex - p.x, ey - (p.y + TILE_H - 14)); if (d < 64 && (!best || d < best.d)) best = { r, d }; }
     return best;
 }
 function _techRubbleNotices() {
     if (typeof player === "undefined") return;
     if (!_fp.rubbleNear) _fp.rubbleNear = new Set();
     for (const r of _techRubbles()) {
+        if (r.solid && techRubbleOpen(r)) _techChokeLook(r);   /* (an open choke's heap shown cleared: above) */
         const near = Math.hypot(r.at[0] - player.x, r.at[1] - player.y) <= TECH_AB.drill.near;
-        if (near && !_fp.rubbleNear.has(r.id)) { _fp.rubbleNear.add(r.id); if (!techRubbleOpen(r)) _techSay(r.say ? "✹ " + r.say : r.inside ? "✹ A COLLAPSED TUNNEL · ITS CHOKE IS DRILLED FROM INSIDE: A FIRE TECHNICIAN LAUNCHED IN CAN OPEN IT" : r.solid ? "✹ A COLLAPSED TUNNEL, CHOKED WITH RUBBLE · A FIRE TECHNICIAN CAN DRILL IT THROUGH FROM HERE: PRESS AND HOLD IT" : "✹ RUBBLE IN THE ROCK · A FIRE TECHNICIAN CAN DRILL IT: PRESS AND HOLD IT", "#ff9a4a"); }
+        if (near && !_fp.rubbleNear.has(r.id)) { _fp.rubbleNear.add(r.id); if (!techRubbleOpen(r) && !_techRubbleStation(r)) _techSay(r.say ? "✹ " + r.say : r.inside ? "✹ A COLLAPSED TUNNEL · ITS CHOKE IS DRILLED FROM INSIDE: A FIRE TECHNICIAN LAUNCHED IN CAN OPEN IT" : r.solid ? "✹ A COLLAPSED TUNNEL, CHOKED WITH RUBBLE · A FIRE TECHNICIAN CAN DRILL IT THROUGH FROM HERE: PRESS AND HOLD IT" : "✹ RUBBLE IN THE ROCK · A FIRE TECHNICIAN CAN DRILL IT: PRESS AND HOLD IT", "#ff9a4a"); }
         else if (!near) _fp.rubbleNear.delete(r.id);
     }
 }
@@ -1999,6 +2013,7 @@ function techDrawOverlay() {
     const rP = (r, z) => typeof _fpP === "function" ? _fpP(r.at[0], r.at[1], z) : [_techScr(r.at[0], r.at[1]).x, _techScr(r.at[0], r.at[1]).y + TILE_H - z];
     for (const r of _techRubbles()) {
         const d = Math.hypot(r.at[0] - player.visualX, r.at[1] - player.visualY); if (d > TECH_AB.drill.near) continue;
+        if (_techRubbleStation(r)) continue;   // (rubble used as a station is: its plate says it, no label of the old kind over it)
         const a = Math.min(1, (TECH_AB.drill.near - d) / 2), open = techRubbleOpen(r), p = rP(r, 0);
         if (open && !r.solid && _fp && (_fp.portals || []).some(q => q.rubble === r.id)) continue;   // (a hole that is a doorway, the Ant Nest's: the doorway's name is shown over it, js/facilityportals.js)
         const txt = open ? (r.solid ? (r.opened || "THE CHOKE IS DRILLED THROUGH · THE WAY IN IS OPEN") : "A DARK HOLE IN THE ROCK · SEALED FOR NOW") : _techDrilling(r) ? "✹ THERMITE DRILL · " + techRubbleLeft(r) + " TO GO" : (r.tag ? "✹ " + r.tag : r.solid ? "✹ CHOKED TUNNEL" : "✹ RUBBLE") + " · PRESS AND HOLD IT: THERMITE DRILL";

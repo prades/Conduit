@@ -111,7 +111,7 @@ function cardDumpTop(H, n) {   // the top n cards of a deck to its discard pile;
 }
 function cardFoeDeck(u) { return !cardWaysOn() ? null : _cb.foes && _cb.foes.indexOf(u) >= 0 ? _cb : _cb.rob || null; }   // (the other side's cards, from one of a side's creatures; an enemy with no deck: null)
 function cardDump(source, n, name) {   // one of a side's makes the other side dump: said in the log, and over the one that did it; how many went
-    const H = cardFoeDeck(source), L = n > 0 ? cardDumpTop(H, n) : []; if (!L.length) return 0; if (typeof repDump === "function") repDump(source, L.length, name); if (typeof instinctResult === "function") instinctResult(_instOther(H), "status");   /* (ARCHETYPES: a card dumped from the other side's deck is STATUS's) */ const mine = H !== _cb, w = L.length + (L.length === 1 ? " CARD" : " CARDS");
+    const H = cardFoeDeck(source), L = n > 0 ? cardDumpTop(H, n) : []; if (!L.length) return 0; if (typeof repDump === "function") repDump(source, L.length, name); if (typeof comboJobBy === "function") comboJobBy(source, "dump", L.length); if (typeof instinctResult === "function") instinctResult(_instOther(H), "status");   /* (ARCHETYPES: a card dumped from the other side's deck is STATUS's) */ const mine = H !== _cb, w = L.length + (L.length === 1 ? " CARD" : " CARDS");
     _cbLogAdd(name + " \u00b7 " + w + " OF " + (mine ? H.name + "'S" : "YOUR") + " DECK DUMPED \u00b7 " + L.join(", "), mine ? "you" : "foe");
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: (mine ? "" : "YOUR DECK: ") + w + " DUMPED", color: "#a8ff4a", size: 14, life: 80, vy: -0.04 });
     return L.length;
@@ -142,7 +142,7 @@ function cardRecycleTake(H, n) {   // n of them back into its deck; the cards, b
     return out;
 }
 function cardRecycle(source, n, name) {   // one of a side's recycles its own side's cards: said in the log, and over it; how many came back
-    const H = _cbHolderOf(source), L = n > 0 ? cardRecycleTake(H, n) : []; if (!L.length) return 0; const mine = H === _cb, w = L.length + (L.length === 1 ? " CARD" : " CARDS");
+    const H = _cbHolderOf(source), L = n > 0 ? cardRecycleTake(H, n) : []; if (!L.length) return 0; if (typeof comboJobBy === "function") comboJobBy(source, "back", L.length); const mine = H === _cb, w = L.length + (L.length === 1 ? " CARD" : " CARDS");
     _cbLogAdd(name + " \u00b7 " + w + " BACK INTO " + (mine ? "YOUR" : H.name + "'S") + " DECK \u00b7 " + L.join(", "), mine ? "you" : "foe");
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: w + " RECYCLED", color: "#5fb4ff", size: 14, life: 80, vy: -0.04 });
     return L.length;
@@ -410,7 +410,7 @@ function cardPickUndoLive(u) { const R = _cb.tc.rec || []; return u.rec.length >
 function cardPickUndo(u) { if (!cardPickUndoLive(u)) return false; _cwPickBack(u.rec); if (u.P.keep) u.P.keep.picked = null; u.P.fresh = true; (_cb.picks = _cb.picks || []).unshift(u.P); return true; }   // (the offer stands again, its marks as they were)
 function cardPickRefund(r) { _cb.picks = (_cb.picks || []).filter(P => P.keep !== r); if (r.picked && r.picked.length) _cwPickBack(r.picked); r.picked = null; }   // (its card taken back: js/cardbattle.js cardBattleTcRefund)
 function cardPickFlush() {   // your round plays out: what is marked taken, and all of it into the deck, said in the log
-    const T = _cb.tc; for (const P of (_cb.picks || []).slice()) if (P.round === _cb.round && T) { const n0 = (T.rec || []).length; _cwPickTake(P); if ((T.rec || []).length > n0) instinctCtxOf(P.instX, () => instinctResult(_cb, "supply")); }   /* (ARCHETYPES: SECOND SPRING's picks are that card's doing) */ _cb.picks = []; const L = T && T.rec; if (!L || !L.length) return 0; T.rec = [];
+    const T = _cb.tc; for (const P of (_cb.picks || []).slice()) if (P.round === _cb.round && T) { const n0 = (T.rec || []).length; _cwPickTake(P); if ((T.rec || []).length > n0) (_cb.coPicked = _cb.coPicked || []).push(P.f); if ((T.rec || []).length > n0) instinctCtxOf(P.instX, () => instinctResult(_cb, "supply")); }   /* (ARCHETYPES: SECOND SPRING's picks are that card's doing) */ _cb.picks = []; const L = T && T.rec; if (!L || !L.length) return 0; T.rec = [];
     for (const m of L) cardDeckIn(_cb, m[0] === "energy" ? "e" : "t", m[1]); _cbLogAdd(_cwCards(L.length) + " YOU PICKED BACK INTO YOUR DECK \u00b7 " + L.map(m => _cbDullName(m[0], m[1])).join(", "), "you"); return L.length;
 }
 function cardTradeRefund(r) { const P = _cb.ashPick; if (P && P.trade && P.keep === r) _cb.ashPick = null; if (r.traded) { _cwTradeBack(r.traded); r.traded = null; } }   // (LOST AND FOUND taken back: js/cardbattle.js cardBattleTcRefund, which refuses first when it cannot be)
@@ -485,7 +485,7 @@ function cardWreck(H, n) {   // the n oldest of a side's pile burned; which, the
 }
 function cardWreckBack(H, L) { for (const c of (L || []).slice().reverse()) { cardBurnBack(H, c[1]); (c[0] === "energy" ? H.en.used : H.tc.used).unshift(c[1]); H.tc.old[c[0]][c[1]] = (H.tc.old[c[0]][c[1]] | 0) + 1; H.tc.ages.unshift(c); } }   // (the card taken back)
 function cardDumpOwn(source, n, name) {   // one of a side's dumps its own side's deck: said in the log, and over it; how many went
-    const H = _cbHolderOf(_cbFrom(source)), mine = H === _cb, L = cardDumpTop(H, n), w = L.length + (L.length === 1 ? " CARD" : " CARDS"); if (!L.length) return 0; if (typeof instinctResult === "function") instinctResult(H, "supply");   /* (ARCHETYPES: its own deck's cards moved) */
+    const H = _cbHolderOf(_cbFrom(source)), mine = H === _cb, L = cardDumpTop(H, n), w = L.length + (L.length === 1 ? " CARD" : " CARDS"); if (!L.length) return 0; if (typeof comboJobBy === "function") comboJobBy(source, "pile", L.length); if (typeof instinctResult === "function") instinctResult(H, "supply");   /* (ARCHETYPES: its own deck's cards moved) */
     _cbLogAdd((mine ? "" : H.name + " \u00b7 ") + name + " \u00b7 " + w + " OF " + (mine ? "YOUR" : "ITS") + " OWN DECK DUMPED \u00b7 " + L.join(", "), mine ? "you" : "foe");
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: (mine ? "YOUR" : "ITS") + " DECK: " + w + " DUMPED", color: "#b9b2a6", size: 14, life: 80, vy: -0.04 });
     return L.length;

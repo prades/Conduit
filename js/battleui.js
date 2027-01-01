@@ -18,6 +18,17 @@
 const UNIFORM = { lean: 9, hot: ["#6fd3ff", "#5fe3c0", "#ffd84a", "#ffa53d", "#ff6a3d", "#ff3d5a"], meter: ["#7fa6d9", "#ffd84a", "#ff8a3d"], words: ["LOW", "MEDIUM", "HIGH"] };   // (hot, meter: the agent's colours, provisional)
 let _uniOn = null;
 function uniformOn() { if (_uniOn === null) _uniOn = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.uniform === true && typeof glassOn === "function" && glassOn();   /* (js/config.js enginePlan: the plain address over the web since build 2026-11-17wc, the owner: "Make the new battle screen the default for everyone"; ?uniform anywhere; ?uniform=off the screen before) */ return _uniOn; }
+// BIGGER TILES (the owner, 2027-01-01, of four pictures of the tiles' small words, ticked: "Bigger tiles, everything grows"): your roster with the bank on it and the enemy's column are drawn UNI_ZOOM.most times their size,
+// from their own corners (game.html --uz); the blocks' own measures, 228 by 44 and the rest, are as they were. Less where there is no room: an upright iPad's width between the turn's bar and the robot's tile, and the
+// height over SURRENDER and END TURN with many enemies out. Both sides always the same. What is measured inside a tile is its own; what is measured on the screen is this much more. The size: the picture's
+const UNI_ZOOM = { most: 1.22, bar: 166, up: 510, wide: 252, head: 104, each: 52, top: 18 };   // (bar: half the turn's bar and the gaps, px; up: an upright iPad's log and turn's bar, side by side there, and the gaps; wide: a tile and its picture past its edge; head: the robot's tile with its bank and gap; each: a creature's tile and gap; top: over the column and under it)
+let _uniZ = 1, _uniZKey = "";
+function uniZoom() { return _uniZ; }
+function _uniZoomSync() {
+    const W = typeof innerWidth === "number" ? innerWidth : 1024, H = typeof innerHeight === "number" ? innerHeight : 768, n = Math.max(3, typeof _cb !== "undefined" && _cb && _cb.foes ? _cb.foes.length : 0), key = W + "|" + H + "|" + n; if (key === _uniZKey) return; _uniZKey = key; const Z = UNI_ZOOM;
+    const up = W < H; document.body.classList.toggle("uni-tall", up); const z = Math.round(100 * Math.max(1, Math.min(Z.most, (up ? (W - Z.up) / Z.wide : (W / 2 - Z.bar) / Z.wide), (H / 2 - Z.top) / (Z.head + Z.each * n)))) / 100; if (z === _uniZ && document.body.style.getPropertyValue("--uz")) return; _uniZ = z; document.body.style.setProperty("--uz", String(z));
+    document.body._uniPortKey = ""; if (typeof _cfBankDock === "function") _cfBankDock();   // (what stands on the tiles is placed again)
+}
 // a flat-topped hexagon w by h with its six corners rounded r, as a polygon() in px (the owner: "Hexagons with soft corners")
 function uniSoftHex(w, h, r) {
     const V = [[0.25 * w, 0], [0.75 * w, 0], [w, 0.5 * h], [0.75 * w, h], [0.25 * w, h], [0, 0.5 * h]], out = [];
@@ -102,7 +113,7 @@ function uniBlock(c, f, name, foe, tags, tile) {
     if (ord) h += '<i class="un-tab ord">' + _cfEsc(ord.tag) + "</i>";
     h += uniSpeedHTML(f, foe);
     if (wait.length) h += '<i class="un-fx" aria-label="' + _cfEsc("On it: " + wait.map(m => m.w).join(", ")) + '">' + fxUniHTML(wait, f, 92, 13, 5) + "</i>";
-    c.innerHTML = h;
+    c.innerHTML = h; c._coOf = f;
     const pic = c.querySelector(".un-pic"); if (pic) pic.appendChild(_uniPic(f, tile || 0));
     if (foe) { c.classList.add("un-tap"); c.addEventListener("click", ev => { if (ev.target && ev.target.closest && ev.target.closest(".dice-chip")) return; ev.preventDefault(); ev.stopPropagation(); uniUnitPop(f, true); }); }   // (an enemy creature's card: a tap anywhere on its block)
     else c.addEventListener("click", ev => { if (ev.target && ev.target.closest && ev.target.closest(".dice-chip, .cf-reset")) return; const was = _uniPicked; setTimeout(() => { if (was === f) uniPortfolioTap(f); }, 0); });   // (one of yours: its tile's tap picks it, the game's, and its card opens with the pick, _uniPortfolio; picked already, the tap opens or shuts its card)
@@ -163,17 +174,27 @@ function uniHeadBar(V, a) {
     ctx.save(); ctx.globalAlpha = 1; ctx.lineJoin = "round"; bar(x0, w); ctx.fillStyle = "rgba(4,9,22,0.72)"; ctx.fill(); if (c > f) { bar(x0, w * c); ctx.fillStyle = "#ffe6dc"; ctx.fill(); } if (f > 0) { bar(x0, w * f); ctx.fillStyle = "#ff5a48"; ctx.fill(); }
     { const g = f > 0 && typeof attackGuessOn === "function" ? attackGuessOn(a) : 0; if (g > 0) { const p = Math.min(w * f, Math.max(3 * k, w * g / mx)); bar(x0 + w * f - p, p); ctx.globalAlpha = 0.95 * attackGuessBlink(); ctx.fillStyle = "#fff6d8"; ctx.fill(); ctx.globalAlpha = 1; } }   // (what your attacks would take)
     bar(x0, w); ctx.lineWidth = 1.5 * k; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.stroke(); ctx.restore();
+    const st = typeof comboHot === "function" ? comboHot().foes.get(a) : null, M = st ? _fxPin(st) : null; if (!M) return;   // (A COMBO THERE IS TO MAKE, js/combos.js: the status one of yours can finish, beating beside its bar)
+    const b = comboBeat(), r = (8.5 + 2 * b) * k, cx = x0 - 13 * k, cy = y0 + hh / 2, ic = M[2] ? _cbPinIcon(M[2]) : null; ctx.save(); ctx.globalAlpha = 0.35 + 0.35 * b; _cbHexPath(cx, cy, r * (1.25 + 0.3 * b)); ctx.fillStyle = M[1]; ctx.fill(); ctx.globalAlpha = 1;
+    _cbHexPath(cx, cy, r * 1.14); ctx.fillStyle = "rgba(4,9,22,0.9)"; ctx.fill(); _cbHexPath(cx, cy, r); ctx.fillStyle = M[1]; ctx.fill(); if (ic) ctx.drawImage(ic, cx - r * 0.72, cy - r * 0.72, r * 1.44, r * 1.44); ctx.restore();
+}
+// A COMBO THERE IS TO MAKE (js/combos.js; the owner, 2027-01-01: "Glow on both"): on the tile of the enemy that carries the status, and on the tile of each of yours that can finish it, that status's mark beating
+function _uniCombo() {
+    if (typeof comboHot !== "function" || !_cf || !_cf.el || !_cf.el.querySelectorAll) return; const H = comboHot(), L = [..._cf.el.querySelectorAll(".cf-squad .cf-chip.un, .un-col > .un-foe")];
+    for (const c of L) { const u = c._coOf, foe = c.classList.contains("un-foe"), st = !u ? null : foe ? H.foes.get(u) || null : H.mine.has(u) && !(typeof _cbSpent === "function" && _cbSpent(u)) ? (COMBO_PAIRS[u.element] || [])[0] : null; if ((c._coSt || null) === st && (!st || c.querySelector(".un-co"))) continue; c._coSt = st;
+        const was = c.querySelector(".un-co"); if (was) was.remove(); c.classList.toggle("un-hot", !!st); if (!st) continue; const e = document.createElement("i"), M = _fxPin(st); e.className = "un-co"; e.style.setProperty("--s", M ? M[1] : "#fff"); e.innerHTML = fxGem("st_" + st, u, foe ? 15 : 13) + (foe ? "" : "<b>COMBO</b>");
+        e.setAttribute("aria-label", foe ? st + ": one of yours can finish it for energy" : "It can finish a combo on a " + st + " enemy"); c.appendChild(e); }
 }
 const UNI_LOG = { pop: 4 };   // (the pop-out's entries: the agent's; about two turns show, the rest by a scroll)
 // A POP-OUT: one at a time. { kind, el, key, fill }
 let _uniPop = null;
 // each lower block a step to the right, the last flush with the column's right; a creature's card in their place is the lowest then, and the robot's tile leans over it
 function _uniFoeLean() {
-    const col = _uniFoes && _uniFoes.el; if (!col) return; const t = Math.tan(UNIFORM.lean * Math.PI / 180), P = _uniFoePop && _uniFoePop.el, H = P && P.isConnected && P._unFoot ? P._unFoot - col.getBoundingClientRect().top : col.offsetHeight || 0;
+    const col = _uniFoes && _uniFoes.el; if (!col) return; const t = Math.tan(UNIFORM.lean * Math.PI / 180), P = _uniFoePop && _uniFoePop.el, H = P && P.isConnected && P._unFoot ? (P._unFoot - col.getBoundingClientRect().top) / uniZoom() : col.offsetHeight || 0;
     for (const c of col.children) c.style.setProperty("--lean", (H ? (c.offsetTop + c.offsetHeight / 2 - H) * t : 0).toFixed(1) + "px");
 }
 // something of the battle screen is open to be read, or an enemy is picked: the idle camera waits (js/cardbattle.js _cbIdleOk). A follower's own card is not counted: one stands open most of your round
-function uniBusy() { return uniformOn() && (!!_uniFoePop || (!!_uniPop && !/^unit:m/.test(_uniPop.kind)) || (typeof targetFirstStep === "function" && targetFirstStep() > 0) || (typeof document !== "undefined" && !!document.getElementById && !!document.getElementById("cbPile"))); }
+function uniBusy() { return uniformOn() && ((typeof battleGuideOpen === "function" && battleGuideOpen()) || !!_uniFoePop || (!!_uniPop && !/^unit:m/.test(_uniPop.kind)) || (typeof targetFirstStep === "function" && targetFirstStep() > 0) || (typeof document !== "undefined" && !!document.getElementById && !!document.getElementById("cbPile"))); }
 function uniPopOpen() { return _uniPop ? _uniPop.kind : ""; }   // (the tests read it)
 function uniPopClose() { const was = _uniPop; if (_uniPop && _uniPop.el && _uniPop.el.isConnected) _uniPop.el.remove(); _uniPop = null; if (was && /^unit:m/.test(was.kind)) _uniHandLay(); if (typeof document !== "undefined" && document.querySelectorAll) for (const e of document.querySelectorAll("#cbFan .un-sel")) e.classList.remove("un-sel"); if (typeof document !== "undefined" && document.removeEventListener) document.removeEventListener("pointerdown", _uniPopAway, true); }
 function _uniPopAway(ev) { const t = ev && ev.target; if (_uniPop && /^unit:m/.test(_uniPop.kind)) return;   // (one of yours' portfolio stays while you play its cards: its pick puts it away)
@@ -318,7 +339,7 @@ function _uniFoeCard(u) {
     _uniFoePop = { u, el, key: null, tab: "", yours: false, fill: (box, first) => _uniUnitFill(box, first, u, true) }; _uniFoePlace(el); _uniFoePop.fill(el.firstChild, true); _uniFoeAway(true); return el;
 }
 function _uniFoePlace(el) {
-    const col = _uniFoes && _uniFoes.el, r = col && (col.querySelector(".un-rob") || col.querySelector(".un-foe")); if (!r) return; const U = UNI_UNIT, c = col.getBoundingClientRect(), y = Math.round(c.top + r.offsetTop + r.offsetHeight + U.top), at = [innerWidth, innerHeight, Math.round(c.right), y].join(); if (el._unAt === at) return; el._unAt = at;
+    const col = _uniFoes && _uniFoes.el, r = col && (col.querySelector(".un-rob") || col.querySelector(".un-foe")); if (!r) return; const U = UNI_UNIT, c = col.getBoundingClientRect(), y = Math.round(c.top + (r.offsetTop + r.offsetHeight) * uniZoom() + U.top), at = [innerWidth, innerHeight, Math.round(c.right), y].join(); if (el._unAt === at) return; el._unAt = at;
     const h = Math.round(Math.max(U.least, Math.min(U.h, innerHeight * 0.7 - U.hand - y)));   // (the hand's cards stand 30vh tall, their DISCARD emblems over them)
     el.style.height = h + "px"; el.style.top = y + "px"; el.style.left = Math.round(c.right - h / 2 * Math.tan(UNIFORM.lean * Math.PI / 180) - U.w) + "px"; el.classList.toggle("short", h < U.h - 20); el._unFoot = y + h;
 }
@@ -336,7 +357,7 @@ function _uniPortOn() { return !!_uniPop && /^unit:m/.test(_uniPop.kind) && !!_u
 function _uniPortLift() {
     if (typeof document === "undefined" || !document.body || typeof _cf === "undefined" || !_cf || !_cf.el) return; const B = document.body, on = _uniPortOn(), sq = _cf.el.querySelector(".cf-squad");
     const key = on ? "1|" + (sq ? sq.children.length : 0) + "|" + innerHeight : "0"; if (B._uniPortKey === key) return; B._uniPortKey = key; B.classList.toggle("uni-port", on);
-    { const cur = parseFloat(B.style.getPropertyValue("--un-lift")) || 0, you = sq ? sq.querySelector(".cf-chip.un-you") : null, yb = you ? you.getBoundingClientRect().bottom + cur : 0, want = innerHeight - UNI_FOOT - UNI_UNIT.h - 30;   // (clear of the card's tab of emblems; on the body: the roster's element is made anew with the fan)
+    { const you = sq ? sq.querySelector(".cf-chip.un-you") : null, yb = you ? innerHeight - UNI_FOOT - (sq.offsetHeight - you.offsetTop - you.offsetHeight) * uniZoom() : 0, want = innerHeight - UNI_FOOT - UNI_UNIT.h - 30;   // (yb: its foot with no lift, from the layout, never from where it stands: asked again while it was still on its way up, 2027-01-01, it went too high, under the ? button. want: clear of the card's tab of emblems; on the body: the roster's element is made anew with the fan)
       if (on && you && yb > want) B.style.setProperty("--un-lift", Math.round(yb - want) + "px"); else B.style.removeProperty("--un-lift"); }
     if (typeof _cfBankDock === "function") _cfBankDock(); _uniHandLay();
 }
@@ -442,6 +463,44 @@ function uniHandBrackets(el, cs, cw, top, x0, low) {   // (js/cardfan.js _cfLayo
                 b.setAttribute("aria-label", "Show only " + S.name.toLowerCase()); x += Math.round(S.name.length * 7.2 + 40); } } }   // (the other sets: small names over it, a tap opens one instead)
     for (const [k, b] of have) if (!used.has(k)) b.remove();
 }
+// A PICKED CREATURE'S CARDS, TWO WAYS TO SEE THEM (the owner, 2027-01-01, of four drawings of a hand of eleven squeezed into one row: the side stack and the two rows both circled, "SWITCH VIEWER"; the interview:
+// SWITCH changes "the layout", and a new player sees the "Side stack" first; docs/UI-STYLE.md, the battle hand): with one of yours picked, its own cards (attacks, BLOCK, MOVE) and your deck's stand apart.
+//   SIDE   its own open in a row and whole, your deck's a small stack at the right, each one's top in sight; a tap on the stack, or on its name, and the two trade places (_uniStackOpen); a card of the
+//          stack can also be dragged straight from it
+//   ROWS   its own in front, your deck's in a row behind, their tops over them; a tap raises one, as ever
+// SWITCH, over the row's first card, changes from one to the other, and the last one used is kept (UNI_VIEW.key): a picture with no word, two cards trading places, in UNDO's and END TURN's steel (the owner, 2027-01-01,
+// of a teal tag that said SWITCH: "make it just an icon and make it recognizable"; design/battle/attack-emblems/scenes.py switch). The sets' brackets are not over them (they stand over a hand with nobody picked).
+// The sizes are the agent's, PROVISIONAL
+const UNI_VIEW = { key: "conduit_fp_handview", least: 3, foot: 8, share: 0.36, sink: 0.34, back: 0.88, over: 0.06, stack: 0.44, step: 36, room: 0.33, gap: 16, sw: 60, top: 26, sinkFoe: 0.2, clear: 10 };   // (sinkFoe, clear: with an enemy's card open, how much of a back card is in sight, and the room kept under that card; least: own cards for the two to part; foot: under the cards; share: the two rows' height, of the screen's; sink: of a back card, in sight; over: a card over the next at most, of its width, before they get smaller; stack, step, room: the stack's size, the step between its cards at most, its height at most, of the screen's; sw: SWITCH, its picture's size, over the first card)
+let _uniView = null, _uniStackOpen = false, _uniStackWho;
+function uniHandView() { if (_uniView === null) { let v = null; try { v = localStorage.getItem(UNI_VIEW.key); } catch (e) {} _uniView = v === "rows" ? "rows" : "side"; } return _uniView; }
+function uniHandSwitch(to) { const v = to === "side" || to === "rows" ? to : uniHandView() === "side" ? "rows" : "side"; _uniView = v; _uniStackOpen = false; try { localStorage.setItem(UNI_VIEW.key, v); } catch (e) {} if (typeof _cf !== "undefined" && _cf) _cf.up = null; if (typeof circuitTutorialLessonSet === "function") circuitTutorialLessonSet(v); _uniHandLay(); return v; }
+function uniStackSwap(open) { _uniStackOpen = open === undefined ? !_uniStackOpen : !!open; if (typeof _cf !== "undefined" && _cf) _cf.up = null; if (typeof circuitTutorialLessonSet === "function") circuitTutorialLessonSet("stack"); _uniHandLay(); return _uniStackOpen; }
+function uniHandSplit(cs) {   // (js/cardfan.js _cfLayout) { own, deck, view } while a creature's cards and your deck's are both in the hand; else null
+    if (_uniHandCat) return null; const own = cs.filter(c => c.classList.contains("cf-own")), deck = cs.filter(c => !c.classList.contains("cf-own")); if (own.length < UNI_VIEW.least || !deck.length || cs.some(c => c._cfKey === "flip")) return null;
+    if (_uniStackWho !== _cf.who) { _uniStackWho = _cf.who; _uniStackOpen = false; }   // (another's cards: its own open first)
+    return { own, deck, view: uniHandView(), ask: deck.some(c => c.querySelector(".cf-dull.burn")) };   // (ask: a card played asks for one of your deck's cards, to burn, ice, give, discard or forge: those come to the front by themselves, whole, in either layout, till it is picked)
+}
+function _uniHandCap(H, foot) { const e = _uniFoePop && _uniFoePop.el; return e && e.isConnected && e._unFoot ? Math.max(H * 0.2, foot - e._unFoot - UNI_VIEW.clear) : Infinity; }   // (an enemy's card stands over the hand's right: the hand no higher than its foot, the card's own height never changed)
+function uniHandPlace(el, S, B) {   // B: { x0, x1, W, H, sc, D, peek }: the cards' places; the names over them
+    const F = CARD_FAN, V = UNI_VIEW, side = S.view === "side", front = S.ask || (side && _uniStackOpen) ? S.deck : S.own, rest = front === S.own ? S.deck : S.own, foot = B.H - V.foot, fit = (w, n) => w / (F.w * (1 + (n - 1) * (1 - V.over))), cap = _uniHandCap(B.H, foot), tall = Math.min(B.H * V.share, cap), sink = tall < B.H * V.share ? V.sinkFoe : V.sink;
+    const rowsS = Math.max(0.5, Math.min(B.sc, tall / (F.h * (1 + sink * V.back)), fit(B.x1 - B.x0, Math.max(front.length, 5)))), rowsTop = foot - F.h * rowsS * (1 + sink * V.back);
+    const ks = Math.min(V.stack, B.sc * 0.6), sw = F.w * ks, x1 = side ? B.x1 - sw - V.gap : B.x1, av = x1 - B.x0, fs = side ? Math.max(0.5, Math.min(B.sc, fit(av, Math.max(front.length, 5)))) : rowsS;
+    const put = (c, i, x, ft, s, z) => { const low = !!B.D && !_cfKeep(c, B.D), up = !low && !!_cf.up && c._cfKey === _cf.up, k = up ? Math.max(s, B.sc) * F.up : s, mx = up ? Math.max(F.w * k / 2 + 8, Math.min(x, B.W - F.w * k / 2 - 8)) : x, f = low ? B.H - B.peek + F.h * k : up ? B.H - F.raise : ft;
+        c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(f - F.h) + "px) scale(" + k.toFixed(3) + ")"; c.style.zIndex = String(up ? 60 : z + i); c.classList.toggle("cf-up", up); c._unMx = mx; };
+    const row = (L, s, ft, z) => { const w = F.w * s, n = L.length, st = n > 1 ? Math.min(w + 8, (av - w) / (n - 1)) : 0; L.forEach((c, i) => { c.classList.remove("cf-stk"); put(c, i, B.x0 + w / 2 + i * st, ft, s, z); }); };
+    if (side) { const n = rest.length, h = F.h * ks, st = n > 1 ? Math.max(0, Math.min(V.step, (Math.min(B.H * V.room, cap - V.top) - h) / (n - 1))) : 0; row(front, fs, foot, 20); rest.forEach((c, i) => { c.classList.add("cf-stk"); put(c, i, B.x1 - sw / 2, foot - (n - 1 - i) * st, ks, 30); });
+        _uniViewTag(el, "stk", !B.D, B.x1 - sw, foot - h - (n - 1) * st - V.top, sw, (rest === S.deck ? "YOUR DECK " : "ITS CARDS ") + n, rest === S.deck ? "Open your deck's cards" : "Open its own cards"); }
+    else { row(rest, rowsS * V.back, rowsTop + F.h * rowsS * V.back, 10); row(front, rowsS, foot, 30); _uniViewTag(el, "stk", false); }
+    if (el.classList) el.classList.toggle("cf-tight", true); _uniViewTag(el, "sw", !B.D, B.x0 - 4, (side ? foot - F.h * fs : rowsTop) - V.sw, 0, "SWITCH", side ? "Switch your cards to two rows" : "Switch your cards to a row and a stack");
+}
+function uniHandWhole(el, cs) { for (const c of cs) if (c.classList && c.classList.contains("cf-stk")) c.classList.remove("cf-stk"); _uniViewTag(el, "stk", false); _uniViewTag(el, "sw", false); }   // (nobody picked: one row, as ever)
+function _uniViewTag(el, k, on, x, y, w, word, say) {
+    let b = el.querySelector(":scope > .un-vw." + k); if (!on) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "un-vw " + k; b.innerHTML = k === "sw" ? '<i aria-hidden="true"' + (typeof attackEmblemSrc === "function" ? ' style="background-image:url(\'' + attackEmblemSrc("switch") + '\')"' : "") + "></i>" : "<b></b>"; b.addEventListener("pointerdown", ev => ev.stopPropagation());
+        b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (k === "sw") uniHandSwitch(); else uniStackSwap(); if (typeof sfx === "function") sfx("tab"); }); el.appendChild(b); }
+    const t = b.querySelector("b"); if (t && t.textContent !== word) t.textContent = word; b.title = say; b.setAttribute("aria-label", say); b.style.left = Math.round(x) + "px"; b.style.top = Math.round(y) + "px"; b.style.width = w ? Math.round(w) + "px" : "";
+}
 // THE ENERGY BANK AS STORAGE, on your tile's strip (the owner, 2026-12-26: "the energy bank is for storing your energy. That way you can draw more cards if there's no space in your hand";
 // js/cardbattle.js cardBattleStore): the strip along your tile's top edge is the bank: a gem for each energy stored, an empty cell for each place left, its count and its most (your Instinct
 // level) at its end. An energy card of your hand let go on it is stored; a gem of it dragged onto a follower is given, and let go over the hand it comes back (js/cardbattle.js _cbDragEnd).
@@ -503,7 +562,7 @@ function _uniUnitFill(box, first, u, foe) {
     const en = foe ? (typeof circuitEnergyOf === "function" ? circuitEnergyOf(u) : []) : typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(u) : [], fresh = !foe && typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(u) : [], K = typeof _cfCubs === "function" ? _cfCubs(u, en.length) : { sec: 0, ult: 0 }, pearlAt = typeof habitPearlAt === "function" ? habitPearlAt(u) : -1, enV = en.length + (pearlAt >= 0 ? HABIT.pearl - 1 : 0);   // (enV: what its energy pays for: a MOLLUSK's pearl for 2, drawn two places wide)
     const live = typeof diceLiveFaces === "function" ? diceLiveFaces(u)[0] : null, hp = typeof _cbHpShown === "function" && !foe ? _cbHpShown(u.health) : Math.max(0, Math.round(u.health || 0)), mx = Math.max(1, Math.round(u.maxHealth || 1)), may = !foe && typeof _cfOrbMay === "function" && _cfOrbMay(u);
     let own = []; if (!foe) { try { own = (typeof cardBattleCards === "function" ? cardBattleCards(u) : []).filter(c => c && !c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")); } catch (e) { own = []; } }
-    const key = [hp, mx, typeof habitSig === "function" ? habitSig(u) : "", en.join(""), fresh.join(""), !foe && typeof cardBattleLockedAt === "function" ? cardBattleLockedAt(u).join("") : "", K.sec, K.ult, live ? live.face : "", typeof _fxPopSig === "function" ? _fxPopSig(u) : "", may ? 1 : 0, own.map(c => c.kind + (c.ready ? 1 : 0)).join(""), !foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? 1 : 0, !foe && uniSpent(u) ? 1 : 0, P && P.tab ? P.tab : ""].join("|"), blk = _uniUnitEl(u, foe);
+    const key = [hp, mx, typeof habitSig === "function" ? habitSig(u) : "", typeof comboSig === "function" ? comboSig(u) : "", en.join(""), fresh.join(""), !foe && typeof cardBattleLockedAt === "function" ? cardBattleLockedAt(u).join("") : "", K.sec, K.ult, live ? live.face : "", typeof _fxPopSig === "function" ? _fxPopSig(u) : "", may ? 1 : 0, own.map(c => c.kind + (c.ready ? 1 : 0)).join(""), !foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? 1 : 0, !foe && uniSpent(u) ? 1 : 0, P && P.tab ? P.tab : ""].join("|"), blk = _uniUnitEl(u, foe);
     if (blk && blk.classList && !blk.classList.contains("un-sel")) blk.classList.add("un-sel");
     if (!first && P && P.key === key) { const d0 = box.querySelector(".pc-die"); if (d0 && box._unFitH !== d0.offsetHeight) _uniPcFit(box); return; }   // (nothing new to show; its words set again if its panel's size has changed since they were: it is first filled before it has its place)
     if (!first && !foe && uniSlideHeld()) return;   // (a slide under a finger)
@@ -534,7 +593,7 @@ function _uniUnitFill(box, first, u, foe) {
         // tabs to be inside of this new player or creature roster card"): js/effectmarks.js fxRows: its die's face first, then each card on it, then what has been done to an enemy; each with its picture, its
         // symbols and its words in full. The tiles share the panel and fill it, their words as large as fit (_uniPcFit); more than fit are drawn up with a finger, the card's size the same
         const rows = typeof fxRows === "function" ? fxRows(u, true) : "";
-        h += '<div class="pc-die pc-onit"><div class="pc-tiles">' + (u.mudpup && typeof mudpupRowsHTML === "function" ? mudpupRowsHTML() + (rows || "") : rows || '<div class="fx-r" style="--c:#8fb4ff"><i class="fx-p" data-die="' + _cfEsc(typeof diceCoreOf === "function" ? diceCoreOf(u).fam.signature : "") + '"></i><div class="fx-w"><b>NO ROLL YET</b></div><p>Its die rolls with everyone\'s from\u00a0round\u00a03.</p></div>') + (typeof habitRowHTML === "function" ? habitRowHTML(u) : "") + "</div></div>";   // (its species' HABIT under it: js/habits.js)
+        h += '<div class="pc-die pc-onit"><div class="pc-tiles">' + (u.mudpup && typeof mudpupRowsHTML === "function" ? mudpupRowsHTML() + (rows || "") : rows || '<div class="fx-r" style="--c:#8fb4ff"><i class="fx-p" data-die="' + _cfEsc(typeof diceCoreOf === "function" ? diceCoreOf(u).fam.signature : "") + '"></i><div class="fx-w"><b>NO ROLL YET</b></div><p>Its die rolls with everyone\'s from\u00a0round\u00a03.</p></div>') + (typeof comboRowHTML === "function" ? comboRowHTML(u) : "") + (typeof habitRowHTML === "function" ? habitRowHTML(u) : "") + "</div></div>";   // (its species' HABIT under it: js/habits.js)
     } else {   // AN ATTACK'S TAB: how it works and what it does, in the game's own words (js/evolveroom.js _erAtks: its name, its kind of damage, whom it reaches with its shape's icon, what it does), over its picture where it has one
         const tI = t => t && typeof cardIconSvg === "function" ? cardIconSvg("type:" + t) : "", tN = t => typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : String(t).toUpperCase(), tys = tab === "ult" ? (atk.ultTypes || []) : atk.type ? [atk.type] : [];
         const pic = tab === "ult" ? (u.evolved && typeof _erUltPic === "function" ? _erUltPic(u.evolved) : null) : (typeof CARD_BATTLE_ART !== "undefined" && u.evolved && atk.id && CARD_BATTLE_ART[u.evolved + ":" + atk.id] ? (typeof imgSrc === "function" ? imgSrc(CARD_BATTLE_ART[u.evolved + ":" + atk.id]) : CARD_BATTLE_ART[u.evolved + ":" + atk.id]) : null);
@@ -609,10 +668,13 @@ function _uniPcFit(box) {
         // simplified into their simplified jargon"): its name, its symbols and their short words. One tapped says it in full, the others staying short; tapped again, short. The tap, and the
         // chip that counts what even so does not fit (many at once on a short screen), are the agent's, PROVISIONAL
         const fits = S => { for (const fs of S) { T.style.setProperty("--fs", fs + "px"); if (T.scrollHeight <= H + 1) return true; } return false; }, R = [...T.querySelectorAll(".fx-r")]; let more = false, open = null;
-        const hb = T.querySelector(".hb-r"), opened = r => { const on = r.querySelector(".fx-w > b").textContent === box._unOpen; r.classList.toggle("open", on); return on; };
+        const opened = r => { const on = r.querySelector(".fx-w > b").textContent === box._unOpen; r.classList.toggle("open", on); return on; };
         // (ITS SPECIES' HABIT, always there, gives way first: short before what a card or its die has put on it gets small or short; not a DRONE's FETCH that can be used now, its button stays in sight; the agent's)
-        if (hb) { hb.classList.remove("lite"); if (R.length > 1 && !hb.querySelector(".hb-go:not(.no)") && !fits(UNI_TILE.slice(0, 3))) { hb.classList.add("lite"); T.classList.add("tight"); opened(hb); } }
-        if (!fits(UNI_TILE) && R.length > 1) { T.classList.add("brief"); for (const r of R) { if (opened(r)) open = r; } more = !fits(UNI_BRIEF); }
+        // (since 2027-01-01 its element's COMBO or JOB too, js/combos.js: after the habit; then the two share one line, CHILLS · RETURN, which opens both)
+        const co = T.querySelector(".co-r"), hb = T.querySelector(".hb-r"), own = (co ? 1 : 0) + (hb ? 1 : 0), may = !!hb && !hb.querySelector(".hb-go:not(.no)"), some = S => R.length > own && !fits(S);
+        const lite = r => { r.classList.add("lite"); T.classList.add("tight"); opened(r); }, join = () => { const on = opened(hb); co.classList.toggle("gone", !on); co.classList.toggle("open", on); hb.classList.toggle("with", !on); hb.querySelector(".fx-w > b").setAttribute("data-with", co.querySelector(".fx-w > b").textContent + " \u00b7 "); };
+        for (const r of [co, hb]) if (r) r.classList.remove("lite", "gone", "with"); if (may && some(UNI_TILE.slice(0, 3))) lite(hb); if (co && some(UNI_TILE.slice(0, 5))) { lite(co); if (may) join(); }
+        if (!fits(UNI_TILE) && R.length > 1) { T.classList.add("brief"); for (const r of R) { if (opened(r)) open = r; } if (co && may && R.length > own) join(); more = !fits(UNI_BRIEF); }
         T.classList.toggle("more", more); T.scrollTop = open && more ? Math.max(0, open.offsetTop + open.offsetHeight - H + 20) : box._unUp || 0; _uniTileMore(T); return; } }
     const dp = box.querySelector(".pc-dp"), die = box.querySelector(".pc-die"), wl = dp && dp.querySelector(".pc-wdl"), wr = dp && dp.querySelector(".pc-wdr"), sp = dp && dp.querySelector(".pc-sp"), tw = dp && dp.querySelector(".pc-dtxw");
     if (!dp || !die || !wl || !wr) return; const H = die.offsetHeight; box._unFitH = H; if (!H || dp.offsetHeight < 20) return;   // (not laid out yet, or too small to be its real place)
@@ -714,8 +776,8 @@ function _uniSlideCard(sl, u) {   // the card's: the knob from the right end to 
             dx => { F.off(); sl.classList.remove("held", "go"); if (at(dx) >= UNI_SLIDE.go) go(); else { kn.style.transform = ""; sl.style.setProperty("--p", "0"); } }); });
 }
 function uniSlideTile(ev, f, ch, n) {   // a tile of the roster (js/cardfan.js _cfDown): a finger run across it, to either side; it stays where it is; a tap is still a tap (its card)
-    const r = ch.getBoundingClientRect(), x0 = ev.clientX - r.left; let F = null;
-    _uniSlideDrag(ev, (dx, x) => { if (!F && Math.abs(dx) < CARD_FAN.tap) return; if (!F) { F = _uniFlick(ch, ch, _uniSlideCol(f)); if (_cf) _cf.dragged = true; } F.at(x0, x - r.left, Math.min(1, Math.abs(dx) / UNI_SLIDE.tile)); ch.classList.toggle("un-go", Math.abs(dx) >= UNI_SLIDE.tile); },
+    const r = ch.getBoundingClientRect(), z = ch.offsetWidth ? r.width / ch.offsetWidth : 1, x0 = (ev.clientX - r.left) / z; let F = null;
+    _uniSlideDrag(ev, (dx, x) => { if (!F && Math.abs(dx) < CARD_FAN.tap) return; if (!F) { F = _uniFlick(ch, ch, _uniSlideCol(f)); if (_cf) _cf.dragged = true; } F.at(x0, (x - r.left) / z, Math.min(1, Math.abs(dx) / UNI_SLIDE.tile)); ch.classList.toggle("un-go", Math.abs(dx) >= UNI_SLIDE.tile); },
         dx => { if (!F) return; F.off(); ch.classList.remove("un-go"); setTimeout(() => { if (_cf) _cf.dragged = false; }, 80);   /* (the end of a slide is no tap) */
             if (Math.abs(dx) >= UNI_SLIDE.tile) { _uniFlickBurst(r, _uniSlideCol(f)); if (n === 2) cardBattleResetTile(f, 2); else cardBattleResetUnit(f); if (_cf) _cf.key = ""; } });
 }
@@ -766,7 +828,7 @@ function _uniActs() {
         // attack emblems' (js/cardfan.js attackEmblemSrc; design/battle/attack-emblems)
         for (const b of [E.run, E.end, E.undo]) if (b && UNI_ACT[b.id] && typeof attackEmblemSrc === "function") { b.innerHTML = '<i class="un-emb" aria-hidden="true" style="background-image:url(\'' + attackEmblemSrc(UNI_ACT[b.id][0]) + "\')\"></i><b>" + UNI_ACT[b.id][1] + "</b>"; if (b === E.run) b.setAttribute("aria-label", "Surrender the battle"); } }
     if (E.undo) { const on = !!(E.end && E.end._on), u = on ? cardBattleUndoLast() : null, say = u ? "Undo: " + _ulTitle(cardBattleUndoWords(u)) : "Nothing to undo"; if (E.undo._say !== say || E.undo._vis !== on) { E.undo._say = say; E.undo._vis = on; E.undo.style.visibility = on ? "visible" : "hidden"; E.undo.classList.toggle("off", !u); E.undo.setAttribute("aria-label", say); E.undo.title = say; } }
-    if (E.end && E.end.classList) { const setup = typeof cardSetupYours === "function" && cardSetupYours(), word = setup ? "DONE" : "END TURN", b = E.end.querySelector && E.end.querySelector("b"); if (b && b.textContent !== word) { b.textContent = word; E.end.setAttribute("aria-label", setup ? "Done with setup: on to your planning" : "End your turn: the orders play out"); }
+    if (E.end && E.end.classList) { const setup = typeof cardSetupYours === "function" && cardSetupYours(), word = setup ? "END SETUP" : "END TURN", b = E.end.querySelector && E.end.querySelector("b"); if (b && b.textContent !== word) { b.textContent = word; E.end.setAttribute("aria-label", setup ? "End setup: your turn is not ended, its planning comes next" : "End your turn: the orders play out"); E.end.classList.toggle("setup", setup); }   /* (END SETUP, not DONE or END TURN: the owner, 2027-01-01, "make it clear that it is the set up that you're not ending your turn": js/setupphase.js) */
         const wide = !!E.end._on && !setup && uniAllDone(); if (E.end._uniWide !== wide) { E.end._uniWide = wide; E.end.classList.toggle("un-wide", wide); } }
     if (_uniPop && (_uniPop.kind === "askend" || _uniPop.kind === "askrun") && E.end && !E.end._on && _uniPop.kind === "askend") uniPopClose();   // (the turn went on without it)
 }
@@ -776,7 +838,7 @@ function _uniActs() {
 const UNI_ORDER = [50, 42, 37, 33, 30, 28, 27, 26];   // (px wide, by place)
 function _uniOrder() {
     const E = typeof _cbEls !== "undefined" ? _cbEls : null; if (!E || !E.scr || typeof cardBattleRoundOrder !== "function") return; let el = E.order; if (!el) { el = E.order = document.createElement("div"); el.className = "un-order"; E.scr.appendChild(el); }
-    const play = typeof cardBattlePlaying === "function" && cardBattlePlaying(), all = cardBattleRoundOrder().filter(s => !s.done || s.now), at = all.findIndex(s => s.now), L = at > 0 ? all.slice(at) : all, on = L.length > 0;
+    const play = typeof cardBattlePlaying === "function" && cardBattlePlaying(), all = cardBattleRoundOrder().filter(s => !s.done || s.now), at = all.findIndex(s => s.now), L = at > 0 ? all.slice(at) : all, on = L.length > 0 && !(typeof dialogueOn === "function" && dialogueOn());   // (away while somebody speaks: the speech stands where it does)
     const sig = on ? (play ? "p" : "") + L.map(s => (s.u.uid || s.u.id || _cbLogName(s.u)) + ":" + (s.u.evolved || "") + (s.same ? "=" : ">")).join("") + (at >= 0) : ""; if (el._sig === sig) return; el._sig = sig; el.classList.toggle("on", on); el.textContent = ""; if (!on) return;
     L.forEach((s, i) => { if (i) { const a = document.createElement("b"); a.className = s.same ? "ut" : "ua"; if (s.same) a.textContent = "="; el.appendChild(a); }
         const c = document.createElement("div"), h = document.createElement("i"), p = document.createElement("span"); c.className = "uo " + s.side + (i ? "" : " now"); c.style.setProperty("--w", UNI_ORDER[Math.min(i, UNI_ORDER.length - 1)] + "px"); p.appendChild(_fxFace(s.u)); h.appendChild(p); c.appendChild(h);
@@ -788,10 +850,13 @@ function uniSync() {
     if (typeof document === "undefined" || !document.body || !document.body.classList) return; const B = document.body, on = uniformOn();
     if (B.classList.contains("uni") !== on) { B.classList.toggle("uni", on); if (on && B.style && typeof B.style.setProperty === "function") { B.style.setProperty("--un-hx", uniSoftHex(54, 50, 7)); B.style.setProperty("--un-hxi", uniSoftHex(50, 46, 6)); B.style.setProperty("--un-hxb", uniSoftHex(78, 70, 9)); B.style.setProperty("--un-hxbi", uniSoftHex(74, 66, 8)); B.style.setProperty("--un-cell", uniSoftHex(24, 22, 3)); B.style.setProperty("--un-hxp", uniSoftHex(60, 54, 7)); B.style.setProperty("--un-hxpi", uniSoftHex(56, 50, 6)); } }
     if (!on || typeof _cf === "undefined" || !_cf || !_cf.el || typeof _cf.el.querySelector !== "function") return;
+    try { _uniZoomSync(); } catch (e) { /* the tiles' size */ }
     try { uniFoes(); } catch (e) { /* the enemy's side: never the battle's fall */ }
     try { _uniGuess(); } catch (e) { /* what your attacks would take off them */ }
     try { _uniOrder(); } catch (e) { /* the round's order */ }
+    try { _uniCombo(); } catch (e) { /* the combos there are to make */ }
     try { _uniActs(); } catch (e) { /* the two emblems */ }
+    try { if (typeof battleGuideSync === "function") battleGuideSync(); } catch (e) { /* the ? button and the first-time tips (js/battleguide.js) */ }
     try { if (_uniFoePop) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniFoeClose(); else _uniFoeSync(); } } catch (e) { /* an enemy creature's card */ }
     try { _uniPortfolio(); } catch (e) { /* the picked follower's portfolio */ }
     try { _uniPortLift(); } catch (e) { /* the roster away for it */ }

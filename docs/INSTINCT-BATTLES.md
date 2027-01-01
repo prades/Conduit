@@ -1313,6 +1313,56 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 
 **Tests:** `tests/setupphase.js`. **Not known:** whether one card a side is enough, and how it feels on an iPad.
 
+- **In your go of SETUP the other cards are tucked away, and its button reads END SETUP** (the owner, 2027-01-01, having played it: "it's just confusing i get locked into just using the tactics and team cards and I can't select attacks"; asked which of three open things to do, "1", this one; then "Attacks invisible", by question box **"Hide attacks during SETUP"** (passed over: a bug that attacks do not show; both); then: "make it clear that it is the set up that you're not ending your turn whenever you hit" END TURN). **Implemented**, build `2027-01-01t` (`js/setupphase.js` `cardSetupLight`, `cardSetupShown`, `cardSetupDone`; `js/cardbattle.js`; `js/battleui.js`):
+  - A follower's attack, Secondary, BLOCK and MOVE cards and the hand's other cards were shown greyed, AFTER SETUP, and a tap on one was refused. First they were taken off the screen altogether; then the owner: **"On the set up, phase should sort of tuck away the modify and other cards"**. So each is **tucked away** (`cb-tuck`): dropped most of the way below the screen's edge, small and dim, taking no finger; only the cards that can be played in SETUP stand up. They rise again the moment the planning begins. How far down, how small and how dim are the agent's, provisional; on a browser without `translate` of its own (an old iPad's) the card is dim in its place.
+  - The button read DONE, on END TURN's own button. It reads **END SETUP**; under SETUP's name the banner says **BEFORE YOUR TURN**, and its line "SETUP · 1 FIELD CARD, OR END SETUP" (it said who went first: that is told by whose card was shown). Pressed, the banner says "SETUP ENDED · NOW PLAN YOUR TURN". A follower dragged on the floor meanwhile is still refused: "SETUP · THAT COMES AFTER: TAP END SETUP".
+  - No rule changed. The words are the agent's, provisional. Verified: `tests/setupphase.js` (its check of your go, five asserts more); in a real browser a forced SETUP showed only UNDERTOW with a follower picked, END SETUP on the button, and the words after it. **Not verified:** a clean picture of it (the dice panel stood over the forced one); on an iPad.
+
+- **Which cards belong in SETUP, and which are played while the fight plays out** (the owner, 2027-01-01: "Need to go through all the cards and get them and maybe decide what cards are worthy of a set up phase and what cards are worthy to be more like traps and played whatever the attack is being played out"). **Decided in part by question box the same day; nothing of it built.** The owner's answers, as given:
+  - Asked how a trap would be played: "I think modify cards are like traps, I'm not really talking about trap cards. I'm talking about cards that would seem to be a swift action. Maybe more interviews are required." So MODIFY cards are the game's traps already; the second kind is a card played as a swift action while the orders play out.
+  - Asked what is seen of a card set on a creature: "Yeah, these would be like maybe you would be able to see them maybe like a digital tile under them."
+  - Asked whether a block card should stop costing the follower's turn: "Yeah, I think if you play like a modify block card, then you're locked into blocking." **As it is: no change.**
+  - **More cards for SETUP** (asked of three groups, all picked): "Cards that move my own creature" (STALK, SMOKE STEP, TREMOR STEP, OVERCLOCK), "Cards that change the turn order" (PACE TRADE, HAIR TRIGGER, LATE BLOOM), "BAIT", and in the owner's words "Anything that way you can see which opponents to look out for". **Designed, not built:** several of these are a follower's turn or go on an attack today, so each needs its rule as a SETUP card (no turn; one a side a round), and the robots must play them the same way (`FACILITY-CIRCUIT.md` §4, stage RI).
+  - **Which cards are played while the fight plays out** (of four groups, three picked): "Quick helps" (SNACK, SPARE CHANGE, RAIN CHECK, MEND, CLEANSE, BROWNOUT, PLASMA DRIVE, RUNNING TAB, HEAD RUSH, CAUTERIZE, COLD PACK), "Protect cards" (COVER, INTERCEPT, SHIELD WALL, STAND FIRM, HUDDLE, HOLD THE LINE, BLAST SHIELD), "Aim cards" (FOCUS, STEADY, MARK). Not picked: the bigger heals (RALLY, RESTORE, WASH AWAY, PERENNIAL). How many a round: **"As many as you can pay for"**.
+  - **Open:** when in the play-out such a card may be played (asked; the owner: "I don't remember saying swift action cards I don't know"), what they are called, and what the robots do with theirs. The agent's sorting of all 172 cards that these questions came from: 20 are SETUP's now (the seven that push, pull or swap, SMOKE BOMB's kind and the thirteen RESONANCE cards), 16 go on a block, 81 are MODIFY cards in all, 52 ACTION, 11 TEAM.
+
+### 9.53 Combos and jobs that pay energy (the owner, 2027-01-01; **Implemented**, build `2027-01-01m`, to main on the owner's "Sure", 2027-01-01)
+**The wish.** 2026-12-29: "later optimizations will emphasize combo play, fun ways to collect energy". 2027-01-01, of what to build next: "Combos that pay energy".
+
+**Answered (question boxes, 2027-01-01):** "Named pairs"; "On the finisher"; "It's used up"; "Yes, same rule" (the robots); "1 energy and +25% damage"; "1 per attack"; "Glow on both"; "Each its own way". Of a combo for every element:
+"I don't think every single element should be aggressive"; of the split: "There should also be some that are like it's about putting cards in your enemies discard or your discard and then it's about attacking or it's about harvesting
+and then it's about attacking [...] you don't need to have the card that amplify the attacks necessarily". The plan picked: "More discard elements", and for a job "Only the energy".
+
+**The rules.** Each element has **one** way to earn **1 energy of its own element**, which lands on the follower that earned it:
+
+| | Element | What it does |
+|---|---|---|
+| **Set up, then attack** (a COMBO; the hit does +25% too, the status is used up) | ELECTRIC | hits an enemy a teammate made SOAKED (CONDUCTS) |
+| | ICE | hits an enemy a teammate made SOAKED (CHILLS) |
+| | METAL | hits an enemy a teammate made SLOWED (**PINS**, new) |
+| **Work the piles, then attack** | TOXIC | puts 2 cards into the enemy's discard pile |
+| | ROCK | puts 2 cards into its own side's |
+| | FIRE | burns a card of its own side |
+| | WATER | brings a card back (RECYCLE) |
+| **Harvest, then attack** | BLOOM | heals a hurt teammate |
+| | GROUND | takes a hit, and ends the round on the hex it began on |
+| | CORE | blocks a hit |
+| | FLUX | pushes, pulls or swaps any creature |
+
+- A combo pays **once an attack**, however many enemies it catches; each of them takes the +25%. Whoever put the status on cannot finish it alone. A job pays **once a round for each follower**, and adds no damage.
+- SEEPS (TOXIC on SOAKED) keeps its +25% and pays nothing. SEARS, SHATTER, FESTERS and CONTAGION are as they were. No new card.
+- **The robots** earn by the same rule. They do not plan for it (`FACILITY-CIRCUIT.md` §4).
+
+**The agent's, provisional:** PINS's name and the jobs' names (POISON THE WELL, LOAD UP, FUEL, TIDE COMES IN, TEND, UNMOVED, STONEWALL, REARRANGE). Energy earned as a round plays out **stays on its follower through your next planning** (it can be
+harvested by hand), and goes to the bank or sticks when that round ends. ROCK counts a card played on it that goes to the pile (an energy card does not count). FIRE counts a card burned to play it cheaper, FEED THE FIRE's and WRECKING BALL's (no card burns
+out of the pile otherwise). BLOOM's heal must come to 5% of the other's health in the round, so MEND's trickle alone does not pay. It pays no Instinct. Off in the Circuit tutorial's taught battles.
+
+**Shown.** While you plan: the status's mark beats beside that enemy's health bar and on its tile, and COMBO beats on the tile of each of yours that can finish it. Each follower's own card has a tile for its combo or job, pale once it is done for the round.
+
+**Measured** (60 simulated whole battles, players that plan for none of it): a follower earned on 0 to 7% of its rounds, **GROUND on about 65%**, for standing still. Asked whether it should have to take a hit too (the agent's proposal), the owner: "Sure" (2027-01-01, the one word also answering whether to put the build live): since build `2027-01-01m` an enemy's hit that does damage, and the hex it began the round on; measured again, 23%.
+
+**Code:** `js/combos.js` (the rule switch `CARD_BATTLE.combo`), `js/combat.js` (`STATUS_COMBOS.pins`), `js/helpers.js`, `js/attackguess.js`, `js/cardburn.js`, `js/cardbattle.js` (`_cbEnSettle` leaves it on them), `js/cardshapes.js`, `js/circuitcards.js`, `js/battleui.js`, `view3d/statuses.js`. **Tests:** `tests/combos.js`.
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|

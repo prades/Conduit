@@ -18,7 +18,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Its look (the owner, of three drawings in the game the same day):** "Too Japanese, I want urban" (the lily pond, lanterns and glowing mushrooms went); "Less vibrant not sunflower" (worn colours, no sunflowers); a painting of a crystal and a hopscotch crossed out on a picture; "Tree balls", the street tree's round top circled (redrawn as open branches and sprays).
 - **Supersedes:** the Purification Chamber as his lab (2026-12-18).
 - **The agent's, provisional:** the sign's name, his words, the layout.
-- **Status:** implemented on `claude/sharp-meitner-whvn59`, not stamped. `FACILITY-CIRCUIT.md` §0, GRAFT AS BUILT; `SEWER-DUNGEON.md` §2.
+- **Status:** implemented in build `2027-01-01u`. `FACILITY-CIRCUIT.md` §0, GRAFT AS BUILT; `SEWER-DUNGEON.md` §2.
 
 ### 2027-01-01 — GRAFT's story changed; the lair's crystals are fakes
 - **The owner:** of the lair's glowing crystals, "Those are fake crystals lol"; of GRAFT's, "Change grafts story".
@@ -39,7 +39,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-29 — The Underground turns into a lair when the league is built
 - **The owner:** "The idea is to change the olive looking brick to something more a kin to secret underneath lair"; of three drafts, "A, CARVED OUT" (passed over: B, THE BASE; C, THE BACK ROOM), and "all of it, once the league is built" (passed over: Round Junction only; all of it from the start); then "Can you add the rock walls from the arena into the new walls".
 - **So:** an olive sewer until the league goes up, then the arena's rock in black-violet with glowing crystal on every wall, and flagstone floors.
-- **Status:** implemented on the branch `claude/sharp-meitner-whvn59`, not stamped. `FACILITY-CIRCUIT.md` §0.L.
+- **Status:** implemented in build `2027-01-01u`. `FACILITY-CIRCUIT.md` §0.L.
 
 ### 2026-12-29 — The underground league begins with you, and the Gambler has two ways in
 - **The owner:** after SUDS's MUD PUP, Side Quest "asks you basically if you'll help him clean the sewers up and make a underground league"; helped, "you'll get the gambler outfit, or the gambler class"; declined, "and only if you leave the underground", you "complete the Lucky 88 sponsorship to get the gambler class", 100 shards.
@@ -47,6 +47,20 @@ This is the index for significant approved design and technical decisions. Detai
 - **Later the same day, by question box:** Side Quest's voice, offer and the warning approved; the drains spread out in the far corners; the ring a secret neon club; the crowd grows as you climb; after a no the league opens once you have won three more battles; DOUBLE EIGHT signs everyone.
 - **Supersedes:** his recruiting you in the arena after your first tournament; SNARE holding the Gambler; one class at a time; DOUBLE EIGHT sponsoring nobody (once built).
 - **Status:** decided; his offer and the three drains implemented 2026-12-29 on the branch `claude/sharp-meitner-whvn59`; opening night, the Gambler, the ladder and the sponsorship not built. `FACILITY-CIRCUIT.md` §0.L, *As built*.
+
+### 2027-01-01 — The battle's hand two ways, bigger tiles, the ? button and first-time tips
+- **Decided by ticked drawings and question boxes:** both drawn hands kept, with SWITCH between them, the side stack first and the last one used remembered; "Bigger tiles, everything grows"; "Tap ? and the screen explains itself", all the labels at once; "A small tip, the first time something new happens", its SHOW ME a short clip.
+- **By word:** SWITCH a picture with no word on it; no TEAM, RESONANCE or SETUP card in a picked creature's hand.
+- **Status:** implemented in build `2027-01-01s`, on its branch. `UI-STYLE.md`, The hand two ways, bigger tiles, and the battle that explains itself.
+
+### 2027-01-01 — A card played, polished: two acts each, living scenes, a live picture that flips
+HARVEST's scene the gem mine (5 of ten), TEAM's the comic panels (1 of ten), GROUND a desert in the same colours, ROCK without crystals; the play styles told by a live 3D picture at an angle that flips, not by loose tiles at the edge (refused). MOVE and SHOVE two styles in the picture. The player's act: of five ideas, 4, the screen takeover (his monitor acts, his body nearly still), in place of his underside and wires thrown at the camera. `BATTLE-LOOK.md` §14b. On the branch, not stamped.
+
+### 2027-01-01 — Combos and jobs that pay energy: one way for each element
+- **Decided by question boxes:** three elements finish a teammate's status (ELECTRIC and ICE on SOAKED, METAL on SLOWED: 1 energy and +25%, the status used up); four work the discard piles (TOXIC, ROCK, FIRE, WATER); four harvest (BLOOM, GROUND, CORE, FLUX). A job pays "Only the energy", once a round. The robots too.
+- **GROUND must be hit too** (the agent's proposal after it measured 65% for standing still; the owner, 2027-01-01: "Sure"). Build `2027-01-01m`.
+- **Why not a combo for every element** (the owner): "I don't think every single element should be aggressive". **No new attack-boosting cards:** "each creature has their attack so you don't need to have the card that amplify the attacks necessarily".
+- **Canonical:** `INSTINCT-BATTLES.md` §9.53. Build `2027-01-01m`.
 
 ### 2027-01-01 — The scene behind a card played: its element, with its play style moving over it
 The owner asked for backgrounds by element or play style; of seventeen drafts "Build them all"; of a card with both "Mix the two" (over "Element first", the agent's recommendation, and "Play style first"). `BATTLE-LOOK.md` §14a. Build `2027-01-01l`.

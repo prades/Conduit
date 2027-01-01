@@ -212,6 +212,8 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
   (async function () { try {
     gameState.running = true; facilityBlackoutSet(false); if (typeof dialogueClear === 'function') dialogueClear();
     ['perfect_block', 'counter', 'brace', 'backlash', 'undertow', 'swap', 'void_pull', 'quake'].forEach(function (id) { tacticAdd(id, 3); }); ['ice', 'water'].forEach(function (el) { energyAdd(el, 6); });
+    // (THE FREE FIVE, js/decks.js STARTER.free, 2026-12-29, fill a starter deck to its 30: these checks were written for a deck with room to drag a card into, so here the decks are as they were, 25, and the five are not owned: tests/startercards.js holds the five)
+    Object.keys(STARTER.free).forEach(function (c) { deckList().forEach(function (d, i) { while (deckRemove(i, deckKeyTactic(c))) {} }); tacticAdd(c, -999); }); STARTER.free = {};
     ['shell', 'shift'].forEach(function (s) { var i = deckNew(starterDef(s).name); deckAt(i).cards = Object.assign({}, starterCards(s)); });
     cardsOpen(); _cdTab = 'decks'; _cdDeckEdit = -1; cardsRender(true); await pause(150);
     out.boxes = { cls: Q('#cardsRoot').classList.contains('cd-gdeck'), kick: T('#cardsRoot .gd-btop .gd-kick'), names: QA('#cardsRoot .gd-box[data-deck] .gd-binfo > b').map(T), use: QA('#cardsRoot .gd-box.use').map(function (b) { return b.getAttribute('data-deck'); }),

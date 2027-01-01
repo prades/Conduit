@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Not stamped · branch `claude/sharp-meitner-whvn59` · GRAFT'S GARDEN
+### Build `2027-01-01u` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-01t`; to main on the owner's "Push", 2027-01-01) · GRAFT'S GARDEN
 - **The owner:** "Yes, build GRAFT and his greenhouse lab"; of its place, "the room right next to the casino [...] it should be open. It should be like a mall corner [...] anybody could just step right into is lavish underground garden".
 - **The room beside the Casino is open:** down at the walkways' height, no wall, door or step on its east side and its south-east side, wide steps where THE BRIDGE lands. Its secret door is gone, and the Casino's ledge that led to it. A game saved in the old room loads in the garden.
 - **A garden in it, urban and worn:** a street tree in a concrete planter, a dumpster full of water, beds of crystals sprouting under grow lights on scaffold poles, the rewired console with a boombox on it, an oil drum for a humidifier, his name sprayed on the wall, ivy, a street lamp, bulbs on wires, mist. Drawn three times in a day: "Too Japanese, I want urban" of the first, "Less vibrant not sunflower" of the second, its crystal painting and its hopscotch crossed out by the owner; then "Tree balls": the street tree's round top redrawn as open branches and leaves.
@@ -12,6 +12,58 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Not built:** his burned-out cards, the vial, his fight.
 - **Files:** `js/graft.js`, `view3d/graftlab.js`, `design/props/models/graftlab.js`, `tests/graft.js` (new); `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js`, `js/facilityplay.js`, `js/facilitysave.js` (a field, `graft`), the view's files. `FACILITY-CIRCUIT.md` §0, GRAFT AS BUILT.
 - **Verified:** `tests/graft.js` (new: every tile of the open sides stepped over both ways, a way in from everywhere near, his whole round, what he says and when, the save and saves from the old room, his body and the pieces light enough), 33 suites it touches, and pictures in a real browser. The garden's room is about 120,000 triangles, the copies for its ink line and shadow counted; a whole frame there is 540,000 to 640,000, against 457,000 in Round Junction. **Not verified:** a real iPad.
+
+### Build `2027-01-01t` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01s`; it was `2027-01-01q`, then `r` on the branch; on main on the owner's "Push", 2027-01-01) · THE WAY TO GRAVEL, SETUP MADE PLAIN
+- **The owner:** "Gravel needs yo be accessible thermite borrower doesn't work".
+- **Found:** nobody could reach GRAVEL. The rubble heap across the way into the Underground's East Rubble closed his room, with no way round and nothing to open it.
+- **Fixed:** the heap is rubble a fire Technician drills (THERMITE BURROWER's THERMITE DRILL): walk up to it, DRILL THROUGH on its plate (TAP OR PRESS E), six hits, the way is open for good and the heap shown cleared. `ROCK-LINE.md` §9.
+- **By the game's own plate, not the old ring** (the owner, shown the press-and-hold ring it was first built with: "It's using that old style [...] I'm mad if I see that in my game"): the heap is a station; no ring, no orange label, no floating words of the old kind.
+- **A black battle under a robot's waiting line** (the owner, with a picture of OUT OF OFFICE's line on STEADY over a black screen: "it just lapsed that needed one tap"): a card played is shown with its player alone before it (`js/cardplay.js`), which leaves the 3D picture with that body only, for the next frame to draw the battle again; with a line waiting no frame was drawn. One frame is let through after each such show now (`js/circuittalk.js` `circuitTalkFreezes`).
+- **Still shut** for a squad with no fire Technician: the owner's to say whether he should be open to everyone.
+- **SETUP made plain** (the owner: "it's just confusing i get locked into just using the tactics and team cards and I can't select attacks"; "Hide attacks during SETUP"; "make it clear that it is the set up that you're not ending your turn"): in your go of SETUP only the cards that can be played in it stand up; the attacks, BLOCK, MOVE and the hand's other cards are tucked away below the edge, small and dim, till the planning ("should sort of tuck away the modify and other cards"), and its button reads END SETUP, with BEFORE YOUR TURN under SETUP's name. No rule changed. `INSTINCT-BATTLES.md` §9.52.
+- **The far haze set aside** (the owner, of seeing far across the map: "It's no big deal"): nothing of it in the game; its notes `design/view3d/far-haze/`.
+- **The full run on `2027-01-01n` as pushed** (198 suites, 32.2 min): 1 failing, `effects` ("no shadowBlur": `js/cardscene.js`, main's own, not this work's).
+- **Verified:** `gravelway` (4 checks, new), `circuittalk` (11), `underground`, `facility`, `facilityplay`, `techlevel1`, `techabilities`, `sewerkit`, `rock`, `circuit` and more, all passing; the plate and the drill with a real pointer in a browser. **Not verified:** on an iPad; a save that was already down there; the black battle seen again in a browser (its cause read from the code and the owner's picture; its fix held by a check of the rule).
+- **The full run before the push** (as `2027-01-01r`, before the cards were tucked rather than taken off and before main's `2027-01-01s` was merged in: 199 suites, 31.1 min): all passing. After both: the SETUP's tuck seen in a real browser (`design/battle/setup/setup-cards-tucked.png`), and the affected suites run again (below the build's name in the handoff); the full run on the merged build follows the push.
+### Build `2027-01-01s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01q`; not on main) · THE HAND TWO WAYS, BIGGER TILES, AND A BATTLE THAT EXPLAINS ITSELF
+- **A picked creature's hand, two ways:** its own cards open with your deck in a small stack at the side, or two rows. A picture button over the first card goes between them, and the last one used is kept (the owner: "Side stack" first; "Please make it just an icon and make it recognizable").
+- **No TEAM, RESONANCE or SETUP card** in a picked creature's hand (the owner). In SETUP it held all three kinds.
+- **Bigger tiles:** yours, the bank and the enemy's, up to 1.22 of their size ("Bigger tiles, everything grows").
+- **The ? button:** a tap labels every part of the screen at once; a tap anywhere closes them.
+- **First-time tips:** a small card the first time a thing happens, GOT IT and SHOW ME, a few seconds of the real game. One a round at most, each once.
+- **A card that asks for one of yours** (to burn, ice, give, discard or forge) brings your deck's cards to the front by itself, its buttons big enough for a finger.
+- **With an enemy's card open** the hand stays under it, in either layout.
+- **Fixed:** the DECKS tab said "0 OF 130 CARDS YOURS" with a deck full of cards: it counts your deck cards as the other tabs do. The Bible said a deck holds no energy cards.
+- **Files:** `js/battleguide.js` (new), `js/battleui.js`, `js/cardfan.js`, `js/cardsui.js`, `game.html`, `img/attack/switch.webp`, `video/tips/`, `design/battle/attack-emblems/`; `tests/battleguide.js` (new). `UI-STYLE.md`, The hand two ways.
+- **Not verified:** on a real iPad.
+
+### Build `2027-01-01q` · branch `claude/element-chart` (over main's `2027-01-01p`; to main on the owner's "Push it once the tests pass", 2027-01-01)
+
+**A card played, polished** (`BATTLE-LOOK.md` §14b). Every rival has two acts of its own, a strike and a gathering; the player stays upright and nearly still while his screen types the card's name, shows the play style's symbol and, for an attack, makes red faces; the scenes behind move and answer the blow, GROUND a desert, ROCK a slate canyon, HARVEST a gem mine, TEAM a strip for each follower; beside them a live 3D picture at an angle shows what the card does with the battle's own creatures, and flips round on each beat. MOVE (your own) and SHOVE (the enemy's) told apart in the picture. Fixed: SIR SALVAGE's halberd coming off his hand as he comes in; no blur in the still scenes (`tests/effects.js`, a failure of build `2027-01-01l`'s full run).
+
+### Build `2027-01-01p` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01n`; it was `n` on the branch) · THE PLAYTEST CODES: A SQUAD AND A DECK TO TEST WITH
+- **Type PLAYTEST** in REDEEM A CODE on the cards screen: three evolved followers join your squad and **TEST DECK**, 30 cards made for them, is put in use. **PLAYTEST 2, 3 and 4** give the other three squads; between them every element is there (the owner, 2027-01-01: "Make a code that I can redeem that gives me a deck [...]"; "Give me some followers that also are added to my roster and onto my squad").
+- Who was in your squad waits at the Crystal, on the roster as ever. A form you have already is called in, not made twice; a new one comes at your best follower's level (8 at least). Nothing is unlocked by it.
+- The deck's 18 tactic cards set up the combos, do the jobs, and try SETUP, blocking, energy at a price and the biggest hits; its 12 energy are your squad's elements. **TEST DECK** typed as a code makes the deck alone, for a squad of your own. Your other decks stay as they are.
+- `js/redeem.js` `TEST_SQUADS`, `TEST_DECK`; `tests/redeem.js`. The words, the squads and the cards are the agent's, provisional. `CODES.md`.
+
+### Build `2027-01-01n` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01m`; it was `2027-01-01m` on the branch; on main on the owner's "Push", 2027-01-01) · THE FREE FIVE IN EVERY STARTER DECK
+- **The owner:** "there needs to be a lot more cards that are cheap to play that get the ball rolling"; by question box: "Give energy early, Build Instinct faster, Cheap attack and move boosts"; "Existing cards, in more hands"; "Free only"; "Into every starter deck"; "Gift them, and add to the deck if it has room". `DECK-ECONOMY.md` §8.
+- **SPARK, SHELL and SHIFT each come with five free cards:** SPARE CHANGE x2, POKE x2, JAB x1, one of each in the deck: 28 cards, two places left. The pick's panel says so.
+- **Three in the deck, not five** (the owner: "Three in the deck, two places left"): first built with all five in, 30 of 30; the full run (as `2027-01-01m`: 197 suites, 29.2 min, 3 failing) showed INSERT NOW was then never offered to a new player (`newcards`, 8 checks) and `onehand`'s deck counts; the third, `effects` ("no shadowBlur": `js/cardscene.js`, main's own since `2027-01-01j`), is not this work's.
+- **A game that already has one of the three** is given them once as it loads, into its deck while there is room, with a line saying so. The old starter's games are as they were.
+- **The full run on `2027-01-01f` as pushed** (194 suites, 26.8 min): all passing.
+- The deck builder's checks (`glass`) keep their decks at 25, as they were written.
+- **Verified:** `startercards` (13 checks), `circuittutorial` (53), `cardbattle` (404), `glass` (36) and 19 more of the affected suites. `deck88` fails about one run in six on two different checks (BULK BUY, RAIN CHECK), and as often on main's own files (2 runs of 6 there, 1 of 6 here): not this change's; left. **Not verified:** by hand in a battle; on an iPad.
+
+### Build `2027-01-01m` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01l`; it was `f` to `l` on the branch; to main on the owner's "Sure", 2027-01-01) · COMBOS AND JOBS THAT PAY ENERGY
+- **Each element has one way to earn 1 energy of its own** (the owner: "Combos that pay energy"; "I don't think every single element should be aggressive"), and it lands on the follower that earned it. `INSTINCT-BATTLES.md` §9.53.
+- **Combos** (+25% damage too, the status used up): ELECTRIC and ICE on an enemy a teammate made SOAKED, METAL on one a teammate made SLOWED (PINS, new).
+- **Jobs** (once a round): TOXIC puts 2 cards into their discard pile, ROCK 2 into its own side's, FIRE burns a card, WATER brings one back, BLOOM heals a hurt teammate, GROUND takes a hit and ends the round on the same hex, CORE blocks a hit, FLUX pushes, pulls or swaps.
+- **Shown while you plan:** the status's mark beats on the enemy, COMBO on the follower that can finish it; each follower's card tells its own.
+- **Fixed:** the line of portraits lay over a robot's opening words; it is away while somebody speaks.
+- **The robots** earn by the same rule.
+- **Files:** `js/combos.js` (new); `js/combat.js`, `js/helpers.js`, `js/attackguess.js`, `js/cardburn.js`, `js/cardbattle.js`, `js/cardshapes.js`, `js/circuitcards.js`, `js/battleui.js`, `view3d/statuses.js`, `game.html`; `tests/combos.js` (new).
 
 ### Build `2027-01-01l` · branch `claude/element-chart` (over main's `2027-01-01k`; to main on the owner's "Build them all", 2027-01-01)
 
@@ -82,10 +134,9 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Files:** `img/icon/` (new), `game.html`, `index.html`; `tests/images.js`. Notes and how to take it off: `WEBSITE.md` §5.
 - **Verified:** `images` (the links the same on the three pages, the files square and their size). **Not verified:** on an iPad's home screen.
 
-
 ## 2026-12-29
 
-### Not stamped · branch `claude/sharp-meitner-whvn59` · THE UNDERGROUND BECOMES A LAIR
+### Build `2027-01-01u` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-01t`; to main on the owner's "Push", 2027-01-01) · THE UNDERGROUND BECOMES A LAIR
 - **The owner:** "The idea is to change the olive looking brick to something more a kin to secret underneath lair"; picked "A, CARVED OUT" and "all of it, once the league is built"; "Can you add the rock walls from the arena into the new walls".
 - **The day the league is built, every olive wall of The Underground is carved rock:** the arena's, its layers, its slabs that jut out and its broken tops, in black-violet, with pink and teal crystal glowing in the cracks. The floors are wet flagstones under the same hexes, the curbs, steps and banks violet to match. Until then it is the sewer it was.
 - **Nothing is in a new place:** the rock is cut into the walls, so pipes, lamps and people stand where they stood.
@@ -93,7 +144,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Verified:** the full run with main's `2026-12-29aa` merged in, 191 suites: two failing, the start's (the league's sheet had no preload; fixed, `startup` passes) and `formcards` (now and then, in a battle rule older than this: `OPEN-QUESTIONS.md`, *What you drag in a battle*).
 - **The agent's, PROVISIONAL:** the colours, the crystals and every number (`FACILITY-CIRCUIT.md` §0.L; `view3d/lair.js`; `tests/lair.js`; `design/league/lair.jpg`, the three drafts `design/league/lair-drafts.jpg`).
 
-### Not stamped · branch `claude/sharp-meitner-whvn59` · THE LEAGUE TAKES THE POWER
+### Build `2027-01-01u` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-01t`; to main on the owner's "Push", 2027-01-01) · THE LEAGUE TAKES THE POWER
 - **The owner:** "When the new area is constructed, it draws so much power that the lights, dim and flicker in the underground all around except the New area"; "Now the robots need darker sprites for the dark areas".
 - **Once the league's grotto is up, The Underground's lights are low and flutter,** everywhere but Round Junction, which you can see glowing from the channel. As it comes on, the rest goes nearly black for a second, then struggles back.
 - **Robots are as dark as the floor they stand on,** there and in any dark room; their own lamps and screens glow on. The MUD PUPS darken with their water. Your followers stay bright. Battles are lit as before.
@@ -103,7 +154,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The agent's, PROVISIONAL:** `FACILITY-CIRCUIT.md` §0.L, *It takes everyone else's power*.
 - **Files:** `view3d/leaguering.js`, `view3d/gameview.js`, `view3d/mudpups.js`, `design/style-evolution/live/floor.js`; `tests/leaguepower.js`.
 
-### Not stamped · branch `claude/sharp-meitner-whvn59` · SIDE QUEST'S OFFER, THE THREE DRAINS AND THE LEAGUE'S GROTTO
+### Build `2027-01-01u` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-01t`; to main on the owner's "Push", 2027-01-01) · SIDE QUEST'S OFFER, THE THREE DRAINS AND THE LEAGUE'S GROTTO
 - **The owner:** Side Quest "asks you basically if you'll help him clean the sewers up and make a underground league"; "GROTTO: yes, that's it"; "Maybe big fake crystal neon fixtures"; "I don't like the colored tiles down here and I don't like the soda cans"; "Sand is awesome".
 - **Beat the big MUD PUP and Side Quest is up on Round Junction's railing,** taking the credit and making his offer. Say no and it stands until you walk out; he calls after you at the door.
 - **Say yes and three drains are blocked,** one each for a Brawler, a Mage and a Technician, in three far rooms. Each gives you a piece of the league to carry back to him.
@@ -314,7 +365,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - No rule, number or reach changed; the robots have nothing to match. `INSTINCT-BATTLES.md` "Pick the enemy first"; pictures `../design/battle/targetfirst/`.
 - **Files:** `js/cardfan.js`, `js/damage.js` (`dmgMatch`, read only by this), `game.html`; `tests/targetfirst.js`, `tests/uniform.js`.
 - **Verified:** `targetfirst` (15 checks; STRONG and RESISTED held to the damage code for every form in every kind of damage), `uniform`, `cardfan`, `effectmarks`, `glass`, `formcards`, `cardinfo`, `damage`; in a real browser with touches, the whole way through at 1180×820, 1024×768 and upright at 820×1180. The full run: still to come. **Not verified:** on an iPad.
-
 
 ### Build `2026-12-29c` · over main's `2026-12-29a` (to main on the owner's "Tone it down and push it", 2026-12-29) · THE ROSTER AND THE CARD MENUS HAVE A SONG
 - **The owner,** with a recording of theirs, "Rising star": "For the roster music, make it a fuller sing with a mini bass drop and hopeful progression"; of the fifth mix: "Tone it down and push it"; "For card/deck menus too".

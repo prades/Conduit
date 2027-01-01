@@ -180,6 +180,7 @@ function facilitySaveApply(d) {
     if (Number.isFinite(d.shards)) shardCount = Math.max(0, d.shards | 0); if (Number.isFinite(d.kills)) lifetimeKills = Math.max(0, d.kills | 0);
     if (typeof itemRetiredSweep === "function") itemRetiredSweep();   // a retired item in the save sold off, after the shards are back (js/inventory.js)
     if (typeof deckCutRefund === "function") deckCutRefund();   // the tactic cards cut (2026-12-06) that the save still held, paid back at their sale value, after the shards are back (js/decks.js)
+    if (typeof deckFreeSay === "function") deckFreeSay();   // THE FREE FIVE given to a game that already had a starter (js/decks.js starterFreeGift): said once
     if (typeof equipRetiredRefund === "function") equipRetiredRefund();   // the Player cards cut 2026-12-11 that the run's hand or its found cards still held, paid back the same way (js/cards.js)
     if (Number.isFinite(d.crystal) && crystal.maxHealth) crystal.health = Math.max(1, Math.min(crystal.maxHealth, d.crystal));
     // (d.sentries, the turrets' wear, in a save from before 2026-12-11: the turrets went then, so it is read past and dropped at the next save: facilitySaveRetired)

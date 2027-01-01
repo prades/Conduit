@@ -12,6 +12,12 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-29, the underground league and the Gambler** (`FACILITY-CIRCUIT.md` §0.L): DOUBLE EIGHT's fifteen challenges, to approve (Side Quest's lines answered 2026-12-29); who is on the ladder, in what order, and what it pays; the drains' rooms, the five added lines and the grotto's details as built (*As built* there), to approve; whether his offer goes to players before opening night and the Gambler are built, since a yes is not paid till then.
 
+**Open 2027-01-01, the battle that explains itself** (`UI-STYLE.md`, The hand two ways; build `2027-01-01s`): the tips' words and which things have one; one a round; whether the tips can be seen again from the menu; how the bigger tiles and the SWITCH picture read on a real iPad.
+
+**Open 2027-01-01, the PLAYTEST codes** (`CODES.md`; build `2027-01-01p`): their squads and cards (the agent's picks); whether they are taken out, or locked, before strangers play (their cards can be sold and had again).
+
+**Open 2027-01-01, combos and jobs that pay energy** (`INSTINCT-BATTLES.md` §9.53; build `2027-01-01m`): GROUND's job since `2027-01-01m` is a hit taken and the same hex kept (23% of its rounds measured, every other element 0 to 8%, by simulated players who plan for none of it): still too easy? The names (PINS, UNMOVED and the rest); what FIRE's job counts, no card burning out of the pile but WRECKING BALL; earned energy staying on its follower for one more planning; the robots planning for theirs.
+
 **Open 2027-01-01, SETUP and the montage** (`INSTINCT-BATTLES.md` §9.52, `BATTLE-LOOK.md` §13; build `2027-01-01e`): the agent's choices to confirm: the robot goes first in round 1; QUAKE, CRUSHING TIDE, TREMOR STEP, STALK and SMOKE STEP stay in the planning; a SETUP card cannot be taken back; no SETUP in the two taught battles; the montage's times and looks. To see on an iPad: whether it stays smooth, and whether two seconds is right after a few battles. Cards' prices were not measured again under SETUP.
 
 **Open 2026-12-29, the card rankings and ENERGY AT A PRICE** (`CARD-MARKET.md` §2e, `CARD-REDESIGN.md` §6.17; build `2026-12-29ag`): the banned cards' rules, to be investigated (the owner's word; HOUSE RULES and ALL-NIGHTER measured ordinary); combo play and fun ways to collect energy, the next optimizations' aim; whether a block that stops a hit drawing a card next round (built, `INSTINCT-BATTLES.md` §9.51) feels good to play; the four new cards' names and numbers (all four measured among the eight strongest); SNOOZE BUTTON, BROWNOUT and RUNNING TAB in no robot's deck yet.
@@ -259,7 +265,6 @@ The agent's, PROVISIONAL, for the owner to keep or change: DISCARD shown only on
 2. What comes back with an undone order (one aimed at it or its hex, a MOVE onto or through a hex it stays on, energy it lent, its FIELD RIG's price): the agent's reading of "interacted with that follower or moved in their spot", provisional.
 3. The Circuit tutorial's lesson 7, UNDO (`FACILITY-CIRCUIT.md` §0.T), waited on this button, named UNDO as its approved lines say: it can be built now.
 
-
 ## GOO PROXY, the lens and a DRONE (2026-12-26; `GOO-PROXY-LENS.md`)
 
 The look and the species are **answered** and built. **Open:**
@@ -475,7 +480,6 @@ Built at the owner's "Build it". What is the agent's, to confirm or change, the 
 14. **OVERCHARGE's rest and a second order:** a resting follower gets none that round, QUICK STEP or not.
 15. ~~**The robots' decks** are unchanged (10 energy, 4 to 10 tactic cards): under one pile a small deck is mostly energy. Rebuild them?~~ **Answered 2026-12-20** ("Rebuild like starters") and built as the agent's draft (`FACILITY-CIRCUIT.md` §2.13, the table). **Open, the agent's, to vet after the owner plays:** every deck card by card; the counts (10 + 10, 10 + 11, 11 + 12, 12 + 13); the NEUTRAL share (2, 2, 3, 3; none for the Electric Carrier and Brak); whether the arena's stage 1 should stay lighter for the basic tier.
 16. **A robot's cast at one of yours still in its reach rolls neither ACCURACY nor INTELLIGENCE** (found 2026-12-20; yours roll both on a single-target Secondary or Ultimate; a robot's passing cast is rolled). Match it?
-
 
 8. **The tile's spark: its colour.** The pixel burst is chosen and built (2026-12-19) in the draft's digital cyan; the card's own colour (its element) is the other choice, not answered. Also the agent's and provisional: its half second and the pixels' number and drift.
 9. **Drafts 2 to 5 of laying cards** (the RESONANCE wave, the cost lit while dragging, RESET giving back this round's energy, rearranging the attached energy; `../design/battle/laying/`): waiting for the owner's approval.
@@ -1770,7 +1774,6 @@ Designed by the owner the same day (§2.1 to §2.25: each follower's own basic a
 3. **In a card battle**, should a scout's backup join the battle? Today it comes up outside it and leaves you and your squad alone (`CARD-BATTLES.md` §2.6): for the card battles' work.
 4. **Your clones** keep their species' specials (an ant scout clone still leaps, an ant striker or tank clone still has MANDIBLE FRENZY): should an ant clone of yours get the new ones instead?
 
-
 ## The sewers' look in 3D, 1 FAITHFUL (built on branch `claude/sewer-look`, 2026-11-22; `VIEW-3D.md` stage 3)
 1. **Lamps in the sewer dungeon.** Its map has no `light` or `wall_light` entries, so the look puts no lamps there and the rooms are drawn at its dark ambient. Should the dungeon get lights, and where? (Not invented: the owner's.)
 2. **The falls and the arch's stream** keep the 2D's toxic green beside the olive water. Should they follow the look?
@@ -1958,3 +1961,8 @@ The word to build the nine moves and the eight new cards, and the open points th
 
 ## A card played, and who plays it (2027-01-01, build `2027-01-01i`; `BATTLE-LOOK.md` §14)
 - The eleven rivals' poses are the agent's: any to change? Is a tap for every ACTION card, yours and theirs, too many over a long battle? How smooth is it on a real iPad?
+
+## A card played, polished (2027-01-01; `BATTLE-LOOK.md` §14b; on the branch, not stamped)
+- Should MOVE be two archetypes on the cards themselves too (MOVE your own, SHOVE the enemy's)? It would change the cards' frames and what earns Instinct; only the picture tells them apart now.
+- Should REFRESH, SMOKE BOMB and HAMMERED IN have a play style, and so a live picture?
+- Is it smooth on the owner's iPad: the living scene, the live picture and the robot at once?

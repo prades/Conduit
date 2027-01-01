@@ -221,6 +221,12 @@ function circuitTalkFreezes() {
     if (typeof cardBattleActive !== "function" || !cardBattleActive() || !circuitTalkHolds()) return false;
     _ctkShow(circuitTalkNow());
     if (typeof document !== "undefined" && document.createElement && typeof _cbEls !== "undefined" && _cbEls && _cbEls.scr && _cbEls.scr.isConnected && !(_ctk.el && _ctk.el.isConnected && _ctk.catcher && _ctk.catcher.isConnected && _ctk.catcher.style.display !== "none")) return false;
+    // THE PICTURE UNDER A WAITING LINE IS THE BATTLE'S (the owner, 2027-01-01, with a picture: OUT OF OFFICE's line on STEADY up over a black screen, "it just lapsed that needed one tap"). A card
+    // played is shown with its player alone before it (js/cardplay.js), and a big play with its creature alone (js/montage.js): each draws the 3D view's canvas with nothing but that body, and
+    // leaves it so for the game's next frame to draw the battle again. With a line waiting no frame was drawn, so the battle stayed black till the tap. Now one frame is let through after each
+    // such show (a sixtieth of a second of the game, and the battle's picture), then the world stands still as before.
+    const shows = (_cb.cardPlays | 0) + (_cb.montages | 0), busy = (typeof cardPlayHolds === "function" && cardPlayHolds()) || !!(_cb.cpq && _cb.cpq.length);
+    if (shows !== _ctk.shows && !busy) { _ctk.shows = shows; return false; }
     return true;
 }
 function circuitTalkNext() { const R = _ccRob(); if (!R || !R.talk || !R.talk.cur) return false; R.talk.cur = null; circuitTalkNow(); return true; }   // (tapped, or its time is up)
