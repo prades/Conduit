@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `2027-01-01i` · branch `claude/element-chart` (over main's `2027-01-01e`; to main on the owner's "It looks great, dude just go ahead and push that", 2027-01-01)
+
+**A card played, and who plays it.**
+- When you or a rival plays a SETUP, TEAM or ACTION card, the robot who played it rises with the card flashing up behind, and holds until you tap anywhere. You tip back and show your underside, your three wires going fast; each of the eleven rivals has a pose of its own. After your first card you stand head forward for the rest of the battle. A SETUP card's creature montage gives way to this; no rule changes (`js/cardplay.js`, `docs/BATTLE-LOOK.md` §14, `tests/cardplay.js`).
+
 ### Build `2027-01-01e` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01d`; it was `2027-01-01d` on the branch, the letter the gear took; to main on the owner's "Push", 2027-01-01) · SETUP, THE LINE OF PORTRAITS, AND THE MONTAGE
 - **SETUP** (the owner: "a preliminary phase before you start planning out your attacks"): before anybody plans, each side may play one card that changes the field (UNDERTOW, VOID PULL, TIDAL SURGE, SWAP, PHASE SWAP, DUMP TRUCK, SMOKE BOMB, any RESONANCE). It costs energy and no turn. Who goes first changes each round. Nobody with such a card: the phase skips itself. In the planning those cards wait. The robots by the same rule. `INSTINCT-BATTLES.md` §9.52.
 - **Who goes before whom** ("A: line of portraits"; "Yes, show the order"): a line of both sides' creatures under the banner, the first the biggest. `UI-STYLE.md`.

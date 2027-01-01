@@ -12,6 +12,9 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — Whoever plays a card rises before it, until a tap
+The owner, by question box and of two filmed drafts: "You and every rival"; "Keep the rules, show it for all" (SETUP, TEAM and ACTION cards); "make them play until tap anywhere"; the player shows his undercarriage, his own face, his wires in their own shape only faster, then stands head forward. "It looks great." It replaces the creature's montage for SETUP cards. Specification: `BATTLE-LOOK.md` §14. Build `2027-01-01i`.
+
 ### 2027-01-01 — SETUP before the planning; the order shown; a montage for the biggest plays; combo damage left as it is
 - **SETUP** (the owner: "That way they're not planning something and then it gets immediately disrupted by a push or a pull card"). Answers: "Everything that changes the field"; "Take turns going first"; "No, but one card per side" (energy, no turn); "No, setup only". `INSTINCT-BATTLES.md` §9.52.
 - **The turn order:** "A: line of portraits"; "Yes, show the order". No numbers. **Supersedes** the 2026-12-07 answer that passed over the speed order (§9.29), for the order alone: what the enemy will do stays unseen.
