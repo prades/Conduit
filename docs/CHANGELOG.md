@@ -9,7 +9,8 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **ELECTRIC, ICE and METAL** finish a combo that is ready first, and set one up when none is: one form puts SOAKED or SLOWED on, a teammate goes for the same target. The banner says SETS UP CONDUCTS (CHILLS, PINS) as it strikes. Nobody on their side could put that status on, so each got a card that does (RIPTIDE, SPLASH, PIERCE, TREMOR STEP), one for one, in the DOUBLE EIGHT deck too from the arena's second stage.
 - **The others lean to their job:** FIRE burns the card it plays, BLOOM heals a teammate sooner, CORE blocks with a form that can strike nobody, GROUND stands its ground under a hit, ROCK puts two cards on one form, FLUX pulls, swaps and shoves sooner, TOXIC pairs its dumping cards, WATER brings cards back sooner. Each robot keeps its own style.
 - **A fault mended:** the game forgot how a robot played a card, so FIRE's burned cards never paid it, and ROCK's burned ones did.
-- **Measured** over 660 simulated battles before and after: you win 51.7%, then 50.9%. `INSTINCT-BATTLES.md` §9.53.
+- **Measured** over 660 simulated battles before and after: you win 51.7%, then 50.5%. `INSTINCT-BATTLES.md` §9.53.
+- **The full run** (as `r`, before main's `q` was merged: 198 suites, 25.2 min): 4 failing, three of them this build's own deck changes (two deck counts the tests name, and two cards of SIR SALVAGE's with no spoken line: he has one for each now), and `effects`, main's own, gone with `q`. **Merged, as `t`:** the 60 suites it touches, all passing; no full run of `t`.
 - `js/combos.js` `COMBO_PLAN`, `js/circuitcards.js`; `tests/combos.js` (the robots' group). When each robot does what, and its cards, are the agent's, provisional. `FACILITY-CIRCUIT.md` §4.
 
 ### Build `2027-01-01q` · branch `claude/element-chart` (over main's `2027-01-01p`; to main on the owner's "Push it once the tests pass", 2027-01-01)
