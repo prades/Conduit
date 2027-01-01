@@ -67,7 +67,7 @@ Twelve battles against the Fire Carrier, both sides too tough to fall, a simple 
 - **Which creatures:** "we'll do a whole interview about this later. It's not just technicians that do this."
 
 ## 5b. The energy bank as storage (the owner, 2026-12-26; **Implemented, with the uniform battle screen: the players' game since build `2026-11-17wc`**, when that screen became the game's; `?uniform` off the web; build `2026-11-17vn`, branch `claude/start-game-project-HSh7Z`, not on main)
-*(Since build `2027-01-01k`: energy a follower **earned by a combo or a job** as the round played out is left on it at that round's end, neither banked nor stuck, and settles the round after: `INSTINCT-BATTLES.md` §9.53.)*
+*(Since build `2027-01-01l`: energy a follower **earned by a combo or a job** as the round played out is left on it at that round's end, neither banked nor stuck, and settles the round after: `INSTINCT-BATTLES.md` §9.53.)*
 
 
 - **Energy on a creature: free for a turn, then the bank or stuck** (the owner, 2026-12-28: "whenever an energy goes onto a follower, whether it's from harvesting something or putting an energy card on it itself, it lasts for that turn, and at that point it either goes to the bank if there's space, or it becomes locked onto the creature itself, unless some card can exchange it. It's stuck there."; by question box: energy of another element "Same as any energy"; the bank's room: "The creatures' energy first"; the energy a creature gets by itself: "Yes, all energy on a creature"; **Implemented**, build `2026-12-28k`; `js/cardbattle.js` `_cbEnSettle`, `cardBattleStuckAt`, `cardBattleLockedAt`, `cardBattleStickOn`; `tests/freshhand.js`).

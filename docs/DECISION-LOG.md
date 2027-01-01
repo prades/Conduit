@@ -14,9 +14,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ### 2027-01-01 — Combos and jobs that pay energy: one way for each element
 - **Decided by question boxes:** three elements finish a teammate's status (ELECTRIC and ICE on SOAKED, METAL on SLOWED: 1 energy and +25%, the status used up); four work the discard piles (TOXIC, ROCK, FIRE, WATER); four harvest (BLOOM, GROUND, CORE, FLUX). A job pays "Only the energy", once a round. The robots too.
-- **GROUND must be hit too** (the agent's proposal after it measured 65% for standing still; the owner, 2027-01-01: "Sure"). Build `2027-01-01k`.
+- **GROUND must be hit too** (the agent's proposal after it measured 65% for standing still; the owner, 2027-01-01: "Sure"). Build `2027-01-01l`.
 - **Why not a combo for every element** (the owner): "I don't think every single element should be aggressive". **No new attack-boosting cards:** "each creature has their attack so you don't need to have the card that amplify the attacks necessarily".
-- **Canonical:** `INSTINCT-BATTLES.md` §9.53. Build `2027-01-01k`.
+- **Canonical:** `INSTINCT-BATTLES.md` §9.53. Build `2027-01-01l`.
+
+### 2027-01-01 — A creature's battle tile wears its statuses, and they stack
+- **The owner:** "you need to have textures on the [roster] tiles [...] they need to work together if you're like poisoned and frozen, they need to not match, but they need to fix on top of each other"; "This direction" (slime, and ice in cut facets); "Eww" (ice in planks: not used); "Push".
+- **Built as:** one material and one place for each of the ten statuses, laid in one order; poisoned and slowed freezes the slime. "Frozen" is the game's SLOWED, its ice status. Build `2027-01-01k`; `UI-STYLE.md`, "A status on its tile". The eight other materials are the agent's, provisional.
 
 ### 2027-01-01 — Wherever a card or a piece of gear is gotten, it can be used right there
 - **The owner:** "I need every single time you get a new card or a piece of equipment. There's a few places like in the shop when you open a pack when you win a battle when you also gotta take a look, I need to need it to be like equipped now or edit deck and or insert now if the deck is empty".

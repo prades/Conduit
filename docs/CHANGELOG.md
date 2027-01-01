@@ -4,13 +4,20 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01k` · branch `claude/zen-cerf-3m8mq5` (over the gear's `2027-01-01j`; it was `f`, `g`, `h` and `j` on the branch; to main on the owner's "Sure", 2027-01-01) · COMBOS AND JOBS THAT PAY ENERGY
+### Build `2027-01-01l` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01k`; it was `f` to `k` on the branch; to main on the owner's "Sure", 2027-01-01) · COMBOS AND JOBS THAT PAY ENERGY
 - **Each element has one way to earn 1 energy of its own** (the owner: "Combos that pay energy"; "I don't think every single element should be aggressive"), and it lands on the follower that earned it. `INSTINCT-BATTLES.md` §9.53.
 - **Combos** (+25% damage too, the status used up): ELECTRIC and ICE on an enemy a teammate made SOAKED, METAL on one a teammate made SLOWED (PINS, new).
 - **Jobs** (once a round): TOXIC puts 2 cards into their discard pile, ROCK 2 into its own side's, FIRE burns a card, WATER brings one back, BLOOM heals a hurt teammate, GROUND takes a hit and ends the round on the same hex, CORE blocks a hit, FLUX pushes, pulls or swaps.
 - **Shown while you plan:** the status's mark beats on the enemy, COMBO on the follower that can finish it; each follower's card tells its own.
 - **The robots** earn by the same rule.
 - **Files:** `js/combos.js` (new); `js/combat.js`, `js/helpers.js`, `js/attackguess.js`, `js/cardburn.js`, `js/cardbattle.js`, `js/cardshapes.js`, `js/circuitcards.js`, `js/battleui.js`, `view3d/statuses.js`, `game.html`; `tests/combos.js` (new).
+
+### Build `2027-01-01k` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01j`; to main on the owner's "Push", 2027-01-01) · A STATUS ON ITS TILE
+- **The owner:** "you need to have textures on the [roster] tiles [...] if there's a status on it and they need to work together if you're like poisoned and frozen, they need to not match, but they need to fix on top of each other"; of the slime and the faceted ice, "This direction".
+- **A creature's battle tile, yours and the enemy's, wears its statuses:** slime, ice, coals and flames, water, lightning, claws, cuts, night, smoke, a glitch. Each has a place of its own, so they stack; poisoned and slowed, the slime's drips freeze. `UI-STYLE.md`, "A status on its tile".
+- **A look only:** no rule changes. Names and SPEED have a darker edge over a texture.
+- **Files:** `js/battleui.js`, `js/cardbattle.js`, `game.html`, `tools/images.js` (`IMG_STATUS`), `img/status/` (14 pictures, new), `design/battle/status-tiles/` (new), `tests/statustiles.js` (new).
+- **Verified:** `statustiles` (every status has its picture; the order; growing in once; a real battle's tiles on both sides as statuses come and go), and the suites it touches. **Not verified:** a real iPad.
 
 ### Build `2027-01-01j` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01i`; it was `2027-01-01g` on the branch; on main on the owner's "Yes, put it live", 2027-01-01) · A NEW CARD, USED RIGHT AWAY: EQUIP NOW, INSERT NOW, EDIT DECK
 - **The owner:** "I need every single time you get a new card or a piece of equipment. There's a few places like in the shop when you open a pack when you win a battle when you also gotta take a look, I need to need it to be like equipped now or edit deck and or insert now if the deck is empty".
