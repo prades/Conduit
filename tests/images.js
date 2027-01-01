@@ -104,6 +104,13 @@ async function pool(items, n, fn) { const q = items.slice(), out = []; await Pro
         same(J('imgSrc("img/evo/not_baked_yet.png")'), 'img/evo/not_baked_yet.png?v=' + J('BUILD_VERSION'), 'its address');
     });
 
+    group('THE HOME SCREEN\'S ICON (docs/WEBSITE.md)');
+    await check('game.html, play.html and the home page ask for it the same way, for an iPad and for a browser, and every file is there, square, the size it says and with no clear pixel (an iPad paints those black)', () => {
+        const links = f => (rd(f).match(/<link rel="(?:apple-touch-icon|icon)"[^>]*>/g) || []), L = links('game.html'); same(L.length, 3, 'its links'); ok(/apple-touch-icon" sizes="180x180"/.test(L[0]), 'the iPad\'s first');
+        for (const f of ['play.html', 'index.html']) same(links(f).join('\n'), L.join('\n'), f);
+        for (const l of L) { const n = +l.match(/sizes="(\d+)x\1"/)[1], b = fs.readFileSync(path.join(ROOT, l.match(/href="([^"?]+)/)[1])); same([b.toString('latin1', 1, 4), b.readUInt32BE(16), b.readUInt32BE(20), b[25]].join(), 'PNG,' + n + ',' + n + ',2', 'the file of ' + n); }
+    });
+
     group('THE BROWSER (real browser)');
     const bin = findChromium();
     if (!bin) console.log('  (no Chromium here: skipped)');

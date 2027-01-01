@@ -2,9 +2,9 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
-## 2026-12-29
+## 2027-01-01
 
-### Build `2026-12-29aj` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29ah`; it was `2026-12-29ah`, then `ai`, on the branch; not on main) · THE TUTORIAL PLAYED WITH A REAL FINGER: THE COMMANDS TRUE OF THE SCREEN, THE MATCHES END, AND LIKE A CHESS PIECE
+### Build `2027-01-01b` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29ah`; it was `2026-12-29ah`, `ai`, then `aj` on the branch; not on main) · THE TUTORIAL PLAYED WITH A REAL FINGER: THE COMMANDS TRUE OF THE SCREEN, THE MATCHES END, AND LIKE A CHESS PIECE
 - **The owner**, of the tutorial's new words: "I don't think it was just wording. Make sure all the tiles and elements move like the game wants". Played in a real browser with real taps and drags, doing only what the screen said. `FACILITY-CIRCUIT.md` 0.V.
 - **Right as it was:** the walk to the ring, picking your follower, the MOVE drag (the creature lifted, MOVE HERE, the spots lit), the attack and energy drags, UNDO, the tap on the egg, END TURN.
 - **Changed:** the banner always has a command and it is true of the screen: TAP YOUR FOLLOWER while its cards are down (each new round), NOW TAP YOUR OTHER FOLLOWER, NOW TAP END TURN once its order is given, KNOCK OUT THE EGGS in the rounds after the lessons. END TURN with nothing ordered now says FIRST: and what to do (every battle; it did nothing, silently).
@@ -12,6 +12,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **LIKE A CHESS PIECE** (the owner, 2026-12-29: "Give players a little hint or lesson on how to move their player like a chess piece and attack like a chess piece"): battle 1's MOVE and ATTACK lessons now teach it: "Hold your follower and drag it to a glowing spot. It moves like a chess piece!" and "Now drag your follower onto the egg. It attacks, like a chess piece taking another!"; the commands HOLD YOUR FOLLOWER · DRAG IT TO A GLOWING SPOT and DRAG YOUR FOLLOWER ONTO THE EGG. The cards still do the same and the lessons take either; the energy card and the second attack stay lessons of the cards. Tried with a real pointer: both are taken, the attack with no follower picked first. And a lesson's line now goes once what it asks is done (the Crystal's box was a step behind the banner).
 - **THE STAGE'S FURNITURE ON THE FAR SIDE, in every battle** (the owner: "Put those those trees on the opposite side away from viewing the arena"; "Not just tutorial"): the palms and the rest stood all round the field, some in front of the creatures; every piece now stands beyond the field as the camera looks. `BATTLE-STAGE.md` §4d; `battlestage` (a new check in each area). Then ("I just need a few things on the south side of the arena that will not cover up the arena like machines sofas anything that fits"): up to three LOW pieces of the place's own on the near side (a sofa, a machine, a box), none covering the field.
 - **Verified:** `tutorialplay` (new, 5 checks), `circuittutorial` (53); the chess-piece MOVE and attack with a real pointer in battle 1 (`design/tutorial/real-finger/chess-move.png`, `chess-attack.png`). **Not verified:** battle 2 with a real finger; on an iPad.
+
+### Build `2027-01-01a` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29ah`; not on main) · AN ICON FOR THE HOLIDAYS
+- **The owner:** "Can we change the icon for my game [...] for the holidays. I wanna make it the glacier wall glue skaters attack card. I wanna make a square of that little desktop icon."
+- **The game and the home page have a home screen icon:** IGLOO SKATER's GLACIER WALL card, cut square. Neither had one before. Nothing in the game itself changes.
+- **Files:** `img/icon/` (new), `game.html`, `index.html`; `tests/images.js`. Notes and how to take it off: `WEBSITE.md` §5.
+- **Verified:** `images` (the links the same on the three pages, the files square and their size). **Not verified:** on an iPad's home screen.
+
+## 2026-12-29
 
 ### Build `2026-12-29ah` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29ag`; not on main) · A BLOCK THAT STOPS A HIT DRAWS A CARD
 - **The owner:** "is it cool to block? If I get cards or instinct it could be more engaging"; then "no blocking shouldn't give the card immediately only when a successful".
