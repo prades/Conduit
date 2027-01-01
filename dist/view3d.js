@@ -56862,6 +56862,7 @@ const GAMEVIEW = (function () {
         STAGE.floor = { apron: mesh(ap, 0.004, stageMat(L0, true)), field: mesh(fp, 0.008, stageMat(L0)) };
         return STAGE.floor;
     }
+    const STAGE_PALM = { kinds: ['palm1', 'palm2', 'palm0'], size: [1.16, 0.74, 1.0, 1.22, 0.84, 1.08, 0.7], turn: 2.4 };
     function stageSet(S) {
         const key = S.furniture.map(p => p.id + '@' + p.x.toFixed(2) + ',' + p.y.toFixed(2)).join(';');
         let G = STAGE.sets.get(key);
@@ -56870,12 +56871,13 @@ const GAMEVIEW = (function () {
         G = new T.Group();
         G.userData.stageSet = key;
         G.visible = false;
+        let palmN = 0;
         for (const p of S.furniture) {
             const s = stageSolid(p.id), fam = s && PROPS[s.fam];
             if (!fam)
                 continue;
             try {
-                const B = fam.build(s.variant);
+                const palm = /^palm\d$/.test(String(s.variant)), pn = palm ? palmN++ : 0, B = fam.build(palm ? STAGE_PALM.kinds[pn % STAGE_PALM.kinds.length] : s.variant);
                 B.g.traverse(o => { if (o.isSprite)
                     o.visible = false; if (o.isMesh) {
                     o.castShadow = true;
@@ -56886,9 +56888,13 @@ const GAMEVIEW = (function () {
                 const H = new T.Group();
                 H.add(B.g);
                 H.position.set(p.x, GM.liftPx(p.x, p.y) / UPX, p.y);
-                H.rotation.y = p.face;
+                H.rotation.y = palm ? p.face + pn * STAGE_PALM.turn : p.face;
+                if (palm)
+                    H.scale.setScalar(STAGE_PALM.size[pn % STAGE_PALM.size.length]);
                 H.userData.inkGroup = true;
                 H.userData.stagePiece = p.id;
+                if (palm)
+                    H.userData.stagePalm = pn;
                 toonify(H, look.grad);
                 tagInk(H);
                 H.traverse(o => { if (o.isMesh)

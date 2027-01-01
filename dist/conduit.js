@@ -41218,11 +41218,18 @@ function _cbPlanClash(w) {
     return false;
 }
 function cardBattleEndWaits() { const v = CARD_BATTLE.endWaits; return v === true || (v === "uniform" && typeof uniformOn === "function" && uniformOn()); }
+const CARD_BATTLE_END_FIRST = "FIRST: ";
 function cardBattleEndTurn() {
     if (typeof cardSetupYours === "function" && cardSetupYours())
         return cardSetupDone();
-    if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled && !(typeof habitFetchedAny === "function" && habitFetchedAny()) && !_cbSquad().some(cardBattleBlockTired) && _cbSquad().some(f => cardBattleCards(f).some(c => c.ready && !c.hand))))
+    if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you")
         return false;
+    if (!_cb.orders.length && !_cb.guarded && !_cb.kindled && !(typeof habitFetchedAny === "function" && habitFetchedAny()) && !_cbSquad().some(cardBattleBlockTired) && _cbSquad().some(f => cardBattleCards(f).some(c => c.ready && !c.hand))) {
+        const L = typeof circuitTutorialLessonHint === "function" ? circuitTutorialLessonHint() : "";
+        _cb.say = { text: CARD_BATTLE_END_FIRST + (L || "GIVE A FOLLOWER A CARD"), until: _cbF() + 150 };
+        _cbRefresh();
+        return false;
+    }
     {
         const g = typeof circuitTutorialLessonEndGate === "function" ? circuitTutorialLessonEndGate() : null;
         if (g) {
@@ -54506,6 +54513,9 @@ const BATTLE_STAGE = {
     skip: /^(grandstair|cascadewall|river|pool|gate|boss_gate|hazard_|crystal|test_chamber|mech_bay)/,
     bowl: { court: 4.9, step: 0.55, steps: 3, rise: 0.65 },
     under: "#7d8884",
+    far: [0, -38, 38, -19, 19, -57, 57, -74, 74], ends: 20,
+    near: { pieces: 3, at: [146, 214, 180, 120, 240], gap: 1.0, clear: 26, first: ["hexsofaart", "couch", "beanbag", "generator", "console", "computer_desk", "desk", "garage_bench", "cart"],
+        kinds: /^(couch|hexsofaart|beanbag|chair|crate|box_sealed|box_case|box_counter|chest|toolbox|bin|barrel|spool|generator|cart|computer_desk|desk|garage_bench|clinic_table|ward_bed|console|barrier|garage_drums|boulder)$/ },
     slots: [38, 90, 142, 218, 270, 322, 62, 118, 242, 298].map(d => d * Math.PI / 180),
     robot: { at: { right: 5.4, left: 5.1 }, down: 34, clear: { right: [38, 62], left: [38] } },
 };
@@ -54595,36 +54605,66 @@ function battleStageFurniture(look, turn) {
     const clearOfField = (x, y, r) => H.cells.every(h => Math.hypot(h[0] - x, h[1] - y) >= r + 0.5 + BATTLE_STAGE.gap - 1e-6);
     const clearOfOthers = (x, y, r) => out.every(p => Math.hypot(p.x - x, p.y - y) >= p.r + r + 0.2);
     const RS = typeof _ci !== "undefined" && _ci.active ? _bsRobotSide() : null, open = RS ? BATTLE_STAGE.robot.clear[RS.right ? "right" : "left"].map(d => RS.near * d * Math.PI / 180) : [];
-    const slots = BATTLE_STAGE.slots.filter(a => !open.some(q => Math.cos(a - q) > 0.999));
-    let slot = 0;
-    for (const s of order) {
-        if (out.length >= BATTLE_STAGE.pieces || slot >= slots.length)
-            break;
-        const z = size(s), r = Math.hypot(z[0], z[1]) / 2;
-        for (let tries = 0; tries < slots.length - slot; tries++) {
-            const a = slots[slot + tries] + (turn || 0), ux = Math.cos(a), uy = Math.sin(a);
-            let put = null;
-            const d0 = look.bowl ? BATTLE_STAGE.bowl.court + (BATTLE_STAGE.bowl.steps - 1) * BATTLE_STAGE.bowl.step + 0.1 + r * 0.6 : BATTLE_STAGE.fieldR + BATTLE_STAGE.gap + r * 0.6;
-            for (let d = d0; d <= 9; d += 0.25) {
-                const x = c[0] + ux * d, y = c[1] + uy * d;
-                if (x - r < bx0 || x + r > bx1 || y - r < by0 || y + r > by1)
-                    break;
-                if (clearOfField(x, y, r) && clearOfOthers(x, y, r)) {
-                    put = [x, y];
-                    break;
+    const CS = typeof _cbCamDir === "function" && typeof _cb !== "undefined" && _cb.lay ? _bsRobotSide() : null, away = CS ? _cbCamDir(_cb.lay) + (CS.right ? Math.PI : 0) : null;
+    const slots = away !== null ? BATTLE_STAGE.far.map(d => away + d * Math.PI / 180 - (turn || 0)).filter(a => Math.abs(Math.cos(a)) < Math.cos(BATTLE_STAGE.ends * Math.PI / 180))
+        : BATTLE_STAGE.slots.filter(a => !open.some(q => Math.cos(a - q) > 0.999));
+    const fill = (order, slots, most, gap, near) => {
+        let slot = 0, n = 0;
+        for (const s of order) {
+            if (n >= most || slot >= slots.length)
+                break;
+            const z = size(s), r = Math.hypot(z[0], z[1]) / 2;
+            for (let tries = 0; tries < slots.length - slot; tries++) {
+                const a = slots[slot + tries] + (turn || 0), ux = Math.cos(a), uy = Math.sin(a);
+                let put = null;
+                const d0 = look.bowl ? BATTLE_STAGE.bowl.court + (BATTLE_STAGE.bowl.steps - 1) * BATTLE_STAGE.bowl.step + 0.1 + r * 0.6 : BATTLE_STAGE.fieldR + gap + r * 0.6;
+                for (let d = d0; d <= 9; d += 0.25) {
+                    const x = c[0] + ux * d, y = c[1] + uy * d;
+                    if (x - r < bx0 || x + r > bx1 || y - r < by0 || y + r > by1)
+                        break;
+                    if (clearOfField(x, y, r) && clearOfOthers(x, y, r)) {
+                        put = [x, y];
+                        break;
+                    }
                 }
+                if (!put)
+                    continue;
+                if (tries) {
+                    const t = slots[slot + tries];
+                    slots.splice(slot + tries, 1);
+                    slots.splice(slot, 0, t);
+                }
+                out.push(Object.assign({ id: s.id, kind: s.kind, x: put[0], y: put[1], face: Math.atan2(c[0] - put[0], c[1] - put[1]), r }, near ? { near: true } : null));
+                slot++;
+                n++;
+                break;
             }
-            if (!put)
-                continue;
-            if (tries) {
-                const t = slots[slot + tries];
-                slots.splice(slot + tries, 1);
-                slots.splice(slot, 0, t);
-            }
-            out.push({ id: s.id, kind: s.kind, x: put[0], y: put[1], face: Math.atan2(c[0] - put[0], c[1] - put[1]), r });
-            slot++;
-            break;
         }
+    };
+    fill(order, slots, BATTLE_STAGE.pieces, BATTLE_STAGE.gap, false);
+    if (away !== null && BATTLE_STAGE.near.pieces > 0) {
+        const N = BATTLE_STAGE.near, low = s => N.kinds.test(s.kind) && !s.mast && !out.some(p => p.id === s.id), rad = d => d * Math.PI / 180;
+        const byId = (a, b) => String(a.id) < String(b.id) ? -1 : 1, lows = pool.filter(low).sort(byId);
+        if (polys)
+            for (const s of (F.solids || []).filter(s => { if (!s || s.room !== look.room || !s.kind || BATTLE_STAGE.skip.test(s.kind))
+                return false; const m = mid(s), z = size(s); return !!m && Math.max(z[0], z[1]) <= BATTLE_STAGE.big && low(s); }).sort(byId))
+                if (lows.indexOf(s) < 0)
+                    lows.push(s);
+        const kinds = new Map();
+        for (const s of lows) {
+            if (!kinds.has(s.kind))
+                kinds.set(s.kind, []);
+            kinds.get(s.kind).push(s);
+        }
+        const rank = k => { const i = N.first.indexOf(k); return i < 0 ? N.first.length : i; }, ll = [...kinds.entries()].sort((a, b) => rank(a[0]) - rank(b[0])).map(e => e[1]);
+        const lorder = [];
+        for (let i = 0; lorder.length < N.pieces * 3 && ll.some(l => l.length > i); i++)
+            for (const l of ll)
+                if (l[i])
+                    lorder.push(l[i]);
+        const bot = CS && typeof _ci !== "undefined" && _ci.active ? (CS.right ? CS.near * rad(BATTLE_STAGE.robot.down) : 0) : null;
+        const nslots = N.at.map(d => away + rad(d) - (turn || 0)).filter(a => Math.abs(Math.cos(a)) < Math.cos(rad(BATTLE_STAGE.ends)) && (bot === null || Math.cos(a - bot) < Math.cos(rad(N.clear))));
+        fill(lorder, nslots, N.pieces, N.gap, true);
     }
     return out;
 }
@@ -79580,12 +79620,12 @@ const CIRCUIT_TUTORIAL = {
         lines: {
             pick: "Tap your follower!",
             card: "This is its card. The top bar is its health. The bottom bar is its energy.",
-            move: "Drag the MOVE card to a glowing spot. Get close to the egg. Then tap END TURN.",
-            attack: "Now drag {BASIC} onto the egg. That is an attack! Each follower does one thing a turn.",
+            move: "Hold your follower and drag it to a glowing spot. It moves like a chess piece! Get close to the egg.",
+            attack: "Now drag your follower onto the egg. It attacks, like a chess piece taking another! Each follower does one thing a turn.",
             energy: "See the ENERGY card in your hand? Drag it onto your follower.",
             energyThen: "Its energy bar filled up! Now drag {SECOND} onto the egg.",
             energyThenFree: "It has energy now! Time for a big attack. Drag {SECOND} onto the egg.",
-            undoMove: "Now drag MOVE to go back one spot.",
+            undoMove: "Now drag your follower back one spot.",
             undoTake: "Oops! That was a bad move. Tap UNDO to take it back.",
             undoDone: "All fixed! UNDO takes back what you did. It works until you tap END TURN. Now hit the egg!",
             free: "You can move, attack, use energy and undo. Now win the battle!",
@@ -79599,7 +79639,7 @@ const CIRCUIT_TUTORIAL = {
             instinct: "Move up and attack to grow your Instinct. More Instinct gives you more cards!",
             finish: "Now win the battle! Knock out the eggs!",
         },
-        hints: { pick: "TAP YOUR FOLLOWER", move: "DRAG MOVE TO A GLOWING SPOT · THEN TAP END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE TO A GLOWING SPOT", undo: "TAP UNDO", tap: "TAP THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "DRAG {SECOND} ONTO THE EGG",
+        hints: { pick: "TAP YOUR FOLLOWER", pickOne: "TAP A FOLLOWER", pickNext: "NOW TAP YOUR OTHER FOLLOWER", end: "NOW TAP END TURN", move: "HOLD YOUR FOLLOWER · DRAG IT TO A GLOWING SPOT", attack: "DRAG YOUR FOLLOWER ONTO THE EGG", undoMove: "DRAG YOUR FOLLOWER BACK ONE SPOT", undo: "TAP UNDO", tap: "TAP THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "DRAG {SECOND} ONTO THE EGG",
             plan: "GIVE EACH FOLLOWER A CARD · THEN TAP END TURN", wait: "GIVE EACH FOLLOWER A CARD",
             lent: "DRAG JAB ONTO A FOLLOWER", sets: "TAP A WORD ABOVE YOUR CARDS", bank: "DRAG AN ENERGY CARD ONTO YOUR BANK", dice: "TAP YOUR FOLLOWER'S CARD · THEN TAP DIE",
             finish: "KNOCK OUT THE EGGS" },
@@ -80591,7 +80631,32 @@ function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, uid: (_ct.p
 function _ctLX() { return CIRCUIT_TUTORIAL.lessons; }
 function circuitTutorialLesson() { const L = _ct.lesson; return L ? { match: L.match, step: L.step, round: L.round, evolved: L.evolved || 0, done: L.done.slice(), released: !!L.released, hint: L.hint, beeps: L.beeps.slice(), goal: L.cur || null, passed: (L.passed || []).slice() } : null; }
 function circuitTutorialLessonHint() { const L = _ct.lesson; if (L && L.want === "undo" && typeof _cb !== "undefined" && _cb.orders && !_cb.orders.some(o => o && o.kind === "walk"))
-    _ctLUndone(); return L ? L.hint : ""; }
+    _ctLUndone(); return L ? _ctLShown(L) : ""; }
+const _CTL_CARDS = { energyThen: 1, plan: 1, wait: 1 }, _CTL_ORDER = { "": 1, move: 1, attack: 1, energyThen: 1, finish: 1, plan: 1, wait: 1 };
+function _ctLShown(L) {
+    const h = L.hint, X = _ctLX().hints, k = h ? L.hk || "?" : "";
+    try {
+        if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.turn || _cb.turn.who !== "you" || _cb.playing)
+            return h;
+        if (L.want === "undo" || L.want === "pick" || L.tap)
+            return h;
+        const sq = _ctLSquad();
+        if (!sq.length)
+            return h;
+        const set = f => (_cb.orders || []).some(o => o && o.f === f) || (typeof _cbSpent === "function" && _cbSpent(f));
+        if (_CTL_ORDER[k] && sq.every(set))
+            return X.end;
+        const pk = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF : null, picked = !!pk && pk.isFollower === true && sq.indexOf(pk) >= 0;
+        if (_CTL_CARDS[k] && !picked && typeof uniformOn === "function" && uniformOn())
+            return sq.length > 1 ? X.pickOne : X.pick;
+        if (_CTL_CARDS[k] && picked && set(pk) && sq.some(f => !set(f)) && typeof uniformOn === "function" && uniformOn())
+            return X.pickNext;
+        if (!h)
+            return X.finish;
+    }
+    catch (e) { }
+    return h;
+}
 function _ctLUndoOn() { return typeof cardBattleUndo === "function" && typeof uniformOn === "function" && uniformOn(); }
 function _ctLUndone() { const L = _ct.lesson; if (!L || L.step !== "undo" || L.want !== "undo")
     return; _ctLDone("undo"); _ctLSay("undoDone", null, true); _ctLHint("attack"); L.want = _ctLCan("basic") || _ctLCan("move") ? "hit" : null; if (!L.want)
@@ -80609,7 +80674,7 @@ function _ctBeep(k) { const r = _ctLRobot(), t = _ctLX().beeps[k]; if (_ct.lesso
 function _ctLSay(k, f, now, group) { const t = _ctLFill(_ctLX().lines[k], f); if (typeof dialogueSay === "function")
     dialogueSay("crystal", t, { key: "ctut:lesson:" + k + ":" + (_ct.lesson ? _ct.lesson.round : 0), group: group || "ctut:lesson", now: !!now }); return t; }
 function _ctLHint(k, f) { const L = _ct.lesson; if (!L)
-    return; L.hint = k ? _ctLFill(_ctLX().hints[k], f) : ""; }
+    return; L.hk = k || ""; L.hint = k ? _ctLFill(_ctLX().hints[k], f) : ""; }
 function circuitTutorialLessonBegin(robotId) {
     const M = _ctMatch(_ct.beat);
     if (!M || M.robot !== robotId) {
@@ -80782,6 +80847,7 @@ function circuitTutorialLessonRound() {
     let step = _ctLNext(L);
     L.step = step;
     if (L.match === "carrier") {
+        _ctLQuiet();
         if (step === "undo" && !(_ctLCan("walk") && (_ctLCan("basic") || _ctLCan("move")))) {
             (L.skip = L.skip || []).push("undo");
             step = L.step = _ctLNext(L);
@@ -80987,13 +81053,17 @@ function circuitTutorialLessonOrdered(f, kind, id) {
         _ctLDone("move");
         L.want = null;
         _ctLHint("");
+        _ctLQuiet();
     }
     else if (L.want === "basic" && kind === "basic") {
         _ctLDone("attack");
         L.want = null;
         _ctLHint("");
+        _ctLQuiet();
     }
 }
+function _ctLQuiet() { if (typeof dialogueDismiss === "function")
+    dialogueDismiss("ctut:lesson"); }
 function circuitTutorialLessonAttached(el, f) {
     const L = _ct.lesson;
     if (!L || L.want !== "attach" || L.attached)
@@ -81009,7 +81079,11 @@ function circuitTutorialLessonAttached(el, f) {
 }
 function circuitTutorialSpare(t, dmg) {
     const L = _ct.lesson;
-    if (!L || !t || !(dmg > 0) || typeof _cb === "undefined" || _cb.phase !== "on" || !(t.health > 0) || dmg < t.health)
+    if (!L || !t || !(dmg > 0) || typeof _cb === "undefined" || _cb.phase !== "on" || !(t.health > 0))
+        return dmg;
+    if (t.isRival && L.released && _cb.foes.indexOf(t) >= 0)
+        return Math.max(dmg, t.health);
+    if (dmg < t.health)
         return dmg;
     if (t.isFollower && t.team === "green" && _cb.squad && _cb.squad.indexOf(t) >= 0)
         return Math.max(0, t.health - 1);
