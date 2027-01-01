@@ -86704,7 +86704,7 @@ const SNARE = {
     feel: 2,
     taut: 46,
     bet: { top: 6 },
-    sand: [["palm", -1.2, 3], ["palm", 1.2, -3], ["rock", 0.9, 1.35], ["rock", -0.9, -1.35]],
+    sand: [["palm", -2.5, 2.6], ["palm", 1.2, 3], ["rock", -0.9, 1.35], ["rock", 0.9, -1.35]],
     col: "#e7b45a",
 };
 const _sn = { on: false, wires: [], sand: [], hooks: [], fx: [], ang: 0, a0: 0, dir: 1, f0: 0, offAt: 0, said: false, bet: null, night: null };
@@ -86737,8 +86737,9 @@ function snareBegin() {
     _sn.sand = [];
     _sn.hooks = [];
     _sn.fx = [];
-    for (const [k, al, ac] of SNARE.sand) {
-        const h = near(c[0] + L.ux * al + px * ac, c[1] + L.uy * al + py * ac, q => start.has(_snKey(q)) || _sn.sand.some(s => _snKey(s.hex) === _snKey(q) || Math.hypot(s.hex[0] - q[0], s.hex[1] - q[1]) < 1.05));
+    const away = typeof _cbCamDir === "function" ? _cbCamDir(L) + Math.PI : 0, far = px * Math.cos(away) + py * Math.sin(away) < 0 ? -1 : 1;
+    for (const [k, al, a1] of SNARE.sand) {
+        const ac = a1 * far, h = near(c[0] + L.ux * al + px * ac, c[1] + L.uy * al + py * ac, q => start.has(_snKey(q)) || _sn.sand.some(s => _snKey(s.hex) === _snKey(q) || Math.hypot(s.hex[0] - q[0], s.hex[1] - q[1]) < 1.05));
         if (h)
             _sn.sand.push({ k, hex: [h[0], h[1]] });
     }

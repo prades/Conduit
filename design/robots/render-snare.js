@@ -7,7 +7,7 @@ const [OUTDIR, KARG, ONLY] = process.argv.slice(2), K = +KARG || 4, REPO = path.
 const rd = f => fs.readFileSync(path.join(REPO, f), 'utf8');
 const PX = 60 / Math.sin(Math.PI / 4), UH = PX * Math.cos(Math.asin(0.5));
 const SHOTS = ONLY === 'game' ? [['wedge', 'THE DRAFT'], ['game', 'IN THE GAME'], ['beaten', 'BEATEN THREE TIMES']] : [['surplus', 'A \u00b7 THE SURPLUS TANK'], ['wedge', 'B \u00b7 THE WEDGE'], ['sergeant', 'C \u00b7 THE SERGEANT']].filter(p => !ONLY || ONLY === 'portrait' || p[0] === ONLY);
-const SHEET = { file: ONLY ? 'snare-' + ONLY + '.png' : 'snare-drafts.png', title: 'SNARE, the trapper: three bodies to pick from', shots: SHOTS };
+const SHEET = { file: ONLY ? 'snare-' + ONLY + '.png' : 'snare-drafts.png', title: ONLY === 'game' ? 'SNARE, the trapper: the draft picked, and as built' : 'SNARE, the trapper: three bodies to pick from', shots: SHOTS };
 const page = `<!doctype html><html><body style="margin:0;background:#10151d"><script src="three.min.js"></script><script>
 window.__render = async function (SHEETS, PX0, UH0, K) {
   const PX = PX0, UH = UH0;

@@ -23,8 +23,9 @@ const SNARE = {
     feel: 2,                        // hexes DUST FEELER feels a wire within
     taut: 46,                       // frames the wire is seen pulled tight as it springs
     bet: { top: 6 },                // the stake is drawn from this many of a side's dearest cards
-    // the palms and rocks: [hexes along the battle's line, hexes across it] from the middle, each with its mirror image, so neither side has the better ground
-    sand: [["palm", -1.2, 3], ["palm", 1.2, -3], ["rock", 0.9, 1.35], ["rock", -0.9, -1.35]],
+    // the palms and rocks: [hexes along the battle's line, hexes across it, away from the camera] from the middle. BOTH PALMS ON THE FAR SIDE, by the water, one on each side's half (the owner, 2027-01-01, of the one that stood on
+    // the near side, over the creatures: "Move this tree and that looks really good"); each rock has its mirror image, so neither side has the better ground
+    sand: [["palm", -2.5, 2.6], ["palm", 1.2, 3], ["rock", -0.9, 1.35], ["rock", 0.9, -1.35]],
     col: "#e7b45a",
 };
 const _sn = { on: false, wires: [], sand: [], hooks: [], fx: [], ang: 0, a0: 0, dir: 1, f0: 0, offAt: 0, said: false, bet: null, night: null };
@@ -42,7 +43,8 @@ function snareBegin() {
     const H = battleStageHexes(), L = _cb.lay, c = H.centre, px = -L.uy, py = L.ux, start = new Set([..._cb.slots].map(([, s]) => cardHexKey(s.x, s.y)));
     const cells = H.cells, near = (x, y, no) => { let b = null, bd = Infinity; for (const h of cells) { if (no(h)) continue; const d = Math.hypot(h[0] - x, h[1] - y); if (d < bd) { bd = d; b = h; } } return b; };
     _sn.on = true; _sn.f0 = _snF(); _sn.offAt = 0; _sn.said = false; _sn.wires = []; _sn.sand = []; _sn.hooks = []; _sn.fx = [];
-    for (const [k, al, ac] of SNARE.sand) { const h = near(c[0] + L.ux * al + px * ac, c[1] + L.uy * al + py * ac, q => start.has(_snKey(q)) || _sn.sand.some(s => _snKey(s.hex) === _snKey(q) || Math.hypot(s.hex[0] - q[0], s.hex[1] - q[1]) < 1.05)); if (h) _sn.sand.push({ k, hex: [h[0], h[1]] }); }
+    const away = typeof _cbCamDir === "function" ? _cbCamDir(L) + Math.PI : 0, far = px * Math.cos(away) + py * Math.sin(away) < 0 ? -1 : 1;   // (the way the camera looks: js/battlestage.js `_bs.away`)
+    for (const [k, al, a1] of SNARE.sand) { const ac = a1 * far, h = near(c[0] + L.ux * al + px * ac, c[1] + L.uy * al + py * ac, q => start.has(_snKey(q)) || _sn.sand.some(s => _snKey(s.hex) === _snKey(q) || Math.hypot(s.hex[0] - q[0], s.hex[1] - q[1]) < 1.05)); if (h) _sn.sand.push({ k, hex: [h[0], h[1]] }); }
     if (typeof _tsZone === "function" && _sn.sand.length) _tsZone("wall", _sn.sand.map(s => s.hex), null, Infinity, { solid: true, hp: new Map() });   // (as a wall is: js/techsecond.js; never struck down, never drawn as ice)
     const taken = new Set(_sn.sand.map(s => _snKey(s.hex))), pool = cells.filter(h => !start.has(_snKey(h)) && !taken.has(_snKey(h)) && Math.abs((h[0] - c[0]) * L.ux + (h[1] - c[1]) * L.uy) <= SNARE.band && Math.abs((h[0] - c[0]) * px + (h[1] - c[1]) * py) <= SNARE.wide);
     while (_sn.wires.length < SNARE.wires && pool.length) { const h = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; if (_sn.wires.some(w => Math.hypot(w.hex[0] - h[0], w.hex[1] - h[1]) < SNARE.apart - 0.05)) continue; _sn.wires.push({ hex: [h[0], h[1]], sprung: null, felt: false }); }
