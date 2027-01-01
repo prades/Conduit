@@ -1,0 +1,10 @@
+# Each element's own dynamic, on the screen: drafts (2027-01-01)
+
+The owner: "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI". **Proposed: nothing of it is in the game.**
+
+- `1-cards-fill-up.jpg`: the real card of each element whose worth grows with a number the battle already keeps, its picture filling with the element's own material behind the product, and what it is worth now.
+- `2-where-it-lives.jpg`: three places on the same real battle: A in the card, B a gauge on a creature's open card, C a row over the hand.
+- `3-the-moments.mp4`: what is seen as each element does its thing (BURN, DUMP, RECYCLE, DRAW, ON ICE, SAVE, TRADE, PUT BACK, DIG, PILE UP, FORGE).
+- `materials.js` draws the eleven materials and the gauge; `moments.js` the eleven moments, over a card's picture (it reads `materials.js`).
+
+The materials, the numbers shown (examples) and the words are the agent's. The rules are `docs/CARD-REDESIGN.md` §6, unchanged.
