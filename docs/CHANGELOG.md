@@ -8,8 +8,8 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner:** "I want it to be where you play your cards on the creatures and then [...] you can see the cards were played on those creatures and then whenever they attack those cards are revealed"; "maybe like a digital tile under them". Then "Interview me about the new idea": three rounds, `INSTINCT-BATTLES.md` §9.54.
 - **Built, step 1:** a glowing circuit hex under any creature with a card on its attack or block: cyan under yours, red under the robot's, no count, no name. The robot's show while you plan; each goes dark as its cards are told. No rule changed.
 - **Decided, not built:** SETUP with as many cards as you can pay for, the sides in turn; eight more cards playable in SETUP or planning (a turn's card still a turn); a block's card held back till the first hit. Dropped by the owner: cards played while the fight plays out.
-- **The full run on `2027-01-01t` as pushed:** its result is in the next entry's handoff.
-- **Verified:** `cardtiles` (4 checks, new). **Not verified:** on an iPad.
+- **The full run on `2027-01-01t` as pushed** (200 suites, 36.3 min, run while browser scripts and other suites ran beside it): 3 failing, `clinic`, `blossom` and `draw`, one check each; each passes alone on the same files (18, 11 and 17 checks; `draw` twice): the load's, not the build's.
+- **Verified:** `cardtiles` (4 checks, new), `bundle`, `globals`, `loadorder`, `effects`; seen in a real browser in a battle, a tile under one of yours and one under the robot's form (`design/battle/card-tiles/tiles-both-sides.png`, the cards put on them by the script). **Not verified:** on an iPad; a robot's own cards lighting its tile in a played battle (in that picture the robot had picked none).
 
 ### Build `2027-01-01t` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01s`; it was `2027-01-01q`, then `r` on the branch; on main on the owner's "Push", 2027-01-01) · THE WAY TO GRAVEL, SETUP MADE PLAIN
 - **The owner:** "Gravel needs yo be accessible thermite borrower doesn't work".

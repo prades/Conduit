@@ -51220,7 +51220,7 @@ function cardSetupWords(T) {
 }
 ;
 /* js/cardtiles.js */
-const CARD_TILE = { you: "#3ff5ff", foe: "#ff5a6a", dark: "#06283a", fill: 0.15, glow: 0.26, rim: 0.9, run: 90 };
+const CARD_TILE = { you: "#3ff5ff", foe: "#ff5a6a", dark: "#06283a", fill: 0.26, glow: 0.36, rim: 0.95, run: 90 };
 _cb.tileSeen = null;
 function cardTileOn(u) {
     if (!u || typeof _cb === "undefined" || _cb.phase !== "on" || u.dead)
@@ -51299,7 +51299,7 @@ function cardTileDraw(V) {
         ctx.strokeStyle = col;
         ctx.lineWidth = Math.max(1.5, R * 0.04);
         ctx.stroke();
-        const w = Math.max(1.2, R * 0.03), nd = Math.max(1.6, R * 0.05), run = (f0 % K.run) / K.run;
+        const w = Math.max(1.6, R * 0.05), nd = Math.max(2.4, R * 0.085), run = (f0 % K.run) / K.run;
         for (let i = 0; i < 6; i++) {
             const a = at(0.9, i), b = at(i % 2 ? 0.62 : 0.5, i), m = at(i % 2 ? 0.62 : 0.5, i + 1), c = [(b[0] + m[0]) / 2, (b[1] + m[1]) / 2];
             ctx.globalAlpha = 0.5;

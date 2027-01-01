@@ -11,7 +11,7 @@
 // block's cards are told (its plan's own lists empty then); yours as your follower's turn comes in the play-out, or, for a block's card, as its block comes down. Nothing of the rules changes.
 // NOT BUILT, SAID PLAINLY: a block's card of yours is not yet held back till the first hit lands (its block is up from the moment it is laid, as before), and a robot's block cards are told when its
 // block is, as before. The colours, the pattern and every number are the agent's, PROVISIONAL.
-const CARD_TILE = { you: "#3ff5ff", foe: "#ff5a6a", dark: "#06283a", fill: 0.15, glow: 0.26, rim: 0.9, run: 90 };   // (run: frames for the light to run once along its traces)
+const CARD_TILE = { you: "#3ff5ff", foe: "#ff5a6a", dark: "#06283a", fill: 0.26, glow: 0.36, rim: 0.95, run: 90 };   // (run: frames for the light to run once along its traces)
 _cb.tileSeen = null;   // { round, set: the followers of yours whose turn has come in this round's play-out }
 // the side whose tile is lit under u now: "you", "foe", or null
 function cardTileOn(u) {
@@ -48,7 +48,7 @@ function cardTileDraw(V) {
         ctx.globalAlpha = K.glow * pul; ctx.strokeStyle = col; ctx.lineWidth = Math.max(5, R * 0.2); ctx.stroke();   // (a wide faint stroke for its glow: no blurred shadow, too dear on an old iPad)
         ctx.globalAlpha = 0.55; ctx.strokeStyle = K.dark; ctx.lineWidth = Math.max(2.5, R * 0.07); ctx.stroke(); ctx.globalAlpha = K.rim * pul; ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, R * 0.04); ctx.stroke();   // (its rim, dark under bright: it reads on a pale floor)
         // THE CIRCUIT: a trace in from each corner, a square turn, a node at its end; a light runs along each in turn
-        const w = Math.max(1.2, R * 0.03), nd = Math.max(1.6, R * 0.05), run = (f0 % K.run) / K.run;
+        const w = Math.max(1.6, R * 0.05), nd = Math.max(2.4, R * 0.085), run = (f0 % K.run) / K.run;
         for (let i = 0; i < 6; i++) {
             const a = at(0.9, i), b = at(i % 2 ? 0.62 : 0.5, i), m = at(i % 2 ? 0.62 : 0.5, i + 1), c = [(b[0] + m[0]) / 2, (b[1] + m[1]) / 2];
             ctx.globalAlpha = 0.5; ctx.strokeStyle = K.dark; ctx.lineWidth = w * 2.2; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.stroke();
