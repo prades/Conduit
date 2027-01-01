@@ -114,6 +114,8 @@ const CIRCUIT_TALK = {
                 heavy_blow: "HEAVY BLOW. A harder stroke, and thou art shoved a hex. Pray, mind the furniture.",
                 finish: "FINISH. Thou art under a third of thy health: a double stroke. Yield! No? Very well.",
                 raw_power: "RAW POWER. Half again the damage, and naught else. Honest work, honestly done.",
+                pierce: "PIERCE. Raise thy guard, by all means: the point goeth through it, and leaveth thee SLOWED. A slow foe is half pinned already.",
+                tremor_step: "TREMOR STEP. The ground biddeth thee tarry: thou art SLOWED. Stay there, pray, whilst my companion taketh his aim.",
                 hammered_in: "HAMMERED IN. Two cards of my hand, beaten into PLATES upon him. Each PLATE turneth aside some of every blow, all battle long. I never throw a thing away.",
                 layered_steel: "LAYERED STEEL. Each blow this block taketh forgeth another PLATE upon it. Strike on! Thou art my blacksmith.",
                 brace: "BRACE. This block standeth until the end of next round. I have nowhere else to be.",

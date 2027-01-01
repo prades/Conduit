@@ -89,7 +89,7 @@ function facilityPortalTick() {
     if (!_fp || !_fp.portals || !_fp.portals.length) return;
     const P = _fp.portal, f = typeof frame !== "undefined" ? frame : 0;
     if (P.phase === "idle") {
-        if (f >= _fp.portalCool) { const p = facilityPortalAt(player.x, player.y); if (p && !facilityPortalShut(p)) facilityPortalStart(p); }
+        if (f >= _fp.portalCool) { const p = facilityPortalAt(player.x, player.y); if (p && !facilityPortalShut(p) && !(typeof leagueLastCall === "function" && leagueLastCall(p))) facilityPortalStart(p); }   // (LAST CALL: on a no to Side Quest, he asks before you leave The Underground, js/league.js)
     } else if (P.phase === "out") { if (f - P.t0 >= FP_PORTAL.out) { _pMove(); P.phase = "hold"; P.t0 = f; } }
     else if (P.phase === "hold") { if (f - P.t0 >= FP_PORTAL.hold) { P.phase = "in"; P.t0 = f; } }
     else if (P.phase === "in") { if (f - P.t0 >= FP_PORTAL.in) { P.phase = "idle"; P.from = P.to = null; } }

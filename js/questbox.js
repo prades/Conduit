@@ -31,6 +31,7 @@ function questBoxSections() {
         const steps = QUEST_STEPS[id], cur = Math.min(steps.length, questStepIndex(id)), P = typeof QUEST_PURIFY !== "undefined" && QUEST_PURIFY.id === id ? QUEST_PURIFY : { title: String(id).toUpperCase(), col: "#8cff5a" };
         out.push({ id, title: P.title + "  ·  " + cur + "/" + steps.length, col: P.col, steps: steps.map((s, i) => ({ mark: mark(i, cur), text: s.title })) });
     }
+    { const lg = typeof leagueSection === "function" ? leagueSection() : null; if (lg) out.push(lg); }   // (SIDE QUEST's three drains: js/league.js)
     return out;
 }
 // one layout for the drawing and the taps (as SETTINGS does: js/settings.js _spLayout)

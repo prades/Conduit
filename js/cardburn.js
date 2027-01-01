@@ -258,7 +258,7 @@ function cardIceTake(at) {   // yours, tapped: back in the hand (at: which of th
 }
 function cardIceUndoLive(u) { const c = u.rec, on = cardIceList(_cb).indexOf(c) >= 0; return u.k === "iced" ? on : !on && cardIceN(_cb) < cardIceCap(_cb) && _cwHandOf(_cb, c.kind).indexOf(c.id) >= 0 && (c.kind === "energy" || cardThaw(_cb, c.id)); }
 function cardIceUndo(u) {
-    if (!cardIceUndoLive(u)) return false; const c = u.rec; if (u.k === "iced") { cardIceBack(_cb, c); _cb.ashPick = u.P; return true; }   // (the offer stands again: another may be picked)
+    if (!cardIceUndoLive(u)) return false; const c = u.rec; if (u.k === "iced") { cardIceBack(_cb, c); _cb.ashPick = u.P; if (typeof freezeBack === "function") freezeBack(c); return true; }   // (the offer stands again: another may be picked)
     const L = _cwHandOf(_cb, c.kind); L.splice(L.lastIndexOf(c.id), 1); if (c.kind !== "energy") _cwThawAdd(_cb, c.id, -1); _cwIceAdd(_cb, c); return true;
 }
 function cardIceRefund(r) { const P = _cb.ashPick, c = cardIceList(_cb).find(x => x.keep === r); if (P && P.ice && P.keep === r) _cb.ashPick = null; if (c) { cardIceBack(_cb, c); return true; } return false; }   // (COLD CASE taken back: js/cardbattle.js cardBattleTcRefund)

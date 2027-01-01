@@ -90,8 +90,15 @@ const SHAPES = [
   // THE CASINO (the owner, 2026-12-18: "beginning adding a casino in the room directly to the left of the main entrance"; asked which room, "A: Northwest Gallery"; asked how it fits, "Grow the
   // room north"): the gallery, a storey up off the north walkway by its flight, grown north into the empty ground above it, about 15 tiles by 9. Its new shape is the agent's, provisional.
   // (It was [[1.5, 12.2], [3, 10.8], [13.5, 10.8], [16.2, 12.6], [29.5, 12.6], [29.5, 13.4], [1.5, 13.4]]: three tiles deep.)
-  { id: 'nw_gallery', lvl: 3, kind: 'floor', p: [[1.5, 13.4], [1.5, 6], [3, 4.5], [14, 4.5], [16, 6], [16, 12.6], [29.5, 12.6], [29.5, 13.4]] },
-  { id: 'nw_wing', lvl: 3, kind: 'floor', p: [[23.6, 4], [25.2, 2.5], [32.6, 2.5], [34.2, 4], [34.2, 5.4], [34.9, 5.9], [34.9, 7.9], [34.4, 9.6], [34.4, 13], [31, 13], [31, 11], [29.5, 11], [29.5, 11.5], [28.5, 11.5], [28.5, 12.6], [26.5, 12.6], [26.5, 11.5], [25, 11.5], [23.6, 11]] },
+  // (Its ledge east along the walkway, a tile deep, went only to the secret door of the room beside it: gone with that door, 2027-01-01, GRAFT's garden below.)
+  { id: 'nw_gallery', lvl: 3, kind: 'floor', p: [[1.5, 13.4], [1.5, 6], [3, 4.5], [14, 4.5], [16, 6], [16, 13.4]] },
+  // GRAFT'S GARDEN (the owner, 2027-01-01: "You should have the room right next to the casino and we should have that room accessible because it's currently not accessible and it should be open. It
+  // should be like a mall corner where like it has an open floor and everybody anybody could just step right into is lavish underground garden"): the Northwest Wing, which was shut behind a secret
+  // door a storey up, is down at the main tunnel's height and open along its whole east side (the Central Channel's walkway) and its south (the West Channel's): no wall, no door, no step at the corner;
+  // off the tunnel's middle stretch, a flight higher, wide steps come down into it right where THE BRIDGE lands. Grown west towards the Casino. Its shape and height are the agent's, provisional. A
+  // planter (graft_planter) stands between the steps and the corner, where the walkway's own flight runs, whose height the garden's floor does not share.
+  // (It was [[23.6, 4], [25.2, 2.5], [32.6, 2.5], [34.2, 4], [34.2, 5.4], [34.9, 5.9], [34.9, 7.9], [34.4, 9.6], [34.4, 13], [31, 13], [31, 11], [29.5, 11], [29.5, 11.5], [28.5, 11.5], [28.5, 12.6], [26.5, 12.6], [26.5, 11.5], [25, 11.5], [23.6, 11]] at lvl 3.)
+  { id: 'nw_wing', lvl: 0, kind: 'floor', p: [[19.5, 4.5], [21.5, 2.5], [35.5, 2.5], [35.5, 13.5], [19.5, 13.5]] },
   { id: 'west_cell', lvl: -1, kind: 'floor', p: [[2.5, 25.4], [3.5, 24.4], [11.5, 24.4], [11.5, 30.5], [14, 30.5], [14, 33], [9, 33], [9, 26.5], [3.5, 26.5], [2.5, 26]] },   // (its passage to the West Hall one width, 2.5 tiles, square-cornered: as traced it was too thin to walk)
   { id: 'hall_stair', lvl: 2, kind: 'walk', p: [[14.5, 24.4], [16.5, 24.4], [16.5, 29.5], [14.5, 29.5]] },
   { id: 'west_hall', lvl: -1, kind: 'floor', p: [[14, 30.5], [15, 29.5], [27, 29.5], [27.5, 30], [27.5, 34], [26, 35.5], [15, 35.5], [14, 34.5]] },
@@ -163,7 +170,17 @@ const VALVES = [   // (THE KIT'S PIECES, placed: the owner, 2026-11-22, of the f
   { id: 'valve_pool', room: 'drain_walk', kind: 'sluice_switch', r: [59.5, 32.5, 60.5, 33.5], note: 'the pool room culvert\'s button, on its north wall' },
   { id: 'valve_drain', room: 'drain_walk', kind: 'drain_valve_turned', r: [57.5, 32.5, 58.5, 33.5], note: 'the drain, on the pool room\'s west wall' },
   { id: 'rubble_east', room: 'er_approach', kind: 'rubble_heap', r: [52.5, 26.5, 53.5, 28.5], note: 'the rubble in the way to East Rubble' },
-  { id: 'secret_nw', room: 'nw_wing', kind: 'secret_door', r: [26.5, 11.5, 28.5, 12.5], note: 'the secret door into the Northwest Wing, from its gallery' },
+  // (THE SECRET DOOR into the Northwest Wing, secret_nw, gone 2027-01-01: that room is GRAFT's garden, open to the walkways)
+  // GRAFT'S GARDEN AND HIS GREENHOUSE LAB (the owner, 2027-01-01, above at nw_wing; the lab's look their round 1 of 2026-12-19: a greenhouse, and the old purification console rewired). Its models:
+  // design/props/models/graftlab.js. All of it stands at the two walls or well inside, so both open sides are floor from end to end. Where each stands is the agent's, provisional.
+  { id: 'graft_tree', room: 'nw_wing', kind: 'graft_tree', r: [21.5, 4.5, 24.5, 7.5], note: 'the old tree in the corner of the two walls' },
+  { id: 'graft_pond', room: 'nw_wing', kind: 'graft_pond', r: [25.5, 2.5, 29.5, 5.5], note: 'the pond, a pipe out of the north wall running into it' },
+  { id: 'graft_planter', room: 'nw_wing', kind: 'graft_planter', r: [28.5, 12.5, 30.5, 13.5], note: 'a low box of flowers beside the steps' },
+  { id: 'graft_console', room: 'nw_wing', kind: 'graft_console', r: [30.5, 2.5, 33.5, 3.5], note: 'the old purification console, a gene sequencer now' },
+  { id: 'graft_mister', room: 'nw_wing', kind: 'graft_mister', r: [33.5, 2.5, 34.5, 3.5], note: 'the humidifier' },
+  { id: 'graft_bed_w', room: 'nw_wing', kind: 'graft_bed', r: [19.5, 7.5, 20.5, 10.5], note: 'a planting bed under grow lights, at the west wall' },
+  { id: 'graft_bed_c', room: 'nw_wing', kind: 'graft_bed', r: [25.5, 8.5, 28.5, 9.5], note: 'a planting bed in the middle, before the steps' },
+  { id: 'graft_bed_e', room: 'nw_wing', kind: 'graft_bed', r: [31.5, 6.5, 32.5, 9.5], note: 'a planting bed on the open side' },
   { id: 'floor_drain_1', room: 'drain_pool', kind: 'floor_drain', r: [71.5, 29.5, 72.5, 30.5], note: 'a floor drain in the pool\'s bed' },
   { id: 'floor_drain_2', room: 'drain_pool', kind: 'floor_drain', r: [74.5, 32.5, 75.5, 33.5], note: 'a floor drain in the pool\'s bed' },
   // THE CASINO'S SCENERY (the owner, 2026-12-12: "a roulette table and maybe some slot machines on the wall", its owner JACKPOT "a slot machine himself", interviewed: "Bolted in place" behind his
@@ -193,6 +210,10 @@ const VALVES = [   // (THE KIT'S PIECES, placed: the owner, 2026-11-22, of the f
   // js/hazards.js; set off, the big MUD PUP comes up at once (js/mudpup.js). "The explosive flask is supposed to be floating in the water": it does
   // (view3d/mudpups.js afloat). FLUX MOVE does not reach it there. The tile is the agent's.
   { id: 'pup_flask', room: 'junction_nest', kind: 'hazard_explosive', r: [41.5, 51.5, 42.5, 52.5], note: 'an explosive flask floating in the pool, near where the big MUD PUP climbs out' },
+  // SIDE QUEST'S THREE BLOCKED DRAINS (the owner, 2026-12-29: "Drains: by class", "Drains: spread out", one in each far corner; js/league.js; models design/props/models/league.js). The tiles are the agent's.
+  { id: 'league_rust', room: 'west_cell', kind: 'league_rust', r: [2.5, 24.5, 3.5, 26.5], note: 'a drain sealed with solid rust, for a Brawler to smash' },
+  { id: 'league_grease', room: 'high_ledge', kind: 'league_grease', r: [52.5, 13.5, 54.5, 14.5], note: 'a drain stuffed with old grease, for a Mage to blast' },
+  { id: 'league_pump', room: 'drain_north', kind: 'league_pump', r: [73.5, 24.5, 75.5, 25.5], note: 'a jammed pump, for a Technician to set going' },
   { id: 'norefunds_crate', room: 'sw_storage', kind: 'crate', r: [17.5, 39.5, 18.5, 40.5], note: 'a crate beside him' },
 ];
 // THE BRIDGES (the owner, 2026-12-29: "I would like some makeshift bridges across the channel and maybe one more structurally fit or structurally incorporated one"; of four shown, the raft in its second

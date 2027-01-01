@@ -179,11 +179,12 @@ function uniHeadBar(V, a) {
     _cbHexPath(cx, cy, r * 1.14); ctx.fillStyle = "rgba(4,9,22,0.9)"; ctx.fill(); _cbHexPath(cx, cy, r); ctx.fillStyle = M[1]; ctx.fill(); if (ic) ctx.drawImage(ic, cx - r * 0.72, cy - r * 0.72, r * 1.44, r * 1.44); ctx.restore();
 }
 // A COMBO THERE IS TO MAKE (js/combos.js; the owner, 2027-01-01: "Glow on both"): on the tile of the enemy that carries the status, and on the tile of each of yours that can finish it, that status's mark beating
+// (on yours the COMBO tag of js/elementseen.js beats instead, in the word SPEED's place, since the owner's "Yes, on every tile", the same day)
 function _uniCombo() {
     if (typeof comboHot !== "function" || !_cf || !_cf.el || !_cf.el.querySelectorAll) return; const H = comboHot(), L = [..._cf.el.querySelectorAll(".cf-squad .cf-chip.un, .un-col > .un-foe")];
-    for (const c of L) { const u = c._coOf, foe = c.classList.contains("un-foe"), st = !u ? null : foe ? H.foes.get(u) || null : H.mine.has(u) && !(typeof _cbSpent === "function" && _cbSpent(u)) ? (COMBO_PAIRS[u.element] || [])[0] : null; if ((c._coSt || null) === st && (!st || c.querySelector(".un-co"))) continue; c._coSt = st;
+    for (const c of L) { const u = c._coOf, foe = c.classList.contains("un-foe"), st = !u ? null : foe ? H.foes.get(u) || null : H.mine.has(u) && !(typeof elSeenOn === "function" && elSeenOn()) && !(typeof _cbSpent === "function" && _cbSpent(u)) ? (COMBO_PAIRS[u.element] || [])[0] : null; if ((c._coSt || null) === st && (!st || c.querySelector(".un-co"))) continue; c._coSt = st;
         const was = c.querySelector(".un-co"); if (was) was.remove(); c.classList.toggle("un-hot", !!st); if (!st) continue; const e = document.createElement("i"), M = _fxPin(st); e.className = "un-co"; e.style.setProperty("--s", M ? M[1] : "#fff"); e.innerHTML = fxGem("st_" + st, u, foe ? 15 : 13) + (foe ? "" : "<b>COMBO</b>");
-        e.setAttribute("aria-label", foe ? st + ": one of yours can finish it for energy" : "It can finish a combo on a " + st + " enemy"); c.appendChild(e); }
+        e.setAttribute("aria-label", foe ? st + ": one of yours can finish it for a combo" : "It can finish a combo on a " + st + " enemy"); c.appendChild(e); }
 }
 const UNI_LOG = { pop: 4 };   // (the pop-out's entries: the agent's; about two turns show, the rest by a scroll)
 // A POP-OUT: one at a time. { kind, el, key, fill }
@@ -548,6 +549,7 @@ function _uniStore() {
 // it comes back to your hand). While a card is being picked for it, the strip asks for it, and a tap on it means none. Nothing on ice: no strip. The look the agent's, PROVISIONAL
 function _uniIce(you) {
     const c = typeof cardIce === "function" ? cardIce(_cb) : null, trade = typeof cardTradePicking === "function" && !!cardTradePicking(), back = !trade && typeof cardPicking === "function" ? cardPicking() : null, pick = trade || !!back || (typeof cardIcePicking === "function" && cardIcePicking()); let b = you.querySelector(":scope > .un-ice");
+    if (typeof freezeSync === "function") { freezeSync(you, pick); if (!pick) { if (b) b.remove(); return; } }   // (FREEZE, 2027-01-01, js/freeze.js: the cards on ice stand in the ice over your bank, each joined to the ICE energy that holds it; the strip only asks now)
     if (!c && !pick) { if (b) b.remove(); return; } if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "un-ice"; b._k = ""; b.addEventListener("pointerdown", ev => ev.stopPropagation());
         b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (cardTradePicking()) cardTradeNone(); else if (cardPicking()) { if (cardFanPileOpen()) _cfPileClose(); else _cfPileOpen(); return; } else if (cardIcePicking()) cardIceNone(); else cardIceTake(); if (typeof _cf !== "undefined" && _cf) { _cf.key = ""; _cf.up = null; } if (typeof cardBattleScreen === "function") cardBattleScreen(); }); you.appendChild(b); }
     const more = typeof cardIceN === "function" ? Math.max(0, cardIceN(_cb) - 1) : 0;   /* (more than one on ice, with ICE creatures: the oldest is named, the rest counted; a tap takes the oldest) */
@@ -793,10 +795,14 @@ function uniCardsLeft() {   // how many different cards of the hand could still 
     const T = typeof _cb !== "undefined" ? _cb.tc : null; if (!T || !T.hand || !T.hand.length || typeof cardBattleCards !== "function" || typeof _cfMayPlay !== "function" || typeof cardBattleMayPlace !== "function" || typeof _cbSquad !== "function") return 0;
     const fr = _cbF(), S = _cbSquad().filter(f => f && _cbAlive(f)), k = [_cb.round, _cb.orders.length, (_cb.tcPlaced || []).length, T.hand.join(), _cb.en ? _cb.en.hand.length : 0, _cb.ashPick ? 1 : 0, S.map(f => _cbEnCount(f)).join()].join("|"); if (k === _uniCL.k && fr >= _uniCL.at && fr - _uniCL.at < 90) return _uniCL.n;
     const ids = new Set(T.hand); ids.delete("shuffle"); ids.delete("block"); const live = (_cb.foes || []).filter(_cbFoeOk), L = S.map(f => [f, cardBattleCards(f)]); let n = 0;
-    const could = (f, id) => (CARD_CHANCE[id].attack ? ["basic", "move", "ult"] : [null]).some(on => cardBattleMayPlace(f, id, on));
-    for (const id of ids) { const C = CARD_CHANCE[id]; if (!C) continue; if (C.team ? L.some(([f, own]) => own.some(c => c.kind === "team" && c.id === id && c.ready)) : L.some(([f, own]) => _cfMayPlay(f, "chance", id, live, own) && could(f, id))) { n++; continue; }
-        if (!C.team && typeof cardWayCould === "function") for (const [f] of L) if (cardWayCould(f, id, live)) { if (!T.way) T.way = {}; const was = T.way[id]; T.way[id] = "cheap"; let y = false; try { y = could(f, id); } finally { if (was === undefined) delete T.way[id]; else T.way[id] = was; } if (y) { n++; break; } } }   // (CHEAP: js/cardburn.js)
+    for (const id of ids) { const C = CARD_CHANCE[id]; if (!C) continue; if (C.team ? L.some(([f, own]) => own.some(c => c.kind === "team" && c.id === id && c.ready)) : L.some(([f, own]) => uniCardCould(f, id, live, own))) { n++; continue; }
+        if (!C.team && typeof cardWayCould === "function") for (const [f] of L) if (uniCardCheap(f, id, live)) { n++; break; } }   // (CHEAP: js/cardburn.js)
     _uniCL = { at: fr, n, k }; return n;
+}
+const _uniCould = (f, id) => (CARD_CHANCE[id].attack ? ["basic", "move", "ult"] : [null]).some(on => cardBattleMayPlace(f, id, on));
+function uniCardCould(f, id, live, own) { return _cfMayPlay(f, "chance", id, live, own) && _uniCould(f, id); }   // (this card on that one, asked by the very rules, nothing done)
+function uniCardCheap(f, id, live) {   // the same, played CHEAP
+    const T = _cb.tc; if (!T || typeof cardWayCould !== "function" || !cardWayCould(f, id, live)) return false; if (!T.way) T.way = {}; const was = T.way[id]; T.way[id] = "cheap"; try { return _uniCould(f, id); } finally { if (was === undefined) delete T.way[id]; else T.way[id] = was; }
 }
 function uniAllDone() { return !uniMovesLeft().length && !uniCardsLeft(); }
 function _uniActsClick(ev) {
@@ -855,6 +861,7 @@ function uniSync() {
     try { _uniGuess(); } catch (e) { /* what your attacks would take off them */ }
     try { _uniOrder(); } catch (e) { /* the round's order */ }
     try { _uniCombo(); } catch (e) { /* the combos there are to make */ }
+    try { if (typeof elSeenSync === "function") elSeenSync(); } catch (e) { /* how each element earns (js/elementseen.js) */ }
     try { _uniActs(); } catch (e) { /* the two emblems */ }
     try { if (typeof battleGuideSync === "function") battleGuideSync(); } catch (e) { /* the ? button and the first-time tips (js/battleguide.js) */ }
     try { if (_uniFoePop) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniFoeClose(); else _uniFoeSync(); } } catch (e) { /* an enemy creature's card */ }

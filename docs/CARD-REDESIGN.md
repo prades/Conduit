@@ -154,7 +154,7 @@ Passed over: HONEYBANE healing with its poison, and all poison landing at once; 
 - **Shards for each challenge, by level:** 10, 20, 30, 40, 50. 450 a company, 2,700 in all.
 - **What counts:** every card battle against a robot, won or lost, except where it says "win". A FORFEIT counts for nothing. Not the tutorial's matches, not the test chamber. "Our cards" are the sponsor's. A count carries on from battle to battle.
 - **When:** done and paid as the battle ends, on its end screen; the next level's three start with the next battle. A sponsor can be changed any time out of battle; every company keeps its progress.
-- DOUBLE EIGHT sponsors nobody (it has no trait). The robots have no reputation: it is outside the battle, so nothing to match.
+- DOUBLE EIGHT sponsors nobody (it has no trait). *(The owner, 2026-12-29: it will, for ◆100, its ladder earning the Gambler: Decided, not built, `FACILITY-CIRCUIT.md` §0.L.)* The robots have no reputation: it is outside the battle, so nothing to match.
 
 - **GATHER** is energy harvested off a follower into the bank, or got from a card. **STOP** a hit: one of the company's guards is on when it lands. *(The agent's words.)*
 
@@ -464,7 +464,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 
 **As built (2026-12-26), what the list left open, THE AGENT'S, PROVISIONAL:**
 - **Picking the card:** COLD CASE or MARK is played first; every card of your hand then wears an ICE chip and the strip over your tile says PUT A CARD ON ICE. A tap on a chip puts that card there; a tap on the strip means none. With a card on ice already COLD CASE is refused before anything is spent, and MARK is a plain MARK; COLD CASE is refused too with no other card in the hand.
-- **The strip** sits over your energy bank, the bank's size: the card's name, the rounds it has waited, and TAP TO TAKE IT BACK once it may come. A card back from the ice wears ICE −1 and its lower price. The enemy's HAND count wears a small ice mark while it has a card there.
+- **The strip** *(a card on ice stands in its ice over the bank since build `2027-01-01x`, §6.5a; the strip only asks for a card now)* sits over your energy bank, the bank's size: the card's name, the rounds it has waited, and TAP TO TAKE IT BACK once it may come. A card back from the ice wears ICE −1 and its lower price. The enemy's HAND count wears a small ice mark while it has a card there.
 - **The 1 less** is spent as the card is played, comes home if you take the card back, and is gone if you discard the card. It adds to MULTIPACK's; a card never costs under 0.
 - **UNDO** takes back the pick, and the taking back. COLD CASE taken back brings its card home with it. MARK acts at once and stays played, as before.
 - **DEEP FREEZE** reads the ice as the attack lands; it is refused with nothing on ice, or with a card that went there this round.
@@ -475,6 +475,21 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **The Ice Carrier:** COLD CASE and DEEP FREEZE from its first stage, one each, each stage as many cards as before (a FINISH and ELEMENTAL SURGE the fewer). It freezes SHATTER while none of yours is SLOWED or FINISH while none is under a third, the dearer first, else the dearest card it cannot pay for; it takes it back once its time has come (or it can pay), or after three rounds. Every robot has the REFUND.
 - **Measured** (6 scripted battles each of 9 rounds against the Ice Carrier's first stage, a 28-card deck, everyone too hardy to fall; a small sample): REFUND gave back about 4 energy a battle to you and 1 to the robot; as rounds 4, 6 and 8 began your deck held 17, 11 and 5 cards, against 15, 8 and 2 without it: about a round longer. The limit of 1 a round was not needed.
 - **Not part of this build:** the other five elements, the other companies' traits still to come, 2nd and 4th cards, the species' habits.
+
+### 6.5a FREEZE: an ICE creature puts a card on ice by itself (the owner, 2027-01-01; **Implemented**, build `2027-01-01x`, `js/freeze.js`, `tests/freeze.js`)
+**The wish:** "I was talking more about like the ability to freeze cards and that requires ice energy. Remember, I don't think you guys have that noted anywhere that wasn't in the video and like I think ice followers in general could just be able to freeze a card and they don't have that energy creation ability."
+
+**Decided** (question boxes, 2027-01-01):
+- **"Lose the energy only":** CHILLS no longer pays energy. A SOAKED enemy still takes 25% more from ICE, and the status is still used up (`INSTINCT-BATTLES.md` §9.53).
+- **"Once a turn, free":** each ICE creature standing freezes one card of the hand a turn. It costs nothing and is not its action: it still moves and attacks. HOW MANY (§6.5) is unchanged: as many cards on ice as you have ICE creatures, each held by its own ICE energy in your bank.
+- **"Yes, build it":** the slot of the picture (`../design/ui/element-materials/4-freeze.jpg`).
+- **"Only ICE":** the other ten elements keep their way of earning energy.
+
+**On the screen.** While you plan, a slot, FREEZE HERE, stands over your bank, joined by a line to the ICE energy that would hold the card, and FREEZE is on the tile of each creature that can do it. A card dragged there frosts over as it nears (LET GO TO FREEZE IT); let go, it stands in its block of ice with its name and what it says now: TAP TO UNDO this turn, COSTS 1 LESS from the next. Frozen cards no longer use the strip over your tile; that strip still asks when a card (COLD CASE, MARK, COLD STORAGE, FLASH FREEZE) wants one picked. With no ICE energy to spare there is no slot, and while a card is held it says NEEDS ICE ENERGY.
+
+**The robots** do it by the same rule: once its round is planned, each ICE form keeps one card left in its hand, if its bank has the ICE energy.
+
+**The agent's, provisional:** only tactic and TEAM cards go this way (near the bank a dropped energy card belongs to the bank); a card that cannot be played now may still be frozen; a tap the same turn takes it straight back; every word and size, and the sound.
 
 ### 6.6 CORE: approved as listed and built (the owner, 2026-12-26: "Start core draft", then "build Core"; build `2026-11-17yk`, `js/cardburn.js`, `js/circuitcards.js`, `tests/core.js`)
 **The habit, decided** (§1b): some spent energy goes back into the deck, the limit to test first 1 a round. *The word, the agent's:* **SAVE.**
