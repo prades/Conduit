@@ -795,7 +795,7 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
   - ~~**An attack whose target has moved out of reach before it acts: it misses** — the attack is spent, the card used (passed over: it follows, it retargets the hex, it holds).~~ *Superseded (the agent's reading, to confirm) by the owner's later answer the same day, "They get to attack, but it's basically a move and an attack. It's an attack if able and a movement if not": a target out of reach is walked toward instead, the attack not made (As built, below).*
   - **A target that moved but is still in reach: a 75% chance to hit** (the owner, 2026-12-07: "If a mage attacks a creature that moves, that shot has a 75% chance to hit. And if a brawler attacks a creature who decides to move to another tile that is also directly next to it, then the attack has a 75% chance to hit."). So a **Mage**'s shot at a target that moved: 75%; a **Brawler**'s blow at a target that stepped to another tile still beside it: 75%, and out of reach: a miss. *The agent's readings, to confirm:* the Mage's 75% holds wherever the target went as long as it is still in range and in sight (out of them, a miss); a Technician's attack as a Mage's; a target that did not move is hit as today.
   - **A BLOCK is up at the round's start**, before anyone acts, whatever its follower's speed; the opponent just cannot see it coming (passed over: up at its follower's speed).
-  - **Nothing of the opponent's plan is shown** until the round plays out (passed over: the speed order; intent icons).
+  - **Nothing of the opponent's plan is shown** until the round plays out (passed over: the speed order; intent icons). *(The speed order superseded 2027-01-01: both sides' order is shown while you plan, §9.52; what they will do stays unseen.)*
 - **What it replaces:** today each side's round is played in turn (yours, then the enemies'), `js/cardbattle.js`. Every system that waits on "your round" or "the enemies' round" (statuses counted in turns, CHARGE's and STALK's windows, the planned turn of §9.x, the robots) is to be fitted to it.
 - **The robots** (AGENTS.md): they plan the same way, in secret, by their styles (`FACILITY-CIRCUIT.md` §4, stage RI).
 - ~~**Open:** whether a move is a separate action from the attack in the same round (one thing a turn today); whether the Ultimate and tactic cards resolve at their follower's speed too; whether an attack on a hex (a spread) misses or hits whoever is there; how the round's playing-out is shown (a timeline of portraits by speed, the agent's thought); how SLOWED (half the hexes) and speed boosts change the order.~~ *Answered the same day, except the last (below).*
@@ -1263,7 +1263,7 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **Measured again with the chase and "it must connect" (2026-12-29; build `2026-12-29d`), your followers attacking when they can** (the trial above had them blocking every round, which now starves a robot: a blocked attack earns it nothing). Six battles a robot, 8 rounds, the robot's Instinct ticks after 8 rounds, before the archetypes (build `2026-12-28u`) then now: Fire Carrier 9.7, 4.3; Flux Carrier 15.0 (the top level), 5.5; Toxic Carrier 9.7, 4.3; Electric Carrier 10.7, 8.0. **The chase did not bring the robots' pace back:** they are at about 40% to 75% of it. Their decks hold few cards that are not ATTACK or BLOCK, each archetype pays once a round, and the element match paid a one-element squad for every attack. Whether that is wanted, or the robots are given Instinct another way, is the owner's.
 - **Verified:** `tests/archetypes.js` (21 checks), `tests/cardbattle.js`, `tests/cardinfo.js`, `tests/cardfan.js` (their checks of the element match and of a tick for each status rewritten). **Not verified:** in a real browser in a battle; on an iPad; by a person playing; your own Instinct's pace.
 
-### 9.51 A block that stops a hit draws a card next round (the owner, 2026-12-29; **Implemented**, build `2026-12-29ah` on the branch, not on main)
+### 9.51 A block that stops a hit draws a card next round (the owner, 2026-12-29; **Implemented**, build `2026-12-29ah`, on main since 2026-12-29)
 
 **The owner:** "Blocking needs to be looked at.. is it cool to block? If I get cards or instinct it could be more engaging".
 
@@ -1290,6 +1290,28 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **A Circuit robot's forms by the same rule:** the card is in the robot's next hand.
 - **The agent's readings, PROVISIONAL:** block cards (HUNKER, BRACE...) and blocks nobody ordered (DEEP BURROW...) count, as they do for Instinct; the hand still stops at 7, so a card over it is lost; it earns SUPPLY nothing; none in the tutorial's lent battles.
 - **Measured above** ("a block that holds draws a card"): no change to who wins that could be told apart from chance.
+
+### 9.52 SETUP, and the turn order shown (the owner, 2027-01-01; **Implemented**, build `2027-01-01e`, to main on the owner's "Push", 2027-01-01)
+
+**The owner, of SETUP:** "a preliminary phase before you start planning out your attacks, so that both players have an opportunity to use cards that modify the battlefield. That way they're not planning something and then it gets immediately disrupted by a push or a pull card that activates first before all the creatures execute their attacks."
+
+**The rules (question boxes, 2027-01-01):**
+- **A round:** both hands drawn, then SETUP, then both sides plan, then the fight plays out.
+- **Its cards: "Everything that changes the field":** cards that push, pull or swap creatures by themselves (UNDERTOW, VOID PULL, TIDAL SURGE, SWAP, PHASE SWAP, DUMP TRUCK), SMOKE BOMB and every RESONANCE card. A push that is part of an attack (HEAVY BLOW) stays with the attack.
+- **"Take turns going first":** one round the robot first and you can answer, the next round you first. The banner says who is first.
+- **"No, but one card per side":** it costs its energy and no follower's turn; at most one a side a round.
+- **"No, setup only":** once the planning starts, the field changes only through the creatures' own moves and attacks.
+- With nothing to play on a side, that side is passed over; on both, the phase skips itself.
+
+**The agent's, provisional:** the robot goes first in round 1; how long a played card is held (`SETUP`, `js/setupphase.js`); QUAKE, CRUSHING TIDE, TREMOR STEP, STALK and SMOKE STEP stay in the planning (they are their follower's own blow or walk); a SETUP card cannot be taken back; the two taught battles of the tutorial have no SETUP; your button reads DONE.
+
+**As built:** `js/setupphase.js`; the robot's card `circuitSetupPlay` (`js/circuitcards.js`): by its own style and sense, paid for from its forms, and kept out of its plan. The type's ribbon and words read SETUP. Only on the uniform battle screen.
+
+**The owner, of the order:** "easier to understand who is going first in the battle and who goes after who"; "I wouldn't want a straight number system. I'd want something a little bit better than that." Of the drafts: **"A: line of portraits"**, and **"Yes, show the order"**: both sides' order is seen while you plan, and what the enemy will do is not. Two as fast stand side by side with an equals sign, for a coin decides between them. Its look: `UI-STYLE.md`, The line of portraits.
+
+**Attack cards together, looked at and left alone.** The owner feared that cards which double damage "would just be too broken". Measured roughly (1,080 pairs of forms at level 10, even sides, no physical types or dice): a plain hit takes 34% of a full bar in the middle case. From a full bar, a hit at ×1.5 defeats 4% of the time, ×2 12%, ×3 58%, ×4 85% and ×6 every time. DOUBLE DOSE (×2, 1 energy) with LATE BLOOM (×1.5, free) is ×3 for 1 energy; with WRECKING BALL (×2, 2 energy) too, ×6. The simulator plays no combos, so their prices do not show this. **The owner: "Leave it as it is"** (keep the huge combo hits).
+
+**Tests:** `tests/setupphase.js`. **Not known:** whether one card a side is enough, and how it feels on an iPad.
 
 ## 10. Verification record
 | Check | Result | Evidence / notes |

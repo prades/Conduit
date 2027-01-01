@@ -18,6 +18,13 @@ This is the index for significant approved design and technical decisions. Detai
 - **Read by the agent:** "if the deck is empty" as "has an empty place" (fewer than 30). **The agent's, provisional:** nothing is put in by itself; a banned card says why it is not put in.
 - **Supersedes** PUT IT ON SOMEONE at the sponsor's gear pick, and a win's cards told only in floating words. `UI-STYLE.md`, "A new card, used right away"; build `2027-01-01g`, branch `claude/friendly-thompson-w581x0`.
 
+### 2027-01-01 — SETUP before the planning; the order shown; a montage for the biggest plays; combo damage left as it is
+- **SETUP** (the owner: "That way they're not planning something and then it gets immediately disrupted by a push or a pull card"). Answers: "Everything that changes the field"; "Take turns going first"; "No, but one card per side" (energy, no turn); "No, setup only". `INSTINCT-BATTLES.md` §9.52.
+- **The turn order:** "A: line of portraits"; "Yes, show the order". No numbers. **Supersedes** the 2026-12-07 answer that passed over the speed order (§9.29), for the order alone: what the enemy will do stays unseen.
+- **The montage and the blows:** "Only the biggest plays"; "About 2 seconds"; "Yes, both sides"; "Freeze when it hits", "Bigger attack effects", "Dim everything else", "Glow from its cards". `BATTLE-LOOK.md` §13.
+- **Attack cards that multiply** (DOUBLE DOSE with LATE BLOOM and WRECKING BALL, ×6): "Leave it as it is".
+- Build `2027-01-01e`, to main on the owner's "Push", 2027-01-01.
+
 ### 2026-12-29 — Eighteen new pieces of gear, so that every company offers three at every level
 - **The owner:** "Sure go ahead" (to drafting them); of the drafts, by question box: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
 - **Supersedes** the equip cards' rework where it made FLUX CELL into LONG STRIDE, BEDROCK MATRIX into SURE FOOTING and gave VORTEX CORE a pull (`EQUIP-CARDS-REWORK.md` §3.1, never built): each is a piece of its own.
@@ -31,6 +38,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2027-01-01 — The home screen's icon for the holidays is IGLOO SKATER's GLACIER WALL card
 - **The owner:** "I wanna change it to for the holidays. I wanna make it the glacier wall glue skaters attack card. I wanna make a square of that little desktop icon."
 - `WEBSITE.md` §5; build `2027-01-01a`, branch `claude/friendly-thompson-w581x0`. What it is the rest of the year: open.
+
 
 ### 2026-12-29 — GEAR comes from the sponsors' challenges, not from the card shop
 - **The owner:** "I'm completing the challenges with the sponsors is the way you get the equipped cards or what we're gonna call the gear cards". By question boxes: "Challenges only"; "Each level, pick 1 of 3"; "Gear and shards"; "Keep them from robots" (the wards); "It stays rare" (five picks a company); "The Casino" (OFFBRAND's five, in the card shop until it can give them); "Gone for this save" (the two you leave).
@@ -55,7 +63,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ### 2026-12-29 — A block that stops a hit draws a card next round
 - **The owner:** "is it cool to block? If I get cards or instinct it could be more engaging"; first "1" (a card at once, hit or not; superseded the same day), then "no blocking shouldn't give the card immediately only when a successful". `INSTINCT-BATTLES.md` §9.51.
-- Build `2026-12-29ah`, on the branch, not on main.
+- Build `2026-12-29ah`, on main since 2026-12-29.
 
 ### 2026-12-29 — Card prices start from tested battles; energy cards at a price
 - **The owner:** "a mathematical-based simulation of the battles [...] rank them and update the pricing on them"; "No combos note that"; "No they get a preliminary score no wasted credits". `CARD-MARKET.md` §2e.
