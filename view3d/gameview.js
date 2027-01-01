@@ -490,8 +490,28 @@ const GAMEVIEW = (function () {
   const casterOf = e => e._cbBy || e.by || e.source || (e._cbUlt ? null : GM.battleActor);   // (whose Ultimate a field or burst is: a burst names none, it is the one whose turn plays out)
   const FIELDS = battleFieldsMake(scene, (x, y) => GM.liftPx(x, y) / UPX, e => { if (ATT.owns(e)) return true; const f = casterOf(e); return !!(f && ATT.covers(f.evolved)); });   // (APPROVED LOOKS WIN, the owner, 2026-11-21: a field or burst the attacks' registry drew this frame, or of a form it draws, view3d/attacks.js, is not drawn again by the drafts)
   const MARKS = battleMarksMake(scene, (x, y) => GM.liftPx(x, y) / UPX);   // (the battle's marks on its creatures, in 3D: a blocker's shield, a charger's aura)
+  const HITS = battleImpactsMake(scene, (x, y) => GM.liftPx(x, y) / UPX);   // (A BLOW LANDS, SEEN: view3d/impacts.js)
   const PINS = battlePinsMake(scene, (x, y) => GM.liftPx(x, y) / UPX), pinShown = u => shown.has(u);   // (AN ENEMY'S PIN, rising from behind it to its label: view3d/fields.js battlePinsMake)
   const LOOKS = statusLooksMake(scene, (x, z) => GM.liftPx(x, z) / UPX, LOW ? h => LOW.wrap(h) : null), looksMask = u => GM.statusMask(u), looksBody = u => live.get(u);   // (STATUS LOOKS: each status a body carries, drawn on it, in a battle or out of one: view3d/statuses.js; docs/EFFECTS.md §3b)
+  // DIM EVERYTHING ELSE (js/montage.js battleSpot: the attacker, the one it strikes, how dark): where the two stand in the picture, given to the pass over the screen
+  const SP = new T.Vector3(); function spotStep() { const S = battling() ? GM.battleSpot : null; if (!S) { CORE.dim(null); return; }
+    const at = (q, up) => { SP.set(q.x, GM.liftPx(q.x, q.y) / UPX + up, q.y).project(cam); return [(SP.x + 1) / 2, (SP.y + 1) / 2]; }, a = at(S.a, 0.45), b = at(S.b, 0.45), c = at(S.b, 1.45); CORE.dim(a, b, Math.max(0.05, Math.abs(c[1] - b[1]) * S.r), S.k); }
+  // THE MONTAGE (js/montage.js; the owner, 2027-01-01: "a new Yu-Gi-Oh! style montage style zoom in on the creature"): one of the bodies the world has, alone and close, over nothing (the canvas see-through round it):
+  // the game stands still meanwhile, so the body is the world's own and no second 3D picture is made. o: side (1 yours, -1 theirs: which way it is turned), z how close (1: its height fills about two thirds), act (0 standing, to 1 its
+  // blow), x and y (where in the picture its middle is, of its half width and height), turn and low (the camera round it and down, radians). False: no such body now.
+  const mzCam = new T.PerspectiveCamera(26, 1, 0.05, 90); CORE.SEE(mzCam); let mzWas = null;
+  function montage(u, o) { const b = live.get(u); if (!b || !b.holder || !b.holder.parent) return false; const h = b.holder, hid = [], was = h.visible;
+    if (mzWas !== b) { mzWas = b; b._mzSz = null; }
+    const keep = c => { if (c === h || c.isLight || c.isCamera) return; if (c.visible) { hid.push(c); c.visible = false; } };
+    for (const c of h.parent.children) keep(c); if (h.parent !== scene) for (const c of scene.children) if (c !== h.parent) keep(c);
+    try { h.visible = true; if (b.job && b.B) { try { if (o.act > 0) { const i = o.act * 7; b.B.update(1.0 + i * 0.06, actOf(b.job, i)); for (const x of b.hidden) x.visible = false; } else pose(b, 0, (o.t || 0) * 1.3 % 8); } catch (e) {} }
+      const sz = b._mzSz || (b._mzSz = (() => { const q = LOOKS.sizeOf(b); return { h: q.h, r: Math.max(q.h, q.hl * 2.2, q.hw * 2.2), cx: q.cx, cz: q.cz }; })()), k = h.scale.x || 1, R = sz.r * k, S = CORE.size(), asp = S.w / Math.max(1, S.h);
+      const a = h.rotation.y, c = Math.cos(a), sn = Math.sin(a), cx = h.position.x + (sz.cx * c + sz.cz * sn) * k, cz = h.position.z + (-sz.cx * sn + sz.cz * c) * k, cy = h.position.y + sz.h * k * 0.5;
+      const yaw = a - Math.PI / 2 + (o.side || 1) * (0.62 + (o.turn || 0)), low = 0.12 + (o.low || 0), d = R / (2 * Math.tan(13 * Math.PI / 180)) * 1.5 / Math.max(0.2, o.z || 1) * Math.max(1, 1 / asp);
+      mzCam.aspect = asp; mzCam.near = Math.max(0.02, d * 0.1); mzCam.far = d * 6; mzCam.position.set(cx + Math.cos(yaw) * Math.cos(low) * d, cy + Math.sin(low) * d, cz - Math.sin(yaw) * Math.cos(low) * d); mzCam.lookAt(cx, cy, cz);
+      mzCam.setViewOffset(S.w, S.h, -(o.x || 0) * S.w / 2, (o.y || 0) * S.h / 2, S.w, S.h); mzCam.updateProjectionMatrix(); mzCam.updateMatrixWorld(true);
+      CORE.cutDraw(mzCam, 0.012); stale = true; snap = true; return true;
+    } finally { for (const c of hid) c.visible = true; h.visible = was; } }
   const FAINT = 62, faints = [];
   function faintStart(u, b, f0) { if (!u || !u.dead || !battling() || !b.holder.visible || faints.length >= 12) return false;
     const h = b.holder; faints.push({ b, t0: f0, y: h.position.y, sc: h.scale.x }); return true; }
@@ -785,6 +805,7 @@ const GAMEVIEW = (function () {
     faintStep(f0);
     stats.fields = FIELDS.step(battling() ? GM.battleFields : null, f0, GM.meteor);   // (the Ultimates' fields in a battle, in 3D: view3d/fields.js; after ATT.draw, so a field the registry drew this frame is left to it)
     stats.marks = MARKS.step(battling() ? GM.battleMarks : null, f0, u => { const b = live.get(u); return ((b && b.top) || 22) / UPX; }, cam);   // (who blocks, who charges, on their bodies: a hologram shield, an aura; view3d/fields.js battleMarksMake)
+    stats.hits = HITS.step(battling() ? GM.battleImpacts : null, f0, cam); spotStep();
     stats.ghosts = moveGhosts(battling() ? GM.movePreviews : null, f0);   // THE MOVE PREVIEW's hologram ribbon + glass ghost on their destination hexes (above)
     stats.pins = PINS.step(battling() ? GM.battlePins : null, pinShown);   // (each enemy's pin, from behind it up to its name and health: view3d/fields.js battlePinsMake; js/cardbattle.js cardBattlePins)
     stats.statuses = LOOKS.step(shown, looksMask, looksBody, f0, cam, GM.comboFlashes);   // (the statuses on their bodies: view3d/statuses.js; after the faints, so a body put away this frame is its own colour again)
@@ -855,6 +876,7 @@ const GAMEVIEW = (function () {
     // THE TITLE SCREEN'S WORLD (view3d/titlestage.js; js/title.js): white tiles and the followers hanging about on them, drawn by a core of its own on the canvas given; the game shuts it (close) when play begins
     titleStage(cv) { return view3dTitleStage({ canvas: cv, JOBS, sharp: state.sharp }); },
     edge(k) { CORE.edge(k); },
+    montage(u, o) { return montage(u, o); }, get hits() { return HITS; },   // (js/montage.js)
     // GRAPHICS: LOW (js/config.js gfxLow; the owner, 2026-12-13: "Shadows off"): no shadows drawn, the shadow map and the light's casting off (view3d/core.js draw), switched the frame it is chosen; HIGH as ever
     gfxLow(on) { on = !!on; if (on === lowWas) return; lowWas = on; state.shadows = SHADOWS && !on; },   // (only as it changes: a test's own state.shadows = false stands till then)   // (a card battle's edges on the graphics card at that strength, the next frame drawn (?edge=gl): view3d/core.js; stats.edge says the frame drawn had them)
     show(on) { canvas.style.display = on ? 'block' : 'none'; if (on) { snap = true; fitAt = -1e9; } },

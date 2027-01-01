@@ -96,7 +96,7 @@ Asked, in ADOBE's questions before its build (`GROUND-LINE.md` §3.5), what happ
 - **Open, the owner's (the agent has decided none of it):** what "they should roll" means (the cubes roll away as the battle starts, or roll about at the edge as it goes on); where the cubes are while the creatures fight, on this stage's edge or off it; whether both cubes are meant (yours and a challenger's); what becomes of the cube's own turn and the cards it plays (`TEAM-CARDS.md`, the class cards, its options); whether the robots at the side are the challengers themselves, this stage's crowd (§2), or both.
 - **Not built in the creature work.** It changes every battle, so it is its own piece of work, to plan with this stage. Until it is built, GROUND's moves are built so that they never strike your own cube (ADOBE's boulder: `GROUND-LINE.md` §6).
 
-## 4d. The furniture stands on the far side (the owner, 2026-12-29; **Implemented**, build `2027-01-01e`)
+## 4d. The furniture stands on the far side (the owner, 2026-12-29; **Implemented**, build `2027-01-01f`)
 
 - **The owner**, of the Main Hallway's palms standing in front of the creatures in a battle: "Put those those trees on the opposite side away from viewing the arena"; asked nothing more, then: "Not just tutorial".
 - **Was:** the pieces stood all round the field (`BATTLE_STAGE.slots`), so some stood between the camera and the field and covered the creatures, most of all as the camera closes in for the play-out.

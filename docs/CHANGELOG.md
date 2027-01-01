@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01e` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29ah`; it was `2026-12-29ah`, `ai`, `aj`, then `2027-01-01b` on the branch; not on main) · THE TUTORIAL PLAYED WITH A REAL FINGER: THE COMMANDS TRUE OF THE SCREEN, THE MATCHES END, AND LIKE A CHESS PIECE
+### Build `2027-01-01f` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29ah`; it was `2026-12-29ah`, `ai`, `aj`, `2027-01-01b`, then `e` on the branch; on main on the owner's "Push", 2027-01-01) · THE TUTORIAL PLAYED WITH A REAL FINGER: THE COMMANDS TRUE OF THE SCREEN, THE MATCHES END, AND LIKE A CHESS PIECE
 - **The owner**, of the tutorial's new words: "I don't think it was just wording. Make sure all the tiles and elements move like the game wants". Played in a real browser with real taps and drags, doing only what the screen said. `FACILITY-CIRCUIT.md` 0.V.
 - **Right as it was:** the walk to the ring, picking your follower, the MOVE drag (the creature lifted, MOVE HERE, the spots lit), the attack and energy drags, UNDO, the tap on the egg, END TURN.
 - **Changed:** the banner always has a command and it is true of the screen: TAP YOUR FOLLOWER while its cards are down (each new round), NOW TAP YOUR OTHER FOLLOWER, NOW TAP END TURN once its order is given, KNOCK OUT THE EGGS in the rounds after the lessons. END TURN with nothing ordered now says FIRST: and what to do (every battle; it did nothing, silently).
@@ -12,8 +12,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **LIKE A CHESS PIECE** (the owner, 2026-12-29: "Give players a little hint or lesson on how to move their player like a chess piece and attack like a chess piece"): battle 1's MOVE and ATTACK lessons now teach it: "Hold your follower and drag it to a glowing spot. It moves like a chess piece!" and "Now drag your follower onto the egg. It attacks, like a chess piece taking another!"; the commands HOLD YOUR FOLLOWER · DRAG IT TO A GLOWING SPOT and DRAG YOUR FOLLOWER ONTO THE EGG. The cards still do the same and the lessons take either; the energy card and the second attack stay lessons of the cards. Tried with a real pointer: both are taken, the attack with no follower picked first. And a lesson's line now goes once what it asks is done (the Crystal's box was a step behind the banner).
 - **THE STAGE'S FURNITURE ON THE FAR SIDE, in every battle** (the owner: "Put those those trees on the opposite side away from viewing the arena"; "Not just tutorial"): the palms and the rest stood all round the field, some in front of the creatures; every piece now stands beyond the field as the camera looks. `BATTLE-STAGE.md` §4d; `battlestage` (a new check in each area). Then ("I just need a few things on the south side of the arena that will not cover up the arena like machines sofas anything that fits"): up to three LOW pieces of the place's own on the near side (a sofa, a machine, a box), none covering the field. Then ("Those trees look really uniform. Can we give them variance?"): the stage's palms each take another of the three palm models in turn, a size of its own (0.7 to 1.22) and a turn of its own.
 - **Verified:** `tutorialplay` (new, 5 checks), `circuittutorial` (53); the chess-piece MOVE and attack with a real pointer in battle 1 (`design/tutorial/real-finger/chess-move.png`, `chess-attack.png`). **Not verified:** battle 2 with a real finger; on an iPad.
+- **The full run before the push** (on it as `2027-01-01e`, before main's SETUP phase was merged in: 192 suites, 31.4 min): 2 failing. `circuittutorial`: the new check of THE FINISH took round 5's blow to land, and a blow can miss: the check now plays on to the first blow that lands (passed 4 runs of 4 after). `formcards` ("A CREATURE SENT AT AN ENEMY"): not this work's; it fails now and then on main's own files too (seen 2026-12-29). After the merge with main's `2027-01-01e` (SETUP, the line of portraits, the montage): `circuittutorial`, `tutorialplay`, `setupphase`, `cardbattle`, `battlestage` and 20 more of the affected suites, all passing; the full run on the merged build follows the push.
 
 ### Build `2027-01-01a` · branch `claude/friendly-thompson-w581x0` (over main's `2026-12-29ah`; not on main) · AN ICON FOR THE HOLIDAYS
+
+### Build `2027-01-01e` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01d`; it was `2027-01-01d` on the branch, the letter the gear took; to main on the owner's "Push", 2027-01-01) · SETUP, THE LINE OF PORTRAITS, AND THE MONTAGE
+- **SETUP** (the owner: "a preliminary phase before you start planning out your attacks"): before anybody plans, each side may play one card that changes the field (UNDERTOW, VOID PULL, TIDAL SURGE, SWAP, PHASE SWAP, DUMP TRUCK, SMOKE BOMB, any RESONANCE). It costs energy and no turn. Who goes first changes each round. Nobody with such a card: the phase skips itself. In the planning those cards wait. The robots by the same rule. `INSTINCT-BATTLES.md` §9.52.
+- **Who goes before whom** ("A: line of portraits"; "Yes, show the order"): a line of both sides' creatures under the banner, the first the biggest. `UI-STYLE.md`.
+- **The montage** ("Yu-Gi-Oh! style montage style zoom in on the creature and the cards that they play"): about two seconds for Ultimates, SETUP cards and attacks boosted to double or more, both sides'; a tap skips it. `BATTLE-LOOK.md` §13.
+- **Blows that read:** the game freezes a split second as a blow lands, with a burst in its element's colour; the rest of the field is dimmed; a creature with cards on its attack glows until it strikes.
+- **Fixed:** with one enemy right behind another, a creature dragged onto the front one's body attacked the one behind; the nearer of the two is meant now.
+- **No change** to attack cards that multiply together (the owner: "Leave it as it is").
+- **Files:** `js/setupphase.js`, `js/montage.js`, `view3d/impacts.js` (new); `js/cardbattle.js`, `js/battleui.js`, `js/circuitcards.js`, `js/game.js`, `js/helpers.js`, `js/decks.js`, `js/cardface.js`, `js/cardinfo.js`, `view3d/core.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `view3d/fields.js`, `game.html`, `tools/card-sim.js`; `tests/setupphase.js`, `tests/montage.js` (new).
 
 ### Build `2027-01-01d` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01c`; it was `2026-12-29ag`, then `2027-01-01b`, on the branch, names other builds have since used; not on main) · EIGHTEEN NEW PIECES OF GEAR
 - **The owner:** "Sure go ahead" (to drafting gear for the three companies short of it), then of the drafts: ELSEWHERE "Keep all 10", KELVIN+CROSS "Keep all 5", HONEYBANE "Keep all 3".
@@ -39,9 +49,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Files:** `img/icon/` (new), `game.html`, `index.html`; `tests/images.js`. Notes and how to take it off: `WEBSITE.md` §5.
 - **Verified:** `images` (the links the same on the three pages, the files square and their size). **Not verified:** on an iPad's home screen.
 
+
 ## 2026-12-29
 
-### Build `2026-12-29ah` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29ag`; not on main) · A BLOCK THAT STOPS A HIT DRAWS A CARD
+### Build `2026-12-29ah` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29ag`; to main on the owner's "Push", 2026-12-29) · A BLOCK THAT STOPS A HIT DRAWS A CARD
 - **The owner:** "is it cool to block? If I get cards or instinct it could be more engaging"; then "no blocking shouldn't give the card immediately only when a successful".
 - **A block that stops a hit gives you 1 more card in your next round's hand,** once a blocker a round, on top of the Instinct it already earned. A block nobody hits gives nothing.
 - **The robots by the same rule.**

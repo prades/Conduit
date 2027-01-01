@@ -263,6 +263,9 @@ The agent's pick for the next piece (the owner, 2026-11-09: "You pick"). The des
 - **Limits, as built:** the damage number of BLADE ROLL and the POISONED word of TOXIC THREAD come at once, before the ball or the blob arrives; a zone's 3D look stops if its Technician dies before the zone ends (the hexes lit on the floor, `techSecondDraw`, stay); no casting motion of the Technician's body for the six new ones; the goo of BLADE ROLL has no 3D look (its hexes lit on the floor only); the murk's clouds can hide the lower half of a body standing in it; in the showcase (`?showcase`) ION ORB and GLACIER WALL are aimed at the dummy's hex, which they refuse, so the stage cannot play them (the pictures were taken by aiming at a free hex).
 - **The pictures** (2026-12-11, for the owner): taken with the showcase at `?dev&testchamber&showcase&engine=3d&battles=cards`, each frame held still.
 
+## 3d. A blow's burst on the body it strikes (2027-01-01)
+In the attack's element colour and the shape of its kind of damage: `BATTLE-LOOK.md` §13, `view3d/impacts.js`.
+
 ## 4. Open questions
 
 - ~~What "3-D flare" means~~ *(answered 2026-11-09: "Modelled 3D pieces")*. ~~Which piece first~~ *(answered: "Quillstone's quill"; its model approved, "Yes, build it")*.
