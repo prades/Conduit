@@ -92,7 +92,7 @@ function tacticTeam(id) { const d = tacticDef(id); return !!d && !!d.team; }   /
 function tacticDef(id) { if (id === "block") return TACTIC_BLOCK; if (id === "shuffle") return TACTIC_SHUFFLE; return typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[id] ? CARD_CHANCE[id] : null; }
 function tacticIs(id) { return typeof CARD_CHANCE !== "undefined" && !!CARD_CHANCE[id]; }   // (a card a run can own: a chance card; never SHUFFLE, nor BLOCK since 2026-12-11)
 // THE CASINO'S BANNED CARDS (the owner, 2026-12-19, docs/FACILITY-CIRCUIT.md §0; js/cardbattle.js CARD_CHANCE `banned`): bought at JACKPOT's counter (js/casino.js), never in a pack or the card
-// shop, and "Deck refused" upstairs: a deck holding one is played only in The Underground (js/circuit.js circuitChallenge). The card market's own bans (docs/CARD-MARKET.md §2b) are not built: none yet
+// shop, and "Deck refused" upstairs: a deck holding one is played only in The Underground (js/circuit.js circuitChallenge). OVERDRAFT since 2026-12-29, by the card ranking (docs/CARD-MARKET.md §2e); a ban the market makes by itself (§2b) is not built
 function tacticBanned(id) { const d = tacticDef(id); return !!d && !!d.banned; }
 // THE STARTER CARDS (js/cardbattle.js CARD_CHANCE `starter`: JAB, HUNKER, STEADY; the owner, 2026-12-26): never in a pack or on the card shop's shelf (the agent's, PROVISIONAL)
 function tacticStarter(id) { const d = tacticDef(id); return !!d && !!d.starter; }
@@ -150,7 +150,7 @@ function tacticFaceModel(id) {
     const who = d.banned ? "Underground only" : d.direct ? "No follower's turn" : d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";   // (a TEAM card: the cube's)
     const footL = d.foot ? d.foot : d.quick ? "<b>QUICK</b>: uses no turn" :   /* (QUICK CARDS, js/cardbattle.js, 2026-12-29) */ d.team && !(c > 0) ? "" : d.team ? "Any energy <b>in your hand</b>" :   /* (a TEAM card that costs nothing, HUDDLE: nothing to pay, no note) */ cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : d.res ? "Mages pay <b>" + c + "</b>, others <b>" + (c + RESONANCE_COST.other) + "</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
     return { card: id, type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : "") + (d.banned ? " \u00b7 BANNED" : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
-        role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id, tag: tacticStacker(id) ? "STACKER" : "", arc: typeof cardArchetypes === "function" ? cardArchetypes(id) : [] };   // (arc: its archetypes, none, one or two of the seven, a mark each on its face: js/cardbattle.js ARCHETYPES, 2026-12-28)
+        role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id, banned: !!d.banned, tag: tacticStacker(id) ? "STACKER" : "", arc: typeof cardArchetypes === "function" ? cardArchetypes(id) : [] };   // (arc: its archetypes, none, one or two of the seven, a mark each on its face: js/cardbattle.js ARCHETYPES, 2026-12-28)
 }
 // STACKER (the owner, 2026-12-27: "it'd be cool to have a name for the cards that have the multiplicative effects"; of four names "STACKER", for "The ones that grow"; ON A ROLL too, "Why not"; then
 // "Make the reason a stacker card is a stacker card obvious by explaining its effect"): a card whose bonus is so much for each of something. A NAME ONLY: no rule reads it. Its word is
@@ -169,6 +169,7 @@ const TACTIC_STACKERS = {
     heavy_petal: { by: "petal", most: "petalMax", each: "card that has gone back into your deck this battle", unit: "cards" },   // (2026-12-28, BLOSSOM's from GRUDGE HEAVY)
     battering_ram: { by: "ram", most: "ramMax", each: "PLATE on the follower", unit: "plates" },   // (2026-12-28, METAL's)
     gold_rush: { by: "gold", most: "goldMax", each: "energy you have dug this battle", unit: "dug" },   // (2026-12-27, GROUND's)
+    running_tab: { by: "tab", most: "tabMax", each: "RUNNING TAB you play this battle, this one too,", unit: "tabs", energy: true },   // (2026-12-29: `energy`, its steps are energy given, not damage)
     for_the_fallen: { by: "teamFallen", each: "follower you have lost", unit: "lost", steps: 2 },
     bitter_end: { by: "bitter", each: "different harmful status on your follower", unit: "statuses", steps: 3 },   // (2026-12-29, NEWPEAK's: no most)
     on_a_roll: { by: "roll", each: "enemy it knocks out", unit: "knockouts", steps: 4 },
@@ -177,9 +178,9 @@ function tacticStacker(id) { return Object.prototype.hasOwnProperty.call(TACTIC_
 // what it counts and its steps, played `way` (js/cardburn.js: OVERLOADED has numbers of its own): { each, unit, add, most, steps: [[how many, the bonus in %]] }, or null. Up to six steps are all shown, more by quarters
 function tacticStack(id, way) {
     const S = tacticStacker(id) ? TACTIC_STACKERS[id] : null, C = S ? (typeof cardWayCard === "function" ? cardWayCard(id, way || "") : tacticDef(id)) : null; if (!C || !(C[S.by] > 0)) return null;
-    const pc = v => Math.round(v * 100), most = S.most ? C[S.most] : 0, n = most ? Math.round(most / C[S.by]) : S.steps, k = most && n > 6 ? n / 4 : 1, steps = [];
+    const pc = v => S.energy ? v : Math.round(v * 100), most = S.most ? C[S.most] : 0, n = most ? Math.round(most / C[S.by]) : S.steps, k = most && n > 6 ? n / 4 : 1, steps = [];
     for (let i = k; i <= n + 1e-6; i += k) steps.push([Math.round(i), pc(most ? Math.min(most, Math.round(i) * C[S.by]) : Math.round(i) * C[S.by])]);   // (the last step never over the card's most: NEST EGG OVERLOADED, 4 at 40% and +150%)
-    return { each: S.each, unit: S.unit, heal: !!S.heal, add: pc(C[S.by]), most: pc(most), steps };
+    return { each: S.each, unit: S.unit, heal: !!S.heal, energy: !!S.energy, add: pc(C[S.by]), most: pc(most), steps };
 }
 function tacticRoleLabel(id) { const d = tacticDef(id); return d && d.role ? (typeof roleLabel === "function" ? roleLabel(d.role) : String(d.role).toUpperCase()) : "ANY"; }
 // the keys a deck counts: "energy:<element>" (js/energy.js energyCardOf's ids) and "tactic:<id>"

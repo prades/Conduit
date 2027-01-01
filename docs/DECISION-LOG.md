@@ -33,6 +33,13 @@ This is the index for significant approved design and technical decisions. Detai
 - **The owner:** the room "Lucky 88 bodega", "mostly dark", red, "more jagged walls like the arena", "walls are good"; its owner "Maybe a hanging old scoreboard", "Old score board ascii", "A"; "His name isn't Jackpot. His name would be what a high school mascot would be and also a gamblers or a casinos term": ACE; "Put him straight on the wall". `FACILITY-CIRCUIT.md` §0, *The redesign*; build `2026-12-29z`.
 - **Supersedes:** the name JACKPOT, and his body, a slot machine bolted behind the counter (2026-12-12). His temper, his four moods and his jobs stand.
 
+### 2026-12-29 — Card prices start from tested battles; energy cards at a price
+- **The owner:** "a mathematical-based simulation of the battles [...] rank them and update the pricing on them"; "No combos note that"; "No they get a preliminary score no wasted credits". `CARD-MARKET.md` §2e.
+- **The owner:** "Make cards that provide energy but take your next turn, or cut your attack/hp stacker too"; "It's a good dynamic to be strong it's fun"; SNOOZE BUTTON: "Wait one turn get 2 energy wait the turn after", "Gets to move/attack that charged round". `CARD-REDESIGN.md` §6.17.
+- **The class cards are left out** of the ranking, its prices and future tests (the owner: "Class cards don't get the treatment, they're out of future tests").
+- **OVERDRAFT banned**, the fifth banned card, and BANNED stamped across every banned card's picture (the owner: "For banned cards they're used in the underground for now with banned slapped on the artwork. They're rules will be investigated").
+- Build `2026-12-29ag`, on main on the owner's "Push".
+
 ### 2026-12-29 — SUDS's mission is one big MUD PUP that swallowed a little follower
 - **The owner:** "replace the mission that suds gives you to just find one mud, pup, and battle it and beat it"; by question boxes: belly flop; one big one; "Ground water and poison, unpredictable", all three at once with an attack of each ("classified as all of them"; "It shouldn't change colors"; the first build's change each round superseded the same day); burps up mud; a giant wave; the class you lack; "MUD PUP replaces them all".
 - **Supersedes** his six insects and their equipment card (2026-12-23). `FACILITY-CIRCUIT.md` §0 and §2.14; build `2026-12-29t`, on its branch.

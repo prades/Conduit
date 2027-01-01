@@ -58,6 +58,7 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 - `js/cardsui.js` (`_cdCollTactics`, `_cdLook`), `js/cardinfo.js` (`cardInfoEl2`), `js/cardburn.js` (`cardWaysLookHTML`), `js/cardface.js` (`fc-tag`); `tests/cardinfo.js`. Pictures: `../design/cards/collection/`.
 - The layout, sizes, colours, the box, its bars and its words are the agent's, provisional.
 
+- **RUNNING TAB** is a STACKER whose steps are energy, not damage (2026-12-29, `CARD-REDESIGN.md` §6.17): the box says "+1 energy" and its bars +1 to +4.
 - **BITTER END** is a STACKER too, and every NEWPEAK card's information says STAYS FRESH (2026-12-29, `CARD-REDESIGN.md` §6.15); a card that harms its own follower says so on its face after **But:**, and in its information what the poison does to it.
 
 ## 5. Checked, and not

@@ -16,7 +16,7 @@ function same(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new 
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?engine=3d&battles=cards&instinct&uniform&tutorial=skip'));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext('for (const k in CARD_RATING_START) delete CARD_RATING_START[k]', ctx); } catch (e) {}   // (every card from 1000 here: the tested starts are tests/cardranks.js)
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`gameState.running = true; facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;

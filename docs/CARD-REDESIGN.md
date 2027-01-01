@@ -840,6 +840,22 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - **The robots** play it by the same rules: `FACILITY-CIRCUIT.md` §4.
 - **Not measured:** what it is worth over whole battles.
 
+### 6.17 ENERGY AT A PRICE: four cards that load a follower with energy to harvest (the owner, 2026-12-29; **Implemented**, build `2026-12-29ag`)
+**The owner:** "Make cards that provide energy but take your next turn, or cut your attack/hp stacker too"; of strong energy cards, "It's a good dynamic to be strong it's fun"; and "Harvesting energy is fun". Of SNOOZE BUTTON: **"Wait one turn get 2 energy wait the turn after"**, and of the round between, **"Gets to move/attack that charged round"**.
+
+| Card | What it gives | What it takes |
+|---|---|---|
+| SNOOZE BUTTON (**the owner's rule**) | next round, 2 energy, and it can act that round | this round (it is its turn) and the round after the charged one |
+| BROWNOUT | 2 energy at once | its attacks do 25% less this round and next |
+| PLASMA DRIVE | 2 energy at once | 15% of its health; refused if that would be its last |
+| RUNNING TAB, a STACKER | 1 energy at once, 1 more for each RUNNING TAB played before it this battle, 4 at most | 5% of its health for each energy |
+
+**As built** (`js/loadedenergy.js`; tests `tests/loadedenergy.js`). *The names, the numbers but SNOOZE BUTTON's, and every line here are the agent's, PROVISIONAL.*
+- All four are free, for any follower, of no element, REFINED and MOREWATT!'s (so MULTIPACK is their trait), in the HARVEST archetype. **The energy is the follower's own element's** and is harvested into your bank like any other on it (`DECK-ECONOMY.md` §5b).
+- BROWNOUT, PLASMA DRIVE and RUNNING TAB are QUICK: no turn used, one QUICK card a follower a round, and not taken back once played (as SPARE CHANGE). SNOOZE BUTTON is an ACTION card and can be taken back until END TURN.
+- **The robots** play them by the same code: `FACILITY-CIRCUIT.md` §4.
+- **What they are worth:** measured with the rest, `CARD-MARKET.md` §2e.
+
 ## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; of building the draft with the agent's three picks: "That sounds great."; **Implemented** in build `2026-11-17zn`, `js/habits.js`; as built, at the end)
 What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, provisional.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.
 
