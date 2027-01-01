@@ -18,6 +18,21 @@ This is the index for significant approved design and technical decisions. Detai
 - **Replaces** "until you beat all of the followers in the arena, three times" (2026-12-26): the robots keep DOUBLE EIGHT's cards until you win the Beginner tournament. The code keeps the old rule until that tournament is built.
 - **Status:** designed; stage S1 in progress. `QUEST-LINE.md`.
 
+### 2027-01-01 — More cards for SETUP, and TOXIC earns for one card dumped
+- **Decided:** the owner, offered both: "Yeah, more set of cards sounds good". OVERCLOCK and PACE TRADE complete the eight the owner had picked for SETUP or the planning.
+- **Why:** SETUP is where "you can see which opponents to look out for"; two cards dumped in one round almost never happened, for you or a robot.
+- **Stands:** the drawback cards (HAIR TRIGGER, LATE BLOOM and PACE TRADE among them) are in no robot's deck (the owner, 2026-12-22).
+- **The agent's, provisional:** OVERCLOCK in the Electric Carrier's deck, when a robot plays which, a traded place lost when one of the two BLOCKS.
+- **Status:** implemented in build `2027-01-01ad`, on main (the owner's "Yes", 2027-01-01). `INSTINCT-BATTLES.md` §9.53, §9.54.
+
+### 2027-01-01 — The next four: energy seen coming in, a page after a battle, cards that fill up, a tip on each element's tag
+- **Asked for:** of a list of twelve, "All first 4". **Decided by question box, each with a picture** (`../design/ui/next-four/`):
+- **Energy earned:** neither draft as drawn; "take more of a direct route and it kind of lights up the tile and then it lights up the energy bar and fills it up", in the element's colours.
+- **After a battle:** "2A: full page (Recommended)". **Supersedes** the 2026-11-18 answer against a panel with a CONTINUE button, which the question named.
+- **STACKER cards:** "A: picture fills (Recommended)". It settles where the gauge lives.
+- **The lesson on the tags:** "B: a small tip", with GOT IT and SHOW ME, not the Crystal's words.
+- **No rule changed.** **Status:** implemented in build `2027-01-01ab`, on main 2027-01-01 (the owner: "Push it once the tests pass"). `UI-STYLE.md`, `CARD-WORDS.md` §4c.
+
 ### 2027-01-01 — SNARE and opening night: how his wires, his fight and his rematches work
 - **By question box, four rounds** ("Interview me about SNARE"): a wire pulls toward him; his deck is cards the game has; level 8; his three walk round the wires; the yank a small hit; only DUST FEELER finds one; the wires move and his deck grows each rematch; cards bet in rematches only; one wire at a time; the full hologram beach, at sunset, a few things on the sand; told to Side Quest; lose and you wake in the clinic; SNARE first, the GAMBLER later; "SNARE: build him now".
 - **Of the beach, in the game:** "Move this tree and that looks really good": both palms stand on the far side, by the water.

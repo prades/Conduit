@@ -1,7 +1,7 @@
 // ── HOW EACH ELEMENT EARNS ITS ENERGY, SEEN ON THE BATTLE SCREEN (docs/UI-STYLE.md, each element on the battle screen; the owner, 2027-01-01) ──
 // "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI". Of the drafts (design/ui/element-materials/6-the-other-ten.jpg), by question box: "Yes, on every tile" (the tag),
 // "Only when it can happen" (the rest), "Build all ten", and a robot's side "Yes, the same" (what is in its hand stays hidden). NO RULE IS CHANGED HERE: the combos and the jobs are js/combos.js's, FREEZE js/freeze.js's.
-//   THE TAG     on every creature's tile, both sides, in the word SPEED's place (its notches stay): BURN, DUMP 0/2, RECYCLE, COMBO, FREEZE, BLOCK, MOVE ONE, HEAL, STAND, LOAD 0/2; lit white once what you planned
+//   THE TAG     on every creature's tile, both sides, in the word SPEED's place (its notches stay): BURN, DUMP, RECYCLE, COMBO, FREEZE, BLOCK, MOVE ONE, HEAL, STAND, LOAD 0/2; lit white once what you planned
 //               will do it, beating while a combo is there to make, dull and EARNED once it has
 //   THE CARDS   a tab on each card of your hand that would do it, played by a creature that may still earn: BURN, DUMP n, RECYCLE, MOVES, LOAD n (asked by the rules themselves: cardBattleMayPlace)
 //   THE PILES   slime in the other side's discard pile (TOXIC), water or stone in its own side's (WATER, ROCK), on the DISC chip; the slime and the stone rise with the count
@@ -13,7 +13,7 @@
 CARD_BATTLE.seen = true;
 const EL_SEEN = {
     col: { fire: "#ff7a3e", toxic: "#7cf05a", water: "#5cbcff", electric: "#ffe63a", core: "#3decd0", flux: "#c08aff", blossom: "#ff94c8", ground: "#e8ba7c", rock: "#d9b36c", metal: "#cdd9f0", ice: "#a6e4ff" }, ink: "#10162a",
-    word: { fire: "BURN", toxic: "DUMP", water: "RECYCLE", electric: "COMBO", core: "BLOCK", flux: "MOVE ONE", blossom: "HEAL", ground: "STAND", rock: "LOAD", metal: "COMBO", ice: "FREEZE" }, count: { toxic: true, rock: true },
+    word: { fire: "BURN", toxic: "DUMP", water: "RECYCLE", electric: "COMBO", core: "BLOCK", flux: "MOVE ONE", blossom: "HEAL", ground: "STAND", rock: "LOAD", metal: "COMBO", ice: "FREEZE" }, count: { rock: true },
     tabs: 2, again: 90, grown: 150, hole: 70 };   // (tabs: on one card; again: frames before the hand is asked anew with nothing changed; grown: how long a healed stretch stays in flower; hole: how long one stays open where a push landed: frames)
 const _es = { at: -1, marks: [], tk: "", tat: 0, tabs: new Map(), holes: [], life: new WeakMap(), warm: false };
 function elSeenOn() { return CARD_BATTLE.seen !== false && typeof comboOn === "function" && comboOn() && typeof uniformOn === "function" && uniformOn(); }
@@ -34,7 +34,7 @@ function elSeenTag(u) {   // { el, word, s }: s "" | "hot" a combo there is to m
     if (el === "ice") return freezeOn() ? freezeUsed(u) ? { el, word: "FROZEN", s: "done" } : { el, word: W, s: "" } : null;
     if (COMBO_PAIRS[el]) return { el, word: W, s: !(_coMine(u) && _cwPlanning() && _cbSpent(u)) && _esFinishes(u, _esSide(!_coMine(u))).length ? "hot" : "" };
     const R = _esRec(u), need = _esNeed(el); if (R && R.paid) return { el, word: "EARNED", s: "done" }; const n = (R ? R.n : 0) + _esPlanned(u);
-    return { el, word: EL_SEEN.count[el] ? W + " " + Math.min(need, Math.floor(n + 1e-6)) + "/" + need : W, s: n >= need - 1e-6 && (EL_SEEN.count[el] || el === "fire" || el === "water") ? "set" : (el === "core" && _esBlocks(u)) || (el === "ground" && _cb.stoodHit && _cb.stoodHit.has(u)) ? "hot" : "" };
+    return { el, word: EL_SEEN.count[el] ? W + " " + Math.min(need, Math.floor(n + 1e-6)) + "/" + need : W, s: n >= need - 1e-6 && (EL_SEEN.count[el] || el === "fire" || el === "toxic" || el === "water") ? "set" : (el === "core" && _esBlocks(u)) || (el === "ground" && _cb.stoodHit && _cb.stoodHit.has(u)) ? "hot" : "" };
 }
 function _esBlocks(u) { return !!u._cbBlock || (_cwPlanning() && _coMine(u) && _cb.orders.some(o => o.f === u && o.kind === "block")); }
 function _esIcon(el, n, col) { return typeof iconSVG === "function" ? iconSVG((typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el]) || el, col || EL_SEEN.ink, n) : ""; }

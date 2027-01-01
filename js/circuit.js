@@ -462,7 +462,7 @@ function circuitTick() {
         const prizeEgg = circuitEggPrize(r); if (first) circuitReward(r);   // (a robot's own prize egg first, while one is owed: a GROUND egg makes GROUND's ward one a robot can give, js/config.js elementCardsFound)
         const tut = typeof circuitTutorialRobotLost === "function" && circuitTutorialRobotLost(r, A.lineup || null);   // (THE CIRCUIT'S TUTORIAL: a Carrier beaten in its match gives you one of its eggs, js/circuittutorial.js)
         if (!tut && !prizeEgg) circuitEggWon(r, A.lineup || null);   // (outside it: one of its eggs while you have fewer than three followers, the owner, 2026-12-13; not on a win that gave its prize egg)
-        _ci.rec.beaten[r.id] = 1; circuitWon(r, A.lineup || null); if (typeof snareWon === "function") snareWon(r); if (typeof clinicWon === "function") clinicWon(r);   // (a win's shards, energy card and stage: THE ARENA's four together, the others each on its own)
+        _ci.rec.beaten[r.id] = 1; { const W = circuitWon(r, A.lineup || null); if (W && typeof resultsWon === "function") resultsWon(r, W, { egg: prizeEgg || null }); }   /* (on the page after the battle: js/results.js) */ if (typeof snareWon === "function") snareWon(r); if (typeof clinicWon === "function") clinicWon(r);   // (a win's shards, energy card and stage: THE ARENA's four together, the others each on its own)
         if (typeof facilitySaveWrite === "function") facilitySaveWrite();   // (kept at once: a first win's pack and ward are not paid again after a reload)
         return;
     }
@@ -524,7 +524,7 @@ function _ciGlide(r) {
 function circuitReward(r) {
     const pack = typeof equipPackById !== "function" ? null : CIRCUIT.reward.pack === "company" ? equipPackPrize() : equipPackById(CIRCUIT.reward.pack); if (!pack || typeof equipPackOpen !== "function") return false;
     const ids = equipPackOpen(undefined, pack, true); let shown = false;
-    if (ids && typeof cardsRevealFound === "function") try { shown = cardsRevealFound(); } catch (e) { shown = false; }
+    if (ids && typeof cardsRevealFound === "function") try { shown = typeof resultsPack === "function" && resultsPack(pack.id, cardsRevealFound) ? true : cardsRevealFound(); } catch (e) { shown = false; }   // (torn open once the page after the battle is closed: js/results.js)
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: shown ? "A BOOSTER PACK!" : "A BOOSTER PACK", color: "#d9b8ff", life: 110, vy: -0.03 });
     circuitWardPrize(r);
     return !!ids;
@@ -663,7 +663,7 @@ function _ciNotesTick() {
 function circuitArenaWon(r) {
     if (!circuitArenaIs(r)) return 0;
     const A = CIRCUIT.arena, S = circuitArenaStage(), pay = circuitArenaShards(S);
-    if (pay > 0 && typeof shardCount === "number") { shardCount += pay; _ciNotice("+\u25c6" + pay + " SHARDS \u00b7 " + r.def.name + " \u00b7 STAGE " + S + " OF " + A.stages, r.col); }
+    if (pay > 0 && typeof shardCount === "number") { shardCount += pay; if (!(typeof resultsComing === "function" && resultsComing())) _ciNotice("+\u25c6" + pay + " SHARDS \u00b7 " + r.def.name + " \u00b7 STAGE " + S + " OF " + A.stages, r.col); }
     _ci.rec.beat[r.id] = 1;
     const all = CIRCUIT.robots.filter(R => R.rim !== undefined);
     if (S < A.stages && all.every(R => _ci.rec.beat[R.id])) {
@@ -678,7 +678,7 @@ function circuitArenaWon(r) {
 // the others each on its own, _ciSoloWon), one energy card of its element with its line, and at stages 3 and 4 its card, once. Said in that order once you can see it (_ciNotice)
 function _ciSoloWon(r) {
     const A = CIRCUIT.arena, S = circuitStageOf(r), pay = circuitArenaShards(S);
-    if (pay > 0 && typeof shardCount === "number") { shardCount += pay; _ciNotice("+\u25c6" + pay + " SHARDS \u00b7 " + r.def.name + " \u00b7 STAGE " + S + " OF " + A.stages, r.col); }
+    if (pay > 0 && typeof shardCount === "number") { shardCount += pay; if (!(typeof resultsComing === "function" && resultsComing())) _ciNotice("+\u25c6" + pay + " SHARDS \u00b7 " + r.def.name + " \u00b7 STAGE " + S + " OF " + A.stages, r.col); }
     if (S < A.stages) { _ci.rec.stages[r.id] = S + 1; _ciNotice(r.def.name + " \u00b7 STAGE " + (S + 1) + " OF " + A.stages + " \u00b7 IT GROWS STRONGER", "#ffd27a", 34); }
     return pay;
 }

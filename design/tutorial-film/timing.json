@@ -1,0 +1,1010 @@
+[
+ {
+  "id": "intro",
+  "t": 3.1,
+  "end": 33.593,
+  "beats": [
+   {
+    "i": 0,
+    "t": 3.1,
+    "d": 1.365,
+    "f": "vo/af_heart/intro-00-9e8aedc8.wav",
+    "say": "Welcome to Conduit."
+   },
+   {
+    "i": 1,
+    "t": 4.885,
+    "d": 4.48,
+    "f": "vo/af_heart/intro-01-d8a5d197.wav",
+    "say": "This is a guide to how battles work, and to the many different ways you can win one."
+   },
+   {
+    "i": 2,
+    "t": 9.785,
+    "d": 9.451,
+    "f": "vo/af_heart/intro-02-907fd070.wav",
+    "say": "Every fight in Conduit is a card battle. You bring three creatures, called followers, and one deck of cards. So does the robot standing across from you."
+   },
+   {
+    "i": 3,
+    "t": 19.656,
+    "d": 5.76,
+    "f": "vo/af_heart/intro-03-88462dd6.wav",
+    "say": "You won't be mashing any buttons. You read the field, you make a plan, and then you watch it all play out."
+   },
+   {
+    "i": 4,
+    "t": 25.836,
+    "d": 6.507,
+    "f": "vo/af_heart/intro-04-7cf7c4e9.wav",
+    "say": "We'll start with the basics, take a look at the cards, and then spend most of our time on the fun part. Strategy."
+   }
+  ]
+ },
+ {
+  "id": "field",
+  "t": 33.593,
+  "end": 65.557,
+  "beats": [
+   {
+    "i": 0,
+    "t": 33.593,
+    "d": 5.781,
+    "f": "vo/af_heart/field-00-8073a13f.wav",
+    "say": "It starts with a challenge. Walk up to a robot, accept, and the world cuts away to a battle stage."
+   },
+   {
+    "i": 1,
+    "t": 39.794,
+    "d": 4.416,
+    "f": "vo/af_heart/field-01-e47fe90b.wav",
+    "say": "The stage is sixty-one hexagons, nine across, with nothing in the way."
+   },
+   {
+    "i": 2,
+    "t": 44.63,
+    "d": 6.763,
+    "f": "vo/af_heart/field-02-73f220a0.wav",
+    "say": "Your three followers start in a formation that you drew yourself. The robot's creatures start on the far side."
+   },
+   {
+    "i": 3,
+    "t": 51.813,
+    "d": 4.501,
+    "f": "vo/af_heart/field-03-32266483.wav",
+    "say": "The goal is simple. Knock out every enemy, before they knock out all of yours."
+   },
+   {
+    "i": 4,
+    "t": 56.734,
+    "d": 7.573,
+    "f": "vo/af_heart/field-04-964797ed.wav",
+    "say": "And don't be afraid to lose one. Losing to a robot costs you nothing, and after every battle, everyone heals back to full."
+   }
+  ]
+ },
+ {
+  "id": "roles",
+  "t": 65.557,
+  "end": 88.69,
+  "beats": [
+   {
+    "i": 0,
+    "t": 65.557,
+    "d": 2.197,
+    "f": "vo/af_heart/roles-00-65a30ea7.wav",
+    "say": "Every follower has one of three roles."
+   },
+   {
+    "i": 1,
+    "t": 68.175,
+    "d": 2.411,
+    "f": "vo/af_heart/roles-01-689ee310.wav",
+    "say": "A Brawler fights up close, and hits hard."
+   },
+   {
+    "i": 2,
+    "t": 71.005,
+    "d": 5.397,
+    "f": "vo/af_heart/roles-02-1d31b701.wav",
+    "say": "A Mage shoots from up to three hexes away. Each of its basic shots costs one energy."
+   },
+   {
+    "i": 3,
+    "t": 76.823,
+    "d": 8.213,
+    "f": "vo/af_heart/roles-03-21bf6563.wav",
+    "say": "And a Technician is your problem solver. It slows, shields, poisons, and moves things around, so the other two can do their jobs."
+   },
+   {
+    "i": 4,
+    "t": 85.456,
+    "d": 1.984,
+    "f": "vo/af_heart/roles-04-7f8465b2.wav",
+    "say": "Most good squads mix all three."
+   }
+  ]
+ },
+ {
+  "id": "round",
+  "t": 88.69,
+  "end": 139.948,
+  "beats": [
+   {
+    "i": 0,
+    "t": 88.69,
+    "d": 4.181,
+    "f": "vo/af_heart/round-00-9cb3c33e.wav",
+    "say": "A battle is played in rounds, and every round has the same four steps."
+   },
+   {
+    "i": 1,
+    "t": 93.291,
+    "d": 1.813,
+    "f": "vo/af_heart/round-01-0633d40a.wav",
+    "say": "Step one. You draw your hand."
+   },
+   {
+    "i": 2,
+    "t": 95.525,
+    "d": 13.739,
+    "f": "vo/af_heart/round-02-8a22a6d1.wav",
+    "say": "Step two is Setup. Each side can play one card that changes the field. A push, a pull, a swap, or a smoke bomb. It all happens before anybody makes a plan, so your plan doesn't get ruined halfway through."
+   },
+   {
+    "i": 3,
+    "t": 109.683,
+    "d": 9.749,
+    "f": "vo/af_heart/round-03-a134aa23.wav",
+    "say": "Step three. You plan. Each follower gets one order. Move, attack, block, or play an action card. The robot is planning too, and you can't see what it picked."
+   },
+   {
+    "i": 4,
+    "t": 119.853,
+    "d": 2.517,
+    "f": "vo/af_heart/round-04-fd260284.wav",
+    "say": "And step four. Press End Turn, and watch."
+   },
+   {
+    "i": 5,
+    "t": 122.79,
+    "d": 7.637,
+    "f": "vo/af_heart/round-05-ab5d406b.wav",
+    "say": "Blocks go up first. Then the fastest creature acts, then the next fastest, one at a time, your side and theirs mixed together."
+   },
+   {
+    "i": 6,
+    "t": 130.847,
+    "d": 7.851,
+    "f": "vo/af_heart/round-06-ec918281.wav",
+    "say": "You can see that order before you commit. It's the line of portraits. If two creatures are equally fast, a coin flip decides."
+   }
+  ]
+ },
+ {
+  "id": "moves",
+  "t": 139.948,
+  "end": 164.147,
+  "beats": [
+   {
+    "i": 0,
+    "t": 139.948,
+    "d": 5.035,
+    "f": "vo/af_heart/moves-00-447ef683.wav",
+    "say": "Your followers always have their own cards, every round. You never have to draw these."
+   },
+   {
+    "i": 1,
+    "t": 145.403,
+    "d": 1.515,
+    "f": "vo/af_heart/moves-01-578fe3e2.wav",
+    "say": "Move and Block are free."
+   },
+   {
+    "i": 2,
+    "t": 147.337,
+    "d": 4.523,
+    "f": "vo/af_heart/moves-02-ea783bdc.wav",
+    "say": "The Basic attack is the everyday hit. It's free too, unless you're a Mage."
+   },
+   {
+    "i": 3,
+    "t": 152.28,
+    "d": 6.976,
+    "f": "vo/af_heart/moves-03-f3fe0387.wav",
+    "say": "The Secondary costs one to three energy. It often reaches several enemies, or does something clever to the field."
+   },
+   {
+    "i": 4,
+    "t": 159.676,
+    "d": 3.221,
+    "f": "vo/af_heart/moves-04-7b122479.wav",
+    "say": "And the Ultimate costs four to six. That's the big one."
+   }
+  ]
+ },
+ {
+  "id": "energy",
+  "t": 164.147,
+  "end": 208.777,
+  "beats": [
+   {
+    "i": 0,
+    "t": 164.147,
+    "d": 2.773,
+    "f": "vo/af_heart/energy-00-6573b6c9.wav",
+    "say": "So, energy. It pays for almost everything."
+   },
+   {
+    "i": 1,
+    "t": 167.341,
+    "d": 9.067,
+    "f": "vo/af_heart/energy-01-2313c6a2.wav",
+    "say": "Energy cards live in your deck, right next to your other cards. Draw one, and you can drop it on a follower, or keep it in your hand and let your hand do the paying."
+   },
+   {
+    "i": 2,
+    "t": 176.827,
+    "d": 7.019,
+    "f": "vo/af_heart/energy-02-12bcac00.wav",
+    "say": "Energy you don't use isn't wasted. When you end your turn, it flies up into your bank, and waits there for a better moment."
+   },
+   {
+    "i": 3,
+    "t": 184.266,
+    "d": 5.888,
+    "f": "vo/af_heart/energy-03-a97356db.wav",
+    "say": "You can take energy back off a follower, too, and hand it to somebody else. That's called harvesting."
+   },
+   {
+    "i": 4,
+    "t": 190.574,
+    "d": 10.368,
+    "f": "vo/af_heart/energy-04-f1b2ae38.wav",
+    "say": "And here's why you might not want to. Every energy that matches a follower's own element, and is still sitting on it, makes its Secondary and its Ultimate ten percent stronger."
+   },
+   {
+    "i": 5,
+    "t": 201.362,
+    "d": 6.165,
+    "f": "vo/af_heart/energy-05-2231b393.wav",
+    "say": "So you have a choice, every single round. Spread it around, or load up one creature for something huge."
+   }
+  ]
+ },
+ {
+  "id": "cards",
+  "t": 208.777,
+  "end": 255.897,
+  "beats": [
+   {
+    "i": 0,
+    "t": 208.777,
+    "d": 6.229,
+    "f": "vo/af_heart/cards-00-ef67ed18.wav",
+    "say": "The rest of your deck is made of tactic cards, and the most useful thing to know is how each kind gets played."
+   },
+   {
+    "i": 1,
+    "t": 215.427,
+    "d": 7.488,
+    "f": "vo/af_heart/cards-01-ab2f590b.wav",
+    "say": "A Modify card rides on top of an attack, or a block. It doesn't use up your turn, and you can stack several of them together."
+   },
+   {
+    "i": 2,
+    "t": 223.335,
+    "d": 5.248,
+    "f": "vo/af_heart/cards-02-52a28346.wav",
+    "say": "An Action card is the whole turn. That follower plays the card, instead of attacking."
+   },
+   {
+    "i": 3,
+    "t": 229.003,
+    "d": 3.797,
+    "f": "vo/af_heart/cards-03-4a25ec13.wav",
+    "say": "A Team card is played by you, and it helps the whole squad at once."
+   },
+   {
+    "i": 4,
+    "t": 233.22,
+    "d": 7.019,
+    "f": "vo/af_heart/cards-04-79d8360a.wav",
+    "say": "And a Resonance card changes the rules for both sides, for the rest of the battle. Only one can be active at a time."
+   },
+   {
+    "i": 5,
+    "t": 240.659,
+    "d": 6.677,
+    "f": "vo/af_heart/cards-05-e98f676a.wav",
+    "say": "So whenever you look at a card, ask yourself one thing. Does this ride along with my attack, or does it replace it?"
+   },
+   {
+    "i": 6,
+    "t": 247.756,
+    "d": 6.891,
+    "f": "vo/af_heart/cards-06-b7ccada2.wav",
+    "say": "Your deck holds up to thirty cards. Every round you're dealt a fresh hand, and whatever you didn't play is shuffled back in."
+   }
+  ]
+ },
+ {
+  "id": "instinct",
+  "t": 255.897,
+  "end": 311.251,
+  "beats": [
+   {
+    "i": 0,
+    "t": 255.897,
+    "d": 3.413,
+    "f": "vo/af_heart/instinct-00-db5917bc.wav",
+    "say": "Now for the most important number on your screen. Instinct."
+   },
+   {
+    "i": 1,
+    "t": 259.73,
+    "d": 10.987,
+    "f": "vo/af_heart/instinct-01-f19e1acd.wav",
+    "say": "Your Instinct level is how many cards you're dealt each round, and how much energy your bank can hold. You begin at level one, with a single card. At level six, you're dealt six."
+   },
+   {
+    "i": 2,
+    "t": 271.137,
+    "d": 7.723,
+    "f": "vo/af_heart/instinct-02-643053a3.wav",
+    "say": "You earn Instinct by playing with intent. Walk closer to the enemy. Stop a hit with a block. Leave a status on somebody."
+   },
+   {
+    "i": 3,
+    "t": 279.279,
+    "d": 10.837,
+    "f": "vo/af_heart/instinct-03-02baafb6.wav",
+    "say": "And best of all, match a card with its action. See the little colored tab on the edge of a card? That's what it's for. Attack, block, move, harvest, heal, status, or supply."
+   },
+   {
+    "i": 4,
+    "t": 290.537,
+    "d": 5.568,
+    "f": "vo/af_heart/instinct-04-89dd2dff.wav",
+    "say": "Put an attack card on an attack that lands, and it pays. Each kind pays once per round."
+   },
+   {
+    "i": 5,
+    "t": 296.525,
+    "d": 5.333,
+    "f": "vo/af_heart/instinct-05-44ff77b1.wav",
+    "say": "And if you get three different kinds in the same round, that's a Triple Play, and it pays one more."
+   },
+   {
+    "i": 6,
+    "t": 302.278,
+    "d": 7.723,
+    "f": "vo/af_heart/instinct-06-7a9d9b4a.wav",
+    "say": "So the secret is variety. Don't give everybody the same order. Let one hit, let one guard, and let one set something up."
+   }
+  ]
+ },
+ {
+  "id": "hits",
+  "t": 311.251,
+  "end": 365.438,
+  "beats": [
+   {
+    "i": 0,
+    "t": 311.251,
+    "d": 1.707,
+    "f": "vo/af_heart/hits-00-a22d3928.wav",
+    "say": "Let's talk about landing hits."
+   },
+   {
+    "i": 1,
+    "t": 313.377,
+    "d": 11.776,
+    "f": "vo/af_heart/hits-01-6012acbf.wav",
+    "say": "There are eleven elements, and each one beats a few of the others. Hit something your element beats, and you do seventy-five percent more damage. Hit something that beats you, and you do thirty percent less."
+   },
+   {
+    "i": 2,
+    "t": 325.573,
+    "d": 7.339,
+    "f": "vo/af_heart/hits-02-d11e1858.wav",
+    "say": "You don't have to memorize any of that. Tap an enemy, and the game shows you which of your attacks are strong, and which are resisted."
+   },
+   {
+    "i": 3,
+    "t": 333.332,
+    "d": 8.981,
+    "f": "vo/af_heart/hits-03-0175bce4.wav",
+    "say": "A block cuts a hit in half, and the other side can't see it coming. If your block stops a hit, you earn Instinct, and an extra card for next round."
+   },
+   {
+    "i": 4,
+    "t": 342.733,
+    "d": 8.149,
+    "f": "vo/af_heart/hits-04-1e1a0672.wav",
+    "say": "Just remember two things. Nobody can block two rounds in a row without a special card. And elemental damage goes straight through a block."
+   },
+   {
+    "i": 5,
+    "t": 351.303,
+    "d": 12.885,
+    "f": "vo/af_heart/hits-05-5894787b.wav",
+    "say": "Moving is a defense, as well. If you step away from an attack that was aimed at you, the attacker has to be smart enough to follow. Some creatures manage that about half of the time. Others almost never miss."
+   }
+  ]
+ },
+ {
+  "id": "status",
+  "t": 365.438,
+  "end": 407.331,
+  "beats": [
+   {
+    "i": 0,
+    "t": 365.438,
+    "d": 5.867,
+    "f": "vo/af_heart/status-00-62594ff8.wav",
+    "say": "Hits and cards can also leave a status behind, and you'll see it painted right onto that creature's tile."
+   },
+   {
+    "i": 1,
+    "t": 371.725,
+    "d": 3.925,
+    "f": "vo/af_heart/status-01-83c64166.wav",
+    "say": "Burning, poisoned, and bleeding all hurt a little more every round."
+   },
+   {
+    "i": 2,
+    "t": 376.07,
+    "d": 3.307,
+    "f": "vo/af_heart/status-02-237b94df.wav",
+    "say": "Soaked makes electric, ice, and toxic hits stronger."
+   },
+   {
+    "i": 3,
+    "t": 379.797,
+    "d": 5.205,
+    "f": "vo/af_heart/status-03-18c326e4.wav",
+    "say": "Slowed creatures cover less ground. Shredded ones take extra damage from everything."
+   },
+   {
+    "i": 4,
+    "t": 385.422,
+    "d": 8.597,
+    "f": "vo/af_heart/status-04-bb1908c7.wav",
+    "say": "Stunned and asleep both mean a lost turn. Glitched can walk, but it can't attack. And a blinded creature misses about half of its attacks."
+   },
+   {
+    "i": 5,
+    "t": 394.439,
+    "d": 3.392,
+    "f": "vo/af_heart/status-05-fd159134.wav",
+    "say": "They stack, too, so one enemy can carry several at once."
+   },
+   {
+    "i": 6,
+    "t": 398.251,
+    "d": 7.829,
+    "f": "vo/af_heart/status-06-a396927b.wav",
+    "say": "Keep that in mind, because this is the heart of almost every good strategy. One creature sets it up, and another one finishes it."
+   }
+  ]
+ },
+ {
+  "id": "combos",
+  "t": 407.331,
+  "end": 456.974,
+  "beats": [
+   {
+    "i": 0,
+    "t": 407.331,
+    "d": 3.605,
+    "f": "vo/af_heart/combos-00-c9dd0638.wav",
+    "say": "When you do that with the right pair, it's called a combo, and it pays."
+   },
+   {
+    "i": 1,
+    "t": 411.356,
+    "d": 10.517,
+    "f": "vo/af_heart/combos-01-19100a0a.wav",
+    "say": "Say one follower leaves an enemy soaked. Now a teammate hits it with electric, or ice. That hit is twenty-five percent stronger, and the teammate earns an energy for it."
+   },
+   {
+    "i": 2,
+    "t": 422.293,
+    "d": 7.765,
+    "f": "vo/af_heart/combos-02-dd761a7c.wav",
+    "say": "Metal does the same to an enemy that's been slowed. Look for the combo mark on your tiles. It shows you exactly who can finish one."
+   },
+   {
+    "i": 3,
+    "t": 430.479,
+    "d": 5.035,
+    "f": "vo/af_heart/combos-03-928d8a69.wav",
+    "say": "The status is used up when you cash it in, so send the attack that catches the most enemies."
+   },
+   {
+    "i": 4,
+    "t": 435.933,
+    "d": 10.219,
+    "f": "vo/af_heart/combos-04-b6f07c58.wav",
+    "say": "Every other element earns its energy by doing a job. Core blocks a hit. Bloom heals a hurt teammate. Fire burns a card. Flux moves somebody around."
+   },
+   {
+    "i": 5,
+    "t": 446.572,
+    "d": 9.152,
+    "f": "vo/af_heart/combos-05-7c5e98a8.wav",
+    "say": "Toxic fills up the other side's discard pile, and Rock fills its own. Water brings a card back. And Ground takes a hit without giving up its spot."
+   }
+  ]
+ },
+ {
+  "id": "dice",
+  "t": 456.974,
+  "end": 476.835,
+  "beats": [
+   {
+    "i": 0,
+    "t": 456.974,
+    "d": 4.437,
+    "f": "vo/af_heart/dice-00-c920c804.wav",
+    "say": "One last piece, and it's a small one. Every creature has a die of its own."
+   },
+   {
+    "i": 1,
+    "t": 461.831,
+    "d": 6.187,
+    "f": "vo/af_heart/dice-01-3c9f03f1.wav",
+    "say": "From round three, and every second round after that, everybody rolls, out in the open, before you plan."
+   },
+   {
+    "i": 2,
+    "t": 468.438,
+    "d": 7.147,
+    "f": "vo/af_heart/dice-02-f0e0e47a.wav",
+    "say": "A roll might mean a harder hit, a longer step, or a better guard. Read the roll first, and then make your plan around it."
+   }
+  ]
+ },
+ {
+  "id": "strategy",
+  "t": 476.835,
+  "end": 484.883,
+  "beats": [
+   {
+    "i": 0,
+    "t": 476.835,
+    "d": 4.544,
+    "f": "vo/af_heart/strategy-00-52fc71c7.wav",
+    "say": "And that's the whole game. Three followers, one order each, and a handful of cards."
+   },
+   {
+    "i": 1,
+    "t": 481.799,
+    "d": 1.835,
+    "f": "vo/af_heart/strategy-01-3d0bb2c6.wav",
+    "say": "So let's build some strategies."
+   }
+  ]
+ },
+ {
+  "id": "starters",
+  "t": 484.883,
+  "end": 546.061,
+  "beats": [
+   {
+    "i": 0,
+    "t": 484.883,
+    "d": 5.013,
+    "f": "vo/af_heart/starters-00-e8a36e73.wav",
+    "say": "When you begin, you choose one of three decks, and they're really three different ways of thinking."
+   },
+   {
+    "i": 1,
+    "t": 490.317,
+    "d": 13.461,
+    "f": "vo/af_heart/starters-01-c87951e7.wav",
+    "say": "Spark is attack. Heavy Blow hits half again as hard, and shoves the enemy back. Guard Break goes straight through a block. And Quick Step gives one follower two orders in the same round, so it can walk in, and still swing."
+   },
+   {
+    "i": 2,
+    "t": 504.198,
+    "d": 6.891,
+    "f": "vo/af_heart/starters-02-14fdb103.wav",
+    "say": "With Spark, go forward from the very first round. Walking closer earns Instinct, and the pressure never lets up."
+   },
+   {
+    "i": 3,
+    "t": 511.509,
+    "d": 11.136,
+    "f": "vo/af_heart/starters-03-a25d4dda.wav",
+    "say": "Shell is defense. Perfect Block takes the first hit for nothing. Counter hits back. And Backlash does double damage, if that follower was hit this round, or the round before."
+   },
+   {
+    "i": 4,
+    "t": 523.065,
+    "d": 2.965,
+    "f": "vo/af_heart/starters-04-fc5781d7.wav",
+    "say": "With Shell, let them come to you, and make them pay for it."
+   },
+   {
+    "i": 5,
+    "t": 526.45,
+    "d": 8.555,
+    "f": "vo/af_heart/starters-05-e7488c64.wav",
+    "say": "Shift is control. Undertow drags an enemy closer. Swap trades places with a friend. Void Pull drags them in, and blinds them."
+   },
+   {
+    "i": 6,
+    "t": 535.425,
+    "d": 9.387,
+    "f": "vo/af_heart/starters-06-25e99941.wav",
+    "say": "With Shift, you don't win on damage. You win on where everybody is standing. Pull one enemy away from its friends, and all three of your followers can reach it."
+   }
+  ]
+ },
+ {
+  "id": "elements",
+  "t": 546.061,
+  "end": 638.993,
+  "beats": [
+   {
+    "i": 0,
+    "t": 546.061,
+    "d": 6.976,
+    "f": "vo/af_heart/elements-00-5ff0a454.wav",
+    "say": "Once you start collecting cards, every element has a style of its own. Think of these as eleven personalities."
+   },
+   {
+    "i": 1,
+    "t": 553.457,
+    "d": 11.093,
+    "f": "vo/af_heart/elements-01-a0a48d3f.wav",
+    "say": "Fire burns its own cards. A burned card is gone for the rest of the battle, and in exchange, it hits harder. Fire wants to win early, before it runs out of things to burn."
+   },
+   {
+    "i": 2,
+    "t": 564.971,
+    "d": 9.237,
+    "f": "vo/af_heart/elements-02-d64d9e1d.wav",
+    "say": "Electric draws. Its cards bring you even more cards, and then Chain Reaction cashes them all in, with more damage for everything you played that round."
+   },
+   {
+    "i": 3,
+    "t": 574.628,
+    "d": 8.341,
+    "f": "vo/af_heart/elements-03-962d04a8.wav",
+    "say": "Ice is patient. Put a card on ice, and it waits outside of your hand. Deep Freeze gets stronger for every round that you hold your nerve."
+   },
+   {
+    "i": 4,
+    "t": 583.389,
+    "d": 7.573,
+    "f": "vo/af_heart/elements-04-bb1d73cb.wav",
+    "say": "Core saves. It gets energy back just for playing its own cards, and Nest Egg turns those savings into one enormous hit."
+   },
+   {
+    "i": 5,
+    "t": 591.383,
+    "d": 6.421,
+    "f": "vo/af_heart/elements-05-b7dd3755.wav",
+    "say": "Toxic attacks the other deck. It dumps their cards into the discard pile, while the poison keeps on ticking."
+   },
+   {
+    "i": 6,
+    "t": 598.224,
+    "d": 5.824,
+    "f": "vo/af_heart/elements-06-d41bc0a2.wav",
+    "say": "Rock fills up its own discard pile, on purpose. The heavier the pile gets, the harder it hits."
+   },
+   {
+    "i": 7,
+    "t": 604.468,
+    "d": 9.152,
+    "f": "vo/af_heart/elements-07-c55ea038.wav",
+    "say": "Water brings its cards back, so its deck hardly ever runs dry. And it leaves everybody soaked, which your electric and ice friends will thank you for."
+   },
+   {
+    "i": 8,
+    "t": 614.04,
+    "d": 4.672,
+    "f": "vo/af_heart/elements-08-d130a550.wav",
+    "say": "Bloom heals, and regrows. The longer the battle goes on, the better it feels."
+   },
+   {
+    "i": 9,
+    "t": 619.132,
+    "d": 3.947,
+    "f": "vo/af_heart/elements-09-3c9ef321.wav",
+    "say": "Ground digs up energy that's already been spent. Yours, or theirs."
+   },
+   {
+    "i": 10,
+    "t": 623.499,
+    "d": 5.675,
+    "f": "vo/af_heart/elements-10-e74fec47.wav",
+    "say": "Flux trades. It swaps cards, it swaps places, and it punishes anybody who got moved."
+   },
+   {
+    "i": 11,
+    "t": 629.593,
+    "d": 8.149,
+    "f": "vo/af_heart/elements-11-cef40ca3.wav",
+    "say": "And Metal forges. It hammers spare cards into plates of armor, and when the moment comes, it can throw those plates at everyone around it."
+   }
+  ]
+ },
+ {
+  "id": "plans",
+  "t": 638.993,
+  "end": 644.531,
+  "beats": [
+   {
+    "i": 0,
+    "t": 638.993,
+    "d": 4.288,
+    "f": "vo/af_heart/plans-00-e80746b2.wav",
+    "say": "Now, let's put it all together. Here are five plans that you can try tonight."
+   }
+  ]
+ },
+ {
+  "id": "plan1",
+  "t": 644.531,
+  "end": 668.082,
+  "beats": [
+   {
+    "i": 0,
+    "t": 644.531,
+    "d": 2.155,
+    "f": "vo/af_heart/plan1-00-66bfd105.wav",
+    "say": "Plan number one. Soak and strike."
+   },
+   {
+    "i": 1,
+    "t": 647.105,
+    "d": 5.675,
+    "f": "vo/af_heart/plan1-01-2c6dc02d.wav",
+    "say": "Play Tidal Surge. It's a Setup card, so the enemy is soaked before you even start planning."
+   },
+   {
+    "i": 2,
+    "t": 653.2,
+    "d": 13.632,
+    "f": "vo/af_heart/plan1-02-3c72f152.wav",
+    "say": "Then send in an electric or ice teammate. That's a combo, so the hit does twenty-five percent more, and your teammate earns an energy back. The wave pushes enemies away, too, so this one loves a Mage with a long reach."
+   }
+  ]
+ },
+ {
+  "id": "plan2",
+  "t": 668.082,
+  "end": 685.553,
+  "beats": [
+   {
+    "i": 0,
+    "t": 668.082,
+    "d": 2.325,
+    "f": "vo/af_heart/plan2-00-919434aa.wav",
+    "say": "Plan number two. The patient counter."
+   },
+   {
+    "i": 1,
+    "t": 670.827,
+    "d": 7.125,
+    "f": "vo/af_heart/plan2-01-ef5e1942.wav",
+    "say": "Put Counter and Perfect Block on the same block. They stack. The first hit bounces off, and you hit back for free."
+   },
+   {
+    "i": 2,
+    "t": 678.373,
+    "d": 5.931,
+    "f": "vo/af_heart/plan2-02-1e95e893.wav",
+    "say": "Next round, play Backlash. A hit that you blocked still counts, so now you're swinging for double damage."
+   }
+  ]
+ },
+ {
+  "id": "plan3",
+  "t": 685.553,
+  "end": 699.697,
+  "beats": [
+   {
+    "i": 0,
+    "t": 685.553,
+    "d": 2.325,
+    "f": "vo/af_heart/plan3-00-d5a0375c.wav",
+    "say": "Plan number three. Slow, then shatter."
+   },
+   {
+    "i": 1,
+    "t": 688.299,
+    "d": 2.987,
+    "f": "vo/af_heart/plan3-01-c3c595a3.wav",
+    "say": "Slow an enemy first. Pierce does it every time."
+   },
+   {
+    "i": 2,
+    "t": 691.705,
+    "d": 6.741,
+    "f": "vo/af_heart/plan3-02-0b23df73.wav",
+    "say": "Then Shatter does double damage to a slowed target, and leaves it shredded, so whoever goes next hits even harder."
+   }
+  ]
+ },
+ {
+  "id": "plan4",
+  "t": 699.697,
+  "end": 721.157,
+  "beats": [
+   {
+    "i": 0,
+    "t": 699.697,
+    "d": 2.261,
+    "f": "vo/af_heart/plan4-00-052223e2.wav",
+    "say": "Plan number four. The poison clock."
+   },
+   {
+    "i": 1,
+    "t": 702.378,
+    "d": 8.341,
+    "f": "vo/af_heart/plan4-01-4af81222.wav",
+    "say": "Poison them early, with Seep, or Noxious Cloud. Add a second status if you can, and then play Linger, to make all of it last longer."
+   },
+   {
+    "i": 2,
+    "t": 711.139,
+    "d": 8.768,
+    "f": "vo/af_heart/plan4-02-dd5ae56f.wav",
+    "say": "Now you can block, and back away, and let time do the work. And when you do swing, Fester hits half again as hard on anybody who's already sick."
+   }
+  ]
+ },
+ {
+  "id": "plan5",
+  "t": 721.157,
+  "end": 745.47,
+  "beats": [
+   {
+    "i": 0,
+    "t": 721.157,
+    "d": 2.368,
+    "f": "vo/af_heart/plan5-00-14c091d5.wav",
+    "say": "And plan number five. One big swing."
+   },
+   {
+    "i": 1,
+    "t": 723.945,
+    "d": 7.701,
+    "f": "vo/af_heart/plan5-01-3e81b0c8.wav",
+    "say": "Pick one follower, and feed it. Keep its own energy on it for a few rounds, because every one of them makes the Ultimate stronger."
+   },
+   {
+    "i": 2,
+    "t": 732.067,
+    "d": 6.699,
+    "f": "vo/af_heart/plan5-02-0bf9c500.wav",
+    "say": "Then add a multiplier. Late Bloom and Backlash together do triple damage, if that follower was hit first."
+   },
+   {
+    "i": 3,
+    "t": 739.185,
+    "d": 5.035,
+    "f": "vo/af_heart/plan5-03-00170158.wav",
+    "say": "It's risky. If that follower goes down, so does the plan. So give it a bodyguard."
+   }
+  ]
+ },
+ {
+  "id": "sponsors",
+  "t": 745.47,
+  "end": 771.995,
+  "beats": [
+   {
+    "i": 0,
+    "t": 745.47,
+    "d": 2.667,
+    "f": "vo/af_heart/sponsors-00-681f75a9.wav",
+    "say": "There's one more layer, and it's who made your cards."
+   },
+   {
+    "i": 1,
+    "t": 748.557,
+    "d": 8.213,
+    "f": "vo/af_heart/sponsors-01-0a506cd2.wav",
+    "say": "Every card comes from a rival company, and most of them have a trick. The second More Watt card that you play in a round costs one less."
+   },
+   {
+    "i": 2,
+    "t": 757.19,
+    "d": 3.456,
+    "f": "vo/af_heart/sponsors-02-0578d35e.wav",
+    "say": "Kelvin and Cross gives you an energy back, when the attack lands."
+   },
+   {
+    "i": 3,
+    "t": 761.066,
+    "d": 4.117,
+    "f": "vo/af_heart/sponsors-03-00a8c093.wav",
+    "say": "And a Mother Wall guard card goes back into your deck, if nobody got hurt."
+   },
+   {
+    "i": 4,
+    "t": 765.603,
+    "d": 5.141,
+    "f": "vo/af_heart/sponsors-04-be30f87f.wav",
+    "say": "Build most of your deck from one company, and that trick starts to happen almost every round."
+   }
+  ]
+ },
+ {
+  "id": "tips",
+  "t": 771.995,
+  "end": 801.442,
+  "beats": [
+   {
+    "i": 0,
+    "t": 771.995,
+    "d": 2.88,
+    "f": "vo/af_heart/tips-00-2a0b7df9.wav",
+    "say": "Before you go, here are a few habits worth picking up."
+   },
+   {
+    "i": 1,
+    "t": 775.295,
+    "d": 7.957,
+    "f": "vo/af_heart/tips-01-fa0822a0.wav",
+    "say": "Look at the turn order first. In the same round, a slow follower can finish what a fast one sets up, but never the other way around."
+   },
+   {
+    "i": 2,
+    "t": 783.672,
+    "d": 4.651,
+    "f": "vo/af_heart/tips-02-f6566ee1.wav",
+    "say": "Try things. You can undo an order, for free, right up until you press End Turn."
+   },
+   {
+    "i": 3,
+    "t": 788.743,
+    "d": 4.245,
+    "f": "vo/af_heart/tips-03-3fe92f5d.wav",
+    "say": "Watch your deck. If it runs out, you haven't lost, but the cards stop coming."
+   },
+   {
+    "i": 4,
+    "t": 793.408,
+    "d": 6.784,
+    "f": "vo/af_heart/tips-04-9a835a68.wav",
+    "say": "And if you're ever stuck, go back to the simple version. One to hit, one to guard, and one to set up the next round."
+   }
+  ]
+ },
+ {
+  "id": "outro",
+  "t": 801.442,
+  "end": 813.452,
+  "beats": [
+   {
+    "i": 0,
+    "t": 801.442,
+    "d": 4.139,
+    "f": "vo/af_heart/outro-00-4f5a1869.wav",
+    "say": "That's Conduit. Three followers, one deck, and no single right answer."
+   },
+   {
+    "i": 1,
+    "t": 806.001,
+    "d": 4.48,
+    "f": "vo/af_heart/outro-01-e7599dfc.wav",
+    "say": "So pick the plan that sounds the most like you, and go and find out if it works."
+   },
+   {
+    "i": 2,
+    "t": 810.901,
+    "d": 1.301,
+    "f": "vo/af_heart/outro-02-8b77272f.wav",
+    "say": "Thanks for watching."
+   }
+  ]
+ }
+]

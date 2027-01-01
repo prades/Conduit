@@ -118,11 +118,13 @@ const CIRCUIT_DECKS = {
     // applyGlitch, "Creatures only": §4, stage RI)
     // THE SET-UP CARDS (2027-01-01, "Make the robots plan around their combos"; docs/INSTINCT-BATTLES.md §9.53): a robot of one element has nobody to put on the status its combo finishes, so ELECTRIC holds RIPTIDE and SPLASH from stage 2
     // (at 1 it sends out one form), ICE RIPTIDE, METAL PIERCE and TREMOR STEP; WATER one BREAKWATER more at stages 1 and 2, TOXIC a third SEEP at 3 and 4. Each in one card's place, every deck the size it was. The agent's, PROVISIONAL
+    // CARDS FOR SETUP (2027-01-01, "more set of cards sounds good"; docs/INSTINCT-BATTLES.md §9.54; circuitSetupAlso, below): OVERCLOCK here from stage 2, for one AMPED; the agent's, PROVISIONAL.
+    // HAIR TRIGGER, LATE BLOOM and PACE TRADE are in no robot's deck: the drawback cards are the player's only (the owner, 2026-12-22; docs/PROS-CONS-CARDS.md)
     carrier_electric: { stages: [
         { energy: { electric: 10 }, tactics: { amped: 2, attune: 3, elem_surge: 2, capacitor: 1, chain_reaction: 1, heavy_blow: 1 } },
-        { energy: { electric: 10 }, tactics: { amped: 2, attune: 2, elem_surge: 1, riptide: 1, splash: 1, capacitor: 1, chain_reaction: 1, overcharge: 1, heavy_blow: 1 } },
-        { energy: { electric: 11 }, tactics: { amped: 2, attune: 2, elem_surge: 1, riptide: 1, splash: 1, capacitor: 1, chain_reaction: 1, kindle: 1, overcharge: 1, plasma_drive: 1 } },   // (PLASMA DRIVE since 2026-12-29, for HEAVY BLOW, here and at stage 4: the agent's)
-        { energy: { electric: 12 }, tactics: { amped: 2, attune: 2, elem_surge: 1, riptide: 1, splash: 1, capacitor: 1, chain_reaction: 1, kindle: 1, live_feed: 1, overcharge: 1, plasma_drive: 1 } } ] },   // (ELECTRIC's cards, 2026-12-26: AMPED, ELEMENTAL SURGE, OVERCHARGE and HEAVY BLOW made room; the counts kept)
+        { energy: { electric: 10 }, tactics: { amped: 1, overclock: 1, attune: 2, elem_surge: 1, riptide: 1, splash: 1, capacitor: 1, chain_reaction: 1, overcharge: 1, heavy_blow: 1 } },
+        { energy: { electric: 11 }, tactics: { amped: 1, overclock: 1, attune: 2, elem_surge: 1, riptide: 1, splash: 1, capacitor: 1, chain_reaction: 1, kindle: 1, overcharge: 1, plasma_drive: 1 } },   // (PLASMA DRIVE since 2026-12-29, for HEAVY BLOW, here and at stage 4: the agent's)
+        { energy: { electric: 12 }, tactics: { amped: 1, overclock: 1, attune: 2, elem_surge: 1, riptide: 1, splash: 1, capacitor: 1, chain_reaction: 1, kindle: 1, live_feed: 1, overcharge: 1, plasma_drive: 1 } } ] },   // (ELECTRIC's cards, 2026-12-26: AMPED, ELEMENTAL SURGE, OVERCHARGE and HEAVY BLOW made room; the counts kept)
     // FLUX · TRICKSTER (RIFT MIMIC a Brawler, VOIDSTAR a Mage, GOO PROXY a Technician): VOID PULL drags one of yours away from its friends, CHARGE after its own walk, TAG TEAM (free on its Brawler)
     // marks the one pulled for the next striker. HEAVY BLOW and BREAKTHROUGH TAKEN OUT 2026-12-20 (the owner: "remove it [what doesn't make sense]"): they pushed the one it had just pulled away
     // again; flux has no MODIFY card of its own, so TAG TEAM and, at stage 4, RAW POWER fill their places (the counts kept). It was: HEAVY BLOW ×3, CHARGE ×3, VOID PULL ×2, ELEMENTAL SURGE ×2, then
@@ -229,12 +231,12 @@ const CIRCUIT_DECK88 = { on: true, energy: 4, lower: 4, tactics: { jab: 2, hunke
     // the arena's stages 1, 2, 3 (2, 3, 4 kinds; the first two twice, so 4, 5, 6 cards), the first of its `sig` list, each in place of one of `out` in order (the brand's whole-turn cards, which a
     // robot plays least: RAIN CHECK, SPARE CHANGE, SNACK, then HUDDLE, then the second STEADY and HUNKER), so the deck keeps its 14 cards and its 4 energy. `sig`: the cards that show the element's trick, the cheap ones first, every one a card of that robot's own deck:
     // FIRE burns, ICE puts a card on ice, GROUND digs, WATER recycles, ROCK fills its own discard pile, METAL forges, CORE holds, TOXIC dumps your deck, ELECTRIC draws, FLUX trades, BLOOM heals.
-    // (2027-01-01, "Make the robots plan around their combos": the third of ICE's, METAL's and ELECTRIC's is the card that sets its combo up, RIPTIDE, PIERCE, SPLASH; PERMAFROST, HAND-ME-DOWN and AMPED made room)
+    // (2027-01-01, "Make the robots plan around their combos": the third of ICE's, METAL's and ELECTRIC's is the card that sets its combo up, RIPTIDE, PIERCE, SPLASH; PERMAFROST, HAND-ME-DOWN and AMPED made room. The same day, "more set of cards sounds good": ELECTRIC's fourth is OVERCLOCK, which it plays in SETUP; CAPACITOR made room)
     // Not in the tutorial's battles (`tut`). The counts, the cards and their order, and what each replaces: THE AGENT'S, PROVISIONAL.
     own: [2, 3, 4], twice: 2, out: ["rain_check", "spare_change", "snack", "huddle", "steady", "hunker"],   // (`twice`: the first two of its list come twice, so they are met: with one of each, over sixty battles played out, a robot held one about once a battle and played almost none)
     sig: { carrier_fire: ["heat_seeker", "feed_the_fire", "nothing_left_to_lose", "flashpoint"], carrier_ice: ["cold_storage", "cold_case", "riptide", "snowball"], brak: ["tremor_step", "pay_dirt", "cave_in"],
         suds: ["breakwater", "wash_away", "spring_tide", "high_water"], gravel: ["dump_truck", "heavy_load", "landslide"], salvage: ["hammered_in", "layered_steel", "pierce", "iron_supplement"], outofoffice: ["mend", "stand_firm", "bloom_burst", "restore"],
-        carrier_core: ["brace", "intercept", "nest_egg", "pushback"], carrier_toxic: ["hazmat", "seep", "expiration_date", "bad_batch"], carrier_electric: ["kindle", "live_feed", "splash", "capacitor"],
+        carrier_core: ["brace", "intercept", "nest_egg", "pushback"], carrier_toxic: ["hazmat", "seep", "expiration_date", "bad_batch"], carrier_electric: ["kindle", "live_feed", "splash", "overclock"],
         carrier_flux: ["lost_and_found", "swap", "deja_vu", "void_pull"] } };
 // a robot's DOUBLE EIGHT deck at the arena's stage: the brand's cards with its element's signature cards in place of the first of `out` (above)
 function circuitDeck88Cards(id, tut) {
@@ -563,7 +565,10 @@ function _ccHitP(a, t, forms, kind, id) {   // the chance its attack lands on t,
 function _ccThreat(a, yours) { return yours.some(t => _cbCanHit(t, a, "basic") || _cbHexDist(t, a) <= (typeof _cbTiles === "function" ? _cbTiles(t) || 0 : 2) + Math.max(1, Math.floor(_cbReach(t, a, "basic") + 0.05))); }   // (one of yours can come at it this round)
 function _ccBest(a, L, forms, key) { return L.slice().sort((p, q) => (key(p) - key(q)) || (_ccHitP(a, q, forms) - _ccHitP(a, p, forms)) || (p.health - q.health))[0] || null; }
 function _ccCanCard(R, a, id) { return R.tc.hand.indexOf(id) >= 0 && _ccCan(a, _ccCost(a, id), _ccOwn(id)); }
-function _ccSpeed(a) { return typeof cardBattleSpeedOf === "function" ? cardBattleSpeedOf(a) : 0; }
+function _ccSpeed(a) {   // (and where a card it played in SETUP puts it: HAIR TRIGGER first, LATE BLOOM last, PACE TRADE in the other's place)
+    for (const [p, q, s] of (_cb.pace || [])) if (s && (a === p || a === q)) { a = a === p ? q : p; break; }
+    return (typeof cardBattleSpeedOf === "function" ? cardBattleSpeedOf(a) : 0) + (a._cbHairR > 0 && a._cbHairR === _cb.round ? 1e3 : a._cbLateR > 0 && a._cbLateR === _cb.round ? -1e3 : 0);
+}
 // VOID PULL's pull, foreseen: does pulling t `n` hexes toward a leave it no nearer its friends? (straight toward a, stopping a hex short)
 function _ccPullGain(a, t, yours, n) {
     if (typeof equipSubclassOf === "function" && equipSubclassOf(t) === "golem") { n = Math.max(1, Math.ceil(n - 1e-6)) - 1; if (!(n > 0)) return false; }   // (a GOLEM is pulled 1 hex less, SETTLED WEIGHT: js/cardbattle.js _cbSettled)
@@ -1178,8 +1183,33 @@ function circuitSetupPick() {   // { a, id, way, tgt }, or null
         const at = yours.filter(t => cardBattleSingle(t, "basic", null) && all.some(b => _ccThreat(b, [t]))).length, own = all.filter(b => cardBattleSingle(b, "basic", null) && yours.some(t => can(b, t))).length; if (a && at >= 2 && at > own) return { a, id: "smoke_bomb", way: way(a, "smoke_bomb"), tgt: null }; }
     return null;
 }
+// THE CARDS THAT MAY ALSO BE PLAYED IN SETUP, ITS (the owner, 2027-01-01: "Anything that way you can see which opponents to look out for"; "more set of cards sounds good"; docs/INSTINCT-BATTLES.md §9.54): with no field
+// card to play it may play one of these, so you see who of its acts first, or last and harder, before you plan. Its TREMOR STEP is its form's turn, as yours. In SETUP only, but TREMOR STEP (its plan's too).
+// WHICH AND WHEN THE AGENT'S, PROVISIONAL. Of them a robot holds OVERCLOCK and TREMOR STEP; HAIR TRIGGER, LATE BLOOM and PACE TRADE are the player's only (the owner, 2026-12-22) and are played only if one is ever put in a robot's hand. Not STALK, SMOKE STEP or BAIT: no robot has one, and two of them would need rules on whom YOU may aim at (docs/FACILITY-CIRCUIT.md §4).
+const CIRCUIT_SETUP = { finish: 0.35, hurt: 0.5, well: 0.5 };
+function circuitSetupAlso() {   // the card played ({ name, id, u }), or null
+    const R = _ccRob(); if (!R || !circuitCardsOn()) return null; const all = _ccForms(), forms = all.filter(a => !a.frozen && !(a.asleep > 0) && !(a.stunned > 0) && !(a.glitched > 0) && !_cbResting(a)), yours = _ccYours(); if (!forms.length || !yours.length) return null;
+    const K = all.filter(a => a.role === "sniper").length * (typeof MAGE_BASIC_COST !== "undefined" ? MAGE_BASIC_COST : 1), has = id => R.tc.hand.indexOf(id) >= 0, hp = u => u.health / u.maxHealth, hits = a => yours.filter(t => _cbCanHit(a, t, "basic"));
+    const way = (a, id) => _ccWay(id, 1, (x, w) => { const n = cardWayCost(w, _ccCost(a, x)); return _ccCan(a, n, _ccOwn(x), K) ? n : -1; }), L = cardBattleRoundOrder(), at = u => L.findIndex(q => q.u === u), ahead = a => yours.some(t => at(t) >= 0 && at(t) < at(a));
+    const pay = (a, id, w) => { const paid = _ccWayPay(a, id, w); if (paid) _ccUse(id, w, a, paid); return !!paid; }, done = (a, id, what) => { _ccTell(a, id, what); if (a) _ccInstCard(a, id); return { name: CARD_CHANCE[id].name, id, u: a || forms[0] }; };
+    const float = (a, id) => { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y, text: CARD_CHANCE[id].name, color: "#ff4a5a", size: 13, life: 60, vy: -0.04 }); }, plain = a => a._cbHairR !== _cb.round && a._cbLateR !== _cb.round;
+    if (has("hair_trigger")) for (const a of forms.slice().sort((p, q) => (q.power || 0) - (p.power || 0))) { const w = plain(a) && ahead(a) ? way(a, "hair_trigger") : null; if (w === null || !(hits(a).some(t => hp(t) <= CIRCUIT_SETUP.finish) || (hits(a).length && hp(a) < CIRCUIT_SETUP.hurt && _ccThreat(a, yours)))) continue;   // (to finish one before it acts, or to strike before it falls)
+        if (!pay(a, "hair_trigger", w)) continue; const C = cardWayCard("hair_trigger", w); a._cbHairR = _cb.round; a._cbHairOk = C.clean ? _cb.round : 0; float(a, "hair_trigger"); return done(a, "hair_trigger", "IT ACTS FIRST" + (C.clean ? "" : " \u00b7 ITS ATTACK \u221225%")); }
+    if (has("late_bloom")) for (const a of forms.slice().sort((p, q) => at(q) - at(p))) { const w = plain(a) && hits(a).length && hp(a) >= CIRCUIT_SETUP.well ? way(a, "late_bloom") : null; if (w === null || !pay(a, "late_bloom", w)) continue;   // (its slowest that can strike and is well)
+        a._cbLateR = _cb.round; float(a, "late_bloom"); return done(a, "late_bloom", "IT ACTS LAST \u00b7 ITS ATTACK +50%"); }
+    for (const id of ["overclock", "pace_trade"]) { if (!has(id)) continue; const C = CARD_CHANCE[id], n = cardTeamCost(R, id); if (_ccPoolOf(R).length < n + K || (C.teamEl && _ccPoolOf(R).indexOf(C.teamEl) < 0)) continue;   // (the robot's own, from its hand and bank)
+        let pair = null; if (C.teamFast) { const out = forms.filter(a => !hits(a).length && !(a._cbOverUntil >= _cb.round)); if (!out.length || out.length * 2 < forms.length) continue; }   // (half its forms or more reach nobody from where they stand)
+        else { for (const a of forms) { if (!hits(a).length || !plain(a)) continue; const b = forms.find(b => b !== a && plain(b) && !hits(b).length && at(b) < at(a) && yours.some(t => at(t) > at(b) && at(t) < at(a))); if (b) { pair = [a, b]; break; } } if (!pair) continue; }   // (one that can strike takes the earlier place of one that cannot, past one of yours)
+        const tp = []; for (let k = 0; k < n; k++) { const i = C.teamEl && k === 0 ? _ccPoolOf(R).indexOf(C.teamEl) : 0; tp.push(_ccPoolCut(R, i)); R.en.used.push(tp[k]); } _ccUse(id, "", null, tp);
+        if (pair) { (_cb.pace = _cb.pace || []).push([pair[0], pair[1], true]); pair.forEach(a => float(a, id)); const r = done(null, id, _cbLogName(pair[0]) + " AND " + _cbLogName(pair[1]) + " TRADE PLACES IN THE ORDER"); r.u = pair[0]; return r; }
+        for (const a of all) { a._cbOverUntil = _cb.round + (C.turns || 1) - 1; float(a, id); } return done(null, id, "EACH WALKS " + C.teamFast + " HEX FARTHER FOR " + (C.turns || 1) + " TURNS"); }
+    if (has("tremor_step") && forms.length > 1) { const C = CARD_CHANCE.tremor_step; for (const a of forms) { if (hits(a).length) continue; const w = way(a, "tremor_step"); if (w === null) continue;   // (by one that reaches nobody, on one of yours that another of its can strike: SLOWED before anybody plans)
+        const t = yours.filter(t => !_ccSlow(t) && _cbHexDist(a, t) <= C.range && forms.some(b => b !== a && _cbCanHit(b, t, "basic"))).sort((p, q) => hp(p) - hp(q))[0]; if (!t) continue; const paid = _ccWayPay(a, "tremor_step", w); if (!paid) continue;
+        _ccUse("tremor_step", w, a, paid); R.plays = new Map([[a, { mods: [], act: "tremor_step", way: w, tgt: t, paid, why: null, link: null }]]); if (typeof comboCard === "function") comboCard(a, () => _ccSlot0(a, t, false)); else _ccSlot0(a, t, false); R.plays = new Map(); a._ccWhy = null; a._cbRest = _cb.round; a._cbRestBy = "tremor_step"; return { name: C.name, id: "tremor_step", u: a }; } }
+    return null;
+}
 function circuitSetupPlay() {   // its go: the card it played ({ name, id, u: its form }), or null (nothing to play)
-    const R = _ccRob(), P = circuitSetupPick(); let paid = null; if (P) paid = _ccWayPay(P.a, P.id, P.way); if (!P || !paid) { if (R) cardHereBack(R); return null; }
+    const R = _ccRob(), P = circuitSetupPick(); if (!P) { if (R) cardHereBack(R); return circuitSetupAlso(); } let paid = null; if (P) paid = _ccWayPay(P.a, P.id, P.way); if (!P || !paid) { if (R) cardHereBack(R); return null; }
     const C = CARD_CHANCE[P.id], play = { mods: [], act: P.id, way: P.way, tgt: P.tgt, paid, why: null, link: C.pull ? P.tgt : null }; _ccUse(P.id, P.way, P.a, paid); cardHereBack(R); R.plays = new Map([[P.a, play]]);
     if (C.haze) { play.act = null; play.now = P.id; circuitCardsNow(); } else if (typeof comboCard === "function") comboCard(P.a, () => _ccSlot0(P.a, P.tgt, false)); else _ccSlot0(P.a, P.tgt, false); if (C.swap) _ccTrade(R, _ccForms()); R.plays = new Map(); P.a._ccWhy = null; return { name: C.name, id: P.id, u: P.a };
 }
