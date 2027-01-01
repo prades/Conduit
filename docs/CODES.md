@@ -18,7 +18,7 @@
 - **A clone already out refuses it** (one at a time, the Mutator's rule: *DISMISS YOURS FIRST, THEN TYPE THE CODE AGAIN*), and so does a try before a run has started. An unknown or empty code says so and gives nothing.
 - **The name** (the naming system): any unit may carry `nick`; `unitTypeLabel` (`js/levels.js`) shows it wherever the unit's name is shown, in capitals, instead of its kind ("MANTIS CLONE"). `unitSetNick` cleans it: trimmed, 24 characters at most, no control characters. A clone's **save record, its fallen body and its place in the respawn queue keep it**.
 
-## PLAYTEST: squads and a deck for testing (Implemented, build `2027-01-01n`; the owner, 2027-01-01)
+## PLAYTEST: squads and a deck for testing (Implemented, build `2027-01-01p`; the owner, 2027-01-01)
 - **The asks:** "Make a code that I can redeem that gives me a deck that would allow me to test wide variety of things that need to be tested"; then "Give me some followers that also are added to my roster and onto my squad [...] They will go with this deck".
 - **The codes** (any case, with or without spaces; `js/redeem.js` `TEST_SQUADS`, `TEST_DECK`; the picks the agent's, PROVISIONAL):
 
