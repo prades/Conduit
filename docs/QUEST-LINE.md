@@ -12,6 +12,7 @@
   - **The board: B, THE FLIP BOARD.** Of the three drawn looks the first answer was "BOARD: A, the marquee"; shown them again while it was being built, the owner: "Damn, I don't like the marquee. I didn't see it at first I like the second one more." *A is superseded.*
   - **"BOARD SPOT: yes, there"**: the Main Hallway's north wall, between the west pool and the first palm; the vending machine and the cooler moved along the wall.
   - **"SIGN: with your finger"**: you write your own name on it, and it stays there.
+  - **"Nothing where you draw your name"** (of its first pictures, read as: the strip for your name and the pad are plain, no squares, no cuts through the writing, no "?" and no SIGN HERE).
   - **"CHAPTER 2: THE LOUDER SHOW"**.
 - **Where the rules live:** this page holds the ORDER of the story and its quest steps. Each character's and place's rules stay in `FACILITY-CIRCUIT.md` §0 (the Crystal, the Carriers, The Underground, §0.L the league), `WORLD.md` (the stone), `CARD-MARKET.md` (bets, banned cards). Where they disagree with this page, they win.
 
@@ -27,7 +28,7 @@
 4. What you win downstairs is what beats the upstairs, and it leads to the one thing the Crystal hid: bodies too strong for its own show. *(Decided)*
 5. The last name on the board is the Crystal's. It put its own name up on the first day, and nobody ever asked the host to play. You do. *(Decided)*
 
-*The whole line in one picture: `../design/story/two-shows.jpg`. The board in the game: `../design/story/board-hall.jpg`, up close `board-close.jpg`.*
+*The whole line in one picture: `../design/story/two-shows.jpg`. The board in the game: `../design/story/board-hall.jpg`, up close `board-close.jpg`, the pad `board-sign.jpg`.*
 
 **Two shows, one contestant.** The chapters go up and down between them. Each time one show stops you, the other one has what you need.
 
@@ -181,10 +182,10 @@ Short, small words, one thing at a time (the owner's rule for the tutorial, 2026
 **QUESTS.** After the tutorial there is always something to do: upstairs the Circuit's chapter, downstairs THE LOUDER SHOW, which is in the list only once you have gone down by yourself. The tutorial's, an egg's, SUDS's and the league's own words come first as before. After Chapter 1: CHAPTER 3, THE DOORS OPEN SOON.
 
 **The board** is an old station's flip board in a steel case with gold rails, and a clock that tells your device's time.
-- Its lines, top to bottom: one under dust and cobwebs, BLAZE, TOASTY, ICE CARRIER, then CORE, TOXIC, ELECTRIC and FLUX CARRIER, then yours.
+- Its lines, top to bottom: one under dust and cobwebs, BLAZE, TOASTY, ICE CARRIER, then CORE, TOXIC, ELECTRIC and FLUX CARRIER, then yours: a plain strip with nothing on it till you sign (the owner: "Nothing where you draw your name").
 - The letters rattle in as you walk up to it. Beat one of the four and its WIN turns over in that robot's colour.
-- Tap it (or press E) to see it large. With all four beaten your line says SIGN HERE, and a pad opens: write with a finger or a pencil, WIPE IT, THAT'S ME. Your writing turns up flap by flap and stays there, in the hallway too. SIGN AGAIN changes it, any time.
-- With the device asking for less motion, nothing turns or blinks.
+- Tap it (or press E) to see it large. With all four beaten a pad opens, as plain as the strip: write with a finger or a pencil, WIPE IT, THAT'S ME. Your name writes itself on in your own strokes and stays there, in the hallway too. SIGN AGAIN changes it, any time.
+- With the device asking for less motion, nothing turns.
 
 **The lights.** The first time you come upstairs after the league took the power, they stutter once and the Crystal blames TOASTY.
 

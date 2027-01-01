@@ -6,7 +6,7 @@
 // and you can sign), "SIGN: with your finger" (your own writing stays on the board in the hallway).
 //   ON THE WALL   its case, its rails, its clock are design/props/models/flipboard.js (the map's prop hx_board); what changes on it, the flaps, the WINs, your name, the clock's hands, is the view's (view3d/flipboard.js), drawn by boardPaint.
 //   UP CLOSE      a station (js/stations.js STATION_KINDS.the_board): walk up and tap it, or press E. boardShow() shows it large; with the four beaten and no name yet, a place to sign opens over it.
-//   YOUR NAME     the strokes of your finger, kept as a short text in the save (js/story.js questState("story").sig): points of 4 letters, strokes apart by ".", on a pad 5 wide by 1 high. It is printed across the last line's big flaps.
+//   YOUR NAME     on the last line, a plain strip with nothing on it till you have signed (the owner, 2027-01-01: "Nothing where you draw your name"), and the pad as plain. The strokes of your finger, kept as a short text in the save (js/story.js questState("story").sig): points of 4 letters, strokes apart by ".", on a pad 5 wide by 1 high. It writes itself on, as you wrote it.
 // The names on it are the robots' own (js/circuit.js); the top line is under dust and nobody asks about it. The panel's layout, the times of the flaps, the limits below: the agent's, PROVISIONAL.
 const BOARD = {
     prop: "hx_board", four: ["carrier_core", "carrier_toxic", "carrier_electric", "carrier_flux"],
@@ -17,6 +17,7 @@ const BOARD = {
     pad: 5,                    // the signing pad, how many times as wide as it is high
     most: 3600, least: 400,    // letters a signature may have at most (the save's); how long a line must be drawn to count, in the pad's own units (4096 wide)
     ground: 0.6, up: [22, 178],   // (the tap: how far past its ends, tiles; from how low to how high up the wall, px)
+    write: 2200,               // how long your name takes to write itself on, ms
     turn: 62, near: 9, again: 1800,   // a flap's turn, ms; on the wall the names rattle in as you come this near, tiles, after being away this long, frames
 };
 function boardBeaten() { const R = typeof circuitRobots === "function" ? circuitRobots() : []; return BOARD.four.map(id => { const r = R.find(q => q.id === id); return !!(r && r.beaten); }); }
@@ -48,43 +49,41 @@ function boardSigDraw(g, strokes, x, y, w, h, col, upto, fit) {
 }
 
 // ── ITS FACE ── one drawing for the wall (view3d/flipboard.js) and the close-up.
-// o: { beat: [four], sig: strokes, ready: you may sign now, blink: the SIGN HERE is up, t: ms since the flaps began to turn (left out: all still), turn: "all" (every name rattles in), or [which of the four's WINs turn now], or "sig" (your name) }
+// o: { beat: [four], sig: strokes, t: ms since the flaps began to turn (left out: all still), turn: "all" (every name rattles in), or [which of the four's WINs turn now], or "sig" (your name) }
 // Each flap is drawn by what is printed on it; one that is turning shows the next one's top half, its own lower half, and the leaf between them falling.
 function boardRows(w, h) { const n = BOARD.rows.length, y0 = h * BOARD.top, u = (h - y0) / (n + BOARD.last), cw = w * 0.965 / BOARD.cols; return { u, y0, cw, x0: w * 0.0175, y: i => y0 + i * u, h: i => i < n ? u : u * BOARD.last }; }
 const _BD_LET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 function _bdHash(r, c, k) { const v = Math.sin(r * 127.1 + c * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); }
-let _bdPage = null;   // (your name as it is printed, kept while it is the same and as large)
-function _bdPrint(sig, w, h) {
-    w = Math.round(w); h = Math.round(h); if (_bdPage && _bdPage.sig === sig && _bdPage.w === w && _bdPage.h === h) return _bdPage.cv; const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const g = cv.getContext && cv.getContext("2d"); if (g && g.beginPath) boardSigDraw(g, sig, w * BOARD.from / BOARD.cols, h * 0.07, w * (1 - BOARD.from / BOARD.cols) - h * 0.1, h * 0.86, BOARD_INK, undefined, true); _bdPage = { sig, w, h, cv }; return cv;
-}
 // how many turns a flap still has to make at t (0: it is still): a name's run along the line, line after line
 function _bdTurns(o, r, c) {
-    if (o.t === undefined) return 0; const T = BOARD.turn, w = o.turn; let end = 0; if (w === "all") end = 260 + r * 70 + c * 26 + _bdHash(r, c, 1) * 260; else if (w === "sig") { if (r !== BOARD.rows.length) return 0; end = 420 + c * 95; } else { const i = Array.isArray(w) && c < 2 ? w.indexOf(r - 4) : -1; if (i < 0) return 0; end = 620 + i * 420; }
+    if (o.t === undefined) return 0; const T = BOARD.turn, w = o.turn; let end = 0; if (w === "all") end = 260 + r * 70 + c * 26 + _bdHash(r, c, 1) * 260; else { const i = Array.isArray(w) && c < 2 ? w.indexOf(r - 4) : -1; if (i < 0) return 0; end = 620 + i * 420; }
     return o.t >= end ? 0 : (end - o.t) / T;
 }
-function boardTurning(o) { const n = BOARD.rows.length; return o.t !== undefined && o.t < (o.turn === "all" ? 260 + n * 70 + BOARD.cols * 26 + 260 : o.turn === "sig" ? 420 + BOARD.cols * 95 : 620 + 420 * o.turn.length); }
+function boardTurning(o) { const n = BOARD.rows.length; return o.t !== undefined && o.t < (o.turn === "all" ? 260 + n * 70 + BOARD.cols * 26 + 260 : o.turn === "sig" ? BOARD.write : 620 + 420 * o.turn.length); }
 function boardPaint(g, w, h, o) {
-    const R = boardRows(w, h), u = R.u, n = BOARD.rows.length, gap = Math.max(1, R.cw * 0.06), mine = o.sig && o.sig.length, page = mine ? _bdPrint(o.sig, R.cw * BOARD.cols, R.h(n) - gap * 2) : null, F = px => "900 " + Math.round(px) + 'px "BV Chakra", "Arial Black", sans-serif', say = mine ? "" : o.ready ? (o.blink === false ? "" : "SIGN HERE") : "?";
+    const R = boardRows(w, h), u = R.u, n = BOARD.rows.length, gap = Math.max(1, R.cw * 0.06), F = px => "900 " + Math.round(px) + 'px "BV Chakra", "Arial Black", sans-serif';
     g.textBaseline = "middle"; g.lineJoin = "round"; g.fillStyle = "#10161c"; g.fillRect(0, 0, w, h); g.fillStyle = "#f2b632"; g.fillRect(0, 0, w, R.y0); g.fillStyle = "rgba(255,255,255,0.18)"; g.fillRect(0, 0, w, R.y0 * 0.42); g.fillStyle = "#10161c"; g.font = 'italic 900 ' + Math.round(R.y0 * 0.84) + 'px "BV Barlow", "Arial Black", sans-serif';
     g.textAlign = "left"; g.fillText("THE CIRCUIT", w * 0.025, R.y0 * 0.54); g.textAlign = "right"; g.fillText("WHO IS IN", w * 0.975, R.y0 * 0.54); g.textAlign = "center";
     const shade = (r, c) => 0.055 + _bdHash(r, c, 9) * 0.05;
-    // what is printed on a flap: p { ch, ink, paper, size, edge, sl: your name's piece }
+    // what is printed on a flap: p { ch, ink, paper, size, edge }
     const print = (p, x, y, cw, ch, r, c) => { g.fillStyle = p.paper; g.fillRect(x, y, cw, ch); g.fillStyle = "rgba(255,255,255," + shade(r, c).toFixed(3) + ")"; g.fillRect(x, y, cw, ch / 2); if (p.edge) { g.strokeStyle = p.edge; g.lineWidth = Math.max(1.5, u * 0.05); g.strokeRect(x + g.lineWidth, y + g.lineWidth, cw - g.lineWidth * 2, ch - g.lineWidth * 2); }
-        if (p.sl) g.drawImage(page, Math.max(0, x - R.x0), 0, cw, page.height, x, y, cw, ch); else if (p.ch && p.ch !== " ") { g.font = F(p.size); g.fillStyle = p.ink; g.fillText(p.ch, x + cw / 2, y + ch * 0.53); } };
+        if (p.ch && p.ch !== " ") { g.font = F(p.size); g.fillStyle = p.ink; g.fillText(p.ch, x + cw / 2, y + ch * 0.53); } };
     const cell = (r, c, wide, p, roll) => {
         const x = R.x0 + c * R.cw, y = R.y(r) + gap, cw = R.cw * wide - gap, ch = R.h(r) - gap * 2, left = _bdTurns(o, r, c), mid = y + ch / 2;
         if (!left) print(p, x, y, cw, ch, r, c); else { const k = Math.ceil(left), f = k - left, now = roll(k), next = k > 1 ? roll(k - 1) : p, half = (q, top, sy) => { g.save(); g.beginPath(); g.rect(x - 1, top ? y - 1 : mid, cw + 2, ch / 2 + 1); g.clip(); if (sy !== 1) { g.translate(0, mid); g.scale(1, sy); g.translate(0, -mid); } print(q, x, y, cw, ch, r, c); g.restore(); };
             half(next, true, 1); half(now, false, 1); if (f < 0.5) half(now, true, Math.max(0.02, 1 - f * 2)); else half(next, false, Math.max(0.02, f * 2 - 1)); }
         g.fillStyle = "rgba(0,0,0,0.72)"; g.fillRect(x, mid - Math.max(1, u * 0.022), cw, Math.max(2, u * 0.045));
     };
-    for (let r = 0; r <= n; r++) {
-        const own = r === n, four = own ? -1 : r - (n - 4), s = own ? say : BOARD.rows[r], paper = r === 0 ? "#5d5a50" : own ? "#1d2832" : "#232d37", ink = own ? BOARD_INK : four >= 0 ? "#ffffff" : "#f2b632", size = own ? (say === "?" ? R.h(n) * 0.62 : R.cw * 1.02) : u * 0.84;
+    for (let r = 0; r < n; r++) {
+        const four = r - (n - 4), s = BOARD.rows[r], paper = r === 0 ? "#5d5a50" : "#232d37", ink = four >= 0 ? "#ffffff" : "#f2b632", size = u * 0.84;
         for (let c = 0; c < BOARD.cols; c++) {
             if (four >= 0 && c < 2) { if (c) continue; const on = { ch: "WIN", ink: "#10161c", paper: BOARD.win[four], size: u * 0.66 }, off = { paper: "#1b242d", edge: BOARD.win[four] }, beat = o.beat[four]; cell(r, 0, 2, beat ? on : off, k => o.turn === "all" ? (k % 2 ? off : on) : off); continue; }
-            const ch = s[c - BOARD.from] || "", p = own && mine ? { paper, sl: true } : { ch, ink, paper, size }; if (!ch && !(own && mine && o.turn === "sig")) { print(p, R.x0 + c * R.cw, R.y(r) + gap, R.cw - gap, R.h(r) - gap * 2, r, c); g.fillStyle = "rgba(0,0,0,0.72)"; g.fillRect(R.x0 + c * R.cw, R.y(r) + R.h(r) / 2 - Math.max(1, u * 0.022), R.cw - gap, Math.max(2, u * 0.045)); continue; }
-            cell(r, c, 1, p, k => own && mine ? { ch: _BD_LET[Math.floor(_bdHash(r, c, k) * 36)], ink, paper, size: R.cw * 1.02 } : { ch: k > 8 ? "" : _BD_LET[Math.floor(_bdHash(r, c, k) * 36)], ink, paper, size });
+            const ch = s[c - BOARD.from] || "", p = { ch, ink, paper, size }; if (!ch) { const x = R.x0 + c * R.cw, y = R.y(r) + gap; print(p, x, y, R.cw - gap, R.h(r) - gap * 2, r, c); g.fillStyle = "rgba(0,0,0,0.72)"; g.fillRect(x, R.y(r) + R.h(r) / 2 - Math.max(1, u * 0.022), R.cw - gap, Math.max(2, u * 0.045)); continue; }
+            cell(r, c, 1, p, k => ({ ch: k > 8 ? "" : _BD_LET[Math.floor(_bdHash(r, c, k) * 36)], ink, paper, size }));
         }
     }
+    // your line: a plain strip, nothing on it but your name
+    { const y = R.y(n) + gap, sh = R.h(n) - gap * 2, sw = R.cw * BOARD.cols - gap, x = R.x0 + BOARD.from * R.cw; g.fillStyle = "#1d2832"; g.fillRect(R.x0, y, sw, sh); if (o.sig && o.sig.length) boardSigDraw(g, o.sig, x, y + sh * 0.07, R.x0 + sw - x - sh * 0.1, sh * 0.86, BOARD_INK, o.turn === "sig" && o.t !== undefined ? Math.min(1, o.t / BOARD.write) : undefined, true); }
     // the dust nobody wipes off the top line, and its cobwebs
     { let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, y = R.y(0), PI = Math.PI; g.fillStyle = "#a89a80"; for (let i = 0; i < 150; i++) { g.globalAlpha = 0.06 + rnd() * 0.17; const q = u * (0.03 + rnd() * 0.4); g.beginPath(); g.ellipse(rnd() * w, y + u * (0.1 + 0.78 * rnd()), q * (1.2 + rnd() * 2), q * 0.6, 0, 0, 7); g.fill(); } g.globalAlpha = 1;
       for (const [x, q, k] of [[0, u * 1.35, 1], [w, u * 1.05, -1]]) { g.strokeStyle = "rgba(255,255,255,0.6)"; g.lineWidth = Math.max(1, u * 0.018); for (let i = 0; i <= 4; i++) { const a = i * PI / 8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + k * Math.cos(a) * q, y + Math.sin(a) * q); g.stroke(); }
@@ -94,7 +93,7 @@ function boardPaint(g, w, h, o) {
 function boardClock(g, w) { const c = w / 2; g.fillStyle = "#fbf7ea"; g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 2; g.lineTo(c + Math.cos(a) * w * 0.49, c + Math.sin(a) * w * 0.49); } g.closePath(); g.fill(); g.fillStyle = "#10161c"; for (let i = 0; i < 12; i++) { g.save(); g.translate(c, c); g.rotate(i * Math.PI / 6); g.fillRect(-w * 0.014, -w * 0.385, w * 0.028, w * (i % 3 ? 0.055 : 0.115)); g.restore(); } }
 function boardHands() { const d = new Date(), s = d.getSeconds(), m = d.getMinutes() + s / 60, h = (d.getHours() % 12) + m / 60; return [h / 12, m / 60, s / 60]; }
 
-// ── THE ONE ON THE WALL ── where it stands and what shows on it (the 3D view: view3d/gamemap.js `board`, view3d/flipboard.js). Its names rattle in as you come near it, a new WIN turns over, your name is printed once you have signed
+// ── THE ONE ON THE WALL ── where it stands and what shows on it (the 3D view: view3d/gamemap.js `board`, view3d/flipboard.js). Its names rattle in as you come near it, a new WIN turns over, your name writes itself on once you have signed
 let _bdv = null;
 function boardView() {
     if (typeof _fp === "undefined" || !_fp || !_fp.F || typeof circuitOn !== "function" || !circuitOn()) return null; const f = typeof frame !== "undefined" ? frame : 0;
@@ -103,10 +102,10 @@ function boardView() {
     if (key !== V.key) { V.key = key; V.beat = B; V.sig = Q.signedAt ? boardSigRead(Q.sig) : []; }
     if (typeof player !== "undefined" && player && Math.hypot(player.x - V.x, player.y - V.y) < BOARD.near && !(typeof cardBattleActive === "function" && cardBattleActive()) && !boardOpen) {
         const fresh = V.told ? [0, 1, 2, 3].filter(i => B[i] && !V.told[i]) : []; if (!V.told || f - V.near > BOARD.again) _bdTurn(V, "all", f); else if (fresh.length) _bdTurn(V, fresh, f); V.told = B; V.near = f; }
-    const t = (f - V.at) * 1000 / 60, o = V.o; o.beat = V.beat; o.sig = V.sig; o.ready = boardCanSign(); o.blink = Math.floor(f / 45) % 3 > 0; o.turn = V.turn; o.t = t; if (!V.turn || _bdCalm() || !boardTurning(o)) { V.turn = null; o.t = undefined; }
-    V.lit = typeof storyFlick === "function" ? storyFlick() : 1; V.stamp = key + (o.ready ? o.blink : "") + (o.t === undefined ? "" : ":" + (f >> 1)); return V;   // (stamp: what the view draws it again for: a thing changed on it, or its flaps turning, 30 times a second)
+    const t = (f - V.at) * 1000 / 60, o = V.o; o.beat = V.beat; o.sig = V.sig; o.turn = V.turn; o.t = t; if (!V.turn || _bdCalm() || !boardTurning(o)) { V.turn = null; o.t = undefined; }
+    V.lit = typeof storyFlick === "function" ? storyFlick() : 1; V.stamp = key + (o.t === undefined ? "" : ":" + Math.floor(f / 3)); return V;   // (stamp: what the view draws it again for: a thing changed on it, or its flaps turning, 20 times a second)
 }
-function _bdTurn(V, turn, f) { V.turn = turn; V.at = f; if (typeof sfx === "function") sfx("flaps", turn === "all" ? 0.7 : 0.45); }
+function _bdTurn(V, turn, f) { V.turn = turn; V.at = f; if (turn !== "sig" && typeof sfx === "function") sfx("flaps", turn === "all" ? 0.7 : 0.45); }
 function boardCanSign() { return typeof storyOn === "function" && storyOn() && !storyState().signedAt && boardCount() >= BOARD.four.length; }
 
 // ── UP CLOSE ──
@@ -148,10 +147,10 @@ function _bdFoot() {
 }
 function _bdFace() {   // the face, at the size it has on the screen; true while there is more to come
     const P = _bdp; if (!P || !P.cv) return false; const b = P.face.getBoundingClientRect(), K = Math.min(2, (typeof devicePixelRatio === "number" && devicePixelRatio) || 1), w = Math.max(300, Math.round(b.width * K)), h = Math.max(160, Math.round(b.height * K)); if (P.cv.width !== w || P.cv.height !== h) { P.cv.width = w; P.cv.height = h; }
-    const Q = storyState(), t = _bdClock() - P.t0, ready = boardCanSign(); if (Q.signedAt && P.sigOf !== Q.sig) { P.sigOf = Q.sig; P.sig = boardSigRead(Q.sig); }
-    const o = { beat: boardBeaten(), sig: Q.signedAt ? P.sig : [], ready, blink: Math.floor(t / 600) % 3 > 0, turn: P.turn, t }; if (!P.turn || P.calm || !boardTurning(o)) { P.turn = null; o.t = undefined; } const g = P.cv.getContext("2d"); if (g && g.fillRect) boardPaint(g, w, h, o); return !!P.turn || ready;
+    const Q = storyState(), t = _bdClock() - P.t0; if (Q.signedAt && P.sigOf !== Q.sig) { P.sigOf = Q.sig; P.sig = boardSigRead(Q.sig); }
+    const o = { beat: boardBeaten(), sig: Q.signedAt ? P.sig : [], turn: P.turn, t }; if (!P.turn || P.calm || !boardTurning(o)) { P.turn = null; o.t = undefined; } const g = P.cv.getContext("2d"); if (g && g.fillRect) boardPaint(g, w, h, o); return !!P.turn;
 }
-function _bdRun() { const P = _bdp; P.calm = _bdCalm(); let n = 0; const go = () => { if (_bdp !== P) return; const more = !P.turn && n % 12 ? true : _bdFace(); n++; P.raf = more ? requestAnimationFrame(go) : 0; }; if (P.raf) cancelAnimationFrame(P.raf); P.raf = 0; if (_bdFace() && typeof requestAnimationFrame === "function") P.raf = requestAnimationFrame(go); }   // (still but for SIGN HERE going on and off: five times a second is enough)
+function _bdRun() { const P = _bdp; P.calm = _bdCalm(); const go = () => { if (_bdp === P) P.raf = _bdFace() ? requestAnimationFrame(go) : 0; }; if (P.raf) cancelAnimationFrame(P.raf); P.raf = 0; if (_bdFace() && typeof requestAnimationFrame === "function") P.raf = requestAnimationFrame(go); }
 // ── SIGNING ── a pad over the board: your finger, a Pencil or the mouse
 function _bdSignOpen() {
     const P = _bdp; if (!P || P.pad) return; P.strokes = []; P.line = null; const ov = P.pad = _bdE("div", "bd-sign"), card = _bdE("div", "bd-card"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "SIGN YOUR NAME"); card.appendChild(_bdE("div", "bd-head", "SIGN YOUR NAME")); card.appendChild(_bdE("div", "bd-sub", "WRITE WITH YOUR FINGER OR A PENCIL"));
@@ -163,10 +162,10 @@ function _bdSignOpen() {
 }
 function _bdPad() {
     const P = _bdp; if (!P || !P.pad) return; const b = P.pcv.getBoundingClientRect(), K = Math.min(2, (typeof devicePixelRatio === "number" && devicePixelRatio) || 1), w = Math.max(200, Math.round(b.width * K)), h = Math.round(w / BOARD.pad); if (P.pcv.width !== w || P.pcv.height !== h) { P.pcv.width = w; P.pcv.height = h; }
-    const g = P.pcv.getContext("2d"), ok = _bdInk(P.strokes) >= BOARD.least; P.ok.disabled = !ok; P.clr.disabled = !P.strokes.length; if (!g || !g.fillRect) return; g.clearRect(0, 0, w, h); for (let i = 1; i < BOARD.cols; i++) { g.fillStyle = "rgba(0,0,0,0.55)"; g.fillRect(w * i / BOARD.cols - 1, 0, Math.max(2, w * 0.0025), h); } g.fillStyle = "rgba(0,0,0,0.6)"; g.fillRect(0, h / 2, w, Math.max(2, h * 0.014)); g.fillStyle = "rgba(49,232,255,0.3)"; g.fillRect(w * 0.03, h * 0.82, w * 0.94, Math.max(2, h * 0.012)); boardSigDraw(g, P.strokes, 0, 0, w, h, BOARD_INK);
+    const g = P.pcv.getContext("2d"), ok = _bdInk(P.strokes) >= BOARD.least; P.ok.disabled = !ok; P.clr.disabled = !P.strokes.length; if (!g || !g.fillRect) return; g.clearRect(0, 0, w, h); boardSigDraw(g, P.strokes, 0, 0, w, h, BOARD_INK);
 }
 function _bdSignClose() { const P = _bdp; if (!P || !P.pad) return; P.pad.remove(); P.pad = null; P.strokes = []; P.line = null; }
-function _bdSignDone() { const P = _bdp; if (!P || _bdInk(P.strokes) < BOARD.least) return; const t = boardSigPack(P.strokes); _bdSignClose(); if (!boardSign(t)) return; P.t0 = _bdClock(); P.turn = "sig"; if (typeof sfx === "function") sfx("flaps"); _bdFoot(); _bdRun(); }
+function _bdSignDone() { const P = _bdp; if (!P || _bdInk(P.strokes) < BOARD.least) return; const t = boardSigPack(P.strokes); _bdSignClose(); if (!boardSign(t)) return; P.t0 = _bdClock(); P.turn = "sig"; _bdFoot(); _bdRun(); }
 function boardSign(t) {   // YOUR NAME GOES UP
     const Q = storyState(), first = !Q.signedAt; if ((first && !boardCanSign()) || !boardSigRead(t).length) return false; Q.sig = t; if (first) { Q.signedAt = typeof _stNow === "function" ? _stNow() : 1; Q.stamps = 4; if (!Q.seenAt) Q.seenAt = Q.signedAt; if (_bdp) { _bdp.signed = true; _bdp.first = false; } }
     if (typeof facilitySaveWrite === "function") facilitySaveWrite(); return true;
@@ -174,18 +173,18 @@ function boardSign(t) {   // YOUR NAME GOES UP
 function _bdStyle() {
     if (document.getElementById("bdStyle")) return; const st = document.createElement("style"); st.id = "bdStyle";
     st.textContent = `
-#bdRoot { display: none; position: fixed; inset: 0; z-index: 60; box-sizing: border-box; padding: 14px; font: 700 17px/1.25 var(--gl-ff, sans-serif); color: #fff; background: radial-gradient(75% 70% at 50% 42%, rgba(34,48,62,0.94), rgba(7,11,18,0.98)); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#bdRoot { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 60; box-sizing: border-box; padding: 14px; font: 700 17px/1.25 var(--gl-ff, sans-serif); color: #fff; background: radial-gradient(75% 70% at 50% 42%, rgba(34,48,62,0.94), rgba(7,11,18,0.98)); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #bdRoot.open { display: grid; place-items: center; } #bdRoot button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; } #bdRoot button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #bdRoot .bd-box { --w: min(95vw, calc((100vh - 150px) * 1.62), 1180px); width: var(--w); display: flex; flex-direction: column; align-items: center; }
-#bdRoot .bd-frame { position: relative; width: 100%; box-sizing: border-box; aspect-ratio: 1.66; padding: calc(var(--w) * 0.019) calc(var(--w) * 0.03); border-radius: 5px; background: linear-gradient(90deg, #f0c25c, #c98d28 1.6%, #28323c 1.7%, #28323c 98.3%, #c98d28 98.4%, #f0c25c); box-shadow: inset 0 calc(var(--w) * 0.011) 0 #45525f, inset 0 calc(var(--w) * -0.011) 0 #1b232b, 0 20px 70px rgba(0,0,0,0.6); }
-#bdRoot .bd-face { position: relative; width: 100%; height: 100%; box-shadow: 0 0 0 3px #0a0e12, 0 0 0 5px #55636f; } #bdRoot .bd-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#bdRoot .bd-clock { position: absolute; left: 55.5%; top: calc(var(--w) * -0.016); width: calc(var(--w) * 0.12); aspect-ratio: 1; transform: translateX(-50%); clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); background: linear-gradient(180deg, #f0c25c, #b97e1e); } #bdRoot .bd-clock canvas { position: absolute; left: 6%; top: 6%; width: 88%; height: 88%; }
+#bdRoot .bd-frame { position: relative; width: 100%; box-sizing: border-box; height: calc(var(--w) / 1.66); padding: calc(var(--w) * 0.019) calc(var(--w) * 0.03); border-radius: 5px; background: linear-gradient(90deg, #f0c25c, #c98d28 1.6%, #28323c 1.7%, #28323c 98.3%, #c98d28 98.4%, #f0c25c); box-shadow: inset 0 calc(var(--w) * 0.011) 0 #45525f, inset 0 calc(var(--w) * -0.011) 0 #1b232b, 0 20px 70px rgba(0,0,0,0.6); }
+#bdRoot .bd-face { position: relative; width: 100%; height: 100%; box-shadow: 0 0 0 3px #0a0e12, 0 0 0 5px #55636f; } #bdRoot .bd-cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+#bdRoot .bd-clock { position: absolute; left: 55.5%; top: calc(var(--w) * -0.016); width: calc(var(--w) * 0.12); height: calc(var(--w) * 0.12); -webkit-clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); transform: translateX(-50%); clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); background: linear-gradient(180deg, #f0c25c, #b97e1e); } #bdRoot .bd-clock canvas { position: absolute; left: 6%; top: 6%; width: 88%; height: 88%; }
 #bdRoot .bd-hand { position: absolute; left: 50%; bottom: 50%; transform-origin: 50% 100%; border-radius: 3px; background: #10161c; } #bdRoot .bd-hand.h { width: 7%; margin-left: -3.5%; height: 20%; } #bdRoot .bd-hand.m { width: 5%; margin-left: -2.5%; height: 30%; } #bdRoot .bd-hand.s { width: 2.4%; margin-left: -1.2%; height: 33%; background: #e0362c; }
 #bdRoot .bd-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; } #bdRoot .bd-say { font-size: 19px; line-height: 1.3; text-shadow: 0 1px 3px #000; } #bdRoot .bd-acts { display: flex; flex: none; gap: 10px; justify-content: flex-end; }
 #bdRoot .bd-b { min-height: 52px; padding: 0 24px; border-radius: 7px; font: italic 900 19px/1.1 var(--gl-ff, sans-serif); background: rgba(255,255,255,0.12); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.32); } #bdRoot .bd-b.main { color: #10161c; background: linear-gradient(180deg, #ffd569, #f2b632); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.45), 0 3px 0 #85590c; } #bdRoot .bd-b:disabled { opacity: 0.4; cursor: default; }
 #bdRoot .bd-x { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); width: 52px; height: 52px; border-radius: 50%; font-size: 22px; background: #10161c; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.45); }
-#bdRoot .bd-sign { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(4,8,13,0.72); } #bdRoot .bd-card { width: min(94vw, 1060px); box-sizing: border-box; padding: 18px 24px 22px; border-radius: 8px; background: linear-gradient(180deg, #33404c, #222b34); box-shadow: inset 0 0 0 2px #55636f, 0 0 0 4px #c98d28, 0 24px 80px rgba(0,0,0,0.7); }
-#bdRoot .bd-head { font: italic 900 38px/1.1 "BV Barlow", sans-serif; color: #f2b632; } #bdRoot .bd-sub { margin: 4px 0 12px; font-size: 16px; color: #c9d5df; } #bdRoot .bd-pad { display: block; position: static; width: 100%; height: auto; max-height: none; aspect-ratio: 5; border-radius: 5px; background: linear-gradient(180deg, #2b3742 50%, #212b34 50%); box-shadow: 0 0 0 3px #0a0e12; touch-action: none; cursor: crosshair; }
+#bdRoot .bd-sign { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 5; display: grid; place-items: center; background: rgba(4,8,13,0.72); } #bdRoot .bd-card { --c: min(94vw, 1060px); width: var(--c); box-sizing: border-box; padding: 18px 24px 22px; border-radius: 8px; background: linear-gradient(180deg, #33404c, #222b34); box-shadow: inset 0 0 0 2px #55636f, 0 0 0 4px #c98d28, 0 24px 80px rgba(0,0,0,0.7); }
+#bdRoot .bd-head { font: italic 900 38px/1.1 "BV Barlow", sans-serif; color: #f2b632; } #bdRoot .bd-sub { margin: 4px 0 12px; font-size: 16px; color: #c9d5df; } #bdRoot .bd-pad { display: block; position: static; width: 100%; height: calc((var(--c) - 48px) / 5); max-height: none; border-radius: 5px; background: #1d2832; box-shadow: 0 0 0 3px #0a0e12; touch-action: none; cursor: crosshair; }
 #bdRoot .bd-card .bd-acts { margin-top: 16px; } @media (max-width: 760px) { #bdRoot .bd-b { padding: 0 16px; font-size: 17px; } #bdRoot .bd-say { font-size: 17px; } }`;
     document.head.appendChild(st);
 }

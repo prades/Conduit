@@ -89119,6 +89119,7 @@ const BOARD = {
     pad: 5,
     most: 3600, least: 400,
     ground: 0.6, up: [22, 178],
+    write: 2200,
     turn: 62, near: 9, again: 1800,
 };
 function boardBeaten() { const R = typeof circuitRobots === "function" ? circuitRobots() : []; return BOARD.four.map(id => { const r = R.find(q => q.id === id); return !!(r && r.beaten); }); }
@@ -89209,21 +89210,6 @@ function boardSigDraw(g, strokes, x, y, w, h, col, upto, fit) {
 function boardRows(w, h) { const n = BOARD.rows.length, y0 = h * BOARD.top, u = (h - y0) / (n + BOARD.last), cw = w * 0.965 / BOARD.cols; return { u, y0, cw, x0: w * 0.0175, y: i => y0 + i * u, h: i => i < n ? u : u * BOARD.last }; }
 const _BD_LET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 function _bdHash(r, c, k) { const v = Math.sin(r * 127.1 + c * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); }
-let _bdPage = null;
-function _bdPrint(sig, w, h) {
-    w = Math.round(w);
-    h = Math.round(h);
-    if (_bdPage && _bdPage.sig === sig && _bdPage.w === w && _bdPage.h === h)
-        return _bdPage.cv;
-    const cv = document.createElement("canvas");
-    cv.width = w;
-    cv.height = h;
-    const g = cv.getContext && cv.getContext("2d");
-    if (g && g.beginPath)
-        boardSigDraw(g, sig, w * BOARD.from / BOARD.cols, h * 0.07, w * (1 - BOARD.from / BOARD.cols) - h * 0.1, h * 0.86, BOARD_INK, undefined, true);
-    _bdPage = { sig, w, h, cv };
-    return cv;
-}
 function _bdTurns(o, r, c) {
     if (o.t === undefined)
         return 0;
@@ -89231,11 +89217,6 @@ function _bdTurns(o, r, c) {
     let end = 0;
     if (w === "all")
         end = 260 + r * 70 + c * 26 + _bdHash(r, c, 1) * 260;
-    else if (w === "sig") {
-        if (r !== BOARD.rows.length)
-            return 0;
-        end = 420 + c * 95;
-    }
     else {
         const i = Array.isArray(w) && c < 2 ? w.indexOf(r - 4) : -1;
         if (i < 0)
@@ -89244,9 +89225,9 @@ function _bdTurns(o, r, c) {
     }
     return o.t >= end ? 0 : (end - o.t) / T;
 }
-function boardTurning(o) { const n = BOARD.rows.length; return o.t !== undefined && o.t < (o.turn === "all" ? 260 + n * 70 + BOARD.cols * 26 + 260 : o.turn === "sig" ? 420 + BOARD.cols * 95 : 620 + 420 * o.turn.length); }
+function boardTurning(o) { const n = BOARD.rows.length; return o.t !== undefined && o.t < (o.turn === "all" ? 260 + n * 70 + BOARD.cols * 26 + 260 : o.turn === "sig" ? BOARD.write : 620 + 420 * o.turn.length); }
 function boardPaint(g, w, h, o) {
-    const R = boardRows(w, h), u = R.u, n = BOARD.rows.length, gap = Math.max(1, R.cw * 0.06), mine = o.sig && o.sig.length, page = mine ? _bdPrint(o.sig, R.cw * BOARD.cols, R.h(n) - gap * 2) : null, F = px => "900 " + Math.round(px) + 'px "BV Chakra", "Arial Black", sans-serif', say = mine ? "" : o.ready ? (o.blink === false ? "" : "SIGN HERE") : "?";
+    const R = boardRows(w, h), u = R.u, n = BOARD.rows.length, gap = Math.max(1, R.cw * 0.06), F = px => "900 " + Math.round(px) + 'px "BV Chakra", "Arial Black", sans-serif';
     g.textBaseline = "middle";
     g.lineJoin = "round";
     g.fillStyle = "#10161c";
@@ -89273,9 +89254,7 @@ function boardPaint(g, w, h, o) {
             g.lineWidth = Math.max(1.5, u * 0.05);
             g.strokeRect(x + g.lineWidth, y + g.lineWidth, cw - g.lineWidth * 2, ch - g.lineWidth * 2);
         }
-        if (p.sl)
-            g.drawImage(page, Math.max(0, x - R.x0), 0, cw, page.height, x, y, cw, ch);
-        else if (p.ch && p.ch !== " ") {
+        if (p.ch && p.ch !== " ") {
             g.font = F(p.size);
             g.fillStyle = p.ink;
             g.fillText(p.ch, x + cw / 2, y + ch * 0.53);
@@ -89301,8 +89280,8 @@ function boardPaint(g, w, h, o) {
         g.fillStyle = "rgba(0,0,0,0.72)";
         g.fillRect(x, mid - Math.max(1, u * 0.022), cw, Math.max(2, u * 0.045));
     };
-    for (let r = 0; r <= n; r++) {
-        const own = r === n, four = own ? -1 : r - (n - 4), s = own ? say : BOARD.rows[r], paper = r === 0 ? "#5d5a50" : own ? "#1d2832" : "#232d37", ink = own ? BOARD_INK : four >= 0 ? "#ffffff" : "#f2b632", size = own ? (say === "?" ? R.h(n) * 0.62 : R.cw * 1.02) : u * 0.84;
+    for (let r = 0; r < n; r++) {
+        const four = r - (n - 4), s = BOARD.rows[r], paper = r === 0 ? "#5d5a50" : "#232d37", ink = four >= 0 ? "#ffffff" : "#f2b632", size = u * 0.84;
         for (let c = 0; c < BOARD.cols; c++) {
             if (four >= 0 && c < 2) {
                 if (c)
@@ -89311,15 +89290,23 @@ function boardPaint(g, w, h, o) {
                 cell(r, 0, 2, beat ? on : off, k => o.turn === "all" ? (k % 2 ? off : on) : off);
                 continue;
             }
-            const ch = s[c - BOARD.from] || "", p = own && mine ? { paper, sl: true } : { ch, ink, paper, size };
-            if (!ch && !(own && mine && o.turn === "sig")) {
-                print(p, R.x0 + c * R.cw, R.y(r) + gap, R.cw - gap, R.h(r) - gap * 2, r, c);
+            const ch = s[c - BOARD.from] || "", p = { ch, ink, paper, size };
+            if (!ch) {
+                const x = R.x0 + c * R.cw, y = R.y(r) + gap;
+                print(p, x, y, R.cw - gap, R.h(r) - gap * 2, r, c);
                 g.fillStyle = "rgba(0,0,0,0.72)";
-                g.fillRect(R.x0 + c * R.cw, R.y(r) + R.h(r) / 2 - Math.max(1, u * 0.022), R.cw - gap, Math.max(2, u * 0.045));
+                g.fillRect(x, R.y(r) + R.h(r) / 2 - Math.max(1, u * 0.022), R.cw - gap, Math.max(2, u * 0.045));
                 continue;
             }
-            cell(r, c, 1, p, k => own && mine ? { ch: _BD_LET[Math.floor(_bdHash(r, c, k) * 36)], ink, paper, size: R.cw * 1.02 } : { ch: k > 8 ? "" : _BD_LET[Math.floor(_bdHash(r, c, k) * 36)], ink, paper, size });
+            cell(r, c, 1, p, k => ({ ch: k > 8 ? "" : _BD_LET[Math.floor(_bdHash(r, c, k) * 36)], ink, paper, size }));
         }
+    }
+    {
+        const y = R.y(n) + gap, sh = R.h(n) - gap * 2, sw = R.cw * BOARD.cols - gap, x = R.x0 + BOARD.from * R.cw;
+        g.fillStyle = "#1d2832";
+        g.fillRect(R.x0, y, sw, sh);
+        if (o.sig && o.sig.length)
+            boardSigDraw(g, o.sig, x, y + sh * 0.07, R.x0 + sw - x - sh * 0.1, sh * 0.86, BOARD_INK, o.turn === "sig" && o.t !== undefined ? Math.min(1, o.t / BOARD.write) : undefined, true);
     }
     {
         let sd = 7;
@@ -89402,8 +89389,6 @@ function boardView() {
     const t = (f - V.at) * 1000 / 60, o = V.o;
     o.beat = V.beat;
     o.sig = V.sig;
-    o.ready = boardCanSign();
-    o.blink = Math.floor(f / 45) % 3 > 0;
     o.turn = V.turn;
     o.t = t;
     if (!V.turn || _bdCalm() || !boardTurning(o)) {
@@ -89411,10 +89396,10 @@ function boardView() {
         o.t = undefined;
     }
     V.lit = typeof storyFlick === "function" ? storyFlick() : 1;
-    V.stamp = key + (o.ready ? o.blink : "") + (o.t === undefined ? "" : ":" + (f >> 1));
+    V.stamp = key + (o.t === undefined ? "" : ":" + Math.floor(f / 3));
     return V;
 }
-function _bdTurn(V, turn, f) { V.turn = turn; V.at = f; if (typeof sfx === "function")
+function _bdTurn(V, turn, f) { V.turn = turn; V.at = f; if (turn !== "sig" && typeof sfx === "function")
     sfx("flaps", turn === "all" ? 0.7 : 0.45); }
 function boardCanSign() { return typeof storyOn === "function" && storyOn() && !storyState().signedAt && boardCount() >= BOARD.four.length; }
 let boardOpen = false, _bdp = null;
@@ -89577,12 +89562,12 @@ function _bdFace() {
         P.cv.width = w;
         P.cv.height = h;
     }
-    const Q = storyState(), t = _bdClock() - P.t0, ready = boardCanSign();
+    const Q = storyState(), t = _bdClock() - P.t0;
     if (Q.signedAt && P.sigOf !== Q.sig) {
         P.sigOf = Q.sig;
         P.sig = boardSigRead(Q.sig);
     }
-    const o = { beat: boardBeaten(), sig: Q.signedAt ? P.sig : [], ready, blink: Math.floor(t / 600) % 3 > 0, turn: P.turn, t };
+    const o = { beat: boardBeaten(), sig: Q.signedAt ? P.sig : [], turn: P.turn, t };
     if (!P.turn || P.calm || !boardTurning(o)) {
         P.turn = null;
         o.t = undefined;
@@ -89590,10 +89575,10 @@ function _bdFace() {
     const g = P.cv.getContext("2d");
     if (g && g.fillRect)
         boardPaint(g, w, h, o);
-    return !!P.turn || ready;
+    return !!P.turn;
 }
-function _bdRun() { const P = _bdp; P.calm = _bdCalm(); let n = 0; const go = () => { if (_bdp !== P)
-    return; const more = !P.turn && n % 12 ? true : _bdFace(); n++; P.raf = more ? requestAnimationFrame(go) : 0; }; if (P.raf)
+function _bdRun() { const P = _bdp; P.calm = _bdCalm(); const go = () => { if (_bdp === P)
+    P.raf = _bdFace() ? requestAnimationFrame(go) : 0; }; if (P.raf)
     cancelAnimationFrame(P.raf); P.raf = 0; if (_bdFace() && typeof requestAnimationFrame === "function")
     P.raf = requestAnimationFrame(go); }
 function _bdSignOpen() {
@@ -89652,22 +89637,13 @@ function _bdPad() {
     if (!g || !g.fillRect)
         return;
     g.clearRect(0, 0, w, h);
-    for (let i = 1; i < BOARD.cols; i++) {
-        g.fillStyle = "rgba(0,0,0,0.55)";
-        g.fillRect(w * i / BOARD.cols - 1, 0, Math.max(2, w * 0.0025), h);
-    }
-    g.fillStyle = "rgba(0,0,0,0.6)";
-    g.fillRect(0, h / 2, w, Math.max(2, h * 0.014));
-    g.fillStyle = "rgba(49,232,255,0.3)";
-    g.fillRect(w * 0.03, h * 0.82, w * 0.94, Math.max(2, h * 0.012));
     boardSigDraw(g, P.strokes, 0, 0, w, h, BOARD_INK);
 }
 function _bdSignClose() { const P = _bdp; if (!P || !P.pad)
     return; P.pad.remove(); P.pad = null; P.strokes = []; P.line = null; }
 function _bdSignDone() { const P = _bdp; if (!P || _bdInk(P.strokes) < BOARD.least)
     return; const t = boardSigPack(P.strokes); _bdSignClose(); if (!boardSign(t))
-    return; P.t0 = _bdClock(); P.turn = "sig"; if (typeof sfx === "function")
-    sfx("flaps"); _bdFoot(); _bdRun(); }
+    return; P.t0 = _bdClock(); P.turn = "sig"; _bdFoot(); _bdRun(); }
 function boardSign(t) {
     const Q = storyState(), first = !Q.signedAt;
     if ((first && !boardCanSign()) || !boardSigRead(t).length)
@@ -89693,18 +89669,18 @@ function _bdStyle() {
     const st = document.createElement("style");
     st.id = "bdStyle";
     st.textContent = `
-#bdRoot { display: none; position: fixed; inset: 0; z-index: 60; box-sizing: border-box; padding: 14px; font: 700 17px/1.25 var(--gl-ff, sans-serif); color: #fff; background: radial-gradient(75% 70% at 50% 42%, rgba(34,48,62,0.94), rgba(7,11,18,0.98)); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#bdRoot { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 60; box-sizing: border-box; padding: 14px; font: 700 17px/1.25 var(--gl-ff, sans-serif); color: #fff; background: radial-gradient(75% 70% at 50% 42%, rgba(34,48,62,0.94), rgba(7,11,18,0.98)); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #bdRoot.open { display: grid; place-items: center; } #bdRoot button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; } #bdRoot button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #bdRoot .bd-box { --w: min(95vw, calc((100vh - 150px) * 1.62), 1180px); width: var(--w); display: flex; flex-direction: column; align-items: center; }
-#bdRoot .bd-frame { position: relative; width: 100%; box-sizing: border-box; aspect-ratio: 1.66; padding: calc(var(--w) * 0.019) calc(var(--w) * 0.03); border-radius: 5px; background: linear-gradient(90deg, #f0c25c, #c98d28 1.6%, #28323c 1.7%, #28323c 98.3%, #c98d28 98.4%, #f0c25c); box-shadow: inset 0 calc(var(--w) * 0.011) 0 #45525f, inset 0 calc(var(--w) * -0.011) 0 #1b232b, 0 20px 70px rgba(0,0,0,0.6); }
-#bdRoot .bd-face { position: relative; width: 100%; height: 100%; box-shadow: 0 0 0 3px #0a0e12, 0 0 0 5px #55636f; } #bdRoot .bd-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#bdRoot .bd-clock { position: absolute; left: 55.5%; top: calc(var(--w) * -0.016); width: calc(var(--w) * 0.12); aspect-ratio: 1; transform: translateX(-50%); clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); background: linear-gradient(180deg, #f0c25c, #b97e1e); } #bdRoot .bd-clock canvas { position: absolute; left: 6%; top: 6%; width: 88%; height: 88%; }
+#bdRoot .bd-frame { position: relative; width: 100%; box-sizing: border-box; height: calc(var(--w) / 1.66); padding: calc(var(--w) * 0.019) calc(var(--w) * 0.03); border-radius: 5px; background: linear-gradient(90deg, #f0c25c, #c98d28 1.6%, #28323c 1.7%, #28323c 98.3%, #c98d28 98.4%, #f0c25c); box-shadow: inset 0 calc(var(--w) * 0.011) 0 #45525f, inset 0 calc(var(--w) * -0.011) 0 #1b232b, 0 20px 70px rgba(0,0,0,0.6); }
+#bdRoot .bd-face { position: relative; width: 100%; height: 100%; box-shadow: 0 0 0 3px #0a0e12, 0 0 0 5px #55636f; } #bdRoot .bd-cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+#bdRoot .bd-clock { position: absolute; left: 55.5%; top: calc(var(--w) * -0.016); width: calc(var(--w) * 0.12); height: calc(var(--w) * 0.12); -webkit-clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); transform: translateX(-50%); clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); background: linear-gradient(180deg, #f0c25c, #b97e1e); } #bdRoot .bd-clock canvas { position: absolute; left: 6%; top: 6%; width: 88%; height: 88%; }
 #bdRoot .bd-hand { position: absolute; left: 50%; bottom: 50%; transform-origin: 50% 100%; border-radius: 3px; background: #10161c; } #bdRoot .bd-hand.h { width: 7%; margin-left: -3.5%; height: 20%; } #bdRoot .bd-hand.m { width: 5%; margin-left: -2.5%; height: 30%; } #bdRoot .bd-hand.s { width: 2.4%; margin-left: -1.2%; height: 33%; background: #e0362c; }
 #bdRoot .bd-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; } #bdRoot .bd-say { font-size: 19px; line-height: 1.3; text-shadow: 0 1px 3px #000; } #bdRoot .bd-acts { display: flex; flex: none; gap: 10px; justify-content: flex-end; }
 #bdRoot .bd-b { min-height: 52px; padding: 0 24px; border-radius: 7px; font: italic 900 19px/1.1 var(--gl-ff, sans-serif); background: rgba(255,255,255,0.12); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.32); } #bdRoot .bd-b.main { color: #10161c; background: linear-gradient(180deg, #ffd569, #f2b632); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.45), 0 3px 0 #85590c; } #bdRoot .bd-b:disabled { opacity: 0.4; cursor: default; }
 #bdRoot .bd-x { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); width: 52px; height: 52px; border-radius: 50%; font-size: 22px; background: #10161c; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.45); }
-#bdRoot .bd-sign { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(4,8,13,0.72); } #bdRoot .bd-card { width: min(94vw, 1060px); box-sizing: border-box; padding: 18px 24px 22px; border-radius: 8px; background: linear-gradient(180deg, #33404c, #222b34); box-shadow: inset 0 0 0 2px #55636f, 0 0 0 4px #c98d28, 0 24px 80px rgba(0,0,0,0.7); }
-#bdRoot .bd-head { font: italic 900 38px/1.1 "BV Barlow", sans-serif; color: #f2b632; } #bdRoot .bd-sub { margin: 4px 0 12px; font-size: 16px; color: #c9d5df; } #bdRoot .bd-pad { display: block; position: static; width: 100%; height: auto; max-height: none; aspect-ratio: 5; border-radius: 5px; background: linear-gradient(180deg, #2b3742 50%, #212b34 50%); box-shadow: 0 0 0 3px #0a0e12; touch-action: none; cursor: crosshair; }
+#bdRoot .bd-sign { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 5; display: grid; place-items: center; background: rgba(4,8,13,0.72); } #bdRoot .bd-card { --c: min(94vw, 1060px); width: var(--c); box-sizing: border-box; padding: 18px 24px 22px; border-radius: 8px; background: linear-gradient(180deg, #33404c, #222b34); box-shadow: inset 0 0 0 2px #55636f, 0 0 0 4px #c98d28, 0 24px 80px rgba(0,0,0,0.7); }
+#bdRoot .bd-head { font: italic 900 38px/1.1 "BV Barlow", sans-serif; color: #f2b632; } #bdRoot .bd-sub { margin: 4px 0 12px; font-size: 16px; color: #c9d5df; } #bdRoot .bd-pad { display: block; position: static; width: 100%; height: calc((var(--c) - 48px) / 5); max-height: none; border-radius: 5px; background: #1d2832; box-shadow: 0 0 0 3px #0a0e12; touch-action: none; cursor: crosshair; }
 #bdRoot .bd-card .bd-acts { margin-top: 16px; } @media (max-width: 760px) { #bdRoot .bd-b { padding: 0 16px; font-size: 17px; } #bdRoot .bd-say { font-size: 17px; } }`;
     document.head.appendChild(st);
 }
