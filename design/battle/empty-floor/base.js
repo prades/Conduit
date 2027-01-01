@@ -1,0 +1,14 @@
+// a plain battle in the Main Hallway (past the tutorial), its picture and the floor's points on the screen, for mock-ups over it
+const {chromium}=require('playwright');const fs=require('fs');const S=__dirname;(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files']});
+const p=await b.newPage({viewport:{width:1180,height:820},deviceScaleFactor:1});const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,200)));
+await p.goto('file:///home/user/Conduit/game.html?dev&hexfloor&engine=3d&battles=cards&instinct&uniform&tutorial=skip'); await p.waitForFunction(()=>typeof STARTUP!=='undefined'&&STARTUP.state==='done'&&typeof VIEW3D!=='undefined'&&(VIEW3D.state==='ready'||VIEW3D.state==='failed'),null,{timeout:120000});
+const out=await p.evaluate(()=>{ gameState.running=true; const V=VIEW3D.view, dry=(k,until)=>{ V.dry(true); let i=0; for(;i<k&&!(until&&until());i++) render(); V.dry(false); render(); return i; };
+  dry(30); const r=circuitRobots().find(q=>q.id==='carrier_fire'); const at=[r.x+1.6,r.y]; player.x=player.targetX=player.visualX=at[0]; player.y=player.targetY=player.visualY=at[1]; player.fpPath=null; dialogueClear(); dry(3); circuitChallenge('carrier_fire'); dry(1200,()=>_cb.phase==='on'&&_cb.turn&&_cb.turn.who==='you'); dry(60); dialogueClear();
+  const H=battleStageHexes(), c=H.centre, cr=canvas.getBoundingClientRect(), kx=cr.width/canvas.width, ky=cr.height/canvas.height, P=(x,y)=>{ V.screenOf(x,y,0); const s=V.screenNow(x,y,0); return [Math.round((cr.left+s[0]*kx)*10)/10, Math.round((cr.top+s[1]*ky)*10)/10]; };
+  const L=_cb.lay, u=Math.atan2(L.uy,L.ux), away=_cbCamDir(L)+Math.PI, ring=(rad,n)=>{ const o=[]; for(let i=0;i<=n;i++){ const a=i/n*Math.PI*2; o.push(P(c[0]+Math.cos(a)*rad, c[1]+Math.sin(a)*rad)); } return o; };
+  const polar=(rad,deg)=>{ const a=away+deg*Math.PI/180; return P(c[0]+Math.cos(a)*rad, c[1]+Math.sin(a)*rad); };
+  const res={ centre:P(c[0],c[1]), rings:{}, cells:H.cells.map(h=>P(h[0],h[1])), you:_cbSquad().map(f=>P(f.x,f.y)), foes:_cb.foes.map(a=>P(a.x,a.y)), u:[P(c[0]-Math.cos(u)*4,c[1]-Math.sin(u)*4),P(c[0]+Math.cos(u)*4,c[1]+Math.sin(u)*4)], polar:{} };
+  for(const rad of [4.6,5.2,5.8,6.4,7,7.6,8.4,9.5]) res.rings[rad]=ring(rad,72);
+  for(const rad of [5.4,6,6.6,7.2,8]) { res.polar[rad]={}; for(let d=0; d<360; d+=10) res.polar[rad][d]=polar(rad,d); }
+  res.farOk=battleStageState().furniture.map(q=>P(q.x,q.y)[1]<P(c[0],c[1])[1]); res.right=_bsRobotSide().right; res.one=[P(c[0],c[1]),P(c[0]+1,c[1]),P(c[0],c[1]+1)]; res.furn=battleStageState().furniture.map(q=>P(q.x,q.y)); return res; });
+fs.writeFileSync(S+'/points.json',JSON.stringify(out)); await p.waitForTimeout(500); await p.screenshot({path:S+'/base.png'}); console.log('centre',out.centre,'cells',out.cells.length,'ERRS',errs.length,errs.slice(0,2).join(' | ')); await b.close();})();

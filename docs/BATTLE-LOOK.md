@@ -271,3 +271,17 @@ The drafts (2026-11-11) were made in the real game in a test browser. The look w
 - **Glow:** a creature with a card on its attack wears a tall aura from the play-out's start until its blow lands, either side's. Nothing of it while you plan, so an enemy's cards stay unseen.
 
 **The agent's, provisional:** every time, size and colour (`MONTAGE`, `HIT_STOP`, `BATTLE_SPOT`). **Tests:** `tests/montage.js`, in real battles and in a real browser. **Not known:** how smooth it is on a real iPad.
+
+## 14. A card played, and who plays it (the owner, 2027-01-01; **Implemented**, build `2027-01-01i`, to main on the owner's "It looks great, dude just go ahead and push that")
+
+**The owner:** "reminiscent of Yu-Gi-Oh! [...] the card flashes behind the robot and the robot does like an animation"; of the player, "he like kind of elevates and then angles his tentacles at the camera and shifts back to a head forward stance instead of a neutral", "the tentacles like really fester". Of the first draft: "His face looks really weird and goofy. The orientation is not right kind of wanna show like the under carriage [...] the tentacles need to keep their sort of shape and they just need to move faster". Of the second: "It looks great".
+
+**Answered (question boxes):** who, **"You and every rival"**; which cards, **"Keep the rules, show it for all"**: SETUP cards, TEAM cards and ACTION cards; how long, **"make them play until tap anywhere"**.
+
+**What is built** (`js/cardplay.js`; `view3d/gameview.js` `actor`): whoever played the card rises, cut out of the room as the montage's creature is (§13); its card flashes up behind, with its name; it holds, alive, until a tap anywhere; then it swings forward as the card flies past, a flash, and the battle goes on.
+- **The player** tips back so his underside and three wires face you, his own two dashes on his screen; the wires keep their shape, their clock five times as fast. From his first card of a battle on he stands **head forward** in the field.
+- **The rivals** each have a pose of their own (`CARD_PLAY_POSE`).
+- **It takes the place of the creature's montage for a SETUP card** (§13); Ultimates and attacks of double or more keep theirs. A battle with no robot to show (the big MUD PUP's) keeps the creature's montage for a SETUP card.
+- **No rule changes:** the game stands still under it. Not shown while a round is skipped, nor with reduced motion on; `?montage=off` turns it off.
+
+**The agent's, provisional:** every time, angle and size, and all eleven rivals' poses. Only the style is a nod: no name, mark, frame or character of another game is used. **Tests:** `tests/cardplay.js`. **Not known:** how smooth it is on a real iPad; whether a tap for every ACTION card of a long battle is too many.

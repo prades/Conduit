@@ -40,7 +40,8 @@ function montageTurn(T) {   // (js/cardbattle.js _cbTurnTick, a turn's first ste
 }
 function _mzPlay(M) { _cb.montages = (_cb.montages || 0) + 1; _cb.montaged = M; return typeof _simLive !== "undefined" && _simLive && montageShow(M); }   // (shown only in the game's own running loop, js/game.js gameLoop: a test that steps the game by hand, or a page with no picture, counts it and goes on)
 function montageSetup(u, id, side) {   // a SETUP card has done its work (js/setupphase.js cardSetupTick)
-    if (!montageRule() || !u || !CARD_CHANCE[id]) return false; const M = { u, side, kind: "setup", cards: [id], by: 1, name: CARD_CHANCE[id].name }; return _mzPlay(M);
+    if (!montageRule() || !u || !CARD_CHANCE[id]) return false;   // (its picture: who plays it, js/cardplay.js; the creature's montage only where that one has no body to show)
+    const M = { u, side, kind: "setup", cards: [id], by: 1, name: CARD_CHANCE[id].name }; _cb.montages = (_cb.montages || 0) + 1; _cb.montaged = M; return typeof cardPlayQueue === "function" ? cardPlayQueue(id, side, M) : false;
 }
 
 // ── THE PICTURE ──
@@ -111,7 +112,7 @@ function _hsShake(h) {   // the picture knocked, and a flash over it, as it stop
     if (h.share >= 0.25 && document.body) { const f = document.createElement("div"); f.className = "mz-hit"; document.body.appendChild(f); setTimeout(() => f.remove(), 260); }
 }
 function battleHolds(now) {   // (js/game.js gameLoop, each refresh) true while the game stands still for the montage or for a blow
-    if (_mz) return !_mz.over; if (!_hs) return false; if (_cb.phase !== "on") { _hs = null; return false; }
+    if (typeof cardPlayNext === "function" && cardPlayNext()) return cardPlayHolds(); if (_mz) return !_mz.over; if (!_hs) return false; if (_cb.phase !== "on") { _hs = null; return false; }
     if (!_hs.t0) { if (_cbF() < _hs.at) return false; _hs.t0 = now; _hsShake(_hs); } if (now - _hs.t0 < _hs.ms) return true; _hs = null; return false;
 }
 

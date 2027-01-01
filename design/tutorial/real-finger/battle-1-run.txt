@@ -1,0 +1,127 @@
+opening                {"beat":"open","cmd":"TAP THE FLOOR TO WALK","raw":"","says":"Oh! A new face! Hello!","step":null,"round":0,"turn":null,"orders":"","pick":null,"fan":""}
+  the ring is at 634,358 (on the screen: true )
+tapped the ring        {"beat":"three","cmd":"","raw":"","says":"Here are three. Stand still. One will pick you!","step":null,"round":0,"turn":null,"orders":"","pick":null,"fan":""}
+picked                 {"beat":"carrier","cmd":"GO TO THE MAIN HALLWAY · WALK UP TO TOASTY","raw":"","says":"It picked you! It is your follower now.","step":null,"round":0,"turn":null,"orders":"","pick":null,"fan":""}
+by Toasty              {"beat":"carrier","cmd":"GO TO THE MAIN HALLWAY · WALK UP TO TOASTY","raw":"","says":"READY","step":null,"round":0,"turn":null,"orders":"","pick":null,"fan":""}
+  his box: circuit:ask | READY | TAP TO FIGHT · OR WALK AWAY
+battle 1 begins        {"beat":"carrier","cmd":"TAP YOUR FOLLOWER","raw":"TAP YOUR FOLLOWER","says":"Tap your follower!","step":"move","round":1,"turn":"you","orders":"","pick":"you","fan":""}
+ERRS 0 
+
+TURN 1 · round 1 · THE SCREEN SAYS: "TAP YOUR FOLLOWER" · the Crystal: "" · picked: you · cards up: none
+  > "TAP YOUR FOLLOWER"
+    tapped the follower on the floor -> picked: follower, cards up: basic,move:bash,block,walk
+  > "DRAG MOVE TO A GLOWING SPOT · THEN TAP END TURN"
+    dragged MOVE (on top: true) -> held as walk, orders: walk
+  > "NOW TAP END TURN"
+    tapped END TURN -> the round plays: true
+
+TURN 2 · round 2 · THE SCREEN SAYS: "TAP YOUR FOLLOWER" · the Crystal: "" · picked: you · cards up: none
+  > "TAP YOUR FOLLOWER"
+    tapped the follower on the floor -> picked: follower, cards up: basic,move:bash,block,walk
+  > "DRAG BASIC ATTACK ONTO THE EGG"
+    dragged BASIC ATTACK [basic] onto the egg (on top: true) -> held as basic, orders: basic
+  > "NOW TAP END TURN"
+    tapped END TURN -> the round plays: true
+
+TURN 3 · round 3 · THE SCREEN SAYS: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER" · the Crystal: "" · picked: you · cards up: energy:none
+  > "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER"
+    dragged ENERGY onto the follower (on top: true) -> held as energy:none, its energy now: 0|["none"]
+  > "TAP YOUR FOLLOWER"
+    tapped the follower on the floor -> picked: follower, cards up: basic,move:bash,block,walk
+  > "NOW TAP END TURN"
+    tapped END TURN -> the round plays: true
+
+TURN 4 · round 4 · THE SCREEN SAYS: "DRAG MOVE TO A GLOWING SPOT" · the Crystal: "Now drag MOVE to go back one spot." · picked: follower · cards up: basic,move:bash,block,walk,energy:none
+  > "DRAG MOVE TO A GLOWING SPOT"
+    dragged MOVE (on top: true) -> held as walk, orders: walk
+  > "TAP UNDO"
+    tapped UNDO (on top: true) -> orders: none
+  > "DRAG BASIC ATTACK ONTO THE EGG"
+    dragged BASIC ATTACK [basic] onto the egg (on top: true) -> held as basic, orders: basic
+  > "NOW TAP END TURN"
+    tapped END TURN -> the round plays: true
+
+TURN 5 · round 5 · THE SCREEN SAYS: "TAP THE EGG" · the Crystal: "" · picked: you · cards up: energy:none,energy:none
+  > "TAP THE EGG"
+    tapped the egg -> its attacks come up: BASIC ATTACKBASIC ATTACK / ATTACKBASH1 enemy + 1 be
+    tapped the first -> orders: basic
+  > "NOW TAP END TURN"
+    tapped END TURN -> the round plays: true
+
+TURN 6 · round 6 · THE SCREEN SAYS: "TAP YOUR FOLLOWER" · the Crystal: "" · picked: you · cards up: energy:none,energy:none,energy:none
+  > "TAP YOUR FOLLOWER"
+    tapped the follower on the floor -> picked: follower, cards up: basic,move:bash,block,walk,energy:none,energy:none,energy:none
+  > "KNOCK OUT THE EGGS"
+    dragged its basic attack onto the egg -> basic, orders: basic
+  > "NOW TAP END TURN"
+    tapped END TURN -> the round plays: true
+
+TURN 7 · round 7 · THE SCREEN SAYS: "TAP YOUR FOLLOWER" · the Crystal: "" · picked: you · cards up: energy:none,energy:none,energy:none,energy:none
+  > "TAP YOUR FOLLOWER"
+    tapped the follower on the floor -> picked: follower, cards up: basic,move:bash,block,walk,energy:none,energy:none,energy:none,energy:none
+  > "KNOCK OUT THE EGGS"
+    dragged its basic attack onto the egg -> basic, orders: basic
+  > "NOW TAP END TURN"
+    tapped END TURN -> the round plays: true
+
+TURN 8 · round 8 · THE SCREEN SAYS: "TAP YOUR FOLLOWER" · the Crystal: "" · picked: you · cards up: energy:none,energy:none,energy:none,energy:none,energy:none
+  > "TAP YOUR FOLLOWER"
+    tapped the follower on the floor -> picked: follower, cards up: basic,move:bash,block,walk,energy:none,energy:none,energy:none,energy:none,energy:none
+  > "KNOCK OUT THE EGGS"
+    dragged its basic attack onto the egg -> move:bash, orders: move:bash
+  > "NOW TAP END TURN"
+    tapped END TURN -> the round plays: true
+
+TURN 9 · round 9 · THE SCREEN SAYS: "TAP YOUR FOLLOWER" · the Crystal: "" · picked: you · cards up: energy:none,energy:none,energy:none,energy:none,energy:none,energy:none
+  > "TAP YOUR FOLLOWER"
+    tapped the follower on the floor -> picked: follower, cards up: basic,move:bash,block,walk,energy:none,energy:none,energy:none,energy:none,energy:none,energy:none
+  > "KNOCK OUT THE EGGS"
+    dragged its basic attack onto the egg -> move:bash, orders: move:bash
+  > "NOW TAP END TURN"
+    tapped END TURN -> the round plays: true
+
+TURN 10 · round 10 · THE SCREEN SAYS: "TAP YOUR FOLLOWER" · the Crystal: "" · picked: you · cards up: energy:none,energy:none,energy:none,energy:none,energy:none,energy:none,energy:none
+  > "TAP YOUR FOLLOWER"
+    tapped the follower on the floor -> picked: follower, cards up: basic,move:bash,block,walk,energy:none,energy:none,energy:none,energy:none,energy:none,energy:none,energy:none
+  > "KNOCK OUT THE EGGS"
+    dragged its basic attack onto the egg -> null, orders: none
+    out of reach: moved closer
+  > "KNOCK OUT THE EGGS"
+    dragged its basic attack onto the egg -> null, orders: none
+    out of reach: moved closer
+  > "KNOCK OUT THE EGGS"
+    dragged its basic attack onto the egg -> null, orders: none
+    out of reach: moved closer
+  > "KNOCK OUT THE EGGS"
+    dragged its basic attack onto the egg -> null, orders: none
+    out of reach: moved closer
+  > "KNOCK OUT THE EGGS"
+    dragged its basic attack onto the egg -> null, orders: none
+    out of reach: moved closer
+  > "KNOCK OUT THE EGGS"
+    dragged its basic attack onto the egg -> null, orders: none
+    out of reach: moved closer
+  > "KNOCK OUT THE EGGS"
+    dragged its basic attack onto the egg -> null, orders: none
+    out of reach: moved closer
+
+TURN 11 · round 10 · THE SCREEN SAYS: "KNOCK OUT THE EGGS" · the Crystal: "" · picked: follower · cards up: basic,move:bash,block,walk,energy:none,energy:none,energy:none,energy:none,energy:none,energy:none,energy:none
+  > "KNOCK OUT THE EGGS"
+    dragged its basic attack onto the egg -> null, orders: none
+    out of reach: moved closer
+  > "KNOCK OUT THE EGGS"
+    dragged its basic attack onto the egg -> null, orders: none
+    out of reach: moved closer
+  > "KNOCK OUT THE EGGS"
+    dragged its basic attack onto the egg -> null, orders: none
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+mouse.move: Target page, context or browser has been closed
+    at drag (/tmp/claude-0/-home-user-Conduit/dee5ef54-ced0-50c5-bf19-ef4dca8550bd/scratchpad/tut/b1.js:7:184)
+    at async module.exports (/tmp/claude-0/-home-user-Conduit/dee5ef54-ced0-50c5-bf19-ef4dca8550bd/scratchpad/tut/b1.js:23:603) {
+  log: []
+}
+
+Node.js v22.23.5

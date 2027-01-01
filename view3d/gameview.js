@@ -249,11 +249,17 @@ const GAMEVIEW = (function () {
     const fp = [], R = 1 / H3; for (const c of S.cells) for (let i = 0; i < 6; i++) { const a0 = Math.PI / 6 + i * Math.PI / 3, a1 = a0 + Math.PI / 3; fp.push(c[0], 0, c[1], c[0] + Math.cos(a1) * R, 0, c[1] + Math.sin(a1) * R, c[0] + Math.cos(a0) * R, 0, c[1] + Math.sin(a0) * R); }   // (a hex's corners as the battle's: js/cardbattle.js cardHexCorners)
     const L0 = { key: 'stage', kind: 'plate', fa: '#d6e0e3', fb: '#b2c2c8' };
     STAGE.floor = { apron: mesh(ap, 0.004, stageMat(L0, true)), field: mesh(fp, 0.008, stageMat(L0)) }; return STAGE.floor; }
+  const STAGE_PALM = { kinds: ['palm1', 'palm2', 'palm0'], size: [1.16, 0.74, 1.0, 1.22, 0.84, 1.08, 0.7], turn: 2.4 };   // (the tallest model first and a short one after it; the turn: radians more for each palm in turn)
   function stageSet(S) { const key = S.furniture.map(p => p.id + '@' + p.x.toFixed(2) + ',' + p.y.toFixed(2)).join(';'); let G = STAGE.sets.get(key); if (G) return G;
     G = new T.Group(); G.userData.stageSet = key; G.visible = false;
+    // THE STAGE'S PALMS ARE NOT ALL ALIKE (the owner, 2026-12-29, of the palms standing in a row beyond the field: "Those trees look really uniform. Can we give them variance?"): the pieces are
+    // copies of the place's own, and its palms are three models nearly of a height, all turned to the field's middle. On the stage each palm in turn takes another of the three (STAGE_PALM.kinds),
+    // its own size (STAGE_PALM.size: from under three quarters to a fifth over) and its own turn, so its lean and its crown fall another way. The same every time for the same stage. A look
+    // only; the numbers the agent's, PROVISIONAL.
+    let palmN = 0;
     for (const p of S.furniture) { const s = stageSolid(p.id), fam = s && PROPS[s.fam]; if (!fam) continue;
-      try { const B = fam.build(s.variant); B.g.traverse(o => { if (o.isSprite) o.visible = false; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); if (typeof s.stretch === 'number') B.g.scale.x = s.stretch;
-        const H = new T.Group(); H.add(B.g); H.position.set(p.x, GM.liftPx(p.x, p.y) / UPX, p.y);   /* (THE ROUND COURT: the game's own lift has the ring step it stands on, js/battlestage.js battleStageLift) */ H.rotation.y = p.face; H.userData.inkGroup = true; H.userData.stagePiece = p.id; toonify(H, look.grad); tagInk(H);
+      try { const palm = /^palm\d$/.test(String(s.variant)), pn = palm ? palmN++ : 0, B = fam.build(palm ? STAGE_PALM.kinds[pn % STAGE_PALM.kinds.length] : s.variant); B.g.traverse(o => { if (o.isSprite) o.visible = false; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); if (typeof s.stretch === 'number') B.g.scale.x = s.stretch;
+        const H = new T.Group(); H.add(B.g); H.position.set(p.x, GM.liftPx(p.x, p.y) / UPX, p.y);   /* (THE ROUND COURT: the game's own lift has the ring step it stands on, js/battlestage.js battleStageLift) */ H.rotation.y = palm ? p.face + pn * STAGE_PALM.turn : p.face; if (palm) H.scale.setScalar(STAGE_PALM.size[pn % STAGE_PALM.size.length]); H.userData.inkGroup = true; H.userData.stagePiece = p.id; if (palm) H.userData.stagePalm = pn; toonify(H, look.grad); tagInk(H);
         H.traverse(o => { if (o.isMesh) for (const mm of [].concat(o.material)) if (mm && !mm.isShaderMaterial) mm.onBeforeCompile = lightPatch; }); G.add(H); } catch (e) { /* one piece that will not build is left out */ } }
     // the set's still meshes merged as a room's are (one mesh a material, one plain copy for the ink line and the shadows; each piece keeps its own ink colour): a battle drew some 520 draws
     // against 310 walking, most of them these pieces' parts (2026-12-13, the owner: "Yes, do it next"; docs/VIEW-3D.md §9.8). A failure leaves the pieces as they were built
@@ -506,6 +512,26 @@ const GAMEVIEW = (function () {
       mzCam.setViewOffset(S.w, S.h, -(o.x || 0) * S.w / 2, (o.y || 0) * S.h / 2, S.w, S.h); mzCam.updateProjectionMatrix(); mzCam.updateMatrixWorld(true);
       CORE.cutDraw(mzCam, 0.012); stale = true; snap = true; return true;
     } finally { for (const c of hid) c.visible = true; h.visible = was; } }
+  // A CARD PLAYED, AND WHO PLAYS IT (js/cardplay.js; the owner, 2027-01-01: "the card flashes behind the robot and the robot does like an animation"): the player's body or a robot's, cut out as the montage's creature
+  // is. The camera keeps one way round the world, so the light falls on them as it does in the room; the body turns. o, all about its own middle: pitch (back is less than 0: its underside comes round), yaw (0: its
+  // face to the camera), roll, up (tiles), sq (its height, 1 at rest); z how close, x and y where in the picture, low (the camera below it, radians), fov (degrees: a wide one reaches out), t its clock (seconds),
+  // wires (the player's wires' own clock). False: no such body now.
+  const acQ = new T.Quaternion(), acE = new T.Euler(0, 0, 0, 'YXZ'), acP = new T.Vector3(), acS = new T.Vector3(), acQ0 = new T.Quaternion(), acV = new T.Vector3();
+  const AC_LIT = { gain: 2.0, ink: '#6fc3ff' };   // (the player, dark grey, lit off the dark picture)
+  function actor(u, o) { const b = live.get(u); if (!b || !b.holder || !b.holder.parent) return false; const h = b.holder, hid = [], was = h.visible, you = u === GM.player;
+    const keep = c => { if (c === h || c.isLight || c.isCamera) return; if (c.visible) { hid.push(c); c.visible = false; } };
+    for (const c of h.parent.children) keep(c); if (h.parent !== scene) for (const c of scene.children) if (c !== h.parent) keep(c);
+    if (!b._acAdd) { b._acAdd = []; h.traverse(o => { if (o.material && o.material.blending === T.AdditiveBlending) b._acAdd.push(o); }); } for (const o of b._acAdd) keep(o);   // (light added to a picture: over nothing it is black, OUT OF OFFICE's beam)
+    acP.copy(h.position); acS.copy(h.scale); acQ0.copy(h.quaternion);
+    try { h.visible = true; const sz = b._acSz || (b._acSz = (() => { if (you) return { c: 2.02, r: 2.35 }; const q = LOOKS.sizeOf(b); return { c: q.h * 0.5, r: Math.max(q.h, q.hl * 2.2, q.hw * 2.2) }; })()), k = acS.x || 1, S = CORE.size(), asp = S.w / Math.max(1, S.h), sq = o.sq || 1;
+      if (you) { pose(b, 0, (o.t || 0) * 8 % 8); if (b.B && b.B.tick) b.B.tick(o.t || 0, o.wires, true); } else if (b.C && b.C.tick) b.C.tick((o.t || 0) * 60, b.walked || 0, u);
+      const way = Math.PI / 4 - yaw, cw = Math.atan2(Math.cos(way), Math.sin(way)), cy = acP.y + sz.c * k; acE.set(o.pitch || 0, cw + (o.yaw || 0), o.roll || 0); acQ.setFromEuler(acE); h.quaternion.copy(acQ); h.scale.set(k / Math.sqrt(sq), k * sq, k / Math.sqrt(sq));
+      acV.set(0, sz.c * k * sq, 0).applyQuaternion(acQ); h.position.set(acP.x - acV.x, cy + (o.up || 0) - acV.y, acP.z - acV.z);
+      const fov = o.fov || 26, low = o.low || 0, d = sz.r * k / (2 * Math.tan(fov / 2 * Math.PI / 180)) * 1.5 / Math.max(0.2, o.z || 1) * Math.max(1, 1 / asp);
+      mzCam.fov = fov; mzCam.aspect = asp; mzCam.near = Math.max(0.02, d * 0.06); mzCam.far = d * 6; mzCam.position.set(acP.x + Math.sin(cw) * Math.cos(low) * d, cy - Math.sin(low) * d, acP.z + Math.cos(cw) * Math.cos(low) * d); mzCam.lookAt(acP.x, cy, acP.z);
+      mzCam.setViewOffset(S.w, S.h, -(o.x || 0) * S.w / 2, (o.y || 0) * S.h / 2, S.w, S.h); mzCam.updateProjectionMatrix(); mzCam.updateMatrixWorld(true);
+      CORE.cutDraw(mzCam, 0.012, you ? AC_LIT : null); stale = true; snap = true; return true;
+    } finally { mzCam.fov = 26; h.position.copy(acP); h.scale.copy(acS); h.quaternion.copy(acQ0); for (const c of hid) c.visible = true; h.visible = was; } }
   const FAINT = 62, faints = [];
   function faintStart(u, b, f0) { if (!u || !u.dead || !battling() || !b.holder.visible || faints.length >= 12) return false;
     const h = b.holder; faints.push({ b, t0: f0, y: h.position.y, sc: h.scale.x }); return true; }
@@ -523,7 +549,9 @@ const GAMEVIEW = (function () {
   // THE CUBE: as js/hdsprites.js drawHdPlayer chooses its sheet, row and frames (its class gear; red-eyed when angry; walking while it moves)
   function cube(f0, dt) { const pl = GM.player, st = GM.playerState(), gear = GM.playerGear(st.walking), key = gear && JOBS[gear.key] ? gear.key : pl.angryTimer > 0 ? 'player_angry' : 'player';
     const row = gear ? GM.gearFacing(st.row) : st.row, walking = gear && key === gear.key ? gear.action : st.walking, b = bodyFor(pl, key, () => formBody(key)); if (!b) return;
-    turn(b, faceOf(row), dt); pose(b, walking ? 8 + (f0 / 4) % 8 : 0, (f0 / 7) % 8); if (b.B.tick) b.B.tick(f0 / 60); stand(b, pl.visualX, pl.visualY, GM.flightLift(pl), SC_PLAYER); shown.add(pl); }
+    turn(b, faceOf(row), dt); pose(b, walking ? 8 + (f0 / 4) % 8 : 0, (f0 / 7) % 8); if (b.B.tick) b.B.tick(f0 / 60);
+    const fwd = GM.cardStance && !walking ? 1 : 0; b.fwd = (b.fwd || 0) + (fwd - (b.fwd || 0)) * 0.12; if (b.fwd > 0.01 && b.B.b && b.B.core) { const l = 0.3 * b.fwd; b.B.b.rotation.x += l; b.B.b.position.z -= Math.sin(l) * b.B.core; }   // (HEAD FORWARD once he has played a card of this battle: js/cardplay.js)
+    stand(b, pl.visualX, pl.visualY, GM.flightLift(pl), SC_PLAYER); shown.add(pl); }
   // ONE OF YOURS (a follower, a recruit): its evolved form as js/evolution.js draws it (_evoFrame: its row, its frame, its size as it molts), or its egg as js/hdsprites.js drawHdEgg does.
   // False: the game draws it as ever (a form still cracking out of its egg, one under the floor, a ghost, one in smoke form, one with no model)
   // A FOLLOWER WHOSE BODY FAILS to build or pose is drawn by the game in 2D (its form not tried again), the view going on: one form's fault never stops the view. (It did: a Thunderhead in the
@@ -870,7 +898,7 @@ const GAMEVIEW = (function () {
     // THE TITLE SCREEN'S WORLD (view3d/titlestage.js; js/title.js): white tiles and the followers hanging about on them, drawn by a core of its own on the canvas given; the game shuts it (close) when play begins
     titleStage(cv) { return view3dTitleStage({ canvas: cv, JOBS, sharp: state.sharp }); },
     edge(k) { CORE.edge(k); },
-    montage(u, o) { return montage(u, o); }, get hits() { return HITS; },   // (js/montage.js)
+    montage(u, o) { return montage(u, o); }, actor(u, o) { return actor(u, o); }, get hits() { return HITS; },   // (js/montage.js)
     // GRAPHICS: LOW (js/config.js gfxLow; the owner, 2026-12-13: "Shadows off"): no shadows drawn, the shadow map and the light's casting off (view3d/core.js draw), switched the frame it is chosen; HIGH as ever
     gfxLow(on) { on = !!on; if (on === lowWas) return; lowWas = on; state.shadows = SHADOWS && !on; },   // (only as it changes: a test's own state.shadows = false stands till then)   // (a card battle's edges on the graphics card at that strength, the next frame drawn (?edge=gl): view3d/core.js; stats.edge says the frame drawn had them)
     show(on) { canvas.style.display = on ? 'block' : 'none'; if (on) { snap = true; fitAt = -1e9; } },
