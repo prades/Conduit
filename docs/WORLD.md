@@ -36,7 +36,7 @@ A card is a chip or a disk powered by a slice of stone, with a program on it. So
 | **Followers** | | |
 | Their bodies | **Made in the Circuit**: designed by the Crystal, built for the show | the stone grew it; an animal found a stone; it copies what it sees |
 | An egg evolving | **It unfolds**: the design is hidden in the egg; once the stone knows its element it builds that body out of light | the element picks one of many; the Crystal makes it live; the three together |
-| The second evolution | **The processor gene unlocks a hidden body**: a second design in every follower, which GRAFT found | room to learn more; GRAFT's own design; a computer part |
+| The second evolution | **The processor gene unlocks a hidden body**: a second design in every follower, which GRAFT found by accident: one of the followers he makes himself from burned-out cards, with no egg, just kept growing (`FACILITY-CIRCUIT.md` §0, GRAFT'S STORY CHANGED) | room to learn more; GRAFT's own design; a computer part |
 | Why it was hidden | **Too strong**: the Crystal made them, was scared of how strong they were, and locked them away | kept for the finale; a test; never explained |
 | Why they fight | **They love it**: it is their sport | they want to learn; they want out; they just like you |
 | INSTINCT | **Trust in the cube**: they start to know what you want before you say it | three stones in step; stones warming up; the Crystal waking in them |

@@ -5,8 +5,9 @@ const fs = require('fs'), path = require('path');
 const [OUTDIR, KARG, ONLY] = process.argv.slice(2), K = +KARG || 4, REPO = path.join(__dirname, '..', '..');
 const rd = f => fs.readFileSync(path.join(REPO, f), 'utf8');
 const PX = 60 / Math.sin(Math.PI / 4), UH = PX * Math.cos(Math.asin(0.5));
-const SHOTS = [['can', 'A \u00b7 THE WATERING CAN'], ['gardener', 'B \u00b7 THE GARDENER'], ['snail', 'C \u00b7 THE SNAIL']].filter(p => !ONLY || p[0] === ONLY);
+const SHOTS = ONLY === 'snail2' ? [] : [['can', 'A \u00b7 THE WATERING CAN'], ['gardener', 'B \u00b7 THE GARDENER'], ['snail', 'C \u00b7 THE SNAIL']].filter(p => !ONLY || p[0] === ONLY);
 const SHEET = { file: ONLY ? 'graft-' + ONLY + '.png' : 'graft-drafts.png', title: 'GRAFT, the walking greenhouse: three bodies to pick from', shots: SHOTS };
+if (ONLY === 'snail2') Object.assign(SHEET, { file: 'graft-snail2.png', title: 'GRAFT, the snail: no eggs, bare crystals that sprout', cols: [['snail2', 0.12, 'front'], ['snail2', 0.35 + Math.PI, 'back'], ['snail2', Math.PI + 0.75, 'inside the dome: bare, sprouting, budding', 3, 0.42, 0.13]] });   // round 2: one body, three looks
 const page = `<!doctype html><html><body style="margin:0;background:#10151d"><script src="three.min.js"></script><script>
 window.__render = async function (SHEETS, PX0, UH0, K) {
   const PX = PX0, UH = UH0;
@@ -47,21 +48,22 @@ window.__render = async function (SHEETS, PX0, UH0, K) {
   // the ink line, as the game's frame has it: each solid part again, a little fatter, seen from inside
   const INK = new T.ShaderMaterial({ side: T.BackSide, uniforms: { uW: { value: 0.0085 } }, vertexShader: 'uniform float uW; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); p.xyz += normalize(normalMatrix * normal) * uW; gl_Position = projectionMatrix * p; }', fragmentShader: 'void main(){ gl_FragColor = vec4(0.035, 0.07, 0.11, 1.0); }' });
   const inkOn = R => { const L = []; R.traverse(o => { if (o.isMesh && !o.userData.noInk && !(o.material.transparent)) L.push(o); }); for (const o of L) o.add(new T.Mesh(o.geometry, INK)); };
-  function shot(type, turn) { INK.uniforms.uW.value = 0.0045;
+  function shot(type, turn, zoom, lift, ahead) { INK.uniforms.uW.value = 0.0045;
     const scene = new T.Scene(); scene.environment = env;
     scene.add(new T.HemisphereLight(0x8f9eb3, 0x0a0a0a, 0.55));
     const key = new T.DirectionalLight(0xfff1e2, 2.5); key.position.set(3, 6, 4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.01; Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2 }); scene.add(key);
     const rim = new T.DirectionalLight(0x9fb4ff, 0.9); rim.position.set(-5, 1.2, 1.5); scene.add(rim);
     const back = new T.DirectionalLight(0x6c8cff, 0.7); back.position.set(2, 1, -5); scene.add(back);
     const W0 = new T.Group(), B0 = GRAFT_DRAFTS[type](T, '#9fc4ff'); B0.setFull(3); B0.tick(118); inkOn(B0.holder);
-    const fl = floor(1); fl.traverse(o => { if (o.isMesh) o.receiveShadow = true; }); W0.add(B0.holder, fl); W0.rotation.y = turn; scene.add(W0);
-    const k = 1.24, cy = 0.5, cam = new T.OrthographicCamera(-CW / 2 / S / k, CW / 2 / S / k, CH / 2 / S / k, -CH / 2 / S / k, 0.1, 200);
+    const fl = floor(1); fl.traverse(o => { if (o.isMesh) o.receiveShadow = true; }); W0.add(B0.holder, fl); W0.rotation.y = turn; if (ahead) { W0.position.set(Math.sin(turn) * ahead, 0, Math.cos(turn) * ahead); } scene.add(W0);
+    const k = zoom || 1.24, cy = lift || 0.5, cam = new T.OrthographicCamera(-CW / 2 / S / k, CW / 2 / S / k, CH / 2 / S / k, -CH / 2 / S / k, 0.1, 200);
     cam.position.set(D * Math.cos(elev) * Math.SQRT1_2, D * Math.sin(elev) + cy, D * Math.cos(elev) * Math.SQRT1_2); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix();
     renderer.render(scene, cam); const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; cv.getContext('2d').drawImage(renderer.domElement, 0, 0); return cv;
   }
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; const out = {}, sh = SHEETS, PAD = 24, TOP = 76, LAB = 44, n = sh.shots.length, W = PAD + n * (CW + PAD), H = TOP + 2 * (CH + LAB + PAD), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
   g.fillStyle = '#10151d'; g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff'; g.font = 'bold ' + (n > 1 ? 38 : 20) + 'px DejaVu Sans, sans-serif'; g.fillText(sh.title, PAD, 52);
-  sh.shots.forEach((p, c) => { for (let i = 0; i < 2; i++) { const x = PAD + c * (CW + PAD), y = TOP + i * (CH + LAB + PAD); g.fillStyle = '#161d28'; g.fillRect(x, y, CW, CH + LAB); g.drawImage(shot(p[0], i ? 0.35 + PI : 0.12), x, y); g.strokeStyle = '#2a3546'; g.lineWidth = 2; g.strokeRect(x, y, CW, CH + LAB); g.font = 'bold 24px DejaVu Sans, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffe37a'; g.fillText(p[1] + (i ? ' \u00b7 back' : ' \u00b7 front'), x + CW / 2, y + CH + 26); g.textAlign = 'left'; } });
+  if (!sh.cols) sh.shots.forEach((p, c) => { for (let i = 0; i < 2; i++) { const x = PAD + c * (CW + PAD), y = TOP + i * (CH + LAB + PAD); g.fillStyle = '#161d28'; g.fillRect(x, y, CW, CH + LAB); g.drawImage(shot(p[0], i ? 0.35 + PI : 0.12), x, y); g.strokeStyle = '#2a3546'; g.lineWidth = 2; g.strokeRect(x, y, CW, CH + LAB); g.font = 'bold 24px DejaVu Sans, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffe37a'; g.fillText(p[1] + (i ? ' \u00b7 back' : ' \u00b7 front'), x + CW / 2, y + CH + 26); g.textAlign = 'left'; } });
+  if (sh.cols) { cv.width = PAD + sh.cols.length * (CW + PAD); cv.height = TOP + CH + LAB + PAD; g.fillStyle = '#10151d'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#ffffff'; g.font = 'bold 38px DejaVu Sans, sans-serif'; g.fillText(sh.title, PAD, 52); sh.cols.forEach(([t, a, n, z, l, d], c) => { const x = PAD + c * (CW + PAD); g.fillStyle = '#161d28'; g.fillRect(x, TOP, CW, CH + LAB); g.drawImage(shot(t, a, z, l, d), x, TOP); g.strokeStyle = '#2a3546'; g.lineWidth = 2; g.strokeRect(x, TOP, CW, CH + LAB); g.font = 'bold 24px DejaVu Sans, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffe37a'; g.fillText(n, x + CW / 2, TOP + CH + 26); g.textAlign = 'left'; }); }
   out[sh.file] = cv.toDataURL('image/png');
   return out;
 };
