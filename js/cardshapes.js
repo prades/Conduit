@@ -352,7 +352,7 @@ function cardShapeFire(f, id, S) {
     if (mv.manual) f._altLive = null;   // (a release is over at once: its cycle, a meter's, never clears it)
     const newFx = typeof elementEffects !== "undefined" ? elementEffects.filter(e => !fx0.has(e)) : [], newDc = typeof rotDecoys !== "undefined" ? rotDecoys.filter(d => !dc0.has(d) && d.by === f) : [];
     if (S.def.kind === "decoy" && S.tile) for (const d of newDc) { d.x = S.tile[0]; d.y = S.tile[1]; for (const e of newFx) if (e.on === d || e.type === "decoylob") { e.x = d.x; e.y = d.y; } }   // (on the square it was dropped on)
-    if (S.def.kind === "swap" && S.main) { const a = _cb.slots.get(f), b = _cb.slots.get(S.main); if (a && b) { _cb.slots.set(f, b); _cb.slots.set(S.main, a); } }   // (where each now stands is its square)
+    if (S.def.kind === "swap" && S.main) { const a = _cb.slots.get(f), b = _cb.slots.get(S.main); if (a && b) { _cb.slots.set(f, b); _cb.slots.set(S.main, a); if (typeof comboJob === "function") comboJob(f, "move", 1); } }   // (where each now stands is its square)
     if (S.def.kind === "zigzag") _csDashEnd(f, S);   // (ZIGZAG DASH ends on a new square: js/cardbattle.js §2.57)
     const spread = typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(f, id) && !!CARD_BATTLE.spread, M = spread ? CARD_SPREAD_MOVES[id] : null;
     if (M && M.self) _csSpreadSelf(f, S, M.self);   // (a spread Secondary that moves its follower: the table's "moves")

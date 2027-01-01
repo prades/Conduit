@@ -109,6 +109,7 @@ function statusLooksMake(scene, liftAt, wrap) {
     sears(e, col) { const { y, H, s, sd, t } = F; if (e < 0.5) for (let i = 0; i < 10; i++) { const u = -0.9 + 1.8 * (i + 0.5) / 10, p = at(u, (hash(i, sd) - 0.5) * 0.8), h = (0.5 + 0.3 * hash(i + 5, sd)) * s * (1 - e / 0.5) * (0.8 + 0.2 * Math.sin(t * 12 + i)), w = 0.1 * s;
         put(P.flame, p.x, y + H * 0.6, p.z, QI, w, h, w, K.orange, 1); put(P.flame, p.x, y + H * 0.6 + 0.004, p.z, QI, w * 0.6, h * 0.65, w * 0.6, K.yellow, 1); }   // (its flames flaring up)
       burst(P.ember, 14, e, K.ember, 0.05, false, false); },
+    pins(e, col) { burst(P.shard, 14, e, K.frostW, 0.13, true, true); burst(P.shard, 8, e * 0.8, col, 0.1, true, true); },   // (steel splinters: js/combos.js)
     shatter(e, col) { burst(P.shard, 16, e, K.ice, 0.16, true, true); burst(P.shard, 8, e * 0.9, K.frostW, 0.12, true, true); },
     festers(e, col) { const { x, z, fy, hl, hw, s } = F, r = Math.max(hl, hw) * (0.8 + e * 1.4); put(P.ringN, x, fy + 0.05 + F.H * 0.5, z, QFLAT, r, r, r, col, 1); },   // (a red pulse round its middle)
     contagion(e, col) { burst(P.bubble, 8, e, col, 0.08, false, false); } };

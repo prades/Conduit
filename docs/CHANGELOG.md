@@ -4,6 +4,26 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+
+
+### Build `2027-01-01n` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01m`; it was `2027-01-01m` on the branch; on main on the owner's "Push", 2027-01-01) · THE FREE FIVE IN EVERY STARTER DECK
+- **The owner:** "there needs to be a lot more cards that are cheap to play that get the ball rolling"; by question box: "Give energy early, Build Instinct faster, Cheap attack and move boosts"; "Existing cards, in more hands"; "Free only"; "Into every starter deck"; "Gift them, and add to the deck if it has room". `DECK-ECONOMY.md` §8.
+- **SPARK, SHELL and SHIFT each come with five free cards:** SPARE CHANGE x2, POKE x2, JAB x1, one of each in the deck: 28 cards, two places left. The pick's panel says so.
+- **Three in the deck, not five** (the owner: "Three in the deck, two places left"): first built with all five in, 30 of 30; the full run (as `2027-01-01m`: 197 suites, 29.2 min, 3 failing) showed INSERT NOW was then never offered to a new player (`newcards`, 8 checks) and `onehand`'s deck counts; the third, `effects` ("no shadowBlur": `js/cardscene.js`, main's own since `2027-01-01j`), is not this work's.
+- **A game that already has one of the three** is given them once as it loads, into its deck while there is room, with a line saying so. The old starter's games are as they were.
+- **The full run on `2027-01-01f` as pushed** (194 suites, 26.8 min): all passing.
+- The deck builder's checks (`glass`) keep their decks at 25, as they were written.
+- **Verified:** `startercards` (13 checks), `circuittutorial` (53), `cardbattle` (404), `glass` (36) and 19 more of the affected suites. `deck88` fails about one run in six on two different checks (BULK BUY, RAIN CHECK), and as often on main's own files (2 runs of 6 there, 1 of 6 here): not this change's; left. **Not verified:** by hand in a battle; on an iPad.
+
+### Build `2027-01-01m` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01l`; it was `f` to `l` on the branch; to main on the owner's "Sure", 2027-01-01) · COMBOS AND JOBS THAT PAY ENERGY
+- **Each element has one way to earn 1 energy of its own** (the owner: "Combos that pay energy"; "I don't think every single element should be aggressive"), and it lands on the follower that earned it. `INSTINCT-BATTLES.md` §9.53.
+- **Combos** (+25% damage too, the status used up): ELECTRIC and ICE on an enemy a teammate made SOAKED, METAL on one a teammate made SLOWED (PINS, new).
+- **Jobs** (once a round): TOXIC puts 2 cards into their discard pile, ROCK 2 into its own side's, FIRE burns a card, WATER brings one back, BLOOM heals a hurt teammate, GROUND takes a hit and ends the round on the same hex, CORE blocks a hit, FLUX pushes, pulls or swaps.
+- **Shown while you plan:** the status's mark beats on the enemy, COMBO on the follower that can finish it; each follower's card tells its own.
+- **Fixed:** the line of portraits lay over a robot's opening words; it is away while somebody speaks.
+- **The robots** earn by the same rule.
+- **Files:** `js/combos.js` (new); `js/combat.js`, `js/helpers.js`, `js/attackguess.js`, `js/cardburn.js`, `js/cardbattle.js`, `js/cardshapes.js`, `js/circuitcards.js`, `js/battleui.js`, `view3d/statuses.js`, `game.html`; `tests/combos.js` (new).
+
 ### Build `2027-01-01l` · branch `claude/element-chart` (over main's `2027-01-01k`; to main on the owner's "Build them all", 2027-01-01)
 
 **A scene behind every card played.** The card's element is the scene (flames, slime, waves, blossom and so on, eleven) and its play style is what moves over it (crosses for HEAL, chevrons for MOVE, confetti for TEAM and so on, eight); a card with no element has its play style's own scene (`js/cardscene.js`, `docs/BATTLE-LOOK.md` §14a). The card's flash waits a moment for its picture if it has not arrived.

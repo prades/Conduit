@@ -311,7 +311,7 @@ function _ccCost(a, id) { const n = typeof tacticCostFor === "function" ? tactic
 function _ccOwn(id) { return typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null; }
 
 // energy given to one of its forms by a card or a zone (a robot's THERMAL VENT, ION ORB, its Manta Ray's basic hit: js/techsecond.js _tsGive): on that form, as yours is made (js/cardbattle.js _cbEnMake)
-function circuitEnergyGive(a, el, n) { const R = _ccRob(); if (!R || !a || a.dead || !_ccMine(a) || !el) return 0; let L = R.en.on.get(a); if (!L) { L = []; R.en.on.set(a, L); } const k = Math.max(0, n | 0); for (let i = 0; i < k; i++) L.push(el); if (k && typeof diceKitEnergy === "function") diceKitEnergy(a, el); return k; }
+function circuitEnergyGive(a, el, n) { const R = _ccRob(); if (!R || !a || a.dead || !_ccMine(a) || !el) return 0; let L = R.en.on.get(a); if (!L) { L = []; R.en.on.set(a, L); } const k = Math.max(0, n | 0); for (let i = 0; i < k; i++) L.push(el); if (k) { const M = R.en.made = R.en.made || {}; M[el] = (M[el] | 0) + k; }   /* (counted as made, not dealt, as yours is) */ if (k && typeof diceKitEnergy === "function") diceKitEnergy(a, el); return k; }
 
 // ── R4 · ITS FORMS' SECONDARIES AND ULTIMATES (2026-12-20; docs/FACILITY-CIRCUIT.md §4) ──
 // A form plays its Secondary or its Ultimate as yours does: its cost in energy (js/cardbattle.js cardBattleCost: the costs' table, a Technician's own, RESONANCE's cut), paid as yours (_ccPay: its
@@ -1025,7 +1025,7 @@ function circuitWalkTrim(a, walk) {
 }
 // ── AT ITS SLOT (js/cardbattle.js _cbNextFoe, its prey chosen and not held): an ACTION card is its turn (a word, the turn lost to it); else its MODIFY cards go on the hit it is about to make ──
 function circuitCardsSlot(a, prey, glitch) {   // (its turn, and for a robot that explains itself, what it does and why: js/circuittalk.js)
-    const R0 = _ccRob(), p0 = R0 && R0.plays ? R0.plays.get(a) : null, cast = p0 && p0.cast ? { n: p0.cast.n } : null, res = _ccSlot0(a, prey, glitch); if (typeof circuitTalkMove === "function" && R0 && circuitCardsOn() && _ccMine(a)) circuitTalkMove(a, prey, res, cast); return res;
+    const R0 = _ccRob(), p0 = R0 && R0.plays ? R0.plays.get(a) : null, cast = p0 && p0.cast ? { n: p0.cast.n } : null, res = typeof comboCard === "function" ? comboCard(a, () => _ccSlot0(a, prey, glitch)) : _ccSlot0(a, prey, glitch); if (typeof circuitTalkMove === "function" && R0 && circuitCardsOn() && _ccMine(a)) circuitTalkMove(a, prey, res, cast); return res;
 }
 function _ccSlot0(a, prey, glitch) {
     const R = _ccRob(); if (!circuitCardsOn() || !_ccMine(a)) return null; const play = R.plays.get(a); if (!play) return null;
@@ -1151,5 +1151,5 @@ function circuitSetupPick() {   // { a, id, way, tgt }, or null
 function circuitSetupPlay() {   // its go: the card it played ({ name, id, u: its form }), or null (nothing to play)
     const R = _ccRob(), P = circuitSetupPick(); let paid = null; if (P) paid = _ccWayPay(P.a, P.id, P.way); if (!P || !paid) { if (R) cardHereBack(R); return null; }
     const C = CARD_CHANCE[P.id], play = { mods: [], act: P.id, way: P.way, tgt: P.tgt, paid, why: null, link: C.pull ? P.tgt : null }; _ccUse(P.id, P.way, P.a, paid); cardHereBack(R); R.plays = new Map([[P.a, play]]);
-    if (C.haze) { play.act = null; play.now = P.id; circuitCardsNow(); } else _ccSlot0(P.a, P.tgt, false); if (C.swap) _ccTrade(R, _ccForms()); R.plays = new Map(); P.a._ccWhy = null; return { name: C.name, id: P.id, u: P.a };
+    if (C.haze) { play.act = null; play.now = P.id; circuitCardsNow(); } else if (typeof comboCard === "function") comboCard(P.a, () => _ccSlot0(P.a, P.tgt, false)); else _ccSlot0(P.a, P.tgt, false); if (C.swap) _ccTrade(R, _ccForms()); R.plays = new Map(); P.a._ccWhy = null; return { name: C.name, id: P.id, u: P.a };
 }
