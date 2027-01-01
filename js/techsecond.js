@@ -212,7 +212,7 @@ function techSecondRooted(a) { return !!a && !!a._tsRoot; }
 function techSecondRoot(t) { if (!_tsFoe(t)) return false; t._tsRoot = true; _ts.rooted.add(t); return true; }
 // ROOTED put on one of YOUR followers by a robot's form (js/groundmoves.js groundFoeSinkhole: Brak's DUSTJAW, GROUND's stage 5): the same state, let go of through its next turn as any (js/cardbattle.js _cbStatusTick)
 function techSecondRootMine(g) { if (!_tsMine(g)) return false; g._tsRoot = true; _ts.rooted.add(g); return true; }
-function techSecondUnroot(list) { let n = 0; for (const a of list) if (a && a._tsRoot) { a._tsRoot = false; _ts.rooted.delete(a); n++; } if (n) _tsFxSync(); }
+function techSecondUnroot(list) { let n = 0; for (const a of list) if (a && a._tsRoot) { if (typeof snareKeeps === "function" && snareKeeps(a)) continue;   /* (hooked by SNARE's wire in this very turn: held through its next, js/snare.js) */ a._tsRoot = false; _ts.rooted.delete(a); n++; } if (n) _tsFxSync(); }
 // ITS PACE (js/cardbattle.js _cbTiles): rooted, none; in a PHASE FIELD, 1; by an ION ORB this round, a hex more
 function techSecondTiles(u, n) {
     if (!u || !(n > 0) || typeof _cb === "undefined" || _cb.phase !== "on") return n;
@@ -249,7 +249,7 @@ function _tsStep(u, c, standing) {
 // THE WALL STRUCK (js/cardbattle.js _cbNextFoe): an enemy with no way towards its prey, beside a wall's hex, strikes it with its bite; at 0 the hex is gone
 function techSecondWallBite(a) {
     if (!a) return false; const s = _csSq(a);
-    for (const Z of _ts.zones) { if (Z.k !== "wall" || !(Z.left > 0)) continue;
+    for (const Z of _ts.zones) { if (Z.k !== "wall" || !(Z.left > 0) || Z.solid) continue;   // (solid: SNARE's palms and rocks do not break, js/snare.js)
         const h = Z.hexes.find(c => Math.hypot(c[0] - s[0], c[1] - s[1]) <= 1.05); if (!h) continue;
         const k = _tsKey(h), left = (Z.hp.get(k) || 0) - Math.max(1, (a.power || 1) * (a.toxicWeakened > 0 ? (a.toxicWeakenFactor || 0.6) : 1));
         if (left > 0) Z.hp.set(k, left); else { Z.hp.delete(k); Z.hexes = Z.hexes.filter(c => _tsKey(c) !== k); Z.keys.delete(k); if (!Z.hexes.length) Z.left = 0; }
@@ -268,7 +268,7 @@ function techSecondDraw(V) {
     if (!V || typeof ctx === "undefined" || (!_ts.zones.length && !_ts.rooted.size)) return;
     const C = TECH_SECOND.col, hex = (x, y, k) => { const L = typeof cardBattleLift === "function" ? cardBattleLift(x, y) : 0, P = cardHexCorners(x, y, k); ctx.beginPath(); for (let i = 0; i < P.length; i++) { const q = V.screenNow(P[i][0], P[i][1], L); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } ctx.closePath(); };
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineWidth = 2;
-    for (const Z of _ts.zones) { if (!(Z.left > 0)) continue; const col = Z.col || C[Z.k] || "#ffffff", fill = Z.k === "wall" ? 0.55 : Z.k === "murk" ? 0.45 : 0.24, k = Z.k === "orb" ? 0.28 : 0.06;
+    for (const Z of _ts.zones) { if (!(Z.left > 0) || Z.solid) continue; const col = Z.col || C[Z.k] || "#ffffff", fill = Z.k === "wall" ? 0.55 : Z.k === "murk" ? 0.45 : 0.24, k = Z.k === "orb" ? 0.28 : 0.06;
         ctx.fillStyle = ctx.strokeStyle = col; for (const c of Z.hexes) { hex(c[0], c[1], k); ctx.globalAlpha = fill; ctx.fill(); ctx.globalAlpha = 0.85; ctx.stroke(); } }
     ctx.strokeStyle = C.root; ctx.globalAlpha = 0.9; for (const a of _ts.rooted) if (a && a._tsRoot && !a.dead) { const s = _cbSq(a); hex(s[0], s[1], 0.12); ctx.stroke(); }
     ctx.restore();

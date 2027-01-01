@@ -261,6 +261,7 @@ const IMG_MAP = {
     "img/hud/robot-hit.png": "img/hud/robot-hit.webp?v=00188c2b",
     "img/hud/robot-outofoffice.png": "img/hud/robot-outofoffice.webp?v=bb1554a0",
     "img/hud/robot-salvage.png": "img/hud/robot-salvage.webp?v=9b410434",
+    "img/hud/robot-snare.png": "img/hud/robot-snare.webp?v=2bc272f8",
     "img/hud/robot-stand.png": "img/hud/robot-stand.webp?v=155ac5f9",
     "img/hud/robot-suds.png": "img/hud/robot-suds.webp?v=7a086d82",
     "img/props/bridge.png": "img/props/bridge.webp?v=34076fb3",
