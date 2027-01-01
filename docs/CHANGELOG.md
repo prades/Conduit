@@ -2,6 +2,15 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2027-01-01
+
+### Build `2027-01-01a` · branch `claude/element-chart` (over main's `2026-12-29ah`; not on main) · "PUZZLING", THE BIG ROBOTS' SONG AT STAGES 2 AND 3
+- **The owner,** of their two recordings as battle songs: "Both are great, save unstoppable for epic boss fight later and add puzzling to the fights with named robots in the underground lvl 2-3 the original song is stage 4" (`MUSIC.md`).
+- **A fight with BRAK, SUDS, GRAVEL, SIR SALVAGE or OUT OF OFFICE has its song by the robot's stage:** 2 and 3, "Puzzling", a technical duel that builds for eighteen seconds, its plucked clock heard while you plan; 4, the piano song, which until now played at every stage. Stage 1, not said by the owner, has the battle track: the agent's, provisional.
+- **"Puzzling" has an Ultimate's and a win's sound of its own,** the agent's, provisional. 7.4 MB more in `audio/`, fetched only in The Underground and only once a robot there is at stage 2 or 3.
+- **"Unstoppable" is kept, not in the game:** `design/music/saved/`, for a boss not yet designed.
+- Tests: `tests/music.js`.
+
 ## 2026-12-29
 
 ### Build `2026-12-29ah` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29ag`; not on main) · A BLOCK THAT STOPS A HIT DRAWS A CARD
