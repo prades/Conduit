@@ -173,10 +173,19 @@ function _playerHD(angry, opts) {
       for (let i = 0; i <= N; i++) { const k = i / N, tx = X[Math.min(N, i + 1)] - X[Math.max(0, i - 1)], L = Math.hypot(tx, 2 * step), nx = 2 * step / L, ny = tx / L, R = (0.052 - 0.012 * k) * CK * (i === N ? 0.3 : 1), z = w.z - (walk ? 0.24 * k * k + Math.sin(ph + c) * 0.03 * k : 0);
         for (let j = 0; j < K; j++, n += 3) { Q[n] = nx * COS[j]; Q[n + 1] = ny * COS[j]; Q[n + 2] = SIN[j]; P[n] = X[i] + Q[n] * R; P[n + 1] = y0 - k * HANG + Q[n + 1] * R; P[n + 2] = z + SIN[j] * R; } } });
     A.position.needsUpdate = A.normal.needsUpdate = true; };
+  // (reach: each wire bent toward a way, k how much, l how long, its square wave kept and laid across the way it goes: js/cardacts.js)
+  const C3 = new Float32Array((N + 1) * 9), layTo = (t, R) => { if (!wire) return; const A = wire.geometry.attributes, P = A.position.array, Q = A.normal.array; let n = 0;
+    wires.forEach((w, c) => { const r = R[c], step = HANG * (r.l || 1) / N; let cx = w.x, cy2 = y0, cz = w.z; const L = Math.hypot(r.x, r.y, r.z) || 1, ax = r.x / L, ay = r.y / L, az = r.z / L;
+      for (let i = 0; i <= N; i++) { const q = Math.min(1, i / N * 1.9), k = Math.min(1, r.k) * q * q * (3 - 2 * q); let dx = ax * k, dy = -1 + (ay + 1) * k, dz = az * k; const m = Math.hypot(dx, dy, dz) || 1; dx /= m; dy /= m; dz /= m; if (i) { cx += dx * step; cy2 += dy * step; cz += dz * step; }
+        let sx = 1 - dx * dx, sy = -dx * dy, sz = -dx * dz; const sl = Math.hypot(sx, sy, sz) || 1; sx /= sl; sy /= sl; sz /= sl; const o = 0.06 * CK * Math.min(1, i * step / 0.12) * _plSignal(w, t * w.v - i * step + c * 0.37);
+        C3[i * 9] = cx + sx * o; C3[i * 9 + 1] = cy2 + sy * o; C3[i * 9 + 2] = cz + sz * o; C3[i * 9 + 3] = sx; C3[i * 9 + 4] = sy; C3[i * 9 + 5] = sz; C3[i * 9 + 6] = dy * sz - dz * sy; C3[i * 9 + 7] = dz * sx - dx * sz; C3[i * 9 + 8] = dx * sy - dy * sx; }
+      for (let i = 0; i <= N; i++) { const a = Math.max(0, i - 1) * 9, b2 = Math.min(N, i + 1) * 9, o = i * 9; let tx = C3[b2] - C3[a], ty = C3[b2 + 1] - C3[a + 1], tz = C3[b2 + 2] - C3[a + 2]; const bx = C3[o + 6], by = C3[o + 7], bz = C3[o + 8]; let nx = by * tz - bz * ty, ny = bz * tx - bx * tz, nz = bx * ty - by * tx; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+        const W = (0.052 - 0.012 * i / N) * CK * (i === N ? 0.3 : 1); for (let j = 0; j < K; j++, n += 3) { Q[n] = nx * COS[j] + bx * SIN[j]; Q[n + 1] = ny * COS[j] + by * SIN[j]; Q[n + 2] = nz * COS[j] + bz * SIN[j]; P[n] = C3[o] + Q[n] * W; P[n + 1] = C3[o + 1] + Q[n + 1] * W; P[n + 2] = C3[o + 2] + Q[n + 2] * W; } } });
+    A.position.needsUpdate = A.normal.needsUpdate = true; };
   lay(0);
   // tick: the game's own clock (seconds), so the signals run on without a jump; until it is first given (a sheet, a picture) they run on the pose's time
   // (wires: a clock of their own for the wires, faster while he plays a card; plain: no face, his dashes only: view3d/gameview.js actor)
-  return { g, b, core: cy, tick(t, wires, plain) { own = true; lay(wires === undefined ? t : wires); _plShow(S, t, opts.faces === false || walk || !!plain, rest); }, update(t, act) { walk = _isWalk(act); ph = _walkPh(act);
+  return { g, b, core: cy, tick(t, wires, plain, reach) { own = true; if (reach) layTo(wires, reach); else lay(wires === undefined ? t : wires); _plShow(S, t, opts.faces === false || walk || !!plain, rest); }, update(t, act) { walk = _isWalk(act); ph = _walkPh(act);
     // a hover, not a step: it rises and sinks slowly and LEANS into the move
     b.position.y = bob(t, 0, 0.07) + (walk ? Math.sin(ph) * 0.015 : 0);
     const lean = walk ? 0.11 : 0.0; b.rotation.x = lean; b.position.z = -Math.sin(lean) * cy;

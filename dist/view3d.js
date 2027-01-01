@@ -13258,8 +13258,70 @@ function _playerHD(angry, opts) {
         });
         A.position.needsUpdate = A.normal.needsUpdate = true;
     };
+    const C3 = new Float32Array((N + 1) * 9), layTo = (t, R) => {
+        if (!wire)
+            return;
+        const A = wire.geometry.attributes, P = A.position.array, Q = A.normal.array;
+        let n = 0;
+        wires.forEach((w, c) => {
+            const r = R[c], step = HANG * (r.l || 1) / N;
+            let cx = w.x, cy2 = y0, cz = w.z;
+            const L = Math.hypot(r.x, r.y, r.z) || 1, ax = r.x / L, ay = r.y / L, az = r.z / L;
+            for (let i = 0; i <= N; i++) {
+                const q = Math.min(1, i / N * 1.9), k = Math.min(1, r.k) * q * q * (3 - 2 * q);
+                let dx = ax * k, dy = -1 + (ay + 1) * k, dz = az * k;
+                const m = Math.hypot(dx, dy, dz) || 1;
+                dx /= m;
+                dy /= m;
+                dz /= m;
+                if (i) {
+                    cx += dx * step;
+                    cy2 += dy * step;
+                    cz += dz * step;
+                }
+                let sx = 1 - dx * dx, sy = -dx * dy, sz = -dx * dz;
+                const sl = Math.hypot(sx, sy, sz) || 1;
+                sx /= sl;
+                sy /= sl;
+                sz /= sl;
+                const o = 0.06 * CK * Math.min(1, i * step / 0.12) * _plSignal(w, t * w.v - i * step + c * 0.37);
+                C3[i * 9] = cx + sx * o;
+                C3[i * 9 + 1] = cy2 + sy * o;
+                C3[i * 9 + 2] = cz + sz * o;
+                C3[i * 9 + 3] = sx;
+                C3[i * 9 + 4] = sy;
+                C3[i * 9 + 5] = sz;
+                C3[i * 9 + 6] = dy * sz - dz * sy;
+                C3[i * 9 + 7] = dz * sx - dx * sz;
+                C3[i * 9 + 8] = dx * sy - dy * sx;
+            }
+            for (let i = 0; i <= N; i++) {
+                const a = Math.max(0, i - 1) * 9, b2 = Math.min(N, i + 1) * 9, o = i * 9;
+                let tx = C3[b2] - C3[a], ty = C3[b2 + 1] - C3[a + 1], tz = C3[b2 + 2] - C3[a + 2];
+                const bx = C3[o + 6], by = C3[o + 7], bz = C3[o + 8];
+                let nx = by * tz - bz * ty, ny = bz * tx - bx * tz, nz = bx * ty - by * tx;
+                const nl = Math.hypot(nx, ny, nz) || 1;
+                nx /= nl;
+                ny /= nl;
+                nz /= nl;
+                const W = (0.052 - 0.012 * i / N) * CK * (i === N ? 0.3 : 1);
+                for (let j = 0; j < K; j++, n += 3) {
+                    Q[n] = nx * COS[j] + bx * SIN[j];
+                    Q[n + 1] = ny * COS[j] + by * SIN[j];
+                    Q[n + 2] = nz * COS[j] + bz * SIN[j];
+                    P[n] = C3[o] + Q[n] * W;
+                    P[n + 1] = C3[o + 1] + Q[n + 1] * W;
+                    P[n + 2] = C3[o + 2] + Q[n + 2] * W;
+                }
+            }
+        });
+        A.position.needsUpdate = A.normal.needsUpdate = true;
+    };
     lay(0);
-    return { g, b, core: cy, tick(t, wires, plain) { own = true; lay(wires === undefined ? t : wires); _plShow(S, t, opts.faces === false || walk || !!plain, rest); }, update(t, act) {
+    return { g, b, core: cy, tick(t, wires, plain, reach) { own = true; if (reach)
+            layTo(wires, reach);
+        else
+            lay(wires === undefined ? t : wires); _plShow(S, t, opts.faces === false || walk || !!plain, rest); }, update(t, act) {
             walk = _isWalk(act);
             ph = _walkPh(act);
             b.position.y = bob(t, 0, 0.07) + (walk ? Math.sin(ph) * 0.015 : 0);
@@ -51322,7 +51384,7 @@ function view3dCarrier(T, acc, style) {
     };
     setFull(3);
     tick(0, 0);
-    return { holder, cores: cores.concat(hoops, lamps, rings), setFull, tick, warp: gait.warp, moving: gait.moving.concat([rig, tip, arm, fore, dish], nests), cases, peek };
+    return { holder, cores: cores.concat(hoops, lamps, rings), setFull, tick, warp: gait.warp, moving: gait.moving.concat([rig, tip, arm, fore, dish], nests), cases, peek, parts: { arm, fore, dish, n0: nests[0], n1: nests[1], n2: nests[2] } };
 }
 const PEEK = { first: 150, every: 860, spread: 240, open: 44, hop: 26, glances: 4, glance: 54, back: 32, settle: 26 };
 PEEK.len = PEEK.open + PEEK.hop + 12 + PEEK.glances * PEEK.glance + PEEK.back + PEEK.settle;
@@ -51597,7 +51659,7 @@ function view3dToasty(T, acc) {
         });
     };
     tick(0);
-    return { holder, cores, setFull, tick };
+    return { holder, cores, setFull, tick, parts: { lever } };
 }
 function view3dSuds(T, acc) {
     const holder = new T.Group(), rig = new T.Group(), cores = [], moving = [];
@@ -51758,7 +51820,7 @@ function view3dSuds(T, acc) {
         c.material = n > 0 ? warm : off; };
     const tick = f => { b.position.y = 0.43 + Math.sin(f / 34) * 0.018; b.rotation.z = Math.sin(f / 47) * 0.02; pr.rotation.z = f * 0.2; peri.rotation.y = Math.sin(f / 60) * 0.9; arm.rotation.y = Math.sin(f / 41) * 0.2; bub(f); };
     tick(0);
-    return { holder, cores, setFull, tick, moving };
+    return { holder, cores, setFull, tick, moving, parts: { arm, peri, prop: pr } };
 }
 function view3dGravel(T, acc) {
     const lin = hex => new T.Color(hex).convertSRGBToLinear();
@@ -52026,7 +52088,7 @@ function view3dGravel(T, acc) {
         R.forEach((g, i) => { g.rotation.x = (i ? -1 : 1) * turn; });
     };
     tick(0);
-    return { holder, cores, setFull, tick, moving: [body, ...legs, ...arms, ...R] };
+    return { holder, cores, setFull, tick, moving: [body, ...legs, ...arms, ...R], parts: { armL: arms[0], armR: arms[1], legL: legs[0], legR: legs[1], m0: R[0], m1: R[1] } };
 }
 ;
 /* view3d/clinicbots.js */
@@ -52913,7 +52975,7 @@ function view3dSalvage(T, acc) {
         hb.position.y = Math.max(0, st) * 0.05;
     };
     tick(0);
-    return { holder, cores, setFull, tick, moving: [b, hd, ln, hb, ...legs] };
+    return { holder, cores, setFull, tick, moving: [b, hd, ln, hb, ...legs], parts: { head: hd, lantern: ln, halberd: hb, legL: legs[0], legR: legs[1] } };
 }
 ;
 /* view3d/hulamesh.js */
@@ -53209,10 +53271,14 @@ function view3dHula(T) {
     function pose(id, f) { const p = POSE[id]; for (const s of ['l', 'r'])
         for (let i = 0; i < 3; i++)
             cur[s][i].fromArray(p[s][i]); cur.turn = p.turn; cur.tilt = p.tilt; go = bowK = 0; hem = 0.06 * sin(f / BEAT * PI); hemV = 0; bones(f, 0); petals.material.uniforms.uS.value = hx + hem; U.uT.value = f / 60; U.uA.value = 1; U.uG.value = 0; }
+    const act = (a, b, k, f) => { const p = POSE[a], q = POSE[b]; if (!p || !q)
+        return; for (const s of ['l', 'r'])
+        for (let i = 0; i < 3; i++)
+            cur[s][i].fromArray(p[s][i]); cur.turn = p.turn; cur.tilt = p.tilt; toward(q, k); go = bowK = 0; bones(f, 0.5); petals.material.uniforms.uS.value = hx + hem; };
     tick(0, 0, null);
     toward(POSE[DANCE[0]], 1);
     bones(0, 0);
-    return { holder, cores, moving: [rig], setFull(n) { cores.forEach((c, i) => { c.material.opacity = i < n ? c.userData.o : 0.12; }); }, tick, pose, poses: Object.keys(POSE), dance: DANCE, bow: BOW, light: U, beam: cone, tris: I.length / 3 };
+    return { holder, cores, moving: [rig], setFull(n) { cores.forEach((c, i) => { c.material.opacity = i < n ? c.userData.o : 0.12; }); }, tick, act, pose, poses: Object.keys(POSE), dance: DANCE, bow: BOW, light: U, beam: cone, tris: I.length / 3 };
 }
 ;
 /* view3d/mudpupmesh.js */
@@ -57599,7 +57665,7 @@ const GAMEVIEW = (function () {
         const b = live.get(u);
         if (!b || !b.holder || !b.holder.parent)
             return false;
-        const h = b.holder, hid = [], was = h.visible, you = u === GM.player;
+        const h = b.holder, hid = [], moved = [], was = h.visible, you = u === GM.player;
         const keep = c => { if (c === h || c.isLight || c.isCamera)
             return; if (c.visible) {
             hid.push(c);
@@ -57628,10 +57694,35 @@ const GAMEVIEW = (function () {
             if (you) {
                 pose(b, 0, (o.t || 0) * 8 % 8);
                 if (b.B && b.B.tick)
-                    b.B.tick(o.t || 0, o.wires, true);
+                    b.B.tick(o.t || 0, o.wires, true, o.reach);
             }
             else if (b.C && b.C.tick)
                 b.C.tick((o.t || 0) * 60, b.walked || 0, u);
+            if (b.C && b.C.act && o.dance)
+                b.C.act(o.dance[0], o.dance[1], o.dance[2], o.hips || 0);
+            if (o.j && b.C && b.C.parts)
+                for (const k in o.j) {
+                    const p = b.C.parts[k], q = o.j[k];
+                    if (!p)
+                        continue;
+                    moved.push(p, p.position.x, p.position.y, p.position.z, p.rotation.x, p.rotation.y, p.rotation.z, p.scale.x, p.scale.y, p.scale.z);
+                    p.position.x += q.x || 0;
+                    p.position.y += q.y || 0;
+                    p.position.z += q.z || 0;
+                    if (q.at) {
+                        acV.fromArray(q.at).applyEuler(p.rotation);
+                        p.position.add(acV);
+                    }
+                    p.rotation.x += q.rx || 0;
+                    p.rotation.y += q.ry || 0;
+                    p.rotation.z += q.rz || 0;
+                    if (q.at) {
+                        acV.fromArray(q.at).applyEuler(p.rotation);
+                        p.position.sub(acV);
+                    }
+                    if (q.s)
+                        p.scale.multiplyScalar(1 + q.s);
+                }
             const way = Math.PI / 4 - yaw, cw = Math.atan2(Math.cos(way), Math.sin(way)), cy = acP.y + sz.c * k;
             acE.set(o.pitch || 0, cw + (o.yaw || 0), o.roll || 0);
             acQ.setFromEuler(acE);
@@ -57655,6 +57746,12 @@ const GAMEVIEW = (function () {
             return true;
         }
         finally {
+            for (let i = 0; i < moved.length; i += 10) {
+                const p = moved[i];
+                p.position.set(moved[i + 1], moved[i + 2], moved[i + 3]);
+                p.rotation.set(moved[i + 4], moved[i + 5], moved[i + 6]);
+                p.scale.set(moved[i + 7], moved[i + 8], moved[i + 9]);
+            }
             mzCam.fov = 26;
             h.position.copy(acP);
             h.scale.copy(acS);

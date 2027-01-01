@@ -51936,35 +51936,198 @@ const CARD_SCENE = (() => {
     return { S, SW, SH, paint, of, draw };
 })();
 ;
+/* js/cardacts.js */
+const CARD_ACT = (() => {
+    const S = Math.sin, PI = Math.PI, abs = Math.abs, sm = x => x * x * (3 - 2 * x), cl = x => x < 0 ? 0 : x > 1 ? 1 : x;
+    const K = (u, P) => { if (u <= P[0][0])
+        return P[0][1]; for (let i = 1; i < P.length; i++)
+        if (u <= P[i][0]) {
+            const a = P[i - 1], b = P[i], x = (u - a[0]) / Math.max(1e-6, b[0] - a[0]), e = b[2];
+            return a[1] + (b[1] - a[1]) * (e === "h" ? x * x * x : e === "o" ? 1 - Math.pow(1 - x, 3) : e === "b" ? 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2) : sm(x));
+        } return P[P.length - 1][1]; };
+    const after = (u, h, d) => u < h ? 0 : Math.exp(-(u - h) / d), shake = (u, h, d, f) => after(u, h, d) * S((u - h) * f);
+    const D = {
+        you: {
+            strike: { per: 2300, hit: 0.42, f(u, T) {
+                    const c = K(u, [[0, 0], [0.26, 1], [0.4, 0, "h"], [1, 0]]), g = K(u, [[0, 0], [0.3, 0], [0.42, 1, "h"], [0.66, 0.8], [1, 0]]), w = [0.36, 0.44, 0.52].map(h => K(u, [[0, 0.3], [0.22, 0], [h - 0.07, 0], [h, 1, "h"], [h + 0.12, 0.85], [0.92, 0.3], [1, 0.3]]));
+                    return { pitch: 0.34 * c - 0.1 * g, yaw: -0.3 * c + 0.14 * g, roll: -0.2 * c + 0.1 * g + 0.05 * shake(u, 0.42, 0.1, 60), y: -0.12 * c + 0.05 * g, z: -0.1 * c + 0.2 * g, fov: 8 * g, sq: 1 - 0.09 * c + 0.05 * g, pace: 1 + 2 * c,
+                        reach: w.map((k, i) => ({ k: 0.35 * c + k, x: [-0.5, 0.05, 0.55][i] * (1 - 0.3 * k), y: -0.5 + 0.35 * k, z: k > 0.02 ? 1 : -1, l: 1 + 1.7 * k - 0.3 * c })) };
+                } },
+            gather: { per: 3200, hit: 0.62, f(u, T) {
+                    const o = K(u, [[0, 0], [0.3, 1], [0.5, 1], [0.62, 0, "h"], [1, 0]]), p = K(u, [[0, 0], [0.5, 0], [0.62, 1, "h"], [0.84, 0.7], [1, 0]]), a = T * 2.1;
+                    return { pitch: -0.1 * o + 0.1 * p, yaw: 0.2 * S(u * 2 * PI), roll: 0.1 * S(u * 2 * PI + 1), y: 0.07 * o - 0.03 * p, z: 0.06 * p, sq: 1 - 0.05 * o + 0.12 * p * (0.7 + 0.3 * S((u - 0.62) * 44)),
+                        reach: [0, 1, 2].map(i => { const q = a + i * 2.1; return { k: 0.25 + 0.75 * Math.max(o, p), x: Math.cos(q) * (1.2 * o + 0.3) - p * [-0.9, 0, 0.9][i], y: -0.45 * o + 0.9 * p - 0.25, z: S(q) * (0.9 * o + 0.3) + 0.6 * p, l: 1 + 1.5 * o + 0.8 * p }; }) };
+                } }
+        },
+        carrier_fire: {
+            strike: { per: 1500, hit: 0.5, f(u) {
+                    const c = K(u, [[0, 0], [0.24, 1], [0.32, 0, "h"], [1, 0]]), up = u > 0.3 && u < 0.5 ? S((u - 0.3) / 0.2 * PI) : 0, l = after(u, 0.5, 0.09), b = u > 0.62 && u < 0.78 ? S((u - 0.62) / 0.16 * PI) : 0;
+                    return { y: 0.42 * up + 0.12 * b, sq: 1 - 0.26 * c + 0.2 * up - 0.3 * l + 0.05 * b, z: K(u, [[0, 0], [0.3, -0.06], [0.5, 0.3, "h"], [0.74, 0.22], [1, 0]]), pitch: -0.35 * up + 0.3 * l, roll: (u < 0.3 ? 0.05 * S(u * 190) * c : 0) + 0.24 * up - 0.14 * b, yaw: -0.3 + (u > 0.3 && u < 0.5 ? (u - 0.3) / 0.2 * 2 * PI : 0), j: { lever: { y: -0.16 * c + 0.06 * up } } };
+                } },
+            gather: { per: 2900, hit: 0.72, f(u) {
+                    const d = K(u, [[0, 0], [0.16, 1], [0.69, 1], [0.72, 0, "h"], [1, 0]]), hum = K(u, [[0.16, 0], [0.69, 1], [0.72, 0], [1, 0]]), p = u > 0.72 && u < 0.9 ? S((u - 0.72) / 0.18 * PI) : 0, l = after(u, 0.9, 0.04);
+                    return { y: 0.3 * p - 0.03 * d, sq: 1 - 0.1 * d + 0.07 * hum + 0.14 * p - 0.16 * l, roll: 0.09 * S(u * 2 * PI * 2) * (1 - p) + 0.02 * S(u * 400) * hum, yaw: -0.35 + 0.25 * S(u * 2 * PI), pitch: 0.12 * d - 0.3 * p, j: { lever: { y: -0.18 * d + 0.07 * p } } };
+                } }
+        },
+        carrier_core: {
+            strike: { per: 2100, hit: 0.44, f(u) {
+                    const c = K(u, [[0, 0], [0.3, 1], [0.42, 0, "h"], [1, 0]]), g = K(u, [[0.3, 0], [0.44, 1, "h"], [0.68, 0.9], [1, 0]]), s = shake(u, 0.44, 0.07, 90);
+                    return { z: -0.24 * c + 0.34 * g, x: 0.09 * c - 0.13 * g, pitch: -0.2 * c + 0.18 * g, roll: 0.05 * s, y: 0.05 * s + 0.03 * S(u * 170) * c, yaw: -0.25 - 0.3 * c + 0.25 * g, sq: 1 - 0.08 * after(u, 0.44, 0.06), j: { arm: { rx: -0.7 * c + 2.7 * g, s: 0.75 * g }, fore: { rx: 0.9 * c - 2.75 * g }, dish: { ry: 2 * c } } };
+                } },
+            gather: { per: 3000, hit: 0.6, f(u) {
+                    const d = K(u, [[0, 0], [0.24, 1], [0.36, 1], [0.56, 0], [1, 0]]), r = K(u, [[0.34, 0], [0.56, 1], [0.84, 1], [1, 0]]), n = i => { const q = (u - 0.6 - i * 0.09) / 0.09; return q > 0 && q < 1 ? S(q * PI) : 0; }, b = n(0) + n(1) + n(2);
+                    return { pitch: 0.34 * d - 0.16 * r, roll: -0.16 * d + 0.06 * r, y: -0.05 * d + 0.02 * b, yaw: -0.35 - 0.15 * d + 0.3 * r, sq: 1 - 0.06 * b, j: { arm: { rx: -1.25 * d + 1.5 * r, s: 0.45 * Math.max(d, r) }, fore: { rx: 0.95 * d - 1.3 * r + 0.35 * b }, n0: { y: 0.16 * n(0), ry: 3 * n(0) }, n1: { y: 0.16 * n(1), ry: 3 * n(1) }, n2: { y: 0.16 * n(2), ry: 3 * n(2) }, dish: { ry: 1.2 * S(u * 2 * PI) } } };
+                } }
+        },
+        carrier_toxic: {
+            strike: { per: 2200, hit: 0.5, f(u) {
+                    const r = K(u, [[0, 0], [0.34, 1], [0.42, 1], [0.5, 0, "h"], [1, 0]]), w = shake(u, 0.5, 0.16, 36), l = after(u, 0.5, 0.12);
+                    return { sq: 1 + 0.42 * r - 0.34 * l + 0.1 * w, pitch: -0.34 * r + 0.4 * l, y: 0.1 * r - 0.1 * l, z: 0.34 * l - 0.04 * r, roll: 0.1 * S(u * 30) * r + 0.06 * w, yaw: -0.35 + 0.1 * w, j: { arm: { rx: 1.9 * r - 0.5 * l, s: 0.4 * r }, fore: { rx: -2 * r + 0.7 * l }, n0: { rz: 0.35 * w }, n1: { rz: -0.35 * w }, n2: { rx: 0.35 * w } } };
+                } },
+            gather: { per: 3300, hit: 0.22, f(u) {
+                    const g = i => { const q = (u - 0.08 - i * 0.2) / 0.16; return q > 0 && q < 1 ? S(q * PI) : 0; }, f = K(u, [[0, 0], [0.24, 0.35], [0.44, 0.7], [0.66, 1], [0.8, 1], [1, 0]]), a = g(0) + g(1) + g(2);
+                    return { sq: 1 + 0.2 * a - 0.17 * f + 0.04 * S(u * 2 * PI * 6) * f, pitch: -0.24 * a + 0.1 * f, roll: 0.14 * S(u * 2 * PI), yaw: -0.3 + 0.35 * S(u * 2 * PI + 0.6), z: 0.14 * f, j: { arm: { rx: -0.8 * (1 - a) + 1.1 * a, s: 0.3 }, fore: { rx: 0.7 * (1 - a) - 1.3 * a }, n0: { rz: 0.25 * S(u * 40) * f }, n1: { rx: 0.25 * S(u * 40 + 2) * f }, n2: { rz: 0.25 * S(u * 40 + 4) * f } } };
+                } }
+        },
+        carrier_electric: {
+            strike: { per: 1900, hit: 0.5, f(u, T) {
+                    const P = [[0, 0, 0, 0], [0.2, -0.16, 0.2, 0.1], [0.34, 0.14, 0.26, -0.1], [0.5, -0.1, 0.0, 0.4]];
+                    let i = 3;
+                    while (i > 0 && u < P[i][0])
+                        i--;
+                    const a = P[i], b = P[(i + 3) % 4], k = Math.min(1, (u - a[0]) / 0.035), m = j => i || u > 0 ? b[j] + (a[j] - b[j]) * k : a[j], back = K(u, [[0.5, 1], [0.78, 1], [1, 0]]), h = K(u, [[0.46, 0], [0.5, 1, "h"], [0.76, 1], [1, 0]]), e = i === 3 ? back : 1, z = 0.5 + 0.5 * after(u, a[0], 0.06);
+                    return { x: m(1) * e, y: m(2) * e + 0.012 * S(T * 97), z: m(3) * e, roll: [0, 0.3, -0.32, 0.1][i] * e + 0.03 * S(T * 83) * z, yaw: -0.4 + [0, 0.6, -0.5, 0.2][i] * e, pitch: 0.14 * h - 0.1, sq: 1 + 0.25 * (1 - k), j: { arm: { rx: 2.6 * h, rz: 0.1 * S(T * 90) * h, s: 0.8 * h }, fore: { rx: -2.65 * h }, dish: { ry: T * 9 } } };
+                } },
+            gather: { per: 3000, hit: 0.72, f(u, T) {
+                    const r = K(u, [[0, 0], [0.7, 1], [0.74, 0, "h"], [1, 0]]), l = after(u, 0.72, 0.07), tr = r * r;
+                    return { y: 0.2 * r - 0.1 * l, yaw: -0.3 + K(u, [[0, 0], [0.72, 4 * PI, "h"], [1, 4 * PI]]), roll: 0.05 * S(T * 89) * tr, x: 0.014 * S(T * 101) * tr, sq: 1 + 0.12 * r - 0.24 * l, z: 0.2 * l, pitch: -0.14 * r, j: { arm: { rx: 1.5 * r, s: 0.5 * r }, fore: { rx: -2.3 * r }, dish: { ry: T * (2 + 9 * r), y: 0.03 * r }, n0: { ry: 9 * r }, n1: { ry: 9 * r }, n2: { ry: 9 * r } } };
+                } }
+        },
+        carrier_ice: {
+            strike: { per: 2300, hit: 0.46, f(u) {
+                    const b = K(u, [[0, 0], [0.28, 1], [0.44, 0, "h"], [1, 0]]), g = K(u, [[0.28, 0], [0.46, 1, "h"], [0.6, 0.85, "o"], [1, 0]]);
+                    return { x: 0.2 * b - 0.3 * g, z: -0.18 * b + 0.3 * g, roll: -0.26 * b + 0.34 * g, yaw: -0.35 - 0.7 * b + 1.15 * g, pitch: 0.16 * g, y: 0.05 * shake(u, 0.46, 0.08, 70), j: { arm: { rx: -0.5 * b + 2.2 * g, rz: -0.7 * g, s: 0.6 * g }, fore: { rx: -1.9 * g } } };
+                } },
+            gather: { per: 3600, hit: 0.7, f(u) {
+                    const t = K(u, [[0, 0], [0.66, 6 * PI], [0.74, 6 * PI + 0.35, "o"], [1, 6 * PI]]), k = K(u, [[0, 0], [0.3, 1], [0.64, 1], [0.72, 0], [1, 0]]), a = u * 2 * PI;
+                    return { yaw: -0.3 - t, x: 0.11 * S(a * 2), z: 0.12 * Math.cos(a), y: 0.02 * S(a), roll: 0.24 * k * S(a * 2 + 0.6), pitch: -0.18 * k, sq: 1 + 0.1 * k - 0.1 * after(u, 0.7, 0.07), j: { arm: { rx: K(u, [[0, 0], [0.3, 0.6], [0.64, 0.6], [0.7, 2, "b"], [1, 0]]), s: 0.3 }, fore: { rx: K(u, [[0, 0], [0.64, -0.3], [0.7, -2.4, "b"], [1, 0]]) } } };
+                } }
+        },
+        carrier_flux: {
+            strike: { per: 2100, hit: 0.5, f(u, T) {
+                    const g = K(u, [[0, 1], [0.2, 1], [0.38, 0.02, "h"], [0.46, 0.02], [0.5, 1, "b"], [1, 1]]), h = K(u, [[0.46, 0], [0.5, 1, "o"], [0.74, 0.9], [1, 0]]);
+                    return { z: -0.9 * (1 - g) + 0.42 * h, yaw: -0.3 + K(u, [[0, 0], [0.38, 3 * PI, "h"], [0.46, 3 * PI], [0.5, 4 * PI, "o"], [1, 4 * PI]]), roll: 0.8 * (1 - g) - 0.16 * h, x: 0.16 * (1 - g) * (u < 0.44 ? 1 : 0) - 0.12 * h, y: 0.08 * (1 - h), pitch: 0.18 * h, sq: 1 + 0.4 * (1 - g), j: { arm: { rx: 2.6 * h, s: 0.7 * h }, fore: { rx: -2.6 * h } } };
+                } },
+            gather: { per: 3800, hit: 0.8, f(u, T) {
+                    const o = K(u, [[0, 0], [0.24, 1], [0.66, 1], [0.8, 0, "h"], [1, 0]]), n = i => ({ y: 0.14 * o * (1 + S(T * 3 + i * 2.1)) / 2 + 0.05 * o, ry: 5 * o, rz: 0.4 * o * S(T * 2 + i) });
+                    return { roll: PI * o, yaw: -0.3 - u * 2 * PI, y: 0.1 * S(u * 2 * PI) + 0.06 * o, z: 0.05 * o, sq: 1 - 0.14 * after(u, 0.8, 0.07), j: { n0: n(0), n1: n(1), n2: n(2), arm: { rx: 1.2 * o, s: 0.3 * o }, fore: { rx: -1.4 * o }, dish: { ry: T * 3 } } };
+                } }
+        },
+        brak: {
+            strike: { per: 2500, hit: 0.56, f(u, T) {
+                    const d = K(u, [[0, 0], [0.14, 0.06], [0.34, 1, "h"], [0.46, 1], [0.56, 0, "h"], [1, 0]]), h = K(u, [[0.48, 0], [0.56, 1, "h"], [0.76, 0.85], [1, 0]]), r = d > 0.4 ? 1 : 0;
+                    return { y: -1.5 * d + 0.16 * h, x: 0.02 * S(T * 80) * (u < 0.34 ? K(u, [[0, 0], [0.2, 1], [0.34, 1]]) : 0) - 0.08 * h, pitch: 0.45 * K(u, [[0, 0], [0.2, 1], [0.34, 1], [0.46, 0], [1, 0]]) - 0.42 * h, z: 0.26 * h, roll: 0.05 * shake(u, 0.56, 0.1, 60), yaw: -0.3 + K(u, [[0, 0], [0.34, 0], [0.56, 2 * PI, "o"], [1, 2 * PI]]), sq: 1 + 0.16 * h * after(u, 0.56, 0.1), j: { arm: { rx: 1.9 * h, s: 0.9 * h }, fore: { rx: -1.5 * h } } };
+                } },
+            gather: { per: 3200, hit: 0.7, f(u) {
+                    const s = u < 0.6 ? S(u / 0.2 * 2 * PI - 1.2) * sm(cl(u / 0.08)) : 0, d = K(u, [[0, 0], [0.1, 1], [0.58, 1], [0.7, 0], [1, 0]]), h = K(u, [[0.58, 0], [0.7, 1, "b"], [0.88, 1], [1, 0]]);
+                    return { pitch: 0.42 * d + 0.08 * s * d - 0.24 * h, y: -0.14 * d + 0.06 * s * d + 0.08 * h, roll: -0.12 * d + 0.08 * h, yaw: -0.45 * d + 0.1 * h - 0.2, z: 0.1 * d, j: { arm: { rx: (-0.8 + 0.7 * s) * d + 1.7 * h, s: 0.7 * Math.max(d, h) }, fore: { rx: (0.7 - 0.9 * s) * d - 1.9 * h }, n0: { y: 0.05 * Math.max(0, s) * d }, n1: { y: 0.05 * Math.max(0, -s) * d }, n2: { y: 0.05 * Math.max(0, s) * d } } };
+                } }
+        },
+        suds: {
+            strike: { per: 2400, hit: 0.5, f(u, T) {
+                    const b = K(u, [[0, 0], [0.28, 1], [0.48, 0, "h"], [1, 0]]), g = K(u, [[0.28, 0], [0.5, 1, "h"], [0.66, 0.75], [1, 0]]);
+                    return { z: -0.3 * b + 0.42 * g, x: 0.1 * b - 0.12 * g, roll: K(u, [[0.28, 0], [0.52, 2 * PI, "h"], [1, 2 * PI]]) + 0.3 * g * (u > 0.5 ? 1 : 0), yaw: -0.5 * b + K(u, [[0.5, -0.15], [0.66, 0.6, "o"], [1, -0.15]]), pitch: -0.16 * b + 0.14 * g, y: 0.03 * S(T * 60) * b, sq: 1 - 0.1 * g * after(u, 0.5, 0.1), j: { prop: { rz: -60 * u * (u < 0.3 ? -1 : 1) }, arm: { rx: -0.9 * g, s: 0.8 * g } } };
+                } },
+            gather: { per: 3400, hit: 0.44, f(u) {
+                    const d = K(u, [[0, 0], [0.16, 1], [0.44, 1], [0.6, 0], [1, 0]]), p = K(u, [[0.5, 0], [0.64, 1], [0.88, 1], [1, 0]]), r = S(u * 2 * PI * 5) * d;
+                    return { pitch: 0.42 * d - 0.14 * p, y: -0.13 * d + 0.08 * p, yaw: -0.45 + 0.4 * S(u * 2 * PI), roll: 0.12 * S(u * 2 * PI * 2), z: 0.06, j: { arm: { rx: 0.5 * d + 0.4 * r - 0.5 * p, ry: 0.5 * r, s: 1.1 * d + 0.6 * p }, peri: { y: 0.16 * p, ry: 2 * PI * K(u, [[0.6, 0], [0.9, 1], [1, 1]]) }, prop: { rz: 14 * u } } };
+                } }
+        },
+        gravel: {
+            strike: { per: 2300, hit: 0.48, f(u) {
+                    const r = K(u, [[0, 0], [0.3, 1], [0.4, 1], [0.48, 0, "h"], [1, 0]]), g = K(u, [[0.4, 0], [0.48, 1, "h"], [0.7, 0.9], [1, 0]]), s = shake(u, 0.48, 0.09, 80), a = { rx: -2.9 * r - 0.75 * g, s: 0.2 * r + 0.25 * g };
+                    return { pitch: -0.24 * r + 0.34 * g, y: 0.05 * r - 0.06 * g + 0.05 * s, z: 0.26 * g - 0.04 * r, sq: 1 + 0.07 * r - 0.1 * after(u, 0.48, 0.1), yaw: -0.3 + 0.1 * g, roll: 0.03 * s, j: { armL: a, armR: a, legL: { rx: 0.2 * r - 0.25 * g }, legR: { rx: -0.2 * r + 0.25 * g }, m0: { rx: 14 * u }, m1: { rx: -14 * u } } };
+                } },
+            gather: { per: 2400, hit: 0.3, f(u, T) {
+                    const h = o => { const v = ((u + o) % 1); return { rx: K(v, [[0, 0], [0.14, 0.25], [0.3, -1.75], [0.42, -1.75], [0.55, 0], [1, 0]]), rz: 0, s: 0.16 }; }, c = 0.012 * S(T * 70), w = S(u * 2 * PI);
+                    return { roll: 0.09 * w + c, x: c * 0.6, y: 0.02 * abs(w) - 0.02, yaw: -0.25 + 0.16 * w, pitch: 0.1 - 0.06 * abs(w), sq: 1 + 0.02 * S(T * 9), j: { armL: h(0), armR: h(0.5), m0: { rx: T * 9 }, m1: { rx: -T * 9 }, legL: { rx: 0.1 * w }, legR: { rx: -0.1 * w } } };
+                } }
+        },
+        salvage: {
+            strike: { per: 2500, hit: 0.5, f(u) {
+                    const b = K(u, [[0, 0], [0.34, 1], [0.42, 1], [0.5, 0, "h"], [1, 0]]), g = K(u, [[0.42, 0], [0.5, 1, "h"], [0.7, 0.9], [1, 0]]);
+                    return { yaw: -0.5 - 0.5 * b + 0.75 * g, pitch: -0.14 * b + 0.26 * g, x: 0.04 * b - 0.08 * g, z: -0.04 * b + 0.3 * g, y: -0.02 * g + 0.02 * shake(u, 0.5, 0.09, 70), roll: 0.08 * b - 0.1 * g, j: { halberd: { rx: -0.8 * b + 1.25 * g, rz: 0.45 * b - 0.35 * g, at: [0, 0.83, 0] }, head: { rx: 0.12 * b, ry: 0.35 * b }, lantern: { rz: -0.5 * b + 0.7 * shake(u, 0.5, 0.2, 24) }, legL: { rx: 0.35 * b - 0.55 * g }, legR: { rx: -0.3 * b + 0.5 * g } } };
+                } },
+            gather: { per: 3800, hit: 0.6, f(u) {
+                    const k = K(u, [[0, 0], [0.18, 1], [0.38, 1], [0.56, 0], [1, 0]]), h = K(u, [[0.42, 0], [0.6, 1, "b"], [0.88, 1], [1, 0]]);
+                    return { pitch: 0.34 * k - 0.1 * h, y: -0.2 * k + 0.03 * h, yaw: -0.5 + 1.15 * h + 0.06 * h * S((u - 0.6) * 16), z: 0.16 * h, x: -0.04 * h, roll: 0.03 * S(u * 2 * PI) - 0.08 * h, j: { head: { rx: 0.45 * k - 0.15 * h, ry: 0.6 * h * S((u - 0.6) * 20) }, lantern: { s: 0.7 * h, rz: 0.28 * S(u * 30) * (0.3 + h) }, halberd: { rx: -0.2 * k, rz: 0.12 * h, at: [0, 0.83, 0] }, legL: { rx: -0.9 * k }, legR: { rx: 0.6 * k } } };
+                } }
+        },
+        outofoffice: {
+            strike: { per: 1900, hit: 0.5, f(u, T) {
+                    const i = u < 0.17 ? 0 : u < 0.34 ? 1 : 2, a = ["side", "wave", "side2", "sun", "offer"], k = [cl(u / 0.06), cl((u - 0.17) / 0.06), cl((u - 0.44) / 0.07)][i], h = K(u, [[0.34, 0], [0.44, -0.4], [0.5, 1, "h"], [0.78, 1], [1, 0]]), w = u > 0.9 ? cl((u - 0.9) / 0.1) : 0;
+                    return { z: 0.3 * h, yaw: [0.55, -0.6, 0.0][i], roll: [0.1, -0.12, 0][i], pitch: 0.16 * h, y: 0.03 * abs(S(u * 2 * PI * 3)), dance: w ? ["offer", "side", w] : i === 2 && u < 0.44 ? ["side2", "sun", cl((u - 0.34) / 0.07)] : [["offer", "side", "sun"][i], ["side", "side2", "offer"][i], k], hips: T * 60 * 2.6 };
+                } },
+            gather: { per: 4200, hit: 0.72, f(u, T) {
+                    const L = ["side", "sea", "side2", "sun", "offer"], q = u * 5, i = Math.floor(q) % 5;
+                    return { yaw: 0.34 * S(u * 2 * PI), roll: 0.07 * S(u * 4 * PI), y: 0.05 * S(u * 2 * PI), z: 0.08 * K(u, [[0.6, 0], [0.76, 1], [1, 0]]), dance: [L[i], L[(i + 1) % 5], sm(cl((q - i) * 1.5))], hips: T * 60 };
+                } }
+        }
+    };
+    D.any = D.carrier_core;
+    const STRIKE = { attack: 1, status: 1, shove: 1 };
+    return { D, mood: s => STRIKE[s] ? "strike" : "gather",
+        at(who, mood, t, first) { const A = (D[who] || D.any)[mood], p = (t - first) / A.per + A.hit, u = ((p % 1) + 1) % 1, n = Math.floor(p), T = Math.max(0, t) / 1000, h = (u - A.hit + 1) % 1; return { u, n, T, per: A.per, at: A.hit, hit: p < A.hit ? 0 : Math.exp(-h * A.per / 190), a: A.f(u, T, n) }; } };
+})();
+;
 /* js/cardplay.js */
 const CARD_PLAY = { in: 130, rise: 120, tip: 380, card: 560, hint: 1500, swing: 300, over: 380, end: 640 };
 let _cp = null;
 const _cpE = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a))), _cpO = x => 1 - Math.pow(1 - x, 3), _cpS = x => x * x * (3 - 2 * x), _cpB = x => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
 const CARD_PLAY_POSE = {
-    you(t, q, s) {
+    you(t, q, s, A) {
         const r = _cpO(_cpE(t, CARD_PLAY.rise, 520)), b = _cpB(_cpE(t, CARD_PLAY.tip, 760)), a = q < 0 ? 0 : _cpS(_cpE(q, 0, CARD_PLAY.swing)), h = b * (1 - a), w = s * 1000;
-        return { up: 0, pitch: -0.86 * h + 0.62 * a + 0.05 * Math.sin(w / 700) * h, yaw: 0.34 * h - 0.2 * a + 0.1 * (1 - b), roll: 0.16 * h + 0.06 * Math.sin(w / 900) * h, sq: 1 + 0.08 * Math.sin(Math.PI * _cpE(t, CARD_PLAY.rise, 520)), low: 0.1 + 0.14 * h - 0.35 * a, fov: 26 + 34 * h + 20 * a, z: 0.8 + 0.12 * h + 0.45 * a,
-            x: -0.34 + 0.06 * a, y: -1.5 * (1 - r) + 0.02 + 0.2 * h + 0.03 * Math.sin(w / 800) * h - 0.1 * a };
+        return _cpWith({ up: 0, pitch: -0.86 * h + 0.62 * a, yaw: 0.34 * h - 0.2 * a + 0.1 * (1 - b), roll: 0.16 * h + 0.03 * Math.sin(w / 900) * h, sq: 1 + 0.08 * Math.sin(Math.PI * _cpE(t, CARD_PLAY.rise, 520)), low: 0.1 + 0.14 * h - 0.35 * a, fov: 26 + 34 * h + 20 * a, z: 0.8 + 0.12 * h + 0.45 * a,
+            x: -0.34 + 0.06 * a, y: -1.5 * (1 - r) + 0.02 + 0.2 * h + 0.02 * Math.sin(w / 800) * h - 0.1 * a }, A, h, 1);
     },
-    any(t, q, s) {
-        const r = _cpO(_cpE(t, CARD_PLAY.rise, 520)), b = _cpS(_cpE(t, 200, 900)), a = q < 0 ? 0 : _cpS(_cpE(q, 0, CARD_PLAY.swing)), h = b * (1 - a), w = s * 1000;
-        return { pitch: -0.34 * h + 0.3 * a + 0.04 * Math.sin(w / 600) * h, yaw: -Math.PI * 2 * (1 - b) - 0.4 * h, roll: -0.14 * h + 0.07 * Math.sin(w / 500) * h, low: 0.06 + 0.2 * h - 0.3 * a, fov: 26 + 16 * h + 20 * a, z: 0.86 + 0.06 * h + 0.45 * a, x: 0.3, y: -1.5 * (1 - r) + 0.03 * Math.sin(w / 520) * h - 0.08 * a };
+    any(t, q, s, A, W) {
+        const r = _cpO(_cpE(t, CARD_PLAY.rise, 520)), b = _cpS(_cpE(t, 200, 620)), a = q < 0 ? 0 : _cpS(_cpE(q, 0, CARD_PLAY.swing)), h = b * (1 - a);
+        return _cpWith({ pitch: 0.3 * a - 0.06 * h, yaw: 0, roll: 0, sq: 1, low: 0.06 + 0.16 * h - 0.26 * a, fov: 26 + 16 * h + 20 * a, z: (0.84 + 0.06 * h + 0.45 * a) * (W && W.z || 1), x: 0.3, y: (W && W.from || -1.5) * (1 - r) - 0.08 * a }, A, h, -1);
     }
 };
-const _cpRival = f => (t, q, s) => { const a = q < 0 ? 0 : _cpS(_cpE(q, 0, CARD_PLAY.swing)), b = _cpS(_cpE(t, 200, 900)), h = b * (1 - a), P = CARD_PLAY_POSE.any(t, q, s); return Object.assign(P, f({ t, a, b, h, w: s * 1000, r: _cpO(_cpE(t, CARD_PLAY.rise, 520)), P })); };
-Object.assign(CARD_PLAY_POSE, {
-    suds: CARD_PLAY_POSE.any,
-    carrier_fire: _cpRival(o => { const j = Math.abs(Math.sin(o.w / 210)) * o.h; return { yaw: -0.35 * o.h, pitch: -0.16 * o.h + 0.3 * o.a, roll: 0.13 * Math.sin(o.w / 210) * o.h, y: o.P.y + 0.3 * j, sq: 1 + 0.16 * (j - 0.35) * o.h }; }),
-    carrier_core: _cpRival(o => ({ yaw: 0.5 * (1 - o.b) - 0.3 * o.h, y: 1.5 * (1 - o.r) - 0.05, sq: 1 - 0.22 * Math.sin(Math.PI * _cpE(o.t, 480, 760)), pitch: -0.1 * o.h + 0.3 * o.a, roll: 0.03 * Math.sin(o.w / 700) })),
-    carrier_electric: _cpRival(o => ({ yaw: -0.4 * o.h + 0.05 * Math.sin(o.w / 23) * o.h, roll: 0.12 * Math.sign(Math.sin(o.w / 330)) * o.h + 0.02 * Math.sin(o.w / 17) * o.h, pitch: -0.22 * o.h + 0.3 * o.a, x: 0.3 + 0.006 * Math.sin(o.w / 19) * o.h })),
-    carrier_ice: _cpRival(o => ({ yaw: -0.5 * o.h, x: 0.3 + 1.7 * (1 - o.r), y: -0.05, roll: -0.3 * (1 - o.b) + 0.12 * o.h, pitch: -0.12 * o.h + 0.3 * o.a })),
-    carrier_toxic: _cpRival(o => ({ yaw: 0.3 * Math.sin(o.w / 620) * o.h - 0.3 * o.h, roll: 0.2 * Math.sin(o.w / 480) * o.h, pitch: -0.18 * o.h + 0.3 * o.a, sq: 1 + 0.07 * Math.sin(o.w / 240) * o.h })),
-    carrier_flux: _cpRival(o => ({ yaw: -o.w / 900 * (1 - o.a), pitch: -0.3 * o.h + 0.3 * o.a, roll: 0.24 * o.h, y: o.P.y + 0.12 * o.h })),
-    brak: _cpRival(o => ({ yaw: -0.3 * o.h, y: -1.7 * (1 - _cpB(_cpE(o.t, 120, 620))), pitch: 0.2 * o.h + 0.2 * o.a, z: o.P.z * (1 + 0.1 * o.h), low: -0.05, roll: 0.03 * Math.sin(o.w / 300) * o.h })),
-    gravel: _cpRival(o => ({ yaw: -0.45 * o.h, y: 1.6 * (1 - _cpE(o.t, 150, 430) ** 2) - 0.05, pitch: -0.14 * o.h + 0.3 * o.a, roll: 0.05 * Math.sin(o.w / 620) * o.h, x: 0.3 + 0.02 * Math.sin(o.t / 12) * (1 - _cpE(o.t, 430, 760)) * (o.t > 430 ? 1 : 0), sq: 1 - 0.12 * Math.sin(Math.PI * _cpE(o.t, 430, 640)) })),
-    salvage: _cpRival(o => ({ z: o.P.z * 1.3, yaw: -0.5 * o.h, pitch: 0.5 * Math.sin(Math.PI * _cpE(o.t, 420, 1000)) - 0.16 * o.h + 0.3 * o.a, roll: 0.04 * Math.sin(o.w / 800) * o.h })),
-    outofoffice: _cpRival(o => ({ z: o.P.z * 1.12, yaw: 0.45 * Math.sin(o.w / 420) * o.h, pitch: 0.25 * o.a, roll: 0.1 * Math.cos(o.w / 420) * o.h, x: 0.3 + 0.03 * Math.cos(o.w / 420) * o.h }))
-});
+function _cpWith(P, A, h, side) {
+    const o = A && A.a;
+    if (!o)
+        return P;
+    for (const k of ["pitch", "yaw", "roll", "x", "y", "low", "fov"])
+        if (o[k])
+            P[k] += o[k] * h;
+    if (o.z)
+        P.z *= 1 + o.z * h;
+    if (o.sq !== undefined)
+        P.sq *= 1 + (o.sq - 1) * h;
+    if (o.j) {
+        P.j = o.j;
+        if (h < 1)
+            for (const k in o.j)
+                for (const n in o.j[k])
+                    o.j[k][n] *= h;
+    }
+    if (o.reach) {
+        P.reach = o.reach;
+        for (const r of P.reach) {
+            r.k *= h;
+            r.l = 1 + (r.l - 1) * h;
+        }
+    }
+    if (o.dance) {
+        P.dance = o.dance;
+        P.hips = o.hips;
+    }
+    P.pace = o.pace;
+    return P;
+}
+const CARD_PLAY_WAY = { carrier_core: { from: 1.5 }, gravel: { from: 1.6 }, salvage: { z: 1.3 }, outofoffice: { z: 1.12 } };
 function cardPlayed(id, side) {
     const C = typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[id] : null, k = C && typeof tacticType === "function" ? tacticType(id) : null;
     if (!C || !(C.team || k === "action" || k === "resonance" || (k === "setup" && !cardSetupOn())))
@@ -51975,6 +52138,8 @@ function cardPlayQueue(id, side, M) { if (!montageRule() || _cb.phase !== "on")
     return false; (_cb.cpq = _cb.cpq || []).push({ id, side, M, r: _cb.round }); if (_cb.cpq.length > 4)
     _cb.cpq.shift(); _cb.cardPlays = (_cb.cardPlays || 0) + 1; if (side === "you")
     _cb.cpYou = _cb.rob || true; return true; }
+const CARD_SHOVE = { undertow: -1, void_pull: -1, tidal_surge: 1, dump_truck: 1, phase_swap_tc: 0 };
+function cardPlayStyle(id) { const C = CARD_CHANCE[id], a = C && typeof cardArchetypes === "function" ? cardArchetypes(id)[0] : null; return !C ? null : a === "move" ? (CARD_SHOVE[id] !== undefined ? "shove" : "move") : a || (C.team ? "team" : null); }
 function cardPlayNext() {
     if (_cp)
         return true;
@@ -52033,7 +52198,7 @@ function cardPlayShow(u, id, side) {
         i.loading = "eager";
     const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"), type = typeof tacticType === "function" ? String(tacticType(id) || "").toUpperCase() : "";
     E.txt.innerHTML = "<small>" + esc((foe ? u.name || (_cb.rob && _cb.rob.name) || "THE ROBOT" : "YOU") + (type ? " \u00b7 " + type : "")) + "</small><b" + (C.name.length > 14 ? ' class="long"' : "") + ">" + esc(C.name) + "</b><i>TAP</i>";
-    _cp = { u, id, side, E, V, cv, SC, t0: _perfNow(), tap: -1, z: cv.style.zIndex, pose: CARD_PLAY_POSE[foe ? u.id : "you"] || CARD_PLAY_POSE.any, lit: false };
+    _cp = { u, id, side, E, V, cv, SC, t0: _perfNow(), tap: -1, z: cv.style.zIndex, who: foe ? u.id : "you", mood: CARD_ACT.mood(typeof cardPlayStyle === "function" ? cardPlayStyle(id) : null), pose: foe ? CARD_PLAY_POSE.any : CARD_PLAY_POSE.you, lit: false };
     cv.style.zIndex = "9001";
     front.addEventListener("pointerdown", ev => { ev.preventDefault(); ev.stopPropagation(); cardPlayTap(); });
     cardPlayDraw(_cp.t0);
@@ -52083,6 +52248,7 @@ function cardPlayDraw(now) {
     }
     E.back.style.clipPath = inE < 1 ? (s > 0 ? "polygon(0 0," + (inE * 130).toFixed(1) + "% 0," + (inE * 130 - 30).toFixed(1) + "% 100%,0 100%)" : "polygon(" + (100 - inE * 130).toFixed(1) + "% 0,100% 0,100% 100%," + (130 - inE * 130).toFixed(1) + "% 100%)") : "none";
     const c = _cpE(t, CARD_PLAY.card, CARD_PLAY.card + 90), pop = _cpB(_cpE(t, CARD_PLAY.card, CARD_PLAY.card + 320)), k = H * 0.9 / 315 * (0.6 + 0.4 * pop) * (1 + 0.012 * Math.sin(T * 2.4)) * (1 + 1.1 * a * a), cx = W * (0.5 + s * 0.17), cy = H * 0.47;
+    const A = CARD_ACT.at(Z.who, Z.mood, t, CARD_PLAY.card);
     E.sky.style.transform = "scale(" + (s * (1.03 + 0.03 * Math.sin(T * 0.5) + 0.25 * a * a)).toFixed(4) + "," + (1.03 + 0.03 * Math.sin(T * 0.5) + 0.25 * a * a).toFixed(4) + ")";
     if (E.bits)
         CARD_SCENE.draw(E.bits, Z.SC.bits, T);
@@ -52093,7 +52259,7 @@ function cardPlayDraw(now) {
     E.txt.style.transform = "translate(" + (-s * (1 - tx) * 180).toFixed(1) + "px,0)";
     E.txt.lastChild.style.opacity = String(_cpE(t, CARD_PLAY.hint, CARD_PLAY.hint + 300) * (0.55 + 0.45 * Math.sin(T * 5)));
     try {
-        const o = Z.pose(t, q, T), f = 1 + 4.5 * _cpE(t, CARD_PLAY.tip, CARD_PLAY.card);
+        const o = Z.pose(t, q, T, A, CARD_PLAY_WAY[Z.who]), f = (1 + 4.5 * _cpE(t, CARD_PLAY.tip, CARD_PLAY.card)) * (o.pace || 1);
         Z.wc = (Z.wc === undefined ? 40 : Z.wc) + Math.max(0, T - (Z.wt === undefined ? T : Z.wt)) * f;
         Z.wt = T;
         o.t = T;

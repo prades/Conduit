@@ -102,6 +102,7 @@ function view3dHula(T) {
     petals.material.uniforms.uS.value = hx + hem; rig.position.y = FLOAT + 0.014 * sin(f * 0.035); rig.rotation.set(0.07 * go, 0, 0);
   }
   function pose(id, f) { const p = POSE[id]; for (const s of ['l', 'r']) for (let i = 0; i < 3; i++) cur[s][i].fromArray(p[s][i]); cur.turn = p.turn; cur.tilt = p.tilt; go = bowK = 0; hem = 0.06 * sin(f / BEAT * PI); hemV = 0; bones(f, 0); petals.material.uniforms.uS.value = hx + hem; U.uT.value = f / 60; U.uA.value = 1; U.uG.value = 0; }   // (for a still picture of her)
+  const act = (a, b, k, f) => { const p = POSE[a], q = POSE[b]; if (!p || !q) return; for (const s of ['l', 'r']) for (let i = 0; i < 3; i++) cur[s][i].fromArray(p[s][i]); cur.turn = p.turn; cur.tilt = p.tilt; toward(q, k); go = bowK = 0; bones(f, 0.5); petals.material.uniforms.uS.value = hx + hem; };   // (from one pose toward another: js/cardacts.js)
   tick(0, 0, null); toward(POSE[DANCE[0]], 1); bones(0, 0);
-  return { holder, cores, moving: [rig], setFull(n) { cores.forEach((c, i) => { c.material.opacity = i < n ? c.userData.o : 0.12; }); }, tick, pose, poses: Object.keys(POSE), dance: DANCE, bow: BOW, light: U, beam: cone, tris: I.length / 3 };
+  return { holder, cores, moving: [rig], setFull(n) { cores.forEach((c, i) => { c.material.opacity = i < n ? c.userData.o : 0.12; }); }, tick, act, pose, poses: Object.keys(POSE), dance: DANCE, bow: BOW, light: U, beam: cone, tris: I.length / 3 };
 }
