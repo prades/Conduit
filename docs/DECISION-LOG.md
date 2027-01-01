@@ -17,6 +17,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **GROUND must be hit too** (the agent's proposal after it measured 65% for standing still; the owner, 2027-01-01: "Sure"). Build `2027-01-01m`.
 - **Why not a combo for every element** (the owner): "I don't think every single element should be aggressive". **No new attack-boosting cards:** "each creature has their attack so you don't need to have the card that amplify the attacks necessarily".
 - **Canonical:** `INSTINCT-BATTLES.md` §9.53. Build `2027-01-01m`.
+- **The robots plan for theirs** (the owner, 2027-01-01: "Make the robots plan around their combos"). How, and the cards they got for it, the agent's, provisional: `FACILITY-CIRCUIT.md` §4. Build `2027-01-01r`.
 
 ### 2027-01-01 — The scene behind a card played: its element, with its play style moving over it
 The owner asked for backgrounds by element or play style; of seventeen drafts "Build them all"; of a card with both "Mix the two" (over "Element first", the agent's recommendation, and "Play style first"). `BATTLE-LOOK.md` §14a. Build `2027-01-01l`.

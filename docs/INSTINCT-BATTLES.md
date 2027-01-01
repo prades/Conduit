@@ -1338,7 +1338,10 @@ and then it's about attacking [...] you don't need to have the card that amplify
 
 - A combo pays **once an attack**, however many enemies it catches; each of them takes the +25%. Whoever put the status on cannot finish it alone. A job pays **once a round for each follower**, and adds no damage.
 - SEEPS (TOXIC on SOAKED) keeps its +25% and pays nothing. SEARS, SHATTER, FESTERS and CONTAGION are as they were. No new card.
-- **The robots** earn by the same rule. They do not plan for it (`FACILITY-CIRCUIT.md` §4).
+- **The robots** earn by the same rule, and **plan for it** since build `2027-01-01r` (the owner, 2027-01-01: "Make the robots plan around their combos"): they finish a combo that is ready, set one up, and lean to their element's job, each in its own style; ELECTRIC, ICE and METAL
+  hold cards that put on the status they finish (nobody on their side did). What each does, and its deck's changes: `FACILITY-CIRCUIT.md` §4. **Measured** (660 simulated battles before and after, the same seeds, every robot at its last stage; your side plays by plain rules and plans no combo): you win 51.7% before, 50.9% after, so
+  the robots as a whole are no harder. How often a form of theirs earns in a round: FIRE 0.6% → 18% (a fault mended besides: `FACILITY-CIRCUIT.md` §4), METAL 0 → 2.1%, ELECTRIC 0 → 0.9%, ICE 0 → 0.8% (a combo planned in 9 to 13% of their rounds; yours move away, block, or fall first), BLOOM 6 → 9%,
+  GROUND, CORE, FLUX and WATER as before within the noise, ROCK 5.5% (7.1% before, when it was paid for burned cards too, wrongly), TOXIC 0.5%, as before: two cards dumped in one round by one creature is dear, for you too (0.1 to 0.3%). The Fire Carrier alone may be harder (you won 51%, then 29%, of only 40 battles).
 
 **The agent's, provisional:** PINS's name and the jobs' names (POISON THE WELL, LOAD UP, FUEL, TIDE COMES IN, TEND, UNMOVED, STONEWALL, REARRANGE). Energy earned as a round plays out **stays on its follower through your next planning** (it can be
 harvested by hand), and goes to the bank or sticks when that round ends. ROCK counts a card played on it that goes to the pile (an energy card does not count). FIRE counts a card burned to play it cheaper, FEED THE FIRE's and WRECKING BALL's (no card burns
