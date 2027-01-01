@@ -65,8 +65,8 @@ const HEX_FLOOR_MAP = {
         {"id":"hx_hexrack_10","room":"lab_hallway","shape":"poly","poly":[[470,172.61],[478.14,167.91],[478.14,158.51],[470,153.81],[461.86,158.51],[461.86,167.91]],"status":"placed","kind":"hexrack"},
         {"id":"hx_hexrack_11","room":"lab_hallway","shape":"poly","poly":[[480,189.93],[488.14,185.23],[488.14,175.83],[480,171.13],[471.86,175.83],[471.86,185.23]],"status":"placed","kind":"hexrack"},
         {"id":"hx_hexrack_12","room":"lab_hallway","shape":"poly","poly":[[490,207.25],[498.14,202.55],[498.14,193.15],[490,188.45],[481.86,193.15],[481.86,202.55]],"status":"placed","kind":"hexrack"},
-        {"id":"hx_vending_1","room":"lab_hallway","shape":"poly","poly":[[450,519.02],[458.14,514.32],[458.14,504.92],[450,500.22],[441.86,504.92],[441.86,514.32]],"status":"placed","kind":"vending","face":0},
-        {"id":"hx_cooler_1","room":"lab_hallway","shape":"poly","poly":[[470,519.02],[478.14,514.32],[478.14,504.92],[470,500.22],[461.86,504.92],[461.86,514.32]],"status":"placed","kind":"cooler","face":0},
+        {"id":"hx_vending_1","room":"lab_hallway","shape":"poly","poly":[[590,519.02],[598.14,514.32],[598.14,504.92],[590,500.22],[581.86,504.92],[581.86,514.32]],"status":"placed","kind":"vending","face":0},
+        {"id":"hx_cooler_1","room":"lab_hallway","shape":"poly","poly":[[570,519.02],[578.14,514.32],[578.14,504.92],[570,500.22],[561.86,504.92],[561.86,514.32]],"status":"placed","kind":"cooler","face":0},
         {"id":"hx_plant_1","room":"lab_hallway","shape":"poly","poly":[[510,519.02],[518.14,514.32],[518.14,504.92],[510,500.22],[501.86,504.92],[501.86,514.32]],"status":"placed","kind":"plant"},
         {"id":"hx_plant_2","room":"lab_hallway","shape":"poly","poly":[[550,519.02],[558.14,514.32],[558.14,504.92],[550,500.22],[541.86,504.92],[541.86,514.32]],"status":"placed","kind":"plant"},
         {"id":"hx_plant_3","room":"lab_hallway","shape":"poly","poly":[[690,657.58],[698.14,652.88],[698.14,643.48],[690,638.78],[681.86,643.48],[681.86,652.88]],"status":"placed","kind":"plant"},
@@ -76,7 +76,8 @@ const HEX_FLOOR_MAP = {
         {"id":"hx_plant_7","room":"lab_hallway","shape":"poly","poly":[[470,692.22],[478.14,687.52],[478.14,678.12],[470,673.42],[461.86,678.12],[461.86,687.52]],"status":"placed","kind":"plant"},
         {"id":"hx_plant_8","room":"lab_hallway","shape":"poly","poly":[[210,345.81],[218.14,341.11],[218.14,331.71],[210,327.01],[201.86,331.71],[201.86,341.11]],"status":"placed","kind":"plant"},
         {"id":"hx_plant_9","room":"lab_hallway","shape":"poly","poly":[[10,657.58],[18.14,652.88],[18.14,643.48],[10,638.78],[1.86,643.48],[1.86,652.88]],"status":"placed","kind":"plant"},
-        {"id":"hx_plant_10","room":"lab_hallway","shape":"poly","poly":[[30,692.22],[38.14,687.52],[38.14,678.12],[30,673.42],[21.86,678.12],[21.86,687.52]],"status":"placed","kind":"plant"}
+        {"id":"hx_plant_10","room":"lab_hallway","shape":"poly","poly":[[30,692.22],[38.14,687.52],[38.14,678.12],[30,673.42],[21.86,678.12],[21.86,687.52]],"status":"placed","kind":"plant"},
+        {"id":"hx_board","room":"lab_hallway","shape":"poly","poly":[[411,500],[495,500],[495,509.6],[411,509.6]],"status":"placed","kind":"flipboard","face":0,"note":"THE BOARD: the Circuit's flip board, the contestants' names and yours once you have signed (js/flipboard.js, js/story.js)"}
     ],
     stations: [
         {"id":"st_tune_bench","room":"lab_hallway","prop":"console_2","kind":"tune_bench"},
@@ -84,7 +85,8 @@ const HEX_FLOOR_MAP = {
         {"id":"st_junction","room":"lab_hallway","prop":"junction","kind":"junction"},
         {"id":"st_sequencer","room":"lab_hallway","prop":"chamber_1","kind":"sequencer"},
         {"id":"st_analysis_bench","room":"lab_hallway","prop":"cabinet_1","kind":"analysis_bench"},
-        {"id":"st_mech_bay","room":"lab_hallway","prop":"mech_bay","kind":"mech_bay"}
+        {"id":"st_mech_bay","room":"lab_hallway","prop":"mech_bay","kind":"mech_bay"},
+        {"id":"st_board","room":"lab_hallway","prop":"hx_board","kind":"the_board"}
     ],
     pickups: [
         {"id":"pk_hx_lab_legs","room":"lab_hallway","at":[38,372],"items":[["mech_leg",2]],"class":"technomancer","note":"Two spider-mech legs in the Experiment Lab's bay, by the mech bay (Technomancer)."},

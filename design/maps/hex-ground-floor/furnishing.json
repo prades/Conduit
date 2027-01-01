@@ -2064,27 +2064,27 @@
    "shape": "poly",
    "poly": [
     [
-     450.0,
+     590.0,
      519.02
     ],
     [
-     458.14,
+     598.14,
      514.32
     ],
     [
-     458.14,
+     598.14,
      504.92
     ],
     [
-     450.0,
+     590.0,
      500.22
     ],
     [
-     441.86,
+     581.86,
      504.92
     ],
     [
-     441.86,
+     581.86,
      514.32
     ]
    ],
@@ -2098,27 +2098,27 @@
    "shape": "poly",
    "poly": [
     [
-     470.0,
+     570.0,
      519.02
     ],
     [
-     478.14,
+     578.14,
      514.32
     ],
     [
-     478.14,
+     578.14,
      504.92
     ],
     [
-     470.0,
+     570.0,
      500.22
     ],
     [
-     461.86,
+     561.86,
      504.92
     ],
     [
-     461.86,
+     561.86,
      514.32
     ]
    ],
@@ -2455,6 +2455,33 @@
    ],
    "status": "placed",
    "kind": "plant"
+  },
+  {
+   "id": "hx_board",
+   "room": "lab_hallway",
+   "shape": "poly",
+   "poly": [
+    [
+     411.0,
+     500.0
+    ],
+    [
+     495.0,
+     500.0
+    ],
+    [
+     495.0,
+     509.6
+    ],
+    [
+     411.0,
+     509.6
+    ]
+   ],
+   "status": "placed",
+   "kind": "flipboard",
+   "face": 0,
+   "note": "THE BOARD: the Circuit's flip board, the contestants' names and yours once you have signed (js/flipboard.js, js/story.js)"
   }
  ],
  "stations": [
@@ -2493,6 +2520,12 @@
    "room": "hx_lab",
    "prop": "mech_bay",
    "kind": "mech_bay"
+  },
+  {
+   "id": "st_board",
+   "room": "lab_hallway",
+   "prop": "hx_board",
+   "kind": "the_board"
   }
  ],
  "pickups": [

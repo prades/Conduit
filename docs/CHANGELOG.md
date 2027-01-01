@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `2027-01-01ae` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01ad`; not on main) · THE QUEST LINE, AND THE BOARD
+- **The owner:** "I need you to hone in and dedicate yourself to figuring out a quest and storyline that can be implemented into the game [...] as it lets the player go after the tutorial."
+- **There is always something to do after the tutorial.** QUESTS has chapters now: CHAPTER 1, GET ON THE BOARD; CHAPTER 2, THE LOUDER SHOW, once you have found The Underground by yourself; then CHAPTER 3, whose doors open soon.
+- **THE BOARD,** in the Main Hallway beside the west pool: an old station's flip board, its letters rattling as you walk up. Beat CORE, TOXIC, ELECTRIC and FLUX CARRIER once each, a WIN turning up for each, and **sign it with your finger**; your own writing stays on it. Look at it up close with a tap.
+- **The Crystal** sends you to it, counts your wins and blames TOASTY when the lights upstairs stutter.
+- **The vending machine and the water cooler** in the Main Hallway moved along the wall to make room.
+- **Fixed:** a black sliver flickering in the wall beside the west pool.
+- **Saves:** a small record of its own (`quests.story`); older games open at the right step.
+- `QUEST-LINE.md` §7; `tests/story.js`.
+
 ### Build `2027-01-01ad` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01ac`; to main on the owner's "Yes", 2027-01-01) · MORE CARDS FOR SETUP, AND TOXIC'S JOB
 - **The owner:** offered more SETUP cards and TOXIC's job at one card: "Yeah, more set of cards sounds good".
 - **OVERCLOCK and PACE TRADE in SETUP** (or kept for the planning): with the six below, all eight the owner picked. PACE TRADE needs no orders there.

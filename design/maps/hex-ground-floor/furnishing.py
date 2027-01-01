@@ -413,6 +413,12 @@ def _hallway_keep(p):
         _kept_amenity.add(label); return True
     return False
 P[:] = [p for p in P if _hallway_keep(p)]
+# THE BOARD'S WALL (docs/QUEST-LINE.md, Chapter 1; the owner, 2027-01-01: "BOARD SPOT: yes, there"): the nook's two machines along to the other end of the same wall, past the palms, and THE BOARD, the Circuit's
+# flip board (design/props/models/flipboard.js), on the wall between the west pool and the first palm, its back on the wall's face
+BOARD = (21.05, 25.5, 25.25, 25.98)   # (x0, y0, x1, y1 in world tiles; the hallway's north wall is y 25.5)
+for _i, _p in enumerate(P):
+    if _p[0] == 'lab_hallway' and _p[2] in ('vending machine', 'cooler'):
+        _to = (30.0 if _p[2] == 'vending machine' else 29.0, _p[3][0][1]); FACE[(round(_to[0], 2), round(_to[1], 2))] = FACE.get((round(_p[3][0][0], 2), round(_p[3][0][1], 2)), 0); P[_i] = (_p[0], _p[1], _p[2], [_to])
 run('hx_stairs_hallway', 'R', ['plant', None, None, None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")
 run('hx_observation_way', 'R', ['plant', None, None, None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")   # (the way to the Observation Deck: the old deck is the observatory, joined on by its door; area 7 is not it)
 # (the Warehouse's crates, barrels, cart and locker went with it: the Gift Shop, above)
@@ -462,6 +468,7 @@ for i, (k, t) in enumerate([('R', "today's piece, back (a station or furniture o
     o.append(f'<rect x="{p[0]:.0f}" y="{p[1] - 10:.0f}" width="14" height="14" fill="{COL[k]}"/><text x="{p[0] + 20:.0f}" y="{p[1] + 2:.0f}" font-family="DejaVu Sans" font-size="11" fill="#cfe0ff">{t}</text>')
 for _lab, _rect, _f, _sz, *_more in RACKS:   # (the Gift Shop's pieces, as they stand)
     o.append('<polygon points="%s" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>' % ' '.join('%.1f,%.1f' % T(q) for q in list(_rect.exterior.coords)[:-1]))
+o.append('<polygon points="%s" fill="#ffce5e" stroke="#0b1226" stroke-width="1.5"/>' % ' '.join('%.1f,%.1f' % T(q) for q in [(BOARD[0], BOARD[1]), (BOARD[2], BOARD[1]), (BOARD[2], BOARD[3]), (BOARD[0], BOARD[3])]))   # (THE BOARD)
 for _w in WIDE:   # (the long pieces set against the walls: the consoles)
     o.append('<polygon points="%s" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>' % ' '.join('%.1f,%.1f' % T(q) for q in list(_w[2].exterior.coords)[:-1]))
 o.append('</svg>'); open(os.path.join(HERE, 'furnishing.svg'), 'w').write('\n'.join(o))
@@ -550,6 +557,9 @@ for room, k, label, hs in P:
         if kind == 'hexsofaart' or label == 'sofa (facing north)': pr['face'] = round(math.pi, 4)   # (its back to the south, looking north)
         props.append(pr)
         if len(kd) > 3: stations.append({'id': 'st_' + kd[3], 'room': room, 'prop': kd[2], 'kind': kd[3]})
+props.append({'id': 'hx_board', 'room': 'lab_hallway', 'shape': 'poly', 'poly': [topx(q) for q in [(BOARD[0], BOARD[1]), (BOARD[2], BOARD[1]), (BOARD[2], BOARD[3]), (BOARD[0], BOARD[3])]], 'status': 'placed', 'kind': 'flipboard', 'face': 0,
+              'note': "THE BOARD: the Circuit's flip board, the contestants' names and yours once you have signed (js/flipboard.js, js/story.js)"})
+stations.append({'id': 'st_board', 'room': 'lab_hallway', 'prop': 'hx_board', 'kind': 'the_board'})
 pickups = [{'id': i, 'room': 'hx_lab', 'at': topx(at), 'items': it, 'class': 'technomancer', 'note': n} for (i, at, it, n) in PICKUPS]   # (the mech's parts by the mech bay)
 json.dump({'pools': POOL_PROPS, 'props': props, 'stations': stations, 'pickups': pickups, 'crystal': crystal, 'portals': [], 'connections': [],   # (the electrical domain's door and its connection went with the domain, 2026-12-11)
            'cornerKinds': sorted(used)},

@@ -16,7 +16,8 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decided by question box:** the story ("STORY: yes, that's it"): you star in the Crystal's show and secretly help Side Quest build a louder one under it; at the end you find the Crystal put its own name on the board on the first day and nobody asked it to play. Four wins, one over each of the arena's four Carriers, let you sign the board ("BOARD: four wins"). No hint of The Underground upstairs ("UNDERGROUND: no hint"). Build the first part now.
 - **Why:** the owner: "figuring out a quest and storyline that can be implemented into the game [...] as it lets the player go after the tutorial".
 - **Replaces** "until you beat all of the followers in the arena, three times" (2026-12-26): the robots keep DOUBLE EIGHT's cards until you win the Beginner tournament. The code keeps the old rule until that tournament is built.
-- **Status:** designed; stage S1 in progress. `QUEST-LINE.md`.
+- **Then, by question box:** "BOARD: A, the marquee", "BOARD SPOT: yes, there", "SIGN: with your finger", "CHAPTER 2: THE LOUDER SHOW". **The marquee superseded the same day:** "I don't like the marquee. I didn't see it at first I like the second one more": B, THE FLIP BOARD.
+- **Status:** stage S1 implemented in build `2027-01-01ae`, on its branch; S2 to S7 designed in part. `QUEST-LINE.md` §7.
 
 ### 2027-01-01 — More cards for SETUP, and TOXIC earns for one card dumped
 - **Decided:** the owner, offered both: "Yeah, more set of cards sounds good". OVERCLOCK and PACE TRADE complete the eight the owner had picked for SETUP or the planning.
