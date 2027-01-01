@@ -1363,6 +1363,28 @@ out of the pile otherwise). BLOOM's heal must come to 5% of the other's health i
 
 **Code:** `js/combos.js` (the rule switch `CARD_BATTLE.combo`), `js/combat.js` (`STATUS_COMBOS.pins`), `js/helpers.js`, `js/attackguess.js`, `js/cardburn.js`, `js/cardbattle.js` (`_cbEnSettle` leaves it on them), `js/cardshapes.js`, `js/circuitcards.js`, `js/battleui.js`, `view3d/statuses.js`. **Tests:** `tests/combos.js`.
 
+### 9.54 Cards face-down on a creature, and more of SETUP (the owner, 2027-01-01; **Designed by interview, nothing built**)
+
+**The owner:** "I want it to be where you play your cards on the creatures and then they're like you can see that you can see the cards were played on those creatures and then whenever they attack those cards are revealed." Before it, of a sign on them: "maybe like a digital tile under them"; and of what SETUP is for: "Anything that way you can see which opponents to look out for." Then: "Interview me about the new idea." Three rounds of question boxes the same day; each answer as given, what was passed over in brackets.
+
+**Cards face-down on a creature**
+- **Which cards:** "Only cards that go on an attack or a block" (passed over: every card played on a creature; only cards on an attack). So MODIFY cards and block cards. ACTION cards (heals, energy, draws) are played in the open as now.
+- **What the tile tells the other side:** "Only that it has cards" (passed over: how many; count and kind).
+- **When it is revealed:** "As that creature starts its attack" (passed over: all at once when the fight starts; only if the attack lands).
+- **A card on a creature that never attacks this round** (knocked out, stunned, out of reach): "It is spent and revealed" (passed over: it stays for next round; it comes back to your hand).
+- **A block card:** revealed "When the first hit lands on it"; nobody hits it, it is revealed at the round's end and spent (passed over: on its own turn in the order).
+- **The robot's tiles:** seen "While I plan": the robot commits its cards first each round (passed over: only after I end my turn; take turns). *It already does: `_cbFoePlan`, "the enemies pick now, unseen, before you plan", and a robot's cards for each form are in its plan (`js/circuitcards.js` `R.plays`: `mods` on an attack, `guards` on a block). What is new is the sign.*
+- **How many on one creature:** "As many as you can pay for" (passed over: one free and each extra +1 energy; one a creature a round). As it is today.
+- **The tile's look:** "A glowing circuit hex under it, in its side's colour" (passed over: a face-down card lying on its hex; both).
+
+**SETUP**
+- **The eight more SETUP cards** (STALK, SMOKE STEP, TREMOR STEP, OVERCLOCK, PACE TRADE, HAIR TRIGGER, LATE BLOOM, BAIT: §9.52): "SETUP or planning" (passed over: SETUP only; leave them as they are).
+- **A card that is a follower's turn today, played in SETUP** (STALK): "It still uses its turn" (passed over: no turn for 1 more energy; no turn, same cost). No card grows stronger.
+- **How many a side in SETUP:** "As many as you can pay for" (passed over: keep one a side; two a side). The sides take turns until both stop. *This replaces §9.52's "one card per side".*
+- **Cards played while the fight plays out** (§9.52's quick helps, protect and aim cards): "No: everything is played before the fight" (passed over: a pause before each of my creatures acts; any moment; decide later). **Dropped:** SETUP, then planning with cards face-down, then the fight plays out by itself.
+
+**To build, in this order** (the agent's plan): 1. the tile under a creature with a card on its attack or block, both sides, the robot's seen while you plan, the cards told only as the creature acts or is first hit; 2. SETUP with as many as you can pay for, the sides in turn; 3. the eight cards in SETUP or planning, a turn's card still a turn. The robots by the same rules at each step (`FACILITY-CIRCUIT.md` §4, stage RI).
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|
