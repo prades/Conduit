@@ -118,6 +118,7 @@ function arenaPage() { const one = () => { const bin = findChromium(); if (!bin)
             o.theirs = st.furniture.every(p => { const s = src.get(p.id); return !!s && s.room === roomThere && facilityPointInPoly(mid(s)[0], mid(s)[1], F.A.poly); });
             o.offField = st.furniture.every(p => H.cells.every(c => Math.hypot(c[0] - p.x, c[1] - p.y) >= p.r + 0.5));
             o.inRoom = st.furniture.every(p => p.x - p.r >= R.bb[0] && p.x + p.r <= R.bb[2] && p.y - p.r >= R.bb[1] && p.y + p.r <= R.bb[3]);
+            { const aw = _cbCamDir(_cb.lay) + Math.PI, c0 = H.centre; o.farSide = st.furniture.filter(p => (p.x - c0[0]) * Math.cos(aw) + (p.y - c0[1]) * Math.sin(aw) <= 0).length; }   /* (THE FAR SIDE, the owner, 2026-12-29: none between the camera and the field) */
             player.x -= 30; __ticks(400); o.stillOn = cardBattlePhase(); player.x += 30;   /* (nothing is "away" on the stage) */
             for (let i = 0; i < 200 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you' && !_cb.playing); i++) __ticks(1);
             o.ran = cardBattleRun(); for (let i = 0; i < 3000 && cardBattlePhase() === 'on'; i++) __ticks(1);
@@ -126,7 +127,7 @@ function arenaPage() { const one = () => { const bin = findChromium(); if (!bin)
         check('a battle in the ' + label + ': on the stage, everyone on a hex of its 61; the floor the place\'s, its furniture the area\'s and off the field; not "away"; RUN; back where you stood', () => {
             ok(!r.none, 'no spot in the area to start one'); same(r.label, label, 'the area'); same(JSON.stringify([r.chose, r.phase, r.room, r.lay, r.field, r.onField]), JSON.stringify([true, 'on', 'battle_stage', 'battle_stage', 61, true]), 'chosen, on, on the stage, its field, everyone on a hex of it');
             same(r.look, r.lookWant, 'the floor\'s look (the room\'s floor there, as the 3D view draws it)');
-            ok(r.has === 0 || r.pieces > 0, 'the area has ' + r.has + ' pieces of furniture, none brought'); same(JSON.stringify([r.theirs, r.offField, r.inRoom]), '[true,true,true]', 'its furniture: the area\'s own, off the field, inside the room');
+            ok(r.has === 0 || r.pieces > 0, 'the area has ' + r.has + ' pieces of furniture, none brought'); same(JSON.stringify([r.theirs, r.offField, r.inRoom]), '[true,true,true]', 'its furniture: the area\'s own, off the field, inside the room'); same(r.farSide, 0, 'pieces on the camera\'s side of the field (the owner, 2026-12-29: "Put those those trees on the opposite side away from viewing the arena"; "Not just tutorial")');
             same(r.stillOn, 'on', 'not ended as "away" (you set 30 tiles off for 400 steps)'); same(JSON.stringify([r.ran, r.end]), '[true,"end"]', 'RUN: ran, the battle over');
             same(JSON.stringify([r.back, r.squadBack, r.foeBack, r.mapAgain, r.off]), '[0,true,true,"lab_hallway","off"]', 'you, your squad and the enemy back where they stood, on the floor; then off');
         });

@@ -39,6 +39,11 @@ const BATTLE_STAGE = {
     // Whoever stands off the field there (a robot behind its forms) stands on the step under it: battleStageLift. The agent's, provisional.
     bowl: { court: 4.9, step: 0.55, steps: 3, rise: 0.65 },
     under: "#7d8884",            // the field's concrete in THE UNDERGROUND'S BATTLE AREA (docs/BATTLE-STAGE.md §4c)
+    // THE FURNITURE STANDS ON THE FAR SIDE (the owner, 2026-12-29, of the Main Hallway's palms standing in front of the creatures in a battle: "Put those those trees on the opposite side away
+    // from viewing the arena"; "Not just tutorial"): every piece stands beyond the field as the camera looks when the battle opens, none between the camera and the field. `far`: the angles a
+    // piece may stand at, in degrees off the way the camera looks, in the order filled; one within `ends` degrees of the battle's line's two ends is left out (the sides stand there, a robot
+    // behind its forms). Every battle on the stage, the arena's round court too. Where the camera's way is not known, `slots` as before. The agent's numbers, PROVISIONAL.
+    far: [0, -38, 38, -19, 19, -57, 57, -74, 74], ends: 20,
     slots: [38, 90, 142, 218, 270, 322, 62, 118, 242, 298].map(d => d * Math.PI / 180),   // the angles round the field a piece may stand at, from the battle's line, in the order filled: none at the line's two ends (0 and 180), where the sides stand and a robot behind its forms
     // WHERE A CIRCUIT ROBOT STANDS (2026-12-29; the owner: a Carrier's little one looks out "curiously at the battle", and behind its forms on the screen's right the robot stood under the enemies' names):
     // behind its forms, `at` tiles from the field's middle (by the side of the screen it is on); where the camera has its side on the right, `down` degrees round the field toward the camera, under those names. No furniture at `clear`
@@ -111,7 +116,9 @@ function battleStageFurniture(look, turn) {   // (turn: radians the slots are tu
     const clearOfField = (x, y, r) => H.cells.every(h => Math.hypot(h[0] - x, h[1] - y) >= r + 0.5 + BATTLE_STAGE.gap - 1e-6);
     const clearOfOthers = (x, y, r) => out.every(p => Math.hypot(p.x - x, p.y - y) >= p.r + r + 0.2);
     const RS = typeof _ci !== "undefined" && _ci.active ? _bsRobotSide() : null, open = RS ? BATTLE_STAGE.robot.clear[RS.right ? "right" : "left"].map(d => RS.near * d * Math.PI / 180) : [];   // (a robot's battle: its place, and the floor in front of it, left open)
-    const slots = BATTLE_STAGE.slots.filter(a => !open.some(q => Math.cos(a - q) > 0.999)); let slot = 0;
+    const away = typeof _cbCamDir === "function" && typeof _cb !== "undefined" && _cb.lay ? _cbCamDir(_cb.lay) + Math.PI : null;   // (the way the camera looks as the battle opens: battleStageEnter's `away`)
+    const slots = away !== null ? BATTLE_STAGE.far.map(d => away + d * Math.PI / 180 - (turn || 0)).filter(a => Math.abs(Math.cos(a)) < Math.cos(BATTLE_STAGE.ends * Math.PI / 180))   /* (THE FAR SIDE: as angles from the battle's line, like `slots`) */
+        : BATTLE_STAGE.slots.filter(a => !open.some(q => Math.cos(a - q) > 0.999)); let slot = 0;
     for (const s of order) {
         if (out.length >= BATTLE_STAGE.pieces || slot >= slots.length) break;
         const z = size(s), r = Math.hypot(z[0], z[1]) / 2;
