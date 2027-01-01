@@ -604,10 +604,13 @@ function _uniPcFit(box) {
         // simplified into their simplified jargon"): its name, its symbols and their short words. One tapped says it in full, the others staying short; tapped again, short. The tap, and the
         // chip that counts what even so does not fit (many at once on a short screen), are the agent's, PROVISIONAL
         const fits = S => { for (const fs of S) { T.style.setProperty("--fs", fs + "px"); if (T.scrollHeight <= H + 1) return true; } return false; }, R = [...T.querySelectorAll(".fx-r")]; let more = false, open = null;
-        const hb = T.querySelector(".hb-r"), opened = r => { const on = r.querySelector(".fx-w > b").textContent === box._unOpen; r.classList.toggle("open", on); return on; };
+        const opened = r => { const on = r.querySelector(".fx-w > b").textContent === box._unOpen; r.classList.toggle("open", on); return on; };
         // (ITS SPECIES' HABIT, always there, gives way first: short before what a card or its die has put on it gets small or short; not a DRONE's FETCH that can be used now, its button stays in sight; the agent's)
-        if (hb) { hb.classList.remove("lite"); if (R.length > 1 && !hb.querySelector(".hb-go:not(.no)") && !fits(UNI_TILE.slice(0, 3))) { hb.classList.add("lite"); T.classList.add("tight"); opened(hb); } }
-        if (!fits(UNI_TILE) && R.length > 1) { T.classList.add("brief"); for (const r of R) { if (opened(r)) open = r; } more = !fits(UNI_BRIEF); }
+        // (since 2027-01-01 its element's COMBO or JOB too, js/combos.js: after the habit; then the two share one line, CHILLS · RETURN, which opens both)
+        const co = T.querySelector(".co-r"), hb = T.querySelector(".hb-r"), own = (co ? 1 : 0) + (hb ? 1 : 0), may = !!hb && !hb.querySelector(".hb-go:not(.no)"), some = S => R.length > own && !fits(S);
+        const lite = r => { r.classList.add("lite"); T.classList.add("tight"); opened(r); }, join = () => { const on = opened(hb); co.classList.toggle("gone", !on); co.classList.toggle("open", on); hb.classList.toggle("with", !on); hb.querySelector(".fx-w > b").setAttribute("data-with", co.querySelector(".fx-w > b").textContent + " \u00b7 "); };
+        for (const r of [co, hb]) if (r) r.classList.remove("lite", "gone", "with"); if (may && some(UNI_TILE.slice(0, 3))) lite(hb); if (co && some(UNI_TILE.slice(0, 5))) { lite(co); if (may) join(); }
+        if (!fits(UNI_TILE) && R.length > 1) { T.classList.add("brief"); for (const r of R) { if (opened(r)) open = r; } if (co && may && R.length > own) join(); more = !fits(UNI_BRIEF); }
         T.classList.toggle("more", more); T.scrollTop = open && more ? Math.max(0, open.offsetTop + open.offsetHeight - H + 20) : box._unUp || 0; _uniTileMore(T); return; } }
     const dp = box.querySelector(".pc-dp"), die = box.querySelector(".pc-die"), wl = dp && dp.querySelector(".pc-wdl"), wr = dp && dp.querySelector(".pc-wdr"), sp = dp && dp.querySelector(".pc-sp"), tw = dp && dp.querySelector(".pc-dtxw");
     if (!dp || !die || !wl || !wr) return; const H = die.offsetHeight; box._unFitH = H; if (!H || dp.offsetHeight < 20) return;   // (not laid out yet, or too small to be its real place)

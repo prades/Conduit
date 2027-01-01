@@ -311,7 +311,7 @@ function _ccCost(a, id) { const n = typeof tacticCostFor === "function" ? tactic
 function _ccOwn(id) { return typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null; }
 
 // energy given to one of its forms by a card or a zone (a robot's THERMAL VENT, ION ORB, its Manta Ray's basic hit: js/techsecond.js _tsGive): on that form, as yours is made (js/cardbattle.js _cbEnMake)
-function circuitEnergyGive(a, el, n) { const R = _ccRob(); if (!R || !a || a.dead || !_ccMine(a) || !el) return 0; let L = R.en.on.get(a); if (!L) { L = []; R.en.on.set(a, L); } const k = Math.max(0, n | 0); for (let i = 0; i < k; i++) L.push(el); if (k && typeof diceKitEnergy === "function") diceKitEnergy(a, el); return k; }
+function circuitEnergyGive(a, el, n) { const R = _ccRob(); if (!R || !a || a.dead || !_ccMine(a) || !el) return 0; let L = R.en.on.get(a); if (!L) { L = []; R.en.on.set(a, L); } const k = Math.max(0, n | 0); for (let i = 0; i < k; i++) L.push(el); if (k) { const M = R.en.made = R.en.made || {}; M[el] = (M[el] | 0) + k; }   /* (counted as made, not dealt, as yours is) */ if (k && typeof diceKitEnergy === "function") diceKitEnergy(a, el); return k; }
 
 // ── R4 · ITS FORMS' SECONDARIES AND ULTIMATES (2026-12-20; docs/FACILITY-CIRCUIT.md §4) ──
 // A form plays its Secondary or its Ultimate as yours does: its cost in energy (js/cardbattle.js cardBattleCost: the costs' table, a Technician's own, RESONANCE's cut), paid as yours (_ccPay: its
