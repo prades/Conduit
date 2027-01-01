@@ -232,7 +232,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 5. GRAVEL at stage 3 still beats a plain squad that only uses basic attacks about one time in five to ten: a lil harder, or too hard?
 
 ## The world: the crystal stone and the cards as programs (2027-01-01; `WORLD.md` §4)
-Six left open there: crystals in The Underground that did not grow on the Crystal; the lamps dimming with a battle; which cards run by themselves and which teach; GLYPH's two elements; why the robots play; the stone's name.
+Five left open there: the lamps dimming with a battle; which cards run by themselves and which teach; GLYPH's two elements; why the robots play; the stone's name.
 
 ## What you drag in a battle (build `2026-11-17xn`; `UI-STYLE.md`, What you drag in a battle)
 For the owner on the iPad: does the tile that lights now feel right; is the creature high enough over the finger to be seen; *(answered 2026-12-27: "It should work that way for now": after it is let go it glides home and leaves its glass copy on the hex chosen, as built)*.
@@ -1377,6 +1377,7 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 8. **The robots do not weigh it** when picking a target (`FACILITY-CIRCUIT.md` §4, RI).
 
 ### 2-graftlab. GRAFT's lab (the owner, 2026-12-11: "And graft has a lab in the sewers"; `FACILITY-CIRCUIT.md` §0, The Underground): decided in part, not built
+*GRAFT's story changed 2027-01-01 (`FACILITY-CIRCUIT.md` §0): open now are who GRAFT was before, why GRAFT is banned upstairs, and whether the five marks and the wait for the Expert tournament stand.*
 1. ~~**Where:**~~ **Answered 2026-12-18: the Purification Chamber.**
 2. **What it is for:** GRAFT "improving" your followers (splicing), the place you fight GRAFT, a quest of its own, or something else? **Answered in part 2026-12-18:** you help GRAFT get materials, and GRAFT then gives you things freely (GRAFT wants to learn to grow followers to their full potential). Materials a mix (scrap, found, bought or won); GRAFT gives cards and eventually a processor gene. Open: each material and where; which cards; the processor gene from GRAFT against the one vial won in the Circuit (§2-gene).
 3. **When:** open to you before you beat GRAFT, only after, or both in different ways?

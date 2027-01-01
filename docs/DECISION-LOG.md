@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — GRAFT's story changed; the lair's crystals are fakes
+- **The owner:** of the lair's glowing crystals, "Those are fake crystals lol"; of GRAFT's, "Change grafts story".
+- **By question box:** GRAFT a walking greenhouse; burned-out cards from the channel in place of crystals; the one vial made from them; no secret; a fight whose eggs evolve mid-battle.
+- **Refused:** GRAFT as the Crystal's old designer, thrown out ("drop it graph did not do that").
+- **Supersedes:** the patchwork look, the channel crystals and their secret, SPLICE, the breeder's past.
+- **Status:** decided in part, nothing built. `FACILITY-CIRCUIT.md` §0, GRAFT'S STORY CHANGED.
+
 ### 2027-01-01 — What the cards, the followers and the elements are in the world
 - **The owner:** cards "like computer programs", some that "work themselves to influence the battlefield", some that bring out a follower's "untapped potential"; a crystal that "can convert light into fire ice and all the other different elements", in followers and cards, "not necessarily the computer or robots".
 - **By question box, six rounds:** every stone grows off the Crystal and keeps the first element it learns; a card is a chip or disk powered by it; it makes the real thing out of light, or teaches a follower a trick for the battle; robots and the cube are machines with none; the followers are the Crystal's own designs, made for the show; a second, too strong body is hidden in each; told by hints only.

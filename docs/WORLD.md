@@ -61,7 +61,7 @@ A card is a chip or a disk powered by a slice of stone, with a program on it. So
 - **Superseded in part:** the earlier story notes (2026-11-02), in which the Crystal's "elemental frequencies" became offspring that gathered their own shells from around them. Still true of them: they come from the Crystal, and it lets them be themselves.
 - **Fits as it is:** a grey follower taking its element for good from an energy card; tricks that end with the battle; a full heal after it; the eggs with a crystal turning inside; the companies' logos on the cards; the banned cards "too strong for fair play".
 - **Open, for the owner:**
-  1. **Crystals not on the Crystal:** GRAFT's materials are crystals from the West Channel's bed, and the lair's walls have glowing crystal in them (`FACILITY-CIRCUIT.md` §0, §0.L). If every stone grows off the Crystal, how did those get down there?
+  1. ~~**Crystals not on the Crystal**~~ **Answered 2027-01-01.** The lair's walls: **"Those are fake crystals lol"**, as the ring's big neon ones are. GRAFT's channel crystals: gone with **"Change grafts story"**; GRAFT wants burned-out cards now (`FACILITY-CIRCUIT.md` §0, GRAFT'S STORY CHANGED). So every real stone grows off the Crystal.
   2. **The lamps:** The Underground dims once the league is built, all the time. Should it dim more while a battle is being fought?
   3. **Which card is which:** each tactic card, does it run by itself or teach a follower? No list yet.
   4. **Two-element energy** (GLYPH's SPLIT GEM): a stone keeps one element. Is it two stones in one card?

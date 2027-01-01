@@ -68,7 +68,7 @@
 Three robots banned from the Crystal's Circuit for the trick they still fight with; rivals of each other.
 - **SNARE (Gambler):** a squat trapper under a camouflage tarp, quiet, never looks at you; banned for rigging the arena floor; trick TRIPWIRE; forever the runner-up; wants "to win chips" (the Underground's word for the cards bet).
 - **SURGE (Technomancer):** jittery and loud, a coil on its head; banned for overloading the floor; trick LIVE WIRE; the arena's electrician once; wants the crowd's love (lights flicker, its coil crackles when excited).
-- **GRAFT (Mutator):** a patchwork robot of grafted creature parts, gleeful; collects pieces of beaten followers; banned for splicing a follower mid-match; trick SPLICE; once bred followers for other contestants; wants the perfect creature, keeps offering to "improve" yours. **Has a lab in the sewers** (the owner, 2026-12-11; nothing designed).
+- **GRAFT (Mutator):** **(changed 2027-01-01: a walking greenhouse who wants burned-out cards; `FACILITY-CIRCUIT.md` §0, GRAFT'S STORY CHANGED; what follows is the history)** a patchwork robot of grafted creature parts, gleeful; collects pieces of beaten followers; banned for splicing a follower mid-match; trick SPLICE; once bred followers for other contestants; wants the perfect creature, keeps offering to "improve" yours. **Has a lab in the sewers** (the owner, 2026-12-11; nothing designed).
 
 ### [2026-12-12] JACKPOT, The Underground's casino owner (**Decided**, nothing designed)
 - **Called ACE since 2026-12-29,** and an old hanging scoreboard, no longer a slot machine (`FACILITY-CIRCUIT.md` §0, *The redesign*).
