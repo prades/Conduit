@@ -10,7 +10,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **On the screen:** a slot over the bank joined to the ICE energy that would hold the card; a dragged card frosts over, and stands in its block of ice until you tap it back. NEEDS ICE ENERGY when the bank has none. FREEZE on the tile of each creature that can do it, a sound, a first-time tip with its clip, two ? labels.
 - **The robots** freeze by the same rule.
 - **Files:** `js/freeze.js` (new), `js/cardbattle.js`, `js/battleui.js`, `js/combos.js`, `js/cardburn.js`, `js/circuitcards.js`, `js/battleguide.js`, `js/sfx.js`, `game.html`, `img/fx/iceblock.png`, `video/tips/freeze.mp4`; `tests/freeze.js` (new). `CARD-REDESIGN.md` §6.5a.
-- **Verified:** the full run as `w` (over main's `u`): 201 suites, all passing. Then main's `v` was merged in, and the suites the two share run again. **Not verified:** a real iPad.
+- **Verified:** the full run as `w` (over main's `u`): 201 suites, all passing. Then main's `v` was merged in, the 22 suites the two share run before the push, and the full run as `x` after it: 206 suites, all passing. **Not verified:** a real iPad.
 
 ### Build `2027-01-01v` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-01u`; to main on the owner's "Push", 2027-01-01) · GRAFT'S GARDEN
 - **The owner:** "Yes, build GRAFT and his greenhouse lab"; of its place, "the room right next to the casino [...] it should be open. It should be like a mall corner [...] anybody could just step right into is lavish underground garden".
