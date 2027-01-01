@@ -3559,12 +3559,19 @@ function instinctUntick(n, drop) {   // ticks taken back (no lower than the leve
 // a SPINE-LEGGED one ½ more (1 more since 2026-12-20, below) (its trait's Instinct hook, §2.7b; the rest of its trait not built). Not a blow that breaks the block (GUARD BREAK) or goes through it (PIERCE), nor a burn's or a poison's
 // tick (nobody strikes it): js/helpers.js applyDamage asks it.
 // WHOLE TICKS (the owner, 2026-12-20: "+1 (a block worth 2)"): a Spine-legged one's block is 1 more, 2 in all (½ more till 2026-12-20); a Circuit robot's Spine-legged form's block the same.
+// AND A CARD (the owner, 2026-12-29: "no blocking shouldn't give the card immediately only when a successful"; docs/INSTINCT-BATTLES.md §9.51): the same block that earns that tick earns its side 1 more card in its
+// next round's hand (`blkOwed`, drawn by _cbOneDraw: one drawn as the hit lands would go back into the deck with the rest of the hand). A block nobody hits, or a blow no block stops, earns none
+CARD_BATTLE.blockDraw = 1;
+function _cbBlockCard(H, t) {
+    if (!(CARD_BATTLE.blockDraw > 0) || !H || !H.en || !H.tc || H.en.gives || !cardBattleDeckOn() || !cardBattleOneHand()) return; const n = CARD_BATTLE.blockDraw, w = n + (n === 1 ? " CARD" : " CARDS"); H.blkOwed = (H.blkOwed | 0) + n;
+    _cbLogAdd(_cbLogName(t) + " \u00b7 BLOCKED A HIT \u00b7 +" + w + (H === _cb ? "" : " FOR " + H.name) + " NEXT ROUND", H === _cb ? "you" : "foe"); if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: t.x, y: t.y, text: "+" + w, color: "#ffe733", size: 14, life: 70, vy: -0.04 });
+}
 const INSTINCT_BLOCK = { tick: 1, spine: 1 };
 function _cbInstBlockN(t) { return INSTINCT_BLOCK.tick + (typeof equipSubclassOf === "function" && equipSubclassOf(t) === "spinelegged" ? INSTINCT_BLOCK.spine : 0); }
 function instinctBlocked(t, src) {   // (ONCE A BLOCKER A ROUND, the owner, 2026-12-29: "Cap it like attacks: 1 per blocker a round": the tick for a hit blocked is its first of the round's, 2 for a Spine-legged one; it was 1 for every hit. And the block that held is the BLOCK cards' action: _instBlockDid)
     if (typeof repBlocked === "function") repBlocked(t, src);   // (js/reputation.js)
     if (!instinctOn() || !t || !t._cbBlock || t.dead || !src || src === t) return; const rob = typeof circuitStruck === "function" && circuitStruck(_cbFrom(src), t), mine = !rob && _cb.foes.indexOf(src) >= 0 && _cbSquad().indexOf(t) >= 0; if (!rob && !mine) return;
-    _instBlockDid(t); const key = (_cb.fights || 0) * 1e4 + _cb.round; if (t._instBlkAt === key) return; t._instBlkAt = key;
+    _instBlockDid(t); const key = (_cb.fights || 0) * 1e4 + _cb.round; if (t._instBlkAt === key) return; t._instBlkAt = key; _cbBlockCard(rob ? _cb.rob : _cb, t);
     if (rob) { if (typeof circuitInstTick === "function") circuitInstTick(_cbInstBlockN(t), t); } else instinctTick(_cbInstBlockN(t), t);
 }
 
@@ -4289,7 +4296,7 @@ function _cbEnPool() {   // the battle's pool: the stock and the squad's worn ca
     return _cbShuffle(pool);
 }
 function _cbEnBegin() {
-    _cb.debt = 0; _cb.pace = []; _cb.pacePick = null; _cb.platePick = null; _cb.shoulder = 0; _cb.ashPick = null; _cb.fetch = null;   // (the pros/cons set, 2026-12-22: a battle begins owing nothing)
+    _cb.debt = 0; _cb.blkOwed = 0; _cb.pace = []; _cb.pacePick = null; _cb.platePick = null; _cb.shoulder = 0; _cb.ashPick = null; _cb.fetch = null;   // (the pros/cons set, 2026-12-22: a battle begins owing nothing)
     _cb.en = _cbEnFresh(); _cb.tc = _cbTcFresh(); _cb.pile = []; _cb.link = null; if (typeof cubeOptionsBegin === "function") cubeOptionsBegin();   /* (THE CUBE'S OPTIONS: three power points, full) */ if (CARD_BATTLE.energy !== true) return;
     if (CARD_BATTLE.deck === true) { const D = typeof deckBattleCards === "function" ? deckBattleCards() : { energy: [], tactics: [], deck: "" }; const one = cardBattleOneHand(); _cbPileShuffle(_cb, one ? D.energy : [], D.tactics); _cb.en.order = _cbElOrder(); _cb.tc.name = D.deck || ""; if (one) { _cbDeckEnergy(_cb, D.energy); return; }   /* (ONE HAND: the deck's energy among its cards; the opening hand is drawn as your first turn begins, _cbRoundDraw) */ _cbSupplySet(_cb, D.energy); _cbBankGain(_cb, ENERGY_BANK.open, Infinity); return; }   /* (TURN 1: the bank opens with ENERGY_BANK.open, your first follower's element) */   // (THE DECK: its cards shuffled into the pile; the energy comes from your followers: ENERGY FROM YOUR FOLLOWERS, below)
     _cb.en.pool = _cbEnPool();
@@ -4753,10 +4760,10 @@ function _cbHandBack(H) {   // last round's hand back into the deck, shuffled: h
 // YOURS AS YOU END TURN: the energy left in your hand flies up to your bank (the animation: js/battleui.js, read from `_cb.bankFly`)
 function _cbEndStore() { if (!cardBattleRefresh(_cb) || !_cb.en.hand.length) return; if (typeof uniBankFlyNote === "function") uniBankFlyNote();   /* (where the energy cards stand, before they go) */ const L = _cbHandStore(_cb); if (!L.length) return; _cb.bankFly = { id: ((_cb.bankFly && _cb.bankFly.id) | 0) + 1, els: L, at: _cbF() }; const B = _cbStoreOf(_cb); _cbLogAdd("YOUR HAND'S ENERGY TO YOUR BANK \u00b7 +" + L.length + " \u00b7 BANK " + B.length + "/" + _cbStoreCap(_cb), "you"); }
 function _cbOneDraw(H, T, level, less) {   // a turn's draw; T holds `opened` and `first` (yours: _cb.tc; a robot's: itself)
-    if (cardBattleRefresh(H)) { const key = (_cb.fights || 0) * 1e4 + (_cb.round | 0) + 1; if (T.freshAt === key) return 0; T.freshAt = key;   /* (once a round: a plan made again in the same round keeps the hand it has) */ const first = !T.opened; if (!first) _cbDullFlush(H, true); T.first = first; T.opened = true; _cbHandBack(H); return _cbPileDraw(H, Math.max(0, level + _cbHandRaise(H) - (less || 0))) + cardDugIn(H); }   // (A FRESH HAND EVERY ROUND: its Instinct level, exactly)
-    const first = !T.opened, rep = first ? 0 : _cbDullFlush(H, true); T.first = first; T.opened = true; const raise = _cbHandRaise(H);
+    if (cardBattleRefresh(H)) { const key = (_cb.fights || 0) * 1e4 + (_cb.round | 0) + 1; if (T.freshAt === key) return 0; T.freshAt = key;   /* (once a round: a plan made again in the same round keeps the hand it has) */ const first = !T.opened; if (!first) _cbDullFlush(H, true); T.first = first; T.opened = true; _cbHandBack(H); const won = H.blkOwed | 0; H.blkOwed = 0; return _cbPileDraw(H, Math.max(0, level + won + _cbHandRaise(H) - (less || 0))) + cardDugIn(H); }   // (A FRESH HAND EVERY ROUND: its Instinct level, exactly, and 1 for each block that held: _cbBlockCard)
+    const won = H.blkOwed | 0; H.blkOwed = 0; const first = !T.opened, rep = first ? 0 : _cbDullFlush(H, true); T.first = first; T.opened = true; const raise = _cbHandRaise(H);
     if (first && !H.en.gives) { const n = DECK_RULE.open + raise, e = _cbPileDraw(H, Math.min(n, DECK_RULE.openEnergy), "energy", true), t = _cbPileDraw(H, Math.min(n - e, DECK_RULE.openOther), "tactic", true); return e + t + _cbPileDraw(H, n - e - t); }
-    return _cbPileDraw(H, rep + Math.max(0, level + raise - (less || 0))) + cardDugIn(H);
+    return _cbPileDraw(H, rep + won + Math.max(0, level + raise - (less || 0))) + cardDugIn(H);
 }
 function _cbDeckEnergy(H, energy) { const n = {}; for (const el of energy) n[el] = (n[el] || 0) + 1; H.en.total = n; }   // (how many energy cards of each element the deck began with)
 function _cbDiscardOf(H) {   // a holder's discard pile: { energy, tactic }, oldest first. Energy a card or a die made is no card of the deck: no more of an element is in the pile than cards of it have been drawn
@@ -4766,7 +4773,7 @@ function _cbDiscardOf(H) {   // a holder's discard pile: { energy, tactic }, old
 }
 function cardBattlePiles() {   // your deck and discard pile, for the screen (js/cardfan.js) and the tests. `want`: what your next turn would draw; `state`: "ok", "low" (the deck cannot fill it), "empty"
     if (!cardBattleDeckOn() || !cardBattleOneHand() || _cb.en.gives) return null; const D = _cbDiscardOf(_cb), deck = _cbPileLeft(_cb), raise = Math.max(0, _cb.tc.draw | 0) + (_cbHolderWorn(_cb, "sleight") ? 1 : 0), dull = _cb.tc.dull.length + _cb.en.dull.length, back = cardBackN(_cb);   /* (back: a REFILL waiting for the play-out, in the deck by the next draw) */   // (LUCKY DRAW's is the first turn's alone)
-    const want = Math.max(0, _cbInstLevel() + raise - ((_cb.debt || 0) > 0 ? 1 : 0)) + dull;
+    const want = Math.max(0, _cbInstLevel() + raise - ((_cb.debt || 0) > 0 ? 1 : 0)) + (_cb.blkOwed | 0) + dull;
     return { deck: deck + back, discard: D.energy.length + D.tactic.length, energy: D.energy, tactic: D.tactic, here: _cwPlanning() ? cardHereList(_cb) : [], burned: cardBurnList(_cb), burnedN: (_cb.tc.gone || []).length, want, state: !(deck + back) ? "empty" : deck + back < want ? "low" : "ok", debt: _cb.debt || 0, hand: _cbPileHandN(_cb), max: _cbHandMax(_cb) };
 }
 function _cbShuffleCheck() { const E = _cb.en, T = _cb.tc; if (!E || !T) return; if (cardBattleOneHand()) { if (T.hand.indexOf("shuffle") >= 0) T.hand = T.hand.filter(id => id !== "shuffle"); return; }   /* (no SHUFFLE card) */ const want = !E.pool.length && !T.pool.length && (E.pool.length + T.used.length > 0), has = T.hand.indexOf("shuffle") >= 0;   // (the SHUFFLE card is in the hand only once the deck is empty, both kinds, and something is used to bring back: the owner, 2026-12-20, "Only when the deck is empty"; it was, from 2026-12-05: while the hand held no other tactic card, "It only appears whenever you have no other tactic cards"; before that, once either kind's pool ran out)
@@ -5965,15 +5972,15 @@ function _cbFoeTileDraw(V) {   // (not while a card is over one of yours that ca
 //   its open card (the uniform screen) or its own hex under the finger: that enemy, as ever;
 //   its body under the finger (within 0.45 of a tile of its middle), and the hex there is not one `f` can walk to: that enemy;
 //   its body, and the hex there is one it can walk to: that hex, as the owner asked of the tiles (2026-12-26), unless the finger is right on the body's middle (0.24) and nearer to it than to the hex's.
-// Over f's own hex: nobody, it is being put back down. The two shares are the agent's, provisional
+// Over f's own hex: nobody, it is being put back down, unless the finger is on the body of one standing right in front of it and nearer to that body's middle than to its own hex's (2026-12-29: the enemy's upper
+// half is drawn over f's hex there, and a drag onto it did nothing; found by the session of The Underground). The two shares are the agent's, provisional
 CARD_BATTLE.meant = { body: 0.45, mid: 0.24 };
 function _cbFoeMeant(ev, f) {
     { const u = typeof uniFoeHeld === "function" ? uniFoeHeld(ev) : null; if (u) return _cbFoeOk(u) ? u : null; }
     const own = _cbFoeOnTileAt(ev); if (own) return own; const M = CARD_BATTLE.meant, b = f ? _cbDragFoe(ev, M.body) : null; if (!b) return null;
-    const t = _cbPressTile(ev); if (!t) return b; const q = _cbSq(f); if (cardHexKey(q[0], q[1]) === cardHexKey(t.x, t.y)) return null;
-    if (!_cb.lay || !_cbMayWalk(f) || !_cbStepPath(f, t.x, t.y)) return b; if (_cbDragFoe(ev, M.mid) !== b) return null;
-    const V = VIEW3D.view, p = toCanvas(ev.clientX, ev.clientY), s = V.screenOf(b.x, b.y, cardBattleLift(b.x, b.y) + CARD_BATTLE.pickH), h = V.screenOf(t.x, t.y, cardBattleLift(t.x, t.y));
-    return Math.hypot(s[0] - p[0], s[1] - p[1]) < Math.hypot(h[0] - p[0], h[1] - p[1]) ? b : null;
+    const t = _cbPressTile(ev); if (!t) return b; const q = _cbSq(f), near = () => { const V = VIEW3D.view, p = toCanvas(ev.clientX, ev.clientY), s = V.screenOf(b.x, b.y, cardBattleLift(b.x, b.y) + CARD_BATTLE.pickH), h = V.screenOf(t.x, t.y, cardBattleLift(t.x, t.y)); return Math.hypot(s[0] - p[0], s[1] - p[1]) < Math.hypot(h[0] - p[0], h[1] - p[1]) ? b : null; };
+    if (cardHexKey(q[0], q[1]) === cardHexKey(t.x, t.y)) return near();
+    if (!_cb.lay || !_cbMayWalk(f) || !_cbStepPath(f, t.x, t.y)) return b; return _cbDragFoe(ev, M.mid) === b ? near() : null;
 }
 function _cbDragAim(D, ev) {
     D.ally = null; if (D.kind === "energy") { D.foe = null; D.ghost = !D.bank && typeof uniGhoAt === "function" ? uniGhoAt(ev, D) : null; D.ally = D.ghost ? D.ghost : _cbOverBand(ev) ? _cbBandAlly(ev) : _cbDragAlly(ev); return D.ally; }   /* (ENERGY IN THE HAND: let go on one of yours, in the fight or in the pop-up; THE CREATURE OVER THE ENERGY first, js/battleui.js) */
@@ -6018,7 +6025,7 @@ function cardBattlePreview(f, kind, id, target) {
     if (kind === "option") return typeof cubeOptionTell === "function" ? cubeOptionTell(id, target) : null;
     if (typeof player !== "undefined" && f === player) return null;
     if (target && target.isHazardTarget) return kind !== "basic" || !cardBattleFlask(f, target) ? null : !_cbCanHit(f, target, "basic", null) ? (_cb.lay && _cbWalkPath(f, target, "basic", null) ? { text: CB_TOO_FAR, ok: "walk" } : { text: "NO WAY THROUGH", ok: "no" }) : { text: "SETS IT OFF \u00b7 ITS BLAST HURTS ALL WITHIN " + (typeof HAZARD !== "undefined" ? HAZARD.blastR : 2) + " TILES, YOURS TOO", ok: "now" };   // (A FLASK IN A BATTLE)
-    if (kind === "block") return { text: "BLOCKS \u00b7 HALF DAMAGE", ok: "now" };   // (§2.83)
+    if (kind === "block") return { text: "BLOCKS \u00b7 HALF DAMAGE" + (CARD_BATTLE.blockDraw > 0 && cardBattleDeckOn() && cardBattleOneHand() && !_cb.en.gives ? " \u00b7 +1 CARD IF HIT" : ""), ok: "now" };   // (§2.83)
     const chanceP = kind === "chance" ? CARD_CHANCE[id] : null; if (kind === "chance" && !chanceP) return null;
     if (chanceP && (chanceP.self || chanceP.all)) return { text: chanceP.name, ok: "now" };
     if (chanceP && chanceP.target && cardBattleDeckOn()) {   // (step 5: a card on one enemy, the one under the finger, if it can take it)

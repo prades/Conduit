@@ -4,12 +4,20 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-29
 
-### Build `2026-12-29ah` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29ag`; not on main) · THE TUTORIAL PLAYED WITH A REAL FINGER: THE COMMANDS TRUE OF THE SCREEN, AND THE MATCHES END
+### Build `2026-12-29ai` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-12-29ah`; it was `2026-12-29ah` on the branch; not on main) · THE TUTORIAL PLAYED WITH A REAL FINGER: THE COMMANDS TRUE OF THE SCREEN, THE MATCHES END, AND LIKE A CHESS PIECE
 - **The owner**, of the tutorial's new words: "I don't think it was just wording. Make sure all the tiles and elements move like the game wants". Played in a real browser with real taps and drags, doing only what the screen said. `FACILITY-CIRCUIT.md` 0.V.
 - **Right as it was:** the walk to the ring, picking your follower, the MOVE drag (the creature lifted, MOVE HERE, the spots lit), the attack and energy drags, UNDO, the tap on the egg, END TURN.
 - **Changed:** the banner always has a command and it is true of the screen: TAP YOUR FOLLOWER while its cards are down (each new round), NOW TAP YOUR OTHER FOLLOWER, NOW TAP END TURN once its order is given, KNOCK OUT THE EGGS in the rounds after the lessons. END TURN with nothing ordered now says FIRST: and what to do (every battle; it did nothing, silently).
 - **The matches end** (the one change to what happens): measured, battle 1 was not won after 14 rounds (a hit of 2 against 23 health) nor battle 2 after 20; once a lesson match's lessons are taught, a blow that lands on its egg knocks it out. The two lesson matches only. The agent's, provisional.
-- **Verified:** `tutorialplay` (new, 5 checks), `circuittutorial` (53). **Not verified:** battle 2 with a real finger; on an iPad.
+- **LIKE A CHESS PIECE** (the owner, 2026-12-29: "Give players a little hint or lesson on how to move their player like a chess piece and attack like a chess piece"): battle 1's MOVE and ATTACK lessons now teach it: "Hold your follower and drag it to a glowing spot. It moves like a chess piece!" and "Now drag your follower onto the egg. It attacks, like a chess piece taking another!"; the commands HOLD YOUR FOLLOWER · DRAG IT TO A GLOWING SPOT and DRAG YOUR FOLLOWER ONTO THE EGG. The cards still do the same and the lessons take either; the energy card and the second attack stay lessons of the cards. Tried with a real pointer: both are taken, the attack with no follower picked first. And a lesson's line now goes once what it asks is done (the Crystal's box was a step behind the banner).
+- **Verified:** `tutorialplay` (new, 5 checks), `circuittutorial` (53); the chess-piece MOVE and attack with a real pointer in battle 1 (`design/tutorial/real-finger/chess-move.png`, `chess-attack.png`). **Not verified:** battle 2 with a real finger; on an iPad.
+
+### Build `2026-12-29ah` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29ag`; not on main) · A BLOCK THAT STOPS A HIT DRAWS A CARD
+- **The owner:** "is it cool to block? If I get cards or instinct it could be more engaging"; then "no blocking shouldn't give the card immediately only when a successful".
+- **A block that stops a hit gives you 1 more card in your next round's hand,** once a blocker a round, on top of the Instinct it already earned. A block nobody hits gives nothing.
+- **The robots by the same rule.**
+- **Fixed:** a creature standing right behind an enemy can be dragged onto its body to attack; the enemy's upper half did nothing there, being drawn over your creature's own hex.
+- **Files:** `js/cardbattle.js`, `js/decks.js`, `js/cardinfo.js`; `tests/blockdraw.js` (new), `tests/formcards.js`. The rule and its measure: `INSTINCT-BATTLES.md` §9.51.
 
 ### Build `2026-12-29ag` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-12-29af`; to main on the owner's "Push", 2026-12-29) · EVERY CARD RANKED AND REPRICED, AND FOUR ENERGY CARDS AT A PRICE
 - **The owner:** "a mathematical-based simulation of the battles and a readout stat list of all the cards, playable cards, and we should rank them and update the pricing on them and ban any that are standouts" (`CARD-MARKET.md` §2e).

@@ -85,8 +85,13 @@ const CIRCUIT_TUTORIAL = {
             // follower's own attacks' names. pick and card: on the uniform battle screen only, where a follower's cards come up when you pick it (the owner: "You get to pick it").
             pick: "Tap your follower!",
             card: "This is its card. The top bar is its health. The bottom bar is its energy.",
-            move: "Drag the MOVE card to a glowing spot. Get close to the egg. Then tap END TURN.",
-            attack: "Now drag {BASIC} onto the egg. That is an attack! Each follower does one thing a turn.",
+            // LIKE A CHESS PIECE (the owner, 2026-12-29: "Give players a little hint or lesson on how to move their player like a chess piece and attack like a chess piece"): your follower itself
+            // can be held on the floor and dragged: to a spot it can reach, its MOVE; onto an enemy, its attack (js/cardbattle.js: the creature lifted, MOVE HERE; A MOVE OVER AN ENEMY). Tried with
+            // a real pointer in battle 1: both are taken, the attack with no follower picked first. So battle 1's MOVE and ATTACK lessons teach that way (till then: "Drag the MOVE card to a
+            // glowing spot. Get close to the egg. Then tap END TURN." and "Now drag {BASIC} onto the egg. That is an attack! [...]"); its cards do the same, and the lessons take either. The
+            // energy card and the second attack stay lessons of the cards. THE WORDS THE AGENT'S, PROVISIONAL.
+            move: "Hold your follower and drag it to a glowing spot. It moves like a chess piece! Get close to the egg.",
+            attack: "Now drag your follower onto the egg. It attacks, like a chess piece taking another! Each follower does one thing a turn.",
             energy: "See the ENERGY card in your hand? Drag it onto your follower.",
             energyThen: "Its energy bar filled up! Now drag {SECOND} onto the egg.",
             // (the approved line above is true only of a follower whose second attack costs energy. The tutorial's first follower is not evolved: its second attack is free and its bar has no
@@ -96,7 +101,7 @@ const CIRCUIT_TUTORIAL = {
             energyThenFree: "It has energy now! Time for a big attack. Drag {SECOND} onto the egg.",
             // LESSON 7, UNDO (the owner's idea, 2026-12-26: "Maybe you can write a tutorial about how you fudged up and you need to undo a move"; the line approved with the draft, "Looks good";
             // the button "Called undo"; built once UNDO was on main, build 2026-11-17wu). The approved line is one line, said in its two halves: the first before your MOVE, the second once it is ordered
-            undoMove: "Now drag MOVE to go back one spot.",
+            undoMove: "Now drag your follower back one spot.",
             undoTake: "Oops! That was a bad move. Tap UNDO to take it back.",
             undoDone: "All fixed! UNDO takes back what you did. It works until you tap END TURN. Now hit the egg!",
             free: "You can move, attack, use energy and undo. Now win the battle!",
@@ -115,7 +120,7 @@ const CIRCUIT_TUTORIAL = {
             instinct: "Move up and attack to grow your Instinct. More Instinct gives you more cards!",
             finish: "Now win the battle! Knock out the eggs!",
         },
-        hints: { pick: "TAP YOUR FOLLOWER", pickOne: "TAP A FOLLOWER", pickNext: "NOW TAP YOUR OTHER FOLLOWER", end: "NOW TAP END TURN", move: "DRAG MOVE TO A GLOWING SPOT · THEN TAP END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE TO A GLOWING SPOT", undo: "TAP UNDO", tap: "TAP THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "DRAG {SECOND} ONTO THE EGG",
+        hints: { pick: "TAP YOUR FOLLOWER", pickOne: "TAP A FOLLOWER", pickNext: "NOW TAP YOUR OTHER FOLLOWER", end: "NOW TAP END TURN", move: "HOLD YOUR FOLLOWER · DRAG IT TO A GLOWING SPOT", attack: "DRAG YOUR FOLLOWER ONTO THE EGG", undoMove: "DRAG YOUR FOLLOWER BACK ONE SPOT", undo: "TAP UNDO", tap: "TAP THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "DRAG {SECOND} ONTO THE EGG",
             plan: "GIVE EACH FOLLOWER A CARD · THEN TAP END TURN", wait: "GIVE EACH FOLLOWER A CARD",
             lent: "DRAG JAB ONTO A FOLLOWER", sets: "TAP A WORD ABOVE YOUR CARDS", bank: "DRAG AN ENERGY CARD ONTO YOUR BANK", dice: "TAP YOUR FOLLOWER'S CARD · THEN TAP DIE",
             finish: "KNOCK OUT THE EGGS" },   // (finish: it said TOASTY'S EGGS in the ice Carrier's match too)
@@ -708,12 +713,13 @@ function circuitTutorialLessonHint() { const L = _ct.lesson; if (L && L.want ===
 // both battles with a real finger, doing only what the screen said): the step's command, L.hint, was true of the step but not always of the screen in front of you:
 //   · A NEW ROUND UNPICKS YOUR FOLLOWER (its cards go down: the uniform screen), yet round 2 said "DRAG BASIC ATTACK ONTO THE EGG" with no card of it in sight. While a command needs a
 //     follower's cards and none of yours is picked, the command is TAP YOUR FOLLOWER (the tutorial still does not pick it for you: the owner, 2026-12-26); picked, the step's own comes back.
+//     (Since LIKE A CHESS PIECE, the same day, MOVE and the attack are taught by dragging the follower itself and need no card up: this is the second attack's, and battle 2's cards'.)
 //   · ONCE ITS ORDER WAS GIVEN THE COMMAND WENT, and the banner fell back to the game's own words ("YOUR TURN · DRAG A CARD ONTO TH...", cut short); only MOVE's command said to end the turn.
 //     While every follower of yours has its order and nothing else is asked, the command is TAP END TURN.
 //   · WITH TWO FOLLOWERS, ONE ORDERED AND STILL PICKED, nothing said to tap the other: NOW TAP YOUR OTHER FOLLOWER.
 //   · THE ROUNDS AFTER THE LESSONS HAD NO COMMAND AT ALL. They have the same three: TAP YOUR FOLLOWER, KNOCK OUT THE EGGS, NOW TAP END TURN.
 // Nothing of the lesson's steps changes: only which words stand in the banner. THE AGENT'S, PROVISIONAL.
-const _CTL_CARDS = { "": 1, move: 1, attack: 1, undoMove: 1, energyThen: 1, finish: 1, plan: 1, wait: 1 }, _CTL_ORDER = { "": 1, move: 1, attack: 1, energyThen: 1, finish: 1, plan: 1, wait: 1 };
+const _CTL_CARDS = { energyThen: 1, plan: 1, wait: 1 },   /* (the commands that name a follower's CARD; MOVE, the attack and KNOCK OUT THE EGGS are done by the follower itself, LIKE A CHESS PIECE: no card of it need be up) */ _CTL_ORDER = { "": 1, move: 1, attack: 1, energyThen: 1, finish: 1, plan: 1, wait: 1 };
 function _ctLShown(L) {
     const h = L.hint, X = _ctLX().hints, k = h ? L.hk || "?" : "";
     try {
@@ -817,6 +823,7 @@ function circuitTutorialLessonRound() {
     if (L.match === "next" && L.step && !L.released && _ctLGoalOpen(L, "lent")) _ctLLentPay();
     let step = _ctLNext(L); L.step = step;
     if (L.match === "carrier") {
+        _ctLQuiet();   // (last round's line, if it is still up: this round's comes)
         if (step === "undo" && !(_ctLCan("walk") && (_ctLCan("basic") || _ctLCan("move")))) { (L.skip = L.skip || []).push("undo"); step = L.step = _ctLNext(L); }   // (no hex to move to, or no attack to make after: the lesson is not taught)
         if (step === "undo") { if (L.saidAt !== "undo") { L.saidAt = "undo"; _ctLSay("undoMove"); } _ctLHint("undoMove"); L.want = "walk"; }   // (lesson 7: MOVE it back, then UNDO, then hit: circuitTutorialLessonOrdered, _ctLUndone)
         else if (step === "free") { if (!L.released) { L.released = true; _ctLSay(L.done.indexOf("undo") >= 0 ? "free" : "freeNoUndo"); if (typeof targetFirstOn === "function" && targetFirstOn() && L.done.indexOf("tap") < 0) { L.tap = true; _ctLSay("tap"); } } _ctLHint(L.tap ? "tap" : ""); }   // (the enemy glows till it is tapped: circuitTutorialTapHint)
@@ -893,9 +900,13 @@ function circuitTutorialLessonGate(f, kind, id) {
 function circuitTutorialLessonOrdered(f, kind, id) {   // an order given (js/cardbattle.js _cbOrder): the step done
     const L = _ct.lesson; if (!L) return;
     if (L.step === "undo") { if (L.want === "walk" && kind === "walk") { L.want = "undo"; _ctLSay("undoTake", f, true); _ctLHint("undo"); } else if (L.want === "hit" && (kind === "basic" || kind === "move")) { L.want = null; _ctLHint(""); } return; }   // (lesson 7: the MOVE ordered, UNDO asked for; then the hit)
-    if (L.want === "walk" && kind === "walk") { _ctLDone("move"); L.want = null; _ctLHint(""); }
-    else if (L.want === "basic" && kind === "basic") { _ctLDone("attack"); L.want = null; _ctLHint(""); }
+    if (L.want === "walk" && kind === "walk") { _ctLDone("move"); L.want = null; _ctLHint(""); _ctLQuiet(); }
+    else if (L.want === "basic" && kind === "basic") { _ctLDone("attack"); L.want = null; _ctLHint(""); _ctLQuiet(); }
 }
+// A LESSON'S LINE GOES ONCE WHAT IT ASKS IS DONE, and as a new round of battle 1 begins (found with a real finger, 2026-12-29: in round 2 the Crystal's box still said round 1's "Hold your
+// follower and drag it to a glowing spot" under the banner's DRAG YOUR FOLLOWER ONTO THE EGG: a line waits its reading time behind the one before it, so the box could be a step behind the
+// banner). The pick's line has gone this way since it was built. Battle 2's lines keep their order (its goals come one on another).
+function _ctLQuiet() { if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:lesson"); }
 function circuitTutorialLessonAttached(el, f) {   // an energy card attached (js/cardbattle.js cardBattleAttach): battle 1's energy step, then its second attack named
     const L = _ct.lesson; if (!L || L.want !== "attach" || L.attached) return;
     L.attached = true; _ctLDone("energy"); L.want = null; { const paid = typeof cardBattleCost === "function" && f ? cardBattleCost(f, "move", (cardBattleCards(f).find(c => c.kind === "move") || {}).id) > 0 : false; _ctLSay(paid ? "energyThen" : "energyThenFree", f, true); } _ctLHint("energyThen", f);   // (the approved line where its second attack costs energy; else the line that is true of it)
