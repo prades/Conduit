@@ -903,7 +903,15 @@ function circuitTutorialLessonAttached(el, f) {   // an energy card attached (js
 // YOU CANNOT LOSE (js/helpers.js applyDamage): a blow that would fell one of yours in a lesson match leaves it at 1 health (no pause, no line: the owner, 2026-12-12); a blow that would fell
 // the robot's last egg before its lesson is taught leaves that at 1 too. The damage to take
 function circuitTutorialSpare(t, dmg) {
-    const L = _ct.lesson; if (!L || !t || !(dmg > 0) || typeof _cb === "undefined" || _cb.phase !== "on" || !(t.health > 0) || dmg < t.health) return dmg;
+    const L = _ct.lesson; if (!L || !t || !(dmg > 0) || typeof _cb === "undefined" || _cb.phase !== "on" || !(t.health > 0)) return dmg;
+    // THE FINISH OF A LESSON MATCH (the owner, 2026-12-29: "I don't think it was just wording. Make sure all the tiles and elements move like the game wants"; MEASURED by playing it as its commands say:
+    // Toasty's egg has 23 health and your first follower's hit takes 2, so "Now win the battle!" was a dozen rounds more of the same hit, your follower stunned every other round and held at 1
+    // health by YOU CANNOT LOSE: after 14 rounds the egg still had 10). The lesson was written for an egg all but beaten by then (it is "kept at 1 health" till the lessons are taught): so once
+    // they are (L.released), the next blow that lands on Toasty's egg knocks it out. BATTLE 2 THE SAME, measured the same way: two followers giving a hit each round had the FROST MAW at 8
+    // health and the other egg at 14 after 20 rounds, your second follower held at 1 from round 3: from its finish ("Now win the battle! Knock out the eggs!") a blow that lands on one of its
+    // eggs knocks that one out. A blow that does no damage (blocked whole) does not. Only in the two lesson matches. THE AGENT'S, PROVISIONAL.
+    if (t.isRival && L.released && _cb.foes.indexOf(t) >= 0) return Math.max(dmg, t.health);
+    if (dmg < t.health) return dmg;
     if (t.isFollower && t.team === "green" && _cb.squad && _cb.squad.indexOf(t) >= 0) return Math.max(0, t.health - 1);   // (spared every time)
     if (t.isRival && !L.released && _cb.foes.indexOf(t) >= 0 && !_cb.foes.some(a => a !== t && !a.dead && a.health > 0)) return Math.max(0, t.health - 1);
     return dmg;
