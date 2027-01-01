@@ -4,6 +4,19 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `2027-01-01z` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01y`; not on main) · SNARE, HIS WIRES, AND OPENING NIGHT ON THE BEACH
+- **The owner:** "SNARE: build him now", after four rounds of question boxes; of the beach in the game, "Move this tree and that looks really good".
+- **Opening night:** once Round Junction has its ring, tell Side Quest you are ready. He announces you both, the lights drop, and a hologram beach at sunset comes on over the whole cave.
+- **SNARE** is a low steel wedge in printed camo with a winch as big as he is, a periscope that never looks at you and a mullet of silver ribbons: one more each time you beat him. He goes round the field all fight, winding wire, saying nothing.
+- **Three hidden wires** under the sand, somewhere new each fight. The first creature of either side onto one is hooked: a hex toward SNARE, a small hit, held through its next turn. His three walk round them; push or pull them on. DUST FEELER feels one from two hexes away.
+- **His three** are DEADWEIGHT, AMBERLASH and VOIDSTAR at level 8 (four less until the tournament, as every robot), with a deck of pulls then hits that grows with each stage.
+- **Two palms and two rocks** on the field block walking, pushes and attacks. Both palms stand on the far side, by the water.
+- **Win** and you are owed DEADWEIGHT's egg, paid once SIR SALVAGE's METAL is yours. **Lose** and you wake in the clinic, with tips on him. **Rematches** bet a card each, drawn from each side's dearest, shown before you say yes.
+- **Fixed on the way:** Side Quest's last word is heard before HIT starts talking in the clinic.
+- **Not built:** the GAMBLER (Side Quest still owes you the outfit), the ladder, the crowd, NO REFUNDS's screen reacting.
+- **Files:** `js/snare.js`, `view3d/snarebot.js`, `view3d/beachstage.js`, `img/hud/robot-snare.png` (new); `js/league.js`, `js/circuit.js`, `js/circuitcards.js`, `js/cardbattle.js`, `js/battlestage.js`, `js/cardacts.js`, `js/clinic.js`, `js/dialogue.js`, `js/elementseen.js`, `js/metalmoves.js`, `js/techsecond.js`, `js/quests.js`, `view3d/gameview.js`, `view3d/core.js`, `view3d/gamemap.js`, `view3d/leaguering.js`; `tests/snare.js` (new). `FACILITY-CIRCUIT.md` §0.L, `BATTLE-STAGE.md` §4e.
+- **Verified:** `tests/snare.js` and the suites it touches most (the league, the clinic, the robots, the battle stage, the dialogue) passing; real screens looked at; the full run under way as this is written. **Not verified:** a real iPad, its frame rate with the beach on most of all.
+
 ### Build `2027-01-01y` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01x`; to main on the owner's "Push", 2027-01-01) · HOW EACH ELEMENT EARNS ITS ENERGY, ON THE SCREEN
 - **The owner:** "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI"; of the second drafts: "Yes, on every tile", "Only when it can happen", "Build all ten", the robots' side "Yes, the same". No rule changed.
 - **A tag on every creature's tile**, both sides, where the word SPEED was (the green, yellow and orange notches stay): BURN, DUMP 0/2, RECYCLE, LOAD 0/2, COMBO, BLOCK, STAND, MOVE ONE, HEAL, FREEZE. It counts as you plan, beats when a combo is ready, and says EARNED once it has paid this round.
