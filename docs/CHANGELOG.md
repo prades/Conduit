@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01ad` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01ac`; not on main) · MORE CARDS FOR SETUP, AND TOXIC'S JOB
+### Build `2027-01-01ad` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01ac`; to main on the owner's "Yes", 2027-01-01) · MORE CARDS FOR SETUP, AND TOXIC'S JOB
 - **The owner:** offered more SETUP cards and TOXIC's job at one card: "Yeah, more set of cards sounds good".
 - **OVERCLOCK and PACE TRADE in SETUP** (or kept for the planning): with the six below, all eight the owner picked. PACE TRADE needs no orders there.
 - **The robots play theirs in SETUP:** OVERCLOCK (now in the Electric Carrier's deck from its second stage, for one AMPED) and TREMOR STEP (Brak's and SIR SALVAGE's). HAIR TRIGGER, LATE BLOOM and PACE TRADE stay the player's only, as the owner directed for the drawback cards (2026-12-22); a robot would know how to play them.

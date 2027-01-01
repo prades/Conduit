@@ -17,7 +17,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Why:** SETUP is where "you can see which opponents to look out for"; two cards dumped in one round almost never happened, for you or a robot.
 - **Stands:** the drawback cards (HAIR TRIGGER, LATE BLOOM and PACE TRADE among them) are in no robot's deck (the owner, 2026-12-22).
 - **The agent's, provisional:** OVERCLOCK in the Electric Carrier's deck, when a robot plays which, a traded place lost when one of the two BLOCKS.
-- **Status:** implemented in build `2027-01-01ad`, not on main. `INSTINCT-BATTLES.md` §9.53, §9.54.
+- **Status:** implemented in build `2027-01-01ad`, on main (the owner's "Yes", 2027-01-01). `INSTINCT-BATTLES.md` §9.53, §9.54.
 
 ### 2027-01-01 — The next four: energy seen coming in, a page after a battle, cards that fill up, a tip on each element's tag
 - **Asked for:** of a list of twelve, "All first 4". **Decided by question box, each with a picture** (`../design/ui/next-four/`):
