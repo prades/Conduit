@@ -4,13 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01q` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01p`; not on main) · THE WAY TO GRAVEL
+### Build `2027-01-01q` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01p`; not on main) · THE WAY TO GRAVEL, SETUP MADE PLAIN
 - **The owner:** "Gravel needs yo be accessible thermite borrower doesn't work".
 - **Found:** nobody could reach GRAVEL. The rubble heap across the way into the Underground's East Rubble closed his room, with no way round and nothing to open it.
 - **Fixed:** the heap is rubble a fire Technician drills (THERMITE BURROWER's THERMITE DRILL): walk up to it, DRILL THROUGH on its plate (TAP OR PRESS E), six hits, the way is open for good and the heap shown cleared. `ROCK-LINE.md` §9.
 - **By the game's own plate, not the old ring** (the owner, shown the press-and-hold ring it was first built with: "It's using that old style [...] I'm mad if I see that in my game"): the heap is a station; no ring, no orange label, no floating words of the old kind.
 - **A black battle under a robot's waiting line** (the owner, with a picture of OUT OF OFFICE's line on STEADY over a black screen: "it just lapsed that needed one tap"): a card played is shown with its player alone before it (`js/cardplay.js`), which leaves the 3D picture with that body only, for the next frame to draw the battle again; with a line waiting no frame was drawn. One frame is let through after each such show now (`js/circuittalk.js` `circuitTalkFreezes`).
 - **Still shut** for a squad with no fire Technician: the owner's to say whether he should be open to everyone.
+- **SETUP made plain** (the owner: "it's just confusing i get locked into just using the tactics and team cards and I can't select attacks"; "Hide attacks during SETUP"; "make it clear that it is the set up that you're not ending your turn"): in your go of SETUP only the cards that can be played in it are shown (the attacks, BLOCK, MOVE and the hand's other cards are not laid out till the planning), and its button reads END SETUP, with BEFORE YOUR TURN under SETUP's name. No rule changed. `INSTINCT-BATTLES.md` §9.52.
 - **The far haze set aside** (the owner, of seeing far across the map: "It's no big deal"): nothing of it in the game; its notes `design/view3d/far-haze/`.
 - **The full run on `2027-01-01n` as pushed** (198 suites, 32.2 min): 1 failing, `effects` ("no shadowBlur": `js/cardscene.js`, main's own, not this work's).
 - **Verified:** `gravelway` (4 checks, new), `circuittalk` (11), `underground`, `facility`, `facilityplay`, `techlevel1`, `techabilities`, `sewerkit`, `rock`, `circuit` and more, all passing; the plate and the drill with a real pointer in a browser. **Not verified:** on an iPad; a save that was already down there; the black battle seen again in a browser (its cause read from the code and the owner's picture; its fix held by a check of the rule).

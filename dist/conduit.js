@@ -35225,7 +35225,7 @@ function _cbSweep(E, T) {
         return;
     const r = el.querySelector ? el.querySelector("i") : null;
     if (r)
-        r.textContent = _cb.round > 0 ? "ROUND " + _cb.round : "";
+        r.textContent = (_cb.round > 0 ? "ROUND " + _cb.round : "") + (typeof cardSetupYours === "function" && cardSetupYours() ? " \u00b7 BEFORE YOUR TURN" : "");
     {
         const h = el.querySelector ? el.querySelector("b") : null, w = typeof cardSetupYours === "function" && cardSetupYours() ? "SETUP" : "YOUR TURN";
         if (h && h.textContent !== w)
@@ -43374,6 +43374,7 @@ function _cbEnHandHTML(f) {
     }
     else
         cards = f && _cbAlive(f) ? cardBattleCards(f).filter(c => c.hand) : [];
+    cards = cards.filter(c => !c.setupHide);
     const others = c => !c.ready && !c.queued && _cbSquad().some(g => g !== f && _cbAlive(g) && cardBattleCards(g).some(x => x.hand && x.kind === c.kind && x.id === c.id && x.ready));
     const dullT = (T.dull || []).map(id => { const C = CARD_CHANCE[id], d = typeof tacticDef === "function" ? tacticDef(id) : null, el = typeof tacticElement === "function" ? tacticElement(id) : null; return _cbDullHTML(C && C.team ? "team" : "chance", id, el ? col(el) : C && C.team ? CARD_BATTLE_TEAM.col : "#ffe733", '<b>' + _cbEsc(d && d.name ? d.name : String(id).toUpperCase()) + '</b>'); }).join("");
     const tc = '<div class="cb-enh cb-tch"><i class="cb-enl">CARDS</i>' + (cards.length || dullT ? cards.map(c => '<div class="cb-card cb-tc' + (yours && (c.ready || others(c)) ? " ready" : " wait") + (c.queued ? " queued" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + '" style="--k:' + kcol(c) + '" title="' + _cbEsc(c.name + ": " + (c.fx || "")) + '"><b>' + _cbEsc(c.name) + '</b><small>' + _cbEsc(c.queued ? "ORDER " + c.queued + " \u00b7 TAKE BACK" : c.st ? c.st : c.cost ? c.cost + " ENERGY" : "FREE") + '</small></div>').join("") + dullT : '<i class="cb-enn">NONE IN HAND</i>') + '<i class="cb-enn cb-left">' + _cbPileLeft(_cb) + (_cbPileLeft(_cb) === 1 ? ' CARD' : ' CARDS') + ' IN THE DECK' + (T.name ? ' \u00b7 ' + _cbEsc(T.name) : "") + '</i></div>';
@@ -46337,10 +46338,10 @@ function cardBattleScreen() {
     const cols = squad.map(f => {
         if (f === you) {
             const mx = typeof PLAYER_HITS === "number" ? PLAYER_HITS : 3, hp = Math.max(0, Math.min(mx, typeof health === "number" ? health : mx)), W = typeof weaponDef === "function" ? weaponDef() : null, col = typeof classColour === "function" ? classColour(playerClassKey) : "#ffb347";
-            return { f, you: true, key: "you|" + (W ? W.id : ""), html: '<div class="cb-head"><canvas class="cb-pt" width="52" height="52"></canvas><div class="cb-hw"><b class="cb-name">YOU</b><i class="cb-sub">' + _cbEsc((typeof className === "function" ? className(playerClassKey) : "GAMBLER") + (W ? " · " + W.name + " LV " + (typeof weaponLevelOf === "function" ? weaponLevelOf(W.id) : 1) : _cbYouKind() === "serum" ? " · " + _cbSerums() + (_cbSerums() === 1 ? " SERUM" : " SERUMS") : "") + (typeof cubeOptionsWords === "function" ? cubeOptionsWords() : "")) + '</i><i class="cb-hbar"><u style="width:' + Math.round(hp / mx * 100) + '%"></u></i></div><span class="cb-hpn">' + hp + "/" + mx + '</span></div>' + (cardBattleDeckOn() ? _cbEnHandHTML(f) : "") + '<div class="cb-cards">' + cardBattleCards(f).map(_cbCardHTML).join("") + '</div>', col, down: false };
+            return { f, you: true, key: "you|" + (W ? W.id : ""), html: '<div class="cb-head"><canvas class="cb-pt" width="52" height="52"></canvas><div class="cb-hw"><b class="cb-name">YOU</b><i class="cb-sub">' + _cbEsc((typeof className === "function" ? className(playerClassKey) : "GAMBLER") + (W ? " · " + W.name + " LV " + (typeof weaponLevelOf === "function" ? weaponLevelOf(W.id) : 1) : _cbYouKind() === "serum" ? " · " + _cbSerums() + (_cbSerums() === 1 ? " SERUM" : " SERUMS") : "") + (typeof cubeOptionsWords === "function" ? cubeOptionsWords() : "")) + '</i><i class="cb-hbar"><u style="width:' + Math.round(hp / mx * 100) + '%"></u></i></div><span class="cb-hpn">' + hp + "/" + mx + '</span></div>' + (cardBattleDeckOn() ? _cbEnHandHTML(f) : "") + '<div class="cb-cards">' + cardBattleCards(f).filter(c => !c.setupHide).map(_cbCardHTML).join("") + '</div>', col, down: false };
         }
         const down = !_cbAlive(f), hp = _cbHpShown(f.health), mx = Math.round(f.maxHealth || 0), k = mx ? Math.max(0, Math.min(1, (f.health || 0) / mx)) : 0;
-        const nm = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER", cards = down ? [] : cardBattleCards(f).filter(c => !c.hand);
+        const nm = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER", cards = down ? [] : cardBattleCards(f).filter(c => !c.hand && !c.setupHide);
         return { f, key: (f.uid || nm) + "|" + f.evolved + "|" + f.element, html: '<div class="cb-head"><canvas class="cb-pt" width="52" height="52"></canvas><div class="cb-hw"><b class="cb-name">' + _cbEsc(nm) + '</b><i class="cb-sub">LV ' + (f.level || 1) + (_cbTank(f) ? " · TANK" : "") + (f._cbBlock && !down ? " · BLOCKING" : "") + (down ? " · DOWN" : "") + (!down && cardBattleDealt() && _cb.decks.has(f) ? " · DECK " + _cb.decks.get(f).deck.length : "") + (down ? "" : _cbStateWords(f)) + (down ? "" : _cbEnWords(f)) + '</i><i class="cb-hbar"><u style="width:' + Math.round(k * 100) + '%"></u></i></div><span class="cb-hpn">' + hp + "/" + mx + '</span></div>' + (down ? "" : _cbEnHandHTML(f)) + '<div class="cb-cards">' + _cbCardsHTML(cards) + '</div>', col: _cbCol(f), down };
     });
     {
@@ -51167,7 +51168,10 @@ function cardSetupTick(T, f0) {
 }
 function cardSetupDone() { if (!cardSetupYours())
     return false; if (typeof cardHereBack === "function")
-    cardHereBack(_cb); _cb.say = null; _cbSetupNext(); return true; }
+    cardHereBack(_cb); _cb.say = null; _cbSetupNext(); if (!_cb.setup && _cb.turn && _cb.turn.who === "you") {
+    _cb.say = { text: "SETUP ENDED \u00b7 NOW PLAN YOUR TURN", until: _cbF() + 150 };
+    _cbRefresh();
+} return true; }
 function cardSetupPlayed(C, f, id) {
     if (!cardSetupYours() || !cardSetupCard(C))
         return;
@@ -51182,7 +51186,7 @@ function cardSetupPlayed(C, f, id) {
 function cardSetupRefuse(f, kind, id) {
     if (!cardSetupYours() || (kind === "chance" && cardSetupCard(CARD_CHANCE[id])))
         return false;
-    _cb.say = { text: "SETUP \u00b7 THAT WAITS FOR YOUR PLANNING: TAP DONE", until: _cbF() + 120 };
+    _cb.say = { text: "SETUP \u00b7 THAT COMES AFTER: TAP END SETUP", until: _cbF() + 120 };
     _cbRefresh();
     return true;
 }
@@ -51197,17 +51201,20 @@ function cardSetupLight(cards) {
         if (w) {
             c.ready = false;
             c.why = c.st = w;
+            if (yours)
+                c.setupHide = true;
         }
     }
 }
+function cardSetupShown(c) { return !(c && c.setupHide); }
 function cardSetupWords(T) {
     const S = _cb.setup;
     if (!S || _cb.phase !== "on" || !T)
         return "";
-    const R = _cb.rob ? _cb.rob.name : "THE ENEMY", first = S.first === "you" ? "YOU GO FIRST" : "THEY WENT FIRST";
+    const R = _cb.rob ? _cb.rob.name : "THE ENEMY";
     if (T.who === "setup")
         return "SETUP \u00b7 " + (S.by === "foe" ? R : "YOU") + " \u00b7 " + S.card;
-    return S.on === "you" ? "SETUP \u00b7 " + first + " \u00b7 1 CARD OR DONE" : "";
+    return S.on === "you" ? "SETUP \u00b7 1 FIELD CARD, OR END SETUP" : "";
 }
 ;
 /* js/montage.js */
@@ -61351,10 +61358,11 @@ function _uniActs() {
         }
     }
     if (E.end && E.end.classList) {
-        const setup = typeof cardSetupYours === "function" && cardSetupYours(), word = setup ? "DONE" : "END TURN", b = E.end.querySelector && E.end.querySelector("b");
+        const setup = typeof cardSetupYours === "function" && cardSetupYours(), word = setup ? "END SETUP" : "END TURN", b = E.end.querySelector && E.end.querySelector("b");
         if (b && b.textContent !== word) {
             b.textContent = word;
-            E.end.setAttribute("aria-label", setup ? "Done with setup: on to your planning" : "End your turn: the orders play out");
+            E.end.setAttribute("aria-label", setup ? "End setup: your turn is not ended, its planning comes next" : "End your turn: the orders play out");
+            E.end.classList.toggle("setup", setup);
         }
         const wide = !!E.end._on && !setup && uniAllDone();
         if (E.end._uniWide !== wide) {
