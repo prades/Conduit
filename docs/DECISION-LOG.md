@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — More cards for SETUP, on both sides, and TOXIC earns for one card dumped
+- **Decided:** the owner, offered both: "Yeah, more set of cards sounds good". OVERCLOCK and PACE TRADE complete the eight the owner had picked for SETUP or the planning.
+- **Why:** SETUP is where "you can see which opponents to look out for"; two cards dumped in one round almost never happened, for you or a robot.
+- **The agent's, provisional:** when a robot plays which, whose deck holds which, a traded place lost when one of the two BLOCKS.
+- **Status:** implemented in build `2027-01-01ac`, not on main. `INSTINCT-BATTLES.md` §9.53, §9.54.
+
 ### 2027-01-01 — SNARE and opening night: how his wires, his fight and his rematches work
 - **By question box, four rounds** ("Interview me about SNARE"): a wire pulls toward him; his deck is cards the game has; level 8; his three walk round the wires; the yank a small hit; only DUST FEELER finds one; the wires move and his deck grows each rematch; cards bet in rematches only; one wire at a time; the full hologram beach, at sunset, a few things on the sand; told to Side Quest; lose and you wake in the clinic; SNARE first, the GAMBLER later; "SNARE: build him now".
 - **Of the beach, in the game:** "Move this tree and that looks really good": both palms stand on the far side, by the water.

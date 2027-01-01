@@ -425,9 +425,10 @@ function _ciPairs(c) {
 // HOW IT IS PLAYED: one line, by its type
 function _ciHow(c) {
     if (c.k === "tactic") { const d = tacticDef(c.id), t = tacticType(c.id);
-        if (typeof cardSetupCard === "function" && cardSetupCard(d) && cardSetupRule()) return "Played in SETUP, before anyone plans. It uses no turn. One SETUP card a side each round." + (d.res ? " Stays all battle, until another one replaces it." : "");
-        return t === "direct" ? "Played directly. It uses no follower's turn." : t === "team" ? "You play it. It uses no follower's turn." : t === "resonance" ? "Its whole turn. Stays all battle, until another one replaces it." : t === "twice" ? "Uses no turn: it gives one more."
-            : d.guard ? "Goes on its BLOCK, which is its turn." : d.attack ? "Goes on an attack, uses no turn." + (d.breaks || d.pierce || d.elem ? "" : " Lost if it is blocked.") : d.quick ? "Quick: uses no turn. One quick card a follower a round." : t === "modify" || d.notTurn ? "Uses no turn." : "Its whole turn. Works the moment you play it."; }
+        if (typeof cardSetupCard === "function" && cardSetupCard(d) && cardSetupRule()) return "Played in SETUP, before anyone plans. It uses no turn. Play as many as you can pay for." + (d.res ? " Stays all battle, until another one replaces it." : "");
+        const also = typeof cardSetupAlso === "function" && cardSetupAlso(c.id) && cardSetupRule() ? " Or play it in SETUP, once a card has been played there." : "";   // (js/setupphase.js SETUP_ALSO)
+        return (t === "direct" ? "Played directly. It uses no follower's turn." : t === "team" ? "You play it. It uses no follower's turn." : t === "resonance" ? "Its whole turn. Stays all battle, until another one replaces it." : t === "twice" ? "Uses no turn: it gives one more."
+            : d.guard ? "Goes on its BLOCK, which is its turn." : d.attack ? "Goes on an attack, uses no turn." + (d.breaks || d.pierce || d.elem ? "" : " Lost if it is blocked.") : d.quick ? "Quick: uses no turn. One quick card a follower a round." : t === "modify" || d.notTurn ? "Uses no turn." : "Its whole turn. Works the moment you play it.") + also; }
     if (c.k === "attack") return c.kind === "block" ? "Free. Its whole turn. It is up before anyone attacks." : "";   // (its cost and ACTION are on its face)
     if (c.k === "option") { const O = typeof CUBE_OPTIONS !== "undefined" ? CUBE_OPTIONS[c.id] : null; return O && O.instinct ? "You play it. Paid with Instinct, not power." : "You play it with the cube's power. It uses no follower's turn."; }
     if (c.k === "energy") return "Goes in your deck. It pays for attacks and cards.";

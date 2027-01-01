@@ -28,4 +28,4 @@ function cardSnoozeWake() {   // the round begins: whoever hit SNOOZE last round
         const what = cardLoadPlay(f, C); f._cbRest = _cb.round + 1; f._cbRestBy = "snooze_button"; _cbLogAdd(_cbLogName(f) + " \u00b7 AWAKE \u00b7 " + what + " \u00b7 IT WAITS NEXT ROUND", _cbSquad().indexOf(f) >= 0 ? "you" : "foe"); }
 }
 function cardDimMult(s) { const d = s && s._cbDim; return d && _cb.phase === "on" && _cb.round <= d.r ? 1 - d.k : 1; }   // (BROWNOUT, js/cardbattle.js cardBattleSet3Mult)
-function cardRestWord(f) { return f && f._cbRestBy === "snooze_button" ? "SNOOZING" : "OVERCHARGED"; }   // (whose rest it is: SNOOZE BUTTON's or OVERCHARGE's)
+function cardRestWord(f) { return f && f._cbRestBy === "snooze_button" ? "SNOOZING" : f && f._cbRestBy && f._cbRestBy !== "overcharge" && CARD_CHANCE[f._cbRestBy] ? CARD_CHANCE[f._cbRestBy].name + " WAS ITS TURN" : "OVERCHARGED"; }   // (whose rest it is: SNOOZE BUTTON's or OVERCHARGE's)

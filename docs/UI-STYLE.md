@@ -967,7 +967,7 @@ An ICE creature's own ability, seen where it happens: a slot over the bank joine
 | Element | Its tag | What shows besides, only while it can happen |
 |---|---|---|
 | FIRE | BURN | a BURN tab on each card of your hand that would be burned |
-| TOXIC | DUMP 0/2 | slime in the other side's discard pile, rising with the count; DUMP 1 on the cards |
+| TOXIC | DUMP (DUMP 0/2 until its job became one card, build `2027-01-01ac`) | slime in the other side's discard pile, up when a card will do it; DUMP 1 on the cards |
 | WATER | RECYCLE | water in its own side's pile while a card is there to bring back; RECYCLE on the cards |
 | ROCK | LOAD 0/2 | stone in its own side's pile, rising with the count; LOAD 1 on the cards |
 | ELECTRIC | COMBO | a live wire to the SOAKED enemy it can finish |
@@ -1028,3 +1028,10 @@ An ICE creature's own ability, seen where it happens: a slot over the bank joine
 **How it came** (the owner, the same day): first four panes two by two, the first lit; then "Maybe one box is cut away slightly" and "Tell me how cool of an icon that would be like represents the squad or how you're selecting one out of the roster"; four takes drawn (`../design/ui/roster-icon/four-panes-options.png`: A a cut corner; B one pane lit and lifted out of its slot; C as B with a cut corner; D three lit panes for the squad of three); the owner, of them: **"No dotted line"**: built as B, the one picked out, without the dotted line that marked its empty slot (the agent's reading: B was the agent's pick, and B and C alone had the line).
 
 The icon before it was the `creature` gem: a round head with antennae, a visor and two eyes (against "My followers dont have eyes", `../AGENTS.md`). `creature` stays in the icon set; nothing else uses it now.
+
+### Every attack a dragged card can go on is lit (the owner, 2027-01-01; **Implemented**, build `2027-01-01z`)
+
+- **The owner:** "I tried to use a card powered up in attack and it wouldn't let me it doesn't highlight the actions that get modified only highlights the basic attack which is incorrect. It should show all the [attacks] that can be modified."
+- **Found:** with a follower picked, its own cards stand in the hand's row (BASIC ATTACK, its SECONDARY, its ULTIMATE, BLOCK, MOVE). The older way of raising a second set of its attack cards for a dragged MODIFY card was still at work: the copies came up over that row, the copy of BASIC ATTACK across the row's SECONDARY. Letting go on the SECONDARY did work, where it could be found.
+- **Now** (`js/cardfan.js` `_cfTakes`, `_cfOwnRow`): no copies where the row shows the attacks; each card of the row the dragged card can go on is ringed and pulses, ready or not (a MODIFY card may be laid before its attack can be paid for): for a MODIFY card the BASIC ATTACK, the SECONDARY and the ULTIMATE; for a block card, BLOCK. The others drop down as before. With no follower picked (a card dragged from the cube's hand over a follower) the attack cards are raised as before.
+- The ring's look is the agent's, provisional. Verified: `tests/cardfan.js` (a check of the rule in the code), and with a real pointer in a battle (`../design/battle/modify-lit/poke-dragged-attacks-ringed.png`: POKE dragged, BASIC ATTACK and BASH ringed, let go on BASH, "POKE · ON ITS SECONDARY"). Not verified: a follower with its ULTIMATE in the row; on an iPad.

@@ -3,7 +3,7 @@
 // your discard and then it's about attacking or it's about harvesting and then it's about attacking". Every element has one thing to do first, and doing it puts 1 ENERGY OF ITS OWN ELEMENT on it:
 //   SET UP, THEN ATTACK            a COMBO: one follower puts the status on, a TEAMMATE of its finishes it. ELECTRIC on SOAKED (CONDUCTS), ICE on SOAKED (CHILLS), METAL on SLOWED (PINS). The hit does +25% too (the
 //                                  first two had it: js/combat.js SOAKED; since 2027-01-01 CHILLS pays no energy, "Lose the energy only": ICE creatures FREEZE a card instead, js/freeze.js), once an attack however many enemies it catches, and the status is USED UP as the attack ends
-//   WORK THE PILES, THEN ATTACK    TOXIC: 2 cards into THEIR discard pile. ROCK: 2 cards into ITS OWN side's. FIRE: a card of its own side burned. WATER: a card brought back from the pile
+//   WORK THE PILES, THEN ATTACK    TOXIC: a card into THEIR discard pile (2 until the owner's "Yeah", 2027-01-01: two in a round almost never happened). ROCK: 2 cards into ITS OWN side's. FIRE: a card of its own side burned. WATER: a card brought back from the pile
 //   HARVEST, THEN ATTACK           BLOOM: heals a hurt teammate. GROUND: is hit, and ends the round on the hex it began on (the
 //                                  hit added 2027-01-01, "Sure": standing still alone paid on 65% of its rounds). CORE: blocks a hit. FLUX: pushes, pulls or swaps any creature
 // "1 energy and +25% damage" (a combo), "Only the energy" (a job), "1 per attack", "It's used up", "On the finisher", "Glow on both", "Each its own way" (once a round for each follower). The robots: "Yes, same rule".
@@ -15,7 +15,7 @@ CARD_BATTLE.combo = "uniform";
 const COMBO = { mult: 1.25, heal: 0.05, col: "#5ff6ff", pulse: 900 };   // (pulse: ms, the marks' beat)
 const COMBO_PAIRS = { electric: ["soaked", "conducts"], ice: ["soaked", "chills"], metal: ["slowed", "pins"] };   // an element → the status it finishes, the combo's id (js/combat.js STATUS_COMBOS)
 const COMBO_JOBS = {   // an element → what it must do, how many, how the card tells it, and the word as it is done
-    toxic: { key: "dump", n: 2, name: "POISON THE WELL", rule: "Put <<2 cards>> into the enemy's discard pile.", foe: "Puts <<2 cards>> into your discard pile.", word: "2 CARDS DUMPED" },
+    toxic: { key: "dump", n: 1, name: "POISON THE WELL", rule: "Put <<a card>> into the enemy's discard pile.", foe: "Puts <<a card>> into your discard pile.", word: "A CARD DUMPED" },
     rock: { key: "pile", n: 2, name: "LOAD UP", rule: "Put <<2 cards>> into your own discard pile.", foe: "Puts <<2 cards>> into its own side's discard pile.", word: "2 CARDS PILED" },
     fire: { key: "burn", n: 1, name: "FUEL", rule: "<<Burn>> one of your own cards.", foe: "<<Burns>> one of its own side's cards.", word: "A CARD BURNED" },
     water: { key: "back", n: 1, name: "TIDE COMES IN", rule: "<<Recycle>> a card from your discard pile.", foe: "<<Recycles>> a card from its side's discard pile.", word: "A CARD BROUGHT BACK" },
@@ -102,7 +102,7 @@ function comboRoundEnd() { comboSpend(); if (!comboOn() || !_cb.stood) return; f
 //   A COMBO READY   a form of ELECTRIC, ICE or METAL goes for the one of yours already carrying its status, when it can strike that one now (each such one of yours by one form: the status is used up)
 //   A COMBO SET UP  none ready: a form that acts for sure before a teammate that can finish puts the status on first (RIPTIDE or PIERCE on the one it hits, SPLASH on the one beside), and that teammate
 //                   goes for it; a status that lasts two turns is put on for the next round when nobody can finish it in this one
-//   A JOB           FIRE: its card OVERLOADED, or CHEAP, so it burns. TOXIC: a second dumping card on the same attack; BAD BATCH by its Technician. WATER: SPRING TIDE and WASH AWAY sooner, by its Technician.
+//   A JOB           FIRE: its card OVERLOADED, or CHEAP, so it burns. TOXIC: a dumping card on its attack; BAD BATCH by its Technician. WATER: SPRING TIDE and WASH AWAY sooner, by its Technician.
 //                   BLOOM: a teammate healed sooner. CORE: a form that can strike nobody blocks. GROUND: a form that could only walk, and that yours can come at, stands its ground, never two rounds running.
 //                   FLUX: pulls and swaps sooner in SETUP, and SHOVES. ROCK: DUMP TRUCK with nobody to push; two cards on one form, neither burned
 const COMBO_PLAN = { on: true, deck: 6, heal: 0.12, swap: 0.75, pull: 0.5, truck: 3 };   // (deck: cards left in its deck under which FIRE burns no more for the job's sake; heal: what a teammate lacks; swap: the health under which a form swaps out; pull: how good a pull must be, else 1; truck: times DUMP TRUCK's cards its deck must hold)

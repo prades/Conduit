@@ -1,0 +1,10 @@
+// the tile under a creature with a card on its attack or block, both sides, in a real battle
+const {chromium}=require('playwright');const S=__dirname;(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files']});
+const p=await b.newPage({viewport:{width:1180,height:820},deviceScaleFactor:1});const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,200)));
+await p.goto('file:///home/user/Conduit/game.html?dev&hexfloor&engine=3d&battles=cards&instinct&uniform&tutorial=skip'); await p.waitForFunction(()=>typeof STARTUP!=='undefined'&&STARTUP.state==='done'&&typeof VIEW3D!=='undefined'&&(VIEW3D.state==='ready'||VIEW3D.state==='failed'),null,{timeout:120000});
+const st=await p.evaluate(()=>{ gameState.running=true; const V=VIEW3D.view, dry=(k,until)=>{ V.dry(true); let i=0; for(;i<k&&!(until&&until());i++) render(); V.dry(false); render(); return i; }; window.__dry=dry;
+  dry(30); const r=circuitRobots().find(q=>q.id==='carrier_fire'); player.x=player.targetX=player.visualX=r.x+1.6; player.y=player.targetY=player.visualY=r.y; player.fpPath=null; dialogueClear(); dry(3); circuitChallenge('carrier_fire'); dry(1500,()=>_cb.phase==='on'&&_cb.turn&&_cb.turn.who==='you'); dry(60); dialogueClear();
+  const R=_cb.rob, a=_cb.foes.find(_cbFoeOk), f=_cbSquad().filter(_cbAlive)[0]; if(!R.plays) R.plays=new Map(); const P=R.plays.get(a)||{mods:[],act:null,paid:[]}; R.plays.set(a,P); const own=(P.mods||[]).length; P.mods=[{id:'poke',C:CARD_CHANCE.poke}]; _cb.tcPlaced=[{f,id:'poke',C:CARD_CHANCE.poke,on:'basic'}]; dry(8);
+  return JSON.stringify({tiles:cardTiles().map(t=>t.side), robotOwnMods:own}); });
+console.log(st); for(let c=0;c<2;c++){ const bt=await p.$('text=CONTINUE'); if(bt){ try{ await bt.click({timeout:1500}); }catch(e){} await p.waitForTimeout(300); } const g=await p.$('text=GOT IT'); if(g){ try{ await g.click({timeout:1500}); }catch(e){} } } await p.evaluate(()=>{ _cb.popPick=null; __dry(10); });
+await p.waitForTimeout(700); await p.screenshot({path:S+'/tiles.png'}); console.log('ERRS',errs.length,errs.slice(0,2).join(' | ')); await b.close();})();

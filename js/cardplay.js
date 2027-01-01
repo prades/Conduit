@@ -30,7 +30,12 @@ function cardPlayScreen(t, A, style, name, mood) { const O = _cpScr, c = t - CAR
 
 // ── WHICH CARD, AND WHEN ── each waits its turn for the game's own running loop (js/game.js gameLoop asks battleHolds): a test that steps the game by hand, or a page with no picture, counts it and goes on
 function cardPlayed(id, side, by) {   // a card has done its work: TEAM and ACTION cards here (js/cardbattle.js _cbTcPlace0, cardBattleTeam0; the robot's, js/circuitcards.js _ccTell); a SETUP card by montageSetup
-    const C = typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[id] : null, k = C && typeof tacticType === "function" ? tacticType(id) : null; if (!C || !(C.team || k === "action" || k === "resonance" || (k === "setup" && !cardSetupOn()))) return false; return cardPlayQueue(id, side, null, by);
+    const C = typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[id] : null, k = C && typeof tacticType === "function" ? tacticType(id) : null; if (!C || !(C.team || k === "action" || k === "resonance" || (k === "setup" && !cardSetupOn()))) return false;
+    // ONCE, NOT TWICE (the owner, 2027-01-01: "the card montage [...] that shows up whenever you play it in the battle that pops up twice"): a card played IN SETUP is shown by SETUP itself as its go ends
+    // (js/setupphase.js cardSetupTick, montageSetup). A RESONANCE card is both a card shown here and a SETUP card, so in SETUP it was queued by both; so would an ACTION card that may be played in
+    // SETUP (STALK and the like, cardSetupAlso). While SETUP runs, its cards are left to it.
+    if (_cb.setup && typeof cardSetupCard === "function" && (cardSetupCard(C) || (typeof cardSetupAlso === "function" && cardSetupAlso(id)))) return false;
+    return cardPlayQueue(id, side, null, by);
 }
 function cardPlayQueue(id, side, M, by) {   // (by: the creature that played it, for its live picture: js/cardstory.js)
     if (!montageRule() || _cb.phase !== "on") return false; (_cb.cpq = _cb.cpq || []).push({ id, side, M, by: by || (M && M.u) || null, r: _cb.round }); if (_cb.cpq.length > 4) _cb.cpq.shift(); _cb.cardPlays = (_cb.cardPlays || 0) + 1; if (side === "you") _cb.cpYou = _cb.rob || true; return true; }
