@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — What the cards, the followers and the elements are in the world
+- **The owner:** cards "like computer programs", some that "work themselves to influence the battlefield", some that bring out a follower's "untapped potential"; a crystal that "can convert light into fire ice and all the other different elements", in followers and cards, "not necessarily the computer or robots".
+- **By question box, six rounds:** every stone grows off the Crystal and keeps the first element it learns; a card is a chip or disk powered by it; it makes the real thing out of light, or teaches a follower a trick for the battle; robots and the cube are machines with none; the followers are the Crystal's own designs, made for the show; a second, too strong body is hidden in each; told by hints only.
+- **Supersedes in part:** the followers as offspring of the Crystal's frequencies that gather their own shells (2026-11-02).
+- **Status:** decided; story only, nothing built. Every pick and what was passed over: `WORLD.md`.
+
 ### 2026-12-29 — The Underground turns into a lair when the league is built
 - **The owner:** "The idea is to change the olive looking brick to something more a kin to secret underneath lair"; of three drafts, "A, CARVED OUT" (passed over: B, THE BASE; C, THE BACK ROOM), and "all of it, once the league is built" (passed over: Round Junction only; all of it from the start); then "Can you add the rock walls from the arena into the new walls".
 - **So:** an olive sewer until the league goes up, then the arena's rock in black-violet with glowing crystal on every wall, and flagstone floors.

@@ -231,6 +231,9 @@ The first version of this file listed fifteen choices I had made that the briefs
 4. *(Answered 2026-12-27: "Yes, they should play the new cards that we've been working on"; built in `2026-11-17yc`, one of each in every robot's deck, the tutorial's two battles apart.)* DOUBLE EIGHT's eight budget cards (POKE, SHOVE, LUCKY SWING, BULK BUY, SNACK, HUDDLE, SPARE CHANGE, RAIN CHECK; in the game since `2026-11-17xt`): should the robots play those too, in place of some of the nine? More kinds of card, and a little stronger (POKE, LUCKY SWING and BULK BUY add damage).
 5. GRAVEL at stage 3 still beats a plain squad that only uses basic attacks about one time in five to ten: a lil harder, or too hard?
 
+## The world: the crystal stone and the cards as programs (2027-01-01; `WORLD.md` §4)
+Six left open there: crystals in The Underground that did not grow on the Crystal; the lamps dimming with a battle; which cards run by themselves and which teach; GLYPH's two elements; why the robots play; the stone's name.
+
 ## What you drag in a battle (build `2026-11-17xn`; `UI-STYLE.md`, What you drag in a battle)
 For the owner on the iPad: does the tile that lights now feel right; is the creature high enough over the finger to be seen; *(answered 2026-12-27: "It should work that way for now": after it is let go it glides home and leaves its glass copy on the hex chosen, as built)*.
 

@@ -141,6 +141,7 @@ Three robots banned from the Crystal's Circuit for the trick they still fight wi
 - **Flavour the game shows:** the ammo, *"Armoury stock, a few years past its date and still good. The sleeve is stamped with a rota nobody kept."*; the creatures, *"Whatever the arena's creatures are made of, it is mostly good steel."*; a rock behind the rubble, *"Scorched on one side where the thermite went through. Something has been scratching at the other."*; *"LEVEL 10: THE EGG SHEDS AND THE FOLLOWER EVOLVES"*.
 
 ## 7. Lore, mysteries, and what is unwritten
+- **What the world runs on** (2027-01-01, **Decided**): the crystal stone that turns light into elements, cards as programs, followers built for the show: `WORLD.md`.
 - **Mysteries kept on purpose:** where everyone went and how long the Crystal has been alone; why Side Quest quit.
 - **The water cycle:** the arena's ooze tanks run violet into the Sewers; the river feeds a toxic ant colony that comes up into the arena; purification cleans it and makes BLOOM, *"clean water makes new life"*.
 - **The game bible's story is unwritten:** `bible.html` §02 says *"Conduit has a setting and a goal but no written story yet"*, with TO BE WRITTEN boxes: who you are, the facility, the Crystal, the followers, the creatures and arena, the goal and ending, names. The Circuit now answers several of them; the bible has not been rewritten.
