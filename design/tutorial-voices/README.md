@@ -13,3 +13,9 @@ The ten, kept as history: drafts on a private listening page; every line and nam
 ## The conversation (round 3, proposed)
 
 The owner, of `duo.py`'s four: "I like what they're saying I just need more inflection in their voices like they're actually having a conversation and being playful with each other". So `script2.py` keeps every line and gives her three short comebacks (the agent's, to approve), and the reading is acted: Pocket TTS (Kyutai, its weights CC-BY-4.0, through `sherpa-onnx`'s releases) records six takes of each line from a lively made-up example (`refs.py`, `pk.py`, `takes.py`), the clearest and liveliest are kept (`pick.py`), and the speakers' own voices perform those takes' timing and melody (`act.py`), put together as a quick exchange in one room (`mix.py`). Order: `ref.py`, `refs.py`, `takes.py 0 1 6`, `pick.py 0 1`, `act.py 0 1`, `mix.py`. No real person's voice is copied: every example is synthetic.
+
+**His voice picked** (the owner, 2027-01-01, of the four: "4"): `bm_george`, the British one. 
+
+## The hosts are two of the game's robots (the owner, 2027-01-01)
+
+"out of office will be the voice of the girl and then [Toasty] will be the voice of the guy": OUT OF OFFICE speaks with `af_sarah`, TOASTY with `bm_george`. **Decided:** who they are, that Toasty swears mildly (hell, a burning inferno), that the introduction has her explain herself and her strategy and ask him his. **Drafted:** every new line (`SCRIPT.md`, `script3.py`, `jokes2.py`). `build3.py` makes the test page: both robots' own bodies (`view3d/hulabot.js`, `view3d/robot.js`) live beside the recording. **Open:** TOASTY is "silent, screen only" in the game by the owner's interview of 2026-12-23 (`docs/FACILITY-CIRCUIT.md` §2.1); whether he speaks there too, or only in the film.
