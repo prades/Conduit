@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
-### Build `2027-01-02m` · branch `claude/zen-cerf-3m8mq5` (over the hot fixes, `2027-01-02l`; not on main, 2027-01-02) · DAMAGE NUMBERS BEFORE YOU PICK AN ATTACK, and battles that opened broken
+### Build `2027-01-02p` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02o`; not on main, 2027-01-02) · DAMAGE NUMBERS BEFORE YOU PICK AN ATTACK, and battles that opened broken
 - **The owner:** "Show damage numbers before I pick an attack" (the play test's F20 and F40, `HOTFIX-SCHEDULE.md`).
 - **On the cards:** each attack card of the creature you picked says about how much it would take, with its energy and the cards on it as they are; of the enemy you picked, KNOCKOUT when it would finish it; else from the least to the most of the enemies it reaches (3–5). No number on an attack that does no damage.
 - **On the enemies:** the part of the health bar that blinks has its number beside it, −3, or KO.
@@ -12,13 +12,19 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Said:** NOT PULLED, and why, when a card's pull moves nobody (F67); END TURN with nothing ordered no longer asks ARE YOU SURE and then refuses (F81). The play test's last findings are in the schedule.
 - A best guess, as the blink is: it cannot know a face-down BLOCK, a miss, or an enemy that moves away first. No rule changes, no save changes, nothing for the robots to match. The look and words are the agent's, **provisional**. `INSTINCT-BATTLES.md`, "The number too"; `js/attackguess.js`.
 
-### Build `2027-01-02l` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2027-01-02i`; to main on the owner's "Push it once the tests pass", 2027-01-02) · HOT FIXES from the novice's play test
+### Build `2027-01-02o` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2027-01-02j`; to main on the owner's "Push it once the tests pass", 2027-01-02) · HOT FIXES from the novice's play test
 - **The owner:** "Go ahead and address his concerns in the project hot fix schedule". The schedule is new: `HOTFIX-SCHEDULE.md`, every finding with what the code did, its fix and test, or the question it leaves the owner.
 - **Broken, fixed:** every close-up of a card or a big play was empty of its creatures in the players' game (the low camera; `view3d/lowcam.js` `eye`); a first win's pack was torn open over the winning blow, before YOU WON (`js/results.js`); JAB's mark outlived its battle and halved that follower's hits in the same round of the next one; DICE CORE stayed LOCKED IN BATTLE after the first battle; a card taken back with UNDO was still read out; a robot tapped from afar did nothing (you walk to it); the PACK's title under the top bar; the sponsor's CHALLENGES over a robot's words.
 - **Said or shown:** SOMEBODY IS IN THE WAY, THAT ONE IS YOURS, THIS BLOCK IS ...'S, +1 ORDER, IT NEEDED 1 ENERGY on a SETUP card that no SETUP came for; the map's room names and a dot for who you are sent to; ACCEPT asks twice; TAP, not PRESS E, on a touch screen.
 - **The tutorial:** its first MOVE always works, the camera keeps still in its lessons, the robot's egg does not rise out of reach, both battles end on YOU WON, the Crystal opens the evolve wheel, six lines changed (`FACILITY-CIRCUIT.md` §0.T).
 - Every new word and number is the agent's, **provisional**. No save changes. The robots: nothing to match, but that they cannot be halved by an old JAB either.
-- **Verified:** `tests/hotfix.js` (new) and the suites it touches before the merge; the full run is going.
+- **Verified:** `tests/hotfix.js` (new); the full run on the branch before BLAZE was merged (216 suites: all but the title screen's, whose page gave no answer with the machine out of memory and which passed alone); after each merge the suites both sides touch, the 3D view's whole. Not tried by hand on an iPad.
+
+### Build `2027-01-02j` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-02i`; on main on the owner's "Push", 2027-01-02) · AN UPDATE IS READY
+- **The owner:** "I already have a PWA it would be great if it had the ability to show when an update is available to download".
+- **Done:** the running game learns that a newer build is out (a tiny file the bundler makes, `dist/build.json`, asked for a little after the start, when the page comes back into view, and every 10 minutes) and shows a small glass plate, UPDATE AVAILABLE / TAP TO UPDATE; a tap saves the game and loads the page again. Hidden in a battle. Only over the web. `WEBSITE.md` §5; `js/updatecheck.js`.
+- **The times and the words are the agent's, PROVISIONAL.** No service worker, no manifest, no offline play: not asked for.
+- **Verified:** `tests/updatecheck.js` (10), `tests/bundle.js`, a real browser over a local server. **The full run before the push** (the merged, stamped build, nothing beside it: 217 suites, 28.4 min): all passing. **Not verified:** on an iPad from the home screen; over the live site.
 
 ### Build `2027-01-02i` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02h`; to main on the owner's "Push", 2027-01-02) · BLAZE
 - **The owner:** of three bodies "How about 2 but lean into the dune buggy vibe", and of the buggy "Thats him make him be doing laps in the arena".

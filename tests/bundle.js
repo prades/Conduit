@@ -32,6 +32,10 @@ check('dist/conduit.js and play.html are what tools/bundle.js makes from game.ht
     ok(rd('dist/conduit.js') === made.js, 'dist/conduit.js is stale: node tools/bundle.js'); ok(rd('play.html') === made.play, 'play.html is stale: node tools/bundle.js');
     same(made.build, (rd('js/config.js').match(/const BUILD_VERSION = "([^"]+)"/) || [])[1], 'the build it names');
 });
+check('dist/build.json names the build, for the running game to learn a newer one is out (js/updatecheck.js): made by the bundler, so by every stamp', () => {
+    ok(fs.existsSync(path.join(ROOT, 'dist/build.json')), 'dist/build.json is missing: node tools/bundle.js'); same(rd('dist/build.json'), made.note, 'dist/build.json is stale: node tools/bundle.js');
+    same(JSON.parse(rd('dist/build.json')).build, made.build, 'the build it names'); ok(rd('dist/build.json').length < 64, 'it is not tiny');
+});
 
 group('THE PAGE (play.html)');
 check('play.html loads the one file and then js/init.js, with the boot check between them as in game.html, and says it is made, not written', () => {
