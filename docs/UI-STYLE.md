@@ -968,6 +968,13 @@ The owner, 2027-01-01: "easier to understand who is going first in the battle an
 ### The ice over the bank (**Implemented**, build `2027-01-01x`; `js/freeze.js`; `CARD-REDESIGN.md` §6.5a)
 An ICE creature's own ability, seen where it happens: a slot over the bank joined to the ICE energy that would hold the card, a card frosting over in hand as it nears, then standing in its block of ice (`../img/fx/iceblock.png`, baked by `../design/ui/element-materials/bake-ice.js`). FREEZE takes SPEED's place on the tile of each creature that can still do it. The energy that holds a card stands bigger in the bank. The first of the eleven elements' own dynamics on the screen; the rest: below. Checked at 1180 by 820 and 1024 by 768; **not tried on a real iPad**.
 
+### TEAMWORK on the battle screen (**Implemented**, build `2027-01-02k`; `js/teamworkseen.js`; the rules: `CARD-REDESIGN.md` §5.1)
+- **The tab** (the owner, 2027-01-02, by question box: "A: on the card itself"): a card that would earn its company's bonus right now glows in that company's colour and wears the bonus's name on a tab at its top edge, in the company's letters, with its logo. No other card, and no counter.
+- **The flash** ("Logo and slogan"): on a 4th card, a banner from edge to edge, 1.25 s, the game still under it.
+- **The warning** ("When it's one card away"): the company's logo and 1 CARD AWAY at the left of a robot's tiles.
+- **The agent's, provisional:** the colours (each company's own cards'), the sizes and times, the second row of tabs in a full hand.
+- **Tests:** `tests/teamwork.js`, at 1180 by 820 and 1024 by 768; **not tried on a real iPad**.
+
 ### Each element on the battle screen (**Implemented**, build `2027-01-01y`; `js/elementseen.js`, `view3d/elementmarks.js`)
 **The owner:** "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI" (2027-01-01). Of the second drafts (`../design/ui/element-materials/6-the-other-ten.jpg`), by question box the same day: **"Yes, on every tile"** (the tag), **"Only when it can happen"** (everything else), **"Build all ten"**, and the robots' side **"Yes, the same"**. **No rule changed**: how each element earns its 1 energy is `INSTINCT-BATTLES.md` §9.53, FREEZE is `CARD-REDESIGN.md` §6.5a.
 

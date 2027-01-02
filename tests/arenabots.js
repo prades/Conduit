@@ -31,7 +31,7 @@ async function boot(search, store, seed) {   // (seed: its dice fixed from the f
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     run(`CIRCUIT_DECK88.on = false;   /* (their OWN decks here; till the tournament they play DOUBLE EIGHT's: tests/deck88.js, and the stages' row below) */
-        gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); canvas.width = 1280; canvas.height = 860; innerWidth = 1100; CARD_BATTLE.on = true; CARD_BATTLE.force3d = true;
+        gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); storyState().blazeAt = storyState().formAt = 1; /* (BLAZE cuts in on no pack here: tests/blaze.js) */ canvas.width = 1280; canvas.height = 860; innerWidth = 1100; CARD_BATTLE.on = true; CARD_BATTLE.force3d = true;
         globalThis.__tick = function (n) { for (let i = 0; i < n; i++) { frame++; facilityTutorialTick(); } };
         globalThis.__at = function (s) { player.x = player.targetX = player.visualX = s[0]; player.y = player.targetY = player.visualY = s[1]; player.fpPath = null; };
         globalThis.__bot = function (id) { return circuitRobots().find(q => q.id === id); };

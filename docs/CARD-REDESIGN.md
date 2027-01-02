@@ -123,7 +123,7 @@ METAL and LIGHT have no followers yet: left out.
 The companies' effects and challenges (§5) first, the owner's pick; then the cards, one element at a time, each approved by the owner before it is built.
 
 ## 5. The companies: effects on their cards, and challenges
-### 5.1 On the cards: TEAMWORK, several of one company's cards in the same battle (**Designed**; decided 2026-12-26, gone over again 2027-01-02, both by question boxes; nothing built)
+### 5.1 On the cards: TEAMWORK, several of one company's cards in the same battle (**Implemented**, build `2027-01-02k`, branch `claude/friendly-thompson-w581x0`; decided 2026-12-26, gone over again 2027-01-02, both by question boxes)
 **The owner, 2027-01-02** ("Interview me on the company teamwork bonuses"), each answer picked from the agent's options unless quoted as the owner's own words:
 - **Every company counts by itself** ("Every company"; passed over: only your deck's sponsor). The count is the squad's, over the whole battle. Nothing to set up.
 - **The 2nd card gives a small bonus, the 4th a big one, once a battle** ("2nd and 4th"; passed over: 2nd and 3rd, 3rd and 5th).
@@ -144,8 +144,41 @@ The companies' effects and challenges (§5) first, the owner's pick; then the ca
 - **The moment:** the company's logo and slogan flash across the field for about a second, "like a tiny commercial", then the effect ("Logo and slogan"; passed over: the effect alone, a full cutaway).
 - **The robots earn them too**, by the same code and rules (the standing rule). **The warning:** the company's logo shows on the robot's side once it has played 3 of its cards ("When it's one card away"; passed over: its count always, no warning).
 - **Passed over, 2027-01-02:** GRUDGE HEAVY's FULL SWING (the squad's attacks hit beside their targets for the round); KELVIN+CROSS's FINAL NOTICE (every enemy under a fifth of its health knocked out); MOTHERWALL's wall where you tap, or a shield for everyone; MOREWATT!'s 3 energy at once; HONEYBANE healing your squad too; ELSEWHERE sending the closest enemy; NEWPEAK's FRESH PACK.
-- **The agent's, to confirm or measure:** SHOCKWAVE's damage; whether MOREWATT!'s second creature gets a TEAM or RESONANCE card's copy (it cannot; the bonus then waits for the next card that can); what the small bonuses do when the 2nd card is a kind they cannot touch (a MOTHERWALL RESONANCE, a HONEYBANE card with neither poison nor healing); which creature a TEAM card's bonus is measured from; a vanished follower and an attack over an area; which statuses NEWPEAK's may be; the names SHOCKWAVE, LOCKED ON, MAY INCLUDE... and COUPON; that an UNDO takes the count back.
-- **Open:** how your own count is seen (drafts with pictures first); GLYPH has energy cards alone, so it has none.
+- **The agent's, when it was designed** (answered by what is built, below)**:** SHOCKWAVE's damage; whether MOREWATT!'s second creature gets a TEAM or RESONANCE card's copy (it cannot; the bonus then waits for the next card that can); what the small bonuses do when the 2nd card is a kind they cannot touch (a MOTHERWALL RESONANCE, a HONEYBANE card with neither poison nor healing); which creature a TEAM card's bonus is measured from; a vanished follower and an attack over an area; which statuses NEWPEAK's may be; the names SHOCKWAVE, LOCKED ON, MAY INCLUDE... and COUPON; that an UNDO takes the count back.
+- **GLYPH** has energy cards alone, so it has none.
+- **Your own count is seen on the card itself** (the owner, 2027-01-02, by question box, of pictures: "A: on the card itself (Recommended)"; passed over: B, counters beside your tile; both). Only a card that would earn a bonus right now lights up, the bonus's name on a company-styled tab at its top edge. Nothing else counts them for you.
+- **Built** (the owner, by question box: "Yes, build it (Recommended)").
+
+**As built** (`js/teamwork.js` the rules, `js/teamworkseen.js` the screen; both sides by the same code; `tests/teamwork.js`). `TEAMWORK.on = false` is the game without it.
+- **Where:** card battles played with a deck on the battle screen. Not in the tutorial's taught matches.
+- **The agent's readings, provisional:**
+  - A card that cannot carry the small bonus (a TEAM or RESONANCE card; for HONEYBANE one with neither poison nor healing) still counts, and leaves the bonus to the next that can. The same for a big one with nothing to act on: no enemy within 2 hexes for SHOCKWAVE, only one enemy standing for ELSEWHERE.
+  - A TEAM card's big bonus is measured from whichever of your creatures it does the most for.
+  - MOREWATT!'s copy does not spend the second creature's turn; FIELD RIG and SHORT FUSE are not copied.
+  - ELSEWHERE: the one sent away misses one turn. Sent before its turn, it is back as the next round begins; sent after it, the round after. Left alone by the others, it is back at once. A creature that vanished can still be caught by an attack over an area.
+  - An enemy one of yours is already set to strike takes SHOCKWAVE's damage and keeps its place, so your plan still works.
+  - A card taken back takes its bonus and its log line with it. Once a bonus has done what cannot be undone (SHOCKWAVE, a wall, one sent away, poison, a random status), that company's cards played so far stay played.
+  - NEWPEAK's statuses: POISONED, BURNING, SOAKED, SHREDDED, BLINDED, SLOWED, GLITCHED. Never STUNNED.
+- **The agent's numbers, provisional:** SHOCKWAVE does about one basic hit of that creature's (three quarters of it, Crushing); thrown against something, half a basic hit; the friend beside a MOTHERWALL guard takes half; each hex of the wall has 12 health; the flash stands 1.25 s, the game still under it.
+- **The names on the tabs, the agent's:** KNOCKBACK, COVERS A FRIEND, WALL GOES UP, WORKS ON TWO, ALL COST 1 LESS, CAN'T MISS, +1 ROUND, POISON SPREADS, VANISHES, SENT AWAY.
+- **The tabs never hide each other:** two rows when a full hand would cover one; the sets' names rise with them. In the side stack a tab stands at the card's left, beside an element's.
+- **A first-time tip** says what TEAMWORK is, with a clip (`../video/tips/team2.mp4`), and it is a topic in HOW TO PLAY (the agent's, in the way of the other tips).
+- **The robots** earn them as they show their cards, get no coupon, and do not choose cards for it (`FACILITY-CIRCUIT.md` §4).
+
+**Practice battles** (2027-01-02, the agent's: 160 a row, your deck five cards of one company, three copies of each; the same battles with your bonuses on and off, the robot's off in both). A difference of ten in a hundred or less can be chance:
+
+| Company | Wins without | Wins with | Battles with the 2nd | with the 4th |
+|---|---|---|---|---|
+| GRUDGE HEAVY | 51% | 51% | 144 | 109 |
+| MOTHERWALL | 43% | 40% | 156 | 146 |
+| MOREWATT! | 64% | 71% | 158 | 149 |
+| KELVIN+CROSS | 52% | 47% | 141 | 115 |
+| HONEYBANE | 47% | 45% | 106 | 131 |
+| ELSEWHERE | 46% | 49% | 121 | 74 |
+| NEWPEAK | 35% | 43% | 130 | 89 |
+| DOUBLE EIGHT | 63% | 59% | 0 | 158 |
+
+Every difference is within chance, MOTHERWALL's and KELVIN+CROSS's small losses too (the practice player does not plan round its own wall). So no company's bonuses decide a battle by themselves, and no number was changed after it. MOREWATT!'s cards were already the strongest to play this way.
 
 **Superseded 2027-01-02:** the table of 2026-12-26, where it differs: GRUDGE HEAVY's 4th "the attack also hits every enemy beside its target"; MOTHERWALL's 4th "you place a wall"; KELVIN+CROSS's 2nd "the attack cannot miss or be blocked" (one attack) and 4th "an enemy that hit leaves under a fifth of its health is knocked out"; the 10% for every card. Its *To settle* is answered: the last enemy standing is never sent.
 

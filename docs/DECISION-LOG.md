@@ -16,7 +16,10 @@ This is the index for significant approved design and technical decisions. Detai
 - **Context:** decided in outline 2026-12-26 and never built; offered again, the owner: "Interview me on the company teamwork bonuses".
 - **Decided:** every company counts by itself, over the whole battle; a small bonus at the 2nd card, a big one at the 4th, by itself and once a battle; no big bonus needs an attack (the owner: "I'm sure you can make big bonuses that aren't attacked. Are you kidding me?"); 10% more damage and healing from the 2nd card on; the bonuses of eight companies (GRUDGE HEAVY's SHOCKWAVE, KELVIN+CROSS's LOCKED ON, NEWPEAK's MAY INCLUDE... and DOUBLE EIGHT's COUPON are new); the logo and slogan for a second when a big one goes off; the robots have them too, with a warning when one is a card away.
 - **Supersedes:** the parts of 2026-12-26's table named in `CARD-REDESIGN.md` §5.1.
-- **Status:** designed, nothing built. How your own count is seen: drafts with pictures first. `CARD-REDESIGN.md` §5.1.
+- **How your own count is seen** (by question box, of pictures): "A: on the card itself (Recommended)". Passed over: counters beside your tile; both.
+- **Build it:** "Yes, build it (Recommended)".
+- **The agent's, provisional:** every number, the tabs' names, and the readings listed in `CARD-REDESIGN.md` §5.1.
+- **Status:** implemented in build `2027-01-02k` on the branch; not on main. `CARD-REDESIGN.md` §5.1.
 
 ### 2027-01-02 — Thirteen cards: blocks that turn a hit into energy, and combo pieces for three companies
 - **Context:** the agent's drafts of the two card answers of 2027-01-01 ("Turn it into energy", "Clever combo pieces"), shown as cards and asked about by question box after "Interview me and sell me on each of these ideas".
@@ -31,7 +34,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decided:** BLAZE is an overheating gaming PC with a flame face who burns rubber; he was the Crystal's favorite before you, told only by an old poster; he does laps in the arena (first: parks at THE BOARD; replaced the same day); he fights only from the Beginner tournament on, with ELECTRO SKINK, EMBER HOOD and THERMITE BURROWER, burning his own cards for early damage until he runs out; beaten, he overheats, reboots calm and hands you his own card (burn your whole hand, one attack harder for each); after it a rival who respects you. His two changed lines approved.
 - **Context:** stage S2 of the quest line (`QUEST-LINE.md` §4), the Beginner tournament.
 - **His body:** a dune buggy ("How about 2 but lean into the dune buggy vibe", "Thats him"). **His card: PEDAL DOWN.**
-- **Status:** Designed in part; drawn and approved; nothing built. Every answer and what was passed over: `FACILITY-CIRCUIT.md` §0, BLAZE, the interview.
+- **Status:** Designed in part; drawn and approved; his body, laps, two scenes and poster implemented in build `2027-01-02i` (on its branch), his battle not. Every answer and what was passed over: `FACILITY-CIRCUIT.md` §0, BLAZE, the interview.
 
 ### 2027-01-02 — Nobody signs THE BOARD
 - **Decided:** the owner, of the board live in `2027-01-02a`: "I don't wanna have it to where you draw your name". No pad, no line for your name, no step for it, nothing of it saved. The fourth WIN ends Chapter 1.

@@ -28,6 +28,7 @@ function same(a, b, m) { a = JSON.stringify(a); b = JSON.stringify(b); if (a !==
         globalThis.__new = (at, story, lg, su) => { dialogueClear(); boardClose(); __win([]); _fp.quests.story = Object.assign(QUEST_FRESH.story(), story || {}); _fp.quests.league = Object.assign(QUEST_FRESH.league(), lg || {}); _fp.quests.suds = Object.assign(QUEST_FRESH.suds(), su || {}); _lgCrowd(false); leagueReset(); storyReset(); _bdv = null; _mp.egg = null; if (typeof _mpOff === 'function') _mpOff(); __at(at[0], at[1]); _ct.beat = null; };
         globalThis.__obj = () => { const o = objectiveCurrent(); return o && [o.title, o.body, o.hint]; }; globalThis.__qb = () => questBoxSections().map(s => s.title + ': ' + s.steps.map(q => q.mark + q.text).join(', '));`);
     if (!J(`typeof storyTick === 'function' && storyOn() && undergroundOn()`)) { console.log('  FAIL the harness'); process.exit(1); }
+    run('blazeBoardDue = blazePackDue = () => false;');   // (BLAZE's two scenes, and his step: tests/blaze.js)
     const FOUR = ['carrier_core', 'carrier_toxic', 'carrier_electric', 'carrier_flux'];
 
     group('WHEN');
