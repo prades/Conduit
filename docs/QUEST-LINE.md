@@ -73,12 +73,12 @@
 
 | # | Step | State |
 |---|---|---|
-| 3.1 | **Match 1:** a Carrier you have beaten, who has been practising | **Idea**; the fight **Built** |
+| 3.1 | **Match 1: TOASTY,** the same but stronger, three followers | **Decided** (2027-01-02); the fight **Built** |
 | 3.2 | **Match 2: BLAZE.** "I'll see you in the bracket, and I won't go easy." | **Decided** that Blaze is in the bracket; **how he fights, his squad, his card and his reboot Decided** (2027-01-02, `FACILITY-CIRCUIT.md` §0); his body **Built**, his battle not |
-| 3.3 | **The final: the Beginner champion,** a champion cube | **Decided** that one guards each level; who it is: open, an interview |
+| 3.3 | **The final: PROMO,** the Beginner champion, a bored, sold-out, store-brand little robot that plays for a new sponsor every two rounds | **Decided** (2027-01-02, `FACILITY-CIRCUIT.md` §0, PROMO); not drawn or built |
 | 3.4 | **You win the Beginner.** From that night the robots stop using DOUBLE EIGHT's cheap cards and play their own | Their two decks are **Built**; that this win is the moment, **Decided** (2027-01-01); built with the tournament, S2: until then they come off as today, after the four are beaten three times each |
 
-**Lose a match:** you try that match again, not the whole thing *(Idea)*.
+**Lose a match:** you start over from match 1 (**Decided**, 2027-01-02; the agent's idea was that match again). **Where:** the arena, turned by its lamps into a floating asteroid, a beach at dusk and a stadium (**Decided**; `FACILITY-CIRCUIT.md` §0, THE BEGINNER TOURNAMENT).
 
 ### CHAPTER 4 · THE LADDER *(downstairs, the league)*
 **You want:** the top of the league's ladder (**Decided**). The crowd grows with every rung (**Decided**).
@@ -170,9 +170,9 @@ Short, small words, one thing at a time (the owner's rule for the tutorial, 2026
 4. **The top of the league's ladder:** Side Quest, or somebody else.
 5. ~~The board: its look, its spot, how you sign it, Chapter 2's name~~ **Answered:** the flip board; the north wall by the west pool; nobody signs it (2027-01-02); THE LOUDER SHOW.
 6. ~~Blaze's two changed lines (§5)~~ **Answered (2027-01-02):** yes, both.
-7. **What lets you into the Expert tournament.** It comes after you have won a class, but class cards do not work upstairs and nobody up there knows about them. The draft: winning the Beginner opens it, and without the clean cards you cannot win it.
-8. **The Beginner champion, SURGE's look, the gang boss:** an interview each, when their stage comes. ~~Blaze~~ **answered 2027-01-02**: an overheating gaming PC with a flame face who burns rubber, burns his own cards, and was the Crystal's favorite before you.
-9. **The champion's prize.**
+7. ~~What lets you into the Expert tournament~~ **Answered (2027-01-02):** winning the Beginner opens it, and it is too hard without the clean cards. *The question was:* It comes after you have won a class, but class cards do not work upstairs and nobody up there knows about them. The draft: winning the Beginner opens it, and without the clean cards you cannot win it.
+8. **SURGE's look, the gang boss:** an interview each, when their stage comes. ~~The Beginner champion~~ **answered 2027-01-02**: PROMO. ~~Blaze~~ **answered 2027-01-02**: an overheating gaming PC with a flame face who burns rubber, burns his own cards, and was the Crystal's favorite before you.
+9. ~~The champion's prize~~ **Answered for the Beginner (2027-01-02):** a sponsor deal and a pack from every company. The Expert's and the final's: open.
 
 ## 7. Stage S1 as built (build `2027-01-02a`; nobody signs the board since `2027-01-02g`)
 **Files:** `js/story.js` (the chapters, what there is to do now, what the Crystal says), `js/flipboard.js` (the board's face, its close-up), `view3d/flipboard.js` and `design/props/models/flipboard.js` (the board on the wall), the map's `hx_board` and `st_board` (`design/maps/hex-ground-floor/furnishing.py`). **Test:** `tests/story.js`.
@@ -196,6 +196,7 @@ Short, small words, one thing at a time (the owner's rule for the tutorial, 2026
 **Also fixed:** a black sliver that flickered in the Main Hallway's north wall beside the west pool (a wall's dark outer face in front of its light one; `design/style-evolution/live/floor.js`).
 
 ## History
+- 2027-01-02: PROMO, the Beginner champion, and the tournament's shape, by interview.
 - 2027-01-02: BLAZE, his laps and his two scenes built (1.3, 1.4).
 - 2027-01-02: BLAZE interviewed (`FACILITY-CIRCUIT.md` §0).
 - 2027-01-02: nobody signs the board (§7), on the owner's word.
