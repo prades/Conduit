@@ -16,9 +16,8 @@ const R0=rnd(5);
 const T={
  front:[900,1890,()=>`<defs>${grad('g1',['#ffcf5c','#ff8a4a','#f0487e','#7a2a8c','#3a1458'])}</defs><rect width="900" height="1890" fill="url(#g1)"/><circle cx="600" cy="640" r="230" fill="#fff1b8"/><circle cx="600" cy="640" r="290" fill="#fff1b8" opacity=".25"/><path d="M0 520L300 500L520 540L900 510L900 600L0 620Z" fill="#ff8f6a" opacity=".55"/>`
   +`<g transform="translate(0 420)">${city(R0,0,900,760,210,'#a0407c')}${city(R0,0,900,790,120,'#6a2470','#ffd089')}</g><rect y="1200" width="900" height="700" fill="#4a1858"/>`+palm(110,1260,1.9,-1,'#2c0e3c')+palm(820,1290,1.6,1,'#2c0e3c')
-  +`<g transform="translate(-96 520) scale(1.02)">${fig(manT({sh:1,pick:-4,tail:-200}),1,'#ffd27a','#3a1060')}</g>`
   +`<path d="M0 1560L900 1440L900 1890L0 1890Z" fill="#ffc93a"/><path d="M0 1560L900 1440L900 1470L0 1590Z" fill="${K}"/>`
-  +lit(`<g transform="translate(690 1560) rotate(14) scale(1.5)">${can(0,0,1,0)}</g>`,2,'#fff6c8','#5a1a08')
+  +lit(`<g transform="translate(470 1010) rotate(12) scale(3.1)">${can(0,0,1,0)}</g>`,2,'#fff6c8','#5a1a08')
   +lett('HITS',40,1730,150,'#fff','#f0487e',-7,'start')+lett('HARD!',40,1868,150,'#fff','#f0487e',-7,'start')
   +lett('RE-FRESH',462,196,112,'#fff','#19c2c9',-4)+`<g font-family="Mich" font-size="34" fill="#fff" text-anchor="middle" letter-spacing="14"><text x="450" y="290">ICE COLD SODA</text></g>`],
  side:[760,1800,()=>`<rect width="760" height="1800" fill="#c4302b"/><path d="M-40 1500L800 300L800 640L-40 1840Z" fill="#e9dfc6"/><path d="M-40 1420L800 220L800 262L-40 1462Z" fill="#ffc93a"/><path d="M-40 1878L800 678L800 720L-40 1920Z" fill="#19c2c9"/>`

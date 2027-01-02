@@ -5,7 +5,7 @@ import sys; sys.dont_write_bytecode = True
 import bpy, math, argparse, random, os
 import numpy as np
 from mathutils import Vector
-A = argparse.ArgumentParser(); A.add_argument('out'); A.add_argument('--w', type=int, default=1280); A.add_argument('--h', type=int, default=800); A.add_argument('--s', type=int, default=64); A.add_argument('--cam', default='rac'); A.add_argument('--th', type=int, default=4)
+A = argparse.ArgumentParser(); A.add_argument('out'); A.add_argument('--w', type=int, default=1280); A.add_argument('--h', type=int, default=800); A.add_argument('--s', type=int, default=64); A.add_argument('--cam', default='stand'); A.add_argument('--th', type=int, default=4)
 a = A.parse_args(); HERE = os.path.dirname(os.path.abspath(__file__)); TEX = HERE + '/tex/'
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; rnd = random.Random(5); pi = math.pi; rad = math.radians
 def lin(h, k=1): h = h.lstrip('#'); return tuple(k * ((c / 12.92) if c <= .04045 else ((c + .055) / 1.055) ** 2.4) for c in (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))) + (1,)
@@ -132,50 +132,74 @@ me = bpy.data.meshes.new('palm'); me.from_pydata(V, [], F); me.materials.append(
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.42, .66, 1, 1); bg.inputs[1].default_value = 1.15
 
 
-# ── the raccoon: his nose to +x, 0.75 long with his tail, built of rounded lumps melted into one skin, then fur ──
-def raccoon(par):
-    P = []
-    PV = np.array((.27, 0, .235), 'f4'); cy, sy = math.cos(HY), math.sin(HY)
-    def turn(p, k=1): p = np.asarray(p, 'f4') - PV; q = np.stack([p[..., 0] * cy - k * p[..., 1] * sy, k * p[..., 0] * sy + p[..., 1] * cy, p[..., 2]], -1); return q + PV     # his head turned on his neck (k=-1: back again)
-    def E(c, r, rot=(0, 0, 0), hd=0):
-        if hd: c = tuple(turn(c)); rot = (rot[0], rot[1], rot[2] + HY)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=14, radius=1, location=c, rotation=rot); o = bpy.context.object; o.scale = r; P.append(o)
-    E((-.15, 0, .255), (.165, .145, .155)); E((.02, 0, .245), (.19, .14, .15)); E((.17, 0, .21), (.135, .12, .125)); E((.27, 0, .23), (.09, .085, .09))
-    E((.36, 0, .25), (.092, .098, .082), hd=1); E((.462, 0, .226), (.07, .036, .032), (0, rad(8), 0), 1); E((.40, 0, .215), (.06, .058, .04), hd=1)
+# ── the raccoon: his nose to +x, 0.75 long with his tail, built of rounded lumps melted into one skin, then fur; his body, head, legs and tail placed by the pose ──
+from mathutils import Matrix, Euler
+HP0 = Vector((-.15, 0, .255)); PV = Vector((.27, 0, .235))      # his hips and the root of his neck as he stands
+def legs_stand(s, fx=0, hx=0):
+    return ([((.185 + fx * .3, s * .078, .17), (.042,) * 3, 'lu'), ((.19 + fx * .7, s * .078, .11), (.034,) * 3, 'lm'), ((.197 + fx, s * .078, .055), (.03, .03, .04), 'll'), ((-.13 + hx * .3, s * .10, .18), (.09, .06, .11), 'lu'), ((-.135 + hx * .8, s * .105, .08), (.036, .034, .06), 'lm')],
+            [((.215 + fx, s * .08, .02), 0, 0, False), ((-.10 + hx, s * .105, .02), 0, 0, True)])
+def legs_sit(s):
+    return ([((.13, s * .075, .36), (.04,) * 3, 'lu'), ((.17, s * .07, .31), (.033,) * 3, 'lm'), ((.2, s * .065, .27), (.03,) * 3, 'll'), ((-.06, s * .12, .11), (.1, .06, .09), 'lu')], [((.228, s * .06, .243), 0, -45, False), ((.06, s * .125, .02), s * 12, 0, True)])
+def legs_tall(s):
+    return ([((.14, s * .07, .58), (.04,) * 3, 'lu'), ((.2, s * .065, .62), (.033,) * 3, 'lm'), ((.26, s * .06, .66), (.03,) * 3, 'll'), ((-.02, s * .09, .2), (.07, .055, .1), 'lu'), ((-.02, s * .095, .09), (.035, .033, .06), 'lm')], [((.298, s * .06, .692), 0, 55, False), ((.02, s * .095, .02), s * 10, 0, True)])
+def legs_drink(s):      # on his break: one paw holds his can by his chin, the other is out, making his point
+    hind = [((-.06, s * .12, .11), (.1, .06, .09), 'lu')]; hf = ((.06, s * .125, .02), s * 12, 0, True)
+    if s > 0: return (hind + [((.17, .085, .36), (.04,) * 3, 'lu'), ((.21, .095, .352), (.033,) * 3, 'lm'), ((.252, .112, .336), (.03,) * 3, 'll')], [((.287, .124, .33), 0, 64, False), hf])
+    return (hind + [((.14, -.082, .37), (.04,) * 3, 'lu'), ((.185, -.105, .357), (.033,) * 3, 'lm'), ((.23, -.135, .345), (.03,) * 3, 'll')], [((.262, -.158, .338), -35, 14, False), hf])
+POSES = {
+    'drink': dict(BP=62, hip=(-.12, 0, .15), HY=14, HP=4, legs=legs_drink, held=((.316, .128, .398), -20), tail=[(-.25, 0, .09), (-.31, .06, .065), (-.34, .14, .058), (-.33, .22, .056), (-.29, .29, .056), (-.23, .34, .056)], at=((.12, -.8, 0), -90), cam=((.78, -3.0, .45), (.12, -.88, .33), 55, 4)),
+    'stand': dict(BP=0, hip=(-.15, 0, .255), HY=34, HP=0, legs=lambda s: legs_stand(s), tail=[(-.29, 0, .27), (-.36, 0, .245), (-.43, .012, .21), (-.50, .025, .18), (-.565, .03, .165), (-.625, .03, .165)], at=((.95, -1.3, 0), -160), cam=((.42, -3.15, .36), (.98, -1.3, .2), 56, 4)),
+    'face': dict(BP=0, hip=(-.15, 0, .255), HY=34, HP=4, legs=lambda s: legs_stand(s), tail=[(-.29, 0, .27), (-.36, 0, .245), (-.43, .012, .21), (-.50, .025, .18), (-.565, .03, .165), (-.625, .03, .165)], at=((.95, -1.3, 0), -160), cam=((.2, -2.3, .3), (.6, -1.45, .25), 85, 5.6)),
+    'walk': dict(BP=0, hip=(-.15, 0, .255), HY=24, HP=6, can=1, legs=lambda s: legs_stand(s, .055 * s, -.05 * s), tail=[(-.29, 0, .28), (-.36, 0, .275), (-.43, 0, .27), (-.50, .01, .27), (-.565, .02, .28), (-.625, .03, .3)], at=((.2, -1.45, 0), -165), cam=((-.75, -3.5, .34), (.1, -1.47, .2), 56, 4)),
+    'sit': dict(BP=62, hip=(-.12, 0, .15), HY=38, HP=2, legs=legs_sit, tail=[(-.25, 0, .09), (-.33, .04, .065), (-.40, .10, .058), (-.44, .18, .056), (-.45, .26, .056), (-.43, .33, .056)], at=((.9, -1.25, 0), -150), cam=((.35, -2.9, .42), (.84, -1.28, .3), 52, 4)),
+    'tall': dict(BP=78, hip=(-.02, 0, .26), HY=-76, HP=8, legs=legs_tall, tail=[(-.12, 0, .2), (-.2, 0, .12), (-.28, .02, .075), (-.36, .05, .058), (-.44, .07, .056), (-.5, .08, .06)], at=((.31, -.80, 0), 90), cam=((2.45, -1.75, .62), (.36, -.68, .5), 50, 5.6))}
+def raccoon(par, Q):
+    Mb = Euler((0, -rad(Q['BP']), 0)).to_matrix(); Ob = Vector(Q['hip']); bp = lambda p: Ob + Mb @ (Vector(p) - HP0)
+    Mh = Euler((0, -rad(Q['HP']), rad(Q['HY']))).to_matrix(); Oh = bp(PV); hq = lambda p: Oh + Mh @ (Vector(p) - PV); I3 = Matrix.Identity(3)
+    P, LU = [], []
+    def E(c, r, M=I3, cat='b'): bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=14, radius=1, location=tuple(c), rotation=tuple(M.to_euler())); o = bpy.context.object; o.scale = r; P.append(o); LU.append((np.array(c, 'f4'), np.array(M, 'f4'), np.array(r, 'f4'), cat))
+    for c, r in (((-.15, 0, .255), (.165, .145, .155)), ((-.02, 0, .25), (.17, .143, .152)), ((.1, 0, .23), (.16, .132, .14)), ((.19, 0, .215), (.125, .115, .12)), ((.27, 0, .23), (.09, .085, .09))): E(bp(c), r, Mb)
+    E(hq((.36, 0, .25)), (.092, .098, .082), Mh, 'h'); E(hq((.462, 0, .226)), (.07, .036, .032), Mh @ Euler((0, rad(8), 0)).to_matrix(), 'h'); E(hq((.40, 0, .215)), (.06, .058, .04), Mh, 'h')
+    toe, _ = mat('toe', '#241f1d', .55); claw, _ = mat('claw', '#0d0b0a', .3)
     for s in (-1, 1):
-        E((.352, s * .085, .222), (.055, .045, .05), hd=1); E((.328, s * .074, .332), (.016, .03, .04), (rad(-s * 16), 0, 0), 1)
-        for z, r in ((.17, .042), (.11, .034), (.055, .03)): E((.185 + (.17 - z) * .1, s * .078, z), (r, r, r * 1.3))
-        E((.215, s * .08, .02), (.048, .032, .02))
-        E((-.13, s * .10, .18), (.09, .06, .11)); E((-.135, s * .105, .08), (.036, .034, .06)); E((-.10, s * .105, .02), (.065, .033, .02))
-    TL = [(-.29, 0, .27), (-.36, 0, .245), (-.43, .012, .21), (-.50, .025, .18), (-.565, .03, .165), (-.625, .03, .165)]
-    for i, c in enumerate(TL): r = (.062, .06, .058, .054, .048, .036)[i]; E(c, (r * 1.15, r, r))
+        E(hq((.352, s * .085, .222)), (.055, .045, .05), Mh, 'h'); E(hq((.328, s * .074, .334)), (.015, .03, .042), Mh @ Euler((rad(-s * 16), 0, 0)).to_matrix(), 'h')
+        lumps, feet = Q['legs'](s)
+        for c, r, cat in lumps: E(c, r, I3, cat)
+        for c, yaw, pitch, hind in feet:      # a foot: a pad and five dark toes, each with a claw
+            M = Euler((0, -rad(pitch), rad(yaw))).to_matrix(); ln = .06 if hind else .044; E(c, (ln, .031, .019), M, 'f')
+            for k in range(-2, 3):
+                Mk = M @ Euler((0, 0, rad(k * (8 if hind else 13)))).to_matrix(); tc = Vector(c) + M @ Vector((ln * .72, k * (.0112 if hind else .0105), -.004)) + Mk @ Vector((.013 - abs(k) * .002, 0, 0))
+                ball((.0125, .0058, .0054), tuple(tc), toe, par, tuple(Mk.to_euler()), 16); ball((.0036, .0015, .0018), tuple(tc + Mk @ Vector((.0135, 0, -.0022))), claw, par, tuple(Mk.to_euler()), 10)
+    TL = Q['tail']
+    for i, c in enumerate(TL): r = (.062, .06, .058, .054, .048, .036)[i]; E(c, (r * 1.15, r, r), I3, 't')
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in P]; bpy.context.view_layer.objects.active = P[0]; bpy.ops.object.join(); o = bpy.context.object; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    m = o.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = .0065; sm = o.modifiers.new('s', 'SMOOTH'); sm.factor = 1; sm.iterations = 9
+    m = o.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = .0065; sm = o.modifiers.new('s', 'SMOOTH'); sm.factor = 1; sm.iterations = 12
     me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); R = link(bpy.data.objects.new('raccoon', me), par); smooth(R)
-    n = len(me.vertices); co = np.empty(n * 3, 'f4'); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); x, y, z = co.T; ay = np.abs(y)
-    ch = turn(co, -1); xh, yh, zh = ch.T; ayh = np.abs(yh)
-    def blob(c, r): d = np.sqrt((((ch - np.array(c, 'f4')) / np.array(r, 'f4')) ** 2).sum(1)); return np.clip((1.12 - d) / .28, 0, 1)
-    def both(c, r): return np.maximum(blob(c, r), blob((c[0], -c[1], c[2]), r))
+    n = len(me.vertices); co = np.empty(n * 3, 'f4'); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+    # which lump each point of his skin belongs to, softly
+    W = np.stack([np.exp(-3 * ((((co - c) @ M) / r) ** 2).sum(1)) for c, M, r, _ in LU]); W /= W.sum(0) + 1e-12; cats = [q[3] for q in LU]; gate = lambda k: W[[i for i, c in enumerate(cats) if c == k]].sum(0)
+    ATT = {'b': (.46, .66), 'h': (.54, .44), 'lu': (.42, .55), 'lm': (.26, .26), 'll': (.2, .18), 'f': (.27, .1), 't': (.7, 1)}
+    L = sum(W[i] * ATT[c][0] for i, c in enumerate(cats)).astype('f4'); Ln = sum(W[i] * ATT[c][1] for i, c in enumerate(cats)).astype('f4')
     def ss(v, a, b): t = np.clip((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
     mix = lambda L, v, m: L * (1 - m) + v * m
-    # how light his coat is at each point (0 black, 1 white), and how long
-    L = np.full(n, .46, 'f4'); Ln = np.full(n, .66, 'f4'); body = x < .27
-    L = mix(L, .34, ss(z, .33, .41) * body); L = mix(L, .7, (1 - ss(z, .13, .18)) * (ay < .11) * (x > -.22) * (x < .26)); Ln = mix(Ln, .75, ss(z, .33, .41) * body)
-    leg = (1 - ss(z, .07, .13)); L = mix(L, .2, leg); Ln = mix(Ln, .2, leg); foot = 1 - ss(z, .025, .045); L = mix(L, .36, foot); Ln = mix(Ln, .1, foot)
-    # his tail: five dark rings and a dark tip
+    cb = (co - np.array(Ob, 'f4')) @ np.array(Mb, 'f4') + np.array(HP0, 'f4'); xb, yb, zb = cb.T; bw = ss(gate('b'), .3, .6)
+    L = mix(L, .34, ss(zb, .33, .41) * bw); Ln = mix(Ln, .78, ss(zb, .33, .41) * bw); L = mix(L, .7, (1 - ss(zb, .13, .18)) * (np.abs(yb) < .11) * (xb > -.22) * (xb < .26) * bw)
+    # his tail: dark rings and a dark tip
     T = np.array(TL, 'f4'); seg = T[1:] - T[:-1]; sl = np.linalg.norm(seg, axis=1); cum = np.concatenate([[0], np.cumsum(sl)]); best = np.full(n, 9., 'f4'); sarc = np.zeros(n, 'f4')
     for i in range(len(seg)):
         t = np.clip(((co - T[i]) @ seg[i]) / (sl[i] ** 2), 0, 1); d = np.linalg.norm(co - (T[i] + t[:, None] * seg[i]), axis=1); k = d < best; best[k] = d[k]; sarc[k] = cum[i] + t[k] * sl[i]
-    tail = ss(-x, .27, .31) * (best < .11); ring = ((sarc / .078) % 1 < .44) | (sarc > cum[-1] - .03); L = mix(L, np.where(ring, .07, .72), tail); Ln = mix(Ln, 1, tail)
-    # his head: pale, a white muzzle and brows, the black mask, a dark line down his nose, pale-rimmed ears
-    hd = ss(xh, .27, .31) * (x > .18); L = mix(L, .54, hd); Ln = mix(Ln, .3, hd); ck = both((.345, .112, .215), (.06, .045, .05)); L = mix(L, .8, ck); Ln = mix(Ln, .8, ck)
-    mz = blob((.478, 0, .21), (.066, .055, .04)); L = mix(L, .96, mz); Ln = mix(Ln, .08, mz); br = both((.40, .048, .316), (.042, .042, .02)); L = mix(L, .93, br)
-    mk = np.maximum(both((.418, .057, .27), (.043, .048, .03)), both((.385, .09, .252), (.042, .032, .03))); L = mix(L, .04, mk); Ln = mix(Ln, .13, mk)
-    st = (ayh < .015) * ss(xh, .37, .40) * ss(zh, .232, .245) * (x > .18); L = mix(L, .16, st * .9)
-    er = both((.328, .074, .335), (.026, .042, .05)); L = mix(L, .7, er); L = mix(L, .2, er * (1 - ss(zh, .312, .334))); Ln = mix(Ln, .1, er)
+    tw = ss(gate('t'), .35, .6) * ss(sarc, .0, .03); ring = ((sarc / .078) % 1 < .44) | (sarc > cum[-1] - .03); L = mix(L, np.where(ring, .07, .72), tw)
+    # his head: a white muzzle and brows, the black mask, a dark line down his nose, ears pale with a dark root
+    ch = (co - np.array(Oh, 'f4')) @ np.array(Mh, 'f4') + np.array(PV, 'f4'); xh, yh, zh = ch.T; hw = ss(gate('h'), .3, .6)
+    def blob(c, r): d = np.sqrt((((ch - np.array(c, 'f4')) / np.array(r, 'f4')) ** 2).sum(1)); return np.clip((1.12 - d) / .28, 0, 1) * hw
+    def both(c, r): return np.maximum(blob(c, r), blob((c[0], -c[1], c[2]), r))
+    ck = both((.345, .112, .215), (.06, .045, .05)); L = mix(L, .8, ck); Ln = mix(Ln, .85, ck)
+    mz = blob((.478, 0, .21), (.066, .055, .04)); L = mix(L, .96, mz); Ln = mix(Ln, .17, mz); br = both((.40, .048, .316), (.042, .042, .02)); L = mix(L, .93, br)
+    mk = np.maximum(both((.418, .057, .27), (.043, .048, .03)), both((.385, .09, .252), (.042, .032, .03))); L = mix(L, .04, mk); Ln = mix(Ln, .27, mk)
+    st = (np.abs(yh) < .015) * ss(xh, .37, .40) * ss(zh, .232, .245) * hw; L = mix(L, .16, st * .9)
+    er = both((.328, .074, .337), (.026, .042, .052)); L = mix(L, .78, er); L = mix(L, .16, er * (1 - ss(zh, .31, .335))); Ln = mix(Ln, .1, er)
     li = np.empty(len(me.loops), 'i4'); me.loops.foreach_get('vertex_index', li); uv = me.uv_layers.new(name='pat'); uv.data.foreach_set('uv', np.stack([np.clip(L[li], .01, .99), np.full(len(li), .5, 'f4')], 1).ravel())
     g = R.vertex_groups.new(name='len'); [g.add([i], float(w), 'REPLACE') for i, w in enumerate(np.clip(Ln, .02, 1))]
-    # what his coat is made of
     def coat(m):
         u = N(m, 'ShaderNodeUVMap'); u.uv_map = 'pat'; sp = N(m, 'ShaderNodeSeparateXYZ'); LK(m, u.outputs[0], sp.inputs[0]); cr = N(m, 'ShaderNodeValToRGB'); e = cr.color_ramp.elements; e[0].position = .03; e[0].color = lin('#0b0908'); e[1].position = .97; e[1].color = lin('#f1ebdd')
         for p, c in ((.22, '#2a211a'), (.5, '#6e6254'), (.74, '#a8977f')): q = e.new(p); q.color = lin(c)
@@ -186,26 +210,25 @@ def raccoon(par):
     rn = N(fur, 'ShaderNodeMapRange'); LK(fur, hi.outputs['Random'], rn.inputs[0]); rn.inputs[3].default_value = .62; rn.inputs[4].default_value = 1.3; mu = N(fur, 'ShaderNodeMath', operation='MULTIPLY'); LK(fur, tip.outputs[0], mu.inputs[0]); LK(fur, rn.outputs[0], mu.inputs[1])
     hs = N(fur, 'ShaderNodeHueSaturation'); LK(fur, coat(fur).outputs[0], hs.inputs['Color']); LK(fur, mu.outputs[0], hs.inputs['Value']); LK(fur, hs.outputs[0], hb.inputs['Color'])
     me.materials.append(skin); me.materials.append(fur)
-    R.modifiers.new('fur', 'PARTICLE_SYSTEM'); ps = R.particle_systems[0]; s = ps.settings; s.type = 'HAIR'; s.count = FUR[0]; s.hair_length = float(os.environ.get('HL', .0095)); s.hair_step = 5; s.render_step = 4; s.emit_from = 'FACE'; s.use_emit_random = True
-    VS = float(os.environ.get('VS', .019)); s.normal_factor = .42 * VS; s.object_align_factor = (-.8 * VS, 0, -.32 * VS); s.factor_random = .12 * VS; s.effector_weights.gravity = 0; s.child_type = 'INTERPOLATED'; s.rendered_child_count = FUR[1]; s.child_percent = 4; s.clump_factor = .2; s.roughness_1 = .01; s.roughness_2 = .018; s.roughness_endpoint = .012
+    R.modifiers.new('fur', 'PARTICLE_SYSTEM'); ps = R.particle_systems[0]; s = ps.settings; s.type = 'HAIR'; s.count = FUR[0]; s.hair_step = 5; s.render_step = 4; s.emit_from = 'FACE'; s.use_emit_random = True
+    VS = float(os.environ.get('VS', .019)); al = Mb @ Vector((-.8, 0, -.32)); s.normal_factor = .46 * VS; s.object_align_factor = tuple(al * VS); s.factor_random = .16 * VS; s.effector_weights.gravity = 0; s.child_type = 'INTERPOLATED'; s.rendered_child_count = FUR[1]; s.child_percent = 4; s.clump_factor = .2; s.roughness_1 = .01; s.roughness_2 = .018; s.roughness_endpoint = .012
     s.root_radius = 1; s.tip_radius = .15; s.radius_scale = .0016; s.material = 2; ps.vertex_group_length = 'len'
-    # his nose, his eyes, his whiskers
-    wet, _ = mat('wet', '#07060a', .12, 0, 1); eye, _ = mat('eye', '#0a0604', .03, 0, 1); wh, _ = mat('whisk', '#f3efe6', .4)
-    HE = link(bpy.data.objects.new('head', None), par); HE.location = tuple(PV); HE.rotation_euler = (0, 0, HY); hp = lambda p: tuple(np.array(p, 'f4') - PV)
-    ball((.02, .021, .016), hp((.53, 0, .237)), wet, HE, n=24)
+    # his nose, his eyes, his whiskers, and what he carries
+    wet, _ = mat('wet', '#07060a', .14, 0, 1); eye, _ = mat('eye', '#120904', .03, 0, 1); wh, _ = mat('whisk', '#e9e4d8', .4)
+    HE = link(bpy.data.objects.new('head', None), par); HE.location = Oh; HE.rotation_euler = Mh.to_euler(); hp = lambda p: tuple(Vector(p) - PV)
+    ball((.017, .0185, .0135), hp((.529, 0, .2365)), wet, HE, n=24)
     for sg in (-1, 1):
-        ball(.013, hp((.431, sg * .045, .277)), eye, HE, n=24)
-        for k in range(5): a = rad(-24 + k * 12); tube([hp((.492, sg * .027, .216)), hp((.49, sg * .06, .216 + math.sin(a) * .024)), hp((.475, sg * (.105 + .008 * (k % 2)), .213 + math.sin(a) * .06))], .00042, wh, HE, res=2)
-    if os.environ.get('MEASURE'):
-        dg = bpy.context.evaluated_depsgraph_get(); dg.update(); pp = R.evaluated_get(dg).particle_systems[0].particles; ll = sorted((Vector(q.hair_keys[-1].co) - Vector(q.hair_keys[0].co)).length for q in pp); print('FURLEN', len(ll), round(ll[len(ll) // 2], 4), round(ll[-1], 4)); sys.exit()
+        ball(.0115, hp((.4305, sg * .045, .277)), eye, HE, n=24)
+        for k in range(6): a = rad(-26 + k * 10); tube([hp((.494, sg * .026, .214)), hp((.492, sg * .055, .214 + math.sin(a) * .02)), hp((.48, sg * (.098 + .008 * (k % 2)), .21 + math.sin(a) * .055))], .00028, wh, HE, res=2)
+    if Q.get('can'): cyl(.033, .12, hp((.522, 0, .2)), canM, HE, rot=(pi / 2, 0, 0), bev=.003)
+    if Q.get('held'): cyl(.033, .12, Q['held'][0], canM, par, rot=(0, rad(Q['held'][1]), 0), bev=.003)
     return R
-FUR = (int(os.environ.get('FUR', 14000)), int(os.environ.get('KIDS', 34))); HY = rad(float(os.environ.get('HY', 34)))
-RC = link(bpy.data.objects.new('RC', None)); RC.location = (.95, -1.3, 0); RC.rotation_euler = (0, 0, rad(-160)); raccoon(RC)
+FUR = (int(os.environ.get('FUR', 14000)), int(os.environ.get('KIDS', 34))); Q = POSES[a.cam]
+RC = link(bpy.data.objects.new('RC', None)); RC.location = Q['at'][0]; RC.rotation_euler = (0, 0, rad(Q['at'][1])); raccoon(RC, Q)
 cyl(.033, .12, (.3, -1.72, .06), canM, bev=.003)
 
 cam = bpy.data.cameras.new('c'); co = link(bpy.data.objects.new('c', cam)); sc.camera = co
-CAMS = {'rac': ((.42, -3.15, .36), (.98, -1.3, .2), 56, 4), 'face': ((.2, -2.3, .3), (.6, -1.45, .25), 85, 5.6), 'wide': ((2.45, -4.5, 1.1), (.3, -.4, .8), 40, 8)}
-loc, at, lens, fs = CAMS[a.cam]; co.location = loc; co.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); cam.lens = lens; cam.dof.use_dof = True; cam.dof.aperture_fstop = fs; cam.dof.focus_distance = (Vector(at) - Vector(loc)).length
+loc, at, lens, fs = Q['cam']; co.location = loc; co.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); cam.lens = lens; cam.dof.use_dof = True; cam.dof.aperture_fstop = fs; cam.dof.focus_distance = (Vector(at) - Vector(loc)).length
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = a.w, a.h; r.threads_mode = 'FIXED'; r.threads = a.th; sc.cycles.samples = a.s; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .03; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 6; sc.cycles.sample_clamp_indirect = 6; sc.cycles.caustics_refractive = False; sc.cycles.caustics_reflective = False; sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'
 try: sc.view_settings.look = 'Medium High Contrast'
 except Exception as e: print('look:', e)
