@@ -908,7 +908,7 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - **The robots** play them by the same code: `FACILITY-CIRCUIT.md` §4.
 - **What they are worth:** measured with the rest, `CARD-MARKET.md` §2e.
 
-### 6.18 THIRTEEN CARDS: blocks that turn a hit into energy, and cards that need their own company (the owner, 2027-01-01 and 02; **Implemented**, build `2027-01-02h` on the branch `claude/friendly-thompson-w581x0`, not on main)
+### 6.18 THIRTEEN CARDS: blocks that turn a hit into energy, and cards that need their own company (the owner, 2027-01-01 and 02; **Implemented**, build `2027-01-02h`)
 **The owner, by question box (2027-01-01):** of what answers elemental and earthquake attacks, **"Turn it into energy (Recommended)"**; of more PRECISION cards for GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE, **"Clever combo pieces"** (weak alone, they make your other cards of that company much stronger). **2027-01-02, of the thirteen drafts shown as cards, every one picked.** Each name, cost, number and line is the agent's draft, accepted by the pick; the details under *As built* are the agent's, PROVISIONAL.
 
 | Card | Company, element, cost | What it does |
@@ -922,7 +922,7 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 | DOUBLE SHIFT | GRUDGE HEAVY, ROCK, 2 | on an attack: one other GRUDGE HEAVY card on it works twice. Alone: nothing |
 | CALIBRATE | KELVIN+CROSS, ELECTRIC, 1 | on an attack: ACCURACY +10; if it lands, every KELVIN+CROSS card on it gives back all its energy |
 | CRYOSTASIS | KELVIN+CROSS, ICE, 1 | nobody's turn: a KELVIN+CROSS card of your hand ON ICE; it comes back free and works twice |
-| DOUBLE TAP | KELVIN+CROSS, FIRE, 2 | on an attack: with 2 other KELVIN+CROSS cards on it, it hits a second time for half. Alone: nothing |
+| DOUBLE TAP | KELVIN+CROSS, FIRE, 2 | on an attack: with 1 other KELVIN+CROSS card on it, it hits a second time for half. Alone: nothing (**the owner, 2027-01-02:** "1 other card (Recommended)", told that the computer could use it in 4 battles of 116 with the drafted 2; **2 superseded**) |
 | HIGH DOSE | HONEYBANE, BLOSSOM, 2 | nobody's turn: this round your HONEYBANE cards heal twice as much and their poison lasts twice as long |
 | REORDER | HONEYBANE, WATER, 1 | nobody's turn: the next HONEYBANE card you play this round comes back to your hand |
 | TIME RELEASE, a STACKER | HONEYBANE, TOXIC, 1 | a follower's turn: an enemy POISONED for 1 turn, and 1 more for each other HONEYBANE card you played this round |
@@ -933,7 +933,7 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - **Works twice** (DOUBLE SHIFT, CRYOSTASIS): the card's bonus doubled, not its multiplier (+50% is +100%), and its push, pull, turns of a status and healing twice as much. DOUBLE SHIFT takes the one that counts most on that attack, put on before it or after.
 - **GRUDGE MATCH's cards stay in your hand** through the next fresh hand. A card BURNED as it was played is gone, and GRUDGE MATCH itself does not come back.
 - **CALIBRATE** counts itself. The energy goes into your deck, as a REFUND does; a dearer card gives back more.
-- **DOUBLE TAP's second hit** carries the same cards; once an attack, for each enemy it hits. Two DOUBLE TAPS count as two cards and still make one second hit.
+- **DOUBLE TAP's second hit** carries the same cards; once an attack, for each enemy it hits. Two DOUBLE TAPS are each other's other card, and still make one second hit.
 - **CRYOSTASIS** needs 1 ICE energy in your bank, as every card on ice does, and takes no card of another company. The card keeps "free, and works twice" when it is played and taken back; unplayed by the round's end, it goes with the hand.
 - **HIGH DOSE** counts for a HONEYBANE card already on an attack this round. **REORDER:** the card that comes back costs its energy again; a card taken back before END TURN gives REORDER its turn again.
 - **Ways to play:** FULL THROTTLE and DOUBLE TAP CHEAP and OVERLOADED, GRUDGE MATCH and DOUBLE SHIFT OVERLOADED (two cards work twice), TIME RELEASE REFILLED. The rest the one way.

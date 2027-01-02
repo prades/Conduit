@@ -52,7 +52,7 @@ const CARD_WAYS = {
     full_throttle: { cheap: true, over: { throttle: 0.5 }, say: "+50% each", face: "<<This attack:>> {{+10%}} damage, and {{+50%}} for each other GRUDGE HEAVY card on it." },
     grudge_match: { over: { mult: 1.25 }, say: "+25% damage", face: "<<This attack:>> {{+25%}} damage. If it knocks an enemy out, its other GRUDGE HEAVY cards come back to your hand." },
     double_shift: { over: { double: 2 }, say: "two cards work twice", face: "{{Two}} other GRUDGE HEAVY cards on this attack work {{twice}}. <<Alone:>> nothing." },
-    double_tap: { cheap: true, over: { tap: 0.75 }, say: "the second hit for three quarters", face: "<<This attack:>> with {{2}} other KELVIN+CROSS cards on it, it hits a {{second time}} for {{75%}}. <<Alone:>> nothing." },
+    double_tap: { cheap: true, over: { tap: 0.75 }, say: "the second hit for three quarters", face: "<<This attack:>> with {{1}} other KELVIN+CROSS card on it, it hits {{again}} for {{75%}}. <<Alone:>> nothing." },
     time_release: { refill: true },
     mend: { refill: true }, cleanse: { refill: true }, bloom_burst: { refill: true }, late_bloom: { refill: true }, handoff: { refill: true }, perennial: { refill: true },
     corrode: { refill: true }, heavy_petal: { refill: true }, stand_firm: { refill: true }, breakwater: { refill: true },

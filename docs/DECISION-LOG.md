@@ -15,9 +15,11 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2027-01-02 — Thirteen cards: blocks that turn a hit into energy, and combo pieces for three companies
 - **Context:** the agent's drafts of the two card answers of 2027-01-01 ("Turn it into energy", "Clever combo pieces"), shown as cards and asked about by question box after "Interview me and sell me on each of these ideas".
 - **Decided:** the owner picked every one: GROUND WIRE, HEAT SINK, DETOUR, BREAKER BOX; FULL THROTTLE, GRUDGE MATCH, DOUBLE SHIFT; CALIBRATE, CRYOSTASIS, DOUBLE TAP; HIGH DOSE, REORDER, TIME RELEASE.
+- **DOUBLE TAP asks for 1 other KELVIN+CROSS card, not 2** (the owner, 2027-01-02, by question box: "1 other card (Recommended)", told that the computer could use the drafted card in 4 battles of 116). The 2 is **superseded**.
+- **To main:** "Yes, put it live (Recommended)", once the full run passes.
 - **Why:** nothing but a shield stopped an elemental or Earthquake hit; and GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE had one PRECISION card each, so each of their packs held the same one.
 - **The agent's, provisional:** every name, number and detail as built; the pictures; which robots hold which.
-- **Status:** implemented in build `2027-01-02h`, on the branch, not on main. `CARD-REDESIGN.md` §6.18.
+- **Status:** implemented in build `2027-01-02h`; to main on the owner's "Yes, put it live". `CARD-REDESIGN.md` §6.18.
 
 ### 2027-01-02 — BLAZE, by interview
 - **Decided:** BLAZE is an overheating gaming PC with a flame face who burns rubber; he was the Crystal's favorite before you, told only by an old poster; he does laps in the arena (first: parks at THE BOARD; replaced the same day); he fights only from the Beginner tournament on, with ELECTRO SKINK, EMBER HOOD and THERMITE BURROWER, burning his own cards for early damage until he runs out; beaten, he overheats, reboots calm and hands you his own card (burn your whole hand, one attack harder for each); after it a rival who respects you. His two changed lines approved.
