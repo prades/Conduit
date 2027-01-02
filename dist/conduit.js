@@ -76267,7 +76267,7 @@ function facilityPlayStart() {
         showcaseStart(F);
     document.body.classList && document.body.classList.add("facility-play");
     if (typeof facilityPropsPreload === "function")
-        facilityPropsPreload(typeof VIEW3D_ON !== "undefined" && VIEW3D_ON);
+        facilityPropsPreload();
     _fp.saveReady = !away && !lab && !chamber;
     if (!away && !lab && !chamber && !saved && typeof cardsKeepApply === "function")
         cardsKeepApply();
@@ -88847,9 +88847,8 @@ function facilityPerfTick() {
             floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 150, text: "SLOW DEVICE \u2014 GRAPHICS SET TO LOW", color: "#ffb347", life: 240, vy: -0.04, size: 14 });
     }
 }
-const PS_3D_FIRST = ["itemicons", "pickups"];
-function facilityPropsPreload(view3d) { if (typeof PROP_ATLAS !== "undefined")
-    for (const fam of (view3d ? PS_3D_FIRST.filter(f => PROP_ATLAS[f]) : Object.keys(PROP_ATLAS)))
+function facilityPropsPreload() { if (typeof PROP_ATLAS !== "undefined")
+    for (const fam of Object.keys(PROP_ATLAS))
         _psImg(fam); }
 function _psCell(fam, name) { const A = typeof PROP_ATLAS !== "undefined" ? PROP_ATLAS[fam] : null; return A && A.cells[name] ? A.cells[name] : null; }
 const _psSlices = new Map();

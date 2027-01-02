@@ -77,7 +77,7 @@
     // NOT IN THE 3D GAME (the owner, 2027-01-01: "the game is really having to try hard to to load these graphics [...] Is there anything we could do to optimize?"; "Do the picture sheets next"). These 29
     // sheets, 2.7 MB, are the 2D game's prop sprites. Players get the 3D game, which draws its props as models and needs a sheet only in a room its view has not built or if the view fails; yet every
     // player's page fetched all of them as it opened, beside its scripts. So the preloads above stand in a template, which fetches nothing, and are put into the page here only where the frame is the 2D
-    // game's: the same rule as enginePlan's `view3d` in the game's config script (the engine plan's suite holds the two together). In the 3D game a sheet is fetched when something is first drawn from it (the prop sprites' loader). No script's path is written in this note: some checks find a script by the first place the page names it.
+    // game's: the same rule as js/config.js enginePlan's `view3d` (tests/engineplan.js holds the two together). In the 3D game a sheet is fetched when something is first drawn from it (js/propsprites.js).
     (function () { try { var s = location.search || "", eng = (/[?&]engine=(2d|3d)(?:&|$)/.exec(s) || [])[1] || null, view3d = eng === "3d" || (eng === null && location.protocol === "https:" && !/[?&]attract\b/.test(s));
         window.__propsPreloaded = !view3d; if (view3d) return; var t = document.getElementById("propsPreloads"); if (t && t.content) document.head.appendChild(t.content.cloneNode(true)); } catch (e) {} })();
     </script>
