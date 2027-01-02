@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Not stamped · branch `claude/start-game-project-HSh7Z` (over main's `2027-01-01ae`; not on main) · THE PROP SHEETS NOT FETCHED UP FRONT IN THE 3D GAME
+- **The owner:** "Do the picture sheets next".
+- **Done:** the page's 29 image preloads (the 2D game's prop sprites, 2.7 MB) stand in a template and are put in only where the frame is the 2D game's; the 3D game fetches two sheets as the facility opens (the pack's icons, the pickups) and any other when something is first drawn from it. `VIEW-3D.md`, Lighter palms.
+- **Measured:** at the start of the 3D game no prop sheet is fetched (it was 29); walking all 67 rooms it asked for 7; the 2D frame still fetches all 29.
+- **Verified:** `startup`, `engineplan` (a new check: the page's rule and `enginePlan`'s agree for every address), `images`, `bundle`, `facilityplay`, `globals`, `boot`, `foundation`, `loadorder`. **Not verified:** the full run with it; on an iPad; over the web.
+
 ### Build `2027-01-01ae` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01ad`; on main on the owner's "Push", 2027-01-01) · LIGHTER PALMS
 - **The owner:** "the game is really having to try hard to to load these graphics and stuff. Is there anything we could do to optimize?"; "Start the order,".
 - **Measured:** the Main Hallway alone was 928,000 triangles of the world's 3.3 million, over half of it its eight palms (33,000 each). `VIEW-3D.md`, Lighter palms.
