@@ -136,7 +136,7 @@ function fxEntries(u) {
     if (u._cbRigDebt > 0) card("field_rig", "energy!=COSTS MORE", "Its next Secondary costs 1 energy more."); if (u._cbFuseDebt > 0) card("short_fuse", "energy!=COSTS MORE", "Its next Secondary costs 1 energy more.");
     { const k = typeof cardBattleTank === "function" ? cardBattleTank(u) : 1; if (k > 1) state("FULL TANK", "more", "It is hurt " + Math.round((k - 1) * 100) + "% more, for the energy it holds."); }
     if (u._cbCover) card("cover"); if (u._cbIntercept > 0) card("intercept"); if (u._cbHalf > 0) card("shield_wall"); if (u._cbSmoke) card("smoke_step", "miss=HIDDEN", "Only enemies beside it can target it, until its next turn."); if (u._cbFirm) card("stand_firm");
-    if (u._cbExtra > 0 && !(typeof cardBattleTiles === "function" && cardBattleTiles(u) > 1)) state("A SECOND ORDER", "again=+1 ORDER", "It can take 1 more order this round.");
+    if (typeof cardBattleSpareOrder === "function" && cardBattleSpareOrder(u)) state("A SECOND ORDER", "again=+1 ORDER", "It can take 1 more order this round.");
     if (typeof gearMarks === "function") for (const [n, m, w] of gearMarks(u)) state(n, m, w);   // (RELAY, RUNNING START, HARD TO FIND: js/gearpieces.js)
     if (typeof _cbDmsArmed === "function" && _cbDmsArmed(u)) state("DEAD MAN'S SWITCH", "back", "The enemy that knocks it out falls too.");
     if (u._cbHairR === R) card("hair_trigger"); if (u._cbLateR === R) card("late_bloom"); if (u._cbSightR === R) card("sightline", "sure=+1 REACH");

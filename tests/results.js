@@ -1,5 +1,5 @@
 // THE PAGE AFTER A BATTLE (js/results.js; docs/UI-STYLE.md; the owner, 2027-01-01: "2A: full page (Recommended)"): it counts what each follower did (damage, blocked, energy earned) and changes nothing; its ribbons are true; what you
-// won stands along the bottom and can be used there; one tap on CONTINUE, and what waited goes on; a battle lost has one, a forfeit keeps its own, the tutorial has none; then on the real screen, at both iPad sizes.
+// won stands along the bottom and can be used there; one tap on CONTINUE, and what waited goes on; a battle lost has one, a forfeit keeps its own, the tutorial's battles have it too (2027-01-02); then on the real screen, at both iPad sizes.
 const fs = require('fs'), vm = require('vm'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
 const { failLoudExit, failLoudCatch } = require('./failloud.js');

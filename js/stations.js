@@ -169,6 +169,8 @@ function _fpDrawStation(it) {
     if (live && STATION_KINDS[it.kind].arrow !== false) { const c = _fpP(it.x, it.y, 74 + Math.sin(f * 0.08 + it.seed) * 3); ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = FP_PAL.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(c[0], c[1] + 8); ctx.lineTo(c[0] - 7, c[1] - 3); ctx.lineTo(c[0] + 7, c[1] - 3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); _fpGlow(c[0], c[1], 22, col, 0.3); }
 }
 
+// (a finger on the screen, no key E: the iPad, 2027-01-02)
+function _stTouch() { return typeof navigator !== "undefined" && navigator.maxTouchPoints > 0; }
 // the plate that appears beside a station in range
 function _stPlate() { const W = canvas.width, H = canvas.height; return { x: Math.round(W / 2 - 190), y: Math.round(H / 2 + 74), w: 380, h: 56 }; }
 function facilityDrawStationPrompt() {
@@ -176,7 +178,7 @@ function facilityDrawStationPrompt() {
     const k = STATION_KINDS[s.kind], can = stationCan(s), r = _stPlate(), mine = playerClassKey && classAllows(k.classes), col = !k.classes ? (s.kind === "junction" ? "#ffb347" : k.col || "#31e8ff") : mine ? classColour(k.classes[0]) : "#6d7fa6";
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     const nm = k.name, verb = typeof k.verbFn === "function" ? k.verbFn(s) : k.verb;
-    uiButton(r, can.ok ? verb : can.done ? nm + " \u2014 DONE" : nm, col, false, can.ok ? 16 : 15, can.ok ? nm + "   \u00b7   TAP OR PRESS E" : can.why, !can.ok);
+    uiButton(r, can.ok ? verb : can.done ? nm + " \u2014 DONE" : nm, col, false, can.ok ? 16 : 15, can.ok ? nm + (_stTouch() ? "   \u00b7   TAP" : "   \u00b7   TAP OR PRESS E") : can.why, !can.ok);
     ctx.restore();
 }
 // CCTV: every hostile in the facility, marked while a sweep runs: a pulsing diamond on it, an arrow at the screen's edge when it is out of view

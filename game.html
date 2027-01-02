@@ -280,6 +280,7 @@
     #facilityNewChip { display: none; position: fixed; left: 12px; top: 118px; z-index: 40; font: italic 900 12px var(--neo-font); letter-spacing: 0.05em; color: #ffb3a0; background: rgba(7,13,31,0.85); border: 2px solid #c8553d; padding: 6px 12px; cursor: pointer; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); }
     body.facility-play #facilityNewChip { display: block; }
     body.panel-open #facilityNewChip { display: none; }
+    body.panel-open #glDeck, body.panel-open #ctHint { visibility: hidden; }   /* (the deck's lens hangs below the strip, over a panel's CLOSE; the tutorial's hint line: 2027-01-02) */
     /* ── CONTROLS / INFO MENU ── */
     #controlsMenu {
         display: none; position: fixed; top: 50%; left: 50%;

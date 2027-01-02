@@ -236,6 +236,9 @@ The first version of this file listed fifteen choices I had made that the briefs
 4. With two or three cards on ice your tile names the oldest and counts the rest; a tap takes the oldest. A strip for each?
 5. Your bank holds your Instinct level, so at level 1 it holds one energy: one card on ice then fills it.
 
+## What the novice's play test asks of the owner (2027-01-02; `HOTFIX-SCHEDULE.md` §3)
+- The damage shown before you attack; how many cards Instinct 1 deals; whether an egg keeps the element it is sold as; choosing your first follower; a YES before a robot's fight; WIN CHANCE; a bigger TAP on a card's picture; a show for evolving; evolving all three at once; LEVEL 10 after three fights; the close camera and the walls' black tops. Each with what he felt and what the code does in the schedule.
+
 ## Each element's own dynamic on the battle screen (2027-01-01; **Proposed**, drafts only; `../design/ui/element-materials/`)
 The owner, 2027-01-01: "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI". What is on the screen today: words on the cards, small chips, the DISC count and lines in the log. The agent's drafts use the number each element already keeps (FIRE cards burned, TOXIC the enemy's discard pile, WATER your deck, ELECTRIC the cards played this round, ICE rounds on ice, CORE energy SAVED, FLUX a card played from the discard pile, BLOOM cards put back, GROUND energy DUG, ROCK your discard pile, METAL PLATES); no rule changes.
 1. **Where does the gauge live:** **answered 2027-01-01**, in the STACKER card's own picture ("A: picture fills (Recommended)"; `CARD-WORDS.md` §4c).

@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-02 — A hot fix schedule, from play tests
+- **The owner:** "Go ahead and address his concerns in the project hot fix schedule", of the novice's play test they had asked for.
+- **Decided:** faults are put right and unclear things said on the screen; whatever changes a rule, a look or an earlier choice of the owner's is listed as theirs to decide, and nothing is changed for it. The new words and numbers are the agent's, provisional.
+- **Where:** `HOTFIX-SCHEDULE.md`; `tests/hotfix.js`.
+
 ### 2027-01-02 — BLAZE, by interview
 - **Decided:** BLAZE is an overheating gaming PC with a flame face who burns rubber; he was the Crystal's favorite before you, told only by an old poster; he does laps in the arena (first: parks at THE BOARD; replaced the same day); he fights only from the Beginner tournament on, with ELECTRO SKINK, EMBER HOOD and THERMITE BURROWER, burning his own cards for early damage until he runs out; beaten, he overheats, reboots calm and hands you his own card (burn your whole hand, one attack harder for each); after it a rival who respects you. His two changed lines approved.
 - **Context:** stage S2 of the quest line (`QUEST-LINE.md` §4), the Beginner tournament.
