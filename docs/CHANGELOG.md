@@ -11,6 +11,8 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **BLAZE's REDLINE:** he burns three cards off his own deck each round and his side hits 20% harder for each, until the deck runs dry. Beaten, he overheats, his screen goes black, he starts up calm and gives you **PEDAL DOWN**, a card only he has (`CARD-REDESIGN.md` §6.19).
 - **PROMO,** in 3D for the first time (`view3d/promobot.js`, its picture `img/hud/robot-promo.png`): three sponsors at random, a new one every two rounds, its cards and its way of playing with it; the logos on its chest before the fight and under its creatures' tiles in it.
 - **A card played by them:** BLAZE and PROMO each have two moves of their own as they play a card, like every rival (`js/cardacts.js`, `BATTLE-LOOK.md` §14b).
+- **One box at a time:** a robot's hello and its first battle line could be on the screen at once, the hello stopped half typed. The battle line now waits till the hello has gone, and the battle goes on meanwhile; every robot that talks in a battle (`js/circuittalk.js`).
+- **Checked:** the full run, 220 suites: 214 passed; the six that failed (five old counts of robots and cards, and no card moves for the three) were put right and pass, run again with `view3d`, `montage` and the rest of what was touched. Not tried on a real iPad.
 - **Saves:** `quests.tourney` (the match you are on, wins, the sponsors drawn); older saves open with it empty. PEDAL DOWN is a tactic card like any other in the collection.
 - **Tests:** `tournament.js` new (fifteen checks, in real battles). Not tried on a real iPad.
 

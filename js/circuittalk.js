@@ -221,15 +221,19 @@ function circuitTalkLevel(lv) {
 }
 // what is said now: the first of its queue; a line that waits holds the battle's turns till it is tapped (js/cardbattle.js _cbTurnTick), a short call passes by itself
 function _ctkSkipped() { return typeof _cbRead !== "undefined" && !!_cbRead && !!_cbRead.skip; }   // (SKIP TO END, the play-out's own button, js/cardbattle.js: nothing waits for the rest of this round)
-function circuitTalkNow() { const R = _ccRob(); if (!R || !R.talk) return null; const S = R.talk; if (!S.cur && S.q.length) { S.cur = S.q.shift(); S.cur.at = _cbF(); } if (S.cur && S.cur.wait && _ctkSkipped()) { S.cur.wait = false; S.cur.at = _cbF(); } return S.cur; }
-function circuitTalkHolds() { const c = circuitTalkNow(); return !!c && c.wait; }
+// ONE BOX AT A TIME (2027-01-02, seen in PROMO's battle): its hello as the fight begins (js/circuit.js _ciTalk, the big talk box) is said to its end before its first line here: till then that line came up over it, and since
+// the world stands still under a line that waits, the hello stayed there half typed. The turns wait for both (circuitTalkHolds); the world goes on meanwhile, so the hello types out and goes, or is tapped away.
+function _ctkHello(R) { const d = typeof dialogueCurrent === "function" ? dialogueCurrent() : null; return !!d && !d.hold && !d.choices && !!R && String(d.key || "").indexOf("circuit:" + R.id + ":challenge") === 0 && !_ctkSkipped(); }
+function circuitTalkNow() { const R = _ccRob(); if (!R || !R.talk) return null; const S = R.talk; if (!S.cur && S.q.length && !_ctkHello(R)) { S.cur = S.q.shift(); S.cur.at = _cbF(); } if (S.cur && S.cur.wait && _ctkSkipped()) { S.cur.wait = false; S.cur.at = _cbF(); } return S.cur; }
+function _ctkWaits() { const c = circuitTalkNow(); return !!c && c.wait; }   // (a line up, waiting for a tap)
+function circuitTalkHolds() { if (_ctkWaits()) return true; const R = _ccRob(), S = R && R.talk; return !!S && !S.cur && S.q.length > 0 && S.q[0].wait && _ctkHello(R); }   // (or about to be: after its hello)
 // THE WORLD STANDS STILL WHILE A LINE WAITS (the owner, 2026-12-29: "I got taken out by a creature when the chat box is up, and the creature just continues to attack while the chat box is up. It
 // happened with Out of Office, and now it happened with Brack"). Till then only the battle's turns waited (_cbTurnTick): the creature whose turn it was stayed free, and since its turn is ended by
 // the turns' own clock, it struck again and again for as long as the line was up; a Secondary or an Ultimate under way went on too. Now the game's whole step is not taken while a line waits
 // (js/game.js render): nobody moves, nothing in flight lands, no clock runs, and the picture stays as it was; the tap takes the next step. The line is put up from here, since the battle's own
 // tick does not run meanwhile. Never a stand-still that nobody can end: on a real page it holds only with the line and its tap catcher on the page.
 function circuitTalkFreezes() {
-    if (typeof cardBattleActive !== "function" || !cardBattleActive() || !circuitTalkHolds()) return false;
+    if (typeof cardBattleActive !== "function" || !cardBattleActive() || !_ctkWaits()) return false;
     _ctkShow(circuitTalkNow());
     if (typeof document !== "undefined" && document.createElement && typeof _cbEls !== "undefined" && _cbEls && _cbEls.scr && _cbEls.scr.isConnected && !(_ctk.el && _ctk.el.isConnected && _ctk.catcher && _ctk.catcher.isConnected && _ctk.catcher.style.display !== "none")) return false;
     // THE PICTURE UNDER A WAITING LINE IS THE BATTLE'S (the owner, 2027-01-01, with a picture: OUT OF OFFICE's line on STEADY up over a black screen, "it just lapsed that needed one tap"). A card

@@ -86384,17 +86384,20 @@ function circuitTalkLevel(lv) {
     return true;
 }
 function _ctkSkipped() { return typeof _cbRead !== "undefined" && !!_cbRead && !!_cbRead.skip; }
+function _ctkHello(R) { const d = typeof dialogueCurrent === "function" ? dialogueCurrent() : null; return !!d && !d.hold && !d.choices && !!R && String(d.key || "").indexOf("circuit:" + R.id + ":challenge") === 0 && !_ctkSkipped(); }
 function circuitTalkNow() { const R = _ccRob(); if (!R || !R.talk)
-    return null; const S = R.talk; if (!S.cur && S.q.length) {
+    return null; const S = R.talk; if (!S.cur && S.q.length && !_ctkHello(R)) {
     S.cur = S.q.shift();
     S.cur.at = _cbF();
 } if (S.cur && S.cur.wait && _ctkSkipped()) {
     S.cur.wait = false;
     S.cur.at = _cbF();
 } return S.cur; }
-function circuitTalkHolds() { const c = circuitTalkNow(); return !!c && c.wait; }
+function _ctkWaits() { const c = circuitTalkNow(); return !!c && c.wait; }
+function circuitTalkHolds() { if (_ctkWaits())
+    return true; const R = _ccRob(), S = R && R.talk; return !!S && !S.cur && S.q.length > 0 && S.q[0].wait && _ctkHello(R); }
 function circuitTalkFreezes() {
-    if (typeof cardBattleActive !== "function" || !cardBattleActive() || !circuitTalkHolds())
+    if (typeof cardBattleActive !== "function" || !cardBattleActive() || !_ctkWaits())
         return false;
     _ctkShow(circuitTalkNow());
     if (typeof document !== "undefined" && document.createElement && typeof _cbEls !== "undefined" && _cbEls && _cbEls.scr && _cbEls.scr.isConnected && !(_ctk.el && _ctk.el.isConnected && _ctk.catcher && _ctk.catcher.isConnected && _ctk.catcher.style.display !== "none"))

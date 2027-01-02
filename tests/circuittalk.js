@@ -21,7 +21,7 @@ async function boot(q) {
     run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; CARD_BATTLE.force3d = true; CARD_BATTLE.dice = false; CARD_BATTLE.diceShow = false;
         globalThis.__mine = () => cardBattleActive() && !!_cb.turn && _cb.turn.who === 'you' && !_cb.playing;
         globalThis.__you = () => { for (let i = 0; i < 9000 && !__mine(); i++) _simStep(false); };
-        globalThis.__go = id => { if (cardBattleActive()) cardBattleReset(); for (const f of followers) { f.health = f.maxHealth; f.dead = false; } let on = false; for (let k = 0; k < 4 && !on; k++) { const c = circuitChallenge(id, true); __you(); on = !!c && cardBattleActive(); if (!on) for (let i = 0; i < 400; i++) _simStep(false); } if (on) for (const u of _cbSquad().concat(_cb.foes)) u.health = u.maxHealth = 1e6; return on ? _cb.rob : null; };
+        globalThis.__go = id => { if (cardBattleActive()) cardBattleReset(); for (const f of followers) { f.health = f.maxHealth; f.dead = false; } let on = false; for (let k = 0; k < 4 && !on; k++) { const c = circuitChallenge(id, true); __you(); on = !!c && cardBattleActive(); if (!on) for (let i = 0; i < 400; i++) _simStep(false); } if (on) for (const u of _cbSquad().concat(_cb.foes)) u.health = u.maxHealth = 1e6; if (on) dialogueClear(); /* (its hello, done) */ return on ? _cb.rob : null; };
         globalThis.__said = []; { const P = _ctkPush; _ctkPush = function (R, key, full, short, card) { const first = !_ctkState(R).seen[key]; const r = P.apply(this, arguments); if (r) __said.push((first ? 'FULL ' : 'short ') + key + ' | ' + (first ? full : short)); return r; }; }
         globalThis.__round = () => { for (const f of _cbSquad().filter(u => u.isFollower)) { const e = _cb.foes.filter(_cbFoeOk).find(x => _cbCanHit(f, x, 'basic')); if (!(e && cardBattlePlay(f, 'basic', null, e))) cardBattlePlay(f, 'block'); } const r = cardBattleEndTurn(); __you(); return r; };`);
     return { run, J };
@@ -53,6 +53,14 @@ async function boot(q) {
     check('its moves are explained by its plan\'s own reasons: whom it goes for (one of yours not SLOWED yet, named), and its saving for SINKHOLE with the real cost and what it holds; its Instinct is said with the archetype\'s name, in full once and short after', () => {
         ok(/[A-Z ]+'s still got a spring in its step\. I collect those\./.test(B.prey), 'whom it goes for (the owner\'s pick, "Spring in its step"): ' + B.prey); ok(/SINKHOLE costs \d+\. I hold \d+\./.test(B.save), 'its saving: ' + B.save); ok(/\| See that\? An? (ATTACK|BLOCK|MOVE|HARVEST|HEAL|STATUS|SUPPLY) card, and then I actually did it\..*It's called Instinct\./.test(B.inst), 'its Instinct (the owner\'s pick, "Pays me for it"): ' + B.inst + '\n' + B.said.join('\n'));
         ok(!B.instShort || /\| (ATTACK|BLOCK|MOVE|HARVEST|HEAL|STATUS|SUPPLY)\. (Instinct\.|Paid again\.|Instinct\. Ka-ching\.)$/.test(B.instShort), 'its Instinct again: ' + B.instShort);
+    });
+
+    group('ONE BOX AT A TIME (2027-01-02, seen in PROMO\'s battle: its hello half typed in the big box, its first line over it, and the world still till a tap)');
+    check('a robot\'s hello as the fight begins is said to its end before its first line in the battle comes up; the turns wait for it, the world does not stand still; tapped away, the line comes up; any other talk in the big box holds nothing', () => {
+        const r = J(`(function(){ const o = {}, R = __go('gravel'); R.talk = null; CIRCUIT_TALK.wait = true; const hello = k => dialogueSay(circuitSpeaker(circuitRobots().find(q => q.id === 'gravel')), 'Dig in.', { key: 'circuit:gravel:' + k, group: 'circuit:gravel', now: true, life: 60 }), now = () => [!!circuitTalkNow(), circuitTalkHolds(), circuitTalkFreezes()];
+            hello('challenge:0:0'); _ctkPush(R, 'style', 'I load up.', null, null); o.during = now(); let n = 0, both = 0; while (dialogueCurrent() && n < 400) { _simStep(false); n++; if (dialogueCurrent() && circuitTalkNow()) both++; } o.ended = n < 400; o.both = both; o.after = now(); circuitTalkNext();
+            hello('challenge:0:1'); _ctkPush(R, 'b', 'Two.', null, null); o.again = now(); dialogueDismiss('circuit:gravel'); o.tapped = now(); circuitTalkNext(); hello('lose:1:0'); _ctkPush(R, 'c', 'Three.', null, null); o.other = now(); dialogueClear(); R.talk = null; CIRCUIT_TALK.wait = undefined; return o; })()`);
+        same(JSON.stringify(r), JSON.stringify({ during: [false, true, false], ended: true, both: 0, after: [true, true, true], again: [false, true, false], tapped: [true, true, true], other: [true, true, true] }), 'its hello, then its line');
     });
 
     group('ONE BY ONE, AND TAP TO GO ON');
