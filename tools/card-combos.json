@@ -36,10 +36,10 @@
   "chain_reaction": ["kindle", "poke", "live_feed"],
   "full_throttle": ["heavy_blow", "breakthrough", "inferno_lash"],
   "grudge_match": ["heavy_blow", "breakthrough", "inferno_lash"],
-  "double_shift": ["inferno_lash", "breakthrough", "heavy_blow"],
+  "double_shift": [["inferno_lash", "heavy_blow"], ["breakthrough", "heavy_blow"], ["breakthrough", "charge"]],
   "calibrate": ["pierce", "finish"],
   "cryostasis": ["finish", "heat_seeker", "shatter_tc"],
-  "double_tap": [["pierce", "finish"], ["pierce", "mark"], ["finish", "calibrate"]],
+  "double_tap": [["pierce", "calibrate"], ["dead_reckoning", "calibrate"], ["cold_case", "calibrate"]],
   "high_dose": ["mend", "seep", "virulence"],
   "reorder": ["mend", "seep"],
   "time_release": ["mend", "seep", "cleanse"]

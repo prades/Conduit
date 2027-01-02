@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Build `2027-01-02h` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02g`; not on main) · THIRTEEN CARDS
+- **The owner** (2027-01-01, by question box): "Turn it into energy (Recommended)", "Clever combo pieces"; 2027-01-02, of the thirteen drafts, every one picked. `CARD-REDESIGN.md` §6.18.
+- **Four BLOCK cards for the two kinds of hit no block stops**, Elemental and Earthquake: GROUND WIRE, HEAT SINK, DETOUR, BREAKER BOX. Each turns the hit into energy of its element.
+- **Nine PRECISION cards that need their own company's cards:** GRUDGE HEAVY's FULL THROTTLE, GRUDGE MATCH and DOUBLE SHIFT; KELVIN+CROSS's CALIBRATE, CRYOSTASIS and DOUBLE TAP; HONEYBANE's HIGH DOSE, REORDER and TIME RELEASE. Those three companies have four PRECISION cards each now, where they had one.
+- **Every card has** its 3D picture, its words and notes, its symbol, its mark in the battle, its starting price measured by the computer; 185 tactic cards now. Two are of METAL's (HEAT SINK, GRUDGE MATCH), dealt once SIR SALVAGE is beaten as METAL's others are.
+- **The robots** hold eleven of them, in their fourth decks (`FACILITY-CIRCUIT.md` §4).
+- **Tools:** `card-rank.js --onto` joins new cards to the ranking without measuring the rest again (`CARD-MARKET.md` §2e).
+- **Also:** `tests/sfx.js` allows the flip board's sound its 0.85 s again (a line lost when `2027-01-02d` was merged; the game was right).
+- **Tests:** `companycards.js` new; the lists and counts of the card suites.
+
 ### Build `2027-01-02e` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-02d`; on main on the owner's "Push", 2027-01-02) · THE PROP SHEETS NOT FETCHED UP FRONT IN THE 3D GAME
 - **The owner:** "Do the picture sheets next".
 - **Done:** the page's 29 image preloads (the 2D game's prop sprites, 2.7 MB) stand in a template and are put in only where the frame is the 2D game's; the 3D game fetches two sheets as the facility opens (the pack's icons, the pickups) and any other when something is first drawn from it. `VIEW-3D.md`, Lighter palms.

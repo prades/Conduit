@@ -908,6 +908,39 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - **The robots** play them by the same code: `FACILITY-CIRCUIT.md` §4.
 - **What they are worth:** measured with the rest, `CARD-MARKET.md` §2e.
 
+### 6.18 THIRTEEN CARDS: blocks that turn a hit into energy, and cards that need their own company (the owner, 2027-01-01 and 02; **Implemented**, build `2027-01-02h` on the branch `claude/friendly-thompson-w581x0`, not on main)
+**The owner, by question box (2027-01-01):** of what answers elemental and earthquake attacks, **"Turn it into energy (Recommended)"**; of more PRECISION cards for GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE, **"Clever combo pieces"** (weak alone, they make your other cards of that company much stronger). **2027-01-02, of the thirteen drafts shown as cards, every one picked.** Each name, cost, number and line is the agent's draft, accepted by the pick; the details under *As built* are the agent's, PROVISIONAL.
+
+| Card | Company, element, cost | What it does |
+|---|---|---|
+| GROUND WIRE | MOREWATT!, GROUND, 1 | on a block: the first elemental or Earthquake hit does half, and it gains 1 energy of that element |
+| HEAT SINK | motherwall, METAL, 2 | on a block: every one does half; each gives it 1 energy of that element, up to 3 |
+| DETOUR | ELSEWHERE, FLUX, 1 | on a block: the first does half; the energy goes to your follower with the least |
+| BREAKER BOX | motherwall, CORE, 3 | on a block: the first does no damage, and it gains 2 energy of that element |
+| FULL THROTTLE, a STACKER | GRUDGE HEAVY, FIRE, 1 | on an attack: +10%, and +40% for each other GRUDGE HEAVY card on it |
+| GRUDGE MATCH | GRUDGE HEAVY, METAL, 1 | on an attack: +10%; if it knocks an enemy out, its other GRUDGE HEAVY cards come back to your hand |
+| DOUBLE SHIFT | GRUDGE HEAVY, ROCK, 2 | on an attack: one other GRUDGE HEAVY card on it works twice. Alone: nothing |
+| CALIBRATE | KELVIN+CROSS, ELECTRIC, 1 | on an attack: ACCURACY +10; if it lands, every KELVIN+CROSS card on it gives back all its energy |
+| CRYOSTASIS | KELVIN+CROSS, ICE, 1 | nobody's turn: a KELVIN+CROSS card of your hand ON ICE; it comes back free and works twice |
+| DOUBLE TAP | KELVIN+CROSS, FIRE, 2 | on an attack: with 2 other KELVIN+CROSS cards on it, it hits a second time for half. Alone: nothing |
+| HIGH DOSE | HONEYBANE, BLOSSOM, 2 | nobody's turn: this round your HONEYBANE cards heal twice as much and their poison lasts twice as long |
+| REORDER | HONEYBANE, WATER, 1 | nobody's turn: the next HONEYBANE card you play this round comes back to your hand |
+| TIME RELEASE, a STACKER | HONEYBANE, TOXIC, 1 | a follower's turn: an enemy POISONED for 1 turn, and 1 more for each other HONEYBANE card you played this round |
+
+**As built** (`js/companycards.js`; tests `tests/companycards.js`).
+- **The nine that combine are PRECISION** whatever they cost, so GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE have four PRECISION cards each now. Of the four block cards GROUND WIRE and DETOUR are UNREFINED, HEAT SINK REFINED, BREAKER BOX PRECISION.
+- **The block rule stands** (`TECHNICIAN-SECONDARIES.md` §3): no block stops an elemental or Earthquake hit by itself, the older block cards included. One of the four on the block does. Any other hit is the block's as ever. The energy is of the attacker's element (of the hit's own when it has none), goes on the follower and is harvested like any other. Several on one block: one answers each hit, the one that stops the most first. Nothing for a tick of BURNING or poison.
+- **Works twice** (DOUBLE SHIFT, CRYOSTASIS): the card's bonus doubled, not its multiplier (+50% is +100%), and its push, pull, turns of a status and healing twice as much. DOUBLE SHIFT takes the one that counts most on that attack, put on before it or after.
+- **GRUDGE MATCH's cards stay in your hand** through the next fresh hand. A card BURNED as it was played is gone, and GRUDGE MATCH itself does not come back.
+- **CALIBRATE** counts itself. The energy goes into your deck, as a REFUND does; a dearer card gives back more.
+- **DOUBLE TAP's second hit** carries the same cards; once an attack, for each enemy it hits. Two DOUBLE TAPS count as two cards and still make one second hit.
+- **CRYOSTASIS** needs 1 ICE energy in your bank, as every card on ice does, and takes no card of another company. The card keeps "free, and works twice" when it is played and taken back; unplayed by the round's end, it goes with the hand.
+- **HIGH DOSE** counts for a HONEYBANE card already on an attack this round. **REORDER:** the card that comes back costs its energy again; a card taken back before END TURN gives REORDER its turn again.
+- **Ways to play:** FULL THROTTLE and DOUBLE TAP CHEAP and OVERLOADED, GRUDGE MATCH and DOUBLE SHIFT OVERLOADED (two cards work twice), TIME RELEASE REFILLED. The rest the one way.
+- **Not SETUP cards.** TIME RELEASE, CRYOSTASIS, HIGH DOSE and REORDER are played in the planning.
+- **The robots** play them by the same code: `FACILITY-CIRCUIT.md` §4.
+- **The words:** ABSORB would have named what the four blocks do, but it is a gear card's already, so the face says it in full.
+
 ## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; of building the draft with the agent's three picks: "That sounds great."; **Implemented** in build `2026-11-17zn`, `js/habits.js`; as built, at the end)
 What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, provisional.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.
 

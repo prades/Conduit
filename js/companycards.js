@@ -118,8 +118,8 @@ function coIceMay(kind, id) { const P = _cb.ashPick; return !P || !P.ice || !P.c
 // ── ON ITS ATTACK, SAID ── (the banner, as it is placed: what it waits for)
 function coSay(C, f, on) {
     if (!C || !(C.throttle || C.double || C.rematch || C.refundAll || C.tap)) return ""; const L = (f && f._cbMods || []).filter(m => m.on === on).map(m => m.C), g = Math.max(0, L.filter(m => _coBy(m, "grudge")).length - 1), k = Math.max(0, L.filter(m => _coBy(m, "kelvin")).length - 1);
-    return " \u00b7 " + (C.throttle ? "+" + Math.round((C.mult - 1 + C.throttle * g) * 100) + "% NOW" : C.double ? g ? "ANOTHER GRUDGE HEAVY CARD WORKS TWICE" : "WAITS FOR ANOTHER GRUDGE HEAVY CARD" : C.rematch ? "A KNOCKOUT BRINGS ITS GRUDGE HEAVY CARDS BACK"
-        : C.refundAll ? "ACCURACY +" + Math.round(C.aim * 100) : k >= C.tapNeed ? "IT HITS TWICE" : "WAITS FOR " + (C.tapNeed - k) + " MORE KELVIN+CROSS");
+    return " \u00b7 " + (C.throttle ? "+" + Math.round((C.mult - 1 + C.throttle * g) * 100) + "% NOW" : C.double ? g ? "ONE WORKS TWICE" : "NEEDS 1 MORE GRUDGE HEAVY CARD" : C.rematch ? "KNOCKOUT: CARDS BACK"
+        : C.refundAll ? "ACCURACY +" + Math.round(C.aim * 100) : k >= C.tapNeed ? "IT HITS TWICE" : "NEEDS " + (C.tapNeed - k) + " MORE KELVIN+CROSS");
 }
 
 // ── THE ROBOTS, BY THE SAME RULES (docs/FACILITY-CIRCUIT.md §4, stage RI; WHICH AND WHEN THE AGENT'S, PROVISIONAL) ──

@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-02 — Thirteen cards: blocks that turn a hit into energy, and combo pieces for three companies
+- **Context:** the agent's drafts of the two card answers of 2027-01-01 ("Turn it into energy", "Clever combo pieces"), shown as cards and asked about by question box after "Interview me and sell me on each of these ideas".
+- **Decided:** the owner picked every one: GROUND WIRE, HEAT SINK, DETOUR, BREAKER BOX; FULL THROTTLE, GRUDGE MATCH, DOUBLE SHIFT; CALIBRATE, CRYOSTASIS, DOUBLE TAP; HIGH DOSE, REORDER, TIME RELEASE.
+- **Why:** nothing but a shield stopped an elemental or Earthquake hit; and GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE had one PRECISION card each, so each of their packs held the same one.
+- **The agent's, provisional:** every name, number and detail as built; the pictures; which robots hold which.
+- **Status:** implemented in build `2027-01-02h`, on the branch, not on main. `CARD-REDESIGN.md` §6.18.
+
 ### 2027-01-01 — Ten ideas, the owner's picks: HOW TO PLAY and a losing sound first
 - **Context:** offered what to work on next, the owner: "Interview me and sell me on each of these ideas". By question box, each answer the owner's:
   - **HOW TO PLAY**, every battle clip on one page: **"Menu and battle (Recommended)"** (a button on the main menu, and the same page from the ? button in a battle). *Implemented*, `UI-STYLE.md`.

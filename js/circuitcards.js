@@ -49,7 +49,7 @@ const CIRCUIT_DECKS = {
         { energy: { ice: 8, none: 2 }, tactics: { mark: 1, pierce: 1, riptide: 1, finish: 1, shatter_tc: 1, cold_case: 1, deep_freeze: 1, backlash: 1, hold_the_line: 1, cold_storage: 1 } },
         { energy: { ice: 8, none: 2 }, tactics: { mark: 1, pierce: 1, riptide: 1, finish: 1, shatter_tc: 1, cold_case: 1, deep_freeze: 1, backlash: 1, hold_the_line: 1, cold_storage: 1, snowball: 1 } },
         { energy: { ice: 8, none: 3 }, tactics: { mark: 1, pierce: 1, riptide: 1, cold_pack: 1, finish: 1, shatter_tc: 1, cold_case: 1, deep_freeze: 1, hold_the_line: 1, cold_storage: 1, snowball: 1, permafrost: 1 } },
-        { energy: { ice: 9, none: 3 }, tactics: { riptide: 1, pierce: 1, calibrate: 1, finish: 1, shatter_tc: 1, cold_case: 1, deep_freeze: 1, hold_the_line: 1, cold_storage: 1, snowball: 1, permafrost: 1, flash_freeze: 1, long_winter: 1 } } ] },
+        { energy: { ice: 9, none: 3 }, tactics: { riptide: 1, pierce: 1, cold_pack: 1, calibrate: 1, shatter_tc: 1, cold_case: 1, deep_freeze: 1, hold_the_line: 1, cold_storage: 1, snowball: 1, permafrost: 1, flash_freeze: 1, long_winter: 1 } } ] },
     // Brak (QUAKE; DUSTJAW a Brawler, ADOBE a Mage, DUST FEELER a Technician; GROUND's stage 5): PIERCE to slow (first on one not slowed), a few hits, ELEMENTAL SURGE free on ADOBE, HOLD THE LINE its
     // TEAM card; its GROUND energy saved up on DUSTJAW for its SINKHOLE, so no NEUTRAL card. Since 2026-12-27 ("build Ground", docs/CARD-REDESIGN.md §6.9; the owner's "keep the deck" of 2026-12-13 changed with
     // it) GROUND's own cards from his second stage: TREMOR STEP in one PIERCE's place, PAY DIRT in ELEMENTAL SURGE's; at his last two CAVE-IN in one FINISH's: each stage's deck the size it was

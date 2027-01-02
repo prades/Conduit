@@ -59,6 +59,7 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 - The layout, sizes, colours, the box, its bars and its words are the agent's, provisional.
 
 - **RUNNING TAB** is a STACKER whose steps are energy, not damage (2026-12-29, `CARD-REDESIGN.md` §6.17): the box says "+1 energy" and its bars +1 to +4.
+- **FULL THROTTLE and TIME RELEASE** are STACKERS (2027-01-02, `CARD-REDESIGN.md` §6.18): TIME RELEASE's steps are turns of poison ("+1 turn of poison").
 - **BITTER END** is a STACKER too, and every NEWPEAK card's information says STAYS FRESH (2026-12-29, `CARD-REDESIGN.md` §6.15); a card that harms its own follower says so on its face after **But:**, and in its information what the poison does to it.
 
 ## 4c. A card that grows fills up (2027-01-01; **Implemented**, build `2027-01-01ab`)
