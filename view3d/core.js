@@ -47,7 +47,7 @@ function view3dCore(opts) {
       const groups = Array.isArray(o.material) && geo.groups.length ? geo.groups : [{ start: 0, count: pos.count, materialIndex: 0 }];
       const m4 = new T.Matrix4().multiplyMatrices(inv, o.matrixWorld), n3 = new T.Matrix3().getNormalMatrix(m4), flip = m4.determinant() < 0, ni = noInk(o), mask = ni && inkMask(o), id = ni ? 0 : idOf(holderOf(o));
       let where = ''; if (chunk) { if (!geo.boundingBox) geo.computeBoundingBox(); geo.boundingBox.getCenter(v).applyMatrix4(m4); where = '|' + Math.floor((v.x - (from ? from[0] : 0)) / chunk) + ',' + Math.floor((v.z - (from ? from[1] : 0)) / chunk); }
-      for (const gr of groups) { const mat = mats[gr.materialIndex] || mats[0], paint = plain(mat), k = (paint ? [mat.type, mat.side, mat.depthWrite, mat.toneMapped, mat.polygonOffset, mat.gradientMap ? mat.gradientMap.uuid : 0].join(',') : sig(mat)) + '|' + (ni ? 1 : 0) + (mask ? 1 : 0) + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + '|' + (o.renderOrder || 0) + where;
+      for (const gr of groups) { const mat = mats[gr.materialIndex] || mats[0], paint = plain(mat), k = (paint ? [mat.type, mat.side, mat.depthWrite, mat.toneMapped, mat.polygonOffset, mat.gradientMap ? mat.gradientMap.uuid : 0, mat.userData.lair || ''].join(',') : sig(mat)) + '|' + (ni ? 1 : 0) + (mask ? 1 : 0) + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + '|' + (o.renderOrder || 0) + where;
         let b = buckets.get(k); if (!b) { let m2 = mat; if (paint) { m2 = mat.clone(); m2.color.setRGB(1, 1, 1); m2.vertexColors = true; } b = { mat: m2, ni, mask, cast: o.castShadow, recv: o.receiveShadow, order: o.renderOrder || 0, pos: [], nor: [], uv: [], col: [], idc: [], needUv: !!(mat.map || mat.emissiveMap), needCol: paint || !!mat.vertexColors }; buckets.set(k, b); }
         const tint = paint ? mat.color : null, own = mat.vertexColors ? col : null;
         const c = mask ? MASK_ID : idCol(id + (o.userData.inkIds ? o.userData.inkIds[gr.materialIndex] || 0 : 0));
@@ -109,6 +109,7 @@ function view3dCore(opts) {
   function buildWorld(lab, how) {
     const world = buildLabFloor(lab, P, how); if (how && how.live && typeof sewerDress === 'function') try { sewerDress(world, lab); } catch (e) { world.sewerLookError = String((e && e.stack) || e); if (typeof console !== 'undefined') console.error('the sewer look: ' + world.sewerLookError); }   // (THE SEWER LOOK, 1 FAITHFUL: the Sewers' and the sewer dungeon's rooms dressed, view3d/sewerdress.js; the test page has none)
     if (how && how.live && typeof bodegaDress === 'function') try { bodegaDress(world, lab); } catch (e) { world.bodegaError = String((e && e.stack) || e); if (typeof console !== 'undefined') console.error('the casino: ' + world.bodegaError); }   // (THE CASINO's own look, over the sewer's: view3d/bodega.js)
+    if (how && how.live && typeof graftDress === 'function') try { graftDress(world, lab); } catch (e) { world.graftError = String((e && e.stack) || e); if (typeof console !== 'undefined') console.error('GRAFT\'s garden: ' + world.graftError); }   // (GRAFT's garden beside the Casino: view3d/graftlab.js)
     ctx.world = world; scene.add(world.g); S.world(world, scene, ctx); world.settle(); S.lights(scene, ctx);
     scene.traverse(o => { if (o.isDirectionalLight && o.castShadow) key = o; });
     // the glow round the Crystal: its soft disc from numbers, not from a canvas's gradient (an iPad's canvas dithers a gradient, and the glow drew as a ring of dots)
@@ -118,7 +119,7 @@ function view3dCore(opts) {
     // camera sees and with that camera's layers: so the camera's layers are changed at the moment the shadows begin (the light's shadow is told to bring itself up to date just then)
     if (key) { const upd = key.shadow.updateMatrices; key.shadow.updateMatrices = function (light) { upd.call(this, light); if (cam) { cam.layers.set(0); cam.layers.enable(3); } }; }
     built = countMeshes();
-    for (const id of world.order) mergeStill(world.rooms[id].g, { chunk: CHUNK, from: world.rooms[id].rec.bb, copy: true }); for (const G of world.groups) mergeStill(G.g, { chunk: CHUNK * 2, copy: true }); for (const q of world.sentries) mergeStill(q.head); mergeStill(world.rest, { copy: true });
+    for (const id of world.order) mergeStill(world.rooms[id].g, { chunk: CHUNK, from: world.rooms[id].rec.bb, copy: true }); for (const G of world.groups) { mergeStill(G.g, { chunk: CHUNK * 2, copy: true }); if (G.brick) mergeStill(G.brick, { chunk: CHUNK * 2, copy: true }); }   /* (its brick apart: view3d/lair.js) */ for (const q of world.sentries) mergeStill(q.head); mergeStill(world.rest, { copy: true });
     for (const d of world.doors) if (d.leaves) for (const lf of d.leaves) mergeStill(lf.g);   // (a door's leaf slides: one mesh of its own)
     for (const p of Object.values(world.props || {})) if (p.states) for (const k of Object.keys(p.states)) { const sg = p.states[k], v = sg.visible; sg.visible = true; mergeStill(sg); sg.visible = v; }   // (a prop with states, the sewer kit's: each state's model one mesh a material, the hidden ones too)
     // the world's merged meshes stand where they were made, in their holder's own space (what moves, a door's leaf, a wall that sinks, a prop that is carried, moves its holder): their own
@@ -132,7 +133,8 @@ function view3dCore(opts) {
 
   // the light goes with the camera, a whole dot of its shadow at a time (so a shadow's edge does not crawl), and reaches farther when the camera is far
   let Ld = null, Lz = null, Lx = null, Ly = null, shadowSize = 0;
-  function aimLight(tx, tz, reach) { if (!key) return; if (!Ld) { Ld = new T.Vector3(8, 14, 3); Lz = Ld.clone().normalize(); Lx = new T.Vector3().crossVectors(UP, Lz).normalize(); Ly = new T.Vector3().crossVectors(Lz, Lx); } const s = clamp(Math.round(reach / 2) * 2, 11, 34); if (s !== shadowSize) { shadowSize = s; Object.assign(key.shadow.camera, { left: -s, right: s, top: s, bottom: -s }); key.shadow.camera.updateProjectionMatrix(); }
+  function sun(x, y, z) { Ld = new T.Vector3(x, y, z); Lz = Ld.clone().normalize(); Lx = new T.Vector3().crossVectors(UP, Lz).normalize(); Ly = new T.Vector3().crossVectors(Lz, Lx); }   // (the light from elsewhere: a sunset, view3d/gameview.js moodTick; 8, 14, 3 is the game's own)
+  function aimLight(tx, tz, reach) { if (!key) return; if (!Ld) sun(8, 14, 3); const s = clamp(Math.round(reach / 2) * 2, 11, 34); if (s !== shadowSize) { shadowSize = s; Object.assign(key.shadow.camera, { left: -s, right: s, top: s, bottom: -s }); key.shadow.camera.updateProjectionMatrix(); }
     const tex = 2 * s / key.shadow.mapSize.x, p = tmpV.set(tx, 0, tz), a = Math.round(p.dot(Lx) / tex) * tex, b = Math.round(p.dot(Ly) / tex) * tex, c = p.dot(Lz); p.set(0, 0, 0).addScaledVector(Lx, a).addScaledVector(Ly, b).addScaledVector(Lz, c);
     key.target.position.copy(p); key.position.copy(p).add(Ld); key.target.updateMatrixWorld(); key.updateMatrixWorld(); }
 
@@ -203,7 +205,7 @@ function view3dCore(opts) {
     if (over) { cam.layers.set(0); renderer.autoClear = false; renderer.render(over, cam); renderer.autoClear = true; } SEE(cam);
     const t3 = now(); times.scene = Math.max(0, t1 - t0 - times.shadow); times.ink = t2 - t1; times.comp = t3 - t2; }
   const size = () => ({ w: cssW, h: cssH, pxW, pxH });
-  return { opts, state, renderer, scene, P, ctx, gl2, depthOK, SEE, mergeStill, tagInk, mergeRigid, Batch, antBody, idCol, newInk: () => ++idCount * 3, countMeshes, buildWorld, openRoom, aimLight, resize, size, draw,
+  return { opts, state, renderer, scene, P, ctx, gl2, depthOK, SEE, mergeStill, tagInk, mergeRigid, Batch, antBody, idCol, newInk: () => ++idCount * 3, countMeshes, buildWorld, openRoom, aimLight, sun, resize, size, draw,
     built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times, floorOK: () => !!keyIds.floor && state.ink,   // (floorOK: more.fx can be laid on the floor alone now: the ink line's pass is on and the floor has its colour there)
     warp, dim, cutDraw, edge(k) { edgeK = k > 0 ? Math.min(1, k) : 0; },
     idMat, inkU: comp.uniforms };   // (THE LOW CAMERA's, view3d/lowcam.js: the ink line's drawing bent too; its edges by depth told the floor is seen at a slant; dOff: depth counted from there, a long lens's)

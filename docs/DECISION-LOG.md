@@ -16,6 +16,104 @@ This is the index for significant approved design and technical decisions. Detai
 The owner: the film remade "with a little bit of comedy"; ten character voices for the Crystal refused ("I don't like these crazy voices"), then "a competent male speaker as the comedic side", "Light dry humor", the British voice ("4"), "playful with each other"; then the two speakers made two of the game's robots: OUT OF OFFICE her, TOASTY him, who "isn't afraid to say hell" and whose strategy is to "send enemies to a burning Inferno". The dialogue approved ("I really like their dialogue"); the film remade the same day as a private page, twenty chapters, both robots live in 3D when they talk. `design/tutorial-voices/`. Open: whether TOASTY, silent in the game (2026-12-23), speaks there too.
 Then, the same day, one video to send in place of a page of chapters: the two "pop in and pop out" over the film, "coming out of the background", and "the little highlight effects for whenever you play card" (eighteen of the game's card moments). Then "the narrators need to be like on the side" to "demonstrate the things while they are near the screen": they stand beside the film, which slides over and keeps playing. `design/tutorial-voices/README.md`, One video to send.
 
+### 2027-01-01 — Ten ideas, the owner's picks: HOW TO PLAY and a losing sound first
+- **Context:** offered what to work on next, the owner: "Interview me and sell me on each of these ideas". By question box, each answer the owner's:
+  - **HOW TO PLAY**, every battle clip on one page: **"Menu and battle (Recommended)"** (a button on the main menu, and the same page from the ? button in a battle). *Implemented*, `UI-STYLE.md`.
+  - **A sound for losing a battle: "Power going out"** ("A machine shutting down with a low hum. Fits the lab and the robots."). *Implemented*, `MUSIC.md`, `UI-STYLE.md` Sounds.
+  - **New block cards** against elemental and earthquake attacks: **"Turn it into energy (Recommended)"**: the block soaks up part of the hit and you get energy of that element. *Designed in part* (`TECHNICIAN-SECONDARIES.md` §3); each card drafted for the owner first.
+  - **More PRECISION cards for GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE: "Clever combo pieces"**: weak alone, they make your other cards of that company much stronger; two or three each. *Designed in part* (`CARD-SHOP.md` §5b); drafted first.
+  - **GRAFT's fight: "Skip the effect where they evolve in fight that's kind of boring and kind of confusing".** His job and gifts stay; the fight needs a new idea. *Supersedes* "GRAFT brings eggs and evolves them during the battle" (`FACILITY-CIRCUIT.md` §0).
+  - **Map powers for the ROCK and METAL creatures: "Break into secrets (Recommended)"**: ROCK smashes cracked walls, METAL pulls or cuts things open; hidden rooms with cards. *Direction only*; an interview a creature first (`ROCK-LINE.md`, `METAL-LINE.md`).
+  - **Skipped:** cleaning up the battle screen ("Skip this one"); sponsors for NEWPEAK and GLYPH ("Skip this one"); going over the agent's provisional choices one by one ("Skip, I like it": they stand till something bugs the owner).
+  - **Order:** "HOW TO PLAY + sound (Recommended)", the cards' drafts right after.
+- **The agent's, provisional:** the page's three tabs, the five basics and their words; the sound's loudness, and that giving up has it too. (Which of its three takes: the owner, 2027-01-02, "Take 1".)
+- **Status:** the first two implemented in build `2027-01-02d`, on main on the owner's "Yes, put it live", 2027-01-02. The rest as marked.
+
+### 2027-01-01 — The robots use HAIR TRIGGER, LATE BLOOM and PACE TRADE
+- **Decided:** the owner, told what the three do and how the robots would play them: "Let the robots use them". **Replaces in part** the drawback cards being the player's only (2026-12-22): the other sixteen still are.
+- **The agent's, provisional:** whose deck holds which, and when it plays it.
+- **Status:** implemented in build `2027-01-02b`, on main (the owner's "Push", 2027-01-02). `INSTINCT-BATTLES.md` §9.54, `PROS-CONS-CARDS.md`.
+
+### 2027-01-01 — The quest line after the tutorial: TWO SHOWS
+- **Decided by question box:** the story ("STORY: yes, that's it"): you star in the Crystal's show and secretly help Side Quest build a louder one under it; at the end you find the Crystal put its own name on the board on the first day and nobody asked it to play. Four wins, one over each of the arena's four Carriers, let you sign the board ("BOARD: four wins"). No hint of The Underground upstairs ("UNDERGROUND: no hint"). Build the first part now.
+- **Why:** the owner: "figuring out a quest and storyline that can be implemented into the game [...] as it lets the player go after the tutorial".
+- **Replaces** "until you beat all of the followers in the arena, three times" (2026-12-26): the robots keep DOUBLE EIGHT's cards until you win the Beginner tournament. The code keeps the old rule until that tournament is built.
+- **Then, by question box:** "BOARD: A, the marquee", "BOARD SPOT: yes, there", "SIGN: with your finger", "CHAPTER 2: THE LOUDER SHOW". **The marquee superseded the same day:** "I don't like the marquee. I didn't see it at first I like the second one more": B, THE FLIP BOARD.
+- **Status:** stage S1 implemented in build `2027-01-02a`; S2 to S7 designed in part. `QUEST-LINE.md` §7.
+
+### 2027-01-01 — More cards for SETUP, and TOXIC earns for one card dumped
+- **Decided:** the owner, offered both: "Yeah, more set of cards sounds good". OVERCLOCK and PACE TRADE complete the eight the owner had picked for SETUP or the planning.
+- **Why:** SETUP is where "you can see which opponents to look out for"; two cards dumped in one round almost never happened, for you or a robot.
+- **Stands:** the drawback cards (HAIR TRIGGER, LATE BLOOM and PACE TRADE among them) are in no robot's deck (the owner, 2026-12-22).
+- **The agent's, provisional:** OVERCLOCK in the Electric Carrier's deck, when a robot plays which, a traded place lost when one of the two BLOCKS.
+- **Status:** implemented in build `2027-01-01ad`, on main (the owner's "Yes", 2027-01-01). `INSTINCT-BATTLES.md` §9.53, §9.54.
+
+### 2027-01-01 — The next four: energy seen coming in, a page after a battle, cards that fill up, a tip on each element's tag
+- **Asked for:** of a list of twelve, "All first 4". **Decided by question box, each with a picture** (`../design/ui/next-four/`):
+- **Energy earned:** neither draft as drawn; "take more of a direct route and it kind of lights up the tile and then it lights up the energy bar and fills it up", in the element's colours.
+- **After a battle:** "2A: full page (Recommended)". **Supersedes** the 2026-11-18 answer against a panel with a CONTINUE button, which the question named.
+- **STACKER cards:** "A: picture fills (Recommended)". It settles where the gauge lives.
+- **The lesson on the tags:** "B: a small tip", with GOT IT and SHOW ME, not the Crystal's words.
+- **No rule changed.** **Status:** implemented in build `2027-01-01ab`, on main 2027-01-01 (the owner: "Push it once the tests pass"). `UI-STYLE.md`, `CARD-WORDS.md` §4c.
+
+### 2027-01-01 — SNARE and opening night: how his wires, his fight and his rematches work
+- **By question box, four rounds** ("Interview me about SNARE"): a wire pulls toward him; his deck is cards the game has; level 8; his three walk round the wires; the yank a small hit; only DUST FEELER finds one; the wires move and his deck grows each rematch; cards bet in rematches only; one wire at a time; the full hologram beach, at sunset, a few things on the sand; told to Side Quest; lose and you wake in the clinic; SNARE first, the GAMBLER later; "SNARE: build him now".
+- **Of the beach, in the game:** "Move this tree and that looks really good": both palms stand on the far side, by the water.
+- **Status:** implemented in build `2027-01-01z`, on main (the owner's "Push", 2027-01-01). `FACILITY-CIRCUIT.md` §0.L, *As built: SNARE and opening night*; `BATTLE-STAGE.md` §4e.
+
+### 2027-01-01 — How each of the other ten elements earns its energy is shown on the battle screen
+- **Decided by question box, of the second drafts:** "Yes, on every tile" (a tag in the word SPEED's place); "Only when it can happen" (the changes on the screen); "Build all ten"; the robots' side "Yes, the same", what is in a robot's hand staying hidden.
+- **Why:** the owner: "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI".
+- **No rule changed.** The COMBO badge on your own creatures' tiles ("Glow on both") went into the tag; the enemy's tile keeps its mark.
+- **Status:** implemented in build `2027-01-01y`, on main (the owner's "Push", 2027-01-01). `UI-STYLE.md`, each element on the battle screen.
+
+### 2027-01-01 — ICE creatures freeze a card by themselves, and CHILLS pays no energy
+- **Decided by question box:** "Lose the energy only"; "Once a turn, free"; "Yes, build it"; "Only ICE" (the other ten elements keep their way of earning energy).
+- **Why:** the owner's idea of ICE is keeping a card, paid for by ICE energy in the bank, not making energy.
+- **Replaces** ICE's line of the combos that pay energy (2027-01-01, `INSTINCT-BATTLES.md` §9.53).
+- **Status:** implemented in build `2027-01-01x`, on main. `CARD-REDESIGN.md` §6.5a.
+
+### 2027-01-01 — GRAFT's garden, beside the Casino
+- **The owner:** "Yes, build GRAFT and his greenhouse lab"; then "You should have the room right next to the casino and we should have that room accessible because it's currently not accessible and it should be open. It should be like a mall corner where like it has an open floor and everybody anybody could just step right into is lavish underground garden."
+- **Decision:** his lab is the old Northwest Wing, brought down to the walkways' height and open on two sides; its secret door gone.
+- **Its look (the owner, of three drawings in the game the same day):** "Too Japanese, I want urban" (the lily pond, lanterns and glowing mushrooms went); "Less vibrant not sunflower" (worn colours, no sunflowers); a painting of a crystal and a hopscotch crossed out on a picture; "Tree balls", the street tree's round top circled (redrawn as open branches and sprays).
+- **Supersedes:** the Purification Chamber as his lab (2026-12-18).
+- **The agent's, provisional:** the sign's name, his words, the layout.
+- **Status:** implemented in build `2027-01-01v`. `FACILITY-CIRCUIT.md` §0, GRAFT AS BUILT; `SEWER-DUNGEON.md` §2.
+
+### 2027-01-01 — GRAFT's story changed; the lair's crystals are fakes
+- **The owner:** of the lair's glowing crystals, "Those are fake crystals lol"; of GRAFT's, "Change grafts story".
+- **By question box:** GRAFT a walking greenhouse; burned-out cards from the channel in place of crystals; the one vial made from them; no secret; a fight whose eggs evolve mid-battle.
+- **Then, by question box:** GRAFT has always lived in the Underground and was never banned; five burned-out cards, a Mutator card for each; the vial still after the Expert tournament.
+- **His followers (the owner): "He collected cards and crafted followers without shells":** no eggs; a bare crystal in the soil, a follower sprouting from it. The hidden body found by accident: one just kept growing. His fight left for its own interview.
+- **The body:** "C", THE SNAIL, of three drafts (`../design/robots/graft-drafts.png`).
+- **Refused:** GRAFT as the Crystal's old designer, thrown out ("drop it graph did not do that").
+- **Supersedes:** the patchwork look, the channel crystals and their secret, SPLICE, the breeder's past.
+- **Status:** decided in part; his garden built the same day (above), his job, vial and fight not. `FACILITY-CIRCUIT.md` §0, GRAFT'S STORY CHANGED.
+
+### 2027-01-01 — What the cards, the followers and the elements are in the world
+- **The owner:** cards "like computer programs", some that "work themselves to influence the battlefield", some that bring out a follower's "untapped potential"; a crystal that "can convert light into fire ice and all the other different elements", in followers and cards, "not necessarily the computer or robots".
+- **By question box, six rounds:** every stone grows off the Crystal and keeps the first element it learns; a card is a chip or disk powered by it; it makes the real thing out of light, or teaches a follower a trick for the battle; robots and the cube are machines with none; the followers are the Crystal's own designs, made for the show; a second, too strong body is hidden in each; told by hints only.
+- **Supersedes in part:** the followers as offspring of the Crystal's frequencies that gather their own shells (2026-11-02).
+- **Status:** decided; story only, nothing built. Every pick and what was passed over: `WORLD.md`.
+
+### 2026-12-29 — The Underground turns into a lair when the league is built
+- **The owner:** "The idea is to change the olive looking brick to something more a kin to secret underneath lair"; of three drafts, "A, CARVED OUT" (passed over: B, THE BASE; C, THE BACK ROOM), and "all of it, once the league is built" (passed over: Round Junction only; all of it from the start); then "Can you add the rock walls from the arena into the new walls".
+- **So:** an olive sewer until the league goes up, then the arena's rock in black-violet with glowing crystal on every wall, and flagstone floors.
+- **Status:** implemented in build `2027-01-01v`. `FACILITY-CIRCUIT.md` §0.L.
+
+### 2026-12-29 — The underground league begins with you, and the Gambler has two ways in
+- **The owner:** after SUDS's MUD PUP, Side Quest "asks you basically if you'll help him clean the sewers up and make a underground league"; helped, "you'll get the gambler outfit, or the gambler class"; declined, "and only if you leave the underground", you "complete the Lucky 88 sponsorship to get the gambler class", 100 shards.
+- **By question box:** three drains, one a class; the ring built as you go; opening night against SNARE, then the Gambler; the league a ladder; opened later without you after a no; SNARE a rival with no class; SURGE and GRAFT keep theirs, won in the league; every class kept, one worn; Side Quest comes in taking the credit.
+- **Later the same day, by question box:** Side Quest's voice, offer and the warning approved; the drains spread out in the far corners; the ring a secret neon club; the crowd grows as you climb; after a no the league opens once you have won three more battles; DOUBLE EIGHT signs everyone.
+- **Supersedes:** his recruiting you in the arena after your first tournament; SNARE holding the Gambler; one class at a time; DOUBLE EIGHT sponsoring nobody (once built).
+- **Status:** decided; his offer and the three drains implemented 2026-12-29 on the branch `claude/sharp-meitner-whvn59`; opening night, the Gambler, the ladder and the sponsorship not built. `FACILITY-CIRCUIT.md` §0.L, *As built*.
+
+### 2027-01-01 — The battle's hand two ways, bigger tiles, the ? button and first-time tips
+- **Decided by ticked drawings and question boxes:** both drawn hands kept, with SWITCH between them, the side stack first and the last one used remembered; "Bigger tiles, everything grows"; "Tap ? and the screen explains itself", all the labels at once; "A small tip, the first time something new happens", its SHOW ME a short clip.
+- **By word:** SWITCH a picture with no word on it; no TEAM, RESONANCE or SETUP card in a picked creature's hand.
+- **Status:** implemented in build `2027-01-01s`, on main. `UI-STYLE.md`, The hand two ways, bigger tiles, and the battle that explains itself.
+
 ### 2027-01-01 — A card played, polished: two acts each, living scenes, a live picture that flips
 HARVEST's scene the gem mine (5 of ten), TEAM's the comic panels (1 of ten), GROUND a desert in the same colours, ROCK without crystals; the play styles told by a live 3D picture at an angle that flips, not by loose tiles at the edge (refused). MOVE and SHOVE two styles in the picture. The player's act: of five ideas, 4, the screen takeover (his monitor acts, his body nearly still), in place of his underside and wires thrown at the camera. `BATTLE-LOOK.md` §14b. On the branch, not stamped.
 
@@ -24,6 +122,7 @@ HARVEST's scene the gem mine (5 of ten), TEAM's the comic panels (1 of ten), GRO
 - **GROUND must be hit too** (the agent's proposal after it measured 65% for standing still; the owner, 2027-01-01: "Sure"). Build `2027-01-01m`.
 - **Why not a combo for every element** (the owner): "I don't think every single element should be aggressive". **No new attack-boosting cards:** "each creature has their attack so you don't need to have the card that amplify the attacks necessarily".
 - **Canonical:** `INSTINCT-BATTLES.md` §9.53. Build `2027-01-01m`.
+- **The robots plan for theirs** (the owner, 2027-01-01: "Make the robots plan around their combos"). How, and the cards they got for it, the agent's, provisional: `FACILITY-CIRCUIT.md` §4. Build `2027-01-01u`.
 
 ### 2027-01-01 — The scene behind a card played: its element, with its play style moving over it
 The owner asked for backgrounds by element or play style; of seventeen drafts "Build them all"; of a card with both "Mix the two" (over "Element first", the agent's recommendation, and "Play style first"). `BATTLE-LOOK.md` §14a. Build `2027-01-01l`.
@@ -103,6 +202,23 @@ The owner, by question box and of two filmed drafts: "You and every rival"; "Kee
 - **The rule:** every challenger that is not a Carrier fights to it; all other battles keep the battle track. `MUSIC.md`, *The big robots' song*.
 - **Supersedes:** one battle track wherever the battle is (2026-12-28).
 - **The agent's, provisional:** its Ultimate's and win's sounds, how it builds, the muffling while you plan.
+
+## 2026-12-29 — The league's ring: done up by NO REFUNDS: "More slums", then a neon grotto with a hologram beach
+- **The owner:** "Have it match the aesthetic of no refunds he will do the area when it's renovated"; then, shown it tidy, "More slums".
+- **By question box:** he does it all at once, when the third drain is cleared; his screen over the ring reacts to the fights (CHEERS on a win, DRINKING when it is close, THIRSTY on a loss).
+- **Then, shown the slum:** "No mote just seating like a coliseum, lucky 88 posters"; "Give it a grotto vibe like neon and palm trees"; "And the battle lights us the hologram beach setting, where it looks real"; "That's how they can hide traps in the sand of the hologram".
+- **Supersedes:** the Floating Ring's pool, bridge and pink and green neon signs.
+- **Approved** (question box): the grotto as drawn; the beach over the whole cave while you fight; only SNARE hides traps in its sand; the MUD PUPS in the waterfall's pool.
+- **Then, of the place in 3D:** "Maybe big fake crystal neon fixtures"; "I don't like the colored tiles down here and I don't like the soda cans"; of three floors and posts, "Sand is awesome": **raked sand and palm-trunk posts** (over worn stone with crystal posts, black tiles with neon joints). It supersedes the patchwork of plates and his cans as posts.
+- **Status:** the grotto implemented 2026-12-29 on the branch `claude/sharp-meitner-whvn59` (`../design/league/ring-built.jpg`); the hologram beach, its traps and the screen's moods not built. `FACILITY-CIRCUIT.md` §0.L, *As built*.
+
+## 2026-12-29 — SNARE's design: a tank in fake army camo with a mullet of silver ribbons
+
+- **Intent, the owner's words:** "Let's do snare now, I'm thinking battle bots"; "Tank, military fake camo stuff"; "A mullet of silver ribbons bald".
+- **By question box:** a wire winch; a periscope that never points at you; he never served; he circles the ring during a fight; his followers DEADWEIGHT, AMBERLASH and VOIDSTAR; TRIPWIRE three hidden wires laid before the fight, which catch either side, so you beat them by pushing his followers on them; his mullet grows each time you beat him; the prize DEADWEIGHT's egg.
+- **After the pick:** the egg is owed until SIR SALVAGE is beaten; his style, drags you onto a wire, then hits whoever is stuck; a tripped wire yanks the follower a hex toward SNARE's side and holds it a turn; he is built after Side Quest's lines and the cleanup ("SNARE: wait").
+- **Supersedes:** the squat trapper under a camouflage tarp.
+- **Status:** Designed in part; his body picked, **B, THE WEDGE** (the owner: "B"; passed over: A, THE SURPLUS TANK; C, THE SERGEANT); built 2027-01-01 (above). `FACILITY-CIRCUIT.md` §0.L.
 
 ## DECISION: a card sells for 6% of its price (2026-12-29, build `2026-12-29m`)
 - **The owner:** "Push yes", to the asked 6%. *Supersedes* the 10% of 2026-12-05 (the agent's, provisional).

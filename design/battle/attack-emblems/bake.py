@@ -24,4 +24,4 @@ if __name__ == '__main__':
     for e, c in COL.items():
         for t in ('slashing', 'piercing', 'projectile', 'crushing', 'earthquake'): save(f'{t}-{e}', pic(t, c, 384))
         if e != 'none': save('elemental-' + e, pic('el_' + e, c, 384, None, .8))
-    for n, c, k in (('ult', '#ffc23a', .8), ('go', '#ffc93a', 1), ('back', '#8fc4ff', 1), ('done', '#5dff8e', 1), ('undo', '#8fc4ff', 1), ('surrender', '#ff6a4a', 1), ('endturn', '#ffc93a', 1), ('instinct', '#ffb800', .3), ('noinstinct', '#5c86c8', .13), ('up', '#3dff7e', 1), ('down', '#ff4a4a', 1)): save(n, pic(n, c, 384, None, k))
+    for n, c, k in (('ult', '#ffc23a', .8), ('go', '#ffc93a', 1), ('back', '#8fc4ff', 1), ('done', '#5dff8e', 1), ('undo', '#8fc4ff', 1), ('surrender', '#ff6a4a', 1), ('endturn', '#ffc93a', 1), ('switch', '#19e6c1', .8), ('instinct', '#ffb800', .3), ('noinstinct', '#5c86c8', .13), ('up', '#3dff7e', 1), ('down', '#ff4a4a', 1)): save(n, pic(n, c, 384, None, k))

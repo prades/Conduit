@@ -4,6 +4,8 @@
 - **The ask** (the owner, 2026-12-26, with three pencil sketches): "Guess what we have here"; asked whether it is the ROCK line: **"Yes it's the rock line, interview me"**.
 - **The pattern:** `GROUND-LINE.md` (the line before it), its build stages in `GROUND-LINE.md` §5. ROCK's place on the element chart (beats ICE, LIGHT, FIRE; weak to WATER, FLUX, BLOOM, METAL): `COMBAT.md` §11.
 
+
+**Their map powers (the owner, 2027-01-01, by question box: "Break into secrets (Recommended)"):** ROCK smashes cracked walls: hidden rooms with cards in them. A direction for the whole line, not yet a design: each creature has its own interview first. Nothing built.
 ## 1. The line
 - **The classes** (each sketch's own question): the pyramid **the Mage**, the rock with the lightning tongue **the Technician**, the mouth **the Brawler**.
 - **Everyday status: "ROCK does no status"**: plain hits. (Passed over: shreds armor, the agent's pick; stuns; slows.)
@@ -21,7 +23,7 @@
 - **Ultimate: "feeding frenzy"**: it chews its way across the field, running over and grinding everyone in its path. Shape, cost and name open.
 - **Name: GRINDSTONE** (also offered: CAVEMAW, the agent's pick; GULLET ROCK; QUARRYJAW).
 - **Species: Elemental.**
-- **Open:** its map utility, every number.
+- **Open:** its map utility (the line's direction below), every number.
 
 ## 3. CAPSTONE, the ROCK Mage (the pyramid)
 - **The sketch:** `../design/evolutions/rock/owner-sketch-2026-12-26-a-pyramid.jpg`: an upside-down pyramid, its flat top up and its point down, a spiral on the top, a cut crystal in one face, two curved legs, thick at the body and narrow at the foot.
@@ -37,7 +39,7 @@
 - **Ultimate: "great beam"**: one huge beam from the crystal straight across the whole field. Width, cost and name open. (Passed over: flips over; a meteor; standing stones.)
 - **Name: CAPSTONE** (also offered: RUNESTONE, the agent's pick; KEYSTONE; MONOLITH).
 - **Species: Golem.**
-- **Open:** its map utility, every number.
+- **Open:** its map utility (the line's direction below), every number.
 
 ## 4. AMBERLASH, the ROCK Technician (the lightning tongue)
 - **The sketch:** `../design/evolutions/rock/owner-sketch-2026-12-26-b-lightning-tongue.jpg`: a cracked, faceted boulder, a long tongue out from under its front, forked at the end; the owner's words on it: "SNAKE TOUNGE", "LIGHTNI[NG]", "ELECTRIC / ROCK".
@@ -52,7 +54,7 @@
 - **Ultimate: "giant sweep"**: one huge tongue sweeps across the field, hitting enemies and pushing them back. Shape, cost and name open. (Passed over: a tongue storm; a chain tongue; a rock garden.)
 - **Name: AMBERLASH** (the agent's pick; also offered: ROCK ADDER, FLICKERTONGUE, BOULDER VIPER). Before it, of FORKSTONE, BOLTSTONE, LICKSTONE and VIPERSTONE: **"Too many stone names find something else"**.
 - **Species: Mollusk** (`DICE-SPECIES-KITS.md`).
-- **Open:** its map utility, every number.
+- **Open:** its map utility (the line's direction below), every number.
 
 ## 5. Open (the owner's)
 - The looks: approved 2026-12-26 (§6).
@@ -120,6 +122,7 @@
 - **The ask** (the owner, 2026-12-26): "Create the rock type carrier in the underground he gives you rock and unlocks it for you make the other robots not directly challenge you but talk to you when you're near and ask [...]" (the second half: `FACILITY-CIRCUIT.md` §2.15).
 - **Decided, by question box:** his name **"Gravel"**; his first prize **"a ROCK egg"** (as Brak's: once a save, able to grow into GRINDSTONE, CAPSTONE or AMBERLASH, with a ROCK energy card, and ROCK's cards then in the shop and packs); how he fights **"charges and chews"**; his look **"a body of his own"**.
 - **Where:** the Underground's East Rubble (the agent's pick; `js/circuit.js`, id `gravel`). GRINDSTONE, CAPSTONE and AMBERLASH at level 7, as Brak and SUDS; four stages, as every robot.
+- **THE WAY TO HIM** (the owner, 2027-01-01: "Gravel needs yo be accessible thermite borrower doesn't work"; **Implemented**, build `2027-01-01t`): found then that nobody could reach him. The Underground's rubble heap across the way into the East Rubble (`sd_rubble_east`) closed his room, with no way round, and nothing opened it (`SEWER-DUNGEON.md` §7: "nothing opens them yet"): his fights had only ever been started by the tests. The heap is rubble a fire Technician drills now (`js/facilitymap.js` `rubble_ug_east`, a choke as the old Sewers' were; `js/techabilities.js`): with THERMITE BURROWER in the squad, walk up to the heap and use it as any station is used (its plate: DRILL THROUGH · RUBBLE · TAP OR PRESS E; a tap on the heap walks you there), six hits, and the way is open for good (kept in the save); the heap is then shown cleared (the kit's own state) and its station is gone. **Not the old press-and-hold ring:** first built with it, and the owner, shown its picture: "It's using that old style [...] I'm mad if I see that in my game"; so the heap is a station (`js/facilitygrow.js` `st_ug_rubble`, `js/techabilities.js` `STATION_KINDS.rubble`), with no ring, no orange label and no floating words of the old kind; with no fire Technician its plate reads RUBBLE · NEEDS A FIRE TECHNICIAN IN YOUR SQUAD. Verified: `tests/gravelway.js` (4 checks), and with a real pointer in the players' game (`../design/underground/gravel-way/`). **The arena's rubble still has the old ring** (and leads nowhere): left as it was, for the owner to say. **Still shut for a squad with no fire Technician** (the game says what opens it when you come near): whether he should be open to everyone is the owner's to say. Its words are the agent's, provisional.
 - **ROCK is found by him** (`js/config.js`, `hadFound`): before his first defeat no pack or shop has it and its ward ROCKFALL NET is not ready; after, all three, kept in the save. ROCK has its place on the evolve room's wheel for everyone, as GROUND and WATER, locked until you hold its card.
 - **His play, GRIND** (`js/circuitcards.js`): GRINDSTONE goes for the one of yours nearest it and the other two for the same one; GRINDSTONE never blocks, hurt or not; it casts BREATHE IN only when that one is out of its reach; spare ROCK energy gathers on it for FEEDING FRENZY. His decks and every number: the agent's, provisional.
 - **ROCK's tactic cards** came in build `2026-11-17zk` (`CARD-REDESIGN.md` §6.10): from his second stage his deck has HEAVY LOAD for one HEAVY BLOW, at his last two DUMP TRUCK for one CHARGE, at his last LANDSLIDE for one FINISH; each deck the size it was.

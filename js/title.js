@@ -41,7 +41,7 @@ function _tiLogo() {
 function _tiBuild(host) {
     const el = document.createElement("div"); el.id = "titleScreen"; el.className = "wait";
     el.innerHTML = '<canvas class="ti-world" aria-hidden="true"></canvas><div class="ti-head">' + _tiLogo() + '<div class="ti-words">COMBAT · OPERATIONS · ROGUELITE · EVOLUTIONS</div></div>' +
-        '<div class="ti-who" aria-hidden="true"><i></i><span></span></div><button type="button" class="ti-tap"><span>TAP TO START</span></button><button type="button" class="ti-play"><span>PLAY</span></button><button type="button" class="ti-sound" data-music></button><div class="ti-white"></div>';
+        '<div class="ti-who" aria-hidden="true"><i></i><span></span></div><button type="button" class="ti-tap"><span>TAP TO START</span></button><button type="button" class="ti-play"><span>PLAY</span></button><button type="button" class="ti-how"><span>HOW TO PLAY</span></button><button type="button" class="ti-sound" data-music></button><div class="ti-white"></div>';
     host.appendChild(el); host.classList.add("title"); return el;
 }
 
@@ -56,7 +56,8 @@ function titleBegin(start) {      // (start: what PLAY starts, the game's clock;
         catch (e) { console.error("THE TITLE:", e); _tiAway(); return null; }
         TITLE.state = "wait"; TITLE.on = true; TITLE.last = 0;
         if (typeof musicTitleReady === "function") musicTitleReady(); if (typeof musicButton === "function") musicButton();
-        el.querySelector(".ti-tap").onclick = titleTap; el.querySelector(".ti-play").onclick = titlePlay; el.querySelector(".ti-sound").onclick = e => { e.stopPropagation(); if (typeof musicToggle === "function") musicToggle(); };
+        el.querySelector(".ti-tap").onclick = titleTap; el.querySelector(".ti-play").onclick = titlePlay; el.querySelector(".ti-how").onclick = e => { e.stopPropagation(); if (TITLE.state === "open" && typeof howToShow === "function") howToShow(); };   // (the page of the battle's clips, js/howtoplay.js)
+        el.querySelector(".ti-sound").onclick = e => { e.stopPropagation(); if (typeof musicToggle === "function") musicToggle(); };
         TITLE.raf = requestAnimationFrame(_tiFrame); requestAnimationFrame(() => el.classList.add("in"));
         return new Promise((ok, no) => { TITLE.done = () => { try { if (start) start(); ok(); } catch (e) { no(e); } }; });
     } catch (e) { console.error("THE TITLE:", e); _tiAway(); return null; }
@@ -73,7 +74,7 @@ function _tiAway(keep) {      // (keep: the white stays up while the start scree
 }
 // ── a frame: the song's beat when it plays, else the same beat counted by the clock; whose turn it is, from that ──
 function _tiFrame(now) {
-    if (!TITLE.stage) return; TITLE.raf = requestAnimationFrame(_tiFrame);
+    if (!TITLE.stage) return; TITLE.raf = requestAnimationFrame(_tiFrame); if (typeof howToOn === "function" && howToOn()) { TITLE.last = now; return; }   // (behind HOW TO PLAY it stands still: nothing is drawn for nobody)
     const dt = TITLE.last ? Math.max(0, Math.min(0.1, (now - TITLE.last) / 1000)) : 0; TITLE.last = now; TITLE.n++;
     if (dt > 0.04) TITLE.slow++; else if (TITLE.slow > 0) TITLE.slow -= 0.5; if (TITLE.slow > 45 && TITLE.stage.soft) { TITLE.stage.soft(); TITLE.slow = -1e9; }      // (an old iPad: a softer picture, not a slower one)
     const mb = typeof musicTitleBeat === "function" ? musicTitleBeat() : null;

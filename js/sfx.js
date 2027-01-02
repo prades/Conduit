@@ -34,6 +34,9 @@ const SFX_MAKE = (() => {
     const snap = (t, a, hi) => { hiss(t, 1800, hi || 8200, 6, a, 0.08); hiss(t + 2, 700, 3200, 14, a * 0.6, 0.06); };
     const grit = (t, n, ms, a, lo, hi) => { for (let i = 0; i < n; i++) { const u = (i + 0.4 * Math.abs(rnd())) / n; hiss(t + ms * u * u, lo || 700, hi || 4200, 5 + 5 * Math.abs(rnd()), a * (1 - 0.7 * u), 0.1); } };
     const slam = (t, a) => { a *= 0.5; thud(t, 360, 88, 170, a); clunk(t + 1, a * 0.9, 300); snap(t, a, 6400); hiss(t, 260, 1500, 120, a * 0.8, 0.05, 180, 600); };   // the blow every one of the twelve opens with
+    // fall: a machine losing its power: its whole buzz dropping, f to f1, duller and quieter as it slows (c: how late it gives out). hum: a transformer's: a low pitch and the four above it, beating, dying away
+    const fall = (t, f, f1, ms, a, c) => { const n = at(ms), o = at(t), e = at(10); let p = 0; for (let i = 0; i < n; i++) { const u = i / n; p += f * Math.pow(f1 / f, Math.pow(u, c || 1.5)) / sr; let v = 0; for (let k = 1; k < 10; k++) v += Math.sin(TAU * p * k + k) / Math.pow(k, 1 + 1.3 * u); add(o + i, v * 0.5 * a * Math.min(1, i / e) * Math.pow(1 - u, 0.8) * (1 - 0.3 * u * (0.5 + 0.5 * Math.sin(TAU * p / 4)))); } };
+    const hum = (t, f, f1, ms, a) => { const n = at(ms), o = at(t), e = at(60); let p = 0; for (let i = 0; i < n; i++) { const u = i / n; p += f * Math.pow(f1 / f, u) / sr; let v = 0; for (let k = 1; k < 6; k++) v += Math.sin(TAU * p * k * (1 + 0.0035 * (k % 2)) + k) * [0.5, 1, 0.55, 0.5, 0.2][k - 1]; add(o + i, v * 0.5 * a * Math.min(1, i / e) * Math.pow(1 - u, 1.6)); } };
     const S = {
         tap: [-36, () => tone(0, 4200, 9, 1, 700)],   // a button
         tab: [-36, () => tone(0, 5200, 8, 1, 1100)],   // another tab
@@ -48,6 +51,8 @@ const SFX_MAKE = (() => {
         undo: [-34, () => { tone(0, 1250, 14, 0.8); tone(30, 880, 20, 1); }],   // taken back
         energy: [-32, () => { clink(0, 0.9); hiss(14, 2600, 7500, 34, 0.22, 0.5); clunk(66, 0.8, 330); }, 'coin1'],   // a coin into a slot: energy put on, or into the bank
         modify: [-32, () => { motor(0, 640, 1180, 46, 0.4); hiss(70, 1500, 5200, 4, 1); tone(72, 1050, 16, 0.55); }, 'disc1'],   // a disc player finding its track: a card locked on
+        freeze: [-33, () => { hiss(0, 3200, 9500, 120, 0.2, 0.4, 6000, 12000); clink(70, 0.5, 1.25, 12); clink(118, 0.8, 0.9, 22); clunk(122, 0.35, 620); }],   // a card frosting over, then set in the ice (js/freeze.js; the agent's: PROVISIONAL)
+        flaps: [-34, () => { for (let i = 0; i < 46; i++) { const u = i / 46, t = 780 * (1 - Math.pow(1 - u, 0.8)) + 9 * Math.abs(rnd()); hiss(t, 1300, 5200, 5, 0.4 + 0.4 * Math.abs(rnd())); tone(t, 620 + 160 * rnd(), 7, 0.22); } clunk(806, 0.55, 420); }],   // an old station's flip board: its flaps falling over, slower to the last (js/flipboard.js; the agent's: PROVISIONAL)
         end: [-31, () => { for (let i = 0; i < 9; i++) hiss(i * 17, 1500, 5200, 4, 0.34); for (const [t, f] of [[160, 380], [232, 340], [312, 280]]) { hiss(t, 1300, 4600, 4, 0.7); clunk(t + 2, 0.8, f); } }, 'coin6'],   // slot reels stopping: END TURN
         boot: [-31, () => { motor(0, 200, 250, 170, 0.26); clunk(176, 1, 240); spin(230, 420, 0.22); seek(690, 2, 38, 0.42); seek(820, 4, 30, 0.42, 230); tone(1010, 880, 20, 0.6); tone(1050, 1250, 22, 0.7); }, 'boot2'],   // a disc booting: a battle begins
         // an attack landing, one sound a damage type (the owner's eight of twenty-four, design/sfx/hits.js: "1691013172123", so 1, 6, 9, 10, 13, 17, 21, 23)
@@ -63,13 +68,15 @@ const SFX_MAKE = (() => {
         ready: [-32, () => { motor(0, 170, 760, 170, 0.36); hiss(176, 1800, 6000, 4, 0.8); tone(178, 1250, 26, 0.7); }, 'ready3', 0.42],   // fully charged: a follower has the energy for its Ultimate
         ult: [-24, () => { slam(0, 1.1); hiss(10, 360, 5200, 900, 0.95, 0.1, 160, 900); motor(10, 84, 62, 820, 0.26); }, 'ult8', 0.42],   // a launch: an Ultimate of yours
         ultfoe: [-24, () => { slam(0, 1.2); motor(110, 150, 420, 210, 0.36); rattle(326, 0.6, 0.6); motor(360, 420, 230, 150, 0.36); clunk(520, 1.1, 260); motor(570, 230, 90, 240, 0.34); clunk(816, 0.9, 200); }, 'ult11', 0.42],   // a robot arm: the enemy's
+        // A BATTLE LOST (the owner, 2027-01-01, by question box: "Power going out", "A machine shutting down with a low hum. Fits the lab and the robots."): the breaker, everything winding down together, three banks of lights going out, the hum, and the last of it, a screen's picture closing to a dot. The take is the agent's of three (design/sfx/lost.js): PROVISIONAL
+        lost: [-25, () => { snap(0, 0.6, 5200); clunk(2, 1.3, 280); fall(20, 196, 41, 1500, 0.5, 1.5); hiss(20, 420, 3600, 1300, 0.2, 0.02, 130, 380); for (const [t, f, a] of [[420, 330, 0.9], [760, 270, 0.8], [1120, 215, 0.75]]) { snap(t, a * 0.3, 4200); clunk(t + 2, a, f); } hum(900, 60, 50, 1300, 0.32); tone(1700, 1500, 120, 0.16, 110); clunk(1812, 0.55, 170); }, 'lost1', 0.42],
         // a pack opened (the owner's of eighteen, design/sfx/packs.js: "2 7 18")
         tear: [-32, () => { for (let i = 0; i < 7; i++) snap(i * 21 + 14 * Math.abs(rnd()), 0.35 + 0.4 * Math.abs(rnd()), 7600); hiss(150, 900, 5200, 180, 0.7, 0.75, 2200, 9500); snap(334, 1, 8200); }, 'tear2', 0.2],   // the foil: crinkle and pull
         flip: [-35, () => { hiss(0, 700, 3600, 120, 0.3, 0.8, 1300, 6400); snap(150, 1, 6200); }, 'flip1', 0.2],   // a card turned over: a card's snap, its face up 0.17 s in
         rare: [-28, () => { clink(0, 0.5, 0.6, 12); hiss(30, 1600, 5200, 230, 0.16, 0.7); for (let i = 0; i < 5; i++) rattle(70 + i * 44, 0.35, 0.6); clunk(300, 1.6, 240); clink(300 + 2, 0.7, 0.5, 14); tone(300 + 120, 1250, 20, 0.6); tone(300 + 186, 1250, 20, 0.6); tone(300 + 252, 1650, 26, 0.7); }, 'rare6', 0.34],   // the last card, PRECISION or better: a coin of its own, landing 0.3 s in with its light
     };
     const loud = b => { const w = Math.round(sr * 0.05); let m = 0; for (let i = 0; i < b.length; i += w >> 3) { let e = 0; for (let j = i; j < Math.min(b.length, i + w); j++) e += b[j] * b[j]; m = Math.max(m, Math.sqrt(e / w)); } return m; };
-    const make = (id, rate) => { sr = rate || 44100; seed = 91; for (const c of S[id][2] || id) seed = seed * 31 % 99991 + c.charCodeAt(0); B = new Float32Array(Math.round(sr * (id === "boot" ? 1.3 : 1))); S[id][1](); let p = 0, last = 0; for (const v of B) p = Math.max(p, Math.abs(v)); const k = Math.min(Math.pow(10, S[id][0] / 20) / loud(B), (S[id][3] || 0.16) / p); for (let i = 0; i < B.length; i++) { B[i] *= k; if (Math.abs(B[i]) > 0.0004) last = i; } const out = B.slice(0, last + 64); B = null; return out; };
+    const make = (id, rate) => { sr = rate || 44100; seed = 91; for (const c of S[id][2] || id) seed = seed * 31 % 99991 + c.charCodeAt(0); B = new Float32Array(Math.round(sr * (id === "boot" ? 1.3 : id === "lost" ? 2.4 : 1))); S[id][1](); let p = 0, last = 0; for (const v of B) p = Math.max(p, Math.abs(v)); const k = Math.min(Math.pow(10, S[id][0] / 20) / loud(B), (S[id][3] || 0.16) / p); for (let i = 0; i < B.length; i++) { B[i] *= k; if (Math.abs(B[i]) > 0.0004) last = i; } const out = B.slice(0, last + 64); B = null; return out; };
     return { make, ids: Object.keys(S), loud: b => loud(b) };
 })();
 function sfxQuiet() { return !sfxOn || (typeof attractOn === "function" && attractOn()) || (typeof showcaseOn === "function" && showcaseOn()); }
@@ -120,6 +127,8 @@ function sfxUltWatch() {
     if (_cb.playing || !_cb.turn || _cb.turn.who !== "you" || typeof cardBattleEnergyOn !== "function" || !cardBattleEnergyOn()) return; const was = _cb.ultHeard || (_cb.ultHeard = new Set());
     for (const f of _cbSquad()) { if (!f) continue; const n = f.dead ? 0 : cardBattleCost(f, "ult"), on = n > 0 && (_cbEnCount(f) >= n || _cb.orders.some(o => o.f === f && o.kind === "ult")); if (on === was.has(f)) continue; if (on) { was.add(f); _sfxBlow("ready", 220); } else was.delete(f); }
 }
+// A BATTLE LOST (js/cardbattle.js cardBattleEnd; the owner, 2027-01-01: "Power going out"): your last one down, or the battle given up. A little after, so a knock out is heard first; the battle's music fades out under it (js/music.js). `wait`: THE AGENT'S, PROVISIONAL.
+function sfxLost() { return sfx("lost", 1, 260); }
 // A PACK OPENED (js/packopen.js; the owner, 2026-12-28: "Do the sounds for opening packs next"): torn, once a pack, as the cut begins; each of its energy landing, the coin; a card turned; the last one, when
 // it is PRECISION or better, its own in place of the turn's. SKIP, and a box's packs all at once, say none of it.
 function sfxPack(id) { return sfx(id); }

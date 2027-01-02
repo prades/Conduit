@@ -568,6 +568,8 @@ function facilityPlayStart() {
     if (typeof circuitPlace === "function") circuitPlace(F);   // THE CIRCUIT's robots on the hexagon floor (js/circuit.js; nothing with ?hexfloor=off)
     if (saved && typeof circuitEggApply === "function") circuitEggApply(saved.cegg);   // THE CIRCUIT: a Carrier's egg that waited for your choice of class waits again (js/circuit.js)
     if (typeof norefundsApply === "function") norefundsApply(saved ? saved.norefunds : null);   // NO REFUNDS (js/norefunds.js); a new game: nothing swallowed
+    if (typeof leagueReset === "function") leagueReset();   // SIDE QUEST'S OFFER: nothing under way (its record is a quest's: js/league.js)
+    if (typeof graftApply === "function") graftApply(saved ? saved.graft : null);   // GRAFT in his garden beside the Casino (js/graft.js); a new game: not met
     if (typeof clinicApply === "function") clinicApply(saved ? saved.clinic : null);   // HIT AND STAND'S CLINIC: its door and what they have told you (js/clinic.js); a new game: shut
     if (typeof circuitApply === "function") circuitApply(saved ? saved.crob : null, !!saved);   // THE CIRCUIT's robots beaten and the arena's stage (js/circuit.js); a new game: none, stage 1
     if (ctut && typeof circuitTutorialStart === "function") circuitTutorialStart(F, saved);   // THE CIRCUIT'S TUTORIAL: you by the Crystal in its hall, its opening (or the beat a game was saved at)
@@ -1014,7 +1016,11 @@ function undergroundRestore(d) {
     return true;
 }
 // A GAME SAVED STANDING IN THE OLD SEWERS (they are gone: js/facilitygrow.js undergroundApply keeps where they lay): put by the way down, in the arena in front of the culvert. Null when the spot is not theirs.
+// Or saved in the room that is GRAFT's garden since 2027-01-01 (the Northwest Wing) or on the ledge that led to it, where something of his stands now or a wall: on the garden's nearest free floor.
 function undergroundSaveLanding(at) {
+    if (at && _fp && _fp.F && at[0] > -235 && at[0] < -214 && at[1] > 252 && at[1] < 264 && typeof partyRoomCells === "function") {
+        let to = null, D = 1e9; for (const c of partyRoomCells("sd_nw_wing") || []) { const d = Math.hypot(c[0] - at[0], c[1] - at[1]); if (d < D && facilityStandOk(c[0], c[1])) { D = d; to = [c[0], c[1]]; } } if (to) return to;
+    }
     const B = typeof FACILITY_MAP !== "undefined" ? FACILITY_MAP._oldSewers : null, G = 20; if (!B || !at || !_fp || !_fp.F) return null;
     if (!(at[0] >= B[0] / G - 2 && at[0] <= B[2] / G + 2 && at[1] >= B[1] / G - 2 && at[1] <= B[3] / G + 2)) return null;
     const p = facilityPortal("portal_arena_sewers"); return p ? [p.ax, p.ay] : null;

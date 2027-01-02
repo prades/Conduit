@@ -166,7 +166,7 @@ function mudpupTick() {
     const on = typeof cardBattleActive === "function" && cardBattleActive(), a = _mp.foe;
     if (a) { const Q = mudpupState();
         if (a.dead || !(a.health > 0)) { if (on) return; _mpGone(a); _mp.foe = null; Q.pupAt = Math.max(1, typeof techClock === "number" ? techClock : _mpF()); const f = _mpFree(), r = circuitSuds();
-            if (r) _mpPipe("It coughed the little one up! " + (f ? "A " + (typeof roleLabel === "function" ? roleLabel(f.role) : f.role).toLowerCase() + ", and I think it wants to go with you. " : "") + "Puddles will be fine, just embarrassed. Oh, thank you. Thank you both.", { key: "suds:pup:won", group: "suds:pup", now: true });
+            if (r) _mpPipe("It coughed the little one up! " + (f ? "A " + (typeof roleLabel === "function" ? roleLabel(f.role) : f.role).toLowerCase() + ", and I think it wants to go with you. " : "") + "Puddles will be fine, just embarrassed. Oh, thank you. Thank you both.", { key: "suds:pup:won", group: "suds:pup", now: true }); if (typeof leaguePupBeaten === "function") leaguePupBeaten();   /* (then SIDE QUEST has something to say: js/league.js) */
             if (typeof facilitySaveWrite === "function") facilitySaveWrite(); return; }
         if (!on && _mpF() - _mp.at > 30) { _mpGone(a); _mp.foe = null; }   // (you ran, or it won: it is back in the water)
         return; }
@@ -178,4 +178,4 @@ function mudpupTick() {
     else if (_mp.st === "out") { const cur = typeof dialogueCurrent === "function" ? dialogueCurrent() : null; if (e >= C.out && !(cur && cur.group === "suds:pup")) _mpGo("in"); }
     else if (e >= C.back) _mpGo("down");
 }
-function mudpupReset() { _mp.foe = null; _mp.st = "down"; _mp.w = 0; _mp.t0 = 0; _mp.call = 0; _mp.near = _mp.dizzy = _mp.shut = _mp.boom = false; }
+function mudpupReset() { if (typeof leagueReset === "function") leagueReset(); _mp.foe = null; _mp.st = "down"; _mp.w = 0; _mp.t0 = 0; _mp.call = 0; _mp.near = _mp.dizzy = _mp.shut = _mp.boom = false; }

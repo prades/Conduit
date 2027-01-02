@@ -209,7 +209,8 @@ function _cdOwnedCards() { return Object.values(equipCards()).filter(c => equipO
 // YOUR DECKS' CARDS IN THE COLLECTION (the owner, 2026-12-27: "whenever I go look at my collection, I could tap a card and it pulls up the information like it would in a battle"): the collection held
 // only the EQUIP cards. In glass it holds the tactic cards too, CARDS or EQUIP by two buttons with the shop's own words (_CD_SHOP_KINDS), CARDS first. Not the banned ones (the Underground's)
 let _cdCollKind = "tactic";
-function _cdCollTactics() { return _cdGlassCards() && !_cdOpts.start && typeof decksInGame === "function" && decksInGame() && typeof tacticCardOf === "function" ? tacticIds().filter(id => tacticIs(id) && (tacticOwned(id) > 0 || (!tacticBanned(id) && tacticFound(id)))).map(tacticCardOf).filter(Boolean) : []; }
+function _cdCollTactics() { return _cdGlassCards() ? _cdAllTactics() : []; }
+function _cdAllTactics() { return typeof glassOn === "function" && glassOn() && !_cdOpts.start && typeof decksInGame === "function" && decksInGame() && typeof tacticCardOf === "function" ? tacticIds().filter(id => tacticIs(id) && (tacticOwned(id) > 0 || (!tacticBanned(id) && tacticFound(id)))).map(tacticCardOf).filter(Boolean) : []; }
 function _cdCollCard(id) { return typeof equipPackCard === "function" ? equipPackCard(id) : equipCard(id); }
 function _cdTacticHave(c) { const k = c.tacticId, own = tacticOwned(k), i = deckInUseIndex(), d = deckAt(i), n = d ? deckHas(d, deckKeyTactic(k)) : 0; return own ? "YOU OWN " + own + (n ? " \u00b7 " + n + " IN " + d.name : " \u00b7 NOT IN " + (d ? d.name : "YOUR DECK")) : "NOT YOURS YET \u00b7 IT COMES FROM PACKS AND THE CARD SHOP"; }
 
@@ -882,7 +883,7 @@ function cardsRender(force) {
     const keep = root._tab === pane && root.querySelector(".cd-body") ? root.querySelector(".cd-body").scrollTop : 0;   // (the place in the list, kept; a menu switched to starts at its top)
     const keepS = {}; if (root.querySelectorAll) Array.prototype.forEach.call(root.querySelectorAll("[data-keep]"), e => { keepS[e.getAttribute("data-keep")] = e.scrollTop; });   // (the deck's sheet in glass: each pane's place in its list, kept)
     root.textContent = ""; if (root.classList) { root.classList.toggle("cd-gshop", _cdGlassShop()); root.classList.toggle("cd-gdeck", _cdGlassDeck()); root.classList.toggle("cd-gcards", _cdGlassCards()); root.classList.toggle("nc-marks", _ncMark.size > 0); }   // (THE CARD SHOP IN GLASS, THE DECK'S SHEET IN GLASS, THE CARD MENU IN GLASS: game.html)
-    const owned = equipOwnedList().length, all = Object.values(equipCards()), start = !!_cdOpts.start, mine = _cdOwnedCards(), tac = _cdCollTactics(), tacMine = tac.filter(c => tacticOwned(c.tacticId) > 0);   // (tac: your decks' cards, in the collection in glass)
+    const owned = equipOwnedList().length, all = Object.values(equipCards()), start = !!_cdOpts.start, mine = _cdOwnedCards(), tac = _cdAllTactics(), tacMine = tac.filter(c => tacticOwned(c.tacticId) > 0);   // (tac: your decks' cards, counted on every tab: the DECKS tab said "0 OF 130 CARDS YOURS" with a deck full of them, 2027-01-01)
     const head = _cdEl("div", "cd-head"), tb = _cdEl("div", "cd-titlebox");
     { const t = _cdEl("div", "cd-title", _cdOpts.shop ? "THE CARD SHOP" : "CARDS"), ig = _cdGem("deck", "#8fb4ff", 30); if (ig) t.insertAdjacentHTML("afterbegin", ig); tb.appendChild(t); }
     tb.appendChild(_cdEl("div", "cd-summary", _cdOpts.shop ? "THE STOCKER'S COUNTER · BUY AND SELL"

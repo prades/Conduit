@@ -28,6 +28,7 @@
 //   into the vertices' colours (an ambient and the lamps), no real-time light
 // Left as they are: the sewer dungeon's kit (docs/SEWER-PROPS.md, a prop of the family 'sewer': its approved looks), its Round Junction's bowl, the water's falls and streams, every other room.
 // Cost: the chain and the wall pipes are open tubes of few sides; the rest merges with the room (view3d/core.js mergeStill) into a few more draws. The floor's picture 1024 x 1280 px.
+const GARDEN_ROOM = 'sd_nw_wing';   // (GRAFT's garden: view3d/graftlab.js grows its floor; the sewer's pipes and lamps stay on its walls, its grates, covers and cracks do not)
 const CASINO_ROOM = 'sd_nw_gallery';   // (THE CASINO, a bodega since 2026-12-29: its floor and walls are view3d/bodega.js's; none of the sewer's pipes, lamps, plants, grates and cracks in it)
 function sewerDress(w, lab) {
   const SW = typeof VIEW3D_GAME !== 'undefined' && VIEW3D_GAME.roomStyle ? VIEW3D_GAME.roomStyle.sewers : null;
@@ -142,6 +143,8 @@ function sewerDress(w, lab) {
     stubTop: new T.MeshStandardMaterial({ map: capTex, roughness: 0.9, vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }), capEdge: std('#aaa798', { roughness: 0.85 }), sdMass: std('#33332d', { roughness: 0.9 }), riser: new T.MeshStandardMaterial({ map: stubSideTex, roughness: 0.85, vertexColors: true }),
   };
   M.decal.userData.noInk = true;
+  // (what each kind of stone turns into once the league is built, view3d/lair.js: the floor, the pictured stone, the plain stone; the walls' brick is taken out below)
+  M.floor.userData.lair = 'floor'; for (const k of ['bank', 'capT', 'stubSide', 'stubTop', 'riser']) M[k].userData.lair = 'stone'; for (const k of ['cap', 'curb', 'capEdge', 'sdMass', 'stoneArch', 'stub']) M[k].userData.lair = 'plain';
   const hex = m => m && m.color ? m.color.getHexString() : '';
   // the floor builder's own steel and amber (design/style-evolution/live/floor.js, in linear light), and the arch's dark: rusted iron and rusted steel, stone
   const RECOL = { '526377': M.iron, '0b0f15': M.rust, '05080b': M.iron, '400604': M.rustLt, 'e2700a': M.rustLt, '1e2126': M.stoneArch };
@@ -328,8 +331,8 @@ function sewerDress(w, lab) {
   // its reach's edge; none past it (a bare crack may still be there: a crack needs no light). LIT_R and the fall-off are the agent's
   const LIT_R = 3.5, lampD = (x, y) => { let d = 1e9; for (const L of lamps) d = Math.min(d, Math.hypot(L.cx - x, L.cy - y)); return d; }, litK = (x, y) => { const d = lampD(x, y); return d <= 1.5 ? 1 : d <= LIT_R ? 1 - 0.6 * (d - 1.5) / (LIT_R - 1.5) : 0; };
   // the wall faces: every dry tile's side onto a wall (a block of the band that is not a room's), in runs along each line at one floor height
-  // (none behind HIT and STAND's furniture, design/props/models/clinic.js: a pipe would run across the workbench's tools and the cabinet's bottles)
-  const bare = new Set(); for (const p of Object.values(w.props || {})) if (p && p.s && (p.s.fam === 'clinic' || p.s.fam === 'norefunds') && p.s.bb) { const bb = p.s.bb; for (let x = Math.ceil(bb[0]); x <= Math.floor(bb[2]); x++) for (let y = Math.ceil(bb[1]); y <= Math.floor(bb[3]); y++) bare.add(K(x, y)); }
+  // (none behind HIT and STAND's furniture, design/props/models/clinic.js, nor SIDE QUEST's three drains, league.js: a pipe would run across the workbench's tools and the cabinet's bottles)
+  const bare = new Set(); for (const p of Object.values(w.props || {})) if (p && p.s && (p.s.fam === 'clinic' || p.s.fam === 'norefunds' || p.s.fam === 'league' || p.s.fam === 'graftlab') && p.s.bb) { const bb = p.s.bb; for (let x = Math.ceil(bb[0]); x <= Math.floor(bb[2]); x++) for (let y = Math.ceil(bb[1]); y <= Math.floor(bb[3]); y++) bare.add(K(x, y)); }
   for (const [k, id] of cellAt) if (id === CASINO_ROOM) bare.add(k);
   const faces = new Map();
   for (const k of cellAt.keys()) { if (!dry(k) || bare.has(k)) continue; const [cx, cy] = k.split(',').map(Number), fy = floorY.get(k);
@@ -443,7 +446,7 @@ function sewerDress(w, lab) {
     for (let m = 0; m < 3; m++) if (hsh(m, sd, 491) < 0.6) kmoss(A, [ex + rx * ((m - 1) * 0.6) + dx * 0.02, fyB - 0.03, ez + rz * ((m - 1) * 0.6) + dy * 0.02], 0.05 + 0.03 * hsh(m, sd, 492), gPick(KM, hsh(m, sd, 493)));
     kitN.bankPlants = (kitN.bankPlants || 0) + 1; }
   // floor grates: on the stone, away from the walls and the water, now and then
-  const grates = []; for (const k of cellAt.keys()) { const [cx, cy] = k.split(',').map(Number); if (!dry(k) || cellAt.get(k) === CASINO_ROOM || hsh(cx, cy, 13) > 0.035 || nearW(cx, cy, 3) || DIRS.some(([dx, dy]) => !cellAt.has(K(cx + dx, cy + dy))) || grates.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 5)) continue; grates.push([cx, cy]); const y = floorY.get(k) + 0.004;   // (not in clusters: one in five tiles of another at most)
+  const grates = []; for (const k of cellAt.keys()) { const [cx, cy] = k.split(',').map(Number); if (!dry(k) || cellAt.get(k) === CASINO_ROOM || cellAt.get(k) === GARDEN_ROOM || hsh(cx, cy, 13) > 0.035 || nearW(cx, cy, 3) || DIRS.some(([dx, dy]) => !cellAt.has(K(cx + dx, cy + dy))) || grates.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 5)) continue; grates.push([cx, cy]); const y = floorY.get(k) + 0.004;   // (not in clusters: one in five tiles of another at most)
     (w.sewer.grates = w.sewer.grates || []).push([cx, cy]);   // (where they lie: the battle area's steam comes up out of its own, view3d/undergroundstage.js)
     quadAt(addTo(cellAt.get(k)), M.grate, [[cx - 0.38, y, cy + 0.38], [cx + 0.38, y, cy + 0.38], [cx + 0.38, y, cy - 0.38], [cx - 0.38, y, cy - 0.38]]); }
   // the pumps' housings as rusty tanks, on their own footprints (two side by side on a long one); the game's housing hidden
@@ -470,14 +473,14 @@ function sewerDress(w, lab) {
     for (let i = 0; i < 260; i++) { const a = hsh(i, 1, 431) * 6.2832, r = Math.sqrt(hsh(i, 2, 432)) * R; g.fillStyle = 'rgba(' + (hsh(i, 3, 433) < 0.5 ? '110,58,30' : '20,18,16') + ',' + (0.15 + 0.25 * hsh(i, 4, 434)).toFixed(2) + ')'; g.fillRect(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 2 + hsh(i, 5, 435) * 3, 2); }
     const tx = new T.CanvasTexture(c); tx.anisotropy = 2; return tx; })();
   M.kitCover = new T.MeshStandardMaterial({ map: kitCoverTex, alphaTest: 0.5, vertexColors: true, roughness: 0.75, metalness: 0.15, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  { const covers = []; for (const k of cellAt.keys()) { const [cx, cy] = k.split(',').map(Number); if (!dry(k) || cellAt.get(k) === CASINO_ROOM || hsh(cx, cy, 436) > 0.03 || nearW(cx, cy, 3) || DIRS.some(([dx, dy]) => !cellAt.has(K(cx + dx, cy + dy)))) continue;
+  { const covers = []; for (const k of cellAt.keys()) { const [cx, cy] = k.split(',').map(Number); if (!dry(k) || cellAt.get(k) === CASINO_ROOM || cellAt.get(k) === GARDEN_ROOM || hsh(cx, cy, 436) > 0.03 || nearW(cx, cy, 3) || DIRS.some(([dx, dy]) => !cellAt.has(K(cx + dx, cy + dy)))) continue;
       if (covers.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 7) || grates.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 3)) continue; covers.push([cx, cy]);
       const y = floorY.get(k) + 0.005, R = 0.42, g = new T.CircleGeometry(R * 60 / 64, 20); g.rotateX(-Math.PI / 2); g.translate(cx, y, cy);   // (a round disc, not a square: the look's ink line goes round its own edge)
       const gg = g.index ? g.toNonIndexed() : g; gg.setAttribute('color', new T.Float32BufferAttribute(new Array(gg.attributes.position.count * 3).fill(1), 3));
       const m = new T.Mesh(gg, M.kitCover); m.userData.swAdded = true; addTo(cellAt.get(k)).add(m); kitN.covers++; } }
   // CRACKS IN THE ROOMS' FLOORS WITH LOW GRASS IN THEM (the owner of draft 1: "add cracks with plants too"): away from the water's walkways, the grates and the covers; the grass too low to hide anything,
   // and handed to the guard all the same (standing)
-  { const cr = [], grass = new Map(); for (const k of cellAt.keys()) { const [cx, cy] = k.split(',').map(Number); if (!dry(k) || cellAt.get(k) === CASINO_ROOM || hsh(cx, cy, 494) > 0.05 || nearW(cx, cy, 3) || cr.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 4) || grates.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 2)) continue;
+  { const cr = [], grass = new Map(); for (const k of cellAt.keys()) { const [cx, cy] = k.split(',').map(Number); if (!dry(k) || cellAt.get(k) === CASINO_ROOM || cellAt.get(k) === GARDEN_ROOM || hsh(cx, cy, 494) > 0.05 || nearW(cx, cy, 3) || cr.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 4) || grates.some(q => Math.abs(q[0] - cx) + Math.abs(q[1] - cy) < 2)) continue;
       cr.push([cx, cy]); const y = floorY.get(k) + 0.004, ang = hsh(cx, cy, 495) * Math.PI, ca = Math.cos(ang), sa = Math.sin(ang), L = 0.42, W = 0.17, room = cellAt.get(k), S2 = stainOf(addTo(room)), uv = hsh(cx, cy, 496) < 0.5 ? SU.crack : SU.crackF;
       const q = [[cx - ca * L - sa * W, y, cy - sa * L + ca * W], [cx - ca * L + sa * W, y, cy - sa * L - ca * W], [cx + ca * L + sa * W, y, cy + sa * L - ca * W], [cx + ca * L - sa * W, y, cy + sa * L + ca * W]];
       for (const i of [0, 1, 2, 0, 2, 3]) { S2.pos.push(...q[i]); S2.uv.push(i === 0 || i === 3 ? uv[0] + 0.004 : uv[1] - 0.004, i < 2 ? 0 : 1); S2.col.push(KC.blk.r, KC.blk.g, KC.blk.b); }
@@ -643,5 +646,9 @@ function sewerDress(w, lab) {
       const m = new T.Mesh(geo, mat); m.position.copy(f.position); m.rotation.copy(f.rotation); m.scale.copy(f.scale); m.userData.noInk = true; m.userData.hexTiles = true; m.renderOrder = 1; f.parent.add(m); hexTiles++; }
     for (const t of hexTops) { const geo = t.geometry.clone(), v = new T.Vector3(); t.updateWorldMatrix(true, false); for (let i = 0; i < geo.attributes.position.count; i++) { v.fromBufferAttribute(geo.attributes.position, i).applyMatrix4(t.matrixWorld); geo.attributes.uv.setXY(i, v.x, v.z / Math.sqrt(3)); } const m = new T.Mesh(geo, mat); m.userData.noInk = m.userData.hexTiles = true; m.renderOrder = 1; t.parent.add(m); } } }   // (the stone bridges' floors: the walkways' own hexes, by where they are on the map)
   checks.hexTiles = hexTiles; checks.bridges = bridges3;
-  return (w.sewerLook = { checks, rooms: [...ids], lamps: lamps.length, edges: edges.length, baked, groups: Gs.size, stubs: stubsMoved, standing, walk: (x, y) => walk(K(x, y)) });
+  // ── THE BRICK APART (view3d/lair.js): each wall group's faces a solid of their own on the same group, so they can go when the lair's rock takes their place (their tops and the filled space stay)
+  let bricks = 0; for (const G of Gs) { const o = G.mesh; if (!o || !Array.isArray(o.material)) continue; const geo = o.geometry, g0 = geo.groups.filter(g => g.materialIndex === 0 && g.count), rest = geo.groups.filter(g => g.materialIndex !== 0 && g.count); if (!g0.length || geo.index) continue;
+    const bg = new T.BufferGeometry(); for (const n of Object.keys(geo.attributes)) { const a = geo.attributes[n], k = a.itemSize, out = new Float32Array(g0.reduce((t, g) => t + g.count, 0) * k); let at = 0; for (const g of g0) { out.set(a.array.subarray(g.start * k, (g.start + g.count) * k), at); at += g.count * k; } bg.setAttribute(n, new T.BufferAttribute(out, k)); }
+    const m = new T.Mesh(bg, o.material[0]), h = new T.Group(); m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; m.userData.inkKey = o.userData.inkKey; m.position.copy(o.position); h.add(m); h.userData.dynamic = true; G.g.add(h); G.brick = h; bricks++; if (rest.length) geo.groups = rest; else o.visible = false; }
+  return (w.sewerLook = { bricks, light, lampsAt: lamps.map(L => [L.wx, L.wz]), checks, rooms: [...ids], lamps: lamps.length, edges: edges.length, baked, groups: Gs.size, stubs: stubsMoved, standing, walk: (x, y) => walk(K(x, y)) });
 }

@@ -50,6 +50,10 @@ const CIRCUIT = {
         // in a save, METAL's cards found from then on (js/config.js `cardsWait`). His spot (the west side of The Underground's square, the room next to Brak's: Southwest Storage has open floor for one robot), level
         // (Brak's 7) and lines: the agent's, PROVISIONAL. His look: view3d/salvagebot.js
         { id: "salvage", style: "metal", name: "SIR SALVAGE", forms: ["deadweight", "silverhood", "acceleratorbug"], level: 7, toward: [0, 1], dist: 7, room: "sd_sw_plaza", prize: { egg: "metal" } },
+        // SNARE, THE TRAPPER, the league's first rival (docs/FACILITY-CIRCUIT.md §0.L; the owner, 2026-12-29 and 2027-01-01: "the grabbers", "SNARE: level 8", "SNARE: tell Side Quest"): DEADWEIGHT, AMBERLASH and VOIDSTAR.
+        // `league`: he is there once the league has its ring (js/snare.js snareLeague), by it (`at`), asks for no fight and takes none from a tap: SIDE QUEST starts it. `play` his way of playing (js/circuitcards.js
+        // CIRCUIT_PLAY.trap), `title` what the VS bar calls him in place of his element, `col` his own colour. His egg, and the cards bet: js/snare.js. Where he waits and his colour: the agent's, PROVISIONAL. His look: view3d/snarebot.js
+        { id: "snare", style: "metal", play: "trap", title: "THE TRAPPER", col: "#e7b45a", name: "SNARE", forms: ["deadweight", "amberlash", "voidstar"], level: 8, toward: [0, 1], dist: 7, room: "sd_junction_ring_w", at: [-212.3, 306.8], league: true },
         // OUT OF OFFICE, BLOOM'S robot (docs/CONVERSION.md §15; the owner, 2026-12-28 and 29: a hula dancer hologram on a floating projector with a lei round it, "Just hanging out" in the Casino, dancing in one
         // spot a while, then drifting to another; "OUT OF OFFICE: level 7"; WARDEN, js/circuitcards.js CIRCUIT_PLAY.blossom): SUNDEW, THORNWHIP and STONEPETAL. `prize`: a BLOOM egg for her first defeat in a save,
         // or, "OUT OF OFFICE: shards instead", `shards` where the save has BLOOM already (circuitEggPrize); `wait`: how long she dances in one spot, in frames. The shards, the wait and her lines: the agent's, PROVISIONAL. Her look: view3d/hulabot.js
@@ -159,6 +163,12 @@ const CIRCUIT = {
                         energy: "A METAL energy card for thee. Try mine element sometime. It weareth well.",
                         late: { helloAgain: "Twice bested, I have learned patience. Today I keep my guard up. Shall we?",
                                 challenge: "No haste this time. Come, break upon my armour!" } },
+        // SNARE (few and short, looking at nobody: the drafts of 2026-12-29, docs/FACILITY-CIRCUIT.md §0.L, and the agent's for the rest, PROVISIONAL). `hello` is never asked: SIDE QUEST asks for him (js/snare.js)
+        snare:        { hello: "...Mind your step.",
+                        challenge: "...Mind your step.",
+                        lose: "...Second again.",
+                        win: "...First. Huh.",
+                        energy: "...Take the METAL. It was surplus." },
         // OUT OF OFFICE (the owner, 2026-12-29: "draft them": soft, patient, she worries about your followers, a little vacation auto-reply slips in): the agent's drafts, PROVISIONAL, for the owner to approve or
         // change one by one. `loseShards`: her first defeat where you have BLOOM already
         outofoffice:  { hello: "Hello, love. I'm away right now. Shall we dance until I'm back?",
@@ -314,6 +324,7 @@ function circuitPlace(F) {
     const s = (typeof hexFloorHallSpot === "function" && hexFloorHallSpot()) || [player.x, player.y], taken = [];   // (from the Main Hallway's middle, where the hexagon floor starts you: the Circuit's tutorial starts you by the Crystal)
     for (const R of CIRCUIT.robots) {
         if (R.hall) continue;   // (THE CARRIERS: _ciHallPlace, below)
+        if (R.at) { if (_ciRoomZone(R.room)) { const d = Math.PI / 2; _ci.robots.push({ id: R.id, def: R, x: R.at[0], y: R.at[1], homeX: R.at[0], homeY: R.at[1], dir: d, homeDir: d, goal: null, zone: null, fight: null, walk: null, rest: 0, full: R.forms.length, beaten: false, wins: 0, forms: [], col: R.col || circuitColour(R.style), in: true }); } continue; }   // (SNARE, by the league's ring: not there till it is built, js/snare.js snareNightTick)
         const Z = R.room ? _ciRoomZone(R.room) : _ciZone(R.area); if (R.room && !Z) continue;   /* (its room is not on this map: no robot) */ const zc = Z ? (_ciNearSpot(R) || _ciMid(Z)) : null;
         const L = Math.hypot(R.toward[0], R.toward[1]) || 1, ox = s[0] + R.toward[0] / L * R.dist, oy = s[1] + R.toward[1] / L * R.dist, wx = zc ? zc[0] : ox, wy = zc ? zc[1] : oy;
         let fight = null, fd = Infinity; for (const c of cs) { const d = Math.hypot(c[0] - ox, c[1] - oy); if (d < fd && _ciOpen(c[0], c[1])) { fd = d; fight = c; } }   // (its FIGHT SPOT: its old place in the Main Hallway, where its battles are laid out well: NOT IN HERE leads there)
@@ -361,7 +372,7 @@ function _ciAskTick() {
         else if (CIRCUIT.ask.life > 0 && cur.t >= CIRCUIT.ask.life && !(typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(A))) { _ciAskStop(); A.hush = true; }   // (ITS QUESTION GOES BY ITSELF: read, and out of the way; cur.t: frames since its last page was typed, js/dialogue.js)
         return; }
     if (cur || _dlgQueue.length || (typeof dialoguePaused === "function" && dialoguePaused())) return;
-    let r = null, d = CIRCUIT.ask.near; for (const q of _ci.robots) { if (q.in || q.pass || q.hush || q.lead || _ciHeld(q)) continue; const e = away(q); if (e <= d) { d = e; r = q; } }
+    let r = null, d = CIRCUIT.ask.near; for (const q of _ci.robots) { if (q.in || q.pass || q.hush || q.lead || q.def.league || _ciHeld(q)) continue; const e = away(q); if (e <= d) { d = e; r = q; } }
     if (!r) return;
     if (!r.greeted) { r.greeted = true; if (r.id === "suds" && circuitSudsTalk(r)) return; }
     const L = CIRCUIT.lines[r.id], quiet = typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r), t = quiet ? circuitTutorialQuietAsk(r) : L && ((L.late && circuitPlayLate(r) && L.late.helloAgain) || ((r.wins || 0) + (r.losses || 0) > 0 || r.beaten) && L.helloAgain || L.hello); if (!t) return;   // (THE CIRCUIT'S TUTORIAL: its Carrier asks with a readout, not its words)
@@ -381,6 +392,7 @@ function circuitDeckBanned() {
 }
 function circuitChallenge(id, led) {
     const r = _ci.robots.find(q => q.id === id); if (!r || _ci.active || !circuitOn() || r.lead || r.in || r.pass) return false;
+    if (r.def.league && !led) { _ciSay(r, "TELL SIDE QUEST YOU ARE READY"); return false; }   // (SNARE: SIDE QUEST starts it, js/snare.js)
     if (!led && Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) { _ciSay(r, "COME CLOSER TO TALK"); return false; }
     if (circuitDeckBanned()) { _ciSay(r, "YOUR DECK HOLDS A BANNED CARD · UNDERGROUND ONLY"); if (typeof invSay === "function") invSay("YOUR DECK HOLDS A BANNED CARD: PLAY IT IN THE UNDERGROUND, OR CHANGE DECKS", false); return false; }   // (THE CASINO'S BANNED CARDS: "Deck refused" upstairs, the owner 2026-12-19)
     if (!led && r.zone && !(typeof battleStageReady === "function" && battleStageReady()) && _ciSettle(r.zone) < CIRCUIT.fightRoom) {   /* (not with THE BATTLE STAGE: the battle has its own field, so no robot leads you out first; the owner, 2026-12-12: "Drop it") */ const way = _ciFightSpot(r); if (way) { circuitPrompt(null); r.walk = { pts: way, i: 0 }; r.lead = true; _ciSay(r, "NOT IN HERE! FOLLOW ME"); return true; } }   // (NOT IN HERE: it leads the way out, the battle at the end of it: circuitTick)
@@ -450,12 +462,12 @@ function circuitTick() {
         const prizeEgg = circuitEggPrize(r); if (first) circuitReward(r);   // (a robot's own prize egg first, while one is owed: a GROUND egg makes GROUND's ward one a robot can give, js/config.js elementCardsFound)
         const tut = typeof circuitTutorialRobotLost === "function" && circuitTutorialRobotLost(r, A.lineup || null);   // (THE CIRCUIT'S TUTORIAL: a Carrier beaten in its match gives you one of its eggs, js/circuittutorial.js)
         if (!tut && !prizeEgg) circuitEggWon(r, A.lineup || null);   // (outside it: one of its eggs while you have fewer than three followers, the owner, 2026-12-13; not on a win that gave its prize egg)
-        _ci.rec.beaten[r.id] = 1; circuitWon(r, A.lineup || null); if (typeof clinicWon === "function") clinicWon(r);   // (a win's shards, energy card and stage: THE ARENA's four together, the others each on its own)
+        _ci.rec.beaten[r.id] = 1; { const W = circuitWon(r, A.lineup || null); if (W && typeof resultsWon === "function") resultsWon(r, W, { egg: prizeEgg || null }); }   /* (on the page after the battle: js/results.js) */ if (typeof snareWon === "function") snareWon(r); if (typeof clinicWon === "function") clinicWon(r);   // (a win's shards, energy card and stage: THE ARENA's four together, the others each on its own)
         if (typeof facilitySaveWrite === "function") facilitySaveWrite();   // (kept at once: a first win's pack and ward are not paid again after a reload)
         return;
     }
     if (!on && f0 - A.started > 30) { const beat = typeof partyMembers === "function" && !partyMembers().some(f => f && !f.dead && f.health > 0) || (typeof player !== "undefined" && player && player.dead);   // (your squad all down: it won; else you ran)
-        _ciRecall(r); _ci.active = null; r.goal = null; _ciSay(r, "ITS FORMS GO BACK IN"); if (beat) { r.losses = (r.losses || 0) + 1; r.greeted = false;   /* (you are set down far from it: its last words are not the greeting that goes as you walk away, SUDS's) */ _ciTalk(r, "win"); if (typeof clinicLost === "function") clinicLost(r);   /* (HIT AND STAND: down in The Underground, their door opens and they have heard it: js/clinic.js) */ } }   // LOST or RUN: nothing lost
+        _ciRecall(r); _ci.active = null; r.goal = null; _ciSay(r, "ITS FORMS GO BACK IN"); if (beat) { r.losses = (r.losses || 0) + 1; r.greeted = false;   /* (you are set down far from it: its last words are not the greeting that goes as you walk away, SUDS's) */ _ciTalk(r, "win"); if (typeof snareLost === "function") snareLost(r); if (typeof clinicLost === "function") clinicLost(r);   /* (HIT AND STAND: down in The Underground, their door opens and they have heard it: js/clinic.js) */ } else if (typeof snareLost === "function") snareLost(r); }   // LOST or RUN: nothing lost
 }
 // THE BATTLE STAGE (js/battlestage.js battleStageLeave): each robot put on the stage for its battle back where it stood (it walks home from there as after any battle)
 function circuitStageBack() { for (const r of _ci.robots) if (r._stageBack) { r.x = r._stageBack.x; r.y = r._stageBack.y; r.dir = r._stageBack.dir; r._stageBack = null; if (r.goal && typeof battleStageIn === "function" && battleStageIn(r.goal.x, r.goal.y)) r.goal = null; } }
@@ -491,6 +503,7 @@ function _ciStroll(r) {
 }
 function _ciWait(r) { const w = (r.def && r.def.wait) || [CIRCUIT.stroll.waitMin, CIRCUIT.stroll.waitMax]; return w[0] + _ciPick(r, w[1] - w[0]); }   // (how long it stays in one spot; OUT OF OFFICE dances in hers longer)
 function _ciGlide(r) {
+    if (typeof leagueWatching === "function" && leagueWatching(r)) return;   // (one of Side Quest's crowd of two, at Round Junction: js/league.js)
     if (!_ci.active && _ciHeld(r)) { r.walk = null; r.goal = null; if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); return; }   // (THE CIRCUIT'S TUTORIAL: a Carrier whose egg waits for you stays where it is, so you can come back to it)
     if (r.walk && !r.goal) {   // STROLLING: along its waypoints; it stops while you are near; at the end the spot is its own (its home, where a battle sends it back). LEADING the way out: on, faster, and the challenge at the end
         if (r.lead) { const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.leadPace;
@@ -511,7 +524,7 @@ function _ciGlide(r) {
 function circuitReward(r) {
     const pack = typeof equipPackById !== "function" ? null : CIRCUIT.reward.pack === "company" ? equipPackPrize() : equipPackById(CIRCUIT.reward.pack); if (!pack || typeof equipPackOpen !== "function") return false;
     const ids = equipPackOpen(undefined, pack, true); let shown = false;
-    if (ids && typeof cardsRevealFound === "function") try { shown = cardsRevealFound(); } catch (e) { shown = false; }
+    if (ids && typeof cardsRevealFound === "function") try { shown = typeof resultsPack === "function" && resultsPack(pack.id, cardsRevealFound) ? true : cardsRevealFound(); } catch (e) { shown = false; }   // (torn open once the page after the battle is closed: js/results.js)
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: shown ? "A BOOSTER PACK!" : "A BOOSTER PACK", color: "#d9b8ff", life: 110, vy: -0.03 });
     circuitWardPrize(r);
     return !!ids;
@@ -538,7 +551,7 @@ function circuitPrizeShards(r) {
 // (js/cards.js equipGrant, as a card bought), said over the robot. The id of the ward given, or null (a style with no ward, or a ward of an element not in the game yet)
 function circuitWardPrize(r) {
     const id = r && r.def ? "ward_" + r.def.style : null, c = id && typeof equipCard === "function" ? equipCard(id) : null;
-    if (!c || (typeof equipWardReady === "function" && !equipWardReady(c)) || typeof equipGrant !== "function") return null;
+    if (!c || (typeof equipWardReady === "function" && !equipWardReady(c)) || typeof equipGrant !== "function" || (r.def.league && typeof equipOwns === "function" && equipOwns(id))) return null;   // (SNARE's is SIR SALVAGE's: once is enough)
     equipGrant(id); if (newCardWon(id, 1, "YOU WON")) return id;   // (its screen says it: js/newcards.js)
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y + 0.6, text: "AND " + c.name + "!", color: circuitColour(r.def.style), life: 130, vy: -0.03 });
     return id;
@@ -650,7 +663,7 @@ function _ciNotesTick() {
 function circuitArenaWon(r) {
     if (!circuitArenaIs(r)) return 0;
     const A = CIRCUIT.arena, S = circuitArenaStage(), pay = circuitArenaShards(S);
-    if (pay > 0 && typeof shardCount === "number") { shardCount += pay; _ciNotice("+\u25c6" + pay + " SHARDS \u00b7 " + r.def.name + " \u00b7 STAGE " + S + " OF " + A.stages, r.col); }
+    if (pay > 0 && typeof shardCount === "number") { shardCount += pay; if (!(typeof resultsComing === "function" && resultsComing())) _ciNotice("+\u25c6" + pay + " SHARDS \u00b7 " + r.def.name + " \u00b7 STAGE " + S + " OF " + A.stages, r.col); }
     _ci.rec.beat[r.id] = 1;
     const all = CIRCUIT.robots.filter(R => R.rim !== undefined);
     if (S < A.stages && all.every(R => _ci.rec.beat[R.id])) {
@@ -665,7 +678,7 @@ function circuitArenaWon(r) {
 // the others each on its own, _ciSoloWon), one energy card of its element with its line, and at stages 3 and 4 its card, once. Said in that order once you can see it (_ciNotice)
 function _ciSoloWon(r) {
     const A = CIRCUIT.arena, S = circuitStageOf(r), pay = circuitArenaShards(S);
-    if (pay > 0 && typeof shardCount === "number") { shardCount += pay; _ciNotice("+\u25c6" + pay + " SHARDS \u00b7 " + r.def.name + " \u00b7 STAGE " + S + " OF " + A.stages, r.col); }
+    if (pay > 0 && typeof shardCount === "number") { shardCount += pay; if (!(typeof resultsComing === "function" && resultsComing())) _ciNotice("+\u25c6" + pay + " SHARDS \u00b7 " + r.def.name + " \u00b7 STAGE " + S + " OF " + A.stages, r.col); }
     if (S < A.stages) { _ci.rec.stages[r.id] = S + 1; _ciNotice(r.def.name + " \u00b7 STAGE " + (S + 1) + " OF " + A.stages + " \u00b7 IT GROWS STRONGER", "#ffd27a", 34); }
     return pay;
 }
@@ -706,7 +719,7 @@ function _ciHallPlace(taken) {
     return L.length;
 }
 // THE LINE CHANGED UNDER THEM (a save put back after they were placed): each on its own side of the door at once, before anybody has seen them
-function _ciHallSort() { for (const r of _ci.robots) { if (!_ciHallMine(r)) continue; const out = _ciHallOut(r); r.pass = null; r.left = 0; if (out === !r.in) continue; const at = out ? _ciHallSpot(r) : _ciHallAt(-CIRCUIT.hall.door.deep); if (!at) continue; r.in = !out; r.walk = r.goal = null; r.x = r.homeX = at[0]; r.y = r.homeY = at[1]; } }
+function _ciHallSort() { for (const go of [false, true]) for (const r of _ci.robots) { if (!_ciHallMine(r)) continue; const out = _ciHallOut(r); if (out !== go) continue; /* (those going in first: their spots are free then for the ones coming out) */ r.pass = null; r.left = 0; if (out === !r.in) continue; const at = out ? _ciHallSpot(r) : _ciHallAt(-CIRCUIT.hall.door.deep); if (!at) continue; r.in = !out; r.walk = r.goal = null; r.x = r.homeX = at[0]; r.y = r.homeY = at[1]; } }
 function circuitHallPut(id) {   // (for the tests: this one out in the hallway now, first of the line; the second stays, the third goes in)
     const r = _ci.robots.find(q => q.id === id), L = circuitHallLine(), i = L.indexOf(id); if (!r || i < 0) return false; if (!r.in && !r.pass && i < CIRCUIT.hall.out) return true;
     L.splice(i, 1); L.unshift(id); _ciHallSort(); return !r.in; }
@@ -826,7 +839,7 @@ function circuitPrompt(r, how) {
     _ciVsStop(); _ci.prompt = r; const led = how === "led";
     const arena = circuitArenaIs(r), staged = !circuitLineup(r).tut && !(typeof circuitTutorialOn === "function" && circuitTutorialOn()), stage = staged ? " \u00b7 STAGE " + circuitStageOf(r) + " OF " + CIRCUIT.arena.stages : "";   /* (its stage: every robot has four since 2026-12-18, the arena's four one between them; none in the tutorial) */
     const ys = typeof partyMembers === "function" ? partyMembers().length : 0, yt = (typeof playerClassKey !== "undefined" && playerClassKey && typeof className === "function" ? className(playerClassKey) + " \u00b7 " : "") + (ys ? "YOUR SQUAD \u00b7 " + ys + (ys === 1 ? " FOLLOWER" : " FOLLOWERS") : "CHALLENGER");
-    const tag = (typeof energyLabel === "function" ? energyLabel(r.def.style) : String(r.def.style || "").toUpperCase()) + " \u00b7 " + (led ? "CHALLENGES YOU!" : "CHALLENGER") + stage + ((arena ? circuitArenaBeat(r.id) : r.beaten) ? " \u00b7 BEATEN" : "");   // (an arena robot's stage and BEATEN in this line, not after its name: too long there for the bar)
+    const tag = (r.def.title || (typeof energyLabel === "function" ? energyLabel(r.def.style) : String(r.def.style || "").toUpperCase())) + " \u00b7 " + (r.def.league ? "THE UNDERGROUND LEAGUE" : led ? "CHALLENGES YOU!" : "CHALLENGER") + stage + ((arena ? circuitArenaBeat(r.id) : r.beaten) ? " \u00b7 BEATEN" : "");   // (an arena robot's stage and BEATEN in this line, not after its name: too long there for the bar)
     if (_ci.el.style && typeof _ci.el.style.setProperty === "function") { _ci.el.style.setProperty("--ci", r.col); _ci.el.style.setProperty("--you", typeof playerClassKey !== "undefined" && playerClassKey && typeof classColour === "function" ? classColour(playerClassKey) : "#19e6c1"); }
     _ci.el.innerHTML = '<div class="vs-dim"></div><div class="vs-bar them"><div class="vs-face"><canvas class="vs-pic" width="240" height="240"></canvas></div><div class="vs-words"><i class="vs-tag">' + tag + "</i><h3>" + r.def.name + "</h3></div></div>" +   /* (no line-up, prize or rating under it: the owner, 2026-12-18, "don't need all that extra jazz about sends out one form at level 4") */
         '<div class="vs-bar you"><div class="vs-face"><canvas class="vs-pic" width="240" height="240"></canvas></div><div class="vs-words"><i class="vs-tag">' + yt + '</i><h3>YOU</h3></div></div><b class="vs-vs">VS</b><div class="vs-flash"></div>';

@@ -401,7 +401,9 @@ function buildLabFloor(lab, P0, how) {
     pcs.forEach((pc, i) => { const { a, b, oa, ob, pm, z, G } = pc, top = HI0 + WALL_H, zc = z + (isSd(rec.id) ? SD_CUT : CUT_H), mid = [(a[0] + b[0] + oa[0] + ob[0]) / 4, (a[1] + b[1] + oa[1] + ob[1]) / 4], plans = [[a, b, ob, oa]], outs = [[oa, ob, n]];   // (plans: the outlines of its top; outs: its faces over the outside, each [from, to, its normal])
       for (const [e, E, O, end, nbr, ue] of [[eA, a, oa, i === 0, pcs[i - 1], ua], [eB, b, ob, i === N - 1, pcs[i + 1], ub]]) {
         if (!end) { if (nbr.G !== G || Math.abs(nbr.z - z) > 1e-4) outs.push([E, O, ue]); continue; }
-        if (e.wedge) { plans.push([E, e.o, e.wedge]); outs.push([e.o, e.wedge, away(e.o, e.wedge, mid)], [e.wedge, E, away(e.wedge, E, mid)]); } else outs.push([E, e.o, away(E, e.o, mid)]); }
+        if (e.wedge) { plans.push([E, e.o, e.wedge]); const wn = away(e.o, e.wedge, mid), wx = (e.o[0] + e.wedge[0]) / 2 + wn[0] * 0.12, wy = (e.o[1] + e.wedge[1]) / 2 + wn[1] * 0.12;
+          // (the wedge's outer face, unless floor lies right before it: there the wall on that side has its own face 0.03 behind, and this dark one flickered through it, a black sliver in the Main Hallway's north wall by the west pool: 2027-01-01)
+          if (!(hexIds.has(rec.id) && recs.some(r => r.poly && inP(wx, wy, r.poly)))) outs.push([e.o, e.wedge, wn]); outs.push([e.wedge, E, away(e.wedge, E, mid)]); } else outs.push([E, e.o, away(E, e.o, mid)]); }
       if (RINGS.has(rec.id)) roundWall.push({ at: pm, n: m1, G });
       const sdW = isSd(rec.id), cap = G.sdCap || (G.sdCap = quads()), sTop2 = sdW ? sdTop : labTop, sFace2 = sdW ? sdFace : labFace;   // (THE HEXAGON GROUND FLOOR's: the lab's pale cut, not the sewers' dark concrete)
       if (rock) {   // (THE ROUND ARENA's: the same solid in rock; its stub the pale cut a rock block leaves; no neon seam)

@@ -75,8 +75,8 @@ function dialogueOn() { return !!_dlgCur && !dialoguePaused(); }
 function dialoguePaused() {
     return !!((typeof classPickerOpen !== "undefined" && classPickerOpen) || (typeof invPanelOpen !== "undefined" && invPanelOpen) || (typeof settingsPanelOpen !== "undefined" && settingsPanelOpen)
         || (typeof infoPanelOpen !== "undefined" && infoPanelOpen) || (typeof armoryPanelOpen !== "undefined" && armoryPanelOpen)
-        || (typeof cardsPanelOpen !== "undefined" && cardsPanelOpen) || (typeof ccOpenTab !== "undefined" && ccOpenTab) || (typeof questBoxOpen !== "undefined" && questBoxOpen)
-        || (typeof attractOn === "function" && attractOn()) || (typeof evolveRoomShown === "function" && evolveRoomShown()));   // (THE EVOLVE ROOM, js/evolveroom.js)
+        || (typeof cardsPanelOpen !== "undefined" && cardsPanelOpen) || (typeof ccOpenTab !== "undefined" && ccOpenTab) || (typeof questBoxOpen !== "undefined" && questBoxOpen) || (typeof boardOpen !== "undefined" && boardOpen)
+        || (typeof attractOn === "function" && attractOn()) || (typeof evolveRoomShown === "function" && evolveRoomShown()) || (typeof resultsOn === "function" && resultsOn()) || (typeof howToOn === "function" && howToOn()));   // (THE EVOLVE ROOM, js/evolveroom.js)
 }
 
 // ── where it goes ──
@@ -224,7 +224,9 @@ function _dlgRobotPic(col, id) {
     if (id === "suds") return _dlgSudsPic();   // SUDS (2026-12-23; the submarine 2026-12-26): his own picture, taken from his 3D body
     if (id === "gravel") return _dlgGravelPic();   // GRAVEL (2026-12-26): his own, taken from his 3D body
     if (id === "salvage") return _dlgBodyPic("img/hud/robot-salvage.png");   // SIR SALVAGE (2026-12-28): his own, taken from his 3D body (view3d/salvagebot.js: node design/robots/render-salvage.js img/hud 4 portrait)
+    if (id === "snare") return _dlgBodyPic("img/hud/robot-snare.png");   // SNARE (2027-01-01): his own, taken from his 3D body (view3d/snarebot.js: node design/robots/render-snare.js img/hud 4 portrait)
     if (id === "outofoffice") return _dlgBodyPic("img/hud/robot-outofoffice.png");   // OUT OF OFFICE (2026-12-29): her own, taken from her 3D body (node design/robots/render-outofoffice.js img/hud/robot-outofoffice.png 1 portrait)
+    if (id === "graft") return _dlgBodyPic("img/hud/robot-graft.png");   // GRAFT (2027-01-01): his own, taken from his 3D body (view3d/graftlab.js: node design/robots/render-graft.js img/hud 4 portrait)
     if (id === "clinic_hit" || id === "clinic_stand") return _dlgBodyPic(id === "clinic_hit" ? "img/hud/robot-hit.png" : "img/hud/robot-stand.png");   // HIT AND STAND: their own, taken from their 3D bodies (js/clinic.js)
     const C = typeof CIRCUIT !== "undefined" ? CIRCUIT.robots.find(R => R.id === id) || CIRCUIT.robots.find(R => CIRCUIT.colours[R.style] === col) : null, st = C && /^(ice|core|toxic|electric|flux)$/.test(C.style) ? C.style : "ice";
     return _dlgBodyPic("img/hud/robot-carrier-" + st + ".png");   // A CARRIER, each element's its own since 2026-12-29 (taken from its 3D body, view3d/robot.js view3dCarrier: node design/robots/render-carrier.js img/hud 4 portrait); one picture washed in its colour before

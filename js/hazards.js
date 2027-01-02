@@ -81,7 +81,7 @@ function hazardTargetAtScreen(ex, ey) {
     return best ? hazardTarget(best) : null;
 }
 // whatever hits the stand-in sets the container off (js/helpers.js applyDamage)
-function hazardTargetHit(t) { return !!(t && t.isHazardTarget && hazardTrigger(t.solid, 0)); }
+function hazardTargetHit(t) { if (t && t.league) return false;   /* (one of Side Quest's drains: js/league.js counts the blows itself) */ return !!(t && t.isHazardTarget && hazardTrigger(t.solid, 0)); }
 // its picture for the slab and the card: the container's own sprite (img/props/hazard.png), or null while that sheet is on its way
 function hazardTargetPicture(t) {
     const img = typeof _psImg === "function" ? _psImg("hazard") : null, A = typeof PROP_ATLAS !== "undefined" ? PROP_ATLAS.hazard : null, c = A && t && t.solid ? A.cells[t.solid.kind] : null;

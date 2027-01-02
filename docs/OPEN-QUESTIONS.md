@@ -8,9 +8,15 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-11-14, the balance targets** (build `2026-11-14t`; the owner: "Freeze the targets"): fixed at Brawler 79, Mage 44, Technician 35. Still open: SUNDEW at 69% of its target after its sting's buff, the Hornshell at 69%, the Rimestar and the Frost Maw at 74%, the Goo Proxy at 75% (the last three within a point or two of their bands). As it stood: **the balance targets move** (build `2026-11-14q`): a role's target is the middle score of its forms, so lifting some forms raises the target and others fall out of the band without changing (the Rimestar). The owner has not set fixed targets; until then a pass can chase its own tail. SUNDEW is at 55% of the Brawler target with its heal measured (about 8 a second): what lifts it is not decided.
 
+**Open 2026-12-29, SNARE** (`FACILITY-CIRCUIT.md` §0.L, his design interview): which side a tripped wire yanks a follower toward as he circles; his deck's cards; his level. **Answered 2027-01-01** (toward him; cards the game has, pulls then hits; 8) **and built** (build `2027-01-01z`, on main). **Still to approve:** the numbers and words listed under *As built: SNARE and opening night* there (the hook's 8%, the bet drawn from the six dearest cards, giving up costing the card, opening night free till you win it, his lines and the clinic's on him).
+
+**Open 2026-12-29, the underground league and the Gambler** (`FACILITY-CIRCUIT.md` §0.L): DOUBLE EIGHT's fifteen challenges, to approve (Side Quest's lines answered 2026-12-29); who is on the ladder, in what order, and what it pays; the drains' rooms, the five added lines and the grotto's details as built (*As built* there), to approve; whether his offer goes to players before opening night and the Gambler are built, since a yes is not paid till then.
+
+**Open 2027-01-01, the battle that explains itself** (`UI-STYLE.md`, The hand two ways; build `2027-01-01s`): the tips' words and which things have one; one a round; ~~whether the tips can be seen again from the menu~~ (**answered 2027-01-01:** "Menu and battle": HOW TO PLAY, build `2027-01-02d`); how the bigger tiles and the SWITCH picture read on a real iPad.
+
 **Open 2027-01-01, the PLAYTEST codes** (`CODES.md`; build `2027-01-01p`): their squads and cards (the agent's picks); whether they are taken out, or locked, before strangers play (their cards can be sold and had again).
 
-**Open 2027-01-01, combos and jobs that pay energy** (`INSTINCT-BATTLES.md` §9.53; build `2027-01-01m`): GROUND's job since `2027-01-01m` is a hit taken and the same hex kept (23% of its rounds measured, every other element 0 to 8%, by simulated players who plan for none of it): still too easy? The names (PINS, UNMOVED and the rest); what FIRE's job counts, no card burning out of the pile but WRECKING BALL; earned energy staying on its follower for one more planning; the robots planning for theirs.
+**Open 2027-01-01, combos and jobs that pay energy** (`INSTINCT-BATTLES.md` §9.53; build `2027-01-01m`): GROUND's job since `2027-01-01m` is a hit taken and the same hex kept (23% of its rounds measured, every other element 0 to 8%, by simulated players who plan for none of it): still too easy? The names (PINS, UNMOVED and the rest); what FIRE's job counts, no card burning out of the pile but WRECKING BALL; earned energy staying on its follower for one more planning. **The robots plan for theirs since `2027-01-01u`** (`FACILITY-CIRCUIT.md` §4): are they a fair fight now, and is it clear when one sets a combo up? The cards each robot got for it, and when it leans to its job, are the agent's. **TOXIC's job** all but never pays, for either side: one card dumped in place of two ? **The Fire Carrier** is a little harder (40% of 240 simulated battles won, 46% before): too hard?
 
 **Open 2027-01-01, SETUP and the montage** (`INSTINCT-BATTLES.md` §9.52, `BATTLE-LOOK.md` §13; build `2027-01-01e`): the agent's choices to confirm: the robot goes first in round 1; QUAKE, CRUSHING TIDE, TREMOR STEP, STALK and SMOKE STEP stay in the planning; a SETUP card cannot be taken back; no SETUP in the two taught battles; the montage's times and looks. To see on an iPad: whether it stays smooth, and whether two seconds is right after a few battles. Cards' prices were not measured again under SETUP.
 
@@ -34,7 +40,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-29, two songs** (`MUSIC.md`, `design/music/README.md`): where the owner's "Jump" plays (the agent suggests the Casino) and whether its lead stays the modular one; the big robots' song's own Ultimate and win, not yet heard by the owner apart from the recorded fight.
 
-**Open 2026-12-28, the title screen and the music** (`STARTUP.md`, `MUSIC.md`): whether both tracks are wholly the owner's own work (the repository and the game are public); a sound of its own for a loss; whether the small names at the title's bottom left stay; CHOMP's attack picture still has FROST MAW's old lighter mouth.
+**Open 2026-12-28, the title screen and the music** (`STARTUP.md`, `MUSIC.md`): whether both tracks are wholly the owner's own work (the repository and the game are public); ~~a sound of its own for a loss~~ (**answered 2027-01-01:** "Power going out", build `2027-01-02d`; the owner heard three takes, 2027-01-02: "Take 1"); whether the small names at the title's bottom left stay; CHOMP's attack picture still has FROST MAW's old lighter mouth.
 
 **Open 2026-12-29, the big MUD PUP** (`FACILITY-CIRCUIT.md` §0, *as built*; build `2026-12-29v`, on its branch): its numbers and how hard it is (the owner: "a fair fight"; not balanced by play), how long you wait and how long it stays out, whether the mud should also show on the follower's picture in the roster, SUDS's words; its mission's song (draft 1 sent, `MUSIC.md`).
 
@@ -46,7 +52,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-28, NEWPEAK and GLYPH** (`CARD-MAKERS.md` §2c, §4f): ~~NEWPEAK's trait, and the PRECISION card its pack is owed~~ *(answered 2026-12-29: STAYS FRESH, PASS IT ON)*; GLYPH's pack at ◆60, and its line (every other company has one; it is the owner's own company, so none was written for it); whether a chest or a robot may give one; whether a two-in-one energy may evolve a follower (today not: which of its two would it become?); which companies come next, two or three at a time.
 
-**Open 2026-12-28, the companies' packs** (`CARD-SHOP.md` §5b): GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE have one PRECISION card each (FLASHPOINT, SHATTER, BAD BATCH), and every pack holds one PRECISION or better, so each of their packs holds that same card. More PRECISION cards for the three, or a lower promise for them? Also: three companies at a time and one changing after every battle are the agent's.
+**Open 2026-12-28, the companies' packs** (`CARD-SHOP.md` §5b): GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE have one PRECISION card each (FLASHPOINT, SHATTER, BAD BATCH), and every pack holds one PRECISION or better, so each of their packs holds that same card. More PRECISION cards for the three, or a lower promise for them? **Answered 2027-01-01: more, "Clever combo pieces"** (weak alone, they make your other cards of that company much stronger; two or three each); the cards to be drafted for the owner. Also: three companies at a time and one changing after every battle are the agent's.
 
 **Seen too, 2026-12-27** (build `2026-11-17zc`, a full run): `tests/metalmoves.js`, OPENS WOUNDS ("more: expected 1.3,1.3,1.3,1, got 1.3,1,1,1") failed once under the run's load; alone it passed three times of three on `zc` and on main before it. For whoever keeps that suite. **Seen too, 2026-12-27** (build `2026-11-17yd`): the same suite's check of the effect marks' tabs on a block ("tabs with nothing on them: expected 0, got 2") failed 2 runs in 10, alone and under load, and none in 9 on `yc` and main. **Closed the same day** (build `2026-11-17yi`): robots play HUDDLE since `yc`, and its mark was rightly on their blocks; the test had not cleared it. 4 of 18 runs failed before, none of 20 after. **Fault to look into, 2026-12-26** (builds `2026-11-17xc` and `xd`): `tests/uniform.js`, AFTER A ROUND nothing opens by itself ("the next round, yours: expected 1,true, got 1,false") and, more rarely, WHAT IS ON IT, IN ITS CARD ("no tiles"), fail now and then when the machine is busy: once in a full run, 3 of 16 runs four at a time on `xd`, 2 of 16 on main's `xc`; alone, 3 of 3 pass on both. A real browser's page not far enough along when it is read; their cause not looked into. **Found and settled in `2026-11-17xp`:** not the machine and not a fault of the game. One of yours was SOAKED, which has a 1 in 4 chance to lose its turn; that moment is shown before the turn is yours again. The test now turns that chance off; twelve runs, four at a time, all passing.
 
@@ -230,6 +236,14 @@ The first version of this file listed fifteen choices I had made that the briefs
 4. With two or three cards on ice your tile names the oldest and counts the rest; a tap takes the oldest. A strip for each?
 5. Your bank holds your Instinct level, so at level 1 it holds one energy: one card on ice then fills it.
 
+## Each element's own dynamic on the battle screen (2027-01-01; **Proposed**, drafts only; `../design/ui/element-materials/`)
+The owner, 2027-01-01: "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI". What is on the screen today: words on the cards, small chips, the DISC count and lines in the log. The agent's drafts use the number each element already keeps (FIRE cards burned, TOXIC the enemy's discard pile, WATER your deck, ELECTRIC the cards played this round, ICE rounds on ice, CORE energy SAVED, FLUX a card played from the discard pile, BLOOM cards put back, GROUND energy DUG, ROCK your discard pile, METAL PLATES); no rule changes.
+1. **Where does the gauge live:** **answered 2027-01-01**, in the STACKER card's own picture ("A: picture fills (Recommended)"; `CARD-WORDS.md` §4c).
+2. **The moments** (a card burns to ash, freezes in a block, and so on): which are kept, which change, and how long one may take?
+3. **The enemy's side:** is the same seen on the robot's cards and tile?
+
+**ICE's creatures freezing a card themselves**: *answered 2027-01-01 and built in `2027-01-01x`* (`CARD-REDESIGN.md` §6.5a): CHILLS loses its energy only; once a turn, free; the slot in the ice; only ICE. **The other ten**: *answered 2027-01-01 and built in `2027-01-01y`* (`UI-STYLE.md`, each element on the battle screen): a tag on every tile, the rest only when it can happen, all ten, the robots' side the same. For the owner on the iPad: are the tags and the card tabs big enough to read, and do the words under the marks on the field help or crowd it? For the owner on the iPad: is the slot easy to hit, and is the ice clear enough to read the card in it?
+
 ## The robots and DOUBLE EIGHT, the brand 88 (2026-12-26; `FACILITY-CIRCUIT.md` §2.13; built in `2026-11-17xv`)
 1. *(Answered 2026-12-27: "Make all the robots weaker Suds and Gravel and brak are a lil harder": every robot, and their creatures 4 levels lower until the tournament.)* "Beat all of the followers in the arena, three times": the arena's four robots, three times each (the agent's reading, built so).
 2. For the owner on the iPad: weak enough, or too weak now; the deck's counts, the 4 levels and when a robot plays each card (the agent's).
@@ -237,8 +251,13 @@ The first version of this file listed fifteen choices I had made that the briefs
 4. *(Answered 2026-12-27: "Yes, they should play the new cards that we've been working on"; built in `2026-11-17yc`, one of each in every robot's deck, the tutorial's two battles apart.)* DOUBLE EIGHT's eight budget cards (POKE, SHOVE, LUCKY SWING, BULK BUY, SNACK, HUDDLE, SPARE CHANGE, RAIN CHECK; in the game since `2026-11-17xt`): should the robots play those too, in place of some of the nine? More kinds of card, and a little stronger (POKE, LUCKY SWING and BULK BUY add damage).
 5. GRAVEL at stage 3 still beats a plain squad that only uses basic attacks about one time in five to ten: a lil harder, or too hard?
 
+## The world: the crystal stone and the cards as programs (2027-01-01; `WORLD.md` §4)
+Five left open there: the lamps dimming with a battle; which cards run by themselves and which teach; GLYPH's two elements; why the robots play; the stone's name.
+
 ## What you drag in a battle (build `2026-11-17xn`; `UI-STYLE.md`, What you drag in a battle)
 For the owner on the iPad: does the tile that lights now feel right; is the creature high enough over the finger to be seen; *(answered 2026-12-27: "It should work that way for now": after it is let go it glides home and leaves its glass copy on the hex chosen, as built)*.
+
+- ~~**A creature sent at the enemy right in front of it**~~ **Fixed 2026-12-29, build `2026-12-29ah`** (the card battles' session, commit `df5a9f15`). Was: (found 2026-12-29 by `tests/formcards.js`, which fails now and then for it): with your creature directly behind an enemy, the enemy's middle and upper half are drawn over your creature's own hex, where a MOVE let go means "put back down"; so only the enemy's feet and lower half take the attack. Should its upper half count as the enemy too? (`js/cardbattle.js` `_cbFoeMeant`)
 
 ## Energy cards by company, and each follower's own cards by species and element (2026-12-26; `CARD-MAKERS.md` §4b, §4c; the followers' own cards built in `2026-11-17xn`, the energy cards not)
 1. The end of the owner's sentence, cut off: "So you can have energies in your deck of all different types, and you can't".
@@ -253,7 +272,6 @@ The agent's, PROVISIONAL, for the owner to keep or change: DISCARD shown only on
 1. A card that does its work the moment it is played (a TEAM card, PACE TRADE, ASH LEDGER, a cube option) stays when you UNDO: the agent's, provisional. Should any of them be undoable?
 2. What comes back with an undone order (one aimed at it or its hex, a MOVE onto or through a hex it stays on, energy it lent, its FIELD RIG's price): the agent's reading of "interacted with that follower or moved in their spot", provisional.
 3. The Circuit tutorial's lesson 7, UNDO (`FACILITY-CIRCUIT.md` §0.T), waited on this button, named UNDO as its approved lines say: it can be built now.
-
 
 ## GOO PROXY, the lens and a DRONE (2026-12-26; `GOO-PROXY-LENS.md`)
 
@@ -470,7 +488,6 @@ Built at the owner's "Build it". What is the agent's, to confirm or change, the 
 14. **OVERCHARGE's rest and a second order:** a resting follower gets none that round, QUICK STEP or not.
 15. ~~**The robots' decks** are unchanged (10 energy, 4 to 10 tactic cards): under one pile a small deck is mostly energy. Rebuild them?~~ **Answered 2026-12-20** ("Rebuild like starters") and built as the agent's draft (`FACILITY-CIRCUIT.md` §2.13, the table). **Open, the agent's, to vet after the owner plays:** every deck card by card; the counts (10 + 10, 10 + 11, 11 + 12, 12 + 13); the NEUTRAL share (2, 2, 3, 3; none for the Electric Carrier and Brak); whether the arena's stage 1 should stay lighter for the basic tier.
 16. **A robot's cast at one of yours still in its reach rolls neither ACCURACY nor INTELLIGENCE** (found 2026-12-20; yours roll both on a single-target Secondary or Ultimate; a robot's passing cast is rolled). Match it?
-
 
 8. **The tile's spark: its colour.** The pixel burst is chosen and built (2026-12-19) in the draft's digital cyan; the card's own colour (its element) is the other choice, not answered. Also the agent's and provisional: its half second and the pixels' number and drift.
 9. **Drafts 2 to 5 of laying cards** (the RESONANCE wave, the cost lit while dragging, RESET giving back this round's energy, rearranging the attached energy; `../design/battle/laying/`): waiting for the owner's approval.
@@ -739,6 +756,7 @@ Every creature, the Ant Nest, the queens, the raids and the clone system are rem
 - **CORE and FIRE have one advantage in play each** (CORE beats FLUX, FIRE beats ICE); the same cause.
 
 ## 0. The Crystal's tournament (the new direction, 2026-12-05; `FACILITY-CIRCUIT.md` §0)
+- **2027-01-01: the quest line after the tutorial** (`QUEST-LINE.md`, TWO SHOWS): the story, four wins, no hint, the board (the flip board, its spot, signed with a finger) and Chapter 2's name are answered and stage S1 is built; open: its §6, points 4 and 6 to 9 (the top of the ladder, Blaze's two lines, what lets you into the Expert, the four interviews, the champion's prize).
 - The tournament levels beyond beginner and expert, and what opens each.
 - What a tournament's own rules can be (the agent to draft examples for approval).
 - The other cubes' and the champion cubes' names and personalities (the agent to draft for approval; the interview's answers, `FACILITY-CIRCUIT.md` §0).
@@ -1377,10 +1395,11 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 7. **Should cards or statuses change ACCURACY** (BLINDED, a FOCUS other than "cannot miss")? Nothing does; BLIND's own 50% stays a separate roll on each blow.
 8. **The robots do not weigh it** when picking a target (`FACILITY-CIRCUIT.md` §4, RI).
 
-### 2-graftlab. GRAFT's lab (the owner, 2026-12-11: "And graft has a lab in the sewers"; `FACILITY-CIRCUIT.md` §0, The Underground): decided in part, not built
-1. ~~**Where:**~~ **Answered 2026-12-18: the Purification Chamber.**
+### 2-graftlab. GRAFT's lab (the owner, 2026-12-11: "And graft has a lab in the sewers"; `FACILITY-CIRCUIT.md` §0, The Underground): decided in part; his garden and he himself built 2027-01-01, his job, vial and fight not
+*GRAFT's story changed 2027-01-01 (`FACILITY-CIRCUIT.md` §0): always lived here, not banned, five burned-out cards at a Mutator card each, the vial still after the Expert tournament. His followers are his own, made from the cards he collected, with no egg; he found the hidden body by accident. Open now: his fight (how his followers start, deck, level, forms), which Mutator cards, his lines (the agent's stand in the game, provisional), what became of the one that kept growing, the name on his garden's sign ("Graft's Garden", the agent's).*
+1. ~~**Where:**~~ **Answered 2026-12-18: the Purification Chamber. Changed 2027-01-01: "the room right next to the casino", open, "like a mall corner", a "lavish underground garden"** (built, `FACILITY-CIRCUIT.md` §0, GRAFT AS BUILT).
 2. **What it is for:** GRAFT "improving" your followers (splicing), the place you fight GRAFT, a quest of its own, or something else? **Answered in part 2026-12-18:** you help GRAFT get materials, and GRAFT then gives you things freely (GRAFT wants to learn to grow followers to their full potential). Materials a mix (scrap, found, bought or won); GRAFT gives cards and eventually a processor gene. Open: each material and where; which cards; the processor gene from GRAFT against the one vial won in the Circuit (§2-gene).
-3. **When:** open to you before you beat GRAFT, only after, or both in different ways?
+3. ~~**When:**~~ **Answered 2027-01-01: always**; "anybody could just step right into" it.
 4. **Its look** and what is in it (tanks, grafted parts, beaten followers' pieces GRAFT collects?).
 5. **The deep interview, 2026-12-19, answered most of the above** (`FACILITY-CIRCUIT.md` §0, GRAFT'S LAB): a greenhouse and the purification console rewired into a gene sequencer; GRAFT collects pieces as research now; the materials are the West Channel's bed crystals (diving at low water; what they are is GRAFT's secret); a research meter, one Mutator card a mark; jobs any time; the processor gene from GRAFT once you have beaten him and won the Expert tournament upstairs. **2026-12-20: 5 marks**, and GRAFT watches the evolution through his sequencer, taking notes. Still open: which Mutator cards; how a crystal is carried and how many; whether the lab's look replaces the Purification Chamber's.
 
@@ -1764,7 +1783,6 @@ Designed by the owner the same day (§2.1 to §2.25: each follower's own basic a
 3. **In a card battle**, should a scout's backup join the battle? Today it comes up outside it and leaves you and your squad alone (`CARD-BATTLES.md` §2.6): for the card battles' work.
 4. **Your clones** keep their species' specials (an ant scout clone still leaps, an ant striker or tank clone still has MANDIBLE FRENZY): should an ant clone of yours get the new ones instead?
 
-
 ## The sewers' look in 3D, 1 FAITHFUL (built on branch `claude/sewer-look`, 2026-11-22; `VIEW-3D.md` stage 3)
 1. **Lamps in the sewer dungeon.** Its map has no `light` or `wall_light` entries, so the look puts no lamps there and the rooms are drawn at its dark ambient. Should the dungeon get lights, and where? (Not invented: the owner's.)
 2. **The falls and the arch's stream** keep the 2D's toxic green beside the olive water. Should they follow the look?
@@ -1957,3 +1975,8 @@ The word to build the nine moves and the eight new cards, and the open points th
 - Should MOVE be two archetypes on the cards themselves too (MOVE your own, SHOVE the enemy's)? It would change the cards' frames and what earns Instinct; only the picture tells them apart now.
 - Should REFRESH, SMOKE BOMB and HAMMERED IN have a play style, and so a live picture?
 - Is it smooth on the owner's iPad: the living scene, the live picture and the robot at once?
+
+## More SETUP cards (2027-01-01, build `2027-01-01ad`; `INSTINCT-BATTLES.md` §9.54)
+0. ~~HAIR TRIGGER, LATE BLOOM and PACE TRADE for the robots?~~ **Answered 2027-01-01: "Let the robots use them"** (build `2027-01-02b`).
+1. **STALK, SMOKE STEP and BAIT for the robots:** SMOKE STEP would hide one of theirs from you unless you stand beside it, and BAIT would make one of yours go for theirs. Do you want either done to you?
+2. **The eight open no SETUP for you by themselves** (they wait until a card has been played in it), while a robot's may. To see in play.

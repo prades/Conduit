@@ -165,6 +165,8 @@ function objectiveCurrent() {
     const ct = typeof circuitTutorialObjective === "function" ? circuitTutorialObjective() : null; if (ct) return ct;   // THE CIRCUIT'S TUTORIAL on the hexagon floor, while it runs (js/circuittutorial.js)
     const ce = typeof circuitEggObjective === "function" ? circuitEggObjective() : null; if (ce) return ce;   // THE CIRCUIT: a Carrier's egg waiting for your choice of class (js/circuit.js)
     const ci = typeof mudpupObjective === "function" ? mudpupObjective() : null; if (ci) return ci;   // SUDS: his mission once taken (anywhere), and finding him while you are in The Underground (js/mudpup.js)
+    const lg = typeof leagueObjective === "function" ? leagueObjective() : null; if (lg) return lg;   // SIDE QUEST'S OFFER and the three drains (js/league.js)
+    const sy = typeof storyObjective === "function" ? storyObjective() : null; if (sy) return sy;   // THE QUEST LINE: what there is to do after the tutorial (js/story.js)
     const S = _fp && _fp.tut && _fp.tut.script; if (!S) return null;
     const tutDone = S.step >= TUT_STEPS.length, pc = playerClass(), col = pc ? pc.colour : UI_TEAL;
     const q = tutDone && typeof questObjective === "function" ? questObjective() : null;   // a quest under way (the Sewer purification, js/quests.js): after the tutorial, before the class's stage

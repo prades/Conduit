@@ -114,6 +114,8 @@ const CIRCUIT_TALK = {
                 heavy_blow: "HEAVY BLOW. A harder stroke, and thou art shoved a hex. Pray, mind the furniture.",
                 finish: "FINISH. Thou art under a third of thy health: a double stroke. Yield! No? Very well.",
                 raw_power: "RAW POWER. Half again the damage, and naught else. Honest work, honestly done.",
+                pierce: "PIERCE. Raise thy guard, by all means: the point goeth through it, and leaveth thee SLOWED. A slow foe is half pinned already.",
+                tremor_step: "TREMOR STEP. The ground biddeth thee tarry: thou art SLOWED. Stay there, pray, whilst my companion taketh his aim.",
                 hammered_in: "HAMMERED IN. Two cards of my hand, beaten into PLATES upon him. Each PLATE turneth aside some of every blow, all battle long. I never throw a thing away.",
                 layered_steel: "LAYERED STEEL. Each blow this block taketh forgeth another PLATE upon it. Strike on! Thou art my blacksmith.",
                 brace: "BRACE. This block standeth until the end of next round. I have nowhere else to be.",
@@ -144,6 +146,7 @@ const CIRCUIT_TALK = {
                 heavy_blow: "HEAVY BLOW. Half again as hard, and a little shove. I do reply eventually, love.",
                 finish: "FINISH. You're under a third of your health, love. Double damage. I did say I'd get back to you.",
                 bloom_burst: "BLOOM BURST. Each of mine standing beside the one it hits heals a tenth. Even my attacks are good for somebody.",
+                late_bloom: "LATE BLOOM. This one dances last tonight, and hits half again as hard for the wait. Save it a place, love.",
                 perennial: "PERENNIAL. All of mine heal for every card that has gone back into my deck this battle. Things do come back around.",
                 heavy_petal: "HEAVY PETAL. Hits harder for every card that has gone back into my deck this battle. I've been recycling.",
                 hold_the_line: "HOLD THE LINE. The next hit on each of mine does no damage. Please leave your blow after the tone.",
@@ -221,6 +224,12 @@ function circuitTalkFreezes() {
     if (typeof cardBattleActive !== "function" || !cardBattleActive() || !circuitTalkHolds()) return false;
     _ctkShow(circuitTalkNow());
     if (typeof document !== "undefined" && document.createElement && typeof _cbEls !== "undefined" && _cbEls && _cbEls.scr && _cbEls.scr.isConnected && !(_ctk.el && _ctk.el.isConnected && _ctk.catcher && _ctk.catcher.isConnected && _ctk.catcher.style.display !== "none")) return false;
+    // THE PICTURE UNDER A WAITING LINE IS THE BATTLE'S (the owner, 2027-01-01, with a picture: OUT OF OFFICE's line on STEADY up over a black screen, "it just lapsed that needed one tap"). A card
+    // played is shown with its player alone before it (js/cardplay.js), and a big play with its creature alone (js/montage.js): each draws the 3D view's canvas with nothing but that body, and
+    // leaves it so for the game's next frame to draw the battle again. With a line waiting no frame was drawn, so the battle stayed black till the tap. Now one frame is let through after each
+    // such show (a sixtieth of a second of the game, and the battle's picture), then the world stands still as before.
+    const shows = (_cb.cardPlays | 0) + (_cb.montages | 0), busy = (typeof cardPlayHolds === "function" && cardPlayHolds()) || !!(_cb.cpq && _cb.cpq.length);
+    if (shows !== _ctk.shows && !busy) { _ctk.shows = shows; return false; }
     return true;
 }
 function circuitTalkNext() { const R = _ccRob(); if (!R || !R.talk || !R.talk.cur) return false; R.talk.cur = null; circuitTalkNow(); return true; }   // (tapped, or its time is up)

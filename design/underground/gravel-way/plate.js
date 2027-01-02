@@ -1,0 +1,15 @@
+// the rubble in GRAVEL's way, used by its plate (the game's own prompt), with a real pointer
+const {chromium}=require('playwright');const S=__dirname;(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files']});
+const p=await b.newPage({viewport:{width:1180,height:820},deviceScaleFactor:1});const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,200)));
+await p.goto('file:///home/user/Conduit/game.html?dev&hexfloor&engine=3d&battles=cards&instinct&uniform&tutorial=skip'); await p.waitForFunction(()=>typeof STARTUP!=='undefined'&&STARTUP.state==='done'&&typeof VIEW3D!=='undefined'&&(VIEW3D.state==='ready'||VIEW3D.state==='failed'),null,{timeout:120000});
+const fire=process.env.FIRE!=='0';
+const at=await p.evaluate((fire)=>{ gameState.running=true; if(typeof dialogueClear==='function') dialogueClear(); const R=_fp.F.rubble.find(q=>q.id==='rubble_ug_east'); player.x=player.targetX=player.visualX=R.work[0]; player.y=player.targetY=player.visualY=R.work[1]; player.fpPath=null;
+  followers.forEach((f,i)=>{ f.x=f.targetX=R.work[0]-1.5; f.y=f.targetY=R.work[1]+(i?1:0); f.fpPath=null; f.role=i===0?'camper':'brawler'; f.element=i===0&&fire?'fire':'core'; });
+  const V=VIEW3D.view; V.dry(true); for(let i=0;i<60;i++) render(); V.dry(false); if(followers[0]) followers[0]._abReadyAt=frame; render(); const r=_stPlate(), c=canvas.getBoundingClientRect();
+  return {plate:[c.left+(r.x+r.w/2)*c.width/canvas.width, c.top+(r.y+r.h/2)*c.height/canvas.height], near:_fp.stationNear&&_fp.stationNear.id, can:JSON.stringify(_fp.stationNear&&stationCan(_fp.stationNear))}; },fire);
+console.log(JSON.stringify(at)); await p.waitForTimeout(500); await p.screenshot({path:S+'/q1'+(fire?'':'-nofire')+'.png'});
+await p.mouse.click(at.plate[0],at.plate[1]); await p.waitForTimeout(300);
+const after=await p.evaluate(()=>{ const R=_fp.F.rubble.find(q=>q.id==='rubble_ug_east'); const drilling=followers.some(f=>f._drill); let n=0; const V=VIEW3D.view; V.dry(true); for(let i=0;i<200;i++){ render(); n++; } V.dry(false); render(); return JSON.stringify({drilling, hits:_fp.rubbleHits[R.id]||0, can:JSON.stringify(_fp.stationNear&&stationCan(_fp.stationNear))}); }); console.log('drilling', after);
+await p.waitForTimeout(400); await p.screenshot({path:S+'/q2'+(fire?'':'-nofire')+'.png'});
+const done=await p.evaluate(()=>{ const R=_fp.F.rubble.find(q=>q.id==='rubble_ug_east'); const V=VIEW3D.view; V.dry(true); for(let i=0;i<1500&&!techRubbleOpen(R);i++) render(); for(let i=0;i<150;i++) render(); V.dry(false); render(); const G=circuitRobots().find(q=>q.id==='gravel'); const path=facilityPath(player.x,player.y,G.x,G.y); return JSON.stringify({open:techRubbleOpen(R), state:facilityPropState(R.solid), way:!!path&&path.length>0, near:_fp.stationNear&&_fp.stationNear.id}); }); console.log('done', done);
+await p.waitForTimeout(400); await p.screenshot({path:S+'/q3'+(fire?'':'-nofire')+'.png'}); console.log('ERRS',errs.length,errs.slice(0,2).join(' | ')); await b.close();})();

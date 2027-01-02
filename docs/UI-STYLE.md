@@ -41,6 +41,7 @@ The owner, 2026-12-20: "I want to polish the ui during and off battles. Let's do
   - **The top bar:** one thin glass strip across the top, holding QUESTS, the cog, the map, the room's name and the network panel. (Passed over: corner chips; the room's name big on entry; the network panel off the screen.)
   - **The menus:** the roster carousel first. What bothers the owner there: **picking the squad** (seeing and changing who is in it). (Not picked: browsing, the look alone, too many numbers.) It becomes **three squad slots on top**, always shown above the carousel: drag a follower up into a slot, or tap a slot and then a follower. (Passed over: a tap to put one in or out; a SQUAD tab.)
 - **Sounds** (the owner, 2026-12-28: "can you make some cool sound effects for the menu and selecting and modifying cards?"; build `2026-12-28e`, `js/sfx.js`; until then "none for now"). Picked by ear over five rounds on a board (`../design/sfx/`): what was turned down says what they must not be: "Too loud", too chiptune, "like marimbas", and three sci-fi panels ("not it either. Let's tone it back a little bit"). What they are: "digital", "crisp", "subtle"; "Down click and the pips"; "like a coin going in a slot machine [...] or a track being selected out of a disk player"; "Disc booting sound"; of that round, "Very good".
+- **A battle lost has a sound** (the owner, 2027-01-01, of four ideas: **"Power going out"**, "A machine shutting down with a low hum. Fits the lab and the robots."; build `2027-01-02d`; the owner, 2027-01-02, of three takes: "Take 1"): the breaker, everything winding down together over a second and a half, three banks of lights going out, a low hum, and a screen's picture closing to a dot. About two seconds, as your last one falls or you give the battle up, while the battle's music fades; then YOU LOST comes up. Made by the code like the rest; half of its sound is over 200 Hz, so an iPad's speaker has it. (The three takes: `node design/sfx/lost.js <folder>`.) **The agent's, provisional:** its loudness, and that giving up has it too.
   - **The down tick:** a button, a tab, a menu up or down. **The pips:** a card risen or put down, picked up, held over a creature it can go on (never the floor's hexes: a MOVE crosses many), going back, undone; two low ones, not allowed.
   - **A coin in a slot:** energy put on a follower, or into and out of the bank. **A disc player finding its track:** a card or an attack ordered, a card into a deck, a follower into the squad. **Slot reels stopping:** END TURN. **A disc booting** (tray, spin, read): a battle begins.
   - Quiet, about -36 to -31 dB in their loudest 50 ms, 1.8 times that while the music plays; a sound is never said twice for one press. No files: made by the code once, after the first touch; nothing runs each frame. SETTINGS has SOUNDS: ON / OFF beside MUSIC, kept on the device (`conduit_fp_sound`). Silent on the website's background and the catalog's stage. An iPad in silent mode plays none.
@@ -933,6 +934,85 @@ The owner, 2027-01-01: "easier to understand who is going first in the battle an
 - **As the round plays out** the one acting is the big one, and those who have gone are faded.
 - **Code:** `js/battleui.js` `_uniOrder`, `js/cardbattle.js` `cardBattleRoundOrder`. **Tests:** `tests/setupphase.js`, `tests/montage.js`.
 
+### The hand two ways, bigger tiles, and the battle that explains itself (**Implemented**, build `2027-01-01s`; the uniform battle screen)
+
+**How it was asked** (2027-01-01): four drawn questions, which the owner ticked and wrote on, then question boxes.
+
+**A picked creature's hand, two ways** (`js/battleui.js` `UNI_VIEW`, `uniHandSplit`, `uniHandPlace`; both drawings circled, "SWITCH VIEWER" written between them; "A: the layout"; first seen "Side stack"):
+- **The side stack:** the creature's own cards open, whole and one size; your deck's cards in a small stack at the right, tagged YOUR DECK and how many. A tap on the stack trades the two (ITS CARDS then); a drag still takes a card straight off it.
+- **Two rows:** the creature's own cards in front, your deck's behind them, their tops showing; a tap raises one.
+- **SWITCH** goes between them, and the one you used last is kept in the browser (`conduit_fp_handview`). It is a picture with no word: two cards trading places (`img/attack/switch.webp`, a steel emblem from `../design/battle/attack-emblems/`), over the first card. The owner, of the first one, which said SWITCH: "Please make it just an icon and make it recognizable".
+- **When a card asks for one of your deck's cards** (to burn, ice, give, discard or forge), those come to the front by themselves, whole, in either layout, till it is picked; their buttons are 42 points tall before the card's own size (the agent's, provisional).
+- **With an enemy's card open** the hand is no higher than that card's foot; the card keeps its height.
+- **No TEAM, RESONANCE or SETUP card in a picked creature's hand** (`js/cardfan.js` `_cfWholeSquads`; the owner: "You should not have cards like team cards or residence cards or cards that would be played during the set up phase"). They are the whole side's: with nobody picked they are in the hand as before. In a battle with no SETUP (the tutorial's taught ones) such a card is its follower's to play, and stays.
+
+**Bigger tiles** (`UNI_ZOOM`, `uniZoom()`, `--uz` in `../game.html`; "Bigger tiles, everything grows"): your tiles, the bank and the enemy's column up to 1.22 of their size, as far as there is room above the buttons and beside the turn bar. With an iPad upright the turn bar stands beside the log (`body.uni-tall`).
+
+**The ? button** (`js/battleguide.js`; "Tap ? and the screen explains itself"; "A: all at once"): by BATTLE LOG, on your turn. The screen dims and a short label points at each part, none over another; one tap anywhere closes them. With a creature picked they are that screen's: ITS CARDS, SWITCH, YOUR DECK.
+
+**First-time tips** ("A small tip, the first time something new happens"; "Play a short clip"): a small card with a line to the thing, GOT IT and SHOW ME, a few seconds of the game over and over with no sound, then BACK TO THE BATTLE. Each comes once, kept in the browser (`conduit_fp_battletips`).
+- **Each element's tag** (build `2027-01-01ab`; the owner, 2027-01-01, of the lesson on the tags: **"B: a small tip"**): the first battle with a follower of an element in it says how that one earns, by its tag: "NEW: BURN. How Quillstone earns energy: burn a card, and it gets +1 fire energy.", with a clip. Once an element, one a round. ICE has none: the freezing's own tip covers it. Ten more clips (`../video/tips/el_*.mp4`).
+- Tips for: SETUP, the two layouts, each status (SOAKED's says to hit it with a teammate's electric or ice), freezing a card (build `2027-01-01x`), the bank, an Instinct level, an Ultimate that is ready.
+- The clips are the real game, recorded (`../video/tips/`, 15 then, 80 to 600 KB each), fetched only when SHOW ME is tapped.
+- **The agent's, provisional:** which things have a tip and their words; one tip a round at most; none while the Circuit's tutorial is teaching.
+
+**HOW TO PLAY** (the owner, 2027-01-01, by question box: **"Menu and battle (Recommended)"**, "A button on the main menu, and the same page from the ? button during a battle, right when someone is confused."; build `2027-01-02d`; `js/howtoplay.js`, `tests/howtoplay.js`). One page: three tabs, a list of topics, the picked one's clip played large, over and over, its words under it.
+- **THE BATTLE:** add energy, attack, move, block, END TURN (five clips made for the page), then SETUP, the hand's two ways, the bank, Instinct, the Ultimate. **EARN ENERGY:** how each element earns, with the tag its tile wears, and ICE's freezing. **EFFECTS:** the nine statuses, and which elements make a combo of them.
+- **Where it opens:** the title screen (bottom right, with PLAY; the title stands still behind it), SETTINGS (beside ? GAME INDEX) and the yellow button among the ? button's labels in a battle, whose page says BACK TO THE BATTLE. Nothing in a battle changes while it is open.
+- **It cannot fall behind the tips:** their words are written once (`BATTLE_GUIDE.says`, `BATTLE_GUIDE.earn`, `CARD_WORDS`) and the page reads them there. A tip with a new clip needs its topic here (the suite says so).
+- **Light:** a clip is fetched only when its topic is picked, one at a time. Drawn at 1180 by 800 and fitted whole to the screen, so it is the same page on every iPad.
+- **The agent's, provisional:** the tabs and their names, the five basics and their words, the button's places.
+
+**Tests:** `tests/battleguide.js`. **Not tried on a real iPad.**
+
+### The ice over the bank (**Implemented**, build `2027-01-01x`; `js/freeze.js`; `CARD-REDESIGN.md` §6.5a)
+An ICE creature's own ability, seen where it happens: a slot over the bank joined to the ICE energy that would hold the card, a card frosting over in hand as it nears, then standing in its block of ice (`../img/fx/iceblock.png`, baked by `../design/ui/element-materials/bake-ice.js`). FREEZE takes SPEED's place on the tile of each creature that can still do it. The energy that holds a card stands bigger in the bank. The first of the eleven elements' own dynamics on the screen; the rest: below. Checked at 1180 by 820 and 1024 by 768; **not tried on a real iPad**.
+
+### Each element on the battle screen (**Implemented**, build `2027-01-01y`; `js/elementseen.js`, `view3d/elementmarks.js`)
+**The owner:** "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI" (2027-01-01). Of the second drafts (`../design/ui/element-materials/6-the-other-ten.jpg`), by question box the same day: **"Yes, on every tile"** (the tag), **"Only when it can happen"** (everything else), **"Build all ten"**, and the robots' side **"Yes, the same"**. **No rule changed**: how each element earns its 1 energy is `INSTINCT-BATTLES.md` §9.53, FREEZE is `CARD-REDESIGN.md` §6.5a.
+
+**The tag**, on every creature's tile, both sides, in the word SPEED's place (its notches stay):
+
+| Element | Its tag | What shows besides, only while it can happen |
+|---|---|---|
+| FIRE | BURN | a BURN tab on each card of your hand that would be burned |
+| TOXIC | DUMP (DUMP 0/2 until its job became one card, build `2027-01-01ad`) | slime in the other side's discard pile, up when a card will do it; DUMP 1 on the cards |
+| WATER | RECYCLE | water in its own side's pile while a card is there to bring back; RECYCLE on the cards |
+| ROCK | LOAD 0/2 | stone in its own side's pile, rising with the count; LOAD 1 on the cards |
+| ELECTRIC | COMBO | a live wire to the SOAKED enemy it can finish |
+| METAL | COMBO | steel nails round the SLOWED enemy it can finish |
+| CORE | BLOCK | a round shield of glass cells about it while it blocks |
+| GROUND | STAND | the ground cracked under it until it is told to move, lit once it held a hit |
+| FLUX | MOVE ONE | a turning hole where its push or pull will land; MOVES on the cards |
+| BLOOM | HEAL | flowers on a hurt teammate's health bar: how much must come back, then how much did |
+| ICE | FREEZE | the slot over the bank (above) |
+
+- **The tag's states:** its element's colour; lit white once what you planned will do it (2/2); beating while a combo is ready, a block is up or a hit was held (the COMBO badge on your own tiles went into it; the enemy's tile keeps its mark); dull and **EARNED** once it has paid this round (ICE: **FROZEN**).
+- **The cards' tabs** are asked of the rules themselves (`cardBattleMayPlace`), so a card that creature could not play now has none. With one of yours picked, its element's alone. In the side stack they stand out at the card's left.
+- **The words under each mark on the field**, yours only, while you plan: what to do and what it pays (BLOCK A HIT, +1 CORE ENERGY).
+- **A robot's side** shows what anyone can see; what is in its hand changes nothing on the screen.
+- **The agent's, provisional:** the words, colours, shapes, sizes and speeds; two tabs at most on a card, LOAD the last; the robot's slime in your pile stands as long as its TOXIC creature may still earn. Where a push lands is worked out from where everyone stands as you plan: an enemy that walks off or blocks first is not pushed there.
+- `CARD_BATTLE.seen = false`: none of it, as before. `bake-piles.js` bakes the slime, water and stone (`../img/fx/pile-*.png`). Calm motion holds the wire and the beats still.
+
+**Tests:** `tests/elementseen.js`. Checked at 1180 by 820 and 1024 by 768; **not tried on a real iPad**.
+
+### Energy earned, seen coming in (**Implemented**, build `2027-01-01ab`; `js/energypay.js`)
+**The owner,** of a draft whose gem flew in an arc to the tile and then into the energy bar (2027-01-01): "I'd rather it [...] take more of a direct route and it kind of lights up the tile and then it lights up the energy bar and fills it up, using the colors of the attributed the circumstance".
+- When a creature earns energy by a combo or its job (`INSTINCT-BATTLES.md` §9.53), a gem of it bursts from the creature on the field and goes **straight** to its tile. The tile lights, then its energy bar lights and fills, all in the element's colour.
+- Your tiles are put away while a round plays out, so that creature's tile slides in for it and leaves again. The robot's side is the same, under the play-out's panel.
+- **A look only:** the energy is on the creature at once, and only the bar waits for the gem. SKIP TO END, or less motion asked for, gets no flight: the tile lights when it comes back.
+- **The agent's, provisional:** the times, the sizes, four tiles in at once at most, the sound. **Tests:** `tests/energypay.js`.
+
+### After a battle: the results page (**Implemented**, build `2027-01-01ab`; `js/results.js`)
+**The owner** (2027-01-01, by question box, which said that a panel with a CONTINUE button had been turned down in November): **"2A: full page (Recommended)"**. It supersedes that part of `CARD-BATTLES.md` item 59; the XP still rises from each fall.
+- **Three big cards, one a follower:** its picture, a ribbon for what it was best at, DAMAGE, BLOCKED and ENERGY EARNED with a bar against the others', and its XP. Along the bottom, what you won, with INSERT NOW and EDIT DECK. One tap on CONTINUE closes it.
+- **What waited goes on after it:** a robot's words, a first win's pack, a sponsor's news.
+- **It counts, and no rule reads it.** DAMAGE is health taken off the other side, never past nothing; a burn's or a poison's own ticks belong to nobody. BLOCKED is what blows would have taken off it, less what they did. ENERGY EARNED is what its combos and jobs paid.
+- **The agent's, provisional:** a page for a loss too (YOU LOST, NOTHING LOST; a card bet on SNARE's fight and lost, SNARE TOOK IT, the card and the deck it came out of); none after a FORFEIT (it has its own), in the Circuit's tutorial or in the test chamber; the ribbons (MOST DAMAGE, BEST DEFENSE, COMBOS, MOST ENERGY, KNOCKOUTS, NEVER HIT) and every other word. **Tests:** `tests/results.js`.
+
+### Cards that fill up
+A STACKER's picture fills as its bonus grows: `CARD-WORDS.md` §4c.
+
 ## What you drag in a battle: the spark ball, the creature itself, the tile under the finger (2026-12-26; build `2026-11-17xn`; the uniform battle screen)
 - **THE SPARK BALL.** The owner, of the small card under the finger: "This part should not be a card because it ends up being two big and covers up a lot so what I'd like is to have like it turned into a kind of translucent digital ball spark Sparky"; of four ways to write its name on it (`../design/ui/spark-ball-options.jpg`): "I like D here though wrapped around style".
   - A dragged card is a see-through ball in its element's colour, sparks round it, its picture inside and its name wrapped round its side. An attack's picture is its element, or its damage kind when it is physical; a tactic card's is its product; energy's its crystal; MOVE's and BLOCK's their signs. What letting go does (HITS NOW, OUT OF ITS REACH) and the cost stand over it, smaller than they were.
@@ -974,3 +1054,10 @@ The owner, 2027-01-01: "easier to understand who is going first in the battle an
 **How it came** (the owner, the same day): first four panes two by two, the first lit; then "Maybe one box is cut away slightly" and "Tell me how cool of an icon that would be like represents the squad or how you're selecting one out of the roster"; four takes drawn (`../design/ui/roster-icon/four-panes-options.png`: A a cut corner; B one pane lit and lifted out of its slot; C as B with a cut corner; D three lit panes for the squad of three); the owner, of them: **"No dotted line"**: built as B, the one picked out, without the dotted line that marked its empty slot (the agent's reading: B was the agent's pick, and B and C alone had the line).
 
 The icon before it was the `creature` gem: a round head with antennae, a visor and two eyes (against "My followers dont have eyes", `../AGENTS.md`). `creature` stays in the icon set; nothing else uses it now.
+
+### Every attack a dragged card can go on is lit (the owner, 2027-01-01; **Implemented**, build `2027-01-01ac`)
+
+- **The owner:** "I tried to use a card powered up in attack and it wouldn't let me it doesn't highlight the actions that get modified only highlights the basic attack which is incorrect. It should show all the [attacks] that can be modified."
+- **Found:** with a follower picked, its own cards stand in the hand's row (BASIC ATTACK, its SECONDARY, its ULTIMATE, BLOCK, MOVE). The older way of raising a second set of its attack cards for a dragged MODIFY card was still at work: the copies came up over that row, the copy of BASIC ATTACK across the row's SECONDARY. Letting go on the SECONDARY did work, where it could be found.
+- **Now** (`js/cardfan.js` `_cfTakes`, `_cfOwnRow`): no copies where the row shows the attacks; each card of the row the dragged card can go on is ringed and pulses, ready or not (a MODIFY card may be laid before its attack can be paid for): for a MODIFY card the BASIC ATTACK, the SECONDARY and the ULTIMATE; for a block card, BLOCK. The others drop down as before. With no follower picked (a card dragged from the cube's hand over a follower) the attack cards are raised as before.
+- The ring's look is the agent's, provisional. Verified: `tests/cardfan.js` (a check of the rule in the code), and with a real pointer in a battle (`../design/battle/modify-lit/poke-dragged-attacks-ringed.png`: POKE dragged, BASIC ATTACK and BASH ringed, let go on BASH, "POKE · ON ITS SECONDARY"). Not verified: a follower with its ULTIMATE in the row; on an iPad.

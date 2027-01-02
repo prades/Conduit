@@ -118,7 +118,7 @@ function measure(w, h) {
     // the fixtures: the player at a spot with a clear view, creatures (js/clone.js spawnCreature) that cannot move (so they stay where they are put) and cannot die, a squad
     // (and floor in sight where __fresh puts the squad, a tile or two west of you: the spot found first had a solid there, so each follower began inside it; since the formation, build 2026-11-10b, it walks
     // from there to its place, round the solid, and a LONE WOLF sent at once had the solid between it and the creature)
-    run(`globalThis.__open = (() => { const offs = [[2, 1], [-2, 3], [5, 0], [0, 6], [4, 4], [7, 1], [10, 1], [3, 12], [-1, 0], [-2, 0]]; for (const c of _fp.cellsP.values()) if (offs.every(d => _fpLos(c[0], c[1], c[0] + d[0], c[1] + d[1]) && facilityWalkable(c[0] + d[0], c[1] + d[1], _fp.F))) return c; return null; })();
+    run(`globalThis.__open = (() => { const offs = [[2, 1], [-2, 3], [5, 0], [0, 6], [4, 4], [7, 1], [10, 1], [3, 12], [-1, 0], [-2, 0]]; for (const c of _fp.cellsP.values()) if (offs.every(d => facilityRoomIdAt(c[0] + d[0], c[1] + d[1]) === facilityRoomIdAt(c[0], c[1]) && _fpLos(c[0], c[1], c[0] + d[0], c[1] + d[1]) && facilityWalkable(c[0] + d[0], c[1] + d[1], _fp.F))) return c; return null; })();
         globalThis.__mk = (dx, dy, o) => { const a = __foe(crystal.x, crystal.y, { exact: true }); a.x = player.visualX + dx; a.y = player.visualY + dy; a.team = 'red'; a.dead = false; a.level = 3; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; a.state = (o && o.calm) ? 'wander' : 'hunt'; a.provoked = !(o && o.calm); return a; };
         globalThis.__fresh = (roles) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; battleFocus = null; squadMode = 'all'; selectedUnits.clear(); floatingTexts.length = 0; followerProjectiles.length = 0;
             player.x = player.targetX = player.visualX = __open[0]; player.y = player.targetY = player.visualY = __open[1]; targetDrop(); standDown = false; _ixSubject = null;
@@ -126,7 +126,7 @@ function measure(w, h) {
             return followers; };
         globalThis.__tick = () => { frame = Math.ceil((frame + 1) / TARGET.every) * TARGET.every; targetTick(); };
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };`);
-    ok(run('!!__open'), 'no open spot in the facility to test in');
+    ok(run('!!__open'), 'no open spot inside one room (what stands in the next room is not shown, so never aimed at: facilityShowsActor)');
 
     group('THE TOOL IN THE FACILITY: no ELEMENTS tab');
     check('the tool is the battle controls only: no tab row, no honeycomb, no ELEMENTS (nothing to bring online: every element is); WHO has ALL and the six elements (a phone\'s row; the corners layout has the one ALL button: tests/squadfly.js), then RETREAT, HOLD and COME; on a phone a title and a close button, and a BATTLE pod', () => {

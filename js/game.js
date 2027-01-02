@@ -752,7 +752,7 @@ function gameLoop() {
 const MENU_REST = 6;
 let _menuRest = 0;
 function menuRests() {
-    const over = (typeof ccOpenTab !== "undefined" && !!ccOpenTab) || (typeof cardPickIsOpen === "function" && cardPickIsOpen()) || (typeof packOpenUp === "function" && packOpenUp()) || (typeof nrOpen !== "undefined" && nrOpen);
+    const over = (typeof ccOpenTab !== "undefined" && !!ccOpenTab) || (typeof cardPickIsOpen === "function" && cardPickIsOpen()) || (typeof packOpenUp === "function" && packOpenUp()) || (typeof nrOpen !== "undefined" && nrOpen) || (typeof boardOpen !== "undefined" && boardOpen);
     if (!over || typeof VIEW3D === "undefined" || !VIEW3D.showing) { _menuRest = 0; return false; }
     return ++_menuRest % MENU_REST !== 1;   // (its first step is drawn)
 }

@@ -126,6 +126,13 @@ def surrender():   # a flag on its pole, blown to the right
 def endturn():   # an arrow run up against its bar
     st, g = steel(), G(8); q = [(-1.3, -.34), (-.42, -.34), (-.42, -1.02), (.66, 0), (-.42, 1.02), (-.42, .34), (-1.3, .34)]; bar = [(.86, -1.1), (1.26, -1.1), (1.26, 1.1), (.86, 1.1)]
     for d, m, y, b, dx in ((.16, st, 0, .09, 0), (.06, g, .2, .02, -.12)): slab([[(x + dx, z) for x, z in q]], d, m, b=b, s=1, loc=(0, y, 0), seg=2); slab([[(x + dx, z) for x, z in bar]], d, m, b=b, s=1, loc=(0, y, 0), seg=2)
+def switch():   # the hand's two layouts: two cards trading places, an arrow over them and one under
+    st, dk, g = steel(), dark(), G(7); R = lambda w, h, r=.13: [(x * (w - r) + r * cos(rad(t)), y * (h - r) + r * sin(rad(t))) for x, y, a in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)) for t in range(a, a + 91, 15)]
+    def turn(P, deg, x, z): c, s_ = cos(rad(deg)), sin(rad(deg)); return [(x + a * c - b * s_, z + a * s_ + b * c) for a, b in P]
+    for x, z, t, y, m in ((-.44, -.08, -10, .22, dk), (.44, .1, 10, -.12, st)): slab([turn(R(.6, .88, .15), t, x, z)], .1, m, b=.07, s=1, loc=(0, y, 0), seg=2); slab([turn(R(.4, .36, .07), t, x + .04, z - .24)], .05, g if m is st else st, b=.02, s=1, loc=(0, y - .16, 0), seg=2)
+    for k in (1, -1):   # (over: to the right; under: to the left)
+        A = [(k * 1.42 * cos(rad(t)), k * 1.3 * sin(rad(t))) for t in range(-158, -37, 8)]; e = (k * 1.42 * cos(rad(-38)), k * 1.3 * sin(rad(-38))); T = (k * .62, k * .78); n = (-T[1], T[0]); H = [(e[0] + n[0] * .4 * j - T[0] * .05, e[1] + n[1] * .4 * j - T[1] * .05) for j in (1, -1)]; hd = [H[0], (e[0] + T[0] * .58, e[1] + T[1] * .58), H[1]]
+        for d, m, y, b in ((.13, st, -.3, .06), (.05, g, -.1, .02)): o = (0, 0) if m is st else (k * .05, k * .05); slab([[(a + o[0], c + o[1]) for a, c in _ribbon(A, .15)]], d, m, b=b, s=1, loc=(0, y, 0), seg=2); slab([[(a + o[0], c + o[1]) for a, c in hd]], d, m, b=b, s=1, loc=(0, y - (.02 if m is st else 0), 0), seg=2)
 def _round(x, z, r, n=20): return [(x + r * cos(rad(360 * i / n)), z + r * sin(rad(360 * i / n))) for i in range(n)]
 def _letter(P, g):   # a letter's pieces: steel behind, lit in front
     st = steel()

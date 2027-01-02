@@ -35,8 +35,12 @@ function formcards() { const o = {}, d = path.join(ROOT, 'img/formcards'); if (f
 function packs() { const o = {}, d = path.join(ROOT, 'img/packs'); if (fs.existsSync(d)) for (const n of fs.readdirSync(d).sort()) if (/\.webp$/.test(n)) o[n.replace(/\.webp$/, '')] = print('img/packs/' + n); return o; }
 // NO REFUNDS' adverts and the RE-FRESH cans (design/robots/render-norefunds.js ... game), the same way
 function norefunds() { const o = {}, d = path.join(ROOT, 'img/norefunds'); if (fs.existsSync(d)) for (const n of fs.readdirSync(d).sort()) if (/\.webp$/.test(n)) o[n.replace(/\.webp$/, '')] = print('img/norefunds/' + n); return o; }
+// the lair's rock and flagstones (design/league/lair-bake.js), the same way
+function lair() { const o = {}, d = path.join(ROOT, 'img/lair'); if (fs.existsSync(d)) for (const n of fs.readdirSync(d).sort()) if (/\.webp$/.test(n)) o[n.replace(/\.webp$/, '')] = print('img/lair/' + n); return o; }
 // the attack emblems (design/battle/attack-emblems/bake.py), the same way
 function statuses() { const o = {}, d = path.join(ROOT, 'img/status'); if (fs.existsSync(d)) for (const n of fs.readdirSync(d).sort()) if (/\.webp$/.test(n)) o[n.replace(/\.webp$/, '')] = print('img/status/' + n); return o; }
+// what fills a growing card's picture (design/cards/fills/bake.py), the same way
+function cardfill() { const o = {}, d = path.join(ROOT, 'img/cardfill'); if (fs.existsSync(d)) for (const n of fs.readdirSync(d).sort()) if (/\.webp$/.test(n)) o[n.replace(/\.webp$/, '')] = print('img/cardfill/' + n); return o; }
 function attacks() { const o = {}, d = path.join(ROOT, 'img/attack'); if (fs.existsSync(d)) for (const n of fs.readdirSync(d).sort()) if (/\.webp$/.test(n)) o[n.replace(/\.webp$/, '')] = print('img/attack/' + n); return o; }
 function text(map) {
     const keys = Object.keys(map).sort();
@@ -50,10 +54,14 @@ function text(map) {
         + 'const IMG_PACKS = ' + JSON.stringify(packs()) + ';\n'
         + '// IMG_NOREFUNDS: NO REFUNDS\' adverts and the RE-FRESH cans (img/norefunds/*.webp, baked by design/robots/render-norefunds.js), the same way (js/norefunds.js nrSrc).\n'
         + 'const IMG_NOREFUNDS = ' + JSON.stringify(norefunds()) + ';\n'
+        + '// IMG_LAIR: the lair\'s rock and flagstones, once the league is built (img/lair/*.webp, baked by design/league/lair-bake.js), the same way (view3d/gamemap.js lairSrc).\n'
+        + 'const IMG_LAIR = ' + JSON.stringify(lair()) + ';\n'
         + '// IMG_ATTACK: the attack emblems (img/attack/*.webp, baked by design/battle/attack-emblems/bake.py: docs/INSTINCT-BATTLES.md "Pick the enemy first"), the same way (js/cardfan.js attackEmblemSrc).\n'
         + 'const IMG_ATTACK = ' + JSON.stringify(attacks()) + ';\n'
         + '// IMG_STATUS: a battle tile\'s status textures (img/status/*.webp, baked by design/battle/status-tiles/bake.py: docs/UI-STYLE.md "A status on its tile"), the same way (js/battleui.js uniTxSrc).\n'
         + 'const IMG_STATUS = ' + JSON.stringify(statuses()) + ';\n'
+        + '// IMG_CARDFILL: what fills a growing card\'s picture (img/cardfill/*.webp, baked by design/cards/fills/bake.py: docs/CARD-WORDS.md §4c), the same way (js/cardfill.js cardFillSrc).\n'
+        + 'const IMG_CARDFILL = ' + JSON.stringify(cardfill()) + ';\n'
         + 'const IMG_MAP = {\n' + keys.map((k, i) => '    ' + JSON.stringify(k) + ': ' + JSON.stringify(map[k]) + (i < keys.length - 1 ? ',' : '')).join('\n') + '\n};\n';
 }
 // game.html with each image preload at the map's address (an error: a preload of a picture the map does not have)
@@ -119,7 +127,7 @@ async function write(opts) {
     const html = rd('game.html'), next = preloaded(html, map); if (next !== html) fs.writeFileSync(path.join(ROOT, 'game.html'), next);
     return { map, stale: E.stale, converted: done.filter(d => d.w), magick };
 }
-module.exports = { DIRS, MAP_FILE, pictures, goods, formcards, packs, norefunds, attacks, print, current, text, preloaded, expected, orphans, write };
+module.exports = { DIRS, MAP_FILE, pictures, goods, formcards, packs, norefunds, lair, attacks, print, current, text, preloaded, expected, orphans, write };
 if (require.main === module) {
     write({ log: m => console.log('  ' + m) }).then(r => {
         const all = Object.keys(r.map), webp = all.filter(k => r.map[k].indexOf('.webp?') > 0), mb = n => (n / 1048576).toFixed(1) + ' MB';

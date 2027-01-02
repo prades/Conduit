@@ -1,8 +1,11 @@
 # The Underground: the story so far
 
 - **What this is:** The Underground's story told start to finish, as the owner has decided it (2026-12-05 to 2026-12-07), in one place and in plain order. **A summary, not the rules:** the owner's own words, each answer and every number live in `FACILITY-CIRCUIT.md` §0 ("THE UNDERGROUND"), the betting board and FALSE SWIPE in `CARD-MARKET.md` §2d, the map in `SEWER-DUNGEON.md` §7. Where this page and those disagree, they win; fix this page.
-- **Status:** **the story is decided in part; almost none of it is built.** Built (build `2026-11-17iv`, on main): the map itself, THE UNDERGROUND, in place of the old Sewers for everyone, its water as found. Nothing of the story below is in the game yet.
+- **Status:** **the story is decided in part; almost none of it is built.** Built (build `2026-11-17iv`, on main): the map itself, THE UNDERGROUND, in place of the old Sewers for everyone, its water as found. Of the story below, SUDS's MUD PUP is in the game (2026-12-29), Side Quest's offer, the three drains, the league's grotto and GRAFT's garden too (2027-01-01), and opening night against SNARE is in the game since build `2027-01-01z` (`FACILITY-CIRCUIT.md` §0.L, *As built: SNARE and opening night*).
 - *The agent's readings* (not yet confirmed by the owner) are marked in italics.
+
+## 0. The new beginning (the owner, 2026-12-29; where §1 to §3 disagree, this wins)
+You find The Underground yourself. **SUDS** asks you to rescue a little follower the big **MUD PUP** swallowed. As you beat it, **Side Quest** turns up taking the credit and asks you to help him clean the sewers and start **the underground league**. **Say yes:** three blocked drains (a Brawler smashes one, a Mage blasts one, a Technician rigs one), the ring built at Round Junction as you go, opening night against **SNARE**, and then the **Gambler** outfit and class are yours. **Say no and leave:** the league opens later without you, and the Gambler comes only from **DOUBLE EIGHT's** sponsorship, ◆100 and its ladder of challenges. The league is **a ladder of names**; SURGE and GRAFT stand on it and still give the Technomancer and the Mutator. **You keep every class you earn and wear one.** SNARE gives none. The rules and the draft lines: `FACILITY-CIRCUIT.md` §0.L. *Decided; nothing of it is built.*
 
 ## 1. In one paragraph
 Upstairs, the Crystal runs a tournament circuit. After your first Beginner tournament, **Side Quest**, a former champion of that circuit who walked away, finds you in the arena and shows you a way down through the overflow grates. Below is **The Underground**: the facility's old sewers turned into an outlaw fight club, where Side Quest is the game master, the ringmaster and the bookie. Cards are bet, the crowd roars for big hits and dirty tricks, and three contestants banned from the Crystal's circuit each hold one of the player classes. Beat a holder and their class is yours. One of them, **SURGE**, cheats with hidden mines you cannot beat in a fair fight, so you learn to flood the junction. With a class won, you go back upstairs for the Expert tournament, and the club stays your secret.
@@ -33,14 +36,16 @@ Each is **a robot**, **banned from the Crystal's Circuit for the very trick it s
 
 | | SNARE | SURGE | GRAFT |
 |---|---|---|---|
-| **Class held** | Gambler | Technomancer | Mutator |
-| **Look** | a squat trapper under a camouflage tarp | a jittery robot with a coil on its head | a patchwork robot of grafted creature parts |
-| **Manner** | quiet, never looks at you | loud and reckless | gleeful; collects pieces of beaten followers |
-| **Wants** | "to win chips within the new league rules" | the crowd's love; every fight a show | to make the perfect creature |
+| **Class held** | none (the Gambler until 2026-12-29) | Technomancer | Mutator |
+| **Look** | a tank in fake army camo, bald, with a mullet of silver ribbons and a periscope (2026-12-29; `FACILITY-CIRCUIT.md` §0.L) | a jittery robot with a coil on its head | a walking greenhouse, a snail whose shell is a glass dome of plants and bare crystals with followers sprouting from them, no eggs, two shower heads for feelers, always misting (the owner picked C of three drafts, `../design/robots/graft-drafts.png`; 2027-01-01; it was a patchwork of creature parts) |
+| **Manner** | quiet, never looks at you | loud and reckless | cool, outgoing, an open book; collects burned-out cards from the channel (2027-01-01) |
+| **Wants** | "to win chips within the new league rules" | the crowd's love; every fight a show | to learn how to grow followers to their max potential |
 | **Habit** | none | sparks when excited: lights flicker, its coil crackles | keeps offering to "improve" your followers, a little too eagerly |
-| **Past** | forever the runner-up, until it rigged the floor | the arena's electrician, running its lights and power | a breeder for other contestants, until it started "improving" them |
-| **Banned for** | rigging the arena floor | overloading the arena floor | splicing a follower mid-match |
-| **Dirty trick** | **TRIPWIRE:** a hidden trap on a hex that roots the first of your followers to step on it | **Hidden mines** (§4; it replaced LIVE WIRE, 2026-12-07) | **SPLICE:** an upgrade taken off one of your followers onto one of its own |
+| **Past** | forever the runner-up, until it rigged the floor | the arena's electrician, running its lights and power | has always lived in the Underground, never been upstairs; collected cards and made his own followers from them (2027-01-01) |
+| **Banned for** | rigging the arena floor | overloading the arena floor | not banned at all: it is damp, the plants love it, the burned-out cards wash up here (2027-01-01) |
+| **Dirty trick** | **TRIPWIRE:** three hidden wires, each rooting the first follower to step on it, yours or its own | **Hidden mines** (§4; it replaced LIVE WIRE, 2026-12-07) | his handmade followers, grown from cards with no egg, keep growing during the battle (2027-01-01; it replaced SPLICE; the fight itself open) |
+
+**GRAFT's garden** *(built in `2027-01-01v`; `FACILITY-CIRCUIT.md` §0, GRAFT AS BUILT)*: beside the Casino, open to the walkways like a corner of a mall, an urban garden (a city lot turned green, in worn colours) and his greenhouse lab in one. Anybody can step right in.
 
 ### HIT and STAND, the mechanic and the medic *(in the game since build `2026-11-17yf`)*
 Two robots who argue over every patient in their clinic, the old Northeast Offices, split down the middle by a strip of tape. **HIT**, a red toolbox on boots, short, wide and loud, always says hit harder. **STAND**, a drip stand with a heart monitor for a face, tall, stooped and tired, always says stay standing. **Lose a fight down there and you wake in their clinic**, your followers patched up beside you (the owner, 2026-12-27). Their door opens with your **first loss** and stays open. They tell you true things about the fight you lost and the rival who beat you, never about one you have not fought, and take the credit when you win. They work for nothing, by a vow. Each says in private that the other is a fraud; the truth is that they are **best friends** (*when you learn it is open*). WIRETAP will pay you to bug the place (*not built*).
