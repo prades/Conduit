@@ -72,7 +72,7 @@ function _suOverlayOff() {
 const _SU_BLOCK = ["pointerdown", "pointermove", "pointerup", "pointercancel", "mousedown", "mousemove", "mouseup", "touchstart", "touchmove", "touchend", "touchcancel", "click", "dblclick", "contextmenu", "wheel", "keydown", "keyup"];
 function _suBlock(e) {
     if (STARTUP.state === "done") return;
-    const t = e.target; if (t && t.closest && t.closest("#startupOverlay")) return;
+    const t = e.target; if (t && t.closest && t.closest("#startupOverlay, #howToPlay")) return;
     e.stopImmediatePropagation();
     if (e.cancelable && e.type.indexOf("key") !== 0) e.preventDefault();   // (a key keeps its browser meaning: reload, switching tabs)
 }

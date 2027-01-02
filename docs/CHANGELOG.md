@@ -4,6 +4,36 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Build `2027-01-02g` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02f`; on main on the owner's "Push", 2027-01-02) · NOBODY SIGNS THE BOARD
+- **The owner:** "I don't wanna have it to where you draw your name".
+- **Removed:** the signing pad, the line for your name on THE BOARD, and CHAPTER 1's step SIGN THE BOARD. Your fourth WIN ends the chapter. The board's other lines are bigger for it.
+- **The Crystal's lines** have no pen in them any more (the agent's, provisional).
+- **Saves:** nothing of a signature is kept; a name signed in `2027-01-02a` is dropped, and that game is past Chapter 1 as before.
+- `QUEST-LINE.md` §7; `tests/story.js`.
+- **Verified:** the full run on the branch before the merge (213 suites, all passing); after the merge with `2027-01-02e` the 27 suites it touches, and after the one with `2027-01-02f` the nine that one touches. Not run again after the merge: the rest, `view3d` among them.
+- `tests/sfx.js`: the flip board's sound has its own length limit again (0.85 s); a merge on main had dropped it, and the suite failed there.
+
+### Build `2027-01-02f` · branch `claude/start-game-project-HSh7Z` (over main's `2027-01-02e`; on main on the owner's "Push", 2027-01-02) · THE START: THE UNDERGROUND'S LIGHT BAKED FASTER
+- **The owner:** "Begin next step" (the world's build, the start's wait).
+- **Measured:** of the 3D view's 7.6 s of building (a browser with no graphics card), 1.8 s were in one function: the light baked into The Underground, every lamp weighed at every point. `VIEW-3D.md`, Lighter palms.
+- **Done:** only the lamps that can reach a point are asked. The build 7.6 s to 5.5 s, the game ready 14.3 s to 11.8 s there; the baked light the same number for number (hashed before and after).
+- **Tried, not kept:** the merge into typed rows (the same meshes, no faster).
+- **Verified:** the hash; `view3d`, `view3ddry`, `underground`, `sewerkit`, `battlestage`, `lair`, `league`, `leaguering`, `snare`, `graft`, `clinic`, `norefunds` (12 suites, 13.6 min, all passing). **Not verified:** the time on an iPad; the full run (the change is the bake's speed alone, its output the same number for number).
+
+### Build `2027-01-02e` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-02d`; on main on the owner's "Push", 2027-01-02) · THE PROP SHEETS NOT FETCHED UP FRONT IN THE 3D GAME
+- **The owner:** "Do the picture sheets next".
+- **Done:** the page's 29 image preloads (the 2D game's prop sprites, 2.7 MB) stand in a template and are put in only where the frame is the 2D game's; the 3D game fetches two sheets as the facility opens (the pack's icons, the pickups) and any other when something is first drawn from it. `VIEW-3D.md`, Lighter palms.
+- **Measured:** at the start of the 3D game no prop sheet is fetched (it was 29); walking all 67 rooms it asked for 7; the 2D frame still fetches all 29.
+- **Verified:** `startup`, `engineplan` (a new check: the page's rule and `enginePlan`'s agree for every address), `images`, `bundle`, `facilityplay`, `globals`, `boot`, `foundation`, `loadorder`. **The full run before the push** (on the branch over `2027-01-01ae`, nothing beside it: 212 suites, 29.7 min): all passing. **Not verified:** on an iPad; over the web.
+
+### Build `2027-01-02d` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02b`; to main on the owner's "Yes, put it live", 2027-01-02) · HOW TO PLAY, AND THE POWER GOING OUT
+- **The owner:** "Interview me and sell me on each of these ideas" (2027-01-01); of ten, these two first: "HOW TO PLAY + sound (Recommended)".
+- **HOW TO PLAY** ("Menu and battle"): one page with every battle clip, its words under it. THE BATTLE (energy, attack, move, block, END TURN, SETUP, the hand's two ways, the bank, Instinct, the Ultimate), EARN ENERGY (the eleven elements), EFFECTS (the nine statuses). From the title screen, SETTINGS (beside ? GAME INDEX) and the ? button in a battle, where BACK TO THE BATTLE goes back to the same round (`js/howtoplay.js`).
+- **Five new clips** for the basics, and TOXIC's made again (the old one still showed 2 cards asked for).
+- **A battle lost has its own sound** ("Power going out"): a machine winding down, lights going out, a low hum, a screen closing to a dot; also when you give up. Of three takes the owner picked the first. SOUNDS: OFF silences it (`js/sfx.js`, `design/sfx/lost.js`).
+- **Decided, not built** (the same interview): `DECISION-LOG.md`.
+- **Tests:** `howtoplay.js` new; `sfx`, `battleguide`, `startup` extended.
+
 ### Build `2027-01-02b` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02a`; it was `2027-01-01af` on the branch; to main on the owner's "Push", 2027-01-02) · THE ROBOTS USE HAIR TRIGGER, LATE BLOOM AND PACE TRADE
 - **The owner:** "Let the robots use them".
 - **Three robots play one each in SETUP**, before you plan: the Fire Carrier HAIR TRIGGER (one of its forms acts first), OUT OF OFFICE LATE BLOOM (one acts last and hits 50% harder), the Flux Carrier PACE TRADE (two of its forms swap places in the order). From each one's second stage, one card for one, every deck the size it was; in the plainer decks they play until the tournament, from the arena's stage 2 (Flux) or 3.
@@ -13,7 +43,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Files:** `js/circuitcards.js`, `js/circuittalk.js`; `tests/arenabots.js`, `tests/blossom.js`, `tests/cardbattle.js`, `tests/deck88.js`. `INSTINCT-BATTLES.md` §9.54, `FACILITY-CIRCUIT.md` §2.13 and §4, `PROS-CONS-CARDS.md`.
 - **Verified:** the full run: 212 suites, all passing. Main's `2027-01-01ae` (lighter palms) then merged in, and twelve suites the two touch run again, `view3d` among them: passing; then main's `2027-01-02a` (the quest line, THE BOARD): the twenty suites the two touch, passing; after the push, the full run on the two together: 213 suites, all passing. **Not verified:** played by hand or on an iPad.
 
-### Build `2027-01-02a` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01ae`; to main on the owner's "Push it when the tests pass", 2027-01-01) · THE QUEST LINE, AND THE BOARD
+### Build `2027-01-02a` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01ae`; on main on the owner's "Push it when the tests pass", 2027-01-01) · THE QUEST LINE, AND THE BOARD
 - **The owner:** "I need you to hone in and dedicate yourself to figuring out a quest and storyline that can be implemented into the game [...] as it lets the player go after the tutorial."
 - **There is always something to do after the tutorial.** QUESTS has chapters now: CHAPTER 1, GET ON THE BOARD; CHAPTER 2, THE LOUDER SHOW, once you have found The Underground by yourself; then CHAPTER 3, whose doors open soon.
 - **THE BOARD,** in the Main Hallway beside the west pool: an old station's flip board, its letters rattling as you walk up. Beat CORE, TOXIC, ELECTRIC and FLUX CARRIER once each, a WIN turning up for each, and **sign it with your finger**; your own writing stays on it. Look at it up close with a tap.

@@ -1,5 +1,5 @@
 // THE BOARD (js/flipboard.js; docs/QUEST-LINE.md; the owner, 2027-01-01, of the three drawn: "I like the second one more", THE FLIP BOARD): the Circuit's flip board on the Main Hallway's wall, whole: its case, rails and feet
-// (design/props/models/flipboard.js PROPS.flipboard.make), its face of names on flaps with your WINs and your name (boardPaint, js/flipboard.js, drawn again only when something on it changes or its flaps are turning, 20 times a
+// (design/props/models/flipboard.js PROPS.flipboard.make), its face of names on flaps with your WINs (boardPaint, js/flipboard.js, drawn again only when something on it changes or its flaps are turning, 20 times a
 // second), and its clock, which tells the time. Left out while the camera is behind its wall.  (T, GM.boardBits(), { toon }) -> { holder, tick(V, frame, behind) }
 function view3dFlipboard(T, bits, o) {
   const M = PROPS.flipboard.make(false), q = M.in, A = M.at, holder = new T.Group(), live = m => { m.userData.noInk = true; m.userData.dynamic = true; m.castShadow = m.receiveShadow = false; return m; };

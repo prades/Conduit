@@ -1,0 +1,8 @@
+// the Underground's baked light as one number: the same before and after a change that must not alter the picture
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files']});
+const p=await b.newPage({viewport:{width:1180,height:820},deviceScaleFactor:1});
+await p.addInitScript(()=>{ let f; window.__t={}; Object.defineProperty(window,'__view3d',{configurable:true,get(){return f;},set(v){ f=function(){ const t=performance.now(); try{ return v.apply(this,arguments); } finally { window.__t.view=performance.now()-t; } }; }}); });
+await p.goto('file:///home/user/Conduit/game.html?dev&hexfloor&engine=3d&battles=cards&instinct&uniform&tutorial=skip'); await p.waitForFunction(()=>typeof STARTUP!=='undefined'&&STARTUP.state==='done'&&typeof VIEW3D!=='undefined'&&(VIEW3D.state==='ready'||VIEW3D.state==='failed'),null,{timeout:180000});
+console.log(await p.evaluate(()=>{ const V=VIEW3D.view, T=V.core.scene; let h=2166136261>>>0, n=0, meshes=0; const mix=u=>{ h^=u; h=Math.imul(h,16777619)>>>0; };
+  T.traverse(o=>{ if(!o.isMesh||!o.geometry) return; const A=o.geometry.attributes; let any=false; for(const k of ['position','normal','color','uv','idc']){ const c=A[k]; if(!c) continue; if(!c.array||!c.array.buffer){ window.__gone=(window.__gone||0)+1; continue; } any=true; mix(k.charCodeAt(0)); mix(c.count); const a=new Uint32Array(c.array.buffer, c.array.byteOffset, c.array.length); for(let i=0;i<a.length;i++) mix(a[i]); n+=a.length; } if(any) meshes++; });
+  return JSON.stringify({view:Math.round(window.__t.view||0), gone:window.__gone||0, meshesWithColour:meshes, numbers:n, hash:h}); })); await b.close();})();
