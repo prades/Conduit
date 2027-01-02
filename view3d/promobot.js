@@ -73,5 +73,5 @@ function view3dPromo(T) {
     arms.forEach(([g, r0], i) => { const o = i ? 1 : -1; g.rotation.x = r0[0] + step * 0.3 * s * (i ? 0.3 : 1) - a * 1.9 * (i ? 0.2 : 1); g.rotation.z = r0[2] + Math.sin(f * 0.024 + i) * 0.02 + a * o * (0.3 + 0.16 * Math.sin(f * 0.32)); }); cd.rotation.x = -0.05 - s * 0.09 + Math.sin(f * 0.035) * 0.012 + a * 0.03 * Math.sin(f * 0.32);
     face.set(a > 0.5 ? 0 : look, yawn > 0.25 ? 2 : blink, a > 0.5 ? 0 : Math.round(yawn * 3), a > 0.5);
   }
-  return { holder, cores: [], setFull() {}, moving, tick };
+  return { holder, cores: [], setFull() {}, moving, tick, parts: { armL: arms[0][0], armR: arms[1][0], head: hd, legL: legs[0][0], legR: legs[1][0], card: cd } };   // (parts: js/cardacts.js)
 }

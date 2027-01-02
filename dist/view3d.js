@@ -55793,7 +55793,7 @@ function view3dBlaze(T) {
         h.rotation.x = Math.max(-0.5, Math.min(0.5, G.p));
         h.rotation.z = Math.max(-0.5, Math.min(0.5, G.r));
     }
-    return { holder, moving, tick, ride };
+    return { holder, moving, tick, ride, parts: { sl: steers[0], sr: steers[1], wl: rolls[1][0], wr: rolls[3][0], whip } };
 }
 function view3dBlazeTrail(T, floor) {
     const o = new T.Group(), pool = (g, m, cap, order) => { const q = new T.InstancedMesh(g, m, cap); q.setColorAt(0, new T.Color(1, 1, 1)); q.count = 0; q.frustumCulled = true; g.boundingSphere = new T.Sphere(); q.castShadow = q.receiveShadow = false; q.userData.noInk = true; q.layers.set(2); q.renderOrder = order; o.add(q); return q; };
@@ -56117,7 +56117,7 @@ function view3dPromo(T) {
         cd.rotation.x = -0.05 - s * 0.09 + Math.sin(f * 0.035) * 0.012 + a * 0.03 * Math.sin(f * 0.32);
         face.set(a > 0.5 ? 0 : look, yawn > 0.25 ? 2 : blink, a > 0.5 ? 0 : Math.round(yawn * 3), a > 0.5);
     }
-    return { holder, cores: [], setFull() { }, moving, tick };
+    return { holder, cores: [], setFull() { }, moving, tick, parts: { armL: arms[0][0], armR: arms[1][0], head: hd, legL: legs[0][0], legR: legs[1][0], card: cd } };
 }
 ;
 /* view3d/beachstage.js */
@@ -62911,6 +62911,8 @@ const GAMEVIEW = (function () {
                 if (b.B && b.B.tick)
                     b.B.tick(o.t || 0, o.wires, true, o.reach, o.screen);
             }
+            else if (b.C && b.C.ride)
+                b.C.tick((o.t || 0) * 60, u);
             else if (b.C && b.C.tick)
                 b.C.tick((o.t || 0) * 60, b.walked || 0, u);
             if (b.C && b.C.act && o.dance)

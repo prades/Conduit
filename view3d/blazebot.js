@@ -95,7 +95,7 @@ function view3dBlaze(T) {
     for (let i = 0; i < d; i++) { if (G.up > up + 0.004) { G.v += 0.0052; G.up = Math.max(up, G.up - G.v); if (G.up === up) G.v = 0; } else { G.v = 0; G.up += (up - G.up) * 0.3; } const k = G.v > 0 ? 0.07 : 0.22; G.p += (p - G.p) * k; G.r += (r - G.r) * k; }
     h.rotation.order = 'YXZ'; h.position.y = G.up; h.rotation.x = Math.max(-0.5, Math.min(0.5, G.p)); h.rotation.z = Math.max(-0.5, Math.min(0.5, G.r));
   }
-  return { holder, moving, tick, ride };
+  return { holder, moving, tick, ride, parts: { sl: steers[0], sr: steers[1], wl: rolls[1][0], wr: rolls[3][0], whip } };   // (parts: what his act moves when he plays a card, js/cardacts.js)
 }
 // WHAT HE LEAVES: tyre marks that fade, and dust (the arena's) or smoke (a skid's) in little blocks. The lists are js/blaze.js's; floor(x, y): how high the floor is there
 function view3dBlazeTrail(T, floor) {

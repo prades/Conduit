@@ -128,5 +128,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const B = new Function('document', rd('view3d/blazebot.js') + '\nreturn view3dBlaze;')(doc)(T), fire = []; B.holder.traverse(o => { if (o.isInstancedMesh) fire.push(o); }); const at = { walked: 0, spin: 0, steer: 0, lean: 0, dive: 0, mad: 1 }; B.tick(100, at); const hot = fire[0].count; B.tick(200, Object.assign({}, at, { off: 1, boot: 0 })); ok(hot > 0 && fire[0].count === 0, 'his fire with his screen black: ' + hot + ' ' + fire[0].count); B.tick(300, Object.assign({}, at, { off: 1, boot: 1 })); ok(fire[0].count > 0, 'and after');
     });
 
+    check("a card played by one of them (js/cardacts.js): TOASTY moves as TOASTY; BLAZE and PROMO each a strike and a gathering of their own, made with parts their bodies have; BLAZE drawn there from his own numbers, none of them lost", () => {
+        const T = require('../vendor/three.min.js'), g2 = new Proxy({}, { get: (t, k) => k in t ? t[k] : () => ({ addColorStop() {}, width: 1 }), set: (t, k, v) => { t[k] = v; return true; } }), doc = { createElement: () => ({ width: 1, height: 1, style: {}, getContext: () => g2 }) }, make = (f, n) => new Function('document', rd(f) + '\nreturn ' + n + ';')(doc)(T), A = new Function(rd('js/cardacts.js') + '\nreturn CARD_ACT;')();
+        ok(A.D.tourney_toasty === A.D.carrier_fire, 'TOASTY'); for (const [id, B] of [['tourney_blaze', make('view3d/blazebot.js', 'view3dBlaze')], ['promo', make('view3d/promobot.js', 'view3dPromo')]]) for (const m of ['strike', 'gather']) { ok(A.D[id] && A.D[id][m] !== A.D.any[m], id + ' ' + m); let moved = 0; for (let t = 0; t < 5000; t += 50) { const a = A.at(id, m, t, 560).a; for (const k in a.j) { ok(B.parts[k] && B.moving.indexOf(B.parts[k]) >= 0, id + ' has no moving ' + k); for (const n in a.j[k]) { ok(Number.isFinite(a.j[k][n]), id + ' ' + k + '.' + n); moved = Math.max(moved, Math.abs(a.j[k][n])); } } } ok(moved > 0.3, id + ' ' + m + ' hardly moves: ' + moved); }
+        ok(/b\.C\.ride\) b\.C\.tick\(\(o\.t \|\| 0\) \* 60, u\)/.test(rd('view3d/gameview.js')), 'BLAZE is drawn from a number, not from himself');
+    });
+
     console.log(failures ? '\n' + failures + ' FAILED' : '\nall passed'); failLoudExit(failures);
 })().catch(failLoudCatch);

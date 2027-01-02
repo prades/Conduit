@@ -10,6 +10,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **TOASTY** with his three and his own cards, none of DOUBLE EIGHT's; he is not in the Main Hallway while he is up here.
 - **BLAZE's REDLINE:** he burns three cards off his own deck each round and his side hits 20% harder for each, until the deck runs dry. Beaten, he overheats, his screen goes black, he starts up calm and gives you **PEDAL DOWN**, a card only he has (`CARD-REDESIGN.md` §6.19).
 - **PROMO,** in 3D for the first time (`view3d/promobot.js`, its picture `img/hud/robot-promo.png`): three sponsors at random, a new one every two rounds, its cards and its way of playing with it; the logos on its chest before the fight and under its creatures' tiles in it.
+- **A card played by them:** BLAZE and PROMO each have two moves of their own as they play a card, like every rival (`js/cardacts.js`, `BATTLE-LOOK.md` §14b).
 - **Saves:** `quests.tourney` (the match you are on, wins, the sponsors drawn); older saves open with it empty. PEDAL DOWN is a tactic card like any other in the collection.
 - **Tests:** `tournament.js` new (fifteen checks, in real battles). Not tried on a real iPad.
 

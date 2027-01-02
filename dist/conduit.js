@@ -52939,6 +52939,27 @@ const CARD_ACT = (() => {
                 } }
         }
     };
+    D.tourney_toasty = D.carrier_fire;
+    D.tourney_blaze = {
+        strike: { per: 2400, hit: 0.56, f(u) {
+                const b = K(u, [[0, 0], [0.12, 1], [0.38, 1], [0.48, 0, "h"], [1, 0]]), g = K(u, [[0.38, 0], [0.56, 1, "h"], [0.74, 0.85], [1, 0]]), w = K(u, [[0.36, 0], [0.47, 1, "o"], [0.56, 0, "h"], [1, 0]]), s = shake(u, 0.56, 0.08, 62), r = u < 0.4 ? 110 * u : 44 + 24 * (u - 0.4);
+                return { z: -0.24 * b + 0.4 * g, x: 0.06 * b - 0.1 * g, pitch: 0.05 * b - 0.46 * w + 0.12 * s, y: 0.012 * S(u * 260) * b + 0.06 * w + 0.03 * s, roll: 0.022 * S(u * 210) * b, yaw: -0.5 - 0.12 * b + 0.3 * g, sq: 1 - 0.07 * after(u, 0.56, 0.07), j: { wl: { rx: r }, wr: { rx: r }, sl: { ry: 0.18 * S(u * 40) * b }, sr: { ry: 0.18 * S(u * 40) * b }, whip: { rx: 0.5 * w - 0.5 * s, rz: 0.16 * S(u * 120) * b } } };
+            } },
+        gather: { per: 3400, hit: 0.76, f(u) {
+                const t = K(u, [[0, 0], [0.7, 4 * PI], [0.79, 4 * PI + 0.28, "o"], [1, 4 * PI]]), k = K(u, [[0, 0], [0.12, 1], [0.64, 1], [0.76, 0], [1, 0]]), a = t, s = shake(u, 0.76, 0.1, 34), r = 46 * Math.min(u, 0.74);
+                return { yaw: -0.5 - t, x: 0.1 * S(a) * k, z: -0.06 * k + 0.07 * Math.cos(a) * k, roll: 0.15 * k + 0.07 * s, pitch: -0.05 * k + 0.03 * s, y: 0.008 * S(u * 230) * k, j: { wl: { rx: r }, wr: { rx: r }, sl: { ry: -0.55 * k }, sr: { ry: -0.55 * k }, whip: { rz: -0.5 * k + 0.5 * s } } };
+            } }
+    };
+    D.promo = {
+        strike: { per: 2300, hit: 0.5, f(u) {
+                const c = Math.floor(K(u, [[0, 0], [0.36, 5]])) / 5 * (u < 0.43 ? 1 : 0), r = u < 0.43 ? c : K(u, [[0.43, 1], [0.5, 0, "h"], [1, 0]]), g = K(u, [[0.43, 0], [0.5, 1, "h"], [0.74, 0.9], [1, 0]]), s = shake(u, 0.5, 0.08, 70), away = K(u, [[0, 0], [0.2, 1], [0.84, 1], [1, 0]]);
+                return { yaw: -0.35 + 0.28 * r - 0.3 * g, pitch: -0.1 * r + 0.24 * g, z: 0.24 * g, x: -0.05 * g, roll: 0.05 * r - 0.06 * g + 0.02 * s, y: 0.02 * s, j: { armL: { rx: -2.75 * r - 0.85 * g, rz: -0.12 * r }, armR: { rx: 0.25 * r }, head: { ry: 0.75 * away, rx: 0.1 * away, rz: 0.12 * away }, legL: { rx: -0.35 * g }, legR: { rx: 0.25 * g }, card: { rx: 0.1 * r - 0.16 * g + 0.05 * s } } };
+            } },
+        gather: { per: 3800, hit: 0.3, f(u) {
+                const o = K(u, [[0, 0], [0.16, 0.2], [0.3, 1, "b"], [0.84, 1], [1, 0]]), q = Math.floor(cl((u - 0.34) / 0.42) * 2.99), v = (q - 1) * 0.22 * o, h = K(u, [[0.3, 0], [0.6, 1], [0.86, 1], [1, 0]]), n = K(u, [[0.6, 0], [0.7, 1], [0.78, 0], [1, 0]]);
+                return { yaw: -0.25 + 0.5 * o, roll: -0.05 * o, x: -0.02 * o, z: 0.08 * o, y: 0.012 * abs(S(u * 2 * PI * 2)), pitch: 0.03 * o, j: { armL: { rx: -1.15 * o, rz: 0.5 * o + v }, armR: { rz: 0.12 * S(u * 2 * PI * 3) * o }, head: { ry: -0.35 * o - 0.55 * h, rx: 0.2 * n, rz: -0.1 * h }, card: { rx: -0.05 * o } } };
+            } }
+    };
     D.any = D.carrier_core;
     const STRIKE = { attack: 1, status: 1, shove: 1 };
     return { D, mood: s => STRIKE[s] ? "strike" : "gather",

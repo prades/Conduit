@@ -5,7 +5,7 @@
 //   HOW        an act goes round and round until the tap. per: one round, ms; hit: where in it the blow (or the catch) lands, 0 to 1. The first lands as the card flashes up. f(u, T, n): what is added at u of a
 //              round (T seconds, n which round): pitch, yaw, roll, x, y, z (nearer), sq (its height), low, fov, and j: its joints by name, each { rx, ry, rz, x, y, z, s, at (the point of it that stays put as it turns: a hand) } added to where it stands
 //   THE JOINTS a Carrier's arm, fore, dish, n0 n1 n2 (its cups' three); TOASTY's lever; SUDS' arm, peri, prop; GRAVEL's armL armR legL legR m0 m1 (his grinder); SIR SALVAGE's head, lantern, halberd, legL legR;
-//              OUT OF OFFICE's own poses (dance: from one to another, how far); the player's three wires (reach: each bent toward a way, its own square wave kept: "the tentacles need to keep their sort of shape")
+//              BLAZE's wl wr (back wheels) sl sr (front, steered) whip; PROMO's armL armR head legL legR card; OUT OF OFFICE's own poses (dance: from one to another, how far); the player's three wires (reach: each bent toward a way, its own square wave kept: "the tentacles need to keep their sort of shape")
 // THE AGENT'S, PROVISIONAL: every act, angle and time.
 const CARD_ACT = (() => {
     const S = Math.sin, PI = Math.PI, abs = Math.abs, sm = x => x * x * (3 - 2 * x), cl = x => x < 0 ? 0 : x > 1 ? 1 : x;
@@ -92,6 +92,21 @@ const CARD_ACT = (() => {
                 return { z: 0.3 * h, yaw: [0.55, -0.6, 0.0][i], roll: [0.1, -0.12, 0][i], pitch: 0.16 * h, y: 0.03 * abs(S(u * 2 * PI * 3)), dance: w ? ["offer", "side", w] : i === 2 && u < 0.44 ? ["side2", "sun", cl((u - 0.34) / 0.07)] : [["offer", "side", "sun"][i], ["side", "side2", "offer"][i], k], hips: T * 60 * 2.6 }; } },
             gather: { per: 4200, hit: 0.72, f(u, T) { const L = ["side", "sea", "side2", "sun", "offer"], q = u * 5, i = Math.floor(q) % 5;
                 return { yaw: 0.34 * S(u * 2 * PI), roll: 0.07 * S(u * 4 * PI), y: 0.05 * S(u * 2 * PI), z: 0.08 * K(u, [[0.6, 0], [0.76, 1], [1, 0]]), dance: [L[i], L[(i + 1) % 5], sm(cl((q - i) * 1.5))], hips: T * 60 }; } } } };
+    // THE BEGINNER TOURNAMENT's (js/tournament.js). TOASTY there is TOASTY
+    D.tourney_toasty = D.carrier_fire;
+    // BLAZE, a dune buggy. STRIKE: he holds it on the brakes, back wheels spinning and all of him shaking, then lets go: front wheels off the ground at you, and down. GATHER: two doughnuts on full lock, and a rock to a stop
+    D.tourney_blaze = {
+        strike: { per: 2400, hit: 0.56, f(u) { const b = K(u, [[0, 0], [0.12, 1], [0.38, 1], [0.48, 0, "h"], [1, 0]]), g = K(u, [[0.38, 0], [0.56, 1, "h"], [0.74, 0.85], [1, 0]]), w = K(u, [[0.36, 0], [0.47, 1, "o"], [0.56, 0, "h"], [1, 0]]), s = shake(u, 0.56, 0.08, 62), r = u < 0.4 ? 110 * u : 44 + 24 * (u - 0.4);
+            return { z: -0.24 * b + 0.4 * g, x: 0.06 * b - 0.1 * g, pitch: 0.05 * b - 0.46 * w + 0.12 * s, y: 0.012 * S(u * 260) * b + 0.06 * w + 0.03 * s, roll: 0.022 * S(u * 210) * b, yaw: -0.5 - 0.12 * b + 0.3 * g, sq: 1 - 0.07 * after(u, 0.56, 0.07), j: { wl: { rx: r }, wr: { rx: r }, sl: { ry: 0.18 * S(u * 40) * b }, sr: { ry: 0.18 * S(u * 40) * b }, whip: { rx: 0.5 * w - 0.5 * s, rz: 0.16 * S(u * 120) * b } } }; } },
+        gather: { per: 3400, hit: 0.76, f(u) { const t = K(u, [[0, 0], [0.7, 4 * PI], [0.79, 4 * PI + 0.28, "o"], [1, 4 * PI]]), k = K(u, [[0, 0], [0.12, 1], [0.64, 1], [0.76, 0], [1, 0]]), a = t, s = shake(u, 0.76, 0.1, 34), r = 46 * Math.min(u, 0.74);
+            return { yaw: -0.5 - t, x: 0.1 * S(a) * k, z: -0.06 * k + 0.07 * Math.cos(a) * k, roll: 0.15 * k + 0.07 * s, pitch: -0.05 * k + 0.03 * s, y: 0.008 * S(u * 230) * k, j: { wl: { rx: r }, wr: { rx: r }, sl: { ry: -0.55 * k }, sr: { ry: -0.55 * k }, whip: { rz: -0.5 * k + 0.5 * s } } }; } } };
+    // PROMO, a toy that would rather be back on its hook. STRIKE: one arm up like a wind-up's, looking the other way, and a chop; it does not check if it landed. GATHER: it shows you the card it came on, one clip hand out
+    // to the sponsors like an advert it has done nine hundred times, its head slowly going the other way
+    D.promo = {
+        strike: { per: 2300, hit: 0.5, f(u) { const c = Math.floor(K(u, [[0, 0], [0.36, 5]])) / 5 * (u < 0.43 ? 1 : 0), r = u < 0.43 ? c : K(u, [[0.43, 1], [0.5, 0, "h"], [1, 0]]), g = K(u, [[0.43, 0], [0.5, 1, "h"], [0.74, 0.9], [1, 0]]), s = shake(u, 0.5, 0.08, 70), away = K(u, [[0, 0], [0.2, 1], [0.84, 1], [1, 0]]);
+            return { yaw: -0.35 + 0.28 * r - 0.3 * g, pitch: -0.1 * r + 0.24 * g, z: 0.24 * g, x: -0.05 * g, roll: 0.05 * r - 0.06 * g + 0.02 * s, y: 0.02 * s, j: { armL: { rx: -2.75 * r - 0.85 * g, rz: -0.12 * r }, armR: { rx: 0.25 * r }, head: { ry: 0.75 * away, rx: 0.1 * away, rz: 0.12 * away }, legL: { rx: -0.35 * g }, legR: { rx: 0.25 * g }, card: { rx: 0.1 * r - 0.16 * g + 0.05 * s } } }; } },
+        gather: { per: 3800, hit: 0.3, f(u) { const o = K(u, [[0, 0], [0.16, 0.2], [0.3, 1, "b"], [0.84, 1], [1, 0]]), q = Math.floor(cl((u - 0.34) / 0.42) * 2.99), v = (q - 1) * 0.22 * o, h = K(u, [[0.3, 0], [0.6, 1], [0.86, 1], [1, 0]]), n = K(u, [[0.6, 0], [0.7, 1], [0.78, 0], [1, 0]]);
+            return { yaw: -0.25 + 0.5 * o, roll: -0.05 * o, x: -0.02 * o, z: 0.08 * o, y: 0.012 * abs(S(u * 2 * PI * 2)), pitch: 0.03 * o, j: { armL: { rx: -1.15 * o, rz: 0.5 * o + v }, armR: { rz: 0.12 * S(u * 2 * PI * 3) * o }, head: { ry: -0.35 * o - 0.55 * h, rx: 0.2 * n, rz: -0.1 * h }, card: { rx: -0.05 * o } } }; } } };
     D.any = D.carrier_core;
     const STRIKE = { attack: 1, status: 1, shove: 1 };
     return { D, mood: s => STRIKE[s] ? "strike" : "gather",
