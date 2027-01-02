@@ -34,7 +34,7 @@ function resultsEnd() {
     const a = foes.find(f => f.circuitRobot), r = a && typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === a.circuitRobot) : null;
     return (_rs.end = { won, at: _cbF(), rounds: Math.max(1, _cb.round | 0), name: r && r.def ? r.def.name : foes[0] && typeof targetName === "function" ? String(targetName(foes[0])).toUpperCase() : "", robot: r ? r.id : null, stage: r && typeof circuitStageOf === "function" ? circuitStageOf(r) : 0, by: _rs.by });
 }
-function resultsWon(r, out, more) { if (!resultsComing()) return false; _rs.won = { robot: r ? r.id : null, shards: out && out.shards > 0 ? out.shards : 0, stage: out ? out.stage : 0, egg: more && more.egg || null }; return true; }   // (js/circuit.js circuitWon: what the win paid)
+function resultsWon(r, out, more) { if (!resultsComing()) return false; _rs.won = { robot: r ? r.id : null, shards: out && out.shards > 0 ? out.shards : 0, coupon: out && out.coupon || 0, stage: out ? out.stage : 0, egg: more && more.egg || null }; return true; }   // (js/circuit.js circuitWon: what the win paid)
 function resultsTook(who, key, decks) { if (!resultsComing()) return false; _rs.took = { who, key, decks: (decks || []).map(d => d.name + (d.short ? " (TOO FEW CARDS NOW)" : "")) }; return true; }   // (js/snare.js snareSettle: a card bet and lost; the page says it, in place of the words over the floor)
 function resultsPack(pack, show) { if (!resultsComing()) return false; _rs.after.push(show); _rs.pack = pack; return true; }   // (js/circuit.js circuitReward: a first win's booster pack, torn open after the page)
 
@@ -80,7 +80,7 @@ function resultsShow(E, won, cards, pack, took) {
     const W = 322, G = 46, x0 = 590 - (L.length * W + (L.length - 1) * G) / 2; L.slice(0, 3).forEach(([u, S], i) => { const m = _rsMon(u, S, rib.get(u), most, i); m.style.left = x0 + i * (W + G) + "px"; P.appendChild(m); });
     const S = _rsDiv("rs-gl rs-win"), row = _rsDiv("rs-row"), has = [];
     if (E.won) {
-        if (won && won.shards > 0) has.push(_rsDiv("rs-it rs-sh", (typeof iconSVG === "function" ? iconSVG("shard", "#ffe45a", 54) : "") + "<b>+" + won.shards + "</b><i>SHARDS</i>"));
+        if (won && won.shards > 0) has.push(_rsDiv("rs-it rs-sh", (typeof iconSVG === "function" ? iconSVG("shard", "#ffe45a", 54) : "") + "<b>+" + won.shards + "</b><i>SHARDS</i>" + (won.coupon ? "<em>" + won.coupon + " FROM THE COUPON</em>" : "")));   // (DOUBLE EIGHT's 4th card: js/teamwork.js)
         if (pack && typeof packHasArt === "function" && packHasArt(pack)) has.push(_rsDiv("rs-it rs-pk", '<img alt="" src="' + packSrc(pack) + '"><i>A PACK</i>')); if (won && won.egg) { const d = _rsDiv("rs-it rs-egg"); d.appendChild(_drPicture(won.egg)); d.appendChild(_rsDiv("", "<i>" + _rsEsc((typeof energyLabel === "function" ? energyLabel(won.egg.element) : String(won.egg.element).toUpperCase()) + " EGG") + "</i>")); has.push(d); }
         for (const c of cards) { const d = _rsDiv("rs-it rs-cd"), it = { key: c.key, n: c.n || 1, in: 0 }, b = _rsDiv("rs-bt"), ed = newCardGear(c.key) ? null : newCardEditBtn("nc-e", () => cards.map(q => q.key)); d.setAttribute("data-key", c.key); d.appendChild(_rsFace(c.key, 118)); if (it.n > 1) d.appendChild(_rsDiv("rs-n", "\u00d7" + it.n)); b.appendChild(newCardBtn(it)); if (ed) { ed.addEventListener("click", () => resultsClose(true), true); b.appendChild(ed); } d.appendChild(b); has.push(d); }
     }

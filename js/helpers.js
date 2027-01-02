@@ -176,7 +176,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     // spends effects or floating text on a hit that lands nowhere; this is the
     // chokepoint that catches the path nobody has thought of yet.
     if (isNeutralBystander(target)) return;
-    if (source && source.blinded > 0 && !isReflected && source !== target && !(source._cbFocus > 1 && typeof cardBattleFocus === "function" && cardBattleFocus(source, target) > 1) && !(typeof gearSure === "function" && gearSure(source)) && Math.random() < BLIND_MISS) { if (typeof repMiss === "function") repMiss(source, target);   /* (FOCUS, 2026-12-19: its next attack cannot miss, a BLINDED one's either) */   // BLIND: this one misses
+    if (source && source.blinded > 0 && !isReflected && source !== target && !(source._cbFocus > 1 && typeof cardBattleFocus === "function" && cardBattleFocus(source, target) > 1) && !(typeof gearSure === "function" && gearSure(source)) && !(typeof teamworkSure === "function" && teamworkSure(source)) && Math.random() < BLIND_MISS) { if (typeof repMiss === "function") repMiss(source, target);   /* (FOCUS, 2026-12-19: its next attack cannot miss, a BLINDED one's either) */   // BLIND: this one misses
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "MISS", color: "#cfd8e3", life: 70, vy: -0.05, size: 11 });   /* (life 70: 40 till build 2026-11-17cx, gone before it was read) */
         return;
     }
@@ -225,6 +225,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
         const _sh = diceKitShelter(target, source); if (_sh) return diceKitSheltered(_sh, target, _raw, source, element, hit); }
     if (!isReflected && source && target.isFollower === true && typeof cardBattleCover === "function") { const _cv = cardBattleCover(target, source); if (_cv) return applyDamage(_cv, amount, source, element, isReflected, fixed, hit); }   // (COVER, a chance card: the follower beside it takes this hit)
     let _cm = typeof cardBattleMod === "function" ? cardBattleMod(source, target, hit) : null;
+    if (target._cbBlock && source && !isReflected && typeof teamworkSure === "function" && teamworkSure(_cbFrom(source))) _cm = Object.assign({}, _cm || { typed: true, attack: true, mult: 1, push: 0, names: [], list: [] }, { pierce: true });   // (KELVIN+CROSS's 2nd card, LOCKED ON: it cannot be blocked, as PIERCE: js/teamwork.js)
     // (a CHANCE CARD's twist on this blow: js/cardbattle.js CARD_CHANCE)
     if (!isReflected && source && target._cbBlock && _free < 1 && !(_cm && (_cm.pierce || _cm.breaks)) && typeof cardBattleBlockedAttack === "function") _cm = cardBattleBlockedAttack(source, target, _cm);   // (A BLOCKED ATTACK, 2026-12-20: a block that holds: its MODIFY cards do nothing on this blow, the attack's Instinct taken back: js/cardbattle.js)
     if (source && source.cards && !isReflected && typeof equipTacticOut === "function") amount = equipTacticOut(source, target, amount);   // (the TACTIC cards on a wearer's blow: FLANKER, FOLLOW-UP, SHATTER, BERSERK, GLASS CANNON, GAMBLER)
@@ -258,7 +259,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     { const _a0 = amount;
       if (target._guardUntil > 0 && typeof shellGuardCut === "function") amount = shellGuardCut(target, amount);   // (the Hammer Slug's SHELL GUARD: less while it braces, js/evolution.js; build 2026-11-09c)
       if (amount === _a0 && typeof followerBlockCut === "function" && !(_cm && _cm.pierce) && !(source && source.evolved === "adobe" && hit && hit.which === "main" && typeof passivesNoMove === "function" && passivesNoMove(source))) amount = amount * _free + followerBlockCut(target, amount * (1 - _free));   // (HIGH GROUND: a still Adobe GRAVEL ignores BLOCK halving, physical part)   // (THE BLOCK RULE: half the part it can block)   // (PIERCE: its hit ignores a block, the block stays)
-      if (amount === _a0 && target._cbHalf > 0 && typeof cardBattleWall === "function") amount *= cardBattleWall(target);   // (SHIELD WALL: half, not on top of a block's half)
+      if (amount === _a0 && target._cbHalf > 0 && typeof cardBattleWall === "function") amount *= cardBattleWall(target); else if (amount === _a0 && source && !isReflected && typeof teamworkCover === "function") amount *= teamworkCover(target);   // (SHIELD WALL: half, not on top of a block's half)
       if (!isReflected && source && typeof equipTacticBlocked === "function") {   // THE TACTIC CARDS (js/cards.js EQUIP_TACTICS): THORNS and BRACED on a blocked hit; BULWARK for the follower beside a blocker
           if (amount < _a0 && typeof followerBlocking === "function" && followerBlocking(target)) amount = equipTacticBlocked(target, source, _a0, amount);
           else if (amount === _a0 && target.isFollower === true) amount = equipTacticIn(target, source, amount); } }   // (BLOCK: half while it blocks, js/npc.js; not on top of SHELL GUARD's half)
@@ -324,6 +325,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (source && source.isFollower === true && !isReflected && dmg > 0 && source.team !== target.team && typeof equipTacticNote === "function") equipTacticNote(source, target);   // (who has hit it this round: FOLLOW-UP)
     if (source && !isReflected && !fixed && dmg > 0 && typeof diceKitHurt === "function") diceKitHurt(target, source, dmg, _raw, element, hit);   // (THE DICE KITS: what a blow that landed sets off, js/dicekits.js)
     if (_cm) cardBattleModHit(source, target, _cm, _raw);   // (HEAVY BLOW's push; the twist is spent)
+    if (typeof teamworkHit === "function" && source && !isReflected) teamworkHit(source, target, amount);   // (GRUDGE HEAVY's 2nd card: thrown back: js/teamwork.js)
     if (_cm && _cm.tap > 0 && typeof coTapHit === "function") coTapHit(source, target, _cm, _raw, element, hit);   // (DOUBLE TAP: js/companycards.js)
     if (typeof target.hitFlash !== "undefined") target.hitFlash = 6;
     if (typeof target.hitStun  !== "undefined") target.hitStun  = 6;

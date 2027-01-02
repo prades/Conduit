@@ -685,6 +685,7 @@ function _ciSoloWon(r) {
 function circuitWon(r, U) {
     if (!r || !r.def || (U && U.tut) || (typeof circuitTutorialOn === "function" && circuitTutorialOn())) return null;   // (the tutorial's matches pay what they paid)
     const S = circuitStageOf(r), out = { stage: S, shards: circuitArenaIs(r) ? circuitArenaWon(r) : _ciSoloWon(r), energy: null, card: null }, el = r.def.style;
+    const cp = typeof teamworkCoupon === "function" ? teamworkCoupon() : 0; if (cp > 0 && typeof shardCount === "number") { shardCount += cp; out.shards += cp; out.coupon = cp; if (!(typeof resultsComing === "function" && resultsComing())) _ciNotice("COUPON \u00b7 +\u25c6" + cp + " SHARDS", "#ff8fc8"); }   // (DOUBLE EIGHT's 4th card in the battle: js/teamwork.js)
     if (typeof energyAdd === "function" && energyAdd(el, CIRCUIT.energy.n)) {   // (an element whose cards are not found in the save yet gives none: GROUND before Brak's egg)
         out.energy = el; if (!newCardWon(deckKeyEnergy(el), CIRCUIT.energy.n, "YOU WON")) _ciNotice("+" + CIRCUIT.energy.n + " " + (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY CARD", r.col, 68);
         const L = CIRCUIT.lines[r.id], t = L && (r._waterJustUnlocked && L.unlock ? L.unlock : L.energy); r._waterJustUnlocked = false;
