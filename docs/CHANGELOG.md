@@ -4,14 +4,21 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
-### Build `2027-01-01af` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01ad`; not on main) · THE ROBOTS USE HAIR TRIGGER, LATE BLOOM AND PACE TRADE
+### Build `2027-01-01af` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01ae`; not on main) · THE ROBOTS USE HAIR TRIGGER, LATE BLOOM AND PACE TRADE
 - **The owner:** "Let the robots use them".
 - **Three robots play one each in SETUP**, before you plan: the Fire Carrier HAIR TRIGGER (one of its forms acts first), OUT OF OFFICE LATE BLOOM (one acts last and hits 50% harder), the Flux Carrier PACE TRADE (two of its forms swap places in the order). From each one's second stage, one card for one, every deck the size it was; in the plainer decks they play until the tournament, from the arena's stage 2 (Flux) or 3.
 - **OUT OF OFFICE** has a line for hers (the agent's words, provisional).
 - **The other sixteen drawback cards** stay the player's only.
 - Measured in those decks at the last stage, about 125 simulated battles each way, the same seeds: you win 49% against the Fire Carrier (42% without the card), 31% against OUT OF OFFICE (34%), 49% against the Flux Carrier (48%): each within chance's reach.
 - **Files:** `js/circuitcards.js`, `js/circuittalk.js`; `tests/arenabots.js`, `tests/blossom.js`, `tests/cardbattle.js`, `tests/deck88.js`. `INSTINCT-BATTLES.md` §9.54, `FACILITY-CIRCUIT.md` §2.13 and §4, `PROS-CONS-CARDS.md`.
-- **Verified:** `arenabots`, `circuittalk`, `deck88`; the full run on this build was still going when this was written. **Not verified:** played by hand or on an iPad.
+- **Verified:** the full run: 212 suites, all passing. Main's `2027-01-01ae` (lighter palms) then merged in, and eleven suites the two touch run again: passing (`view3d`, the long one, still going when this was written; it passed on `ae` and on this build before the merge). **Not verified:** played by hand or on an iPad.
+
+### Build `2027-01-01ae` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01ad`; on main on the owner's "Push", 2027-01-01) · LIGHTER PALMS
+- **The owner:** "the game is really having to try hard to to load these graphics and stuff. Is there anything we could do to optimize?"; "Start the order,".
+- **Measured:** the Main Hallway alone was 928,000 triangles of the world's 3.3 million, over half of it its eight palms (33,000 each). `VIEW-3D.md`, Lighter palms.
+- **Done:** a palm's crown with half the pieces, the same look: the Main Hallway 928,000 to 653,000 triangles, a frame in the Lounge about a fifth lighter.
+- **Not done:** the 29 picture sheets fetched up front (built on the branch, waiting for the owner's word); the world's 7 s of building; a phone layout and an application (the owner's, for later).
+- **Verified:** the 3D view's suite and nine more that know the models (`view3d`, `view3ddry`, `battlestage`, `facilityplay`, `hexfloor`, `sewerkit`, `leaguering`, `snare`, `reef`, `hazards`: 10 suites, 15.5 min, all passing); seen in a real browser before and after (`design/view3d/lighter/palms-before-after.png`). **Not verified:** the frame rate on an iPad.
 
 ### Build `2027-01-01ad` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01ac`; to main on the owner's "Yes", 2027-01-01) · MORE CARDS FOR SETUP, AND TOXIC'S JOB
 - **The owner:** offered more SETUP cards and TOXIC's job at one card: "Yeah, more set of cards sounds good".

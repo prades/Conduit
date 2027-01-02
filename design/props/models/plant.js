@@ -113,11 +113,16 @@
     const V = (x, y, z) => [x, y, z], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
     const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
     const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-    // one leaflet: a folded ribbon of 4 segments along a drooping centre line, dark at the base to sunlit at the tip. Five verts across — a dark
+    // one leaflet: a folded ribbon of PALM_LEAF segments (4 till 2027-01-01, below) along a drooping centre line, dark at the base to sunlit at the tip. Five verts across — a dark
     // rim strip down each edge (the owner, 2026-12-24: the trunk keeps its outline, but the fronds need more girth "so that it has its own
     // border") — so every leaflet, and the canopy silhouette they make, carries its own dark border without an ink outline pass on thin geometry.
+    // LIGHTER PALMS (the owner, 2027-01-01: "the game is really having to try hard to to load these graphics [...] Is there anything we could do to optimize?"; told what was measured and the
+    // order to work in: "Start the order"). Measured: a palm's crown was 33,000 triangles, each with three points of its own, and the Main Hallway's eight were over half of that room's 928,000,
+    // the heaviest thing in the whole facility. The crown is drawn as it was, with fewer pieces: a leaflet 2 segments long (it was 4), still five points across with its dark rim strips (the
+    // owner's, 2026-12-24); a frond's stem 5 rings of 4 (it was 10 of 6). About half the triangles. PALM_LEAF, PALM_STEM: the agent's, PROVISIONAL.
+    const PALM_LEAF = 2, PALM_STEM = [5, 4];
     function leaflet(base, dir, L, W, droop, cBase, cTip) {
-      const side = norm(cross(dir, V(0, 1, 0))), SEG = 4, rows = [], tc = new T.Color();
+      const side = norm(cross(dir, V(0, 1, 0))), SEG = PALM_LEAF, rows = [], tc = new T.Color();
       for (let i = 0; i <= SEG; i++) { const t = i / SEG, w = W * (1 - t * 0.8) * (0.55 + 0.45 * Math.min(1, t * 4)) / 2;
         const c = add(add(base, mul(dir, L * t)), V(0, -droop * L * t * t, 0)), fold = 0.16 * W * (1 - t);
         const cc = tc.copy(cBase).lerp(cTip, t).clone(), rim = cc.clone().multiplyScalar(0.32);
@@ -134,7 +139,7 @@
       const u = V(Math.cos(az), 0, Math.sin(az)), side = V(-Math.sin(az), 0, Math.cos(az));
       const at = t => add(add(crown, mul(u, reach * Math.pow(t, 1.12))), V(0, rise * t - droop * t * t, 0));
       const tan = t => { const a = at(Math.max(0, t - 0.02)), b = at(Math.min(1, t + 0.02)); return norm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]); };
-      const SEG = 10, RAD = 6, rings = [];
+      const SEG = PALM_STEM[0], RAD = PALM_STEM[1], rings = [];
       for (let i = 0; i <= SEG; i++) { const t = i / SEG, c = at(t), r = 0.02 * (1 - t * 0.75), tn = tan(t), s1 = norm(cross(tn, V(0, 1, 0))), s2 = cross(tn, s1), ring = [];
         for (let j = 0; j < RAD; j++) { const a = j / RAD * Math.PI * 2; ring.push(add(c, add(mul(s1, Math.cos(a) * r), mul(s2, Math.sin(a) * r)))); } rings.push(ring); }
       for (let i = 0; i < SEG; i++) for (let j = 0; j < RAD; j++) { const a = rings[i][j], b = rings[i][(j + 1) % RAD], c = rings[i + 1][j], d = rings[i + 1][(j + 1) % RAD];
