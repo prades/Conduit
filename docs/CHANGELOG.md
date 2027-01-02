@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Build `2027-01-02e` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-02d`; on main on the owner's "Push", 2027-01-02) · THE PROP SHEETS NOT FETCHED UP FRONT IN THE 3D GAME
+- **The owner:** "Do the picture sheets next".
+- **Done:** the page's 29 image preloads (the 2D game's prop sprites, 2.7 MB) stand in a template and are put in only where the frame is the 2D game's; the 3D game fetches two sheets as the facility opens (the pack's icons, the pickups) and any other when something is first drawn from it. `VIEW-3D.md`, Lighter palms.
+- **Measured:** at the start of the 3D game no prop sheet is fetched (it was 29); walking all 67 rooms it asked for 7; the 2D frame still fetches all 29.
+- **Verified:** `startup`, `engineplan` (a new check: the page's rule and `enginePlan`'s agree for every address), `images`, `bundle`, `facilityplay`, `globals`, `boot`, `foundation`, `loadorder`. **The full run before the push** (on the branch over `2027-01-01ae`, nothing beside it: 212 suites, 29.7 min): all passing. **Not verified:** on an iPad; over the web.
+
 ### Build `2027-01-02d` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02b`; to main on the owner's "Yes, put it live", 2027-01-02) · HOW TO PLAY, AND THE POWER GOING OUT
 - **The owner:** "Interview me and sell me on each of these ideas" (2027-01-01); of ten, these two first: "HOW TO PLAY + sound (Recommended)".
 - **HOW TO PLAY** ("Menu and battle"): one page with every battle clip, its words under it. THE BATTLE (energy, attack, move, block, END TURN, SETUP, the hand's two ways, the bank, Instinct, the Ultimate), EARN ENERGY (the eleven elements), EFFECTS (the nine statuses). From the title screen, SETTINGS (beside ? GAME INDEX) and the ? button in a battle, where BACK TO THE BATTLE goes back to the same round (`js/howtoplay.js`).
