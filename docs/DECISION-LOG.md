@@ -22,7 +22,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decided:** the owner, of the board live in `2027-01-02a`: "I don't wanna have it to where you draw your name". No pad, no line for your name, no step for it, nothing of it saved. The fourth WIN ends Chapter 1.
 - **Replaces** "SIGN: with your finger" (2027-01-01). "Nothing where you draw your name" (the same day) had been read as a plain strip and a plain pad.
 - **The agent's, provisional:** that no line of yours takes its place, and the Crystal's lines without a pen in them.
-- **Status:** implemented in build `2027-01-02f`. `QUEST-LINE.md` §7.
+- **Status:** implemented in build `2027-01-02g`. `QUEST-LINE.md` §7.
 
 ### 2027-01-01 — Ten ideas, the owner's picks: HOW TO PLAY and a losing sound first
 - **Context:** offered what to work on next, the owner: "Interview me and sell me on each of these ideas". By question box, each answer the owner's:

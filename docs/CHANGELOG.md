@@ -4,14 +4,21 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
-### Build `2027-01-02f` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02e`; on main on the owner's "Push", 2027-01-02) · NOBODY SIGNS THE BOARD
+### Build `2027-01-02g` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02f`; on main on the owner's "Push", 2027-01-02) · NOBODY SIGNS THE BOARD
 - **The owner:** "I don't wanna have it to where you draw your name".
 - **Removed:** the signing pad, the line for your name on THE BOARD, and CHAPTER 1's step SIGN THE BOARD. Your fourth WIN ends the chapter. The board's other lines are bigger for it.
 - **The Crystal's lines** have no pen in them any more (the agent's, provisional).
 - **Saves:** nothing of a signature is kept; a name signed in `2027-01-02a` is dropped, and that game is past Chapter 1 as before.
 - `QUEST-LINE.md` §7; `tests/story.js`.
-- **Verified:** the full run on the branch before the merge (213 suites, all passing); after the merge with `2027-01-02e` the 27 suites it touches. Not run again after the merge: the rest, `view3d` among them.
+- **Verified:** the full run on the branch before the merge (213 suites, all passing); after the merge with `2027-01-02e` the 27 suites it touches, and after the one with `2027-01-02f` the nine that one touches. Not run again after the merge: the rest, `view3d` among them.
 - `tests/sfx.js`: the flip board's sound has its own length limit again (0.85 s); a merge on main had dropped it, and the suite failed there.
+
+### Build `2027-01-02f` · branch `claude/start-game-project-HSh7Z` (over main's `2027-01-02e`; on main on the owner's "Push", 2027-01-02) · THE START: THE UNDERGROUND'S LIGHT BAKED FASTER
+- **The owner:** "Begin next step" (the world's build, the start's wait).
+- **Measured:** of the 3D view's 7.6 s of building (a browser with no graphics card), 1.8 s were in one function: the light baked into The Underground, every lamp weighed at every point. `VIEW-3D.md`, Lighter palms.
+- **Done:** only the lamps that can reach a point are asked. The build 7.6 s to 5.5 s, the game ready 14.3 s to 11.8 s there; the baked light the same number for number (hashed before and after).
+- **Tried, not kept:** the merge into typed rows (the same meshes, no faster).
+- **Verified:** the hash; `view3d`, `view3ddry`, `underground`, `sewerkit`, `battlestage`, `lair`, `league`, `leaguering`, `snare`, `graft`, `clinic`, `norefunds` (12 suites, 13.6 min, all passing). **Not verified:** the time on an iPad; the full run (the change is the bake's speed alone, its output the same number for number).
 
 ### Build `2027-01-02e` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-02d`; on main on the owner's "Push", 2027-01-02) · THE PROP SHEETS NOT FETCHED UP FRONT IN THE 3D GAME
 - **The owner:** "Do the picture sheets next".
