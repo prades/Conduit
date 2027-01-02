@@ -413,12 +413,12 @@ def _hallway_keep(p):
         _kept_amenity.add(label); return True
     return False
 P[:] = [p for p in P if _hallway_keep(p)]
-# THE BOARD'S WALL (docs/QUEST-LINE.md, Chapter 1; the owner, 2027-01-01: "BOARD SPOT: yes, there"): the nook's two machines along to the other end of the same wall, past the palms, and THE BOARD, the Circuit's
+# THE BOARD'S WALL (docs/QUEST-LINE.md, Chapter 1; the owner, 2027-01-01: "BOARD SPOT: yes, there"): the nook's two machines along the same wall, by the palms (not at its far end, where the robots cut the corner), and THE BOARD, the Circuit's
 # flip board (design/props/models/flipboard.js), on the wall between the west pool and the first palm, its back on the wall's face
 BOARD = (21.05, 25.5, 25.25, 25.98)   # (x0, y0, x1, y1 in world tiles; the hallway's north wall is y 25.5)
 for _i, _p in enumerate(P):
     if _p[0] == 'lab_hallway' and _p[2] in ('vending machine', 'cooler'):
-        _to = (30.0 if _p[2] == 'vending machine' else 29.0, _p[3][0][1]); FACE[(round(_to[0], 2), round(_to[1], 2))] = FACE.get((round(_p[3][0][0], 2), round(_p[3][0][1], 2)), 0); P[_i] = (_p[0], _p[1], _p[2], [_to])
+        _to = (29.0 if _p[2] == 'vending machine' else 27.0, _p[3][0][1]); FACE[(round(_to[0], 2), round(_to[1], 2))] = FACE.get((round(_p[3][0][0], 2), round(_p[3][0][1], 2)), 0); P[_i] = (_p[0], _p[1], _p[2], [_to])
 run('hx_stairs_hallway', 'R', ['plant', None, None, None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")
 run('hx_observation_way', 'R', ['plant', None, None, None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")   # (the way to the Observation Deck: the old deck is the observatory, joined on by its door; area 7 is not it)
 # (the Warehouse's crates, barrels, cart and locker went with it: the Gift Shop, above)

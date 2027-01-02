@@ -33,7 +33,8 @@ const STORY = {
 const _qs = { F: null, t0: 0, quiet: 0, down: false, flickAt: -1e9, up: 0 };   // (this moment's: nothing of it is saved)
 function storyState() { return questState("story"); }
 // the quest line is on: the hexagon floor, the tutorial over (its starter deck picked)
-function storyOn() { return typeof circuitOn === "function" && circuitOn() && typeof _fp !== "undefined" && !!_fp && !!_fp.F && typeof player !== "undefined" && !!player && typeof _ci !== "undefined" && !(typeof circuitTutorialOn === "function" && circuitTutorialOn()); }
+function storyOn() { return typeof circuitOn === "function" && circuitOn() && typeof _fp !== "undefined" && !!_fp && !!_fp.F && typeof player !== "undefined" && !!player && typeof _ci !== "undefined" && !(typeof circuitTutorialOn === "function" && circuitTutorialOn()) && !_stOldTut(); }
+function _stOldTut() { const S = _fp.tut && _fp.tut.script; return !!S && typeof TUT_STEPS !== "undefined" && S.step < TUT_STEPS.length; }   // (the old floor's tutorial, which only the tests still run: its objectives come first)
 function storyReset() { Object.assign(_qs, { F: null, t0: 0, quiet: 0, down: false, flickAt: -1e9, up: 0 }); }
 function _stF() { return typeof frame !== "undefined" ? frame : 0; }
 function _stNow() { return Math.max(1, typeof techClock === "number" ? techClock : _stF()); }

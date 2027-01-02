@@ -17,7 +17,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Why:** the owner: "figuring out a quest and storyline that can be implemented into the game [...] as it lets the player go after the tutorial".
 - **Replaces** "until you beat all of the followers in the arena, three times" (2026-12-26): the robots keep DOUBLE EIGHT's cards until you win the Beginner tournament. The code keeps the old rule until that tournament is built.
 - **Then, by question box:** "BOARD: A, the marquee", "BOARD SPOT: yes, there", "SIGN: with your finger", "CHAPTER 2: THE LOUDER SHOW". **The marquee superseded the same day:** "I don't like the marquee. I didn't see it at first I like the second one more": B, THE FLIP BOARD.
-- **Status:** stage S1 implemented in build `2027-01-01ae`, on its branch; S2 to S7 designed in part. `QUEST-LINE.md` §7.
+- **Status:** stage S1 implemented in build `2027-01-02a`; S2 to S7 designed in part. `QUEST-LINE.md` §7.
 
 ### 2027-01-01 — More cards for SETUP, and TOXIC earns for one card dumped
 - **Decided:** the owner, offered both: "Yeah, more set of cards sounds good". OVERCLOCK and PACE TRADE complete the eight the owner had picked for SETUP or the planning.

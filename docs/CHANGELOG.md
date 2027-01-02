@@ -2,17 +2,26 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
-## 2027-01-01
+## 2027-01-02
 
-### Build `2027-01-01ae` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01ad`; not on main) · THE QUEST LINE, AND THE BOARD
+### Build `2027-01-02a` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01ae`; to main on the owner's "Push it when the tests pass", 2027-01-01) · THE QUEST LINE, AND THE BOARD
 - **The owner:** "I need you to hone in and dedicate yourself to figuring out a quest and storyline that can be implemented into the game [...] as it lets the player go after the tutorial."
 - **There is always something to do after the tutorial.** QUESTS has chapters now: CHAPTER 1, GET ON THE BOARD; CHAPTER 2, THE LOUDER SHOW, once you have found The Underground by yourself; then CHAPTER 3, whose doors open soon.
 - **THE BOARD,** in the Main Hallway beside the west pool: an old station's flip board, its letters rattling as you walk up. Beat CORE, TOXIC, ELECTRIC and FLUX CARRIER once each, a WIN turning up for each, and **sign it with your finger**; your own writing stays on it. Look at it up close with a tap.
 - **The Crystal** sends you to it, counts your wins and blames TOASTY when the lights upstairs stutter.
-- **The vending machine and the water cooler** in the Main Hallway moved along the wall to make room.
+- **The water cooler and the vending machine** in the Main Hallway moved along the wall, by the palms, to make room.
 - **Fixed:** a black sliver flickering in the wall beside the west pool.
 - **Saves:** a small record of its own (`quests.story`); older games open at the right step.
 - `QUEST-LINE.md` §7; `tests/story.js`.
+
+## 2027-01-01
+
+### Build `2027-01-01ae` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01ad`; on main on the owner's "Push", 2027-01-01) · LIGHTER PALMS
+- **The owner:** "the game is really having to try hard to to load these graphics and stuff. Is there anything we could do to optimize?"; "Start the order,".
+- **Measured:** the Main Hallway alone was 928,000 triangles of the world's 3.3 million, over half of it its eight palms (33,000 each). `VIEW-3D.md`, Lighter palms.
+- **Done:** a palm's crown with half the pieces, the same look: the Main Hallway 928,000 to 653,000 triangles, a frame in the Lounge about a fifth lighter.
+- **Not done:** the 29 picture sheets fetched up front (built on the branch, waiting for the owner's word); the world's 7 s of building; a phone layout and an application (the owner's, for later).
+- **Verified:** the 3D view's suite and nine more that know the models (`view3d`, `view3ddry`, `battlestage`, `facilityplay`, `hexfloor`, `sewerkit`, `leaguering`, `snare`, `reef`, `hazards`: 10 suites, 15.5 min, all passing); seen in a real browser before and after (`design/view3d/lighter/palms-before-after.png`). **Not verified:** the frame rate on an iPad.
 
 ### Build `2027-01-01ad` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01ac`; to main on the owner's "Yes", 2027-01-01) · MORE CARDS FOR SETUP, AND TOXIC'S JOB
 - **The owner:** offered more SETUP cards and TOXIC's job at one card: "Yeah, more set of cards sounds good".

@@ -1469,10 +1469,10 @@
 <polygon points="647.9,153.2 638.0,158.9 628.1,153.2 628.1,141.7 638.0,136.0 647.9,141.7" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
 <polygon points="658.9,172.2 649.0,177.9 639.1,172.2 639.1,160.8 649.0,155.1 658.9,160.8" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
 <text x="632" y="142" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">14</text>
-<polygon points="768.9,515.2 759.0,520.9 749.1,515.2 749.1,503.7 759.0,498.0 768.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="759" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">15</text>
 <polygon points="746.9,515.2 737.0,520.9 727.1,515.2 727.1,503.7 737.0,498.0 746.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="737" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">16</text>
+<text x="737" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">15</text>
+<polygon points="702.9,515.2 693.0,520.9 683.1,515.2 683.1,503.7 693.0,498.0 702.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
+<text x="693" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">16</text>
 <polygon points="680.9,515.2 671.0,520.9 661.1,515.2 661.1,503.7 671.0,498.0 680.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
 <text x="671" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">17</text>
 <polygon points="724.9,515.2 715.0,520.9 705.1,515.2 705.1,503.7 715.0,498.0 724.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>

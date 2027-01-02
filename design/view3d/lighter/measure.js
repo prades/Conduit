@@ -1,0 +1,17 @@
+// what the game spends at the start and in a frame: the time to the first picture, the 3D view's build, and the triangles by kind of thing
+const {chromium}=require('playwright');const S=__dirname;(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files']});
+const p=await b.newPage({viewport:{width:1180,height:820},deviceScaleFactor:1}); const t0=Date.now(); const reqs=[]; p.on('requestfinished',r=>reqs.push(r.url().split('/').slice(-2).join('/').split('?')[0]));
+await p.goto('file:///home/user/Conduit/game.html?dev&hexfloor&engine=3d&battles=cards&instinct&uniform&tutorial=skip'); await p.waitForFunction(()=>typeof STARTUP!=='undefined'&&STARTUP.state==='done'&&typeof VIEW3D!=='undefined'&&(VIEW3D.state==='ready'||VIEW3D.state==='failed'),null,{timeout:180000});
+const t1=Date.now(); console.log('to the game ready (this machine, no graphics card):', ((t1-t0)/1000).toFixed(1)+' s;', reqs.length, 'files asked for;', reqs.filter(u=>/\.(webp|png|jpg)$/.test(u)).length, 'pictures;', reqs.filter(u=>/\.(mp3|ogg|m4a|wav)$/.test(u)).length, 'sounds');
+const r=await p.evaluate(()=>{ gameState.running=true; const V=VIEW3D.view, T=V.core.scene, out={}; V.dry(true); for(let i=0;i<30;i++) render(); V.dry(false); render(); render();
+  const tri=o=>{ const g=o.geometry; if(!o.isMesh||!g) return 0; const n=g.index?g.index.count:(g.attributes.position?g.attributes.position.count:0); return (n/3)*(o.isInstancedMesh?o.count:1); };
+  let all=0, meshes=0; T.traverse(o=>{ if(o.isMesh){ all+=tri(o); meshes++; } }); out.scene={meshes, triangles:Math.round(all)};
+  const byKind={}; const props=(V.world&&V.world.props)||{}; for(const id in props){ const P=props[id]; if(!P||!P.g) continue; let n=0; P.g.traverse(o=>{ n+=tri(o); }); const k=(P.s&&P.s.kind)||'?'; (byKind[k]=byKind[k]||{n:0,t:0}); byKind[k].n++; byKind[k].t+=n; }
+  out.kinds=Object.entries(byKind).map(([k,v])=>[k,v.n,Math.round(v.t),Math.round(v.t/v.n)]).sort((a,b)=>b[2]-a[2]).slice(0,14);
+  out.propsTotal=Object.values(byKind).reduce((a,v)=>a+v.t,0)|0; out.frame={draws:V.stats.draws, tris:V.stats.tris, ms:V.stats.t}; out.rooms=V.world&&V.world.rooms?Object.keys(V.world.rooms).length:null; out.cull=V.cullInfo(); out.build=VIEW3D.built||VIEW3D.buildMs||null; out.dpr=[window.devicePixelRatio, V.state&&V.state.sharp, V.state&&V.state.shadows];
+  // the biggest meshes of the world, and what each is (its ink key, its room)
+  const big=[]; T.traverse(o=>{ if(!o.isMesh) return; const n=tri(o); if(n<4000) return; let k='', q=o; while(q&&!k){ const u=q.userData||{}; k=u.inkKey||u.stagePiece||u.room||u.kind||q.name||''; q=q.parent; } let vis=true; for(let q2=o;q2;q2=q2.parent) if(!q2.visible){ vis=false; break; } big.push([Math.round(n), k||'?', o.userData&&o.userData.merged?'merged':'', vis?'shown':'hidden', o.material&&o.material.name||'']); });
+  big.sort((a,b)=>b[0]-a[0]); out.big=big.slice(0,22); out.bigN=big.length; out.bigShown=big.filter(b=>b[3]==='shown').reduce((a,b)=>a+b[0],0);
+  const byKey={}; T.traverse(o=>{ if(!o.isMesh) return; let k='', q=o; while(q&&!k){ const u=q.userData||{}; k=u.inkKey||''; q=q.parent; } k=k||'(none)'; byKey[k]=(byKey[k]||0)+tri(o); }); out.byKey=Object.entries(byKey).map(([k,v])=>[k,Math.round(v)]).sort((a,b)=>b[1]-a[1]).slice(0,16);
+  return JSON.stringify(out); });
+console.log(r); await b.close();})();
