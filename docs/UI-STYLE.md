@@ -968,7 +968,7 @@ An ICE creature's own ability, seen where it happens: a slot over the bank joine
 | Element | Its tag | What shows besides, only while it can happen |
 |---|---|---|
 | FIRE | BURN | a BURN tab on each card of your hand that would be burned |
-| TOXIC | DUMP 0/2 | slime in the other side's discard pile, rising with the count; DUMP 1 on the cards |
+| TOXIC | DUMP (DUMP 0/2 until its job became one card, build `2027-01-01ad`) | slime in the other side's discard pile, up when a card will do it; DUMP 1 on the cards |
 | WATER | RECYCLE | water in its own side's pile while a card is there to bring back; RECYCLE on the cards |
 | ROCK | LOAD 0/2 | stone in its own side's pile, rising with the count; LOAD 1 on the cards |
 | ELECTRIC | COMBO | a live wire to the SOAKED enemy it can finish |

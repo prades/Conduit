@@ -20,8 +20,10 @@ function cardSetupCard(C) { return !!C && !C.attack && !C.guard && !C.team && !!
 // "Cards that move my own creature", "Cards that change the turn order", "BAIT": where they can be played, "SETUP or planning" (passed over: SETUP only; leave them as they are); and of a card
 // that is a follower's turn today, played in SETUP: "It still uses its turn" (passed over: no turn for 1 more energy; no turn, same cost)). So each of these may be played in your go of SETUP,
 // where the other side sees it and answers, or kept and played in the planning as before; either way it is the card it was: STALK, SMOKE STEP, TREMOR STEP and BAIT are still their follower's
-// turn. NOT YET: OVERCLOCK and PACE TRADE, the two TEAM cards of the eight (the cube's, with a way of their own): in the planning only, as before.
-const SETUP_ALSO = { stalk: 1, smoke_step: 1, tremor_step: 1, hair_trigger: 1, late_bloom: 1, bait: 1 };
+// turn. OVERCLOCK and PACE TRADE are the cube's, as ever: nobody's turn.
+// (Built the same day, "more set of cards sounds good": OVERCLOCK, and PACE TRADE, which in SETUP needs no orders: any two of yours standing, and the trade waits for the round; one of them then told to
+// BLOCK holds no place to trade, and the card is spent.)
+const SETUP_ALSO = { stalk: 1, smoke_step: 1, tremor_step: 1, hair_trigger: 1, late_bloom: 1, bait: 1, overclock: 1, pace_trade: 1 };
 function cardSetupAlso(id) { return !!SETUP_ALSO[id]; }
 function cardSetupRule() { const v = CARD_BATTLE.setup; return v === true || (v === "uniform" && typeof uniformOn === "function" && uniformOn()); }
 function cardSetupOn() { return cardSetupRule() && cardBattleDeckOn() && _cbSpeedOn() && !(typeof circuitTutorialLesson === "function" && circuitTutorialLesson()); }   // (is there a SETUP in this battle?)
@@ -32,7 +34,7 @@ function cardSetupFirst() { return _cb.round % 2 ? "foe" : "you"; }
 // card has been played in this SETUP, by either side, the cards that may also be played there are yours to answer with. `also`: count them too. The agent's, PROVISIONAL.
 function cardSetupMine(also) {   // the cards of yours that could be played in it now: of the hand, and ELSEWHERE's of the discard pile (NEVER HERE)
     const S0 = _cb.setup, T0 = _cb.turn, out = []; _cb.setup = Object.assign({}, S0, { on: "you" }); _cb.turn = { who: "you", t0: _cbF() };   // (asked as if it were your go: the robot's card may still be on the screen)
-    try { const sq = _cbSquad().filter(f => f && _cbAlive(f)); for (const id of new Set(_cb.tc.hand)) if ((cardSetupCard(CARD_CHANCE[id]) || (also && cardSetupAlso(id))) && sq.some(f => cardBattleMayPlace(f, id, null))) out.push(id);
+    try { const sq = _cbSquad().filter(f => f && _cbAlive(f)); for (const id of new Set(_cb.tc.hand)) if ((cardSetupCard(CARD_CHANCE[id]) || (also && cardSetupAlso(id))) && (CARD_CHANCE[id].team ? !_cbTeamWhy(id) : sq.some(f => cardBattleMayPlace(f, id, null)))) out.push(id);
         if (!out.length && typeof cardHereList === "function") for (const id of new Set(cardHereList(_cb))) { if (!cardSetupCard(CARD_CHANCE[id]) || !cardHereUp(_cb, id)) continue; try { if (sq.some(f => cardBattleMayPlace(f, id, null))) out.push(id); } finally { cardHereBack(_cb); } }
     } finally { _cb.setup = S0; _cb.turn = T0; } return out;
 }
@@ -63,12 +65,12 @@ function cardSetupPlayed(C, f, id) {   // your card has done its work (js/cardba
     _cb.tcPlaced = _cb.tcPlaced.filter(r => !cardSetupCard(r.C) && !cardSetupAlso(r.id)); _cb.undo = (_cb.undo || []).filter(u => u.k !== "final"); _cb.turn = { who: "setup", t0: _cbF(), until: _cbF() + SETUP.after, mz: [f, id, "you"] };   // (not taken back; what you did with your energy still is)
 }
 function cardSetupRefuse(f, kind, id) {   // (js/cardbattle.js cardBattlePlay) anything else waits for the planning
-    if (!cardSetupYours() || (kind === "chance" && (cardSetupCard(CARD_CHANCE[id]) || cardSetupAlso(id)))) return false;
+    if (!cardSetupYours() || ((kind === "chance" || kind === "team") && (cardSetupCard(CARD_CHANCE[id]) || cardSetupAlso(id)))) return false;
     _cb.say = { text: "SETUP \u00b7 THAT COMES AFTER: TAP END SETUP", until: _cbF() + 120 }; _cbRefresh(); return true;
 }
 function cardSetupLight(cards) {   // (js/cardbattle.js cardBattleCards) which of a follower's cards are lit
     if (!cardSetupOn()) return; const yours = cardSetupYours() || !!(_cb.setup && _cb.setup.on === "you");
-    for (const c of cards) { if (c.queued || c.placed) continue; const s = c.kind === "chance" && c.hand && cardSetupCard(CARD_CHANCE[c.id]), also = c.kind === "chance" && c.hand && cardSetupAlso(c.id), w = yours ? (s || also ? "" : "AFTER SETUP") : s ? "ONLY IN SETUP, BEFORE YOU PLAN" : "";   /* (also: in SETUP or in the planning, above) */ if (w) { c.ready = false; c.why = c.st = w; if (yours) c.setupHide = true; } }   // (setupHide: tucked away while it is your go in SETUP, below)
+    for (const c of cards) { if (c.queued || c.placed) continue; const s = c.kind === "chance" && c.hand && cardSetupCard(CARD_CHANCE[c.id]), also = (c.kind === "chance" || c.kind === "team") && c.hand && cardSetupAlso(c.id), w = yours ? (s || also ? "" : "AFTER SETUP") : s ? "ONLY IN SETUP, BEFORE YOU PLAN" : "";   /* (also: in SETUP or in the planning, above) */ if (w) { c.ready = false; c.why = c.st = w; if (yours) c.setupHide = true; } }   // (setupHide: tucked away while it is your go in SETUP, below)
 }
 // IN YOUR GO OF SETUP THE OTHER CARDS ARE TUCKED AWAY (the owner, 2027-01-01, of SETUP as it was: "it's just confusing i get locked into just using the tactics and team cards and I can't select attacks";
 // asked what should be done: "1", picking an attack should not be a dead end; then "Attacks invisible", by question box "Hide attacks during SETUP"; then, of them gone altogether: "On the set up,
