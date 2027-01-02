@@ -27,11 +27,14 @@ A real browser as an iPhone, 844 x 390 sideways and 390 x 844 upright (`../desig
 
 Neither can be played. Nothing of the old phone layout is to be kept by default (its health bars are named for removal; the rest is the 2D game's).
 
-## 4. Open questions (the owner's to answer)
+## 4. The owner's answers (2027-01-02, by question boxes)
 
-1. Upright or sideways.
-2. A phone keeps its own saved game, apart from an iPad's (a browser's storage is its device's). So what a phone's player has at the start, and how an opponent becomes unlocked there with no map to walk.
-3. What else a phone's player can reach besides battles (the deck, the cards, the shop, the roster).
+| Asked | The owner's answer |
+|---|---|
+| For the phone layout, how is the phone held? | **"Upright"** (one-handed; the battlefield on the top half, your cards and creatures below, each part coming up on a tap) |
+| There is no map, and a phone keeps its own save apart from an iPad's. Which opponents does a new phone player have unlocked? | **"A few to start, wins unlock more"** (start with the Main Hallway's Carriers; beating one unlocks the next opponents, in the order the story meets them) |
+| What squad and deck does a new player begin with? | **"They pick, like the tutorial"** (a starter deck and their first followers from simple pick screens, the choices the tutorial gives on an iPad) |
+| Besides the opponents' list and battles, what should the phone let you open? | **"Deck builder, Card collection and packs, Card shop, Roster"** (all four) |
 
 ## 5. Not decided, not built
 
