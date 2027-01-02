@@ -4,6 +4,8 @@
 - **The ask** (the owner, 2026-12-26, with three pencil sketches): "Guess what we have here"; asked whether it is the ROCK line: **"Yes it's the rock line, interview me"**.
 - **The pattern:** `GROUND-LINE.md` (the line before it), its build stages in `GROUND-LINE.md` §5. ROCK's place on the element chart (beats ICE, LIGHT, FIRE; weak to WATER, FLUX, BLOOM, METAL): `COMBAT.md` §11.
 
+
+**Their map powers (the owner, 2027-01-01, by question box: "Break into secrets (Recommended)"):** ROCK smashes cracked walls: hidden rooms with cards in them. A direction for the whole line, not yet a design: each creature has its own interview first. Nothing built.
 ## 1. The line
 - **The classes** (each sketch's own question): the pyramid **the Mage**, the rock with the lightning tongue **the Technician**, the mouth **the Brawler**.
 - **Everyday status: "ROCK does no status"**: plain hits. (Passed over: shreds armor, the agent's pick; stuns; slows.)
@@ -21,7 +23,7 @@
 - **Ultimate: "feeding frenzy"**: it chews its way across the field, running over and grinding everyone in its path. Shape, cost and name open.
 - **Name: GRINDSTONE** (also offered: CAVEMAW, the agent's pick; GULLET ROCK; QUARRYJAW).
 - **Species: Elemental.**
-- **Open:** its map utility, every number.
+- **Open:** its map utility (the line's direction below), every number.
 
 ## 3. CAPSTONE, the ROCK Mage (the pyramid)
 - **The sketch:** `../design/evolutions/rock/owner-sketch-2026-12-26-a-pyramid.jpg`: an upside-down pyramid, its flat top up and its point down, a spiral on the top, a cut crystal in one face, two curved legs, thick at the body and narrow at the foot.
@@ -37,7 +39,7 @@
 - **Ultimate: "great beam"**: one huge beam from the crystal straight across the whole field. Width, cost and name open. (Passed over: flips over; a meteor; standing stones.)
 - **Name: CAPSTONE** (also offered: RUNESTONE, the agent's pick; KEYSTONE; MONOLITH).
 - **Species: Golem.**
-- **Open:** its map utility, every number.
+- **Open:** its map utility (the line's direction below), every number.
 
 ## 4. AMBERLASH, the ROCK Technician (the lightning tongue)
 - **The sketch:** `../design/evolutions/rock/owner-sketch-2026-12-26-b-lightning-tongue.jpg`: a cracked, faceted boulder, a long tongue out from under its front, forked at the end; the owner's words on it: "SNAKE TOUNGE", "LIGHTNI[NG]", "ELECTRIC / ROCK".
@@ -52,7 +54,7 @@
 - **Ultimate: "giant sweep"**: one huge tongue sweeps across the field, hitting enemies and pushing them back. Shape, cost and name open. (Passed over: a tongue storm; a chain tongue; a rock garden.)
 - **Name: AMBERLASH** (the agent's pick; also offered: ROCK ADDER, FLICKERTONGUE, BOULDER VIPER). Before it, of FORKSTONE, BOLTSTONE, LICKSTONE and VIPERSTONE: **"Too many stone names find something else"**.
 - **Species: Mollusk** (`DICE-SPECIES-KITS.md`).
-- **Open:** its map utility, every number.
+- **Open:** its map utility (the line's direction below), every number.
 
 ## 5. Open (the owner's)
 - The looks: approved 2026-12-26 (§6).

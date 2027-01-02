@@ -1317,6 +1317,22 @@ const SFX_MAKE = (() => {
         hiss(t + ms * u * u, lo || 700, hi || 4200, 5 + 5 * Math.abs(rnd()), a * (1 - 0.7 * u), 0.1);
     } };
     const slam = (t, a) => { a *= 0.5; thud(t, 360, 88, 170, a); clunk(t + 1, a * 0.9, 300); snap(t, a, 6400); hiss(t, 260, 1500, 120, a * 0.8, 0.05, 180, 600); };
+    const fall = (t, f, f1, ms, a, c) => { const n = at(ms), o = at(t), e = at(10); let p = 0; for (let i = 0; i < n; i++) {
+        const u = i / n;
+        p += f * Math.pow(f1 / f, Math.pow(u, c || 1.5)) / sr;
+        let v = 0;
+        for (let k = 1; k < 10; k++)
+            v += Math.sin(TAU * p * k + k) / Math.pow(k, 1 + 1.3 * u);
+        add(o + i, v * 0.5 * a * Math.min(1, i / e) * Math.pow(1 - u, 0.8) * (1 - 0.3 * u * (0.5 + 0.5 * Math.sin(TAU * p / 4))));
+    } };
+    const hum = (t, f, f1, ms, a) => { const n = at(ms), o = at(t), e = at(60); let p = 0; for (let i = 0; i < n; i++) {
+        const u = i / n;
+        p += f * Math.pow(f1 / f, u) / sr;
+        let v = 0;
+        for (let k = 1; k < 6; k++)
+            v += Math.sin(TAU * p * k * (1 + 0.0035 * (k % 2)) + k) * [0.5, 1, 0.55, 0.5, 0.2][k - 1];
+        add(o + i, v * 0.5 * a * Math.min(1, i / e) * Math.pow(1 - u, 1.6));
+    } };
     const S = {
         tap: [-36, () => tone(0, 4200, 9, 1, 700)],
         tab: [-36, () => tone(0, 5200, 8, 1, 1100)],
@@ -1350,6 +1366,10 @@ const SFX_MAKE = (() => {
         ready: [-32, () => { motor(0, 170, 760, 170, 0.36); hiss(176, 1800, 6000, 4, 0.8); tone(178, 1250, 26, 0.7); }, 'ready3', 0.42],
         ult: [-24, () => { slam(0, 1.1); hiss(10, 360, 5200, 900, 0.95, 0.1, 160, 900); motor(10, 84, 62, 820, 0.26); }, 'ult8', 0.42],
         ultfoe: [-24, () => { slam(0, 1.2); motor(110, 150, 420, 210, 0.36); rattle(326, 0.6, 0.6); motor(360, 420, 230, 150, 0.36); clunk(520, 1.1, 260); motor(570, 230, 90, 240, 0.34); clunk(816, 0.9, 200); }, 'ult11', 0.42],
+        lost: [-25, () => { snap(0, 0.6, 5200); clunk(2, 1.3, 280); fall(20, 196, 41, 1500, 0.5, 1.5); hiss(20, 420, 3600, 1300, 0.2, 0.02, 130, 380); for (const [t, f, a] of [[420, 330, 0.9], [760, 270, 0.8], [1120, 215, 0.75]]) {
+                snap(t, a * 0.3, 4200);
+                clunk(t + 2, a, f);
+            } hum(900, 60, 50, 1300, 0.32); tone(1700, 1500, 120, 0.16, 110); clunk(1812, 0.55, 170); }, 'lost1', 0.42],
         tear: [-32, () => { for (let i = 0; i < 7; i++)
                 snap(i * 21 + 14 * Math.abs(rnd()), 0.35 + 0.4 * Math.abs(rnd()), 7600); hiss(150, 900, 5200, 180, 0.7, 0.75, 2200, 9500); snap(334, 1, 8200); }, 'tear2', 0.2],
         flip: [-35, () => { hiss(0, 700, 3600, 120, 0.3, 0.8, 1300, 6400); snap(150, 1, 6200); }, 'flip1', 0.2],
@@ -1363,7 +1383,7 @@ const SFX_MAKE = (() => {
         m = Math.max(m, Math.sqrt(e / w));
     } return m; };
     const make = (id, rate) => { sr = rate || 44100; seed = 91; for (const c of S[id][2] || id)
-        seed = seed * 31 % 99991 + c.charCodeAt(0); B = new Float32Array(Math.round(sr * (id === "boot" ? 1.3 : 1))); S[id][1](); let p = 0, last = 0; for (const v of B)
+        seed = seed * 31 % 99991 + c.charCodeAt(0); B = new Float32Array(Math.round(sr * (id === "boot" ? 1.3 : id === "lost" ? 2.4 : 1))); S[id][1](); let p = 0, last = 0; for (const v of B)
         p = Math.max(p, Math.abs(v)); const k = Math.min(Math.pow(10, S[id][0] / 20) / loud(B), (S[id][3] || 0.16) / p); for (let i = 0; i < B.length; i++) {
         B[i] *= k;
         if (Math.abs(B[i]) > 0.0004)
@@ -1515,6 +1535,7 @@ function sfxUltWatch() {
             was.delete(f);
     }
 }
+function sfxLost() { return sfx("lost", 1, 260); }
 function sfxPack(id) { return sfx(id); }
 function sfxTap() { _sfxAfter("tap"); }
 if (typeof window !== "undefined" && window.addEventListener) {
@@ -10161,6 +10182,7 @@ function handleOverlayPanelTap(tx, ty) {
     return false;
 }
 const _SP_ROW_H = 60, _SP_ROW_GAP = 12, _SP_HEAD = 84, _SP_PAD = 26;
+function _spHowTo() { return typeof howToShow === "function" && typeof uniformOn === "function" && uniformOn(); }
 function _spLayout() {
     const rows = settingsResetConfirm
         ? [{ id: "yes", label: "YES — NEW GAME", sub: "the saved facility is thrown away", col: UI_RED, on: true }, { id: "cancel", label: "CANCEL", col: UI_TEAL }]
@@ -10170,7 +10192,8 @@ function _spLayout() {
             ...(typeof sfxToggle === "function" ? [{ id: "sound", label: "SOUNDS: " + (sfxOn ? "ON" : "OFF"), col: UI_GOLD, on: sfxOn, side: "r" }] : []),
             ...(typeof FP_MOVE !== "undefined" ? [{ id: "step", label: "COMBAT STEP: " + (FP_MOVE.cap ? FP_MOVE.capTiles + " TILES" : "OFF"), sub: "an enemy near stops a run; then a tap goes this far", col: UI_TEAL, on: FP_MOVE.cap }] : []),
             ...(typeof cardBattleModeSet === "function" && typeof view3dShowing === "function" && view3dShowing() ? [{ id: "cards", label: "CARD BATTLES: " + (CARD_BATTLE.on ? "ON" : "OFF"), sub: cardBattleActive() ? "not while a battle is on" : "fights as card battles, or in real time", col: UI_GOLD, on: !!CARD_BATTLE.on }] : []),
-            { id: "guide", label: "? GAME INDEX", sub: "the controls, the squad, the facility", col: UI_ICE },
+            ...(_spHowTo() ? [{ id: "how", label: "HOW TO PLAY", sub: "battles, in short clips", col: UI_GOLD, side: "l" }] : []),
+            { id: "guide", label: "? GAME INDEX", sub: _spHowTo() ? "controls, squad, facility" : "the controls, the squad, the facility", col: UI_ICE, side: _spHowTo() ? "r" : undefined },
             { id: "reset", label: "NEW GAME", sub: "starts the facility again", col: UI_RED },
             { id: "close", label: "CLOSE", col: "#6a7aa0" }];
     const pair = r => r && r.side === "r" && rows[rows.indexOf(r) - 1] && rows[rows.indexOf(r) - 1].side === "l";
@@ -10233,6 +10256,11 @@ function _handleSettingsPanelTap(tx, ty) {
         case "step":
             if (typeof facilityCombatStepToggle === "function")
                 facilityCombatStepToggle();
+            break;
+        case "how":
+            settingsPanelOpen = false;
+            settingsResetConfirm = false;
+            howToShow();
             break;
         case "guide":
             settingsPanelOpen = false;
@@ -34623,6 +34651,8 @@ function cardBattleEnd() {
         return false;
     if (typeof resultsEnd === "function")
         resultsEnd();
+    if (typeof sfxLost === "function" && _cb.phase === "on" && (_cb.mkRan || !_cbSquad().length || (typeof player !== "undefined" && !!player && (player.dead || player.health <= 0))) && _cb.foes.some(_cbFoeIn))
+        sfxLost();
     if (typeof musicBattleEnd === "function")
         musicBattleEnd(!_cb.mkRan && _cb.foes.length > 0 && !_cb.foes.some(f => f && !f.dead && f.health > 0));
     if (typeof leagueFightEnd === "function")
@@ -63160,6 +63190,8 @@ function uniSync() {
 /* js/battleguide.js */
 const BATTLE_GUIDE = { key: "conduit_fp_battletips", every: 200, settle: 900, edge: 12, gap: 10, tipW: 300, clips: { soaked: 1, bank: 1, freeze: 1, ult: 1, setup: 1, instinct: 1, sw: 1, burning: 1, poisoned: 1, slowed: 1, stunned: 1, glitched: 1, shredded: 1, blinded: 1, bleeding: 1, el_fire: 1, el_toxic: 1, el_water: 1, el_electric: 1, el_core: 1, el_flux: 1, el_blossom: 1, el_ground: 1, el_rock: 1, el_metal: 1 },
     earn: { fire: "burn a card", toxic: "put a card into the enemy\u2019s discard pile", water: "bring a card back from your discard pile", electric: "hit an enemy a teammate has SOAKED", core: "block a hit", flux: "push, pull or swap any creature", blossom: "heal a hurt teammate", ground: "take a hit and stay on its hex", rock: "put 2 cards into your own discard pile", metal: "hit an enemy a teammate has SLOWED" } };
+BATTLE_GUIDE.says = { setup: ["SETUP", "Play cards that change the field, or tap END SETUP. Your turn comes after."], sw: ["YOUR CARDS, TWO WAYS", "The small stack is your deck: tap it to open it. This button lays them all out in two rows."], bank: ["YOUR BANK", "Energy you did not use waits here. Drag it onto a follower."],
+    freeze: ["FREEZE A CARD", "Your ice creature can freeze one card a turn. Drag it here: it waits, and costs 1 less when you take it back.", "An ice energy in your bank holds it. Spend that energy and the card thaws."], instinct: ["INSTINCT", "Each level is one more card in your hand, every round."], ult: n => n + " has enough energy for its biggest move. Tap it, then use its ULTIMATE card." };
 let _bg = { open: null, tip: null, clip: null, seen: null, at: 0, round: null, want: null, wantAt: 0 };
 function battleGuideSeen() { if (!_bg.seen) {
     let L = [];
@@ -63175,7 +63207,7 @@ function _bgMark(id) { const S = battleGuideSeen(); if (S.has(id))
 }
 catch (e) { } }
 function battleGuideOn() { return typeof uniformOn === "function" && uniformOn() && typeof cardBattleActive === "function" && cardBattleActive() && !(typeof showcaseOn === "function" && showcaseOn()); }
-function battleGuideOpen() { return !!(_bg.open || _bg.clip); }
+function battleGuideOpen() { return !!(_bg.open || _bg.clip || (typeof howToOn === "function" && howToOn())); }
 function _bgYours() { return typeof _cb !== "undefined" && _cb.phase === "on" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing && !_cb.intro && !(typeof dialogueOn === "function" && dialogueOn()); }
 function _bgBox(at) {
     if (typeof at === "function")
@@ -63266,6 +63298,15 @@ function battleGuideShow() {
     o.setAttribute("aria-label", "What is on the screen. Tap anywhere to close");
     E.scr.appendChild(o);
     const taken = [], lines = [], keep = L.map(x => x.at);
+    if (typeof howToShow === "function") {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "bg-how";
+        b.innerHTML = "<b>HOW TO PLAY</b><span>Watch it all in short clips</span>";
+        b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); battleGuideHide(); howToShow("battle"); });
+        o.appendChild(b);
+        taken.push(_bgBox(b) || { l: 0, t: 0, r: 0, b: 0 });
+    }
     for (const x of L) {
         const d = document.createElement("div");
         d.className = "bg-lab";
@@ -63305,17 +63346,17 @@ function _bgTag(fan, sq, seen) {
     return null;
 }
 function _bgNews() {
-    const seen = battleGuideSeen(), fan = typeof _cf !== "undefined" && _cf ? _cf.el : null;
+    const seen = battleGuideSeen(), S = BATTLE_GUIDE.says, fan = typeof _cf !== "undefined" && _cf ? _cf.el : null;
     if (!fan)
         return null;
     const sq = _cbSquad().filter(f => f && f.isFollower && _cbAlive(f)), foes = _cb.foes.filter(_cbFoeOk);
     const setup = typeof cardSetupYours === "function" && cardSetupYours();
     if (setup)
-        return seen.has("setup") ? null : { id: "setup", t: "SETUP", w: "Play cards that change the field, or tap END SETUP. Your turn comes after.", at: "#cbEnd" };
+        return seen.has("setup") ? null : { id: "setup", t: S.setup[0], w: S.setup[1], at: "#cbEnd" };
     if (!seen.has("sw")) {
         const s = fan.querySelector(".un-vw.sw i");
         if (s && fan.querySelector(".cf-card.cf-stk"))
-            return { id: "sw", t: "YOUR CARDS, TWO WAYS", w: "The small stack is your deck: tap it to open it. This button lays them all out in two rows.", at: s };
+            return { id: "sw", t: S.sw[0], w: S.sw[1], at: s };
     }
     {
         const N = _bgTag(fan, sq, seen);
@@ -63337,25 +63378,25 @@ function _bgNews() {
     if (!seen.has("freeze")) {
         const s = fan.querySelector(".un-frs:not(.no)");
         if (s)
-            return { id: "freeze", t: "FREEZE A CARD", w: "Your ice creature can freeze one card a turn. Drag it here: it waits, and costs 1 less when you take it back.", more: "An ice energy in your bank holds it. Spend that energy and the card thaws.", at: s };
+            return { id: "freeze", t: S.freeze[0], w: S.freeze[1], more: S.freeze[2], at: s };
     }
     if (!seen.has("bank") && typeof cardBattleStore === "function" && cardBattleStore().energy.length)
-        return { id: "bank", t: "YOUR BANK", w: "Energy you did not use waits here. Drag it onto a follower.", at: cardFanBank() };
+        return { id: "bank", t: S.bank[0], w: S.bank[1], at: cardFanBank() };
     if (!seen.has("instinct") && _cb.inst && _cb.inst.level > 1) {
         const M = fan.querySelector(".cf-chip.un-you .un-inst");
         if (M)
-            return { id: "instinct", t: "INSTINCT LEVEL " + _cb.inst.level, w: "Each level is one more card in your hand, every round.", at: M };
+            return { id: "instinct", t: S.instinct[0] + " LEVEL " + _cb.inst.level, w: S.instinct[1], at: M };
     }
     if (!seen.has("ult"))
         for (const f of sq)
             if (cardBattleCards(f).some(c => c.kind === "ult" && !c.hand && c.ready)) {
                 const i = [...fan.querySelectorAll(".cf-squad .cf-chip[data-i]")].find(c => _cfChipUnit(c) === f);
-                return { id: "ult", t: "ULTIMATE", w: _bgName(f) + " has enough energy for its biggest move. Tap it, then use its ULTIMATE card.", at: i && _bgBox(i) ? i : f };
+                return { id: "ult", t: "ULTIMATE", w: S.ult(_bgName(f)), at: i && _bgBox(i) ? i : f };
             }
     return null;
 }
 function _bgQuiet() {
-    return _bgYours() && !_bg.open && !_bg.clip && !(typeof _cbDrag !== "undefined" && _cbDrag) && !(typeof _cf !== "undefined" && _cf && _cf.up) && !(typeof uniBusy === "function" && uniBusy()) && !(typeof circuitTutorialOn === "function" && circuitTutorialOn()) && !(typeof circuitTutorialLesson === "function" && circuitTutorialLesson());
+    return _bgYours() && !battleGuideOpen() && !(typeof _cbDrag !== "undefined" && _cbDrag) && !(typeof _cf !== "undefined" && _cf && _cf.up) && !(typeof uniBusy === "function" && uniBusy()) && !(typeof circuitTutorialOn === "function" && circuitTutorialOn()) && !(typeof circuitTutorialLesson === "function" && circuitTutorialLesson());
 }
 function _bgTipOff() { if (!_bg.tip)
     return; _bg.tip.el.remove(); _bg.tip.line.remove(); _bg.tip = null; }
@@ -64820,6 +64861,147 @@ function resultsTick() {
             }
             catch (e) { }
     }
+}
+;
+/* js/howtoplay.js */
+const HOW_TO = { clip: id => "video/tips/" + id + ".mp4?v=" + (typeof BUILD_VERSION !== "undefined" ? BUILD_VERSION : ""),
+    basics: {
+        b_energy: ["ADD ENERGY", "Attacks cost energy. Drag an energy card onto a follower, and it can use its stronger attacks.", "power"], b_attack: ["ATTACK", "Tap one of your followers and its cards come up. Drag an attack onto an enemy. If the enemy is too far away, your follower walks there first.", "swords"],
+        b_move: ["MOVE", "Pick up your follower and drag it to another tile. Where it stands decides who it can reach, and who can reach it.", "wing"], b_block: ["BLOCK", () => "Tap a follower and use its BLOCK card. It " + CARD_WORDS.BLOCK, "shield"],
+        b_end: ["END TURN", "Nothing happens until you tap END TURN. Then both sides play out what they planned, the fastest creature first.", "end"]
+    },
+    icon: { setup: "map", sw: "hand", bank: "bank", instinct: "brain", ult: "star", freeze: "ice" }, fx: ["burning", "poisoned", "soaked", "slowed", "stunned", "shredded", "glitched", "blinded", "bleeding"] };
+let _ht = { el: null, open: false, tab: 0, pick: {}, from: null, back: null };
+function howToOn() { return _ht.open; }
+function howToTabs() {
+    const S = BATTLE_GUIDE.says, B = HOW_TO.basics, row = (id, t, w, more) => ({ id, t, w, more: more || "", ic: HOW_TO.icon[id] || id, col: id === "freeze" && typeof energyColor === "function" ? energyColor("ice") : "#ffd45a" }), nm = el => typeof energyLabel === "function" ? energyLabel(el) : el.toUpperCase(), tint = el => typeof energyColor === "function" ? energyColor(el) : "#9fc4ff";
+    const earn = Object.keys(BATTLE_GUIDE.earn).map(el => ({ id: "el_" + el, el, t: nm(el), tag: EL_SEEN.word[el], w: _htCap(BATTLE_GUIDE.earn[el]) + ", and your " + nm(el).toLowerCase() + " creature gets +1 " + nm(el).toLowerCase() + " energy.", more: COMBO_PAIRS[el] ? "Its tile wears the tag COMBO. The tag lights up when there is a combo to make." : "Once a round for each creature. Its tile wears the tag " + EL_SEEN.word[el] + ", and the tag says EARNED when it is done.", ic: el, col: tint(el) }));
+    return [{ id: "battle", t: "THE BATTLE", rows: Object.keys(B).map(id => ({ id, t: B[id][0], w: typeof B[id][1] === "function" ? B[id][1]() : B[id][1], more: "", ic: B[id][2], col: "#ffd45a" })).concat([row("setup", ...S.setup), row("sw", ...S.sw), row("bank", ...S.bank), row("instinct", "INSTINCT", "Play a card on a follower, then have it do what the card is for: an ATTACK card and a hit that lands, a BLOCK card and a blocked hit. That fills the meter.", S.instinct[1]), row("ult", "ULTIMATE", S.ult("A follower"))]) },
+        { id: "earn", t: "EARN ENERGY", rows: earn.concat(typeof comboRule === "function" && comboRule() && CARD_BATTLE.freeze !== false ? [Object.assign(row("freeze", nm("ice"), S.freeze[1], S.freeze[2]), { el: "ice", tag: EL_SEEN.word.ice })] : []) },
+        { id: "fx", t: "EFFECTS", rows: HOW_TO.fx.map(s => { const P = Object.keys(COMBO_PAIRS).filter(el => COMBO_PAIRS[el][0] === s).map(el => nm(el).toLowerCase()); return { id: s, fx: s, t: s.toUpperCase(), w: _htCap(CARD_WORDS[s.toUpperCase()]), more: P.length ? "For a combo, hit it with a teammate\u2019s " + P.join(" or ") + " attack." : "", ic: s, col: "#9fd0ff" }; }) }];
+}
+function _htCap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function _htIcon(r, n) {
+    if (r.el && typeof iconSVG === "function")
+        return iconSVG((typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[r.el]) || r.el, r.col, n);
+    if (r.fx && typeof fxGem === "function") {
+        const s = fxGem("st_" + r.fx, null, n);
+        if (s)
+            return s;
+    }
+    return typeof iconSVG === "function" && typeof ICON_IDS !== "undefined" && ICON_IDS.indexOf(r.ic) >= 0 ? iconSVG(r.ic, r.col, n) : "";
+}
+function _htFit() { const s = _ht.el && _ht.el.querySelector(".ht-page"); if (s)
+    s.style.transform = "translate(-50%,-50%) scale(" + Math.min(innerWidth / 1180, innerHeight / 800).toFixed(4) + ")"; }
+function howToShow(from, topic) {
+    if (_ht.open || typeof document === "undefined" || !document.body || typeof BATTLE_GUIDE === "undefined" || typeof EL_SEEN === "undefined")
+        return false;
+    const T = howToTabs();
+    if (!_ht.el) {
+        const el = _ht.el = document.createElement("div");
+        el.id = "howToPlay";
+        el.setAttribute("role", "dialog");
+        el.setAttribute("aria-modal", "true");
+        el.setAttribute("aria-label", "How to play");
+        document.body.appendChild(el);
+        for (const k of ["pointerdown", "pointerup", "pointermove", "touchstart", "wheel"])
+            el.addEventListener(k, ev => ev.stopPropagation(), { passive: true });
+        el.addEventListener("click", ev => { ev.stopPropagation(); const t = ev.target && ev.target.closest ? ev.target : null, tab = t && t.closest(".ht-tab"), row = t && t.closest(".ht-row"); if (!t)
+            return; if (t.closest(".ht-go")) {
+            howToHide();
+            return;
+        } if (tab) {
+            _ht.tab = +tab.dataset.i;
+            _htDraw();
+            _htSay("tab");
+        }
+        else if (row) {
+            _ht.pick[_ht.tab] = +row.dataset.i;
+            _htPlay();
+            _htSay("select");
+        } });
+        window.addEventListener("resize", () => { if (_ht.open)
+            _htFit(); });
+        window.addEventListener("keydown", ev => { if (_ht.open && ev.key === "Escape") {
+            ev.preventDefault();
+            ev.stopPropagation();
+            howToHide();
+        } }, true);
+    }
+    _ht.from = from || null;
+    _ht.back = document.activeElement;
+    if (topic)
+        T.forEach((b, i) => b.rows.forEach((r, j) => { if (r.id === topic) {
+            _ht.tab = i;
+            _ht.pick[i] = j;
+        } }));
+    _ht.el.innerHTML = '<div class="ht-dim"></div><div class="ht-page"><div class="ht-gl ht-hd"><h1>HOW TO PLAY</h1></div><button type="button" class="ht-go">' + (from === "battle" ? "BACK TO THE BATTLE" : "BACK") + '</button><div class="ht-tabs" role="tablist"></div><div class="ht-list"></div><div class="ht-gl ht-show"><div class="ht-vid"><video muted loop playsinline preload="auto"></video><i class="ht-load">LOADING\u2026</i></div><h2></h2><p></p><small></small></div></div>';
+    const v = _ht.el.querySelector("video"), ld = _ht.el.querySelector(".ht-load");
+    v.muted = true;
+    v.setAttribute("muted", "");
+    v.addEventListener("playing", () => { ld.hidden = true; v.style.opacity = 1; });
+    v.addEventListener("error", () => { if (!v.getAttribute("src"))
+        return; ld.hidden = false; ld.textContent = "THE CLIP WOULD NOT LOAD"; });
+    _ht.open = true;
+    _ht.el.className = "open";
+    _htDraw();
+    _htFit();
+    {
+        const go = _ht.el.querySelector(".ht-go");
+        if (go.focus)
+            go.focus({ preventScroll: true });
+    }
+    return true;
+}
+function _htSay(id) { if (typeof sfx === "function")
+    sfx(id); }
+function _htDraw() {
+    const T = howToTabs(), t = T[_ht.tab] || T[0], q = s => _ht.el.querySelector(s);
+    q(".ht-tabs").innerHTML = T.map((b, i) => '<button type="button" role="tab" class="ht-tab" data-i="' + i + '" aria-selected="' + (i === _ht.tab) + '"><span>' + b.t + "</span></button>").join("");
+    q(".ht-list").innerHTML = t.rows.map((r, i) => '<button type="button" class="ht-row" data-i="' + i + '" style="--c:' + r.col + '"><i>' + _htIcon(r, 30) + "</i><b>" + r.t + "</b>" + (r.tag ? "<em>" + r.tag + "</em>" : "") + "</button>").join("");
+    _htPlay();
+}
+function _htPlay() {
+    const T = howToTabs(), t = T[_ht.tab] || T[0], i = Math.min(_ht.pick[_ht.tab] || 0, t.rows.length - 1), r = t.rows[i], q = s => _ht.el.querySelector(s), v = q("video"), ld = q(".ht-load");
+    _ht.el.querySelectorAll(".ht-row").forEach((e, j) => { e.classList.toggle("on", j === i); e.setAttribute("aria-pressed", String(j === i)); });
+    q(".ht-show").style.setProperty("--c", r.col);
+    q("h2").textContent = r.tag ? r.t + ": " + r.tag : r.t;
+    q(".ht-show p").textContent = r.w;
+    q(".ht-show small").textContent = r.more;
+    ld.hidden = false;
+    ld.textContent = "LOADING\u2026";
+    v.style.opacity = 0;
+    v.src = HOW_TO.clip(r.id);
+    try {
+        const p = v.play();
+        if (p && typeof p.catch === "function")
+            p.catch(() => { });
+    }
+    catch (e) { }
+}
+function howToHide() {
+    if (!_ht.open)
+        return false;
+    _ht.open = false;
+    const v = _ht.el.querySelector("video");
+    if (v)
+        try {
+            v.pause();
+            v.removeAttribute("src");
+            v.load();
+        }
+        catch (e) { }
+    _ht.el.className = "";
+    _ht.el.innerHTML = "";
+    _htSay("close");
+    const b = _ht.back;
+    _ht.back = null;
+    if (b && b.isConnected && b.focus)
+        try {
+            b.focus({ preventScroll: true });
+        }
+        catch (e) { }
+    return true;
 }
 ;
 /* js/cardinfo.js */
@@ -70148,7 +70330,7 @@ function dialoguePaused() {
     return !!((typeof classPickerOpen !== "undefined" && classPickerOpen) || (typeof invPanelOpen !== "undefined" && invPanelOpen) || (typeof settingsPanelOpen !== "undefined" && settingsPanelOpen)
         || (typeof infoPanelOpen !== "undefined" && infoPanelOpen) || (typeof armoryPanelOpen !== "undefined" && armoryPanelOpen)
         || (typeof cardsPanelOpen !== "undefined" && cardsPanelOpen) || (typeof ccOpenTab !== "undefined" && ccOpenTab) || (typeof questBoxOpen !== "undefined" && questBoxOpen)
-        || (typeof attractOn === "function" && attractOn()) || (typeof evolveRoomShown === "function" && evolveRoomShown()) || (typeof resultsOn === "function" && resultsOn()));
+        || (typeof attractOn === "function" && attractOn()) || (typeof evolveRoomShown === "function" && evolveRoomShown()) || (typeof resultsOn === "function" && resultsOn()) || (typeof howToOn === "function" && howToOn()));
 }
 function _dlgRect(id) {
     try {
@@ -108973,7 +109155,7 @@ function _tiBuild(host) {
     el.id = "titleScreen";
     el.className = "wait";
     el.innerHTML = '<canvas class="ti-world" aria-hidden="true"></canvas><div class="ti-head">' + _tiLogo() + '<div class="ti-words">COMBAT · OPERATIONS · ROGUELITE · EVOLUTIONS</div></div>' +
-        '<div class="ti-who" aria-hidden="true"><i></i><span></span></div><button type="button" class="ti-tap"><span>TAP TO START</span></button><button type="button" class="ti-play"><span>PLAY</span></button><button type="button" class="ti-sound" data-music></button><div class="ti-white"></div>';
+        '<div class="ti-who" aria-hidden="true"><i></i><span></span></div><button type="button" class="ti-tap"><span>TAP TO START</span></button><button type="button" class="ti-play"><span>PLAY</span></button><button type="button" class="ti-how"><span>HOW TO PLAY</span></button><button type="button" class="ti-sound" data-music></button><div class="ti-white"></div>';
     host.appendChild(el);
     host.classList.add("title");
     return el;
@@ -109010,6 +109192,8 @@ function titleBegin(start) {
             musicButton();
         el.querySelector(".ti-tap").onclick = titleTap;
         el.querySelector(".ti-play").onclick = titlePlay;
+        el.querySelector(".ti-how").onclick = e => { e.stopPropagation(); if (TITLE.state === "open" && typeof howToShow === "function")
+            howToShow(); };
         el.querySelector(".ti-sound").onclick = e => { e.stopPropagation(); if (typeof musicToggle === "function")
             musicToggle(); };
         TITLE.raf = requestAnimationFrame(_tiFrame);
@@ -109066,6 +109250,10 @@ function _tiFrame(now) {
     if (!TITLE.stage)
         return;
     TITLE.raf = requestAnimationFrame(_tiFrame);
+    if (typeof howToOn === "function" && howToOn()) {
+        TITLE.last = now;
+        return;
+    }
     const dt = TITLE.last ? Math.max(0, Math.min(0.1, (now - TITLE.last) / 1000)) : 0;
     TITLE.last = now;
     TITLE.n++;

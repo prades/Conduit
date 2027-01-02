@@ -28,7 +28,7 @@
 | An Ultimate, yours or the enemy's | the first track's tune and a choir over it for four bars |
 | A battle with a big robot (BRAK, SUDS, GRAVEL, SIR SALVAGE, OUT OF OFFICE: every challenger that is not a Carrier) | by the stage it is on: **1** the battle track (the agent's, PROVISIONAL), **2 and 3** "Puzzling", **4** the big robots' song, each by the same rules (below) |
 | Won | one last E and the tune on bells, then the walking music |
-| Lost or given up | the music fades into the walking music |
+| Lost or given up | the music fades into the walking music, under the power going out (a sound, not music: `js/sfx.js` `lost`; the owner, 2027-01-01) |
 
 - **From one place to another** the songs fade, one into the other, after a second and a half there (a menu, the shop's included, at once), and each goes on from its next part. A doorway keeps the last. A battle is the battle track wherever it is; when it is over the place's song is back.
 - **Nothing sounds before the first tap:** a rule of the iPad's browser for every page, not a choice.
@@ -76,6 +76,6 @@
 
 ## Open questions
 
-- Whether a loss gets a sound of its own.
+- ~~Whether a loss gets a sound of its own.~~ Answered 2027-01-01: "Power going out" (build `2027-01-02a`; `UI-STYLE.md`, Sounds).
 - Whether the tournament's fights or the final get a track of their own.
 - Whether both tracks are wholly the owner's own work (asked 2026-12-28): the repository is public, and so are the pieces in `audio/`.

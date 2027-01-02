@@ -2,6 +2,16 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2027-01-02
+
+### Build `2027-01-02a` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01ae`; not on main) · HOW TO PLAY, AND THE POWER GOING OUT
+- **The owner:** "Interview me and sell me on each of these ideas" (2027-01-01); of ten, these two first: "HOW TO PLAY + sound (Recommended)".
+- **HOW TO PLAY** ("Menu and battle"): one page with every battle clip, its words under it. THE BATTLE (energy, attack, move, block, END TURN, SETUP, the hand's two ways, the bank, Instinct, the Ultimate), EARN ENERGY (the eleven elements), EFFECTS (the nine statuses). From the title screen, SETTINGS (beside ? GAME INDEX) and the ? button in a battle, where BACK TO THE BATTLE goes back to the same round (`js/howtoplay.js`).
+- **Five new clips** for the basics, and TOXIC's made again (the old one still showed 2 cards asked for).
+- **A battle lost has its own sound** ("Power going out"): a machine winding down, lights going out, a low hum, a screen closing to a dot; also when you give up. SOUNDS: OFF silences it (`js/sfx.js`, `design/sfx/lost.js`).
+- **Decided, not built** (the same interview): `DECISION-LOG.md`.
+- **Tests:** `howtoplay.js` new; `sfx`, `battleguide`, `startup` extended.
+
 ## 2027-01-01
 
 ### Build `2027-01-01ad` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01ac`; to main on the owner's "Yes", 2027-01-01) · MORE CARDS FOR SETUP, AND TOXIC'S JOB

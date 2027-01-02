@@ -16,7 +16,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 group('THE FILES');
 check('every clip a tip names is there, small and with no sound, and none is left over', () => {
-    const src = rd('js/battleguide.js'), M = src.match(/clips: \{([^}]*)\}/); ok(M, 'no list of clips'); const ids = M[1].split(',').map(s => s.split(':')[0].trim()).filter(Boolean), dir = path.join(ROOT, 'video/tips'), files = fs.readdirSync(dir).sort();
+    const src = rd('js/battleguide.js'), M = src.match(/clips: \{([^}]*)\}/); ok(M, 'no list of clips'); const ids = M[1].split(',').map(s => s.split(':')[0].trim()).filter(Boolean), dir = path.join(ROOT, 'video/tips'), files = fs.readdirSync(dir).filter(f => !/^b_/.test(f)).sort();   // (b_*: HOW TO PLAY's own five, tests/howtoplay.js)
     same(files.join(), ids.map(i => i + '.mp4').sort().join(), 'the clips and the list');
     for (const f of files) { const b = fs.readFileSync(path.join(dir, f)); ok(b.length < 700 * 1024, f + ' is ' + Math.round(b.length / 1024) + ' KB'); ok(b.slice(4, 8).toString() === 'ftyp', f + ' is no mp4'); ok(b.indexOf('moov') > 0 && b.indexOf('moov') < b.indexOf('mdat'), f + ' cannot start before it is whole'); ok(b.indexOf('soun') < 0, f + ' has sound'); }
 });
