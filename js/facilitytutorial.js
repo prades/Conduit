@@ -113,6 +113,7 @@ function facilityTutorialTick() {
     if (typeof norefundsTick === "function") norefundsTick();   // NO REFUNDS, the vending machine: his light (js/norefunds.js)
     if (typeof leagueTick === "function") leagueTick();   // SIDE QUEST'S OFFER and the three drains (js/league.js)
     if (typeof graftTick === "function") graftTick();   // GRAFT, going round his garden in The Underground (js/graft.js)
+    if (typeof bannedCaveTick === "function") bannedCaveTick();   // THE BANNED CAVE behind his garden's wall: the way in, the crystal, all going dark (js/bannedcave.js)
     if (typeof clinicTick === "function") clinicTick();   // HIT AND STAND'S CLINIC in The Underground (js/clinic.js)
     if (typeof storyTick === "function") storyTick();   // THE QUEST LINE after the tutorial (js/story.js)
     if (typeof blazeTick === "function") blazeTick();   // BLAZE, your rival: his laps in the arena, his two scenes (js/blaze.js)
@@ -243,5 +244,6 @@ function facilityDrawOverlay() {
     if (typeof facilityDrawStationPrompt === "function") facilityDrawStationPrompt();
     if (typeof sqDrawOverlay === "function") sqDrawOverlay();   // what Side Quest is saying, over his plate (js/sidequest.js)
     if (typeof facilityDrawObjective === "function") facilityDrawObjective();
+    if (typeof bannedCaveDraw === "function") bannedCaveDraw();   // THE BANNED CAVE gone dark (js/bannedcave.js)
     if (typeof facilityDrawPortals === "function") facilityDrawPortals();   // last: the name over a doorway, and the fade through one covers all
 }

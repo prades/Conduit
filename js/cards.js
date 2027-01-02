@@ -1915,6 +1915,7 @@ function shopBuy(key) {
 function shopSellWhyNot(key) {
     if (shopKind(key) === "energy" && deckKeyId(key) === "none") return "KEPT FOR GOOD · YOU NEVER GET ANOTHER";   // (NEUTRAL, the owner, 2026-12-07: "You never get another one"; §9.31)
     const k = shopKind(key); if (!k || !shopCard(key) || !(shopSellPrice(key) > 0)) return "NO SUCH CARD";
+    if (k === "tactic" && typeof tacticVault === "function" && tacticVault(deckKeyId(key))) return "YOURS FOR GOOD · THERE IS NO OTHER";   // (the banned cave's: js/vaultcards.js)
     if (equipDev === "all") return "NOT WITH ?cards=all";   // (every card is owned for the look of it: that is not the player's)
     if (k === "equip" && equipCard(key).test) return "NOT FOR SALE";
     if (shopOwned(key) < 1) return "YOU HAVE NONE";

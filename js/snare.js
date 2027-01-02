@@ -174,7 +174,7 @@ function snareBeaten() { return leagueState().nightAt > 0; }
 function snareRibbons() { const Q = leagueState(); return Math.max(0, (Q && Q.snWins) | 0); }   // (one more ribbon in his mullet for each time you beat him: view3d/snarebot.js)
 // ── THE CARDS BET ── each side's stake: one at random of its SNARE.bet.top dearest tactic cards (a card of a deck of yours counts as any other)
 function _snDearest(ids) { const v = id => typeof shopValue === "function" ? shopValue(deckKeyTactic(id)) : 0; return ids.filter(id => v(id) > 0).sort((a, b) => v(b) - v(a)).slice(0, SNARE.bet.top); }
-function snareYours() { return typeof tacticIds !== "function" || (typeof equipDev !== "undefined" && equipDev === "all") ? [] : _snDearest(tacticIds().filter(id => tacticOwned(id) > 0 && !!tacticCardOf(id))); }
+function snareYours() { return typeof tacticIds !== "function" || (typeof equipDev !== "undefined" && equipDev === "all") ? [] : _snDearest(tacticIds().filter(id => tacticOwned(id) > 0 && !!tacticCardOf(id) && !(typeof tacticVault === "function" && tacticVault(id)))); }   // (never the cave's card, yours for good: js/vaultcards.js)
 function snareHis() { const D = typeof circuitDeckOf === "function" ? circuitDeckOf(SNARE.id, circuitStageOf(SNARE.id)) : null; return D ? _snDearest([...new Set(D.tactics)].filter(id => tacticFound(id) && !!tacticCardOf(id))) : []; }   // (none of an element whose cards you have not found)
 function snareStakes() { const a = snareYours(), b = snareHis(), p = L => L[Math.floor(Math.random() * L.length)]; return snareBeaten() && a.length && b.length ? { yours: p(a), his: p(b) } : null; }
 function _snName(id) { const C = typeof tacticDef === "function" ? tacticDef(id) : null; return C ? C.name : String(id).toUpperCase(); }

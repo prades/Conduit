@@ -38,7 +38,7 @@ function norefundsPrice(id, plain) {   // for your next copy of it (plain: the t
 function norefundsArrow(id, p) { const s = _nrShop(id); p = p === undefined ? norefundsPrice(id) : p; return p > s ? 1 : p < s ? -1 : 0; }
 function norefundsMood(id) { const p = norefundsPrice(id), s = _nrShop(id); return p >= s * NOREFUNDS.high ? "drinking" : p < s ? "thirsty" : "hello"; }
 // ── SELLING HIM ONE ──
-function norefundsCards() { return typeof tacticIds === "function" ? tacticIds().filter(id => tacticOwned(id) > 0 && norefundsPrice(id) > 0 && !!tacticCardOf(id)) : []; }
+function norefundsCards() { return typeof tacticIds === "function" ? tacticIds().filter(id => tacticOwned(id) > 0 && norefundsPrice(id) > 0 && !!tacticCardOf(id) && !(typeof tacticVault === "function" && tacticVault(id))) : []; }   // (not the cave's card, yours for good: js/vaultcards.js)
 function norefundsSellWhyNot(id) {
     if (typeof tacticIs !== "function" || !tacticIs(id) || !tacticCardOf(id)) return "NO SUCH CARD";
     if (typeof equipDev !== "undefined" && equipDev === "all") return "NOT WITH ?cards=all";

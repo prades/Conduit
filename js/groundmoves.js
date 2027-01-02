@@ -257,6 +257,7 @@ function _gmLand(D) {
 // defeated outright, whatever its health (a boss too): no shield, block or cap stands in the way; never the cube, nor the catalog's dummy
 function _gmCrush(a, by) {
     if (!a || a.dead || a.showcaseDummy || (typeof player !== "undefined" && a === player)) return false;
+    if (a._cbPlot && typeof vaultPlotLeft === "function" && vaultPlotLeft(a)) { a.health = 1; return false; }   // (PLOT ARMOR: js/vaultcards.js)
     a.health = 0; a.dead = true; if (by) a.lastAttacker = typeof hitSource === "function" ? hitSource(by) : by;
     if (by && typeof cardBattleFelled === "function") cardBattleFelled(a, by);   // (ON A ROLL's knockout, as any blow's)
     const src = by && (typeof hitSource === "function" ? hitSource(by) : by);   // (and a knockout's Ultimate charge, as any blow's: js/helpers.js applyDamage; not for one of its own side)

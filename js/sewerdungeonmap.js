@@ -125,7 +125,7 @@ const SEWER_DUNGEON_MAP = {
     portals: [
         {"id":"portal_underground_arena","room":"sd_west_entrance","rect":[10,290,30,330],"arrive":[40,310],"to":"portal_arena_sewers","label":"ARENA","kind":"door","note":"The culvert back up to the arena, in the back wall of the West Entrance's alcove."},
         {"id":"portal_underground_subway","room":"sd_subway_exit","rect":[400,1190,440,1210],"arrive":[420,1230],"to":"portal_subway_sewers","label":"SUBWAY","kind":"stairs_down","note":"The stairwell door down to the subway, in the Subway Exit's north wall."},
-        {"id":"portal_garden_cave","room":"sd_nw_wing","rect":[450,50,490,70],"arrive":[470,80],"to":"portal_cave_garden","label":"","kind":"door","shut":true,"secret":true,"note":"The hole behind the dark roots in the garden's north wall, between the old tree and the pond."},
+        {"id":"portal_garden_cave","room":"sd_nw_wing","rect":[450,50,490,70],"arrive":[470,80],"to":"portal_cave_garden","label":"","kind":"door","shut":true,"secret":true,"note":"The hole behind the old scrap in the garden's north wall, between the old tree and the pond."},
         {"id":"portal_cave_garden","room":"sd_banned_cave","rect":[450,30,490,50],"arrive":[470,0],"to":"portal_garden_cave","label":"GRAFT'S GARDEN","kind":"door","secret":true,"note":"The way back out, at the foot of the neck."}
     ],
     openings: [
@@ -328,6 +328,7 @@ const SEWER_DUNGEON_MAP = {
         {"id":"sd_graft_bed_w","room":"sd_nw_wing","shape":"rect","rect":[390,150,410,210],"status":"placed","kind":"graft_bed","note":"a planting bed under grow lights, at the west wall"},
         {"id":"sd_graft_bed_c","room":"sd_nw_wing","shape":"rect","rect":[510,170,570,190],"status":"placed","kind":"graft_bed","note":"a planting bed in the middle, before the steps"},
         {"id":"sd_graft_bed_e","room":"sd_nw_wing","shape":"rect","rect":[630,130,650,190],"status":"placed","kind":"graft_bed","note":"a planting bed on the open side"},
+        {"id":"sd_cave_scrap","room":"sd_nw_wing","shape":"rect","rect":[450,50,490,70],"status":"placed","kind":"cave_scrap","note":"old scrap the soil has taken back, over the hole to the banned cave"},
         {"id":"sd_cave_crystal","room":"sd_banned_cave","shape":"rect","rect":[370,-170,430,-110],"status":"placed","kind":"cave_crystal","note":"the dark cluster crystal, grown up through the floor; it speaks"},
         {"id":"sd_cave_heap_n","room":"sd_banned_cave","shape":"rect","rect":[530,-230,590,-210],"status":"placed","kind":"cave_heap","note":"dead monitors heaped against the back wall"},
         {"id":"sd_cave_heap_e","room":"sd_banned_cave","shape":"rect","rect":[630,-150,670,-110],"status":"placed","kind":"cave_heap","note":"a big dead monitor on its side and two small ones"},

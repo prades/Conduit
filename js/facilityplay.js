@@ -569,6 +569,7 @@ function facilityPlayStart() {
     if (saved && typeof circuitEggApply === "function") circuitEggApply(saved.cegg);   // THE CIRCUIT: a Carrier's egg that waited for your choice of class waits again (js/circuit.js)
     if (typeof norefundsApply === "function") norefundsApply(saved ? saved.norefunds : null);   // NO REFUNDS (js/norefunds.js); a new game: nothing swallowed
     if (typeof leagueReset === "function") leagueReset();   // SIDE QUEST'S OFFER: nothing under way (its record is a quest's: js/league.js)
+    if (typeof bannedCaveApply === "function") bannedCaveApply(saved ? saved.cave : null);   // THE BANNED CAVE (js/bannedcave.js); a new game: shut
     if (typeof graftApply === "function") graftApply(saved ? saved.graft : null);   // GRAFT in his garden beside the Casino (js/graft.js); a new game: not met
     if (typeof clinicApply === "function") clinicApply(saved ? saved.clinic : null);   // HIT AND STAND'S CLINIC: its door and what they have told you (js/clinic.js); a new game: shut
     if (typeof circuitApply === "function") circuitApply(saved ? saved.crob : null, !!saved);   // THE CIRCUIT's robots beaten and the arena's stage (js/circuit.js); a new game: none, stage 1
@@ -643,7 +644,7 @@ function _fpWallLightRoom(w, a, b, F) {
     for (const t of [0.4, 0.9, 1.5, 2.2, 3.0]) { const r = facilityRoomAt((a[0] + b[0]) / 2 + nx * t, (a[1] + b[1]) / 2 + ny * t, F); if (r) return r.id; }   // (the room that shows its face; the pocket of void behind the arena's rock belongs to the arena)
     return w.room;
 }
-const FP_DRAWN_SOLIDS = new Set(["pump", "valve"]);   // furniture drawn in code, not from a sprite sheet: the sewer's machinery (js/facilitydecor.js; Milestone Four, build 2026-11-07b). A baked 3D sprite for them is open.
+const FP_DRAWN_SOLIDS = new Set(["pump", "valve", "cave_scrap", "cave_crystal", "cave_heap"]);   // furniture drawn in code, not from a sprite sheet: the sewer's machinery (js/facilitydecor.js; Milestone Four, build 2026-11-07b). A baked 3D sprite for them is open.
 const FP_SELF_SOLIDS = new Set(["river", "pool", "gate", "boss_gate", "rubble", "cracked_wall", "resin_seal"]);   // (the Nest's cracked wall and resin seal, build 2026-11-12a: js/nestways.js)   // solids that are not furniture: they draw themselves (js/facilitysewers.js; a choke of rubble: js/techabilities.js techDrawRubbleOn), and have no sprite
 // the cells a solid stands on: the tile centres inside its outline ("x,y"; a small round chamber is at least one cell)
 function _fpSolidCells(s) {

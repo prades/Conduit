@@ -982,6 +982,8 @@ function _fpDecorProp(it) {
     } else if (k === "crate") {   // a wooden crate with slats, stencilled
         _fpPrism(it, 34, "#9a7a4a", "#6a5030", "#54401f", "rgba(255,230,160,0.3)"); if (it.sy) { _fpFaceY(it, 0.0, 1.0, 14, 16, "rgba(40,24,10,0.6)", null); _fpFaceY(it, 0.0, 1.0, 26, 28, "rgba(40,24,10,0.6)", null); _fpFaceY(it, 0.06, 0.94, 3, 5, "rgba(40,24,10,0.45)", null); } if (it.sx) { _fpFaceX(it, 0.0, 1.0, 14, 16, "rgba(40,24,10,0.5)", null); }
         if (seed % 3 === 0 && it.sy) _fpFaceY(it, 0.3, 0.7, 14, 24, "rgba(255,210,26,0.65)", null);   // a hazard label
+    } else if (k === "cave_scrap") {   // the old scrap over its way in, in GRAFT's garden: brown, a plate on it
+        _fpPrism(it, 24, "#564733", "#4a3c2c", "#3a2f22", "rgba(255,230,190,0.16)"); if (it.sy) _fpFaceY(it, 0.1, 0.7, 6, 20, "#6b4a36", null);
     } else if (k === "cave_crystal") {   // THE BANNED CAVE's dark cluster, a plain stand-in for a device the 3D view fails on (the real one: view3d/bannedcave.js)
         _fpPrism(it, 74, "#26124c", "#140a26", "#0a0613", "rgba(143,77,255,0.7)");
     } else if (k === "cave_heap") {   // ... and its dead monitors: a dark box, a red power light

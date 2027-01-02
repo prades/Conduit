@@ -517,7 +517,7 @@ function facilityValidate(F) {
         else if (other.room === p.room) { if (!(p.within && other.within)) errors.push("portal " + p.id + " joins a room to itself"); }   // (`within`: a pair inside one room, the Sewers' drain pipe)
         else if (!F.connections.some(c => c.portal === p.id || c.portal === other.id) ) errors.push("the pair " + p.id + " / " + other.id + " has no connection joining " + p.room + " and " + other.room);
         const mx = (p.rect[0] + p.rect[2]) / 2, my = (p.rect[1] + p.rect[3]) / 2, at = facilityRoomAt(mx, my, F);
-        if (!at || at.id !== p.room) errors.push("portal " + p.id + "'s doorway is not on the floor of " + p.room); else if (!facilityWalkable(Math.round(mx), Math.round(my), F)) errors.push("portal " + p.id + "'s doorway has no floor to stand on");
+        if (!at || at.id !== p.room) errors.push("portal " + p.id + "'s doorway is not on the floor of " + p.room); else if (!p.secret && !facilityWalkable(Math.round(mx), Math.round(my), F)) errors.push("portal " + p.id + "'s doorway has no floor to stand on");
         const ar = facilityRoomAt(p.arrive[0], p.arrive[1], F); if (!ar || ar.id !== p.room) errors.push("portal " + p.id + ": the spot in front of it is not in " + p.room);
         if (p.rubble) { const rb = (F.rubble || []).find(r => r.id === p.rubble); if (!rb || rb.room !== p.room || rb.solid) errors.push("portal " + p.id + " is shut by " + p.rubble + ", which is not rubble in the rock of " + p.room); continue; }   // (a doorway through drilled rubble: the rubble draws it, the hole)
         if (p.secret) continue;   // (THE BANNED CAVE's hole and its way out: no door is drawn at either, view3d/bannedcave.js draws the hole)
@@ -619,7 +619,7 @@ function _facHere(F) {
     while (todo.length) { const m = todo.pop().b; for (const o of all) if (!got.has(o) && o.b[0] - m[1] <= FAC_NEAR && m[0] - o.b[1] <= FAC_NEAR && o.b[2] - m[3] <= FAC_NEAR && m[2] - o.b[3] <= FAC_NEAR) { got.add(o); todo.push(o); } }
     return [...got].map(o => o.r);
 }
-function _facOnMap(r) { return !(r.raw && r.raw.stage); }   // (the battle stage is no place to walk to: docs/BATTLE-STAGE.md)
+function _facOnMap(r) { return !(r.raw && r.raw.stage) && r.id !== "sd_banned_cave"; }   // (the battle stage is no place to walk to: docs/BATTLE-STAGE.md; and the secret cave is not given away: docs/SECRET-ROOMS.md)
 function facilityFit(W, H) {
     const F = facilityGet(), b = F.bounds, tw = _facTW(), th = _facTH(); let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (const r of _facHere(F)) for (const [x, y] of r.poly) { const sx = (x - y) * tw, sy = (x + y) * th - _facLevelPx(F, r.level); minX = Math.min(minX, sx); maxX = Math.max(maxX, sx); minY = Math.min(minY, sy); maxY = Math.max(maxY, sy); }

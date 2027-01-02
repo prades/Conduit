@@ -46,7 +46,7 @@ const CARD_MAKERS = {   // name: as it signs its cards; does: what its cards do;
     // either (js/energy.js GLYPH ENERGY). Its card is THE SPLIT GEM, an element in each half (cardGlyphHTML); its logo is its owner's drawing, traced: never alter it
     glyph: { name: "GLYPH", does: "TWO IN ONE", els: "", pair: true, say: "", size: 14, room: 120, ls: 0, k: "#ffffff", col: "#101012", deck: "", gear: "", W: [] },
     offbrand: { name: "OFFBRAND", does: "CHEATS", say: "No receipt. No refunds.", size: 24, room: 194, ls: 0, light: true, k: "#b30f0f", col: "#b30f0f",
-        deck: "sure_thing all_nighter house_rules cash_out",
+        deck: "sure_thing all_nighter house_rules cash_out commercial_break skip_to_the_end plot_armor",
         gear: "gambler lucky_draw sleight stacked_deck prototype_x",
         W: [370,261,266,579,609,687,322,650,562,582,580,501,576,537,529,702,687,611,589,627,575,789,695,516,669,776,633,974,685,744,640,744,646,576,607,695,584,994,623,493,664] },
     // DOUBLE EIGHT (the owner, 2026-12-26, asked which company makes the starter cards: "Cheap brand, newer Chinese"; its name "DOUBLE EIGHT", chosen once the first pick, "LUCKY 88", was found

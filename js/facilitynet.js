@@ -66,7 +66,7 @@ function facilityAreaAt(x, y, room) {
 }
 // the grid as numbers: the relays with their state, and the rooms that have power
 function facilityNetState() {
-    const F = _fp.F, zones = (F.relays || []).map(r => ({ id: r.id, name: String(r.name || r.id).replace(/ RELAY$/, ""), on: relayOnline(r.id) })), rooms = F.rooms.filter(r => r.id.slice(0, 8) !== "sd_stage").map(r => r.id);   // (not THE UNDERGROUND's battle area, js/facilitymap.js UNDER_STAGE_MAP: nobody visits it)
+    const F = _fp.F, zones = (F.relays || []).map(r => ({ id: r.id, name: String(r.name || r.id).replace(/ RELAY$/, ""), on: relayOnline(r.id) })), rooms = F.rooms.filter(r => r.id.slice(0, 8) !== "sd_stage" && r.id !== "sd_banned_cave").map(r => r.id);   // (not THE UNDERGROUND's battle area, js/facilitymap.js UNDER_STAGE_MAP: nobody visits it)
     const key = id => (typeof _fpLightKey === "function" ? _fpLightKey(id) : id), lit = id => !facilityBlackout() || _fp.tut.powered.has(key(id));
     const here = _fp.zoneRoom || null, on = zones.filter(z => z.on).length, powered = rooms.filter(lit).length;
     const state = !zones.length || on === 0 ? "offline" : on < zones.length ? "partial" : "online";

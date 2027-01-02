@@ -2644,7 +2644,7 @@ function _cbNextFoe() {
         // SLOWED IS THE SAME FOR ENEMIES (build 2026-11-17gw; the owner, 2026-12-04, docs/FACILITY-CIRCUIT.md §5.11 item 8: "a creature is slowed, not frozen, and a slowed enemy loses an action for
         // a turn"): a slow that holds it back costs it one turn and is spent on it, as one of yours (_cbHeldSpend); an ice hit slows it in a battle, not freezes it (js/elements.js)
         const slowHeld = !CARD_BATTLE.noPoints && a.slowed > 0 && a.slowFactor < 1;   // (NO ACTION POINTS: a slowed one keeps its turn and walks fewer hexes)
-        const held = typeof teamworkAway === "function" && teamworkAway(a) ? "SENT AWAY" : _cbResting(a) ? cardRestWord(a) : a.frozen ? "FROZEN" : a.asleep > 0 ? "ASLEEP" : a.stunned > 0 && !(typeof diceKitStand === "function" && diceKitStand(a)) ? "STUNNED" : slowHeld ? "SLOWED" : _cbSoakLoses(a) ? "SOAKED" : null, glitch = a.glitched > 0;   // (SOAKED: a chance, _cbSoakLoses)
+        const held = typeof vaultAdsOn === "function" && vaultAdsOn() ? "AD BREAK" : typeof teamworkAway === "function" && teamworkAway(a) ? "SENT AWAY" : _cbResting(a) ? cardRestWord(a) : a.frozen ? "FROZEN" : a.asleep > 0 ? "ASLEEP" : a.stunned > 0 && !(typeof diceKitStand === "function" && diceKitStand(a)) ? "STUNNED" : slowHeld ? "SLOWED" : _cbSoakLoses(a) ? "SOAKED" : null, glitch = a.glitched > 0;   // (SOAKED: a chance, _cbSoakLoses)
         if (held) { if (second) continue; if (held === "SLOWED") a.slowed = 0; _cbLose(T, held); return; }
         if (a.mudpup && !second && !glitch && typeof mudpupTurn === "function" && mudpupTurn(T, a, prey)) return;   // (THE BIG MUD PUP, js/mudpup.js; too far for its flop, it walks as any enemy)
         let away = null;   // (A CIRCUIT ROBOT's TRICKSTER slipping away on its own MOVE: its walk, js/circuitcards.js _ccAway)
@@ -3345,6 +3345,10 @@ const CARD_CHANCE = {
     all_nighter:   { name: "ALL-NIGHTER", tc: 5, banned: true, role: null, cost: 1, own: true, self: true, twice: true, free2: true, tgt: "Itself", shape: "self", face: "Give it {{2}} orders this round, not 1. The 2nd costs {{no}} energy." },
     house_rules:   { name: "HOUSE RULES", tc: 5, banned: true, team: true, role: null, cost: 3, teamShield: true, teamAll: true, tgt: "Every follower", shape: "all", face: "<<Until your next round:>> enemy hits on your followers do {{no}} damage." },
     cash_out:      { name: "CASH OUT", tc: 5, banned: true, team: true, role: null, cost: 2, teamEnergy: 3, teamOne: true, tgt: "One follower", shape: "all", face: "One follower gains {{3}} energy of its element." },
+    // THE BANNED CAVE'S (the owner, 2027-01-02, docs/SECRET-ROOMS.md §4: "Just like that"): one of the three from the crystal behind GRAFT's garden, and nowhere else (js/vaultcards.js)
+    commercial_break: { name: "COMMERCIAL BREAK", tc: 5, banned: true, vault: true, team: true, role: null, cost: 4, teamAds: true, tgt: "Every enemy", shape: "all", face: "<<This round:>> the enemy does {{nothing}}. No attacks, no moves, no cards." },
+    skip_to_the_end:  { name: "SKIP TO THE END", tc: 5, banned: true, vault: true, team: true, role: null, cost: 1, teamSkip: true, teamOne: true, tgt: "One follower", shape: "all", face: "<<This round:>> one follower's Ultimate is ready and costs {{no}} energy." },
+    plot_armor:       { name: "PLOT ARMOR", tc: 5, banned: true, vault: true, team: true, role: null, cost: 2, teamPlot: 3, teamOne: true, tgt: "One follower", shape: "all", face: "<<For {{3}} rounds:>> one follower can't be knocked out. It keeps {{1}} health." },
     // RESONANCE, THE MAGES' SET (the owner, 2026-12-06, docs/FIELD-SPELLS-DRAFT.md, the Vetted table; 2026-12-07: "I want resonance now", "The 7 Mage ones now", "Starter deck + packs", "Any, Mage
     // cheaper"): a card whose effect lasts THE WHOLE BATTLE, on the whole field, FOR BOTH SIDES; ONE AT A TIME (a new one, either side's, replaces it); playing one is the follower's turn (as an ACTION
     // card is); a Mage pays 2, any other class 3, any energy (js/decks.js RESONANCE_COST). `res` the effect's key (RESONANCE below); `line` what the banner over the battle says. Core's is OPEN.
@@ -3740,7 +3744,8 @@ function _cbTeamWhy(id, on) {   // why a TEAM card cannot be played now ("" when
     if (C.teamOverdraft && (_cb.debt || 0) >= 2) return "ALREADY IN DEBT";   // (OVERDRAFT, 2026-12-22: debt at most 2)
     if (C.teamShoulder && _cb.shoulder === _cb.round) return "SHOULDER TO SHOULDER IS UP THIS ROUND";
     if (C.teamPace && _cbSquad().filter(g => g && _cbAlive(g) && _cbPaceOk(g)).length < 2) return _cbPaceSetup() ? "NEEDS TWO OF YOURS" : "NEEDS TWO OF YOURS WITH ORDERS";   // (PACE TRADE: a BLOCK order resolves cards-first and holds no slot to trade)
-    if (C.teamOne && on !== undefined) { if (!on || _cbTeamWho(C).indexOf(on) < 0) return on ? "IT HAS NO ELEMENT" : "LET IT GO ON ONE OF YOURS"; }   // (CASH OUT: one follower)
+    if (typeof vaultIs === "function" && vaultIs(C)) { const w = vaultWhy(C, on); if (w) return w; }   // (THE BANNED CAVE'S: js/vaultcards.js)
+    else if (C.teamOne && on !== undefined) { if (!on || _cbTeamWho(C).indexOf(on) < 0) return on ? "IT HAS NO ELEMENT" : "LET IT GO ON ONE OF YOURS"; }   // (CASH OUT: one follower)
     if (!C.direct && !_cbTeamWho(C).length) return C.teamSoft ? "EVERY FOLLOWER IS HUDDLED" : C.teamShield ? "EVERY FOLLOWER IS SHIELDED" : C.teamEnergy ? "NO FOLLOWER HAS AN ELEMENT" : "NO FOLLOWER STANDS";
     return "";
 }
@@ -3789,6 +3794,7 @@ function cardBattleTeam0(id, on) {   // the cube plays a TEAM card of the hand: 
     }
     const who = C.teamOne ? [one] : _cbTeamWho(C), n = cardTeamCost(_cb, id); _cbTcSpend(id, way, tacticCost(id) - n); _cwReset(id); const rnd = cardRound(_cb).slice(-1)[0]; cardRoundPlayed(_cb, rnd, null, C, _cbTeamPay(n, n ? C.teamEl || null : null)); _cbUndoNote("final", { name: C.name }); let what = ""; if (typeof coPlayed === "function") C = coPlayed(_cb, id, C, rnd); if (typeof teamworkCard === "function") C = teamworkCard(_cb, id, C, rnd, null);   // (back from CRYOSTASIS: twice)
     if (C.teamIce) { what = "FREEZE A CARD" + cardIceOffer(null, rnd, C.iceDraw, !!C.cryo); }
+    else if (typeof vaultIs === "function" && vaultIs(C)) what = vaultPlay(C, one);
     else if (C.teamDose || C.teamReorder) what = coTeamPlay(_cb, C);
     else if (C.teamWinter) { _cb.tc.winter = C.teamWinter; what = "A CARD BACK FROM THE ICE: 1 LESS FOR EACH ROUND IT WAITED, UP TO " + C.teamWinter; }   // (LONG WINTER: js/cardburn.js cardIceCheap)   // (COLD STORAGE: the ICE chips are up on the hand's cards, js/cardburn.js)
     else if (C.teamSoft) { for (const g of who) g._cbTeamSoft = C.teamSoft; what = who.length + (who.length === 1 ? " FOLLOWER" : " FOLLOWERS") + " HUDDLED"; }   // (HUDDLE, DOUBLE EIGHT's: js/cardbudget.js cardBattleTeamSoft)
@@ -3807,6 +3813,7 @@ function cardBattleTeam0(id, on) {   // the cube plays a TEAM card of the hand: 
 }
 function cardBattleTeamTell(id, on) {   // what letting a TEAM card go over the fight would do (cardBattlePreview; `on`: the one under it, CASH OUT's)
     const C = cardWayCard(id, cardWay(id)); if (!C || !C.team) return null; const one = C.teamOne ? (on && on !== true && _cbSquad().indexOf(on) >= 0 ? on : null) : undefined, why = _cbTeamWhy(id, one);
+    if (!why && typeof vaultIs === "function" && vaultIs(C)) return { text: C.name + " \u00b7 " + vaultTell(C, one), ok: "now" };
     if (!why && C.teamOne) return { text: C.name + " \u00b7 " + (typeof unitTypeLabel === "function" ? unitTypeLabel(one) : "IT") + " +" + C.teamEnergy + " ENERGY", ok: "now" };
     return why ? { text: why, ok: "no" } : { text: C.name + " \u00b7 " + (C.teamWinter ? "CARDS BACK FROM THE ICE COST LESS, ALL BATTLE" : C.teamDose ? "YOUR HONEYBANE CARDS TWICE AS STRONG THIS ROUND" : C.teamReorder ? "YOUR NEXT HONEYBANE CARD COMES BACK" : C.cryo ? "A KELVIN+CROSS CARD ON ICE: BACK FREE, TWICE AS STRONG" : C.teamIce ? "PUT A CARD OF YOUR HAND ON ICE" + (C.iceDraw ? ", DRAW " + C.iceDraw : "") : C.teamShield && C.teamAll ? "EVERY HIT ON THEM NOTHING TILL YOUR NEXT ROUND" : C.teamShield ? "EVERY FOLLOWER SHIELDED" : C.teamEnergy ? "EVERY FOLLOWER +" + C.teamEnergy + " ENERGY" : C.teamFast ? "EVERY FOLLOWER WALKS " + C.teamFast + " HEX FARTHER" : C.teamBlast ? "NO SPREAD HIT ON THEM THIS ROUND" : C.teamOverdraft ? "+2 ENERGY NOW, OVER THE CAP \u00b7 DEBT " + Math.min(2, (_cb.debt || 0) + 2) : C.teamPlates ? "LET GO ON ONE WITH PLATES, THEN THE OTHER" : C.teamPace ? "LET GO ON ONE OF YOURS, THEN THE OTHER" : C.teamShoulder ? "BESIDE AN ALLY +" + Math.round(C.teamShoulder * 100) + "% \u00b7 SPREAD +25% TO YOURS" : "THEIR ATTACKS +" + Math.round(C.teamFallen * _cbFallenN() * 100) + "% THIS ROUND"), ok: "now" };
 }
@@ -4208,16 +4215,17 @@ function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
         const ok = cardBattlePlay(f, o.kind, o.id, null); _cb.playPaid = null; _cb.playFor = null; _cb.acted.add(f); if (!ok) _cbEnRefundOnce(f, o.paid); else if (f._cbBlock) f._cbBlockAt = (_cb.fights || 0) * 1e4 + _cb.round;   // (a block of yours, seen: a robot's GUARD BREAK aims at one that blocked last round, js/circuitcards.js _ccBlocks)
         if (!_cb.playing) { _cb.playLoop = false; return true; }
     }
-    _cbReadPhase("BLOCK / TEAM"); for (const [a, P] of _cb.foePlan) {   // and each enemy whose plan was a block (held by a status, or glitched, it cannot)
+    const ads = typeof vaultAdsOn === "function" && vaultAdsOn(); if (ads) _cbLogAdd("COMMERCIAL BREAK \u00b7 THE ENEMY DOES NOTHING THIS ROUND", "foe");   // (js/vaultcards.js: no block, no card, no turn of an enemy's)
+    _cbReadPhase("BLOCK / TEAM"); if (!ads) for (const [a, P] of _cb.foePlan) {   // and each enemy whose plan was a block (held by a status, or glitched, it cannot)
         if (!_cbFoeOk(a) || a.frozen || a.asleep > 0 || a.stunned > 0 || a.glitched > 0 || _cbResting(a) || (typeof groundShadowFlees === "function" && groundShadowFlees(a))) continue; const p = _cbFoeBlockP(a); if (!(p > 0 && P.u < p)) continue;   // (on a boulder's shadow, able to walk: its turn is the walk off it, js/groundmoves.js)
         if (cardBattleBlockTired(a)) continue; P.block = true; a._cbBlock = true; _cbLogAdd(_cbLogName(a) + " · " + (P.why || "BLOCKS"), "foe"); if (typeof circuitCardsBlock === "function") circuitCardsBlock(a);   // (its HUNKER on it, as yours)
         if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 0.8, color: CARD_BATTLE_BLOCK.col, life: 30 });
     }
-    if (typeof circuitCardsNow === "function") circuitCardsNow();   // (a robot's SHIELD WALL and INTERCEPT)
+    if (!ads && typeof circuitCardsNow === "function") circuitCardsNow();   // (a robot's SHIELD WALL and INTERCEPT)
     _cbBlockMark();   // (NO BLOCK TWICE IN A ROW)
     _cb.sq0 = new Map(); _cb.trail = new Map(); _cb.pass = null; for (const u of _cbFighters()) { const q = _cbSq(u); _cb.sq0.set(u, cardHexKey(q[0], q[1])); _cb.trail.set(u, [[q[0], q[1]]]); }   // (where everyone stands as the play-out begins: A MOVED TARGET)
     const L = []; for (const f of _cbSquad()) if (f && _cb.orders.some(o => o.f === f)) L.push({ u: f, side: "you" });   // BY SPEED: your followers with an order, and every enemy
-    for (const a of _cb.foes) if (_cbFoeOk(a) && !a.showcaseDummy) L.push({ u: a, side: "foe", word: _cb.foePlan.get(a) && _cb.foePlan.get(a).block ? "BLOCKS" : null });
+    if (!ads) for (const a of _cb.foes) if (_cbFoeOk(a) && !a.showcaseDummy) L.push({ u: a, side: "foe", word: _cb.foePlan.get(a) && _cb.foePlan.get(a).block ? "BLOCKS" : null });
     for (const s of L) { _cbSpeedKey(s); s.flip = _cbRnd();
         if (s.ord) s.word = s.ord < 0 ? "HAIR TRIGGER" : "LATE BLOOM"; }
     L.sort((p, q) => _cbSpeedCmp(p, q) || p.flip - q.flip);
@@ -4387,7 +4395,7 @@ function _cbEnPool() {   // the battle's pool: the stock and the squad's worn ca
     return _cbShuffle(pool);
 }
 function _cbEnBegin() {
-    _cb.debt = 0; _cb.blkOwed = 0; _cb.pace = []; _cb.pacePick = null; _cb.platePick = null; _cb.shoulder = 0; _cb.ashPick = null; _cb.fetch = null;   // (the pros/cons set, 2026-12-22: a battle begins owing nothing)
+    if (typeof vaultBegin === "function") vaultBegin(); _cb.debt = 0; _cb.blkOwed = 0; _cb.pace = []; _cb.pacePick = null; _cb.platePick = null; _cb.shoulder = 0; _cb.ashPick = null; _cb.fetch = null;   // (the pros/cons set, 2026-12-22: a battle begins owing nothing)
     _cb.en = _cbEnFresh(); _cb.tc = _cbTcFresh(); _cb.pile = []; _cb.link = null; if (typeof cubeOptionsBegin === "function") cubeOptionsBegin();   /* (THE CUBE'S OPTIONS: three power points, full) */ if (CARD_BATTLE.energy !== true) return;
     if (CARD_BATTLE.deck === true) { const D = typeof deckBattleCards === "function" ? deckBattleCards() : { energy: [], tactics: [], deck: "" }; const one = cardBattleOneHand(); _cbPileShuffle(_cb, one ? D.energy : [], D.tactics); _cb.en.order = _cbElOrder(); _cb.tc.name = D.deck || ""; if (one) { _cbDeckEnergy(_cb, D.energy); return; }   /* (ONE HAND: the deck's energy among its cards; the opening hand is drawn as your first turn begins, _cbRoundDraw) */ _cbSupplySet(_cb, D.energy); _cbBankGain(_cb, ENERGY_BANK.open, Infinity); return; }   /* (TURN 1: the bank opens with ENERGY_BANK.open, your first follower's element) */   // (THE DECK: its cards shuffled into the pile; the energy comes from your followers: ENERGY FROM YOUR FOLLOWERS, below)
     _cb.en.pool = _cbEnPool();
@@ -4559,6 +4567,7 @@ const MAGE_BASIC_COST = 1;
 function _cbEqCut(f, kind) { return typeof equipCostCut === "function" ? equipCostCut(f, kind) : 0; }   // (THE EQUIP CARDS IN A BATTLE: the cooldown four and LEY LINE, ENCORE 1 and SHOWSTOPPER 2 off; never under 0)
 function cardBattleCost(f, kind, id) {   // what a card costs its follower, in energy
     if (!cardBattleEnergyOn() || !f) return 0; const c = f.evolved && ENERGY_COSTS[f.evolved];
+    if (kind === "ult" && typeof vaultSkipOn === "function" && vaultSkipOn(f)) return 0;   // (SKIP TO THE END: js/vaultcards.js)
     if (kind !== "chance" && _cbFree2Now(f)) return 0;   // (DOUBLE TIME: its second order paid nothing)
     // THE PROS/CONS SET (2026-12-22): SHORT FUSE and FIELD RIG's ally 1 less on a Secondary, SHORT FUSE's and FIELD RIG's debts 1 more on the next,
     // EARLY BLOOM 2 less on an Ultimate; all read here, the markers spent as the cost is paid (_cbEnPay) and given back on a refund.

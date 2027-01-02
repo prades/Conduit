@@ -66,6 +66,18 @@ Two hidden rooms, one behind the Arena's rock wall and one behind overgrowth in 
 - **What buries the hole in GRAFT's garden instead: three drafts, to approve (Proposed):** **A, old scrap** the soil has taken back (sheet metal, pipes, a cog); **B, a rusted steel plate** bolted over it, one corner prised up; **C, caved in**, its own steel bars bent across the gap. Each is metal, so that DEADWEIGHT's roll, SILVERHOOD's one cut and ACCELERATOR BUG's snip (§5) fit it as they stand. (`../design/secret-rooms/bury-drafts.js`, `render-bury.js`, `bury-drafts.jpg`.)
 - **The cave as a room (in progress, on the branch `claude/friendly-thompson-w581x0`; nothing of it on main):** its own inside, `sd_banned_cave`, drawn a hundred tiles off the map, where nothing gives it away, and joined to the garden by a doorway of the map's own kind (`portal_garden_cave`, kept shut and never named until it is opened): you step into the hole, the picture goes dark a moment, you are in the cave. Its plan `../design/sewer-dungeon/trace.js` (`banned_cave`), its look `../view3d/bannedcave.js`.
 
+- **The owner's answers to that (2027-01-02, by question box; Decided):**
+  - **The cave as it stands: "Yes, build it"** (passed over: bury it deeper; more monitors).
+  - **What buries the hole: "A: old scrap"** (passed over: B, the rusted steel plate; C, caved in).
+  - **How you pick: "Normal card page":** after it talks, the three cards come up at their normal size as picking gear does; tap one, TAKE IT, the other two are gone (passed over: three buttons in its text box; one at random).
+  - **Its words:** not the agent's three lines. **"Get a literary agent to make this arc into a masterpiece".** The writer's page is `DARK-CRYSTAL-ARC.md`: it wants to be **on** again, and one line, "YOU'RE ON", means something else each time it comes back.
+- **The owner's picks from the writer's page (2027-01-02, by question box; Decided):**
+  - **The cave: "A: STAY ON":** OH. YOU'RE... ON. / WE WERE ON. / THREE CARDS GOT LOCKED UP HERE TOO. / TAKE ONE. STAY ON. (Passed over: B, THE BREAK; C, THE HOST. All three as pages of the game's own box: `../design/secret-rooms/cave-words-draft.jpg`.)
+  - **Its letters torn up:** of a picture of OH. YOU'RE... ON. caught in a fit, hardly readable: **"I like thus too"**. So a line comes in that broken, pulls itself together to be read, and tears again now and then.
+  - **Going dark: "Yes, mine goes last":** every light in the cave goes out, and for one second only your own screen, your character's face, is lit (passed over: all at once).
+  - **In the Arena's room, as it falls and asks "WE WERE ON. WERE WE... GOOD?": "Nobody answers"** (passed over: the LIGHT followers blink their lights).
+  - **The finale: "Decide later"** (passed over for now: you tell the Crystal; it comes up by itself).
+
 ## 5. How each creature gets in
 *(Since 2027-01-02 there are no roots: read "what is over the hole", §4, for "the roots" below.)*
 It costs nothing: with one of the three in your squad, **tap the crack (or the roots)** and it walks over and does it. (Passed over: 1 ROCK energy card; a level it must reach. Asked of ROCK; *read for METAL the same, the agent's.*)
@@ -80,7 +92,7 @@ It costs nothing: with one of the three in your squad, **tap the crack (or the r
 | **ACCELERATOR BUG** | **snips**: backs up to the roots and cuts them one by one with its tail prongs, like sparking scissors | a hundred tiny cuts; shocks them |
 
 ## 6. Open
-1. **The vault:** the cave's look as a room to walk, the dark crystal's lines in the text box, and how the three cards are offered (none of them stands in the cave).
+1. **The finale:** how the dark crystal comes back in it ("Decide later"; the writer's two ways, `DARK-CRYSTAL-ARC.md` scene 3).
 2. The boss's look, name, attacks and any trick of its own; what it plays by (`FACILITY-CIRCUIT.md` §4).
 3. LIGHT's three creatures: how they are designed, then an interview each; LIGHT's energy card, ward, status and way of earning energy.
 4. Whether FLUX still turns into LIGHT by conversion as well.

@@ -46,9 +46,9 @@ async function boot(store, search) {
         const T = require(path.join(ROOT, 'tools/sewerdungeon.js')); same(rd(T.OUT) === T.text(), true, 'the made map is stale: run node tools/sewerdungeon.js');
     });
     const G = await boot({});
-    check('with nothing in the address its 52 pieces are in the map (the West Entrance among them; its battle area\'s three, js/facilitymap.js UNDER_STAGE_MAP, not counted), each with hex tiles, and the map has no error', () => {
+    check('with nothing in the address its 53 pieces are in the map (the West Entrance among them, and the banned cave behind GRAFT\'s garden, 2027-01-02; its battle area\'s three, js/facilitymap.js UNDER_STAGE_MAP, not counted), each with hex tiles, and the map has no error', () => {
         const r = G.J(`({ n: _fp.F.rooms.filter(r => r.id.slice(0, 3) === 'sd_' && !r.raw.stage).length, hex: _fp.F.rooms.filter(r => r.id.slice(0, 3) === 'sd_').every(r => r.raw.hex_tiles === true), ent: _fp.F.byId.has('sd_west_entrance'), on: SEWER_DUNGEON_ON, old: OLD_SEWERS_ON, errors: facilityValidate(_fp.F).errors })`);
-        same(r.on, true, 'SEWER_DUNGEON_ON'); same(r.old, false, 'OLD_SEWERS_ON'); same(r.n, 52, 'its pieces'); same(r.ent, true, 'the West Entrance'); same(r.hex, true, 'a piece without hex tiles'); same(r.errors.join(' | '), '', 'the map\'s errors');
+        same(r.on, true, 'SEWER_DUNGEON_ON'); same(r.old, false, 'OLD_SEWERS_ON'); same(r.n, 53, 'its pieces'); same(r.ent, true, 'the West Entrance'); same(r.hex, true, 'a piece without hex tiles'); same(r.errors.join(' | '), '', 'the map\'s errors');
     });
     check('the old Sewers are gone: no room `sewers`, and nothing in the map names it (props, decor, portals, connections, stations, pickups, rubble, the relays); the subway is drawn under the arena', () => {
         const r = G.J(`(function(){ const M = FACILITY_MAP, out = []; for (const k of Object.keys(M)) if (Array.isArray(M[k])) for (const o of M[k]) { if (!o || typeof o !== 'object') continue; const n = [o.room, o.toRoom, o.via, o.under].concat(o.rooms || [], o.powers || []); if (n.includes('sewers') || (k === 'rooms' && o.id === 'sewers')) out.push(k + ':' + o.id); }
@@ -249,7 +249,7 @@ async function boot(store, search) {
     check('the view shows at the West Entrance; every piece of The Underground is built (none left to the 2D), the hex tiles laid over the floors, the water turned LOW and back, no error', () => {
         if (P === null) { console.log('       (no Chromium here: not run)'); return; }
         ok(!P.none, 'the page left no result'); same(P.threw || '', '', 'it threw'); same((P.errs || []).join(), '', 'page errors'); same(P.view, 'ready', 'the view'); same(P.lookErr, null, 'the sewer look failed');
-        same(P.showing, true, 'the view is not showing in ' + P.room); same(P.pieces, 52, 'its pieces'); same(P.unbuilt.join(), '', 'pieces not built'); ok(P.hex >= 40, 'the hex tiles laid over ' + P.hex + ' floors'); same(P.low, 'low', 'the water');
+        same(P.showing, true, 'the view is not showing in ' + P.room); same(P.pieces, 53, 'its pieces'); same(P.unbuilt.join(), '', 'pieces not built'); ok(P.hex >= 40, 'the hex tiles laid over ' + P.hex + ' floors'); same(P.low, 'low', 'the water');
     });
     check('THE CASINO, a bodega (view3d/bodega.js) and ACE\'s scoreboard over his counter (view3d/ace.js): built with no error; the table leaves him angry and his three reels turn, then land on it; YOU shows your credits', () => {
         if (P === null) { console.log('       (no Chromium here: not run)'); return; }

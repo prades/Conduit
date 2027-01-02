@@ -127,7 +127,7 @@ function build() {
     { id: 'portal_underground_subway', room: P + 'subway_exit', rect: [400, 1190, 440, 1210], arrive: [420, 1230], to: 'portal_subway_sewers', label: 'SUBWAY', kind: 'stairs_down', note: 'The stairwell door down to the subway, in the Subway Exit\'s north wall.' },
   ];
   // THE BANNED CAVE's hole (docs/SECRET-ROOMS.md §4): secret: nothing on the screen names it, and it is shut until a METAL creature has cut the roots (js/bannedcave.js; opened for good, js/facilityportals.js portalsOpen)
-  portals.push({ id: 'portal_garden_cave', room: P + 'nw_wing', rect: [450, 50, 490, 70], arrive: [470, 80], to: 'portal_cave_garden', label: '', kind: 'door', shut: true, secret: true, note: 'The hole behind the dark roots in the garden\'s north wall, between the old tree and the pond.' },
+  portals.push({ id: 'portal_garden_cave', room: P + 'nw_wing', rect: [450, 50, 490, 70], arrive: [470, 80], to: 'portal_cave_garden', label: '', kind: 'door', shut: true, secret: true, note: 'The hole behind the old scrap in the garden\'s north wall, between the old tree and the pond.' },
     { id: 'portal_cave_garden', room: P + 'banned_cave', rect: [450, 30, 490, 50], arrive: [470, 0], to: 'portal_garden_cave', label: 'GRAFT\'S GARDEN', kind: 'door', secret: true, note: 'The way back out, at the foot of the neck.' });
   decor.push({ id: P + 'arena_door', room: P + 'west_entrance', kind: 'portal_door', a: [10, 290], b: [10, 330], colour: '#c08aff', culvert: true, portal: 'portal_underground_arena' },
     { id: P + 'subway_door', room: P + 'subway_exit', kind: 'portal_door', a: [400, 1190], b: [440, 1190], colour: '#ffcc33', portal: 'portal_underground_subway' });

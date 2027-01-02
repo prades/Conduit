@@ -187,6 +187,7 @@ const VALVES = [   // (THE KIT'S PIECES, placed: the owner, 2026-11-22, of the f
   { id: 'graft_bed_c', room: 'nw_wing', kind: 'graft_bed', r: [25.5, 8.5, 28.5, 9.5], note: 'a planting bed in the middle, before the steps' },
   { id: 'graft_bed_e', room: 'nw_wing', kind: 'graft_bed', r: [31.5, 6.5, 32.5, 9.5], note: 'a planting bed on the open side' },
   // THE BANNED CAVE's pieces (docs/SECRET-ROOMS.md §4): what stands in it and is walked round; all drawn by view3d/bannedcave.js. Lopsided, with open floor between them. Where each stands is the agent's, provisional.
+  { id: 'cave_scrap', room: 'nw_wing', kind: 'cave_scrap', r: [22.5, 2.5, 24.5, 3.5], note: 'old scrap the soil has taken back, over the hole to the banned cave' },
   { id: 'cave_crystal', room: 'banned_cave', kind: 'cave_crystal', r: [18.5, -8.5, 21.5, -5.5], note: 'the dark cluster crystal, grown up through the floor; it speaks' },
   { id: 'cave_heap_n', room: 'banned_cave', kind: 'cave_heap', r: [26.5, -11.5, 29.5, -10.5], note: 'dead monitors heaped against the back wall' },
   { id: 'cave_heap_e', room: 'banned_cave', kind: 'cave_heap', r: [31.5, -7.5, 33.5, -5.5], note: 'a big dead monitor on its side and two small ones' },

@@ -242,6 +242,9 @@ const CARD_INFO_TACTIC = {
     shoulder_to_shoulder: ["It lifts all three at once when they stand in a bunch.", "All of yours stand side by side", "Enemies are about to use spread attacks"],
     house_rules:   ["Every hit, not only the next one. Element damage too.", "Their Ultimates are ready", "They can barely reach you"],
     cash_out:      ["It costs 2 and gives 3, all of its own element.", "Its Ultimate is 3 short", "Its Ultimate is ready"],
+    commercial_break: ["Their cards for this round are wasted too. Yours play on as normal.", "Their Ultimates are ready", "You have little to attack with"],
+    skip_to_the_end:  ["Your energy stays where it is. Order its Ultimate this round.", "Its Ultimate would end the fight", "It has the energy already"],
+    plot_armor:       ["Poison and burns can't finish it either.", "Your best follower is about to fall", "It still has lots of health"],
     // RESONANCE
     res_ember_forge:    ["Fire Brawlers get nothing. It is for fire Mages and Technicians, theirs too.", "You have a fire Mage or Technician", "Only they do"],
     res_static_field:   ["Over a long battle it saves 1 energy on every Secondary you play.", "You play a Secondary every round", "They use more Secondaries than you"],

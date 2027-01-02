@@ -90,7 +90,7 @@ function rlSpin(el, bet, rnd) {
 // ── THE BANNED SHELF (the owner, 2026-12-19: "Pick any, fixed price", "~100 credits", "As many as you buy", "100 like the rest"): ACE's counter sells every banned card (js/decks.js
 // tacticBanned: the casino's four; the card market's own bans when they are built) for credits, one at a time, as many as you can pay for; each goes into your collection to put in a deck
 const CASINO_SHELF = { price: 100 };
-function casinoShelf() { return typeof tacticIds === "function" && typeof tacticBanned === "function" ? tacticIds().filter(tacticBanned) : []; }
+function casinoShelf() { return typeof tacticIds === "function" && typeof tacticBanned === "function" ? tacticIds().filter(id => tacticBanned(id) && !(typeof tacticVault === "function" && tacticVault(id))) : []; }   // (not the cave's three: js/vaultcards.js)
 function casinoBuy(id) {
     if (casinoShelf().indexOf(id) < 0) return { ok: false, why: "NOT ON THE SHELF" };
     if (casinoCredits < CASINO_SHELF.price) return { ok: false, why: "NEED " + CASINO_SHELF.price + " CREDITS" };
