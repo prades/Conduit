@@ -10,7 +10,10 @@
 //                you PEDAL DOWN (js/cardburn.js), once.
 //   PROMO        three sponsors drawn at random for each fight, one follower each, their logos on its chest before you start. Every two rounds the next one: that company's cards in its deck, that company's way of playing, and one
 //                card of it straight into its hand each round. What comes next is always shown.
-// WHERE IT TAKES PLACE: today's arena, on THE BATTLE STAGE's round court. The asteroid, the beach at dusk and the stadium are decided, not built. NOT BUILT EITHER: what you win (PROMO's sponsor deal, a pack of every company), PROMO
+//   THE PLACES   the arena's lamps are projectors (the owner: "It will take place in the arena, and it turns into a floating asteroid, a beach at dusk, and a stadium", the stadium a field of barley since): each match in a place of its
+//                own, a look only. "CHANGE: between matches": you stand there, the lamps flare, the old place breaks into light and the new one draws itself in around you; then the next one comes in. Walk off the court and the arena is
+//                the arena again; walk back and the place is back. view3d/arenaplaces.js, view3d/placechange.js.
+// NOT BUILT: what you win (PROMO's sponsor deal, a pack of every company), PROMO
 // outside the Card Shop, the rematches, the robots dropping DOUBLE EIGHT's cards, the Expert.
 // Its opponents are CIRCUIT.guests (js/circuit.js circuitDef): they go through the Circuit's own challenge and battle. Saved: questState("tourney"). Hooks: js/circuit.js, js/circuitcards.js, js/cardbattle.js, js/blaze.js, js/story.js,
 // js/results.js, js/battleui.js. Their bodies: view3d/robot.js (TOASTY), view3d/blazebot.js, view3d/promobot.js.
@@ -24,6 +27,8 @@ const TOURNEY = {
     redline: { burn: 3, each: 0.2 },                     // BLAZE: cards burned a round; how much harder his side hits that round for each
     sponsor: { rounds: 2, energy: 4 },                   // PROMO: rounds a sponsor; energy cards of each follower's element in its deck
     col: "#ffce5e",
+    places: true,              // the arena turns into TOURNEY_PLACES, one a match (a place's name: that one in all three, to look at it; anything else: the arena as it is)
+    change: { swap: 66, end: 150, quick: 18, quickEnd: 52, edge: 0.15, back: 0.7 },   // (frames: when one place goes and the next is there; when the change is over; the same as you walk off or back. edge: tiles past the court that are off it; back: this far inside, you are on it again)
     lines: {
         open: "The doors are OPEN! THE BEGINNER TOURNAMENT, in the arena. Bring three followers!",
         picked: "I picked the music! And the doors are OPEN: THE BEGINNER TOURNAMENT, in the arena. Bring three followers!",        // (a game whose four WINs were up before this was built)
@@ -51,7 +56,7 @@ const TOURNEY = {
         { who: "b", text: "Don't make it weird. I'm still faster than you.", mad: 0.3 }],
     gives: "pedal_down",
 };
-const TOURNEY_IDS = ["tourney_toasty", "tourney_blaze", "promo"];
+const TOURNEY_IDS = ["tourney_toasty", "tourney_blaze", "promo"], TOURNEY_PLACES = ["asteroid", "beach", "barley"];   // (each match's own)
 CIRCUIT.guests = [
     { id: "tourney_toasty", as: "carrier_fire", tourney: 1, style: "fire", name: "TOASTY", forms: ["quillstone", "embercowl", "thermite"], level: 6, dice: 1 },
     { id: "tourney_blaze", as: "blaze", tourney: 2, style: "fire", play: "blaze", title: "YOUR RIVAL", col: "#ff6a2a", name: "BLAZE", forms: ["electroskink", "embercowl", "thermite"], level: 7, dice: 2 },
@@ -115,7 +120,7 @@ if (typeof CIRCUIT_TALK !== "undefined") Object.assign(CIRCUIT_TALK.lines, {
         cards: { hold_the_line: "HOLD THE LINE. The next hit on each of mine does nothing. Terms apply." },
     },
 });
-const _tn = { F: null, t: 0, quiet: 0, here: false, asked: false, called: 0, hush: false, out: null, bye: null, boot: null, next: 0, say: null };   // (out: who is on the floor; bye: one whose match is over, there till it has had its say)
+const _tn = { F: null, t: 0, quiet: 0, here: false, asked: false, called: 0, hush: false, out: null, bye: null, boot: null, next: 0, say: null, turned: 0, full: 0, more: 0, place: null, change: null };   // (turned: the match the arena has been turned for; place: what it is now; change: { from, to, f0, full } while it turns. out: who is on the floor; bye: one whose match is over, there till it has had its say)
 function _tnF() { return typeof frame !== "undefined" ? frame : 0; }
 function tourneyState() { return questState("tourney"); }
 function tourneyOn() { return typeof storyOn === "function" && storyOn() && typeof _bzPlace === "function" && !!_bzPlace(); }
@@ -127,7 +132,7 @@ function tourneyRobot(n) { const id = TOURNEY_IDS[n - 1]; return _ci.robots.find
 function tourneySquad() { return typeof _fmnSquad === "function" ? _fmnSquad().length : 0; }
 function _tnHere(d) { const B = _bzPlace(); return !!B && Math.hypot(player.x - B[0], player.y - B[1]) <= (d || B[2] + TOURNEY.step); }
 function _tnSave() { if (typeof facilitySaveWrite === "function") facilitySaveWrite(); }
-function tourneyReset() { Object.assign(_tn, { F: null, t: 0, quiet: 0, here: false, asked: false, called: 0, hush: false, out: null, bye: null, boot: null, next: 0, say: null }); }
+function tourneyReset() { Object.assign(_tn, { F: null, t: 0, quiet: 0, here: false, asked: false, called: 0, hush: false, out: null, bye: null, boot: null, next: 0, say: null, turned: 0, full: 0, more: 0, place: null, change: null }); }
 
 // ── THE OPPONENTS ON THE FLOOR ── (js/circuit.js circuitPlace: made with the others, out of sight)
 function tourneyPlace() {
@@ -160,7 +165,7 @@ function _tnThere(r) {   // it stands at its place
 // ── WHAT IS SAID ──
 function _tnSay(text, o) { _tn.quiet = 0; return dialogueSay("crystal", text, Object.assign({ key: "tourney:" + String([].concat(text)[0]).slice(0, 24), group: "tourney" }, o || {})); }
 function _tnBusy() { return _bzBusy() || (typeof resultsOn === "function" && resultsOn()) || (typeof newCardsWaiting === "function" && newCardsWaiting()); }   // (PEDAL DOWN shown before the Crystal goes on)
-function tourneyEnter() { const Q = tourneyState(); if (!tourneyReady() || Q.at || tourneySquad() < TOURNEY.squad) return false; Q.at = 1; Q.tries = (Q.tries | 0) + 1; Q.spons = ""; _tn.called = 0; _tn.hush = false; _tn.quiet = 0; if (_tn.bye) _tnOut(); dialogueDismiss("tourney:ask"); _tnSave(); return true; }
+function tourneyEnter() { const Q = tourneyState(); if (!tourneyReady() || Q.at || tourneySquad() < TOURNEY.squad) return false; Q.at = 1; Q.tries = (Q.tries | 0) + 1; Q.spons = ""; _tn.called = _tn.more = _tn.turned = 0; _tn.hush = false; _tn.quiet = 0; if (_tn.bye) _tnOut(); dialogueDismiss("tourney:ask"); _tnSave(); return true; }
 function tourneyTold(said) { const Q = tourneyState(); if (Q.toldAt) return null; Q.toldAt = _stNow(); return said ? TOURNEY.lines.open : TOURNEY.lines.picked; }   // (js/story.js, with the fourth WIN's line; else here)
 function _tnAskIn() {
     const Q = tourneyState(), L = TOURNEY.lines, n = tourneySquad(); _tn.asked = true; if (n < TOURNEY.squad) { _tnSay(L.few(n)); return; }
@@ -175,7 +180,7 @@ function tourneyTap(r) { if (!r || r.in || _lgBusy()) return false; _tn.hush = f
 // ── HOW A MATCH ENDED ── (js/circuit.js circuitTick, after its own line)
 function tourneyWon(r) {
     const Q = tourneyState(), n = r.def.tourney; Q["beat" + n] = (Q["beat" + n] | 0) + 1; Q.best = Math.max(Q.best | 0, n); if (typeof resultsWon === "function") resultsWon(r, { shards: 0, stage: 0 }, {});
-    _tn.called = 0; _tn.hush = false; _tn.quiet = 0; Q.spons = "";
+    _tn.called = _tn.more = 0; _tn.hush = false; _tn.quiet = 0; Q.spons = "";
     if (n === 2 && typeof blazeView === "function" && blazeView()) { const V = _bz.v; V.x = r.homeX; V.y = r.homeY; _bz.mode = "stand"; _tn.boot = { i: -1, t: _tnF(), key: null, give: false }; if (!Q.card && typeof tacticAdd === "function" && typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[TOURNEY.gives] && tacticAdd(TOURNEY.gives, 1)) { Q.card = 1; _tn.boot.give = true; } }   // (yours at once, whatever becomes of the scene)
     if (n < 3) Q.at = n + 1; else { Q.at = 0; Q.wins = (Q.wins | 0) + 1; if (!Q.wonAt) Q.wonAt = _stNow(); _tn.asked = true; r.awake = 1; _tnSay(TOURNEY.lines.won, { key: "tourney:won" }); }   // (PROMO wakes up: view3d/promobot.js)
     _tnBye(r);
@@ -197,7 +202,7 @@ function _tnBootEnd() { const S = _tn.boot; if (!S) return; _tn.boot = null; dia
 // ── EACH FRAME ── (js/facilitytutorial.js facilityTutorialTick, before BLAZE's)
 function tourneyTick() {
     if (typeof dialogueSay !== "function" || typeof player === "undefined" || !player || !tourneyOn() || !_ci.placed) return; const Q = tourneyState(), f = _tnF(), L = TOURNEY.lines;
-    if (_tn.boot) { _tnBoot(f); if (_tn.boot) return; }
+    _tnPlaceTick(f); if (_tn.boot) { _tnBoot(f); if (_tn.boot) return; }
     if (_ci.active || _lgBusy()) { _tn.quiet = 0; return; }
     const here = _tnHere(), r = Q.at ? tourneyRobot(Q.at) : null; if (here !== _tn.here) { _tn.here = here; if (!here) { _tn.asked = false; _tn.hush = false; dialogueDismiss("tourney:ask"); } }
     if (_tn.out && !_tnHere(TOURNEY.gone)) _tnOut();   // (you have walked off: it waits somewhere else)
@@ -207,7 +212,11 @@ function tourneyTick() {
     if (!here || !tourneyReady()) return;
     if (!Q.at) { if (!_tn.asked) _tnAskIn(); return; }
     if (tourneySquad() < TOURNEY.squad) { if (!_tn.asked) { _tn.asked = true; _tnSay(L.few(tourneySquad())); } return; }   // (one sent away in the middle of it)
-    if (!_tn.out) { if (_tn.called !== Q.at) { _tn.called = Q.at; if (Q.at === 3) tourneySponsorsRoll(); _tnSay(Q.at > 1 && Q.best >= Q.at - 1 && L.next[Q.at - 1] ? [L.next[Q.at - 1], L.call[Q.at - 1]] : L.call[Q.at - 1], { key: "tourney:call" + Q.at }); return; } _tnIn(r); return; }
+    if (!_tn.out) {   // ("One down! Who's next? Stay right there.", the arena turns round you, then the call, then it comes in)
+        if (_tn.called !== Q.at) {
+            if (_tn.more !== Q.at) { _tn.more = Q.at; if (Q.at > 1 && Q.best >= Q.at - 1 && L.next[Q.at - 1]) { _tnSay(L.next[Q.at - 1], { key: "tourney:next" + Q.at }); return; } }
+            if (_tnTurn(Q.at)) return; _tn.called = Q.at; if (Q.at === 3) tourneySponsorsRoll(); _tnSay(L.call[Q.at - 1], { key: "tourney:call" + Q.at }); return; }
+        _tnIn(r); return; }
     if (there && !_tn.hush && Math.hypot(player.x - _tn.out.x, player.y - _tn.out.y) <= TOURNEY.reach) _tnAskFight(_tn.out);
 }
 
@@ -267,8 +276,25 @@ function tourneySponsorCard(R) {   // and, its draw made, one card of its sponso
     const id = R.tc.pool.splice(i, 1)[0]; let n = -1; for (let j = 0; j < P.length; j++) if (P[j] === "t" && ++n === i) { P.splice(j, 1); break; } R.tc.hand.push(id); return id;
 }
 // THE PLACE THE ARENA HAS TURNED INTO for the match on now (the owner, 2027-01-02: TOASTY on a floating asteroid, BLAZE on a beach at dusk, PROMO in a field of barley; "only a look"): view3d/arenaplaces.js, js/battlestage.js
-// (places: true, each its own; a place's name, that one whoever you fight, to look at it; NOT SWITCHED ON till the change between them is built)
-function tourneyScene() { const A = TOURNEY.places && typeof _ci !== "undefined" ? _ci.active : null, i = A && A.r ? TOURNEY_IDS.indexOf(A.r.id) : -1; return i < 0 ? null : TOURNEY.places === true ? ["asteroid", "beach", "barley"][i] : TOURNEY.places; }
+// (places: true, each its own; a place's name, that one whoever you fight, to look at it)
+function tourneyPlaceOf(n) { return !TOURNEY.places || !(n > 0) ? null : TOURNEY.places === true ? TOURNEY_PLACES[n - 1] || null : TOURNEY.places; }   // (match n's)
+function tourneyScene() { const A = typeof _ci !== "undefined" ? _ci.active : null; return A && A.r ? tourneyPlaceOf(TOURNEY_IDS.indexOf(A.r.id) + 1) : null; }
+// THE ARENA ITSELF, turned, while you stand in it (the 3D view draws it: view3d/gameview.js arenaPlace): the place of the match the lamps were last turned for, while the tournament goes on (the last one till you leave, PROMO awake)
+function _tnPlaceTick(f) {
+    const B = _bzPlace(), C = TOURNEY.change, c = _tn.change; if (c && (f - c.f0 >= (c.full ? C.end : C.quickEnd) || f < c.f0)) _tn.change = null; if (!B || _tn.change || _lgBusy()) return;
+    const d = Math.hypot(player.x - B[0], player.y - B[1]), on = d <= B[2] + (_tn.place ? C.edge : -C.back), n = tourneyState().at | 0; if (on && n && _tn.called === n && _tn.turned !== n) _tn.turned = _tn.full = n;   /* (you were at the edge when it was called) */
+    const to = on && (n || (_tn.bye && _tn.bye.awake)) ? tourneyPlaceOf(_tn.turned) : null;
+    if (to !== _tn.place) { _tn.change = { from: _tn.place, to, f0: f, full: _tn.full === _tn.turned && !!to }; _tn.place = to; _tn.full = 0; }
+}
+function _tnTurn(n) {   // the lamps turned for match n: true while it is still going on
+    if (!tourneyPlaceOf(n)) return false; if (_tn.turned !== n) { const B = _bzPlace(); if (Math.hypot(player.x - B[0], player.y - B[1]) > B[2] - TOURNEY.change.back) return false; _tn.turned = _tn.full = n; return true; }   // (you are at the edge: it turns once you are on the court, and nobody waits for it)
+    return !!_tn.change;
+}
+function tourneyView() {   // for the 3D view, or null
+    if (!_tn.place && !_tn.change) return null; const B = _bzPlace(), H = battleStageHexes(); if (!B || !H) return null; const c = _tn.change, C = TOURNEY.change;
+    if (!_tn.lamps || _tn.lampsOf !== _fp.F) { _tn.lampsOf = _fp.F; _tn.lamps = (_fp.F.solids || []).filter(s => s && s.mast).map(s => s.at ? [s.at[0], s.at[1]] : [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2]).filter(p => Math.hypot(p[0] - B[0], p[1] - B[1]) < B[2] + 8); }
+    return { place: _tn.place, at: [B[0], B[1]], r: B[2], cells: H.cells, centre: H.centre, lamps: _tn.lamps, change: c ? { from: c.from, to: c.to, full: c.full, t: _tnF() - c.f0, swap: c.full ? C.swap : C.quick, end: c.full ? C.end : C.quickEnd } : null };
+}
 // what the battle's screen says of it on the robot's tile (js/battleui.js): { text, col, logos, now }, or null
 function tourneyTile(I) {
     const R = typeof _cb !== "undefined" ? _cb.rob : null; if (!R || !I || I.id !== R.id) return null;

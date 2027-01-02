@@ -31734,6 +31734,8 @@ const VIEW3D_GAME = (0, eval)(`({
   get holdemCam() { return typeof heCam === "function" ? heCam() : null; },   // THE HOLD'EM TABLE (js/holdem.js): the map camera zoomed into the casino table, cardBattleCam's shape, or null on the map as usual
   get holdem() { return typeof heViewState === "function" ? heViewState() : null; },   // THE HOLD'EM TABLE in the world: the shadow balls and the cards on the map table's felt (view3d/gameview.js holdemTick)
   get snare() { return typeof snareView === "function" ? snareView() : null; },   // SNARE (js/snare.js snareView; view3d/snarebot.js, view3d/beachstage.js)
+  get tourney() { return typeof tourneyView === "function" ? tourneyView() : null; },   // (THE BEGINNER TOURNAMENT: the arena turned into a place while you stand in it, and the change from one to the next, js/tournament.js)
+  get placeAway() { return typeof battlePlaceAway === "function" ? battlePlaceAway() : 0; },   // (the way a battle's camera looks in a place)
   get stageNext() { return typeof battleStageNext === "function" ? battleStageNext() : null; },   // (the place the next battle will be fought in, made ahead)
   get stage() { return typeof battleStageView === "function" ? battleStageView() : null; }, get stageWatch() { return typeof battleStageWatch === "function" ? battleStageWatch() : null; }, get stageRoom() { return typeof BATTLE_STAGE !== "undefined" ? BATTLE_STAGE.room : 'battle_stage'; },   // THE BATTLE STAGE (js/battlestage.js): its look and furniture while a battle is on it, or null
   solidOpen(id) { const F = typeof _fp !== "undefined" && _fp ? _fp.F : null; if (!F || !F.solids) return false; if (this._solF !== F) { this._solF = F; this._sol = new Map(F.solids.map(q => [q.id, q])); } const s = this._sol.get(id); return !!(s && s.open); },   // A SOLID TAKEN OFF ITS TILE (js/facilityplay.js facilitySolidSet): a flask that went off, till it comes back (view3d/gameview.js hazardSync)
@@ -55796,20 +55798,21 @@ function view3dBlaze(T) {
     }
     return { holder, moving, tick, ride, parts: { sl: steers[0], sr: steers[1], wl: rolls[1][0], wr: rolls[3][0], whip } };
 }
-function view3dBlazeTrail(T, floor) {
+function view3dBlazeTrail(T, floor, sea) {
+    sea = sea || (() => 0);
     const o = new T.Group(), pool = (g, m, cap, order) => { const q = new T.InstancedMesh(g, m, cap); q.setColorAt(0, new T.Color(1, 1, 1)); q.count = 0; q.frustumCulled = true; g.boundingSphere = new T.Sphere(); q.castShadow = q.receiveShadow = false; q.userData.noInk = true; q.layers.set(2); q.renderOrder = order; o.add(q); return q; };
     const flat = new T.PlaneGeometry(1, 1);
     flat.rotateX(-Math.PI / 2);
     const marks = pool(flat, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, toneMapped: false, fog: false, blending: T.MultiplyBlending, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 160, 2);
     const puffs = pool(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72, depthWrite: false, toneMapped: false }), 90, 15), m4 = new T.Matrix4(), q4 = new T.Quaternion(), up = new T.Vector3(0, 1, 0), p = new T.Vector3(), s = new T.Vector3(), c = new T.Color();
-    const DUST = new T.Color('#b9946a').convertSRGBToLinear(), SMOKE = new T.Color('#c9cdd2').convertSRGBToLinear();
+    const DUST = new T.Color('#b9946a').convertSRGBToLinear(), SMOKE = new T.Color('#c9cdd2').convertSRGBToLinear(), SPRAY = new T.Color('#eef6ff').convertSRGBToLinear();
     const round = (q, x0, x1, z0, z1, y0, y1) => { const S = q.geometry.boundingSphere; S.center.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); S.radius = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + 1; }, B = [0, 0, 0, 0, 0, 0], none = () => { B[0] = B[2] = B[4] = 1e9; B[1] = B[3] = B[5] = -1e9; }, add = () => { B[0] = Math.min(B[0], p.x); B[1] = Math.max(B[1], p.x); B[2] = Math.min(B[2], p.z); B[3] = Math.max(B[3], p.z); B[4] = Math.min(B[4], p.y); B[5] = Math.max(B[5], p.y); };
     return { o, tick(f, V) {
             let n = 0;
             none();
             for (const m of V.marks) {
                 const a = (f - m.t) / V.markLife;
-                if (a < 0 || a >= 1 || n >= 160)
+                if (a < 0 || a >= 1 || n >= 160 || sea(m.x, m.y) > 0.1)
                     continue;
                 const d = 0.42 + 0.58 * a * a;
                 q4.setFromAxisAngle(up, Math.atan2(Math.cos(m.dir), Math.sin(m.dir)));
@@ -55831,10 +55834,10 @@ function view3dBlazeTrail(T, floor) {
                 const a = (f - u.t) / u.life;
                 if (a < 0 || a >= 1 || n >= 90)
                     continue;
-                const k = u.s * (0.35 + 0.9 * Math.min(1, a * 3)) * (1 - a * a);
+                const wet = sea(u.x, u.y) > 0.25, k = u.s * (wet ? 1.25 : 1) * (0.35 + 0.9 * Math.min(1, a * 3)) * (1 - a * a);
                 q4.setFromAxisAngle(up, u.r + a * 1.4);
-                puffs.setMatrixAt(n, m4.compose(p.set(u.x + u.vx * a, floor(u.x, u.y) + 0.06 + k * 0.4 + a * u.up, u.y + u.vy * a), q4, s.set(k, k, k)));
-                puffs.setColorAt(n, c.copy(u.dust ? DUST : SMOKE).multiplyScalar(0.72 + 0.28 * u.g));
+                puffs.setMatrixAt(n, m4.compose(p.set(u.x + u.vx * a, floor(u.x, u.y) + 0.06 + k * 0.4 + (wet ? 4.4 * a * (1 - a) * (0.25 + u.up) + 0.12 : a * u.up), u.y + u.vy * a), q4, s.set(k, k, k)));
+                puffs.setColorAt(n, c.copy(wet ? SPRAY : u.dust ? DUST : SMOKE).multiplyScalar(0.72 + 0.28 * u.g));
                 add();
                 n++;
             }
@@ -56371,7 +56374,7 @@ function view3dBeach(T, o) {
         let s = seed * 7919 + 7;
         const R = () => (s = (s * 16807) % 2147483647) / 2147483647, L = [], c0 = lin('#8e7f86'), c1 = lin('#5d5462'), c2 = lin('#c5a79a');
         for (const [x, z, r, h] of [[0, 0, 0.36, 0.78], [0.27, 0.16, 0.2, 0.66], [-0.25, 0.2, 0.16, 0.6]]) {
-            const G = new T.IcosahedronGeometry(r, 1).toNonIndexed(), P = G.attributes.position;
+            const G = new T.IcosahedronGeometry(r, 1), P = G.attributes.position;
             for (let i = 0; i < P.count; i++) {
                 const X = P.getX(i), Y = P.getY(i), Z = P.getZ(i), k = 0.8 + 0.42 * hash(Math.round(X * 40) + seed, Math.round(Y * 40) * 3 + Math.round(Z * 40));
                 P.setXYZ(i, X * k * 1.12, Math.max(-0.05, Y * k * h * 1.5 + r * 0.42), Z * k);
@@ -56634,11 +56637,15 @@ function view3dPlace(T, id, o) {
             lit(geo(P, C), std({ flatShading: true }));
         }
         hexes('#3a3052', 0.6, '#2b2244', 0.85);
-        {
-            const G = new T.PlaneGeometry(120, 120);
-            G.rotateX(-PI / 2);
-            G.translate(0, -16, -14);
-            const m = new T.Mesh(G, new T.ShaderMaterial({ uniforms: U, side: T.DoubleSide, vertexShader: 'varying vec2 vP; void main() { vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float t; varying vec2 vP;\n' + NOISE + `
+        for (const wall of [false, true]) {
+            const G = wall ? new T.CylinderGeometry(30, 30, 44, 40, 1, true, PI * 0.42, PI * 1.16) : new T.PlaneGeometry(120, 120);
+            if (wall)
+                G.translate(0, 5, 0);
+            else {
+                G.rotateX(-PI / 2);
+                G.translate(0, -16, -14);
+            }
+            const m = new T.Mesh(G, new T.ShaderMaterial({ uniforms: U, side: wall ? T.BackSide : T.DoubleSide, vertexShader: 'varying vec2 vP; void main() { vP = ' + (wall ? 'vec2(uv.x * 109.0, position.y)' : 'position.xz') + '; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float t; varying vec2 vP;\n' + NOISE + `
       float star(vec2 p, float s, float k) { vec2 q = p * s, i = floor(q), f = fract(q) - 0.5; float h = fract(sin(dot(i, vec2(41.3, 289.1))) * 43758.5453); if (h < k) return 0.0; vec2 c = vec2(fract(h * 91.7), fract(h * 47.3)) * 0.6 - 0.3; float d = length(f - c), tw = 0.72 + 0.28 * sin(t * (1.0 + 2.0 * fract(h * 13.0)) + h * 40.0), r = 0.05 + 0.1 * fract(h * 7.7); return tw * (smoothstep(r, r * 0.4, d) + 0.5 * smoothstep(0.34, 0.0, abs(f.x - c.x) * 9.0 + abs(f.y - c.y)) * step(0.985, h) + 0.5 * smoothstep(0.34, 0.0, abs(f.y - c.y) * 9.0 + abs(f.x - c.x)) * step(0.985, h)); }
       void main() { float a = n2(vP * 0.07 + 3.0) * 0.6 + n2(vP * 0.17 + 7.0) * 0.28 + n2(vP * 0.4) * 0.12, b = n2(vP * 0.05 + 21.0) * 0.7 + n2(vP * 0.21 + 2.0) * 0.3; vec3 c = vec3(0.035, 0.03, 0.10); c = mix(c, vec3(0.22, 0.10, 0.42), smoothstep(0.42, 0.78, a)); c = mix(c, vec3(0.07, 0.30, 0.46), 0.8 * smoothstep(0.52, 0.82, b)); c += vec3(0.5, 0.2, 0.42) * 0.55 * smoothstep(0.62, 0.9, a * 0.6 + b * 0.4);
         c += vec3(1.0, 0.97, 0.9) * star(vP, 1.1, 0.86) + vec3(0.75, 0.85, 1.0) * 0.7 * star(vP + 17.0, 2.3, 0.84) + vec3(0.9, 0.8, 1.0) * 0.4 * star(vP + 41.0, 4.4, 0.8); gl_FragColor = vec4(c, 1.0); }` }));
@@ -57153,6 +57160,82 @@ function view3dPlace(T, id, o) {
     }
     return { g, eye(x, z, low) { const l = Math.hypot(x, z) || 1; U.low.value.set(x / l, z / l, low); }, tick(s) { U.t.value = s; for (const f of ticks)
             f(s); } };
+}
+;
+/* view3d/placechange.js */
+const PLACECHANGE = { rings: 13, size: 0.585, lampUp: 3.35, spot: 1.5, gold: '#ffcf7a', white: '#fff8e6' };
+function view3dPlaceChange(T, o) {
+    const C = PLACECHANGE, g = new T.Group(), lin = h => new T.Color(h).convertSRGBToLinear(), cl = (v, a, b) => Math.max(a, Math.min(b, v)), sm = v => { const k = cl(v, 0, 1); return k * k * (3 - 2 * k); }, hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+    const cells = [];
+    for (let q = -C.rings; q <= C.rings; q++)
+        for (let s = -C.rings; s <= C.rings; s++) {
+            if (Math.abs(q + s) > C.rings)
+                continue;
+            const x = q + s / 2, z = s * Math.sqrt(3) / 2;
+            cells.push({ x, z, d: Math.hypot(x, z) / C.rings, j: hash(q, s), y: o.lift(o.at[0] + x, o.at[1] + z), e: 0 });
+        }
+    const y0 = o.lift(o.at[0], o.at[1]);
+    for (const c of cells)
+        c.y -= y0;
+    const own = m => { m.userData.noInk = true; m.layers.set(2); m.castShadow = m.receiveShadow = false; m.frustumCulled = false; g.add(m); return m; };
+    const H = new T.CylinderGeometry(C.size, C.size, 0.05, 6, 1);
+    H.translate(0, 0.025, 0);
+    const tiles = own(new T.InstancedMesh(H, new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), cells.length));
+    const gold = lin(C.gold), white = lin(C.white), col = new T.Color(), m4 = new T.Matrix4();
+    for (let i = 0; i < cells.length; i++)
+        tiles.setColorAt(i, white);
+    const P = [], K = [], N = 14;
+    for (const [lx, lz] of o.lamps) {
+        const a = [lx - o.at[0], o.lift(lx, lz) - y0 + C.lampUp, lz - o.at[1]], L = Math.hypot(a[0], a[2]) || 1, u = [-a[2] / L, a[0] / L], pt = (k, far) => { const b = k / N * 2 * Math.PI, r = far ? C.spot : 0.24, cx = far ? a[0] * 0.12 : a[0], cz = far ? a[2] * 0.12 : a[2]; return far ? [cx + Math.cos(b) * r, 0.04, cz + Math.sin(b) * r] : [cx + u[0] * Math.cos(b) * r, a[1] + Math.sin(b) * r, cz + u[1] * Math.cos(b) * r]; };
+        for (let k = 0; k < N; k++) {
+            const q = [pt(k, 0), pt(k + 1, 0), pt(k + 1, 1), pt(k, 1)], w = [0.9, 0.9, 0.03, 0.03];
+            for (const i of [0, 1, 2, 0, 2, 3]) {
+                P.push(...q[i]);
+                K.push(gold.r * w[i], gold.g * w[i], gold.b * w[i]);
+            }
+        }
+    }
+    const BG = new T.BufferGeometry();
+    BG.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+    BG.setAttribute('color', new T.Float32BufferAttribute(K, 3));
+    const beamM = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false }), beams = own(new T.Mesh(BG, beamM));
+    beams.renderOrder = 6;
+    const FG = new T.BufferGeometry();
+    FG.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+    const fU = { k: { value: 0 }, c: { value: white.clone() } };
+    const flash = new T.Mesh(FG, new T.ShaderMaterial({ uniforms: fU, transparent: true, depthTest: false, depthWrite: false, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: 'uniform float k; uniform vec3 c; void main() { gl_FragColor = vec4(c, k); }' }));
+    flash.userData.noInk = true;
+    flash.layers.set(2);
+    flash.frustumCulled = false;
+    flash.renderOrder = 999;
+    const off = () => { g.visible = flash.visible = false; };
+    off();
+    return { g, flash, off, cells, tiles, beams,
+        step(c) {
+            const t = c.t, S = c.swap, E = c.end, up = c.full ? 16 : 7, over = E - S;
+            g.visible = true;
+            flash.visible = true;
+            let n = 0;
+            for (let i = 0; i < cells.length; i++) {
+                const q = cells[i], a = cl((t - (c.full ? 14 : 0) - (q.d * 0.82 + q.j * 0.18) * (S - up - (c.full ? 14 : 0))) / up, 0, 1), b = t < S ? 0 : cl((t - S - (q.d * 0.8 + q.j * 0.2) * over * 0.62) / (over * 0.36), 0, 1), s = t < S ? sm(a) * (1 + 0.16 * Math.sin(a * Math.PI)) : 1 - b * b;
+                q.e = s;
+                if (s > 0.01)
+                    n++;
+                const y = (t < S ? q.y + 0.03 + 0.16 * Math.sin(a * Math.PI) : 0.04 + b * b * (1.1 + 1.3 * q.j));
+                m4.makeScale(s > 0.01 ? s : 0, s > 0.01 ? 1 : 0, s > 0.01 ? s : 0).setPosition(q.x, y, q.z);
+                tiles.setMatrixAt(i, m4);
+                const w = t < S ? a : 1 - b * 0.75;
+                col.copy(gold).lerp(white, sm(w) * (0.72 + 0.28 * q.j));
+                tiles.setColorAt(i, col);
+            }
+            tiles.instanceMatrix.needsUpdate = true;
+            tiles.instanceColor.needsUpdate = true;
+            tiles.visible = n > 0;
+            beams.visible = !!c.full && t < S && P.length > 0;
+            beamM.opacity = c.full ? 0.34 * sm(t / 16) * (0.86 + 0.14 * Math.sin(t * 0.9)) : 0;
+            fU.k.value = c.full ? (t < S ? 0.9 * Math.pow(cl((t - S + 16) / 16, 0, 1), 1.6) : 0.9 * Math.pow(1 - cl((t - S) / 26, 0, 1), 1.5)) : 0.55 * Math.pow(1 - cl(Math.abs(t - S) / 9, 0, 1), 1.4);
+            flash.visible = fU.k.value > 0.004;
+        } };
 }
 ;
 /* view3d/hulamesh.js */
@@ -62964,7 +63047,7 @@ const GAMEVIEW = (function () {
         return null;
     } return p.i; }
     function placeMake(P, c, cells) {
-        const dusk = P.id === 'beach', a = P.away - (dusk ? BEACH.side : 0), nx = Math.cos(a), nz = Math.sin(a), turn = Math.atan2(-nx, -nz), key = P.id + '|' + turn.toFixed(2);
+        const dusk = P.id === 'beach', a = P.away - (dusk ? BEACH.side : 0), nx = Math.cos(a), nz = Math.sin(a), turn = Math.atan2(-nx, -nz), key = P.id + '|' + ((turn % (Math.PI / 3) + Math.PI / 3 + 0.005) % (Math.PI / 3)).toFixed(1);
         let N = PLACE.all.get(key);
         if (!N) {
             const o = { toon: q => toonify(q, look.grad, { sat: 1.0 }), tag: tagInk, lit: lightPatch, look: [Math.cos(P.away), Math.sin(P.away)], turn, logo: placeLogo, hexes: cells.map(h => [h[0] - c[0], h[1] - c[1]]) };
@@ -62985,20 +63068,14 @@ const GAMEVIEW = (function () {
         }
         return { N, dusk, a, turn };
     }
-    function stagePlace(S) {
-        const P = S && S.place;
-        if (PLACE.now) {
-            PLACE.now.g.visible = false;
-            if (PLACE.now.beach)
-                PLACE.now.beach.g.visible = PLACE.now.beach.world.visible = false;
-            PLACE.now = null;
-            PLACE.id = null;
-            if (!STAGE.sunk)
-                world.g.visible = true;
-        }
-        if (!P)
-            return;
-        const M = placeMake(P, S.centre, S.cells), N = M.N, c = S.centre, y0 = GM.liftPx(c[0], c[1]) / UPX, dusk = M.dusk, a = M.a, turn = M.turn;
+    function placeHide() { if (!PLACE.now)
+        return; PLACE.now.g.visible = false; if (PLACE.now.beach)
+        PLACE.now.beach.g.visible = PLACE.now.beach.world.visible = false; PLACE.now = null; PLACE.id = null; PLACE.out = 0; if (!STAGE.sunk)
+        world.g.visible = true; }
+    function stagePlace(S) { const P = S && S.place; placeHide(); if (P)
+        placeShow(P, S.centre, S.cells, S.centre); }
+    function placeShow(P, c, cells, c0) {
+        const M = placeMake(P, c0, cells), N = M.N, y0 = GM.liftPx(c[0], c[1]) / UPX, dusk = M.dusk, a = M.a, turn = M.turn;
         N.g.position.set(c[0], y0, c[1]);
         N.g.rotation.y = turn;
         N.g.visible = true;
@@ -63017,6 +63094,64 @@ const GAMEVIEW = (function () {
         PLACE.turn = turn;
         const e = (dusk ? 30 : 52) * Math.PI / 180, q = a + (dusk ? 0 : P.id === 'ruins' ? 2.45 : 0.9);
         PLACE.sun = [Math.cos(q) * Math.cos(e) * 22, Math.sin(e) * 22, Math.sin(q) * Math.cos(e) * 22];
+    }
+    const TURNED = { fx: null, key: '', on: false };
+    function arenaPlace(f0) {
+        const V = !STAGE.broke && !GM.stage ? GM.tourney : null;
+        if (!V) {
+            if (TURNED.on) {
+                TURNED.on = false;
+                if (TURNED.fx)
+                    TURNED.fx.off();
+                if (!GM.stage)
+                    placeHide();
+            }
+            return;
+        }
+        try {
+            TURNED.on = true;
+            const c = V.change, id = c && c.t < c.swap ? c.from : V.place, look0 = Math.PI / 4 - yaw + Math.PI, base = GM.placeAway, k = Math.round((look0 - base) / (Math.PI / 3)), away = base + k * Math.PI / 3, key = id ? id + '|' + (((k % 6) + 6) % 6) : '';
+            if (!id) {
+                if (PLACE.now)
+                    placeHide();
+            }
+            else if (TURNED.key !== key || !PLACE.now || PLACE.at !== TURNED.at) {
+                placeHide();
+                placeShow({ id, away }, TURNED.at = [V.at[0], V.at[1]], V.cells, V.centre);
+                PLACE.at = TURNED.at;
+                PLACE.out = V.r + 2;
+            }
+            TURNED.key = key;
+            if (c) {
+                if (!TURNED.fx) {
+                    const F = TURNED.fx = view3dPlaceChange(T, { lamps: V.lamps, at: V.at, lift: (x, y) => GM.liftPx(x, y) / UPX });
+                    F.g.position.set(V.at[0], GM.liftPx(V.at[0], V.at[1]) / UPX, V.at[1]);
+                    scene.add(F.g, F.flash);
+                    if (LOW)
+                        LOW.wrap(F.g);
+                }
+                TURNED.fx.step(c);
+                if (c.to && c.t < c.swap && !TURNED.made) {
+                    TURNED.made = c.to;
+                    const m = placeMake({ id: c.to, away }, V.centre, V.cells).N;
+                    if (m !== PLACE.now) {
+                        m.g.visible = false;
+                        if (m.beach)
+                            m.beach.g.visible = m.beach.world.visible = false;
+                    }
+                }
+            }
+            else {
+                TURNED.made = null;
+                if (TURNED.fx)
+                    TURNED.fx.off();
+            }
+        }
+        catch (e) {
+            STAGE.broke = String((e && e.stack) || e);
+            if (typeof console !== 'undefined' && console.warn)
+                console.warn('the arena\'s places are off: ' + STAGE.broke);
+        }
     }
     function stagePlaceTick(f0) { const N = PLACE.now; if (!N && !PLACE.ahead && !STAGE.broke) {
         const q = GM.stageNext;
@@ -64219,7 +64354,9 @@ const GAMEVIEW = (function () {
     }
     const BLAZE_SCALE = 1.05, PROMO_SCALE = 1.25;
     let blazeTrail = null;
-    const blazeFloor = (x, y) => GM.liftPx(x, y) / UPX;
+    const blazeSea = (x, y) => { if (!PLACE.out || PLACE.id !== 'beach')
+        return 0; const d = -(x - PLACE.at[0]) * Math.sin(PLACE.turn) - (y - PLACE.at[1]) * Math.cos(PLACE.turn), k = Math.max(0, Math.min(1, (d - BEACH.shore + 0.15) / 0.9)); return k * k * (3 - 2 * k); };
+    const blazeFloor = (x, y) => PLACE.out ? GM.liftPx(PLACE.at[0], PLACE.at[1]) / UPX - 0.16 * blazeSea(x, y) : GM.liftPx(x, y) / UPX;
     const BLAZE_OUT = 1.6, blazeAt = new T.Vector3();
     const blazeSeen = r => { const P = GM.player, d = Math.hypot(P.visualX - r.x, P.visualY - r.y); if (LOW)
         return d < LOW.K.see + 4; if (d > 30)
@@ -64242,9 +64379,10 @@ const GAMEVIEW = (function () {
             b.C.tick(GM.frame, r);
             b.ang = Math.atan2(Math.cos(r.dir), Math.sin(r.dir));
             stand(b, r.x, r.y, 0, BLAZE_SCALE);
+            b.holder.position.y = blazeFloor(r.x, r.y);
             b.C.ride(b.holder, r, GM.frame, blazeFloor, BLAZE_SCALE);
             if (!blazeTrail) {
-                blazeTrail = view3dBlazeTrail(T, blazeFloor);
+                blazeTrail = view3dBlazeTrail(T, blazeFloor, blazeSea);
                 if (LOW)
                     LOW.wrap(blazeTrail.o);
                 scene.add(blazeTrail.o);
@@ -64509,7 +64647,8 @@ const GAMEVIEW = (function () {
                 console.warn('the 3D view draws no board: ' + ((e && e.stack) || e));
         }
     }
-    const onWorld = (x, y) => { const k = K(Math.round(x), Math.round(y)), b = world.band.get(k); return !!world.roomAt(x, y) || world.aprons.has(k) || !!(b && b.header); };
+    const onWorld = (x, y) => { if (PLACE.out && Math.hypot(x - PLACE.at[0], y - PLACE.at[1]) > PLACE.out)
+        return false; const k = K(Math.round(x), Math.round(y)), b = world.band.get(k); return !!world.roomAt(x, y) || world.aprons.has(k) || !!(b && b.header); };
     function warm() {
         stamp++;
         const f0 = GM.frame;
@@ -64925,6 +65064,7 @@ const GAMEVIEW = (function () {
         stageTick();
         stageUnderTick(f0);
         stageBeachTick(f0);
+        arenaPlace(f0);
         stagePlaceTick(f0);
         fit(f0);
         place(dt);

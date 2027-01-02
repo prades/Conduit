@@ -193,7 +193,7 @@ function arenaPage() { const one = () => { const bin = findChromium(); if (!bin)
     check('the 2D frame and the 3D view\'s wiring: the page loads js/battlestage.js after the battle\'s scripts, with its boot check; the view builds the stage room and reads the stage', () => {
         const h = rd('game.html'), m = rd('view3d/gamemap.js'), v = rd('view3d/gameview.js');
         ok(/<script src="js\/techsecond\.js\?v=[^"]+"><\/script>\s*(<script src="js\/(?:groundmoves|rockmoves|metalmoves|passives)\.js\?v=[^"]+"><\/script>\s*)*<script src="js\/battlestage\.js\?v=[^"]+"><\/script>/.test(h) && /"js\/battlestage\.js": "BATTLE_STAGE"/.test(h), 'the page');
-        ok(/r\.id === 'battle_stage'/.test(m) && /get stage\(\) \{ return typeof battleStageView === "function"/.test(m), 'the map reader'); ok(/stageTick\(\); stageUnderTick\(f0\); stageBeachTick\(f0\); stagePlaceTick\(f0\); fit\(f0\);/.test(v) && /stageInfo\(\)/.test(v), 'the view');
+        ok(/r\.id === 'battle_stage'/.test(m) && /get stage\(\) \{ return typeof battleStageView === "function"/.test(m), 'the map reader'); ok(/stageTick\(\); stageUnderTick\(f0\); stageBeachTick\(f0\); arenaPlace\(f0\); stagePlaceTick\(f0\); fit\(f0\);/.test(v) && /stageInfo\(\)/.test(v), 'the view');
     });
 
     group('SAVES: no battle is saved mid-fight; a save on the stage is a save where you stood');

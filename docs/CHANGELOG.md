@@ -6,17 +6,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ### Build `2027-01-02t` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-02s`; not on main) · THE BEGINNER TOURNAMENT'S THREE FIGHTS
 - **The owner:** "Yes, start building the three fights". `FACILITY-CIRCUIT.md` §0, THE THREE FIGHTS as built; the numbers and most lines the agent's, PROVISIONAL.
-- **The run:** with the board's four WINs up the Crystal opens the doors; in the arena, three matches in a row, TOASTY, BLAZE, PROMO. Lose one, or run, and you start over. In today's arena: the asteroid, the beach and the stadium come next, then what you win.
+- **The run:** with the board's four WINs up the Crystal opens the doors; in the arena, three matches in a row, TOASTY, BLAZE, PROMO. Lose one, or run, and you start over. What you win comes next.
 - **TOASTY** with his three and his own cards, none of DOUBLE EIGHT's; he is not in the Main Hallway while he is up here.
 - **BLAZE's REDLINE:** he burns three cards off his own deck each round and his side hits 20% harder for each, until the deck runs dry. Beaten, he overheats, his screen goes black, he starts up calm and gives you **PEDAL DOWN**, a card only he has (`CARD-REDESIGN.md` §6.19).
 - **PROMO,** in 3D for the first time (`view3d/promobot.js`, its picture `img/hud/robot-promo.png`): three sponsors at random, a new one every two rounds, its cards and its way of playing with it; the logos on its chest before the fight and under its creatures' tiles in it.
 - **A card played by them:** BLAZE and PROMO each have two moves of their own as they play a card, like every rival (`js/cardacts.js`, `BATTLE-LOOK.md` §14b).
 - **One box at a time:** a robot's hello and its first battle line could be on the screen at once, the hello stopped half typed. The battle line now waits till the hello has gone, and the battle goes on meanwhile; every robot that talks in a battle (`js/circuittalk.js`).
-- **The places, drawn and not switched on:** TOASTY's floating asteroid, BLAZE's beach at dusk, PROMO's field of barley, and ancient ruins on a cliff for the rematches (`view3d/arenaplaces.js`; `FACILITY-CIRCUIT.md` §0). Players still fight the three in the arena as it is.
+- **THE ARENA TURNS INTO A PLACE for each match:** TOASTY's floating asteroid, BLAZE's beach at dusk, PROMO's field of barley. Between matches you stand there: the lamps throw their beams at the court, the floor breaks into hexagons of light, and as they lift off the next place is round you (`view3d/arenaplaces.js`, `view3d/placechange.js`; `FACILITY-CIRCUIT.md` §0). Walk off and it is the arena. Ancient ruins on a cliff are drawn for the rematches, which are not built. A look only: the rules are the same everywhere.
 - **THE TUTORIAL'S TWO BATTLES in the ruins** (the owner: "Make the tutorial battles happen in this setting"): an old stone court on a cliff's edge, clouds and peaks under it, in place of the Main Hallway's tiles. A look only; made while the game loads, so the battle starts as quickly as before (`BATTLE-STAGE.md` §4f).
 - **Checked:** the full run, 220 suites: 214 passed; the six that failed (five old counts of robots and cards, and no card moves for the three) were put right and pass, run again with `view3d`, `montage` and the rest of what was touched. Not tried on a real iPad.
 - **Saves:** `quests.tourney` (the match you are on, wins, the sponsors drawn); older saves open with it empty. PEDAL DOWN is a tactic card like any other in the collection.
-- **Tests:** `tournament.js` new (fifteen checks, in real battles). Not tried on a real iPad.
+- **Tests:** `tournament.js` new (its checks in real battles). Not tried on a real iPad.
 
 ### Build `2027-01-02s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02r`; to main on the owner's "Good", asked whether to put it live once the full run passed, 2027-01-02) · THE STRONGEST CARDS TONED DOWN
 - **The owner:** "Interview me on toning down the strongest cards"; "A bigger price (Recommended)"; "Yes, same for both (Recommended)" (the robots too). `CARD-MARKET.md` §2f, with the battles played for each.

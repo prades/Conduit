@@ -58798,9 +58798,10 @@ function battleStageSaveAt() { return _bs.back ? [_bs.back.x, _bs.back.y] : null
 function battleStageFlash() { return _bs.flash; }
 function battleStageTick() { if (_bs.flash > 0)
     _bs.flash = Math.max(0, _bs.flash - 1 / BATTLE_STAGE.flashOut); }
+function battlePlaceAway() { return (typeof _cbCamDir === "function" ? _cbCamDir({ ux: 1, uy: 0, dir: Math.PI / 2 }) : Math.PI / 2) + Math.PI; }
 function battleStageNext() {
     const id = !_bs.back && typeof circuitTutorialPlaceNext === "function" ? circuitTutorialPlaceNext() : null, H = id ? battleStageHexes() : null;
-    return H ? { id, away: (typeof _cbCamDir === "function" ? _cbCamDir({ ux: 1, uy: 0, dir: Math.PI / 2 }) : Math.PI / 2) + Math.PI, centre: H.centre, cells: H.cells } : null;
+    return H ? { id, away: battlePlaceAway(), centre: H.centre, cells: H.cells } : null;
 }
 function battleStageView() {
     if (!_bs.back || !_bs.look)
@@ -91576,6 +91577,8 @@ const TOURNEY = {
     redline: { burn: 3, each: 0.2 },
     sponsor: { rounds: 2, energy: 4 },
     col: "#ffce5e",
+    places: true,
+    change: { swap: 66, end: 150, quick: 18, quickEnd: 52, edge: 0.15, back: 0.7 },
     lines: {
         open: "The doors are OPEN! THE BEGINNER TOURNAMENT, in the arena. Bring three followers!",
         picked: "I picked the music! And the doors are OPEN: THE BEGINNER TOURNAMENT, in the arena. Bring three followers!",
@@ -91602,7 +91605,7 @@ const TOURNEY = {
         { who: "b", text: "Don't make it weird. I'm still faster than you.", mad: 0.3 }],
     gives: "pedal_down",
 };
-const TOURNEY_IDS = ["tourney_toasty", "tourney_blaze", "promo"];
+const TOURNEY_IDS = ["tourney_toasty", "tourney_blaze", "promo"], TOURNEY_PLACES = ["asteroid", "beach", "barley"];
 CIRCUIT.guests = [
     { id: "tourney_toasty", as: "carrier_fire", tourney: 1, style: "fire", name: "TOASTY", forms: ["quillstone", "embercowl", "thermite"], level: 6, dice: 1 },
     { id: "tourney_blaze", as: "blaze", tourney: 2, style: "fire", play: "blaze", title: "YOUR RIVAL", col: "#ff6a2a", name: "BLAZE", forms: ["electroskink", "embercowl", "thermite"], level: 7, dice: 2 },
@@ -91663,7 +91666,7 @@ if (typeof CIRCUIT_TALK !== "undefined")
             cards: { hold_the_line: "HOLD THE LINE. The next hit on each of mine does nothing. Terms apply." },
         },
     });
-const _tn = { F: null, t: 0, quiet: 0, here: false, asked: false, called: 0, hush: false, out: null, bye: null, boot: null, next: 0, say: null };
+const _tn = { F: null, t: 0, quiet: 0, here: false, asked: false, called: 0, hush: false, out: null, bye: null, boot: null, next: 0, say: null, turned: 0, full: 0, more: 0, place: null, change: null };
 function _tnF() { return typeof frame !== "undefined" ? frame : 0; }
 function tourneyState() { return questState("tourney"); }
 function tourneyOn() { return typeof storyOn === "function" && storyOn() && typeof _bzPlace === "function" && !!_bzPlace(); }
@@ -91676,7 +91679,7 @@ function tourneySquad() { return typeof _fmnSquad === "function" ? _fmnSquad().l
 function _tnHere(d) { const B = _bzPlace(); return !!B && Math.hypot(player.x - B[0], player.y - B[1]) <= (d || B[2] + TOURNEY.step); }
 function _tnSave() { if (typeof facilitySaveWrite === "function")
     facilitySaveWrite(); }
-function tourneyReset() { Object.assign(_tn, { F: null, t: 0, quiet: 0, here: false, asked: false, called: 0, hush: false, out: null, bye: null, boot: null, next: 0, say: null }); }
+function tourneyReset() { Object.assign(_tn, { F: null, t: 0, quiet: 0, here: false, asked: false, called: 0, hush: false, out: null, bye: null, boot: null, next: 0, say: null, turned: 0, full: 0, more: 0, place: null, change: null }); }
 function tourneyPlace() {
     const B = typeof _bzPlace === "function" ? _bzPlace() : null;
     tourneyReset();
@@ -91767,7 +91770,7 @@ function _tnThere(r) {
 function _tnSay(text, o) { _tn.quiet = 0; return dialogueSay("crystal", text, Object.assign({ key: "tourney:" + String([].concat(text)[0]).slice(0, 24), group: "tourney" }, o || {})); }
 function _tnBusy() { return _bzBusy() || (typeof resultsOn === "function" && resultsOn()) || (typeof newCardsWaiting === "function" && newCardsWaiting()); }
 function tourneyEnter() { const Q = tourneyState(); if (!tourneyReady() || Q.at || tourneySquad() < TOURNEY.squad)
-    return false; Q.at = 1; Q.tries = (Q.tries | 0) + 1; Q.spons = ""; _tn.called = 0; _tn.hush = false; _tn.quiet = 0; if (_tn.bye)
+    return false; Q.at = 1; Q.tries = (Q.tries | 0) + 1; Q.spons = ""; _tn.called = _tn.more = _tn.turned = 0; _tn.hush = false; _tn.quiet = 0; if (_tn.bye)
     _tnOut(); dialogueDismiss("tourney:ask"); _tnSave(); return true; }
 function tourneyTold(said) { const Q = tourneyState(); if (Q.toldAt)
     return null; Q.toldAt = _stNow(); return said ? TOURNEY.lines.open : TOURNEY.lines.picked; }
@@ -91797,7 +91800,7 @@ function tourneyWon(r) {
     Q.best = Math.max(Q.best | 0, n);
     if (typeof resultsWon === "function")
         resultsWon(r, { shards: 0, stage: 0 }, {});
-    _tn.called = 0;
+    _tn.called = _tn.more = 0;
     _tn.hush = false;
     _tn.quiet = 0;
     Q.spons = "";
@@ -91905,6 +91908,7 @@ function tourneyTick() {
     if (typeof dialogueSay !== "function" || typeof player === "undefined" || !player || !tourneyOn() || !_ci.placed)
         return;
     const Q = tourneyState(), f = _tnF(), L = TOURNEY.lines;
+    _tnPlaceTick(f);
     if (_tn.boot) {
         _tnBoot(f);
         if (_tn.boot)
@@ -91956,10 +91960,19 @@ function tourneyTick() {
     }
     if (!_tn.out) {
         if (_tn.called !== Q.at) {
+            if (_tn.more !== Q.at) {
+                _tn.more = Q.at;
+                if (Q.at > 1 && Q.best >= Q.at - 1 && L.next[Q.at - 1]) {
+                    _tnSay(L.next[Q.at - 1], { key: "tourney:next" + Q.at });
+                    return;
+                }
+            }
+            if (_tnTurn(Q.at))
+                return;
             _tn.called = Q.at;
             if (Q.at === 3)
                 tourneySponsorsRoll();
-            _tnSay(Q.at > 1 && Q.best >= Q.at - 1 && L.next[Q.at - 1] ? [L.next[Q.at - 1], L.call[Q.at - 1]] : L.call[Q.at - 1], { key: "tourney:call" + Q.at });
+            _tnSay(L.call[Q.at - 1], { key: "tourney:call" + Q.at });
             return;
         }
         _tnIn(r);
@@ -92115,7 +92128,49 @@ function tourneySponsorCard(R) {
     R.tc.hand.push(id);
     return id;
 }
-function tourneyScene() { const A = TOURNEY.places && typeof _ci !== "undefined" ? _ci.active : null, i = A && A.r ? TOURNEY_IDS.indexOf(A.r.id) : -1; return i < 0 ? null : TOURNEY.places === true ? ["asteroid", "beach", "barley"][i] : TOURNEY.places; }
+function tourneyPlaceOf(n) { return !TOURNEY.places || !(n > 0) ? null : TOURNEY.places === true ? TOURNEY_PLACES[n - 1] || null : TOURNEY.places; }
+function tourneyScene() { const A = typeof _ci !== "undefined" ? _ci.active : null; return A && A.r ? tourneyPlaceOf(TOURNEY_IDS.indexOf(A.r.id) + 1) : null; }
+function _tnPlaceTick(f) {
+    const B = _bzPlace(), C = TOURNEY.change, c = _tn.change;
+    if (c && (f - c.f0 >= (c.full ? C.end : C.quickEnd) || f < c.f0))
+        _tn.change = null;
+    if (!B || _tn.change || _lgBusy())
+        return;
+    const d = Math.hypot(player.x - B[0], player.y - B[1]), on = d <= B[2] + (_tn.place ? C.edge : -C.back), n = tourneyState().at | 0;
+    if (on && n && _tn.called === n && _tn.turned !== n)
+        _tn.turned = _tn.full = n;
+    const to = on && (n || (_tn.bye && _tn.bye.awake)) ? tourneyPlaceOf(_tn.turned) : null;
+    if (to !== _tn.place) {
+        _tn.change = { from: _tn.place, to, f0: f, full: _tn.full === _tn.turned && !!to };
+        _tn.place = to;
+        _tn.full = 0;
+    }
+}
+function _tnTurn(n) {
+    if (!tourneyPlaceOf(n))
+        return false;
+    if (_tn.turned !== n) {
+        const B = _bzPlace();
+        if (Math.hypot(player.x - B[0], player.y - B[1]) > B[2] - TOURNEY.change.back)
+            return false;
+        _tn.turned = _tn.full = n;
+        return true;
+    }
+    return !!_tn.change;
+}
+function tourneyView() {
+    if (!_tn.place && !_tn.change)
+        return null;
+    const B = _bzPlace(), H = battleStageHexes();
+    if (!B || !H)
+        return null;
+    const c = _tn.change, C = TOURNEY.change;
+    if (!_tn.lamps || _tn.lampsOf !== _fp.F) {
+        _tn.lampsOf = _fp.F;
+        _tn.lamps = (_fp.F.solids || []).filter(s => s && s.mast).map(s => s.at ? [s.at[0], s.at[1]] : [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2]).filter(p => Math.hypot(p[0] - B[0], p[1] - B[1]) < B[2] + 8);
+    }
+    return { place: _tn.place, at: [B[0], B[1]], r: B[2], cells: H.cells, centre: H.centre, lamps: _tn.lamps, change: c ? { from: c.from, to: c.to, full: c.full, t: _tnF() - c.f0, swap: c.full ? C.swap : C.quick, end: c.full ? C.end : C.quickEnd } : null };
+}
 function tourneyTile(I) {
     const R = typeof _cb !== "undefined" ? _cb.rob : null;
     if (!R || !I || I.id !== R.id)

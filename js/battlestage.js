@@ -217,10 +217,12 @@ function battleStageSaveAt() { return _bs.back ? [_bs.back.x, _bs.back.y] : null
 // the flash's strength, 0 to 1, and its step (js/cardbattle.js cardBattleTick, _cbDom)
 function battleStageFlash() { return _bs.flash; }
 function battleStageTick() { if (_bs.flash > 0) _bs.flash = Math.max(0, _bs.flash - 1 / BATTLE_STAGE.flashOut); }
+// THE WAY A PLACE LIES: the way the camera looks as a battle opens in one, as battleStageEnter settles it with the line-up along the field, yours to the west
+function battlePlaceAway() { return (typeof _cbCamDir === "function" ? _cbCamDir({ ux: 1, uy: 0, dir: Math.PI / 2 }) : Math.PI / 2) + Math.PI; }
 // THE PLACE THE NEXT BATTLE WILL BE FOUGHT IN, when it is known well ahead (the tutorial's ruins), for the view to make while the game loads, not as the battle starts: { id, away, cells, centre }, or null
 function battleStageNext() {
     const id = !_bs.back && typeof circuitTutorialPlaceNext === "function" ? circuitTutorialPlaceNext() : null, H = id ? battleStageHexes() : null;
-    return H ? { id, away: (typeof _cbCamDir === "function" ? _cbCamDir({ ux: 1, uy: 0, dir: Math.PI / 2 }) : Math.PI / 2) + Math.PI, centre: H.centre, cells: H.cells } : null;   // (away: as battleStageEnter settles it in a place, the line-up along the field, yours to the west)
+    return H ? { id, away: battlePlaceAway(), centre: H.centre, cells: H.cells } : null;
 }
 // FOR THE 3D VIEW (view3d/gamemap.js VIEW3D_GAME.stage; view3d/gameview.js): while a battle is on the stage, its look and its furniture (stamp: new each cut), else null
 function battleStageView() {
