@@ -42,6 +42,13 @@ Two hidden rooms, one behind the Arena's rock wall and one behind overgrowth in 
 
 - **Drafts shown 2027-01-02, for the owner (Proposed, nothing built):** the roots, the same cut by SILVERHOOD, and the room (`../design/secret-rooms/vault-room-draft.jpg`; `vault-draft.js`, `render-vault.js`); where: west of Southwest Storage, beside SIR SALVAGE and under the Arena's west wall (`vault-map-draft.jpg`); four cards to pick three from, each a TEAM card by OFFBRAND paid by any energy in the hand (`vault-cards-draft.jpg`, their 3D pictures `vault-goods.js`): **COMMERCIAL BREAK** (4: this round the enemy does nothing), **RERUN** (3: this round every attack of your followers happens twice), **SKIP TO THE END** (1: this round one follower's Ultimate is ready and free), **PLOT ARMOR** (2: for 3 rounds one follower cannot be knocked out, it keeps 1 health).
 
+- **The owner's answers to those drafts (2027-01-02, by question box; Decided):**
+  - **The three cards: COMMERCIAL BREAK, SKIP TO THE END, PLOT ARMOR** (RERUN left off the shelf).
+  - **The look: "It needs to be a cave filled with monitors that are glitching out".** *Supersedes the steel store room with its shelves* (also passed over: darker and scarier; a bank vault).
+  - **Where: "Within grafts area"**, GRAFT's garden (`sd_nw_wing`). *Supersedes the agent's place behind Southwest Storage* (also passed over: off the West Hall, by the Subway Exit).
+  - **The other two cards are gone for this save** (passed over: the Casino sells them later; a second card after the dark crystal is beaten).
+- **Drawn again the same day, to approve (Proposed, nothing built):** the roots over a hole in the garden's north wall, between the old tree and the pond, its screens flickering through; the same after SILVERHOOD's cut; the cave, its monitors heaped up the rock and each card before a big screen of its own (`../design/secret-rooms/banned-cave-draft.jpg`; `vault-draft.js`, `render-vault.js ... cave`, and the running game with the roots put in it, `render-garden.js` with `garden-shut.js` and `garden-open.js`).
+
 ## 5. How each creature gets in
 It costs nothing: with one of the three in your squad, **tap the crack (or the roots)** and it walks over and does it. (Passed over: 1 ROCK energy card; a level it must reach. Asked of ROCK; *read for METAL the same, the agent's.*)
 
