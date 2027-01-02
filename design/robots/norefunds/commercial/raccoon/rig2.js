@@ -140,3 +140,5 @@ const wear=`<rect width="1600" height="900" filter="url(#sP)" opacity=".4"/><rec
 function can(x,y,s,rot){const K='#0c0610';return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">`+part([[-62,-104,1],[62,-104,1],[66,104,1],[-66,104,1]],'#e8263c',F([[10,-110],[70,-110],[70,110],[24,110]],'#8a0f2c')+F([[-66,-110],[-40,-110],[-40,110],[-66,110]],'#ff8a7a')+F([[-70,-40],[70,-40],[70,40],[-70,40]],'#fff6e6')+F([[16,-40],[70,-40],[70,40],[28,40]],'#cdb9d9')+`<text y="13" font-family="Dela" font-size="29" text-anchor="middle" fill="#14091c" textLength="118" lengthAdjust="spacingAndGlyphs">RE-FRESH</text>`,12,K)+part([[-62,-104,1],[-50,-126],[50,-126],[62,-104,1]],'#c9d0ea',F([[0,-130],[70,-130],[70,-100],[10,-100]],'#6a6a90'),10,K)+part([[-66,104,1],[66,104,1],[54,122],[-54,122]],'#8d93b0','',10,K)+`</g>`;}
 
 module.exports={chromium,fs,F,ink,part,clip,ring,feather,spl,manF,manT,can,splash,brush,drip,grime,wear,R,seed:v=>{sd=v;},resetId:()=>{id=0;}};
+
+module.exports.tail2=tail2;

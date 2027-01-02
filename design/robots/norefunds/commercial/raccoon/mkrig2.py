@@ -110,4 +110,4 @@ function manF(opt={}){const {K,FU,FS,FL,CR,CS,MK,EDGE,RIM}=PAL;let o='';sd=3;
  if(opt.sh!=null){const t=opt.sh;o+=`<g transform="translate(0 ${262*t+4*(1-t)}) rotate(${-2*(1-t)} 520 250) translate(520 250) scale(${1.02-.02*t}) translate(-520 -250)">`+ink([[498,238],[520,228],[542,238]],14,K,.6,.6)+lens2([[314,200,1],[506,218,1],[498,300],[376,310],[302,262,1]])+lens2([[534,218,1],[726,200,1],[738,262,1],[664,310],[542,300]])+`</g>`;}
  return OUT_+`<g filter="url(#ol)">${o}</g>`+wh;}
 '''
-open('rig2.js','w').write(s[:i]+new+s[j:])
+open('rig2.js','w').write(s[:i]+new+s[j:]+'\nmodule.exports.tail2=tail2;\n')
