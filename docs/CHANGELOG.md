@@ -4,11 +4,41 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
-### Not stamped · branch `claude/start-game-project-HSh7Z` (over main's `2027-01-02f`; not on main) · AN UPDATE IS READY
+### Build `2027-01-02j` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-02i`; on main on the owner's "Push", 2027-01-02) · AN UPDATE IS READY
 - **The owner:** "I already have a PWA it would be great if it had the ability to show when an update is available to download".
 - **Done:** the running game learns that a newer build is out (a tiny file the bundler makes, `dist/build.json`, asked for a little after the start, when the page comes back into view, and every 10 minutes) and shows a small glass plate, UPDATE AVAILABLE / TAP TO UPDATE; a tap saves the game and loads the page again. Hidden in a battle. Only over the web. `WEBSITE.md` §5; `js/updatecheck.js`.
 - **The times and the words are the agent's, PROVISIONAL.** No service worker, no manifest, no offline play: not asked for.
 - **Verified:** `tests/updatecheck.js` (10), `tests/bundle.js`, a real browser over a local server. **Not verified:** on an iPad from the home screen; over the live site.
+
+### Build `2027-01-02i` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02h`; to main on the owner's "Push", 2027-01-02) · BLAZE
+- **The owner:** of three bodies "How about 2 but lean into the dune buggy vibe", and of the buggy "Thats him make him be doing laps in the arena".
+- **New: BLAZE, your rival**, in the game from the end of the tutorial. An overheating gaming PC with a face of pixel fire, built as a dune buggy; he drives laps of the arena's bowl, hops its lowest step where something is in his way, drifts, and leaves tyre marks. Stand in his lane and he stops, burns hotter, and in the end goes the other way.
+- **New: he cuts in on the first pack you win** (upstairs, after the tutorial), his lines as approved. That pack is MOREWATT!'s with ELEMENTAL SURGE in it, the first pack's shiny rare card (the owner, 2026-12-05).
+- **New: WHO STANDS WHERE.** Three of the four robots beaten and three followers: he waits at THE BOARD and shows you FORMATIONS. QUESTS and the objective say so. "Now sign the board." is left out of his last line, since nobody signs it.
+- **New: his old poster**, THE CRYSTAL'S NUMBER ONE, on the Main Hallway's wall past the vending machine.
+- **Not built:** his battle, his card PEDAL DOWN and his reboot (the Beginner tournament).
+- **Saves:** two numbers in the quest line's record (`blazeAt`, `formAt`). A game saved past the first pack has the second scene only.
+- **Kept light:** he adds about 45 draws and 73,000 triangles when beside you, and nothing once he is out of sight (past the low camera's visible distance, or off the picture).
+- `FACILITY-CIRCUIT.md` §0, BLAZE as built; `js/blaze.js`, `view3d/blazebot.js`, `design/robots/blaze-pictures.js` (his portrait and the poster), `tests/blaze.js`. All numbers, his two lines from his lane and the poster's look and spot are the agent's, provisional.
+
+### Build `2027-01-02h` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02g`; to main on the owner's "Yes, put it live", 2027-01-02) · THIRTEEN CARDS
+- **The owner** (2027-01-01, by question box): "Turn it into energy (Recommended)", "Clever combo pieces"; 2027-01-02, of the thirteen drafts, every one picked. `CARD-REDESIGN.md` §6.18.
+- **Four BLOCK cards for the two kinds of hit no block stops**, Elemental and Earthquake: GROUND WIRE, HEAT SINK, DETOUR, BREAKER BOX. Each turns the hit into energy of its element.
+- **Nine PRECISION cards that need their own company's cards:** GRUDGE HEAVY's FULL THROTTLE, GRUDGE MATCH and DOUBLE SHIFT; KELVIN+CROSS's CALIBRATE, CRYOSTASIS and DOUBLE TAP; HONEYBANE's HIGH DOSE, REORDER and TIME RELEASE. Those three companies have four PRECISION cards each now, where they had one. DOUBLE TAP asks for 1 other card, not the 2 of its draft (the owner: "1 other card").
+- **Every card has** its 3D picture, its words and notes, its symbol, its mark in the battle, its starting price measured by the computer; 185 tactic cards now. Two are of METAL's (HEAT SINK, GRUDGE MATCH), dealt once SIR SALVAGE is beaten as METAL's others are.
+- **The robots** hold eleven of them, in their fourth decks (`FACILITY-CIRCUIT.md` §4).
+- **Tools:** `card-rank.js --onto` joins new cards to the ranking without measuring the rest again (`CARD-MARKET.md` §2e).
+- **Also:** `tests/sfx.js` allows the flip board's sound its 0.85 s again (a line lost when `2027-01-02d` was merged; the game was right).
+- **Tests:** `companycards.js` new; the lists and counts of the card suites.
+
+### Build `2027-01-02g` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02f`; on main on the owner's "Push", 2027-01-02) · NOBODY SIGNS THE BOARD
+- **The owner:** "I don't wanna have it to where you draw your name".
+- **Removed:** the signing pad, the line for your name on THE BOARD, and CHAPTER 1's step SIGN THE BOARD. Your fourth WIN ends the chapter. The board's other lines are bigger for it.
+- **The Crystal's lines** have no pen in them any more (the agent's, provisional).
+- **Saves:** nothing of a signature is kept; a name signed in `2027-01-02a` is dropped, and that game is past Chapter 1 as before.
+- `QUEST-LINE.md` §7; `tests/story.js`.
+- **Verified:** the full run on the branch before the merge (213 suites, all passing); after the merge with `2027-01-02e` the 27 suites it touches, and after the one with `2027-01-02f` the nine that one touches. Not run again after the merge: the rest, `view3d` among them.
+- `tests/sfx.js`: the flip board's sound has its own length limit again (0.85 s); a merge on main had dropped it, and the suite failed there.
 
 ### Build `2027-01-02f` · branch `claude/start-game-project-HSh7Z` (over main's `2027-01-02e`; on main on the owner's "Push", 2027-01-02) · THE START: THE UNDERGROUND'S LIGHT BAKED FASTER
 - **The owner:** "Begin next step" (the world's build, the start's wait).
@@ -40,7 +70,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Files:** `js/circuitcards.js`, `js/circuittalk.js`; `tests/arenabots.js`, `tests/blossom.js`, `tests/cardbattle.js`, `tests/deck88.js`. `INSTINCT-BATTLES.md` §9.54, `FACILITY-CIRCUIT.md` §2.13 and §4, `PROS-CONS-CARDS.md`.
 - **Verified:** the full run: 212 suites, all passing. Main's `2027-01-01ae` (lighter palms) then merged in, and twelve suites the two touch run again, `view3d` among them: passing; then main's `2027-01-02a` (the quest line, THE BOARD): the twenty suites the two touch, passing; the full run on the two together follows the push. **Not verified:** played by hand or on an iPad.
 
-### Build `2027-01-02a` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01ae`; to main on the owner's "Push it when the tests pass", 2027-01-01) · THE QUEST LINE, AND THE BOARD
+### Build `2027-01-02a` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01ae`; on main on the owner's "Push it when the tests pass", 2027-01-01) · THE QUEST LINE, AND THE BOARD
 - **The owner:** "I need you to hone in and dedicate yourself to figuring out a quest and storyline that can be implemented into the game [...] as it lets the player go after the tutorial."
 - **There is always something to do after the tutorial.** QUESTS has chapters now: CHAPTER 1, GET ON THE BOARD; CHAPTER 2, THE LOUDER SHOW, once you have found The Underground by yourself; then CHAPTER 3, whose doors open soon.
 - **THE BOARD,** in the Main Hallway beside the west pool: an old station's flip board, its letters rattling as you walk up. Beat CORE, TOXIC, ELECTRIC and FLUX CARRIER once each, a WIN turning up for each, and **sign it with your finger**; your own writing stays on it. Look at it up close with a tap.

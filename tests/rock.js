@@ -137,7 +137,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
 
     group('GRAVEL (docs/FACILITY-CIRCUIT.md §4)');
     check('his decks: the first stage as it was; HEAVY LOAD from the second, DUMP TRUCK in the last two, LANDSLIDE in the last; each stage the size it was', () => {
-        same(J(`CIRCUIT_DECKS.gravel.stages.map(s => ['heavy_load', 'dump_truck', 'landslide', 'heavy_blow', 'charge', 'finish'].map(k => s.tactics[k] | 0).join('') + ':' + Object.values(s.tactics).reduce((a, b) => a + b, 0))`).join(), '000231:10,100231:11,110222:12,111221:13', 'by stage');
+        same(J(`CIRCUIT_DECKS.gravel.stages.map(s => ['heavy_load', 'dump_truck', 'landslide', 'heavy_blow', 'charge', 'finish'].map(k => s.tactics[k] | 0).join('') + ':' + Object.values(s.tactics).reduce((a, b) => a + b, 0))`).join(), '000231:10,100231:11,110222:12,111211:13', 'by stage');
     });
     check('he plans and plays each in a battle: HEAVY LOAD on a full pile and not on an empty one, LANDSLIDE with yours near, DUMP TRUCK by a form that can do nothing better', () => {
         const r = J(`(function(){ const o = {}; const go = (id, n, set) => { globalThis.__who = 'gravel'; __go(); const R = _cb.rob, F = _cb.foes.filter(_cbFoeOk), Y = _cbSquad(); R.tc.hand = [id]; R.en.hand = ['rock', 'rock', 'rock']; R.en.total.rock = 60; R.en.used = __rep('rock', n); cardPileMark(R); set(R, F, Y); _cbPileSync(R); R.plan = null; _ccPlan(); const f = Y.find(u => !_cb.acted.has(u)); cardBattlePlay(f, 'block'); cardBattleEndTurn(); __steps(9000, () => !cardBattleActive() || __mine()); return _cb.log.map(l => l.text).filter(t => new RegExp(CARD_CHANCE[id].name).test(t)).slice(0, 2).join('|'); };

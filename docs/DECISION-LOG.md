@@ -12,6 +12,33 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-02 — TEAMWORK: what a company's 2nd and 4th card in a battle give, by interview
+- **Context:** decided in outline 2026-12-26 and never built; offered again, the owner: "Interview me on the company teamwork bonuses".
+- **Decided:** every company counts by itself, over the whole battle; a small bonus at the 2nd card, a big one at the 4th, by itself and once a battle; no big bonus needs an attack (the owner: "I'm sure you can make big bonuses that aren't attacked. Are you kidding me?"); 10% more damage and healing from the 2nd card on; the bonuses of eight companies (GRUDGE HEAVY's SHOCKWAVE, KELVIN+CROSS's LOCKED ON, NEWPEAK's MAY INCLUDE... and DOUBLE EIGHT's COUPON are new); the logo and slogan for a second when a big one goes off; the robots have them too, with a warning when one is a card away.
+- **Supersedes:** the parts of 2026-12-26's table named in `CARD-REDESIGN.md` §5.1.
+- **Status:** designed, nothing built. How your own count is seen: drafts with pictures first. `CARD-REDESIGN.md` §5.1.
+
+### 2027-01-02 — Thirteen cards: blocks that turn a hit into energy, and combo pieces for three companies
+- **Context:** the agent's drafts of the two card answers of 2027-01-01 ("Turn it into energy", "Clever combo pieces"), shown as cards and asked about by question box after "Interview me and sell me on each of these ideas".
+- **Decided:** the owner picked every one: GROUND WIRE, HEAT SINK, DETOUR, BREAKER BOX; FULL THROTTLE, GRUDGE MATCH, DOUBLE SHIFT; CALIBRATE, CRYOSTASIS, DOUBLE TAP; HIGH DOSE, REORDER, TIME RELEASE.
+- **DOUBLE TAP asks for 1 other KELVIN+CROSS card, not 2** (the owner, 2027-01-02, by question box: "1 other card (Recommended)", told that the computer could use the drafted card in 4 battles of 116). The 2 is **superseded**.
+- **To main:** "Yes, put it live (Recommended)", once the full run passes.
+- **Why:** nothing but a shield stopped an elemental or Earthquake hit; and GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE had one PRECISION card each, so each of their packs held the same one.
+- **The agent's, provisional:** every name, number and detail as built; the pictures; which robots hold which.
+- **Status:** implemented in build `2027-01-02h`; to main on the owner's "Yes, put it live". `CARD-REDESIGN.md` §6.18.
+
+### 2027-01-02 — BLAZE, by interview
+- **Decided:** BLAZE is an overheating gaming PC with a flame face who burns rubber; he was the Crystal's favorite before you, told only by an old poster; he does laps in the arena (first: parks at THE BOARD; replaced the same day); he fights only from the Beginner tournament on, with ELECTRO SKINK, EMBER HOOD and THERMITE BURROWER, burning his own cards for early damage until he runs out; beaten, he overheats, reboots calm and hands you his own card (burn your whole hand, one attack harder for each); after it a rival who respects you. His two changed lines approved.
+- **Context:** stage S2 of the quest line (`QUEST-LINE.md` §4), the Beginner tournament.
+- **His body:** a dune buggy ("How about 2 but lean into the dune buggy vibe", "Thats him"). **His card: PEDAL DOWN.**
+- **Status:** Designed in part; drawn and approved; his body, laps, two scenes and poster implemented in build `2027-01-02i` (on its branch), his battle not. Every answer and what was passed over: `FACILITY-CIRCUIT.md` §0, BLAZE, the interview.
+
+### 2027-01-02 — Nobody signs THE BOARD
+- **Decided:** the owner, of the board live in `2027-01-02a`: "I don't wanna have it to where you draw your name". No pad, no line for your name, no step for it, nothing of it saved. The fourth WIN ends Chapter 1.
+- **Replaces** "SIGN: with your finger" (2027-01-01). "Nothing where you draw your name" (the same day) had been read as a plain strip and a plain pad.
+- **The agent's, provisional:** that no line of yours takes its place, and the Crystal's lines without a pen in them.
+- **Status:** implemented in build `2027-01-02g`. `QUEST-LINE.md` §7.
+
 ### 2027-01-01 — Ten ideas, the owner's picks: HOW TO PLAY and a losing sound first
 - **Context:** offered what to work on next, the owner: "Interview me and sell me on each of these ideas". By question box, each answer the owner's:
   - **HOW TO PLAY**, every battle clip on one page: **"Menu and battle (Recommended)"** (a button on the main menu, and the same page from the ? button in a battle). *Implemented*, `UI-STYLE.md`.
@@ -31,7 +58,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Status:** implemented in build `2027-01-02b`, on main (the owner's "Push", 2027-01-02). `INSTINCT-BATTLES.md` §9.54, `PROS-CONS-CARDS.md`.
 
 ### 2027-01-01 — The quest line after the tutorial: TWO SHOWS
-- **Decided by question box:** the story ("STORY: yes, that's it"): you star in the Crystal's show and secretly help Side Quest build a louder one under it; at the end you find the Crystal put its own name on the board on the first day and nobody asked it to play. Four wins, one over each of the arena's four Carriers, let you sign the board ("BOARD: four wins"). No hint of The Underground upstairs ("UNDERGROUND: no hint"). Build the first part now.
+- **Decided by question box:** the story ("STORY: yes, that's it"): you star in the Crystal's show and secretly help Side Quest build a louder one under it; at the end you find the Crystal put its own name on the board on the first day and nobody asked it to play. Four wins, one over each of the arena's four Carriers, let you sign the board ("BOARD: four wins"; *nobody signs it since 2027-01-02, above*). No hint of The Underground upstairs ("UNDERGROUND: no hint"). Build the first part now.
 - **Why:** the owner: "figuring out a quest and storyline that can be implemented into the game [...] as it lets the player go after the tutorial".
 - **Replaces** "until you beat all of the followers in the arena, three times" (2026-12-26): the robots keep DOUBLE EIGHT's cards until you win the Beginner tournament. The code keeps the old rule until that tournament is built.
 - **Then, by question box:** "BOARD: A, the marquee", "BOARD SPOT: yes, there", "SIGN: with your finger", "CHAPTER 2: THE LOUDER SHOW". **The marquee superseded the same day:** "I don't like the marquee. I didn't see it at first I like the second one more": B, THE FLIP BOARD.
