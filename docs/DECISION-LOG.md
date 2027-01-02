@@ -12,8 +12,14 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-02 — Nobody signs THE BOARD
+- **Decided:** the owner, of the board live in `2027-01-02a`: "I don't wanna have it to where you draw your name". No pad, no line for your name, no step for it, nothing of it saved. The fourth WIN ends Chapter 1.
+- **Replaces** "SIGN: with your finger" (2027-01-01). "Nothing where you draw your name" (the same day) had been read as a plain strip and a plain pad.
+- **The agent's, provisional:** that no line of yours takes its place, and the Crystal's lines without a pen in them.
+- **Status:** implemented in build `2027-01-02b`. `QUEST-LINE.md` §7.
+
 ### 2027-01-01 — The quest line after the tutorial: TWO SHOWS
-- **Decided by question box:** the story ("STORY: yes, that's it"): you star in the Crystal's show and secretly help Side Quest build a louder one under it; at the end you find the Crystal put its own name on the board on the first day and nobody asked it to play. Four wins, one over each of the arena's four Carriers, let you sign the board ("BOARD: four wins"). No hint of The Underground upstairs ("UNDERGROUND: no hint"). Build the first part now.
+- **Decided by question box:** the story ("STORY: yes, that's it"): you star in the Crystal's show and secretly help Side Quest build a louder one under it; at the end you find the Crystal put its own name on the board on the first day and nobody asked it to play. Four wins, one over each of the arena's four Carriers, let you sign the board ("BOARD: four wins"; *nobody signs it since 2027-01-02, above*). No hint of The Underground upstairs ("UNDERGROUND: no hint"). Build the first part now.
 - **Why:** the owner: "figuring out a quest and storyline that can be implemented into the game [...] as it lets the player go after the tutorial".
 - **Replaces** "until you beat all of the followers in the arena, three times" (2026-12-26): the robots keep DOUBLE EIGHT's cards until you win the Beginner tournament. The code keeps the old rule until that tournament is built.
 - **Then, by question box:** "BOARD: A, the marquee", "BOARD SPOT: yes, there", "SIGN: with your finger", "CHAPTER 2: THE LOUDER SHOW". **The marquee superseded the same day:** "I don't like the marquee. I didn't see it at first I like the second one more": B, THE FLIP BOARD.
