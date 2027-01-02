@@ -47,8 +47,8 @@
 |---|---|---|---|
 | 1.1 | **LOOK AT THE BOARD.** The Crystal sends you to a big board on the hallway's wall. The WINs go there | you have stood at it | **Built**: the flip board (§7; the three looks: `../design/story/board-drafts.jpg`, `board-looks.js`) |
 | 1.2 | **BEAT THE FOUR NEW ROBOTS:** CORE, TOXIC, ELECTRIC and FLUX CARRIER. Each win turns up a WIN on the board | all four beaten once; that is the end of the chapter | **Built** |
-| 1.3 | **BLAZE cuts in** at the first pack you win after the tutorial, and gets a rule twist for it | his scene is over | **Decided**, lines approved, the two that no longer fit changed (2027-01-02); **Built** in `2027-01-02h` (`FACILITY-CIRCUIT.md` §0, BLAZE as built) |
-| 1.4 | **WHO STANDS WHERE.** After the third win Blaze shows you formations | his scene at THE BOARD is over (it was: a formation is saved) | **Built** in `2027-01-02h` |
+| 1.3 | **BLAZE cuts in** at the first pack you win after the tutorial, and gets a rule twist for it | his scene is over | **Decided**, lines approved, the two that no longer fit changed (2027-01-02); **Built** in `2027-01-02i` (`FACILITY-CIRCUIT.md` §0, BLAZE as built) |
+| 1.4 | **WHO STANDS WHERE.** After the third win Blaze shows you formations | his scene at THE BOARD is over (it was: a formation is saved) | **Built** in `2027-01-02i` |
 | ~~1.5~~ | ~~**SIGN THE BOARD** with your finger~~ | | **Removed** 2027-01-02 (the owner: "I don't wanna have it to where you draw your name") |
 
 **What you get:** what those fights pay today (a pack and a ward for each first win, shards, an energy card). Nothing new.
@@ -134,7 +134,7 @@ Normal rules, until a gangster plays a class card on you. You have to take it. T
 | Stage | What | Needs from the owner first |
 |---|---|---|
 | **S1** | The quest line itself: Chapter 1 with the board and its wins, Chapter 2 up to opening night, QUESTS never empty. **Implemented, §7** | Nothing more |
-| **S2** | The Beginner tournament, and ~~Blaze's scenes~~ (built, `2027-01-02h`) | ~~Blaze's interview~~ (answered and drawn 2027-01-02); the Beginner champion: an interview |
+| **S2** | The Beginner tournament, and ~~Blaze's scenes~~ (built, `2027-01-02i`) | ~~Blaze's interview~~ (answered and drawn 2027-01-02); the Beginner champion: an interview |
 | **S3** | The Gambler from Side Quest | The Gambler's interview |
 | **S4** | The ladder, SURGE, the valve and FLUSH | SURGE's look and lines; the ladder's rungs |
 | **S5** | GRAFT's five cards and his fight | The open points of GRAFT's fight |
@@ -191,7 +191,7 @@ Short, small words, one thing at a time (the owner's rule for the tutorial, 2026
 
 **The agent's, PROVISIONAL:** every line in §5 but the approved ones, the order and colours of the board's lines, the clock, the flaps' times and sound, the ten seconds before the Crystal's first word.
 
-**Not in S1:** BLAZE's two scenes (1.3, 1.4; built after it, in `2027-01-02h`), the Gambler (2.7), the tournament. The robots keep DOUBLE EIGHT's cards by the old "three times" until S2. The robots' side: no battle rule changed, nothing owed.
+**Not in S1:** BLAZE's two scenes (1.3, 1.4; built after it, in `2027-01-02i`), the Gambler (2.7), the tournament. The robots keep DOUBLE EIGHT's cards by the old "three times" until S2. The robots' side: no battle rule changed, nothing owed.
 
 **Also fixed:** a black sliver that flickered in the Main Hallway's north wall beside the west pool (a wall's dark outer face in front of its light one; `design/style-evolution/live/floor.js`).
 

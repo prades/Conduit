@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
-### Build `2027-01-02h` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-02g`; on its branch, waiting for the owner's "Push") · BLAZE
+### Build `2027-01-02i` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02h`; to main on the owner's "Push", 2027-01-02) · BLAZE
 - **The owner:** of three bodies "How about 2 but lean into the dune buggy vibe", and of the buggy "Thats him make him be doing laps in the arena".
 - **New: BLAZE, your rival**, in the game from the end of the tutorial. An overheating gaming PC with a face of pixel fire, built as a dune buggy; he drives laps of the arena's bowl, hops its lowest step where something is in his way, drifts, and leaves tyre marks. Stand in his lane and he stops, burns hotter, and in the end goes the other way.
 - **New: he cuts in on the first pack you win** (upstairs, after the tutorial), his lines as approved. That pack is MOREWATT!'s with ELEMENTAL SURGE in it, the first pack's shiny rare card (the owner, 2026-12-05).
@@ -14,6 +14,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Saves:** two numbers in the quest line's record (`blazeAt`, `formAt`). A game saved past the first pack has the second scene only.
 - **Kept light:** he adds about 45 draws and 73,000 triangles when beside you, and nothing once he is out of sight (past the low camera's visible distance, or off the picture).
 - `FACILITY-CIRCUIT.md` §0, BLAZE as built; `js/blaze.js`, `view3d/blazebot.js`, `design/robots/blaze-pictures.js` (his portrait and the poster), `tests/blaze.js`. All numbers, his two lines from his lane and the poster's look and spot are the agent's, provisional.
+
+### Build `2027-01-02h` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02g`; to main on the owner's "Yes, put it live", 2027-01-02) · THIRTEEN CARDS
+- **The owner** (2027-01-01, by question box): "Turn it into energy (Recommended)", "Clever combo pieces"; 2027-01-02, of the thirteen drafts, every one picked. `CARD-REDESIGN.md` §6.18.
+- **Four BLOCK cards for the two kinds of hit no block stops**, Elemental and Earthquake: GROUND WIRE, HEAT SINK, DETOUR, BREAKER BOX. Each turns the hit into energy of its element.
+- **Nine PRECISION cards that need their own company's cards:** GRUDGE HEAVY's FULL THROTTLE, GRUDGE MATCH and DOUBLE SHIFT; KELVIN+CROSS's CALIBRATE, CRYOSTASIS and DOUBLE TAP; HONEYBANE's HIGH DOSE, REORDER and TIME RELEASE. Those three companies have four PRECISION cards each now, where they had one. DOUBLE TAP asks for 1 other card, not the 2 of its draft (the owner: "1 other card").
+- **Every card has** its 3D picture, its words and notes, its symbol, its mark in the battle, its starting price measured by the computer; 185 tactic cards now. Two are of METAL's (HEAT SINK, GRUDGE MATCH), dealt once SIR SALVAGE is beaten as METAL's others are.
+- **The robots** hold eleven of them, in their fourth decks (`FACILITY-CIRCUIT.md` §4).
+- **Tools:** `card-rank.js --onto` joins new cards to the ranking without measuring the rest again (`CARD-MARKET.md` §2e).
+- **Also:** `tests/sfx.js` allows the flip board's sound its 0.85 s again (a line lost when `2027-01-02d` was merged; the game was right).
+- **Tests:** `companycards.js` new; the lists and counts of the card suites.
 
 ### Build `2027-01-02g` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02f`; on main on the owner's "Push", 2027-01-02) · NOBODY SIGNS THE BOARD
 - **The owner:** "I don't wanna have it to where you draw your name".
