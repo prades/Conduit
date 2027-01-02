@@ -17,7 +17,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; innerWidth = 1100; CARD_BATTLE.force3d = true; CARD_BATTLE.dice = false; CARD_BATTLE.diceShow = false;
+    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; innerWidth = 1100; CARD_BATTLE.force3d = true; CARD_BATTLE.dice = false; CARD_BATTLE.diceShow = false; CARD_BATTLE.setup = false; /* (a hand with a field card in it would stop END TURN once for SETUP: tests/setupphase.js) */
         globalThis.__B = _bzPlace(); globalThis.__at = (x, y) => { player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null; };
         globalThis.__steps = (n, till) => { for (let i = 0; i < n; i++) { if (till && till()) return true; _simStep(false); } return !!(till && till()); };
         globalThis.__box = () => { const c = dialogueCurrent(); return c ? { who: c.name, pages: c.pages, c: c.choices ? c.choices.map(q => [q.label, q.sub]) : null, key: c.key } : null; };
@@ -103,7 +103,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
     group('PEDAL DOWN');
     check('the rest of your hand burned, cards and energy, +40% for each; +55% OVERLOADED; not with nothing else to burn; taken back, you have them all again', () => {
-        const r = J(`(function(){ __fight(1); const o = {}, f = _cbSquad()[0], a = _cb.foes[0], put = (tc, en) => { _cb.tc.hand = tc.slice(); _cb.en.hand = en.slice(); _cb.en.on.clear(); _cb.pile = []; _cbPileSync(_cb); _cbRefresh(); }; f.evolved = 'quillstone'; f.element = 'fire'; f.role = 'brawler'; CARD_BATTLE.setup = false;
+        const r = J(`(function(){ __fight(1); const o = {}, f = _cbSquad()[0], a = _cb.foes[0], put = (tc, en) => { _cb.tc.hand = tc.slice(); _cb.en.hand = en.slice(); _cb.en.on.clear(); _cb.pile = []; _cbPileSync(_cb); _cbRefresh(); }; f.evolved = 'quillstone'; f.element = 'fire'; f.role = 'brawler';
             const q = _cbSq(a), h = cardHexNb(q[0], q[1]).find(c => !_cbSquad().concat(_cb.foes).some(u => { const s = _cbSq(u); return Math.hypot(s[0] - c[0], s[1] - c[1]) < 0.4; })); f.x = f.targetX = f.visualX = h[0]; f.y = f.targetY = f.visualY = h[1]; _cb.slots.set(f, { x: h[0], y: h[1] });
             put(['pedal_down'], []); _cb.en.on.set(f, ['fire', 'fire']); o.alone = cardBattlePlay(f, 'chance', 'pedal_down', a); o.why = _cb.say && _cb.say.text;
             const see = () => [_cb.tc.hand.slice().sort().join(), _cb.en.hand.slice().sort().join(), cardBurned(_cb)].join(':');
@@ -116,6 +116,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('only from BLAZE: in no pack, no shop, no can, no bet, and found by nobody', () => {
         const r = J(`[tacticPrize('pedal_down'), tacticFound('pedal_down'), shopBaseValue(deckKeyTactic('pedal_down')), CARD_CHANCE.pedal_down.cost, CARD_CHANCE.pedal_down.pedal, CARD_WAYS.pedal_down.over.pedal, !!CARD_WAYS.pedal_down.cheap, cardMakerOf('pedal_down')]`);
         same(r.join(), 'true,false,0,2,0.4,0.55,false,grudge', 'the card');
+    });
+
+    group("THEIR BODIES");
+    check("PROMO's in the view's bundle and drawn, light enough for an old iPad; its stickers its sponsors', the one it plays for lit; asleep on its feet, a yawn now and then, and awake once beaten; its portrait; BLAZE's screen black, then starting up", () => {
+        const V = rd('dist/view3d.js'), G = rd('view3d/gameview.js'); ok(/view3dPromo\(/.test(V) && /promo \? view3dPromo\(T\)/.test(G) && /blaze \? view3dBlaze\(T\)/.test(G), 'not drawn'); ok(/"promo"\) return _dlgBodyPic\("img\/hud\/robot-promo\.png"\)/.test(rd('js/dialogue.js')) && fs.existsSync(path.join(ROOT, 'img/hud/robot-promo.png')), 'no portrait');
+        const T = require('../vendor/three.min.js'), stub = log => new Proxy({}, { get: (t, k) => k in t ? t[k] : (...a) => { if (k === 'fillRect' && log) log.push([t.fillStyle, ...a]); return { addColorStop() {}, width: 1 }; }, set: (t, k, v) => { t[k] = v; return true; } }), cvs = [], doc = { createElement: () => { const L = [], g = stub(L), c = { width: 1, height: 1, style: {}, log: L, getContext: () => g }; cvs.push(c); return c; } };
+        const P = new Function('document', rd('view3d/promobot.js') + '\nreturn view3dPromo;')(doc)(T); let tri = 0, n = 0; P.holder.traverse(o => { if (o.isMesh) { n++; tri += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } }); ok(tri < 24000, tri + ' triangles in ' + n + ' parts'); ok(P.moving.length >= 7, 'parts that move: ' + P.moving.length);
+        const face = cvs.filter(c => c.width === 240 && c.height === 128)[0]; ok(face, 'its face'); const draw = (f, r) => { for (let i = 0; i < 80; i++) P.tick(f, 0, r); return face.log.length; }, R = { logos: ['grudge', 'kelvin', 'newpeak'], spon: 1 };
+        const stick = cvs.filter(c => c.width === 128 && c.height === 128); same(stick.length, 3, 'its stickers'); P.tick(20, 0, R); const a0 = draw(20, R), a1 = draw(515, R), a2 = draw(20, Object.assign({ awake: 1 }, R)); ok(a1 > a0, 'no yawn'); ok(a2 > a1, 'it does not wake'); const y = P.moving[0].position.y; P.tick(27, 0, Object.assign({ awake: 1 }, R)); ok(Math.abs(P.moving[0].position.y - y) > 0.01, 'awake, it does not bounce');
+        const B = new Function('document', rd('view3d/blazebot.js') + '\nreturn view3dBlaze;')(doc)(T), fire = []; B.holder.traverse(o => { if (o.isInstancedMesh) fire.push(o); }); const at = { walked: 0, spin: 0, steer: 0, lean: 0, dive: 0, mad: 1 }; B.tick(100, at); const hot = fire[0].count; B.tick(200, Object.assign({}, at, { off: 1, boot: 0 })); ok(hot > 0 && fire[0].count === 0, 'his fire with his screen black: ' + hot + ' ' + fire[0].count); B.tick(300, Object.assign({}, at, { off: 1, boot: 1 })); ok(fire[0].count > 0, 'and after');
     });
 
     console.log(failures ? '\n' + failures + ' FAILED' : '\nall passed'); failLoudExit(failures);

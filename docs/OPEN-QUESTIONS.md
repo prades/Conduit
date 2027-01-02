@@ -769,6 +769,7 @@ Every creature, the Ant Nest, the queens, the raids and the clone system are rem
 - The tournament levels beyond beginner and expert, and what opens each.
 - What a tournament's own rules can be (the agent to draft examples for approval).
 - The other cubes' and the champion cubes' names and personalities (the agent to draft for approval; the interview's answers, `FACILITY-CIRCUIT.md` §0).
+- **The Beginner tournament's fights, built 2027-01-02, for the owner to play and change** (`FACILITY-CIRCUIT.md` §0, THE THREE FIGHTS as built): the three levels, BLAZE's REDLINE, PEDAL DOWN's numbers, whether running away should count as a loss, the lines.
 - The champion's prize (left open, 2026-12-05; the Beginner's answered 2027-01-02: a sponsor deal and a pack from every company).
 - The Crystal's past: where everyone went (a mystery by choice, 2026-12-05).
 - The tutorial, step by step, under the Crystal as host (the agent to draft a script for approval).

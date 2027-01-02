@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Build `2027-01-02t` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-02s`; not on main) · THE BEGINNER TOURNAMENT'S THREE FIGHTS
+- **The owner:** "Yes, start building the three fights". `FACILITY-CIRCUIT.md` §0, THE THREE FIGHTS as built; the numbers and most lines the agent's, PROVISIONAL.
+- **The run:** with the board's four WINs up the Crystal opens the doors; in the arena, three matches in a row, TOASTY, BLAZE, PROMO. Lose one, or run, and you start over. In today's arena: the asteroid, the beach and the stadium come next, then what you win.
+- **TOASTY** with his three and his own cards, none of DOUBLE EIGHT's; he is not in the Main Hallway while he is up here.
+- **BLAZE's REDLINE:** he burns three cards off his own deck each round and his side hits 20% harder for each, until the deck runs dry. Beaten, he overheats, his screen goes black, he starts up calm and gives you **PEDAL DOWN**, a card only he has (`CARD-REDESIGN.md` §6.19).
+- **PROMO,** in 3D for the first time (`view3d/promobot.js`, its picture `img/hud/robot-promo.png`): three sponsors at random, a new one every two rounds, its cards and its way of playing with it; the logos on its chest before the fight and under its creatures' tiles in it.
+- **Saves:** `quests.tourney` (the match you are on, wins, the sponsors drawn); older saves open with it empty. PEDAL DOWN is a tactic card like any other in the collection.
+- **Tests:** `tournament.js` new (fifteen checks, in real battles). Not tried on a real iPad.
+
 ### Build `2027-01-02s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02r`; to main on the owner's "Good", asked whether to put it live once the full run passed, 2027-01-02) · THE STRONGEST CARDS TONED DOWN
 - **The owner:** "Interview me on toning down the strongest cards"; "A bigger price (Recommended)"; "Yes, same for both (Recommended)" (the robots too). `CARD-MARKET.md` §2f, with the battles played for each.
 - **Ten cards:** KINDLE also takes 10% of its health; PLASMA DRIVE takes 25% (15%); BROWNOUT halves its attacks (25% less); SNOOZE BUTTON takes 15% of its health as it wakes; SPARE CHANGE uses its turn; MEND heals 15% (25%), CAUTERIZE 15% (25%), RESTORE 5% (10%); LANDSLIDE does 5% of a basic hit a card (8%); OVERDRAFT gives 1 energy (2) and **is no longer banned**: it is back in PACK 1 and the card shop, off ACE's shelf, and a deck holding it may be played upstairs. RUNNING TAB stays as it is, the owner's pick.

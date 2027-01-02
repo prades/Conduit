@@ -102,8 +102,8 @@ const MENU = body => `window.__errs = []; window.addEventListener('error', funct
     });
 
     group('STACKER, and the cards out of a battle (the owner, 2026-12-27)');
-    check('STACKER is on the eighteen cards (BITTER END and RUNNING TAB, 2026-12-29; FULL THROTTLE and TIME RELEASE, 2027-01-02) whose bonus grows, in the ribbon of their type, and on no other', () => {
-        same(J(`tacticIds().filter(tacticStacker).sort()`).join(), 'battering_ram,bitter_end,bulk_buy,chain_reaction,deep_freeze,expiration_date,for_the_fallen,full_throttle,gold_rush,heavy_load,heavy_petal,high_water,nest_egg,nothing_left_to_lose,on_a_roll,perennial,running_tab,time_release', 'which');
+    check('STACKER is on the nineteen cards (BITTER END and RUNNING TAB, 2026-12-29; FULL THROTTLE, TIME RELEASE and PEDAL DOWN, 2027-01-02) whose bonus grows, in the ribbon of their type, and on no other', () => {
+        same(J(`tacticIds().filter(tacticStacker).sort()`).join(), 'battering_ram,bitter_end,bulk_buy,chain_reaction,deep_freeze,expiration_date,for_the_fallen,full_throttle,gold_rush,heavy_load,heavy_petal,high_water,nest_egg,nothing_left_to_lose,on_a_roll,pedal_down,perennial,running_tab,time_release', 'which');
         same(J(`tacticIds().filter(id => tacticCardOf(id) && (/fc-band [a-z]+ two">.*fc-tag"><svg.*<\\/svg>STACKER<\\/span><\\/div>/.test(cardFaceHTML(tacticFaceModel(id))) !== tacticStacker(id) || !!cardInfo({ k: 'tactic', id }).stack !== tacticStacker(id)))`).join(), '', 'marked wrong');
         same(J(`tacticIds().filter(id => tacticStacker(id) && !/ (for each|per|each knockout) /.test(tacticDef(id).face))`).join(), '', 'its words count nothing');
     });

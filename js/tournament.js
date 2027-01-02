@@ -159,7 +159,7 @@ function _tnThere(r) {   // it stands at its place
 
 // ── WHAT IS SAID ──
 function _tnSay(text, o) { _tn.quiet = 0; return dialogueSay("crystal", text, Object.assign({ key: "tourney:" + String([].concat(text)[0]).slice(0, 24), group: "tourney" }, o || {})); }
-function _tnBusy() { return _bzBusy() || (typeof resultsOn === "function" && resultsOn()); }
+function _tnBusy() { return _bzBusy() || (typeof resultsOn === "function" && resultsOn()) || (typeof newCardsWaiting === "function" && newCardsWaiting()); }   // (PEDAL DOWN shown before the Crystal goes on)
 function tourneyEnter() { const Q = tourneyState(); if (!tourneyReady() || Q.at || tourneySquad() < TOURNEY.squad) return false; Q.at = 1; Q.tries = (Q.tries | 0) + 1; Q.spons = ""; _tn.called = 0; _tn.hush = false; _tn.quiet = 0; if (_tn.bye) _tnOut(); dialogueDismiss("tourney:ask"); _tnSave(); return true; }
 function tourneyTold(said) { const Q = tourneyState(); if (Q.toldAt) return null; Q.toldAt = _stNow(); return said ? TOURNEY.lines.open : TOURNEY.lines.picked; }   // (js/story.js, with the fourth WIN's line; else here)
 function _tnAskIn() {
@@ -256,10 +256,10 @@ function tourneySponsorTick(R) {   // as its round begins, before its draw (js/c
     if (!R || R.id !== "promo" || R.sponRound === _cb.round) return false; const L = R.sponList || (R.sponList = tourneySponsorList()), k = tourneySponsorAt(_cb.round, L); R.sponRound = _cb.round; if (k < 0) return false; const s = L[k], r = tourneyRobot(3), P = Math.floor((_cb.round - 1) / TOURNEY.sponsor.rounds);
     { const n = (_cb.foes || []).filter(a => !a.dead && a.health > 0).length; if (R.sponUp > n && typeof circuitTalkSay === "function") circuitTalkSay(R, "ow", null, "ow:" + n); R.sponUp = n; }   // (one of its followers down since its last round: "Ow. Anyway.")
     if (R.sponTurn !== P) {   // A NEW SPONSOR: the last one's cards out of its deck and hand, this one's in
-        const was = new Set(R.sponCards || []); R.sponTurn = P; R.spon = k; R.sponCards = _tnCards(s); R.P = Object.assign({}, CIRCUIT_PLAY[TOURNEY_SPONSORS[s.m].play]); _cbPileSync(R); const keep = R.tc.pool.concat(R.tc.hand).filter(c => !was.has(c)); R.tc.hand = []; _cbPileShuffle(R, R.en.pool, keep.concat(R.sponCards)); if (r) r.spon = k;
+        R.sponTurn = P; R.spon = k; R.sponCards = _tnCards(s); R.P = Object.assign({}, CIRCUIT_PLAY[TOURNEY_SPONSORS[s.m].play]); _cbPileSync(R); R.tc.hand = []; _cbPileShuffle(R, R.en.pool, R.sponCards.slice()); if (r) r.spon = k;
         const M = CARD_MAKERS[s.m]; _cbLogAdd(R.name + " \u00b7 THE NEXT " + TOURNEY.sponsor.rounds + " ROUNDS ARE BROUGHT TO YOU BY " + String(M.name).toUpperCase(), "foe"); if (r && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: String(M.name).toUpperCase(), color: M.col, size: 17, life: 110, vy: -0.03 });
         if (typeof circuitTalkSay === "function") circuitTalkSay(R, "sponsor", { M: String(M.name).toUpperCase(), S: M.say }, "sponsor:" + P);
-    }
+    } else if (R.tc.pool.concat(R.tc.hand).some(c => R.sponCards.indexOf(c) < 0)) { const mine = c => R.sponCards.indexOf(c) >= 0; _cbPileSync(R); R.tc.hand = R.tc.hand.filter(mine); _cbPileShuffle(R, R.en.pool, R.tc.pool.filter(mine)); }   // (an old sponsor's card back out of the discard pile: out again)
     return true;
 }
 function tourneySponsorCard(R) {   // and, its draw made, one card of its sponsor's off its deck into its hand, while it holds none of them

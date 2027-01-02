@@ -988,6 +988,14 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - **The robots** play them by the same code: `FACILITY-CIRCUIT.md` §4.
 - **The words:** ABSORB would have named what the four blocks do, but it is a gear card's already, so the face says it in full.
 
+### 6.19 PEDAL DOWN: BLAZE's own card (the owner, 2027-01-02, by interview; **Implemented**, build `2027-01-02t`, on its branch)
+- **The owner:** "BLAZE: burn your whole hand (Recommended)", one attack hits harder for each card burned, an all-in finisher, only to be won from him; "BLAZE: PEDAL DOWN (Recommended)". Its cost, numbers and company: the agent's, PROVISIONAL.
+- **The card:** FIRE, GRUDGE HEAVY, PRECISION, a MODIFY for one attack, 2 energy. *This attack: BURN the rest of your hand. +40% damage for each card burned.* Energy in the hand burns and counts too, after the card is paid for. OVERLOADED: +55% each. No CHEAP. Refused with nothing else in the hand ("NO OTHER CARD TO BURN"). Taken back, the burned cards come back.
+- **Only from BLAZE** (`prize`, `js/decks.js` `tacticPrize`): in no pack, no shop, no can; it cannot be sold or bet. One, the first time you beat him in the tournament.
+- **The robots' side:** BLAZE's deck holds one and plays it by the same rule (`js/circuitcards.js`, `CIRCUIT_PLAN.pedalAt`: the last of his three to plan, a likely hit, 3 cards or more to burn).
+- **A STACKER** (`CARD-WORDS.md` §4b): its picture fills with the cards in your hand.
+- Checked by `tests/tournament.js`.
+
 ## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; of building the draft with the agent's three picks: "That sounds great."; **Implemented** in build `2026-11-17zn`, `js/habits.js`; as built, at the end)
 What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, provisional.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.
 

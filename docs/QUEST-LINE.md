@@ -73,12 +73,12 @@
 
 | # | Step | State |
 |---|---|---|
-| 3.1 | **Match 1: TOASTY,** the same but stronger, three followers | **Decided** (2027-01-02); the fight **Built** |
-| 3.2 | **Match 2: BLAZE.** "I'll see you in the bracket, and I won't go easy." | **Decided** that Blaze is in the bracket; **how he fights, his squad, his card and his reboot Decided** (2027-01-02, `FACILITY-CIRCUIT.md` §0); his body **Built**, his battle not |
-| 3.3 | **The final: PROMO,** the Beginner champion, a bored, sold-out, store-brand little robot that plays for a new sponsor every two rounds | **Decided** (2027-01-02, `FACILITY-CIRCUIT.md` §0, PROMO); its body drawn and picked, not built |
+| 3.1 | **Match 1: TOASTY,** the same but stronger, three followers | **Built** (`2027-01-02t`, on its branch), in today's arena |
+| 3.2 | **Match 2: BLAZE.** "I'll see you in the bracket, and I won't go easy." | **Decided** that Blaze is in the bracket; **how he fights, his squad, his card and his reboot Decided** (2027-01-02, `FACILITY-CIRCUIT.md` §0); his body, his battle, his card and his reboot **Built** (`2027-01-02t`, on its branch) |
+| 3.3 | **The final: PROMO,** the Beginner champion, a bored, sold-out, store-brand little robot that plays for a new sponsor every two rounds | **Built** (`2027-01-02t`, on its branch; `FACILITY-CIRCUIT.md` §0): the fight; not its prizes, nor its place outside the Card Shop |
 | 3.4 | **You win the Beginner.** From that night the robots stop using DOUBLE EIGHT's cheap cards and play their own | Their two decks are **Built**; that this win is the moment, **Decided** (2027-01-01); built with the tournament, S2: until then they come off as today, after the four are beaten three times each |
 
-**Lose a match:** you start over from match 1 (**Decided**, 2027-01-02; the agent's idea was that match again). **Where:** the arena, turned by its lamps into a floating asteroid, a beach at dusk and a stadium (**Decided**; `FACILITY-CIRCUIT.md` §0, THE BEGINNER TOURNAMENT).
+**Lose a match:** you start over from match 1 (**Decided**, 2027-01-02; the agent's idea was that match again). **Where:** the arena, turned by its lamps into a floating asteroid, a beach at dusk and a stadium (**Decided**, not built: today it is the arena as it is; `FACILITY-CIRCUIT.md` §0, THE BEGINNER TOURNAMENT).
 
 ### CHAPTER 4 · THE LADDER *(downstairs, the league)*
 **You want:** the top of the league's ladder (**Decided**). The crowd grows with every rung (**Decided**).
@@ -134,7 +134,7 @@ Normal rules, until a gangster plays a class card on you. You have to take it. T
 | Stage | What | Needs from the owner first |
 |---|---|---|
 | **S1** | The quest line itself: Chapter 1 with the board and its wins, Chapter 2 up to opening night, QUESTS never empty. **Implemented, §7** | Nothing more |
-| **S2** | The Beginner tournament, and ~~Blaze's scenes~~ (built, `2027-01-02i`) | ~~Blaze's interview~~ (answered and drawn 2027-01-02); the Beginner champion: an interview |
+| **S2** | The Beginner tournament (its three fights built, `2027-01-02t`; the three places and what you win still to come), and ~~Blaze's scenes~~ (built, `2027-01-02i`) | ~~Blaze's interview~~ (answered and drawn 2027-01-02); the Beginner champion: an interview |
 | **S3** | The Gambler from Side Quest | The Gambler's interview |
 | **S4** | The ladder, SURGE, the valve and FLUSH | SURGE's look and lines; the ladder's rungs |
 | **S5** | GRAFT's five cards and his fight | The open points of GRAFT's fight |
@@ -196,6 +196,7 @@ Short, small words, one thing at a time (the owner's rule for the tutorial, 2026
 **Also fixed:** a black sliver that flickered in the Main Hallway's north wall beside the west pool (a wall's dark outer face in front of its light one; `design/style-evolution/live/floor.js`).
 
 ## History
+- 2027-01-02: the Beginner tournament's three fights built (3.1 to 3.3), in today's arena; the three places, the prizes and 3.4 still to come.
 - 2027-01-02: PROMO, the Beginner champion, and the tournament's shape, by interview.
 - 2027-01-02: BLAZE, his laps and his two scenes built (1.3, 1.4).
 - 2027-01-02: BLAZE interviewed (`FACILITY-CIRCUIT.md` §0).

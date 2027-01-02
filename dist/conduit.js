@@ -18550,6 +18550,7 @@ const CARD_RATING_START = {
     amped: 1045,
     battering_ram: 1045,
     open_stance: 1045,
+    pedal_down: 1045,
     sure_thing: 1045,
     cold_case: 1040,
     contagion: 1040,
@@ -91732,7 +91733,7 @@ function _tnThere(r) {
     return true;
 }
 function _tnSay(text, o) { _tn.quiet = 0; return dialogueSay("crystal", text, Object.assign({ key: "tourney:" + String([].concat(text)[0]).slice(0, 24), group: "tourney" }, o || {})); }
-function _tnBusy() { return _bzBusy() || (typeof resultsOn === "function" && resultsOn()); }
+function _tnBusy() { return _bzBusy() || (typeof resultsOn === "function" && resultsOn()) || (typeof newCardsWaiting === "function" && newCardsWaiting()); }
 function tourneyEnter() { const Q = tourneyState(); if (!tourneyReady() || Q.at || tourneySquad() < TOURNEY.squad)
     return false; Q.at = 1; Q.tries = (Q.tries | 0) + 1; Q.spons = ""; _tn.called = 0; _tn.hush = false; _tn.quiet = 0; if (_tn.bye)
     _tnOut(); dialogueDismiss("tourney:ask"); _tnSave(); return true; }
@@ -92039,15 +92040,13 @@ function tourneySponsorTick(R) {
         R.sponUp = n;
     }
     if (R.sponTurn !== P) {
-        const was = new Set(R.sponCards || []);
         R.sponTurn = P;
         R.spon = k;
         R.sponCards = _tnCards(s);
         R.P = Object.assign({}, CIRCUIT_PLAY[TOURNEY_SPONSORS[s.m].play]);
         _cbPileSync(R);
-        const keep = R.tc.pool.concat(R.tc.hand).filter(c => !was.has(c));
         R.tc.hand = [];
-        _cbPileShuffle(R, R.en.pool, keep.concat(R.sponCards));
+        _cbPileShuffle(R, R.en.pool, R.sponCards.slice());
         if (r)
             r.spon = k;
         const M = CARD_MAKERS[s.m];
@@ -92056,6 +92055,12 @@ function tourneySponsorTick(R) {
             floatingTexts.push({ world: true, x: r.x, y: r.y, text: String(M.name).toUpperCase(), color: M.col, size: 17, life: 110, vy: -0.03 });
         if (typeof circuitTalkSay === "function")
             circuitTalkSay(R, "sponsor", { M: String(M.name).toUpperCase(), S: M.say }, "sponsor:" + P);
+    }
+    else if (R.tc.pool.concat(R.tc.hand).some(c => R.sponCards.indexOf(c) < 0)) {
+        const mine = c => R.sponCards.indexOf(c) >= 0;
+        _cbPileSync(R);
+        R.tc.hand = R.tc.hand.filter(mine);
+        _cbPileShuffle(R, R.en.pool, R.tc.pool.filter(mine));
     }
     return true;
 }

@@ -174,7 +174,7 @@
     <h1>Conduit</h1>
     <div class="subtitle">The game bible</div>
     <p class="lede">The Crystal runs a tournament in its facility. Gather three followers, build a deck, and challenge its robots to card battles on a floor of hexagons.</p>
-    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">185</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">130</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">11</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">33</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">12</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.filter(function (r) { return !/^sd_stage/.test(r.id); }).length">64</span></b><span>rooms</span></div></div>
+    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">186</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">130</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">11</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">33</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">12</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.filter(function (r) { return !/^sd_stage/.test(r.id); }).length">64</span></b><span>rooms</span></div></div>
     <div class="meta">Rewritten 18 December 2026 for the card game · a number or word with a dotted underline is read from the code (hover or long-press it for where) and checked by <code>tests/bible.js</code></div>
   </div>
 </header>
@@ -596,10 +596,10 @@
       </ul>
 
       <h3 id="cards-tactic">Tactic cards</h3>
-      <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">185</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
+      <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">186</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
         the costs and most numbers are the agent's, provisional. The nine METAL cards come in packs and the shop once you have beaten SIR SALVAGE, METAL's robot in The Underground.</p>
       <ul>
-        <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">90</span>): it goes on one attack of a follower,
+        <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">91</span>): it goes on one attack of a follower,
           you pick which, or on its block. It is not the follower's turn. MODIFY cards stack. A card not struck with is gone with the round.</li>
         <li><b>ACTION</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;action&quot;; }).length">60</span>): it is the follower's one thing that round.</li>
         <li><b>ACT TWICE</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;twice&quot;; }).length">4</span>): the follower gets a second turn that round. The rare ones.
@@ -1033,8 +1033,21 @@
       <p>No follower can be evolved between the pick and the Crystal's beat (the owner, 2026-12-12: “Hold until the beat”): where you would try, the game says
         “<span class="n" data-k="CIRCUIT_TUTORIAL.holdWhy">NOT YET · THE CRYSTAL SAYS WHEN</span>”. A box that waits for you closes when you walk more than
         <span class="n" data-k="CIRCUIT_TUTORIAL.talk">7</span> tiles from its speaker and comes back when you return.</p>
-      <p class="muted"><b>Designed, not built</b> (the owner's play-by-play): the first pack with Blaze, the begging scene, formations at the board, the Ultimate's pop-up. Instinct's lesson is out
+      <p class="muted"><b>Designed, not built</b> (the owner's play-by-play): the begging scene, the Ultimate's pop-up. Instinct's lesson is out
         until Instinct is rewritten. <code>docs/FACILITY-CIRCUIT.md</code> §0.</p>
+
+      <h3 id="beginner-tournament">The Beginner tournament</h3>
+      <p>The owner, 2027-01-02, by interview; “Yes, start building the three fights”. Three matches in a row in the arena: TOASTY, BLAZE, PROMO. It opens with the four WINs on THE BOARD and asks for
+        <span class="n" data-k="TOURNEY.squad">3</span> followers. Lose one and you start over (“LOSE: start over”); running away counts as losing. Between matches you may leave, change your deck or squad, and come back to the same one.</p>
+      <ul>
+        <li><b>TOASTY</b>, level <span class="n" data-k="CIRCUIT.guests[0].level">6</span>: the same but stronger, with cards of his own, none of DOUBLE EIGHT's.</li>
+        <li><b>BLAZE</b>, level <span class="n" data-k="CIRCUIT.guests[1].level">7</span>, burns out. <b>REDLINE:</b> each round he burns the top <span class="n" data-k="TOURNEY.redline.burn">3</span> cards of his own deck, and his side hits harder that round by
+          <span class="n" data-k="TOURNEY.redline.each">0.2</span> of its damage for each. When the deck is dry, so is he. Beaten, he overheats and reboots, and hands you <b>PEDAL DOWN</b>, once: burn the rest of your hand, and one attack does
+          <span class="n" data-k="CARD_CHANCE.pedal_down.pedal">0.4</span> more of its damage for each card burned (<span class="n" data-k="CARD_WAYS.pedal_down.over.pedal">0.55</span> OVERLOADED). No pack or shop has it, and it cannot be sold or bet.</li>
+        <li><b>PROMO</b>, level <span class="n" data-k="CIRCUIT.guests[2].level">8</span>, plays for three companies drawn at random, a new one every <span class="n" data-k="TOURNEY.sponsor.rounds">2</span> rounds, with that company's cards and its way of playing. Their logos are on its chest before the fight, and under its creatures' tiles in it.</li>
+      </ul>
+      <p class="muted"><b>Decided, not built:</b> the arena turning into an asteroid, a beach at dusk and a stadium; what you win (a sponsor deal, a pack from every company); PROMO outside the Card Shop; BLAZE's rematches; the robots putting DOUBLE EIGHT's cards away.
+        The levels and numbers are the agent's, provisional. <code>docs/FACILITY-CIRCUIT.md</code> §0.</p>
 
       <h3 id="circuit-prizes">Prizes: packs, wards and eggs</h3>
       <p>The owner, 2026-12-18: “I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type and say something like, encourage you to try out my element

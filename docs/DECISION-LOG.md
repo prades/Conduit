@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-02 — The Beginner tournament's three fights, built first, in today's arena
+- **Context:** TOASTY, BLAZE and PROMO were interviewed and drawn; the agent offered an order: the fights, then the three places, then what you win.
+- **Decision (the owner):** "Yes, start building the three fights".
+- **The agent's, PROVISIONAL:** the levels (6, 7, 8), the decks, REDLINE (3 cards a round, +20% each), PEDAL DOWN's cost and numbers, which cards each sponsor brings, the lines not approved, running away counting as a loss.
+- **Where:** `FACILITY-CIRCUIT.md` §0 (THE THREE FIGHTS as built); `CARD-REDESIGN.md` §6.19; `js/tournament.js`. Build `2027-01-02t`, on its branch.
+
 ### 2027-01-02 — The strongest cards toned down by a bigger price
 - **The owner's intent:** "Interview me on toning down the strongest cards". Of how, "A bigger price (Recommended)"; of the robots, "Yes, same for both (Recommended)".
 - **Decided, card by card:** KINDLE takes 10% of its health; PLASMA DRIVE 25% (15%); BROWNOUT halves its attacks (25% less); OVERDRAFT gives 1 energy, not 2, and is no longer banned ("Less energy, unban it"); MEND heals 15% (25%); then, asked for with "Tone those five down too": SPARE CHANGE uses its turn; SNOOZE BUTTON, the owner's own rule kept, takes 15% of its health as it wakes; LANDSLIDE 5% a card (8%); RESTORE heals 5% (10%); CAUTERIZE 15% (25%). **RUNNING TAB: "Leave it as it is".**
