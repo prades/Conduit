@@ -23,7 +23,7 @@ function cardFillWin(id) { const W = CARD_FILL.win, t = tacticType(id), m = type
 // what this card's bonus is now: { now, v: how full, 0 to 1, say: the tab's words }, or null for a card that does not grow, or whose count is not known
 function cardFillOf(id) {
     if (typeof tacticStacker !== "function" || !tacticStacker(id)) return null; const S = tacticStack(id, typeof cardWay === "function" ? cardWay(id) : ""), n = S ? _ciStackNow(id) : -1; if (!S || !(n >= 0) || !S.steps.length) return null;
-    const b = S.most ? Math.min(S.most, n * S.add) : n * S.add, full = S.most || S.steps[S.steps.length - 1][1]; return { now: n, v: Math.max(0, Math.min(1, b / full)), say: S.heal ? "HEALS " + b + "%" : "+" + b + (S.energy ? " ENERGY" : "%") };
+    const b = S.most ? Math.min(S.most, n * S.add) : n * S.add, full = S.most || S.steps[S.steps.length - 1][1]; return { now: n, v: Math.max(0, Math.min(1, b / full)), say: S.heal ? "HEALS " + b + "%" : "+" + b + (S.energy ? " ENERGY" : S.turns ? (b === 1 ? " TURN" : " TURNS") : "%") };
 }
 // the flat stuff, NEWPEAK's: two waves of one color, no light on them
 function _flFlat(c, front) { return "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 126" preserveAspectRatio="none"><path d="M0 14C22 4 43 4 65 14S108 24 130 14 173 4 195 14 238 24 260 14V126H0z" fill="' + (front ? c[1] : c[0]) + '"/></svg>') + "\")"; }

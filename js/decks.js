@@ -146,7 +146,7 @@ function tacticCostWords(id) {   // the cost as a card says it (the CARDS screen
     return c ? "COST " + c + (own ? " (1 " + lab(own) + ")" : "") : "FREE";
 }
 const TACTIC_RARITY = ["unrefined", "unrefined", "refined", "precision"];   // (by cost: 0 and 1, 2, 3 and up; the agent's, provisional)
-function tacticRarity(id) { const d = tacticDef(id); if (!d) return null; if (d.twice) return "prototype"; return TACTIC_RARITY[Math.min(TACTIC_RARITY.length - 1, Math.max(0, tacticCost(id)))]; }   // (ADRENALINE and DOUBLE TIME, the rare ones: rule 15)
+function tacticRarity(id) { const d = tacticDef(id); if (!d) return null; if (d.rarity) return d.rarity;   /* (one that says its own: js/companycards.js's combo cards) */ if (d.twice) return "prototype"; return TACTIC_RARITY[Math.min(TACTIC_RARITY.length - 1, Math.max(0, tacticCost(id)))]; }   // (ADRENALINE and DOUBLE TIME, the rare ones: rule 15)
 function tacticCardOf(id) {   // a tactic card as a card to look at (js/cardsui.js _cdSlab, a pack's reveal): its key is its deck key, "tactic:<id>"
     const d = tacticDef(id); if (!d || id === "shuffle") return null; const el = tacticElement(id), lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase();
     return { id: deckKeyTactic(id), tacticId: id, kind: "tactic", deck: true, ctype: tacticType(id), name: d.name, rarity: tacticRarity(id), el, role: d.role || null, classCard: tacticClassCard(id), elOnly: d.elOnly || null, face: tacticFaceModel(id), text: (tacticClassCard(id) ? "" : (d.team ? "PLAYED BY YOU" : d.role ? "FOR " + tacticRoleLabel(id) + "S" : d.elOnly ? "FOR " + lab(d.elOnly) + " FOLLOWERS" : "ANY FOLLOWER") + " \u00b7 ") + tacticCostWords(id) + " \u00b7 " + String(d.fx || "").replace(/\s+/g, " ").trim() };
@@ -181,6 +181,8 @@ const TACTIC_STACKERS = {
     gold_rush: { by: "gold", most: "goldMax", each: "energy you have dug this battle", unit: "dug" },   // (2026-12-27, GROUND's)
     running_tab: { by: "tab", most: "tabMax", each: "RUNNING TAB you play this battle, this one too,", unit: "tabs", energy: true },   // (2026-12-29: `energy`, its steps are energy given, not damage)
     for_the_fallen: { by: "teamFallen", each: "follower you have lost", unit: "lost", steps: 2 },
+    full_throttle: { by: "throttle", each: "other GRUDGE HEAVY card on the same attack", unit: "cards", steps: 4 },   // (2027-01-02: over its own +10%)
+    time_release: { by: "release", each: "other HONEYBANE card you played this round", unit: "cards", steps: 4, turns: true },   // (2027-01-02: `turns`, its steps are turns of poison)
     bitter_end: { by: "bitter", each: "different harmful status on your follower", unit: "statuses", steps: 3 },   // (2026-12-29, NEWPEAK's: no most)
     on_a_roll: { by: "roll", each: "enemy it knocks out", unit: "knockouts", steps: 4 },
 };
@@ -188,9 +190,9 @@ function tacticStacker(id) { return Object.prototype.hasOwnProperty.call(TACTIC_
 // what it counts and its steps, played `way` (js/cardburn.js: OVERLOADED has numbers of its own): { each, unit, add, most, steps: [[how many, the bonus in %]] }, or null. Up to six steps are all shown, more by quarters
 function tacticStack(id, way) {
     const S = tacticStacker(id) ? TACTIC_STACKERS[id] : null, C = S ? (typeof cardWayCard === "function" ? cardWayCard(id, way || "") : tacticDef(id)) : null; if (!C || !(C[S.by] > 0)) return null;
-    const pc = v => S.energy ? v : Math.round(v * 100), most = S.most ? C[S.most] : 0, n = most ? Math.round(most / C[S.by]) : S.steps, k = most && n > 6 ? n / 4 : 1, steps = [];
+    const pc = v => S.energy || S.turns ? v : Math.round(v * 100), most = S.most ? C[S.most] : 0, n = most ? Math.round(most / C[S.by]) : S.steps, k = most && n > 6 ? n / 4 : 1, steps = [];
     for (let i = k; i <= n + 1e-6; i += k) steps.push([Math.round(i), pc(most ? Math.min(most, Math.round(i) * C[S.by]) : Math.round(i) * C[S.by])]);   // (the last step never over the card's most: NEST EGG OVERLOADED, 4 at 40% and +150%)
-    return { each: S.each, unit: S.unit, heal: !!S.heal, energy: !!S.energy, add: pc(C[S.by]), most: pc(most), steps };
+    return { each: S.each, unit: S.unit, heal: !!S.heal, energy: !!S.energy, turns: !!S.turns, add: pc(C[S.by]), most: pc(most), steps };
 }
 function tacticRoleLabel(id) { const d = tacticDef(id); return d && d.role ? (typeof roleLabel === "function" ? roleLabel(d.role) : String(d.role).toUpperCase()) : "ANY"; }
 // the keys a deck counts: "energy:<element>" (js/energy.js energyCardOf's ids) and "tactic:<id>"

@@ -33,5 +33,14 @@
   "rock_bottom": ["dump_truck"],
   "res_quarry": ["dump_truck", "hurl"],
   "nest_egg": ["steady", "poke"],
-  "chain_reaction": ["kindle", "poke", "live_feed"]
+  "chain_reaction": ["kindle", "poke", "live_feed"],
+  "full_throttle": ["heavy_blow", "breakthrough", "inferno_lash"],
+  "grudge_match": ["heavy_blow", "breakthrough", "inferno_lash"],
+  "double_shift": ["inferno_lash", "breakthrough", "heavy_blow"],
+  "calibrate": ["pierce", "finish"],
+  "cryostasis": ["finish", "heat_seeker", "shatter_tc"],
+  "double_tap": [["pierce", "finish"], ["pierce", "mark"], ["finish", "calibrate"]],
+  "high_dose": ["mend", "seep", "virulence"],
+  "reorder": ["mend", "seep"],
+  "time_release": ["mend", "seep", "cleanse"]
 }
