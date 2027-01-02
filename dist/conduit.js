@@ -51983,9 +51983,9 @@ if (phoneOn() && typeof setInterval === "function")
     _ph.timer = setInterval(phoneSync, PHONE.sync);
 ;
 /* js/phonebattle.js */
-const PHONE_BATTLE = { sync: 160, top: 112, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
-    words: { setup: "SETUP \u00b7 BEFORE YOUR TURN", yours: "YOUR TURN", play: "PLAYING", end: "END TURN", endSetup: "END SETUP", undo: "UNDO", run: "FORFEIT", lit: "CAN BE MODIFIED", foe: "TAP AN ENEMY", hex: "TAP A HEX", tile: "TAP A HEX OR AN ENEMY", again: "TAP IT AGAIN FOR DETAILS", just: "JUST", none: "NOTHING TO PLAY HERE", energy: "ENERGY AT HAND" } };
-const _pb = { el: null, up: false, orderSig: null, orderUs: [], sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
+const PHONE_BATTLE = { sync: 160, top: 128, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
+    words: { setup: "SETUP \u00b7 BEFORE YOUR TURN", yours: "YOUR TURN", play: "PLAYING", end: "END TURN", endSetup: "END SETUP", undo: "UNDO", run: "FORFEIT", lit: "CAN BE MODIFIED", foe: "TAP AN ENEMY", hex: "TAP A HEX", tile: "TAP A HEX OR AN ENEMY", again: "TAP IT AGAIN FOR DETAILS", just: "JUST", none: "NOTHING TO PLAY HERE", energy: "ENERGY" } };
+const _pb = { el: null, up: false, orderSig: null, orderUs: [], faces: [], sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
 function phoneBattleUp() { return typeof phoneOn === "function" && phoneOn() && typeof cardBattleActive === "function" && cardBattleActive(); }
 function phoneBattleOpen() { if (!phoneBattleUp() || typeof canvas === "undefined")
     return null; const W = canvas.width, H = canvas.height, r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.height ? H / r.height : 1; return [W * 0.04, Math.min(H * 0.1, PHONE_BATTLE.top * k) + H * 0.02, W * 0.96, H * PHONE_BATTLE.field]; }
@@ -52025,6 +52025,28 @@ function _pbMods(f) {
     }
     return out;
 }
+function phoneBattleRival() {
+    let I = null;
+    try {
+        I = typeof _cfRobInfo === "function" ? _cfRobInfo() : null;
+    }
+    catch (e) {
+        I = null;
+    }
+    if (!I)
+        return null;
+    let bank = null;
+    try {
+        if (typeof cardBattleStoreOn === "function" && cardBattleStoreOn())
+            bank = _cbStoreOf(_cb.rob).length + "/" + _cbStoreCap(_cb.rob);
+    }
+    catch (e) {
+        bank = null;
+    }
+    return { id: I.id, name: I.name, col: I.col, level: I.level, ticks: I.ticks, hand: I.hand, deck: I.deck, used: I.used, bank, forms: I.forms };
+}
+function _pbRoster() { return typeof _cb !== "undefined" && _cb.foes ? _cb.foes.filter(a => a && !a.showcaseDummy && typeof isRivalFollower === "function" && isRivalFollower(a)) : []; }
+function _pbFace(u) { _pb.faces.push(u); return '<span class="pb-fc" data-face="' + (_pb.faces.length - 1) + '"></span>'; }
 function _pbOn(c) { return c.kind === "basic" || c.kind === "move" || c.kind === "ult" || c.kind === "block" ? c.kind : null; }
 function phoneBattleTiles(f) {
     if (!f || typeof cardBattleCards !== "function")
@@ -52197,6 +52219,10 @@ function phoneBattleField(x, y) {
     }
     return false;
 }
+function phoneBattleRivalOpen() { if (!phoneBattleUp() || !phoneBattleRival() || (_pb.pop && _pb.pop.kind !== "rival"))
+    return false; _pb.pop = { kind: "rival" }; phoneBattleSync(); return true; }
+function phoneBattleRosterTap(i) { const u = _pbRoster()[i]; if (!u || !_cbFoeOk(u))
+    return false; _pb.aim = u; _pb.pop = null; _pbSay("AIMED AT " + _pbName(u)); _pb.orderSig = null; phoneBattleSync(); return true; }
 function phoneBattleEnd() { if (!_pbMine())
     return false; _pb.arm = null; let ok = false; try {
     ok = cardBattleEndTurn();
@@ -52239,6 +52265,19 @@ function _pbPopHTML() {
         const u = P.u, en = typeof circuitEnergyOf === "function" ? circuitEnergyOf(u).length : 0, st = _pbStatuses(u);
         return '<div class="pb-sheet"><button type="button" class="pb-x" data-x="1">\u2715</button><h3>' + _pbEsc(_pbName(u)) + '</h3><p class="pb-hp">HEALTH ' + _cbHpShown(u.health) + ' / ' + _cbHpShown(u.maxHealth) + '</p><p>ENERGY ON IT \u00b7 ' + en + '</p><p>' + (st.length ? _pbEsc(st.join(" \u00b7 ")) : "NO STATUS") + '</p></div>';
     }
+    if (P.kind === "rival") {
+        const I = phoneBattleRival();
+        if (!I)
+            return "";
+        const L = _pbRoster();
+        let h = '<div class="pb-sheet rival" style="--c:' + _pbEsc(I.col) + '"><button type="button" class="pb-x" data-x="1">\u2715</button><div class="pb-rh"><span class="pb-rpic" data-rpic="1"></span><div><h3>' + _pbEsc(I.name) + '</h3><p class="pb-inst">INSTINCT ' + I.level + '</p></div></div>' +
+            '<div class="pb-rs">' + (I.bank ? '<span><small>BANK</small><b>' + I.bank + '</b></span>' : "") + '<span><small>HAND</small><b>' + I.hand + '</b></span><span><small>DECK</small><b>' + I.deck + '</b></span><span><small>DISCARD</small><b>' + I.used + '</b></span></div><p class="pb-tg">ITS FOLLOWERS \u00b7 ' + I.forms + ' STANDING</p>';
+        L.forEach((u, i) => {
+            const up = _cbFoeOk(u), en = up && typeof circuitEnergyOf === "function" ? circuitEnergyOf(u).length : 0, st = up ? _pbStatuses(u) : [], k = Math.max(0, Math.min(1, u.maxHealth > 0 ? u.health / u.maxHealth : 0));
+            h += '<button type="button" class="pb-fr' + (up ? "" : " down") + (u === _pb.aim ? " aim" : "") + '"' + (up ? ' data-foe="' + i + '"' : " disabled") + '>' + _pbFace(u) + '<span class="pb-fi"><b>' + _pbEsc(_pbName(u)) + '</b><i><u style="width:' + Math.round(k * 100) + '%"></u></i><em>' + (up ? _cbHpShown(u.health) + ' / ' + _cbHpShown(u.maxHealth) + ' \u00b7 ENERGY ' + en + (st.length ? ' \u00b7 ' + _pbEsc(st.join(" \u00b7 ")) : "") : "DOWN") + '</em></span></button>';
+        });
+        return h + '</div>';
+    }
     if (P.kind === "mod") {
         const f = _pbSel(), c = f ? phoneBattleTiles(f)[P.i] : null;
         if (!c)
@@ -52266,9 +52305,12 @@ function _pbPopHTML() {
 function phoneBattleHTML() {
     const f = _pbSel(), S = _pbSquad(), mine = _pbMine(), setup = _pbSetup(), W = PHONE_BATTLE.words, T = _cb.turn, left = S.filter(q => typeof _cbSpent !== "function" || !_cbSpent(q)).length;
     const top = setup ? W.setup : T && T.who === "setup" ? "SETUP \u00b7 " + _pbEsc(_cb.setup && _cb.setup.card ? _cb.setup.card : "") : mine ? W.yours + " \u00b7 ROUND " + (_cb.round | 0) + " \u00b7 " + left + " TO PLAY" : "ROUND " + (_cb.round | 0) + " \u00b7 " + W.play;
-    let h = '<div class="pb-top' + (setup || (T && T.who === "setup") ? " setup" : mine ? " yours" : "") + '">' + top + '</div><div class="pb-field" data-field="1"></div><div class="pb-low' + (mine ? "" : " wait") + (_cb.playing ? " play" : "") + '"><div class="pb-say">' + _pbEsc(_pbSaid()) + '</div><div class="pb-tabs">';
+    const I = phoneBattleRival(), dot = top.indexOf(" \u00b7 "), t1 = I && dot > 0 ? top.slice(0, dot) : top, t2 = I && dot > 0 ? top.slice(dot + 3) : "";
+    _pb.faces = [];
+    const rival = I ? '<button type="button" class="pb-rival" data-rival="1" style="--c:' + _pbEsc(I.col) + '"><span class="pb-rpic" data-rpic="1"></span><span class="pb-rn"><b>' + _pbEsc(I.name) + '</b><em>INSTINCT ' + I.level + (I.bank ? ' \u00b7 BANK ' + I.bank : "") + '</em><small>HAND ' + I.hand + ' \u00b7 DECK ' + I.deck + ' \u00b7 DISC ' + I.used + '</small></span></button>' : "";
+    let h = '<div class="pb-top' + (setup || (T && T.who === "setup") ? " setup" : mine ? " yours" : "") + (I ? " two" : "") + '">' + rival + '<span class="pb-phase">' + t1 + (t2 ? '<small>' + t2 + '</small>' : "") + '</span></div><div class="pb-field" data-field="1"></div><div class="pb-low' + (mine ? "" : " wait") + (_cb.playing ? " play" : "") + '"><div class="pb-say">' + _pbEsc(_pbSaid()) + '</div><div class="pb-tabs">';
     S.forEach((q, i) => { const en = typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(q).length : 0, spent = typeof _cbSpent === "function" && _cbSpent(q); h += '<button type="button" class="pb-tab' + (q === f ? " on" : "") + (spent ? " spent" : "") + '" data-tab="' + i + '"><b>' + _pbEsc(_pbName(q)) + '</b><span>' + _cbHpShown(q.health) + '/' + _cbHpShown(q.maxHealth) + (en ? ' \u00b7 \u25c6' + en : "") + (spent ? " \u00b7 \u2713" : "") + '</span></button>'; });
-    h += '</div><div class="pb-head">' + (setup ? "YOUR SETUP CARDS" : f ? _pbEsc(_pbName(f)) + "'S CARDS" : "") + ' \u00b7 SLIDE<span>' + W.energy + ' \u25c6' + _pbEnergy() + '</span></div><div class="pb-strip">';
+    h += '</div><div class="pb-head"><b>' + (setup ? "YOUR SETUP CARDS" : f ? _pbEsc(_pbName(f)) + "'S CARDS" : "") + '</b><span>' + (typeof _cbInstLevel === "function" ? "YOUR INSTINCT " + _cbInstLevel() + " \u00b7 " : "") + W.energy + ' \u25c6' + _pbEnergy() + '</span></div><div class="pb-strip">';
     const L = f ? phoneBattleTiles(f) : [];
     L.forEach((c, i) => { h += _pbTileHTML(f, c, i); });
     if (!L.length)
@@ -52331,6 +52373,40 @@ else if (_pbSquad().indexOf(u) >= 0) {
 }
 else
     return false; phoneBattleSync(); return true; }
+function _pbFill(ui) {
+    if (!ui || !ui.querySelectorAll)
+        return;
+    const I = phoneBattleRival();
+    for (const e of ui.querySelectorAll("[data-rpic]")) {
+        try {
+            const src = I && typeof _dlgRobotPic === "function" ? _dlgRobotPic(I.col, I.id) : null;
+            if (!src)
+                continue;
+            if (src.getContext) {
+                const cv = document.createElement("canvas");
+                cv.width = src.width;
+                cv.height = src.height;
+                cv.getContext("2d").drawImage(src, 0, 0);
+                e.appendChild(cv);
+            }
+            else {
+                const im = document.createElement("img");
+                im.alt = "";
+                im.src = src.src || String(src);
+                e.appendChild(im);
+            }
+        }
+        catch (x) { }
+    }
+    for (const e of ui.querySelectorAll("[data-face]")) {
+        try {
+            const u = _pb.faces[+e.getAttribute("data-face")];
+            if (u && typeof _fxFace === "function")
+                e.appendChild(_fxFace(u));
+        }
+        catch (x) { }
+    }
+}
 function _pbBars() {
     _pb.raf = 0;
     if (!_pb.up || !_pb.el)
@@ -52377,7 +52453,7 @@ function _pbBars() {
 function _pbBarsGo() { if (!_pb.raf && _pb.up && typeof requestAnimationFrame === "function")
     _pb.raf = requestAnimationFrame(_pbBars); }
 function _pbClick(ev) {
-    const t = ev.target && ev.target.closest ? ev.target.closest("[data-i],[data-tab],[data-do],[data-mod],[data-x],[data-o],[data-field]") : null;
+    const t = ev.target && ev.target.closest ? ev.target.closest("[data-i],[data-tab],[data-do],[data-mod],[data-foe],[data-rival],[data-x],[data-o],[data-field]") : null;
     if (!t)
         return;
     if (_pb.held) {
@@ -52386,6 +52462,14 @@ function _pbClick(ev) {
     }
     if (t.hasAttribute("data-o")) {
         phoneBattleOrderTap(+t.getAttribute("data-o"));
+        return;
+    }
+    if (t.hasAttribute("data-rival")) {
+        phoneBattleRivalOpen();
+        return;
+    }
+    if (t.hasAttribute("data-foe")) {
+        phoneBattleRosterTap(+t.getAttribute("data-foe"));
         return;
     }
     if (t.hasAttribute("data-mod")) {
@@ -52490,6 +52574,10 @@ function phoneBattleSync() {
     _pb.sig = h;
     const strip = ui.querySelector ? ui.querySelector(".pb-strip") : null, at = strip ? strip.scrollLeft : 0;
     ui.innerHTML = h;
+    try {
+        _pbFill(ui);
+    }
+    catch (e) { }
     const s2 = ui.querySelector ? ui.querySelector(".pb-strip") : null;
     if (s2 && at)
         s2.scrollLeft = at;
