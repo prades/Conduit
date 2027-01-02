@@ -576,7 +576,7 @@ function facilityPlayStart() {
     if (away) attractStart(F);                       // the background: the camera, and the searchers that come now and again (js/attract.js)   (the arena's creatures came here, till 2026-12-11)
     if (chamber && typeof showcaseStart === "function") showcaseStart(F);   // the catalog's stage (?testchamber&showcase, js/showcase.js): nothing of the facility's in the way
     document.body.classList && document.body.classList.add("facility-play");
-    if (typeof facilityPropsPreload === "function") facilityPropsPreload(typeof VIEW3D_ON !== "undefined" && VIEW3D_ON);   // the prop sheets start loading now (js/propsprites.js). NOT IN THE 3D GAME (2027-01-01: game.html's note by its preloads): its props are models; a sheet is fetched there when something is first drawn from it (a room the view has not built, or the view failed)
+    if (typeof facilityPropsPreload === "function") facilityPropsPreload();   // the 3D prop sheets start loading now (js/propsprites.js)
     _fp.saveReady = !away && !lab && !chamber;       // from here the game is saved as it goes (the background, the test room and the test chamber keep nothing)
     if (!away && !lab && !chamber && !saved && typeof cardsKeepApply === "function") cardsKeepApply();   // a fresh game in the new game: the cards and decks you kept (js/decks.js; the 2D game, nothing)
     if (!away && !lab && !chamber && !saved && !ctut && typeof equipRunStart === "function") equipRunStart();   // a fresh run: the cards screen opens to choose the hand, when the collection has a card in it (js/cards.js)
