@@ -4,14 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
-### Build `2027-01-02s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02r`; not on main) · THE STRONGEST CARDS TONED DOWN
+### Build `2027-01-02s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02r`; to main on the owner's "Good", asked whether to put it live once the full run passed, 2027-01-02) · THE STRONGEST CARDS TONED DOWN
 - **The owner:** "Interview me on toning down the strongest cards"; "A bigger price (Recommended)"; "Yes, same for both (Recommended)" (the robots too). `CARD-MARKET.md` §2f, with the battles played for each.
 - **Ten cards:** KINDLE also takes 10% of its health; PLASMA DRIVE takes 25% (15%); BROWNOUT halves its attacks (25% less); SNOOZE BUTTON takes 15% of its health as it wakes; SPARE CHANGE uses its turn; MEND heals 15% (25%), CAUTERIZE 15% (25%), RESTORE 5% (10%); LANDSLIDE does 5% of a basic hit a card (8%); OVERDRAFT gives 1 energy (2) and **is no longer banned**: it is back in PACK 1 and the card shop, off ACE's shelf, and a deck holding it may be played upstairs. RUNNING TAB stays as it is, the owner's pick.
 - **KINDLE is refused** when its price would be the follower's last health, as PLASMA DRIVE. SNOOZE BUTTON never takes the last of it.
 - **Said right:** the small cards beside CAUTERIZE, SNACK and RAIN CHECK (they told of a whole turn; they are QUICK), OVERDRAFT, LANDSLIDE and GREENHOUSE; OUT OF OFFICE's lines on RESTORE and MEND (they said a tenth and a quarter).
 - **Prices:** the ten measured again as they are now, their starting prices with them: all ten cheaper, still above the average card. **The thirteen cards of build `2027-01-02h` are cheaper too:** they had been measured without ordinary cards beside them and rated too high, a fault of the measuring, now put right (`tools/card-rank.js`).
 - No save changes: a copy of OVERDRAFT you own is yours, and playable everywhere.
-- **Tests:** the new prices, KINDLE's refusal, SNOOZE BUTTON's waking and SPARE CHANGE's turn are checked for your side and, in `loadedenergy.js`, a robot's. Not tried by hand on an iPad.
+- **Tests:** the new prices, KINDLE's refusal, SNOOZE BUTTON's waking and SPARE CHANGE's turn are checked for your side and, in `loadedenergy.js`, a robot's. The full run: 219 suites, all passing. Not tried by hand on an iPad.
 
 ### Build `2027-01-02r` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02q`; to main on the owner's "Sure", 2027-01-02) · DAMAGE NUMBERS BEFORE YOU PICK AN ATTACK, and battles that opened broken
 - **The owner:** "Show damage numbers before I pick an attack" (the play test's F20 and F40, `HOTFIX-SCHEDULE.md`).
