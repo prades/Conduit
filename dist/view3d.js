@@ -56865,7 +56865,7 @@ function view3dFlipboard(T, bits, o) {
     const P = page(A.face.w, A.face.h, 300), face = put(A.face.w, A.face.h, P.t, 0, A.face.y, A.face.z), C = A.clock, N = page(C.r * 2, C.r * 2, 360), dial = put(C.r * 2, C.r * 2, N.t, C.x, C.y, C.z, true);
     if (N.g && N.g.fillRect)
         bits.clock(N.g, N.c.width);
-    const hands = [[0.045, 0.15, '#10161c'], [0.032, 0.23, '#10161c'], [0.014, 0.27, '#e0362c']].map(([w, l, h], i) => { const g = new T.BoxGeometry(w, l, 0.008); g.translate(0, l / 2 - 0.02, 0); const m = live(new T.Mesh(g, new T.MeshBasicMaterial({ color: new T.Color(h).convertSRGBToLinear() }))); m.position.set(C.x, C.y, C.z + 0.01 + i * 0.01); q.add(m); return m; });
+    const hands = [[0.045, 0.15, '#10161c'], [0.032, 0.23, '#10161c'], [0.014, 0.27, '#e0362c']].map(([w, l, h], i) => { const g = new T.BoxGeometry(w, l, 0.008); g.translate(0, l / 2 - 0.02, 0); g.boundingSphere = new T.Sphere(new T.Vector3(), C.r); const m = live(new T.Mesh(g, new T.MeshBasicMaterial({ color: new T.Color(h).convertSRGBToLinear() }))); m.position.set(C.x, C.y, C.z + 0.01 + i * 0.01); q.add(m); return m; });
     let stamp = null, fonts = false, sec = -1;
     try {
         if (document.fonts && document.fonts.load)
