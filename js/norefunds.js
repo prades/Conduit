@@ -22,7 +22,7 @@ const NR_CANS = [["fire", "BURNT ORANGE", "#ff5a1f"], ["electric", "BATTERY LICK
 const NR_MOODS = {   // his advert by mood: his slogan (two lines) and the machine's own flat words
     cheers: [["GOOD AS NEW!", "ALMOST!"], "THANK YOU."], drinking: [["REFRESHINGLY", "FAIR PRICES!"], "INSERT CARD."], thirsty: [["LEAVING?", "BUT I'M THIRSTY!"], "PLEASE COME AGAIN."], hello: [["QUENCH", "YOUR DECK!"], "INSERT CARD."]
 };
-let nrOpen = false, _nr = { ate: {}, can: {}, sold: 0, drunk: 0 }, _nrv = null;
+let nrOpen = false, _nr = { ate: {}, can: {}, sold: 0, drunk: 0, film: false }, _nrv = null;
 
 // ── HIS PRICE ──
 function _nrShare() { return typeof EQUIP_MARKET !== "undefined" ? EQUIP_MARKET.sell : 0.1; }   // (what the shop pays a card's value by: his price moves with it)
@@ -76,10 +76,10 @@ function norefundsCanBuy(el, seed) {
     return { ok: true, el, ids, energy: NOREFUNDS.can.energy };
 }
 // ── KEPT WITH THE SAVE (js/facilitysave.js) ──
-function norefundsSave() { return { ate: Object.assign({}, _nr.ate), can: Object.assign({}, _nr.can), sold: _nr.sold, drunk: _nr.drunk }; }
+function norefundsSave() { return { ate: Object.assign({}, _nr.ate), can: Object.assign({}, _nr.can), sold: _nr.sold, drunk: _nr.drunk, film: _nr.film }; }
 function norefundsApply(d) {
     const known = new Set(typeof tacticIds === "function" ? tacticIds() : []), map = o => { const r = {}; if (o && typeof o === "object") for (const id in o) { const n = Math.min(99, Math.floor(Number(o[id]))); if (known.has(id) && n > 0) r[id] = n; } return r; }, n = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
-    d = d && typeof d === "object" ? d : {}; _nr = { ate: map(d.ate), can: map(d.can), sold: n(d.sold), drunk: n(d.drunk) }; _nrv = null; if (nrOpen) norefundsClose();
+    d = d && typeof d === "object" ? d : {}; _nr = { ate: map(d.ate), can: map(d.can), sold: n(d.sold), drunk: n(d.drunk), film: d.film === true }; _nrv = null; if (nrOpen) norefundsClose();
 }
 
 // ── TODAY'S PRICES, along the bottom of his screen: the cards that moved most, then yours, then others: [name, arrow, price] ──
@@ -115,12 +115,13 @@ function _nrB(cls, text, fn) { const b = _nrE("button", cls, text); b.type = "bu
 function norefundsOpen() {
     if (typeof document === "undefined" || !document.body) return false; if (nrOpen) return true; let root = document.getElementById("nrRoot");
     if (!root) { _nrStyle(); root = document.createElement("div"); root.id = "nrRoot"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "NO REFUNDS"); document.body.appendChild(root); }
-    nrOpen = true; _nrs = { root, mood: "hello", sel: null, can: null, arm: null, say: "", P: null }; root.classList.add("open"); _nrBuild(); return true;
+    nrOpen = true; _nrs = { root, mood: "hello", sel: null, can: null, arm: null, say: "", P: null }; root.classList.add("open"); _nrBuild(); if (!_nr.film && typeof norefundsFilm === "function") norefundsFilm(); return true;   // (the first time: his commercial, js/norefundsfilm.js)
 }
 function norefundsClose() {
+    if (typeof norefundsFilmEnd === "function") norefundsFilmEnd(true);
     if (_nrs && _nrs.P) _nrCanStop(); if (_nrs && _nrs.root) { _nrs.root.classList.remove("open"); _nrs.root.textContent = ""; } nrOpen = false; _nrs = null; const V = _nrv; if (V && V.on) V.mood = "hello";
 }
-try { if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("keydown", e => { if (!e || e.key !== "Escape" || !nrOpen) return; if (_nrLookOff()) return; if (_nrs.P) { if (_nrs.P.done) _nrCanDone(); } else norefundsClose(); }); } catch (e) { /* no page */ }
+try { if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("keydown", e => { if (!e || e.key !== "Escape" || !nrOpen) return; if (typeof norefundsFilmEnd === "function" && norefundsFilmEnd()) return; if (_nrLookOff()) return; if (_nrs.P) { if (_nrs.P.done) _nrCanDone(); } else norefundsClose(); }); } catch (e) { /* no page */ }
 
 function _nrAdvert(cls) {   // his screen: the picture of his mood, his slogan, the machine's words, the ticker
     const s = _nrE("div", "nr-ad " + (cls || "")); for (const m of ["cheers", "drinking", "thirsty"]) { const i = _nrE("img", "nr-pic " + m); i.alt = ""; i.draggable = false; i.src = nrSrc(m); s.appendChild(i); }
@@ -143,7 +144,7 @@ function _nrBuild() {
 function _nrSay(t, bad) { const S = _nrs; if (!S) return; S.say = t; S.bad = !!bad; const e = S.root.querySelector(".nr-say"); if (e) { e.textContent = t; e.classList.toggle("bad", !!bad); if (typeof shardMarks === "function") shardMarks(e); } }
 function _nrSide() {   // your cards and his prices; or the can whose button you pressed
     const S = _nrs, side = S.root.querySelector(".nr-side"), old = side.querySelector(".nr-grid"), top = old ? old.scrollTop : 0; side.textContent = ""; S.arm = null;
-    const head = _nrE("div", "nr-head"); head.appendChild(_nrE("div", "nr-title", "NO REFUNDS")); const purse = _nrE("div", "nr-purse", "◆" + shardCount); purse.setAttribute("aria-label", shardCount + " SHARDS"); head.appendChild(purse); const x = _nrB("nr-x", "✕", () => { if (_nrs.mood !== "thirsty" && !_nrs.bye) { _nrs.bye = true; _nrMood("thirsty"); setTimeout(() => { if (_nrs === S) norefundsClose(); }, 420); } else norefundsClose(); }); x.setAttribute("aria-label", "CLOSE"); head.appendChild(x); side.appendChild(head);
+    const head = _nrE("div", "nr-head"); head.appendChild(_nrE("div", "nr-title", "NO REFUNDS")); if (typeof norefundsFilm === "function") head.appendChild(_nrB("nr-film-go", "SPONSORS", norefundsFilm)); const purse = _nrE("div", "nr-purse", "◆" + shardCount); purse.setAttribute("aria-label", shardCount + " SHARDS"); head.appendChild(purse); const x = _nrB("nr-x", "✕", () => { if (_nrs.mood !== "thirsty" && !_nrs.bye) { _nrs.bye = true; _nrMood("thirsty"); setTimeout(() => { if (_nrs === S) norefundsClose(); }, 420); } else norefundsClose(); }); x.setAttribute("aria-label", "CLOSE"); head.appendChild(x); side.appendChild(head);
     S.root.querySelectorAll(".nr-key").forEach(b => { b.classList.toggle("on", b.getAttribute("data-el") === S.can); });
     if (S.can) _nrCanPane(side); else _nrSellPane(side); const g = side.querySelector(".nr-grid"); if (g) g.scrollTop = top; if (typeof shardMarks === "function") { shardMarks(side); S.root.querySelectorAll(".nr-key").forEach(shardMarks); }
 }
@@ -275,6 +276,7 @@ function _nrStyle() {
 #nrRoot .nr-lookpane { width: 360px; max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch; box-sizing: border-box; padding: 14px 16px 16px; border-radius: 14px; cursor: default; -webkit-user-select: text; user-select: text; background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03) 30%), rgba(16,10,34,0.94); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 0 0 1.5px rgba(200,180,255,0.5), 0 14px 30px rgba(0,0,0,0.6); }
 #nrRoot .nr-looktop { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; } #nrRoot .nr-looktop button { flex: none; min-width: 44px; height: 44px; border-radius: 9px; font-weight: 800; font-size: 16px; color: #fff; background: rgba(255,255,255,0.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.3); } #nrRoot .nr-looktop button:disabled { opacity: 0.35; } #nrRoot .nr-looktop .nr-lookx { margin-left: auto; } #nrRoot .nr-lookn { font-weight: 800; font-size: 14px; letter-spacing: 0.08em; color: #cfc4ea; }
 #nrRoot .nr-lookhave { font-weight: 800; font-size: 12.5px; line-height: 1.35; letter-spacing: 0.05em; color: #ffe95c; padding: 2px 0 8px; } #nrRoot .nr-looktext { font-size: 14px; line-height: 1.35; }
+#nrRoot .nr-film-go { flex: none; height: 46px; padding: 0 18px; margin-right: auto; border-radius: 23px; background: #ffd21f; color: #1a1004; font-weight: 900; font-size: 16px; letter-spacing: .04em; }
 #nrRoot .nr-bar { flex: none; min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 10px 8px 16px; border-radius: 12px; background: rgba(10,6,24,0.72); box-shadow: inset 0 0 0 1px rgba(200,180,255,0.22); } #nrRoot .nr-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: #d8cff0; } #nrRoot .nr-info b { font-size: 19px; font-weight: 900; color: #fff; } #nrRoot .nr-info .warn { color: #ffb45a; font-weight: 800; }
 #nrRoot .nr-say { flex: 1 1 auto; font-weight: 800; font-size: 17px; } #nrRoot .nr-say.bad { color: #ff9a8a; } #nrRoot :is(.nr-go, .nr-back) { flex: none; min-height: 56px; padding: 0 24px; border-radius: 11px; font-weight: 900; font-size: 20px; } #nrRoot .nr-go { background: linear-gradient(180deg, #ffe96a, #ffb31f); color: #2a1500; box-shadow: 0 3px 0 #a85e00; } #nrRoot .nr-go.armed { background: linear-gradient(180deg, #ff7a4a, #d3201a); color: #fff; box-shadow: 0 3px 0 #6e0c0c; } #nrRoot .nr-go:disabled { opacity: 0.45; cursor: default; } #nrRoot .nr-back { background: rgba(255,255,255,0.15); font-size: 17px; }
 #nrRoot .nr-can { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 26px; padding: 14px 20px; border-radius: 12px; background: radial-gradient(60% 70% at 34% 50%, color-mix(in srgb, var(--f) 62%, transparent), rgba(10,6,24,0.5)); box-shadow: inset 0 0 0 1px rgba(200,180,255,0.18); } #nrRoot .nr-canpic { position: relative; flex: 0 1 300px; height: 100%; max-height: 470px; display: flex; align-items: center; justify-content: center; } #nrRoot .nr-canpic img { max-width: 100%; max-height: 100%; filter: drop-shadow(0 14px 14px rgba(0,0,0,0.5)); } #nrRoot .nr-can.out img { filter: grayscale(1) brightness(0.5); }

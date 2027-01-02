@@ -4,6 +4,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Not stamped · branch `claude/element-chart` · NO REFUNDS' commercial
+- NO REFUNDS introduces the six sponsors in a narrated commercial of about 48 s, the first time you use him and again from SPONSORS on his screen (`js/norefundsfilm.js`, `voice/`, `img/norefunds/sales_*.webp`; `FACILITY-CIRCUIT.md` §0). The save keeps that you have seen it.
+- motherwall's name on the challenge screens is in its own letters again (`js/reputation.js` named a font the page does not have).
+
 ### Build `2027-01-02h` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02g`; to main on the owner's "Yes, put it live", 2027-01-02) · THIRTEEN CARDS
 - **The owner** (2027-01-01, by question box): "Turn it into energy (Recommended)", "Clever combo pieces"; 2027-01-02, of the thirteen drafts, every one picked. `CARD-REDESIGN.md` §6.18.
 - **Four BLOCK cards for the two kinds of hit no block stops**, Elemental and Earthquake: GROUND WIRE, HEAT SINK, DETOUR, BREAKER BOX. Each turns the hit into energy of its element.

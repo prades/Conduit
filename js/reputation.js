@@ -17,7 +17,7 @@ const REP_LADDER = {   // a company: what it cares about; its levels, three each
         [["over", 5, "OVERLOAD 5 of our cards"], ["ko", 10, "Knock out 10 enemies"], ["half", 1, "Take half an enemy's health with one hit"]],
         [["hitc", 25, "Land 25 attacks with our cards on them"], ["two", 5, "Put 2 of our cards on one attack, 5 times"], ["win5", 1, "Win by the end of round 5"]],
         [["over", 15, "OVERLOAD 15 of our cards"], ["ko", 25, "Knock out 25 enemies"], ["ko2a", 1, "Knock out 2 enemies with one attack"]] ] },
-    motherwall: { likes: "blocking", col: "#e9edf2", font: "MK Unbounded", steps: [
+    motherwall: { likes: "blocking", col: "#e9edf2", font: "MK Caprasimo", steps: [
         [["play", 5, "Play 5 of our cards"], ["stop", 3, "Stop 3 hits with our cards"], ["block", 5, "Block 5 hits"]],
         [["stop", 8, "Stop 8 hits with our cards"], ["warr", 3, "Get 3 of our cards back by WARRANTY"], ["winup", 1, "Win with nobody knocked out"]],
         [["who", 3, "Guard 3 different followers with our cards"], ["block", 15, "Block 15 hits"], ["clean", 1, "Take no damage in a round they attack you"]],

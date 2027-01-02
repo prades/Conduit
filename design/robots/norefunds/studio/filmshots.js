@@ -1,0 +1,10 @@
+// NO REFUNDS' COMMERCIAL (js/norefundsfilm.js) as pictures, from the game itself, every moment set exactly.   node filmshots.js <out dir> <fps> [part ...] [WxH]
+const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/node22/lib/node_modules/playwright'); } })(), path = require('path'), fs = require('fs'), ROOT = path.resolve(__dirname, '../../../..');
+const A = process.argv.slice(2), OUT = A[0], FPS = +A[1], size = (A.find(a => /^\d+x\d+$/.test(a)) || '1180x820').split('x').map(Number), parts = A.slice(2).filter(a => !/^\d+x/.test(a));
+(async () => { const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: size[0], height: size[1] } }); pg.on('pageerror', e => console.log('ERR', e.message)); fs.mkdirSync(OUT, { recursive: true });
+    await pg.goto('file://' + ROOT + '/game.html?dev&battles=cards&instinct&tutorial=skip'); await pg.waitForFunction(() => typeof STARTUP !== 'undefined' && STARTUP.state === 'done', null, { timeout: 90000 });
+    await pg.evaluate(async () => { gameState.running = false; _nr.film = false; STATION_KINDS.no_refunds.use(); clearTimeout(_nrf.timer); await document.fonts.ready; await Promise.all(NR_FILM.map(F => { const i = new Image(); i.src = nrSrc('sales_' + F.pose); return i.decode(); })); });
+    const list = await pg.evaluate(() => NR_FILM.map(F => [F.k, F.ms || 7000]));
+    for (const [i, [k, ms]] of list.entries()) { if (parts.length && !parts.includes(k)) continue; await pg.evaluate(async i => { _nrfGo(i); clearTimeout(_nrf.timer); await document.fonts.ready; await new Promise(r => setTimeout(r, 400)); _nrf.el.getAnimations({ subtree: true }).forEach(a => a.pause()); }, i);
+        const N = Math.round(ms / 1000 * FPS); for (let n = 0; n < N; n++) { await pg.evaluate(t => { _nrf.el.getAnimations({ subtree: true }).forEach(a => { a.currentTime = t; }); }, n * 1000 / FPS); await pg.screenshot({ path: path.join(OUT, `${i}-${k}-${String(n).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 88 }); } }
+    await b.close(); })();

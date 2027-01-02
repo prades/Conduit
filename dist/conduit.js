@@ -316,7 +316,7 @@ function minimizeControlsMenu() {
 const IMG_GOODS = { "all_nighter": "c6bf0e39", "amorphous_body": "370b7f93", "amped": "7452f3a5", "arc_capacitor": "a2557cc9", "ash_ledger": "01510ca2", "attune": "17c86dad", "attuned_core": "a32a6e8f", "bad_batch": "4777ac62", "bait": "8e88cf73", "barnacle_bracer": "0a4a2b8c", "bastion": "1e738bd2", "battering_ram": "19a91942", "bedrock_matrix": "f7fc4bfb", "bedside_manner": "c5ff2d99", "berserk": "aa70918c", "blast_shield": "3b73b1bf", "blood_thinner": "dcf4487c", "bloom_burst": "5f7fb524", "bodyguard": "21477d01", "brace": "d670a2be", "braced": "628fd943", "breaker_box": "7e302eee", "breakthrough": "04d549bd", "breakwater": "cdbb277d", "brownout": "1e9f7fab", "bulk_buy": "6893b1a4", "bulwark": "56dca7fe", "calibrate": "41b80d9c", "capacitor": "c112d77e", "capacitor_bank": "c8616665", "cash_out": "f0886708", "catchwire": "309166aa", "cauterize": "34c87ed0", "cave_in": "23ed40e6", "chain_reaction": "0e21e7e1", "charge": "3bacb30d", "charged_wiring": "f079d09c", "chitin_scale": "363db311", "chorus": "80278e51", "cinderbrand": "6ae0fd63", "cleanse": "4ef4f0c2", "cold_case": "85c15ffd", "cold_storage": "3fc83e0b", "contagion": "d2e3b7cc", "corrode": "dea3a839", "corrosive_reservoir": "cbc9a03c", "counter": "00423183", "cover": "a817c40f", "crashing_wave": "5c5b58a8", "crushing_tide": "5d899af4", "cryostasis": "8391182c", "crystal_spike_trio": "eb4a21c7", "current_rider": "03d2240b", "dead_reckoning": "67a7ef52", "deep_freeze": "291206e6", "deja_vu": "f39e8666", "detour": "27b54295", "dewburst": "169103b5", "dirty_work": "56231593", "discharge": "af96bd80", "double_cell": "a32cc1c7", "double_shift": "a3193777", "double_tap": "6ecbe77e", "double_time": "39b2fa5b", "dump_truck": "94ad4df7", "dynamo": "7afd246d", "early_bloom": "3af48953", "elem_block": "c2353147", "elem_surge": "d0f7701f", "ember_plating": "60a5fe65", "encore": "981dff44", "expiration_date": "b083c441", "faultline_talon": "39647388", "feed_the_fire": "9d9b8143", "fester": "ae392aea", "field_multitool": "37e22bb9", "field_rig": "48a9c260", "finish": "fa13c33d", "finisher": "94486bf5", "firewall": "e3cb1eee", "flanker": "81e8d25f", "flash_freeze": "ba88160d", "flashpoint": "1c9bca36", "flux_cell": "30a1da1b", "focus": "d8f1cb2a", "focusing_prism": "25e2e52b", "follow_up": "cf5df7b1", "for_the_fallen": "f4643b73", "frame-double8-action-attack": "c25f87c9", "frame-double8-action-energy-harvest": "e1a88906", "frame-double8-action-heal": "520f18ab", "frame-double8-action-supply": "d7d5fc25", "frame-double8-direct": "0059ec41", "frame-double8-energy-blossom": "5e8500e7", "frame-double8-energy-core": "6dccd160", "frame-double8-energy-electric": "716df9ac", "frame-double8-energy-fire": "3026ca3a", "frame-double8-energy-flux": "482566a0", "frame-double8-energy-ground": "86b3d2a1", "frame-double8-energy-ice": "247a207d", "frame-double8-energy-metal": "2d3420cd", "frame-double8-energy-none": "d9798078", "frame-double8-energy-rock": "a5445089", "frame-double8-energy-toxic": "6c67ba4d", "frame-double8-energy-water": "a3746706", "frame-double8-modify-attack": "75ea903e", "frame-double8-modify-guard-block": "843ae8a3", "frame-double8-modify-impact-attack": "3218aeda", "frame-double8-modify": "a5e05388", "frame-double8-resonance": "9407f6e5", "frame-double8-team-guard": "69da1f73", "frame-double8-team": "ab9290fa", "frame-double8-twice": "ead38f34", "frame-double8-worn": "f205eba0", "frame-double8": "c4c514e1", "frame-elsewhere-action-blind-move-status": "54878a6f", "frame-elsewhere-action-blind": "0fb16c41", "frame-elsewhere-action-impact-attack": "c1829aa4", "frame-elsewhere-action-move-supply": "4e3e2174", "frame-elsewhere-action-move": "fa9e318e", "frame-elsewhere-action-shred-move-status": "ce5e26e4", "frame-elsewhere-action-slow-status-move": "0b17de69", "frame-elsewhere-action-soak-move-status": "8a8304af", "frame-elsewhere-action-status": "0be74482", "frame-elsewhere-action-supply": "19813534", "frame-elsewhere-direct": "475c7053", "frame-elsewhere-energy-flux": "9361ac3d", "frame-elsewhere-energy-ground": "238c6ea6", "frame-elsewhere-energy-water": "09756512", "frame-elsewhere-modify-attack": "c5f6222b", "frame-elsewhere-modify-guard-block": "da3489ed", "frame-elsewhere-modify-impact-attack": "6b92090b", "frame-elsewhere-modify-impact-block": "710bb46e", "frame-elsewhere-modify-poison-attack": "bdb07be8", "frame-elsewhere-modify-soak-attack": "671791be", "frame-elsewhere-modify": "fbf5750a", "frame-elsewhere-resonance-impact": "4b9e371c", "frame-elsewhere-resonance": "ccccddb1", "frame-elsewhere-team": "cccd34f7", "frame-elsewhere-twice": "b1187a0d", "frame-elsewhere-worn": "2d1eb162", "frame-elsewhere": "f9bc45d8", "frame-glyph-energy-blossom-ground": "afb9fc9f", "frame-glyph-energy-blossom-metal": "d00cb813", "frame-glyph-energy-blossom-rock": "7533498c", "frame-glyph-energy-blossom-water": "8e04818e", "frame-glyph-energy-core-blossom": "03f24ac3", "frame-glyph-energy-core-ground": "2a92a000", "frame-glyph-energy-core-metal": "e8292313", "frame-glyph-energy-core-rock": "0a32c690", "frame-glyph-energy-core-toxic": "5b3c20a3", "frame-glyph-energy-core-water": "45f376ef", "frame-glyph-energy-electric-blossom": "fc456a4b", "frame-glyph-energy-electric-core": "c7af2c70", "frame-glyph-energy-electric-flux": "5903d510", "frame-glyph-energy-electric-ground": "c80b029f", "frame-glyph-energy-electric-ice": "253278a4", "frame-glyph-energy-electric-metal": "211f4e21", "frame-glyph-energy-electric-rock": "8ca23adf", "frame-glyph-energy-electric-toxic": "df825709", "frame-glyph-energy-electric-water": "e49da5ea", "frame-glyph-energy-fire-blossom": "2da539f0", "frame-glyph-energy-fire-core": "e0425d00", "frame-glyph-energy-fire-electric": "6342b313", "frame-glyph-energy-fire-flux": "618fab18", "frame-glyph-energy-fire-ground": "3b8930fc", "frame-glyph-energy-fire-ice": "10e90c44", "frame-glyph-energy-fire-metal": "5a74500a", "frame-glyph-energy-fire-rock": "0fc434b7", "frame-glyph-energy-fire-toxic": "3576c818", "frame-glyph-energy-fire-water": "6dff43a7", "frame-glyph-energy-flux-blossom": "3ddaf967", "frame-glyph-energy-flux-core": "9a83f2e3", "frame-glyph-energy-flux-ground": "45998129", "frame-glyph-energy-flux-metal": "a2aef3c4", "frame-glyph-energy-flux-rock": "9c1d5b74", "frame-glyph-energy-flux-toxic": "69ed0de0", "frame-glyph-energy-flux-water": "10728c5d", "frame-glyph-energy-ground-metal": "7038df8d", "frame-glyph-energy-ground-rock": "1ba51b3e", "frame-glyph-energy-ice-blossom": "216a14a3", "frame-glyph-energy-ice-core": "2949e7a7", "frame-glyph-energy-ice-flux": "70315440", "frame-glyph-energy-ice-ground": "9891ac24", "frame-glyph-energy-ice-metal": "c93f4b0f", "frame-glyph-energy-ice-rock": "99fc35ff", "frame-glyph-energy-ice-toxic": "b26b1cc3", "frame-glyph-energy-ice-water": "76567019", "frame-glyph-energy-rock-metal": "a7702db5", "frame-glyph-energy-toxic-blossom": "5ef3eb19", "frame-glyph-energy-toxic-ground": "e7986909", "frame-glyph-energy-toxic-metal": "0cd1169b", "frame-glyph-energy-toxic-rock": "86362187", "frame-glyph-energy-toxic-water": "849886d1", "frame-glyph-energy-water-ground": "f01483e2", "frame-glyph-energy-water-metal": "92a58f4f", "frame-glyph-energy-water-rock": "6b735f74", "frame-grudge-action-impact-attack": "6c629164", "frame-grudge-action-status": "18a26b52", "frame-grudge-action-supply-move": "17ddae41", "frame-grudge-direct": "a5cb2787", "frame-grudge-energy-fire": "1f410d8f", "frame-grudge-energy-metal": "eec3983c", "frame-grudge-energy-rock": "59cd0439", "frame-grudge-modify-attack": "2ffb3dff", "frame-grudge-modify-bleed-attack": "5ebb1211", "frame-grudge-modify-burn-attack": "28ad7e29", "frame-grudge-modify-impact-attack": "088533b6", "frame-grudge-modify": "12366c21", "frame-grudge-resonance-impact": "8f0336cb", "frame-grudge-resonance": "cf4bc5e1", "frame-grudge-team-impact": "c9c18858", "frame-grudge-team": "5821282f", "frame-grudge-twice": "876823b2", "frame-grudge-worn": "798ef8db", "frame-grudge": "665fbf30", "frame-honeybane-action-energy-heal-harvest": "9445921d", "frame-honeybane-action-guard-block": "57f1309e", "frame-honeybane-action-heal-supply": "7e166dec", "frame-honeybane-action-heal": "bffd0073", "frame-honeybane-action-poison-attack": "5073ef1f", "frame-honeybane-action-poison-status": "01db71f7", "frame-honeybane-action-status": "6829f491", "frame-honeybane-action-supply": "d45505cb", "frame-honeybane-direct": "f709c051", "frame-honeybane-energy-blossom": "2431c094", "frame-honeybane-energy-toxic": "41cf2d9c", "frame-honeybane-energy-water": "0be56538", "frame-honeybane-modify-attack": "f8b64999", "frame-honeybane-modify-guard-block": "663401af", "frame-honeybane-modify-impact-attack": "344c8bf4", "frame-honeybane-modify-poison-attack": "87c5274a", "frame-honeybane-modify-shred-attack": "5edf580a", "frame-honeybane-modify": "e3e0e6df", "frame-honeybane-resonance": "0fadefaf", "frame-honeybane-team": "d1671514", "frame-honeybane-twice": "c3100465", "frame-honeybane-worn": "fec55a4d", "frame-honeybane": "4c5ad7df", "frame-kelvin-action-heal": "309d7fca", "frame-kelvin-action-impact-attack": "60ead593", "frame-kelvin-action-impact-move": "2724e0af", "frame-kelvin-action-shred-status-supply": "400b89e7", "frame-kelvin-action-supply": "377b622b", "frame-kelvin-direct": "7469aa35", "frame-kelvin-energy-electric": "70a37273", "frame-kelvin-energy-fire": "7cb4fb25", "frame-kelvin-energy-ice": "1ca67436", "frame-kelvin-modify-attack": "f633b3e3", "frame-kelvin-modify-guard-block": "49fdc36b", "frame-kelvin-modify-impact-attack": "049089bb", "frame-kelvin-modify-slow-attack": "709aaecb", "frame-kelvin-modify-surge-attack": "36428249", "frame-kelvin-modify": "5b6ac909", "frame-kelvin-resonance": "1eed6d64", "frame-kelvin-team": "81ebae34", "frame-kelvin-twice": "76f60646", "frame-kelvin-worn": "f45f4c7d", "frame-kelvin": "b23b3c0a", "frame-morewatt-action-energy-harvest-supply": "3d1e594e", "frame-morewatt-action-energy-harvest": "050b70cf", "frame-morewatt-action-glitch-status": "d9f1419e", "frame-morewatt-action-impact-attack": "5109f18f", "frame-morewatt-action-supply": "27fedfa7", "frame-morewatt-direct": "b994b5eb", "frame-morewatt-energy-core": "b7310df6", "frame-morewatt-energy-electric": "60bcfcbe", "frame-morewatt-energy-ground": "1723d2b3", "frame-morewatt-modify-attack": "eb0f558a", "frame-morewatt-modify-energy-attack": "9d52c51c", "frame-morewatt-modify-guard-block": "c6c2fd45", "frame-morewatt-modify-impact-attack": "d1506533", "frame-morewatt-modify-surge-attack": "f98697e3", "frame-morewatt-modify": "36a64cf5", "frame-morewatt-resonance-energy": "79f4410c", "frame-morewatt-resonance-impact": "dbe79a2e", "frame-morewatt-resonance": "394687aa", "frame-morewatt-team-energy": "85ad3ac3", "frame-morewatt-team": "06a7c9e2", "frame-morewatt-twice": "30c1d338", "frame-morewatt-worn": "97daea57", "frame-morewatt": "414de22c", "frame-motherwall-action-guard-block": "c3c50590", "frame-motherwall-action-guard": "23862293", "frame-motherwall-action-heal": "63109c46", "frame-motherwall-direct": "cb290b9f", "frame-motherwall-energy-core": "6e03d4f2", "frame-motherwall-energy-metal": "a2e9705e", "frame-motherwall-energy-rock": "961ef898", "frame-motherwall-modify-energy-block": "dfbb33d2", "frame-motherwall-modify-guard-block": "24bbf9a5", "frame-motherwall-modify": "b7993ff0", "frame-motherwall-resonance-guard": "c2f4e763", "frame-motherwall-resonance-impact": "810819af", "frame-motherwall-resonance": "f85ca907", "frame-motherwall-team-guard": "38d42b52", "frame-motherwall-team": "e9fabacb", "frame-motherwall-twice": "92620c74", "frame-motherwall-worn": "fab9ab53", "frame-motherwall": "60edc5a1", "frame-newpeak-action-harvest": "134860fa", "frame-newpeak-action-heal-supply": "fe1ec965", "frame-newpeak-action-status-heal": "b359cde6", "frame-newpeak-action-supply": "eaa05cda", "frame-newpeak-direct": "856295d5", "frame-newpeak-energy-flux": "821645ea", "frame-newpeak-energy-ice": "18612497", "frame-newpeak-energy-toxic": "3bc15b92", "frame-newpeak-modify-attack": "ff509b1f", "frame-newpeak-modify-block": "df4b450c", "frame-newpeak-modify": "7da0183a", "frame-newpeak-resonance": "65aa4be8", "frame-newpeak-team": "c224bb15", "frame-newpeak-twice": "4cfb9c7d", "frame-newpeak-worn": "35990abc", "frame-newpeak": "ef3e107a", "frame-offbrand-action-impact-attack": "00b49566", "frame-offbrand-direct": "3d35bf59", "frame-offbrand-modify": "67b626d9", "frame-offbrand-resonance": "4028d35a", "frame-offbrand-team-energy": "ab57c2d3", "frame-offbrand-team-guard": "3a810561", "frame-offbrand-team": "8390bd95", "frame-offbrand-twice": "b83bc91c", "frame-offbrand-worn": "d483a83f", "frame-offbrand": "835eefec", "frontliner": "77017a3f", "frost_lining": "cc3ad890", "full_tank": "1f85405b", "full_throttle": "c49ad28f", "furnace_heart": "458dc3af", "gabion": "2fb15953", "gambler": "bc70c524", "gel_membrane": "2c64b5c5", "glass_cannon": "f82e2952", "gold_rush": "732f94ed", "ground_wire": "52b75214", "grudge_match": "c3400a94", "guard_break": "c592a44a", "gyro_stabilizer": "602797d5", "hair_trigger": "87d22e3a", "hammered_in": "f3cacaff", "hand_me_down": "a1743086", "handoff": "042a57f3", "hard_to_find": "d6334753", "heat_seeker": "8e39f166", "heat_sink": "d490c513", "heavy_blow": "b97aea9a", "heavy_load": "f5c1d61b", "heavy_petal": "a5f99b35", "high_dose": "97baa6be", "high_water": "e8f904dd", "hit_and_run": "a35cf983", "hold_the_line": "273c4f46", "honed_edge": "33c14f71", "house_rules": "53608333", "huddle": "c1b6bdbc", "hunker": "b1845242", "hunter_optics": "eb4cfc6b", "hurl": "4cca35e7", "impact_studs": "9450d668", "inferno_lash": "32d31852", "intercept": "04b52bd6", "iron_supplement": "70b960b4", "jab": "976d899d", "kindle": "c7cb3c36", "landslide": "9fbf890e", "last_stand": "c3acda76", "late_bloom": "27e56fee", "layered_steel": "00ed7453", "level_sight": "d42bb54a", "ley_line": "7b507f90", "linger": "848918cb", "live_feed": "4f6774ef", "long_stride": "8a135131", "long_winter": "c163dc2b", "lost_and_found": "b100b8f9", "lucky_draw": "ed30c6dd", "lucky_swing": "5b34b74b", "mantle_gel": "8e1f2ea7", "mark": "baab6ce4", "mend": "a62091bd", "mireblight": "86e43289", "miswire": "57887f13", "nacre_pearl": "8eebce7f", "nectar_heart": "e5a400f1", "nematocyst": "c7daed76", "nest_egg": "b3ec77d2", "no_show": "779a980a", "nothing_left_to_lose": "2c9ee9f4", "noxious_cloud": "ea58f730", "on_a_roll": "f5b052ab", "one_shot": "21293df8", "open_stance": "91551ace", "overcharge": "108a2803", "overclock": "6e0c3750", "overclock_chip": "ff473eda", "overdraft": "b44a5e80", "pace_trade": "cf81ebfa", "patient_hunter": "32d890bd", "pay_dirt": "2b18561f", "perennial": "be290fe1", "perfect_block": "11e4f8d0", "permafrost_shell": "81a3f885", "phase_swap_tc": "097c2b9d", "pierce": "f6b04842", "pincer_clamp": "25243108", "planted_feet": "0c4e34e6", "plasma_drive": "7be2641f", "poke": "006ccb80", "power_share": "7cafcc8b", "precision_cut": "e3db244e", "pressure_spur": "4a276d1a", "prototype_x": "65b48837", "pushback": "5bccf40b", "quake": "f8cb7938", "quick_step": "93a3a1f4", "rain_check": "3ea2b152", "rally": "71f3ac1b", "raw_power": "34a3e181", "raw_shard": "fd830ae1", "reach": "86b80444", "refresh": "ca9c9869", "regrowth_sac": "a22d7a6c", "relay": "be042c79", "reorder": "c7694242", "repulsor_pulse": "57bbf7c5", "res_assembly_line": "40a4a190", "res_crosscurrent": "de896795", "res_ember_forge": "887ab73f", "res_greenhouse": "b307fa98", "res_loose_earth": "73bafabc", "res_miasma": "4ac1bf74", "res_open_circuit": "3061e271", "res_quarry": "c2240637", "res_riptide_current": "1a7952a2", "res_static_field": "b4bfbb2f", "res_thin_air": "55af9c0a", "restore": "b219dcc3", "return_receipt": "5802aea7", "return_to_sender": "8e19da98", "rime_snare": "6809a0c2", "riposte": "9405470e", "riptide": "ca234b96", "rock_bottom": "5c8c0210", "running_start": "e543f006", "running_tab": "4181e26e", "rupture_fang": "ee39fae5", "sap_vein": "6439fd14", "sapper": "79ec1342", "seared_charge": "0c1f9fa4", "second_spring": "130f5c84", "second_wind": "caa52ca5", "seep": "6e34e46b", "servo_oil": "2a268185", "shared_remedy": "d1aafc50", "shatter": "4f48d73f", "shatter_tc": "7c9816d5", "shield_bash": "934dcce7", "shield_wall": "309a5c0c", "short_fuse": "06fb40f8", "shoulder_to_shoulder": "63ac8832", "shove": "1e11cc85", "showstopper": "b7070658", "shrapnel": "7dcb4a7e", "sightline": "27a8b9d5", "siphon_field": "fcb96961", "siphon_slime": "2116e799", "sleight": "c3a6dd83", "slow_release": "4b40b605", "smoke_bomb": "85891451", "smoke_step": "be3e07c1", "snack": "fea9cda0", "snooze_button": "9b918509", "snowball": "523032ef", "spare_change": "f82d36f5", "spare_parts_kit": "037cae50", "special_pickup": "5b271afa", "speed_trial": "9b44ee87", "spiked_plating": "d5e06c72", "splash": "1caad143", "split_bolt": "c8394ab5", "spring_tide": "e0e13ea2", "stacked_deck": "2cb83a54", "stalk": "c0108505", "stand_firm": "3ee01443", "static_field": "6ccdcf00", "static_lock": "46178bab", "steady": "3da4b9ca", "stinger_tendril": "aa4d9394", "storm_heart": "52a16b98", "sure_footing": "a539e691", "sure_thing": "59429472", "swap": "b956d478", "tag_team": "05d517de", "temper": "0795fb50", "thorns": "17cb5eca", "tidal_surge": "661c4b4b", "tide_shell": "404a8225", "time_release": "d178be97", "tremor_step": "578f1e34", "undertow": "98780930", "upheaval": "440dc7c8", "venom_gland": "028c33fe", "virulence": "6b9b7ea8", "void_pull": "2cea0f04", "voltage_field": "e1998d57", "vortex_core": "aa86e7f3", "ward_blossom": "958a5f24", "ward_core": "cc3bb97b", "ward_electric": "2908ef6d", "ward_fire": "b101d02b", "ward_flux": "d4530feb", "ward_ground": "650fe33a", "ward_ice": "62829043", "ward_metal": "1bc1a459", "ward_rock": "61aaed4b", "ward_toxic": "ec6d19d4", "ward_water": "2cb51f04", "wash_away": "5fff8a4a", "wraithfire": "2e355b4f", "wrecking_ball": "dc98d617" };
 const IMG_FORMCARDS = { "acceleratorbug-block": "2e11e2c4", "acceleratorbug-move": "d3b5fa45", "adobe-block": "65b1c685", "adobe-move": "a52eb984", "amberlash-block": "3e0736d4", "amberlash-move": "c5dcc49e", "blightspider-block": "dffdaf60", "blightspider-move": "ffff5fda", "capstone-block": "30f16b9b", "capstone-move": "05da015d", "coralcrab-block": "8b6c2a3f", "coralcrab-move": "0b73d655", "deadweight-block": "2b57d5b9", "deadweight-move": "c7495c25", "divepod-block": "dfb89e20", "divepod-move": "42ff8a10", "dustfeeler-block": "04a17309", "dustfeeler-move": "c788cd9e", "dustjaw-block": "178585d3", "dustjaw-move": "2913e17f", "electroskink-block": "37485fd0", "electroskink-move": "4b3bc0b1", "embercowl-block": "43254efa", "embercowl-move": "c1472dd0", "frame-drone-fire": "b9f58ad4", "frame-drone-flux": "6f962691", "frame-drone-ice": "f7d1d395", "frame-drone-metal": "3f402e9e", "frame-drone-water": "987ce359", "frame-elemental-blossom-plain": "c915c23f", "frame-elemental-blossom": "864021d4", "frame-elemental-electric-plain": "024d2655", "frame-elemental-electric": "cd85bb6a", "frame-elemental-fire-plain": "bcebb807", "frame-elemental-fire": "376af47f", "frame-elemental-ice-plain": "9cbad673", "frame-elemental-ice": "0fdd4ebf", "frame-elemental-metal-plain": "366c78ba", "frame-elemental-metal": "c027488c", "frame-elemental-rock-plain": "6de8ba3b", "frame-elemental-rock": "9f7ab65c", "frame-golem-blossom": "740273f3", "frame-golem-fire": "0e91eb92", "frame-golem-ground": "e9e4f81e", "frame-golem-ice": "3e82f77b", "frame-golem-rock": "5340a19f", "frame-golem-toxic": "83d39aa4", "frame-golem-water": "66290401", "frame-jelly-core": "6a1d3a94", "frame-jelly-electric": "6c170d5f", "frame-jelly-flux": "60a4b69f", "frame-mollusk-blossom": "1acfe103", "frame-mollusk-core": "827de873", "frame-mollusk-flux": "201c47a8", "frame-mollusk-rock": "de7ebb29", "frame-spineleg-electric": "02db943a", "frame-spineleg-ground": "8ae2fc92", "frame-spineleg-metal": "43d75e0a", "frame-spineleg-toxic": "48757891", "frame-spineleg-water": "dae57c1a", "fx-blossom": "b171d195", "fx-core": "999e77b3", "fx-electric": "88fd4dab", "fx-fire": "a98081c1", "fx-flux": "7f791089", "fx-ground": "6b19bacc", "fx-grudge-fire": "12b383da", "fx-ice": "f0f48ae3", "fx-kelvin-ice": "db1894a5", "fx-kelvin-plain": "eb7b0a6b", "fx-rock": "31f2085a", "fx-toxic": "af1b9b74", "fx-water": "f9d79146", "gooproxy-block": "57d50f45", "gooproxy-move": "34c7593c", "grindstone-block": "3715ea17", "grindstone-move": "f60fccb7", "hammerslug-block": "3661c658", "hammerslug-move": "a5d43d94", "hornshell-block": "493393ca", "hornshell-move": "0c2fe268", "hovershell-block": "a615ffcb", "hovershell-move": "e3666ace", "hydrastone-block": "40327c9d", "hydrastone-move": "136a48ae", "igloo-block": "91cc7a4b", "igloo-move": "253f1059", "jellyram-block": "38334aaa", "jellyram-move": "dfb74ba0", "maw-block": "e948dd8f", "maw-move": "666ec4c4", "mimic-block": "7e8af84d", "mimic-move": "195f2a6d", "quillstone-block": "1cfa6eac", "quillstone-move": "4f801130", "rimestar-block": "e664ad65", "rimestar-move": "32b74000", "rotshard-block": "19f79c60", "rotshard-move": "004ab669", "seeper-block": "e96840f5", "seeper-move": "8264cedd", "shrub-block": "99067ba1", "shrub-move": "8a4b8f22", "silverhood-block": "deec2dc9", "silverhood-move": "32605a0f", "sundew-block": "f7ace02f", "sundew-move": "63cf2e4d", "thermite-block": "73e1c689", "thermite-move": "b281be72", "thunderhead-block": "08aa8bf8", "thunderhead-move": "f5c955ed", "tidestrider-block": "ee7df890", "tidestrider-move": "40a95b11", "voidstar-block": "3a9bf23c", "voidstar-move": "4e705146" };
 const IMG_PACKS = { "back": "bf319f1e", "double8": "32dfcd1f", "elsewhere": "900e179a", "glyph": "cc0f0caa", "grudge": "62693114", "honeybane": "e2e388c5", "kelvin": "59e91e36", "morewatt": "793dc8be", "motherwall": "e50dab60", "newpeak": "13481a48", "pack1": "e2dc6c30", "series2": "f22f8636" };
-const IMG_NOREFUNDS = { "can_blossom": "2fa96585", "can_blossom_open": "2d83d0c8", "can_core": "92682803", "can_core_open": "d7677307", "can_electric": "aa6eb063", "can_electric_open": "bc4a94ef", "can_fire": "d0339d6e", "can_fire_open": "173e1da1", "can_flux": "5bbf10cf", "can_flux_open": "8a05e41f", "can_ground": "8ca800b1", "can_ground_open": "3c8901db", "can_ice": "f6a6c528", "can_ice_open": "9268f8ca", "can_metal": "1f12bd6e", "can_metal_open": "d27c3b39", "can_rock": "060842d1", "can_rock_open": "448c3277", "can_toxic": "17031eb6", "can_toxic_open": "9dc5af4d", "can_water": "48d65be6", "can_water_open": "5e5ffc47", "cheers": "918c6a9f", "drinking": "6569cbb4", "thirsty": "d936f7c9" };
+const IMG_NOREFUNDS = { "can_blossom": "2fa96585", "can_blossom_open": "2d83d0c8", "can_core": "92682803", "can_core_open": "d7677307", "can_electric": "aa6eb063", "can_electric_open": "bc4a94ef", "can_fire": "d0339d6e", "can_fire_open": "173e1da1", "can_flux": "5bbf10cf", "can_flux_open": "8a05e41f", "can_ground": "8ca800b1", "can_ground_open": "3c8901db", "can_ice": "f6a6c528", "can_ice_open": "9268f8ca", "can_metal": "1f12bd6e", "can_metal_open": "d27c3b39", "can_rock": "060842d1", "can_rock_open": "448c3277", "can_toxic": "17031eb6", "can_toxic_open": "9dc5af4d", "can_water": "48d65be6", "can_water_open": "5e5ffc47", "cheers": "918c6a9f", "drinking": "6569cbb4", "sales_cash": "44e9ef87", "sales_easy": "d54b9b38", "sales_easy2": "171e66dc", "sales_hyped": "102e1b10", "sales_rain": "08e06325", "sales_wink": "6b5c82bb", "thirsty": "d936f7c9" };
 const IMG_LAIR = { "floor": "22b1101a", "floorglow": "d00374e5", "rock": "5f01791b", "rockglow": "698b63e4" };
 const IMG_ATTACK = { "back": "70783062", "crushing-blossom": "028176be", "crushing-core": "efcd7da7", "crushing-electric": "bf10c99d", "crushing-fire": "da503a7a", "crushing-flux": "e64944d5", "crushing-ground": "66993af0", "crushing-ice": "c23e1e19", "crushing-metal": "328b3aeb", "crushing-none": "c80dc8ff", "crushing-rock": "f3a1d0bf", "crushing-toxic": "096873ca", "crushing-water": "ab6f96b8", "done": "b01dc0b6", "down": "f4b74595", "earthquake-blossom": "8af0efbc", "earthquake-core": "4c86ab70", "earthquake-electric": "f432ad8b", "earthquake-fire": "7f8ea2eb", "earthquake-flux": "fe6557ee", "earthquake-ground": "226668a8", "earthquake-ice": "20e301f5", "earthquake-metal": "e56c0277", "earthquake-none": "c8b6c1cd", "earthquake-rock": "27d0824f", "earthquake-toxic": "b2aab06a", "earthquake-water": "9fe7e5f9", "elemental-blossom": "00623eea", "elemental-core": "9e97f9f2", "elemental-electric": "dec27480", "elemental-fire": "7fd0d633", "elemental-flux": "e73ea4fe", "elemental-ground": "5e05b420", "elemental-ice": "539c5655", "elemental-metal": "90c231c3", "elemental-rock": "66b27be2", "elemental-toxic": "6d1ea9b8", "elemental-water": "c924da38", "endturn": "94a6813a", "go": "7315340a", "instinct": "f34d3233", "noinstinct": "7b328857", "piercing-blossom": "72803eef", "piercing-core": "e95947ba", "piercing-electric": "2fb6a99b", "piercing-fire": "586b8509", "piercing-flux": "448b1ba8", "piercing-ground": "ec1ba509", "piercing-ice": "0a9ec05a", "piercing-metal": "98ed292f", "piercing-none": "129d383f", "piercing-rock": "bbefdf6c", "piercing-toxic": "022438d6", "piercing-water": "7217266b", "projectile-blossom": "261c3d22", "projectile-core": "022a743d", "projectile-electric": "69e2f19b", "projectile-fire": "4fe99b36", "projectile-flux": "8c399ba7", "projectile-ground": "b46af35a", "projectile-ice": "b0a3368a", "projectile-metal": "0099f3a0", "projectile-none": "9735a638", "projectile-rock": "a3166a1e", "projectile-toxic": "0f132094", "projectile-water": "3122a423", "slashing-blossom": "0ebb0205", "slashing-core": "bf637b07", "slashing-electric": "d4ea1d46", "slashing-fire": "c783ad00", "slashing-flux": "41e6a638", "slashing-ground": "6bd271d7", "slashing-ice": "f4dd75ee", "slashing-metal": "285bc2ea", "slashing-none": "85b2f94d", "slashing-rock": "2f91c1fb", "slashing-toxic": "abbadb46", "slashing-water": "9b5a4d62", "surrender": "79bd6fd9", "switch": "84027e0d", "ult": "05865b17", "undo": "fc39d65d", "up": "eced5045" };
 const IMG_STATUS = { "asleep": "d98a60b1", "bleeding": "68445e25", "blinded": "5f879f40", "burning-2": "18af072b", "burning": "14ef9fc7", "glitched-2": "19d59c3d", "glitched": "9fa30983", "poisoned-iced": "04de371f", "poisoned": "66761167", "shredded": "bb938308", "slowed": "64d5f2e2", "soaked": "8534b0a8", "stunned-2": "4a24ae69", "stunned": "faa38f56" };
@@ -14219,7 +14219,7 @@ const REP_LADDER = {
             [["hitc", 25, "Land 25 attacks with our cards on them"], ["two", 5, "Put 2 of our cards on one attack, 5 times"], ["win5", 1, "Win by the end of round 5"]],
             [["over", 15, "OVERLOAD 15 of our cards"], ["ko", 25, "Knock out 25 enemies"], ["ko2a", 1, "Knock out 2 enemies with one attack"]]
         ] },
-    motherwall: { likes: "blocking", col: "#e9edf2", font: "MK Unbounded", steps: [
+    motherwall: { likes: "blocking", col: "#e9edf2", font: "MK Caprasimo", steps: [
             [["play", 5, "Play 5 of our cards"], ["stop", 3, "Stop 3 hits with our cards"], ["block", 5, "Block 5 hits"]],
             [["stop", 8, "Stop 8 hits with our cards"], ["warr", 3, "Get 3 of our cards back by WARRANTY"], ["winup", 1, "Win with nobody knocked out"]],
             [["who", 3, "Guard 3 different followers with our cards"], ["block", 15, "Block 15 hits"], ["clean", 1, "Take no damage in a round they attack you"]],
@@ -88854,7 +88854,7 @@ const NR_CANS = [["fire", "BURNT ORANGE", "#ff5a1f"], ["electric", "BATTERY LICK
 const NR_MOODS = {
     cheers: [["GOOD AS NEW!", "ALMOST!"], "THANK YOU."], drinking: [["REFRESHINGLY", "FAIR PRICES!"], "INSERT CARD."], thirsty: [["LEAVING?", "BUT I'M THIRSTY!"], "PLEASE COME AGAIN."], hello: [["QUENCH", "YOUR DECK!"], "INSERT CARD."]
 };
-let nrOpen = false, _nr = { ate: {}, can: {}, sold: 0, drunk: 0 }, _nrv = null;
+let nrOpen = false, _nr = { ate: {}, can: {}, sold: 0, drunk: 0, film: false }, _nrv = null;
 function _nrShare() { return typeof EQUIP_MARKET !== "undefined" ? EQUIP_MARKET.sell : 0.1; }
 function _nrShop(id) { return Math.round((typeof shopBaseValue === "function" ? shopBaseValue(deckKeyTactic(id)) : 0) * _nrShare()); }
 function norefundsCanCopies(id) { return Math.min(tacticOwned(id), _nr.can[id] | 0); }
@@ -88950,7 +88950,7 @@ function norefundsCanBuy(el, seed) {
     _nr.drunk++;
     return { ok: true, el, ids, energy: NOREFUNDS.can.energy };
 }
-function norefundsSave() { return { ate: Object.assign({}, _nr.ate), can: Object.assign({}, _nr.can), sold: _nr.sold, drunk: _nr.drunk }; }
+function norefundsSave() { return { ate: Object.assign({}, _nr.ate), can: Object.assign({}, _nr.can), sold: _nr.sold, drunk: _nr.drunk, film: _nr.film }; }
 function norefundsApply(d) {
     const known = new Set(typeof tacticIds === "function" ? tacticIds() : []), map = o => { const r = {}; if (o && typeof o === "object")
         for (const id in o) {
@@ -88959,7 +88959,7 @@ function norefundsApply(d) {
                 r[id] = n;
         } return r; }, n = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
     d = d && typeof d === "object" ? d : {};
-    _nr = { ate: map(d.ate), can: map(d.can), sold: n(d.sold), drunk: n(d.drunk) };
+    _nr = { ate: map(d.ate), can: map(d.can), sold: n(d.sold), drunk: n(d.drunk), film: d.film === true };
     _nrv = null;
     if (nrOpen)
         norefundsClose();
@@ -89035,9 +89035,13 @@ function norefundsOpen() {
     _nrs = { root, mood: "hello", sel: null, can: null, arm: null, say: "", P: null };
     root.classList.add("open");
     _nrBuild();
+    if (!_nr.film && typeof norefundsFilm === "function")
+        norefundsFilm();
     return true;
 }
 function norefundsClose() {
+    if (typeof norefundsFilmEnd === "function")
+        norefundsFilmEnd(true);
     if (_nrs && _nrs.P)
         _nrCanStop();
     if (_nrs && _nrs.root) {
@@ -89053,6 +89057,7 @@ function norefundsClose() {
 try {
     if (typeof window !== "undefined" && window.addEventListener)
         window.addEventListener("keydown", e => { if (!e || e.key !== "Escape" || !nrOpen)
+            return; if (typeof norefundsFilmEnd === "function" && norefundsFilmEnd())
             return; if (_nrLookOff())
             return; if (_nrs.P) {
             if (_nrs.P.done)
@@ -89160,6 +89165,8 @@ function _nrSide() {
     S.arm = null;
     const head = _nrE("div", "nr-head");
     head.appendChild(_nrE("div", "nr-title", "NO REFUNDS"));
+    if (typeof norefundsFilm === "function")
+        head.appendChild(_nrB("nr-film-go", "SPONSORS", norefundsFilm));
     const purse = _nrE("div", "nr-purse", "◆" + shardCount);
     purse.setAttribute("aria-label", shardCount + " SHARDS");
     head.appendChild(purse);
@@ -89567,6 +89574,7 @@ function _nrStyle() {
 #nrRoot .nr-lookpane { width: 360px; max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch; box-sizing: border-box; padding: 14px 16px 16px; border-radius: 14px; cursor: default; -webkit-user-select: text; user-select: text; background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03) 30%), rgba(16,10,34,0.94); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 0 0 1.5px rgba(200,180,255,0.5), 0 14px 30px rgba(0,0,0,0.6); }
 #nrRoot .nr-looktop { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; } #nrRoot .nr-looktop button { flex: none; min-width: 44px; height: 44px; border-radius: 9px; font-weight: 800; font-size: 16px; color: #fff; background: rgba(255,255,255,0.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.3); } #nrRoot .nr-looktop button:disabled { opacity: 0.35; } #nrRoot .nr-looktop .nr-lookx { margin-left: auto; } #nrRoot .nr-lookn { font-weight: 800; font-size: 14px; letter-spacing: 0.08em; color: #cfc4ea; }
 #nrRoot .nr-lookhave { font-weight: 800; font-size: 12.5px; line-height: 1.35; letter-spacing: 0.05em; color: #ffe95c; padding: 2px 0 8px; } #nrRoot .nr-looktext { font-size: 14px; line-height: 1.35; }
+#nrRoot .nr-film-go { flex: none; height: 46px; padding: 0 18px; margin-right: auto; border-radius: 23px; background: #ffd21f; color: #1a1004; font-weight: 900; font-size: 16px; letter-spacing: .04em; }
 #nrRoot .nr-bar { flex: none; min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 10px 8px 16px; border-radius: 12px; background: rgba(10,6,24,0.72); box-shadow: inset 0 0 0 1px rgba(200,180,255,0.22); } #nrRoot .nr-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: #d8cff0; } #nrRoot .nr-info b { font-size: 19px; font-weight: 900; color: #fff; } #nrRoot .nr-info .warn { color: #ffb45a; font-weight: 800; }
 #nrRoot .nr-say { flex: 1 1 auto; font-weight: 800; font-size: 17px; } #nrRoot .nr-say.bad { color: #ff9a8a; } #nrRoot :is(.nr-go, .nr-back) { flex: none; min-height: 56px; padding: 0 24px; border-radius: 11px; font-weight: 900; font-size: 20px; } #nrRoot .nr-go { background: linear-gradient(180deg, #ffe96a, #ffb31f); color: #2a1500; box-shadow: 0 3px 0 #a85e00; } #nrRoot .nr-go.armed { background: linear-gradient(180deg, #ff7a4a, #d3201a); color: #fff; box-shadow: 0 3px 0 #6e0c0c; } #nrRoot .nr-go:disabled { opacity: 0.45; cursor: default; } #nrRoot .nr-back { background: rgba(255,255,255,0.15); font-size: 17px; }
 #nrRoot .nr-can { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 26px; padding: 14px 20px; border-radius: 12px; background: radial-gradient(60% 70% at 34% 50%, color-mix(in srgb, var(--f) 62%, transparent), rgba(10,6,24,0.5)); box-shadow: inset 0 0 0 1px rgba(200,180,255,0.18); } #nrRoot .nr-canpic { position: relative; flex: 0 1 300px; height: 100%; max-height: 470px; display: flex; align-items: center; justify-content: center; } #nrRoot .nr-canpic img { max-width: 100%; max-height: 100%; filter: drop-shadow(0 14px 14px rgba(0,0,0,0.5)); } #nrRoot .nr-can.out img { filter: grayscale(1) brightness(0.5); }
@@ -89579,6 +89587,261 @@ function _nrStyle() {
 @media (max-width: 1100px) and (orientation: landscape) { #nrRoot .nr-key b { font-size: 9px; } #nrRoot .nr-key.out span { font-size: 10px; } }
 @media (orientation: portrait) { #nrRoot .nr-box { grid-template-columns: none; grid-template-rows: minmax(0, 49%) minmax(0, 1fr); } #nrRoot .nr-machine { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 50px minmax(0, 1fr) 20px; gap: 9px 18px; } #nrRoot .nr-sign { grid-column: 1 / -1; } #nrRoot .nr-screen { grid-row: 2 / 4; min-height: 0; } #nrRoot .nr-keys { grid-template-columns: 1fr 1fr; align-content: stretch; gap: 9px; } #nrRoot .nr-key, #nrRoot .nr-key:nth-child(7) { grid-column: auto; min-height: 44px; } #nrRoot .nr-key b { font-size: 13px; } #nrRoot .nr-key:last-child { grid-column: 1 / -1; } #nrRoot .nr-chute { margin: 0 8%; } }
 @media (prefers-reduced-motion: reduce) { #nrRoot :is(.nr-tick, .nr-rays, .nr-open) { animation: none; } #nrRoot .nr-tickbar { overflow-x: auto; } }`;
+    document.head.appendChild(st);
+}
+;
+/* js/norefundsfilm.js */
+const NR_VOICE = { dir: "voice/norefunds-", v: "fef0c28b", from: 350, under: 0.3 };
+const NR_FILM = [
+    { k: "open", ms: 5461, at: [50, 1286, 2661], pose: "cash", say: "You look like someone who loses." },
+    { k: "grudge", ms: 6344, at: [50, 1161, 2391], pose: "hyped", say: "Runs on anger. One previous owner. Don't ask.", bg: "#ff5a1c", ink: "#16100c", mark: "#fff1df" },
+    { k: "motherwall", ms: 5512, at: [50, 1054, 2178], pose: "easy2", say: "She takes the hit so you don't have to.", bg: "#55651f", ink: "#fff3d6" },
+    { k: "morewatt", ms: 5768, at: [50, 1075, 2285], pose: "rain", say: "More power than you'll ever need. You'll need it.", bg: "#ffdf12", ink: "#15130a" },
+    { k: "kelvin", ms: 5576, at: [50, 1331, 2370], pose: "wink", say: "Never misses. Neither does the bill.", bg: "#0d2438", ink: "#d8f1ff" },
+    { k: "honeybane", ms: 6513, at: [50, 1118, 2861, 4246], pose: "easy", say: "Read the small print.|Actually, don't.", bg: "#f7e6b8", ink: "#3a2506" },
+    { k: "elsewhere", ms: 5704, at: [50, 1011, 2327, 3522], pose: "cash", say: "Now you see it.|Now you don't.", bg: "#25104e", ink: "#eadcff" },
+    { k: "end", ms: 0, at: [50, 1378, 3113, 4335, 5689], pose: "rain", say: "No refunds." },
+];
+const NR_FILM_HOW = ["PICK A SPONSOR on your deck's screen", "PUT 8 OF ITS CARDS in that deck", "DO ITS CHALLENGES as you battle", "TAKE ITS GEAR one of three, each level"];
+let _nrf = null;
+function nrFilmGear(m) { const out = []; if (typeof CARD_MAKERS !== "undefined" && CARD_MAKERS[m])
+    for (const id of CARD_MAKERS[m].gear.split(" ")) {
+        const c = typeof equipCard === "function" ? equipCard(id) : null;
+        if (c && out.length < 3)
+            out.push(c);
+    } return out; }
+function _nrfWords(cls, text, at, step) {
+    const w = _nrE("div", cls);
+    String(text).split("|").forEach((p, j) => p.split(" ").forEach((t, i) => { const s = _nrE("span", null, t); s.style.animationDelay = NR_VOICE.from + (at[j] || 0) + i * step + "ms"; w.appendChild(s); w.appendChild(document.createTextNode(" ")); }));
+    return w;
+}
+function _nrfVoiceLoad() {
+    const ac = typeof _sfxWake === "function" ? _sfxWake() : null, P = _nrf;
+    if (!ac || !P || typeof XMLHttpRequest === "undefined")
+        return;
+    P.ac = ac;
+    P.clip = {};
+    for (const F of NR_FILM) {
+        const x = new XMLHttpRequest();
+        x.open("GET", NR_VOICE.dir + F.k + ".mp3?v=" + NR_VOICE.v);
+        x.responseType = "arraybuffer";
+        x.onload = () => { if (_nrf !== P || !x.response || (x.status && x.status !== 200))
+            return; try {
+            const p = ac.decodeAudioData(x.response, b => { P.clip[F.k] = b; if (P.want === F.k)
+                _nrfVoice(F.k); }, () => { });
+            if (p && p.catch)
+                p.catch(() => { });
+        }
+        catch (e) { } };
+        try {
+            x.send();
+        }
+        catch (e) { }
+    }
+}
+function _nrfVoiceStop() { const P = _nrf; if (!P)
+    return; P.want = null; if (P.src) {
+    try {
+        P.src.stop();
+    }
+    catch (e) { }
+    P.src = null;
+} }
+function _nrfVoice(k) {
+    const P = _nrf;
+    if (!P || !P.ac || sfxQuiet())
+        return;
+    if (P.want !== k) {
+        _nrfVoiceStop();
+        P.want = k;
+        P.t0 = P.ac.currentTime + NR_VOICE.from / 1000;
+    }
+    const b = P.clip[k];
+    if (!b)
+        return;
+    const late = Math.max(0, P.ac.currentTime - P.t0);
+    if (late >= b.duration)
+        return;
+    try {
+        const s = P.ac.createBufferSource();
+        s.buffer = b;
+        s.connect(P.ac.destination);
+        s.start(Math.max(P.ac.currentTime, P.t0), late);
+        P.src = s;
+    }
+    catch (e) { }
+}
+function _nrfUnder(on) { try {
+    const m = typeof _mu !== "undefined" && _mu.ctx && _mu.out && _mu.out.master;
+    if (m) {
+        m.gain.cancelScheduledValues(0);
+        m.gain.setTargetAtTime(MUSIC.vol * (on ? NR_VOICE.under : 1), _mu.ctx.currentTime, 0.25);
+    }
+}
+catch (e) { } }
+function _nrfPart(F) {
+    const sec = i => NR_VOICE.from + (F.at[i] || 0) + "ms", s = _nrE("div", "nf-part nf-" + F.k), st = _nrE("div", "nf-stage"), M = typeof CARD_MAKERS !== "undefined" && CARD_MAKERS[F.k];
+    if (F.bg) {
+        s.style.setProperty("--bg", F.bg);
+        s.style.setProperty("--ink", F.ink);
+    }
+    s.appendChild(_nrE("i", "nf-back"));
+    s.appendChild(_nrE("i", "nf-back two"));
+    if (M) {
+        const font = "'" + (F.font || REP_LADDER[F.k].font) + "', sans-serif", top = _nrE("div", "nf-top"), lg = _nrE("i", "nf-logo"), nm = _nrE("b", "nf-name", M.name);
+        lg.innerHTML = cardMakerLogo(F.k, F.mark || F.ink);
+        nm.style.fontFamily = font;
+        top.appendChild(lg);
+        top.appendChild(nm);
+        st.appendChild(top);
+        const row = _nrE("div", "nf-cards");
+        nrFilmGear(F.k).forEach((c, i) => { const h = _nrE("div", "nf-card n" + i), x = _nrE("div", "nf-act"); h.style.setProperty("--n", i); x.appendChild(_cdCard(c)); if (F.k === "kelvin")
+            x.appendChild(_nrE("i", "nf-aim")); h.appendChild(x); row.appendChild(h); });
+        st.appendChild(row);
+        if (F.k === "motherwall")
+            st.appendChild(_nrE("i", "nf-blow"));
+        const d = _nrE("div", "nf-does", M.does);
+        d.style.fontFamily = font;
+        d.style.fontSize = Math.min(64, Math.floor(1000 / M.does.length)) + "px";
+        d.style.animationDelay = sec(1);
+        st.appendChild(d);
+        st.appendChild(_nrE("div", "nf-els", M.els.toUpperCase().split(" ").join("  \u00b7  ")));
+    }
+    else if (F.k === "open") {
+        st.appendChild(_nrfWords("nf-big", "SICK OF LOSING!", F.at, 220));
+        st.appendChild(_nrfWords("nf-big two", "GET A SPONSOR!", F.at.slice(1), 170));
+    }
+    else {
+        const b = _nrE("div", "nf-how");
+        NR_FILM_HOW.forEach((t, i) => { const r = _nrE("div", "nf-step"); r.style.animationDelay = sec(i); r.appendChild(_nrE("b", null, String(i + 1))); const q = t.match(/^([A-Z0-9 ]+?)(?= [a-z]|,|$)(.*)$/), w = _nrE("span"); w.appendChild(_nrE("strong", null, q ? q[1] : t)); w.appendChild(document.createTextNode(q ? q[2] : "")); r.appendChild(w); b.appendChild(r); });
+        st.appendChild(b);
+    }
+    const him = _nrE("img", "nf-him");
+    him.alt = "";
+    him.draggable = false;
+    him.src = nrSrc("sales_" + F.pose);
+    st.appendChild(him);
+    st.appendChild(_nrfWords("nf-say", F.say.toUpperCase(), F.at.slice(F.k === "end" ? 4 : 2), 110));
+    s.appendChild(st);
+    return s;
+}
+function _nrfFit() { if (!_nrf)
+    return; const k = Math.min(innerWidth / 1180, innerHeight / 800); _nrf.el.style.setProperty("--k", k.toFixed(4)); }
+function _nrfGo(i) {
+    const P = _nrf;
+    if (!P)
+        return;
+    clearTimeout(P.timer);
+    if (i >= NR_FILM.length)
+        return norefundsFilmEnd();
+    P.at = i;
+    const F = NR_FILM[i], old = P.part;
+    P.part = _nrfPart(F);
+    P.el.insertBefore(P.part, P.skip);
+    if (old)
+        P.timer2 = setTimeout(() => old.remove(), 360);
+    P.skip.textContent = F.ms ? "SKIP" : "GO SHOPPING";
+    P.el.classList.toggle("last", !F.ms);
+    P.bar.forEach((b, n) => b.classList.toggle("on", n <= i));
+    if (typeof sfx === "function")
+        sfx("open");
+    _nrfVoice(F.k);
+    if (F.ms)
+        P.timer = setTimeout(() => _nrfGo(i + 1), F.ms);
+}
+function norefundsFilm() {
+    if (!nrOpen || !_nrs || _nrf || typeof REP_LADDER === "undefined")
+        return false;
+    _nrfStyle();
+    const el = _nrE("div", "nr-film");
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", "NO REFUNDS' COMMERCIAL: THE SPONSORS");
+    _nrf = { el, at: -1, timer: 0, part: null, bar: [] };
+    if (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)
+        el.classList.add("calm");
+    el.addEventListener("click", () => { if (_nrf && NR_FILM[_nrf.at].ms)
+        _nrfGo(_nrf.at + 1); });
+    _nrf.skip = _nrB("nf-skip", "SKIP", () => norefundsFilmEnd());
+    el.appendChild(_nrf.skip);
+    const bar = _nrE("div", "nf-bar");
+    NR_FILM.forEach(() => { const b = _nrE("i"); bar.appendChild(b); _nrf.bar.push(b); });
+    el.appendChild(bar);
+    for (const F of NR_FILM) {
+        const im = new Image();
+        im.src = nrSrc("sales_" + F.pose);
+    }
+    _nrs.root.appendChild(el);
+    _nrfFit();
+    window.addEventListener("resize", _nrfFit);
+    _nrfVoiceLoad();
+    _nrfUnder(true);
+    _nrfGo(0);
+    return true;
+}
+function norefundsFilmEnd(shut) {
+    const P = _nrf;
+    if (!P)
+        return false;
+    clearTimeout(P.timer);
+    clearTimeout(P.timer2);
+    _nrfVoiceStop();
+    _nrfUnder(false);
+    window.removeEventListener("resize", _nrfFit);
+    P.el.remove();
+    _nrf = null;
+    if (shut)
+        return true;
+    _nr.film = true;
+    if (typeof facilitySaveWrite === "function")
+        facilitySaveWrite();
+    return true;
+}
+function _nrfStyle() {
+    if (document.getElementById("nrfStyle"))
+        return;
+    const st = document.createElement("style");
+    st.id = "nrfStyle";
+    const F = "#nrRoot .nr-film", pop = "cubic-bezier(.2,1.5,.4,1)";
+    st.textContent = `
+${F} { position: absolute; inset: 0; z-index: 9; overflow: hidden; background: #0c0816; cursor: pointer; } ${F} * { box-sizing: border-box; }
+${F} .nf-part, ${F} .nf-back { position: absolute; inset: 0; overflow: hidden; } ${F} .nf-part { background: var(--bg, #2a0f45); color: var(--ink, #fff); animation: nfIn .34s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes nfIn { from { transform: translateX(100%); } to { transform: none; } }
+${F} .nf-stage { position: absolute; left: 50%; top: 50%; width: 1180px; height: 800px; margin: -400px 0 0 -590px; transform: scale(var(--k, 1)); }
+${F} .nf-skip { position: absolute; right: 18px; top: 18px; z-index: 5; min-width: 92px; height: 48px; padding: 0 18px; border-radius: 24px; background: rgba(0,0,0,.72); color: #fff; font: 800 17px/1 var(--gl-ff, sans-serif); letter-spacing: .05em; }
+${F}.last .nf-skip { background: #ffd21f; color: #1a1004; }
+${F} .nf-bar { position: absolute; left: 18px; top: 38px; z-index: 5; display: flex; gap: 6px; } ${F} .nf-bar i { width: 26px; height: 6px; border-radius: 3px; background: rgba(0,0,0,.35); box-shadow: 0 0 0 1px rgba(255,255,255,.25); } ${F} .nf-bar i.on { background: #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.45); }
+${F} .nf-top { position: absolute; left: 60px; top: 82px; height: 96px; display: flex; align-items: center; gap: 22px; animation: nfTop .5s ${pop} .1s both; } ${F} .nf-logo { width: 96px; height: 96px; flex: none; } ${F} .nf-logo svg { width: 100%; height: 100%; display: block; } ${F} .nf-name { font-size: 62px; font-weight: 400; line-height: 1; white-space: nowrap; }
+@keyframes nfTop { from { transform: scale(2.2); opacity: 0; } to { transform: none; opacity: 1; } }
+${F} .nf-does { position: absolute; left: 60px; top: 572px; line-height: 1; white-space: nowrap; animation: nfUp .4s ${pop} both; } ${F} .nf-els { position: absolute; left: 62px; top: 648px; font: 800 22px/1 var(--gl-ff, sans-serif); letter-spacing: .06em; animation: nfUp .4s ease-out 2s both; }
+@keyframes nfUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+${F} .nf-cards { position: absolute; left: 60px; top: 218px; } ${F} .nf-card { position: absolute; left: calc(var(--n) * 234px); top: 0; width: 236px; } ${F} .nf-card .cd-card { transform: scale(.92); transform-origin: 0 0; } ${F} .nf-act { position: relative; width: 218px; }
+${F} .nf-him { position: absolute; right: 6px; bottom: 82px; width: 430px; height: 430px; animation: nfHim .5s ${pop} .5s both, nfSway 1.6s ease-in-out 1s infinite alternate; transform-origin: 50% 100%; } @keyframes nfHim { from { transform: translateY(520px); } to { transform: none; } } @keyframes nfSway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg) translateY(-6px); } }
+${F} .nf-say { position: absolute; left: 0; right: 0; bottom: 20px; padding: 0 40px; text-align: center; font: 400 35px/1.1 'BV Titan', var(--gl-ff, sans-serif); color: #fff; -webkit-text-stroke: 9px #120a04; paint-order: stroke fill; }
+${F} .nf-say span, ${F} .nf-big span { display: inline-block; animation: nfWord .26s ${pop} both; } @keyframes nfWord { from { transform: scale(.2) translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* the opening, the end: rays behind him */
+${F} :is(.nf-open, .nf-end) .nf-back { inset: -60%; background: repeating-conic-gradient(#5b1e8f 0 10deg, #3d1268 10deg 20deg); animation: nfSpin 40s linear infinite; } ${F} :is(.nf-open, .nf-end) .nf-back.two { inset: 0; background: radial-gradient(circle at 50% 50%, transparent 30%, rgba(12,4,26,.75)); animation: none; } @keyframes nfSpin { to { transform: rotate(360deg); } }
+${F} .nf-big { position: absolute; left: 60px; top: 190px; width: 690px; font: 400 104px/1 'BV Titan', sans-serif; color: #fff; -webkit-text-stroke: 14px #1a0630; paint-order: stroke fill; } ${F} .nf-big.two { top: 424px; color: #ffd21f; } ${F} .nf-open .nf-him { width: 560px; height: 560px; bottom: 84px; } 
+${F} .nf-how { position: absolute; left: 60px; top: 130px; width: 690px; display: grid; gap: 20px; } ${F} .nf-step { display: flex; align-items: center; gap: 22px; height: 112px; padding: 0 24px 0 16px; border-radius: 18px; background: #fff; color: #1d0b33; animation: nfSlide .4s ${pop} both; } @keyframes nfSlide { from { transform: translateX(-900px); } to { transform: none; } }
+${F} .nf-step b { flex: none; width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; background: #ffd21f; font: 400 46px/1 'BV Titan', sans-serif; } ${F} .nf-step span { font: 700 25px/1.15 var(--gl-ff, sans-serif); } ${F} .nf-step strong { display: block; font: 400 33px/1.1 'BV Titan', sans-serif; } ${F} .nf-end .nf-say { font-size: 58px; color: #ffd21f; }
+/* GRUDGE HEAVY: hazard stripes; each card falls from above and the ground jumps */
+${F} .nf-grudge .nf-back { background: repeating-linear-gradient(-45deg, transparent 0 70px, rgba(0,0,0,.13) 70px 140px); } ${F} .nf-grudge .nf-stage { animation: nfShake .28s linear 1.12s 1, nfShake2 .28s linear 1.52s 1, nfShake3 .34s linear 1.92s 1; } ${F} .nf-grudge .nf-act { animation: nfSlam .32s cubic-bezier(.7,0,1,.6) calc(.8s + var(--n) * .4s) both; } ${F} .nf-grudge .n0 { rotate: -4deg; } ${F} .nf-grudge .n1 { rotate: 3deg; } ${F} .nf-grudge .n2 { rotate: -2deg; }
+@keyframes nfSlam { from { transform: translateY(-760px) scale(1.5) rotate(14deg); } to { transform: none; } }
+@keyframes nfShake { 0%, 100% { transform: scale(var(--k)); } 25% { transform: scale(var(--k)) translate(0, 20px); } 60% { transform: scale(var(--k)) translate(-9px, -10px); } } @keyframes nfShake2 { 0%, 100% { transform: scale(var(--k)); } 25% { transform: scale(var(--k)) translate(0, 24px); } 60% { transform: scale(var(--k)) translate(10px, -12px); } } @keyframes nfShake3 { 0%, 100% { transform: scale(var(--k)); } 20% { transform: scale(var(--k)) translate(0, 36px); } 55% { transform: scale(var(--k)) translate(-12px, -18px); } 80% { transform: scale(var(--k)) translate(6px, 8px); } }
+/* motherwall: three panels close into a wall; something comes at it and bounces off */
+${F} .nf-motherwall .nf-back { background: linear-gradient(90deg, rgba(0,0,0,.28) 3px, transparent 3px) 0 0 / 196px 100%, linear-gradient(180deg, rgba(255,255,255,.14), rgba(0,0,0,.22)); } ${F} .nf-motherwall .nf-card { left: calc(var(--n) * 218px); } ${F} .nf-motherwall .nf-act { animation: nfWall .42s cubic-bezier(.3,0,.1,1) calc(.8s + var(--n) * .26s) both, nfHold .3s ease-out 2.5s 1; } @keyframes nfWall { from { transform: translateY(700px); } to { transform: none; } } @keyframes nfHold { 0%, 100% { transform: none; } 30% { transform: translateX(-7px); } }
+${F} .nf-blow { position: absolute; left: 714px; top: 330px; width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #ffd9b0, #ff4d2e 46%, #a3120a); animation: nfBlow 1.5s linear 1.9s both; } @keyframes nfBlow { 0% { transform: translate(560px, -120px); animation-timing-function: cubic-bezier(.5,0,1,1); } 40% { transform: none; animation-timing-function: cubic-bezier(0,.4,.6,1); } 46% { transform: scaleX(.6); } 100% { transform: translate(620px, -520px) scale(.7); } }
+/* MOREWATT!: everything switches on at once, one after the other, brighter each time */
+${F} .nf-morewatt .nf-back { background: radial-gradient(circle at 36% 48%, #fffbd0, transparent 46%); animation: nfPulse .5s steps(2) .8s 3 both; } @keyframes nfPulse { from { opacity: 0; } to { opacity: 1; } } ${F} .nf-morewatt .nf-act { animation: nfOn .55s steps(1) calc(.8s + var(--n) * .45s) both, nfBig .3s ${pop} 2.3s both; } @keyframes nfOn { 0% { opacity: 0; } 12% { opacity: 1; } 24% { opacity: .15; } 40% { opacity: 1; } 52% { opacity: .3; } 64%, 100% { opacity: 1; } } @keyframes nfBig { from { transform: none; } 50% { transform: scale(1.1); } to { transform: none; } }
+/* KELVIN+CROSS: a fine grid, a cross that finds each card, and locks */
+${F} .nf-kelvin .nf-back { background: linear-gradient(rgba(143,212,255,.13) 1px, transparent 1px) 0 0 / 100% 46px, linear-gradient(90deg, rgba(143,212,255,.13) 1px, transparent 1px) 0 0 / 46px 100%; } ${F} .nf-kelvin .nf-act { animation: nfFade .3s ease-out calc(.6s + var(--n) * .12s) both; } @keyframes nfFade { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: none; } }
+${F} .nf-aim { position: absolute; left: 62px; top: 118px; width: 104px; height: 104px; margin: -52px 0 0 -52px; border: 5px solid #ff3b4e; border-radius: 50%; background: linear-gradient(#ff3b4e, #ff3b4e) 50% 0 / 5px 24px no-repeat, linear-gradient(#ff3b4e, #ff3b4e) 50% 100% / 5px 24px no-repeat, linear-gradient(#ff3b4e, #ff3b4e) 0 50% / 24px 5px no-repeat, linear-gradient(#ff3b4e, #ff3b4e) 100% 50% / 24px 5px no-repeat; animation: nfAim .7s cubic-bezier(.6,0,.1,1) calc(1.2s + var(--n) * .42s) both; } @keyframes nfAim { from { transform: translate(260px, -240px) scale(2.6); opacity: 0; } 30% { opacity: 1; } 78% { transform: scale(.82); } to { transform: none; opacity: 1; } }
+/* HONEYBANE: poison green, then honey comes down over it */
+${F} .nf-honeybane .nf-back { background: linear-gradient(180deg, #b9e08a, #6fb02a); } ${F} .nf-honeybane .nf-back.two { top: -74px; background: radial-gradient(60px 72px at 50% 0, #ffc83a 97%, transparent) 0 100% / 130px 74px repeat-x, linear-gradient(#ffc83a, #ffc83a) 0 0 / 100% calc(100% - 73px) no-repeat; animation: nfPour 1.3s cubic-bezier(.5,0,.3,1) 1.5s both; } @keyframes nfPour { from { transform: translateY(-101%); } to { transform: translateY(74px); } }
+${F} .nf-honeybane .nf-act { animation: nfBreath .5s ease-out calc(.6s + var(--n) * .14s) both, nfBeat .5s ease-in-out 2.5s 3; } @keyframes nfBreath { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } } @keyframes nfBeat { 0%, 100% { transform: none; } 35% { transform: scale(1.06); } }
+/* ELSEWHERE: there, then not, then somewhere else */
+${F} .nf-elsewhere .nf-back { background: radial-gradient(circle at 20% 30%, rgba(160,110,255,.5), transparent 40%), radial-gradient(circle at 78% 70%, rgba(60,200,255,.28), transparent 42%); } ${F} .nf-elsewhere .nf-act { animation: nfGone 2s linear calc(.5s + var(--n) * .2s) both; } ${F} .nf-elsewhere .n0 { --a: 468px; --b: 234px; } ${F} .nf-elsewhere .n1 { --a: -234px; --b: 234px; } ${F} .nf-elsewhere .n2 { --a: -234px; --b: -468px; }
+@keyframes nfGone { 0% { transform: translateX(var(--a)) scaleX(0); } 8%, 26% { transform: translateX(var(--a)); } 33% { transform: translateX(var(--a)) scaleX(0); } 33.1% { transform: translateX(var(--b)) scaleX(0); } 41%, 58% { transform: translateX(var(--b)); } 66% { transform: translateX(var(--b)) scaleX(0); } 66.1% { transform: scaleX(0); } 76%, 100% { transform: none; } }
+${F}.calm * { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }`;
     document.head.appendChild(st);
 }
 ;
