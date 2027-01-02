@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Not stamped · branch `claude/start-game-project-HSh7Z` (over main's `2027-01-02f`; not on main) · AN UPDATE IS READY
+- **The owner:** "I already have a PWA it would be great if it had the ability to show when an update is available to download".
+- **Done:** the running game learns that a newer build is out (a tiny file the bundler makes, `dist/build.json`, asked for a little after the start, when the page comes back into view, and every 10 minutes) and shows a small glass plate, UPDATE AVAILABLE / TAP TO UPDATE; a tap saves the game and loads the page again. Hidden in a battle. Only over the web. `WEBSITE.md` §5; `js/updatecheck.js`.
+- **The times and the words are the agent's, PROVISIONAL.** No service worker, no manifest, no offline play: not asked for.
+- **Verified:** `tests/updatecheck.js` (10), `tests/bundle.js`, a real browser over a local server. **Not verified:** on an iPad from the home screen; over the live site.
+
 ### Build `2027-01-02f` · branch `claude/start-game-project-HSh7Z` (over main's `2027-01-02e`; on main on the owner's "Push", 2027-01-02) · THE START: THE UNDERGROUND'S LIGHT BAKED FASTER
 - **The owner:** "Begin next step" (the world's build, the start's wait).
 - **Measured:** of the 3D view's 7.6 s of building (a browser with no graphics card), 1.8 s were in one function: the light baked into The Underground, every lamp weighed at every point. `VIEW-3D.md`, Lighter palms.

@@ -51465,6 +51465,122 @@ function cardTileDraw(V) {
     ctx.restore();
 }
 ;
+/* js/updatecheck.js */
+const UPDATE_CHECK = { file: "dist/build.json", first: 15000, every: 600000, back: 2000, watch: 1000, wait: 4000, word: "UPDATE AVAILABLE", sub: "TAP TO UPDATE", busy: "UPDATING", triedKey: "conduit_fp_update_tried" };
+const _upd = { found: null, busy: false, el: null, asked: 0, timer: null, started: false };
+function updateCheckOn() { try {
+    return typeof location !== "undefined" && location.protocol === "https:" && !/[?&]attract\b/.test(location.search || "") && typeof fetch === "function";
+}
+catch (e) {
+    return false;
+} }
+function updateBuildOf(text) { try {
+    const o = typeof text === "string" ? JSON.parse(text) : text, b = o && o.build;
+    return typeof b === "string" && /^20\d\d-\d\d-\d\d[a-z]{1,3}$/.test(b) ? b : null;
+}
+catch (e) {
+    return null;
+} }
+function _updTried() { try {
+    return sessionStorage.getItem(UPDATE_CHECK.triedKey);
+}
+catch (e) {
+    return null;
+} }
+function updateFound(b) {
+    if (!b || typeof BUILD_VERSION === "undefined" || b === BUILD_VERSION) {
+        _upd.found = null;
+        updateShow();
+        return false;
+    }
+    if (b === _updTried())
+        return false;
+    _upd.found = b;
+    updateShow();
+    return true;
+}
+function updateCheckNow() {
+    _upd.asked++;
+    try {
+        return fetch(UPDATE_CHECK.file + "?t=" + Date.now(), { cache: "no-store" }).then(r => (r && r.ok ? r.text() : null)).then(t => updateFound(updateBuildOf(t)), () => false);
+    }
+    catch (e) {
+        return Promise.resolve(false);
+    }
+}
+function updateHidden() { return !_upd.found || (typeof cardBattleActive === "function" && cardBattleActive()); }
+function updateShow() {
+    if (typeof document === "undefined" || !document.createElement || !document.body)
+        return;
+    if (!_upd.el) {
+        if (!_upd.found)
+            return;
+        const b = document.createElement("button");
+        b.id = "updateNote";
+        b.type = "button";
+        b.onclick = updateNow;
+        document.body.appendChild(b);
+        _upd.el = b;
+    }
+    const b = _upd.el, want = (_upd.busy ? UPDATE_CHECK.busy : UPDATE_CHECK.word) + "|" + (_upd.busy ? "" : UPDATE_CHECK.sub);
+    if (b._words !== want) {
+        b._words = want;
+        b.innerHTML = "<b>" + (_upd.busy ? UPDATE_CHECK.busy : UPDATE_CHECK.word) + "</b>" + (_upd.busy ? "" : "<small>" + UPDATE_CHECK.sub + "</small>");
+    }
+    const on = !updateHidden();
+    if (b._on !== on) {
+        b._on = on;
+        b.className = on ? "on" : "";
+    }
+}
+function updateNow() {
+    if (_upd.busy || !_upd.found)
+        return false;
+    _upd.busy = true;
+    updateShow();
+    try {
+        if (typeof facilitySaveWrite === "function")
+            facilitySaveWrite();
+    }
+    catch (e) { }
+    try {
+        sessionStorage.setItem(UPDATE_CHECK.triedKey, _upd.found);
+    }
+    catch (e) { }
+    let gone = false;
+    const go = () => { if (gone)
+        return; gone = true; try {
+        location.reload();
+    }
+    catch (e) { } };
+    try {
+        fetch(location.pathname + location.search, { cache: "reload" }).then(go, go);
+    }
+    catch (e) {
+        go();
+    }
+    setTimeout(go, UPDATE_CHECK.wait);
+    return true;
+}
+function updateCheckStart() {
+    if (_upd.started || !updateCheckOn())
+        return false;
+    _upd.started = true;
+    setTimeout(updateCheckNow, UPDATE_CHECK.first);
+    _upd.timer = setInterval(() => { if (typeof document === "undefined" || !document.hidden)
+        updateCheckNow(); }, UPDATE_CHECK.every);
+    setInterval(() => { if (_upd.found)
+        updateShow(); }, UPDATE_CHECK.watch);
+    if (typeof document !== "undefined" && document.addEventListener)
+        document.addEventListener("visibilitychange", () => { if (!document.hidden)
+            setTimeout(updateCheckNow, UPDATE_CHECK.back); });
+    if (typeof window !== "undefined" && window.addEventListener)
+        window.addEventListener("pageshow", ev => { if (ev && ev.persisted)
+            setTimeout(updateCheckNow, UPDATE_CHECK.back); });
+    return true;
+}
+updateCheckStart();
+;
 /* js/montage.js */
 CARD_BATTLE.montage = "uniform";
 const MONTAGE = { big: 2, in: 130, first: 210, gap: 170, close: 900, out: 1780, end: 2000, most: 4 };
