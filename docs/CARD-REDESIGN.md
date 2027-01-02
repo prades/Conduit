@@ -123,7 +123,7 @@ METAL and LIGHT have no followers yet: left out.
 The companies' effects and challenges (§5) first, the owner's pick; then the cards, one element at a time, each approved by the owner before it is built.
 
 ## 5. The companies: effects on their cards, and challenges
-### 5.1 On the cards: TEAMWORK, several of one company's cards in the same battle (**Implemented**, build `2027-01-02n`, branch `claude/friendly-thompson-w581x0`; decided 2026-12-26, gone over again 2027-01-02, both by question boxes)
+### 5.1 On the cards: TEAMWORK, several of one company's cards in the same battle (**Implemented**, build `2027-01-02q`, branch `claude/friendly-thompson-w581x0`; decided 2026-12-26, gone over again 2027-01-02, both by question boxes)
 **The owner, 2027-01-02** ("Interview me on the company teamwork bonuses"), each answer picked from the agent's options unless quoted as the owner's own words:
 - **Every company counts by itself** ("Every company"; passed over: only your deck's sponsor). The count is the squad's, over the whole battle. Nothing to set up.
 - **The 2nd card gives a small bonus, the 4th a big one, once a battle** ("2nd and 4th"; passed over: 2nd and 3rd, 3rd and 5th).

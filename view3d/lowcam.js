@@ -41,6 +41,10 @@ function view3dLowCam() {
     else if (/modelViewMatrix \* (instanceMatrix \* )?vec4\(position, 1\.0\)/.test(v)) sh.vertexShader = v.replace(/modelViewMatrix \* (instanceMatrix \* )?vec4\(position, 1\.0\)/g, (m, i) => 'lowView * lowBend(modelMatrix * ' + (i || '') + 'vec4(position, 1.0))');
     else { if (missed.length < 20) missed.push(v.slice(0, 120)); return; }   // (left unbent: for the report, missed())
     sh.vertexShader = HEAD + sh.vertexShader; }
+  // ANOTHER CAMERA FOR ONE DRAWING (view3d/gameview.js cutOut: the montage, the card's picture, the player beside his card): the materials place every point by lowView, the game camera's own view, so what
+  // another camera drew stood wherever the game's camera had it, out of the picture: with the low camera on, the players' game, every close-up was empty till 2027-01-02 (the novice's play test found
+  // it; the tests had run without ?cam=low). draw() with that camera's view and no bend, then back.
+  const eyeWas = new T.Matrix4(); function eye(c, draw) { const k = U.lowK.value; eyeWas.copy(U.lowView.value); c.updateMatrixWorld(true); U.lowView.value.copy(c.matrixWorldInverse); U.lowK.value = 0; try { return draw(); } finally { U.lowView.value.copy(eyeWas); U.lowK.value = k; } }
   const seen = new WeakSet();
   function wrapMat(m) { if (!m || seen.has(m)) return false; seen.add(m); const was = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey.call(m) : '';
     const wk = (typeof was === 'function' ? was.toString() : '') + '|' + key;
@@ -155,5 +159,5 @@ function view3dLowCam() {
       g2.computeBoundingSphere(); if (g.boundingBox) g2.computeBoundingBox(); g2.userData = Object.assign({}, g.userData, { lowCut: true });
       done.set(g0, g2); o.geometry = g2; out.geos++; out.before += nT; out.after += tri.length / 3; });
     return out; }
-  return { U, K, wrap, wrapMat, place, far, tessellate, room(id) { inRoom.room = id || null; }, pose, drop, toScreen, toFloor, below, aim, pivot: () => U.lowPivot.value, fwd: () => U.lowFwd.value, k: () => U.lowK.value, horizon: () => H, culled: () => { const n = culled; culled = 0; return n; }, missed: () => missed.slice() };
+  return { U, K, wrap, wrapMat, eye, place, far, tessellate, room(id) { inRoom.room = id || null; }, pose, drop, toScreen, toFloor, below, aim, pivot: () => U.lowPivot.value, fwd: () => U.lowFwd.value, k: () => U.lowK.value, horizon: () => H, culled: () => { const n = culled; culled = 0; return n; }, missed: () => missed.slice() };
 }

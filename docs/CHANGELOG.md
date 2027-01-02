@@ -4,14 +4,22 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
-### Build `2027-01-02n` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02j`; not on main) · TEAMWORK
+### Build `2027-01-02q` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02o`; to main on the owner's "Push", 2027-01-02) · TEAMWORK
 - **The owner:** "Interview me on the company teamwork bonuses"; of the count, "A: on the card itself (Recommended)"; "Yes, build it (Recommended)". `CARD-REDESIGN.md` §5.1.
 - **Several of one company's cards in the same battle:** the 2nd gives a small bonus, the 4th a big one, at once and by themselves, once a battle; from the 2nd on its cards do 10% more damage and healing. Eight companies, each its own two: GRUDGE HEAVY's SHOCKWAVE, MOTHERWALL's wall, MOREWATT!'s cheap round, KELVIN+CROSS's LOCKED ON, HONEYBANE's spreading poison, ELSEWHERE sending one away, NEWPEAK's MAY INCLUDE..., DOUBLE EIGHT's COUPON.
 - **On the screen:** a card that would earn one right now lights up and wears the bonus's name. On the 4th, the company's logo and slogan cross the field for about a second. A robot one card from a big one wears that company's logo and 1 CARD AWAY.
 - **The robots** earn them by the same code (`FACILITY-CIRCUIT.md` §4). Their costs follow MOREWATT!'s cheap round, the Ultimate's too.
 - **The COUPON** is paid with a won robot battle's prize, and the results page says so under the shards.
 - **A first-time tip** with a clip, and a topic in HOW TO PLAY.
-- **Tests:** `teamwork.js` new (every bonus in real battles, yours and a robot's; the screen at both iPad sizes). The full run on this work before the last merge (named `2027-01-02k`): 217 suites, 212 passing; the five others (`companycards.js`, `setupphase.js`, `newpeak.js`, `rock.js`, `deck88.js`) play many cards of one company in one battle and read each alone, so TEAMWORK is off in them now. Not tried on a real iPad.
+- **Tests:** `teamwork.js` new (every bonus in real battles, yours and a robot's; the screen at both iPad sizes). The full run on this work over main's `2027-01-02j` (named `2027-01-02n`): 218 suites, all passing; then merged with main's `2027-01-02o`, the touched suites run, and a full run on the two together after the push. Five suites (`companycards.js`, `setupphase.js`, `newpeak.js`, `rock.js`, `deck88.js`) play many cards of one company in one battle and read each alone, so TEAMWORK is off in them now. Not tried on a real iPad.
+
+### Build `2027-01-02o` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2027-01-02j`; to main on the owner's "Push it once the tests pass", 2027-01-02) · HOT FIXES from the novice's play test
+- **The owner:** "Go ahead and address his concerns in the project hot fix schedule". The schedule is new: `HOTFIX-SCHEDULE.md`, every finding with what the code did, its fix and test, or the question it leaves the owner.
+- **Broken, fixed:** every close-up of a card or a big play was empty of its creatures in the players' game (the low camera; `view3d/lowcam.js` `eye`); a first win's pack was torn open over the winning blow, before YOU WON (`js/results.js`); JAB's mark outlived its battle and halved that follower's hits in the same round of the next one; DICE CORE stayed LOCKED IN BATTLE after the first battle; a card taken back with UNDO was still read out; a robot tapped from afar did nothing (you walk to it); the PACK's title under the top bar; the sponsor's CHALLENGES over a robot's words.
+- **Said or shown:** SOMEBODY IS IN THE WAY, THAT ONE IS YOURS, THIS BLOCK IS ...'S, +1 ORDER, IT NEEDED 1 ENERGY on a SETUP card that no SETUP came for; the map's room names and a dot for who you are sent to; ACCEPT asks twice; TAP, not PRESS E, on a touch screen.
+- **The tutorial:** its first MOVE always works, the camera keeps still in its lessons, the robot's egg does not rise out of reach, both battles end on YOU WON, the Crystal opens the evolve wheel, six lines changed (`FACILITY-CIRCUIT.md` §0.T).
+- Every new word and number is the agent's, **provisional**. No save changes. The robots: nothing to match, but that they cannot be halved by an old JAB either.
+- **Verified:** `tests/hotfix.js` (new); the full run on the branch before BLAZE was merged (216 suites: all but the title screen's, whose page gave no answer with the machine out of memory and which passed alone); after each merge the suites both sides touch, the 3D view's whole. Not tried by hand on an iPad.
 
 ### Build `2027-01-02j` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-02i`; on main on the owner's "Push", 2027-01-02) · AN UPDATE IS READY
 - **The owner:** "I already have a PWA it would be great if it had the ability to show when an update is available to download".
@@ -77,7 +85,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The other sixteen drawback cards** stay the player's only.
 - Measured in those decks at the last stage, about 125 simulated battles each way, the same seeds: you win 49% against the Fire Carrier (42% without the card), 31% against OUT OF OFFICE (34%), 49% against the Flux Carrier (48%): each within chance's reach.
 - **Files:** `js/circuitcards.js`, `js/circuittalk.js`; `tests/arenabots.js`, `tests/blossom.js`, `tests/cardbattle.js`, `tests/deck88.js`. `INSTINCT-BATTLES.md` §9.54, `FACILITY-CIRCUIT.md` §2.13 and §4, `PROS-CONS-CARDS.md`.
-- **Verified:** the full run: 212 suites, all passing. Main's `2027-01-01ae` (lighter palms) then merged in, and twelve suites the two touch run again, `view3d` among them: passing; then main's `2027-01-02a` (the quest line, THE BOARD): the twenty suites the two touch, passing; the full run on the two together follows the push. **Not verified:** played by hand or on an iPad.
+- **Verified:** the full run: 212 suites, all passing. Main's `2027-01-01ae` (lighter palms) then merged in, and twelve suites the two touch run again, `view3d` among them: passing; then main's `2027-01-02a` (the quest line, THE BOARD): the twenty suites the two touch, passing; after the push, the full run on the two together: 213 suites, all passing. **Not verified:** played by hand or on an iPad.
 
 ### Build `2027-01-02a` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01ae`; on main on the owner's "Push it when the tests pass", 2027-01-01) · THE QUEST LINE, AND THE BOARD
 - **The owner:** "I need you to hone in and dedicate yourself to figuring out a quest and storyline that can be implemented into the game [...] as it lets the player go after the tutorial."

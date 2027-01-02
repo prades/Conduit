@@ -49,9 +49,14 @@ function facilityZoneName() {
 // THE HEXAGON GROUND FLOOR's areas (js/hexfloormap.js, the room's `areas`: tools/hexfloor.js): the name of the one (x, y) is in, or null (the floor's own label then, "Facility"). Their outlines in tiles, made once.
 function facilityHexAreaAt(x, y, room) {
     const r = _fp && _fp.F && _fp.F.byId ? _fp.F.byId.get(room) : null, A = r && r.raw && r.raw.hex_floor && Array.isArray(r.raw.areas) ? r.raw.areas : null; if (!A || typeof facilityScale !== "function") return null;
-    if (!r._hexAreas) Object.defineProperty(r, "_hexAreas", { value: A.map(a => ({ label: a.label, poly: a.poly.map(q => [q[0] / facilityScale() + 0.5, q[1] / facilityScale() + 0.5]) })), enumerable: false });
-    for (const a of r._hexAreas) if (facilityPointInPoly(x, y, a.poly)) return a.label;
+    for (const a of facilityHexParts(r)) if (facilityPointInPoly(x, y, a.poly)) return a.label;
     return null;
+}
+// its named parts, [{ label, poly }] in the world's tiles (js/facility.js draws them on the map too); null for a room without
+function facilityHexParts(r) {
+    const A = r && r.raw && r.raw.hex_floor && Array.isArray(r.raw.areas) ? r.raw.areas : null; if (!A || typeof facilityScale !== "function") return null;
+    if (!r._hexAreas) Object.defineProperty(r, "_hexAreas", { value: A.map(a => ({ label: a.label, poly: a.poly.map(q => [q[0] / facilityScale() + 0.5, q[1] / facilityScale() + 0.5]) })), enumerable: false });
+    return r._hexAreas;
 }
 // a named AREA of a room the point is in (decor of kind `area`: a rectangle with a label; the Sewers' east end is THE NEST, js/population.js), or null
 function facilityAreaAt(x, y, room) {

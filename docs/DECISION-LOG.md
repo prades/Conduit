@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-02 — A hot fix schedule, from play tests
+- **The owner:** "Go ahead and address his concerns in the project hot fix schedule", of the novice's play test they had asked for.
+- **Decided:** faults are put right and unclear things said on the screen; whatever changes a rule, a look or an earlier choice of the owner's is listed as theirs to decide, and nothing is changed for it. The new words and numbers are the agent's, provisional.
+- **Where:** `HOTFIX-SCHEDULE.md`; `tests/hotfix.js`.
+
 ### 2027-01-02 — TEAMWORK: what a company's 2nd and 4th card in a battle give, by interview
 - **Context:** decided in outline 2026-12-26 and never built; offered again, the owner: "Interview me on the company teamwork bonuses".
 - **Decided:** every company counts by itself, over the whole battle; a small bonus at the 2nd card, a big one at the 4th, by itself and once a battle; no big bonus needs an attack (the owner: "I'm sure you can make big bonuses that aren't attacked. Are you kidding me?"); 10% more damage and healing from the 2nd card on; the bonuses of eight companies (GRUDGE HEAVY's SHOCKWAVE, KELVIN+CROSS's LOCKED ON, NEWPEAK's MAY INCLUDE... and DOUBLE EIGHT's COUPON are new); the logo and slogan for a second when a big one goes off; the robots have them too, with a warning when one is a card away.
@@ -19,7 +24,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **How your own count is seen** (by question box, of pictures): "A: on the card itself (Recommended)". Passed over: counters beside your tile; both.
 - **Build it:** "Yes, build it (Recommended)".
 - **The agent's, provisional:** every number, the tabs' names, and the readings listed in `CARD-REDESIGN.md` §5.1.
-- **Status:** implemented in build `2027-01-02n` on the branch; not on main. `CARD-REDESIGN.md` §5.1.
+- **Status:** implemented in build `2027-01-02q`, to main on the owner's "Push" (2027-01-02). `CARD-REDESIGN.md` §5.1.
 
 ### 2027-01-02 — Thirteen cards: blocks that turn a hit into energy, and combo pieces for three companies
 - **Context:** the agent's drafts of the two card answers of 2027-01-01 ("Turn it into energy", "Clever combo pieces"), shown as cards and asked about by question box after "Interview me and sell me on each of these ideas".

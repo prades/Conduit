@@ -99,6 +99,7 @@ const CIRCUIT = {
     colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff", ground: "#d2a86e", rock: "#e89a2c", metal: "#7d93b8" },   // the style's colour (its band, eye, capsules)
     room: 2.4,              // tiles of open floor round a robot's spot
     reach: 6,               // how near you are to it for a tap to start the fight (tiles)
+    walkTo: 2.4,            // a robot tapped from farther than that: how near you walk to it (tiles; the agent's, PROVISIONAL)
     // THE ROBOTS TALK FIRST (the owner, 2026-12-26: "make the other robots not directly challenge you but talk to you when you're near and ask if you click the dialogue box or click the robot the vs
     // page will go off and already lock you into a fight, you can wal away from him before this and the dialogue will go away"): within `near` tiles it stops, turns to you and asks (its line
     // `hello`, or `again` once you have fought); a tap on its words or on it is a yes (circuitChallenge: the VS bars, no way out); past `reach` its words go, and come back when you do. `near` the agent's, provisional
@@ -354,6 +355,11 @@ function circuitRobotAtScreen(ex, ey) {
 function circuitTap(ex, ey) {
     if (!circuitOn() || _ci.active || (typeof cardBattleActive === "function" && cardBattleActive())) return false;
     const r = circuitRobotAtScreen(ex, ey); if (!r) return false;
+    // TAPPED FROM AFAR, YOU WALK TO IT (the novice's play test, 2027-01-02, docs/HOTFIX-SCHEDULE.md: he tapped TOASTY down the hall twice and nothing moved, its COME CLOSER gone before he saw it): to
+    // `walkTo` tiles of it, where its question comes by itself. Somebody you cannot fight this way (SNARE, or one passing through) answers as before. The agent's, PROVISIONAL.
+    if (!r.def.league && !r.lead && Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach && typeof facilityWalkTo === "function") {
+        const d = Math.hypot(player.x - r.x, player.y - r.y), k = CIRCUIT.walkTo / d, x = r.x + (player.x - r.x) * k, y = r.y + (player.y - r.y) * k, h = typeof cardHexStand === "function" ? cardHexStand(x, y, 1.6) : null;
+        if (h ? facilityWalkTo(h[0], h[1], true) : facilityWalkTo(Math.round(x), Math.round(y))) { if (typeof facilityTapCap === "function") facilityTapCap(); return true; } }
     circuitChallenge(r.id); return true;
 }
 // THE ROBOTS TALK FIRST (CIRCUIT.ask, above; each frame, circuitTick): the nearest robot within `near` asks, once nothing else is being said; its words stay while you do, go when you walk off past
