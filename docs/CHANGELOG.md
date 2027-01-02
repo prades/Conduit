@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Build `2027-01-02h` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-02g`; on its branch, waiting for the owner's "Push") · BLAZE
+- **The owner:** of three bodies "How about 2 but lean into the dune buggy vibe", and of the buggy "Thats him make him be doing laps in the arena".
+- **New: BLAZE, your rival**, in the game from the end of the tutorial. An overheating gaming PC with a face of pixel fire, built as a dune buggy; he drives laps of the arena's bowl, hops its lowest step where something is in his way, drifts, and leaves tyre marks. Stand in his lane and he stops, burns hotter, and in the end goes the other way.
+- **New: he cuts in on the first pack you win** (upstairs, after the tutorial), his lines as approved. That pack is MOREWATT!'s with ELEMENTAL SURGE in it, the first pack's shiny rare card (the owner, 2026-12-05).
+- **New: WHO STANDS WHERE.** Three of the four robots beaten and three followers: he waits at THE BOARD and shows you FORMATIONS. QUESTS and the objective say so. "Now sign the board." is left out of his last line, since nobody signs it.
+- **New: his old poster**, THE CRYSTAL'S NUMBER ONE, on the Main Hallway's wall past the vending machine.
+- **Not built:** his battle, his card PEDAL DOWN and his reboot (the Beginner tournament).
+- **Saves:** two numbers in the quest line's record (`blazeAt`, `formAt`). A game saved past the first pack has the second scene only.
+- `FACILITY-CIRCUIT.md` §0, BLAZE as built; `js/blaze.js`, `view3d/blazebot.js`, `design/robots/blaze-pictures.js` (his portrait and the poster), `tests/blaze.js`. All numbers, his two lines from his lane and the poster's look and spot are the agent's, provisional.
+
 ### Build `2027-01-02g` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02f`; on main on the owner's "Push", 2027-01-02) · NOBODY SIGNS THE BOARD
 - **The owner:** "I don't wanna have it to where you draw your name".
 - **Removed:** the signing pad, the line for your name on THE BOARD, and CHAPTER 1's step SIGN THE BOARD. Your fourth WIN ends the chapter. The board's other lines are bigger for it.
