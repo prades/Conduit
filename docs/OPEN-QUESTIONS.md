@@ -236,6 +236,9 @@ The first version of this file listed fifteen choices I had made that the briefs
 4. With two or three cards on ice your tile names the oldest and counts the rest; a tap takes the oldest. A strip for each?
 5. Your bank holds your Instinct level, so at level 1 it holds one energy: one card on ice then fills it.
 
+## NO REFUNDS: what else his shop does, and the games he hosts (2027-01-02; **Open question**)
+The owner, 2027-01-02: "I think we're going to make it to where his shop is has more functions", and "whenever there's he becomes like the game host". Not decided: what the new functions are, which game or games he hosts and where, and which picture or face goes with which moment. His look is approved; the seven scenes and eight faces are drafts (`../design/robots/norefunds/mascot-scenes.jpg`, `mascot-faces.jpg`). Nothing is in the game.
+
 ## Each element's own dynamic on the battle screen (2027-01-01; **Proposed**, drafts only; `../design/ui/element-materials/`)
 The owner, 2027-01-01: "Each of the dynamics that is specific to each element should have a sleek incorporations with the UI". What is on the screen today: words on the cards, small chips, the DISC count and lines in the log. The agent's drafts use the number each element already keeps (FIRE cards burned, TOXIC the enemy's discard pile, WATER your deck, ELECTRIC the cards played this round, ICE rounds on ice, CORE energy SAVED, FLUX a card played from the discard pile, BLOOM cards put back, GROUND energy DUG, ROCK your discard pile, METAL PLATES); no rule changes.
 1. **Where does the gauge live:** **answered 2027-01-01**, in the STACKER card's own picture ("A: picture fills (Recommended)"; `CARD-WORDS.md` §4c).
