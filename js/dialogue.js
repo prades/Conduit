@@ -75,8 +75,8 @@ function dialogueOn() { return !!_dlgCur && !dialoguePaused(); }
 function dialoguePaused() {
     return !!((typeof classPickerOpen !== "undefined" && classPickerOpen) || (typeof invPanelOpen !== "undefined" && invPanelOpen) || (typeof settingsPanelOpen !== "undefined" && settingsPanelOpen)
         || (typeof infoPanelOpen !== "undefined" && infoPanelOpen) || (typeof armoryPanelOpen !== "undefined" && armoryPanelOpen)
-        || (typeof cardsPanelOpen !== "undefined" && cardsPanelOpen) || (typeof ccOpenTab !== "undefined" && ccOpenTab) || (typeof questBoxOpen !== "undefined" && questBoxOpen)
-        || (typeof attractOn === "function" && attractOn()) || (typeof evolveRoomShown === "function" && evolveRoomShown()) || (typeof resultsOn === "function" && resultsOn()));   // (THE EVOLVE ROOM, js/evolveroom.js)
+        || (typeof cardsPanelOpen !== "undefined" && cardsPanelOpen) || (typeof ccOpenTab !== "undefined" && ccOpenTab) || (typeof questBoxOpen !== "undefined" && questBoxOpen) || (typeof boardOpen !== "undefined" && boardOpen)
+        || (typeof attractOn === "function" && attractOn()) || (typeof evolveRoomShown === "function" && evolveRoomShown()) || (typeof resultsOn === "function" && resultsOn()) || (typeof howToOn === "function" && howToOn()));   // (THE EVOLVE ROOM, js/evolveroom.js)
 }
 
 // ── where it goes ──

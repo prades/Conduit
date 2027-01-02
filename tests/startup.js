@@ -145,7 +145,7 @@ const dom = (P, id) => P.dom[id];
         same(P.run('invPanelOpen'), false, 'the pack starts shut');
         const k = P.dispatch('keydown', { key: 'i' }); ok(k.stopped, 'the key was not stopped'); same(P.run('invPanelOpen'), false, 'the pack opened under the start screen'); ok(!k.prevented, 'a key lost its browser meaning (reload, tab switching)');
         const t = P.dispatch('pointerdown', { clientX: 5, clientY: 5 }); ok(t.stopped && t.prevented, 'a touch was not stopped'); for (const ty of ['touchstart', 'mousedown', 'click', 'wheel', 'keyup']) ok(P.dispatch(ty).stopped, ty + ' was not stopped');
-        const own = P.dispatch('click', { target: { closest: s => s === '#startupOverlay' ? {} : null } }); ok(!own.stopped, 'the screen\'s own buttons are blocked');
+        const own = P.dispatch('click', { target: { closest: s => /#startupOverlay/.test(s) ? {} : null } }); ok(!own.stopped, 'the screen\'s own buttons are blocked');
         for (let k2 = 0; k2 < 8 && P.state() === 'running'; k2++) { for (const w of P.wanted()) w.arrive(true); await settle(40); }
         same(P.state(), 'done', 'state'); same(P.run('STARTUP.guard'), false, 'the guard is still up'); same((P.L.keydown || []).filter(l => l.f === P.run('_suBlock')).length, 0, 'the key listener was left on the window');
         const after = P.dispatch('keydown', { key: 'i' }); ok(!after.stopped, 'a key is still stopped after the start'); same(P.run('invPanelOpen'), true, 'the pack does not open once the game has started');

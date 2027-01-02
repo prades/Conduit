@@ -5,6 +5,8 @@
 - **The pattern:** `ROCK-LINE.md` (the line before it). METAL's place on the element chart (beats ICE, ROCK, BLOOM; weak to FIRE, ELECTRIC, GROUND): `COMBAT.md` §11.
 - The capitals below (BALL, DIAMOND, BUG) are working names until each creature is named.
 
+
+**Their map powers (the owner, 2027-01-01, by question box: "Break into secrets (Recommended)"):** METAL pulls or cuts things open: hidden rooms with cards in them. A direction for the whole line, not yet a design: each creature has its own interview first. Nothing built.
 ## 1. The line
 - **The three** (each sketch's own question): the spiked ball on a chain **the Brawler**; the diamond figure **the Mage**, typed by the owner: **"Metal knife throwing mage"**; the ACCELERATOR BUG, **"yes, it's METAL"**, so **the Technician**, the class left.
 - **STATIC ORB: "replaced by the new ones".** It stays set aside; a follower that is one keeps it. **Superseded:** 2026-12-11, STATIC ORB as METAL's Brawler (`CONVERSION.md` §14).
@@ -24,7 +26,7 @@
 - **Ultimate: "sky drop"**: it flings itself high and crashes down on a spot the player picks. Its area, damage, cost and name open. (Passed over: wrecking ball; spike burst; chain storm.) *Note: ADOBE's BOULDER falls on a picked hex too.*
 - **Species: Spine-legged.** (Passed over: Golem, the agent's pick; Elemental; Mollusk.)
 - **Name: DEADWEIGHT** (also offered: GRAPNEL, MORNINGSTAR, RATTLECHAIN).
-- **Open:** its map utility, every number.
+- **Open:** its map utility (the line's direction below), every number.
 
 ## 3. SILVERHOOD, the METAL Mage (the DIAMOND)
 - **The sketch:** `../design/evolutions/metal/owner-sketch-2026-12-27-b-diamond.jpg`: a thick upright diamond plate, a second edge behind it, two small upright eyes; a wide cloak behind and below it; a pointed diamond piece with a short square handle floating at each side: its knives.
@@ -40,7 +42,7 @@
 - **Ultimate: "one for everyone"**: it opens its cloak and throws one big knife at every enemy on the field at once. Damage, cost and name open. (Passed over: rain of knives; ring of knives; storm around it.)
 - **Species: Elemental.** (Passed over: Golem, the agent's pick; Drone; Mollusk.)
 - **Name: SILVERHOOD** (also offered: CUTPURSE, STILETTO, KNIFEPOINT).
-- **Open:** its map utility, every number.
+- **Open:** its map utility (the line's direction below), every number.
 
 ## 4. ACCELERATOR BUG, the METAL Technician (the BUG)
 - **The sketch:** `../design/evolutions/metal/owner-sketch-2026-12-27-c-accelerator-bug.jpg`: four rounded, faceted segments in a row, the front one the largest, a half-round disc set in the top between each two; two long spikes at the back. The owner's words on it: "ACCELERATOR BUG".

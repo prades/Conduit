@@ -32,6 +32,7 @@ function questBoxSections() {
         out.push({ id, title: P.title + "  ·  " + cur + "/" + steps.length, col: P.col, steps: steps.map((s, i) => ({ mark: mark(i, cur), text: s.title })) });
     }
     { const lg = typeof leagueSection === "function" ? leagueSection() : null; if (lg) out.push(lg); }   // (SIDE QUEST's three drains: js/league.js)
+    if (typeof storySections === "function") out.push(...storySections());   // (THE QUEST LINE's chapters: js/story.js)
     return out;
 }
 // one layout for the drawing and the taps (as SETTINGS does: js/settings.js _spLayout)
