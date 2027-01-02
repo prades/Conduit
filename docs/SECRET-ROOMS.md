@@ -1,6 +1,6 @@
 # The secret rooms: the dark crystal and the banned vault
 
-- **Status:** **Designed in part**, by interview (the owner, 2027-01-02: "Interview me on the secret rooms"). Nothing built. The interview is still going on; §5 is what is not yet asked or settled.
+- **Status:** **Designed in part**, by interview (the owner, 2027-01-02: "Interview me on the secret rooms"). Nothing built. The interview's seven rounds are done; **the banned vault is made first** (the owner's pick), the Arena's room after LIGHT's creatures are designed ("Later"). §6 is what is open.
 - **Where it came from:** of map powers for the ROCK and METAL creatures, the owner, 2027-01-01: "Break into secrets (Recommended)" (`ROCK-LINE.md`, `METAL-LINE.md`).
 - The picture shown with the first questions (the six creatures, and the three places offered): `../design/secret-rooms/who-and-where.png`.
 
@@ -29,17 +29,32 @@ Two hidden rooms, one behind the Arena's rock wall and one behind overgrowth in 
 
 **LIGHT, as decided before** (direction only, 2026-12-04 and 11): the twelfth element, what FLUX converts into; beats FLUX, TOXIC and ICE, weak to CORE and ROCK (`COMBAT.md` §11); its archetype BEACON, "Radiance: buffs": it empowers allies near it, enemies DAZZLED only as a side effect (`INSTINCT-BATTLES.md` §2.3a). *"No light yet" (2026-12-11) is superseded by this.*
 
-**To settle against the world's rules** (`WORLD.md`): "every real stone grows off the Crystal". Whether the dark crystal did, and whether the Crystal knows of it: asked with what it is made of, and only that was answered.
+- **Where it came from: "a lost piece, it has no idea"**: a piece fell off the Crystal long ago and was buried. The Crystal does not know. So every stone still grows off the Crystal (`WORLD.md`). Telling it, or not, could be a big moment later. (Passed over: it knows, and keeps quiet; Side Quest knows.)
+- **The dark robots are one thing: "a shape made of parts"**: one big body built of pieces of many terminated robots, stuck together with dark crystal; a boss battle. *This settles "dark versions of robots" above.* (Passed over: shadows of robots we know; one new robot.)
+- **How hard: "hard, but you can retry"**: tougher than the Underground's robots; lose, and the LIGHT followers push it back and you may try again at any time; the prize is won once. Its trick, typed: **"Just hard for now"**: no special rule yet. (Passed over: it adds a part every few rounds; it feeds on your knocked-out creatures; it plays dead robots' cards.)
+- **After the win: "you choose the class"**: LIGHT energy and an egg, and you choose Brawler, Mage or Technician, as with the first battles' eggs. (Passed over: one of the guards joins you; any egg you own.)
+- **LIGHT's three creatures: "Later"**, of how they are to be designed (offered: you sketch, then I interview; I draw ideas first; interview first).
 
 ## 4. The Underground's room: the banned vault (METAL opens it)
 - **Inside: the banned vault**: where the Crystal locked up the cards it hated because they make battles dull or unfair. Steel shelves, BANNED stamps, warning labels. (Passed over: the spare robot room; the scary drawings.)
-- **The way in:** overgrowth, which METAL cuts through (above).
+- **The way in: "dark roots"**: black, glassy roots grown down from the dark crystal in the Arena above, so whoever finds one room starts to wonder about the other. (Passed over: wild vines; a pink BLOSSOM thicket.)
+- **The prize: "a new banned card, pick 1 of 3"**: three brand new banned cards on the shelf, wildly unfair on purpose, playable in the Underground only; you take one and the door locks. Each drafted for the owner first. (Passed over: one card for everyone; an unban stamp; LIGHT energy here too.)
 
-## 5. Open
-1. What you take home from the vault; what the overgrowth is and where it grows.
-2. How each of the six gets in: GRINDSTONE, CAPSTONE, AMBERLASH; DEADWEIGHT, SILVERHOOD, ACCELERATOR BUG. One creature at a time.
-3. The dark robots: which, how hard, and what they play. (The Circuit's robots play by the player's rules: `FACILITY-CIRCUIT.md` §4.)
-4. LIGHT's three creatures: sketches, then an interview each. LIGHT's energy card, ward, status and way of earning energy.
-5. Whether FLUX still turns into LIGHT by conversion as well.
-6. Where the dark crystal came from, and whether the Crystal knows.
-7. Where this comes in the quest line, and the finale (`QUEST-LINE.md`).
+## 5. How each creature gets in
+It costs nothing: with one of the three in your squad, **tap the crack (or the roots)** and it walks over and does it. (Passed over: 1 ROCK energy card; a level it must reach. Asked of ROCK; *read for METAL the same, the agent's.*)
+
+| Creature | The owner's pick | Passed over |
+|---|---|---|
+| **GRINDSTONE** | **eats the wall**: clamps onto the crack and chews a round tunnel through, crumbs flying, very pleased with itself | breathes the stones in; rams it |
+| **CAPSTONE** | **reads the wall**: its runes light up, matching runes appear on the wall, and the stones slide apart like an ancient door | its beam draws a doorway; it leans on the wall |
+| **AMBERLASH** | **sends its tongue in**: through the crack, and pulls the wall down from behind; amber light flickers on the other side first | licks out the one stone that matters; whips it |
+| **DEADWEIGHT** | **rolls through**: builds up speed and rolls straight in, its spikes shredding the roots into black splinters | hooks and rips; drops from above |
+| **SILVERHOOD** | **one clean cut**: the knives flash past once; nothing happens; it turns away, and behind it the roots slide apart | trims them to an arch; spins the knives |
+| **ACCELERATOR BUG** | **snips**: backs up to the roots and cuts them one by one with its tail prongs, like sparking scissors | a hundred tiny cuts; shocks them |
+
+## 6. Open
+1. **The vault:** the three banned cards (drafts for the owner), its look, and where in the Underground its roots grow.
+2. The boss's look, name, attacks and any trick of its own; what it plays by (`FACILITY-CIRCUIT.md` §4).
+3. LIGHT's three creatures: how they are designed, then an interview each; LIGHT's energy card, ward, status and way of earning energy.
+4. Whether FLUX still turns into LIGHT by conversion as well.
+5. Where the Arena's room comes in the quest line, and the finale (`QUEST-LINE.md`).
