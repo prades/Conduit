@@ -61,10 +61,11 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
     const E = n => "['electric', 'electric', 'electric', 'electric', 'electric', 'electric'].slice(0, " + n + ')';
 
     group('DRAW');
-    check('KINDLE: its element\'s energy on it and the top card of your deck in your hand, named in the log; its turn; nothing taken back; every card of yours still counted', () => {
-        const r = J(`(function(){ const { f } = __el(['kindle'], []); const top = __tops(_cb, 1)[0], n = _cbPileLeft(_cb), all = __all(_cb), did = cardBattlePlay(f, 'chance', 'kindle', null), hand = _cb.tc.hand.concat(_cb.en.hand);
-            return { a: [did, hand.join() === top, n - _cbPileLeft(_cb), _cb.acted.has(f), (_cb.en.on.get(f) || []).join(), __all(_cb) - all].join('|'), log: __log(/^KINDLE \u00b7 1 CARD DRAWN \u00b7 /).length, say: _cb.say.text, back: cardBattleTcRefund(f, 'kindle') }; })()`);
-        same(r.a, 'true|true|1|true|electric|0', 'played'); same(r.log, 1, 'the log'); ok(/KINDLE \u00b7 \+1 ELECTRIC ENERGY \u00b7 1 CARD DRAWN/.test(r.say), 'said: ' + r.say); same(r.back, false, 'it stays');
+    check('KINDLE: its element\'s energy on it and the top card of your deck in your hand, named in the log, for 10% of its health (the owner, 2027-01-02), refused when that would be its last; its turn; nothing taken back; every card of yours still counted', () => {
+        const r = J(`(function(){ const { f } = __el(['kindle'], []); const top = __tops(_cb, 1)[0], n = _cbPileLeft(_cb), all = __all(_cb); const hp = f.health; f.health = f.maxHealth * 0.1; const low = [cardBattlePlay(f, 'chance', 'kindle', null), /NOT ENOUGH HEALTH/.test(_cb.say.text), f.health === f.maxHealth * 0.1, _cb.tc.hand.join()].join(); f.health = hp; const did = cardBattlePlay(f, 'chance', 'kindle', null), hand = _cb.tc.hand.concat(_cb.en.hand);
+            return { a: [did, hand.join() === top, n - _cbPileLeft(_cb), _cb.acted.has(f), (_cb.en.on.get(f) || []).join(), __all(_cb) - all].join('|'), log: __log(/^KINDLE \u00b7 1 CARD DRAWN \u00b7 /).length, say: _cb.say.text, low, took: Math.round((hp - f.health) / f.maxHealth * 100), back: cardBattleTcRefund(f, 'kindle') }; })()`);
+        same(r.low, 'false,true,true,kindle', 'on its last tenth: refused, said, the card kept'); same(r.took, 10, 'its price, a share of its health');
+        same(r.a, 'true|true|1|true|electric|0', 'played'); same(r.log, 1, 'the log'); ok(/KINDLE \u00b7 \+1 ELECTRIC ENERGY \u00b7 1 CARD DRAWN.* \u00b7 \u221210% HEALTH$/.test(r.say), 'said: ' + r.say); same(r.back, false, 'it stays');
     });
     check('CAPACITOR: three cards, the top three in order, its next Secondary 1 less until it is used; more than the hand holds stays on the deck, and it is said; an empty deck gives what it has', () => {
         const r = J(`(function(){ const o = {}; let { f } = __el(['capacitor'], ['electric']); const L = __tops(_cb, 3), c0 = cardBattleCost(f, 'move'); o.a = [cardBattlePlay(f, 'chance', 'capacitor', null), _cb.tc.hand.concat(_cb.en.hand).sort().join() === L.slice().sort().join(), c0 - cardBattleCost(f, 'move')].join('|');

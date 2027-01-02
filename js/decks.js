@@ -102,7 +102,7 @@ function tacticTeam(id) { const d = tacticDef(id); return !!d && !!d.team; }   /
 function tacticDef(id) { if (id === "block") return TACTIC_BLOCK; if (id === "shuffle") return TACTIC_SHUFFLE; return typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[id] ? CARD_CHANCE[id] : null; }
 function tacticIs(id) { return typeof CARD_CHANCE !== "undefined" && !!CARD_CHANCE[id]; }   // (a card a run can own: a chance card; never SHUFFLE, nor BLOCK since 2026-12-11)
 // THE CASINO'S BANNED CARDS (the owner, 2026-12-19, docs/FACILITY-CIRCUIT.md §0; js/cardbattle.js CARD_CHANCE `banned`): bought at JACKPOT's counter (js/casino.js), never in a pack or the card
-// shop, and "Deck refused" upstairs: a deck holding one is played only in The Underground (js/circuit.js circuitChallenge). OVERDRAFT since 2026-12-29, by the card ranking (docs/CARD-MARKET.md §2e); a ban the market makes by itself (§2b) is not built
+// shop, and "Deck refused" upstairs: a deck holding one is played only in The Underground (js/circuit.js circuitChallenge). OVERDRAFT from 2026-12-29 to 2027-01-02, by the card ranking (docs/CARD-MARKET.md §2e, §2f); a ban the market makes by itself (§2b) is not built
 function tacticBanned(id) { const d = tacticDef(id); return !!d && !!d.banned; }
 // THE STARTER CARDS (js/cardbattle.js CARD_CHANCE `starter`: JAB, HUNKER, STEADY; the owner, 2026-12-26): never in a pack or on the card shop's shelf (the agent's, PROVISIONAL)
 function tacticStarter(id) { const d = tacticDef(id); return !!d && !!d.starter; }

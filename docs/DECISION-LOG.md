@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-02 — The strongest cards toned down by a bigger price
+- **The owner's intent:** "Interview me on toning down the strongest cards". Of how, "A bigger price (Recommended)"; of the robots, "Yes, same for both (Recommended)".
+- **Decided, card by card:** KINDLE takes 10% of its health; PLASMA DRIVE 25% (15%); BROWNOUT halves its attacks (25% less); OVERDRAFT gives 1 energy, not 2, and is no longer banned ("Less energy, unban it"); MEND heals 15% (25%); then, asked for with "Tone those five down too": SPARE CHANGE uses its turn; SNOOZE BUTTON, the owner's own rule kept, takes 15% of its health as it wakes; LANDSLIDE 5% a card (8%); RESTORE heals 5% (10%); CAUTERIZE 15% (25%). **RUNNING TAB: "Leave it as it is".**
+- **Supersedes** OVERDRAFT's ban (2026-12-29), and SPARE CHANGE among the QUICK CARDS (2026-12-29).
+- **Passed over:** less energy on each; one energy card a round for the squad; two copies a deck; for KINDLE, weaker attacks or no draw; for PLASMA DRIVE, 35% or its turn; for OVERDRAFT, the whole squad losing 10% of its health, or staying banned; for MEND, a cost of 2; for SPARE CHANGE, 5% of its health; for SNOOZE BUTTON, 1 energy; for LANDSLIDE, a cost of 3; for CAUTERIZE, staying as it was.
+- `CARD-MARKET.md` §2f, with the battles each pick was made on; build `2027-01-02s`.
+
 ### 2027-01-02 — Damage numbers on the attack cards, before one is picked
 - **Decision (the owner):** "Show damage numbers before I pick an attack". Until then the guess was only the blinking part of the enemy's health bar, shown after the attack was told (the owner, 2026-12-29: "Easy to read with no math"); that stays, with its number beside it.
 - **The agent's, provisional:** where the number stands, a range when enemies differ, KNOCKOUT and KO.
