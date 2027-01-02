@@ -62,6 +62,8 @@ All open in `OPEN-QUESTIONS.md` §0.
 
 Done when: the ladder from Beginner to the Crystal is written in `FACILITY-CIRCUIT.md` §0, with its cast.
 
+*2027-01-01: the order of the whole story from the tutorial's end to the final, as quest steps the game can run, is drafted in `QUEST-LINE.md` (TWO SHOWS); this track's questions 3.1, 3.2, 3.5, 3.6 and 3.8 are asked from there.*
+
 ## Track 4 · The bible's story
 `bible.html` §02 still says "no written story yet", with TO BE WRITTEN boxes (who you are, the facility, the Crystal, the followers, the creatures and arena, the goal and ending, names). The home page still pitches the old game.
 
@@ -81,5 +83,6 @@ Best done last, or after Track 3, so the bible is written once; 4.1 can be done 
 Each track is a short run of question boxes on the iPad. Nothing is built from this plan until its words are approved.
 
 ## History
+- 2027-01-01: the owner asked for the quest line after the tutorial: drafted in `QUEST-LINE.md`.
 - 2026-12-07: step 2.8 added, the PROCESSOR GENE (the owner's beat).
 - 2026-12-07: the plan made at the owner's ask; dormant until the owner picks a step.

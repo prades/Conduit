@@ -719,7 +719,7 @@ function _ciHallPlace(taken) {
     return L.length;
 }
 // THE LINE CHANGED UNDER THEM (a save put back after they were placed): each on its own side of the door at once, before anybody has seen them
-function _ciHallSort() { for (const r of _ci.robots) { if (!_ciHallMine(r)) continue; const out = _ciHallOut(r); r.pass = null; r.left = 0; if (out === !r.in) continue; const at = out ? _ciHallSpot(r) : _ciHallAt(-CIRCUIT.hall.door.deep); if (!at) continue; r.in = !out; r.walk = r.goal = null; r.x = r.homeX = at[0]; r.y = r.homeY = at[1]; } }
+function _ciHallSort() { for (const go of [false, true]) for (const r of _ci.robots) { if (!_ciHallMine(r)) continue; const out = _ciHallOut(r); if (out !== go) continue; /* (those going in first: their spots are free then for the ones coming out) */ r.pass = null; r.left = 0; if (out === !r.in) continue; const at = out ? _ciHallSpot(r) : _ciHallAt(-CIRCUIT.hall.door.deep); if (!at) continue; r.in = !out; r.walk = r.goal = null; r.x = r.homeX = at[0]; r.y = r.homeY = at[1]; } }
 function circuitHallPut(id) {   // (for the tests: this one out in the hallway now, first of the line; the second stays, the third goes in)
     const r = _ci.robots.find(q => q.id === id), L = circuitHallLine(), i = L.indexOf(id); if (!r || i < 0) return false; if (!r.in && !r.pass && i < CIRCUIT.hall.out) return true;
     L.splice(i, 1); L.unshift(id); _ciHallSort(); return !r.in; }

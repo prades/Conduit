@@ -2,16 +2,28 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
-## 2027-01-01
+## 2027-01-02
 
-### Build `2027-01-01af` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01ae`; not on main) · THE ROBOTS USE HAIR TRIGGER, LATE BLOOM AND PACE TRADE
+### Build `2027-01-02b` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02a`; it was `2027-01-01af` on the branch; to main on the owner's "Push", 2027-01-02) · THE ROBOTS USE HAIR TRIGGER, LATE BLOOM AND PACE TRADE
 - **The owner:** "Let the robots use them".
 - **Three robots play one each in SETUP**, before you plan: the Fire Carrier HAIR TRIGGER (one of its forms acts first), OUT OF OFFICE LATE BLOOM (one acts last and hits 50% harder), the Flux Carrier PACE TRADE (two of its forms swap places in the order). From each one's second stage, one card for one, every deck the size it was; in the plainer decks they play until the tournament, from the arena's stage 2 (Flux) or 3.
 - **OUT OF OFFICE** has a line for hers (the agent's words, provisional).
 - **The other sixteen drawback cards** stay the player's only.
 - Measured in those decks at the last stage, about 125 simulated battles each way, the same seeds: you win 49% against the Fire Carrier (42% without the card), 31% against OUT OF OFFICE (34%), 49% against the Flux Carrier (48%): each within chance's reach.
 - **Files:** `js/circuitcards.js`, `js/circuittalk.js`; `tests/arenabots.js`, `tests/blossom.js`, `tests/cardbattle.js`, `tests/deck88.js`. `INSTINCT-BATTLES.md` §9.54, `FACILITY-CIRCUIT.md` §2.13 and §4, `PROS-CONS-CARDS.md`.
-- **Verified:** the full run: 212 suites, all passing. Main's `2027-01-01ae` (lighter palms) then merged in, and twelve suites the two touch run again, `view3d` among them: passing. **Not verified:** played by hand or on an iPad.
+- **Verified:** the full run: 212 suites, all passing. Main's `2027-01-01ae` (lighter palms) then merged in, and twelve suites the two touch run again, `view3d` among them: passing; then main's `2027-01-02a` (the quest line, THE BOARD): the twenty suites the two touch, passing; the full run on the two together follows the push. **Not verified:** played by hand or on an iPad.
+
+### Build `2027-01-02a` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01ae`; to main on the owner's "Push it when the tests pass", 2027-01-01) · THE QUEST LINE, AND THE BOARD
+- **The owner:** "I need you to hone in and dedicate yourself to figuring out a quest and storyline that can be implemented into the game [...] as it lets the player go after the tutorial."
+- **There is always something to do after the tutorial.** QUESTS has chapters now: CHAPTER 1, GET ON THE BOARD; CHAPTER 2, THE LOUDER SHOW, once you have found The Underground by yourself; then CHAPTER 3, whose doors open soon.
+- **THE BOARD,** in the Main Hallway beside the west pool: an old station's flip board, its letters rattling as you walk up. Beat CORE, TOXIC, ELECTRIC and FLUX CARRIER once each, a WIN turning up for each, and **sign it with your finger**; your own writing stays on it. Look at it up close with a tap.
+- **The Crystal** sends you to it, counts your wins and blames TOASTY when the lights upstairs stutter.
+- **The water cooler and the vending machine** in the Main Hallway moved along the wall, by the palms, to make room.
+- **Fixed:** a black sliver flickering in the wall beside the west pool.
+- **Saves:** a small record of its own (`quests.story`); older games open at the right step.
+- `QUEST-LINE.md` §7; `tests/story.js`.
+
+## 2027-01-01
 
 ### Build `2027-01-01ae` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-01ad`; on main on the owner's "Push", 2027-01-01) · LIGHTER PALMS
 - **The owner:** "the game is really having to try hard to to load these graphics and stuff. Is there anything we could do to optimize?"; "Start the order,".

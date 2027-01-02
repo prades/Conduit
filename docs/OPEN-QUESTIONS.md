@@ -756,6 +756,7 @@ Every creature, the Ant Nest, the queens, the raids and the clone system are rem
 - **CORE and FIRE have one advantage in play each** (CORE beats FLUX, FIRE beats ICE); the same cause.
 
 ## 0. The Crystal's tournament (the new direction, 2026-12-05; `FACILITY-CIRCUIT.md` §0)
+- **2027-01-01: the quest line after the tutorial** (`QUEST-LINE.md`, TWO SHOWS): the story, four wins, no hint, the board (the flip board, its spot, signed with a finger) and Chapter 2's name are answered and stage S1 is built; open: its §6, points 4 and 6 to 9 (the top of the ladder, Blaze's two lines, what lets you into the Expert, the four interviews, the champion's prize).
 - The tournament levels beyond beginner and expert, and what opens each.
 - What a tournament's own rules can be (the agent to draft examples for approval).
 - The other cubes' and the champion cubes' names and personalities (the agent to draft for approval; the interview's answers, `FACILITY-CIRCUIT.md` §0).
@@ -1976,6 +1977,6 @@ The word to build the nine moves and the eight new cards, and the open points th
 - Is it smooth on the owner's iPad: the living scene, the live picture and the robot at once?
 
 ## More SETUP cards (2027-01-01, build `2027-01-01ad`; `INSTINCT-BATTLES.md` §9.54)
-0. ~~HAIR TRIGGER, LATE BLOOM and PACE TRADE for the robots?~~ **Answered 2027-01-01: "Let the robots use them"** (build `2027-01-01af`).
+0. ~~HAIR TRIGGER, LATE BLOOM and PACE TRADE for the robots?~~ **Answered 2027-01-01: "Let the robots use them"** (build `2027-01-02b`).
 1. **STALK, SMOKE STEP and BAIT for the robots:** SMOKE STEP would hide one of theirs from you unless you stand beside it, and BAIT would make one of yours go for theirs. Do you want either done to you?
 2. **The eight open no SETUP for you by themselves** (they wait until a card has been played in it), while a robot's may. To see in play.
