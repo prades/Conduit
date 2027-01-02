@@ -1405,6 +1405,39 @@ out of the pile otherwise). BLOOM's heal must come to 5% of the other's health i
 
 **Still to build:** a block's card held back till the first hit lands (yours, and the robot's block cards told then).
 
+### 9.55 Loud cards and hidden cards (the owner, 2027-01-02; **in progress, an interview; nothing built**)
+
+**Why:** "I'm like fundamentally misaligned with the idea of the set up phase and what cards are accessible within it and what cards are accessible within the next step so can we do a sort of synergy session?"
+
+**The owner's answers, as given:**
+- What is wrong: "there needs to be like hard hitting cards that could be modify attack cards [...] that would be shown on the battlefield [...] it has a fantastic entrance when you use it but there's also like hidden cards that you can play during the battle phase. It can give you an extra attack so I mean an extra move or some other sort of effect that could have room for counter and sneakiness."
+- What SETUP is for: **"Show your hand, then react"** (passed over: get ready, then fight; change the battlefield, as today; no separate SETUP).
+- A card in two places: "I think some can be both, but it can't be too powerful. **The idea is the more powerful effects should be seen or heard.**"
+- Asked when a hidden card goes off: "No, it would just be like nullifying effects, heals". (What they are, not when: **when is open**.)
+- Which cards are loud: "I think really anything that might require the The notice that the animation": what deserves an entrance.
+- What the rival sees of a loud card: **"The card and who has it"**, not whom it will hit.
+- How the rival answers: **"Plan around it, plus counter cards"** (the counter cards are new, to be designed with the owner).
+
+**Bears on** §9.52 (SETUP's cards) and §9.54 ("No: everything is played before the fight"): that answer stands until the owner says otherwise.
+
+**The agent's first sort of the 185 cards, PROPOSED, to be vetted:**
+
+| Where | Kind | Cards |
+|---|---|---|
+| LOUD | The field (SETUP today) (20) | UNDERTOW, TIDAL SURGE, SWAP, VOID PULL, PHASE SWAP, EMBER FORGE, STATIC FIELD, FROSTED GROUND, WARP FIELD, MIASMA, GREENHOUSE, RIPTIDE CURRENT, LOOSE EARTH, DUMP TRUCK, QUARRY, SMOKE BOMB, ASSEMBLY LINE, CROSSCURRENT, THIN AIR, OPEN CIRCUIT |
+| LOUD | Double damage or more (8) | FOCUS, OVERCHARGE, WRECKING BALL, DOUBLE DOSE, SHATTER, BACKLASH, FINISH, SURE THING |
+| LOUD | Grows to +60% or more (18) | ROCK BOTTOM, FEED THE FIRE, NOTHING LEFT TO LOSE, DEJA VU, BITTER END, GOLD RUSH, HEAVY LOAD, NEST EGG, HEAVY PETAL, CHAIN REACTION, BATTERING RAM, DEEP FREEZE, SNOWBALL, EXPIRATION DATE, HIGH WATER, DOUBLE SHIFT, FULL THROTTLE, DISCHARGE |
+| LOUD | Hits or marks many enemies (9) | QUAKE, CRUSHING TIDE, CAVE-IN, LANDSLIDE, SHRAPNEL, NOXIOUS CLOUD, JOLT, CONTAGION, PASS IT ON |
+| LOUD | The whole team made stronger or safer (8) | HOLD THE LINE, HOUSE RULES, POWER SHARE, CASH OUT, FOR THE FALLEN, SHOULDER TO SHOULDER, RESTORE, PERENNIAL |
+| HIDDEN | Blocks (20) | PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK, PERMAFROST, PUSHBACK, BRACE, HUNKER, BASTION, OPEN STANCE, CATCHWIRE, GABION, FIREWALL, HAZMAT, BREAKWATER, GROUND WIRE, HEAT SINK, DETOUR, BREAKER BOX, COLD SWEAT, LAYERED STEEL |
+| HIDDEN | Takes or stops a hit (6) | COVER, INTERCEPT, SHIELD WALL, STAND FIRM, HUDDLE, BLAST SHIELD |
+| HIDDEN | Heals and cures (8) | SNACK, MEND, CLEANSE, RALLY, WASH AWAY, CAUTERIZE, COLD PACK, IRON SUPPLEMENT |
+| EITHER | As today (8) | STALK, SMOKE STEP, TREMOR STEP, BAIT, HAIR TRIGGER, LATE BLOOM, OVERCLOCK, PACE TRADE |
+| OPEN | An extra order (4) | QUICK STEP, DOUBLE TIME, ALL-NIGHTER, JAB |
+| PLANNING | Everything else: smaller attack cards, statuses, energy and drawing (76) | HEAVY BLOW, GUARD BREAK, ELEMENTAL SURGE, TAG TEAM, SEEP, FESTER, LINGER, BAD BATCH, CORRODE, VIRULENCE, SPLASH, SPRING TIDE, RIPTIDE, CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT, KINDLE, ATTUNE, CAPACITOR, LIVE FEED, MARK, PIERCE, COLD CASE, COLD STORAGE, FLASH FREEZE, LONG WINTER, LOST AND FOUND, STEADY, POKE, SHOVE, LUCKY SWING, BULK BUY, SPARE CHANGE, RAIN CHECK, SECOND SPRING, BLOOM BURST, RAW POWER, TEMPER, HONED EDGE, AMPED, HANDOFF, ON A ROLL, REFRESH, SNOOZE BUTTON, BROWNOUT, PLASMA DRIVE, RUNNING TAB, OVERDRAFT, DEAD RECKONING, SHORT FUSE, PLANTED FEET, PAY DIRT, DIRTY WORK, UPHEAVAL, EARLY BLOOM, MISWIRE, REAP THE ROT, ASH LEDGER, FIELD RIG, SIGHTLINE, HURL, HEAT SEEKER, BLINDSIDE, GRUDGE MATCH, CALIBRATE, CRYOSTASIS, DOUBLE TAP, HIGH DOSE, REORDER, TIME RELEASE, HEAD RUSH, HAMMERED IN, PRECISION CUT, BLOOD THINNER, HAND-ME-DOWN |
+
+**Open:** when a hidden card goes off (by itself when its moment comes, or tapped during the fight); whether an extra order (QUICK STEP and its kind) is hidden or loud; what a pile of small cards on one attack is, when together they reach double; a loud card's price and turn; the counter cards; the robots' side (`FACILITY-CIRCUIT.md` §4).
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|
