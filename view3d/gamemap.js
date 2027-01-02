@@ -34,6 +34,8 @@ const VIEW3D_GAME = (0, eval)(`({
   get carrierDoor() { return typeof circuitDoor === "function" ? circuitDoor() : null; },   // (THE CARRIERS' DOOR: js/circuit.js)
   get pupFree() { return typeof mudpupFree === "function" && mudpupFree(); },   // (beaten: the big MUD PUP swims with the small ones)
   get mudpup() { return typeof mudpupResting === "function" ? mudpupResting() : null; },   // (THE BIG MUD PUP lying there, while SUDS's mission is on: js/mudpup.js)
+  get blaze() { return typeof blazeView === "function" ? blazeView() : null; },   // (BLAZE, doing his laps in the arena, and his old poster in the Main Hallway: js/blaze.js, view3d/blazebot.js)
+  get blazePoster() { return typeof blazePoster === "function" ? blazePoster() : null; },
   get graft() { return typeof graftView === "function" ? graftView() : null; },   // (GRAFT, in his garden: js/graft.js)
   get clinic() { return typeof clinicView === "function" ? clinicView() : null; },   // (HIT and STAND, the mechanic and the medic: js/clinic.js)
   fluxPlace(id) { const s = typeof fluxObject === "function" ? fluxObject(id) : null; return s && typeof fluxPlace === "function" ? fluxPlace(s) : null; }, get fluxStamp() { return typeof _fp !== "undefined" && _fp ? _fp.fluxStamp || 0 : 0; }, get fluxMoves() { return typeof _fp !== "undefined" && _fp && _fp.moved ? _fp.moved.length : 0; },   // FLUX MOVE ON THE HEXES (js/fluxmove.js): where a movable prop stands now, for the view to place it (view3d/gameview.js fluxSync)

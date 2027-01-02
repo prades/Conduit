@@ -4,13 +4,24 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
-### Build `2027-01-02j` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02h`; not on main, 2027-01-02) · HOT FIXES from the novice's play test
+### Build `2027-01-02l` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2027-01-02i`; to main on the owner's "Push it once the tests pass", 2027-01-02) · HOT FIXES from the novice's play test
 - **The owner:** "Go ahead and address his concerns in the project hot fix schedule". The schedule is new: `HOTFIX-SCHEDULE.md`, every finding with what the code did, its fix and test, or the question it leaves the owner.
 - **Broken, fixed:** every close-up of a card or a big play was empty of its creatures in the players' game (the low camera; `view3d/lowcam.js` `eye`); a first win's pack was torn open over the winning blow, before YOU WON (`js/results.js`); JAB's mark outlived its battle and halved that follower's hits in the same round of the next one; DICE CORE stayed LOCKED IN BATTLE after the first battle; a card taken back with UNDO was still read out; a robot tapped from afar did nothing (you walk to it); the PACK's title under the top bar; the sponsor's CHALLENGES over a robot's words.
 - **Said or shown:** SOMEBODY IS IN THE WAY, THAT ONE IS YOURS, THIS BLOCK IS ...'S, +1 ORDER, IT NEEDED 1 ENERGY on a SETUP card that no SETUP came for; the map's room names and a dot for who you are sent to; ACCEPT asks twice; TAP, not PRESS E, on a touch screen.
 - **The tutorial:** its first MOVE always works, the camera keeps still in its lessons, the robot's egg does not rise out of reach, both battles end on YOU WON, the Crystal opens the evolve wheel, six lines changed (`FACILITY-CIRCUIT.md` §0.T).
 - Every new word and number is the agent's, **provisional**. No save changes. The robots: nothing to match, but that they cannot be halved by an old JAB either.
 - **Verified:** `tests/hotfix.js` (new) and the suites it touches before the merge; the full run is going.
+
+### Build `2027-01-02i` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02h`; to main on the owner's "Push", 2027-01-02) · BLAZE
+- **The owner:** of three bodies "How about 2 but lean into the dune buggy vibe", and of the buggy "Thats him make him be doing laps in the arena".
+- **New: BLAZE, your rival**, in the game from the end of the tutorial. An overheating gaming PC with a face of pixel fire, built as a dune buggy; he drives laps of the arena's bowl, hops its lowest step where something is in his way, drifts, and leaves tyre marks. Stand in his lane and he stops, burns hotter, and in the end goes the other way.
+- **New: he cuts in on the first pack you win** (upstairs, after the tutorial), his lines as approved. That pack is MOREWATT!'s with ELEMENTAL SURGE in it, the first pack's shiny rare card (the owner, 2026-12-05).
+- **New: WHO STANDS WHERE.** Three of the four robots beaten and three followers: he waits at THE BOARD and shows you FORMATIONS. QUESTS and the objective say so. "Now sign the board." is left out of his last line, since nobody signs it.
+- **New: his old poster**, THE CRYSTAL'S NUMBER ONE, on the Main Hallway's wall past the vending machine.
+- **Not built:** his battle, his card PEDAL DOWN and his reboot (the Beginner tournament).
+- **Saves:** two numbers in the quest line's record (`blazeAt`, `formAt`). A game saved past the first pack has the second scene only.
+- **Kept light:** he adds about 45 draws and 73,000 triangles when beside you, and nothing once he is out of sight (past the low camera's visible distance, or off the picture).
+- `FACILITY-CIRCUIT.md` §0, BLAZE as built; `js/blaze.js`, `view3d/blazebot.js`, `design/robots/blaze-pictures.js` (his portrait and the poster), `tests/blaze.js`. All numbers, his two lines from his lane and the poster's look and spot are the agent's, provisional.
 
 ### Build `2027-01-02h` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02g`; to main on the owner's "Yes, put it live", 2027-01-02) · THIRTEEN CARDS
 - **The owner** (2027-01-01, by question box): "Turn it into energy (Recommended)", "Clever combo pieces"; 2027-01-02, of the thirteen drafts, every one picked. `CARD-REDESIGN.md` §6.18.

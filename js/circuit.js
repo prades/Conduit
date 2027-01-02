@@ -371,7 +371,7 @@ function _ciAskStop() { _ci.ask = null; if (typeof dialogueDismiss === "function
 function _ciAskTick() {
     if (typeof dialogueSay !== "function" || typeof player === "undefined" || !player) return;
     const away = r => Math.hypot(player.x - r.x, player.y - r.y);
-    if (_ci.active || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn())) { if (_ci.ask) _ciAskStop(); return; }   // (a fight, or on its stage: far from every robot, yet you have walked away from none)
+    if (_ci.active || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn()) || (typeof blazeScene === "function" && blazeScene())) { if (_ci.ask) _ciAskStop(); return; }   // (a fight, or on its stage: far from every robot, yet you have walked away from none; or BLAZE's scene, js/blaze.js: nobody cuts in on him)
     for (const r of _ci.robots) if ((r.hush || r.greeted) && away(r) > CIRCUIT.reach) { r.hush = false; if (r.greeted && r.id === "suds") dialogueDismiss("circuit:suds"); r.greeted = false; }   // (walked away from: its words go, SUDS's quest's among them, and it speaks again on your next visit)
     const cur = dialogueCurrent(), A = _ci.ask;
     if (A) { if (away(A) > CIRCUIT.reach || _ciHeld(A) || A.lead || !cur || cur.group !== _CI_ASK || _dlgQueue.length) _ciAskStop();
@@ -528,9 +528,10 @@ function _ciGlide(r) {
 }
 // A FIRST WIN's reward: a booster pack, opened free, with the reveal you know (as a chest's: js/chests.js)
 function circuitReward(r) {
-    const pack = typeof equipPackById !== "function" ? null : CIRCUIT.reward.pack === "company" ? equipPackPrize() : equipPackById(CIRCUIT.reward.pack); if (!pack || typeof equipPackOpen !== "function") return false;
-    const ids = equipPackOpen(undefined, pack, true); let shown = false;
-    if (ids && typeof cardsRevealFound === "function") try { shown = typeof resultsPack === "function" && resultsPack(pack.id, cardsRevealFound) ? true : cardsRevealFound(); } catch (e) { shown = false; }   // (torn open once the page after the battle is closed: js/results.js)
+    const blz = typeof blazePackDue === "function" && blazePackDue();   // (the first pack you win after the tutorial: BLAZE cuts in on it, js/blaze.js)
+    const pack = typeof equipPackById !== "function" ? null : blz ? blazePackOf(equipPackPrize()) : CIRCUIT.reward.pack === "company" ? equipPackPrize() : equipPackById(CIRCUIT.reward.pack); if (!pack || typeof equipPackOpen !== "function") return false;
+    const ids = equipPackOpen(blz ? blazePackSeed(pack) : undefined, pack, true); let shown = false;
+    if (ids && typeof cardsRevealFound === "function") try { const show = blz ? blazePackHold(cardsRevealFound) : cardsRevealFound; shown = typeof resultsPack === "function" && resultsPack(pack.id, show) ? true : show(); } catch (e) { shown = false; }   // (torn open once the page after the battle is closed: js/results.js)
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: shown ? "A BOOSTER PACK!" : "A BOOSTER PACK", color: "#d9b8ff", life: 110, vy: -0.03 });
     circuitWardPrize(r);
     return !!ids;

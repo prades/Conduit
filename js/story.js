@@ -4,7 +4,7 @@
 // ASKED (the owner, 2027-01-01): "I need you to hone in and dedicate yourself to figuring out a quest and storyline that can be implemented into the game. The other quest system that follows the story as it is
 // so far as it lets the player go after the tutorial." Picked the same day: "STORY: yes, that's it", "BOARD: four wins", "UNDERGROUND: no hint", "QUEST LINE: build it now"; of the board first
 // "BOARD: A, the marquee", then "I don't like the marquee [...] I like the second one more" (B, the flip board), "BOARD SPOT: yes, there", "CHAPTER 2: THE LOUDER SHOW". Nobody signs the board (the owner, 2027-01-02: "I don't wanna have it to where you draw your name").
-//   CHAPTER 1, GET ON THE BOARD   upstairs: look at the board (js/flipboard.js), beat CORE, TOXIC, ELECTRIC and FLUX CARRIER once each (a WIN turns up beside each): the fourth is the end of it.
+//   CHAPTER 1, GET ON THE BOARD   upstairs: look at the board (js/flipboard.js), BLAZE's two scenes (js/blaze.js), beat CORE, TOXIC, ELECTRIC and FLUX CARRIER once each (a WIN turns up beside each): the fourth is the end of it.
 //   CHAPTER 2, THE LOUDER SHOW    The Underground's: SUDS, PUDDLES, SIDE QUEST's offer, the three drains, opening night (js/mudpup.js, js/league.js, js/snare.js: their own words come first, as ever). QUESTS says
 //                                 nothing of it until you have gone down by yourself, and then only what you have done and what is next.
 //   CHAPTER 3, THE BEGINNER TOURNAMENT   not built: once the four WINs are up, its doors open soon.
@@ -49,6 +49,7 @@ function _stList(L) { return L.length < 2 ? L.join("") : L.slice(0, -1).join(", 
 const STORY_CHAPTERS = [
     { id: "board", n: 1, title: "GET ON THE BOARD", col: STORY.col, open: () => true, steps: [
         { id: "look", title: "LOOK AT THE BIG BOARD", text: "THAT IS WHERE THE WINS GO.", hint: "ON THE WALL OF THE MAIN HALLWAY, BESIDE THE WATER.", done: () => storyState().seenAt > 0 },
+        { id: "form", title: "SEE WHAT BLAZE WANTS", text: "HE IS WAITING AT THE BOARD.", hint: "IN THE MAIN HALLWAY, BESIDE THE WATER.", when: () => storyState().formAt > 0 || (typeof blazeBoardDue === "function" && blazeBoardDue()), done: () => storyState().formAt > 0 },   // (js/blaze.js: three of the four beaten and three followers; the words are the agent's)
         { id: "four", title: () => "BEAT THE FOUR ROBOTS  \u00b7  " + boardCount() + "/4", text: () => (boardCount() ? "STILL TO BEAT: " : "BEAT ") + _stList(BOARD.four.filter(id => !_stBeaten(id)).map(_stName)) + ".", hint: "THEY WALK THE MAIN HALLWAY, TWO AT A TIME. WALK UP TO ONE.", done: () => boardCount() >= 4 } ] },
     { id: "louder", n: 2, title: "THE LOUDER SHOW", col: STORY.under, hush: true, open: () => storyState().downAt > 0, steps: [
         { id: "suds", title: "BEAT SUDS", text: "SUDS KEEPS THE WATER PURE DOWN HERE. HE WANTS A BATTLE.", hint: "THE PURIFICATION CHAMBER.", done: () => _stBeaten("suds") || _stPup().pupAt > 0 },
@@ -62,21 +63,22 @@ const STORY_CHAPTERS = [
 function _stWithout() { const n = Math.max(0, (typeof LEAGUE !== "undefined" ? LEAGUE.wins : 3) - (_stLeague().wins | 0)); return n > 0 ? "SIDE QUEST IS BUILDING HIS LEAGUE WITHOUT YOU. WIN " + n + " MORE BATTLE" + (n === 1 ? "" : "S") + ", THEN COME BACK DOWN." : "SIDE QUEST'S LEAGUE IS ABOUT TO OPEN. GO UP, THEN COME BACK DOWN."; }
 const _stT = v => typeof v === "function" ? v() : v;
 function storyChapter(id) { return STORY_CHAPTERS.find(c => c.id === id) || null; }
-function storyStep(c) { const i = c.steps.findIndex(s => !s.done()); return i < 0 ? c.steps.length : i; }
+function _stSteps(c) { return c.steps.filter(s => !s.when || s.when()); }   // (a step with a `when` is there only from then on)
+function storyStep(c) { const L = _stSteps(c), i = L.findIndex(s => !s.done()); return i < 0 ? L.length : i; }
 function storyChapterNow() {   // the chapter of where you are: The Underground's down there, the Circuit's first unfinished one up here
-    if (!storyOn()) return null; if (_stDown()) return storyChapter("louder"); const up = STORY_CHAPTERS.filter(c => c.id !== "louder" && c.open()); return up.find(c => storyStep(c) < c.steps.length) || up[up.length - 1];
+    if (!storyOn()) return null; if (_stDown()) return storyChapter("louder"); const up = STORY_CHAPTERS.filter(c => c.id !== "louder" && c.open()); return up.find(c => storyStep(c) < _stSteps(c).length) || up[up.length - 1];
 }
 // THE OBJECTIVE (js/tutorial.js objectiveCurrent, after the tutorial's, an egg's, SUDS's and the league's own)
 function storyObjective() {
-    const c = storyChapterNow(); if (!c) return null; const i = storyStep(c), s = c.steps[i];
+    const c = storyChapterNow(); if (!c) return null; const i = storyStep(c), s = _stSteps(c)[i];
     if (!s) return { key: "story:" + c.id + ":done", title: c.title, body: "SNARE WANTS A REMATCH, AND A CARD RIDES ON IT.", hint: "ROUND JUNCTION.", col: c.col };   // (chapter 2 over: the ladder after it is not built)
     return { key: "story:" + c.id + ":" + s.id + (s.id === "four" ? boardCount() : ""), title: _stT(s.title), body: _stT(s.text), hint: _stT(s.hint), col: c.col };
 }
 // ITS STEPS (js/questbox.js questBoxSections): each chapter you have started, the one of where you are first; one that is over is its title and a tick
 function storySections() {
     if (!storyOn()) return []; const now = storyChapterNow(), L = STORY_CHAPTERS.filter(c => c.open()).sort((a, b) => (b === now) - (a === now) || a.n - b.n);
-    return L.map(c => { const i = storyStep(c), over = i >= c.steps.length, t = "CHAPTER " + c.n + "  \u00b7  " + c.title;
-        return { id: "story:" + c.id, title: over ? t + "  \u2713" : t, col: c.col, steps: over ? [] : c.steps.slice(0, c.hush ? i + 1 : c.steps.length).map((s, k) => ({ mark: k < i ? "\u2713" : k === i ? "\u25b6" : "\u25cb", text: _stT(s.title) })) }; });
+    return L.map(c => { const S = _stSteps(c), i = storyStep(c), over = i >= S.length, t = "CHAPTER " + c.n + "  \u00b7  " + c.title;
+        return { id: "story:" + c.id, title: over ? t + "  \u2713" : t, col: c.col, steps: over ? [] : S.slice(0, c.hush ? i + 1 : S.length).map((s, k) => ({ mark: k < i ? "\u2713" : k === i ? "\u25b6" : "\u25cb", text: _stT(s.title) })) }; });
 }
 
 // ── THE CRYSTAL SPEAKS ── once a turn of the story, never in a battle and never over somebody else
