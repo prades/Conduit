@@ -1,5 +1,6 @@
 # NO REFUNDS MOVES (the owner, 2027-01-02: "actual moving hands and gestures that would be real casual and have the camera pan and like another coworker"): the normal raccoon on bones, his hands jointed, talking on his break; the camera a coworker walking up.
-# STILLS="0,2.3" python rac_anim.py <out dir> : single moments; FR="0-107" python rac_anim.py <out dir> : frames, 12 a second. Needs v/lines.json (voice.py).
+# STILLS="0,2.3" python rac_anim.py <out dir> : single moments; FR="0-161" python rac_anim.py <out dir> : frames, 12 a second. INS=1 : the piece in the middle (64 frames) where the background bursts. Needs v/lines.json (voice.py), tex/ (tex.js) and, for INS, plate/ and tex/slice_o.png (node mont.js plate tex).
+# The finished clip: this file's frames 0-57, the INS frames, rac_run.py's frames, then this file's frames 58-161; its sound is snd.py.
 # (the still pictures: (the owner, 2027-01-02: "I want my guy to look like a normal raccoon", as the goat of a goat game is a normal goat), by his machine.
 # (the machine and the corner: (the owner, 2027-01-02: "Now start from scratch, make him look like a prop in a 3d game like gta"): a worn soda machine on a sunny street corner, Blender's Cycles. The manner only: no other game's mark or brand.)
 # python prop.py <out.png> [--cam hero|front|close] [--w --h --s]; needs Blender's Python package (bpy) and tex/ (node tex.js tex)
@@ -135,9 +136,10 @@ w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree
 
 
 # ── the raccoon on bones: sat up on his break, his nose to +x ──
-from mathutils import Matrix, Euler
+from mathutils import Matrix, Euler, Quaternion
 import json
 HP0 = Vector((-.15, 0, .255)); PV = Vector((.27, 0, .235)); FPS = 12; I3 = Matrix.Identity(3); deg = math.degrees
+ENVOBJ = list(sc.objects)
 RC = link(bpy.data.objects.new('RC', None)); RC.location = (.12, -.8, 0); RC.rotation_euler = (0, 0, rad(-90))
 Mb = Euler((0, -rad(62), 0)).to_matrix(); Ob = Vector((-.12, 0, .15)); bp = lambda p: Ob + Mb @ (Vector(p) - HP0); Oh = bp(PV); hq = lambda p: Oh + (Vector(p) - PV)
 P, LU, ARMS = [], [], {}
@@ -230,7 +232,7 @@ bparent(ball((.04, .022, .008), tuple(hq((.478, 0, .2))), gum, ARM, n=20), 'head
 jw = ball((.05, .029, .012), tuple(hq((.476, 0, .1955))), skin, ARM, n=24); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); jw.data.materials.clear(); u2 = jw.data.uv_layers.new(name='pat'); u2.data.foreach_set('uv', np.tile(np.array([.93, .5], 'f4'), len(jw.data.loops))); g2 = jw.vertex_groups.new(name='len'); g2.add(list(range(len(jw.data.vertices))), .17, 'REPLACE'); furify(jw, 900, 24, (-.8, 0, -.5)); bparent(jw, 'jaw')
 S, El, Wr, d, n, ac = ARMS[1]; cc = Wr + d * .03 + n * .043; Mc = Matrix((d, ac.cross(d), ac)).transposed(); CAN = bparent(cyl(.033, .12, tuple(cc), canM, ARM, rot=tuple(Mc.to_euler()), bev=.003), 'hand.L')
 # ── what he does: each part's places in time, eased between ──
-LN = json.load(open(HERE + '/v/lines.json')); T1, T2 = 2.0, 5.8; END = 9.0
+LN = json.load(open(HERE + '/v/lines.json')); END = 13.5; SIPT = 12.9; SAY = ((2.5, LN[0]), (5.8, LN[1]), (8.7, LN[2]), (10.6, LN[3]))      # his lines: the owner's picks from the interview (2027-01-02) and the owner's own "Listen, don't take my word for it"
 def track(keys):
     ts = [k[0] for k in keys]; vs = [np.array(k[1], 'f8').ravel() for k in keys]
     def f(t):
@@ -244,36 +246,111 @@ def hold(pos, d, up): d = nrm(d); return (tuple(pos), tuple(d), tuple(d.cross(nr
 def sipat(pitch):      # where his left wrist must be for the can's rim to meet his mouth, his head tipped back
     mouth = Oh + Euler((0, -rad(pitch), 0)).to_matrix() @ (Vector((.518, 0, .2)) - PV); up = nrm((-.62, 0, .78)); d = nrm((.7, -.68, .22)); d = (d - up * d.dot(up)).normalized(); n = d.cross(up).normalized(); canc = mouth - up * .052 + Vector((.012, 0, 0)); return (tuple(canc - d * .03 - n * .043), tuple(d), tuple(n))
 SIP = sipat(14); LOW = hold((.275, .105, .33), (.85, -.35, .35), (.08, .04, 1)); LOOK = hold((.28, .10, .362), (.85, -.35, .3), (.16, -.12, 1)); OFF = hold((.322, .09, .366), (.95, -.25, .15), (.26, 0, .97)); OFF2 = hold((.326, .09, .372), (.95, -.25, .15), (.3, 0, .95))
-HL = track([(0, SIP), (1.25, SIP), (1.85, LOW), (4.8, LOW), (5.2, LOOK), (5.65, LOW), (7.65, LOW), (8.15, OFF2), (8.45, OFF), (9, OFF)])
+HL = track([(0, SIP), (1.25, SIP), (1.8, LOOK), (4.3, LOOK), (4.7, LOW), (4.8, LOW), (5.2, LOOK), (5.65, LOW), (7.65, LOW), (8.15, OFF2), (8.45, OFF), (10.5, OFF), (10.95, LOW), (12.4, LOW), (SIPT, SIP), (END, SIP)])
 R0 = ((.25, -.105, .295), nrm((.8, .1, -.55)), nrm((-.45, .1, -.88))); SO = ((.27, -.175, .36), nrm((.72, -.5, .42)), nrm((-.25, .15, .95))); PT = ((.285, -.035, .355), nrm((.45, .88, .1)), nrm((0, -.1, -1))); SO2 = ((.27, -.16, .35), nrm((.72, -.5, .42)), nrm((-.25, .15, .95)))
 SH = ((.235, -.205, .35), nrm((.45, -.8, .38)), nrm((0, .1, 1))); SHb = ((.235, -.21, .365), nrm((.45, -.8, .42)), nrm((0, .1, 1))); LI = ((.27, -.13, .425), nrm((.22, -.05, .97)), nrm((.97, 0, -.22))); WV = ((.29, -.12, .41), nrm((.5, -.2, .85)), nrm((.85, .1, -.5))); YOU = ((.305, -.095, .385), nrm((1, .12, .05)), nrm((0, 0, -1))); YOU2 = ((.317, -.092, .386), nrm((1, .12, .05)), nrm((0, 0, -1)))
-HR = track([(0, R0), (1.9, R0), (2.2, SO), (2.5, PT), (2.95, PT), (3.3, SO2), (3.75, SH), (4.05, SHb), (4.3, SH), (4.7, SH), (5.1, R0), (5.75, R0), (6.0, LI), (6.4, LI), (6.65, WV), (6.9, YOU), (7.1, YOU2), (7.3, YOU), (7.6, YOU), (8.1, R0), (9, R0)])
+CALM1 = ((.29, -.15, .39), nrm((.35, -.1, .93)), nrm((.93, 0, -.35))); CALM2 = ((.3, -.15, .368), nrm((.5, -.1, .86)), nrm((.86, 0, -.5))); DOWN = ((.262, -.165, .275), nrm((.3, -.2, -.93)), nrm((.9, 0, .3))); DOWN2 = ((.262, -.165, .255), nrm((.3, -.2, -.93)), nrm((.9, 0, .3)))
+HR = track([(0, R0), (2.55, R0), (3.0, PT), (3.75, PT), (4.15, R0), (4.4, R0), (4.7, SO), (5.1, R0), (5.75, R0), (6.0, LI), (6.4, LI), (6.65, WV), (6.9, YOU), (7.1, YOU2), (7.3, YOU), (7.6, YOU), (8.1, R0), (8.6, R0), (8.9, CALM1), (9.2, CALM2), (9.5, CALM1), (9.8, CALM2), (10.3, R0), (10.6, R0), (10.95, DOWN), (11.2, DOWN2), (11.45, DOWN), (11.9, DOWN), (12.4, R0), (END, R0)])
 RELAX, OPEN, POINT, GRIP = (30, 22, 26, 30, 34, .6), (8, 2, 2, 4, 8, 1.4), (55, 0, 80, 85, 85, .5), (35, 50, 52, 52, 50, .8)
-FR = track([(0, RELAX), (1.9, RELAX), (2.2, OPEN), (2.5, POINT), (2.95, POINT), (3.3, OPEN), (4.7, OPEN), (5.1, RELAX), (5.75, RELAX), (6.0, OPEN), (6.5, OPEN), (6.9, POINT), (7.6, POINT), (8.1, RELAX), (9, RELAX)])
-HEAD = track([(0, (0, 14, 0)), (1.25, (0, 14, 0)), (1.75, (18, 0, 0)), (1.95, (18, -5, 0)), (2.15, (18, 1, 0)), (2.6, (30, -4, 0)), (3.1, (17, 1, 3)), (3.9, (15, 3, -8)), (4.3, (19, 2, -8)), (4.8, (18, 0, 0)), (5.2, (34, -8, 0)), (5.65, (18, 0, 0)), (6.0, (17, -4, 0)), (6.6, (16, 0, 4)), (7.0, (20, 0, -3)), (7.3, (15, 0, 3)), (7.7, (18, 0, 0)), (8.2, (18, 2, 7)), (9, (18, 2, 7))])      # turn, nod up, tilt
-SPINE = track([(0, 3), (1.25, 3), (1.9, 0), (5.8, 0), (6.1, -5), (7.7, -4), (8.2, -2), (9, -2)])
-CAMK = track([(0, ((1.3, -3.05, .52), (-1.3, -.7, .6))), (.25, ((1.26, -3.03, .52), (-1.2, -.7, .6))), (1.3, ((.82, -2.6, .47), (.13, -.86, .38))), (9, ((.5, -2.2, .43), (.15, -.86, .39)))])
-BLINK = (1.6, 3.5, 5.45, 8.4)
+FR = track([(0, RELAX), (2.55, RELAX), (3.0, POINT), (3.75, POINT), (4.15, RELAX), (4.4, RELAX), (4.7, OPEN), (5.1, RELAX), (5.75, RELAX), (6.0, OPEN), (6.5, OPEN), (6.9, POINT), (7.6, POINT), (8.1, RELAX), (8.6, RELAX), (8.9, OPEN), (10.0, OPEN), (10.4, RELAX), (10.6, RELAX), (10.95, POINT), (11.9, POINT), (12.4, RELAX), (END, RELAX)])
+HEAD = track([(0, (0, 14, 0)), (1.25, (0, 14, 0)), (1.8, (30, -8, 0)), (2.5, (32, -9, 3)), (3.0, (30, -6, -3)), (3.6, (32, -8, 2)), (4.2, (30, -6, 0)), (4.55, (18, 0, 0)), (4.8, (18, 0, 0)), (5.2, (34, -8, 0)), (5.65, (18, 0, 0)), (6.0, (17, -4, 0)), (6.6, (16, 0, 4)), (7.0, (20, 0, -3)), (7.3, (15, 0, 3)), (7.7, (18, 0, 0)), (8.2, (18, 2, 7)), (8.7, (18, 2, 7)), (9.2, (17, 0, -4)), (9.8, (19, 1, 4)), (10.4, (18, 0, 0)), (11.0, (24, -5, 0)), (11.6, (18, 2, 5)), (12.4, (16, 3, 0)), (SIPT, (0, 14, 0)), (END, (0, 14, 0))])      # turn, nod up, tilt
+SPINE = track([(0, 3), (1.25, 3), (1.9, 0), (5.8, 0), (6.1, -5), (7.7, -4), (8.2, -2), (12.4, -1), (SIPT, 3), (END, 3)])
+CAMK = track([(0, ((1.3, -3.05, .52), (-1.3, -.7, .6))), (.25, ((1.26, -3.03, .52), (-1.2, -.7, .6))), (1.3, ((.82, -2.6, .47), (.13, -.86, .38))), (END, ((.5, -2.2, .43), (.15, -.86, .39)))])
+BLINK = (1.5, 3.4, 4.5, 5.45, 7.9, 9.9, 11.8)
 def jawat(t):
-    for T0, ln in ((T1, LN[0]), (T2, LN[1])):
+    for T0, ln in SAY:
         i = (t - T0) * FPS
         if 0 <= i < len(ln['env']): e = ln['env']; j = int(i); return (e[j] * .6 + (e[j - 1] if j else 0) * .2 + (e[j + 1] if j + 1 < len(e) else 0) * .2)
     return 0
+sipat_ = lambda t: max(1 if t < 1.25 else max(0, 1 - (t - 1.25) / .3), min(1, max(0, (t - SIPT + .25) / .25)))
+SIPS = True; clock = lambda t: (t, t); MONT = None
+if os.environ.get('INS'):      # the piece in the middle: he tells you what it does, and the street behind him bursts into fruit, soda and fire, all of it solid things in the scene
+    HR0, FR0 = HR(4.8), FR(4.8); D = 5.3; END = D; MONT = (1.65, 3.4); SIPS = False; clock = lambda t: (4.8 + 1.1 * math.sin(pi * t / D), 4.8 + t); BLINK = (1.0, 4.05); SAY = ((.2, LN[4]), (2.45, LN[5]), (4.15, LN[6]))
+    SWa = ((.3, -.04, .41), nrm((.8, .55, .15)), nrm((0, 0, -1))); SWb = ((.27, -.24, .41), nrm((.55, -.8, .15)), nrm((0, 0, -1))); SS1 = ((.3, -.14, .4), nrm((1, 0, .1)), nrm((0, .45, -.9))); SS2 = ((.3, -.14, .4), nrm((1, 0, .1)), nrm((0, -.45, -.9))); WIDE = (4, 0, 0, 0, 4, 1.9)      # a sweep of the arm for "Everywhere", a so-so hand for "For a while"
+    HL = track([(0, LOW), (.6, LOOK), (1.6, LOOK), (2.0, LOW), (D, LOW)])
+    HR = track([(0, HR0), (.3, SH), (.55, SHb), (.8, SH), (1.15, SO), (1.7, SO2), (2.3, SWa), (2.95, SWb), (3.15, SWb), (3.35, SS1), (3.55, SS2), (3.75, SS1), (3.95, SS2), (4.2, SH), (4.45, SO), (4.9, SO2), (D, SH)])
+    FR = track([(0, FR0), (.3, OPEN), (2.2, OPEN), (2.4, WIDE), (3.0, WIDE), (3.3, OPEN), (D, OPEN)])
+    HEAD = track([(0, (18, 0, 0)), (.5, (18, 2, 6)), (1.1, (18, 0, -3)), (1.8, (18, -2, 0)), (2.4, (12, 1, 0)), (3.0, (24, 1, 0)), (3.5, (18, -2, 4)), (3.9, (18, -2, -4)), (4.15, (18, 0, 0)), (4.5, (16, 4, 7)), (5.0, (18, 3, 7)), (D, (18, 0, 0))])      # he does not so much as look round at it
+    SPINE = track([(0, 0), (D, 0)])
 pb = ARM.pose.bones; [setattr(b, 'rotation_mode', 'XYZ') for b in pb]; TG = {}
 for s in (-1, 1):
     sx = '.L' if s > 0 else '.R'; e = link(bpy.data.objects.new('tg' + sx, None), RC); e.rotation_mode = 'QUATERNION'; TG[s] = e; c = pb['armL' + sx].constraints.new('IK'); c.target = e; c.chain_count = 2; c2 = pb['hand' + sx].constraints.new('COPY_ROTATION'); c2.target = e
 cam = bpy.data.cameras.new('c'); co_ = link(bpy.data.objects.new('c', cam)); sc.camera = co_; cam.lens = 40; cam.dof.use_dof = True; cam.dof.aperture_fstop = 4
 def settg(e, v): p, d, n = Vector(v[0:3]), Vector(v[3:6]).normalized(), Vector(v[6:9]); n = (n - d * n.dot(d)).normalized(); e.location = p; e.rotation_quaternion = Matrix((d.cross(n), d, n)).transposed().to_quaternion()
 def apply(t):
-    settg(TG[1], HL(t)); settg(TG[-1], HR(t)); h = HEAD(t); j = jawat(t); sip = 1 if t < 1.25 else max(0, 1 - (t - 1.25) / .3)
-    pb['head'].rotation_euler = (rad(h[1] + j * 2.5), rad(h[2]), rad(h[0])); pb['jaw'].rotation_euler = (-rad(j * 19 + sip * 7), 0, 0); pb['spine'].rotation_euler = (rad(SPINE(t)[0] + .6 * math.sin(t * 2.1)), 0, 0)
+    settg(TG[1], HL(t)); settg(TG[-1], HR(t)); h = HEAD(t); j = jawat(t); sip = sipat_(t) if SIPS else 0; ct, nt = clock(t)
+    pb['head'].rotation_euler = (rad(h[1] + j * 2.5), rad(h[2]), rad(h[0])); pb['jaw'].rotation_euler = (-rad(j * 19 + sip * 7), 0, 0); pb['spine'].rotation_euler = (rad(SPINE(t)[0] + .6 * math.sin(nt * 2.1)), 0, 0)
     fr = FR(t)
     for s, cur in ((1, GRIP), (-1, fr)):
         sx = '.L' if s > 0 else '.R'
         for k in range(5): c = rad(cur[k]); pb['fa%d%s' % (k, sx)].rotation_euler = (c, 0, rad((k - 2) * 5 * (cur[5] - 1)) * s); pb['fb%d%s' % (k, sx)].rotation_euler = (c * 1.1, 0, 0)
     bl = min((abs(t - b) for b in BLINK)); [setattr(e, 'scale', (.0115, .0115, .0115 * (.12 if bl < .06 else (.55 if bl < .13 else 1)))) for e in EYES]
-    ck = CAMK(t); loc = Vector(ck[0:3]) + Vector((math.sin(t * 1.7) * .008, math.sin(t * 1.3 + 1) * .006, math.sin(t * 2.1 + 2) * .006)); at = Vector(ck[3:6]) + Vector((math.sin(t * 1.1 + .5) * .012, 0, math.sin(t * 1.9) * .01))
+    ck = CAMK(ct); loc = Vector(ck[0:3]) + Vector((math.sin(nt * 1.7) * .008, math.sin(nt * 1.3 + 1) * .006, math.sin(nt * 2.1 + 2) * .006)); at = Vector(ck[3:6]) + Vector((math.sin(nt * 1.1 + .5) * .012, 0, math.sin(nt * 1.9) * .01))
     co_.location = loc; co_.rotation_euler = (at - loc).to_track_quat('-Z', 'Y').to_euler(); cam.dof.focus_distance = (Vector((.3, -.85, .38)) - loc).length
+# ── the montage, in 3D (the owner: "the background pops into like a fruity soda, soda, flavor, montage explosion, sort of vibe", "If possible, 3-D like effects too"): three cuts of 7 frames; the street goes, a drawn backdrop stands far behind, and fruit, soda and fire fly round him as solid things ──
+MO = []; montage = lambda t: None
+if MONT:
+    mr = random.Random(12); UP = Vector((0, 0, 1)); Fw = Vector((-.344, .939, 0)); Rt = Vector((.939, .344, 0)); O = Vector((.12, -.8, .34)) + Fw * .42      # away from the camera, to its right, and the middle of the burst, behind him
+    pm, pbs = mat('plate', '#000000', 1, spec=0); pt = N(pm, 'ShaderNodeTexImage'); LK(pm, pt.outputs[0], pbs.inputs['Emission Color']); pbs.inputs['Emission Strength'].default_value = 1; PL = [bpy.data.images.load(HERE + '/plate/%02d.png' % i) for i in range(21)]
+    plate = quad(6.3 * 1.08, 3.94 * 1.08, (0, 0, -7), pm, co_, (0, 0, 0)); plate.visible_shadow = False
+    rim = bpy.data.lights.new('rim', 'POINT'); rim.shadow_soft_size = .15; rimo = link(bpy.data.objects.new('rim', rim)); rimo.location = O + Fw * .25 + UP * .25
+    def fruitmat(k, rind):
+        m, b = mat('fr' + k, '#ffffff', .3, 0, .6); t = N(m, 'ShaderNodeTexImage'); t.image = bpy.data.images.load(TEX + 'slice_%s.png' % k); tc = N(m, 'ShaderNodeTexCoord'); LK(m, tc.outputs['Generated'], t.inputs[0]); LK(m, t.outputs[0], b.inputs['Base Color']); LK(m, t.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .3; return m
+    FM = {k: fruitmat(k, c) for k, c in (('o', '#f07a12'),)}
+    soda = lambda n, c, e=.35: mat(n, c, .06, 0, 1, emit=c, es=e)[0]
+    SO_ = {'o': soda('so', '#ff8a12'), 'c': soda('sc', '#fff1d0', .5), 'p': soda('sp', '#ff3f86'), 'g': soda('sg', '#8ee02a'), 'r': soda('sr', '#e0201a'), 'w': soda('sw', '#fff6ea', .6)}
+    bub, _ = mat('bub', '#ffffff', 0, trans=1, ior=1.18); ember = mat('ember', '#000000', .5, emit='#ffc030', es=9)[0]; stem, _ = mat('stem', '#2f6a1e', .5); cherryM = mat('cherry', '#d2143c', .08, 0, 1, emit='#d2143c', es=.25)[0]
+    def away():      # a way out from the burst: to the sides, up, and some toward the lens, but never across his face
+        while True:
+            a_, b_, c_ = mr.uniform(-1, 1), mr.uniform(-.45, .95), mr.uniform(-.25, .95)
+            if abs(a_) > (.42 if c_ > .05 else .15) + max(0, c_) * .25: return (Rt * a_ + UP * b_ - Fw * c_).normalized()
+    def fly(o, cut, d0=.22, far=(.5, 1.5), spin=3.0, grow=.0):
+        o.rotation_mode = 'QUATERNION'; MO.append(dict(o=o, cut=cut, dir=away(), d0=d0, far=mr.uniform(*far), q=Euler((mr.uniform(0, 6.3), mr.uniform(0, 6.3), mr.uniform(0, 6.3))).to_quaternion(), ax=Vector((mr.uniform(-1, 1), mr.uniform(-1, 1), mr.uniform(-1, 1))).normalized(), spin=mr.uniform(-spin, spin), sc=Vector(o.scale), grow=grow, kind='fly')); return MO[-1]
+    def disc(k, r): o = cyl(1, .24, (0, 0, 0), FM[k], n=40, bev=.03); o.scale = (r, r, r); return o
+    def drop(m, r, cut, **kw): o = ball((r, r, r * mr.uniform(1.6, 2.6)), (0, 0, 0), m, n=16); e = fly(o, cut, spin=0, **kw); e['q'] = e['dir'].to_track_quat('Z', 'Y'); return e
+    # cut 1: the orange goes off
+    for r_ in (.13, .1, .085, .12, .1, .075, .09, .07, .11, .08, .1, .06): fly(disc('o', r_), 0, far=(.35, 1.15))
+    for i in range(34): drop(SO_['o' if i % 4 else 'c'], mr.uniform(.012, .035), 0, far=(.4, 1.7))
+    for i in range(26): rr = mr.uniform(.035, .085); o = ball((rr, rr, rr * mr.uniform(1.3, 2.4)), (0, 0, 0), SO_['o' if i % 5 else 'c'], n=20); e = fly(o, 0, d0=.12, far=(.2, .55), spin=0, grow=.3); e['q'] = e['dir'].to_track_quat('Z', 'Y')
+    # cut 2: fizz: a wave of the orange soda comes up behind him, with foam on it, bubbles and orange slices (the owner: "Only bill for what the soda is call for", read as: only what this soda calls for; no limes, cherries or pink)
+    for r_ in (.12, .11, .08, .09, .09, .08, .07, .1): fly(disc('o', r_), 1, far=(.4, 1.1))
+    V_, F_ = [], []; NX, ND = 56, 8
+    for j in range(ND):
+        for i in range(NX): x = -2.6 + 5.2 * i / (NX - 1); d = 1.6 * j / (ND - 1); p = Rt * x + Fw * d + UP * (.07 * math.sin(5 * x + 1 + d * 2) + .045 * math.sin(9.3 * x + d) + d * .2 - (.5 if j == 0 else 0)); V_.append(tuple(p))
+    F_ = [(j * NX + i, j * NX + i + 1, (j + 1) * NX + i + 1, (j + 1) * NX + i) for j in range(ND - 1) for i in range(NX - 1)]; wm = bpy.data.meshes.new('wave'); wm.from_pydata(V_, [], F_); wm.materials.append(SO_['o']); wave = smooth(link(bpy.data.objects.new('wave', wm))); sb = wave.modifiers.new('s', 'SUBSURF'); sb.levels = 1; sb.render_levels = 1
+    for i in range(44): x = mr.uniform(-2.3, 2.3); d = mr.uniform(.0, .22); ball(mr.uniform(.035, .085), tuple(Rt * x + Fw * d + UP * (.07 * math.sin(5 * x + 1) + .045 * math.sin(9.3 * x) + mr.uniform(0, .05))), SO_['w'], wave, n=16)
+    MO.append(dict(o=wave, cut=1, kind='wave'))
+    for i in range(30): o = ball(mr.uniform(.018, .075), (0, 0, 0), bub, n=24); MO.append(dict(o=o, cut=1, kind='bub', p=O + Rt * mr.uniform(-1.5, 1.5) - Fw * mr.uniform(-.5, 1.1) + UP * mr.uniform(-.5, .5), v=mr.uniform(.35, .9), ph=mr.uniform(0, 6.3)))
+    for i in range(18): drop(SO_['o' if i % 3 else 'c'], mr.uniform(.012, .03), 1, far=(.4, 1.5))
+    # cut 3: everything's on fire: flames you could walk round, sparks, and oranges still flying
+    fmesh = None
+    def flame(h, w):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=14, radius=1); o = bpy.context.object; me_ = o.data
+        for v in me_.vertices:
+            z = v.co.z
+            if z > 0: k = (1 - z) ** 1.25; v.co.x = v.co.x * k + .16 * z * z; v.co.y *= k; v.co.z = z * 3.1
+        o.scale = (w, w * .7, h / 4.1); o.data.materials.append(fireM); return smooth(o)
+    fireM, fb_ = mat('fire', '#000000', .6, spec=0); tc = N(fireM, 'ShaderNodeTexCoord'); sx = N(fireM, 'ShaderNodeSeparateXYZ'); LK(fireM, tc.outputs['Generated'], sx.inputs[0]); cr = N(fireM, 'ShaderNodeValToRGB'); e = cr.color_ramp.elements; e[0].position = .05; e[0].color = lin('#fff3a0'); e[1].position = .95; e[1].color = lin('#c2140a'); q = e.new(.32); q.color = lin('#ffb020'); q = e.new(.62); q.color = lin('#ff5a10'); LK(fireM, sx.outputs['Z'], cr.inputs[0]); LK(fireM, cr.outputs[0], fb_.inputs['Emission Color']); fb_.inputs['Emission Strength'].default_value = 3.2
+    for i in range(17):
+        a_ = -1.9 + 3.8 * i / 16 + mr.uniform(-.08, .08); near = i % 4 == 0 and abs(a_) > .9; d = (-.55 if near else mr.uniform(.05, .75)); h = mr.uniform(.55, 1.25) * (1.25 if abs(a_) > .8 else 1); o = flame(h, mr.uniform(.13, .22)); o.location = O + Rt * a_ + Fw * d - UP * .42; o.rotation_euler = (0, 0, math.atan2(Rt.y, Rt.x) + (pi if i % 2 else 0)); MO.append(dict(o=o, cut=2, kind='flame', sc=Vector(o.scale), ph=mr.uniform(0, 6.3), rz=o.rotation_euler.z))
+    for i in range(34): o = ball(mr.uniform(.006, .016), (0, 0, 0), ember, n=10); MO.append(dict(o=o, cut=2, kind='bub', p=O + Rt * mr.uniform(-1.6, 1.6) - Fw * mr.uniform(-.6, 1.2) + UP * mr.uniform(-.4, .7), v=mr.uniform(.5, 1.5), ph=mr.uniform(0, 6.3)))
+    for r_ in (.12, .09, .1, .08, .07, .08): fly(disc('o', r_), 2, far=(.5, 1.3))
+    RIM = ((1, .55, .1), (1, .6, .15), (1, .3, .05)); CUTD = (MONT[1] - MONT[0]) / 3
+    def montage(t):
+        on = MONT[0] - 1e-6 <= t < MONT[1]; f = int(round((t - MONT[0]) * FPS)) if on else 0; cut = min(2, f // 7); u = (f - cut * 7) / 6
+        for o in ENVOBJ:
+            if o.type not in ('LIGHT', 'EMPTY') and o.name != 'palm': o.hide_render = on
+        plate.hide_render = not on; rim.energy = (55 if cut < 2 else 80) * (1.5 - .5 * u) if on else 0
+        if on: pt.image = PL[min(20, f)]; rim.color = RIM[cut]
+        for m in MO:
+            o = m['o']; show = on and m['cut'] == cut; o.hide_render = not show
+            for c in o.children: c.hide_render = not show
+            if not show: continue
+            k = m['kind']; e_ = 1 - (1 - u) ** 2.2
+            if k == 'fly': o.location = O + m['dir'] * (m['d0'] + m['far'] * (.18 + .82 * e_)); o.rotation_quaternion = Quaternion(m['ax'], m['spin'] * (.3 + u)) @ m['q']; o.scale = m['sc'] * (1 + m['grow'] * e_)
+            elif k == 'wave': o.location = O - Fw * .08 + UP * (-.42 + .36 * e_) + Rt * (.25 * u)
+            elif k == 'bub': o.location = m['p'] + UP * (m['v'] * u * .58) + Rt * (.03 * math.sin(m['ph'] + u * 5))
+            elif k == 'flame': w = math.sin(m['ph'] + f * 2.4); o.scale = Vector((m['sc'].x * (1 + .12 * w), m['sc'].y, m['sc'].z * (.8 + .3 * e_ + .14 * math.sin(m['ph'] * 2 + f * 1.7)))); o.rotation_euler = (0, .12 * w, m['rz'])
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = a.w, a.h; r.threads_mode = 'FIXED'; r.threads = a.th; sc.cycles.samples = a.s; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .04; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 5; sc.cycles.sample_clamp_indirect = 6; sc.cycles.caustics_refractive = False; sc.cycles.caustics_reflective = False; sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'
 try: sc.view_settings.look = 'Medium High Contrast'
 except Exception as e: print('look:', e)
@@ -283,4 +360,5 @@ else: f0, f1 = (int(v) for v in os.environ.get('FR', '0-%d' % int(END * FPS - 1)
 import time
 for t, fn in jobs:
     if os.path.exists(fn): continue
+    montage(t)
     t0 = time.time(); apply(t); r.filepath = os.path.abspath(fn); bpy.ops.render.render(write_still=True); print('FRAME', fn, round(time.time() - t0, 1), flush=True)
