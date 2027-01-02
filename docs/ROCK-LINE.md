@@ -5,7 +5,7 @@
 - **The pattern:** `GROUND-LINE.md` (the line before it), its build stages in `GROUND-LINE.md` §5. ROCK's place on the element chart (beats ICE, LIGHT, FIRE; weak to WATER, FLUX, BLOOM, METAL): `COMBAT.md` §11.
 
 
-**Their map powers (the owner, 2027-01-01, by question box: "Break into secrets (Recommended)"):** ROCK smashes cracked walls: hidden rooms with cards in them. A direction for the whole line, not yet a design: each creature has its own interview first. Nothing built.
+**Their map powers (the owner, 2027-01-01, by question box: "Break into secrets (Recommended)"):** ROCK smashes cracked walls: hidden rooms with cards in them. A direction for the whole line, not yet a design: each creature has its own interview first. Nothing built. **The rooms themselves, 2027-01-02: `SECRET-ROOMS.md`.**
 ## 1. The line
 - **The classes** (each sketch's own question): the pyramid **the Mage**, the rock with the lightning tongue **the Technician**, the mouth **the Brawler**.
 - **Everyday status: "ROCK does no status"**: plain hits. (Passed over: shreds armor, the agent's pick; stuns; slows.)

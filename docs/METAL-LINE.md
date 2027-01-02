@@ -6,7 +6,7 @@
 - The capitals below (BALL, DIAMOND, BUG) are working names until each creature is named.
 
 
-**Their map powers (the owner, 2027-01-01, by question box: "Break into secrets (Recommended)"):** METAL pulls or cuts things open: hidden rooms with cards in them. A direction for the whole line, not yet a design: each creature has its own interview first. Nothing built.
+**Their map powers (the owner, 2027-01-01, by question box: "Break into secrets (Recommended)"):** METAL pulls or cuts things open: hidden rooms with cards in them. A direction for the whole line, not yet a design: each creature has its own interview first. Nothing built. **The rooms themselves, 2027-01-02: `SECRET-ROOMS.md`.**
 ## 1. The line
 - **The three** (each sketch's own question): the spiked ball on a chain **the Brawler**; the diamond figure **the Mage**, typed by the owner: **"Metal knife throwing mage"**; the ACCELERATOR BUG, **"yes, it's METAL"**, so **the Technician**, the class left.
 - **STATIC ORB: "replaced by the new ones".** It stays set aside; a follower that is one keeps it. **Superseded:** 2026-12-11, STATIC ORB as METAL's Brawler (`CONVERSION.md` §14).
