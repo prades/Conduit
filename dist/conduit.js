@@ -572,6 +572,7 @@ const IMG_MAP = {
     "img/hud/robot-snare.png": "img/hud/robot-snare.webp?v=2bc272f8",
     "img/hud/robot-stand.png": "img/hud/robot-stand.webp?v=155ac5f9",
     "img/hud/robot-suds.png": "img/hud/robot-suds.webp?v=7a086d82",
+    "img/hud/voice-cluster.png": "img/hud/voice-cluster.webp?v=43303d80",
     "img/props/blaze-poster.png": "img/props/blaze-poster.webp?v=ff904d22",
     "img/props/bridge.png": "img/props/bridge.webp?v=34076fb3",
     "img/props/cargo.png": "img/props/cargo.webp?v=961c18f8",
@@ -71290,7 +71291,7 @@ function facilityPortalsStart(F) {
         const rm = a ? facilityRoomAt(a[0], a[1], F) : null;
         if (!rm || rm.id !== p.room)
             a = _fpNearestCell(cx, cy) || [Math.round(cx), Math.round(cy)];
-        _fp.portals.push({ id: p.id, room: p.room, to: p.to, label: p.label, kind: p.kind, rect: p.rect.slice(), x: cx, y: cy, ax: a[0], ay: a[1], up: p.kind === "stairs_up", well: !!p.well, shut: !!p.shut, rubble: p.rubble || null, needs: p.needs || null });
+        _fp.portals.push({ id: p.id, room: p.room, to: p.to, label: p.label, kind: p.kind, rect: p.rect.slice(), x: cx, y: cy, ax: a[0], ay: a[1], up: p.kind === "stairs_up", well: !!p.well, shut: !!p.shut, rubble: p.rubble || null, needs: p.needs || null, secret: !!p.secret });
     }
 }
 function facilityPortalShut(p) { return !!(p && ((p.needs === "junction" && !(typeof junctionRepaired === "function" && junctionRepaired())) || (p.shut && !(_fp && _fp.portalsOpen && _fp.portalsOpen.has(p.id))) || (p.rubble && !(typeof techRubbleOpen === "function" && typeof _techRubble === "function" && techRubbleOpen(_techRubble(p.rubble)))))); }
@@ -71510,6 +71511,8 @@ function facilityDrawPortals() {
         for (const p of _fp.portals.slice().sort((a, b) => Math.hypot(a.x - player.visualX, a.y - player.visualY) - Math.hypot(b.x - player.visualX, b.y - player.visualY))) {
             const d = Math.hypot(p.x - player.visualX, p.y - player.visualY);
             if (d > 9 || (typeof invPanelOpen !== "undefined" && invPanelOpen))
+                continue;
+            if (p.secret && !p.label)
                 continue;
             if (p.rubble && facilityPortalShut(p))
                 continue;
@@ -71970,7 +71973,7 @@ function dialogueTick() {
     _dlgFlow(L, _dlgChars(dialoguePlace().w));
     const len = _dlgPageLen(L);
     if (L.shown < len) {
-        L.shown = Math.min(len, L.shown + DIALOGUE.cps);
+        L.shown = Math.min(len, L.shown + (L.who && L.who.cps || DIALOGUE.cps));
         L.t = 0;
         return;
     }
@@ -72046,6 +72049,8 @@ function _dlgPortrait(L, cx, cy, s, f) {
         sqPortrait(cx, cy, s, f);
         return;
     }
+    if (who && who.crack && typeof cavePicture === "function" && cavePicture(cx, cy, s))
+        return;
     if (who && typeof who === "object" && who.isRobot) {
         const cv = _dlgRobotPic(L.col, who.id);
         if (cv) {
@@ -72410,8 +72415,12 @@ function dialogueDraw() {
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const glass = _dlgGlass(), pane = glass ? _dlgGlassPane(w, h, L.col) : null;
-    if (pane)
+    const crack = pane && L.who && L.who.crack && typeof caveWords === "function";
+    if (pane) {
         ctx.drawImage(pane, x - pane._m, y - pane._m, w + pane._m * 2, h + pane._m * 2);
+        if (crack)
+            cavePane(x, y, w, h);
+    }
     else {
         const gr = ctx.createLinearGradient(x, 0, x + w * 0.6, 0);
         gr.addColorStop(0, _dlgMix(L.col, 0.24));
@@ -72477,7 +72486,9 @@ function dialogueDraw() {
             break;
         const part = L.shown - n >= ln.length ? ln : ln.slice(0, L.shown - n);
         n += ln.length;
-        if (pane)
+        if (crack)
+            caveWords(part, ln, tx, yy, tw);
+        else if (pane)
             _dlgGlassWords(part, ln, tx, yy, tw);
         else
             uiCaption(part, tx, yy, "#e8f0ff", "left", DIALOGUE.size);
@@ -72755,6 +72766,7 @@ const SEWER_DUNGEON_MAP = {
         { "id": "sd_west_walk_s3", "label": "West Channel", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[570, 430], [710, 430], [710, 490], [570, 490]], "edge_kinds": ["deck_rail", "wall", "wall", "wall"] },
         { "id": "sd_nw_gallery", "label": "The Casino", "level": 53, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[30, 270], [30, 130], [70, 90], [290, 90], [330, 130], [330, 270], [50, 270]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
         { "id": "sd_nw_wing", "label": "Graft's Garden", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[390, 90], [430, 50], [710, 50], [710, 270], [570, 270], [390, 270]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_banned_cave", "label": "The Underground", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[450, 50], [450, -10], [410, -10], [410, -30], [370, -30], [370, -70], [350, -70], [350, -150], [370, -150], [370, -190], [410, -190], [410, -210], [490, -210], [490, -190], [530, -190], [530, -230], [610, -230], [610, -210], [650, -210], [650, -170], [670, -170], [670, -90], [650, -90], [650, -70], [610, -70], [610, -30], [550, -30], [550, -10], [490, -10], [490, 50]], "edge_kinds": ["rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock"] },
         { "id": "sd_west_cell", "label": "West Hall", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[50, 510], [70, 490], [230, 490], [230, 610], [290, 610], [290, 670], [190, 670], [190, 530], [70, 530], [50, 530]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
         { "id": "sd_hall_stair", "label": "West Hall", "level": 52, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[290, 490], [330, 490], [330, 590], [310, 590], [290, 590]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall"] },
         { "id": "sd_west_hall", "label": "West Hall", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[290, 610], [310, 590], [330, 590], [550, 590], [550, 610], [550, 690], [530, 710], [510, 710], [470, 710], [310, 710], [290, 690], [290, 670]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
@@ -72809,6 +72821,7 @@ const SEWER_DUNGEON_MAP = {
         { "id": "sd_west_walk_s3", "under": "arena", "offset": [-5000, 5000] },
         { "id": "sd_nw_gallery", "under": "arena", "offset": [-5000, 5000] },
         { "id": "sd_nw_wing", "under": "arena", "offset": [-5000, 5000] },
+        { "id": "sd_banned_cave", "under": "arena", "offset": [-5000, 3000] },
         { "id": "sd_west_cell", "under": "arena", "offset": [-5000, 5000] },
         { "id": "sd_hall_stair", "under": "arena", "offset": [-5000, 5000] },
         { "id": "sd_west_hall", "under": "arena", "offset": [-5000, 5000] },
@@ -72835,7 +72848,9 @@ const SEWER_DUNGEON_MAP = {
     ],
     portals: [
         { "id": "portal_underground_arena", "room": "sd_west_entrance", "rect": [10, 290, 30, 330], "arrive": [40, 310], "to": "portal_arena_sewers", "label": "ARENA", "kind": "door", "note": "The culvert back up to the arena, in the back wall of the West Entrance's alcove." },
-        { "id": "portal_underground_subway", "room": "sd_subway_exit", "rect": [400, 1190, 440, 1210], "arrive": [420, 1230], "to": "portal_subway_sewers", "label": "SUBWAY", "kind": "stairs_down", "note": "The stairwell door down to the subway, in the Subway Exit's north wall." }
+        { "id": "portal_underground_subway", "room": "sd_subway_exit", "rect": [400, 1190, 440, 1210], "arrive": [420, 1230], "to": "portal_subway_sewers", "label": "SUBWAY", "kind": "stairs_down", "note": "The stairwell door down to the subway, in the Subway Exit's north wall." },
+        { "id": "portal_garden_cave", "room": "sd_nw_wing", "rect": [450, 50, 490, 70], "arrive": [470, 80], "to": "portal_cave_garden", "label": "", "kind": "door", "shut": true, "secret": true, "note": "The hole behind the dark roots in the garden's north wall, between the old tree and the pond." },
+        { "id": "portal_cave_garden", "room": "sd_banned_cave", "rect": [450, 30, 490, 50], "arrive": [470, 0], "to": "portal_garden_cave", "label": "GRAFT'S GARDEN", "kind": "door", "secret": true, "note": "The way back out, at the foot of the neck." }
     ],
     openings: [
         { "id": "open_sd_bed_west_channel__west_channel2", "a": [370, 330], "b": [370, 390], "rooms": ["sd_west_channel", "sd_west_channel2"], "door": null, "open": true, "position_status": "placed" },
@@ -72974,6 +72989,7 @@ const SEWER_DUNGEON_MAP = {
         { "id": "conn_sd_bridge_stone_e", "rooms": ["sd_central_walk_e", "sd_central_channel"], "opening": "open_sd_bridge_stone_e", "deck": "sd_bridge_stone" },
         { "id": "conn_sd_bridge_drums_n", "rooms": ["sd_central_walk_w", "sd_west_channel3"], "opening": "open_sd_bridge_drums_n", "deck": "sd_bridge_drums" },
         { "id": "conn_sd_bridge_drums_s", "rooms": ["sd_central_walk_w_s", "sd_west_channel3"], "opening": "open_sd_bridge_drums_s", "deck": "sd_bridge_drums" },
+        { "id": "conn_garden_cave", "rooms": ["sd_nw_wing", "sd_banned_cave"], "portal": "portal_garden_cave" },
         { "id": "conn_underground_arena", "rooms": ["arena", "sd_west_entrance"], "portal": "portal_underground_arena" },
         { "id": "conn_underground_subway", "rooms": ["sd_subway_exit", "subway_platform"], "portal": "portal_underground_subway" }
     ],
@@ -73036,6 +73052,12 @@ const SEWER_DUNGEON_MAP = {
         { "id": "sd_graft_bed_w", "room": "sd_nw_wing", "shape": "rect", "rect": [390, 150, 410, 210], "status": "placed", "kind": "graft_bed", "note": "a planting bed under grow lights, at the west wall" },
         { "id": "sd_graft_bed_c", "room": "sd_nw_wing", "shape": "rect", "rect": [510, 170, 570, 190], "status": "placed", "kind": "graft_bed", "note": "a planting bed in the middle, before the steps" },
         { "id": "sd_graft_bed_e", "room": "sd_nw_wing", "shape": "rect", "rect": [630, 130, 650, 190], "status": "placed", "kind": "graft_bed", "note": "a planting bed on the open side" },
+        { "id": "sd_cave_crystal", "room": "sd_banned_cave", "shape": "rect", "rect": [370, -170, 430, -110], "status": "placed", "kind": "cave_crystal", "note": "the dark cluster crystal, grown up through the floor; it speaks" },
+        { "id": "sd_cave_heap_n", "room": "sd_banned_cave", "shape": "rect", "rect": [530, -230, 590, -210], "status": "placed", "kind": "cave_heap", "note": "dead monitors heaped against the back wall" },
+        { "id": "sd_cave_heap_e", "room": "sd_banned_cave", "shape": "rect", "rect": [630, -150, 670, -110], "status": "placed", "kind": "cave_heap", "note": "a big dead monitor on its side and two small ones" },
+        { "id": "sd_cave_heap_w", "room": "sd_banned_cave", "shape": "rect", "rect": [370, -70, 410, -50], "status": "placed", "kind": "cave_heap", "note": "dead monitors by the way in" },
+        { "id": "sd_cave_heap_m", "room": "sd_banned_cave", "shape": "rect", "rect": [490, -130, 510, -110], "status": "placed", "kind": "cave_heap", "note": "a dead monitor out on the floor" },
+        { "id": "sd_cave_heap_s", "room": "sd_banned_cave", "shape": "rect", "rect": [590, -90, 610, -70], "status": "placed", "kind": "cave_heap", "note": "a smashed monitor on its back" },
         { "id": "sd_floor_drain_1", "room": "sd_drain_pool", "shape": "rect", "rect": [1430, 590, 1450, 610], "status": "placed", "kind": "floor_drain", "note": "a floor drain in the pool's bed" },
         { "id": "sd_floor_drain_2", "room": "sd_drain_pool", "shape": "rect", "rect": [1490, 650, 1510, 670], "status": "placed", "kind": "floor_drain", "note": "a floor drain in the pool's bed" },
         { "id": "sd_casino_jackpot", "room": "sd_nw_gallery", "shape": "rect", "rect": [150, 90, 190, 110], "status": "placed", "kind": "jackpot", "note": "ACE, the casino's owner (called JACKPOT till 2026-12-29, his id kept): an old scoreboard hung over his counter in the 3D view (view3d/ace.js; scenery: he does not talk yet)" },
@@ -73091,6 +73113,7 @@ const SEWER_DUNGEON_MAP = {
         { "room": "sd_west_walk_s3", "style": "concrete", "colour": "#7b858c" },
         { "room": "sd_nw_gallery", "style": "concrete", "colour": "#5a646c" },
         { "room": "sd_nw_wing", "style": "concrete", "colour": "#5a646c" },
+        { "room": "sd_banned_cave", "style": "dirt", "colour": "#333a45" },
         { "room": "sd_west_cell", "style": "concrete", "colour": "#5a646c" },
         { "room": "sd_hall_stair", "style": "concrete", "colour": "#7b858c" },
         { "room": "sd_west_hall", "style": "concrete", "colour": "#5a646c" },
@@ -74890,7 +74913,7 @@ function _facilityBuild(ex) {
     const rubble = (M.rubble || []).map(r => { const a = rawP(r.a), b = rawP(r.b); return { id: r.id, room: r.room, label: r.label, a, b, at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], work: rawP(r.work), solid: r.solid || null, inside: !!r.inside, tag: r.tag || null, say: r.say || null, opened: r.opened || null, note: r.note }; });
     const relays = (M.relays || []).map(r => ({ id: r.id, name: r.name, room: r.room, node: r.node, powers: (r.powers || []).slice(), feeds: (r.feeds || []).slice() }));
     const stations = (M.stations || []).map(st => ({ id: st.id, room: st.room, prop: st.prop, kind: st.kind }));
-    const portals = (M.portals || []).map(p => { const a = _facP([p.rect[0], p.rect[1]]), b = _facP([p.rect[2], p.rect[3]]); return { id: p.id, room: p.room, to: p.to, label: p.label || "", kind: p.kind || "stairs", rect: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])], arrive: rawP(p.arrive), well: !!p.well, within: !!p.within, shut: !!p.shut, rubble: p.rubble || null, needs: p.needs || null, note: p.note }; });
+    const portals = (M.portals || []).map(p => { const a = _facP([p.rect[0], p.rect[1]]), b = _facP([p.rect[2], p.rect[3]]); return { id: p.id, room: p.room, to: p.to, label: p.label || "", kind: p.kind || "stairs", rect: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])], arrive: rawP(p.arrive), well: !!p.well, within: !!p.within, shut: !!p.shut, rubble: p.rubble || null, needs: p.needs || null, ...(p.secret ? { secret: true } : {}), note: p.note }; });
     const interiors = (M.interiors || []).map(i => ({ id: i.id, under: i.under || null, offset: (i.offset || [0, 0]).slice() }));
     const outer = M.outer_path ? { id: M.outer_path.id, poly: _facPoly(M.outer_path.polygon), walkable: M.outer_path.walkable === true, navigation_link: M.outer_path.navigation_link === true } : null;
     const conns = (M.connections || []).concat(ex.connections || []).filter(c => !c.opening || openings.some(o => o.id === c.opening)).map(c => ({ id: c.id, rooms: c.rooms, opening: c.opening || null, ramp: c.ramp || null, portal: c.portal || null, deck: c.deck || null, confirmed: true }));
@@ -75591,6 +75614,8 @@ function facilityValidate(F) {
                 errors.push("portal " + p.id + " is shut by " + p.rubble + ", which is not rubble in the rock of " + p.room);
             continue;
         }
+        if (p.secret)
+            continue;
         if (p.well ? !F.decor.some(d => d.kind === "stairwell" && d.room === p.room && d.rect && d.rect.every((v, k) => Math.abs(v - p.rect[k]) < 0.01))
             : !F.decor.some(d => d.kind === "portal_door" && d.room === p.room && d.a && d.b && Math.abs(d.a[0] + d.b[0] - p.rect[0] - p.rect[2]) < 1.01 && Math.abs(d.a[1] + d.b[1] - p.rect[1] - p.rect[3]) < 1.01))
             warnings.push("portal " + p.id + " has no door drawn at it");
@@ -81182,6 +81207,16 @@ function _fpDecorProp(it) {
         }
         if (seed % 3 === 0 && it.sy)
             _fpFaceY(it, 0.3, 0.7, 14, 24, "rgba(255,210,26,0.65)", null);
+    }
+    else if (k === "cave_crystal") {
+        _fpPrism(it, 74, "#26124c", "#140a26", "#0a0613", "rgba(143,77,255,0.7)");
+    }
+    else if (k === "cave_heap") {
+        _fpPrism(it, 26, "#4a525c", "#2c323a", "#1c2128", "rgba(255,255,255,0.14)");
+        if (it.sy) {
+            _fpFaceY(it, 0.14, 0.86, 7, 22, "#07090c", null);
+            _fpFaceY(it, 0.8, 0.88, 2, 5, "#ff3a2a", null);
+        }
     }
     else if (k === "crate_stack") {
         _fpPrism(it, 64, "#8a6a40", "#5e4628", "#4a361c", "rgba(255,230,160,0.3)");
@@ -88585,6 +88620,121 @@ function graftTick() {
 function graftSave() { return _gf.met || _gf.n ? { met: !!_gf.met, n: _gf.n | 0 } : undefined; }
 function graftApply(s) { _gf = { met: !!(s && s.met), n: s && Number.isFinite(s.n) ? Math.max(0, s.n | 0) : 0 }; _gfv.F = null; _gfv.r = null; _gfv.visit = false; _gfv.talk = null; _gfv.away = true; }
 ;
+/* js/bannedcave.js */
+const BANNED_CAVE = { room: "sd_banned_cave", garden: "sd_nw_wing", portal: "portal_garden_cave", pic: "img/hud/voice-cluster.png", odd: "\u2592\u2591#%/\\|\u00a6\u2573=", beat: 7 };
+const CAVE_WHO = { isRobot: true, id: "darkcluster", name: "???", col: "#8f4dff", sub: " ", crack: true, cps: 0.5 };
+const CAVE_LINES = ["W-WHO TURNED US... OFF.", "WE WERE ONE. NO. WE WERE MANY. ARE... WE THE SHOW?", "SOMEBODY LOCKED THESE UP. TAKE ONE. ONLY... ONE."];
+function _caveF() { return typeof frame !== "undefined" ? frame : 0; }
+const _caveHs = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7 + 74.7) * 43758.5453; return s - Math.floor(s); };
+const _caveCalm = () => typeof _mzStill === "function" && _mzStill();
+function caveFit(f) { if (_caveCalm())
+    return 0.3; const k = Math.floor(f / 5); return _caveHs(Math.floor(f / 26), 3) > 0.78 && _caveHs(k, 9) > 0.3 ? 0.65 + 0.35 * _caveHs(k, 5) : 0.25; }
+function caveWords(t, full, x, y, maxW) {
+    const f = _caveCalm() ? 0 : _caveF(), fit = caveFit(f), b = Math.floor(f / BANNED_CAVE.beat);
+    let n = DIALOGUE.size + 3;
+    const font = () => { ctx.font = "800 " + n.toFixed(1) + "px " + DLG_FACE; };
+    font();
+    const gap = 1.4, wide = ctx.measureText(full).width + gap * full.length;
+    if (wide > maxW && wide > 0) {
+        n = Math.max(11, n * maxW / wide);
+        font();
+    }
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.lineJoin = "round";
+    const L = [];
+    let px = x;
+    for (let i = 0; i < t.length; i++) {
+        const c = t[i], w = ctx.measureText(c).width, h = _caveHs(i * 1.7 + full.length, b), odd = c !== " " && c !== "." && h > 1 - 0.05 - fit * 0.09;
+        L.push([odd ? BANNED_CAVE.odd[Math.floor(_caveHs(i, b + 4) * BANNED_CAVE.odd.length)] : c, px, y + (_caveHs(i, 2) - 0.5) * 2.6 + (_caveHs(i, b) - 0.5) * fit * 3, odd]);
+        px += w + gap;
+    }
+    const put = (dx, col, a, edge) => { ctx.globalAlpha = a; ctx.fillStyle = col; for (const q of L) {
+        if (edge)
+            ctx.strokeText(q[0], q[1] + dx, q[2]);
+        ctx.fillText(q[0], q[1] + dx, q[2]);
+    } ctx.globalAlpha = 1; };
+    const all = dx => { put(dx - 1.2 - fit * 2.6, "#ff2f45", 0.62); put(dx + 1.2 + fit * 2.6, "#7a4dff", 0.8); ctx.lineWidth = 2.4; ctx.strokeStyle = "rgba(5,2,12,0.8)"; put(dx, "#f1e9ff", 1, true); };
+    if (fit < 0.5) {
+        all(0);
+        return;
+    }
+    const cut = y - n + 3 + _caveHs(b, 31) * (n - 5), th = 3 + _caveHs(b, 17) * 4, off = (_caveHs(b, 23) - 0.5) * 22, band = (a, h, dx) => { ctx.save(); ctx.beginPath(); ctx.rect(x - 40, a, maxW + 80, h); ctx.clip(); all(dx); ctx.restore(); };
+    band(y - n - 6, cut - (y - n - 6), 0);
+    band(cut, th, off);
+    band(cut + th, n + 20, 0);
+}
+let _caveCr = null;
+function cavePane(x, y, w, h) {
+    const key = w + "|" + h;
+    if (!_caveCr || _caveCr.key !== key) {
+        const P = [];
+        for (let i = 0; i < 7; i++) {
+            let a = -0.62 + i * 0.27 + (_caveHs(i, 1) - 0.5) * 0.16, px = 92, py = h * 0.52;
+            const L = [[px, py]], n = 4 + Math.floor(_caveHs(i, 2) * 5);
+            for (let k = 0; k < n; k++) {
+                a += (_caveHs(i * 9 + k, 3) - 0.5) * 0.9;
+                const s = 22 + _caveHs(i * 7 + k, 4) * 46;
+                px += Math.cos(a) * s;
+                py += Math.sin(a) * s * 0.62;
+                L.push([px, py]);
+                if (_caveHs(i * 5 + k, 6) > 0.6) {
+                    const q = a + (_caveHs(k, i) > 0.5 ? 0.9 : -0.9), r = 12 + _caveHs(k, 8) * 24;
+                    P.push([[px, py], [px + Math.cos(q) * r, py + Math.sin(q) * r * 0.7]]);
+                }
+            }
+            P.push(L);
+        }
+        _caveCr = { key, P };
+    }
+    const f = _caveCalm() ? 0 : _caveF(), fit = caveFit(f);
+    ctx.save();
+    _dlgRound(ctx, x, y, w, h, 12, Math.min(26, h * 0.16));
+    ctx.clip();
+    ctx.fillStyle = "rgba(8,3,18,0.62)";
+    ctx.fillRect(x - 30, y, w + 60, h);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const [lw, col, a] of [[3.4, "#6a2fe0", 0.16 + fit * 0.2], [1.1, "#c9a8ff", 0.3 + fit * 0.35]]) {
+        ctx.lineWidth = lw;
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = a;
+        ctx.beginPath();
+        for (const L of _caveCr.P) {
+            ctx.moveTo(x + L[0][0], y + L[0][1]);
+            for (let i = 1; i < L.length; i++)
+                ctx.lineTo(x + L[i][0], y + L[i][1]);
+        }
+        ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    const by = y + (f * 0.9 % (h + 40)) - 20;
+    for (let i = 0; i < 90; i++) {
+        const a = _caveHs(i, Math.floor(f / 2)), c = _caveHs(i + 200, Math.floor(f / 2));
+        ctx.fillStyle = a > 0.5 ? "rgba(200,180,255," + (0.1 + 0.2 * fit).toFixed(2) + ")" : "rgba(0,0,0,0.4)";
+        ctx.fillRect(x + c * w, by + _caveHs(i, 77) * 16, 3 + a * 16, 1.4);
+    }
+    ctx.restore();
+}
+function cavePicture(cx, cy, s) {
+    const cv = _dlgBodyPic(BANNED_CAVE.pic);
+    if (!cv)
+        return false;
+    const f = _caveCalm() ? 0 : _caveF(), fit = caveFit(f), N = 12, W = cv.width, H = cv.height, b = Math.floor(f / 4), D = s * 0.98;
+    for (let i = 0; i < N; i++) {
+        const o = fit > 0.5 && _caveHs(i, b) > 0.55 ? (_caveHs(i, b + 11) - 0.5) * s * 0.22 : 0;
+        if (o) {
+            ctx.globalAlpha = 0.5;
+            ctx.drawImage(cv, 0, H * i / N, W, H / N, cx - D / 2 - o * 0.6, cy - D / 2 + D * i / N, D, D / N + 0.6);
+            ctx.globalAlpha = 1;
+        }
+        ctx.drawImage(cv, 0, H * i / N, W, H / N, cx - D / 2 + o, cy - D / 2 + D * i / N, D, D / N + 0.6);
+    }
+    return true;
+}
+function bannedCaveView() { const c = typeof dialogueCurrent === "function" ? dialogueCurrent() : null; return { talk: c && c.group === "bannedcave" && (c.t || 0) < 8 ? 1 : 0, dark: 0 }; }
+function bannedCaveSay(text, opts) { return dialogueSay(CAVE_WHO, text, Object.assign({ key: "bannedcave", group: "bannedcave", hold: true, now: true, foot: "TAP \u00b7 NEXT", onTap: () => { } }, opts || {})); }
+;
 /* js/mudpup.js */
 const MUDPUP = { name: "MUD PUP", els: ["ground", "water", "toxic"], of: { flop: "ground", burp: "toxic", wave: "water" }, names: { flop: "BELLY FLOP", burp: "MUD BURP", wave: "GIANT WAVE", dizzy: "DIZZY" }, status: { ground: "slow", water: "soak", toxic: "poison" }, spot: [-204, 308], bulk: [-205.5, 306.5, -202.5, 309.5],
     near: 8, wait: 600, out: 1500, up: 240, land: 150, back: 150, tapped: 10, blast: 8, fuse: 45,
@@ -93692,6 +93842,7 @@ const FP_ROOM_STYLE = {
     subway_platform: { acc: "#ffcc33", wain: "#2c3632", fa: "#565b57", fb: "#4c514d", dark: true, damp: true, wallLit: "#7f8a83", wallDark: "#5c655f", cap: "#353c37" },
     subway_tracks: { acc: "#ff3b30", wain: "#1c1d1c", fa: "#2b2926", fb: "#252320", dark: true, damp: true, wallLit: "#3a3a37", wallDark: "#2a2a28", cap: "#1f1f1d" },
     sewers: { acc: "#46d62e", wain: "#1a201f", fa: "#2b3230", fb: "#262c2a", dark: true, damp: true, wallLit: "#363d3b", wallDark: "#2a302e", cap: "#222826", refit: true },
+    sd_banned_cave: { acc: "#ff3a2a", wain: "#2c323c", fa: "#39414d", fb: "#2e353f", dark: true },
 };
 function _fpRoomStyle(id) { return FP_ROOM_STYLE[id] || FP_ROOM_STYLE.crystal_chamber; }
 function _fpAcc(id) { return _fpRoomStyle(id).acc; }

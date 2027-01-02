@@ -41,7 +41,7 @@ const FLIGHTS = [
   { id: 'pool_s', rooms: ['drain_south', 'low_drain'], on: { x: [57.5, 59.5] }, zone: [57.5, 34.5, 59.5, 36.5], axis: 'y', steps: 3, down: 'low' },   // (the way down once it is drained: from the south walkway into the small channel)
 ];
 function build() {
-  const S = SHAPES.map(s => Object.assign({}, s, { p: s.p.filter((q, i, a) => i === 0 || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 0.02) })), by = Object.fromEntries(S.map(s => [s.id, s])), J = joins();
+  const S = SHAPES.map(s => Object.assign({}, s, { p: s.p.filter((q, i, a) => i === 0 || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 0.02) })), by = Object.fromEntries(S.map(s => [s.id, s])), J = joins().filter(j => !j.rooms.some(r => by[r].off));   // (a room carried off is joined by its portals only)
   // every end of a shared wall is a corner of both rooms (an edge half shared with water and half with a room would be all wall: the owner, 2026-11-21, of the rail along the channel turned to a wall
   // when the steps were cut into it: "U added a wall lining the entire channel")
   for (const sh of S) { const pts = J.filter(j => j.rooms.includes(sh.id)).flatMap(j => [j.a, j.b]); let out = [];
@@ -55,10 +55,10 @@ function build() {
     const n = s.p.length, kinds = [];
     for (let i = 0; i < n; i++) { const seg = [s.p[i], s.p[(i + 1) % n]];   // (a wall shared with water, or water's with a walkway: an open edge with a rail, the water in sight)
       const j = J.find(j => j.rooms.includes(s.id) && along(seg, j) && Math.hypot(seg[1][0] - seg[0][0], seg[1][1] - seg[0][1]) - j.len < 0.3 && (sunk(j.rooms[0]) || sunk(j.rooms[1]) || (j.rooms.includes('junction_nest') && j.lv[0] !== j.lv[1]) || ((by[j.rooms[0]].kind === 'steps' || by[j.rooms[1]].kind === 'steps') && j.lv[0] !== j.lv[1])));   /* (and a walkway along the flooded staircase's flight: a rail over it) */   // (water against water too: one channel running into another, nothing drawn between)
-      kinds.push(s.kind === 'drain' ? 'open' : !j ? 'wall' : wet(s.id) || s.id === 'junction_nest' || s.kind === 'steps' ? 'open' : 'deck_rail'); }   /* (a drain room has no wall drawn at all: it is looked into from every side) */   // (ONE rail, the walkway's: the owner, "you don't need to have 2 or 4 sets of railings. It's one set of railing"; the water's own side of that edge draws nothing)
+      kinds.push(s.kind === 'drain' ? 'open' : !j ? (s.rock ? 'rock' : 'wall') : wet(s.id) || s.id === 'junction_nest' || s.kind === 'steps' ? 'open' : 'deck_rail'); }   /* (a drain room has no wall drawn at all: it is looked into from every side) */   // (ONE rail, the walkway's: the owner, "you don't need to have 2 or 4 sets of railings. It's one set of railing"; the water's own side of that edge draws nothing)
     rooms.push({ id: P + s.id, label: LABEL[s.id] || UNNAMED, level: s.bowl ? BOWL_LV : wet(s.id) || (s.kind === 'steps' && s.wl !== undefined) ? WATER_LV(s.wl) : LV(s.lvl), status: 'placed', wall_material: 'solid', interior: true, sewer_dungeon: s.kind, hex_tiles: true, ...(s.id === 'junction_nest' ? { rail_low: true } : {}), polygon: s.p.map(px), edge_kinds: kinds });
-    interiors.push({ id: P + s.id, under: 'arena', offset: OFFSET });
-    floors.push({ room: P + s.id, style: 'concrete', colour: FLOOR[s.kind] || '#59626a' });
+    interiors.push({ id: P + s.id, under: 'arena', offset: s.off ? [OFFSET[0] + s.off[0] * G, OFFSET[1] + s.off[1] * G] : OFFSET });   // (off: a room carried off further still, THE BANNED CAVE)
+    floors.push({ room: P + s.id, style: s.rock ? 'dirt' : 'concrete', colour: s.rock ? '#333a45' : FLOOR[s.kind] || '#59626a' });
     if (wet(s.id) || s.kind === 'drain') props.push({ id: P + s.id + '_water', room: P + s.id, shape: 'poly', poly: s.p.map(px), status: 'placed', kind: wet(s.id) ? 'river' : 'pool', sewer_dungeon: s.kind });
   }
   const open = (id, a, b, r) => { openings.push({ id: 'open_' + P + id, a: px(a), b: px(b), rooms: r.map(x => P + x), door: null, open: true, position_status: 'placed' }); };   // (open: a plain gap, no door frame drawn in it. The owner, 2026-11-22, circling a frame standing across a walkway: "Remove this dumb arc doorway")
@@ -126,8 +126,12 @@ function build() {
     { id: 'portal_underground_arena', room: P + 'west_entrance', rect: [10, 290, 30, 330], arrive: [40, 310], to: 'portal_arena_sewers', label: 'ARENA', kind: 'door', note: 'The culvert back up to the arena, in the back wall of the West Entrance\'s alcove.' },
     { id: 'portal_underground_subway', room: P + 'subway_exit', rect: [400, 1190, 440, 1210], arrive: [420, 1230], to: 'portal_subway_sewers', label: 'SUBWAY', kind: 'stairs_down', note: 'The stairwell door down to the subway, in the Subway Exit\'s north wall.' },
   ];
+  // THE BANNED CAVE's hole (docs/SECRET-ROOMS.md §4): secret: nothing on the screen names it, and it is shut until a METAL creature has cut the roots (js/bannedcave.js; opened for good, js/facilityportals.js portalsOpen)
+  portals.push({ id: 'portal_garden_cave', room: P + 'nw_wing', rect: [450, 50, 490, 70], arrive: [470, 80], to: 'portal_cave_garden', label: '', kind: 'door', shut: true, secret: true, note: 'The hole behind the dark roots in the garden\'s north wall, between the old tree and the pond.' },
+    { id: 'portal_cave_garden', room: P + 'banned_cave', rect: [450, 30, 490, 50], arrive: [470, 0], to: 'portal_garden_cave', label: 'GRAFT\'S GARDEN', kind: 'door', secret: true, note: 'The way back out, at the foot of the neck.' });
   decor.push({ id: P + 'arena_door', room: P + 'west_entrance', kind: 'portal_door', a: [10, 290], b: [10, 330], colour: '#c08aff', culvert: true, portal: 'portal_underground_arena' },
     { id: P + 'subway_door', room: P + 'subway_exit', kind: 'portal_door', a: [400, 1190], b: [440, 1190], colour: '#ffcc33', portal: 'portal_underground_subway' });
+  connections.push({ id: 'conn_garden_cave', rooms: [P + 'nw_wing', P + 'banned_cave'], portal: 'portal_garden_cave' });
   connections.push({ id: 'conn_underground_arena', rooms: ['arena', P + 'west_entrance'], portal: 'portal_underground_arena' }, { id: 'conn_underground_subway', rooms: [P + 'subway_exit', 'subway_platform'], portal: 'portal_underground_subway' });
   // NO WATER CONTROLS (the owner, 2026-12-07: "only have it to where you change the water level [during] a scripted fight"): the switches and the drain's valve are scenery; the water
   // changes only by the FLOOD story (docs/FACILITY-CIRCUIT.md §0, not built). The water controls of 2026-12-07's first build (a Technomancer's mech charge a change) are gone.

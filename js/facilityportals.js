@@ -19,7 +19,7 @@ function facilityPortalsStart(F) {
         const cx = (p.rect[0] + p.rect[2]) / 2, cy = (p.rect[1] + p.rect[3]) / 2;
         let a = _fpNearestCell(p.arrive[0], p.arrive[1]); const rm = a ? facilityRoomAt(a[0], a[1], F) : null;
         if (!rm || rm.id !== p.room) a = _fpNearestCell(cx, cy) || [Math.round(cx), Math.round(cy)];
-        _fp.portals.push({ id: p.id, room: p.room, to: p.to, label: p.label, kind: p.kind, rect: p.rect.slice(), x: cx, y: cy, ax: a[0], ay: a[1], up: p.kind === "stairs_up", well: !!p.well, shut: !!p.shut, rubble: p.rubble || null, needs: p.needs || null });
+        _fp.portals.push({ id: p.id, room: p.room, to: p.to, label: p.label, kind: p.kind, rect: p.rect.slice(), x: cx, y: cy, ax: a[0], ay: a[1], up: p.kind === "stairs_up", well: !!p.well, shut: !!p.shut, rubble: p.rubble || null, needs: p.needs || null, secret: !!p.secret });
     }
 }
 // A SHUT doorway (`shut` in the map: the Sewers' drain pipe's ledge end, the owner, 2026-11-07: "Pipe shortcut"): a grate that opens only from inside. Nobody goes in at it until someone has come out of it;
@@ -133,6 +133,7 @@ function facilityDrawPortals() {
         const shown = [];   // (two doorways side by side, the arena culvert and the drain pipe's ledge end: only the nearer one's name, so the two tags do not overlap)
         for (const p of _fp.portals.slice().sort((a, b) => Math.hypot(a.x - player.visualX, a.y - player.visualY) - Math.hypot(b.x - player.visualX, b.y - player.visualY))) {
             const d = Math.hypot(p.x - player.visualX, p.y - player.visualY); if (d > 9 || (typeof invPanelOpen !== "undefined" && invPanelOpen)) continue;
+            if (p.secret && !p.label) continue;   // (THE BANNED CAVE's hole: nothing on the screen names it, docs/SECRET-ROOMS.md)
             if (p.rubble && facilityPortalShut(p)) continue;   // (rubble not drilled yet: the rubble's own tag says what it is)
             if (typeof view3dHides === "function" && view3dHides(p.x, p.y, 1.2)) continue;   // (THE LOW CAMERA: a door's tag not over a wall that hides its doorway, js/view3d.js)
             if (shown.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 3.5)) continue; shown.push(p);

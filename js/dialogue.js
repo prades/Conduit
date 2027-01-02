@@ -130,7 +130,7 @@ function dialogueTick() {
     if (dialoguePaused()) return;
     if (!_dlgCur) { if (!_dlgQueue.length) return; _dlgCur = _dlgQueue.shift(); }
     const L = _dlgCur; _dlgFlow(L, _dlgChars(dialoguePlace().w)); const len = _dlgPageLen(L);
-    if (L.shown < len) { L.shown = Math.min(len, L.shown + DIALOGUE.cps); L.t = 0; return; }
+    if (L.shown < len) { L.shown = Math.min(len, L.shown + (L.who && L.who.cps || DIALOGUE.cps)); L.t = 0; return; }
     L.t++;
     if (L.page + 1 >= _dlgPages(L) && (L.hold || L.choices)) return;   // (a held line, or a choice to make: it waits for its sayer, or for the buttons)
     if (L.t >= (L.life || DIALOGUE.dwell + DIALOGUE.perChar * len)) _dlgTurn();   // (a SHORT line, opts.life: its typed page stays that many frames: a robot's challenge in a card battle, js/circuit.js _ciTalk)
@@ -165,6 +165,7 @@ function _dlgPortrait(L, cx, cy, s, f) {
         if (img) { ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.37, s * 0.24, s * 0.09, 0, 0, Math.PI * 2); ctx.fill(); _hdBlit(ctx, img, HD_BOX.player, typeof hdCol === "function" ? hdCol(false, f) : 0, typeof hdRow === "function" ? hdRow(1, 1) : 0, cx, cy + s * 0.37, s * 0.0061); return; }
     }
     if (who === "sidequest" && typeof sqPortrait === "function") { sqPortrait(cx, cy, s, f); return; }
+    if (who && who.crack && typeof cavePicture === "function" && cavePicture(cx, cy, s)) return;   // THE DARK CRYSTAL in the banned cave (js/bannedcave.js)
     if (who && typeof who === "object" && who.isRobot) { const cv = _dlgRobotPic(L.col, who.id); if (cv) { ctx.drawImage(cv, cx - s * 0.46, cy - s * 0.5, s * 0.92, s * 0.92); return; } }
     if (who && typeof who === "object" && !who.isRobot && typeof _ccThumb === "function" && typeof document !== "undefined" && document.createElement) {
         const ready = !(who.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[who.evolved] && typeof _evoImg === "function" && !_evoImg(EVOLUTIONS[who.evolved]));   // (its sheet still loading: drawn again next frame, then kept)
@@ -294,7 +295,8 @@ function dialogueDraw() {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     // THE BOX: its corners cut, washed in the speaker's colour at the left, its rim in that colour
     const glass = _dlgGlass(), pane = glass ? _dlgGlassPane(w, h, L.col) : null;
-    if (pane) ctx.drawImage(pane, x - pane._m, y - pane._m, w + pane._m * 2, h + pane._m * 2);
+    const crack = pane && L.who && L.who.crack && typeof caveWords === "function";   // (the dark crystal's own way of talking: its pane cracked, its letters broken up, js/bannedcave.js)
+    if (pane) { ctx.drawImage(pane, x - pane._m, y - pane._m, w + pane._m * 2, h + pane._m * 2); if (crack) cavePane(x, y, w, h); }
     else { const gr = ctx.createLinearGradient(x, 0, x + w * 0.6, 0); gr.addColorStop(0, _dlgMix(L.col, 0.24)); gr.addColorStop(1, "rgba(7,11,24,0.96)"); _dlgPath(x, y, w, h, 14); ctx.fillStyle = "rgba(7,11,24,0.96)"; ctx.fill(); ctx.fillStyle = gr; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = L.col; ctx.stroke(); }
     // THE BIG PORTRAIT: out of the box's top at its left, in a glow of the speaker's colour
     const S = Math.round(h * DIALOGUE.big), pcx = x + 8 + ps / 2, pcy = y + h - S / 2 - 2;
@@ -309,7 +311,7 @@ function dialogueDraw() {
       ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillStyle = "#05070f"; ctx.font = "italic 900 15px " + (typeof UI_FONT !== "undefined" ? UI_FONT : "sans-serif"); ctx.fillText(L.name, tx + 2, ty + th / 2 + 1);
       if (L.sub) { ctx.font = (typeof uiMono === "function" ? uiMono(10) : "10px monospace"); ctx.globalAlpha = 0.75; ctx.fillText(L.sub, tx + 2 + nw + 10, ty + th / 2 + 1); ctx.globalAlpha = 1; } }
     let n = 0, yy = y + pad + 24;
-    for (const ln of pg) { if (n >= L.shown) break; const part = L.shown - n >= ln.length ? ln : ln.slice(0, L.shown - n); n += ln.length; if (pane) _dlgGlassWords(part, ln, tx, yy, tw); else uiCaption(part, tx, yy, "#e8f0ff", "left", DIALOGUE.size); yy += DIALOGUE.lineH; }
+    for (const ln of pg) { if (n >= L.shown) break; const part = L.shown - n >= ln.length ? ln : ln.slice(0, L.shown - n); n += ln.length; if (crack) caveWords(part, ln, tx, yy, tw); else if (pane) _dlgGlassWords(part, ln, tx, yy, tw); else uiCaption(part, tx, yy, "#e8f0ff", "left", DIALOGUE.size); yy += DIALOGUE.lineH; }
     if (typed && !choices && (!last || !L.hold || L.onTap) && Math.floor(f / DIALOGUE.cursor) % 2 === 0) {   // the ▼: a tap turns the page, lets the line go, or (a held line with a NEXT) asks its sayer
         ctx.fillStyle = L.col; const cx = x + w - 24, cy = y + h - 15; ctx.beginPath(); ctx.moveTo(cx - 6, cy - 4); ctx.lineTo(cx + 6, cy - 4); ctx.lineTo(cx, cy + 4); ctx.closePath(); ctx.fill();
     }

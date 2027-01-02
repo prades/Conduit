@@ -99,6 +99,11 @@ const SHAPES = [
   // planter (graft_planter) stands between the steps and the corner, where the walkway's own flight runs, whose height the garden's floor does not share.
   // (It was [[23.6, 4], [25.2, 2.5], [32.6, 2.5], [34.2, 4], [34.2, 5.4], [34.9, 5.9], [34.9, 7.9], [34.4, 9.6], [34.4, 13], [31, 13], [31, 11], [29.5, 11], [29.5, 11.5], [28.5, 11.5], [28.5, 12.6], [26.5, 12.6], [26.5, 11.5], [25, 11.5], [23.6, 11]] at lvl 3.)
   { id: 'nw_wing', lvl: 0, kind: 'floor', p: [[19.5, 4.5], [21.5, 2.5], [35.5, 2.5], [35.5, 13.5], [19.5, 13.5]] },
+  // THE BANNED CAVE (docs/SECRET-ROOMS.md §4; the owner, 2027-01-02: "It needs to be a cave filled with monitors that are glitching out", "Within grafts area", "Add the cave walls from the arena dark slate", "Too
+  // symmetrical", "No that looks like you can't even walk in there.."): in by a hole in the garden's north wall, between the old tree and the pond. It stands far off in the map (off, tiles), so nothing of it is seen
+  // over the garden's wall; the hole and the neck's foot are a pair of portals (tools/sewerdungeon.js). A neck of rock two tiles wide, then an open floor that runs off to the right. rock: its walls are the arena's
+  // stacked rock, which stands only on straight edges, so its outline goes in steps. Dressed by view3d/bannedcave.js. Its shape and size are the agent's, provisional.
+  { id: 'banned_cave', lvl: 0, kind: 'floor', rock: true, off: [0, -100], p: [[22.5, 2.5], [22.5, -0.5], [20.5, -0.5], [20.5, -1.5], [18.5, -1.5], [18.5, -3.5], [17.5, -3.5], [17.5, -7.5], [18.5, -7.5], [18.5, -9.5], [20.5, -9.5], [20.5, -10.5], [24.5, -10.5], [24.5, -9.5], [26.5, -9.5], [26.5, -11.5], [30.5, -11.5], [30.5, -10.5], [32.5, -10.5], [32.5, -8.5], [33.5, -8.5], [33.5, -4.5], [32.5, -4.5], [32.5, -3.5], [30.5, -3.5], [30.5, -1.5], [27.5, -1.5], [27.5, -0.5], [24.5, -0.5], [24.5, 2.5]] },
   { id: 'west_cell', lvl: -1, kind: 'floor', p: [[2.5, 25.4], [3.5, 24.4], [11.5, 24.4], [11.5, 30.5], [14, 30.5], [14, 33], [9, 33], [9, 26.5], [3.5, 26.5], [2.5, 26]] },   // (its passage to the West Hall one width, 2.5 tiles, square-cornered: as traced it was too thin to walk)
   { id: 'hall_stair', lvl: 2, kind: 'walk', p: [[14.5, 24.4], [16.5, 24.4], [16.5, 29.5], [14.5, 29.5]] },
   { id: 'west_hall', lvl: -1, kind: 'floor', p: [[14, 30.5], [15, 29.5], [27, 29.5], [27.5, 30], [27.5, 34], [26, 35.5], [15, 35.5], [14, 34.5]] },
@@ -181,6 +186,13 @@ const VALVES = [   // (THE KIT'S PIECES, placed: the owner, 2026-11-22, of the f
   { id: 'graft_bed_w', room: 'nw_wing', kind: 'graft_bed', r: [19.5, 7.5, 20.5, 10.5], note: 'a planting bed under grow lights, at the west wall' },
   { id: 'graft_bed_c', room: 'nw_wing', kind: 'graft_bed', r: [25.5, 8.5, 28.5, 9.5], note: 'a planting bed in the middle, before the steps' },
   { id: 'graft_bed_e', room: 'nw_wing', kind: 'graft_bed', r: [31.5, 6.5, 32.5, 9.5], note: 'a planting bed on the open side' },
+  // THE BANNED CAVE's pieces (docs/SECRET-ROOMS.md §4): what stands in it and is walked round; all drawn by view3d/bannedcave.js. Lopsided, with open floor between them. Where each stands is the agent's, provisional.
+  { id: 'cave_crystal', room: 'banned_cave', kind: 'cave_crystal', r: [18.5, -8.5, 21.5, -5.5], note: 'the dark cluster crystal, grown up through the floor; it speaks' },
+  { id: 'cave_heap_n', room: 'banned_cave', kind: 'cave_heap', r: [26.5, -11.5, 29.5, -10.5], note: 'dead monitors heaped against the back wall' },
+  { id: 'cave_heap_e', room: 'banned_cave', kind: 'cave_heap', r: [31.5, -7.5, 33.5, -5.5], note: 'a big dead monitor on its side and two small ones' },
+  { id: 'cave_heap_w', room: 'banned_cave', kind: 'cave_heap', r: [18.5, -3.5, 20.5, -2.5], note: 'dead monitors by the way in' },
+  { id: 'cave_heap_m', room: 'banned_cave', kind: 'cave_heap', r: [24.5, -6.5, 25.5, -5.5], note: 'a dead monitor out on the floor' },
+  { id: 'cave_heap_s', room: 'banned_cave', kind: 'cave_heap', r: [29.5, -4.5, 30.5, -3.5], note: 'a smashed monitor on its back' },
   { id: 'floor_drain_1', room: 'drain_pool', kind: 'floor_drain', r: [71.5, 29.5, 72.5, 30.5], note: 'a floor drain in the pool\'s bed' },
   { id: 'floor_drain_2', room: 'drain_pool', kind: 'floor_drain', r: [74.5, 32.5, 75.5, 33.5], note: 'a floor drain in the pool\'s bed' },
   // THE CASINO'S SCENERY (the owner, 2026-12-12: "a roulette table and maybe some slot machines on the wall", its owner JACKPOT "a slot machine himself", interviewed: "Bolted in place" behind his

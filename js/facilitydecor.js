@@ -982,6 +982,10 @@ function _fpDecorProp(it) {
     } else if (k === "crate") {   // a wooden crate with slats, stencilled
         _fpPrism(it, 34, "#9a7a4a", "#6a5030", "#54401f", "rgba(255,230,160,0.3)"); if (it.sy) { _fpFaceY(it, 0.0, 1.0, 14, 16, "rgba(40,24,10,0.6)", null); _fpFaceY(it, 0.0, 1.0, 26, 28, "rgba(40,24,10,0.6)", null); _fpFaceY(it, 0.06, 0.94, 3, 5, "rgba(40,24,10,0.45)", null); } if (it.sx) { _fpFaceX(it, 0.0, 1.0, 14, 16, "rgba(40,24,10,0.5)", null); }
         if (seed % 3 === 0 && it.sy) _fpFaceY(it, 0.3, 0.7, 14, 24, "rgba(255,210,26,0.65)", null);   // a hazard label
+    } else if (k === "cave_crystal") {   // THE BANNED CAVE's dark cluster, a plain stand-in for a device the 3D view fails on (the real one: view3d/bannedcave.js)
+        _fpPrism(it, 74, "#26124c", "#140a26", "#0a0613", "rgba(143,77,255,0.7)");
+    } else if (k === "cave_heap") {   // ... and its dead monitors: a dark box, a red power light
+        _fpPrism(it, 26, "#4a525c", "#2c323a", "#1c2128", "rgba(255,255,255,0.14)"); if (it.sy) { _fpFaceY(it, 0.14, 0.86, 7, 22, "#07090c", null); _fpFaceY(it, 0.8, 0.88, 2, 5, "#ff3a2a", null); }
     } else if (k === "crate_stack") {   // two crates high
         _fpPrism(it, 64, "#8a6a40", "#5e4628", "#4a361c", "rgba(255,230,160,0.3)"); if (it.sy) { for (const z of [30, 32]) _fpFaceY(it, 0, 1, z, z + 2, "rgba(30,18,8,0.7)", null); _fpFaceY(it, 0, 1, 14, 16, "rgba(40,24,10,0.55)", null); _fpFaceY(it, 0, 1, 46, 48, "rgba(40,24,10,0.55)", null); }
     } else if (k === "barrel") {   // an oil drum: ribs, a coloured band, a rusty lid

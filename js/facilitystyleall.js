@@ -31,6 +31,7 @@ const FP_ROOM_STYLE = {
     subway_platform:     { acc: "#ffcc33",     wain: "#2c3632", fa: "#565b57", fb: "#4c514d", dark: true, damp: true, wallLit: "#7f8a83", wallDark: "#5c655f", cap: "#353c37" },   // THE SUBWAY (build 2026-11-15c): old tile gone grey, damp, the platform's yellow edge (the agent's, provisional)
     subway_tracks:       { acc: "#ff3b30",     wain: "#1c1d1c", fa: "#2b2926", fb: "#252320", dark: true, damp: true, wallLit: "#3a3a37", wallDark: "#2a2a28", cap: "#1f1f1d" },   //   its track bed: sooty concrete, red signals
     sewers:              { acc: "#46d62e",     wain: "#1a201f", fa: "#2b3230", fb: "#262c2a", dark: true, damp: true, wallLit: "#363d3b", wallDark: "#2a302e", cap: "#222826", refit: true },   // DAMP: wet concrete, a slick sheen and moss in the cracks, stains down the walls (the look only; the Nest's, since the tunnel's REFIT: js/facilitysewers.js, build 2026-11-15g)
+    sd_banned_cave:      { acc: "#ff3a2a",     wain: "#2c323c", fa: "#39414d", fb: "#2e353f", dark: true },   // THE BANNED CAVE (docs/SECRET-ROOMS.md §4; the owner, 2027-01-02: "Add the cave walls from the arena dark slate"): the arena's rock, its strata in dark slate (the colours the agent's, provisional)
 };
 
 function _fpRoomStyle(id) { return FP_ROOM_STYLE[id] || FP_ROOM_STYLE.crystal_chamber; }

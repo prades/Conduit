@@ -37,7 +37,7 @@ Two hidden rooms, one behind the Arena's rock wall and one behind overgrowth in 
 
 ## 4. The Underground's room: the banned vault (METAL opens it)
 - **Inside: the banned vault**: where the Crystal locked up the cards it hated because they make battles dull or unfair. Steel shelves, BANNED stamps, warning labels. (Passed over: the spare robot room; the scary drawings.)
-- **The way in: "dark roots"**: black, glassy roots grown down from the dark crystal in the Arena above, so whoever finds one room starts to wonder about the other. (Passed over: wild vines; a pink BLOSSOM thicket.)
+- **The way in** (*the dark roots superseded the same day, below*)**: "dark roots"**: black, glassy roots grown down from the dark crystal in the Arena above, so whoever finds one room starts to wonder about the other. (Passed over: wild vines; a pink BLOSSOM thicket.)
 - **The prize: "a new banned card, pick 1 of 3"**: three brand new banned cards on the shelf, wildly unfair on purpose, playable in the Underground only; you take one and the door locks. Each drafted for the owner first. (Passed over: one card for everyone; an unban stamp; LIGHT energy here too.)
 
 - **Drafts shown 2027-01-02, for the owner (Proposed, nothing built):** the roots, the same cut by SILVERHOOD, and the room (`../design/secret-rooms/vault-room-draft.jpg`; `vault-draft.js`, `render-vault.js`); where: west of Southwest Storage, beside SIR SALVAGE and under the Arena's west wall (`vault-map-draft.jpg`); four cards to pick three from, each a TEAM card by OFFBRAND paid by any energy in the hand (`vault-cards-draft.jpg`, their 3D pictures `vault-goods.js`): **COMMERCIAL BREAK** (4: this round the enemy does nothing), **RERUN** (3: this round every attack of your followers happens twice), **SKIP TO THE END** (1: this round one follower's Ultimate is ready and free), **PLOT ARMOR** (2: for 3 rounds one follower cannot be knocked out, it keeps 1 health).
@@ -56,7 +56,18 @@ Two hidden rooms, one behind the Arena's rock wall and one behind overgrowth in 
   - **GRAFT never mentions it** (passed over: one odd line; only after it is opened).
 - **Drawn again, to approve (Proposed, nothing built):** one landslide of monitors with a giant one half sunk, the cards at odd spots, every dark root in through one break in the wall and run into the backs of the screens it talks through (`../design/secret-rooms/slate-cave-draft.jpg`; `cave-draft.js`, `render-cave.js`, `cave-sound.js`); the roots under the ivy (`roots-hidden-draft.jpg`). What it says there, WHO TURNED US OFF and TAKE ONE, a word a screen, and its broken buzz of a voice are the agent's drafts.
 
+- **The owner's answers to that (2027-01-02, by question box; Decided):**
+  - **The cave: "No that looks like you can't even walk in there..".** *Supersedes the landslide of monitors:* the cave is a real room with open floor, walked in the game.
+  - **What the dark crystal says: "Nothing. It talks in the text box. Crackled so you ok now it's possessed, and the crystal is a cluster crystal"** ("so you know it's possessed", the agent's reading). *Supersedes its words on the screens* (WHO TURNED US OFF, TAKE ONE): the screens say nothing, they only flicker; it speaks in the game's own text box, its letters crackling, its picture a dark cluster crystal.
+  - **After you take a card: "Nothing, all goes dark"** (passed over: it says LOOK UP; it says REMEMBER US).
+  - **Its voice: "Static only"** (passed over: the broken buzz as drafted; deeper and slower). *The buzz is superseded.*
+- **The owner, looking in while the walkable cave was being built (2027-01-02; Decided):** of the three cards standing about the floor, "The cards are the band cards there they don't need to be giant fucking posters", then **"They don't even need to be seen"**: **no card stands in the cave.** And **"the monitors can be like completely turned on their side and turned around"**: they lie on their sides, upside down, on their faces and backs, some with their backs to you.
+- **No roots, and no long cables (the owner, 2027-01-02, of the walkable cave; Decided): "I don't like those long strands tentacles or plant vines that are growing out. Let's just remove that concept and find another way to bury this."** *Supersedes the dark roots, in the cave and over the way in, and the overgrowth METAL was to cut through.* In the cave the crystal is now buried: it stands up out of a heap of broken slate and dead monitors; the cut cables are short and lie where they fell.
+- **What buries the hole in GRAFT's garden instead: three drafts, to approve (Proposed):** **A, old scrap** the soil has taken back (sheet metal, pipes, a cog); **B, a rusted steel plate** bolted over it, one corner prised up; **C, caved in**, its own steel bars bent across the gap. Each is metal, so that DEADWEIGHT's roll, SILVERHOOD's one cut and ACCELERATOR BUG's snip (§5) fit it as they stand. (`../design/secret-rooms/bury-drafts.js`, `render-bury.js`, `bury-drafts.jpg`.)
+- **The cave as a room (in progress, on the branch `claude/friendly-thompson-w581x0`; nothing of it on main):** its own inside, `sd_banned_cave`, drawn a hundred tiles off the map, where nothing gives it away, and joined to the garden by a doorway of the map's own kind (`portal_garden_cave`, kept shut and never named until it is opened): you step into the hole, the picture goes dark a moment, you are in the cave. Its plan `../design/sewer-dungeon/trace.js` (`banned_cave`), its look `../view3d/bannedcave.js`.
+
 ## 5. How each creature gets in
+*(Since 2027-01-02 there are no roots: read "what is over the hole", §4, for "the roots" below.)*
 It costs nothing: with one of the three in your squad, **tap the crack (or the roots)** and it walks over and does it. (Passed over: 1 ROCK energy card; a level it must reach. Asked of ROCK; *read for METAL the same, the agent's.*)
 
 | Creature | The owner's pick | Passed over |
@@ -69,7 +80,7 @@ It costs nothing: with one of the three in your squad, **tap the crack (or the r
 | **ACCELERATOR BUG** | **snips**: backs up to the roots and cuts them one by one with its tail prongs, like sparking scissors | a hundred tiny cuts; shocks them |
 
 ## 6. Open
-1. **The vault:** the three banned cards (drafts for the owner), its look, and where in the Underground its roots grow.
+1. **The vault:** the cave's look as a room to walk, the dark crystal's lines in the text box, and how the three cards are offered (none of them stands in the cave).
 2. The boss's look, name, attacks and any trick of its own; what it plays by (`FACILITY-CIRCUIT.md` §4).
 3. LIGHT's three creatures: how they are designed, then an interview each; LIGHT's energy card, ward, status and way of earning energy.
 4. Whether FLUX still turns into LIGHT by conversion as well.

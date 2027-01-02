@@ -40400,6 +40400,462 @@ function graftDress(w) {
 }
 function graftRoomTick(B, f) { B.scr[0].t.offset.x = (f / 620) % 1; B.scr[1].t.offset.x = (0.3 + f / 410) % 1; const c = f % 690; B.scr[1].m.color.setScalar(c < 5 || (c > 11 && c < 14) ? 0.35 : 1); B.glint.offset.set((f / 1900) % 1, Math.sin(f / 170) * 0.05); B.fall.offset.x = 1 - (f / 60) % 1; }
 ;
+/* view3d/bannedcave.js */
+const CAVE_ROOM = 'sd_banned_cave';
+function bannedCluster(T) {
+    const cx = 0, cz = 0, g = new T.Group(), lin = h => new T.Color(h).convertSRGBToLinear(), TAU = Math.PI * 2, V = (x, y, z) => new T.Vector3(x, y, z), hs = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }, CRY = new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.22, metalness: 0.15 }), EDGE = new T.MeshBasicMaterial({ color: lin('#8f4dff').multiplyScalar(1.1), toneMapped: false, transparent: true, opacity: 0.55, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }), DK = ['#050309', '#0a0613', '#140a26', '#26124c', '#4b2792'].map(lin), eP = [];
+    const point = (x, z, H, R, ax, az, seed) => {
+        const P = [], K = [], n = 6, d = V(Math.sin(ax), Math.cos(ax) * Math.cos(az), Math.sin(az)).normalize(), q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d), L = [[-0.25, 0.86], [0.18, 1], [0.72, 0.9], [1, 0]], ring = L.map(([t, r], i) => Array.from({ length: n }, (_, k) => { const a = (k + hs(seed, k) * 0.32) / n * TAU; return V(Math.cos(a) * R * r, t * H + (i === 2 ? (hs(k, seed) - 0.5) * H * 0.16 : 0), Math.sin(a) * R * r * (0.82 + hs(seed, 5) * 0.3)).applyQuaternion(q).add(V(x, 0, z)); }));
+        const col = (i, k) => { const c = [DK[0], DK[1], DK[2 + (hs(k, seed + 3) > 0.72 ? 1 : 0)], DK[3 + (hs(k, seed) > 0.5 ? 1 : 0)]][i]; return c; }, tri = (a, b, c, ca, cb, cc) => { for (const [p, k] of [[a, ca], [b, cb], [c, cc]]) {
+            P.push(p.x, p.y, p.z);
+            K.push(k.r, k.g, k.b);
+        } };
+        for (let i = 0; i < 3; i++)
+            for (let k = 0; k < n; k++) {
+                const m = (k + 1) % n, A = ring[i][k], B = ring[i][m], C = ring[i + 1][m], D = ring[i + 1][k];
+                tri(A, C, B, col(i, k), col(i + 1, k), col(i, k));
+                if (i < 2)
+                    tri(A, D, C, col(i, k), col(i + 1, k), col(i + 1, k));
+            }
+        for (let k = 0; k < n; k += 2)
+            for (const i of [1, 2]) {
+                const A = ring[i][k], B = ring[i + 1][k], s = B.clone().sub(A).cross(V(1, 1.2, 1)).normalize().multiplyScalar(0.016), o = A.clone().sub(V(x, A.y, z)).setY(0).normalize().multiplyScalar(0.012);
+                for (const p of [A.clone().add(s), A.clone().sub(s), B.clone().sub(s), A.clone().add(s), B.clone().sub(s), B.clone().add(s)]) {
+                    p.add(o);
+                    eP.push(p.x, p.y, p.z);
+                }
+            }
+        const ge = new T.BufferGeometry();
+        ge.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+        ge.setAttribute('color', new T.Float32BufferAttribute(K, 3));
+        ge.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2));
+        ge.computeVertexNormals();
+        const m = new T.Mesh(ge, CRY);
+        m.castShadow = true;
+        m.userData.caveLit = true;
+        g.add(m);
+    };
+    for (const p of [[0.0, -0.15, 3.1, 0.52, 0.06, -0.05], [0.62, -0.42, 2.25, 0.4, 0.42, -0.2], [-0.62, 0.05, 2.5, 0.42, -0.34, 0.06], [-0.2, -0.75, 1.9, 0.36, -0.1, -0.5], [0.35, 0.6, 1.75, 0.38, 0.22, 0.5], [-0.72, 0.72, 1.35, 0.3, -0.52, 0.5], [1.0, 0.25, 1.3, 0.3, 0.74, 0.22], [-1.05, -0.5, 1.45, 0.3, -0.72, -0.28], [0.95, 0.85, 0.85, 0.22, 0.7, 0.66], [-0.15, 1.15, 0.9, 0.24, -0.12, 0.86], [1.22, -0.55, 0.8, 0.2, 0.95, -0.3], [-1.2, 0.4, 0.75, 0.2, -1.0, 0.25], [0.5, -1.1, 0.95, 0.22, 0.4, -0.8]])
+        point(cx + p[0], cz + p[1], p[2], p[3], p[4], p[5], p[2] * 10 + p[0]);
+    const eg = new T.BufferGeometry();
+    eg.setAttribute('position', new T.Float32BufferAttribute(eP, 3));
+    return { g, edges: new T.Mesh(eg, EDGE), EDGE };
+}
+function caveDress(w) {
+    const rm = w.rooms[CAVE_ROOM];
+    if (!rm || !rm.rec)
+        return null;
+    const rec = rm.rec, PI = Math.PI, TAU = PI * 2, UHP = 73.48469228349533, low = Math.min(...rec.cells.map(c => c[2] || 0)), Y = low / UHP, X0 = rec.bb[0] - 17.5, Z0 = rec.bb[1] + 11.5;
+    const hs = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }, V = (x, y, z) => new T.Vector3(x, y, z), g = new T.Group(), mv = new T.Group();
+    g.position.set(X0, Y, Z0);
+    mv.position.copy(g.position);
+    mv.userData.dynamic = true;
+    rm.g.add(g);
+    rm.g.add(mv);
+    for (const p of Object.values(w.props || {}))
+        if (p && p.s && p.s.room === CAVE_ROOM && p.g)
+            p.g.visible = false;
+    const std = (hex, r, o) => { const m = new T.MeshStandardMaterial(Object.assign({ roughness: r == null ? 0.7 : r, metalness: 0 }, o)); m.color = lin(hex); return m; }, glow = (hex, k, o) => { const m = new T.MeshBasicMaterial(Object.assign({ toneMapped: false }, o)); m.color = lin(hex).multiplyScalar(k || 1); return m; };
+    const add = (p, m, x, y, z) => { if (x !== undefined)
+        m.position.set(x, y, z); m.castShadow = true; p.add(m); return m; }, soft = m => { m.userData.noInk = true; m.castShadow = false; return m; };
+    const SHELL = ['#5b6068', '#77736a', '#42464e', '#565b64', '#837d6c'].map(c => std(c, 0.75)), BEZ = std('#15181f', 0.6), GLASS = std('#0c1017', 0.25), HOLE = std('#050609', 1), SHARD = std('#26303c', 0.2), LED = glow('#ff3524', 1.7);
+    const crackT = canvasTex(128, 128, (c) => {
+        c.clearRect(0, 0, 128, 128);
+        c.lineCap = 'round';
+        for (let i = 0; i < 9; i++) {
+            let a = hs(i, 1) * TAU, x = 74, y = 50;
+            c.strokeStyle = 'rgba(190,206,226,' + (0.35 + hs(i, 2) * 0.4) + ')';
+            c.lineWidth = 1 + hs(i, 3) * 1.4;
+            c.beginPath();
+            c.moveTo(x, y);
+            for (let k = 0; k < 4; k++) {
+                a += (hs(i, k + 5) - 0.5) * 0.7;
+                x += Math.cos(a) * 22;
+                y += Math.sin(a) * 22;
+                c.lineTo(x, y);
+            }
+            c.stroke();
+        }
+        c.fillStyle = 'rgba(210,222,240,0.10)';
+        c.beginPath();
+        c.moveTo(6, 6);
+        c.lineTo(58, 6);
+        c.lineTo(20, 64);
+        c.lineTo(6, 64);
+        c.fill();
+    }, { repeat: false }), CRACK = new T.MeshBasicMaterial({ map: crackT, transparent: true, depthWrite: false, toneMapped: false });
+    const SNOW = canvasTex(256, 192, (c, a, b) => { const im = c.createImageData(a, b); let s = 7; for (let i = 0; i < a * b; i++) {
+        s = (s * 16807) % 2147483647;
+        const row = Math.floor(i / a), v = (s / 2147483647) * 190 * (0.45 + 0.55 * Math.abs(Math.sin(row * 0.11))) + (row % 41 < 5 ? 55 : 0);
+        im.data[i * 4] = v * 0.8;
+        im.data[i * 4 + 1] = v * 0.98;
+        im.data[i * 4 + 2] = Math.min(255, v * 1.15 + 12);
+        im.data[i * 4 + 3] = 255;
+    } c.putImageData(im, 0, 0); }, { repeat: true });
+    const haloT = canvasTex(64, 64, (c) => { const q = c.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(0.22, 'rgba(255,255,255,0.38)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, 64, 64); }, { repeat: false });
+    const halo = (hex, k) => new T.MeshBasicMaterial({ map: haloT, color: lin(hex).multiplyScalar(k), transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }), RED = [halo('#ff2c1a', 1.1), halo('#ff2c1a', 1.1)], POOL = halo('#ff2414', 0.42), BLUE = halo('#9fd0ff', 1);
+    const LEDS = [], SCREENS = [], lights = [];
+    const frontGeo = (a, b) => { const q = new T.PlaneGeometry(a, b, 6, 5), P = q.attributes.position; for (let i = 0; i < P.count; i++)
+        P.setZ(i, 0.05 * a * (1 - Math.pow(P.getX(i) / (a / 2), 2) * 0.5 - Math.pow(P.getY(i) / (b / 2), 2) * 0.5)); q.computeVertexNormals(); return q; };
+    const monitor = (x, z, y, yaw, pitch, roll, W, sh, how, flick) => {
+        const q = new T.Group(), H = W * 0.8, D = W * 0.8, m = SHELL[sh % 5];
+        q.rotation.order = 'YXZ';
+        q.rotation.set(pitch, yaw, roll);
+        q.position.set(x, 0, z);
+        g.add(q);
+        {
+            q.updateMatrix();
+            let lo = 9;
+            for (const a of [-W / 2, W / 2])
+                for (const b of [0, H])
+                    for (const c of [-D * 0.6, D * 0.2])
+                        lo = Math.min(lo, V(a, b, c).applyMatrix4(q.matrix).y);
+            q.position.y = y - lo;
+        }
+        add(q, cbox(W, H, D * 0.4, W * 0.05, m), 0, H / 2, 0);
+        add(q, cbox(W * 0.76, H * 0.74, D * 0.36, W * 0.05, m), 0, H * 0.5, -D * 0.34);
+        add(q, cbox(W * 0.42, H * 0.42, D * 0.2, W * 0.03, BEZ), 0, H * 0.5, -D * 0.58);
+        add(q, cbox(W * 0.88, H * 0.74, D * 0.05, W * 0.02, BEZ), 0, H * 0.56, D * 0.19);
+        for (let i = 0; i < 3; i++)
+            add(q, cbox(W * 0.05, W * 0.03, W * 0.03, 0.004, BEZ), -W * 0.34 + i * W * 0.09, H * 0.1, D * 0.21);
+        const zf = D * 0.22, gw = W * 0.78, gh = H * 0.62, gy = H * 0.57;
+        if (how) {
+            soft(add(q, new T.Mesh(new T.PlaneGeometry(gw, gh), HOLE), 0, gy, zf));
+            for (let i = 0; i < 9; i++) {
+                const a = i / 9 * TAU + hs(i, sh + W) * 0.4, r0 = 1, r1 = 0.42 + hs(i, sh * 3 + 2) * 0.3, e = t => V(Math.max(-1, Math.min(1, Math.cos(t) * 1.45)) * gw / 2, Math.max(-1, Math.min(1, Math.sin(t) * 1.45)) * gh / 2, 0), A = e(a - 0.3), B = e(a + 0.3), C = e(a).multiplyScalar(r1), ge = new T.BufferGeometry();
+                ge.setAttribute('position', new T.Float32BufferAttribute([A.x, A.y, 0, B.x, B.y, 0, C.x, C.y, 0.02], 3));
+                ge.computeVertexNormals();
+                ge.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2));
+                soft(add(q, new T.Mesh(ge, SHARD), 0, gy, zf + 0.012));
+            }
+        }
+        else {
+            soft(add(q, new T.Mesh(frontGeo(gw, gh), GLASS), 0, gy, zf));
+            const c = soft(add(q, new T.Mesh(frontGeo(gw, gh), CRACK), 0, gy, zf + 0.01));
+            c.renderOrder = 3;
+            if ((sh + Math.round(W * 10)) % 2)
+                c.scale.x = -1, c.material = CRACK2;
+        }
+        const lx = W * 0.36, ly = H * 0.1, lz = D * 0.215;
+        q.updateMatrixWorld(true);
+        const at = V(lx, ly, lz + 0.03).applyMatrix4(q.matrix), n = V(0, 0, 1).transformDirection(q.matrix), k = LEDS.length, ball = new T.Mesh(new T.SphereGeometry(Math.max(0.03, W * 0.034), 8, 6), LED.clone());
+        soft(ball);
+        ball.position.copy(at);
+        mv.add(ball);
+        const h = soft(new T.Mesh(new T.PlaneGeometry(W * 0.75, W * 0.75), RED[k % 2].clone()));
+        h.position.copy(at).addScaledVector(n, 0.05);
+        h.quaternion.setFromUnitVectors(V(0, 0, 1), n);
+        h.renderOrder = 6;
+        mv.add(h);
+        const fx = at.x + n.x * W * 0.45, fz = at.z + n.z * W * 0.45, pl = soft(new T.Mesh(new T.PlaneGeometry(W * 1.9, W * 1.9), POOL.clone()));
+        pl.rotation.x = -PI / 2;
+        pl.position.set(fx, 0.02 + k * 0.0006, fz);
+        pl.renderOrder = 4;
+        mv.add(pl);
+        LEDS.push({ ball, h, pl, c0: ball.material.color.clone(), h0: h.material.color.clone(), p0: pl.material.color.clone(), k });
+        lights.push([at.x + n.x * 0.4, at.y + 0.25, at.z + n.z * 0.4, 1.0, 0.16, 0.09, 1.5 + W]);
+        if (flick) {
+            const t = SNOW.clone();
+            t.needsUpdate = true;
+            t.repeat.set(0.5, 0.5);
+            const s = soft(new T.Mesh(frontGeo(gw * 0.97, gh * 0.97), new T.MeshBasicMaterial({ map: t, toneMapped: false })));
+            s.position.copy(V(0, gy, zf + 0.022).applyMatrix4(q.matrix));
+            s.quaternion.copy(q.quaternion);
+            s.visible = false;
+            mv.add(s);
+            const b = soft(new T.Mesh(new T.PlaneGeometry(W * 3, W * 3), BLUE.clone()));
+            b.material.opacity = 0.3;
+            b.rotation.x = -PI / 2;
+            b.position.set(s.position.x + n.x * W * 0.9, 0.03, s.position.z + n.z * W * 0.9);
+            b.renderOrder = 5;
+            b.visible = false;
+            mv.add(b);
+            SCREENS.push({ s, t, b, seed: SCREENS.length });
+        }
+        return q;
+    };
+    const CRACK2 = CRACK.clone();
+    CRACK2.side = T.DoubleSide;
+    const S = PI / 2, U = PI, F = PI / 2, B = -PI / 2;
+    for (const m of [
+        [27.2, -10.95, 0, 0.4, 0, S - 0.05, 1.25, 1, 0, 1], [28.65, -10.95, 0, 3.7, 0, 0.08, 0.95, 2, 0], [27.3, -10.95, 1.22, 0.95, 0.03, U + 0.08, 0.76, 0, 1], [28.8, -10.85, 0.76, 1.2, 0, -S + 0.14, 0.62, 4, 0, 1],
+        [32.55, -6.5, 0, 1.05, 0, S + 0.05, 1.6, 3, 0, 1], [31.95, -5.75, 0, 0.5, F - 0.12, 0.06, 0.74, 4, 0], [32.75, -6.6, 1.56, 4.1, 0.06, 0.1, 0.72, 2, 0],
+        [19.1, -3.05, 0, 1.1, 0, U + 0.05, 1.0, 4, 0, 1], [20.15, -2.95, 0, 0.5, 0, -S, 0.7, 2, 0],
+        [24.95, -6.05, 0, 0.35, 0, -S - 0.04, 0.95, 0, 0, 1], [30.0, -4.05, 0, 0.95, B + 0.1, 0.05, 0.95, 1, 1],
+        [22.4, -9.95, 0, 0.5, 0, S, 0.72, 3, 0, 1], [31.75, -9.6, 0, 3.5, 0, 0.16, 0.8, 1, 0], [30.0, -10.95, 0.3, 0.2, B + 0.1, 0.4, 0.7, 2, 0], [18.05, -4.55, 0, 1.4, 0, -S + 0.08, 0.72, 0, 1], [18.95, -9.0, 0, 0.9, 0.02, U - 0.1, 0.66, 1, 0], [32.9, -4.95, 0, 5.1, 0, -0.1, 0.6, 3, 0], [27.1, -0.95, 0, 2.5, F, 0, 0.62, 4, 0], [21.0, -0.95, 0, 0.3, 0, S, 0.6, 2, 0], [25.05, -9.05, 0, 3.9, 0, 0.12, 0.62, 4, 0]
+    ])
+        monitor(...m);
+    const SL = ['#39414d', '#2e353f', '#434c59'].map(c => std(c, 0.95, { flatShading: true }));
+    const rock = (x, z, a, b, c, ry, k, y) => { const q = new T.Mesh(new T.DodecahedronGeometry(0.5, 0), SL[k % 3]); q.scale.set(a, b, c); q.rotation.set(hs(x, z) * 0.5, ry, hs(z, x) * 0.5); return add(g, q, x, (y || 0) + b * 0.3, z); };
+    for (const r of [[21.9, -9.6, 0.5, 0.4, 0.42], [20.9, -10.1, 0.7, 0.55, 0.6], [26.1, -9.1, 0.42, 0.36, 0.46], [30.9, -10.95, 0.8, 0.6, 0.6], [33.05, -8.0, 0.6, 0.5, 0.5], [32.2, -3.95, 0.52, 0.36, 0.44], [18.9, -1.95, 0.62, 0.44, 0.5], [17.95, -7.1, 0.5, 0.5, 0.6], [30.05, -2.0, 0.6, 0.4, 0.5], [22.8, 0.6, 0.34, 0.26, 0.3], [24.2, -0.1, 0.4, 0.3, 0.36], [28.9, -7.4, 0.24, 0.16, 0.2], [23.4, -3.1, 0.2, 0.13, 0.18]])
+        rock(r[0], r[1], r[2], r[3], r[4], hs(r[0], r[1]) * 6, Math.floor(hs(r[1], 3) * 3));
+    {
+        const P = [], N = [];
+        for (const [cx, cz, n, far] of [[25.3, -5.4, 16, 0.9], [30.5, -3.2, 20, 1.0], [32.0, -5.0, 14, 0.8], [28.8, -10.1, 12, 0.7], [19.6, -2.2, 10, 0.7]])
+            for (let i = 0; i < n; i++) {
+                const a = hs(i, cx) * TAU, d = Math.sqrt(hs(i, cz)) * far, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, s = 0.04 + hs(i, 9 + cx) * 0.09, t = hs(i, 4) * TAU;
+                for (const k of [0, 2.2, 3.9]) {
+                    P.push(x + Math.cos(t + k) * s, 0.012 + (k === 0 ? 0.03 : 0), z - Math.sin(t + k) * s);
+                    N.push(0, 1, 0);
+                }
+            }
+        const ge = new T.BufferGeometry();
+        ge.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+        ge.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
+        ge.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2));
+        soft(add(g, new T.Mesh(ge, std('#7f93ad', 0.15, { side: T.DoubleSide }))));
+    }
+    const CAB = std('#14161b', 0.8), CU = std('#c27a3c', 0.4), ENDS = [];
+    const tube = (pts, r0, r1, m, seg, bumpy) => {
+        const C = new T.CatmullRomCurve3(pts.map(p => V(p[0], p[1], p[2]))), n = seg || pts.length * 7, ring = 6, F = C.computeFrenetFrames(n, false), P = [], N = [], I = [], U = [], v = V(0, 0, 0);
+        for (let i = 0; i <= n; i++) {
+            const t = i / n, c = C.getPointAt(t), R = (r0 + (r1 - r0) * t) * (bumpy ? 1 + 0.22 * Math.sin(i * 1.7 + r0 * 40) * bumpy : 1);
+            for (let k = 0; k <= ring; k++) {
+                const a = k / ring * TAU;
+                v.set(0, 0, 0).addScaledVector(F.normals[i], Math.cos(a)).addScaledVector(F.binormals[i], Math.sin(a));
+                P.push(c.x + v.x * R, c.y + v.y * R, c.z + v.z * R);
+                N.push(v.x, v.y, v.z);
+                U.push(t, k / ring);
+            }
+        }
+        for (let i = 0; i < n; i++)
+            for (let k = 0; k < ring; k++) {
+                const a = i * (ring + 1) + k, b = a + ring + 1;
+                I.push(a, a + 1, b, b, a + 1, b + 1);
+            }
+        const ge = new T.BufferGeometry();
+        ge.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+        ge.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
+        ge.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
+        ge.setIndex(I);
+        return add(g, new T.Mesh(ge, m));
+    };
+    const bolt = (p, d, s) => {
+        const P = [];
+        let a = p.clone();
+        const quad = (A, B, w) => { const u = B.clone().sub(A), side = u.clone().cross(V(1, 1.2, 1)).normalize().multiplyScalar(w); for (const q of [A.clone().add(side), A.clone().sub(side), B.clone().sub(side), A.clone().add(side), B.clone().sub(side), B.clone().add(side)])
+            P.push(q.x, q.y, q.z); };
+        for (let j = 0; j < 3; j++) {
+            a = p.clone();
+            const e = d.clone().multiplyScalar(0.5).add(V(hs(j, s) - 0.5, hs(j, s + 1) * 0.9 - 0.15, hs(j, s + 2) - 0.5).multiplyScalar(0.9));
+            for (let k = 1; k <= 4; k++) {
+                const b = p.clone().addScaledVector(e, k / 4).add(V(hs(k, s + j) - 0.5, hs(k, s + j + 7) - 0.5, hs(k, s + j + 3) - 0.5).multiplyScalar(0.16));
+                b.y = Math.max(0.03, b.y);
+                quad(a, b, 0.022 * (1 - k * 0.16));
+                a = b;
+            }
+        }
+        const ge = new T.BufferGeometry();
+        ge.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+        const m = soft(new T.Mesh(ge, BOLT));
+        m.visible = false;
+        m.renderOrder = 7;
+        mv.add(m);
+        return m;
+    }, BOLT = glow('#d8f0ff', 2.2, { side: T.DoubleSide });
+    const cable = (pts, r, zap) => {
+        tube(pts, r, r, CAB);
+        const e = V(...pts[pts.length - 1]), d = e.clone().sub(V(...pts[pts.length - 2])).normalize(), q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d);
+        for (let i = 0; i < 5; i++) {
+            const s = new T.Mesh(new T.CylinderGeometry(0.008, 0.01, 0.16, 4), CU), a = i / 5 * TAU;
+            s.position.copy(e).addScaledVector(d, 0.06).add(V(Math.cos(a) * r * 0.5, 0, Math.sin(a) * r * 0.5).applyQuaternion(q));
+            s.quaternion.copy(q).multiply(new T.Quaternion().setFromEuler(new T.Euler(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5)));
+            soft(s);
+            g.add(s);
+        }
+        if (!zap)
+            return;
+        const p = e.clone().addScaledVector(d, 0.12), vs = [0, 1, 2].map(k => bolt(p, d, 11 + ENDS.length * 5 + k * 3)), f = soft(new T.Mesh(new T.PlaneGeometry(2.6, 2.6), BLUE.clone()));
+        f.material.opacity = 0.55;
+        f.rotation.x = -PI / 2;
+        f.position.set(p.x, 0.035, p.z);
+        f.renderOrder = 5;
+        f.visible = false;
+        mv.add(f);
+        const c = soft(new T.Mesh(new T.PlaneGeometry(0.7, 0.7), BLUE.clone()));
+        c.rotation.set(-0.6, PI / 4, 0, 'YXZ');
+        c.position.copy(p);
+        c.renderOrder = 7;
+        c.visible = false;
+        mv.add(c);
+        ENDS.push({ vs, f, c });
+    };
+    const TOP = 2.35;
+    cable([[24.6, 0.3, -6.3], [24.3, 0.05, -6.05], [24.1, 0.04, -5.6], [24.35, 0.04, -5.25], [24.7, 0.1, -5.15]], 0.032, 1);
+    cable([[19.6, 0.25, -2.9], [20.0, 0.05, -2.45], [20.55, 0.04, -2.2], [21.0, 0.04, -2.5], [21.05, 0.1, -2.8]], 0.03, 1);
+    cable([[28.1, 0.4, -10.9], [28.1, 0.05, -10.3], [28.5, 0.04, -9.85], [29.1, 0.04, -9.8], [29.3, 0.1, -10.0]], 0.034, 1);
+    cable([[31.9, 0.4, -6.9], [31.3, 0.05, -6.9], [30.9, 0.04, -6.5], [31.1, 0.04, -6.05], [30.8, 0.1, -5.8]], 0.034, 1);
+    cable([[30.3, 0.2, -4.5], [30.1, 0.05, -4.9], [29.6, 0.04, -5.0], [29.3, 0.05, -4.8]], 0.028);
+    cable([[22.7, 0.2, -9.7], [22.95, 0.05, -9.3], [22.75, 0.04, -8.95], [22.4, 0.05, -8.95]], 0.028);
+    cable([[32.0, 0.25, -9.3], [31.7, 0.05, -8.9], [31.25, 0.04, -8.95], [31.1, 0.05, -9.25]], 0.03);
+    const cx = 20.0, cz = -7.0, CL = bannedCluster(T), EDGE = CL.EDGE, edges = soft(CL.edges);
+    for (const m of CL.g.children.slice()) {
+        m.position.set(cx, 0, cz);
+        g.add(m);
+    }
+    edges.position.set(cx, 0, cz);
+    edges.renderOrder = 5;
+    mv.add(edges);
+    const VIO = halo('#7a35ff', 0.34), vio = soft(new T.Mesh(new T.PlaneGeometry(8.5, 8.5), VIO));
+    vio.rotation.x = -PI / 2;
+    vio.position.set(cx, 0.016, cz);
+    vio.renderOrder = 3;
+    mv.add(vio);
+    for (let i = 0; i < 46; i++) {
+        const a = hs(i, 41) * TAU, u = Math.sqrt(hs(i, 42)), r = 0.5 + u * (1.65 + 0.45 * Math.sin(a * 2 + 0.7)), hi = Math.max(0, 1 - r / 2.3), k = 0.34 + hs(i, 43) * 0.5 * (0.55 + hi), x = cx + 0.1 + Math.cos(a) * r, z = cz + Math.sin(a) * r * 0.94;
+        if (z > cz + 0.5 && Math.abs(x - cx) < 0.75 && hs(i, 50) > 0.35)
+            continue;
+        if (i % 4 === 0)
+            rock(x, z, k * 1.1, k * 0.7, k, hs(i, 46) * 6, i, hi * 0.78 - 0.06);
+        else {
+            const q = add(g, cbox(k * 1.55, k * (0.34 + hs(i, 44) * 0.3), k * (0.8 + hs(i, 47) * 0.4), 0.05, SL[i % 3]), x, hi * 0.8 + k * 0.1, z);
+            q.rotation.set((hs(i, 48) - 0.5) * 1.1, hs(i, 46) * 6, (hs(i, 49) - 0.5) * 1.1);
+        }
+    }
+    monitor(cx + 1.5, cz + 0.75, 0.05, 0.9, 0.35, 0.9, 0.72, 2, 0, 1);
+    monitor(cx - 1.45, cz + 0.5, 0.1, 0.2, -0.5, -1.2, 0.62, 0, 1);
+    monitor(cx + 1.1, cz - 1.15, 0.5, 0.7, 0.2, 2.6, 0.7, 1, 0);
+    {
+        const ST = std('#7d8794', 0.4), DKS = std('#2a3038', 0.5), arm = new T.Group();
+        arm.position.set(cx + 1.05, 0.3, cz + 1.0);
+        arm.rotation.set(0.5, 0.75, -1.05, 'YXZ');
+        g.add(arm);
+        add(arm, new T.Mesh(new T.CylinderGeometry(0.09, 0.11, 0.5, 8), ST), 0, 0.2, 0);
+        add(arm, new T.Mesh(new T.SphereGeometry(0.12, 8, 6), DKS), 0, 0.47, 0);
+        const fo = new T.Group();
+        fo.position.y = 0.47;
+        fo.rotation.z = -0.7;
+        arm.add(fo);
+        add(fo, new T.Mesh(new T.CylinderGeometry(0.07, 0.085, 0.42, 8), ST), 0, 0.26, 0);
+        for (let i = 0; i < 3; i++) {
+            const f = add(fo, cbox(0.05, 0.2, 0.05, 0.012, DKS), (i - 1) * 0.075, 0.56, 0);
+            f.rotation.z = -(i - 1) * 0.35;
+            f.rotation.x = 0.3 * i;
+        }
+        const hd = new T.Group();
+        hd.position.set(cx - 0.55, 0.32, cz + 1.3);
+        hd.rotation.set(-0.35, 0.55, 0.35, 'YXZ');
+        g.add(hd);
+        add(hd, cbox(0.56, 0.42, 0.44, 0.09, ST), 0, 0, 0);
+        add(hd, cbox(0.46, 0.16, 0.06, 0.03, DKS), 0, 0.04, 0.22);
+        const ey = soft(add(hd, new T.Mesh(new T.PlaneGeometry(0.09, 0.05), glow('#5b2a22', 1)), 0.1, 0.04, 0.256));
+        ey.rotation.z = 0.3;
+        add(hd, new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.3, 5), DKS), -0.18, 0.3, 0).rotation.z = 0.5;
+    }
+    const WARM = soft(new T.Mesh(new T.PlaneGeometry(3.6, 4.4), halo('#ffd890', 0.55)));
+    WARM.rotation.x = -PI / 2;
+    WARM.position.set(23.5, 0.018, 1.9);
+    WARM.renderOrder = 3;
+    mv.add(WARM);
+    lights.push([23.5, 0.9, 2.2, 1.5, 1.15, 0.66, 3.6], [cx, 1.5, cz, 0.34, 0.16, 0.72, 6.0], [cx + 0.6, 0.5, cz + 1.2, 0.22, 0.1, 0.48, 3.2]);
+    const AMB = [0.30, 0.335, 0.42], n3 = new T.Matrix3(), p = V(0, 0, 0), n = V(0, 0, 0), vcs = new Map(), vc = m => { if (m.vertexColors)
+        return m; let q = vcs.get(m); if (!q) {
+        q = m.clone();
+        q.vertexColors = true;
+        vcs.set(m, q);
+    } return q; };
+    const bake = o => {
+        if (!o.isMesh || o.isInstancedMesh || o.userData.caveLit)
+            return;
+        const ms = [].concat(o.material);
+        if (ms.every(m => !m || m.isMeshBasicMaterial || m.isShaderMaterial))
+            return;
+        o.userData.caveLit = true;
+        o.updateMatrixWorld(true);
+        const ge = o.geometry.clone(), P = ge.attributes.position, N = ge.attributes.normal, C = ge.attributes.color, a = new Float32Array(P.count * 3);
+        n3.getNormalMatrix(o.matrixWorld);
+        for (let i = 0; i < P.count; i++) {
+            p.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
+            p.x -= X0;
+            p.y -= Y;
+            p.z -= Z0;
+            if (N)
+                n.fromBufferAttribute(N, i).applyMatrix3(n3).normalize();
+            else
+                n.set(0, 1, 0);
+            let r = AMB[0], gg = AMB[1], b = AMB[2];
+            for (const L of lights) {
+                const dx = L[0] - p.x, dy = L[1] - p.y, dz = L[2] - p.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                if (d >= L[6])
+                    continue;
+                const f = Math.pow(1 - d / L[6], 2) * (0.35 + 0.65 * Math.max(0, (dx * n.x + dy * n.y + dz * n.z) / (d || 1))) * 1.5;
+                r += L[3] * f;
+                gg += L[4] * f;
+                b += L[5] * f;
+            }
+            a[i * 3] = r * (C ? C.getX(i) : 1);
+            a[i * 3 + 1] = gg * (C ? C.getY(i) : 1);
+            a[i * 3 + 2] = b * (C ? C.getZ(i) : 1);
+        }
+        ge.setAttribute('color', new T.Float32BufferAttribute(a, 3));
+        o.geometry = ge;
+        o.material = Array.isArray(o.material) ? o.material.map(m => m && !m.isMeshBasicMaterial ? vc(m) : m) : vc(o.material);
+    };
+    w.g.updateMatrixWorld(true);
+    rm.g.traverse(bake);
+    const Gs = new Set();
+    if (w.band)
+        for (const b of w.band.values())
+            if (b.own === CAVE_ROOM && b.G)
+                Gs.add(b.G);
+    for (const G of Gs)
+        G.g.traverse(bake);
+    const St = w.stubs;
+    if (St && St.geometry.attributes.color && Array.isArray(St.material)) {
+        const C = St.geometry.attributes.color, P = St.geometry.attributes.position, bb = rec.bb, want = lin('#141920'), own = new Set();
+        for (const gr of St.geometry.groups) {
+            const m = St.material[gr.materialIndex];
+            if (!m || !m.color || m.vertexColors && !own.has(gr.materialIndex))
+                continue;
+            if (!own.has(gr.materialIndex)) {
+                own.add(gr.materialIndex);
+                const q = m.clone();
+                q.vertexColors = true;
+                St.material[gr.materialIndex] = q;
+            }
+            for (let i = gr.start; i < gr.start + gr.count; i++) {
+                const x = P.getX(i), z = P.getZ(i);
+                if (x > bb[0] - 3 && x < bb[2] + 3 && z > bb[1] - 3 && z < bb[3] + 3)
+                    C.setXYZ(i, want.r / Math.max(0.002, m.color.r), want.g / Math.max(0.002, m.color.g), want.b / Math.max(0.002, m.color.b));
+                else
+                    C.setXYZ(i, 1, 1, 1);
+            }
+        }
+        C.needsUpdate = true;
+    }
+    return (w.cave = { g, mv, LEDS, SCREENS, ENDS, EDGE, VIO, e0: EDGE.color.clone(), v0: VIO.color.clone(), mid: [X0 + 25.5, Z0 - 5.5], dark: false, was: null });
+}
+function caveTick(B, f, talk, off) {
+    const S = B.SCREENS, E = B.ENDS;
+    if (off !== B.was) {
+        B.was = off;
+        for (const l of B.LEDS)
+            l.ball.visible = l.h.visible = l.pl.visible = !off;
+    }
+    if (!off)
+        for (const l of B.LEDS) {
+            const k = l.k % 7 === 2 ? (f % 96 < 50 ? 1 : 0.08) : l.k % 7 === 5 ? 0.55 + 0.45 * Math.sin(f / 37 + l.k) : (f + l.k * 53) % 410 < 6 ? 0.2 : 1;
+            l.ball.material.color.copy(l.c0).multiplyScalar(0.2 + 0.8 * k);
+            l.h.material.color.copy(l.h0).multiplyScalar(k);
+            l.pl.material.color.copy(l.p0).multiplyScalar(k);
+        }
+    for (const s of S) {
+        const per = 330 + s.seed * 71, q = (f + s.seed * 137) % per, on = !off && ((q < 26 && q % 9 < 6) || (talk > 0 && (f * 7 + s.seed * 31) % 97 < 9));
+        s.s.visible = s.b.visible = on;
+        if (on)
+            s.t.offset.set(((f * 37 + s.seed * 11) % 64) / 128, ((f * 23) % 48) / 96);
+    }
+    for (let i = 0; i < E.length; i++) {
+        const e = E[i], per = 190 + i * 67, q = (f + i * 83) % per, on = !off && q < 15 && q % 5 < 4, v = on ? Math.floor(q / 5) % 3 : -1;
+        for (let k = 0; k < 3; k++)
+            e.vs[k].visible = k === v;
+        e.f.visible = e.c.visible = on;
+    }
+    const beat = off ? 0 : talk > 0 ? 0.75 + 0.55 * Math.abs(Math.sin(f / 4.3) * Math.sin(f / 7.1)) : 0.3 + 0.12 * Math.sin(f / 48);
+    B.EDGE.color.copy(B.e0).multiplyScalar(beat * 1.5);
+    B.VIO.color.copy(B.v0).multiplyScalar(off ? 0.12 : 0.55 + beat * 0.6);
+}
+;
 /* view3d/core.js */
 function view3dCore(opts) {
     const S = STYLES.lab, canvas = opts.canvas, state = opts.state || { ink: true, shadows: true, sharp: 1.5 };
@@ -40762,6 +41218,15 @@ function view3dCore(opts) {
                 world.graftError = String((e && e.stack) || e);
                 if (typeof console !== 'undefined')
                     console.error('GRAFT\'s garden: ' + world.graftError);
+            }
+        if (how && how.live && typeof caveDress === 'function')
+            try {
+                caveDress(world);
+            }
+            catch (e) {
+                world.caveError = String((e && e.stack) || e);
+                if (typeof console !== 'undefined')
+                    console.error('the banned cave: ' + world.caveError);
             }
         ctx.world = world;
         scene.add(world.g);
@@ -61133,6 +61598,8 @@ const GAMEVIEW = (function () {
         if (world.bodega.ace)
             tagInk(world.bodega.ace.mv);
     }
+    if (world.cave)
+        tagInk(world.cave.mv);
     if (world.graft)
         tagInk(world.graft.mv);
     {
@@ -63150,6 +63617,16 @@ const GAMEVIEW = (function () {
                 console.warn('the 3D view draws no graft: ' + ((e && e.message) || e));
         }
     }
+    function caveDraw(f0) { const W = world.cave; if (!W || bad.has('cave') || !GM.player || Math.hypot(GM.player.visualX - W.mid[0], GM.player.visualY - W.mid[1]) > 24)
+        return; try {
+        const s = typeof bannedCaveView === 'function' ? bannedCaveView() : null;
+        caveTick(W, f0, s ? s.talk : 0, !!(s && s.dark));
+    }
+    catch (e) {
+        bad.add('cave');
+        if (typeof console !== 'undefined' && console.warn)
+            console.warn('the 3D view draws no cave: ' + ((e && e.message) || e));
+    } }
     const BLAZE_SCALE = 1.05;
     let blazeTrail = null;
     const blazeFloor = (x, y) => GM.liftPx(x, y) / UPX;
@@ -63917,6 +64394,7 @@ const GAMEVIEW = (function () {
                     if (onWorld(r.x, r.y))
                         clinicBot(r);
             graftDraw(GM.graft, f0);
+            caveDraw(f0);
             blazeDraw(GM.blaze);
             blazePoster(GM.blazePoster);
             heSitters(f0);

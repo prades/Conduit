@@ -1,0 +1,9 @@
+// THE CAVE'S CRYSTAL for the text box (docs/SECRET-ROOMS.md §4): node render-crystal.js <out.png> [size]: the cluster of view3d/bannedcave.js (bannedCluster), from the front, on nothing. NODE_PATH=$(npm root -g)
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), ROOT = path.resolve(__dirname, '../..'), [OUT, N = '640'] = process.argv.slice(2);
+const src = fs.readFileSync(path.join(ROOT, 'view3d/bannedcave.js'), 'utf8'), a = src.indexOf('function bannedCluster('), fn = src.slice(a, src.indexOf('\n}\n', a) + 3);
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 800, height: 800 } }); p.on('pageerror', e => console.log('ERR', String(e).slice(0, 300)));
+  await p.setContent('<canvas id="c"></canvas>'); await p.addScriptTag({ path: path.join(ROOT, 'vendor/three.min.js') }); await p.addScriptTag({ content: fn });
+  const url = await p.evaluate(n => { const T = THREE, r = new T.WebGLRenderer({ canvas: document.getElementById('c'), alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(n, n); r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.NoToneMapping; const s = new T.Scene(), C = bannedCluster(T); s.add(C.g); C.EDGE.opacity = 0.95; s.add(C.edges);
+    const k = new T.DirectionalLight(0xd9c6ff, 3.4); k.position.set(3, 5, 6); s.add(k); const q = new T.DirectionalLight(0x7a4dff, 3.2); q.position.set(-6, 2, 1); s.add(q); const u = new T.PointLight(0xff3a2a, 2.2, 6); u.position.set(1.6, 0.2, 2.4); s.add(u); s.add(new T.AmbientLight(0x6a5aa8, 1.5));
+    const c = new T.PerspectiveCamera(28, 1, 0.1, 50); c.position.set(1.2, 2.5, 7.6); c.lookAt(0.02, 1.28, 0); r.render(s, c); return r.domElement.toDataURL('image/png'); }, +N);
+  fs.writeFileSync(OUT, Buffer.from(url.split(',')[1], 'base64')); await b.close(); })();

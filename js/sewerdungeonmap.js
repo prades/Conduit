@@ -42,6 +42,7 @@ const SEWER_DUNGEON_MAP = {
         {"id":"sd_west_walk_s3","label":"West Channel","level":50,"status":"placed","wall_material":"solid","interior":true,"sewer_dungeon":"walk","hex_tiles":true,"polygon":[[570,430],[710,430],[710,490],[570,490]],"edge_kinds":["deck_rail","wall","wall","wall"]},
         {"id":"sd_nw_gallery","label":"The Casino","level":53,"status":"placed","wall_material":"solid","interior":true,"sewer_dungeon":"floor","hex_tiles":true,"polygon":[[30,270],[30,130],[70,90],[290,90],[330,130],[330,270],[50,270]],"edge_kinds":["wall","wall","wall","wall","wall","wall","wall"]},
         {"id":"sd_nw_wing","label":"Graft's Garden","level":50,"status":"placed","wall_material":"solid","interior":true,"sewer_dungeon":"floor","hex_tiles":true,"polygon":[[390,90],[430,50],[710,50],[710,270],[570,270],[390,270]],"edge_kinds":["wall","wall","wall","wall","wall","wall"]},
+        {"id":"sd_banned_cave","label":"The Underground","level":50,"status":"placed","wall_material":"solid","interior":true,"sewer_dungeon":"floor","hex_tiles":true,"polygon":[[450,50],[450,-10],[410,-10],[410,-30],[370,-30],[370,-70],[350,-70],[350,-150],[370,-150],[370,-190],[410,-190],[410,-210],[490,-210],[490,-190],[530,-190],[530,-230],[610,-230],[610,-210],[650,-210],[650,-170],[670,-170],[670,-90],[650,-90],[650,-70],[610,-70],[610,-30],[550,-30],[550,-10],[490,-10],[490,50]],"edge_kinds":["rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock","rock"]},
         {"id":"sd_west_cell","label":"West Hall","level":49,"status":"placed","wall_material":"solid","interior":true,"sewer_dungeon":"floor","hex_tiles":true,"polygon":[[50,510],[70,490],[230,490],[230,610],[290,610],[290,670],[190,670],[190,530],[70,530],[50,530]],"edge_kinds":["wall","wall","wall","wall","wall","wall","wall","wall","wall","wall"]},
         {"id":"sd_hall_stair","label":"West Hall","level":52,"status":"placed","wall_material":"solid","interior":true,"sewer_dungeon":"walk","hex_tiles":true,"polygon":[[290,490],[330,490],[330,590],[310,590],[290,590]],"edge_kinds":["wall","wall","wall","wall","wall"]},
         {"id":"sd_west_hall","label":"West Hall","level":49,"status":"placed","wall_material":"solid","interior":true,"sewer_dungeon":"floor","hex_tiles":true,"polygon":[[290,610],[310,590],[330,590],[550,590],[550,610],[550,690],[530,710],[510,710],[470,710],[310,710],[290,690],[290,670]],"edge_kinds":["wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall"]},
@@ -96,6 +97,7 @@ const SEWER_DUNGEON_MAP = {
         {"id":"sd_west_walk_s3","under":"arena","offset":[-5000,5000]},
         {"id":"sd_nw_gallery","under":"arena","offset":[-5000,5000]},
         {"id":"sd_nw_wing","under":"arena","offset":[-5000,5000]},
+        {"id":"sd_banned_cave","under":"arena","offset":[-5000,3000]},
         {"id":"sd_west_cell","under":"arena","offset":[-5000,5000]},
         {"id":"sd_hall_stair","under":"arena","offset":[-5000,5000]},
         {"id":"sd_west_hall","under":"arena","offset":[-5000,5000]},
@@ -122,7 +124,9 @@ const SEWER_DUNGEON_MAP = {
     ],
     portals: [
         {"id":"portal_underground_arena","room":"sd_west_entrance","rect":[10,290,30,330],"arrive":[40,310],"to":"portal_arena_sewers","label":"ARENA","kind":"door","note":"The culvert back up to the arena, in the back wall of the West Entrance's alcove."},
-        {"id":"portal_underground_subway","room":"sd_subway_exit","rect":[400,1190,440,1210],"arrive":[420,1230],"to":"portal_subway_sewers","label":"SUBWAY","kind":"stairs_down","note":"The stairwell door down to the subway, in the Subway Exit's north wall."}
+        {"id":"portal_underground_subway","room":"sd_subway_exit","rect":[400,1190,440,1210],"arrive":[420,1230],"to":"portal_subway_sewers","label":"SUBWAY","kind":"stairs_down","note":"The stairwell door down to the subway, in the Subway Exit's north wall."},
+        {"id":"portal_garden_cave","room":"sd_nw_wing","rect":[450,50,490,70],"arrive":[470,80],"to":"portal_cave_garden","label":"","kind":"door","shut":true,"secret":true,"note":"The hole behind the dark roots in the garden's north wall, between the old tree and the pond."},
+        {"id":"portal_cave_garden","room":"sd_banned_cave","rect":[450,30,490,50],"arrive":[470,0],"to":"portal_garden_cave","label":"GRAFT'S GARDEN","kind":"door","secret":true,"note":"The way back out, at the foot of the neck."}
     ],
     openings: [
         {"id":"open_sd_bed_west_channel__west_channel2","a":[370,330],"b":[370,390],"rooms":["sd_west_channel","sd_west_channel2"],"door":null,"open":true,"position_status":"placed"},
@@ -261,6 +265,7 @@ const SEWER_DUNGEON_MAP = {
         {"id":"conn_sd_bridge_stone_e","rooms":["sd_central_walk_e","sd_central_channel"],"opening":"open_sd_bridge_stone_e","deck":"sd_bridge_stone"},
         {"id":"conn_sd_bridge_drums_n","rooms":["sd_central_walk_w","sd_west_channel3"],"opening":"open_sd_bridge_drums_n","deck":"sd_bridge_drums"},
         {"id":"conn_sd_bridge_drums_s","rooms":["sd_central_walk_w_s","sd_west_channel3"],"opening":"open_sd_bridge_drums_s","deck":"sd_bridge_drums"},
+        {"id":"conn_garden_cave","rooms":["sd_nw_wing","sd_banned_cave"],"portal":"portal_garden_cave"},
         {"id":"conn_underground_arena","rooms":["arena","sd_west_entrance"],"portal":"portal_underground_arena"},
         {"id":"conn_underground_subway","rooms":["sd_subway_exit","subway_platform"],"portal":"portal_underground_subway"}
     ],
@@ -323,6 +328,12 @@ const SEWER_DUNGEON_MAP = {
         {"id":"sd_graft_bed_w","room":"sd_nw_wing","shape":"rect","rect":[390,150,410,210],"status":"placed","kind":"graft_bed","note":"a planting bed under grow lights, at the west wall"},
         {"id":"sd_graft_bed_c","room":"sd_nw_wing","shape":"rect","rect":[510,170,570,190],"status":"placed","kind":"graft_bed","note":"a planting bed in the middle, before the steps"},
         {"id":"sd_graft_bed_e","room":"sd_nw_wing","shape":"rect","rect":[630,130,650,190],"status":"placed","kind":"graft_bed","note":"a planting bed on the open side"},
+        {"id":"sd_cave_crystal","room":"sd_banned_cave","shape":"rect","rect":[370,-170,430,-110],"status":"placed","kind":"cave_crystal","note":"the dark cluster crystal, grown up through the floor; it speaks"},
+        {"id":"sd_cave_heap_n","room":"sd_banned_cave","shape":"rect","rect":[530,-230,590,-210],"status":"placed","kind":"cave_heap","note":"dead monitors heaped against the back wall"},
+        {"id":"sd_cave_heap_e","room":"sd_banned_cave","shape":"rect","rect":[630,-150,670,-110],"status":"placed","kind":"cave_heap","note":"a big dead monitor on its side and two small ones"},
+        {"id":"sd_cave_heap_w","room":"sd_banned_cave","shape":"rect","rect":[370,-70,410,-50],"status":"placed","kind":"cave_heap","note":"dead monitors by the way in"},
+        {"id":"sd_cave_heap_m","room":"sd_banned_cave","shape":"rect","rect":[490,-130,510,-110],"status":"placed","kind":"cave_heap","note":"a dead monitor out on the floor"},
+        {"id":"sd_cave_heap_s","room":"sd_banned_cave","shape":"rect","rect":[590,-90,610,-70],"status":"placed","kind":"cave_heap","note":"a smashed monitor on its back"},
         {"id":"sd_floor_drain_1","room":"sd_drain_pool","shape":"rect","rect":[1430,590,1450,610],"status":"placed","kind":"floor_drain","note":"a floor drain in the pool's bed"},
         {"id":"sd_floor_drain_2","room":"sd_drain_pool","shape":"rect","rect":[1490,650,1510,670],"status":"placed","kind":"floor_drain","note":"a floor drain in the pool's bed"},
         {"id":"sd_casino_jackpot","room":"sd_nw_gallery","shape":"rect","rect":[150,90,190,110],"status":"placed","kind":"jackpot","note":"ACE, the casino's owner (called JACKPOT till 2026-12-29, his id kept): an old scoreboard hung over his counter in the 3D view (view3d/ace.js; scenery: he does not talk yet)"},
@@ -380,6 +391,7 @@ const SEWER_DUNGEON_MAP = {
         {"room":"sd_west_walk_s3","style":"concrete","colour":"#7b858c"},
         {"room":"sd_nw_gallery","style":"concrete","colour":"#5a646c"},
         {"room":"sd_nw_wing","style":"concrete","colour":"#5a646c"},
+        {"room":"sd_banned_cave","style":"dirt","colour":"#333a45"},
         {"room":"sd_west_cell","style":"concrete","colour":"#5a646c"},
         {"room":"sd_hall_stair","style":"concrete","colour":"#7b858c"},
         {"room":"sd_west_hall","style":"concrete","colour":"#5a646c"},
