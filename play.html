@@ -43,6 +43,7 @@
     <!-- THE PROPS SHEETS THE START WAITS FOR (js/init.js, docs/STARTUP.md) begin to download with the page, alongside the scripts, instead of once the world is built: measured on a slow link (2x CPU, 60 ms, 15 Mbit/s), the start is about half a second sooner (4.1 s to 3.5 s for a new player, 6.4 s to 5.9 s for a returning one).
          They are the addresses the loader asks for (js/config.js imgSrc: each sheet's lossless WebP with a fingerprint of the picture, written here by tools/images.js), so its own requests are answered from these (tests/startup.js checks both).
          Not here: the player's sheet (the website's background, ?attract, draws no player), the eggs and the evolved forms (which of them the first picture draws depends on the saved game): the start asks for those itself. -->
+    <template id="propsPreloads">
     <link rel="preload" as="image" href="img/props/crystalpad.webp?v=a50a5231">
     <link rel="preload" as="image" href="img/props/crystaltank.webp?v=3eb79cad">
     <link rel="preload" as="image" href="img/props/hazard.webp?v=f80c76fb">
@@ -72,6 +73,15 @@
     <link rel="preload" as="image" href="img/props/whiteboard.webp?v=06660e80">
     <link rel="preload" as="image" href="img/props/sewer.webp?v=63ffe252">
     <link rel="preload" as="image" href="img/props/sewerfinds.webp?v=866a1c27">
+    </template>
+    <script>
+    // NOT IN THE 3D GAME (the owner, 2027-01-01: "the game is really having to try hard to to load these graphics [...] Is there anything we could do to optimize?"; "Do the picture sheets next"). These 29
+    // sheets, 2.7 MB, are the 2D game's prop sprites. Players get the 3D game, which draws its props as models and needs a sheet only in a room its view has not built or if the view fails; yet every
+    // player's page fetched all of them as it opened, beside its scripts. So the preloads above stand in a template, which fetches nothing, and are put into the page here only where the frame is the 2D
+    // game's: the same rule as enginePlan's `view3d` in the game's config script (the engine plan's suite holds the two together). In the 3D game a sheet is fetched when something is first drawn from it (the prop sprites' loader). No script's path is written in this note: some checks find a script by the first place the page names it.
+    (function () { try { var s = location.search || "", eng = (/[?&]engine=(2d|3d)(?:&|$)/.exec(s) || [])[1] || null, view3d = eng === "3d" || (eng === null && location.protocol === "https:" && !/[?&]attract\b/.test(s));
+        window.__propsPreloaded = !view3d; if (view3d) return; var t = document.getElementById("propsPreloads"); if (t && t.content) document.head.appendChild(t.content.cloneNode(true)); } catch (e) {} })();
+    </script>
     <style>
     /* THE BATTLE LOOK'S FACES (docs/BATTLE-LOOK.md; fonts/battle, SIL Open Font License): the floor's writing in Titan One; a hit's number in its damage type's face */
     @font-face { font-family: "BV Titan"; src: url("fonts/battle/titan-one.woff2") format("woff2"); font-display: swap; }
