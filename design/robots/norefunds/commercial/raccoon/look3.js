@@ -2,7 +2,7 @@
 const G=require('./rig2.js'),{chromium,fs,manF,manT,brush,drip,grime,wear}=G,OUT=process.argv[2];fs.mkdirSync(OUT,{recursive:true});
 const halfP=(W,H,pitch,ang,col,rad)=>{let o='';const ca=Math.cos(ang),sa=Math.sin(ang);for(let v=-80;v<80;v++)for(let u=-80;u<80;u++){const x=W/2+(u*ca-v*sa)*pitch,y=H/2+(u*sa+v*ca)*pitch;if(x<-20||x>W+20||y<-20||y>H+20)continue;const q=rad(x,y);if(q>.06)o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(q*pitch*.74).toFixed(1)}"/>`;}return `<g fill="${col}">${o}</g>`;};
 // the background after the judging: two colours dark to hot, the dots in one corner only, one dry-brush slash, black speed lines that taper
-const panel=(W,H,c,acc,tf,body,n,name)=>{G.resetId();let q=7+n*13;const R=()=>(q=q*16807%2147483647)/2147483647;
+const panel=(W,H,c,acc,tf,body,n,name)=>{let q=7+n*13;const R=()=>(q=q*16807%2147483647)/2147483647;
  const corner=(x,y)=>Math.min(.92,Math.max(0,1.3-Math.hypot((x-W)/(W*.9),(y-H)/(H*.9))*1.3)),glow=(x,y)=>{const d=Math.hypot((x-W*.46)/(W*.52),(y-H*.44)/(H*.5));return d<.8?Math.min(.8,(.8-d)*1.5):0;};
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${grime}<linearGradient id="hot" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#hot)"/>`
  +halfP(W,H,20,.5,c[3],glow)+halfP(W,H,24,.5,c[2],corner)
