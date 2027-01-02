@@ -10,7 +10,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Said or shown:** SOMEBODY IS IN THE WAY, THAT ONE IS YOURS, THIS BLOCK IS ...'S, +1 ORDER, IT NEEDED 1 ENERGY on a SETUP card that no SETUP came for; the map's room names and a dot for who you are sent to; ACCEPT asks twice; TAP, not PRESS E, on a touch screen.
 - **The tutorial:** its first MOVE always works, the camera keeps still in its lessons, the robot's egg does not rise out of reach, both battles end on YOU WON, the Crystal opens the evolve wheel, six lines changed (`FACILITY-CIRCUIT.md` §0.T).
 - Every new word and number is the agent's, **provisional**. No save changes. The robots: nothing to match, but that they cannot be halved by an old JAB either.
-- **Verified:** `tests/hotfix.js` (new), and VERIFIED_HERE
+- **Verified:** `tests/hotfix.js` (new) and the suites it touches before the merge; the full run is going.
 
 ### Build `2027-01-02h` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02g`; to main on the owner's "Yes, put it live", 2027-01-02) · THIRTEEN CARDS
 - **The owner** (2027-01-01, by question box): "Turn it into energy (Recommended)", "Clever combo pieces"; 2027-01-02, of the thirteen drafts, every one picked. `CARD-REDESIGN.md` §6.18.
