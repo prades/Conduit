@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
-### Build `2027-01-02u` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02s`; not on main, 2027-01-02) · THE CARRIERS SEND OUT TWO
+### Build `2027-01-02u` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02s`; to main on the owner's "you can push the carriers", 2027-01-02) · THE CARRIERS SEND OUT TWO
 - **The owner:** "Yes, have the Carriers send out two creatures" (from their first fight; the novice's play test, `HOTFIX-SCHEDULE.md` §3).
 - **Toasty (after the tutorial), the Core, Toxic, Electric and Flux Carriers** send a Brawler and a Mage at their first stage, where they sent the Brawler alone. The Ice Carrier always sent two. The tutorial's matches, the levels, decks, shards and prizes are as they were.
 - **Measured** over 200 fights each way: 3.2 rounds a fight before, 6.9 now; none lost. `FACILITY-CIRCUIT.md` §2.12.
