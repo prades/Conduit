@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Build `2027-01-02m` · branch `claude/zen-cerf-3m8mq5` (over the hot fixes, `2027-01-02l`; not on main, 2027-01-02) · DAMAGE NUMBERS BEFORE YOU PICK AN ATTACK
+- **The owner:** "Show damage numbers before I pick an attack" (the play test's F20 and F40, `HOTFIX-SCHEDULE.md`).
+- **On the cards:** each attack card of the creature you picked says about how much it would take, with its energy and the cards on it as they are; of the enemy you picked, KNOCKOUT when it would finish it; else from the least to the most of the enemies it reaches (3–5). No number on an attack that does no damage.
+- **On the enemies:** the part of the health bar that blinks has its number beside it, −3, or KO.
+- A best guess, as the blink is: it cannot know a face-down BLOCK, a miss, or an enemy that moves away first. No rule changes, no save changes, nothing for the robots to match. The look and words are the agent's, **provisional**. `INSTINCT-BATTLES.md`, "The number too"; `js/attackguess.js`.
+
 ### Build `2027-01-02l` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2027-01-02i`; to main on the owner's "Push it once the tests pass", 2027-01-02) · HOT FIXES from the novice's play test
 - **The owner:** "Go ahead and address his concerns in the project hot fix schedule". The schedule is new: `HOTFIX-SCHEDULE.md`, every finding with what the code did, its fix and test, or the question it leaves the owner.
 - **Broken, fixed:** every close-up of a card or a big play was empty of its creatures in the players' game (the low camera; `view3d/lowcam.js` `eye`); a first win's pack was torn open over the winning blow, before YOU WON (`js/results.js`); JAB's mark outlived its battle and halved that follower's hits in the same round of the next one; DICE CORE stayed LOCKED IN BATTLE after the first battle; a card taken back with UNDO was still read out; a robot tapped from afar did nothing (you walk to it); the PACK's title under the top bar; the sponsor's CHALLENGES over a robot's words.

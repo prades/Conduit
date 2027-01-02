@@ -3220,6 +3220,9 @@
     /* THE BANK IS EASY TO HIT (js/cardbattle.js _cbOverStore, the owner, 2026-12-28): the bank where letting an energy go stores it: a little larger, a bright rim (a transform and an outline only) */
     #cbScreen #cbBank.un-over { transform: scale(1.14); outline: 3px solid #b6ffc8; outline-offset: 4px; }
     body.uni:not(.noglass) #cbScreen #cbBank.un-over { transform: scale(calc(var(--uz, 1) * 1.1)); }
+    /* ITS DAMAGE ON AN ATTACK CARD, before it is picked (js/attackguess.js attackGuessBadge; the owner, 2027-01-02: "Show damage numbers before I pick an attack") */
+    #cbScreen #cbFan .cf-dmg { position: absolute; left: 14px; top: 36%; z-index: 5; display: flex; flex-direction: column; align-items: center; pointer-events: none; font-style: normal; color: #ffe27a; text-align: center; text-shadow: -2px -2px 0 #060b18, 2px -2px 0 #060b18, -2px 2px 0 #060b18, 2px 2px 0 #060b18, 0 3px 6px #060b18; }
+    #cbScreen #cbFan .cf-dmg b { font: italic 900 40px/36px var(--gl-ff, system-ui, sans-serif); letter-spacing: -0.02em; white-space: nowrap; } #cbScreen #cbFan .cf-dmg b.l { font-size: 30px; } #cbScreen #cbFan .cf-dmg small { font: italic 800 11px/12px var(--gl-ff, system-ui, sans-serif); letter-spacing: 0.06em; color: #fff; } #cbScreen #cbFan .cf-dmg.ko { color: #ff8d6a; }
     /* PICK THE ENEMY FIRST (js/cardfan.js, the owner, 2026-12-28): whose attack a card is, a tag over its top; its cards are tapped, not dragged */
     #cbScreen #cbFan .cf-card.cf-tf { cursor: pointer; touch-action: manipulation; }
     #cbScreen #cbFan .cf-card .cf-tfwho { position: absolute; left: -10px; right: -10px; top: -62px; height: 84px; z-index: 6; display: flex; align-items: center; justify-content: center; gap: 6px; pointer-events: none; font-style: normal; }

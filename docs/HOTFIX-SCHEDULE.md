@@ -38,6 +38,7 @@ What a play test found, one line each: what was seen, what the code does, and wh
 | F51 | The Crystal's own evolve page was a small list; the wheel from the roster was "a hundred times better" | The Crystal opens the wheel |
 | F58 | His only card said ONLY IN SETUP, and no SETUP came | It wanted energy he did not have. The card now adds IT NEEDED 1 ENERGY |
 | F66 | His attack dropped on his own follower: OUT OF ITS REACH | It says THAT ONE IS YOURS |
+| F20, F40 | "I can't scheme without numbers": nothing said what an attack would do before he picked it | **Every attack card says its damage** (the owner, 2027-01-02: "Show damage numbers before I pick an attack"), and the enemy's health bar says what your orders would take off it, or KO. `INSTINCT-BATTLES.md`, "The number too"; `tests/attackguess.js`; build `2027-01-02m` |
 
 ## 3. Yours to decide
 
@@ -45,7 +46,6 @@ Nothing was changed for these. The ones the agent would do first are on top.
 
 | # | What he felt | The question |
 |---|---|---|
-| F20, F40 | "I can't scheme without numbers": nothing says what an attack will do before he picks it, and the round was over before he saw what hit him | Show the damage an attack would do as you aim it? |
 | F61, F58 | One or two cards a round for three creatures; his Mage had no energy for an attack in three rounds | Instinct 1 deals one card. Deal at least two or three? This is your rule of 2026-12-27 |
 | F25, F46, F52 | He picked the FIRE EGG, and it is white, listed NEUTRAL, and may become any element; then the SHIFT deck came with WATER energy for creatures of other elements | Should an egg keep the element it is sold as? Should the deck's energy follow your creatures? |
 | F5 | He wanted the Brawler and the Technician "picked" him; nothing said what the three classes are | Let the player choose, or say a line on each? |
