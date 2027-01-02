@@ -932,6 +932,8 @@ function circuitTutorialLessonAttached(el, f) {   // an energy card attached (js
     const L = _ct.lesson; if (!L || L.want !== "attach" || L.attached) return;
     L.attached = true; _ctLDone("energy"); L.want = null; { const paid = typeof cardBattleCost === "function" && f ? cardBattleCost(f, "move", (cardBattleCards(f).find(c => c.kind === "move") || {}).id) > 0 : false; _ctLSay(paid ? "energyThen" : "energyThenFree", f, true); } _ctLHint("energyThen", f);   // (the approved line where its second attack costs energy; else the line that is true of it)
 }
+// its finish has come: the next blow that lands on this egg knocks it out (below; asked by the damage on your cards too, js/attackguess.js)
+function circuitTutorialFells(t) { const L = _ct.lesson; return !!(L && L.released && t && t.isRival && typeof _cb !== "undefined" && _cb.foes && _cb.foes.indexOf(t) >= 0); }
 // YOU CANNOT LOSE (js/helpers.js applyDamage): a blow that would fell one of yours in a lesson match leaves it at 1 health (no pause, no line: the owner, 2026-12-12); a blow that would fell
 // the robot's last egg before its lesson is taught leaves that at 1 too. The damage to take
 function circuitTutorialSpare(t, dmg) {
@@ -942,7 +944,7 @@ function circuitTutorialSpare(t, dmg) {
     // they are (L.released), the next blow that lands on Toasty's egg knocks it out. BATTLE 2 THE SAME, measured the same way: two followers giving a hit each round had the FROST MAW at 8
     // health and the other egg at 14 after 20 rounds, your second follower held at 1 from round 3: from its finish ("Now win the battle! Knock out the eggs!") a blow that lands on one of its
     // eggs knocks that one out. A blow that does no damage (blocked whole) does not. Only in the two lesson matches. THE AGENT'S, PROVISIONAL.
-    if (t.isRival && L.released && _cb.foes.indexOf(t) >= 0) return Math.max(dmg, t.health);
+    if (circuitTutorialFells(t)) return Math.max(dmg, t.health);
     if (dmg < t.health) return dmg;
     if (t.isFollower && t.team === "green" && _cb.squad && _cb.squad.indexOf(t) >= 0) return Math.max(0, t.health - 1);   // (spared every time)
     if (t.isRival && !L.released && _cb.foes.indexOf(t) >= 0 && !_cb.foes.some(a => a !== t && !a.dead && a.health > 0)) return Math.max(0, t.health - 1);
