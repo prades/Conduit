@@ -177,11 +177,22 @@ function sewerDress(w, lab) {
     lamps.push({ x: wx - f.dx * 0.1, y: fy + WALL_H * 0.66, z: wz - f.dy * 0.1, nx: -f.dx, nz: -f.dy, wx, wz, fy, b: f.b, cx: f.cx, cy: f.cy }); }
   const lanterns = [];   // (THE BRIDGE's, view3d/channelbridges.js: no wall behind them, half a wall lamp's strength each)
   const AMB = C.amb.map(v => Math.pow(v, 2.2));   // (amb as the eye sees it; the vertices' colours multiply in linear light)
+  // THE LIGHT AT A POINT, ASKED ONLY OF THE LAMPS THAT CAN REACH IT (the owner, 2027-01-01, of the game's start: "the game is really having to try hard to to load these graphics"; "Begin next
+  // step", the world's build measured: of its 7.6 s, 1.8 s were in this one function, which weighed every lamp of The Underground at every point of every wall and floor, though a lamp
+  // reaches only C.lampR tiles). The lamps are sorted once into squares C.lampR wide; a point is asked only of the lamps in its square and the eight round it, in the order they always were,
+  // so every sum comes out the very same number: a lamp farther than C.lampR added nothing before and is not asked now. The floor under a point (its height, whether it is wet or beside
+  // water) is found once a tile and kept, not spelled out as a word for every point. The picture is unchanged.
+  let LG = null;   // { n: lamps counted, m: lanterns counted, lamps: square -> its lamps, near: square -> the lamps of it and its eight neighbours, in order; the same for lanterns; tile: tile -> its floor }
+  const lgKey = (i, j) => (i + 512) * 1024 + (j + 512), lgGrid = L => { const M = new Map(); L.forEach((q, k) => { const key = lgKey(Math.floor(q.x / C.lampR), Math.floor(q.z / C.lampR)); let a = M.get(key); if (!a) M.set(key, a = []); a.push(k); }); return M; };
+  const lgNear = (G, cache, i, j) => { const key = lgKey(i, j); let a = cache.get(key); if (a) return a; a = []; for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) { const c = G.get(lgKey(i + di, j + dj)); if (c) for (const k of c) a.push(k); } a.sort((p, q) => p - q); cache.set(key, a); return a; };
+  const lgTile = (tx, tz) => { const key = (tx + 4096) * 8192 + (tz + 4096); let t = LG.tile.get(key); if (t === undefined) { const fy = floorY.get(K(tx, tz)); t = fy === undefined ? null : { fy, wet: !!(wet.has(K(tx, tz)) || nearW(tx, tz, 1)) }; LG.tile.set(key, t); } return t; };
   const light = (x, y, z, nx, ny, nz) => { let r = AMB[0], g = AMB[1], b = AMB[2];
-    for (const L of lamps) { const dx = L.x - x, dy = L.y - y, dz = L.z - z, d = Math.hypot(dx, dy, dz); if (d >= C.lampR) continue; if ((x - L.wx) * L.nx + (z - L.wz) * L.nz < -0.06) continue;   // (behind its wall)
+    if (!LG || LG.n !== lamps.length || LG.m !== lanterns.length) LG = { n: lamps.length, m: lanterns.length, lamps: lgGrid(lamps), lanterns: lgGrid(lanterns), nearL: new Map(), nearN: new Map(), tile: new Map() };
+    const ci = Math.floor(x / C.lampR), cj = Math.floor(z / C.lampR);
+    for (const k of lgNear(LG.lamps, LG.nearL, ci, cj)) { const L = lamps[k], dx = L.x - x, dy = L.y - y, dz = L.z - z, d = Math.hypot(dx, dy, dz); if (d >= C.lampR) continue; if ((x - L.wx) * L.nx + (z - L.wz) * L.nz < -0.06) continue;   // (behind its wall)
       const ndl = (dx * nx + dy * ny + dz * nz) / (d || 1), f = Math.pow(1 - d / C.lampR, 2) * C.lampI * (0.35 + 0.65 * Math.max(0, ndl)); r += C.lamp[0] * f; g += C.lamp[1] * f; b += C.lamp[2] * f; }
-    for (const L of lanterns) { const dx = L.x - x, dy = L.y - y, dz = L.z - z, d = Math.hypot(dx, dy, dz); if (d >= C.lampR) continue; const f = Math.pow(1 - d / C.lampR, 2) * C.lampI * 0.5 * (0.35 + 0.65 * Math.max(0, (dx * nx + dy * ny + dz * nz) / (d || 1))); r += C.lamp[0] * f; g += C.lamp[1] * f; b += C.lamp[2] * f; }
-    const tx = Math.round(x), tz = Math.round(z), fy = floorY.get(K(tx, tz)); if (fy !== undefined && y < fy + 0.05 && (wet.has(K(tx, tz)) || nearW(tx, tz, 1))) { r += C.bounce[0]; g += C.bounce[1]; b += C.bounce[2]; }
+    for (const k of lgNear(LG.lanterns, LG.nearN, ci, cj)) { const L = lanterns[k], dx = L.x - x, dy = L.y - y, dz = L.z - z, d = Math.hypot(dx, dy, dz); if (d >= C.lampR) continue; const f = Math.pow(1 - d / C.lampR, 2) * C.lampI * 0.5 * (0.35 + 0.65 * Math.max(0, (dx * nx + dy * ny + dz * nz) / (d || 1))); r += C.lamp[0] * f; g += C.lamp[1] * f; b += C.lamp[2] * f; }
+    const t = lgTile(Math.round(x), Math.round(z)); if (t && y < t.fy + 0.05 && t.wet) { r += C.bounce[0]; g += C.bounce[1]; b += C.bounce[2]; }
     return [r, g, b]; };
 
   // ── what is added ──
