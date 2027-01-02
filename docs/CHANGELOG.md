@@ -4,12 +4,28 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
-### Build `2027-01-02c` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-02b`; on its branch, waiting for the owner's "Push") · NOBODY SIGNS THE BOARD
+### Build `2027-01-02f` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02e`; on main on the owner's "Push", 2027-01-02) · NOBODY SIGNS THE BOARD
 - **The owner:** "I don't wanna have it to where you draw your name".
 - **Removed:** the signing pad, the line for your name on THE BOARD, and CHAPTER 1's step SIGN THE BOARD. Your fourth WIN ends the chapter. The board's other lines are bigger for it.
 - **The Crystal's lines** have no pen in them any more (the agent's, provisional).
 - **Saves:** nothing of a signature is kept; a name signed in `2027-01-02a` is dropped, and that game is past Chapter 1 as before.
 - `QUEST-LINE.md` §7; `tests/story.js`.
+- **Verified:** the full run on the branch before the merge (213 suites, all passing); after the merge with `2027-01-02e` the 27 suites it touches. Not run again after the merge: the rest, `view3d` among them.
+- `tests/sfx.js`: the flip board's sound has its own length limit again (0.85 s); a merge on main had dropped it, and the suite failed there.
+
+### Build `2027-01-02e` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-02d`; on main on the owner's "Push", 2027-01-02) · THE PROP SHEETS NOT FETCHED UP FRONT IN THE 3D GAME
+- **The owner:** "Do the picture sheets next".
+- **Done:** the page's 29 image preloads (the 2D game's prop sprites, 2.7 MB) stand in a template and are put in only where the frame is the 2D game's; the 3D game fetches two sheets as the facility opens (the pack's icons, the pickups) and any other when something is first drawn from it. `VIEW-3D.md`, Lighter palms.
+- **Measured:** at the start of the 3D game no prop sheet is fetched (it was 29); walking all 67 rooms it asked for 7; the 2D frame still fetches all 29.
+- **Verified:** `startup`, `engineplan` (a new check: the page's rule and `enginePlan`'s agree for every address), `images`, `bundle`, `facilityplay`, `globals`, `boot`, `foundation`, `loadorder`. **The full run before the push** (on the branch over `2027-01-01ae`, nothing beside it: 212 suites, 29.7 min): all passing. **Not verified:** on an iPad; over the web.
+
+### Build `2027-01-02d` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02b`; to main on the owner's "Yes, put it live", 2027-01-02) · HOW TO PLAY, AND THE POWER GOING OUT
+- **The owner:** "Interview me and sell me on each of these ideas" (2027-01-01); of ten, these two first: "HOW TO PLAY + sound (Recommended)".
+- **HOW TO PLAY** ("Menu and battle"): one page with every battle clip, its words under it. THE BATTLE (energy, attack, move, block, END TURN, SETUP, the hand's two ways, the bank, Instinct, the Ultimate), EARN ENERGY (the eleven elements), EFFECTS (the nine statuses). From the title screen, SETTINGS (beside ? GAME INDEX) and the ? button in a battle, where BACK TO THE BATTLE goes back to the same round (`js/howtoplay.js`).
+- **Five new clips** for the basics, and TOXIC's made again (the old one still showed 2 cards asked for).
+- **A battle lost has its own sound** ("Power going out"): a machine winding down, lights going out, a low hum, a screen closing to a dot; also when you give up. Of three takes the owner picked the first. SOUNDS: OFF silences it (`js/sfx.js`, `design/sfx/lost.js`).
+- **Decided, not built** (the same interview): `DECISION-LOG.md`.
+- **Tests:** `howtoplay.js` new; `sfx`, `battleguide`, `startup` extended.
 
 ### Build `2027-01-02b` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02a`; it was `2027-01-01af` on the branch; to main on the owner's "Push", 2027-01-02) · THE ROBOTS USE HAIR TRIGGER, LATE BLOOM AND PACE TRADE
 - **The owner:** "Let the robots use them".

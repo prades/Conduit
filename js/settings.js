@@ -15,6 +15,7 @@ function handleOverlayPanelTap(tx, ty) {
 }
 
 const _SP_ROW_H = 60, _SP_ROW_GAP = 12, _SP_HEAD = 84, _SP_PAD = 26;
+function _spHowTo() { return typeof howToShow === "function" && typeof uniformOn === "function" && uniformOn(); }   // (the page tells the card battles of the uniform screen)
 function _spLayout() {
     const rows = settingsResetConfirm
         ? [{ id: "yes", label: "YES — NEW GAME", sub: "the saved facility is thrown away", col: UI_RED, on: true }, { id: "cancel", label: "CANCEL", col: UI_TEAL }]
@@ -24,7 +25,8 @@ function _spLayout() {
            ...(typeof sfxToggle === "function" ? [{ id: "sound", label: "SOUNDS: " + (sfxOn ? "ON" : "OFF"), col: UI_GOLD, on: sfxOn, side: "r" }] : []),   // (the menus' and the cards' sounds, js/sfx.js: beside MUSIC, in one row)
            ...(typeof FP_MOVE !== "undefined" ? [{ id: "step", label: "COMBAT STEP: " + (FP_MOVE.cap ? FP_MOVE.capTiles + " TILES" : "OFF"), sub: "an enemy near stops a run; then a tap goes this far", col: UI_TEAL, on: FP_MOVE.cap }] : []),   // (a prototype: js/facilityplay.js FP_MOVE)
            ...(typeof cardBattleModeSet === "function" && typeof view3dShowing === "function" && view3dShowing() ? [{ id: "cards", label: "CARD BATTLES: " + (CARD_BATTLE.on ? "ON" : "OFF"), sub: cardBattleActive() ? "not while a battle is on" : "fights as card battles, or in real time", col: UI_GOLD, on: !!CARD_BATTLE.on }] : []),   // (the switch, moved in from the top left: the owner, 2026-12-12: "Remove the card battles switch, maybe put in settings"; js/cardbattle.js cardBattleModeSet)
-           { id: "guide", label: "? GAME INDEX", sub: "the controls, the squad, the facility", col: UI_ICE },   // (the ? button's, in here since build 2026-11-12i: the owner, "put the question mark inside the settings ... pop-up")
+           ...(_spHowTo() ? [{ id: "how", label: "HOW TO PLAY", sub: "battles, in short clips", col: UI_GOLD, side: "l" }] : []),   // (js/howtoplay.js: the owner, 2027-01-01, "Menu and battle")
+           { id: "guide", label: "? GAME INDEX", sub: _spHowTo() ? "controls, squad, facility" : "the controls, the squad, the facility", col: UI_ICE, side: _spHowTo() ? "r" : undefined },   // (the ? button's, in here since build 2026-11-12i: the owner, "put the question mark inside the settings ... pop-up")
            { id: "reset", label: "NEW GAME", sub: "starts the facility again", col: UI_RED },
            { id: "close", label: "CLOSE", col: "#6a7aa0" }];
     const pair = r => r && r.side === "r" && rows[rows.indexOf(r) - 1] && rows[rows.indexOf(r) - 1].side === "l"; let n = 0; for (const r of rows) r.k = pair(r) ? n - 1 : n++;   // (two that share a row)
@@ -56,6 +58,7 @@ function _handleSettingsPanelTap(tx, ty) {
         case "music":  if (typeof musicToggle === "function") musicToggle(); break;
         case "cards":  cardBattleModeSet(!CARD_BATTLE.on); break;
         case "step":   if (typeof facilityCombatStepToggle === "function") facilityCombatStepToggle(); break;
+        case "how":    settingsPanelOpen = false; settingsResetConfirm = false; howToShow(); break;
         case "guide":  settingsPanelOpen = false; settingsResetConfirm = false; if (typeof toggleControlsMenu === "function") toggleControlsMenu(); break;
         case "reset":  settingsResetConfirm = true; break;
         case "close":  settingsPanelOpen = false; settingsResetConfirm = false; break;

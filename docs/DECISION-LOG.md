@@ -22,7 +22,20 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decided:** the owner, of the board live in `2027-01-02a`: "I don't wanna have it to where you draw your name". No pad, no line for your name, no step for it, nothing of it saved. The fourth WIN ends Chapter 1.
 - **Replaces** "SIGN: with your finger" (2027-01-01). "Nothing where you draw your name" (the same day) had been read as a plain strip and a plain pad.
 - **The agent's, provisional:** that no line of yours takes its place, and the Crystal's lines without a pen in them.
-- **Status:** implemented in build `2027-01-02c`. `QUEST-LINE.md` §7.
+- **Status:** implemented in build `2027-01-02f`. `QUEST-LINE.md` §7.
+
+### 2027-01-01 — Ten ideas, the owner's picks: HOW TO PLAY and a losing sound first
+- **Context:** offered what to work on next, the owner: "Interview me and sell me on each of these ideas". By question box, each answer the owner's:
+  - **HOW TO PLAY**, every battle clip on one page: **"Menu and battle (Recommended)"** (a button on the main menu, and the same page from the ? button in a battle). *Implemented*, `UI-STYLE.md`.
+  - **A sound for losing a battle: "Power going out"** ("A machine shutting down with a low hum. Fits the lab and the robots."). *Implemented*, `MUSIC.md`, `UI-STYLE.md` Sounds.
+  - **New block cards** against elemental and earthquake attacks: **"Turn it into energy (Recommended)"**: the block soaks up part of the hit and you get energy of that element. *Designed in part* (`TECHNICIAN-SECONDARIES.md` §3); each card drafted for the owner first.
+  - **More PRECISION cards for GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE: "Clever combo pieces"**: weak alone, they make your other cards of that company much stronger; two or three each. *Designed in part* (`CARD-SHOP.md` §5b); drafted first.
+  - **GRAFT's fight: "Skip the effect where they evolve in fight that's kind of boring and kind of confusing".** His job and gifts stay; the fight needs a new idea. *Supersedes* "GRAFT brings eggs and evolves them during the battle" (`FACILITY-CIRCUIT.md` §0).
+  - **Map powers for the ROCK and METAL creatures: "Break into secrets (Recommended)"**: ROCK smashes cracked walls, METAL pulls or cuts things open; hidden rooms with cards. *Direction only*; an interview a creature first (`ROCK-LINE.md`, `METAL-LINE.md`).
+  - **Skipped:** cleaning up the battle screen ("Skip this one"); sponsors for NEWPEAK and GLYPH ("Skip this one"); going over the agent's provisional choices one by one ("Skip, I like it": they stand till something bugs the owner).
+  - **Order:** "HOW TO PLAY + sound (Recommended)", the cards' drafts right after.
+- **The agent's, provisional:** the page's three tabs, the five basics and their words; the sound's loudness, and that giving up has it too. (Which of its three takes: the owner, 2027-01-02, "Take 1".)
+- **Status:** the first two implemented in build `2027-01-02d`, on main on the owner's "Yes, put it live", 2027-01-02. The rest as marked.
 
 ### 2027-01-01 — The robots use HAIR TRIGGER, LATE BLOOM and PACE TRADE
 - **Decided:** the owner, told what the three do and how the robots would play them: "Let the robots use them". **Replaces in part** the drawback cards being the player's only (2026-12-22): the other sixteen still are.

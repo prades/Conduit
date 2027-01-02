@@ -20,7 +20,7 @@
 //                   song is stage 4": MUSIC.big. Stage 1 was not said: the battle track, the agent's, so the music climbs with them. MUSIC.puzzle ("Puzzling") goes by MUSIC.boss's rules; the plucked clock in it is never muffled. Unstoppable: design/music/saved/.
 //   YOU PLAN        the battle track muffled, its drums light; the arpeggio and the solo are not muffled with it, so they are always heard. (The track: the owner's, remixed, its second mix: "The second one is great", 2026-12-28.)
 //   A ROUND PLAYS   the whole track, on the next beat, with a hit.      AN ULTIMATE (either side's)   the first track's tune and a choir over it, four bars; the solo and the synth step back.
-//   WON             one last E, the tune on bells, then the walking music comes back up. A battle lost or given up: the music fades out into it (open: a sound of its own).
+//   WON             one last E, the tune on bells, then the walking music comes back up. A battle lost or given up: the music fades out into it, under the power going out (js/sfx.js sfxLost).
 // HOW: Web Audio. The tracks are pieces of four bars (audio/*.mp3, baked by design/music/bake.py), fetched as they come up, two of each layer decoded at a time: whole, they would be about 160 MB
 // decoded, too much for an old iPad. Each piece starts with a click, never played, that tells where its first beat is (_muTrim): decoders put different lengths of silence in front of an MP3.
 // The pieces overlap by 12 ms, one fading out as the same sound fades in. Nothing runs in the game's own loop: a timer looks at the battle every MUSIC.tick ms, and only reads.
