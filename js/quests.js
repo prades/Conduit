@@ -48,7 +48,7 @@ const QUEST_FRESH = { purify: () => ({ discoveredAt: 0, puzzleAt: 0, puzzleHow: 
     suds: () => ({ startedAt: 0, caught: "", rewardAt: 0, rewardCard: "", pupCalled: 0, pupTook: 0, pupAt: 0, pupGot: "" }),
     // SIDE QUEST's offer (the owner, 2026-12-29; js/league.js): met, the no, the yes, left on a no and the battles won since, open without you; the drains found, cleared, their pieces brought (ids
     // comma-joined) and the one carried; the place done up, the last piece in
-    story: () => ({ toldAt: 0, seenAt: 0, signedAt: 0, stamps: 0, shown: 0, downAt: 0, lightsAt: 0, sig: "" }),   /* (THE QUEST LINE's own, js/story.js: sent to the board, looked at it, signed it, how many stamps the Crystal has spoken of and the close-up has shown, gone down, the lights' joke told; sig: your name, js/flipboard.js) */
+    story: () => ({ toldAt: 0, seenAt: 0, stamps: 0, shown: 0, downAt: 0, lightsAt: 0 }),   /* (THE QUEST LINE's own, js/story.js: sent to the board, looked at it, how many stamps the Crystal has spoken of and the close-up has shown, gone down, the lights' joke told) */
     league: () => ({ metAt: 0, noAt: 0, yesAt: 0, leftAt: 0, wins: 0, openAt: 0, found: "", cleared: "", brought: "", carry: "", builtAt: 0, doneAt: 0, nightAt: 0, snWins: 0, snLost: 0, egg: "" }) };   /* (since 2027-01-01, js/snare.js: opening night won, SNARE beaten and lost to, his egg "owed" or "paid") */   // (nestSeenAt: the first time you stood in the Nest, js/population.js; trioAt, trioKills, trioDeadAt, queenOutAt: the ambush, QUEST_PURIFY.trio)
 
 function _questFrame() { return typeof frame !== "undefined" ? frame : 0; }
