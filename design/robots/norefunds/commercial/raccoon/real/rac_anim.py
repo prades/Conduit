@@ -272,13 +272,26 @@ if os.environ.get('INS'):      # the piece in the middle: he tells you what it d
     FR = track([(0, FR0), (.3, OPEN), (2.2, OPEN), (2.4, WIDE), (3.0, WIDE), (3.3, OPEN), (D, OPEN)])
     HEAD = track([(0, (18, 0, 0)), (.5, (18, 2, 6)), (1.1, (18, 0, -3)), (1.8, (18, -2, 0)), (2.4, (12, 1, 0)), (3.0, (24, 1, 0)), (3.5, (18, -2, 4)), (3.9, (18, -2, -4)), (4.15, (18, 0, 0)), (4.5, (16, 4, 7)), (5.0, (18, 3, 7)), (D, (18, 0, 0))])      # he does not so much as look round at it
     SPINE = track([(0, 0), (D, 0)])
+# ── the directed takes (the owner, 2027-01-02: "make his pauses shorter. Get a real director in ... a chipper sleazy racoon"): VOX=<dir of act2.py's takes> plays the same performance to the new recording: each line's moves squeezed to the new line's length, and every wait between lines cut to GAPK of what it was ──
+W = lambda tn: tn; JAW = lambda tn: jawat(tn); ENDX = END; INSM = bool(os.environ.get('INS'))
+if os.environ.get('VOX'):
+    NL = json.load(open(HERE + '/' + os.environ['VOX'] + '/lines.json')); IDX = (4, 5, 6) if INSM else (0, 1, 2, 3); GAPK = .6; bo = [0.0, 1.25] if not INSM else [0.0]; bn = list(bo); SAYN = []
+    for (T0, ln), i in zip(SAY, IDX): bn.append(bn[-1] + max(.12, (T0 - bo[-1]) * GAPK)); bo.append(T0); SAYN.append((bn[-1], NL[i])); bn.append(bn[-1] + NL[i]['d']); bo.append(T0 + ln['d'])
+    bn.append(bn[-1] + (END - bo[-1]) * (.8 if not INSM else GAPK)); bo.append(END); W = lambda tn: float(np.interp(tn, bn, bo)); Wi = lambda to: float(np.interp(to, bo, bn)); ENDX = math.ceil(bn[-1] * FPS) / FPS
+    def JAW(tn):
+        for T0, ln in SAYN:
+            i = (tn - T0) * FPS
+            if 0 <= i < len(ln['env']): e = ln['env']; j = int(i); return (e[j] * .6 + (e[j - 1] if j else 0) * .2 + (e[j + 1] if j + 1 < len(e) else 0) * .2)
+        return 0
+    if MONT: m0 = round(Wi(MONT[0]) * FPS) / FPS; MONT = (m0, m0 + 21 / FPS)
+    TIMES = dict(frames=int(round(ENDX * FPS)), lines=[[IDX[i], round(SAYN[i][0], 3)] for i in range(len(IDX))], mont=MONT and MONT[0], splice=None if INSM else int(round(Wi(4.8) * FPS))); print('TIMES', json.dumps(TIMES), flush=True)
 pb = ARM.pose.bones; [setattr(b, 'rotation_mode', 'XYZ') for b in pb]; TG = {}
 for s in (-1, 1):
     sx = '.L' if s > 0 else '.R'; e = link(bpy.data.objects.new('tg' + sx, None), RC); e.rotation_mode = 'QUATERNION'; TG[s] = e; c = pb['armL' + sx].constraints.new('IK'); c.target = e; c.chain_count = 2; c2 = pb['hand' + sx].constraints.new('COPY_ROTATION'); c2.target = e
 cam = bpy.data.cameras.new('c'); co_ = link(bpy.data.objects.new('c', cam)); sc.camera = co_; cam.lens = 40; cam.dof.use_dof = True; cam.dof.aperture_fstop = 4
 def settg(e, v): p, d, n = Vector(v[0:3]), Vector(v[3:6]).normalized(), Vector(v[6:9]); n = (n - d * n.dot(d)).normalized(); e.location = p; e.rotation_quaternion = Matrix((d.cross(n), d, n)).transposed().to_quaternion()
-def apply(t):
-    settg(TG[1], HL(t)); settg(TG[-1], HR(t)); h = HEAD(t); j = jawat(t); sip = sipat_(t) if SIPS else 0; ct, nt = clock(t)
+def apply(tn):
+    t = W(tn); settg(TG[1], HL(t)); settg(TG[-1], HR(t)); h = HEAD(t); j = JAW(tn); sip = sipat_(t) if SIPS else 0; ct, nt = clock(t)
     pb['head'].rotation_euler = (rad(h[1] + j * 2.5), rad(h[2]), rad(h[0])); pb['jaw'].rotation_euler = (-rad(j * 19 + sip * 7), 0, 0); pb['spine'].rotation_euler = (rad(SPINE(t)[0] + .6 * math.sin(nt * 2.1)), 0, 0)
     fr = FR(t)
     for s, cur in ((1, GRIP), (-1, fr)):
@@ -356,7 +369,7 @@ try: sc.view_settings.look = 'Medium High Contrast'
 except Exception as e: print('look:', e)
 os.makedirs(a.out, exist_ok=True)
 if os.environ.get('STILLS'): jobs = [(float(t), a.out + '/s%05.2f.png' % float(t)) for t in os.environ['STILLS'].split(',')]
-else: f0, f1 = (int(v) for v in os.environ.get('FR', '0-%d' % int(END * FPS - 1)).split('-')); jobs = [(f / FPS, a.out + '/%04d.png' % f) for f in range(f0, f1 + 1)]
+else: f0, f1 = (int(v) for v in os.environ.get('FR', '0-%d' % int(round(ENDX * FPS) - 1)).split('-')); jobs = [(f / FPS, a.out + '/%04d.png' % f) for f in range(f0, f1 + 1)]
 import time
 for t, fn in jobs:
     if os.path.exists(fn): continue
