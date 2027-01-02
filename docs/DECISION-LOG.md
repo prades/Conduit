@@ -15,7 +15,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2027-01-02 — Damage numbers on the attack cards, before one is picked
 - **Decision (the owner):** "Show damage numbers before I pick an attack". Until then the guess was only the blinking part of the enemy's health bar, shown after the attack was told (the owner, 2026-12-29: "Easy to read with no math"); that stays, with its number beside it.
 - **The agent's, provisional:** where the number stands, a range when enemies differ, KNOCKOUT and KO.
-- `INSTINCT-BATTLES.md`, "The number too"; build `2027-01-02p`.
+- `INSTINCT-BATTLES.md`, "The number too"; build `2027-01-02r`.
 
 ### 2027-01-02 — A hot fix schedule, from play tests
 - **The owner:** "Go ahead and address his concerns in the project hot fix schedule", of the novice's play test they had asked for.

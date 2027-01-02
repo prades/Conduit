@@ -4,14 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
-### Build `2027-01-02p` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02o`; not on main, 2027-01-02) · DAMAGE NUMBERS BEFORE YOU PICK AN ATTACK, and battles that opened broken
+### Build `2027-01-02r` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02q`; not on main, 2027-01-02) · DAMAGE NUMBERS BEFORE YOU PICK AN ATTACK, and battles that opened broken
 - **The owner:** "Show damage numbers before I pick an attack" (the play test's F20 and F40, `HOTFIX-SCHEDULE.md`).
 - **On the cards:** each attack card of the creature you picked says about how much it would take, with its energy and the cards on it as they are; of the enemy you picked, KNOCKOUT when it would finish it; else from the least to the most of the enemies it reaches (3–5). No number on an attack that does no damage.
 - **On the enemies:** the part of the health bar that blinks has its number beside it, −3, or KO.
 - **Broken battles, fixed** (the play test's F71): a battle could open with no cards, no round 1 and every creature wearing effects nobody played, and one punch could win it. The captions of the battle before, still being read as it ended, began a turn of a battle that was over (`js/cardbattle.js` `_cbReadOver`, `_cbBegin`).
 - **Said:** NOT PULLED, and why, when a card's pull moves nobody (F67); END TURN with nothing ordered no longer asks ARE YOU SURE and then refuses (F81). The play test's last findings are in the schedule.
 - A best guess, as the blink is: it cannot know a face-down BLOCK, a miss, or an enemy that moves away first. No rule changes, no save changes, nothing for the robots to match. The look and words are the agent's, **provisional**. `INSTINCT-BATTLES.md`, "The number too"; `js/attackguess.js`.
-- **Verified:** the full run (217 suites) on the same changes over the hot fixes: two failed, both in the tests (`cardfan`'s check of a source line; `setupphase`, chance: the robot drew its second copy), put right and passed; over main's `2027-01-02o` the suites both sides touch. Not tried by hand on an iPad.
+- **Verified:** the full run (217 suites) on the same changes over the hot fixes: two failed, both in the tests (`cardfan`'s check of a source line; `setupphase`, chance: the robot drew its second copy), put right and passed; over main's `2027-01-02q` the suites both sides touch. Not tried by hand on an iPad.
 
 ### Build `2027-01-02q` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02o`; to main on the owner's "Push", 2027-01-02) · TEAMWORK
 - **The owner:** "Interview me on the company teamwork bonuses"; of the count, "A: on the card itself (Recommended)"; "Yes, build it (Recommended)". `CARD-REDESIGN.md` §5.1.
