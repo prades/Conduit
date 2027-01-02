@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
-### Build `2027-01-02t` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-02s`; not on main) · THE BEGINNER TOURNAMENT'S THREE FIGHTS
+### Build `2027-01-02v` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-02u`; not on main) · THE BEGINNER TOURNAMENT'S THREE FIGHTS
 - **The owner:** "Yes, start building the three fights". `FACILITY-CIRCUIT.md` §0, THE THREE FIGHTS as built; the numbers and most lines the agent's, PROVISIONAL.
 - **The run:** with the board's four WINs up the Crystal opens the doors; in the arena, three matches in a row, TOASTY, BLAZE, PROMO. Lose one, or run, and you start over. What you win comes next.
 - **TOASTY** with his three and his own cards, none of DOUBLE EIGHT's; he is not in the Main Hallway while he is up here.
@@ -17,6 +17,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Checked:** the full run, 220 suites: 214 passed; the six that failed (five old counts of robots and cards, and no card moves for the three) were put right and pass, run again with `view3d`, `montage` and the rest of what was touched. Not tried on a real iPad.
 - **Saves:** `quests.tourney` (the match you are on, wins, the sponsors drawn); older saves open with it empty. PEDAL DOWN is a tactic card like any other in the collection.
 - **Tests:** `tournament.js` new (its checks in real battles). Not tried on a real iPad.
+
+### Build `2027-01-02u` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02s`; to main on the owner's "you can push the carriers", 2027-01-02) · THE CARRIERS SEND OUT TWO
+- **The owner:** "Yes, have the Carriers send out two creatures" (from their first fight; the novice's play test, `HOTFIX-SCHEDULE.md` §3).
+- **Toasty (after the tutorial), the Core, Toxic, Electric and Flux Carriers** send a Brawler and a Mage at their first stage, where they sent the Brawler alone. The Ice Carrier always sent two. The tutorial's matches, the levels, decks, shards and prizes are as they were.
+- **Measured** over 200 fights each way: 3.2 rounds a fight before, 6.9 now; none lost. `FACILITY-CIRCUIT.md` §2.12.
+- **Verified:** the full run (219 suites) before main's `2027-01-02s` was merged: one failed by chance, in the test (an enemy that won the coin flip walked up first), put right; then the suites both sides touch. Not tried by hand on an iPad.
 
 ### Build `2027-01-02s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02r`; to main on the owner's "Good", asked whether to put it live once the full run passed, 2027-01-02) · THE STRONGEST CARDS TONED DOWN
 - **The owner:** "Interview me on toning down the strongest cards"; "A bigger price (Recommended)"; "Yes, same for both (Recommended)" (the robots too). `CARD-MARKET.md` §2f, with the battles played for each.

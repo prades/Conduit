@@ -947,7 +947,7 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
     - **The enemy's own card,** which a tap in the fight opened till then, is a **long press** on it now while you plan (and its tile at the top right, as ever); while the round plays out a tap opens it as before.
     - **The old ways are all still there** (a creature's tile or the creature itself tapped, a card dragged). **`?targetfirst=off`** is the game without it. Its cards are tapped, never dragged.
     - **The agent's, PROVISIONAL:** the gold and blue rings, the words said and that a difference under 3% has none, the long press's time (450 ms), the creatures' and buttons' look, the smaller cards on a narrow screen. **Not built:** an attack that needs more energy, or that lands in a later round (ADOBE's BOULDER), is not shown; cards that are not MODIFY cards; how much damage it would do *(shown on its health bar since build `2026-12-29l`, and as a number on the card since `2027-01-02r`)*. The robots have nothing to match, since it is a way of giving your orders, not a rule.
-  - **THE CREATURE TELLS YOU ABOUT INSTINCT** (the owner, 2026-12-29: "I think a cool small detail could be if you move if you decide to move and turn your creature will tell you if you gain instinct by moving there by if they have question marks, they gain no instinct"; build `2026-12-29l`; `js/cardbattle.js` `instinctMoveTell`, `instinctTellDraw`; `tests/targetfirst.js`): while a MOVE is dragged, the creature in hand shows a gold **"!"** over a hex whose walk earns Instinct and a steel **"?"** over one that earns none; let go, it stays a moment (1.6 s) on the hex chosen. By the rule as it is (§9.50 and the walk's own): the walk ends nearer the nearest enemy than it began, or a MOVE card on that creature pays by it; none a second time, none at the top level. As things stand now: an enemy that moves before the walk can change it. The marks' look and time are the agent's, PROVISIONAL. The robots have nothing to match: a way of telling, no rule.
+  - **THE CREATURE TELLS YOU ABOUT INSTINCT** (the owner, 2026-12-29: "I think a cool small detail could be if you move if you decide to move and turn your creature will tell you if you gain instinct by moving there by if they have question marks, they gain no instinct"; build `2026-12-29l`; `js/cardbattle.js` `instinctMoveTell`, `instinctTellDraw`; `tests/targetfirst.js`): while a MOVE is dragged, the creature in hand shows a gold **"!"** over a hex whose walk earns Instinct and a steel **"?"** over one that earns none; let go, it stays a moment (1.6 s) on the hex chosen. By the rule as it is (§9.50 and the walk's own): the walk ends nearer the nearest enemy than it began, or a MOVE card on that creature pays by it; none a second time, none at the top level. As things stand now: an enemy that moves before the walk can change it. **A MOVE pays for what it did, not for the mark** (the owner, 2027-01-02: "if the enemy takes your spot and you're unable to move or you don't move enough to increase or decrease the distance then you don't get instinct"): its hex taken and no way on, none; an enemy that came up beside it first, so the walk ends no nearer, none. Implemented before it was asked; verified in `tests/targetfirst.js`. Whether a walk AWAY should earn is open (none today). The marks' look and time are the agent's, PROVISIONAL. The robots have nothing to match: a way of telling, no rule.
   - **Press and drag.** A press on your follower that moves past the slop becomes its plate's drag (§9.14): the hexes lit, let go on one for its MOVE.
   - **Long press.** Held still past the long press, the hexes it can reach are lit until the finger lifts; no order is given.
   - **Only the battle's.** A press is taken from the map only in your round, on your own follower (or, with one picked, anywhere on the map); every other press goes on to the map as before (an enemy tapped, the camera turned). Never on the catalog's stage (`showcaseOn()`), where a tap plays the attack chosen.
@@ -1404,6 +1404,39 @@ out of the pile otherwise). BLOOM's heal must come to 5% of the other's health i
 - Verified: `tests/setupphase.js` (two checks more), `tests/combos.js`. **Not verified:** played by hand or on an iPad.
 
 **Still to build:** a block's card held back till the first hit lands (yours, and the robot's block cards told then).
+
+### 9.55 Loud cards and hidden cards (the owner, 2027-01-02; **in progress, an interview; nothing built**)
+
+**Why:** "I'm like fundamentally misaligned with the idea of the set up phase and what cards are accessible within it and what cards are accessible within the next step so can we do a sort of synergy session?"
+
+**The owner's answers, as given:**
+- What is wrong: "there needs to be like hard hitting cards that could be modify attack cards [...] that would be shown on the battlefield [...] it has a fantastic entrance when you use it but there's also like hidden cards that you can play during the battle phase. It can give you an extra attack so I mean an extra move or some other sort of effect that could have room for counter and sneakiness."
+- What SETUP is for: **"Show your hand, then react"** (passed over: get ready, then fight; change the battlefield, as today; no separate SETUP).
+- A card in two places: "I think some can be both, but it can't be too powerful. **The idea is the more powerful effects should be seen or heard.**"
+- Asked when a hidden card goes off: "No, it would just be like nullifying effects, heals". (What they are, not when: **when is open**.)
+- Which cards are loud: "I think really anything that might require the The notice that the animation": what deserves an entrance.
+- What the rival sees of a loud card: **"The card and who has it"**, not whom it will hit.
+- How the rival answers: **"Plan around it, plus counter cards"** (the counter cards are new, to be designed with the owner).
+
+**Bears on** §9.52 (SETUP's cards) and §9.54 ("No: everything is played before the fight"): that answer stands until the owner says otherwise.
+
+**The agent's first sort of the 185 cards, PROPOSED, to be vetted:**
+
+| Where | Kind | Cards |
+|---|---|---|
+| LOUD | The field (SETUP today) (20) | UNDERTOW, TIDAL SURGE, SWAP, VOID PULL, PHASE SWAP, EMBER FORGE, STATIC FIELD, FROSTED GROUND, WARP FIELD, MIASMA, GREENHOUSE, RIPTIDE CURRENT, LOOSE EARTH, DUMP TRUCK, QUARRY, SMOKE BOMB, ASSEMBLY LINE, CROSSCURRENT, THIN AIR, OPEN CIRCUIT |
+| LOUD | Double damage or more (8) | FOCUS, OVERCHARGE, WRECKING BALL, DOUBLE DOSE, SHATTER, BACKLASH, FINISH, SURE THING |
+| LOUD | Grows to +60% or more (18) | ROCK BOTTOM, FEED THE FIRE, NOTHING LEFT TO LOSE, DEJA VU, BITTER END, GOLD RUSH, HEAVY LOAD, NEST EGG, HEAVY PETAL, CHAIN REACTION, BATTERING RAM, DEEP FREEZE, SNOWBALL, EXPIRATION DATE, HIGH WATER, DOUBLE SHIFT, FULL THROTTLE, DISCHARGE |
+| LOUD | Hits or marks many enemies (9) | QUAKE, CRUSHING TIDE, CAVE-IN, LANDSLIDE, SHRAPNEL, NOXIOUS CLOUD, JOLT, CONTAGION, PASS IT ON |
+| LOUD | The whole team made stronger or safer (8) | HOLD THE LINE, HOUSE RULES, POWER SHARE, CASH OUT, FOR THE FALLEN, SHOULDER TO SHOULDER, RESTORE, PERENNIAL |
+| HIDDEN | Blocks (20) | PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK, PERMAFROST, PUSHBACK, BRACE, HUNKER, BASTION, OPEN STANCE, CATCHWIRE, GABION, FIREWALL, HAZMAT, BREAKWATER, GROUND WIRE, HEAT SINK, DETOUR, BREAKER BOX, COLD SWEAT, LAYERED STEEL |
+| HIDDEN | Takes or stops a hit (6) | COVER, INTERCEPT, SHIELD WALL, STAND FIRM, HUDDLE, BLAST SHIELD |
+| HIDDEN | Heals and cures (8) | SNACK, MEND, CLEANSE, RALLY, WASH AWAY, CAUTERIZE, COLD PACK, IRON SUPPLEMENT |
+| EITHER | As today (8) | STALK, SMOKE STEP, TREMOR STEP, BAIT, HAIR TRIGGER, LATE BLOOM, OVERCLOCK, PACE TRADE |
+| OPEN | An extra order (4) | QUICK STEP, DOUBLE TIME, ALL-NIGHTER, JAB |
+| PLANNING | Everything else: smaller attack cards, statuses, energy and drawing (76) | HEAVY BLOW, GUARD BREAK, ELEMENTAL SURGE, TAG TEAM, SEEP, FESTER, LINGER, BAD BATCH, CORRODE, VIRULENCE, SPLASH, SPRING TIDE, RIPTIDE, CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT, KINDLE, ATTUNE, CAPACITOR, LIVE FEED, MARK, PIERCE, COLD CASE, COLD STORAGE, FLASH FREEZE, LONG WINTER, LOST AND FOUND, STEADY, POKE, SHOVE, LUCKY SWING, BULK BUY, SPARE CHANGE, RAIN CHECK, SECOND SPRING, BLOOM BURST, RAW POWER, TEMPER, HONED EDGE, AMPED, HANDOFF, ON A ROLL, REFRESH, SNOOZE BUTTON, BROWNOUT, PLASMA DRIVE, RUNNING TAB, OVERDRAFT, DEAD RECKONING, SHORT FUSE, PLANTED FEET, PAY DIRT, DIRTY WORK, UPHEAVAL, EARLY BLOOM, MISWIRE, REAP THE ROT, ASH LEDGER, FIELD RIG, SIGHTLINE, HURL, HEAT SEEKER, BLINDSIDE, GRUDGE MATCH, CALIBRATE, CRYOSTASIS, DOUBLE TAP, HIGH DOSE, REORDER, TIME RELEASE, HEAD RUSH, HAMMERED IN, PRECISION CUT, BLOOD THINNER, HAND-ME-DOWN |
+
+**Open:** when a hidden card goes off (by itself when its moment comes, or tapped during the fight); whether an extra order (QUICK STEP and its kind) is hidden or loud; what a pile of small cards on one attack is, when together they reach double; a loud card's price and turn; the counter cards; the robots' side (`FACILITY-CIRCUIT.md` §4).
 
 ## 10. Verification record
 | Check | Result | Evidence / notes |

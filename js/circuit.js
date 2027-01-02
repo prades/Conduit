@@ -29,7 +29,7 @@ const CIRCUIT = {
         // `area`: the part of the hexagon floor it hangs out in (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab";
         // (Toasty and the Ice Carrier till 2026-12-29; every Carrier is the Main Hallway's since: CIRCUIT.hall)
         // "Fire: Server Room"; of the tutorial's Main Hallway: "it starts in the server room and hang out there forever"), tools/hexfloor.js `zones`; `toward`/`dist` only where the area is missing
-        { id: "carrier_fire", style: "fire", name: "TOASTY", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6, area: "lab_hallway", hall: true, more: ["embercowl", "thermite"], grow: [1, 2, 2, 3] },   // TOASTY (the owner, 2026-12-23: first redesign robot, the fire carrier, a feisty hovering toaster, v2 by the evening interview; redo his lines too): the id stays carrier_fire (saves, decks, prizes untouched); the look is view3d/robot.js view3dToasty, his lines below. (`more`, `grow`: its stages 2 to 4, CIRCUIT.solo below)
+        { id: "carrier_fire", style: "fire", name: "TOASTY", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6, area: "lab_hallway", hall: true, more: ["embercowl", "thermite"], grow: [2, 2, 2, 3] },   // TOASTY (the owner, 2026-12-23: first redesign robot, the fire carrier, a feisty hovering toaster, v2 by the evening interview; redo his lines too): the id stays carrier_fire (saves, decks, prizes untouched); the look is view3d/robot.js view3dToasty, his lines below. (`more`, `grow`: its stages 2 to 4, CIRCUIT.solo below)
         { id: "carrier_ice", style: "ice", name: "ICE CARRIER", forms: ["maw", "rimestar"], level: 6, toward: [-1, -0.2], dist: 7, area: "lab_hallway", hall: true, more: ["igloo"], grow: [2, 2, 3, 3] },
         // BRAK, the GROUND robot (docs/GROUND-LINE.md §5.9; the owner, 2026-12-13: "GROUND: yes, a new one", its name "Brak", "GROUND robot: the Underground", "GROUND robot: all three", "GROUND robot:
         // quake"): DUSTJAW, ADOBE and DUST FEELER; `room`: a room of the floor it keeps to (its own cells, not a sketch's area), `near` a buried spot of DUST FEELER's it stands by (js/groundmoves.js
@@ -71,14 +71,14 @@ const CIRCUIT = {
     ],
     // THE ARENA'S FOUR STAGES (the owner, 2026-12-18: "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; what changes: "Tougher deck", "Higher level",
     // "More forms"; when: "When you beat all four", all move up together, stage 4 the last; "By stage: 10/20/30/40" shards on every win, provisional until the crowd's purse is built).
-    // `forms` and `levels`: how many forms a robot sends out and at what level, by stage (THE AGENT'S, PROVISIONAL: a ladder beside the Fire Carrier's one form at level 4, the Ice Carrier's two
-    // at 6 and Brak's three at 7); its deck by stage: js/circuitcards.js CIRCUIT_DECKS.
+    // `forms` and `levels`: how many forms a robot sends out and at what level, by stage (THE AGENT'S, PROVISIONAL: a ladder beside the Ice Carrier's two at 6 and Brak's three at 7;
+    // TWO FROM THE FIRST FIGHT, Toasty's `grow` too: the owner, 2027-01-02, of the novice's play test, "Yes, have the Carriers send out two creatures"; it was one at stage 1); its deck by stage: js/circuitcards.js CIRCUIT_DECKS.
     // (They roamed the rim of the arena's bowl till 2026-12-29: the Main Hallway's since, CIRCUIT.hall.)
     // THE ROBOTS' REWARDS AND EVERY ROBOT'S STAGES (the owner, 2026-12-18: "So, no, I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type and say
     // something like, encourage you to try out my element sometime. Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type. Tactic cards, modify cards.";
     // asked: "No Carrier, tutorial kept"; "Every win"; "Stages 3 and 4 only"; "Each on its own"; docs/FACILITY-CIRCUIT.md §2.13):
     //   `solo`    the Fire Carrier, the Ice Carrier and Brak have four stages too, EACH ON ITS OWN: a win moves that robot up a stage, stage 4 stays. Stage 1 is what each was (its forms, level and
-    //             deck); each stage after adds `level` to its forms' level, cards to its deck (js/circuitcards.js CIRCUIT_DECKS `stages`) and, where it has fewer than three forms, forms of its
+    //             deck; Toasty's two creatures, not one, since 2027-01-02); each stage after adds `level` to its forms' level, cards to its deck (js/circuitcards.js CIRCUIT_DECKS `stages`) and, where it has fewer than three forms, forms of its
     //             element (the robot's `more` and `grow`). Never in the Circuit's tutorial: its matches stay as they are. A win's shards by that robot's stage, as the arena's (`arena.shards`).
     //   `energy`  every win over a Carrier gives one energy card of its element, with its line (CIRCUIT.lines `energy`); Brak, no Carrier, the same once GROUND's cards are found in the save
     //   `prizes`  the first win over a robot at stage 3 gives a tactic card of its element, the first at stage 4 a MODIFY card of it (flux has no MODIFY card: another tactic card of flux; GROUND has
@@ -88,7 +88,7 @@ const CIRCUIT = {
     energy: { n: 1 },
     prizes: { carrier_fire: { 3: "on_a_roll", 4: "inferno_lash" }, carrier_ice: { 3: "mark", 4: "shatter_tc" }, carrier_core: { 3: "quake", 4: "elem_block" }, carrier_toxic: { 3: "contagion", 4: "corrode" },
         carrier_electric: { 3: "static_field", 4: "amped" }, carrier_flux: { 3: "void_pull", 4: "phase_swap_tc" }, suds: { 3: "undertow", 4: "riptide" }, outofoffice: { 3: "mend", 4: "bloom_burst" } },   // (SUDS's stage cards, the agent's picks from his own deck, PROVISIONAL)
-    arena: { stages: 4, forms: [1, 2, 2, 3], levels: [4, 6, 8, 10], shards: [10, 20, 30, 40] },
+    arena: { stages: 4, forms: [2, 2, 2, 3], levels: [4, 6, 8, 10], shards: [10, 20, 30, 40] },
     // THE CARRIERS COME AND GO (the owner, 2026-12-29: "these carrier guys are going to be only in the main hallway but only intermittently so there's gonna be a doorway back near the observatory tower and that
     // doorway is now going to be the entrance for these guys and they're gonna come out as you progress so once you beat the two that are out they'll they'll go in one one after another after you defeat them and
     // be replaced by the other one"): `out` of them in the Main Hallway at a time, by `line`; one you beat goes to the back of the line, in by the door, and the first still waiting comes out by it. After the last,

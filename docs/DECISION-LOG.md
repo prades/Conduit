@@ -12,11 +12,27 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-02 — The Beginner tournament's sponsor deal
+- **Context:** the prize was decided as a sponsor deal with a company you pick, a free level and its GEAR; the agent asked what the deal gives without reading that first, and then put the two answers side by side.
+- **Decision (the owner):** you pick one of the three companies PROMO played for; the free level and GEAR as you sign, and one of their cards every third win with 8 of theirs in your deck ("DEAL: both", "CARDS: every 3rd win"); win again, stay or switch. PROMO beaten again outside the Card Shop: a pack of one of its three.
+- **Passed over:** your most played company; any company; every win; once a day; collecting companies; the first deal for life; shards for PROMO.
+- **Where:** `FACILITY-CIRCUIT.md` §0 (PROMO, the champion's prize).
+
 ### 2027-01-02 — The Beginner tournament's three fights, built first, in today's arena
 - **Context:** TOASTY, BLAZE and PROMO were interviewed and drawn; the agent offered an order: the fights, then the three places, then what you win.
 - **Decision (the owner):** "Yes, start building the three fights".
 - **The agent's, PROVISIONAL:** the levels (6, 7, 8), the decks, REDLINE (3 cards a round, +20% each), PEDAL DOWN's cost and numbers, which cards each sponsor brings, the lines not approved, running away counting as a loss.
-- **Where:** `FACILITY-CIRCUIT.md` §0 (THE THREE FIGHTS as built); `CARD-REDESIGN.md` §6.19; `js/tournament.js`. Build `2027-01-02t`, on its branch.
+- **Where:** `FACILITY-CIRCUIT.md` §0 (THE THREE FIGHTS as built); `CARD-REDESIGN.md` §6.19; `js/tournament.js`. Build `2027-01-02v`, on its branch.
+
+### 2027-01-02 — A MOVE earns Instinct for what it did, not for its "!"
+- **Decision (the owner):** "if the enemy takes your spot and you're unable to move or you don't move enough to increase or decrease the distance then you don't get instinct".
+- **Passed over:** the agent's suggestion that a "!" always pays. No change to the game: it did this already.
+- `INSTINCT-BATTLES.md`, THE CREATURE TELLS YOU ABOUT INSTINCT.
+
+### 2027-01-02 — The Carriers send out two creatures from their first fight
+- **Decision (the owner):** "Yes, have the Carriers send out two creatures", of the novice's play test: one against three, plain punching beat every clever play.
+- **Replaces** one creature at the first stage (the agent's ladder of 2026-12-18). The tutorial's two matches stay.
+- `FACILITY-CIRCUIT.md` §2.12; build `2027-01-02u`.
 
 ### 2027-01-02 — The strongest cards toned down by a bigger price
 - **The owner's intent:** "Interview me on toning down the strongest cards". Of how, "A bigger price (Recommended)"; of the robots, "Yes, same for both (Recommended)".

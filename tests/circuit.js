@@ -252,9 +252,9 @@ function onePage(query, post) {
     });
     check('a challenge from too far is refused; near, its forms pop out one by one in front of it, its capsules going dark; without card battles they go back in at once, nothing lost, nothing paid', () => {
         const r = HEX.J(`(function(){ const R = circuitRobots()[0]; player.x = R.x - 9; player.y = R.y; const far = circuitChallenge(R.id); player.x = R.x - 2.5; const near = circuitChallenge(R.id), shards = shardCount;
-            let most = 0, dark = R.def.forms.length; for (let i = 0; i < 80 && circuitActive(); i++) { frame++; circuitTick(); most = Math.max(most, R.forms.length); dark = Math.min(dark, R.full); }
-            return { far, near, most, dark, active: !!circuitActive(), left: actors.filter(a => a.isRival).length, full: R.full === R.def.forms.length, beaten: R.beaten, shards: shardCount === shards, battle: cardBattleActive() }; })()`);
-        same(JSON.stringify([r.far, r.near]), '[false,true]', 'too far, then near'); same(JSON.stringify([r.most, r.dark]), '[1,0]', 'its forms out, its capsules dark');
+            let most = 0, dark = circuitLineup(R).forms.length; for (let i = 0; i < 80 && circuitActive(); i++) { frame++; circuitTick(); most = Math.max(most, R.forms.length); dark = Math.min(dark, R.full); }
+            return { far, near, most, dark, active: !!circuitActive(), left: actors.filter(a => a.isRival).length, full: R.full === circuitLineup(R).forms.length, beaten: R.beaten, shards: shardCount === shards, battle: cardBattleActive() }; })()`);
+        same(JSON.stringify([r.far, r.near]), '[false,true]', 'too far, then near'); same(JSON.stringify([r.most, r.dark]), '[2,0]', 'its forms out (two, the owner, 2027-01-02), its capsules dark');
         same(JSON.stringify([r.active, r.left, r.full, r.beaten, r.shards, r.battle]), '[false,0,true,false,true,false]', 'after: the challenge, forms left in the world, its capsules, beaten, the shards, a battle');
     });
     check('js/circuit.js keeps nothing in storage and rolls no dice of its own (what is saved, a win\'s egg waiting, goes through js/facilitysave.js)', () => {
@@ -375,14 +375,14 @@ function onePage(query, post) {
     check('the fire Carrier challenged: its QUILLSTONE pops out, a card battle with it (red, the robot\'s, in none of your lists, its capsules dark), the 3D view draws it; the robot steps back behind it, facing the fight (the owner: "move the robot back behind the fire brawler"), no health', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         same(R.chose, true, 'the challenge'); ok(R.waited < 1500, 'the battle and the robot\'s step back never came');
-        same(R.battle, 'true,1,true,red,true,quillstone,true,0', 'the battle: on, its foes, the form in it, its side, the robot\'s, its form, not yours, the capsules');
+        same(R.battle, 'true,2,true,red,true,quillstone,true,0', 'the battle: on, its foes, the form in it, its side, the robot\'s, its form, not yours, the capsules');
         same(R.behind, 'true,true,true', 'along the fight\'s line: the robot past its form, its form past you, a hex or more behind'); same(R.away, true, 'the robot never left its spot'); same(R.drawn, true, 'the 3D view does not draw the form');
         same(R.hp, false, 'the robot has health');
     });
     check('R3: in the enemies\' turn the QUILLSTONE takes its turn (it does not wait) and strikes your squad with its own hit (walking up first if it is far: move now, attack later): every blow of it lands on one of your followers, never on you or its own side; then it is your turn again', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
-        same(R.t1, 'quillstone|', 'whose turn, and any turn lost'); ok(R.hits1.length > 0, 'it struck nothing in ' + R.rounds1 + ' turns');
-        ok(R.hits1.every(h => /^quillstone:green:true:false:/.test(h)), 'a blow off your squad: ' + R.hits1.join(' ')); ok(R.hits1.some(h => /:true$/.test(h)) && R.hurt1, 'no blow hurt: ' + R.hits1.join(' ')); same(R.you1, 'you', 'the turn after');
+        ok(/^(embercowl,)?quillstone(,embercowl)?\|$/.test(R.t1), R.t1 + ': whose turn, and any turn lost'); ok(R.hits1.length > 0, 'it struck nothing in ' + R.rounds1 + ' turns');
+        ok(R.hits1.every(h => /^(quillstone|embercowl):green:true:false:/.test(h)), 'a blow off your squad: ' + R.hits1.join(' ')); ok(R.hits1.some(h => /:true$/.test(h)) && R.hurt1, 'no blow hurt: ' + R.hits1.join(' ')); same(R.you1, 'you', 'the turn after');
     });
     check('a win (its forms down) ends the battle, marks it beaten, pays one free booster pack, and the robot walks home', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }

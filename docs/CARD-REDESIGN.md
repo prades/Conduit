@@ -988,7 +988,7 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - **The robots** play them by the same code: `FACILITY-CIRCUIT.md` §4.
 - **The words:** ABSORB would have named what the four blocks do, but it is a gear card's already, so the face says it in full.
 
-### 6.19 PEDAL DOWN: BLAZE's own card (the owner, 2027-01-02, by interview; **Implemented**, build `2027-01-02t`, on its branch)
+### 6.19 PEDAL DOWN: BLAZE's own card (the owner, 2027-01-02, by interview; **Implemented**, build `2027-01-02v`, on its branch)
 - **The owner:** "BLAZE: burn your whole hand (Recommended)", one attack hits harder for each card burned, an all-in finisher, only to be won from him; "BLAZE: PEDAL DOWN (Recommended)". Its cost, numbers and company: the agent's, PROVISIONAL.
 - **The card:** FIRE, GRUDGE HEAVY, PRECISION, a MODIFY for one attack, 2 energy. *This attack: BURN the rest of your hand. +40% damage for each card burned.* Energy in the hand burns and counts too, after the card is paid for. OVERLOADED: +55% each. No CHEAP. Refused with nothing else in the hand ("NO OTHER CARD TO BURN"). Taken back, the burned cards come back.
 - **Only from BLAZE** (`prize`, `js/decks.js` `tacticPrize`): in no pack, no shop, no can; it cannot be sold or bet. One, the first time you beat him in the tournament.
