@@ -150,7 +150,7 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 | UNDERTOW | PULL it 2 hexes toward this follower. | PULL the enemy 2 hexes closer. |
 | WASH AWAY | Every harmful status comes off them. | It and every ally beside it lose every harmful status. |
 | TIDAL SURGE | Every enemy in the line: PUSH 2 hexes, SOAKED 2 turns. | PUSH every enemy in the line 2 hexes. Each is SOAKED for 2 turns. |
-| KINDLE | It gains 1 energy of its own element now. No attack this turn. | Gain 1 energy of its element. |
+| KINDLE | It gains 1 energy of its own element now. No attack this turn. | Gain 1 energy of its element. DRAW 1 card. But: it loses 10% of its health. (2027-01-02) |
 | JOLT | Every enemy in 2 hexes is GLITCHED 1 turn. | Every enemy within 2 hexes is GLITCHED for 1 turn. |
 | CAPACITOR | Gain 2 energy in your bank now. Its next Secondary this battle costs 1 less. | You gain 2 energy. Next Secondary this battle: costs 1 less. |
 | MARK | It is SHREDDED 2 turns: every hit on it does +25%. | The enemy is SHREDDED for 2 turns. |
@@ -163,9 +163,9 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 | SHIELD WALL | Till their next turn, they take half damage. | Until their next turn: it and every ally beside it take half damage. |
 | INTERCEPT | Till its next turn, the first hit on one of them lands on this follower. | Until its next turn: take the first hit on an ally within 2 hexes. |
 | QUAKE | Half its basic hit to each, crushing. PUSH each 1 hex away. | Hit every enemy in 2 hexes: half its basic hit, Crushing. PUSH each 1 hex. |
-| MEND | The most hurt ally in 3 hexes, itself too, heals 25% of its health. | Your most hurt follower within 3 hexes heals 25% health. |
+| MEND | The most hurt ally in 3 hexes, itself too, heals 25% of its health. | Your most hurt follower within 3 hexes heals 15% health. (25% till 2027-01-02) |
 | CLEANSE | Every harmful status comes off the ally in 3 hexes that has the most. | Your follower within 3 hexes with the most harmful statuses loses them all. |
-| RESTORE | Each heals 10% of its health and gains 1 energy of its own element. | Your whole squad heals 10% health. Each gains 1 energy of its element. |
+| RESTORE | Each heals 10% of its health and gains 1 energy of its own element. | Your whole squad heals 5% health. Each gains 1 energy of its element. (10% till 2027-01-02) |
 | STAND FIRM | Till its next turn, that ally cannot fall below 1 health. | Until its next turn: your most hurt follower cannot drop below 1 health. |
 | ON A ROLL | No attack this turn. Each knockout: its attacks +25%, all battle. | All battle: each knockout it makes gives its attacks +25% damage. |
 | REFRESH | Each ally beside it: its Secondary's cooldown ends. Ready now. | Every ally beside it can use its Secondary again now. |
@@ -191,7 +191,7 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 | OVERCLOCK | Each walks 1 hex farther, for 2 turns. | For 2 turns: every follower can walk 1 hex farther. |
 | BLAST SHIELD | This round, an enemy's spread hit does nothing to them. | This round: enemy spread attacks do no damage to your followers. |
 | FOR THE FALLEN | This round, their attacks +25% for each of yours that has fallen. | This round: your attacks do +25% for each follower you have lost. |
-| OVERDRAFT | Gain 2 bank energy now, even over cap. Next 2 bank gains: 1 less. | Gain 2 energy, even with a full hand. But: your next 2 draws are 1 card less. |
+| OVERDRAFT | Gain 2 bank energy now, even over cap. Next 2 bank gains: 1 less. | Gain 1 energy, even with a full hand. But: your next 2 draws are 1 card less. (2 energy till 2027-01-02) |
 | PACE TRADE | Two of yours swap order places this round. Later one can still BLOCK. | This round: 2 followers swap places in the order. The later can still BLOCK. |
 | SHOULDER TO SHOULDER | This round: beside an ally +25% damage; spreads on yours +25%. | This round: yours beside an ally do +25%. But: spread hits on yours do +25%. |
 | HOUSE RULES | Every enemy hit on each does nothing. Till your next round. | Until your next round: enemy hits on your followers do no damage. |

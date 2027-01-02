@@ -113,9 +113,9 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
     });
 
     group('ITS TURN: CAUTERIZE, COLD PACK');
-    check('CAUTERIZE: a card of the hand burned, a quarter of its health back, its harmful statuses gone, no turn used (a quick card)', () => {
+    check('CAUTERIZE: a card of the hand burned, 15% of its health back (a quarter till 2027-01-02), its harmful statuses gone, no turn used (a quick card)', () => {
         const r = J(`(function(){ const o = {}; const w = __guard('cauterize', ['jab'], ['fire']); w.f.maxHealth = 1000; w.f.health = 400; w.f.burning = 100; w.f.soaked = 100; cardBattlePlay(w.f, 'chance', 'cauterize', null); o.wait = !!_cb.ashPick && w.f.health; cardFeedPick('tactic', 'jab'); o.r = [Math.round(w.f.health), w.f.burning > 0, w.f.soaked > 0, _cb.tc.gone.join(), _cb.acted.has(w.f)].join(); o.say = __say(); return o; })()`);
-        same(r.wait, 400, 'nothing before the card is picked'); same(r.r, '650,false,false,jab,false', r.say + ' (no turn used: CAUTERIZE is a QUICK CARD since 2026-12-29, the owner: "Small support cards don\'t cost the turn"; it was its follower\'s turn till then)'); ok(/CAUTERIZE \u00b7 JAB BURNED \u00b7 HEALED 25% \u00b7 2 STATUSES GONE/.test(r.say), r.say);
+        same(r.wait, 400, 'nothing before the card is picked'); same(r.r, '550,false,false,jab,false', r.say + ' (no turn used: CAUTERIZE is a QUICK CARD since 2026-12-29, the owner: "Small support cards don\'t cost the turn"; it was its follower\'s turn till then)'); ok(/CAUTERIZE \u00b7 JAB BURNED \u00b7 HEALED 15% \u00b7 2 STATUSES GONE/.test(r.say), r.say);
     });
     check('COLD PACK: a fifth of its health back and a card to put ON ICE; no ice energy or nothing to put there: refused', () => {
         const r = J(`(function(){ const o = {}; let w = __guard('cold_pack', ['jab'], ['fire']); __bank(['ice', 'ice']); _cb.en.on.set(w.f, ['ice']); w.f.element = 'ice'; w.f.maxHealth = 1000; w.f.health = 400; o.p = cardBattlePlay(w.f, 'chance', 'cold_pack', null) + ':' + __say(); o.h = Math.round(w.f.health); o.pick = !!(_cb.ashPick && _cb.ashPick.ice); cardIcePick('tactic', 'jab'); o.ice = cardIceN(_cb); w = __guard('cold_pack', ['jab'], ['fire']); __bank([]); o.no = cardBattlePlay(w.f, 'chance', 'cold_pack', null) + ':' + __say(); return o; })()`);

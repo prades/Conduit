@@ -437,7 +437,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 
 | Card | Cost | Proposed | What it does |
 |---|---|---|---|
-| KINDLE | 0 | change | its turn: 1 energy of its own element, **and DRAW 1** |
+| KINDLE | 0 | change | its turn: 1 energy of its own element, **and DRAW 1** (**2027-01-02:** for 10% of its health, `CARD-MARKET.md` §2f) |
 | CAPACITOR | 1 (was 3) | change | its turn: **DRAW 3** (was: gain 2 energy); its next Secondary this battle costs 1 less |
 | ATTUNE | 1 | change | this attack is mostly its own element, harder to BLOCK, **and DRAW 1 when it hits** |
 | JOLT | 3 (was 2) | change | its turn: every enemy within 2 hexes is GLITCHED for 1 turn, **and BURN the top card of their deck for each one caught** |
@@ -643,11 +643,11 @@ The owner, asked which element next: "Any element next just get the word". *The 
 | PERENNIAL | 2 | new | its turn: your whole squad heals 3% health for each card that went back into your deck this battle, up to 30%. May be REFILLed |
 | EARLY BLOOM | 1 | change | this Ultimate costs 2 less energy and does 25% less damage, **and as you play it RECYCLE 2 cards you pick. BURNED** |
 | HANDOFF | 1 | change | this attack: the nearest ally beside the enemy adds a free basic hit; **if one does, BURN the top card of their deck**. May be REFILLed |
-| MEND | 1 | keep, with REFILL | its turn: your most hurt follower within 3 hexes heals 25% |
+| MEND | 1 | keep, with REFILL | its turn: your most hurt follower within 3 hexes heals 25% (**2027-01-02:** 15%, `CARD-MARKET.md` §2f) |
 | CLEANSE | 1 | keep, with REFILL | its turn: your follower within 3 hexes with the most harmful statuses loses them all |
 | BLOOM BURST | 2 | keep, with REFILL | this attack: every ally beside each enemy hit heals 10% |
 | LATE BLOOM | 0 | keep, with REFILL | this round its attack does +50% damage, but it acts last |
-| RESTORE | 2 | keep, **no REFILL** | its turn: your squad heals 10%, each gains 1 energy of its own element |
+| RESTORE | 2 | keep, **no REFILL** | its turn: your squad heals 10% (**2027-01-02:** 5%, `CARD-MARKET.md` §2f), each gains 1 energy of its own element |
 | STAND FIRM | 2 | keep (WARRANTY) | until its next turn your most hurt follower cannot drop below 1 health |
 | GREENHOUSE | 2 | keep, no REFILL | RESONANCE, both sides: every heal is 35% bigger |
 
@@ -736,7 +736,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 | HURL | 0 | MODIFY | this attack: discard another card of your hand for +25% damage |
 | WRECKING BALL | 2 | MODIFY | this attack: double damage. But: as you play it, BURN 6 cards of your discard pile (it needs 6) |
 | ROCK BOTTOM | 1 | MODIFY | this attack: +25% damage; **double** damage if your deck is empty |
-| LANDSLIDE | 2 | ACTION | every enemy within 3 hexes takes 8% of its basic hit for each card in your discard pile, up to a whole one, Crushing. BURN 1 card of their deck for each enemy hit |
+| LANDSLIDE | 2 | ACTION | every enemy within 3 hexes takes 8% (**2027-01-02:** 5%, `CARD-MARKET.md` §2f) of its basic hit for each card in your discard pile, up to a whole one, Crushing. BURN 1 card of their deck for each enemy hit |
 | GABION | 1 | MODIFY, on a block | this block: each hit it blocks does a further 5% less for each card in your discard pile, up to 60% less |
 | QUARRY | 2 | RESONANCE, both sides | each side's attacks do +2% damage for each card in its own discard pile, up to +30% |
 
@@ -831,7 +831,7 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 |---|---|---|---|---|
 | FIREWALL | FIRE | MOTHERWALL | 1 | on a block: BURN a card of your hand; the first hit does no damage and the attacker is BURNING 2 turns |
 | HEAT SEEKER | FIRE | KELVIN+CROSS | 1 | this attack: cannot miss a BURNING enemy, +40% damage to it |
-| CAUTERIZE | FIRE | HONEYBANE | 1 | its turn: BURN a card of your hand; it heals 25% and loses its harmful statuses |
+| CAUTERIZE | FIRE | HONEYBANE | 1 | its turn: BURN a card of your hand; it heals 25% (**2027-01-02:** 15%, `CARD-MARKET.md` §2f) and loses its harmful statuses |
 | BLINDSIDE | FLUX | GRUDGE HEAVY | 2 | this attack: +60% damage to an enemy pushed, pulled or swapped this round |
 | HAZMAT | TOXIC | MOTHERWALL | 1 | on a block: each attacker is POISONED 2 turns; DUMP 1 card of their deck |
 | BREAKWATER | WATER | MOTHERWALL | 1 | on a block: RECYCLE 1 random card for each hit it takes, up to 3 |
@@ -861,7 +861,7 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 | GRID LINK (Technomancer, level 3) | for a round, any follower's energy pays for any other | **"Steady supply"**: each of your next 3 rounds starts with 1 more energy in your bank |
 | FULL TANK (equip) | 2 energy to start; 10% more damage taken for each energy on it | the same, and **its starting energy is locked** ("Lock its energy"): it cannot go to your bank |
 
-**Left as they are:** HOLD CHARGE (the bank keeps only as much as your Instinct level), SPARE CHANGE (still 1 free energy), the cards that make energy (KINDLE, POWER SHARE, RESTORE, CASH OUT, CHARGED WIRING, ARC CAPACITOR, DYNAMO), and DISCHARGE and MISWIRE, which pay for energy piled on one follower and are worth watching now that piling it is free.
+**Left as they are:** HOLD CHARGE (the bank keeps only as much as your Instinct level), SPARE CHANGE (still 1 free energy; its turn since 2027-01-02), the cards that make energy (KINDLE, POWER SHARE, RESTORE, CASH OUT, CHARGED WIRING, ARC CAPACITOR, DYNAMO), and DISCHARGE and MISWIRE, which pay for energy piled on one follower and are worth watching now that piling it is free.
 
 *The agent's, provisional:*
 - **MISWIRE to ELSEWHERE** (from MOREWATT!: NEVER HERE for MULTIPACK). Without CONDUIT, ELECTRIC had three companies, and §6.12 asks four. It has the picture made for CONDUIT, a bolt posted in at one door and out at two others.
@@ -944,16 +944,16 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 
 | Card | What it gives | What it takes |
 |---|---|---|
-| SNOOZE BUTTON (**the owner's rule**) | next round, 2 energy, and it can act that round | this round (it is its turn) and the round after the charged one |
-| BROWNOUT | 2 energy at once | its attacks do 25% less this round and next |
-| PLASMA DRIVE | 2 energy at once | 15% of its health; refused if that would be its last |
+| SNOOZE BUTTON (**the owner's rule**) | next round, 2 energy, and it can act that round | this round (it is its turn) and the round after the charged one; **since 2027-01-02, 15% of its health as it wakes** |
+| BROWNOUT | 2 energy at once | its attacks do **50%** less this round and next (25% till 2027-01-02) |
+| PLASMA DRIVE | 2 energy at once | **25%** of its health (15% till 2027-01-02); refused if that would be its last |
 | RUNNING TAB, a STACKER | 1 energy at once, 1 more for each RUNNING TAB played before it this battle, 4 at most | 5% of its health for each energy |
 
 **As built** (`js/loadedenergy.js`; tests `tests/loadedenergy.js`). *The names, the numbers but SNOOZE BUTTON's, and every line here are the agent's, PROVISIONAL.*
 - All four are free, for any follower, of no element, REFINED and MOREWATT!'s (so MULTIPACK is their trait), in the HARVEST archetype. **The energy is the follower's own element's** and is harvested into your bank like any other on it (`DECK-ECONOMY.md` §5b).
 - BROWNOUT, PLASMA DRIVE and RUNNING TAB are QUICK: no turn used, one QUICK card a follower a round, and not taken back once played (as SPARE CHANGE). SNOOZE BUTTON is an ACTION card and can be taken back until END TURN.
 - **The robots** play them by the same code: `FACILITY-CIRCUIT.md` §4.
-- **What they are worth:** measured with the rest, `CARD-MARKET.md` §2e.
+- **What they are worth:** measured with the rest, `CARD-MARKET.md` §2e; **three of them cost more since 2027-01-02, the owner's picks, and RUNNING TAB is as it was** (`CARD-MARKET.md` §2f, with six other strong cards).
 
 ### 6.18 THIRTEEN CARDS: blocks that turn a hit into energy, and cards that need their own company (the owner, 2027-01-01 and 02; **Implemented**, build `2027-01-02h`)
 **The owner, by question box (2027-01-01):** of what answers elemental and earthquake attacks, **"Turn it into energy (Recommended)"**; of more PRECISION cards for GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE, **"Clever combo pieces"** (weak alone, they make your other cards of that company much stronger). **2027-01-02, of the thirteen drafts shown as cards, every one picked.** Each name, cost, number and line is the agent's draft, accepted by the pick; the details under *As built* are the agent's, PROVISIONAL.

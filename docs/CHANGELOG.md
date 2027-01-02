@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Build `2027-01-02s` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02r`; to main on the owner's "Good", asked whether to put it live once the full run passed, 2027-01-02) · THE STRONGEST CARDS TONED DOWN
+- **The owner:** "Interview me on toning down the strongest cards"; "A bigger price (Recommended)"; "Yes, same for both (Recommended)" (the robots too). `CARD-MARKET.md` §2f, with the battles played for each.
+- **Ten cards:** KINDLE also takes 10% of its health; PLASMA DRIVE takes 25% (15%); BROWNOUT halves its attacks (25% less); SNOOZE BUTTON takes 15% of its health as it wakes; SPARE CHANGE uses its turn; MEND heals 15% (25%), CAUTERIZE 15% (25%), RESTORE 5% (10%); LANDSLIDE does 5% of a basic hit a card (8%); OVERDRAFT gives 1 energy (2) and **is no longer banned**: it is back in PACK 1 and the card shop, off ACE's shelf, and a deck holding it may be played upstairs. RUNNING TAB stays as it is, the owner's pick.
+- **KINDLE is refused** when its price would be the follower's last health, as PLASMA DRIVE. SNOOZE BUTTON never takes the last of it.
+- **Said right:** the small cards beside CAUTERIZE, SNACK and RAIN CHECK (they told of a whole turn; they are QUICK), OVERDRAFT, LANDSLIDE and GREENHOUSE; OUT OF OFFICE's lines on RESTORE and MEND (they said a tenth and a quarter).
+- **Prices:** the ten measured again as they are now, their starting prices with them: all ten cheaper, still above the average card. **The thirteen cards of build `2027-01-02h` are cheaper too:** they had been measured without ordinary cards beside them and rated too high, a fault of the measuring, now put right (`tools/card-rank.js`).
+- No save changes: a copy of OVERDRAFT you own is yours, and playable everywhere.
+- **Tests:** the new prices, KINDLE's refusal, SNOOZE BUTTON's waking and SPARE CHANGE's turn are checked for your side and, in `loadedenergy.js`, a robot's. The full run: 219 suites, all passing. Not tried by hand on an iPad.
+
 ### Build `2027-01-02r` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02q`; to main on the owner's "Sure", 2027-01-02) · DAMAGE NUMBERS BEFORE YOU PICK AN ATTACK, and battles that opened broken
 - **The owner:** "Show damage numbers before I pick an attack" (the play test's F20 and F40, `HOTFIX-SCHEDULE.md`).
 - **On the cards:** each attack card of the creature you picked says about how much it would take, with its energy and the cards on it as they are; of the enemy you picked, KNOCKOUT when it would finish it; else from the least to the most of the enemies it reaches (3–5). No number on an attack that does no damage.
@@ -20,7 +29,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The robots** earn them by the same code (`FACILITY-CIRCUIT.md` §4). Their costs follow MOREWATT!'s cheap round, the Ultimate's too.
 - **The COUPON** is paid with a won robot battle's prize, and the results page says so under the shards.
 - **A first-time tip** with a clip, and a topic in HOW TO PLAY.
-- **Tests:** `teamwork.js` new (every bonus in real battles, yours and a robot's; the screen at both iPad sizes). The full run on this work over main's `2027-01-02j` (named `2027-01-02n`): 218 suites, all passing; then merged with main's `2027-01-02o`, the touched suites run, and a full run on the two together after the push. Five suites (`companycards.js`, `setupphase.js`, `newpeak.js`, `rock.js`, `deck88.js`) play many cards of one company in one battle and read each alone, so TEAMWORK is off in them now. Not tried on a real iPad.
+- **Tests:** `teamwork.js` new (every bonus in real battles, yours and a robot's; the screen at both iPad sizes). The full run on this work over main's `2027-01-02j` (named `2027-01-02n`): 218 suites, all passing; then merged with main's `2027-01-02o`, the touched suites run before the push, and a full run on the two together after it: 219 suites, all passing. Five suites (`companycards.js`, `setupphase.js`, `newpeak.js`, `rock.js`, `deck88.js`) play many cards of one company in one battle and read each alone, so TEAMWORK is off in them now. Not tried on a real iPad.
 
 ### Build `2027-01-02o` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2027-01-02j`; to main on the owner's "Push it once the tests pass", 2027-01-02) · HOT FIXES from the novice's play test
 - **The owner:** "Go ahead and address his concerns in the project hot fix schedule". The schedule is new: `HOTFIX-SCHEDULE.md`, every finding with what the code did, its fix and test, or the question it leaves the owner.

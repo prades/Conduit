@@ -98,7 +98,7 @@ if (typeof CIRCUIT_TALK !== "undefined") Object.assign(CIRCUIT_TALK.lines, {
             inferno_lash: "INFERNO LASH! All fire, and you're BURNING. I drove through a flame decal once. It stuck.", charge: "CHARGE! It moved, so it hits half again as hard. That's just PHYSICS, rookie.", on_a_roll: "ON A ROLL! Every knockout makes it hit harder, all battle. Lap one.",
             hair_trigger: "HAIR TRIGGER! Mine goes first. I ALWAYS go first.", feed_the_fire: "FEED THE FIRE! One more card in the tank, and this one HURTS.", nothing_left_to_lose: "NOTHING LEFT TO LOSE! Every card I've burned tonight makes this hit harder. Go on. Count them.",
             flashpoint: "FLASHPOINT! You're BURNING already? Now your friends are too, and you're SHREDDED.", full_throttle: "FULL THROTTLE! The more GRUDGE HEAVY on this hit, the harder it goes. Floor it.", heavy_blow: "HEAVY BLOW! Half again as hard. Back up a hex, you're blocking my view.",
-            amped: "AMPED! A little extra voltage. Who needs a fuse?", kindle: "KINDLE! An energy and a card, just like that. Refuel, GO.", heat_seeker: "HEAT SEEKER! You're BURNING, so this can't miss. You basically lit the runway.",
+            amped: "AMPED! A little extra voltage. Who needs a fuse?", kindle: "KINDLE! An energy and a card, and it only burned ME a little. Refuel, GO.", heat_seeker: "HEAT SEEKER! You're BURNING, so this can't miss. You basically lit the runway.",
             pedal_down: "PEDAL DOWN! My WHOLE hand in the fire. All of it. One hit. You feel that? That's the floor.", hold_the_line: "HOLD THE LINE. Next hit on each of mine does nothing. That's armor. It's a RACING thing.",
         },
     },

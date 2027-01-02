@@ -143,9 +143,9 @@ const CIRCUIT_TALK = {
             instAgain: ["{ARC}. Instinct, love.", "{ARC}. Instinct. Noted with thanks.", "{ARC}. A little more Instinct."], variety: "TRIPLE PLAY. Three kinds of card in one round, love. Not bad for someone who isn't here.",
             level: "Shall we dance? Instinct {LV}: I draw {LV} a round now, love.",
             cards: {
-                mend: "MEND. My most hurt one within three hexes gets a quarter of its health back. I heal before I hit. It's only polite.",
+                mend: "MEND. My most hurt one within three hexes gets some of its health back. I heal before I hit. It's only polite.",
                 cleanse: "CLEANSE. Every harmful status off the one of mine that has the most. Consider it returned to sender.",
-                restore: "RESTORE. All of mine heal a tenth, and each gains 1 energy. A little something while you wait.",
+                restore: "RESTORE. All of mine heal a little, and each gains 1 energy. A little something while you wait.",
                 stand_firm: "STAND FIRM. My most hurt one cannot drop below 1 health until its next turn. Nobody leaves the dance early.",
                 heavy_blow: "HEAVY BLOW. Half again as hard, and a little shove. I do reply eventually, love.",
                 finish: "FINISH. You're under a third of your health, love. Double damage. I did say I'd get back to you.",
