@@ -20,6 +20,8 @@
 - The same day: **"Make it to where whenever you pick up an attack that needs a target. It switches perspective to a top down."**, then at once: **"But gradually"**.
 - The same day, of the pick's view from straight above and the strip's plain tiles: **"Not so 90° make it a little tilted and I want to see the card on those tax"** (*"tax" read as "attacks": the iPad's dictation*).
 - The same day, of the phone's flat dark blocks and their words: **"More icons and glass design"**.
+- The same day: **"Make sure the full battle can be conducted and check undo, and make the full game HAVE A MORE READABLE SETUP PHASE, maybe it blurs the edges a little bit and I mean it'll only do this if you have a set up card and have the energy for it it should probably skip this phase if you don't have any cards that you can play but have it blur the edges and highlight your action cards or whatever cards that you can play."** (the SETUP part is the whole game's: `INSTINCT-BATTLES.md` §9.52).
+- The same day, of the agent's question whether "3/4" was a three-quarter angle or the third and fourth pictures: **"Build on 3 and 4"**.
 
 ## 2. What that decides
 
@@ -85,10 +87,14 @@ Neither can be played. Nothing of the old phone layout is to be kept by default 
 - **The foot:** UNDO, FORFEIT, END TURN.
 - **Energy:** the game pays an attack from the hand and the bank by itself, so nothing has to be attached to play; the strip's head says how much is at hand.
 - **Hidden on the phone:** the old GUARD and STUN buttons.
-- **Verified:** `tests/phone.js` (22 checks, 14 of them this stage's); a real browser as an upright phone, by taps: an attack tapped, TAP AN ENEMY, the enemy tapped, the order given, a card held and read, an enemy tapped twice and its pop-out, END TURN, the round played and round 2 begun (`../design/phone/stage2/battle.js`, `battle-built.png`). `cardbattle` (404), `uniform` (66), `setupphase` (13) pass: the iPad's game is as it was. **Not verified:** on a real phone; a whole battle to its end by taps; SETUP by taps in a browser (held by a test).
+- **Verified:** `tests/phone.js` (24 checks, 16 of them this stage's); a real browser as an upright phone, by taps: an attack tapped, TAP AN ENEMY, the enemy tapped, the order given, a card held and read, an enemy tapped twice and its pop-out, END TURN, the round played and round 2 begun (`../design/phone/stage2/battle.js`, `battle-built.png`). `cardbattle` (404), `uniform` (66), `setupphase` (13) pass: the iPad's game is as it was. **Not verified:** on a real phone; a whole battle to its end by taps; SETUP by taps in a browser (held by a test).
 - **The agent's, PROVISIONAL:** every word, size and timing; a second tap for the pop-out; the question a lit attack asks.
 
-### The way of looking at the field: THREE-QUARTER (2027-01-02; **Implemented** on the branch, only on the phone; the agent's reading of the owner's "3/4")
+### The way of looking at the field: CLOSE, between SHOULDER and LOW (2027-01-02; **Implemented** on the branch, only on the phone)
+
+Asked whether "3/4" was a three-quarter angle or the third and fourth pictures, the owner said **"Build on 3 and 4"**: SHOULDER and LOW. **CLOSE is the phone's view** (`PHONE_BATTLE.views.close`): behind your followers and 18° round to a side, 20° down, near (1.45): each number between SHOULDER's and LOW's, the agent's, PROVISIONAL. It is near enough that at a battle's start one of your three followers can stand under the cards and an enemy at the screen's edge (the game then pins that enemy's label at the edge); a pick from above (below) shows everyone. Seen in the whole battle played by taps, `../design/phone/stage2/full-battle.png`.
+
+### The agent's first reading of "3/4", kept as a draft: THREE-QUARTER (`?phonecam=threequarter`)
 
 Shown the four views below and asked which, the owner said **"3/4"**. Read as the three-quarter view (*the agent's reading: it could also have meant the third and fourth pictures, SHOULDER and LOW; asked*). **THREEQUARTER is the phone's view:** the camera behind your followers and 40° round to the side the game's own camera stands on, 26° down, a little nearer (1.05). Your followers stand low on one side, the enemy high on the other, the fight running up the screen on a slant; everyone is in view at the start in the two battles looked at (ICE CARRIER in the hallway, BRAK downstairs: `../design/phone/stage2/views/threequarter.png`). First tried at 45° and 1.4: the enemy was cut off at the screen's edge. Every number is the agent's, PROVISIONAL. A stage's furniture on the near side (a wall's end, a pipe) lies in the low part of the picture, partly behind the cards.
 
@@ -108,6 +114,16 @@ The owner: "new perspectives that would make it more engaged on the battlefield 
 | **LOW** | behind and 12° to one side | 16° | nearest (1.6) |
 
 Found in the pictures: from behind, an upright screen shows the fight's depth up the screen, which suits it. SHOULDER and LOW each leave one of your three followers out of the field's part of the screen at the start (under the cards); LOW has a wall's end in the picture. `?phonecam=behind` (or `shoulder`, `low`, `side`) tries one.
+
+### A whole battle by taps, and UNDO (2027-01-02; the owner: "Make sure the full battle can be conducted and check undo")
+
+**Verified in a real browser as an upright phone, by real taps, from the home screen back to the home screen** (`../design/phone/stage2/full.js`, `full-battle.png`): TOASTY tapped on the home screen; the dice thrown, answered by its own CONTINUE; an attack ordered and **UNDO tapped: 1 order, then 0**; six rounds, three orders each, END TURN each time, the rounds played out; the battle won; the page after the battle up; its CONTINUE tapped; the home screen back with TOASTY marked BEATEN and CORE CARRIER unlocked. No error.
+**Held by `tests/phone.js`:** a whole battle through the phone's own calls to its end, and UNDO (an order back with its energy; a MODIFY card laid with its attack back in the hand with the order; nothing to take back; ordered again after).
+**Found on the way, not yet the phone's own:** the dice's sheet is the iPad's (its three tiles' words cut short on a phone; its CONTINUE works); the page after the battle is the iPad's at about a third of its size, its buttons small (CONTINUE 63 by 54 points; EQUIP NOW and INSERT NOW 43 by 16).
+
+### SETUP, easier to read (2027-01-02; the whole game's, `INSTINCT-BATTLES.md` §9.52)
+
+On the phone: in your go of SETUP the field's edges are blurred a little and tinted violet, the top says SETUP · BEFORE YOUR TURN, the strip holds only the cards SETUP takes and each you can play is lit violet, the button is END SETUP. The iPad's blurred sheet is kept off the phone (it lay over the whole screen, cards and all: found in the first picture). `../design/battle/setup-readable/setup-ipad-and-phone.png`.
 
 ## 7. Not decided, not built
 

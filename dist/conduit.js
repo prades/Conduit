@@ -43636,7 +43636,7 @@ function _cbEnHandHTML(f) {
         cards = f && _cbAlive(f) ? cardBattleCards(f).filter(c => c.hand) : [];
     const others = c => !c.ready && !c.queued && _cbSquad().some(g => g !== f && _cbAlive(g) && cardBattleCards(g).some(x => x.hand && x.kind === c.kind && x.id === c.id && x.ready));
     const dullT = (T.dull || []).map(id => { const C = CARD_CHANCE[id], d = typeof tacticDef === "function" ? tacticDef(id) : null, el = typeof tacticElement === "function" ? tacticElement(id) : null; return _cbDullHTML(C && C.team ? "team" : "chance", id, el ? col(el) : C && C.team ? CARD_BATTLE_TEAM.col : "#ffe733", '<b>' + _cbEsc(d && d.name ? d.name : String(id).toUpperCase()) + '</b>'); }).join("");
-    const tc = '<div class="cb-enh cb-tch"><i class="cb-enl">CARDS</i>' + (cards.length || dullT ? cards.map(c => '<div class="cb-card cb-tc' + (yours && (c.ready || others(c)) ? " ready" : " wait") + (c.queued ? " queued" : "") + (c.setupHide ? " cb-tuck" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + '" style="--k:' + kcol(c) + '" title="' + _cbEsc(c.name + ": " + (c.fx || "")) + '"><b>' + _cbEsc(c.name) + '</b><small>' + _cbEsc(c.queued ? "ORDER " + c.queued + " \u00b7 TAKE BACK" : c.st ? c.st : c.cost ? c.cost + " ENERGY" : "FREE") + '</small></div>').join("") + dullT : '<i class="cb-enn">NONE IN HAND</i>') + '<i class="cb-enn cb-left">' + _cbPileLeft(_cb) + (_cbPileLeft(_cb) === 1 ? ' CARD' : ' CARDS') + ' IN THE DECK' + (T.name ? ' \u00b7 ' + _cbEsc(T.name) : "") + '</i></div>';
+    const tc = '<div class="cb-enh cb-tch"><i class="cb-enl">CARDS</i>' + (cards.length || dullT ? cards.map(c => '<div class="cb-card cb-tc' + (yours && (c.ready || others(c)) ? " ready" : " wait") + (c.queued ? " queued" : "") + (c.setupHide ? " cb-tuck" : "") + (c.setupLit ? " cb-slit" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + '" style="--k:' + kcol(c) + '" title="' + _cbEsc(c.name + ": " + (c.fx || "")) + '"><b>' + _cbEsc(c.name) + '</b><small>' + _cbEsc(c.queued ? "ORDER " + c.queued + " \u00b7 TAKE BACK" : c.st ? c.st : c.cost ? c.cost + " ENERGY" : "FREE") + '</small></div>').join("") + dullT : '<i class="cb-enn">NONE IN HAND</i>') + '<i class="cb-enn cb-left">' + _cbPileLeft(_cb) + (_cbPileLeft(_cb) === 1 ? ' CARD' : ' CARDS') + ' IN THE DECK' + (T.name ? ' \u00b7 ' + _cbEsc(T.name) : "") + '</i></div>';
     return en + tc;
 }
 function _cbDullHTML(kind, id, k, inner) { return '<div class="cb-card cb-dull wait' + (kind === "energy" ? " cb-en" : " cb-tc") + '" data-kind="' + kind + '" data-id="' + _cbEsc(id) + '" data-dull="1" style="--k:' + k + '" title="DISCARD: it goes at your next turn, replaced">' + inner + '<small>DISCARD</small></div>'; }
@@ -46639,7 +46639,7 @@ function _cbCardHTML(c) {
     const has = typeof cardIconSvg === "function", icoId = !has ? null : c.kind === "chance" ? c.id : c.kind === "block" ? "block" : c.kind === "walk" ? "walk" : c.kind === "basic" && !c.art ? "basic" : c.kind === "option" ? "option:" + c.id : null;
     const ico = icoId && cardIconHas(icoId) ? '<i class="cb-ico"' + (c.kind === "chance" ? ' style="--ic:' + CARD_ICON_CHANCE + '"' : "") + '>' + cardIconSvg(icoId) + '</i>' : "";
     const typ = has && c.dtype && cardIconHas("type:" + c.dtype) ? '<i class="cb-type" title="' + _cbEsc(String(c.dtype).toUpperCase()) + '">' + cardIconSvg("type:" + c.dtype) + '</i>' : "";
-    return '<div class="cb-card cb-' + c.kind + (c.ready ? " ready" : " wait") + (c.done ? " done" : "") + (c.queued ? " queued" : "") + (c.placed ? " placed" : "") + (c.art ? " art" : "") + (typ ? " typed" : "") + (c.ttype ? " tt-" + c.ttype : "") + (c.mods ? " modded" : "") + (c.setupHide ? " cb-tuck" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + (typeof c.cost === "number" ? '" data-cost="' + c.cost : "") + '" style="--k:' + (c.kind === "ult" ? "#ffcc44" : c.col) + '">' + (c.mods ? _CB_LIQUID : "") + (c.art ? '<i class="cb-art" style="background-image:url(\'' + _cbEsc(c.art) + '\')"></i>' : "") + typ + '<i class="cb-tag">' + _cbEsc(c.tag) + '</i><b class="cb-nm">' + _cbEsc(c.name) + '</b>' + ico + '<span class="cb-fx">' + _cbEsc(c.fx) + '</span>' + (c.mods ? '<i class="cb-mods">+ ' + c.mods.map(_cbEsc).join(" + ") + '</i>' : "") + meta + '<span class="cb-st">' + _cbEsc(st) + '</span></div>';
+    return '<div class="cb-card cb-' + c.kind + (c.ready ? " ready" : " wait") + (c.done ? " done" : "") + (c.queued ? " queued" : "") + (c.placed ? " placed" : "") + (c.art ? " art" : "") + (typ ? " typed" : "") + (c.ttype ? " tt-" + c.ttype : "") + (c.mods ? " modded" : "") + (c.setupHide ? " cb-tuck" : "") + (c.setupLit ? " cb-slit" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + (typeof c.cost === "number" ? '" data-cost="' + c.cost : "") + '" style="--k:' + (c.kind === "ult" ? "#ffcc44" : c.col) + '">' + (c.mods ? _CB_LIQUID : "") + (c.art ? '<i class="cb-art" style="background-image:url(\'' + _cbEsc(c.art) + '\')"></i>' : "") + typ + '<i class="cb-tag">' + _cbEsc(c.tag) + '</i><b class="cb-nm">' + _cbEsc(c.name) + '</b>' + ico + '<span class="cb-fx">' + _cbEsc(c.fx) + '</span>' + (c.mods ? '<i class="cb-mods">+ ' + c.mods.map(_cbEsc).join(" + ") + '</i>' : "") + meta + '<span class="cb-st">' + _cbEsc(st) + '</span></div>';
 }
 function cardBattleScreen() {
     const E = _cbEls;
@@ -51631,6 +51631,8 @@ function cardSetupLight(cards) {
             if (yours)
                 c.setupHide = true;
         }
+        else if (yours && (s || also) && c.ready)
+            c.setupLit = true;
     }
 }
 function cardSetupShown(c) { return !(c && c.setupHide); }
@@ -52013,7 +52015,7 @@ if (phoneOn() && typeof setInterval === "function")
     _ph.timer = setInterval(phoneSync, PHONE.sync);
 ;
 /* js/phonebattle.js */
-const PHONE_BATTLE = { aimView: { pitch: 58, ms: 260 }, view: "threequarter", views: { side: null, threequarter: { behind: 1, turn: 40, pitch: 26, near: 1.05, ease: 0.08 }, behind: { behind: 1, turn: 0, pitch: 30, near: 1.15, ease: 0.08 }, shoulder: { behind: 1, turn: 24, pitch: 24, near: 1.35, ease: 0.08 }, low: { behind: 1, turn: 12, pitch: 16, near: 1.6, ease: 0.08 } }, sync: 160, top: 128, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
+const PHONE_BATTLE = { aimView: { pitch: 58, ms: 260 }, view: "close", views: { side: null, close: { behind: 1, turn: 18, pitch: 20, near: 1.45, ease: 0.08 }, threequarter: { behind: 1, turn: 40, pitch: 26, near: 1.05, ease: 0.08 }, behind: { behind: 1, turn: 0, pitch: 30, near: 1.15, ease: 0.08 }, shoulder: { behind: 1, turn: 24, pitch: 24, near: 1.35, ease: 0.08 }, low: { behind: 1, turn: 12, pitch: 16, near: 1.6, ease: 0.08 } }, sync: 160, top: 128, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
     words: { setup: "SETUP \u00b7 BEFORE YOUR TURN", yours: "YOUR TURN", play: "PLAYING", end: "END TURN", endSetup: "END SETUP", undo: "UNDO", run: "FORFEIT", lit: "CAN BE MODIFIED", foe: "TAP AN ENEMY", hex: "TAP A HEX", tile: "TAP A HEX OR AN ENEMY", again: "TAP IT AGAIN FOR DETAILS", just: "JUST", none: "NOTHING TO PLAY HERE", energy: "ENERGY" } };
 const _pb = { camB: null, camT: 0, camAt: 0, tileF: null, tileL: [], el: null, up: false, orderSig: null, orderUs: [], faces: [], sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
 function phoneBattleUp() { return typeof phoneOn === "function" && phoneOn() && typeof cardBattleActive === "function" && cardBattleActive(); }
@@ -52340,7 +52342,7 @@ function _pbStatuses(u) { const out = []; if (typeof CB_LOG_STATUS !== "undefine
     out.push("BLOCKING"); return out; }
 function _pbTileHTML(f, c, i) {
     const on = _pbOn(c), lit = !!(on && _pb.mods && _pb.mods[on].length), cost = _pbCost(f, c), arm = _pb.arm && _pb.arm.i === i, note = !c.ready ? (c.why || c.st || (c.done ? "ORDERED" : "")) : lit ? PHONE_BATTLE.words.lit : "";
-    return '<button type="button" class="pb-t k-' + c.kind + (c.ready ? "" : " off") + (lit ? " lit" : "") + (arm ? " arm" : "") + (c.queued ? " q" : "") + '" data-i="' + i + '" style="--c:' + _pbEsc(c.col || "#8fe3ff") + '">' +
+    return '<button type="button" class="pb-t k-' + c.kind + (c.ready ? "" : " off") + (lit ? " lit" : "") + (arm ? " arm" : "") + (c.ready && _pbSetup() ? " slit" : "") + (c.queued ? " q" : "") + '" data-i="' + i + '" style="--c:' + _pbEsc(c.col || "#8fe3ff") + '">' +
         '<span class="pb-cf" data-card="' + i + '"></span><span class="pb-tg">' + _pbEsc(c.tag || c.kind) + '</span><b>' + _pbEsc(c.name || "") + '</b>' + (cost > 0 ? '<i>\u25c6' + cost + '</i>' : '<i class="free">FREE</i>') +
         (c.mods && c.mods.length ? '<u>+ ' + _pbEsc(c.mods.join(", ")) + '</u>' : "") + (c.queued ? '<em>#' + c.queued + '</em>' : "") + (note ? '<small>' + _pbEsc(note) + '</small>' : "") + '</button>';
 }
@@ -52669,6 +52671,7 @@ function phoneBattleSync() {
     if (up !== _pb.up) {
         _pb.up = up;
         _pb.el.className = up ? "on" : "";
+        _pb.el._sg = false;
         if (document.body.classList)
             document.body.classList.toggle("phone-battle", up);
         if (!up) {
@@ -52686,6 +52689,13 @@ function phoneBattleSync() {
     }
     if (!up)
         return;
+    {
+        const sg = !!_pbSetup();
+        if (_pb.el._sg !== sg) {
+            _pb.el._sg = sg;
+            _pb.el.className = "on" + (sg ? " setup-go" : "");
+        }
+    }
     _pbBarsGo();
     try {
         _pbOrder();
@@ -65111,7 +65121,12 @@ function _uniActs() {
         }
     }
     if (E.end && E.end.classList) {
-        const setup = typeof cardSetupYours === "function" && cardSetupYours(), word = setup ? "END SETUP" : "END TURN", b = E.end.querySelector && E.end.querySelector("b");
+        const setup = typeof cardSetupYours === "function" && cardSetupYours();
+        if (document.body && document.body.classList && document.body._cbSetupGo !== setup) {
+            document.body._cbSetupGo = setup;
+            document.body.classList.toggle("cb-setup-go", setup);
+        }
+        const word = setup ? "END SETUP" : "END TURN", b = E.end.querySelector && E.end.querySelector("b");
         if (b && b.textContent !== word) {
             b.textContent = word;
             E.end.setAttribute("aria-label", setup ? "End setup: your turn is not ended, its planning comes next" : "End your turn: the orders play out");
