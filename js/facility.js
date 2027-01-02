@@ -645,8 +645,12 @@ function facilityInspectDraw() {
         if (gl) { let y0 = Infinity, y1 = -Infinity; for (const p of r.poly) { const q = P(p, r.level); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } const pg = g.createLinearGradient(0, y0, 0, y1 + 1); pg.addColorStop(0, "rgba(255,255,255,0.34)"); pg.addColorStop(0.5, "rgba(255,255,255,0.08)"); pg.addColorStop(1, "rgba(120,170,255,0.16)"); g.fillStyle = pg; g.fill(); g.lineWidth = 5; g.strokeStyle = col + "44"; g.stroke(); }
         g.lineWidth = 2; g.strokeStyle = col; g.stroke();
         const c = P(_facCentroid(r.poly), r.level);
-        _facLabel(g, r.label.toUpperCase() + "  L" + r.level + (r.raw.development === "blocked_off_for_now" ? " · BLOCKED OFF" : ""), c[0], c[1], col, 11 * Math.max(0.8, Math.min(1.5, z * 3)));
+        // THE HEXAGON GROUND FLOOR is one room with named parts: each part's own name, where it is (2027-01-02, the novice's play test: sent to THE MAIN HALLWAY, he found no such name on the map)
+        const parts = typeof facilityHexParts === "function" ? facilityHexParts(r) : null;
+        if (parts && parts.length) for (const a of parts) { const q = P(_facCentroid(a.poly), r.level); _facLabel(g, a.label.toUpperCase(), q[0], q[1], col, 11 * Math.max(0.8, Math.min(1.5, z * 3))); }
+        else _facLabel(g, r.label.toUpperCase() + "  L" + r.level + (r.raw.development === "blocked_off_for_now" ? " · BLOCKED OFF" : ""), c[0], c[1], col, 11 * Math.max(0.8, Math.min(1.5, z * 3)));
     }
+    { const t = typeof circuitTutorialGoal === "function" ? circuitTutorialGoal() : null; if (t) { const q = P([t.x, t.y], 0); g.beginPath(); g.arc(q[0], q[1], 9, 0, 6.2832); g.fillStyle = t.col; g.fill(); g.lineWidth = 3; g.strokeStyle = "#ffffff"; g.stroke(); _facLabel(g, t.name, q[0], q[1] + 22, "#ffffff", 13); } }   // (the robot the tutorial sends you to)
     if (gl && typeof player !== "undefined" && player && typeof player.x === "number") { const rm = facilityRoomAt(player.x, player.y, F), q = P([player.x, player.y], rm ? rm.level : 0); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0] - 9, q[1] - 15); g.arc(q[0], q[1] - 20, 10.5, Math.PI * 0.84, Math.PI * 0.16); g.closePath(); g.fillStyle = "#19e6c1"; g.fill(); g.lineWidth = 2; g.strokeStyle = "#ffffff"; g.stroke(); g.beginPath(); g.arc(q[0], q[1] - 20, 4, 0, Math.PI * 2); g.fillStyle = "#ffffff"; g.fill(); _facLabel(g, "YOU", q[0], q[1] - 40, "#ffffff", 14); }
 }
 function _facCentroidOfBand(poly) { const b = poly.reduce((m, p) => ({ x0: Math.min(m.x0, p[0]), x1: Math.max(m.x1, p[0]), y0: Math.min(m.y0, p[1]), y1: Math.max(m.y1, p[1]) }), { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity }); return [(b.x0 + b.x1) / 2, b.y0 + 2.2]; }

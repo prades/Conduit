@@ -56,6 +56,7 @@ function attackGuess(f, kind, id, foe, mods, first) {
     const E = _cb.en && _cb.en.on, on = E ? E.get(f) : null, shed = !!on && on.length > 0 && typeof _hbIs === "function" && _hbIs(f, "spinelegged");   // (SHED, a SPINE-LEG's habit, js/habits.js: its attack drops one energy and hits harder: reckoned without that one, put back after)
     try { dmgHush = true; if (shed) { const a = on.slice(), i = a.findIndex(el => !energyIs(el, f.element)); a.splice(Math.max(0, i), 1); E.set(f, a); } f._cbModsOn = L.length ? L : null; f._cbMod = null; if (was.v) foe._comboVal = Object.assign({}, was.v); for (const b of attackGuessBlows(f, kind, id)) sum += b.n * _agBlow(f, foe, b, kind, L, first !== false); if (shed) sum *= HABIT.shed; } catch (e) { sum = 0; }
     finally { dmgHush = false; if (shed) E.set(f, on); f._cbModsOn = was.on; f._cbMod = was.mod; foe._comboPend = was.p; foe._comboVal = was.v; dmgBaseShare = was.b; dmgFreeShare = was.fr; }
+    if (sum > 0 && typeof circuitTutorialFells === "function" && circuitTutorialFells(foe)) sum = Math.max(sum, foe.health || 0);   // (the finish of a lesson match: any blow that lands knocks it out)
     return sum;
 }
 // does this order reach `foe`: told on it and able to strike it from where it stands, or its shape catches it
@@ -83,3 +84,20 @@ function attackGuessOn(foe) { return attackGuessAll().get(foe) || 0; }
 // how bright the blinking part is now, 0 to 1 (REDUCE MOTION: it stands still, half bright)
 let _agStill = null;
 function attackGuessBlink() { if (_agStill === null) _agStill = typeof matchMedia === "function" && !!(matchMedia("(prefers-reduced-motion: reduce)") || {}).matches; if (_agStill) return 0.6; const t = typeof performance !== "undefined" && performance.now ? performance.now() : 0; return 0.5 + 0.5 * Math.cos(t / ATTACK_GUESS.blink * Math.PI * 2); }
+// ── BEFORE YOU PICK IT: THE DAMAGE ON THE CARD (the owner, 2027-01-02, of the play test's "I can't scheme without numbers": "Show damage numbers before I pick an attack"; docs/HOTFIX-SCHEDULE.md F20) ──
+// Each of a follower's attack cards says about how much it would take off an enemy, by the same reckoning, with the MODIFY cards already on that attack and its energy as they are. An enemy picked first (js/cardfan.js
+// targetFirstPick): of that enemy, KO when it would finish it. None picked: of those it reaches from where it stands (none in reach: of all of them); when they differ, from the least to the most. An attack of an area
+// says it for one enemy. Nothing on a card that does no damage. `at`: the enemy, or null. { lo, hi, ko } or null. What it cannot know is above. The look, the places and the words the agent's, PROVISIONAL.
+function attackGuessCard(f, kind, id, at) {
+    if (!f || !_agAttack(kind) || typeof _tfPlanning !== "function" || !_tfPlanning() || typeof _tfTypes !== "function" || !_tfTypes(f, { kind, id }).length) return null;
+    let L = at ? [at] : (_cb.foes || []).filter(_cbFoeOk); if (!at && L.length > 1) { const near = L.filter(a => { let P = null; try { P = cardBattlePreview(f, kind, id, a); } catch (e) { P = null; } return !!P && P.ok === "now"; }); if (near.length) L = near; }
+    const mods = (f._cbMods || []).filter(m => m.on === kind).map(m => m.C); let lo = Infinity, hi = 0, ko = L.length === 1;
+    for (const a of L) { const g = attackGuess(f, kind, id, a, mods, true); if (!(g > 0)) { ko = false; continue; } const n = attackGuessShown(a, g); lo = Math.min(lo, n); hi = Math.max(hi, n); if (g < (a.health || 0)) ko = false; }
+    return hi > 0 ? { lo, hi, ko } : null;
+}
+// that much off this enemy as a whole number: as a hit's own number is (rounded), but never as much as the health it shows when it would live
+function attackGuessShown(a, g) { const n = Math.max(1, Math.round(g)), h = typeof _cbHpShown === "function" ? _cbHpShown(a.health) : Math.ceil(a.health || 0); return g < (a.health || 0) && n >= h ? Math.max(1, h - 1) : n; }
+function attackGuessBadge(f, c, at) {   // that, as a piece of the card's face; null: nothing to say
+    if (typeof document === "undefined" || typeof uniformOn !== "function" || !uniformOn()) return null; const G = attackGuessCard(f, c.kind, c.kind === "basic" ? null : c.id || null, at || null); if (!G) return null;
+    const e = document.createElement("i"), n = G.lo === G.hi ? String(G.hi) : G.lo + "\u2013" + G.hi; e.className = "cf-dmg" + (G.ko ? " ko" : ""); e.innerHTML = "<b" + (n.length > 3 ? ' class="l"' : "") + ">" + n + "</b><small>" + (G.ko ? "KNOCKOUT" : "DAMAGE") + "</small>"; e.setAttribute("role", "img"); e.setAttribute("aria-label", "About " + n.replace("\u2013", " to ") + " damage" + (G.ko ? ", a knockout" : "")); return e;
+}

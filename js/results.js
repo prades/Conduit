@@ -9,7 +9,7 @@
 const RESULTS = { on: true, wait: 26, most: 90, stats: [["DAMAGE", "burst", "#ff7a5a", "dmg"], ["BLOCKED", "shield", "#3fe0cf", "blocked"], ["ENERGY EARNED", "power", "#ffe45a", "energy"]] };   // wait: frames from the battle's end (the cut back, the last XP paid); most: never more than these
 let _rs = { key: null, by: new Map(), end: null, won: null, after: [], el: null, open: false, big: null };   // by: each of yours → its tally; end: the battle that is over, waiting for its page; won: what it paid; after: what waits for the page to close
 
-function resultsCan() { return RESULTS.on && typeof uniformOn === "function" && uniformOn() && typeof document !== "undefined" && !!document.body && typeof Element !== "undefined" && !!Element.prototype && typeof Element.prototype.animate === "function" && !(typeof circuitTutorialOn === "function" && circuitTutorialOn()) && !(typeof testChamberOn === "function" && testChamberOn()) && !(typeof attractOn === "function" && attractOn()) && !(typeof showcaseOn === "function" && showcaseOn()); }
+function resultsCan() { return RESULTS.on && typeof uniformOn === "function" && uniformOn() && typeof document !== "undefined" && !!document.body && typeof Element !== "undefined" && !!Element.prototype && typeof Element.prototype.animate === "function" && !(typeof testChamberOn === "function" && testChamberOn()) && !(typeof attractOn === "function" && attractOn()) && !(typeof showcaseOn === "function" && showcaseOn()); }
 function resultsOn() { return _rs.open || !!_rs.end; }   // (up, or about to be: js/dialogue.js dialoguePaused, so words, packs and news wait for it)
 function resultsComing() { return resultsCan() && (!!_rs.end || (typeof cardBattleActive === "function" && cardBattleActive() && _rs.key !== null)); }   // (js/circuit.js: a win is paid as its last form falls, the battle still closing)
 
@@ -34,7 +34,7 @@ function resultsEnd() {
     const a = foes.find(f => f.circuitRobot), r = a && typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === a.circuitRobot) : null;
     return (_rs.end = { won, at: _cbF(), rounds: Math.max(1, _cb.round | 0), name: r && r.def ? r.def.name : foes[0] && typeof targetName === "function" ? String(targetName(foes[0])).toUpperCase() : "", robot: r ? r.id : null, stage: r && typeof circuitStageOf === "function" ? circuitStageOf(r) : 0, by: _rs.by });
 }
-function resultsWon(r, out, more) { if (!resultsComing()) return false; _rs.won = { robot: r ? r.id : null, shards: out && out.shards > 0 ? out.shards : 0, stage: out ? out.stage : 0, egg: more && more.egg || null }; return true; }   // (js/circuit.js circuitWon: what the win paid)
+function resultsWon(r, out, more) { if (!resultsComing()) return false; _rs.won = { robot: r ? r.id : null, shards: out && out.shards > 0 ? out.shards : 0, coupon: out && out.coupon || 0, stage: out ? out.stage : 0, egg: more && more.egg || null }; return true; }   // (js/circuit.js circuitWon: what the win paid)
 function resultsTook(who, key, decks) { if (!resultsComing()) return false; _rs.took = { who, key, decks: (decks || []).map(d => d.name + (d.short ? " (TOO FEW CARDS NOW)" : "")) }; return true; }   // (js/snare.js snareSettle: a card bet and lost; the page says it, in place of the words over the floor)
 function resultsPack(pack, show) { if (!resultsComing()) return false; _rs.after.push(show); _rs.pack = pack; return true; }   // (js/circuit.js circuitReward: a first win's booster pack, torn open after the page)
 
@@ -80,7 +80,7 @@ function resultsShow(E, won, cards, pack, took) {
     const W = 322, G = 46, x0 = 590 - (L.length * W + (L.length - 1) * G) / 2; L.slice(0, 3).forEach(([u, S], i) => { const m = _rsMon(u, S, rib.get(u), most, i); m.style.left = x0 + i * (W + G) + "px"; P.appendChild(m); });
     const S = _rsDiv("rs-gl rs-win"), row = _rsDiv("rs-row"), has = [];
     if (E.won) {
-        if (won && won.shards > 0) has.push(_rsDiv("rs-it rs-sh", (typeof iconSVG === "function" ? iconSVG("shard", "#ffe45a", 54) : "") + "<b>+" + won.shards + "</b><i>SHARDS</i>"));
+        if (won && won.shards > 0) has.push(_rsDiv("rs-it rs-sh", (typeof iconSVG === "function" ? iconSVG("shard", "#ffe45a", 54) : "") + "<b>+" + won.shards + "</b><i>SHARDS</i>" + (won.coupon ? "<em>" + won.coupon + " FROM THE COUPON</em>" : "")));   // (DOUBLE EIGHT's 4th card: js/teamwork.js)
         if (pack && typeof packHasArt === "function" && packHasArt(pack)) has.push(_rsDiv("rs-it rs-pk", '<img alt="" src="' + packSrc(pack) + '"><i>A PACK</i>')); if (won && won.egg) { const d = _rsDiv("rs-it rs-egg"); d.appendChild(_drPicture(won.egg)); d.appendChild(_rsDiv("", "<i>" + _rsEsc((typeof energyLabel === "function" ? energyLabel(won.egg.element) : String(won.egg.element).toUpperCase()) + " EGG") + "</i>")); has.push(d); }
         for (const c of cards) { const d = _rsDiv("rs-it rs-cd"), it = { key: c.key, n: c.n || 1, in: 0 }, b = _rsDiv("rs-bt"), ed = newCardGear(c.key) ? null : newCardEditBtn("nc-e", () => cards.map(q => q.key)); d.setAttribute("data-key", c.key); d.appendChild(_rsFace(c.key, 118)); if (it.n > 1) d.appendChild(_rsDiv("rs-n", "\u00d7" + it.n)); b.appendChild(newCardBtn(it)); if (ed) { ed.addEventListener("click", () => resultsClose(true), true); b.appendChild(ed); } d.appendChild(b); has.push(d); }
     }
@@ -99,5 +99,7 @@ function resultsTick() {
     if (E) { const f = _cbF() - E.at; if (f < 0 || f > RESULTS.most * 20) { resultsReset(); return; } if (cardBattleActive() || (typeof battleStageOn === "function" && battleStageOn()) || up || f < RESULTS.wait || (E.won && E.robot && !_rs.won && f < RESULTS.most) || (!E.won && E.robot && typeof _ci !== "undefined" && !!_ci.active && f < RESULTS.most)) return;   // (lost to a robot: once it has gone back in, a bet paid: js/circuit.js circuitTick)
         const W = _rs.won && (!_rs.won.robot || _rs.won.robot === E.robot) ? _rs.won : null, C = typeof newCardsTake === "function" ? newCardsTake("YOU WON") : [], pack = _rs.pack || null, took = _rs.took || null; _rs.end = _rs.won = _rs.pack = _rs.took = null; _rs.key = null;
         try { resultsShow(E, W, C, pack, took); } catch (e) { _rs.open = false; if (_rs.el) _rs.el.className = ""; for (const c of C) newCardWon(c.key, c.n, "YOU WON"); if (typeof console !== "undefined") console.error(e); } return; }   // (a page: never the game's fall, and never a card unsaid)
+    if (!E && resultsComing()) return;   // (THE PACK WAITS FOR THE PAGE: a win is paid as the last form falls, while the battle is still closing and its end not yet told here; the pack, queued then, was torn open
+    //   at once over the winning blow, and YOU WON came after it. Till 2027-01-02: the novice's play test, docs/HOTFIX-SCHEDULE.md)
     if (!_rs.open && !up) { const L = _rs.after; _rs.after = []; for (const f of L) try { f(); } catch (e) {} }
 }

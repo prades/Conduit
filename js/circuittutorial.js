@@ -98,14 +98,15 @@ const CIRCUIT_TUTORIAL = {
             // mark (found 2026-12-26). For it, the line below)
             // (THE OWNER'S, 2026-12-26, asked what the Crystal should say for it: "It should be like why haven't you evolved this already? He says act like it's evolved."; of the agent's three
             // wordings: "Version A". It SUPERSEDES the agent's "That's energy, riding on your follower. Once it evolves, its strong attacks will cost it. For now they're free: [...]")
-            energyThenFree: "It has energy now! Time for a big attack. Drag {SECOND} onto the egg.",
+            // (the agent's, PROVISIONAL, 2027-01-02, in place of "It has energy now! Time for a big attack. [...]": its second attack is 60% of its basic hit and free, so the play tester read the energy as doing nothing and the line as untrue)
+            energyThenFree: "It has energy now! Energy helps it evolve and pays for strong attacks. Now try {SECOND}. Drag it onto the egg.",
             // LESSON 7, UNDO (the owner's idea, 2026-12-26: "Maybe you can write a tutorial about how you fudged up and you need to undo a move"; the line approved with the draft, "Looks good";
             // the button "Called undo"; built once UNDO was on main, build 2026-11-17wu). The approved line is one line, said in its two halves: the first before your MOVE, the second once it is ordered
             undoMove: "Now drag your follower back one spot.",
-            undoTake: "Oops! That was a bad move. Tap UNDO to take it back.",
+            undoTake: "Oops! My mistake, that was a bad spot. Tap UNDO to take it back.",   // (the Crystal owns it, 2027-01-02, PROVISIONAL: it ordered the move and then called it a bad one)
             undoDone: "All fixed! UNDO takes back what you did. It works until you tap END TURN. Now hit the egg!",
-            free: "You can move, attack, use energy and undo. Now win the battle!",
-            freeNoUndo: "You can move, attack and use energy. Now win the battle!",   // (where lesson 7 is not taught, off the uniform screen or with no hex to move to: no "clean save" to speak of; the agent's cut of the approved line)
+            free: "You can move, attack, use energy and undo. Now win the battle! I made your hits super strong.",   // (the strong hits: a landing blow fells an egg from here, circuitTutorialSpare; said since 2027-01-02, PROVISIONAL)
+            freeNoUndo: "You can move, attack and use energy. Now win the battle! I made your hits super strong.",   // (where lesson 7 is not taught, off the uniform screen or with no hex to move to: no "clean save" to speak of; the agent's cut of the approved line)
             // LESSON 8b, TAP THE ENEMY (the owner, 2026-12-29, by question box: "First-battle hint": "The robot coaching your first battle says it in one line, and the enemy glows until you tap it."; the words
             // THE AGENT'S, PROVISIONAL): after the line above, where picking the enemy first is on (js/cardfan.js targetFirstOn)
             tap: "One more thing! Tap the egg. You will see your attacks for it.",
@@ -117,8 +118,8 @@ const CIRCUIT_TUTORIAL = {
             sets: "Too many cards? Tap a word above your cards, like ATTACKS. You see only those. Tap it again to see them all.",
             bank: "Is your hand full? Drag an ENERGY card onto your bank. It is saved there. You can still use it.",
             dice: "Round three! Every follower rolls a die. Tap your follower's card. Then tap DIE to see what it got.",
-            instinct: "Move up and attack to grow your Instinct. More Instinct gives you more cards!",
-            finish: "Now win the battle! Knock out the eggs!",
+            instinct: "Each round you draw as many cards as your Instinct level. Move up and attack to grow it!",   // (the rule said outright, 2027-01-02, PROVISIONAL: the tester's hand went from five cards to two and nothing told him why)
+            finish: "Now win the battle! I made your hits super strong. Knock out the eggs!",
         },
         hints: { pick: "TAP YOUR FOLLOWER", pickOne: "TAP A FOLLOWER", pickNext: "NOW TAP YOUR OTHER FOLLOWER", end: "NOW TAP END TURN", move: "HOLD YOUR FOLLOWER · DRAG IT TO A GLOWING SPOT", attack: "DRAG YOUR FOLLOWER ONTO THE EGG", undoMove: "DRAG YOUR FOLLOWER BACK ONE SPOT", undo: "TAP UNDO", tap: "TAP THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "DRAG {SECOND} ONTO THE EGG",
             plan: "GIVE EACH FOLLOWER A CARD · THEN TAP END TURN", wait: "GIVE EACH FOLLOWER A CARD",
@@ -548,6 +549,7 @@ function circuitTutorialTick() {
     for (const a of _ct.leaving.slice()) { if (a._flight) _ctStep(a); if (!a._flight) { _ctPuff(a.x, a.y, C.col); _ctRemove(a); _ct.leaving.splice(_ct.leaving.indexOf(a), 1); } }   // (back into the Crystal: gone)
     for (const a of _ct.hops.slice()) { if (a._flight) _ctStep(a); if (!a._flight || a.dead) { delete a._ctHop; _ct.hops.splice(_ct.hops.indexOf(a), 1); _ctFace(a, player.x, player.y); _ctPuff(a.x, a.y, C.col); } }   // (an egg landed by you: one of yours)
     const battle = typeof cardBattleActive === "function" && cardBattleActive();
+    if (_ct.hintEl) { const B = typeof _dlgBox !== "undefined" && _dlgBox.h > 0 ? _dlgBox : null, top = (B && B.y < 200 ? Math.round(B.y + B.h + 10) : 66) + "px"; if (_ct.hintEl.style.top !== top) _ct.hintEl.style.top = top; }   // (under the words being said, when some are)
     if (_ct.hintEl) { const want = battle ? "" : _ct.hintNow; if (_ct.hintEl.textContent !== want || (want ? _ct.hintEl.style.display !== "block" : _ct.hintEl.style.display !== "none")) { _ct.hintEl.textContent = want; _ct.hintEl.style.display = want ? "block" : "none"; } }   // (in a battle the strip is hidden: a lesson's hint is in the battle's own banner, js/cardbattle.js)
     if (_ct.beat === "open") {
         if (f0 - _ct.ringAt >= C.ringEvery) { _ct.ringAt = f0; _ctRing(S.stage[0], S.stage[1], C.col, C.ringR, 40); }   // the lit ring where you are to stand: ripples spreading from it
@@ -621,6 +623,7 @@ function circuitTutorialGiftEvolve(f, el) {
 // EVOLVING BY SACRIFICE, or the follower out of your squad), the forms as the box's own buttons. True when a choice is showing
 function circuitTutorialChoose() {
     const f = _ct.picked; if (_ct.beat !== "choose" || !f || f.dead || f.evolved) return false;
+    if (typeof energySacrificeOn === "function" && energySacrificeOn() && typeof evolveRoomOpen === "function" && evolveRoomOpen(f)) return true;   // (THE EVOLVE ROOM, as from its roster card, the Crystal's card paying: till 2027-01-02 the story sent you to the small list while the roster had the wheel; the novice's play test)
     if (typeof energySacrificeOn === "function" && energySacrificeOn() && typeof partyFlyEvolve === "function" && partyFlyEvolve(f)) return true;
     const els = circuitTutorialGift(f); if (!els.length || typeof dialogueSay !== "function") return false;
     dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.feed, { key: "ctut:feed:forms", group: "ctut:feed", hold: true, now: true,
@@ -663,8 +666,8 @@ function _ctFace(a, x, y) { const dx = x - a.x, dy = y - a.y, d = Math.hypot(dx,
 function _ctRing(x, y, color, radius, life) { if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x, y, radius: radius || 0.9, color, life: life || 30 }); }
 function _ctPuff(x, y, color) { if (typeof elementEffects !== "undefined") elementEffects.push({ type: "impact", x, y, color, radius: 0.8, life: 22 }); }
 
-// ── THE HINT: a small line at the top of the screen (the owner: moving "taught by a small hint on screen only") ──
-const _CT_CSS = "#ctHint{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:45;display:none;padding:8px 16px;background:rgba(7,13,31,.86);border:1px solid #19e6c1;color:#bff7ec;" +
+// ── THE HINT: a small line at the top of the screen (the owner: moving "taught by a small hint on screen only") ── (under the top strip since 2027-01-02: it lay over the room's name and the settings button)
+const _CT_CSS = "#ctHint{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:45;display:none;padding:8px 16px;background:rgba(7,13,31,.86);border:1px solid #19e6c1;color:#bff7ec;" +
     "font:italic 900 14px var(--neo-font,monospace);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;pointer-events:none}";
 function _ctHintMake() { if (_ct.hintEl || typeof document === "undefined" || !document.createElement || !document.body) return; const st = document.createElement("style"); st.textContent = _CT_CSS; (document.head || document.body).appendChild(st); const el = document.createElement("div"); el.id = "ctHint"; document.body.appendChild(el); _ct.hintEl = el; }
 function _ctHint(text) {
@@ -681,7 +684,7 @@ function circuitTutorialObjective() {
     if (b === "open") return { key: "ct:open", title: T + "WALK TO THE LIGHT", body: "WALK TO THE GLOWING RING BY THE CRYSTAL.", hint: C.hints.walk, col };
     if (b === "three") return { key: "ct:three", title: T + "YOUR FIRST FOLLOWER", body: "STAND STILL. ONE WILL PICK YOU.", hint: "", col };
     if (b === "carrier") return { key: "ct:carrier", title: T + "YOUR FIRST BATTLE", body: "GO TO THE MAIN HALLWAY. FIND TOASTY, THE FIRE ROBOT.", hint: "WALK UP TO HIM. THEN TAP HIS WORDS.", col };
-    if (b === "next") return { key: "ct:next", title: T + "YOUR SECOND BATTLE", body: "GO TO THE MAIN HALLWAY. FIND THE ICE CARRIER.", hint: "WALK UP TO IT. THEN TAP ITS WORDS.", col };
+    if (b === "next") return { key: "ct:next", title: T + "YOUR SECOND BATTLE", body: "GO TO THE MAIN HALLWAY. FIND THE ICE CARRIER, THE ICE ROBOT.", hint: "WALK UP TO IT. THEN TAP ITS WORDS.", col };
     if (b === "egg1" || b === "egg2") {   // (walked away from the Carrier: GO TALK TO it, the owner, 2026-12-11)
         const M = _ctEggMatch(b), r = _ctRobot(M.robot), name = r ? r.def.name : "THE CARRIER", el = r ? r.def.style : "", lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
         if (_ct.away) return { key: "ct:" + b + ":talk", title: T + "AN EGG FOR YOU", body: "GO TALK TO " + (M.robot === "carrier_fire" ? "" : "THE ") + name + ". IT HAS AN EGG FOR YOU.", hint: "IT IS WHERE YOU WON.", col };
@@ -890,6 +893,20 @@ function circuitTutorialLessonTopUp() {
     const have = _cb.en.hand.length + (typeof cardBattleStoreOn === "function" && cardBattleStoreOn() && typeof _cbStoreOf === "function" ? _cbStoreOf(_cb).length : 0), k = need - have; if (!(k > 0)) return 0;
     _cbBankGain(_cb, k, Infinity); return k;
 }
+// THE FIRST MOVE ALWAYS WORKS (js/cardbattle.js _cbGrid; the novice's play test, 2027-01-02: Toasty's egg stepped onto the spot he had picked, and his very first order did nothing): in battle 1's
+// MOVE round the robot's egg keeps off your follower's way and its spot. Nowhere else: in any other round getting in the way is fair. The agent's, PROVISIONAL.
+function circuitTutorialLessonWay(u) { const L = _ct.lesson; return !!L && L.match === "carrier" && L.step === "move" && !!u && !!_cb.foes && _cb.foes.indexOf(u) >= 0; }
+// AND NO EGG OF THE ROBOT'S OUT OF REACH (js/cardbattle.js _cbDiceRound; the same day: an egg rolled GAINS ALTITUDE and for four rounds nothing of his could touch it): in a lesson match a robot's egg
+// that rolls it rolls again. The agent's, PROVISIONAL.
+function circuitTutorialDice(rolled, foes) {
+    if (!_ct.lesson || !Array.isArray(rolled) || typeof diceRoll !== "function") return;
+    for (const r of rolled) for (let i = 0; i < 12 && r && r[1] === "altitude" && foes.indexOf(r[0]) >= 0; i++) r[1] = diceRoll(r[0], false) || r[1];
+}
+// WHERE YOU ARE SENT (js/facility.js, the map): the tutorial's robot while you are to go to it, else null
+function circuitTutorialGoal() {
+    const b = _ct.beat, M = b === "carrier" || b === "next" ? b : (b === "egg1" || b === "egg2") && _ct.away ? b : null; if (!M) return null;
+    const r = _ctRobot(M === "carrier" ? "carrier_fire" : M === "next" ? "carrier_ice" : _ctEggMatch(M).robot); return r ? { x: r.x, y: r.y, name: r.def.name, col: r.col || CIRCUIT_TUTORIAL.col } : null;
+}
 // AN ORDER GIVEN IN A LESSON (js/cardbattle.js _cbOrder): why it is refused, or null
 function circuitTutorialLessonGate(f, kind, id) {
     const L = _ct.lesson; if (!L) return null;
@@ -915,6 +932,8 @@ function circuitTutorialLessonAttached(el, f) {   // an energy card attached (js
     const L = _ct.lesson; if (!L || L.want !== "attach" || L.attached) return;
     L.attached = true; _ctLDone("energy"); L.want = null; { const paid = typeof cardBattleCost === "function" && f ? cardBattleCost(f, "move", (cardBattleCards(f).find(c => c.kind === "move") || {}).id) > 0 : false; _ctLSay(paid ? "energyThen" : "energyThenFree", f, true); } _ctLHint("energyThen", f);   // (the approved line where its second attack costs energy; else the line that is true of it)
 }
+// its finish has come: the next blow that lands on this egg knocks it out (below; asked by the damage on your cards too, js/attackguess.js)
+function circuitTutorialFells(t) { const L = _ct.lesson; return !!(L && L.released && t && t.isRival && typeof _cb !== "undefined" && _cb.foes && _cb.foes.indexOf(t) >= 0); }
 // YOU CANNOT LOSE (js/helpers.js applyDamage): a blow that would fell one of yours in a lesson match leaves it at 1 health (no pause, no line: the owner, 2026-12-12); a blow that would fell
 // the robot's last egg before its lesson is taught leaves that at 1 too. The damage to take
 function circuitTutorialSpare(t, dmg) {
@@ -925,7 +944,7 @@ function circuitTutorialSpare(t, dmg) {
     // they are (L.released), the next blow that lands on Toasty's egg knocks it out. BATTLE 2 THE SAME, measured the same way: two followers giving a hit each round had the FROST MAW at 8
     // health and the other egg at 14 after 20 rounds, your second follower held at 1 from round 3: from its finish ("Now win the battle! Knock out the eggs!") a blow that lands on one of its
     // eggs knocks that one out. A blow that does no damage (blocked whole) does not. Only in the two lesson matches. THE AGENT'S, PROVISIONAL.
-    if (t.isRival && L.released && _cb.foes.indexOf(t) >= 0) return Math.max(dmg, t.health);
+    if (circuitTutorialFells(t)) return Math.max(dmg, t.health);
     if (dmg < t.health) return dmg;
     if (t.isFollower && t.team === "green" && _cb.squad && _cb.squad.indexOf(t) >= 0) return Math.max(0, t.health - 1);   // (spared every time)
     if (t.isRival && !L.released && _cb.foes.indexOf(t) >= 0 && !_cb.foes.some(a => a !== t && !a.dead && a.health > 0)) return Math.max(0, t.health - 1);

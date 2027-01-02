@@ -66,7 +66,7 @@ function rockMoveShape(def, S, C) {
     const who = _rkAt(T[0], T[1]); if (!who || who === f) return bad("NOBODY THERE TO GRAB");
     if (!_csSees(A[0], A[1], T[0], T[1])) return bad("IT CANNOT SEE THERE");
     const foe = foes.indexOf(who) >= 0; if (!foe && cardBattleAllies().indexOf(who) < 0) return bad("NOBODY THERE TO GRAB");
-    if (foe && rockHid(who)) return bad("JUST A ROCK · NOT A TARGET");
+    if (foe && rockHid(who)) return bad(rockHidSay(who) + " · NOT A TARGET");
     S.tile = T; S.hit = [T]; S.links = [[A, T]]; S.main = foe ? who : null; S.friend = foe ? null : who; S.mask = foe ? [who] : []; S.aim = [{ x: T[0], y: T[1], _csTile: true }]; S.maskSet = new Set(S.mask); return S;
 }
 // TONGUE GRAB keeps to the one it was aimed at: noted as it is ordered (js/cardbattle.js _cbOrder), found again as it plays (_cbSpeedOrder): { target: its hex now, miss: an enemy's rolls }
@@ -143,7 +143,8 @@ function rockOutMult(src, hit) { return src && src.evolved === "capstone" && src
 const _RK_TEETH = Object.freeze({ which: "alt", stat: "atk", type: "crushing", chew: true });
 function rockChewed(src, hit) { if (src.evolved !== "grindstone" || src.dead || !hit || !(hit.which === "main" || hit.which === "special" || hit.chew) || typeof healUnit !== "function") return; healUnit(src, Math.max(1, Math.round((src.maxHealth || 0) * ROCK_MOVES.chew)), src); }
 // JUST A ROCK: is it hidden from being picked as a target? Not the last of its side in sight
-function rockHid(u) { if (!u || !u._rkHid || !_rkOn()) return false; const L = _cb.foes.indexOf(u) >= 0 ? _cb.foes : _cb.squad || []; return L.some(a => a !== u && _rkUp(a) && !a._rkHid && !a._swallowedBy && !_cb.out.has(a)); }
+function rockHidSay(u) { return typeof teamworkGone === "function" && teamworkGone(u) ? "IT HAS VANISHED" : "JUST A ROCK"; }   // (why it cannot be picked)
+function rockHid(u) { if (u && typeof teamworkGone === "function" && teamworkGone(u)) return true;   /* (ELSEWHERE's 2nd card: js/teamwork.js) */ if (!u || !u._rkHid || !_rkOn()) return false; const L = _cb.foes.indexOf(u) >= 0 ? _cb.foes : _cb.squad || []; return L.some(a => a !== u && _rkUp(a) && !a._rkHid && !a._swallowedBy && !_cb.out.has(a)); }
 function rockOut(u) { if (!u || !u._rkHid) return; u._rkHid = false; if (_rkOn()) { _rkLog(u, "OUT OF HIDING"); _rkWord(u, "FOUND", ROCK_MOVES.col.amber); } }
 // a turn of its own over (js/passives.js passivesSlotEnd): the teeth's bite; the charges its beam used
 function rockSlotEnd(u) {

@@ -218,6 +218,8 @@ function _cfFace(d, f) {
     const st = d.querySelector(".cb-st"); if (st && st.textContent && !/^(FREE|READY|\d+ ENERGY)$/.test(st.textContent.trim())) { const tb = typeof uniformOn === "function" && uniformOn() && typeof uniCardPrice === "function" ? uniCardPrice(d, st.textContent) : _cfTab(st.textContent); if (tb) d.appendChild(tb); }   // (what it costs is the gem's: a tab only for what the gem does not say)
     return true;
 }
+// ITS DAMAGE ON AN ATTACK CARD, before it is picked (js/attackguess.js attackGuessCard; the owner, 2027-01-02)
+function _cfDmg(d, f, c, at) { const fc = d.querySelector && d.querySelector(".cf-face"), e = fc && /^(basic|move|ult)$/.test(c.kind || "") && typeof attackGuessBadge === "function" ? attackGuessBadge(f, c, at) : null; if (e) fc.appendChild(e); }
 // the tactic cards of the deck in use, for their pictures (js/cardmakers.js cardMakersWarm)
 function _cfDeckIds() { const D = typeof deckActive === "function" ? deckActive() : null; return D && D.cards && typeof deckKeyKind === "function" ? Object.keys(D.cards).filter(k => deckKeyKind(k) === "tactic").map(deckKeyId) : []; }
 function cardFanSync(E, html, away) {
@@ -479,7 +481,7 @@ function _cfBuild(html) {
         for (const s of own) { const d = s.cloneNode(true); d.classList.add("cf-card", "cf-own"); d._cfKey = "o|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
             if (pic && /^(basic|move|ult)$/.test(s.dataset.kind || "") && !d.querySelector(".cb-art")) { const a = document.createElement("i"); a.className = "cb-art"; a.style.backgroundImage = pic; d.insertBefore(a, d.firstChild); d.classList.add("art", "cf-lent"); }
             if (d.dataset.kind === "option" && _cfClassFace(d)) { rise(d); el.appendChild(d); continue; }   // (A CLASS CARD: its own face, above)
-            if (_cfFace(d, who)) { rise(d); el.appendChild(d); continue; }   // (THE ONE CARD FACE, step 4: the pop-up card's own parts hidden under it, its state on the tab over its top)
+            if (_cfFace(d, who)) { _cfDmg(d, who, { kind: s.dataset.kind, id: s.dataset.id }, null); rise(d); el.appendChild(d); continue; }   // (THE ONE CARD FACE, step 4: the pop-up card's own parts hidden under it, its state on the tab over its top)
             const st = d.querySelector(".cb-st"); if (st && st.textContent.length > 12) { st.classList.add("cf-long"); const parts = st.textContent.split(" \u00b7 "), sp = document.createElement("span");   // (a long band, 2 ENERGY · 1 FROM HAND, in a smaller face, a line for each part)
                 parts.forEach((t, k) => { if (k) sp.appendChild(document.createElement("br")); sp.appendChild(document.createTextNode(k < parts.length - 1 ? t + " \u00b7" : t)); }); st.textContent = ""; st.appendChild(sp); }
             rise(d); el.appendChild(d); } };
@@ -489,7 +491,7 @@ function _cfBuild(html) {
         if (it.cr) d = _tfCreature(it);
         else if (it.c) { const t = document.createElement("template"); t.innerHTML = _cbCardHTML(it.c); d = t.content.firstElementChild; if (!d) return; d.classList.add("cf-card", "cf-own", "cf-tf");
             if (!d.querySelector(".cb-art")) { const b = document.createElement("div"); b.innerHTML = cardBattleCards(it.f).filter(c => !c.hand && /^(basic|move)$/.test(c.kind)).map(_cbCardHTML).join(""); const a = b.querySelector(".cb-art"); if (a) { d.insertBefore(a.cloneNode(true), d.firstChild); d.classList.add("art", "cf-lent"); } }   // (its picture lent it as in the hand, doOwn: an Ultimate's was black)
-            _cfFace(d, it.f);
+            _cfFace(d, it.f); _cfDmg(d, it.f, it.c, _tf.foe);
             d.appendChild(_tfMarks([it], it.ok === "walk" && !_tfWalks(TF))); }
         else { const src = [...C.querySelectorAll('.cb-enh .cb-card[data-kind="chance"]')].find(x => x.dataset.id === it.id && !x.hasAttribute("data-dull")); if (!src) return; const o = _cfCardOf("chance", it.id); d = src.cloneNode(!o); d.classList.add("cf-card", "cf-hand", "cf-tf"); if (o && typeof _cdCard === "function") d.appendChild(_cdCard(o, "")); else d.classList.add("cf-plain"); }
         d._cfKey = "tf|" + k; d.dataset.tf = String(k); rise(d); el.appendChild(d); });
@@ -587,7 +589,7 @@ function _cfLayout() {
         const fo = c._cfKey === "flip" ? F.flipOff : null, mx = fo ? Math.min(cx + t * span + fo[0], W - F.right - F.w * s / 2 + 18) : cx + t * span;   // (THE SWITCH a little apart, upright at the middle card's height, kept on the screen, clear of the corner's buttons)
         const foot = low ? H - peek + F.h * s : up ? H - F.raise : fo ? H + F.sink : H + F.sink + (cr ? 0 : t * t * dropK), rot = up || fo || low || cr ? 0 : t * tiltK;   // (down: upright, its top F.peek above the bottom)
         c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(foot - F.h + (fo ? fo[1] : 0)) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
-        c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up); c._unMx = mx;
+        c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up); c._unMx = mx; c._unK = s;
     });
     if (UL && typeof uniHandBrackets === "function") uniHandBrackets(el, cs, cw, H + F.sink - F.h * sc, x0, !!D || !!SP);   // (the faint bracket over each set, js/battleui.js)
     if (typeof _tfBar === "function") _tfBar(el, H + F.sink - F.h * sc - TARGET_FIRST.over - TARGET_FIRST.bar, cx - (last * span + cw) / 2, cx + (last * span + cw) / 2);   // (PICK THE ENEMY FIRST: whose attacks, BACK, NEXT)

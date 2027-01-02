@@ -533,6 +533,7 @@ const GAMEVIEW = (function () {
   // THE MONTAGE (js/montage.js; the owner, 2027-01-01: "a new Yu-Gi-Oh! style montage style zoom in on the creature"): one of the bodies the world has, alone and close, over nothing (the canvas see-through round it):
   // the game stands still meanwhile, so the body is the world's own and no second 3D picture is made. o: side (1 yours, -1 theirs: which way it is turned), z how close (1: its height fills about two thirds), act (0 standing, to 1 its
   // blow), x and y (where in the picture its middle is, of its half width and height), turn and low (the camera round it and down, radians). False: no such body now.
+  function cutOut(c, dK, lit) { if (LOW) LOW.eye(c, () => CORE.cutDraw(c, dK, lit)); else CORE.cutDraw(c, dK, lit); }   // (THE LOW CAMERA: drawn by this camera, not the game's: lowcam.js eye)
   const mzCam = new T.PerspectiveCamera(26, 1, 0.05, 90); CORE.SEE(mzCam); let mzWas = null;
   function montage(u, o) { const b = live.get(u); if (!b || !b.holder || !b.holder.parent) return false; const h = b.holder, hid = [], was = h.visible;
     if (mzWas !== b) { mzWas = b; b._mzSz = null; }
@@ -544,7 +545,7 @@ const GAMEVIEW = (function () {
       const yaw = a - Math.PI / 2 + (o.side || 1) * (0.62 + (o.turn || 0)), low = 0.12 + (o.low || 0), d = R / (2 * Math.tan(13 * Math.PI / 180)) * 1.5 / Math.max(0.2, o.z || 1) * Math.max(1, 1 / asp);
       mzCam.aspect = asp; mzCam.near = Math.max(0.02, d * 0.1); mzCam.far = d * 6; mzCam.position.set(cx + Math.cos(yaw) * Math.cos(low) * d, cy + Math.sin(low) * d, cz - Math.sin(yaw) * Math.cos(low) * d); mzCam.lookAt(cx, cy, cz);
       mzCam.setViewOffset(S.w, S.h, -(o.x || 0) * S.w / 2, (o.y || 0) * S.h / 2, S.w, S.h); mzCam.updateProjectionMatrix(); mzCam.updateMatrixWorld(true);
-      CORE.cutDraw(mzCam, 0.012); stale = true; snap = true; return true;
+      cutOut(mzCam, 0.012, null); stale = true; snap = true; return true;
     } finally { for (const c of hid) c.visible = true; h.visible = was; } }
   // A CARD PLAYED, AND WHO PLAYS IT (js/cardplay.js; the owner, 2027-01-01: "the card flashes behind the robot and the robot does like an animation"): the player's body or a robot's, cut out as the montage's creature
   // is. The camera keeps one way round the world, so the light falls on them as it does in the room; the body turns. o, all about its own middle: pitch (back is less than 0: its underside comes round), yaw (0: its
@@ -566,7 +567,7 @@ const GAMEVIEW = (function () {
       const fov = o.fov || 26, low = o.low || 0, d = sz.r * k / (2 * Math.tan(fov / 2 * Math.PI / 180)) * 1.5 / Math.max(0.2, o.z || 1) * Math.max(1, 1 / asp);
       mzCam.fov = fov; mzCam.aspect = asp; mzCam.near = Math.max(0.02, d * 0.06); mzCam.far = d * 6; mzCam.position.set(acP.x + Math.sin(cw) * Math.cos(low) * d, cy - Math.sin(low) * d, acP.z + Math.cos(cw) * Math.cos(low) * d); mzCam.lookAt(acP.x, cy, acP.z);
       mzCam.setViewOffset(S.w, S.h, -(o.x || 0) * S.w / 2, (o.y || 0) * S.h / 2, S.w, S.h); mzCam.updateProjectionMatrix(); mzCam.updateMatrixWorld(true);
-      CORE.cutDraw(mzCam, 0.012, you ? AC_LIT : null); stale = true; snap = true; return true;
+      cutOut(mzCam, 0.012, you ? AC_LIT : null); stale = true; snap = true; return true;
     } finally { for (let i = 0; i < moved.length; i += 10) { const p = moved[i]; p.position.set(moved[i + 1], moved[i + 2], moved[i + 3]); p.rotation.set(moved[i + 4], moved[i + 5], moved[i + 6]); p.scale.set(moved[i + 7], moved[i + 8], moved[i + 9]); } mzCam.fov = 26; h.position.copy(acP); h.scale.copy(acS); h.quaternion.copy(acQ0); for (const c of hid) c.visible = true; h.visible = was; } }
   const FAINT = 62, faints = [];
   function faintStart(u, b, f0) { if (!u || !u.dead || !battling() || !b.holder.visible || faints.length >= 12) return false;

@@ -274,6 +274,8 @@ The drafts (2026-11-11) were made in the real game in a test browser. The look w
 
 ## 14. A card played, and who plays it (the owner, 2027-01-01; **Implemented**, build `2027-01-01i`, to main on the owner's "It looks great, dude just go ahead and push that")
 
+**Empty till 2027-01-02.** In the players' game every close-up of §13 and §14 was drawn without its creatures: these pictures have a camera of their own, and with the low camera on (`?cam=low`, the players') every material places its points by the game camera's view (`view3d/lowcam.js` `lowView`). `LOW.eye` lends them the picture's own view for that one drawing. The suites had run without the low camera; `tests/montage.js` and `tests/cardplay.js` run with it now. Found by the novice's play test (`HOTFIX-SCHEDULE.md` F43).
+
 **The owner:** "reminiscent of Yu-Gi-Oh! [...] the card flashes behind the robot and the robot does like an animation"; of the player, "he like kind of elevates and then angles his tentacles at the camera and shifts back to a head forward stance instead of a neutral", "the tentacles like really fester". Of the first draft: "His face looks really weird and goofy. The orientation is not right kind of wanna show like the under carriage [...] the tentacles need to keep their sort of shape and they just need to move faster". Of the second: "It looks great".
 
 **Answered (question boxes):** who, **"You and every rival"**; which cards, **"Keep the rules, show it for all"**: SETUP cards, TEAM cards and ACTION cards; how long, **"make them play until tap anywhere"**.

@@ -9,7 +9,7 @@
 // Outside the battle altogether, so a robot has nothing to match (docs/FACILITY-CIRCUIT.md §4). THE AGENT'S, PROVISIONAL: every number here but the levels and the three; every challenge's wording.
 // HOW IT COUNTS: the battle's code calls the notes below (repHit, repHeal, ...) as things happen; each adds to `_repB.n`, by the challenge's key; repBattleEnd settles it. Nothing is counted while you plan
 // that you could still take back: the cards placed are read at END TURN (repPlan), and only what can never be undone (a heal, a swap, an energy given) as it happens.
-const REP = { need: 8, levels: 5, off: 0.05, pay: [10, 20, 30, 40, 50], show: 9000 };
+const REP = { need: 8, levels: 5, off: 0.05, pay: [10, 20, 30, 40, 50], show: 9000, held: 1200 };
 const REP_LADDER = {   // a company: what it cares about; its levels, three each: [key, how many, words]
     grudge: { likes: "damage", col: "#ff6a2b", font: "MK Stencil", steps: [
         [["play", 5, "Play 5 of our cards"], ["hitc", 3, "Land 3 attacks with our cards on them"], ["ko", 3, "Knock out 3 enemies"]],
@@ -233,6 +233,7 @@ function repPage(i, d) {
 // after a battle, once you can see it (js/circuit.js circuitTick): the three, how far each went, what was paid; a tap puts it away
 function repNewsTick() {
     const N = _repNews; if (!N || newCardsWaiting() || cardsPanelOpen || (typeof dialoguePaused === "function" && dialoguePaused()) || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn()) || (typeof cardBattleSurrenderOn === "function" && cardBattleSurrenderOn())) return false;
+    if (typeof dialogueOn === "function" && dialogueOn() && (N.held = (N.held || 0) + 1) < REP.held) return false;   // (not over what somebody is saying: the robot you beat was cut off by it. The novice's play test, 2027-01-02)
     _repNews = null; repNewsShow(N); return true;
 }
 function repNewsShow(N) {
