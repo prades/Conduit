@@ -42,7 +42,11 @@ function facilityPerfTick() {
     if (_fp.slow >= 3) { gfxLow = true; try { localStorage.setItem("conduit_fp_gfx", "low"); } catch (e) {} if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined") floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 150, text: "SLOW DEVICE \u2014 GRAPHICS SET TO LOW", color: "#ffb347", life: 240, vy: -0.04, size: 14 }); }
 }
 // start loading every sheet (the facility opens: so a prop is never seen in its flat drawing for a moment before its sprite arrives)
-function facilityPropsPreload() { if (typeof PROP_ATLAS !== "undefined") for (const fam of Object.keys(PROP_ATLAS)) _psImg(fam); }
+// THE SHEETS FETCHED AS THE FACILITY OPENS. In the 2D game, all of them (game.html preloads them there). IN THE 3D GAME (`view3d`; the owner, 2027-01-01: "Do the picture sheets next") only the two its
+// own screens draw from wherever you are, the pack's item icons and the pickups on the floor (PS_3D_FIRST): its props are models, and walking every room of the map it asked for 7 of the 29 sheets
+// (measured, design/view3d/lighter/sheets.js); each of the others is fetched when something is first drawn from it (_psImg), a room its view has not built or the view failed.
+const PS_3D_FIRST = ["itemicons", "pickups"];
+function facilityPropsPreload(view3d) { if (typeof PROP_ATLAS !== "undefined") for (const fam of (view3d ? PS_3D_FIRST.filter(f => PROP_ATLAS[f]) : Object.keys(PROP_ATLAS))) _psImg(fam); }
 function _psCell(fam, name) { const A = typeof PROP_ATLAS !== "undefined" ? PROP_ATLAS[fam] : null; return A && A.cells[name] ? A.cells[name] : null; }
 // ONE CELL'S SLICE of a big sprite: the pixels of the sprite that lie in the column of one tile (the diamond on the floor and the same lifted as high as the sprite goes), cut once and kept, so a multi-cell prop is drawn
 // with plain drawImage of small canvases and no clip per cell per frame (a clip and its restore were a fifth of the frame). ox, oy: where the cell is from the prop's centre, in tiles. Returns { cv, dx, dy } (the
