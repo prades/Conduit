@@ -20,6 +20,9 @@
 //   YOUR CREATURES three tabs; the picked one's cards are the strip under them.
 //   THE STRIP      slid sideways: its attacks, its block and MOVE first, then the cards of your hand it can play (those that give two actions, team cards and the rest). A MODIFY card is not
 //                  shown as a card: the attack or block it can go on is lit, and a tap on a lit one asks whether to play it with the card. A card held opens big to read, and closes let go.
+//   THE CARD ITSELF ON EACH TILE (the owner, 2027-01-02, of the strip's plain tiles: "I want to see the card on those [attacks]"): a tile is the card's own face, small: a creature's
+//                  attack, block and MOVE cards with their pictures and a hand's card with its maker's, made by the game's own makers (js/cardbattle.js _cbCardHTML, js/cardfan.js _cfFace),
+//                  so a card looks on the phone as it does on an iPad. Over it: its order's number, CAN BE MODIFIED when lit, why not when it cannot be played. Held, it opens at full size.
 //   THE FOOT       UNDO, FORFEIT, and END SETUP or END TURN.
 //   THE ROUND PLAYING OUT (the owner, 2027-01-02, of the caption box lying over the cards: "This can be condensed and moved away above the cards or if you want to hide the cards whenever
 //                  the battle is playing out"): your creatures, the strip and the foot are away while it plays, and the game's own caption (what is happening, NEXT, the speed, SKIP) stands
@@ -35,15 +38,15 @@
 // other drafts'; ?phonecam=<name> tries another. It only turns, tilts and nears the battle's own camera (js/cardbattle.js cardBattleCam -> phoneBattleCam): the idle camera, the big moments
 // and the play-out's moves still play over it.
 // PICKING A TARGET IS FROM ABOVE (the owner, 2027-01-02: "Make it to where whenever you pick up an attack that needs a target. It switches perspective to a top down."; "But gradually"):
-// while a card waits for its target (an attack for its enemy or its hex; MOVE for its hex, the agent's addition, the same kind of pick), the camera tilts up over the field, nearly straight
-// down (PHONE_BATTLE.aimView.pitch), and the field's part is taken at its plain size so the whole fight is in view; it eases there and back by the clock (aimView.ms), never in a cut. The
+// while a card waits for its target (an attack for its enemy or its hex; MOVE for its hex, the agent's addition, the same kind of pick), the camera tilts up over the field (PHONE_BATTLE.
+// aimView.pitch: 58 degrees down; it was 74, and the owner of that: "Not so 90° make it a little tilted"), and the field's part is taken at its plain size so the whole fight is in view; it eases there and back by the clock (aimView.ms), never in a cut. The
 // way round the fight is kept, so it is a tilt, not a turn. The numbers are the agent's, PROVISIONAL.
 // THE CAMERA: the field is framed in the top part of the screen (phoneBattleOpen, read by js/cardbattle.js _cbIdleOpen), and the battle may zoom out further on a phone (PHONE_BATTLE.zoomMin).
 // THE AGENT'S, PROVISIONAL: every word, size and timing here; a second tap for the pop-out; the question a lit attack asks. NOT BUILT YET: attaching energy by hand, the bank, the piles, the
 // dice, the log, a card's ways and the cards that ask for a pick (their own sheets are the iPad's), the page after the battle.
-const PHONE_BATTLE = { aimView: { pitch: 74, ms: 260 }, view: "threequarter", views: { side: null, threequarter: { behind: 1, turn: 40, pitch: 26, near: 1.05, ease: 0.08 }, behind: { behind: 1, turn: 0, pitch: 30, near: 1.15, ease: 0.08 }, shoulder: { behind: 1, turn: 24, pitch: 24, near: 1.35, ease: 0.08 }, low: { behind: 1, turn: 12, pitch: 16, near: 1.6, ease: 0.08 } }, sync: 160, top: 128, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
+const PHONE_BATTLE = { aimView: { pitch: 58, ms: 260 }, view: "threequarter", views: { side: null, threequarter: { behind: 1, turn: 40, pitch: 26, near: 1.05, ease: 0.08 }, behind: { behind: 1, turn: 0, pitch: 30, near: 1.15, ease: 0.08 }, shoulder: { behind: 1, turn: 24, pitch: 24, near: 1.35, ease: 0.08 }, low: { behind: 1, turn: 12, pitch: 16, near: 1.6, ease: 0.08 } }, sync: 160, top: 128, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
     words: { setup: "SETUP \u00b7 BEFORE YOUR TURN", yours: "YOUR TURN", play: "PLAYING", end: "END TURN", endSetup: "END SETUP", undo: "UNDO", run: "FORFEIT", lit: "CAN BE MODIFIED", foe: "TAP AN ENEMY", hex: "TAP A HEX", tile: "TAP A HEX OR AN ENEMY", again: "TAP IT AGAIN FOR DETAILS", just: "JUST", none: "NOTHING TO PLAY HERE", energy: "ENERGY" } };
-const _pb = { camB: null, camT: 0, camAt: 0, el: null, up: false, orderSig: null, orderUs: [], faces: [], sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
+const _pb = { camB: null, camT: 0, camAt: 0, tileF: null, tileL: [], el: null, up: false, orderSig: null, orderUs: [], faces: [], sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
 function phoneBattleUp() { return typeof phoneOn === "function" && phoneOn() && typeof cardBattleActive === "function" && cardBattleActive(); }
 function phoneBattleView() { let n = PHONE_BATTLE.view; try { const m = typeof location !== "undefined" ? /[?&]phonecam=([a-z]+)/.exec(location.search || "") : null; if (m && m[1] in PHONE_BATTLE.views) n = m[1]; } catch (e) {} return PHONE_BATTLE.views[n] || null; }
 // how far the camera is over the field for a pick, 0 to 1: eased by the clock toward 1 while a card waits for its target in your turn, and back
@@ -151,7 +154,7 @@ function _pbStatuses(u) { const out = []; if (typeof CB_LOG_STATUS !== "undefine
 function _pbTileHTML(f, c, i) {
     const on = _pbOn(c), lit = !!(on && _pb.mods && _pb.mods[on].length), cost = _pbCost(f, c), arm = _pb.arm && _pb.arm.i === i, note = !c.ready ? (c.why || c.st || (c.done ? "ORDERED" : "")) : lit ? PHONE_BATTLE.words.lit : "";
     return '<button type="button" class="pb-t k-' + c.kind + (c.ready ? "" : " off") + (lit ? " lit" : "") + (arm ? " arm" : "") + (c.queued ? " q" : "") + '" data-i="' + i + '" style="--c:' + _pbEsc(c.col || "#8fe3ff") + '">' +
-        '<span class="pb-tg">' + _pbEsc(c.tag || c.kind) + '</span><b>' + _pbEsc(c.name || "") + '</b>' + (cost > 0 ? '<i>\u25c6' + cost + '</i>' : '<i class="free">FREE</i>') +
+        '<span class="pb-cf" data-card="' + i + '"></span><span class="pb-tg">' + _pbEsc(c.tag || c.kind) + '</span><b>' + _pbEsc(c.name || "") + '</b>' + (cost > 0 ? '<i>\u25c6' + cost + '</i>' : '<i class="free">FREE</i>') +
         (c.mods && c.mods.length ? '<u>+ ' + _pbEsc(c.mods.join(", ")) + '</u>' : "") + (c.queued ? '<em>#' + c.queued + '</em>' : "") + (note ? '<small>' + _pbEsc(note) + '</small>' : "") + '</button>';
 }
 function _pbPopHTML() {
@@ -168,7 +171,7 @@ function _pbPopHTML() {
         for (const id of P.ids) { const C = CARD_CHANCE[id], cost = typeof cardBattleCost === "function" ? cardBattleCost(f, "chance", id) | 0 : 0; h += '<button type="button" class="pb-opt lit" data-mod="' + _pbEsc(id) + '">+ ' + _pbEsc(C && C.name ? C.name : id) + (cost > 0 ? ' \u00b7 \u25c6' + cost : "") + '<small>' + _pbEsc(C && C.fx ? C.fx : "") + '</small></button>'; }
         return h + (P.on === "block" ? "" : '<button type="button" class="pb-opt" data-mod="">' + PHONE_BATTLE.words.just + ' ' + _pbEsc(c.name || c.tag) + '</button>') + '</div>'; }
     if (P.kind === "read") { let face = ""; try { if (P.c.kind === "chance" || P.c.kind === "team") face = cardFaceHTML(tacticFaceModel(P.c.id)); } catch (e) { face = ""; }
-        return '<div class="pb-sheet read">' + (face ? '<div class="pb-face">' + face + '</div>' : "") + '<h3>' + _pbEsc(P.c.name || P.c.tag) + '</h3><p class="pb-tg">' + _pbEsc(P.c.tag || "") + '</p><p>' + _pbEsc(P.c.fx || "") + '</p>' + (P.c.why ? '<p class="pb-why">' + _pbEsc(P.c.why) + '</p>' : "") + '</div>'; }
+        return '<div class="pb-sheet read">' + (face ? '<div class="pb-face">' + face + '</div>' : '<div class="pb-face" data-card-read="1"></div>') + '<h3>' + _pbEsc(P.c.name || P.c.tag) + '</h3><p class="pb-tg">' + _pbEsc(P.c.tag || "") + '</p><p>' + _pbEsc(P.c.fx || "") + '</p>' + (P.c.why ? '<p class="pb-why">' + _pbEsc(P.c.why) + '</p>' : "") + '</div>'; }
     return "";
 }
 function phoneBattleHTML() {
@@ -179,7 +182,7 @@ function phoneBattleHTML() {
     let h = '<div class="pb-top' + (setup || (T && T.who === "setup") ? " setup" : mine ? " yours" : "") + (I ? " two" : "") + '">' + rival + '<span class="pb-phase">' + t1 + (t2 ? '<small>' + t2 + '</small>' : "") + '</span></div><div class="pb-field" data-field="1"></div><div class="pb-low' + (mine ? "" : " wait") + (_cb.playing ? " play" : "") + '"><div class="pb-say">' + _pbEsc(_pbSaid()) + '</div><div class="pb-tabs">';
     S.forEach((q, i) => { const en = typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(q).length : 0, spent = typeof _cbSpent === "function" && _cbSpent(q); h += '<button type="button" class="pb-tab' + (q === f ? " on" : "") + (spent ? " spent" : "") + '" data-tab="' + i + '"><b>' + _pbEsc(_pbName(q)) + '</b><span>' + _cbHpShown(q.health) + '/' + _cbHpShown(q.maxHealth) + (en ? ' \u00b7 \u25c6' + en : "") + (spent ? " \u00b7 \u2713" : "") + '</span></button>'; });
     h += '</div><div class="pb-head"><b>' + (setup ? "YOUR SETUP CARDS" : f ? _pbEsc(_pbName(f)) + "'S CARDS" : "") + '</b><span>' + (typeof _cbInstLevel === "function" ? "YOUR INSTINCT " + _cbInstLevel() + " \u00b7 " : "") + W.energy + ' \u25c6' + _pbEnergy() + '</span></div><div class="pb-strip">';
-    const L = f ? phoneBattleTiles(f) : []; L.forEach((c, i) => { h += _pbTileHTML(f, c, i); }); if (!L.length) h += '<div class="pb-none">' + W.none + '</div>';
+    const L = f ? phoneBattleTiles(f) : []; _pb.tileF = f; _pb.tileL = L; L.forEach((c, i) => { h += _pbTileHTML(f, c, i); }); if (!L.length) h += '<div class="pb-none">' + W.none + '</div>';
     return h + '</div><div class="pb-foot"><button type="button" data-do="undo">' + W.undo + '</button><button type="button" data-do="run">' + W.run + '</button><button type="button" class="go" data-do="end">' + (setup ? W.endSetup : W.end) + '</button></div></div>' + (_pb.pop ? '<div class="pb-pop" data-x="1">' + _pbPopHTML() + '</div>' : "");
 }
 // THE ORDER: the line of little pictures under the top (made as elements: a picture is the game's own, js/effectmarks.js _fxFace)
@@ -193,10 +196,19 @@ function _pbOrder() {
 }
 // a tap on a picture of the order: as a tap on that creature (an enemy aimed at, then its pop-out; one of yours picked)
 function phoneBattleOrderTap(i) { const u = _pb.orderUs[i]; if (!u || _pb.pop) return false; if (_pbFoes().indexOf(u) >= 0) { if (_pb.aim === u) _pb.pop = { kind: "foe", u }; else { _pb.aim = u; _pbSay(_pbName(u) + " \u00b7 " + PHONE_BATTLE.words.again); } } else if (_pbSquad().indexOf(u) >= 0) { _pb.sel = u; _pb.arm = null; _pb.key = ""; } else return false; phoneBattleSync(); return true; }
+// A CARD'S OWN FACE, as the game makes it for the hand (js/cardfan.js: the old card's parts from _cbCardHTML, an Ultimate lent its creature's picture, then _cfFace): the .fc-card element, or null
+function phoneBattleCardFace(f, c) {
+    try { if (!f || !c || typeof _cbCardHTML !== "function" || typeof _cfFace !== "function" || typeof document === "undefined" || !document.createElement) return null;
+        const t = document.createElement("template"); t.innerHTML = _cbCardHTML(c); const d = t.content && t.content.firstElementChild; if (!d) return null;
+        if (!d.querySelector(".cb-art") && /^(basic|move|ult)$/.test(c.kind)) { const b = document.createElement("div"); b.innerHTML = cardBattleCards(f).filter(q => !q.hand && /^(basic|move)$/.test(q.kind)).map(_cbCardHTML).join(""); const a = b.querySelector(".cb-art"); if (a) { d.insertBefore(a.cloneNode(true), d.firstChild); d.classList.add("art"); } }
+        if (!_cfFace(d, f)) return null; return d.querySelector(".fc-card") || null; } catch (e) { return null; }
+}
 // the pictures put into their places once the screen is written: the robot's own (js/dialogue.js _dlgRobotPic) and each creature's (js/effectmarks.js _fxFace)
 function _pbFill(ui) {
     if (!ui || !ui.querySelectorAll) return; const I = phoneBattleRival();
     for (const e of ui.querySelectorAll("[data-rpic]")) { try { const src = I && typeof _dlgRobotPic === "function" ? _dlgRobotPic(I.col, I.id) : null; if (!src) continue; if (src.getContext) { const cv = document.createElement("canvas"); cv.width = src.width; cv.height = src.height; cv.getContext("2d").drawImage(src, 0, 0); e.appendChild(cv); } else { const im = document.createElement("img"); im.alt = ""; im.src = src.src || String(src); e.appendChild(im); } } catch (x) { /* its ring alone */ } }
+    for (const e of ui.querySelectorAll("[data-card]")) { const c = _pb.tileL[+e.getAttribute("data-card")], fc = c ? phoneBattleCardFace(_pb.tileF, c) : null; if (fc) { e.appendChild(fc); if (e.parentNode && e.parentNode.classList) e.parentNode.classList.add("faced"); } }
+    for (const e of ui.querySelectorAll("[data-card-read]")) { const P = _pb.pop, fc = P && P.kind === "read" ? phoneBattleCardFace(_pbSel(), P.c) : null; if (fc) e.appendChild(fc); else if (e.parentNode) e.parentNode.removeChild(e); }
     for (const e of ui.querySelectorAll("[data-face]")) { try { const u = _pb.faces[+e.getAttribute("data-face")]; if (u && typeof _fxFace === "function") e.appendChild(_fxFace(u)); } catch (x) { /* its ring alone */ } }
 }
 // the health bars on the creatures, at their tiles: moved every drawn frame while a battle is on

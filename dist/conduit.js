@@ -51984,9 +51984,9 @@ if (phoneOn() && typeof setInterval === "function")
     _ph.timer = setInterval(phoneSync, PHONE.sync);
 ;
 /* js/phonebattle.js */
-const PHONE_BATTLE = { aimView: { pitch: 74, ms: 260 }, view: "threequarter", views: { side: null, threequarter: { behind: 1, turn: 40, pitch: 26, near: 1.05, ease: 0.08 }, behind: { behind: 1, turn: 0, pitch: 30, near: 1.15, ease: 0.08 }, shoulder: { behind: 1, turn: 24, pitch: 24, near: 1.35, ease: 0.08 }, low: { behind: 1, turn: 12, pitch: 16, near: 1.6, ease: 0.08 } }, sync: 160, top: 128, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
+const PHONE_BATTLE = { aimView: { pitch: 58, ms: 260 }, view: "threequarter", views: { side: null, threequarter: { behind: 1, turn: 40, pitch: 26, near: 1.05, ease: 0.08 }, behind: { behind: 1, turn: 0, pitch: 30, near: 1.15, ease: 0.08 }, shoulder: { behind: 1, turn: 24, pitch: 24, near: 1.35, ease: 0.08 }, low: { behind: 1, turn: 12, pitch: 16, near: 1.6, ease: 0.08 } }, sync: 160, top: 128, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
     words: { setup: "SETUP \u00b7 BEFORE YOUR TURN", yours: "YOUR TURN", play: "PLAYING", end: "END TURN", endSetup: "END SETUP", undo: "UNDO", run: "FORFEIT", lit: "CAN BE MODIFIED", foe: "TAP AN ENEMY", hex: "TAP A HEX", tile: "TAP A HEX OR AN ENEMY", again: "TAP IT AGAIN FOR DETAILS", just: "JUST", none: "NOTHING TO PLAY HERE", energy: "ENERGY" } };
-const _pb = { camB: null, camT: 0, camAt: 0, el: null, up: false, orderSig: null, orderUs: [], faces: [], sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
+const _pb = { camB: null, camT: 0, camAt: 0, tileF: null, tileL: [], el: null, up: false, orderSig: null, orderUs: [], faces: [], sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
 function phoneBattleUp() { return typeof phoneOn === "function" && phoneOn() && typeof cardBattleActive === "function" && cardBattleActive(); }
 function phoneBattleView() { let n = PHONE_BATTLE.view; try {
     const m = typeof location !== "undefined" ? /[?&]phonecam=([a-z]+)/.exec(location.search || "") : null;
@@ -52303,7 +52303,7 @@ function _pbStatuses(u) { const out = []; if (typeof CB_LOG_STATUS !== "undefine
 function _pbTileHTML(f, c, i) {
     const on = _pbOn(c), lit = !!(on && _pb.mods && _pb.mods[on].length), cost = _pbCost(f, c), arm = _pb.arm && _pb.arm.i === i, note = !c.ready ? (c.why || c.st || (c.done ? "ORDERED" : "")) : lit ? PHONE_BATTLE.words.lit : "";
     return '<button type="button" class="pb-t k-' + c.kind + (c.ready ? "" : " off") + (lit ? " lit" : "") + (arm ? " arm" : "") + (c.queued ? " q" : "") + '" data-i="' + i + '" style="--c:' + _pbEsc(c.col || "#8fe3ff") + '">' +
-        '<span class="pb-tg">' + _pbEsc(c.tag || c.kind) + '</span><b>' + _pbEsc(c.name || "") + '</b>' + (cost > 0 ? '<i>\u25c6' + cost + '</i>' : '<i class="free">FREE</i>') +
+        '<span class="pb-cf" data-card="' + i + '"></span><span class="pb-tg">' + _pbEsc(c.tag || c.kind) + '</span><b>' + _pbEsc(c.name || "") + '</b>' + (cost > 0 ? '<i>\u25c6' + cost + '</i>' : '<i class="free">FREE</i>') +
         (c.mods && c.mods.length ? '<u>+ ' + _pbEsc(c.mods.join(", ")) + '</u>' : "") + (c.queued ? '<em>#' + c.queued + '</em>' : "") + (note ? '<small>' + _pbEsc(note) + '</small>' : "") + '</button>';
 }
 function _pbPopHTML() {
@@ -52347,7 +52347,7 @@ function _pbPopHTML() {
         catch (e) {
             face = "";
         }
-        return '<div class="pb-sheet read">' + (face ? '<div class="pb-face">' + face + '</div>' : "") + '<h3>' + _pbEsc(P.c.name || P.c.tag) + '</h3><p class="pb-tg">' + _pbEsc(P.c.tag || "") + '</p><p>' + _pbEsc(P.c.fx || "") + '</p>' + (P.c.why ? '<p class="pb-why">' + _pbEsc(P.c.why) + '</p>' : "") + '</div>';
+        return '<div class="pb-sheet read">' + (face ? '<div class="pb-face">' + face + '</div>' : '<div class="pb-face" data-card-read="1"></div>') + '<h3>' + _pbEsc(P.c.name || P.c.tag) + '</h3><p class="pb-tg">' + _pbEsc(P.c.tag || "") + '</p><p>' + _pbEsc(P.c.fx || "") + '</p>' + (P.c.why ? '<p class="pb-why">' + _pbEsc(P.c.why) + '</p>' : "") + '</div>';
     }
     return "";
 }
@@ -52361,6 +52361,8 @@ function phoneBattleHTML() {
     S.forEach((q, i) => { const en = typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(q).length : 0, spent = typeof _cbSpent === "function" && _cbSpent(q); h += '<button type="button" class="pb-tab' + (q === f ? " on" : "") + (spent ? " spent" : "") + '" data-tab="' + i + '"><b>' + _pbEsc(_pbName(q)) + '</b><span>' + _cbHpShown(q.health) + '/' + _cbHpShown(q.maxHealth) + (en ? ' \u00b7 \u25c6' + en : "") + (spent ? " \u00b7 \u2713" : "") + '</span></button>'; });
     h += '</div><div class="pb-head"><b>' + (setup ? "YOUR SETUP CARDS" : f ? _pbEsc(_pbName(f)) + "'S CARDS" : "") + '</b><span>' + (typeof _cbInstLevel === "function" ? "YOUR INSTINCT " + _cbInstLevel() + " \u00b7 " : "") + W.energy + ' \u25c6' + _pbEnergy() + '</span></div><div class="pb-strip">';
     const L = f ? phoneBattleTiles(f) : [];
+    _pb.tileF = f;
+    _pb.tileL = L;
     L.forEach((c, i) => { h += _pbTileHTML(f, c, i); });
     if (!L.length)
         h += '<div class="pb-none">' + W.none + '</div>';
@@ -52422,6 +52424,32 @@ else if (_pbSquad().indexOf(u) >= 0) {
 }
 else
     return false; phoneBattleSync(); return true; }
+function phoneBattleCardFace(f, c) {
+    try {
+        if (!f || !c || typeof _cbCardHTML !== "function" || typeof _cfFace !== "function" || typeof document === "undefined" || !document.createElement)
+            return null;
+        const t = document.createElement("template");
+        t.innerHTML = _cbCardHTML(c);
+        const d = t.content && t.content.firstElementChild;
+        if (!d)
+            return null;
+        if (!d.querySelector(".cb-art") && /^(basic|move|ult)$/.test(c.kind)) {
+            const b = document.createElement("div");
+            b.innerHTML = cardBattleCards(f).filter(q => !q.hand && /^(basic|move)$/.test(q.kind)).map(_cbCardHTML).join("");
+            const a = b.querySelector(".cb-art");
+            if (a) {
+                d.insertBefore(a.cloneNode(true), d.firstChild);
+                d.classList.add("art");
+            }
+        }
+        if (!_cfFace(d, f))
+            return null;
+        return d.querySelector(".fc-card") || null;
+    }
+    catch (e) {
+        return null;
+    }
+}
 function _pbFill(ui) {
     if (!ui || !ui.querySelectorAll)
         return;
@@ -52446,6 +52474,21 @@ function _pbFill(ui) {
             }
         }
         catch (x) { }
+    }
+    for (const e of ui.querySelectorAll("[data-card]")) {
+        const c = _pb.tileL[+e.getAttribute("data-card")], fc = c ? phoneBattleCardFace(_pb.tileF, c) : null;
+        if (fc) {
+            e.appendChild(fc);
+            if (e.parentNode && e.parentNode.classList)
+                e.parentNode.classList.add("faced");
+        }
+    }
+    for (const e of ui.querySelectorAll("[data-card-read]")) {
+        const P = _pb.pop, fc = P && P.kind === "read" ? phoneBattleCardFace(_pbSel(), P.c) : null;
+        if (fc)
+            e.appendChild(fc);
+        else if (e.parentNode)
+            e.parentNode.removeChild(e);
     }
     for (const e of ui.querySelectorAll("[data-face]")) {
         try {
