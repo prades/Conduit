@@ -112,7 +112,7 @@ function _hsShake(h) {   // the picture knocked, and a flash over it, as it stop
     if (h.share >= 0.25 && document.body) { const f = document.createElement("div"); f.className = "mz-hit"; document.body.appendChild(f); setTimeout(() => f.remove(), 260); }
 }
 function battleHolds(now) {   // (js/game.js gameLoop, each refresh) true while the game stands still for the montage or for a blow
-    if (typeof cardPlayNext === "function" && cardPlayNext()) return cardPlayHolds(); if (_mz) return !_mz.over; if (!_hs) return false; if (_cb.phase !== "on") { _hs = null; return false; }
+    if (typeof cardPlayNext === "function" && cardPlayNext()) return cardPlayHolds(); if (_mz) return !_mz.over; if (typeof teamworkHolds === "function" && teamworkHolds(now)) return true; if (!_hs) return false; if (_cb.phase !== "on") { _hs = null; return false; }
     if (!_hs.t0) { if (_cbF() < _hs.at) return false; _hs.t0 = now; _hsShake(_hs); } if (now - _hs.t0 < _hs.ms) return true; _hs = null; return false;
 }
 

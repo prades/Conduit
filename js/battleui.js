@@ -489,7 +489,7 @@ function uniHandPlace(el, S, B) {   // B: { x0, x1, W, H, sc, D, peek }: the car
     const rowsS = Math.max(0.5, Math.min(B.sc, tall / (F.h * (1 + sink * V.back)), fit(B.x1 - B.x0, Math.max(front.length, 5)))), rowsTop = foot - F.h * rowsS * (1 + sink * V.back);
     const ks = Math.min(V.stack, B.sc * 0.6), sw = F.w * ks, x1 = side ? B.x1 - sw - V.gap : B.x1, av = x1 - B.x0, fs = side ? Math.max(0.5, Math.min(B.sc, fit(av, Math.max(front.length, 5)))) : rowsS;
     const put = (c, i, x, ft, s, z) => { const low = !!B.D && !_cfKeep(c, B.D), up = !low && !!_cf.up && c._cfKey === _cf.up, k = up ? Math.max(s, B.sc) * F.up : s, mx = up ? Math.max(F.w * k / 2 + 8, Math.min(x, B.W - F.w * k / 2 - 8)) : x, f = low ? B.H - B.peek + F.h * k : up ? B.H - F.raise : ft;
-        c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(f - F.h) + "px) scale(" + k.toFixed(3) + ")"; c.style.zIndex = String(up ? 60 : z + i); c.classList.toggle("cf-up", up); c._unMx = mx; };
+        c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(f - F.h) + "px) scale(" + k.toFixed(3) + ")"; c.style.zIndex = String(up ? 60 : z + i); c.classList.toggle("cf-up", up); c._unMx = mx; c._unK = k; };
     const row = (L, s, ft, z) => { const w = F.w * s, n = L.length, st = n > 1 ? Math.min(w + 8, (av - w) / (n - 1)) : 0; L.forEach((c, i) => { c.classList.remove("cf-stk"); put(c, i, B.x0 + w / 2 + i * st, ft, s, z); }); };
     if (side) { const n = rest.length, h = F.h * ks, st = n > 1 ? Math.max(0, Math.min(V.step, (Math.min(B.H * V.room, cap - V.top) - h) / (n - 1))) : 0; row(front, fs, foot, 20); rest.forEach((c, i) => { c.classList.add("cf-stk"); put(c, i, B.x1 - sw / 2, foot - (n - 1 - i) * st, ks, 30); });
         _uniViewTag(el, "stk", !B.D, B.x1 - sw, foot - h - (n - 1) * st - V.top, sw, (rest === S.deck ? "YOUR DECK " : "ITS CARDS ") + n, rest === S.deck ? "Open your deck's cards" : "Open its own cards"); }
@@ -863,6 +863,7 @@ function uniSync() {
     try { _uniGuess(); } catch (e) { /* what your attacks would take off them */ }
     try { _uniOrder(); } catch (e) { /* the round's order */ }
     try { _uniCombo(); } catch (e) { /* the combos there are to make */ }
+    try { if (typeof teamworkSeen === "function") teamworkSeen(); } catch (e) { /* a company's cards together (js/teamworkseen.js) */ }
     try { if (typeof elSeenSync === "function") elSeenSync(); } catch (e) { /* how each element earns (js/elementseen.js) */ }
     try { if (typeof cardFillSync === "function") cardFillSync(); } catch (e) { /* a card that grows, its picture filling (js/cardfill.js) */ }
     try { if (typeof energyPaySync === "function") energyPaySync(); } catch (e) { /* energy earned, seen coming in (js/energypay.js) */ }

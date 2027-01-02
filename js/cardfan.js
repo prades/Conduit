@@ -589,7 +589,7 @@ function _cfLayout() {
         const fo = c._cfKey === "flip" ? F.flipOff : null, mx = fo ? Math.min(cx + t * span + fo[0], W - F.right - F.w * s / 2 + 18) : cx + t * span;   // (THE SWITCH a little apart, upright at the middle card's height, kept on the screen, clear of the corner's buttons)
         const foot = low ? H - peek + F.h * s : up ? H - F.raise : fo ? H + F.sink : H + F.sink + (cr ? 0 : t * t * dropK), rot = up || fo || low || cr ? 0 : t * tiltK;   // (down: upright, its top F.peek above the bottom)
         c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(foot - F.h + (fo ? fo[1] : 0)) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
-        c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up); c._unMx = mx;
+        c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up); c._unMx = mx; c._unK = s;
     });
     if (UL && typeof uniHandBrackets === "function") uniHandBrackets(el, cs, cw, H + F.sink - F.h * sc, x0, !!D || !!SP);   // (the faint bracket over each set, js/battleui.js)
     if (typeof _tfBar === "function") _tfBar(el, H + F.sink - F.h * sc - TARGET_FIRST.over - TARGET_FIRST.bar, cx - (last * span + cw) / 2, cx + (last * span + cw) / 2);   // (PICK THE ENEMY FIRST: whose attacks, BACK, NEXT)
