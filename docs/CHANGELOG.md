@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Build `2027-01-02t` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02r`; not on main, 2027-01-02) · THE CARRIERS SEND OUT TWO
+- **The owner:** "Yes, have the Carriers send out two creatures" (from their first fight; the novice's play test, `HOTFIX-SCHEDULE.md` §3).
+- **Toasty (after the tutorial), the Core, Toxic, Electric and Flux Carriers** send a Brawler and a Mage at their first stage, where they sent the Brawler alone. The Ice Carrier always sent two. The tutorial's matches, the levels, decks, shards and prizes are as they were.
+- **Measured** over 200 fights each way: 3.2 rounds a fight before, 6.9 now; none lost. `FACILITY-CIRCUIT.md` §2.12.
+
 ### Build `2027-01-02r` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02q`; to main on the owner's "Sure", 2027-01-02) · DAMAGE NUMBERS BEFORE YOU PICK AN ATTACK, and battles that opened broken
 - **The owner:** "Show damage numbers before I pick an attack" (the play test's F20 and F40, `HOTFIX-SCHEDULE.md`).
 - **On the cards:** each attack card of the creature you picked says about how much it would take, with its energy and the cards on it as they are; of the enemy you picked, KNOCKOUT when it would finish it; else from the least to the most of the enemies it reaches (3–5). No number on an attack that does no damage.

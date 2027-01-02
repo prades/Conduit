@@ -1029,10 +1029,13 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 
 | Stage | Forms sent out | Level | Deck | A win's shards |
 |---|---|---|---|---|
-| 1 | 1 (the Brawler) | 4 | 10 energy, 4 tactic cards | ◆10 |
+| 1 | 2 (the Brawler, the Mage) since 2027-01-02; 1 (the Brawler) before | 4 | 10 energy, 4 tactic cards | ◆10 |
 | 2 | 2 (the Brawler, the Mage) | 6 | 10 energy, 6 tactic cards | ◆20 |
 | 3 | 2 (the Brawler, the Mage) | 8 | 10 energy, 8 tactic cards | ◆30 |
 | 4 | 3 (the Brawler, the Mage, the Technician) | 10 | 10 energy, 10 tactic cards | ◆40 |
+
+**TWO FROM THE FIRST FIGHT (the owner, 2027-01-02: "Yes, have the Carriers send out two creatures"; build `2027-01-02t`; implemented).** The novice's play test met four robots in a row that sent one creature against his three, and plain punching beat every clever play (`HOTFIX-SCHEDULE.md` §3). Since then the four send their Brawler and their Mage at stage 1 (`CIRCUIT.arena.forms` 2, 2, 2, 3; it was 1, 2, 2, 3), and so does Toasty once the tutorial is over (`grow` 2, 2, 2, 3); the Ice Carrier always sent two. Levels, decks, shards and prizes as they were; the tutorial's two egg matches too. Two creatures beaten pay XP each, so a first win teaches about twice what it did.
+- **Measured** (whole battles played out by a plain set of rules, your three at level 8 with the starter's three 88 cards, 200 fights each way): one creature, 3.2 rounds, every fight won with 94% of the squad's health left; two, 6.9 rounds, 96% won with 87% left, none lost (4% not over after 16 rounds). Your three at level 5: 7.5 rounds, 98% won, none lost (150 fights). A plain player's numbers, not a person's.
 
 **Each robot** (every element has three forms of its own, one of each class, so none is repeated or filled in; electric has two Brawlers, of which the ELECTRO SKINK is used):
 
@@ -1051,7 +1054,7 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 - **CHANNELER (electric):** it puts no card on a hit for two rounds (its energy gathers on its forms), then every card it can pay for on each third round, its surge; each form goes for the strongest of yours not stunned (the highest level, then the most health); its forms' own hits stun. *Not built:* Secondaries and an Ultimate in the surge (stage R4); JOLT (a GLITCH takes on no follower).
 - **TRICKSTER (flux):** each form goes for the one of yours farthest from its nearest ally; VOID PULL is a form's turn on that one when it is within 4 hexes and out of its reach (pulled 2 hexes, BLINDED a turn); HEAVY BLOW and BREAKTHROUGH push it further, CHARGE pays off after its own walk. *Not built:* slipping away when hurt (SMOKE STEP), SWAP, PHASE SWAP, BAIT.
 
-**The agent's, provisional, for the owner** (`OPEN-QUESTIONS.md`, "The arena's robots"): every deck, card by card; the names; the sixteen lines; the levels 4, 6, 8, 10 and the forms 1, 2, 2, 3; which form of an element and their order; the roaming's pace, pauses and stretches; the rules of each style; whether the older Carriers and Brak get stages and shards too; the robots' look (all are the Carrier in a colour, until the owner's designs).
+**The agent's, provisional, for the owner** (`OPEN-QUESTIONS.md`, "The arena's robots"): every deck, card by card; the names; the sixteen lines; the levels 4, 6, 8, 10 and the forms 1, 2, 2, 3 (2, 2, 2, 3 since 2027-01-02, two at the first stage the owner's); which form of an element and their order; the roaming's pace, pauses and stretches; the rules of each style; whether the older Carriers and Brak get stages and shards too; the robots' look (all are the Carrier in a colour, until the owner's designs).
 
 ### 2.13 The robots' rewards, and stages for every robot (the owner, 2026-12-18; **Implemented**, not stamped: over `2026-11-17lb`)
 **The owner's words:** "So, no, I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type and say something like, encourage you to try out my element sometime. Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type. Tactic cards, modify cards. And then 3. No, I'd like to just play them first. I'll play them tonight." **By question boxes:** eggs, **"No Carrier, tutorial kept"**; the energy card, **"Every win"**; the higher rewards, **"Stages 3 and 4 only"**; the older robots, **"Each on its own"**. The decks are not vetted now: the owner plays first.

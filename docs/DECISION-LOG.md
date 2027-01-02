@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-02 — The Carriers send out two creatures from their first fight
+- **Decision (the owner):** "Yes, have the Carriers send out two creatures", of the novice's play test: one against three, plain punching beat every clever play.
+- **Replaces** one creature at the first stage (the agent's ladder of 2026-12-18). The tutorial's two matches stay.
+- `FACILITY-CIRCUIT.md` §2.12; build `2027-01-02t`.
+
 ### 2027-01-02 — Damage numbers on the attack cards, before one is picked
 - **Decision (the owner):** "Show damage numbers before I pick an attack". Until then the guess was only the blinking part of the enemy's health bar, shown after the attack was told (the owner, 2026-12-29: "Easy to read with no math"); that stays, with its number beside it.
 - **The agent's, provisional:** where the number stands, a range when enemies differ, KNOCKOUT and KO.

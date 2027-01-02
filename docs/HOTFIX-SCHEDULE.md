@@ -59,7 +59,7 @@ Nothing was changed for these. The ones the agent would do first are on top.
 | F47 | The small print lets him evolve all three at once, before the story asks for one | Allowed on purpose since 2026-12-20. Leave it? |
 | F63 | LEVEL 10, MAX LEVEL, after three fights | The tutorial's fights pay that much. Slower? |
 | F16, F11 | The close camera after a round shows two creatures and no board; the walls' flat black tops | A look: as it is, or changed? |
-| The Carriers, one against three | After battle 2 four robots in a row sent ONE creature against his three; plain punching beat every scheme, and his clever plays were never needed. Battle 8 (two against three, and she tells you her plan) was the best fight | Should the Carriers bring two at their first stage? Should more robots say their plan first? |
+| The Carriers, one against three | After battle 2 four robots in a row sent ONE creature against his three; plain punching beat every scheme | **Decided 2027-01-02** ("Yes, have the Carriers send out two creatures"): two from the first fight, build `2027-01-02t` (`FACILITY-CIRCUIT.md` §2.12). Still open: should more robots say their plan first, as the dancer does? |
 | F42 | A creature nobody can hit, four rounds running (mended in the lessons only) | A limit in every battle? |
 | F77, F62 | A win pays 10 shards; a card costs 90 to 250, a recruit 200; the shop buys at 5 what it sells at 90 | Is the pace right? |
 | F82, F20 | "WEAK!" read as a feeble hit, when it is a strong one on a weak spot | Another word, like STRONG HIT? |
