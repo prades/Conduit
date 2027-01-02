@@ -1976,6 +1976,6 @@ The word to build the nine moves and the eight new cards, and the open points th
 - Is it smooth on the owner's iPad: the living scene, the live picture and the robot at once?
 
 ## More SETUP cards (2027-01-01, build `2027-01-01ad`; `INSTINCT-BATTLES.md` §9.54)
-0. **HAIR TRIGGER, LATE BLOOM and PACE TRADE for the robots?** They are the player's only (the owner, 2026-12-22). Played by a robot in SETUP they would show you who of its acts first, or last and harder, before you plan. Built, and in no deck. Measured in the decks of the Fire Carrier, OUT OF OFFICE and the Flux Carrier, about 125 battles each way: you win 49% (42% without), 31% (34%), 49% (48%).
+0. ~~HAIR TRIGGER, LATE BLOOM and PACE TRADE for the robots?~~ **Answered 2027-01-01: "Let the robots use them"** (build `2027-01-01af`).
 1. **STALK, SMOKE STEP and BAIT for the robots:** SMOKE STEP would hide one of theirs from you unless you stand beside it, and BAIT would make one of yours go for theirs. Do you want either done to you?
 2. **The eight open no SETUP for you by themselves** (they wait until a card has been played in it), while a robot's may. To see in play.

@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-01
 
+### Build `2027-01-01af` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01ad`; not on main) · THE ROBOTS USE HAIR TRIGGER, LATE BLOOM AND PACE TRADE
+- **The owner:** "Let the robots use them".
+- **Three robots play one each in SETUP**, before you plan: the Fire Carrier HAIR TRIGGER (one of its forms acts first), OUT OF OFFICE LATE BLOOM (one acts last and hits 50% harder), the Flux Carrier PACE TRADE (two of its forms swap places in the order). From each one's second stage, one card for one, every deck the size it was; in the plainer decks they play until the tournament, from the arena's stage 2 (Flux) or 3.
+- **OUT OF OFFICE** has a line for hers (the agent's words, provisional).
+- **The other sixteen drawback cards** stay the player's only.
+- Measured in those decks at the last stage, about 125 simulated battles each way, the same seeds: you win 49% against the Fire Carrier (42% without the card), 31% against OUT OF OFFICE (34%), 49% against the Flux Carrier (48%): each within chance's reach.
+- **Files:** `js/circuitcards.js`, `js/circuittalk.js`; `tests/arenabots.js`, `tests/blossom.js`, `tests/cardbattle.js`, `tests/deck88.js`. `INSTINCT-BATTLES.md` §9.54, `FACILITY-CIRCUIT.md` §2.13 and §4, `PROS-CONS-CARDS.md`.
+- **Verified:** `arenabots`, `circuittalk`, `deck88`; the full run on this build was still going when this was written. **Not verified:** played by hand or on an iPad.
+
 ### Build `2027-01-01ad` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-01ac`; to main on the owner's "Yes", 2027-01-01) · MORE CARDS FOR SETUP, AND TOXIC'S JOB
 - **The owner:** offered more SETUP cards and TOXIC's job at one card: "Yeah, more set of cards sounds good".
 - **OVERCLOCK and PACE TRADE in SETUP** (or kept for the planning): with the six below, all eight the owner picked. PACE TRADE needs no orders there.

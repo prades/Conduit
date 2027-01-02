@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-01 — The robots use HAIR TRIGGER, LATE BLOOM and PACE TRADE
+- **Decided:** the owner, told what the three do and how the robots would play them: "Let the robots use them". **Replaces in part** the drawback cards being the player's only (2026-12-22): the other sixteen still are.
+- **The agent's, provisional:** whose deck holds which, and when it plays it.
+- **Status:** implemented in build `2027-01-01af`, not on main. `INSTINCT-BATTLES.md` §9.54, `PROS-CONS-CARDS.md`.
+
 ### 2027-01-01 — More cards for SETUP, and TOXIC earns for one card dumped
 - **Decided:** the owner, offered both: "Yeah, more set of cards sounds good". OVERCLOCK and PACE TRADE complete the eight the owner had picked for SETUP or the planning.
 - **Why:** SETUP is where "you can see which opponents to look out for"; two cards dumped in one round almost never happened, for you or a robot.

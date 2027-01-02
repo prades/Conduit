@@ -119,7 +119,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
     });
     check('BLOSSOM cards are in one robot\'s deck, OUT OF OFFICE\'s; the ones whose RECYCLE is picked or whose heal waits are in none (docs/FACILITY-CIRCUIT.md §4: the gap written there)', () => {
         const who = re => J(`Object.keys(CIRCUIT_DECKS).filter(k => JSON.stringify(CIRCUIT_DECKS[k]).match(/"(${re})"/))`).join();
-        same(who('mend|cleanse|restore|bloom_burst'), 'outofoffice', 'hers'); same(who('second_spring|early_bloom|late_bloom'), '', 'the gap'); });
+        same(who('mend|cleanse|restore|bloom_burst|late_bloom'), 'outofoffice', 'hers'); same(who('second_spring|early_bloom'), '', 'the gap'); });
 
     group('ON THE SCREEN (a real browser)');
     for (const size of ['1180,820', '1024,768']) {

@@ -13,7 +13,9 @@ He then answered the build spec's open calls and said "Just write them."
 
 ## The rules that hold for the whole set
 
-- **Player pools only.** None of the 19 is in a robot deck (`CIRCUIT_DECKS`,
+- **Player pools only, but for three.** Since 2027-01-01 (the owner: "Let the robots use them"; build
+  `2027-01-01af`) the robots have HAIR TRIGGER (Fire Carrier), LATE BLOOM (OUT OF OFFICE) and PACE TRADE (Flux
+  Carrier), played in SETUP. None of the other 16 is in a robot deck (`CIRCUIT_DECKS`,
   `js/circuitcards.js`). The both-sides hooks still read robot forms: the three
   RESONANCE cards' caps, damage and accuracy, the energy boost, and the rolls.
   The robots'-side account is in `FACILITY-CIRCUIT.md` §4.
