@@ -58591,11 +58591,12 @@ function battleStageLook(x, y) {
     const bowl = !!(F && room && (F.ramps || []).some(r => r.zone && r.zone.bowl && (r.rooms || []).includes(room)));
     const beach = typeof snareBeach === "function" && snareBeach();
     const under = !beach && !!room && room.slice(0, 3) === "sd_";
-    return { key: [room, kind, st.fa, st.fb, colour || "", bowl ? "bowl" : ""].join("|") + (under ? "|under" : beach ? "|beach" : ""), room, area: ar ? ar.id : null, label: label || null, kind, fa: st.fa, fb: st.fb, colour: under ? BATTLE_STAGE.under : beach ? BATTLE_STAGE.sand : colour, bowl, under, beach };
+    const place = bowl && typeof tourneyScene === "function" ? tourneyScene() : null;
+    return { key: [room, kind, st.fa, st.fb, colour || "", bowl ? "bowl" : ""].join("|") + (under ? "|under" : beach ? "|beach" : "") + (place ? "|" + place : ""), room, place, area: ar ? ar.id : null, label: label || null, kind, fa: st.fa, fb: st.fb, colour: under ? BATTLE_STAGE.under : beach ? BATTLE_STAGE.sand : colour, bowl, under, beach };
 }
 function battleStageFurniture(look, turn) {
     const H = battleStageHexes(), F = _fp && _fp.F, R = F && F.byId ? F.byId.get(BATTLE_STAGE.room) : null;
-    if (!H || !R || !look || !look.room || look.under || look.beach)
+    if (!H || !R || !look || !look.room || look.under || look.beach || look.place)
         return [];
     if (look.area)
         _bsArea(look.room, NaN, NaN);
@@ -58685,7 +58686,7 @@ function battleStageFurniture(look, turn) {
     return out;
 }
 function battleStageLift(x, y) {
-    if (!_bs.back || !_bs.look || !_bs.look.bowl || !_bs.hex)
+    if (!_bs.back || !_bs.look || !_bs.look.bowl || _bs.look.place || !_bs.hex)
         return 0;
     const c = _bs.hex.centre, B = BATTLE_STAGE.bowl, d = Math.hypot(x - c[0], y - c[1]);
     if (d < B.court - 0.05 || d > 12)
@@ -58801,7 +58802,7 @@ function battleStageView() {
     if (!_bs.back || !_bs.look)
         return null;
     const H = battleStageHexes();
-    return { stamp: _bs.stamp, look: _bs.look, furniture: _bs.furn, centre: H ? H.centre : null, cells: H ? H.cells : null, room: BATTLE_STAGE.room, bowl: _bs.look.bowl ? BATTLE_STAGE.bowl : null, under: _bs.look.under ? { away: _bs.away || 0 } : null, beach: _bs.look.beach ? { away: _bs.away || 0 } : null };
+    return { stamp: _bs.stamp, look: _bs.look, furniture: _bs.furn, centre: H ? H.centre : null, cells: H ? H.cells : null, room: BATTLE_STAGE.room, bowl: _bs.look.bowl && !_bs.look.place ? BATTLE_STAGE.bowl : null, place: _bs.look.place ? { id: _bs.look.place, away: _bs.away || 0 } : null, under: _bs.look.under ? { away: _bs.away || 0 } : null, beach: _bs.look.beach ? { away: _bs.away || 0 } : null };
 }
 function battleStageUnder() { return !!(_bs.back && _bs.look && _bs.look.under); }
 function battleStageWatch() { const T = typeof _cb !== "undefined" ? _cb.turn : null, a = T ? (T.who === "act" ? T.f : T.who === "foe" ? T.a : null) : null, G = typeof _cb !== "undefined" ? _cb.big : null; return { actor: a && Number.isFinite(a.x) ? a : null, hot: !!G && G.until > _bsF() }; }
@@ -92107,6 +92108,7 @@ function tourneySponsorCard(R) {
     R.tc.hand.push(id);
     return id;
 }
+function tourneyScene() { const A = TOURNEY.places && typeof _ci !== "undefined" ? _ci.active : null, i = A && A.r ? TOURNEY_IDS.indexOf(A.r.id) : -1; return i < 0 ? null : TOURNEY.places === true ? ["asteroid", "beach", "barley"][i] : TOURNEY.places; }
 function tourneyTile(I) {
     const R = typeof _cb !== "undefined" ? _cb.rob : null;
     if (!R || !I || I.id !== R.id)

@@ -266,6 +266,9 @@ function tourneySponsorCard(R) {   // and, its draw made, one card of its sponso
     if (!R || R.id !== "promo" || !R.sponCards || R.sponCard === _cb.round) return null; R.sponCard = _cb.round; if (R.tc.hand.some(c => R.sponCards.indexOf(c) >= 0) || _cbHandRoom(R) < 1) return null; const P = _cbPileSync(R), i = R.tc.pool.findIndex(c => R.sponCards.indexOf(c) >= 0); if (i < 0) return null;
     const id = R.tc.pool.splice(i, 1)[0]; let n = -1; for (let j = 0; j < P.length; j++) if (P[j] === "t" && ++n === i) { P.splice(j, 1); break; } R.tc.hand.push(id); return id;
 }
+// THE PLACE THE ARENA HAS TURNED INTO for the match on now (the owner, 2027-01-02: TOASTY on a floating asteroid, BLAZE on a beach at dusk, PROMO in a field of barley; "only a look"): view3d/arenaplaces.js, js/battlestage.js
+// (places: true, each its own; a place's name, that one whoever you fight, to look at it; NOT SWITCHED ON till the change between them is built)
+function tourneyScene() { const A = TOURNEY.places && typeof _ci !== "undefined" ? _ci.active : null, i = A && A.r ? TOURNEY_IDS.indexOf(A.r.id) : -1; return i < 0 ? null : TOURNEY.places === true ? ["asteroid", "beach", "barley"][i] : TOURNEY.places; }
 // what the battle's screen says of it on the robot's tile (js/battleui.js): { text, col, logos, now }, or null
 function tourneyTile(I) {
     const R = typeof _cb !== "undefined" ? _cb.rob : null; if (!R || !I || I.id !== R.id) return null;

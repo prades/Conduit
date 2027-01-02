@@ -78,7 +78,7 @@
 | 3.3 | **The final: PROMO,** the Beginner champion, a bored, sold-out, store-brand little robot that plays for a new sponsor every two rounds | **Built** (`2027-01-02t`, on its branch; `FACILITY-CIRCUIT.md` §0): the fight; not its prizes, nor its place outside the Card Shop |
 | 3.4 | **You win the Beginner.** From that night the robots stop using DOUBLE EIGHT's cheap cards and play their own | Their two decks are **Built**; that this win is the moment, **Decided** (2027-01-01); built with the tournament, S2: until then they come off as today, after the four are beaten three times each |
 
-**Lose a match:** you start over from match 1 (**Decided**, 2027-01-02; the agent's idea was that match again). **Where:** the arena, turned by its lamps into a floating asteroid, a beach at dusk and a stadium (**Decided**, not built: today it is the arena as it is; `FACILITY-CIRCUIT.md` §0, THE BEGINNER TOURNAMENT).
+**Lose a match:** you start over from match 1 (**Decided**, 2027-01-02; the agent's idea was that match again). **Where:** the arena, turned by its lamps into a floating asteroid, a beach at dusk and a field of barley (the barley in place of a stadium, the owner, 2027-01-02; **Decided**, drawn and not switched on: today it is the arena as it is; `FACILITY-CIRCUIT.md` §0, THE BEGINNER TOURNAMENT).
 
 ### CHAPTER 4 · THE LADDER *(downstairs, the league)*
 **You want:** the top of the league's ladder (**Decided**). The crowd grows with every rung (**Decided**).

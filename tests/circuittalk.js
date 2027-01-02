@@ -43,7 +43,7 @@ async function boot(q) {
     });
 
     group('IN A BATTLE WITH BRAK');
-    const B = J(`(function(){ const o = {}; const R = __go('brak'); if (!R) return { none: true }; R.inst.level = 4; __said.length = 0; o.waits = circuitTalkWaits(); for (let q = 0; q < 6 && cardBattleActive(); q++) __round(); o.said = __said.slice(); o.holds = circuitTalkHolds();
+    const B = J(`(function(){ const o = {}; const R = __go('brak'); if (!R) return { none: true }; R.inst.level = 4; __said.length = 0; o.waits = circuitTalkWaits(); for (let q = 0; (q < 6 || (q < 16 && !__said.some(s => /move:save/.test(s)))) && cardBattleActive(); q++) __round(); /* (six rounds, and on till he has saved up for his Ultimate once: by the luck of the draw he had not in 1 battle of 135, and the line is said only when he does) */ o.said = __said.slice(); o.holds = circuitTalkHolds();
         const full = o.said.filter(s => /^FULL /.test(s)), keys = full.map(s => s.slice(5).split(' | ')[0]); o.first = keys[0]; o.dup = keys.filter((k, i) => keys.indexOf(k) !== i).join(); o.cards = keys.filter(k => /^card:/.test(k)).length; o.shorts = o.said.filter(s => /^short card:/.test(s)).length;
         o.inst = o.said.find(s => /^FULL inst \\|/.test(s)) || ''; o.instShort = o.said.find(s => /^short inst \\|/.test(s)) || ''; o.unfilled = o.said.filter(s => /\\{\\w+\\}/.test(s)).join(' // '); o.save = o.said.find(s => /move:save/.test(s)) || ''; o.prey = o.said.find(s => /move:prey/.test(s)) || '';
         return o; })()`);
