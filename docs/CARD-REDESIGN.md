@@ -176,7 +176,7 @@ The companies' effects and challenges (§5) first, the owner's pick; then the ca
 | HONEYBANE | 47% | 45% | 106 | 131 |
 | ELSEWHERE | 46% | 49% | 121 | 74 |
 | NEWPEAK | 35% | 43% | 130 | 89 |
-| DOUBLE EIGHT | 63% | 59% | 0 | 158 |
+| DOUBLE EIGHT | 61% | 59% | 0 | 158 |
 
 Every difference is within chance, MOTHERWALL's and KELVIN+CROSS's small losses too (the practice player does not plan round its own wall). So no company's bonuses decide a battle by themselves, and no number was changed after it. MOREWATT!'s cards were already the strongest to play this way.
 
