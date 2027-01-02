@@ -1,0 +1,17 @@
+// THE NO REFUNDS RACCOON, ROUND 3 (after the second judging, 2027-01-02). node look3.js <out>
+const G=require('./rig2.js'),{chromium,fs,manF,manT,brush,drip,grime,wear}=G,OUT=process.argv[2];fs.mkdirSync(OUT,{recursive:true});
+const halfP=(W,H,pitch,ang,col,rad)=>{let o='';const ca=Math.cos(ang),sa=Math.sin(ang);for(let v=-80;v<80;v++)for(let u=-80;u<80;u++){const x=W/2+(u*ca-v*sa)*pitch,y=H/2+(u*sa+v*ca)*pitch;if(x<-20||x>W+20||y<-20||y>H+20)continue;const q=rad(x,y);if(q>.06)o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(q*pitch*.74).toFixed(1)}"/>`;}return `<g fill="${col}">${o}</g>`;};
+// the background after the judging: two colours dark to hot, the dots in one corner only, one dry-brush slash, black speed lines that taper
+const panel=(W,H,c,acc,tf,body,n,name)=>{G.resetId();let q=7+n*13;const R=()=>(q=q*16807%2147483647)/2147483647;
+ const corner=(x,y)=>Math.min(.92,Math.max(0,1.3-Math.hypot((x-W)/(W*.9),(y-H)/(H*.9))*1.3)),glow=(x,y)=>{const d=Math.hypot((x-W*.46)/(W*.52),(y-H*.44)/(H*.5));return d<.8?Math.min(.8,(.8-d)*1.5):0;};
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${grime}<linearGradient id="hot" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#hot)"/>`
+ +halfP(W,H,20,.5,c[3],glow)+halfP(W,H,24,.5,c[2],corner)
+ +Array.from({length:16},()=>{const y=R()*H,l=W*(.3+R()*.6),x=R()*W*.5-60,w=3+R()*9;return `<path d="M${x} ${y-w}L${x+l} ${y-l*.16}L${x} ${y+w}Z" fill="#0c0612" opacity=".85"/>`;}).join('')
+ +`<g transform="translate(0 ${H*.56}) scale(${W/1600}) rotate(-6)">${brush([[20,200],[400,110],[900,170],[1580,60]],210,'#0c0612',5+n)}</g>`+drip(W-90,0,120,7,'#0c0612')
+ +`<g style="filter:drop-shadow(8px 7px 0 ${acc})"><g filter="url(#rough)"><g transform="${tf}">${body}</g></g></g>`+wear.replace(/width="1600" height="900"/g,`width="${W}" height="${H}"`)
+ +`<g transform="translate(30 ${H-40}) skewX(-12)" font-family="Dela" font-size="78" letter-spacing="-2"><text fill="#14091c" stroke="#14091c" stroke-width="14" stroke-linejoin="round" transform="translate(5 6)">${name}</text><text fill="#14091c" stroke="#14091c" stroke-width="10" stroke-linejoin="round">${name}</text><text fill="#ffc93a">${name}</text></g><rect x="4" y="4" width="${W-8}" height="${H-8}" fill="none" stroke="#14091c" stroke-width="8"/></svg>`;};
+const O=['#c9302a','#ffa21e','#2a0a1c','#ffd24a'],T=['#10606e','#2fd6c4','#061a28','#9ff3e0'],P=['#74187a','#ff4f9e','#1c0724','#ffb0d8'];
+const SH=[[1,'HIS LOOK',1000,900,O,'#e0184e','translate(-60 10) rotate(8 520 560) scale(.88)',()=>manT({pick:0,sh:0})],[2,'FRONT',800,900,T,'#f7a82a','translate(-120 20) rotate(-5 520 560) scale(.88)',()=>manF({pick:0,sh:0})],[3,'SHADES DOWN',800,900,P,'#17b6c9','translate(-160 10) rotate(7 520 560) scale(.88)',()=>manT({pick:-6,sh:1})]];
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1000,height:900},deviceScaleFactor:1.5});const f=fs.readFileSync('/home/user/Conduit/fonts/makers/dela-gothic-one.woff2').toString('base64');
+ for(const [n,name,W,H,c,acc,tf,fn] of SH){await p.setViewportSize({width:W,height:H});await p.setContent(`<style>@font-face{font-family:Dela;src:url(data:font/woff2;base64,${f})}body{margin:0;background:#14091c}</style>`+panel(W,H,c,acc,tf,fn(),n,name));await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(150);await p.screenshot({path:`${OUT}/${n}.png`});}
+ await b.close();})();
