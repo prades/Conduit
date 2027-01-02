@@ -49,7 +49,9 @@ Neither can be played. Nothing of the old phone layout is to be kept by default 
 
 ## 6. Not decided, not built
 
-- **The battle screen upright** (next): today it is the iPad's, its plates over one another and its hand off the edge. To be arranged so a part comes up on a tap and hides the rest. The old GUARD and STUN buttons still show in it.
+- **The battle screen upright** (next): today it is the iPad's, its plates over one another and its hand off the edge. The old GUARD and STUN buttons still show in it.
+  - **Proposed (the agent's sketch, shown to the owner 2027-01-02, not approved):** `../design/phone/stage2/battle-sketch.png`. (1) The battlefield on top; your three creatures in a row under it; one row of small buttons (YOU with your deck and bank, LOG, END TURN) and the enemy as one button at the top; your hand at the bottom. (2) A creature tapped: its own cards come up big with its health, energy and status, and hide the hand and the other creatures; the battlefield stays in view to pick a target. (3) The enemy, YOU or LOG tapped: the full details come up over the screen and hide the rest.
+  - **What it takes:** the battle screen places its parts by the window's size in code (`js/battleui.js`, `js/cardfan.js` `_cfLayout`, `uniHandBounds`), so it is an arrangement of its own in that code, behind the phone's switch, not a restyle.
 - **A new player's picks** (a starter deck and first followers): until then a phone's new game has no squad; the tests and the pictures use `?tutorial=skip`.
 - **The four sheets' phone arrangement.** A way to SETTINGS. SNARE.
 - **Opening the gate** (the owner's word).
