@@ -51979,9 +51979,9 @@ if (phoneOn() && typeof setInterval === "function")
     _ph.timer = setInterval(phoneSync, PHONE.sync);
 ;
 /* js/phonebattle.js */
-const PHONE_BATTLE = { sync: 160, top: 50, field: 0.47, zoomMin: 0.5, hold: 380, pick: 46, say: 2600,
+const PHONE_BATTLE = { sync: 160, top: 112, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, hold: 380, pick: 46, say: 2600,
     words: { setup: "SETUP \u00b7 BEFORE YOUR TURN", yours: "YOUR TURN", play: "PLAYING", end: "END TURN", endSetup: "END SETUP", undo: "UNDO", run: "FORFEIT", lit: "CAN BE MODIFIED", foe: "TAP AN ENEMY", hex: "TAP A HEX", tile: "TAP A HEX OR AN ENEMY", again: "TAP IT AGAIN FOR DETAILS", just: "JUST", none: "NOTHING TO PLAY HERE", energy: "ENERGY AT HAND" } };
-const _pb = { el: null, up: false, sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
+const _pb = { el: null, up: false, orderSig: null, orderUs: [], sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
 function phoneBattleUp() { return typeof phoneOn === "function" && phoneOn() && typeof cardBattleActive === "function" && cardBattleActive(); }
 function phoneBattleOpen() { if (!phoneBattleUp() || typeof canvas === "undefined")
     return null; const W = canvas.width, H = canvas.height, r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.height ? H / r.height : 1; return [W * 0.04, Math.min(H * 0.1, PHONE_BATTLE.top * k) + H * 0.02, W * 0.96, H * PHONE_BATTLE.field]; }
@@ -52271,6 +52271,62 @@ function phoneBattleHTML() {
         h += '<div class="pb-none">' + W.none + '</div>';
     return h + '</div><div class="pb-foot"><button type="button" data-do="undo">' + W.undo + '</button><button type="button" data-do="run">' + W.run + '</button><button type="button" class="go" data-do="end">' + (setup ? W.endSetup : W.end) + '</button></div></div>' + (_pb.pop ? '<div class="pb-pop" data-x="1">' + _pbPopHTML() + '</div>' : "");
 }
+function phoneBattleOrder() { if (typeof cardBattleRoundOrder !== "function")
+    return []; const all = cardBattleRoundOrder().filter(s => !s.done || s.now), at = all.findIndex(s => s.now); return at > 0 ? all.slice(at) : all; }
+function _pbOrder() {
+    const el = _pb.el && _pb.el.querySelector ? _pb.el.querySelector(".pb-order") : null;
+    if (!el)
+        return;
+    const L = phoneBattleOrder(), play = typeof cardBattlePlaying === "function" && cardBattlePlaying(), now = L.length && L[0].now;
+    const sig = L.map(s => (s.u.uid || s.u.id || _pbName(s.u)) + ":" + (s.u.evolved || "") + s.side + (s.same ? "=" : ">")).join("") + (play ? "p" : "") + (now ? "n" : "") + "|" + _pbSquad().indexOf(_pb.sel) + "|" + _pbFoes().indexOf(_pb.aim);
+    if (sig === _pb.orderSig)
+        return;
+    _pb.orderSig = sig;
+    el.textContent = "";
+    _pb.orderUs = L.map(s => s.u);
+    L.forEach((s, i) => {
+        if (i) {
+            const a = document.createElement("b");
+            a.className = s.same ? "tie" : "to";
+            a.textContent = s.same ? "=" : "\u203a";
+            el.appendChild(a);
+        }
+        const c = document.createElement("button"), p = document.createElement("span");
+        c.type = "button";
+        c.className = "pb-o " + s.side + (i ? "" : " first") + (s.u === _pb.sel ? " sel" : "") + (s.u === _pb.aim ? " aim" : "");
+        c.setAttribute("data-o", String(i));
+        if (c.style && typeof c.style.setProperty === "function")
+            c.style.setProperty("--w", PHONE_BATTLE.order[Math.min(i, PHONE_BATTLE.order.length - 1)] + "px");
+        try {
+            if (typeof _fxFace === "function")
+                p.appendChild(_fxFace(s.u));
+        }
+        catch (e) { }
+        c.appendChild(p);
+        if (!i) {
+            const w = document.createElement("em");
+            w.textContent = now ? "NOW" : L[1] && L[1].same ? "TIED" : "FIRST";
+            c.appendChild(w);
+        }
+        el.appendChild(c);
+    });
+}
+function phoneBattleOrderTap(i) { const u = _pb.orderUs[i]; if (!u || _pb.pop)
+    return false; if (_pbFoes().indexOf(u) >= 0) {
+    if (_pb.aim === u)
+        _pb.pop = { kind: "foe", u };
+    else {
+        _pb.aim = u;
+        _pbSay(_pbName(u) + " \u00b7 " + PHONE_BATTLE.words.again);
+    }
+}
+else if (_pbSquad().indexOf(u) >= 0) {
+    _pb.sel = u;
+    _pb.arm = null;
+    _pb.key = "";
+}
+else
+    return false; phoneBattleSync(); return true; }
 function _pbBars() {
     _pb.raf = 0;
     if (!_pb.up || !_pb.el)
@@ -52317,11 +52373,15 @@ function _pbBars() {
 function _pbBarsGo() { if (!_pb.raf && _pb.up && typeof requestAnimationFrame === "function")
     _pb.raf = requestAnimationFrame(_pbBars); }
 function _pbClick(ev) {
-    const t = ev.target && ev.target.closest ? ev.target.closest("[data-i],[data-tab],[data-do],[data-mod],[data-x],[data-field]") : null;
+    const t = ev.target && ev.target.closest ? ev.target.closest("[data-i],[data-tab],[data-do],[data-mod],[data-x],[data-o],[data-field]") : null;
     if (!t)
         return;
     if (_pb.held) {
         _pb.held = false;
+        return;
+    }
+    if (t.hasAttribute("data-o")) {
+        phoneBattleOrderTap(+t.getAttribute("data-o"));
         return;
     }
     if (t.hasAttribute("data-mod")) {
@@ -52376,7 +52436,7 @@ function phoneBattleSync() {
             return;
         const d = document.createElement("div");
         d.id = "phoneBattle";
-        d.innerHTML = '<div class="pb-bars"></div><div class="pb-ui"></div>';
+        d.innerHTML = '<div class="pb-bars"></div><div class="pb-ui"></div><div class="pb-order"></div>';
         if (d.addEventListener) {
             d.addEventListener("click", _pbClick);
             d.addEventListener("pointerdown", _pbHoldStart);
@@ -52396,6 +52456,7 @@ function phoneBattleSync() {
         if (!up) {
             _pb.sel = _pb.aim = _pb.arm = _pb.pop = null;
             _pb.sig = _pb.key = "";
+            _pb.orderSig = null;
         }
         else if (typeof CARD_BATTLE !== "undefined")
             CARD_BATTLE.zoomMin = Math.min(CARD_BATTLE.zoomMin, PHONE_BATTLE.zoomMin);
@@ -52403,6 +52464,10 @@ function phoneBattleSync() {
     if (!up)
         return;
     _pbBarsGo();
+    try {
+        _pbOrder();
+    }
+    catch (e) { }
     const f = _pbSel(), T = _cb.turn, key = [_cb.round, T ? T.who : "", _cb.playing ? 1 : 0, _cb.orders ? _cb.orders.length : 0, _cb.acted ? _cb.acted.size : 0, _cb.tc && _cb.tc.hand ? _cb.tc.hand.join(",") : "", _pbEnergy(), _pbSquad().indexOf(f), _cb.tcPlaced ? _cb.tcPlaced.length : 0, _pbSetup() ? 1 : 0].join("|");
     if (key !== _pb.key) {
         _pb.key = key;

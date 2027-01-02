@@ -7,6 +7,10 @@
 // WHAT IT IS: a screen of its own over the battle, only on the phone layout (js/phone.js phoneOn). The iPad's battle screen is hidden there and untouched everywhere else. It changes no rule:
 // every order goes through the game's own calls (cardBattlePlay, cardBattleModify, cardBattleTeam, cardBattleEndTurn, cardBattleUndo, cardBattleRun), so a battle on a phone is the same battle.
 //   THE TOP        the phase: SETUP · BEFORE YOUR TURN, or YOUR TURN with the round and how many are still to play, or the round playing out.
+//   THE ORDER      under it (the owner, 2027-01-02, of the first slice: "I need to turn order present. I need to have those little icons of the creatures and when they go."): the round's
+//                  order as a line of the creatures' little pictures, both sides, the first to go first and biggest, an arrow to the next, two in a tie side by side with "="; yours ringed
+//                  gold and theirs red, as on the iPad's line (js/battleui.js _uniOrder, the same order: cardBattleRoundOrder). As the round plays out the one going is first, NOW under it,
+//                  and each one done leaves the line. A tap on a picture is a tap on that creature.
 //   THE FIELD      the battlefield, with a health bar on each creature at its tile (yours and theirs). A tap on an enemy aims at it; a tap on it again opens its pop-out (its health, energy and
 //                  statuses). A tap on one of yours picks it. With MOVE or an attack that wants a hex waiting, a tap on a hex gives it.
 //   YOUR CREATURES three tabs; the picked one's cards are the strip under them.
@@ -17,9 +21,9 @@
 // THE CAMERA: the field is framed in the top part of the screen (phoneBattleOpen, read by js/cardbattle.js _cbIdleOpen), and the battle may zoom out further on a phone (PHONE_BATTLE.zoomMin).
 // THE AGENT'S, PROVISIONAL: every word, size and timing here; a second tap for the pop-out; the question a lit attack asks. NOT BUILT YET: attaching energy by hand, the bank, the piles, the
 // dice, the log, a card's ways and the cards that ask for a pick (their own sheets are the iPad's), the page after the battle.
-const PHONE_BATTLE = { sync: 160, top: 50, field: 0.47, zoomMin: 0.5, hold: 380, pick: 46, say: 2600,
+const PHONE_BATTLE = { sync: 160, top: 112, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, hold: 380, pick: 46, say: 2600,
     words: { setup: "SETUP \u00b7 BEFORE YOUR TURN", yours: "YOUR TURN", play: "PLAYING", end: "END TURN", endSetup: "END SETUP", undo: "UNDO", run: "FORFEIT", lit: "CAN BE MODIFIED", foe: "TAP AN ENEMY", hex: "TAP A HEX", tile: "TAP A HEX OR AN ENEMY", again: "TAP IT AGAIN FOR DETAILS", just: "JUST", none: "NOTHING TO PLAY HERE", energy: "ENERGY AT HAND" } };
-const _pb = { el: null, up: false, sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
+const _pb = { el: null, up: false, orderSig: null, orderUs: [], sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
 function phoneBattleUp() { return typeof phoneOn === "function" && phoneOn() && typeof cardBattleActive === "function" && cardBattleActive(); }
 // the field's part of the screen, in canvas pixels [left, top, right, bottom]: what the battle's camera frames (js/cardbattle.js _cbIdleOpen)
 function phoneBattleOpen() { if (!phoneBattleUp() || typeof canvas === "undefined") return null; const W = canvas.width, H = canvas.height, r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.height ? H / r.height : 1; return [W * 0.04, Math.min(H * 0.1, PHONE_BATTLE.top * k) + H * 0.02, W * 0.96, H * PHONE_BATTLE.field]; }   /* (under the top's bar, never more than a tenth of the screen) */
@@ -122,6 +126,17 @@ function phoneBattleHTML() {
     const L = f ? phoneBattleTiles(f) : []; L.forEach((c, i) => { h += _pbTileHTML(f, c, i); }); if (!L.length) h += '<div class="pb-none">' + W.none + '</div>';
     return h + '</div><div class="pb-foot"><button type="button" data-do="undo">' + W.undo + '</button><button type="button" data-do="run">' + W.run + '</button><button type="button" class="go" data-do="end">' + (setup ? W.endSetup : W.end) + '</button></div></div>' + (_pb.pop ? '<div class="pb-pop" data-x="1">' + _pbPopHTML() + '</div>' : "");
 }
+// THE ORDER: the line of little pictures under the top (made as elements: a picture is the game's own, js/effectmarks.js _fxFace)
+function phoneBattleOrder() { if (typeof cardBattleRoundOrder !== "function") return []; const all = cardBattleRoundOrder().filter(s => !s.done || s.now), at = all.findIndex(s => s.now); return at > 0 ? all.slice(at) : all; }
+function _pbOrder() {
+    const el = _pb.el && _pb.el.querySelector ? _pb.el.querySelector(".pb-order") : null; if (!el) return; const L = phoneBattleOrder(), play = typeof cardBattlePlaying === "function" && cardBattlePlaying(), now = L.length && L[0].now;
+    const sig = L.map(s => (s.u.uid || s.u.id || _pbName(s.u)) + ":" + (s.u.evolved || "") + s.side + (s.same ? "=" : ">")).join("") + (play ? "p" : "") + (now ? "n" : "") + "|" + _pbSquad().indexOf(_pb.sel) + "|" + _pbFoes().indexOf(_pb.aim); if (sig === _pb.orderSig) return; _pb.orderSig = sig; el.textContent = ""; _pb.orderUs = L.map(s => s.u);
+    L.forEach((s, i) => { if (i) { const a = document.createElement("b"); a.className = s.same ? "tie" : "to"; a.textContent = s.same ? "=" : "\u203a"; el.appendChild(a); }
+        const c = document.createElement("button"), p = document.createElement("span"); c.type = "button"; c.className = "pb-o " + s.side + (i ? "" : " first") + (s.u === _pb.sel ? " sel" : "") + (s.u === _pb.aim ? " aim" : ""); c.setAttribute("data-o", String(i)); if (c.style && typeof c.style.setProperty === "function") c.style.setProperty("--w", PHONE_BATTLE.order[Math.min(i, PHONE_BATTLE.order.length - 1)] + "px");
+        try { if (typeof _fxFace === "function") p.appendChild(_fxFace(s.u)); } catch (e) {} c.appendChild(p); if (!i) { const w = document.createElement("em"); w.textContent = now ? "NOW" : L[1] && L[1].same ? "TIED" : "FIRST"; c.appendChild(w); } el.appendChild(c); });
+}
+// a tap on a picture of the order: as a tap on that creature (an enemy aimed at, then its pop-out; one of yours picked)
+function phoneBattleOrderTap(i) { const u = _pb.orderUs[i]; if (!u || _pb.pop) return false; if (_pbFoes().indexOf(u) >= 0) { if (_pb.aim === u) _pb.pop = { kind: "foe", u }; else { _pb.aim = u; _pbSay(_pbName(u) + " \u00b7 " + PHONE_BATTLE.words.again); } } else if (_pbSquad().indexOf(u) >= 0) { _pb.sel = u; _pb.arm = null; _pb.key = ""; } else return false; phoneBattleSync(); return true; }
 // the health bars on the creatures, at their tiles: moved every drawn frame while a battle is on
 function _pbBars() {
     _pb.raf = 0; if (!_pb.up || !_pb.el) return; const layer = _pb.el.querySelector ? _pb.el.querySelector(".pb-bars") : null; if (!layer) { _pbBarsGo(); return; }
@@ -134,7 +149,8 @@ function _pbBars() {
 }
 function _pbBarsGo() { if (!_pb.raf && _pb.up && typeof requestAnimationFrame === "function") _pb.raf = requestAnimationFrame(_pbBars); }
 function _pbClick(ev) {
-    const t = ev.target && ev.target.closest ? ev.target.closest("[data-i],[data-tab],[data-do],[data-mod],[data-x],[data-field]") : null; if (!t) return; if (_pb.held) { _pb.held = false; return; }
+    const t = ev.target && ev.target.closest ? ev.target.closest("[data-i],[data-tab],[data-do],[data-mod],[data-x],[data-o],[data-field]") : null; if (!t) return; if (_pb.held) { _pb.held = false; return; }
+    if (t.hasAttribute("data-o")) { phoneBattleOrderTap(+t.getAttribute("data-o")); return; }
     if (t.hasAttribute("data-mod")) { phoneBattleMod(t.getAttribute("data-mod") || null); return; }
     if (t.hasAttribute("data-x")) { if (ev.target === t || t.classList.contains("pb-x")) { _pb.pop = null; phoneBattleSync(); } return; }
     if (t.hasAttribute("data-i")) { phoneBattleTile(+t.getAttribute("data-i")); return; }
@@ -147,11 +163,11 @@ function _pbHoldEnd() { clearTimeout(_pb.holdT); if (_pb.pop && _pb.pop.kind ===
 function phoneBattleSync() {
     if (typeof phoneOn !== "function" || !phoneOn() || typeof document === "undefined" || !document.createElement || !document.body) return;
     const up = phoneBattleUp();
-    if (!_pb.el) { if (!up) return; const d = document.createElement("div"); d.id = "phoneBattle"; d.innerHTML = '<div class="pb-bars"></div><div class="pb-ui"></div>';
+    if (!_pb.el) { if (!up) return; const d = document.createElement("div"); d.id = "phoneBattle"; d.innerHTML = '<div class="pb-bars"></div><div class="pb-ui"></div><div class="pb-order"></div>';
         if (d.addEventListener) { d.addEventListener("click", _pbClick); d.addEventListener("pointerdown", _pbHoldStart); d.addEventListener("pointerup", _pbHoldEnd); d.addEventListener("pointercancel", _pbHoldEnd); d.addEventListener("pointermove", ev => { if (!_pb.held && Math.abs(ev.movementX || 0) + Math.abs(ev.movementY || 0) > 6) clearTimeout(_pb.holdT); }); }
         document.body.appendChild(d); _pb.el = d; }
-    if (up !== _pb.up) { _pb.up = up; _pb.el.className = up ? "on" : ""; if (document.body.classList) document.body.classList.toggle("phone-battle", up); if (!up) { _pb.sel = _pb.aim = _pb.arm = _pb.pop = null; _pb.sig = _pb.key = ""; } else if (typeof CARD_BATTLE !== "undefined") CARD_BATTLE.zoomMin = Math.min(CARD_BATTLE.zoomMin, PHONE_BATTLE.zoomMin); }
-    if (!up) return; _pbBarsGo();
+    if (up !== _pb.up) { _pb.up = up; _pb.el.className = up ? "on" : ""; if (document.body.classList) document.body.classList.toggle("phone-battle", up); if (!up) { _pb.sel = _pb.aim = _pb.arm = _pb.pop = null; _pb.sig = _pb.key = ""; _pb.orderSig = null; } else if (typeof CARD_BATTLE !== "undefined") CARD_BATTLE.zoomMin = Math.min(CARD_BATTLE.zoomMin, PHONE_BATTLE.zoomMin); }
+    if (!up) return; _pbBarsGo(); try { _pbOrder(); } catch (e) { /* the line alone is missing */ }
     const f = _pbSel(), T = _cb.turn, key = [_cb.round, T ? T.who : "", _cb.playing ? 1 : 0, _cb.orders ? _cb.orders.length : 0, _cb.acted ? _cb.acted.size : 0, _cb.tc && _cb.tc.hand ? _cb.tc.hand.join(",") : "", _pbEnergy(), _pbSquad().indexOf(f), _cb.tcPlaced ? _cb.tcPlaced.length : 0, _pbSetup() ? 1 : 0].join("|");
     if (key !== _pb.key) { _pb.key = key; _pb.mods = _pbMine() && !_pbSetup() ? _pbMods(f) : null; if (_pb.aim && _pbFoes().indexOf(_pb.aim) < 0) _pb.aim = null; }
     const ui = _pb.el.querySelector ? _pb.el.querySelector(".pb-ui") : null; if (!ui) return; const h = phoneBattleHTML(); if (h === _pb.sig) return; _pb.sig = h;
