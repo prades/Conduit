@@ -19,7 +19,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **How your own count is seen** (by question box, of pictures): "A: on the card itself (Recommended)". Passed over: counters beside your tile; both.
 - **Build it:** "Yes, build it (Recommended)".
 - **The agent's, provisional:** every number, the tabs' names, and the readings listed in `CARD-REDESIGN.md` §5.1.
-- **Status:** implemented in build `2027-01-02k` on the branch; not on main. `CARD-REDESIGN.md` §5.1.
+- **Status:** implemented in build `2027-01-02n` on the branch; not on main. `CARD-REDESIGN.md` §5.1.
 
 ### 2027-01-02 — Thirteen cards: blocks that turn a hit into energy, and combo pieces for three companies
 - **Context:** the agent's drafts of the two card answers of 2027-01-01 ("Turn it into energy", "Clever combo pieces"), shown as cards and asked about by question box after "Interview me and sell me on each of these ideas".

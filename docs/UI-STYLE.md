@@ -968,7 +968,7 @@ The owner, 2027-01-01: "easier to understand who is going first in the battle an
 ### The ice over the bank (**Implemented**, build `2027-01-01x`; `js/freeze.js`; `CARD-REDESIGN.md` §6.5a)
 An ICE creature's own ability, seen where it happens: a slot over the bank joined to the ICE energy that would hold the card, a card frosting over in hand as it nears, then standing in its block of ice (`../img/fx/iceblock.png`, baked by `../design/ui/element-materials/bake-ice.js`). FREEZE takes SPEED's place on the tile of each creature that can still do it. The energy that holds a card stands bigger in the bank. The first of the eleven elements' own dynamics on the screen; the rest: below. Checked at 1180 by 820 and 1024 by 768; **not tried on a real iPad**.
 
-### TEAMWORK on the battle screen (**Implemented**, build `2027-01-02k`; `js/teamworkseen.js`; the rules: `CARD-REDESIGN.md` §5.1)
+### TEAMWORK on the battle screen (**Implemented**, build `2027-01-02n`; `js/teamworkseen.js`; the rules: `CARD-REDESIGN.md` §5.1)
 - **The tab** (the owner, 2027-01-02, by question box: "A: on the card itself"): a card that would earn its company's bonus right now glows in that company's colour and wears the bonus's name on a tab at its top edge, in the company's letters, with its logo. No other card, and no counter.
 - **The flash** ("Logo and slogan"): on a 4th card, a banner from edge to edge, 1.25 s, the game still under it.
 - **The warning** ("When it's one card away"): the company's logo and 1 CARD AWAY at the left of a robot's tiles.

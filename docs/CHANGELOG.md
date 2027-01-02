@@ -4,14 +4,20 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
-### Build `2027-01-02k` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02i`; not on main) · TEAMWORK
+### Build `2027-01-02n` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02j`; not on main) · TEAMWORK
 - **The owner:** "Interview me on the company teamwork bonuses"; of the count, "A: on the card itself (Recommended)"; "Yes, build it (Recommended)". `CARD-REDESIGN.md` §5.1.
 - **Several of one company's cards in the same battle:** the 2nd gives a small bonus, the 4th a big one, at once and by themselves, once a battle; from the 2nd on its cards do 10% more damage and healing. Eight companies, each its own two: GRUDGE HEAVY's SHOCKWAVE, MOTHERWALL's wall, MOREWATT!'s cheap round, KELVIN+CROSS's LOCKED ON, HONEYBANE's spreading poison, ELSEWHERE sending one away, NEWPEAK's MAY INCLUDE..., DOUBLE EIGHT's COUPON.
 - **On the screen:** a card that would earn one right now lights up and wears the bonus's name. On the 4th, the company's logo and slogan cross the field for about a second. A robot one card from a big one wears that company's logo and 1 CARD AWAY.
 - **The robots** earn them by the same code (`FACILITY-CIRCUIT.md` §4). Their costs follow MOREWATT!'s cheap round, the Ultimate's too.
 - **The COUPON** is paid with a won robot battle's prize, and the results page says so under the shards.
 - **A first-time tip** with a clip, and a topic in HOW TO PLAY.
-- **Tests:** `teamwork.js` new (every bonus in real battles, yours and a robot's; the screen at both iPad sizes). Not tried on a real iPad.
+- **Tests:** `teamwork.js` new (every bonus in real battles, yours and a robot's; the screen at both iPad sizes). The full run on this work before the last merge (named `2027-01-02k`): 217 suites, 212 passing; the five others (`companycards.js`, `setupphase.js`, `newpeak.js`, `rock.js`, `deck88.js`) play many cards of one company in one battle and read each alone, so TEAMWORK is off in them now. Not tried on a real iPad.
+
+### Build `2027-01-02j` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-02i`; on main on the owner's "Push", 2027-01-02) · AN UPDATE IS READY
+- **The owner:** "I already have a PWA it would be great if it had the ability to show when an update is available to download".
+- **Done:** the running game learns that a newer build is out (a tiny file the bundler makes, `dist/build.json`, asked for a little after the start, when the page comes back into view, and every 10 minutes) and shows a small glass plate, UPDATE AVAILABLE / TAP TO UPDATE; a tap saves the game and loads the page again. Hidden in a battle. Only over the web. `WEBSITE.md` §5; `js/updatecheck.js`.
+- **The times and the words are the agent's, PROVISIONAL.** No service worker, no manifest, no offline play: not asked for.
+- **Verified:** `tests/updatecheck.js` (10), `tests/bundle.js`, a real browser over a local server. **The full run before the push** (the merged, stamped build, nothing beside it: 217 suites, 28.4 min): all passing. **Not verified:** on an iPad from the home screen; over the live site.
 
 ### Build `2027-01-02i` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02h`; to main on the owner's "Push", 2027-01-02) · BLAZE
 - **The owner:** of three bodies "How about 2 but lean into the dune buggy vibe", and of the buggy "Thats him make him be doing laps in the arena".
