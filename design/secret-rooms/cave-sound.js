@@ -1,0 +1,10 @@
+// hum, zaps, static and a broken voice-like buzz for the clip: node snd.js <out.wav>
+const fs=require('fs'),SR=44100,LEN=10,n=SR*LEN,o=new Float32Array(n),S=fs.readFileSync(require('path').join(__dirname,'cave-draft.js'),'utf8'),grab=k=>eval(S.match(new RegExp(k+' = (\\[\\[.*?\\]\\])'))[1]); const Z=grab('ZAPS'),Y=grab('SAYS'),B=grab('BLIPS'); let sd=7; const rn=()=>{sd=(sd*16807)%2147483647;return sd/1073741824-1;};
+for(let i=0;i<n;i++){const t=i/SR; o[i]+=0.035*Math.sin(2*Math.PI*55*t)+0.022*Math.sin(2*Math.PI*110.4*t)*(0.7+0.3*Math.sin(t*1.3))+0.008*Math.sin(2*Math.PI*220*t);}
+const add=(t0,d,f)=>{for(let i=0;i<d*SR;i++){const k=Math.floor(t0*SR)+i;if(k<n)o[k]+=f(i/SR,i);}};
+for(const [t] of Z){let p=0,g=1;add(t,0.3,(x,i)=>{if(i%90===0)g=rn()>-0.1?1:0.05;const w=rn(),h=w-p;p=w;return 0.2*h*g*Math.exp(-x*15);});}
+for(const [t,d] of B)add(t,d,()=>0.045*rn());
+const F={WHO:[300,800,92],TURNED:[500,1300,98],US:[640,1200,88],OFF:[560,900,74],TAKE:[520,1900,92],ONE:[600,1000,76]};
+for(const [t,e,w] of Y){const [a,b,h]=F[w]||[500,1100,90],D=0.46;let y1=0,y2=0,z1=0,z2=0;const bp=(f,q)=>{const w0=2*Math.PI*f/SR,al=Math.sin(w0)/(2*q);return[al/(1+al),2*Math.cos(w0)/(1+al),(1-al)/(1+al)];},A=bp(a,7),C=bp(b,9);add(t,D,(x)=>{const ph=(x*h*(1-0.12*x))%1,s=(Math.round((ph*2-1)*7)/7)+0.35*rn(),ya=A[0]*s+A[1]*y1-A[2]*y2;y2=y1;y1=ya;const yb=C[0]*s+C[1]*z1-C[2]*z2;z2=z1;z1=yb;return 1.5*(ya+0.8*yb)*Math.min(1,x*40)*Math.min(1,(D-x)*9)*(Math.floor(x*31)%7===5?0.15:1);});add(t,0.09,()=>0.11*rn());add(t,Math.min(e,LEN)-t,()=>0.010*rn());}
+for(const t of [6.1,9.0])add(t,0.5,x=>0.4*Math.sin(2*Math.PI*(70-50*x)*x)*Math.exp(-x*9));
+const b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(36+n*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(SR,24);b.writeUInt32LE(SR*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);let pk=0;for(let i=0;i<n;i++){const v=Math.tanh(o[i]*1.3);pk=Math.max(pk,Math.abs(v));b.writeInt16LE(Math.round(v*30000),44+i*2);}fs.writeFileSync(process.argv[2],b);console.log('peak',pk.toFixed(2));

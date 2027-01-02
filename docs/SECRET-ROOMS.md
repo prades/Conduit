@@ -49,6 +49,13 @@ Two hidden rooms, one behind the Arena's rock wall and one behind overgrowth in 
   - **The other two cards are gone for this save** (passed over: the Casino sells them later; a second card after the dark crystal is beaten).
 - **Drawn again the same day, to approve (Proposed, nothing built):** the roots over a hole in the garden's north wall, between the old tree and the pond, its screens flickering through; the same after SILVERHOOD's cut; the cave, its monitors heaped up the rock and each card before a big screen of its own (`../design/secret-rooms/banned-cave-draft.jpg`; `vault-draft.js`, `render-vault.js ... cave`, and the running game with the roots put in it, `render-garden.js` with `garden-shut.js` and `garden-open.js`).
 
+- **The owner's answers to that (2027-01-02, by question box; Decided):**
+  - **The cave: "No! Add the cave walls from the arena dark slate broken monitors from the ground are lit up, just the red power lights and they flicker the actual screens every now and again. The cables are severed and jolt electrical flicks and the crystal talks this way".** So: the arena's stacked rock in dark slate; dead, broken monitors on the ground, only their red power lights on; cut cables that spark; now and then a screen flickers, and **that is how the dark crystal talks**. *Supersedes the cave of lit screens.* Of the first drawing of this, three rows facing you: **"Too symmetrical"**.
+  - **The roots: "Harder to spot":** nothing flickers behind them and GRAFT's ivy covers most of them (passed over: as drawn, in plain sight; bigger, over the whole corner).
+  - **The three cards "Just like that":** COMMERCIAL BREAK 4, SKIP TO THE END 1, PLOT ARMOR 2, as written above (passed over: once a battle each; a higher price).
+  - **GRAFT never mentions it** (passed over: one odd line; only after it is opened).
+- **Drawn again, to approve (Proposed, nothing built):** one landslide of monitors with a giant one half sunk, the cards at odd spots, every dark root in through one break in the wall and run into the backs of the screens it talks through (`../design/secret-rooms/slate-cave-draft.jpg`; `cave-draft.js`, `render-cave.js`, `cave-sound.js`); the roots under the ivy (`roots-hidden-draft.jpg`). What it says there, WHO TURNED US OFF and TAKE ONE, a word a screen, and its broken buzz of a voice are the agent's drafts.
+
 ## 5. How each creature gets in
 It costs nothing: with one of the three in your squad, **tap the crack (or the roots)** and it walks over and does it. (Passed over: 1 ROCK energy card; a level it must reach. Asked of ROCK; *read for METAL the same, the agent's.*)
 
