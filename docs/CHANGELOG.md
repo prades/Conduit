@@ -5,6 +5,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ## 2027-01-02
 
 ### Not stamped · branch `claude/element-chart` · NO REFUNDS' commercial
+- **The look below was rejected by the owner the same day and does not ship**; its remake is `design/robots/norefunds/commercial/`.
 - NO REFUNDS introduces the six sponsors in a narrated commercial of about 48 s, the first time you use him and again from SPONSORS on his screen (`js/norefundsfilm.js`, `voice/`, `img/norefunds/sales_*.webp`; `FACILITY-CIRCUIT.md` §0). The save keeps that you have seen it.
 - motherwall's name on the challenge screens is in its own letters again (`js/reputation.js` named a font the page does not have).
 
