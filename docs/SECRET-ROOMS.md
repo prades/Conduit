@@ -40,6 +40,8 @@ Two hidden rooms, one behind the Arena's rock wall and one behind overgrowth in 
 - **The way in: "dark roots"**: black, glassy roots grown down from the dark crystal in the Arena above, so whoever finds one room starts to wonder about the other. (Passed over: wild vines; a pink BLOSSOM thicket.)
 - **The prize: "a new banned card, pick 1 of 3"**: three brand new banned cards on the shelf, wildly unfair on purpose, playable in the Underground only; you take one and the door locks. Each drafted for the owner first. (Passed over: one card for everyone; an unban stamp; LIGHT energy here too.)
 
+- **Drafts shown 2027-01-02, for the owner (Proposed, nothing built):** the roots, the same cut by SILVERHOOD, and the room (`../design/secret-rooms/vault-room-draft.jpg`; `vault-draft.js`, `render-vault.js`); where: west of Southwest Storage, beside SIR SALVAGE and under the Arena's west wall (`vault-map-draft.jpg`); four cards to pick three from, each a TEAM card by OFFBRAND paid by any energy in the hand (`vault-cards-draft.jpg`, their 3D pictures `vault-goods.js`): **COMMERCIAL BREAK** (4: this round the enemy does nothing), **RERUN** (3: this round every attack of your followers happens twice), **SKIP TO THE END** (1: this round one follower's Ultimate is ready and free), **PLOT ARMOR** (2: for 3 rounds one follower cannot be knocked out, it keeps 1 health).
+
 ## 5. How each creature gets in
 It costs nothing: with one of the three in your squad, **tap the crack (or the roots)** and it walks over and does it. (Passed over: 1 ROCK energy card; a level it must reach. Asked of ROCK; *read for METAL the same, the agent's.*)
 
