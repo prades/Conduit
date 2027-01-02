@@ -79,7 +79,7 @@ def part(src,k):
 def ts(t): h=int(t//3600); return f'{h:02d}:{int(t%3600//60):02d}:{int(t%60):02d},{int(t%1*1000):03d}'
 if sys.argv[1]=='part': part(sys.argv[2],int(sys.argv[3]))
 else:
-    out=sys.argv[2]; n=0; s=''
+    out=sys.argv[3]; n=0; s=''
     for p in P:
         for w,x,a,b in p['subs']:
             if w!='n' or any(e['t0']<=p['start']+a<e['t1']-.3 for e in E[1:] for l in e['L'] if l[1]==x): continue            # (what is said beside the film is in the picture)
