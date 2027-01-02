@@ -55442,8 +55442,45 @@ const view3dBlazeKit = T => {
         }
         F.t.needsUpdate = true;
     };
+    const faceOff = (F, f, mad, off, boot) => {
+        const g = F.g;
+        if (off < 1) {
+            facePaint(F, f, mad);
+            const h = Math.round(FH / 2 * Math.min(1, off * 1.25)), w = off > 0.8 ? Math.round((FW / 2 - 1) * (off - 0.8) * 5) : 0;
+            g.fillStyle = '#050304';
+            g.fillRect(0, 0, FW, Math.min(h, FH / 2 - 1));
+            g.fillRect(0, FH - Math.min(h, FH / 2 - 1), FW, FH);
+            g.fillRect(0, 0, w, FH);
+            g.fillRect(FW - w, 0, w, FH);
+        }
+        else if (boot > 0.72) {
+            facePaint(F, f, 0);
+            const k = Math.round(FH * (1 - (boot - 0.72) / 0.28));
+            g.fillStyle = '#050304';
+            g.fillRect(0, 0, FW, k);
+        }
+        else {
+            g.fillStyle = '#050304';
+            g.fillRect(0, 0, FW, FH);
+            const n = Math.floor(boot / 0.72 * 8.5);
+            for (let i = 0; i < Math.min(8, n + 1); i++) {
+                if (boot <= 0)
+                    break;
+                g.fillStyle = i === n ? '#fff3b0' : i % 3 === 1 ? '#ff9420' : '#8e5a2a';
+                let x = 2;
+                for (let j = 0; j < 5 && x < FW - 3; j++) {
+                    const w = 1 + Math.floor(nz(i, j + 3) * 6);
+                    if (i === n && j > (boot * 60) % 5)
+                        break;
+                    g.fillRect(x, 1 + i * 3, Math.min(w, FW - 2 - x), 1);
+                    x += w + 1;
+                }
+            }
+        }
+        F.t.needsUpdate = true;
+    };
     const screen = (w, h, F) => noInk(new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: F.t, toneMapped: false })));
-    return { PI, M, std, glow, at, noInk, box, cut, cyl, ring, tube, fan, FIRE, facePaint, nz, faceTex, screen };
+    return { PI, M, std, glow, at, noInk, box, cut, cyl, ring, tube, fan, FIRE, facePaint, faceOff, nz, faceTex, screen };
 };
 function view3dBlaze(T) {
     const K = view3dBlazeKit(T), { M, PI, at, noInk, box, cut, cyl, ring, tube, fan, screen, std } = K, holder = new T.Group(), b = new T.Group();
@@ -55676,17 +55713,17 @@ function view3dBlaze(T) {
     fireM.userData.noInk = true;
     b.add(fireM);
     const hues = ['#fff0b8', '#ffb02e', '#ff6a1c', '#e0261a'].map(c => new T.Color(c).convertSRGBToLinear()), m4 = new T.Matrix4(), v1 = new T.Vector3(), v2 = new T.Vector3(), q0 = new T.Quaternion();
-    function burn(f, mad) {
+    function burn(f, mad, on) {
         let n = 0;
         const put = (c, x, y, z, s, h) => { if (n >= cap)
             return; m4.compose(v1.set(x, y, z), q0, v2.set(s, s, s)).premultiply(c.e); fireM.setMatrixAt(n, m4); fireM.setColorAt(n, hues[h]); n++; };
         cols.forEach((c, i) => {
-            const top = Math.min(c.n, c.n * (0.22 + 0.78 * mad) * (0.62 + 0.38 * Math.sin(f * 0.16 * c.s + c.a) + 0.16 * Math.sin(f * 0.41 + c.a * 3)));
+            const top = on <= 0.02 ? 0 : on * Math.min(c.n, c.n * (0.22 + 0.78 * mad) * (0.62 + 0.38 * Math.sin(f * 0.16 * c.s + c.a) + 0.16 * Math.sin(f * 0.41 + c.a * 3)));
             for (let k = 0; k < top; k++) {
                 const u = k / Math.max(1, top);
                 put(c, c.x, (k + 0.5) * c.q, c.z, c.q * (k + 1 > top ? Math.max(0.35, top - k) : 0.97), u < 0.22 ? 0 : u < 0.5 ? 1 : u < 0.8 ? 2 : 3);
             }
-            if (i % 4 === 0) {
+            if (i % 4 === 0 && on > 0.5) {
                 const p = (f * 0.018 + c.s) % 1;
                 put(c, Math.sin(f * 0.05 + c.a) * c.q, c.n * c.q * (0.7 + p * 0.8) * (0.4 + 0.6 * mad), Math.cos(f * 0.04 + c.a) * c.q, c.q * 0.7 * (1 - p), 1 + (i >> 2) % 2);
             }
@@ -55698,23 +55735,27 @@ function view3dBlaze(T) {
     const turn = spins.map(() => 0), deep = rolls.map(() => 0);
     let was = 0, drawn = -1;
     function tick(f, V) {
-        const mad = V.mad;
-        spins.forEach((s, i) => { s.rotation.z = turn[i] -= (f - was) * (0.12 + 0.34 * mad); });
+        const mad = V.mad, off = V.off || 0, on = 1 - off + off * (V.boot || 0);
+        spins.forEach((s, i) => { s.rotation.z = turn[i] -= (f - was) * (0.12 + 0.34 * mad) * on; });
         was = f;
         rolls.forEach(([s, r], i) => { s.rotation.x = (V.walked + (steers.indexOf(s.parent) < 0 ? V.spin : 0)) / r; });
         for (const g of steers)
             g.rotation.y = V.steer;
         b.rotation.z = V.lean;
         b.rotation.x = V.dive;
-        b.position.y = 0.006 * Math.sin(f * 0.9) * (0.4 + mad) + 0.01 * Math.sin(V.walked * 3.1);
+        b.position.y = 0.006 * Math.sin(f * 0.9) * (0.4 + mad) * on + 0.01 * Math.sin(V.walked * 3.1);
         whip.rotation.z = 0.09 * Math.sin(f * 0.13) + V.lean * 1.5;
         whip.rotation.x = -0.05 + 0.07 * Math.sin(f * 0.17 + 1) + V.dive * 2;
-        burn(f, mad);
+        burn(f, mad, on);
         const p = Math.floor(f / 5);
         if (p !== drawn) {
             drawn = p;
-            if (face.g && face.g.fillRect)
-                K.facePaint(face, f, mad);
+            if (face.g && face.g.fillRect) {
+                if (off > 0)
+                    K.faceOff(face, f, mad, off, V.boot || 0);
+                else
+                    K.facePaint(face, f, mad);
+            }
         }
     }
     const WHEELS = [[-0.47, 0.42], [0.47, 0.42], [-0.45, -0.32], [0.45, -0.32]], G = { f: -1, x: 0, y: 0, h: [0, 0, 0, 0], up: 0, v: 0, p: 0, r: 0 };
@@ -55823,6 +55864,260 @@ function view3dBlazePoster(T, src) {
             m.color.setScalar(k);
         else
             m.color.setRGB(0.62 * k, 0.55 * k, 0.42 * k); } };
+}
+;
+/* view3d/promobot.js */
+const view3dPromoKit = T => {
+    const PI = Math.PI, lin = c => new T.Color(c).convertSRGBToLinear(), std = (c, m, r, e) => { const q = new T.MeshStandardMaterial({ color: lin(c), roughness: r, metalness: m || 0 }); q.envMapIntensity = e === undefined ? 0.6 : e; return q; };
+    const M = { shell: std('#c3c9ce', 0, 0.3), grey: std('#767d86', 0.1, 0.5), joint: std('#33373e', 0.1, 0.6), glass: std('#0b0e14', 0.25, 0.1, 1), seam: std('#1b1e23', 0, 0.9), screw: std('#a5abb2', 0.85, 0.35), card: std('#b98d5c', 0, 0.95), tie: std('#f2c52e', 0, 0.6),
+        clear: new T.MeshStandardMaterial({ color: lin('#dff1f8'), roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.3, side: T.DoubleSide, depthWrite: false }) };
+    const at = (m, x, y, z) => { m.position.set(x, y, z); return m; }, turn = (m, x, y, z) => { m.rotation.set(x || 0, y || 0, z || 0); return m; }, noInk = m => { m.userData.noInk = true; return m; };
+    const pw = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+    const blob = (w, h, d, e, m, n = 20) => { const g = new T.SphereGeometry(1, n, Math.round(n * 0.7)), P = g.attributes.position; for (let i = 0; i < P.count; i++)
+        P.setXYZ(i, pw(P.getX(i), e) * w / 2, pw(P.getY(i), e) * h / 2, pw(P.getZ(i), e) * d / 2); g.computeVertexNormals(); const q = new T.Mesh(g, m); q.userData.B = [w / 2, h / 2, d / 2, e]; return q; };
+    const zOn = (B, x, y) => B[2] * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x) / B[0], 2 / B[3]) - Math.pow(Math.abs(y) / B[1], 2 / B[3])), B[3] / 2);
+    const cap = (r0, r1, L, m) => { const P = []; for (let k = 0; k <= 6; k++) {
+        const a = -PI / 2 + k / 6 * PI / 2;
+        P.push(new T.Vector2(Math.max(0.0004, Math.cos(a) * r1), -L + Math.sin(a) * r1));
+    } for (let k = 0; k <= 6; k++) {
+        const a = k / 6 * PI / 2;
+        P.push(new T.Vector2(Math.max(0.0004, Math.cos(a) * r0), Math.sin(a) * r0));
+    } return new T.Mesh(new T.LatheGeometry(P, 24), m); };
+    const ball = (r, m) => new T.Mesh(new T.SphereGeometry(r, 20, 14), m), cyl = (a, b, h, m, n = 24) => new T.Mesh(new T.CylinderGeometry(a, b, h, n), m), ring = (r, t, m, n = 30, arc) => new T.Mesh(new T.TorusGeometry(r, t, 8, n, arc), m);
+    const tube = (pts, r, m, n = 48) => new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), n, r, 7), m);
+    const joint = (par, p, r) => { const g = new T.Group(); g.position.set(...p); if (r)
+        g.rotation.set(...r); par.add(g); return g; };
+    const screw = r => { const g = new T.Group(), c = cyl(r, r, 0.008, M.screw, 14); c.rotation.x = PI / 2; g.add(noInk(c)); for (const a of [0.4, 0.4 + PI / 2]) {
+        const b = new T.Mesh(new T.BoxGeometry(r * 1.4, r * 0.3, 0.004), M.seam);
+        b.rotation.z = a;
+        g.add(noInk(at(b, 0, 0, 0.004)));
+    } return g; };
+    const canvas = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); paint(g, w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t; };
+    const printM = t => new T.MeshBasicMaterial({ map: t, color: lin('#e6e6e6'), transparent: true, alphaTest: 0.35, toneMapped: false });
+    const stick = (par, q, x, y, w, h, a, t, lift, back, r) => { const g = new T.PlaneGeometry(w, h, 14, 14), P = g.attributes.position, B = q.userData.B, c = Math.cos(a), s = Math.sin(a); for (let i = 0; i < P.count; i++) {
+        const u = P.getX(i), v = P.getY(i), X = x + u * c - v * s, Y = y + u * s + v * c, L = lift ? Math.pow(Math.max(0, (u / w + v / h) - 0.45) / 0.55, 2) * lift : 0;
+        P.setXYZ(i, X, Y, zOn(B, X, Y) + 0.0068 + L);
+    } g.computeVertexNormals(); const m = noInk(new T.Mesh(g, t.isMaterial ? t : printM(t, r))), h2 = new T.Group(); h2.position.copy(q.position); h2.rotation.copy(q.rotation); if (back)
+        h2.rotation.y += PI; h2.add(m); par.add(h2); return m; };
+    const seam = (par, q, pts, r = 0.0032, back) => { const B = q.userData.B, L = []; for (let i = 1; i < pts.length; i++) {
+        const [a, b] = [pts[i - 1], pts[i]];
+        for (let k = i > 1 ? 1 : 0; k <= 10; k++) {
+            const t = k / 10, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+            L.push([x, y, zOn(B, x, y) + 0.001]);
+        }
+    } const m = noInk(tube(L, r, M.seam, L.length * 2)), h = new T.Group(); h.position.copy(q.position); h.rotation.copy(q.rotation); if (back)
+        h.rotation.y += PI; h.add(m); par.add(h); };
+    const SPON = { grudge: ['#d2591a', '#f3ead9'], motherwall: ['#4f5a3c', '#e9e4d0'], honeybane: ['#2a1c08', '#f3c33a'], morewatt: ['#f2d21c', '#14161a'], kelvin: ['#101318', '#e9f4fb'], elsewhere: ['#5a34c8', '#f1ecff'], newpeak: ['#0c8f8a', '#ffffff'] }, pics = {};
+    const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    const sponsor = () => {
+        const t = canvas(128, 128, () => { }), S = { t, id: null, now: null, set(id, now) { if (S.id === id && S.now === now)
+                return; S.id = id; S.now = now; S.paint(); },
+            paint() {
+                const g = t.image.getContext('2d'), w = 128, P = SPON[S.id] || ['#8b939c', '#ffffff'];
+                g.clearRect(0, 0, w, w);
+                rr(g, 3, 3, w - 6, w - 6, 22);
+                g.fillStyle = S.now ? '#ffcf3a' : '#f7f7f2';
+                g.fill();
+                rr(g, S.now ? 13 : 11, S.now ? 13 : 11, w - (S.now ? 26 : 22), w - (S.now ? 26 : 22), 16);
+                g.fillStyle = P[0];
+                g.fill();
+                const i = S.id && logo(S.id, P[1], S.paint);
+                if (i)
+                    g.drawImage(i, 25, 25, w - 50, w - 50);
+                t.needsUpdate = true;
+            } };
+        S.paint();
+        return S;
+    };
+    const logo = (id, col, then) => { let p = pics[id]; if (!p) {
+        p = pics[id] = { ok: false, then: [] };
+        const s = typeof Image !== 'undefined' && typeof cardMakerLogo === 'function' ? cardMakerLogo(id, col) : '';
+        if (s) {
+            const i = new Image();
+            i.onload = () => { p.ok = true; for (const f of p.then.splice(0))
+                f(); };
+            p.i = i;
+            i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" '));
+        }
+    } if (!p.ok && p.then.indexOf(then) < 0)
+        p.then.push(then); return p.ok ? p.i : null; };
+    const burst = (a, b) => canvas(256, 256, (g, w, h) => { g.translate(w / 2, h / 2); for (const [R, c] of [[124, '#ffffff'], [114, '#ffd21f']]) {
+        g.beginPath();
+        for (let i = 0; i < 32; i++) {
+            const r = i % 2 ? R * 0.86 : R, t = i / 32 * 2 * PI;
+            g.lineTo(Math.cos(t) * r, Math.sin(t) * r);
+        }
+        g.closePath();
+        g.fillStyle = c;
+        g.fill();
+    } g.fillStyle = '#d31420'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 44px "Arial Black", DejaVu Sans, sans-serif'; g.fillText(a, 0, -44); g.font = '900 92px "Arial Black", DejaVu Sans, sans-serif'; g.fillText(b, 0, 26); });
+    const bars = (g, x, y, w, h) => { g.fillStyle = '#14161a'; let p = x, i = 0; while (p < x + w - 8) {
+        const q = [3, 6, 2, 8, 3, 2, 5, 4, 2, 7][i % 10];
+        g.fillRect(p, y, q, h);
+        p += q + [4, 3, 6, 3, 5][i % 5];
+        i++;
+    } };
+    const face = () => {
+        const W = 30, H = 16, t = canvas(W * 8, H * 8, () => { }), g = t.image.getContext('2d');
+        let key = '';
+        const px = (x, y, w, h, k) => { g.fillStyle = k; for (let i = 0; i < w; i++)
+            for (let j = 0; j < h; j++)
+                g.fillRect((x + i) * 8 + 0.5, (y + j) * 8 + 0.5, 7, 7); }, ink = '#bff3ff', dim = '#3fa6cc', hot = '#fff3a8';
+        const set = (L, lid, yawn, awake) => {
+            const k = [L, lid, yawn, awake ? 1 : 0].join();
+            if (k === key)
+                return;
+            key = k;
+            g.clearRect(0, 0, W * 8, H * 8);
+            for (const s of [0, 1]) {
+                const x = s ? 18 : 4;
+                if (awake) {
+                    px(x + 1, 1, 6, 1, ink);
+                    px(x, 2, 8, 6, ink);
+                    px(x + 1, 8, 6, 1, ink);
+                    px(x + 3 + L, 3, 2, 4, '#0b0e14');
+                    px(x + 5 + L, 3, 1, 1, hot);
+                    continue;
+                }
+                if (lid > 1) {
+                    px(x, 6, 8, 1, ink);
+                    px(x + 1, 7, 6, 1, dim);
+                    continue;
+                }
+                px(x, 4 + lid, 8, 2, ink);
+                px(x + 1, 6 + lid, 6, 2 - lid, dim);
+                px(x + 3 + L, 6 + lid, 2, 2 - lid, ink);
+                px(x + 2, 8, 4, 1, dim);
+            }
+            if (awake) {
+                px(9, 11, 12, 1, ink);
+                px(10, 12, 10, 2, hot);
+                px(12, 14, 6, 1, ink);
+            }
+            else if (yawn) {
+                const w = [0, 5, 7, 9][yawn], h = [0, 2, 3, 5][yawn], x = 15 - (w >> 1), y = 15 - h;
+                px(x, y, w, h, ink);
+                if (h > 2)
+                    px(x + 1, y + 1, w - 2, h - 2, '#103848');
+            }
+            else {
+                px(11, 12, 7, 1, ink);
+                px(18, 13, 2, 1, ink);
+            }
+            t.needsUpdate = true;
+        };
+        set(0, 0, 0, false);
+        return { set, m: new T.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false }) };
+    };
+    return { PI, M, lin, at, turn, noInk, blob, cap, ball, cyl, ring, tube, joint, screw, canvas, printM, stick, seam, sponsor, burst, bars, face, rr };
+};
+function view3dPromo(T) {
+    const K = view3dPromoKit(T), { M, PI, at, turn, noInk, blob, ball, cyl, ring, tube, joint, screw, stick, seam } = K, holder = new T.Group(), b = joint(holder, [0, 0, 0]), moving = [b], live = g => { moving.push(g); return g; }, logos = [0, 1, 2].map(() => K.sponsor()), face = K.face();
+    const pin = (g, x, y, z, r = 0.02) => { const s = screw(r); g.add(at(s, x, y, z)); };
+    const legs = [], leg = (s, hip) => { const a = live(joint(b, [s * 0.095, 0.4, 0], [hip, 0, 0])); legs.push([a, hip]); a.add(ball(0.056, M.grey)); a.add(at(blob(0.13, 0.17, 0.14, 0.45, M.shell), 0, -0.075, 0)); pin(a, 0, -0.12, 0.066, 0.016); const k = joint(a, [0, -0.17, 0], [-hip, 0, 0]); k.add(turn(cyl(0.046, 0.046, 0.12, M.grey), 0, 0, PI / 2)); k.add(at(blob(0.14, 0.15, 0.15, 0.45, M.shell), 0, -0.08, 0)); k.add(at(blob(0.155, 0.085, 0.23, 0.45, M.grey), 0, -0.187, 0.03)); };
+    leg(-1, -0.06);
+    leg(1, 0.1);
+    const up = live(joint(b, [0, 0.4, 0], [0.03, 0, 0]));
+    up.add(at(blob(0.3, 0.1, 0.19, 0.45, M.grey), 0, 0.02, 0));
+    const chest = at(blob(0.37, 0.32, 0.25, 0.42, M.shell, 30), 0, 0.215, 0);
+    up.add(chest);
+    seam(up, chest, [[-0.012, 0.155], [-0.012, 0.09], [0.008, 0.085], [0.008, -0.13]]);
+    pin(up, -0.15, 0.335, 0.112, 0.014);
+    pin(up, 0.15, 0.335, 0.112, 0.014);
+    stick(up, chest, -0.094, 0.055, 0.112, 0.112, 0.1, logos[0].t);
+    stick(up, chest, 0.092, 0.045, 0.112, 0.112, -0.08, logos[1].t);
+    stick(up, chest, 0.004, -0.078, 0.112, 0.112, 0.04, logos[2].t, 0.04);
+    const arms = [], arm = (s, r, el) => { const a = live(joint(up, [s * 0.225, 0.305, 0], r)); arms.push([a, r]); a.add(turn(cyl(0.062, 0.062, 0.085, M.grey), 0, 0, PI / 2)); a.add(at(blob(0.1, 0.16, 0.12, 0.45, M.shell), s * 0.03, -0.065, 0)); const e = joint(a, [s * 0.03, -0.15, 0], el); e.add(turn(cyl(0.036, 0.036, 0.1, M.grey), 0, 0, PI / 2)); pin(e, s * 0.052, 0, 0, 0.013); e.add(at(blob(0.095, 0.13, 0.105, 0.45, M.shell), 0, -0.07, 0)); e.add(at(cyl(0.026, 0.026, 0.05, M.grey), 0, -0.15, 0)); const c = ring(0.042, 0.0175, M.grey, 24, PI * 1.5); c.rotation.set(PI / 2 - 0.2, 0, -PI / 4 - PI / 2 + PI); e.add(at(c, 0, -0.195, 0.0)); e.add(at(turn(ring(0.056, 0.0085, M.tie), PI / 2, 0.1, 0), 0, -0.125, 0)); for (const q of [-1, 1])
+        e.add(tube([[s * 0.03, -0.125, -0.05], [s * 0.04 + q * 0.012, -0.11, -0.085], [s * 0.05 + q * 0.03, -0.1 + q * 0.02, -0.11]], 0.006, M.tie, 12)); };
+    arm(-1, [0.0, 0, -0.06], [-0.1, 0, 0]);
+    arm(1, [-0.1, 0, 0.5], [0, 0, 2.0]);
+    up.add(at(cyl(0.05, 0.05, 0.05, M.grey), 0, 0.395, 0));
+    const hd = live(joint(up, [0, 0.41, 0], [0.05, -0.16, 0.07]));
+    const sk = at(blob(0.34, 0.3, 0.3, 0.45, M.shell, 30), 0, 0.15, 0);
+    hd.add(sk);
+    const visor = turn(at(blob(0.3, 0.2, 0.1, 0.42, M.glass, 26), 0.005, 0.145, 0.115), 0, 0, -0.03);
+    hd.add(visor);
+    stick(hd, visor, 0, -0.002, 0.255, 0.136, 0, face.m);
+    {
+        const c = cyl(0.045, 0.05, 0.03, M.grey);
+        hd.add(at(c, 0, 0.308, 0));
+        hd.add(turn(at(cyl(0.006, 0.006, 0.12, M.screw, 8), 0.02, 0.365, 0), 0, 0, -0.35));
+        hd.add(at(ball(0.02, M.tie), 0.042, 0.428, 0));
+    }
+    for (const s of [-1, 1])
+        hd.add(turn(at(cyl(0.05, 0.05, 0.03, M.grey), s * 0.17, 0.15, 0), 0, 0, PI / 2));
+    const cd = live(joint(b, [0, 0.13, -0.185], [-0.05, 0, 0])), W = 0.92, H = 1.14, out = [[-W / 2, 0.05], [-W / 2 + 0.05, 0], [W / 2 - 0.05, 0], [W / 2, 0.05], [W / 2, H - 0.16], [W / 2 - 0.13, H - 0.03], [0.17, H - 0.03], [0.12, H + 0.04], [-0.12, H + 0.04], [-0.17, H - 0.03], [-W / 2 + 0.13, H - 0.03], [-W / 2, H - 0.16]], S = new T.Shape(out.map(p => new T.Vector2(...p)));
+    {
+        const h = new T.Path();
+        h.moveTo(-0.06, H - 0.035);
+        h.lineTo(0.06, H - 0.035);
+        h.lineTo(0.06, H - 0.005);
+        h.lineTo(0.016, H - 0.005);
+        h.lineTo(0.016, H + 0.016);
+        h.lineTo(-0.016, H + 0.016);
+        h.lineTo(-0.016, H - 0.005);
+        h.lineTo(-0.06, H - 0.005);
+        h.closePath();
+        S.holes.push(h);
+        const e = new T.Mesh(new T.ExtrudeGeometry(S, { depth: 0.014, bevelEnabled: false }), M.card);
+        cd.add(at(e, 0, 0, -0.014));
+    }
+    const print = (paint, z, back) => { const g = new T.ShapeGeometry(S), P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++)
+        U.setXY(i, back ? 1 - (P.getX(i) + W / 2) / W : (P.getX(i) + W / 2) / W, P.getY(i) / (H + 0.05)); const t = K.canvas(368, 476, (g, w, h) => { g.scale(0.5, 0.5); paint(g, w * 2, h * 2); g.setTransform(1, 0, 0, 1, 0, 0); }), m = new T.MeshBasicMaterial({ map: t, color: K.lin("#dcdcdc"), toneMapped: false, side: back ? T.BackSide : T.FrontSide }); cd.add(noInk(at(new T.Mesh(g, m), 0, 0, z))); };
+    print((g, w, h) => { g.fillStyle = '#1f7fd6'; g.fillRect(0, 0, w, h); g.translate(w / 2, h * 0.52); for (let i = 0; i < 24; i++)
+        if (i % 2) {
+            g.beginPath();
+            g.moveTo(0, 0);
+            g.arc(0, 0, 900, i / 24 * 2 * Math.PI, (i + 1) / 24 * 2 * Math.PI);
+            g.closePath();
+            g.fillStyle = '#3c9bf0';
+            g.fill();
+        } g.setTransform(0.5, 0, 0, 0.5, 0, 0); g.fillStyle = '#ffd21f'; g.fillRect(0, 84, w, 150); g.fillStyle = '#d31420'; g.font = '900 150px "Arial Black", DejaVu Sans, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PROMO', w / 2, 164); g.fillStyle = '#ffffff'; g.font = '900 38px "Arial Black", DejaVu Sans, sans-serif'; ['TALKS!', 'A LOT!'].forEach((s, i) => g.fillText(s, w - 108, 290 + i * 44)); g.font = '900 25px "Arial Black", DejaVu Sans, sans-serif'; ['BATTERIES', 'NOT', 'INCLUDED'].forEach((s, i) => g.fillText(s, w - 104, h - 132 + i * 34)); }, 0.0012);
+    print((g, w, h) => { g.fillStyle = '#c9a06e'; g.fillRect(0, 0, w, h); K.rr(g, 190, 560, 356, 210, 14); g.fillStyle = '#fbfbf6'; g.fill(); K.bars(g, 220, 584, 300, 120); g.fillStyle = '#14161a'; g.textAlign = 'center'; g.font = '700 34px DejaVu Sans, sans-serif'; g.fillText('0 88 019 7', w / 2, 748); g.font = '900 64px "Arial Black", DejaVu Sans, sans-serif'; g.fillText('PROMO', w / 2, 250); g.font = '700 30px DejaVu Sans, sans-serif'; ['ONE (1) CHAMPION', 'NO REFUNDS ON PERSONALITY', 'KEEP AWAY FROM WATER', 'AND FROM OPINIONS'].forEach((s, i) => g.fillText(s, w / 2, 330 + i * 50)); g.font = '700 24px DejaVu Sans, sans-serif'; g.fillText('MADE SOMEWHERE', w / 2, 850); }, -0.0152, true);
+    {
+        const J = [[0.24, 0.1], [0.4, 0.1], [0.4, 0.84], [0.35, 0.78], [0.33, 0.66], [0.27, 0.6], [0.31, 0.5], [0.25, 0.4], [0.3, 0.3], [0.24, 0.22]], sh = new T.Shape(J.map(p => new T.Vector2(...p))), e = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.13, bevelEnabled: false }), M.clear);
+        cd.add(noInk(at(e, 0, 0, 0.004)));
+        const J2 = [[-0.4, 0.06], [-0.24, 0.06], [-0.27, 0.2], [-0.32, 0.17], [-0.34, 0.3], [-0.4, 0.34]], e2 = new T.Mesh(new T.ExtrudeGeometry(new T.Shape(J2.map(p => new T.Vector2(...p))), { depth: 0.11, bevelEnabled: false }), M.clear);
+        cd.add(noInk(at(e2, 0, 0, 0.004)));
+    }
+    for (const s of [-1, 1])
+        up.add(tube([[s * 0.19, 0.12, 0.06], [s * 0.2, 0.12, -0.03], [s * 0.18, 0.12, -0.15]], 0.0075, M.tie, 14));
+    {
+        const t = noInk(new T.Mesh(new T.PlaneGeometry(0.25, 0.25), K.printM(K.burst('ONLY', '19'))));
+        t.rotation.z = 0.2;
+        cd.add(at(t, -0.325, 0.74, 0.006));
+    }
+    holder.traverse(o => { if (o.isMesh) {
+        o.castShadow = !o.material.transparent;
+        o.receiveShadow = true;
+    } });
+    let awake = 0;
+    const ease = (v, to, k) => v + (to - v) * k;
+    const N = { x: 0.05, y: -0.16, z: 0.07 };
+    function tick(f, walked, r) {
+        const R = r || {}, L = R.logos || null;
+        for (let i = 0; i < 3; i++)
+            logos[i].set(L ? L[i] : ['grudge', 'motherwall', 'honeybane'][i], R.spon === i);
+        awake = ease(awake, R.awake ? 1 : 0, 0.08);
+        const a = awake, w = (walked || 0) * 9, step = Math.sin(w) * (w ? 1 : 0), still = walked === tick.w;
+        tick.w = walked;
+        tick.s = ease(tick.s || 0, still ? 0 : 1, 0.2);
+        const s = tick.s;
+        const P = 620, t = f % P, yawn = t > 470 && t < 560 ? Math.sin((t - 470) / 90 * PI) : 0, q = Math.floor(f / 150) % 4, look = [-1, -1, 1, 0][q], blink = f % 190 < 9 ? 2 : f % 190 < 14 || f % 400 > 340 ? 1 : 0;
+        legs.forEach(([g, h], i) => { g.rotation.x = h * (1 - s) + step * 0.42 * s * (i ? -1 : 1); });
+        b.position.y = Math.abs(Math.cos(w)) * 0.012 * s + a * Math.abs(Math.sin(f * 0.16)) * 0.07;
+        b.rotation.z = Math.sin(f * 0.021) * 0.012 * (1 - s) + step * 0.05 * s;
+        up.rotation.x = 0.03 - yawn * 0.1 + Math.sin(f * 0.03) * 0.008;
+        up.rotation.z = Math.sin(f * 0.021 + 0.6) * 0.016;
+        N.x = ease(N.x, (q === 3 ? 0.2 : 0.06) * (1 - a) - yawn * 0.34 - a * 0.08, 0.08);
+        N.y = ease(N.y, [-0.22, -0.3, 0.3, 0.05][q] * (1 - a), 0.05);
+        N.z = ease(N.z, (q === 3 ? 0.13 : 0.06) * (1 - a) + a * 0.1 * Math.sin(f * 0.16), 0.06);
+        hd.rotation.set(N.x, N.y, N.z);
+        arms.forEach(([g, r0], i) => { const o = i ? 1 : -1; g.rotation.x = r0[0] + step * 0.3 * s * (i ? 0.3 : 1) - a * 1.9 * (i ? 0.2 : 1); g.rotation.z = r0[2] + Math.sin(f * 0.024 + i) * 0.02 + a * o * (0.3 + 0.16 * Math.sin(f * 0.32)); });
+        cd.rotation.x = -0.05 - s * 0.09 + Math.sin(f * 0.035) * 0.012 + a * 0.03 * Math.sin(f * 0.32);
+        face.set(a > 0.5 ? 0 : look, yawn > 0.25 ? 2 : blink, a > 0.5 ? 0 : Math.round(yawn * 3), a > 0.5);
+    }
+    return { holder, cores: [], setFull() { }, moving, tick };
 }
 ;
 /* view3d/beachstage.js */
@@ -62973,12 +63268,16 @@ const GAMEVIEW = (function () {
     const SNR = { away: 0, spool: false, ribbons: 0 };
     function snareSees(r, ang) { const S = GM.snare, x = GM.player.visualX - r.x, y = GM.player.visualY - r.y; SNR.away = Math.atan2(x, y) - ang; SNR.spool = !!(S && S.on); SNR.ribbons = S ? S.ribbons : 0; return SNR; }
     function robot(r) {
-        const toasty = r.id === 'carrier_fire', suds = r.id === 'suds', gravel = r.id === 'gravel', salvage = r.id === 'salvage', snare = r.id === 'snare', hula = r.id === 'outofoffice', badKey = toasty ? 'toasty' : suds ? 'suds' : gravel ? 'gravel' : salvage ? 'salvage' : snare ? 'snare' : hula ? 'hula' : 'carrier';
+        if (r.id === 'tourney_blaze') {
+            if (!battling() && !STAGE.sunk)
+                return false;
+        }
+        const toasty = r.id === 'carrier_fire' || r.id === 'tourney_toasty', blaze = r.id === 'tourney_blaze', promo = r.id === 'promo', suds = r.id === 'suds', gravel = r.id === 'gravel', salvage = r.id === 'salvage', snare = r.id === 'snare', hula = r.id === 'outofoffice', badKey = toasty ? 'toasty' : suds ? 'suds' : gravel ? 'gravel' : salvage ? 'salvage' : snare ? 'snare' : hula ? 'hula' : blaze ? 'blaze' : promo ? 'promo' : 'carrier';
         try {
             if (bad.has(badKey))
                 return false;
-            const key = badKey === 'carrier' ? 'carrier:' + r.def.style : badKey, b = bodyFor(r, key, () => { const C = toasty ? view3dToasty(T, r.col) : suds ? view3dSuds(T, r.col) : gravel ? view3dGravel(T, r.col) : salvage ? view3dSalvage(T, '#9fc4ff') : snare ? view3dSnare(T, '#ffd27a') : hula ? view3dHula(T) : view3dCarrier(T, r.col, r.def.style); C.holder.userData.inkGroup = true; toonify(C.holder, look.grad, { sat: 1.0 }); if (C.moving) {
-                for (const g of C.moving.concat(C.cores))
+            const key = badKey === 'carrier' ? 'carrier:' + r.def.style : badKey, b = bodyFor(r, key, () => { const C = toasty ? view3dToasty(T, r.col) : suds ? view3dSuds(T, r.col) : gravel ? view3dGravel(T, r.col) : salvage ? view3dSalvage(T, '#9fc4ff') : snare ? view3dSnare(T, '#ffd27a') : hula ? view3dHula(T) : blaze ? view3dBlaze(T) : promo ? view3dPromo(T) : view3dCarrier(T, r.col, r.def.style); C.holder.userData.inkGroup = true; toonify(C.holder, look.grad, { sat: 1.0 }); if (C.moving) {
+                for (const g of C.moving.concat(C.cores || []))
                     g.userData.dynamic = true;
                 for (const g of [C.holder].concat(C.moving))
                     CORE.mergeStill(g);
@@ -62987,6 +63286,12 @@ const GAMEVIEW = (function () {
             if (!b)
                 return false;
             shade(b, r.x, r.y);
+            if (blaze) {
+                b.ang = Math.atan2(Math.cos(r.dir), Math.sin(r.dir));
+                stand(b, r.x, r.y, 0, BLAZE_SCALE);
+                b.C.tick(GM.frame, r);
+                return true;
+            }
             b.C.setFull(r.full);
             if (b.C.moving) {
                 const d = b.px == null ? 0 : Math.hypot(r.x - b.px, r.y - b.py);
@@ -62995,7 +63300,7 @@ const GAMEVIEW = (function () {
                 b.py = r.y;
             }
             b.ang = Math.atan2(Math.cos(r.dir), Math.sin(r.dir));
-            stand(b, r.x, r.y, 0, toasty ? 1.05 : suds ? 1.08 : gravel ? 1.05 : snare ? 1.45 : hula ? 1.15 : 1);
+            stand(b, r.x, r.y, 0, toasty ? 1.05 : suds ? 1.08 : gravel ? 1.05 : snare ? 1.45 : hula ? 1.15 : promo ? PROMO_SCALE : 1);
             if (b.C.peek)
                 peeker(r, b);
             if (b.C.tick)
@@ -63150,7 +63455,7 @@ const GAMEVIEW = (function () {
                 console.warn('the 3D view draws no graft: ' + ((e && e.message) || e));
         }
     }
-    const BLAZE_SCALE = 1.05;
+    const BLAZE_SCALE = 1.05, PROMO_SCALE = 1.25;
     let blazeTrail = null;
     const blazeFloor = (x, y) => GM.liftPx(x, y) / UPX;
     const BLAZE_OUT = 1.6, blazeAt = new T.Vector3();

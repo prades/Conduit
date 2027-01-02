@@ -115,6 +115,7 @@ function facilityTutorialTick() {
     if (typeof graftTick === "function") graftTick();   // GRAFT, going round his garden in The Underground (js/graft.js)
     if (typeof clinicTick === "function") clinicTick();   // HIT AND STAND'S CLINIC in The Underground (js/clinic.js)
     if (typeof storyTick === "function") storyTick();   // THE QUEST LINE after the tutorial (js/story.js)
+    if (typeof tourneyTick === "function") tourneyTick();   // THE BEGINNER TOURNAMENT in the arena (js/tournament.js)
     if (typeof blazeTick === "function") blazeTick();   // BLAZE, your rival: his laps in the arena, his two scenes (js/blaze.js)
     if (typeof circuitTutorialTick === "function") circuitTutorialTick();   // THE CIRCUIT'S TUTORIAL: the Crystal's hall, the first follower, its evolving (js/circuittutorial.js; a new game on the hexagon floor)
     if (typeof facilityPerfTick === "function") facilityPerfTick();

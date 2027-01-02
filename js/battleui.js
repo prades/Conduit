@@ -135,13 +135,21 @@ let _uniFoes = null;   // { el, key }
 function _uniFoeList() { return typeof _cb !== "undefined" && _cb && _cb.foes && typeof _cbFoeOk === "function" ? _cb.foes.filter(a => _cbFoeOk(a) && !a.showcase && !a.showcaseDummy) : []; }
 // A ROBOT'S NAME on its tile, small enough to be read whole (SIR SALVAGE's, the arena's CARRIERs': 18 px cut them to "SIR SA..."): its size from its letters and the room its forms' bars leave it (game.html .un-rob .un-nm)
 function uniRobName(name, n) { const px = Math.floor((142 - Math.max(1, n) * 20) / (String(name || "").length * 0.62)); return px < 18 ? ' style="font-size:' + Math.max(10, px) + 'px"' : ""; }
+// WHAT A ROBOT'S OWN TRICK IS DOING, under its creatures' tiles (js/tournament.js tourneyTile): a word of it (BLAZE: REDLINE +36%, OUT OF GAS), or its sponsors' three logos, the one it plays now lit, the next one marked (PROMO; the owner, 2027-01-02: "its
+// next logo shown"). Where it is and how it looks the agent's, PROVISIONAL
+function uniRobOwn(o) {
+    if (!o) return ""; if (!o.logos) return '<i class="un-own" style="--o:' + o.col + '"><b class="un-own-t">' + _cfEsc(o.text) + "</b></i>";
+    const look = m => typeof TEAMWORK_SEEN !== "undefined" && TEAMWORK_SEEN.look[m] || { bg: "#ffffff", ink: "#14161a", edge: CARD_MAKERS[m].col };   // (each company's own colours, as on its TEAMWORK tab)
+    return '<i class="un-own un-spon" aria-label="Its sponsors">' + o.logos.map((m, i) => { const K = look(m), at = i === o.now ? "now" : i === o.next ? "next" : ""; return '<b class="' + at + '" style="--o:' + K.edge + ";--b:" + K.bg + '"><i>' + cardMakerLogo(m, m === "grudge" ? K.ink : K.edge) + "</i><small>" + (at === "now" ? "NOW" : at ? (o.left > 1 ? "IN " + o.left + " ROUNDS" : "NEXT ROUND") : "") + "</small></b>"; }).join("") + "</i>";
+}
 function uniFoes() {
     const I = typeof _cfRobInfo === "function" ? _cfRobInfo() : null, fan = _cf.el;
     const wild = !I && fan && _uniFoeList().some(a => a.mudpup);   // (THE BIG MUD PUP, js/mudpup.js: no robot over it, its own block alone in the column)
     if (!I && !wild) { if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected) _uniFoes.el.remove(); _uniFoes = null; return; }
     const L = _uniFoeList(), en = a => typeof circuitEnergyOf === "function" ? circuitEnergyOf(a) : [], live = a => { const f = typeof diceLiveFaces === "function" ? diceLiveFaces(a)[0] : null; return f ? f.face : ""; }, wait = a => { try { return typeof cardBattleCharged === "function" ? cardBattleCharged(a) : []; } catch (e) { return []; } };
     const RS = I && typeof cardBattleStoreOn === "function" && cardBattleStoreOn() ? { en: _cbStoreOf(_cb.rob), cap: _cbStoreCap(_cb.rob) } : null;   // (THE ENERGY BANK AS STORAGE: the robot's strip is its bank, as yours)
-    const key = (I ? _cfRobKey() + "|" + _cb.rob.en.hand.join("") : "wild") + "|" + (RS ? RS.en.join("") + "/" + RS.cap : "") + "|" + L.map(a => [_cbLogName(a), Math.round(a.health || 0), Math.round(a.maxHealth || 0), en(a).length, live(a), wait(a).map(t => t.tag).join("+"), typeof fxSig === "function" ? fxSig(a) : "", uniTxSig(a), (s => s ? s.tier + "." + s.up : "")(uniFoeSpeed(a))].join(":")).join("|") + "|" + (typeof innerWidth === "number" ? innerWidth : 0);
+    const own = I && typeof tourneyTile === "function" ? tourneyTile(I) : null;   // (BLAZE's REDLINE, PROMO's sponsors: js/tournament.js)
+    const key = (own ? JSON.stringify(own) : "") + (I ? _cfRobKey() + "|" + _cb.rob.en.hand.join("") : "wild") + "|" + (RS ? RS.en.join("") + "/" + RS.cap : "") + "|" + L.map(a => [_cbLogName(a), Math.round(a.health || 0), Math.round(a.maxHealth || 0), en(a).length, live(a), wait(a).map(t => t.tag).join("+"), typeof fxSig === "function" ? fxSig(a) : "", uniTxSig(a), (s => s ? s.tier + "." + s.up : "")(uniFoeSpeed(a))].join(":")).join("|") + "|" + (typeof innerWidth === "number" ? innerWidth : 0);
     if (_uniFoes && _uniFoes.el.isConnected && _uniFoes.key === key) return;
     if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected) _uniFoes.el.remove();
     const col = document.createElement("div"); col.className = "un-col"; _uniFoes = { el: col, key };
@@ -155,6 +163,7 @@ function uniFoes() {
     { const src = typeof _dlgRobotPic === "function" ? _dlgRobotPic(I.col, I.id) : null, pic = r.querySelector(".un-pic"); if (src && pic) { if (src.getContext) { const cv = document.createElement("canvas"); cv.width = src.width; cv.height = src.height; try { cv.getContext("2d").drawImage(src, 0, 0); } catch (e) {} pic.appendChild(cv); } else { const im = document.createElement("img"); im.alt = ""; im.src = src.src || String(src); pic.appendChild(im); } } }
     col.appendChild(r); }
     for (const a of L) { const b = document.createElement("div"); b.className = "un un-foe"; b.style.setProperty("--k", a.element && a.element !== "none" && typeof energyColor === "function" ? energyColor(a.element) : "#ff8d7f"); uniBlock(b, a, _cbLogName(a), true, null, 0); b._uniOf = a; col.appendChild(b); }
+    if (own) { const o = document.createElement("div"); o.innerHTML = uniRobOwn(own); col.appendChild(o.firstChild); }   // (under its creatures: clear of the turn's bar and of what it says)
     fan.appendChild(col);
     if (r) r.addEventListener("click", ev => { if (!_uniFoePop) return; ev.preventDefault(); ev.stopPropagation(); uniFoeClose(); });   // (its creatures back from behind the card open in their place: your tile's tap, mirrored)
     _uniFoeLean();

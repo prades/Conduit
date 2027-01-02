@@ -66,7 +66,7 @@ function musicPlace() {
     return (typeof ccOpenTab !== "undefined" && ccOpenTab) || (typeof cardsPanelOpen !== "undefined" && cardsPanelOpen) ? "roster" : _mu.room === "under" && typeof norefundsAwake === "function" && norefundsAwake() ? "vend" : _mu.room;      // (NO REFUNDS, the vending machine: the owner's "Waterfall" while his lights are on and at his sheet, from its fifth bar, where the drums come in; its quiet beginning comes when it goes round)
 }
 // which song a battle has: a big robot's (any challenger that is not a Carrier) by the stage it is on, else the battle track; chosen as the battle begins
-function _muBig(r) { return MUSIC.big[circuitStageOf(r) - 1] || "boss"; }
+function _muBig(r) { const t = r && ((r.def && r.def.tourney) || r.tourney); return MUSIC.big[(t ? t + 1 : circuitStageOf(r)) - 1] || "boss"; }
 function musicFight() { const A = typeof _ci !== "undefined" && _ci ? _ci.active : null; return A && A.r && !/^carrier_/.test(A.r.id) ? _muBig(A.r) : "battle"; }
 function _muUltNow() { const T = typeof _cb !== "undefined" ? _cb.turn : null; return T && ((T.who === "act" && T.kind === "ult") || (T.who === "foe" && T.cast && T.cast.kind === "ult")) ? T : null; }
 // how the battle ended (js/cardbattle.js cardBattleEnd, before anything of it is let go)

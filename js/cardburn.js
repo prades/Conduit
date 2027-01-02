@@ -49,6 +49,7 @@ const CARD_WAYS = {
     seep: { refill: true }, fester: { refill: true }, linger: { refill: true }, contagion: { refill: true }, virulence: { refill: true }, noxious_cloud: { refill: true }, expiration_date: { refill: true },
     // HONEYBANE's other cards (BLOSSOM, 2026-12-27; docs/CARD-REDESIGN.md §6.8), and the four that came to it (§6.14). None on RESTORE (up to 3 energy: it would pay for itself for ever), EARLY BLOOM, SECOND SPRING and WASH AWAY (BURNED) or GREENHOUSE (it stays all battle)
     // THIRTEEN CARDS (2027-01-02, js/companycards.js): their companies' own ways. None on HIGH DOSE and REORDER (back in the deck, the one brings the other round for ever), CALIBRATE (ELECTRIC has none) or CRYOSTASIS
+    pedal_down: { over: { pedal: 0.55 }, say: "+55% each", face: "<<This attack:>> [[BURN]] the rest of your hand. {{+55%}} damage for each card burned." },   // (BLAZE's own; no CHEAP: it is all in, or not)
     full_throttle: { cheap: true, over: { throttle: 0.5 }, say: "+50% each", face: "<<This attack:>> {{+10%}} damage, and {{+50%}} for each other GRUDGE HEAVY card on it." },
     grudge_match: { over: { mult: 1.25 }, say: "+25% damage", face: "<<This attack:>> {{+25%}} damage. If it knocks an enemy out, its other GRUDGE HEAVY cards come back to your hand." },
     double_shift: { over: { double: 2 }, say: "two cards work twice", face: "{{Two}} other GRUDGE HEAVY cards on this attack work {{twice}}. <<Alone:>> nothing." },
@@ -490,6 +491,13 @@ function cardWreck(H, n) {   // the n oldest of a side's pile burned; which, the
     const out = []; for (const c of (H.tc.ages || []).slice()) { if (out.length >= n) break; if (!_cwPileOut(H, c[0], c[1])) continue; H.tc.ages.splice(H.tc.ages.indexOf(c), 1); cardBurnAdd(H, c[1]); out.push(c); } return out;
 }
 function cardWreckBack(H, L) { for (const c of (L || []).slice().reverse()) { cardBurnBack(H, c[1]); (c[0] === "energy" ? H.en.used : H.tc.used).unshift(c[1]); H.tc.old[c[0]][c[1]] = (H.tc.old[c[0]][c[1]] | 0) + 1; H.tc.ages.unshift(c); } }   // (the card taken back)
+// PEDAL DOWN: the rest of a side's hand burned, its tactic cards and its energy cards (not one of ELSEWHERE's out of the discard pile); which, in the hand's order ([kind, id, place]), and the card with its bonus
+function cardPedalN(H, not) { return cardFreeHand(H, not).length + H.en.hand.length; }   // (not: the card itself, while it is still in the hand)
+function cardPedal(H, C) {
+    const L = [], stay = (H.tc.here || []).slice(); for (const [kind, A] of [["tactic", H.tc.hand], ["energy", H.en.hand]]) for (let i = A.length - 1; i >= 0; i--) { const id = A[i], s = kind === "tactic" ? stay.indexOf(id) : -1; if (id === "shuffle") continue; if (s >= 0) { stay.splice(s, 1); continue; } A.splice(i, 1); cardBurnAdd(H, id); L.push([kind, id, i]); }
+    return { C: Object.assign({ base: C }, C, { mult: (C.mult || 1) + C.pedal * L.length, pedaled: L.length }), L };
+}
+function cardPedalBack(H, L) { for (const [kind, id, i] of (L || []).slice().reverse()) { cardBurnBack(H, id); (kind === "energy" ? H.en.hand : H.tc.hand).splice(i, 0, id); } }   // (the card taken back: each in its old place)
 function cardDumpOwn(source, n, name) {   // one of a side's dumps its own side's deck: said in the log, and over it; how many went
     const H = _cbHolderOf(_cbFrom(source)), mine = H === _cb, L = cardDumpTop(H, n), w = L.length + (L.length === 1 ? " CARD" : " CARDS"); if (!L.length) return 0; if (typeof comboJobBy === "function") comboJobBy(source, "pile", L.length); if (typeof instinctResult === "function") instinctResult(H, "supply");   /* (ARCHETYPES: its own deck's cards moved) */
     _cbLogAdd((mine ? "" : H.name + " \u00b7 ") + name + " \u00b7 " + w + " OF " + (mine ? "YOUR" : "ITS") + " OWN DECK DUMPED \u00b7 " + L.join(", "), mine ? "you" : "foe");

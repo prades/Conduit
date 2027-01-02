@@ -1,4 +1,4 @@
-// MADE BY node tools/cardranks.js FROM design/card-ranking.json: never edited by hand. Each tactic card's STARTING RATING in the card market (js/cardmarket.js; docs/CARD-MARKET.md §2e): what 14124 played-out battles
+// MADE BY node tools/cardranks.js FROM design/card-ranking.json: never edited by hand. Each tactic card's STARTING RATING in the card market (js/cardmarket.js; docs/CARD-MARKET.md §2e): what 14364 played-out battles
 // say it is worth, 1000 the average card. A card not in it starts at 1000.
 const CARD_RATING_START = {
     overdraft: 1480,
@@ -59,6 +59,7 @@ const CARD_RATING_START = {
     deep_freeze: 1060,
     high_dose: 1060,
     house_rules: 1055,
+    pedal_down: 1055,
     spring_tide: 1055,
     expiration_date: 1050,
     heavy_load: 1050,

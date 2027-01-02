@@ -224,6 +224,8 @@ const CIRCUIT = {
 const _ci = { robots: [], placed: false, active: null, prompt: null, el: null, egg: null, hops: [], rec: { beaten: {}, stage: 1, beat: {}, stages: {}, prize: {}, line: null }, open: 0, wait: 0 };   // (rec: what the save keeps of the robots, circuitSave below; open: how far the Carriers' door is open; wait: when the next may use it)
 function circuitOn() { return typeof HEX_FLOOR_ON !== "undefined" && !!HEX_FLOOR_ON && typeof facilityPlay !== "undefined" && !!facilityPlay; }
 function circuitRobots() { return _ci.robots; }
+// THE TOURNAMENT'S OPPONENTS (js/tournament.js) are kept apart in `guests`: they come and go in the arena, and nothing that counts the floor's own robots (the board, the Carriers' line, the save) counts them
+function circuitDef(id) { return CIRCUIT.robots.find(R => R.id === id) || (CIRCUIT.guests || []).find(R => R.id === id) || null; }
 function circuitActive() { return !!_ci.active; }   // (a challenge under way: its forms popping out or its battle on)
 function circuitColour(style) { return CIRCUIT.colours[style] || "#19e6c1"; }
 function _ciF() { return typeof frame !== "undefined" ? frame : 0; }
@@ -271,10 +273,11 @@ function circuitRivalEvolve(f, formId) {
 }
 // WHAT IT SENDS OUT THIS TIME: its own forms, or what the Circuit's tutorial asks of it (js/circuittutorial.js circuitTutorialLineup: eggs, so many, at your first follower's level, one to evolve
 // mid-fight). { forms, eggs, level, evolve } — evolve: { round, at } or null
-function circuitLineup(r) { const U = _ciLineup(r); if (U && !U.tut && typeof circuitDeck88 === "function" && circuitDeck88()) { U.xp = U.level; U.level = Math.max(1, U.level - CIRCUIT_DECK88.lower); } return U; }   // (UNTIL THE TOURNAMENT its creatures a few levels lower, their XP as it was: js/circuitcards.js CIRCUIT_DECK88)
+function circuitLineup(r) { const U = _ciLineup(r); if (U && !U.tut && !(r.def && r.def.tourney) && typeof circuitDeck88 === "function" && circuitDeck88()) { U.xp = U.level; U.level = Math.max(1, U.level - CIRCUIT_DECK88.lower); } return U; }   // (UNTIL THE TOURNAMENT its creatures a few levels lower, their XP as it was: js/circuitcards.js CIRCUIT_DECK88)
 function _ciLineup(r) {
     const T = r && typeof circuitTutorialLineup === "function" ? circuitTutorialLineup(r) : null;
     if (T && T.forms && T.forms.length) return { forms: T.forms.slice(), eggs: !!T.eggs, level: T.level || r.def.level, evolve: T.evolve || null, tut: true };
+    if (r && r.def && r.def.tourney) return { forms: tourneyForms(r.def).slice(), eggs: false, level: r.def.level, evolve: null, tut: false };   // (THE BEGINNER TOURNAMENT'S: its own three at its own level, no stages: js/tournament.js)
     if (r && r.def && !circuitArenaIs(r)) { const S = circuitStageOf(r), D = r.def, all = D.forms.concat(D.more || []), n = D.grow ? D.grow[S - 1] || D.forms.length : D.forms.length; return { forms: all.slice(0, Math.max(1, n)), eggs: false, level: D.level + CIRCUIT.solo.level * (S - 1), evolve: null, tut: false, stage: S }; }   // (EVERY ROBOT'S STAGES: at stage 1 exactly what it was)
     if (circuitArenaIs(r)) { const A = CIRCUIT.arena, S = circuitArenaStage(); return { forms: r.def.forms.slice(0, Math.max(1, A.forms[S - 1] || 1)), eggs: false, level: A.levels[S - 1] || r.def.level, evolve: null, tut: false, stage: S }; }   // (THE ARENA'S STAGES: so many forms at that level)
     return { forms: r.def.forms.slice(), eggs: false, level: r.def.level, evolve: null, tut: false };
@@ -338,6 +341,7 @@ function circuitPlace(F) {
         _ci.robots.push({ id: R.id, def: R, x: h[0], y: h[1], homeX: h[0], homeY: h[1], dir: Math.atan2(s[1] - h[1], s[0] - h[0]), homeDir: Math.atan2(s[1] - h[1], s[0] - h[0]), goal: null, zone: Z, fight, walk: null, rest: _ciF() + 120 + _ci.robots.length * 90, full: R.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(R.style) });
     }
     _ciHallPlace(taken);   // THE CARRIERS, in the Main Hallway or behind their door
+    if (typeof tourneyPlace === "function") tourneyPlace();   // (THE BEGINNER TOURNAMENT'S three, out of sight till it is their match: js/tournament.js)
     for (const r of _ci.robots) { r.beaten = !!_ci.rec.beaten[r.id]; r.full = circuitLineup(r).forms.length; }   // (what the save kept: circuitApply)
     _ci.placed = true; return _ci.robots.length;
 }
@@ -357,6 +361,7 @@ function circuitTap(ex, ey) {
     const r = circuitRobotAtScreen(ex, ey); if (!r) return false;
     // TAPPED FROM AFAR, YOU WALK TO IT (the novice's play test, 2027-01-02, docs/HOTFIX-SCHEDULE.md: he tapped TOASTY down the hall twice and nothing moved, its COME CLOSER gone before he saw it): to
     // `walkTo` tiles of it, where its question comes by itself. Somebody you cannot fight this way (SNARE, or one passing through) answers as before. The agent's, PROVISIONAL.
+    if (r.def.tourney) return tourneyTap(r);   // (THE BEGINNER TOURNAMENT'S: its question again)
     if (!r.def.league && !r.lead && Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach && typeof facilityWalkTo === "function") {
         const d = Math.hypot(player.x - r.x, player.y - r.y), k = CIRCUIT.walkTo / d, x = r.x + (player.x - r.x) * k, y = r.y + (player.y - r.y) * k, h = typeof cardHexStand === "function" ? cardHexStand(x, y, 1.6) : null;
         if (h ? facilityWalkTo(h[0], h[1], true) : facilityWalkTo(Math.round(x), Math.round(y))) { if (typeof facilityTapCap === "function") facilityTapCap(); return true; } }
@@ -378,7 +383,7 @@ function _ciAskTick() {
         else if (CIRCUIT.ask.life > 0 && cur.t >= CIRCUIT.ask.life && !(typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(A))) { _ciAskStop(); A.hush = true; }   // (ITS QUESTION GOES BY ITSELF: read, and out of the way; cur.t: frames since its last page was typed, js/dialogue.js)
         return; }
     if (cur || _dlgQueue.length || (typeof dialoguePaused === "function" && dialoguePaused())) return;
-    let r = null, d = CIRCUIT.ask.near; for (const q of _ci.robots) { if (q.in || q.pass || q.hush || q.lead || q.def.league || _ciHeld(q)) continue; const e = away(q); if (e <= d) { d = e; r = q; } }
+    let r = null, d = CIRCUIT.ask.near; for (const q of _ci.robots) { if (q.in || q.pass || q.hush || q.lead || q.def.league || q.def.tourney || _ciHeld(q)) continue; const e = away(q); if (e <= d) { d = e; r = q; } }
     if (!r) return;
     if (!r.greeted) { r.greeted = true; if (r.id === "suds" && circuitSudsTalk(r)) return; }
     const L = CIRCUIT.lines[r.id], quiet = typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r), t = quiet ? circuitTutorialQuietAsk(r) : L && ((L.late && circuitPlayLate(r) && L.late.helloAgain) || ((r.wins || 0) + (r.losses || 0) > 0 || r.beaten) && L.helloAgain || L.hello); if (!t) return;   // (THE CIRCUIT'S TUTORIAL: its Carrier asks with a readout, not its words)
@@ -398,6 +403,7 @@ function circuitDeckBanned() {
 }
 function circuitChallenge(id, led) {
     const r = _ci.robots.find(q => q.id === id); if (!r || _ci.active || !circuitOn() || r.lead || r.in || r.pass) return false;
+    if (r.def.tourney && !led) return tourneyTap(r);   // (js/tournament.js: its question first)
     if (r.def.league && !led) { _ciSay(r, "TELL SIDE QUEST YOU ARE READY"); return false; }   // (SNARE: SIDE QUEST starts it, js/snare.js)
     if (!led && Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) { _ciSay(r, "COME CLOSER TO TALK"); return false; }
     if (circuitDeckBanned()) { _ciSay(r, "YOUR DECK HOLDS A BANNED CARD · UNDERGROUND ONLY"); if (typeof invSay === "function") invSay("YOUR DECK HOLDS A BANNED CARD: PLAY IT IN THE UNDERGROUND, OR CHANGE DECKS", false); return false; }   // (THE CASINO'S BANNED CARDS: "Deck refused" upstairs, the owner 2026-12-19)
@@ -461,6 +467,9 @@ function circuitTick() {
         if (r.goal && typeof battleStageOn === "function" && battleStageOn()) { r._stageBack = { x: r.x, y: r.y, dir: r.dir }; r.x = r.goal.x; r.y = r.goal.y; r.dir = r.goal.dir; }   // (on THE BATTLE STAGE it is put there in the cut, behind its forms off the field, and back where it stood after: circuitStageBack)
     }
     const up = r.forms.filter(f => !f.dead && f.health > 0), on = typeof cardBattleActive === "function" && cardBattleActive();
+    if (!up.length && r.def.tourney) {   // WON A MATCH OF THE BEGINNER TOURNAMENT: no stage, no shards, no ward of its own: js/tournament.js says what comes
+        r.beaten = true; r.wins++; r.forms = []; r.full = 0; _ci.active = null; r.goal = null; _ciSay(r, r.def.name + " BEATEN"); _ciTalk(r, "lose"); tourneyWon(r); if (typeof facilitySaveWrite === "function") facilitySaveWrite(); return;
+    }
     if (!up.length) {   // WON: every form of it down
         const first = !r.beaten; _ciHallBeaten(r); r.beaten = true; r.wins++; r.forms = []; r.full = 0; _ci.active = null; r.goal = null;
         _ciSay(r, first ? r.def.name + " BEATEN" : "BEATEN AGAIN"); _ciTalk(r, "lose"); r.bowAt = f0;   // (OUT OF OFFICE: her picture breaks up, comes back, and she bows: view3d/hulabot.js)
@@ -473,7 +482,7 @@ function circuitTick() {
         return;
     }
     if (!on && f0 - A.started > 30) { const beat = typeof partyMembers === "function" && !partyMembers().some(f => f && !f.dead && f.health > 0) || (typeof player !== "undefined" && player && player.dead);   // (your squad all down: it won; else you ran)
-        _ciRecall(r); _ci.active = null; r.goal = null; _ciSay(r, "ITS FORMS GO BACK IN"); if (beat) { r.losses = (r.losses || 0) + 1; r.greeted = false;   /* (you are set down far from it: its last words are not the greeting that goes as you walk away, SUDS's) */ _ciTalk(r, "win"); if (typeof snareLost === "function") snareLost(r); if (typeof clinicLost === "function") clinicLost(r);   /* (HIT AND STAND: down in The Underground, their door opens and they have heard it: js/clinic.js) */ } else if (typeof snareLost === "function") snareLost(r); }   // LOST or RUN: nothing lost
+        _ciRecall(r); _ci.active = null; r.goal = null; _ciSay(r, "ITS FORMS GO BACK IN"); if (r.def.tourney) { if (beat) { r.losses = (r.losses || 0) + 1; _ciTalk(r, "win"); } tourneyLost(r, beat); return; } if (beat) { r.losses = (r.losses || 0) + 1; r.greeted = false;   /* (you are set down far from it: its last words are not the greeting that goes as you walk away, SUDS's) */ _ciTalk(r, "win"); if (typeof snareLost === "function") snareLost(r); if (typeof clinicLost === "function") clinicLost(r);   /* (HIT AND STAND: down in The Underground, their door opens and they have heard it: js/clinic.js) */ } else if (typeof snareLost === "function") snareLost(r); }   // LOST or RUN: nothing lost
 }
 // THE BATTLE STAGE (js/battlestage.js battleStageLeave): each robot put on the stage for its battle back where it stood (it walks home from there as after any battle)
 function circuitStageBack() { for (const r of _ci.robots) if (r._stageBack) { r.x = r._stageBack.x; r.y = r._stageBack.y; r.dir = r._stageBack.dir; r._stageBack = null; if (r.goal && typeof battleStageIn === "function" && battleStageIn(r.goal.x, r.goal.y)) r.goal = null; } }
@@ -708,7 +717,7 @@ function circuitWon(r, U) {
 // `in`: behind the door (not drawn, not asked, not tapped); `pass`: on its way through, { out, pts, i }.
 function circuitHallLine() { const L = CIRCUIT.hall.line, S = _ci.rec.line; if (!Array.isArray(S)) return (_ci.rec.line = L.slice()); return S; }
 function _ciHallMine(r) { return !!r && !!r.def && !!r.def.hall; }
-function _ciHallOut(r) { return circuitHallLine().indexOf(r.id) < CIRCUIT.hall.out || _ciHeld(r) || _ciHallWanted(r); }   // (it belongs in the hallway: in the first of the line, or its egg waits for you, or the tutorial's match is with it)
+function _ciHallOut(r) { if (typeof tourneyHas === "function" && tourneyHas(r.id)) return false;   /* (TOASTY, in his match in the arena: js/tournament.js) */ return circuitHallLine().indexOf(r.id) < CIRCUIT.hall.out || _ciHeld(r) || _ciHallWanted(r); }   // (it belongs in the hallway: in the first of the line, or its egg waits for you, or the tutorial's match is with it)
 function _ciHallWanted(r) { return typeof circuitTutorialWantsRobot === "function" && circuitTutorialWantsRobot(r); }
 function _ciHallAt(d) { const D = CIRCUIT.hall.door; return [D.x + Math.cos(D.dir) * d, D.y + Math.sin(D.dir) * d]; }
 function _ciHallBeaten(r) { if (!_ciHallMine(r)) return; const L = circuitHallLine(), i = L.indexOf(r.id); if (i < 0) return; L.splice(i, 1); L.push(r.id); r.left = _ciF(); }   // (to the back; the first waiting is now among the first `out`)
@@ -845,9 +854,9 @@ function circuitPrompt(r, how) {
     }
     if (!r) { _ci.prompt = null; if (!_ci.leaving) _ci.el.classList.remove("open"); return true; }   // (sweeping out: its own timer shuts it, _ciVsLeave)
     _ciVsStop(); _ci.prompt = r; const led = how === "led";
-    const arena = circuitArenaIs(r), staged = !circuitLineup(r).tut && !(typeof circuitTutorialOn === "function" && circuitTutorialOn()), stage = staged ? " \u00b7 STAGE " + circuitStageOf(r) + " OF " + CIRCUIT.arena.stages : "";   /* (its stage: every robot has four since 2026-12-18, the arena's four one between them; none in the tutorial) */
+    const arena = circuitArenaIs(r), staged = !r.def.tourney && !circuitLineup(r).tut && !(typeof circuitTutorialOn === "function" && circuitTutorialOn()), stage = staged ? " \u00b7 STAGE " + circuitStageOf(r) + " OF " + CIRCUIT.arena.stages : "";   /* (its stage: every robot has four since 2026-12-18, the arena's four one between them; none in the tutorial) */
     const ys = typeof partyMembers === "function" ? partyMembers().length : 0, yt = (typeof playerClassKey !== "undefined" && playerClassKey && typeof className === "function" ? className(playerClassKey) + " \u00b7 " : "") + (ys ? "YOUR SQUAD \u00b7 " + ys + (ys === 1 ? " FOLLOWER" : " FOLLOWERS") : "CHALLENGER");
-    const tag = (r.def.title || (typeof energyLabel === "function" ? energyLabel(r.def.style) : String(r.def.style || "").toUpperCase())) + " \u00b7 " + (r.def.league ? "THE UNDERGROUND LEAGUE" : led ? "CHALLENGES YOU!" : "CHALLENGER") + stage + ((arena ? circuitArenaBeat(r.id) : r.beaten) ? " \u00b7 BEATEN" : "");   // (an arena robot's stage and BEATEN in this line, not after its name: too long there for the bar)
+    const tag = (r.def.title || (typeof energyLabel === "function" ? energyLabel(r.def.style) : String(r.def.style || "").toUpperCase())) + " \u00b7 " + (r.def.tourney ? "THE BEGINNER TOURNAMENT \u00b7 " + (r.def.tourney < 3 ? "MATCH " + r.def.tourney + " OF 3" : "THE FINAL") : r.def.league ? "THE UNDERGROUND LEAGUE" : led ? "CHALLENGES YOU!" : "CHALLENGER") + stage + ((arena ? circuitArenaBeat(r.id) : r.beaten && !r.def.tourney) ? " \u00b7 BEATEN" : "");   // (an arena robot's stage and BEATEN in this line, not after its name: too long there for the bar)
     if (_ci.el.style && typeof _ci.el.style.setProperty === "function") { _ci.el.style.setProperty("--ci", r.col); _ci.el.style.setProperty("--you", typeof playerClassKey !== "undefined" && playerClassKey && typeof classColour === "function" ? classColour(playerClassKey) : "#19e6c1"); }
     _ci.el.innerHTML = '<div class="vs-dim"></div><div class="vs-bar them"><div class="vs-face"><canvas class="vs-pic" width="240" height="240"></canvas></div><div class="vs-words"><i class="vs-tag">' + tag + "</i><h3>" + r.def.name + "</h3></div></div>" +   /* (no line-up, prize or rating under it: the owner, 2026-12-18, "don't need all that extra jazz about sends out one form at level 4") */
         '<div class="vs-bar you"><div class="vs-face"><canvas class="vs-pic" width="240" height="240"></canvas></div><div class="vs-words"><i class="vs-tag">' + yt + '</i><h3>YOU</h3></div></div><b class="vs-vs">VS</b><div class="vs-flash"></div>';

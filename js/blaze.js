@@ -7,7 +7,7 @@
 //   THE PACK    the first pack you win upstairs after the tutorial: before it opens he races in, wants one too, and the Crystal says he opens nothing today. That pack has ELEMENTAL SURGE in it (the owner, 2026-12-05: "The first
 //               pack's shiny rare card"), so it is its maker's.
 //   FORMATIONS  with three of the board's four beaten and three followers, he waits at THE BOARD: who stands where, the FORMATIONS page opens, and off he goes. A game saved past that point has this scene first, and then not the other.
-// NOT BUILT: his battle, his deck and his card PEDAL DOWN, his reboot (the tournament, docs/QUEST-LINE.md chapter 3).
+//   HIS MATCH   the Beginner tournament's second, his deck, his card PEDAL DOWN and his reboot: js/tournament.js. Here: he drives into the middle for it and stands there till it is over. NOT BUILT: his rematches after it.
 // His body and what he leaves on the floor: view3d/blazebot.js. Saved: questState("story").blazeAt and formAt. EVERY NUMBER HERE, and the words marked (the agent's), ARE PROVISIONAL.
 const BLAZE = {
     bowl: "r_arena_bowl", inside: 0.85, out: 0.5,    // his lane: this far inside the court's edge; and, where something stands in the way, this far out on the lowest step
@@ -82,7 +82,7 @@ function _bzLaps(f) {
     if ((hard || _bz.slip > 0.26) && _bz.speed > 0.02) { if (f - _bz.markAt >= 2) { _bz.markAt = f; _bzMarks(f, _bz.speed * 2 + 0.06); } if (f % 3 === 0) _bzPuff(f, 1, hard); } else if (_bz.speed > 0.05 && f % 9 === 0) _bzPuff(f, 1);
     if (!who) { _bz.wait = 0; V.mad += (0.45 - V.mad) * 0.006; return; }
     V.mad += (1 - V.mad) * 0.02; if (_bz.speed < 0.004) _bz.wait++; if (_bz.wait % 46 === 20) _bzPuff(f, 3, true);   // (revving)
-    if (known && who === player && _bz.wait > 20 && f - _bz.said > BLAZE.gap && !_bzBusy() && !_stBusy()) { _bz.said = f; _bzSay(BLAZE_LANE[_bz.lane++ % BLAZE_LANE.length]); }
+    if (known && who === player && _bz.wait > 20 && f - _bz.said > BLAZE.gap && !_bzBusy() && !_stBusy() && !(typeof tourneyAt === "function" && tourneyAt())) { _bz.said = f; const met = typeof tourneyState === "function" && tourneyState().beat2 > 0; _bzSay(BLAZE_LANE[met ? 0 : _bz.lane++ % BLAZE_LANE.length]); }   // (not while the tournament is on; and once you have beaten him in it, no more about saving it for the bracket)
     if (_bz.wait > BLAZE.fedUp) { _bz.wait = 0; _bz.way = -_bz.way; _bz.slip = 0; _bz.spun = Math.PI * _bz.way; _bzOnLane(); }
 }
 function _bzEase(steer, dive, lean) { const V = _bz.v; V.steer += (Math.max(-0.5, Math.min(0.5, steer)) - V.steer) * 0.14; V.dive += (dive - V.dive) * 0.12; V.lean += (lean - V.lean) * 0.1; }
@@ -163,11 +163,12 @@ function blazeTick() {
     if (typeof player === "undefined" || !player || !blazeOn()) return; const V = blazeView(), f = _bzF(); if (f === _bz.f) return; _bz.f = f;   // (a step once: a picture drawn again is the same picture)
     if (_bz.owed && !_bzBusy() && !_bz.scene) { const g = _bz.owed; _bz.owed = null; try { g(); } catch (e) { /* the cards are yours already */ } }
     if (_bz.scene) { _bzScene(f); if (_bz.scene && _bz.scene.mad !== undefined) V.mad += (_bz.scene.mad - V.mad) * 0.05; }
-    const due = !_bz.scene && blazeBoardDue(), B = due && typeof boardView === "function" ? boardView() : null;
+    const fight = !_bz.scene && typeof tourneyBlaze === "function" && tourneyBlaze(); if (fight && (_bz.mode === "laps" || (_bz.mode === "go" && _bz.then !== "tourney"))) { const s = tourneySpot(); _bzGo(s[0], s[1], 0, "tourney"); _bz.face = null; }   // (HIS MATCH in the Beginner tournament: off his laps, into the middle, and there he stays till it is over: js/tournament.js)
+    const due = !_bz.scene && !fight && blazeBoardDue(), B = due && typeof boardView === "function" ? boardView() : null;
     if (due && B) {   // HE WAITS AT THE BOARD
         if (_bz.mode === "laps" || (_bz.mode === "go" && _bz.then === "laps")) { const s = BLAZE.board.map(q => [B.x + q[0], B.y + q[1]]).find(q => facilityFloorAt(q[0], q[1], _fp.F)); if (s) { _bzGo(s[0], s[1], Math.hypot(player.x - s[0], player.y - s[1]) > 16 ? 1 : 0, "board"); _bz.face = -Math.PI / 2; } }
         if (_bz.mode === "stand") { _bz.face = Math.hypot(player.x - V.x, player.y - V.y) < 6 ? null : -Math.PI / 2; if (!_bzBusy() && storyState().stamps >= boardCount() && Math.hypot(player.x - B.x, player.y - B.y) <= BLAZE.near) _bz.scene = { id: "board", i: -1, t: f, key: null }; }   // (staring at his own name till you come)
-    } else if (!_bz.scene && _bz.mode === "stand") { _bz.face = null; _bzAway(); }
+    } else if (!_bz.scene && !fight && _bz.mode === "stand") { _bz.face = null; _bzAway(); }
     if (typeof cardBattleActive === "function" && cardBattleActive()) return; if (Math.hypot(player.x - V.x, player.y - V.y) > BLAZE.see && _bz.mode === "laps") return;   // (nobody there to see him)
     if (_bz.mode === "laps") _bzLaps(f); else if (_bz.mode === "go") _bzDrive(f); else _bzStand(f); _bzTidy(f);
 }

@@ -110,7 +110,9 @@ function tacticStarter(id) { const d = tacticDef(id); return !!d && !!d.starter;
 function tacticBudget(id) { const d = tacticDef(id); return !!d && !!d.budget; }
 // A CARD OF AN ELEMENT NOBODY HAS MET (METAL's, 2026-12-28; docs/CARD-REDESIGN.md §6.11): no pack, no single in the card shop, no price in the card market and no place in the collection, but in the test
 // chamber, till this save has had that element (js/config.js `unfound` and not `hadFound`, or `cardsWait` till had: the owner, 2026-12-28, "METAL cards: after you beat him", SIR SALVAGE). GROUND's, ROCK's and WATER's cards are as they were: dealt from the start
-function tacticFound(id) { const el = tacticDef(id) ? tacticDef(id).el : null, e = el && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return !e || !e.unfound || (!!e.hadFound && (!e.cardsWait || elementHad(e.id))) || (typeof testChamberOn === "function" && testChamberOn()); }
+// A CARD WON FROM ONE ROBOT AND NOWHERE ELSE (PEDAL DOWN, BLAZE's own, 2027-01-02; js/tournament.js): in no pack, single, can or market list, and in the collection only once it is yours
+function tacticPrize(id) { const d = tacticDef(id); return !!d && !!d.prize; }
+function tacticFound(id) { if (tacticPrize(id) && !(typeof testChamberOn === "function" && testChamberOn())) return false; const el = tacticDef(id) ? tacticDef(id).el : null, e = el && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return !e || !e.unfound || (!!e.hadFound && (!e.cardsWait || elementHad(e.id))) || (typeof testChamberOn === "function" && testChamberOn()); }
 function tacticD8(id) { return tacticStarter(id) || tacticBudget(id); }   // any of DOUBLE EIGHT's
 // THE STARTER PACK (the owner, 2026-12-26: "the beginning decks have [weak] cards [...] you keep those cards"; "The Crystal's gift before battle 2"): DOUBLE EIGHT's three cards, two of each
 // (the owner: "Two of each"), given once a game by the Circuit's tutorial as its second battle opens (js/circuittutorial.js circuitTutorialLessonDeck) into the deck in use, and yours to keep
@@ -181,6 +183,7 @@ const TACTIC_STACKERS = {
     gold_rush: { by: "gold", most: "goldMax", each: "energy you have dug this battle", unit: "dug" },   // (2026-12-27, GROUND's)
     running_tab: { by: "tab", most: "tabMax", each: "RUNNING TAB you play this battle, this one too,", unit: "tabs", energy: true },   // (2026-12-29: `energy`, its steps are energy given, not damage)
     for_the_fallen: { by: "teamFallen", each: "follower you have lost", unit: "lost", steps: 2 },
+    pedal_down: { by: "pedal", each: "card of your hand it burns", unit: "cards", steps: 5 },   // (2027-01-02, BLAZE's own)
     full_throttle: { by: "throttle", each: "other GRUDGE HEAVY card on the same attack", unit: "cards", steps: 4 },   // (2027-01-02: over its own +10%)
     time_release: { by: "release", each: "other HONEYBANE card you played this round", unit: "cards", steps: 4, turns: true },   // (2027-01-02: `turns`, its steps are turns of poison)
     bitter_end: { by: "bitter", each: "different harmful status on your follower", unit: "statuses", steps: 3 },   // (2026-12-29, NEWPEAK's: no most)

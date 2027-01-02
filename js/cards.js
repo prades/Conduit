@@ -1854,7 +1854,7 @@ function shopBaseValue(key) {   // a card's value before the market: EQUIP_MARKE
     const k = shopKind(key);
     if (k === "equip") return equipMarketValue(equipCard(key));
     if (k === "energy") return typeof energyIdElements === "function" && energyIdElements(deckKeyId(key)).length ? EQUIP_MARKET.energy : 0;   /* (a TWO IN ONE's the same: the agent's, PROVISIONAL) */
-    if (k === "tactic") { const id = deckKeyId(key); return typeof tacticIs === "function" && tacticIs(id) ? EQUIP_MARKET.values[tacticRarity(id)] || 0 : typeof TACTIC_CUT !== "undefined" && Object.prototype.hasOwnProperty.call(TACTIC_CUT, id) ? EQUIP_MARKET.values[TACTIC_CUT[id]] || 0 : 0; }   // (a CUT card, js/decks.js TACTIC_CUT: its value by the rarity it had, for paying back an old save's copies alone; it is neither sold nor bought: shopCard has none)
+    if (k === "tactic") { const id = deckKeyId(key); if (typeof tacticPrize === "function" && tacticPrize(id)) return 0;   /* (a card won from one robot, PEDAL DOWN: never bought, sold or bet) */ return typeof tacticIs === "function" && tacticIs(id) ? EQUIP_MARKET.values[tacticRarity(id)] || 0 : typeof TACTIC_CUT !== "undefined" && Object.prototype.hasOwnProperty.call(TACTIC_CUT, id) ? EQUIP_MARKET.values[TACTIC_CUT[id]] || 0 : 0; }   // (a CUT card, js/decks.js TACTIC_CUT: its value by the rarity it had, for paying back an old save's copies alone; it is neither sold nor bought: shopCard has none)
     return 0;
 }
 // WHAT YOU PAY (THE COMPANIES' REPUTATION, js/reputation.js; the owner, 2026-12-26: "Lower prices"): the price of the day less what your standing with the company that makes it takes off; a pack or a box of

@@ -93,7 +93,7 @@ function comboPlayed() {   // END TURN (js/cardbattle.js _cbSpeedStart): the car
 }
 function comboCardN(el, id, way) {   // what one card played counts for, of ROCK's job or FIRE's: what it puts in the pile, what it burns (js/elementseen.js tells it beforehand)
     const C = CARD_CHANCE[id]; if (!C) return 0; const gone = cardPlayBurns(id, way), fed = C.feed || C.burnHand ? 1 : 0;
-    return el === "rock" ? (gone || way === "refill" ? 0 : 1) + (fed && C.toPile ? 1 : 0) : el === "fire" ? (gone ? 1 : 0) + (fed && !C.toPile ? 1 : 0) + (C.wreck ? 1 : 0) : 0;
+    return el === "rock" ? (gone || way === "refill" ? 0 : 1) + (fed && C.toPile ? 1 : 0) : el === "fire" ? (gone ? 1 : 0) + (fed && !C.toPile ? 1 : 0) + (C.wreck || C.pedal ? 1 : 0) : 0;
 }
 function comboRoundStart() { _cb.combo = null; _cb.stood = new Map(); _cb.stoodHit = new Set(); for (const u of _cbSquad().concat(_cb.foes || [])) { const s = u && u.element === "ground" ? _cb.slots.get(u) : null; if (s) _cb.stood.set(u, s.x + "," + s.y); } }   // (a round begins: where each GROUND one stands)
 function comboHurt(t, src) { if (!_cb.stoodHit || !t || t.element !== "ground" || _cb.phase !== "on") return; const s = typeof hitSource === "function" ? hitSource(src) : src; if (s && s !== t && _coMine(t) !== (_coMine(s) || s === player)) _cb.stoodHit.add(t); }   // (js/helpers.js applyDamage: an enemy's hit that did damage)

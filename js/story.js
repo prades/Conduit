@@ -7,7 +7,7 @@
 //   CHAPTER 1, GET ON THE BOARD   upstairs: look at the board (js/flipboard.js), BLAZE's two scenes (js/blaze.js), beat CORE, TOXIC, ELECTRIC and FLUX CARRIER once each (a WIN turns up beside each): the fourth is the end of it.
 //   CHAPTER 2, THE LOUDER SHOW    The Underground's: SUDS, PUDDLES, SIDE QUEST's offer, the three drains, opening night (js/mudpup.js, js/league.js, js/snare.js: their own words come first, as ever). QUESTS says
 //                                 nothing of it until you have gone down by yourself, and then only what you have done and what is next.
-//   CHAPTER 3, THE BEGINNER TOURNAMENT   not built: once the four WINs are up, its doors open soon.
+//   CHAPTER 3, THE BEGINNER TOURNAMENT   once the four WINs are up: TOASTY, BLAZE and PROMO in the arena (js/tournament.js).
 // A STEP IS DONE WHEN THE GAME SAYS SO: read off what is saved already (who is beaten, the quests' records), so a game saved before this opens at the right step. Its own record is small: questState("story").
 // WHAT THERE IS TO DO NOW (js/tutorial.js objectiveCurrent) goes by where you are: The Underground's chapter down there, the Circuit's up here; QUESTS (js/questbox.js) lists both under it and is never empty.
 // The Crystal's words are the draft the owner passed with the story; the ones marked (the agent's) and every number here are PROVISIONAL.
@@ -26,7 +26,6 @@ const STORY = {
         all: "CORE, TOXIC, ELECTRIC and FLUX. You beat all four already?! Look at all those WINs!",                // (the agent's)
         you: "?", top: "The top one? Nobody asks about that one.",
         stamps: ["One! The crowd is on its feet. I forgot to buy chairs.", "Two! I felt that one in my speakers!", "Three! One more. I can hardly look!", "FOUR! Look at that. It's official."],
-        doors: "The doors open soon. I'm still picking the music.",
         lights: "Who turned my lights down? TOASTY?", toasty: "Why is it ALWAYS me?!",
     },
 };
@@ -58,9 +57,12 @@ const STORY_CHAPTERS = [
         { id: "league", title: () => _stLeague().leftAt ? "THE LEAGUE, WITHOUT YOU" : "CLEAR THE THREE DRAINS", text: () => _stLeague().leftAt ? _stWithout() : "CLEAR THE THREE DRAINS FOR SIDE QUEST.", hint: "", done: () => _stLeague().doneAt > 0 || _stLeague().openAt > 0 },
         { id: "night", title: "OPENING NIGHT: BEAT SNARE", text: "SNARE IS WAITING AT THE RING. TELL SIDE QUEST YOU ARE READY.", hint: "ROUND JUNCTION.", done: () => _stLeague().nightAt > 0 } ] },
     { id: "beginner", n: 3, title: "THE BEGINNER TOURNAMENT", col: STORY.col, open: () => storyState().seenAt > 0 && boardCount() >= 4, steps: [
-        { id: "doors", title: "THE DOORS OPEN SOON", text: "ALL FOUR WINS ARE UP. THE CRYSTAL IS STILL PICKING THE MUSIC.", hint: "WIN CARDS AND BUILD YOUR DECK WHILE YOU WAIT.", done: () => false } ] },
+        { id: "m1", title: "MATCH 1: TOASTY", text: () => tourneyAt() ? "HE PLAYS HIS OWN CARDS TONIGHT." : "THE BEGINNER TOURNAMENT IS OPEN. BRING THREE FOLLOWERS.", hint: "THE ARENA.", done: () => _stCup() || tourneyAt() > 1 },   // (the words are the agent's)
+        { id: "m2", title: "MATCH 2: BLAZE", text: "HE BURNS HIS OWN CARDS TO HIT HARDER. OUTLAST HIM.", hint: "THE ARENA.", done: () => _stCup() || tourneyAt() > 2 },
+        { id: "m3", title: "THE FINAL: PROMO", text: "THREE SPONSORS, AND THEIR LOGOS ARE ON ITS CHEST. LOOK, THEN CHANGE YOUR DECK IF YOU LIKE.", hint: "THE ARENA.", done: () => _stCup() } ] },
 ];
 function _stWithout() { const n = Math.max(0, (typeof LEAGUE !== "undefined" ? LEAGUE.wins : 3) - (_stLeague().wins | 0)); return n > 0 ? "SIDE QUEST IS BUILDING HIS LEAGUE WITHOUT YOU. WIN " + n + " MORE BATTLE" + (n === 1 ? "" : "S") + ", THEN COME BACK DOWN." : "SIDE QUEST'S LEAGUE IS ABOUT TO OPEN. GO UP, THEN COME BACK DOWN."; }
+function _stCup() { return typeof tourneyState === "function" && tourneyState().wonAt > 0; }   // (the Beginner tournament won)
 const _stT = v => typeof v === "function" ? v() : v;
 function storyChapter(id) { return STORY_CHAPTERS.find(c => c.id === id) || null; }
 function _stSteps(c) { return c.steps.filter(s => !s.when || s.when()); }   // (a step with a `when` is there only from then on)
@@ -71,6 +73,7 @@ function storyChapterNow() {   // the chapter of where you are: The Underground'
 // THE OBJECTIVE (js/tutorial.js objectiveCurrent, after the tutorial's, an egg's, SUDS's and the league's own)
 function storyObjective() {
     const c = storyChapterNow(); if (!c) return null; const i = storyStep(c), s = _stSteps(c)[i];
+    if (!s && c.id === "beginner") return { key: "story:beginner:done", title: c.title, body: "YOU WON IT. THE ARENA'S DOORS STAY OPEN IF YOU WANT TO DO IT AGAIN.", hint: "THE ARENA.", col: c.col };   // (what comes after it is not built)
     if (!s) return { key: "story:" + c.id + ":done", title: c.title, body: "SNARE WANTS A REMATCH, AND A CARD RIDES ON IT.", hint: "ROUND JUNCTION.", col: c.col };   // (chapter 2 over: the ladder after it is not built)
     return { key: "story:" + c.id + ":" + s.id + (s.id === "four" ? boardCount() : ""), title: _stT(s.title), body: _stT(s.text), hint: _stT(s.hint), col: c.col };
 }
@@ -86,7 +89,7 @@ function _stSay(text, o) { _qs.quiet = 0; return typeof dialogueSay === "functio
 function _stBusy() { return (typeof _lgBusy === "function" && _lgBusy()) || (typeof boardOpen !== "undefined" && boardOpen) || (typeof dialogueCurrent === "function" && !!dialogueCurrent()) || (typeof dialoguePaused === "function" && dialoguePaused()); }
 function storyLook() {   // you have stood at the board (or opened it): what it is, and the line nobody asks about
     const Q = storyState(); if (Q.seenAt || !storyOn()) return false; const n = boardCount(), L = STORY.lines; Q.seenAt = _stNow(); Q.stamps = Math.max(Q.stamps, n); if (!Q.toldAt) Q.toldAt = Q.seenAt;
-    _stSay([L.board, n >= 4 ? L.all : n ? L.some(n) : L.four]); if (typeof dialogueSay === "function") dialogueSay("player", L.you, { key: "story:you", group: "story" }); _stSay(n >= 4 ? [L.top, L.doors] : L.top);
+    _stSay([L.board, n >= 4 ? L.all : n ? L.some(n) : L.four]); if (typeof dialogueSay === "function") dialogueSay("player", L.you, { key: "story:you", group: "story" }); const D = n >= 4 && typeof tourneyTold === "function" ? tourneyTold(true) : null; _stSay(D ? [L.top, D] : L.top);
     if (typeof facilitySaveWrite === "function") facilitySaveWrite(); return true;
 }
 // THE LIGHTS UPSTAIRS: how bright, 1 as ever (the 3D view: view3d/gamemap.js `flick`, view3d/flipboard.js). They stutter once, the first time you come up after SIDE QUEST's league took the power
@@ -99,6 +102,6 @@ function storyTick() {
     if (!Q.seenAt && d < STORY.ringSee && f % STORY.ring === 0 && typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: B.x, y: B.y + 1.1, radius: 1.5, color: STORY.col, life: 44 });
     if (!Q.seenAt && d <= STORY.near) { storyLook(); return; } if (_qs.quiet < STORY.quiet) return;
     if (!Q.toldAt && !Q.seenAt && f - _qs.t0 > STORY.told && typeof circuitTutorialBeat === "function" && /^(done|won)$/.test(String(circuitTutorialBeat()))) { Q.toldAt = _stNow(); _stSay(STORY.lines.told); return; }
-    if (n > Q.stamps && (Q.toldAt || Q.seenAt)) { Q.stamps = n; _stSay(n >= 4 ? [STORY.lines.stamps[3], STORY.lines.doors] : STORY.lines.stamps[n - 1]); return; }
+    if (n > Q.stamps && (Q.toldAt || Q.seenAt)) { Q.stamps = n; const D = n >= 4 && typeof tourneyTold === "function" ? tourneyTold(true) : null; _stSay(D ? [STORY.lines.stamps[3], D] : STORY.lines.stamps[n - 1]); return; }
     if (!Q.lightsAt && f - _qs.up > 240 && typeof leagueBuilt === "function" && leagueBuilt()) { Q.lightsAt = _stNow(); _qs.flickAt = f; _stSay(STORY.lines.lights); const r = circuitRobots().find(q => q.id === "carrier_fire"); if (r) dialogueSay(circuitSpeaker(r), STORY.lines.toasty, { key: "story:toasty", group: "story" }); }
 }

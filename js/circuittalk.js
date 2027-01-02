@@ -186,6 +186,8 @@ function circuitTalkCard(a, id, what) {
     const play = a && R.plays ? R.plays.get(a) : null, P = a && _cb.foePlan ? _cb.foePlan.get(a) : null, prey = (play && play.tgt) || (P && P.prey) || (a && (a._prey || a.currentTarget)) || null, o = { CARD: C.name, FACE: _ctkFace(C), T: _ctkName(prey && prey !== a ? prey : null) };   // (the one of yours the card is for: its own aim, else its form's prey)
     return _ctkPush(R, "card:" + id, _ctkFill(L.cards[id] || L.plain, o), _ctkFill(L.again, o), id);
 }
+// SOMETHING OF ITS OWN (js/tournament.js: BLAZE's REDLINE, PROMO's next sponsor): its line `k`, in full once a battle (once for each `key`)
+function circuitTalkSay(R, k, o, key) { const L = circuitTalkOf(R); if (!L || !L[k]) return false; _ctkStyle(R, L); return _ctkPush(R, key || k, _ctkFill(L[k], o), null, null); }
 // A MOVE OF ITS FORM (js/circuitcards.js circuitCardsSlot, as its turn is given): what it does this turn and why, from its plan's own reason
 function circuitTalkMove(a, prey, res, cast) {
     const R = _ccRob(), L = circuitTalkOf(R); if (!L || !a) return false; _ctkStyle(R, L); const late = typeof circuitPlayLate === "function" && circuitPlayLate(R), o = { T: _ctkName(prey), N: cast && cast.n > 0 ? cast.n : 1 };

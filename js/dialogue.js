@@ -220,16 +220,17 @@ function _dlgBodyPic(p) {
     const cv = document.createElement("canvas"); cv.width = cv.height = 320; const g = cv.getContext && cv.getContext("2d"); if (!g) return null; g.drawImage(im, 0, 0, 320, 320); _dlgSoft(cv); return (_dlgBodies[p] = cv);
 }
 function _dlgRobotPic(col, id) {
-    if (id === "carrier_fire") return _dlgToastyPic();   // TOASTY (2026-12-23): his own picture, drawn below; the other robots keep the Carrier's
+    if (id === "carrier_fire" || id === "tourney_toasty") return _dlgToastyPic();   // TOASTY (2026-12-23): his own picture, drawn below; the other robots keep the Carrier's
     if (id === "suds") return _dlgSudsPic();   // SUDS (2026-12-23; the submarine 2026-12-26): his own picture, taken from his 3D body
     if (id === "gravel") return _dlgGravelPic();   // GRAVEL (2026-12-26): his own, taken from his 3D body
     if (id === "salvage") return _dlgBodyPic("img/hud/robot-salvage.png");   // SIR SALVAGE (2026-12-28): his own, taken from his 3D body (view3d/salvagebot.js: node design/robots/render-salvage.js img/hud 4 portrait)
     if (id === "snare") return _dlgBodyPic("img/hud/robot-snare.png");   // SNARE (2027-01-01): his own, taken from his 3D body (view3d/snarebot.js: node design/robots/render-snare.js img/hud 4 portrait)
-    if (id === "blaze") return _dlgBodyPic("img/hud/robot-blaze.png");   // BLAZE (2027-01-02): his own, taken from his 3D body (view3d/blazebot.js: node design/robots/blaze-pictures.js)
+    if (id === "promo") return _dlgBodyPic("img/hud/robot-promo.png");   // PROMO (2027-01-02): its own, taken from its 3D body (view3d/promobot.js: node design/robots/render-promo.js img/hud 4 portrait)
+    if (id === "blaze" || id === "tourney_blaze") return _dlgBodyPic("img/hud/robot-blaze.png");   // BLAZE (2027-01-02): his own, taken from his 3D body (view3d/blazebot.js: node design/robots/blaze-pictures.js)
     if (id === "outofoffice") return _dlgBodyPic("img/hud/robot-outofoffice.png");   // OUT OF OFFICE (2026-12-29): her own, taken from her 3D body (node design/robots/render-outofoffice.js img/hud/robot-outofoffice.png 1 portrait)
     if (id === "graft") return _dlgBodyPic("img/hud/robot-graft.png");   // GRAFT (2027-01-01): his own, taken from his 3D body (view3d/graftlab.js: node design/robots/render-graft.js img/hud 4 portrait)
     if (id === "clinic_hit" || id === "clinic_stand") return _dlgBodyPic(id === "clinic_hit" ? "img/hud/robot-hit.png" : "img/hud/robot-stand.png");   // HIT AND STAND: their own, taken from their 3D bodies (js/clinic.js)
-    const C = typeof CIRCUIT !== "undefined" ? CIRCUIT.robots.find(R => R.id === id) || CIRCUIT.robots.find(R => CIRCUIT.colours[R.style] === col) : null, st = C && /^(ice|core|toxic|electric|flux)$/.test(C.style) ? C.style : "ice";
+    const C = typeof CIRCUIT !== "undefined" ? circuitDef(id) || CIRCUIT.robots.find(R => CIRCUIT.colours[R.style] === col) : null, st = C && /^(ice|core|toxic|electric|flux)$/.test(C.style) ? C.style : "ice";
     return _dlgBodyPic("img/hud/robot-carrier-" + st + ".png");   // A CARRIER, each element's its own since 2026-12-29 (taken from its 3D body, view3d/robot.js view3dCarrier: node design/robots/render-carrier.js img/hud 4 portrait); one picture washed in its colour before
 }
 const _dlgImgs = {};
