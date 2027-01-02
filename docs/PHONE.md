@@ -22,6 +22,7 @@
 - The same day, of the phone's flat dark blocks and their words: **"More icons and glass design"**.
 - The same day: **"Make sure the full battle can be conducted and check undo, and make the full game HAVE A MORE READABLE SETUP PHASE, maybe it blurs the edges a little bit and I mean it'll only do this if you have a set up card and have the energy for it it should probably skip this phase if you don't have any cards that you can play but have it blur the edges and highlight your action cards or whatever cards that you can play."** (the SETUP part is the whole game's: `INSTINCT-BATTLES.md` §9.52).
 - The same day, of the agent's question whether "3/4" was a three-quarter angle or the third and fourth pictures: **"Build on 3 and 4"**.
+- The same day, of the dice's tiles with their words cut short: **"Can you make it to where you adjust the text to where it fits inside those boxes"** (`DICE-CORE.md`, The words fit their boxes).
 
 ## 2. What that decides
 
@@ -119,7 +120,7 @@ Found in the pictures: from behind, an upright screen shows the fight's depth up
 
 **Verified in a real browser as an upright phone, by real taps, from the home screen back to the home screen** (`../design/phone/stage2/full.js`, `full-battle.png`): TOASTY tapped on the home screen; the dice thrown, answered by its own CONTINUE; an attack ordered and **UNDO tapped: 1 order, then 0**; six rounds, three orders each, END TURN each time, the rounds played out; the battle won; the page after the battle up; its CONTINUE tapped; the home screen back with TOASTY marked BEATEN and CORE CARRIER unlocked. No error.
 **Held by `tests/phone.js`:** a whole battle through the phone's own calls to its end, and UNDO (an order back with its energy; a MODIFY card laid with its attack back in the hand with the order; nothing to take back; ordered again after).
-**Found on the way, not yet the phone's own:** the dice's sheet is the iPad's (its three tiles' words cut short on a phone; its CONTINUE works); the page after the battle is the iPad's at about a third of its size, its buttons small (CONTINUE 63 by 54 points; EQUIP NOW and INSERT NOW 43 by 16).
+**Found on the way, not yet the phone's own:** the dice's sheet is the iPad's (its three tiles' words were cut short on a phone: **fixed the same day, the words now fit their boxes**, `DICE-CORE.md`; its CONTINUE works); the page after the battle is the iPad's at about a third of its size, its buttons small (CONTINUE 63 by 54 points; EQUIP NOW and INSERT NOW 43 by 16).
 
 ### SETUP, easier to read (2027-01-02; the whole game's, `INSTINCT-BATTLES.md` §9.52)
 

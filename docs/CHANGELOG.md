@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Not stamped · branch `claude/start-game-project-HSh7Z` (over main's `2027-01-02r`; not on main) · THE DICE'S WORDS FIT THEIR BOXES
+- **The owner:** "Can you make it to where you adjust the text to where it fits inside those boxes" (the dice's tiles on a narrow screen).
+- **Done:** each line past its box is set smaller until it fits, a name still too long on two lines, a narrow tile's words given more width; nothing changes where they already fit (an iPad). `DICE-CORE.md`.
+- **Verified:** a real browser as a phone over three throws, and at an iPad's size; `tests/diceroll.js`. **Not verified:** a real phone; the full run.
+
 ### Not stamped · branch `claude/start-game-project-HSh7Z` (over main's `2027-01-02r`; not on main) · A MORE READABLE SETUP (the whole game)
 - **The owner:** "make the full game HAVE A MORE READABLE SETUP PHASE, maybe it blurs the edges a little bit [...] only do this if you have a set up card and have the energy for it it should probably skip this phase if you don't have any cards that you can play but have it blur the edges and highlight your action cards or whatever cards that you can play."
 - **Done** (`INSTINCT-BATTLES.md` §9.52): in your go of SETUP the field's edges are blurred a little and tinted violet, and each card you can play in it is lit; on the iPad's and the computer's battle screen and on the phone's. **The skip was already the rule** (your go only for a SETUP card you can pay for) and is now held by a test.

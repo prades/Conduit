@@ -77,6 +77,13 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         r.forEach((q, i) => same(JSON.stringify(q), '{"same":true,"rows":true,"inside":true,"apart":true,"die":true,"one":true,"pic":true}', 'window ' + i));
         const w = J(`Object.keys(DICE_FAMILIES).map(F => { const g = _diceGeom(F), e = diceEven(g); return Math.max(...g.f.map((f, k) => { const q = diceRestTurn(g, k); return Math.max(...g.v.map(v => { const p = _drApply(q, v); return Math.hypot(p[0], p[2]) * e; })); })); })`); ok(w.every(x => Math.abs(x - 1) < 0.02), 'the dice\'s widths: ' + w.map(x => x.toFixed(2)));
     });
+    check('THE WORDS FIT THEIR BOXES (the owner, 2027-01-02, of the tiles on a narrow screen: "adjust the text to where it fits inside those boxes"): once the sheet is on the page each line past its box is set smaller, never under its least size, a name still too long stands on two lines, and a narrow tile gives its words more width; the fit has a name of its own (the picture\'s fit kept its)', () => {
+        const j = rd('js/diceroll.js'), g = rd('game.html');
+        ok(/document\.body\.appendChild\(root\); _drWordsFit\(D\);/.test(j), 'called once the sheet is on the page'); same((j.match(/^function _drFit\(/gm) || []).length, 1, 'one function named _drFit'); same((j.match(/^function _drWordsFit\(/gm) || []).length, 1, 'one named _drWordsFit');
+        const F = J('DICE_FIT'); ok(F.least['.dr-lab'] >= 9 && F.least['.dr-note'] >= 8 && F.least['.dr-who'] >= 8 && F.step > 0 && F.two >= 10 && F.narrow > 116 && F.narrow < 290, 'its sizes: ' + JSON.stringify(F));
+        ok(/while \(px > DICE_FIT\.least\[sel\] && e\.scrollWidth > e\.clientWidth \+ 0\.5\)/.test(j) && /while \(px > DICE_FIT\.least\["\.dr-note"\] && n\.scrollHeight > n\.clientHeight \+ 0\.5\)/.test(j) && /lab\.style\.whiteSpace = "normal"/.test(j), 'one line by its width, the words by their height, a long name on two lines');
+        ok(/\.dice-throw\.narrow \.dr-pop \{ padding: 8px 7px 7px 11px; \}/.test(g), 'a narrow tile\'s room'); ok(J('diceTile(390, 844).w') < F.narrow && J('diceTile(1180, 820).w') > F.narrow, 'a phone\'s tile is narrow, an iPad\'s is not');
+    });
     group('ON THE PAGE');
     const P = realPage('?dev&tutorial=skip&battles=cards', POST, '1024,768');
     if (!P) console.log('  (no Chromium here: the page is not checked)');

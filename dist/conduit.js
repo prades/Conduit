@@ -29250,6 +29250,56 @@ function _drPlaces(items, W, H) {
     }
     return T;
 }
+const DICE_FIT = { narrow: 200, step: 0.5, least: { ".dr-who": 8, ".dr-lab": 10, ".dr-foot": 8, ".dr-note": 8.5 }, lead: 1.26, two: 12 };
+function _drWordsFit(D) {
+    try {
+        if (!D || !D.root || typeof getComputedStyle !== "function")
+            return;
+        if (D.T && D.T.w < DICE_FIT.narrow && D.root.classList)
+            D.root.classList.add("narrow");
+        for (const it of D.items) {
+            const c = it.el;
+            if (!c || !c.querySelector)
+                continue;
+            for (const sel of [".dr-who", ".dr-lab", ".dr-foot"]) {
+                const e = c.querySelector(sel);
+                if (!e || !e.clientWidth)
+                    continue;
+                let px = parseFloat(getComputedStyle(e).fontSize) || 14;
+                while (px > DICE_FIT.least[sel] && e.scrollWidth > e.clientWidth + 0.5) {
+                    px -= DICE_FIT.step;
+                    e.style.fontSize = px + "px";
+                }
+            }
+            const n = c.querySelector(".dr-note"), lab = c.querySelector(".dr-lab");
+            if (!n || !n.clientHeight)
+                continue;
+            if (lab && lab.scrollWidth > lab.clientWidth + 0.5) {
+                const h0 = lab.offsetHeight;
+                lab.style.fontSize = DICE_FIT.two + "px";
+                lab.style.lineHeight = (DICE_FIT.two * 1.12).toFixed(1) + "px";
+                lab.style.whiteSpace = "normal";
+                lab.style.height = "auto";
+                const more = lab.offsetHeight - h0;
+                if (more > 0)
+                    n.style.height = Math.max(20, n.clientHeight - more) + "px";
+            }
+            n.style.display = "block";
+            n.style.webkitLineClamp = "unset";
+            let px = parseFloat(getComputedStyle(n).fontSize) || 14;
+            while (px > DICE_FIT.least[".dr-note"] && n.scrollHeight > n.clientHeight + 0.5) {
+                px -= DICE_FIT.step;
+                n.style.fontSize = px + "px";
+                n.style.lineHeight = (px * DICE_FIT.lead).toFixed(1) + "px";
+            }
+            if (n.scrollHeight > n.clientHeight + 0.5) {
+                n.style.display = "";
+                n.style.webkitLineClamp = "";
+            }
+        }
+    }
+    catch (e) { }
+}
 function diceRollShow(list, opt) {
     if (!diceShowOn() || !list || !list.length)
         return false;
@@ -29318,6 +29368,7 @@ function diceRollShow(list, opt) {
     document.addEventListener("keydown", D.key);
     document.body.classList.add("dice-rolling");
     document.body.appendChild(root);
+    _drWordsFit(D);
     if (_drStill())
         D.t0 = -1e9;
     _diceLoadThree().then(THREE => { if (_dr === D)

@@ -62,6 +62,23 @@ function _drPlaces(items, W, H) {   // where each tile stands: theirs along the 
         L.forEach((it, k) => { it.left = x0 + step * k - T.w / 2; it.x = it.left + T.die; it.top = top; it.y = top + T.info + 22 + T.well / 2; }); }
     return T;
 }
+// THE WORDS FIT THEIR BOXES (the owner, 2027-01-02, of the dice's tiles on a narrow screen, where the face's name read "BANK..." and its words were cut at the fourth line: "Can you make it
+// to where you adjust the text to where it fits inside those boxes"). Once the tiles are on the page, each line that runs past its box is set smaller, half a point at a time, until it fits:
+// whose die it is, the face's name and the foot on their one line; the face's words within their lines' height, the cut-off dots taken away while they fit. Never under DICE_FIT's least
+// sizes: past that the dots come back. A narrow tile (DICE_FIT.narrow) also gives its words more of its width (game.html .dice-throw.narrow). Where the words already fit, nothing changes.
+// The least sizes are the agent's, PROVISIONAL.
+const DICE_FIT = { narrow: 200, step: 0.5, least: { ".dr-who": 8, ".dr-lab": 10, ".dr-foot": 8, ".dr-note": 8.5 }, lead: 1.26, two: 12 };   // (two: a name still too long at its least size stands on two lines at this size, and its words take the height that is left)
+function _drWordsFit(D) {
+    try { if (!D || !D.root || typeof getComputedStyle !== "function") return; if (D.T && D.T.w < DICE_FIT.narrow && D.root.classList) D.root.classList.add("narrow");
+        for (const it of D.items) { const c = it.el; if (!c || !c.querySelector) continue;
+            for (const sel of [".dr-who", ".dr-lab", ".dr-foot"]) { const e = c.querySelector(sel); if (!e || !e.clientWidth) continue; let px = parseFloat(getComputedStyle(e).fontSize) || 14; while (px > DICE_FIT.least[sel] && e.scrollWidth > e.clientWidth + 0.5) { px -= DICE_FIT.step; e.style.fontSize = px + "px"; } }
+            const n = c.querySelector(".dr-note"), lab = c.querySelector(".dr-lab"); if (!n || !n.clientHeight) continue;
+            if (lab && lab.scrollWidth > lab.clientWidth + 0.5) { const h0 = lab.offsetHeight; lab.style.fontSize = DICE_FIT.two + "px"; lab.style.lineHeight = (DICE_FIT.two * 1.12).toFixed(1) + "px"; lab.style.whiteSpace = "normal"; lab.style.height = "auto"; const more = lab.offsetHeight - h0; if (more > 0) n.style.height = Math.max(20, n.clientHeight - more) + "px"; }   /* (a long name on two lines) */
+            n.style.display = "block"; n.style.webkitLineClamp = "unset"; let px = parseFloat(getComputedStyle(n).fontSize) || 14;
+            while (px > DICE_FIT.least[".dr-note"] && n.scrollHeight > n.clientHeight + 0.5) { px -= DICE_FIT.step; n.style.fontSize = px + "px"; n.style.lineHeight = (px * DICE_FIT.lead).toFixed(1) + "px"; }
+            if (n.scrollHeight > n.clientHeight + 0.5) { n.style.display = ""; n.style.webkitLineClamp = ""; } }   /* (still too long at the least size: its dots again) */
+    } catch (e) { /* the words as they were */ }
+}
 function diceRollShow(list, opt) {   // list: [[follower, face]], just rolled
     if (!diceShowOn() || !list || !list.length) return false; diceShowClose(); const O = opt || {}, mine = u => _cbSquad().indexOf(u) >= 0;
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -76,7 +93,7 @@ function diceRollShow(list, opt) {   // list: [[follower, face]], just rolled
     const go = el("button", "dr-go", "CONTINUE \u25b8"); go.type = "button"; go.addEventListener("click", ev => { ev.stopPropagation(); diceShowClose(); }); root.appendChild(go);
     root.addEventListener("click", () => { if (_dr !== D) return; if (!D.landed) diceShowLand(); else if (D.big >= 0) diceShowBig(-1); else diceShowClose(); });
     D.key = ev => { if (ev.key === "Escape" || ev.key === "Enter") { ev.preventDefault(); if (!D.landed) diceShowLand(); else if (D.big >= 0) diceShowBig(-1); else diceShowClose(); } else if (D.big >= 0 && (ev.key === "ArrowRight" || ev.key === "ArrowLeft")) diceShowBig((D.big + (ev.key === "ArrowRight" ? 1 : D.items.length - 1)) % D.items.length); };
-    document.addEventListener("keydown", D.key); document.body.classList.add("dice-rolling"); document.body.appendChild(root);
+    document.addEventListener("keydown", D.key); document.body.classList.add("dice-rolling"); document.body.appendChild(root); _drWordsFit(D);
     if (_drStill()) D.t0 = -1e9;
     _diceLoadThree().then(THREE => { if (_dr === D) _drBuild(THREE, D); }).catch(() => { if (_dr === D) _drFlat(D); });
     requestAnimationFrame(() => _drTick(D)); return true;
