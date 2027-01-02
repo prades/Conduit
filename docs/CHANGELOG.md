@@ -12,6 +12,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **New: his old poster**, THE CRYSTAL'S NUMBER ONE, on the Main Hallway's wall past the vending machine.
 - **Not built:** his battle, his card PEDAL DOWN and his reboot (the Beginner tournament).
 - **Saves:** two numbers in the quest line's record (`blazeAt`, `formAt`). A game saved past the first pack has the second scene only.
+- **Kept light:** he adds about 45 draws and 73,000 triangles when beside you, and nothing once he is out of sight (past the low camera's visible distance, or off the picture).
 - `FACILITY-CIRCUIT.md` §0, BLAZE as built; `js/blaze.js`, `view3d/blazebot.js`, `design/robots/blaze-pictures.js` (his portrait and the poster), `tests/blaze.js`. All numbers, his two lines from his lane and the poster's look and spot are the agent's, provisional.
 
 ### Build `2027-01-02g` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02f`; on main on the owner's "Push", 2027-01-02) · NOBODY SIGNS THE BOARD

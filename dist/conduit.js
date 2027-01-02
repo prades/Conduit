@@ -89331,7 +89331,7 @@ const BLAZE_SCENES = {
         { who: "b", text: "I'll see you in the bracket, and I won't go easy.", mad: 0.9 }],
 };
 const BLAZE_LANE = ["Move it, rookie! I'm on a fast lap!", "You want to battle? Save it for the bracket."];
-const _bz = { F: null, at: null, v: null, mode: "laps", a: 0, way: 1, speed: 0, slip: 0, wait: 0, spun: 0, pts: null, i: 0, head: 0, skid: 0, face: null, scene: null, owed: null, said: -1e9, lane: 0, markAt: 0, puffAt: 0 };
+const _bz = { F: null, at: null, v: null, mode: "laps", a: 0, way: 1, speed: 0, slip: 0, wait: 0, spun: 0, pts: null, i: 0, head: 0, skid: 0, face: null, scene: null, owed: null, said: -1e9, lane: 0, markAt: 0, f: -1 };
 function _bzF() { return typeof frame !== "undefined" ? frame : 0; }
 function blazeReset() { Object.assign(_bz, { F: null, at: null, v: null, mode: "laps", speed: 0, slip: 0, wait: 0, spun: 0, pts: null, scene: null, owed: null, said: -1e9, lane: 0 }); }
 function _bzPlace() {
@@ -89460,7 +89460,7 @@ function _bzRound(L) {
             const nx = -dy / l, ny = dx / l, s = (px - player.x) * nx + (py - player.y) * ny >= 0 ? 1 : -1;
             for (const k of [s, -s]) {
                 const q = [player.x + nx * k * (BLAZE.room + 0.5), player.y + ny * k * (BLAZE.room + 0.5)];
-                if (facilityWalkable(q[0], q[1], _fp.F)) {
+                if (facilityFloorAt(q[0], q[1], _fp.F)) {
                     out.push(q);
                     break;
                 }
@@ -89576,7 +89576,7 @@ function _bzStand(f) {
         _bzPuff(f, 2, true);
 }
 function _bzSpot() {
-    const free = (x, y) => facilityWalkable(x, y, _fp.F) && [[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].every(q => facilityWalkable(x + q[0], y + q[1], _fp.F)), R = (typeof circuitRobots === "function" ? circuitRobots() : []).filter(r => !r.in);
+    const free = (x, y) => facilityFloorAt(x, y, _fp.F) && [[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].every(q => facilityFloorAt(x + q[0], y + q[1], _fp.F)), R = (typeof circuitRobots === "function" ? circuitRobots() : []).filter(r => !r.in);
     const back = -Math.PI * 0.75 - (typeof VIEW3D !== "undefined" && VIEW3D.showing && Number.isFinite(VIEW3D.turn) ? VIEW3D.turn : 0);
     for (const d of [BLAZE.stop, 3.1, 1.8])
         for (const k of [1, -1, 1.3, -1.3, 0.7, -0.7, 1.7, -1.7, 2.2, -2.2, 0, 3.1]) {
@@ -89712,6 +89712,9 @@ function blazeTick() {
     if (typeof player === "undefined" || !player || !blazeOn())
         return;
     const V = blazeView(), f = _bzF();
+    if (f === _bz.f)
+        return;
+    _bz.f = f;
     if (_bz.owed && !_bzBusy() && !_bz.scene) {
         const g = _bz.owed;
         _bz.owed = null;
@@ -89728,7 +89731,7 @@ function blazeTick() {
     const due = !_bz.scene && blazeBoardDue(), B = due && typeof boardView === "function" ? boardView() : null;
     if (due && B) {
         if (_bz.mode === "laps" || (_bz.mode === "go" && _bz.then === "laps")) {
-            const s = BLAZE.board.map(q => [B.x + q[0], B.y + q[1]]).find(q => facilityWalkable(q[0], q[1], _fp.F));
+            const s = BLAZE.board.map(q => [B.x + q[0], B.y + q[1]]).find(q => facilityFloorAt(q[0], q[1], _fp.F));
             if (s) {
                 _bzGo(s[0], s[1], Math.hypot(player.x - s[0], player.y - s[1]) > 16 ? 1 : 0, "board");
                 _bz.face = -Math.PI / 2;

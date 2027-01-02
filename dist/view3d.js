@@ -55662,7 +55662,8 @@ function view3dBlaze(T) {
     const cap = cols.reduce((n, c) => n + c.n + 1, 0), fireM = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), cap);
     fireM.setColorAt(0, new T.Color(1, 1, 1));
     fireM.count = 0;
-    fireM.frustumCulled = false;
+    fireM.frustumCulled = true;
+    fireM.geometry.boundingSphere = new T.Sphere(new T.Vector3(0, 0.85, -0.35), 1.7);
     fireM.castShadow = fireM.receiveShadow = false;
     fireM.userData.noInk = true;
     b.add(fireM);
@@ -55746,14 +55747,16 @@ function view3dBlaze(T) {
     return { holder, moving, tick, ride };
 }
 function view3dBlazeTrail(T, floor) {
-    const o = new T.Group(), pool = (g, m, cap, order) => { const q = new T.InstancedMesh(g, m, cap); q.setColorAt(0, new T.Color(1, 1, 1)); q.count = 0; q.frustumCulled = false; q.castShadow = q.receiveShadow = false; q.userData.noInk = true; q.layers.set(2); q.renderOrder = order; o.add(q); return q; };
+    const o = new T.Group(), pool = (g, m, cap, order) => { const q = new T.InstancedMesh(g, m, cap); q.setColorAt(0, new T.Color(1, 1, 1)); q.count = 0; q.frustumCulled = true; g.boundingSphere = new T.Sphere(); q.castShadow = q.receiveShadow = false; q.userData.noInk = true; q.layers.set(2); q.renderOrder = order; o.add(q); return q; };
     const flat = new T.PlaneGeometry(1, 1);
     flat.rotateX(-Math.PI / 2);
     const marks = pool(flat, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, toneMapped: false, fog: false, blending: T.MultiplyBlending, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 160, 2);
     const puffs = pool(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72, depthWrite: false, toneMapped: false }), 90, 15), m4 = new T.Matrix4(), q4 = new T.Quaternion(), up = new T.Vector3(0, 1, 0), p = new T.Vector3(), s = new T.Vector3(), c = new T.Color();
     const DUST = new T.Color('#b9946a').convertSRGBToLinear(), SMOKE = new T.Color('#c9cdd2').convertSRGBToLinear();
+    const round = (q, x0, x1, z0, z1, y0, y1) => { const S = q.geometry.boundingSphere; S.center.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); S.radius = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + 1; }, B = [0, 0, 0, 0, 0, 0], none = () => { B[0] = B[2] = B[4] = 1e9; B[1] = B[3] = B[5] = -1e9; }, add = () => { B[0] = Math.min(B[0], p.x); B[1] = Math.max(B[1], p.x); B[2] = Math.min(B[2], p.z); B[3] = Math.max(B[3], p.z); B[4] = Math.min(B[4], p.y); B[5] = Math.max(B[5], p.y); };
     return { o, tick(f, V) {
             let n = 0;
+            none();
             for (const m of V.marks) {
                 const a = (f - m.t) / V.markLife;
                 if (a < 0 || a >= 1 || n >= 160)
@@ -55762,15 +55765,18 @@ function view3dBlazeTrail(T, floor) {
                 q4.setFromAxisAngle(up, Math.atan2(Math.cos(m.dir), Math.sin(m.dir)));
                 marks.setMatrixAt(n, m4.compose(p.set(m.x, floor(m.x, m.y) + 0.012, m.y), q4, s.set(m.w, 1, m.l)));
                 marks.setColorAt(n, c.setRGB(d, d, d));
+                add();
                 n++;
             }
             marks.count = n;
             marks.visible = n > 0;
             if (n) {
+                round(marks, ...B);
                 marks.instanceMatrix.needsUpdate = true;
                 marks.instanceColor.needsUpdate = true;
             }
             n = 0;
+            none();
             for (const u of V.puffs) {
                 const a = (f - u.t) / u.life;
                 if (a < 0 || a >= 1 || n >= 90)
@@ -55779,11 +55785,13 @@ function view3dBlazeTrail(T, floor) {
                 q4.setFromAxisAngle(up, u.r + a * 1.4);
                 puffs.setMatrixAt(n, m4.compose(p.set(u.x + u.vx * a, floor(u.x, u.y) + 0.06 + k * 0.4 + a * u.up, u.y + u.vy * a), q4, s.set(k, k, k)));
                 puffs.setColorAt(n, c.copy(u.dust ? DUST : SMOKE).multiplyScalar(0.72 + 0.28 * u.g));
+                add();
                 n++;
             }
             puffs.count = n;
             puffs.visible = n > 0;
             if (n) {
+                round(puffs, ...B);
                 puffs.instanceMatrix.needsUpdate = true;
                 puffs.instanceColor.needsUpdate = true;
             }
@@ -55797,14 +55805,16 @@ function view3dBlazePoster(T, src) {
     }
     g.computeVertexNormals();
     const m = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, alphaTest: 0.4, toneMapped: false }), q = new T.Mesh(g, m);
-    q.visible = false;
-    new T.TextureLoader().load(src, t => { t.encoding = T.sRGBEncoding; t.anisotropy = 8; m.map = t; m.needsUpdate = true; q.visible = true; });
+    new T.TextureLoader().load(src, t => { t.encoding = T.sRGBEncoding; t.anisotropy = 8; m.map = t; m.needsUpdate = true; });
     q.position.set(0, 0.98, 0.1);
     q.rotation.z = -0.035;
     q.userData.noInk = true;
     q.userData.dynamic = true;
     holder.add(q);
-    return { holder, tick(flick, behind) { holder.visible = !behind; m.color.setScalar(0.3 + 0.6 * flick); } };
+    return { holder, tick(flick, behind) { holder.visible = !behind; const k = 0.3 + 0.6 * flick; if (m.map)
+            m.color.setScalar(k);
+        else
+            m.color.setRGB(0.62 * k, 0.55 * k, 0.42 * k); } };
 }
 ;
 /* view3d/beachstage.js */
@@ -63131,13 +63141,16 @@ const GAMEVIEW = (function () {
     const BLAZE_SCALE = 1.05;
     let blazeTrail = null;
     const blazeFloor = (x, y) => GM.liftPx(x, y) / UPX;
+    const BLAZE_OUT = 1.6, blazeAt = new T.Vector3();
+    const blazeSeen = r => { const P = GM.player, d = Math.hypot(P.visualX - r.x, P.visualY - r.y); if (LOW)
+        return d < LOW.K.see + 4; if (d > 30)
+        return false; blazeAt.set(r.x, blazeFloor(r.x, r.y), r.y).project(cam); return Math.abs(blazeAt.x) < BLAZE_OUT && Math.abs(blazeAt.y) < BLAZE_OUT; };
     function blazeDraw(r) {
         if (blazeTrail)
             blazeTrail.o.visible = false;
         if (!r || bad.has('blaze') || STAGE.sunk || battling())
             return;
-        const P = GM.player;
-        if (Math.abs(P.visualX - r.x) > 30 || Math.abs(P.visualY - r.y) > 30 || !onWorld(r.x, r.y))
+        if (!blazeSeen(r) || !onWorld(r.x, r.y))
             return;
         try {
             const b = bodyFor(r, 'blaze', () => { const C = view3dBlaze(T); C.holder.userData.inkGroup = true; toonify(C.holder, look.grad, { sat: 1.0 }); for (const g of C.moving)
