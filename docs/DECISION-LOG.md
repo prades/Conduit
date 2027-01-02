@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-02 — Loud cards in SETUP, hidden cards that spring by themselves
+- **Decided (the owner, by interview):** SETUP is to "Show your hand, then react"; "the more powerful effects should be seen or heard"; the rival sees the card and who has it; it is answered by planning round it and by counter cards to come; a double-action card acts in SETUP, then again in the planning, its SETUP attack at half damage with no boosts; "hidden cards spring by themselves".
+- **Passed over:** SETUP as getting ready; no separate SETUP; cards tapped in the middle of the fight.
+- **Not built:** the plan is proposed. `INSTINCT-BATTLES.md` §9.55.
+
 ### 2027-01-02 — A MOVE earns Instinct for what it did, not for its "!"
 - **Decision (the owner):** "if the enemy takes your spot and you're unable to move or you don't move enough to increase or decrease the distance then you don't get instinct".
 - **Passed over:** the agent's suggestion that a "!" always pays. No change to the game: it did this already.

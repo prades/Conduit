@@ -1418,6 +1418,8 @@ out of the pile otherwise). BLOOM's heal must come to 5% of the other's health i
 - What the rival sees of a loud card: **"The card and who has it"**, not whom it will hit.
 - How the rival answers: **"Plan around it, plus counter cards"** (the counter cards are new, to be designed with the owner).
 - **A card that gives an extra order** (QUICK STEP, DOUBLE TIME, ALL-NIGHTER, JAB): "let's make double action cards work first in the set up phase like the first action you get to choose this new spot for for him or attack in the set up phase and then you get another turn in the next phase"; then "It becomes loud". So: played in SETUP, its creature moves or attacks there and then, and has its usual order in the planning. **Designed in part, not built.** Today both orders are planned together and played at the creature's place in the order; no creature attacks in SETUP.
+- **That attack in SETUP:** half damage, and no boost card on it ("yes to both", of the agent's two proposals). JAB's two attacks stay at half.
+- **When a hidden card goes off:** "hidden cards spring by themselves" (passed over: tapped in the middle of the fight). Everything is still played before the fight (§9.54). **Supersedes** §9.54's "ACTION cards (heals, energy, draws) are played in the open as now" for the heals, the cures and the cards that take or stop a hit.
 
 **Bears on** §9.52 (SETUP's cards) and §9.54 ("No: everything is played before the fight"): that answer stands until the owner says otherwise.
 
@@ -1437,7 +1439,23 @@ out of the pile otherwise). BLOOM's heal must come to 5% of the other's health i
 | LOUD, the owner's | An extra order (4) | QUICK STEP, DOUBLE TIME, ALL-NIGHTER, JAB |
 | PLANNING | Everything else: smaller attack cards, statuses, energy and drawing (76) | HEAVY BLOW, GUARD BREAK, ELEMENTAL SURGE, TAG TEAM, SEEP, FESTER, LINGER, BAD BATCH, CORRODE, VIRULENCE, SPLASH, SPRING TIDE, RIPTIDE, CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT, KINDLE, ATTUNE, CAPACITOR, LIVE FEED, MARK, PIERCE, COLD CASE, COLD STORAGE, FLASH FREEZE, LONG WINTER, LOST AND FOUND, STEADY, POKE, SHOVE, LUCKY SWING, BULK BUY, SPARE CHANGE, RAIN CHECK, SECOND SPRING, BLOOM BURST, RAW POWER, TEMPER, HONED EDGE, AMPED, HANDOFF, ON A ROLL, REFRESH, SNOOZE BUTTON, BROWNOUT, PLASMA DRIVE, RUNNING TAB, OVERDRAFT, DEAD RECKONING, SHORT FUSE, PLANTED FEET, PAY DIRT, DIRTY WORK, UPHEAVAL, EARLY BLOOM, MISWIRE, REAP THE ROT, ASH LEDGER, FIELD RIG, SIGHTLINE, HURL, HEAT SEEKER, BLINDSIDE, GRUDGE MATCH, CALIBRATE, CRYOSTASIS, DOUBLE TAP, HIGH DOSE, REORDER, TIME RELEASE, HEAD RUSH, HAMMERED IN, PRECISION CUT, BLOOD THINNER, HAND-ME-DOWN |
 
-**Open:** when a hidden card goes off (by itself when its moment comes, or tapped during the fight); an attack in SETUP: what stops it, as nobody has a BLOCK up yet, and whether the creature hit may answer; what a pile of small cards on one attack is, when together they reach double; a loud card's price and turn; the counter cards; the robots' side (`FACILITY-CIRCUIT.md` §4).
+**The plan, PROPOSED by the agent 2027-01-02, to be approved before anything is built:**
+1. **Loud cards.** SETUP takes the LOUD cards of the sort; the sides take turns as now. Each has its entrance, and stays on show on its creature until it is used or the round ends.
+   - An attack card (WRECKING BALL) waits on that creature for its attack this round; no attack, and it is spent.
+   - A card that hits or poisons enemies by itself (QUAKE, CAVE-IN, NOXIOUS CLOUD) is announced in SETUP and lands at its creature's turn in the fight, so that there is time to react. It still uses that turn (§9.54: "It still uses its turn").
+   - A card that pushes, pulls, swaps or changes the field works at once, as now.
+2. **The double-action cards,** as above. The two taught battles have no SETUP, and JAB is taught there: in them it works as it does today.
+3. **Hidden cards spring.** Laid in the planning under the tile of §9.54, which says only that something is there.
+   - A heal: after the first hit on its creature; not hit, at the round's end if it is hurt.
+   - A cure: as a harmful status lands; if it carries one already, as the fight starts.
+   - One that takes or stops a hit: as the hit comes, as now, unseen till then.
+   - A block's card: on the first hit (§9.54, decided and still to build).
+4. **The counter cards:** an interview of their own, after 1 to 3 are played.
+5. **The robots** play each step by the same rules, built in the same step (`FACILITY-CIRCUIT.md` §4).
+
+**Risks:** rounds run longer; loud cards shown early are weaker and hidden heals stronger than today, so prices need measuring again; the cards' words and pictures of type change.
+
+**Open:** a pile of small cards on one attack that together reach double (HEAVY BLOW with RAW POWER), loud or not; the sort itself, card by card; the counter cards.
 
 ## 10. Verification record
 | Check | Result | Evidence / notes |
