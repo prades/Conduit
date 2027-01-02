@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;background:#0b1220;font:600 12px/1.2 "Segoe UI",system-ui,sans-serif;color:#fff;display:flex;gap:22px;padding:24px 24px 16px;width:max-content}
+.col{width:250px}.cap{margin:0 0 10px;font-size:14px;font-weight:800;letter-spacing:.05em;color:#8fe3ff;height:34px}.sub{margin:10px 2px 0;font-size:12px;font-weight:600;color:#b9cdf0;line-height:1.35}
+.ph{position:relative;width:250px;height:540px;border-radius:24px;background:#05080f;box-shadow:0 0 0 3px #2a3a5c;overflow:hidden}
+.b{position:absolute;box-sizing:border-box;border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;letter-spacing:.05em;font-size:9.5px;font-weight:800;line-height:1.25}
+.field{left:0;right:0;background:repeating-linear-gradient(60deg,#dfe8f0 0 14px,#d2dde8 14px 28px);color:#3a4a66;border-radius:0}
+.g{background:rgba(40,62,110,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}.y{background:#ffe733;color:#05070f}.ph1{background:#a64dff}
+.hp{background:rgba(120,40,52,.96);flex-direction:column;gap:3px}.hp u{display:block;width:78%;height:5px;border-radius:3px;background:linear-gradient(90deg,#63ff8d 70%,#3a1620 70%)}
+.cr{background:#19324f;border:2px solid #31506f}.cr.on{border-color:#3ff5ff;box-shadow:0 0 10px #3ff5ff}
+.t{background:#243a66;border:2px solid #8fe3ff;flex-direction:column}.t.mod{border-color:#ffe733;box-shadow:0 0 10px #ffe733}.t small{font-size:8px;color:#ffe733;margin-top:3px}.t.far{opacity:.45}
+.pop{background:#fff;color:#10203c;padding:8px;font-size:9.5px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.6);text-align:left;align-items:flex-start;justify-content:flex-start}
+.dots{position:absolute;left:0;right:0;text-align:center;font-size:13px;letter-spacing:5px;color:#5f7398}.dots b{color:#fff}.ar{position:absolute;font-size:16px;color:#8fe3ff}
+</style>
+<div class="col"><p class="cap">1 · SETUP PHASE</p><div class="ph">
+ <div class="b ph1" style="left:6px;top:8px;width:238px;height:28px">SETUP · BEFORE YOUR TURN</div>
+ <div class="b hp" style="left:6px;top:42px;width:76px;height:34px">ENEMY 1<u></u></div><div class="b hp" style="left:87px;top:42px;width:76px;height:34px">ENEMY 2<u></u></div><div class="b hp" style="left:168px;top:42px;width:76px;height:34px">ENEMY 3<u></u></div>
+ <div class="b field" style="top:82px;height:236px">THE BATTLEFIELD</div>
+ <div class="b g" style="left:6px;top:324px;width:150px;height:28px">YOUR CARDS · SLIDE ◂ ▸</div><div class="b y" style="left:160px;top:324px;width:84px;height:28px">END SETUP</div>
+ <div class="b t" style="left:6px;top:360px;width:74px;height:140px">CARD</div><div class="b t" style="left:86px;top:360px;width:74px;height:140px">CARD</div><div class="b t" style="left:166px;top:360px;width:74px;height:140px">CARD</div><div class="b t far" style="left:246px;top:360px;width:74px;height:140px"></div>
+ <div class="dots" style="top:508px"><b>●</b>●●</div>
+</div><p class="sub">Its own screen. Most of your cards are here to slide through and play. END SETUP switches to the battle.</p></div>
+<div class="col"><p class="cap">2 · THE BATTLE: PICK A CREATURE, SEE ITS ATTACKS</p><div class="ph">
+ <div class="b g" style="left:6px;top:8px;width:238px;height:28px">YOUR TURN · ROUND 1</div>
+ <div class="b hp" style="left:6px;top:42px;width:76px;height:34px">ENEMY 1<u></u></div><div class="b hp" style="left:87px;top:42px;width:76px;height:34px;box-shadow:0 0 10px #ff5a6a">ENEMY 2<u></u></div><div class="b hp" style="left:168px;top:42px;width:76px;height:34px">ENEMY 3<u></u></div>
+ <div class="b field" style="top:82px;height:236px">THE BATTLEFIELD<br>tap an enemy's bar to aim at it</div>
+ <div class="b cr on" style="left:6px;top:324px;width:76px;height:34px">CREATURE 1</div><div class="b cr" style="left:87px;top:324px;width:76px;height:34px">CREATURE 2</div><div class="b cr" style="left:168px;top:324px;width:76px;height:34px">CREATURE 3</div>
+ <div class="b t mod" style="left:6px;top:366px;width:74px;height:112px">ATTACK<small>CAN BE MODIFIED</small></div><div class="b t" style="left:86px;top:366px;width:74px;height:112px">SECOND ATTACK</div><div class="b t mod" style="left:166px;top:366px;width:74px;height:112px">BLOCK<small>CAN BE MODIFIED</small></div><div class="b t far" style="left:246px;top:366px;width:74px;height:112px"></div>
+ <div class="dots" style="top:484px"><b>●</b>●●</div>
+ <div class="b g" style="left:6px;top:504px;width:150px;height:28px">UNDO · LOG · YOU</div><div class="b y" style="left:160px;top:504px;width:84px;height:28px">END TURN</div>
+</div><p class="sub">Pick your creature and its attacks show. A modify card isn't shown as a card: the attack or block it fits glows instead.</p></div>
+<div class="col"><p class="cap">3 · KEEP SLIDING: THE OTHER CARDS</p><div class="ph">
+ <div class="b g" style="left:6px;top:8px;width:238px;height:28px">YOUR TURN · ROUND 1</div>
+ <div class="b hp" style="left:6px;top:42px;width:76px;height:34px">ENEMY 1<u></u></div><div class="b hp" style="left:87px;top:42px;width:76px;height:34px">ENEMY 2<u></u></div><div class="b hp" style="left:168px;top:42px;width:76px;height:34px">ENEMY 3<u></u></div>
+ <div class="b field" style="top:82px;height:236px">THE BATTLEFIELD</div>
+ <div class="b cr on" style="left:6px;top:324px;width:76px;height:34px">CREATURE 1</div><div class="b cr" style="left:87px;top:324px;width:76px;height:34px">CREATURE 2</div><div class="b cr" style="left:168px;top:324px;width:76px;height:34px">CREATURE 3</div>
+ <div class="b t far" style="left:-68px;top:366px;width:74px;height:112px"></div><div class="b t" style="left:6px;top:366px;width:74px;height:112px">MOVE</div><div class="b t" style="left:86px;top:366px;width:74px;height:112px">ACT TWICE<br>CARD</div><div class="b t" style="left:166px;top:366px;width:74px;height:112px">TEAM<br>CARD</div>
+ <div class="dots" style="top:484px">●<b>●</b>●</div>
+ <div class="b g" style="left:6px;top:504px;width:150px;height:28px">UNDO · LOG · YOU</div><div class="b y" style="left:160px;top:504px;width:84px;height:28px">END TURN</div>
+</div><p class="sub">Slide further and the rest come into view: the cards that give two actions, team cards and so on.</p></div>
+<div class="col"><p class="cap">4 · HOLD A CARD TO READ IT</p><div class="ph">
+ <div class="b g" style="left:6px;top:8px;width:238px;height:28px">YOUR TURN · ROUND 1</div>
+ <div class="b hp" style="left:6px;top:42px;width:76px;height:34px">ENEMY 1<u></u></div><div class="b hp" style="left:87px;top:42px;width:76px;height:34px">ENEMY 2<u></u></div><div class="b hp" style="left:168px;top:42px;width:76px;height:34px">ENEMY 3<u></u></div>
+ <div class="b field" style="top:82px;height:236px;opacity:.5"></div>
+ <div class="b pop" style="left:14px;top:120px;width:222px;height:190px">ACT TWICE CARD<br><br>The whole card, big, with its words: what it does, what it costs, when to play it.<br><br>Let go and it closes.</div>
+ <div class="b cr on" style="left:6px;top:324px;width:76px;height:34px">CREATURE 1</div><div class="b cr" style="left:87px;top:324px;width:76px;height:34px">CREATURE 2</div><div class="b cr" style="left:168px;top:324px;width:76px;height:34px">CREATURE 3</div>
+ <div class="b t" style="left:6px;top:366px;width:74px;height:112px">MOVE</div><div class="b t" style="left:86px;top:366px;width:74px;height:112px;box-shadow:0 0 12px #fff">ACT TWICE<br>CARD</div><div class="b t" style="left:166px;top:366px;width:74px;height:112px">TEAM<br>CARD</div>
+ <div class="dots" style="top:484px">●<b>●</b>●</div>
+ <div class="b g" style="left:6px;top:504px;width:150px;height:28px">UNDO · LOG · YOU</div><div class="b y" style="left:160px;top:504px;width:84px;height:28px">END TURN</div>
+</div><p class="sub">Hold any card or attack and it opens big to read. Let go to close.</p></div>

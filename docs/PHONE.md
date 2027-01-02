@@ -10,6 +10,7 @@
 - 2027-01-02: **"Start the phone layout"**.
 - The same day, as the work began: **"Remind me to have it to the phone set up is basically like set up to where you don't have to travel around the map. It just shows you the opponents you have unlocked and lets you play against them."**
 - The same day, shown today's game on a phone's screen held upright (`../design/phone/today/today-upright.png`): **"Stuff is gonna have to be modular so you click it and it pops up and hide the other stuff and also remove those HP bars at the very top"**.
+- The same day, shown the agent's sketch of the battle screen (`../design/phone/stage2/battle-sketch.png`): **"Should divide it out into the different phases so obviously you have the set up phase and that's we have access to a majority of your cards and then it switches to the battle and I was thinking that you would be able to slide through the different cards. You have hold one to read the effect and see the enemies health bars and be able to click on them and do the attacks select different attacks and select your creature and it would show the different cards and it would show you if you could modify that card or it would instead of instead of showing you the card itself it just kind of highlights your attack or your block and it also if you keep sliding over, you can see like double action cards"**.
 
 ## 2. What that decides
 
@@ -17,6 +18,12 @@
 2. **No walking the map on a phone.** The phone shows the opponents you have unlocked and lets you battle them.
 3. **Modular:** a thing is tapped and comes up, and the other things are hidden while it is up.
 4. **The health bars at the very top go** (the old phone code's three green bars, with its ULTIMATE bar and NEW GAME under them: the 2D game's phone layout of before 2026-11-11, still drawn when the gate is passed).
+5. **The battle screen is divided by phase** (the owner's words of the sketch, above): a SETUP screen, where most of your cards are at hand; then it switches to the battle.
+6. **In the battle you slide through the cards**, and **hold one to read its effect**.
+7. **The enemies' health bars are seen and can be tapped**, to do the attacks.
+8. **You select your creature and it shows its cards**, its different attacks to choose from.
+9. **A card that modifies is not shown as a card there: the attack or the block it can go on is highlighted.**
+10. **Sliding further over shows the other cards**, such as the ones that give two actions.
 
 ## 3. What the game is on a phone today (inspected 2027-01-02, build `2027-01-02j`, the gate passed with `?anydevice`)
 
@@ -50,7 +57,8 @@ Neither can be played. Nothing of the old phone layout is to be kept by default 
 ## 6. Not decided, not built
 
 - **The battle screen upright** (next): today it is the iPad's, its plates over one another and its hand off the edge. The old GUARD and STUN buttons still show in it.
-  - **Proposed (the agent's sketch, shown to the owner 2027-01-02, not approved):** `../design/phone/stage2/battle-sketch.png`. (1) The battlefield on top; your three creatures in a row under it; one row of small buttons (YOU with your deck and bank, LOG, END TURN) and the enemy as one button at the top; your hand at the bottom. (2) A creature tapped: its own cards come up big with its health, energy and status, and hide the hand and the other creatures; the battlefield stays in view to pick a target. (3) The enemy, YOU or LOG tapped: the full details come up over the screen and hide the rest.
+  - **The agent's second sketch, drawn from the owner's words of the first (§1, §2 items 5 to 10): `../design/phone/stage2/battle-sketch2.png`.** (1) SETUP is a screen of its own: the enemies' health bars, the battlefield, your cards to slide through, END SETUP. (2) The battle: the enemies' health bars at the top, to tap to aim; your three creatures as a row to pick from; the picked creature's attacks as tiles to slide through, an attack or block a MODIFY card of your hand fits lit (the card itself not shown). (3) Sliding further: MOVE and the other cards, those that give two actions, team cards. (4) A card or attack held opens big to read, and closes when let go. *How a lit attack is then played with its MODIFY card (a tap asking which) is the agent's, open.*
+  - **Superseded, the agent's first sketch (shown 2027-01-02):** `../design/phone/stage2/battle-sketch.png`. (1) The battlefield on top; your three creatures in a row under it; one row of small buttons (YOU with your deck and bank, LOG, END TURN) and the enemy as one button at the top; your hand at the bottom. (2) A creature tapped: its own cards come up big with its health, energy and status, and hide the hand and the other creatures; the battlefield stays in view to pick a target. (3) The enemy, YOU or LOG tapped: the full details come up over the screen and hide the rest.
   - **What it takes:** the battle screen places its parts by the window's size in code (`js/battleui.js`, `js/cardfan.js` `_cfLayout`, `uniHandBounds`), so it is an arrangement of its own in that code, behind the phone's switch, not a restyle.
 - **A new player's picks** (a starter deck and first followers): until then a phone's new game has no squad; the tests and the pictures use `?tutorial=skip`.
 - **The four sheets' phone arrangement.** A way to SETTINGS. SNARE.
