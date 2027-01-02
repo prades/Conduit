@@ -1,7 +1,7 @@
 # the commercial's lines in voice 1, one file a line, and how open his mouth is at every frame (30 a second)
-import sys,os,json; sys.argv=['x','/tmp/claude-0/s/376441423703/scratchpad/ad/v2']
+import sys,os,json; sys.argv=['x','/tmp/claude-0/s/376441423703/scratchpad/ad/v3']
 src=open('/home/user/Conduit/design/robots/norefunds/studio/narrate.py').read(); exec(src[:src.index('import sherpa_onnx')])
-LN=[("Hey! You!",1.0,2.4,1.7),("Yeah, you. You look thirsty.",1.05,-.3,1.5),("You need a Ree-fresh!",1.0,1.2,1.7),("Hits hard!",.98,.6,1.6),("Hits harder!",.98,1.6,1.7),("Hits people who already said sorry!",1.08,2.2,1.7),("One previous owner.",.98,-.6,1.4),("Don't ask.",.86,-2.2,1.2),("Ree-fresh is not responsible for fires, feelings, or furniture.",1.75,1.2,1.0),("Ree-fresh. No refunds.",.9,-1,1.5)]
+LN=[("Hey! You!",1.0,2.4,1.7),("Yeah, you. You look thirsty.",1.05,-.3,1.5),("You need a Ree-fresh!",1.0,1.2,1.7),("Hits hard!",.98,.6,1.6),("Hits harder!",.98,1.6,1.7),("Hits people who already said sorry!",1.08,2.2,1.7),("You wanna know what's in it?",.98,-.6,1.4),("Don't ask.",.86,-2.2,1.2),("Ree-fresh is not responsible for fires, feelings, or furniture.",1.75,1.2,1.0),("Ree-fresh. No refunds.",.9,-1,1.5)]
 R=[]
 for i,(txt,p,r,w) in enumerate(LN):
     x,_=k.create(txt,voice=v,speed=float(min(2.0,p*PACE)),lang='en-us'); x=librosa.effects.trim(x,top_db=42)[0]; x=shape(x,r*.8,w*OPEN); x=x/np.sqrt(np.mean(x[np.abs(x)>.04*np.abs(x).max()]**2))*.1
