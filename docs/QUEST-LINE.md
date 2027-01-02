@@ -47,7 +47,7 @@
 |---|---|---|---|
 | 1.1 | **LOOK AT THE BOARD.** The Crystal sends you to a big board on the hallway's wall. The WINs go there | you have stood at it | **Built**: the flip board (§7; the three looks: `../design/story/board-drafts.jpg`, `board-looks.js`) |
 | 1.2 | **BEAT THE FOUR NEW ROBOTS:** CORE, TOXIC, ELECTRIC and FLUX CARRIER. Each win turns up a WIN on the board | all four beaten once; that is the end of the chapter | **Built** |
-| 1.3 | **BLAZE cuts in** at the first pack you win after the tutorial, and gets a rule twist for it | his scene is over | **Decided**, lines approved; two of them no longer fit (§6) |
+| 1.3 | **BLAZE cuts in** at the first pack you win after the tutorial, and gets a rule twist for it | his scene is over | **Decided**, lines approved, the two that no longer fit changed (2027-01-02); BLAZE designed (`FACILITY-CIRCUIT.md` §0, BLAZE, the interview), not drawn |
 | 1.4 | **WHO STANDS WHERE.** After the third win Blaze shows you formations | a formation is saved | **Decided**; the formations themselves **Built** |
 | ~~1.5~~ | ~~**SIGN THE BOARD** with your finger~~ | | **Removed** 2027-01-02 (the owner: "I don't wanna have it to where you draw your name") |
 
@@ -74,7 +74,7 @@
 | # | Step | State |
 |---|---|---|
 | 3.1 | **Match 1:** a Carrier you have beaten, who has been practising | **Idea**; the fight **Built** |
-| 3.2 | **Match 2: BLAZE.** "I'll see you in the bracket, and I won't go easy." | **Decided** that Blaze is in the bracket; the match an **Idea**; Blaze's body not drawn |
+| 3.2 | **Match 2: BLAZE.** "I'll see you in the bracket, and I won't go easy." | **Decided** that Blaze is in the bracket; **how he fights, his squad, his card and his reboot Decided** (2027-01-02, `FACILITY-CIRCUIT.md` §0); his body not drawn |
 | 3.3 | **The final: the Beginner champion,** a champion cube | **Decided** that one guards each level; who it is: open, an interview |
 | 3.4 | **You win the Beginner.** From that night the robots stop using DOUBLE EIGHT's cheap cards and play their own | Their two decks are **Built**; that this win is the moment, **Decided** (2027-01-01); built with the tournament, S2: until then they come off as today, after the four are beaten three times each |
 
@@ -134,7 +134,7 @@ Normal rules, until a gangster plays a class card on you. You have to take it. T
 | Stage | What | Needs from the owner first |
 |---|---|---|
 | **S1** | The quest line itself: Chapter 1 with the board and its wins, Chapter 2 up to opening night, QUESTS never empty. **Implemented, §7** | Nothing more |
-| **S2** | The Beginner tournament, and Blaze's scenes | Blaze's look and the Beginner champion: two interviews |
+| **S2** | The Beginner tournament, and Blaze's scenes | ~~Blaze's interview~~ (answered 2027-01-02; his look to pick from drafts); the Beginner champion: an interview |
 | **S3** | The Gambler from Side Quest | The Gambler's interview |
 | **S4** | The ladder, SURGE, the valve and FLUSH | SURGE's look and lines; the ladder's rungs |
 | **S5** | GRAFT's five cards and his fight | The open points of GRAFT's fight |
@@ -159,7 +159,7 @@ Short, small words, one thing at a time (the owner's rule for the tutorial, 2026
 **Chapter 3**
 - *You win.* The Crystal: "A winner! On MY stage!" "You know what that means. Everybody stops being nice." TOASTY: "FINALLY. Do you know what those cheap cards TASTE like?"
 
-**Blaze's two scenes** are approved word for word (`FACILITY-CIRCUIT.md` §0). Two lines were written when you had one follower and begged for the rest; the Carriers give them to you now. The agent's replacements:
+**Blaze's two scenes** are approved word for word (`FACILITY-CIRCUIT.md` §0). Two lines were written when you had one follower and begged for the rest; the Carriers give them to you now. The agent's replacements, **approved 2027-01-02** ("BLAZE: yes, both lines"):
 - *The pack.* ~~"Listen, you won't get anywhere with one follower. The Beginner bracket needs three. Don't say I never told you."~~ → "Listen. Packs don't win brackets. Standing in the right place does. Don't say I never told you."
 - *Formations.* ~~"Three followers. So you actually begged the Crystal for them. Respect."~~ → "Three followers. And you WON them, off robots. Respect."
 
@@ -169,9 +169,9 @@ Short, small words, one thing at a time (the owner's rule for the tutorial, 2026
 3. ~~How you hear of The Underground~~ **Answered:** no hint.
 4. **The top of the league's ladder:** Side Quest, or somebody else.
 5. ~~The board: its look, its spot, how you sign it, Chapter 2's name~~ **Answered:** the flip board; the north wall by the west pool; nobody signs it (2027-01-02); THE LOUDER SHOW.
-6. **Blaze's two changed lines** (§5).
+6. ~~Blaze's two changed lines (§5)~~ **Answered (2027-01-02):** yes, both.
 7. **What lets you into the Expert tournament.** It comes after you have won a class, but class cards do not work upstairs and nobody up there knows about them. The draft: winning the Beginner opens it, and without the clean cards you cannot win it.
-8. **The Beginner champion, Blaze's look, SURGE's look, the gang boss:** an interview each, when their stage comes.
+8. **The Beginner champion, SURGE's look, the gang boss:** an interview each, when their stage comes. ~~Blaze~~ **answered 2027-01-02**: an overheating gaming PC with a flame face who burns rubber, burns his own cards, and was the Crystal's favorite before you.
 9. **The champion's prize.**
 
 ## 7. Stage S1 as built (build `2027-01-02a`; nobody signs the board since `2027-01-02c`)
@@ -196,6 +196,7 @@ Short, small words, one thing at a time (the owner's rule for the tutorial, 2026
 **Also fixed:** a black sliver that flickered in the Main Hallway's north wall beside the west pool (a wall's dark outer face in front of its light one; `design/style-evolution/live/floor.js`).
 
 ## History
+- 2027-01-02: BLAZE interviewed (`FACILITY-CIRCUIT.md` §0).
 - 2027-01-02: nobody signs the board (§7), on the owner's word.
 - 2027-01-01: stage S1 built (§7), first with the marquee, then, on the owner's word, with the flip board.
 - 2027-01-01: the owner answered the first four questions (the top of this page): the story, four wins, no hint, build it now. Three looks of the board drawn.
