@@ -68,6 +68,59 @@ async function game(q) {
         same([r.ok, r.got], [true, true], 'BRAK: ' + JSON.stringify(r)); same(r.foes.slice().sort(), ['adobe', 'dustfeeler', 'dustjaw'], 'its three');
     });
 
+    group('STAGE 2: THE BATTLE SCREEN (js/phonebattle.js)');
+    // (a fresh battle with TOASTY on the phone, your planning turn, SETUP ended if there was one)
+    const fresh = () => P.run(`(function(){ if (cardBattleActive()) cardBattleReset(); if (typeof battleStageLeave === 'function') battleStageLeave(true); _ci.active = null; for (let i = 0; i < 60; i++) _simStep(false); _pb.sel = _pb.aim = _pb.arm = _pb.pop = null; _pb.key = ''; phoneFight('carrier_fire'); __till(3000, __mine); if (_cb.setup) { cardSetupDone(); __till(600, () => __mine() && !_cb.setup); } phoneBattleSync(); return cardBattleActive(); })()`);
+    check('only on the phone: its file is loaded, the iPad\'s battle screen is hidden there by one rule (all but the robot\'s talk and the captions), the camera asks it for the field\'s part of the screen, and without ?phone it is never up', () => {
+        const g = rd('game.html'), c = rd('js/cardbattle.js');
+        ok(/<script src="js\/phonebattle\.js\?v=/.test(g) && /"js\/phonebattle\.js": "PHONE_BATTLE"/.test(g), 'in game.html, and in its boot check');
+        ok(/body\.phone #cbScreen > \*:not\(#cbTalk\):not\(#cbTalkTap\):not\(\.cb-read\) \{ display: none !important; \}/.test(g), 'the rule that hides the iPad\'s');
+        ok(/function _cbIdleOpen\(\) \{\n    if \(typeof phoneBattleOpen === "function"\) \{ const r = phoneBattleOpen\(\); if \(r\) return r; \}/.test(c), 'the camera\'s hook');
+        ok(/if \(typeof phoneOn === "function" && phoneOn\(\)\) return;/.test(rd('js/playercombat.js')), 'the old GUARD and STUN are not drawn on the phone');
+        same(N.J('[phoneBattleUp(), phoneBattleOpen(), _pb.timer === null]'), [false, null, true], 'without the word');
+    });
+    check('a battle on: the screen is up, the field is the top part of the screen for the camera, a creature of yours is picked', () => {
+        ok(fresh(), 'a battle'); const r = P.J('({ up: phoneBattleUp(), open: phoneBattleOpen(), sel: _pbSquad().indexOf(_pbSel()), n: _pbSquad().length, cube: _pbSquad().indexOf(player), H: canvas.height, W: canvas.width })');
+        same([r.up, r.sel >= 0, r.cube], [true, true, -1], 'up, picked, the cube not a tab'); ok(r.n >= 1, 'a squad'); ok(r.open && r.open[0] >= 0 && r.open[2] <= r.W && r.open[3] <= r.H * 0.5 && r.open[1] < r.open[3], 'the field\'s part: ' + JSON.stringify(r.open));
+    });
+    check('THE STRIP: its own cards first (attack, secondary, ultimate, block, MOVE), then the hand\'s; a MODIFY card is never a tile', () => {
+        const r = P.J(`(function(){ const f = _pbSel(); _cb.tc.hand = ['heavy_blow', 'quick_step', 'poke']; _pb.key = ''; phoneBattleSync(); const T = phoneBattleTiles(f); return { kinds: T.map(c => c.kind), ids: T.filter(c => c.kind === 'chance').map(c => c.id), types: ['heavy_blow', 'quick_step', 'poke'].map(tacticType) }; })()`);
+        const rank = k => ['basic', 'move', 'ult', 'block', 'walk'].indexOf(k) < 0 ? 5 : ['basic', 'move', 'ult', 'block', 'walk'].indexOf(k); for (let i = 1; i < r.kinds.length; i++) ok(rank(r.kinds[i - 1]) <= rank(r.kinds[i]), 'the order: ' + r.kinds.join(','));
+        ok(r.kinds.indexOf('basic') === 0 && r.kinds.indexOf('walk') > 0, 'its own: ' + r.kinds.join(',')); r.types.forEach((t, i) => { const id = ['heavy_blow', 'quick_step', 'poke'][i]; same(r.ids.indexOf(id) >= 0, t !== 'modify', id + ' (' + t + ') as a tile'); });
+        ok(r.types.indexOf('modify') >= 0, 'a MODIFY card was in the hand: ' + r.types.join(','));
+    });
+    check('A MODIFY CARD LIGHTS WHAT IT FITS, by the game\'s own rule (a dry run: nothing placed, nothing paid); the lit tile says CAN BE MODIFIED', () => {
+        const r = P.J(`(function(){ const f = _pbSel(), ids = _cb.tc.hand.filter(id => tacticType(id) === 'modify'), hand0 = _cb.tc.hand.slice(), placed0 = _cb.tcPlaced.length; _pb.key = ''; phoneBattleSync(); const M = _pbMods(f), want = {}; for (const on of ['basic', 'move', 'ult']) want[on] = ids.filter(id => !CARD_CHANCE[id].guard && cardBattleMayPlace(f, id, on));
+            const T = phoneBattleTiles(f), lit = T.map((c, i) => /class="pb-t[^"]* lit/.test(_pbTileHTML(f, c, i)) ? c.kind : null).filter(Boolean); return { M, want, lit, html: phoneBattleHTML().indexOf('CAN BE MODIFIED') > 0, same: JSON.stringify(_cb.tc.hand) === JSON.stringify(hand0) && _cb.tcPlaced.length === placed0 }; })()`);
+        for (const on of ['basic', 'move', 'ult']) same(r.M[on].slice().sort(), r.want[on].slice().sort(), 'lit for ' + on); ok(r.same, 'the dry run placed or took something');
+        const any = ['basic', 'move', 'ult'].filter(on => r.M[on].length); ok(any.length > 0, 'nothing could be modified: ' + JSON.stringify(r.M)); for (const on of any) if (on !== 'ult') ok(r.lit.indexOf(on) >= 0, on + ' is not lit: ' + r.lit.join(',')); ok(r.html, 'the words');
+    });
+    check('A TAP ON A LIT ATTACK ASKS: with the card, or just it. With the card: the card is laid on that attack and the attack is ordered on the enemy aimed at', () => {
+        const r = P.J(`(function(){ const f = _pbSel(), T = phoneBattleTiles(f), on = ['basic', 'move'].find(k => _pb.mods[k].length && T.some(c => c.kind === k && c.ready)); if (!on) return { none: JSON.stringify(_pb.mods) + T.map(c => c.kind + ':' + c.ready).join(',') };
+            const i = T.findIndex(c => c.kind === on && c.ready), id = _pb.mods[on][0]; _pb.aim = _pbFoes()[0]; const a = phoneBattleTile(i), pop = _pb.pop && _pb.pop.kind, html = phoneBattleHTML(), n0 = _cb.orders.length, b = phoneBattleMod(id);
+            return { a, pop, asks: html.indexOf('data-mod="' + id + '"') > 0 && html.indexOf('data-mod=""') > 0, b, orders: _cb.orders.length - n0, kind: _cb.orders.length ? _cb.orders[_cb.orders.length - 1].kind : null, target: _cb.orders.length && _cb.orders[_cb.orders.length - 1].target === _pbFoes()[0], placed: cardBattleTcPlaced(f).indexOf(id) >= 0, inHand: _cb.tc.hand.indexOf(id) >= 0, on }; })()`);
+        ok(!r.none, 'no lit, ready attack to try: ' + r.none); same([r.a, r.pop, r.asks, r.b, r.orders, r.kind, r.target, r.placed], [true, 'mod', true, true, 1, r.on, true, true], 'the tap and the answer: ' + JSON.stringify(r));
+    });
+    check('a tap on BLOCK orders it at once; UNDO takes the last thing back; END TURN with nothing ordered is refused in the game\'s own words, and with an order the round plays out', () => {
+        ok(fresh(), 'a battle'); const r = P.J(`(function(){ const f = _pbSel(), T = phoneBattleTiles(f), i = T.findIndex(c => c.kind === 'block' && c.ready), e0 = phoneBattleEnd(), say0 = _pbSaid(), a = phoneBattleTile(i), n1 = _cb.orders.length, k1 = n1 ? _cb.orders[0].kind : null, u = phoneBattleUndo(), n2 = _cb.orders.length, b = phoneBattleTile(phoneBattleTiles(f).findIndex(c => c.kind === 'block' && c.ready)), e1 = phoneBattleEnd(); return { i, e0, say0, a, n1, k1, u, n2, b, e1, playing: !!_cb.playing }; })()`);
+        ok(r.i >= 0, 'no BLOCK tile'); same([r.e0, /GIVE A FOLLOWER A CARD/.test(r.say0), r.a, r.n1, r.k1, r.u, r.n2, r.b, r.e1, r.playing], [false, true, true, 1, 'block', true, 0, true, true, true], 'the taps: ' + JSON.stringify(r));
+        same(P.J('[_pbMine(), phoneBattleTile(0), phoneBattleEnd(), phoneBattleUndo()]'), [false, false, false, false], 'while the round plays nothing is taken');
+    });
+    check('an attack that wants an enemy, with several out and none aimed at, waits for the tap (TAP AN ENEMY); not ready, it says why and orders nothing', () => {
+        ok(fresh(), 'a battle'); const r = P.J(`(function(){ const f = _pbSel(), T = phoneBattleTiles(f); const extra = { health: 5, maxHealth: 5, team: 'red', x: f.x + 2, y: f.y, dead: false }; const foes0 = _cb.foes.slice(); const two = _pbFoes().length >= 2;
+            const i = T.findIndex(c => (c.kind === 'basic' || c.kind === 'move') && c.ready && _pbAim(f, c) === 'foe'), j = T.findIndex(c => !c.ready); let arm = null, say = '', o = 0;
+            if (i >= 0 && two) { _pb.aim = null; phoneBattleTile(i); arm = _pb.arm && _pb.arm.want; say = _pbSaid(); o = _cb.orders.length; _pb.arm = null; }
+            let off = null; if (j >= 0) { const n = _cb.orders.length; off = [phoneBattleTile(j), _cb.orders.length - n, !!_pbSaid()]; } return { two, i, arm, say, o, j, off }; })()`);
+        if (r.two && r.i >= 0) same([r.arm, r.say, r.o], ['foe', 'TAP AN ENEMY', 0], 'waiting: ' + JSON.stringify(r)); if (r.j >= 0) same(r.off, [false, 0, true], 'not ready');
+        ok((r.two && r.i >= 0) || r.j >= 0, 'nothing to try: ' + JSON.stringify(r));
+    });
+    check('SETUP IS A SCREEN OF ITS OWN: in your go of SETUP the strip holds only the hand\'s cards SETUP takes, the top says SETUP and the button END SETUP, which ends it', () => {
+        ok(fresh(), 'a battle'); const r = P.J(`(function(){ const f = _pbSel(); _cb.tc.hand = ['stalk', 'heavy_blow', 'quick_step']; _cb.setup = { round: _cb.round, first: 'you', next: 'you', passed: { you: false, foe: true }, n: { you: 0, foe: 0 }, on: 'you', card: null, by: null }; _pb.key = ''; phoneBattleSync();
+            const T = phoneBattleTiles(f), h = phoneBattleHTML(), yours = cardSetupYours(), e = phoneBattleEnd(); __till(400, () => !_cb.setup); phoneBattleSync(); return { yours, kinds: T.map(c => c.kind), ids: T.map(c => c.id), top: h.indexOf('SETUP \u00b7 BEFORE YOUR TURN') > 0, btn: h.indexOf('>END SETUP<') > 0, e, after: !!_cb.setup, btn2: phoneBattleHTML().indexOf('>END TURN<') > 0 }; })()`);
+        ok(r.yours, 'your go of SETUP'); ok(r.kinds.every(k => k === 'chance' || k === 'team'), 'only the hand\'s: ' + r.kinds.join(',')); ok(r.ids.indexOf('stalk') >= 0 && r.ids.indexOf('quick_step') < 0, 'what SETUP takes: ' + r.ids.join(','));
+        same([r.top, r.btn, r.e, r.after, r.btn2], [true, true, true, false, true], 'the words and the end: ' + JSON.stringify(r));
+    });
+
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
     failLoudExit(failures ? 1 : 0);
 })().catch(failLoudCatch);

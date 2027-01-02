@@ -2841,6 +2841,7 @@ function cardBattleIdleShots() {   // [[follower, enemy], ..., [enemy], ...]
 // END TURN are in the bottom right corner, under the cards' tops), under the turn's banner, above the cards at rest (not a card risen to be read, nor the hand dropped while one is dragged). Read from
 // the page every 20 frames, not every frame (a page's boxes are dear to read)
 function _cbIdleOpen() {
+    if (typeof phoneBattleOpen === "function") { const r = phoneBattleOpen(); if (r) return r; }   /* (THE PHONE'S BATTLE SCREEN, js/phonebattle.js: the field is the top part of an upright screen; only on the phone layout) */
     const f0 = _cbF(); if (_cb.openAt && f0 - _cb.openAt.t < 20 && f0 >= _cb.openAt.t) return _cb.openAt.r;
     const W = canvas.width, H = canvas.height, r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? W / r.width : 1, ox = r ? r.left : 0, oy = r ? r.top : 0;
     const box = sel => { const e = typeof document !== "undefined" && document.querySelector ? document.querySelector(sel) : null, b = e && e.getBoundingClientRect ? e.getBoundingClientRect() : null; return b && b.width && b.height ? b : null; };

@@ -55,12 +55,28 @@ Neither can be played. Nothing of the old phone layout is to be kept by default 
 - **Verified:** `tests/phone.js` (8 checks); a real browser as an upright phone (390 x 844): the home screen, a tap, the battle begun (`../design/phone/stage1/`). **Not verified:** on a real phone.
 - **Every word on the screen is the agent's, PROVISIONAL.**
 
-## 6. Not decided, not built
+## 6. Stage 2, first slice as built: the battle screen (2027-01-02; **Implemented** on the branch, only with `?phone`; not on main)
 
-- **The battle screen upright** (next): today it is the iPad's, its plates over one another and its hand off the edge. The old GUARD and STUN buttons still show in it.
-  - **The agent's second sketch, drawn from the owner's words of the first (§1, §2 items 5 to 10): `../design/phone/stage2/battle-sketch2.png`.** (1) SETUP is a screen of its own: the enemies' health bars, the battlefield, your cards to slide through, END SETUP. (2) The battle: the enemies' health bars at the top, to tap to aim (*changed by the owner the same day: the bars are on the creatures on their tiles, and a tap on an enemy opens its pop-out*); your three creatures as a row to pick from; the picked creature's attacks as tiles to slide through, an attack or block a MODIFY card of your hand fits lit (the card itself not shown). (3) Sliding further: MOVE and the other cards, those that give two actions, team cards. (4) A card or attack held opens big to read, and closes when let go. *How a lit attack is then played with its MODIFY card (a tap asking which) is the agent's, open.*
-  - **Superseded, the agent's first sketch (shown 2027-01-02):** `../design/phone/stage2/battle-sketch.png`. (1) The battlefield on top; your three creatures in a row under it; one row of small buttons (YOU with your deck and bank, LOG, END TURN) and the enemy as one button at the top; your hand at the bottom. (2) A creature tapped: its own cards come up big with its health, energy and status, and hide the hand and the other creatures; the battlefield stays in view to pick a target. (3) The enemy, YOU or LOG tapped: the full details come up over the screen and hide the rest.
-  - **What it takes:** the battle screen places its parts by the window's size in code (`js/battleui.js`, `js/cardfan.js` `_cfLayout`, `uniHandBounds`), so it is an arrangement of its own in that code, behind the phone's switch, not a restyle.
+`js/phonebattle.js`, a screen of its own over the battle. The iPad's battle screen is hidden on the phone by one rule (all but the robot's talk and the play-out's captions) and is untouched everywhere else. **No rule is changed:** every order goes through the game's own calls, so a battle on a phone is the same battle.
+
+- **The top** says the phase: SETUP · BEFORE YOUR TURN; YOUR TURN with the round and how many are still to play; the round PLAYING.
+- **The field** is the top part of the screen (the battle's camera is told so: `phoneBattleOpen`, read by `js/cardbattle.js` `_cbIdleOpen`; the battle may zoom out to 0.5 on a phone). **A health bar is on each creature at its tile**, green for yours and red for theirs (the owner's). A tap on an enemy aims at it (its bar ringed yellow); **a tap on it again opens its pop-out**: its health, the energy on it, its statuses. A tap on one of yours picks it.
+- **Your creatures** are three tabs (name, health, energy on it, a tick once it has its order). The picked one's cards are the strip under them.
+- **The strip slides sideways:** its attack, secondary, Ultimate, BLOCK and MOVE first, then the cards of your hand it can play (those that give two actions, team cards, the rest). Each tile: what it is, its name, its price or FREE, its order's number once ordered, and why not when it cannot be played.
+- **A MODIFY card is not shown as a card: the attack or block it can go on is lit** and says CAN BE MODIFIED (by the game's own rule, a dry run). **A tap on a lit one asks:** with the card (its name, price and words), or just the attack.
+- **An attack that wants an enemy** is played on the one aimed at; with several out and none aimed at it waits and says TAP AN ENEMY. MOVE lights its hexes and waits for a tap on one.
+- **A card held opens big to read** (a hand's card with its own face), and closes let go.
+- **SETUP is a screen of its own:** in your go the strip holds only the hand's cards SETUP takes, and the button is END SETUP.
+- **The foot:** UNDO, FORFEIT, END TURN.
+- **Energy:** the game pays an attack from the hand and the bank by itself, so nothing has to be attached to play; the strip's head says how much is at hand.
+- **Hidden on the phone:** the old GUARD and STUN buttons.
+- **Verified:** `tests/phone.js` (16 checks, 8 of them this stage's); a real browser as an upright phone, by taps: an attack tapped, TAP AN ENEMY, the enemy tapped, the order given, a card held and read, an enemy tapped twice and its pop-out, END TURN, the round played and round 2 begun (`../design/phone/stage2/battle.js`, `battle-built.png`). `cardbattle` (404), `uniform` (66), `setupphase` (13) pass: the iPad's game is as it was. **Not verified:** on a real phone; a whole battle to its end by taps; SETUP by taps in a browser (held by a test).
+- **The agent's, PROVISIONAL:** every word, size and timing; a second tap for the pop-out; the question a lit attack asks.
+
+## 7. Not decided, not built
+
+- **In the battle, still the iPad's or missing on a phone:** attaching energy by hand and the bank; the deck and discard piles; the dice; the battle log; the robot's own details (its bank, hand and deck); a card's ways to play and the cards that then ask for a pick; the play-out's captions (shown, in the iPad's style); the page after the battle (drawn for an iPad, so a third of its size on a phone); the first-time tips.
+- The enemies' own labels over their bars crowd one another when they stand close.
 - **A new player's picks** (a starter deck and first followers): until then a phone's new game has no squad; the tests and the pictures use `?tutorial=skip`.
 - **The four sheets' phone arrangement.** A way to SETTINGS. SNARE.
 - **Opening the gate** (the owner's word).
