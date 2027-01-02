@@ -51934,19 +51934,26 @@ function phoneOpen(what) {
     return false;
 }
 function _phEsc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function _phIcon(id, col, size) { try {
+    return typeof iconSVG === "function" ? iconSVG(id, col || "#ffffff", size || 12) : "";
+}
+catch (e) {
+    return "";
+} }
+const PHONE_NAV_ICON = { deck: "deck", cards: "hand", shop: "shard", roster: "roster" };
 function phoneHomeHTML() {
     const U = phoneUnlocked(), left = phoneLocked(), shards = typeof shardCount === "number" ? shardCount : 0;
-    let h = '<div class="ph-top"><b>' + PHONE.title + '</b><span class="ph-sh">\u25c6 ' + shards + '</span></div><div class="ph-body"><div class="ph-head">' + PHONE.head + '</div>';
+    let h = '<div class="ph-top"><b>' + PHONE.title + '</b><span class="ph-sh">' + (_phIcon("shard", "#ffe733", 16) || "\u25c6") + ' ' + shards + '</span></div><div class="ph-body"><div class="ph-head">' + PHONE.head + '</div>';
     for (const id of U) {
         const r = _phRobot(id);
         if (!r)
             continue;
         const col = r.col || (typeof circuitColour === "function" ? circuitColour(r.def.style) : "#19e6c1"), L = typeof circuitLineup === "function" ? circuitLineup(r) : null, n = L && L.forms ? L.forms.length : (r.def.forms || []).length, lv = L && L.level ? L.level : r.def.level, won = phoneBeaten(id);
-        h += '<button type="button" class="ph-opp' + (won ? " won" : "") + '" data-id="' + _phEsc(id) + '" style="--c:' + _phEsc(col) + '"><i></i><span class="ph-n">' + _phEsc(r.def.name) + '</span><span class="ph-s">' + _phEsc(String(r.def.style).toUpperCase()) + ' \u00b7 LEVEL ' + lv + ' \u00b7 ' + n + (n === 1 ? " CREATURE" : " CREATURES") + '</span><em>' + (won ? PHONE.beaten : PHONE.fresh) + '</em></button>';
+        h += '<button type="button" class="ph-opp' + (won ? " won" : "") + '" data-id="' + _phEsc(id) + '" style="--c:' + _phEsc(col) + '"><i></i><span class="ph-in"><span class="ph-pic" data-rob="' + _phEsc(id) + '" data-col="' + _phEsc(col) + '"></span><span><span class="ph-n">' + _phEsc(r.def.name) + '</span><span class="ph-s">' + _phIcon(r.def.style, col, 12) + ' ' + _phEsc(String(r.def.style).toUpperCase()) + ' \u00b7 LEVEL ' + lv + ' \u00b7 ' + _phIcon("creature", "#b9cdf0", 12) + ' ' + n + (n === 1 ? " CREATURE" : " CREATURES") + '</span></span></span><em>' + (won ? PHONE.beaten : PHONE.fresh) + '</em></button>';
     }
     h += '<div class="ph-more">' + (left > 0 ? PHONE.more + " \u00b7 " + left + " LOCKED" : PHONE.all) + '</div></div><div class="ph-nav">';
     for (const [k, w] of PHONE.nav)
-        h += '<button type="button" data-open="' + k + '">' + w + '</button>';
+        h += '<button type="button" data-open="' + k + '"><span>' + _phIcon(PHONE_NAV_ICON[k], "#ffffff", 20) + w + '</span></button>';
     return h + '</div>';
 }
 function phoneSync() {
@@ -51978,6 +51985,28 @@ function phoneSync() {
     if (h !== _ph.sig) {
         _ph.sig = h;
         _ph.el.innerHTML = h;
+        if (_ph.el.querySelectorAll)
+            for (const e of _ph.el.querySelectorAll("[data-rob]")) {
+                try {
+                    const src = typeof _dlgRobotPic === "function" ? _dlgRobotPic(e.getAttribute("data-col"), e.getAttribute("data-rob")) : null;
+                    if (!src)
+                        continue;
+                    if (src.getContext) {
+                        const cv = document.createElement("canvas");
+                        cv.width = src.width;
+                        cv.height = src.height;
+                        cv.getContext("2d").drawImage(src, 0, 0);
+                        e.appendChild(cv);
+                    }
+                    else {
+                        const im = document.createElement("img");
+                        im.alt = "";
+                        im.src = src.src || String(src);
+                        e.appendChild(im);
+                    }
+                }
+                catch (x) { }
+            }
     }
 }
 if (phoneOn() && typeof setInterval === "function")
@@ -52038,6 +52067,15 @@ function phoneBattleCam(C, base) {
 }
 function phoneBattleOpen() { if (!phoneBattleUp() || typeof canvas === "undefined")
     return null; const W = canvas.width, H = canvas.height, r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.height ? H / r.height : 1; const V = phoneBattleView(), n = 1 + ((V && V.near > 0 ? V.near : 1) - 1) * (1 - _pb.camT), x0 = W * 0.04, y0 = Math.min(H * 0.1, PHONE_BATTLE.top * k) + H * 0.02, x1 = W * 0.96, y1 = H * PHONE_BATTLE.field, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; return [cx - (cx - x0) * n, cy - (cy - y0) * n, cx + (x1 - cx) * n, cy + (y1 - cy) * n]; }
+function _pbIcon(id, col, size) { try {
+    return typeof iconSVG === "function" ? iconSVG(id, col || "#ffffff", size || 12) : "";
+}
+catch (e) {
+    return "";
+} }
+function _pbRoleIcon(u, size) { const r = u && u.role === "sniper" ? "mage" : u && u.role === "camper" ? "technician" : "brawler"; return _pbIcon(r, "#cfe0ff", size || 11); }
+function _pbElIcon(u, size) { const el = u && u.element && u.element !== "none" ? u.element : "neutral", col = typeof energyColor === "function" ? energyColor(el) : "#ffe733"; return _pbIcon(el, col || "#ffe733", size || 11) || _pbIcon("power", "#ffe733", size || 11); }
+function _pbEmb(id) { const d = typeof UNI_EMB !== "undefined" && UNI_EMB[id] ? UNI_EMB[id] : ""; return d ? '<svg class="pb-emb" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>' : ""; }
 function _pbEsc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function _pbName(u) { return typeof unitTypeLabel === "function" ? String(unitTypeLabel(u) || "").toUpperCase() : "CREATURE"; }
 function _pbSquad() { return typeof _cbSquad === "function" ? _cbSquad().filter(f => typeof player === "undefined" || f !== player) : []; }
@@ -52095,7 +52133,7 @@ function phoneBattleRival() {
     return { id: I.id, name: I.name, col: I.col, level: I.level, ticks: I.ticks, hand: I.hand, deck: I.deck, used: I.used, bank, forms: I.forms };
 }
 function _pbRoster() { return typeof _cb !== "undefined" && _cb.foes ? _cb.foes.filter(a => a && !a.showcaseDummy && typeof isRivalFollower === "function" && isRivalFollower(a)) : []; }
-function _pbFace(u) { _pb.faces.push(u); return '<span class="pb-fc" data-face="' + (_pb.faces.length - 1) + '"></span>'; }
+function _pbFace(u, cls) { _pb.faces.push(u); return '<span class="pb-fc' + (cls ? " " + cls : "") + '" data-face="' + (_pb.faces.length - 1) + '"></span>'; }
 function _pbOn(c) { return c.kind === "basic" || c.kind === "move" || c.kind === "ult" || c.kind === "block" ? c.kind : null; }
 function phoneBattleTiles(f) {
     if (!f || typeof cardBattleCards !== "function")
@@ -52312,18 +52350,18 @@ function _pbPopHTML() {
         return "";
     if (P.kind === "foe") {
         const u = P.u, en = typeof circuitEnergyOf === "function" ? circuitEnergyOf(u).length : 0, st = _pbStatuses(u);
-        return '<div class="pb-sheet"><button type="button" class="pb-x" data-x="1">\u2715</button><h3>' + _pbEsc(_pbName(u)) + '</h3><p class="pb-hp">HEALTH ' + _cbHpShown(u.health) + ' / ' + _cbHpShown(u.maxHealth) + '</p><p>ENERGY ON IT \u00b7 ' + en + '</p><p>' + (st.length ? _pbEsc(st.join(" \u00b7 ")) : "NO STATUS") + '</p></div>';
+        return '<div class="pb-sheet"><button type="button" class="pb-x" data-x="1">\u2715</button><h3>' + _pbEsc(_pbName(u)) + '</h3><p class="pb-hp">' + _pbIcon("heart", "#ff9d9d", 15) + ' HEALTH ' + _cbHpShown(u.health) + ' / ' + _cbHpShown(u.maxHealth) + '</p><p>' + _pbElIcon(u, 14) + ' ENERGY ON IT \u00b7 ' + en + '</p><p>' + (st.length ? _pbEsc(st.join(" \u00b7 ")) : "NO STATUS") + '</p></div>';
     }
     if (P.kind === "rival") {
         const I = phoneBattleRival();
         if (!I)
             return "";
         const L = _pbRoster();
-        let h = '<div class="pb-sheet rival" style="--c:' + _pbEsc(I.col) + '"><button type="button" class="pb-x" data-x="1">\u2715</button><div class="pb-rh"><span class="pb-rpic" data-rpic="1"></span><div><h3>' + _pbEsc(I.name) + '</h3><p class="pb-inst">INSTINCT ' + I.level + '</p></div></div>' +
-            '<div class="pb-rs">' + (I.bank ? '<span><small>BANK</small><b>' + I.bank + '</b></span>' : "") + '<span><small>HAND</small><b>' + I.hand + '</b></span><span><small>DECK</small><b>' + I.deck + '</b></span><span><small>DISCARD</small><b>' + I.used + '</b></span></div><p class="pb-tg">ITS FOLLOWERS \u00b7 ' + I.forms + ' STANDING</p>';
+        let h = '<div class="pb-sheet rival" style="--c:' + _pbEsc(I.col) + '"><button type="button" class="pb-x" data-x="1">\u2715</button><div class="pb-rh"><span class="pb-rpic" data-rpic="1"></span><div><h3>' + _pbEsc(I.name) + '</h3><p class="pb-inst">' + _pbIcon("brain", "#ffe733", 15) + ' INSTINCT ' + I.level + '</p></div></div>' +
+            '<div class="pb-rs">' + (I.bank ? '<span>' + _pbIcon("bank", "#8fe3ff", 16) + '<small>BANK</small><b>' + I.bank + '</b></span>' : "") + '<span>' + _pbIcon("hand", "#8fe3ff", 16) + '<small>HAND</small><b>' + I.hand + '</b></span><span>' + _pbIcon("deck", "#8fe3ff", 16) + '<small>DECK</small><b>' + I.deck + '</b></span><span>' + _pbIcon("draw", "#8fe3ff", 16) + '<small>DISCARD</small><b>' + I.used + '</b></span></div><p class="pb-tg">ITS FOLLOWERS \u00b7 ' + I.forms + ' STANDING</p>';
         L.forEach((u, i) => {
             const up = _cbFoeOk(u), en = up && typeof circuitEnergyOf === "function" ? circuitEnergyOf(u).length : 0, st = up ? _pbStatuses(u) : [], k = Math.max(0, Math.min(1, u.maxHealth > 0 ? u.health / u.maxHealth : 0));
-            h += '<button type="button" class="pb-fr' + (up ? "" : " down") + (u === _pb.aim ? " aim" : "") + '"' + (up ? ' data-foe="' + i + '"' : " disabled") + '>' + _pbFace(u) + '<span class="pb-fi"><b>' + _pbEsc(_pbName(u)) + '</b><i><u style="width:' + Math.round(k * 100) + '%"></u></i><em>' + (up ? _cbHpShown(u.health) + ' / ' + _cbHpShown(u.maxHealth) + ' \u00b7 ENERGY ' + en + (st.length ? ' \u00b7 ' + _pbEsc(st.join(" \u00b7 ")) : "") : "DOWN") + '</em></span></button>';
+            h += '<button type="button" class="pb-fr' + (up ? "" : " down") + (u === _pb.aim ? " aim" : "") + '"' + (up ? ' data-foe="' + i + '"' : " disabled") + '>' + _pbFace(u) + '<span class="pb-fi"><b>' + _pbEsc(_pbName(u)) + '</b><i><u style="width:' + Math.round(k * 100) + '%"></u></i><em>' + (up ? _pbIcon("heart", "#ff9d9d", 11) + ' ' + _cbHpShown(u.health) + ' / ' + _cbHpShown(u.maxHealth) + ' \u00b7 ' + _pbElIcon(u, 11) + ' ENERGY ' + en + (st.length ? ' \u00b7 ' + _pbEsc(st.join(" \u00b7 ")) : "") : "DOWN") + '</em></span></button>';
         });
         return h + '</div>';
     }
@@ -52356,17 +52394,17 @@ function phoneBattleHTML() {
     const top = setup ? W.setup : T && T.who === "setup" ? "SETUP \u00b7 " + _pbEsc(_cb.setup && _cb.setup.card ? _cb.setup.card : "") : mine ? W.yours + " \u00b7 ROUND " + (_cb.round | 0) + " \u00b7 " + left + " TO PLAY" : "ROUND " + (_cb.round | 0) + " \u00b7 " + W.play;
     const I = phoneBattleRival(), dot = top.indexOf(" \u00b7 "), t1 = I && dot > 0 ? top.slice(0, dot) : top, t2 = I && dot > 0 ? top.slice(dot + 3) : "";
     _pb.faces = [];
-    const rival = I ? '<button type="button" class="pb-rival" data-rival="1" style="--c:' + _pbEsc(I.col) + '"><span class="pb-rpic" data-rpic="1"></span><span class="pb-rn"><b>' + _pbEsc(I.name) + '</b><em>INSTINCT ' + I.level + (I.bank ? ' \u00b7 BANK ' + I.bank : "") + '</em><small>HAND ' + I.hand + ' \u00b7 DECK ' + I.deck + ' \u00b7 DISC ' + I.used + '</small></span></button>' : "";
-    let h = '<div class="pb-top' + (setup || (T && T.who === "setup") ? " setup" : mine ? " yours" : "") + (I ? " two" : "") + '">' + rival + '<span class="pb-phase">' + t1 + (t2 ? '<small>' + t2 + '</small>' : "") + '</span></div><div class="pb-field" data-field="1"></div><div class="pb-low' + (mine ? "" : " wait") + (_cb.playing ? " play" : "") + '"><div class="pb-say">' + _pbEsc(_pbSaid()) + '</div><div class="pb-tabs">';
-    S.forEach((q, i) => { const en = typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(q).length : 0, spent = typeof _cbSpent === "function" && _cbSpent(q); h += '<button type="button" class="pb-tab' + (q === f ? " on" : "") + (spent ? " spent" : "") + '" data-tab="' + i + '"><b>' + _pbEsc(_pbName(q)) + '</b><span>' + _cbHpShown(q.health) + '/' + _cbHpShown(q.maxHealth) + (en ? ' \u00b7 \u25c6' + en : "") + (spent ? " \u00b7 \u2713" : "") + '</span></button>'; });
-    h += '</div><div class="pb-head"><b>' + (setup ? "YOUR SETUP CARDS" : f ? _pbEsc(_pbName(f)) + "'S CARDS" : "") + '</b><span>' + (typeof _cbInstLevel === "function" ? "YOUR INSTINCT " + _cbInstLevel() + " \u00b7 " : "") + W.energy + ' \u25c6' + _pbEnergy() + '</span></div><div class="pb-strip">';
+    const rival = I ? '<button type="button" class="pb-rival" data-rival="1" style="--c:' + _pbEsc(I.col) + '"><span class="pb-rpic" data-rpic="1"></span><span class="pb-rn"><b>' + _pbEsc(I.name) + '</b><em>' + _pbIcon("brain", "#ffe733", 11) + ' INSTINCT ' + I.level + (I.bank ? ' <u title="BANK">' + _pbIcon("bank", "#ffe733", 11) + ' ' + I.bank + '</u>' : "") + '</em><small><u title="HAND">' + _pbIcon("hand", "#b9cdf0", 10) + ' ' + I.hand + '</u><u title="DECK">' + _pbIcon("deck", "#b9cdf0", 10) + ' ' + I.deck + '</u><u title="DISCARD">' + _pbIcon("draw", "#b9cdf0", 10) + ' ' + I.used + '</u></small></span></button>' : "";
+    let h = '<div class="pb-top' + (setup || (T && T.who === "setup") ? " setup" : mine ? " yours" : "") + (I ? " two" : "") + '">' + rival + '<span class="pb-phase">' + _pbIcon(setup || (T && T.who === "setup") ? "star" : mine ? "swords" : "end", "#ffffff", 13) + ' ' + t1 + (t2 ? '<small>' + t2 + '</small>' : "") + '</span></div><div class="pb-field" data-field="1"></div><div class="pb-low' + (mine ? "" : " wait") + (_cb.playing ? " play" : "") + '"><div class="pb-say">' + _pbEsc(_pbSaid()) + '</div><div class="pb-tabs">';
+    S.forEach((q, i) => { const en = typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(q).length : 0, spent = typeof _cbSpent === "function" && _cbSpent(q); h += '<button type="button" class="pb-tab' + (q === f ? " on" : "") + (spent ? " spent" : "") + '" data-tab="' + i + '"><span class="pb-in">' + _pbFace(q, "tab") + '<span class="pb-tn"><b>' + _pbRoleIcon(q, 11) + ' ' + _pbEsc(_pbName(q)) + '</b><em>' + _pbIcon("heart", "#63ff8d", 10) + ' ' + _cbHpShown(q.health) + '/' + _cbHpShown(q.maxHealth) + (en ? ' ' + _pbElIcon(q, 10) + ' ' + en : "") + (spent ? ' <i class="ok">\u2713</i>' : "") + '</em></span></span></button>'; });
+    h += '</div><div class="pb-head"><b>' + (setup ? "YOUR SETUP CARDS" : f ? _pbEsc(_pbName(f)) + "'S CARDS" : "") + '</b><span>' + (typeof _cbInstLevel === "function" ? _pbIcon("brain", "#ffe733", 11) + " YOUR INSTINCT " + _cbInstLevel() + " \u00b7 " : "") + _pbIcon("power", "#ffe733", 11) + ' ' + W.energy + ' ' + _pbEnergy() + '</span></div><div class="pb-strip">';
     const L = f ? phoneBattleTiles(f) : [];
     _pb.tileF = f;
     _pb.tileL = L;
     L.forEach((c, i) => { h += _pbTileHTML(f, c, i); });
     if (!L.length)
         h += '<div class="pb-none">' + W.none + '</div>';
-    return h + '</div><div class="pb-foot"><button type="button" data-do="undo">' + W.undo + '</button><button type="button" data-do="run">' + W.run + '</button><button type="button" class="go" data-do="end">' + (setup ? W.endSetup : W.end) + '</button></div></div>' + (_pb.pop ? '<div class="pb-pop" data-x="1">' + _pbPopHTML() + '</div>' : "");
+    return h + '</div><div class="pb-foot"><button type="button" data-do="undo"><span class="pb-in">' + _pbEmb("cbUndo") + '<b>' + W.undo + '</b></span></button><button type="button" data-do="run"><span class="pb-in">' + _pbEmb("cbRun") + '<b>' + W.run + '</b></span></button><button type="button" class="go" data-do="end"><span class="pb-in">' + _pbEmb("cbEnd") + '<b>' + (setup ? W.endSetup : W.end) + '</b></span></button></div></div>' + (_pb.pop ? '<div class="pb-pop" data-x="1">' + _pbPopHTML() + '</div>' : "");
 }
 function phoneBattleOrder() { if (typeof cardBattleRoundOrder !== "function")
     return []; const all = cardBattleRoundOrder().filter(s => !s.done || s.now), at = all.findIndex(s => s.now); return at > 0 ? all.slice(at) : all; }
