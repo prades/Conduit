@@ -1,6 +1,7 @@
 # A RE-FRESH CAN, IN 3D (Blender's Cycles): python can.py <labels dir> <out.png> <flavour> [--view front|top] [--tab 0..1] [--open] [--dry] [--swell 0..1] [--w 840] [--h 1280] [--s 96] [--part all|lid|body]
 # Pressed aluminium, its label printed so the metal shines through the colours, its lid with a real tab on a rivet, cold water beaded on it. The lid's moving parts are the same for every flavour.
-import bpy, sys, os, math, argparse
+import sys; sys.dont_write_bytecode = True
+import bpy, os, math, argparse
 from mathutils import Vector
 A = argparse.ArgumentParser(); [A.add_argument(n) for n in ('labels', 'out', 'el')]; A.add_argument('--view', default='front'); A.add_argument('--tab', type=float, default=0); A.add_argument('--open', action='store_true'); A.add_argument('--dry', action='store_true'); A.add_argument('--swell', type=float, default=0); A.add_argument('--w', type=int, default=840); A.add_argument('--h', type=int, default=1280); A.add_argument('--s', type=int, default=96); A.add_argument('--part', default='all'); A.add_argument('--roll', type=float, default=0); A.add_argument('--turn', type=float, default=0)
 a = A.parse_args(sys.argv[1:])
