@@ -1,8 +1,8 @@
 # The quest line: TWO SHOWS (what happens after the tutorial)
 
-- **Status:** the story **approved** in outline by the owner, 2027-01-01 ("STORY: yes, that's it"); stage S1 **implemented** ("QUEST LINE: build it now"; §7), on main since build `2027-01-02a` (the owner: "Push it when the tests pass"); nobody signs the board since `2027-01-02b`. What the owner decided is marked **Decided**, what the game has is marked **Built**; everything marked **Idea** is the agent's, for the owner to keep, change or cut. The title is the agent's too.
+- **Status:** the story **approved** in outline by the owner, 2027-01-01 ("STORY: yes, that's it"); stage S1 **implemented** ("QUEST LINE: build it now"; §7), on main since build `2027-01-02a` (the owner: "Push it when the tests pass"); nobody signs the board since `2027-01-02c`. What the owner decided is marked **Decided**, what the game has is marked **Built**; everything marked **Idea** is the agent's, for the owner to keep, change or cut. The title is the agent's too.
 - **Owner:** User (creative direction); agent (the draft)
-- **Branch/build context:** branch `claude/sharp-meitner-whvn59`, build `2027-01-02b`, over main's `2027-01-02a`.
+- **Branch/build context:** branch `claude/sharp-meitner-whvn59`, build `2027-01-02c`, over main's `2027-01-02b`.
 - **The owner, 2027-01-01:** "I need you to hone in and dedicate yourself to figuring out a quest and storyline that can be implemented into the game. The other quest system that follows the story as it is so far as it lets the player go after the tutorial."
 - **The owner's answers, by question box, 2027-01-01:**
   - **"STORY: yes, that's it"**: two shows, one secret; at the very end you find the Crystal put its own name on the board on the first day and nobody ever asked it to play; you do.
@@ -174,7 +174,7 @@ Short, small words, one thing at a time (the owner's rule for the tutorial, 2026
 8. **The Beginner champion, Blaze's look, SURGE's look, the gang boss:** an interview each, when their stage comes.
 9. **The champion's prize.**
 
-## 7. Stage S1 as built (build `2027-01-02a`; nobody signs the board since `2027-01-02b`)
+## 7. Stage S1 as built (build `2027-01-02a`; nobody signs the board since `2027-01-02c`)
 **Files:** `js/story.js` (the chapters, what there is to do now, what the Crystal says), `js/flipboard.js` (the board's face, its close-up), `view3d/flipboard.js` and `design/props/models/flipboard.js` (the board on the wall), the map's `hx_board` and `st_board` (`design/maps/hex-ground-floor/furnishing.py`). **Test:** `tests/story.js`.
 
 **QUESTS.** After the tutorial there is always something to do: upstairs the Circuit's chapter, downstairs THE LOUDER SHOW, which is in the list only once you have gone down by yourself. The tutorial's, an egg's, SUDS's and the league's own words come first as before. After Chapter 1: CHAPTER 3, THE DOORS OPEN SOON.

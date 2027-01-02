@@ -16,7 +16,12 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decided:** the owner, of the board live in `2027-01-02a`: "I don't wanna have it to where you draw your name". No pad, no line for your name, no step for it, nothing of it saved. The fourth WIN ends Chapter 1.
 - **Replaces** "SIGN: with your finger" (2027-01-01). "Nothing where you draw your name" (the same day) had been read as a plain strip and a plain pad.
 - **The agent's, provisional:** that no line of yours takes its place, and the Crystal's lines without a pen in them.
-- **Status:** implemented in build `2027-01-02b`. `QUEST-LINE.md` §7.
+- **Status:** implemented in build `2027-01-02c`. `QUEST-LINE.md` §7.
+
+### 2027-01-01 — The robots use HAIR TRIGGER, LATE BLOOM and PACE TRADE
+- **Decided:** the owner, told what the three do and how the robots would play them: "Let the robots use them". **Replaces in part** the drawback cards being the player's only (2026-12-22): the other sixteen still are.
+- **The agent's, provisional:** whose deck holds which, and when it plays it.
+- **Status:** implemented in build `2027-01-02b`, on main (the owner's "Push", 2027-01-02). `INSTINCT-BATTLES.md` §9.54, `PROS-CONS-CARDS.md`.
 
 ### 2027-01-01 — The quest line after the tutorial: TWO SHOWS
 - **Decided by question box:** the story ("STORY: yes, that's it"): you star in the Crystal's show and secretly help Side Quest build a louder one under it; at the end you find the Crystal put its own name on the board on the first day and nobody asked it to play. Four wins, one over each of the arena's four Carriers, let you sign the board ("BOARD: four wins"; *nobody signs it since 2027-01-02, above*). No hint of The Underground upstairs ("UNDERGROUND: no hint"). Build the first part now.

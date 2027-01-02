@@ -146,6 +146,7 @@ const CIRCUIT_TALK = {
                 heavy_blow: "HEAVY BLOW. Half again as hard, and a little shove. I do reply eventually, love.",
                 finish: "FINISH. You're under a third of your health, love. Double damage. I did say I'd get back to you.",
                 bloom_burst: "BLOOM BURST. Each of mine standing beside the one it hits heals a tenth. Even my attacks are good for somebody.",
+                late_bloom: "LATE BLOOM. This one dances last tonight, and hits half again as hard for the wait. Save it a place, love.",
                 perennial: "PERENNIAL. All of mine heal for every card that has gone back into my deck this battle. Things do come back around.",
                 heavy_petal: "HEAVY PETAL. Hits harder for every card that has gone back into my deck this battle. I've been recycling.",
                 hold_the_line: "HOLD THE LINE. The next hit on each of mine does no damage. Please leave your blow after the tone.",

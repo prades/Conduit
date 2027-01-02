@@ -4,12 +4,21 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
-### Build `2027-01-02b` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-02a`; on its branch, waiting for the owner's "Push") · NOBODY SIGNS THE BOARD
+### Build `2027-01-02c` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-02b`; on its branch, waiting for the owner's "Push") · NOBODY SIGNS THE BOARD
 - **The owner:** "I don't wanna have it to where you draw your name".
 - **Removed:** the signing pad, the line for your name on THE BOARD, and CHAPTER 1's step SIGN THE BOARD. Your fourth WIN ends the chapter. The board's other lines are bigger for it.
 - **The Crystal's lines** have no pen in them any more (the agent's, provisional).
 - **Saves:** nothing of a signature is kept; a name signed in `2027-01-02a` is dropped, and that game is past Chapter 1 as before.
 - `QUEST-LINE.md` §7; `tests/story.js`.
+
+### Build `2027-01-02b` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02a`; it was `2027-01-01af` on the branch; to main on the owner's "Push", 2027-01-02) · THE ROBOTS USE HAIR TRIGGER, LATE BLOOM AND PACE TRADE
+- **The owner:** "Let the robots use them".
+- **Three robots play one each in SETUP**, before you plan: the Fire Carrier HAIR TRIGGER (one of its forms acts first), OUT OF OFFICE LATE BLOOM (one acts last and hits 50% harder), the Flux Carrier PACE TRADE (two of its forms swap places in the order). From each one's second stage, one card for one, every deck the size it was; in the plainer decks they play until the tournament, from the arena's stage 2 (Flux) or 3.
+- **OUT OF OFFICE** has a line for hers (the agent's words, provisional).
+- **The other sixteen drawback cards** stay the player's only.
+- Measured in those decks at the last stage, about 125 simulated battles each way, the same seeds: you win 49% against the Fire Carrier (42% without the card), 31% against OUT OF OFFICE (34%), 49% against the Flux Carrier (48%): each within chance's reach.
+- **Files:** `js/circuitcards.js`, `js/circuittalk.js`; `tests/arenabots.js`, `tests/blossom.js`, `tests/cardbattle.js`, `tests/deck88.js`. `INSTINCT-BATTLES.md` §9.54, `FACILITY-CIRCUIT.md` §2.13 and §4, `PROS-CONS-CARDS.md`.
+- **Verified:** the full run: 212 suites, all passing. Main's `2027-01-01ae` (lighter palms) then merged in, and twelve suites the two touch run again, `view3d` among them: passing; then main's `2027-01-02a` (the quest line, THE BOARD): the twenty suites the two touch, passing; the full run on the two together follows the push. **Not verified:** played by hand or on an iPad.
 
 ### Build `2027-01-02a` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01ae`; on main on the owner's "Push it when the tests pass", 2027-01-01) · THE QUEST LINE, AND THE BOARD
 - **The owner:** "I need you to hone in and dedicate yourself to figuring out a quest and storyline that can be implemented into the game [...] as it lets the player go after the tutorial."

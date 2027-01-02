@@ -4742,7 +4742,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/function _cfBankDock\(\)/.test(fan) && /function _cfInstGauge\(I\)/.test(fan) && /class="cbk-inst"/.test(fan) && /class="cbk-slot"/.test(fan) && /body:not\(\.noglass\) #cbScreen #cbBank \.cbk-tube \{/.test(css) && /body:not\(\.noglass\) #cbScreen \.cb-inst \{ display: none; \}/.test(css), 'THE ENERGY CONDUIT (2026-12-21): docked on the shelf, its Instinct gauge, its empty slots, its tube in the glass look only, the strip under the banner away there');
     });
     group('THE PROS/CONS SET (the owner, 2026-12-22: vetted 19 kept, 5 cut, then "Just write them"; docs/PROS-CONS-CARDS.md)');
-    check('THE NINETEEN, IN THE PLAYER POOLS ONLY: types, listed costs and rarity by cost; FIELD RIG and SIGHTLINE class cards free for their class and 1 for another, neither in TACTIC_START or a starter deck; no pros/cons card in any robot deck; every one has a face model and an icon (borrowed, provisional)', () => {
+    check('THE NINETEEN, IN THE PLAYER POOLS ONLY: types, listed costs and rarity by cost; FIELD RIG and SIGHTLINE class cards free for their class and 1 for another, neither in TACTIC_START or a starter deck; none in a robot deck but HAIR TRIGGER, LATE BLOOM and PACE TRADE; every one has a face model and an icon (borrowed, provisional)', () => {
         const r = J(`(function(){ const o = {}, ids = __PROSCONS;
             o.n = ids.length; o.all = ids.every(id => !!CARD_CHANCE[id]);
             o.types = ids.map(id => tacticType(id)).join();
@@ -4752,7 +4752,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.classCosts = [tacticCostFor('field_rig', 'camper'), tacticCostFor('field_rig', 'brawler'), tacticCostFor('sightline', 'sniper'), tacticCostFor('sightline', 'camper')].join();
             o.start = ids.some(id => id in TACTIC_START);
             o.starters = starterIds().some(s => ids.some(id => ('tactic:' + id) in starterCards(s)));
-            const decks = JSON.stringify(CIRCUIT_DECKS); o.robots = ids.some(id => decks.indexOf('"' + id + '"') >= 0);
+            const decks = JSON.stringify(CIRCUIT_DECKS); o.robots = ids.filter(id => decks.indexOf('"' + id + '"') >= 0).sort().join();
             o.faces = ids.every(id => { const m = tacticFaceModel(id); return m && m.name === CARD_CHANCE[id].name; });
             o.faceLen = Math.max.apply(null, ids.map(id => cardFacePlain(tacticFaceModel(id).fx).length));   // (the face's effect box holds three lines: docs/CARD-READABILITY.md §4; the pros/cons words are kept inside it, pro and con both)
             o.icons = ids.every(id => cardIconHas(id));
@@ -4763,7 +4763,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.costs, '0,1,2,1,0,1,1,1,1,1,0,0,0,1,0,1,2,2,2', 'the listed costs');
         same(r.rarity, 'unrefined,unrefined,refined,unrefined,unrefined,unrefined,unrefined,unrefined,unrefined,unrefined,unrefined,unrefined,unrefined,unrefined,unrefined,unrefined,refined,refined,refined', 'rarity by cost');
         same(r.classCards, 'field_rig,sightline', 'the two class cards'); same(r.classCosts, '0,1,0,1', 'free for their class, 1 for another');
-        same(r.start + ':' + r.starters + ':' + r.robots, 'false:false:false', 'not in starter stock, no starter deck, no robot deck');
+        same(r.start + ':' + r.starters + ':' + r.robots, 'false:false:hair_trigger,late_bloom,pace_trade', 'not in starter stock, no starter deck; the robots have three of them (the owner, 2027-01-01: "Let the robots use them")');
         same(r.faces + ':' + r.icons, 'true:true', 'a face and an icon each');
         ok(r.faceLen <= 80, 'every face\'s words fit the three-line effect box (longest ' + r.faceLen + ' chars)');
         same(r.resCosts, '2/3,2/3,2/3', 'RESONANCE: a Mage 2, any other class 3');
