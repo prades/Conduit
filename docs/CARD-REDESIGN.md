@@ -123,19 +123,33 @@ METAL and LIGHT have no followers yet: left out.
 The companies' effects and challenges (§5) first, the owner's pick; then the cards, one element at a time, each approved by the owner before it is built.
 
 ## 5. The companies: effects on their cards, and challenges
-### 5.1 On the cards: several of one company's cards in the same battle (**decided** 2026-12-26 by question boxes; every number open)
-From the second on, each is a little stronger (10% to try first). The **2nd** also does an extra; the **4th** does the big one, once a battle.
+### 5.1 On the cards: TEAMWORK, several of one company's cards in the same battle (**Designed**; decided 2026-12-26, gone over again 2027-01-02, both by question boxes; nothing built)
+**The owner, 2027-01-02** ("Interview me on the company teamwork bonuses"), each answer picked from the agent's options unless quoted as the owner's own words:
+- **Every company counts by itself** ("Every company"; passed over: only your deck's sponsor). The count is the squad's, over the whole battle. Nothing to set up.
+- **The 2nd card gives a small bonus, the 4th a big one, once a battle** ("2nd and 4th"; passed over: 2nd and 3rd, 3rd and 5th).
+- **The big one goes off "Right away, by itself"** (passed over: a button you press). **So it may never need an attack:** asked what happens when the 4th card is not on one, the owner: "I'm sure you can make big bonuses that aren't attacked. Are you kidding me?" Every big bonus works whichever card is the 4th.
+- **From the 2nd on, a company's cards do 10% more damage and healing** ("Keep it for damage and healing"; the agent had proposed dropping it). A card that does neither gets the two bonuses alone.
 
-| Company | The 2nd card | The 4th card |
+| Company | The 2nd card | The 4th card, the big one |
 |---|---|---|
-| GRUDGE HEAVY | the hit throws the enemy back 1 hex, and it hurts again if it lands against something | the attack also hits every enemy beside its target |
-| MOTHERWALL | the guard covers one ally beside it too | you place a wall three hexes long; it stands 2 rounds |
-| MOREWATT! | the card works on a second follower too, free | everything costs 1 less next round |
-| KELVIN+CROSS | the attack cannot miss or be blocked | an enemy that hit leaves under a fifth of its health is knocked out |
-| HONEYBANE (OVERDOSE) | its poison or its healing lasts one round longer | the worst-poisoned enemy spreads its poison to every other enemy |
-| ELSEWHERE (VANISH) | the follower disappears and cannot be targeted for the rest of the round | one enemy is sent off the field for a round, then comes back |
+| GRUDGE HEAVY | for the rest of the round that creature's hits throw the enemy back 1 hex, and it hurts again if it lands against something | **SHOCKWAVE**: every enemy within 2 hexes of that creature takes damage and is thrown back 1 hex |
+| MOTHERWALL | its guard covers one friend beside it too | a wall three hexes long rises between that creature and the nearest enemy; it stands 2 rounds |
+| MOREWATT! | the card works on a second creature too, free: the friend standing closest | everything costs 1 less next round |
+| KELVIN+CROSS | for the rest of the round that creature cannot miss or be blocked | **LOCKED ON**: for the rest of the round your whole squad cannot miss or be blocked |
+| HONEYBANE | its poison or healing lasts one round longer | the worst-poisoned enemy spreads its poison to every other enemy; nobody poisoned yet, every enemy is POISONED for 1 turn |
+| ELSEWHERE | that creature vanishes: it cannot be targeted for the rest of the round | the enemy with the most health left is sent off the field for a round, then comes back; the last enemy standing is never sent |
+| NEWPEAK (**MAY INCLUDE...**) | the closest enemy gets a random harmful status for 1 turn | every enemy gets a random one for 2 turns |
+| DOUBLE EIGHT (a joke) | nothing | a **COUPON**: 8 shards if you win the battle (a robot collects no shards, so it gets nothing) |
 
-Passed over: HONEYBANE healing with its poison, and all poison landing at once; its IMMUNITY and WITHDRAWAL; ELSEWHERE's decoy and squad move; its SWITCHEROO and OPEN DOOR. *To settle when built: the last enemy standing sent off the field must not end the battle; what a vanished follower does to an area attack.*
+- **The moment:** the company's logo and slogan flash across the field for about a second, "like a tiny commercial", then the effect ("Logo and slogan"; passed over: the effect alone, a full cutaway).
+- **The robots earn them too**, by the same code and rules (the standing rule). **The warning:** the company's logo shows on the robot's side once it has played 3 of its cards ("When it's one card away"; passed over: its count always, no warning).
+- **Passed over, 2027-01-02:** GRUDGE HEAVY's FULL SWING (the squad's attacks hit beside their targets for the round); KELVIN+CROSS's FINAL NOTICE (every enemy under a fifth of its health knocked out); MOTHERWALL's wall where you tap, or a shield for everyone; MOREWATT!'s 3 energy at once; HONEYBANE healing your squad too; ELSEWHERE sending the closest enemy; NEWPEAK's FRESH PACK.
+- **The agent's, to confirm or measure:** SHOCKWAVE's damage; whether MOREWATT!'s second creature gets a TEAM or RESONANCE card's copy (it cannot; the bonus then waits for the next card that can); what the small bonuses do when the 2nd card is a kind they cannot touch (a MOTHERWALL RESONANCE, a HONEYBANE card with neither poison nor healing); which creature a TEAM card's bonus is measured from; a vanished follower and an attack over an area; which statuses NEWPEAK's may be; the names SHOCKWAVE, LOCKED ON, MAY INCLUDE... and COUPON; that an UNDO takes the count back.
+- **Open:** how your own count is seen (drafts with pictures first); GLYPH has energy cards alone, so it has none.
+
+**Superseded 2027-01-02:** the table of 2026-12-26, where it differs: GRUDGE HEAVY's 4th "the attack also hits every enemy beside its target"; MOTHERWALL's 4th "you place a wall"; KELVIN+CROSS's 2nd "the attack cannot miss or be blocked" (one attack) and 4th "an enemy that hit leaves under a fifth of its health is knocked out"; the 10% for every card. Its *To settle* is answered: the last enemy standing is never sent.
+
+*(Passed over in 2026-12-26's round: HONEYBANE healing with its poison, and all poison landing at once; its IMMUNITY and WITHDRAWAL; ELSEWHERE's decoy and squad move; its SWITCHEROO and OPEN DOOR.)*
 
 ### 5.2 Outside the cards: challenges, reputation, shards (**Implemented**, 2026-12-28, build `2026-11-17zz`; the owner: "build the company challenges")
 **Decided** (the owner):

@@ -12,6 +12,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-29, the underground league and the Gambler** (`FACILITY-CIRCUIT.md` §0.L): DOUBLE EIGHT's fifteen challenges, to approve (Side Quest's lines answered 2026-12-29); who is on the ladder, in what order, and what it pays; the drains' rooms, the five added lines and the grotto's details as built (*As built* there), to approve; whether his offer goes to players before opening night and the Gambler are built, since a yes is not paid till then.
 
+**Open 2027-01-02, TEAMWORK, a company's 2nd and 4th card in a battle** (`CARD-REDESIGN.md` §5.1; designed, nothing built): how your own count is seen (drafts first); SHOCKWAVE's damage and the other numbers; the small bonuses on a card they cannot touch; the names.
+
 **Open 2027-01-02, the thirteen cards** (`CARD-REDESIGN.md` §6.18; build `2027-01-02h`): whether their numbers are right, after playing; their starting prices, measured by the computer (`CARD-MARKET.md` §2e); the thirteen pictures; which robots hold which.
 
 **Open 2027-01-01, the battle that explains itself** (`UI-STYLE.md`, The hand two ways; build `2027-01-01s`): the tips' words and which things have one; one a round; ~~whether the tips can be seen again from the menu~~ (**answered 2027-01-01:** "Menu and battle": HOW TO PLAY, build `2027-01-02d`); how the bigger tiles and the SWITCH picture read on a real iPad.
