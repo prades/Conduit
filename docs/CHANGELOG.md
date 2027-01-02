@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Not stamped · branch `claude/start-game-project-HSh7Z` (over main's `2027-01-02e`; not on main) · THE START: THE UNDERGROUND'S LIGHT BAKED FASTER
+- **The owner:** "Begin next step" (the world's build, the start's wait).
+- **Measured:** of the 3D view's 7.6 s of building (a browser with no graphics card), 1.8 s were in one function: the light baked into The Underground, every lamp weighed at every point. `VIEW-3D.md`, Lighter palms.
+- **Done:** only the lamps that can reach a point are asked. The build 7.6 s to 5.5 s, the game ready 14.3 s to 11.8 s there; the baked light the same number for number (hashed before and after).
+- **Tried, not kept:** the merge into typed rows (the same meshes, no faster).
+- **Verified:** the hash; the 3D view's suite and the others that know the Underground's look (in the handoff). **Not verified:** the time on an iPad.
+
 ### Build `2027-01-02e` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-02d`; on main on the owner's "Push", 2027-01-02) · THE PROP SHEETS NOT FETCHED UP FRONT IN THE 3D GAME
 - **The owner:** "Do the picture sheets next".
 - **Done:** the page's 29 image preloads (the 2D game's prop sprites, 2.7 MB) stand in a template and are put in only where the frame is the 2D game's; the 3D game fetches two sheets as the facility opens (the pack's icons, the pickups) and any other when something is first drawn from it. `VIEW-3D.md`, Lighter palms.
