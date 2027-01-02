@@ -45,6 +45,21 @@ This is the index for significant approved design and technical decisions. Detai
 The owner: the film remade "with a little bit of comedy"; ten character voices for the Crystal refused ("I don't like these crazy voices"), then "a competent male speaker as the comedic side", "Light dry humor", the British voice ("4"), "playful with each other"; then the two speakers made two of the game's robots: OUT OF OFFICE her, TOASTY him, who "isn't afraid to say hell" and whose strategy is to "send enemies to a burning Inferno". The dialogue approved ("I really like their dialogue"); the film remade the same day as a private page, twenty chapters, both robots live in 3D when they talk. `design/tutorial-voices/`. Open: whether TOASTY, silent in the game (2026-12-23), speaks there too.
 Then, the same day, one video to send in place of a page of chapters: the two "pop in and pop out" over the film, "coming out of the background", and "the little highlight effects for whenever you play card" (eighteen of the game's card moments). Then "the narrators need to be like on the side" to "demonstrate the things while they are near the screen": they stand beside the film, which slides over and keeps playing. `design/tutorial-voices/README.md`, One video to send.
 
+### 2027-01-02 — TEAMWORK: what a company's 2nd and 4th card in a battle give, by interview
+- **Context:** decided in outline 2026-12-26 and never built; offered again, the owner: "Interview me on the company teamwork bonuses".
+- **Decided:** every company counts by itself, over the whole battle; a small bonus at the 2nd card, a big one at the 4th, by itself and once a battle; no big bonus needs an attack (the owner: "I'm sure you can make big bonuses that aren't attacked. Are you kidding me?"); 10% more damage and healing from the 2nd card on; the bonuses of eight companies (GRUDGE HEAVY's SHOCKWAVE, KELVIN+CROSS's LOCKED ON, NEWPEAK's MAY INCLUDE... and DOUBLE EIGHT's COUPON are new); the logo and slogan for a second when a big one goes off; the robots have them too, with a warning when one is a card away.
+- **Supersedes:** the parts of 2026-12-26's table named in `CARD-REDESIGN.md` §5.1.
+- **Status:** designed, nothing built. How your own count is seen: drafts with pictures first. `CARD-REDESIGN.md` §5.1.
+
+### 2027-01-02 — Thirteen cards: blocks that turn a hit into energy, and combo pieces for three companies
+- **Context:** the agent's drafts of the two card answers of 2027-01-01 ("Turn it into energy", "Clever combo pieces"), shown as cards and asked about by question box after "Interview me and sell me on each of these ideas".
+- **Decided:** the owner picked every one: GROUND WIRE, HEAT SINK, DETOUR, BREAKER BOX; FULL THROTTLE, GRUDGE MATCH, DOUBLE SHIFT; CALIBRATE, CRYOSTASIS, DOUBLE TAP; HIGH DOSE, REORDER, TIME RELEASE.
+- **DOUBLE TAP asks for 1 other KELVIN+CROSS card, not 2** (the owner, 2027-01-02, by question box: "1 other card (Recommended)", told that the computer could use the drafted card in 4 battles of 116). The 2 is **superseded**.
+- **To main:** "Yes, put it live (Recommended)", once the full run passes.
+- **Why:** nothing but a shield stopped an elemental or Earthquake hit; and GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE had one PRECISION card each, so each of their packs held the same one.
+- **The agent's, provisional:** every name, number and detail as built; the pictures; which robots hold which.
+- **Status:** implemented in build `2027-01-02h`; to main on the owner's "Yes, put it live". `CARD-REDESIGN.md` §6.18.
+
 ### 2027-01-02 — BLAZE, by interview
 - **Decided:** BLAZE is an overheating gaming PC with a flame face who burns rubber; he was the Crystal's favorite before you, told only by an old poster; he does laps in the arena (first: parks at THE BOARD; replaced the same day); he fights only from the Beginner tournament on, with ELECTRO SKINK, EMBER HOOD and THERMITE BURROWER, burning his own cards for early damage until he runs out; beaten, he overheats, reboots calm and hands you his own card (burn your whole hand, one attack harder for each); after it a rival who respects you. His two changed lines approved.
 - **Context:** stage S2 of the quest line (`QUEST-LINE.md` §4), the Beginner tournament.

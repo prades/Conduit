@@ -112,10 +112,10 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         const r = J(`(function(){ const o = {}, { f, a } = __el(['chain_reaction'], ${E(2)}), R = _cb.rob, C = CARD_CHANCE.chain_reaction, at = () => __mult(_cbModsMerge([C], a, f).mult); o.play = cardBattlePlay(f, 'chance', 'chain_reaction', a); const L = [at()]; for (let i = 0; i < 6; i++) { cardRoundAdd(_cb, 'focus', 0); L.push(at()); } o.at = L.join(); cardRoundAdd(R, 'splash', 0); o.its = __mult(_ccMult(R, C)); cardRoundAdd(R, 'chain_reaction', 0); o.lands = __mult(_cbModsMerge([C], f, a).mult); return o; })()`);
         same(r.play, true, 'played'); same(r.at, '1,1.2,1.4,1.6,1.8,1.8,1.8', 'the counts'); same(r.its, 1.2, 'a robot planning it'); same(r.lands, 1.2, 'as it lands');
     });
-    check('AFFINITY is out of the game, a save\'s copies paid back in shards; the two new cards can be owned, each with a maker, words and a picture; every Electric card but SIGHTLINE is MOREWATT!\'s', () => {
+    check('AFFINITY is out of the game, a save\'s copies paid back in shards; the two new cards can be owned, each with a maker, words and a picture; every Electric card but SIGHTLINE and CALIBRATE is MOREWATT!\'s', () => {
         same(J(`[!CARD_CHANCE.affinity, TACTIC_CUT.affinity, tacticIs('affinity')]`).join(), 'true,unrefined,false', 'cut');
         same(J(`['live_feed', 'chain_reaction'].map(id => [tacticIs(id), tacticType(id), cardMakerOf(id), !!CARD_INFO_TACTIC[id], !!IMG_GOODS[id], tacticCost(id), tacticElement(id)].join('/'))`).join(), 'true/modify/morewatt/true/true/1/electric,true/modify/morewatt/true/true/2/electric', 'new');
-        same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'electric' && !cardIsPack(k))`).join(), 'sightline', 'the others');
+        same(J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'electric' && !cardIsPack(k))`).join(), 'sightline,calibrate', 'the others (KELVIN+CROSS\'s)');
     });
 
     group('THE ROBOTS, BY THE SAME RULES');

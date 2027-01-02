@@ -123,19 +123,33 @@ METAL and LIGHT have no followers yet: left out.
 The companies' effects and challenges (§5) first, the owner's pick; then the cards, one element at a time, each approved by the owner before it is built.
 
 ## 5. The companies: effects on their cards, and challenges
-### 5.1 On the cards: several of one company's cards in the same battle (**decided** 2026-12-26 by question boxes; every number open)
-From the second on, each is a little stronger (10% to try first). The **2nd** also does an extra; the **4th** does the big one, once a battle.
+### 5.1 On the cards: TEAMWORK, several of one company's cards in the same battle (**Designed**; decided 2026-12-26, gone over again 2027-01-02, both by question boxes; nothing built)
+**The owner, 2027-01-02** ("Interview me on the company teamwork bonuses"), each answer picked from the agent's options unless quoted as the owner's own words:
+- **Every company counts by itself** ("Every company"; passed over: only your deck's sponsor). The count is the squad's, over the whole battle. Nothing to set up.
+- **The 2nd card gives a small bonus, the 4th a big one, once a battle** ("2nd and 4th"; passed over: 2nd and 3rd, 3rd and 5th).
+- **The big one goes off "Right away, by itself"** (passed over: a button you press). **So it may never need an attack:** asked what happens when the 4th card is not on one, the owner: "I'm sure you can make big bonuses that aren't attacked. Are you kidding me?" Every big bonus works whichever card is the 4th.
+- **From the 2nd on, a company's cards do 10% more damage and healing** ("Keep it for damage and healing"; the agent had proposed dropping it). A card that does neither gets the two bonuses alone.
 
-| Company | The 2nd card | The 4th card |
+| Company | The 2nd card | The 4th card, the big one |
 |---|---|---|
-| GRUDGE HEAVY | the hit throws the enemy back 1 hex, and it hurts again if it lands against something | the attack also hits every enemy beside its target |
-| MOTHERWALL | the guard covers one ally beside it too | you place a wall three hexes long; it stands 2 rounds |
-| MOREWATT! | the card works on a second follower too, free | everything costs 1 less next round |
-| KELVIN+CROSS | the attack cannot miss or be blocked | an enemy that hit leaves under a fifth of its health is knocked out |
-| HONEYBANE (OVERDOSE) | its poison or its healing lasts one round longer | the worst-poisoned enemy spreads its poison to every other enemy |
-| ELSEWHERE (VANISH) | the follower disappears and cannot be targeted for the rest of the round | one enemy is sent off the field for a round, then comes back |
+| GRUDGE HEAVY | for the rest of the round that creature's hits throw the enemy back 1 hex, and it hurts again if it lands against something | **SHOCKWAVE**: every enemy within 2 hexes of that creature takes damage and is thrown back 1 hex |
+| MOTHERWALL | its guard covers one friend beside it too | a wall three hexes long rises between that creature and the nearest enemy; it stands 2 rounds |
+| MOREWATT! | the card works on a second creature too, free: the friend standing closest | everything costs 1 less next round |
+| KELVIN+CROSS | for the rest of the round that creature cannot miss or be blocked | **LOCKED ON**: for the rest of the round your whole squad cannot miss or be blocked |
+| HONEYBANE | its poison or healing lasts one round longer | the worst-poisoned enemy spreads its poison to every other enemy; nobody poisoned yet, every enemy is POISONED for 1 turn |
+| ELSEWHERE | that creature vanishes: it cannot be targeted for the rest of the round | the enemy with the most health left is sent off the field for a round, then comes back; the last enemy standing is never sent |
+| NEWPEAK (**MAY INCLUDE...**) | the closest enemy gets a random harmful status for 1 turn | every enemy gets a random one for 2 turns |
+| DOUBLE EIGHT (a joke) | nothing | a **COUPON**: 8 shards if you win the battle (a robot collects no shards, so it gets nothing) |
 
-Passed over: HONEYBANE healing with its poison, and all poison landing at once; its IMMUNITY and WITHDRAWAL; ELSEWHERE's decoy and squad move; its SWITCHEROO and OPEN DOOR. *To settle when built: the last enemy standing sent off the field must not end the battle; what a vanished follower does to an area attack.*
+- **The moment:** the company's logo and slogan flash across the field for about a second, "like a tiny commercial", then the effect ("Logo and slogan"; passed over: the effect alone, a full cutaway).
+- **The robots earn them too**, by the same code and rules (the standing rule). **The warning:** the company's logo shows on the robot's side once it has played 3 of its cards ("When it's one card away"; passed over: its count always, no warning).
+- **Passed over, 2027-01-02:** GRUDGE HEAVY's FULL SWING (the squad's attacks hit beside their targets for the round); KELVIN+CROSS's FINAL NOTICE (every enemy under a fifth of its health knocked out); MOTHERWALL's wall where you tap, or a shield for everyone; MOREWATT!'s 3 energy at once; HONEYBANE healing your squad too; ELSEWHERE sending the closest enemy; NEWPEAK's FRESH PACK.
+- **The agent's, to confirm or measure:** SHOCKWAVE's damage; whether MOREWATT!'s second creature gets a TEAM or RESONANCE card's copy (it cannot; the bonus then waits for the next card that can); what the small bonuses do when the 2nd card is a kind they cannot touch (a MOTHERWALL RESONANCE, a HONEYBANE card with neither poison nor healing); which creature a TEAM card's bonus is measured from; a vanished follower and an attack over an area; which statuses NEWPEAK's may be; the names SHOCKWAVE, LOCKED ON, MAY INCLUDE... and COUPON; that an UNDO takes the count back.
+- **Open:** how your own count is seen (drafts with pictures first); GLYPH has energy cards alone, so it has none.
+
+**Superseded 2027-01-02:** the table of 2026-12-26, where it differs: GRUDGE HEAVY's 4th "the attack also hits every enemy beside its target"; MOTHERWALL's 4th "you place a wall"; KELVIN+CROSS's 2nd "the attack cannot miss or be blocked" (one attack) and 4th "an enemy that hit leaves under a fifth of its health is knocked out"; the 10% for every card. Its *To settle* is answered: the last enemy standing is never sent.
+
+*(Passed over in 2026-12-26's round: HONEYBANE healing with its poison, and all poison landing at once; its IMMUNITY and WITHDRAWAL; ELSEWHERE's decoy and squad move; its SWITCHEROO and OPEN DOOR.)*
 
 ### 5.2 Outside the cards: challenges, reputation, shards (**Implemented**, 2026-12-28, build `2026-11-17zz`; the owner: "build the company challenges")
 **Decided** (the owner):
@@ -907,6 +921,39 @@ The owner: "more of the companies need to represent its archetype"; "we also nee
 - BROWNOUT, PLASMA DRIVE and RUNNING TAB are QUICK: no turn used, one QUICK card a follower a round, and not taken back once played (as SPARE CHANGE). SNOOZE BUTTON is an ACTION card and can be taken back until END TURN.
 - **The robots** play them by the same code: `FACILITY-CIRCUIT.md` §4.
 - **What they are worth:** measured with the rest, `CARD-MARKET.md` §2e.
+
+### 6.18 THIRTEEN CARDS: blocks that turn a hit into energy, and cards that need their own company (the owner, 2027-01-01 and 02; **Implemented**, build `2027-01-02h`)
+**The owner, by question box (2027-01-01):** of what answers elemental and earthquake attacks, **"Turn it into energy (Recommended)"**; of more PRECISION cards for GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE, **"Clever combo pieces"** (weak alone, they make your other cards of that company much stronger). **2027-01-02, of the thirteen drafts shown as cards, every one picked.** Each name, cost, number and line is the agent's draft, accepted by the pick; the details under *As built* are the agent's, PROVISIONAL.
+
+| Card | Company, element, cost | What it does |
+|---|---|---|
+| GROUND WIRE | MOREWATT!, GROUND, 1 | on a block: the first elemental or Earthquake hit does half, and it gains 1 energy of that element |
+| HEAT SINK | motherwall, METAL, 2 | on a block: every one does half; each gives it 1 energy of that element, up to 3 |
+| DETOUR | ELSEWHERE, FLUX, 1 | on a block: the first does half; the energy goes to your follower with the least |
+| BREAKER BOX | motherwall, CORE, 3 | on a block: the first does no damage, and it gains 2 energy of that element |
+| FULL THROTTLE, a STACKER | GRUDGE HEAVY, FIRE, 1 | on an attack: +10%, and +40% for each other GRUDGE HEAVY card on it |
+| GRUDGE MATCH | GRUDGE HEAVY, METAL, 1 | on an attack: +10%; if it knocks an enemy out, its other GRUDGE HEAVY cards come back to your hand |
+| DOUBLE SHIFT | GRUDGE HEAVY, ROCK, 2 | on an attack: one other GRUDGE HEAVY card on it works twice. Alone: nothing |
+| CALIBRATE | KELVIN+CROSS, ELECTRIC, 1 | on an attack: ACCURACY +10; if it lands, every KELVIN+CROSS card on it gives back all its energy |
+| CRYOSTASIS | KELVIN+CROSS, ICE, 1 | nobody's turn: a KELVIN+CROSS card of your hand ON ICE; it comes back free and works twice |
+| DOUBLE TAP | KELVIN+CROSS, FIRE, 2 | on an attack: with 1 other KELVIN+CROSS card on it, it hits a second time for half. Alone: nothing (**the owner, 2027-01-02:** "1 other card (Recommended)", told that the computer could use it in 4 battles of 116 with the drafted 2; **2 superseded**) |
+| HIGH DOSE | HONEYBANE, BLOSSOM, 2 | nobody's turn: this round your HONEYBANE cards heal twice as much and their poison lasts twice as long |
+| REORDER | HONEYBANE, WATER, 1 | nobody's turn: the next HONEYBANE card you play this round comes back to your hand |
+| TIME RELEASE, a STACKER | HONEYBANE, TOXIC, 1 | a follower's turn: an enemy POISONED for 1 turn, and 1 more for each other HONEYBANE card you played this round |
+
+**As built** (`js/companycards.js`; tests `tests/companycards.js`).
+- **The nine that combine are PRECISION** whatever they cost, so GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE have four PRECISION cards each now. Of the four block cards GROUND WIRE and DETOUR are UNREFINED, HEAT SINK REFINED, BREAKER BOX PRECISION.
+- **The block rule stands** (`TECHNICIAN-SECONDARIES.md` §3): no block stops an elemental or Earthquake hit by itself, the older block cards included. One of the four on the block does. Any other hit is the block's as ever. The energy is of the attacker's element (of the hit's own when it has none), goes on the follower and is harvested like any other. Several on one block: one answers each hit, the one that stops the most first. Nothing for a tick of BURNING or poison.
+- **Works twice** (DOUBLE SHIFT, CRYOSTASIS): the card's bonus doubled, not its multiplier (+50% is +100%), and its push, pull, turns of a status and healing twice as much. DOUBLE SHIFT takes the one that counts most on that attack, put on before it or after.
+- **GRUDGE MATCH's cards stay in your hand** through the next fresh hand. A card BURNED as it was played is gone, and GRUDGE MATCH itself does not come back.
+- **CALIBRATE** counts itself. The energy goes into your deck, as a REFUND does; a dearer card gives back more.
+- **DOUBLE TAP's second hit** carries the same cards; once an attack, for each enemy it hits. Two DOUBLE TAPS are each other's other card, and still make one second hit.
+- **CRYOSTASIS** needs 1 ICE energy in your bank, as every card on ice does, and takes no card of another company. The card keeps "free, and works twice" when it is played and taken back; unplayed by the round's end, it goes with the hand.
+- **HIGH DOSE** counts for a HONEYBANE card already on an attack this round. **REORDER:** the card that comes back costs its energy again; a card taken back before END TURN gives REORDER its turn again.
+- **Ways to play:** FULL THROTTLE and DOUBLE TAP CHEAP and OVERLOADED, GRUDGE MATCH and DOUBLE SHIFT OVERLOADED (two cards work twice), TIME RELEASE REFILLED. The rest the one way.
+- **Not SETUP cards.** TIME RELEASE, CRYOSTASIS, HIGH DOSE and REORDER are played in the planning.
+- **The robots** play them by the same code: `FACILITY-CIRCUIT.md` §4.
+- **The words:** ABSORB would have named what the four blocks do, but it is a gear card's already, so the face says it in full.
 
 ## 7. The species' habits (the owner, 2026-12-28: "Start on the species"; of building the draft with the agent's three picks: "That sounds great."; **Implemented** in build `2026-11-17zn`, `js/habits.js`; as built, at the end)
 What each species does was decided 2026-12-26 (§1b). This is how each would work, in the game as it is at build `2026-11-17zl`. *Every number, name and limit here is the agent's, provisional.* A habit is the creature's own, never on a card; an egg has no species and no habit; the robots' creatures have the same ones.

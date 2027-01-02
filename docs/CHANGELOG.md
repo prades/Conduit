@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Build `2027-01-02h` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02g`; to main on the owner's "Yes, put it live", 2027-01-02) · THIRTEEN CARDS
+- **The owner** (2027-01-01, by question box): "Turn it into energy (Recommended)", "Clever combo pieces"; 2027-01-02, of the thirteen drafts, every one picked. `CARD-REDESIGN.md` §6.18.
+- **Four BLOCK cards for the two kinds of hit no block stops**, Elemental and Earthquake: GROUND WIRE, HEAT SINK, DETOUR, BREAKER BOX. Each turns the hit into energy of its element.
+- **Nine PRECISION cards that need their own company's cards:** GRUDGE HEAVY's FULL THROTTLE, GRUDGE MATCH and DOUBLE SHIFT; KELVIN+CROSS's CALIBRATE, CRYOSTASIS and DOUBLE TAP; HONEYBANE's HIGH DOSE, REORDER and TIME RELEASE. Those three companies have four PRECISION cards each now, where they had one. DOUBLE TAP asks for 1 other card, not the 2 of its draft (the owner: "1 other card").
+- **Every card has** its 3D picture, its words and notes, its symbol, its mark in the battle, its starting price measured by the computer; 185 tactic cards now. Two are of METAL's (HEAT SINK, GRUDGE MATCH), dealt once SIR SALVAGE is beaten as METAL's others are.
+- **The robots** hold eleven of them, in their fourth decks (`FACILITY-CIRCUIT.md` §4).
+- **Tools:** `card-rank.js --onto` joins new cards to the ranking without measuring the rest again (`CARD-MARKET.md` §2e).
+- **Also:** `tests/sfx.js` allows the flip board's sound its 0.85 s again (a line lost when `2027-01-02d` was merged; the game was right).
+- **Tests:** `companycards.js` new; the lists and counts of the card suites.
+
 ### Build `2027-01-02g` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02f`; on main on the owner's "Push", 2027-01-02) · NOBODY SIGNS THE BOARD
 - **The owner:** "I don't wanna have it to where you draw your name".
 - **Removed:** the signing pad, the line for your name on THE BOARD, and CHAPTER 1's step SIGN THE BOARD. Your fourth WIN ends the chapter. The board's other lines are bigger for it.

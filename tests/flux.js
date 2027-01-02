@@ -73,7 +73,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
     //  the bank asks nothing of it in this suite.)
     run('cardIceBank = () => Infinity');
     group('NEVER HERE');
-    check('whose: ELSEWHERE\'s twenty that are not BURNED as they are played', () => same(J(`tacticIds().filter(cardIsHere).sort()`).join(), 'bait,catchwire,cave_in,crushing_tide,deja_vu,high_water,phase_swap_tc,planted_feet,res_loose_earth,res_riptide_current,res_thin_air,riptide,smoke_bomb,smoke_step,splash,tidal_surge,tremor_step,undertow,upheaval,void_pull', 'the cards'));
+    check('whose: ELSEWHERE\'s twenty-one that are not BURNED as they are played', () => same(J(`tacticIds().filter(cardIsHere).sort()`).join(), 'bait,catchwire,cave_in,crushing_tide,deja_vu,detour,high_water,phase_swap_tc,planted_feet,res_loose_earth,res_riptide_current,res_thin_air,riptide,smoke_bomb,smoke_step,splash,tidal_surge,tremor_step,undertow,upheaval,void_pull', 'the cards'));
     check('from the round after it went there; out of the pile it stands with the hand, outside its seven; its chip or UNDO puts it back; another tapped changes places with it', () => {
         const r = J(`(function(){ const o = {}; __one(['charge'], ['flux', 'flux']); __pile(['undertow', 'void_pull', 'charge'], []); o.list = cardBattlePiles().here.join(); _cb.tc.used.push('smoke_step'); o.fresh = cardHereWhy('smoke_step') + '|' + cardHereWhy('charge'); const c0 = __cnt(), n0 = _cbPileHandN(_cb), d0 = cardBattlePiles().discard;
             o.take = cardHereTake('undertow'); o.out = [_cb.tc.hand.join(), _cbPileHandN(_cb) - n0, cardBattlePiles().discard - d0, cardWay('undertow')].join(); o.undo = cardBattleUndo() + ':' + (__cnt() === c0);
