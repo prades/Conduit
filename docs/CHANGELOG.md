@@ -8,7 +8,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner:** "I already have a PWA it would be great if it had the ability to show when an update is available to download".
 - **Done:** the running game learns that a newer build is out (a tiny file the bundler makes, `dist/build.json`, asked for a little after the start, when the page comes back into view, and every 10 minutes) and shows a small glass plate, UPDATE AVAILABLE / TAP TO UPDATE; a tap saves the game and loads the page again. Hidden in a battle. Only over the web. `WEBSITE.md` §5; `js/updatecheck.js`.
 - **The times and the words are the agent's, PROVISIONAL.** No service worker, no manifest, no offline play: not asked for.
-- **Verified:** `tests/updatecheck.js` (10), `tests/bundle.js`, a real browser over a local server. **Not verified:** on an iPad from the home screen; over the live site.
+- **Verified:** `tests/updatecheck.js` (10), `tests/bundle.js`, a real browser over a local server. **The full run before the push** (the merged, stamped build, nothing beside it: 217 suites, 28.4 min): all passing. **Not verified:** on an iPad from the home screen; over the live site.
 
 ### Build `2027-01-02i` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02h`; to main on the owner's "Push", 2027-01-02) · BLAZE
 - **The owner:** of three bodies "How about 2 but lean into the dune buggy vibe", and of the buggy "Thats him make him be doing laps in the arena".
