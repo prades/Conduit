@@ -5,7 +5,8 @@
 //   ±         its standard error. A card seen few times has a wide one, so its worth is PULLED TOWARD the average card by how unsure it is (empirical Bayes): a lucky card does not top the list.
 //   SURE      the chance that a card truly is better than the average card.
 // `--onto design/card-ranking.json` (2027-01-02): only the cards that table has not got are measured, in battles of their own (SIM_ONLY), every other card held at the worth it has there: its rows and its average
-//   stay as they are and the new ones join it (the first 12,573 battles were not kept, only their table).
+//   stay as they are and the new ones join it (the first 12,573 battles were not kept, only their table). IT NEEDS CONTROL BATTLES (2027-01-02): some 600 of cards the table has (SIM_ONLY), played on the same build,
+//   in the same files. Without them every battle has a new card in it, and how high the new ones all stand cannot be told: they come out too high or too low together.
 // `--json out.json` writes the table; `--pick n` prints the ids of the n best and n worst (for the second round of battles).
 const fs = require('fs'), args = process.argv.slice(2), opt = k => { const i = args.indexOf(k); return i < 0 ? null : args.splice(i, 2)[1]; }, OUT = opt('--json'), PICK = +opt('--pick') || 0, ONTO = opt('--onto');
 
@@ -18,7 +19,8 @@ function solve(A, b) {   // the inverse and the answer, by Gauss-Jordan (some 21
 const phi = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
 
 function rank(rows, known) {
-    if (known) { const K = {}; for (const t of known.cards) K[t.id] = t.raw; rows = rows.filter(r => r.cards.some(c => c !== '-' && K[c] === undefined)).map(r => Object.assign({}, r, { margin: r.margin - r.cards.reduce((a, c) => a + (K[c] || 0), 0), cards: r.cards.filter(c => K[c] === undefined), all: r })); }
+    if (known) { const K = {}; for (const t of known.cards) K[t.id] = t.raw; if (!rows.some(r => r.cards.every(c => c === '-' || K[c] !== undefined))) console.error('NO CONTROL BATTLES: how the new cards stand among themselves is right, how high they all stand is not. Play some of the table\'s own cards too (docs/CARD-MARKET.md §2f)');
+        rows = rows.map(r => Object.assign({}, r, { margin: r.margin - r.cards.reduce((a, c) => a + (K[c] || 0), 0), cards: r.cards.filter(c => K[c] === undefined), all: r })); }
     const names = [], at = {}, col = k => at[k] === undefined ? (at[k] = names.push(k) - 1) : at[k]; col('mean');
     const X = rows.map(r => [0, ...r.cards.filter(c => c !== '-').map(c => col('c:' + c)), ...r.forms.map(f => col('f:' + f)), col('r:' + r.robot), ...(r.eager ? [col('eager')] : [])]), n = names.length;
     const A = Array.from({ length: n }, () => new Float64Array(n)), b = new Float64Array(n); X.forEach((L, i) => { for (const p of L) { b[p] += rows[i].margin; for (const q of L) A[p][q]++; } });

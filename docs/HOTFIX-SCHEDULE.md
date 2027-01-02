@@ -59,7 +59,7 @@ Nothing was changed for these. The ones the agent would do first are on top.
 | F47 | The small print lets him evolve all three at once, before the story asks for one | Allowed on purpose since 2026-12-20. Leave it? |
 | F63 | LEVEL 10, MAX LEVEL, after three fights | The tutorial's fights pay that much. Slower? |
 | F16, F11 | The close camera after a round shows two creatures and no board; the walls' flat black tops | A look: as it is, or changed? |
-| The Carriers, one against three | After battle 2 four robots in a row sent ONE creature against his three; plain punching beat every scheme | **Decided 2027-01-02** ("Yes, have the Carriers send out two creatures"): two from the first fight, build `2027-01-02t` (`FACILITY-CIRCUIT.md` §2.12). Still open: should more robots say their plan first, as the dancer does? |
+| The Carriers, one against three | After battle 2 four robots in a row sent ONE creature against his three; plain punching beat every scheme | **Decided 2027-01-02** ("Yes, have the Carriers send out two creatures"): two from the first fight, build `2027-01-02u` (`FACILITY-CIRCUIT.md` §2.12). Still open: should more robots say their plan first, as the dancer does? |
 | "!" over a MOVE that then earns nothing | Found by a test, 2027-01-02, not by him: a hex marked "!" earns Instinct by where all stand as you plan; an enemy that goes first and walks up to your creature leaves the move no nearer, and it earns none | Should a MOVE marked "!" always pay, whatever the enemy does first? |
 | F42 | A creature nobody can hit, four rounds running (mended in the lessons only) | A limit in every battle? |
 | F77, F62 | A win pays 10 shards; a card costs 90 to 250, a recruit 200; the shop buys at 5 what it sells at 90 | Is the pace right? |

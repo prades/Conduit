@@ -778,7 +778,7 @@ function _ccPlan() {
                 const way = _ccWay(id, 1, afford), paid = _ccWayPay(a, id, way); if (!paid) continue; _ccUse(id, way, a, paid); play.act = id; play.way = way; play.tgt = tgt; play.paid = paid; if (C.pull) play.link = tgt; if (W && reach) R.chased = (R.chased | 0) + 1; done = true; break; }
             if (done) continue; }
         if (!noCast && !(N.chewer === a && reach)) _ccCast(R, a, play, prey, yours, "move", must || (N.finish && N.finish.get(a)) || (N.combo && N.combo.by === a ? N.combo.hit : null), reach);   // (R4: ITS SECONDARY, when it is worth casting)
-        if (!play.cast && !_ccQuickAct(play) && _ccPlain(R, a, prey, play, reach, keep, forms) && !_ccQuickAct(play)) continue;   // (QUICK CARDS: SNACK, SPARE CHANGE and RAIN CHECK are no turn)   // (DOUBLE EIGHT's STEADY as its turn; JAB on its hits)
+        if (!play.cast && !_ccQuickAct(play) && _ccPlain(R, a, prey, play, reach, keep, forms) && !_ccQuickAct(play)) continue;   // (QUICK CARDS: SNACK and RAIN CHECK are no turn)   // (DOUBLE EIGHT's STEADY as its turn; JAB on its hits)
         if (!play.cast && (!reach || (keep > 0 && !_ccCan(a, keep, null))) && !_ccQuickAct(play) && _ccFetch(R, N, a, play, forms)) continue;   // (a DRONE's FETCH, once a battle)
         if (!play.cast && !reach && !play.act && typeof comboStands === "function" && comboStands(a, yours)) { play.hold = "STANDS ITS GROUND"; continue; }   // (UNMOVED, GROUND's job: js/combos.js)
         if (!play.cast && !reach) continue;   // (it walks this turn: a MODIFY card would be wasted, as yours is refused)
@@ -908,13 +908,13 @@ function _ccPlain(R, a, prey, play, reach, keep, forms) {   // true: its turn is
     return false;
 }
 // SNACK, SPARE CHANGE AND RAIN CHECK, ITS AS YOURS (2026-12-27): each the whole turn of a form that could only walk, or of a Mage with no energy for its basic hit: SNACK once it lacks what the card heals;
-// SPARE CHANGE when 1 more energy would pay for its basic hit (a Mage), its Secondary or its Ultimate; HEAD RUSH (NEWPEAK's, 2026-12-29) while its deck has its two cards; RAIN CHECK while its deck has a card (its own place in the hand is the room). One form's turn, and
+// SPARE CHANGE when 1 more energy would pay for its basic hit (a Mage), its Secondary or its Ultimate (its turn again since 2027-01-02, so never by a form that can strike); HEAD RUSH (NEWPEAK's, 2026-12-29) while its deck has its two cards; RAIN CHECK while its deck has a card (its own place in the hand is the room). One form's turn, and
 // every other round at most, so its side still comes at you. When it plays each: THE AGENT'S, PROVISIONAL.
 function _ccSmall(R, a, play, reach, keep) {
     if (R.small > 0 && _cb.round - R.small < 2) return false;   // (a form that can strike plays them too since 2026-12-29: QUICK CARDS, they are no turn; every other round at most, as before)
     const short = n => n > 0 && Number.isFinite(n) && !_ccCan(a, n, null) && _ccCan(a, n - 1, null);
     const costs = () => [keep].concat(typeof _cbAllCards === "function" ? _cbAllCards(a).filter(c => c.kind === "move").map(c => cardBattleCost(a, "move", c.id)) : [], _ccUltCost(a));
-    const id = a.health <= a.maxHealth * (1 - CARD_CHANCE.snack.snack) && _ccTake(R, a, "snack") ? "snack" : costs().some(short) && _ccTake(R, a, "spare_change") ? "spare_change" : _ccLoad(R, a, reach, costs()) || (_cbPileLeft(R) >= CARD_CHANCE.head_rush.rain && _ccTake(R, a, "head_rush") ? "head_rush" : _cbPileLeft(R) > 0 && _ccTake(R, a, "rain_check") ? "rain_check" : null);
+    const id = a.health <= a.maxHealth * (1 - CARD_CHANCE.snack.snack) && _ccTake(R, a, "snack") ? "snack" : (!reach || (keep > 0 && !_ccCan(a, keep, null))) && costs().some(short) && _ccTake(R, a, "spare_change") ? "spare_change" : _ccLoad(R, a, reach, costs()) || (_cbPileLeft(R) >= CARD_CHANCE.head_rush.rain && _ccTake(R, a, "head_rush") ? "head_rush" : _cbPileLeft(R) > 0 && _ccTake(R, a, "rain_check") ? "rain_check" : null);
     if (!id) return false; R.small = _cb.round; play.act = id; play.why = null; return true;
 }
 // ENERGY AT A PRICE, ITS AS YOURS (js/loadedenergy.js, 2026-12-29; WHEN THE AGENT'S, PROVISIONAL): when its energy would pay for a hit, a Secondary or an Ultimate it is short of. RUNNING TAB and PLASMA DRIVE while the form
@@ -937,7 +937,7 @@ function _ccFetch(R, N, a, play, forms) {
 function _ccShoveTime(t, forms) { return forms.some(b => (b.role === "sniper" || b.health < b.maxHealth * CIRCUIT_PLAN.hurt) && _cbHexDist(b, t) <= 1); }   // (SHOVE: one of yours beside a Mage or a hurt form of its, pushed off it; its damage is less, so never for the hit alone)
 function _ccGather(R, a, play, reach) {   // (reach: a form that could have attacked: THE CHASE only)
     const style = !!R.P.gather && !reach; if (!style && !CIRCUIT_CHASE.on) return false; const left = _cbPileLeft(R), room = id => _cbHandMax(R) - _cbPileHandN(R) + 1 + _ccCost(a, id);   // (the card and what it costs leave the hand first)
-    for (const [id, least] of [["capacitor", 2], ["kindle", 1]]) { const C = CARD_CHANCE[id]; if (R.tc.hand.indexOf(id) < 0 || Math.min(left, room(id), C.cards) < least || !_ccCan(a, _ccCost(a, id), _ccOwn(id))) continue; if (!style && !_ccChase(R, id, reach)) continue;
+    for (const [id, least] of [["capacitor", 2], ["kindle", 1]]) { const C = CARD_CHANCE[id]; if (R.tc.hand.indexOf(id) < 0 || Math.min(left, room(id), C.cards) < least || !_ccCan(a, _ccCost(a, id), _ccOwn(id))) continue; if (!style && !_ccChase(R, id, reach)) continue; if (C.bleedHp && a.health - a.maxHealth * C.bleedHp < a.maxHealth * 0.5) continue;   // (KINDLE's price, 2027-01-02: while it keeps half its health, as PLASMA DRIVE)
         const paid = _ccPay(a, _ccCost(a, id), _ccOwn(id)); if (!paid) continue; _ccUse(id, "", a, paid); play.act = id; play.paid = paid; play.why = null; if (reach) R.chased = (R.chased | 0) + 1; return true; }
     return false;
 }
@@ -1078,7 +1078,7 @@ function _ccSlot0(a, prey, glitch) {
         else if (C.wash) { const n = _ccWashOn(a).reduce((k, u) => k + _cbTcWash(u), 0), k = n ? cardRecycle(a, Math.min(C.recycle, n), C.name) : 0; what = n + (n === 1 ? " STATUS" : " STATUSES") + " WASHED OFF" + (k ? " · " + k + " RECYCLED" : ""); }
         else if (C.soakBurn) { let n = 0, wet = 0; for (const u of _ccYours()) { n++; if (u.soaked > 0) wet++; applyDamage(u, Math.max(1, (a.power || 1) * C.tide), a, null, false, false, typeof DMG_HIT_SMASH !== "undefined" ? DMG_HIT_SMASH : null); if (!u.dead && u.health > 0 && _cbRnd() < C.knock) cardBattlePush(u, u.x - a.x, u.y - a.y, 1); }
             const k = cardFoeBurn(a, C.soakBurn * wet, C.name); what = n + " OF YOURS HIT" + (k ? " · " + k + (k === 1 ? " CARD" : " CARDS") + " OF YOUR DECK BURNED" : ""); }   // (CRUSHING TIDE, as yours)
-        else if (C.kindle) { circuitEnergyGive(a, a.element, 1); const k = cardDraw(a, C.cards, C.name); what = "+1 ENERGY" + (k ? " · DRAWS " + k : ""); }   // (KINDLE, as yours)
+        else if (C.kindle) { if (cardLoadWhy(C, a, _ccRob())) what = "NOT ENOUGH HEALTH"; else { circuitEnergyGive(a, a.element, 1); const k = cardDraw(a, C.cards, C.name), hp = cardHealthTake(a, cardLoadHp(C, _ccRob())); what = "+1 ENERGY" + (k ? " · DRAWS " + k : "") + (hp ? " · " + hp : ""); } }   // (KINDLE, as yours)
         else if (C.cap) { const k = cardDraw(a, C.cards, C.name); a._cbCap = (a._cbCap || 0) + C.cap; what = "DRAWS " + k + " · ITS NEXT SECONDARY 1 LESS"; }   // (CAPACITOR, as yours)
         else if (C.quake) { let n = 0; for (const u of _ccWithin(a, C.quake)) { n++; applyDamage(u, Math.max(1, (a.power || 1) * C.tide), a, null, false, false, typeof DMG_HIT_SMASH !== "undefined" ? DMG_HIT_SMASH : null); if (!u.dead && u.health > 0) cardBattlePush(u, u.x - a.x, u.y - a.y, 1); } what = n + " OF YOURS HIT AND PUSHED"; }   // (QUAKE, as yours)
         else if (C.cave) { const L = _ccYours().filter(u => _cbCaved(a, u, C)); for (const u of L) applyDamage(u, Math.max(1, (a.power || 1) * C.tide), a, null, false, false, CARD_HIT_CAVE); const k = cardFoeBurn(a, C.caveBurn * L.length, C.name); what = L.length + " OF YOURS HIT" + (k ? " · " + k + (k === 1 ? " CARD" : " CARDS") + " OF YOUR DECK BURNED" : ""); }   // (CAVE-IN, as yours: those SLOWED and near it now)
