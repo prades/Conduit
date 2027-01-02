@@ -52,6 +52,8 @@ const bath=()=>{const R=rnd(41),S1='#ffa21f',S2='#d9481a',cx=520,cy=540;
  fig+=straw+ring(124,706,96,56)+canAt(124,690,.56,62)+ring(898,796,80,48)+canAt(898,786,.46,-36)+ice(850,150,104,18)+ice(726,76,70,-24)+ice(70,520,82,-12)+lime(890,520,74)+lime(600,66,50)
   +star(430,150,.5,'#fff',10)+star(640,238,.34,'#fff6c8')+star(936,300,.44,'#fff',24)+star(64,380,.36,'#fff')+star(560,800,.4,'#fff6c8',12);
  return panel(['#ffa21f','#d9481a'],'#7a1d0a',bg,fig,'','SODA BATH');};
+const vein=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s}) rotate(12)" fill="none" stroke-linecap="round">`+['#0c0610','#e0184e'].map((c,i)=>`<path d="M-30 -10Q-10 -10 -10 -30M10 -30Q10 -10 30 -10M30 10Q10 10 10 30M-10 30Q-10 10 -30 10" stroke="${c}" stroke-width="${i?10:20}"/>`).join('')+`</g>`;
+const puff=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${CRM}" stroke="${K}" stroke-width="7"><circle cx="0" cy="0" r="34"/><circle cx="38" cy="-18" r="26"/><circle cx="-30" cy="-26" r="22"/><circle cx="6" cy="-40" r="24"/></g>`;
 // 3 SMASHED IT: the can through the screen between him and you
 const smash=()=>{const T=['#10606e','#2fd6c4','#061a28','#9ff3e0'],R=rnd(19),ix=250,iy=560,fx=720,fy=410,N=15,ang=[];
  for(let i=0;i<N;i++)ang.push(i/N*6.283+R()*.26);
@@ -67,7 +69,7 @@ const smash=()=>{const T=['#10606e','#2fd6c4','#061a28','#9ff3e0'],R=rnd(19),ix=
  const over=`<rect width="${W}" height="${H}" fill="#9ff3e0" opacity=".06"/>${sh}${cr}${burst(150,300,13,'#ffc93a',9)}${burst(100,200,11,'#f2418f',8)}${burst(64,120,11,K,0)}${spray}${bits}<g filter="url(#dk)">${canAt(ix-4,iy+4,1.5,-28)}</g>`
   +star(ix-120,iy-190,.6,'#fff',12)+star(ix+150,iy+150,.4,'#fff6c8')+star(600,120,.44,'#fff',20)+star(930,700,.4,'#ffe24a')+star(778,332,.36,'#fff',8)
   +word('KRAK!',420,200,128,-9);
- return panel(T,'#f7a82a',poster(T,2,fx,fy),`<g transform="translate(270 40) rotate(7 520 560) scale(.8)">${manT({pick:-4,sh:1,tail:-24})}</g>`,over,'SMASHED IT');};
+ return panel(T,'#f7a82a',poster(T,2,fx,fy),`<g transform="translate(270 40) rotate(7 520 560) scale(.8)">${manT({mad:1,pick:-4,sh:0,tail:-24})}</g>`,over+vein(876,196,1.5)+vein(620,178,1)+puff(930,90,1)+puff(690,70,.8),'SMASHED IT');};
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1.5});const f=fs.readFileSync('/home/user/Conduit/fonts/makers/dela-gothic-one.woff2').toString('base64');let n=0;
  for(const mk of [hang,bath,smash]){n++;if(ONLY&&ONLY!==n)continue;G.resetId();await p.setContent(`<style>@font-face{font-family:Dela;src:url(data:font/woff2;base64,${f})}body{margin:0;background:#14091c}</style><div id="s"><span style="font-family:Dela">KRAK! SODA</span></div>`);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(150);await p.evaluate(h=>{document.getElementById('s').innerHTML=h;},mk());await p.waitForTimeout(300);await p.screenshot({path:`${OUT}/${n}.png`});}
  await b.close();})();
