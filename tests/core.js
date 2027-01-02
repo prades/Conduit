@@ -78,7 +78,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
 
     group('WARRANTY');
     check('a motherwall guard card goes back into the deck as the round ends when whoever it guarded took no damage; stays in the discard pile when it did; which cards have it', () => {
-        same(J(`Object.keys(CARD_CHANCE).filter(id => tacticIs(id) && cardIsWarranty(id)).sort()`).join(), 'bastion,blast_shield,brace,counter,cover,elem_block,gabion,hold_the_line,intercept,layered_steel,open_stance,perfect_block,pushback,shield_wall', 'the cards');
+        same(J(`Object.keys(CARD_CHANCE).filter(id => tacticIs(id) && cardIsWarranty(id)).sort()`).join(), 'bastion,blast_shield,brace,breaker_box,counter,cover,elem_block,gabion,heat_sink,hold_the_line,intercept,layered_steel,open_stance,perfect_block,pushback,shield_wall', 'the cards');
         const r = J(`(function(){ let logs = 0; const go = (id, hurt) => { const w = __fresh(); if (id === 'shield_wall') { __near(w.g, w.f); } const c = __pay(_cb, id, w.f, []), n = _cbPileLeft(_cb); if (id === 'intercept') cardStepped(w.f, w.g, 'intercept'); if (hurt) cardHurt(w[hurt]); cardWarrantyBack(_cb); logs += __log(/WARRANTY . PUSHBACK BACK INTO YOUR DECK/).length; return (_cbPileLeft(_cb) - n) + ':' + _cb.tc.used.length; };
             return { calm: go('pushback'), hurt: go('pushback', 'f'), other: go('pushback', 'g'), ally: go('intercept', 'g'), self: go('intercept', 'f'), team: go('hold_the_line', 'm'), frost: go('res_frosted_ground'), log: logs > 0 }; })()`);
         same([r.calm, r.hurt, r.other, r.ally, r.self, r.team, r.frost].join(), '1:0,0:1,1:0,0:1,1:0,0:1,0:1', 'back:left there'); ok(r.log, 'the log');

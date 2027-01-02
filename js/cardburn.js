@@ -48,6 +48,12 @@ const CARD_WAYS = {
     // TOXIC: NORMAL or REFILL. None on REAP THE ROT (it would pay for itself and come back), BAD BATCH (one deck could empty the other by itself) or MIASMA (it stays all battle)
     seep: { refill: true }, fester: { refill: true }, linger: { refill: true }, contagion: { refill: true }, virulence: { refill: true }, noxious_cloud: { refill: true }, expiration_date: { refill: true },
     // HONEYBANE's other cards (BLOSSOM, 2026-12-27; docs/CARD-REDESIGN.md §6.8), and the four that came to it (§6.14). None on RESTORE (up to 3 energy: it would pay for itself for ever), EARLY BLOOM, SECOND SPRING and WASH AWAY (BURNED) or GREENHOUSE (it stays all battle)
+    // THIRTEEN CARDS (2027-01-02, js/companycards.js): their companies' own ways. None on HIGH DOSE and REORDER (back in the deck, the one brings the other round for ever), CALIBRATE (ELECTRIC has none) or CRYOSTASIS
+    full_throttle: { cheap: true, over: { throttle: 0.5 }, say: "+50% each", face: "<<This attack:>> {{+10%}} damage, and {{+50%}} for each other GRUDGE HEAVY card on it." },
+    grudge_match: { over: { mult: 1.25 }, say: "+25% damage", face: "<<This attack:>> {{+25%}} damage. If it knocks an enemy out, its other GRUDGE HEAVY cards come back to your hand." },
+    double_shift: { over: { double: 2 }, say: "two cards work twice", face: "{{Two}} other GRUDGE HEAVY cards on this attack work {{twice}}. <<Alone:>> nothing." },
+    double_tap: { cheap: true, over: { tap: 0.75 }, say: "the second hit for three quarters", face: "<<This attack:>> with {{1}} other KELVIN+CROSS card on it, it hits {{again}} for {{75%}}. <<Alone:>> nothing." },
+    time_release: { refill: true },
     mend: { refill: true }, cleanse: { refill: true }, bloom_burst: { refill: true }, late_bloom: { refill: true }, handoff: { refill: true }, perennial: { refill: true },
     corrode: { refill: true }, heavy_petal: { refill: true }, stand_firm: { refill: true }, breakwater: { refill: true },
 };
@@ -167,8 +173,8 @@ let _cwNoPack = false;
 function cardPackCut(H, id, n) { return n > 0 && !_cwNoPack && cardPackIs(H, id) ? n - 1 : n; }
 function cardPackOff(f, id) { const n = cardBattleCost(f, "chance", id); _cwNoPack = true; try { return cardBattleCost(f, "chance", id) - n; } finally { _cwNoPack = false; } }   // (what MULTIPACK takes off it on this follower)
 function cardTeamCost(H, id) { return cardPackCut(H, id, cardThawCut(H, id, tacticCost(id))); }   // (a TEAM card's cost, yours or a robot's)
-function cardRoundAdd(H, id, off) { const L = cardRound(H), c = { id, r: _cb.round | 0, pack: cardIsPack(id), second: cardPackIs(H, id), off: off | 0 }; if (H.tc.thaw && H.tc.thaw[id] > 0) { c.thaw = true; _cwThawAdd(H, id, -1); } L.push(c); if (typeof cardD8Add === "function") cardD8Add(H, id, 1);   /* (BULK BUY counts DOUBLE EIGHT's cards played this battle: js/cardbudget.js) */ return c; }   // (thaw: back from the ice, its 1 less spent with it)
-function cardRoundBack(H, id, c) { const L = cardRound(H); let i = c ? L.indexOf(c) : -1; if (!c) for (let k = L.length - 1; k >= 0 && i < 0; k--) if (L[k].id === id) i = k; if (i >= 0) { if (L[i].thaw) _cwThawAdd(H, id, 1); L.splice(i, 1); if (typeof cardD8Add === "function") cardD8Add(H, id, -1); } }
+function cardRoundAdd(H, id, off) { const L = cardRound(H), c = { id, r: _cb.round | 0, pack: cardIsPack(id), second: cardPackIs(H, id), off: off | 0 }; if (typeof cryoHas === "function" && H.tc.cryo && H.tc.cryo[id] > 0) { c.cryo = true; cryoAdd(H, id, -1); }   /* (CRYOSTASIS: js/companycards.js) */ if (H.tc.thaw && H.tc.thaw[id] > 0) { c.thaw = true; _cwThawAdd(H, id, -1); } L.push(c); if (typeof cardD8Add === "function") cardD8Add(H, id, 1);   /* (BULK BUY counts DOUBLE EIGHT's cards played this battle: js/cardbudget.js) */ return c; }   // (thaw: back from the ice, its 1 less spent with it)
+function cardRoundBack(H, id, c) { const L = cardRound(H); let i = c ? L.indexOf(c) : -1; if (!c) for (let k = L.length - 1; k >= 0 && i < 0; k--) if (L[k].id === id) i = k; if (i >= 0) { if (L[i].thaw) _cwThawAdd(H, id, 1, L[i].cryo ? 99 : 0); if (L[i].cryo) cryoAdd(H, id, 1); L.splice(i, 1); if (typeof cardD8Add === "function") cardD8Add(H, id, -1); } }
 function cardPackOwes(c) { if (!c || !c.pack || c.second) return null; const L = cardRound(_cb).filter(x => x.pack && x !== c); return L.length === 1 && L[0].second ? L[0] : null; }   // (the card that would no longer be the second, this one taken back)
 function cardPackSettle(d) {   // it is no longer the second: its 1 energy paid now, given back with it if it is taken back too; what to say
     if (!d) return ""; const off = d.off; d.second = false; d.off = 0; if (!off) return ""; const got = _cbTeamPay(1, null), q = (_cb.tcPlaced || []).find(r => r.rnd === d); if (!got.length) return "";
@@ -221,19 +227,19 @@ function _cwHandOf(H, kind) { return kind === "energy" ? H.en.hand : H.tc.hand; 
 function cardThaw(H, id) { const T = H && H.tc; return !!(T && T.thaw && T.thaw[id] > 0 && T.hand.indexOf(id) >= 0); }
 function cardThawCut(H, id, n) { return n > 0 && cardThaw(H, id) ? Math.max(0, n - Math.max(1, (H.tc.thawBy && H.tc.thawBy[id]) | 0)) : n; }   // (1 less; LONG WINTER: as many as it waited, `thawBy`)
 function _cwThawAdd(H, id, k, by) { const T = H.tc, W = T.thaw || (T.thaw = {}); W[id] = (W[id] | 0) + k; if (!(W[id] > 0)) { delete W[id]; if (T.thawBy) delete T.thawBy[id]; } else if (by > 1) (T.thawBy = T.thawBy || {})[id] = Math.max((T.thawBy[id] | 0), by | 0); }
-function cardThawTrim(H) { const T = H && H.tc; if (T && T.thaw) for (const id in T.thaw) { const n = T.hand.filter(x => x === id).length; if (n) T.thaw[id] = Math.min(T.thaw[id], n); else { delete T.thaw[id]; if (T.thawBy) delete T.thawBy[id]; } } }   // (a card that left the hand unplayed takes its mark with it: js/cardbattle.js _cbDullFlush)
+function cardThawTrim(H) { const T = H && H.tc; if (typeof cryoTrim === "function") cryoTrim(H); if (T && T.thaw) for (const id in T.thaw) { const n = T.hand.filter(x => x === id).length; if (n) T.thaw[id] = Math.min(T.thaw[id], n); else { delete T.thaw[id]; if (T.thawBy) delete T.thawBy[id]; } } }   // (a card that left the hand unplayed takes its mark with it: js/cardbattle.js _cbDullFlush)
 function cardIcePut(H, kind, id) {   // a card of the hand ON ICE; its record, or null
     const L = _cwHandOf(H, kind), i = L.indexOf(id); if (i < 0 || id === "shuffle" || cardIceRoom(H) < 1) return null; L.splice(i, 1); if (typeof instinctResult === "function") instinctResult(H, "supply");   /* (ARCHETYPES: a card put ON ICE) */
-    const thaw = kind !== "energy" && !!H.tc.thaw && H.tc.thaw[id] > L.filter(x => x === id).length; if (thaw) _cwThawAdd(H, id, -1); H.tc.iced = (H.tc.iced | 0) + 1;   /* (iced: how many it has put on ice this battle, SNOWBALL) */ return _cwIceAdd(H, { kind, id, r: _cb.round | 0, thaw });
+    const thaw = kind !== "energy" && !!H.tc.thaw && H.tc.thaw[id] > L.filter(x => x === id).length; if (thaw) _cwThawAdd(H, id, -1); const cryo = kind !== "energy" && !!H.tc.cryo && H.tc.cryo[id] > L.filter(x => x === id).length; if (cryo) cryoAdd(H, id, -1);   /* (back from CRYOSTASIS and on ice again: still so) */ H.tc.iced = (H.tc.iced | 0) + 1;   /* (iced: how many it has put on ice this battle, SNOWBALL) */ return _cwIceAdd(H, { kind, id, r: _cb.round | 0, thaw, cryo, cryoWas: cryo });
 }
-function cardIceBack(H, c) { c = c || cardIceList(H).slice(-1)[0]; if (!c || !_cwIceDel(H, c)) return false; _cwHandOf(H, c.kind).push(c.id); if (c.thaw) _cwThawAdd(H, c.id, 1); H.tc.iced = Math.max(0, (H.tc.iced | 0) - 1); return true; }   // (undone: as if it never went; the newest, or the one named)
+function cardIceBack(H, c) { c = c || cardIceList(H).slice(-1)[0]; if (!c || !_cwIceDel(H, c)) return false; _cwHandOf(H, c.kind).push(c.id); if (c.thaw) _cwThawAdd(H, c.id, 1, c.cryoWas ? 99 : 0); if (c.cryoWas) cryoAdd(H, c.id, 1); H.tc.iced = Math.max(0, (H.tc.iced | 0) - 1); return true; }   // (undone: as if it never went; the newest, or the one named)
 // LONG WINTER (js/cardbattle.js `teamWinter`): what a card back from the ice is cheaper by: 1, or with LONG WINTER on its side 1 for each round it waited, up to its most
-function cardIceCheap(H, c) { const w = (H.tc.winter | 0); return w > 0 ? Math.max(1, Math.min(w, cardIceWaitedOf(c))) : 1; }
-function cardIceOff(H, c) { c = c || cardIce(H); if (!c || !_cwIceDel(H, c)) return null; _cwHandOf(H, c.kind).push(c.id); if (c.kind !== "energy") _cwThawAdd(H, c.id, 1, cardIceCheap(H, c)); return c; }   // (taken back: cheaper, once; the oldest, or the one named)
+function cardIceCheap(H, c) { if (c && c.cryo) return 99;   /* (CRYOSTASIS: free) */ const w = (H.tc.winter | 0); return w > 0 ? Math.max(1, Math.min(w, cardIceWaitedOf(c))) : 1; }
+function cardIceOff(H, c) { c = c || cardIce(H); if (!c || !_cwIceDel(H, c)) return null; _cwHandOf(H, c.kind).push(c.id); if (c.kind !== "energy") _cwThawAdd(H, c.id, 1, cardIceCheap(H, c)); if (c.cryo) cryoAdd(H, c.id, 1); return c; }   // (taken back: cheaper, once; the oldest, or the one named)
 // THE BANK'S ICE GONE: while a side has more cards on ice than ICE energy in its bank, its newest thaws straight back into its hand (cheaper only if it waited a round); how many thawed
 function cardIceSettle(H) {
     if (!H || !H.tc || !cardWaysOn() || cardIceBank(H) === Infinity) return 0; let n = 0;
-    while (cardIceN(H) > cardIceBank(H)) { const c = cardIceList(H).slice(-1)[0]; if (!_cwIceDel(H, c)) break; _cwHandOf(H, c.kind).push(c.id); if (c.kind !== "energy" && cardIceWaitedOf(c) >= 1) _cwThawAdd(H, c.id, 1, cardIceCheap(H, c)); n++;
+    while (cardIceN(H) > cardIceBank(H)) { const c = cardIceList(H).slice(-1)[0]; if (!_cwIceDel(H, c)) break; _cwHandOf(H, c.kind).push(c.id); if (c.kind !== "energy" && (c.cryo || cardIceWaitedOf(c) >= 1)) _cwThawAdd(H, c.id, 1, cardIceCheap(H, c)); if (c.cryo) cryoAdd(H, c.id, 1); n++;
         const mine = H === _cb, nm = mine ? _cbDullName(c.kind, c.id) : "A CARD"; _cbLogAdd((mine ? "YOUR " : H.name + " \u00b7 ") + nm + " THAWS \u00b7 NO ICE ENERGY IN " + (mine ? "YOUR" : "ITS") + " BANK FOR IT", mine ? "you" : "foe"); if (mine) _cb.say = { text: nm + " THAWS \u00b7 ITS ICE ENERGY LEFT YOUR BANK", until: _cbF() + 150 }; }
     return n;
 }
@@ -241,25 +247,25 @@ function cardIceWhy(id) {   // why no card of yours can go on ice now ("" when o
     const n = cardIceN(_cb), cap = cardIceCap(_cb); if (n >= cap) return cap > 1 ? "THE ICE IS FULL \u00b7 " + n + " OF " + cap : "A CARD IS ON ICE ALREADY";
     if (cardIceBank(_cb) <= n) return "NEEDS " + (n ? "ANOTHER " : "") + "ICE ENERGY IN YOUR BANK"; return _cb.en.hand.length || cardFreeHand(_cb, id).length ? "" : "NO OTHER CARD TO PUT ON ICE";
 }
-function cardIceOffer(f, keep, draw) { if (!cardWaysOn() || cardIceWhy(null)) return ""; _cb.ashPick = { f, round: _cb.round, id: "on_ice", ice: true, keep: keep || null, draw: draw | 0, instX: _cb.instCtx || null };   /* (instX: the card that offers it, ARCHETYPES: what the pick causes is that card's) */ return " \u00b7 TAP ICE ON A CARD"; }   // (draw: FLASH FREEZE's card in its place)
+function cardIceOffer(f, keep, draw, cryo) { if (!cardWaysOn() || cardIceWhy(null)) return ""; _cb.ashPick = { f, round: _cb.round, id: "on_ice", ice: true, keep: keep || null, draw: draw | 0, cryo: !!cryo, instX: _cb.instCtx || null };   /* (instX: the card that offers it, ARCHETYPES: what the pick causes is that card's) */ return cryo ? " \u00b7 TAP ICE ON A KELVIN+CROSS CARD" : " \u00b7 TAP ICE ON A CARD"; }   // (draw: FLASH FREEZE's card in its place)
 function cardIcePicking() { const P = _cb.ashPick; return !!P && !!P.ice && P.round === _cb.round && _cwPlanning(); }
 function cardIceNone() { if (!cardIcePicking()) return false; _cb.ashPick = null; _cb.say = { text: "NO CARD PUT ON ICE", until: _cbF() + 90 }; _cbRefresh(); return true; }
 function cardIcePick(kind, id) {   // an ICE chip tapped
-    const P = _cb.ashPick; if (!cardIcePicking()) { _cb.ashPick = null; return false; } const c = instinctCtxOf(P.instX, () => cardIcePut(_cb, kind === "energy" ? "energy" : "tactic", id)); if (!c) return false;
-    c.keep = P.keep; _cb.ashPick = null; _cbShuffleCheck(); const nm = _cbDullName(kind, id); let drew = "";
+    const P = _cb.ashPick; if (!cardIcePicking()) { _cb.ashPick = null; return false; } if (P.cryo && !coIceMay(kind, id)) { _cb.say = { text: "ONLY A KELVIN+CROSS CARD", until: _cbF() + 120 }; _cbRefresh(); return false; }   /* (CRYOSTASIS) */ const c = instinctCtxOf(P.instX, () => cardIcePut(_cb, kind === "energy" ? "energy" : "tactic", id)); if (!c) return false;
+    c.keep = P.keep; if (P.cryo) c.cryo = true; _cb.ashPick = null; _cbShuffleCheck(); const nm = _cbDullName(kind, id); let drew = "";
     if (P.draw > 0) { const by = _cbSquad().find(u => u && _cbAlive(u)) || null, k = by && typeof cardDraw === "function" ? cardDraw(by, P.draw, "FLASH FREEZE") : 0; drew = " \u00b7 " + (k ? k + " DRAWN" : "NOTHING TO DRAW"); _cbUndoNote("final", { name: "FLASH FREEZE" }); }   // (FLASH FREEZE: a card in its place; a card drawn is not taken back)
     else _cbUndoNote("iced", { rec: c, P });
-    _cb.say = { text: nm + " \u00b7 ON ICE \u00b7 BACK FROM NEXT ROUND" + drew, until: _cbF() + 120 }; _cbLogAdd("YOU PUT " + nm + " ON ICE" + drew, "you"); _cbRefresh(); return true;
+    _cb.say = { text: nm + " \u00b7 ON ICE \u00b7 BACK FROM NEXT ROUND" + (c.cryo ? ", FREE, AND IT WORKS TWICE" : "") + drew, until: _cbF() + 120 }; _cbLogAdd("YOU PUT " + nm + " ON ICE" + drew, "you"); _cbRefresh(); return true;
 }
 function cardIceTakeWhy(c) { c = c || cardIce(_cb); return !c ? "NOTHING ON ICE" : !_cwPlanning() ? "ONLY WHILE YOU PLAN" : cardIceWaitedOf(c) < 1 ? "BACK FROM NEXT ROUND" : _cbHandRoom(_cb) < 1 ? "YOUR HAND IS FULL" : ""; }
 function cardIceTake(at) {   // yours, tapped: back in the hand (at: which of the cards on ice, the oldest when not said)
     const c = cardIceList(_cb)[at | 0] || null, w = cardIceTakeWhy(c); if (w) { _cb.say = { text: (c ? _cbDullName(c.kind, c.id) + " \u00b7 " : "") + w, until: _cbF() + 120 }; _cbRefresh(); return false; }
-    const less = cardIceCheap(_cb, c); cardIceOff(_cb, c); _cbShuffleCheck(); _cbUndoNote("thaw", { rec: c }); const nm = _cbDullName(c.kind, c.id); _cb.say = { text: nm + " \u00b7 BACK IN YOUR HAND" + (c.kind !== "energy" && tacticCost(c.id) > 0 ? " \u00b7 " + less + " LESS" : ""), until: _cbF() + 120 }; _cbLogAdd("YOU TAKE " + nm + " OFF THE ICE", "you"); _cbRefresh(); return true;
+    const less = cardIceCheap(_cb, c); cardIceOff(_cb, c); _cbShuffleCheck(); _cbUndoNote("thaw", { rec: c }); const nm = _cbDullName(c.kind, c.id); _cb.say = { text: nm + " \u00b7 BACK IN YOUR HAND" + (c.cryo ? " \u00b7 FREE, AND IT WORKS TWICE" : c.kind !== "energy" && tacticCost(c.id) > 0 ? " \u00b7 " + less + " LESS" : ""), until: _cbF() + 120 }; _cbLogAdd("YOU TAKE " + nm + " OFF THE ICE", "you"); _cbRefresh(); return true;
 }
 function cardIceUndoLive(u) { const c = u.rec, on = cardIceList(_cb).indexOf(c) >= 0; return u.k === "iced" ? on : !on && cardIceN(_cb) < cardIceCap(_cb) && _cwHandOf(_cb, c.kind).indexOf(c.id) >= 0 && (c.kind === "energy" || cardThaw(_cb, c.id)); }
 function cardIceUndo(u) {
     if (!cardIceUndoLive(u)) return false; const c = u.rec; if (u.k === "iced") { cardIceBack(_cb, c); _cb.ashPick = u.P; if (typeof freezeBack === "function") freezeBack(c); return true; }   // (the offer stands again: another may be picked)
-    const L = _cwHandOf(_cb, c.kind); L.splice(L.lastIndexOf(c.id), 1); if (c.kind !== "energy") _cwThawAdd(_cb, c.id, -1); _cwIceAdd(_cb, c); return true;
+    const L = _cwHandOf(_cb, c.kind); L.splice(L.lastIndexOf(c.id), 1); if (c.kind !== "energy") _cwThawAdd(_cb, c.id, -1); if (c.cryo) cryoAdd(_cb, c.id, -1); _cwIceAdd(_cb, c); return true;
 }
 function cardIceRefund(r) { const P = _cb.ashPick, c = cardIceList(_cb).find(x => x.keep === r); if (P && P.ice && P.keep === r) _cb.ashPick = null; if (c) { cardIceBack(_cb, c); return true; } return false; }   // (COLD CASE taken back: js/cardbattle.js cardBattleTcRefund)
 // DEEP FREEZE: what its hit is multiplied by, for the rounds its side's card has been ON ICE as it lands (its oldest)
@@ -270,7 +276,7 @@ function cardIsRefund(id) { const C = CARD_CHANCE[id]; return !!C && !!C.attack 
 function cardRefundCard(C, id, paid) { return C && paid && paid.length && cardWaysOn() && cardIsRefund(id) ? Object.assign({ base: C }, C, { refund: paid }) : C; }   // (the list itself: what SAVE or OPEN CIRCUIT took of it is gone from it)
 function cardRefundHit(source, L) {   // (js/cardbattle.js _cbModHit, as the attack's first blow lands)
     const S = L.filter(C => C && C.refund), T = _cb.turn; if (!S.length || !source || (_cb.refundAt && _cb.refundAt.T === T && _cb.refundAt.u === source)) return 0; _cb.refundAt = { T, u: source };
-    const H = _cbHolderOf(source); if (!H || !H.en || H.en.gives) return 0; for (const C of S) { const el = cardPaidBack(H, C.refund); if (!el) continue;
+    const H = _cbHolderOf(source); if (!H || !H.en || H.en.gives) return 0; if (typeof coRefundAll === "function" && coRefundAll(L)) return coRefundPay(source, H, S);   /* (CALIBRATE: js/companycards.js) */ for (const C of S) { const el = cardPaidBack(H, C.refund); if (!el) continue;
         _cbLogAdd(C.name + " \u00b7 REFUND \u00b7 1 " + _cbDullName("energy", el) + " BACK INTO " + (H === _cb ? "YOUR" : H.name + "'S") + " DECK", H === _cb ? "you" : "foe");
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: "REFUND +1", color: "#8fdcff", size: 13, life: 70, vy: -0.04 }); if (typeof repBack === "function") repBack(H, "refund", 1); return 1; }
     return 0;
@@ -626,7 +632,7 @@ function cardThawFace(d, id, f) {   // a card back from the ice: 1 less, once: i
     if (!d.querySelector || !cardThaw(_cb, id)) return; const C = CARD_CHANCE[id], base = tacticClassCard(id) ? 0 : tacticCost(id); if (!f && !base) return;
     const n = f && !C.team ? cardBattleCost(f, "chance", id) : cardPackCut(_cb, id, cardThawCut(_cb, id, cardWayCost(cardWay(id), base))); d.classList.add("cf-way-ice"); const g = d.querySelector(".fc-cost b"); if (g) { g.textContent = n ? String(n) : "FREE"; if (g.parentNode.classList) g.parentNode.classList.toggle("free", !n); }
     for (const x of d.querySelectorAll(".fc-foot span")) if (/^1 of the \d must be/.test(x.textContent)) x.innerHTML = x.innerHTML.replace(/^1 of the \d/, "1 of the " + n);
-    if (d.querySelector(".cf-way")) return; const t = document.createElement("i"); t.className = "cf-way"; t.textContent = "ICE \u22121"; d.appendChild(t);
+    if (d.querySelector(".cf-way")) return; const t = document.createElement("i"); t.className = "cf-way"; t.textContent = typeof cryoHas === "function" && cryoHas(_cb, id) ? "FREE \u00d72" : "ICE \u22121"; d.appendChild(t);
 }
 function cardWayCould(f, id, live) {   // a card its follower could play CHEAP though not at its full price: shown among its cards, so CHEAP can be picked
     const W = cardWays(id), T = _cb.tc; if (!W || !W.cheap || cardWay(id) === "cheap" || !f) return false; if (!T.way) T.way = {}; const was = T.way[id]; T.way[id] = "cheap"; try { return _cfMayPlay(f, "chance", id, live, null); } finally { if (was) T.way[id] = was; else delete T.way[id]; }

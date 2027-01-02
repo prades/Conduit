@@ -17,6 +17,21 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decided:** faults are put right and unclear things said on the screen; whatever changes a rule, a look or an earlier choice of the owner's is listed as theirs to decide, and nothing is changed for it. The new words and numbers are the agent's, provisional.
 - **Where:** `HOTFIX-SCHEDULE.md`; `tests/hotfix.js`.
 
+### 2027-01-02 — TEAMWORK: what a company's 2nd and 4th card in a battle give, by interview
+- **Context:** decided in outline 2026-12-26 and never built; offered again, the owner: "Interview me on the company teamwork bonuses".
+- **Decided:** every company counts by itself, over the whole battle; a small bonus at the 2nd card, a big one at the 4th, by itself and once a battle; no big bonus needs an attack (the owner: "I'm sure you can make big bonuses that aren't attacked. Are you kidding me?"); 10% more damage and healing from the 2nd card on; the bonuses of eight companies (GRUDGE HEAVY's SHOCKWAVE, KELVIN+CROSS's LOCKED ON, NEWPEAK's MAY INCLUDE... and DOUBLE EIGHT's COUPON are new); the logo and slogan for a second when a big one goes off; the robots have them too, with a warning when one is a card away.
+- **Supersedes:** the parts of 2026-12-26's table named in `CARD-REDESIGN.md` §5.1.
+- **Status:** designed, nothing built. How your own count is seen: drafts with pictures first. `CARD-REDESIGN.md` §5.1.
+
+### 2027-01-02 — Thirteen cards: blocks that turn a hit into energy, and combo pieces for three companies
+- **Context:** the agent's drafts of the two card answers of 2027-01-01 ("Turn it into energy", "Clever combo pieces"), shown as cards and asked about by question box after "Interview me and sell me on each of these ideas".
+- **Decided:** the owner picked every one: GROUND WIRE, HEAT SINK, DETOUR, BREAKER BOX; FULL THROTTLE, GRUDGE MATCH, DOUBLE SHIFT; CALIBRATE, CRYOSTASIS, DOUBLE TAP; HIGH DOSE, REORDER, TIME RELEASE.
+- **DOUBLE TAP asks for 1 other KELVIN+CROSS card, not 2** (the owner, 2027-01-02, by question box: "1 other card (Recommended)", told that the computer could use the drafted card in 4 battles of 116). The 2 is **superseded**.
+- **To main:** "Yes, put it live (Recommended)", once the full run passes.
+- **Why:** nothing but a shield stopped an elemental or Earthquake hit; and GRUDGE HEAVY, KELVIN+CROSS and HONEYBANE had one PRECISION card each, so each of their packs held the same one.
+- **The agent's, provisional:** every name, number and detail as built; the pictures; which robots hold which.
+- **Status:** implemented in build `2027-01-02h`; to main on the owner's "Yes, put it live". `CARD-REDESIGN.md` §6.18.
+
 ### 2027-01-02 — BLAZE, by interview
 - **Decided:** BLAZE is an overheating gaming PC with a flame face who burns rubber; he was the Crystal's favorite before you, told only by an old poster; he does laps in the arena (first: parks at THE BOARD; replaced the same day); he fights only from the Beginner tournament on, with ELECTRO SKINK, EMBER HOOD and THERMITE BURROWER, burning his own cards for early damage until he runs out; beaten, he overheats, reboots calm and hands you his own card (burn your whole hand, one attack harder for each); after it a rival who respects you. His two changed lines approved.
 - **Context:** stage S2 of the quest line (`QUEST-LINE.md` §4), the Beginner tournament.

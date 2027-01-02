@@ -4,6 +4,24 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Build `2027-01-02j` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02h`; not on main, 2027-01-02) · HOT FIXES from the novice's play test
+- **The owner:** "Go ahead and address his concerns in the project hot fix schedule". The schedule is new: `HOTFIX-SCHEDULE.md`, every finding with what the code did, its fix and test, or the question it leaves the owner.
+- **Broken, fixed:** every close-up of a card or a big play was empty of its creatures in the players' game (the low camera; `view3d/lowcam.js` `eye`); a first win's pack was torn open over the winning blow, before YOU WON (`js/results.js`); JAB's mark outlived its battle and halved that follower's hits in the same round of the next one; DICE CORE stayed LOCKED IN BATTLE after the first battle; a card taken back with UNDO was still read out; a robot tapped from afar did nothing (you walk to it); the PACK's title under the top bar; the sponsor's CHALLENGES over a robot's words.
+- **Said or shown:** SOMEBODY IS IN THE WAY, THAT ONE IS YOURS, THIS BLOCK IS ...'S, +1 ORDER, IT NEEDED 1 ENERGY on a SETUP card that no SETUP came for; the map's room names and a dot for who you are sent to; ACCEPT asks twice; TAP, not PRESS E, on a touch screen.
+- **The tutorial:** its first MOVE always works, the camera keeps still in its lessons, the robot's egg does not rise out of reach, both battles end on YOU WON, the Crystal opens the evolve wheel, six lines changed (`FACILITY-CIRCUIT.md` §0.T).
+- Every new word and number is the agent's, **provisional**. No save changes. The robots: nothing to match, but that they cannot be halved by an old JAB either.
+- **Verified:** `tests/hotfix.js` (new), and VERIFIED_HERE
+
+### Build `2027-01-02h` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02g`; to main on the owner's "Yes, put it live", 2027-01-02) · THIRTEEN CARDS
+- **The owner** (2027-01-01, by question box): "Turn it into energy (Recommended)", "Clever combo pieces"; 2027-01-02, of the thirteen drafts, every one picked. `CARD-REDESIGN.md` §6.18.
+- **Four BLOCK cards for the two kinds of hit no block stops**, Elemental and Earthquake: GROUND WIRE, HEAT SINK, DETOUR, BREAKER BOX. Each turns the hit into energy of its element.
+- **Nine PRECISION cards that need their own company's cards:** GRUDGE HEAVY's FULL THROTTLE, GRUDGE MATCH and DOUBLE SHIFT; KELVIN+CROSS's CALIBRATE, CRYOSTASIS and DOUBLE TAP; HONEYBANE's HIGH DOSE, REORDER and TIME RELEASE. Those three companies have four PRECISION cards each now, where they had one. DOUBLE TAP asks for 1 other card, not the 2 of its draft (the owner: "1 other card").
+- **Every card has** its 3D picture, its words and notes, its symbol, its mark in the battle, its starting price measured by the computer; 185 tactic cards now. Two are of METAL's (HEAT SINK, GRUDGE MATCH), dealt once SIR SALVAGE is beaten as METAL's others are.
+- **The robots** hold eleven of them, in their fourth decks (`FACILITY-CIRCUIT.md` §4).
+- **Tools:** `card-rank.js --onto` joins new cards to the ranking without measuring the rest again (`CARD-MARKET.md` §2e).
+- **Also:** `tests/sfx.js` allows the flip board's sound its 0.85 s again (a line lost when `2027-01-02d` was merged; the game was right).
+- **Tests:** `companycards.js` new; the lists and counts of the card suites.
+
 ### Build `2027-01-02g` · branch `claude/sharp-meitner-whvn59` (merged with main's `2027-01-02f`; on main on the owner's "Push", 2027-01-02) · NOBODY SIGNS THE BOARD
 - **The owner:** "I don't wanna have it to where you draw your name".
 - **Removed:** the signing pad, the line for your name on THE BOARD, and CHAPTER 1's step SIGN THE BOARD. Your fourth WIN ends the chapter. The board's other lines are bigger for it.
