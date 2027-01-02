@@ -4,6 +4,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
+### Not stamped · branch `claude/start-game-project-HSh7Z` (over main's `2027-01-02j`; not on main) · THE PHONE LAYOUT BEGUN (nothing built)
+- **The owner:** "Start the phone layout"; no walking the map, "It just shows you the opponents you have unlocked and lets you play against them"; "Stuff is gonna have to be modular so you click it and it pops up and hide the other stuff and also remove those HP bars at the very top"; earlier, "We're not changing the layout for the pads or the computer".
+- **Done:** the owner's words and what the game is on a phone's screen today written down (`PHONE.md`, pictures `design/phone/today/`); the agents' instructions say a phone layout is begun. **Nothing is built; a phone is still told PLAY ON AN iPAD.**
+
 ### Build `2027-01-02j` · branch `claude/start-game-project-HSh7Z` (merged with main's `2027-01-02i`; on main on the owner's "Push", 2027-01-02) · AN UPDATE IS READY
 - **The owner:** "I already have a PWA it would be great if it had the ability to show when an update is available to download".
 - **Done:** the running game learns that a newer build is out (a tiny file the bundler makes, `dist/build.json`, asked for a little after the start, when the page comes back into view, and every 10 minutes) and shows a small glass plate, UPDATE AVAILABLE / TAP TO UPDATE; a tap saves the game and loads the page again. Hidden in a battle. Only over the web. `WEBSITE.md` §5; `js/updatecheck.js`.
