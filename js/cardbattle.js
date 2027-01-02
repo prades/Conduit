@@ -231,9 +231,10 @@ function _cbDiceRound() {
     _cbRefresh();
 }
 function _cbBegin(foe, far) {
+    _cb.turn = null; _cb.round = 0; _cb.acted.clear();   // (nothing of the battle before: _cbReadOver)
     _cb.mkRan = false; if (typeof marketBattleBegin === "function") marketBattleBegin();   // (THE CARD MARKET: what this battle uses, from nothing: js/cardmarket.js)
     _cb.res = null; _cb.haze = null; _cb.idle = null; _cb.big = null; _cb.fit = _cb.fitNow = _cb.fitJ = _cb.camLast = _cb.camDrawn = _cb.openAt = null; _cb.fitWait = 0; _cbPin.clear(); _cbPinAt = -1; _cb.inst = _cbInstFresh(); _cbDiceBegin(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear(); _cb.sparks = []; _cb.waves = [];   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
-    _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.squad = _cbSquadNow(); _cb.out = new Set(); _cb.slots = new Map(); _cb.lay = null; _cb.snap = false; _cb.grudge = new Map(); _cb.pushQ = [];
+    _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.squad = _cbSquadNow(); _cb.out = new Set(); _cb.slots = new Map(); _cb.lay = null; _cb.snap = false; _cb.grudge = new Map(); _cb.pushQ = []; _cb.pulls = [];
     _cb.foes = _cbGroup(foe); _cb.target = foe; _cb.t = _cbF(); _cb.startHit = false; _cbCentre(); _cbSettle();
     if (typeof circuitCardsBegin === "function") circuitCardsBegin();   // (A CIRCUIT ROBOT'S CARDS: its deck, hand and Instinct, js/circuitcards.js)
     if (typeof repBattleBegin === "function") repBattleBegin();   // (THE COMPANIES' CHALLENGES: does this battle count for the deck's sponsor? js/reputation.js)
@@ -897,16 +898,20 @@ function _cbReadReset() { _cbReadFaceClear(); _cbRead.q = []; _cbRead.cur = null
 function _cbReadReal() { const E = _cbEls; return !!(E && E.readPhase && E.readPhase.style && E.readPhase.style.setProperty) && !(typeof _simGhost !== "undefined" && _simGhost); }   // (a test stub page has no setProperty: captions record, never gate)
 function _cbReadHold() { return !!(_cbReadReal() && (_cb.playing || _cbRead.pendingFinish) && !_cbRead.skip && _cbRead.cur && _cbF() < _cbRead.until); }
 function _cbReadWaits() { return !!(_cbRead.pendingFinish || (_cb.playing && _cbRead.holdNext)); }   // (the round held for its captions: _cbSpeedNext's next slot, or _cbSpeedFinish; both set only where captions gate, _cbReadReal)
+// THE CAPTIONS OUTLIVE THEIR BATTLE (the novice's play test, 2027-01-02, F71: three battles running opened with no cards, no round and every mark there is on everybody): the last enemy down, the captions still
+// to be read went on, and the last of them brought "the next slot": a turn of yours, of a battle that was over. The next battle found it on, so its round 1 never began; in round 0 each mark kept by its round read
+// as this round's. The battle over, they bring nothing (and a battle begins with no turn, _cbBegin)
+function _cbReadOver() { if (!cardBattleActive()) { _cbRead.holdNext = false; _cbRead.pendingFinish = false; } }
 function _cbReadTick() {
     const f0 = _cbF();
     if (_cbRead.cur && f0 >= _cbRead.until) _cbRead.cur = null;
     if (!_cbRead.cur && _cbRead.q.length) { _cbRead.cur = _cbRead.q.shift(); _cbReadReveal(_cbRead.cur); _cbRead.until = f0 + Math.max(8, Math.round((CB_READ.dwell[_cbRead.cur.kind] || 30) / _cbRead.speed)); }
-    _cbReadDom();
+    _cbReadDom(); _cbReadOver();
     if (_cbRead.pendingFinish && !_cbRead.cur && !_cbRead.q.length) { _cbRead.pendingFinish = false; if (typeof _cbSpeedFinish === "function") _cbSpeedFinish(); return; }
     if (_cbRead.holdNext && !_cbReadHold() && !_cbRead.q.length && _cb.playing) { _cbRead.holdNext = false; if (typeof _cbSpeedNext === "function") _cbSpeedNext(); }
 }
 function _cbReadAdvance() { _cbRead.until = 0; _cbReadTick(); }
-function _cbReadSkip() { _cbReadFaceClear(); _cbRead.skip = true; _cbRead.q = []; _cbRead.cur = null; _cbRead.until = 0; _cbReadDom(); if (_cbRead.pendingFinish) { _cbRead.pendingFinish = false; if (typeof _cbSpeedFinish === "function") _cbSpeedFinish(); return; } if (_cbRead.holdNext) { _cbRead.holdNext = false; if (_cb.playing && typeof _cbSpeedNext === "function") _cbSpeedNext(); } }
+function _cbReadSkip() { _cbReadFaceClear(); _cbRead.skip = true; _cbRead.q = []; _cbRead.cur = null; _cbRead.until = 0; _cbReadDom(); _cbReadOver(); if (_cbRead.pendingFinish) { _cbRead.pendingFinish = false; if (typeof _cbSpeedFinish === "function") _cbSpeedFinish(); return; } if (_cbRead.holdNext) { _cbRead.holdNext = false; if (_cb.playing && typeof _cbSpeedNext === "function") _cbSpeedNext(); } }
 function _cbReadSpeed() { _cbRead.speed = _cbRead.speed === 1 ? 2 : _cbRead.speed === 2 ? 0.5 : 1; _cbReadDom(); return _cbRead.speed; }
 function _cbReadMarks() {
     const out = [];
@@ -1468,6 +1473,15 @@ function _cbSettled(t, tiles, to) {
     return n <= 1 ? -1 : 1;
 }
 function _cbShoved(t) { if (t) t._cbShoveK = _cwRoundKey(); }   // (moved by someone else's push, pull or swap this round: BLINDSIDE)
+// A CARD'S PULL THAT MOVED NOBODY says so and why, over the one it was for and in the log (the novice's play test, 2027-01-02, F67: twice his energy was spent, nothing moved and nothing told him). The rules are as they
+// were: a creature that blocks holds its hex, a GOLEM is moved a hex less, a pull stops at whoever stands in its way or right beside the one who pulls. cardBattlePullCard: the pull as a card does it (_cbTcDo); looked at
+// once the pushes of its moment are done (_cbPullSaid, _cbTurnTick). The words the agent's, PROVISIONAL
+function cardBattlePullCard(t, x, y, tiles) { const s = _cb.slots && _cb.slots.get(t), at = s ? cardHexKey(s.x, s.y) : "", why = t && (t._cbBlock || t._tsRoot) ? "IT HOLDS ITS HEX" : ""; cardBattlePull(t, x, y, tiles); if (s) (_cb.pulls || (_cb.pulls = [])).push({ t, at, why }); }
+function _cbPullSaid() {
+    const L = _cb.pulls; if (!L || !L.length) return; _cb.pulls = [];
+    for (const { t, at, why } of L) { const s = _cb.slots.get(t); if (!s || t.dead || !(t.health > 0) || _cb.out.has(t) || cardHexKey(s.x, s.y) !== at) continue;
+        const w = "NOT PULLED \u00b7 " + (why || (typeof equipSubclassOf === "function" && equipSubclassOf(t) === "golem" ? "TOO HEAVY, OR THE WAY IS SHUT" : "THE WAY IS SHUT")); if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: t.x, y: t.y - 0.3, text: w, color: "#ffd0c8", size: 12, life: 110, vy: -0.03 }); _cbLogAdd(_cbLogName(t) + " \u00b7 " + w, _cb.foes.indexOf(t) >= 0 ? "you" : "foe"); }
+}
 function _cbPushes() {
     const Q = _cb.pushQ; if (!Q || !Q.length) return; _cb.pushQ = [];
     for (const q of Q) {   // (each one's line, from its square)
@@ -2704,7 +2718,7 @@ function _cbTurnTick() {
         _cbYourTurn(); _cbRefresh(); return;
     }
     if (typeof comboTick === "function") comboTick(T);   // (a combo's attack over: its status used up, js/combos.js)
-    _cbPushes();   // (the pushes and pulls of this frame, on the squares: §2.63)
+    _cbPushes(); _cbPullSaid();   // (the pushes and pulls of this frame, on the squares: §2.63)
     if (typeof diceKitTick === "function") diceKitTick();   // (CLAW AND CARAPACE's block, once its step is taken)
     _cbSlide();
     _cbHoldUntil();   // (the statuses kept as an end time do not run out in real time: §2.52)
@@ -3911,10 +3925,11 @@ function _cbPlanClash(w) { const k = cardHexKey(w.target.x, w.target.y), path = 
 // itself. On the uniform battle screen, the players' ("uniform"; true: everywhere); the screen before it plays out at once, as it did (docs/INSTINCT-BATTLES.md §9.2)
 function cardBattleEndWaits() { const v = CARD_BATTLE.endWaits; return v === true || (v === "uniform" && typeof uniformOn === "function" && uniformOn()); }
 const CARD_BATTLE_END_FIRST = "FIRST: ";
+function cardBattleEndEmpty() { return !_cb.orders.length && !_cb.guarded && !_cb.kindled && !(typeof habitFetchedAny === "function" && habitFetchedAny()) && !_cbSquad().some(cardBattleBlockTired) && _cbSquad().some(f => cardBattleCards(f).some(c => c.ready && !c.hand)); }   // (nothing ordered yet, by any that could: END TURN is refused, and since 2027-01-02 not asked about first either, js/battleui.js: the novice's play test, F81)
 function cardBattleEndTurn() {   // END TURN: the orders play out, in the order given
     if (typeof cardSetupYours === "function" && cardSetupYours()) return cardSetupDone();   // (SETUP: DONE, on to the planning: js/setupphase.js)
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you") return false;
-    if (!_cb.orders.length && !_cb.guarded && !_cb.kindled && !(typeof habitFetchedAny === "function" && habitFetchedAny()) && !_cbSquad().some(cardBattleBlockTired) && _cbSquad().some(f => cardBattleCards(f).some(c => c.ready && !c.hand))) {
+    if (cardBattleEndEmpty()) {
         // NOTHING ORDERED: REFUSED, AND SAID (the owner, 2026-12-29: "Make sure all the tiles and elements move like the game wants"; found playing the tutorial with a real finger): the
         // uniform screen's END TURN asks "END YOUR TURN?" and its END TURN then did nothing, without a word. The rule stands (a turn is not skipped); the banner now says what to do first:
         // the lesson's own command in the Circuit's tutorial, else a plain one. The words the agent's, PROVISIONAL.
@@ -5406,7 +5421,7 @@ function _cbTcPlace0(f, id, target, on) {   // a tactic card of the hand placed 
         }
         else {
             if (C.stride) { f._cbStride = (f._cbStride || 0) + C.stride; what = C.name + " \u00b7 " + (typeof unitTypeLabel === "function" ? unitTypeLabel(pick) : "IT") + " SLOWED \u00b7 ITS NEXT MOVE +" + C.stride + " HEX"; }   // (TREMOR STEP)
-            if (C.status) _cbTcStatus(pick, C.status, C.turns, f); if (C.release) what = C.name + " \u00b7 " + _cbLogName(pick) + " POISONED FOR " + C.turns + (C.turns === 1 ? " TURN" : " TURNS") + cardWaySay(C);   /* (TIME RELEASE) */ if (C.pull) { const s = _cbSq(f); cardBattlePull(pick, s[0], s[1], C.pull); }
+            if (C.status) _cbTcStatus(pick, C.status, C.turns, f); if (C.release) what = C.name + " \u00b7 " + _cbLogName(pick) + " POISONED FOR " + C.turns + (C.turns === 1 ? " TURN" : " TURNS") + cardWaySay(C);   /* (TIME RELEASE) */ if (C.pull) { const s = _cbSq(f); cardBattlePullCard(pick, s[0], s[1], C.pull); }
             if (C.stalk) { const s = _cbSq(pick); cardBattlePull(f, s[0], s[1], C.stalk, true); _cbMoved(f); f._cbStalk = { foe: pick, r: _cb.round, bonus: C.bonus }; what = C.name + " · ITS NEXT BASIC HIT ON IT A QUARTER MORE"; }   // (STALK: toward it, up to 2 hexes; the bonus this round)
             if (C.bait) { instinctResult(_cb, "status");   /* (ARCHETYPES: BAIT's hold on it) */ pick._cbBait = f; pick._cbBaitR = _cb.round; what = C.name + " · IT GOES FOR " + lab + " ON ITS NEXT TURN"; }   // (BAIT: _cbLure)
             ring(pick, elCol); word(pick, C.name, elCol); }

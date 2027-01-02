@@ -810,6 +810,7 @@ function _uniActsClick(ev) {
     if (!uniformOn()) return; const t = ev.target && ev.target.closest ? ev.target.closest("#cbRun, #cbEnd") : null; if (!t) return;
     if (t._uniGo) { t._uniGo = false; return; }   // (its pop-out's yes: through, as the button always went)
     if (t.id === "cbEnd" && typeof cardSetupYours === "function" && cardSetupYours()) return;   // (SETUP: DONE asks nothing)
+    if (t.id === "cbEnd" && typeof cardBattleEndEmpty === "function" && cardBattleEndEmpty()) return;   // (nothing ordered at all: it cannot end, and the banner says what to do first; asked ARE YOU SURE and then refused until 2027-01-02)
     if (t.id === "cbEnd" && !uniMovesLeft().length) return;   // (every move made: END TURN goes straight through)
     ev.preventDefault(); ev.stopPropagation(); uniAsk(t);
 }

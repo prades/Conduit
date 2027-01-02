@@ -74,6 +74,17 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify(r), '[false,"THAT ONE IS YOURS/PICK A FREE HEX",0]', 'the words');
     });
 
+    check('the captions of a battle that is over bring no turn; the next battle begins at round 1, its cards dealt, nobody wearing a mark (F71)', () => {
+        const r = J(`(function(){ __go(); const o = {}; _cb.playing = true; for (const a of _cb.foes) { a.health = 0; a.dead = true; } _cbRead.holdNext = true; cardBattleEnd(); _cbRead.cur = null; _cbRead.q = []; _cbReadTick(); o.turn = _cb.turn; _cbRead.pendingFinish = true; _cbReadSkip(); o.turn2 = _cb.turn;
+            _cb.turn = { who: 'you', t0: 0 }; cardBattleReset(); _cb.turn = { who: 'you', t0: 0 }; __go(); o.round = _cb.round; o.who = _cb.turn && _cb.turn.who; o.hand = _cb.tc.hand.length + _cb.en.hand.length; o.marks = _cbSquad().map(f => cardBattleCharged(f).length); return o; })()`);
+        same(JSON.stringify([r.turn, r.turn2, r.round, r.who]), '[null,null,1,"you"]', 'the turn and the round'); if (r.marks.some(n => n)) throw new Error(JSON.stringify(r));
+    });
+    check('a card\'s pull that moves nobody says so and why, over it and in the log; one that moves it says nothing (F67)', () => {
+        const r = J(`(function(){ const { f, a } = __one([], []), L = () => _cb.log.filter(e => /NOT PULLED/.test(e.text)).map(e => e.text.split(' \\u00b7 ').pop()), s = _cbSq(f), o = {}, go = () => { _cb.turn = { who: 'you', t0: 0 }; a._cbPullAt = null; cardBattlePullCard(a, s[0], s[1], 2); _cbPushes(); _cbPullSaid(); }; EVOLUTIONS[a.evolved || 'x'] ? a.evolved = 'seeper' : 0; a.evolved = 'seeper';
+            const near = cardHexNb(s[0], s[1])[0]; _cb.slots.set(a, { x: near[0], y: near[1] }); o.at0 = _cbHexDist(f, a); go(); o.shut = L(); o.up = floatingTexts.some(t => /NOT PULLED/.test(t.text || ''));
+            const far = _cb.lay && cardHexNb(near[0], near[1]).filter(h => Math.hypot(h[0] - s[0], h[1] - s[1]) > 1.5 * Math.hypot(near[0] - s[0], near[1] - s[1]))[0]; _cb.slots.set(a, { x: far[0], y: far[1] }); a._cbBlock = true; go(); o.hold = L().pop(); o.d1 = _cbHexDist(f, a); a._cbBlock = false; o.moved = false; for (const nb of cardHexNb(s[0], s[1])) for (const h of cardHexNb(nb[0], nb[1])) { if (o.moved || _cbHexDist(f, { x: h[0], y: h[1] }) < 1) continue; _cb.slots.set(a, { x: h[0], y: h[1] }); if (_cbHexDist(f, a) !== 2) continue; const n = L().length; go(); if (_cbHexDist(f, a) === 1) { o.moved = true; o.more = L().length - n; } } return o; })()`);
+        same(JSON.stringify(r), JSON.stringify({ at0: 1, shut: ['THE WAY IS SHUT'], up: true, hold: 'IT HOLDS ITS HEX', d1: 2, moved: true, more: 0 }), 'the pulls');
+    });
     group('THE TUTORIAL\'S BATTLES');
     check('in the MOVE round of battle 1 the robot\'s egg keeps off the way you picked and its spot; in any other round it may take it', () => {
         const r = J(`(function(){ const { f, a } = __one([], []), can = c => _cbReachable(a).ends.indexOf(cardHexKey(c[0], c[1])) >= 0; let w = null, mid = null; for (const s of cardBattleWalkSquares(f)) { const P = _cbStepPath(f, s[0], s[1]); mid = P && P.length > 1 ? P.slice(0, -1).find(can) : null; if (mid) { w = s; break; } } if (!w) return 'no way';

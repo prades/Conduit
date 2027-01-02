@@ -9,6 +9,9 @@ What a play test found, one line each: what was seen, what the code does, and wh
 | # | What he saw | What it was | Now |
 |---|---|---|---|
 | F43 | The big picture of a card being played had a floor and shadows, and no creatures in it | **Every close-up in the players' game was empty**: the creature beside its card, the player beside his, the montage of the biggest plays. They are drawn by a camera of their own, and with the low camera on, everything is placed by the game camera. The tests ran without the low camera, so they saw nothing wrong | Drawn by their own camera (`view3d/lowcam.js` `eye`, `view3d/gameview.js` `cutOut`). `tests/montage.js` and `tests/cardplay.js` now run on the low camera |
+| F71 | Three battles running opened with no cards, no round, the last battle's log, and about eleven effects nobody played on every creature; one punch then won | The captions of the battle before were still being read when it ended, and the last of them began "your turn" of a battle that was over. The next battle found a turn already on, so its round 1 never began, and every mark kept by its round read as this round's | The captions bring nothing once their battle is over, and a battle begins with no turn. `tests/hotfix.js`; build `2027-01-02m` |
+| F67 | Two pulls that did nothing: energy spent, no word | A pull stops at a creature in its way, and a creature that blocks holds its hex. The rule stands; it was told nowhere | NOT PULLED, and why, over the creature and in the log. `tests/hotfix.js`; build `2027-01-02m` |
+| F81 | END TURN asks ARE YOU SURE with nothing planned, then refuses | The question came before the rule | No question: the banner says what to do first. `tests/uniform.js`; build `2027-01-02m` |
 | F21, F44, F62 | The fight cut straight to a card pack: no last blow, no YOU WON until after the pack | A win is paid as the last enemy falls, while the battle is still closing; the pack was torn open at once, over the blow. **Every first win over a robot**, not the tutorial alone. And the tutorial's battles had no YOU WON page at all | The pack waits for the page (`js/results.js`), and the tutorial's battles have the page. `tests/hotfix.js`, `tests/results.js` |
 | F59 | "2 ORDERS, HALF" on a follower in a new battle, with nothing played on it | JAB's mark is the round it was played in, and it was kept after the battle. In the same round of the **next** battle that follower really did hit for half | Every such mark goes with its battle (`_cbFocusClear`). `tests/hotfix.js` |
 | F31 | DICE CORE says LOCKED IN BATTLE in the hallway | The dice of the first battle were never put away, so DICE CORE stayed locked for good | Put away as a battle ends. `tests/hotfix.js` |
@@ -56,6 +59,10 @@ Nothing was changed for these. The ones the agent would do first are on top.
 | F47 | The small print lets him evolve all three at once, before the story asks for one | Allowed on purpose since 2026-12-20. Leave it? |
 | F63 | LEVEL 10, MAX LEVEL, after three fights | The tutorial's fights pay that much. Slower? |
 | F16, F11 | The close camera after a round shows two creatures and no board; the walls' flat black tops | A look: as it is, or changed? |
+| The Carriers, one against three | After battle 2 four robots in a row sent ONE creature against his three; plain punching beat every scheme, and his clever plays were never needed. Battle 8 (two against three, and she tells you her plan) was the best fight | Should the Carriers bring two at their first stage? Should more robots say their plan first? |
+| F42 | A creature nobody can hit, four rounds running (mended in the lessons only) | A limit in every battle? |
+| F77, F62 | A win pays 10 shards; a card costs 90 to 250, a recruit 200; the shop buys at 5 what it sells at 90 | Is the pace right? |
+| F82, F20 | "WEAK!" read as a feeble hit, when it is a strong one on a weak spot | Another word, like STRONG HIT? |
 
 ## 4. Later
 
@@ -66,6 +73,14 @@ Nothing was changed for these. The ones the agent would do first are on top.
 - **F35** eggs in a battle have no names on them.
 - **F36** energy of its own element is THIS ROUND ONLY on an egg, NEUTRAL is KEPT: nothing says why.
 - **F60** a card burned gives Ember Hood its energy only as the turn ends, after he could use it; and nothing says how to burn one.
+- **F84** STAIRS UP: a tap on the steps themselves walks nowhere.
+- **F80** your own computer can stand in front of a creature of yours and hide it.
+- **F72** the dice's results stand on the tiles a moment before the dice are thrown.
+- **F83** a robot says "take the pack" when a win gives none.
+- **F85** holding a finger on the floor opens a rule book nobody tells of, with old lines in it: "six elements" above twelve, "evolves at level 8" against "at any level", "your own gun".
+- **F70** the deck's list cannot be scrolled without lifting a card.
+- **F76** once, a tap in the arena walked him back to the hall and opened THE BOARD: not seen again.
+- **F79** the quest goes from Chapter 1 to 3; Chapter 2 waits to be stumbled on (the quest line's).
 - **After EDIT DECK**, the YOU WON page does not come back.
 - **F2** ROGUELITE, on the title. **F50, F57** THE BOARD: a tap walks past it, and the Crystal shows it while you stand behind it (the quest line's, `QUEST-LINE.md` §7).
 
