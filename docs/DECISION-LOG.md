@@ -31,7 +31,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decided:** BLAZE is an overheating gaming PC with a flame face who burns rubber; he was the Crystal's favorite before you, told only by an old poster; he does laps in the arena (first: parks at THE BOARD; replaced the same day); he fights only from the Beginner tournament on, with ELECTRO SKINK, EMBER HOOD and THERMITE BURROWER, burning his own cards for early damage until he runs out; beaten, he overheats, reboots calm and hands you his own card (burn your whole hand, one attack harder for each); after it a rival who respects you. His two changed lines approved.
 - **Context:** stage S2 of the quest line (`QUEST-LINE.md` §4), the Beginner tournament.
 - **His body:** a dune buggy ("How about 2 but lean into the dune buggy vibe", "Thats him"). **His card: PEDAL DOWN.**
-- **Status:** Designed in part; drawn and approved; his body, laps, two scenes and poster implemented in build `2027-01-02i` (on its branch), his battle not. Every answer and what was passed over: `FACILITY-CIRCUIT.md` §0, BLAZE, the interview.
+- **Status:** Designed in part; drawn and approved; his body, laps, two scenes and poster implemented in build `2027-01-02i` (on main), his battle not. Every answer and what was passed over: `FACILITY-CIRCUIT.md` §0, BLAZE, the interview.
 
 ### 2027-01-02 — Nobody signs THE BOARD
 - **Decided:** the owner, of the board live in `2027-01-02a`: "I don't wanna have it to where you draw your name". No pad, no line for your name, no step for it, nothing of it saved. The fourth WIN ends Chapter 1.

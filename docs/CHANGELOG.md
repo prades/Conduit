@@ -11,9 +11,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **New: WHO STANDS WHERE.** Three of the four robots beaten and three followers: he waits at THE BOARD and shows you FORMATIONS. QUESTS and the objective say so. "Now sign the board." is left out of his last line, since nobody signs it.
 - **New: his old poster**, THE CRYSTAL'S NUMBER ONE, on the Main Hallway's wall past the vending machine.
 - **Not built:** his battle, his card PEDAL DOWN and his reboot (the Beginner tournament).
-- **Saves:** two numbers in the quest line's record (`blazeAt`, `formAt`). A game saved past the first pack has the second scene only.
+- **Saves:** two numbers in the quest line's record (`blazeAt`, `formAt`). A game begun before BLAZE has the first scene with the next pack it wins upstairs, unless it has the one at THE BOARD first.
 - **Kept light:** he adds about 45 draws and 73,000 triangles when beside you, and nothing once he is out of sight (past the low camera's visible distance, or off the picture).
 - `FACILITY-CIRCUIT.md` §0, BLAZE as built; `js/blaze.js`, `view3d/blazebot.js`, `design/robots/blaze-pictures.js` (his portrait and the poster), `tests/blaze.js`. All numbers, his two lines from his lane and the poster's look and spot are the agent's, provisional.
+- **Verified:** the full run on the merged build, 216 suites, all passing. Not checked: a real iPad.
 
 ### Build `2027-01-02h` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02g`; to main on the owner's "Yes, put it live", 2027-01-02) · THIRTEEN CARDS
 - **The owner** (2027-01-01, by question box): "Turn it into energy (Recommended)", "Clever combo pieces"; 2027-01-02, of the thirteen drafts, every one picked. `CARD-REDESIGN.md` §6.18.
