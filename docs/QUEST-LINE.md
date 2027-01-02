@@ -75,7 +75,7 @@
 |---|---|---|
 | 3.1 | **Match 1: TOASTY,** the same but stronger, three followers | **Decided** (2027-01-02); the fight **Built** |
 | 3.2 | **Match 2: BLAZE.** "I'll see you in the bracket, and I won't go easy." | **Decided** that Blaze is in the bracket; **how he fights, his squad, his card and his reboot Decided** (2027-01-02, `FACILITY-CIRCUIT.md` §0); his body **Built**, his battle not |
-| 3.3 | **The final: PROMO,** the Beginner champion, a bored, sold-out, store-brand little robot that plays for a new sponsor every two rounds | **Decided** (2027-01-02, `FACILITY-CIRCUIT.md` §0, PROMO); not drawn or built |
+| 3.3 | **The final: PROMO,** the Beginner champion, a bored, sold-out, store-brand little robot that plays for a new sponsor every two rounds | **Decided** (2027-01-02, `FACILITY-CIRCUIT.md` §0, PROMO); its body drawn and picked, not built |
 | 3.4 | **You win the Beginner.** From that night the robots stop using DOUBLE EIGHT's cheap cards and play their own | Their two decks are **Built**; that this win is the moment, **Decided** (2027-01-01); built with the tournament, S2: until then they come off as today, after the four are beaten three times each |
 
 **Lose a match:** you start over from match 1 (**Decided**, 2027-01-02; the agent's idea was that match again). **Where:** the arena, turned by its lamps into a floating asteroid, a beach at dusk and a stadium (**Decided**; `FACILITY-CIRCUIT.md` §0, THE BEGINNER TOURNAMENT).
