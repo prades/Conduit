@@ -4,13 +4,32 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2027-01-02
 
-### Build `2027-01-02a` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-01ae`; not on main) · HOW TO PLAY, AND THE POWER GOING OUT
+### Build `2027-01-02d` · branch `claude/friendly-thompson-w581x0` (over main's `2027-01-02b`; to main on the owner's "Yes, put it live", 2027-01-02) · HOW TO PLAY, AND THE POWER GOING OUT
 - **The owner:** "Interview me and sell me on each of these ideas" (2027-01-01); of ten, these two first: "HOW TO PLAY + sound (Recommended)".
 - **HOW TO PLAY** ("Menu and battle"): one page with every battle clip, its words under it. THE BATTLE (energy, attack, move, block, END TURN, SETUP, the hand's two ways, the bank, Instinct, the Ultimate), EARN ENERGY (the eleven elements), EFFECTS (the nine statuses). From the title screen, SETTINGS (beside ? GAME INDEX) and the ? button in a battle, where BACK TO THE BATTLE goes back to the same round (`js/howtoplay.js`).
 - **Five new clips** for the basics, and TOXIC's made again (the old one still showed 2 cards asked for).
-- **A battle lost has its own sound** ("Power going out"): a machine winding down, lights going out, a low hum, a screen closing to a dot; also when you give up. SOUNDS: OFF silences it (`js/sfx.js`, `design/sfx/lost.js`).
+- **A battle lost has its own sound** ("Power going out"): a machine winding down, lights going out, a low hum, a screen closing to a dot; also when you give up. Of three takes the owner picked the first. SOUNDS: OFF silences it (`js/sfx.js`, `design/sfx/lost.js`).
 - **Decided, not built** (the same interview): `DECISION-LOG.md`.
 - **Tests:** `howtoplay.js` new; `sfx`, `battleguide`, `startup` extended.
+
+### Build `2027-01-02b` · branch `claude/zen-cerf-3m8mq5` (over main's `2027-01-02a`; it was `2027-01-01af` on the branch; to main on the owner's "Push", 2027-01-02) · THE ROBOTS USE HAIR TRIGGER, LATE BLOOM AND PACE TRADE
+- **The owner:** "Let the robots use them".
+- **Three robots play one each in SETUP**, before you plan: the Fire Carrier HAIR TRIGGER (one of its forms acts first), OUT OF OFFICE LATE BLOOM (one acts last and hits 50% harder), the Flux Carrier PACE TRADE (two of its forms swap places in the order). From each one's second stage, one card for one, every deck the size it was; in the plainer decks they play until the tournament, from the arena's stage 2 (Flux) or 3.
+- **OUT OF OFFICE** has a line for hers (the agent's words, provisional).
+- **The other sixteen drawback cards** stay the player's only.
+- Measured in those decks at the last stage, about 125 simulated battles each way, the same seeds: you win 49% against the Fire Carrier (42% without the card), 31% against OUT OF OFFICE (34%), 49% against the Flux Carrier (48%): each within chance's reach.
+- **Files:** `js/circuitcards.js`, `js/circuittalk.js`; `tests/arenabots.js`, `tests/blossom.js`, `tests/cardbattle.js`, `tests/deck88.js`. `INSTINCT-BATTLES.md` §9.54, `FACILITY-CIRCUIT.md` §2.13 and §4, `PROS-CONS-CARDS.md`.
+- **Verified:** the full run: 212 suites, all passing. Main's `2027-01-01ae` (lighter palms) then merged in, and twelve suites the two touch run again, `view3d` among them: passing; then main's `2027-01-02a` (the quest line, THE BOARD): the twenty suites the two touch, passing; the full run on the two together follows the push. **Not verified:** played by hand or on an iPad.
+
+### Build `2027-01-02a` · branch `claude/sharp-meitner-whvn59` (over main's `2027-01-01ae`; to main on the owner's "Push it when the tests pass", 2027-01-01) · THE QUEST LINE, AND THE BOARD
+- **The owner:** "I need you to hone in and dedicate yourself to figuring out a quest and storyline that can be implemented into the game [...] as it lets the player go after the tutorial."
+- **There is always something to do after the tutorial.** QUESTS has chapters now: CHAPTER 1, GET ON THE BOARD; CHAPTER 2, THE LOUDER SHOW, once you have found The Underground by yourself; then CHAPTER 3, whose doors open soon.
+- **THE BOARD,** in the Main Hallway beside the west pool: an old station's flip board, its letters rattling as you walk up. Beat CORE, TOXIC, ELECTRIC and FLUX CARRIER once each, a WIN turning up for each, and **sign it with your finger**; your own writing stays on it. Look at it up close with a tap.
+- **The Crystal** sends you to it, counts your wins and blames TOASTY when the lights upstairs stutter.
+- **The water cooler and the vending machine** in the Main Hallway moved along the wall, by the palms, to make room.
+- **Fixed:** a black sliver flickering in the wall beside the west pool.
+- **Saves:** a small record of its own (`quests.story`); older games open at the right step.
+- `QUEST-LINE.md` §7; `tests/story.js`.
 
 ## 2027-01-01
 

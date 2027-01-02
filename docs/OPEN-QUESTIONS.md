@@ -12,7 +12,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-29, the underground league and the Gambler** (`FACILITY-CIRCUIT.md` §0.L): DOUBLE EIGHT's fifteen challenges, to approve (Side Quest's lines answered 2026-12-29); who is on the ladder, in what order, and what it pays; the drains' rooms, the five added lines and the grotto's details as built (*As built* there), to approve; whether his offer goes to players before opening night and the Gambler are built, since a yes is not paid till then.
 
-**Open 2027-01-01, the battle that explains itself** (`UI-STYLE.md`, The hand two ways; build `2027-01-01s`): the tips' words and which things have one; one a round; ~~whether the tips can be seen again from the menu~~ (**answered 2027-01-01:** "Menu and battle": HOW TO PLAY, build `2027-01-02a`, on its branch); how the bigger tiles and the SWITCH picture read on a real iPad.
+**Open 2027-01-01, the battle that explains itself** (`UI-STYLE.md`, The hand two ways; build `2027-01-01s`): the tips' words and which things have one; one a round; ~~whether the tips can be seen again from the menu~~ (**answered 2027-01-01:** "Menu and battle": HOW TO PLAY, build `2027-01-02d`); how the bigger tiles and the SWITCH picture read on a real iPad.
 
 **Open 2027-01-01, the PLAYTEST codes** (`CODES.md`; build `2027-01-01p`): their squads and cards (the agent's picks); whether they are taken out, or locked, before strangers play (their cards can be sold and had again).
 
@@ -40,7 +40,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-29, two songs** (`MUSIC.md`, `design/music/README.md`): where the owner's "Jump" plays (the agent suggests the Casino) and whether its lead stays the modular one; the big robots' song's own Ultimate and win, not yet heard by the owner apart from the recorded fight.
 
-**Open 2026-12-28, the title screen and the music** (`STARTUP.md`, `MUSIC.md`): whether both tracks are wholly the owner's own work (the repository and the game are public); ~~a sound of its own for a loss~~ (**answered 2027-01-01:** "Power going out", build `2027-01-02a`; **open:** which of its three takes, `../design/sfx/lost.js`); whether the small names at the title's bottom left stay; CHOMP's attack picture still has FROST MAW's old lighter mouth.
+**Open 2026-12-28, the title screen and the music** (`STARTUP.md`, `MUSIC.md`): whether both tracks are wholly the owner's own work (the repository and the game are public); ~~a sound of its own for a loss~~ (**answered 2027-01-01:** "Power going out", build `2027-01-02d`; the owner heard three takes, 2027-01-02: "Take 1"); whether the small names at the title's bottom left stay; CHOMP's attack picture still has FROST MAW's old lighter mouth.
 
 **Open 2026-12-29, the big MUD PUP** (`FACILITY-CIRCUIT.md` §0, *as built*; build `2026-12-29v`, on its branch): its numbers and how hard it is (the owner: "a fair fight"; not balanced by play), how long you wait and how long it stays out, whether the mud should also show on the follower's picture in the roster, SUDS's words; its mission's song (draft 1 sent, `MUSIC.md`).
 
@@ -756,6 +756,7 @@ Every creature, the Ant Nest, the queens, the raids and the clone system are rem
 - **CORE and FIRE have one advantage in play each** (CORE beats FLUX, FIRE beats ICE); the same cause.
 
 ## 0. The Crystal's tournament (the new direction, 2026-12-05; `FACILITY-CIRCUIT.md` §0)
+- **2027-01-01: the quest line after the tutorial** (`QUEST-LINE.md`, TWO SHOWS): the story, four wins, no hint, the board (the flip board, its spot, signed with a finger) and Chapter 2's name are answered and stage S1 is built; open: its §6, points 4 and 6 to 9 (the top of the ladder, Blaze's two lines, what lets you into the Expert, the four interviews, the champion's prize).
 - The tournament levels beyond beginner and expert, and what opens each.
 - What a tournament's own rules can be (the agent to draft examples for approval).
 - The other cubes' and the champion cubes' names and personalities (the agent to draft for approval; the interview's answers, `FACILITY-CIRCUIT.md` §0).
@@ -1976,6 +1977,6 @@ The word to build the nine moves and the eight new cards, and the open points th
 - Is it smooth on the owner's iPad: the living scene, the live picture and the robot at once?
 
 ## More SETUP cards (2027-01-01, build `2027-01-01ad`; `INSTINCT-BATTLES.md` §9.54)
-0. **HAIR TRIGGER, LATE BLOOM and PACE TRADE for the robots?** They are the player's only (the owner, 2026-12-22). Played by a robot in SETUP they would show you who of its acts first, or last and harder, before you plan. Built, and in no deck. Measured in the decks of the Fire Carrier, OUT OF OFFICE and the Flux Carrier, about 125 battles each way: you win 49% (42% without), 31% (34%), 49% (48%).
+0. ~~HAIR TRIGGER, LATE BLOOM and PACE TRADE for the robots?~~ **Answered 2027-01-01: "Let the robots use them"** (build `2027-01-02b`).
 1. **STALK, SMOKE STEP and BAIT for the robots:** SMOKE STEP would hide one of theirs from you unless you stand beside it, and BAIT would make one of yours go for theirs. Do you want either done to you?
 2. **The eight open no SETUP for you by themselves** (they wait until a card has been played in it), while a robot's may. To see in play.

@@ -50,7 +50,7 @@ Nothing else changes: the world, the save restore, the tutorial and the clock ar
 - **Kept light:** two groups at most stand at a time, a body is built a frame; on a slow iPad it drops to a lower sharpness; all of it is let go at PLAY.
 - **Code:** `js/title.js` (the screen, who stands together), `view3d/titlestage.js` (the tiles, the bodies, the camera). **The agent's, PROVISIONAL:** the word CONDUIT in pipe letters lit in the group's colour, PLAY's look, the small names at the bottom left, the camera's path, who is paired with whom.
 
-**HOW TO PLAY on the title** (the owner, 2027-01-01: "A button on the main menu"; build `2027-01-02a`, on its branch): a white button at the bottom right, beside the sound's, from the first tap on. It opens the page of battle clips (`UI-STYLE.md`) over the title, which stands still till BACK. The start's guard (`js/init.js` `_suBlock`, which keeps every touch from the game till it has begun) lets that page's taps through as it does the start screen's own.
+**HOW TO PLAY on the title** (the owner, 2027-01-01: "A button on the main menu"; build `2027-01-02d`): a white button at the bottom right, beside the sound's, from the first tap on. It opens the page of battle clips (`UI-STYLE.md`) over the title, which stands still till BACK. The start's guard (`js/init.js` `_suBlock`, which keeps every touch from the game till it has begun) lets that page's taps through as it does the start screen's own.
 
 ## The sheets
 

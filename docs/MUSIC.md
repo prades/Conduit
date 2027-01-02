@@ -76,6 +76,6 @@
 
 ## Open questions
 
-- ~~Whether a loss gets a sound of its own.~~ Answered 2027-01-01: "Power going out" (build `2027-01-02a`; `UI-STYLE.md`, Sounds).
+- ~~Whether a loss gets a sound of its own.~~ Answered 2027-01-01: "Power going out" (build `2027-01-02d`; `UI-STYLE.md`, Sounds).
 - Whether the tournament's fights or the final get a track of their own.
 - Whether both tracks are wholly the owner's own work (asked 2026-12-28): the repository is public, and so are the pieces in `audio/`.

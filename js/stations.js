@@ -132,7 +132,7 @@ function facilityStationTap(ex, ey) {
     if (_fp.stationNear && r && ex >= r.x && ex <= r.x + r.w && ey >= r.y && ey <= r.y + r.h) { stationUse(_fp.stationNear); return true; }
     for (const s of _fp.stations) {
         if ((STATION_KINDS[s.kind].classes && !playerClassKey) || stationGone(s)) continue;   // (a class's station is not there for you until you have a class; a station gone is not there at all)
-        const p = _stScreen(s); if (Math.hypot(ex - p.x, ey - p.y) > 46) continue;
+        const p = _stScreen(s), hit = STATION_KINDS[s.kind].hitFn; if (Math.hypot(ex - p.x, ey - p.y) > 46 && !(typeof hit === "function" && hit(s, ex, ey))) continue;   // (hitFn: one with a shape of its own, THE BOARD on its wall, js/flipboard.js)
         if (stationDist(s) <= STATION_RANGE) stationUse(s);
         else { const g = _stApproach(s); if (g && typeof facilityWalkTo === "function") { facilityWalkTo(g[0], g[1]); _fp.stationGoal = s.id; } }
         return true;
@@ -152,7 +152,7 @@ function stationFloorMarks(flat) {
 }
 function _stLook(it) {
     const k = STATION_KINDS[it.kind], jx = typeof k.doneFn === "function" && k.doneFn(it), mine = playerClassKey && classAllows(k.classes), done = (k.once && (typeof classOwns === "function" ? classOwns(k.perk) : classHas(k.perk))) || jx;
-    return { live: (mine || !k.classes) && !done, col: done ? (jx ? "#43e0a8" : "#5a6a8a") : !k.classes ? (it.kind === "junction" ? "#ffb347" : "#31e8ff") : mine ? classColour(k.classes[0]) : "#4a5675" };
+    return { live: (mine || !k.classes) && !done, col: done ? (jx ? "#43e0a8" : "#5a6a8a") : !k.classes ? (it.kind === "junction" ? "#ffb347" : STATION_KINDS[it.kind].col || "#31e8ff") : mine ? classColour(k.classes[0]) : "#4a5675" };
 }
 function _stRing(it) {
     if ((STATION_KINDS[it.kind].classes && !playerClassKey) || stationGone(it)) return;
@@ -166,14 +166,14 @@ function _fpDrawStation(it) {
     if ((STATION_KINDS[it.kind].classes && !playerClassKey) || stationGone(it)) return;   // (no ring: the tutorial has no classes; or the station is gone)
     if (!(typeof view3dFloorMarked === "function" && view3dFloorMarked())) _stRing(it);
     const { live, col } = _stLook(it), f = _fpFrame();
-    if (live) { const c = _fpP(it.x, it.y, 74 + Math.sin(f * 0.08 + it.seed) * 3); ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = FP_PAL.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(c[0], c[1] + 8); ctx.lineTo(c[0] - 7, c[1] - 3); ctx.lineTo(c[0] + 7, c[1] - 3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); _fpGlow(c[0], c[1], 22, col, 0.3); }
+    if (live && STATION_KINDS[it.kind].arrow !== false) { const c = _fpP(it.x, it.y, 74 + Math.sin(f * 0.08 + it.seed) * 3); ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = FP_PAL.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(c[0], c[1] + 8); ctx.lineTo(c[0] - 7, c[1] - 3); ctx.lineTo(c[0] + 7, c[1] - 3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); _fpGlow(c[0], c[1], 22, col, 0.3); }
 }
 
 // the plate that appears beside a station in range
 function _stPlate() { const W = canvas.width, H = canvas.height; return { x: Math.round(W / 2 - 190), y: Math.round(H / 2 + 74), w: 380, h: 56 }; }
 function facilityDrawStationPrompt() {
     const s = _fp && _fp.stationNear; if (!s || (typeof invPanelOpen !== "undefined" && invPanelOpen) || (typeof classPickerOpen !== "undefined" && classPickerOpen) || typeof uiButton !== "function") return;
-    const k = STATION_KINDS[s.kind], can = stationCan(s), r = _stPlate(), mine = playerClassKey && classAllows(k.classes), col = !k.classes ? (s.kind === "junction" ? "#ffb347" : "#31e8ff") : mine ? classColour(k.classes[0]) : "#6d7fa6";
+    const k = STATION_KINDS[s.kind], can = stationCan(s), r = _stPlate(), mine = playerClassKey && classAllows(k.classes), col = !k.classes ? (s.kind === "junction" ? "#ffb347" : k.col || "#31e8ff") : mine ? classColour(k.classes[0]) : "#6d7fa6";
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     const nm = k.name, verb = typeof k.verbFn === "function" ? k.verbFn(s) : k.verb;
     uiButton(r, can.ok ? verb : can.done ? nm + " \u2014 DONE" : nm, col, false, can.ok ? 16 : 15, can.ok ? nm + "   \u00b7   TAP OR PRESS E" : can.why, !can.ok);
