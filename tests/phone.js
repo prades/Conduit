@@ -77,6 +77,7 @@ async function game(q) {
         ok(/body\.phone #cbScreen > \*:not\(#cbTalk\):not\(#cbTalkTap\):not\(\.cb-read\) \{ display: none !important; \}/.test(g), 'the rule that hides the iPad\'s');
         ok(/function _cbIdleOpen\(\) \{\n    if \(typeof phoneBattleOpen === "function"\) \{ const r = phoneBattleOpen\(\); if \(r\) return r; \}/.test(c), 'the camera\'s hook');
         ok(/if \(typeof phoneOn === "function" && phoneOn\(\)\) return;/.test(rd('js/playercombat.js')), 'the old GUARD and STUN are not drawn on the phone');
+        ok(/if \(typeof phoneOn === "function" && phoneOn\(\)\) \{ _QUESTBTN\.r = 0; return; \}/.test(rd('js/questbox.js')) && /if \(typeof phoneOn === "function" && phoneOn\(\)\) \{ _SETTINGSBTN\.r = 0; return; \}/.test(rd('js/settings.js')), 'nor the old round QUEST and SET buttons');
         same(N.J('[phoneBattleUp(), phoneBattleOpen(), _pb.timer === null]'), [false, null, true], 'without the word');
     });
     check('a battle on: the screen is up, the field is the top part of the screen for the camera, a creature of yours is picked', () => {
@@ -105,6 +106,8 @@ async function game(q) {
         ok(fresh(), 'a battle'); const r = P.J(`(function(){ const f = _pbSel(), T = phoneBattleTiles(f), i = T.findIndex(c => c.kind === 'block' && c.ready), e0 = phoneBattleEnd(), say0 = _pbSaid(), a = phoneBattleTile(i), n1 = _cb.orders.length, k1 = n1 ? _cb.orders[0].kind : null, u = phoneBattleUndo(), n2 = _cb.orders.length, b = phoneBattleTile(phoneBattleTiles(f).findIndex(c => c.kind === 'block' && c.ready)), e1 = phoneBattleEnd(); return { i, e0, say0, a, n1, k1, u, n2, b, e1, playing: !!_cb.playing }; })()`);
         ok(r.i >= 0, 'no BLOCK tile'); same([r.e0, /GIVE A FOLLOWER A CARD/.test(r.say0), r.a, r.n1, r.k1, r.u, r.n2, r.b, r.e1, r.playing], [false, true, true, 1, 'block', true, 0, true, true, true], 'the taps: ' + JSON.stringify(r));
         same(P.J('[_pbMine(), phoneBattleTile(0), phoneBattleEnd(), phoneBattleUndo()]'), [false, false, false, false], 'while the round plays nothing is taken');
+        ok(/class="pb-low wait play"/.test(P.run('phoneBattleHTML()')), 'the low part is not marked as playing'); const g2 = rd('game.html');
+        ok(/#phoneBattle \.pb-low\.play > \* \{ display: none; \}/.test(g2) && /body\.phone #cbScreen \.cb-read \{ top: auto; right: auto; left: [^;]+; bottom: calc\(10px \+/.test(g2), 'the cards away while it plays, the caption condensed at the bottom (the owner: "hide the cards whenever the battle is playing out")');
     });
     check('an attack that wants an enemy, with several out and none aimed at, waits for the tap (TAP AN ENEMY); not ready, it says why and orders nothing', () => {
         ok(fresh(), 'a battle'); const r = P.J(`(function(){ const f = _pbSel(), T = phoneBattleTiles(f); const extra = { health: 5, maxHealth: 5, team: 'red', x: f.x + 2, y: f.y, dead: false }; const foes0 = _cb.foes.slice(); const two = _pbFoes().length >= 2;

@@ -85,6 +85,7 @@ function _qbBang(bx, by, f) {
 // A PHONE has no dock (js/uikit.js dockHasMenus): a round button over the SETTINGS one (js/settings.js) opens the box, with the "!" while the objective is new; js/input.js takes the tap
 function drawQuestButton() {
     if (typeof ctx === "undefined") return;
+    if (typeof phoneOn === "function" && phoneOn()) { _QUESTBTN.r = 0; return; }   // (THE PHONE LAYOUT, js/phone.js: the old phone screen's round QUEST button is not its own; the owner, 2027-01-02)
     _QUESTBTN.x = canvas.width - 22; _QUESTBTN.y = canvas.height - 206 - (typeof SAFE_BOTTOM !== "undefined" ? SAFE_BOTTOM || 0 : 0);
     const { x, y, r } = _QUESTBTN, on = questBoxOpen, f = typeof frame !== "undefined" ? frame : 0;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);

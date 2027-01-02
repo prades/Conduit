@@ -1,0 +1,13 @@
+// the round playing out on the phone: the cards away, the game's caption condensed at the very bottom. Every frame is drawn, as a device draws (the battle camera's fit reads the drawn frame:
+// stepped with no picture it runs away, a thing of a script, not of the game).
+const {chromium, devices}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files']});
+const ctx=await b.newContext({viewport:{width:390,height:844}, deviceScaleFactor:2, isMobile:true, hasTouch:true, userAgent:devices['iPhone 14'].userAgent}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e&&e.stack||e).slice(0,300)));
+await p.goto('file:///home/user/Conduit/game.html?dev&anydevice&phone&hexfloor&engine=3d&battles=cards&instinct&uniform&tutorial=skip&talk=off'); await p.waitForFunction(()=>typeof STARTUP!=='undefined'&&STARTUP.state==='done'&&typeof VIEW3D!=='undefined'&&(VIEW3D.state==='ready'||VIEW3D.state==='failed'),null,{timeout:180000});
+await p.evaluate(()=>{ gameState.running=true; phoneSync(); phoneFight('carrier_ice'); const V=VIEW3D.view; V.dry(true); for(let i=0;i<3000;i++){ if(cardBattleActive()&&_cb.turn&&_cb.turn.who==='you'&&!_cb.playing) break; _simStep(false); } if(_cb.setup) cardSetupDone(); V.dry(false); });
+const draw=(n)=>p.evaluate((n)=>{ for(let i=0;i<n;i++) render(); phoneBattleSync(); const c=cardBattleCam(); return c?+c.zoom.toFixed(2):null; }, n);
+console.log('zoom at your turn', await draw(6), 'then', await draw(40));
+await p.evaluate(()=>{ for(const f of _pbSquad()){ _pb.sel=f; _pb.key=''; phoneBattleSync(); const T=phoneBattleTiles(f), i=T.findIndex(c=>(c.kind==='basic'||c.kind==='move')&&c.ready); if(i>=0){ _pb.aim=_pbFoes()[0]; phoneBattleTile(i,true); } } phoneBattleEnd(); });
+let got=false; for(let k=0;k<30&&!got;k++){ await draw(4); got=await p.evaluate(()=>{ const e=document.querySelector('#cbScreen .cb-read'); return !!e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>10&&!!_cb.playing&&_cb.turn&&(_cb.turn.who==='act'||_cb.turn.who==='foe'); }); }
+await p.waitForTimeout(450); await p.screenshot({path:__dirname+'/play.png'});
+console.log('caption shown', got, JSON.stringify(await p.evaluate(()=>{ const e=document.querySelector('#cbScreen .cb-read'), r=e.getBoundingClientRect(); return { box:[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)], text:e.innerText.replace(/\n+/g,' / ').slice(0,120), zoom:+cardBattleCam().zoom.toFixed(2) }; })));
+console.log('errors', errs.length, errs.slice(0,2).join(' || ')); await b.close();})();

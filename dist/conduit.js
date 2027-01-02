@@ -10327,6 +10327,10 @@ function _handleSettingsPanelTap(tx, ty) {
 }
 const _SETTINGSBTN = { x: 0, y: 0, r: 20 };
 function drawSettingsButton() {
+    if (typeof phoneOn === "function" && phoneOn()) {
+        _SETTINGSBTN.r = 0;
+        return;
+    }
     _SETTINGSBTN.x = canvas.width - 22;
     _SETTINGSBTN.y = canvas.height - 150 - (SAFE_BOTTOM || 0);
     const { x, y, r } = _SETTINGSBTN;
@@ -51979,7 +51983,7 @@ if (phoneOn() && typeof setInterval === "function")
     _ph.timer = setInterval(phoneSync, PHONE.sync);
 ;
 /* js/phonebattle.js */
-const PHONE_BATTLE = { sync: 160, top: 112, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, hold: 380, pick: 46, say: 2600,
+const PHONE_BATTLE = { sync: 160, top: 112, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
     words: { setup: "SETUP \u00b7 BEFORE YOUR TURN", yours: "YOUR TURN", play: "PLAYING", end: "END TURN", endSetup: "END SETUP", undo: "UNDO", run: "FORFEIT", lit: "CAN BE MODIFIED", foe: "TAP AN ENEMY", hex: "TAP A HEX", tile: "TAP A HEX OR AN ENEMY", again: "TAP IT AGAIN FOR DETAILS", just: "JUST", none: "NOTHING TO PLAY HERE", energy: "ENERGY AT HAND" } };
 const _pb = { el: null, up: false, orderSig: null, orderUs: [], sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
 function phoneBattleUp() { return typeof phoneOn === "function" && phoneOn() && typeof cardBattleActive === "function" && cardBattleActive(); }
@@ -52262,7 +52266,7 @@ function _pbPopHTML() {
 function phoneBattleHTML() {
     const f = _pbSel(), S = _pbSquad(), mine = _pbMine(), setup = _pbSetup(), W = PHONE_BATTLE.words, T = _cb.turn, left = S.filter(q => typeof _cbSpent !== "function" || !_cbSpent(q)).length;
     const top = setup ? W.setup : T && T.who === "setup" ? "SETUP \u00b7 " + _pbEsc(_cb.setup && _cb.setup.card ? _cb.setup.card : "") : mine ? W.yours + " \u00b7 ROUND " + (_cb.round | 0) + " \u00b7 " + left + " TO PLAY" : "ROUND " + (_cb.round | 0) + " \u00b7 " + W.play;
-    let h = '<div class="pb-top' + (setup || (T && T.who === "setup") ? " setup" : mine ? " yours" : "") + '">' + top + '</div><div class="pb-field" data-field="1"></div><div class="pb-low' + (mine ? "" : " wait") + '"><div class="pb-say">' + _pbEsc(_pbSaid()) + '</div><div class="pb-tabs">';
+    let h = '<div class="pb-top' + (setup || (T && T.who === "setup") ? " setup" : mine ? " yours" : "") + '">' + top + '</div><div class="pb-field" data-field="1"></div><div class="pb-low' + (mine ? "" : " wait") + (_cb.playing ? " play" : "") + '"><div class="pb-say">' + _pbEsc(_pbSaid()) + '</div><div class="pb-tabs">';
     S.forEach((q, i) => { const en = typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(q).length : 0, spent = typeof _cbSpent === "function" && _cbSpent(q); h += '<button type="button" class="pb-tab' + (q === f ? " on" : "") + (spent ? " spent" : "") + '" data-tab="' + i + '"><b>' + _pbEsc(_pbName(q)) + '</b><span>' + _cbHpShown(q.health) + '/' + _cbHpShown(q.maxHealth) + (en ? ' \u00b7 \u25c6' + en : "") + (spent ? " \u00b7 \u2713" : "") + '</span></button>'; });
     h += '</div><div class="pb-head">' + (setup ? "YOUR SETUP CARDS" : f ? _pbEsc(_pbName(f)) + "'S CARDS" : "") + ' \u00b7 SLIDE<span>' + W.energy + ' \u25c6' + _pbEnergy() + '</span></div><div class="pb-strip">';
     const L = f ? phoneBattleTiles(f) : [];
@@ -52458,8 +52462,10 @@ function phoneBattleSync() {
             _pb.sig = _pb.key = "";
             _pb.orderSig = null;
         }
-        else if (typeof CARD_BATTLE !== "undefined")
+        else if (typeof CARD_BATTLE !== "undefined") {
             CARD_BATTLE.zoomMin = Math.min(CARD_BATTLE.zoomMin, PHONE_BATTLE.zoomMin);
+            CARD_BATTLE.zoom = Math.min(CARD_BATTLE.zoom, PHONE_BATTLE.zoomOpen);
+        }
     }
     if (!up)
         return;
@@ -73308,6 +73314,10 @@ function _qbBang(bx, by, f) {
 function drawQuestButton() {
     if (typeof ctx === "undefined")
         return;
+    if (typeof phoneOn === "function" && phoneOn()) {
+        _QUESTBTN.r = 0;
+        return;
+    }
     _QUESTBTN.x = canvas.width - 22;
     _QUESTBTN.y = canvas.height - 206 - (typeof SAFE_BOTTOM !== "undefined" ? SAFE_BOTTOM || 0 : 0);
     const { x, y, r } = _QUESTBTN, on = questBoxOpen, f = typeof frame !== "undefined" ? frame : 0;

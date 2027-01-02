@@ -71,6 +71,7 @@ function _handleSettingsPanelTap(tx, ty) {
 // A PHONE has no dock (js/toolbox.js dockHasMenus): a small round button at the right edge opens the panel (js/input.js takes the tap).
 const _SETTINGSBTN = { x: 0, y: 0, r: 20 };
 function drawSettingsButton() {
+    if (typeof phoneOn === "function" && phoneOn()) { _SETTINGSBTN.r = 0; return; }   // (THE PHONE LAYOUT, js/phone.js: the old phone screen's round SET button is not its own; the owner, 2027-01-02)
     _SETTINGSBTN.x = canvas.width - 22;
     _SETTINGSBTN.y = canvas.height - 150 - (SAFE_BOTTOM || 0);
     const { x, y, r } = _SETTINGSBTN;
