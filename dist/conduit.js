@@ -51984,7 +51984,7 @@ if (phoneOn() && typeof setInterval === "function")
     _ph.timer = setInterval(phoneSync, PHONE.sync);
 ;
 /* js/phonebattle.js */
-const PHONE_BATTLE = { view: "side", views: { side: null, behind: { behind: 1, turn: 0, pitch: 30, near: 1.15, ease: 0.08 }, shoulder: { behind: 1, turn: 24, pitch: 24, near: 1.35, ease: 0.08 }, low: { behind: 1, turn: 12, pitch: 16, near: 1.6, ease: 0.08 } }, sync: 160, top: 128, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
+const PHONE_BATTLE = { view: "threequarter", views: { side: null, threequarter: { behind: 1, turn: 40, pitch: 26, near: 1.05, ease: 0.08 }, behind: { behind: 1, turn: 0, pitch: 30, near: 1.15, ease: 0.08 }, shoulder: { behind: 1, turn: 24, pitch: 24, near: 1.35, ease: 0.08 }, low: { behind: 1, turn: 12, pitch: 16, near: 1.6, ease: 0.08 } }, sync: 160, top: 128, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
     words: { setup: "SETUP \u00b7 BEFORE YOUR TURN", yours: "YOUR TURN", play: "PLAYING", end: "END TURN", endSetup: "END SETUP", undo: "UNDO", run: "FORFEIT", lit: "CAN BE MODIFIED", foe: "TAP AN ENEMY", hex: "TAP A HEX", tile: "TAP A HEX OR AN ENEMY", again: "TAP IT AGAIN FOR DETAILS", just: "JUST", none: "NOTHING TO PLAY HERE", energy: "ENERGY" } };
 const _pb = { camB: null, el: null, up: false, orderSig: null, orderUs: [], faces: [], sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
 function phoneBattleUp() { return typeof phoneOn === "function" && phoneOn() && typeof cardBattleActive === "function" && cardBattleActive(); }
@@ -52016,7 +52016,7 @@ function phoneBattleCam(C, base) {
     ey /= F.length;
     if (Math.hypot(sx - ex, sy - ey) < 0.2)
         return C;
-    const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), want = base + wrap(Math.atan2(sy - ey, sx - ex) + V.turn * Math.PI / 180 - base) * V.behind;
+    const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), back = Math.atan2(sy - ey, sx - ex), sgn = wrap(base - back) < 0 ? -1 : 1, want = base + wrap(back + sgn * V.turn * Math.PI / 180 - base) * V.behind;
     _pb.camB = _pb.camB === null ? want : _pb.camB + wrap(want - _pb.camB) * V.ease;
     C.dir += wrap(_pb.camB - base);
     C.side = true;

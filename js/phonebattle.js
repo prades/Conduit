@@ -28,13 +28,16 @@
 // THE WAY OF LOOKING (the owner, 2027-01-02: "Try to find some new perspectives that would make it more engaged on the battlefield like zoomed in be a little bit behind the followers"):
 // PHONE_BATTLE.views, each a way the phone looks at the field: where the camera stands round the fight (behind: 0 the game's own side view, 1 straight behind your followers looking at the
 // enemy; turn: degrees off to one side of that, over a shoulder), how low (pitch, degrees down; the game's is 36) and how near (near: the field's part of the screen taken this much bigger, so
-// the fit comes closer and the edges are cut). PHONE_BATTLE.view names the one in use; "side" is the game's own and changes nothing. The others are DRAFTS FOR THE OWNER TO PICK FROM, every
-// number the agent's; ?phonecam=<name> tries one. It only turns, tilts and nears the battle's own camera (js/cardbattle.js cardBattleCam -> phoneBattleCam): the idle camera, the big moments
+// the fit comes closer and the edges are cut). PHONE_BATTLE.view names the one in use; "side" is the game's own and changes nothing.
+// THE OWNER'S PICK, shown SIDE, BEHIND, SHOULDER and LOW and asked which, or something between: "3/4". Read as the three-quarter view: THREEQUARTER, from behind your followers and 40 degrees
+// round to the side (the side the game's own camera stands on, so a stage's furniture stays on the far side), 26 degrees down, a little nearer (1.05: at 45 degrees and 1.4 the enemy was cut
+// off at the screen's edge, measured). Its numbers are the agent's, PROVISIONAL, as are the
+// other drafts'; ?phonecam=<name> tries another. It only turns, tilts and nears the battle's own camera (js/cardbattle.js cardBattleCam -> phoneBattleCam): the idle camera, the big moments
 // and the play-out's moves still play over it.
 // THE CAMERA: the field is framed in the top part of the screen (phoneBattleOpen, read by js/cardbattle.js _cbIdleOpen), and the battle may zoom out further on a phone (PHONE_BATTLE.zoomMin).
 // THE AGENT'S, PROVISIONAL: every word, size and timing here; a second tap for the pop-out; the question a lit attack asks. NOT BUILT YET: attaching energy by hand, the bank, the piles, the
 // dice, the log, a card's ways and the cards that ask for a pick (their own sheets are the iPad's), the page after the battle.
-const PHONE_BATTLE = { view: "side", views: { side: null, behind: { behind: 1, turn: 0, pitch: 30, near: 1.15, ease: 0.08 }, shoulder: { behind: 1, turn: 24, pitch: 24, near: 1.35, ease: 0.08 }, low: { behind: 1, turn: 12, pitch: 16, near: 1.6, ease: 0.08 } }, sync: 160, top: 128, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
+const PHONE_BATTLE = { view: "threequarter", views: { side: null, threequarter: { behind: 1, turn: 40, pitch: 26, near: 1.05, ease: 0.08 }, behind: { behind: 1, turn: 0, pitch: 30, near: 1.15, ease: 0.08 }, shoulder: { behind: 1, turn: 24, pitch: 24, near: 1.35, ease: 0.08 }, low: { behind: 1, turn: 12, pitch: 16, near: 1.6, ease: 0.08 } }, sync: 160, top: 128, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
     words: { setup: "SETUP \u00b7 BEFORE YOUR TURN", yours: "YOUR TURN", play: "PLAYING", end: "END TURN", endSetup: "END SETUP", undo: "UNDO", run: "FORFEIT", lit: "CAN BE MODIFIED", foe: "TAP AN ENEMY", hex: "TAP A HEX", tile: "TAP A HEX OR AN ENEMY", again: "TAP IT AGAIN FOR DETAILS", just: "JUST", none: "NOTHING TO PLAY HERE", energy: "ENERGY" } };
 const _pb = { camB: null, el: null, up: false, orderSig: null, orderUs: [], faces: [], sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
 function phoneBattleUp() { return typeof phoneOn === "function" && phoneOn() && typeof cardBattleActive === "function" && cardBattleActive(); }
@@ -43,7 +46,7 @@ function phoneBattleView() { let n = PHONE_BATTLE.view; try { const m = typeof l
 function phoneBattleCam(C, base) {
     const V = phoneBattleUp() ? phoneBattleView() : null; if (!V || !C || base === undefined || C.dir === undefined) return C; const S = _pbSquad(), F = _pbFoes(); if (!S.length || !F.length) return C;
     let sx = 0, sy = 0, ex = 0, ey = 0; for (const u of S) { sx += u.x; sy += u.y; } for (const u of F) { ex += u.x; ey += u.y; } sx /= S.length; sy /= S.length; ex /= F.length; ey /= F.length; if (Math.hypot(sx - ex, sy - ey) < 0.2) return C;
-    const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), want = base + wrap(Math.atan2(sy - ey, sx - ex) + V.turn * Math.PI / 180 - base) * V.behind;   /* (behind your followers: on the far side of them from the enemy) */
+    const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), back = Math.atan2(sy - ey, sx - ex), sgn = wrap(base - back) < 0 ? -1 : 1, want = base + wrap(back + sgn * V.turn * Math.PI / 180 - base) * V.behind;   /* (behind your followers: on the far side of them from the enemy; turned toward the side the game's own camera is on) */
     _pb.camB = _pb.camB === null ? want : _pb.camB + wrap(want - _pb.camB) * V.ease;   /* (it comes round gently as they move) */
     C.dir += wrap(_pb.camB - base); C.side = true; C.pitch = Math.max(6 * Math.PI / 180, C.pitch + (V.pitch - CARD_BATTLE.pitch) * Math.PI / 180); return C;
 }
