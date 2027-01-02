@@ -15,6 +15,7 @@
 - The same day, shown the battle screen's first slice (`../design/phone/stage2/battle-built.png`): **"I need to turn order present. I need to have those little icons of the creatures and when they go."**
 - The same day, of the play-out's caption box lying over the cards (circled on the picture, an arrow up): **"This can be condensed and moved away above the cards or if you want to hide the cards whenever the battle is playing out, you know"**.
 - The same day: **"What about viewing the enemy creatures roster so you should be able to see the enemy rivals icon and click it to reveal information about his followers and on the main screen battle screen it should show his instinct level and other stuff"**.
+- The same day: **"Try to find some new perspectives that would make it more engaged on the battlefield like zoomed in be a little bit behind the followers"**.
 
 ## 2. What that decides
 
@@ -78,8 +79,21 @@ Neither can be played. Nothing of the old phone layout is to be kept by default 
 - **The foot:** UNDO, FORFEIT, END TURN.
 - **Energy:** the game pays an attack from the hand and the bank by itself, so nothing has to be attached to play; the strip's head says how much is at hand.
 - **Hidden on the phone:** the old GUARD and STUN buttons.
-- **Verified:** `tests/phone.js` (18 checks, 10 of them this stage's); a real browser as an upright phone, by taps: an attack tapped, TAP AN ENEMY, the enemy tapped, the order given, a card held and read, an enemy tapped twice and its pop-out, END TURN, the round played and round 2 begun (`../design/phone/stage2/battle.js`, `battle-built.png`). `cardbattle` (404), `uniform` (66), `setupphase` (13) pass: the iPad's game is as it was. **Not verified:** on a real phone; a whole battle to its end by taps; SETUP by taps in a browser (held by a test).
+- **Verified:** `tests/phone.js` (19 checks, 11 of them this stage's); a real browser as an upright phone, by taps: an attack tapped, TAP AN ENEMY, the enemy tapped, the order given, a card held and read, an enemy tapped twice and its pop-out, END TURN, the round played and round 2 begun (`../design/phone/stage2/battle.js`, `battle-built.png`). `cardbattle` (404), `uniform` (66), `setupphase` (13) pass: the iPad's game is as it was. **Not verified:** on a real phone; a whole battle to its end by taps; SETUP by taps in a browser (held by a test).
 - **The agent's, PROVISIONAL:** every word, size and timing; a second tap for the pop-out; the question a lit attack asks.
+
+### The way of looking at the field: three drafts for the owner to pick from (2027-01-02; **Proposed**, the game's own still in use)
+
+The owner: "new perspectives that would make it more engaged on the battlefield like zoomed in be a little bit behind the followers". The battle's own camera looks at the fight from the side, far enough to take everyone in. Three drafts, each only turning, tilting and nearing that camera on the phone (`js/phonebattle.js` `PHONE_BATTLE.views`, `phoneBattleCam`; the idle camera, the big moments and the play-out's moves still play over it). Every number is the agent's. `../design/phone/stage2/views/views.png` (the same battle with BRAK, your turn, every frame drawn):
+
+| View | Where the camera stands | How low | How near |
+|---|---|---|---|
+| **SIDE** (in use) | the game's own: at the side of the fight | 36° down | everyone in view |
+| **BEHIND** | straight behind your followers, the enemy up the screen | 30° | a little nearer (1.15) |
+| **SHOULDER** | behind and 24° to one side | 24° | nearer (1.35) |
+| **LOW** | behind and 12° to one side | 16° | nearest (1.6) |
+
+Found in the pictures: from behind, an upright screen shows the fight's depth up the screen, which suits it. SHOULDER and LOW each leave one of your three followers out of the field's part of the screen at the start (under the cards); LOW has a wall's end in the picture. `?phonecam=behind` (or `shoulder`, `low`) tries one. **The owner's pick is open.**
 
 ## 7. Not decided, not built
 

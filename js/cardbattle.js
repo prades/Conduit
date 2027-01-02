@@ -2806,7 +2806,8 @@ function cardBattleCam(view) {   // view: asked by the 3D view as it places its 
     let dir = L ? _cbCamDir(L) : undefined, side = !!L && L.dir !== undefined;
     { const I = _cb.idle; if (I && I.a > 0.001 && I.aim && Number.isFinite(I.dir0) && Number.isFinite(I.aim[3])) { dir = I.dir0 + _cbWrap(I.aim[3] - I.dir0) * I.a; side = true; } }   // (THE IDLE CAMERA: swung round to its shot, from the way it was)
     _cb.camLast = [x, y, zoom]; if (view) _cb.camDrawn = _cb.camLast;   // (what the view was given, kept: its picture is drawn with it, and the fit and the idle camera's next shot are worked out from that picture. A step with no picture draws no view, js/game.js: the picture and what drew it stay together)
-    return { k: _cbSmooth(_cb.k), x, y, pitch: pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom, dir, side };
+    const CAM = { k: _cbSmooth(_cb.k), x, y, pitch: pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom, dir, side };
+    return typeof phoneBattleCam === "function" ? phoneBattleCam(CAM, L ? _cbCamDir(L) : undefined) : CAM;   /* (THE PHONE'S BATTLE SCREEN, js/phonebattle.js: its own way of looking at the field, only on the phone layout; anywhere else the camera is given back as it is) */
 }
 // THE IDLE CAMERA (the owner, 2026-12-13: "if idle zoom in on the creatures and pairings"; then, of its shots: "6 seconds is fine but I want real close up and near ground lvl cams"): in your
 // planning turn, when nothing has been touched for idleCam.wait frames (no card risen or held), the camera goes in close and down near the ground on one shot after another, each held idleCam.hold

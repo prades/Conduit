@@ -40041,7 +40041,8 @@ function cardBattleCam(view) {
     _cb.camLast = [x, y, zoom];
     if (view)
         _cb.camDrawn = _cb.camLast;
-    return { k: _cbSmooth(_cb.k), x, y, pitch: pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom, dir, side };
+    const CAM = { k: _cbSmooth(_cb.k), x, y, pitch: pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom, dir, side };
+    return typeof phoneBattleCam === "function" ? phoneBattleCam(CAM, L ? _cbCamDir(L) : undefined) : CAM;
 }
 CARD_BATTLE.idleCam = { wait: 360, hold: 240, ease: 0.035, back: 0.18, pitch: 10, pair: 0.94, one: 0.86, max: 9, pairTurn: 15, oneTurn: 20, swing: 60 };
 CARD_BATTLE.fit = { fill: 0.94, max: 2.6, ease: 0.12, dead: [0.02, 0.005], rest: [0.002, 0.0005], under: { zoom: 0.88, up: 0.6 } };
@@ -51983,12 +51984,47 @@ if (phoneOn() && typeof setInterval === "function")
     _ph.timer = setInterval(phoneSync, PHONE.sync);
 ;
 /* js/phonebattle.js */
-const PHONE_BATTLE = { sync: 160, top: 128, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
+const PHONE_BATTLE = { view: "side", views: { side: null, behind: { behind: 1, turn: 0, pitch: 30, near: 1.15, ease: 0.08 }, shoulder: { behind: 1, turn: 24, pitch: 24, near: 1.35, ease: 0.08 }, low: { behind: 1, turn: 12, pitch: 16, near: 1.6, ease: 0.08 } }, sync: 160, top: 128, order: [40, 34, 30, 28, 26, 25, 24, 24], field: 0.47, zoomMin: 0.5, zoomOpen: 0.6, hold: 380, pick: 46, say: 2600,
     words: { setup: "SETUP \u00b7 BEFORE YOUR TURN", yours: "YOUR TURN", play: "PLAYING", end: "END TURN", endSetup: "END SETUP", undo: "UNDO", run: "FORFEIT", lit: "CAN BE MODIFIED", foe: "TAP AN ENEMY", hex: "TAP A HEX", tile: "TAP A HEX OR AN ENEMY", again: "TAP IT AGAIN FOR DETAILS", just: "JUST", none: "NOTHING TO PLAY HERE", energy: "ENERGY" } };
-const _pb = { el: null, up: false, orderSig: null, orderUs: [], faces: [], sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
+const _pb = { camB: null, el: null, up: false, orderSig: null, orderUs: [], faces: [], sel: null, aim: null, arm: null, pop: null, sig: "", key: "", mods: null, say: null, held: false, holdT: null, raf: 0, bars: new Map(), timer: null };
 function phoneBattleUp() { return typeof phoneOn === "function" && phoneOn() && typeof cardBattleActive === "function" && cardBattleActive(); }
+function phoneBattleView() { let n = PHONE_BATTLE.view; try {
+    const m = typeof location !== "undefined" ? /[?&]phonecam=([a-z]+)/.exec(location.search || "") : null;
+    if (m && m[1] in PHONE_BATTLE.views)
+        n = m[1];
+}
+catch (e) { } return PHONE_BATTLE.views[n] || null; }
+function phoneBattleCam(C, base) {
+    const V = phoneBattleUp() ? phoneBattleView() : null;
+    if (!V || !C || base === undefined || C.dir === undefined)
+        return C;
+    const S = _pbSquad(), F = _pbFoes();
+    if (!S.length || !F.length)
+        return C;
+    let sx = 0, sy = 0, ex = 0, ey = 0;
+    for (const u of S) {
+        sx += u.x;
+        sy += u.y;
+    }
+    for (const u of F) {
+        ex += u.x;
+        ey += u.y;
+    }
+    sx /= S.length;
+    sy /= S.length;
+    ex /= F.length;
+    ey /= F.length;
+    if (Math.hypot(sx - ex, sy - ey) < 0.2)
+        return C;
+    const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), want = base + wrap(Math.atan2(sy - ey, sx - ex) + V.turn * Math.PI / 180 - base) * V.behind;
+    _pb.camB = _pb.camB === null ? want : _pb.camB + wrap(want - _pb.camB) * V.ease;
+    C.dir += wrap(_pb.camB - base);
+    C.side = true;
+    C.pitch = Math.max(6 * Math.PI / 180, C.pitch + (V.pitch - CARD_BATTLE.pitch) * Math.PI / 180);
+    return C;
+}
 function phoneBattleOpen() { if (!phoneBattleUp() || typeof canvas === "undefined")
-    return null; const W = canvas.width, H = canvas.height, r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.height ? H / r.height : 1; return [W * 0.04, Math.min(H * 0.1, PHONE_BATTLE.top * k) + H * 0.02, W * 0.96, H * PHONE_BATTLE.field]; }
+    return null; const W = canvas.width, H = canvas.height, r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.height ? H / r.height : 1; const V = phoneBattleView(), n = V && V.near > 0 ? V.near : 1, x0 = W * 0.04, y0 = Math.min(H * 0.1, PHONE_BATTLE.top * k) + H * 0.02, x1 = W * 0.96, y1 = H * PHONE_BATTLE.field, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; return [cx - (cx - x0) * n, cy - (cy - y0) * n, cx + (x1 - cx) * n, cy + (y1 - cy) * n]; }
 function _pbEsc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function _pbName(u) { return typeof unitTypeLabel === "function" ? String(unitTypeLabel(u) || "").toUpperCase() : "CREATURE"; }
 function _pbSquad() { return typeof _cbSquad === "function" ? _cbSquad().filter(f => typeof player === "undefined" || f !== player) : []; }
@@ -52545,6 +52581,7 @@ function phoneBattleSync() {
             _pb.sel = _pb.aim = _pb.arm = _pb.pop = null;
             _pb.sig = _pb.key = "";
             _pb.orderSig = null;
+            _pb.camB = null;
         }
         else if (typeof CARD_BATTLE !== "undefined") {
             CARD_BATTLE.zoomMin = Math.min(CARD_BATTLE.zoomMin, PHONE_BATTLE.zoomMin);
