@@ -36,6 +36,21 @@ Neither can be played. Nothing of the old phone layout is to be kept by default 
 | What squad and deck does a new player begin with? | **"They pick, like the tutorial"** (a starter deck and their first followers from simple pick screens, the choices the tutorial gives on an iPad) |
 | Besides the opponents' list and battles, what should the phone let you open? | **"Deck builder, Card collection and packs, Card shop, Roster"** (all four) |
 
-## 5. Not decided, not built
+## 5. Stage 1 as built: the home screen (2027-01-02; **Implemented** on the branch, only with `?phone`; not on main)
 
-Everything else: the opponents' screen, the battle screen's arrangement on a phone, which parts come up on a tap, the words. No number, name or rule here is invented; the agent's proposals will be marked as such.
+- **The switch** (`js/config.js` `enginePlan`'s `phone`): `?phone` in the address, never the website's background. Without it nothing of the phone runs. A real phone is still turned away; `?anydevice&phone` opens it on one to try. Off the web the players' game as a phone is `?phone&engine=3d&battles=cards&instinct&uniform`.
+- **The home screen** (`js/phone.js`, `#phoneHome`): over the world, under the game's own sheets. CONDUIT and your shards; OPPONENTS, a plate each for the robots you have unlocked (its name, element, level, how many creatures, NEW or BEATEN, its colour down the side); how many are locked; four buttons, DECK, CARDS, SHOP, ROSTER.
+- **A tap on an opponent** starts its card battle: the player is put beside the robot, unseen, and the robot's own challenge runs (`circuitChallenge`), so every rule, prize and line is the game's. Checked with TOASTY and with BRAK from downstairs. The home screen is down while a challenge, a battle or the page after it is on, and back after.
+- **Who is unlocked** (`phoneUnlocked`): the order is the Main Hallway's line of Carriers, then downstairs (BRAK, SUDS, GRAVEL, SIR SALVAGE, OUT OF OFFICE); **two are open in a new game and each robot first beaten opens one more**. Read from what the save already keeps (the robots' first defeats); the phone saves nothing of its own. *The two, and the order downstairs, are the agent's, PROVISIONAL* (two: the number the hallway has out). SNARE is not on the list yet (his match is Side Quest's to start).
+- **The old phone layout's pieces are hidden on the phone:** the health bars at the very top (the owner's), its NEW GAME chip, round menu, tool strip, and the map's squad bar.
+- **The four buttons open the game's own sheets as they are** (the cards sheet on its DECKS or CARDS tab, the shop, the roster): they are the iPad's, not yet arranged for a phone.
+- **Verified:** `tests/phone.js` (8 checks); a real browser as an upright phone (390 x 844): the home screen, a tap, the battle begun (`../design/phone/stage1/`). **Not verified:** on a real phone.
+- **Every word on the screen is the agent's, PROVISIONAL.**
+
+## 6. Not decided, not built
+
+- **The battle screen upright** (next): today it is the iPad's, its plates over one another and its hand off the edge. To be arranged so a part comes up on a tap and hides the rest. The old GUARD and STUN buttons still show in it.
+- **A new player's picks** (a starter deck and first followers): until then a phone's new game has no squad; the tests and the pictures use `?tutorial=skip`.
+- **The four sheets' phone arrangement.** A way to SETTINGS. SNARE.
+- **Opening the gate** (the owner's word).
+- The world is still built and drawn under the home screen: a phone needs only the battle's stage. To be measured.

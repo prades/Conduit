@@ -116,7 +116,10 @@ function enginePlan(protocol, search) {
     // THE TITLE SCREEN (js/title.js; docs/STARTUP.md; the owner, 2026-12-28: "you wanna have like a title screen that has that epic first remix song"): the plain address over the web opens on it,
     // ?title names it anywhere the 3D view is, ?title=off goes straight into the game. Not where the address names a place to work in (the test chamber, the catalog's stage, the arena and flux labs).
     const title = view3d && !/[?&]title=off(?:&|$)/.test(s) && (/[?&]title(?:&|=|$)/.test(s) || (plain && !/[?&](?:testchamber|showcase|fluxlab|arena|tutorial)\b/.test(s)));
-    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor, capsule, uniform, title };
+    // THE PHONE LAYOUT (docs/PHONE.md, js/phone.js; the owner, 2027-01-02: "Start the phone layout"): only with ?phone for now, never the website's background. A real phone is still
+    // told PLAY ON AN iPAD (game.html's head) until the owner opens it; the iPad's and the computer's layout are untouched without the word.
+    const phone = !/[?&]attract\b/.test(s) && /[?&]phone(?:&|$)/.test(s);
+    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor, capsule, uniform, title, phone };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
 // THE GLASS LOOK (docs/UI-STYLE.md "The glass look"; the owner, 2026-12-20: "Clear glossy glass", "clear glass with coloured edges", the slant kept; "Yes! Looks great"): the panels, the
