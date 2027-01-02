@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2027-01-02 — A MOVE earns Instinct for what it did, not for its "!"
+- **Decision (the owner):** "if the enemy takes your spot and you're unable to move or you don't move enough to increase or decrease the distance then you don't get instinct".
+- **Passed over:** the agent's suggestion that a "!" always pays. No change to the game: it did this already.
+- `INSTINCT-BATTLES.md`, THE CREATURE TELLS YOU ABOUT INSTINCT.
+
 ### 2027-01-02 — The Carriers send out two creatures from their first fight
 - **Decision (the owner):** "Yes, have the Carriers send out two creatures", of the novice's play test: one against three, plain punching beat every clever play.
 - **Replaces** one creature at the first stage (the agent's ladder of 2026-12-18). The tutorial's two matches stay.
