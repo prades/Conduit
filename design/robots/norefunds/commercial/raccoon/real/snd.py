@@ -3,7 +3,8 @@ import sys, json, numpy as np, soundfile as sf, librosa
 from scipy.signal import butter, lfilter
 V, OUT = sys.argv[1], sys.argv[2]; SR = 44100
 # the cut's times: the first one (the slow takes), or with a third word 'directed' the tighter one played to act2.py's takes (rac_anim.py prints these as TIMES)
-if len(sys.argv) > 3: A, B, C = 45 / 12, 50 / 12, 3.5; MAIN = ((0, 2.0), (1, 4.315), (2, 6.529), (3, 8.13)); INSL = ((4, .12), (5, 1.911), (6, 3.217)); MONT0 = 17 / 12; TAIL = (129 - 45) / 12; VO = .6
+if len(sys.argv) > 3 and sys.argv[3] == 'aussie': A, B, C = 50 / 12, 58 / 12, 3.5; MAIN = ((0, 2.0), (1, 4.753), (2, 7.062), (3, 8.998)); INSL = ((4, .12), (5, 2.142), (6, 3.906)); MONT0 = 20 / 12; TAIL = (141 - 50) / 12; VO = .6      # the Australian voice's cut (act3.py)
+elif len(sys.argv) > 3: A, B, C = 45 / 12, 50 / 12, 3.5; MAIN = ((0, 2.0), (1, 4.315), (2, 6.529), (3, 8.13)); INSL = ((4, .12), (5, 1.911), (6, 3.217)); MONT0 = 17 / 12; TAIL = (129 - 45) / 12; VO = .6
 else: A, B, C = 4.8, 64 / 12, 3.5; MAIN = ((0, 2.5), (1, 5.8), (2, 8.7), (3, 10.6)); INSL = ((4, .2), (5, 2.45), (6, 4.15)); MONT0 = 1.65; TAIL = 13.5 - 4.8; VO = .9
 TB, TC, TD = A, A + B, A + B + C; END = TD + TAIL; N = int(END * SR); mix = np.zeros(N); rng = np.random.default_rng(3)
 def put(x, t, g=1.0):

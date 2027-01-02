@@ -74,6 +74,10 @@ def slabs():   # the pavement: cast slabs with dark joins
     n3 = N(m, 'ShaderNodeTexNoise'); n3.inputs['Scale'].default_value = 90; LK(m, tc.outputs['Object'], n3.inputs['Vector']); bu = N(m, 'ShaderNodeBump'); bu.inputs['Strength'].default_value = .3; bu.inputs['Distance'].default_value = .01; LK(m, n3.outputs[0], bu.inputs['Height']); LK(m, bu.outputs[0], b.inputs['Normal']); return m
 
 canM, cb = mat('can', '#ffffff', .28, .9); pic(canM, cb, 'can.png', crop=(1, 2, 0, -1))
+# ── a real RE-FRESH can, BURNT ORANGE (the owner, 2027-01-02: "It also needs to have like actual soda cans ... his own brand of soda cans as well"): the studio's own can (../../../studio/canlib.py: pressed aluminium, a lid with its tab) in its approved label (node ../../../studio/labels.js lab fire) ──
+import sys, types; sys.path.insert(0, os.path.normpath(HERE + '/../../../studio')); sys.path.insert(0, HERE); import canlib
+def sodacan(loc, rot=(0, 0, 0), par=None, opened=False, spin=0):      # 0.066 across, 0.114 high, placed by its middle, its name turned by 'spin'
+    root = canlib.build(types.SimpleNamespace(labels=HERE + '/lab', el='fire', dry=True, open=opened, part='all', swell=0, tab=0)); Hh = link(bpy.data.objects.new('canH', None), par); Hh.location = loc; Hh.rotation_euler = rot; root.parent = Hh; root.scale = (.066,) * 3; root.location = (0, 0, -.057); root.rotation_euler = (0, 0, spin); return Hh
 # ── the sun, and a palm out of shot that throws its shadow on the wall ──
 SUN = Vector((-2.5, -3.0, 4.0)); q = (Vector((0, 0, 0)) - SUN).to_track_quat('-Z', 'Y').to_euler()
 l = bpy.data.lights.new('s', 'SUN'); l.energy = 4.4; l.angle = rad(1.4); l.color = (1, .93, .8); so = link(bpy.data.objects.new('s', l)); so.location = SUN; so.rotation_euler = q
@@ -227,7 +231,7 @@ bparent(ball((.017, .0185, .0135), (.529, 0, .2365), wet, ARM, n=24), 'head')
 for sg in (-1, 1):
     bparent(ball(.0115, (.4305, sg * .045, .277), eye, ARM, n=24), 'head')
     for k in range(6): a_ = rad(-26 + k * 10); bparent(tube([(.494, sg * .026, .214), (.492, sg * .055, .214 + math.sin(a_) * .02), (.48, sg * (.098 + .008 * (k % 2)), .21 + math.sin(a_) * .055)], .00028, wh, ARM, res=2), 'head')
-bparent(cyl(.033, .12, (.522, 0, .2), canM, ARM, rot=(pi / 2, 0, 0), bev=.003), 'head')      # his can, in his mouth
+bparent(sodacan((.522, 0, .2), (pi / 2, 0, 0), ARM, True, pi / 2), 'head')      # his can, in his mouth
 # ── the bound: front feet land together, then the hind feet; the back folds and opens; slowed right down ──
 PER = 1.0; V = .82; X0 = -1.2; pb = ARM.pose.bones; [setattr(b, 'rotation_mode', 'XYZ') for b in pb]; TG = {}
 for (nm, s), J in LEG.items():

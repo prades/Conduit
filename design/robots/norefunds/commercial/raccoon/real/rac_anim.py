@@ -87,7 +87,7 @@ def machine(P):
     for x in (-.475, .155): box(.03, .03, 1.32, (x, -.448, 1.19), chrome, .006, P)
     # where the can drops
     box(.62, .03, .25, (-.16, -.437, .32), hole, .01, P); box(.56, .012, .19, (-.16, -.455, .335), dark, .008, P, rot=(rad(-9), 0, 0)); box(.64, .04, .03, (-.16, -.452, .195), steel, .008, P)
-    cyl(.033, .12, (-.25, -.47, .225), canM, P, rot=(pi / 2, 0, rad(78)), bev=.003)
+    sodacan((-.25, -.47, .225), (pi / 2, 0, rad(78)), P)
     x0 = .33
     box(.27, .035, .115, (x0, -.442, 1.745), dark, .01, P); quad(.24, .08, (x0, -.4602, 1.745), lightbox('led', 'led.png', 5), P)
     quad(.25, .17, (x0, -.4412, 1.555), decal('sign', 'sign.png', .7, 0), P, rot=(pi / 2, rad(4), 0))
@@ -104,10 +104,14 @@ def machine(P):
     box(.06, .012, .10, (x0 + .10, -.446, .47), steel, .005, P); box(.08, .036, .066, (x0 + .10, -.47, .405), brass, .01, P); tube([(x0 + .075, -.47, .43), (x0 + .075, -.47, .475), (x0 + .10, -.47, .492), (x0 + .125, -.47, .475), (x0 + .125, -.47, .43)], .0075, chrome, P)
     quad(.22, .11, (x0, -.4412, .30), decal('sticker', 'sticker.png', .45, .2), P, rot=(pi / 2, rad(-6), 0))
     quad(.74, 1.76, (.5006, 0, .98), decal('side', 'side.png', .36, .6), P, rot=(pi / 2, 0, pi / 2))
-    cyl(.033, .12, (.28, .18, 1.95), canM, P, bev=.003)
+    sodacan((.28, .18, 1.95), (0, 0, rad(200)), P)
     box(.8, .5, .05, (0, .05, 1.91), dark, .01, P)       # the grille on his top
     tube([(.3, .4, .2), (.5, .5, .06), (.9, .56, .05), (1.25, .58, .3)], .012, rubber, P)
 canM, cb = mat('can', '#ffffff', .28, .9); pic(canM, cb, 'can.png', crop=(1, 2, 0, -1))
+# ── a real RE-FRESH can, BURNT ORANGE (the owner, 2027-01-02: "It also needs to have like actual soda cans ... his own brand of soda cans as well"): the studio's own can (../../../studio/canlib.py: pressed aluminium, a lid with its tab) in its approved label (node ../../../studio/labels.js lab fire) ──
+import sys, types; sys.path.insert(0, os.path.normpath(HERE + '/../../../studio')); sys.path.insert(0, HERE); import canlib
+def sodacan(loc, rot=(0, 0, 0), par=None, opened=False, spin=0):      # 0.066 across, 0.114 high, placed by its middle, its name turned by 'spin'
+    root = canlib.build(types.SimpleNamespace(labels=HERE + '/lab', el='fire', dry=True, open=opened, part='all', swell=0, tab=0)); Hh = link(bpy.data.objects.new('canH', None), par); Hh.location = loc; Hh.rotation_euler = rot; root.parent = Hh; root.scale = (.066,) * 3; root.location = (0, 0, -.057); root.rotation_euler = (0, 0, spin); return Hh
 
 # ── the corner he stands on ──
 box(16, 3.6, .2, (0, -.9, -.1), slabs(), 0); box(16, .2, .2, (0, -2.8, -.1), rough_wall('kerb', '#c23a2a', .2, 40, .2), .02); box(16, 7, .2, (0, -6.4, -.27), rough_wall('tar', '#2b2c30', 0, 120, .5), 0)
@@ -118,7 +122,7 @@ box(2.5, .1, .12, (-3.0, .58, 2.74), steel, .01); [box(.1, .1, 2.8, (x, .58, 1.4
 cyl(.055, 4.4, (2.05, .53, 2.2), rough_wall('pipe', '#efe4cc', .4), bev=0); box(.4, .16, .55, (2.75, .52, 1.45), mat('meter', '#8b9094', .5, .7)[0], .015); tube([(2.75, .52, 1.18), (2.75, .52, .6), (2.75, .55, .1)], .018, steel)
 b1 = box(.55, .42, .36, (-1.05, -.02, .18), kraft, .012, rot=(0, 0, rad(14))); box(.4, .3, .26, (-1.0, -.04, .49), kraft, .012, rot=(0, rad(5), rad(-20)))
 o = ball((.27, .25, .2), (1.12, .05, .19), bag, n=72); t = bpy.data.textures.new('c', 'CLOUDS'); t.noise_scale = .1; t.noise_depth = 3; d = o.modifiers.new('d', 'DISPLACE'); d.texture = t; d.strength = .1; ball((.06, .05, .08), (1.12, .05, .4), bag, n=16)
-for x, y, t in ((.12, -1.95, 20), (-.6, -1.45, 110), (1.75, -.7, -40)): cyl(.033, .12, (x, y, .033), canM, rot=(pi / 2, 0, rad(t)), bev=.003)
+for x, y, t in ((.12, -1.95, 20), (-.6, -1.45, 110), (1.75, -.7, -40)): sodacan((x, y, .033), (pi / 2, 0, rad(t)), None, False, rad(t * 3))
 M = link(bpy.data.objects.new('M', None)); M.rotation_euler = (0, rad(.8), rad(-3)); machine(M)
 
 # ── the sun, and a palm out of shot that throws its shadow on the wall ──
@@ -154,8 +158,9 @@ for s in (-1, 1):
     for k in range(-2, 3):
         Mk = M @ Euler((0, 0, rad(k * 8))).to_matrix(); tc = c + M @ Vector((.043, k * .0112, -.004)) + Mk @ Vector((.013 - abs(k) * .002, 0, 0)); ball((.0125, .0058, .0054), tuple(tc), toe, RC, tuple(Mk.to_euler()), 16); ball((.0036, .0015, .0018), tuple(tc + Mk @ Vector((.0135, 0, -.0022))), claw, RC, tuple(Mk.to_euler()), 10)
     # an arm: shoulder, elbow, wrist, and the palm of his hand
-    S = Vector((.12, s * .085, .40)); El = Vector((.175, s * .105, .305)); Wr = Vector((.262, s * .092, .262)); d = (Wr - El).normalized(); n = (Vector((0, 0, -1)) - d * d.dot(Vector((0, 0, -1)))).normalized(); ac = n.cross(d)
-    E(S.lerp(El, .4), (.045,) * 3, I3, 'lu', 'armU' + sx); E(El, (.037,) * 3, I3, 'lm', 'armL' + sx); E(El.lerp(Wr, .5), (.032,) * 3, I3, 'lm', 'armL' + sx); E(Wr, (.028,) * 3, I3, 'll', 'armL' + sx)
+    S = Vector((.12, s * .085, .40)); El = Vector((.192, s * .115, .272)); Wr = Vector((.345, s * .09, .232));      # arms long enough to reach his mouth (0.31; at 0.21 the can stopped at his chin)
+    d = (Wr - El).normalized(); n = (Vector((0, 0, -1)) - d * d.dot(Vector((0, 0, -1)))).normalized(); ac = n.cross(d)
+    E(S.lerp(El, .3), (.045,) * 3, I3, 'lu', 'armU' + sx); E(S.lerp(El, .68), (.04,) * 3, I3, 'lu', 'armU' + sx); E(El, (.037,) * 3, I3, 'lm', 'armL' + sx); E(El.lerp(Wr, .34), (.033,) * 3, I3, 'lm', 'armL' + sx); E(El.lerp(Wr, .67), (.03,) * 3, I3, 'lm', 'armL' + sx); E(Wr, (.028,) * 3, I3, 'll', 'armL' + sx)
     E(Wr + d * .024, (.03, .027, .013), Matrix((d, ac, n)).transposed(), 'f', 'hand' + sx); ARMS[s] = (S, El, Wr, d, n, ac)
 TL = [(-.25, 0, .09), (-.31, .06, .065), (-.34, .14, .058), (-.33, .22, .056), (-.29, .29, .056), (-.23, .34, .056)]
 for i, c in enumerate(TL): r = (.062, .06, .058, .054, .048, .036)[i]; E(c, (r * 1.15, r, r), I3, 't')
@@ -230,7 +235,7 @@ for sg in (-1, 1):
     for k in range(6): a_ = rad(-26 + k * 10); bparent(tube([tuple(hq((.494, sg * .026, .214))), tuple(hq((.492, sg * .055, .214 + math.sin(a_) * .02))), tuple(hq((.48, sg * (.098 + .008 * (k % 2)), .21 + math.sin(a_) * .055)))], .00028, wh, ARM, res=2), 'head')
 bparent(ball((.04, .022, .008), tuple(hq((.478, 0, .2))), gum, ARM, n=20), 'head')
 jw = ball((.05, .029, .012), tuple(hq((.476, 0, .1955))), skin, ARM, n=24); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); jw.data.materials.clear(); u2 = jw.data.uv_layers.new(name='pat'); u2.data.foreach_set('uv', np.tile(np.array([.93, .5], 'f4'), len(jw.data.loops))); g2 = jw.vertex_groups.new(name='len'); g2.add(list(range(len(jw.data.vertices))), .17, 'REPLACE'); furify(jw, 900, 24, (-.8, 0, -.5)); bparent(jw, 'jaw')
-S, El, Wr, d, n, ac = ARMS[1]; cc = Wr + d * .03 + n * .043; Mc = Matrix((d, ac.cross(d), ac)).transposed(); CAN = bparent(cyl(.033, .12, tuple(cc), canM, ARM, rot=tuple(Mc.to_euler()), bev=.003), 'hand.L')
+S, El, Wr, d, n, ac = ARMS[1]; cc = Wr + d * .03 + n * .043; Mc = Matrix((d, ac.cross(d), ac)).transposed(); CAN = bparent(sodacan(tuple(cc), tuple(Mc.to_euler()), ARM, True, rad(float(os.environ.get('SPIN', 270)))), 'hand.L')
 # ── what he does: each part's places in time, eased between ──
 LN = json.load(open(HERE + '/v/lines.json')); END = 13.5; SIPT = 12.9; SAY = ((2.5, LN[0]), (5.8, LN[1]), (8.7, LN[2]), (10.6, LN[3]))      # his lines: the owner's picks from the interview (2027-01-02) and the owner's own "Listen, don't take my word for it"
 def track(keys):
@@ -243,9 +248,10 @@ def track(keys):
     return f
 nrm = lambda v: Vector(v).normalized()
 def hold(pos, d, up): d = nrm(d); return (tuple(pos), tuple(d), tuple(d.cross(nrm(up)).normalized()))        # his left hand round the can: the can stands along 'up'
-def sipat(pitch):      # where his left wrist must be for the can's rim to meet his mouth, his head tipped back
+def sipat(pitch, tilt=.6):      # where his left wrist must be for the can's rim to rest on his lower lip: the can leans back toward him by 'tilt', the lowest point of its rim at his lip, his head nodded by 'pitch'
+    Mh = Euler((0, -rad(pitch), 0)).to_matrix(); ul = Vector((-math.sin(tilt), 0, math.cos(tilt))); pl = Vector((ul.z, 0, -ul.x)); canc = Oh + Mh @ (Vector((.527, 0, .201)) + pl * .034 - ul * .057 - PV); up = Mh @ ul; d = nrm((.7, -.68, .22)); d = (d - up * d.dot(up)).normalized(); n = d.cross(up).normalized(); return (tuple(canc - d * .03 - n * .043), tuple(d), tuple(n))
     mouth = Oh + Euler((0, -rad(pitch), 0)).to_matrix() @ (Vector((.518, 0, .2)) - PV); up = nrm((-.62, 0, .78)); d = nrm((.7, -.68, .22)); d = (d - up * d.dot(up)).normalized(); n = d.cross(up).normalized(); canc = mouth - up * .052 + Vector((.012, 0, 0)); return (tuple(canc - d * .03 - n * .043), tuple(d), tuple(n))
-SIP = sipat(14); LOW = hold((.275, .105, .33), (.85, -.35, .35), (.08, .04, 1)); LOOK = hold((.28, .10, .362), (.85, -.35, .3), (.16, -.12, 1)); OFF = hold((.322, .09, .366), (.95, -.25, .15), (.26, 0, .97)); OFF2 = hold((.326, .09, .372), (.95, -.25, .15), (.3, 0, .95))
+SIPN = -4; SIP = sipat(SIPN); LOW = hold((.275, .105, .33), (.85, -.35, .35), (.08, .04, 1)); LOOK = hold((.28, .10, .362), (.85, -.35, .3), (.16, -.12, 1)); OFF = hold((.322, .09, .366), (.95, -.25, .15), (.26, 0, .97)); OFF2 = hold((.326, .09, .372), (.95, -.25, .15), (.3, 0, .95))
 HL = track([(0, SIP), (1.25, SIP), (1.8, LOOK), (4.3, LOOK), (4.7, LOW), (4.8, LOW), (5.2, LOOK), (5.65, LOW), (7.65, LOW), (8.15, OFF2), (8.45, OFF), (10.5, OFF), (10.95, LOW), (12.4, LOW), (SIPT, SIP), (END, SIP)])
 R0 = ((.25, -.105, .295), nrm((.8, .1, -.55)), nrm((-.45, .1, -.88))); SO = ((.27, -.175, .36), nrm((.72, -.5, .42)), nrm((-.25, .15, .95))); PT = ((.285, -.035, .355), nrm((.45, .88, .1)), nrm((0, -.1, -1))); SO2 = ((.27, -.16, .35), nrm((.72, -.5, .42)), nrm((-.25, .15, .95)))
 SH = ((.235, -.205, .35), nrm((.45, -.8, .38)), nrm((0, .1, 1))); SHb = ((.235, -.21, .365), nrm((.45, -.8, .42)), nrm((0, .1, 1))); LI = ((.27, -.13, .425), nrm((.22, -.05, .97)), nrm((.97, 0, -.22))); WV = ((.29, -.12, .41), nrm((.5, -.2, .85)), nrm((.85, .1, -.5))); YOU = ((.305, -.095, .385), nrm((1, .12, .05)), nrm((0, 0, -1))); YOU2 = ((.317, -.092, .386), nrm((1, .12, .05)), nrm((0, 0, -1)))
@@ -253,7 +259,7 @@ CALM1 = ((.29, -.15, .39), nrm((.35, -.1, .93)), nrm((.93, 0, -.35))); CALM2 = (
 HR = track([(0, R0), (2.55, R0), (3.0, PT), (3.75, PT), (4.15, R0), (4.4, R0), (4.7, SO), (5.1, R0), (5.75, R0), (6.0, LI), (6.4, LI), (6.65, WV), (6.9, YOU), (7.1, YOU2), (7.3, YOU), (7.6, YOU), (8.1, R0), (8.6, R0), (8.9, CALM1), (9.2, CALM2), (9.5, CALM1), (9.8, CALM2), (10.3, R0), (10.6, R0), (10.95, DOWN), (11.2, DOWN2), (11.45, DOWN), (11.9, DOWN), (12.4, R0), (END, R0)])
 RELAX, OPEN, POINT, GRIP = (30, 22, 26, 30, 34, .6), (8, 2, 2, 4, 8, 1.4), (55, 0, 80, 85, 85, .5), (35, 50, 52, 52, 50, .8)
 FR = track([(0, RELAX), (2.55, RELAX), (3.0, POINT), (3.75, POINT), (4.15, RELAX), (4.4, RELAX), (4.7, OPEN), (5.1, RELAX), (5.75, RELAX), (6.0, OPEN), (6.5, OPEN), (6.9, POINT), (7.6, POINT), (8.1, RELAX), (8.6, RELAX), (8.9, OPEN), (10.0, OPEN), (10.4, RELAX), (10.6, RELAX), (10.95, POINT), (11.9, POINT), (12.4, RELAX), (END, RELAX)])
-HEAD = track([(0, (0, 14, 0)), (1.25, (0, 14, 0)), (1.8, (30, -8, 0)), (2.5, (32, -9, 3)), (3.0, (30, -6, -3)), (3.6, (32, -8, 2)), (4.2, (30, -6, 0)), (4.55, (18, 0, 0)), (4.8, (18, 0, 0)), (5.2, (34, -8, 0)), (5.65, (18, 0, 0)), (6.0, (17, -4, 0)), (6.6, (16, 0, 4)), (7.0, (20, 0, -3)), (7.3, (15, 0, 3)), (7.7, (18, 0, 0)), (8.2, (18, 2, 7)), (8.7, (18, 2, 7)), (9.2, (17, 0, -4)), (9.8, (19, 1, 4)), (10.4, (18, 0, 0)), (11.0, (24, -5, 0)), (11.6, (18, 2, 5)), (12.4, (16, 3, 0)), (SIPT, (0, 14, 0)), (END, (0, 14, 0))])      # turn, nod up, tilt
+HEAD = track([(0, (0, SIPN, 0)), (1.25, (0, SIPN, 0)), (1.8, (30, -8, 0)), (2.5, (32, -9, 3)), (3.0, (30, -6, -3)), (3.6, (32, -8, 2)), (4.2, (30, -6, 0)), (4.55, (18, 0, 0)), (4.8, (18, 0, 0)), (5.2, (34, -8, 0)), (5.65, (18, 0, 0)), (6.0, (17, -4, 0)), (6.6, (16, 0, 4)), (7.0, (20, 0, -3)), (7.3, (15, 0, 3)), (7.7, (18, 0, 0)), (8.2, (18, 2, 7)), (8.7, (18, 2, 7)), (9.2, (17, 0, -4)), (9.8, (19, 1, 4)), (10.4, (18, 0, 0)), (11.0, (24, -5, 0)), (11.6, (18, 2, 5)), (12.4, (16, 3, 0)), (SIPT, (0, SIPN, 0)), (END, (0, SIPN, 0))])      # turn, nod up, tilt
 SPINE = track([(0, 3), (1.25, 3), (1.9, 0), (5.8, 0), (6.1, -5), (7.7, -4), (8.2, -2), (12.4, -1), (SIPT, 3), (END, 3)])
 CAMK = track([(0, ((1.3, -3.05, .52), (-1.3, -.7, .6))), (.25, ((1.26, -3.03, .52), (-1.2, -.7, .6))), (1.3, ((.82, -2.6, .47), (.13, -.86, .38))), (END, ((.5, -2.2, .43), (.15, -.86, .39)))])
 BLINK = (1.5, 3.4, 4.5, 5.45, 7.9, 9.9, 11.8)
