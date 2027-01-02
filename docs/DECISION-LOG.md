@@ -27,6 +27,11 @@ This is the index for significant approved design and technical decisions. Detai
 - **The agent's, provisional:** every name, number and detail as built; the pictures; which robots hold which.
 - **Status:** implemented in build `2027-01-02h`; to main on the owner's "Yes, put it live". `CARD-REDESIGN.md` §6.18.
 
+### 2027-01-02 — PROMO, the Beginner champion, and the Beginner tournament, by interview
+- **Decided:** the champion is PROMO ("it"), a bored, sold-out, store-brand little humanoid robot that plays for three random sponsors, a new one every two rounds, their logos on its chest before the fight; beaten, it wakes up and wants to go again; the prize is a sponsor deal (a free reputation level and its GEAR) and a pack from every company; afterwards it stands outside the Card Shop. The tournament: TOASTY, BLAZE, PROMO; lose and start over; the arena's lamps are projectors that turn it into an asteroid, a beach at dusk and a stadium, between matches, a look only. Winning it opens the Expert, too hard without the clean cards.
+- **Context:** stage S2 of the quest line (`QUEST-LINE.md` §4).
+- **Status:** Designed in part; nothing drawn or built. Every answer and what was passed over: `FACILITY-CIRCUIT.md` §0.
+
 ### 2027-01-02 — BLAZE, by interview
 - **Decided:** BLAZE is an overheating gaming PC with a flame face who burns rubber; he was the Crystal's favorite before you, told only by an old poster; he does laps in the arena (first: parks at THE BOARD; replaced the same day); he fights only from the Beginner tournament on, with ELECTRO SKINK, EMBER HOOD and THERMITE BURROWER, burning his own cards for early damage until he runs out; beaten, he overheats, reboots calm and hands you his own card (burn your whole hand, one attack harder for each); after it a rival who respects you. His two changed lines approved.
 - **Context:** stage S2 of the quest line (`QUEST-LINE.md` §4), the Beginner tournament.

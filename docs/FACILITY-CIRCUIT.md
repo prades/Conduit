@@ -127,6 +127,10 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
   - **Three matches: TOASTY, BLAZE, PROMO.** TOASTY is "same but stronger": the same TOASTY, the same way of playing, a higher level, three followers (passed over: a robot you already beat; a brand new cube; TOASTY with real cards hidden under the cheap ones; TOASTY trained for revenge).
   - **Lose a match and you start over**, from match 1 (passed over: try that match again; one second chance).
   - **Where, in the owner's words:** "It will take place in the arena, and it turns into a floating asteroid, a beach at dusk, and a stadium with well maintained turf and unrelated markings for other sport's boundaries lines, the lamps in the arena are night quality projectors". *The agent's reading:* three places the arena turns into, shown by its own lamps, which are projectors of high quality ("night quality" read as dictation for "high quality"). (Passed over: the agent's big show, spread out over rooms, quick from THE BOARD.)
+    - **Which match where:** TOASTY on the **asteroid**, BLAZE on the **beach** (he is a dune buggy), PROMO in the **stadium**, sponsor boards all round the field (passed over: the final on the asteroid; shuffled every night).
+    - **It changes between matches**, you standing there: the lamps flare, the old place breaks into light and the new one draws itself in around you (passed over: in the middle of a fight; PROMO's final through all three).
+    - **Only a look:** the same rules everywhere (passed over: one small rule each; a twist in the final only).
+  - **Open:** PROMO's level, which followers go with which company, its looks (three drafts next, the owner: "NEXT: draw PROMO"); TOASTY's squad and level here; when a tournament comes round again and what a second win pays; BLAZE's numbers (above).
   - **Followers are healed in full after every battle** (the owner, 2026-12-26), so between matches too.
   - **The Expert opens as you win it, and is too hard:** you need the old clean cards, which only turn up downstairs (passed over: new wins on THE BOARD, the league first, decide later).
 
