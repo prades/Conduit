@@ -167,7 +167,7 @@ function toPick(G, rnd) {
     });
     check('then on to the next Carrier: the Crystal\'s line, the hint and quest box to the Ice Carrier in the Experiment Lab; Toasty\'s box gone and it free to stroll; saved at the beat, both followers in the save', () => {
         same(e1.lines.join(' | '), '', 'no line (the Crystal\'s line 3 cut, the owner, 2026-12-12: the quest box points the way)'); same(L.next, undefined, 'the cut line is gone from the code'); same(JSON.stringify([e1.beat, e1.hint, e1.gift, e1.held, e1.save, e1.nsaved]), '["next","GO TO THE MAIN HALLWAY · WALK UP TO THE ICE CARRIER",null,false,"next",2]', 'the beat, the hint, the box, the robot, the save');
-        same(e1.obj, 'ct:next / GO TO THE MAIN HALLWAY. FIND THE ICE CARRIER. / WALK UP TO IT. THEN TAP ITS WORDS.', 'the quest box');
+        same(e1.obj, 'ct:next / GO TO THE MAIN HALLWAY. FIND THE ICE CARRIER, THE ICE ROBOT. / WALK UP TO IT. THEN TAP ITS WORDS.', 'the quest box');
     });
 
     group('BATTLE 2 · THE ICE CARRIER: EGGS, 2 AGAINST 2, ONE EVOLVED MID-FIGHT BY AN ENERGY CARD (the owner: "It spends an energy card")');

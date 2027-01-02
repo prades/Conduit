@@ -261,6 +261,7 @@ function cardUltWalls() {
 }
 // the battle is over (js/cardbattle.js cardBattleEnd, cardBattleReset): its fields close, its holds let go, its shields, copies and walls go
 function cardUltEnd() {
+    if (typeof teamworkEnd === "function") teamworkEnd();   // (whoever ELSEWHERE sent away, back: js/teamwork.js)
     const f0 = typeof frame !== "undefined" ? frame : 0;
     if (typeof followers !== "undefined") for (const m of followers.concat(_cb.foes || [])) if (m) m._cbHoldSafe = 0;   // (SAFE AFTER RELEASE: for this battle only)
     if (typeof elementEffects !== "undefined") for (const e of elementEffects) { if (!e._cbUlt) continue; const win = e._cbUlt === "win"; e._cbUlt = null; e._cbLive = 0; e.life = Math.min(e.life, win ? 24 : 1); }

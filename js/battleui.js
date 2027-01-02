@@ -174,6 +174,7 @@ function uniHeadBar(V, a) {
     ctx.save(); ctx.globalAlpha = 1; ctx.lineJoin = "round"; bar(x0, w); ctx.fillStyle = "rgba(4,9,22,0.72)"; ctx.fill(); if (c > f) { bar(x0, w * c); ctx.fillStyle = "#ffe6dc"; ctx.fill(); } if (f > 0) { bar(x0, w * f); ctx.fillStyle = "#ff5a48"; ctx.fill(); }
     { const g = f > 0 && typeof attackGuessOn === "function" ? attackGuessOn(a) : 0; if (g > 0) { const p = Math.min(w * f, Math.max(3 * k, w * g / mx)); bar(x0 + w * f - p, p); ctx.globalAlpha = 0.95 * attackGuessBlink(); ctx.fillStyle = "#fff6d8"; ctx.fill(); ctx.globalAlpha = 1; } }   // (what your attacks would take)
     bar(x0, w); ctx.lineWidth = 1.5 * k; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.stroke(); ctx.restore();
+    { const g = f > 0 && typeof attackGuessOn === "function" ? attackGuessOn(a) : 0; if (g > 0) { const t = g >= (a.health || 0) ? "KO" : "\u2212" + attackGuessShown(a, g); ctx.save(); ctx.font = "italic 900 " + Math.round(17 * k) + "px " + ((typeof getComputedStyle === "function" && getComputedStyle(document.body).getPropertyValue("--gl-ff").trim()) || "system-ui, sans-serif"); ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.lineWidth = 4 * k; ctx.strokeStyle = "#060b18"; ctx.strokeText(t, x0 + w + 6 * k, y0 + hh / 2); ctx.fillStyle = "#ffe27a"; ctx.fillText(t, x0 + w + 6 * k, y0 + hh / 2); ctx.restore(); } }   // (the same as a number beside it: the owner, 2027-01-02, "Show damage numbers"; js/attackguess.js)
     const st = typeof comboHot === "function" ? comboHot().foes.get(a) : null, M = st ? _fxPin(st) : null; if (!M) return;   // (A COMBO THERE IS TO MAKE, js/combos.js: the status one of yours can finish, beating beside its bar)
     const b = comboBeat(), r = (8.5 + 2 * b) * k, cx = x0 - 13 * k, cy = y0 + hh / 2, ic = M[2] ? _cbPinIcon(M[2]) : null; ctx.save(); ctx.globalAlpha = 0.35 + 0.35 * b; _cbHexPath(cx, cy, r * (1.25 + 0.3 * b)); ctx.fillStyle = M[1]; ctx.fill(); ctx.globalAlpha = 1;
     _cbHexPath(cx, cy, r * 1.14); ctx.fillStyle = "rgba(4,9,22,0.9)"; ctx.fill(); _cbHexPath(cx, cy, r); ctx.fillStyle = M[1]; ctx.fill(); if (ic) ctx.drawImage(ic, cx - r * 0.72, cy - r * 0.72, r * 1.44, r * 1.44); ctx.restore();
@@ -488,7 +489,7 @@ function uniHandPlace(el, S, B) {   // B: { x0, x1, W, H, sc, D, peek }: the car
     const rowsS = Math.max(0.5, Math.min(B.sc, tall / (F.h * (1 + sink * V.back)), fit(B.x1 - B.x0, Math.max(front.length, 5)))), rowsTop = foot - F.h * rowsS * (1 + sink * V.back);
     const ks = Math.min(V.stack, B.sc * 0.6), sw = F.w * ks, x1 = side ? B.x1 - sw - V.gap : B.x1, av = x1 - B.x0, fs = side ? Math.max(0.5, Math.min(B.sc, fit(av, Math.max(front.length, 5)))) : rowsS;
     const put = (c, i, x, ft, s, z) => { const low = !!B.D && !_cfKeep(c, B.D), up = !low && !!_cf.up && c._cfKey === _cf.up, k = up ? Math.max(s, B.sc) * F.up : s, mx = up ? Math.max(F.w * k / 2 + 8, Math.min(x, B.W - F.w * k / 2 - 8)) : x, f = low ? B.H - B.peek + F.h * k : up ? B.H - F.raise : ft;
-        c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(f - F.h) + "px) scale(" + k.toFixed(3) + ")"; c.style.zIndex = String(up ? 60 : z + i); c.classList.toggle("cf-up", up); c._unMx = mx; };
+        c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(f - F.h) + "px) scale(" + k.toFixed(3) + ")"; c.style.zIndex = String(up ? 60 : z + i); c.classList.toggle("cf-up", up); c._unMx = mx; c._unK = k; };
     const row = (L, s, ft, z) => { const w = F.w * s, n = L.length, st = n > 1 ? Math.min(w + 8, (av - w) / (n - 1)) : 0; L.forEach((c, i) => { c.classList.remove("cf-stk"); put(c, i, B.x0 + w / 2 + i * st, ft, s, z); }); };
     if (side) { const n = rest.length, h = F.h * ks, st = n > 1 ? Math.max(0, Math.min(V.step, (Math.min(B.H * V.room, cap - V.top) - h) / (n - 1))) : 0; row(front, fs, foot, 20); rest.forEach((c, i) => { c.classList.add("cf-stk"); put(c, i, B.x1 - sw / 2, foot - (n - 1 - i) * st, ks, 30); });
         _uniViewTag(el, "stk", !B.D, B.x1 - sw, foot - h - (n - 1) * st - V.top, sw, (rest === S.deck ? "YOUR DECK " : "ITS CARDS ") + n, rest === S.deck ? "Open your deck's cards" : "Open its own cards"); }
@@ -809,6 +810,7 @@ function _uniActsClick(ev) {
     if (!uniformOn()) return; const t = ev.target && ev.target.closest ? ev.target.closest("#cbRun, #cbEnd") : null; if (!t) return;
     if (t._uniGo) { t._uniGo = false; return; }   // (its pop-out's yes: through, as the button always went)
     if (t.id === "cbEnd" && typeof cardSetupYours === "function" && cardSetupYours()) return;   // (SETUP: DONE asks nothing)
+    if (t.id === "cbEnd" && typeof cardBattleEndEmpty === "function" && cardBattleEndEmpty()) return;   // (nothing ordered at all: it cannot end, and the banner says what to do first; asked ARE YOU SURE and then refused until 2027-01-02)
     if (t.id === "cbEnd" && !uniMovesLeft().length) return;   // (every move made: END TURN goes straight through)
     ev.preventDefault(); ev.stopPropagation(); uniAsk(t);
 }
@@ -861,6 +863,7 @@ function uniSync() {
     try { _uniGuess(); } catch (e) { /* what your attacks would take off them */ }
     try { _uniOrder(); } catch (e) { /* the round's order */ }
     try { _uniCombo(); } catch (e) { /* the combos there are to make */ }
+    try { if (typeof teamworkSeen === "function") teamworkSeen(); } catch (e) { /* a company's cards together (js/teamworkseen.js) */ }
     try { if (typeof elSeenSync === "function") elSeenSync(); } catch (e) { /* how each element earns (js/elementseen.js) */ }
     try { if (typeof cardFillSync === "function") cardFillSync(); } catch (e) { /* a card that grows, its picture filling (js/cardfill.js) */ }
     try { if (typeof energyPaySync === "function") energyPaySync(); } catch (e) { /* energy earned, seen coming in (js/energypay.js) */ }

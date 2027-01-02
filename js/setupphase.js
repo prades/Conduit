@@ -40,7 +40,16 @@ function cardSetupMine(also) {   // the cards of yours that could be played in i
 }
 function cardSetupBegin() {   // a round begins, both hands dealt (js/cardbattle.js _cbYourTurn): true while SETUP holds the planning back
     _cb.setup = null; if (!cardSetupOn()) return false; _cb.foePlan = new Map(); if (typeof circuitSetupDraw === "function") circuitSetupDraw();
+    _cb.setupShort = _cbSetupShort();
     const first = cardSetupFirst(); _cb.setup = { round: _cb.round, first, next: first, passed: { you: false, foe: false }, n: { you: 0, foe: 0 }, on: null, card: null, by: null }; return !_cbSetupNext(true);
+}
+// SETUP PASSED YOU BY, AND WHY (the novice's play test, 2027-01-02, docs/HOTFIX-SCHEDULE.md: his only card said ONLY IN SETUP, BEFORE YOU PLAN, two rounds running, and no SETUP had come; it took him till the
+// third to guess that it wanted energy): a card of SETUP's own that you could not pay for as the round began, by its energy; in the planning the card says it needed that. The words the agent's, PROVISIONAL.
+function _cbSetupShort() {
+    const S0 = _cb.setup, T0 = _cb.turn, out = new Map(); _cb.setup = Object.assign({}, S0, { on: "you" }); _cb.turn = { who: "you", t0: _cbF() };
+    try { const sq = _cbSquad().filter(f => f && _cbAlive(f)); for (const id of new Set(_cb.tc.hand)) { const C = CARD_CHANCE[id]; if (!C || !cardSetupCard(C)) continue;
+        const why = C.team ? [_cbTeamWhy(id)] : sq.map(f => { const c = cardBattleCards(f).find(q => q.kind === "chance" && q.id === id && q.hand); return c && !c.ready ? c.why : ""; }), m = why.length && why.every(w => /^NEEDS \d+ ENERGY/.test(w || "")) ? /^NEEDS (\d+) ENERGY/.exec(why[0]) : null; if (m) out.set(id, +m[1]); }
+    } catch (e) { out.clear(); } finally { _cb.setup = S0; _cb.turn = T0; } return out;
 }
 function _cbSetupNext(quiet) {   // the next side with something to play; true when both have stopped, and the planning begins (quiet: the caller begins it)
     const S = _cb.setup; if (!S) return true;
@@ -70,7 +79,7 @@ function cardSetupRefuse(f, kind, id) {   // (js/cardbattle.js cardBattlePlay) a
 }
 function cardSetupLight(cards) {   // (js/cardbattle.js cardBattleCards) which of a follower's cards are lit
     if (!cardSetupOn()) return; const yours = cardSetupYours() || !!(_cb.setup && _cb.setup.on === "you");
-    for (const c of cards) { if (c.queued || c.placed) continue; const s = c.kind === "chance" && c.hand && cardSetupCard(CARD_CHANCE[c.id]), also = (c.kind === "chance" || c.kind === "team") && c.hand && cardSetupAlso(c.id), w = yours ? (s || also ? "" : "AFTER SETUP") : s ? "ONLY IN SETUP, BEFORE YOU PLAN" : "";   /* (also: in SETUP or in the planning, above) */ if (w) { c.ready = false; c.why = c.st = w; if (yours) c.setupHide = true; } }   // (setupHide: tucked away while it is your go in SETUP, below)
+    for (const c of cards) { if (c.queued || c.placed) continue; const s = c.kind === "chance" && c.hand && cardSetupCard(CARD_CHANCE[c.id]), also = (c.kind === "chance" || c.kind === "team") && c.hand && cardSetupAlso(c.id), w = yours ? (s || also ? "" : "AFTER SETUP") : s ? "ONLY IN SETUP, BEFORE YOU PLAN" + (_cb.setupShort && _cb.setupShort.get(c.id) > 0 ? " \u00b7 IT NEEDED " + _cb.setupShort.get(c.id) + " ENERGY" : "") : "";   /* (also: in SETUP or in the planning, above) */ if (w) { c.ready = false; c.why = c.st = w; if (yours) c.setupHide = true; } }   // (setupHide: tucked away while it is your go in SETUP, below)
 }
 // IN YOUR GO OF SETUP THE OTHER CARDS ARE TUCKED AWAY (the owner, 2027-01-01, of SETUP as it was: "it's just confusing i get locked into just using the tactics and team cards and I can't select attacks";
 // asked what should be done: "1", picking an attack should not be a dead end; then "Attacks invisible", by question box "Hide attacks during SETUP"; then, of them gone altogether: "On the set up,

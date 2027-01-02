@@ -70,7 +70,7 @@ function evolveRoomOpen(f) {
     _erBuild();
     let room = null;
     try { room = VIEW3D.view.evolveRoom(EVOROOM.cv); } catch (e) { EVOROOM.err = String((e && e.message) || e); _erRemove(); return false; }
-    Object.assign(EVOROOM, { on: true, f, room, role: null, at: 0, aim: 0, sel: -1, sig: "", frames: 0, last: 0, drag: null, err: null, tagSig: [], wrapSig: "" });
+    Object.assign(EVOROOM, { on: true, f, room, role: null, at: 0, aim: 0, sel: -1, sig: "", frames: 0, last: 0, drag: null, sure: null, err: null, tagSig: [], wrapSig: "" });
     document.body.classList.add("evoRoom");
     window.addEventListener("keydown", _erKey, true);
     _erSetRole(role);
@@ -198,7 +198,11 @@ function _erBuild() {
     E.ult = _erEl("div", "er-ult"); E.col.appendChild(E.ult);
     E.acc = _erEl("button", "er-acc"); E.acc.type = "button"; root.appendChild(E.acc);
     E.back.addEventListener("click", () => evolveRoomClose());
-    E.acc.addEventListener("click", () => evolveRoomAccept());
+    // TWO TAPS (2027-01-02, the novice's play test: the wheel had turned one further under his finger, and one tap on a thing that CAN'T BE UNDONE took the wrong form): the first asks, naming the
+    // form; the second takes it. Another form under the pointer asks again (_erPane writes the button anew). The agent's, PROVISIONAL.
+    E.acc.addEventListener("click", () => { const R = EVOROOM, p = R.places[_erIdx(R.at)]; if (!p || !p.d || !p.lit) return; const k = p.d.id + ":" + R.role;
+        if (R.sure !== k) { R.sure = k; const b = E.acc.querySelector("b"); if (b) b.textContent = "TAP AGAIN \u00b7 " + String(p.d.name).toUpperCase(); return; }
+        evolveRoomAccept(); });
     E.cls.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-role]"); if (b) evolveRoomClass(b.getAttribute("data-role")); });
     E.tags.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-k]"); if (b) evolveRoomGo(+b.getAttribute("data-k")); });
     root.addEventListener("pointerdown", _erDown); root.addEventListener("pointermove", _erMove); root.addEventListener("pointerup", _erUp); root.addEventListener("pointercancel", _erUp);
@@ -404,6 +408,7 @@ function _erPane() {
         + '<div class="er-stats">' + _erRows(g).map(r => '<div class="er-st"><span>' + r[0] + '</span><i><b style="width:' + Math.round(Math.max(0.03, Math.min(1, r[1])) * 100) + '%"></b></i><em>' + _erTx(r[2]) + '</em></div>').join("") + '</div>'
         ;
     _erUltBox(A.ult, p.d.id);
+    R.sure = null;
     const turns = R.role !== _erRoleOf(f), cost = p.gift ? "THE CRYSTAL'S " + energyLabel(p.el) + " CARD" : "GIVES UP 1 " + energyLabel(p.el) + " ENERGY CARD";
     if (p.lit) { E.acc.className = "er-acc"; E.acc.disabled = false; E.acc.innerHTML = "<b>" + (typeof iconSVG === "function" ? iconSVG("up", "#4dffa6", 26) : "") + "ACCEPT \u00b7 EVOLVE</b><small>" + (turns ? "BECOMES A " + _erTx(lab(R.role)) + " \u00b7 " : "") + _erTx(cost) + " \u00b7 CAN'T BE UNDONE</small>"; E.acc.setAttribute("aria-label", "ACCEPT: EVOLVE INTO THE " + String(p.d.name).toUpperCase() + (turns ? ", A " + lab(R.role) : "") + " · " + cost + " · CAN'T BE UNDONE"); }
     else { E.acc.className = "er-acc dim lock"; E.acc.disabled = true; E.acc.innerHTML = "<b>" + _erLock(20) + " LOCKED</b><small>" + _erTx(p.why || "") + "</small>"; E.acc.setAttribute("aria-label", "LOCKED: " + (p.why || "")); }

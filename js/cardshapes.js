@@ -113,7 +113,7 @@ function cardShapeFor(f, kind, id, aim) {
     if (aimK === "foe" && !E) return bad("NO TARGET");
     if (aimK === "tile" && !T) return bad("NO HEX");
     const q = E ? _csSq(E) : null;
-    if (aimK === "foe" && E && typeof rockHid === "function" && rockHid(E)) return bad("JUST A ROCK \u00b7 NOT A TARGET");   // (AMBERLASH hidden, either side's: js/rockmoves.js)
+    if (aimK === "foe" && E && typeof rockHid === "function" && rockHid(E)) return bad(rockHidSay(E) + " \u00b7 NOT A TARGET");   // (AMBERLASH hidden, either side's: js/rockmoves.js)
     if (def.ult && def.reach && (q || T) && !(E && typeof cardBattlePassCast === "function" && cardBattlePassCast(f, E))) { const P = q || T; if (Math.hypot(P[0] - A[0], P[1] - A[1]) > V(def.reach) + 0.05) return bad("OUT OF ITS REACH"); if (!_csSees(A[0], A[1], P[0], P[1])) return bad("IT CANNOT SEE THERE"); }   // (PASSING BY, 2026-12-20: a single-target Ultimate at one that passed it, from afar: no reach here, judged on its way, js/cardbattle.js _cbPassing)   // (an Ultimate goes off from where it stands: no walk first, §11.17)
     if (def.noBoss && E && (E.bossName || E.bossId || E.isBoss)) return bad("NOT A BOSS");
     if (def.kind === "one" && def.lasts === "sta" && E && typeof cardUltHoldOk === "function" && !cardUltHoldOk(E)) return bad("JUST LET GO · SAFE FOR NOW");   // (CONSUME: SAFE AFTER RELEASE, js/cardults.js)

@@ -109,8 +109,11 @@ function uiButton(r, label, col, on, size, sub, dim) {
 function uiBackdrop(a) { ctx.fillStyle = "rgba(2,4,12," + (a || 0.7) + ")"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
 // Where a panel may start: just under the HUD plates (they are page elements over the canvas, so a panel drawn beneath them would be cut off).
 function uiTopSafe() {
-    try { const h = document.getElementById("topHud"); if (h) { const r = h.getBoundingClientRect(); if (r.height > 0 && isFinite(r.bottom)) return Math.round(r.bottom + 10); } } catch (e) {}
-    return 8;
+    let b = -2;
+    try { const h = document.getElementById("topHud"); if (h) { const r = h.getBoundingClientRect(); if (r.height > 0 && isFinite(r.bottom)) b = r.bottom; } } catch (e) {}
+    // (THE TOP STRIP, #zoneLine, stands apart from #topHud in the corners layout, which measures 12 px tall without it: the PACK's title and its CLOSE lay under the strip till 2027-01-02, the novice's play test)
+    try { const z = document.body.classList.contains("corners") && document.getElementById("zoneLine"); if (z) { const r = z.getBoundingClientRect(); if (r.height > 0 && isFinite(r.bottom) && r.top < 40 && r.bottom < 140) b = Math.max(b, r.bottom); } } catch (e) {}
+    return Math.round(b + 10);
 }
 // Where a panel must end: just above the bottom dock (tablet/desktop) or the bottom edge (phone).
 // (the dock's top while it is a bar along the bottom; the corners layout's dock is a vertical bar at the left since build 2026-11-11w, not under anything: the bottom edge then. Since build 2026-11-12g

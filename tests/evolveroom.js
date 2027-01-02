@@ -94,7 +94,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     out.reopen = evolveRoomOpen(f); fill(); evolveRoomGo(ice); settle(); evolveRoomClass('sniper'); fill();
     out.esc = (function () { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return evolveRoomShown(); })();
     evolveRoomOpen(f); fill(); evolveRoomGo(ice); settle(); evolveRoomClass('sniper'); fill(); out.preAcc = info();
-    Q('#evoRoom .er-acc').click(); out.acc = { on: evolveRoomShown(), root: !!Q('#evoRoom'), evolved: f.evolved || null, role: f.role, el: f.element, ice: energyCount('ice'), fire: energyCount('fire') };
+    Q('#evoRoom .er-acc').click(); out.ask = [evolveRoomShown(), f.evolved || null, Q('#evoRoom .er-acc b').textContent].join(); Q('#evoRoom .er-acc').click(); out.acc = { on: evolveRoomShown(), root: !!Q('#evoRoom'), evolved: f.evolved || null, role: f.role, el: f.element, ice: energyCount('ice'), fire: energyCount('fire') };
     out.after = evolveRoomOpen(f);
   } catch (e) { out.threw = String(e && e.stack || e).slice(0, 900); }
   out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__er'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
@@ -237,7 +237,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
             same(P.worldAgain, 1, 'the world drawn'); same(P.reopen, true, 'it opens again'); same(P.esc, false, 'Escape');
         });
         check('ACCEPT as a MAGE on ICE: the room shut, the Brawler a RIMESTAR, a Mage, ICE, its card given up; an evolved one opens no room', () => {
-            same(P.preAcc.shown, 'rimestar', 'the form'); const a = P.acc; same(a.on, false, 'shut'); same(a.root, false, 'its page gone'); same(a.evolved, 'rimestar', 'evolved'); same(a.role, 'sniper', 'a Mage'); same(a.el, 'ice', 'ICE'); same(a.ice, 0, 'the card gone'); same(a.fire, 2, 'the others kept');
+            same(P.preAcc.shown, 'rimestar', 'the form'); ok(/^true,,TAP AGAIN/.test(P.ask), 'the first tap asks: ' + P.ask); const a = P.acc; same(a.on, false, 'shut'); same(a.root, false, 'its page gone'); same(a.evolved, 'rimestar', 'evolved'); same(a.role, 'sniper', 'a Mage'); same(a.el, 'ice', 'ICE'); same(a.ice, 0, 'the card gone'); same(a.fire, 2, 'the others kept');
             same(P.after, false, 'no room for an evolved one');
         });
     }
