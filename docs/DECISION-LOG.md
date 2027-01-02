@@ -12,7 +12,9 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-### 2027-01-02 — NO REFUNDS: the man on his screen becomes a surfer raccoon, and the RE-FRESH cans are redrawn
+### 2027-01-02 — NO REFUNDS: his screen stays as it was; the redraws are dropped
+- **Outcome:** after the raccoon, the oasis figure and the alligator (below), the owner: "Just go back to what we had originally". **The machine, his advert and the opening stay the game's own (2026-12-28); every new character below is superseded.** No game file was changed. The redrawn sodas ("The sodas looks good") and METAL's new name, LOOSE CHANGE, are not in the game; whether they go in is the owner's call. Do not draw him a new character unless asked. What follows is history.
+- **Tried:** a surfer raccoon, and the RE-FRESH cans redrawn.
 - **The owner's words, in order:** "I'd like to polish the vending machine machine guy I like to make his character model look more polished, and his soda cans, and the opening experience for them needs to be popped more polish as well"; of a 3D man: "I don't like the shiny hair the cheeks or the button nose"; "let's give him like an old 90s early 2000 style cartoon look"; "How about a surfer with edgy sunglasses"; "Make it a raccoon"; "I need profile views instead looks camera angles from the side"; of the first 3D cans: "The cans looks good change the artwork on them to be more dynamic and polished".
 - **Decided:** the advert's character is a raccoon surfer in edgy sunglasses, in a 1990s / early 2000s cartoon look, seen from the side. It supersedes the 1980s fitness man (2026-12-28). The cans are real 3D renders.
 - **Proposed, waiting on the owner:** the three side pictures (CHEERS surfing, DRINKING, THIRSTY), the eleven cans' second artwork, and the livelier opening (not built). Everything is a draft: nothing in the game has changed.
