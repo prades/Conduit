@@ -17,6 +17,7 @@
 - The same day: **"What about viewing the enemy creatures roster so you should be able to see the enemy rivals icon and click it to reveal information about his followers and on the main screen battle screen it should show his instinct level and other stuff"**.
 - The same day: **"Try to find some new perspectives that would make it more engaged on the battlefield like zoomed in be a little bit behind the followers"**.
 - The same day, shown SIDE, BEHIND, SHOULDER and LOW and asked which, or something between two: **"3/4"**.
+- The same day: **"Make it to where whenever you pick up an attack that needs a target. It switches perspective to a top down."**, then at once: **"But gradually"**.
 
 ## 2. What that decides
 
@@ -80,12 +81,16 @@ Neither can be played. Nothing of the old phone layout is to be kept by default 
 - **The foot:** UNDO, FORFEIT, END TURN.
 - **Energy:** the game pays an attack from the hand and the bank by itself, so nothing has to be attached to play; the strip's head says how much is at hand.
 - **Hidden on the phone:** the old GUARD and STUN buttons.
-- **Verified:** `tests/phone.js` (19 checks, 11 of them this stage's); a real browser as an upright phone, by taps: an attack tapped, TAP AN ENEMY, the enemy tapped, the order given, a card held and read, an enemy tapped twice and its pop-out, END TURN, the round played and round 2 begun (`../design/phone/stage2/battle.js`, `battle-built.png`). `cardbattle` (404), `uniform` (66), `setupphase` (13) pass: the iPad's game is as it was. **Not verified:** on a real phone; a whole battle to its end by taps; SETUP by taps in a browser (held by a test).
+- **Verified:** `tests/phone.js` (20 checks, 12 of them this stage's); a real browser as an upright phone, by taps: an attack tapped, TAP AN ENEMY, the enemy tapped, the order given, a card held and read, an enemy tapped twice and its pop-out, END TURN, the round played and round 2 begun (`../design/phone/stage2/battle.js`, `battle-built.png`). `cardbattle` (404), `uniform` (66), `setupphase` (13) pass: the iPad's game is as it was. **Not verified:** on a real phone; a whole battle to its end by taps; SETUP by taps in a browser (held by a test).
 - **The agent's, PROVISIONAL:** every word, size and timing; a second tap for the pop-out; the question a lit attack asks.
 
 ### The way of looking at the field: THREE-QUARTER (2027-01-02; **Implemented** on the branch, only on the phone; the agent's reading of the owner's "3/4")
 
 Shown the four views below and asked which, the owner said **"3/4"**. Read as the three-quarter view (*the agent's reading: it could also have meant the third and fourth pictures, SHOULDER and LOW; asked*). **THREEQUARTER is the phone's view:** the camera behind your followers and 40° round to the side the game's own camera stands on, 26° down, a little nearer (1.05). Your followers stand low on one side, the enemy high on the other, the fight running up the screen on a slant; everyone is in view at the start in the two battles looked at (ICE CARRIER in the hallway, BRAK downstairs: `../design/phone/stage2/views/threequarter.png`). First tried at 45° and 1.4: the enemy was cut off at the screen's edge. Every number is the agent's, PROVISIONAL. A stage's furniture on the near side (a wall's end, a pipe) lies in the low part of the picture, partly behind the cards.
+
+### Picking a target is from above, gradually (2027-01-02; **Implemented** on the branch, only on the phone)
+
+The owner: "whenever you pick up an attack that needs a target. It switches perspective to a top down."; "But gradually". While a card waits for its target in your turn (an attack for its enemy or its hex; MOVE for its hex too, *the agent's addition: the same kind of pick*), the camera tilts up over the field to nearly straight down (74°; the agent's) and the field's part is taken at its plain size, so the whole fight and its hexes are in view. It eases there and back by the clock (about a quarter of a second's pace, `PHONE_BATTLE.aimView`), a little each frame, never in a cut; it tilts and does not turn. Once the target is tapped, or the pick is dropped, it eases back to the three-quarter view. `../design/phone/stage2/views/pick-from-above.png` (before, and with BASIC ATTACK waiting for its enemy). Verified: `tests/phone.js` (a small step each frame, 74° at the end, back to where it was, no turn, nothing off the phone); in a real browser with every frame drawn: 26° before, 74° while picking with everyone in view, the enemy tapped from above and the order given, 26° after. **Not verified:** how the pace feels on a real phone.
 
 ### The four views it was picked from (the drafts kept: `?phonecam=side`, `behind`, `shoulder`, `low`)
 
