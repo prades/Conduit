@@ -40,6 +40,7 @@ const CIRCUIT_TUTORIAL = {
     // THE CARRIERS' MATCHES (the owner, 2026-12-06 and 11; FACILITY-CIRCUIT.md §0): the beat it is fought in, the robot, its eggs (so many: "1v1", "2v2"), the beat its egg is given in; the round
     // the second one evolves an egg on is the agent's, PROVISIONAL. The robots and their areas: js/circuit.js CIRCUIT.robots.
     matches: { carrier: { robot: "carrier_fire", vs: 1, egg: "egg1", room: "THE MAIN HALLWAY" }, next: { robot: "carrier_ice", vs: 2, egg: "egg2", room: "THE MAIN HALLWAY", evolveRound: 2 } },
+    place: "ruins",   // WHERE BOTH ARE FOUGHT (the owner, 2027-01-02, of the ancient ruins on a cliff: "Make the tutorial battles happen in this setting"): view3d/arenaplaces.js, through js/battlestage.js battleStageLook
     classes: ["brawler", "sniper", "camper"],   // an egg's class, your choice (the owner: "Your choice")
     // EVERY WORD OF THE TUTORIAL FOR A FIVE-YEAR-OLD (the owner, 2026-12-29: "Rerun the tutorial with dummy mode on, make it to where a 5 y/o can read and understand with the commands on
     // screen"; the agent's reading: gone through again as somebody who knows nothing, every line and every command on screen rewritten). The rule kept to: short sentences, small words, one
@@ -430,6 +431,8 @@ function circuitTutorialDeckComing() { return circuitTutorialOn(); }   // (js/de
 // battle 2's round 3, the Crystal's dice lesson
 function circuitTutorialNoDice() { const L = _ct.lesson; return !!L && L.match === "carrier"; }
 function circuitTutorialQuiet(r) { if (!r || !circuitTutorialOn()) return false; const M = CIRCUIT_TUTORIAL.matches; return r.id === M.carrier.robot || r.id === M.next.robot; }
+function circuitTutorialPlace() { const A = typeof _ci !== "undefined" ? _ci.active : null; return A && circuitTutorialQuiet(A.r) ? CIRCUIT_TUTORIAL.place : null; }   // (the place a battle of the tutorial's is fought in, else null)
+function circuitTutorialPlaceNext() { return circuitTutorialOn() && ["open", "three", "evolve", "carrier", "egg1", "next"].indexOf(_ct.beat) >= 0 ? CIRCUIT_TUTORIAL.place : null; }   // (one is still to come)
 function circuitTutorialQuietAsk(r) { return _ctLX().beeps.ask || ""; }
 function _ctMatch(beat) { const M = CIRCUIT_TUTORIAL.matches; return beat === "carrier" ? M.carrier : beat === "next" ? M.next : null; }
 function _ctEggMatch(beat) { const M = CIRCUIT_TUTORIAL.matches; return beat === "egg1" ? M.carrier : beat === "egg2" ? M.next : null; }

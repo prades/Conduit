@@ -105,7 +105,7 @@ function battleStageLook(x, y) {
     const bowl = !!(F && room && (F.ramps || []).some(r => r.zone && r.zone.bowl && (r.rooms || []).includes(room)));   // (THE ARENA'S BOWL: its look on the stage, a rim of its rock round the field, 2026-12-13)
     const beach = typeof snareBeach === "function" && snareBeach();   // (SNARE's fight: the league's hologram beach, js/snare.js, view3d/beachstage.js; the owner, 2027-01-01: "SNARE's fight: full beach")
     const under = !beach && !!room && room.slice(0, 3) === "sd_";   // (THE UNDERGROUND'S BATTLE AREA, the owner, 2026-12-28: beside a channel, Side Quest at its side; its own rooms in the 3D view, js/facilitymap.js UNDER_STAGE_MAP)
-    const place = bowl && typeof tourneyScene === "function" ? tourneyScene() : null;   // (THE BEGINNER TOURNAMENT's match: the place the arena has turned into, js/tournament.js, view3d/arenaplaces.js; flat: no ring steps, nothing of the arena's round the field)
+    const place = !under && !beach && typeof circuitTutorialPlace === "function" && circuitTutorialPlace() || (bowl && typeof tourneyScene === "function" ? tourneyScene() : null);   // (THE BEGINNER TOURNAMENT's match: the place the arena has turned into, js/tournament.js, view3d/arenaplaces.js; flat: no ring steps, nothing of the arena's round the field. THE TUTORIAL's two battles: the ruins on the cliff, js/circuittutorial.js; the owner, 2027-01-02)
     return { key: [room, kind, st.fa, st.fb, colour || "", bowl ? "bowl" : ""].join("|") + (under ? "|under" : beach ? "|beach" : "") + (place ? "|" + place : ""), room, place, area: ar ? ar.id : null, label: label || null, kind, fa: st.fa, fb: st.fb, colour: under ? BATTLE_STAGE.under : beach ? BATTLE_STAGE.sand : colour, bowl, under, beach };
 }
 
@@ -196,7 +196,7 @@ function battleStageEnter() {
     if (!_cb.lay) { battleStageLeave(true); return false; }
     if (typeof _cbSnap === "function") _cbSnap();
     _bs.furn = battleStageFurniture(look, Math.atan2(_cb.lay.uy, _cb.lay.ux));   // (the furniture once the line is laid out: none at its two ends, where a robot stands behind its forms)
-    if ((look.under || look.beach) && _cb.lay.dir === undefined) _cb.lay.dir = Math.atan2(_cb.lay.ux, -_cb.lay.uy);   // (the camera's side settled, not left to the nearer turn of the map as you had it: the channel is ahead in every battle there)
+    if ((look.under || look.beach || look.place) && _cb.lay.dir === undefined) _cb.lay.dir = Math.atan2(_cb.lay.ux, -_cb.lay.uy);   // (the camera's side settled, not left to the nearer turn of the map as you had it: the channel is ahead in every battle there)
     _bs.away = typeof _cbCamDir === "function" ? _cbCamDir(_cb.lay) + Math.PI : 0;   // (the way the camera looks as it opens: THE UNDERGROUND'S channel is laid on that side)
     _bs.flash = 1;
     return true;
@@ -217,6 +217,11 @@ function battleStageSaveAt() { return _bs.back ? [_bs.back.x, _bs.back.y] : null
 // the flash's strength, 0 to 1, and its step (js/cardbattle.js cardBattleTick, _cbDom)
 function battleStageFlash() { return _bs.flash; }
 function battleStageTick() { if (_bs.flash > 0) _bs.flash = Math.max(0, _bs.flash - 1 / BATTLE_STAGE.flashOut); }
+// THE PLACE THE NEXT BATTLE WILL BE FOUGHT IN, when it is known well ahead (the tutorial's ruins), for the view to make while the game loads, not as the battle starts: { id, away, cells, centre }, or null
+function battleStageNext() {
+    const id = !_bs.back && typeof circuitTutorialPlaceNext === "function" ? circuitTutorialPlaceNext() : null, H = id ? battleStageHexes() : null;
+    return H ? { id, away: (typeof _cbCamDir === "function" ? _cbCamDir({ ux: 1, uy: 0, dir: Math.PI / 2 }) : Math.PI / 2) + Math.PI, centre: H.centre, cells: H.cells } : null;   // (away: as battleStageEnter settles it in a place, the line-up along the field, yours to the west)
+}
 // FOR THE 3D VIEW (view3d/gamemap.js VIEW3D_GAME.stage; view3d/gameview.js): while a battle is on the stage, its look and its furniture (stamp: new each cut), else null
 function battleStageView() {
     if (!_bs.back || !_bs.look) return null; const H = battleStageHexes();

@@ -58591,7 +58591,7 @@ function battleStageLook(x, y) {
     const bowl = !!(F && room && (F.ramps || []).some(r => r.zone && r.zone.bowl && (r.rooms || []).includes(room)));
     const beach = typeof snareBeach === "function" && snareBeach();
     const under = !beach && !!room && room.slice(0, 3) === "sd_";
-    const place = bowl && typeof tourneyScene === "function" ? tourneyScene() : null;
+    const place = !under && !beach && typeof circuitTutorialPlace === "function" && circuitTutorialPlace() || (bowl && typeof tourneyScene === "function" ? tourneyScene() : null);
     return { key: [room, kind, st.fa, st.fb, colour || "", bowl ? "bowl" : ""].join("|") + (under ? "|under" : beach ? "|beach" : "") + (place ? "|" + place : ""), room, place, area: ar ? ar.id : null, label: label || null, kind, fa: st.fa, fb: st.fb, colour: under ? BATTLE_STAGE.under : beach ? BATTLE_STAGE.sand : colour, bowl, under, beach };
 }
 function battleStageFurniture(look, turn) {
@@ -58762,7 +58762,7 @@ function battleStageEnter() {
     if (typeof _cbSnap === "function")
         _cbSnap();
     _bs.furn = battleStageFurniture(look, Math.atan2(_cb.lay.uy, _cb.lay.ux));
-    if ((look.under || look.beach) && _cb.lay.dir === undefined)
+    if ((look.under || look.beach || look.place) && _cb.lay.dir === undefined)
         _cb.lay.dir = Math.atan2(_cb.lay.ux, -_cb.lay.uy);
     _bs.away = typeof _cbCamDir === "function" ? _cbCamDir(_cb.lay) + Math.PI : 0;
     _bs.flash = 1;
@@ -58798,6 +58798,10 @@ function battleStageSaveAt() { return _bs.back ? [_bs.back.x, _bs.back.y] : null
 function battleStageFlash() { return _bs.flash; }
 function battleStageTick() { if (_bs.flash > 0)
     _bs.flash = Math.max(0, _bs.flash - 1 / BATTLE_STAGE.flashOut); }
+function battleStageNext() {
+    const id = !_bs.back && typeof circuitTutorialPlaceNext === "function" ? circuitTutorialPlaceNext() : null, H = id ? battleStageHexes() : null;
+    return H ? { id, away: (typeof _cbCamDir === "function" ? _cbCamDir({ ux: 1, uy: 0, dir: Math.PI / 2 }) : Math.PI / 2) + Math.PI, centre: H.centre, cells: H.cells } : null;
+}
 function battleStageView() {
     if (!_bs.back || !_bs.look)
         return null;
@@ -86485,6 +86489,7 @@ const CIRCUIT_TUTORIAL = {
     ringEvery: 26, ringR: 1.5,
     col: "#19e6c1",
     matches: { carrier: { robot: "carrier_fire", vs: 1, egg: "egg1", room: "THE MAIN HALLWAY" }, next: { robot: "carrier_ice", vs: 2, egg: "egg2", room: "THE MAIN HALLWAY", evolveRound: 2 } },
+    place: "ruins",
     classes: ["brawler", "sniper", "camper"],
     lines: {
         open: ["Oh! A new face! Hello!",
@@ -86963,6 +86968,8 @@ function circuitTutorialDeckComing() { return circuitTutorialOn(); }
 function circuitTutorialNoDice() { const L = _ct.lesson; return !!L && L.match === "carrier"; }
 function circuitTutorialQuiet(r) { if (!r || !circuitTutorialOn())
     return false; const M = CIRCUIT_TUTORIAL.matches; return r.id === M.carrier.robot || r.id === M.next.robot; }
+function circuitTutorialPlace() { const A = typeof _ci !== "undefined" ? _ci.active : null; return A && circuitTutorialQuiet(A.r) ? CIRCUIT_TUTORIAL.place : null; }
+function circuitTutorialPlaceNext() { return circuitTutorialOn() && ["open", "three", "evolve", "carrier", "egg1", "next"].indexOf(_ct.beat) >= 0 ? CIRCUIT_TUTORIAL.place : null; }
 function circuitTutorialQuietAsk(r) { return _ctLX().beeps.ask || ""; }
 function _ctMatch(beat) { const M = CIRCUIT_TUTORIAL.matches; return beat === "carrier" ? M.carrier : beat === "next" ? M.next : null; }
 function _ctEggMatch(beat) { const M = CIRCUIT_TUTORIAL.matches; return beat === "egg1" ? M.carrier : beat === "egg2" ? M.next : null; }

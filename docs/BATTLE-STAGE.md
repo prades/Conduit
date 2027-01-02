@@ -115,3 +115,11 @@ Asked, in ADOBE's questions before its build (`GROUND-LINE.md` §3.5), what happ
 - **The light** turns to sunset with it, low, with long shadows (`view3d/gameview.js` `MOOD`), and back after.
 - **Two palms and two rocks** stand on hexes of the field and block (§0.L of `FACILITY-CIRCUIT.md`): the palms both on the far side, by the water; the rocks each the other's mirror image, so neither side has the better ground.
 - **Not measured on an iPad.** In a browser on this machine: 645 to 1,289 draws a frame.
+
+## 4f. The places: the tutorial in the ruins, the tournament's three (the owner, 2027-01-02)
+- **The owner**, shown the ancient ruins on a cliff: "RUINS: good", then "Make the tutorial battles happen in this setting". The agent read "this setting" as the ruins, the last thing shown.
+- **Implemented:** both battles of the Circuit's tutorial (TOASTY's and the Ice Carrier's) are fought in **the ruins** in place of the Main Hallway's tiles and furniture: `CIRCUIT_TUTORIAL.place`, `circuitTutorialPlace` (`js/circuittutorial.js`), read by `battleStageLook`. No other battle in the Main Hallway has them. Same field, same rules: a look only. Nothing in the game says why you are suddenly there (**open**: whether the Crystal should).
+- **Made ahead:** a place takes a moment to make, so the tutorial's is made while the game loads and not as the battle starts (`battleStageNext`; `placeMake`, `view3d/gameview.js`).
+- In a place the camera's side is settled, as in The Underground: you on the left (the cliff's side), the robot on the right.
+- **The tournament's three places** (asteroid, beach at dusk, barley) and the ruins for its rematches: drawn, approved, **not switched on** (`FACILITY-CIRCUIT.md` §0). All of them: `view3d/arenaplaces.js`.
+- **Tests:** `tests/battlestage.js` (the tutorial's two battles there, no other robot's), `tests/tournament.js` (each place made, nothing standing on the hexes, its triangles and drawings).

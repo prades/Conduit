@@ -31734,6 +31734,7 @@ const VIEW3D_GAME = (0, eval)(`({
   get holdemCam() { return typeof heCam === "function" ? heCam() : null; },   // THE HOLD'EM TABLE (js/holdem.js): the map camera zoomed into the casino table, cardBattleCam's shape, or null on the map as usual
   get holdem() { return typeof heViewState === "function" ? heViewState() : null; },   // THE HOLD'EM TABLE in the world: the shadow balls and the cards on the map table's felt (view3d/gameview.js holdemTick)
   get snare() { return typeof snareView === "function" ? snareView() : null; },   // SNARE (js/snare.js snareView; view3d/snarebot.js, view3d/beachstage.js)
+  get stageNext() { return typeof battleStageNext === "function" ? battleStageNext() : null; },   // (the place the next battle will be fought in, made ahead)
   get stage() { return typeof battleStageView === "function" ? battleStageView() : null; }, get stageWatch() { return typeof battleStageWatch === "function" ? battleStageWatch() : null; }, get stageRoom() { return typeof BATTLE_STAGE !== "undefined" ? BATTLE_STAGE.room : 'battle_stage'; },   // THE BATTLE STAGE (js/battlestage.js): its look and furniture while a battle is on it, or null
   solidOpen(id) { const F = typeof _fp !== "undefined" && _fp ? _fp.F : null; if (!F || !F.solids) return false; if (this._solF !== F) { this._solF = F; this._sol = new Map(F.solids.map(q => [q.id, q])); } const s = this._sol.get(id); return !!(s && s.open); },   // A SOLID TAKEN OFF ITS TILE (js/facilityplay.js facilitySolidSet): a flask that went off, till it comes back (view3d/gameview.js hazardSync)
   rubble(id) { const r = typeof _techRubble === "function" ? _techRubble(id) : null; return r ? { room: r.room, open: typeof techRubbleOpen === "function" && techRubbleOpen(r) } : null; },   // A RUBBLE PATCH (js/techabilities.js): its room, and whether it is drilled through (the Sewers' rubble in 3D: view3d/gameview.js)
@@ -56495,7 +56496,8 @@ function view3dBeach(T, o) {
 /* view3d/arenaplaces.js */
 const PLACES3D = { rim: 7.1, boards: 13.4 };
 function view3dPlace(T, id, o) {
-    const g = new T.Group(), PI = Math.PI, lin = h => new T.Color(h).convertSRGBToLinear(), U = { t: { value: 0 }, low: { value: new T.Vector3(0, 1, 0) } }, frac = x => x - Math.floor(x), hash = (x, y) => frac(Math.sin(x * 127.1 + y * 311.7) * 43758.5453), sm = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+    const g = new T.Group(), PI = Math.PI, kept = new Map(), lin = h => { let c = kept.get(h); if (!c)
+        kept.set(h, c = new T.Color(h).convertSRGBToLinear()); return c.clone(); }, U = { t: { value: 0 }, low: { value: new T.Vector3(0, 1, 0) } }, frac = x => x - Math.floor(x), hash = (x, y) => frac(Math.sin(x * 127.1 + y * 311.7) * 43758.5453), sm = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
     const canvas = (w, h) => { try {
         if (typeof document === 'undefined' || !document.createElement || !T.CanvasTexture)
@@ -56817,35 +56819,43 @@ function view3dPlace(T, id, o) {
     if (id === 'ruins') {
         const nx = -0.97, nz = -0.243, tx = nz, tz = -nx, EDGE = 5.35, edge = u => EDGE + 2.55 * Math.exp(-(u + 1.0) * (u + 1.0) / 4.2) + 0.35 * Math.sin(u * 0.9 + 1) * 0.5 + 0.42 * (noise(u * 1.3 + 20, 4) - 0.5) + 0.34 * (noise(u * 3.1, 9) - 0.5) + 0.14 * (noise(u * 7.3, 19) - 0.5), P2 = (d, u) => [nx * d + tx * u, nz * d + tz * u], stone = (k, lo, hi) => lin('#aaa18c').lerp(lin('#7f7a6c'), hash(k, 41)).lerp(lin('#8f9a6a'), 0.35 * sm(0.6, 1, hash(k, 43))).multiplyScalar(lo + (hi - lo) * hash(k, 47));
         const flags = (() => {
-            const S = 512, x = canvas(S, S);
+            const S = 512, H = 256, x = canvas(S, S);
             if (!x || !x.createImageData)
                 return null;
             const I = x.createImageData(S, S), D = I.data, n = 4, pt = [];
             for (let a = 0; a < n; a++)
                 for (let b = 0; b < n; b++)
                     pt.push([a + 0.18 + 0.64 * hash(a, b + 60), b + 0.18 + 0.64 * hash(b, a + 70), hash(a * 7 + b, 80)]);
-            const pn = (x, y, p) => { const i = Math.floor(x), j = Math.floor(y), w = a => ((a % p) + p) % p; let a = x - i, b = y - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); return (hash(w(i), w(j)) * (1 - a) + hash(w(i + 1), w(j)) * a) * (1 - b) + (hash(w(i), w(j + 1)) * (1 - a) + hash(w(i + 1), w(j + 1)) * a) * b; }, grain = (u, v) => pn(u * 40, v * 40, n * 40);
-            for (let j = 0; j < S; j++)
-                for (let i = 0; i < S; i++) {
-                    const u = i / S * n, v = j / S * n, iu = Math.floor(u), iv = Math.floor(v), wx = u + 0.16 * (pn(u * 2, v * 2, n * 2) - 0.5), wy = v + 0.16 * (pn(v * 2, u * 2, n * 2) - 0.5);
-                    let f1 = 9, f2 = 9, id1 = 0;
-                    for (let a = -2; a <= 2; a++)
-                        for (let b = -2; b <= 2; b++) {
-                            const ca = iu + a, cb = iv + b, q = pt[((ca % n) + n) % n * n + ((cb % n) + n) % n], dx = Math.floor(ca / n) * n + q[0] - wx, dy = Math.floor(cb / n) * n + q[1] - wy, d = Math.max(Math.abs(dx), Math.abs(dy)) * 0.6 + Math.hypot(dx, dy) * 0.5;
+            const tab = p => { const q = new Float32Array(p * p); for (let a = 0; a < p; a++)
+                for (let b = 0; b < p; b++)
+                    q[a * p + b] = hash(a, b); return (X, Y) => { let a = Math.floor(X), b = Math.floor(Y), u = X - a, v = Y - b; a = a % p; if (a < 0)
+                a += p; b = b % p; if (b < 0)
+                b += p; const a1 = a + 1 === p ? 0 : a + 1, b1 = b + 1 === p ? 0 : b + 1; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return (q[a * p + b] * (1 - u) + q[a1 * p + b] * u) * (1 - v) + (q[a * p + b1] * (1 - u) + q[a1 * p + b1] * u) * v; }; };
+            const n2 = tab(n * 2), n40 = tab(n * 40), n6 = tab(n * 6), n15 = tab(n * 1.5), E = new Float32Array(H * H), N1 = new Float32Array(H * H), ss = (a, b, v) => { const k = v <= a ? 0 : v >= b ? 1 : (v - a) / (b - a); return k * k * (3 - 2 * k); };
+            for (let j = 0; j < H; j++)
+                for (let i = 0; i < H; i++) {
+                    const u = i / H * n, v = j / H * n, iu = Math.floor(u), iv = Math.floor(v), wx = u + 0.16 * (n2(u * 2, v * 2) - 0.5), wy = v + 0.16 * (n2(v * 2, u * 2) - 0.5);
+                    let f1 = 9, f2 = 9, id = 0;
+                    for (let a = -1; a <= 1; a++)
+                        for (let b = -1; b <= 1; b++) {
+                            const ca = iu + a, cb = iv + b, oa = ca < 0 ? -n : ca >= n ? n : 0, ob = cb < 0 ? -n : cb >= n ? n : 0, q = pt[(ca - oa) * n + cb - ob], dx = Math.abs(oa + q[0] - wx), dy = Math.abs(ob + q[1] - wy), d = (dx > dy ? dx : dy) * 0.6 + Math.sqrt(dx * dx + dy * dy) * 0.5;
                             if (d < f1) {
                                 f2 = f1;
                                 f1 = d;
-                                id1 = q[2];
+                                id = q[2];
                             }
                             else if (d < f2)
                                 f2 = d;
                         }
-                    const e = f2 - f1, g1 = grain(u, v), k = sm(0.03, 0.085, e), worn = 0.80 + 0.26 * id1 + 0.16 * (g1 - 0.5) + 0.10 * (pn(u * 6, v * 6, n * 6) - 0.5) - 0.10 * (1 - sm(0.08, 0.2, e)), o4 = (j * S + i) * 4, moss = pn(v * 1.5, u * 1.5, n * 1.5);
-                    const R = 236 * worn, G = 229 * worn, B = 208 * worn, jr = moss > 0.45 ? 104 : 96, jg = moss > 0.45 ? 128 : 92, jb = moss > 0.45 ? 62 : 78;
-                    const m2 = (0.42 + 0.58 * k) * (1 - 0.38 * sm(0.68, 0.86, moss + 0.25 * (g1 - 0.5)));
-                    D[o4] = jr + (R - jr) * m2;
-                    D[o4 + 1] = jg + (G - jg) * m2;
-                    D[o4 + 2] = jb + (B - jb) * m2;
+                    E[j * H + i] = f2 - f1;
+                    N1[j * H + i] = id;
+                }
+            for (let j = 0; j < S; j++)
+                for (let i = 0; i < S; i++) {
+                    const u = i / S * n, v = j / S * n, i0 = i >> 1, j0 = j >> 1, i1 = i & 1 ? (i0 + 1) % H : i0, j1 = j & 1 ? (j0 + 1) % H : j0, e = (E[j0 * H + i0] + E[j0 * H + i1] + E[j1 * H + i0] + E[j1 * H + i1]) / 4, g1 = n40(u * 40, v * 40), k = ss(0.03, 0.085, e), worn = 0.80 + 0.26 * N1[j0 * H + i0] + 0.16 * (g1 - 0.5) + 0.10 * (n6(u * 6, v * 6) - 0.5) - 0.10 * (1 - ss(0.08, 0.2, e)), o4 = (j * S + i) * 4, moss = n15(v * 1.5, u * 1.5), green = moss > 0.45, jr = green ? 104 : 96, jg = green ? 128 : 92, jb = green ? 62 : 78, m2 = (0.42 + 0.58 * k) * (1 - 0.38 * ss(0.68, 0.86, moss + 0.25 * (g1 - 0.5)));
+                    D[o4] = jr + (236 * worn - jr) * m2;
+                    D[o4 + 1] = jg + (229 * worn - jg) * m2;
+                    D[o4 + 2] = jb + (208 * worn - jb) * m2;
                     D[o4 + 3] = 255;
                 }
             x.putImageData(I, 0, 0);
@@ -62953,22 +62963,11 @@ const GAMEVIEW = (function () {
         p.then.push(then);
         return null;
     } return p.i; }
-    function stagePlace(S) {
-        const P = S && S.place;
-        if (PLACE.now) {
-            PLACE.now.g.visible = false;
-            if (PLACE.now.beach)
-                PLACE.now.beach.g.visible = PLACE.now.beach.world.visible = false;
-            PLACE.now = null;
-            PLACE.id = null;
-            if (!STAGE.sunk)
-                world.g.visible = true;
-        }
-        if (!P)
-            return;
-        const c = S.centre, y0 = GM.liftPx(c[0], c[1]) / UPX, dusk = P.id === 'beach', a = P.away - (dusk ? BEACH.side : 0), nx = Math.cos(a), nz = Math.sin(a), turn = Math.atan2(-nx, -nz), o = { toon: q => toonify(q, look.grad, { sat: 1.0 }), tag: tagInk, lit: lightPatch, look: [Math.cos(P.away), Math.sin(P.away)], turn, logo: placeLogo, hexes: S.cells.map(h => [h[0] - c[0], h[1] - c[1]]) };
-        let N = PLACE.all.get(P.id);
+    function placeMake(P, c, cells) {
+        const dusk = P.id === 'beach', a = P.away - (dusk ? BEACH.side : 0), nx = Math.cos(a), nz = Math.sin(a), turn = Math.atan2(-nx, -nz), key = P.id + '|' + turn.toFixed(2);
+        let N = PLACE.all.get(key);
         if (!N) {
+            const o = { toon: q => toonify(q, look.grad, { sat: 1.0 }), tag: tagInk, lit: lightPatch, look: [Math.cos(P.away), Math.sin(P.away)], turn, logo: placeLogo, hexes: cells.map(h => [h[0] - c[0], h[1] - c[1]]) };
             N = view3dPlace(T, dusk ? 'dusk' : P.id, o);
             if (dusk) {
                 N.beach = view3dBeach(T, Object.assign({ dusk: true }, o));
@@ -62982,8 +62981,24 @@ const GAMEVIEW = (function () {
                     LOW.wrap(N.beach.world);
                 }
             }
-            PLACE.all.set(P.id, N);
+            PLACE.all.set(key, N);
         }
+        return { N, dusk, a, turn };
+    }
+    function stagePlace(S) {
+        const P = S && S.place;
+        if (PLACE.now) {
+            PLACE.now.g.visible = false;
+            if (PLACE.now.beach)
+                PLACE.now.beach.g.visible = PLACE.now.beach.world.visible = false;
+            PLACE.now = null;
+            PLACE.id = null;
+            if (!STAGE.sunk)
+                world.g.visible = true;
+        }
+        if (!P)
+            return;
+        const M = placeMake(P, S.centre, S.cells), N = M.N, c = S.centre, y0 = GM.liftPx(c[0], c[1]) / UPX, dusk = M.dusk, a = M.a, turn = M.turn;
         N.g.position.set(c[0], y0, c[1]);
         N.g.rotation.y = turn;
         N.g.visible = true;
@@ -63003,7 +63018,21 @@ const GAMEVIEW = (function () {
         const e = (dusk ? 30 : 52) * Math.PI / 180, q = a + (dusk ? 0 : P.id === 'ruins' ? 2.45 : 0.9);
         PLACE.sun = [Math.cos(q) * Math.cos(e) * 22, Math.sin(e) * 22, Math.sin(q) * Math.cos(e) * 22];
     }
-    function stagePlaceTick(f0) { const N = PLACE.now; if (!N || STAGE.broke)
+    function stagePlaceTick(f0) { const N = PLACE.now; if (!N && !PLACE.ahead && !STAGE.broke) {
+        const q = GM.stageNext;
+        if (q) {
+            PLACE.ahead = true;
+            try {
+                const m = placeMake(q, q.centre, q.cells).N;
+                m.g.visible = false;
+                if (m.beach)
+                    m.beach.g.visible = m.beach.world.visible = false;
+            }
+            catch (e) {
+                STAGE.broke = String((e && e.stack) || e);
+            }
+        }
+    } if (!N || STAGE.broke)
         return; world.g.visible = false; {
         cam.getWorldDirection(PLACE.v);
         const v = PLACE.v, c = Math.cos(PLACE.turn), s = Math.sin(PLACE.turn), k = Math.max(0, Math.min(1, (0.6 + v.y) / 0.2));
